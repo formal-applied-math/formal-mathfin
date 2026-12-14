@@ -10,6 +10,8 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFin.Probability.Brownian.Ito.ItoFormulaSquaredL2
 public import MathFin.Probability.Brownian.Ito.ItoRiemannSum
 public import Mathlib.Algebra.Ring.IsFormallyReal
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
 
 /-!
 # The Itô integral of Brownian motion: `∫₀ᵀ B dB = ½(B_T² − B₀² − T)` via the CLM
@@ -37,11 +39,11 @@ device — it is exactly how the Itô integral is defined for unbounded integran
 ## Architecture
 
 1. `clampM` — truncation to `[−M, M]`; bounded, measurable, `𝓕`-preserving.
-2. `stepSP` — a single bounded adapted step `φ·𝟙_{(a,b]}` as a `TBoundedSP`.
+2. `CommonLocality.stepSP` — a single bounded adapted step `φ·𝟙_{(a,b]}` as a `TBoundedSP`.
 3. `stepσ` — the left-endpoint step process of an adapted bounded `θ` over `unifPart T n`;
    the truncated one is `stepσ` at `clampPath B M`.
 4. `itoSimple (stepσ θ) = ∑ θ(t_k)·ΔB_k` (`itoSimple_stepσ`) — at `clampPath B M` the truncated sum.
-5.  CLM evaluates: `itoIntegralCLM (simpleAssemblyHorizon (stepσ θ))` (`itoIntegralCLM_stepσ`) is
+5.  CLM evaluates: `itoIntegralCLM (simpleAssemblyT (stepσ θ))` (`itoIntegralCLM_stepσ`) is
    that sum's `L²` class (`extendOfNorm_eq` + the assembly isometry).
 6. The truncated sums converge in `L²` to `½(B_T² − B₀² − T)`
    (`itoSquared_L2_tendsto_div2` + the truncation error → 0).
@@ -53,7 +55,6 @@ device — it is exactly how the Itô integral is defined for unbounded integran
 
 * `clampM`: truncation of a real to `[−M, M]`.
 * `clampPath`: the Brownian path clamped to `[−m, m]`.
-* `stepSP`: the single-step simple process `φ · 𝟙_{(a,b]}` with `φ` bounded and `𝓕_a`-measurable.
 * `stepσ`: the bounded left-endpoint step process `∑_{k<n} θ(t_k) · 𝟙_{(t_k, t_{k+1}]}` of an
   adapted `θ`.
 
@@ -76,6 +77,8 @@ truncation, MSC 60H05, MSC 60J65
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal MathFin.QuadraticVariationL2
 open scoped MeasureTheory NNReal ENNReal InnerProductSpace
 
@@ -83,6 +86,8 @@ namespace MathFin
 namespace ItoIntegralBrownian
 
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralRiemannBridge
+open MathFin.FilteredIto.CommonL2 (itoSimple itoSimpleLp itoSimple_add itoSimple_apply)
+open MathFin.FilteredIto.CommonLocality (stepSP coe_stepSP itoSimple_stepSP itoSimple_sum)
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -96,9 +101,12 @@ noncomputable def clampM (M x : ℝ) : ℝ := max (-M) (min M x)
   rw [clampM, abs_le]
   exact ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
 
-/-- The clamp map `clampM M` is measurable (a composition of continuous truncations). -/
-lemma measurable_clampM (M : ℝ) : Measurable (clampM M) := by
+/-- The clamp map `clampM M` is continuous (a composition of continuous truncations). -/
+lemma continuous_clampM (M : ℝ) : Continuous (clampM M) := by
   unfold clampM; fun_prop
+
+/-- The clamp map `clampM M` is measurable. -/
+lemma measurable_clampM (M : ℝ) : Measurable (clampM M) := (continuous_clampM M).measurable
 
 /-- `clamp_M(B_a)` is `𝓕_a`-measurable when `B_a` is. -/
 lemma measurable_clampM_comp {a : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)) {M : ℝ}
@@ -110,41 +118,6 @@ lemma measurable_clampM_comp {a : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)) {M
 truncated Riemann–Itô sums. -/
 noncomputable def clampPath (B : ℝ≥0 → Ω → ℝ) (m : ℕ) (s : ℝ≥0) (ω : Ω) : ℝ :=
   clampM (m : ℝ) (B s ω)
-
-/-! ### A single bounded adapted step `φ·𝟙_{(a,b]}` -/
-
-/-- The single-step simple process `φ · 𝟙_{(a,b]}` with `φ` bounded by `M` and
-`𝓕_a`-measurable. Its terminal Itô integral is `φ·(B_b − B_a)`. -/
-noncomputable def stepSP {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)) {a b : ℝ≥0}
-    (hab : a ≤ b) (hbT : b ≤ T) {φ : Ω → ℝ}
-    (hφ : Measurable[natFiltration hBmeas a] φ) {M : ℝ} (hφM : ∀ ω, |φ ω| ≤ M) :
-    TBoundedSP T hBmeas :=
-  ⟨{ valueBot := 0
-     value := Finsupp.single (a, b) φ
-     le_of_mem_support_value := fun p hp ↦ by
-       obtain rfl := Finset.mem_singleton.mp (Finsupp.support_single_subset hp)
-       exact hab
-     measurable_valueBot := measurable_const
-     measurable_value' := fun p hp ↦ by
-       obtain rfl := Finset.mem_singleton.mp (Finsupp.support_single_subset hp)
-       rw [Finsupp.single_eq_same]; exact hφ
-     bounded_valueBot := ⟨0, by simp⟩
-     bounded_value := ⟨M, fun p hp ω ↦ by
-       obtain rfl := Finset.mem_singleton.mp (Finsupp.support_single_subset hp)
-       rw [Finsupp.single_eq_same, Real.norm_eq_abs]; exact hφM ω⟩ },
-   fun p hp ↦ by
-     obtain rfl := Finset.mem_singleton.mp (Finsupp.support_single_subset hp)
-     exact hbT⟩
-
-/-- The terminal Itô integral of a single step is `φ·(B_b − B_a)`. -/
-lemma itoSimple_stepSP {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)) {a b : ℝ≥0}
-    (hab : a ≤ b) (hbT : b ≤ T) {φ : Ω → ℝ}
-    (hφ : Measurable[natFiltration hBmeas a] φ) {M : ℝ} (hφM : ∀ ω, |φ ω| ≤ M) (ω : Ω) :
-    itoSimple hBmeas (stepSP hBmeas hab hbT hφ hφM).val ω = φ ω * (B b ω - B a ω) := by
-  rw [itoSimple_apply]
-  change (Finsupp.single (a, b) φ).sum (fun p v ↦ v ω * (B p.2 ω - B p.1 ω))
-      = φ ω * (B b ω - B a ω)
-  rw [Finsupp.sum_single_index (by simp)]
 
 /-! ### Adaptedness of `B` to its own filtration -/
 
@@ -164,15 +137,6 @@ omit mΩ in
 lemma abs_clampPath_le (m : ℕ) (s : ℝ≥0) (ω : Ω) : |clampPath B m s ω| ≤ m :=
   clampM_abs_le (Nat.cast_nonneg m) _
 
-/-- The elementary Itô integral is additive over a finite sum of simple processes. -/
-lemma itoSimple_sum (hBmeas : ∀ t, Measurable (B t)) {ι' : Type*} (s : Finset ι')
-    (V : ι' → SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) :
-    itoSimple hBmeas (∑ i ∈ s, V i) = ∑ i ∈ s, itoSimple hBmeas (V i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => funext ω; simp [itoSimple]
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, itoSimple_add, ih]
-
 /-! ### The left-endpoint step process -/
 
 /-- The **bounded left-endpoint step process** for a general adapted `θ`:
@@ -180,7 +144,7 @@ lemma itoSimple_sum (hBmeas : ∀ t, Measurable (B t)) {ι' : Type*} (s : Finset
 `𝓕_{tₖ}`-measurable (adaptedness) and bounded by `C`. -/
 noncomputable def stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
     (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
-    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) : TBoundedSP T hBmeas :=
+    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) : TBoundedSP T (natFiltration hBmeas) :=
   ∑ k ∈ (Finset.range n).attach,
     stepSP hBmeas (a := unifPart T n k.1) (b := unifPart T n (k.1 + 1))
       (unifPart_mono T n (Nat.le_succ k.1))
@@ -199,6 +163,34 @@ lemma itoSimple_stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω �
       θ (unifPart T n k) ω * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω))]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [itoSimple_stepSP]
+
+/-- The frozen step on the `k`-th cell of the uniform partition, `θ(tₖ)·𝟙_{(tₖ, tₖ₊₁]}`: the
+summands of `stepσ`. -/
+noncomputable def cellStep (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (n : ℕ) (k : {x // x ∈ Finset.range n}) :
+    TBoundedSP T (natFiltration hBmeas) :=
+  stepSP hBmeas (a := unifPart T n k.1) (b := unifPart T n (k.1 + 1))
+    (unifPart_mono T n (Nat.le_succ k.1)) (unifPart_le_T (Finset.mem_range.mp k.2))
+    (φ := θ (unifPart T n k.1)) (hadap (unifPart T n k.1)).measurable
+    (M := C) (fun ω ↦ hbdd (unifPart T n k.1) ω)
+
+theorem stepσ_eq_sum_cellStep (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (n : ℕ) :
+    stepσ hBmeas hadap hbdd T n = ∑ k ∈ (Finset.range n).attach, cellStep T hBmeas hadap hbdd n k :=
+  rfl
+
+/-- The frozen step is `θ(tₖ)` on its cell and `0` off it. -/
+theorem uncurry_cellStep (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (n : ℕ) (k : {x // x ∈ Finset.range n}) (z : ℝ≥0 × Ω) :
+    Function.uncurry ⇑(cellStep T hBmeas hadap hbdd n k).val z
+      = (Set.Ioc (unifPart T n k.1) (unifPart T n (k.1 + 1))).indicator
+          (fun _ ↦ θ (unifPart T n k.1) z.2) z.1 :=
+  coe_stepSP hBmeas (unifPart_mono T n (Nat.le_succ k.1))
+    (unifPart_le_T (Finset.mem_range.mp k.2)) (hadap (unifPart T n k.1)).measurable
+    (fun ω ↦ hbdd (unifPart T n k.1) ω) z.1 z.2
 
 /-! ### `L²` truncation primitives -/
 
@@ -281,10 +273,9 @@ lemma itoIntegralCLM_stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 →
     (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) :
     itoIntegralCLM hB T hBmeas
-        (simpleAssemblyHorizon (μ := μ) T hBmeas (stepσ hBmeas hadap hbdd T n))
+        (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (stepσ hBmeas hadap hbdd T n))
       = (memLp_riemannσ hB hBmeas hadap hbdd T n).toLp (riemannσ (B := B) θ T n) := by
-  rw [itoIntegralCLM_simpleAssemblyHorizon]
-  rw [itoSimpleLp]
+  refine (itoIntegralCLM_simpleAssemblyHorizon hB T hBmeas (stepσ hBmeas hadap hbdd T n)).trans ?_
   exact (MemLp.toLp_eq_toLp_iff _ _).mpr
     (Filter.Eventually.of_forall fun ω ↦ itoSimple_stepσ hBmeas hadap hbdd T n ω)
 
@@ -382,7 +373,7 @@ to the concrete quadratic-variation limit (`itoSquared_L2_tendsto_div2`). The un
 coefficients `B_{t_k}` are handled by clamp-truncation; the truncation error vanishes by the
 unbounded-`L²` discrete isometry. -/
 theorem itoIntegralCLM_brownian (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) :
-    ∃ gB : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+    ∃ gB : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       itoIntegralCLM hB T hBmeas gB
         = (memLp_halfD hB hBmeas T).toLp
             (fun ω ↦ (1 / 2 : ℝ) * (B T ω ^ 2 - B 0 ω ^ 2 - (T : ℝ))) := by
@@ -430,8 +421,8 @@ theorem itoIntegralCLM_brownian (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
   -- `itoIntegralCLM` is an isometry; the preimages are Cauchy, hence converge to `gB`.
   have hisom : Isometry (itoIntegralCLM hB T hBmeas) :=
     AddMonoidHomClass.isometry_of_norm _ (itoIntegralCLM_norm hB T hBmeas)
-  set x : ℕ → Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
-    fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas
+  set x : ℕ → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+    fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas)
       (stepσ hBmeas (stronglyMeasurable_clampPath hBmeas (M n)) (abs_clampPath_le (M n)) T n)
     with hxdef
   have hax : ∀ n, itoIntegralCLM hB T hBmeas (x n)

@@ -8,14 +8,17 @@ module
 public import MathFin.Models.BlackScholes.ForwardStart
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.PDE
+public import MathFin.Probability.Brownian.BrownianLinearFunctionals
+public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
+public import MathFin.Probability.Gaussian.StandardGaussianMGF
 public import MathFin.Probability.Gaussian.StandardNormal
 public import MathFin.Probability.Martingales.CondExpCallJensen
 
 /-!
 # Discrete arithmetic average-strike Asian option: a conditioning lower bound
 
-The payoff `(S_T − A)⁺` with `A = (1/N) ∑ᵢ S_{tᵢ}` has no exact closed form under geometric
-Brownian motion. This file proves the pieces of a lower bound obtained by conditioning
+The payoff `(S_T − A)⁺` with `A = (1/N) ∑ᵢ S_{tᵢ}` is not priced in closed form here under
+geometric Brownian motion. This file proves a lower bound obtained by conditioning
 in the manner of Rogers and Shi (1995): for a Gaussian variable `Z`, Jensen's inequality gives
 
   `E[(S_T − A)⁺] ≥ E[(E[S_T − A | Z])⁺]`.
@@ -33,6 +36,7 @@ derived here. Rogers and Shi's paper itself was not read.
 * `condBoundCall`: the closed form `D · ∑ₖ aₖ exp(dₖ + cₖ²/2) · Φ(cₖ − z*)`.
 * `condRate`: the rate `cₖ` of the conditional mean of `ln Sₖ` given `Z`, junk `0` at zero variance.
 * `condShift`: the log-shift `dₖ = ln Fₖ − cₖ²/2`, junk for `Fₖ ≤ 0`.
+* `avgStrikeWeight`: the weights `(−1/N, …, −1/N, 1)` of the fixings and `S_T` in `S_T − A`.
 
 ## Main results
 
@@ -46,8 +50,27 @@ derived here. Rogers and Shi's paper itself was not read.
 * `condBoundCall_eq_forward`: the closed form rewritten as `D · ∑ₖ aₖ Fₖ Φ(cₖ − z*)`.
 * `condBoundCall_le_integral_max`: the conditioning bound, given the defining property of the
   conditional mean `g(Z)` as a hypothesis (`hcond`; it is not derived from the Brownian model
-  here).
+  in that theorem).
 * `condBoundCall_sub_mean_le_integral_max_neg`: the put form, via parity.
+* `setIntegral_expSum_eq_of_gaussianPairs`, `condBoundCall_le_integral_max_of_gaussianPairs`:
+  **the conditional mean, derived.** If `Z ~ N(0,1)` is jointly Gaussian with each `Vₖ`, then
+  `expSum a d c (Z)` (`cₖ = cov[Vₖ, Z]`, `dₖ = κₖ + E Vₖ + (Var Vₖ − cₖ²)/2`) has the same
+  integral as `∑ₖ aₖ exp(κₖ + Vₖ)` over every `σ(Z)`-set. The proof regresses `Vₖ` on `Z`: the
+  residual is Gaussian and independent of `Z` (`HasGaussianLaw.indepFun_of_covariance_eq_zero`),
+  and its exponential moment is the Gaussian moment generating function.
+* `brownian_regression`, `condBoundCall_le_integral_max_of_preBrownian`: for a pre-Brownian `W`
+  the data above are `Z = (σ/√(uᵀCu)) ∑ⱼ uⱼ W_{tⱼ}`, `cₖ = condRate σ t u k`, and the bound holds
+  for any weights `u` with `uᵀCu > 0`, given the single crossing.
+* `avgStrike_var_pos`, `avgStrike_rate_lt`, `avgStrike_rate_le`, `exists_root_avgStrike`: for the
+  weights `avgStrikeWeight N = (−1/N, …, −1/N, 1)` the variance is positive, the fixing rates
+  are `≤ c_T` (strictly for a fixing before `T`), and the exponential sum has a root, by the
+  intermediate value theorem.
+* `condBoundCall_le_avgStrike_call`: the bound with no conditional-mean hypothesis. For the
+  Black–Scholes model with `N` fixings (at least one before `T`),
+  `condBoundCall D u d c zs ≤ D · E[(S_T − (1/N) ∑ᵢ S_{tᵢ})⁺]`,
+  with the conditional mean, the single crossing and the root all derived.
+  `condBoundCall_one_fixing_le` specialises it to `N = 1`, where the bound is
+  `S · bsV 1 r σ 1 (T − t)`.
 * `condBoundCall_one_fixing`: with one fixing `t < T` the bound is `S₀ · bsV 1 r σ 1 (T − t)`,
   the forward-start call struck at the fixing; `condBoundCall_one_fixing_eq_marketPrice` states
   it as `S` times the Black–Scholes market's price of `forwardStartCall 1 t₁ T`.
@@ -58,15 +81,20 @@ The exact first and second moments of the fixings `S_{tᵢ}` (hence of `A` and `
 from `integral_basket_eq_basketM1` and `integral_basket_sq_eq_basketM2` in
 `MathFin.Models.BlackScholes.BasketMomentMatching`; they are not restated here.
 
-The closeness of the bound to the price is *not* a theorem here; the bound is below the price by
-Jensen, and how far below is a numerical question this file does not address.
-The identification of `E[S_T − A | Z]` with `g(Z)` from the Brownian model, and the monotone sign
-pattern of `g` for general fixing dates, are hypotheses of the general statements.
+`condBoundCall_le_integral_max` takes the conditional-mean property as a hypothesis;
+`condBoundCall_le_avgStrike_call` discharges it for the Black–Scholes model with `N` fixings.
+The bound is below `D · E[(S_T − A)⁺]` by Jensen; how far below, for `N > 1`, is a numerical
+question this file does not address. The closed form is identified with a market price only for
+`N = 1` and `0 < t₁`, where it is the forward-start call's
+(`condBoundCall_one_fixing_eq_marketPrice`, from `value_forwardStartCall`); for `N > 1` the bound
+is stated against the expectation of the payoff under the pricing-measure Brownian motion, with
+the discount a stated constant.
 
 ## References
 
-* [G. W. P. Thompson, *Fast narrow bounds on the value of Asian options*][ThompsonAsianBounds]
-* [L. C. G. Rogers and Z. Shi, *The value of an Asian option*][RogersShi1995]
+* [G. W. P. Thompson, *Fast narrow bounds on the value of Asian options*][ThompsonAsianBounds], §3
+* [L. C. G. Rogers and Z. Shi, *The value of an Asian option*, Journal of Applied Probability
+  32 (4) (1995) 1077–1088][RogersShi1995]
 
 ## Tags
 
@@ -86,7 +114,8 @@ namespace AsianAverageStrike
 /-! ### Exponential sums and their single crossing -/
 
 /-- The exponential sum `z ↦ ∑ₖ aₖ exp(dₖ + cₖ z)`. With `aₖ` the signed weights of `S_{tₖ}` in
-`S_T − A`, it is the conditional mean of `S_T − A` given the Gaussian variable `Z = z`. -/
+`S_T − A`, it is the conditional mean of `S_T − A` given the Gaussian variable `Z = z`, for the
+rates `condRate` and shifts `condShift`. -/
 noncomputable def expSum {n : ℕ} (a d c : Fin n → ℝ) (z : ℝ) : ℝ :=
   ∑ k, a k * Real.exp (d k + c k * z)
 
@@ -110,7 +139,7 @@ is strictly increasing, so for any root `z*` the sum is positive exactly to the 
 theorem expSum_pos_iff_of_root {n : ℕ} {a d c : Fin n → ℝ} {p zs : ℝ}
     (hsign : ∀ k, 0 ≤ a k * (c k - p)) (hstrict : ∃ k, 0 < a k * (c k - p))
     (hroot : expSum a d c zs = 0) (z : ℝ) : 0 < expSum a d c z ↔ zs < z := by
-  set h : ℝ → ℝ := fun z ↦ ∑ k, a k * Real.exp (d k + (c k - p) * z) with hh
+  set h : ℝ → ℝ := fun z ↦ ∑ k, a k * Real.exp (d k + (c k - p) * z)
   have hder : ∀ x, HasDerivAt h (∑ k, a k * (c k - p) * Real.exp (d k + (c k - p) * x)) x := by
     intro x
     refine HasDerivAt.fun_sum fun k _ ↦ ?_
@@ -137,16 +166,6 @@ theorem expSum_pos_iff_of_root {n : ℕ} {a d c : Fin n → ℝ} {p zs : ℝ}
   exact hmono.lt_iff_lt
 
 /-! ### The Gaussian closed form -/
-
-/-- `exp(c z)` is integrable against the standard normal density: Mathlib's
-`integrable_exp_mul_gaussianReal`, read through the density. -/
-lemma integrable_exp_mul_gaussianPDFReal (c : ℝ) :
-    Integrable (fun z ↦ Real.exp (c * z) * gaussianPDFReal 0 1 z) := by
-  have h := integrable_exp_mul_gaussianReal (μ := 0) (v := 1) c
-  rw [gaussianReal_of_var_ne_zero _ one_ne_zero,
-    integrable_withDensity_iff_integrable_smul' (measurable_gaussianPDF 0 1)
-      (ae_of_all _ fun _ ↦ gaussianPDF_lt_top)] at h
-  simpa [toReal_gaussianPDF, mul_comm] using h
 
 /-- The closed form: `E[(expSum Z)⁺]` for a standard normal density, when the sum is positive
 exactly to the right of `zs`. -/
@@ -290,8 +309,9 @@ theorem condBoundCall_eq_forward {m : ℕ} (D : ℝ) (a F c : Fin m → ℝ) (hF
 `(t, T)` and forwards `(S e^{rt}, S e^{rT})`. Then `expSum` is positive exactly to the right of
 `z* = s/2 − rτ/s` (`τ = T − t`, `s = σ√τ`), and the conditioning bound with discount `e^{−rT}`
 equals `S · bsV 1 r σ 1 (T − t)`: the forward-start call `(S_T − S_t)⁺`, priced by the
-Black–Scholes formula at unit spot and strike. The identity uses only `τ = T − t > 0`; for
-`0 ≤ t` it is the forward-start price, and no past fixings enter. -/
+Black–Scholes formula at unit spot and strike. The identity itself uses only `τ = T − t > 0`;
+it is the forward-start price when also `0 < t` (`condBoundCall_one_fixing_eq_marketPrice`),
+and no past fixings enter. -/
 theorem condBoundCall_one_fixing (S r σ t T : ℝ) (hS : 0 < S) (hσ : 0 < σ)
     (htT : t < T) :
     let ts : Fin 2 → ℝ := ![t, T]
@@ -401,6 +421,547 @@ theorem condBoundCall_one_fixing_eq_marketPrice {Ω : Type*} [MeasurableSpace Ω
     (S_0 := 1) (m := r) (r := r) (σ := σ) (α := 1) hW hWmeas hTH one_pos one_pos hσ ht₁ htT
   rw [sub_self, zero_div] at key
   rw [key, (condBoundCall_one_fixing S r σ t₁ T hS hσ htT).2, one_mul]
+
+/-! ### The conditional mean from Gaussian regression -/
+
+section Discharge
+
+variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
+
+/-- **The conditional-mean property of `expSum`, for lognormal factors.** Let `Z ~ N(0,1)` be
+jointly Gaussian with each `Vₖ`, with `cₖ = cov[Vₖ, Z]`. Then over every `σ(Z)`-measurable set
+`s`, `∫_s expSum a d c (Z) = ∫_s ∑ₖ aₖ exp(κₖ + Vₖ)`, where
+`dₖ = κₖ + E Vₖ + (Var Vₖ − cₖ²)/2`. That is, `expSum a d c (Z)` is the conditional mean of
+`∑ₖ aₖ exp(κₖ + Vₖ)` given `Z`, which is the hypothesis `hcond` of
+`condBoundCall_le_integral_max`. -/
+theorem setIntegral_expSum_eq_of_gaussianPairs [IsProbabilityMeasure P] {Z : Ω → ℝ}
+    (hZ : HasLaw Z (gaussianReal 0 1) P) (hZm : Measurable Z) {n : ℕ} (V : Fin n → Ω → ℝ)
+    (κ a : Fin n → ℝ) (hVZ : ∀ k, HasGaussianLaw (fun ω ↦ (V k ω, Z ω)) P)
+    {s : Set Ω} (hs : MeasurableSet[MeasurableSpace.comap Z inferInstance] s) :
+    ∫ ω in s, expSum a (fun k ↦ κ k + P[V k] + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2)
+        (fun k ↦ cov[V k, Z; P]) (Z ω) ∂P
+      = ∫ ω in s, ∑ k, a k * Real.exp (κ k + V k ω) ∂P := by
+  have hcZ : ∀ k, Integrable (fun ω ↦ Real.exp (P[V k] + cov[V k, Z; P] * Z ω
+      + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2)) P := by
+    intro k
+    have h := integrable_exp_of_hasGaussianLaw (hZ.hasGaussianLaw.fun_smul (cov[V k, Z; P]))
+    have h2 := (h.const_mul (Real.exp (P[V k] + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2)))
+    refine h2.congr (Filter.Eventually.of_forall fun ω ↦ ?_)
+    simp only [smul_eq_mul, ← Real.exp_add]; congr 1; ring
+  have e1 : ∀ k ω, a k * Real.exp (κ k + P[V k] + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2
+      + cov[V k, Z; P] * Z ω)
+      = (a k * Real.exp (κ k)) * Real.exp (P[V k] + cov[V k, Z; P] * Z ω
+        + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2) := by
+    intro k ω; rw [mul_assoc, ← Real.exp_add]; congr 2; ring
+  have e2 : ∀ k ω, a k * Real.exp (κ k + V k ω) = (a k * Real.exp (κ k)) * Real.exp (V k ω) := by
+    intro k ω; rw [mul_assoc, ← Real.exp_add]
+  have i1 : ∀ k, Integrable (fun ω ↦ a k * Real.exp (κ k + P[V k]
+      + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2 + cov[V k, Z; P] * Z ω)) P := fun k ↦ by
+    simp only [e1 k]; exact (hcZ k).const_mul _
+  have i2 : ∀ k, Integrable (fun ω ↦ a k * Real.exp (κ k + V k ω)) P := fun k ↦ by
+    simp only [e2 k]; exact (integrable_exp_of_hasGaussianLaw (hVZ k).fst).const_mul _
+  unfold expSum
+  beta_reduce
+  rw [integral_finsetSum _ fun k _ ↦ (i1 k).integrableOn,
+    integral_finsetSum _ fun k _ ↦ (i2 k).integrableOn]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  simp only [e1 k, e2 k, integral_const_mul]
+  rw [setIntegral_exp_eq_of_gaussianPair (hVZ k) hZ hZm hs]
+
+/-- **The conditioning bound with the conditional mean derived.** For `Z ~ N(0,1)` jointly
+Gaussian with each `Vₖ`, and `expSum a d c` positive exactly to the right of `zs`
+(`dₖ = κₖ + E Vₖ + (Var Vₖ − cₖ²)/2`, `cₖ = cov[Vₖ, Z]`), the closed form is at most
+`D · E[(∑ₖ aₖ exp(κₖ + Vₖ))⁺]`. -/
+theorem condBoundCall_le_integral_max_of_gaussianPairs [IsProbabilityMeasure P] {Z : Ω → ℝ}
+    (hZ : HasLaw Z (gaussianReal 0 1) P) (hZm : Measurable Z) {n : ℕ} (V : Fin n → Ω → ℝ)
+    (κ a : Fin n → ℝ) (hVZ : ∀ k, HasGaussianLaw (fun ω ↦ (V k ω, Z ω)) P) (zs D : ℝ)
+    (hD : 0 ≤ D)
+    (hpos : ∀ z, 0 < expSum a
+        (fun k ↦ κ k + P[V k] + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2)
+        (fun k ↦ cov[V k, Z; P]) z ↔ zs < z) :
+    condBoundCall D a (fun k ↦ κ k + P[V k] + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2)
+        (fun k ↦ cov[V k, Z; P]) zs
+      ≤ D * ∫ ω, max (∑ k, a k * Real.exp (κ k + V k ω)) 0 ∂P := by
+  refine condBoundCall_le_integral_max hZm hZ ?_ _ _ _ zs D hD hpos
+    (fun s hs ↦ setIntegral_expSum_eq_of_gaussianPairs hZ hZm V κ a hVZ hs)
+  refine integrable_finsetSum _ fun k _ ↦ ?_
+  have := (integrable_exp_of_hasGaussianLaw (hVZ k).fst).const_mul (a k * Real.exp (κ k))
+  refine this.congr (Filter.Eventually.of_forall fun ω ↦ ?_)
+  simp only [mul_assoc, ← Real.exp_add]
+
+section Brownian
+
+/-- **The Brownian regression data.** For a pre-Brownian `W` with measurable coordinates and a
+positive variance `uᵀCu` (`Cᵢⱼ = σ² min(tᵢ, tⱼ)`), the variable
+`Z = (σ/√(uᵀCu)) ∑ⱼ uⱼ W_{tⱼ}` is `N(0,1)`, each `(σ W_{tₖ}, Z)` is jointly Gaussian, and
+`cov[σ W_{tₖ}, Z] = condRate σ t u k`, with `σ W_{tₖ}` centred of variance `σ² tₖ`. -/
+theorem brownian_regression {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (ts : Fin m → ℝ≥0)
+    (u : Fin m → ℝ) (σ : ℝ)
+    (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
+    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
+    let Z : Ω → ℝ := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
+    HasLaw Z (gaussianReal 0 1) P ∧ Measurable Z ∧
+      ∀ k, HasGaussianLaw (fun ω ↦ (σ * W (ts k) ω, Z ω)) P ∧
+        cov[fun ω ↦ σ * W (ts k) ω, Z; P] = condRate σ (fun j ↦ (ts j : ℝ)) u k ∧
+        P[fun ω ↦ σ * W (ts k) ω] = 0 ∧ Var[fun ω ↦ σ * W (ts k) ω; P] = σ ^ 2 * ts k := by
+  intro sd Z
+  have hm : ∀ t, MemLp (W t) 2 P := fun t ↦ (hW.isGaussianProcess.hasGaussianLaw_eval t).memLp_two
+  have hsd : 0 < sd := Real.sqrt_pos.2 hvar
+  have hsd2 : sd ^ 2 = ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)) :=
+    Real.sq_sqrt hvar.le
+  have hfac : ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))
+      = σ ^ 2 * ∑ i, ∑ j, u i * u j * min (ts i : ℝ) (ts j) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    ring
+  have : Nonempty (Fin m) := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    simp at hvar
+  obtain ⟨k0⟩ := this
+  have hU : MemLp (fun ω ↦ ∑ j, u j * W (ts j) ω) 2 P :=
+    memLp_finsetSum (Finset.univ : Finset (Fin m)) fun j _ ↦ (hm (ts j)).const_mul (u j)
+  have hZG : HasGaussianLaw Z P := (brownian_pair_gaussian hW ts u 1 (σ / sd) k0).snd
+  have hmeasZ : Measurable Z := by
+    refine measurable_const.mul (Finset.measurable_sum _ fun j _ ↦ ?_)
+    exact (hWmeas _).const_mul _
+  have hZ0 : P[Z] = 0 := by
+    change ∫ ω, σ / sd * ∑ j, u j * W (ts j) ω ∂P = 0
+    rw [integral_const_mul, integral_finsetSum _ fun j _ ↦
+      ((hm (ts j)).integrable one_le_two).const_mul (u j)]
+    simp [integral_const_mul, hW.integral_eval]
+  have hZ1 : Var[Z; P] = 1 := by
+    change Var[fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω; P] = 1
+    rw [variance_const_mul, brownian_var_sum hW ts u]
+    have h3 := hsd2.trans hfac
+    field_simp
+    linarith
+  have hlaw : HasLaw Z (gaussianReal 0 1) P := by
+    refine ⟨hZG.aemeasurable, ?_⟩
+    rw [hZG.map_eq_gaussianReal, hZ0, hZ1]; simp
+  refine ⟨hlaw, hmeasZ, fun k ↦ ⟨brownian_pair_gaussian hW ts u σ (σ / sd) k, ?_, ?_, ?_⟩⟩
+  · have hk : cov[W (ts k), fun ω ↦ ∑ j, u j * W (ts j) ω; P]
+        = ∑ j, u j * min (ts k : ℝ) (ts j) := brownian_cov_sum hW ts u k
+    change cov[fun ω ↦ σ * W (ts k) ω, fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω; P] = _
+    rw [covariance_const_mul_left, covariance_const_mul_right, hk]
+    have h4 : ∑ j, u j * (σ ^ 2 * min (ts j : ℝ) (ts k))
+        = σ ^ 2 * ∑ j, u j * min (ts k : ℝ) (ts j) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [min_comm]; ring
+    unfold condRate
+    rw [h4]
+    change σ * (σ / sd * _) = σ ^ 2 * _ / sd
+    ring
+  · rw [integral_const_mul, hW.integral_eval, mul_zero]
+  · have hk : Var[W (ts k); P] = ts k := by
+      rw [← covariance_self (hm (ts k)).aemeasurable, hW.covariance_eval, min_self]
+    rw [variance_const_mul, hk]
+
+/-- **The conditioning bound for discrete fixings under Black–Scholes, with the conditional mean
+derived.** Let `W` be a pre-Brownian motion with measurable coordinates (the Brownian motion of
+the pricing measure), `Sₜ = S exp((r − σ²/2) t + σ Wₜ)`, and fixing dates `tₖ` with weights `uₖ`
+such that `uᵀCu > 0` (`Cᵢⱼ = σ² min(tᵢ, tⱼ)`). With `cₖ = condRate σ t u k` and
+`dₖ = condShift F c k` for `Fₖ = S e^{r tₖ}`, if `expSum u d c` is positive exactly to the right
+of `zs`, then `condBoundCall D u d c zs ≤ D · E[(∑ₖ uₖ S_{tₖ})⁺]`. For `u = (−1/N, …, −1/N, 1)`
+at the fixing dates and `T` this is the average-strike call `(S_T − A)⁺`. The identification of
+`expSum u d c (Z)` with `E[∑ₖ uₖ S_{tₖ} | Z]` is proved here (`brownian_regression`,
+`setIntegral_expSum_eq_of_gaussianPairs`), not assumed. -/
+theorem condBoundCall_le_integral_max_of_preBrownian {Ω : Type*} {m0 : MeasurableSpace Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S) (ts : Fin m → ℝ≥0)
+    (u : Fin m → ℝ) (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
+    (zs D : ℝ) (hD : 0 ≤ D)
+    (hpos : ∀ z, 0 < expSum u
+        (condShift (fun k ↦ S * Real.exp (r * ts k)) (condRate σ (fun j ↦ (ts j : ℝ)) u))
+        (condRate σ (fun j ↦ (ts j : ℝ)) u) z ↔ zs < z) :
+    condBoundCall D u
+        (condShift (fun k ↦ S * Real.exp (r * ts k)) (condRate σ (fun j ↦ (ts j : ℝ)) u))
+        (condRate σ (fun j ↦ (ts j : ℝ)) u) zs
+      ≤ D * ∫ ω, max
+          (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω))) 0 ∂P := by
+  obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW hWmeas ts u σ hvar
+  set sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
+  set Z : Ω → ℝ := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
+  let V : Fin m → Ω → ℝ := fun k ω ↦ σ * W (ts k) ω
+  let κ : Fin m → ℝ := fun k ↦ Real.log S + (r - σ ^ 2 / 2) * ts k
+  have hc : (fun k ↦ cov[V k, Z; P]) = condRate σ (fun j ↦ (ts j : ℝ)) u :=
+    funext fun k ↦ (hk k).2.1
+  have hd : (fun k ↦ κ k + P[V k] + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2)
+      = condShift (fun k ↦ S * Real.exp (r * ts k)) (condRate σ (fun j ↦ (ts j : ℝ)) u) := by
+    funext k
+    have h1 := (hk k).2.2.1
+    have h2 := (hk k).2.2.2
+    have h3 := (hk k).2.1
+    simp only [V, κ, condShift] at h1 h2 h3 ⊢
+    rw [h1, h2, h3, Real.log_mul hS.ne' (Real.exp_pos _).ne', Real.log_exp]
+    ring
+  have key := condBoundCall_le_integral_max_of_gaussianPairs hlaw hZm V κ u
+    (fun k ↦ (hk k).1) zs D hD (by rw [hd, hc]; exact hpos)
+  rw [hd, hc] at key
+  refine key.trans (le_of_eq ?_)
+  congr 1
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
+  beta_reduce
+  have : ∑ k, u k * Real.exp (κ k + V k ω)
+      = ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω)) := by
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    simp only [V, κ]
+    rw [add_assoc, Real.exp_add, Real.exp_log hS]
+  rw [this]
+
+end Brownian
+
+end Discharge
+
+/-- The weights of `S_T − A`: `−1/N` at each of the `N` fixings and `1` at the last date `T`. -/
+noncomputable def avgStrikeWeight (N : ℕ) (k : Fin (N + 1)) : ℝ :=
+  if k = Fin.last N then 1 else -(1 / (N : ℝ))
+
+/-- The last weight is `1`. -/
+@[simp] lemma avgStrikeWeight_last (N : ℕ) : avgStrikeWeight N (Fin.last N) = 1 := by
+  simp [avgStrikeWeight]
+
+/-- Each fixing weight is `−1/N`. -/
+@[simp] lemma avgStrikeWeight_castSucc (N : ℕ) (i : Fin N) :
+    avgStrikeWeight N i.castSucc = -(1 / (N : ℝ)) := by
+  simp [avgStrikeWeight, Fin.castSucc_ne_last]
+
+/-- Splitting off the last date: `∑ⱼ uⱼ f(j) = f(T) − (1/N) ∑ᵢ f(i)`. -/
+lemma sum_avgStrikeWeight_mul (N : ℕ) (f : Fin (N + 1) → ℝ) :
+    ∑ j, avgStrikeWeight N j * f j
+      = f (Fin.last N) - (1 / (N : ℝ)) * ∑ i : Fin N, f i.castSucc := by
+  rw [Fin.sum_univ_castSucc]
+  simp [Finset.mul_sum, Finset.sum_neg_distrib]
+  ring
+
+/-- The gap `φ(T) − φ(tᵢ) ≥ (T − tᵢ)/N` for `φ(t) = ∑ⱼ uⱼ min(t, tⱼ)`. -/
+lemma phi_gap (N : ℕ) (ts : Fin (N + 1) → ℝ) (hle : ∀ i : Fin N, ts i.castSucc ≤ ts (Fin.last N))
+    (i : Fin N) :
+    (ts (Fin.last N) - ts i.castSucc) / N ≤
+      ∑ j, avgStrikeWeight N j * min (ts (Fin.last N)) (ts j)
+        - ∑ j, avgStrikeWeight N j * min (ts i.castSucc) (ts j) := by
+  have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Nat.pos_of_ne_zero fun h ↦ by subst h; exact i.elim0)
+  rw [sum_avgStrikeWeight_mul, sum_avgStrikeWeight_mul]
+  set T := ts (Fin.last N)
+  set s := ts i.castSucc
+  have hsT : s ≤ T := hle i
+  simp only [min_self, min_eq_left hsT]
+  have hg : ∀ l : Fin N, min T (ts l.castSucc) - min s (ts l.castSucc) ≤ T - s := by
+    intro l
+    have := hle l
+    rcases le_total s (ts l.castSucc) with h | h
+    · rw [min_eq_left h, min_eq_right this]; linarith
+    · rw [min_eq_right h, min_eq_right this]; linarith
+  have hgi : min T (ts i.castSucc) - min s (ts i.castSucc) = 0 := by
+    simp [s, min_eq_right hsT]
+  have hsum : ∑ l : Fin N, (min T (ts l.castSucc) - min s (ts l.castSucc)) ≤ (N - 1) * (T - s) := by
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), hgi, zero_add]
+    calc _ ≤ ∑ l ∈ Finset.univ.erase i, (T - s) := Finset.sum_le_sum fun l _ ↦ hg l
+      _ = (N - 1) * (T - s) := by
+        rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i)]
+        simp [Nat.cast_sub (Fin.pos i)]
+  rw [Finset.sum_sub_distrib] at hsum
+  have h1 := mul_le_mul_of_nonneg_left hsum (one_div_nonneg.2 hN.le)
+  have e : (1 / (N : ℝ)) * ((N - 1) * (T - s)) = (T - s) - (T - s) / N := by
+    field_simp
+  nlinarith [h1, e]
+
+/-- `uᵀ(min(tᵢ,tⱼ))u = (1/N) ∑ᵢ (φ(T) − φ(tᵢ))` for `φ(t) = ∑ⱼ uⱼ min(t, tⱼ)`. -/
+lemma sum_phi (N : ℕ) (hN : (N : ℝ) ≠ 0) (ts : Fin (N + 1) → ℝ) :
+    ∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j * min (ts i) (ts j)
+      = (1 / (N : ℝ)) * ∑ i : Fin N,
+          ((∑ j, avgStrikeWeight N j * min (ts (Fin.last N)) (ts j))
+            - ∑ j, avgStrikeWeight N j * min (ts i.castSucc) (ts j)) := by
+  have : ∀ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j * min (ts i) (ts j)
+      = avgStrikeWeight N i * ∑ j, avgStrikeWeight N j * min (ts i) (ts j) := fun i ↦ by
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ ↦ by ring
+  simp only [this]
+  rw [sum_avgStrikeWeight_mul]
+  simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul, mul_sub]
+  field_simp
+
+/-- The variance `uᵀCu` of the conditioning variable is positive. -/
+lemma avgStrike_var_pos (N : ℕ) (ts : Fin (N + 1) → ℝ≥0) (σ : ℝ) (hσ : 0 < σ)
+    (hle : ∀ i : Fin N, ts i.castSucc ≤ ts (Fin.last N))
+    (hlt : ∃ i : Fin N, ts i.castSucc < ts (Fin.last N)) :
+    0 < ∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j *
+      (σ ^ 2 * min (ts i : ℝ) (ts j)) := by
+  obtain ⟨i0, hi0⟩ := hlt
+  have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Fin.pos i0)
+  have hle' : ∀ i : Fin N, (ts i.castSucc : ℝ) ≤ ts (Fin.last N) := fun i ↦ by exact_mod_cast hle i
+  have h1 : ∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j * (σ ^ 2 * min (ts i : ℝ) (ts j))
+      = σ ^ 2 * ∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j * min (ts i : ℝ) (ts j) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ ↦ by ring
+  rw [h1, sum_phi N hN.ne']
+  have hgap := fun i ↦ phi_gap N (fun j ↦ (ts j : ℝ)) hle' i
+  have hpos : 0 < ∑ i : Fin N, ((ts (Fin.last N) : ℝ) - ts i.castSucc) / N := by
+    refine Finset.sum_pos' (fun i _ ↦ ?_) ⟨i0, Finset.mem_univ _, ?_⟩
+    · exact div_nonneg (sub_nonneg.2 (hle' i)) hN.le
+    · exact div_pos (sub_pos.2 (by exact_mod_cast hi0)) hN
+  have := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ hgap i
+  have h2 : 0 < (1 / (N : ℝ)) * ∑ i : Fin N,
+      ((∑ j, avgStrikeWeight N j * min ((ts (Fin.last N) : ℝ)) (ts j))
+        - ∑ j, avgStrikeWeight N j * min ((ts i.castSucc : ℝ)) (ts j)) :=
+    mul_pos (one_div_pos.2 hN) (lt_of_lt_of_le hpos this)
+  exact mul_pos (by positivity) h2
+
+/-- The rate difference `cₖ − c_T` as `σ²/√(uᵀCu)` times `φ(tₖ) − φ(T)`. -/
+lemma condRate_avgStrike_sub (N : ℕ) (ts : Fin (N + 1) → ℝ≥0) (σ : ℝ) (k : Fin (N + 1)) :
+    condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N) k
+        - condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N) (Fin.last N)
+      = σ ^ 2 / Real.sqrt (∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j *
+          (σ ^ 2 * min (ts i : ℝ) (ts j)))
+        * (∑ j, avgStrikeWeight N j * min (ts k : ℝ) (ts j)
+          - ∑ j, avgStrikeWeight N j * min (ts (Fin.last N) : ℝ) (ts j)) := by
+  unfold condRate
+  rw [← sub_div]
+  have : ∀ l : Fin (N + 1), ∑ j, avgStrikeWeight N j * (σ ^ 2 * min (ts j : ℝ) (ts l))
+      = σ ^ 2 * ∑ j, avgStrikeWeight N j * min (ts l : ℝ) (ts j) := fun l ↦ by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ ↦ by rw [min_comm]; ring
+  simp only [this]
+  ring
+
+/-- A fixing strictly before `T` has a rate strictly below `c_T`. -/
+lemma avgStrike_rate_lt (N : ℕ) (ts : Fin (N + 1) → ℝ≥0) (σ : ℝ) (hσ : 0 < σ)
+    (hle : ∀ i : Fin N, ts i.castSucc ≤ ts (Fin.last N))
+    (hlt : ∃ i : Fin N, ts i.castSucc < ts (Fin.last N)) (i : Fin N)
+    (hi : ts i.castSucc < ts (Fin.last N)) :
+    condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N) i.castSucc
+      < condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N) (Fin.last N) := by
+  have hvar := avgStrike_var_pos N ts σ hσ hle hlt
+  have hsd : 0 < Real.sqrt (∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j *
+      (σ ^ 2 * min (ts i : ℝ) (ts j))) := Real.sqrt_pos.2 hvar
+  have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Fin.pos i)
+  have hgap := phi_gap N (fun j ↦ (ts j : ℝ)) (fun l ↦ by exact_mod_cast hle l) i
+  have h0 : 0 < (ts (Fin.last N) : ℝ) - ts i.castSucc := sub_pos.2 (by exact_mod_cast hi)
+  have h5 := lt_of_lt_of_le (div_pos h0 hN) hgap
+  have hcoef : 0 < σ ^ 2 / Real.sqrt (∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j *
+      (σ ^ 2 * min (ts i : ℝ) (ts j))) := div_pos (by positivity) hsd
+  have := condRate_avgStrike_sub N ts σ i.castSucc
+  have h6 : 0 < σ ^ 2 / Real.sqrt (∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j *
+      (σ ^ 2 * min (ts i : ℝ) (ts j))) *
+        ((∑ j, avgStrikeWeight N j * min (ts (Fin.last N) : ℝ) (ts j))
+          - ∑ j, avgStrikeWeight N j * min (ts i.castSucc : ℝ) (ts j)) := mul_pos hcoef h5
+  nlinarith [this, h6]
+
+/-- Every fixing has a rate at most `c_T`. -/
+lemma avgStrike_rate_le (N : ℕ) (ts : Fin (N + 1) → ℝ≥0) (σ : ℝ) (hσ : 0 < σ)
+    (hle : ∀ i : Fin N, ts i.castSucc ≤ ts (Fin.last N))
+    (hlt : ∃ i : Fin N, ts i.castSucc < ts (Fin.last N)) (i : Fin N) :
+    condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N) i.castSucc
+      ≤ condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N) (Fin.last N) := by
+  rcases (hle i).lt_or_eq with h | h
+  · exact (avgStrike_rate_lt N ts σ hσ hle hlt i h).le
+  · simp only [condRate, h]; exact le_rfl
+
+open Filter Topology in
+/-- **A root of `expSum` for the average-strike weights.** If the fixing rates are at most `c_T`,
+strictly below it for one fixing, and fixings with rate `c_T` have the shift of `T`, then
+`expSum (avgStrikeWeight N) d c` has a root: `expSum z · e^{−c_T z}` is continuous, tends to
+`−∞` at `−∞` and to a positive limit at `+∞`. -/
+lemma exists_root_avgStrike (N : ℕ) (d c : Fin (N + 1) → ℝ)
+    (hc : ∀ i : Fin N, c i.castSucc ≤ c (Fin.last N)) (i0 : Fin N)
+    (hi0 : c i0.castSucc < c (Fin.last N))
+    (hd : ∀ i : Fin N, c i.castSucc = c (Fin.last N) → d i.castSucc = d (Fin.last N)) :
+    ∃ zs, expSum (avgStrikeWeight N) d c zs = 0 := by
+  have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Fin.pos i0)
+  set p := c (Fin.last N) with hp
+  set E := Real.exp (d (Fin.last N)) with hE
+  have hEpos : 0 < E := Real.exp_pos _
+  let g : Fin N → ℝ → ℝ := fun i z ↦ Real.exp (d i.castSucc + (c i.castSucc - p) * z)
+  let h : ℝ → ℝ := fun z ↦ E - (1 / (N : ℝ)) * ∑ i, g i z
+  have hexp : ∀ z, expSum (avgStrikeWeight N) d c z = h z * Real.exp (p * z) := by
+    intro z
+    unfold expSum
+    rw [sum_avgStrikeWeight_mul (N := N) (fun j ↦ Real.exp (d j + c j * z))]
+    have e1 : Real.exp (d (Fin.last N) + c (Fin.last N) * z) = E * Real.exp (p * z) := by
+      rw [hE, hp, ← Real.exp_add]
+    have e2 : ∀ i : Fin N, Real.exp (d i.castSucc + c i.castSucc * z)
+        = g i z * Real.exp (p * z) := fun i ↦ by
+      simp only [g]; rw [← Real.exp_add]; congr 1; ring
+    simp only [e1, e2, ← Finset.sum_mul, h]
+    ring
+  have hcont : Continuous h := by
+    simp only [h, g]; fun_prop
+  -- below
+  obtain ⟨z1, hz1⟩ : ∃ z1, h z1 < 0 := by
+    have hlim : Tendsto (fun z : ℝ ↦ g i0 z) atBot atTop := by
+      have h1 : Tendsto (fun z : ℝ ↦ (c i0.castSucc - p) * z) atBot atTop :=
+        tendsto_id.const_mul_atBot_of_neg (sub_neg.2 hi0)
+      exact Real.tendsto_exp_atTop.comp (tendsto_atTop_add_const_left _ _ h1)
+    obtain ⟨z, hz⟩ := (hlim.eventually_gt_atTop (N * E)).exists
+    refine ⟨z, ?_⟩
+    have hle : g i0 z ≤ ∑ i, g i z :=
+      Finset.single_le_sum (f := fun i ↦ g i z) (fun i _ ↦ (Real.exp_pos _).le)
+        (Finset.mem_univ i0)
+    simp only [h]
+    have : (N : ℝ) * E < ∑ i, g i z := lt_of_lt_of_le hz hle
+    have h2 : E < (1 / (N : ℝ)) * ∑ i, g i z := by
+      rw [one_div, inv_mul_eq_div, lt_div_iff₀ hN]; linarith
+    linarith
+  -- above
+  obtain ⟨z2, hz2⟩ : ∃ z2, 0 < h z2 ∧ z1 ≤ z2 := by
+    let L : ℝ := E - (1 / (N : ℝ)) *
+      ∑ i : Fin N, (if c i.castSucc = p then Real.exp (d i.castSucc) else 0)
+    have hg : ∀ i : Fin N, Tendsto (g i) atTop
+        (𝓝 (if c i.castSucc = p then Real.exp (d i.castSucc) else 0)) := by
+      intro i
+      by_cases hi : c i.castSucc = p
+      · simp [g, hi]
+      · have hlt : c i.castSucc - p < 0 := sub_neg.2 (lt_of_le_of_ne (hc i) hi)
+        have h1 : Tendsto (fun z : ℝ ↦ d i.castSucc + (c i.castSucc - p) * z) atTop atBot :=
+          tendsto_atBot_add_const_left _ _ (tendsto_id.const_mul_atTop_of_neg hlt)
+        have hite : (if c i.castSucc = p then Real.exp (d i.castSucc) else 0) = 0 := by
+          simp [hi]
+        rw [hite]
+        exact Real.tendsto_exp_atBot.comp h1
+    have hT : Tendsto h atTop (𝓝 L) :=
+      tendsto_const_nhds.sub ((tendsto_finsetSum _ fun i _ ↦ hg i).const_mul _)
+    have hLpos : 0 < L := by
+      have hterm : ∀ i : Fin N, (if c i.castSucc = p then Real.exp (d i.castSucc) else 0) ≤ E := by
+        intro i
+        by_cases hi : c i.castSucc = p
+        · simp [hi, hd i hi, hE]
+        · simpa [hi] using hEpos.le
+      have h0 : (if c i0.castSucc = p then Real.exp (d i0.castSucc) else 0) = 0 := by
+        simp [hi0.ne]
+      have hsum : ∑ i : Fin N, (if c i.castSucc = p then Real.exp (d i.castSucc) else 0)
+          ≤ (N - 1) * E := by
+        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i0), h0, zero_add]
+        calc _ ≤ ∑ l ∈ Finset.univ.erase i0, E := Finset.sum_le_sum fun l _ ↦ hterm l
+          _ = (N - 1) * E := by
+            rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i0)]
+            simp [Nat.cast_sub (Fin.pos i0)]
+      have := mul_le_mul_of_nonneg_left hsum (one_div_nonneg.2 hN.le)
+      have e : (1 / (N : ℝ)) * ((N - 1) * E) = E - E / N := by field_simp
+      have : 0 < E / N := div_pos hEpos hN
+      simp only [L]; nlinarith
+    obtain ⟨z, hz, hz'⟩ := ((hT.eventually (lt_mem_nhds hLpos)).and
+      (eventually_ge_atTop z1)).exists
+    exact ⟨z, hz, hz'⟩
+  have hsign1 : expSum (avgStrikeWeight N) d c z1 < 0 := by
+    rw [hexp]; exact mul_neg_of_neg_of_pos hz1 (Real.exp_pos _)
+  have hsign2 : 0 < expSum (avgStrikeWeight N) d c z2 := by
+    rw [hexp]; exact mul_pos hz2.1 (Real.exp_pos _)
+  obtain ⟨zs, -, hzs⟩ := intermediate_value_Icc hz2.2 (continuous_expSum _ d c).continuousOn
+    ⟨hsign1.le, hsign2.le⟩
+  exact ⟨zs, hzs⟩
+
+/-- **The discrete average-strike conditioning bound, with its hypotheses derived.** Let `W` be a
+pre-Brownian motion with measurable coordinates (the Brownian motion of the pricing measure),
+`Sₜ = S exp((r − σ²/2) t + σ Wₜ)`, and `N` fixing dates `tᵢ ≤ T` of which at least one is before
+`T`; `T` is the last date of `ts`. With the rates `cₖ = condRate σ t u k`, the shifts
+`dₖ = condShift F c k` (`Fₖ = S e^{r tₖ}`) and `u = avgStrikeWeight N`, the exponential sum
+`expSum u d c` is positive exactly to the right of some point `zs`, and for a discount
+`D ≥ 0`, `condBoundCall D u d c zs ≤ D · E[(S_T − (1/N) ∑ᵢ S_{tᵢ})⁺]`. The conditional mean,
+the single crossing and the root are all derived, none is assumed. -/
+theorem condBoundCall_le_avgStrike_call {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    (hWmeas : ∀ s, Measurable (W s)) (S r σ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (N : ℕ)
+    (ts : Fin (N + 1) → ℝ≥0) (hle : ∀ i : Fin N, ts i.castSucc ≤ ts (Fin.last N))
+    (hlt : ∃ i : Fin N, ts i.castSucc < ts (Fin.last N)) (D : ℝ) (hD : 0 ≤ D) :
+    ∃ zs, (∀ z, 0 < expSum (avgStrikeWeight N)
+          (condShift (fun k ↦ S * Real.exp (r * ts k))
+            (condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N)))
+          (condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N)) z ↔ zs < z) ∧
+      condBoundCall D (avgStrikeWeight N)
+          (condShift (fun k ↦ S * Real.exp (r * ts k))
+            (condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N)))
+          (condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N)) zs
+        ≤ D * ∫ ω, max (S * Real.exp ((r - σ ^ 2 / 2) * ts (Fin.last N)
+              + σ * W (ts (Fin.last N)) ω)
+            - (1 / (N : ℝ)) * ∑ i : Fin N, S * Real.exp ((r - σ ^ 2 / 2) * ts i.castSucc
+              + σ * W (ts i.castSucc) ω)) 0 ∂P := by
+  set c := condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N)
+  set d := condShift (fun k ↦ S * Real.exp (r * ts k)) c with hd
+  have hvar := avgStrike_var_pos N ts σ hσ hle hlt
+  obtain ⟨i0, hi0⟩ := hlt
+  have hlt' : ∃ i : Fin N, ts i.castSucc < ts (Fin.last N) := ⟨i0, hi0⟩
+  have hroot : ∃ zs, expSum (avgStrikeWeight N) d c zs = 0 := by
+    refine exists_root_avgStrike N d c (avgStrike_rate_le N ts σ hσ hle hlt') i0
+      (avgStrike_rate_lt N ts σ hσ hle hlt' i0 hi0) fun i hi ↦ ?_
+    have hti : ts i.castSucc = ts (Fin.last N) := by
+      by_contra hne
+      exact (avgStrike_rate_lt N ts σ hσ hle hlt' i ((hle i).lt_of_ne hne)).ne hi
+    simp only [hd, condShift, hi, hti]
+  obtain ⟨zs, hzs⟩ := hroot
+  have hsign : ∀ k, 0 ≤ avgStrikeWeight N k * (c k - c (Fin.last N)) := by
+    intro k
+    induction k using Fin.lastCases with
+    | last => simp
+    | cast i =>
+      rw [avgStrikeWeight_castSucc]
+      have := avgStrike_rate_le N ts σ hσ hle hlt' i
+      have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Fin.pos i)
+      nlinarith [one_div_pos.2 hN]
+  have hstrict : ∃ k, 0 < avgStrikeWeight N k * (c k - c (Fin.last N)) := by
+    refine ⟨i0.castSucc, ?_⟩
+    rw [avgStrikeWeight_castSucc]
+    have := avgStrike_rate_lt N ts σ hσ hle hlt' i0 hi0
+    have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Fin.pos i0)
+    nlinarith [one_div_pos.2 hN]
+  have hpos := expSum_pos_iff_of_root hsign hstrict hzs
+  refine ⟨zs, hpos, ?_⟩
+  have key := condBoundCall_le_integral_max_of_preBrownian hW hWmeas S r σ hS ts
+    (avgStrikeWeight N) hvar zs D hD hpos
+  refine key.trans (le_of_eq ?_)
+  congr 1
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
+  beta_reduce
+  rw [sum_avgStrikeWeight_mul (N := N)
+    (fun k ↦ S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω))]
+
+/-- With one fixing the weights are `(−1, 1)`. -/
+lemma avgStrikeWeight_one : avgStrikeWeight 1 = ![-1, 1] := by
+  funext k
+  fin_cases k <;> simp [avgStrikeWeight]
+
+/-- **The one-fixing case of `condBoundCall_le_avgStrike_call`.** With `N = 1` and dates
+`(t, T)`, `t < T`, the unconditional bound reads
+`S · bsV 1 r σ 1 (T − t) ≤ e^{−rT} E[(S_T − S_t)⁺]`: the closed form of
+`condBoundCall_one_fixing` is a lower bound for the discounted forward-start payoff under the
+Brownian model, with the conditional mean derived. For `0 < t` this is an equality
+(`value_forwardStartCall`), so the lemma checks the `N`-fixing theorem at `N = 1` and adds no
+new information there. -/
+theorem condBoundCall_one_fixing_le {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    (hWmeas : ∀ s, Measurable (W s)) (S r σ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (t T : ℝ≥0)
+    (htT : t < T) :
+    S * bsV 1 r σ 1 (T - t) ≤ Real.exp (-(r * T)) * ∫ ω, max
+      (S * Real.exp ((r - σ ^ 2 / 2) * T + σ * W T ω)
+        - S * Real.exp ((r - σ ^ 2 / 2) * t + σ * W t ω)) 0 ∂P := by
+  obtain ⟨zs, hpos, hb⟩ := condBoundCall_le_avgStrike_call hW hWmeas S r σ hS hσ 1
+    ![t, T] (fun i ↦ by fin_cases i; exact htT.le) ⟨0, htT⟩ (Real.exp (-(r * T)))
+    (Real.exp_pos _).le
+  have hF : (fun k : Fin 2 ↦ S * Real.exp (r * (![t, T] k : ℝ≥0))) =
+      ![S * Real.exp (r * t), S * Real.exp (r * T)] := by
+    funext k; fin_cases k <;> simp
+  have hts : (fun j : Fin 2 ↦ ((![t, T] j : ℝ≥0) : ℝ)) = ![(t : ℝ), T] := by
+    funext k; fin_cases k <;> simp
+  rw [avgStrikeWeight_one, hF, hts] at hpos hb
+  obtain ⟨hpos1, hval⟩ := condBoundCall_one_fixing S r σ t T hS hσ (by exact_mod_cast htT)
+  have hzs : zs = σ * Real.sqrt (T - t) / 2 - r * (T - t) / (σ * Real.sqrt (T - t)) := by
+    set z1 := σ * Real.sqrt (T - t) / 2 - r * (T - t) / (σ * Real.sqrt (T - t))
+    refine le_antisymm ?_ ?_
+    · by_contra h
+      rw [not_le] at h
+      have h1 := (hpos1 zs).2 h
+      exact lt_irrefl _ ((hpos zs).1 h1)
+    · by_contra h
+      rw [not_le] at h
+      have h1 := (hpos z1).2 h
+      exact lt_irrefl _ ((hpos1 z1).1 h1)
+  rw [hzs, hval] at hb
+  simpa [Fin.sum_univ_one] using hb
 
 end AsianAverageStrike
 

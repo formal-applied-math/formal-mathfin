@@ -362,11 +362,11 @@ requirement, 2026-11-06). The link is stored once, in the issue: a body line
   `HasEMMMultiState`, `pricingKernel_two_state` → `pricingKernelTwoState`,
   `statePrices_two_state` → `statePricesTwoState`, `hitsLevel_inhabited_above` →
   `hitsLevelEquivAbove`, `reflectionPrincipleEquiv_below` → `reflectionPrincipleEquivBelow`;
-  the horizon-`T` versions of an unrestricted object take `Horizon` (`iocSP_T`,
-  `itoAssembly_T`, `simpleAssembly_T`, `simpleProcessL2_T`, `timeMeasure_T` →
-  `…Horizon`), and the ones with no unrestricted version drop the suffix (`itoIntegralCLM_T`
-  → `itoIntegralCLM`, `trimMeasure_T` → `trimMeasure`, `itoIsometry_T` → `itoIsometry`); the
-  lemmas named after them follow (`itoIntegralCLM_T_apply` → `itoIntegralCLM_apply`, …).
+  the horizon-`T` versions of an unrestricted object take `Horizon` (`iocSPT`,
+  `itoAssembly_T`, `simpleAssemblyT`, `simpleProcessL2T`, `timeMeasureT` →
+  `…Horizon`), and the ones with no unrestricted version drop the suffix (`itoIntegralCLMT`
+  → `itoIntegralCLM`, `trimMeasureT` → `trimMeasure`, `itoIsometry_T` → `itoIsometry`); the
+  lemmas named after them follow (`itoIntegralCLMT_apply` → `itoIntegralCLM_apply`, …).
 - **Long lines.** Lean's 100-character linter only warns, so 93 lines had accumulated. They are
   rewrapped (prose by paragraph with code spans kept whole, code at the shallowest bracket
   depth), and `long_lines` is a ratchet count at zero.

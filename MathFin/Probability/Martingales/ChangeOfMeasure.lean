@@ -33,6 +33,8 @@ instance — supply `Z`, `D`, and the two martingale facts.
 ## Main results
 
 * `MathFin.changeOfMeasure_setIntegral_eq`
+* `MathFin.setIntegral_withDensity_ofReal`: `∫_A h dQ = ∫_A h·Z dμ` for `Q = μ.withDensity Z`,
+  nonnegative `Z` that is a.e. strongly measurable.
 
 ## References
 
@@ -124,5 +126,18 @@ theorem changeOfMeasure_setIntegral_eq
       = ∫ ω in A, D s ω ∂(P.withDensity (fun ω ↦ ENNReal.ofReal (Z T ω))) :=
   changeOfMeasure_setIntegral_eq_of_ae_martingale T hZmeasT hZpos hDsm hZ hZD
     (fun _ _ ↦ Filter.EventuallyEq.rfl) hmix hst htT hA
+
+/-- **The withDensity transport `∫_A h dQ = ∫_A h·Z dμ`** for a nonnegative `AEStronglyMeasurable`
+density `Z` (an `Lp`-representative density is only a.e. strongly measurable, so the `AEMeasurable`
+variant is needed; a measurable density is a special case, as in
+`changeOfMeasure_setIntegral_eq_of_ae_martingale`). -/
+lemma setIntegral_withDensity_ofReal {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+    {Z : Ω → ℝ} (hZ : AEStronglyMeasurable Z μ)
+    (hZpos : ∀ ω, 0 ≤ Z ω) (h : Ω → ℝ) {A : Set Ω} (hA : MeasurableSet A) :
+    ∫ ω in A, h ω ∂(μ.withDensity fun ω ↦ ENNReal.ofReal (Z ω)) = ∫ ω in A, h ω * Z ω ∂μ := by
+  rw [setIntegral_withDensity_eq_setIntegral_toReal_smul₀ hZ.aemeasurable.ennreal_ofReal.restrict
+    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top) h hA]
+  refine setIntegral_congr_ae hA (ae_of_all _ fun ω _ ↦ ?_)
+  rw [ENNReal.toReal_ofReal (hZpos ω), smul_eq_mul, mul_comm]
 
 end MathFin

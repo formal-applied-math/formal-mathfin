@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Brownian.Ito.ItoDriftIncrementEnergy
 public import MathFin.Probability.Brownian.Ito.ItoDriftExpectation
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
 
 /-! # The weighted increment isometry of an adapted Itô integral (the discrete route, stage 4)
 
@@ -33,13 +34,18 @@ left-endpoint approximation, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonLocality (stepSP)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
 
 namespace MathFin.ItoDriftConditional
 
 open MathFin ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
-  ItoIntegralProcessGeneral ItoIntegralProcess QuadraticVariationL2 ItoIntegralBrownian
+  ItoIntegralProcessGeneral QuadraticVariationL2 ItoIntegralBrownian
+open MathFin.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_add
+    itoSimpleProcess_apply memLp_itoSimpleProcess)
 open scoped ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -61,7 +67,7 @@ bound as its hypothesis `hgap`, which `ItoDriftGapDecay` discharges). -/
 
 
 /-- The process-level elementary Itô integral is additive over finite sums of simple
-processes (the `itoSimpleProcess` analogue of `ItoIntegralBrownian.itoSimple_sum`). -/
+processes (the `itoSimpleProcess` analogue of `CommonLocality.itoSimple_sum`). -/
 private lemma itoSimpleProcess_finsetSum {B : ℝ≥0 → Ω → ℝ} (hBmeas : ∀ t, Measurable (B t))
     {ι' : Type*} (s : Finset ι') (V : ι' → SimpleProcess ℝ (natFiltration hBmeas)) (t : ℝ≥0) :
     itoSimpleProcess hBmeas (∑ i ∈ s, V i) t = ∑ i ∈ s, itoSimpleProcess hBmeas (V i) t := by
@@ -145,19 +151,19 @@ space-time function is the sum of its uniform cell integrals (iterated
 `setIntegral_Ioc_prod_add` over the nested left endpoints). -/
 lemma uniform_band_split (hBmeas : ∀ t, Measurable (B t)) {T : ℝ≥0} {n : ℕ}
     (hn : 0 < n) {F : ℝ≥0 × Ω → ℝ}
-    (hFint : Integrable F (trimMeasure (μ := μ) T hBmeas)) :
+    (hFint : Integrable F (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∫ z in Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω), F z
-        ∂(trimMeasure (μ := μ) T hBmeas)
+        ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
       = ∑ k ∈ Finset.range n,
           ∫ z in Set.Ioc (unifPart T n k) (unifPart T n (k + 1)) ×ˢ (Set.univ : Set Ω),
-            F z ∂(trimMeasure (μ := μ) T hBmeas) := by
+            F z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
   have hTn : unifPart T n n = T := unifPart_self T hn.ne'
   have key : ∀ m : ℕ, m ≤ n →
       ∫ z in Set.Ioc (0:ℝ≥0) (unifPart T n m) ×ˢ (Set.univ : Set Ω), F z
-          ∂(trimMeasure (μ := μ) T hBmeas)
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
         = ∑ k ∈ Finset.range m,
             ∫ z in Set.Ioc (unifPart T n k) (unifPart T n (k + 1)) ×ˢ (Set.univ : Set Ω),
-              F z ∂(trimMeasure (μ := μ) T hBmeas) := by
+              F z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
     intro m
     induction m with
     | zero => intro _; simp [unifPart_zero]
@@ -177,23 +183,29 @@ theorem stepIncr_stepCLM_ae (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measu
     (hδadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (δ t))
     (hδbdd : ∀ t ω, |δ t ω| ≤ Dd) {n k : ℕ} (hk : k < n) :
     (fun ω ↦ (itoProcessCLM hB T (unifPart T n (k + 1)) hBmeas
-          (simpleAssemblyHorizon (μ := μ) T hBmeas (stepσ hBmeas hδadap hδbdd T n)) : Ω → ℝ) ω
+          (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (stepσ hBmeas hδadap hδbdd T n)) : Ω →
+              ℝ) ω
       - (itoProcessCLM hB T (unifPart T n k) hBmeas
-          (simpleAssemblyHorizon (μ := μ) T hBmeas (stepσ hBmeas hδadap hδbdd T n)) : Ω → ℝ) ω)
+          (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (stepσ hBmeas hδadap hδbdd T n)) : Ω →
+              ℝ) ω)
       =ᵐ[μ] (fun ω ↦ δ (unifPart T n k) ω
           * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω)) := by
   have hcoe : ∀ t : ℝ≥0,
       (itoProcessCLM hB T t hBmeas
-          (simpleAssemblyHorizon (μ := μ) T hBmeas (stepσ hBmeas hδadap hδbdd T n)) : Ω → ℝ)
+          (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (stepσ hBmeas hδadap hδbdd T n)) : Ω →
+              ℝ)
         =ᵐ[μ] itoSimpleProcess hBmeas (stepσ hBmeas hδadap hδbdd T n).val t := by
     intro t
     rw [itoProcessCLM_simpleAssemblyHorizon hB T t hBmeas (stepσ hBmeas hδadap hδbdd T n)]
-    exact (memLp_itoSimpleProcess hB hBmeas (stepσ hBmeas hδadap hδbdd T n).val t).coeFn_toLp
+    exact (memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas (stepσ hBmeas hδadap
+        hδbdd T n).val t).coeFn_toLp
   filter_upwards [hcoe (unifPart T n (k + 1)), hcoe (unifPart T n k)] with ω h2 h3
   show (itoProcessCLM hB T (unifPart T n (k + 1)) hBmeas
-        (simpleAssemblyHorizon (μ := μ) T hBmeas (stepσ hBmeas hδadap hδbdd T n)) : Ω → ℝ) ω
+        (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (stepσ hBmeas hδadap hδbdd T n)) : Ω → ℝ)
+            ω
       - (itoProcessCLM hB T (unifPart T n k) hBmeas
-        (simpleAssemblyHorizon (μ := μ) T hBmeas (stepσ hBmeas hδadap hδbdd T n)) : Ω → ℝ) ω
+        (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (stepσ hBmeas hδadap hδbdd T n)) : Ω → ℝ)
+            ω
     = δ (unifPart T n k) ω * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω)
   rw [h2, h3, itoSimpleProcess_stepσ_incr hBmeas hδadap hδbdd T hk ω]
 

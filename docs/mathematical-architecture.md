@@ -118,7 +118,7 @@ the Esscher transform, a change of measure by an exponential density.
 * Mortality and credit are the same object: `survivalFunction_eq_hazardSurvival`
   (`Insurance/SurvivalUnification.lean`); the Cox default time `coxDefaultTime` for a deterministic
   intensity (`Models/Credit/Cox.lean`).
-* The tilt: `gaussianReal_withDensity_esscher` (`Models/BlackScholes/GaussianGirsanov.lean`), and
+* The tilt: `gaussianReal_withDensity_exp` (`Probability/Laws/Esscher.lean`), and
   `esscherPremium_eq_price` (`Insurance/EsscherPremium.lean`), the Esscher premium as a price
   under the tilted measure. That theorem is the joint of valuation and risk for premium
   principles.

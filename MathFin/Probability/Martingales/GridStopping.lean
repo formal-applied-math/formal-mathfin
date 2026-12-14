@@ -12,7 +12,7 @@ public import MathFin.Probability.Martingales.TimeChange
 # Stopping on a grid
 
 A discrete filtration `𝓖` read in continuous time along the step count `t ↦ ⌊t / h⌋₊`
-(`Filtration.comp`) is the information of an observer who learns only at the dates `n h`. A
+(`Filtration.indexComap`) is the information of an observer who learns only at the dates `n h`. A
 process read the same way, `t ↦ Z ⌊t / h⌋₊`, can in effect only be stopped on the grid. A rule
 `θ` of the continuous-time filtration, counted in whole steps, `⌊θ / h⌋₊`, is a discrete rule; a
 discrete rule `σ` read in time, `σ h`, is a continuous-time rule; and both give the same stopped
@@ -65,7 +65,7 @@ namespace StoppingRule
 `⌊θ / h⌋₊` is a discrete stopping rule, with horizon `⌊T / h⌋₊`. The event `{⌊θ / h⌋₊ ≤ n}` is
 `{θ < (n + 1) h}`, the union of the events `{θ ≤ s}` over dates `s` before the `(n + 1)`-th, each
 known at step `⌊s / h⌋₊ ≤ n`. -/
-noncomputable def floorDiv (hh : 0 < h) {T : ℝ≥0} (θ : StoppingRule (𝓖.comp hφ) T) :
+noncomputable def floorDiv (hh : 0 < h) {T : ℝ≥0} (θ : StoppingRule (𝓖.indexComap hφ) T) :
     StoppingRule 𝓖 ⌊(T : ℝ) / h⌋₊ where
   time ω := ⌊(θ.time ω : ℝ) / h⌋₊
   stopping n := by
@@ -87,7 +87,7 @@ noncomputable def floorDiv (hh : 0 < h) {T : ℝ≥0} (θ : StoppingRule (𝓖.c
 /-- A discrete stopping rule read in time: it stops at the date `σ h`, a stopping rule of the
 filtration along `⌊t / h⌋₊` with horizon `T`. -/
 noncomputable def mulStep (hh : 0 < h) {T : ℝ≥0} (σ : StoppingRule 𝓖 ⌊(T : ℝ) / h⌋₊) :
-    StoppingRule (𝓖.comp hφ) T where
+    StoppingRule (𝓖.indexComap hφ) T where
   time ω := σ.time ω * h.toNNReal
   stopping t := by
     have hset : {ω | (((σ.time ω : ℝ≥0) * h.toNNReal : ℝ≥0) : WithTop ℝ≥0) ≤ t}
@@ -114,7 +114,7 @@ process `t ↦ Z ⌊t / h⌋₊` for the filtration along `⌊t / h⌋₊`, over
 the discrete stopping value of `Z` over the rules with horizon `⌊T / h⌋₊`: the two sets of expected
 stopped payoffs are equal. -/
 theorem stoppingValue_comp_floorDiv (hh : 0 < h) (P : Measure Ω) (Z : ℕ → Ω → ℝ) (T : ℝ≥0) :
-    stoppingValue P (𝓖.comp hφ) (fun t ω ↦ Z ⌊(t : ℝ) / h⌋₊ ω) T =
+    stoppingValue P (𝓖.indexComap hφ) (fun t ω ↦ Z ⌊(t : ℝ) / h⌋₊ ω) T =
       stoppingValue P 𝓖 Z ⌊(T : ℝ) / h⌋₊ := by
   unfold stoppingValue
   congr 1

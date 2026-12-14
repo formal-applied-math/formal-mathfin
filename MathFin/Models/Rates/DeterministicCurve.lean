@@ -22,8 +22,9 @@ discounted flows (`value_fixedFlows_deterministic`):
 * discounted at a yield `y`, with integer payment times, it is `bondPriceDisc`
   (`pathPV_fixedFlows_yieldDiscount`), the price the durations and convexities of
   `Models/Rates/` are taken of;
-* `n` level payments on a grid of step `Δt`, discounted on the flat continuous curve `zcb r 0`,
-  are `annuityValue` (`pathPV_fixedFlows_zcb`).
+* `n` level payments on a grid of step `Δt`, discounted on the flat continuous curve
+  `zcbFormula r 0`,
+  are `annuityValue` (`pathPV_fixedFlows_zcbFormula`).
 
 A swap on the curve `P` exchanges a fixed leg, `δK` at each payment date, for a floating leg that
 pays the simple forward rate the curve implies for each accrual period,
@@ -42,7 +43,7 @@ With a stochastic discount the same contracts are priced in `Models/Rates/ShortR
 
 ## Main results
 
-* `pathPV_fixedFlows_yieldDiscount`, `pathPV_fixedFlows_zcb` — bonds and annuities.
+* `pathPV_fixedFlows_yieldDiscount`, `pathPV_fixedFlows_zcbFormula` — bonds and annuities.
 * `pathPV_floatingLeg`, `pathPV_fixedLeg`, `value_payerSwap`, `value_payerSwap_eq_zero_iff`,
   `value_payerSwap_one_eq_fraValue` — swaps and FRAs.
 
@@ -80,18 +81,19 @@ theorem pathPV_fixedFlows_yieldDiscount {y : ℝ} (hy : 0 ≤ 1 + y) (s : Scenar
     (c : ℕ → ℝ) (n : ℕ) :
     (fixedFlows (fun i ↦ (t i : ℝ≥0)) c n : Contract ι).pathPV (yieldDiscount y) s
       = bondPriceDisc (Finset.range n) t c y := by
-  rw [pathPV_fixedFlows, bondPriceDisc]
+  rw [pathPV_fixedFlows, bondPriceDisc_eq_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [yieldDiscount, NNReal.coe_natCast, Real.rpow_neg hy, Real.rpow_natCast, div_eq_inv_mul]
 
 /-- **Level payments on the flat continuous curve are `annuityValue`.** `n` payments of `c` at
-`Δt, 2Δt, …, nΔt`, discounted by `zcb r 0`, are worth `∑ c e^{−r(i+1)Δt}`. -/
-theorem pathPV_fixedFlows_zcb (s : Scenario ι) (n : ℕ) (c r : ℝ) (Δt : ℝ≥0) :
+`Δt, 2Δt, …, nΔt`, discounted by `zcbFormula r 0`, are worth `∑ c e^{−r(i+1)Δt}`. -/
+theorem pathPV_fixedFlows_zcbFormula (s : Scenario ι) (n : ℕ) (c r : ℝ) (Δt : ℝ≥0) :
     (fixedFlows (fun i ↦ (i + 1 : ℝ≥0) * Δt) (fun _ ↦ c) n : Contract ι).pathPV
-        (fun τ ↦ zcb r 0 τ) s = annuityValue n c r Δt := by
+        (fun τ ↦ zcbFormula r 0 τ) s = annuityValue n c r Δt := by
   rw [pathPV_fixedFlows, annuityValue]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  simp only [zcb, sub_zero, NNReal.coe_mul, NNReal.coe_add, NNReal.coe_natCast, NNReal.coe_one]
+  simp only [zcbFormula, constantRateFactor, sub_zero, NNReal.coe_mul, NNReal.coe_add,
+     NNReal.coe_natCast, NNReal.coe_one]
   ring
 
 variable (P : ℝ≥0 → ℝ) (T : ℕ → ℝ≥0) (δ : ℝ) (n : ℕ)

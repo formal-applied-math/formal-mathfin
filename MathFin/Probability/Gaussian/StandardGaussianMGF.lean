@@ -1,11 +1,12 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
 public import MathFin.Probability.Gaussian.StandardNormal
+public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 
 /-!
 # Standard normal moment-generating function: the one computation in BS
@@ -47,6 +48,9 @@ for re-use, and serves as a navigational guide to the structural unification.
 
 ## Main results
 
+* `integrable_exp_mul_gaussianPDFReal`: `exp(c z)` is integrable against the standard normal
+  density.
+* `integrable_exp_of_hasGaussianLaw`: a Gaussian variable has an integrable exponential.
 * `integral_exp_affine_gaussianPDFReal_univ`: the affine-shifted MGF
   `∫ exp(α + β · z) · pdf(0, 1, z) = exp(α + β²/2)`.
 
@@ -65,6 +69,26 @@ risk-neutral expectation, standard normal, MSC 60E10, MSC 91G20, JEL G13
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Real
+
+/-- `exp(c z)` is integrable against the standard normal density: Mathlib's
+`integrable_exp_mul_gaussianReal`, read through the density. -/
+lemma integrable_exp_mul_gaussianPDFReal (c : ℝ) :
+    Integrable (fun z ↦ Real.exp (c * z) * gaussianPDFReal 0 1 z) := by
+  have h := integrable_exp_mul_gaussianReal (μ := 0) (v := 1) c
+  rw [gaussianReal_of_var_ne_zero _ one_ne_zero,
+    integrable_withDensity_iff_integrable_smul' (measurable_gaussianPDF 0 1)
+      (ae_of_all _ fun _ ↦ gaussianPDF_lt_top)] at h
+  simpa [toReal_gaussianPDF, mul_comm] using h
+
+/-- A Gaussian variable has an integrable exponential: the pushforward form of
+`integrable_exp_mul_gaussianReal`, read along `HasGaussianLaw.map_eq_gaussianReal`. -/
+lemma integrable_exp_of_hasGaussianLaw {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
+    {X : Ω → ℝ} (hX : HasGaussianLaw X P) : Integrable (fun ω ↦ Real.exp (X ω)) P := by
+  have := hX.isProbabilityMeasure
+  have h : Integrable (fun x : ℝ ↦ Real.exp x) (gaussianReal P[X] Var[X; P].toNNReal) := by
+    simpa using integrable_exp_mul_gaussianReal (μ := P[X]) (v := Var[X; P].toNNReal) 1
+  rw [← hX.map_eq_gaussianReal] at h
+  exact h.comp_aemeasurable hX.aemeasurable
 
 /-- **Affine-shifted standard-normal MGF** (Lebesgue form):
 `∫ exp(α + β · z) · pdf(0, 1, z) dz = exp(α + β²/2)`.

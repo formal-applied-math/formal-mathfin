@@ -13,8 +13,9 @@ public import MathFin.Probability.Brownian.MartingaleRepresentation
 The declarations of `Palomar.MartingaleRepresentation.Challenge`, repeated verbatim, discharged
 against the library. The Challenge's objects are the library's up to unfolding:
 `brownianFiltration` is `MathFin.ItoIntegralL2.natFiltration`, `integrandMeasure` is
-`MathFin.ItoIntegralCLM.trimMeasure`. The library's Itô integral `itoIntegralCLM` is an Itô
-integral in the Challenge's sense (`isItoIntegral_itoIntegralCLM`, by `itoSimple_iocSPHorizon`),
+`MathFin.FilteredIto.CommonPredictable.trimMeasureT` at the natural filtration. The library's Itô
+    integral `itoIntegralCLM` is an Itô
+integral in the Challenge's sense (`isItoIntegral_itoIntegralCLM`, by `itoSimple_iocSPT`),
 and it is the only one (`eq_itoIntegralCLM`, by `ext_rectangleIndicators`: the rectangles span a
 dense subspace). The isometry is then `itoIntegralCLM_norm` and the representation is
 `MathFin.exists_itoIntegral_representation`.
@@ -23,6 +24,10 @@ dense subspace). The isometry is then `itoIntegralCLM_norm` and the representati
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (simpleAssemblyT iocSPT ae_simpleAssemblyT_iocSPT
+  ext_rectangleIndicators)
+open MathFin.FilteredIto.CommonL2 (itoSimple_iocSPT)
 open scoped NNReal
 
 namespace BrownianRepresentation
@@ -53,19 +58,22 @@ variable {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
 
 open MathFin.ItoIntegralCLM in
 /-- The library's Itô integral is an Itô integral in the Challenge's sense: an integrand equal to
-the indicator of `(s, t] × F` is the embedded simple process `iocSPHorizon`, whose integral is
+the indicator of `(s, t] × F` is the embedded simple process `iocSPT`, whose integral is
 `𝟙_F (B_t − B_s)`. -/
 theorem isItoIntegral_itoIntegralCLM [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) :
     IsItoIntegral μ B hBmeas T (itoIntegralCLM hB T hBmeas) := by
   intro s t hst htT F hF φ hφ
-  obtain rfl : φ = simpleAssemblyHorizon (μ := μ) T hBmeas (iocSPHorizon hBmeas hst htT hF) :=
-    Lp.ext (hφ.trans (ae_simpleAssemblyHorizon_iocSPHorizon (μ := μ) hBmeas hst htT hF).symm)
+  obtain rfl : φ = simpleAssemblyT (μ := μ) T (natFiltration hBmeas)
+      (iocSPT (natFiltration hBmeas) hst htT hF) :=
+    Lp.ext (hφ.trans (ae_simpleAssemblyT_iocSPT (μ := μ) (natFiltration hBmeas) hst htT hF).symm)
   -- the goal's coercion is typed by the Challenge's `integrandMeasure`; restate it in the
-  -- library's `trimMeasure`, which it unfolds to, so the library lemma's pattern matches
+  -- library's `trimMeasureT`, which it unfolds to, so the library lemma's pattern matches
   show ⇑(itoIntegralCLM hB T hBmeas
-      (simpleAssemblyHorizon (μ := μ) T hBmeas (iocSPHorizon hBmeas hst htT hF))) =ᵐ[μ] _
-  rw [itoIntegralCLM_simpleAssemblyHorizon, ← itoSimple_iocSPHorizon hBmeas hst htT hF]
+      (simpleAssemblyT (μ := μ) T (natFiltration hBmeas)
+        (iocSPT (natFiltration hBmeas) hst htT hF))) =ᵐ[μ] _
+  rw [itoIntegralCLM_simpleAssemblyHorizon,
+    ← itoSimple_iocSPT (natFiltration hBmeas) hBmeas hst htT hF]
   exact MemLp.coeFn_toLp _
 
 open MathFin.ItoIntegralCLM in
@@ -75,9 +83,9 @@ theorem eq_itoIntegralCLM [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ
     (hBmeas : ∀ t, Measurable (B t)) {T : ℝ≥0}
     {I : Lp ℝ 2 (integrandMeasure μ B hBmeas T) →L[ℝ] Lp ℝ 2 μ}
     (hI : IsItoIntegral μ B hBmeas T I) : I = itoIntegralCLM hB T hBmeas := by
-  refine ext_rectangleIndicators ?_
+  refine ext_rectangleIndicators (ℱ := natFiltration hBmeas) ?_
   rintro _ ⟨s, t, hst, htT, F, hF, rfl⟩
-  have hφ := ae_simpleAssemblyHorizon_iocSPHorizon (μ := μ) hBmeas hst htT hF
+  have hφ := ae_simpleAssemblyT_iocSPT (μ := μ) (natFiltration hBmeas) hst htT hF
   exact Lp.ext ((hI s t hst htT F hF _ hφ).trans
     (isItoIntegral_itoIntegralCLM hB hBmeas T s t hst htT F hF _ hφ).symm)
 

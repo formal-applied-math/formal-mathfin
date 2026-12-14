@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Laws.CallTransform
 public import MathFin.Risk.ExpectedShortfall
 
 /-!
@@ -177,7 +178,7 @@ theorem integral_pinballLoss (hX : Integrable X P) (hα : α ∈ Ioo 0 1) (x : �
     ∫ ω, pinballLoss α x (X ω) ∂P =
       (1 - α) * rockafellarUryasev X P α x - (1 - α) * ∫ ω, X ω ∂P := by
   have h1α : 1 - α ≠ 0 := (sub_pos.2 hα.2).ne'
-  have hpos : Integrable (fun ω ↦ max (X ω - x) 0) P := (hX.sub (integrable_const x)).pos_part
+  have hpos : Integrable (fun ω ↦ max (X ω - x) 0) P := integrable_call hX x
   have h1 : Integrable (fun ω ↦ max (X ω - x) 0 + (1 - α) * x) P := hpos.add (integrable_const _)
   have h2 : Integrable (fun ω ↦ (1 - α) * X ω) P := hX.const_mul _
   simp_rw [pinballLoss_eq_max_add]
@@ -205,7 +206,7 @@ theorem rockafellarUryasev_sub_expectedShortfall (hX : Integrable X P) (hα : α
         ∫ u in Ioo α 1, max (c - valueAtRisk X P u) 0) := by
   have h1α : 0 < 1 - α := sub_pos.2 hα.2
   have hq : IntegrableOn (fun u ↦ valueAtRisk X P u) (Ioo α 1) :=
-    (integrableOn_valueAtRisk hX).mono_set (Ioo_subset_Ioo_left hα.1.le)
+    integrableOn_valueAtRisk_Ioo hX hα
   have hpos := integrableOn_max_valueAtRisk_sub hX c
   have hneg : IntegrableOn (fun u ↦ max (c - valueAtRisk X P u) 0) (Ioo α 1) :=
     ((integrableOn_const (by simp)).sub hq).pos_part
@@ -246,7 +247,7 @@ lemma setIntegral_pos_of_ge_on_Ioo {f : ℝ → ℝ} {s : Set ℝ} (hf : Integra
     _ ≤ ∫ u in Ioo a b, f u :=
         setIntegral_mono_on (integrableOn_const (by simp)) (hf.mono_set hsub) measurableSet_Ioo hfδ
     _ ≤ ∫ u in s, f u :=
-        setIntegral_mono_set hf ((ae_restrict_iff' hs).2 (ae_of_all _ hf0)) hsub.eventuallyLE
+        setIntegral_mono_set hf ((ae_restrict_iff' hs).2 (ae_of_all _ hf0)) hsub.eventuallySubset
 
 /-- **VaR is the unique minimizer of the Rockafellar–Uryasev objective** when the `α`-quantile is
 unique, i.e. the distribution function exceeds `α` right after `VaR_α(X)`. Below VaR the levels
@@ -262,7 +263,7 @@ theorem expectedShortfall_lt_rockafellarUryasev (hX : Integrable X P) (hα : α 
     (integrableOn_max_valueAtRisk_sub hX c).mono_set fun u hu ↦ ⟨hu.1, hu.2.trans_lt hα.2⟩
   have hhi : IntegrableOn (fun u ↦ max (c - valueAtRisk X P u) 0) (Ioo α 1) :=
     ((integrableOn_const (by simp)).sub
-      ((integrableOn_valueAtRisk hX).mono_set (Ioo_subset_Ioo_left hα.1.le))).pos_part
+      (integrableOn_valueAtRisk_Ioo hX hα)).pos_part
   have hlo0 : 0 ≤ ∫ u in Ioc 0 α, max (valueAtRisk X P u - c) 0 :=
     setIntegral_nonneg measurableSet_Ioc fun _ _ ↦ le_max_right _ _
   have hhi0 : 0 ≤ ∫ u in Ioo α 1, max (c - valueAtRisk X P u) 0 :=
@@ -310,7 +311,7 @@ theorem strictlyElicits_pinballLoss (hα : α ∈ Ioo 0 1) :
   rintro μ ⟨hμ, hint, huniq⟩
   have hvar : valueAtRisk id μ α = quantile μ α := by rw [valueAtRisk, Measure.map_id]
   refine ⟨fun x ↦ ?_, fun x hx ↦ ?_⟩
-  · have hp : Integrable (fun y : ℝ ↦ max (y - x) 0) μ := (hint.sub (integrable_const x)).pos_part
+  · have hp : Integrable (fun y : ℝ ↦ max (y - x) 0) μ := integrable_call hint x
     rw [show pinballLoss α x = fun y ↦ max (y - x) 0 + (1 - α) * x - (1 - α) * y from
       funext (pinballLoss_eq_max_add α x)]
     exact (hp.add (integrable_const _)).sub (hint.const_mul _)
@@ -331,7 +332,7 @@ theorem strictlyElicits_pinballLoss (hα : α ∈ Ioo 0 1) :
 /-- A scaled point mass integrates every real function. -/
 lemma integrable_smul_dirac (f : ℝ → ℝ) (c : ℝ≥0) (a : ℝ) :
     Integrable f (c • Measure.dirac a) :=
-  (integrable_dirac enorm_lt_top).smul_measure_nnreal
+  (integrable_dirac eNorm_lt_top).smul_measure_nnreal
 
 /-- The integral against a scaled point mass is the scaled evaluation. -/
 lemma integral_smul_dirac (f : ℝ → ℝ) (c : ℝ≥0) (a : ℝ) :
@@ -397,7 +398,7 @@ private lemma expectedShortfall_eq_of_bounds {μ : Measure ℝ} [IsProbabilityMe
 /-- `ES_α(δ₀) = 0`. -/
 lemma expectedShortfall_dirac_zero (hα : α ∈ Ioo 0 1) :
     expectedShortfall id (Measure.dirac 0) α = 0 :=
-  expectedShortfall_eq_of_bounds (integrable_dirac enorm_lt_top) hα (c := 0) (D := fun _ ↦ 1)
+  expectedShortfall_eq_of_bounds (integrable_dirac eNorm_lt_top) hα (c := 0) (D := fun _ ↦ 1)
     (by simp [rockafellarUryasev]) measurable_const (fun _ ↦ zero_le_one)
     (fun _ ↦ by rw [one_le_inv₀ (sub_pos.2 hα.2)]; linarith [hα.1]) (by simp) (by simp)
 
@@ -475,7 +476,7 @@ theorem not_isElicitable_expectedShortfall (hα : α ∈ Ioo 0 1) {C : Set (Meas
 theorem not_isElicitable_expectedShortfall_integrable (hα : α ∈ Ioo 0 1) :
     ¬ IsElicitable (fun μ ↦ expectedShortfall id μ α)
       {μ | IsProbabilityMeasure μ ∧ Integrable id μ} :=
-  not_isElicitable_expectedShortfall hα ⟨inferInstance, integrable_dirac enorm_lt_top⟩
+  not_isElicitable_expectedShortfall hα ⟨inferInstance, integrable_dirac eNorm_lt_top⟩
     ⟨isProbabilityMeasure_esLevelWitness hα, integrable_esLevelWitness _⟩
     ⟨isProbabilityMeasure_esLevelMixture hα,
       (integrable_smul_dirac id _ _).add_measure (integrable_esLevelWitness id).smul_measure_nnreal⟩

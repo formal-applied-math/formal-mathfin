@@ -48,12 +48,38 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "library_wrapper",
-        "formalization_scope": "Lean library wrapper of Degenne maximal_ineq_nonneg from BrownianMotion/StochasticIntegral/DoobLp.lean in RemyDegenne/brownian-motion. The textbook continuous-time Doob L^1 maximal inequality in its sharp form: for a non-negative right-continuous submartingale Y, ε * P({sup_{s leq n} Y_s >= ε}) <= integral over that set of Y_n. The classical textbook bound λ * P(sup >= λ) <= E[M_t] is the immediate corollary by bounding the right-side set integral against E[Y_n] using Y_n >= 0. The wrap reads the conclusion off Degenne directly. Its axioms are pinned in MathFin/AxiomAuditGen.lean (`#print axioms ProbabilityTheory.maximal_ineq_nonneg`): propext, Classical.choice, Quot.sound, checked at every build. So it uses no `sorry`, although two later declarations in the same module (integral_iSup_le_norm_rpow_le, integral_iSup_norm_rpow_le) do at the current BrownianMotion pin.",
+        "formalization_scope": "Lean library wrapper of Degenne maximal_ineq_nonneg from BrownianMotion/StochasticIntegral/DoobLp.lean in RemyDegenne/brownian-motion. The textbook continuous-time Doob L^1 maximal inequality in its sharp form: for a non-negative right-continuous submartingale Y, ε * P({sup_{s leq n} Y_s >= ε}) <= integral over that set of Y_n. The classical textbook bound λ * P(sup >= λ) <= E[M_t] is the immediate corollary by bounding the right-side set integral against E[Y_n] using Y_n >= 0. The wrap reads the conclusion off Degenne directly. Its axioms are pinned in MathFin/AxiomAuditGen.lean (`#print axioms ProbabilityTheory.maximal_ineq_nonneg`): propext, Classical.choice, Quot.sound, checked at every build. So it uses no `sorry`, although two later declarations in the same module (integral_iSup_le_norm_rpow_le, integral_iSup_norm_rpow_le) do at the current BrownianMotion pin. Their statements, Doob's L^p inequality for right-continuous martingales, are proved in MathFin (Probability/Martingales/DoobLp.lean): entry cm-doob-lp-right-continuous.",
         "v430_recovery": {
           "from": "reduced_core",
           "to": "library_wrapper",
           "recorded_on": "2026-05-09",
           "note": "Promoted via Degenne maximal_ineq_nonneg (StochasticIntegral/DoobLp.lean) - continuous-time L1 Doob max inequality, sharp form."
+        }
+      }
+    },
+    {
+      "id": "cm-doob-lp-right-continuous",
+      "name": "Doob's L^p Maximal Inequality for Right-Continuous Submartingales",
+      "description": "For p > 1 and a non-negative submartingale (Y_t) with right-continuous paths under a finite measure, indexed by any second-countable linearly ordered time set (ℕ, ℝ≥0, ℝ): E[(sup_{t ≤ T} Y_t)^p] ≤ (p/(p−1))^p E[Y_T^p] for every time T, and E[(sup_t Y_t)^p] ≤ (p/(p−1))^p sup_t E[Y_t^p] over all times. Both expectations are lower integrals in [0, ∞], so no integrability is assumed and either side may be infinite. Discrete-time Doob L^p is the case ℕ.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFin.Probability.Martingales.DoobLp\n\nopen MeasureTheory ProbabilityTheory\nopen scoped ENNReal NNReal\n\nvariable {ι Ω : Type*} [LinearOrder ι] [TopologicalSpace ι] [OrderTopology ι]\n  [SecondCountableTopology ι] {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P]\n  {𝓕 : Filtration ι mΩ} {Y : ι → Ω → ℝ}\n\n/-- Doob's `Lᵖ` maximal inequality for a non-negative submartingale with right-continuous paths:\nup to every time `T`, and over all times, as lower integrals. -/\ntheorem doob_lp_right_continuous (hsub : Submartingale Y 𝓕 P) (hnonneg : 0 ≤ Y)\n    (hY_cont : ∀ ω, IsRightContinuous (Y · ω)) {p : ℝ} (hp : 1 < p) :\n    (∀ T : ι, ∫⁻ ω, (⨆ t ≤ T, ENNReal.ofReal (Y t ω)) ^ p ∂P ≤\n      ENNReal.ofReal ((p / (p - 1)) ^ p) * ∫⁻ ω, ENNReal.ofReal (Y T ω) ^ p ∂P) ∧\n    ∫⁻ ω, (⨆ t, ENNReal.ofReal (Y t ω)) ^ p ∂P ≤\n      ENNReal.ofReal ((p / (p - 1)) ^ p) * ⨆ t, ∫⁻ ω, ENNReal.ofReal (Y t ω) ^ p ∂P :=\n  ⟨fun T ↦ Submartingale.lintegral_iSup_le_rpow_le hsub hnonneg T hY_cont hp,\n    Submartingale.lintegral_iSup_rpow_le hsub hnonneg hY_cont hp⟩\n"
+      },
+      "metadata": {
+        "chapter": 4,
+        "reference": "Karatzas–Shreve, Theorem 1.3.8 (iv)",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 1.3.8 (iv)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of both inequalities, MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le and MeasureTheory.Submartingale.lintegral_iSup_rpow_le (MathFin/Probability/Martingales/DoobLp.lean). The weak-type inequality is BrownianMotion's maximal_ineq_ennreal; the step to strong type p is lintegral_rpow_le_of_weak_of_bounded (layer cake, Tonelli, Hölder with exponent p/(p−1)) applied to the supremum truncated at N, with N → ∞ by monotone convergence; the supremum over all times goes through a countable cofinal set of times. The proof is Anoop R. Menon's, written for MindFormal and ported here. The same module states, for a martingale with values in a Banach space, the two inequalities BrownianMotion's StochasticIntegral/DoobLp leaves sorry at the pinned commit (integral_iSup_le_norm_rpow_le, integral_iSup_norm_rpow_le), as Martingale.lintegral_iSup_le_enorm_rpow_le and Martingale.lintegral_iSup_enorm_rpow_le. Karatzas–Shreve state the bound on an interval [σ, τ] of ℝ≥0 for a submartingale with E[X_τ^p] < ∞; this entry states it from the start of an arbitrary second-countable linear order, with no integrability hypothesis.",
+        "provenance": {
+          "source": "mindformal",
+          "upstream": "Anoop R. Menon, MindFormal v1.0.0 (vendor/BrownianMotion/StochasticIntegral/DoobLp.lean, commit f21542b), Apache-2.0: the proof of BrownianMotion's two sorried Doob L^p statements, ported to MathFin and stated for non-negative right-continuous submartingales"
         }
       }
     },

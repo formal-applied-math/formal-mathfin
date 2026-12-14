@@ -4197,7 +4197,7 @@ rewrite under the `fun t =>` binder, `simp only` can; and the `_stronglyAdapted`
 **Lens reads (exemplar → next upgrade).**
 - *Coherence (strong)*: no lemma re-proves upstream — the file consumes `isStronglyPredictable_of_leftContinuous`,
   `StronglyMeasurable.limUnder`, `LinearMap.extendOfNorm`, `integral_mul_le_Lp_mul_Lq_of_nonneg`,
-  `Finsupp.sum_add_index'` directly and reuses the repo's `simpleAssemblyHorizon` / `memLp_uncurry_trim_T` /
+  `Finsupp.sum_add_index'` directly and reuses the repo's `simpleAssemblyHorizon` / `memLp_uncurry_trimMeasureT` /
   `lp_two_norm_sq`. **Next:** factor the shared `‖toLp g‖² = ∫ (uncurry g)² ∂prod` computation (inlined here as
   `hnorm` and again in `itoProcessAssembled_norm_sq`) into one lemma both keystones consume.
 - *Architectural ingenuity (strong, one open fork)*: the CLM-via-`extendOfNorm` route is cleaner than the Itô

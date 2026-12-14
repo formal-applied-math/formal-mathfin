@@ -82,7 +82,8 @@ theorem value_autocallUnit (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ) (X : ι
   have hs (j : ℕ) (hj : j ∈ Finset.range n) : Integrable (fun ω ↦ (1 + ((j : ℝ) + 1) * c) *
       (D (t j) ω * (if (scenarioAt X ω).FirstAbove i t B j then 1 else 0))) Q :=
     (hfp j (Finset.mem_range.1 hj)).const_mul _
-  simp only [Contract.value, pathPV_autocallUnit, e]
+  simp only [Contract.value_eq_integral,
+    pathPV_autocallUnit, e]
   rw [integral_add (integrable_finsetSum _ hs) hmat, integral_finsetSum _ hs]
   simp only [integral_const_mul]
 
@@ -95,8 +96,9 @@ theorem value_autocallUnit_mono_coupon {Q : Measure Ω} {D : ℝ≥0 → Ω → 
       (autocallUnit i t n B c S₀ P T).pathPV (fun u ↦ D u ω) (scenarioAt X ω)) Q)
     (hint' : Integrable (fun ω ↦
       (autocallUnit i t n B c' S₀ P T).pathPV (fun u ↦ D u ω) (scenarioAt X ω)) Q) :
-    (autocallUnit i t n B c S₀ P T).value Q D X ≤ (autocallUnit i t n B c' S₀ P T).value Q D X :=
-  integral_mono hint hint' fun ω ↦
+    (autocallUnit i t n B c S₀ P T).value Q D X ≤ (autocallUnit i t n B c' S₀ P T).value Q D X := by
+  simp only [Contract.value_eq_integral]
+  exact integral_mono hint hint' fun ω ↦
     pathPV_autocallUnit_mono_coupon _ i t n S₀ P T hc fun j hj ↦ hD j hj ω
 
 /-- **A bond at the first date dominates the note.** If, along every outcome, the deflator is

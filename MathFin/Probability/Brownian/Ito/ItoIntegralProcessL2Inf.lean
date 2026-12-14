@@ -6,7 +6,9 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Brownian.Ito.ItoIntegralL2Dense
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessMartingale
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
 
 /-!
 # The unbounded-horizon Itô integral as an L² process
@@ -56,7 +58,10 @@ open scoped NNReal ENNReal
 namespace MathFin
 namespace ItoIntegralProcessL2Infinite
 
-open ItoIntegralL2 ItoIntegralProcess
+open ItoIntegralL2
+open MathFin.FilteredIto.CommonL2 (itoSimple memLp_itoSimple simpleAssembly)
+open MathFin.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_eq_itoSimple
+    itoSimpleProcess_isMartingale itoSimpleProcess_zero_time)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
@@ -133,8 +138,11 @@ theorem condExp_itoSimple_eq (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
       =ᵐ[μ] fun ω ↦ itoSimpleProcess hBmeas V t ω := by
   have hT'eq : itoSimpleProcess hBmeas V (max t T) = itoSimple hBmeas V :=
     itoSimpleProcess_eq_itoSimple hBmeas V fun p hp ↦ (hVT p hp).trans (le_max_right t T)
-  simpa only [hT'eq] using (itoSimpleProcess_isMartingale hB hBmeas V).2 t (max t T)
+  have h : μ[itoSimpleProcess hBmeas V (max t T) | natFiltration hBmeas t]
+      =ᵐ[μ] itoSimpleProcess hBmeas V t :=
+    (itoSimpleProcess_isMartingale (hB.isFilteredPreBrownian hBmeas) hBmeas V).2 t (max t T)
       (le_max_left t T)
+  rwa [hT'eq] at h
 
 /-- **Simple-process increment-independence.** For a simple
 process `V`, the conditional expectation of its `[0,∞)` integral onto `𝓕_t` is the
@@ -148,7 +156,7 @@ lemma condExp_itoIntegralL2_simple (t : ℝ≥0) (hBmeas : ∀ u, Measurable (B 
   have hbridge : (itoIntegralL2 hB hBmeas (simpleAssembly hBmeas V) : Ω → ℝ)
       =ᵐ[μ] itoSimple hBmeas V := by
     rw [itoIntegralL2_simpleAssembly]
-    exact (memLp_itoSimple hB hBmeas V).coeFn_toLp
+    exact (memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas V).coeFn_toLp
   exact (condExp_congr_ae hbridge).trans
     (condExp_itoSimple_eq hB (V.value.support.sup (fun p ↦ p.2)) t hBmeas V
       (fun p hp ↦ Finset.le_sup hp))

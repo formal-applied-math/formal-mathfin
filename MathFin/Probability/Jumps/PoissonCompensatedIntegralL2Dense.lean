@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Jumps.PoissonCompensatedIntegralL2
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-!
 # The Itô–Lévy isometry in `L²`-norm form
@@ -21,12 +22,13 @@ that sum as the `L²`-norm of the *integrand itself* against the product referen
 so the isometry becomes the norm identity `𝔼[(∫ H dÑ)²] = ‖H‖²_{L²(dP ⊗ dt ⊗ dν)}` — the shape the
 compensated-integral CLM is completed from (`LinearMap.extendOfNorm`) and the shape in which the
 Itô–Lévy isometry is usually stated. The integrand-`L²`-norm computation is the jump analogue of
-`ItoIntegralL2.simpleProcessL2_norm_sq`, but *simpler*: the grid boxes are pairwise disjoint, so the
-cross terms vanish by `ν̂(boxᵢ ∩ boxⱼ) = 0` rather than an interval-overlap formula.
+`FilteredIto.CommonL2.simpleProcessL2_norm_sq`, but *simpler*: the grid boxes are pairwise
+disjoint, so the cross terms vanish by `ν̂(boxᵢ ∩ boxⱼ) = 0`
+rather than an interval-overlap formula.
 
 ## Provenance
 
-Mirrors our continuous `ItoIntegralL2.simpleProcessL2_norm_sq`; consumes B1
+Mirrors our continuous `FilteredIto.CommonL2.simpleProcessL2_norm_sq`; consumes B1
 (`compensated_simple_isometry`), whose Poisson-random-measure object's field shape is consulted from
 `cgarryZA/LevyStochCalc` (Apache-2.0, cited) — a faithful rendering of Applebaum 2009 Def. 2.3.1.
 The isometry proved here (and in B1) is our own: LevyStochCalc states it as its cited **axiom #6**

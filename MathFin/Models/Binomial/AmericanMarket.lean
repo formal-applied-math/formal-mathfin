@@ -90,7 +90,7 @@ theorem americanPrice_market_europeanPutPayoff (hh : 0 < h) {q : ℝ≥0} (hq : 
           ⌊(T : ℝ) / h⌋₊ 0 ω ∂coinFlipMeasure q hq :=
         (snellEnvelope_optimalStopping
           (fun n ↦ (stronglyMeasurable_flipFiltration_iff.2 (hZ n)).measurable)
-          (fun n ↦ (hZ n).integrable hq) _).2.2.1
+          (fun n ↦ (hZ n).integrable (coinFlipMeasure q hq)) _).2.2.1
     _ = ∫ _, americanPrice u d ρ (fun S ↦ max (K - S) 0) ⌊(T : ℝ) / h⌋₊ S₀
           ∂coinFlipMeasure q hq :=
         integral_congr_ae

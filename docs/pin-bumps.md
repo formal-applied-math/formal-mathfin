@@ -11,7 +11,7 @@ A bump moves Lean, Mathlib and BrownianMotion together, as the recent ones did, 
 build together. MathFin builds on BrownianMotion, so it cannot move to a Lean or Mathlib version
 that BrownianMotion does not build on.
 
-The six bumps recorded in the history of `lean-toolchain` came 12 to 56 days apart:
+The bumps recorded in the history of `lean-toolchain` came 12 to 56 days apart:
 
 | Date | Lean |
 |---|---|
@@ -21,10 +21,17 @@ The six bumps recorded in the history of `lean-toolchain` came 12 to 56 days apa
 | 2026-07-27 | v4.32.0 |
 | 2026-09-09 | v4.33.0-rc1 |
 | 2026-11-04 | v4.35.0 |
+| 2026-12-01 | v4.36.0 |
 
 Bump when BrownianMotion's `master` has moved to a newer Lean release, preferring a stable release
 to a release candidate, and when a full re-verification (below) can be run. Do not bump for its
 own sake: a bump restales the whole corpus.
+
+For 4.36.0, BrownianMotion's upstream revision [`8fd8dc52`](https://github.com/RemyDegenne/brownian-motion/commit/8fd8dc52830cdd07cf9cc8eadd533e284425fa6f)
+used the second release candidate. The [stable port](https://github.com/raphaelrrcoelho/brownian-motion/commit/5c2a915460b5616089741b52c1d7fe9ed1b37b23)
+on the maintainer's fork adapts six modules to stable Mathlib. Its upstream base had already
+removed the separate Kolmogorov extension package after Mathlib absorbed it. A subsequent pin can return to upstream when it
+includes a compatible port.
 
 ## What has to be true before it merges
 

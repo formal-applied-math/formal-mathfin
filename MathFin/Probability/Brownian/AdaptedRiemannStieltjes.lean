@@ -5,7 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.AdaptedStochasticIntegralFreezing
+public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
+public import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
 public import MathFin.Probability.Brownian.Ito.StochasticIntegralCharacterisation
 
 /-! # Riemann–Stieltjes sums against an Itô integral converge
@@ -18,7 +19,7 @@ continuous on `[0, T]`. Along the uniform partition `tₖ = kT/n` of `[0, T]`,
   `∑ₖ w(tₖ)·(M_{tₖ₊₁} − M_{tₖ}) → ∫ w dM` in `L²(μ)`
 
 (`tendsto_integral_sq_riemannStieltjes_sub`), and `∫ w dM = ∫ χ dB` for the class `χ` of `φ·w`
-(`coeFn_mulLI_weightLp`).
+(`coeFn_mulLI_integrandLp`).
 
 The sum is the integral against `M` of the left-endpoint step process of `w`
 (`itoIntegralAgainst_stepσ`, the band identity `itoIntegralAgainst_elementary` on each cell). The
@@ -28,20 +29,16 @@ continuous path, which is `⟨M⟩`-almost everywhere, and they are bounded by t
 Itô isometry against `M` carries that to the integrals. No freezing of `φ` is involved, so `φ`
 needs no path regularity.
 
-## Main definitions
-
-* `weightLp`: the bounded predictable weight `w` as a class in `L²(⟨M⟩)`, the integrand of
-  `∫ w dM`.
-
 ## Main results
 
 * `tendsto_integral_sq_riemannStieltjes_sub` — the sums converge to `∫ w dM` in mean square.
 * `tendsto_itoIntegralAgainst_stepσ` — the same convergence, as `L²(μ)` classes of step integrals.
 * `itoIntegralAgainst_stepσ` — the `n`-th step integral is the Riemann–Stieltjes sum, almost
   surely.
-* `weightLp_eq_integrandLp`, `coe_itoIntegralAgainstCLM_weightLp` — `weightLp` is the
-  characterisation's `integrandLp`, so the limit is `sIntegral` of the weight.
-* `coeFn_mulLI_weightLp`, `itoIntegralAgainst_weightLp` — the limit is `∫ χ dB`, where `χ` is the
+* `coeFn_integrandLp_self` — the class `integrandLp` of a bounded predictable weight is the weight,
+  `⟨M⟩`-almost everywhere; so the limit `∫ w dM` is `sIntegral` of the weight.
+* `coeFn_mulLI_integrandLp`, `itoIntegralAgainst_integrandLp` — the limit is `∫ χ dB`, where `χ` is
+  the
   class of `φ·w`; and any predictable `L²` class equal to `φ·w` almost everywhere will do.
 
 ## Tags
@@ -52,19 +49,21 @@ MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyOfMeasure
+  coeFn_simpleAssemblyOfMeasure memLp_uncurry_of_isFiniteMeasure)
 namespace MathFin
 namespace AdaptedRiemannStieltjes
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoIntegralRiemannBridge
   ItoIntegralAgainstMartingale ItoIntegralBrownian QuadraticVariationL2
-  AdaptedStochasticIntegralFreezing
   PredictableDensityGeneral StochasticIntegralCharacterisation LpMulIsometry
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-  (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {w : ℝ≥0 → Ω → ℝ}
+  (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {w : ℝ≥0 → Ω → ℝ}
   (hw_pred : IsStronglyPredictable (natFiltration hBmeas) w)
   (hw_cont : ∀ᵐ ω ∂μ, ContinuousOn (fun s ↦ w s ω) (Set.Icc 0 T)) {Cw : ℝ}
   (hw_bdd : ∀ s ω, |w s ω| ≤ Cw)
@@ -77,32 +76,39 @@ theorem memLp_uncurry_bracketMeasure :
   MemLp.of_bound hw_pred.aestronglyMeasurable Cw
     (ae_of_all _ fun z ↦ (Real.norm_eq_abs _).trans_le (hw_bdd z.1 z.2))
 
-/-- The weight as a class of `L²(⟨M⟩)`, the integrand of `∫ w dM`. -/
-noncomputable def weightLp : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ) :=
-  (memLp_uncurry_bracketMeasure T hBmeas φ hw_pred hw_bdd).toLp (Function.uncurry w)
-
 omit [IsProbabilityMeasure μ] in
-/-- The weight's class is the weight, `⟨M⟩`-almost everywhere. -/
-theorem coeFn_weightLp : ⇑(weightLp T hBmeas φ hw_pred hw_bdd)
-    =ᵐ[bracketMeasure (μ := μ) T hBmeas φ] Function.uncurry w :=
-  (memLp_uncurry_bracketMeasure T hBmeas φ hw_pred hw_bdd).coeFn_toLp
+include hw_pred hw_bdd in
+/-- A bounded predictable weight is its own predictable square-integrable version. -/
+theorem isPredictableVersion_self : IsPredictableVersion T hBmeas φ w w :=
+  ⟨hw_pred.measurable, memLp_uncurry_bracketMeasure T hBmeas φ hw_pred hw_bdd,
+    Filter.Eventually.of_forall fun _ _ ↦ rfl⟩
+
+include hw_pred hw_bdd in
+/-- The class of a bounded predictable weight is the weight, `⟨M⟩`-almost everywhere. -/
+theorem coeFn_integrandLp_self : ⇑(integrandLp T hBmeas φ w)
+    =ᵐ[bracketMeasure (μ := μ) T hBmeas φ] Function.uncurry w := by
+  rw [integrandLp_eq (isPredictableVersion_self T hBmeas φ hw_pred hw_bdd)]
+  exact MemLp.coeFn_toLp _
 
 include hw_cont in
 /-- **The step processes converge to the weight in `L²(⟨M⟩)`.** Dominated convergence: along a
 path continuous on `[0, T]` they converge at every time of `(0, T]`, the bracket charges nothing
 else, and they are bounded by `C_w`. -/
 theorem tendsto_simpleAssemblyOfMeasure_stepσ :
-    Tendsto (fun n ↦ simpleAssemblyOfMeasure T hBmeas (bracketMeasure (μ := μ) T hBmeas φ)
+    Tendsto (fun n ↦ simpleAssemblyOfMeasure T (natFiltration hBmeas)
+        (bracketMeasure (μ := μ) T hBmeas φ)
         (stepσ hBmeas (fun t ↦ hw_pred.stronglyAdapted t) hw_bdd T n)) atTop
-      (𝓝 (weightLp T hBmeas φ hw_pred hw_bdd)) := by
-  refine (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ (fun n ↦ memLp_uncurry_of_isFiniteMeasure hBmeas
+      (𝓝 (integrandLp T hBmeas φ w)) := by
+  rw [integrandLp_eq (isPredictableVersion_self T hBmeas φ hw_pred hw_bdd)]
+  refine (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ (fun n ↦ memLp_uncurry_of_isFiniteMeasure
+      (natFiltration hBmeas)
     (bracketMeasure (μ := μ) T hBmeas φ)
     (stepσ hBmeas (fun t ↦ hw_pred.stronglyAdapted t) hw_bdd T n).val) _
     (memLp_uncurry_bracketMeasure T hBmeas φ hw_pred hw_bdd)).2 ?_
   have hsupp : ∀ᵐ z ∂(bracketMeasure (μ := μ) T hBmeas φ), z.1 ∈ Set.Ioc 0 T :=
     ae_fst_mem_Ioc_bracketMeasure
   refine tendsto_eLpNorm_sub_of_dominated_convergence ENNReal.ofNat_ne_top (fun _ ↦ Cw)
-    (fun n ↦ (memLp_uncurry_of_isFiniteMeasure hBmeas _ _).aestronglyMeasurable)
+    (fun n ↦ (memLp_uncurry_of_isFiniteMeasure (natFiltration hBmeas) _ _).aestronglyMeasurable)
     (memLp_const Cw) (fun n ↦ ?_) ?_
   · filter_upwards [hsupp] with z hz
     exact (Real.norm_eq_abs _).trans_le
@@ -133,9 +139,9 @@ include hw_cont in
 Itô isometry against `M` applied to `tendsto_simpleAssemblyOfMeasure_stepσ`. -/
 theorem tendsto_itoIntegralAgainst_stepσ :
     Tendsto (fun n ↦ itoIntegralAgainstCLM hB T hBmeas φ
-        (simpleAssemblyOfMeasure T hBmeas (bracketMeasure (μ := μ) T hBmeas φ)
+        (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ)
           (stepσ hBmeas (fun t ↦ hw_pred.stronglyAdapted t) hw_bdd T n))) atTop
-      (𝓝 (itoIntegralAgainstCLM hB T hBmeas φ (weightLp T hBmeas φ hw_pred hw_bdd))) :=
+      (𝓝 (itoIntegralAgainstCLM hB T hBmeas φ (integrandLp T hBmeas φ w))) :=
   ((itoIntegralAgainstCLM hB T hBmeas φ).continuous.tendsto _).comp
     (tendsto_simpleAssemblyOfMeasure_stepσ T hBmeas φ hw_pred hw_cont hw_bdd)
 
@@ -143,24 +149,21 @@ theorem tendsto_itoIntegralAgainst_stepσ :
 `∑ₖ w(tₖ)·(M_{tₖ₊₁} − M_{tₖ})`, almost surely: the band identity on each cell. -/
 theorem itoIntegralAgainst_stepσ (n : ℕ) :
     ⇑(itoIntegralAgainstCLM hB T hBmeas φ
-        (simpleAssemblyOfMeasure T hBmeas (bracketMeasure (μ := μ) T hBmeas φ)
+        (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ)
           (stepσ hBmeas (fun t ↦ hw_pred.stronglyAdapted t) hw_bdd T n)))
       =ᵐ[μ] fun ω ↦ ∑ k ∈ Finset.range n, w (unifPart T n k) ω
           * (itoProcessCLM hB T (unifPart T n (k + 1)) hBmeas φ ω
             - itoProcessCLM hB T (unifPart T n k) hBmeas φ ω) := by
   have hterm (k : {x // x ∈ Finset.range n}) :
       ⇑(itoIntegralAgainstCLM hB T hBmeas φ
-          (simpleAssemblyOfMeasure T hBmeas (bracketMeasure (μ := μ) T hBmeas φ)
+          (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ)
             (cellStep T hBmeas (fun t ↦ hw_pred.stronglyAdapted t) hw_bdd n k)))
         =ᵐ[μ] fun ω ↦ w (unifPart T n k) ω
             * (itoProcessCLM hB T (unifPart T n (k + 1)) hBmeas φ ω
               - itoProcessCLM hB T (unifPart T n k) hBmeas φ ω) :=
-    itoIntegralAgainst_elementary (hB := hB) T hBmeas φ (unifPart_mono T n (Nat.le_succ k))
-      (unifPart_le_T (Finset.mem_range.mp k.2)) (w (unifPart T n k))
-      (hw_pred.stronglyAdapted (unifPart T n k)).measurable Cw (hw_bdd (unifPart T n k)) _
-      ((coeFn_simpleAssemblyOfMeasure T hBmeas _ _).trans (ae_of_all _ fun z ↦ by
-        rw [uncurry_cellStep, elemIntegrand]
-        by_cases hz : z.1 ∈ Set.Ioc (unifPart T n k) (unifPart T n (k + 1)) <;> simp [hz]))
+    itoIntegralAgainst_stepSP (hB := hB) T hBmeas φ (unifPart_mono T n (Nat.le_succ k))
+      (unifPart_le_T (Finset.mem_range.mp k.2))
+      (hw_pred.stronglyAdapted (unifPart T n k)).measurable (hw_bdd (unifPart T n k))
   rw [stepσ_eq_sum_cellStep, map_sum, map_sum]
   refine (Lp.coeFn_fun_finsetSum _ _).trans ?_
   filter_upwards [ae_all_iff.2 hterm] with ω hω
@@ -169,7 +172,7 @@ theorem itoIntegralAgainst_stepσ (n : ℕ) :
       - itoProcessCLM hB T (unifPart T n k) hBmeas φ ω)]
   exact Finset.sum_congr rfl fun k _ ↦ hω k
 
-include hw_cont in
+include hw_pred hw_cont hw_bdd in
 /-- **Riemann–Stieltjes sums against `M` converge in mean square**:
 `𝔼[(∑ₖ w(tₖ)·(M_{tₖ₊₁} − M_{tₖ}) − ∫ w dM)²] → 0`. The `L²` convergence
 `tendsto_itoIntegralAgainst_stepσ`, with each step integral read as its sum
@@ -178,7 +181,7 @@ theorem tendsto_integral_sq_riemannStieltjes_sub :
     Tendsto (fun n : ℕ ↦ ∫ ω, (∑ k ∈ Finset.range n, w (unifPart T n k) ω
           * (itoProcessCLM hB T (unifPart T n (k + 1)) hBmeas φ ω
             - itoProcessCLM hB T (unifPart T n k) hBmeas φ ω)
-        - itoIntegralAgainstCLM hB T hBmeas φ (weightLp T hBmeas φ hw_pred hw_bdd) ω) ^ 2 ∂μ)
+        - itoIntegralAgainstCLM hB T hBmeas φ (integrandLp T hBmeas φ w) ω) ^ 2 ∂μ)
       atTop (𝓝 0) := by
   have h := (tendsto_iff_norm_sub_tendsto_zero.1
     (tendsto_itoIntegralAgainst_stepσ hB T hBmeas φ hw_pred hw_cont hw_bdd)).pow 2
@@ -187,72 +190,56 @@ theorem tendsto_integral_sq_riemannStieltjes_sub :
   rw [lp_two_norm_sq]
   refine integral_congr_ae ?_
   filter_upwards [Lp.coeFn_sub (itoIntegralAgainstCLM hB T hBmeas φ
-      (simpleAssemblyOfMeasure T hBmeas (bracketMeasure (μ := μ) T hBmeas φ)
+      (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ)
         (stepσ hBmeas (fun t ↦ hw_pred.stronglyAdapted t) hw_bdd T n)))
-      (itoIntegralAgainstCLM hB T hBmeas φ (weightLp T hBmeas φ hw_pred hw_bdd)),
+      (itoIntegralAgainstCLM hB T hBmeas φ (integrandLp T hBmeas φ w)),
     itoIntegralAgainst_stepσ hB T hBmeas φ hw_pred hw_bdd n] with ω h1 h2
   rw [h1, Pi.sub_apply, h2]
 
-omit [IsProbabilityMeasure μ] in
+include hw_pred hw_bdd in
 /-- **The integrand of the limit**: `∫ w dM = ∫ χ dB` by definition
 (`itoIntegralAgainstCLM_apply`), with `χ` the image of the weight's class under multiplication by
 `φ`, and that `χ` is `φ·w` almost everywhere. The weight's class is `w` wherever `φ ≠ 0`. -/
-theorem coeFn_mulLI_weightLp :
-    ⇑(mulLI (trimMeasure (μ := μ) T hBmeas) (Lp.stronglyMeasurable φ).measurable
-        (weightLp T hBmeas φ hw_pred hw_bdd))
-      =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦ (φ : ℝ≥0 × Ω → ℝ) z * w z.1 z.2 := by
+theorem coeFn_mulLI_integrandLp :
+    ⇑(mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (Lp.stronglyMeasurable φ).measurable
+        (integrandLp T hBmeas φ w))
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ (φ : ℝ≥0 × Ω → ℝ) z * w z.1 z.2 :=
+          by
   filter_upwards [coeFn_mulLI _ (Lp.stronglyMeasurable φ).measurable
-      (weightLp T hBmeas φ hw_pred hw_bdd),
-    (ae_withDensity_iff (μ := trimMeasure (μ := μ) T hBmeas)
+      (integrandLp T hBmeas φ w),
+    (ae_withDensity_iff (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas))
       (measurable_sqDensity (Lp.stronglyMeasurable φ).measurable)).1
-      (coeFn_weightLp T hBmeas φ hw_pred hw_bdd)] with z hz hc
+      (coeFn_integrandLp_self T hBmeas φ hw_pred hw_bdd)] with z hz hc
   rw [hz]
   by_cases hφz : (φ : ℝ≥0 × Ω → ℝ) z = 0
   · rw [hφz, zero_mul, zero_mul]
   · exact congrArg ((φ : ℝ≥0 × Ω → ℝ) z * ·) (hc (sqDensity_ne_zero hφz))
 
+include hw_pred hw_bdd in
 /-- **The limit is an Itô integral against `B`**: `∫ w dM = ∫ χ dB` for any predictable `L²`
 class `χ` equal to `φ·w` almost everywhere. -/
-theorem itoIntegralAgainst_weightLp (χ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hχ : ⇑χ =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦ (φ : ℝ≥0 × Ω → ℝ) z * w z.1 z.2) :
-    itoIntegralAgainstCLM hB T hBmeas φ (weightLp T hBmeas φ hw_pred hw_bdd)
+theorem itoIntegralAgainst_integrandLp (χ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hχ : ⇑χ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ (φ : ℝ≥0 × Ω → ℝ) z * w z.1
+        z.2) :
+    itoIntegralAgainstCLM hB T hBmeas φ (integrandLp T hBmeas φ w)
       = itoIntegralCLM hB T hBmeas χ := by
   rw [itoIntegralAgainstCLM_apply]
   congr 1
-  exact Lp.ext ((coeFn_mulLI_weightLp T hBmeas φ hw_pred hw_bdd).trans hχ.symm)
-
-omit [IsProbabilityMeasure μ] in
-include hw_pred hw_bdd in
-/-- A bounded predictable weight is its own predictable square-integrable version. -/
-theorem isPredictableVersion_self : IsPredictableVersion T hBmeas φ w w :=
-  ⟨hw_pred.measurable, memLp_uncurry_bracketMeasure T hBmeas φ hw_pred hw_bdd,
-    Filter.Eventually.of_forall fun _ _ ↦ rfl⟩
-
-/-- **The two constructors agree**: the class of a bounded predictable weight in `L²(⟨M⟩)` is
-the class `integrandLp` reads off its predictable version (`integrandLp_eq`). -/
-theorem weightLp_eq_integrandLp :
-    weightLp T hBmeas φ hw_pred hw_bdd = integrandLp T hBmeas φ w :=
-  (integrandLp_eq (isPredictableVersion_self T hBmeas φ hw_pred hw_bdd)).symm
-
-/-- **The limit is the characterised integral**: `∫ w dM`, the limit of the Riemann–Stieltjes
-sums, is `sIntegral` of the weight. -/
-theorem coe_itoIntegralAgainstCLM_weightLp :
-    ⇑(itoIntegralAgainstCLM hB T hBmeas φ (weightLp T hBmeas φ hw_pred hw_bdd))
-      = sIntegral T hBmeas φ hB w := by
-  rw [sIntegral, weightLp_eq_integrandLp T hBmeas φ hw_pred hw_bdd]
+  exact Lp.ext ((coeFn_mulLI_integrandLp T hBmeas φ hw_pred hw_bdd).trans hχ.symm)
 
 /-- **Riemann–Stieltjes sums against `M = φ●B` converge in measure** to the integral against
 `M`, for any process `M` that agrees with the Itô integral process almost surely at each time
 of `[0, T]`: the mean-square convergence `tendsto_itoIntegralAgainst_stepσ`, read on the
 sums. -/
-theorem tendstoInMeasure_riemannStieltjes (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+theorem tendstoInMeasure_riemannStieltjes (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T
+    (natFiltration hBmeas)))
     {M : ℝ≥0 → Ω → ℝ} (hM : ∀ t ≤ T, M t =ᵐ[μ] itoProcessCLM hB T t hBmeas φ)
     {w : ℝ≥0 → Ω → ℝ} (hw_pred : IsStronglyPredictable (natFiltration hBmeas) w)
     (hw_cont : ∀ᵐ ω ∂μ, ContinuousOn (fun s ↦ w s ω) (Set.Icc 0 T)) {Cw : ℝ}
     (hw_bdd : ∀ s ω, |w s ω| ≤ Cw) :
     TendstoInMeasure μ (fun n ω ↦ ∑ k ∈ Finset.range n, w (unifPart T n k) ω
         * (M (unifPart T n (k + 1)) ω - M (unifPart T n k) ω)) atTop
-      (itoIntegralAgainstCLM hB T hBmeas φ (weightLp T hBmeas φ hw_pred hw_bdd)) := by
+      (itoIntegralAgainstCLM hB T hBmeas φ (integrandLp T hBmeas φ w)) := by
   refine (tendstoInMeasure_of_tendsto_Lp
     (tendsto_itoIntegralAgainst_stepσ hB T hBmeas φ hw_pred hw_cont hw_bdd)).congr
     (fun n ↦ (itoIntegralAgainst_stepσ hB T hBmeas φ hw_pred hw_bdd n).trans ?_)

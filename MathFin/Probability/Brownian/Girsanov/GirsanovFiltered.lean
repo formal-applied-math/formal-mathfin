@@ -9,6 +9,7 @@ public import MathFin.Probability.Brownian.Girsanov.GirsanovPredictableTheta
 public import MathFin.Probability.Brownian.ExpMartingaleBrownian
 public import MathFin.Probability.Brownian.BrownianExpMoment
 public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # Girsanov's theorem for the filtration: `B^θ` is a `Q`-Brownian motion
 
@@ -64,12 +65,15 @@ independent increments, continuous paths, MSC 60H05, MSC 60J65, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
-open ItoIntegralL2 ItoIntegralProcess ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
 open ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
+open MathFin.FilteredIto.CommonContinuous (approxSeq)
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
 
@@ -94,7 +98,7 @@ variable {μ : Measure Ω} [IsProbabilityMeasure μ]
 /-- **The limit drift is frozen after `T`.** `driftContinuousMod T φ t = driftContinuousMod T φ T`
 for `t ≥ T`: each approximant is `T`-bounded, so its drift is constant past `T`. -/
 lemma driftContinuousMod_of_ge (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {t : ℝ≥0} (hTt : T ≤ t) (ω : Ω) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {t : ℝ≥0} (hTt : T ≤ t) (ω : Ω) :
     driftContinuousMod T hBmeas φ t ω = driftContinuousMod T hBmeas φ T ω := by
   unfold driftContinuousMod
   congr 1
@@ -107,7 +111,7 @@ continuous. On `[0, T]` the elementary drifts `Dₙ` of the approximating sequen
 D_{N+k})` is a Weierstrass series of continuous functions (`continuousOn_tsum`) and equals the
 pointwise limit; past `T` the drift is frozen (`driftContinuousMod_of_ge`). -/
 theorem ae_continuous_driftContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∀ᵐ ω ∂μ, Continuous fun t ↦ driftContinuousMod T hBmeas φ t ω := by
   set V := (approxSeq T hBmeas φ).choose with hVdef
   have hV := (approxSeq T hBmeas φ).choose_spec

@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Analysis.DerivOfDeriv
+public import MathFin.Probability.Analysis.ExponentialDiscount
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
@@ -20,26 +21,28 @@ a constant short rate `r`:
 
 ## Main definitions
 
-* `zcb`: the continuous-compounding zero-coupon bond price `zcb r t T = exp (-(r * (T - t)))`
+* `zcbFormula`: the continuous-compounding zero-coupon bond price
+  `zcbFormula r t T = exp (-(r * (T - t)))`
   under a constant short rate `r`.
 
 ## Main results
 
-* `zcb_at_maturity`: `B(T, T) = 1`.
-* `zcb_pos`: `B(t, T) > 0`; `positivity` proves it (`evalZcb`).
-* `zcb_zero_natCast`: at integer dates the bond is the geometric discount factor,
+* `zcbFormula_at_maturity`: `B(T, T) = 1`.
+* `zcbFormula_pos`: `B(t, T) > 0`; `positivity` proves it (`evalZcbFormula`).
+* `zcbFormula_zero_natCast`: at integer dates the bond is the geometric discount factor,
   `B(0, k) = (e^{-r})^k`.
-* `zcb_yield_eq_rate`: under a constant `r`, the yield-to-maturity equals `r`.
-* `hasDerivAt_zcb_r`: `∂_r B(t, T) = -(T - t) · B(t, T)` — the bond duration is
+* `zcbFormula_yield_eq_rate`: under a constant `r`, the yield-to-maturity equals `r`.
+* `hasDerivAt_zcbFormula_r`: `∂_r B(t, T) = -(T - t) · B(t, T)` — the bond duration is
   the time-to-maturity.
-* `zcb_duration_eq_time_to_maturity`: `-∂_r B / B = T - t`.
-* `hasDerivAt_deriv_zcb_r`: `∂²_r B(t, T) = (T - t)² · B(t, T)`.
-* `zcb_convexity_eq_time_to_maturity_sq`: convexity `∂²_r B / B = (T - t)²`.
+* `zcbFormula_duration_eq_time_to_maturity`: `-∂_r B / B = T - t`.
+* `hasDerivAt_deriv_zcbFormula_r`: `∂²_r B(t, T) = (T - t)² · B(t, T)`.
+* `zcbFormula_convexity_eq_time_to_maturity_sq`: convexity `∂²_r B / B = (T - t)²`.
 
 The model is purely deterministic; the Vasicek / CIR / HJM stochastic versions
-would need Itô calculus. `zcb r t T` is the library's bond price `Contracts.bondPrice` at the
-curve `e^{−rs}` (`Rates.bondPrice_exp_eq_zcb`), and the market's price at `t` of one unit paid at
-`T` whenever the numéraire is `e^{rt}` (`Rates.priceAt_pay_eq_zcb`, both in
+would need Itô calculus. `zcbFormula r t T` is the library's bond price `Contracts.bondPrice` at the
+curve `e^{−rs}` (`Rates.bondPrice_exp_eq_zcbFormula`), and the market's price at `t` of one unit
+paid at
+`T` whenever the numéraire is `e^{rt}` (`Rates.priceAt_pay_eq_zcbFormula`, both in
 `Models/Rates/DeterministicMarket.lean`). It is defined here as the formula, on real dates.
 
 ## References
@@ -58,35 +61,32 @@ namespace MathFin
 
 open Real
 
-/-- Continuous-compounding zero-coupon bond price under a constant short rate. -/
-noncomputable def zcb (r : ℝ) (t T : ℝ) : ℝ := Real.exp (-(r * (T - t)))
+/-- Continuous-compounding zero-coupon bond price under a constant short rate: the instance of
+`constantRateFactor` (`Probability/Analysis/ExponentialDiscount.lean`), `exp(−r (T − t))`, at the
+risk-free rate. It keeps its domain name; its basic lemmas are that factor's. -/
+noncomputable def zcbFormula (r : ℝ) (t T : ℝ) : ℝ := constantRateFactor r t T
 
 /-- The bond pays `1` at maturity. -/
-lemma zcb_at_maturity (r T : ℝ) : zcb r T T = 1 := by
-  unfold zcb
-  rw [sub_self, mul_zero, neg_zero, Real.exp_zero]
+lemma zcbFormula_at_maturity (r T : ℝ) : zcbFormula r T T = 1 := constantRateFactor_self r T
 
-/-- The bond is positive. `positivity` proves it (`evalZcb`). -/
-lemma zcb_pos (r t T : ℝ) : 0 < zcb r t T := Real.exp_pos _
+/-- The bond is positive. `positivity` proves it (`evalZcbFormula`). -/
+lemma zcbFormula_pos (r t T : ℝ) : 0 < zcbFormula r t T := constantRateFactor_pos r t T
 
 /-- At integer dates the bond is the geometric discount factor: `B(0, k) = (e^{-r})^k`. -/
-lemma zcb_zero_natCast (r : ℝ) (k : ℕ) : zcb r 0 k = Real.exp (-r) ^ k := by
-  rw [zcb, sub_zero, ← Real.exp_nat_mul]
+lemma zcbFormula_zero_natCast (r : ℝ) (k : ℕ) : zcbFormula r 0 k = Real.exp (-r) ^ k := by
+  rw [zcbFormula, constantRateFactor, sub_zero, ← Real.exp_nat_mul]
   congr 1
   ring
 
 /-- Yield-to-maturity for a ZCB under a constant rate equals the rate. -/
-lemma zcb_yield_eq_rate {r t T : ℝ} (htT : t < T) :
-    -Real.log (zcb r t T) / (T - t) = r := by
-  unfold zcb
-  rw [Real.log_exp, neg_neg]
-  have h_ne : T - t ≠ 0 := sub_ne_zero.mpr htT.ne'
-  field_simp
+lemma zcbFormula_yield_eq_rate {r t T : ℝ} (htT : t < T) :
+    -Real.log (zcbFormula r t T) / (T - t) = r :=
+  neg_log_constantRateFactor_div htT
 
 /-- `∂_r B(t, T) = -(T - t) · B(t, T)`. Duration of a ZCB equals time-to-maturity. -/
-lemma hasDerivAt_zcb_r (t T : ℝ) (r : ℝ) :
-    HasDerivAt (fun r' ↦ zcb r' t T) (-(T - t) * zcb r t T) r := by
-  unfold zcb
+lemma hasDerivAt_zcbFormula_r (t T : ℝ) (r : ℝ) :
+    HasDerivAt (fun r' ↦ zcbFormula r' t T) (-(T - t) * zcbFormula r t T) r := by
+  unfold zcbFormula constantRateFactor
   have h_lin : HasDerivAt (fun r' : ℝ ↦ -(r' * (T - t))) (-(T - t)) r := by
     have h := (hasDerivAt_id r).mul_const (T - t)
     rw [one_mul] at h
@@ -96,31 +96,32 @@ lemma hasDerivAt_zcb_r (t T : ℝ) (r : ℝ) :
   ring
 
 /-- ZCB Macaulay duration equals time-to-maturity: `-∂_r B / B = T - t`. -/
-lemma zcb_duration_eq_time_to_maturity (t T r : ℝ) :
-    -deriv (fun r' ↦ zcb r' t T) r / zcb r t T = T - t := by
-  have h_ne : zcb r t T ≠ 0 := (zcb_pos r t T).ne'
-  rw [(hasDerivAt_zcb_r t T r).deriv]
+lemma zcbFormula_duration_eq_time_to_maturity (t T r : ℝ) :
+    -deriv (fun r' ↦ zcbFormula r' t T) r / zcbFormula r t T = T - t := by
+  have h_ne : zcbFormula r t T ≠ 0 := (zcbFormula_pos r t T).ne'
+  rw [(hasDerivAt_zcbFormula_r t T r).deriv]
   field_simp
 
 /-- The r-derivative of the duration formula `-(T - t) · B` is `(T - t)² · B`. The second
-derivative of the price itself is `hasDerivAt_deriv_zcb_r`. -/
-private lemma hasDerivAt_zcb_r_r (t T : ℝ) (r : ℝ) :
-    HasDerivAt (fun r' ↦ -(T - t) * zcb r' t T) ((T - t)^2 * zcb r t T) r := by
-  have h := (hasDerivAt_zcb_r t T r).const_mul (-(T - t))
-  rw [show (T - t) ^ 2 * zcb r t T = -(T - t) * (-(T - t) * zcb r t T) from by ring]
+derivative of the price itself is `hasDerivAt_deriv_zcbFormula_r`. -/
+private lemma hasDerivAt_zcbFormula_r_r (t T : ℝ) (r : ℝ) :
+    HasDerivAt (fun r' ↦ -(T - t) * zcbFormula r' t T) ((T - t)^2 * zcbFormula r t T) r := by
+  have h := (hasDerivAt_zcbFormula_r t T r).const_mul (-(T - t))
+  rw [show (T - t) ^ 2 * zcbFormula r t T = -(T - t) * (-(T - t) * zcbFormula r t T) from by ring]
   exact h
 
 /-- `∂²_r B(t, T) = (T - t)² · B(t, T)`, for the price itself: `∂_r B = -(T - t) · B` at every
-rate (`hasDerivAt_zcb_r`). -/
-theorem hasDerivAt_deriv_zcb_r (t T r : ℝ) :
-    HasDerivAt (deriv fun r' ↦ zcb r' t T) ((T - t) ^ 2 * zcb r t T) r :=
-  hasDerivAt_deriv_of_eventually (.of_forall (hasDerivAt_zcb_r t T)) (hasDerivAt_zcb_r_r t T r)
+rate (`hasDerivAt_zcbFormula_r`). -/
+theorem hasDerivAt_deriv_zcbFormula_r (t T r : ℝ) :
+    HasDerivAt (deriv fun r' ↦ zcbFormula r' t T) ((T - t) ^ 2 * zcbFormula r t T) r :=
+  hasDerivAt_deriv_of_eventually (.of_forall (hasDerivAt_zcbFormula_r t T))
+    (hasDerivAt_zcbFormula_r_r t T r)
 
 /-- ZCB convexity = squared time-to-maturity: `∂²_r B / B = (T - t)²`. -/
-lemma zcb_convexity_eq_time_to_maturity_sq (t T r : ℝ) :
-    deriv (deriv fun r' ↦ zcb r' t T) r / zcb r t T = (T - t)^2 := by
-  have h_ne : zcb r t T ≠ 0 := (zcb_pos r t T).ne'
-  rw [(hasDerivAt_deriv_zcb_r t T r).deriv]
+lemma zcbFormula_convexity_eq_time_to_maturity_sq (t T r : ℝ) :
+    deriv (deriv fun r' ↦ zcbFormula r' t T) r / zcbFormula r t T = (T - t)^2 := by
+  have h_ne : zcbFormula r t T ≠ 0 := (zcbFormula_pos r t T).ne'
+  rw [(hasDerivAt_deriv_zcbFormula_r t T r).deriv]
   field_simp
 
 end MathFin
@@ -128,14 +129,15 @@ end MathFin
 namespace Mathlib.Meta.Positivity
 open Lean.Meta Qq
 
-/-- Extension for the `positivity` tactic: a zero-coupon bond price `zcb r t T` is positive. -/
-@[positivity MathFin.zcb _ _ _]
-meta def evalZcb : PositivityExt where eval {u α} _ pα? e :=
+/-- Extension for the `positivity` tactic: a zero-coupon bond price `zcbFormula r t T` is positive.
+-/
+@[positivity MathFin.zcbFormula _ _ _]
+meta def evalZcbFormula : PositivityExt where eval {u α} _ pα? e :=
   match pα? with | none => pure .none | some _ => do
   match u, α, e with
-  | 0, ~q(ℝ), ~q(MathFin.zcb $r $t $T) =>
+  | 0, ~q(ℝ), ~q(MathFin.zcbFormula $r $t $T) =>
     assertInstancesCommute
-    pure (.positive q(MathFin.zcb_pos $r $t $T))
-  | _, _, _ => throwError "not zcb"
+    pure (.positive q(MathFin.zcbFormula_pos $r $t $T))
+  | _, _, _ => throwError "not zcbFormula"
 
 end Mathlib.Meta.Positivity

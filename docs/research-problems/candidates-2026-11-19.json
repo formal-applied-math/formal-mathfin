@@ -4331,8 +4331,22 @@
         "Stieltjes integral of a tail function"
       ],
       "elementary": true,
-      "notes": "Doubt: possibly trivial for all w satisfying (48) -- worth a 30-minute check before assigning.",
-      "batch": "elementary"
+      "notes": "Doubt: possibly trivial for all w satisfying (48) -- worth a 30-minute check before assigning. Resolved 2026-12-06 in PR #728 (see resolution).",
+      "batch": "elementary",
+      "resolution": {
+        "status": "settled_in_repository",
+        "date": "2026-12-06",
+        "summary": "Settled in PR #728 for Gulisashvili's form (55) of the conjecture: formula (55) fails for an admissible scale, and Gulisashvili's condition (57) is necessary and sufficient. Piterbarg's own working paper was not read, so the conjecture of that paper is not claimed refuted.",
+        "blueprint": "thm:piterbarg-counterexample",
+        "declarations": [
+          "MathFin.exists_not_piterbargFormula",
+          "MathFin.forall_piterbargFormula_iff_hasNoSharpRises"
+        ],
+        "lean_statement_status": "proved",
+        "counterexample_scope": "The witness market is a pure-law model (the value revealed at one random time, deterministic before); nothing is claimed for diffusion or local-volatility models.",
+        "literature_check": "Gulisashvili 2010 (arXiv:1007.5353v1), the abstract of the IJTAF 2012 version and the titles of citing works were checked and found no earlier resolution; his 2012 book (chapter 11) was not read.",
+        "correction": "The statement above writes the normalisation with sqrt(log K) in the denominator. Formula (55) of the paper has log K: Lambda(K) = I(K) sqrt(w(K)) / log K. The Lean statement and docs/coverage.md use log K."
+      }
     },
     {
       "candidate": "new",

@@ -70,16 +70,12 @@ EXPECTED_FULL_THEOREMS = {
 # genuine derivation. (mc-thm-1.1.2 left this list 2026-06-06: the
 # Ionescu-Tulcea path-measure derivation landed in
 # Probability/Discrete/MarkovPathMeasure.lean and the entry is `full` now.)
-EXPECTED_REDUCED_CORE_THEOREMS = {
-    # pp-prop-3.3.6 stays reduced_core HONESTLY: the first interarrival's
-    # exponential law + memorylessness are derived (PoissonInterarrival), but
-    # the textbook's whole-sequence iid claim needs the strong Markov property.
-    "pp-prop-3.3.6",
-    # (mf-kelly-n-periods-linearity was demoted here 2026-06-06 by the
-    # definitional-rfl tripwire and re-promoted the same day: the n-period
-    # iid model is now real — Measure.pi of the two-point return law +
-    # linearity of expectation in Choice/Performance/Kelly.lean.)
-}
+# (pp-prop-3.3.6 left this list 2026-12-10: the whole interarrival sequence of an
+# `IsPoissonProcess` is proved iid Exp(rate), in Probability/Jumps/PoissonInterarrivalIID.lean.
+# mf-kelly-n-periods-linearity was demoted here 2026-06-06 by the definitional-rfl tripwire
+# and re-promoted the same day: the n-period iid model is now real, Measure.pi of the
+# two-point return law + linearity of expectation in Choice/Performance/Kelly.lean.)
+EXPECTED_REDUCED_CORE_THEOREMS: set[str] = set()
 
 EXPECTED_NON_PLACEHOLDER_THEOREMS = {
     "bm-cor-5.3.4",

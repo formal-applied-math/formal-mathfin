@@ -58,11 +58,13 @@ time-dependent function, MSC 60H05, MSC 60G44, MSC 60J65
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT trimMeasureT_eq_restrict)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
 open ItoIntegralProcessL2Infinite ItoIntegralProcessLocalMartingaleGeneral ItoLocalMartingale
 open ItoLocalMartingaleInfinite
 
@@ -78,10 +80,10 @@ predictability over the full product is the extension by zero of `g`'s predictab
 across the predictable rectangle `(0,T] × Ω`; the `L²` finiteness is `g`'s (the indicator only
 removes mass). -/
 lemma exists_fullHorizon_extension (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (g : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (g : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∃ F : Lp ℝ 2 ((timeMeasure.prod μ).trim
       (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod),
-      (⇑F : ℝ≥0 × Ω → ℝ) =ᵐ[trimMeasure (μ := μ) T hBmeas] ⇑g := by
+      (⇑F : ℝ≥0 × Ω → ℝ) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] ⇑g := by
   set m := (natFiltration (mΩ := mΩ) hBmeas).predictable
   have hSpred : MeasurableSet[m] (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)) :=
     MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := natFiltration hBmeas) 0 T
@@ -89,29 +91,29 @@ lemma exists_fullHorizon_extension (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B 
   -- a predictable strongly-measurable representative of `g`
   set h : ℝ≥0 × Ω → ℝ := (Lp.aestronglyMeasurable g).mk ⇑g
   have hh_sm : StronglyMeasurable[m] h := (Lp.aestronglyMeasurable g).stronglyMeasurable_mk
-  have hgh : (⇑g : ℝ≥0 × Ω → ℝ) =ᵐ[trimMeasure (μ := μ) T hBmeas] h :=
+  have hgh : (⇑g : ℝ≥0 × Ω → ℝ) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] h :=
     (Lp.aestronglyMeasurable g).ae_eq_mk
   -- the zero-extension
   set Ffn : ℝ≥0 × Ω → ℝ := (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)).indicator h with hFfn
   have hSrestrict : ((timeMeasure.prod μ).trim
         (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod).restrict
-        (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)) = trimMeasure (μ := μ) T hBmeas :=
-    (trimMeasure_eq_restrict T hBmeas).symm
+        (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)) = trimMeasureT (μ := μ) T (natFiltration hBmeas) :=
+    (trimMeasureT_eq_restrict T (natFiltration hBmeas)).symm
   have hmem : MemLp Ffn 2 ((timeMeasure.prod μ).trim
       (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod) := by
     rw [memLp_iff, hFfn, eLpNorm_indicator_eq_eLpNorm_restrict hSpred.nullMeasurableSet,
       hSrestrict, ← eLpNorm_congr_ae hgh]
     exact Lp.eLpNorm_lt_top g
   refine ⟨hmem.toLp Ffn, ?_⟩
-  have hle : trimMeasure (μ := μ) T hBmeas ≤ (timeMeasure.prod μ).trim
+  have hle : trimMeasureT (μ := μ) T (natFiltration hBmeas) ≤ (timeMeasure.prod μ).trim
       (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod := by
-    rw [trimMeasure_eq_restrict]; exact Measure.restrict_le_self
+    rw [trimMeasureT_eq_restrict]; exact Measure.restrict_le_self
   calc (⇑(hmem.toLp Ffn) : ℝ≥0 × Ω → ℝ)
-      =ᵐ[trimMeasure (μ := μ) T hBmeas] Ffn :=
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Ffn :=
         (MemLp.coeFn_toLp hmem).filter_mono (ae_mono hle)
-    _ =ᵐ[trimMeasure (μ := μ) T hBmeas] h := by
+    _ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] h := by
         rw [hFfn, ← hSrestrict]; exact indicator_ae_eq_restrict hSpred.nullMeasurableSet
-    _ =ᵐ[trimMeasure (μ := μ) T hBmeas] ⇑g := hgh.symm
+    _ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] ⇑g := hgh.symm
 
 /-- **The time-dependent Itô formula as a process (semimartingale decomposition).** For `f(t,x)`
 with the `C^{1,2}`-with-bounds package, there is a `[0,∞)` predictable `L²` integrand `F`
@@ -159,14 +161,16 @@ theorem ito_formula_td_process
   -- extend it to a `[0,∞)` integrand `F` agreeing with `gfx_T` (hence `[f_x]`) on `(0,T]`
   obtain ⟨F, hF_eq⟩ := exists_fullHorizon_extension T hBmeas gfxT
   have hF_fx : (⇑F : ℝ≥0 × Ω → ℝ)
-      =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦ f_x z.1 (B z.1 z.2) := hF_eq.trans hgfxT_eq
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ f_x z.1 (B z.1 z.2) := hF_eq.trans
+          hgfxT_eq
   refine ⟨F, fun t ht ↦ ?_, fun i j hij ↦ itoProcessL2Inf_isMartingale hB hBmeas F hij,
     exists_continuous_localMartingale_modification_infinite hB hBmeas hBcont (f := F)⟩
   -- the explicit horizon-`t` witness and terminal identity at `t`
   obtain ⟨gfxt, hgfxt_eq, hMt⟩ := ito_formula_td_L2_bddDeriv hB hBmeas hBcont t
     hf_t hf_tt hf_tx hf_x hf_xx hf_xxx hf_x_cont hf_xx_cont hbd_t hbd_x hbd_xx hbd_tt hbd_tx hbd_xxx
-  have hle_tT : trimMeasure (μ := μ) t hBmeas ≤ trimMeasure (μ := μ) T hBmeas := by
-    rw [trimMeasure_eq_restrict, trimMeasure_eq_restrict]
+  have hle_tT : trimMeasureT (μ := μ) t (natFiltration hBmeas) ≤ trimMeasureT (μ := μ) T
+      (natFiltration hBmeas) := by
+    rw [trimMeasureT_eq_restrict, trimMeasureT_eq_restrict]
     exact Measure.restrict_mono
       (Set.prod_mono (Set.Ioc_subset_Ioc_right ht) (subset_refl _)) le_rfl
   -- the band restriction of `F` to `[0,t]` is the horizon-`t` witness `gfxₜ`

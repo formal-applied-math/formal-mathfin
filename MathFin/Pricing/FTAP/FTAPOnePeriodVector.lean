@@ -54,7 +54,8 @@ gains-cone closedness).
 ## The one-period EMM of the library
 
 `IsCentringMeasure` here is the library's one notion of an equivalent martingale measure for a
-single trading period (named apart from the multi-period `MathFin.IsEMM`). The other one-period
+single trading period; `MathFin.IsEMM` is the one notion for every horizon, and the scalar
+`OnePeriod.IsEMM` and the finite-state `HasEMMMultiState` are encodings of this one. The
 encodings are proved equivalent to it, and the continuous-time notion restricts to it:
 
 * the scalar `OnePeriod.IsEMM` (`Pricing/FTAP/FTAPOnePeriod.lean`) is defined as this notion
@@ -65,7 +66,8 @@ encodings are proved equivalent to it, and the continuous-time notion restricts 
   (`hasEMMMultiState_iff_exists_isEMM`);
 * the discrete-time `MathFin.IsEMM` at horizon `1` with trivial `𝓕 0`
   (`Pricing/FTAP/FTAPDiscrete.lean`) is the scalar one for `Y = S 1 − S 0` on a finite space
-  (`isEMM_one_iff_onePeriod`), and this one for `Y = S 1 − S 0` on any space (`isEMM_one_iff`);
+  (`isEMM_one_iff_onePeriod`), and this one for `Y = S 1 − S 0` on any space
+  (`isEMM_one_iff_isCentringMeasure`);
 * a continuous-time `IsEMM` gives this notion for every increment
   `S t − S s` (`IsEMM.increment`, in `Pricing/FTAP/FTAPDiscrete.lean`).
 
@@ -124,8 +126,8 @@ space, with `𝓕 0 = ⊥` and an `F`-valued price `S` adapted, `Q` is an equiva
 for the one-step market iff it is one for the one-period excess return `S 1 − S 0`: the price
 `S 0` is a constant, so the one-step martingale condition `S 0 = E_Q[S 1 | ⊥]` is
 `E_Q[S 1 − S 0] = 0`. The finite-`Ω` scalar form is `isEMM_one_iff_onePeriod`. -/
-theorem isEMM_one_iff {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F} (hS : StronglyAdapted 𝓕 S)
-    (h0 : 𝓕 0 = ⊥) {Q : Measure Ω} :
+theorem isEMM_one_iff_isCentringMeasure {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F}
+    (hS : StronglyAdapted 𝓕 S) (h0 : 𝓕 0 = ⊥) {Q : Measure Ω} :
     MathFin.IsEMM 𝓕 P S 1 Q ↔ IsCentringMeasure P (S 1 - S 0) Q := by
   constructor
   · intro hQ
@@ -160,8 +162,8 @@ omit [IsProbabilityMeasure P] in
 /-- **Forward direction**: an equivalent martingale measure precludes arbitrage. The one-period
 market is the horizon-`1` market with `𝓕 0 = ⊥`, the `F`-valued price `S 0 = 0`, `S 1 = Y` and the
 constant holding `θ`: `E_Q[Y] = 0` makes `S` a `Q`-martingale up to the horizon
-(`isEMM_one_iff`), the gain is `⟪θ, S 1 − S 0⟫ = ⟪θ, Y⟫`, and `MathFin.IsEMM.noArbitrage` does the
-rest. -/
+(`isEMM_one_iff_isCentringMeasure`), the gain is `⟪θ, S 1 − S 0⟫ = ⟪θ, Y⟫`, and
+`MathFin.IsEMM.noArbitrage` does the rest. -/
 theorem noArbitrage_of_isEMM (hY : Measurable Y) {Q : Measure Ω} (hQ : IsCentringMeasure P Y Q) :
     NoArbitrage P Y := by
   have := hQ.isProb
@@ -175,7 +177,7 @@ theorem noArbitrage_of_isEMM (hY : Measurable Y) {Q : Measure Ω} (hQ : IsCentri
   have hgain : martingaleTransform (fun _ _ ↦ θ) S 1 = fun ω ↦ inner ℝ θ (Y ω) := by
     funext ω; simp [martingaleTransform, hS0, hS1]
   have hE : MathFin.IsEMM 𝓕 P S 1 Q :=
-    (isEMM_one_iff P (fun n ↦ by
+    (isEMM_one_iff_isCentringMeasure P (fun n ↦ by
       by_cases hn : n = 0
       · subst hn; rw [hS0]; exact stronglyMeasurable_zero
       · have hSn : S n = Y := funext fun ω ↦ ite_eq_right hn
@@ -316,9 +318,9 @@ lemma hasDerivAt_potential_dir (hY : Measurable Y) (hYint : Integrable Y P) (θ 
 
 /-- `softplus` is `1`-Lipschitz (its derivative `σ` lies in `(0,1)`). -/
 lemma lipschitzWith_softplus : LipschitzWith 1 softplus := by
-  refine lipschitzWith_of_nnnorm_deriv_le
+  refine lipschitzWith_of_nnNorm_deriv_le
     (fun x ↦ (hasDerivAt_softplus x).differentiableAt) fun x ↦ ?_
-  rw [(hasDerivAt_softplus x).deriv, ← NNReal.coe_le_coe, coe_nnnorm, NNReal.coe_one,
+  rw [(hasDerivAt_softplus x).deriv, ← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_one,
     Real.norm_eq_abs, abs_of_pos (logistic_pos x)]
   exact (logistic_lt_one x).le
 
@@ -354,10 +356,6 @@ lemma continuous_potential (hYint : Integrable Y P) : Continuous (potential P Y)
   (lipschitzWith_integral_inner P Y lipschitzWith_softplus
     (integrable_softplus_inner P Y hYint) hYint).continuous
 
-/-- `s ↦ max s 0` (positive part) is `1`-Lipschitz. -/
-lemma lipschitzWith_posPart : LipschitzWith 1 (fun s : ℝ ↦ max s 0) :=
-  LipschitzWith.id.max_const 0
-
 omit [IsProbabilityMeasure P] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] in
 /-- `max⟪θ,Y⟫ 0` is `P`-integrable (dominated by `‖θ‖‖Y‖`). -/
 lemma integrable_posPart_inner (hYint : Integrable Y P) (θ : F) :
@@ -374,7 +372,7 @@ omit [IsProbabilityMeasure P] [FiniteDimensional ℝ F] [MeasurableSpace F] [Bor
 potential (`softplus s ≥ s⁺`) and drives the coercivity argument. -/
 lemma continuous_gainsPos (hYint : Integrable Y P) :
     Continuous (fun θ ↦ ∫ ω, max (inner ℝ θ (Y ω)) 0 ∂P) :=
-  (lipschitzWith_integral_inner P Y lipschitzWith_posPart
+  (lipschitzWith_integral_inner P Y Lp.lipschitzWith_pos_part
     (integrable_posPart_inner P Y hYint) hYint).continuous
 
 /-! ### The gains kernel and coercivity over its complement

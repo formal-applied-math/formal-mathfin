@@ -108,7 +108,7 @@ breadth at this stage, and what the concrete next round would look like.
 > with an `L²`-Hölder mixed-time integrability, and one application of `isQBrownianMotion_of_expMartingale`
 > (no charFun chain re-derived). What now stays `reduced_core` is only the **fully general
 > continuous-adapted** θ (`gir-thm-9.1.8`) — it is infrastructure-gated, not sorry-blocked: the tower has
-> the Itô-integral CLM isometry (`itoIntegralCLM_T`) and simple-integrand density, so what remains is the
+> the Itô-integral CLM isometry (`itoIntegralCLMT`) and simple-integrand density, so what remains is the
 > **σ-realization** `processToLp_of_bdd_adapted_cont` (a bounded adapted *continuous* integrand as an `L²`
 > predictable class) plus an `L²→L¹` density-convergence step — its own focused effort (brick α4, see
 > `docs/plans/2026-07-06-girsanov-track-alpha.md`).
@@ -137,7 +137,7 @@ breadth at this stage, and what the concrete next round would look like.
 > `Q = μ.withDensity(exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds))`. The route is **spine-free**: rather than build a
 > continuous Doléans stochastic exponential and prove it a martingale (a Novikov crux), the simple-θ
 > exponential-martingale identity (on the `unifPart` approximants `c⁽ⁿ⁾_i = θ(tᵢ)`) is passed to the limit —
-> the stochastic exponent `Wⁿ = ∑θ(tᵢ)ΔBᵢ → ∫θ dB` in `L²` (`itoIntegralCLM_T_of_bdd_adapted_cont`), the
+> the stochastic exponent `Wⁿ = ∑θ(tᵢ)ΔBᵢ → ∫θ dB` in `L²` (`itoIntegralCLMT_of_bdd_adapted_cont`), the
 > drift parts converge everywhere, and the mixed-time set-integral limit goes through the a.e.-subsequence
 > engine `tendsto_setIntegral_of_subseq_ae_of_sq_bound` (route-A L⁴/AM-GM uniform `L²` bound), then one
 > application of `isQBrownianMotion_of_expMartingale`. This is the culmination of the constant → simple →
@@ -189,7 +189,7 @@ breadth at this stage, and what the concrete next round would look like.
 > **Drift refined to the honest single integral (#33, same session):**
 > `DriftProcessModification.driftContinuousMod_eq_setIntegral` proves `driftContinuousMod g t ω =
 > ∫₀ᵗ ⇑g(s,ω) ds` a.e. for every `t ≤ T` (subsequence from the `L¹(μ)` decay of the ω-slice energies
-> `Dₙ = ‖simpleAssembly_T Vₙ − g‖²`, then interval Cauchy–Schwarz); `SDEPathwise.sde_pathwise_drift_eq_setIntegral`
+> `Dₙ = ‖simpleAssemblyT Vₙ − g‖²`, then interval Cauchy–Schwarz); `SDEPathwise.sde_pathwise_drift_eq_setIntegral`
 > specializes it to `b∘X`, so the strong solution's drift term is the recognizable `∫₀ᵗ b(X_s) ds`. The
 > pathwise-existence bridge is now complete on the drift side, all axiom-clean.
 
@@ -277,7 +277,7 @@ records it). The library spent a month building the exact gate it named, then ne
 
 **The path to top-notch — cash in the Itô tower (verified reachable, NOT upstream-gated):**
 The crown-jewel conversions build on assets that already exist (`waldExponential_isMartingale`,
-`itoIntegralCLM_T` + its isometry, `withDensity` change-of-measure, the static `GaussianGirsanov`
+`itoIntegralCLMT` + its isometry, `withDensity` change-of-measure, the static `GaussianGirsanov`
 Esscher tilt). They do **not** depend on the one genuinely upstream-gated frontier (general
 adapted-coefficient Itô, blocked on Degenne's continuous-modification π-system). Ranked by value × feasibility:
 *(2026-10-03: no longer upstream-gated. The tower has its own continuous modification
@@ -292,12 +292,12 @@ that are continuous only almost surely, which is what B5's weight needs.)*
 | 1 | **Novikov** (gir-thm-9.1.7) | 9 | MEDIUM (~150-200 ln) | the gateway: the adapted Doléans-Dade exponential `Z_t=exp(∫θdB−½∫θ²ds)` as a martingale |
 | 2 | **Girsanov** — martingale + distributional (const → simple → continuous adapted) ✅ (2026-06-30 → 2026-07-09) | 9 | DONE (bounded adapted continuous θ): `bs_discounted_isQMartingale` = the EMM as an explicit measure change + a reusable Bayes engine; the distributional Girsanov `Btheta_isQBrownianMotion` (const) → `Btheta_simple_isQBrownianMotion` (simple) → **`Btheta_isQBrownianMotion_adapted` (bounded adapted continuous, `gir-thm-9.1.8` `full`)**, all one application of the process-agnostic `isQBrownianMotion_of_expMartingale` — spine-free, no adapted-integrand Itô formula, no Novikov crux. Only the strictly more general `L²`/progressive-θ under Novikov (`sc-thm-9.1.8`) stays open | risk-neutral pricing under measure change |
 | 3 | **SDE existence/uniqueness** (sc-thm-8.2.5) | 9 | HIGH (~300-400) | the SDE model zoo (Vasicek/CIR/Heston/jump-diffusion) — Picard on the Itô isometry |
-| 4 | **Martingale representation** (gir-thm-9.3.4) ✅ (2026-08-07) | 9 | DONE, and the feared Clark-Hida/upstream route was not the one taken: `itoIntegralCLM_T_surjective_onto_centered` gets surjectivity from an orthogonal decomposition against the (closed) range plus totality of the step Doléans exponentials — no Malliavin calculus, no adapted-integrand Itô formula | hedging / replication / market completeness — all three landed with it (`exists_replicating_strategy`, `superReplication_eq_emm_price`, and pricing-measure uniqueness for gains-neutral measures) |
+| 4 | **Martingale representation** (gir-thm-9.3.4) ✅ (2026-08-07) | 9 | DONE, and the feared Clark-Hida/upstream route was not the one taken: `itoIntegralCLMT_surjective_onto_centered` gets surjectivity from an orthogonal decomposition against the (closed) range plus totality of the step Doléans exponentials — no Malliavin calculus, no adapted-integrand Itô formula | hedging / replication / market completeness — all three landed with it (`exists_replicating_strategy`, `superReplication_eq_emm_price`, and pricing-measure uniqueness for gains-neutral measures) |
 | 5 | **2D Itô formula** (sc-thm-7.5.2) | 7 | LOW-MED | multi-asset derivatives (the 1-D TD formula is already built) |
 
 The **first brick** for #1-#3 is the same: the adapted **Doléans-Dade stochastic exponential** as a
 martingale — generalizing the existing constant-α Wald exponential to an adapted integrand via
-`itoIntegralCLM_T`. Lay it once; Novikov, Girsanov, and the SDE drift-term all consume it.
+`itoIntegralCLMT`. Lay it once; Novikov, Girsanov, and the SDE drift-term all consume it.
 
 **Lower-leverage / deliberately deferred** (per the reviewers): the Markov-chain reduced_core cluster
 (side branch for a *continuous-time* finance library), the reflection principle / LIL / nowhere-diff
@@ -470,7 +470,7 @@ Honest scope statement:
 
 * **Continuous-time Itô calculus**: Mathlib does not ship a general Itô
   integral at the current pin, so the library builds its own L²-adapted
-  integral on `[0,T]` (`itoIntegralCLM_T`) and the bounded-derivative L²
+  integral on `[0,T]` (`itoIntegralCLMT`) and the bounded-derivative L²
   Itô formula on top of it (`ito_formula_L2_bddDeriv`); Margrabe is
   delivered via change of numéraire. Still out of reach without a fuller
   (localized / unbounded) stochastic-calculus layer: unrestricted-`C²`
@@ -634,7 +634,7 @@ proven in Degenne's package. Building directly on it:
   `ito_isometry_brownian_self`. build-enforced axioms-clean.
 - **continuous integral — done on `[0,T]`.** the L²(adapted) Cauchy completion
   over adapted processes (density of adapted simple integrands in the adapted
-  L²) is **built**: `itoIntegralCLM_T` (`ItoIntegralCLM.lean`), with
+  L²) is **built**: `itoIntegralCLMT` (`ItoIntegralCLM.lean`), with
   `∫₀ᵀ B dB = ½(B_T²−B₀²−T)` as its first consumer. what remains is the
   downstream pathwise Itô / Lévy / SDE layer (the infinite-horizon
   `L2Predictable` variant is now done — `itoIntegralL2`,
@@ -653,7 +653,7 @@ no-slop line, held.
 
 ## the continuous L²(adapted) Itô integral on `[0,T]` — DONE
 
-**Built (2026-05-30):** `itoIntegralCLM_T` (`Foundations/ItoIntegralCLM.lean`),
+**Built (2026-05-30):** `itoIntegralCLMT` (`Foundations/ItoIntegralCLM.lean`),
 the continuous linear isometry on `[0,T]`, axioms-clean and AxiomAudit-pinned,
 with `∫₀ᵀ B dB = ½(B_T²−B₀²−T)` (`ItoIntegralBrownian.lean`) as its first
 consumer. The construction sketch below is kept as a reference record of how it
@@ -746,7 +746,7 @@ phase took the Poisson cluster and the bounded half of the Itô pair.
   processes* — the fluctuation engine never cared the weight was `g(B_s)`;
   `tendsto_riemann_L2_process` exported standalone for the drift term),
   `tendsto_ito_remainder_td` (2D Taylor remainder, `O(1/n)` under
-  `E[ΔB⁶] = 15Δt³`), `itoIntegralCLM_T_of_bdd_cont_td` (TD Riemann↔CLM
+  `E[ΔB⁶] = 15Δt³`), `itoIntegralCLMT_of_bdd_cont_td` (TD Riemann↔CLM
   bridge), assembled in `Foundations/ItoFormulaTD.lean`:
   `ito_formula_td_L2_bddDeriv` = the classical
   `f(T,B_T) − f(0,B₀) = ∫f_x dB + ∫(f_t + ½f_xx) ds` a.e., with `f_t`'s
@@ -924,8 +924,8 @@ Degenne's predictable-L² on `[0,T]`), delivering the general Itô integral
 (`Foundations/ItoIntegralProcessGeneral.lean`).
 
 - **Architecture (direct extension).** `itoProcessCLM := itoProcessLM.extendOfNorm
-  simpleAssembly_T` — extend B1a's t-process linear map along the *same* dense
-  embedding that builds the terminal CLM `itoIntegralCLM_T`. The bridge to B1a is
+  simpleAssemblyT` — extend B1a's t-process linear map along the *same* dense
+  embedding that builds the terminal CLM `itoIntegralCLMT`. The bridge to B1a is
   then **definitional** (`extendOfNorm_eq`); the one new analytic input is the
   contraction bound `‖(V●B)_t‖ ≤ ‖V‖`, from B1a's martingale + the condExp L²
   contraction.
@@ -934,13 +934,13 @@ Degenne's predictable-L² on `[0,T]`), delivering the general Itô integral
   terminal value). From it: the **martingale property** (condExp tower
   `condExp_condExp_of_le`), **a.e.-adaptedness** (`condExpL2` lands in `lpMeas`),
   the **contraction** `‖(φ●B)_t‖ ≤ ‖φ‖`, and the **terminal isometry**
-  `‖(φ●B)_T‖ = ‖φ‖` (`itoProcessCLM T T = itoIntegralCLM_T T`). **L²-continuity**
+  `‖(φ●B)_T‖ = ‖φ‖` (`itoProcessCLM T T = itoIntegralCLMT T`). **L²-continuity**
   is uniform approximation: the t-free contraction makes the simple-process
   processes converge uniformly in `t`, so the limit is continuous
   (`TendstoUniformly.continuous`).
 - **Coherence (the bump's payoff).** Pure consumption of upstream (Degenne's
   `L2Predictable`/`SimpleProcess`, Mathlib's `condExpL2`/`extendOfNorm`/condExp
-  tower) + the repo's B1a + `itoIntegralCLM_T`. Nothing reproved.
+  tower) + the repo's B1a + `itoIntegralCLMT`. Nothing reproved.
 - **Wired:** 3 new `full` entries (`sc-ito-general-martingale` /
   `-terminal-isometry` / `-l2-continuity`); corpus 277 → **280**, 242 → **245
   full**; lake build 8723 jobs green, axioms-clean; values panel PASS (one
@@ -966,7 +966,7 @@ lake build 8724 jobs green, axioms-clean. **B2 (infinite-horizon `[0,∞)` via
 `itoIntegralL2_norm` in `Foundations/ItoIntegralL2Dense.lean`, corpus entry
 `sc-ito-infinite-horizon-isometry`, by reducing each finite frame to the
 finite-horizon `setIntegral_eq_zero_of_orthogonal_pred` via
-`trimMeasure_T_eq_restrict` and patching over the `{0}×univ`-null complement;
+`trimMeasureT_eq_restrict` and patching over the `{0}×univ`-null complement;
 build 8725 jobs green, axioms-clean, corpus 281 → **282**, 246 → **247 full**.
 
 **B3 (localization) DONE 2026-06-13** — the elementary Itô integral as a
@@ -986,12 +986,12 @@ Kolmogorov–Chentsov). build 8726 jobs green, axioms-clean, corpus 282 →
 **D1 (covariation / bilinear Itô isometry) DONE 2026-06-23** — the polarized
 companion of the Itô isometry. `Foundations/ItoIntegralCovariation.lean`, entry
 `sc-ito-covariation-bilinear-isometry`. The `[0,T]` Itô CLM is bundled as a
-`LinearIsometry` (`itoIsometry_T`, from the norm isometry `itoIntegralCLM_T_norm`);
+`LinearIsometry` (`itoIsometry_T`, from the norm isometry `itoIntegralCLMT_norm`);
 a real linear norm-isometry preserves the inner product (polarization), so
 `LinearIsometry.inner_map_map` gives `⟪∫φ dB, ∫ψ dB⟫ = ⟪φ, ψ⟫`
-(`inner_itoIntegralCLM_T`), and `L2.inner_def` unfolds the μ-side to the
-expectation `𝔼[(∫φ dB)(∫ψ dB)] = ⟪φ, ψ⟫` (`covariation_itoIntegralCLM_T`); the
-diagonal `φ = ψ` recovers the isometry (`variance_itoIntegralCLM_T`). Pure
+(`inner_itoIntegralCLMT`), and `L2.inner_def` unfolds the μ-side to the
+expectation `𝔼[(∫φ dB)(∫ψ dB)] = ⟪φ, ψ⟫` (`covariation_itoIntegralCLMT`); the
+diagonal `φ = ψ` recovers the isometry (`variance_itoIntegralCLMT`). Pure
 polarization of B1's norm isometry — the covariance backbone for
 covariance/correlation-swap pricing. build 8727 jobs green, axioms-clean, corpus
 → **285**, **250 full** + 18 = 268/285 delivery-ready, 17 reduced.
@@ -1096,7 +1096,7 @@ half-line.
   continuous on all of `ℝ≥0`. The key steps: horizon consistency
   (`itoProcessL2Inf_eq_itoProcessCLM`) resting on the band-restriction CLM
   `restrictToBand` and a hand-built `[0,T]` clamp of Degenne's `SimpleProcess`
-  (`simpleProcessL2_T`); `indistinguishable_of_modification_on` agrees the
+  (`simpleProcessL2T`); `indistinguishable_of_modification_on` agrees the
   per-horizon modifications on overlapping windows; with no horizon clamp the
   martingale property is the global `itoProcessL2Inf_isMartingale` via
   `condExp_sup_nulls`. This is the Itô integral as a continuous local martingale on
@@ -1142,7 +1142,7 @@ deterministic-integrand layer load-bearing in a pricing module for the first tim
   integrable because Brownian marginals have **every exponential moment** (`BrownianExpMoment`,
   Mathlib's Gaussian MGF transferred along `B_s~N(0,s)`) and the drift dominator is the new
   reusable base stone `pathIntegral_expGrowth_memLp` (exp-growth path integral in `L²`, Fatou
-  over Riemann sums + discrete Cauchy–Schwarz, no Tonelli). Hence `aₙ=itoIntegralCLM_T gfxₙ` is
+  over Riemann sums + discrete Cauchy–Schwarz, no Tonelli). Hence `aₙ=itoIntegralCLMT gfxₙ` is
   Cauchy; the Itô **isometry** transfers Cauchy-ness to the integrands `gfxₙ`, completeness gives
   the witness, CLM **continuity** identifies its image with the limit. The deep Itô tower (QV,
   isometry, CLM) carries the pricing weight with zero new analytic machinery beyond the cutoff.
@@ -1153,7 +1153,7 @@ deterministic-integrand layer load-bearing in a pricing module for the first tim
   `full`). The **first pricing-ward consumer of the analytic Itô tower**, which until now had
   *none*: GBM/BS pricing ran via separate algebraic towers (`ItoLemma`/`PDEFromIto`, Feynman–Kac)
   and `discountedGBM_isMartingale` was proved via the Wald exponential, never the Itô integral.
-  `ito_formula_gbm` gives `Ŝ(T) − Ŝ(0) =ᵐ itoIntegralCLM_T gfx + ∫₀ᵀ m·Ŝ ds` for the GBM value
+  `ito_formula_gbm` gives `Ŝ(T) − Ŝ(0) =ᵐ itoIntegralCLMT gfx + ∫₀ᵀ m·Ŝ ds` for the GBM value
   `Ŝ(t)=S₀ exp((m−σ²/2)t+σ B_t)`, the stochastic term the *genuine* continuous Itô integral. The
   route is the **classic one — localization in time**: the GBM value is `t`-exponential and fails
   the localized formula's `t`-uniform growth, so the localized formula is applied to the
@@ -1168,7 +1168,7 @@ deterministic-integrand layer load-bearing in a pricing module for the first tim
   (`Foundations/ItoFormulaItoProcess.lean`, entry `sc-ito-formula-ito-process`, `full`). The
   natural successor to GBM: `ito_formula_itoProcess` decomposes `f(X)` for an *arbitrary* `C³`
   exponential-growth `f` against `X_t = X₀ + b·t + σ B_t`, giving
-  `f(X_T) − f(X₀) =ᵐ itoIntegralCLM_T gfx + ∫₀ᵀ (f'(X)·b + ½f''(X)·σ²) ds` — i.e.
+  `f(X_T) − f(X₀) =ᵐ itoIntegralCLMT gfx + ∫₀ᵀ (f'(X)·b + ½f''(X)·σ²) ds` — i.e.
   `∫ f'(X) dX + ½∫ f''(X)σ² ds`, the diffusion the genuine continuous Itô integral. It generalizes
   `ito_formula_gbm` (the `f = S₀·exp` case) by the *same* time-localization of the inner exponent
   `b·t`; constant coefficients keep the diffusion integrand `σ f'(X_s)` a function of `B_s`. The
@@ -1361,7 +1361,7 @@ drift pinned entirely by its own volatility. Ambition is the **full landmark**: 
 **The axis is not HJM, it is a shared primitive.** The interchange the whole result rests on —
 `∫_t^T (∫₀ᵗ σ(s,u) dW_s) du = ∫₀ᵗ (∫_t^T σ(s,u) du) dW_s` — is "an integral-CLM commutes with a Bochner
 parameter-integral", i.e. Mathlib's `ContinuousLinearMap.integral_comp_comm` instantiated at each tower's
-integral CLM (`wienerIntegralLp`, `itoIntegralCLM_T`, `itoLevyIntegralL2`). The shared `extendOfNorm`/CLM
+integral CLM (`wienerIntegralLp`, `itoIntegralCLMT`, `itoLevyIntegralL2`). The shared `extendOfNorm`/CLM
 abstraction that already unified the Wiener, Itô, and Lévy towers is exactly what makes Fubini cheap — the
 same *"the Summit dissolved, not climbed"* move as the Lévy CLM. Built once, it also unblocks the Lévy
 term-structure (#132, #133) and a Vasicek integrated-rate refactor. One genuinely analytic leaf remains: the
@@ -1413,13 +1413,13 @@ the statement lands weaker, and nothing re-reads one against the other.
 
 Found and fixed: `sc-thm-7.1.1`, the `C²` sibling of the #183 chain — its description wrote
 `∫₀ᵗ f'(B_s) dB_s` over an `∃ gf'`, so the conjunct now runs
-`itoIntegralCLM_T_of_bdd_cont → ito_formula_L2_bddDeriv → _mk`. Four descriptions that claimed a
+`itoIntegralCLMT_of_bdd_cont → ito_formula_L2_bddDeriv → _mk`. Four descriptions that claimed a
 textbook theorem the entry narrows: `cm-thm-4.3.10` (no `L^p` convergence), `sc-thm-8.2.5` (uniqueness,
 not existence), `sc-thm-7.4.5` (constant `σ`), `sc-thm-9.2.1` (the Feynman–Kac identification, not
 uniqueness of a bounded classical solution). And the README landmark row rendering
 `ito_formula_unrestricted` as an integral identity when it proves a local-martingale statement.
 
-Also retired: `ae_fst_mem_Ioc_trimMeasure_T` written **six** times across five files, the sixth added
+Also retired: `ae_fst_mem_Ioc_trimMeasureT` written **six** times across five files, the sixth added
 the day before by the audit's own author. That is the previous review's headline failure repeating in a
 new shape, which is why the top backlog item is now a duplicate-statement detector rather than another
 note telling people not to duplicate.
@@ -1437,7 +1437,7 @@ statements.
 ## phase: martingale representation + market completeness (2026-08-07, corpus 348→351)
 
 Conversion #4 of the 2026-06-29 table, the one flagged "HIGH (Clark-Hida; may need upstream)". It needed
-neither Malliavin calculus nor anything upstream. `itoIntegralCLM_T` was already a `LinearIsometry` from
+neither Malliavin calculus nor anything upstream. `itoIntegralCLMT` was already a `LinearIsometry` from
 the predictable `L²(dt⊗dμ)` integrands into `L²(μ)`; the missing fact was the identity of its image, and
 surjectivity onto a closed subspace is a **totality** statement, so the proof is an orthogonal
 decomposition plus a density argument in disguise. Six new modules, ~2,430 lines. Five carry the theorem:
@@ -1489,7 +1489,7 @@ recorded the same missing primitive, `∫ φ dS`. This phase builds it and cashe
 
 **The construction is a transport, not a second tower.** For a driver `φ` and `M = φ●B`, the bracket
 is `d⟨M⟩ = φ² ds`, so the integrands square-integrable against `M` are `L²(φ²·trim_T)`; and
-`ψ ↦ ψφ` is an isometry from there into `L²(trim_T)`. Composing with `itoIntegralCLM_T` gives
+`ψ ↦ ψφ` is an isometry from there into `L²(trim_T)`. Composing with `itoIntegralCLMT` gives
 `∫· dM` with the correct domain and the correct isometry `‖∫ψ dM‖ = ‖ψ‖_{L²(⟨M⟩)}` for free. Two
 alternatives were considered and rejected in the design: building from scratch (which needs the
 *conditional* bracket identity the tower lacks, and whose extra generality has no consumer at this
@@ -1500,7 +1500,7 @@ stated in the `⟨M⟩` norm).
 that on a band `Z·1_{(a,b]}` the construction returns `Z·(M_b − M_a)` — the Riemann–Stieltjes sum.
 Both halves already existed in the locality file: `1_{(a,b]}·φ` is a difference of two
 `restrictAfterCLM`, whose integrals are `M_a` and `M_b`, and the `𝓕_a`-measurable factor passes
-through by `itoIntegralCLM_T_smulAdapted`.
+through by `itoIntegralCLMT_smulAdapted`.
 
 **The finance payoff.** `exists_replicating_strategy_in_price`: every square-integrable `𝓕ᴮ_T`-claim
 is the terminal wealth of a *unique holding in `S`*. Only `σ ≠ 0` a.e. is needed — the weighted norm
@@ -1614,7 +1614,7 @@ subspace, extend by ε. Roughly 800 lines, of which the pair identity's case ana
 200 and half-written. It was replaced because **the identity is the Itô isometry localised**: a
 conditional-expectation identity between integrable variables is an identity of their `𝓕_a`-set
 integrals, and on such a set `𝟙_F` is a bounded `𝓕_a`-measurable factor, so
-`itoIntegralCLM_T_smulAdapted` — the `𝓕_a`-linearity the locality file built for the *first*
+`itoIntegralCLMT_smulAdapted` — the `𝓕_a`-linearity the locality file built for the *first*
 moment — folds it back inside a single Itô integral, that of `𝟙_F·𝟙_{(a,b]}·φ`. Squaring costs
 nothing because `𝟙_F² = 𝟙_F`, so the isometry evaluates the left side, and Tonelli through the
 trim evaluates the right; both meet at `∫_{(a,b]×F} φ² d trim_T`. About 200 lines, no density
@@ -1693,8 +1693,8 @@ inspection, not formalised" caveat the previous phase shipped. **Item 5** (regen
   along partitions that nothing in the tower currently supplies. Attempting it inside a backlog
   round would have produced a half-finished file, which is the failure mode the previous phase
   spent its judgment avoiding.
-* **Item 4 — #199, collapse `simpleAssembly_T`.** A pure refactor whose dependency runs the wrong
-  way (`simpleAssemblyOfMeasure` lives *above* `simpleAssembly_T` and imports it), so it needs
+* **Item 4 — #199, collapse `simpleAssemblyT`.** A pure refactor whose dependency runs the wrong
+  way (`simpleAssemblyOfMeasure` lives *above* `simpleAssemblyT` and imports it), so it needs
   definitions moved down a module and many consumers re-routed across the Itô tower's core. High
   regression surface, no new theorem, and it should not ride along with proof work.
 * **Item 6 — #194, a drift term in the Itô-process price.** An additive new construction

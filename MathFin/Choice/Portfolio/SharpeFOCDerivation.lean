@@ -46,10 +46,9 @@ loop between the optimization-theoretic and algebraic perspectives.
 
 * `sharpeSqTwo_eq_sharpeRatio_sq`: for `V(w) ≥ 0`, `Sh²(w)` is the squared `sharpeRatio` of the
   portfolio return (zero risk-free rate) at volatility `√V(w)`.
-* `marginalVariance_covTwo_zero`, `marginalVariance_covTwo_one`: the components `(Σw)₁`, `(Σw)₂` of
-  `marginalVariance` (`Choice/Portfolio/CAPMEquilibrium.lean`) at `covTwo` and the
-  weights `(w, 1 − w)`.
-* `portfolioVarTwo_eq_sum_mul_marginalVar`: `V = w · (Σw)₁ + (1 − w) · (Σw)₂`.
+* `covTwo_mulVec_zero`, `covTwo_mulVec_one`: the components `(Σw)₁`, `(Σw)₂` of
+  `covTwo *ᵥ w` at the weights `(w, 1 − w)`.
+* `portfolioVarTwo_eq_sum_mul_mulVec`: `V = w · (Σw)₁ + (1 − w) · (Σw)₂`.
 * `hasDerivAt_portfolioVarTwo`: `V'(w) = 2 · ((Σw)₁ − (Σw)₂)`.
 * `sharpeSqTwo_deriv_numerator_factored`: the derivative numerator
   factors through `r₁ (Σw)₂ − r₂ (Σw)₁`.
@@ -71,27 +70,25 @@ maximum Sharpe portfolio, MSC 91G10, JEL G11
 
 namespace MathFin
 
+open Matrix
+
 /-- Two-asset expected excess return parameterised by weight `w` on asset 1
 (with `1 − w` on asset 2). -/
 noncomputable def expectedReturnTwo (w r₁ r₂ : ℝ) : ℝ := w * r₁ + (1 - w) * r₂
 
 /-- Marginal variance of asset 1 at `covTwo` and the weights `(w, 1 − w)`:
 `(Σw)₁ = w σ₁² + (1−w) ρ σ₁ σ₂`. -/
-lemma marginalVariance_covTwo_zero (σ₁ σ₂ ρ w : ℝ) :
-    marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 0 =
+lemma covTwo_mulVec_zero (σ₁ σ₂ ρ w : ℝ) :
+    (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 0 =
       w * σ₁ ^ 2 + (1 - w) * ρ * σ₁ * σ₂ := by
-  simp only [marginalVariance, covTwo, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val',
-    Matrix.cons_val_fin_one, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue]
-  ring
+  simp [covTwo, mulVec, dotProduct, Fin.sum_univ_two] <;> ring
 
 /-- Marginal variance of asset 2 at `covTwo` and the weights `(w, 1 − w)`:
 `(Σw)₂ = w ρ σ₁ σ₂ + (1−w) σ₂²`. -/
-lemma marginalVariance_covTwo_one (σ₁ σ₂ ρ w : ℝ) :
-    marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 1 =
+lemma covTwo_mulVec_one (σ₁ σ₂ ρ w : ℝ) :
+    (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 1 =
       w * ρ * σ₁ * σ₂ + (1 - w) * σ₂ ^ 2 := by
-  simp only [marginalVariance, covTwo, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val',
-    Matrix.cons_val_fin_one, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue]
-  ring
+  simp [covTwo, mulVec, dotProduct, Fin.sum_univ_two] <;> ring
 
 /-- Two-asset Sharpe-ratio squared as a function of weight `w`. -/
 noncomputable def sharpeSqTwo (w r₁ r₂ σ₁ σ₂ ρ : ℝ) : ℝ :=
@@ -108,13 +105,13 @@ theorem sharpeSqTwo_eq_sharpeRatio_sq (w r₁ r₂ σ₁ σ₂ ρ : ℝ)
   rw [sharpeSqTwo, sharpeRatio, sub_zero, div_pow, Real.sq_sqrt hV]
 
 /-- **`V` is the weight-weighted sum of the marginal variances**:
-`V(w) = w · (Σw)₁ + (1 − w) · (Σw)₂` (for `N` assets, compare
-`portfolioVarN_eq_sum_mul_marginalVariance`, `Choice/Portfolio/CAPMEquilibrium.lean`). -/
-lemma portfolioVarTwo_eq_sum_mul_marginalVar (σ₁ σ₂ ρ w : ℝ) :
+`V(w) = w · (Σw)₁ + (1 − w) · (Σw)₂` (for `N` assets, that is
+`w ⬝ᵥ (Σ *ᵥ w)`). -/
+lemma portfolioVarTwo_eq_sum_mul_mulVec (σ₁ σ₂ ρ w : ℝ) :
     portfolioVarTwo σ₁ σ₂ ρ w =
-      w * marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 0
-        + (1 - w) * marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 1 := by
-  rw [marginalVariance_covTwo_zero, marginalVariance_covTwo_one]
+      w * (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 0
+        + (1 - w) * (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 1 := by
+  rw [covTwo_mulVec_zero, covTwo_mulVec_one]
   unfold portfolioVarTwo
   ring
 
@@ -137,8 +134,8 @@ lemma hasDerivAt_expectedReturnTwo (w r₁ r₂ : ℝ) :
 `A w² + B w + C`, then `(A w² + B w + C)' = 2 A w + B`. -/
 lemma hasDerivAt_portfolioVarTwo (σ₁ σ₂ ρ w : ℝ) :
     HasDerivAt (portfolioVarTwo σ₁ σ₂ ρ)
-               (2 * (marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 0
-                 - marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 1)) w := by
+               (2 * ((covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 0
+                 - (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 1)) w := by
   -- Rewrite V as A w² + B w + C
   have h_v_poly : portfolioVarTwo σ₁ σ₂ ρ =
       (fun w' ↦ (σ₁^2 + σ₂^2 - 2*ρ*σ₁*σ₂) * w'^2 +
@@ -155,7 +152,7 @@ lemma hasDerivAt_portfolioVarTwo (σ₁ σ₂ ρ w : ℝ) :
   have h_term3 : HasDerivAt (fun _ : ℝ ↦ (σ₂^2 : ℝ)) 0 w := hasDerivAt_const w _
   have h := (h_term1.add h_term2).add h_term3
   convert h using 1 <;>
-    first | rfl | (rw [marginalVariance_covTwo_zero, marginalVariance_covTwo_one]; ring)
+    first | rfl | (rw [covTwo_mulVec_zero, covTwo_mulVec_one]; ring)
 
 /-- **Derivative of `E²(w)`** is `2 E (r₁ − r₂)`. -/
 lemma hasDerivAt_expectedReturnTwo_sq (w r₁ r₂ : ℝ) :
@@ -171,8 +168,8 @@ theorem hasDerivAt_sharpeSqTwo (w r₁ r₂ σ₁ σ₂ ρ : ℝ)
                ((2 * expectedReturnTwo w r₁ r₂ * (r₁ - r₂) *
                    portfolioVarTwo σ₁ σ₂ ρ w -
                  (expectedReturnTwo w r₁ r₂)^2 *
-                   (2 * (marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 0
-                     - marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 1))) /
+                   (2 * ((covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 0
+                     - (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 1))) /
                 (portfolioVarTwo σ₁ σ₂ ρ w)^2) w := by
   unfold sharpeSqTwo
   exact (hasDerivAt_expectedReturnTwo_sq w r₁ r₂).div
@@ -191,12 +188,12 @@ exactly to `r₁ (Σw)₂ − r₂ (Σw)₁`. -/
 theorem sharpeSqTwo_deriv_numerator_factored (w r₁ r₂ σ₁ σ₂ ρ : ℝ) :
     2 * expectedReturnTwo w r₁ r₂ * (r₁ - r₂) * portfolioVarTwo σ₁ σ₂ ρ w -
         (expectedReturnTwo w r₁ r₂)^2 *
-          (2 * (marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 0
-            - marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 1)) =
+          (2 * ((covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 0
+            - (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 1)) =
       2 * expectedReturnTwo w r₁ r₂ *
-        (r₁ * marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 1
-          - r₂ * marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 0) := by
-  rw [marginalVariance_covTwo_zero, marginalVariance_covTwo_one]
+        (r₁ * (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 1
+          - r₂ * (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 0) := by
+  rw [covTwo_mulVec_zero, covTwo_mulVec_one]
   unfold expectedReturnTwo portfolioVarTwo
   ring
 
@@ -211,21 +208,21 @@ theorem sharpeSqTwo_critical_iff_crossProduct_FOC
     (w r₁ r₂ σ₁ σ₂ ρ : ℝ) (hV : portfolioVarTwo σ₁ σ₂ ρ w ≠ 0)
     (hE : expectedReturnTwo w r₁ r₂ ≠ 0) :
     HasDerivAt (fun w' ↦ sharpeSqTwo w' r₁ r₂ σ₁ σ₂ ρ) 0 w ↔
-      r₂ * marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 0 =
-        r₁ * marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 1 := by
+      r₂ * (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 0 =
+        r₁ * (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 1 := by
   -- the derivative, with its numerator factored (`sharpeSqTwo_deriv_numerator_factored`)
   have h := (hasDerivAt_sharpeSqTwo w r₁ r₂ σ₁ σ₂ ρ hV).congr_deriv
     (g' := 2 * expectedReturnTwo w r₁ r₂ *
-      (r₁ * marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 1 -
-        r₂ * marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 0) /
+      (r₁ * (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 1 -
+        r₂ * (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 0) /
       (portfolioVarTwo σ₁ σ₂ ρ w) ^ 2)
     (by rw [sharpeSqTwo_deriv_numerator_factored])
   refine ⟨fun h0 ↦ ?_, fun h0 ↦ ?_⟩
   · have h2 := (div_eq_zero_iff.1 (h.unique h0)).resolve_right (pow_ne_zero _ hV)
     have h3 := (mul_eq_zero.1 h2).resolve_left (mul_ne_zero two_ne_zero hE)
     linarith
-  · have h2 : r₁ * marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 1 -
-        r₂ * marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ) ![w, 1 - w] 0 = 0 := by linarith
+  · have h2 : r₁ * (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 1 -
+        r₂ * (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 0 = 0 := by linarith
     rwa [h2, mul_zero, zero_div] at h
 
 end MathFin

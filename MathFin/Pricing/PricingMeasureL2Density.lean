@@ -91,6 +91,8 @@ MSC 60G44, JEL G13
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyOfMeasure)
 namespace MathFin
 namespace PricingMeasureL2Density
 
@@ -142,12 +144,12 @@ theorem integrable_of_density {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ (D 
 /-- `ψ ↦ 𝔼_Q[∫ψ dS]`, as a continuous linear functional on `L²(⟨S⟩)`: the integral against `S`
 is an isometry, and the `Q`-integral is an inner product against the density. -/
 noncomputable def gainsFunctional (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
-    (hBmeas : ∀ t, Measurable (B t)) (σ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+    (hBmeas : ∀ t, Measurable (B t)) (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (D : Lp ℝ 2 μ) : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ) →L[ℝ] ℝ :=
   (innerSL ℝ D).comp (itoIntegralAgainstCLM hB T hBmeas σ)
 
 theorem gainsFunctional_apply (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (σ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (D : Lp ℝ 2 μ)
+    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (D : Lp ℝ 2 μ)
     (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ)) :
     gainsFunctional hB T hBmeas σ D ψ = ⟪D, itoIntegralAgainstCLM hB T hBmeas σ ψ⟫_ℝ := rfl
 
@@ -155,13 +157,13 @@ theorem gainsFunctional_apply (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 price is `Z·(S_b − S_a)`, a predictable weight against a `Q`-martingale increment. The band's
 endpoints lie below the horizon, which is where the modification hypothesis is used. -/
 theorem gainsFunctional_bandLp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (σ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {S₀ : ℝ}
+    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {S₀ : ℝ}
     {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : Q = μ.withDensity fun ω ↦ ENNReal.ofReal ((D : Ω → ℝ) ω))
     {S : ℝ≥0 → Ω → ℝ} (hSmod : ∀ t ≤ T, S t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t)
     (hmart : Martingale S (ItoIntegralL2.natFiltration hBmeas) Q)
-    (V : TBoundedSP T hBmeas) {p : ℝ≥0 × ℝ≥0} (hp : p ∈ V.val.value.support) :
+    (V : TBoundedSP T (natFiltration hBmeas)) {p : ℝ≥0 × ℝ≥0} (hp : p ∈ V.val.value.support) :
     gainsFunctional hB T hBmeas σ D (bandLp T hBmeas σ V p) = 0 := by
   obtain ⟨C, hC⟩ := V.val.bounded_value
   have hab : p.1 ≤ p.2 := V.val.le_of_mem_support_value p hp
@@ -188,29 +190,30 @@ theorem gainsFunctional_bandLp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 
 /-- **The functional vanishes on every simple process**, being the finite sum of its bands. -/
 theorem gainsFunctional_simpleAssembly (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (σ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {S₀ : ℝ}
+    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {S₀ : ℝ}
     {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : Q = μ.withDensity fun ω ↦ ENNReal.ofReal ((D : Ω → ℝ) ω))
     {S : ℝ≥0 → Ω → ℝ} (hSmod : ∀ t ≤ T, S t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t)
     (hmart : Martingale S (ItoIntegralL2.natFiltration hBmeas) Q)
-    (V : TBoundedSP T hBmeas) :
+    (V : TBoundedSP T (natFiltration hBmeas)) :
     gainsFunctional hB T hBmeas σ D
-      (simpleAssemblyOfMeasure T hBmeas (bracketMeasure (μ := μ) T hBmeas σ) V) = 0 := by
+      (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas σ) V) = 0
+          := by
   rw [simpleAssemblyOfMeasure_eq_sum_bands, map_sum]
   refine Finset.sum_eq_zero fun p hp ↦ ?_
   exact gainsFunctional_bandLp T hBmeas σ hD hQ hSmod hmart V hp
 
 /-- **The functional vanishes.** It is continuous and zero on a dense set. -/
 theorem gainsFunctional_eq_zero (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (σ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {S₀ : ℝ}
+    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {S₀ : ℝ}
     {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : Q = μ.withDensity fun ω ↦ ENNReal.ofReal ((D : Ω → ℝ) ω))
     {S : ℝ≥0 → Ω → ℝ} (hSmod : ∀ t ≤ T, S t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t)
     (hmart : Martingale S (ItoIntegralL2.natFiltration hBmeas) Q) :
     gainsFunctional hB T hBmeas σ D = 0 := by
-  have : IsFiniteMeasure (sqWeight (trimMeasure (μ := μ) T hBmeas) (⇑σ)) :=
+  have : IsFiniteMeasure (sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (⇑σ)) :=
     instIsFiniteMeasureBracketMeasure (μ := μ) T hBmeas σ
   refine ContinuousLinearMap.ext fun ψ ↦ ?_
   refine congrFun (DenseRange.equalizer
@@ -226,8 +229,8 @@ which the price is a martingale prices the traded gains at zero — the conditio
 `MarketCompleteness.emm_unique_of_complete` had to assume. The bridge from gains against `S` to
 gains against `B` is surjectivity of multiplication by `σ`, which is where `σ ≠ 0` is used. -/
 theorem pricesGainsAtZero_of_density (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (σ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hσ : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), (σ : ℝ≥0 × Ω → ℝ) z ≠ 0) {S₀ : ℝ}
+    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hσ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (σ : ℝ≥0 × Ω → ℝ) z ≠ 0) {S₀ : ℝ}
     {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : Q = μ.withDensity fun ω ↦ ENNReal.ofReal ((D : Ω → ℝ) ω))
@@ -238,7 +241,8 @@ theorem pricesGainsAtZero_of_density (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
   refine ⟨integrable_of_density hD hQ _, ?_⟩
   -- every `B`-integrand is `σψ` for some holding `ψ` in the price
   obtain ⟨ψ, hψ⟩ : ∃ ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ),
-      mulLI (trimMeasure (μ := μ) T hBmeas) (Lp.stronglyMeasurable σ).measurable ψ = φ :=
+      mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (Lp.stronglyMeasurable σ).measurable ψ
+          = φ :=
     exists_mulLI_eq (Lp.stronglyMeasurable σ).measurable hσ φ
   have hval : itoIntegralAgainstCLM hB T hBmeas σ ψ = itoIntegralCLM hB T hBmeas φ := by
     rw [itoIntegralAgainstCLM_apply, hψ]
@@ -252,8 +256,8 @@ which the price is a martingale agrees with `μ` on the whole of `𝓕ᴮ_T`. Th
 `MarketCompleteness.measure_eq_of_pricesGainsAtZero` with its hypothesis discharged. -/
 theorem measure_eq_of_density (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
-    (σ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hσ : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), (σ : ℝ≥0 × Ω → ℝ) z ≠ 0) {S₀ : ℝ}
+    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hσ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (σ : ℝ≥0 × Ω → ℝ) z ≠ 0) {S₀ : ℝ}
     {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : Q = μ.withDensity fun ω ↦ ENNReal.ofReal ((D : Ω → ℝ) ω))
@@ -275,7 +279,7 @@ worth stating because the martingale hypothesis is the one that could silently h
 witness: `Martingale` demands adaptedness, and the `Lp`-valued `pricePath` supplies only its
 a.e. version. -/
 theorem exists_density_price_martingale (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (S₀ : ℝ)
-    (σ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∃ (D : Lp ℝ 2 μ) (S : ℝ≥0 → Ω → ℝ),
       (∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)
         ∧ μ = μ.withDensity (fun ω ↦ ENNReal.ofReal ((D : Ω → ℝ) ω))

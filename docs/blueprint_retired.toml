@@ -264,3 +264,8 @@ reason = "the natural cubic spline through quoted pillars (C¹ slope matching, u
 label = "thm:willow-beta-identity"
 folded_into = "thm:willow-tree-brownian-covariance"
 reason = "a moment identity of the willow lattice, a step of its Brownian second and cross moments"
+
+[[retired]]
+label = "thm:optional-sampling"
+folded_into = "thm:snell-optional-sampling"
+reason = "the optional sampling inequality for a discrete submartingale, which BrownianMotion proves (Submartingale.stoppedValue_min_ae_le_condExp_nat); the Snell envelope's optional sampling is its landmark use here"

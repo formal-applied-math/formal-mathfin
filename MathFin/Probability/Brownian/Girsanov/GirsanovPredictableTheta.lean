@@ -12,6 +12,7 @@ public import MathFin.Probability.Martingales.UnifIntegrableL2
 public import MathFin.Probability.Martingales.LocalisationInMeasure
 public import MathFin.Probability.Brownian.Ito.DriftProcessPredictable
 public import MathFin.Probability.Brownian.Ito.DriftProcessModification
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # Bounded **predictable**-θ Girsanov — the increments of `B^θ` under `Q` (Rung 1)
 
@@ -21,7 +22,7 @@ bounded **predictable** market price of risk `θ` — the honest domain of the I
 no continuity assumed. The route (Route B) is the density-approximation front half over the
 spine-free architecture:
 
-* approximate `θ̂ ∈ Lp 2 (trimMeasure T)` by clamped, marshalled simple processes `Ṽⁿ`
+* approximate `θ̂ ∈ Lp 2 (trimMeasureT T)` by clamped, marshalled simple processes `Ṽⁿ`
   (`SimpleProcessPartition`), each in single-partition `(sⁿ, cⁿ)` form so the simple exponential
   martingale identity `isExpQMartingale_BthetaSimple` applies per `n`;
 * the three functionals of the integrand converge as `Ṽⁿ → θ̂` in `E`: the stochastic integral
@@ -69,11 +70,15 @@ drift-corrected Brownian motion, MSC 60H05, MSC 60J65, MSC 91G20
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
+    memLp_prod_of_lp)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
-open ItoIntegralL2 ItoIntegralProcess ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+open MathFin.FilteredIto.CommonL2 (itoSimple)
 open ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
@@ -226,18 +231,18 @@ omit [IsProbabilityMeasure μ] in
 a nonnegative, integrable `Dₙ` whose `μ`-mean vanishes, then `fₙ → g` in measure. The single
 convergence principle behind both the marshalled drift and the marshalled quadratic variation: each
 is an `∫₀ᵗ`-functional of the integrand controlled — via interval Cauchy–Schwarz — by the common
-`L²`-slice energy `Dₙ = ∫₀ᵀ(⇑Ṽⁿ − ⇑θ̂)²`, and `∫_μ Dₙ = ‖simpleAssemblyHorizon Ṽⁿ − θ̂‖² → 0`. -/
+`L²`-slice energy `Dₙ = ∫₀ᵀ(⇑Ṽⁿ − ⇑θ̂)²`, and `∫_μ Dₙ = ‖simpleAssemblyT Ṽⁿ − θ̂‖² → 0`. -/
 lemma tendstoInMeasure_of_ae_dist_le_sqrt {f : ℕ → Ω → ℝ} {g : Ω → ℝ} {D : ℕ → Ω → ℝ} {K : ℝ}
     (hK : 0 ≤ K) (hDnn : ∀ n, 0 ≤ᵐ[μ] D n) (hDint : ∀ n, Integrable (D n) μ)
     (hD0 : Tendsto (fun n ↦ ∫ ω, D n ω ∂μ) atTop (𝓝 0))
     (hdom : ∀ n, ∀ᵐ ω ∂μ, dist (f n ω) (g ω) ≤ K * Real.sqrt (D n ω)) :
     TendstoInMeasure μ f atTop g := by
   have hDmeasure : TendstoInMeasure μ D atTop (fun _ ↦ (0 : ℝ)) :=
-    LocalisationInMeasure.tendstoInMeasure_of_tendsto_integral_abs
+    LocalisationInMeasure.tendstoInMeasure_of_tendsto_integral_norm
       (fun n ↦ by simpa using hDint n) <|
       hD0.congr fun n ↦ integral_congr_ae <| by
         filter_upwards [hDnn n] with ω hω
-        simp [abs_of_nonneg hω]
+        simp [Real.norm_eq_abs, abs_of_nonneg hω]
   intro ε hε
   rcases eq_or_ne ε ⊤ with hεtop | hεtop
   · -- `ε = ⊤`: the difference has finite `edist`, so every level set is empty
@@ -313,12 +318,12 @@ lemma tendstoInMeasure_of_ae_dist_le_of_tendsto_integral {f : ℕ → Ω → ℝ
     (hhint n).mono' ((hf n).sub hg) (by
       filter_upwards [hdom n] with ω hω
       rwa [Real.norm_eq_abs, ← Real.dist_eq])
-  refine LocalisationInMeasure.tendstoInMeasure_of_tendsto_integral_abs hint ?_
+  refine LocalisationInMeasure.tendstoInMeasure_of_tendsto_integral_norm hint ?_
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hh0
-    (fun n ↦ integral_nonneg fun ω ↦ abs_nonneg _) fun n ↦
-      integral_mono_ae (hint n).abs (hhint n) ?_
+    (fun n ↦ integral_nonneg fun ω ↦ norm_nonneg _) fun n ↦
+      integral_mono_ae (hint n).norm (hhint n) ?_
   filter_upwards [hdom n] with ω hω
-  rwa [Real.dist_eq] at hω
+  rwa [dist_eq_norm] at hω
 
 /-- A uniform bound `|θ t ω| ≤ C` on a probability space (which is nonempty) forces `0 ≤ C`. -/
 lemma nonneg_of_bdd (μ : Measure Ω) [IsProbabilityMeasure μ] {θ : ℝ≥0 → Ω → ℝ} {C : ℝ}
@@ -331,13 +336,13 @@ sequence `V n → θ̂` in the integrand `L²`, the elementary drifts `driftSimp
 clamped marshalled approximants converge in `μ`-measure to the genuinely-`𝓕`-adapted limit drift
 `driftContinuousMod θ̂ u` (a.e. the honest `∫₀ᵘθds`). The pathwise interval Cauchy–Schwarz
 `|∫₀ᵘ(⇑Ṽⁿ − ⇑θ̂)|² ≤ u·∫₀ᵀ(⇑Ṽⁿ − ⇑θ̂)²` dominates the drift difference by `√(u·Dₙ)`, and the ω-slice
-energy `Dₙ = ∫₀ᵀ(⇑Ṽⁿ − ⇑θ̂)²` decays in `L¹(μ)` (`= ‖simpleAssemblyHorizon Ṽⁿ − θ̂‖² → 0`), hence in
+energy `Dₙ = ∫₀ᵀ(⇑Ṽⁿ − ⇑θ̂)²` decays in `L¹(μ)` (`= ‖simpleAssemblyT Ṽⁿ − θ̂‖² → 0`), hence in
 measure. -/
 lemma tendstoInMeasure_marshalDrift (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ} (hC : 0 ≤ C)
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)))
     {u : ℝ≥0} (huT : u ≤ T) :
     TendstoInMeasure μ (fun n ↦ driftSimpleProcess hBmeas
@@ -345,7 +350,8 @@ lemma tendstoInMeasure_marshalDrift (T : ℝ≥0)
           ((marshalEndpoints hBmeas T (V n).val).card - 1)).val u) atTop
       (driftContinuousMod T hBmeas (processToLpPredictable (μ := μ) T hBmeas hpred hbdd) u) := by
   set θhat := processToLpPredictable (μ := μ) T hBmeas hpred hbdd with hθhat
-  set W : ℕ → TBoundedSP T hBmeas := fun n ↦ marshalStepSP hBmeas T (V n).val (V n).property hC
+  set W : ℕ → TBoundedSP T (natFiltration hBmeas) := fun n ↦ marshalStepSP hBmeas T (V n).val
+      (V n).property hC
     ((marshalEndpoints hBmeas T (V n).val).card - 1) with hW
   have : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) u)) :=
     ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
@@ -356,17 +362,20 @@ lemma tendstoInMeasure_marshalDrift (T : ℝ≥0)
   have hDint : ∀ n, Integrable (D n) μ :=
     fun n ↦ (drift_slice_sq_integrable T hBmeas θhat (W n)).integral_prod_right
   have hD0 : Tendsto (fun n ↦ ∫ ω, D n ω ∂μ) atTop (𝓝 0) := by
-    have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyHorizon (μ := μ) T hBmeas (W n) - θhat‖ ^ 2 :=
+    have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) -
+        θhat‖ ^ 2 :=
       fun n ↦ drift_slice_energy_eq T hBmeas θhat (W n)
     simp_rw [heq]
-    have h0 : Tendsto (fun n ↦ ‖simpleAssemblyHorizon (μ := μ) T hBmeas (W n) - θhat‖) atTop
+    have h0 : Tendsto (fun n ↦ ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) - θhat‖)
+        atTop
         (𝓝 0) :=
       tendsto_iff_norm_sub_tendsto_zero.mp
         (tendsto_simpleAssembly_marshalStepSP T hBmeas hpred hC hbdd V hV)
     simpa using h0.pow 2
   -- `θ̂` sliced is `L²` a.e.
-  have hg_prod : MemLp (⇑θhat) 2 ((timeMeasureHorizon T).prod μ) := memLp_prod_of_lp T hBmeas θhat
-  have hg_slice : ∀ᵐ ω ∂μ, MemLp (fun s ↦ ⇑θhat (s, ω)) 2 (timeMeasureHorizon T) := by
+  have hg_prod : MemLp (⇑θhat) 2 ((timeMeasureT T).prod μ) := memLp_prod_of_lp T
+      (natFiltration hBmeas) θhat
+  have hg_slice : ∀ᵐ ω ∂μ, MemLp (fun s ↦ ⇑θhat (s, ω)) 2 (timeMeasureT T) := by
     filter_upwards [hg_prod.aestronglyMeasurable.prodMk_right,
       hg_prod.integrable_sq.prod_left_ae] with ω hω1 hω2
     exact (memLp_two_iff_integrable_sq hω1).mpr hω2
@@ -400,7 +409,7 @@ lemma tendstoInMeasure_marshalDrift (T : ℝ≥0)
             NNReal.coe_zero, sub_zero]
           exact mul_le_mul_of_nonneg_left
             (setIntegral_mono_set hfT.integrable_sq (ae_of_all _ fun s ↦ sq_nonneg _)
-              (Set.Ioc_subset_Ioc_right huT).eventuallyLE) u.coe_nonneg
+              (Set.Ioc_subset_Ioc_right huT).eventuallySubset) u.coe_nonneg
   refine tendstoInMeasure_of_ae_dist_le_sqrt (Real.sqrt_nonneg (u : ℝ)) hDnn hDint hD0 (fun n ↦ ?_)
   filter_upwards [hdom n] with ω hω
   rwa [Real.sqrt_mul u.coe_nonneg] at hω
@@ -410,11 +419,11 @@ approximating sequence `V n → θ̂`, the discrete quadratic variations `∑ c�
 marshalled approximants (the drift half of the marshalled Doléans exponent) converge in `μ`-measure
 to `∫₀ᵀ(⇑θ̂)² ds`. Writing `Q − L = 2∫step·(step − θ̂) − Dₙ` and using the deterministic bound
 `|step| ≤ C` on `(0,T]`, `|Q − L| ≤ 2C√T·√(Dₙ) + Dₙ` (finite-measure `L¹ ≤ L²`), which vanishes in
-`L¹(μ)` since `∫Dₙ = ‖simpleAssemblyHorizon Ṽⁿ − θ̂‖² → 0` and `∫√Dₙ ≤ √(∫Dₙ)`. -/
+`L¹(μ)` since `∫Dₙ = ‖simpleAssemblyT Ṽⁿ − θ̂‖² → 0` and `∫√Dₙ ≤ √(∫Dₙ)`. -/
 lemma tendstoInMeasure_marshalQuadVar (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ} (hC : 0 ≤ C)
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
     TendstoInMeasure μ
       (fun n ↦ simpleQuadVar (marshalPart hBmeas T (V n).val)
@@ -424,7 +433,8 @@ lemma tendstoInMeasure_marshalQuadVar (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
       (fun ω ↦ ∫ s in Set.Ioc (0 : ℝ≥0) T,
         (⇑(processToLpPredictable (μ := μ) T hBmeas hpred hbdd) (s, ω)) ^ 2 ∂timeMeasure) := by
   set θhat := processToLpPredictable (μ := μ) T hBmeas hpred hbdd with hθhat
-  set W : ℕ → TBoundedSP T hBmeas := fun n ↦ marshalStepSP hBmeas T (V n).val (V n).property hC
+  set W : ℕ → TBoundedSP T (natFiltration hBmeas) := fun n ↦ marshalStepSP hBmeas T (V n).val
+      (V n).property hC
     ((marshalEndpoints hBmeas T (V n).val).card - 1) with hW
   have hfin : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) :=
     ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
@@ -434,16 +444,19 @@ lemma tendstoInMeasure_marshalQuadVar (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
   have hDint : ∀ n, Integrable (D n) μ :=
     fun n ↦ (drift_slice_sq_integrable T hBmeas θhat (W n)).integral_prod_right
   have hD0 : Tendsto (fun n ↦ ∫ ω, D n ω ∂μ) atTop (𝓝 0) := by
-    have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyHorizon (μ := μ) T hBmeas (W n) - θhat‖ ^ 2 :=
+    have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) -
+        θhat‖ ^ 2 :=
       fun n ↦ drift_slice_energy_eq T hBmeas θhat (W n)
     simp_rw [heq]
-    have h0 : Tendsto (fun n ↦ ‖simpleAssemblyHorizon (μ := μ) T hBmeas (W n) - θhat‖) atTop (𝓝 0)
+    have h0 : Tendsto (fun n ↦ ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) - θhat‖)
+        atTop (𝓝 0)
         :=
       tendsto_iff_norm_sub_tendsto_zero.mp
         (tendsto_simpleAssembly_marshalStepSP T hBmeas hpred hC hbdd V hV)
     simpa using h0.pow 2
-  have hg_prod : MemLp (⇑θhat) 2 ((timeMeasureHorizon T).prod μ) := memLp_prod_of_lp T hBmeas θhat
-  have hg_slice : ∀ᵐ ω ∂μ, MemLp (fun s ↦ ⇑θhat (s, ω)) 2 (timeMeasureHorizon T) := by
+  have hg_prod : MemLp (⇑θhat) 2 ((timeMeasureT T).prod μ) := memLp_prod_of_lp T
+      (natFiltration hBmeas) θhat
+  have hg_slice : ∀ᵐ ω ∂μ, MemLp (fun s ↦ ⇑θhat (s, ω)) 2 (timeMeasureT T) := by
     filter_upwards [hg_prod.aestronglyMeasurable.prodMk_right,
       hg_prod.integrable_sq.prod_left_ae] with ω hω1 hω2
     exact (memLp_two_iff_integrable_sq hω1).mpr hω2
@@ -609,18 +622,6 @@ section Assembly
 
 variable {μ : Measure Ω} [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ)
 
-omit [IsProbabilityMeasure μ] in
-/-- **The withDensity transport `∫_A h dQ = ∫_A h·Z dμ`** for a nonnegative `AEStronglyMeasurable`
-density `Z` (an `Lp`-representative density is only a.e. strongly measurable, so the `AEMeasurable`
-variant is needed; a measurable density is a special case). -/
-lemma setIntegral_withDensity_ofReal {Z : Ω → ℝ} (hZ : AEStronglyMeasurable Z μ)
-    (hZpos : ∀ ω, 0 ≤ Z ω) (h : Ω → ℝ) {A : Set Ω} (hA : MeasurableSet A) :
-    ∫ ω in A, h ω ∂(μ.withDensity fun ω ↦ ENNReal.ofReal (Z ω)) = ∫ ω in A, h ω * Z ω ∂μ := by
-  rw [setIntegral_withDensity_eq_setIntegral_toReal_smul₀ hZ.aemeasurable.ennreal_ofReal.restrict
-    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top) h hA]
-  refine setIntegral_congr_ae hA (ae_of_all _ fun ω _ ↦ ?_)
-  rw [ENNReal.toReal_ofReal (hZpos ω), smul_eq_mul, mul_comm]
-
 /-- The predictable Itô integral `∫₀ᵀ θ dB` as a genuine function — a chosen `Lp`-representative of
 the CLM value `itoIntegralCLM θ̂`. Predictable counterpart of `itoIntCont` (they agree:
 `itoIntPred_eq_itoIntCont`). -/
@@ -668,8 +669,8 @@ with the quadratic variation's (`tendstoInMeasure_marshalQuadVar`), and `exp(−
 (`simpleDoleansExp_neg_eq`) is pushed to the common a.e. limit. -/
 lemma tendsto_ZTpred_ae_subseq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)))
     (ns : ℕ → ℕ) (hns : Tendsto ns atTop atTop) :
     ∃ ms : ℕ → ℕ, StrictMono ms ∧ ∀ᵐ ω ∂μ, Tendsto (fun k ↦
@@ -718,16 +719,16 @@ omit hB in
 /-- The clamped marshalled multiplier `clampM C ∘ (marshalMult V)ᵢ` is `𝓕_{sᵢ}`-adapted (`clampM C`
 continuous, `marshalMult` adapted) — the `hc` side condition of the simple-Doléans moment bounds. -/
 lemma stronglyMeasurable_clampM_marshalMult (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {C : ℝ}
-    (V : TBoundedSP T hBmeas) (i : ℕ) :
+    (V : TBoundedSP T (natFiltration hBmeas)) (i : ℕ) :
     StronglyMeasurable[(natFiltration hBmeas (marshalPart hBmeas T V.val i) : MeasurableSpace Ω)]
       (fun ω ↦ clampM C (marshalMult hBmeas T V.val i ω)) :=
-  (show Continuous (clampM C) by unfold clampM; fun_prop).comp_stronglyMeasurable
+  (continuous_clampM C).comp_stronglyMeasurable
     (stronglyMeasurable_marshalMult hBmeas T V.val i)
 
 omit hB in
 /-- `|clampM C ∘ (marshalMult V)ᵢ| ≤ C`, the `hc_bdd` side condition. -/
 lemma clampM_marshalMult_abs_le {C : ℝ} (hC : 0 ≤ C) (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    (V : TBoundedSP T hBmeas) (i : ℕ) (ω : Ω) :
+    (V : TBoundedSP T (natFiltration hBmeas)) (i : ℕ) (ω : Ω) :
     |clampM C (marshalMult hBmeas T V.val i ω)| ≤ C := clampM_abs_le hC _
 
 include hB in
@@ -737,8 +738,8 @@ the approximant densities: each `Zⁿ ∈ L²` (`memLp_simpleDoleans_two`), `∫
 (`tendsto_ZTpred_ae_subseq`). -/
 lemma memLp_ZTpred_two (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
     MemLp (ZTpred hB T hBmeas hpred hbdd) 2 μ := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
@@ -772,8 +773,8 @@ include hB in
 /-- **The predictable limit density is in `L¹`** (`L² ⊆ L¹` on the probability measure). -/
 lemma memLp_ZTpred_one (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
     MemLp (ZTpred hB T hBmeas hpred hbdd) 1 μ :=
   (memLp_ZTpred_two hB hBmeas T hpred hbdd V hV).mono_exponent (by norm_num)
@@ -786,8 +787,8 @@ further subsequence makes the drift converge a.e. too, then `exp(a·(B + drift) 
 to `exp(a·B^θ − ½a²·)·Z_T` a.e. -/
 lemma tendsto_fnPred_ae_subseq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)))
     (a : ℝ) {u : ℝ≥0} (huT : u ≤ T) (ns : ℕ → ℕ) (hns : Tendsto ns atTop atTop) :
     ∃ ms : ℕ → ℕ, ∀ᵐ ω ∂μ, Tendsto (fun k ↦
@@ -830,8 +831,8 @@ include hB in
 `L² ⊆ L¹`. -/
 lemma memLp_gpred_one (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)))
     (a : ℝ) {u : ℝ≥0} (huT : u ≤ T) :
     MemLp (fun ω ↦ Real.exp (a * BthetaPred (μ := μ) T hBmeas hpred hbdd u ω - a ^ 2 * (u : ℝ) / 2)
@@ -874,8 +875,8 @@ include hB in
 `∫ Zⁿ → ∫ Z_T`, and `∫ Zⁿ = 1` (`simpleDoleansExp_integral_eq_one`), so the limit is `1`. -/
 lemma integral_ZTpred_eq_one (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
     ∫ ω, ZTpred hB T hBmeas hpred hbdd ω ∂μ = 1 := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
@@ -917,8 +918,8 @@ include hB in
 positive, unit-mean, `L¹` density `Z_T`. -/
 lemma isProbabilityMeasure_predGirsanov (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
     IsProbabilityMeasure (μ.withDensity fun ω ↦
       ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) := by
@@ -943,8 +944,8 @@ of the simple-θ identity (`isExpQMartingale_BthetaSimple` on the clamped marsha
 The front half is the marshalled density approximation of a predictable `θ` by simple integrands. -/
 theorem isExpQMartingale_BthetaPredictable (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
     IsExpQMartingale (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω))
       (natFiltration hBmeas) (BthetaPred (μ := μ) T hBmeas hpred hbdd) T := by
@@ -1053,8 +1054,8 @@ bounded-predictable case (Rung 1), strengthening the bounded-adapted-continuous
 `Btheta_isBrownianOn_adapted` to the full honest Itô-integrand domain. -/
 theorem Btheta_isBrownianOn_predictable (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
     IsBrownianOn (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) T
       (BthetaPred (μ := μ) T hBmeas hpred hbdd) := by

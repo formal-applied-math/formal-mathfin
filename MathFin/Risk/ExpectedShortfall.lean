@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Laws.CallTransform
 public import MathFin.Risk.ValueAtRisk
 public import MathFin.Risk.AcceptanceSet
 public import MathFin.Risk.Coherent
@@ -102,7 +103,7 @@ variable [IsProbabilityMeasure P]
 lemma integral_max_sub_eq_setIntegral_valueAtRisk (hX : AEMeasurable X P) (c : ℝ) :
     ∫ ω, max (X ω - c) 0 ∂P = ∫ u in Ioo 0 1, max (valueAtRisk X P u - c) 0 := by
   calc ∫ ω, max (X ω - c) 0 ∂P = ∫ x, max (x - c) 0 ∂P.map X :=
-        (integral_map (f := fun x ↦ max (x - c) 0) hX (by fun_prop)).symm
+        (callTransform_map hX c).symm
     _ = ∫ u in Ioo 0 1, max (valueAtRisk X P u - c) 0 :=
         integral_eq_setIntegral_quantile (by fun_prop)
 
@@ -116,7 +117,7 @@ lemma integrableOn_max_valueAtRisk_sub (hX : Integrable X P) (c : ℝ) :
 private lemma setIntegral_valueAtRisk_sub (hX : Integrable X P) (hα : α ∈ Ioo 0 1) (c : ℝ) :
     ∫ u in Ioo α 1, (valueAtRisk X P u - c) =
       (∫ u in Ioo α 1, valueAtRisk X P u) - (1 - α) * c := by
-  rw [integral_sub ((integrableOn_valueAtRisk hX).mono_set (Ioo_subset_Ioo_left hα.1.le))
+  rw [integral_sub (integrableOn_valueAtRisk_Ioo hX hα)
     (integrableOn_const (by simp)), setIntegral_const, Real.volume_real_Ioo_of_le hα.2.le,
     smul_eq_mul]
 
@@ -134,7 +135,7 @@ theorem expectedShortfall_le_rockafellarUryasev (hX : Integrable X P) (hα : α 
         measurableSet_Ioo fun _ _ ↦ le_max_left _ _).trans <|
       setIntegral_mono_set (integrableOn_max_valueAtRisk_sub hX c)
         (ae_of_all _ fun _ ↦ le_max_right _ _)
-        (Ioo_subset_Ioo_left hα.1.le).eventuallyLE
+        (Ioo_subset_Ioo_left hα.1.le).eventuallySubset
   rw [setIntegral_valueAtRisk_sub hX hα] at hcert
   rw [rockafellarUryasev, integral_max_sub_eq_setIntegral_valueAtRisk hX.aemeasurable,
     expectedShortfall, inv_mul_le_iff₀ h1α, mul_add, mul_inv_cancel_left₀ h1α.ne']
@@ -179,8 +180,8 @@ theorem expectedShortfall_add_le (hX : Integrable X P) (hY : Integrable Y P)
   have h1α : 0 < 1 - α := sub_pos.2 hα.2
   set a := valueAtRisk X P α
   set b := valueAtRisk Y P α
-  have hXa : Integrable (fun ω ↦ max (X ω - a) 0) P := (hX.sub (integrable_const a)).pos_part
-  have hYb : Integrable (fun ω ↦ max (Y ω - b) 0) P := (hY.sub (integrable_const b)).pos_part
+  have hXa : Integrable (fun ω ↦ max (X ω - a) 0) P := integrable_call hX a
+  have hYb : Integrable (fun ω ↦ max (Y ω - b) 0) P := integrable_call hY b
   have hsplit : ∫ ω, max (X ω + Y ω - (a + b)) 0 ∂P ≤
       (∫ ω, max (X ω - a) 0 ∂P) + ∫ ω, max (Y ω - b) 0 ∂P := by
     rw [← integral_add hXa hYb]
@@ -254,19 +255,6 @@ theorem expectedShortfall_eq_setIntegral_tail (hX : Integrable X P)
   rw [expectedShortfall_eq_acerbiTasche hX hα, measureReal_valueAtRisk_lt hX.aemeasurable hF hα]
   ring
 
-/-- The mass strictly below the `α`-quantile is at most `α`: under the quantile transform, the
-levels whose quantile lies below `quantile μ α` are levels below `α`. -/
-lemma measure_Iio_quantile_le {μ : Measure ℝ} [IsProbabilityMeasure μ] (hα : α ∈ Ioo 0 1) :
-    μ (Iio (quantile μ α)) ≤ ENNReal.ofReal α :=
-  calc μ (Iio (quantile μ α))
-      = volume.restrict (Ioo 0 1) {u | quantile μ u < quantile μ α} :=
-        ((hasLaw_quantile μ).measure_eq (p := fun x ↦ x < quantile μ α) measurableSet_Iio).symm
-    _ = volume ({u | quantile μ u < quantile μ α} ∩ Ioo 0 1) :=
-        Measure.restrict_apply' measurableSet_Ioo
-    _ ≤ volume (Ioo 0 α) := measure_mono fun u ⟨hu, hu01⟩ ↦
-        ⟨hu01.1, lt_of_not_ge fun h ↦ (monotoneOn_quantile hα hu01 h).not_gt hu⟩
-    _ = ENNReal.ofReal α := by simp
-
 /-- **ES dominates every stress expectation**: for a density `D` with `0 ≤ D ≤ (1 − α)⁻¹` and
 `E[D] = 1`, `E[D·X] ≤ ES_α(X)`. Pointwise `D·X ≤ q·D + (1 − α)⁻¹ (X − q)⁺` with
 `q = VaR_α(X)`, and the right side integrates to the Rockafellar–Uryasev objective at `q`. -/
@@ -278,7 +266,7 @@ theorem integral_mul_le_expectedShortfall (hX : Integrable X P) (hα : α ∈ Io
   have hbdd : ∀ᵐ ω ∂P, ‖D ω‖ ≤ (1 - α)⁻¹ :=
     (hD0.and hD1).mono fun ω h ↦ (Real.norm_of_nonneg h.1).trans_le h.2
   have hDi : Integrable D P := (integrable_const _).mono' hD hbdd
-  have hpos : Integrable (fun ω ↦ max (X ω - q) 0) P := (hX.sub (integrable_const q)).pos_part
+  have hpos : Integrable (fun ω ↦ max (X ω - q) 0) P := integrable_call hX q
   calc ∫ ω, D ω * X ω ∂P ≤ ∫ ω, (q * D ω + (1 - α)⁻¹ * max (X ω - q) 0) ∂P :=
         integral_mono_ae (hX.bdd_mul hD hbdd) ((hDi.const_mul q).add (hpos.const_mul _)) <|
           (hD0.and hD1).mono fun ω ⟨h0, h1⟩ ↦ by
@@ -374,7 +362,7 @@ theorem exists_density_integral_mul_eq_expectedShortfall (hX : Integrable X P)
       hβb]
     field_simp
     ring
-  have hpos : Integrable (fun ω ↦ max (X ω - q) 0) P := (hX.sub (integrable_const q)).pos_part
+  have hpos : Integrable (fun ω ↦ max (X ω - q) 0) P := integrable_call hX q
   refine ⟨g, hg, hg0, hg1, hgint, ?_⟩
   clear_value g
   calc ∫ ω, g (X ω) * X ω ∂P

@@ -10,26 +10,33 @@ name: kernel-replay
 # OOM-killed inside the first batch at any cgroup cap. Once the library's imports were narrowed
 # (docs/specs/2026-11-05-library-practices-design.md §6c, `whole_mathlib_imports` 0), the
 # 2026-11-07 run on main replayed 62 batches of 8 modules at about a minute each with at least
-# 5.6 GB free throughout, and stopped only at the 60-minute limit. The library is therefore
-# split into shards that run in parallel, each well inside its limit.
+# 5.6 GB free throughout, and stopped only at the 60-minute limit. That run led to
+# splitting the library across six parallel shards.
 #
-# Each shard takes every SHARDS-th module (`NR % SHARDS`), so the slow and fast parts of the
-# library spread evenly. Within a shard, a fresh `leanchecker` per batch of 8 releases memory
-# between batches and keeps import loading amortised inside one. The cgroup cap stays as
-# containment: a module whose closure grows past it is killed alone, not the runner agent.
+# Each shard takes every SHARDS-th module and runs a separate checker process for each.
+# Lean 4.36.0's import cache can outlive the environment it refers to when a checker
+# processes several modules (leanprover/lean4#16320). Keep the cgroup cap as a backstop.
 #
 # Excluded: modules that re-export the whole library and declare no proof content (`Examples`,
 # `AxiomAudit*`, `Blueprint`). Every theorem they mention is replayed in its declaring module.
 #
-# Runs monthly and on demand, on GitHub runners by the memory doctrine (CLAUDE.md).
+# Run on dependency updates, monthly, and on demand.
 
 on:
+  pull_request:
+    paths:
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+      - '.github/workflows/kernel-replay.yml'
+      - 'scripts/kernel-replay.sh'
+      - 'scripts/replay-module.lean'
   workflow_dispatch:
   schedule:
     - cron: "17 5 1 * *"   # the 1st of each month, 05:17 UTC
 
 concurrency:
-  group: kernel-replay
+  group: kernel-replay-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -55,6 +62,7 @@ jobs:
 
       - name: Replay this shard's modules through the kernel
         run: |
+          set -euo pipefail
           echo "== runner resources =="; free -h; df -h /
           sudo mkdir -p /sys/fs/cgroup/leancheck
           echo $$ | sudo tee /sys/fs/cgroup/leancheck/cgroup.procs > /dev/null
@@ -62,19 +70,5 @@ jobs:
           echo 13G | sudo tee /sys/fs/cgroup/leancheck/memory.max   > /dev/null
           ( while true; do free -m | awk '/^Mem/{print strftime("%T"), "avail:", $7, "MB"}'; sleep 15; done ) &
           TICKER=$!
-          find MathFin -name '*.lean' | sort | sed 's|/|.|g; s|\.lean$||' \
-            | grep -v -E '^MathFin\.(Examples|AxiomAudit|Blueprint)' \
-            | awk -v n="$SHARDS" -v k="$SHARD" 'NR % n == k' > /tmp/modules.txt
-          total=$(wc -l < /tmp/modules.txt)
-          echo "shard $SHARD/$SHARDS: checking $total modules in batches of 8"
-          batch=0
-          while mapfile -t -n 8 chunk && ((${#chunk[@]})); do
-            batch=$((batch+1))
-            echo "::group::batch $batch (${chunk[0]} …)"
-            t0=$(date +%s)
-            lake env leanchecker "${chunk[@]}"
-            echo "batch $batch ok in $(( $(date +%s) - t0 ))s"
-            echo "::endgroup::"
-          done < /tmp/modules.txt
-          kill "$TICKER" 2>/dev/null || true
-          echo "shard $SHARD: $total modules replayed"
+          trap 'kill "$TICKER" 2>/dev/null || true' EXIT
+          git ls-files -z -- 'MathFin/*.lean' | lake env bash scripts/kernel-replay.sh

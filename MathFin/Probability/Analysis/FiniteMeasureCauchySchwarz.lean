@@ -7,6 +7,8 @@ module
 
 public import MathFin.Init
 public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Algebra.QuadraticDiscriminant
+public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Moments.Variance
 
 /-! # Cauchy–Schwarz in expectation
@@ -33,6 +35,8 @@ Gaussian VaR subadditivity.
 * `integral_abs_mul_le_sqrt_mul_sqrt`: `∫|f·g| ≤ √(∫ f²)·√(∫ g²)` for `f, g` in `L²(ν)`.
 * `sq_integral_le_measureReal_mul`: `(∫ f)² ≤ ν(univ)·∫ f²` on a finite measure.
 * `integral_abs_le_sqrt_integral_sq`: `∫|f| ≤ √(∫ f²)` on a probability measure.
+* `covariance_sq_le_variance_mul`: `Cov(X, Y)² ≤ Var X · Var Y`, from the discriminant of
+  `t ↦ Var(X + t Y)`.
 * `covariance_le_sqrt_mul_sqrt`: `cov(X, Y) ≤ √Var X · √Var Y` for `X, Y` in `L²(P)`.
 * `sqrt_variance_add_le`: `√Var(X + Y) ≤ √Var X + √Var Y` for `X, Y` in `L²(P)`.
 
@@ -84,13 +88,26 @@ section Covariance
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
   {X Y : Ω → ℝ}
 
-/-- **Cauchy–Schwarz for covariance**: `cov(X, Y) ≤ √Var X · √Var Y`, the inequality
-`integral_abs_mul_le_sqrt_mul_sqrt` for the centred variables. -/
+omit [IsProbabilityMeasure P] in
+/-- **Cauchy–Schwarz for the covariance**: `Cov(X, Y)² ≤ Var X · Var Y` for square-integrable
+`X` and `Y`. The quadratic `t ↦ Var(X + t Y) = Var Y t² + 2 Cov(X, Y) t + Var X` is non-negative,
+so its discriminant is non-positive (`discrim_le_zero`). -/
+theorem covariance_sq_le_variance_mul [IsFiniteMeasure P] (hX : MemLp X 2 P) (hY : MemLp Y 2 P) :
+    cov[X, Y; P] ^ 2 ≤ Var[X; P] * Var[Y; P] := by
+  have h (t : ℝ) : 0 ≤ Var[Y; P] * (t * t) + 2 * cov[X, Y; P] * t + Var[X; P] := by
+    have := variance_nonneg (X + t • Y) P
+    rw [variance_add hX (hY.const_smul t), covariance_smul_right, variance_smul] at this
+    nlinarith [this]
+  have := discrim_le_zero h
+  unfold discrim at this
+  nlinarith [this]
+
+/-- **Cauchy–Schwarz for covariance**: `cov(X, Y) ≤ √Var X · √Var Y`, the square root of
+`covariance_sq_le_variance_mul`. -/
 theorem covariance_le_sqrt_mul_sqrt (hX : MemLp X 2 P) (hY : MemLp Y 2 P) :
     cov[X, Y; P] ≤ √Var[X; P] * √Var[Y; P] := by
-  rw [variance_eq_integral hX.aemeasurable, variance_eq_integral hY.aemeasurable]
-  exact (le_abs_self _).trans <| abs_integral_le_integral_abs.trans <|
-    integral_abs_mul_le_sqrt_mul_sqrt (hX.sub (memLp_const _)) (hY.sub (memLp_const _))
+  rw [← Real.sqrt_mul (variance_nonneg X P)]
+  exact (Real.le_sqrt_of_sq_le (covariance_sq_le_variance_mul hX hY))
 
 /-- **The standard deviation is subadditive**: `sd(X + Y) ≤ sd(X) + sd(Y)`. -/
 theorem sqrt_variance_add_le (hX : MemLp X 2 P) (hY : MemLp Y 2 P) :

@@ -5,7 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdapted
+public import MathFin.Probability.Brownian.UnifPart
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Probability.Martingale.Basic
 
 /-!
 # Quadratic sums of a martingale with a slow bracket
@@ -94,7 +97,6 @@ namespace MathFin
 namespace LevyQuadraticSums
 
 open MeasureTheory ProbabilityTheory Filter Topology Set Finset
-open QuadraticVariationL2 ItoIntegralBrownian
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
@@ -403,13 +405,13 @@ theorem abs_le_maxIncr (s t : ℝ≥0) {n k : ℕ} (hk : k ∈ range n) (ω : Ω
     |M (unifPartIcc s t n (k + 1)) ω - M (unifPartIcc s t n k) ω| ≤ maxIncr M s t n ω := by
   have := NNReal.coe_le_coe.2 (le_sup (f := fun k ↦
     ‖M (unifPartIcc s t n (k + 1)) ω - M (unifPartIcc s t n k) ω‖₊) hk)
-  rwa [coe_nnnorm, Real.norm_eq_abs] at this
+  rwa [coe_nnNorm, Real.norm_eq_abs] at this
 
 theorem maxIncr_le (hK : ∀ t ω, |M t ω| ≤ K) (s t : ℝ≥0) (n : ℕ) (ω : Ω) :
     maxIncr M s t n ω ≤ 2 * K := by
   have h2K : 0 ≤ 2 * K := by linarith [(abs_nonneg _).trans (hK 0 ω)]
   calc maxIncr M s t n ω ≤ ((2 * K).toNNReal : ℝ) := NNReal.coe_le_coe.2 (Finset.sup_le fun k _ ↦ by
-        rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ h2K, Real.norm_eq_abs]
+        rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ h2K, Real.norm_eq_abs]
         exact abs_sub_le_two_mul hK _ _ ω)
     _ = 2 * K := Real.coe_toNNReal _ h2K
 
@@ -420,7 +422,7 @@ theorem measurable_maxIncr (hM : ∀ t, Measurable (M t)) (s t : ℝ≥0) (n : �
   | empty => simp
   | insert k S _ ih =>
     simp_rw [sup_insert]
-    exact (((hM _).sub (hM _)).nnnorm).sup ih
+    exact (((hM _).sub (hM _)).nnNorm).sup ih
 
 /-- **The largest increment tends to `0` along every path**: uniform continuity of the
 continuous path on the compact `[s, t]` (`eventually_abs_sub_unifPart_lt`). -/
@@ -436,7 +438,7 @@ theorem tendsto_maxIncr (hcont : ∀ ω, Continuous fun t ↦ M t ω) (s t : ℝ
   have hε2 : 0 ≤ ε / 2 := (half_pos hε).le
   calc maxIncr M s t n ω ≤ ((ε / 2).toNNReal : ℝ) :=
         NNReal.coe_le_coe.2 (Finset.sup_le fun k hk ↦ by
-          rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ hε2, Real.norm_eq_abs]
+          rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ hε2, Real.norm_eq_abs]
           exact (hn k (mem_range.1 hk)).le)
     _ = ε / 2 := Real.coe_toNNReal _ hε2
 

@@ -59,7 +59,7 @@ theorem secondMoment_terminal
     (h : BSCallHyp Q S_0 K r σ T Z) :
     ∫ ω, (bsTerminal S_0 r σ T (Z ω))^2 ∂Q =
       S_0^2 * Real.exp (2 * r * T + σ^2 * T) := by
-  have h_general := nthMoment_terminal 2 h
+  have h_general := nthMoment_terminal 2 h.toLognormalHyp
   -- nthMoment_terminal at n=2 produces:
   --   ∫ ... = S_0^2 * exp((↑(2:ℕ))·r·T + (↑(2:ℕ))·((↑(2:ℕ))-1)/2 · σ²·T)
   -- which equals S_0^2 * exp(2·r·T + σ²·T) after pushing the cast and
@@ -80,7 +80,7 @@ theorem variance_terminal
     ∫ ω, (bsTerminal S_0 r σ T (Z ω))^2 ∂Q -
       (∫ ω, bsTerminal S_0 r σ T (Z ω) ∂Q)^2 =
         S_0^2 * Real.exp (2 * r * T) * (Real.exp (σ^2 * T) - 1) := by
-  rw [secondMoment_terminal h, expected_terminal_eq_forward h]
+  rw [secondMoment_terminal h, expected_terminal_eq_forward h.toLognormalHyp]
   have h_exp_sq : (Real.exp (r * T))^2 = Real.exp (2 * r * T) := by
     rw [pow_two, ← Real.exp_add]; congr 1; ring
   have h_sq_exp : (S_0 * Real.exp (r * T))^2 = S_0^2 * Real.exp (2 * r * T) := by

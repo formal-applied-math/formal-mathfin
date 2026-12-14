@@ -44,6 +44,7 @@ Mathlib's `withDensitySMulLI` does. This is the step at which a naive attempt br
 ## Main results
 
 * `lp_two_norm_sq` — `‖g‖² = ∫ (g a)² ∂ν` for `g : Lp ℝ 2 ν`.
+* `inner_eq_integral_mul` — `⟪f, g⟫_ℝ = ∫ f a * g a ∂ν` for `f g : Lp ℝ 2 ν`.
 * `lintegral_sqWeight` — the change-of-density identity for lower integrals.
 * `eLpNorm_mul_eq` — the norm identity, for a measurable function.
 * `integral_sqWeight`, `setIntegral_sqWeight` — the Bochner transfer, and its set form.
@@ -80,6 +81,13 @@ lemma lp_two_norm_sq {α : Type*} {mα : MeasurableSpace α} {ν : Measure α} (
   change (g a) * (g a) = (g a) ^ 2
   ring
 
+open MeasureTheory in
+/-- **The real `L²` inner product as an integral of a product**: `⟪f, g⟫_ℝ = ∫ f a * g a ∂ν`. -/
+lemma inner_eq_integral_mul {α : Type*} {mα : MeasurableSpace α} {ν : Measure α}
+    (f g : Lp ℝ 2 ν) : inner ℝ f g = ∫ a, f a * g a ∂ν := by
+  rw [L2.inner_def]
+  simp [RCLike.inner_apply, mul_comm]
+
 namespace LpMulIsometry
 
 open MeasureTheory Filter
@@ -93,10 +101,10 @@ noncomputable def sqWeight (ν : Measure α) (f : α → ℝ) : Measure α :=
   ν.withDensity fun x ↦ ‖f x‖ₑ ^ 2
 
 lemma measurable_sqDensity (hf : Measurable f) : Measurable fun x ↦ ‖f x‖ₑ ^ 2 :=
-  hf.enorm.pow_const 2
+  hf.eNorm.pow_const 2
 
 lemma sqDensity_ne_top (x : α) : ‖f x‖ₑ ^ 2 ≠ ⊤ := by
-  simp [enorm_ne_top]
+  simp [eNorm_ne_top]
 
 /-- The density is nonzero exactly where `f` is, which is what turns an a.e. statement for
 `sqWeight ν f` into one for `ν` restricted to `{f ≠ 0}`. -/
@@ -127,7 +135,7 @@ lemma sqWeight_sqWeight (hf : Measurable f) {g : α → ℝ} (hg : Measurable g)
   have hdens : (fun x ↦ ‖f x * g x‖ₑ ^ 2)
       = (fun x ↦ ‖f x‖ₑ ^ 2) * (fun x ↦ ‖g x‖ₑ ^ 2) := by
     funext x
-    simp [enorm_mul, mul_pow]
+    simp [eNorm_mul, mul_pow]
   simp only [sqWeight, hdens]
   exact (withDensity_mul ν (measurable_sqDensity hf) (measurable_sqDensity hg)).symm
 
@@ -136,19 +144,19 @@ integrability is needed, both sides being lower integrals. -/
 lemma eLpNorm_mul_eq (hf : Measurable f) {g : α → ℝ} (hg : Measurable g) :
     eLpNorm (fun x ↦ f x * g x) 2 ν = eLpNorm g 2 (sqWeight ν f) := by
   have hfg : AEStronglyMeasurable (fun x ↦ f x * g x) ν := (hf.mul hg).aestronglyMeasurable
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) hfg,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) hg.aestronglyMeasurable,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hfg,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hg.aestronglyMeasurable,
     lintegral_sqWeight hf]
   congr 1
   refine lintegral_congr fun x ↦ ?_
-  rw [enorm_mul, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0:ℝ) ≤ (2:ℝ≥0∞).toReal)]
+  rw [eNorm_mul, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0:ℝ) ≤ (2:ℝ≥0∞).toReal)]
   congr 1
   rw [show ((2 : ℝ≥0∞).toReal) = ((2 : ℕ) : ℝ) by norm_num, ENNReal.rpow_natCast]
 
 /-- `(‖r‖ₑ²).toReal = r²` — the real form of the density, used to turn a `withDensity`
 transfer into an honest multiplication by `f²`. -/
 lemma enorm_sq_toReal (r : ℝ) : (‖r‖ₑ ^ 2).toReal = r ^ 2 := by
-  rw [ENNReal.toReal_pow, Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg r),
+  rw [ENNReal.toReal_pow, Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg r),
     sq_abs]
 
 /-- **Bochner transfer.** Integrating `u` against `f²·ν` is integrating `f²·u` against `ν`. -/

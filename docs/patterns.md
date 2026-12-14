@@ -30,10 +30,10 @@ Example: **K-convexity** of the call lives at four scales, three of them in
 * `callPrice_finiteState_convexOn_K` (in `ConvexPricingFunctional.lean`) —
   pricing under non-negative state prices preserves convexity: the finitely
   supported case, proved by summing convex functions.
-* `bsV_strike_convexOn` — continuous BS price convex on `(0, ∞)`: the second
+* `convexOn_bsV_K` — continuous BS price convex on `(0, ∞)`: the second
   scale for the standard normal law (`integral_bsCall_payoff_eq_bsV`).
 
-(Until 2026-10-08 `bsV_strike_convexOn` was proved by the second-derivative test
+(Until 2026-10-08 `convexOn_bsV_K` was proved by the second-derivative test
 on the closed form, `convexOn_of_deriv2_nonneg'`, which used the sign of the
 density it was later used to derive. The positivity of the standard normal law
 still enters the current proof, through `bs_call_formula`.)
@@ -146,7 +146,7 @@ Mathlib has two variants:
 * `convexOn_of_deriv2_nonneg'` — wants differentiability on the set
   itself. For *open* sets like `Set.Ioi 0`.
 
-`bsV_spot_strictConvexOn` uses the strict `'` variant,
+`strictConvexOn_bsV_S` uses the strict `'` variant,
 `strictConvexOn_of_deriv2_pos'`, on the open `Set.Ioi 0`, since the price is only
 defined for `S > 0`. Choose the variant by domain openness.
 
@@ -488,10 +488,10 @@ threaded through. Doob-decompose `f = M + A`, transport the equality on `M`
 (its increments are `μ[f_{k+1} − f_k | ℱ_k] ≥ 0` — literally the submartingale
 property), and recombine with `condExp_mono`.
 
-Concrete: `submartingale_optional_sampling`
-(`Probability/Discrete/OptionalSamplingInequality.lean`) = Mathlib's
-`Martingale.stoppedValue_ae_eq_condExp_of_le` + `predictablePart` monotonicity.
-The decomposition is the *conceptual* picture, and the proof is exactly it.
+Concrete: BrownianMotion's `Submartingale.stoppedValue_min_ae_le_condExp_nat` = Mathlib's
+optional sampling equality for the martingale part + `predictablePart` monotonicity (MathFin had
+its own copy, `submartingale_optional_sampling`, until 2026-12-04, when it moved to the upstream
+theorem). The decomposition is the *conceptual* picture, and the proof is exactly it.
 
 ### Identification theorems ground scalar recursions in path space
 
@@ -543,6 +543,9 @@ boundary is sharp and worth internalizing.
 `w² ≤ w` on `[0,1]`, `t² ≤ 4s²` from `t/2 < s`, products of hypotheses like
 `a ≤ b → 0 ≤ z → az ≤ bz`). This is exactly the FRO's in-progress Year-3
 nonlinear-arithmetic workstream — re-test on future toolchain bumps.
+
+On stable Lean 4.36.0 (2026-12-01), bare `grind` still failed on all four examples named
+above. The third test assumed `0 ≤ t` in addition to `t/2 < s`.
 
 Passing the nlinarith certificates as grind parameters
 (`grind [sq_nonneg (e - f), …]`) recovers *some* of these (the power-mean
@@ -1187,8 +1190,8 @@ theory. A localizing family that is eventually inert pointwise is usually identi
 
 ### A trim measure erases a time cutoff
 
-`ae_fst_mem_Ioc_trimMeasure` (`Probability/Brownian/Ito/ItoIntegralHorizonDense.lean`): trim-a.e. `z`, `z.1 ∈ Ioc 0 T`, the
-pointwise reading of `trimMeasure_eq_restrict`. That is what lets `ito_formula_itoProcess` state its
+`ae_fst_mem_Ioc_trimMeasureT` (`Probability/Brownian/Ito/Filtered/CommonPredictable.lean`): trim-a.e. `z`, `z.1 ∈ Ioc 0 T`, the
+pointwise reading of `trimMeasureT_eq_restrict`. That is what lets `ito_formula_itoProcess` state its
 integrand as `σ·f'(X₀ + b·z.1 + σ·B)` although the localized formula hands back
 `σ·f'(X₀ + b·φₙ(z.1) + σ·B)`: past the horizon the trim charges nothing, and inside it `φₙ = id`. The
 same erasure applies to any time-localized construction whose statement lives on the trim.

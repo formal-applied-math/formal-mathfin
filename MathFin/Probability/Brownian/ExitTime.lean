@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian -- shake: keep (used via `open`)
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFin.Init
+public import BrownianMotion.StochasticIntegral.LocalMartingale
+public import Mathlib.Probability.Process.HittingTime
 
 /-! # Exit times of a continuous process — the localization toolkit
 
@@ -16,11 +17,14 @@ exterior `{x : N ≤ |x|}`,
   `exitTime N ω = inf {t : N ≤ |B_t ω|}`  (`⊤` if `|B|` never reaches `N`),
 
 as a stopping time for the **raw** Brownian filtration — no right-continuity needed, because the
-hit set `{x : N ≤ |x|}` is *closed* (so by continuity of paths the `sInf` is attained), making
-`{exitTime N ≤ i}` the event `{∃ s ∈ [0,i], N ≤ |B_s|}`, which is the measurable rational
-`⋂ₘ ⋃_{q ≤ i} {N − 1/(m+1) ≤ |B_q|}` (continuity again, using only times `q ≤ i`). The closed set
-is essential: the open-exterior `{N < |x|}` route only characterizes `{exitTime < i}`, which lands
-in `𝓕_{i⁺}` — the right-continuous filtration the Brownian natural filtration does not provide.
+hit set `{x : N ≤ |x|}` is *closed*. The argument is the one for any closed set `s`
+(`hittingAfter_le_iff_of_isClosed`, `isStoppingTime_hittingAfter_of_isClosed`): by continuity
+of paths the `sInf` is attained, making `{hittingAfter X s 0 ≤ i}` the event
+`{∃ t ∈ [0,i], X_t ∈ s}`, which is the measurable rational
+`⋂ₘ ⋃_{q ≤ i} {dist(X_q, s) < 1/(m+1)}` (continuity again, using only times `q ≤ i`). The
+closed set is essential: the open-exterior `{N < |x|}` route only characterizes
+`{exitTime < i}`, which lands in `𝓕_{i⁺}` — the right-continuous filtration the Brownian
+natural filtration does not provide.
 
 For continuous paths the exit times escape to infinity (each path is bounded on every compact
 `[0,T]`), so `exitTime N ↑ ⊤` as `N → ∞` — a genuine `IsLocalizingSequence`. This is the gating
@@ -34,13 +38,19 @@ process formula to general `C³` `f`.
 
 ## Main results
 
+* `hittingAfter_le_iff_of_isClosed`: for a continuous path and a closed set, the hitting time is
+  attained, so `hittingAfter X s n ω ≤ i` iff `X_t ω ∈ s` for some `t ∈ [n, i]`.
+* `isStoppingTime_hittingAfter_of_isClosed`: the hitting time of a closed set by a continuous
+  adapted process (with values in a pseudometric space) is a stopping time, for any filtration.
+* `nullMeasurableSet_hittingAfter_le`: for a measurable process with values in a pseudometric
+  space and almost surely continuous paths, and a closed set `s`, the event
+  `{hittingAfter X s 0 ≤ i}` is null-measurable.
 * `exitTime_le_iff`: for a process with continuous paths, `exitTime B N ω ≤ i` iff
   `|B_s ω| ≥ N` for some `s ≤ i`.
-* `isStoppingTime_exitTime_of_measurable`, `isStoppingTime_exitTime`: for a continuous adapted
-  process the exit time is a stopping time, and for a continuous process with measurable sections
-  it is one for the raw Brownian filtration.
+* `isStoppingTime_exitTime_of_measurable`: for a continuous adapted process the exit time is a
+  stopping time.
 * `exitTime_mono`, `exitTime_tendsto_top`: exit times increase with `N` and tend to `⊤`.
-* `isLocalizingSequence_exitTime_of_measurable`, `isLocalizingSequence_exitTime`: the exit times
+* `isLocalizingSequence_exitTime_of_measurable`: the exit times of a continuous adapted process
   form a localizing sequence.
 * `abs_le_of_le_exitTime`: up to a positive exit time the path stays in `[−N, N]`.
 * `martingale_stoppedProcess_of_ae_eq`: if an adapted right-continuous `B` agrees almost surely
@@ -62,7 +72,6 @@ MSC 60J65
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open ItoIntegralL2 ItoIntegralBrownian ItoIntegralProcessLocalMartingaleGeneral
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -97,95 +106,130 @@ lemma exists_rat_time_below {i s : ℝ≥0} (hsi : s ≤ i) {δ : ℝ} (hδ : 0 
       exact lt_of_le_of_lt (le_max_left _ _) hc
     rw [abs_of_nonpos (by linarith)]; linarith
 
+/-- **The hitting time of a closed set by a continuous path is attained**, so its `≤` events are
+path events: `hittingAfter X s n ω ≤ i ↔ ∃ t ∈ [n, i], X_t ω ∈ s`. Mathlib's `hittingAfter_le_iff`
+asks for `WellFoundedLT`, which `ℝ≥0` is not; closedness of `s` and continuity of the path take its
+place (`IsClosed.csInf_mem`). -/
+lemma hittingAfter_le_iff_of_isClosed {β : Type*} [TopologicalSpace β] {X : ℝ≥0 → Ω → β}
+    {s : Set β} (hs : IsClosed s) {ω : Ω} (hX : Continuous fun t ↦ X t ω) (n i : ℝ≥0) :
+    hittingAfter X s n ω ≤ (i : WithTop ℝ≥0) ↔ ∃ t ∈ Set.Icc n i, X t ω ∈ s := by
+  refine ⟨fun h ↦ ?_, fun ⟨t, ⟨hnt, hti⟩, ht⟩ ↦
+    (hittingAfter_le_of_mem hnt ht).trans (WithTop.coe_le_coe.2 hti)⟩
+  have hex : ∃ j, n ≤ j ∧ X j ω ∈ s := by
+    by_contra hcon
+    rw [hittingAfter_eq_top_iff.2 fun j hj hmem ↦ hcon ⟨j, hj, hmem⟩] at h
+    exact WithTop.coe_ne_top (top_le_iff.mp h)
+  set A := {t : ℝ≥0 | n ≤ t ∧ X t ω ∈ s}
+  have hmem : sInf A ∈ A :=
+    ((isClosed_le continuous_const continuous_id).inter (hs.preimage hX)).csInf_mem hex
+      (OrderBot.bddBelow A)
+  have hval : hittingAfter X s n ω = (sInf A : ℝ≥0) := by
+    rw [hittingAfter_def]
+    exact ite_eq_left hex
+  rw [hval, WithTop.coe_le_coe] at h
+  exact ⟨sInf A, ⟨hmem.1, h⟩, hmem.2⟩
+
+/-- **The hitting event of a closed set, at rational times.** For a continuous path and a nonempty
+closed set `s`, `hittingAfter X s 0 ω ≤ i` iff for every `m` some rational time `q ≤ i` brings the
+path within `1/(m+1)` of `s`: forward by continuity at the hitting time, backward because
+`dist(X_t, s)` attains its minimum on the compact `[0, i]`. -/
+lemma hittingAfter_le_iff_forall_infDist_lt {β : Type*} [PseudoMetricSpace β]
+    {X : ℝ≥0 → Ω → β} {s : Set β} (hs : IsClosed s) (hne : s.Nonempty) {ω : Ω}
+    (hX : Continuous fun t ↦ X t ω) (i : ℝ≥0) :
+    hittingAfter X s 0 ω ≤ (i : WithTop ℝ≥0) ↔ ∀ m : ℕ, ∃ q : ℚ, Real.toNNReal q ≤ i ∧
+      Metric.infDist (X (Real.toNNReal q) ω) s < 1 / (m + 1) := by
+  rw [hittingAfter_le_iff_of_isClosed hs hX]
+  have hg : Continuous fun t ↦ Metric.infDist (X t ω) s :=
+    (Metric.continuous_infDist_pt s).comp hX
+  constructor
+  · rintro ⟨t, ⟨-, hti⟩, ht⟩ m
+    obtain ⟨δ, hδ, hδc⟩ :=
+      Metric.continuousAt_iff.mp hg.continuousAt (1 / (m + 1)) (by positivity)
+    obtain ⟨q, hqi, hq⟩ := exists_rat_time_below hti hδ
+    refine ⟨q, hqi, ?_⟩
+    have h := hδc hq
+    rw [Real.dist_eq, Metric.infDist_zero_of_mem ht, sub_zero] at h
+    exact (le_abs_self _).trans_lt h
+  · intro h
+    obtain ⟨t, ht, hmin⟩ := isCompact_Icc.exists_isMinOn
+      (Set.nonempty_Icc.mpr (zero_le : (0 : ℝ≥0) ≤ i)) hg.continuousOn
+    refine ⟨t, ht, (hs.mem_iff_infDist_zero hne).2 (le_antisymm ?_ Metric.infDist_nonneg)⟩
+    refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
+    obtain ⟨m, hm⟩ := exists_nat_one_div_lt hε
+    obtain ⟨q, hqi, hq⟩ := h m
+    have : Metric.infDist (X t ω) s ≤ Metric.infDist (X (Real.toNNReal q) ω) s :=
+      hmin (Set.mem_Icc.mpr ⟨zero_le, hqi⟩)
+    linarith
+
+/-- The rational event of `hittingAfter_le_iff_forall_infDist_lt` is `𝓕 i`-measurable when the
+process is adapted: it reads the process only at times `q ≤ i`. -/
+lemma measurableSet_forall_infDist_lt {β : Type*} [PseudoMetricSpace β] [MeasurableSpace β]
+    [OpensMeasurableSpace β] {m₀ : MeasurableSpace Ω} {X : ℝ≥0 → Ω → β} (s : Set β) (i : ℝ≥0)
+    (hXmeas : ∀ t ≤ i, Measurable[m₀] (X t)) :
+    MeasurableSet[m₀] {ω | ∀ m : ℕ, ∃ q : ℚ, Real.toNNReal q ≤ i ∧
+      Metric.infDist (X (Real.toNNReal q) ω) s < 1 / (m + 1)} := by
+  simp only [Set.ofPred_forall, Set.ofPred_exists, ← exists_prop]
+  refine .iInter fun m ↦ .iUnion fun q ↦ .iUnion fun hq ↦ ?_
+  simpa using measurableSet_lt
+    ((Metric.continuous_infDist_pt s).measurable.comp (hXmeas _ hq)) measurable_const
+
+/-- **A continuous path is in a closed set at its finite hitting time.** If the hitting time of
+`s` after `n` is a finite time `σ`, the path is in `s` at `σ`. Mathlib's `hittingAfter_mem_set`
+needs a well-founded time order; here continuity and closedness replace it. -/
+lemma hittingAfter_mem_of_isClosed {β : Type*} [TopologicalSpace β] {X : ℝ≥0 → Ω → β}
+    {s : Set β} (hs : IsClosed s) {ω : Ω} (hX : Continuous fun t ↦ X t ω) {n σ : ℝ≥0}
+    (hσ : hittingAfter X s n ω = σ) : X σ ω ∈ s := by
+  obtain ⟨u, ⟨hnu, huσ⟩, hu⟩ := (hittingAfter_le_iff_of_isClosed hs hX n σ).1 hσ.le
+  obtain rfl : u = σ := huσ.antisymm <| not_lt.1 fun h ↦
+    notMem_of_lt_hittingAfter (hσ ▸ WithTop.coe_lt_coe.2 h) hnu hu
+  exact hu
+
+/-- **The hitting time of a closed set by a continuous adapted process is a stopping time**, for
+any filtration: no right-continuity is needed. By `hittingAfter_le_iff_forall_infDist_lt` the event
+`{τ ≤ i}` is the countable `⋂ₘ ⋃_{q ≤ i rational} {dist(X_q, s) < 1/(m+1)}`. Mathlib's
+`isStoppingTime_hittingAfter_of_open` gives the open-set result for right-continuous filtrations. -/
+theorem isStoppingTime_hittingAfter_of_isClosed {β : Type*} [PseudoMetricSpace β]
+    [MeasurableSpace β] [OpensMeasurableSpace β] {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → β}
+    (hXmeas : Adapted 𝓕 X) (hXcont : ∀ ω, Continuous fun t ↦ X t ω)
+    {s : Set β} (hs : IsClosed s) : IsStoppingTime 𝓕 (hittingAfter X s 0) := by
+  rcases s.eq_empty_or_nonempty with rfl | hne
+  · rw [hittingAfter_empty]
+    exact fun i ↦ by simp
+  intro i
+  convert measurableSet_forall_infDist_lt s i fun t ht ↦ (hXmeas t).mono (𝓕.mono ht) le_rfl
+    using 1
+  ext ω
+  exact hittingAfter_le_iff_forall_infDist_lt hs hne (hXcont ω) i
+
+/-- **Almost surely continuous paths: the hitting event is null-measurable.** For a measurable
+process whose paths are continuous almost surely, `{hittingAfter X s 0 ≤ i}` agrees almost
+everywhere with the measurable rational event of `hittingAfter_le_iff_forall_infDist_lt`. This is
+the form a Brownian motion (`IsBrownianReal`, continuous paths almost surely) supplies. -/
+lemma nullMeasurableSet_hittingAfter_le {β : Type*} [PseudoMetricSpace β] [MeasurableSpace β]
+    [OpensMeasurableSpace β] {X : ℝ≥0 → Ω → β} (hXmeas : ∀ t, Measurable (X t))
+    (hXcont : ∀ᵐ ω ∂μ, Continuous fun t ↦ X t ω) {s : Set β} (hs : IsClosed s) (i : ℝ≥0) :
+    NullMeasurableSet {ω | hittingAfter X s 0 ω ≤ (i : WithTop ℝ≥0)} μ := by
+  rcases s.eq_empty_or_nonempty with rfl | hne
+  · simp [hittingAfter_empty]
+  refine (measurableSet_forall_infDist_lt s i fun t _ ↦ hXmeas t).nullMeasurableSet.congr ?_
+  rw [Filter.eventuallyEqSet_iff]
+  filter_upwards [hXcont] with ω hω
+  exact (hittingAfter_le_iff_forall_infDist_lt hs hne hω i).symm
+
 /-- **The closed-set `≤` characterization** (continuity ⇒ the `sInf` is attained):
 `exitTime N ω ≤ i ↔ ∃ s ∈ [0,i], N ≤ |B_s ω|`. -/
 lemma exitTime_le_iff (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (N : ℕ) (i : ℝ≥0) (ω : Ω) :
-    exitTime B N ω ≤ (i : WithTop ℝ≥0) ↔ ∃ s ∈ Set.Icc (0 : ℝ≥0) i, (N : ℝ) ≤ |B s ω| := by
-  set A : Set ℝ≥0 := (fun s : ℝ≥0 ↦ B s ω) ⁻¹' {x : ℝ | (N : ℝ) ≤ |x|}
-  have hAcl : IsClosed A :=
-    (isClosed_le continuous_const continuous_abs).preimage (hBcont ω)
-  constructor
-  · intro h
-    have hne : exitTime B N ω ≠ ⊤ := by
-      intro htop; rw [htop] at h; exact absurd (top_le_iff.mp h) (WithTop.coe_ne_top)
-    have hexists : ∃ j : ℝ≥0, (0 : ℝ≥0) ≤ j ∧ B j ω ∈ {x : ℝ | (N : ℝ) ≤ |x|} := by
-      by_contra hcon
-      apply hne
-      rw [exitTime, hittingAfter_eq_top_iff]
-      intro j hj hmem; exact hcon ⟨j, hj, hmem⟩
-    have hAne : A.Nonempty := by obtain ⟨j, _, hj⟩ := hexists; exact ⟨j, hj⟩
-    have hval : exitTime B N ω = ((sInf A : ℝ≥0) : WithTop ℝ≥0) := by
-      rw [exitTime]
-      simp only [hittingAfter_def]
-      rw [ite_eq_left hexists]
-      congr 1
-      apply le_antisymm
-      · exact csInf_le_csInf (OrderBot.bddBelow _) hAne (fun x hx ↦ ⟨zero_le, hx⟩)
-      · refine csInf_le_csInf (OrderBot.bddBelow _) ?_ (fun x hx ↦ hx.2)
-        obtain ⟨j, hj⟩ := hexists; exact ⟨j, hj⟩
-    have hmem : sInf A ∈ A := hAcl.csInf_mem hAne (OrderBot.bddBelow A)
-    have hle : sInf A ≤ i := by
-      have hcast : ((sInf A : ℝ≥0) : WithTop ℝ≥0) ≤ (i : WithTop ℝ≥0) := hval ▸ h
-      exact_mod_cast hcast
-    exact ⟨sInf A, ⟨zero_le, hle⟩, hmem⟩
-  · rintro ⟨s, ⟨_, hsi⟩, hs⟩
-    exact (hittingAfter_le_of_mem (zero_le) (show B s ω ∈ {x : ℝ | (N : ℝ) ≤ |x|} from hs)).trans
-      (by exact_mod_cast hsi)
-
-/-- The exit event `{∃ s ∈ [0,i], N ≤ |B_s|}` as the measurable rational `⋂ₘ ⋃_{q ≤ i}`. -/
-lemma exists_le_abs_eq_iInter_iUnion
-    (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (N : ℕ) (i : ℝ≥0) (ω : Ω) :
-    (∃ s ∈ Set.Icc (0 : ℝ≥0) i, (N : ℝ) ≤ |B s ω|)
-      ↔ ∀ m : ℕ, ∃ q : ℚ, Real.toNNReal q ≤ i
-          ∧ (N : ℝ) - 1 / (m + 1) ≤ |B (Real.toNNReal q) ω| := by
-  have hg : Continuous fun s : ℝ≥0 ↦ |B s ω| := continuous_abs.comp (hBcont ω)
-  constructor
-  · rintro ⟨s, ⟨_, hsi⟩, hs⟩ m
-    have hpos : (0 : ℝ) < 1 / (m + 1) := by positivity
-    obtain ⟨δ, hδ, hδc⟩ := Metric.continuousAt_iff.mp hg.continuousAt (1 / (m + 1)) hpos
-    obtain ⟨q, hq_le, hq_close⟩ := exists_rat_time_below hsi hδ
-    refine ⟨q, hq_le, ?_⟩
-    have hgc := hδc hq_close
-    rw [Real.dist_eq] at hgc
-    have h2 : |B (Real.toNNReal q) ω| > |B s ω| - 1 / (m + 1) := by
-      have := abs_lt.mp hgc; linarith [this.1]
-    linarith [hs]
-  · intro h
-    obtain ⟨s, hs_mem, hs_max⟩ := isCompact_Icc.exists_isMaxOn
-      (Set.nonempty_Icc.mpr (zero_le)) hg.continuousOn
-    refine ⟨s, hs_mem, ?_⟩
-    by_contra hlt
-    rw [not_le] at hlt
-    obtain ⟨m, hm⟩ := exists_nat_one_div_lt (sub_pos.mpr hlt)
-    obtain ⟨q, hq_le, hq⟩ := h m
-    have h1 : |B (Real.toNNReal q) ω| ≤ |B s ω| :=
-      hs_max (Set.mem_Icc.mpr ⟨zero_le, hq_le⟩)
-    linarith
+    exitTime B N ω ≤ (i : WithTop ℝ≥0) ↔ ∃ s ∈ Set.Icc (0 : ℝ≥0) i, (N : ℝ) ≤ |B s ω| :=
+  hittingAfter_le_iff_of_isClosed (isClosed_le continuous_const continuous_abs) (hBcont ω) 0 i
 
 /-- **The exit time of a continuous adapted process is a stopping time**, for any filtration: no
-right-continuity, the hit set being closed, so `{exitTime N ≤ i}` is the rational `⋂ₘ ⋃_{q ≤ i}`
-event. -/
+right-continuity, the hit set `{x : N ≤ |x|}` being closed
+(`isStoppingTime_hittingAfter_of_isClosed`). -/
 theorem isStoppingTime_exitTime_of_measurable {𝓕 : Filtration ℝ≥0 mΩ}
     (hBmeas : ∀ t, Measurable[𝓕 t] (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
-    (N : ℕ) : IsStoppingTime 𝓕 (exitTime B N) := by
-  intro i
-  have hset : {ω | exitTime B N ω ≤ (i : WithTop ℝ≥0)}
-      = ⋂ m : ℕ, ⋃ q : {q : ℚ // Real.toNNReal q ≤ i},
-          {ω | (N : ℝ) - 1 / (m + 1) ≤ |B (Real.toNNReal (q : ℚ)) ω|} := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_iUnion, Subtype.exists, exists_prop]
-    rw [exitTime_le_iff hBcont, exists_le_abs_eq_iInter_iUnion hBcont]
-  rw [hset]
-  refine MeasurableSet.iInter fun m ↦ MeasurableSet.iUnion fun q ↦ ?_
-  exact measurableSet_le measurable_const
-    ((continuous_abs.measurable.comp (hBmeas _)).mono (𝓕.mono q.2) le_rfl)
-
-/-- **The exit time is a stopping time for the raw Brownian filtration.** -/
-theorem isStoppingTime_exitTime (hBmeas : ∀ t, Measurable (B t))
-    (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (N : ℕ) :
-    IsStoppingTime (ItoIntegralL2.natFiltration hBmeas) (exitTime B N) :=
-  isStoppingTime_exitTime_of_measurable
-      (fun t ↦ (ItoIntegralL2.stronglyAdapted_natFiltration hBmeas t).measurable) hBcont N
+    (N : ℕ) : IsStoppingTime 𝓕 (exitTime B N) :=
+  isStoppingTime_hittingAfter_of_isClosed hBmeas hBcont
+    (isClosed_le continuous_const continuous_abs)
 
 /-- **The exit times increase with `N`** (the closed exterior shrinks, so the hit comes later or
 never): `N ≤ M → exitTime N ω ≤ exitTime M ω`, pointwise in `ω`. -/
@@ -229,18 +273,6 @@ theorem isLocalizingSequence_exitTime_of_measurable {𝓕 : Filtration ℝ≥0 m
   isStoppingTime := isStoppingTime_exitTime_of_measurable hBmeas hBcont
   tendsto_top := Filter.Eventually.of_forall (exitTime_tendsto_top hBcont)
   mono := Filter.Eventually.of_forall (exitTime_monotone hBcont)
-
-/-- **The Brownian exit times form a localizing sequence** for the null-augmented filtration:
-each `exitTime N` is a stopping time (closed-set route, no right-continuity), the sequence is
-a.s. monotone, and it escapes to `⊤` a.s. (continuous paths are bounded on compacts). This is the
-repo's first genuine `IsLocalizingSequence` — the localization engine that lifts the
-bounded-derivative Itô formula to unbounded coefficients. -/
-theorem isLocalizingSequence_exitTime (hBmeas : ∀ t, Measurable (B t))
-    (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) :
-    IsLocalizingSequence (augFiltration (μ := μ) hBmeas) (fun N ↦ exitTime B N) μ :=
-  isLocalizingSequence_exitTime_of_measurable (fun t ↦
-    (ItoIntegralL2.stronglyAdapted_natFiltration hBmeas t).measurable.mono le_sup_left le_rfl)
-        hBcont
 
 /-- **The path stays confined up to the exit time.** On `{s ≤ τ_N}` with `0 < s`, `|B_s| ≤ N`:
 for `u < s ≤ τ_N` the exit has not happened (`|B_u| < N`), and left-continuity carries the bound

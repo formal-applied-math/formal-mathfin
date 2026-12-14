@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -49,8 +49,21 @@ This proof does **not** use Itô calculus. The mechanism is:
 * `hasDerivAt_feynmanU_t` / `_x` / `_xx` + `feynmanU_heat_equation` — for sub-Gaussian `h`
   the convolution `u = feynmanU h` is differentiable in `t`, twice in `x`, and solves
   `∂_t u = ½ ∂_xx u` (every derivative falls on the kernel; `h` needs only the growth
-  bound). These make the heat flow load-bearing for the Black–Scholes PDE
+  bound); `deriv_feynmanU_t_eq_half_deriv_deriv` states the equation on `deriv` values
+  (`deriv_feynmanU_eq`, `differentiableAt_deriv_feynmanU`: the first derivative as a kernel
+  integral, and its differentiability); `hasDerivAt_feynmanU_comp_deriv` is the chain rule along
+  a line `s ↦ (α s, x₀ + β s)` in those derivatives. These
+  make the heat flow load-bearing for the Black–Scholes PDE
   (`Models/BlackScholes/PDEFromFeynmanKac.lean`, benchmark `sc-bs-pde-feynman-kac`).
+* `integral_shift_eq_feynmanU`, `ibp_heatKernel`, `tendsto_integral_heatKernel_zero`,
+  `hasDerivAt_heatKernel_y` / `_x` / `_x_x`, `integral_heatKernel_shift_eq_one` — the
+  translation identity
+  `∫ y, g (x + y)·K(t, y) dy = feynmanU g t x`, the double integration by parts
+  `∫ f″·K = ∫ f·∂²_y K` for `f ∈ C²_b`, the approximate-identity limit `∫ g·K(ε, ·) → g 0` as
+  `ε → 0⁺` for bounded continuous `g`, the kernel's `y`-derivative and, by the chain rule
+  through `x ↦ z − x`, the first two derivatives of the shifted kernel, and the mass of the
+  shifted kernel, `∫ K(v, ·−m) = 1` at every centre: kernel facts that other heat flows build
+  on.
 
 ## References
 
@@ -81,15 +94,21 @@ noncomputable def heatKernel (t y : ℝ) : ℝ :=
   (Real.sqrt (2 * Real.pi * t))⁻¹ * Real.exp (-(y ^ 2) / (2 * t))
 
 /-- For `t > 0`, the Mathlib `gaussianPDFReal 0 t y` equals our heatKernel. -/
-private lemma heatKernel_eq_gaussianPDFReal {t : ℝ} (ht : 0 < t) (y : ℝ) :
+lemma heatKernel_eq_gaussianPDFReal {t : ℝ} (ht : 0 < t) (y : ℝ) :
     heatKernel t y = gaussianPDFReal 0 t.toNNReal y := by
   rw [heatKernel, gaussianPDFReal_def]
   have htN : (t.toNNReal : ℝ) = t := Real.coe_toNNReal _ ht.le
   rw [htN]
   ring_nf
 
+/-- The shifted heat kernel is the Gaussian density at mean `m`: for `0 < v`,
+`K(v, y - m) = gaussianPDFReal m v y`. -/
+lemma heatKernel_shift_eq_gaussianPDFReal {v : ℝ} (hv : 0 < v) (m y : ℝ) :
+    heatKernel v (y - m) = gaussianPDFReal m v.toNNReal y := by
+  rw [heatKernel_eq_gaussianPDFReal hv, gaussianPDFReal_sub, zero_add]
+
 /-- First `y`-derivative of the heat kernel: `∂_y K = -(y/t) K`. -/
-private lemma hasDerivAt_heatKernel_y {t : ℝ} (ht : 0 < t) (y : ℝ) :
+lemma hasDerivAt_heatKernel_y {t : ℝ} (ht : 0 < t) (y : ℝ) :
     HasDerivAt (fun z ↦ heatKernel t z) (-(y / t) * heatKernel t y) y := by
   have h_neg_y_sq : HasDerivAt (fun z : ℝ ↦ -(z ^ 2)) (-(2 * y)) y := by
     convert (hasDerivAt_pow 2 y).neg using 1; push_cast; ring
@@ -193,7 +212,7 @@ private lemma hasDerivAt_heatKernel_y_y {t : ℝ} (ht : 0 < t) (y : ℝ) :
 `∂_x K(t, z − x) = ((z − x)/t)·K(t, z − x)`. Chain rule on `hasDerivAt_heatKernel_y`
 through the inner map `x ↦ z − x`. Building block for the shifted-integral heat
 equation `∂_t u = ½ ∂_xx u` (benchmark `sc-thm-9.2.1`). -/
-private lemma hasDerivAt_heatKernel_x {t : ℝ} (ht : 0 < t) (z x : ℝ) :
+lemma hasDerivAt_heatKernel_x {t : ℝ} (ht : 0 < t) (z x : ℝ) :
     HasDerivAt (fun x' ↦ heatKernel t (z - x'))
       ((z - x) / t * heatKernel t (z - x)) x := by
   have h := (hasDerivAt_heatKernel_y ht (z - x)).comp x ((hasDerivAt_id x).const_sub z)
@@ -203,7 +222,7 @@ private lemma hasDerivAt_heatKernel_x {t : ℝ} (ht : 0 < t) (z x : ℝ) :
 `∂_xx K(t, z − x) = ∂_x [((z − x)/t)·K(t, z − x)] = K(t, z − x)·((z − x)² − t)/t²`.
 Chain rule on `hasDerivAt_heatKernel_y_y` through `x ↦ z − x`, then a sign flip
 (`(z − x)/t · K = −(−(z − x)/t · K)`). Building block for `sc-thm-9.2.1`. -/
-private lemma hasDerivAt_heatKernel_x_x {t : ℝ} (ht : 0 < t) (z x : ℝ) :
+lemma hasDerivAt_heatKernel_x_x {t : ℝ} (ht : 0 < t) (z x : ℝ) :
     HasDerivAt (fun x' ↦ (z - x') / t * heatKernel t (z - x'))
       (heatKernel t (z - x) * ((z - x) ^ 2 - t) / t ^ 2) x := by
   have hfun : (fun x' ↦ (z - x') / t * heatKernel t (z - x'))
@@ -349,7 +368,7 @@ For `f ∈ C²_b`, two improper integrations by parts over `ℝ` move both deriv
 onto `f`: `∫ f(y)·∂²_y K(t,y) dy = ∫ f″(y)·K(t,y) dy`. The boundary terms vanish (`f, f′` bounded,
 `K, ∂_y K` Gaussian-decaying), which is encoded by `integral_mul_deriv_eq_deriv_mul_of_integrable`
 (the integrable-product form needs no explicit boundary hypothesis). -/
-private lemma ibp_heatKernel {t : ℝ} (ht : 0 < t) {f f' f'' : ℝ → ℝ}
+lemma ibp_heatKernel {t : ℝ} (ht : 0 < t) {f f' f'' : ℝ → ℝ}
     (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
     (hf''c : Continuous f'') {Cf Cf' Cf'' : ℝ}
     (hCf : ∀ x, |f x| ≤ Cf) (hCf' : ∀ x, |f' x| ≤ Cf') (hCf'' : ∀ x, |f'' x| ≤ Cf'') :
@@ -698,7 +717,7 @@ private lemma hasDerivAt_phi_heatEq {t : ℝ} (ht : 0 < t) {f f' f'' : ℝ → �
 integral into `∫ f(√ε·u)·φ(u) du` against the *fixed* standard-normal density
 `φ(u) = (2π)^{-1/2} e^{-u²/2}`, followed by dominated convergence (`f(√ε·u) → f(0)` pointwise,
 dominated by the integrable `Cf·φ`). This supplies the `ε → 0` boundary value for the FTC. -/
-private lemma tendsto_integral_heatKernel_zero {f : ℝ → ℝ} (hfc : Continuous f)
+lemma tendsto_integral_heatKernel_zero {f : ℝ → ℝ} (hfc : Continuous f)
     {Cf : ℝ} (hCf : ∀ x, |f x| ≤ Cf) :
     Tendsto (fun ε ↦ ∫ y, f y * heatKernel ε y ∂volume) (nhdsWithin 0 (Set.Ioi 0))
       (nhds (f 0)) := by
@@ -760,6 +779,14 @@ private lemma integral_heatKernel_eq_one {s : ℝ} (hs : 0 < s) :
     ∫ y, heatKernel s y ∂volume = 1 := by
   rw [integral_congr_ae (Filter.Eventually.of_forall (heatKernel_eq_gaussianPDFReal hs))]
   exact integral_gaussianPDFReal_eq_one 0 (Real.toNNReal_pos.mpr hs).ne'
+
+/-- The shifted heat kernel integrates to `1` as well, at every centre: `∫ y, K(v, y - m)
+∂volume = 1` for `v > 0`. The unshifted mass carried around by the translation invariance of
+the integral; kernel fact for the semigroup of `Probability/Brownian/SDE/OUSemigroup.lean`. -/
+theorem integral_heatKernel_shift_eq_one {v m : ℝ} (hv : 0 < v) :
+    ∫ y, heatKernel v (y - m) ∂volume = 1 := by
+  rw [MeasureTheory.integral_sub_right_eq_self (fun y : ℝ ↦ heatKernel v y) m]
+  exact integral_heatKernel_eq_one hv
 
 /-- Uniform bound on the time-derivative `φ′(s) = ½∫f″·K(s,·)`: `|φ′(s)| ≤ ½·Cf″` for `s > 0` (since
 `∫ K(s,·) = 1` and `|f″| ≤ Cf″`). The majorant making `φ′` interval-integrable on `[0, t]`. -/
@@ -855,7 +882,7 @@ noncomputable def feynmanU (g : ℝ → ℝ) (t x : ℝ) : ℝ :=
 /-! ### Equivalence of forms: `∫ y, g(x+y) · K(t, y) dy = ∫ z, g(z) · K(t, z-x) dz` -/
 
 /-- Lebesgue translation invariance: `∫ y, g(x+y) · K(t, y) dy = feynmanU g t x`. -/
-private lemma integral_shift_eq_feynmanU (g : ℝ → ℝ) (t x : ℝ) :
+lemma integral_shift_eq_feynmanU (g : ℝ → ℝ) (t x : ℝ) :
     ∫ y, g (x + y) * heatKernel t y ∂volume = feynmanU g t x := by
   rw [feynmanU]
   have h_fun_eq : (fun z ↦ g z * heatKernel t (z - x))
@@ -1338,6 +1365,103 @@ theorem feynmanU_heat_equation {t : ℝ} (ht : 0 < t) (h : ℝ → ℝ) (x : ℝ
   congr 1
   ext z
   rw [heatKernel_t_eq_half_y_y ht (z - x)]
+  ring
+
+/-- The first space derivative of the heat flow is the kernel integral of `hasDerivAt_feynmanU_x`,
+as a function. -/
+theorem deriv_feynmanU_eq {t : ℝ} (ht : 0 < t) {h : ℝ → ℝ} (hhc : Continuous h)
+    (hh : ∀ z, |h z| ≤ Real.exp z) :
+    deriv (feynmanU h t)
+      = fun y ↦ ∫ z, h z * ((z - y) / t * heatKernel t (z - y)) ∂volume :=
+  funext fun y ↦ (hasDerivAt_feynmanU_x ht hhc hh y).deriv
+
+/-- The first space derivative of the heat flow is differentiable: the second derivative
+`deriv (deriv (feynmanU h t))` exists at every point (`hasDerivAt_feynmanU_xx`). -/
+theorem differentiableAt_deriv_feynmanU {t : ℝ} (ht : 0 < t) {h : ℝ → ℝ} (hhc : Continuous h)
+    (hh : ∀ z, |h z| ≤ Real.exp z) (x : ℝ) :
+    DifferentiableAt ℝ (deriv (feynmanU h t)) x := by
+  rw [deriv_feynmanU_eq ht hhc hh]
+  exact (hasDerivAt_feynmanU_xx ht hhc hh x).differentiableAt
+
+/-- **The heat equation on `deriv` values**: for `h` continuous with `|h z| ≤ eᶻ` and `t > 0`,
+`deriv (fun s ↦ feynmanU h s x) t = ½ · deriv (deriv (feynmanU h t)) x`. The three derivatives are
+those of `hasDerivAt_feynmanU_t`, `hasDerivAt_feynmanU_x` and `hasDerivAt_feynmanU_xx`; the
+identity of their kernel integrals is `feynmanU_heat_equation`. -/
+theorem deriv_feynmanU_t_eq_half_deriv_deriv {t : ℝ} (ht : 0 < t) {h : ℝ → ℝ}
+    (hhc : Continuous h) (hh : ∀ z, |h z| ≤ Real.exp z) (x : ℝ) :
+    deriv (fun s ↦ feynmanU h s x) t = (1 / 2) * deriv (deriv (feynmanU h t)) x := by
+  rw [(hasDerivAt_feynmanU_t ht hhc hh x).deriv, deriv_feynmanU_eq ht hhc hh,
+    (hasDerivAt_feynmanU_xx ht hhc hh x).deriv]
+  exact feynmanU_heat_equation ht h x
+
+/-- The sub-Gaussian payoff against the kernel's time-derivative integrand `h·∂_t K` is
+integrable (`|h| ≤ eᶻ`), dominated by the Gaussian-moment envelope
+`integrable_exp_mul_poly_heatKernel`. Needed to split the combined derivative along a line
+(`hasDerivAt_feynmanU_comp_deriv`). -/
+theorem integrable_mul_dtK {t : ℝ} (ht : 0 < t) {h : ℝ → ℝ} (hhc : Continuous h)
+    (hh : ∀ z, |h z| ≤ Real.exp z) (x : ℝ) :
+    Integrable (fun z ↦ h z * (heatKernel t (z - x) * ((z - x) ^ 2 - t) / (2 * t ^ 2)))
+      volume := by
+  apply ((integrable_exp_mul_poly_heatKernel ht x t).const_mul (1 / (2 * t ^ 2))).mono'
+  · exact (hhc.mul (((continuous_heatKernel t).comp (continuous_id.sub continuous_const)).mul
+        (((continuous_id.sub continuous_const).pow 2).sub continuous_const)
+        |>.div_const _)).aestronglyMeasurable
+  · refine ae_of_all _ fun z ↦ ?_
+    have hKnn := heatKernel_nonneg ht (z - x)
+    have hnorm : ‖h z * (heatKernel t (z - x) * ((z - x) ^ 2 - t) / (2 * t ^ 2))‖
+        = 1 / (2 * t ^ 2) * (|h z| * (heatKernel t (z - x) * |(z - x) ^ 2 - t|)) := by
+      rw [Real.norm_eq_abs, abs_mul, abs_div, abs_mul, abs_of_nonneg hKnn,
+        abs_of_nonneg (by positivity : (0:ℝ) ≤ 2 * t ^ 2)]; ring
+    rw [hnorm]
+    have habs : |(z - x) ^ 2 - t| ≤ (z - x) ^ 2 + t := by
+      rw [abs_le]; constructor <;> nlinarith [sq_nonneg (z - x)]
+    apply mul_le_mul_of_nonneg_left _ (by positivity : (0:ℝ) ≤ 1 / (2 * t ^ 2))
+    calc |h z| * (heatKernel t (z - x) * |(z - x) ^ 2 - t|)
+        ≤ Real.exp z * (heatKernel t (z - x) * ((z - x) ^ 2 + t)) := by
+          refine mul_le_mul (hh z) ?_ (mul_nonneg hKnn (abs_nonneg _)) (Real.exp_nonneg z)
+          exact mul_le_mul_of_nonneg_left habs hKnn
+      _ = Real.exp z * (((z - x) ^ 2 + t) * heatKernel t (z - x)) := by ring
+
+/-- The sub-Gaussian payoff against the kernel's space-derivative integrand `h·∂_x K` is
+integrable (`|h| ≤ eᶻ`). -/
+theorem integrable_mul_dxK {t : ℝ} (ht : 0 < t) {h : ℝ → ℝ} (hhc : Continuous h)
+    (hh : ∀ z, |h z| ≤ Real.exp z) (x : ℝ) :
+    Integrable (fun z ↦ h z * ((z - x) / t * heatKernel t (z - x))) volume := by
+  apply ((integrable_exp_mul_poly_heatKernel ht x 1).const_mul (1 / t)).mono'
+  · exact (hhc.mul (((continuous_id.sub continuous_const).div_const t).mul
+        ((continuous_heatKernel t).comp (continuous_id.sub continuous_const)))).aestronglyMeasurable
+  · refine ae_of_all _ fun z ↦ ?_
+    have hKnn := heatKernel_nonneg ht (z - x)
+    have hnorm : ‖h z * ((z - x) / t * heatKernel t (z - x))‖
+        = 1 / t * (|h z| * (|z - x| * heatKernel t (z - x))) := by
+      rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_div, abs_of_nonneg hKnn,
+          abs_of_nonneg ht.le]; ring
+    rw [hnorm]
+    have habs : |z - x| ≤ (z - x) ^ 2 + 1 := by
+      nlinarith [sq_nonneg (|z - x| - 1), sq_abs (z - x), abs_nonneg (z - x)]
+    apply mul_le_mul_of_nonneg_left _ (by positivity : (0:ℝ) ≤ 1 / t)
+    refine mul_le_mul (hh z) ?_ (mul_nonneg (abs_nonneg _) hKnn) (Real.exp_nonneg z)
+    exact mul_le_mul_of_nonneg_right habs hKnn
+
+/-- **Chain rule for the heat flow along a line.** For `h` continuous with `|h z| ≤ eᶻ`,
+`α, τ > 0`, the flow along the line `s ↦ (α s, x₀ + β s)`, both of whose slots move, has
+derivative `α · ∂_t u + β · ∂_x u` at `τ`, the two partials being the `deriv` values of
+`hasDerivAt_feynmanU_t` and `hasDerivAt_feynmanU_x`. This is `hasDerivAt_feynmanU_comp` with its
+kernel integral split into those two derivatives. -/
+theorem hasDerivAt_feynmanU_comp_deriv {h : ℝ → ℝ} (hhc : Continuous h)
+    (hh : ∀ z, |h z| ≤ Real.exp z) {α β x₀ τ : ℝ} (hα : 0 < α) (hτ : 0 < τ) :
+    HasDerivAt (fun s ↦ feynmanU h (α * s) (x₀ + β * s))
+      (α * deriv (fun u ↦ feynmanU h u (x₀ + β * τ)) (α * τ)
+        + β * deriv (feynmanU h (α * τ)) (x₀ + β * τ)) τ := by
+  have hατ : 0 < α * τ := mul_pos hα hτ
+  refine (hasDerivAt_feynmanU_comp hhc hh hα hτ).congr_deriv ?_
+  rw [(hasDerivAt_feynmanU_t hατ hhc hh (x₀ + β * τ)).deriv,
+    (hasDerivAt_feynmanU_x hατ hhc hh (x₀ + β * τ)).deriv, ← integral_const_mul,
+    ← integral_const_mul, ← integral_add
+      ((integrable_mul_dtK hατ hhc hh (x₀ + β * τ)).const_mul α)
+      ((integrable_mul_dxK hατ hhc hh (x₀ + β * τ)).const_mul β)]
+  congr 1
+  ext z
   ring
 
 end FeynmanKacHeatEquation

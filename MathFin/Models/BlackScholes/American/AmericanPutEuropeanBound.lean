@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Models.BlackScholes.PricingFromBrownian
-public import MathFin.Models.BlackScholes.American.Stopping.UsualBrownianValue
+public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.UsualBrownianValue
 
 /-!
 # The American put dominates the Black–Scholes–Merton European put

@@ -60,26 +60,15 @@ lemma IsFilteredPreBrownian.congr {Y : ℝ≥0 → Ω → ℝ} (hX : IsFilteredP
     have hXi := hX.indep s t hst
     rw [Indep_iff] at hXi ⊢
     rintro _ C ⟨B, hB, rfl⟩ hC
-    have he : (Y t - Y s) ⁻¹' B =ᵐ[P] (X t - X s) ⁻¹' B := by
-      filter_upwards [h s, h t] with ω h1 h2
-      change (Y t ω - Y s ω ∈ B) = (X t ω - X s ω ∈ B)
-      rw [h1, h2]
-    have he' : (Y t - Y s) ⁻¹' B ∩ C =ᵐ[P] (X t - X s) ⁻¹' B ∩ C := by
-      filter_upwards [h s, h t] with ω h1 h2
-      change (Y t ω - Y s ω ∈ B ∧ ω ∈ C) = (X t ω - X s ω ∈ B ∧ ω ∈ C)
-      rw [h1, h2]
-    rw [measure_congr he', measure_congr he]
+    have he := ((h t).sub (h s)).symm.preimage B
+    rw [measure_congr (he.inter (Filter.EventuallyEqSet.rfl (s := C))), measure_congr he]
     exact hXi _ _ ⟨B, hB, rfl⟩ hC
 
-/-- MGF specialization: for `α : ℝ` and `v : ℝ≥0`,
-`∫ x, exp(α x) ∂(gaussianReal 0 v) = exp(α² v / 2)`. The Gaussian-MGF-along-a-law base
-stone, also consumed by `BrownianExpMoment` (the natural long-term home is `GaussianMoments`,
-which both files import; kept here to avoid a corpus-wide restale). -/
+/-- The centred case of `MathFin.integral_exp_mul_gaussianReal`: for `α : ℝ` and `v : ℝ≥0`,
+`∫ x, exp(α x) ∂(gaussianReal 0 v) = exp(α² v / 2)`; also consumed by `BrownianExpMoment`. -/
 lemma integral_exp_mul_gaussianReal_zero (α : ℝ) (v : ℝ≥0) :
     ∫ x, Real.exp (α * x) ∂(gaussianReal 0 v) = Real.exp (α ^ 2 * (v : ℝ) / 2) := by
-  have h := congr_fun (mgf_id_gaussianReal (μ := 0) (v := v)) α
-  change mgf id (gaussianReal 0 v) α = _
-  rw [h]
+  rw [MathFin.integral_exp_mul_gaussianReal]
   ring_nf
 
 /-- **Standard-normal MGF** via `HasLaw` transfer: `𝔼[exp(a·Z)] = exp(a²/2)` for
@@ -87,7 +76,21 @@ lemma integral_exp_mul_gaussianReal_zero (α : ℝ) (v : ℝ≥0) :
 lemma integral_exp_mul_stdNormal {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P) (a : ℝ) :
     ∫ ω, Real.exp (a * Z ω) ∂P = Real.exp (a ^ 2 / 2) := by
-  simpa [mgf] using mgf_gaussianReal hZ a
+  simpa using MathFin.integral_exp_mul_of_hasLaw_gaussianReal hZ a
+
+/-- **The normalized exponential of a standard normal has mean one**: `𝔼[exp(a·Z − a²/2)] = 1`
+for `Z ~ N(0,1)`, the mean-one density of an Esscher tilt (`integral_exp_mul_stdNormal`). -/
+lemma integral_exp_mul_sub_sq_div_two_stdNormal {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P) (a : ℝ) :
+    ∫ ω, Real.exp (a * Z ω - a ^ 2 / 2) ∂P = 1 := by
+  have hpt : (fun ω ↦ Real.exp (a * Z ω - a ^ 2 / 2))
+      = fun ω ↦ Real.exp (-(a ^ 2 / 2)) * Real.exp (a * Z ω) := by
+    funext ω
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  rw [hpt, integral_const_mul, integral_exp_mul_stdNormal hZ, ← Real.exp_add]
+  simp
 
 /-- The MGF of an affine form in two independent standard normals:
 `𝔼[exp(c + a Z₁ + b Z₂)] = exp(c + a²/2 + b²/2)`. -/

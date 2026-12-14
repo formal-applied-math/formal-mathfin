@@ -39,8 +39,8 @@ so `F = E_Q[S_T]`. Combined with `expected_terminal_eq_forward`, this gives
 
 ## Main results
 
-* `nthMoment_terminal`: under `BSCallHyp`, `E_Q[S_T^n] = S_0^n · exp(n r T + n(n − 1)/2 · σ²T)`.
-* `expected_terminal_eq_forward`: under `BSCallHyp`, `E_Q[S_T] = S_0 · e^{rT}`.
+* `nthMoment_terminal`: under `LognormalHyp`, `E_Q[S_T^n] = S_0^n · exp(n r T + n(n − 1)/2 · σ²T)`.
+* `expected_terminal_eq_forward`: under `LognormalHyp`, `E_Q[S_T] = S_0 · e^{rT}`.
 * `discounted_terminal_eq_S0`: under `BSCallHyp`, `E_Q[e^{−rT} · S_T] = S_0`.
 * `integral_bsTerminal_pow_gaussianReal`, `integral_bsTerminal_eq_forward`: the same moment and
   forward identities as integrals against `gaussianReal 0 1`, for `0 ≤ T`.
@@ -110,12 +110,12 @@ theorem integral_bsTerminal_pow_gaussianReal (S_0 r σ T : ℝ) (n : ℕ) (hT : 
 theorem nthMoment_terminal
     {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {Q : Measure Ω} [IsProbabilityMeasure Q]
-    {S_0 K r σ T : ℝ} {Z : Ω → ℝ} (n : ℕ)
-    (h : BSCallHyp Q S_0 K r σ T Z) :
+    {S_0 r σ T : ℝ} {Z : Ω → ℝ} (n : ℕ)
+    (h : LognormalHyp Q S_0 r σ T Z) :
     ∫ ω, (bsTerminal S_0 r σ T (Z ω))^n ∂Q =
       S_0^n *
         Real.exp ((n : ℝ) * r * T + (n : ℝ) * ((n : ℝ) - 1) / 2 * σ^2 * T) := by
-  obtain ⟨_hS_0, _hK, _hσ, hT, hZ⟩ := h
+  obtain ⟨_hS_0, _hσ, hT, hZ⟩ := h
   have h_meas : Measurable fun z : ℝ ↦ (bsTerminal S_0 r σ T z)^n := by
     unfold bsTerminal; fun_prop
   rw [show (fun ω ↦ (bsTerminal S_0 r σ T (Z ω))^n) =
@@ -139,8 +139,8 @@ the no-arbitrage forward price `F` for delivery at time `T`: the `n = 1` case of
 theorem expected_terminal_eq_forward
     {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {Q : Measure Ω} [IsProbabilityMeasure Q]
-    {S_0 K r σ T : ℝ} {Z : Ω → ℝ}
-    (h : BSCallHyp Q S_0 K r σ T Z) :
+    {S_0 r σ T : ℝ} {Z : Ω → ℝ}
+    (h : LognormalHyp Q S_0 r σ T Z) :
     ∫ ω, bsTerminal S_0 r σ T (Z ω) ∂Q = S_0 * Real.exp (r * T) := by
   simpa using nthMoment_terminal 1 h
 
@@ -172,7 +172,7 @@ theorem discounted_terminal_eq_S0
     {S_0 K r σ T : ℝ} {Z : Ω → ℝ}
     (h : BSCallHyp Q S_0 K r σ T Z) :
     ∫ ω, Real.exp (-(r * T)) * bsTerminal S_0 r σ T (Z ω) ∂Q = S_0 := by
-  obtain ⟨_, _, _, hT, hZ⟩ := h
+  obtain ⟨⟨_, _, hT, hZ⟩, _⟩ := h
   simpa only [neg_mul] using integral_discounted_bsTerminal hZ S_0 r σ hT.le
 
 /-! ### The square root of a lognormal terminal price -/
