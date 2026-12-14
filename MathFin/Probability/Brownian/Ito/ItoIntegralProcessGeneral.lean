@@ -46,6 +46,8 @@ infinite-horizon process `itoProcessL2Inf` (`ItoIntegralProcessL2Inf`) composed 
 * `itoProcessCLM_apply` — it is the infinite-horizon process of the integrand extended by zero.
 * `itoProcessCLM_aeStronglyMeasurable`, `itoIntegralProcessGen_isMartingale` — its two
   corollaries: a.e.-adaptedness and the martingale property.
+* `itoProcess`, `itoProcess_isMartingale` — an adapted representative at each time, and the
+  bundled `Martingale` (Mathlib's sense) it forms.
 * `itoProcessCLM_norm_le` — the contraction `‖(φ●B)_t‖ ≤ ‖φ‖`.
 * `itoProcessCLM_terminal_eq`, `itoProcessCLM_norm_terminal` — at the horizon the process is
   the terminal integral, so the contraction is the Itô isometry.
@@ -140,6 +142,30 @@ theorem itoIntegralProcessGen_isMartingale (T : ℝ≥0) (hBmeas : ∀ u, Measur
       =ᵐ[μ] (itoProcessCLM hB T i hBmeas φ : Ω → ℝ) :=
   FilteredIto.CommonProcessGeneral.itoIntegralProcessGen_isMartingale
     (hB.isFilteredPreBrownian hBmeas) T hBmeas φ hij
+
+/-- **The Itô integral process as an adapted process** (natural filtration): at each time an
+`𝓕ᴮ_t`-strongly measurable representative of `itoProcessCLM t φ`, the object that
+`itoProcess_isMartingale` bundles as a `Martingale`. -/
+noncomputable abbrev itoProcess (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (t : ℝ≥0) : Ω → ℝ :=
+  FilteredIto.CommonProcessGeneral.itoProcess (hB.isFilteredPreBrownian hBmeas) T hBmeas φ t
+
+/-- `itoProcess` represents the `L²` class `itoProcessCLM` at every time. -/
+theorem itoProcess_ae_eq (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (t : ℝ≥0) :
+    itoProcess hB T hBmeas φ t =ᵐ[μ] (itoProcessCLM hB T t hBmeas φ : Ω → ℝ) :=
+  FilteredIto.CommonProcessGeneral.itoProcess_ae_eq (hB.isFilteredPreBrownian hBmeas) T hBmeas φ t
+
+/-- **The general Itô integral is a `Martingale`** for the natural Brownian filtration, in
+Mathlib's bundled sense (strongly adapted, `μ[M_j | 𝓕_i] = M_i`), for every predictable `L²`
+integrand `φ` on `[0,T]`, at all times `t ∈ ℝ≥0`. It is the object a "the gains process is a
+martingale" statement is made on: `Pricing.MarketCompleteness` feeds it to
+`pricesGainsAtZero_of_gains_martingale`. -/
+theorem itoProcess_isMartingale (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+    Martingale (itoProcess hB T hBmeas φ) (natFiltration hBmeas) μ :=
+  FilteredIto.CommonProcessGeneral.itoProcess_martingale (hB.isFilteredPreBrownian hBmeas)
+    T hBmeas φ
 
 /-- **The Itô-isometry contraction.** `‖(φ●B)_t‖ ≤ ‖φ‖`. -/
 theorem itoProcessCLM_norm_le (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))

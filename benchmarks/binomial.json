@@ -164,6 +164,38 @@
       }
     },
     {
+      "id": "mf-crr-bs-call-rate",
+      "name": "Explicit inverse-step CRR European call-price error",
+      "description": "For positive spot, strike K, volatility σ and maturity T and any real rate r, the absolute error of the recursive CRR European call against the closed Black–Scholes price is at most K exp(−rT) B/(πn). Here B = crrFourierCoefficient(r, σ, T) is a closed-form function of r, σ and T. The bound holds for n ≥ max(2, ⌈4M²σ²T⌉), where M = 2|r/σ²| + 1.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Binomial.CRRFourierUpper\n\nopen MathFin\n\n/-- The actual recursive CRR call has an explicit inverse-step error bound. -/\ntheorem crr_call_price_error_bound_inverse_steps {r σ T S K : ℝ} {n : ℕ}\n    (hσ : 0 < σ) (hT : 0 < T) (hS : 0 < S) (hK : 0 < K)\n    (hn : crrFourierCutoff r σ T ≤ n) :\n    |binomialPrice (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)\n        (fun x ↦ max (x - K) 0) n S -\n      (S * Phi (bsd1 S K r σ T) - K * Real.exp (-(r * T)) * Phi (bsd2 S K r σ T))| ≤\n      K * Real.exp (-(r * T)) * crrFourierCoefficient r σ T / (Real.pi * n) :=\n  abs_binomialPrice_call_sub_bs_le_inverse_steps hσ hT hS hK hn\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Cox–Ross–Rubinstein (1979), §3, for the model; Leisen and Reimer (1996) for first-order call-price convergence.",
+        "citations": [
+          {
+            "key": "CoxRossRubinstein1979",
+            "locator": "§3"
+          },
+          {
+            "key": "LeisenReimer1996",
+            "locator": "first-order convergence of CRR prices"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite-step bound with a cutoff that ensures no arbitrage and a coefficient depending only on rate, volatility and maturity, apart from the discounted-strike factor. The Fourier proof uses the existing log-return laws and recursive and closed-form prices, the quantitative row calibration, positive-frequency inversion, and explicit lattice-tail and central-band integrals.",
+        "provenance": {
+          "source": "mathfin",
+          "issue": 25,
+          "model": "OpenAI GPT-6.2 Astra (Codex)",
+          "note": "The formalization was substantially AI-assisted and follows the characteristic-function approach agreed in issue 25."
+        }
+      }
+    },
+    {
       "id": "mf-crr-bs-digital-convergence",
       "name": "CRR to Black–Scholes: Cash-or-Nothing Call Price Convergence",
       "description": "For positive spot, strike, volatility and maturity, the n-step Cox–Ross–Rubinstein price of the payoff 1 on strict exercise S_T > K converges to e^{−rT} Φ(d₂) as n tends to infinity, assuming no arbitrage for every n ≥ 1.",

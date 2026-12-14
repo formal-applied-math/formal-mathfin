@@ -102,7 +102,7 @@ price: waiting to the horizon is a stopping rule, and its expected exercise valu
 theorem price_pay_le_americanPrice
     (hC : ∀ θ : StoppingRule M.𝓕 T, ∫ ω, M.exerciseValue g (θ.time ω) ω ∂Q ≤ C) :
     M.price Q (.pay T (g T)) ≤ M.americanPrice Q g T := by
-  simpa [price, Contract.value_pay, exerciseValue, StoppingRule.constant] using
+  simpa [price_contract, Contract.value_pay, exerciseValue, StoppingRule.constant] using
     integral_le_americanPrice hC (.constant M.𝓕 T T le_rfl)
 
 /-- **The American put is worth at least the European put.** Its exercise right is the family of

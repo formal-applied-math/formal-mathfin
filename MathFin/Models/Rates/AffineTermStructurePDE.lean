@@ -108,9 +108,9 @@ theorem cirBondPrice_solves_pde (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (τ r 
       + κ * (θ - r) * deriv (fun x ↦ Real.exp (cirBondA κ θ σ τ - cirBondB κ σ τ * x)) r
       + σ ^ 2 * r / 2 * deriv (deriv fun x ↦ Real.exp (cirBondA κ θ σ τ - cirBondB κ σ τ * x)) r
       - r * Real.exp (cirBondA κ θ σ τ - cirBondB κ σ τ * r) = 0 := by
+  obtain ⟨hB, hA⟩ := hasDerivAt_cirBond_riccati κ θ hσ τ
   have h := affineBondPrice_solves_pde (κ := κ) (θ := θ) (α := 0) (β := σ ^ 2)
-    ((hasDerivAt_cirBondA κ θ hσ τ).congr_deriv (by ring))
-    (hasDerivAt_cirBondB (by positivity) τ) r
+    (hA.congr_deriv (by ring)) hB r
   rwa [show (0 + σ ^ 2 * r) / 2 = σ ^ 2 * r / 2 by ring] at h
 
 /-! ### Vasicek -/

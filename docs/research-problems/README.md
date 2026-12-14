@@ -94,9 +94,8 @@ updated together.
 ## Catalogue
 
 Last literature review: 2026-11-19 (round 6, [audit](audit-2026-11-19.md)): eighteen records.
-Fourteen are open questions, two are formal resolutions proved here, and two are reported
-resolutions not yet checked. Three are stated in Lean, closed by `sorry`, in
-`MathFinFrontier/OpenProblems/`: MF-OP-008, MF-OP-016 and MF-OP-017. An `open` status records a
+Fourteen are open questions and four are formal resolutions proved here. One is stated in Lean,
+closed by `sorry`, in `MathFinFrontier/OpenProblems/`: MF-OP-016. An `open` status records a
 sourced assessment as of its review date. The [first audit](audit-2026-10-21.md) explains the
 first batch.
 
@@ -109,7 +108,7 @@ first batch.
 | MF-OP-005 | A semistatic FTAP for calibrated equivalent martingale measures with finite entropy | open | not one proposition | `def:calibrated-martingale-measures`, `def:semistatic-strategy` | [#330](https://github.com/formal-applied-math/formal-mathfin/issues/330) |
 | MF-OP-006 | Convexity of the American-put exercise boundary for 0 <= q <= r | solved | proved | — | [#175](https://github.com/formal-applied-math/formal-mathfin/issues/175) |
 | MF-OP-007 | Explicit semialgebraic certificate for the full SVI no-butterfly domain | solved | proved | — | [#174](https://github.com/formal-applied-math/formal-mathfin/issues/174) |
-| MF-OP-008 | Uniqueness of the one-period Gaussian Kyle equilibrium | resolution reported | stated (`sorry`) | — | [#537](https://github.com/formal-applied-math/formal-mathfin/issues/537) |
+| MF-OP-008 | Uniqueness of the one-period Gaussian Kyle equilibrium | solved | proved | — | [#537](https://github.com/formal-applied-math/formal-mathfin/issues/537) |
 | MF-OP-009 | Does the expected signature determine the law of the signature of Brownian motion stopped at a domain exit time? | open | blocked | `def:path-signature` | [#545](https://github.com/formal-applied-math/formal-mathfin/issues/545) |
 | MF-OP-010 | Robust American hedging duality for non-càdlàg payoffs under semimartingale-characteristic uncertainty | open | blocked | `def:nondominated-model` | [#546](https://github.com/formal-applied-math/formal-mathfin/issues/546) |
 | MF-OP-011 | A mimicking Markov martingale for every peacock, Markov for the raw filtration | open | blocked | `def:convex-order`, `def:markov-martingale` | [#547](https://github.com/formal-applied-math/formal-mathfin/issues/547) |
@@ -118,7 +117,7 @@ first batch.
 | MF-OP-014 | The duality l(L^∞) = E' for the robust multi-period binomial model | open | blocked | `def:nondominated-model` | [#550](https://github.com/formal-applied-math/formal-mathfin/issues/550) |
 | MF-OP-015 | The k^{3/2} correction to the right tail of absorbed SABR for ρ < 0 | open | blocked | `def:sabr-model` | [#551](https://github.com/formal-applied-math/formal-mathfin/issues/551) |
 | MF-OP-016 | Complete mixability of the uniform law on a convex body of ℝ^d for n ≥ d + 1 | open | stated (`sorry`) | — | [#552](https://github.com/formal-applied-math/formal-mathfin/issues/552) |
-| MF-OP-017 | Complete mixability of absolutely continuous laws on a bounded interval for all large n | resolution reported | stated (`sorry`) | — | [#553](https://github.com/formal-applied-math/formal-mathfin/issues/553) |
+| MF-OP-017 | Complete mixability of absolutely continuous laws on a bounded interval for all large n | solved | proved | — | [#553](https://github.com/formal-applied-math/formal-mathfin/issues/553) |
 | MF-OP-018 | When do the sums with given marginals have a smallest element in convex order? | open | not one proposition | `def:convex-order` | [#554](https://github.com/formal-applied-math/formal-mathfin/issues/554) |
 
 ## Record conventions
@@ -151,8 +150,33 @@ first batch.
   `formalization.lean_statement.pinned` is the merge that pinned a statement (`commit`, `pr`) and
   `statement_sha256`, the hash of its text, so a statement changes only through a pull request
   that says why and updates the hash; `review.referee` is the Referee's verdict on faithfulness
-  (`verdict`, `date`, `comment`); `attempts` counts each chair's runs. Every stated problem has a
-  comparator config `comparator/<ID>.json`. `python3 -m tools.verify.catedra check` holds them.
+  (`verdict`, `date`, `comment`). Every stated problem has a comparator config
+  `comparator/<ID>.json`. `python3 -m tools.verify.catedra check` holds them, and the attempt log.
+- The attempt log, [attempts.jsonl](attempts.jsonl), has one row per chair run, successes and failures
+  alike: `date`, `chair`, `model` (the id the evidence names, else null), `target` (a record id
+  or `#<issue>`), `issue`, `outcome` (`statement`, `verdict`, `plan`, `proof`, `partial` for a
+  conditional theorem or a reduction, `numerics`, `counterexample`, `gap` for a gap found in a
+  claimed proof, `nothing` for a run that produced nothing usable), `tokens` (null when not
+  recorded), `link` and a short factual `note`. A record holds no attempt count: it is read off
+  the log (`python3 -m tools.verify.catedra status <ID>`). Rows before 2026-12-09 were
+  backfilled from the issue comments, the pull requests, the discovery experiments' commits and the
+  foundry's run telemetry (a `cal-bk-N` target there is issue `#N`); a
+  field the evidence does not give is null. A human contributor's proof is not a chair run and
+  has no row.
+- A partial result (a conditional theorem, a reduction, numerics) is an attempt: it goes on the
+  issue and in the log, never into `known_results` or the status
+  (`docs/specs/2026-12-09-research-program-design.md` §5).
+- `python3 -m tools.verify.catedra next` names the next chair for every open record and every
+  open `status:ready` issue that is no record's own.
+- The scheduled runner, [catedra.yml](../../.github/workflows/catedra.yml), runs one chair a day
+  headless on a GitHub runner: `catedra pick` chooses the least-attempted Lean work item (a
+  question worked on paper waits for a session), `catedra brief` gives the chair its task, and
+  `catedra log` writes its row. A run that changed the repository opens a pull request; one that
+  did not adds its row to the `catedra/log` branch, whose single pull request collects them.
+  `catedra ending` decides first: a crash, a missing result or a malformed report delivers
+  nothing and fails the run, and so does an empty queue; a chair out of turns is logged as
+  `nothing`. A failed run comments on the open issue "cátedra runner is failing", and the next
+  green run closes it (§5 of the design, "The runner reports only what happened").
 - `issue_number` and `issue_url` connect records to GitHub. This table is a summary of the JSON.
 
 The organization draws on [Ulam AI's UnsolvedMath](https://huggingface.co/datasets/ulamai/UnsolvedMath):

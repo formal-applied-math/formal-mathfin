@@ -41,6 +41,15 @@ affine borrow rate), §3.1 cToken Contracts (exchange rate) and §3.2.1 Market D
   `Index_0 / zcbFormula r 0 (n t)`, and accruing a horizon `T` in `n` equal periods converges to
   `Index_0 / zcbFormula r 0 T`. Rates that change between periods are not covered.
 
+* `exchangeRate_accrued`, `exchangeRate_accrued_eq_mul_iff`,
+  `exchangeRate_accrued_le_inv_zcbFormula`: the exchange rate against the borrow index. When the
+  borrows accrue at the index growth `g`, the exchange rate moves by the suppliers' share of the
+  interest; it grows exactly like the index (a money-market account at the borrow index) iff
+  `g = 1` or `cash − reserves + φ · borrows = 0` (full utilisation without reserves), otherwise
+  it is the index mixed with idle cash, and at a constant rate it stays below continuous
+  compounding `1 / zcbFormula`. The cToken is thus *not* a money-market account at the borrow
+  rate in general; the statement records exactly where it differs.
+
 ## References
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §4.2
@@ -114,6 +123,53 @@ theorem exchangeRate_mono
       exchangeRate cash (borrows + interest) (reserves + reservesAdded) totalSupply := by
   unfold exchangeRate
   rw [div_le_div_iff_of_pos_right htotalSupply]
+  linarith
+
+/-- **The exchange rate under index accrual.** Let the pool's borrows accrue at the borrow index,
+`borrows ↦ borrows · g` with `g = Index_n / Index_0` the index growth, while cash and the
+supply of cTokens are unchanged and a fraction `φ` of the accrued interest is cut to reserves:
+`reserves ↦ reserves + φ · borrows · (g − 1)`. The exchange rate then moves by the supplier's
+share of the interest, `(1 − φ) · borrows · (g − 1) / totalSupply`. -/
+theorem exchangeRate_accrued (cash borrows reserves totalSupply φ g : ℝ) :
+    exchangeRate cash (borrows * g) (reserves + φ * borrows * (g - 1)) totalSupply =
+      exchangeRate cash borrows reserves totalSupply +
+        (1 - φ) * borrows * (g - 1) / totalSupply := by
+  unfold exchangeRate
+  ring
+
+/-- **The exchange rate is not the borrow index: where the two differ.** Under the accrual of
+`exchangeRate_accrued`, the exchange rate grows by exactly the index growth `g`
+(`ER' = ER · g`) if and only if `g = 1` or `cash − reserves + φ · borrows = 0`. In particular,
+for a pool without reserves, the cToken is the money-market account at the borrow index only
+at full utilisation (`cash = 0`); otherwise `ER' / ER = 1 + θ (g − 1)`, a mixture of the
+account and idle cash, with `θ = (1 − φ) · borrows / (cash + borrows − reserves)`. -/
+theorem exchangeRate_accrued_eq_mul_iff {cash borrows reserves totalSupply : ℝ}
+    (hS : totalSupply ≠ 0) (φ g : ℝ) :
+    exchangeRate cash (borrows * g) (reserves + φ * borrows * (g - 1)) totalSupply =
+        exchangeRate cash borrows reserves totalSupply * g ↔
+      (g - 1) * (cash - reserves + φ * borrows) = 0 := by
+  unfold exchangeRate
+  rw [div_mul_eq_mul_div, div_left_inj₀ hS]
+  constructor <;> intro h <;> linear_combination (-1 : ℝ) * h
+
+/-- **Constant per-period rate: the exchange rate against the library's compounding.** At a
+constant per-block borrow rate `r` over periods of length `t` (the index recurrence of
+`borrowIndex_eq_mul_pow`), after `n` periods the exchange rate is
+`ER₀ + (1 − φ) · (borrows / totalSupply) · ((1 + r t)ⁿ − 1)`; so for a nonnegative supplier
+share `(1 − φ) · borrows / totalSupply` it never exceeds the same accrual compounded
+continuously, `Index₀ / zcbFormula r 0 (n t)` of `Models/Rates/PeriodicCompounding.lean`,
+with the initial index normalised to `1`. -/
+theorem exchangeRate_accrued_le_inv_zcbFormula {cash borrows reserves totalSupply φ r t : ℝ}
+    (hshare : 0 ≤ (1 - φ) * borrows / totalSupply) (hrt : -1 ≤ r * t) (n : ℕ) :
+    exchangeRate cash (borrows * (1 + r * t) ^ n)
+        (reserves + φ * borrows * ((1 + r * t) ^ n - 1)) totalSupply ≤
+      exchangeRate cash borrows reserves totalSupply +
+        (1 - φ) * borrows / totalSupply * ((zcbFormula r 0 (n * t))⁻¹ - 1) := by
+  rw [exchangeRate_accrued, mul_div_right_comm]
+  have := one_add_mul_pow_le_inv_zcbFormula hrt n
+  have h : (1 - φ) * borrows / totalSupply * ((1 + r * t) ^ n - 1) ≤
+      (1 - φ) * borrows / totalSupply * ((zcbFormula r 0 (n * t))⁻¹ - 1) :=
+    mul_le_mul_of_nonneg_left (by linarith) hshare
   linarith
 
 /-- **Compound interest-rate index** (whitepaper §3.2.1, Market Dynamics): each transaction

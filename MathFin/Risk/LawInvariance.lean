@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Laws.CallTransform
 public import MathFin.Risk.Expectile
 public import MathFin.Risk.Spectral
 
@@ -99,8 +100,7 @@ theorem isLawInvariant_expectile (α : ℝ) :
       expectileGap α Y P e = α * ∫ y, max (y - e) 0 ∂(P.map Y) -
         (1 - α) * ∫ y, max (e - y) 0 ∂(P.map Y) := by
     have h1 : ∫ ω, max (Y ω - e) 0 ∂P = ∫ y, max (y - e) 0 ∂(P.map Y) :=
-      (integral_map (f := fun y ↦ max (y - e) 0) hY
-        (Continuous.aestronglyMeasurable (by fun_prop))).symm
+      (callTransform_map hY e).symm
     have h2 : ∫ ω, max (e - Y ω) 0 ∂P = ∫ y, max (e - y) 0 ∂(P.map Y) :=
       (integral_map (f := fun y ↦ max (e - y) 0) hY
         (Continuous.aestronglyMeasurable (by fun_prop))).symm
