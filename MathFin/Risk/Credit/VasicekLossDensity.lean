@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Gaussian.NormalQuantile
 public import MathFin.Risk.Credit.BernoulliMixture
+public import MathFin.Risk.Credit.VasicekIRB
 
 /-!
 # The density and the mode of the large-pool loss
@@ -78,57 +79,24 @@ where `π` is a default probability, needs `π ∈ (0, 1)`. At `ρ ∉ (0, 1)` t
 noncomputable def largePoolLossCDF (π ρ x : ℝ) : ℝ :=
   (gaussianReal 0 1).real {f | oneFactorPD π ρ f ≤ x}
 
-/-- The event `oneFactorPD π ρ f ≤ x` is the event `f ≥ (Φ⁻¹(π) − √(1 − ρ) Φ⁻¹(x))/√ρ`:
-`Φ⁻¹` unfolds the threshold model and `Φ` is strictly increasing. -/
-private lemma oneFactorPD_le_iff (hρ : ρ ∈ Ioo 0 1) {x : ℝ} (hx : x ∈ Ioo 0 1) (f : ℝ) :
-    oneFactorPD π ρ f ≤ x ↔ (PhiInv π - √(1 - ρ) * PhiInv x) / √ρ ≤ f := by
-  have hsρ : 0 < √ρ := Real.sqrt_pos.2 hρ.1
-  have hs1 : 0 < √(1 - ρ) := Real.sqrt_pos.2 (sub_pos.2 hρ.2)
-  constructor
-  · intro h
-    rw [oneFactorPD, ← Phi_PhiInv hx, strictMono_Phi.le_iff_le,
-      div_le_iff₀ hs1, mul_comm (PhiInv x) (√(1 - ρ))] at h
-    rw [div_le_iff₀ hsρ, mul_comm f (√ρ)]
-    linarith
-  · intro h
-    rw [div_le_iff₀ hsρ, mul_comm f (√ρ)] at h
-    rw [oneFactorPD, ← Phi_PhiInv hx, strictMono_Phi.le_iff_le, div_le_iff₀ hs1,
-      mul_comm (PhiInv x) (√(1 - ρ))]
-    linarith
-
 /-- **The Vasicek distribution function of the large-pool loss** (Vasicek 2002, eq. (5)): on
 `ρ ∈ (0, 1)` and `x ∈ (0, 1)`,
-`P[oneFactorPD π ρ F ≤ x] = Φ((√(1 − ρ) Φ⁻¹(x) − Φ⁻¹(π))/√ρ)`. -/
+`P[oneFactorPD π ρ F ≤ x] = Φ((√(1 − ρ) Φ⁻¹(x) − Φ⁻¹(π))/√ρ)`. The proof reads the value off
+the library's `measureReal_oneFactorPD_le` for the factor's own law (the identity on the factor
+space carries that law by `Measure.map_id`). -/
 theorem prob_oneFactorPD_le_eq (hρ : ρ ∈ Ioo 0 1) {x : ℝ} (hx : x ∈ Ioo 0 1) :
-    largePoolLossCDF π ρ x = Phi ((√(1 - ρ) * PhiInv x - PhiInv π) / √ρ) := by
-  have htail : ∀ y : ℝ, (gaussianReal 0 1).real (Neg.neg ⁻¹' Set.Iic (-y)) = Phi (-y) := by
-    intro y
-    have hmap : (gaussianReal 0 1).map Neg.neg = gaussianReal 0 1 := by
-      rw [gaussianReal_map_neg, neg_zero]
-    rw [← map_measureReal_apply_of_aemeasurable measurable_neg.aemeasurable measurableSet_Iic,
-      hmap, ← cdf_gaussianReal_zero_one, cdf_eq_real]
-  have hweq : -((PhiInv π - √(1 - ρ) * PhiInv x) / √ρ)
-      = (√(1 - ρ) * PhiInv x - PhiInv π) / √ρ := by
-    rw [neg_div', neg_sub]
-  rw [largePoolLossCDF]
-  have hz : {f | oneFactorPD π ρ f ≤ x} =
-      Neg.neg ⁻¹' Set.Iic (-((PhiInv π - √(1 - ρ) * PhiInv x) / √ρ)) := by
-    ext f
-    have hiff := oneFactorPD_le_iff (π := π) hρ hx f
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_Iic]
-    constructor <;> intro h
-    · linarith [hiff.1 h]
-    · exact hiff.mpr (by linarith)
-  rw [hz, htail, hweq]
+    largePoolLossCDF π ρ x = Phi ((√(1 - ρ) * PhiInv x - PhiInv π) / √ρ) :=
+  measureReal_oneFactorPD_le (⟨by fun_prop, Measure.map_id⟩ :
+      HasLaw id (gaussianReal 0 1) (gaussianReal 0 1))
+    hρ.1 hρ.2 hx
 
 /-- The distribution function of the loss is the same probability read off any law carrying a
 standard normal factor: `P[oneFactorPD π ρ F ≤ x] = largePoolLossCDF π ρ x`. -/
 theorem prob_oneFactorPD_le {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P) {x : ℝ} :
-    P.real {ω | oneFactorPD π ρ (F ω) ≤ x} = largePoolLossCDF π ρ x := by
-  rw [hF.measureReal_eq (measurableSet_le (measurable_oneFactorPD π ρ)
-    (measurable_const : Measurable fun _ : ℝ => x))]
-  rfl
+    {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P) (hρ : ρ ∈ Ioo 0 1) {x : ℝ}
+    (hx : x ∈ Ioo 0 1) :
+    P.real {ω | oneFactorPD π ρ (F ω) ≤ x} = largePoolLossCDF π ρ x :=
+  (measureReal_oneFactorPD_le hF hρ.1 hρ.2 hx).trans (prob_oneFactorPD_le_eq hρ hx).symm
 
 /-! ### The density of the large-pool loss -/
 
