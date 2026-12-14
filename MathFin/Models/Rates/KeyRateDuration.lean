@@ -43,8 +43,8 @@ computes.
   rate and `TenorGrid.price` the price at it.
 * `TenorGrid.piecewiseLinear`: the grid whose hats are built from clamped linear ramps
   (`TenorGrid.ramp`), so linear between adjacent nodes and flat beyond the ends by construction;
-  `piecewiseLinear_rate_node` proves the curve passes through the node rates (linearity between
-  the nodes is not stated as a theorem).
+  `piecewiseLinear_rate_node` gives the node values, `piecewiseLinear_rate_between` the
+  interpolation and `piecewiseLinear_rate_left`, `piecewiseLinear_rate_right` the flat tails.
 * `TenorGrid.keyRateDuration`, `TenorGrid.effectiveDuration`: `-(1/P) ∂P/∂kⱼ` along the bump of node
   `j`, and `-(1/P) dP/dε` along the parallel shift of the nodes.
 
@@ -207,14 +207,13 @@ theorem rate_add_const (k : κ → ℝ) (ε u : ℝ) : G.rate (fun j ↦ k j + �
 `(x - kⱼ) · hat j u`. -/
 theorem rate_update (k : κ → ℝ) (j : κ) (x u : ℝ) :
     G.rate (Function.update k j x) u = G.rate k u + (x - k j) * G.hat j u := by
-  have h1 := Finset.add_sum_erase Finset.univ (fun i ↦ Function.update k j x i * G.hat i u)
-    (Finset.mem_univ j)
-  have h2 := Finset.add_sum_erase Finset.univ (fun i ↦ k i * G.hat i u) (Finset.mem_univ j)
-  have e : ∑ i ∈ Finset.univ.erase j, Function.update k j x i * G.hat i u
-      = ∑ i ∈ Finset.univ.erase j, k i * G.hat i u :=
-    Finset.sum_congr rfl fun i hi ↦ by rw [Function.update_of_ne (Finset.ne_of_mem_erase hi)]
-  simp only [rate]
-  rw [← h1, ← h2, e, Function.update_self]
+  have e : (fun i ↦ Function.update k j x i * G.hat i u) =
+      Function.update (fun i ↦ k i * G.hat i u) j (x * G.hat j u) := by
+    funext i
+    by_cases h : i = j <;> simp [h]
+  unfold rate
+  rw [e, Finset.sum_update_of_mem (Finset.mem_univ j), Finset.sdiff_singleton_eq_erase,
+    ← Finset.add_sum_erase Finset.univ (fun i ↦ k i * G.hat i u) (Finset.mem_univ j)]
   ring
 
 variable {G}
@@ -228,17 +227,13 @@ theorem hasDerivAt_price_update (s : Finset ι) (t : ι → ℕ) (c : ι → ℝ
       (∑ i ∈ s, -((t i : ℝ) * c i / (1 + G.rate k (t i)) ^ (t i + 1)) * G.hat j (t i)) (k j) := by
   simp only [price, bondPriceKeyRate_eq_sum]
   refine HasDerivAt.fun_sum fun i hi ↦ ?_
-  have e : (fun x ↦ c i / (1 + G.rate (Function.update k j x) (t i)) ^ t i)
-      = fun x ↦ c i / (1 + (G.rate k (t i) + (x - k j) * G.hat j (t i))) ^ t i :=
-    funext fun x ↦ by rw [G.rate_update]
+  simp only [G.rate_update]
   have hin : HasDerivAt (fun x ↦ G.rate k (t i) + (x - k j) * G.hat j (t i)) (G.hat j (t i))
       (k j) := by
     simpa using (((hasDerivAt_id (k j)).sub_const (k j)).mul_const (G.hat j (t i))).const_add
       (G.rate k (t i))
   have hc := (hasDerivAt_coupon_term (c i) (t i)
     (y := G.rate k (t i) + (k j - k j) * G.hat j (t i)) (by simpa using hk i hi)).comp (k j) hin
-  change HasDerivAt (fun x ↦ c i / (1 + G.rate (Function.update k j x) (t i)) ^ t i) _ _
-  rw [e]
   exact hc.congr_deriv (by ring)
 
 omit [DecidableEq κ] in
@@ -370,6 +365,79 @@ rate is `k i`. -/
 theorem piecewiseLinear_rate_node {τ : ℕ → ℝ} (hτ : StrictMono τ) (n : ℕ) (k : Fin (n + 1) → ℝ)
     (i : Fin (n + 1)) : (piecewiseLinear τ n).rate k (τ i) = k i := by
   simp [rate, piecewiseLinear_hat_node hτ]
+
+private lemma ramp_left {τ : ℕ → ℝ} (hτ : StrictMono τ) (m : ℕ) {u : ℝ} (hu : u ≤ τ m) :
+    ramp τ m u = 0 := by
+  have h := div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hu)
+    (sub_nonneg.mpr (hτ (Nat.lt_succ_self m)).le)
+  exact max_eq_left ((min_le_right _ _).trans h)
+
+private lemma ramp_right {τ : ℕ → ℝ} (hτ : StrictMono τ) (m : ℕ) {u : ℝ} (hu : τ (m + 1) ≤ u) :
+    ramp τ m u = 1 := by
+  have h : 1 ≤ (u - τ m) / (τ (m + 1) - τ m) := by
+    rw [le_div_iff₀ (sub_pos.mpr (hτ (Nat.lt_succ_self m))), one_mul]
+    exact sub_le_sub_right hu _
+  exact (congrArg (max (0 : ℝ)) (min_eq_left h)).trans (max_eq_right zero_le_one)
+
+private lemma cumRamp_between {τ : ℕ → ℝ} (hτ : StrictMono τ) {m n : ℕ} (hm : m < n)
+    {u : ℝ} (hu : u ∈ Set.Icc (τ m) (τ (m + 1))) (j : ℕ) :
+    let x := (u - τ m) / (τ (m + 1) - τ m)
+    cumRamp τ n j u = (1 - x) * cumRamp τ n j (τ m) + x * cumRamp τ n j (τ (m + 1)) := by
+  intro x
+  rw [cumRamp_node hτ hm.le, cumRamp_node hτ (show m + 1 ≤ n from hm)]
+  cases j with
+  | zero => simp [cumRamp]
+  | succ j =>
+    rcases lt_trichotomy j m with hj | rfl | hj
+    · have h : j + 1 ≤ m := hj
+      simp [cumRamp, h.trans hm.le, h, h.trans (Nat.le_succ m),
+        ramp_right hτ j ((hτ.monotone h).trans hu.1)]
+    · have hd := sub_pos.mpr (hτ (Nat.lt_succ_self j))
+      have h0 : 0 ≤ x := div_nonneg (sub_nonneg.mpr hu.1) hd.le
+      have h1 : x ≤ 1 := (div_le_one hd).mpr (sub_le_sub_right hu.2 _)
+      have hr : ramp τ j u = x :=
+        (congrArg (max (0 : ℝ)) (min_eq_right h1)).trans (max_eq_right h0)
+      simp [cumRamp, show j + 1 ≤ n from hm, hr]
+    · have h := ramp_left hτ j (hu.2.trans (hτ.monotone hj))
+      simp [cumRamp, h, show ¬j + 1 ≤ m by omega, show ¬j + 1 ≤ m + 1 by omega]
+
+/-- Between consecutive tenors the curve is the affine interpolation of the two node rates. -/
+theorem piecewiseLinear_rate_between {τ : ℕ → ℝ} (hτ : StrictMono τ) {n : ℕ}
+    (k : Fin (n + 1) → ℝ) (m : Fin n) {u : ℝ} (hu : u ∈ Set.Icc (τ m) (τ (m + 1))) :
+    (piecewiseLinear τ n).rate k u = AffineMap.lineMap (k m.castSucc) (k m.succ)
+      ((u - τ m) / (τ (m + 1) - τ m)) := by
+  rw [AffineMap.lineMap_apply_module, smul_eq_mul, smul_eq_mul,
+    ← piecewiseLinear_rate_node hτ n k m.castSucc, ← piecewiseLinear_rate_node hτ n k m.succ]
+  simp only [rate, Fin.val_castSucc, Fin.val_succ, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  simp only [piecewiseLinear, cumRamp_between hτ m.isLt hu]
+  ring
+
+private lemma rate_eq_at {τ : ℕ → ℝ} {n : ℕ} (k : Fin (n + 1) → ℝ) {u v : ℝ}
+    (h : ∀ j, j < n → ramp τ j u = ramp τ j v) :
+    (piecewiseLinear τ n).rate k u = (piecewiseLinear τ n).rate k v := by
+  have he (j : ℕ) : cumRamp τ n j u = cumRamp τ n j v := by
+    unfold cumRamp
+    split_ifs <;> first | rfl | exact h _ (by omega)
+  simp only [rate, piecewiseLinear, he]
+
+/-- Flat extrapolation before the first node, including a one-node grid. -/
+theorem piecewiseLinear_rate_left {τ : ℕ → ℝ} (hτ : StrictMono τ) {n : ℕ}
+    (k : Fin (n + 1) → ℝ) {u : ℝ} (hu : u ≤ τ 0) :
+    (piecewiseLinear τ n).rate k u = k 0 := by
+  refine (rate_eq_at (v := τ 0) k ?_).trans (piecewiseLinear_rate_node hτ n k 0)
+  intro j _
+  have h := hτ.monotone (Nat.zero_le j)
+  rw [ramp_left hτ j (hu.trans h), ramp_left hτ j h]
+
+/-- Flat extrapolation after the last node, including a one-node grid. -/
+theorem piecewiseLinear_rate_right {τ : ℕ → ℝ} (hτ : StrictMono τ) {n : ℕ}
+    (k : Fin (n + 1) → ℝ) {u : ℝ} (hu : τ n ≤ u) :
+    (piecewiseLinear τ n).rate k u = k (Fin.last n) := by
+  refine (rate_eq_at (v := τ n) k ?_).trans (piecewiseLinear_rate_node hτ n k (Fin.last n))
+  intro j hj
+  have h := hτ.monotone (show j + 1 ≤ n from hj)
+  rw [ramp_right hτ j (h.trans hu), ramp_right hτ j h]
 
 end TenorGrid
 
