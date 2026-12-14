@@ -92,10 +92,13 @@
   year         = {2026},
   note         = {Prints the {RiskMetrics} {EWMA} recursion
                   $\sigma_t^2 = \lambda \sigma_{t-1}^2 + (1-\lambda) \epsilon_{t-1}^2$
-                  (default $\lambda$ 0.94); the {GARCH} power form
+                  (default $\lambda$ 0.94); the {GARCH} class page of the same documentation
+                  prints the power form
                   $\sigma_t^\lambda = \omega + \sum_i \alpha_i |\epsilon_{t-i}|^\lambda
-                  + \sum_k \beta_k \sigma_{t-k}^\lambda$ is printed on the
-                  {GARCH} class page of the same documentation. Accessed 2026-12-11.}
+                  + \sum_j \gamma_j |\epsilon_{t-j}|^\lambda I[\epsilon_{t-j} < 0]
+                  + \sum_k \beta_k \sigma_{t-k}^\lambda$, whose symmetric case
+                  ($o = 0$, no $\gamma$ sum) is the form this module's recursion carries.
+                  Accessed 2026-12-11.}
 }
 
 @techreport{Li2009,
