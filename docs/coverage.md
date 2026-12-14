@@ -706,15 +706,15 @@ goes from 955 to 956 entries: 910 full (from 909), 18 library wrappers, 28 reduc
 
 - **`mf-currency-equity-swaps`** (MathFin/Models/Forwards/CurrencyEquitySwaps.lean): the entry's
   theorems are `market_currencySwapForwards_price_zero` — in a finite-state market pricing the
-  domestic bond at `zcb r_d 0 (T i)` and the forward claim on the foreign unit at
-  `S · zcb r_f 0 (T i)` at every payment date, the schedule of forwards paying the spot less the
+  domestic bond at `zcbFormula r_d 0 (T i)` and the forward claim on the foreign unit at
+  `S · zcbFormula r_f 0 (T i)` at every payment date, the schedule of forwards paying the spot less the
   covered-interest-parity forward `fxForward S r_d r_f (T i)` is worth zero
   (`market_covered_interest_parity` at each date, `Contract.value_payFlows` linearity) — and
   `market_equitySwap_zero_at_reset` (the single-period total-return reset, no finiteness
   hypothesis). The module also proves the value identity and Hull's two routes: the fixed-for-fixed swap on unit
   foreign principal and domestic principal at spot is worth
   `S · B_f − S · B_d` (`currencySwapValue`) and worth zero exactly when the two domestic values
-  agree (`currencySwapValue_eq_zero_iff`, the `zcb` instance
+  agree (`currencySwapValue_eq_zero_iff`, the `zcbFormula` instance
   `currencySwapValue_zcb_eq_zero_iff`); converting each foreign payment at the parity forward
   and discounting domestically equals discounting on the foreign curve and converting at spot
   (`currencySwapForwardRoute_eq_bondRoute`); at par coupons on both curves the swap is worth

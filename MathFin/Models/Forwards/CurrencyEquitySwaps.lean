@@ -20,14 +20,14 @@ cross-currency basis swap (Bagaria, Def. 7.27) without its floating legs or basi
 value at inception, in domestic currency, is the domestic value of
 the foreign fixed leg less the domestic fixed leg, `V = S · B_f − S · B_d`, so it is worth zero
 exactly when the domestic fixed leg equals the domestic value of the foreign fixed leg
-(`currencySwapValue_eq_zero_iff`; on the `zcb` curves, `currencySwapValue_zcb_eq_zero_iff`).
+(`currencySwapValue_eq_zero_iff`; on the `zcbFormula` curves, `currencySwapValue_zcb_eq_zero_iff`).
 
 Hull's two valuation routes agree (`currencySwapForwardRoute_eq_bondRoute`): converting each
 foreign payment at the covered-interest-parity forward for its accrual end
 (`fxForward S r_d r_f (T (i + 1))`) and discounting on the domestic curve gives the same
 domestic value as discounting on the foreign curve and converting at spot. In a finite-state
-market pricing the domestic bond at `zcb r_d 0` and the forward claim on the foreign unit at
-`S · zcb r_f 0` at every payment date, the schedule
+market pricing the domestic bond at `zcbFormula r_d 0` and the forward claim on the foreign unit at
+`S · zcbFormula r_f 0` at every payment date, the schedule
 of forwards struck at those parity rates is worth zero
 (`market_currencySwapForwards_price_zero`): `market_covered_interest_parity` at each date.
 
@@ -101,15 +101,16 @@ theorem currencySwapValue_eq_zero_iff (S κ_f κ_d δ : ℝ) (Dd Df : ℝ≥0 �
       S * swapFixedLegValue κ_d δ Dd T n = S * swapFixedLegValue κ_f δ Df T n := by
   rw [currencySwapValue, sub_eq_zero, eq_comm]
 
-/-- The zero-value condition for a fixed-for-fixed currency swap on the `zcb` curves: the swap
-on the curves `zcb r_d 0`, `zcb r_f 0` is worth zero exactly when the domestic leg's coupons and
-principal, in domestic currency, equal the foreign leg's converted at spot. -/
+/-- The zero-value condition for a fixed-for-fixed currency swap on the `zcbFormula` curves: the
+swap on the curves `zcbFormula r_d 0`, `zcbFormula r_f 0` is worth zero exactly when the domestic
+leg's coupons and principal, in domestic currency, equal the foreign leg's converted at spot. -/
 theorem currencySwapValue_zcb_eq_zero_iff (S r_d r_f κ_f κ_d δ : ℝ) (T : ℕ → ℝ≥0) (n : ℕ) :
-    currencySwapValue S κ_f κ_d δ (fun τ ↦ zcb r_d 0 τ) (fun τ ↦ zcb r_f 0 τ) T n = 0 ↔
-      S * (κ_d * annuity δ (fun i ↦ zcb r_d 0 (T (i + 1))) (Finset.range n)
-            + zcb r_d 0 (T n))
-        = S * (κ_f * annuity δ (fun i ↦ zcb r_f 0 (T (i + 1))) (Finset.range n)
-            + zcb r_f 0 (T n)) :=
+    currencySwapValue S κ_f κ_d δ (fun τ ↦ zcbFormula r_d 0 τ)
+        (fun τ ↦ zcbFormula r_f 0 τ) T n = 0 ↔
+      S * (κ_d * annuity δ (fun i ↦ zcbFormula r_d 0 (T (i + 1))) (Finset.range n)
+            + zcbFormula r_d 0 (T n))
+        = S * (κ_f * annuity δ (fun i ↦ zcbFormula r_f 0 (T (i + 1))) (Finset.range n)
+            + zcbFormula r_f 0 (T n)) :=
   currencySwapValue_eq_zero_iff S κ_f κ_d δ _ _ T n
 
 /-- **At par coupons on both curves the currency swap is worth zero, for every spot.** A leg
@@ -124,44 +125,49 @@ theorem currencySwapValue_par_eq_zero (S κ_f κ_d δ : ℝ) (Dd Df : ℝ≥0 �
 the covered-interest-parity forward for its date and discounting on the domestic curve gives
 the same domestic value as discounting on the foreign curve and converting at spot. -/
 theorem currencySwapForwardRoute_eq_bondRoute (S r_d r_f : ℝ) (T : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) :
-    (∑ i ∈ Finset.range n, c i * fxForward S r_d r_f (T (i + 1)) * zcb r_d 0 (T (i + 1))
-        + fxForward S r_d r_f (T n) * zcb r_d 0 (T n))
-      = S * (∑ i ∈ Finset.range n, c i * zcb r_f 0 (T (i + 1)) + zcb r_f 0 (T n)) := by
-  have key : ∀ t : ℝ≥0, fxForward S r_d r_f t * zcb r_d 0 t = S * zcb r_f 0 t := by
+    (∑ i ∈ Finset.range n, c i * fxForward S r_d r_f (T (i + 1)) * zcbFormula r_d 0 (T (i + 1))
+        + fxForward S r_d r_f (T n) * zcbFormula r_d 0 (T n))
+      = S * (∑ i ∈ Finset.range n, c i * zcbFormula r_f 0 (T (i + 1))
+          + zcbFormula r_f 0 (T n)) := by
+  have key : ∀ t : ℝ≥0, fxForward S r_d r_f t * zcbFormula r_d 0 t = S * zcbFormula r_f 0 t := by
     intro t
-    rw [fxForward, zcb, zcb, mul_assoc, ← Real.exp_add]
+    rw [fxForward, zcbFormula, constantRateFactor, zcbFormula, constantRateFactor, mul_assoc,
+      ← Real.exp_add]
     simp only [sub_zero]
     congr 2
     ring
   have hc : ∀ i ∈ Finset.range n,
-      c i * fxForward S r_d r_f (T (i + 1)) * zcb r_d 0 (T (i + 1))
-        = S * (c i * zcb r_f 0 (T (i + 1))) :=
+      c i * fxForward S r_d r_f (T (i + 1)) * zcbFormula r_d 0 (T (i + 1))
+        = S * (c i * zcbFormula r_f 0 (T (i + 1))) :=
     fun i _ ↦ by rw [mul_assoc, key]; ring
-  have hsum : ∑ i ∈ Finset.range n, c i * fxForward S r_d r_f (T (i + 1)) * zcb r_d 0 (T (i + 1))
-      = S * ∑ i ∈ Finset.range n, c i * zcb r_f 0 (T (i + 1)) := by
+  have hsum : ∑ i ∈ Finset.range n,
+      c i * fxForward S r_d r_f (T (i + 1)) * zcbFormula r_d 0 (T (i + 1))
+      = S * ∑ i ∈ Finset.range n, c i * zcbFormula r_f 0 (T (i + 1)) := by
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun i hi ↦ hc i hi
   rw [hsum, key (T n), mul_add]
 
 /-- **A schedule of forwards struck at the covered-interest-parity rates is worth zero at
-inception.** In a finite-state market pricing the domestic bond at `zcb r_d 0 (T i)` and the
-forward claim on the foreign unit at `S · zcb r_f 0 (T i)` at every payment date, the schedule
-of forwards paying the spot less the parity rate at each `T i` is worth zero:
+inception.** In a finite-state market pricing the domestic bond at `zcbFormula r_d 0 (T i)` and
+the forward claim on the foreign unit at `S · zcbFormula r_f 0 (T i)` at every payment date, the
+schedule of forwards paying the spot less the parity rate at each `T i` is worth zero:
 `market_covered_interest_parity` at each date. -/
 theorem market_currencySwapForwards_price_zero {Ω : Type*} [MeasurableSpace Ω] [Fintype Ω]
     [MeasurableSingletonClass Ω] (M : Market Unit Ω) (Q : Measure Ω) [IsFiniteMeasure Q]
     (S r_d r_f : ℝ) (T : ℕ → ℝ≥0) (n : ℕ)
-    (h_dom : ∀ i ∈ Finset.range n, M.price Q (.pay (T i) (.const 1)) = zcb r_d 0 (T i))
-    (h_for : ∀ i ∈ Finset.range n, M.price Q (.pay (T i) (.obs () (T i))) = S * zcb r_f 0 (T i)) :
+    (h_dom : ∀ i ∈ Finset.range n, M.price Q (.pay (T i) (.const 1)) = zcbFormula r_d 0 (T i))
+    (h_for : ∀ i ∈ Finset.range n, M.price Q (.pay (T i) (.obs () (T i)))
+        = S * zcbFormula r_f 0 (T i)) :
     M.price Q (Contracts.payFlows T
       (fun i ↦ Contracts.Payoff.sub (Contracts.Payoff.obs () (T i))
         (Contracts.Payoff.const (fxForward S r_d r_f (T i)))) n)
       = 0 := by
-  rw [Market.price,
+  rw [Market.price_contract,
     Contracts.Contract.value_payFlows _ _ _ _ _ _ (fun i _ ↦ Integrable.of_finite)]
   refine Finset.sum_eq_zero fun i hi ↦ ?_
   exact (market_covered_interest_parity M Q (T i)
-    (by simpa [zcb] using h_dom i hi) (by simpa [zcb] using h_for i hi)).mpr rfl
+    (by simpa [zcbFormula, constantRateFactor] using h_dom i hi)
+      (by simpa [zcbFormula, constantRateFactor] using h_for i hi)).mpr rfl
 
 /-- **A single-period equity swap whose equity leg pays the total return is worth zero at
 reset.** One period to the next payment date `T`: receiving `N` times the index's total return
@@ -180,7 +186,7 @@ theorem market_equitySwap_zero_at_reset {Ω : Type*} [MeasurableSpace Ω]
     M.price Q (.pay T (Contracts.Payoff.sub (Contracts.Payoff.mul (Contracts.Payoff.const (N / I₀))
       (Contracts.Payoff.obs () T)) (Contracts.Payoff.const ((1 + δL) * N)))) = 0 := by
   have hIint : ∫ ω, M.deflator T ω * M.asset () T ω ∂Q = I₀ := by
-    rw [← h_idx, Market.price, Contracts.Contract.value_pay]
+    rw [← h_idx, Market.price_contract, Contracts.Contract.value_pay]
     exact integral_congr_ae (ae_of_all Q fun ω ↦ by
       simp [Contracts.Payoff.eval, Contracts.scenarioAt])
   have hIinteg : Integrable (fun ω ↦ M.deflator T ω * M.asset () T ω) Q := by
@@ -197,7 +203,7 @@ theorem market_equitySwap_zero_at_reset {Ω : Type*} [MeasurableSpace Ω]
     rw [hPval, hint1] at h_rate
     rw [h0] at h_rate
     simp at h_rate
-  rw [Market.price, Contracts.Contract.value_pay]
+  rw [Market.price_contract, Contracts.Contract.value_pay]
   simp only [Contracts.Payoff.eval, Contracts.scenarioAt]
   have heq : (fun ω ↦ M.deflator T ω * ((N / I₀) * M.asset () T ω - (1 + δL) * N))
       = fun ω ↦ (N / I₀) * (M.deflator T ω * M.asset () T ω)
