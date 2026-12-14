@@ -6,6 +6,7 @@ Authors: Raphael Coelho, Yang Ye
 module
 
 public import MathFin.Models.BlackScholes.PDE
+public import MathFin.Models.BlackScholes.GarmanNormalForm
 public import MathFin.Models.BlackScholes.DividendsGreeks
 public import MathFin.Models.BlackScholes.HigherGreeks
 
@@ -155,15 +156,20 @@ lemma hasDerivAt_blackV_T {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)
 /-! ### The futures option against the spot option -/
 
 /-- The `d₁` argument is invariant under reading the spot through the cost-of-carry forward:
-`d₁(S e^{(r−q)T}, K, 0, σ, T) = d₁(S, K, r−q, σ, T)`. -/
+`d₁(S e^{(r−q)T}, K, 0, σ, T) = d₁(S, K, r−q, σ, T)`, by the log-algebra bridge
+`log_SexpNegQ_div_KexpNegR`. -/
 private lemma bsd1_mul_exp {S K r q σ : ℝ} (hK : 0 < K) {T : ℝ} (hS : 0 < S) :
     bsd1 (S * Real.exp ((r - q) * T)) K 0 σ T = bsd1 S K (r - q) σ T := by
   have hlog : Real.log (S * Real.exp ((r - q) * T) / K)
       = Real.log (S / K) + (r - q) * T := by
-    rw [Real.log_div (mul_ne_zero hS.ne' (Real.exp_ne_zero _)) hK.ne',
-      Real.log_mul hS.ne' (Real.exp_ne_zero _), Real.log_exp,
-      Real.log_div (by positivity) hK.ne']
-    ring
+    have hexp : Real.exp ((r - q) * T) * Real.exp (-(r * T)) = Real.exp (-(q * T)) := by
+      rw [← Real.exp_add]; congr 1; ring
+    have harg : S * Real.exp ((r - q) * T) / K
+        = S * Real.exp (-(q * T)) / (K * Real.exp (-(r * T))) := by
+      rw [div_eq_div_iff hK.ne' (mul_ne_zero hK.ne' (Real.exp_ne_zero _)), ← hexp]
+      ring
+    rw [harg]
+    exact log_SexpNegQ_div_KexpNegR S K r q T hS hK
   rw [bsd1, bsd1, hlog]
   ring
 
