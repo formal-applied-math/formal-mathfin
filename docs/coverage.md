@@ -145,8 +145,8 @@ See [`CRRFourierUpper.lean`](../MathFin/Models/Binomial/CRRFourierUpper.lean).
 ### The discrete-dividend forward, the ex-date strike map, the escrowed forward (2026-12-11)
 
 One `full` entry in `benchmarks/black_scholes.json`, `mf-discrete-dividend-forward`, module
-`MathFin/Models/BlackScholes/DiscreteDividends.lean`. Map-gap topic (no issue, no blueprint
-node). Proved: the dividend-adjusted forward from no arbitrage — at the state prices of
+`MathFin/Models/BlackScholes/DiscreteDividends.lean`. The theorem carries no blueprint node (no
+upstream issue; the entry lands through what its proof cites). Proved: the dividend-adjusted forward from no arbitrage — at the state prices of
 `forward_price_from_no_arbitrage` with the stock constraint reduced by the dividends' present
 value `I`, the fair forward on the terminal value is `F = (S₀ − I)/DF`
 (`forward_price_dividends_from_no_arbitrage`), and at the flat rate `r` the closed form
@@ -165,8 +165,8 @@ formula at the shifted strike (`price_cumDividendCall_eq_bsShiftedStrike`, by
 `price_europeanCall_constGirsanovMeasure`); and the escrowed model — the lognormal model at the
 spot reduced by the schedule's deterministic-market price — has expected terminal price
 `(S₀ − PV) e^{rT}`, exactly the dividend-adjusted forward
-(`escrowedTerminal_forward_eq_dividendAdjusted`). Corpus counts: 1113 → 1114 results, 1067 →
-1068 proved in full. Not proved: no closed-form vanilla price under the discrete-dividend model
+(`escrowedTerminal_forward_eq_dividendAdjusted`). Corpus counts, post-merge: 1126 results, 1081
+proved in full (this entry is the +1 over main's 1125/1080). Not proved: no closed-form vanilla price under the discrete-dividend model
 is claimed or compared (the piecewise-lognormal model has none; Healy 2021), the strike map's
 evaluated form needs the shifted strike positive, and the escrowed spot must be positive
 (`LognormalHyp`'s `S_0_pos`).

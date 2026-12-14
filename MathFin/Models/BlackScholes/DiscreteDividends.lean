@@ -97,7 +97,9 @@ value **and** the dividends. The forward on the terminal value alone (the buyer 
 not the dividends) is then `F = (S₀ − I)/DF`.
 
 The proof is `forward_price_from_no_arbitrage` at the spot `S₀ − I`. At `I = 0` it is the
-no-dividend forward. -/
+no-dividend forward. The coupon-income instantiation of the same reduction is
+`Rates.bondForwardPrice_from_no_arbitrage` (the coupon-stripped bond as the spot); this is the
+equity-dividend one. -/
 theorem forward_price_dividends_from_no_arbitrage
     (s : Finset ι) (q : ι → ℝ) (S : ι → ℝ)
     (DF S₀ I F : ℝ) (hDF : DF ≠ 0)
