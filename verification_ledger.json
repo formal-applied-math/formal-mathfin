@@ -4588,6 +4588,13 @@
       "input_hash": "49a2b0ff6b0bbd6a8ab8018f76832562440d577359f0ebcf0fad0e7497eabf5f",
       "verified_at_commit": "709ef2e"
     },
+    "mf-jy-gaussian-yoy-caplet": {
+      "benchmark_file": "interest_rates.json",
+      "date": "2026-12-14",
+      "elapsed_s": 2.4,
+      "input_hash": "0a6536d1ee309f08a0cf0716896a5689739a9ce50285d768623362edf1dfb845",
+      "verified_at_commit": "7932a03e"
+    },
     "mf-jy-inflation-identification": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-10",

@@ -678,9 +678,10 @@ statements of eq. (17.9).
   `forwardIndex_eq_of_realCurve_price` and `breakeven_eq_of_realCurve_price` run eqs. (17.6) and
   (17.7) without the hypothesis.
 
-Not proved: the drift `−ρ_{rI}σ_rσ_I` per unit time at every `t`, the Itô product rule on
+The remaining process-level steps include the Itô product rule on
 `I·Pʳ(t,T)` with two correlated drivers, the martingale property of the exchange rate in `t`, the
-forward-index martingale with `V(0,T)`, and the exact year-on-year caplet. These stay under the
+forward-index martingale with `V(0,T)`, and the year-on-year caplet derived from all three SDEs.
+The Gaussian terminal case is proved in `mf-jy-gaussian-yoy-caplet`. The SDEs stay under the
 frontier node `thm:jarrow-yildirim-index-sde`, whose `core` lists the entry.
 
 ### The pricing-kernel gap (2026-12-02)
@@ -5906,3 +5907,25 @@ were removed from this file on 2026-05-30, when the SymPy and Isabelle backends
 were stripped (the project is Lean-only). They remain in git history. The
 2026-05-29 honesty re-audit — the basis for the current counts above — is also
 recorded in `docs/archive/deep-review-2026-05-29.md`.
+
+### Year-on-year inflation caplet with Gaussian accounts
+
+The `full` entry `mf-jy-gaussian-yoy-caplet` in `benchmarks/interest_rates.json` prices
+the positive part of the gross index ratio less a positive strike. In
+[JarrowYildirimVariance](../MathFin/Models/Rates/JarrowYildirimVariance.lean),
+the earlier account and exchange kernels stop at fixing. The difference of the two
+log-index loadings gives the log-ratio loading. Its squared norm is the variance,
+and changing to the nominal payment measure subtracts the covariance with the nominal
+log account from the mean. The result assumes positive variance and starting index.
+
+For one date, `HasJYLoadings.forwardLaw` derives the variance `jyVariance` from six
+integrated covariances. Constructing those kernels from the correlated short-rate and
+index SDEs and proving their drift at every time remain open.
+
+[JarrowYildirimDrift](../MathFin/Models/Rates/JarrowYildirimDrift.lean) treats the
+index shock as a projection on the real-rate Brownian driver and an independent Gaussian
+residual. The residual is independent of the rate filtration at the payment horizon.
+Under this tilt the shifted driver is Brownian on the whole interval. For a solution of
+the real-measure Hull–White equation driven by it, `jyRealRate_drift` proves the nominal
+drift adjustment `−ρ_{rI}σ_rσ_I` simultaneously at every time, almost surely.
+The theorem assumes the real-measure equation and its drift integrability.
