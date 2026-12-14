@@ -803,8 +803,9 @@ the granularity limit `Var[L_m] → Var[p(F)]` as `m → ∞`
 are about the model's threshold, whatever `π` encodes. Not proved: the Vasicek (2002) large-pool
 limiting density itself (that is the substrate's `tendsto_oneFactorLossFraction_ae` route), the
 third and higher moments of `L_m`, and percentiles of the finite-pool law (van der Burgt's
-§4). The printed equations of Vasicek (2002) were not consulted; the mixture form was verified
-against the van der Burgt preprint (2026), his eq. (4) and (9).
+§4). The printed equations of Vasicek (2002) were not consulted; the mixture form was
+verified against the van der Burgt preprint (2026) — his eq. (4) prints it as the pre-limit
+expression under the `lim`, the closed form being the large-pool limit — and his eq. (9).
 ### Merton calibration: unique recovery and derived equity volatility (2026-12-10)
 
 Two `full` entries extend the existing Merton market and calibration reduction.

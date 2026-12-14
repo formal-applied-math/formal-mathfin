@@ -29,9 +29,9 @@ about a portfolio of any fixed size `m`:
   the portfolio grows (`tendsto_variance_oneFactorLossFraction`).
 
 Both statements rest on the Bernoulli-mixture representation of the model
-(`oneFactor_bernoulliMixture`) and on the moment formula for joint default probabilities
-(`measureReal_iInter_default_eq_integral_pow`); the general-mixture lemmas behind them are
-private.
+(`oneFactor_bernoulliMixture`). The variance decomposition also uses the moment formula for
+joint default probabilities (`measureReal_iInter_default_eq_integral_pow`); the general-mixture
+arguments behind the two statements are proved inside their proofs, as in-proof facts.
 
 ## Main results
 
@@ -53,7 +53,8 @@ private.
   distribution of a finite homogeneous credit portfolio; extending the Vasicek
   distribution*][VanDerBurgt2026], §2–3: the model in the parametrization used here (his
   eq. (1) and (3), which is `oneFactorPD`), the binomial-with-conditional-probability law
-  integrated over the factor (his eq. (4)), and the second moment of the finite portfolio with
+  integrated over the factor (printed as the middle expression under the `lim` of his eq. (4),
+  whose closed form is the large-pool limit), and the second moment of the finite portfolio with
   its decomposition (his eq. (9)).
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 25: the number of defaults
   among `n` names given the factor follows a binomial law (his eq. 25.5; the slide text carries
@@ -73,12 +74,6 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
-
-/-! ### The number of defaults of a Bernoulli mixture -/
-
-
-
-/-! ### Independence of a family restricted to `Fin m` -/
 
 /-! ### The finite-pool law -/
 
@@ -402,7 +397,6 @@ theorem variance_oneFactorLossFraction_eq_add {π ρ : ℝ} {F : Ω → ℝ} {ε
     have hnR : (n : ℝ) ≠ 0 := by
       rw [hn]
       exact Nat.cast_ne_zero.mpr (ne_of_gt Fintype.card_pos)
-    -- the loss fraction of the representative family
     set D : ι → Ω → ℝ := fun i ω ↦ ({y | g i y ≤ Q' y}).indicator (1 : Ω → ℝ) ω with hD
     have hDm (i : ι) : Measurable (D i) := measurable_const.indicator
       (measurableSet_le (hgmeas i) hQ'm)
@@ -416,7 +410,6 @@ theorem variance_oneFactorLossFraction_eq_add {π ρ : ℝ} {F : Ω → ℝ} {ε
         Filter.Eventually.of_forall fun ω ↦ by
           simp only [hD, indicator_apply, Pi.one_apply, Real.norm_eq_abs]
           split_ifs <;> simp
-    -- moments of a default indicator
     have hQU' : Q' ⟂ᵢ[P] fun ω i ↦ g i ω := hmix'.2.2.2.2
     have hseti (i : ι) : {y | g i y ≤ Q' y}
         = ⋂ x ∈ ({i} : Finset ι), {ω | g x ω ≤ Q' ω} :=
@@ -440,7 +433,6 @@ theorem variance_oneFactorLossFraction_eq_add {π ρ : ℝ} {F : Ω → ℝ} {ε
           (measurableSet_le (hgmeas i) hQ'm) (measurableSet_le (hgmeas j) hQ'm)), hsetij,
         measureReal_iInter_default_eq_integral_pow hQ'm.aemeasurable hQ01' hgU hgUind hQU' {i, j}]
       simp [Finset.card_pair hij]
-    -- moments of the unnormalized sum
     have hEsum : P[∑ i ∈ Finset.univ, D i] = (n : ℝ) * P[Q'] := by
       rw [esum Finset.univ (fun i ↦ D i) fun i _ ↦ hDint i,
         Finset.sum_congr rfl fun i _ ↦ hED i, Finset.sum_const, nsmul_eq_mul,
@@ -487,7 +479,6 @@ theorem variance_oneFactorLossFraction_eq_add {π ρ : ℝ} {F : Ω → ℝ} {ε
       rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, hn]
       rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
       ring
-    -- the loss fraction and its variance
     set L : Ω → ℝ := fun ω ↦ (n : ℝ)⁻¹ * ∑ i ∈ Finset.univ, D i ω with hL
     have hLf : (fun ω ↦ (Fintype.card ι : ℝ)⁻¹ * ∑ i ∈ Finset.univ,
         (Iic (Q ω)).indicator 1 (U i ω)) =ᵐ[P] L := by
@@ -558,7 +549,6 @@ theorem variance_oneFactorLossFraction_eq_add {π ρ : ℝ} {F : Ω → ℝ} {ε
     hF (fun i ↦ hε (i : ℕ))
       (hεind.precomp (g := fun i : Fin m ↦ (i : ℕ)) Fin.val_injective)
     (indepFun_finRestrict hF.aemeasurable (fun i ↦ (hε (i : ℕ)).aemeasurable) hFε m)
-  -- the loss fraction is the mixture's loss fraction, pointwise
   have hX : ∀ ω : Ω, oneFactorLossFraction π ρ F ε m ω =
       (Fintype.card (Fin m) : ℝ)⁻¹ * ∑ i ∈ (Finset.univ : Finset (Fin m)),
         (Iic (oneFactorPD π ρ (F ω))).indicator (1 : ℝ → ℝ) (Phi (ε (i : ℕ) ω)) := by
@@ -581,7 +571,6 @@ theorem variance_oneFactorLossFraction_eq_add {π ρ : ℝ} {F : Ω → ℝ} {ε
         (1 : ℝ → ℝ) (Phi (ε i ω))), Fintype.card_fin]
   rw [variance_congr (Filter.Eventually.of_forall hX), varDecomp hQ hQ01 hU hUind hQU,
     Fintype.card_fin]
-  -- the granularity numerator is the expectation of p (1 - p)
   have hQint : Integrable (fun ω ↦ oneFactorPD π ρ (F ω)) P :=
     .of_bound hQ.aestronglyMeasurable 1 <| by
       filter_upwards [hQ01] with ω hω

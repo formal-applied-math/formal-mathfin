@@ -11,11 +11,11 @@ public import Mathlib.Algebra.Order.Star.Real
 /-!
 # Independence of a function family survives reindexing
 
-An independent family indexed by a type stays independent after the family is reindexed
-along an injection: knowing the values on a subset of the indices adds no information about
-the other coordinates. The statement used in applications is the restriction of an
-independent `ℕ`-indexed family to its first `m` indices, which is the reindexing along
-`Fin.val`.
+Independence of a function from a family survives dropping coordinates from the family's
+index: if `F` is independent of an `ℕ`-indexed family `ε`, it stays independent of the family
+seen on its first `m` indices only. Mathlib's reindexing lemma `iIndepFun.precomp` covers
+families of functions; this module carries the two-block statement (`F ⟂ᵢ ε`) that form,
+with the measurable-representative bridging it needs.
 
 ## Main results
 
