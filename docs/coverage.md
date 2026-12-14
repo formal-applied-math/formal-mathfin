@@ -111,7 +111,7 @@ Dividing by the positive standard deviations gives the correlation bounds of eq.
 parameter r the covariance is exp((s1^2 + s2^2 + 2 r s1 s2)/2) - exp((s1^2 + s2^2)/2)
 (`cov_exp_pair_bivariateNormalLaw`, through `map_linear_bivariateNormalLaw`) and the Pearson
 correlation is (exp(r s1 s2) - 1)/sqrt((exp(s1^2) - 1)(exp(s2^2) - 1))
-(`corr_lognormal_gaussianCoupling`, eq. 18.4), which is in general not r (equal only at
+(`corr_lognormal_gaussianCoupling`, eq. 18.4), which is in general not r (they agree at
 r = 0) - the coupling parameter and the
 Pearson correlation of the lognormals it produces are different numbers.
 

@@ -26,9 +26,9 @@ and the Gaussian coupling of parameter $r$ realizes
 $$\mathrm{Corr}(X, Y) =
 \frac{e^{r\,\sigma_1\sigma_2} - 1}{\sqrt{(e^{\sigma_1^2} - 1)(e^{\sigma_2^2} - 1)}},$$
 
-which is in general not $r$ (it equals $r$ only at $r = 0$, the independence coupling): the
-parameter of the Gaussian coupling and the Pearson correlation of the two lognormals it
-produces are different numbers, and the gap grows with the volatilities.
+which is in general not $r$: the parameter of the Gaussian coupling and the Pearson
+correlation of the two lognormals it produces are different numbers (they agree at $r = 0$),
+and the gap grows with the volatilities.
 
 The proof follows the printed argument. The marginals fix every moment of $(X, Y)$ except
 $E[XY]$, so the correlation is monotone in it, and the extremes of $E[XY]$ over couplings with
@@ -237,7 +237,7 @@ noncomputable abbrev countermonotoneStdNormalPair : Measure (ℝ × ℝ) :=
   (gaussianReal 0 1).map (fun z : ℝ ↦ (z, -z))
 
 /-- The comonotone pair's first margin is the standard normal. -/
-private lemma comonotonePair_map_fst :
+lemma comonotonePair_map_fst :
     comonotoneStdNormalPair.map Prod.fst = gaussianReal 0 1 := by
   have hunfold : comonotoneStdNormalPair = (gaussianReal 0 1).map (fun z : ℝ ↦ (z, z)) := rfl
   rw [hunfold]
@@ -245,7 +245,7 @@ private lemma comonotonePair_map_fst :
   rw [Measure.map_map (by fun_prop) (by fun_prop), hid, Measure.map_id]
 
 /-- The comonotone pair's second margin is the standard normal. -/
-private lemma comonotonePair_map_snd :
+lemma comonotonePair_map_snd :
     comonotoneStdNormalPair.map Prod.snd = gaussianReal 0 1 := by
   have hunfold : comonotoneStdNormalPair = (gaussianReal 0 1).map (fun z : ℝ ↦ (z, z)) := rfl
   rw [hunfold]
@@ -253,7 +253,7 @@ private lemma comonotonePair_map_snd :
   rw [Measure.map_map (by fun_prop) (by fun_prop), hid, Measure.map_id]
 
 /-- The countermonotone pair's first margin is the standard normal. -/
-private lemma countermonotonePair_map_fst :
+lemma countermonotonePair_map_fst :
     countermonotoneStdNormalPair.map Prod.fst = gaussianReal 0 1 := by
   have hunfold : countermonotoneStdNormalPair = (gaussianReal 0 1).map (fun z : ℝ ↦ (z, -z)) := rfl
   rw [hunfold]
@@ -262,7 +262,7 @@ private lemma countermonotonePair_map_fst :
 
 /-- The countermonotone pair's second margin is the standard normal: the law of `-Z` for
 standard-normal `Z` is the standard normal itself. -/
-private lemma countermonotonePair_map_snd :
+lemma countermonotonePair_map_snd :
     countermonotoneStdNormalPair.map Prod.snd = gaussianReal 0 1 := by
   have hunfold : countermonotoneStdNormalPair = (gaussianReal 0 1).map (fun z : ℝ ↦ (z, -z)) := rfl
   rw [hunfold]
@@ -271,7 +271,7 @@ private lemma countermonotonePair_map_snd :
 
 /-- Joint distribution function of the comonotone pair: the upper Fréchet–Hoeffding bound
 $\min(\Phi(c), \Phi(d))$, exactly. -/
-private lemma comonotonePair_real_Iic_prod (c d : ℝ) :
+lemma comonotonePair_real_Iic_prod (c d : ℝ) :
     comonotoneStdNormalPair.real (Set.Iic c ×ˢ Set.Iic d)
       = min ((gaussianReal 0 1).real (Set.Iic c)) ((gaussianReal 0 1).real (Set.Iic d)) := by
   have hunfold : comonotoneStdNormalPair = (gaussianReal 0 1).map (fun z : ℝ ↦ (z, z)) := rfl
@@ -287,7 +287,7 @@ private lemma comonotonePair_real_Iic_prod (c d : ℝ) :
 /-- Joint distribution function of the countermonotone pair: the lower Fréchet–Hoeffding bound
 $\max(\Phi(c) + \Phi(d) - 1, 0)$, exactly. The proof uses that the standard normal puts no mass
 on singletons and that $\Phi$ is nondecreasing (`Phi_neg`). -/
-private lemma countermonotonePair_real_Iic_prod (c d : ℝ) :
+lemma countermonotonePair_real_Iic_prod (c d : ℝ) :
     countermonotoneStdNormalPair.real (Set.Iic c ×ˢ Set.Iic d)
       = max ((gaussianReal 0 1).real (Set.Iic c) + (gaussianReal 0 1).real (Set.Iic d) - 1) 0 := by
   have hunfold : countermonotoneStdNormalPair = (gaussianReal 0 1).map (fun z : ℝ ↦ (z, -z)) := rfl
@@ -337,7 +337,7 @@ private lemma countermonotonePair_real_Iic_prod (c d : ℝ) :
 /-- Covariance of the exponential pair under the comonotone pair: the printed upper extreme
 $e^{(\sigma_1+\sigma_2)^2/2} - e^{(\sigma_1^2+\sigma_2^2)/2}$ (Bagaria, Thm 18.2, the
 $Z_2 = Z_1$ computation). -/
-private lemma cov_exp_pair_comonotonePair (σ₁ σ₂ : ℝ) :
+lemma cov_exp_pair_comonotonePair (σ₁ σ₂ : ℝ) :
     cov[fun q : ℝ × ℝ ↦ Real.exp (σ₁ * q.1), fun q : ℝ × ℝ ↦ Real.exp (σ₂ * q.2);
         comonotoneStdNormalPair]
       = Real.exp ((σ₁ + σ₂) ^ 2 / 2) - Real.exp ((σ₁ ^ 2 + σ₂ ^ 2) / 2) := by
@@ -366,7 +366,7 @@ private lemma cov_exp_pair_comonotonePair (σ₁ σ₂ : ℝ) :
 /-- Covariance of the exponential pair under the countermonotone pair: the printed lower
 extreme $e^{(\sigma_1-\sigma_2)^2/2} - e^{(\sigma_1^2+\sigma_2^2)/2}$ (the $Z_2 = -Z_1$
 computation). -/
-private lemma cov_exp_pair_countermonotonePair (σ₁ σ₂ : ℝ) :
+lemma cov_exp_pair_countermonotonePair (σ₁ σ₂ : ℝ) :
     cov[fun q : ℝ × ℝ ↦ Real.exp (σ₁ * q.1), fun q : ℝ × ℝ ↦ Real.exp (σ₂ * q.2);
         countermonotoneStdNormalPair]
       = Real.exp ((σ₁ - σ₂) ^ 2 / 2) - Real.exp ((σ₁ ^ 2 + σ₂ ^ 2) / 2) := by
@@ -722,7 +722,7 @@ theorem corr_exp_stdNormalPair_bounds {P : Measure (ℝ × ℝ)} [IsProbabilityM
 $e^{(\sigma_1^2 + \sigma_2^2 + 2r\sigma_1\sigma_2)/2} - e^{(\sigma_1^2+\sigma_2^2)/2}$
 (Bagaria, Thm 18.2, the Gaussian-copula computation). The product is driven by the linear
 functional $\sigma_1 q_1 + \sigma_2 q_2 \sim N(0, \sigma_1^2 + 2r\sigma_1\sigma_2 + \sigma_2^2)$. -/
-private lemma cov_exp_pair_bivariateNormalLaw {r σ₁ σ₂ : ℝ} (hr : r ^ 2 ≤ 1) :
+lemma cov_exp_pair_bivariateNormalLaw {r σ₁ σ₂ : ℝ} (hr : r ^ 2 ≤ 1) :
     cov[fun q : ℝ × ℝ ↦ Real.exp (σ₁ * q.1), fun q : ℝ × ℝ ↦ Real.exp (σ₂ * q.2);
         bivariateNormalLaw r]
       = Real.exp ((σ₁ ^ 2 + 2 * σ₁ * σ₂ * r + σ₂ ^ 2) / 2) - Real.exp ((σ₁ ^ 2 + σ₂ ^ 2) / 2) := by
@@ -762,7 +762,7 @@ private lemma cov_exp_pair_bivariateNormalLaw {r σ₁ σ₂ : ℝ} (hr : r ^ 2 
 /-- **The Gaussian coupling's Pearson correlation** (Bagaria, eq. (18.4)): under the Gaussian
 coupling of parameter `r`, the Pearson correlation of the two lognormals is
 $(e^{r\sigma_1\sigma_2} - 1)/\sqrt{(e^{\sigma_1^2}-1)(e^{\sigma_2^2}-1)}$, which is in
-general not `r` (it equals `r` only at `r = 0`, the independence coupling). -/
+general not `r` (they agree at `r = 0`, where the coupling is independence). -/
 theorem corr_lognormal_gaussianCoupling {r σ₁ σ₂ : ℝ} (hr : r ^ 2 ≤ 1) (hσ₁ : σ₁ ≠ 0)
     (hσ₂ : σ₂ ≠ 0) :
     cov[fun q : ℝ × ℝ ↦ Real.exp (σ₁ * q.1), fun q : ℝ × ℝ ↦ Real.exp (σ₂ * q.2);

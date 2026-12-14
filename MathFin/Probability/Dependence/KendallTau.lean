@@ -109,7 +109,10 @@ lemma measurable_measureReal_Iic {μ : Measure (Fin 2 → ℝ)} [IsProbabilityMe
 
 /-- **Kendall's tau** of a bivariate copula: `4 ∫ C(u) dC(u) − 1`, where `C(u)` is the copula's
 own distribution function. For a random pair with continuous margins this is the copula form of
-Kendall's tau (Nelsen, §5.1), which depends only on the copula, not on the margins. -/
+Kendall's tau (Nelsen, §5.1), which depends only on the copula, not on the margins. The
+definition is total on every measure: for an argument that is not a probability measure the
+value is junk (a scaling leaves the integral's shape but rescales the value), and only the
+copula instances below carry the reading. -/
 noncomputable def kendallTau (C : Measure (Fin 2 → ℝ)) : ℝ :=
   4 * ∫ v, C.real (Iic v) ∂C - 1
 
