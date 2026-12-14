@@ -1217,9 +1217,11 @@ graph TD
   americanPutDiscountedSupermartingale --> americanPutOptimalExercise
   americanPutSpotConvexity --> americanPutOptimalExercise
   bermudanApproximation --> americanPutOptimalExercise
+  brownianFamily --> batesTerminalCf
   brownianMotion --> batesTerminalCf
   commonFiltrationItoIntegral --> batesTerminalCf
   hestonCf --> batesTerminalCf
+  isometryExtension --> batesTerminalCf
   jumpDiffusionLaw --> batesTerminalCf
   brownianMotion --> blackCoxDefault
   gbm --> blackCoxDefault
