@@ -4385,6 +4385,7 @@ Classical.choice, Quot.sound] -/
 /-- info: 'MathFin.corr_lognormal_gaussianCoupling' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.corr_lognormal_gaussianCoupling
+
 /-- info: 'MathFin.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -26,8 +26,9 @@ and the Gaussian coupling of parameter $r$ realizes
 $$\mathrm{Corr}(X, Y) =
 \frac{e^{r\,\sigma_1\sigma_2} - 1}{\sqrt{(e^{\sigma_1^2} - 1)(e^{\sigma_2^2} - 1)}},$$
 
-which is not $r$: the parameter of the Gaussian coupling and the Pearson correlation of the two
-lognormals it produces are different numbers, and the gap grows with the volatilities.
+which is in general not $r$ (it equals $r$ only at $r = 0$, the independence coupling): the
+parameter of the Gaussian coupling and the Pearson correlation of the two lognormals it
+produces are different numbers, and the gap grows with the volatilities.
 
 The proof follows the printed argument. The marginals fix every moment of $(X, Y)$ except
 $E[XY]$, so the correlation is monotone in it, and the extremes of $E[XY]$ over couplings with
@@ -689,8 +690,7 @@ theorem corr_exp_stdNormalPair_bounds {P : Measure (ℝ × ℝ)} [IsProbabilityM
   have hS : 0 < Real.sqrt ((Real.exp (σ₁ ^ 2) - 1) * (Real.exp (σ₂ ^ 2) - 1)) :=
     Real.sqrt_pos.2 (mul_pos hgt1₁ hgt1₂)
   constructor
-  ·
-    have hshift : (σ₁ - σ₂) ^ 2 / 2 = (σ₁ ^ 2 + σ₂ ^ 2) / 2 + -(σ₁ * σ₂) := by ring
+  · have hshift : (σ₁ - σ₂) ^ 2 / 2 = (σ₁ ^ 2 + σ₂ ^ 2) / 2 + -(σ₁ * σ₂) := by ring
     have headd : Real.exp ((σ₁ - σ₂) ^ 2 / 2)
         = Real.exp ((σ₁ ^ 2 + σ₂ ^ 2) / 2) * Real.exp (-(σ₁ * σ₂)) := by
       rw [hshift, Real.exp_add]
@@ -702,8 +702,7 @@ theorem corr_exp_stdNormalPair_bounds {P : Measure (ℝ × ℝ)} [IsProbabilityM
     rw [div_le_div_iff₀ hS hDpos, hD]
     refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right hb2 (Real.sqrt_nonneg _))
     ring
-  ·
-    have hshift : (σ₁ + σ₂) ^ 2 / 2 = (σ₁ ^ 2 + σ₂ ^ 2) / 2 + σ₁ * σ₂ := by ring
+  · have hshift : (σ₁ + σ₂) ^ 2 / 2 = (σ₁ ^ 2 + σ₂ ^ 2) / 2 + σ₁ * σ₂ := by ring
     have headd : Real.exp ((σ₁ + σ₂) ^ 2 / 2)
         = Real.exp ((σ₁ ^ 2 + σ₂ ^ 2) / 2) * Real.exp (σ₁ * σ₂) := by
       rw [hshift, Real.exp_add]
@@ -762,7 +761,8 @@ private lemma cov_exp_pair_bivariateNormalLaw {r σ₁ σ₂ : ℝ} (hr : r ^ 2 
 
 /-- **The Gaussian coupling's Pearson correlation** (Bagaria, eq. (18.4)): under the Gaussian
 coupling of parameter `r`, the Pearson correlation of the two lognormals is
-$(e^{r\sigma_1\sigma_2} - 1)/\sqrt{(e^{\sigma_1^2}-1)(e^{\sigma_2^2}-1)}$, which is not `r`. -/
+$(e^{r\sigma_1\sigma_2} - 1)/\sqrt{(e^{\sigma_1^2}-1)(e^{\sigma_2^2}-1)}$, which is in
+general not `r` (it equals `r` only at `r = 0`, the independence coupling). -/
 theorem corr_lognormal_gaussianCoupling {r σ₁ σ₂ : ℝ} (hr : r ^ 2 ≤ 1) (hσ₁ : σ₁ ≠ 0)
     (hσ₂ : σ₂ ≠ 0) :
     cov[fun q : ℝ × ℝ ↦ Real.exp (σ₁ * q.1), fun q : ℝ × ℝ ↦ Real.exp (σ₂ * q.2);

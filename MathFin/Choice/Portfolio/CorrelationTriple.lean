@@ -29,8 +29,8 @@ load-bearing: with all three entries equal to $2$ the determinant condition hold
 ($5 \ge 0$) while the quadratic form fails on the weight $(1, -1, 0)$
 (`exists_det_condition_not_posSemidef`), because a two-variable principal block already fails.
 And the constraint binds real returns: since a covariance matrix of square-integrable returns
-is positive semidefinite (`posSemidef_covariance`), three returns whose correlation matrix is
-the correlation triple always satisfy the determinant condition
+is positive semidefinite (`posSemidef_covariance`), three returns whose covariance matrix is
+the correlation triple (the variances are then one) always satisfy the determinant condition
 (`det_condition_of_covariance_eq_correlationTriple`) — no joint law of three real variables
 carries the triple $(2, 2, 2)$, or any triple failing either clause.
 
@@ -250,9 +250,9 @@ theorem exists_det_condition_not_posSemidef :
   linarith
 
 /-- **The attainability constraint on real returns** (the sentence after Bagaria's eq.
-(18.11)): three returns whose correlation matrix is the correlation triple satisfy the
-determinant condition. The covariance matrix of square-integrable returns is positive
-semidefinite (`posSemidef_covariance`), that forces the two ranges
+(18.11)): three square-integrable returns whose covariance matrix is the correlation triple -
+the variances are then one - satisfy the determinant condition. The covariance matrix of
+returns is positive semidefinite (`posSemidef_covariance`), that forces the two ranges
 (`abs_le_of_posSemidef_correlationTriple`), and the determinant condition follows
 (`posSemidef_correlationTriple_iff`). -/
 theorem det_condition_of_covariance_eq_correlationTriple {Ω : Type*} {mΩ : MeasurableSpace Ω}

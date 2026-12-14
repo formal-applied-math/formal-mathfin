@@ -81,8 +81,8 @@ and |r23| <= 1 (`posSemidef_correlationTriple_iff`; the determinant itself is th
 (`abs_le_of_posSemidef_correlationTriple`), and the determinant condition alone does not make
 the quadratic form nonnegative - the triple (2, 2, 2) satisfies it with weight (1, -1, 0)
 giving -2 (`exists_det_condition_not_posSemidef`). And the constraint binds real returns:
-three square-integrable returns whose correlation matrix is the correlation triple always
-satisfy the determinant condition
+three square-integrable returns whose covariance matrix is the correlation triple (the
+variances are then one) always satisfy the determinant condition
 (`det_condition_of_covariance_eq_correlationTriple`, through the library's
 `posSemidef_covariance`). The equicorrelated case was already
 `posSemidef_equicorrelationMatrix_iff`; this is the general three-asset criterion,
@@ -111,7 +111,8 @@ Dividing by the positive standard deviations gives the correlation bounds of eq.
 parameter r the covariance is exp((s1^2 + s2^2 + 2 r s1 s2)/2) - exp((s1^2 + s2^2)/2)
 (`cov_exp_pair_bivariateNormalLaw`, through `map_linear_bivariateNormalLaw`) and the Pearson
 correlation is (exp(r s1 s2) - 1)/sqrt((exp(s1^2) - 1)(exp(s2^2) - 1))
-(`corr_lognormal_gaussianCoupling`, eq. 18.4), which is not r - the coupling parameter and the
+(`corr_lognormal_gaussianCoupling`, eq. 18.4), which is in general not r (equal only at
+r = 0) - the coupling parameter and the
 Pearson correlation of the lognormals it produces are different numbers.
 
 Not proved: the identification of the two extreme couplings' copulas with the comonotone and
