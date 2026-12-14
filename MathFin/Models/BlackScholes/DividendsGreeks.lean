@@ -280,7 +280,8 @@ theorem monotone_bsPDiv_q {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0
 
 Each is `hasDerivAt_bsPDiv_q`'s route again: parity (`bsPDiv_eq_bsVDiv`) differentiates the
 put into the already-proved dividend-call Greek plus the derivative of the parity correction
-`−S e^{−qτ} + K e^{−rτ}`, closed by `Phi_add_Phi_neg` where the correction leaves a `1 − Φ`. -/
+`−S e^{−qτ} + K e^{−rτ}`; value goals that still carry a `Φ(±d_i')` close by `Phi_neg`
+and `ring`. -/
 
 /-- **Put delta**: `∂_S P_q = −e^{−qτ} Φ(−d₁')`, via parity and `hasDerivAt_bsVDiv_S`. -/
 lemma hasDerivAt_bsPDiv_S {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
@@ -300,35 +301,23 @@ lemma hasDerivAt_bsPDiv_S {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
   rw [Phi_neg]
   ring
 
-/-- The put delta formula's `S`-derivative: `d/dS [−e^{−qτ} Φ(−d₁'(S))] =
-e^{−qτ} ϕ(d₁')/(S σ √τ)` — the parity correction is linear in `S`, so the put gamma is the
-call gamma. -/
-private lemma hasDerivAt_bsPDiv_SS {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
-    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (fun s ↦ -(Real.exp (-(q * τ)) * Phi (-bsd1 s K (r - q) σ τ)))
-      (Real.exp (-(q * τ)) * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ)
-        / (S * σ * Real.sqrt τ)) S := by
-  have h_inner : HasDerivAt (fun s : ℝ ↦ -bsd1 s K (r - q) σ τ)
-      (-(1 / (S * σ * Real.sqrt τ))) S :=
-    (hasDerivAt_bsd1_S (r := r - q) hK hσ hτ hS).neg
-  have h_Phi := ((hasDerivAt_Phi (-(bsd1 S K (r - q) σ τ))).comp S h_inner)
-  have h_pos := h_Phi.const_mul (Real.exp (-(q * τ)))
-  convert h_pos.neg using 1
-  · rfl
-  · rw [gaussianPDFReal_zero_one_neg]
-    ring
-
-/-- **Put gamma**: `∂²_S P_q = e^{−qτ} ϕ(d₁')/(S σ √τ)`, for the price itself: the delta
-`−e^{−qτ} Φ(−d₁')` is `∂P_q/∂S` on all of `S > 0` (`hasDerivAt_bsPDiv_S`), and its derivative
-is the gamma formula (`hasDerivAt_bsPDiv_SS`). -/
+/-- **Put gamma**: `∂²_S P_q = e^{−qτ} ϕ(d₁')/(S σ √τ)` — the dividend-call gamma
+(`hasDerivAt_deriv_bsVDiv_S`): near `S > 0` the put's `S`-derivative is the dividend call's
+`S`-derivative minus the constant `e^{−qτ}`, the parity correction `−S e^{−qτ} + K e^{−rτ}`
+being affine in `S` (`hasDerivAt_bsPDiv_S`, `hasDerivAt_bsVDiv_S`). -/
 theorem hasDerivAt_deriv_bsPDiv_S {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
     HasDerivAt (deriv fun s ↦ bsPDiv K r q σ s τ)
       (Real.exp (-(q * τ)) * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ)
-        / (S * σ * Real.sqrt τ)) S :=
-  hasDerivAt_deriv_of_eventually
-    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_bsPDiv_S hK hσ hs hτ)
-    (hasDerivAt_bsPDiv_SS hK hσ hS hτ)
+        / (S * σ * Real.sqrt τ)) S := by
+  have hf : ∀ᶠ y in nhds S, HasDerivAt (fun s ↦ bsPDiv K r q σ s τ)
+      (deriv (fun s ↦ bsVDiv K r q σ s τ) y - Real.exp (-(q * τ))) y :=
+    (eventually_gt_nhds hS).mono fun y hy ↦
+      (hasDerivAt_bsPDiv_S hK hσ hy hτ).congr_deriv (by
+        rw [(hasDerivAt_bsVDiv_S (r := r) (q := q) hK hσ hy hτ).deriv, Phi_neg]
+        ring)
+  exact hasDerivAt_deriv_of_eventually hf
+    ((hasDerivAt_deriv_bsVDiv_S hK hσ hS hτ).sub_const (Real.exp (-(q * τ))))
 
 /-- **Put vega**: `∂_σ P_q = e^{−qτ} S ϕ(d₁') √τ` — the call vega: neither parity correction
 involves `σ`. -/

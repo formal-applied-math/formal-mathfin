@@ -58,6 +58,7 @@ private lemma tendsto_bsd_S_atTop {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     Tendsto (fun S : ℝ ↦ bsd1 S K r σ τ) atTop atTop ∧
       Tendsto (fun S : ℝ ↦ bsd2 S K r σ τ) atTop atTop := by
   have hστ : 0 < σ * Real.sqrt τ := mul_pos hσ (Real.sqrt_pos.mpr hτ)
+  -- `c - |c| ≤ c` whatever the sign of the drift term `c`, so one bound serves `d₁` and `d₂`
   have hmap (c : ℝ) : Tendsto (fun S : ℝ ↦ Real.log (Real.exp (c - |c|) / K * S)) atTop atTop :=
     Real.tendsto_log_atTop.comp
       ((tendsto_const_mul_atTop_of_pos (div_pos (Real.exp_pos _) hK)).mpr tendsto_id)
@@ -94,6 +95,7 @@ private lemma tendsto_bsd_S_atBot {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
   have hστ : 0 < σ * Real.sqrt τ := mul_pos hσ (Real.sqrt_pos.mpr hτ)
   have hpos : ∀ᶠ S in 𝓝[>] (0 : ℝ), 0 < S :=
     eventually_mem_nhdsWithin.mono fun S hS ↦ Set.mem_Ioi.mp hS
+  -- `|c| ≥ c` whatever the sign of the drift term `c`, so one bound serves `d₁` and `d₂`
   have hmap (c : ℝ) : Tendsto (fun S : ℝ ↦ Real.log (Real.exp |c| / K * S)
         / (σ * Real.sqrt τ)) (𝓝[>] (0 : ℝ)) atBot := by
     have hbase : Tendsto (fun S : ℝ ↦ Real.exp |c| / K * S) (𝓝[>] (0 : ℝ)) (𝓝 (0 : ℝ)) := by
