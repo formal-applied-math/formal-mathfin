@@ -69,7 +69,7 @@ theorem isEMM_discountedGains_iff {P Q : Measure Ω} {F : Filtration ℕ m}
       StronglyMeasurable[F t] (discountedPayments r CF t) ∧
         Integrable (discountedPayments r CF t) Q := by
     induction t with
-    | zero => simp [discountedPayments]
+    | zero => simp [discountedPayments, stronglyMeasurable_zero]
     | succ t ih =>
       obtain ⟨hm, hi⟩ := ih (Nat.le_of_succ_le ht)
       rw [discountedPayments, Finset.sum_Ioc_succ_top (Nat.zero_le t)]
@@ -90,7 +90,8 @@ theorem isEMM_discountedGains_iff {P Q : Measure Ω} {F : Filtration ℕ m}
       (1+r t) • V t =ᵐ[Q] Q[CF (t+1) + V (t+1) | F t] := by
     have hB := discountDenom_ne_zero (t := 0) (s := t)
       (fun i hi => (hr i hi).ne') ht.le
-    have hpay := (hCF t ht).add (hV (t+1) ht)
+    have hpay : Integrable ((discountDenom r 0 (t+1))⁻¹ • (CF (t+1) + V (t+1))) Q :=
+      ((hCF t ht).add (hV (t+1) ht)).const_mul _
     have heq : discountedGains r CF V (t+1) =
         (discountDenom r 0 (t+1))⁻¹ • (CF (t+1) + V (t+1)) +
           discountedPayments r CF t := by
@@ -102,12 +103,12 @@ theorem isEMM_discountedGains_iff {P Q : Measure Ω} {F : Filtration ℕ m}
         (discountDenom r 0 (t+1))⁻¹ • Q[CF (t+1) + V (t+1) | F t] +
           discountedPayments r CF t := by
       rw [heq]
-      filter_upwards [condExp_add (hpay.const_mul ((discountDenom r 0 (t+1))⁻¹))
-        (hA t ht.le).2 (F t),
+      filter_upwards [condExp_add hpay (hA t ht.le).2 (F t),
         condExp_smul (discountDenom r 0 (t+1))⁻¹ (CF (t+1) + V (t+1)) (F t)
           (μ := Q)] with ω hadd hsmul
-      rw [hadd, Pi.add_apply, Pi.add_apply, hsmul,
-        condExp_of_stronglyMeasurable (F.le t) (hA t ht.le).1 (hA t ht.le).2]
+      rw [hadd]
+      simp only [Pi.add_apply]
+      rw [hsmul, condExp_of_stronglyMeasurable (F.le t) (hA t ht.le).1 (hA t ht.le).2]
     apply eventually_congr
     filter_upwards [hc] with ω hω
     rw [hω]
