@@ -21,7 +21,8 @@ On a finite state space with probability vector `p`, an agent with utility `u` a
 Two properties of the acceptance set follow from properties of `u`:
 
 * a **concave** `u` makes it **convex** (`acceptableUnderUtility_convex`): a mixture of two
-  acceptable positions is acceptable;
+  acceptable positions is acceptable, for positions that keep the wealth in the set where `u` is
+  concave (log utility, on positive wealth: `acceptableUnderUtility_log_convex`);
 * an **increasing** `u` makes it closed under adding nonnegative cash
   (`acceptableUnderUtility_monotone_translation`).
 
@@ -32,7 +33,8 @@ a *coherent* one. The acceptance set of a coherent risk measure is a cone
 (`IsCoherentRiskMeasure.cone`, `Risk/AcceptanceSet.lean`; a loss `L` is acceptable when
 the position `−L` is), and a risk-averse utility's acceptance set need not be one:
 `not_exists_isCoherentRiskMeasure_log_acceptance` exhibits a position that log utility accepts
-while rejecting three times that position, so no coherent risk measure has that acceptance set.
+while rejecting three times that position (both keep wealth positive, where log is a utility), so
+no coherent risk measure has that acceptance set.
 Neither the construction of `ρ` from the acceptance set nor its convexity is formalized here.
 
 The von Neumann–Morgenstern layer gives two more facts about acceptance:
@@ -55,12 +57,13 @@ on a fair coin at odds `2`: the fraction `1/4` has positive growth, the fraction
 
 ## Main results
 
-* `acceptableUnderUtility_convex`, `acceptableUnderUtility_monotone_translation`,
+* `acceptableUnderUtility_convex`, `acceptableUnderUtility_log_convex`,
+  `acceptableUnderUtility_monotone_translation`,
   `acceptableUnderUtility_zero`.
 * `acceptableUnderUtility_affine_iff`, `acceptableUnderUtility_mix`.
 * `acceptableUnderUtility_log_iff_kellyGrowth`.
 * `not_exists_isCoherentRiskMeasure_log_acceptance`: the log-utility acceptance set of the fair
-  coin is the acceptance set of no coherent risk measure.
+  coin, on positive wealth, is the acceptance set of no coherent risk measure.
 
 ## References
 
@@ -86,34 +89,52 @@ def acceptableUnderUtility {ι : Type*} (s : Finset ι) (p : ι → ℝ)
     (u : ℝ → ℝ) (W : ℝ) (X : ι → ℝ) : Prop :=
   u W ≤ expectedUtility s (fun i ↦ u (W + X i)) p
 
-/-- **Concave utility gives a convex acceptance set**: if `u` is concave and `X`, `Y` are
-acceptable, so is every convex combination `αX + (1 − α)Y`.
+/-- **Concave utility gives a convex acceptance set**: if `u` is concave on a set `S` of wealth
+levels that holds the wealth of both positions in every state, and `X`, `Y` are acceptable, so is
+every convex combination `αX + (1 − α)Y`.
 
-Pointwise concavity gives `α u(W + X) + (1 − α) u(W + Y) ≤ u(W + αX + (1 − α)Y)` in every state.
-Taking expectations with `p ≥ 0` and using `u(W) ≤ E[u(W + X)]`, `u(W) ≤ E[u(W + Y)]` gives the
-claim. A convex acceptance set is the acceptance set of a convex risk measure (not formalized
-here); it need not be the acceptance set of a coherent one
+Concavity on `S` gives `α u(W + X) + (1 − α) u(W + Y) ≤ u(W + αX + (1 − α)Y)` in every state,
+whose wealth is again in `S`. Taking expectations with `p ≥ 0` and using `u(W) ≤ E[u(W + X)]`,
+`u(W) ≤ E[u(W + Y)]` gives the claim. The set `S` is the domain of the utility: log utility is
+concave on positive wealth only (`acceptableUnderUtility_log_convex`), and a position that leaves
+no positive wealth is outside its acceptance theory. A convex acceptance set is the acceptance set
+of a convex risk measure (not formalized here); it need not be the acceptance set of a coherent one
 (`not_exists_isCoherentRiskMeasure_log_acceptance`). -/
 theorem acceptableUnderUtility_convex
-    {ι : Type*} (s : Finset ι) (p : ι → ℝ) (u : ℝ → ℝ) (W : ℝ)
+    {ι : Type*} (s : Finset ι) (p : ι → ℝ) {S : Set ℝ} {u : ℝ → ℝ} (hu : ConcaveOn ℝ S u) (W : ℝ)
     (hp_nonneg : ∀ i ∈ s, 0 ≤ p i)
-    (h_concave : ∀ x y : ℝ, ∀ α : ℝ, 0 ≤ α → α ≤ 1 →
-      α * u x + (1 - α) * u y ≤ u (α * x + (1 - α) * y))
-    {X Y : ι → ℝ} {α : ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1)
+    {X Y : ι → ℝ} (hXS : ∀ i ∈ s, W + X i ∈ S) (hYS : ∀ i ∈ s, W + Y i ∈ S)
+    {α : ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1)
     (hX : acceptableUnderUtility s p u W X)
     (hY : acceptableUnderUtility s p u W Y) :
     acceptableUnderUtility s p u W (fun i ↦ α * X i + (1 - α) * Y i) := by
   simp only [acceptableUnderUtility, expectedUtility] at *
   have h_sum : ∑ i ∈ s, p i * (α * u (W + X i) + (1 - α) * u (W + Y i)) ≤
-      ∑ i ∈ s, p i * u (W + (α * X i + (1 - α) * Y i)) :=
-    Finset.sum_le_sum fun i hi ↦ mul_le_mul_of_nonneg_left
-      ((h_concave (W + X i) (W + Y i) α hα hα1).trans_eq (congrArg u (by ring))) (hp_nonneg i hi)
+      ∑ i ∈ s, p i * u (W + (α * X i + (1 - α) * Y i)) := by
+    refine Finset.sum_le_sum fun i hi ↦ mul_le_mul_of_nonneg_left ?_ (hp_nonneg i hi)
+    have h := hu.2 (hXS i hi) (hYS i hi) hα (sub_nonneg.2 hα1) (by ring)
+    simp only [smul_eq_mul] at h
+    exact h.trans_eq (congrArg u (by ring))
   have h_LHS : ∑ i ∈ s, p i * (α * u (W + X i) + (1 - α) * u (W + Y i)) =
       α * (∑ i ∈ s, p i * u (W + X i)) + (1 - α) * (∑ i ∈ s, p i * u (W + Y i)) := by
     rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ ↦ by ring
   rw [h_LHS] at h_sum
   linarith [mul_le_mul_of_nonneg_left hX hα, mul_le_mul_of_nonneg_left hY (sub_nonneg.2 hα1)]
+
+/-- **Log utility gives a convex acceptance set on positive wealth**: `Real.log` is concave on
+`(0, ∞)`, so a convex combination of two positions that are acceptable under log utility and keep
+wealth positive is acceptable. It is the instance of `acceptableUnderUtility_convex` at
+`S = (0, ∞)`. -/
+theorem acceptableUnderUtility_log_convex
+    {ι : Type*} (s : Finset ι) (p : ι → ℝ) (W : ℝ) (hp_nonneg : ∀ i ∈ s, 0 ≤ p i)
+    {X Y : ι → ℝ} (hXS : ∀ i ∈ s, 0 < W + X i) (hYS : ∀ i ∈ s, 0 < W + Y i)
+    {α : ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1)
+    (hX : acceptableUnderUtility s p Real.log W X)
+    (hY : acceptableUnderUtility s p Real.log W Y) :
+    acceptableUnderUtility s p Real.log W (fun i ↦ α * X i + (1 - α) * Y i) :=
+  acceptableUnderUtility_convex s p strictConcaveOn_log_Ioi.concaveOn W hp_nonneg hXS hYS hα hα1
+    hX hY
 
 /-- **Increasing utility: more cash stays acceptable**. If `u` is monotone and `X` is
 acceptable, then `X + c` is acceptable for every `c ≥ 0`: in every state
@@ -199,24 +220,30 @@ odds `2`, positive expected log-growth) and rejects `3X = (3/2, −3/4)` (fracti
 growth). A loss `L` is acceptable when the position `−L` is. The acceptance set `{L | ρ L ≤ 0}` of
 a coherent risk measure, for any finite measure on the two states, is closed under nonnegative
 scaling (`IsCoherentRiskMeasure.cone`), so it is not the set of losses of acceptable positions.
-Log utility is concave on positive wealth, and both positions keep wealth positive: risk aversion
-makes an acceptance set convex (`acceptableUnderUtility_convex`), not a cone. -/
+Log utility is concave on positive wealth (`acceptableUnderUtility_log_convex`), and the claim is
+made on the positive-wealth losses `L` (`0 < 1 + (−L) i` in each state) where it is a utility:
+both positions keep wealth positive. Risk aversion makes an acceptance set convex, not a cone. -/
 theorem not_exists_isCoherentRiskMeasure_log_acceptance :
     ¬∃ (P : MeasureTheory.Measure (Fin 2)) (_ : MeasureTheory.IsFiniteMeasure P)
         (ρ : (Fin 2 → ℝ) → ℝ),
       IsCoherentRiskMeasure P ρ ∧
-      ∀ L, ρ L ≤ 0 ↔ acceptableUnderUtility Finset.univ ![1 / 2, 1 / 2] Real.log 1 (-L) := by
+      ∀ L, (∀ i, 0 < 1 + (-L) i) →
+        (ρ L ≤ 0 ↔ acceptableUnderUtility Finset.univ ![1 / 2, 1 / 2] Real.log 1 (-L)) := by
   rintro ⟨P, _, ρ, hρ, hA⟩
   rw [show (![1 / 2, 1 / 2] : Fin 2 → ℝ) = ![1 / 2, 1 - 1 / 2] by norm_num] at hA
+  have hpos : ∀ i, 0 < 1 + (-(-(![1 / 4 * 2, -(1 / 4)] : Fin 2 → ℝ))) i := by
+    intro i; fin_cases i <;> norm_num
+  have hpos3 : ∀ i, 0 < 1 + (-((3 : ℝ) • -(![1 / 4 * 2, -(1 / 4)] : Fin 2 → ℝ))) i := by
+    intro i; fin_cases i <;> norm_num
   have hX : -(![1 / 4 * 2, -(1 / 4)] : Fin 2 → ℝ) ∈ {L : Fin 2 → ℝ | ρ L ≤ 0} :=
-    (hA _).2 (by
+    (hA _ hpos).2 (by
       rw [neg_neg]
       exact (acceptableUnderUtility_log_iff_kellyGrowth _ _ _).2
         kellyGrowth_half_two_quarter_pos.le)
   have h3X : ρ ((3 : ℝ) • -(![1 / 4 * 2, -(1 / 4)] : Fin 2 → ℝ)) ≤ 0 := hρ.cone hX (by norm_num)
   have hv : -((3 : ℝ) • -(![1 / 4 * 2, -(1 / 4)] : Fin 2 → ℝ)) = ![3 / 4 * 2, -(3 / 4)] := by
     norm_num
-  rw [hA, hv, acceptableUnderUtility_log_iff_kellyGrowth] at h3X
+  rw [hA _ hpos3, hv, acceptableUnderUtility_log_iff_kellyGrowth] at h3X
   exact absurd h3X (not_le.2 kellyGrowth_half_two_three_quarters_neg)
 
 end MathFin

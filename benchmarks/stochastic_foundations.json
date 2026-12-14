@@ -123,7 +123,7 @@
       "id": "mf-snell-optional-sampling",
       "name": "Optional Sampling for the Finite-Horizon Snell Envelope",
       "domain": "stopping_times",
-      "description": "For an adapted integrable reward Z, a horizon N, the Snell envelope U = snellEnvelope P 𝓕 univ Z N (U_i = max(Z_i, E[U_{i+1} | F_i])), and stopping times σ ≤ τ with τ ≤ N: E[Z_τ | F_σ] ≤ U_σ almost surely. That U_σ equals the supremum of these conditional expected rewards (attainment) is not stated here.",
+      "description": "For an adapted integrable reward Z, a horizon N, the Snell envelope U = snellEnvelope P 𝓕 univ Z N (U_i = max(Z_i, E[U_{i+1} | F_i])), and stopping times σ ≤ τ with τ ≤ N: E[Z_τ | F_σ] ≤ U_σ almost surely. That U_σ is attained is the separate entry mf-snell-conditional-attainment.",
       "code": {
         "lean": "import MathFin.Probability.Discrete.SnellDoobDecomposition\n\nopen MeasureTheory ProbabilityTheory MathFin\n\n/-- At a stopping time `σ`, the finite-horizon Snell envelope dominates the conditional\nexpected reward of every later stopping time `τ ≤ N`: `𝔼[Z_τ | 𝓕_σ] ≤ U_σ` a.s. Re-export of\n`condExp_stoppedValue_le_snellEnvelope`. -/\ntheorem snell_envelope_optional_sampling {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) {N : ℕ} {σ τ : Ω → ℕ∞}\n    (hσ : IsStoppingTime 𝓕 σ) (hτ : IsStoppingTime 𝓕 τ) (hστ : σ ≤ τ) (hτN : ∀ ω, τ ω ≤ N) :\n    P[stoppedValue Z τ | hσ.measurableSpace]\n      ≤ᵐ[P] stoppedValue (snellEnvelope P 𝓕 Set.univ Z N) σ :=\n  condExp_stoppedValue_le_snellEnvelope ha hi hσ hτ hστ hτN\n"
       },
@@ -138,7 +138,73 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.condExp_stoppedValue_le_snellEnvelope (MathFin/Probability/Discrete/SnellDoobDecomposition.lean). The optional sampling inequality for the submartingale −U (BrownianMotion's Submartingale.stoppedValue_min_ae_le_condExp_nat, at τ ⊓ σ = σ) gives E[U_τ | F_σ] ≤ U_σ; pathwise dominance Z_τ ≤ U_τ (snellEnvelope_dominates, τ ≤ N) and condExp_mono finish. SCOPE: the domination half of the Snell characterization at stopping times; attainment is proved elsewhere only at time 0 and in expectation (E[Z at the first contact time] = E[U_0]: snellContact_expected_payoff, snellContact_optimal) and is not part of this entry; conditional attainment at a stopping time σ is not proved."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.condExp_stoppedValue_le_snellEnvelope (MathFin/Probability/Discrete/SnellDoobDecomposition.lean). The optional sampling inequality for the submartingale −U (BrownianMotion's Submartingale.stoppedValue_min_ae_le_condExp_nat, at τ ⊓ σ = σ) gives E[U_τ | F_σ] ≤ U_σ; pathwise dominance Z_τ ≤ U_τ (snellEnvelope_dominates, τ ≤ N) and condExp_mono finish. SCOPE: the domination half of the Snell characterization at stopping times; attainment is proved elsewhere only at time 0 and in expectation (E[Z at the first contact time] = E[U_0]: snellContact_expected_payoff, snellContact_optimal) and is not part of this entry; conditional attainment at a stopping time σ is mf-snell-conditional-attainment."
+      }
+    },
+    {
+      "id": "mf-snell-optimal-stopping",
+      "name": "Snell's Theorem: Optimal Stopping in Finite Discrete Time",
+      "domain": "stopping_times",
+      "description": "For an adapted integrable reward Z on a filtered probability space with discrete time and a horizon N, the Snell envelope U = snellEnvelope P 𝓕 univ Z N (U_N = Z_N, U_n = max(Z_n, E[U_{n+1} | F_n])) is a supermartingale, lies a.s. below every supermartingale dominating Z up to N (so it is the smallest one), its expectation at 0 is the value sup E[Z_τ] over stopping rules with values in [0, N], and the first contact time attains that value. The value is stated over rules in StoppingRule with horizon N; the conditional version and the largest optimal time are separate entries.",
+      "code": {
+        "lean": "import MathFin.Probability.Discrete.DiscreteStoppingValue\n\nopen MeasureTheory ProbabilityTheory MathFin\n\n/-- **Snell's theorem (finite horizon).** The Snell envelope `U` of an adapted integrable reward `Z`\nis a supermartingale, it lies a.s. below every supermartingale that dominates `Z` up to the\nhorizon `N`, its expectation at `0` is the value of the optimal stopping problem, and the first\ncontact rule attains that value. Re-export of `snellEnvelope_optimalStopping`. -/\ntheorem snell_optimal_stopping {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :\n    Supermartingale (snellEnvelope P 𝓕 Set.univ Z N) 𝓕 P ∧\n      (∀ ⦃U : ℕ → Ω → ℝ⦄, Supermartingale U 𝓕 P → (∀ j ≤ N, Z j ≤ᵐ[P] U j) →\n        ∀ i ≤ N, snellEnvelope P 𝓕 Set.univ Z N i ≤ᵐ[P] U i) ∧\n      stoppingValue P 𝓕 Z N = ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P ∧\n      ∫ ω, Z ((snellRule (P := P) ha N).time ω) ω ∂P = stoppingValue P 𝓕 Z N :=\n  snellEnvelope_optimalStopping ha hi N\n"
+      },
+      "metadata": {
+        "chapter": 2,
+        "reference": "D. Lamberton and B. Lapeyre, Introduction to Stochastic Calculus Applied to Finance, 2nd ed., Chapman & Hall/CRC (2008), §2.2",
+        "citations": [
+          {
+            "key": "LambertonLapeyre2008",
+            "locator": "§2.2"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.snellEnvelope_optimalStopping (MathFin/Probability/Discrete/DiscreteStoppingValue.lean), assembled from snellEnvelope_supermartingale, the minimality of the envelope among dominating supermartingales, stoppingValue_eq_integral_snellEnvelope and snellContact_optimal. SCOPE: time set ℕ with a finite horizon N, the full exercise set (snellEnvelope with X = univ), real-valued integrable reward on a probability space; the value is the supremum of E[Z_τ] over StoppingRule 𝓕 N (stopping times bounded by N). The conditional statement at a stopping time and the largest optimal time are mf-snell-conditional-attainment and mf-snell-largest-optimal-time."
+      }
+    },
+    {
+      "id": "mf-snell-conditional-attainment",
+      "name": "Snell Envelope: Conditional Attainment at a Stopping Time",
+      "domain": "stopping_times",
+      "description": "For an adapted integrable reward Z, a horizon N and a stopping time σ ≤ N, the Snell envelope at σ dominates E[Z_ρ | F_σ] a.s. for every stopping time ρ with σ ≤ ρ ≤ N, and there is a stopping time τ with σ ≤ τ ≤ N, the first index at or after σ where the envelope meets the reward, with E[Z_τ | F_σ] = U_σ a.s. So U_σ is the almost-sure maximum, in particular the essential supremum, of the conditional expected rewards over stopping times in [σ, N].",
+      "code": {
+        "lean": "import MathFin.Probability.Discrete.SnellAttainment\n\nopen MeasureTheory ProbabilityTheory MathFin\n\n/-- **Conditional attainment of the Snell envelope.** At a stopping time `σ ≤ N`, the Snell\nenvelope dominates `𝔼[Z_ρ | 𝓕_σ]` for every stopping time `σ ≤ ρ ≤ N`, and equality holds almost\nsurely for some stopping time `τ` with `σ ≤ τ ≤ N`, the first contact after `σ`. Re-export of\n`exists_condExp_stoppedValue_eq_snellEnvelope`. -/\ntheorem snell_conditional_attainment {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) {N : ℕ} {σ : Ω → ℕ∞}\n    (hσ : IsStoppingTime 𝓕 σ) (hσN : ∀ ω, σ ω ≤ N) :\n    (∀ ρ : Ω → ℕ∞, IsStoppingTime 𝓕 ρ → σ ≤ ρ → (∀ ω, ρ ω ≤ N) →\n      P[stoppedValue Z ρ | hσ.measurableSpace] ≤ᵐ[P]\n        stoppedValue (snellEnvelope P 𝓕 Set.univ Z N) σ) ∧\n    ∃ τ : Ω → ℕ∞, IsStoppingTime 𝓕 τ ∧ σ ≤ τ ∧ (∀ ω, τ ω ≤ N) ∧\n      P[stoppedValue Z τ | hσ.measurableSpace] =ᵐ[P]\n        stoppedValue (snellEnvelope P 𝓕 Set.univ Z N) σ :=\n  exists_condExp_stoppedValue_eq_snellEnvelope ha hi hσ hσN\n"
+      },
+      "metadata": {
+        "chapter": 2,
+        "reference": "D. Lamberton and B. Lapeyre, Introduction to Stochastic Calculus Applied to Finance, 2nd ed., Chapman & Hall/CRC (2008), §2.2",
+        "citations": [
+          {
+            "key": "LambertonLapeyre2008",
+            "locator": "§2.2"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.exists_condExp_stoppedValue_eq_snellEnvelope (MathFin/Probability/Discrete/SnellAttainment.lean); the equality is condExp_stoppedValue_snellContactAfter. Proof: Doob decomposition U = M + A; the compensator A does not move across the continuation region (predictablePart_snellEnvelope_succ_of_lt), so A_τ = A_σ, which is F_σ-measurable; E[M_τ | F_σ] = M_σ by optional sampling for the martingale M (Martingale.stoppedValue_ae_eq_condExp_of_le); Z_τ = U_τ at the contact. The upper bound is condExp_stoppedValue_le_snellEnvelope. SCOPE: ℕ-indexed filtration, finite horizon N, full exercise set, stopping times valued in ℕ∞ and bounded by N; the maximiser is the explicit first contact snellContactAfter, which at σ = 0 is snellContact."
+      }
+    },
+    {
+      "id": "mf-snell-largest-optimal-time",
+      "name": "Snell Envelope: the Largest Optimal Stopping Time",
+      "domain": "stopping_times",
+      "description": "For an adapted integrable reward Z and a horizon N, with A the predictable part of the Doob decomposition of the Snell envelope U, the first index at which A decreases (N if none) is a stopping time bounded by N whose expected reward equals E[U_0], the value of the optimal stopping problem, and every stopping time τ ≤ N with E[Z_τ] = E[U_0] satisfies τ ≤ that index almost surely. The first contact time is the smallest optimal time (snellContact_optimal) and this is the largest.",
+      "code": {
+        "lean": "import MathFin.Probability.Discrete.SnellAttainment\n\nopen MeasureTheory ProbabilityTheory MathFin\n\n/-- **The largest optimal stopping time.** The first index at which the compensator of the Snell\nenvelope decreases is a stopping time with values in `[0, N]` that attains the value `𝔼[U_0]` of\nthe optimal stopping problem, and every stopping time `τ ≤ N` that attains it is a.s. at most\nthat index. Re-export of `snellLargestTime_stopping`, `integral_stoppedValue_snellLargestTime`\nand `ae_le_snellLargestTime`. -/\ntheorem snell_largest_optimal_time {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :\n    IsStoppingTime 𝓕 (fun ω ↦ ((snellLargestTime P 𝓕 Z N ω : ℕ) : ℕ∞)) ∧\n      (∀ ω, snellLargestTime P 𝓕 Z N ω ≤ N) ∧\n      ∫ ω, Z (snellLargestTime P 𝓕 Z N ω) ω ∂P =\n        ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P ∧\n      ∀ τ : Ω → ℕ, IsStoppingTime 𝓕 (fun ω ↦ ((τ ω : ℕ) : ℕ∞)) → (∀ ω, τ ω ≤ N) →\n        ∫ ω, Z (τ ω) ω ∂P = ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P →\n        ∀ᵐ ω ∂P, τ ω ≤ snellLargestTime P 𝓕 Z N ω :=\n  ⟨snellLargestTime_stopping N, snellLargestTime_le N, integral_stoppedValue_snellLargestTime ha hi N,\n    fun _ hτ hb hopt ↦ ae_le_snellLargestTime ha hi hτ hb hopt⟩\n"
+      },
+      "metadata": {
+        "chapter": 2,
+        "reference": "D. Lamberton and B. Lapeyre, Introduction to Stochastic Calculus Applied to Finance, 2nd ed., Chapman & Hall/CRC (2008), §2.2",
+        "citations": [
+          {
+            "key": "LambertonLapeyre2008",
+            "locator": "§2.2"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.snellLargestTime_stopping, integral_stoppedValue_snellLargestTime and ae_le_snellLargestTime (MathFin/Probability/Discrete/SnellAttainment.lean). Proof: E[U_τ] = E[U_0] + E[A_τ] for a bounded stopping time (integral_snellEnvelope_stopped, from the martingale part), A is a.s. antitone with A_0 = 0 and constant on the continuation region (predictablePart_snellEnvelope_antitone, predictablePart_snellEnvelope_succ_of_lt); an optimal τ forces E[A_τ] = 0 hence A_τ = 0 a.s., and on {τ > largest time} the compensator has already strictly decreased, a contradiction. SCOPE: ℕ-indexed filtration, finite horizon N, full exercise set; optimality is in the sense E[Z_τ] = E[U_0] (equal to the value by stoppingValue_eq_integral_snellEnvelope); the comparison is almost sure. The Doob decomposition is the canonical one given by martingalePart and predictablePart."
       }
     },
     {

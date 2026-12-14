@@ -5,6 +5,7 @@ Authors: Adam Kiezun, Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Laws.CallTransform
 public import MathFin.Risk.ExpectedShortfall
 
 /-!
@@ -68,8 +69,7 @@ theorem integral_max_sub_add_of_gap (hS : Integrable S P) {c h : ℝ}
       (hgap : ∀ᵐ ω ∂P, S ω ∉ Set.Ioo c (c + h)) :
       ∫ ω, max (S ω - (c + h)) 0 ∂P = ∫ ω, max (S ω - c) 0 ∂P - h * P.real {ω | c < S ω} := by
     have hm : MeasurableSet {ω | c < S ω} := measurableSet_lt measurable_const hSm
-    have hi : Integrable (fun ω ↦ max (S ω - c) 0) P :=
-      (hS.sub (integrable_const c)).sup (integrable_const 0)
+    have hi : Integrable (fun ω ↦ max (S ω - c) 0) P := integrable_call hS c
     have hpt : ∀ᵐ ω ∂P, max (S ω - (c + h)) 0 =
         max (S ω - c) 0 - {ω | c < S ω}.indicator (fun _ ↦ h) ω := by
       filter_upwards [hgap] with ω hω

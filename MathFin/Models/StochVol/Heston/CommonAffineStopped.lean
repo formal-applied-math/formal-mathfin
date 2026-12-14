@@ -54,6 +54,7 @@ open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
   MathFin.FilteredIto.CommonCovariation MathFin.FilteredIto.CommonRiemann
         MathFin.FilteredIto.CommonIto MathFin.Heston.CommonYamada
   MathFin.FilteredIto.CommonOptional MathFin.Heston.CommonHestonIto MathFin.Heston.CommonAffine
+  MathFin.FilteredIto.CommonClock
 open scoped NNReal ENNReal
 
 local notation "leb" => MathFin.ItoIntegralL2.timeMeasure
@@ -65,7 +66,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 def locFun (X V : ℝ≥0 → Ω → ℝ) : ℝ≥0 → Ω → ℝ := fun t ω ↦ |X t ω| + V t ω
 
 /-- **Stopped affine identity for a real-linear functional `ℓ`.** -/
-theorem stopped_affine_ell (hP : IndependentPair ℱ B Z μ)
+theorem stopped_affine_ell (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {T : ℝ≥0} (p : Parameters) (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) {u w : ℂ}
     (hu : inClosedLaplaceStrip u) (hw : w.re ≤ 0) {x₀ v₀ : ℝ} (hv₀ : 0 ≤ v₀)
@@ -140,36 +141,35 @@ theorem stopped_affine_ell (hP : IndependentPair ℱ B Z μ)
     · show |V s ω| < n + 1
       rw [abs_of_nonneg h2]; linarith
   -- Itô's formula at the exit time, with vanishing drift
-  have hIto := ito_formula_random_time hP hBc hZc hY hf hσT
-  set MBf : Fin 3 → Ω → ℝ := fun i ω ↦ itoContinuousMod T hP.left.measurable_eval
+  have hIto := ito_formula_random_time hP (IsBrownianFamily.continuous_pair hBc hZc) hY hf hσT
+  set Mf : Fin 3 → Fin 2 → Ω → ℝ := fun i m ω ↦ itoContinuousMod T (hP.filtered m).measurable_eval
     (mulKernel T (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd
-      (hestonKerB p Hv Hx i)) (σ ω) ω with hMBf
-  set MZf : Fin 3 → Ω → ℝ := fun i ω ↦ itoContinuousMod T hP.right.measurable_eval
-    (mulKernel T (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd
-      (hestonKerZ p Hx i)) (σ ω) ω with hMZf
+      (hestonKer p Hv Hx i m)) (σ ω) ω
   set c := affTest p u w T δ hT hδ n ℓ (hestonY0 x₀ v₀) with hc
-  have key : ∀ (L R I M₁ M₂ : ℝ), L = R + I + M₁ + M₂ → I = 0 → L = R + (M₁ + M₂) := by
-    intro L R I M₁ M₂ h1 h2; rw [h1, h2]; ring
+  have key : ∀ (L R I M : ℝ), L = R + I + M → I = 0 → L = R + M := by
+    intro L R I M h1 h2; rw [h1, h2]; ring
   have hmain : ∀ᵐ ω ∂μ, affTest p u w T δ hT hδ n ℓ (fun l ↦ hestonY X V l (σ ω) ω)
-      = c + (∑ i, MBf i ω + ∑ i, MZf i ω) := by
+      = c + ∑ i, ∑ m, Mf i m ω := by
     filter_upwards [hIto, hplat, hbound] with ω h1 hpl hbd
-    refine key _ _ _ _ _ h1 ?_
+    refine key _ _ _ _ h1 ?_
     refine setIntegral_eq_zero_of_forall_eq_zero fun s hs => ?_
     have hsσ : s ≤ σ ω := hs.2
     have hsT : (s : ℝ) ≤ T := NNReal.coe_le_coe.2 (hsσ.trans (hσT ω))
+    simp only [Fin.sum_univ_two]
     exact drift_affTest_eq_zero hξ hρ hu hw hdiff (sq_add_orthogonalWeight_sq hρ)
       (hpl s hsσ) hsT (hbd s hsσ).2.1 rfl rfl rfl rfl rfl rfl rfl rfl rfl
   -- integrability and mean zero of the stochastic terms at the optional time
-  have hMB : ∀ i, Integrable (MBf i) μ ∧ ∫ ω, MBf i ω ∂μ = 0 := fun i =>
-    itoContinuousMod_optional hP.left hBc _ hσopt hσT
-  have hMZ : ∀ i, Integrable (MZf i) μ ∧ ∫ ω, MZf i ω ∂μ = 0 := fun i =>
-    itoContinuousMod_optional hP.right hZc _ hσopt hσT
-  have hSB : Integrable (fun ω ↦ ∑ i, MBf i ω) μ :=
-    integrable_finsetSum _ fun i _ => (hMB i).1
-  have hSZ : Integrable (fun ω ↦ ∑ i, MZf i ω) μ :=
-    integrable_finsetSum _ fun i _ => (hMZ i).1
-  have hS : Integrable (fun ω ↦ ∑ i, MBf i ω + ∑ i, MZf i ω) μ := hSB.add hSZ
-  have hRint : Integrable (fun ω ↦ c + (∑ i, MBf i ω + ∑ i, MZf i ω)) μ :=
+  have hM : ∀ i m, Integrable (Mf i m) μ ∧ ∫ ω, Mf i m ω ∂μ = 0 := fun i m =>
+    itoContinuousMod_optional (hP.filtered m) (IsBrownianFamily.continuous_pair hBc hZc m) _
+      hσopt hσT
+  have hS : Integrable (fun ω ↦ ∑ i, ∑ m, Mf i m ω) μ :=
+    integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun m _ => (hM i m).1
+  have hS0 : ∫ ω, ∑ i, ∑ m, Mf i m ω ∂μ = 0 := by
+    rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun m _ => (hM i m).1]
+    refine Finset.sum_eq_zero fun i _ => ?_
+    rw [integral_finsetSum _ fun m _ => (hM i m).1]
+    exact Finset.sum_eq_zero fun m _ => (hM i m).2
+  have hRint : Integrable (fun ω ↦ c + ∑ i, ∑ m, Mf i m ω) μ :=
     (integrable_const c).add hS
   -- on the plateau the test function is `ℓ` of the affine exponential
   have hy0 : InPlateau T δ n (hestonY0 x₀ v₀) := by
@@ -182,18 +182,16 @@ theorem stopped_affine_ell (hP : IndependentPair ℱ B Z μ)
     · show |v₀| < n + 1
       rw [abs_of_nonneg hv₀]; linarith [abs_nonneg x₀]
   have hL : ∀ᵐ ω ∂μ, ℓ (affST p u w T (fun l ↦ hestonY X V l (σ ω) ω))
-      = c + (∑ i, MBf i ω + ∑ i, MZf i ω) := by
+      = c + ∑ i, ∑ m, Mf i m ω := by
     filter_upwards [hmain, hplat] with ω h1 hpl
     rw [← h1, affTest_eq_of_plateau p u w T δ hT hδ n ℓ (hpl (σ ω) le_rfl)]
   refine ⟨hRint.congr (hL.mono fun ω h => h.symm), ?_⟩
-  rw [integral_congr_ae hL, integral_add (integrable_const _) hS, integral_add hSB hSZ,
-    integral_finsetSum _ fun i _ => (hMB i).1, integral_finsetSum _ fun i _ => (hMZ i).1,
-    Finset.sum_eq_zero fun i _ => (hMB i).2, Finset.sum_eq_zero fun i _ => (hMZ i).2,
-    integral_const, probReal_univ, one_smul, add_zero, add_zero, hc]
+  rw [integral_congr_ae hL, integral_add (integrable_const _) hS, hS0,
+    integral_const, probReal_univ, one_smul, add_zero, hc]
   exact affTest_eq_of_plateau p u w T δ hT hδ n ℓ hy0
 
 /-- **Stopped affine identity (complex form).** -/
-theorem stopped_affine (hP : IndependentPair ℱ B Z μ)
+theorem stopped_affine (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {T : ℝ≥0} (p : Parameters) (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) {u w : ℂ}
     (hu : inClosedLaplaceStrip u) (hw : w.re ≤ 0) {x₀ v₀ : ℝ} (hv₀ : 0 ≤ v₀)

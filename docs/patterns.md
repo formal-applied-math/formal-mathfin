@@ -30,10 +30,10 @@ Example: **K-convexity** of the call lives at four scales, three of them in
 * `callPrice_finiteState_convexOn_K` (in `ConvexPricingFunctional.lean`) —
   pricing under non-negative state prices preserves convexity: the finitely
   supported case, proved by summing convex functions.
-* `bsV_strike_convexOn` — continuous BS price convex on `(0, ∞)`: the second
+* `convexOn_bsV_K` — continuous BS price convex on `(0, ∞)`: the second
   scale for the standard normal law (`integral_bsCall_payoff_eq_bsV`).
 
-(Until 2026-10-08 `bsV_strike_convexOn` was proved by the second-derivative test
+(Until 2026-10-08 `convexOn_bsV_K` was proved by the second-derivative test
 on the closed form, `convexOn_of_deriv2_nonneg'`, which used the sign of the
 density it was later used to derive. The positivity of the standard normal law
 still enters the current proof, through `bs_call_formula`.)
@@ -146,7 +146,7 @@ Mathlib has two variants:
 * `convexOn_of_deriv2_nonneg'` — wants differentiability on the set
   itself. For *open* sets like `Set.Ioi 0`.
 
-`bsV_spot_strictConvexOn` uses the strict `'` variant,
+`strictConvexOn_bsV_S` uses the strict `'` variant,
 `strictConvexOn_of_deriv2_pos'`, on the open `Set.Ioi 0`, since the price is only
 defined for `S > 0`. Choose the variant by domain openness.
 
