@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFin/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1576 MathFin constants, 30 upstream). Citations
+corpus (1577 MathFin constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfin_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFin namespace is pinned like any other. Statement-position
@@ -3129,6 +3129,10 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.defaultCorrelation_eq
 
+/-- info: 'MathFin.det_condition_of_covariance_eq_correlationTriple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.det_condition_of_covariance_eq_correlationTriple
+
 /-- info: 'MathFin.differentiableAt_integral_call_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.differentiableAt_integral_call_iff
@@ -3184,6 +3188,10 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.dotProduct_mulVec_const_of_diag' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.dotProduct_mulVec_const_of_diag
+
+/-- info: 'MathFin.dotProduct_mulVec_correlationTriple_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.dotProduct_mulVec_correlationTriple_iff
 
 /-- info: 'MathFin.dotProduct_mulVec_covTwo_hedge_min' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5296,10 +5304,6 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.piecewiseLinear_eq_segment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.piecewiseLinear_eq_segment
-
-/-- info: 'MathFin.portfolioVarN_correlationTriple_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.portfolioVarN_correlationTriple_iff
 
 /-- info: 'MathFin.portfolioVarTwo_at_minVarWeight' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

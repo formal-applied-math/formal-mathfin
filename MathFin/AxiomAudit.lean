@@ -4330,9 +4330,13 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.abs_le_of_posSemidef_correlationTriple
 
-/-- info: 'MathFin.portfolioVarN_correlationTriple_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.dotProduct_mulVec_correlationTriple_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.portfolioVarN_correlationTriple_iff
+#print axioms MathFin.dotProduct_mulVec_correlationTriple_iff
+
+/-- info: 'MathFin.det_condition_of_covariance_eq_correlationTriple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.det_condition_of_covariance_eq_correlationTriple
 
 /-- info: 'MathFin.exists_det_condition_not_posSemidef' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

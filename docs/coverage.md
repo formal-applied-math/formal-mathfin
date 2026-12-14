@@ -68,18 +68,23 @@ One `full` entry, `mf-rank-correlation-attainable` (`benchmarks/credit.json`), t
 `MathFin/Choice/Portfolio/CorrelationTriple.lean`,
 `MathFin/Probability/Dependence/KendallTau.lean` and
 `MathFin/Probability/Dependence/LognormalCorrelation.lean` (Bagaria ch. 18, Thm 18.2, eqs.
-18.3 and 18.4, Calculation 18.7; Embrechts-McNeil-Straumann (2002), section 2.5; Nelsen,
+18.3 and 18.4, Calculation 18.7; Embrechts-McNeil-Straumann (2002), sections 4.1, 5
+(Example 5) and 6.1; Nelsen,
 An Introduction to Copulas, section 5.1). The corpus counts go 1004 to 1005.
 
 The correlation triple (`correlationTriple`): the 3x3 matrix with unit diagonal and
-off-diagonal entries r12, r13, r23 is a kernel of the Markowitz variance on every weight vector
-(`portfolioVarN_correlationTriple_iff`) exactly when the determinant condition
-1 - r12^2 - r13^2 - r23^2 + 2 r12 r13 r23 >= 0 holds, once |r13| <= 1 and |r23| <= 1
-(`posSemidef_correlationTriple_iff`; the determinant itself is that expression,
+off-diagonal entries r12, r13, r23 has a nonnegative quadratic form on every weight vector -
+the Markowitz variance reading (`dotProduct_mulVec_correlationTriple_iff`) - exactly when the
+determinant condition 1 - r12^2 - r13^2 - r23^2 + 2 r12 r13 r23 >= 0 holds, once |r13| <= 1
+and |r23| <= 1 (`posSemidef_correlationTriple_iff`; the determinant itself is that expression,
 `det_correlationTriple`). Positive semidefiniteness forces all three pairwise ranges itself
-(`abs_le_of_posSemidef_correlationTriple`), and the determinant condition alone does not make a
-kernel - the triple (2, 2, 2) satisfies it with weight (1, -1, 0) giving variance -2
-(`exists_det_condition_not_posSemidef`). The equicorrelated case was already
+(`abs_le_of_posSemidef_correlationTriple`), and the determinant condition alone does not make
+the quadratic form nonnegative - the triple (2, 2, 2) satisfies it with weight (1, -1, 0)
+giving -2 (`exists_det_condition_not_posSemidef`). And the constraint binds real returns:
+three square-integrable returns whose correlation matrix is the correlation triple always
+satisfy the determinant condition
+(`det_condition_of_covariance_eq_correlationTriple`, through the library's
+`posSemidef_covariance`). The equicorrelated case was already
 `posSemidef_equicorrelationMatrix_iff`; this is the general three-asset criterion in the
 bridge form the scan ledger names.
 

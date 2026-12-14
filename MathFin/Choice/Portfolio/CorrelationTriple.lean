@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFin.Choice.Portfolio.CovariancePSD
 public import MathFin.Choice.Portfolio.Equicorrelation
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 
@@ -14,20 +15,25 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 Three numbers can be the pairwise correlations of three random variables only when the
 $3\times 3$ correlation matrix they fill is positive semidefinite (Bagaria, Calculation 18.7;
 Embrechts–McNeil–Straumann (2002), the Gram-matrix argument). This file states the condition in
-the Markowitz form the library prices portfolios in: the correlation matrix with off-diagonal
-entries $r_{12}, r_{13}, r_{23}$ is a nonnegative kernel of `portfolioVarN` exactly when
+the Markowitz form the library prices portfolios in: the quadratic form of the correlation
+matrix with off-diagonal entries $r_{12}, r_{13}, r_{23}$ is nonnegative on every weight
+vector exactly when
 
 $$1 - r_{12}^2 - r_{13}^2 - r_{23}^2 + 2 r_{12} r_{13} r_{23} \ge 0,$$
 
 once two of the pairwise correlations lie in $[-1, 1]$
-(`portfolioVarN_correlationTriple_iff`); positive semidefiniteness forces the remaining range
-itself (`abs_le_of_posSemidef_correlationTriple`). The determinant of the correlation triple is
-exactly that expression (`det_correlationTriple`), so the matrix statement is PSD $\iff$
-nonnegative determinant (`posSemidef_correlationTriple_iff`). The range hypotheses are
+(`dotProduct_mulVec_correlationTriple_iff`); positive semidefiniteness forces the remaining
+range itself (`abs_le_of_posSemidef_correlationTriple`). The determinant of the correlation
+triple is exactly that expression (`det_correlationTriple`), so the matrix statement is PSD
+$\iff$ nonnegative determinant (`posSemidef_correlationTriple_iff`). The range hypotheses are
 load-bearing: with all three entries equal to $2$ the determinant condition holds
-($5 \ge 0$) while the matrix is not a kernel (`exists_det_condition_not_posSemidef`), because a
-two-variable principal block already fails. No joint law of three real variables carries the
-triple $(2, 2, 2)$, or any triple failing either clause.
+($5 \ge 0$) while the quadratic form fails on the weight $(1, -1, 0)$
+(`exists_det_condition_not_posSemidef`), because a two-variable principal block already fails.
+And the constraint binds real returns: since a covariance matrix of square-integrable returns
+is positive semidefinite (`posSemidef_covariance`), three returns whose correlation matrix is
+the correlation triple always satisfy the determinant condition
+(`det_condition_of_covariance_eq_correlationTriple`) — no joint law of three real variables
+carries the triple $(2, 2, 2)$, or any triple failing either clause.
 
 The equicorrelated case, where the off-diagonal entries share one value, is
 `posSemidef_equicorrelationMatrix_iff` in `Equicorrelation.lean`; there the determinant
@@ -45,10 +51,13 @@ condition reads $-1/2 \le r_{12} \le 1$.
 * `posSemidef_correlationTriple_iff`: with $\lvert r_{13}\rvert \le 1$ and
   $\lvert r_{23}\rvert \le 1$, PSD $\iff$ that expression is nonnegative.
 * `abs_le_of_posSemidef_correlationTriple`: PSD forces every $\lvert r_{ij}\rvert \le 1$.
-* `portfolioVarN_correlationTriple_iff`: the same equivalence with the matrix as a
-  `portfolioVarN` kernel, nonnegative on every weight vector.
-* `exists_det_condition_not_posSemidef`: the determinant condition alone does not make a
-  kernel; the range hypotheses cannot be dropped.
+* `dotProduct_mulVec_correlationTriple_iff`: the same equivalence with the matrix read as a
+  Markowitz variance kernel, nonnegative on every weight vector.
+* `exists_det_condition_not_posSemidef`: the determinant condition alone does not make the
+  quadratic form nonnegative; the range hypotheses cannot be dropped.
+* `det_condition_of_covariance_eq_correlationTriple`: the application to real returns — a
+  covariance matrix of square-integrable returns shaped as the correlation triple satisfies
+  the determinant condition.
 
 ## References
 
@@ -65,7 +74,7 @@ portfolio variance, Markowitz, MSC 62H05, MSC 91G10, JEL G11
 
 namespace MathFin
 
-open Finset Matrix
+open Finset Matrix MeasureTheory ProbabilityTheory
 
 /-- The **correlation triple**: the $3\times 3$ matrix with unit diagonal and off-diagonal
 entries $r_{12}$, $r_{13}$, $r_{23}$, symmetric by construction. -/
@@ -101,8 +110,9 @@ private lemma correlationTriple_quadForm (r₁₂ r₁₃ r₂₃ : ℝ) (x : Fi
   have e20 : correlationTriple r₁₂ r₁₃ r₂₃ 2 0 = r₁₃ := rfl
   have e21 : correlationTriple r₁₂ r₁₃ r₂₃ 2 1 = r₂₃ := rfl
   have e22 : correlationTriple r₁₂ r₁₃ r₂₃ 2 2 = 1 := rfl
-  rw [star_trivial, dotProduct_mulVec_eq_portfolioVarN]
-  simp only [portfolioVarN, Fin.sum_univ_three, e00, e01, e02, e10, e11, e12, e20, e21, e22]
+  rw [star_trivial]
+  simp only [dotProduct, mulVec, Fin.sum_univ_three, e00, e01, e02, e10, e11, e12, e20, e21,
+    e22]
   ring
 
 /-- **The correlation triple is a kernel exactly when its determinant condition holds**: with
@@ -210,18 +220,19 @@ theorem abs_le_of_posSemidef_correlationTriple {r₁₂ r₁₃ r₂₃ : ℝ}
   exact ⟨abs_le.2 ⟨by linarith, by linarith⟩, abs_le.2 ⟨by linarith, by linarith⟩,
     abs_le.2 ⟨by linarith, by linarith⟩⟩
 
-/-- **The bridge form**: the correlation triple is a kernel of `portfolioVarN` — nonnegative on
-every weight vector — exactly when $1 - r_{12}^2 - r_{13}^2 - r_{23}^2 + 2 r_{12} r_{13} r_{23}
-\ge 0$, once $\lvert r_{13}\rvert \le 1$ and $\lvert r_{23}\rvert \le 1$. The determinant
-condition and these two ranges then force $\lvert r_{12}\rvert \le 1$ too
+/-- **The bridge form**: the correlation triple's quadratic form — its Markowitz reading as a
+portfolio variance — is nonnegative on every weight vector exactly when
+$1 - r_{12}^2 - r_{13}^2 - r_{23}^2 + 2 r_{12} r_{13} r_{23} \ge 0$, once
+$\lvert r_{13}\rvert \le 1$ and $\lvert r_{23}\rvert \le 1$. The determinant condition and
+these two ranges then force $\lvert r_{12}\rvert \le 1$ too
 (`abs_le_of_posSemidef_correlationTriple`), so the statement is symmetric in content. -/
-theorem portfolioVarN_correlationTriple_iff {r₁₂ r₁₃ r₂₃ : ℝ}
+theorem dotProduct_mulVec_correlationTriple_iff {r₁₂ r₁₃ r₂₃ : ℝ}
     (h₁₃ : |r₁₃| ≤ 1) (h₂₃ : |r₂₃| ≤ 1) :
-    (∀ w : Fin 3 → ℝ, 0 ≤ portfolioVarN univ w (correlationTriple r₁₂ r₁₃ r₂₃)) ↔
+    (∀ w : Fin 3 → ℝ, 0 ≤ w ⬝ᵥ (correlationTriple r₁₂ r₁₃ r₂₃ *ᵥ w)) ↔
       0 ≤ 1 - r₁₂ ^ 2 - r₁₃ ^ 2 - r₂₃ ^ 2 + 2 * r₁₂ * r₁₃ * r₂₃ := by
   rw [← posSemidef_correlationTriple_iff h₁₃ h₂₃, posSemidef_iff_dotProduct_mulVec]
   simp only [isHermitian_correlationTriple, true_and]
-  exact forall_congr' fun w ↦ by rw [star_trivial, dotProduct_mulVec_eq_portfolioVarN]
+  exact forall_congr' fun w ↦ by rw [star_trivial]
 
 /-- The determinant condition alone does not make a kernel: the triple $(2, 2, 2)$ satisfies
 $1 - r_{12}^2 - r_{13}^2 - r_{23}^2 + 2 r_{12} r_{13} r_{23} = 5 \ge 0$, yet no weight vector
@@ -229,14 +240,31 @@ realizes it as a covariance — the weight $(1, -1, 0)$ gives variance $-2$ — 
 hypotheses in `posSemidef_correlationTriple_iff` cannot be dropped. -/
 theorem exists_det_condition_not_posSemidef :
     ∃ r₁₂ r₁₃ r₂₃ : ℝ, 0 ≤ 1 - r₁₂ ^ 2 - r₁₃ ^ 2 - r₂₃ ^ 2 + 2 * r₁₂ * r₁₃ * r₂₃ ∧
-      ¬ ∀ w : Fin 3 → ℝ, 0 ≤ portfolioVarN univ w (correlationTriple r₁₂ r₁₃ r₂₃) := by
+      ¬ ∀ w : Fin 3 → ℝ, 0 ≤ w ⬝ᵥ (correlationTriple r₁₂ r₁₃ r₂₃ *ᵥ w) := by
   refine ⟨2, 2, 2, by norm_num, fun hall ↦ ?_⟩
-  have h1 : portfolioVarN univ ![1, -1, 0] (correlationTriple 2 2 2)
-      = star ![1, -1, 0] ⬝ᵥ (correlationTriple 2 2 2 *ᵥ ![1, -1, 0]) :=
-    (dotProduct_mulVec_eq_portfolioVarN _ _).symm
-  have := hall ![1, -1, 0]
-  rw [h1, correlationTriple_quadForm 2 2 2] at this
-  simp at this
+  have hstar : (![1, -1, 0] : Fin 3 → ℝ) ⬝ᵥ (correlationTriple 2 2 2 *ᵥ ![1, -1, 0])
+      = star (![1, -1, 0] : Fin 3 → ℝ) ⬝ᵥ (correlationTriple 2 2 2 *ᵥ ![1, -1, 0]) := by
+    rw [star_trivial]
+  have h1 := hall ![1, -1, 0]
+  rw [hstar, correlationTriple_quadForm 2 2 2] at h1
+  simp at h1
   linarith
+
+/-- **The attainability constraint on real returns** (the sentence after Bagaria's eq.
+(18.11)): three returns whose correlation matrix is the correlation triple satisfy the
+determinant condition. The covariance matrix of square-integrable returns is positive
+semidefinite (`posSemidef_covariance`), that forces the two ranges
+(`abs_le_of_posSemidef_correlationTriple`), and the determinant condition follows
+(`posSemidef_correlationTriple_iff`). -/
+theorem det_condition_of_covariance_eq_correlationTriple {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {μ : Measure Ω} [IsFiniteMeasure μ] {R : Fin 3 → Ω → ℝ} (hR : ∀ i, MemLp (R i) 2 μ)
+    {r₁₂ r₁₃ r₂₃ : ℝ}
+    (hcov : (Matrix.of fun i j ↦ cov[R i, R j; μ]) = correlationTriple r₁₂ r₁₃ r₂₃) :
+    0 ≤ 1 - r₁₂ ^ 2 - r₁₃ ^ 2 - r₂₃ ^ 2 + 2 * r₁₂ * r₁₃ * r₂₃ := by
+  have hPSD : (correlationTriple r₁₂ r₁₃ r₂₃).PosSemidef := by
+    rw [← hcov]
+    exact posSemidef_covariance R hR
+  obtain ⟨-, h₁₃, h₂₃⟩ := abs_le_of_posSemidef_correlationTriple hPSD
+  exact (posSemidef_correlationTriple_iff h₁₃ h₂₃).1 hPSD
 
 end MathFin
