@@ -626,7 +626,7 @@
         "formalization_scope": "Reduced core: strictness holds on the named regions only. In the priced (market) form the deep-in-the-money strip S0 < K * (1 - exp(-r*T)); the priced-form strictness at spots of the continuation region above that strip is not derived. In the model (tower) form the exercise region S below the exercise threshold; the continuation region above the threshold and the threshold spot itself are not derived. Not proved: the Carr-Jarrow-Myneni integral decomposition of the premium.",
         "provenance": {
           "source": "mathfin",
-          "note": "The strictness statements are classical (Hull ch. 11 early exercise; Carr-Jarrow-Myneni 1992 for the decomposition context). The formalization was substantially AI-assisted (ZCode/GLM-5.3 off-peak run, 2026-12)."
+          "note": "The strictness statements are classical (Hull ch. 11 early exercise; Carr-Jarrow-Myneni 1992 for the decomposition context). The formalization was substantially AI-assisted (ZCode/GLM-5.3, 2026-12)."
         }
       }
     }
