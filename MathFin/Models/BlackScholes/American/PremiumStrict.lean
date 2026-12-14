@@ -24,9 +24,10 @@ classically no premium exists.
 Three results. First, the closed-form European put is strictly below its intrinsic value
 `K - S` once the spot is below the discount gap `K * (1 - e^{-rT})`
 (`bsP_lt_intrinsic_of_deep_in_the_money`): only the range of the normal CDF enters, so the
-step is elementary. Second, on the model side the same strictness holds at every spot
-strictly below the exercise threshold, not only the deep-in-the-money strip: the threshold of
-the stopping tower identifies the region where the value equals the payoff
+step is elementary. Second, on the model side the strictness holds at every spot strictly
+below the exercise threshold, a model-dependent region distinct from the deep-in-the-money
+strip of the first result: the threshold of the stopping tower identifies the region where
+the value equals the payoff
 (`exerciseSet_eq_interval`), and
 `K - S - bsP` is strictly decreasing in the spot (`hasDerivAt_bsP_S`, `Phi_pos`), so at every
 spot below the threshold the European closed form is strictly under the payoff the American
@@ -35,8 +36,8 @@ value equals there (`bsP_lt_americanPutValue_of_lt_exerciseThreshold`,
 constructed Brownian model is strictly positive at positive maturities
 (`canonicalStockBoundary_pos`), so that region is nonempty. Third, the strictness lifts to the
 Black–Scholes market of `Market.lean`: the market price of the European put equals `bsP` at
-the Girsanov pricing measure (`price_europeanPut_constGirsanovMeasure`), which is strictly
-below the intrinsic value that dominates the tower value
+the Girsanov pricing measure (`price_europeanPut_constGirsanovMeasure`), strictly below the
+intrinsic value `K - S`, which the tower value dominates
 (`price_europeanPut_lt_americanPutValue_of_deep_in_the_money`).
 
 Not proved here: the Carr–Jarrow–Myneni integral decomposition of the premium; strictness at
@@ -218,7 +219,8 @@ below the discount gap `K * (1 - e^{-rT})`, the price of `europeanPut K T` in
 American put value (no dividends) of `B^θ` over the natural filtration of `W`, for the
 stopping rules bounded by `T`. The market price equals the Black–Scholes closed form
 (`price_europeanPut_constGirsanovMeasure`, with `K > 0` strengthening the bound's `0 ≤ K`),
-which is strictly below the intrinsic value dominating the tower value. -/
+which is strictly below the intrinsic value `K - S`, which the tower value dominates
+(`payoff_le_value`). -/
 theorem price_europeanPut_lt_americanPutValue_of_deep_in_the_money
     (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
     {S_0 m r σ K : ℝ} {T H : ℝ≥0} (hσ : 0 < σ) (hTH : T ≤ H)
