@@ -6,7 +6,6 @@ Authors: Yang Ye
 module
 
 public import MathFin.Choice.Portfolio.CovariancePSD
-public import MathFin.Choice.Portfolio.Equicorrelation
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
@@ -234,9 +233,9 @@ theorem dotProduct_mulVec_correlationTriple_iff {r₁₂ r₁₃ r₂₃ : ℝ}
   simp only [isHermitian_correlationTriple, true_and]
   exact forall_congr' fun w ↦ by rw [star_trivial]
 
-/-- The determinant condition alone does not make a kernel: the triple $(2, 2, 2)$ satisfies
-$1 - r_{12}^2 - r_{13}^2 - r_{23}^2 + 2 r_{12} r_{13} r_{23} = 5 \ge 0$, yet no weight vector
-realizes it as a covariance — the weight $(1, -1, 0)$ gives variance $-2$ — so the range
+/-- The determinant condition alone does not make the quadratic form nonnegative: the triple
+$(2, 2, 2)$ satisfies $1 - r_{12}^2 - r_{13}^2 - r_{23}^2 + 2 r_{12} r_{13} r_{23} = 5 \ge 0$,
+yet the quadratic form fails on the weight $(1, -1, 0)$, which gives $-2$ — so the range
 hypotheses in `posSemidef_correlationTriple_iff` cannot be dropped. -/
 theorem exists_det_condition_not_posSemidef :
     ∃ r₁₂ r₁₃ r₂₃ : ℝ, 0 ≤ 1 - r₁₂ ^ 2 - r₁₃ ^ 2 - r₂₃ ^ 2 + 2 * r₁₂ * r₁₃ * r₂₃ ∧

@@ -689,7 +689,7 @@ theorem corr_exp_stdNormalPair_bounds {P : Measure (ℝ × ℝ)} [IsProbabilityM
   have hS : 0 < Real.sqrt ((Real.exp (σ₁ ^ 2) - 1) * (Real.exp (σ₂ ^ 2) - 1)) :=
     Real.sqrt_pos.2 (mul_pos hgt1₁ hgt1₂)
   constructor
-  · -- lower bound
+  ·
     have hshift : (σ₁ - σ₂) ^ 2 / 2 = (σ₁ ^ 2 + σ₂ ^ 2) / 2 + -(σ₁ * σ₂) := by ring
     have headd : Real.exp ((σ₁ - σ₂) ^ 2 / 2)
         = Real.exp ((σ₁ ^ 2 + σ₂ ^ 2) / 2) * Real.exp (-(σ₁ * σ₂)) := by
@@ -702,7 +702,7 @@ theorem corr_exp_stdNormalPair_bounds {P : Measure (ℝ × ℝ)} [IsProbabilityM
     rw [div_le_div_iff₀ hS hDpos, hD]
     refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right hb2 (Real.sqrt_nonneg _))
     ring
-  · -- upper bound
+  ·
     have hshift : (σ₁ + σ₂) ^ 2 / 2 = (σ₁ ^ 2 + σ₂ ^ 2) / 2 + σ₁ * σ₂ := by ring
     have headd : Real.exp ((σ₁ + σ₂) ^ 2 / 2)
         = Real.exp ((σ₁ ^ 2 + σ₂ ^ 2) / 2) * Real.exp (σ₁ * σ₂) := by

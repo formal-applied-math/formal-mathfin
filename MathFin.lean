@@ -177,7 +177,6 @@ public import MathFin.Probability.Dependence.MarshallOlkin
 public import MathFin.Probability.Dependence.CorrelationFallacies
 public import MathFin.Probability.Dependence.LognormalCorrelation
 public import MathFin.Probability.Dependence.KendallTau
-public import MathFin.Choice.Portfolio.CorrelationTriple
 public import MathFin.Probability.Laws.ExtremeValue
 public import MathFin.Probability.Laws.ConvexOrder
 public import MathFin.Probability.Laws.GeneralizedPareto
@@ -1174,6 +1173,7 @@ public import MathFin.Choice.Utility.MarketMarginalUtility
 -- QRM bridges: equicorrelation, Gaussian VaR/ES-optimal = Markowitz portfolios, the HHI
 -- systematic floor, and the square-root-of-time rule for GBM losses
 public import MathFin.Choice.Portfolio.Equicorrelation
+public import MathFin.Choice.Portfolio.CorrelationTriple
 public import MathFin.Choice.Portfolio.Dispersion
 public import MathFin.Choice.Portfolio.SingleIndexModel
 public import MathFin.Choice.Portfolio.RegressionBeta

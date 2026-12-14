@@ -70,7 +70,7 @@ One `full` entry, `mf-rank-correlation-attainable` (`benchmarks/credit.json`), t
 `MathFin/Probability/Dependence/LognormalCorrelation.lean` (Bagaria ch. 18, Thm 18.2, eqs.
 18.3 and 18.4, Calculation 18.7; Embrechts-McNeil-Straumann (2002), sections 4.1, 5
 (Example 5) and 6.1; Nelsen,
-An Introduction to Copulas, section 5.1). The corpus counts go 1004 to 1005.
+An Introduction to Copulas, section 5.1). The corpus counts go 1125 to 1126.
 
 The correlation triple (`correlationTriple`): the 3x3 matrix with unit diagonal and
 off-diagonal entries r12, r13, r23 has a nonnegative quadratic form on every weight vector -
@@ -85,8 +85,8 @@ three square-integrable returns whose correlation matrix is the correlation trip
 satisfy the determinant condition
 (`det_condition_of_covariance_eq_correlationTriple`, through the library's
 `posSemidef_covariance`). The equicorrelated case was already
-`posSemidef_equicorrelationMatrix_iff`; this is the general three-asset criterion in the
-bridge form the scan ledger names.
+`posSemidef_equicorrelationMatrix_iff`; this is the general three-asset criterion,
+Bagaria's Calculation 18.7.
 
 Kendall's tau (`kendallTau`): 4 integral C dC - 1 as a functional of the copula measure. The
 range [-1, 1] for every copula (`neg_one_le_kendallTau`, `IsCopula.kendallTau_le_one`), the
@@ -118,7 +118,7 @@ Not proved: the identification of the two extreme couplings' copulas with the co
 countermonotone copulas (their joint distribution functions are computed directly instead);
 the invariance of Kendall's tau under strictly increasing transformations of the margins; the
 inversion of eq. 18.4 to a target correlation (the logarithm's argument can leave the
-attainable range, Bagaria section 18.3). All narrowings are in the entry's `description` and
+attainable range, Bagaria section 18.2). All narrowings are in the entry's `description` and
 `formalization_scope`. Axiom-clean.
 ### The strong Markov property of Brownian motion (2026-12-12)
 
