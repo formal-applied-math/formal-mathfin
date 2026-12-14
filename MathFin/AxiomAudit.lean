@@ -4170,7 +4170,7 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 /-! ### Currency and equity swaps at inception (2026-12-02)
 
 The fixed-for-fixed currency swap value `S·B_f − S·B_d` on unit foreign principal and domestic
-principal at spot: the zero-value iff (`currencySwapValue_eq_zero_iff`, its `zcb` instance), the
+principal at spot: the zero-value iff (`currencySwapValue_eq_zero_iff`, its `zcbFormula` instance), the
 par-coupons corollary (`currencySwapValue_par_eq_zero`), the forward-route/bond-route agreement
 on the covered-interest-parity forwards (`currencySwapForwardRoute_eq_bondRoute`), the market
 schedule of parity forwards worth zero by `market_covered_interest_parity` at each date, and
@@ -4205,6 +4205,7 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.market_equitySwap_zero_at_reset
+
 /-! ### The ends of the one-factor family and the risk-neutral probability shift (2026-11-27) -/
 
 /-! ### Change-of-numeraire drift rule, one Wiener direction (2026-12-01) -/
