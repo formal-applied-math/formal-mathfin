@@ -46,7 +46,8 @@ and derive the Greeks via existing call Greeks at effective drift `r − q`.
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 17.1
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 17.1 (the Merton prices);
+  ch. 19, Table 19.6 (the Greek letters of an asset providing a yield at rate `q`)
 
 ## Tags
 
