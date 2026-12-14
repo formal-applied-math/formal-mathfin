@@ -1956,6 +1956,25 @@
   "label": "thm:crr-bs-convergence",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/CRRClosedForm.lean"},
+ {"uses":
+  ["def:standard-normal-cdf",
+   "def:crr-risk-neutral-probability",
+   "thm:static-parity",
+   "def:coin-flip-measure",
+   "def:contract",
+   "def:black-scholes-law",
+   "def:contract-value"],
+  "title": "An explicit inverse-step error bound for the CRR European call",
+  "text":
+  "For positive spot, strike, volatility and maturity and any real interest\n  rate, the actual recursive CRR call price differs from its closed Black--Scholes value\n  by an explicit constant divided by the step count once the explicit cutoff holds.",
+  "name": "MathFin.abs_binomialPrice_call_sub_bs_le_inverse_steps",
+  "module": "MathFin.Models.Binomial.CRRFourierUpper",
+  "line": 224,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:crr-bs-call-rate",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/CRRFourierUpper.lean"},
  {"uses": [],
   "title": "Expected utility",
   "text":
@@ -2191,13 +2210,13 @@
   "label": "thm:dmw-multi-asset",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/FTAP/DalangMortonWillinger.lean"},
- {"uses": ["def:contract"],
-  "title": "Value of a contract",
+ {"uses": [],
+  "title": "Value of a cashflow claim",
   "text":
-  "The value of a contract is the $Q$-expectation of its discounted pathwise\n  present value, against a model that turns each observation the contract makes into a random\n  variable.",
-  "name": "MathFin.Contracts.Contract.value",
+  "The value of a finite-cashflow claim is the $Q$-expectation of its discounted\n  pathwise present value. Syntactic contracts and arbitrary measurable terminal claims share\n  this evaluator, against a model that makes the assets random variables.",
+  "name": "MathFin.Contracts.HasCashflows.value",
   "module": "MathFin.Pricing.Value",
-  "line": 137,
+  "line": 140,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:contract-value",
@@ -2607,7 +2626,7 @@
   "For a firm value $V_s = V_0 \\exp((m - \\sigma^2/2)s + \\sigma B_s)$ and a barrier\n  $K e^{\\gamma s}$ with $K < V_0$, the probability that $V$ reaches the barrier by time $T > 0$ is\n  the Merton default probability $\\Phi(-d_2)$ plus the reflection term\n  $(K/V_0)^{2\\mu}\\,\\Phi(d_2')$, with $r = m - \\gamma$, $\\mu = (r - \\sigma^2/2)/\\sigma^2$ and $d_2'$\n  the $d_2$ of the reflected image $(K, V_0)$.",
   "name": "MathFin.prob_exists_pathAssets_le_eq_blackCoxPD",
   "module": "MathFin.Models.Credit.BlackCox",
-  "line": 162,
+  "line": 174,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:black-cox-default",
@@ -2741,8 +2760,8 @@
    "def:contract",
    "def:pricing-functional",
    "def:black-scholes-law",
-   "def:contract-value",
-   "thm:compound-poisson-mgf"],
+   "thm:compound-poisson-mgf",
+   "def:contract-value"],
   "title": "Jump-diffusion prices under the Esscher pricing measure",
   "text":
   "In the one-date jump-diffusion market, under the Esscher pricing measure the\n  European call of strike $K > 0$ is worth Merton's formula for the tilted characteristics: the\n  $\\mathrm{Poisson}(\\Lambda m(\\theta)\\tau)$ mixture of Black--Scholes prices over jumps of law\n  $\\nu_\\theta$, for $\\sigma > 0$ and the exponential moments of the Esscher parameter.",
@@ -2845,7 +2864,7 @@
   "label": "thm:local-martingale-iff-zero-drift",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Martingales/DriftUniqueness.lean"},
- {"uses": ["def:market", "def:contract", "def:contract-value"],
+ {"uses": ["def:market", "def:contract-value"],
   "title": "The pricing functional",
   "text":
   "A market is a filtered space with traded assets and a positive numéraire. A\n  pricing measure up to $T$ is a probability measure equivalent to the reference measure on\n  $\\mathcal F_T$ under which every deflated asset, frozen at $T$, is a martingale, and the price of\n  a contract under it is the expectation of its deflated cash flows. State-price pricing, the\n  change of numéraire, the conditional bond price, superreplication and gains-neutral measures are\n  instances.",
@@ -2975,8 +2994,8 @@
    "def:pricing-functional",
    "thm:one-date-market",
    "thm:jump-diffusion-market",
-   "def:contract-value",
    "thm:compound-poisson-mgf",
+   "def:contract-value",
    "thm:jump-diffusion-incompleteness"],
   "title": "The jump-diffusion market has two pricing measures",
   "text":
@@ -4376,23 +4395,6 @@
   "label": "thm:hoeffding-covariance",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Dependence/HoeffdingCovariance.lean"},
- {"uses":
-  ["def:market",
-   "def:pricing-measure",
-   "def:contract",
-   "thm:smile-no-arbitrage",
-   "def:pricing-functional"],
-  "title": "Arbitrage-free call quotes are the prices of a market",
-  "text":
-  "Finitely many call-price quotes at increasing strikes $0 = K_0 < \\dots < K_n$,\n  with $C_0 = 1$, $C_n = 0$, non-increasing, with non-decreasing secant slopes, and above the\n  intrinsic value $(1-K_i)^+$, are the call prices at maturity one of a market with unit\n  numéraire, a nonnegative asset of forward one and a pricing measure. The piecewise-linear\n  interpolant, continued by $0$ beyond $K_n$, is a normalised call price function, and Roper's\n  converse realises it.",
-  "name": "MathFin.exists_market_of_isArbitrageFreeQuotes",
-  "module": "MathFin.Models.ModelFree.CallPriceInterpolation",
-  "line": 480,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:quotes-market-realisation",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/CallPriceInterpolation.lean"},
  {"uses": ["def:complete-mixability", "def:convex-order"],
   "title": "A complete mix is the convex-order minimum of the sum",
   "text":
@@ -4453,6 +4455,23 @@
   "label": "thm:poisson-process-wald",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Jumps/PoissonArrivals.lean"},
+ {"uses":
+  ["def:market",
+   "def:pricing-measure",
+   "def:contract",
+   "thm:smile-no-arbitrage",
+   "def:pricing-functional"],
+  "title": "Arbitrage-free call quotes are the prices of a market",
+  "text":
+  "Finitely many call-price quotes at increasing strikes $0 = K_0 < \\dots < K_n$,\n  with $C_0 = 1$, $C_n = 0$, non-increasing, with non-decreasing secant slopes, and above the\n  intrinsic value $(1-K_i)^+$, are the call prices at maturity one of a market with unit\n  numéraire, a nonnegative asset of forward one and a pricing measure. The piecewise-linear\n  interpolant, continued by $0$ beyond $K_n$, is a normalised call price function, and Roper's\n  converse realises it.",
+  "name": "MathFin.exists_market_of_isArbitrageFreeQuotes",
+  "module": "MathFin.Models.ModelFree.CallPriceInterpolation",
+  "line": 507,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:quotes-market-realisation",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/CallPriceInterpolation.lean"},
  {"uses":
   ["def:market", "def:pricing-measure", "thm:kyle-market-pricing-measure"],
   "title": "Kyle single-period equilibrium",
@@ -4543,6 +4562,34 @@
   "label": "thm:reflection-principle",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/ReflectionPrinciple.lean"},
+ {"uses": ["def:brownian-motion"],
+  "title": "Strong Markov property of Brownian motion",
+  "text":
+  "Let $X$ be a pre-Brownian motion for a filtration $(\\mathcal F_t)$, adapted with\n  increments $X_v - X_u$ independent of $\\mathcal F_u$, whose paths are continuous almost surely.\n  For an almost surely finite stopping time $\\tau$, the restarted process\n  $s \\mapsto X_{\\tau + s} - X_\\tau$ is a Brownian motion independent of $\\mathcal F_\\tau$. The\n  simple Markov property at fixed times passes to stopping times with countably many values, and\n  to a general stopping time through its dyadic approximations, by dominated convergence on the\n  finite-dimensional marginals. A stopping time and $\\mathcal F_\\tau$, not an optional time and\n  $\\mathcal F_{\\tau+}$.",
+  "name": "ProbabilityTheory.IsFilteredPreBrownian.strong_markov",
+  "module": "MathFin.Probability.Brownian.BrownianStrongMarkov",
+  "line": 432,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:strong-markov",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/BrownianStrongMarkov.lean"},
+ {"uses":
+  ["thm:strong-markov",
+   "def:brownian-motion",
+   "thm:reflection-principle",
+   "def:standard-normal-cdf"],
+  "title": "First-passage increments of Brownian motion",
+  "text":
+  "For a Brownian motion $X$ with measurable sections, continuous paths and\n  first-passage times\n  $\\tau_c = \\inf\\{t : X_t \\ge c\\}$, levels $a > 0$, $b \\ge 0$, an event $A \\in \\mathcal F_{\\tau_a}$\n  of the natural filtration and $t \\ge 0$,\n  $P(A \\cap \\{\\tau_{a+b} \\le \\tau_a + t\\}) = P(A)\\,P(\\tau_b \\le t)$: the time to climb from $a$ to\n  $a + b$ is independent of the past and has the law of $\\tau_b$. For $u>0$, the reflection\n  principle gives $P(\\tau_a \\le u) = 2\\Phi(-a/\\sqrt u)$, which tends to one as $u$ grows. The\n  strong Markov property restarts the path at $\\tau_a$.",
+  "name": "MathFin.measure_inter_hittingAfter_Ici_add_le",
+  "module": "MathFin.Probability.Brownian.FirstPassage",
+  "line": 192,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:first-passage-increment",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/FirstPassage.lean"},
  {"uses": ["def:heston-affine-intercept"],
   "title": "The explicit Heston transform",
   "text":
@@ -4596,4 +4643,76 @@
   "latexEnv": "theorem",
   "label": "thm:feynman-kac-heat-eq",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Gaussian/FeynmanKacHeatEquation.lean"}]
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Gaussian/FeynmanKacHeatEquation.lean"},
+ {"uses": ["def:snell-envelope"],
+  "title": "Population Longstaff-Schwartz convergence",
+  "text":
+  "On a filtered probability space with square-integrable adapted rewards\n  and a finite horizon, nested finite-dimensional regression spaces measurable at each decision\n  date produce feasible stopping rules whose expected rewards converge to the Snell value,\n  when their closed spans contain the exact continuation values. Regression uses all paths and\n  exact population projections. Regressing the future conditional policy value gives the same\n  fitted continuation as regressing its realized stopped payoff.\n  Full density in each date's measurable $L^2$ space suffices. Empirical least squares,\n  simulated-path convergence, and in-the-money regression remain separate obligations.",
+  "name":
+  "MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto_of_mem_closure",
+  "module": "MathFin.Probability.Discrete.LongstaffSchwartz",
+  "line": 305,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:longstaff-schwartz-population",
+  "file":
+  "MathFin/Probability/Discrete/LongstaffSchwartz.lean"},
+ {"uses":
+  ["def:common-filtration-ito-integral",
+   "def:continuous-doleans-exponential",
+   "def:brownian-natural-filtration",
+   "def:market",
+   "def:gbm",
+   "def:brownian-motion",
+   "def:standard-normal-cdf",
+   "def:contract",
+   "def:pricing-functional",
+   "thm:girsanov-brownian-characterisation",
+   "def:pricing-measure",
+   "thm:black-scholes-market",
+   "def:merton-default-probability",
+   "def:black-scholes-law",
+   "thm:merton-structural-default",
+   "thm:bs-call",
+   "def:contract-value"],
+  "title": "Unique Merton calibration from equity value and volatility",
+  "text":
+  "For positive equity value $E_0$, initial relative equity volatility\n  $\\sigma_E$, debt face $F$ and maturity $T$, there is exactly one positive firm value and\n  annualized volatility $(V_0,\\sigma_V)$ whose Merton market equity price is $E_0$ and whose\n  initial `equityVolatility` is $\\sigma_E$. The rate and physical drift are arbitrary real\n  numbers. The coefficient is $\\sigma_V V_0\\Phi(d_1)/E_0$; the companion equity-dynamics\n  theorem derives its physical instantaneous-diffusion interpretation.",
+  "name":
+  "MathFin.Contracts.Merton.calibration_existsUnique_market_equityVolatility",
+  "module": "MathFin.Models.Credit.MertonCalibrationUniqueness",
+  "line": 251,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:merton-calibration",
+  "file":
+  "MathFin/Models/Credit/MertonCalibrationUniqueness.lean"},
+ {"uses": ["def:brownian-motion", "def:common-filtration-ito-integral", "thm:heston-cf",
+   "thm:jump-diffusion-law"],
+  "title": "Bates terminal log-price characteristic function",
+  "text":
+  "At a fixed deterministic maturity, take a Heston state with nonnegative\n  initial variance and mean-reversion parameters, positive volatility of variance and\n  $|\\rho| \\le 1$, driven by a supplied independent continuous Brownian pair. Add a Poisson sum\n  of iid Gaussian log-jumps. Assume the count is independent of the jump sequence and the\n  sum is independent of the terminal Heston log-price. Subtract the exponential compensator.\n  The resulting characteristic function is the principal-root Heston trap formula times the\n  compensated Gaussian compound-Poisson factor.\n  This is a terminal-law result; it does not construct a joint process or prove Fourier\n  option pricing.",
+  "name": "MathFin.Heston.CommonAffineTransform.IsHestonState.charFun_bates",
+  "module": "MathFin.Models.StochVol.Bates",
+  "line": 130,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:bates-terminal-cf",
+  "file":
+  "MathFin/Models/StochVol/Bates.lean"},
+ {"uses":
+  ["def:market",
+   "def:pricing-measure",
+   "def:pricing-functional",
+   "thm:monte-carlo-consistency"],
+  "title": "Monte Carlo pricing of a measurable European payoff",
+  "text":
+  "In a market with money-market numeraire $e^{rt}$ and a pricing measure $Q$\n  up to $T$, every measurable payoff $g(S_T)$ in $L^2(Q)$ defines a terminal claim. Independent\n  draws with the $Q$-law of $S_T$ give discounted sample means converging almost surely to\n  `Market.price`; their $\\sqrt{n}$-scaled errors converge in distribution to the centered Gaussian\n  with the variance of $e^{-rT}g(S_T)$ under $Q$. In the companion module\n  `Models/BlackScholes/MonteCarloMarket.lean`, normal simulation is connected to the physical\n  market under its Girsanov pricing measure, and the existing call and put are instances.\n  The CLT uses the true variance; no studentized confidence interval\n  or discretization-error bound is asserted.",
+  "name": "MathFin.Market.IsPricingMeasure.monteCarlo_european",
+  "module": "MathFin.Pricing.MonteCarlo",
+  "line": 97,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:monte-carlo-pricing",
+  "file":
+  "MathFin/Pricing/MonteCarlo.lean"}]

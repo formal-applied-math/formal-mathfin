@@ -1832,6 +1832,35 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. The quadratic-form shape is the two-asset quadratic form w ⬝ᵥ (covTwo *ᵥ w) with the spot weight pinned at 1 and the futures weight free (a different family from the budget-constrained min-variance weight of Risk/Markowitz); sigma2 is hypothesised nonzero and the minimised variance is stated as sigma1^2 (1 - rho^2), which is a variance for |rho| <= 1. The probability shape needs IsFiniteMeasure, square-integrability, and Var[X] nonzero; the daily-settlement refinement of the number of contracts and tailing the hedge are not derived. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-sample-sharpe-cagr-annualized-vol",
+      "name": "Finite-sample Sharpe ratio and CAGR identities",
+      "description": "For a nonempty finite return sample, the sample Sharpe statistic equals the square root of the frequency times sharpeRatio evaluated at the sample mean and standard deviation with divisor n. For positive initial and final wealth, the CAGR expression equals exp((p/n) * (log E_final - log E_init)) - 1. A financial annualization uses positive frequency and observation count, and the Sharpe ratio requires positive sample standard deviation.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Choice.Performance.BacktestStatistics\n\nopen MathFin\n\ntheorem sample_sharpe_population_bridge {n : ℕ} (r : Fin n → ℝ) (p r_f : ℝ)\n    (hn : 0 < n) :\n    sampleSharpe p r_f r =\n      Real.sqrt p * sharpeRatio (sampleMeanReturn r) r_f (sampleStdReturn r) :=\n  sampleSharpe_eq_sharpeRatio_sample r p r_f hn\n\ntheorem cagr_log_form_thm {p : ℝ} {n : ℕ} {E_init E_final : ℝ} (hEi : 0 < E_init)\n    (hEf : 0 < E_final) :\n    cagr p n E_init E_final =\n      Real.exp ((p / n) * (Real.log E_final - Real.log E_init)) - 1 :=\n  cagr_eq_log_form hEi hEf\n"
+      },
+      "metadata": {
+        "chapter": 15,
+        "reference": "Sample Sharpe ratio (Sharpe, The Sharpe Ratio, J. Portfolio Management 21(1) (1994)); its statistics (Lo, The Statistics of Sharpe Ratios, Financial Analysts Journal 58(4) (2002)); CAGR (Bacon, Practical Portfolio Performance Measurement and Attribution, 2nd ed. (2008))",
+        "citations": [
+          {
+            "key": "Sharpe1994",
+            "locator": "pp. 49-58"
+          },
+          {
+            "key": "Lo2002",
+            "locator": "pp. 36-52"
+          },
+          {
+            "key": "Bacon2008"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The snippet proves the finite-sample Sharpe bridge and the CAGR log identity. BacktestStatistics.lean also proves annualized-volatility rescaling and identities for the boundary values of the totalized formulas. The results are deterministic and do not give a sampling distribution or standard error."
+      }
     }
   ]
 }

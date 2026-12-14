@@ -203,7 +203,7 @@
       "id": "mf-black-cox-first-passage-default",
       "name": "Black-Cox First-Passage Default Probability",
       "domain": "mathematical_finance",
-      "description": "For a Brownian motion B (IsBrownianReal with measurable sections), the firm value V_s = V_0·exp((m − σ²/2)s + σ B_s), a barrier K·exp(γ s) with 0 < K < V_0, σ > 0 and T > 0, the probability that V reaches the barrier at some time s ≤ T equals kmvPD V_0 K (m − γ) σ T + barrierReflection V_0 K ((m − γ − σ²/2)/σ²)·Φ(d₂(K, V_0, m − γ, σ, T)): the Merton default probability Φ(−d₂) at maturity plus the reflection term (K/V_0)^{2μ}·Φ(d₂′). Default is the event that the path reaches the barrier by T; the first-passage time, the defaultable bond value and the recovery are not defined here.",
+      "description": "For a Brownian motion B (IsBrownianReal with measurable sections), the firm value V_s = V_0·exp((m − σ²/2)s + σ B_s), a barrier K·exp(γ s) with 0 < K < V_0, σ > 0 and T > 0, the probability that V reaches the barrier at some time s ≤ T equals kmvPD V_0 K (m − γ) σ T + barrierReflection V_0 K ((m − γ − σ²/2)/σ²)·Φ(d₂(K, V_0, m − γ, σ, T)): the Merton default probability Φ(−d₂) at maturity plus the reflection term (K/V_0)^{2μ}·Φ(d₂′). Default is the event that the path reaches the barrier by T; the defaultable bond value and the recovery are not defined here (the default time itself is mf-black-cox-default-time-law).",
       "code": {
         "lean": "import MathFin.Models.Credit.BlackCox\n\nopen MathFin MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- The Black–Cox default probability before `T`: the Merton probability plus the reflection\nterm. -/\ntheorem black_cox_first_passage_default {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) {V_0 K m γ σ : ℝ} {T : ℝ≥0} (hT : T ≠ 0) (hσ : 0 < σ)\n    (hK : 0 < K) (hKV : K < V_0) :\n    (μ {ω | ∃ s : ℝ≥0, s ≤ T ∧\n        V_0 * Real.exp ((m - σ ^ 2 / 2) * s + σ * B s ω) ≤ K * Real.exp (γ * s)}).toReal\n      = kmvPD V_0 K (m - γ) σ T\n        + barrierReflection V_0 K ((m - γ - σ ^ 2 / 2) / σ ^ 2) * Phi (bsd2 K V_0 (m - γ) σ T) :=\n  prob_exists_pathAssets_le_eq_blackCoxPD hB hBmeas hT hσ hK hKV\n"
       },
@@ -220,7 +220,35 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Models/Credit/BlackCox.lean. The event {V_s ≤ K e^{γ s}} is the event that m' s + σ B_s ≤ log(K/V_0) with m' = m − γ − σ²/2 (pathAssets_le_barrier_iff), whose probability is the running-minimum law MathFin.Contracts.BlackScholes.measure_exists_drift_le (Girsanov plus the joint reflection identity); the closed form is rewritten as blackCoxPD = kmvPD + barrierReflection·Φ(d₂′) (blackCoxPD_eq, bsd2_eq, kmvDistanceToDefault_eq_bsd2). The measure of the statement is the one under which B is a Brownian motion; the drift m is a parameter, so it covers the physical and the pricing measure. SCOPE: barrier below the starting value; default is the event that the path reaches the barrier by T (the first-passage time is not defined); no bond or equity value, no recovery. The strict event has the same probability (prob_exists_pathAssets_lt_eq_blackCoxPD). Axioms-clean."
+        "formalization_scope": "Full formal proof in MathFin/Models/Credit/BlackCox.lean. The event {V_s ≤ K e^{γ s}} is the event that m' s + σ B_s ≤ log(K/V_0) with m' = m − γ − σ²/2 (pathAssets_le_barrier_iff), whose probability is the running-minimum law MathFin.Contracts.BlackScholes.measure_exists_drift_le (Girsanov plus the joint reflection identity); the closed form is rewritten as blackCoxPD = kmvPD + barrierReflection·Φ(d₂′) (blackCoxPD_eq, bsd2_eq, kmvDistanceToDefault_eq_bsd2). The measure of the statement is the one under which B is a Brownian motion; the drift m is a parameter, so it covers the physical and the pricing measure. SCOPE: barrier below the starting value; default is the event that the path reaches the barrier by T (the default time τ and the law P(τ ≤ T) are mf-black-cox-default-time-law); no bond or equity value, no recovery. The strict event has the same probability (prob_exists_pathAssets_lt_eq_blackCoxPD). Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-black-cox-default-time-law",
+      "name": "Black-Cox Default Time: Stopping Time and Law",
+      "domain": "mathematical_finance",
+      "description": "For a Brownian motion B (IsBrownianReal with measurable sections), the firm value V_s = V_0·exp((m − σ²/2)s + σ B_s) and a barrier K·exp(γ s) with 0 < K < V_0, σ > 0 and T > 0, the default time τ = inf {s : V_s ≤ K e^{γ s}} (blackCoxDefaultTime, the hittingAfter of (−∞, 0] by V_s − K e^{γ s}, ⊤ if never) is a stopping time for any filtration to which B is adapted when every path of B is continuous; P(τ ≤ T) = kmvPD V_0 K (m − γ) σ T + barrierReflection V_0 K ((m − γ − σ²/2)/σ²)·Φ(d₂(K, V_0, m − γ, σ, T)), the Black–Cox default probability; and the survival probability P(T < τ) is one minus it. The law of τ is given through its distribution function at each T > 0; no density, bond value or recovery is derived.",
+      "code": {
+        "lean": "import MathFin.Models.Credit.BlackCox\n\nopen MathFin MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- The Black–Cox default time, the first time the firm value is at or below the barrier, is a\nstopping time; it is at most `T` with the Black–Cox default probability, and exceeds `T` with\nthe complementary survival probability. -/\ntheorem black_cox_default_time_law {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) {V_0 K m γ σ : ℝ} {T : ℝ≥0} (hT : T ≠ 0) (hσ : 0 < σ)\n    (hK : 0 < K) (hKV : K < V_0) :\n    (∀ 𝓕 : Filtration ℝ≥0 mΩ, Adapted 𝓕 B →\n        (∀ ω, Continuous fun s ↦ B s ω) →\n        IsStoppingTime 𝓕 (blackCoxDefaultTime V_0 K m γ σ B))\n    ∧ (μ {ω | blackCoxDefaultTime V_0 K m γ σ B ω ≤ (T : WithTop ℝ≥0)}).toReal\n        = kmvPD V_0 K (m - γ) σ T\n          + barrierReflection V_0 K ((m - γ - σ ^ 2 / 2) / σ ^ 2) * Phi (bsd2 K V_0 (m - γ) σ T)\n    ∧ (μ {ω | (T : WithTop ℝ≥0) < blackCoxDefaultTime V_0 K m γ σ B ω}).toReal\n        = 1 - (kmvPD V_0 K (m - γ) σ T\n          + barrierReflection V_0 K ((m - γ - σ ^ 2 / 2) / σ ^ 2)\n            * Phi (bsd2 K V_0 (m - γ) σ T)) :=\n  ⟨fun _ hBF hBc ↦ isStoppingTime_blackCoxDefaultTime hBF hBc,\n    prob_blackCoxDefaultTime_le_eq_blackCoxPD hB hBmeas hT hσ hK hKV,\n    prob_lt_blackCoxDefaultTime_eq_one_sub_blackCoxPD hB hBmeas hT hσ hK hKV⟩\n"
+      },
+      "metadata": {
+        "reference": "F. Black and J. C. Cox, Valuing corporate securities: some effects of bond indenture provisions, J. Finance 31 (1976) 351-367; Shreve, Stochastic Calculus for Finance II, §7.3",
+        "citations": [
+          {
+            "key": "BlackCox1976"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "§7.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Models/Credit/BlackCox.lean, on the general hitting-time lemmas of MathFin/Probability/Brownian/ExitTime.lean. blackCoxDefaultTime is Mathlib's hittingAfter of the closed set (−∞, 0] by the continuous-path process V_s − K e^{γ s}. hittingAfter_le_iff_of_isClosed (IsClosed.csInf_mem; Mathlib's hittingAfter_le_iff needs WellFoundedLT, which ℝ≥0 fails) turns {τ ≤ T} into {∃ s ≤ T, V_s ≤ K e^{γ s}} on each continuous path; isStoppingTime_hittingAfter_of_isClosed writes that event as the countable rational ⋂ₘ ⋃_{q ≤ T} {dist(X_q, s) < 1/(m+1)} (no right-continuity of the filtration). Since IsBrownianReal gives continuous paths only almost surely, P(τ ≤ T) is obtained by measure_congr from prob_exists_pathAssets_le_eq_blackCoxPD, and the survival probability by probReal_compl_eq_one_sub₀ with nullMeasurableSet_hittingAfter_le. SCOPE: barrier below the starting value; the stopping-time clause asks for every path of B to be continuous, the probabilities only almost surely; the distribution function of τ at each T > 0, no density; no bond or equity value, no recovery. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-5",
+          "note": "Drafted by Claude (Opus 5.5) under the contributor's direction: the closed-set hitting-time lemmas of ExitTime.lean and the Black–Cox default time on top of the maintainer's prob_exists_pathAssets_le_eq_blackCoxPD."
+        }
       }
     },
     {
@@ -1008,11 +1036,11 @@
     },
     {
       "id": "mf-merton-two-equation-calibration",
-      "name": "The Two-Equation Merton Calibration Has a Solution: Equity Value and Equity Volatility Admit a Firm Value and Volatility",
-      "description": "For every observed equity value E0 > 0 and equity volatility sigma_E > 0, debt face F > 0, rate r and maturity T > 0, there are a firm value V0 > 0 and firm volatility sigma_V > 0 such that the equity-volatility relation sigma_V V0 Phi(d1) = sigma_E E0 holds and the Merton market's pricing measure (merton_market) prices the equity, the European call on the assets, at exactly E0. The volatility relation sigma_V V0 Phi(d1) = sigma_E E0 is posited as the calibration equation (the equity's delta times the firm volatility, scaled by the leverage); it is not derived from the equity's dynamics. The uniqueness half of the classical two-equation calibration is not proved here: the monotonicity of the reduced residual is not established, and that the solution is unique is not derived.",
+      "name": "Unique Merton Calibration from Equity Price and Initial Equity Volatility",
+      "description": "For every equity value E0 > 0 and initial relative equity volatility sigma_E > 0, debt face F > 0, real rate r and maturity T > 0, exactly one positive firm value and annualized firm volatility give the actual Merton market equity price E0 and model initial equityVolatility sigma_E. The model coefficient is sigma_V V Phi(d1) divided by the strictly positive equity value, so this is the usual two-equation calibration. Its physical-dynamics interpretation is proved in the companion entry mf-merton-equity-dynamics. The observed scalar calibrates the initial coefficient; later equity volatility is state-dependent.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Credit.MertonCalibration\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Contracts.BlackScholes\nopen scoped NNReal\n\n/-- The two-equation Merton calibration has a solution, and the solution prices the\nequity at the given value in the Merton market with the volatility relation holding. -/\ntheorem merton_two_equation_calibration {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) {F m r σ_E E₀ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)\n    (hF : 0 < F) (hE : 0 < E₀) (hσE : 0 < σ_E) (hT : 0 < (T : ℝ)) :\n    ∃ V₀ σ : ℝ, 0 < V₀ ∧ 0 < σ ∧\n      (market μ hWmeas V₀ m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n          (europeanCall F T) = E₀ ∧\n      σ * V₀ * Phi (bsd1 V₀ F r σ T) = σ_E * E₀ :=\n  Merton.calibration_exists_market hW hWmeas hTH hF hE hσE hT\n"
+        "lean": "import MathFin.Models.Credit.MertonCalibrationUniqueness\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Contracts.BlackScholes\n  MathFin.Contracts.Merton MathFin.ItoIntegralL2 MathFin.ItoIntegralLocalised Set\nopen scoped NNReal\n\n/-- The actual market equity price and its initial relative diffusion coefficient identify\nexactly one positive firm-value and firm-volatility pair. -/\ntheorem merton_two_equation_calibration {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) {F m r σ_E E₀ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)\n    (hF : 0 < F) (hE : 0 < E₀) (hσE : 0 < σ_E) (hT : 0 < (T : ℝ)) :\n    ∃! p : ℝ × ℝ, 0 < p.1 ∧ 0 < p.2 ∧\n      (market μ hWmeas p.1 m r p.2).price\n        (constGirsanovMeasure hW hWmeas ((m - r) / p.2) H) (europeanCall F T) = E₀ ∧\n      equityVolatility F r p.2 p.1 T = σ_E :=\n  Merton.calibration_existsUnique_market_equityVolatility hW hWmeas hTH hF hE hσE hT\n"
       },
       "metadata": {
         "reference": "R. C. Merton, On the pricing of corporate debt: the risk structure of interest rates, J. Finance 29 (1974) 449-470; E. I. Ronn and A. K. Verma, Pricing Risk-Adjusted Deposit Insurance: An Option-Based Model, J. Finance 41 (1986) 871-895; J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., ch. 24",
@@ -1029,8 +1057,47 @@
           }
         ],
         "difficulty": "advanced",
-        "formalization_status": "reduced_core",
-        "formalization_scope": "Full formal proof of what is stated. reduced_core because the uniqueness half of the classical two-equation calibration is not proved: the monotonicity of the reduced residual is not established, the calibrated pairs are described exactly by the curve points whose z = d2 is a zero of calibrationResidual (calibration_of_residual_eq_zero and calibration_curve in the same module, beside the theorem the snippet states), and that the zero - hence the calibrated pair - is unique is not established here. The equity-volatility relation sigma_V V0 Phi(d1) = sigma_E E0 is stated as the calibration equation in the delta-elasticity form (the equity's delta times the firm volatility, scaled by the leverage); its derivation from the claim's dynamics is not proved in the module."
+        "formalization_status": "full",
+        "formalization_scope": "Unique positive calibration in the existing Black-Scholes/Merton market, for positive E0, initial relative equity volatility, debt face and maturity, and unrestricted physical drift and interest rate. MertonCalibrationUniqueness extends the original existence and curve reduction: strict positivity of a centered Gaussian tail second moment gives a Mills-ratio inequality, and a positive integrating factor makes the actual calibration residual have at most one zero. Raw-residual monotonicity is not required. The snippet identifies the model's initial equityVolatility itself, using its proved normalization by the actual market price. The physical instantaneous diffusion interpretation is established separately by MertonEquityDynamics and the companion mf-merton-equity-dynamics entry. No statistical estimator or numerical calibration algorithm is asserted.",
+        "provenance": {
+          "source": "codex-assisted",
+          "upstream": "https://github.com/formal-applied-math/formal-mathfin/issues/691",
+          "note": "Huishu Xue: model-assisted uniqueness proof and dynamics bridge extending the existing Merton calibration existence and curve reduction by Yang Ye. The original authorship is preserved.",
+          "model": "GPT-6 (Codex)"
+        }
+      }
+    },
+    {
+      "id": "mf-merton-equity-dynamics",
+      "name": "Merton Equity Volatility Derived from Physical Dynamics",
+      "description": "For a firm following the existing Black-Scholes market asset process with physical drift m and positive constant volatility sigma_V, the call value representing Merton equity satisfies dE = (r E + (m-r) V Phi(d1)) dt + sigma_E(t) E dW under the physical measure. Here sigma_E(t) is equityVolatility, equal to sigma_V V Phi(d1) divided by the strictly positive equity value. The snippet states the genuine predItoIntegral with that explicit coefficient and the actual Girsanov-measure market price as initial capital. Debt face, initial firm value, volatility and maturity are positive; Brownian sections are measurable and paths continuous. For each fixed cutoff T' < T <= H, the identity holds almost surely for all t <= T' simultaneously.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Credit.MertonEquityDynamics\n\nopen MeasureTheory ProbabilityTheory Set MathFin MathFin.Contracts MathFin.Contracts.BlackScholes\n  MathFin.Contracts.Merton MathFin.ItoIntegralL2 MathFin.ItoIntegralLocalised\nopen scoped NNReal\n\ntheorem merton_equity_dynamics {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω)\n    {V₀ F m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hV₀ : 0 < V₀) (hF : 0 < F)\n    (hσ : 0 < σ) (hT : 0 < (T : ℝ)) (T' : ℝ≥0) (hT' : T' < T) :\n    let Q := constGirsanovMeasure hW hWmeas ((m - r) / σ) H\n    let M := market μ hWmeas V₀ m r σ\n    let E := fun (s : ℝ≥0) ω ↦ bsV F r σ (M.asset () s ω) (T - s)\n    let σE := fun (s : ℝ≥0) ω ↦ equityVolatility F r σ (M.asset () s ω) (T - s)\n    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T',\n      E t ω = M.price Q (europeanCall F T) +\n        (∫ s in Ioc 0 t, (r * E s ω + (m - r) * M.asset () s ω *\n          Phi (bsd1 (M.asset () s ω) F r σ (T - s))) ∂timeMeasure) +\n        predItoIntegral (μ := μ) (σ := fun s ω ↦ σE s ω * E s ω) T' hWmeas\n          (equityGain_isStronglyPredictable hWmeas hWcont F r σ V₀ m T) t ω :=\n  Merton.equity_dynamics_physical hW hWmeas hWcont hTH hV₀ hF hσ hT T' hT'\n"
+      },
+      "metadata": {
+        "reference": "R. C. Merton (1974), On the pricing of corporate debt; F. Black and M. Scholes (1973), The pricing of options and corporate liabilities; S. E. Shreve, Stochastic Calculus for Finance II, section 4.5.",
+        "citations": [
+          {
+            "key": "Merton1974"
+          },
+          {
+            "key": "BlackScholes1973"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "section 4.5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The actual market asset's call value is used, and its physical-measure SDE is derived by the existing Itô formula applied to W_t + ((m-r)/sigma_V)t, together with proved Black-Scholes derivatives. The equity SDE and volatility identity are not hypotheses. The normalized coefficient occurs explicitly inside predItoIntegral; positivity of the call value justifies the normalization. The initial capital is proved equal to the market price under the model's Girsanov pricing measure. The result is stated on each fixed strictly pre-maturity interval for a continuous-path Brownian version. The pricing-measure counterpart, with drift r E, is proved in the same module but is not part of this snippet. This is model instantaneous volatility, not statistical estimation.",
+        "provenance": {
+          "source": "codex-assisted",
+          "upstream": "https://github.com/formal-applied-math/formal-mathfin/issues/691",
+          "note": "Huishu Xue: model-assisted formalization using the existing Merton market, Black-Scholes derivatives, Girsanov driver, and Itô integral.",
+          "model": "GPT-6 (Codex)"
+        }
       }
     },
     {
@@ -1056,7 +1123,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The snippet conjoins MathFin.Contracts.value_cdsAccrualLeg, value_cdsPremiumLegAccrual, value_cdsBuyerAccrual_sub, value_cdsBuyerAccrual_mark (under a nonzero grid risky annuity) and value_cdsProtectionAtDefault_immediate_sub_cdsBuyerAccrual (MathFin/Models/Credit/DefaultTimeAccrual.lean), whose identities are proved from the contract tower. SCOPE: the accrual is the half-period convention of Calc. 16.3 (the exact accrued stub s (tau - t_i) is not a fixed-observation payoff in the contract tower, so the convention is the printed form); the grid protection leg pays at the end of the period in which default falls, not at tau; survival enters through the default indicator N(u) = 1{tau <= u} with the survival-function form Q(tau <= u) = 1 - S u; the discount curve is deterministic. CS01 is stated as the affine finite difference in the spread (the derivative form hasDerivAt_value_cdsBuyerAccrual is in the module, not the snippet); the jump-to-default identity compares the buyer's marked value with the value of cdsProtectionAtDefault against a default time that is 0 on every path (the post-default value is that contract alone; the buyer's grid legs are not evaluated at default); the discretisation-error bounds on the grid legs in the mesh (abs_cdsLossesGrid_sub_le, abs_cdsAnnuityGrid_sub_le, abs_cdsAccrualGrid_le) are in the module; the r delta / 2 leading constant of Bagaria's eq. (16.5) is an approximation not derived here. Single name."
+        "formalization_scope": "Full formal proof. The snippet conjoins MathFin.Contracts.value_cdsAccrualLeg, value_cdsPremiumLegAccrual, value_cdsBuyerAccrual_sub, value_cdsBuyerAccrual_mark (under a nonzero grid risky annuity) and value_cdsProtectionAtDefault_immediate_sub_cdsBuyerAccrual (MathFin/Models/Credit/DefaultTimeAccrual.lean), whose identities are proved from the contract tower. SCOPE: the accrual is the half-period convention of Calc. 16.3 (the exact accrued stub s (tau - t_i) is not a fixed-observation payoff in the contract tower, so the convention is the printed form); the grid protection leg pays at the end of the period in which default falls, not at tau; survival enters through the default indicator N(u) = 1{tau <= u} with the survival-function form Q(tau <= u) = 1 - S u; the discount curve is deterministic. CS01 is stated as the affine finite difference in the spread (the derivative form hasDerivAt_value_cdsBuyerAccrual is in the module, not the snippet); the jump-to-default identity compares the buyer's marked value with the value of cdsProtectionAtDefault against a default time that is 0 on every path (the post-default value is that contract alone; the buyer's grid legs are not evaluated at default); the discretisation-error bounds abs_cdsLossesGrid_sub_le and abs_cdsAnnuityGrid_sub_le live in DefaultTimeMesh, and abs_cdsAccrualGrid_le remains in DefaultTimeAccrual; the r delta / 2 leading constant of Bagaria's eq. (16.5) is an approximation not derived here. Single name."
       }
     },
     {
@@ -1107,6 +1174,30 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. The identifiability iff is stated for flat hazard curves at any positive tenor and any constant discount rate, a narrowing of Bagaria ch. 16 Theorem 16.5, which states the credit triangle for any deterministic rate curve; the recovery remark and Hull eq. 24.2 (the average hazard read off a quote) are the same product; the snippet also exports the piecewise-constant recursion: cumulative hazard at quoted maturity = running sum of segment hazards, for any hazard equal to lam_i on the open segment between t_i and t_(i+1) (piecewise constant between quoted maturities, so the shared nodes carry no constraint and distinct segments may have distinct rates; the module's hazardSurvival_twoSegments exhibits a genuine two-rate curve satisfying the hypotheses). The module (MathFin/Models/Credit/HazardBootstrap.lean) additionally proves the survival factorisation over segments (through survival_product_eq_exp_sum), the multiplicative segment recursion, and the forward segment default probability; the snippet also exports a distinct admissible mate (0 <= R2 < 1, R2 != R1) for any flat pair with 0 < lam1, R1 < 1, lam1 != lam2, and lam1*(1-R1) <= lam2. Not covered: the repricing bootstrap proper (solving each new segment from a quoted spread through the par-spread balance, which is transcendental in the new segment hazard even at a zero rate), and the payment-convention error of Calculation 16.6. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-strip-implied-loss-distribution",
+      "name": "The Loss Law Implied by All Real Tranche Strikes",
+      "domain": "mathematical_finance",
+      "description": "Fix a payment date T. If two probability models assign the same tranche-leg price at T for every real attachment and detachment pair a < d on a common deterministic discount curve positive at T, then they give the same law to the portfolio loss fraction at T. The loss is measurable and integrable under both laws. The theorem gives uniqueness of the loss law at a single maturity from the entire real-strike strip.",
+      "code": {
+        "lean": "import MathFin.Risk.Credit.TrancheStrip\n\nopen MeasureTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\n/-- The loss distribution implied by the tranche strip. -/\ntheorem strip_implies_loss_law {Ω : Type*} [MeasurableSpace Ω]\n    {Q₁ Q₂ : Measure Ω} [IsProbabilityMeasure Q₁] [IsProbabilityMeasure Q₂]\n    {X : Unit → ℝ≥0 → Ω → ℝ} {D : ℝ≥0 → ℝ} (T : ℝ≥0)\n    (hLm : Measurable (X () T)) (hL₁ : Integrable (X () T) Q₁) (hL₂ : Integrable (X () T) Q₂)\n    (hDT : 0 < D T)\n    (h : ∀ a d : ℝ, a < d →\n      (trancheLeg a d T).value Q₁ (fun t _ ↦ D t) X\n        = (trancheLeg a d T).value Q₂ (fun t _ ↦ D t) X) :\n    Q₁.map (X () T) = Q₂.map (X () T) :=\n  map_eq_of_trancheLeg_values_eq T hLm hL₁ hL₂ hDT h\n"
+      },
+      "metadata": {
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 18 §18.4.4; Breeden and Litzenberger, Prices of state-contingent claims implicit in option prices, Journal of Business 51(4) (1978)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 18, §18.4.4"
+          },
+          {
+            "key": "BreedenLitzenberger1978"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.Contracts.map_eq_of_trancheLeg_values_eq. Each tranche price is a discounted call spread of an integrable loss by value_trancheLeg and integral_tranchePayoff_eq_div. The shared strike-width limit measureReal_lt_eq_of_call_spreads_eq identifies the tails, and Measure.ext_of_Iic identifies the laws. The hypothesis ranges over every real a < d, so it does not impose a support condition on the loss and cannot be discharged from finitely many quotes alone."
       }
     }
   ]

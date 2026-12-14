@@ -24,6 +24,21 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## General European Monte Carlo pricing
+
+`mf-monte-carlo-european-price` is a `full` result for an arbitrary measurable terminal payoff
+in L2 under a pricing measure, with a money-market numeraire. Exact independent terminal draws
+produce sample means converging almost surely to `Market.price`, and their scaled errors satisfy
+the CLT with the discounted-payoff variance. `TerminalClaim` and existing `Contract` values use
+one cashflow interpreter. The Black-Scholes normal simulation law is derived under the physical
+market's Girsanov pricing measure, and the call and put are instances of the general theorem.
+The CLT uses the true variance; no studentized interval or time-discretization bound is asserted.
+
+To supply a payoff directly, construct `TerminalClaim.onAsset i T g hg`, where `hg` proves
+`Measurable g`. Apply `hQ.monteCarlo_european` with the money-market hypothesis, payoff L2,
+terminal simulation law and independence. The [checked API examples](../MathFinTest/TerminalClaim.lean)
+include a sine payoff and a call estimator on the library's canonical normal sequence space.
+
 ## Heston characteristic function
 
 A pair of continuous Brownian drivers forming a Brownian family is supplied on a common filtration,
@@ -46,6 +61,86 @@ identifies both coefficients. At zero frequency both sides equal one. The one-dr
 time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
+
+### The strong Markov property of Brownian motion (2026-12-12)
+
+Joint measurability of `X` when the sections are measurable and every path is continuous gives
+measurability of the restarted path at a stopping time (`measurable_randomShift`). For a stopping time with countably
+many values the law of the restarted path on `A ∈ 𝓕_τ` is `P(A)·gaussianLimit`, by the simple
+Markov property on each `{τ = t}`; for a general stopping time the identity passes to the
+limit on every finite-dimensional marginal by dominated convergence along BrownianMotion's
+dyadic stopping times `nnrealApproxSeq τ n`. The simple Markov property
+holds for every filtration for which `X` is a filtered pre-Brownian motion (BrownianMotion's
+`IsFilteredPreBrownian`): the path restarted at `t` is independent of `𝓕 t`
+(`IsFilteredPreBrownian.indep_randomShift`). Hence the strong Markov property: for a filtered
+pre-Brownian motion with paths continuous almost surely and an almost surely finite stopping time
+`τ`, the process restarted at `τ` is a Brownian motion independent of `𝓕_τ`
+(`IsFilteredPreBrownian.strong_markov`; `IsBrownianReal.strong_markov` for the natural filtration,
+`bm-strong-markov-property`). It is narrower than Karatzas–Shreve's Theorem 2.6.16: a stopping time
+and `𝓕_τ`, not an optional time and `𝓕_{τ+}`.
+
+Its first consumer is the first-passage times `τ_c = hittingAfter X (Set.Ici c) 0`
+(`Probability/Brownian/FirstPassage.lean`). A Brownian motion with measurable sections reaches every
+positive level `a` almost surely. For `t > 0`, `P(τ_a ≤ t) = 2Φ(−a/√t)` by the reflection principle
+(`IsBrownianReal.ae_hittingAfter_Ici_ne_top`, `measure_hittingAfter_Ici_le_eq`). An increment of
+the first-passage times is independent of the past, with the law of a first-passage time: for
+`A ∈ 𝓕_{τ_a}`, `P(A ∩ {τ_{a+b} ≤ τ_a + t}) = P(A)·P(τ_b ≤ t)`
+(`measure_inter_hittingAfter_Ici_add_le`; `bm-first-passage-increments`), for paths continuous
+everywhere and the natural filtration. Not here: the joint independence of several increments
+(`a ↦ τ_a` as a process with independent increments, a subordinator, with its Laplace transform),
+and Lévy's `M − B` theorem.
+
+### The loss law from all real tranche strikes (2026-12-08)
+
+The `full` entry `mf-strip-implied-loss-distribution` proves that two probability models with
+equal tranche-leg values for every real attachment and detachment pair `a < d` have the same
+loss law at the payment date. The loss is measurable and integrable under each model, and the
+deterministic discount factor is positive on that date. `value_trancheLeg` identifies each price
+with a discounted call spread. The shared `measureReal_lt_eq_of_call_spreads_eq` gives equality
+of loss tails, and `Measure.ext_of_Iic` identifies the laws. The result gives uniqueness from
+the entire family of spreads at one maturity. A finite set of quoted tranches has fewer inputs
+than this theorem requires.
+
+### Sample Sharpe ratio and CAGR identities (2026-12-11)
+
+The `full` entry `mf-sample-sharpe-cagr-annualized-vol` exports two deterministic identities
+from `MathFin/Choice/Performance/BacktestStatistics.lean`. For a nonempty return sample, its
+sample Sharpe statistic equals `√p · sharpeRatio` evaluated at the sample mean and standard
+deviation with divisor `n`. For positive initial and final wealth, the CAGR expression equals
+`exp((p/n) · (ln E_final − ln E_init)) − 1`. An annual rate uses positive frequency and an
+observation count greater than zero. A financial Sharpe ratio also requires positive sample
+standard deviation.
+
+The module separately proves annualized-volatility scaling and describes the values of the
+totalized formulas on their boundary. With positive frequency, period count and initial wealth,
+zero final wealth gives a total-loss rate of `−1`.
+
+### Bates terminal characteristic function (2026-12-10)
+
+Entry `mf-bates-characteristic-function`, module
+[`Bates.lean`](../MathFin/Models/StochVol/Bates.lean), advances #137 and `thm:bates-terminal-cf`.
+For an actual Heston state at a fixed deterministic maturity, an independent Poisson sum
+of Gaussian log-jumps with its exponential compensator subtracted has characteristic
+function equal to the Heston trap formula times the compensated jump factor. The count is
+independent of the entire iid jump sequence; the sum is independent of the terminal Heston
+log-price. The Heston factor retains carry `r - q`, so compensation is applied once.
+Zero jump intensity, maturity and jump variance are admitted; Heston volatility of variance
+must be positive. A companion theorem proves that the compensated exponential jump law
+is integrable and has expectation one.
+
+The entry is `full` for this fixed-maturity characteristic-function statement. It does not
+construct a joint stochastic process, prove discounted-price martingality, or derive vanilla
+option prices by Fourier inversion. Those parts of #137 remain separate obligations.
+
+### Explicit CRR European call convergence rate (2026-12-11)
+
+One `full` entry in `benchmarks/binomial.json`, `mf-crr-bs-call-rate`. With positive spot, strike, volatility and
+maturity and any real interest rate, the absolute error between the recursive CRR
+European call price and the closed-form Black–Scholes price is bounded by `C/n`
+from an explicit no-arbitrage cutoff. The constant is uniform in positive spot.
+The proof uses the existing CRR characteristic function, new finite-step drift and
+variance estimates, Fourier inversion of the put payoff, and put–call parity.
+See [`CRRFourierUpper.lean`](../MathFin/Models/Binomial/CRRFourierUpper.lean).
 
 ### The discrete-dividend forward, the ex-date strike map, the escrowed forward (2026-12-11)
 
@@ -354,7 +449,7 @@ Theorem 1.1, which covers every law on a bounded interval with a nonzero absolut
 part. Yin and Zhu's claimed counterexample, which Shmalo rebuts, was not read here: the proof rules
 out only absolutely continuous counterexamples.
 
-### The spot-derivative ladder of the Black-Scholes call (2026-12-06, revised 2026-12-07)
+### The spot-derivative ladder of the Black-Scholes call (2026-12-06, revised 2026-12-07, extended 2026-12-11)
 
 Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivatives of the Black-Scholes call
 price and the differentiated Black-Scholes PDE, Gocsei-Sahel Appendix A, eq. (17)). Module
@@ -371,7 +466,10 @@ level), stated in the time to maturity with the spot derivatives of order `k+1`,
 `iteratedDeriv` of the price. The proof differentiates the closed form in the time to maturity
 through `d1` and through the width `w = sigma sqrt tau`, the width-derivative of `bsSpotPoly`
 being the polynomial `bsSpotPolyDw`, with `w ∂_w P_n` a combination of `P_n, P_{n+1}, P_{n+2}`
-(`bsSpotPolyDw_relation`). Not proved, disclosed in the entry's scope: the martingale property of
+(`bsSpotPolyDw_relation`). Each `P_j` has degree exactly `j`, with
+leading coefficient `(-1)^j` (`natDegree_bsSpotPoly_eq`, `coeff_bsSpotPoly_self`) — the
+recursion's exactness, upgrading the earlier `at most j` bound. Not proved, disclosed in
+the entry's scope: the martingale property of
 the exponentially adjusted derivative processes of Lemma A.2 (Corollary A.3 is its expectation
 form).
 
@@ -705,28 +803,41 @@ Jump to default (Def. 16.9): the protection paid at an immediate default is wort
 `(1 − R)(D 0 − losses) + s · risky annuity`
 (`value_cdsProtectionAtDefault_immediate_sub_cdsBuyerAccrual`). Under the
 Cox default time the hypotheses are discharged (`value_cdsBuyerAccrual_coxDefaultTime`). The
-module also bounds the grid's discretisation error to first order in the mesh
-(`abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`, `abs_cdsAccrualGrid_le`); these are not
-in the entry's statement. Not proved: the exact `τ`-dated accrual, the leading constant `rδ/2` of
+explicit loss and annuity bounds live in `DefaultTimeMesh`
+(`abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`), and the accrual bound
+`abs_cdsAccrualGrid_le` remains in `DefaultTimeAccrual`; these are not in the entry's statement.
+The deterministic annuity quadrature bound uses `|r + h(z)| exp(-r*z) S(z) <= K`, retaining
+rate-hazard cancellation for signed `h`. The CDS interpretation uses a valid nonnegative hazard.
+The existing mesh
+convergence witnesses now follow from these explicit bounds and compact boundedness,
+including a zero horizon. The unused `exists_oscillation_le` wrapper was removed; direct
+users can use Mathlib's uniform continuity on compact sets. Not proved: the exact `τ`-dated accrual, the leading constant `rδ/2` of
 eq. (16.5), protection paid at `τ` combined with the accrual premium, and the index-level
 intrinsic-spread rows.
 
-### The two-equation Merton calibration: existence and reduction to one equation (2026-12-01)
+### Merton calibration: unique recovery and derived equity volatility (2026-12-10)
 
-One `reduced_core` entry, `mf-merton-two-equation-calibration`
-(`MathFin/Models/Credit/MertonCalibration.lean`, beside `MertonMarket.lean`). The module defines
-`Merton.impliedFirmVol`, the firm volatility the equity volatility implies at the firm's
-`d₂ = z`, and `Merton.calibrationResidual`, the residual of the two calibration equations at
-`z = d₂`. A zero of the residual gives a calibrated pair (`Merton.calibration_of_residual_eq_zero`:
-`0 < V₀`, `0 < σ_V`, equity price `E₀`, `σ_V V₀ Φ(d₁) = σ_E E₀`); every calibrated pair lies on
-the curve at its own `d₂` (`Merton.calibration_curve`), which reduces the system to
-`calibrationResidual = 0`; a zero exists for every `E₀ > 0`, `σ_E > 0`, `F > 0`, `r` and `T > 0`
-(`Merton.calibration_exists`, by the intermediate value theorem); and the constructed pair prices
-the equity at `E₀` under `merton_market`'s Girsanov pricing measure
-(`Merton.calibration_exists_market`). Not proved: uniqueness, since the monotonicity of the
-residual is not established. The relation `σ_E E₀ = σ_V V₀ Φ(d₁)` is posited as the calibration
-equation, not derived from the equity's dynamics, and Hull's worked example (ch. 24) is not
-checked.
+Two `full` entries extend the existing Merton market and calibration reduction.
+`mf-merton-two-equation-calibration` identifies exactly one positive firm value and annualized
+firm volatility from a positive equity price and initial relative equity volatility, for
+positive debt face and maturity and any real rate. The existing `MertonCalibration.lean`
+supplies existence and the exact scalar reduction. `MertonCalibrationUniqueness.lean` proves
+that a positive integrating factor makes the residual strictly increasing, using a strict
+Gaussian Mills-ratio inequality derived from a positive centered tail second moment. The
+proof does not require monotonicity of the unweighted residual. The final theorem calibrates
+the actual market price and `equityVolatility` itself.
+
+`mf-merton-equity-dynamics` states the physical-measure integral equation of the call value
+on the actual firm asset: drift `r E + (m-r) V Phi(d1)` and diffusion
+`equityVolatility * E = sigma_V V Phi(d1)`, inside the genuine `predItoIntegral`. The initial
+capital is the equity's actual market price under the Girsanov pricing measure. The proof
+in `MertonEquityDynamics.lean` applies the existing Itô formula and Black-Scholes derivatives;
+neither the equity SDE nor the volatility equation is a hypothesis. For each fixed cutoff
+`T' < T <= H`, the equation holds almost surely for all `t <= T'` simultaneously, for measurable
+Brownian sections and a continuous-path version. The pricing-measure counterpart is also
+proved in the module. The calibrated scalar is the initial model coefficient; later relative
+equity volatility is state-dependent. Statistical estimation and numerical calibration,
+including Hull's worked example, are outside these statements.
 
 ### The quanto option on the quanto forward (2026-11-29)
 
@@ -5330,6 +5441,20 @@ filtration is complete only for the measurable null sets. The equivalent `ds ⊗
 `thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
 horizon only, and the version is for the null-augmented filtration, not the natural one.
 
+### Gaussian exercise tilt and two-factor bond pricing (2026-12-10)
+
+`mf-two-correlated-gaussian-drivers` exports a static Gaussian exercise tilt and two bond
+pricing identities. The weight in `GaussianExerciseTilt.lean` is normalized under independent
+standard normal drivers. Its exercise probability is `Φ(bsd2 + σ₂ρ√T)`. The weight describes a
+change of Gaussian law. A bond paying one at its maturity produces a forward measure through
+the normalized reciprocal of the reference bank account at that maturity.
+
+`TwoFactorShortRate.lean` uses the Wiener representation of the integrated two-factor rate.
+The Gaussian exponential moment gives the zero-coupon price, with correlation entering through
+the cross inner product of the Vasicek kernels. `value_fixedFlows_twoFactor` prices scheduled
+coupon cash flows using that zero curve. Exponential-affine factorization and the product split
+at zero correlation are companion results in the module.
+
 ### Feynman–Kac for a diffusion with variable coefficients (2026-12-10)
 
 One `full` entry in `stochastic_calculus.json`, `sc-feynman-kac-variable-coefficient`:
@@ -5687,11 +5812,25 @@ falls below `1` before `T` is `blackCoxPD` with barrier `(B + F)/LT`
 (`mf-aave-health-factor-first-passage-liquidation-probability`, blueprint
 `thm:liquidation-first-passage`; the Dai vault version is `prob_exists_isLiquidatable_eq_blackCoxPD`
 without a corpus entry). Not here: the density of the pair (running maximum, endpoint), the
-first-passage time as a stopping time, bond and equity values under the Black–Cox barrier, the
+density of the first-passage time, bond and equity values under the Black–Cox barrier, the
 multi-asset health factor, and a debt that accrues inside the horizon in the liquidation corollaries
 (the exponential barrier is in `prob_exists_pathAssets_le_eq_blackCoxPD`).
 Down-and-out and lookback prices (#52, #54) are not delivered by this: they need the law of the
 minimum under the pricing measure integrated against a payoff.
+
+### The Black–Cox default time (2026-12-12)
+
+Mathlib's `hittingAfter_le_iff` asks for a well-founded order on time, which `ℝ≥0` is not. For a
+closed set and a process with continuous paths the hitting time is attained instead
+(`hittingAfter_le_iff_of_isClosed`), it is a stopping time for any filtration, with no
+right-continuity (`isStoppingTime_hittingAfter_of_isClosed`), and with paths continuous only almost
+surely its `≤` events are null-measurable (`nullMeasurableSet_hittingAfter_le`); the exit time of
+the localization toolkit is now the case `{x : N ≤ |x|}`. The Black–Cox default time
+`blackCoxDefaultTime`, the infimum of the times when the firm value is at or below `K e^{γ s}`
+(`⊤` if there are none; the first such time on continuous paths that reach the barrier), is a
+stopping time when every path of `B` is continuous, `P(τ ≤ T) = blackCoxPD` and the survival
+probability is `P(T < τ) = 1 − blackCoxPD` (`mf-black-cox-default-time-law`). Not here: the
+density of `τ`, and bond and equity values priced on `τ`.
 
 ### Poisson interarrival times are iid exponential (2026-12-10)
 
@@ -5743,6 +5882,51 @@ one-period slope, read as a constant (permanent) propagator kernel, is manipulat
 reading is an interpretation, not a theorem, and the multi-period Kyle model is not covered. `thm:compound-exchange-rate-bridge` has no honest bridge: the cToken exchange rate is
 compared in prose to the money-market account, but no tagged declaration of the library states a
 price in a market with that numéraire that the exchange rate is an instance of, so it stays apart.
+
+### One knot structure for the spline, the interpolant and the quotes (2026-12-11)
+
+Refactor, no corpus growth (the four affected snippets restate the same claims; no other
+benchmark file is touched). New module `MathFin/Models/ModelFree/Knots.lean`: `MathFin.Knots n`
+carries the nodes, the values carried at them and `StrictMonoOn node (Set.Iic n)`, with the
+count as its type parameter; `Knots.restrict` keeps the node and value functions while
+shrinking the monotonicity.
+
+- `CubicSplineSmile.lean`: the knot-consuming theorems (`gap_pos`, `momentMatrix_dominant`,
+  `momentMatrix_invertible`, `exists_unique_moments`, `momentMatrix_mulVec_eq_iff`,
+  `exists_unique_natural_spline_moments`) take `q : Knots n` and are stated over
+  `q.node`/`q.value`; the pillar-interpolation SVI bridge carries the sampling as a
+  hypothesis (`q.value j = SVI.variance p (q.node j)`), so the values are load-bearing
+  there; the moments-uniqueness SVI bridge takes the knots alone. The per-piece
+  derivative facts and the weight algebra keep their function signatures (they need only
+  gap positivity). Definitions unchanged.
+- `CallPriceInterpolation.lean`: `IsArbitrageFreeQuotes q` keeps only the two price-shape
+  fields; the strikes' strict monotonicity is the structure's `node_mono`. The private
+  induction carries the knots with the segment count. The four public interpolant theorems
+  are stated over `q`; `isArbitrageFreeQuotes_of_isNormalizedCallPrice` takes the sampling
+  as a hypothesis; `callPriceExtension` takes the knots;
+  `exists_market_of_isArbitrageFreeQuotes` (the `thm:quotes-market-realisation` node) is
+  unchanged in content, stated in the knots' terms.
+- Corpus snippets updated: `mf-cubic-spline-moments-unique`,
+  `mf-natural-cubic-spline-exists-unique`, `mf-piecewise-linear-arbitrage-free-interpolation`
+  (their wrappers construct the structure inline from a node function, a value function and
+  a monotonicity hypothesis), `mf-quotes-market-realisation`
+  (restated in the knots' terms). All four compile standalone.
+
+### Population Longstaff-Schwartz convergence (2026-12-10)
+
+One `full` entry, `mf-longstaff-schwartz-population`, in
+`MathFin/Probability/Discrete/LongstaffSchwartz.lean`. On a filtered probability space,
+for adapted square-integrable discounted rewards and a fixed finite horizon, nested
+finite-dimensional all-path regression spaces measurable at each decision date yield stopping
+rules whose expected payoffs converge to the existing `stoppingValue`, provided their closed
+spans contain the exact Snell continuation values. Density in each date's full measurable
+L2 space suffices.
+The constructed stopping rule has a square-integrable realized payoff; the tower and
+projection identities show that regressing the future conditional policy value gives the
+same fitted continuation as regressing its realized stopped payoff.
+Conditional policy values converge in L2; stopping-time or realized-payoff convergence is
+not claimed. Empirical least squares, simulated-path convergence, the in-the-money variant,
+and a derived Markov-state instance remain open under issue 616.
 
 ## History
 

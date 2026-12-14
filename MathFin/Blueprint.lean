@@ -5,6 +5,8 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
+import MathFin.Probability.Discrete.LongstaffSchwartz
+
 import MathFin.Probability.Brownian.QuadraticVariationL2
 import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
 import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
@@ -42,6 +44,7 @@ import MathFin.Models.BlackScholes.MargrabeGrounding
 import MathFin.Models.Binomial.MartingaleRepresentation
 import MathFin.Models.Binomial.CRRCharFun
 import MathFin.Models.Binomial.CRRClosedForm
+import MathFin.Models.Binomial.CRRFourierUpper
 import MathFin.Models.Jumps.MertonDominance
 import MathFin.Probability.Discrete.MarkovPathMeasure
 import MathFin.Probability.Discrete.FiniteMarkovChain
@@ -157,6 +160,7 @@ import MathFin.Models.ModelFree.CallPriceInterpolation
 import MathFin.Models.Credit.Cox
 import MathFin.Models.Credit.KMVMertonStructural
 import MathFin.Models.Credit.MertonSpread
+import MathFin.Models.Credit.MertonCalibrationUniqueness
 import MathFin.Models.Credit.BlackCox
 import MathFin.Models.Jumps.JumpDiffusionIncompleteness
 import MathFin.Models.Jumps.JumpDiffusionMixing
@@ -203,6 +207,7 @@ import MathFin.Models.Rates.DeterministicMarket
 import MathFin.Models.Rates.VasicekMarket
 import MathFin.Models.StochVol.Heston
 import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
+import MathFin.Models.StochVol.Bates
 import MathFin.Pricing.ContinuousMarket
 import MathFin.Pricing.Duality.ConvexDuality
 import MathFin.Pricing.FTAP.FTAPComplete
@@ -210,6 +215,7 @@ import MathFin.Pricing.FTAP.FTAPDiscrete
 import MathFin.Pricing.FTAP.MarketFTAP
 import MathFin.Pricing.ForwardMeasure
 import MathFin.Pricing.Market
+import MathFin.Pricing.MonteCarlo
 import MathFin.Pricing.OneDateMarket
 import MathFin.Pricing.Parity
 import MathFin.Pricing.RevealedMarket
@@ -269,6 +275,7 @@ import MathFin.Probability.Brownian.Ito.StochasticFubiniIto
 import MathFin.Probability.Brownian.Ito.StochasticFubiniProcess
 import MathFin.Models.StochVol.HestonSmallVolOfVol
 import MathFin.Probability.Brownian.ReflectionPrinciple
+import MathFin.Probability.Brownian.FirstPassage
 import MathFin.Probability.Brownian.TiltedBrownianMaximum
 import MathFin.Probability.Brownian.NowhereDifferentiable
 import MathFin.Probability.Brownian.Reflected.ReflectedOUHalfNormal
@@ -482,6 +489,32 @@ attribute [blueprint "thm:reflection-principle"
   $P(B_s \ge a \text{ for some } s \le t,\ B_t < x) = P(B_t > 2a - x)$ for $x \le a$
   (`IsBrownianReal.reflection_inter_lt`), which the same grid argument proves. -/)]
   ProbabilityTheory.IsBrownianReal.reflection_principle
+
+attribute [blueprint "thm:strong-markov"
+  (title := "Strong Markov property of Brownian motion")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- Let $X$ be a pre-Brownian motion for a filtration $(\mathcal F_t)$, adapted with
+  increments $X_v - X_u$ independent of $\mathcal F_u$, whose paths are continuous almost surely.
+  For an almost surely finite stopping time $\tau$, the restarted process
+  $s \mapsto X_{\tau + s} - X_\tau$ is a Brownian motion independent of $\mathcal F_\tau$. The
+  simple Markov property at fixed times passes to stopping times with countably many values, and
+  to a general stopping time through its dyadic approximations, by dominated convergence on the
+  finite-dimensional marginals. A stopping time and $\mathcal F_\tau$, not an optional time and
+  $\mathcal F_{\tau+}$. -/)]
+  ProbabilityTheory.IsFilteredPreBrownian.strong_markov
+
+attribute [blueprint "thm:first-passage-increment"
+  (title := "First-passage increments of Brownian motion")
+  (uses := ["thm:strong-markov", "thm:reflection-principle"])
+  (statement := /-- For a Brownian motion $X$ with measurable sections, continuous paths and
+  first-passage times
+  $\tau_c = \inf\{t : X_t \ge c\}$, levels $a > 0$, $b \ge 0$, an event $A \in \mathcal F_{\tau_a}$
+  of the natural filtration and $t \ge 0$,
+  $P(A \cap \{\tau_{a+b} \le \tau_a + t\}) = P(A)\,P(\tau_b \le t)$: the time to climb from $a$ to
+  $a + b$ is independent of the past and has the law of $\tau_b$. For $u>0$, the reflection
+  principle gives $P(\tau_a \le u) = 2\Phi(-a/\sqrt u)$, which tends to one as $u$ grows. The
+  strong Markov property restarts the path at $\tau_a$. -/)]
+  MathFin.measure_inter_hittingAfter_Ici_add_le
 
 attribute [blueprint "thm:reflected-ou-half-normal"
   (title := "Reflected Ornstein–Uhlenbeck law at a fixed time")
@@ -1029,6 +1062,19 @@ attribute [blueprint "thm:monte-carlo-consistency"
   the mean is a price, and the central limit theorem for the error, are not part of this node. -/)]
   MathFin.MonteCarlo.sampleMean_tendsto_ae
 
+attribute [blueprint "thm:monte-carlo-pricing"
+  (title := "Monte Carlo pricing of a measurable European payoff")
+  (statement := /-- In a market with money-market numeraire $e^{rt}$ and a pricing measure $Q$
+  up to $T$, every measurable payoff $g(S_T)$ in $L^2(Q)$ defines a terminal claim. Independent
+  draws with the $Q$-law of $S_T$ give discounted sample means converging almost surely to
+  `Market.price`; their $\sqrt{n}$-scaled errors converge in distribution to the centered Gaussian
+  with the variance of $e^{-rT}g(S_T)$ under $Q$. In the companion module
+  `Models/BlackScholes/MonteCarloMarket.lean`, normal simulation is connected to the physical
+  market under its Girsanov pricing measure, and the existing call and put are instances.
+  The CLT uses the true variance; no studentized confidence interval
+  or discretization-error bound is asserted. -/)]
+  MathFin.Market.IsPricingMeasure.monteCarlo_european
+
 -- ===== market: Positions and markets =====
 
 attribute [blueprint "def:contract"
@@ -1037,11 +1083,11 @@ attribute [blueprint "def:contract"
   MathFin.Contracts.Contract
 
 attribute [blueprint "def:contract-value"
-  (title := "Value of a contract")
-  (statement := /-- The value of a contract is the $Q$-expectation of its discounted pathwise
-  present value, against a model that turns each observation the contract makes into a random
-  variable. -/)]
-  MathFin.Contracts.Contract.value
+  (title := "Value of a cashflow claim")
+  (statement := /-- The value of a finite-cashflow claim is the $Q$-expectation of its discounted
+  pathwise present value. Syntactic contracts and arbitrary measurable terminal claims share
+  this evaluator, against a model that makes the assets random variables. -/)]
+  MathFin.Contracts.HasCashflows.value
 
 attribute [blueprint "def:market"
   (title := "Market")
@@ -1326,6 +1372,13 @@ attribute [blueprint "thm:crr-bs-convergence"
   Lévy continuity → weak convergence, with put–call parity lifting the (bounded) put's
   convergence to the call. -/)]
   MathFin.binomialPrice_call_tendsto_bs_closed
+
+attribute [blueprint "thm:crr-bs-call-rate"
+  (title := "An explicit inverse-step error bound for the CRR European call")
+  (statement := /-- For positive spot, strike, volatility and maturity and any real interest
+  rate, the actual recursive CRR call price differs from its closed Black--Scholes value
+  by an explicit constant divided by the step count once the explicit cutoff holds. -/)]
+  MathFin.abs_binomialPrice_call_sub_bs_le_inverse_steps
 
 attribute [blueprint "thm:trinomial-moment-matching"
   (title := "Trinomial lattice step as a pricing measure")
@@ -1966,6 +2019,20 @@ attribute [blueprint "thm:heston-cf"
   log-price at each real frequency is the affine transform given by the principal-root little-Heston-trap formula. -/)]
   MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun_trap
 
+attribute [blueprint "thm:bates-terminal-cf"
+  (title := "Bates terminal log-price characteristic function")
+  (uses := ["thm:heston-cf", "thm:jump-diffusion-law"])
+  (statement := /-- At a fixed deterministic maturity, take a Heston state with nonnegative
+  initial variance and mean-reversion parameters, positive volatility of variance and
+  $|\rho| \le 1$, driven by a supplied independent continuous Brownian pair. Add a Poisson sum
+  of iid Gaussian log-jumps. Assume the count is independent of the jump sequence and the
+  sum is independent of the terminal Heston log-price. Subtract the exponential compensator.
+  The resulting characteristic function is the principal-root Heston trap formula times the
+  compensated Gaussian compound-Poisson factor.
+  This is a terminal-law result; it does not construct a joint process or prove Fourier
+  option pricing. -/)]
+  MathFin.Heston.CommonAffineTransform.IsHestonState.charFun_bates
+
 attribute [blueprint "thm:dupire-zero-rates"
   (title := "Dupire's formula at zero rates, from the conditional local variance")
   (statement := /-- For an Itô process whose local variance $\sigma_{loc}(K)^2 K^2$ is a
@@ -2292,6 +2359,16 @@ attribute [blueprint "thm:merton-structural-default"
   \Phi(d_2)$ (`kmv_survival_eq_Phi_d2`). Default at maturity only: first passage (Black–Cox)
   is not covered. -/)]
   MathFin.kmvPD_eq_one_sub_survival_probability
+
+attribute [blueprint "thm:merton-calibration"
+  (title := "Unique Merton calibration from equity value and volatility")
+  (statement := /-- For positive equity value $E_0$, initial relative equity volatility
+  $\sigma_E$, debt face $F$ and maturity $T$, there is exactly one positive firm value and
+  annualized volatility $(V_0,\sigma_V)$ whose Merton market equity price is $E_0$ and whose
+  initial `equityVolatility` is $\sigma_E$. The rate and physical drift are arbitrary real
+  numbers. The coefficient is $\sigma_V V_0\Phi(d_1)/E_0$; the companion equity-dynamics
+  theorem derives its physical instantaneous-diffusion interpretation. -/)]
+  MathFin.Contracts.Merton.calibration_existsUnique_market_equityVolatility
 
 attribute [blueprint "thm:credit-portfolio-is-merton"
   (title := "The one-factor credit portfolio is Merton's")
@@ -3482,3 +3559,15 @@ attribute [blueprint "thm:propagator-no-arbitrage"
   matrix $(G(|t_i - t_j|))_{ij}$ of distinct times is positive semidefinite. Discrete times only;
   the continuous-time Bochner form is not proved. -/)]
   MathFin.Propagator.noPriceManipulation_iff_posSemidef
+
+attribute [blueprint "thm:longstaff-schwartz-population"
+  (title := "Population Longstaff-Schwartz convergence")
+  (statement := /-- On a filtered probability space with square-integrable adapted rewards
+  and a finite horizon, nested finite-dimensional regression spaces measurable at each decision
+  date produce feasible stopping rules whose expected rewards converge to the Snell value,
+  when their closed spans contain the exact continuation values. Regression uses all paths and
+  exact population projections. Regressing the future conditional policy value gives the same
+  fitted continuation as regressing its realized stopped payoff.
+  Full density in each date's measurable $L^2$ space suffices. Empirical least squares,
+  simulated-path convergence, and in-the-money regression remain separate obligations. -/)]
+  MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto_of_mem_closure
