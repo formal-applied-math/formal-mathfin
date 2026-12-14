@@ -3694,10 +3694,10 @@
     },
     "mf-gaussian-short-rate-sde": {
       "benchmark_file": "interest_rates.json",
-      "date": "2026-12-12",
+      "date": "2026-12-14",
       "elapsed_s": 2.4,
-      "input_hash": "055be9b2d65b965022944edf36e82c45cfc40081a2c0b34e3603fcdfe9f6694b",
-      "verified_at_commit": "afb3ced"
+      "input_hash": "69b47e9c75291d29c6275b980c0aeec8e5603bc115a91731e3652342d892de20",
+      "verified_at_commit": "7932a03e"
     },
     "mf-gaussian-var-additive-rho-one": {
       "benchmark_file": "risk_measures.json",
@@ -4013,6 +4013,13 @@
       "elapsed_s": 1.8,
       "input_hash": "841a1021969799a3ad0e704d70573e37057dc3d68d49152554cdc6822b5cb7ba",
       "verified_at_commit": "365854f"
+    },
+    "mf-hjm-vasicek-affine-bond": {
+      "benchmark_file": "interest_rates.json",
+      "date": "2026-12-14",
+      "elapsed_s": 2.2,
+      "input_hash": "b047269b903386b68c9839ef649dfc8fce774e215d64dd6ae4025eeced261521",
+      "verified_at_commit": "7932a03e"
     },
     "mf-hjm-vasicek-volatility-drift": {
       "benchmark_file": "interest_rates.json",

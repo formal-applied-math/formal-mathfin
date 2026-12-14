@@ -1088,7 +1088,25 @@ holds (`hoLee_drift_condition`, `hoLee_starDrift_eq`), `𝔼[D(t)] = exp(−∫�
 curve `r₀ + ∫₀ᵘ θ − σ²u²/2` of the short-rate model the two bond prices at time `0` are equal, the
 short-rate one stated through the Wiener representation `HoLee.bondRate` of `∫₀ᵀ r`. Not proved:
 that the HJM short rate `f(t,t)` is the Ho–Lee short rate (an equality of bond prices, not of
-processes); random volatility; Vasicek and general affine HJM models (#156 still lacks these).
+processes). The Ho–Lee result covers constant volatility.
+
+### Exponential HJM volatility and affine bonds (issue 157)
+
+The `full` entry `mf-hjm-vasicek-affine-bond` in `benchmarks/interest_rates.json` links
+[HJMExponential](../MathFin/Models/Rates/HJMExponential.lean) to `vasicekBondPrice_affine`.
+Assume an HJM model with volatility $σ e^{-κ(u-s)}$ for $s ≤ u$, positive $κ$, a drift
+continuous in maturity satisfying the integrated drift condition, and an initial curve
+induced by the forcing $θ$. At each fixed observation time $t ≤ H$, the diagonal forward
+equals the Hull–White short rate almost surely. For continuous forcing and continuous
+Brownian paths, `shortRate_sde` supplies a modification solving the integral equation.
+
+For $t ≤ T$ and joint measurability of the forward curve in maturity and outcome at $t$,
+`bond_eq_hullWhite` identifies the bond with the Hull–White conditional price for continuous
+forcing. With $θ(s) = κa$, `bond_eq_vasicek` gives the affine formula at the observed rate.
+`bond_eq_vasicek_discount` prices the remaining term by restarting Vasicek at that rate.
+`bond_eq_vasicek_value` identifies this price with the value of a zero-coupon contract
+paying one at the remaining maturity. The model is an input. Construction and calibration of
+models for arbitrary initial curves are outside this result.
 
 ### The backtest: the binomial count of exceptions and their independence (2026-12-02)
 
