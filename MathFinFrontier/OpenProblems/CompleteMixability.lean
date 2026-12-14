@@ -8,33 +8,29 @@ module
 public import MathFin
 
 /-!
-# Open problems MF-OP-016 and MF-OP-017: complete mixability
+# Open problem MF-OP-016: complete mixability
 
-Catalogue records `MF-OP-016` and `MF-OP-017` (`docs/research-problems/README.md`); frontier
-nodes `thm:uniform-convex-complete-mixability` and `thm:bounded-law-complete-mixability`.
+Catalogue record `MF-OP-016` (`docs/research-problems/README.md`); frontier node
+`thm:uniform-convex-complete-mixability`.
 
 A law `F` is **`n`-completely mixable** if there are random variables `X₁, …, Xₙ`, each with law
 `F`, whose sum is almost surely constant. This is the extreme negative dependence of risk
 aggregation: sharp bounds on the `VaR` of a sum with given marginals are built from completely
-mixable pieces. Both questions below are open problems
-of Wang's survey (*Current open questions in complete mixability*, Probability Surveys 12, 2015).
-Each statement asserts the positive answer. A counterexample settles the problem by proving the
-negation.
+mixable pieces. The question below is an open problem of Wang's survey (*Current open questions
+in complete mixability*, Probability Surveys 12, 2015). The statement asserts the positive answer.
+A counterexample settles the problem by proving the negation.
 
 A coupling is a probability measure `π` on `Fin n → E` whose coordinate marginals are `F`, so
-both statements use no definition the reader has to trust.
+the statement uses no definition the reader has to trust.
 
 * MF-OP-016 (Open Problem 5): the uniform law on a bounded convex body of `ℝᵈ` is `n`-completely
   mixable for every `n ≥ d + 1`. Known for `d ≤ 1`. The library proves two partial cases
   (`MathFin/Risk/CompleteMixability.lean`): simplices for `n` a multiple of `d + 1`
   (`MathFin.completelyMixable_simplex`) and centrally symmetric sets for even `n`
   (`MathFin.completelyMixable_of_symmetric`).
-* MF-OP-017 (Open Problem 7): an absolutely continuous law on a bounded interval is
-  `n`-completely mixable for all large `n`. Known when the density is bounded away from zero.
-  Two unrefereed claims disagree: Yin–Zhu (arXiv 1706.05499) are reported to give a
-  counterexample, and Shmalo (Zenodo 24070253, November 2026) gives a proof that disputes it.
-  Neither has been checked here.
-  The catalogue records it as `resolution_reported`.
+
+MF-OP-017 (Open Problem 7, bounded absolutely continuous laws) is solved: its pinned statement is
+`Catedra/MF_OP_017/Challenge.lean`.
 -/
 
 @[expose] public section
@@ -49,14 +45,4 @@ theorem MathFinFrontier.uniform_convex_completelyMixable {d : ℕ}
     (hint : (interior C).Nonempty) {n : ℕ} (hn : d + 1 ≤ n) :
     ∃ π : Measure (Fin n → EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure π ∧
       (∀ i, π.map (fun x ↦ x i) = volume[|C]) ∧ ∃ c, ∀ᵐ x ∂π, ∑ i, x i = c := by
-  sorry
-
-/-- **MF-OP-017: bounded absolutely continuous laws are eventually completely mixable** (Wang
-2015, Open Problem 7). If `F` is an absolutely continuous probability law carried by a bounded
-interval `[a, b]`, then for all large `n` there is a coupling of `n` copies of `F` whose sum is
-almost surely constant. -/
-theorem MathFinFrontier.absolutelyContinuous_eventually_completelyMixable {F : Measure ℝ}
-    [IsProbabilityMeasure F] (hac : F ≪ volume) {a b : ℝ} (hab : F (Set.Icc a b)ᶜ = 0) :
-    ∀ᶠ n in atTop, ∃ π : Measure (Fin n → ℝ), IsProbabilityMeasure π ∧
-      (∀ i, π.map (fun x ↦ x i) = F) ∧ ∃ c, ∀ᵐ x ∂π, ∑ i, x i = c := by
   sorry

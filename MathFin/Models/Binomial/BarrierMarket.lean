@@ -150,7 +150,7 @@ theorem price_upAndIn_market (hu : 1 < u) (hS : 0 < S₀) (hh : 0 < h)
       Real.exp_zero, one_div, Real.exp_neg]
   have hrefl := binomial_upAndIn_reflection (n := n) hq a ha
     (fun j ↦ f.eval (fun _ _ ↦ S₀ * u ^ j))
-  rw [Market.price, upAndIn, Contract.value_pay]
+  rw [Market.price_contract, upAndIn, Contract.value_pay]
   refine (integral_congr_ae (.of_forall fun ω ↦ ?_)).trans
     ((integral_const_mul (Real.exp (-(ρ * n))) _).trans (congrArg _ hrefl))
   rw [hdefl ω, eval_upAndInPayoff]

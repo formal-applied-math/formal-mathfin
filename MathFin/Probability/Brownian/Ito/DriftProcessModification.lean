@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Brownian.Ito.DriftProcessPredictable
-public import MathFin.Probability.Brownian.Ito.DriftPath
+public import MathFin.Probability.Martingales.DriftPath
 public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 

@@ -9,6 +9,7 @@ public import MathFin.Models.Jumps.JumpDiffusionProcess
 public import MathFin.Probability.Jumps.CompoundPoissonLaw
 public import MathFin.Probability.Jumps.CompoundPoissonMoments
 public import MathFin.Probability.Analysis.ConvolutionMoments
+public import MathFin.Probability.Laws.ConvolutionSemigroup
 
 /-!
 # The jump-diffusion increment law as a Gaussian convolved with a compound-Poisson law
@@ -50,10 +51,14 @@ and with `b = σ = 0` the compensated claims process of the Cramér–Lundberg m
 * `variance_id_jumpDiffusionIncrementLaw_of_memLp`: its variance `(σ² + Λ𝔼[J²])τ` from
   `𝔼[J²] < ∞`.
 * `JumpDiffusionProcess.martingale_sub_mean`: `X_t − (b + Λ𝔼[J])t` is an `𝓕`-martingale.
+* `exists_jumpDiffusionProcess`: a `JumpDiffusionProcess` exists for every jump rate, `Λ > 0`
+  included: the Kolmogorov extension of the convolution semigroup
+  (`isConvolutionSemigroup_jumpDiffusionIncrementLaw`, `exists_hasIndepIncrements`).
 
 ## References
 
 * [Cont and Tankov, *Financial Modelling with Jump Processes*][ContTankov2004], Ch. 3-4
+* [K. Sato, *Lévy Processes and Infinitely Divisible Distributions*][Sato1999], Ch. 1
 * [R. C. Merton, *Option pricing when underlying stock returns are discontinuous*][Merton1976]
 
 ## Tags
@@ -205,5 +210,35 @@ theorem martingale_sub_mean (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν) (hν 
     ring
 
 end JumpDiffusionProcess
+
+/-- **The jump-diffusion increment laws are a convolution semigroup** in the sense of
+`IsConvolutionSemigroup`: probability laws, the point mass at `0` at time `0`
+(`jumpDiffusionIncrementLaw_time_zero`), convolving over consecutive periods
+(`jumpDiffusionIncrementLaw_conv`). -/
+theorem isConvolutionSemigroup_jumpDiffusionIncrementLaw :
+    IsConvolutionSemigroup (jumpDiffusionIncrementLaw b σ Λ ν) where
+  isProbabilityMeasure _ := inferInstance
+  zero := jumpDiffusionIncrementLaw_time_zero b σ Λ ν
+  conv := jumpDiffusionIncrementLaw_conv b σ Λ ν
+
+/-- **A jump-diffusion with any jump rate exists.** For every drift `b`, volatility `σ`, jump rate
+`Λ` (in particular `Λ > 0`) and jump law `ν` there is a probability space, a log-price process on
+it and a filtration for which the process is a `JumpDiffusionProcess`. The space is the path space
+`ℝ≥0 → ℝ` with the Kolmogorov extension of the finite-dimensional laws built from the convolution
+semigroup `jumpDiffusionIncrementLaw` (`exists_hasIndepIncrements`), the process is the coordinate
+process minus its value at `0`, and the filtration is its natural one
+(`JumpDiffusionProcess.of_hasIndepIncrements`). No path regularity is claimed. -/
+theorem exists_jumpDiffusionProcess :
+    ∃ (P : Measure (ℝ≥0 → ℝ)) (X : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ) (𝓕 : Filtration ℝ≥0 inferInstance),
+      IsProbabilityMeasure P ∧ JumpDiffusionProcess P 𝓕 X b σ Λ ν := by
+  obtain ⟨P, hP, hind, hlaw⟩ :=
+    exists_hasIndepIncrements (isConvolutionSemigroup_jumpDiffusionIncrementLaw b σ Λ ν)
+  haveI := hP
+  have hX : ∀ t, Measurable fun ω : ℝ≥0 → ℝ ↦ ω t - ω 0 :=
+    fun t ↦ by fun_prop
+  refine ⟨P, _, _, hP, JumpDiffusionProcess.of_hasIndepIncrements hX
+    (funext fun ω ↦ sub_self (ω 0)) hind fun s t hst ↦ ?_⟩
+  convert hlaw s t hst using 2
+  ring
 
 end MathFin

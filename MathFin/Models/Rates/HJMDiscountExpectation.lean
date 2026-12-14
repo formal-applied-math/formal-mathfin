@@ -27,19 +27,20 @@ Under the integrated drift condition `α*(s,t) = ½σ*(s,t)²` and `σ*(s,t) = F
 and `W` the Wiener integral of `F`, whose exponential moment is
 `integral_exp_neg_add_mul_wienerIntegralLp`; the result is `𝔼[D(t)] = P(0,t)`.
 
-**Hypotheses, none of them proved from the bundle**: those of `log_bond_dynamics` (the
-integrability of the family of truncated volatilities, of its representatives and of the
-stochastic terms), the drift condition in integrated form for `s ∈ (0,t]` and almost every
-scenario, and that the integrated volatility is deterministic, `σ*(s,t) = F(s)` for every `s` and
-every scenario (so `F` vanishes from `t` on, where `σ*(s,t) = 0`). That these hypotheses hold
-together in some model (Ho–Lee, `F(s) = σ(t − s)` on `(0,t]`, is the expected one) is not proved
-here. Without the determinism the
+**Hypotheses of `integral_discount_eq`**: those of `log_bond_dynamics` (the integrability of the
+family of truncated volatilities, of its representatives and of the stochastic terms), the drift
+condition in integrated form for `s ∈ (0,t]` and almost every scenario, and that the integrated
+volatility is deterministic, `σ*(s,t) = F(s)` for every `s` and every scenario (so `F` vanishes
+from `t` on, where `σ*(s,t) = 0`). Three of the integrability hypotheses are derived in the
+corollary `integral_discount_eq_of_detVol` of `Models/Rates/HJMDeterministicVol.lean`, where the
+volatility itself is deterministic (the drift integrability and the joint measurability of the
+stochastic term stay hypotheses), and the Ho–Lee model (`F(s) = σ(t − s)` on `(0,t]`) satisfies
+every hypothesis of that corollary (`Models/Rates/HJMHoLee.lean`). Without the determinism the
 conclusion is the martingale property of the discounted bond, which needs the Itô formula for the
 exponential and is not proved.
 
 ## Main results
 
-* `coeFn_detEmbed`: the deterministic embedding of `F ∈ L²((0,H])` is `(s, ω) ↦ F s` a.e.
 * `HJMModel.integral_discount_eq`: `𝔼[D(t)] = P(0,t)` under the hypotheses above.
 * `Contracts.value_fixedFlows_hjm_of_driftCondition`: `value_fixedFlows_hjm` without its pricing
   hypothesis, the hypotheses above holding at each payment date.
@@ -66,27 +67,6 @@ namespace MathFin
 namespace HJM
 
 open ItoIntegralL2 ItoIntegralProcessGeneral StochasticFubini WienerIntegralL2
-
-section Embedding
-
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ}
-
-/-- **The deterministic embedding is the process `(s, ω) ↦ F s`.** -/
-theorem coeFn_detEmbed (H : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {F : ℝ → ℝ}
-    (hF : MemLp F 2 (volume.restrict (Ioc (0 : ℝ) H))) :
-    ⇑(WienerIntegralIto.detEmbed (μ := μ) H hBmeas (hF.toLp F))
-      =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] fun p ↦ F (p.1 : ℝ) := by
-  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
-  have hcoe := WienerIntegralIto.measurePreserving_coe_timeMeasureHorizon H
-  have hfst := WienerIntegralIto.measurePreserving_fst_trimMeasure (μ := μ) H hBmeas
-  have h1 : ⇑(Lp.compMeasurePreserving ((↑) : ℝ≥0 → ℝ) hcoe (hF.toLp F))
-      =ᵐ[timeMeasureT H] fun s ↦ F (s : ℝ) :=
-    (Lp.coeFn_compMeasurePreserving (hF.toLp F) hcoe).trans
-      (hcoe.quasiMeasurePreserving.ae_eq_comp hF.coeFn_toLp)
-  exact (Lp.coeFn_compMeasurePreserving _ hfst).trans (hfst.quasiMeasurePreserving.ae_eq_comp h1)
-
-end Embedding
 
 namespace HJMModel
 
@@ -127,7 +107,7 @@ theorem integral_discount_eq {t : ℝ≥0} (htH : t ≤ H) {P : ℝ} (hP : ∀ �
     exact hF.coeFn_toLp
   have hgF : ⇑g =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] fun p ↦ F (p.1 : ℝ) := by
     rw [hgdef, hf]
-    exact coeFn_detEmbed (μ := μ) H hBmeas hF
+    exact WienerIntegralIto.coeFn_detEmbed (μ := μ) H hBmeas hF.coeFn_toLp
   have hg : ⇑g =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)]
       fun p ↦ M.starVol p.1 t p.2 :=
     hgF.mono fun p h ↦ h.trans (hdet p.1 p.2).symm

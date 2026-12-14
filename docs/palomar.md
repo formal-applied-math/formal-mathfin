@@ -77,8 +77,8 @@ equivalent probability measure under which the price stopped at the horizon is a
 `MathFin.NoArbitrage`, `MathFin.IsEMM` and `MathFin.IsCompleteMarket` at `F = ℝ`; the Solution
 proves each identification and then cites
 
-- [`MathFin.OneAsset.noArbitrage_iff_exists_isEMM`](../MathFin/Pricing/FTAP/OneAssetDMW.lean),
-  the one-asset Dalang–Morton–Willinger theorem on a general probability space;
+- [`MathFin.noArbitrage_iff_exists_isEMM`](../MathFin/Pricing/FTAP/DalangMortonWillinger.lean),
+  the Dalang–Morton–Willinger theorem on a general probability space (here at `F = ℝ`);
 - [`MathFin.ftap_two`](../MathFin/Pricing/FTAP/FTAPComplete.lean), the second fundamental theorem
   on a finite space.
 

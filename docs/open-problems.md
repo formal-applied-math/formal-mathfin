@@ -148,11 +148,13 @@ as a *bracketed gap in a mature theory*, not the pristine open problem the
 Uniqueness, or a counterexample, for physical solutions of the supercooled Stefan problem when
 jumps accumulate at time zero.
 
-### 9. Uniqueness of the one-period Gaussian Kyle equilibrium: [MF-OP-008](research-problems/README.md)
+### 9. Uniqueness of the one-period Gaussian Kyle equilibrium: solved ([MF-OP-008](research-problems/README.md))
 
-Whether the affine equilibrium is unique among Borel strategies. A resolution is reported and
-unchecked; the statement is `MathFinFrontier.kyle_equilibrium_unique`. The continuous-time
-Kyle–Back question needs its own exact hypotheses and is not catalogued.
+Among Borel strategies and Borel pricing rules, with optimality at every value, Kyle's affine
+equilibrium is the only one. The theorem is `MathFin.kyleEquilibrium_unique` in
+`MathFin/Markets/Microstructure/KyleUniqueness.lean`, after Monteiro and Tourky (ANU Working Paper
+708, 2026). The continuous-time Kyle–Back question needs its own exact hypotheses and is not
+catalogued.
 
 ### 10. Microfoundation of the square-root impact law
 **Class A · "one of the most fascinating puzzles in finance"**
@@ -478,7 +480,7 @@ impact-kernel positive-definiteness question of entry 5.
 
 | Entry | Built code it lands on | What is missing |
 |---|---|---|
-| 5, impact kernels | `Choice/Portfolio/CovariancePSD.covariance_kernel_psd` (a positive semi-definite quadratic form over a kernel), `Markets/Execution/AlmgrenChriss`, `Pricing/NoArbitrageCore` | a propagator with a decay kernel; Almgren–Chriss here is the deterministic permanent and temporary model. A counterexample is an explicit kernel with a finite schedule of negative expected cost |
+| 5, impact kernels | `Choice/Portfolio/CovariancePSD.posSemidef_covariance` (a positive semi-definite quadratic form over a kernel), `Markets/Execution/AlmgrenChriss`, `Pricing/NoArbitrageCore` | a propagator with a decay kernel; Almgren–Chriss here is the deterministic permanent and temporary model. A counterexample is an explicit kernel with a finite schedule of negative expected cost |
 | 7, Musiela's SPDE | the Itô integral and stochastic Fubini (`MathFin/Probability/Brownian/Ito/StochasticFubini.lean`), planned in `docs/hjm-program.md` | the HJM modules and the SPDE solution notion |
 | 14, Lévy HJM realizations | the Itô–Lévy integral and the Poisson random measure modules in `Probability/` | Lie-algebraic and infinite-dimensional geometry that neither this library nor Mathlib carries |
 

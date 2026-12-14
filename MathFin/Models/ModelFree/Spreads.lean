@@ -22,8 +22,7 @@ Two static no-arbitrage payoff inequalities at expiry, both expressing
 
 These are not two independent theorems; they are the *antitone* and *convex*
 faces of `K ↦ max(S − K, 0)`. Both structural facts are recorded in
-`Contracts/Instruments/CallPayoff.lean` (`antitone_call_payoff`) and
-`Probability/Laws/ConvexOrder.lean` (`convexOn_call_payoff`).
+`Probability/Analysis/CallPayoff.lean` (`antitone_call_payoff` and `convexOn_call_payoff`).
 
 The same convexity, applied infinitesimally rather than discretely, yields
 non-negativity of the second `K`-derivative of the European call price —
@@ -73,8 +72,9 @@ pricing content when `Q` is a pricing measure and the three calls are integrable
 which is not stated here. -/
 theorem Market.price_butterfly_nonneg {Ω : Type*} {mΩ : MeasurableSpace Ω} (M : Market Unit Ω)
     (Q : Measure Ω) (K h : ℝ) (T : ℝ≥0) :
-    0 ≤ M.price Q (butterfly K h T) :=
-  integral_nonneg fun ω ↦ pathPV_butterfly_nonneg (M.deflator_pos T ω).le _ K h
+    0 ≤ M.price Q (butterfly K h T) := by
+  simp only [Market.price_contract, Contract.value_eq_integral]
+  exact integral_nonneg fun ω ↦ pathPV_butterfly_nonneg (M.deflator_pos T ω).le _ K h
 
 end Contracts
 

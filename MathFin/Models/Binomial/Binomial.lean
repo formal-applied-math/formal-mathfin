@@ -171,7 +171,7 @@ theorem value_forward (hna : BinomialNoArb u d ρ) (hh : 0 ≤ h) :
     fun ω ↦ by simp [assets]
   rw [hfl] at key
   rw [← key]
-  simp only [Contract.value]
+  simp only [Contract.value_eq_integral]
   refine integral_congr_ae (.of_forall fun ω ↦
     (forward K T).pathPV_congr trivial (fun t ht ↦ ?_) fun _ _ ↦ rfl)
   rw [show t = T by simpa [forward, Contract.dates] using ht]

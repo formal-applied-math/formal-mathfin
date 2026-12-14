@@ -252,11 +252,10 @@ theorem price_forwardStartCall_constGirsanovMeasure {μ : Measure Ω} [IsProbabi
           (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
           (fun _ _ ↦ Real.exp (-(r * (T : ℝ))))
           (pathAssets S_0 r σ (constBtheta (μ := μ) hWmeas ((m - r) / σ) H)) := by
-    unfold Contract.value
+    simp only [Contract.value_eq_integral]
     refine integral_congr_ae (.of_forall fun ω ↦ (forwardStartCall α t₁ T).pathPV_congr hfix
       (fun t ht ↦ ?_) fun _ _ ↦ rfl)
     obtain rfl : t = T := by simpa [forwardStartCall, Contract.dates] using ht
-    dsimp only
     rw [neg_mul]
   rw [price_market, value_physical_eq_riskNeutral hW hWmeas hσ.ne' H _ hfix fun p hp ↦ by
     simp only [forwardStartCall, Contract.obsList, Payoff.obsList, List.append_nil,

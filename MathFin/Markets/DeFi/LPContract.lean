@@ -153,11 +153,11 @@ theorem price_lpPayoff {Ω : Type*} [MeasurableSpace Ω] (M : Market Unit Ω) (Q
           (impermanentLossReservesX x₀ y₀ (M.asset () T ω * x₀ / y₀) * M.asset () T ω +
             impermanentLossReservesY x₀ y₀ (M.asset () T ω * x₀ / y₀)) ∂Q) := by
   refine ⟨fun L a b ha hab ↦ ?_, fun x₀ y₀ hx hy ↦ ?_⟩
-  · rw [Market.price, Contract.value_pay]
+  · rw [Market.price_contract, Contract.value_pay]
     congr 1
     funext ω
     exact congrArg _ (eval_lpPayoff ha hab T _)
-  · rw [Market.price, Contract.value_pay]
+  · rw [Market.price_contract, Contract.value_pay]
     congr 1
     funext ω
     exact congrArg _ (eval_constantProductPayoff hx hy T _ (hS ω))
@@ -216,7 +216,7 @@ theorem price_constantProductPayoff_le_hodl {Ω : Type*} [MeasurableSpace Ω] (M
     (hint : Integrable (fun ω ↦ M.deflator T ω * (x₀ * M.asset () T ω + y₀)) Q) :
     M.price Q (.pay T (constantProductPayoff (x₀ * y₀) T)) ≤
       M.price Q (.pay T (hodlPayoff x₀ y₀ T)) := by
-  rw [price_constantProductPayoff_eq M Q T hS hx hy, Market.price, Contract.value_pay]
+  rw [price_constantProductPayoff_eq M Q T hS hx hy, Market.price_contract, Contract.value_pay]
   simp only [eval_hodlPayoff]
   have hpos (ω : Ω) : 0 < M.deflator T ω * (x₀ * M.asset () T ω + y₀) :=
     mul_pos (M.deflator_pos T ω) (by have := hS ω; positivity)

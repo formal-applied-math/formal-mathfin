@@ -84,6 +84,13 @@ lean_lib Solution where
 lean_lib Palomar where
   globs := #[.submodules `Palomar]
 
+-- The solved open problems, one folder each (docs/research-problems/README.md, "How a solution is
+-- recorded"): `Catedra/<ID>/Challenge.lean` is the pinned statement, closed by `sorry`, and
+-- `Catedra/<ID>/Solution.lean` proves it from the library. `comparator/<ID>.json` compares the two.
+@[default_target]
+lean_lib Catedra where
+  globs := #[.submodules `Catedra]
+
 -- Lean tooling lives in `MathFinTools/`, outside the library: executables that load
 -- the built `MathFin` environment and report on it. Nothing in `MathFin/` imports them,
 -- and they are not default targets.
