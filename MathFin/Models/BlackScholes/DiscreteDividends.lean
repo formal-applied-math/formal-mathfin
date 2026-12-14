@@ -67,8 +67,9 @@ future work.
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 5, eq. (5.2) (known
   income); ch. 15, "Dividends" (the escrowed substitution); ch. 21, the dividend tree.
 * [J. Healy, *The Pricing of Vanilla Options with Cash Dividends as a Classic Vanilla Basket
-  Option Problem*][Healy2021CashDividends], §2 (the piecewise-lognormal model, no closed form),
-  eq. (3) (the terminal value with the dividends compounded at the growth of the asset).
+  Option Problem*][Healy2021CashDividends], abstract (no exact closed-form formula), §2 (the
+  piecewise-lognormal model), eq. (3) (the terminal value with the dividends compounded at the
+  growth of the asset).
 
 ## Tags
 
@@ -141,7 +142,7 @@ ex-dates of the dividends paid up to `T` have passed, is the ex-dividend price: 
 observation less `C`, the dividends' value at `T` (`D i` grows at `r` to `D i · e^{r·(T − t i)}`),
 so the payoff is `max (S̃_T − C − K) 0`. -/
 noncomputable def cumDividendCall (C K : ℝ) (T : ℝ≥0) : Contract Unit :=
-  .pay T (.max (.sub (.sub (Payoff.obs () T) (.const C)) (.const K)) (.const 0))
+  .pay T (((Payoff.obs () T).sub (.const C)).call K)
 
 /-- **The ex-date strike map**: the deterministic dividends shift the strike, not the price.
 The call on the stock is statically equivalent to the call on the market's asset (the stock's
