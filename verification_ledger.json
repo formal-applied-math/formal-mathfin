@@ -2964,12 +2964,40 @@
       "input_hash": "02297d29b53a6b7bce4cb70cb19388f92ce4b1c2ad43e9bf92f0a6d9ffcfa8a2",
       "verified_at_commit": "be0d3da"
     },
+    "mf-dcf-emm-discounted-gains": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-14",
+      "elapsed_s": 2.7,
+      "input_hash": "3eb83adb2c5641ba5784eca5513925f12e7c343dc55265f30e85719fe75fd748",
+      "verified_at_commit": "c193064"
+    },
     "mf-dcf-finite-termwise-equivalence": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-10",
       "elapsed_s": 2.8,
       "input_hash": "8c2b684257cfcfe53029677c96d0e99721031b6869340e2a9e1f9bd7b5248b66",
       "verified_at_commit": "7ac57c8"
+    },
+    "mf-dcf-gordon-shapiro": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-14",
+      "elapsed_s": 2.1,
+      "input_hash": "f2907beb25d26a9708b7f327983b99025796a0671f07bf12891102f0f6ed6a4f",
+      "verified_at_commit": "c193064"
+    },
+    "mf-dcf-theorem-1-1": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-14",
+      "elapsed_s": 1.9,
+      "input_hash": "e9911fa28c94eb9d3c6648b36116aad92317075460d779e4b43513c002c1e19d",
+      "verified_at_commit": "c193064"
+    },
+    "mf-dcf-theorem-2-3-perpetual": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-14",
+      "elapsed_s": 2.1,
+      "input_hash": "0b281fc79b678f73038b412a4f19dbe9f5fbb79f26e2fec0733b7eac3fa4d11b",
+      "verified_at_commit": "c193064"
     },
     "mf-dcf-trinomial-martingale": {
       "benchmark_file": "dcf.json",
