@@ -39,8 +39,8 @@ Greeks evaluated at `r = 0` and post-multiplied by the discount factor `e^{-rT}`
   exactly as the dividend-adjusted spot call — European futures and spot options are equivalent
   when the futures matures with the option.
 * `hasDerivAt_blackV_spot`: the futures option's spot sensitivity is `e^{(r−q)T}` times its
-  futures delta — the delta of a futures position on a yield-`q` asset is `e^{(r−q)T}` times the
-  delta of the spot position.
+  futures delta, the carry factor in Hull's remark that a futures contract on an asset paying a
+  yield `q` has `e^{(r−q)T}` times the delta of a spot contract.
 
 These hold for `K, σ, F, T > 0` (rho for all reals).
 
@@ -190,8 +190,8 @@ theorem blackV_eq_bsVDiv {K r q σ : ℝ} (hK : 0 < K)
 
 /-- **The futures option's spot sensitivity is `e^{(r−q)T}` times its futures delta**:
 differentiating the Black-76 price along the cost-of-carry forward `F = S e^{(r−q)T}` composes
-the futures delta `hasDerivAt_blackV_F` with the carry factor — the delta of a futures position
-on a yield-`q` asset is `e^{(r−q)T}` times the delta of the corresponding spot position. -/
+the futures delta `hasDerivAt_blackV_F` with the carry factor `e^{(r−q)T}`, the ratio of a
+futures contract's delta to a spot contract's for an asset paying a yield `q`. -/
 theorem hasDerivAt_blackV_spot {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S T : ℝ} (hS : 0 < S) (hT : 0 < T) :
     HasDerivAt (fun s ↦ blackV K σ r (s * Real.exp ((r - q) * T)) T)
