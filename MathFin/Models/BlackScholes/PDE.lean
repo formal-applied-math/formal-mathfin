@@ -48,8 +48,7 @@ The proof leverages:
 ## References
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 19.3; 19.5; ch. 15 (the
-  differential equation and its forward-contract solution; the price formulas and their spot
-  limits)
+  differential equation and its forward-contract solution; the price formulas)
 * [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], 4.5
 
 ## Tags
