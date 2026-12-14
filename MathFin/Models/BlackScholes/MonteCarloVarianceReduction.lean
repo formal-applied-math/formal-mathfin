@@ -10,7 +10,6 @@ public import MathFin.Models.BlackScholes.MonteCarloPricer
 public import Mathlib.Probability.Independence.Integration
 public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Moments.Variance
-public import Mathlib.Probability.StrongLaw
 
 /-!
 # Monte Carlo variance reduction: control variates and antithetic payoffs
@@ -312,17 +311,11 @@ theorem cv_consistency (hf : Measurable f) (hh : Measurable h)
     ∀ᵐ ω ∂μ, Tendsto (fun n ↦ cvEstimator β θ f h Z n ω) atTop
       (𝓝 (∫ ω, f (Z 0 ω) ∂μ)) := by
   have hmeas : Measurable (cvAdjustedPayoff β θ f h) := measurable_cvAdjustedPayoff hf hh
-  have htrans : ∀ i : ℕ,
-      IdentDistrib (fun ω ↦ cvAdjustedPayoff β θ f h (Z i ω))
-        (fun ω ↦ cvAdjustedPayoff β θ f h (Z 0 ω)) μ μ :=
-    fun i ↦ identDistrib_comp_gaussian hmeas hlaw i
   have hint : Integrable (fun ω ↦ cvAdjustedPayoff β θ f h (Z 0 ω)) μ :=
     integrable_cvAdjustedPayoff hfint hhint 0
       (identDistrib_comp_gaussian hf hlaw 0) (identDistrib_comp_gaussian hh hlaw 0)
-  have hslln := strong_law_ae_real
-    (X := fun i ↦ fun ω ↦ cvAdjustedPayoff β θ f h (Z i ω))
-    hint (fun i j hij ↦ (hindep hij).comp hmeas hmeas) (fun i ↦ htrans i)
-  filter_upwards [hslln] with ω hω
+  filter_upwards [sampleMean_tendsto_ae hmeas hint
+    (fun i ↦ (hlaw i).identDistrib (hlaw 0)) hindep] with ω hω
   rw [← integral_cvAdjustedPayoff_eq (Z := Z 0) hfint hhint hθ]
   exact hω.congr fun _ ↦ rfl
 
@@ -671,11 +664,8 @@ theorem antithetic_consistency (hg : Measurable g)
   have hintpair : Integrable (fun ω ↦ antitheticPayoff g (Z 0 ω)) μ := by
     unfold antitheticPayoff
     exact hint.add hintneg |>.div_const 2
-  have hslln := strong_law_ae_real
-    (X := fun i ↦ fun ω ↦ antitheticPayoff g (Z i ω))
-    hintpair (fun i j hij ↦ (hindep hij).comp hmeas hmeas)
-    (fun i ↦ identDistrib_comp_gaussian hmeas hlaw i)
-  filter_upwards [hslln] with ω hω
+  filter_upwards [sampleMean_tendsto_ae hmeas hintpair
+    (fun i ↦ (hlaw i).identDistrib (hlaw 0)) hindep] with ω hω
   rw [← antithetic_mean_eq hg (hlaw 0) hint]
   exact hω
 
