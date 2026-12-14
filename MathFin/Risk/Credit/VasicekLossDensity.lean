@@ -134,8 +134,6 @@ private lemma largePoolLossDensity_eq_mul (hρ : ρ ∈ Ioo 0 1) (x : ℝ) :
   change √((1 - ρ) / ρ) * Real.exp (-(√(1 - ρ) * PhiInv x - PhiInv π) ^ 2 / (2 * ρ)
       + PhiInv x ^ 2 / 2) = _
   rw [Real.sqrt_div hρ1.le ρ, Real.exp_add]
-  have hc0 : Real.sqrt (2 * Real.pi) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 (by positivity))
-  have hsρ0 : √ρ ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hρ.1)
   field_simp
 
 /-- **The density of the large-pool loss** is the derivative of the Vasicek distribution
@@ -183,7 +181,6 @@ private theorem modeExpScaled (hρ : ρ ∈ Ioo 0 (1 / 2)) (v : ℝ) :
     (2 * ρ) * (-(√(1 - ρ) * v - PhiInv π) ^ 2 / (2 * ρ) + v ^ 2 / 2)
       = -(√(1 - ρ) * v - PhiInv π) ^ 2 + ρ * v ^ 2 := by
   have hr0 : (0:ℝ) < ρ := hρ.1
-  have hd2 : 1 - 2 * ρ ≠ 0 := by linarith [hρ.2]
   field_simp
 
 /-- The squared Vasicek argument inside the mode point: the inner factor
@@ -215,7 +212,6 @@ private theorem modeExponentDiff (hρ : ρ ∈ Ioo 0 (1 / 2)) (u : ℝ) :
           (-(√(1 - ρ) * u - PhiInv π) ^ 2 / (2 * ρ) + u ^ 2 / 2))) =
       (1 - 2 * ρ) * ((1 - 2 * ρ) * u - √(1 - ρ) * PhiInv π) ^ 2 := by
   have hle : (0:ℝ) ≤ 1 - ρ := by linarith [hρ.2]
-  have hr0 : (0:ℝ) < ρ := hρ.1
   have hd2 : 1 - 2 * ρ ≠ 0 := by linarith [hρ.2]
   have hEu := modeExpScaled (π := π) hρ
   have hAu := modeStarInnerSq (π := π) hρ
