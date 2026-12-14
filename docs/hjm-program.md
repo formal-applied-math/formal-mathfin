@@ -140,10 +140,13 @@ once for any continuous linear map, and each integral is an instance.
   representing `σ*(·,T)` is `itoProcessCLM`, while `localItoIntegral` is the clipped continuous
   version).
   Step 5 is proved as a deterministic identity.
-* The consequences that need the dynamics: the short-rate model induced by `r(t) = f(t,t)`, the
-  derivation of the Ho–Lee and Vasicek/Hull–White bond prices
-  (`vasicekBondPrice_affine`, which the bridge must land on, not re-derive; the shared coefficient
-  `vasicekBondB` is the only seam so far), and the Musiela parametrization `r(t,x) = f(t,t+x)`.
+* The general short-rate dynamics induced by `r(t) = f(t,t)`, the Ho–Lee affine bond at
+  arbitrary observation times and the Musiela parametrization `r(t,x) = f(t,t+x)`.
+  For exponential volatility and compatible initial data,
+  [HJMExponential](../MathFin/Models/Rates/HJMExponential.lean) identifies the diagonal
+  with a Hull–White rate at each fixed time and connects the bond to `bondPrice_hullWhite`
+  and, for constant forcing, `vasicekBondPrice_affine`. See the
+  [precise assumptions](coverage.md#exponential-hjm-volatility-and-affine-bonds-issue-157).
 * Removing the pricing hypothesis of `value_fixedFlows_hjm` once the drift condition is a theorem
   about martingales.
 

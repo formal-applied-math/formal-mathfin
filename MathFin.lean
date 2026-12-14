@@ -131,6 +131,7 @@ public import MathFin.Probability.Martingales.DoobLp
 public import MathFin.Probability.Discrete.DoobLpMaximalInequality
 public import MathFin.Probability.Analysis.ExtendOfNormIsometry
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
+public import MathFin.Probability.Brownian.Wiener.WienerIntegralProcess
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
 -- Wiener integral of a step indicator is the increment (∫𝟙_{(s,t]} dB = B_t − B_s)
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndicator
@@ -1023,6 +1024,7 @@ public import MathFin.Models.Rates.HJM
 public import MathFin.Models.Rates.HJMBond
 -- The deterministic core of the HJM drift condition: integrated vs pointwise, Ho–Lee, Vasicek
 public import MathFin.Models.Rates.HJMDriftCondition
+public import MathFin.Models.Rates.HJMExponential
 -- The log-bond identity of the HJM model, pathwise: the short rate from the moving boundary
 public import MathFin.Models.Rates.HJMLogBond
 -- The log-bond dynamics at a fixed time: the stochastic bracket is the Itô integral of sigma*
