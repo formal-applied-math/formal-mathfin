@@ -195,9 +195,8 @@ with the money-market numéraire `N t = e^{r·t}`, the schedule `fixedFlows t D 
 `payFlows` of the constant payoffs `D i` — is worth `∑ i D i · e^{−r·t i}` under every
 probability measure, by `price_fixedFlows_deterministicMarket`. -/
 theorem price_fixedFlows_expNumeraire {P : Measure Ω} {Q : Measure Ω} [IsProbabilityMeasure Q]
-    (r : ℝ) (hN : ∀ s : ℝ≥0, 0 < Real.exp (r * (s : ℝ))) (τ : ι → ℝ≥0) (t : ℕ → ℝ≥0)
-    (D : ℕ → ℝ) (n : ℕ) :
-    (Rates.deterministicMarket P (fun s ↦ Real.exp (r * s)) hN τ).price Q
+    (r : ℝ) (τ : ι → ℝ≥0) (t : ℕ → ℝ≥0) (D : ℕ → ℝ) (n : ℕ) :
+    (Rates.deterministicMarket P (fun s ↦ Real.exp (r * s)) (fun _s ↦ Real.exp_pos _) τ).price Q
         (fixedFlows t D n)
       = ∑ i ∈ Finset.range n, D i * Real.exp (-r * (t i : ℝ)) := by
   rw [Rates.price_fixedFlows_deterministicMarket]
@@ -223,13 +222,13 @@ under the discrete-dividend model is claimed here (Healy 2021). -/
 theorem escrowedTerminal_forward_eq_dividendAdjusted
     {P Q : Measure Ω} [IsProbabilityMeasure Q] {S₀ r σ T : ℝ} {Z : Ω → ℝ}
     (D : ℕ → ℝ) (t : ℕ → ℝ≥0) (n : ℕ) (τ : ι → ℝ≥0)
-    (hN : ∀ s : ℝ≥0, 0 < Real.exp (r * (s : ℝ)))
     (h : LognormalHyp Q
       (S₀ - ∑ i ∈ Finset.range n, D i * Real.exp (-r * (t i : ℝ))) r σ T Z) :
     ∫ ω, bsTerminal (S₀ - ∑ i ∈ Finset.range n, D i * Real.exp (-r * (t i : ℝ))) r σ T (Z ω) ∂Q
-      = (S₀ - (Rates.deterministicMarket P (fun s ↦ Real.exp (r * s)) hN τ).price Q
+      = (S₀ - (Rates.deterministicMarket P (fun s ↦ Real.exp (r * s))
+            (fun _s ↦ Real.exp_pos _) τ).price Q
             (fixedFlows t D n)) * Real.exp (r * T) := by
-  rw [price_fixedFlows_expNumeraire r hN τ t D n]
+  rw [price_fixedFlows_expNumeraire r τ t D n]
   exact expected_terminal_eq_forward h
 
 end MathFin
