@@ -3155,10 +3155,10 @@
     },
     "mf-currency-equity-swaps": {
       "benchmark_file": "interest_rates.json",
-      "date": "2026-12-05",
-      "elapsed_s": 2.6,
-      "input_hash": "e877cc4986face8b1b62ab923adb6a6a77fa32d6f9d87d712d7cdae765d97024",
-      "verified_at_commit": "d04ff28"
+      "date": "2026-12-14",
+      "elapsed_s": 6.6,
+      "input_hash": "a964952aa31a383bc0de6802a970dcc210e3912e5250fe8015124032c3079940",
+      "verified_at_commit": "90793e5"
     },
     "mf-curtate-expectation-series": {
       "benchmark_file": "actuarial.json",
