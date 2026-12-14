@@ -88,8 +88,9 @@ noncomputable def ewmaVar (r2 : ℕ → ℝ) (lam s0 : ℝ) : ℕ → ℝ
 /-- The GARCH(1,1) variance recursion, Hull's equations 23.8–23.9 and Bollerslev's model:
 `σ²ₜ = ω + α r²ₜ₋₁ + β σ²ₜ₋₁` from the initial variance `v0`, on the squared-return sequence
 `r2`. A number produced by the recurrence; no stochastic reading is claimed, and on a constant
-return sequence `c` the recursion settles to `(ω + α c)/(1 − β)` when `|β| < 1`, not to the
-long-run variance. -/
+return sequence `c` the recursion settles to `(ω + α c)/(1 − β)` when `|β| < 1` — in general
+not the long-run variance, though the two coincide when the returns already sit at
+`ω/(1 − α − β)`. -/
 noncomputable def garchVar (r2 : ℕ → ℝ) (om al be v0 : ℝ) : ℕ → ℝ
   | 0 => v0
   | t + 1 => om + al * r2 t + be * garchVar r2 om al be v0 t
@@ -99,7 +100,7 @@ recursion with the unknown future squared return replaced by the forecast itself
 `fₙ₊₁ = ω + (α + β) fₙ`. This is the deterministic content of the tower property for the
 GARCH(1,1) model; `fₙ` is a number produced by the recurrence, not a conditional expectation.
 For `α + β ≠ 1` its fixed point is `ω/(1 − α − β)`, which the forecast approaches when
-`−1 < α + β < 1` and which is a variance when also `ω ≥ 0`. -/
+`α, β ≥ 0` with `α + β < 1`, and which in that window is a variance when also `ω ≥ 0`. -/
 noncomputable def garchForecast (om al be v : ℝ) : ℕ → ℝ
   | 0 => v
   | n + 1 => om + (al + be) * garchForecast om al be v n
