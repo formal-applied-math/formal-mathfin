@@ -341,9 +341,7 @@ lemma hasDerivAt_bsPDiv_r {K q σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0
       bsVDiv K r' q σ S τ - S * Real.exp (-(q * τ)) + K * Real.exp (-(r' * τ)) :=
     funext fun r' ↦ bsPDiv_eq_bsVDiv K r' q σ S τ
   rw [h_eq]
-  have h_neg : HasDerivAt (fun r' : ℝ ↦ -(r' * τ)) (-τ) r := by
-    have h := (hasDerivAt_id r).mul_const τ
-    convert h.neg using 1 <;> first | rfl | ring
+  have h_neg : HasDerivAt (fun r' : ℝ ↦ -(r' * τ)) (-τ) r := (hasDerivAt_mul_const τ).neg
   have h_keq := h_neg.exp.const_mul K
   have h := ((hasDerivAt_bsVDiv_r (q := q) hK hσ hτ hS r).sub_const
     (S * Real.exp (-(q * τ)))).add h_keq
@@ -366,13 +364,9 @@ lemma hasDerivAt_bsPDiv_tau {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
       bsVDiv K r q σ S t - S * Real.exp (-(q * t)) + K * Real.exp (-(r * t)) :=
     funext fun t ↦ bsPDiv_eq_bsVDiv K r q σ S t
   rw [h_eq]
-  have h_negq : HasDerivAt (fun t : ℝ ↦ -(t * q)) (-q) τ := by
-    have h := ((hasDerivAt_id τ).mul_const q).neg
-    convert h using 1 <;> first | rfl | ring
+  have h_negq : HasDerivAt (fun t : ℝ ↦ -(t * q)) (-q) τ := (hasDerivAt_mul_const q).neg
   have h_seq := h_negq.exp.const_mul S
-  have h_negr : HasDerivAt (fun t : ℝ ↦ -(t * r)) (-r) τ := by
-    have h := ((hasDerivAt_id τ).mul_const r).neg
-    convert h using 1 <;> first | rfl | ring
+  have h_negr : HasDerivAt (fun t : ℝ ↦ -(t * r)) (-r) τ := (hasDerivAt_mul_const r).neg
   have h_keq := h_negr.exp.const_mul K
   have h := ((hasDerivAt_bsVDiv_tau (r := r) (q := q) hK hσ hS hτ).sub h_seq).add h_keq
   have hfun : (fun t : ℝ ↦ bsVDiv K r q σ S t - S * Real.exp (-(t * q)) + K * Real.exp (-(t * r)))

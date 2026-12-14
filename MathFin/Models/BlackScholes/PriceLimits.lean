@@ -17,8 +17,9 @@ The spot and maturity limits of the call closed form `bsV`, completing the `σ �
 tends to `0`; and as the maturity `τ → ∞` with `r > 0` it tends to the spot `S`. Each limit
 composes the tails of the standard normal distribution function with the `d₁`, `d₂` arguments.
 The deep-in-the-money rate comes from the Mills bound `-x Φ(x) ≤ φ(x)` transported by the
-Black–Scholes identity `S φ(d₁) = K e^{−rτ} φ(d₂)`, the same transport the Black-form tail
-condition uses (`blackForm_tendsto_zero_iff_dpl_tendsto_atBot`).
+Black–Scholes identity `S φ(d₁) = K e^{−rτ} φ(d₂)`, the same kind of transport as in the
+Black-form tail condition (`blackForm_tendsto_zero_iff_dpl_tendsto_atBot`), which carries the
+bound by `eᵏ φ(d₋) = φ(d₊)`.
 
 ## Main results
 

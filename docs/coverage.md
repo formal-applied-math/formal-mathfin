@@ -5384,7 +5384,8 @@ q S e^{-q*tau} Phi(-d1') - r K e^{-r*tau} Phi(-d2')`; the forward contract's val
 `S - K e^{-r(T-t)}` satisfies the Black-Scholes PDE (gamma 0, delta 1) - `forward_pde_holds`,
 stated unconditionally because the identity is affine; the call tends to its forward-adjusted
 intrinsic `S - K e^{-r*tau}` as `S -> inf` (the deep-in-the-money rate from the Mills bound
-transported by `bs_identity`, the same transport as the Black-form tail condition), to `0` as
+transported by `bs_identity`, the same kind of transport as in the Black-form tail
+condition), to `0` as
 `S -> 0+`, and to `S` as `tau -> inf` for `r > 0`; the Black-76 futures call at the
 cost-of-carry forward prices as the dividend-adjusted spot call (`blackV_eq_bsVDiv`), and the
 futures call's spot sensitivity is `e^{(r-q)*T}` times its futures delta
