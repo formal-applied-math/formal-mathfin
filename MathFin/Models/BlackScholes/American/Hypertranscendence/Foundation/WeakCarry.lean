@@ -70,7 +70,7 @@ private lemma carry_wait (hk : 0 ≤ k) (x : ℝ) {s t : ℝ} (hs : 0 ≤ s) (hs
     Real.exp (-k*s) - Real.exp x * Real.exp (-h*s) ≤
       canonicalPrice k h x t.toNNReal := by
   have hw := canonicalPrice_wait (h := h) hk s.toNNReal 0 x
-  simp only [add_zero, NNReal.coe_zero, Real.coe_toNNReal _ hs, canonicalPrice_initial hk] at hw
+  simp only [add_zero, Real.coe_toNNReal _ hs, canonicalPrice_initial hk] at hw
   refine le_trans ?_ (hw.trans (canonicalPrice_monotone_time hk x (Real.toNNReal_mono hst)))
   refine le_trans ?_ (mul_le_mul_of_nonneg_left
     (heat_intrinsic_lower (x + (k-h-1)*s) s hs) (Real.exp_pos _).le)

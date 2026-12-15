@@ -25,6 +25,8 @@ with `Real.toNNReal`. No PDE or boundary is postulated.
 
 * `canonicalPrice_continuous`: for `0 ≤ k`, `canonicalPrice k h` is jointly continuous in the
   spot and the nonnegative horizon.
+* `canonicalPrice_clamped_continuous`: for `0 ≤ k`, the time-clamped price is continuous
+  on the whole real time plane.
 * `canonicalPrice_initial`: for `0 ≤ k`, the price at horizon `0` is the put payoff.
 * `canonicalPrice_bounds`: for `0 ≤ k`, the price lies between the put payoff and `1`.
 * `canonicalPrice_putEnvelope`: for `0 ≤ k`, the time-clamped price is a `PutEnvelope`.

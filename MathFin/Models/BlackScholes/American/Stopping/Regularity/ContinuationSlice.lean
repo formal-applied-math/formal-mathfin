@@ -65,8 +65,7 @@ theorem canonicalIntrinsicPremium_nonneg {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ) 
 
 theorem canonicalIntrinsicPremium_continuous {k h : ℝ} (hk : 0 ≤ k) :
     Continuous (fun z : ℝ × ℝ => canonicalIntrinsicPremium k h z.1 z.2) :=
-    ((canonicalPrice_clamped_continuous hk).comp
-      (continuous_fst.prodMk continuous_snd)).sub (by fun_prop)
+    (canonicalPrice_clamped_continuous hk).sub (by fun_prop)
 
 theorem canonicalIntrinsicPremium_contDiffAt {k h x t : ℝ} (hk : 0 ≤ k)
     (hz : (x, t) ∈ canonicalContinuationRegion k h) :
