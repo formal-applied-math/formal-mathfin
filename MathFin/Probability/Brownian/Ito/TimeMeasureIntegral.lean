@@ -16,6 +16,10 @@ public import MathFin.Probability.Brownian.Ito.IntegralBase
   along the embedding `ℝ≥0 → ℝ` to read a time-measure integral as a real interval integral.
 * `MathFin.ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval`: the zero-anchored version
   for a function on `ℝ≥0`.
+
+## Tags
+
+Lebesgue time measure, change of variables, interval integral, MSC 28A25
 -/
 
 @[expose] public section
@@ -51,7 +55,7 @@ extended to `ℝ` by `Real.toNNReal`. -/
 theorem timeMeasure_Ioc_eq_interval {g : ℝ≥0 → ℝ} (T : ℝ≥0) :
     ∫ s in Set.Ioc 0 T, g s ∂timeMeasure = ∫ x in (0 : ℝ)..(T : ℝ), g (Real.toNNReal x) := by
   simpa only [NNReal.coe_zero, Real.toNNReal_coe] using
-    setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le T) (fun x ↦ g x.toNNReal)
+    setIntegral_timeMeasure_Ioc_eq_intervalIntegral (show (0 : ℝ≥0) ≤ T from zero_le) (fun x ↦ g x.toNNReal)
 
 end ItoIntegralProcessGeneral
 end MathFin
