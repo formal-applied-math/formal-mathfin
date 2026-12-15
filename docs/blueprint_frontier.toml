@@ -528,7 +528,7 @@ label = "thm:jarrow-yildirim-index-sde"
 title = "Jarrow–Yildirim: the index SDE, the real-rate drift shift and the year-on-year caplet"
 statement = "In the Jarrow–Yildirim model, with Hull–White nominal and real short rates and a lognormal price index driven by correlated Brownian motions, the real rate's SDE carries the drift −ρ_{rI}σ_rσ_I under the nominal measure at every time (its one-horizon law is proved), the forward index I·Pʳ/Pⁿ is a martingale under the nominal forward measure with log-variance V(0,T) = ∫₀ᵀ of the correlated quadratic form, and the zero-coupon and year-on-year caplets have their exact prices."
 uses = ["thm:girsanov-brownian-characterisation", "thm:black76-caplet", "thm:zero-coupon-bond-price"]
-core = ["mf-jy-inflation-identification"]
+core = ["mf-jy-inflation-identification", "mf-jy-gaussian-yoy-caplet"]
 area = "valuation/term"
 family = "term"
 

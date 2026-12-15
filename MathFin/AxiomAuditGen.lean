@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFin/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1572 MathFin constants, 30 upstream). Citations
+corpus (1577 MathFin constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfin_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFin namespace is pinned like any other. Statement-position
@@ -1248,6 +1248,18 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.Inflation.JarrowYildirim.indexLinkedBond_realCurve_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Inflation.JarrowYildirim.indexLinkedBond_realCurve_price
+
+/-- info: 'MathFin.Inflation.JarrowYildirim.jyAccount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Inflation.JarrowYildirim.jyAccount
+
+/-- info: 'MathFin.Inflation.JarrowYildirim.jyIndexTerminal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Inflation.JarrowYildirim.jyIndexTerminal
+
+/-- info: 'MathFin.Inflation.JarrowYildirim.jyYoyCaplet_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Inflation.JarrowYildirim.jyYoyCaplet_price
 
 /-- info: 'MathFin.Inflation.JarrowYildirim.jyYoyPayment_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2548,6 +2560,10 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.bisect_tendsto_root' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.bisect_tendsto_root
+
+/-- info: 'MathFin.blackCaplet' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.blackCaplet
 
 /-- info: 'MathFin.blackForm_tendsto_zero_iff_dpl_tendsto_atBot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5652,6 +5668,10 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.stdDevPrinciple_not_monotone' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.stdDevPrinciple_not_monotone
+
+/-- info: 'MathFin.stoppedKernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.stoppedKernel
 
 /-- info: 'MathFin.stoppingValue_valuedIn_range_eq_integral_snellEnvelope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
