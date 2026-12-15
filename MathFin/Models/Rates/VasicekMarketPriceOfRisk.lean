@@ -105,13 +105,6 @@ lemma integral_vasicekKernelLp {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
   filter_upwards [(vasicekKernel_memLp κ hκ.le T).coeFn_toLp] with u hu
   rw [vasicekKernelLp, hu]
 
-/-- `∫₀ᵀ (e^{−κ(T−s)})² ds = vasicekSDEVariance 1 κ T` for the `L²` element of the kernel. -/
-private lemma vasicekKernelLp_integral_sq {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
-    ∫ u in Set.Ioc (0 : ℝ) (T : ℝ), (vasicekKernelLp κ hκ.le T u) ^ 2
-      = vasicekSDEVariance 1 κ T := by
-  rw [vasicekSDEVariance, one_pow, one_mul, ← vasicekKernel_integral_sq κ hκ.ne' T]
-  exact (vasicekKernel_memLp κ hκ.le T).integral_sq_toLp
-
 /-! ### The short rate and the bond under the Girsanov measure -/
 
 /-- **The Vasicek terminal short rate under the Girsanov measure.** Under
