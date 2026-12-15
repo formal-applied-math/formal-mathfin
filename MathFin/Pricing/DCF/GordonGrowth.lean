@@ -31,7 +31,11 @@ They do not alone imply transversality of an independently given value process.
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027]
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
+  Theorem 2.2, p. 59, convergent growth regime.
+* [M. J. Gordon and E. Shapiro, *Capital Equipment Analysis: The Required Rate of
+  Profit*][GordonShapiro1956]
+
 ## Tags
 
 discounted cash flow, conditional expectation, firm valuation, MSC 91G50, JEL G32

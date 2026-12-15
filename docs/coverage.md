@@ -87,6 +87,12 @@ result uses one given measure across all dates. Uniqueness of pricing measures c
 the second FTAP under its own completeness hypotheses. The DCF counterexample shows why even a constant cost of capital
 alone does not eliminate the continuation term.
 
+The corpus locates Theorem 1.1 on p. 35 of the [authors' June 2026
+draft](https://wacc.info/pdfs/S-DCF.pdf). It records the convergent-growth branch of Theorem 2.2
+(p. 59) with explicit transversality and the constant-cost perpetual specialization of
+Theorem 2.3 (p. 60) as reduced cores. The finite zero-terminal-value version of termwise
+equivalence and the constant-cost counterexample have their own statements.
+
 ### The perpetual American put in closed form (2026-12-13)
 
 One `full` entry in `benchmarks/american_options.json`, `mf-perpetual-american-put`. The perpetual

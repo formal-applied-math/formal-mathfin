@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Andreas Löffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Andreas Löffler
+Authors: Andreas Löffler, Raphael Coelho
 -/
 module
 
@@ -32,6 +32,9 @@ separate hypotheses; the recursion alone does not imply them.
 
 ## References
 
+* [R. C. Dalang, A. Morton, W. Willinger, *Equivalent martingale measures and no-arbitrage in
+  stochastic securities market models*][DalangMortonWillinger1990].
+  Applied here to cum-dividend gains.
 * [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027]
 
 ## Tags

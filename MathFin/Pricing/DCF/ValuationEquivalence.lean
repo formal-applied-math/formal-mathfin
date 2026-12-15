@@ -11,6 +11,7 @@ public import MathFin.Pricing.DCF.GordonGrowth
 /-!
 # Equivalence of valuation concepts
 
+Finite-horizon and constant-cost perpetual versions of the termwise conclusion of
 Theorem 2.3 of Kruschwitz and Löffler, *Stochastic Discounted Cash Flow*.
 The equality concerns each discounted conditional cash-flow expectation, not
 just the sum of all payments. The rates of growth, cost of capital and risk-free
@@ -29,7 +30,8 @@ from Q to P is inferred merely from equivalence of measures.
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027]
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
+  Theorem 2.3, p. 60
 
 ## Tags
 
