@@ -8,6 +8,7 @@ module
 public import MathFin.Pricing.ForwardMeasure
 public import MathFin.Pricing.Numeraire
 public import MathFin.Probability.Brownian.Girsanov.GirsanovAdaptedTheta
+public import MathFin.Probability.Brownian.Wiener.WienerIntegralCut
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralFiltration
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIto
@@ -31,8 +32,9 @@ a statement about the library's `T`-forward measure
 * `wienerNumeraireB0`: the second numéraire's initial value, fixed by the numéraire
   normalization (`integral_wienerNumeraireB0` states the normalization it satisfies), so the
   drift-rule theorems carry no normalization hypothesis and no free `B₀`.
-* `stoppedKernel`: the rate kernel `f` stopped at `u`, as a continuous linear endomorphism of
-  the `L²` class on `(0, T]` (`stoppedKernel_self`: stopping at the horizon changes nothing;
+* `stoppedKernel`: the rate kernel `f` stopped at `u` — the library's `WienerCut.kernelCut`
+  at the stopping time, a continuous linear contraction on the `L²` class on `(0, T]`
+  (`stoppedKernel_self`: stopping at the horizon changes nothing;
   `inner_stoppedKernel_eq_inner_kernelRestrict`: stopping and pairing on `(0, T]` is
   restricting to `(0, u]` and pairing there).
 
@@ -89,7 +91,9 @@ private lemma wienerIntegralLp_logRatio (hW : IsPreBrownianReal W μ) (T : ℝ�
 /-- The second numéraire's initial value, fixed by the data: with the log-ratio kernel
 `h = c_B•g_B − c_A•g_A`, the numéraire normalization `E[B_T/A_T] = B₀/A₀` forces
 `B₀ = A₀·exp(m_B − m_A)·exp(‖h‖²/2)`. The drift-rule API reads the numéraire measure at
-this defined value, so it carries no normalization hypothesis and no free `B₀`. -/
+this defined value, so it carries no normalization hypothesis and no free `B₀`. The
+definition is total: at `A₀ ≤ 0` the value is not the initial value of any numéraire,
+and every consuming theorem assumes `A₀ ≠ 0`, with positivity at `wienerNumeraireB0_pos`. -/
 noncomputable def wienerNumeraireB0 (T : ℝ≥0) (m_A m_B c_A c_B : ℝ)
     (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) (A₀ : ℝ) : ℝ :=
   A₀ * Real.exp (m_B - m_A + ‖c_B • g_B - c_A • g_A‖ ^ 2 / 2)
@@ -331,59 +335,22 @@ theorem numeraireMeasure_wiener_isBrownianOn
   rw [withDensity_congr_ae hZ] at hBrown
   exact hBrown
 
-/-- The indicator of `(0, u]` times a horizon kernel stays in the horizon `L²` class. -/
-lemma memLp_stopped (u : ℝ≥0) {T : ℝ≥0}
-    (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
-    MemLp (Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑f) 2
-      (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
-  (eLpNorm_indicator_le (⇑f) (MeasurableSet.nullMeasurableSet measurableSet_Ioc)).trans_lt
-    (Lp.eLpNorm_lt_top f)
-
-/-- The rate kernel `f` stopped at `u`: the continuous linear endomorphism of the `L²` class on
-`(0, T]` that multiplies by the indicator of `(0, u]` (the indicator saturates at `T`). Its
-Wiener integral is the rate's position at time `u ⊓ T`. -/
+/-- The rate kernel `f` stopped at `u`: the library's `WienerCut.kernelCut` at the stopping
+time — the continuous linear endomorphism of the `L²` class on `(0, T]` that multiplies by
+the indicator of `(0, u]` (the indicator saturates at `T`), a contraction of operator norm
+at most one. Its Wiener integral is the rate's position at time `u ⊓ T`
+(`WienerCut.wienerIntegralLp_kernelCut`). -/
 noncomputable def stoppedKernel (u : ℝ≥0) (T : ℝ≥0) :
     Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) →L[ℝ]
       Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
-  LinearMap.mkContinuous
-    { toFun := fun f ↦ MemLp.toLp (Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑f)
-        (memLp_stopped u f)
-      map_add' := fun f g ↦ by
-        have hpt : Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑f
-            + Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑g
-            =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))]
-          Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑(f + g) := by
-          filter_upwards [Lp.coeFn_add f g] with x h4
-          simp only [Pi.add_apply]
-          by_cases hx : x ∈ Set.Ioc (0 : ℝ) (u : ℝ)
-          · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, Set.indicator_of_mem hx, h4,
-              Pi.add_apply]
-          · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx,
-              Set.indicator_of_notMem hx]
-            ring
-        rw [← MemLp.toLp_add (memLp_stopped u f) (memLp_stopped u g)]
-        exact MemLp.toLp_congr (memLp_stopped u (f + g)) _ hpt.symm
-      map_smul' := fun c f ↦ by
-        have hpt : (c • Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑f)
-            =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))]
-            (Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑(c • f)) := by
-          filter_upwards [MemLp.coeFn_toLp (memLp_stopped u f), Lp.coeFn_smul c f] with x h3 h4
-          by_cases hx : x ∈ Set.Ioc (0 : ℝ) (u : ℝ)
-          · simp only [Set.indicator_of_mem hx, h4, Pi.smul_apply]
-          · rw [Pi.smul_apply, Set.indicator_of_notMem hx, Set.indicator_of_notMem hx, smul_zero]
-        rw [RingHom.id_apply, ← MemLp.toLp_const_smul c (memLp_stopped u f)]
-        exact MemLp.toLp_congr (memLp_stopped u (c • f)) _ hpt.symm }
-    1 fun f ↦ by
-      rw [one_mul, LinearMap.coe_mk, AddHom.coe_mk, Lp.norm_toLp, Lp.norm_def]
-      exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top f)
-        (eLpNorm_indicator_le (⇑f) (MeasurableSet.nullMeasurableSet measurableSet_Ioc))
+  WienerCut.kernelCut u (T := T)
 
 /-- The stopped kernel applies as multiplication by the indicator of `(0, u]`. -/
 lemma stoppedKernel_coeFn (u : ℝ≥0) (T : ℝ≥0)
     (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
     stoppedKernel u T f =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))]
       Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑f :=
-  MemLp.coeFn_toLp (memLp_stopped u f)
+  WienerCut.kernelCut_coeFn u f
 
 /-- Stopping the kernel at the horizon `T` changes nothing. -/
 lemma stoppedKernel_self (T : ℝ≥0) (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :

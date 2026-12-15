@@ -84,8 +84,9 @@ maintainer's asks in issue #731:
   (`Models/Rates/JarrowYildirimDynamics`) compiles unchanged (the forward-measure
   theorem's signature is untouched).
 - **`stoppedKernel` as a continuous linear map**: `stoppedKernel u T` is now the
-  norm-one continuous linear endomorphism of `L²((0, T])` multiplying by the indicator
-  of `(0, u]` (`stoppedKernel_coeFn`), with `memLp_stopped` the membership step. Its
+  library's `WienerCut.kernelCut` at the stopping time — a continuous linear contraction
+  (operator norm at most one) on `L²((0, T])` multiplying by the indicator
+  of `(0, u]` (`stoppedKernel_coeFn`). Its
   relation to the library's restriction CLM:
   `inner_stoppedKernel_eq_inner_kernelRestrict` — stopping the kernel at `u` and pairing
   on `(0, T]` is restricting both kernels to `(0, u]` and pairing there
@@ -669,7 +670,9 @@ One `full` entry in `benchmarks/interest_rates.json`.
   with mean shifted by the accumulated covariance rate `d·⟪f stopped at u, h⟫` and variance
   unchanged (`hasLaw_numeraireMeasure_wienerIntegralLp`), and its mean form is the integrated
   eq. 6.13 (`integral_numeraireMeasure_wienerIntegralLp`). (iv) The normalization hypothesis
-  is satisfiable as a theorem (`exists_numeraireMeasure_wienerIntegralLp_hnorm`), and at the
+  is satisfiable as a theorem (the lemma `exists_numeraireMeasure_wienerIntegralLp_hnorm`,
+  removed 2026-12-15 when the drift-rule API started reading the numéraire measure at the
+  defined `wienerNumeraireB0` — see the 2026-12-15 section above), and at the
   bank account against the unit-paying bond it is discharged: under the library's `T`-forward
   measure of a Wiener-represented bank account the stopped rate is Gaussian with mean
   `x₀ − d·c_A·⟪f stopped at u, g_A⟫` and variance unchanged
