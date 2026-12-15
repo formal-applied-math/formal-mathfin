@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Pavel Gusev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Pavel Gusev, Raphael Coelho
+Authors: Pavel Gusev, Raphael Coelho, Yang Ye
 -/
 module
 
@@ -36,9 +36,9 @@ the strike (`hasDerivAt_integral_call`, `Models/ModelFree/CallSpreadDigital.lean
 transform of a positive mean-one variable as a normalised call price function
 (`isNormalizedCallPrice_integral_call`, `Models/ModelFree/MarketCallPrice.lean`).
 
-The statements about a random variable `X` under a measure `μ` are the general form; the
-statements about `callTransform ρ` are their instance at `X = id`, and `callTransform_map` carries
-one to the other.
+The law-level statements are primary: each property of `callTransform ρ` is proved once, and the
+statement about a random variable `X` under a measure `μ` is derived from it through
+`callTransform_map`, at the law `μ.map X` of `X`.
 
 ## Main definitions
 
@@ -47,18 +47,17 @@ one to the other.
 ## Main results
 
 * `callTransform_map`: the call transform of the law of `X` is `K ↦ ∫ (X − K)⁺ dμ`.
-* `integral_call_pos_iff`, `integral_max_zero_pos_iff`, `integral_put_pos_iff`: the call is
-  worth something exactly when `X` exceeds the strike with positive probability (at the strike
-  `0`: the positive part has a positive mean exactly when `X` can be positive), and the put when
-  `X` falls below it.
-* `antitone_integral_call`, `antitone_callTransform`, `lipschitzWith_callTransform`,
-  `continuous_callTransform`, `convexOn_callTransform`: the call transform is nonincreasing,
-  convex and Lipschitz in the strike, with the total mass as constant; `convexOn_integral_call`,
-  `lipschitzWith_integral_call` and `continuous_integral_call` are the statements for a random
-  variable.
-* `tendsto_integral_call_atTop`, `tendsto_callTransform_atTop`: the call transform vanishes at
+* `callTransform_pos_iff`: the call is worth something exactly when the law charges the half-line
+  above the strike; `integral_call_pos_iff` and `integral_max_zero_pos_iff` are the statements for
+  a random variable, and `integral_put_pos_iff` the put.
+* `antitone_callTransform`, `lipschitzWith_callTransform`, `continuous_callTransform`,
+  `convexOn_callTransform`: the call transform is nonincreasing, convex and Lipschitz in the
+  strike, with the total mass as constant. `antitone_integral_call`, `lipschitzWith_integral_call`,
+  `continuous_integral_call` and `convexOn_integral_call` derive for a random variable through
+  `callTransform_map`.
+* `tendsto_callTransform_atTop`, `tendsto_integral_call_atTop`: the call transform vanishes at
   large strikes.
-* `lintegral_lintegral_Ioo`: Tonelli for a tail integral,
+* `lintegral_lintegral_Ioo_eq_lintegral_mul_measure_Ioi`: Tonelli for a tail integral,
   `∫ (∫_a^x f(y) dy) dρ(x) = ∫_a^∞ f(y) · ρ (y, ∞) dy`.
 * `lintegral_Ioi_measure_Ioi`, `ofReal_callTransform`: the call payoff as an integral of the tail.
 * `lintegral_rpow_neg_callTransform_mul_tail_lt_top`: `∫_{K₀}^∞ C(u)^{−θ} ρ(u, ∞) du < ∞` for
@@ -84,9 +83,9 @@ it as a price carries the integrability `Integrable id ρ` that makes it one. -/
 noncomputable def callTransform (ρ : Measure ℝ) (K : ℝ) : ℝ :=
   ∫ x, max (x - K) 0 ∂ρ
 
-section Variable
+section Bridge
 
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {X : Ω → ℝ} {K : ℝ}
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {X : Ω → ℝ}
 
 /-- **The call transform of the law of `X` is the call price of `X`**:
 `callTransform (μ.map X) K = ∫ (X − K)⁺ dμ`. -/
@@ -94,101 +93,108 @@ theorem callTransform_map (hX : AEMeasurable X μ) (K : ℝ) :
     callTransform (μ.map X) K = ∫ ω, max (X ω - K) 0 ∂μ :=
   integral_map hX ((continuous_id.sub continuous_const).max continuous_const).aestronglyMeasurable
 
-/-- **The call is worth something exactly when `X` exceeds the strike with positive
-probability.** -/
-theorem integral_call_pos_iff (h : Integrable (fun ω ↦ max (X ω - K) 0) μ) :
-    0 < ∫ ω, max (X ω - K) 0 ∂μ ↔ μ {ω | K < X ω} ≠ 0 := by
-  rw [integral_pos_iff_support_of_nonneg (f := fun ω ↦ max (X ω - K) 0)
-    (fun ω ↦ le_max_right _ _) h, pos_iff_ne_zero]
-  have hs : Function.support (fun ω ↦ max (X ω - K) 0) = {ω | K < X ω} := by
-    ext ω
-    simp [Function.mem_support]
-  rw [hs]
+/-- The identity function is integrable under the law of an integrable variable: the form the
+law-level call-transform lemmas assume. -/
+private theorem integrable_id_map (hXm : AEMeasurable X μ) (hX : Integrable X μ) :
+    Integrable id (μ.map X) :=
+  (integrable_map_measure measurable_id.aestronglyMeasurable hXm).mpr hX
 
-/-- **The positive part has a positive mean exactly when `X` is positive with positive
-probability**: the call struck at `0` (`integral_call_pos_iff`). -/
-theorem integral_max_zero_pos_iff (h : Integrable (fun ω ↦ max (X ω) 0) μ) :
-    0 < ∫ ω, max (X ω) 0 ∂μ ↔ μ {ω | 0 < X ω} ≠ 0 := by
-  simpa only [sub_zero] using
-    integral_call_pos_iff (μ := μ) (X := X) (K := 0) (by simpa only [sub_zero] using h)
+end Bridge
 
-/-- **The put is worth something exactly when `X` falls below the strike with positive
-probability.** -/
-theorem integral_put_pos_iff (h : Integrable (fun ω ↦ max (K - X ω) 0) μ) :
-    0 < ∫ ω, max (K - X ω) 0 ∂μ ↔ μ {ω | X ω < K} ≠ 0 := by
-  rw [integral_pos_iff_support_of_nonneg (f := fun ω ↦ max (K - X ω) 0)
-    (fun ω ↦ le_max_right _ _) h, pos_iff_ne_zero]
-  have hs : Function.support (fun ω ↦ max (K - X ω) 0) = {ω | X ω < K} := by
-    ext ω
-    simp [Function.mem_support]
-  rw [hs]
+section Payoff
 
-/-- **The call transform vanishes at large strikes**: `∫ (X − K)⁺ dμ → 0` as `K → ∞`, by
-dominated convergence. -/
-theorem tendsto_integral_call_atTop (hX : Integrable X μ) :
-    Tendsto (fun K ↦ ∫ ω, max (X ω - K) 0 ∂μ) atTop (𝓝 0) := by
-  simpa using tendsto_integral_filter_of_dominated_convergence (μ := μ) (l := atTop)
-    (F := fun K ω ↦ max (X ω - K) 0) (f := fun _ ↦ 0) (fun ω ↦ |X ω|)
-    (.of_forall fun K ↦ ((hX.aemeasurable.sub_const K).max aemeasurable_const).aestronglyMeasurable)
-    (by
-      filter_upwards [eventually_ge_atTop 0] with K hK
-      exact .of_forall fun ω ↦ by
-        rw [Real.norm_of_nonneg (le_max_right _ _)]
-        exact max_le (by linarith [le_abs_self (X ω)]) (abs_nonneg _))
-    hX.abs
-    (.of_forall fun ω ↦ tendsto_const_nhds.congr' (by
-      filter_upwards [eventually_ge_atTop (X ω)] with K hK
-      exact (max_eq_right (by linarith)).symm))
-
-variable [IsFiniteMeasure μ]
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {X : Ω → ℝ}
 
 /-- **The call payoff of an integrable variable is integrable**, at every strike. -/
-theorem integrable_call (hX : Integrable X μ) (K : ℝ) : Integrable (fun ω ↦ max (X ω - K) 0) μ :=
+theorem integrable_call [IsFiniteMeasure μ] (hX : Integrable X μ) (K : ℝ) :
+    Integrable (fun ω ↦ max (X ω - K) 0) μ :=
   (hX.sub (integrable_const K)).pos_part
 
-/-- **The call price is nonincreasing in the strike**: higher strikes are worth less
-(`antitone_call_payoff`, integrated). -/
-theorem antitone_integral_call (hX : Integrable X μ) :
-    Antitone fun K ↦ ∫ ω, max (X ω - K) 0 ∂μ :=
-  fun K K' h ↦ integral_mono (integrable_call hX K') (integrable_call hX K)
-    fun ω ↦ antitone_call_payoff (X ω) h
+end Payoff
 
+section Law
+
+variable {ρ : Measure ℝ}
+
+/-- **The call transform is nonnegative.** -/
+theorem callTransform_nonneg (K : ℝ) : 0 ≤ callTransform ρ K :=
+  integral_nonneg fun _ ↦ le_max_right _ _
+
+/-- **The call is worth something exactly when the law charges the half-line above the
+strike**. -/
+theorem callTransform_pos_iff [IsFiniteMeasure ρ] (hρ : Integrable id ρ) (K : ℝ) :
+    0 < callTransform ρ K ↔ ρ (Ioi K) ≠ 0 := by
+  simp only [callTransform]
+  rw [integral_pos_iff_support_of_nonneg (f := fun x ↦ max (x - K) 0)
+    (fun x ↦ le_max_right _ _) ((hρ.sub (integrable_const K)).pos_part), pos_iff_ne_zero]
+  have hs : Function.support (fun x : ℝ ↦ max (x - K) 0) = Ioi K := by
+    ext x
+    simp [Function.mem_support]
+  rw [hs]
+
+/-- **The call transform is nonincreasing in the strike**: higher strikes are worth less. -/
+theorem antitone_callTransform [IsFiniteMeasure ρ] (hρ : Integrable id ρ) :
+    Antitone (callTransform ρ) :=
+  fun K K' h ↦ integral_mono ((hρ.sub (integrable_const K')).pos_part)
+    ((hρ.sub (integrable_const K)).pos_part) fun x ↦ antitone_call_payoff x h
 
 /-- **The call transform is Lipschitz in the strike**, with the total mass as constant:
 `|(x − K)⁺ − (x − K')⁺| ≤ |K − K'|`. -/
-theorem lipschitzWith_integral_call (hX : Integrable X μ) :
-    LipschitzWith (μ univ).toNNReal fun K ↦ ∫ ω, max (X ω - K) 0 ∂μ := by
+theorem lipschitzWith_callTransform [IsFiniteMeasure ρ] (hρ : Integrable id ρ) :
+    LipschitzWith (ρ univ).toNNReal (callTransform ρ) := by
   refine LipschitzWith.of_dist_le_mul fun K K' ↦ ?_
-  rw [Real.dist_eq, Real.dist_eq, ← integral_sub (integrable_call hX K) (integrable_call hX K')]
+  have hpay : ∀ L : ℝ, Integrable (fun x ↦ max (x - L) 0) ρ := fun L ↦ by
+    simpa only [Pi.sub_apply, id_eq] using (hρ.sub (integrable_const L)).pos_part
+  simp only [callTransform]
+  rw [Real.dist_eq, Real.dist_eq, ← integral_sub (hpay K) (hpay K')]
   refine (abs_integral_le_integral_abs).trans ?_
-  calc ∫ ω, |max (X ω - K) 0 - max (X ω - K') 0| ∂μ ≤ ∫ _, |K - K'| ∂μ :=
-        integral_mono ((integrable_call hX K).sub (integrable_call hX K')).abs (integrable_const _)
-          fun ω ↦ abs_call_payoff_sub_le (X ω) K K'
-    _ = ((μ univ).toNNReal : ℝ) * |K - K'| := by
+  calc ∫ x, |max (x - K) 0 - max (x - K') 0| ∂ρ ≤ ∫ _, |K - K'| ∂ρ :=
+        integral_mono ((hpay K).sub (hpay K')).abs (integrable_const _)
+          fun x ↦ abs_call_payoff_sub_le x K K'
+    _ = ((ρ univ).toNNReal : ℝ) * |K - K'| := by
         rw [integral_const, smul_eq_mul]
         rfl
 
-/-- **The call price of an integrable variable is continuous in the strike.** -/
-theorem continuous_integral_call (hX : Integrable X μ) :
-    Continuous fun K ↦ ∫ ω, max (X ω - K) 0 ∂μ :=
-  (lipschitzWith_integral_call hX).continuous
+/-- **The call transform is continuous in the strike.** -/
+theorem continuous_callTransform [IsFiniteMeasure ρ] (hρ : Integrable id ρ) :
+    Continuous (callTransform ρ) :=
+  (lipschitzWith_callTransform hρ).continuous
 
-/-- **The call price is convex in the strike, under any law.** For an integrable `X` under a finite
-measure `μ`, `k ↦ ∫ (X − k)⁺ dμ` is convex: integration against a positive measure preserves the
+/-- **The call transform is convex in the strike, under any law.** For a law `ρ` with a finite
+mean, `k ↦ ∫ (x − k)⁺ dρ(x)` is convex: integration against a positive measure preserves the
 convexity of the payoff (`convexOn_call_payoff`), which is Mathlib's
 `integral_convexOn_of_integrand_ae`. -/
-theorem convexOn_integral_call (hX : Integrable X μ) :
-    ConvexOn ℝ univ fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ :=
-  integral_convexOn_of_integrand_ae convex_univ (ae_of_all _ fun ω ↦ convexOn_call_payoff (X ω))
-    fun k _ ↦ integrable_call hX k
+theorem convexOn_callTransform [IsFiniteMeasure ρ] (hρ : Integrable id ρ) :
+    ConvexOn ℝ univ (callTransform ρ) := by
+  have heq : callTransform ρ = fun K ↦ ∫ x, max (x - K) 0 ∂ρ := funext fun K ↦ rfl
+  rw [heq]
+  exact integral_convexOn_of_integrand_ae convex_univ (ae_of_all _ fun x ↦ convexOn_call_payoff x)
+    fun K _ ↦ (hρ.sub (integrable_const K)).pos_part
 
-end Variable
+/-- **The call transform vanishes at large strikes**: `∫ (x − K)⁺ dρ → 0` as `K → ∞`, by
+dominated convergence. -/
+theorem tendsto_callTransform_atTop (hρ : Integrable id ρ) :
+    Tendsto (callTransform ρ) atTop (𝓝 0) := by
+  have heq : callTransform ρ = fun K ↦ ∫ x, max (x - K) 0 ∂ρ := funext fun K ↦ rfl
+  rw [heq]
+  simpa using tendsto_integral_filter_of_dominated_convergence (μ := ρ) (l := atTop)
+    (F := fun K x ↦ max (x - K) 0) (f := fun _ ↦ 0) (fun x ↦ |x|)
+    (.of_forall fun K ↦ ((hρ.aemeasurable.sub_const K).max aemeasurable_const).aestronglyMeasurable)
+    (by
+      filter_upwards [eventually_ge_atTop 0] with K hK
+      exact .of_forall fun x ↦ by
+        rw [Real.norm_of_nonneg (le_max_right _ _)]
+        exact max_le (by linarith [le_abs_self x]) (abs_nonneg _))
+    hρ.abs
+    (.of_forall fun x ↦ tendsto_const_nhds.congr' (by
+      filter_upwards [eventually_ge_atTop x] with K hK
+      exact (max_eq_right (by linarith)).symm))
 
 /-- **Tonelli for a tail integral**: `∫ (∫_a^x f(y) dy) dρ(x) = ∫_a^∞ f(y) · ρ (y, ∞) dy`. It is
 the `ℝ≥0∞` form of Mathlib's layer cake `lintegral_comp_eq_lintegral_meas_lt_mul`, for an integrand
 that need not be locally integrable. -/
-theorem lintegral_lintegral_Ioo (ρ : Measure ℝ) [SFinite ρ] {f : ℝ → ℝ≥0∞} {a : ℝ}
-    (hf : AEMeasurable f (volume.restrict (Ioi a))) :
+theorem lintegral_lintegral_Ioo_eq_lintegral_mul_measure_Ioi (ρ : Measure ℝ) [SFinite ρ]
+    {f : ℝ → ℝ≥0∞} {a : ℝ} (hf : AEMeasurable f (volume.restrict (Ioi a))) :
     ∫⁻ x, (∫⁻ y in Ioo a x, f y) ∂ρ = ∫⁻ y in Ioi a, f y * ρ (Ioi y) := by
   have h1 (x : ℝ) : ∫⁻ y in Ioo a x, f y = ∫⁻ y in Ioi a, (Iio x).indicator f y := by
     rw [lintegral_indicator measurableSet_Iio, Measure.restrict_restrict measurableSet_Iio,
@@ -208,8 +214,8 @@ theorem lintegral_lintegral_Ioo (ρ : Measure ℝ) [SFinite ρ] {f : ℝ → ℝ
     exact hf.comp_snd.indicator (measurableSet_lt measurable_snd measurable_fst)
 
 /-- **A tail integral shifts to the half-line `(0, ∞)`**:
-`∫_{(0,∞)} f(a + t) dt = ∫_{(a,∞)} f(u) du`. -/
-theorem lintegral_Ioi_add_left (f : ℝ → ℝ≥0∞) (a : ℝ) :
+`∫_{(0,∞)} f (a + t) dt = ∫_{(a,∞)} f(u) du`, the integrand composed with the left addend. -/
+theorem lintegral_Ioi_comp_add_left (f : ℝ → ℝ≥0∞) (a : ℝ) :
     ∫⁻ t in Ioi 0, f (a + t) = ∫⁻ u in Ioi a, f u := by
   rw [← lintegral_indicator measurableSet_Ioi, ← lintegral_indicator measurableSet_Ioi,
     ← lintegral_add_left_eq_self (μ := (volume : Measure ℝ)) ((Ioi a).indicator f) a]
@@ -233,50 +239,8 @@ theorem lintegral_Ioi_measure_Ioi (ρ : Measure ℝ) (a : ℝ) :
     constructor
     · rintro (h | h) <;> linarith
     · exact fun h ↦ .inl (by linarith)
-  rw [setLIntegral_congr_fun measurableSet_Ioi hset, lintegral_Ioi_add_left (fun u ↦ ρ (Ioi u)) a]
-
-section Law
-
-variable {ρ : Measure ℝ}
-
-/-- **The call transform is nonnegative.** -/
-theorem callTransform_nonneg (K : ℝ) : 0 ≤ callTransform ρ K :=
-  integral_nonneg fun _ ↦ le_max_right _ _
-
-/-- **The call is worth something exactly when the law charges the half-line above the
-strike** (`integral_call_pos_iff`). -/
-theorem callTransform_pos_iff [IsFiniteMeasure ρ] (hρ : Integrable id ρ) (K : ℝ) :
-    0 < callTransform ρ K ↔ ρ (Ioi K) ≠ 0 :=
-  integral_call_pos_iff (integrable_call hρ K)
-
-/-- **The call transform is nonincreasing in the strike**: higher strikes are worth less
-(`antitone_integral_call` for the law of the variable). -/
-theorem antitone_callTransform [IsFiniteMeasure ρ] (hρ : Integrable id ρ) :
-    Antitone (callTransform ρ) :=
-  antitone_integral_call hρ
-
-/-- **The call transform is Lipschitz in the strike**, with the total mass as constant
-(`lipschitzWith_integral_call` for the law of the variable). -/
-theorem lipschitzWith_callTransform [IsFiniteMeasure ρ] (hρ : Integrable id ρ) :
-    LipschitzWith (ρ univ).toNNReal (callTransform ρ) :=
-  lipschitzWith_integral_call hρ
-
-/-- **The call transform is continuous in the strike.** -/
-theorem continuous_callTransform [IsFiniteMeasure ρ] (hρ : Integrable id ρ) :
-    Continuous (callTransform ρ) :=
-  continuous_integral_call hρ
-
-/-- **The call transform is convex in the strike** (`convexOn_integral_call` for the law of the
-variable). -/
-theorem convexOn_callTransform [IsFiniteMeasure ρ] (hρ : Integrable id ρ) :
-    ConvexOn ℝ univ (callTransform ρ) :=
-  convexOn_integral_call hρ
-
-/-- **The call transform vanishes at large strikes** (`tendsto_integral_call_atTop` for the law of
-the variable). -/
-theorem tendsto_callTransform_atTop (hρ : Integrable id ρ) :
-    Tendsto (callTransform ρ) atTop (𝓝 0) :=
-  tendsto_integral_call_atTop hρ
+  rw [setLIntegral_congr_fun measurableSet_Ioi hset,
+    lintegral_Ioi_comp_add_left (fun u ↦ ρ (Ioi u)) a]
 
 /-- **The call transform is the tail integral**: `∫ (x − a)⁺ dρ = ∫_a^∞ ρ (u, ∞) du`, in `ℝ≥0∞`
 (`lintegral_Ioi_measure_Ioi`). -/
@@ -389,5 +353,83 @@ theorem lintegral_rpow_neg_callTransform_mul_tail_lt_top [IsFiniteMeasure ρ]
         exact ENNReal.ofReal_lt_top
 
 end Law
+
+section Variable
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {X : Ω → ℝ} {K : ℝ}
+
+/-- The call price of a variable, as the call transform of its law (`callTransform_map`). -/
+private theorem integral_call_eq_callTransform_map (hXm : AEMeasurable X μ) :
+    (fun K ↦ ∫ ω, max (X ω - K) 0 ∂μ) = callTransform (μ.map X) :=
+  funext fun K ↦ (callTransform_map hXm K).symm
+
+variable [IsFiniteMeasure μ]
+
+/-- **The call is worth something exactly when `X` exceeds the strike with positive
+probability**, at the law `μ.map X` of `X` (`callTransform_pos_iff`). -/
+theorem integral_call_pos_iff (hXm : AEMeasurable X μ) (hX : Integrable X μ) :
+    0 < ∫ ω, max (X ω - K) 0 ∂μ ↔ μ {ω | K < X ω} ≠ 0 := by
+  have hset : μ.map X (Ioi K) = μ {ω | K < X ω} := by
+    rw [Measure.map_apply_of_aemeasurable hXm (measurableSet_Ioi : MeasurableSet (Ioi K))]
+    rfl
+  rw [← callTransform_map hXm K, callTransform_pos_iff (integrable_id_map hXm hX) K]
+  exact iff_of_eq (congrArg (· ≠ 0) hset)
+
+/-- **The positive part has a positive mean exactly when `X` is positive with positive
+probability**: the call struck at `0` (`integral_call_pos_iff`). -/
+theorem integral_max_zero_pos_iff (hXm : AEMeasurable X μ) (hX : Integrable X μ) :
+    0 < ∫ ω, max (X ω) 0 ∂μ ↔ μ {ω | 0 < X ω} ≠ 0 := by
+  simpa only [sub_zero] using integral_call_pos_iff (μ := μ) (X := X) (K := 0) hXm
+    (by simpa only [sub_zero] using hX)
+
+omit [IsFiniteMeasure μ] in
+/-- **The put is worth something exactly when `X` falls below the strike with positive
+probability.** -/
+theorem integral_put_pos_iff (h : Integrable (fun ω ↦ max (K - X ω) 0) μ) :
+    0 < ∫ ω, max (K - X ω) 0 ∂μ ↔ μ {ω | X ω < K} ≠ 0 := by
+  rw [integral_pos_iff_support_of_nonneg (f := fun ω ↦ max (K - X ω) 0)
+    (fun ω ↦ le_max_right _ _) h, pos_iff_ne_zero]
+  have hs : Function.support (fun ω ↦ max (K - X ω) 0) = {ω | X ω < K} := by
+    ext ω
+    simp [Function.mem_support]
+  rw [hs]
+
+/-- **The call price is nonincreasing in the strike**: higher strikes are worth less
+(`antitone_callTransform` at the law `μ.map X` of `X`). -/
+theorem antitone_integral_call (hX : Integrable X μ) :
+    Antitone fun K ↦ ∫ ω, max (X ω - K) 0 ∂μ := by
+  rw [integral_call_eq_callTransform_map hX.aemeasurable]
+  exact antitone_callTransform (integrable_id_map hX.aemeasurable hX)
+
+/-- **The call price is Lipschitz in the strike**, with the total mass as constant:
+`|(x − K)⁺ − (x − K')⁺| ≤ |K − K'|` (`lipschitzWith_callTransform` at the law `μ.map X`). -/
+theorem lipschitzWith_integral_call (hX : Integrable X μ) :
+    LipschitzWith (μ univ).toNNReal fun K ↦ ∫ ω, max (X ω - K) 0 ∂μ := by
+  have huniv : (μ univ : ℝ≥0∞) = (μ.map X) univ := by
+    rw [Measure.map_apply_of_aemeasurable hX.aemeasurable MeasurableSet.univ, Set.preimage_univ]
+  rw [integral_call_eq_callTransform_map hX.aemeasurable, huniv]
+  exact lipschitzWith_callTransform (integrable_id_map hX.aemeasurable hX)
+
+/-- **The call price of an integrable variable is continuous in the strike.** -/
+theorem continuous_integral_call (hX : Integrable X μ) :
+    Continuous fun K ↦ ∫ ω, max (X ω - K) 0 ∂μ :=
+  (lipschitzWith_integral_call hX).continuous
+
+/-- **The call price is convex in the strike, under any law.** For an integrable `X` under a finite
+measure `μ`, `k ↦ ∫ (X − k)⁺ dμ` is convex (`convexOn_callTransform` at the law `μ.map X`). -/
+theorem convexOn_integral_call (hX : Integrable X μ) :
+    ConvexOn ℝ univ fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ := by
+  rw [integral_call_eq_callTransform_map hX.aemeasurable]
+  exact convexOn_callTransform (integrable_id_map hX.aemeasurable hX)
+
+omit [IsFiniteMeasure μ] in
+/-- **The call price vanishes at large strikes**: `∫ (X − K)⁺ dμ → 0` as `K → ∞`
+(`tendsto_callTransform_atTop` at the law `μ.map X`). -/
+theorem tendsto_integral_call_atTop (hX : Integrable X μ) :
+    Tendsto (fun K ↦ ∫ ω, max (X ω - K) 0 ∂μ) atTop (𝓝 0) := by
+  rw [integral_call_eq_callTransform_map hX.aemeasurable]
+  exact tendsto_callTransform_atTop (integrable_id_map hX.aemeasurable hX)
+
+end Variable
 
 end MathFin
