@@ -42,18 +42,18 @@ theorem canonicalPrice_no_positive_supported_max {k h : ℝ} (hk : 0 < k)
     {F : ℝ × ℝ → ℝ} {z : ℝ × ℝ}
     (hz : z ∈ canonicalContinuationRegion k h)
     (hF : ContDiffAt ℝ 2 F z)
-    (hspace : IsLocalMax (fun x => canonicalPrice k h x z.2 - F (x, z.2)) z.1)
+    (hspace : IsLocalMax (fun x => canonicalPrice k h x z.2.toNNReal - F (x, z.2)) z.1)
     (htime : ∀ᶠ t in 𝓝[<] z.2,
-      canonicalPrice k h z.1 t - F (z.1, t) ≤ canonicalPrice k h z.1 z.2 - F z)
-    (hpos : F z < canonicalPrice k h z.1 z.2)
+      canonicalPrice k h z.1 t.toNNReal - F (z.1, t) ≤ canonicalPrice k h z.1 z.2.toNNReal - F z)
+    (hpos : F z < canonicalPrice k h z.1 z.2.toNNReal)
     (hsuper : 0 ≤ pricingOperator k h F z) : False := by
-  have hp : ContDiffAt ℝ 2 (fun w : ℝ × ℝ => canonicalPrice k h w.1 w.2) z :=
+  have hp : ContDiffAt ℝ 2 (fun w : ℝ × ℝ => canonicalPrice k h w.1 w.2.toNNReal) z :=
     (canonicalPrice_contDiffAt hk.le hz).of_le (WithTop.coe_le_coe.mpr le_top)
-  have hpx : ContDiffAt ℝ 2 (fun x => canonicalPrice k h x z.2) z.1 :=
+  have hpx : ContDiffAt ℝ 2 (fun x => canonicalPrice k h x z.2.toNNReal) z.1 :=
     hp.comp (f := fun x : ℝ => (x,z.2)) z.1 (by fun_prop)
   have hFx : ContDiffAt ℝ 2 (fun x => F (x,z.2)) z.1 :=
     hF.comp z.1 (show ContDiffAt ℝ 2 (fun x : ℝ => (x,z.2)) z.1 by fun_prop)
-  have hpt : DifferentiableAt ℝ (fun t => canonicalPrice k h z.1 t) z.2 :=
+  have hpt : DifferentiableAt ℝ (fun t => canonicalPrice k h z.1 t.toNNReal) z.2 :=
     (hp.comp (f := fun t : ℝ => (z.1,t)) z.2 (by fun_prop)).differentiableAt
       (by norm_num)
   have hFt : DifferentiableAt ℝ (fun t => F (z.1,t)) z.2 :=
@@ -65,15 +65,15 @@ theorem canonicalPrice_no_positive_supported_max {k h : ℝ} (hk : 0 < k)
   rw [deriv_fun_sub (hpx.differentiableAt (by norm_num))
     (hFx.differentiableAt (by norm_num))] at hdx
   have hdxx := hspace.deriv_deriv_nonpos (hpx.continuousAt.sub hFx.continuousAt)
-  have he : deriv (deriv (fun x => canonicalPrice k h x z.2 - F (x,z.2))) z.1 =
-      deriv (deriv (fun x => canonicalPrice k h x z.2)) z.1 -
+  have he : deriv (deriv (fun x => canonicalPrice k h x z.2.toNNReal - F (x,z.2))) z.1 =
+      deriv (deriv (fun x => canonicalPrice k h x z.2.toNNReal)) z.1 -
         deriv (deriv (fun x => F (x,z.2))) z.1 := by
     simpa [iteratedDeriv_succ] using iteratedDeriv_fun_sub (n := 2) hpx hFx
   rw [he] at hdxx
   have hpde := canonicalPrice_pricingOperator hk.le hz
   unfold pricingOperator at hpde hsuper
   dsimp only at hpde
-  have hfirst : deriv (fun x => canonicalPrice k h x z.2) z.1 =
+  have hfirst : deriv (fun x => canonicalPrice k h x z.2.toNNReal) z.1 =
       deriv (fun x => F (x,z.2)) z.1 := sub_eq_zero.mp hdx
   rw [hfirst] at hpde
   nlinarith [mul_pos hk (sub_pos.mpr hpos)]
@@ -87,18 +87,18 @@ theorem canonicalPrice_le_of_upper_supports {k h : ℝ} (hk : 0 < k)
     (hsupport : ∀ z ∈ Ioo L R ×ˢ Ioc 0 T,
       ∃ F : ℝ × ℝ → ℝ, ContDiffAt ℝ 2 F z ∧ F z = U z ∧
         (∀ᶠ w in 𝓝 z, U w ≤ F w) ∧ 0 ≤ pricingOperator k h F z)
-    (hbottom : ∀ x ∈ Icc L R, canonicalPrice k h x 0 ≤ U (x, 0))
-    (hleft : ∀ t ∈ Icc 0 T, canonicalPrice k h L t ≤ U (L, t))
-    (hright : ∀ t ∈ Icc 0 T, canonicalPrice k h R t ≤ U (R, t)) :
-    ∀ z ∈ Icc L R ×ˢ Icc 0 T, canonicalPrice k h z.1 z.2 ≤ U z := by
+    (hbottom : ∀ x ∈ Icc L R, canonicalPrice k h x (0 : NNReal) ≤ U (x, 0))
+    (hleft : ∀ t ∈ Icc 0 T, canonicalPrice k h L t.toNNReal ≤ U (L, t))
+    (hright : ∀ t ∈ Icc 0 T, canonicalPrice k h R t.toNNReal ≤ U (R, t)) :
+    ∀ z ∈ Icc L R ×ˢ Icc 0 T, canonicalPrice k h z.1 z.2.toNNReal ≤ U z := by
   intro z hz
   by_contra! hpos
-  let V : ℝ × ℝ → ℝ := fun w => canonicalPrice k h w.1 w.2 - U w
+  let V : ℝ × ℝ → ℝ := fun w => canonicalPrice k h w.1 w.2.toNNReal - U w
   have hVc : ContinuousOn V (Icc L R ×ˢ Icc 0 T) :=
-    (canonicalPrice_continuous hk.le).continuousOn.sub hU
+    (canonicalPrice_clamped_continuous hk.le).continuousOn.sub hU
   obtain ⟨w,hw,hmax⟩ := (isCompact_Icc.prod isCompact_Icc).exists_isMaxOn ⟨z,hz⟩ hVc
   have hVp : 0 < V w := (sub_pos.mpr hpos).trans_le (hmax hz)
-  have hgap : U w < canonicalPrice k h w.1 w.2 := sub_pos.mp hVp
+  have hgap : U w < canonicalPrice k h w.1 w.2.toNNReal := sub_pos.mp hVp
   have hwL : L < w.1 := lt_of_le_of_ne hw.1.1 (by
     intro he
     have hh := hleft w.2 hw.2
@@ -118,10 +118,11 @@ theorem canonicalPrice_le_of_upper_supports {k h : ℝ} (hk : 0 < k)
     have hh := hbottom w.1 hw.1
     have hwe : (w.1,0) = w := by ext <;> simp [he]
     rw [hwe] at hh
-    rw [he] at hh
+    have hz : (0 : NNReal) = w.2.toNNReal := by rw [← he]; simp
+    rw [hz] at hh
     linarith)
   obtain ⟨F,hF,he,hmajor,hsuper⟩ := hsupport w ⟨⟨hwL,hwR⟩,hwt,hw.2.2⟩
-  have hspace : IsLocalMax (fun x => canonicalPrice k h x w.2 - F (x,w.2)) w.1 := by
+  have hspace : IsLocalMax (fun x => canonicalPrice k h x w.2.toNNReal - F (x,w.2)) w.1 := by
     have hm := (show Tendsto (fun x : ℝ => (x,w.2)) (𝓝 w.1) (𝓝 w) by
         convert! (continuous_id.prodMk continuous_const).tendsto w.1 using 1).eventually hmajor
     filter_upwards [Ioo_mem_nhds hwL hwR,hm] with x hx hm
@@ -129,7 +130,8 @@ theorem canonicalPrice_le_of_upper_supports {k h : ℝ} (hk : 0 < k)
     dsimp [V] at hh
     simpa only [Prod.mk.eta,he] using (sub_le_sub_left hm _).trans hh
   have htime : ∀ᶠ t in 𝓝[<] w.2,
-      canonicalPrice k h w.1 t - F (w.1,t) ≤ canonicalPrice k h w.1 w.2 - F w := by
+      canonicalPrice k h w.1 t.toNNReal - F (w.1,t) ≤
+        canonicalPrice k h w.1 w.2.toNNReal - F w := by
     have hm := (show Tendsto (fun t : ℝ => (w.1,t)) (𝓝 w.2) (𝓝 w) by
         convert! (continuous_const.prodMk continuous_id).tendsto w.2 using 1).eventually hmajor
     filter_upwards [nhdsWithin_le_nhds hm,nhdsWithin_le_nhds (Ioi_mem_nhds hwt),
