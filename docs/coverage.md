@@ -4003,6 +4003,47 @@ tagged).
 landed 2026-06-13: `itoIntegralL2` / `itoIntegralL2_norm` in
 `Probability/Brownian/Ito/ItoIntegralL2Dense.lean`, corpus entry `sc-ito-infinite-horizon-isometry`.)
 
+### The LHP expected losses are strictly monotone in the asset correlation (2026-12-09)
+
+One new entry, `mf-lhp-correlation-monotonicity`, with `formalization_status: full`: the fact
+that makes implied correlation well posed. With standard normal factor `F`, default probability
+`π ∈ (0, 1)` and detachment `K ∈ (0, 1)`, the LHP stop-loss expectation `∫ f, (p(F) − K)⁺` is
+strictly increasing in the asset correlation `ρ` on `(0, 1)`
+(`MathFin.strictMonoOn_integral_posPart_oneFactorPD_sub`, hence injective,
+`MathFin.injOn_integral_posPart_oneFactorPD`); the base tranche `[0, K]` expected loss is
+strictly decreasing (`MathFin.strictAntiOn_integral_tranchePayoff_base`); and a tranche
+`[a, d]`, `0 < a < d < 1`, is strictly increasing in `ρ` once `max π (1/2) ≤ a`
+(`MathFin.strictMonoOn_integral_tranchePayoff_oneFactorPD_of_ge`) and strictly decreasing once
+`d ≤ min π (1/2)` (`MathFin.strictAntiOn_integral_tranchePayoff_oneFactorPD_of_le`). Between
+the regimes the tranche expected loss need not be monotone, and the entry says so — the two
+regime bounds are sufficient conditions, not a characterization.
+
+The substrate is the correlation monotonicity of the bivariate normal CDF itself, added to
+`MathFin/Probability/Gaussian/BivariateNormalCDF.lean`: Plackett's identity, the derivative of
+`N₂(a, b; ·)` in its correlation being the conditional density product
+`ϕ(b)·ϕ((a − r·b)/√(1 − r²))/√(1 − r²) > 0` for `r² < 1`
+(`MathFin.hasDerivAt_bivariateNormalCDF_corr`), so `N₂(a, b; ·)` is strictly increasing on
+`(−1, 1)` (`MathFin.strictMonoOn_bivariateNormalCDF_corr`). The proof runs through the
+one-dimensional conditional representation of `N₂`, differentiation under that integral, and
+one integration by parts on the half-line; the scan ledger's tractability judgment (Slepian's
+inequality for the bivariate normal, not on the tree) is routed around — no comparison theorem
+is needed. The credit-side proofs chain-rule through `ρ ↦ √(1 − ρ)` on the landed LHP closed
+forms (`MathFin.integral_posPart_oneFactorPD_sub`, `MathFin.integral_tranchePayoff_oneFactorPD`)
+and read the sign off the monotone rays of the conditional density
+`y ↦ ϕ(y)·ϕ((Φ⁻¹(π) − √(1 − ρ)·y)/√ρ)`, which peaks at `y = √(1 − ρ)·Φ⁻¹(π)`: thresholds
+entirely on its decreasing ray force the increasing regime, thresholds entirely on its
+increasing ray force the decreasing one.
+
+| Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
+|---|---|---|---|
+| `mf-lhp-correlation-monotonicity` | for `π, K ∈ (0, 1)` the LHP stop-loss expectation is strictly increasing, hence injective, in `ρ ∈ (0, 1)` (pinned: `strictMonoOn_integral_posPart_oneFactorPD_sub`, `injOn_integral_posPart_oneFactorPD`); the base tranche `[0, K]` expected loss is strictly decreasing (pinned: `strictAntiOn_integral_tranchePayoff_base`); a tranche `[a, d]` expected loss is strictly increasing when `max π (1/2) ≤ a` and strictly decreasing when `d ≤ min π (1/2)` (pinned: `strictMonoOn_integral_tranchePayoff_oneFactorPD_of_ge`, `strictAntiOn_integral_tranchePayoff_oneFactorPD_of_le`) | `MathFin/Risk/Credit/CorrelationMonotonicity.lean`; substrate in `MathFin/Probability/Gaussian/BivariateNormalCDF.lean`, `MathFin.hasDerivAt_bivariateNormalCDF_corr`, `MathFin.strictMonoOn_bivariateNormalCDF_corr` (module-only) | `full` |
+
+The degenerate endpoints are not included: at `ρ = 0` the conditional default probability is
+the constant `π`, and the `ρ → 1` limit (the pool concentrating at `Φ⁻¹(π)`) is not taken.
+Hull ch. 25's implied-correlation procedure is the consumer the headline names: within each
+regime the correlation solving a quoted expected loss is unique. `lake build` and `lake lint`
+pass; the ledger rows come from the hosted sweep on the branch.
+
 Refresh with:
 
 ```bash

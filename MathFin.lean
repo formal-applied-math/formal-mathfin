@@ -997,6 +997,8 @@ public import MathFin.Risk.Credit.CreditMetrics
 public import MathFin.Risk.Credit.VasicekIRB
 -- LHP tranche expected loss: the Vasicek (2002) stop-loss closed form and the finite-pool limit
 public import MathFin.Risk.Credit.TrancheLoss
+-- LHP expected losses are strictly monotone in the asset correlation: Plackett's identity and the compound regimes
+public import MathFin.Risk.Credit.CorrelationMonotonicity
 public import MathFin.Risk.SACCRExposure
 -- Bridges (certified cross-domain unifications)
 public import MathFin.Risk.ConcentrationVariance

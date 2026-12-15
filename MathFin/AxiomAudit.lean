@@ -4004,3 +4004,40 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.cramerLundberg_ruin_le
+
+/-! ### The LHP expected losses are strictly monotone in the asset correlation (2026-12-09) -/
+
+/-- info: 'MathFin.hasDerivAt_bivariateNormalCDF_corr' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hasDerivAt_bivariateNormalCDF_corr
+
+/-- info: 'MathFin.strictMonoOn_bivariateNormalCDF_corr' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.strictMonoOn_bivariateNormalCDF_corr
+
+/-- info: 'MathFin.strictMonoOn_integral_posPart_oneFactorPD_sub' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.strictMonoOn_integral_posPart_oneFactorPD_sub
+
+/-- info: 'MathFin.injOn_integral_posPart_oneFactorPD' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.injOn_integral_posPart_oneFactorPD
+
+/-- info: 'MathFin.strictAntiOn_integral_tranchePayoff_base' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.strictAntiOn_integral_tranchePayoff_base
+
+/-- info: 'MathFin.strictMonoOn_integral_tranchePayoff_oneFactorPD_of_ge' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.strictMonoOn_integral_tranchePayoff_oneFactorPD_of_ge
+
+/-- info: 'MathFin.strictAntiOn_integral_tranchePayoff_oneFactorPD_of_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.strictAntiOn_integral_tranchePayoff_oneFactorPD_of_le
