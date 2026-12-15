@@ -5899,6 +5899,23 @@ Conditional policy values converge in L2; stopping-time or realized-payoff conve
 not claimed. Empirical least squares, simulated-path convergence, the in-the-money variant,
 and a derived Markov-state instance remain open under issue 616.
 
+### Martingales import decoupling (2026-12-14)
+
+`Probability/Martingales/` keeps no import of the Itô development it does not use.
+`tendsto_sum_mul_driftPath_sub` moved from `Probability/Martingales/DriftPath.lean` back to
+`Probability/Brownian/Ito/AdaptedDrift.lean`, whose namespace it shares and where all four of
+its consumers live; statement and proof are unchanged. `DriftUniqueness.lean` no longer imports
+`ItoIntegralProcessGeneral`. It now imports the focused `TimeMeasureIntegral.lean`, which
+contains the common change of variables between `timeMeasure` and real interval integrals.
+The Itô, HJM, and drift-uniqueness statements use that proof. The public theorem
+`ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval` retains its name and statement.
+What still separates the folder from
+importing nothing from `Probability/Brownian/`: `LevyQuadraticSums` (UnifPart),
+`PointwiseBracket` (BrownianMartingale, ItoIntegralAgainstMartingale, CommonL2),
+`LevyExpMartingale` (ExpMartingaleQBrownian), `FiniteVariationLocalMartingale` (ExitTime), and
+the home of `timeMeasure` itself (`Brownian/Ito/IntegralBase.lean`), which `driftPath`
+integrates against.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records

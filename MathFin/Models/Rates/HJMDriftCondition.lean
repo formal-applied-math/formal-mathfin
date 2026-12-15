@@ -69,17 +69,8 @@ open ItoIntegralL2
 /-- **A `timeMeasure` integral over `(a, b]` is an interval integral.** The case `a = 0` is
 `setIntegral_timeMeasure_Ioc_eq`. -/
 theorem setIntegral_timeMeasure_Ioc_eq_intervalIntegral {a b : ℝ≥0} (hab : a ≤ b) (g : ℝ → ℝ) :
-    ∫ u in Ioc a b, g (u : ℝ) ∂timeMeasure = ∫ x in (a : ℝ)..(b : ℝ), g x := by
-  rw [intervalIntegral.integral_of_le (NNReal.coe_le_coe.2 hab)]
-  have he := measurableEmbedding_nnrealCoe
-  have hpre : ((↑) : ℝ≥0 → ℝ) ⁻¹' Ioc (a : ℝ) (b : ℝ) = Ioc a b := by
-    ext s; simp
-  rw [← hpre, ← he.setIntegral_map, timeMeasure, he.map_comap,
-    Measure.restrict_restrict measurableSet_Ioc]
-  have hsub : Ioc (a : ℝ) (b : ℝ) ⊆ range ((↑) : ℝ≥0 → ℝ) := by
-    rintro x ⟨hx, -⟩
-    exact ⟨⟨x, (a.coe_nonneg.trans hx.le)⟩, rfl⟩
-  rw [inter_eq_left.mpr hsub]
+    ∫ u in Ioc a b, g (u : ℝ) ∂timeMeasure = ∫ x in (a : ℝ)..(b : ℝ), g x :=
+  ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral hab g
 
 /-- The same for a function on `ℝ≥0`: `∫_{(a,b]} f = ∫_a^b f(max x a)`, the clamp making the
 integrand defined and continuous on all of `ℝ` when `f` is continuous on `[a, ∞)`. -/

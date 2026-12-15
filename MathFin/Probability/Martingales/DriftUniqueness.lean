@@ -1,12 +1,12 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
 public import MathFin.Probability.Martingales.DriftPath
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFin.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFin.Probability.Martingales.FiniteVariationLocalMartingale
 
 /-!
@@ -119,8 +119,7 @@ theorem forall_le_driftPath_eq_zero_iff {b : ℝ≥0 → Ω → ℝ} {ω : Ω}
       have hg : Continuous fun x : ℝ ↦ b x.toNNReal ω := hb.comp continuous_real_toNNReal
       have hF (y : ℝ) (hy : 0 < y) (hyT : y < T) : ∫ x in (0 : ℝ)..y, b x.toNNReal ω = 0 := by
         have := h y.toNNReal (Real.toNNReal_le_iff_le_coe.2 hyT.le)
-        rwa [driftPath, ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval,
-          Real.coe_toNNReal _ hy.le] at this
+        rwa [driftPath, ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval, Real.coe_toNNReal _ hy.le] at this
       have hx : HasDerivAt (fun y ↦ ∫ x in (0 : ℝ)..y, b x.toNNReal ω) (b (s : ℝ).toNNReal ω) s :=
         (hg.integral_hasStrictDerivAt 0 s).hasDerivAt
       have hev : (fun y ↦ ∫ x in (0 : ℝ)..y, b x.toNNReal ω) =ᶠ[𝓝 (s : ℝ)] fun _ ↦ 0 :=

@@ -187,6 +187,7 @@ public import MathFin.Probability.Discrete.DiscreteIto
 public import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
 -- Continuous L²-adapted Itô integral (construction, anchored on Degenne SimpleProcess)
 public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFin.Probability.Brownian.Ito.TimeMeasureIntegral
 -- 𝓕ᴮ_T is the countable supremum of dyadic cylinder σ-algebras (path continuity)
 public import MathFin.Probability.Brownian.BrownianCylinderGeneration
 -- The Itô integral as a continuous linear isometry `Lp 2 trim_T → Lp 2 μ` on `[0,T]`

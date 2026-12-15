@@ -70,17 +70,8 @@ open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_con
 /-- Integrals against `timeMeasure` over `(0,t]` are ordinary interval integrals on `ℝ`. -/
 theorem setIntegral_timeMeasure_Ioc_eq (g : ℝ → ℝ) (t : ℝ≥0) :
     ∫ s in Set.Ioc (0 : ℝ≥0) t, g (s : ℝ) ∂timeMeasure = ∫ x in (0 : ℝ)..(t : ℝ), g x := by
-  rw [intervalIntegral.integral_of_le t.coe_nonneg]
-  have he := measurableEmbedding_nnrealCoe
-  have hpre : ((↑) : ℝ≥0 → ℝ) ⁻¹' Set.Ioc (0 : ℝ) (t : ℝ) = Set.Ioc (0 : ℝ≥0) t := by
-    ext s
-    simp only [Set.mem_preimage, Set.mem_Ioc, NNReal.coe_pos, NNReal.coe_le_coe]
-  rw [← hpre, ← he.setIntegral_map, timeMeasure, he.map_comap,
-    Measure.restrict_restrict measurableSet_Ioc]
-  have hsub : Set.Ioc (0 : ℝ) (t : ℝ) ⊆ Set.range ((↑) : ℝ≥0 → ℝ) := by
-    rintro x ⟨hx, -⟩
-    exact ⟨⟨x, hx.le⟩, rfl⟩
-  rw [Set.inter_eq_left.mpr hsub]
+  simpa only [NNReal.coe_zero] using
+    ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le t) g
 
 /-! ### Band energy on the predictable `L²` space -/
 
