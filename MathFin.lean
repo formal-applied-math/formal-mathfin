@@ -534,6 +534,7 @@ public import MathFin.Models.Rates.HoLeeBondPrice
 public import MathFin.Models.BlackScholes.MonteCarloMarket
 public import MathFin.Models.BlackScholes.MonteCarloPricer
 public import MathFin.Models.BlackScholes.MonteCarloGreeks
+public import MathFin.Models.BlackScholes.MonteCarloVarianceReduction
 -- Phase 45: Variance swap log-payoff and QV-limit form equivalence
 public import MathFin.Models.ModelFree.VarianceSwapEquivalence
 public import MathFin.Models.BlackScholes.Call
