@@ -68,9 +68,10 @@ theorem rawRectangleExitRule_time (k h x R : ℝ) (δ : ℝ≥0) (ω : ℝ≥0 �
     (rawRectangleExitRule k h x R δ).time ω = canonicalRectangleExitTime k h x R δ ω := rfl
 
 /-- The discounted canonical price as a function of `z = (elapsed time, Brownian value)`:
-`Real.exp (-k*z.1)*canonicalPrice k h (x+(k-h-1)*z.1+Real.sqrt 2*z.2) ((T : ℝ)-z.1)`. -/
+`Real.exp (-k*z.1)*canonicalPrice k h (x+(k-h-1)*z.1+Real.sqrt 2*z.2)
+((T : ℝ)-z.1).toNNReal`. -/
 noncomputable def canonicalDiscountedPlane (k h x : ℝ) (T : ℝ≥0) (z : ℝ × ℝ) : ℝ :=
-  Real.exp (-k*z.1)*canonicalPrice k h (x+(k-h-1)*z.1+Real.sqrt 2*z.2) ((T : ℝ)-z.1)
+  Real.exp (-k*z.1)*canonicalPrice k h (x+(k-h-1)*z.1+Real.sqrt 2*z.2) ((T : ℝ)-z.1).toNNReal
 
 /-- Space-time set where `z.1` lies in `[0,δ]` and `(k-h-1)*z.1+Real.sqrt 2*z.2` has
 absolute value at most `R`. -/
@@ -112,7 +113,7 @@ theorem canonicalPrice_rectangle_meanValue_raw {k h : ℝ} (hk : 0 ≤ k)
     {x R : ℝ} {T δ : ℝ≥0} (hδT : δ ≤ T)
     (hrect : InContinuationRectangle k h x T R δ) :
     (∫ ω, canonicalDiscountedPrice k h x T ((rawRectangleExitRule k h x R δ).time ω) ω
-      ∂gaussianLimit) = canonicalPrice k h x (T : ℝ) := by
+      ∂gaussianLimit) = canonicalPrice k h x T := by
   let θ := rawRectangleExitRule k h x R δ
   have hm := measurable_uncurry_of_continuous_of_measurable
     (canonicalDiscountedPrice_continuous (h := h) hk x T)
@@ -126,7 +127,7 @@ theorem canonicalPrice_rectangle_meanValue_raw {k h : ℝ} (hk : 0 ≤ k)
       fun ω => Real.exp (-k*(canonicalRectangleExitTime k h x R δ ω : ℝ))*
         canonicalPrice k h
           (logState brownian (k-h-1) (Real.sqrt 2) x (canonicalRectangleExitTime k h x R δ ω) ω)
-          ((T : ℝ)-(canonicalRectangleExitTime k h x R δ ω : ℝ)) := by
+          (((T : ℝ)-(canonicalRectangleExitTime k h x R δ ω : ℝ)).toNNReal) := by
     funext ω
     have ht : θ.time ω ≤ T := (θ.le_horizon ω).trans hδT
     simp only [canonicalDiscountedPrice_apply,min_eq_left ht]
@@ -138,7 +139,7 @@ theorem canonicalPrice_rectangle_upper_test {k h : ℝ} (hk : 0 ≤ k)
     {x R : ℝ} {T δ : ℝ≥0} (hδT : δ ≤ T)
     (hrect : InContinuationRectangle k h x T R δ)
     {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) (hc : HasCompactSupport G)
-    (h0 : G (0, 0) = canonicalPrice k h x (T : ℝ))
+    (h0 : G (0, 0) = canonicalPrice k h x T)
     (hupper : ∀ᵐ ω ∂gaussianLimit,
       let s := (rawRectangleExitRule k h x R δ).time ω
       canonicalDiscountedPrice k h x T s ω ≤ G (s, brownian s ω)) :
@@ -156,7 +157,7 @@ theorem canonicalPrice_rectangle_lower_test {k h : ℝ} (hk : 0 ≤ k)
     {x R : ℝ} {T δ : ℝ≥0} (hδT : δ ≤ T)
     (hrect : InContinuationRectangle k h x T R δ)
     {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) (hc : HasCompactSupport G)
-    (h0 : G (0, 0) = canonicalPrice k h x (T : ℝ))
+    (h0 : G (0, 0) = canonicalPrice k h x T)
     (hlower : ∀ᵐ ω ∂gaussianLimit,
       let s := (rawRectangleExitRule k h x R δ).time ω
       G (s, brownian s ω) ≤ canonicalDiscountedPrice k h x T s ω) :
@@ -176,7 +177,7 @@ theorem canonicalPrice_rectangle_upper_test_of_patch {k h : ℝ} (hk : 0 ≤ k)
     {x R : ℝ} (hR : 0 < R) {T δ : ℝ≥0} (hδ : 0 < δ) (hδT : δ ≤ T)
     (hrect : InContinuationRectangle k h x T R δ)
     {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) (hc : HasCompactSupport G)
-    (h0 : G (0, 0) = canonicalPrice k h x (T : ℝ))
+    (h0 : G (0, 0) = canonicalPrice k h x T)
     (hpatch : ∀ z ∈ driverRectangle k h R δ, canonicalDiscountedPlane k h x T z ≤ G z) :
     0 ≤ ∫ ω, planeDrift G ((rawRectangleExitRule k h x R δ).time ω) ω ∂gaussianLimit := by
   apply canonicalPrice_rectangle_upper_test hk hδT hrect hG hc h0
@@ -190,7 +191,7 @@ theorem canonicalPrice_rectangle_lower_test_of_patch {k h : ℝ} (hk : 0 ≤ k)
     {x R : ℝ} (hR : 0 < R) {T δ : ℝ≥0} (hδ : 0 < δ) (hδT : δ ≤ T)
     (hrect : InContinuationRectangle k h x T R δ)
     {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) (hc : HasCompactSupport G)
-    (h0 : G (0, 0) = canonicalPrice k h x (T : ℝ))
+    (h0 : G (0, 0) = canonicalPrice k h x T)
     (hpatch : ∀ z ∈ driverRectangle k h R δ, G z ≤ canonicalDiscountedPlane k h x T z) :
     (∫ ω, planeDrift G ((rawRectangleExitRule k h x R δ).time ω) ω ∂gaussianLimit) ≤ 0 := by
   apply canonicalPrice_rectangle_lower_test hk hδT hrect hG hc h0
