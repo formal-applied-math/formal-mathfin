@@ -56,7 +56,8 @@ converge almost surely to the closed forms `bsP` and `bsV` (`consistency_canonic
 `mc_call_consistency_canonical`) and the call estimator satisfies the CLT centred at `bsV`
 (`mc_call_clt_canonical`). The multi-dimensional seed below
 still hypothesizes its draws, `Measure.pi` giving only the law of one draw. Variance reduction
-and multi-dimensional closed forms are future layers.
+lives in the sibling `MonteCarloVarianceReduction.lean`; multi-dimensional closed forms are a
+future layer.
 
 ## Main definitions
 

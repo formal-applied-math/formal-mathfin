@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-09",
+  "updated_at": "2026-12-13",
   "scope": "Research problems in mathematical finance, independent of immediate Lean implementation readiness.",
   "organization_reference": {
     "title": "Ulam AI / UnsolvedMath",
@@ -1250,7 +1250,9 @@
       "known_results": [
         "d=1: uniform on an interval is n-CM for n>=2 (Gaffke-Ruschendorf 1981).",
         "Projection of an n-CM law to any subspace is n-CM; concave-density laws on R are n-CM for n>=3 (Puccetti-Wang-Wang 2012).",
-        "Proved here (2026-11-25, MathFin/Risk/CompleteMixability.lean): the uniform law on a simplex of R^d is k(d+1)-CM for every k >= 1 (cyclic vertex shifts; the case n = d+1 for simplices), and the uniform law on a centrally symmetric set is 2k-CM. Odd n for parallelograms and general convex bodies remain open."
+        "Proved here (2026-11-25, MathFin/Risk/CompleteMixability.lean): the uniform law on a simplex of R^d is k(d+1)-CM for every k >= 1 (cyclic vertex shifts; the case n = d+1 for simplices), and the uniform law on a centrally symmetric set is 2k-CM.",
+        "Proved here (2026-12-12, MathFin/Risk/CompleteMixability/Parallelotope.lean): products and affine images of n-CM laws are n-CM, so the uniform law on a parallelotope of R^d (the affine image of the unit cube) is n-CM for every n >= 2, odd n included.",
+        "Proved here (2026-12-13, MathFin/Risk/CompleteMixability/Triangle.lean): the uniform law on a triangle is n-CM for every n >= 3. It is self-similar under the four midpoint homotheties (ratio 1/2, the middle copy reflected); for n = 4 and n = 5, exact integer-weight tables on the sixteen two-level cells, checked by the kernel, place the points so that the signed cell centres cancel, and the couplings of the iterated placements have a subsequence converging weakly to a complete mix. n = 3 is the simplex case and n >= 6 follows by concatenation."
       ],
       "sources": [
         {
@@ -1261,24 +1263,54 @@
           "locator": "Open Problem 5, Section 2.5 (pp. 16-17)",
           "role": "openness",
           "finding": "Conjecture that a uniform law on a convex set of R^d is n-CM for all n >= d+1; d=0,1 verified, d=2 only projections handled."
+        },
+        {
+          "id": "grunspan-2026-quadrilaterals",
+          "title": "Grunspan, Mélanges complets de lois uniformes sur les quadrilatères convexes (Zenodo preprint, unrefereed)",
+          "url": "https://doi.org/10.5281/zenodo.24974129",
+          "date": "2026-12-08",
+          "locator": "Théorème 7.1; introduction, pp. 4-5",
+          "role": "partial_result",
+          "finding": "Claims that the uniform law on every convex quadrilateral is n-CM for every n >= 3 (n >= 2 for a parallelogram). Attributes to the author's unpublished manuscript (its ref. [17]) simplices, ellipsoids, triangles and trapezoids, and every convex body for n beyond a body-dependent threshold (n >= 891 in the plane). Not checked here; [17] is not public."
+        },
+        {
+          "id": "boulden-2026-planar",
+          "title": "Boulden, Complete Mixability of Centrally Symmetric Planar Convex Bodies (Zenodo preprint, unrefereed)",
+          "url": "https://doi.org/10.5281/zenodo.25027076",
+          "date": "2026-12-10",
+          "locator": "Abstract; Theorems 1.1, 1.4, 1.5",
+          "role": "openness",
+          "finding": "Claims that every centrally symmetric planar convex body is 3-CM, and bodies within a small Banach-Mazur distance of a triangle or a parallelogram are 3-CM. States that the asymmetric case remains open. Not checked here."
+        },
+        {
+          "id": "boulden-2026-symmetric",
+          "title": "Boulden, Complete Mixability of Uniform Distributions on Centrally Symmetric Convex Bodies (Zenodo preprint, unrefereed)",
+          "url": "https://doi.org/10.5281/zenodo.25053084",
+          "date": "2026-12-10",
+          "locator": "Theorem A, Corollary 1.1, Theorem B, Open problem 10.4",
+          "role": "partial_result",
+          "finding": "Claims that the uniform law on a centrally symmetric convex body of R^d (d >= 2) is n-CM for every n >= 4, conditionally on an unrefereed theorem of Lin, Liu and Xiong for d >= 5, and 3-CM for d in {3, 4} (computer-assisted); with the planar preprint this would settle the problem for centrally symmetric bodies. Not checked here."
         }
       ],
       "review": {
-        "checked_at": "2026-11-19",
+        "checked_at": "2026-12-13",
         "evidence_type": "explicit_open_statement",
-        "latest_openness_evidence_date": "2015-07-24",
+        "latest_openness_evidence_date": "2026-12-10",
         "resolution_searches": [
           "\"Current open questions in complete mixability\" solved answer open problem",
           "complete mixability bounded interval absolutely continuous n-CM large n resolved",
-          "uniform distribution convex set complete mixability multivariate (d+1)-CM"
+          "uniform distribution convex set complete mixability multivariate (d+1)-CM",
+          "Zenodo and arXiv: complete mixability uniform convex body Wang Open Problem 5 (2026-12-13)"
         ],
         "nearby_results_checked": [
           "Puccetti-Rigo-Wang-Wang 2017 (answers OP1 only)",
           "Shmalo 2026 (answers OP4 only)",
           "Mutti-Semeraro 2309.17346 (symmetric Bernoulli minimal convex sums; text grepped, no resolution)",
-          "Adversarial check 2026-11-19: survives. Finite-dimensional probability: Lean-statable now (volume.restrict C, identically distributed R^d-valued random variables with a.s. constant sum). S2 coverage of citations is incomplete (rate-limited)."
+          "Adversarial check 2026-11-19: survives. Finite-dimensional probability: Lean-statable now (volume.restrict C, identically distributed R^d-valued random variables with a.s. constant sum). S2 coverage of citations is incomplete (rate-limited).",
+          "Shmalo 2026, zenodo.24432310 (Line projections do not determine complete mixability): answers Wang's Open Problem 6 negatively, not this one.",
+          "2026-12-13: no paper found that claims the general case; the reported results cover quadrilaterals (Grunspan) and centrally symmetric bodies (Boulden), unrefereed and not checked here."
         ],
-        "conclusion": "Class A source is 11 years old, so by the catalogue's rule the status is 'lead', not 'open': my searches (web search only; arXiv API was rate-limited) found no resolution, but I did not do a citation-graph sweep of papers citing Wang 2015.",
+        "conclusion": "Open as of the 2026-12-13 search (web, arXiv and Zenodo): no paper claims the general case. The reported results cover convex quadrilaterals (Grunspan, 2026-12-08) and centrally symmetric bodies (Boulden, 2026-12-10); both are unrefereed preprints and not checked here. The latest openness evidence is Boulden's statement (2026-12-10, unrefereed) that the asymmetric planar case remains open; the Class A source remains Wang (2015). No citation-graph sweep of papers citing Wang 2015 was done.",
         "referee": {
           "verdict": "faithful",
           "date": "2026-11-26",
@@ -1299,6 +1331,16 @@
           "date": "2026-11-25",
           "status": "open",
           "reason": "Partial results formalised: simplices at n = k(d+1), centrally symmetric sets at even n (entries mf-simplex-complete-mixability, mf-symmetric-complete-mixability). The problem stays open."
+        },
+        {
+          "date": "2026-12-12",
+          "status": "open",
+          "reason": "Partial result formalised: parallelotopes at every n >= 2 (entry mf-parallelotope-complete-mixability). The problem stays open."
+        },
+        {
+          "date": "2026-12-13",
+          "status": "open",
+          "reason": "Reported unrefereed partial results recorded (Grunspan: convex quadrilaterals; Boulden: centrally symmetric bodies); none claims the general case, and Boulden (2026-12-10) states that the asymmetric planar case remains open. Partial result formalised: triangles at every n >= 3 (entry mf-triangle-complete-mixability)."
         }
       ],
       "issue_number": 552,
@@ -1308,7 +1350,9 @@
         "scope": "this repository",
         "declarations": [
           "MathFin.completelyMixable_simplex",
-          "MathFin.completelyMixable_of_symmetric"
+          "MathFin.completelyMixable_of_symmetric",
+          "MathFin.completelyMixable_parallelotope",
+          "MathFin.completelyMixable_triangle"
         ],
         "lean_statement": {
           "status": "stated",

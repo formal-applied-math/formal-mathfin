@@ -30,6 +30,10 @@ Under a **Gompertz** mortality law `μ(t) = B · e^{c·t}`:
 so `S(t) = exp(-(B/c)·(e^{c·t} - 1))`. The structural identity in this file is
 the FTC connection between cumulative force and survival.
 
+This is the deterministic half of the survival model. `Insurance/SurvivalForce.lean` joins it to
+the probabilistic lifetime of `Insurance/SurvivalModel.lean`: the force of mortality of a random
+age at death `X` is `−(log S_X)'`, and `survivalFromForce` reconstructs `S_X` from it.
+
 We mirror `Models/Credit/HazardCurve.lean` (which formalizes the same exponential
 identity for credit hazard) — the actuarial and credit terminologies share the
 same calculus.

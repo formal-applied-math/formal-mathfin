@@ -1,10 +1,11 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Huishu Xue
 -/
 module
 
+public import MathFin.Contracts.Claim
 public import MathFin.Contracts.Instruments.FixedIncome
 public import MathFin.Contracts.Adapted
 public import Mathlib.Probability.Martingale.Basic
@@ -28,6 +29,7 @@ is load-bearing.
 
 ## Main definitions
 
+* `HasCashflows.value`: the common cashflow valuation for contracts and terminal claims.
 * `scenarioAt` — the scenario read off a model `X` at a single outcome `ω`.
 * `Contract.value` — the pricing integral `∫ ω, c.pathPV (D · ω) (scenarioAt X ω) ∂Q` under a
   deflator `D`.
@@ -38,6 +40,7 @@ is load-bearing.
 
 ## Main results
 
+* `Contract.value_eq_integral`: the stable equation for existing contract valuation.
 * `Contract.value_pay` — a single cash flow is worth the integral of its deflated payoff;
   `Contract.value_payFlows` — a schedule of them, the sum.
 * `Contract.value_scale`, `Contract.value_both` — `value` is homogeneous and additive,
@@ -134,6 +137,13 @@ variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 /-- The scenario read off a model at a single outcome. -/
 def scenarioAt (X : ι → ℝ≥0 → Ω → ℝ) (ω : Ω) : Scenario ι := fun i t ↦ X i t ω
 
+/-- The value of a finite-cashflow claim under a measure, deflator and asset model. The
+Bochner integral is total; financial pricing requires a pricing measure and integrable
+present value. Both syntactic contracts and measurable terminal claims use this interpreter. -/
+noncomputable def HasCashflows.value {C : Type*} [HasCashflows ι C]
+    (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ) (X : ι → ℝ≥0 → Ω → ℝ) (c : C) : ℝ :=
+  ∫ ω, HasCashflows.pathPV (fun t ↦ D t ω) (scenarioAt X ω) c ∂Q
+
 /-- The value of a `Contract` under a measure `Q` and a **deflator** `D : ℝ≥0 → Ω → ℝ`: the
 `Q`-expectation of its present value along each outcome `ω`, each cash flow at `t` multiplied by
 `D t ω`, against a model `X` that reifies each `Scenario` observation as a random variable.
@@ -143,7 +153,13 @@ The deflator is stochastic: a short-rate model's `D t = exp(−∫₀ᵗ r_s ds)
 `fun t _ ↦ D t`. -/
 noncomputable def Contract.value (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ)
     (X : ι → ℝ≥0 → Ω → ℝ) (c : Contract ι) : ℝ :=
-  ∫ ω, c.pathPV (fun t ↦ D t ω) (scenarioAt X ω) ∂Q
+  HasCashflows.value Q D X c
+
+/-- The contract specialization is the original integral of its pathwise present value.
+This equation exposes the contract semantics independently of the shared interpreter. -/
+theorem Contract.value_eq_integral (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ)
+    (X : ι → ℝ≥0 → Ω → ℝ) (c : Contract ι) :
+    c.value Q D X = ∫ ω, c.pathPV (fun t ↦ D t ω) (scenarioAt X ω) ∂Q := rfl
 
 /-- **The value of a single cash flow** is the integral of its deflated payoff. Every
 instrument that pays once (`Contracts/Instruments/Options.lean`) reaches its closed form in a
@@ -151,14 +167,15 @@ model by rewriting through this lemma. -/
 theorem Contract.value_pay (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℝ≥0)
     (a : Payoff ι) :
     (Contract.pay t a).value Q D X = ∫ ω, D t ω * a.eval (scenarioAt X ω) ∂Q := by
-  simp [Contract.value, Contract.pathPV, Contract.cashflows]
+  simp [Contract.value_eq_integral,
+    Contract.pathPV, Contract.cashflows]
 
 /-- `value` is homogeneous under `scale`, unconditionally: `integral_const_mul` holds even
 off the integrable set (both sides are `0` there), so no integrability hypothesis is needed. -/
 theorem Contract.value_scale (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ)
     (X : ι → ℝ≥0 → Ω → ℝ) (r : ℝ) (a : Contract ι) :
     (Contract.scale r a).value Q D X = r * a.value Q D X := by
-  simp only [value, Contract.pathPV_scale]
+  simp only [Contract.value_eq_integral, Contract.pathPV_scale]
   exact integral_const_mul r _
 
 /-- `value` is additive under `both`, given both summands are integrable — `integral_add`
@@ -168,7 +185,7 @@ theorem Contract.value_both (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ)
     (ha : Integrable (fun ω ↦ a.pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q)
     (hb : Integrable (fun ω ↦ b.pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q) :
     (Contract.both a b).value Q D X = a.value Q D X + b.value Q D X := by
-  simp only [value, Contract.pathPV_both]
+  simp only [Contract.value_eq_integral, Contract.pathPV_both]
   exact integral_add ha hb
 
 /-- A schedule of payments is worth the sum of its payments, given each deflated payoff is
@@ -179,7 +196,7 @@ theorem Contract.value_payFlows (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ) (X
     (payFlows t a n).value Q D X
       = ∑ i ∈ Finset.range n, (Contract.pay (t i) (a i)).value Q D X := by
   simp only [Contract.value_pay]
-  rw [Contract.value]
+  simp only [Contract.value_eq_integral]
   simp only [pathPV_payFlows]
   exact integral_finsetSum _ fun i hi ↦ hint i (Finset.mem_range.1 hi)
 
@@ -196,7 +213,7 @@ theorem Contract.value_payFlows_congr (Q : Measure Ω) (D : ℝ≥0 → Ω → �
     (t : ℕ → ℝ≥0) {a b : ℕ → Payoff ι} (n : ℕ)
     (h : ∀ i < n, ∀ ω, (a i).eval (scenarioAt X ω) = (b i).eval (scenarioAt X ω)) :
     (payFlows t a n).value Q D X = (payFlows t b n).value Q D X := by
-  simp only [Contract.value, pathPV_payFlows]
+  simp only [Contract.value_eq_integral, pathPV_payFlows]
   exact integral_congr_ae <| ae_of_all _ fun ω ↦
     Finset.sum_congr rfl fun i hi ↦ by rw [h i (Finset.mem_range.1 hi) ω]
 
@@ -342,7 +359,8 @@ theorem Contract.value_deliverAsset {𝓕 : Filtration ℝ≥0 mΩ}
     (hM : Martingale S 𝓕 Q) (T : ℝ≥0) :
     (Contract.pay T (Payoff.obs () T)).value Q (fun _ _ ↦ 1) (fun _ ↦ S)
       = ∫ ω, S 0 ω ∂Q := by
-  simp only [value, Contract.pathPV, Contract.cashflows, Payoff.eval, scenarioAt,
+  simp only [Contract.value_eq_integral,
+    Contract.pathPV, Contract.cashflows, Payoff.eval, scenarioAt,
     List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, one_mul, add_zero]
   rw [← integral_condExp (𝓕.le 0)]
   exact integral_congr_ae (hM.condExp_ae_eq zero_le)
@@ -372,6 +390,7 @@ theorem Contract.value_congr_ae {Q : Measure Ω} {D : ℝ≥0 → Ω → ℝ} {X
   have hall : ∀ᵐ ω ∂Q, ∀ p ∈ {p | p ∈ c.obsList}, X p.1 p.2 ω = Y p.1 p.2 ω :=
     (ae_ball_iff (List.finite_toSet _).countable).2 h
   filter_upwards [hall] with ω hω
+  simp only [HasCashflows.pathPV_contract]
   unfold Contract.pathPV
   rw [Contract.cashflows_congr c hc (s := scenarioAt X ω) (s' := scenarioAt Y ω) hω]
 
@@ -381,7 +400,7 @@ theorem Contract.value_eq_of_pathPV_eq {Q : Measure Ω} [IsProbabilityMeasure Q]
     {D : ℝ≥0 → Ω → ℝ} (X : ι → ℝ≥0 → Ω → ℝ) {c : Contract ι} {v : ℝ}
     (h : ∀ ω, c.pathPV (fun t ↦ D t ω) (scenarioAt X ω) = v) :
     c.value Q D X = v := by
-  simp [Contract.value, h]
+  simp [Contract.value_eq_integral, h]
 
 /-- **Static parity: statically equivalent contracts have one value**, under every measure,
 deflator and model, with no hypothesis: the integrands agree at every outcome. The static parities
@@ -390,7 +409,8 @@ of option theory are equivalences (`europeanCall_equiv_put_add_forward`, `boxSpr
 of its legs (`Contract.value_both`) needs only their integrability. -/
 theorem Contract.value_eq_of_equiv {a b : Contract ι} (h : a ≈ b) (Q : Measure Ω)
     (D : ℝ≥0 → Ω → ℝ) (X : ι → ℝ≥0 → Ω → ℝ) : a.value Q D X = b.value Q D X := by
-  simp only [Contract.value, Contract.equiv_iff.1 h]
+  simp only [Contract.value_eq_integral,
+    Contract.equiv_iff.1 h]
 
 /-- **The zero-coupon bond is worth its discount factor**, on a deterministic discount curve under
 a probability measure, in every model. -/
@@ -478,7 +498,7 @@ theorem Contract.value_eq_integral_map (c : Contract ι) (hc : c.FixedDated) (Q 
     c.value Q D X = ∫ z, c.pvOf z ∂(Q.map (c.observation D X)) := by
   rw [integral_map (c.measurable_observation hD hX).aemeasurable
     (c.measurable_pvOf hc).aestronglyMeasurable]
-  unfold Contract.value
+  simp only [Contract.value_eq_integral]
   exact integral_congr_ae (ae_of_all _ fun ω ↦ c.pathPV_eq_pvOf hc D X ω)
 
 /-- **Law invariance.** A fixed-dated contract has the same value in two models, on two sample
@@ -508,7 +528,7 @@ theorem value_fixedFlows {Q : Measure Ω} {D : ℝ≥0 → Ω → ℝ} (X : ι �
     (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) (hD : ∀ i < n, Integrable (D (t i)) Q) :
     (fixedFlows t c n : Contract ι).value Q D X
       = ∑ i ∈ Finset.range n, zeroCurve Q D (t i) * c i := by
-  simp only [Contract.value, pathPV_fixedFlows]
+  simp only [Contract.value_eq_integral, pathPV_fixedFlows]
   rw [integral_finsetSum _ fun i hi ↦ (hD i (Finset.mem_range.1 hi)).mul_const _]
   simp only [zeroCurve, integral_mul_const]
 

@@ -8,6 +8,7 @@ module
 public import MathFin.Pricing.ContinuousMarket
 public import MathFin.Probability.Martingales.EquivMeasure
 public import MathFin.Probability.Brownian.Girsanov.GirsanovConstantTheta
+public import MathFin.Probability.Brownian.Girsanov.NovikovGirsanov
 
 /-!
 # Continuous-time Girsanov for Black–Scholes — the EMM as an explicit change of measure
@@ -53,6 +54,9 @@ not an artefact: past `T` the discounted price is not a `Q`-martingale, and the 
 
 * `MathFin.bs_discounted_isQMartingale`
 * `MathFin.bs_discounted_isEMM`
+* `MathFin.discounted_isEMM_of_novikov`: the same for a market price of risk `θ` that is
+  predictable and not bounded, under Novikov's condition: the Doléans density built from the Itô
+  integral of `θ` makes the discounted price a `Q`-martingale.
 
 ## References
 
@@ -151,5 +155,55 @@ theorem bs_discounted_isEMM
     rw [show σ * (X t ω + θ * (t : ℝ)) - σ ^ 2 * (t : ℝ) / 2
       = (μ - r - σ ^ 2 / 2) * (t : ℝ) + σ * X t ω by linear_combination (t : ℝ) * hσθ]
   · exact bs_discounted_isQMartingale S_0 r μ σ hσ T hst htT hA
+
+section Novikov
+
+open Filter Topology
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+  ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
+  ItoIntegralLocalised
+
+/-- **The Girsanov measure of a predictable market price of risk is an equivalent martingale
+measure.** Let `B` be a Brownian motion with its natural filtration, `θ` a predictable market price
+of risk with `E exp(½∫₀ᵀθ² ds) < ∞`, `Z_T = exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds)` the Doléans density built
+from the Itô integral of the class `φ` of `θ`, `Q = Z_T·μ`, and `B^θ_t = B_t + ∫₀ᵗθ ds`. Then the
+discounted price `D_t = S_0·exp(σ B^θ_t − ½σ² t)`, the price of a stock of volatility `σ` and
+physical drift `r + σθ_t`, is a `Q`-martingale on `[0, T]` and `Q ≈ μ`: `Q` is an `IsEMM` of the
+continuous-market frame at the horizon `T`.
+
+The martingale property is the exponential-martingale field of `isExpQMartingale_of_novikov` at
+`a = σ`. Integrability is the `N(0, t)` law of `B^θ_t` under `Q`. The constant market price of
+risk is `bs_discounted_isEMM`, proved on the Wald exponential, not as an instance of this one;
+that `t ↦ Z_t` is a martingale and path continuity of `B^θ` are not part of the statement. -/
+theorem discounted_isEMM_of_novikov {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ)
+    (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
+      ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) (S_0 σ : ℝ) :
+    IsEMM (natFiltration hBmeas) μ
+      (fun (t : ℝ≥0) ω ↦ S_0 * Real.exp
+        (σ * (B t ω + driftContinuousMod T hBmeas φ t ω) - σ ^ 2 * (t : ℝ) / 2)) T
+      (μ.withDensity fun ω ↦
+        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω)) := by
+  have hQ := isProbabilityMeasure_withDensity_of_novikov hB hBmeas T hpred φ hφ hNov
+  have hY := isExpQMartingale_of_novikov hB hBmeas T hpred φ hφ hNov
+  have hcont (t : ℝ≥0) : Continuous fun x : ℝ ↦ S_0 * Real.exp (σ * x - σ ^ 2 * (t : ℝ) / 2) := by
+    fun_prop
+  refine ⟨isEquivProbMeasure_withDensity_of_isProbabilityMeasure μ
+      (measurable_contDoleansExp hB hBmeas T hpred φ).aemeasurable
+      (ae_of_all _ fun ω ↦ contDoleansExp_pos _ _ _ ω) hQ,
+    ContinuousMarket.martingale_stopped_of_setIntegral_eq
+      (fun t _ ↦ (hcont t).comp_stronglyMeasurable (hY.adapted t))
+      (fun t htT ↦ (integrable_expY_sub hY σ htT).const_mul S_0)
+      (fun s t hst htT A hA ↦ ?_)⟩
+  simp only [integral_const_mul]
+  rw [hY.martingale σ hst htT hA]
+
+end Novikov
 
 end MathFin

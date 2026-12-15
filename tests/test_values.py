@@ -568,7 +568,6 @@ ESCAPED_2026_09_25 = (
 # (entry id, identifier) pairs the resolver cannot resolve, each checked by hand
 # not to be a MathFin citation.
 UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
-    ("pp-prop-3.3.6", "P.mono"): "a field of the snippet's own structure `P`",
     ("pp-thm-3.3.10", ".sub"): "Mathlib's `Measurable.sub`, by dot notation on a term",
     ("mart-thm-2.6.7", "MeasureTheory.Martingale.integrable"): "Mathlib's `Martingale.integrable`, cited by full name",
     ("dist-exp-memoryless", "congr"): "the `congr 1` tactic, not `IsFilteredPreBrownian.congr`",
