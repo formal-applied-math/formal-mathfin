@@ -445,6 +445,7 @@ public import MathFin.Pricing.Numeraire
 public import MathFin.Pricing.ForwardMeasure
 public import MathFin.Pricing.NoArbitrageCore
 public import MathFin.Pricing.FTAP.FTAP
+public import MathFin.Pricing.FTAP.Transversality
 public import MathFin.Pricing.ReplicationPricing
 -- Phase 13 additions:
 public import MathFin.Pricing.StatePrices
@@ -490,6 +491,16 @@ public import MathFin.Pricing.NoArbitrageDerivations
 -- representation)
 public import MathFin.Pricing.SuperhedgingDuality
 public import MathFin.Pricing.Value
+public import MathFin.Pricing.DCF.Corollaries
+public import MathFin.Pricing.DCF.RiskNeutralValuation
+public import MathFin.Pricing.DCF.DiscountedGains
+public import MathFin.Pricing.DCF.MartingaleCashFlows
+public import MathFin.Pricing.DCF.ProportionalValue
+public import MathFin.Pricing.DCF.GordonGrowth
+public import MathFin.Pricing.DCF.CashFlowChangeOfMeasure
+public import MathFin.Pricing.DCF.ValuationEquivalence
+public import MathFin.Pricing.DCF.Transversality
+public import MathFin.Pricing.DCF.ConstantCostCounterexample
 public import MathFin.Pricing.Market
 public import MathFin.Pricing.MonteCarlo
 public import MathFin.Pricing.BondPrice
@@ -992,6 +1003,9 @@ public import MathFin.Models.Forwards.TheoryOfStorage
 -- AR(1) <-> Ornstein-Uhlenbeck parameter inversion for commodity calibration
 public import MathFin.Models.Forwards.AR1OUCalibration
 public import MathFin.Models.Binomial.PathMeasure
+public import MathFin.Models.Binomial.DCFExample
+public import MathFin.Models.Binomial.DCFCashFlows
+public import MathFin.Models.Binomial.DCFTrinomialExample
 public import MathFin.Models.Binomial.MultiPeriodFTAP
 public import MathFin.Models.Jumps.JumpDiffusionThinning
 public import MathFin.Models.Rates.ABCDBlack76

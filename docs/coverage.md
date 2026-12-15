@@ -62,6 +62,25 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Stochastic DCF and the finite-horizon FTAP (2026-12-14)
+
+The DCF modules formalize discrete-time valuation before financing and firm income taxes.
+For deterministic gross rates, the traded gains of one share are changes in its discounted
+ex-payment value plus cumulative discounted cash flows. The two are collected in
+`DCF.discountedGains`. Under an equivalent probability measure and the stated adaptedness
+and integrability assumptions, `DCF.isEMM_discountedGains_iff` identifies the gains
+martingale condition with the one-period risk-neutral DCF equation. For bounded adapted
+cash flows and values, `DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies the
+library's Dalang–Morton–Willinger FTAP to obtain the equivalence with finite-horizon no
+arbitrage. Boundedness gives integrability under the measure supplied by that theorem.
+
+The finite recursion retains a terminal continuation value. At infinite horizon,
+`riskNeutral_value_unique` selects a value for a fixed measure and cash-flow process
+under a transversality condition. The condition is imposed on the conditional expected
+deflated continuation. The second FTAP's completeness question governs uniqueness across
+pricing measures separately. The DCF counterexample shows why even a constant cost of capital
+alone does not eliminate the continuation term.
+
 ### The strong Markov property of Brownian motion (2026-12-12)
 
 Joint measurability of `X` when the sections are measurable and every path is continuous gives

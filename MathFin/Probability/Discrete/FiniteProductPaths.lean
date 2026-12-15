@@ -138,6 +138,102 @@ theorem trim_flipFiltration_absolutelyContinuous {α : Type*} [MeasurableSpace �
   rw [trim_measurableSet_eq _ hA, ← Measure.map_apply (measurable_flips n) hS]
   exact h h0
 
+section VaryingLaws
+
+variable {α : Type*} [MeasurableSpace α] (νs : ℕ → Measure α)
+  [∀ i, IsProbabilityMeasure (νs i)]
+
+/-- The next observation of a product path is independent of its observed prefix. -/
+lemma indep_infinitePi_varying_flipFiltration (n : ℕ) :
+    Indep (MeasurableSpace.comap (fun ω : ℕ → α ↦ ω n) inferInstance) (flipFiltration n)
+      (Measure.infinitePi νs) := by
+  have hInd : iIndepFun (fun (i : ℕ) (ω : ℕ → α) ↦ ω i)
+      (Measure.infinitePi νs) :=
+    iIndepFun_infinitePi (P := νs)
+      (X := fun (_ : ℕ) (x : α) ↦ x) (fun _ ↦ by fun_prop)
+  exact (hInd.indepFun_finset {n} (range n) (by simp) fun i ↦ measurable_pi_apply i).comp
+    (φ := fun x : ↥({n} : Finset ℕ) → α ↦ x (Subtype.mk n (mem_singleton_self n)))
+    (ψ := fun x : ↥(range n) → α ↦ fun i : Fin n ↦
+      x (Subtype.mk (i : ℕ) (mem_range.2 i.2)))
+    (measurable_pi_apply (X := fun _ : ↥({n} : Finset ℕ) ↦ α)
+      ⟨n, mem_singleton_self n⟩)
+    (by fun_prop)
+
+
+variable [MeasurableSingletonClass α]
+
+/-- The expected indicator of a single value of a product coordinate is its one-step mass. -/
+lemma integral_infinitePi_varying_flip_indicator [DecidableEq α] (n : ℕ) (b : α) :
+    ∫ ω, (if ω n = b then (1 : ℝ) else 0) ∂(Measure.infinitePi νs) =
+      (νs n).real {b} := by
+  have hmap := Measure.infinitePi_map_eval (νs) n
+  conv_rhs => rw [← hmap, measureReal_def,
+    Measure.map_apply (measurable_pi_apply n) (measurableSet_singleton b)]
+  simpa [Set.indicator, Set.mem_preimage, measureReal_def] using
+    (integral_indicator_one ((measurable_pi_apply n) (measurableSet_singleton b))
+      (μ := Measure.infinitePi νs))
+
+variable [Fintype α] [Inhabited α]
+
+/-- Conditional expectation under an independent product law averages over the next observation. -/
+theorem condExp_infinitePi_varying_flipFiltration_succ {n : ℕ} {f : (ℕ → α) → ℝ}
+    (hf : PathAdaptedAt (n + 1) f) :
+    ((Measure.infinitePi νs))[f | flipFiltration n]
+      =ᵐ[(Measure.infinitePi νs)]
+      fun ω ↦ ∑ b : α, (νs n).real {b} * f (Function.update ω n b) := by
+  classical
+  set μ : Measure (ℕ → α) := (Measure.infinitePi νs) with hμ
+  have hA (b : α) : PathAdaptedAt n fun ω ↦ f (Function.update ω n b) := hf.fixFlip b
+  have hdec : f = ∑ b : α,
+      (fun ω ↦ f (Function.update ω n b)) *
+        (fun ω ↦ (if ω n = b then (1 : ℝ) else 0)) := by
+    funext ω
+    rw [Finset.sum_apply]
+    simp [Pi.mul_apply, mul_ite, Finset.sum_ite_eq]
+  have hind_sm (b : α) :
+      StronglyMeasurable[MeasurableSpace.comap (fun ω : ℕ → α ↦ ω n) inferInstance]
+        (fun ω : ℕ → α ↦ (if ω n = b then (1 : ℝ) else 0)) :=
+    ((measurable_of_countable
+        (fun x : α ↦ if x = b then (1 : ℝ) else 0)).comp
+      (comap_measurable fun ω : ℕ → α ↦ ω n)).stronglyMeasurable
+  have hind_int (b : α) :
+      Integrable (fun ω : ℕ → α ↦ (if ω n = b then (1 : ℝ) else 0)) μ :=
+    Integrable.of_finite.comp_measurable
+      (g := fun x : α ↦ if x = b then (1 : ℝ) else 0) (measurable_pi_apply n)
+  have hind_cond (b : α) :
+      μ[(fun ω : ℕ → α ↦ (if ω n = b then (1 : ℝ) else 0)) | flipFiltration n]
+        =ᵐ[μ] fun _ ↦ (νs n).real {b} :=
+      (condExp_indep_eq (measurable_pi_apply n).comap_le (flipFiltration.le n) (hind_sm b)
+        (indep_infinitePi_varying_flipFiltration νs n)).trans
+        (by rw [integral_infinitePi_varying_flip_indicator νs n b])
+  have hterm_adapted (b : α) :
+      PathAdaptedAt (n + 1)
+        ((fun ω ↦ f (Function.update ω n b)) *
+          (fun ω ↦ (if ω n = b then (1 : ℝ) else 0))) := by
+    intro ω ω' hω
+    have heq := (hf.fixFlip b).mono n.le_succ ω ω' hω
+    simp only [Pi.mul_apply, heq, hω n (Nat.lt_succ_self n)]
+  refine (condExp_congr_ae (Filter.Eventually.of_forall fun ω ↦ congrFun hdec ω)).trans ?_
+  refine (condExp_finsetSum (fun b _ ↦ (hterm_adapted b).integrable μ) _).trans ?_
+  refine (eventuallyEq_sum
+    (g := fun b ω ↦ f (Function.update ω n b) * (νs n).real {b})
+    (fun b _ ↦ ?_)).trans ?_
+  · refine (condExp_mul_of_stronglyMeasurable_left
+        (stronglyMeasurable_flipFiltration_iff.2 (hA b))
+        ((hterm_adapted b).integrable μ) (hind_int b)
+        (m := flipFiltration n)).trans ?_
+    filter_upwards [hind_cond b] with ω hω
+    exact congrArg (fun c : ℝ ↦ f (Function.update ω n b) * c) hω
+  · refine Filter.Eventually.of_forall fun ω ↦ ?_
+    change (∑ i : α,
+      fun ω' ↦ f (Function.update ω' n i) * (νs n).real {i}) ω
+        = ∑ b : α, (νs n).real {b} * f (Function.update ω n b)
+    rw [Finset.sum_apply]
+    exact Finset.sum_congr rfl fun b _ ↦ mul_comm _ _
+
+
+end VaryingLaws
+
 variable {α : Type*} [MeasurableSpace α] (ν : Measure α) [IsProbabilityMeasure ν]
 
 /-- The first n coordinates have the n-fold product law. -/
@@ -151,18 +247,8 @@ theorem map_flips_infinitePi (n : ℕ) :
 /-- The next observation of a product path is independent of its observed prefix. -/
 lemma indep_infinitePi_flipFiltration (n : ℕ) :
     Indep (MeasurableSpace.comap (fun ω : ℕ → α ↦ ω n) inferInstance) (flipFiltration n)
-      (Measure.infinitePi fun _ : ℕ ↦ ν) := by
-  have hInd : iIndepFun (fun (i : ℕ) (ω : ℕ → α) ↦ ω i)
       (Measure.infinitePi fun _ : ℕ ↦ ν) :=
-    iIndepFun_infinitePi (P := fun _ : ℕ ↦ ν)
-      (X := fun (_ : ℕ) (x : α) ↦ x) (fun _ ↦ by fun_prop)
-  exact (hInd.indepFun_finset {n} (range n) (by simp) fun i ↦ measurable_pi_apply i).comp
-    (φ := fun x : ↥({n} : Finset ℕ) → α ↦ x (Subtype.mk n (mem_singleton_self n)))
-    (ψ := fun x : ↥(range n) → α ↦ fun i : Fin n ↦
-      x (Subtype.mk (i : ℕ) (mem_range.2 i.2)))
-    (measurable_pi_apply (X := fun _ : ↥({n} : Finset ℕ) ↦ α)
-      ⟨n, mem_singleton_self n⟩)
-    (by fun_prop)
+  indep_infinitePi_varying_flipFiltration (fun _ ↦ ν) n
 
 variable [MeasurableSingletonClass α]
 
@@ -184,13 +270,8 @@ theorem integral_infinitePi_flips [Fintype α] (n : ℕ) (F : (Fin n → α) →
 /-- The expected indicator of a single value of a product coordinate is its one-step mass. -/
 lemma integral_infinitePi_flip_indicator [DecidableEq α] (n : ℕ) (b : α) :
     ∫ ω, (if ω n = b then (1 : ℝ) else 0) ∂(Measure.infinitePi fun _ : ℕ ↦ ν) =
-      ν.real {b} := by
-  have hmap := Measure.infinitePi_map_eval (fun _ : ℕ ↦ ν) n
-  conv_rhs => rw [← hmap, measureReal_def,
-    Measure.map_apply (measurable_pi_apply n) (measurableSet_singleton b)]
-  simpa [Set.indicator, Set.mem_preimage, measureReal_def] using
-    (integral_indicator_one ((measurable_pi_apply n) (measurableSet_singleton b))
-      (μ := Measure.infinitePi fun _ : ℕ ↦ ν))
+      ν.real {b} :=
+  integral_infinitePi_varying_flip_indicator (fun _ ↦ ν) n b
 
 variable [Fintype α] [Inhabited α]
 
@@ -199,56 +280,8 @@ theorem condExp_infinitePi_flipFiltration_succ {n : ℕ} {f : (ℕ → α) → �
     (hf : PathAdaptedAt (n + 1) f) :
     ((Measure.infinitePi fun _ : ℕ ↦ ν))[f | flipFiltration n]
       =ᵐ[(Measure.infinitePi fun _ : ℕ ↦ ν)]
-      fun ω ↦ ∑ b : α, ν.real {b} * f (Function.update ω n b) := by
-  classical
-  set μ : Measure (ℕ → α) := (Measure.infinitePi fun _ : ℕ ↦ ν) with hμ
-  have hA (b : α) : PathAdaptedAt n fun ω ↦ f (Function.update ω n b) := hf.fixFlip b
-  have hdec : f = ∑ b : α,
-      (fun ω ↦ f (Function.update ω n b)) *
-        (fun ω ↦ (if ω n = b then (1 : ℝ) else 0)) := by
-    funext ω
-    rw [Finset.sum_apply]
-    simp [Pi.mul_apply, mul_ite, Finset.sum_ite_eq]
-  have hind_sm (b : α) :
-      StronglyMeasurable[MeasurableSpace.comap (fun ω : ℕ → α ↦ ω n) inferInstance]
-        (fun ω : ℕ → α ↦ (if ω n = b then (1 : ℝ) else 0)) :=
-    ((measurable_of_countable
-        (fun x : α ↦ if x = b then (1 : ℝ) else 0)).comp
-      (comap_measurable fun ω : ℕ → α ↦ ω n)).stronglyMeasurable
-  have hind_int (b : α) :
-      Integrable (fun ω : ℕ → α ↦ (if ω n = b then (1 : ℝ) else 0)) μ :=
-    Integrable.of_finite.comp_measurable
-      (g := fun x : α ↦ if x = b then (1 : ℝ) else 0) (measurable_pi_apply n)
-  have hind_cond (b : α) :
-      μ[(fun ω : ℕ → α ↦ (if ω n = b then (1 : ℝ) else 0)) | flipFiltration n]
-        =ᵐ[μ] fun _ ↦ ν.real {b} :=
-      (condExp_indep_eq (measurable_pi_apply n).comap_le (flipFiltration.le n) (hind_sm b)
-        (indep_infinitePi_flipFiltration ν n)).trans
-        (by rw [integral_infinitePi_flip_indicator ν n b])
-  have hterm_adapted (b : α) :
-      PathAdaptedAt (n + 1)
-        ((fun ω ↦ f (Function.update ω n b)) *
-          (fun ω ↦ (if ω n = b then (1 : ℝ) else 0))) := by
-    intro ω ω' hω
-    have heq := (hf.fixFlip b).mono n.le_succ ω ω' hω
-    simp only [Pi.mul_apply, heq, hω n (Nat.lt_succ_self n)]
-  refine (condExp_congr_ae (Filter.Eventually.of_forall fun ω ↦ congrFun hdec ω)).trans ?_
-  refine (condExp_finsetSum (fun b _ ↦ (hterm_adapted b).integrable μ) _).trans ?_
-  refine (eventuallyEq_sum
-    (g := fun b ω ↦ f (Function.update ω n b) * ν.real {b})
-    (fun b _ ↦ ?_)).trans ?_
-  · refine (condExp_mul_of_stronglyMeasurable_left
-        (stronglyMeasurable_flipFiltration_iff.2 (hA b))
-        ((hterm_adapted b).integrable μ) (hind_int b)
-        (m := flipFiltration n)).trans ?_
-    filter_upwards [hind_cond b] with ω hω
-    exact congrArg (fun c : ℝ ↦ f (Function.update ω n b) * c) hω
-  · refine Filter.Eventually.of_forall fun ω ↦ ?_
-    change (∑ i : α,
-      fun ω' ↦ f (Function.update ω' n i) * ν.real {i}) ω
-        = ∑ b : α, ν.real {b} * f (Function.update ω n b)
-    rw [Finset.sum_apply]
-    exact Finset.sum_congr rfl fun b _ ↦ mul_comm _ _
+      fun ω ↦ ∑ b : α, ν.real {b} * f (Function.update ω n b) :=
+  condExp_infinitePi_varying_flipFiltration_succ (fun _ ↦ ν) hf
 
 /-- A process satisfying the one-step averaging recursion is a martingale. -/
 theorem martingale_infinitePi_of_oneStep {M : ℕ → (ℕ → α) → ℝ}
