@@ -23,7 +23,6 @@ This is a fixed-measure uniqueness result, not uniqueness of the pricing measure
 
 ## Main results
 
-* `deflated_price_finite` iterates the deflated pricing recursion.
 * `riskNeutral_infinite_valuation` gives convergence of chronological sums.
 * `riskNeutral_value_unique` proves fixed-measure uniqueness with a nonzero deflator.
 
@@ -55,22 +54,6 @@ def RiskNeutralTransversality (Q : Measure Ω) (F : Filtration ℕ m)
   ∀ t : ℕ, ∀ᵐ ω ∂Q, Tendsto (fun n =>
     (Q[(fun x => V (t + n) x / B (t + n) x) | F t]) ω) atTop (𝓝 0)
 
-/-- Iteration of the deflated one-period pricing equation. -/
-theorem deflated_price_finite
-    {Q : Measure Ω} [IsProbabilityMeasure Q] {F : Filtration ℕ m}
-    {C X : ℕ → Ω → ℝ} {t u : ℕ}
-    (hC : ∀ i, Integrable (C (i + 1)) Q)
-    (hX : ∀ i, Integrable (X i) Q)
-    (hknown : Measurable[F t] (X t))
-    (hstep : ∀ i, X i =ᵐ[Q] Q[C (i + 1) + X (i + 1) | F i])
-    (htu : t ≤ u) :
-    X t =ᵐ[Q] fun ω =>
-      (∑ s ∈ Finset.Ioc t u, (Q[C s | F t]) ω) + (Q[X u | F t]) ω := by
-  simpa [DCF.discountDenom] using DCF.valuationWithContinuation (P := Q)
-    (CF := C) (V := X) (k := fun _ ↦ 0) (T := u)
-    (fun i _ ↦ hC i) (fun i _ ↦ hX i) hknown (by simp)
-    (fun i _ ↦ by simpa using hstep i) htu le_rfl
-
 /-- Transversality implies convergence of chronological sums of deflated dividends.
 This identity does not assume positivity of `B`; interpreting it as a money-market
 account requires that additional condition. -/
@@ -91,7 +74,12 @@ theorem riskNeutral_infinite_valuation
       (Q[(fun x => V (t + n) x / B (t + n) x) | F t]) ω := by
     rw [ae_all_iff]
     intro n
-    exact deflated_price_finite hC hV hknown hstep (Nat.le_add_right t n)
+    have hcut := DCF.valuationWithContinuation (P := Q)
+      (CF := fun i ω ↦ C i ω / B i ω) (V := fun i ω ↦ V i ω / B i ω)
+      (k := fun _ ↦ 0) (T := t + n) (fun i _ ↦ hC i) (fun i _ ↦ hV i) hknown
+      (by simp) (fun i _ ↦ by simpa using hstep i) (Nat.le_add_right t n) le_rfl
+    filter_upwards [hcut] with ω hω
+    simpa [DCF.discountDenom] using hω
   filter_upwards [hf, htv t] with ω hf ht
   have heq : (fun n => ∑ s ∈ Finset.Ioc t (t + n),
       (Q[(fun x => C s x / B s x) | F t]) ω) =

@@ -38,7 +38,7 @@ open MeasureTheory Filter
 namespace MathFin.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-  {F : Filtration ℕ m} {CF V : Process Ω} {k : ℕ → ℝ} {T t u : ℕ}
+  {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {k : ℕ → ℝ} {T t u : ℕ}
 
 /-- Theorem 1.1 (market value of the firm). With deterministic conditional expected
 returns and zero value after the final payment, value is the discounted sum of

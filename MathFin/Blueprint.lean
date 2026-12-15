@@ -214,6 +214,10 @@ import MathFin.Pricing.Duality.ConvexDuality
 import MathFin.Pricing.FTAP.FTAPComplete
 import MathFin.Pricing.FTAP.FTAPDiscrete
 import MathFin.Pricing.FTAP.MarketFTAP
+import MathFin.Pricing.DCF.CostOfCapital
+import MathFin.Pricing.DCF.MarketValue
+import MathFin.Pricing.DCF.GordonGrowth
+import MathFin.Pricing.DCF.ValuationEquivalence
 import MathFin.Pricing.DCF.DiscountedGains
 import MathFin.Pricing.DCF.ContinuationValue
 import MathFin.Pricing.DCF.DeflatedTransversality
@@ -1307,9 +1311,52 @@ attribute [blueprint "thm:dmw-multi-asset"
   (`exists_isOnePeriodDensity`), and the weights paste backward. -/)]
   MathFin.noArbitrage_iff_exists_isEMM
 
+attribute [blueprint "def:cost-of-capital"
+  (title := "Conditional cost of capital")
+  (statement := /-- At date $t$, conditional cost of capital is expected next-period payment and ex-payment
+  value under the subjective probability measure, divided by the current ex-payment value,
+  minus one. The interpretation assumes integrable payoffs and a nonzero current value. -/)]
+  MathFin.DCF.costOfCapital
+
+attribute [blueprint "thm:dcf-gains-emm"
+  (title := "Discounted gains and the one-period pricing equation")
+  (uses := ["def:emm"])
+  (statement := /-- Given an equivalent probability measure, deterministic positive gross rates, and adapted
+  integrable payments and values, discounted cum-dividend gains form a martingale through
+  the horizon exactly when the one-period risk-neutral pricing recursion holds at all
+  earlier dates. The gains include every discounted payment through date $t$. -/)]
+  MathFin.DCF.isEMM_discountedGains_iff
+
+attribute [blueprint "thm:dcf-valuation"
+  (title := "Finite-horizon discounted cash-flow valuation")
+  (uses := ["def:cost-of-capital", "thm:dcf-finite-continuation", "thm:dcf-ftap-continuation"])
+  (statement := /-- Under the subjective probability measure, deterministic nonzero gross costs of capital,
+  the integrability and adaptedness assumptions, and a zero terminal ex-payment value,
+  the date-$t$ value is the sum of discounted conditional expected payments. The risk-neutral
+  formula uses the same iteration with the risk-free rates and its own pricing recursion. -/)]
+  MathFin.DCF.valuation_under_subjective_measure
+
+attribute [blueprint "thm:gordon-growth-transversality"
+  (title := "Gordon–Shapiro valuation and transversality")
+  (uses := ["thm:dcf-valuation", "thm:dcf-finite-continuation"])
+  (statement := /-- Under the subjective pricing recursion with constant cost of capital $b$ and constant
+  conditional expected cash-flow growth $a$, where $a < b$, $1+a$ is nonnegative and
+  $1+b$ is positive, the value equals $CF_t(1+a)/(b-a)$ exactly when the conditional
+  expected continuation discounted by $(1+b)^n$ tends to zero almost surely. -/)]
+  MathFin.DCF.gordon_growth_iff_transversality
+
+attribute [blueprint "thm:valuation-equivalence"
+  (title := "Termwise equivalence of subjective and risk-neutral valuation")
+  (uses := ["thm:dcf-valuation", "thm:gordon-growth-transversality", "thm:dcf-gains-emm"])
+  (statement := /-- For equivalent measures and the two one-period pricing equations, subjective
+  constant-growth assumptions and conditional transversality imply equality of the
+  discounted conditional expected payment under the two measures at each future date.
+  The stated integrability and rate assumptions apply to the comparison. -/)]
+  MathFin.DCF.valuation_equivalence_perpetual
+
 attribute [blueprint "thm:dcf-ftap"
   (title := "Finite-horizon FTAP for discounted cash flow")
-  (uses := ["thm:dmw-multi-asset", "def:emm"])
+  (uses := ["thm:dmw-multi-asset", "thm:dcf-gains-emm"])
   (statement := /-- For an asset with bounded adapted payments and ex-payment values and deterministic positive
   gross rates, no arbitrage for the discounted cum-dividend gains through the given horizon is
   equivalent to the existence of an equivalent probability measure satisfying the one-period
@@ -1326,7 +1373,7 @@ attribute [blueprint "thm:dcf-finite-continuation"
 
 attribute [blueprint "thm:dcf-ftap-continuation"
   (title := "Discounted cash-flow valuation under a gains martingale measure")
-  (uses := ["def:emm", "thm:dcf-finite-continuation"])
+  (uses := ["thm:dcf-gains-emm", "thm:dcf-finite-continuation"])
   (statement := /-- For a given equivalent martingale measure of discounted cum-dividend gains, the value at a
   date up to the horizon equals the discounted conditional cash flows through a cutoff plus the
   discounted conditional ex-payment value at the cutoff. Payments and values are adapted and

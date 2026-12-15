@@ -74,6 +74,7 @@ graph TD
   convexOrder["Convex order"]:::proved
   convexRiskMeasure["Convex risk measure"]:::proved
   copula["Copula"]:::proved
+  costOfCapital["Conditional cost of capital"]:::proved
   crrRiskNeutralProbability["Risk-neutral probability of the binomial tree"]:::proved
   emm["Equivalent martingale measure"]:::proved
   expMomentIndex["The two exponential-moment indices of a law in a scale"]:::proved
@@ -168,7 +169,7 @@ graph TD
   continuousFtap["An equivalent martingale measure excludes simple arbitrage in continuous time"]:::proved
   cramerLundbergClaims["Cramér–Lundberg claims"]:::proved
   dcfDeflatedTransversality["Fixed-measure DCF uniqueness under transversality"]:::proved
-  dcfFtapContinuation["Discounted cash-flow valuation under a gains martingale measure"]:::proved
+  dcfGainsEmm["Discounted gains and the one-period pricing equation"]:::proved
   dmwMultiAsset["Dalang–Morton–Willinger for several assets"]:::proved
   entropicRiskCertaintyEquivalent["Entropic risk is the certainty equivalent of exponential utility"]:::proved
   expectedUtilityAxioms["Expected utility satisfies independence and continuity"]:::proved
@@ -255,6 +256,7 @@ graph TD
   crrBsCallRate["An explicit inverse-step error bound for the CRR European call"]:::proved
   crrBsConvergence["Cox–Ross–Rubinstein convergence to Black–Scholes"]:::proved
   dcfFtap["Finite-horizon FTAP for discounted cash flow"]:::proved
+  dcfFtapContinuation["Discounted cash-flow valuation under a gains martingale measure"]:::proved
   dmwFtap["Dalang–Morton–Willinger FTAP for one asset on a general space"]:::proved
   dupireZeroRates["Dupire's formula at zero rates, from the conditional local variance"]:::proved
   esscherPremiumIsPrice["The Esscher premium is a price"]:::proved
@@ -315,6 +317,7 @@ graph TD
   americanPutPremium["American put early-exercise premium"]:::proved
   blackScholesMarket["Black–Scholes is a market"]:::proved
   bsCall["The Black–Scholes price of a call in the Black–Scholes market"]:::proved
+  dcfValuation["Finite-horizon discounted cash-flow valuation"]:::proved
   empiricalCdfStrongLaw["Strong law for the empirical distribution function"]:::proved
   esConvexOrder["Expected shortfall respects convex order"]:::proved
   eulerAllocation["Euler allocation of Gaussian value at risk"]:::proved
@@ -357,6 +360,7 @@ graph TD
   fisslerZiegel["A strictly consistent score for value at risk and expected shortfall"]:::proved
   gaussianExpectedShortfall["Expected shortfall of a Gaussian loss"]:::proved
   glostenMilgromQuote["Glosten–Milgrom bid and ask quotes"]:::proved
+  gordonGrowthTransversality["Gordon–Shapiro valuation and transversality"]:::proved
   hestonBsMarketLimit["As vol-of-vol vanishes the Heston transform is a Black–Scholes price"]:::proved
   insuredMarket["The insured market and its Esscher pricing measure"]:::proved
   itoFormula2d["Two-process Itô formula"]:::proved
@@ -379,6 +383,7 @@ graph TD
   liquidationFirstPassage["Liquidation before maturity as first passage"]:::proved
   quotesMarketRealisation["Arbitrage-free call quotes are the prices of a market"]:::proved
   sviMarketRealisation["A butterfly-free SVI slice is a market"]:::proved
+  valuationEquivalence["Termwise equivalence of subjective and risk-neutral valuation"]:::proved
   americanPutBoundaryContinuous["Continuity of the American put exercise boundary"]:::proved
   americanPutStockBoundaryCurvature["Strict convexity of the exercise boundary in stock units for a classical solution"]:::proved
   americanPutFreeBoundarySolution["The American put price solves the free-boundary problem"]:::proved
@@ -553,8 +558,7 @@ graph TD
   martingaleTransform --> continuousFtap
   compoundPoissonWald --> cramerLundbergClaims
   dcfFiniteContinuation --> dcfDeflatedTransversality
-  emm --> dcfFtapContinuation
-  dcfFiniteContinuation --> dcfFtapContinuation
+  emm --> dcfGainsEmm
   emm --> dmwMultiAsset
   martingaleTransform --> dmwMultiAsset
   expectedUtility --> entropicRiskCertaintyEquivalent
@@ -760,8 +764,10 @@ graph TD
   crrRiskNeutralProbability --> crrBsConvergence
   standardNormalCdf --> crrBsConvergence
   staticParity --> crrBsConvergence
-  emm --> dcfFtap
+  dcfGainsEmm --> dcfFtap
   dmwMultiAsset --> dcfFtap
+  dcfFiniteContinuation --> dcfFtapContinuation
+  dcfGainsEmm --> dcfFtapContinuation
   emm --> dmwFtap
   market --> dmwFtap
   pricingMeasure --> dmwFtap
@@ -1027,6 +1033,9 @@ graph TD
   standardNormalCdf --> bsCall
   girsanovBrownianCharacterisation --> bsCall
   physicalMeasurePricing --> bsCall
+  costOfCapital --> dcfValuation
+  dcfFiniteContinuation --> dcfValuation
+  dcfFtapContinuation --> dcfValuation
   glivenkoCantelli --> empiricalCdfStrongLaw
   convexOrder --> esConvexOrder
   expectedShortfall --> esConvexOrder
@@ -1293,6 +1302,8 @@ graph TD
   market --> glostenMilgromQuote
   pricingMeasure --> glostenMilgromQuote
   glostenMilgromPricingMeasure --> glostenMilgromQuote
+  dcfFiniteContinuation --> gordonGrowthTransversality
+  dcfValuation --> gordonGrowthTransversality
   blackScholesLaw --> hestonBsMarketLimit
   brownianMotion --> hestonBsMarketLimit
   brownianNaturalFiltration --> hestonBsMarketLimit
@@ -1465,6 +1476,9 @@ graph TD
   standardNormalCdf --> sviMarketRealisation
   smileNoArbitrage --> sviMarketRealisation
   sviTailCondition --> sviMarketRealisation
+  dcfGainsEmm --> valuationEquivalence
+  dcfValuation --> valuationEquivalence
+  gordonGrowthTransversality --> valuationEquivalence
   americanPutValue --> americanPutBoundaryContinuous
   brownianMotion --> americanPutBoundaryContinuous
   brownianNaturalFiltration --> americanPutBoundaryContinuous
@@ -1680,6 +1694,7 @@ graph TD
 | `def:convex-order` Convex order | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aconvex-order%22%20in%3Abody) |
 | `def:convex-risk-measure` Convex risk measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aconvex-risk-measure%22%20in%3Abody) |
 | `def:copula` Copula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acopula%22%20in%3Abody) |
+| `def:cost-of-capital` Conditional cost of capital | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acost-of-capital%22%20in%3Abody) |
 | `def:crr-risk-neutral-probability` Risk-neutral probability of the binomial tree | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acrr-risk-neutral-probability%22%20in%3Abody) |
 | `def:emm` Equivalent martingale measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aemm%22%20in%3Abody) |
 | `def:exp-moment-index` The two exponential-moment indices of a law in a scale | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aexp-moment-index%22%20in%3Abody) |
@@ -1774,7 +1789,7 @@ graph TD
 | `thm:continuous-ftap` An equivalent martingale measure excludes simple arbitrage in continuous time | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acontinuous-ftap%22%20in%3Abody) |
 | `thm:cramer-lundberg-claims` Cramér–Lundberg claims | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acramer-lundberg-claims%22%20in%3Abody) |
 | `thm:dcf-deflated-transversality` Fixed-measure DCF uniqueness under transversality | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-deflated-transversality%22%20in%3Abody) |
-| `thm:dcf-ftap-continuation` Discounted cash-flow valuation under a gains martingale measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-ftap-continuation%22%20in%3Abody) |
+| `thm:dcf-gains-emm` Discounted gains and the one-period pricing equation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-gains-emm%22%20in%3Abody) |
 | `thm:dmw-multi-asset` Dalang–Morton–Willinger for several assets | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Admw-multi-asset%22%20in%3Abody) |
 | `thm:entropic-risk-certainty-equivalent` Entropic risk is the certainty equivalent of exponential utility | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aentropic-risk-certainty-equivalent%22%20in%3Abody) |
 | `thm:expected-utility-axioms` Expected utility satisfies independence and continuity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aexpected-utility-axioms%22%20in%3Abody) |
@@ -1861,6 +1876,7 @@ graph TD
 | `thm:crr-bs-call-rate` An explicit inverse-step error bound for the CRR European call | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acrr-bs-call-rate%22%20in%3Abody) |
 | `thm:crr-bs-convergence` Cox–Ross–Rubinstein convergence to Black–Scholes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acrr-bs-convergence%22%20in%3Abody) |
 | `thm:dcf-ftap` Finite-horizon FTAP for discounted cash flow | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-ftap%22%20in%3Abody) |
+| `thm:dcf-ftap-continuation` Discounted cash-flow valuation under a gains martingale measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-ftap-continuation%22%20in%3Abody) |
 | `thm:dmw-ftap` Dalang–Morton–Willinger FTAP for one asset on a general space | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Admw-ftap%22%20in%3Abody) |
 | `thm:dupire-zero-rates` Dupire's formula at zero rates, from the conditional local variance | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adupire-zero-rates%22%20in%3Abody) |
 | `thm:esscher-premium-is-price` The Esscher premium is a price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aesscher-premium-is-price%22%20in%3Abody) |
@@ -1921,6 +1937,7 @@ graph TD
 | `thm:american-put-premium` American put early-exercise premium | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-premium%22%20in%3Abody) |
 | `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:bs-call` The Black–Scholes price of a call in the Black–Scholes market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-call%22%20in%3Abody) |
+| `thm:dcf-valuation` Finite-horizon discounted cash-flow valuation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-valuation%22%20in%3Abody) |
 | `thm:empirical-cdf-strong-law` Strong law for the empirical distribution function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aempirical-cdf-strong-law%22%20in%3Abody) |
 | `thm:es-convex-order` Expected shortfall respects convex order | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aes-convex-order%22%20in%3Abody) |
 | `thm:euler-allocation` Euler allocation of Gaussian value at risk | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aeuler-allocation%22%20in%3Abody) |
@@ -1963,6 +1980,7 @@ graph TD
 | `thm:fissler-ziegel` A strictly consistent score for value at risk and expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afissler-ziegel%22%20in%3Abody) |
 | `thm:gaussian-expected-shortfall` Expected shortfall of a Gaussian loss | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Agaussian-expected-shortfall%22%20in%3Abody) |
 | `thm:glosten-milgrom-quote` Glosten–Milgrom bid and ask quotes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aglosten-milgrom-quote%22%20in%3Abody) |
+| `thm:gordon-growth-transversality` Gordon–Shapiro valuation and transversality | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Agordon-growth-transversality%22%20in%3Abody) |
 | `thm:heston-bs-market-limit` As vol-of-vol vanishes the Heston transform is a Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aheston-bs-market-limit%22%20in%3Abody) |
 | `thm:insured-market` The insured market and its Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ainsured-market%22%20in%3Abody) |
 | `thm:ito-formula-2d` Two-process Itô formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aito-formula-2d%22%20in%3Abody) |
@@ -1985,6 +2003,7 @@ graph TD
 | `thm:liquidation-first-passage` Liquidation before maturity as first passage | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aliquidation-first-passage%22%20in%3Abody) |
 | `thm:quotes-market-realisation` Arbitrage-free call quotes are the prices of a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aquotes-market-realisation%22%20in%3Abody) |
 | `thm:svi-market-realisation` A butterfly-free SVI slice is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asvi-market-realisation%22%20in%3Abody) |
+| `thm:valuation-equivalence` Termwise equivalence of subjective and risk-neutral valuation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avaluation-equivalence%22%20in%3Abody) |
 | `thm:american-put-boundary-continuous` Continuity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-continuous%22%20in%3Abody) |
 | `thm:american-put-stock-boundary-curvature` Strict convexity of the exercise boundary in stock units for a classical solution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-stock-boundary-curvature%22%20in%3Abody) |
 | `thm:american-put-free-boundary-solution` The American put price solves the free-boundary problem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-free-boundary-solution%22%20in%3Abody) |

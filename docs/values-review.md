@@ -136,7 +136,9 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 Three source reviewers traced the discounted gains, fixed-measure uniqueness, and the
 constant-cost counterexample through the library. This integration uses the existing
 Dalang–Morton–Willinger theorem and separates finite-horizon measure existence from
-conditional continuation and transversality.
+conditional continuation and transversality. The blueprint now names cost of capital,
+finite DCF valuation, Gordon–Shapiro under transversality, and termwise valuation
+agreement. The bridge also covers a known and integrable payment at date zero.
 
 | Lenses | Work to carry forward |
 | --- | --- |
@@ -148,7 +150,8 @@ conditional continuation and transversality.
 ### Ranked backlog
 
 1. Connect bounded dividend-paying assets and conditional DCF to the existing FTAP. [done: DiscountedGains.lean and the DCF blueprint]
-2. Reuse the finite conditional valuation under deflation and share the product-law conditional expectation. [done: DeflatedTransversality.lean and FiniteProductPaths.lean]
+2. Reuse the single finite conditional valuation under deflation and share the product-law conditional expectation. [done: ContinuationValue.lean, DeflatedTransversality.lean and FiniteProductPaths.lean]
+3. Use the underlying process type and the canonical risk-neutral transversality predicate directly. [done: DCF modules and benchmark signatures]
 
 ## 2026-12-14 — corpus 1037, modules 1000 — DCF gains bridge and headline corpus
 

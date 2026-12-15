@@ -51,7 +51,7 @@ instance : IsProbabilityMeasure law := by
   infer_instance
 
 /-- Cash flows at the nodes; only dates one and two have payments. -/
-def cashFlow : Process (ℕ → Bool)
+def cashFlow : ℕ → (ℕ → Bool) → ℝ
   | 1, ω => if ω 0 then 120 else 80
   | 2, ω => (70 : ℝ) + (if ω 0 then 40 else 0) + (if ω 1 then 40 else 0)
   | _, _ => 0
@@ -100,7 +100,7 @@ private theorem cond_two_zero :
       cond_two_one)).trans hnode
 
 /-- The date-one firm value is a random variable, with two distinct node values. -/
-theorem value_one {V : Process (ℕ → Bool)}
+theorem value_one {V : ℕ → (ℕ → Bool) → ℝ}
     (h : ValuationInputs law flipFiltration cashFlow V rate 2)
     (ht : V 2 =ᵐ[law] 0) :
     V 1 =ᵐ[law] fun ω => if ω 0 then (1625 : ℝ) / 14 else 1125 / 14 := by
@@ -114,7 +114,7 @@ theorem value_one {V : Process (ℕ → Bool)}
   cases hb : ω 0 <;> norm_num [hb]
 
 /-- At date zero both future payments are discounted at the applicable costs of capital. -/
-theorem value_zero {V : Process (ℕ → Bool)}
+theorem value_zero {V : ℕ → (ℕ → Bool) → ℝ}
     (h : ValuationInputs law flipFiltration cashFlow V rate 2)
     (ht : V 2 =ᵐ[law] 0) :
     V 0 =ᵐ[law] fun _ => (13875 : ℝ) / 77 := by

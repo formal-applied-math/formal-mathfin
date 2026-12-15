@@ -45,17 +45,17 @@ open MeasureTheory Filter
 namespace MathFin.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω}
-  [IsProbabilityMeasure P] {F : Filtration ℕ m} {CF : Process Ω} {g : ℕ → ℝ}
+  [IsProbabilityMeasure P] {F : Filtration ℕ m} {CF : ℕ → Ω → ℝ} {g : ℕ → ℝ}
 
 /-- Deterministic conditional expected growth through date T. This multiplicative
 definition is meaningful even when the current cash flow is zero. -/
 def DeterministicCashFlowGrowth (P : Measure Ω) (F : Filtration ℕ m)
-    (CF : Process Ω) (g : ℕ → ℝ) (T : ℕ) : Prop :=
+    (CF : ℕ → Ω → ℝ) (g : ℕ → ℝ) (T : ℕ) : Prop :=
   ∀ i < T, P[CF (i+1) | F i] =ᵐ[P] (1 + g i) • CF i
 
 /-- Cash flow divided by the cumulative deterministic gross growth from date zero.
 The denominator uses the same finite-product convention as discountDenom. -/
-noncomputable def growthAdjustedCashFlow (CF : Process Ω) (g : ℕ → ℝ) : Process Ω :=
+noncomputable def growthAdjustedCashFlow (CF : ℕ → Ω → ℝ) (g : ℕ → ℝ) : ℕ → Ω → ℝ :=
   fun i => (discountDenom g 0 i)⁻¹ • CF i
 
 /-- Conditional expected cash flow at an arbitrary later date, derived by the

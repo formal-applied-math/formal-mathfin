@@ -40,28 +40,25 @@ open MeasureTheory Filter
 
 namespace MathFin.DCF
 
-/-- A real-valued process with a state of the world and a natural-number date. -/
-abbrev Process (Ω : Type*) := ℕ → Ω → ℝ
-
 variable {Ω : Type*} [m : MeasurableSpace Ω]
 
 /-- Definition 1.1. The next payment and ex-payment value form the investor's payoff.
 The ratio represents an economic return when the total payoff is integrable and
 the current value is nonzero. These conditions are supplied by `ValuationInputs`. -/
 noncomputable def costOfCapital (P : Measure Ω) (F : Filtration ℕ m)
-    (CF V : Process Ω) (t : ℕ) : Ω → ℝ :=
+    (CF V : ℕ → Ω → ℝ) (t : ℕ) : Ω → ℝ :=
   fun ω => (P[CF (t + 1) + V (t + 1) | F t]) ω / V t ω - 1
 
 /-- Assumption 1.2. At each preterminal date the conditional expected return
 agrees almost surely with the specified deterministic rate for that date. -/
 def DeterministicCostOfCapital (P : Measure Ω) (F : Filtration ℕ m)
-    (CF V : Process Ω) (k : ℕ → ℝ) (T : ℕ) : Prop :=
+    (CF V : ℕ → Ω → ℝ) (k : ℕ → ℝ) (T : ℕ) : Prop :=
   ∀ t < T, costOfCapital P F CF V t =ᵐ[P] fun _ => k t
 
 /-- Economic and analytic assumptions through date `T`. Cash payments start at
 date one. A terminal payoff condition, when needed, is a separate hypothesis. -/
 structure ValuationInputs (P : Measure Ω) [IsProbabilityMeasure P] (F : Filtration ℕ m)
-    (CF V : Process Ω) (k : ℕ → ℝ) (T : ℕ) : Prop where
+    (CF V : ℕ → Ω → ℝ) (k : ℕ → ℝ) (T : ℕ) : Prop where
   cash_integrable : ∀ i < T, Integrable (CF (i + 1)) P
   value_integrable : ∀ t ≤ T, Integrable (V t) P
   value_measurable : ∀ t ≤ T, Measurable[F t] (V t)
@@ -72,7 +69,7 @@ structure ValuationInputs (P : Measure Ω) [IsProbabilityMeasure P] (F : Filtrat
 /-- Given observable current value, the conditional expected return is a
 random variable measurable with respect to the same date's information. -/
 theorem costOfCapital_measurable (P : Measure Ω) (F : Filtration ℕ m)
-    (CF V : Process Ω) (t : ℕ) (hknown : Measurable[F t] (V t)) :
+    (CF V : ℕ → Ω → ℝ) (t : ℕ) (hknown : Measurable[F t] (V t)) :
     Measurable[F t] (costOfCapital P F CF V t) :=
   (stronglyMeasurable_condExp.measurable.div hknown).sub measurable_const
 
@@ -97,7 +94,7 @@ theorem grossValue_iff_discountedValue {g : ℝ} (hg : g ≠ 0) :
   change g * v ω = payoff ω ↔ v ω = payoff ω / g
   rw [eq_div_iff hg, mul_comm g]
 
-variable [IsProbabilityMeasure P] {F : Filtration ℕ m} {CF V : Process Ω}
+variable [IsProbabilityMeasure P] {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ}
   {k : ℕ → ℝ} {T t : ℕ}
 
 /-- The deterministic gross return times invested capital equals the conditional

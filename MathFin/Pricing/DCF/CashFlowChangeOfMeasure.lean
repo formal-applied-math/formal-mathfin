@@ -44,7 +44,7 @@ namespace MathFin.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω]
   {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
-  {F : Filtration ℕ m} {CF V : Process Ω} {A r k g : ℕ → ℝ} {t : ℕ}
+  {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {A r k g : ℕ → ℝ} {t : ℕ}
 
 /-- The conditional expected total payoff equals the conditional expected cash
 flow multiplied by one plus the deterministic next-date value multiplier. -/

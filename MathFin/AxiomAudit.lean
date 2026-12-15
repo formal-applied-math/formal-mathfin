@@ -4901,3 +4901,28 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.GarchEwma.garchForecast_valueAtRisk_tendsto
+
+/-- info: 'MathFin.DCF.costOfCapital' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.costOfCapital
+
+/-- info: 'MathFin.DCF.isEMM_discountedGains_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.isEMM_discountedGains_iff
+
+/-- info: 'MathFin.DCF.valuation_under_subjective_measure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.valuation_under_subjective_measure
+
+/-- info: 'MathFin.DCF.gordon_growth_iff_transversality' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.gordon_growth_iff_transversality
+
+/-- info: 'MathFin.DCF.valuation_equivalence_perpetual' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.valuation_equivalence_perpetual

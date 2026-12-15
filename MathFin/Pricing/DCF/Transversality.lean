@@ -67,12 +67,9 @@ theorem ae_tendsto_iff_of_equiv (h : IsEquivProbMeasure P Q)
 
 namespace DCF
 
-/-- Compatibility name; the definition belongs to general pricing theory. -/
-abbrev RiskNeutralTransversality := @MathFin.RiskNeutralTransversality
-
 /-- Global equivalence changes only the null sets, not the conditional expectation law. -/
 theorem riskNeutralTransversality_iff_ae_under_subjective
-    (h : IsEquivProbMeasure P Q) (F : Filtration ℕ m) (B V : Process Ω) :
+    (h : IsEquivProbMeasure P Q) (F : Filtration ℕ m) (B V : ℕ → Ω → ℝ) :
     RiskNeutralTransversality Q F B V ↔
       ∀ t : ℕ, ∀ᵐ ω ∂P, Tendsto (fun n =>
         (Q[(fun x => V (t + n) x / B (t + n) x) | F t]) ω) atTop (𝓝 0) := by
@@ -85,12 +82,12 @@ theorem riskNeutralTransversality_iff_ae_under_subjective
 /-- Almost sure convergence of the firm value divided by the money-market account.
 The account is intended to be strictly positive; this definition imposes only the
 limit, not integrability or convergence of expectations. -/
-def PathwiseDeflatedValueVanishes (Q : Measure Ω) (B V : Process Ω) : Prop :=
+def PathwiseDeflatedValueVanishes (Q : Measure Ω) (B V : ℕ → Ω → ℝ) : Prop :=
   ∀ᵐ ω ∂Q, Tendsto (fun n => V n ω / B n ω) atTop (𝓝 0)
 
 /-- The pathwise transversality condition is unchanged under global equivalence. -/
 theorem pathwiseDeflatedValueVanishes_iff_of_equiv (h : IsEquivProbMeasure P Q)
-    (B V : Process Ω) :
+    (B V : ℕ → Ω → ℝ) :
     PathwiseDeflatedValueVanishes P B V ↔ PathwiseDeflatedValueVanishes Q B V :=
   ae_tendsto_iff_of_equiv h (fun n ω => V n ω / B n ω) (fun _ => 0)
 
@@ -98,7 +95,7 @@ theorem pathwiseDeflatedValueVanishes_iff_of_equiv (h : IsEquivProbMeasure P Q)
 pathwise convergence to the subjective denominator. This is a separate hypothesis;
 measure equivalence by itself does not control discount denominators. -/
 theorem subjective_pathwise_of_riskNeutral
-    (h : IsEquivProbMeasure P Q) {B K V : Process Ω} {L : Ω → ℝ}
+    (h : IsEquivProbMeasure P Q) {B K V : ℕ → Ω → ℝ} {L : Ω → ℝ}
     (htrans : PathwiseDeflatedValueVanishes Q B V)
     (hB : ∀ᵐ ω ∂P, ∀ n, B n ω ≠ 0)
     (hK : ∀ᵐ ω ∂P, ∀ n, K n ω ≠ 0)
@@ -118,7 +115,7 @@ theorem subjective_pathwise_of_riskNeutral
 to convergence of the chronological partial sums to the current firm value, whenever
 the finite-cutoff valuation identities hold. -/
 theorem partialSums_tendsto_iff_continuation
-    (M : Measure Ω) (S R : Process Ω) (v : Ω → ℝ)
+    (M : Measure Ω) (S R : ℕ → Ω → ℝ) (v : Ω → ℝ)
     (hfinite : ∀ᵐ ω ∂M, ∀ n, v ω = S n ω + R n ω) :
     (∀ᵐ ω ∂M, Tendsto (fun n => S n ω) atTop (𝓝 (v ω))) ↔
       (∀ᵐ ω ∂M, Tendsto (fun n => R n ω) atTop (𝓝 0)) := by
@@ -223,7 +220,7 @@ gross rates and nonnegative firm values are required; no cash-flow growth
 assumption is needed. The real density Z represents dP/dQ. -/
 theorem subjective_transversality_of_bounded_density_nonnegative_risk_premium
     (h : IsEquivProbMeasure P Q) (F : Filtration ℕ m)
-    (r k V : Process Ω) {Z : Ω → ℝ} {M : ℝ}
+    (r k V : ℕ → Ω → ℝ) {Z : Ω → ℝ} {M : ℝ}
     (hZ : Measurable Z) (hZ0 : ∀ ω, 0 ≤ Z ω)
     (hZi : Integrable Z Q) (hZpos : ∀ᵐ ω ∂Q, 0 < Z ω)
     (hP : P = Q.withDensity (fun ω => ENNReal.ofReal (Z ω)))
@@ -239,8 +236,8 @@ theorem subjective_transversality_of_bounded_density_nonnegative_risk_premium
       (P[(fun x => V (t+n) x / discountDenom (fun j => k j x) 0 (t+n)) | F t]) ω)
       atTop (𝓝 0) := by
   intro t
-  let X : Process Ω := fun i ω => V i ω / discountDenom (fun j => r j ω) 0 i
-  let Y : Process Ω := fun i ω => V i ω / discountDenom (fun j => k j ω) 0 i
+  let X : ℕ → Ω → ℝ := fun i ω => V i ω / discountDenom (fun j => r j ω) 0 i
+  let Y : ℕ → Ω → ℝ := fun i ω => V i ω / discountDenom (fun j => k j ω) 0 i
   have hxy : ∀ᵐ ω ∂Q, ∀ i, 0 ≤ Y i ω ∧ Y i ω ≤ X i ω := by
     filter_upwards [hr, hrisk, hV] with ω hr hk hv
     have hb : ∀ i, 0 < discountDenom (fun j => r j ω) 0 i ∧
@@ -311,7 +308,7 @@ end BoundedDensity
 section DeterministicRates
 
 variable {M : Measure Ω} [IsProbabilityMeasure M]
-  {F : Filtration ℕ m} {CF V : Process Ω} {k : ℕ → ℝ} {t : ℕ}
+  {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {k : ℕ → ℝ} {t : ℕ}
 
 /-- Infinite-horizon valuation under any probability law with deterministic gross rates.
 Cutoffs are indexed by `t + n`. The conditional continuation limit is necessary and
@@ -339,7 +336,7 @@ its conditional expectation. The pricing recursion is imposed on the deflated va
 process; no deterministic-rate assumption is used. Interpreting `B` as a money-market
 account additionally requires positivity, which this identity does not assume. -/
 theorem infinite_deflated_valuation_iff_conditional_transversality
-    {B : Process Ω}
+    {B : ℕ → Ω → ℝ}
     (hCF : ∀ i, Integrable (fun ω => CF (i + 1) ω / B (i + 1) ω) M)
     (hV : ∀ i, Integrable (fun ω => V i ω / B i ω) M)
     (hknown : Measurable[F t] (fun ω => V t ω / B t ω))

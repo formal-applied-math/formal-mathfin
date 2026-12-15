@@ -66,8 +66,9 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 The DCF modules formalize discrete-time valuation before financing and firm income taxes.
 For deterministic gross rates, `DCF.discountedGains` defines the level `G_t` as discounted
-ex-payment value `V_t/B_t` plus the sum of `CF_s/B_s` over `1 ≤ s ≤ t`. The gain from holding
-one share across a date is `G_{t+1} − G_t`. Under an equivalent probability measure and the stated adaptedness
+ex-payment value `V_t/B_t` plus the sum of `CF_s/B_s` over `0 ≤ s ≤ t`. A zero initial
+payment gives the convention starting at date one. The gain from holding one share across
+a date is `G_{t+1} − G_t`. Under an equivalent probability measure and the stated adaptedness
 and integrability assumptions, `DCF.isEMM_discountedGains_iff` identifies the gains
 martingale condition with the one-period risk-neutral DCF equation. For bounded adapted
 cash flows and values, `DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies the

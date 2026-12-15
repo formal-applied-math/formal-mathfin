@@ -41,7 +41,7 @@ namespace MathFin.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω}
   [IsProbabilityMeasure P] {F : Filtration ℕ m}
-  {CF V : Process Ω} {g k : ℕ → ℝ} {T t : ℕ}
+  {CF V : ℕ → Ω → ℝ} {g k : ℕ → ℝ} {T t : ℕ}
 
 /-- The sum of cumulative growth factors divided by cumulative gross returns.
 It depends on the date and horizon but not on the state of the world. -/
