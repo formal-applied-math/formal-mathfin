@@ -59,14 +59,6 @@ area = "valuation/jumps"
 family = "jumps"
 
 [[node]]
-label = "thm:perpetual-american"
-title = "Perpetual American option"
-statement = "The perpetual American option in the Black–Scholes model has a closed-form value and an optimal exercise boundary at a constant level of the asset price."
-uses = ["thm:snell-envelope", "thm:bs-pde"]
-area = "valuation/american"
-family = "diffusions"
-
-[[node]]
 label = "thm:two-asset-option-formulas"
 title = "Stulz and Heynen–Kat two-asset formulas"
 statement = "For two correlated lognormal assets, the Stulz price of the call on the maximum and the Heynen–Kat price of the two-asset barrier option equal the discounted expected payoff, for every strike and every correlation."
@@ -511,7 +503,7 @@ title = "Complete mixability of uniform laws on convex bodies"
 statement = "Open (MF-OP-016, Wang 2015): whether the uniform law on a bounded convex body of ℝᵈ is n-completely mixable for every n ≥ d + 1."
 uses = ["def:complete-mixability", "thm:frechet-hoeffding"]
 ground = "Mathlib: Measure.map, cond"
-core = ["mf-simplex-complete-mixability", "mf-symmetric-complete-mixability"]
+core = ["mf-simplex-complete-mixability", "mf-symmetric-complete-mixability", "mf-parallelotope-complete-mixability", "mf-triangle-complete-mixability"]
 lean = "MathFinFrontier.uniform_convex_completelyMixable"
 area = "risk/aggregation"
 

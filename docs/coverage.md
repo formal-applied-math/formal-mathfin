@@ -62,6 +62,65 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The perpetual American put in closed form (2026-12-13)
+
+One `full` entry in `benchmarks/american_options.json`, `mf-perpetual-american-put`. The perpetual
+value `brownianPerpetualPut` is the supremum over all stopping times of the usual Brownian
+filtration, finite or not (`τ = ∞` earns nothing), of the expected discounted put payoff
+(`perpetualPutValue`); it equals the supremum over horizons of the finite-horizon value
+(`perpetualPutValue_eq_iSup`, by dominated convergence at `τ ∧ n`). For positive `K`, `S`, `r`, and `σ` with
+`0 ≤ q ≤ r` it equals `K − S` at or below `S* = K m/(1 + m)` and `(K − S*)(S/S*)^{−m}` above it, with
+`m` the positive root of `m² + (h + 1 − k)m − k = 0`, `k = 2r/σ²`, `h = 2q/σ²`
+(`brownianPerpetualPut_eq`). The upper bound is the existing stationary cap, which bounds the
+finite-horizon value at every horizon (`canonicalPrice_le_stationaryPutCap`); the lower bound
+exercises at the first time the price reaches `S*`, capped at the horizon, through optional
+sampling of the Wald exponential `e^{−rt}S_t^{−m}` (`firstContactBound_le_canonicalPrice`). Above
+`S*` the value is strictly above the payoff (`payoff_lt_brownianPerpetualPut`), so `S*` is the
+exercise boundary. The free-boundary conditions hold: smooth pasting `V'(S*) = −1`
+(`brownianPerpetualPut_hasDerivAt_boundary`), and above `S*` the value is smooth and solves
+`½σ²S²V'' + (r − q)SV' − rV = 0` (`brownianPerpetualPut_contDiffAt`, `brownianPerpetualPut_ode`),
+all derived from the closed form. The first time `τ*` the price is at or below `S*` is a
+stopping time with `E[e^{−rτ*}(K − S_τ*)⁺; τ* < ∞] = V(S)` (`brownianPerpetualPut_attained`): it is an optimal
+exercise time. Without dividends the value is a market price in the limit: the American put
+price of the Black–Scholes market at horizon `T`, under the Girsanov pricing measure of that
+horizon, tends to `V(S₀)` as `T → ∞` (`tendsto_americanPrice_market_brownianPerpetualPut`); no
+single pricing measure on the infinite horizon is constructed. `q > r` is not covered. See
+[`PerpetualPut.lean`](../MathFin/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean).
+
+### The uniform law on a triangle is completely mixable (2026-12-13)
+
+One `full` entry in `benchmarks/risk_measures.json`, `mf-triangle-complete-mixability`: the
+uniform law on a triangle is `n`-completely mixable for every `n ≥ 3`
+(`completelyMixable_triangle`), the triangle case of MF-OP-016; the problem itself stays open.
+`n = 3` is the simplex case and `n ≥ 6` follows by concatenation, so the new cases are `n = 4` and
+`n = 5`. They come from a general construction (`SelfSimilarMix.completelyMixable_of_hasScheme`):
+a bounded law that is the average of its images under contractions `y ↦ t c + r (±y)` is
+`n`-completely mixable once every sign pattern has a mixing scheme, weights on the cell choices
+with uniform coordinates under which the signed cell centres cancel. The iterated placements are
+couplings with exact marginals whose sum shrinks by `|r|` each round, and a Prokhorov limit has
+sum `0`. With its centroid at `0` the uniform law on a triangle is self-similar under the four
+midpoint homotheties (`TriangleMix.isSelfSimilar`), and integer tables on the sixteen two-level
+cells, `n + 1` for `n` points, are checked by the kernel (`decide +kernel`). Reported unrefereed
+results on the same problem (Grunspan: convex quadrilaterals; Boulden: centrally symmetric
+bodies) are recorded in the MF-OP-016 record, not checked here. See
+[`SelfSimilar.lean`](../MathFin/Risk/CompleteMixability/SelfSimilar.lean) and
+[`Triangle.lean`](../MathFin/Risk/CompleteMixability/Triangle.lean).
+
+### The uniform law on a parallelotope is completely mixable (2026-12-12)
+
+One `full` entry in `benchmarks/risk_measures.json`, `mf-parallelotope-complete-mixability`. Products
+and affine images keep complete mixability (`CompletelyMixable.pi`,
+`JointlyMixable.map_affineMap`), and an affine bijection carries a uniform law to the uniform law
+on the image (`map_affineEquiv_cond_addHaar`). With the uniform law on an interval this gives boxes
+(`completelyMixable_uniform_box`) and parallelotopes of `ℝᵈ` (`completelyMixable_parallelotope`):
+the uniform law on a parallelotope is `n`-completely mixable for every `n ≥ 2`. For `d ≥ 1` this
+proves the parallelotope case of MF-OP-016, odd `n` included. The result for a general convex body at
+`n = d + 1` remains open. The same lemmas now carry the symmetric and simplex cases: the general
+`JointlyMixable.map_affineMap` replaces the real-line `JointlyMixable.map_affine`, and
+`measurePreserving_cond_of_image_eq` replaces `measurePreserving_of_preimage_eq`; the symmetric
+case no longer asks for `C` to be measurable. See
+[`Parallelotope.lean`](../MathFin/Risk/CompleteMixability/Parallelotope.lean).
+
 ### The strong Markov property of Brownian motion (2026-12-12)
 
 Joint measurability of `X` when the sections are measurable and every path is continuous gives

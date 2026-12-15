@@ -928,6 +928,7 @@ public import MathFin.Models.Credit.DefaultTimeAccrual
 public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 public import MathFin.Models.BlackScholes.American.Stopping.Verification.PlanePartial
 public import MathFin.Models.BlackScholes.American.Stopping.Value.AEHorizonValue
+public import MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
 public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.AugmentedValue
 public import MathFin.Models.BlackScholes.American.Stopping.Localization.LocalPriceIto
 -- The American put exercise boundary tends to the strike at expiry
@@ -1048,8 +1049,11 @@ public import MathFin.Risk.Coherent
 public import MathFin.Risk.CompleteMixability
 public import MathFin.Risk.CompleteMixability.Average
 public import MathFin.Risk.CompleteMixability.LargeN
+public import MathFin.Risk.CompleteMixability.Parallelotope
 public import MathFin.Risk.CompleteMixability.Pairing
 public import MathFin.Risk.CompleteMixability.QuantileGrid
+public import MathFin.Risk.CompleteMixability.SelfSimilar
+public import MathFin.Risk.CompleteMixability.Triangle
 public import MathFin.Risk.CompleteMixability.UniformPiece
 public import MathFin.Risk.ConvexOrderSums
 -- The positions convention of the ADEH paper is the loss convention at L ↦ ρ(−L)
