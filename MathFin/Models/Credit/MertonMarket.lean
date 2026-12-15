@@ -101,8 +101,8 @@ theorem price_defaultableZCB_add_price_europeanCall {Ω : Type*} [mΩ : Measurab
   have h2 : Integrable (fun ω ↦ M.deflator T ω * max (M.asset () T ω - F) 0) Q :=
     hint (fun x ↦ max (x - F) 0) ((measurable_id.sub_const F).max measurable_const)
       (fun x _ ↦ le_max_right _ _) fun x hx ↦ max_le (sub_le_self _ hF) hx
-  simp only [Market.price, defaultableZCB, europeanCall, europeanCallPayoff, Contract.value_pay,
-    Payoff.eval, scenarioAt]
+  simp only [Market.price_contract, defaultableZCB, europeanCall, europeanCallPayoff,
+    Contract.value_pay, Payoff.eval, scenarioAt]
   rw [← integral_add h1 h2]
   refine integral_congr_ae (.of_forall fun ω ↦ ?_)
   beta_reduce
@@ -133,11 +133,9 @@ theorem price_defaultableZCB_constGirsanovMeasure {V₀ F m r σ : ℝ} {T H : �
     hσ.ne' hTH
   have hcall := price_europeanCall_constGirsanovMeasure hW hWmeas (m := m) (r := r) (K := F)
     hTH hV₀ hF hσ hT
-  have hac : constGirsanovMeasure hW hWmeas ((m - r) / σ) H ≪ μ :=
-    withDensity_absolutelyContinuous _ _
   have h0 : ∀ᵐ ω ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H),
       (market μ hWmeas V₀ m r σ).asset () 0 ω = V₀ :=
-    hac.ae_le (hW.eval_zero_ae_eq_zero.mono fun ω h ↦ by simp [market, pathAssets, h])
+    ae_asset_zero_eq hW hWmeas (withDensity_absolutelyContinuous _ _)
   have hsum := price_defaultableZCB_add_price_europeanCall (market μ hWmeas V₀ m r σ) hQ
     (n₀ := 1) (fun ω ↦ by simp [market]) (F := F)
     (fun ω ↦ (mul_pos hV₀ (Real.exp_pos _)).le) hF.le

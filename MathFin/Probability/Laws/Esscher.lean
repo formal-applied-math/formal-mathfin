@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Init
+public import MathFin.Probability.Gaussian.GaussianMoments
 public import Mathlib.Analysis.Analytic.IsolatedZeros
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.MeasureTheory.Measure.Tilted
@@ -38,7 +39,7 @@ The first three identify a tilted law by computing one function. Their users: th
 transform of the jump-diffusion log-return law (`jumpDiffusionIncrementLaw_tilted`) uses all three;
 the Gaussian increments of `isBrownianOn_of_expMartingale` are identified by
 `measure_eq_of_mgf_id_eq`. The Gaussian tilt gives the static Girsanov change of measure
-(`gaussianReal_withDensity_esscher`, its case `N(0, 1)`), the change of drift of a jump-diffusion
+(`gaussianReal_withDensity_exp`, its case `v = 1`), the change of drift of a jump-diffusion
 law (`jumpDiffusionIncrementLaw_absolutelyContinuous`), the no-jump tilt
 (`jumpDiffusionIncrementLaw_zero_tilted`) and Merton's tilted jumps (`mertonJump_tilted`).
 
@@ -55,6 +56,8 @@ law (`jumpDiffusionIncrementLaw_absolutelyContinuous`), the no-jump tilt
 * `ofReal_integral_exp_smul_tilted`: when `e^f` is `μ`-integrable, `(∫ e^f dμ)·μ.tilted f` is
   the measure with density `e^f` against `μ`.
 * `gaussianReal_tilted_const_mul`: tilting `N(m, v)` by `e^{θx}` gives `N(m + θ v, v)`.
+* `gaussianReal_withDensity_exp`: the same tilt with its normalizing constant written into the
+  density, `N(0, v)` weighted by `e^{θy − θ²v/2}` is `N(θv, v)`.
 
 ## References
 
@@ -195,5 +198,27 @@ lemma gaussianReal_tilted_const_mul (m : ℝ) (v : ℝ≥0) (θ : ℝ) :
   simp only [mgf_id_tilted_const_mul, mgf_id_gaussianReal, ← Real.exp_sub]
   congr 1
   ring
+
+/-- **The exponential tilt of a centred Gaussian.** `e^{θy − θ²v/2}` is the density of `N(θv, v)`
+with respect to `N(0, v)` (Mathlib's `Measure.tilted` with the exponential moment divided out,
+`gaussianReal_tilted_const_mul`); at `v = 1` it is the static Girsanov change of measure of the
+standard normal. -/
+lemma gaussianReal_withDensity_exp (v : ℝ≥0) (θ : ℝ) :
+    (gaussianReal 0 v).withDensity
+        (fun y ↦ ENNReal.ofReal (Real.exp (θ * y - θ ^ 2 * v / 2)))
+      = gaussianReal (θ * v) v := by
+  have hint : ∫ x, Real.exp (θ * x) ∂(gaussianReal 0 v) = Real.exp (v * θ ^ 2 / 2) := by
+    rw [integral_exp_mul_gaussianReal, zero_mul, zero_add]
+  calc (gaussianReal 0 v).withDensity
+        (fun y ↦ ENNReal.ofReal (Real.exp (θ * y - θ ^ 2 * v / 2)))
+      = (gaussianReal 0 v).tilted (θ * ·) := by
+        rw [Measure.tilted]
+        refine withDensity_congr_ae (Filter.Eventually.of_forall fun y ↦ ?_)
+        beta_reduce
+        rw [hint, ← Real.exp_sub]
+        congr 2
+        ring
+    _ = gaussianReal (0 + θ * v) v := gaussianReal_tilted_const_mul 0 v θ
+    _ = gaussianReal (θ * v) v := by rw [zero_add]
 
 end MathFin

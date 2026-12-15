@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
+public import MathFin.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessL2Inf
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
@@ -46,6 +47,8 @@ infinite-horizon process `itoProcessL2Inf` (`ItoIntegralProcessL2Inf`) composed 
 * `itoProcessCLM_apply` — it is the infinite-horizon process of the integrand extended by zero.
 * `itoProcessCLM_aeStronglyMeasurable`, `itoIntegralProcessGen_isMartingale` — its two
   corollaries: a.e.-adaptedness and the martingale property.
+* `itoProcess`, `itoProcess_isMartingale` — an adapted representative at each time, and the
+  bundled `Martingale` (Mathlib's sense) it forms.
 * `itoProcessCLM_norm_le` — the contraction `‖(φ●B)_t‖ ≤ ‖φ‖`.
 * `itoProcessCLM_terminal_eq`, `itoProcessCLM_norm_terminal` — at the horizon the process is
   the terminal integral, so the contraction is the Itô isometry.
@@ -141,6 +144,30 @@ theorem itoIntegralProcessGen_isMartingale (T : ℝ≥0) (hBmeas : ∀ u, Measur
   FilteredIto.CommonProcessGeneral.itoIntegralProcessGen_isMartingale
     (hB.isFilteredPreBrownian hBmeas) T hBmeas φ hij
 
+/-- **The Itô integral process as an adapted process** (natural filtration): at each time an
+`𝓕ᴮ_t`-strongly measurable representative of `itoProcessCLM t φ`, the object that
+`itoProcess_isMartingale` bundles as a `Martingale`. -/
+noncomputable abbrev itoProcess (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (t : ℝ≥0) : Ω → ℝ :=
+  FilteredIto.CommonProcessGeneral.itoProcess (hB.isFilteredPreBrownian hBmeas) T hBmeas φ t
+
+/-- `itoProcess` represents the `L²` class `itoProcessCLM` at every time. -/
+theorem itoProcess_ae_eq (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (t : ℝ≥0) :
+    itoProcess hB T hBmeas φ t =ᵐ[μ] (itoProcessCLM hB T t hBmeas φ : Ω → ℝ) :=
+  FilteredIto.CommonProcessGeneral.itoProcess_ae_eq (hB.isFilteredPreBrownian hBmeas) T hBmeas φ t
+
+/-- **The general Itô integral is a `Martingale`** for the natural Brownian filtration, in
+Mathlib's bundled sense (strongly adapted, `μ[M_j | 𝓕_i] = M_i`), for every predictable `L²`
+integrand `φ` on `[0,T]`, at all times `t ∈ ℝ≥0`. It is the object a "the gains process is a
+martingale" statement is made on: `Pricing.MarketCompleteness` feeds it to
+`pricesGainsAtZero_of_gains_martingale`. -/
+theorem itoProcess_isMartingale (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+    Martingale (itoProcess hB T hBmeas φ) (natFiltration hBmeas) μ :=
+  FilteredIto.CommonProcessGeneral.itoProcess_martingale (hB.isFilteredPreBrownian hBmeas)
+    T hBmeas φ
+
 /-- **The Itô-isometry contraction.** `‖(φ●B)_t‖ ≤ ‖φ‖`. -/
 theorem itoProcessCLM_norm_le (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
@@ -176,39 +203,6 @@ theorem itoIntegralProcessGen_l2_continuous (T : ℝ≥0) (hBmeas : ∀ u, Measu
     Continuous (fun t ↦ itoProcessCLM hB T t hBmeas φ) :=
   FilteredIto.CommonProcessGeneral.itoIntegralProcessGen_l2_continuous
     (hB.isFilteredPreBrownian hBmeas) T hBmeas φ
-
-omit hB [IsProbabilityMeasure μ] in
-/-- **A `timeMeasure` integral over `(0, T]` is an interval integral over `[0, T]`.** For every
-`g : ℝ≥0 → ℝ`, `∫ s in Ioc 0 T, g s ∂timeMeasure = ∫ x in 0..T, g x.toNNReal`. Since
-`timeMeasure = Measure.comap ((↑) : ℝ≥0 → ℝ) volume`, this is a change of variables along the
-coercion (`MeasurableEmbedding.restrict_comap`, `.map_comap`, `.integral_map`) followed by
-`intervalIntegral.integral_of_le`, so it needs no measurability or integrability hypothesis. -/
-theorem timeMeasure_Ioc_eq_interval {g : ℝ≥0 → ℝ} (T : ℝ≥0) :
-    ∫ s in Set.Ioc 0 T, g s ∂timeMeasure = ∫ x in (0)..(T : ℝ), g (Real.toNNReal x) := by
-  have himg : ((↑) : ℝ≥0 → ℝ) '' Set.Ioc 0 T = Set.Ioc 0 (T : ℝ) := by
-    ext x
-    simp only [Set.mem_image, Set.mem_Ioc]
-    constructor
-    · rintro ⟨y, ⟨hy1, hy2⟩, rfl⟩
-      exact ⟨mod_cast hy1, mod_cast hy2⟩
-    · rintro ⟨hx1, hx2⟩
-      have hy : (Real.toNNReal x : ℝ) = x := Real.coe_toNNReal x hx1.le
-      exact ⟨Real.toNNReal x, ⟨Real.toNNReal_pos.2 hx1, NNReal.coe_le_coe.1 (hy.trans_le hx2)⟩, hy⟩
-  have hmap : Measure.map ((↑) : ℝ≥0 → ℝ) (timeMeasure.restrict (Set.Ioc 0 T))
-      = volume.restrict (((↑) : ℝ≥0 → ℝ) '' Set.Ioc 0 T) := by
-    rw [timeMeasure, MeasurableEmbedding.restrict_comap measurableEmbedding_nnrealCoe,
-      MeasurableEmbedding.map_comap measurableEmbedding_nnrealCoe,
-      Measure.restrict_restrict measurableEmbedding_nnrealCoe.measurableSet_range,
-      Set.inter_eq_right.2 (Set.image_subset_range _ _)]
-  calc ∫ s in Set.Ioc 0 T, g s ∂timeMeasure
-      = ∫ x, g (Real.toNNReal x) ∂(timeMeasure.restrict (Set.Ioc 0 T)) :=
-        integral_congr_ae (.of_forall fun x ↦ by simp only [Real.toNNReal_coe])
-    _ = ∫ y, g (Real.toNNReal y) ∂(Measure.map ((↑) : ℝ≥0 → ℝ)
-          (timeMeasure.restrict (Set.Ioc 0 T))) :=
-        (measurableEmbedding_nnrealCoe.integral_map fun y : ℝ ↦ g (Real.toNNReal y)).symm
-    _ = ∫ x in Set.Ioc 0 (T : ℝ), g (Real.toNNReal x) := by rw [hmap, himg]
-    _ = ∫ x in (0)..(T : ℝ), g (Real.toNNReal x) :=
-        (intervalIntegral.integral_of_le (NNReal.coe_nonneg T)).symm
 
 end ItoIntegralProcessGeneral
 end MathFin

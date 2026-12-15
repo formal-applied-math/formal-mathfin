@@ -755,7 +755,7 @@ theorem price_twoAssetMarket (P Q : Measure (ℕ → Bool × Bool)) (S₀ u d : 
       = c.value Q (fun t _ ↦ Real.exp (-(r * (t / h))))
           (fun i t ω ↦ if i = 0 then twoSpot1 S₀ u d ⌊(t : ℝ) / h⌋₊ ω
             else twoSpot2 S₀ u d ⌊(t : ℝ) / h⌋₊ ω) := by
-  simp only [Market.price, Contract.value]
+  simp only [Market.price_contract, Contract.value_eq_integral]
   refine integral_congr_ae (.of_forall fun ω ↦ c.pathPV_congr hc (fun t ht ↦ ?_)
     fun ⟨i, t⟩ _ ↦ by
       by_cases hi : i = 0 <;>

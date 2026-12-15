@@ -772,6 +772,7 @@ proof uses. Click one.</p>
 <button type="button" data-layer="open" aria-pressed="false" title="open problems of the field">Open problems</button>
 <button type="button" data-layer="leaves" aria-pressed="false" title="the corpus entries, hung on the result their proof rests on">Corpus</button>
 <button type="button" data-layer="gaps" aria-pressed="false" title="bridges stated and not yet proved">Gaps</button>
+{'<button type="button" data-layer="problems" aria-pressed="false" title="the catalogue of research problems, each on its node">Problems</button>' if data.get("problems") else ""}
 {'<button type="button" data-layer="literature" aria-pressed="false" title="the published field, cell by cell">Literature</button>' if data.get("literature") else ""}
 <button type="button" id="t-grow">Grow it again</button>
 <span class="t-zoom"><button type="button" id="t-zin" aria-label="Zoom in">+</button><button type="button" id="t-zout" aria-label="Zoom out">−</button></span>

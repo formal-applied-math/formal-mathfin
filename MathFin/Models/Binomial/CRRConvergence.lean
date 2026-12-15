@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.Model
+public import MathFin.Models.Binomial.CRRCalibration
 public import Mathlib.Algebra.Ring.IsFormallyReal
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -14,57 +14,23 @@ public import Mathlib.Topology.Algebra.Module.ModuleTopology
 /-!
 # Cox-Ross-Rubinstein convergence to Black-Scholes
 
-We formalize the **CRR parameterization** of the binomial tree:
-with `Δt = T/n`, `u_n = e^{σ √Δt}`, `d_n = e^{-σ √Δt}`,
-the n-step risk-neutral up-probability is
+The CRR parameterization is defined in `CRRCalibration.lean`. With step size `Δt = T/n`,
+up- and down-factors `u = exp(σ √Δt)` and `d = exp(-σ √Δt)`, the risk-neutral
+up-probability is `p_n = (exp(r Δt) − d) / (u − d)`. Exponential difference quotients
+give its limit as the step size tends to zero and hence the limiting log-return variance.
+The finite-step estimate also bounds the variance error at individual tree sizes.
 
-    `p_n = (e^{r Δt} − d_n) / (u_n − d_n).`
-
-This file proves:
-1. **One-step risk-neutral martingale identity** (exact, algebraic):
-   `p_n · u_n + (1 − p_n) · d_n = e^{r Δt}`.
-2. **Exponential-difference-quotient limits** at 0 used throughout the proof:
-   * `(e^{c x} − 1) / x → c` as `x → 0` (first-order Taylor of exp at 0).
-   * `(e^{c h²} − 1) / h² → c` (composition with `h ↦ h²`).
-   * `(e^{σ h} − e^{-σ h}) / h → 2σ` (sinh-derivative at 0).
-3. **CRR probability limit**: `p_n → 1/2` as `n → ∞`. This implies
-   `4 p_n (1 − p_n) → 1`, which gives the variance limit
-   `n · σ² Δt · 4 p_n (1 − p_n) → σ² T`.
-4. **`p_n` is a probability at every `n`** (`crrProb_mem_Icc`), given no-arbitrage at each
-   `n ≥ 1` — which `binomialNoArb_crr` supplies when `|r| √T < σ`.
-
-## Scope
-
-The **full pricing convergence**
-
-    `binomialPrice (u_n) (d_n) (rΔt) (max(· − K, 0)) n S_0  →  bs_call_price`
-
-is **proved** in `Models/Binomial/CRRCharFun.lean` (`binomialPrice_call_tendsto_bs`):
-a characteristic-function + Lévy-continuity route gives convergence in
-distribution, and a put-call-parity argument sidesteps the triangular-array
-CLT and the uniform-integrability/Vitali step entirely (the put payoff is
-bounded, so weak convergence applies directly; parity lifts it to the call).
-
-What this file provides is the **classical analytic CRR↔BS correspondence**
-on the mean and variance of one log-return increment — the substantive
-textbook computations feeding that limit.
-
-## Main definitions
-
-* `crrStep`: the step size `Δt = T / n`.
-* `crrUp`, `crrDown`: the up- and down-factors `exp(±σ √(T/n))`.
-* `crrPerStepRate`: the per-step rate `r · T / n`.
-* `crrProb`: the CRR risk-neutral up-probability `(e^{rΔt} − d_n) / (u_n − d_n)`, an abbreviation
-  of `crrUpProb` at the CRR factors and per-step rate.
+For convergence of the call price, see `binomialPrice_call_tendsto_bs` in `CRRCharFun.lean`.
 
 ## Main results
 
 * `binomialNoArb_crr`: if `|r| · √T < σ` and `T > 0`, the CRR parameters satisfy
   `BinomialNoArb` for every `n > 0`.
-* `crrProb_mem_Icc`: given no-arbitrage at every step `n > 0`, `crrProb r σ T n ∈ [0, 1]` for
-  every `n`.
-* `crrProb_tendsto_half`: for `σ, T > 0`, `crrProb r σ T n → 1/2`.
-* `crr_variance_limit`: for `σ, T > 0`, `4 σ² T · p_n (1 − p_n) → σ² T`.
+* `crrProb_mem_Icc`: given no arbitrage at every positive step count, `p_n ∈ [0, 1]` for all `n`.
+* `crrProb_tendsto_half`: for positive volatility and maturity, `p_n → 1/2`.
+* `crr_variance_error_le`: from the calibration cutoff, the error in the row variance
+  `4 σ² T p_n (1 − p_n)` is bounded by an explicit constant divided by `n`.
+* `crr_variance_limit`: this row variance tends to `σ² T`.
 
 ## References
 
@@ -84,25 +50,6 @@ namespace MathFin
 
 open Filter
 open scoped Topology
-
-/-! ### CRR parameterization -/
-
-/-- CRR step size: `Δt = T / n`. -/
-noncomputable def crrStep (T : ℝ) (n : ℕ) : ℝ := T / n
-
-/-- CRR up-factor: `u_n = exp(σ √(T/n))`. -/
-noncomputable def crrUp (σ T : ℝ) (n : ℕ) : ℝ := Real.exp (σ * Real.sqrt (crrStep T n))
-
-/-- CRR down-factor: `d_n = exp(-σ √(T/n))`. -/
-noncomputable def crrDown (σ T : ℝ) (n : ℕ) : ℝ := Real.exp (-(σ * Real.sqrt (crrStep T n)))
-
-/-- CRR per-step continuously-compounded rate: `r · Δt = r T / n`. -/
-noncomputable def crrPerStepRate (r T : ℝ) (n : ℕ) : ℝ := r * crrStep T n
-
-/-- CRR risk-neutral up-probability: the one-period `crrUpProb` of the CRR factors and per-step
-rate. -/
-noncomputable abbrev crrProb (r σ T : ℝ) (n : ℕ) : ℝ :=
-  crrUpProb (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)
 
 /-! ### Positivity and basic facts -/
 
@@ -371,6 +318,28 @@ theorem crrProb_tendsto_half {σ T r : ℝ} (hσ : 0 < σ) (hT : 0 < T) :
   rw [h_sqrt_sq]
 
 /-! ### Variance limit -/
+
+/-- The variance of the CRR row differs from the limiting variance by at most the
+displayed inverse-step bound from the calibration cutoff onward. -/
+theorem crr_variance_error_le {r σ T : ℝ} {n : ℕ} (hσ : 0 < σ) (hT : 0 < T)
+    (hn : crrCalibrationCutoff r σ T ≤ n) :
+    |σ ^ 2 * T - 4 * σ ^ 2 * T * crrProb r σ T n * (1 - crrProb r σ T n)| ≤
+      crrCalibrationScale r σ ^ 2 * (σ ^ 2 * T) ^ 2 / n := by
+  let p := crrProb r σ T n
+  have h := crr_calibration hσ hT hn
+  have hnR : (0 : ℝ) < n := Nat.cast_pos.mpr h.steps_pos
+  have hp : 0 ≤ (n : ℝ) * p * (1 - p) :=
+    mul_nonneg (mul_nonneg hnR.le (by dsimp [p]; linarith only [h.prob_lower]))
+      (by dsimp [p]; linarith only [h.prob_upper])
+  have hv : (2 * (σ * Real.sqrt (crrStep T n)) * Real.sqrt ((n : ℝ) * p * (1 - p))) ^ 2 =
+      4 * σ ^ 2 * T * p * (1 - p) := by
+    rw [mul_pow, Real.sq_sqrt hp, mul_pow, mul_pow, crrStep,
+      Real.sq_sqrt (div_nonneg hT.le hnR.le)]
+    field_simp
+    ring
+  change |σ ^ 2 * T - 4 * σ ^ 2 * T * p * (1 - p)| ≤ _
+  rw [← hv, abs_of_nonneg h.variance_deficit_nonneg]
+  exact h.variance_deficit_le
 
 /-- **Variance limit**: `n · σ² · (T/n) · 4 p_n (1 − p_n) → σ² T` as `n → ∞`.
 

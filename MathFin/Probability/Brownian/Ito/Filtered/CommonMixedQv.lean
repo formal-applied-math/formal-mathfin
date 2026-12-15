@@ -22,9 +22,9 @@ of actual partition sums, obtained by polarization with a unit Brownian rotation
 
 ## Main results
 
-* `IndependentPair.memLp_weightedCrossSum`
+* `IsBrownianFamily.memLp_weightedCrossSum`
 * `weightedCrossSum_correlated`
-* `IndependentPair.correlated_crossVariation_L2`
+* `IsBrownianFamily.correlated_crossVariation_L2`
 
 ## References
 
@@ -87,7 +87,7 @@ theorem weightedCrossSum_rotation (B Z w : ℝ≥0 → Ω → ℝ) (T : ℝ≥0)
   dsimp [linearNoise]
   ring
 
-theorem IndependentPair.weighted_crossVariation_L2 (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.weighted_crossVariation_L2 (h : IsBrownianFamily ![B, Z] ℱ μ)
     {w : ℝ≥0 → Ω → ℝ} (hw : ∀ t, Measurable[ℱ t] (w t))
     {C : ℝ} (hC : 0 ≤ C) (hbdd : ∀ t ω, |w t ω| ≤ C) (T : ℝ≥0)
     (hcont : ∀ᵐ ω ∂μ, ContinuousOn (fun t => w t ω) (Set.Icc 0 T)) :
@@ -144,7 +144,7 @@ theorem IndependentPair.weighted_crossVariation_L2 (h : IndependentPair ℱ B Z 
         integral_add (hir n) (hib n)]
 
 omit [IsProbabilityMeasure μ] in
-theorem IndependentPair.memLp_weightedCrossSum (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.memLp_weightedCrossSum (h : IsBrownianFamily ![B, Z] ℱ μ)
     {w : ℝ≥0 → Ω → ℝ} (hw : ∀ t, Measurable[ℱ t] (w t))
     {C : ℝ} (hC : 0 ≤ C) (hbdd : ∀ t ω, |w t ω| ≤ C) (T : ℝ≥0) (n : ℕ) :
     MemLp (weightedCrossSum B Z w T n) 2 μ := by
@@ -175,7 +175,7 @@ theorem weightedCrossSum_correlated (ρ : ℝ) (B Z w : ℝ≥0 → Ω → ℝ)
 For |rho|<=1 the separate `correlated_brownian` theorem certifies that W is
 Brownian on the supplied filtration. This algebraic limit also holds outside
 that range, where the same linear combination need not be standard Brownian. -/
-theorem IndependentPair.correlated_crossVariation_L2 (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.correlated_crossVariation_L2 (h : IsBrownianFamily ![B, Z] ℱ μ)
     (ρ : ℝ) {w : ℝ≥0 → Ω → ℝ} (hw : ∀ t, Measurable[ℱ t] (w t))
     {C : ℝ} (hC : 0 ≤ C) (hbdd : ∀ t ω, |w t ω| ≤ C) (T : ℝ≥0)
     (hcont : ∀ᵐ ω ∂μ, ContinuousOn (fun t => w t ω) (Set.Icc 0 T)) :

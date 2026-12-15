@@ -184,7 +184,7 @@ of the unit payment with the stochastic deflator `N₀/N_T = exp(−∫₀ᵀ r)
 theorem price_pay_vasicekMarket (T : ℝ≥0) :
     (vasicekMarket hB hBm r₀ θ σ hκ T).price μ (zeroCouponBond T)
       = vasicekBondFormula θ σ κ T r₀ := by
-  rw [← vasicekBondPrice_affine hB r₀ θ σ hκ T, Market.price, Contract.value_pay]
+  rw [← vasicekBondPrice_affine hB r₀ θ σ hκ T, Market.price_contract, Contract.value_pay]
   refine integral_congr_ae ?_
   filter_upwards [vasicekBankAccount_ae_eq hB hBm r₀ θ σ hκ 0,
     vasicekBankAccount_ae_eq hB hBm r₀ θ σ hκ T,

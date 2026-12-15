@@ -45,6 +45,12 @@ admissible regime `0 ≤ q ≤ r`.
   boundary at the normalized time of `T` gives strictly positive curvature of the stock
   boundary at `T` (for `0 < E`, `0 < σ`, `T < expiry`).
 
+## References
+
+* [Friedman, *Parabolic variational inequalities in one space dimension and smoothness of the
+  free boundary*][Friedman1975]: smoothness of the free boundary of a one-dimensional parabolic
+  variational inequality, the kind of regularity this contract assumes
+
 ## Tags
 
 dividend-paying put, classical solution, zero-dividend case, boundary curvature claim,

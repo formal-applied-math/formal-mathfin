@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Init
-public import MathFin.Probability.Laws.ConvexOrder
+public import MathFin.Probability.Analysis.CallPayoff
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.Ring.RingNF
@@ -16,8 +16,8 @@ public import Mathlib.Analysis.Convex.Function
 # Call payoffs in the strike
 
 The call payoff `K ↦ max(S − K, 0)`, as a function of the strike, is convex
-(`convexOn_call_payoff`, proved with convex order in `Probability/Laws/ConvexOrder.lean`) and
-antitone. These are
+(`convexOn_call_payoff`) and antitone (`antitone_call_payoff`), both in
+`Probability/Analysis/CallPayoff.lean`. These are
 facts about the payoff, before any model: the static no-arbitrage relations of option prices
 (convexity in the strike, butterflies, the implied density) are these facts carried to prices by
 the pricing functional (`Pricing/ConvexPricingFunctional.lean`, and under an arbitrary law
@@ -30,7 +30,6 @@ short call at `K₂` (`Contracts/Instruments/Options.lean` builds it that way).
 
 ## Main results
 
-* `antitone_call_payoff`: `K ↦ max(S − K, 0)` is antitone.
 * `cappedCall_eq_bull_spread`: the capped call is the bull-call spread.
 * `butterfly_payoff_nonneg`: `0 ≤ max (S - K₁) 0 - 2 * max (S - (K₁ + K₃) / 2) 0 + max (S - K₃) 0`,
   the convex face of the call payoff.
@@ -49,14 +48,6 @@ replication, MSC 91G20, JEL G13
 @[expose] public section
 
 namespace MathFin
-
-/-- **Call payoff is antitone in the strike**: higher strikes pay less.
-
-Equivalent to monotonicity of `max(·, 0)` composed with `K ↦ S − K` (which
-is itself antitone). The single-line consequence of monotonicity of `max`. -/
-lemma antitone_call_payoff (S : ℝ) :
-    Antitone (fun K : ℝ ↦ max (S - K) 0) :=
-  fun _ _ h ↦ max_le_max (by linarith) le_rfl
 
 /-- **Capped call as a bull call spread**: for `K₁ ≤ K₂`,
 `min(max(S − K₁, 0), K₂ − K₁) = max(S − K₁, 0) − max(S − K₂, 0)`. -/

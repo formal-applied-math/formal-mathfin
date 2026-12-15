@@ -58,9 +58,9 @@ the finite-pool Bernoulli mixture behind it is not modelled.
 
 * [O. Vasicek, *Loan portfolio value*][Vasicek2002], the portfolio market value
   section. Consulted through a secondary source's transcription: the primary text was
-  not opened, its printed risk-premium adjustment of the trigger is not transcribed, and
-  the loss family is re-derived here from the one-factor profile of
-  `Risk/Credit/BernoulliMixture.lean`.
+  not opened and its printed risk-premium adjustment of the trigger is not transcribed;
+  the horizon law is the library's Vasicek loss distribution `measureReal_oneFactorPD_le`
+  of `Risk/Credit/VasicekIRB.lean` at the horizon correlation, not a transcription.
 * [J.P. Morgan, *CreditMetrics Technical Document*][CreditMetrics1997], ch. 6 (the
   rating-bucket reading of the migration trigger)
 
@@ -102,48 +102,12 @@ lemma horizonCorrelation_lt_one (hρ1 : ρ < 1) (hH : 0 ≤ H) (hHT : H ≤ T) (
 
 /-! ### The law of the horizon migration loss -/
 
-/-- The law of the conditional default probability of the one-factor model: for a standard
-normal factor, `ρ' ∈ (0, 1)` and `u ∈ (0, 1)`,
-`P[p(F) ≤ u] = Φ((√(1−ρ')·Φ⁻¹(u) − Φ⁻¹(π))/√ρ')`. -/
-private lemma measureReal_oneFactorPD_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {P : Measure Ω} {π ρ' u : ℝ} {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P)
-    (hρ' : ρ' ∈ Ioo 0 1) (hu : u ∈ Ioo 0 1) :
-    P.real {ω | oneFactorPD π ρ' (F ω) ≤ u} =
-      Phi ((√(1 - ρ') * PhiInv u - PhiInv π) / √ρ') := by
-  have hG : HasLaw (fun ω ↦ -F ω) (gaussianReal 0 1) P := by
-    have h := gaussianReal_neg hF
-    rw [neg_zero] at h
-    exact h
-  have hp : 0 < √(1 - ρ') := Real.sqrt_pos.2 (sub_pos.2 hρ'.2)
-  have hsq : 0 < √ρ' := Real.sqrt_pos.2 hρ'.1
-  have hPhi : ∀ y w : ℝ, w ∈ Ioo 0 1 → (Phi y ≤ w ↔ y ≤ PhiInv w) := by
-    intro y w hw
-    constructor
-    · intro h
-      have h1 : Phi y ≤ Phi (PhiInv w) := by rwa [← Phi_PhiInv hw] at h
-      exact strictMono_Phi.le_iff_le.1 h1
-    · intro h
-      have h1 : Phi y ≤ Phi (PhiInv w) := strictMono_Phi.le_iff_le.2 h
-      rwa [Phi_PhiInv hw] at h1
-  have hev : {ω | oneFactorPD π ρ' (F ω) ≤ u} =
-      {ω | -F ω ≤ (√(1 - ρ') * PhiInv u - PhiInv π) / √ρ'} := by
-    ext ω
-    have key : oneFactorPD π ρ' (F ω) ≤ u ↔
-        -F ω ≤ (√(1 - ρ') * PhiInv u - PhiInv π) / √ρ' := by
-      rw [oneFactorPD, hPhi _ u hu, div_le_iff₀ hp, le_div_iff₀ hsq]
-      constructor <;> intro h <;>
-        linarith [mul_comm (√ρ') (F ω), mul_comm (PhiInv u) (√(1 - ρ'))]
-    simpa only [mem_ofPred_eq] using key
-  rw [hev, hG.measureReal_eq
-    (p := (· ≤ (√(1 - ρ') * PhiInv u - PhiInv π) / √ρ')) measurableSet_Iic,
-    ← cdf_gaussianReal_zero_one, cdf_eq_real]
-  rfl
-
 omit [IsProbabilityMeasure P] in
 /-- **The law of the horizon migration loss**: with the horizon correlation
 `ρ' = ρ·H/T ∈ (0, 1)` and level `x ∈ (0, a)`,
-`P[a·p(F) ≤ x] = Φ((√(1−ρ')·Φ⁻¹(x/a) − Φ⁻¹(π))/√ρ')`, the Vasicek loss-distribution
-family evaluated at the scaled level `x/a`. -/
+`P[a·p(F) ≤ x] = Φ((√(1−ρ')·Φ⁻¹(x/a) − Φ⁻¹(π))/√ρ')`: the library's Vasicek loss
+distribution `measureReal_oneFactorPD_le` at the correlation `ρ'` and the scaled level
+`x/a`. -/
 theorem measureReal_migrationLoss_le {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P)
     (hρ' : horizonCorrelation ρ H T ∈ Ioo 0 1) (hx : x ∈ Ioo 0 a) :
     P.real {ω | a * oneFactorPD π (horizonCorrelation ρ H T) (F ω) ≤ x} =
@@ -163,7 +127,8 @@ theorem measureReal_migrationLoss_le {F : Ω → ℝ} (hF : HasLaw F (gaussianRe
       calc a * oneFactorPD π (horizonCorrelation ρ H T) (F ω)
           = oneFactorPD π (horizonCorrelation ρ H T) (F ω) * a := mul_comm _ _
         _ ≤ x := h2
-  rw [hscaled, measureReal_oneFactorPD_le hF hρ' ⟨div_pos hx.1 ha, div_lt_one ha |>.2 hx.2⟩]
+  rw [hscaled,
+    measureReal_oneFactorPD_le hF hρ'.1 hρ'.2 ⟨div_pos hx.1 ha, (div_lt_one ha).2 hx.2⟩]
 
 /-! ### The quantile of the horizon migration loss -/
 
