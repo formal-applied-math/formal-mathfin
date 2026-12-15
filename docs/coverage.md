@@ -1213,7 +1213,10 @@ pair exists exactly when `pairCov` lies between the comonotone and countermonoto
 (`pairMass_nonneg_iff`, the two-point-grid instance of the Frechet-Hoeffding sharp bounds,
 recalled as eq. (2) of Tankov, J. Appl. Probab. 48(2) (2011), arXiv:1004.4153); for unequal interior marginals every feasible indicator correlation is strictly below one
 (`rho_lt_one_of_pairMass_nonneg`). With a degenerate marginal the covariance scale is zero. On the step-pair paths `pairFlipMeasure`, each asset's own moves are
-the one-asset coin-flip law (`pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`), each
+the one-asset coin-flip law (`pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`), the joint
+law is the library's generic Markov path measure at `Bool × Bool` with the constant pair
+kernel (`pairFlipMeasure_eq_markovPathMeasure`, the two-asset form of the single-asset
+identification), each
 deflated spot is a pair-filtration martingale (`martingale_pair_discountedSpot1`,
 `martingale_pair_discountedSpot2`), the joint law with CRR marginals prices the two-asset
 market (`isPricingMeasure_pairFlipMeasure`), and an option on the joint moves is priced at the
