@@ -20,7 +20,7 @@ public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 ## Tags
 
-conditional expectation, density, change of measure, MSC 60A10
+conditional expectation, density, change of measure, MSC 28A25
 -/
 
 @[expose] public section

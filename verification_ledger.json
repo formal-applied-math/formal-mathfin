@@ -3205,16 +3205,16 @@
     "mf-dcf-binomial-proportional-value": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-14",
-      "elapsed_s": 4.2,
-      "input_hash": "d25dc994d51791f40e6441d05446d4c6d5952ad796d962c95f6d7a830dc7250e",
-      "verified_at_commit": "fbfbf8b0"
+      "elapsed_s": 3.3,
+      "input_hash": "cc5b8a018cb53fee4e5b317dd4dfe7a8881c68771ee53db29a9f0d37f4896007",
+      "verified_at_commit": "2f170073"
     },
     "mf-dcf-constant-cost-counterexample": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-14",
-      "elapsed_s": 3.7,
-      "input_hash": "bf365ec2f29ff8df6428780f28a5fa4248d7b490503074462e1d6715ba822ce9",
-      "verified_at_commit": "fbfbf8b0"
+      "elapsed_s": 4.7,
+      "input_hash": "01279f1e43907909bb1b948d4bf4d4a9f60ed0bb0b4a7b72d4cbf31e39d6f5b7",
+      "verified_at_commit": "2f170073"
     },
     "mf-dcf-date-zero-constant-rate": {
       "benchmark_file": "dcf.json",
@@ -3233,16 +3233,16 @@
     "mf-dcf-finite-termwise-equivalence": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-14",
-      "elapsed_s": 62.3,
-      "input_hash": "7449dd87c7d967c7f36a20e628fe665171b4dcc756732f25b8f07eebeb428cd4",
-      "verified_at_commit": "fbfbf8b0"
+      "elapsed_s": 3.2,
+      "input_hash": "21b3b2d5c116a215f1c494e3343fd0677e43b881e8f622e76e2a56f5ea9331f0",
+      "verified_at_commit": "2f170073"
     },
     "mf-dcf-gordon-shapiro": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-14",
-      "elapsed_s": 5.7,
-      "input_hash": "fe159baa0b6558c3ff07274f06bc3aa0994dd96be3a4119425c5ab2a90c0e9da",
-      "verified_at_commit": "fbfbf8b0"
+      "elapsed_s": 3.4,
+      "input_hash": "99e29bf95d02d841316b4c918c5ab7b4c35b16a2df50356c3bb96dd71b45081b",
+      "verified_at_commit": "2f170073"
     },
     "mf-dcf-theorem-1-1": {
       "benchmark_file": "dcf.json",
@@ -3254,23 +3254,23 @@
     "mf-dcf-theorem-2-3-perpetual": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-14",
-      "elapsed_s": 151.7,
-      "input_hash": "6239287024bd8ad24c66c5dace019d3ab32d05c6a74a954281f602bec037ec70",
-      "verified_at_commit": "fbfbf8b0"
+      "elapsed_s": 3.3,
+      "input_hash": "c19097b05fd62559e30633e1fae8ea65ae1138523398d9a02e34fb26982909c2",
+      "verified_at_commit": "2f170073"
     },
     "mf-dcf-trinomial-martingale": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-14",
-      "elapsed_s": 3.5,
-      "input_hash": "6a759cd9259122062cba1005d0d5056d50ea81c2cbc54c10f06666790f53669c",
-      "verified_at_commit": "fbfbf8b0"
+      "elapsed_s": 3.7,
+      "input_hash": "51cf487d73c5b54c3adcdcff565260a373f84013cded9fc9f059e807b80ebc6c",
+      "verified_at_commit": "2f170073"
     },
     "mf-dcf-trinomial-recombining-factors": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-14",
-      "elapsed_s": 3.6,
-      "input_hash": "4ec5937cbb65ecda8f5e66f34ea6adedd48c17d536bd7225553c0400654fae79",
-      "verified_at_commit": "fbfbf8b0"
+      "elapsed_s": 3.5,
+      "input_hash": "3ebcfee00a5590b77667b535a8faffe877cdfbd56511359f557b923c4c3ed12c",
+      "verified_at_commit": "2f170073"
     },
     "mf-dcf-two-period-values": {
       "benchmark_file": "dcf.json",
