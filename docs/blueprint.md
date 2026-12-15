@@ -245,7 +245,6 @@ graph TD
   aaveLiquidationKmv["Liquidation of a lending position is Merton default"]:::proved
   americanPutDominatesEuropean["The American put value dominates the Black–Scholes European price"]:::proved
   americanPutObstacleComparison["Comparison with subsolutions for a classical solution, across the obstacle"]:::proved
-  americanPutPremiumStrict["Strict American put premium in the deep-in-the-money strip"]:::proved
   americanPutTimeMonotonicity["More time to expiry cannot reduce the price of a classical solution"]:::proved
   americanPutWaitingInequality["Dynamic programming: the American put value dominates its discounted evolution"]:::proved
   aptPricing["APT exact-factor pricing"]:::proved
@@ -298,7 +297,6 @@ graph TD
   modelFreeVariance["Model-free implied variance as a $1/K^2$ strip of options"]:::proved
   monteCarloPricing["Monte Carlo pricing of a measurable European payoff"]:::proved
   novikovGirsanov["Girsanov's theorem under Novikov's condition"]:::proved
-  perpetualAmerican["Perpetual American option"]:::proved
   perronFrobeniusMarkov["Ergodicity of a finite irreducible Markov chain"]:::proved
   physicalMeasurePricing["Black–Scholes pricing under the physical measure"]:::proved
   potentialFutureExposure["Potential future exposure"]:::proved
@@ -360,6 +358,7 @@ graph TD
   americanPutClassicalBoundaryConvexity["Convexity of the exercise boundary of a classical American put solution"]:::proved
   americanPutClassicalVerification["A classical solution of the free-boundary problem is the American put value"]:::proved
   americanPutOptimalExercise["Optimal exercise of the American put"]:::proved
+  americanPutPremiumStrict["Strict American put premium in the deep-in-the-money strip"]:::proved
   batesTerminalCf["Bates terminal log-price characteristic function"]:::proved
   blackCoxDefault["Black–Cox first-passage default"]:::proved
   bsAmericanMarket["The Black–Scholes market's American put is the canonical American put"]:::proved
@@ -388,6 +387,7 @@ graph TD
   americanPutSmoothFit["Smooth fit for the American put"]:::proved
   jumpDiffusionMarketIncomplete["The jump-diffusion market has two pricing measures"]:::proved
   liquidationFirstPassage["Liquidation before maturity as first passage"]:::proved
+  perpetualAmerican["Perpetual American option"]:::proved
   quotesMarketRealisation["Arbitrage-free call quotes are the prices of a market"]:::proved
   sviMarketRealisation["A butterfly-free SVI slice is a market"]:::proved
   americanPutBoundaryContinuous["Continuity of the American put exercise boundary"]:::proved
@@ -532,6 +532,7 @@ graph TD
   coinFlipMeasure --> americanPriceSnellEnvelope
   crrRiskNeutralProbability --> americanPriceSnellEnvelope
   snellEnvelope --> americanPriceSnellEnvelope
+  productPathConditioning --> americanPriceSnellEnvelope
   americanPutFreeBoundaryProblem --> americanPutBoundaryMonotone
   americanPutValue --> americanPutSpotConvexity
   americanPutValue --> americanPutVerification
@@ -541,6 +542,7 @@ graph TD
   snellEnvelope --> bermudanSnellEnvelope
   coinFlipMeasure --> binomialBarrierReflection
   coinFlipMeasure --> binomialRepresentation
+  productPathConditioning --> binomialRepresentation
   constantRateFactor --> bondImmunization
   carrMadan --> breedenLitzenberger
   brownianMotion --> brownianDoobMaximal
@@ -696,8 +698,6 @@ graph TD
   pricingFunctional --> americanPutDominatesEuropean
   americanPutFreeBoundaryProblem --> americanPutObstacleComparison
   americanPutSmoothSolution --> americanPutObstacleComparison
-  americanPutValue --> americanPutPremiumStrict
-  pricingFunctional --> americanPutPremiumStrict
   americanPutFreeBoundaryProblem --> americanPutTimeMonotonicity
   americanPutSmoothSolution --> americanPutTimeMonotonicity
   americanPutValue --> americanPutWaitingInequality
@@ -736,6 +736,7 @@ graph TD
   pricingFunctional --> binomialKnockInMarket
   pricingMeasure --> binomialKnockInMarket
   binomialBarrierReflection --> binomialKnockInMarket
+  productPathConditioning --> binomialKnockInMarket
   blackScholesLaw --> black76Caplet
   contract --> black76Caplet
   contractValue --> black76Caplet
@@ -772,6 +773,7 @@ graph TD
   contractValue --> crrBsCallRate
   crrRiskNeutralProbability --> crrBsCallRate
   standardNormalCdf --> crrBsCallRate
+  productPathConditioning --> crrBsCallRate
   staticParity --> crrBsCallRate
   blackScholesLaw --> crrBsConvergence
   coinFlipMeasure --> crrBsConvergence
@@ -779,9 +781,12 @@ graph TD
   contractValue --> crrBsConvergence
   crrRiskNeutralProbability --> crrBsConvergence
   standardNormalCdf --> crrBsConvergence
+  productPathConditioning --> crrBsConvergence
   staticParity --> crrBsConvergence
+  emm --> dcfFtap
   dcfGainsEmm --> dcfFtap
   dmwMultiAsset --> dcfFtap
+  emm --> dcfFtapContinuation
   dcfFiniteContinuation --> dcfFtapContinuation
   dcfGainsEmm --> dcfFtapContinuation
   emm --> dmwFtap
@@ -932,9 +937,6 @@ graph TD
   brownianNaturalFiltration --> novikovGirsanov
   commonFiltrationItoIntegral --> novikovGirsanov
   continuousDoleansExponential --> novikovGirsanov
-  americanPutValue --> perpetualAmerican
-  brownianMotion --> perpetualAmerican
-  canonicalAmericanPrice --> perpetualAmerican
   finiteStationaryDistribution --> perronFrobeniusMarkov
   finiteChainVisitConvergence --> perronFrobeniusMarkov
   markovPathLaw --> perronFrobeniusMarkov
@@ -1028,6 +1030,7 @@ graph TD
   pricingFunctional --> americanPutPremium
   pricingMeasure --> americanPutPremium
   binomialAmericanMarket --> americanPutPremium
+  productPathConditioning --> americanPutPremium
   brownianMotion --> blackScholesMarket
   brownianNaturalFiltration --> blackScholesMarket
   commonFiltrationItoIntegral --> blackScholesMarket
@@ -1099,6 +1102,7 @@ graph TD
   quantile --> hedgedPositionRisk
   valueAtRisk --> hedgedPositionRisk
   binomialRepresentation --> hedgedPositionRisk
+  productPathConditioning --> hedgedPositionRisk
   brownianFamily --> hestonCf
   brownianMotion --> hestonCf
   brownianNaturalFiltration --> hestonCf
@@ -1252,9 +1256,27 @@ graph TD
   americanPutDiscountedSupermartingale --> americanPutOptimalExercise
   americanPutSpotConvexity --> americanPutOptimalExercise
   bermudanApproximation --> americanPutOptimalExercise
+  americanPutValue --> americanPutPremiumStrict
+  brownianMotion --> americanPutPremiumStrict
+  brownianNaturalFiltration --> americanPutPremiumStrict
+  commonFiltrationItoIntegral --> americanPutPremiumStrict
+  continuousDoleansExponential --> americanPutPremiumStrict
+  contract --> americanPutPremiumStrict
+  contractValue --> americanPutPremiumStrict
+  gbm --> americanPutPremiumStrict
+  market --> americanPutPremiumStrict
+  pricingFunctional --> americanPutPremiumStrict
+  pricingMeasure --> americanPutPremiumStrict
+  standardNormalCdf --> americanPutPremiumStrict
+  blackScholesMarket --> americanPutPremiumStrict
+  bsCall --> americanPutPremiumStrict
+  girsanovBrownianCharacterisation --> americanPutPremiumStrict
+  staticParity --> americanPutPremiumStrict
+  brownianFamily --> batesTerminalCf
   brownianMotion --> batesTerminalCf
   commonFiltrationItoIntegral --> batesTerminalCf
   hestonCf --> batesTerminalCf
+  isometryExtension --> batesTerminalCf
   jumpDiffusionLaw --> batesTerminalCf
   brownianMotion --> blackCoxDefault
   gbm --> blackCoxDefault
@@ -1475,6 +1497,23 @@ graph TD
   aaveLiquidationKmv --> liquidationFirstPassage
   blackCoxDefault --> liquidationFirstPassage
   girsanovBrownianCharacterisation --> liquidationFirstPassage
+  americanPutValue --> perpetualAmerican
+  brownianMotion --> perpetualAmerican
+  brownianNaturalFiltration --> perpetualAmerican
+  canonicalAmericanPrice --> perpetualAmerican
+  commonFiltrationItoIntegral --> perpetualAmerican
+  localMartingale --> perpetualAmerican
+  snellEnvelope --> perpetualAmerican
+  americanPutDiscountedSupermartingale --> perpetualAmerican
+  americanPutOptimalExercise --> perpetualAmerican
+  americanPutSpotConvexity --> perpetualAmerican
+  americanPutWaitingInequality --> perpetualAmerican
+  bermudanApproximation --> perpetualAmerican
+  bermudanSnellEnvelope --> perpetualAmerican
+  exponentialMartingaleIndependentIncrements --> perpetualAmerican
+  isometryExtension --> perpetualAmerican
+  itoFormulaC2 --> perpetualAmerican
+  pricingEquationDirichlet --> perpetualAmerican
   contract --> quotesMarketRealisation
   market --> quotesMarketRealisation
   pricingFunctional --> quotesMarketRealisation
@@ -1874,7 +1913,6 @@ graph TD
 | `thm:aave-liquidation-kmv` Liquidation of a lending position is Merton default | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aaave-liquidation-kmv%22%20in%3Abody) |
 | `thm:american-put-dominates-european` The American put value dominates the Black–Scholes European price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-dominates-european%22%20in%3Abody) |
 | `thm:american-put-obstacle-comparison` Comparison with subsolutions for a classical solution, across the obstacle | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-obstacle-comparison%22%20in%3Abody) |
-| `thm:american-put-premium-strict` Strict American put premium in the deep-in-the-money strip | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-premium-strict%22%20in%3Abody) |
 | `thm:american-put-time-monotonicity` More time to expiry cannot reduce the price of a classical solution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-time-monotonicity%22%20in%3Abody) |
 | `thm:american-put-waiting-inequality` Dynamic programming: the American put value dominates its discounted evolution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-waiting-inequality%22%20in%3Abody) |
 | `thm:apt-pricing` APT exact-factor pricing | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aapt-pricing%22%20in%3Abody) |
@@ -1927,7 +1965,6 @@ graph TD
 | `thm:model-free-variance` Model-free implied variance as a $1/K^2$ strip of options | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amodel-free-variance%22%20in%3Abody) |
 | `thm:monte-carlo-pricing` Monte Carlo pricing of a measurable European payoff | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amonte-carlo-pricing%22%20in%3Abody) |
 | `thm:novikov-girsanov` Girsanov's theorem under Novikov's condition | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Anovikov-girsanov%22%20in%3Abody) |
-| `thm:perpetual-american` Perpetual American option | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aperpetual-american%22%20in%3Abody) |
 | `thm:perron-frobenius-markov` Ergodicity of a finite irreducible Markov chain | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aperron-frobenius-markov%22%20in%3Abody) |
 | `thm:physical-measure-pricing` Black–Scholes pricing under the physical measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aphysical-measure-pricing%22%20in%3Abody) |
 | `thm:potential-future-exposure` Potential future exposure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apotential-future-exposure%22%20in%3Abody) |
@@ -1989,6 +2026,7 @@ graph TD
 | `thm:american-put-classical-boundary-convexity` Convexity of the exercise boundary of a classical American put solution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-classical-boundary-convexity%22%20in%3Abody) |
 | `thm:american-put-classical-verification` A classical solution of the free-boundary problem is the American put value | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-classical-verification%22%20in%3Abody) |
 | `thm:american-put-optimal-exercise` Optimal exercise of the American put | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-optimal-exercise%22%20in%3Abody) |
+| `thm:american-put-premium-strict` Strict American put premium in the deep-in-the-money strip | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-premium-strict%22%20in%3Abody) |
 | `thm:bates-terminal-cf` Bates terminal log-price characteristic function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abates-terminal-cf%22%20in%3Abody) |
 | `thm:black-cox-default` Black–Cox first-passage default | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ablack-cox-default%22%20in%3Abody) |
 | `thm:bs-american-market` The Black–Scholes market's American put is the canonical American put | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-american-market%22%20in%3Abody) |
@@ -2017,6 +2055,7 @@ graph TD
 | `thm:american-put-smooth-fit` Smooth fit for the American put | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-smooth-fit%22%20in%3Abody) |
 | `thm:jump-diffusion-market-incomplete` The jump-diffusion market has two pricing measures | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-market-incomplete%22%20in%3Abody) |
 | `thm:liquidation-first-passage` Liquidation before maturity as first passage | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aliquidation-first-passage%22%20in%3Abody) |
+| `thm:perpetual-american` Perpetual American option | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aperpetual-american%22%20in%3Abody) |
 | `thm:quotes-market-realisation` Arbitrage-free call quotes are the prices of a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aquotes-market-realisation%22%20in%3Abody) |
 | `thm:svi-market-realisation` A butterfly-free SVI slice is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asvi-market-realisation%22%20in%3Abody) |
 | `thm:american-put-boundary-continuous` Continuity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-continuous%22%20in%3Abody) |
