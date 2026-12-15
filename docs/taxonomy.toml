@@ -172,11 +172,12 @@ blurb = "what a position is worth: arbitrage pricing, replication, superhedging,
 [[cell]]
 key = "valuation/general"
 title = "Arbitrage pricing"
-blurb = "what no arbitrage fixes: state prices and the pricing kernel, replication and completeness, superhedging duality, parity, the American price"
+blurb = "what no arbitrage fixes: state prices and the pricing kernel, replication and completeness, superhedging duality, parity, the American price, and conditional valuation from a cum-dividend gains martingale"
 modules = ["MathFin.Pricing", "MathFin.Risk.Superhedging"]
 subjects = ["MSC 91G20", "JEL G12", "JEL G13"]
 landmarks = [
   "MathFin.superhedgingPrice_isLUB",
+  "MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral",
   "MathFin.Contracts.value_europeanCall_sub_put_of_martingale",
 ]
 

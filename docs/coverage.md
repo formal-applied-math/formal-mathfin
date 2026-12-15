@@ -62,6 +62,37 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Stochastic DCF and the finite-horizon FTAP (2026-12-14)
+
+The DCF modules formalize discrete-time valuation before financing and firm income taxes.
+For deterministic gross rates, `DCF.discountedGains` defines the level `G_t` as discounted
+ex-payment value `V_t/B_t` plus the sum of `CF_s/B_s` over `0 ≤ s ≤ t`. A zero initial
+payment gives the convention starting at date one. The gain from holding one share across
+a date is `G_{t+1} − G_t`. Under an equivalent probability measure and the stated adaptedness
+and integrability assumptions, `DCF.isEMM_discountedGains_iff` identifies the gains
+martingale condition with the one-period risk-neutral DCF equation. For bounded adapted
+cash flows and values, `DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies the
+library's Dalang–Morton–Willinger FTAP to obtain the equivalence with finite-horizon no
+arbitrage for the given gains process and bounded predictable strategies. Boundedness gives
+integrability under the measure supplied by that theorem. `valuationWithContinuation_of_isEMM`
+iterates the recursion through a cutoff and retains the discounted terminal value. The finite
+cash-flow-only formula sets the terminal ex-payment value to zero.
+
+The finite recursion retains a terminal continuation value. At infinite horizon,
+`riskNeutral_value_unique` gives at most one value process, up to almost-sure equality at
+each date, for a fixed measure, cash-flow process and nonzero deflator. Its transversality
+condition requires the conditional expected deflated continuation to tend to zero. The
+finite-horizon FTAP supplies a measure for the specified horizon. The infinite-horizon
+result uses one given measure across all dates. Uniqueness of pricing measures concerns
+the second FTAP under its own completeness hypotheses. The DCF counterexample shows why even a constant cost of capital
+alone does not eliminate the continuation term.
+
+The corpus locates Theorem 1.1 on p. 35 of the [authors' June 2026
+draft](https://wacc.info/pdfs/S-DCF.pdf). It records the convergent-growth branch of Theorem 2.2
+(p. 59) with explicit transversality and the constant-cost perpetual specialization of
+Theorem 2.3 (p. 60) as reduced cores. The finite zero-terminal-value version of termwise
+equivalence and the constant-cost counterexample have their own statements.
+
 ### The perpetual American put in closed form (2026-12-13)
 
 One `full` entry in `benchmarks/american_options.json`, `mf-perpetual-american-put`. The perpetual

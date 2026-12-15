@@ -4846,6 +4846,28 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto
 
+/-! ### Finite-horizon DCF FTAP and deflated transversality -/
+
+/-- info: 'MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral
+
+/-- info: 'MathFin.riskNeutral_value_unique' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.riskNeutral_value_unique
+
+/-- info: 'MathFin.DCF.valuationWithContinuation' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.valuationWithContinuation
+
+/-- info: 'MathFin.DCF.valuationWithContinuation_of_isEMM' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.valuationWithContinuation_of_isEMM
+
 /-! ### Discrete dividends: the forward, the strike map, the escrowed forward (2026-12-11) -/
 
 /-- info: 'MathFin.forward_price_discreteDividends' depends on axioms: [propext,
@@ -4879,3 +4901,53 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.GarchEwma.garchForecast_valueAtRisk_tendsto
+
+/-- info: 'MathFin.DCF.costOfCapital' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.costOfCapital
+
+/-- info: 'MathFin.DCF.isEMM_discountedGains_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.isEMM_discountedGains_iff
+
+/-- info: 'MathFin.DCF.valuation_under_subjective_measure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.valuation_under_subjective_measure
+
+/-- info: 'MathFin.DCF.gordon_growth_iff_transversality' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.gordon_growth_iff_transversality
+
+/-- info: 'MathFin.DCF.valuation_equivalence_perpetual' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.valuation_equivalence_perpetual
+
+/-- info: 'MathFin.condExp_infinitePi_varying_flipFiltration_succ' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.condExp_infinitePi_varying_flipFiltration_succ
+
+/-- info: 'MathFin.RiskNeutralTransversality' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.RiskNeutralTransversality
+
+/-- info: 'MathFin.DCF.ConstantCostCounterexample.riskNeutral_transversal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.ConstantCostCounterexample.riskNeutral_transversal
+
+/-- info: 'MathFin.DCF.TrinomialExample.recombining_cashFlow_martingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.TrinomialExample.recombining_cashFlow_martingale
+
+/-- info: 'MathFin.DCF.TrinomialExample.solution_exists' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.TrinomialExample.solution_exists
