@@ -43,11 +43,9 @@ JEL G13
 namespace MathFin.BlackScholes.AmericanPut.Hyper
 
 open Set MvPolynomial MeasureTheory ProbabilityTheory Stopping Boundary
-open scoped NNReal
+open scoped NNReal Stopping.TotalReturnMarket
 
 noncomputable section
-
-local instance : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
 
 /-- Robert Martin's boundary theorem applied to the market price of the dividend put. -/
 theorem brownianUsualMarketExerciseBoundary_hypertranscendental {K r q σ : ℝ}

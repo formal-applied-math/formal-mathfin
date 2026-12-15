@@ -20,6 +20,7 @@ the market, and the market's American price equals the usual-filtration stopping
 ## Main definitions
 
 * `brownianUsualTotalReturnMarket`: the reinvested stock and money account on the usual filtration.
+* `TotalReturnMarket.instPathMeasurableSpace`: the completed Wiener σ-algebra on paths.
 * `dividendPutExercisePayoff`: the put payoff on the ex-dividend spot.
 * `brownianUsualMarketExerciseBoundary`: the exercise threshold of the market price.
 
@@ -46,7 +47,16 @@ open scoped NNReal
 
 noncomputable section
 
-local instance : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
+namespace TotalReturnMarket
+
+/-- The completed Wiener σ-algebra on the coordinate path space. -/
+scoped instance instPathMeasurableSpace : MeasurableSpace (ℝ≥0 → ℝ) :=
+  completedMeasurableSpace gaussianLimit
+
+end TotalReturnMarket
+
+open scoped TotalReturnMarket
+
 local notation "Wiener" => @completedMeasure (ℝ≥0 → ℝ) MeasurableSpace.pi gaussianLimit
 
 /-- The reinvested stock has risk-neutral drift `r` and the money account is `exp (r * t)`. -/
