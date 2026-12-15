@@ -39,8 +39,11 @@ On the paths `omega : Nat → Bool × Bool` of step-pairs drawn i.i.d. from that
 under either asset's move sequence gives the one-asset coin-flip measure
 `coinFlipMeasure q1`, `coinFlipMeasure q2` (`pairFlipMeasure_map_fst`,
 `pairFlipMeasure_map_snd`), which is what makes the marginals of the two-asset tree the
-one-asset tree's marginals. The **two-asset market** `twoAssetMarket` trades both spots
-(`twoSpot1`, `twoSpot2`, each a `spotPath` read off one flip of each step-pair) against the
+one-asset tree's marginals. The joint law itself is the Markov path measure of the constant
+correlated-pair kernel on `Bool × Bool` (`pairFlipMeasure_eq_markovPathMeasure`), the two-asset
+form of `coinFlipMeasure_eq_markovPathMeasure`. The **two-asset market** `twoAssetMarket` trades
+both spots (`twoSpot1`, `twoSpot2`, each a `spotPath` read off one flip of each step-pair)
+against the
 money market `e^{r n}`. Under no-arbitrage for each asset, the joint law with marginals the two
 risk-neutral up-probabilities `crrUpProb (u i) (d i) r` and a strictly feasible correlation is a
 pricing measure of the market at every horizon
@@ -82,6 +85,8 @@ probabilities: the tree adjusts the probabilities, not the node positions.
   bounds (Fréchet–Hoeffding on the two-point grid).
 * `pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`: each asset's moves alone are the
   one-asset coin-flip law.
+* `pairFlipMeasure_eq_markovPathMeasure`: the joint law is the Markov path measure of the
+  constant pair kernel.
 * `martingale_pair_discountedSpot1`, `martingale_pair_discountedSpot2`: each deflated spot is a
   joint-law martingale.
 * `isPricingMeasure_pairFlipMeasure`: the joint law with CRR marginals prices the two-asset
@@ -418,6 +423,99 @@ theorem pairFlipMeasure_flips_preimage {q1 q2 rho : ℝ}
       = ∏ i, ENNReal.ofReal (pairMass q1 q2 rho (x i)) := by
   simpa only [pairFlipMeasure, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
     pairPMF_apply] using infinitePi_flips_preimage (pairPMF q1 q2 rho h).toMeasure N x
+
+/-- The preimage of a singleton pair-history under the path map `flips` is a cylinder: the paths
+whose first `n + 1` step-pairs are `x` are exactly the trajectories agreeing with the zero-padded
+`x` up to time `n`. -/
+private lemma pairFlips_preimage_singleton_eq_cylinder (n : ℕ) (x : Fin (n + 1) → Bool × Bool) :
+    flips (n + 1) ⁻¹' {x}
+      = pathCylinder (fun k ↦ if h : k < n + 1 then x ⟨k, h⟩ else (false, false)) n := by
+  ext ω
+  simp only [Set.mem_preimage, Set.mem_singleton_iff, funext_iff, flips, pathCylinder,
+    Set.mem_ofPred_eq]
+  constructor
+  · intro h k hk
+    rw [dite_eq_left (Nat.lt_succ_of_le hk)]
+    exact h ⟨k, Nat.lt_succ_of_le hk⟩
+  · intro h i
+    have hi := h i (Nat.le_of_lt_succ i.isLt)
+    rwa [dite_eq_left i.isLt] at hi
+
+/-- **Cylinder masses of the joint law.** The event that a path of step-pairs agrees with `path`
+up to time `n` has mass `∏_{k ≤ n} pairMass q1 q2 rho (path k)`: the product-measure formula
+`Measure.infinitePi_pi` on the box `∏_{k ≤ n} {path k}`. -/
+private lemma pairFlipMeasure_cylinder_eq_prod (q1 q2 rho : ℝ)
+    (h : ∀ b, 0 ≤ pairMass q1 q2 rho b) (path : ℕ → Bool × Bool) (n : ℕ) :
+    pairFlipMeasure q1 q2 rho h (pathCylinder path n)
+      = ∏ k ∈ range (n + 1), ENNReal.ofReal (pairMass q1 q2 rho (path k)) := by
+  have hset : pathCylinder path n = Set.pi (range (n + 1) : Finset ℕ) fun k ↦ {path k} := by
+    ext ω
+    simp [pathCylinder]
+  rw [hset, pairFlipMeasure, Measure.infinitePi_pi _ fun _ _ ↦ measurableSet_singleton _]
+  exact prod_congr rfl fun k _ ↦ by
+    rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), pairPMF_apply]
+
+/-- Cylinders `pathCylinder path n` of the step-pair path space form a π-system. -/
+private lemma isPiSystem_pairPathCylinder :
+    IsPiSystem {s : Set (ℕ → Bool × Bool) |
+      ∃ (path : ℕ → Bool × Bool) (n : ℕ), s = pathCylinder path n} := by
+  rintro _ ⟨p, n, rfl⟩ _ ⟨p', m, rfl⟩ ⟨ω, h1, h2⟩
+  refine ⟨ω, max n m, ?_⟩
+  ext η
+  simp only [pathCylinder, Set.mem_inter_iff, Set.mem_ofPred_eq]
+  refine ⟨fun h k hk ↦ ?_, fun h ↦ ⟨fun k hk ↦ ?_, fun k hk ↦ ?_⟩⟩
+  · rcases le_or_gt k n with hkn | hkn
+    · exact (h.1 k hkn).trans (h1 k hkn).symm
+    · exact (h.2 k (by omega)).trans (h2 k (by omega)).symm
+  · exact (h k (hk.trans (le_max_left _ _))).trans (h1 k hk)
+  · exact (h k (hk.trans (le_max_right _ _))).trans (h2 k hk)
+
+/-- **The joint law is the Markov path measure of the constant pair kernel.** The law of i.i.d.
+step-pairs drawn from the correlated Bernoulli pair, `pairFlipMeasure q1 q2 rho`, equals the law
+of the Markov chain on `Bool × Bool` with initial law and every transition row `pairPMF q1 q2
+rho` (`markovPathMeasure`, `Probability/Discrete/MarkovPathMeasure`): both are probability
+measures that agree on the cylinders `pathCylinder path n`
+(`pairFlipMeasure_cylinder_eq_prod`, `markovPathMeasure_cylinder`), a π-system that generates
+the product σ-algebra. The two-asset form of `coinFlipMeasure_eq_markovPathMeasure`. -/
+theorem pairFlipMeasure_eq_markovPathMeasure {q1 q2 rho : ℝ}
+    (h : ∀ b, 0 ≤ pairMass q1 q2 rho b) :
+    pairFlipMeasure q1 q2 rho h
+      = markovPathMeasure (pairPMF q1 q2 rho h) fun _ ↦ pairPMF q1 q2 rho h := by
+  set S : Set (Set (ℕ → Bool × Bool)) :=
+    {s | ∃ (path : ℕ → Bool × Bool) (n : ℕ), s = pathCylinder path n} with hS
+  have hflip (k : ℕ) (T : Set (Fin (k + 1) → Bool × Bool)) :
+      MeasurableSet[MeasurableSpace.generateFrom S] (flips (k + 1) ⁻¹' T) := by
+    have e : flips (k + 1) ⁻¹' T = ⋃ x ∈ T, flips (k + 1) ⁻¹' {x} := by
+      ext ω
+      simp
+    rw [e]
+    exact MeasurableSet.biUnion T.to_countable fun x _ ↦
+      MeasurableSpace.measurableSet_generateFrom ⟨_, k,
+        pairFlips_preimage_singleton_eq_cylinder k x⟩
+  have hgen : (inferInstance : MeasurableSpace (ℕ → Bool × Bool))
+      = MeasurableSpace.generateFrom S := by
+    refine le_antisymm (iSup_le fun k ↦ ?_)
+      (MeasurableSpace.generateFrom_le fun s ⟨path, n, hs⟩ ↦
+        hs ▸ measurableSet_pathCylinder path n)
+    refine measurable_iff_comap_le.1
+      (Measurable.prod (measurable_to_bool ?_) (measurable_to_bool ?_))
+    · have e : (fun ω : ℕ → Bool × Bool ↦ (ω k).1) ⁻¹' {true}
+          = flips (k + 1) ⁻¹' {x | (x (Fin.last k)).1 = true} := by
+        ext ω
+        simp [flips]
+      rw [e]
+      exact hflip k _
+    · have e : (fun ω : ℕ → Bool × Bool ↦ (ω k).2) ⁻¹' {true}
+          = flips (k + 1) ⁻¹' {x | (x (Fin.last k)).2 = true} := by
+        ext ω
+        simp [flips]
+      rw [e]
+      exact hflip k _
+  refine ext_of_generate_finite S hgen isPiSystem_pairPathCylinder
+    (fun s ⟨path, n, hs⟩ ↦ ?_) (by simp)
+  rw [hs, pairFlipMeasure_cylinder_eq_prod, markovPathMeasure_cylinder, prod_range_succ',
+    mul_comm]
+  simp only [pairPMF_apply]
 
 /-! ### The joint node average and its martingale -/
 
