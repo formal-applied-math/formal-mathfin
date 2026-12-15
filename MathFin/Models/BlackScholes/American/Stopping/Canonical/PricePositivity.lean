@@ -97,9 +97,9 @@ theorem brownianUsualAmericanPut_pos {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 ≤
   exact hp.trans_le (european_expectation_le_value (P := μ) (𝓕 := brownianUsualFiltration)
     brownian_completed_measurable hK.le hr hS.le)
 
-theorem canonicalPrice_pos {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) {t : ℝ} (ht : 0 < t) :
-    0 < canonicalPrice k h x t :=
+theorem canonicalPrice_pos {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) {T : ℝ≥0} (hT : 0 < T) :
+    0 < canonicalPrice k h x T :=
   brownianUsualAmericanPut_pos (by norm_num) hk (Real.sqrt_pos.mpr (by norm_num))
-    (Real.exp_pos x) (Real.toNNReal_pos.mpr ht)
+    (Real.exp_pos x) hT
 
 end MathFin.BlackScholes.AmericanPut.Stopping

@@ -107,17 +107,19 @@ theorem canonicalPrice_bounds {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T : ℝ≥0)
     value_le_strike (P := μ) (𝓕 := brownianUsualFiltration) brownian_completed_measurable
       (by norm_num) hk (Real.exp_pos x).le⟩
 
+/-- The time-clamped canonical price is continuous on the whole real time plane, the form the
+`PutEnvelope` statement and real-time-plane domains use. -/
+theorem canonicalPrice_clamped_continuous {k h : ℝ} (hk : 0 ≤ k) :
+    Continuous (fun z : ℝ × ℝ => canonicalPrice k h z.1 z.2.toNNReal) :=
+  (canonicalPrice_continuous hk).comp
+    (continuous_fst.prodMk (continuous_real_toNNReal.comp continuous_snd))
+
 /-- The time-clamped canonical price is a `PutEnvelope`, so the classical first-contact and
 verification arguments apply to it at strike `1`, volatility `Real.sqrt 2` and spot
 `Real.exp x`. -/
 theorem canonicalPrice_putEnvelope {k h : ℝ} (hk : 0 ≤ k) :
     PutEnvelope (fun x t => canonicalPrice k h x t.toNNReal) where
-  price_continuous := by
-    have hs : Continuous (fun z : ℝ × ℝ => (Real.toNNReal z.2 : ℝ≥0)) :=
-      continuous_real_toNNReal.comp continuous_snd
-    have hc : Continuous (fun z : ℝ × ℝ => canonicalPrice k h z.1 z.2.toNNReal) :=
-      (canonicalPrice_continuous hk).comp (continuous_fst.prodMk hs)
-    exact hc.continuousOn
+  price_continuous := (canonicalPrice_clamped_continuous hk).continuousOn
   initial := by simpa only [Real.toNNReal_zero] using canonicalPrice_initial hk
   dominates x t ht := by
     rw [Real.toNNReal_of_nonneg ht]

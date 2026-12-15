@@ -117,39 +117,41 @@ end General
 noncomputable def canonicalStockBoundary (k h t : ℝ) : ℝ :=
   brownianUsualExerciseBoundary 1 k h (Real.sqrt 2) t.toNNReal
 
-theorem canonicalStockBoundary_lt_one {k h : ℝ} (hk : 0 ≤ k) {t : ℝ} (ht : 0 < t) :
-    canonicalStockBoundary k h t < 1 := by
+theorem canonicalStockBoundary_lt_one {k h : ℝ} (hk : 0 ≤ k) {T : ℝ≥0} (hT : 0 < T) :
+    canonicalStockBoundary k h T < 1 := by
   let μ := completedMeasure gaussianLimit
   have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
-  have hp : 0 < brownianUsualAmericanPut 1 k h (Real.sqrt 2) 1 t.toNNReal := by
-    simpa [canonicalPrice] using canonicalPrice_pos (h := h) hk 0 ht
+  have hp : 0 < brownianUsualAmericanPut 1 k h (Real.sqrt 2) 1 T := by
+    simpa [canonicalPrice] using canonicalPrice_pos (h := h) hk 0 hT
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
+  simp only [canonicalStockBoundary, Real.toNNReal_coe]
   exact threshold_lt_strike_of_price_pos (P := μ) (𝓕 := brownianUsualFiltration)
     brownian_completed_measurable hz (by norm_num) hk hp
 
-theorem canonicalPrice_contact_iff {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) {t : ℝ} (ht : 0 < t) :
-    canonicalPrice k h x t = putPayoff x ↔ Real.exp x ≤ canonicalStockBoundary k h t := by
+theorem canonicalPrice_contact_iff {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) {T : ℝ≥0} (hT : 0 < T) :
+    canonicalPrice k h x T = putPayoff x ↔ Real.exp x ≤ canonicalStockBoundary k h T := by
   let μ := completedMeasure gaussianLimit
   have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
-  have hp (S : ℝ) (hS : 0 < S) : 0 < brownianUsualAmericanPut 1 k h (Real.sqrt 2) S t.toNNReal := by
-    simpa [canonicalPrice, Real.exp_log hS] using canonicalPrice_pos (h := h) hk (Real.log S) ht
+  have hp (S : ℝ) (hS : 0 < S) : 0 < brownianUsualAmericanPut 1 k h (Real.sqrt 2) S T := by
+    simpa [canonicalPrice, Real.exp_log hS] using canonicalPrice_pos (h := h) hk (Real.log S) hT
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
+  simp only [canonicalStockBoundary, Real.toNNReal_coe]
   exact value_contact_iff_le_threshold (P := μ) (𝓕 := brownianUsualFiltration)
     brownian_completed_measurable hz (by norm_num) hk hp (Real.exp_pos x).le
 
 theorem canonicalPrice_strict_continuation_iff {k h : ℝ} (hk : 0 ≤ k) (x : ℝ)
-    {t : ℝ} (ht : 0 < t) :
-    putPayoff x < canonicalPrice k h x t ↔ canonicalStockBoundary k h t < Real.exp x := by
-  have he := canonicalPrice_contact_iff (h := h) hk x ht
-  have hlo := (canonicalPrice_bounds (h := h) hk x t).1
+    {T : ℝ≥0} (hT : 0 < T) :
+    putPayoff x < canonicalPrice k h x T ↔ canonicalStockBoundary k h T < Real.exp x := by
+  have he := canonicalPrice_contact_iff (h := h) hk x hT
+  have hlo := (canonicalPrice_bounds (h := h) hk x T).1
   constructor
   · intro hp
     exact lt_of_not_ge (fun hSB => hp.ne' (he.mpr hSB))
   · intro hSB
     exact lt_of_le_of_ne hlo (fun hh => (not_le.mpr hSB) (he.mp hh.symm))
 
-theorem canonicalStockBoundary_nonneg {k h : ℝ} (hk : 0 ≤ k) (t : ℝ) :
-    0 ≤ canonicalStockBoundary k h t := by
+theorem canonicalStockBoundary_nonneg {k h : ℝ} (hk : 0 ≤ k) (T : ℝ≥0) :
+    0 ≤ canonicalStockBoundary k h T := by
   let μ := completedMeasure gaussianLimit
   have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
@@ -168,18 +170,21 @@ theorem canonicalStockBoundary_initial {k h : ℝ} (hk : 0 ≤ k) :
 /-- An open continuation domain defined from the canonical price, before any PDE
 or positive/smooth logarithmic boundary has been established. -/
 def canonicalContinuationRegion (k h : ℝ) : Set (ℝ × ℝ) :=
-  {z | 0 < z.2 ∧ putPayoff z.1 < canonicalPrice k h z.1 z.2}
+  {z | 0 < z.2 ∧ putPayoff z.1 < canonicalPrice k h z.1 z.2.toNNReal}
 
 theorem canonicalContinuationRegion_isOpen {k h : ℝ} (hk : 0 ≤ k) :
     IsOpen (canonicalContinuationRegion k h) := by
   exact (isOpen_lt continuous_const continuous_snd).inter
     (isOpen_lt (show Continuous (fun z : ℝ × ℝ => putPayoff z.1) by
-      unfold putPayoff; fun_prop) (canonicalPrice_continuous hk))
+      unfold putPayoff; fun_prop) (canonicalPrice_clamped_continuous hk))
 
 theorem canonicalContinuationRegion_eq {k h : ℝ} (hk : 0 ≤ k) :
     canonicalContinuationRegion k h =
       {z | 0 < z.2 ∧ canonicalStockBoundary k h z.2 < Real.exp z.1} := by
   ext z
-  exact and_congr_right (fun ht => canonicalPrice_strict_continuation_iff hk z.1 ht)
+  refine and_congr_right (fun ht => ?_)
+  have he := canonicalPrice_strict_continuation_iff (h := h) hk z.1 (T := z.2.toNNReal)
+    (Real.toNNReal_pos.mpr ht)
+  rwa [Real.coe_toNNReal z.2 ht.le] at he
 
 end MathFin.BlackScholes.AmericanPut.Stopping

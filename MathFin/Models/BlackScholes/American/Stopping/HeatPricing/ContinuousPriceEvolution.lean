@@ -105,15 +105,15 @@ theorem exists_continuous_compact_interval_extension {f : ℝ → ℝ} (hf : Con
 /-- The canonical price's continuous initial trace on any finite spatial interval
 has a constructed positive-time smooth PDE evolution. Lateral matching is not
 among the conclusions. -/
-theorem exists_canonicalPrice_initial_solution {k h : ℝ} (hk : 0 ≤ k) (a L R : ℝ) :
+theorem exists_canonicalPrice_initial_solution {k h : ℝ} (hk : 0 ≤ k) (a : ℝ≥0) (L R : ℝ) :
     ∃ U : ℝ × ℝ → ℝ, Continuous U ∧
       (∀ x ∈ Icc L R, U (x,a) = canonicalPrice k h x a) ∧
-      ContDiffOn ℝ ∞ U {z | a < z.2} ∧
-      ∀ z, a < z.2 → pricingOperator k h U z = 0 := by
+      ContDiffOn ℝ ∞ U {z | (a : ℝ) < z.2} ∧
+      ∀ z, (a : ℝ) < z.2 → pricingOperator k h U z = 0 := by
   have hf : Continuous (fun x => canonicalPrice k h x a) :=
     (canonicalPrice_continuous hk).comp (continuous_id.prodMk continuous_const)
   obtain ⟨g,hg,hgc,hge⟩ := exists_continuous_compact_interval_extension hf L R
-  obtain ⟨U,hU,hinit,hUs,hPDE⟩ := exists_smooth_initial_solution hg hgc k h a
+  obtain ⟨U,hU,hinit,hUs,hPDE⟩ := exists_smooth_initial_solution hg hgc k h (a : ℝ)
   exact ⟨U,hU,fun x hx => (hinit x).trans (hge x hx),hUs,hPDE⟩
 
 end MathFin.BlackScholes.AmericanPut.Stopping
