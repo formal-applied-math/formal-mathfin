@@ -192,6 +192,7 @@ public import MathFin.Probability.Brownian.BrownianCylinderGeneration
 -- The Itô integral as a continuous linear isometry `Lp 2 trim_T → Lp 2 μ` on `[0,T]`
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFin.Probability.Analysis.LpMulIsometry
+public import MathFin.Probability.Analysis.VarianceRegression
 public import MathFin.Probability.Brownian.Girsanov.PredictableDensityGeneral
 public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 -- BrownianMotion's axiomatic characterisation, instantiated: the integral against M = φ●B is an

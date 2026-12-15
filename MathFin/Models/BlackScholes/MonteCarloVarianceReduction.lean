@@ -9,7 +9,7 @@ public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.MonteCarloPricer
 public import Mathlib.Probability.Independence.Integration
 public import Mathlib.Probability.Moments.Covariance
-public import Mathlib.Probability.Moments.Variance
+public import MathFin.Probability.Analysis.VarianceRegression
 
 /-!
 # Monte Carlo variance reduction: control variates and antithetic payoffs
@@ -42,25 +42,20 @@ reflection in the draw.
   covariance is nonpositive whenever `h` is monotone (`covariance_monotone_nonpos`,
   proved on a single draw by symmetrizing against an independent copy manufactured
   on the product of the space with itself), so a monotone payoff's antithetic
-  variance is at most half the crude one (`antithetic_variance_le`): at equal
-  function-evaluation count, since a pair averages two evaluations of the payoff, as
-  two crude draws do. The discounted put payoff is antitone in its draw
+  variance of one antithetic pair is at most half the variance of one crude draw
+  (`antithetic_variance_le`). The discounted put payoff is antitone in its draw
   (`antitone_payoff`, private), which discharges the monotone hypothesis for the put:
   its antithetic variance is at most half the crude variance with no hypotheses
   beyond the Black–Scholes instance itself (`bs_antithetic_variance_le`), and its
   antithetic estimator converges to `bsP`
   (`bs_antithetic_consistency`, `bs_antithetic_consistency_canonical`).
 
-Scope: variance statements are per-draw (the sample-mean scaling `1/n` is not
-taken), and "at most half" compares equal function-evaluation counts, per Owen's
-accounting. The control-variate quadratic algebra is the library's hedged-variance
-quadratic — `FuturesHedge.variance_hedged` and its minimum and argmin
-(`MathFin/Choice/Portfolio/FuturesHedge.lean`) — for a centered control: the adjusted
-payoff adds the variance-invariant constant `β·θ` to `f − β·h` and composes with the
-draw. A `Models`-to-`Choice` import is not a declared layer edge, so the family is
-restated here on the probability side instead of instantiating the sibling; the
-correlation form `cv_variance_optimal_one_minus_rho_sq` is the one algebraic fact the
-sibling does not carry. The variance theorems are stated for a single draw; the ensemble
+Each variance theorem concerns one draw or one pair. At equal evaluation cost, the
+comparison is with the average of two independent crude draws, whose variance is also half
+the variance of a single crude draw. The sample-mean variance scaling is outside the formal
+statements. For control variates, the common regression variance results in
+`Probability/Analysis/VarianceRegression.lean` apply after removing the constant `β·θ`.
+The ensemble
 theorems hypothesize their draws exactly as
 `MathFin/Models/BlackScholes/MonteCarloPricer.lean` does, with the canonical-ensemble
 instances discharging them. Monotonicity, not convexity, is the hypothesis for the
@@ -141,7 +136,7 @@ noncomputable def cvAdjustedPayoff (β θ : ℝ) (f h : ℝ → ℝ) (z : ℝ) :
 draws. -/
 noncomputable def cvEstimator (β θ : ℝ) (f h : ℝ → ℝ) {Ω : Type*} (Z : ℕ → Ω → ℝ) (n : ℕ)
     (ω : Ω) : ℝ :=
-  (∑ i ∈ Finset.range n, cvAdjustedPayoff β θ f h (Z i ω)) / (n : ℝ)
+  sampleMean (cvAdjustedPayoff β θ f h) Z n ω
 
 /-! ### The mean and variance of the adjusted payoff, for a single draw
 
@@ -168,8 +163,7 @@ regression estimator without the `1/n`): for payoffs in `L²`,
 
   `Var[f − β·h + βθ] = Var[f] − 2β·cov[f, h] + β²·Var[h]`.
 
-The algebra is the library's hedged-variance quadratic
-(`FuturesHedge.variance_hedged`) for a centered control — see the module scope. -/
+This uses `variance_sub_mul` and invariance under a constant shift. -/
 theorem cv_variance (hf : MemLp (fun ω ↦ f (Z ω)) 2 μ)
     (hh : MemLp (fun ω ↦ h (Z ω)) 2 μ) :
     Var[fun ω ↦ cvAdjustedPayoff β θ f h (Z ω); μ]
@@ -177,11 +171,10 @@ theorem cv_variance (hf : MemLp (fun ω ↦ f (Z ω)) 2 μ)
         - 2 * β * cov[fun ω ↦ f (Z ω), fun ω ↦ h (Z ω); μ]
         + β ^ 2 * Var[fun ω ↦ h (Z ω); μ] := by
   unfold cvAdjustedPayoff
-  have hmeas : AEStronglyMeasurable
-      (fun ω ↦ f (Z ω) - β * h (Z ω)) μ := (hf.sub (hh.const_mul β)).aestronglyMeasurable
-  rw [variance_add_const hmeas (β * θ), variance_fun_sub hf (hh.const_mul β),
-    covariance_const_mul_right, variance_const_mul]
-  ring
+  have hmeas : AEStronglyMeasurable (fun ω ↦ f (Z ω) - β * h (Z ω)) μ :=
+    (hf.sub (hh.const_mul β)).aestronglyMeasurable
+  rw [variance_add_const hmeas (β * θ)]
+  exact variance_sub_mul hf hh β
 
 /-- **The variance at the optimal coefficient** (Owen §8.9): at the regression
 coefficient `β* = cov[f∘Z, h∘Z]/Var[h∘Z]` (defined wherever `Var[h∘Z] > 0`), the
@@ -196,9 +189,11 @@ theorem cv_variance_min (hf : MemLp (fun ω ↦ f (Z ω)) 2 μ)
       = Var[fun ω ↦ f (Z ω); μ]
         - cov[fun ω ↦ f (Z ω), fun ω ↦ h (Z ω); μ] ^ 2
           / Var[fun ω ↦ h (Z ω); μ] := by
-  rw [cv_variance hf hh]
-  field_simp
-  ring
+  unfold cvAdjustedPayoff
+  have hmeas (b : ℝ) : AEStronglyMeasurable (fun ω ↦ f (Z ω) - b * h (Z ω)) μ :=
+    (hf.sub (hh.const_mul b)).aestronglyMeasurable
+  rw [variance_add_const (hmeas _)]
+  exact variance_sub_mul_at_regression hf hh hVh.ne'
 
 /-- **The variance at the optimal coefficient, correlation form** (Owen §8.9, his
 `Var(µ̂_βopt) = σ²(1 − ρ²)` without the `1/n`): `Var[f∘Z]·(1 − ρ²)`, where the
@@ -228,36 +223,11 @@ theorem cv_variance_minimal (hf : MemLp (fun ω ↦ f (Z ω)) 2 μ)
           cvAdjustedPayoff
             (cov[fun ω ↦ f (Z ω), fun ω ↦ h (Z ω); μ] / Var[fun ω ↦ h (Z ω); μ])
             θ f h (Z ω); μ] := by
-  have hquad : Var[fun ω ↦ cvAdjustedPayoff β θ f h (Z ω); μ]
-      = Var[fun ω ↦ f (Z ω); μ]
-        - 2 * β * cov[fun ω ↦ f (Z ω), fun ω ↦ h (Z ω); μ]
-        + β ^ 2 * Var[fun ω ↦ h (Z ω); μ] := cv_variance hf hh
-  have hmin : Var[fun ω ↦
-      cvAdjustedPayoff
-        (cov[fun ω ↦ f (Z ω), fun ω ↦ h (Z ω); μ] / Var[fun ω ↦ h (Z ω); μ])
-        θ f h (Z ω); μ]
-      = Var[fun ω ↦ f (Z ω); μ]
-        - cov[fun ω ↦ f (Z ω), fun ω ↦ h (Z ω); μ] ^ 2
-          / Var[fun ω ↦ h (Z ω); μ] := cv_variance_min hf hh hVh
-  rw [hquad, hmin]
-  have hV : 0 ≤ Var[fun ω ↦ h (Z ω); μ] := variance_nonneg _ _
-  have hsq : 0 ≤ (β - cov[fun ω ↦ f (Z ω), fun ω ↦ h (Z ω); μ]
-        / Var[fun ω ↦ h (Z ω); μ]) ^ 2 := sq_nonneg _
-  have hkey : Var[fun ω ↦ f (Z ω); μ]
-        - 2 * β * cov[fun ω ↦ f (Z ω), fun ω ↦ h (Z ω); μ]
-          + β ^ 2 * Var[fun ω ↦ h (Z ω); μ]
-        - (Var[fun ω ↦ f (Z ω); μ]
-          - cov[fun ω ↦ f (Z ω), fun ω ↦ h (Z ω); μ] ^ 2
-            / Var[fun ω ↦ h (Z ω); μ])
-      = Var[fun ω ↦ h (Z ω); μ]
-        * (β - cov[fun ω ↦ f (Z ω), fun ω ↦ h (Z ω); μ]
-              / Var[fun ω ↦ h (Z ω); μ]) ^ 2 := by
-    field_simp
-    ring
-  have hpos : 0 ≤ Var[fun ω ↦ h (Z ω); μ]
-        * (β - cov[fun ω ↦ f (Z ω), fun ω ↦ h (Z ω); μ]
-              / Var[fun ω ↦ h (Z ω); μ]) ^ 2 := mul_nonneg hV hsq
-  linarith [hkey, hpos]
+  unfold cvAdjustedPayoff
+  have hmeas (b : ℝ) : AEStronglyMeasurable (fun ω ↦ f (Z ω) - b * h (Z ω)) μ :=
+    (hf.sub (hh.const_mul b)).aestronglyMeasurable
+  rw [variance_add_const (hmeas β), variance_add_const (hmeas _)]
+  exact variance_sub_mul_regression_le hf hh hVh.ne' β
 
 end ControlVariateDraw
 
@@ -344,7 +314,7 @@ noncomputable def antitheticPayoff (h : ℝ → ℝ) (z : ℝ) : ℝ :=
 draws. -/
 noncomputable def antitheticEstimator (h : ℝ → ℝ) {Ω : Type*} (Z : ℕ → Ω → ℝ) (n : ℕ)
     (ω : Ω) : ℝ :=
-  (∑ i ∈ Finset.range n, antitheticPayoff h (Z i ω)) / (n : ℝ)
+  sampleMean (antitheticPayoff h) Z n ω
 
 section Antithetic
 
@@ -614,8 +584,7 @@ theorem covariance_antitone_nonpos (hanti : Antitone g) (hg : Measurable g)
   linarith
 
 /-- **Variance reduction for monotone payoffs**: a monotone payoff's antithetic
-variance is at most half the crude variance — at equal function-evaluation count,
-one pair averaging two evaluations against two crude draws (Owen's accounting). -/
+pair variance is at most half the variance of one crude payoff evaluation. -/
 theorem antithetic_variance_le (hmono : Monotone g) (hg : Measurable g)
     (hlaw : HasLaw Z (gaussianReal 0 1) μ)
     (hm : MemLp (fun ω ↦ g (Z ω)) 2 μ) :
