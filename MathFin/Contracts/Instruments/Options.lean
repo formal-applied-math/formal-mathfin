@@ -53,12 +53,13 @@ legs needs only their integrability (`Pricing/Parity.lean`).
 
 ## Main results
 
-* `europeanCall_equiv_put_add_forward` — a call is a put plus a forward.
+* `mk_europeanCall` — a call is a put plus a forward, as an identity in the module of contracts
+  up to static equivalence.
 * `gapCall_equiv_assetOrNothing_sub_digital`, `europeanCall_equiv_assetOrNothing_sub_digital` — a
   gap call, and a call, is an asset-or-nothing call less cash-or-nothing calls.
 * `straddle_equiv` — a straddle pays the distance `max (S_T − K) (K − S_T)` to its strike.
 * `strangle_equiv` — for `K₁ ≤ K₂` a strangle pays the distance from `S_T` to the band `[K₁, K₂]`.
-* `boxSpread_equiv`, `mk_boxSpread` — a box spread is `K₂ − K₁` zero-coupon bonds: put–call parity
+* `mk_boxSpread` — a box spread is `K₂ − K₁` zero-coupon bonds: put–call parity
   at `K₁` less put–call parity at `K₂`, as an identity in the module of contracts up to static
   equivalence.
 * `upAndIn_add_upAndOut_equiv` — the knock-in and the knock-out together are the vanilla.
@@ -342,20 +343,15 @@ theorem cappedCall_payoff_eq {K₁ K₂ : ℝ} (h : K₁ ≤ K₂) {T : ℝ≥0}
     List.sum_cons, List.sum_nil, one_mul, add_zero]
   linarith [MathFin.cappedCall_eq_bull_spread (s () T) K₁ K₂ h]
 
-/-- **A call is a put plus a forward**, statically: along any scenario and for any discount, the
-call struck at `K` pays what the put struck at `K` and the forward struck at `K` pay together,
-`max (S_T − K) 0 = max (K − S_T) 0 + (S_T − K)`. No model is involved. It is put–call parity on the
-observable `S_T` (`Contract.pay_call_equiv`). -/
-theorem europeanCall_equiv_put_add_forward (K : ℝ) (T : ℝ≥0) :
-    europeanCall K T ≈ (europeanPut K T).both (forward K T) :=
-  Contract.pay_call_equiv T (.obs () T) K
-
-/-- Put–call parity in the module of contracts up to static equivalence: the class of the call is
-the class of the put plus the class of the forward. -/
+/-- **A call is a put plus a forward** in the module of contracts up to static equivalence: along
+any scenario and for any discount, the call struck at `K` pays what the put struck at `K` and the
+forward struck at `K` pay together,
+`max (S_T − K) 0 = max (K − S_T) 0 + (S_T − K)`. No model is involved. It is put–call parity on
+the observable `S_T` (`Contract.pay_call_equiv`). -/
 theorem mk_europeanCall (K : ℝ) (T : ℝ≥0) :
     Contract.Static.mk (europeanCall K T)
       = Contract.Static.mk (europeanPut K T) + Contract.Static.mk (forward K T) :=
-  Contract.Static.mk_eq_mk.2 (europeanCall_equiv_put_add_forward K T)
+  Contract.Static.mk_eq_mk.2 (Contract.pay_call_equiv T (.obs () T) K)
 
 /-- The forwards at two strikes differ by the strike gap in zero-coupon bonds, in the module of
 contracts up to static equivalence. -/
@@ -379,11 +375,6 @@ theorem mk_boxSpread (K₁ K₂ : ℝ) (T : ℝ≥0) :
   simp only [boxSpread, cappedCall, Contract.Static.mk_both, Contract.Static.mk_scale,
     mk_europeanCall]
   module
-
-/-- **A box spread is `K₂ − K₁` zero-coupon bonds**, statically. -/
-theorem boxSpread_equiv (K₁ K₂ : ℝ) (T : ℝ≥0) :
-    boxSpread K₁ K₂ T ≈ (zeroCouponBond T).scale (K₂ - K₁) :=
-  Contract.Static.mk_eq_mk.1 (by rw [Contract.Static.mk_scale]; exact mk_boxSpread K₁ K₂ T)
 
 /-! ### Digitals -/
 

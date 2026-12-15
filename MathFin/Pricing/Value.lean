@@ -404,7 +404,7 @@ theorem Contract.value_eq_of_pathPV_eq {Q : Measure Ω} [IsProbabilityMeasure Q]
 
 /-- **Static parity: statically equivalent contracts have one value**, under every measure,
 deflator and model, with no hypothesis: the integrands agree at every outcome. The static parities
-of option theory are equivalences (`europeanCall_equiv_put_add_forward`, `boxSpread_equiv`,
+of option theory hold up to static equivalence (`mk_europeanCall`, `mk_boxSpread`,
 `upAndIn_add_upAndOut_equiv`), so each holds in every model; splitting a portfolio into the values
 of its legs (`Contract.value_both`) needs only their integrability. -/
 theorem Contract.value_eq_of_equiv {a b : Contract ι} (h : a ≈ b) (Q : Measure Ω)

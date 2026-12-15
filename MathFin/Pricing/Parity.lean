@@ -12,7 +12,7 @@ public import MathFin.Contracts.Instruments.Options
 # The forward, put–call parity and the static parities in every model
 
 `Contracts/Instruments/Options.lean` proves that a call is statically a put plus a forward
-(`europeanCall_equiv_put_add_forward`), so in every model the call's value is the put's plus the
+(`mk_europeanCall`), so in every model the call's value is the put's plus the
 forward's (`Contract.value_eq_of_equiv`, `Contract.value_both`). This file prices the
 forward without choosing a model. Only one fact about the model is used: the discounted
 underlying at maturity is integrable with mean `S₀`. Then the forward struck at `K` is worth
@@ -135,15 +135,18 @@ theorem value_forward_of_integral [IsProbabilityMeasure Q]
 
 /-- **Put–call parity, in any model.** For any measure, deflator and model, if the put's and the
 forward's deflated payoffs are integrable, the call is worth the put plus the forward: the call
-is statically the put plus the forward (`europeanCall_equiv_put_add_forward`), so it has their
+is statically the put plus the forward (`mk_europeanCall`), so it has their
 combination's value (`Contract.value_eq_of_equiv`), which splits over the integrable legs. -/
 theorem value_europeanCall_eq_put_add_forward (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ)
     (X : Unit → ℝ≥0 → Ω → ℝ) {K : ℝ} {T : ℝ≥0}
     (hput : Integrable (fun ω ↦ (europeanPut K T).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q)
     (hfwd : Integrable (fun ω ↦ (forward K T).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q) :
     (europeanCall K T).value Q D X = (europeanPut K T).value Q D X + (forward K T).value Q D X := by
-  rw [Contract.value_eq_of_equiv (europeanCall_equiv_put_add_forward K T),
-    Contract.value_both _ _ _ _ _ hput hfwd]
+  have h : europeanCall K T ≈ (europeanPut K T).both (forward K T) :=
+    Contract.Static.mk_eq_mk.1 (by
+      rw [Contract.Static.mk_both]
+      exact mk_europeanCall K T)
+  rw [Contract.value_eq_of_equiv h, Contract.value_both _ _ _ _ _ hput hfwd]
 
 /-- **Put–call parity in closed form, in any model** in which the discounted underlying at `T`
 is integrable with mean `S₀`: `C − P = S₀ − K D(T)`. No integrability of either option is
@@ -180,13 +183,15 @@ theorem integral_call_sub_put {μ : Measure Ω} [IsProbabilityMeasure μ] {f : �
 
 /-- **A box spread is worth `K₂ − K₁` zero-coupon bonds**, under every measure, deflator and
 model: the equality of values needs no hypothesis, since the box is statically `K₂ − K₁` bonds
-(`boxSpread_equiv`) and `value` is homogeneous unconditionally. Each side is a price when the
+(`mk_boxSpread`) and `value` is homogeneous unconditionally. Each side is a price when the
 deflator at `T` is integrable under a pricing measure; otherwise both are the same junk value. -/
 theorem value_boxSpread (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ) (X : Unit → ℝ≥0 → Ω → ℝ)
     (K₁ K₂ : ℝ) (T : ℝ≥0) :
     (boxSpread K₁ K₂ T).value Q D X
       = (K₂ - K₁) * (zeroCouponBond T : Contract Unit).value Q D X := by
-  rw [Contract.value_eq_of_equiv (boxSpread_equiv K₁ K₂ T), Contract.value_scale]
+  have h : boxSpread K₁ K₂ T ≈ (zeroCouponBond T).scale (K₂ - K₁) :=
+    Contract.Static.mk_eq_mk.1 (by rw [Contract.Static.mk_scale]; exact mk_boxSpread K₁ K₂ T)
+  rw [Contract.value_eq_of_equiv h, Contract.value_scale]
 
 /-- **A call is an asset-or-nothing call less `K` cash-or-nothing calls**, in every model where
 the two digitals' deflated payoffs are integrable (`europeanCall_equiv_assetOrNothing_sub_digital`).
