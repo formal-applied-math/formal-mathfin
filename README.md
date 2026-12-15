@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1146 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1098 are proved in
+The [corpus](docs/glossary.md#corpus) records 1148 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1100 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 29 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -169,8 +169,8 @@ Lean module headers and commit history identify formalization authors, and the
   conjecture in the form of Gulisashvili's formula (55) (Gulisashvili's Theorem 4.2, the criterion
   by sharp rises of the scale and a counterexample), and the market of a value revealed at a random time
   ([preprint](https://doi.org/10.5281/zenodo.24967704)).
-- [Robert Martin](https://github.com/robertmartin8): log-convexity of the American put exercise
-  boundary, and the SVI polynomial-sign certificate, ported from his
+- [Robert Martin](https://github.com/robertmartin8): log-convexity and hypertranscendence of
+  the American put exercise boundary, and the SVI polynomial-sign certificate, ported from his
   [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity) and
   [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI).
 - [Anoop R. Menon](https://github.com/anoopmenon9): Doob's Lᵖ maximal inequality for

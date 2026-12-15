@@ -90,10 +90,10 @@ theorem right_deriv_ge_of_linear_lower {F : ℝ → ℝ} {L m v : ℝ}
   have he := (le_div_iff₀ (show 0 < x from hx0)).mpr (hlower x hx0 hx.le)
   simpa only [slope, hzero, vsub_eq_sub, sub_zero, smul_eq_mul, div_eq_inv_mul] using he
 
-/-- Quantitative terminal Hopf estimate. The bottom and right edges dominate
-the barrier, and the left edge is nonnegative. The PDE is a supersolution
-inequality, so equality is not necessary. -/
-theorem terminal_hopf_of_barrier {u D : ℝ → ℝ → ℝ} {L a T η lam v : ℝ}
+/-- If `u` is a supersolution on `[0, L] × [a, T]`, `u ≥ 0` at `x = 0`, `u` lies above the
+exponential barrier `expBarrier η lam` at the initial time and on the right edge, and
+`0 ≤ lam + D` in the interior, then `η * lam * x ≤ u x T` for `x ∈ [0, L]`. -/
+theorem terminal_linear_lower_of_barrier {u D : ℝ → ℝ → ℝ} {L a T η lam : ℝ}
     (hL : 0 < L) (haT : a ≤ T) (hη : 0 < η) (hlam : 0 < lam)
     (hu : ContinuousOn (fun z : ℝ × ℝ => u z.1 z.2) (movingStrip (fun _ => 0) L a T))
     (hux : ∀ x t, 0 < x → x < L → a < t → t ≤ T → ContDiffAt ℝ 2 (fun y => u y t) x)
@@ -103,9 +103,8 @@ theorem terminal_hopf_of_barrier {u D : ℝ → ℝ → ℝ} {L a T η lam v : �
     (hD : ∀ x t, 0 < x → x < L → a < t → t ≤ T → 0 ≤ lam + D x t)
     (hbottom : ∀ x, 0 ≤ x → x ≤ L → expBarrier η lam x ≤ u x a)
     (hleft : ∀ t, a ≤ t → t ≤ T → 0 ≤ u 0 t)
-    (hright : ∀ t, a ≤ t → t ≤ T → expBarrier η lam L ≤ u L t)
-    (hzero : u 0 T = 0) (hd : HasDerivWithinAt (fun x => u x T) v (Ici 0) 0) :
-    η * lam ≤ v := by
+    (hright : ∀ t, a ≤ t → t ≤ T → expBarrier η lam L ≤ u L t) :
+    ∀ x ∈ Icc 0 L, η*lam*x ≤ u x T := by
   let w : ℝ → ℝ → ℝ := fun x t => expBarrier η lam x - u x t
   have hB : ContDiff ℝ 2 (expBarrier η lam) :=
     (expBarrier_smooth η lam).of_le (WithTop.coe_le_coe.mpr le_top)
@@ -115,7 +114,8 @@ theorem terminal_hopf_of_barrier {u D : ℝ → ℝ → ℝ} {L a T η lam v : �
       DifferentiableAt ℝ (w x) t :=
     (hasDerivAt_const t (expBarrier η lam x)).differentiableAt.sub (hut x t hx hxL hat htT)
   have hwpde (x t : ℝ) (hat : a < t) (htT : t ≤ T) (hx : 0 < x) (hxL : x < L) :
-      deriv (w x) t ≤ deriv (deriv (fun y => w y t)) x + D x t * deriv (fun y => w y t) x := by
+      deriv (w x) t ≤
+        deriv (deriv (fun y => w y t)) x + D x t * deriv (fun y => w y t) x := by
     have hs := hux x t hx hxL hat htT
     have hxx : deriv (deriv (fun y => w y t)) x =
         deriv (deriv (expBarrier η lam)) x - deriv (deriv (fun y => u y t)) x := by
@@ -133,13 +133,33 @@ theorem terminal_hopf_of_barrier {u D : ℝ → ℝ → ℝ} {L a T η lam v : �
     (fun x hx hxL => sub_nonpos.mpr (hbottom x hx hxL))
     (fun t hat htT => by simpa [w, expBarrier] using neg_nonpos.mpr (hleft t hat htT))
     (fun t hat htT => sub_nonpos.mpr (hright t hat htT))
-  apply right_deriv_ge_of_linear_lower hL hzero hd
-  intro x hx hxL
+  intro x hx
+  obtain ⟨hx,hxL⟩ := hx
   have he := Real.add_one_le_exp (lam * x)
   have hb : η * lam * x ≤ expBarrier η lam x := by
     dsimp [expBarrier]
     nlinarith [mul_le_mul_of_nonneg_left he hη.le]
-  exact hb.trans (sub_nonpos.mp (hcomp (x,T) ⟨haT, le_rfl, hx.le, hxL⟩))
+  exact hb.trans (sub_nonpos.mp (hcomp (x,T) ⟨haT, le_rfl, hx, hxL⟩))
+
+/-- Quantitative terminal Hopf estimate. The bottom and right edges dominate
+the barrier, and the left edge is nonnegative. The PDE is a supersolution
+inequality, so equality is not necessary. -/
+theorem terminal_hopf_of_barrier {u D : ℝ → ℝ → ℝ} {L a T η lam v : ℝ}
+    (hL : 0 < L) (haT : a ≤ T) (hη : 0 < η) (hlam : 0 < lam)
+    (hu : ContinuousOn (fun z : ℝ × ℝ => u z.1 z.2) (movingStrip (fun _ => 0) L a T))
+    (hux : ∀ x t, 0 < x → x < L → a < t → t ≤ T → ContDiffAt ℝ 2 (fun y => u y t) x)
+    (hut : ∀ x t, 0 < x → x < L → a < t → t ≤ T → DifferentiableAt ℝ (u x) t)
+    (hpde : ∀ x t, 0 < x → x < L → a < t → t ≤ T →
+      deriv (deriv (fun y => u y t)) x + D x t * deriv (fun y => u y t) x ≤ deriv (u x) t)
+    (hD : ∀ x t, 0 < x → x < L → a < t → t ≤ T → 0 ≤ lam + D x t)
+    (hbottom : ∀ x, 0 ≤ x → x ≤ L → expBarrier η lam x ≤ u x a)
+    (hleft : ∀ t, a ≤ t → t ≤ T → 0 ≤ u 0 t)
+    (hright : ∀ t, a ≤ t → t ≤ T → expBarrier η lam L ≤ u L t)
+    (hzero : u 0 T = 0) (hd : HasDerivWithinAt (fun x => u x T) v (Ici 0) 0) :
+    η * lam ≤ v := by
+  exact right_deriv_ge_of_linear_lower hL hzero hd (fun x hx hxL =>
+    terminal_linear_lower_of_barrier hL haT hη hlam hu hux hut hpde hD hbottom hleft hright
+      x ⟨hx.le, hxL⟩)
 
 /-- Strict positivity on the compact bottom and right edges supplies a
 positive barrier scale. This is a proved compactness step, not an extra
@@ -170,6 +190,37 @@ theorem exists_expBarrier_below_edges {u : ℝ → ℝ → ℝ} {L a T lam : ℝ
   · intro t hat htT
     exact (hbound L le_rfl).trans ((min_le_right _ _).trans (htmin ⟨hat,htT⟩))
 
+/-- If `u` is a supersolution on `[0, L] × [a, T]` with drift `D ≥ -M`, `u ≥ 0` at `x = 0`, and
+`u > 0` at the initial time and on the right edge, then `m * x ≤ u x T` on `[0, L]` for some
+`m > 0`. -/
+theorem terminal_linear_lower {u D : ℝ → ℝ → ℝ} {L a T M : ℝ}
+    (hL : 0 < L) (haT : a ≤ T)
+    (hu : ContinuousOn (fun z : ℝ × ℝ => u z.1 z.2) (movingStrip (fun _ => 0) L a T))
+    (hux : ∀ x t, 0 < x → x < L → a < t → t ≤ T → ContDiffAt ℝ 2 (fun y => u y t) x)
+    (hut : ∀ x t, 0 < x → x < L → a < t → t ≤ T → DifferentiableAt ℝ (u x) t)
+    (hpde : ∀ x t, 0 < x → x < L → a < t → t ≤ T →
+      deriv (deriv (fun y => u y t)) x + D x t * deriv (fun y => u y t) x ≤ deriv (u x) t)
+    (hD : ∀ x t, 0 < x → x < L → a < t → t ≤ T → -M ≤ D x t)
+    (hbottom : ∀ x ∈ Icc 0 L, 0 < u x a)
+    (hleft : ∀ t, a ≤ t → t ≤ T → 0 ≤ u 0 t)
+    (hright : ∀ t ∈ Icc a T, 0 < u L t) :
+    ∃ m : ℝ, 0 < m ∧ ∀ x ∈ Icc 0 L, m*x ≤ u x T := by
+  have hbcont : ContinuousOn (fun x => u x a) (Icc 0 L) :=
+    hu.comp (continuousOn_id.prodMk continuousOn_const) (fun _ hx => ⟨le_rfl,haT,hx⟩)
+  have hrcont : ContinuousOn (u L) (Icc a T) :=
+    hu.comp (continuousOn_const.prodMk continuousOn_id) (fun _ ht => ⟨ht.1,ht.2,hL.le,le_rfl⟩)
+  let lam := |M|+1
+  have hlam : 0 < lam := by dsimp [lam]; positivity
+  obtain ⟨η,hη,hb,hr⟩ :=
+    exists_expBarrier_below_edges hL haT hlam.le hbcont hrcont hbottom hright
+  refine ⟨η*lam,mul_pos hη hlam,?_⟩
+  exact terminal_linear_lower_of_barrier hL haT hη hlam hu hux hut hpde
+    (fun x t hx hxL hat htT => by
+      have := hD x t hx hxL hat htT
+      dsimp [lam]
+      linarith [le_abs_self M]) hb hleft hr
+
+
 /-- Terminal boundary-point lemma with qualitative positivity hypotheses.
 Only a lower bound on the drift and a one-sided terminal derivative are used.
 The needed positive barrier scale is constructed by compactness. -/
@@ -186,18 +237,9 @@ theorem terminal_hopf {u D : ℝ → ℝ → ℝ} {L a T M v : ℝ}
     (hright : ∀ t ∈ Icc a T, 0 < u L t)
     (hzero : u 0 T = 0) (hd : HasDerivWithinAt (fun x => u x T) v (Ici 0) 0) :
     0 < v := by
-  have hbcont : ContinuousOn (fun x => u x a) (Icc 0 L) := by
-    exact hu.comp (continuousOn_id.prodMk continuousOn_const) (fun _ hx => ⟨le_rfl,haT,hx⟩)
-  have hrcont : ContinuousOn (u L) (Icc a T) := by
-    exact hu.comp (continuousOn_const.prodMk continuousOn_id) (fun _ ht => ⟨ht.1,ht.2,hL.le,le_rfl⟩)
-  let lam := |M| + 1
-  have hlam : 0 < lam := by dsimp [lam]; positivity
-  obtain ⟨η,hη,hb,hr⟩ := exists_expBarrier_below_edges hL haT hlam.le hbcont hrcont hbottom hright
-  have hderiv := terminal_hopf_of_barrier hL haT hη hlam hu hux hut hpde
-    (fun x t hx hxL hat htT => by
-      have := hD x t hx hxL hat htT
-      dsimp [lam]
-      linarith [le_abs_self M]) hb hleft hr hzero hd
-  exact (mul_pos hη hlam).trans_le hderiv
+  obtain ⟨m, hm, hlower⟩ :=
+    terminal_linear_lower hL haT hu hux hut hpde hD hbottom hleft hright
+  exact hm.trans_le (right_deriv_ge_of_linear_lower hL hzero hd
+    (fun x hx hxL => hlower x ⟨hx.le, hxL⟩))
 
 end MathFin

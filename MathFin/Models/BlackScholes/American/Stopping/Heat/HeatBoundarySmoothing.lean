@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.FlatHeatKernel
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.HeatBoundaryExtension
+public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.FlatHeatKernel
+public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryExtension
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-! # Interior smoothing of continuous compact boundary data
