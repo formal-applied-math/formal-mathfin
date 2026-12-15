@@ -25,24 +25,22 @@ the fair forward on the terminal value alone is `F = (S₀ − I)/DF`
 (`forward_price_dividends_from_no_arbitrage`); at the flat rate `r` this is the closed form
 `F = (S₀ − ∑ i D i · e^{−r·t i}) · e^{rT}` (`forward_price_discreteDividends`; Hull, eq. (5.2)).
 
-The **ex-date strike map**: with each dividend reinvested at the rate `r`, the market asset is
-the stock's dividend-free twin at the same spot, the stock position with each dividend retained
-and reinvested; the stock's terminal price, after the ex-dates of the dividends paid up to `T`
-have passed, is the ex-dividend price, the twin's terminal less the dividends' value at `T`,
-`C = ∑ i D i · e^{r(T − t i)}`. The call with strike `K` on the stock is therefore the call
-with strike `K + C` on the twin (`cumDividendCall`, `cumDividendCall_equiv`): a static
-equivalence, hence one price in every market under every measure (`price_cumDividendCall`). In
-the Black–Scholes market whose asset is the twin, that price is the Black–Scholes formula at
-the shifted strike (`price_cumDividendCall_eq_bsShiftedStrike`).
+The **ex-date strike map** uses a market asset specified as the cum-dividend wealth,
+with dividends retained and reinvested at rate `r`. Subtract the supplied terminal deduction
+`C = ∑ i D i · e^{r(T − t i)}` to obtain the ex-dividend terminal value in this specification.
+A call with strike `K` on that value has the same pathwise payoff as a call with strike
+`K + C` on the market asset (`cumDividendCall_equiv`), so the two `Market.price` integrals
+are equal (`price_cumDividendCall`). Imposing a Black–Scholes law on the cum-dividend asset
+gives the shifted-strike formula (`price_cumDividendCall_eq_bsShiftedStrike`). A lognormal
+terminal asset minus a positive `C` can have a negative ex-dividend price.
 
 The **escrowed model** prices the forward exactly: the Black–Scholes lognormal model at the
 spot reduced by the dividends' present value — that present value being the deterministic-market
 price of the dividend schedule (`price_fixedFlows_expNumeraire`) — has expected terminal price
 `(S₀ − PV) · e^{rT}`, the dividend-adjusted forward
-(`escrowedTerminal_forward_eq_dividendAdjusted`; Hull, ch. 15, "Dividends"). No closed-form
-vanilla price under the discrete-dividend model is claimed: the piecewise-lognormal model, in
-which the stock jumps down by the dividend at each ex-date, has none (Healy 2021). That is
-future work.
+(`escrowedTerminal_forward_eq_dividendAdjusted`; Hull, ch. 15, "Dividends"). The
+piecewise-lognormal model with downward price jumps at the ex-dates is outside the
+theorems' scope.
 
 ## Main definitions
 
@@ -147,10 +145,10 @@ so the payoff is `max (S̃_T − C − K) 0`. -/
 noncomputable def cumDividendCall (C K : ℝ) (T : ℝ≥0) : Contract Unit :=
   .pay T (((Payoff.obs () T).sub (.const C)).call K)
 
-/-- **The ex-date strike map**: the deterministic dividends shift the strike, not the price.
+/-- **The ex-date strike map**: a terminal deduction `C` is equivalent to a strike increase of `C`.
 The call on the stock is statically equivalent to the call on the market's asset (the stock's
 dividend-free twin) at the shifted strike `K + C`: along every scenario the two payoffs are
-`max (S̃_T − C − K) 0` and `max (S̃_T − (K + C)) 0`, and `C` cancels. -/
+`max (S̃_T − C − K) 0` and `max (S̃_T − (K + C)) 0`, and the two strike expressions agree. -/
 theorem cumDividendCall_equiv (C K : ℝ) (T : ℝ≥0) :
     cumDividendCall C K T ≈ europeanCall (K + C) T := fun D s ↦ by
   unfold cumDividendCall europeanCall europeanCallPayoff
@@ -159,8 +157,7 @@ theorem cumDividendCall_equiv (C K : ℝ) (T : ℝ≥0) :
   rw [show (s () T - C) - K = s () T - (K + C) from by ring]
 
 /-- **One price for the mapped pair**: statically equivalent contracts have one price
-(`Market.price_eq_of_equiv`), so in every market, under every measure, the call on the stock is
-worth the call with strike `K + C` on the market's asset. -/
+(`Market.price_eq_of_equiv`), so the two pricing integrals coincide under any measure. -/
 theorem price_cumDividendCall (M : Market Unit Ω) (Q : Measure Ω) (C K : ℝ) (T : ℝ≥0) :
     M.price Q (cumDividendCall C K T) = M.price Q (europeanCall (K + C) T) :=
   Market.price_eq_of_equiv M Q (cumDividendCall_equiv C K T)
@@ -168,8 +165,8 @@ theorem price_cumDividendCall (M : Market Unit Ω) (Q : Measure Ω) (C K : ℝ) 
 variable {μ : Measure Ω} [IsProbabilityMeasure μ] {W : ℝ≥0 → Ω → ℝ}
   (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t)) {S₀ m r σ : ℝ}
 
-/-- **The strike map, evaluated**: in the Black–Scholes market whose asset is the stock's
-dividend-free twin (each dividend retained and reinvested at `r`), under the Girsanov pricing
+/-- **The strike map, evaluated**: in the Black–Scholes market with the cum-dividend wealth
+as its asset (with reinvestment at `r`), under the Girsanov pricing
 measure of `θ = (m − r)/σ`, the call on the stock — its terminal price at `T` is the ex-dividend
 price, the twin's terminal less `C` — is worth the Black–Scholes formula at the shifted strike
 `K + C`:

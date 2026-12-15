@@ -213,22 +213,14 @@ value `I`, the fair forward on the terminal value is `F = (S₀ − I)/DF`
 the dividends' present value as a market price — the `fixedFlows` schedule (the `payFlows` of
 the constant payoffs) is worth `∑ Dᵢ e^{−r tᵢ}` in the deterministic bond market at the
 money-market numéraire `e^{rt}`, under every probability measure (`price_fixedFlows_expNumeraire`, from
-`price_fixedFlows_deterministicMarket`); the ex-date strike map — with each dividend
-reinvested at `r`, the market's asset is the stock's dividend-free twin at the same spot, the
-stock's terminal price after the ex-dates of the dividends paid up to `T` is the ex-dividend
-price (the twin's terminal less `C`, the dividends' value at `T`), and the call with strike `K`
-on the stock is statically equivalent to the call with strike `K + C` on the twin
-(`cumDividendCall`, `cumDividendCall_equiv`), hence one price in every market under every
-measure (`price_cumDividendCall`), and in the Black–Scholes market it is the Black–Scholes
-formula at the shifted strike (`price_cumDividendCall_eq_bsShiftedStrike`, by
-`price_europeanCall_constGirsanovMeasure`); and the escrowed model — the lognormal model at the
-spot reduced by the schedule's deterministic-market price — has expected terminal price
-`(S₀ − PV) e^{rT}`, exactly the dividend-adjusted forward
-(`escrowedTerminal_forward_eq_dividendAdjusted`). Corpus counts on this tree: 1126 results, 1081
-proved in full. Not proved: no closed-form vanilla price under the discrete-dividend model
-is claimed or compared (the piecewise-lognormal model has none; Healy 2021), the strike map's
-evaluated form needs the shifted strike positive, and the escrowed spot must be positive
-(`LognormalHyp`'s `S_0_pos`).
+`price_fixedFlows_deterministicMarket`). The strike map equates the two `Market.price`
+integrals for a call on cum-dividend wealth less a specified deduction `C` and a call on
+that wealth at strike `K + C`. When the cum-dividend asset follows Black–Scholes and the
+shifted strike is positive, the shifted-strike formula applies. Subtracting a positive `C`
+from a lognormal terminal asset can give a negative ex-dividend price. The escrowed model at
+positive spot `S₀ − PV` has expected terminal value `(S₀ − PV) e^{rT}`, the dividend-adjusted
+forward (`escrowedTerminal_forward_eq_dividendAdjusted`). The piecewise-lognormal stock
+with jumps at dividend dates is outside the scope of this calculation.
 
 ### Scalar reflected Lipschitz SDEs (2026-12-10)
 
@@ -789,17 +781,16 @@ library states the identity per change of numéraire.
 
 ### Currency and equity swaps at inception (2026-12-02)
 
-One `full` entry in `benchmarks/interest_rates.json` (`mf-currency-equity-swaps`). The corpus
-goes from 955 to 956 entries: 910 full (from 909), 18 library wrappers, 28 reduced cores.
+One `full` entry in `benchmarks/interest_rates.json` (`mf-currency-equity-swaps`).
 
 - **`mf-currency-equity-swaps`** (MathFin/Models/Forwards/CurrencyEquitySwaps.lean): the entry's
   theorems are `market_currencySwapForwards_price_zero` — in a finite-state market pricing the
   domestic bond at `zcbFormula r_d 0 (T i)` and the forward claim on the foreign unit at
-  `S · zcbFormula r_f 0 (T i)` at every payment date, the schedule of forwards paying the spot less the
-  covered-interest-parity forward `fxForward S r_d r_f (T i)` is worth zero
+  `S · zcbFormula r_f 0 (T i)` on `T 0, …, T (n − 1)`, the unweighted strip of forwards paying
+  the foreign spot less the parity forward `fxForward S r_d r_f (T i)` is worth zero
   (`market_covered_interest_parity` at each date, `Contract.value_payFlows` linearity) — and
-  `market_equitySwap_zero_at_reset` (the single-period total-return reset, no finiteness
-  hypothesis). The module also proves the value identity and Hull's two routes: the fixed-for-fixed swap on unit
+  `market_equitySwap_zero_at_reset` (the single-period total-return reset, using the given
+  index-claim price at the nonzero normalization and the par-floater identity). The module also proves the value identity and Hull's two routes: the fixed-for-fixed swap on unit
   foreign principal and domestic principal at spot is worth
   `S · B_f − S · B_d` (`currencySwapValue`) and worth zero exactly when the two domestic values
   agree (`currencySwapValue_eq_zero_iff`, the `zcbFormula` instance
@@ -1618,17 +1609,14 @@ entries, 29 reduced cores).
 
 ### Recovery conventions: market value and treasury (2026-12-01)
 
-One `full` entry in `benchmarks/credit.json`. It adds one entry to the corpus: 1125 entries on
-`main` before it, 1126 with it (1081 proved in full, 19 library wrappers, 26 reduced cores —
-the counts of the tree it lands on).
+One `full` entry in `benchmarks/credit.json`, `mf-recovery-conventions`, exports the
+exponential factorization and the maturity-paid treasury contract value.
 
-- **`mf-recovery-conventions`** (`MathFin/Models/Credit/Recovery.lean`): the two reduced-form
-  recovery conventions whose pricing statements were missing. Fractional recovery of market value
-  (Duffie–Singleton): the discount factor at the defaultable short rate `r + λ·L` — the hazard
-  survival at the summed hazard — splits into the risk-free discount `exp(−∫ r)` times the
-  survival at the loss-adjusted hazard `λ·L` (`hazardSurvival_lossHazard_split`), with the
-  constant-hazard instance `exp(−r·T)·survivalProbability (λ·L) 0 T`
-  (`hazardSurvival_const_lossHazard`). Fractional recovery of treasury (Jarrow–Turnbull) as a
+- In [`Recovery.lean`](../MathFin/Models/Credit/Recovery.lean), given the Duffie–Singleton
+  effective short rate `r + λ·L`, its discount factors into the risk-free discount
+  `exp(−∫ r)` and survival at `λ·L` (`hazardSurvival_lossHazard_split`). The module also
+  gives the flat-rate case (`hazardSurvival_const_lossHazard`). For fractional recovery of
+  treasury (Jarrow–Turnbull), the maturity-paid result is a
   contract value: `treasuryRecoveryBond` pays the recovered fraction `R` at maturity on default
   and the principal on survival, and against a default time with survival function `S` and a
   deterministic discount curve `D` is worth `D(T)·(R + (1 − R)·S(T))`
@@ -1636,7 +1624,7 @@ the counts of the tree it lands on).
   curve, `D(T)·(R + (1 − R)·hazardSurvival h T)` (`value_treasuryRecoveryBond_coxDefaultTime`).
   The convention is commonly read as paying the recovery at the default time; for a discount
   curve nonzero on `[0, T]` the discounted at-default payment `D(τ⁺)·R·D(T)/D(τ⁺)` is
-  `R·D(T)·1{τ ≤ T}` pointwise (with `D` read at `τ` made nonnegative), so the at-default timing
+  `R·D(T)·1{τ ≤ T}` pointwise (with `τ⁺` the nonnegative part of the default time), so the at-default timing
   has the value `R·D(T)·(1 − S(T))`, the contract's recovery leg
   (`value_treasuryRecoveryAtDefault`). The scale `D(T)/D(τ⁺)` is the default-free forward bond
   price that `bondPrice_deterministic` gives as a ratio `D T / D t`. For a
@@ -1644,9 +1632,7 @@ the counts of the tree it lands on).
   (`value_scale_cdsProtectionAtDefault_sub_pay`, `MathFin/Models/Credit/DefaultTime.lean`); the
   treasury recovery's per-path scale is the instance that closes it. Cited:
   Duffie & Singleton (1999), Jarrow & Turnbull (1995); the definitions and attributions follow
-  the open account in Berd (2009) §4.2, which names each convention's source paper, and the
-  closed forms are consequences of those definitions, proved here rather than transcribed — the
-  two primaries were not reachable in open access, and the entry discloses this. Section 4.2 is
+  the open account in Berd (2009) §4.2, which names each convention's source paper. Section 4.2 is
   definitional; its own assessment of the conventions (neither fits market behaviour well when
   bonds trade at substantial discounts, recovery of treasury is called wholly unsuitable for
   valuing credit-risky instruments, and recovery of par is advocated instead) concerns market

@@ -11,26 +11,20 @@ public import MathFin.Models.Credit.DefaultTime
 /-!
 # Recovery conventions: market value and treasury
 
-The two reduced-form recovery conventions whose pricing statements were missing from the credit
-modules. Under **fractional recovery of market value** (Duffie–Singleton), a defaulting bond
-loses a given fraction of its value just prior to default, so the defaultable discount bond
-prices at the defaultable short rate `r + λ·L`: the risk-free rate `r` plus the loss-adjusted
-hazard `λ·L`. Under **fractional recovery of treasury** (Jarrow–Turnbull), a defaulting bond is
-valued at the fraction `R` of the risk-free present value of its remaining cash flows.
-
-The market-value statement is the multiplicative split of the hazard survival at the summed
-hazard (`hazardSurvival_lossHazard_split`): the discount factor at `r + λ·L` is the risk-free
-discount `exp(−∫ r)` times the survival at the loss-adjusted hazard `λ·L`, with the
-constant-hazard instance (`hazardSurvival_const_lossHazard`).
+Under **fractional recovery of market value** (Duffie–Singleton), the effective short rate is
+`r + λ·L`, where `r` is the risk-free rate and `λ·L` is the loss-adjusted hazard. Given that
+rate, `hazardSurvival_lossHazard_split` factors its exponential discount into the risk-free
+discount `exp(−∫ r)` and the survival at `λ·L`. `hazardSurvival_const_lossHazard` gives the
+flat-rate case.
 
 The treasury statement is a contract value. The zero-coupon form of the convention is the
 contract `treasuryRecoveryBond`: it pays the recovered fraction `R` at maturity if default
 happened first, and the principal `1` at maturity on survival; under a deterministic discount
 curve `D` and survival function `S` it is worth `D(T)·(R + (1 − R)·S(T))`
 (`value_treasuryRecoveryBond`), the convention's value `P(0,T)·(S(T) + R·(1 − S(T)))`. The
-convention is commonly read as paying the recovery at the default time (the Jarrow–Turnbull
-timing); under deterministic discounting, for a discount curve nonzero on `[0, T]`, the two
-timings have the same value:
+recovery can instead be paid at the default time. The two timings have the same value
+under a positive deterministic discount curve. The Lean equality requires only that the
+curve be nonzero on `[0, T]`:
 the discounted at-default payment
 `D(τ⁺)·R·D(T)/D(τ⁺)` is `R·D(T)·1{τ ≤ T}` (`value_treasuryRecoveryAtDefault`, with `D` read at
 `τ` made nonnegative), which is exactly the value of the contract's maturity-paid recovery leg.
@@ -91,12 +85,10 @@ namespace MathFin
 
 open Real MeasureTheory intervalIntegral
 
-/-- **Recovery of market value: the defaultable discount factor splits.** Under the
-fractional-recovery-of-market-value convention a defaulting bond loses the fraction `L` of its
-value just prior to default, so the defaultable discount factor `exp(−∫(r + λ·L))` — the hazard
-survival at the defaultable short rate `r + λ·L` — is the risk-free discount `exp(−∫ r)` times
-the survival at the loss-adjusted hazard `λ·L` (`hazardSurvival` at `lam·L`). The zero-anchored
-credit instance of `thieleFactor_eq_exp_neg_integral` (`MathFin/Insurance/Mortality.lean`). -/
+/-- Given the effective short rate `r + λ·L` of fractional recovery of market value, its
+exponential discount factors as the risk-free discount `exp(−∫ r)` times the survival at
+`λ·L`. This is the zero-anchored credit instance of `thieleFactor_eq_exp_neg_integral`
+(`MathFin/Insurance/Mortality.lean`). -/
 theorem hazardSurvival_lossHazard_split {r lam L : ℝ → ℝ} (T : ℝ)
     (hr : IntervalIntegrable r volume 0 T)
     (hlamL : IntervalIntegrable (fun s ↦ lam s * L s) volume 0 T) :
@@ -191,8 +183,8 @@ theorem value_treasuryRecoveryBond (hτ : Measurable τ)
 omit [IsProbabilityMeasure Q] in
 /-- **Recovery of treasury, paid at the default time, has the same value.** The convention pays
 at default the fraction `R` of the risk-free present value of the remaining cash flows; for a
-zero-coupon bond and a discount curve `D` (read at `τ` made nonnegative) that is nonzero on
-`[0, T]`, that payment at the default time `τ` is `R·D(T)/D(τ⁺)`: `R` times the default-free
+zero-coupon bond and a discount curve `D` nonzero on `[0, T]` (with `τ⁺` the nonnegative
+part of the payment time `τ`), that payment at the default time `τ` is `R·D(T)/D(τ⁺)`: `R` times the default-free
 forward bond price, which `bondPrice_deterministic` gives as the ratio `D T / D t`. The payment's
 discounted value is `R·D(T)·1{τ ≤ T}` pointwise: the discounting and the treasury value cancel.
 Its value is
