@@ -31,12 +31,10 @@ rather than an interval-overlap formula.
 Mirrors our continuous `FilteredIto.CommonL2.simpleProcessL2_norm_sq`; consumes B1
 (`compensated_simple_isometry`), whose Poisson-random-measure object's field shape is consulted from
 `cgarryZA/LevyStochCalc` (Apache-2.0, cited) — a faithful rendering of Applebaum 2009 Def. 2.3.1.
-The isometry proved here (and in B1) is our own: LevyStochCalc states it as its cited **axiom #6**
-(`itoIsometry_compensated_unified_existence`); we prove it. The extension to a continuous-integral
-CLM over the *characterised* predictable `L²` (their axiom #6 in full generality) needs a
-marked-predictable `σ`-algebra + density argument built from scratch for the PRM filtration — a
-declared, deferred Summit. Reference: Applebaum, *Lévy Processes and Stochastic Calculus*, CUP 2009,
-Thm 4.2.3.
+Christian Garry proves the compensated-Poisson isometry in LevyStochCalc v0.1.1.
+This file proves the norm form for MathFin's simple integrands. The continuous linear
+extension to their `L²` closure is built in `PoissonCompensatedIntegralOperator`.
+Reference: Applebaum, *Lévy Processes and Stochastic Calculus*, CUP 2009, Thm 4.2.3.
 
 ## Main results
 
@@ -48,7 +46,7 @@ Thm 4.2.3.
 ## References
 
 * [Applebaum (2009)][Applebaum2009], Thm 4.2.3
-* [*cgarryZA/LevyStochCalc*][LevyStochCalc], cited axiom #6
+* [C. Garry, *LevyStochCalc v0.1.1*][LevyStochCalcCompensatedIsometry], `itoLevyIsometry`
 
 ## Tags
 
