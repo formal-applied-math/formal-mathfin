@@ -46,7 +46,7 @@ theorem pricingOperator_neg (k h : ℝ) (F : ℝ × ℝ → ℝ) (z : ℝ × ℝ
   ring
 
 theorem canonicalPrice_smooth_subsolution {k h : ℝ} (hk : 0 ≤ k) :
-    SmoothPricingSubsolutionOn k h (fun z => canonicalPrice k h z.1 z.2)
+    SmoothPricingSubsolutionOn k h (fun z => canonicalPrice k h z.1 z.2.toNNReal)
       (canonicalContinuationRegion k h) := by
   intro z hz F hF h0 htouch
   have ht : 0 ≤ z.2 := hz.1.le
@@ -59,12 +59,12 @@ theorem canonicalPrice_smooth_subsolution {k h : ℝ} (hk : 0 ≤ k) :
   linarith
 
 theorem neg_canonicalPrice_smooth_subsolution {k h : ℝ} (hk : 0 ≤ k) :
-    SmoothPricingSubsolutionOn k h (fun z => -canonicalPrice k h z.1 z.2)
+    SmoothPricingSubsolutionOn k h (fun z => -canonicalPrice k h z.1 z.2.toNNReal)
       (canonicalContinuationRegion k h) := by
   intro z hz F hF h0 htouch
   have ht : 0 ≤ z.2 := hz.1.le
-  have h0' : -F z = canonicalPrice k h z.1 z.2 := by linarith
-  have htouch' : ∀ᶠ y in 𝓝 z, -F y ≤ canonicalPrice k h y.1 y.2 := by
+  have h0' : -F z = canonicalPrice k h z.1 z.2.toNNReal := by linarith
+  have htouch' : ∀ᶠ y in 𝓝 z, -F y ≤ canonicalPrice k h y.1 y.2.toNNReal := by
     filter_upwards [htouch] with y hy
     linarith
   have hh := canonicalPrice_lower_pricing_test (T := z.2.toNNReal) hk
@@ -84,11 +84,11 @@ theorem canonicalPrice_le_smooth_on_cylinder {k h : ℝ} (hk : 0 ≤ k)
     (hF : ContinuousOn F (Icc L R ×ˢ Icc a T))
     (hFs : ContDiffOn ℝ 2 F (Ioo L R ×ˢ Ioo a T))
     (hpde : ∀ z ∈ Ioo L R ×ˢ Ioo a T, 0 ≤ pricingOperator k h F z)
-    (hbottom : ∀ x ∈ Icc L R, canonicalPrice k h x a ≤ F (x, a))
-    (hleft : ∀ t ∈ Icc a T, canonicalPrice k h L t ≤ F (L, t))
-    (hright : ∀ t ∈ Icc a T, canonicalPrice k h R t ≤ F (R, t)) :
-    ∀ z ∈ Icc L R ×ˢ Icc a T, canonicalPrice k h z.1 z.2 ≤ F z :=
-  smoothPricingSubsolution_le hk haT (canonicalPrice_continuous hk).continuousOn hF hFs
+    (hbottom : ∀ x ∈ Icc L R, canonicalPrice k h x a.toNNReal ≤ F (x, a))
+    (hleft : ∀ t ∈ Icc a T, canonicalPrice k h L t.toNNReal ≤ F (L, t))
+    (hright : ∀ t ∈ Icc a T, canonicalPrice k h R t.toNNReal ≤ F (R, t)) :
+    ∀ z ∈ Icc L R ×ˢ Icc a T, canonicalPrice k h z.1 z.2.toNNReal ≤ F z :=
+  smoothPricingSubsolution_le hk haT (canonicalPrice_clamped_continuous hk).continuousOn hF hFs
     (fun z hz => canonicalPrice_smooth_subsolution hk z (hcont hz)) hpde hbottom hleft hright
 
 theorem smooth_le_canonicalPrice_on_cylinder {k h : ℝ} (hk : 0 ≤ k)
@@ -97,11 +97,11 @@ theorem smooth_le_canonicalPrice_on_cylinder {k h : ℝ} (hk : 0 ≤ k)
     (hF : ContinuousOn F (Icc L R ×ˢ Icc a T))
     (hFs : ContDiffOn ℝ 2 F (Ioo L R ×ˢ Ioo a T))
     (hpde : ∀ z ∈ Ioo L R ×ˢ Ioo a T, pricingOperator k h F z ≤ 0)
-    (hbottom : ∀ x ∈ Icc L R, F (x, a) ≤ canonicalPrice k h x a)
-    (hleft : ∀ t ∈ Icc a T, F (L, t) ≤ canonicalPrice k h L t)
-    (hright : ∀ t ∈ Icc a T, F (R, t) ≤ canonicalPrice k h R t) :
-    ∀ z ∈ Icc L R ×ˢ Icc a T, F z ≤ canonicalPrice k h z.1 z.2 := by
-  have hh := smoothPricingSubsolution_le hk haT (canonicalPrice_continuous hk).neg.continuousOn
+    (hbottom : ∀ x ∈ Icc L R, F (x, a) ≤ canonicalPrice k h x a.toNNReal)
+    (hleft : ∀ t ∈ Icc a T, F (L, t) ≤ canonicalPrice k h L t.toNNReal)
+    (hright : ∀ t ∈ Icc a T, F (R, t) ≤ canonicalPrice k h R t.toNNReal) :
+    ∀ z ∈ Icc L R ×ˢ Icc a T, F z ≤ canonicalPrice k h z.1 z.2.toNNReal := by
+  have hh := smoothPricingSubsolution_le hk haT (canonicalPrice_clamped_continuous hk).neg.continuousOn
     hF.neg hFs.neg (fun z hz => neg_canonicalPrice_smooth_subsolution hk z (hcont hz))
     (fun z hz => by
       change 0 ≤ pricingOperator k h (fun y => -F y) z
@@ -120,10 +120,10 @@ theorem canonicalPrice_eq_smooth_on_cylinder {k h : ℝ} (hk : 0 ≤ k)
     (hF : ContinuousOn F (Icc L R ×ˢ Icc a T))
     (hFs : ContDiffOn ℝ 2 F (Ioo L R ×ˢ Ioo a T))
     (hpde : ∀ z ∈ Ioo L R ×ˢ Ioo a T, pricingOperator k h F z = 0)
-    (hbottom : ∀ x ∈ Icc L R, F (x, a) = canonicalPrice k h x a)
-    (hleft : ∀ t ∈ Icc a T, F (L, t) = canonicalPrice k h L t)
-    (hright : ∀ t ∈ Icc a T, F (R, t) = canonicalPrice k h R t) :
-    ∀ z ∈ Icc L R ×ˢ Icc a T, canonicalPrice k h z.1 z.2 = F z := by
+    (hbottom : ∀ x ∈ Icc L R, F (x, a) = canonicalPrice k h x a.toNNReal)
+    (hleft : ∀ t ∈ Icc a T, F (L, t) = canonicalPrice k h L t.toNNReal)
+    (hright : ∀ t ∈ Icc a T, F (R, t) = canonicalPrice k h R t.toNNReal) :
+    ∀ z ∈ Icc L R ×ˢ Icc a T, canonicalPrice k h z.1 z.2.toNNReal = F z := by
   have hu := canonicalPrice_le_smooth_on_cylinder hk haT hcont hF hFs
     (fun z hz => (hpde z hz).ge) (fun x hx => (hbottom x hx).ge)
     (fun t ht => (hleft t ht).ge) (fun t ht => (hright t ht).ge)
