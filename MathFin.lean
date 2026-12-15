@@ -132,6 +132,8 @@ public import MathFin.Probability.Martingales.DoobLp
 public import MathFin.Probability.Discrete.DoobLpMaximalInequality
 public import MathFin.Probability.Analysis.ExtendOfNormIsometry
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
+-- The measurable-path bundle on a pre-Brownian driver (one hypothesis for the API's pair)
+public import MathFin.Probability.Brownian.Wiener.WienerMeasurablePath
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
 -- Wiener integral of a step indicator is the increment (∫𝟙_{(s,t]} dB = B_t − B_s)
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndicator
