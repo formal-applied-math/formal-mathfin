@@ -9,7 +9,7 @@ public import MathFin.Init
 public import Mathlib.FieldTheory.PrimitiveElement
 public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
 public import Mathlib.Algebra.MvPolynomial.Funext
-public import Mathlib.Data.Complex.Basic
+public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Algebra.Algebra.Rat
 public import Mathlib.Data.Rat.Lemmas
 public import Mathlib.Tactic.Ring

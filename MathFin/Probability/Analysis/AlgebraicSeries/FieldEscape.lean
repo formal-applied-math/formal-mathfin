@@ -8,7 +8,7 @@ module
 public import MathFin.Init
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
-public import Mathlib.Data.Complex.Basic
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Coefficient fields of a power series

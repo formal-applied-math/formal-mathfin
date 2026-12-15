@@ -7,7 +7,7 @@ module
 
 public import MathFin.Init
 public import Mathlib.RingTheory.PowerSeries.Basic
-public import Mathlib.Data.Complex.Basic
+public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Algebra.BigOperators.NatAntidiagonal
 public import Mathlib.Algebra.Ring.Subring.Basic
 

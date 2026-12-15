@@ -8,7 +8,7 @@ module
 public import MathFin.Init
 public import Mathlib.RingTheory.Spectrum.Prime.Chevalley
 public import Mathlib.RingTheory.Flat.TorsionFree
-public import Mathlib.Data.Complex.Basic
+public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Nat.Prime.Int
 public import Mathlib.RingTheory.DedekindDomain.PID
 public import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic

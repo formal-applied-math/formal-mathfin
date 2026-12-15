@@ -107,7 +107,7 @@ theorem CutRecurrence.stock_escapes (h : CutRecurrence v γ u a) :
 /-- The series `s (exp a - 1)` of the observable `s exp (F) - s`. The constant coefficient must
 be removed *before* taking products of jets. -/
 noncomputable def stockGapSeries (s : ℂ) (a : PowerSeries ℂ) : PowerSeries ℂ :=
-  C s * (stockSeries a - 1)
+  PowerSeries.C s * (stockSeries a - 1)
 
 theorem CutRecurrence.stock_gap_escapes (h : CutRecurrence v γ u a) {s : ℂ} (hs : s ≠ 0) :
     EscapesFiniteFields (stockGapSeries s a) := by
@@ -122,7 +122,7 @@ theorem CutRecurrence.stock_gap_escapes (h : CutRecurrence v γ u a) {s : ℂ} (
   obtain ⟨j,hj⟩ := h.stock_escapes (insert s S)
   refine ⟨j, fun hm => hj ?_⟩
   have he := hle hm
-  rw [stockGapSeries, coeff_C_mul, map_sub] at he
+  rw [stockGapSeries, PowerSeries.coeff_C_mul, map_sub] at he
   have hone : coeff j (1 : PowerSeries ℂ) ∈ K := by
     rw [coeff_one]
     split
