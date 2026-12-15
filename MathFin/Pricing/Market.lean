@@ -75,9 +75,9 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   Existing contracts and arbitrary measurable terminal claims use the same interpreter.
 * `Market.priceAt`: the price at an intermediate date, a random variable.
 * `Market.withNumeraire`: the same market with another numéraire.
-* `Market.IsMoneyMarket`: the numéraire is the bank account `e^{rt}`; the hypothesis of the
-  `_of_numeraire_exp` results, and unit numéraire is its case `r = 0`
-  (`Market.IsMoneyMarket.of_numeraire_eq_one`).
+* `Market.IsMoneyMarket`: the numéraire is the bank account `e^{rt}`, the hypothesis of the
+  `_of_numeraire_exp` results. Unit numéraire is the case `r = 0`; the Black–Scholes,
+  clocked-volatility, one-date and revealed markets state it as a named `isMoneyMarket` lemma.
 
 ## Main results
 
@@ -85,9 +85,8 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   existing contract value and to the discounted measurable terminal-payoff integral.
 
 * `Market.price_eq_value_of_numeraire`: a deterministic numéraire prices by the deterministic
-  deflator `f 0 / f t`; `Market.price_europeanCall_of_numeraire_eq_one` and
-  `Market.price_europeanPut_of_numeraire_eq_one`: with unit numéraire the call and the put are the
-  plain integrals of their payoffs.
+  deflator `f 0 / f t`; with unit numéraire, the rate-zero case of the `_of_numeraire_exp`
+  results below, the call and the put are the plain integrals of their payoffs.
 * `Market.price_pay_of_numeraire_exp`: with the money-market numéraire `e^{rt}` a payment at `T`
   is worth the `Q`-integral of its payoff, discounted by `e^{−rT}`;
   `Market.price_pay_obs_of_numeraire_exp`, `Market.price_europeanCall_of_numeraire_exp` and
@@ -240,16 +239,12 @@ theorem deflator_of_numeraire {M : Market ι Ω} {f : ℝ≥0 → ℝ}
   simp only [deflator, hf]
 
 /-- **The money market at the rate `r`**: the numéraire is the bank account `e^{rt}`. The
-Black–Scholes, clocked-volatility and one-date markets are instances; a market with unit numéraire
-is the case `r = 0` (`IsMoneyMarket.of_numeraire_eq_one`). -/
+Black–Scholes, clocked-volatility, one-date and revealed markets are instances, each stating a
+named `isMoneyMarket` lemma; a market with unit numéraire is the case `r = 0`, constructed
+directly. -/
 structure IsMoneyMarket (M : Market ι Ω) (r : ℝ) : Prop where
   /-- The numéraire at date `t` is `e^{rt}`, in every scenario. -/
   numeraire_eq : ∀ (t : ℝ≥0) (ω : Ω), M.numeraire t ω = Real.exp (r * t)
-
-/-- A market with unit numéraire is the money market at the rate `0`. -/
-theorem IsMoneyMarket.of_numeraire_eq_one {M : Market ι Ω} (hN : ∀ t ω, M.numeraire t ω = 1) :
-    M.IsMoneyMarket 0 :=
-  ⟨fun t ω ↦ by simp [hN]⟩
 
 /-- **The money-market deflator**: with the numéraire `e^{rt}` the deflator is the discount
 `e^{−rt}`. The Black–Scholes, clocked-volatility and one-date markets are instances. -/
@@ -295,20 +290,6 @@ theorem price_europeanPut_of_numeraire_exp {M : Market Unit Ω} {r : ℝ}
     (hN : M.IsMoneyMarket r) (Q : Measure Ω) (K : ℝ) (T : ℝ≥0) :
     M.price Q (europeanPut K T) = Real.exp (-r * T) * ∫ ω, max (K - M.asset () T ω) 0 ∂Q :=
   price_pay_of_numeraire_exp hN Q T (europeanPutPayoff K T)
-
-/-- With unit numéraire the call is priced by the plain `Q`-integral of its payoff: the
-money-market numéraire at the rate `r = 0`. -/
-theorem price_europeanCall_of_numeraire_eq_one {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω}
-    (hN : ∀ t ω, M.numeraire t ω = 1) (K : ℝ) :
-    M.price Q (europeanCall K T) = ∫ ω, max (M.asset () T ω - K) 0 ∂Q := by
-  simpa using price_europeanCall_of_numeraire_exp (r := 0) (.of_numeraire_eq_one hN) Q K T
-
-/-- With unit numéraire the put is priced by the plain `Q`-integral of its payoff: the
-money-market numéraire at the rate `r = 0`. -/
-theorem price_europeanPut_of_numeraire_eq_one {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω}
-    (hN : ∀ t ω, M.numeraire t ω = 1) (K : ℝ) :
-    M.price Q (europeanPut K T) = ∫ ω, max (K - M.asset () T ω) 0 ∂Q := by
-  simpa using price_europeanPut_of_numeraire_exp (r := 0) (.of_numeraire_eq_one hN) Q K T
 
 /-- **The asset delivered at `T` is priced off its law**: under the money-market numéraire its
 price is the discounted mean of the `Q`-law of the asset at `T`. -/
@@ -469,12 +450,12 @@ theorem IsPricingMeasure.integrable_asset_of_numeraire_exp {M : Market Unit Ω} 
   simp only [deflator_of_numeraire_exp hN] at h
   exact (integrable_const_mul_iff (isUnit_iff_ne_zero.2 (Real.exp_pos _).ne') _).1 h
 
-/-- With unit numéraire the asset at `T` is integrable under a pricing measure up to `T`: the
-money-market numéraire at the rate `r = 0`. -/
+/-- With unit numéraire, the money market at the rate `r = 0`, the asset at `T` is integrable
+under a pricing measure up to `T`. -/
 theorem IsPricingMeasure.integrable_asset {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω}
-    (hQ : M.IsPricingMeasure T Q) (hN : ∀ t ω, M.numeraire t ω = 1) :
+    (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket 0) :
     Integrable (M.asset () T) Q :=
-  hQ.integrable_asset_of_numeraire_exp (r := 0) (.of_numeraire_eq_one hN)
+  hQ.integrable_asset_of_numeraire_exp (r := 0) hN
 
 /-- **An asset that can be worth something has a positive price.** Under the money-market
 numéraire and a pricing measure `Q` up to `T`, if the asset at `T` is nonnegative `Q`-almost

@@ -388,6 +388,11 @@ section Revealed
 
 variable {P : Measure Ω} {D θ : Ω → ℝ} {hD : Measurable D} {hθ : Measurable θ} {s₀ r : ℝ}
 
+/-- The revealed market is the money market at the rate `r`: the numéraire is the bank account
+`e^{rt}`. -/
+theorem isMoneyMarket_revealed : (revealed P hD hθ s₀ r).IsMoneyMarket r :=
+  ⟨fun _ _ ↦ rfl⟩
+
 /-- The asset of the revealed market from the revelation on is `e^{rt} D`. -/
 theorem asset_revealed_of_le {ω : Ω} {t : ℝ≥0} (h : θ ω ≤ t) :
     (revealed P hD hθ s₀ r).asset () t ω = Real.exp (r * t) * D ω :=
@@ -722,10 +727,10 @@ theorem price_europeanCall_revealed_prod_pos {Ω' : Type*} [MeasurableSpace Ω']
   have hpos : μ.prod ν ({x | K < Real.exp (r * t) * X x} ×ˢ {u | g u ≤ t}) ≠ 0 := by
     rw [Measure.prod_prod]
     exact mul_ne_zero hK ht
-  rw [price_europeanCall_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩]
+  rw [price_europeanCall_of_numeraire_exp isMoneyMarket_revealed]
   refine mul_pos (Real.exp_pos _) ((integral_call_pos_iff
     ((((isPricingMeasure_revealed_prod μ ν hX hint hg r t).integrable_asset_of_numeraire_exp
-      ⟨fun _ _ ↦ rfl⟩).sub (integrable_const K)).pos_part)).2
+      isMoneyMarket_revealed).sub (integrable_const K)).pos_part)).2
     (measure_pos_of_superset (fun ω hω ↦ ?_) hpos).ne')
   rw [Set.mem_ofPred_eq, asset_revealed_of_le (ω := ω) hω.2]
   exact hω.1

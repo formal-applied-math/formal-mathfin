@@ -137,9 +137,14 @@ variable (P : Measure Ω) {X : Ω → ℝ} (hX : Measurable X) (s₀ r : ℝ) (�
 theorem asset_oneDate_self (ω : Ω) : (oneDate P hX s₀ r τ).asset () τ ω = X ω := by
   simp [oneDate]
 
+/-- The one-date market is the money market at the rate `r`: the numéraire is the bank account
+`e^{rt}`. -/
+theorem isMoneyMarket_oneDate : (oneDate P hX s₀ r τ).IsMoneyMarket r :=
+  ⟨fun _ _ ↦ rfl⟩
+
 /-- The deflator of the one-date market at `τ` is the discount `e^{−rτ}`. -/
 theorem deflator_oneDate (ω : Ω) : (oneDate P hX s₀ r τ).deflator τ ω = Real.exp (-r * τ) :=
-  Market.deflator_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩ τ ω
+  Market.deflator_of_numeraire_exp (isMoneyMarket_oneDate P hX s₀ r τ) τ ω
 
 /-- The deflated asset of the one-date market before the date `τ` is the quote `s₀`. -/
 theorem deflated_oneDate_of_lt (i : Unit) {t : ℝ≥0} (h : t < τ) (ω : Ω) :
@@ -198,7 +203,7 @@ under any measure `Q`: the market's price is the contract value (`price`), and t
 `X`. -/
 theorem price_pay_obs_oneDate (Q : Measure Ω) :
     (oneDate P hX s₀ r τ).price Q (.pay τ (.obs () τ)) = ∫ ω, Real.exp (-r * τ) * X ω ∂Q := by
-  rw [price_pay_obs_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩, integral_const_mul]
+  rw [price_pay_obs_of_numeraire_exp (isMoneyMarket_oneDate P hX s₀ r τ), integral_const_mul]
   simp only [asset_oneDate_self]
 
 /-- **The European call in the one-date market** is worth `𝔼_Q[e^{−rτ} (X − K)⁺]` under any
@@ -206,7 +211,7 @@ measure `Q`. -/
 theorem price_europeanCall_oneDate (Q : Measure Ω) (K : ℝ) :
     (oneDate P hX s₀ r τ).price Q (europeanCall K τ)
       = ∫ ω, Real.exp (-r * τ) * max (X ω - K) 0 ∂Q := by
-  rw [price_europeanCall_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩, integral_const_mul]
+  rw [price_europeanCall_of_numeraire_exp (isMoneyMarket_oneDate P hX s₀ r τ), integral_const_mul]
   simp only [asset_oneDate_self]
 
 /-- **The European put in the one-date market** is worth `𝔼_Q[e^{−rτ} (K − X)⁺]` under any
@@ -214,7 +219,7 @@ measure `Q`. -/
 theorem price_europeanPut_oneDate (Q : Measure Ω) (K : ℝ) :
     (oneDate P hX s₀ r τ).price Q (europeanPut K τ)
       = ∫ ω, Real.exp (-r * τ) * max (K - X ω) 0 ∂Q := by
-  rw [price_europeanPut_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩, integral_const_mul]
+  rw [price_europeanPut_of_numeraire_exp (isMoneyMarket_oneDate P hX s₀ r τ), integral_const_mul]
   simp only [asset_oneDate_self]
 
 /-- **A pricing measure of the one-date market has the quoted mean.** For a date `τ > 0`, a

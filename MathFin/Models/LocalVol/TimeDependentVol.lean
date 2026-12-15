@@ -94,10 +94,15 @@ section Market
 variable (μ : Measure Ω) (hWmeas : ∀ t, Measurable (W t)) (S_0 r θ : ℝ)
   {v : ℝ≥0 → ℝ≥0} (hv : Monotone v)
 
+/-- The clocked-volatility market is the money market at the rate `r`: the numéraire is the bank
+account `e^{rt}`. -/
+theorem isMoneyMarket : (market μ hWmeas S_0 r θ hv).IsMoneyMarket r :=
+  ⟨fun _ _ ↦ rfl⟩
+
 /-- The deflator of the clocked market is the discount `e^{−rt}`. -/
 theorem deflator_market (t : ℝ≥0) (ω : Ω) :
     (market μ hWmeas S_0 r θ hv).deflator t ω = Real.exp (-r * t) :=
-  Market.deflator_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩ t ω
+  Market.deflator_of_numeraire_exp (isMoneyMarket μ hWmeas S_0 r θ hv) t ω
 
 /-- The deflated asset of the clocked market is the Black–Scholes asset
 `S₀ exp((θ − 1/2) u + W_u)` at the clock time `u = v t`. -/
