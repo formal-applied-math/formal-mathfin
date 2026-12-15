@@ -225,12 +225,12 @@ noncomputable def multiplier (n : ℕ) (b : State) : ℝ :=
   if b = 0 then u (p n) else d (p n)
 
 /-- Ex-dividend firm value, initialized at one. -/
-noncomputable def firm : Process Path
+noncomputable def firm : ℕ → Path → ℝ
   | 0, _ => 1
   | n+1, ω => firm n ω * multiplier n (ω n)
 
 /-- Cash is paid only in state B. -/
-noncomputable def cash : Process Path
+noncomputable def cash : ℕ → Path → ℝ
   | 0, _ => 0
   | n+1, ω => firm n ω * (if ω n = 1 then c (p n) else 0)
 

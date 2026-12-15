@@ -106,7 +106,7 @@ theorem cashFlowValueMultiplier_const_limit (g k : ℝ) (t : ℕ)
       atTop (𝓝 ((1+g)/(k-g)))).mul hsub
 
 variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω}
-  [IsProbabilityMeasure P] {F : Filtration ℕ m} {CF V : Process Ω}
+  [IsProbabilityMeasure P] {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ}
   {g k : ℕ → ℝ} {t : ℕ}
 
 /-- At a fixed date the limit of expected discounted cash-flow partial sums is

@@ -38,7 +38,7 @@ open MeasureTheory Filter
 namespace MathFin.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-  {F : Filtration ℕ m} {CF V : Process Ω} {k : ℕ → ℝ} {T t u : ℕ}
+  {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {k : ℕ → ℝ} {T t u : ℕ}
 
 /-- Condition a one-period valuation at an earlier date, removing the intermediate
 information and separating the next cash flow from the next firm value. -/

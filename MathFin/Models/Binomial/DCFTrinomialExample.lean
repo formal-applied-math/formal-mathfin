@@ -76,7 +76,7 @@ def factor (u m d : ℝ) (b : State) : ℝ :=
   if b = 0 then u else if b = 1 then m else d
 
 /-- Cash flows along the tree, starting at one. -/
-def cashFlow (u m d : ℝ) : Process Path
+def cashFlow (u m d : ℝ) : ℕ → Path → ℝ
   | 0, _ => 1
   | n+1, ω => cashFlow u m d n ω * factor u m d (ω n)
 

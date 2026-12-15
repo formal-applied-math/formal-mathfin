@@ -13,7 +13,8 @@ public import Mathlib.Tactic.Ring
 # Discounted gains and the risk-neutral pricing recursion
 
 For deterministic risk-free rates, the discounted gains process includes the ex-payment
-value and all discounted payments through the current date, starting at date one.
+value and all discounted payments through the current date. Setting `CF 0 = 0` gives
+the convention where payments start at date one.
 The equivalence of Q (a probability measure) to P, adaptedness and integrability are
 separate hypotheses; the recursion alone does not imply them.
 
@@ -46,31 +47,28 @@ namespace MathFin.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω]
 
-/-- The cumulative payments discounted to date zero, excluding date zero itself. -/
-noncomputable def discountedPayments (r : ℕ → ℝ) (CF : Process Ω) (t : ℕ) : Ω → ℝ :=
-  ∑ s ∈ Finset.Ioc 0 t, (discountDenom r 0 s)⁻¹ • CF s
+/-- The cumulative discounted payments from date zero through `t`. -/
+noncomputable def discountedPayments (r : ℕ → ℝ) (CF : ℕ → Ω → ℝ) (t : ℕ) : Ω → ℝ :=
+  ∑ s ∈ Finset.range (t + 1), (discountDenom r 0 s)⁻¹ • CF s
 
 /-- Discounted ex-payment value plus cumulative discounted payments. -/
-noncomputable def discountedGains (r : ℕ → ℝ) (CF V : Process Ω) : Process Ω :=
+noncomputable def discountedGains (r : ℕ → ℝ) (CF V : ℕ → Ω → ℝ) : ℕ → Ω → ℝ :=
   fun t => (discountDenom r 0 t)⁻¹ • V t + discountedPayments r CF t
 
 /-- Discounted payments through `t` are known at `t` when each payment is known on its date. -/
 private theorem stronglyMeasurable_discountedPayments {F : Filtration ℕ m}
-    {CF : Process Ω} (r : ℕ → ℝ) {t : ℕ}
-    (hCFknown : ∀ i < t, Measurable[F (i + 1)] (CF (i + 1))) :
+    {CF : ℕ → Ω → ℝ} (r : ℕ → ℝ) {t : ℕ}
+    (hCFknown : ∀ i ≤ t, Measurable[F i] (CF i)) :
     StronglyMeasurable[F t] (discountedPayments r CF t) := by
   unfold discountedPayments
   refine Finset.stronglyMeasurable_sum _ fun s hs ↦ ?_
-  have hs' := Finset.mem_Ioc.mp hs
-  cases s with
-  | zero => exact (Nat.lt_irrefl _ hs'.1).elim
-  | succ i =>
-    exact ((hCFknown i hs'.2).stronglyMeasurable.mono (F.mono hs'.2)).const_smul _
+  have hs' : s ≤ t := Nat.le_of_lt_succ (Finset.mem_range.mp hs)
+  exact ((hCFknown s hs').stronglyMeasurable.mono (F.mono hs')).const_smul _
 
 /-- The discounted gains are adapted when payments and ex-payment values are adapted. -/
 theorem stronglyMeasurable_discountedGains {F : Filtration ℕ m}
-    {CF V : Process Ω} (r : ℕ → ℝ) {t : ℕ}
-    (hCFknown : ∀ i < t, Measurable[F (i + 1)] (CF (i + 1)))
+    {CF V : ℕ → Ω → ℝ} (r : ℕ → ℝ) {t : ℕ}
+    (hCFknown : ∀ i ≤ t, Measurable[F i] (CF i))
     (hVknown : Measurable[F t] (V t)) :
     StronglyMeasurable[F t] (discountedGains r CF V t) :=
   (hVknown.stronglyMeasurable.const_smul _).add (stronglyMeasurable_discountedPayments r hCFknown)
@@ -79,29 +77,29 @@ theorem stronglyMeasurable_discountedGains {F : Filtration ℕ m}
 adapted integrable payments and values, a discounted gains martingale up to the
 horizon is equivalent to the almost sure one-period risk-neutral pricing recursion. -/
 theorem isEMM_discountedGains_iff {P Q : Measure Ω} {F : Filtration ℕ m}
-    {CF V : Process Ω} {r : ℕ → ℝ} {T : ℕ}
+    {CF V : ℕ → Ω → ℝ} {r : ℕ → ℝ} {T : ℕ}
     (hequiv : IsEquivProbMeasure P Q)
     (hr : ∀ i < T, 0 < 1+r i)
-    (hCF : ∀ i < T, Integrable (CF (i+1)) Q)
+    (hCF : ∀ i ≤ T, Integrable (CF i) Q)
     (hV : ∀ i ≤ T, Integrable (V i) Q)
-    (hCFknown : ∀ i < T, Measurable[F (i+1)] (CF (i+1)))
+    (hCFknown : ∀ i ≤ T, Measurable[F i] (CF i))
     (hVknown : ∀ i ≤ T, Measurable[F i] (V i)) :
     IsEMM F P (discountedGains r CF V) T Q ↔
       ∀ i < T, (1+r i) • V i =ᵐ[Q] Q[CF (i+1) + V (i+1) | F i] := by
   haveI := hequiv.isProb
   have hA (t : ℕ) (ht : t ≤ T) : Integrable (discountedPayments r CF t) Q := by
     induction t with
-    | zero => simp [discountedPayments]
+    | zero => simpa [discountedPayments] using hCF 0 (Nat.zero_le T)
     | succ t ih =>
-      rw [discountedPayments, Finset.sum_Ioc_succ_top (Nat.zero_le t)]
+      rw [discountedPayments, Finset.sum_range_succ]
       change Integrable
         (discountedPayments r CF t + (discountDenom r 0 (t+1))⁻¹ • CF (t+1)) Q
-      exact (ih (Nat.le_of_succ_le ht)).add ((hCF t ht).const_mul _)
+      exact (ih (Nat.le_of_succ_le ht)).add ((hCF (t + 1) ht).const_mul _)
   have hp (t : ℕ) (ht : t ≤ T) : StronglyMeasurable[F t] (discountedPayments r CF t) :=
-    stronglyMeasurable_discountedPayments r fun i hi ↦ hCFknown i (hi.trans_le ht)
+    stronglyMeasurable_discountedPayments r fun i hi ↦ hCFknown i (hi.trans ht)
   have hGm (t : ℕ) (ht : t ≤ T) :
       StronglyMeasurable[F t] (discountedGains r CF V t) :=
-    stronglyMeasurable_discountedGains r (fun i hi ↦ hCFknown i (hi.trans_le ht)) (hVknown t ht)
+    stronglyMeasurable_discountedGains r (fun i hi ↦ hCFknown i (hi.trans ht)) (hVknown t ht)
   have hGi (t : ℕ) (ht : t ≤ T) : Integrable (discountedGains r CF V t) Q :=
     ((hV t ht).const_mul _).add (hA t ht)
   have hstep (t : ℕ) (ht : t < T) :
@@ -110,13 +108,13 @@ theorem isEMM_discountedGains_iff {P Q : Measure Ω} {F : Filtration ℕ m}
     have hB := discountDenom_ne_zero (t := 0) (s := t)
       (fun i hi => (hr i hi).ne') ht.le
     have hpay : Integrable ((discountDenom r 0 (t+1))⁻¹ • (CF (t+1) + V (t+1))) Q :=
-      ((hCF t ht).add (hV (t+1) ht)).const_mul _
+      ((hCF (t+1) ht).add (hV (t+1) ht)).const_mul _
     have heq : discountedGains r CF V (t+1) =
         (discountDenom r 0 (t+1))⁻¹ • (CF (t+1) + V (t+1)) +
           discountedPayments r CF t := by
       funext ω
       simp only [discountedGains, discountedPayments,
-        Finset.sum_Ioc_succ_top (Nat.zero_le t), Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+        Finset.sum_range_succ, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       ring
     have hc : Q[discountedGains r CF V (t+1) | F t] =ᵐ[Q]
         (discountDenom r 0 (t+1))⁻¹ • Q[CF (t+1) + V (t+1) | F t] +
@@ -151,17 +149,17 @@ theorem isEMM_discountedGains_iff {P Q : Measure Ω} {F : Filtration ℕ m}
 /-- An equivalent martingale measure of the discounted gains prices the cash flows through a
 cutoff and the ex-payment continuation at that cutoff. -/
 theorem valuationWithContinuation_of_isEMM {P Q : Measure Ω} {F : Filtration ℕ m}
-    {CF V : Process Ω} {r : ℕ → ℝ} {T t u : ℕ}
+    {CF V : ℕ → Ω → ℝ} {r : ℕ → ℝ} {T t u : ℕ}
     (hQ : IsEMM F P (discountedGains r CF V) T Q)
     (hr : ∀ i < T, 0 < 1 + r i)
-    (hCF : ∀ i < T, Integrable (CF (i + 1)) Q) (hV : ∀ i ≤ T, Integrable (V i) Q)
-    (hCFknown : ∀ i < T, Measurable[F (i + 1)] (CF (i + 1)))
+    (hCF : ∀ i ≤ T, Integrable (CF i) Q) (hV : ∀ i ≤ T, Integrable (V i) Q)
+    (hCFknown : ∀ i ≤ T, Measurable[F i] (CF i))
     (hVknown : ∀ i ≤ T, Measurable[F i] (V i)) (htu : t ≤ u) (hu : u ≤ T) :
     V t =ᵐ[Q] fun ω ↦
       (∑ s ∈ Finset.Ioc t u, (Q[CF s | F t]) ω / discountDenom r t s) +
         (Q[V u | F t]) ω / discountDenom r t u := by
   haveI := hQ.isProb
-  exact valuationWithContinuation hCF hV (hVknown t (htu.trans hu))
+  exact valuationWithContinuation (fun i hi ↦ hCF (i + 1) hi) hV (hVknown t (htu.trans hu))
     (fun i hi ↦ (hr i hi).ne')
     ((isEMM_discountedGains_iff hQ.toIsEquivProbMeasure hr hCF hV hCFknown hVknown).mp hQ) htu hu
 
@@ -171,11 +169,11 @@ cum-dividend gains is equivalent to an equivalent probability measure satisfying
 one-period risk-neutral pricing equation. Boundedness ensures both processes are integrable
 under the measure supplied by Dalang–Morton–Willinger. -/
 theorem noArbitrage_discountedGains_iff_exists_riskNeutral {P : Measure Ω} [IsProbabilityMeasure P]
-    {F : Filtration ℕ m} {CF V : Process Ω} {r : ℕ → ℝ} {T : ℕ} {C : ℝ}
+    {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {r : ℕ → ℝ} {T : ℕ} {C : ℝ}
     (hr : ∀ i < T, 0 < 1 + r i)
-    (hCFknown : ∀ i < T, Measurable[F (i + 1)] (CF (i + 1)))
+    (hCFknown : ∀ i ≤ T, Measurable[F i] (CF i))
     (hVknown : ∀ i ≤ T, Measurable[F i] (V i))
-    (hCFbounded : ∀ i < T, ∀ ω, ‖CF (i + 1) ω‖ ≤ C)
+    (hCFbounded : ∀ i ≤ T, ∀ ω, ‖CF i ω‖ ≤ C)
     (hVbounded : ∀ i ≤ T, ∀ ω, ‖V i ω‖ ≤ C) :
     NoArbitrage F P (discountedGains r CF V) T ↔
       ∃ Q : Measure Ω, IsEquivProbMeasure P Q ∧
@@ -184,13 +182,13 @@ theorem noArbitrage_discountedGains_iff_exists_riskNeutral {P : Measure Ω} [IsP
     haveI := hequiv.isProb
     exact isEMM_discountedGains_iff hequiv hr
       (fun i hi ↦ Integrable.of_bound
-        ((hCFknown i hi).mono (F.le (i + 1)) le_rfl).aestronglyMeasurable C
+        ((hCFknown i hi).mono (F.le i) le_rfl).aestronglyMeasurable C
         (ae_of_all Q (hCFbounded i hi)))
       (fun i hi ↦ Integrable.of_bound
         ((hVknown i hi).mono (F.le i) le_rfl).aestronglyMeasurable C (ae_of_all Q (hVbounded i hi)))
       hCFknown hVknown
   refine (noArbitrage_iff_exists_isEMM (fun t ht ↦ stronglyMeasurable_discountedGains r
-    (fun i hi ↦ hCFknown i (hi.trans_le ht)) (hVknown t ht))).trans ?_
+    (fun i hi ↦ hCFknown i (hi.trans ht)) (hVknown t ht))).trans ?_
   exact ⟨fun ⟨Q, hQ⟩ ↦ ⟨Q, hQ.toIsEquivProbMeasure, (bridge Q hQ.toIsEquivProbMeasure).mp hQ⟩,
     fun ⟨Q, hequiv, h⟩ ↦ ⟨Q, (bridge Q hequiv).mpr h⟩⟩
 

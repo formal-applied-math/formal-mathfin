@@ -45,7 +45,7 @@ namespace MathFin.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω]
   {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
-  {F : Filtration ℕ m} {CF V : Process Ω} {g k r A : ℕ → ℝ} {T t s : ℕ}
+  {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {g k r A : ℕ → ℝ} {T t s : ℕ}
 
 /-- The cumulative risk-neutral growth divided by the risk-free denominator
 equals cumulative subjective growth divided by the cost-of-capital denominator. -/

@@ -38,7 +38,7 @@ open MeasureTheory
 namespace MathFin.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-  {F : Filtration ℕ m} {CF V : Process Ω} {k : ℕ → ℝ} {T : ℕ}
+  {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {k : ℕ → ℝ} {T : ℕ}
 
 /-- With trivial initial information the value equals a deterministic sum of
 discounted unconditional expectations, almost surely. -/

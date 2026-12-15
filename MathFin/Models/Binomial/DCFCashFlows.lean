@@ -53,7 +53,7 @@ open scoped NNReal
 namespace MathFin.DCF.BinomialCashFlows
 
 /-- Cash flow after n flips, with initial cash flow c. -/
-noncomputable def cashFlow (c u d : ℝ) : Process (ℕ → Bool) :=
+noncomputable def cashFlow (c u d : ℝ) : ℕ → (ℕ → Bool) → ℝ :=
   spotPath c u d
 
 /-- Deterministic expected net growth under the subjective up probability p. -/
@@ -81,7 +81,7 @@ theorem deterministic_growth (c u d : ℝ) (p : ℝ≥0) (hp : p ≤ 1) (T : ℕ
 /-- Application of the general finite-horizon DCF theorem to the binomial tree.
 The terminal ex-payment value is zero, and costs of capital are deterministic. -/
 theorem proportional_value (c u d : ℝ) (p : ℝ≥0) (hp : p ≤ 1)
-    {V : Process (ℕ → Bool)} {k : ℕ → ℝ} {T t : ℕ}
+    {V : ℕ → (ℕ → Bool) → ℝ} {k : ℕ → ℝ} {T t : ℕ}
     (h : ValuationInputs (coinFlipMeasure p hp) flipFiltration (cashFlow c u d) V k T)
     (hterminal : V T =ᵐ[coinFlipMeasure p hp] 0) (ht : t ≤ T) :
     V t =ᵐ[coinFlipMeasure p hp]
