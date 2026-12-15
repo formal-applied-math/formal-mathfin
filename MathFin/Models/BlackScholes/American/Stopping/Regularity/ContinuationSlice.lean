@@ -18,7 +18,7 @@ Only price values, not derivatives, are passed to the initial-time limit.
 ## Main definitions
 
 * `canonicalIntrinsicPremium`: the canonical price above its unclipped payoff,
-  `canonicalPrice k h x t - (1 - exp x)`.
+  `canonicalPrice k h x t.toNNReal - (1 - exp x)`.
 
 ## Main results
 
