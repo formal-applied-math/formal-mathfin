@@ -53,6 +53,8 @@ a statement about the library's `T`-forward measure
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 6, Theorem 6.8
   and eq. 6.13: the printed form of the statement.
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §28.8: the change of numeraire.
+* [van Winden, *BrownianMotion*][BrownianMotionLean]: the pre-Brownian driver classes the
+  Wiener integral constructions consume.
 
 ## Tags
 
