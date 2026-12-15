@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Huishu Xue
 -/
 module
 
@@ -166,7 +166,7 @@ noncomputable def hoLeeFwd {Ω : Type*} (σ : ℝ) (f₀ : ℝ≥0 → ℝ) (B :
 
 private lemma integral_hoLeeDrift (σ : ℝ) (T t : ℝ≥0) :
     ∫ s in Ioc 0 t, σ ^ 2 * ((T : ℝ) - s) ∂timeMeasure = σ ^ 2 * (T * t - t ^ 2 / 2) := by
-  rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := t))
+  rw [ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := t))
     (fun x ↦ σ ^ 2 * ((T : ℝ) - x))]
   have hd (x : ℝ) : HasDerivAt (fun x ↦ σ ^ 2 * ((T : ℝ) * x - x * x / 2))
       (σ ^ 2 * ((T : ℝ) - x)) x :=
@@ -223,7 +223,8 @@ noncomputable def hoLee : HJMModel μ hB hBmeas H where
 
 private lemma integral_hoLeeStarDrift (σ : ℝ) {s t : ℝ≥0} (hst : s ≤ t) :
     ∫ u in Ioc s t, σ ^ 2 * ((u : ℝ) - s) ∂timeMeasure = σ ^ 2 * ((t : ℝ) - s) ^ 2 / 2 := by
-  rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral hst (fun x ↦ σ ^ 2 * (x - s)),
+  rw [ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral hst
+      (fun x ↦ σ ^ 2 * (x - s)),
     intervalIntegral.integral_const_mul,
     intervalIntegral.integral_comp_sub_right (fun x : ℝ ↦ x) (s : ℝ), integral_id]
   simp only [sub_self]
@@ -366,7 +367,7 @@ theorem hoLee_bond_affine {t T : ℝ≥0} (ht : t ≤ T) (ω : Ω) :
   rw [add_zero, add_sub_cancel] at trans
   have hc : Continuous (fun s : ℝ ↦ θ (t + s)) := by fun_prop
   change Real.exp (-∫ u in Ioc t T, f u ∂timeMeasure) = _ * Real.exp (-(((T : ℝ) - t) * r))
-  rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral ht f, ← trans]
+  rw [ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral ht f, ← trans]
   simp_rw [shift]
   rw [integral_hoLeeCurve hc, integratedMean_eq hc, bondA, ← Real.exp_add]
   congr 1
@@ -385,7 +386,7 @@ theorem hoLee_integral_discount_eq_shortRate {T : ℝ≥0} (hT : T ≤ H) :
   have h1 : ∫ u in Ioc 0 T, hoLeeCurve θ σ r₀ u ∂timeMeasure
       = integratedMean θ r₀ T - σ ^ 2 * (T : ℝ) ^ 3 / 6 := by
     unfold hoLeeCurve
-    rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := T))
+    rw [ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := T))
       (fun x ↦ r₀ + (∫ s in (0 : ℝ)..x, θ s) - σ ^ 2 * x ^ 2 / 2), NNReal.coe_zero,
       integral_hoLeeCurve hθ]
   rw [hoLee_integral_discount hB hBmeas hBc H σ _ _ hT, bondPrice_eq hB θ σ r₀ T, h1]

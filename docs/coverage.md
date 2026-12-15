@@ -625,17 +625,24 @@ two-Brownian sum), proved with theorem names: the Gaussian laws of both factors 
 spot `schwartzSmithLogSpot_hasLaw` (mean `schwartzSmithLogSpot_mean`; total variance
 `schwartzSmithLogSpot_variance`); the factor covariance `schwartzSmithChiXi_covariance`; joint
 Gaussianity `schwartzSmithChiXi_hasGaussianLaw`; the expected spot `schwartzSmithExpectedSpot`;
-the spot mean `schwartzSmithSpotMean` (the closed form the model reads as the zero-rate futures
-price) and its identity with `E[S_T]` `schwartzSmithSpotMean_eq_integral`; its logarithm
-`log_schwartzSmithSpotMean` and the long-run intercept of `ln E[S_T] - nu T - sigma_xi^2 T / 2`,
-`log_schwartzSmithSpotMean_detrended_tendsto`; the Gibson–Schwartz drift reading
-`schwartzSmithGsDrift` (the derivative of `t -> E[ln S_t]` at `t > 0`). The variance's
-nonnegativity is the Gram form of the kernel isometry. Not proved: options on futures and the
-stochastic-convenience-yield SDE system; that `E[S_T]` is the quoted futures price is the
-textbook zero-cost-of-carry identification, not proved (disclosed in the corpus
-`formalization_scope`), which is why the closed form is named the spot mean and is not listed as
-a price. The 2000 paper was not read; the closed forms are checked against Binkowski et al.
-(2021).
+the spot mean `schwartzSmithSpotMean` and its identity with `E[S_T]`
+`schwartzSmithSpotMean_eq_integral`; its logarithm `log_schwartzSmithSpotMean` and the long-run
+intercept of `ln E[S_T] - nu T - sigma_xi^2 T / 2`, `log_schwartzSmithSpotMean_detrended_tendsto`;
+the log-spot mean on real time `schwartzSmithLogSpotMean` (all of `R`; integral identity
+`schwartzSmithLogSpot_mean` at `t >= 0`) and the Gibson–Schwartz drift reading
+`schwartzSmithGsDrift` (the derivative of `t ↦ E[ln S_t]` at every `t > 0`). The covariance and the
+log-spot variance are written through `vasicekBondB κ t = (1 − e^{−κt})/κ`; the kernel lemmas `vasicekKernelLp_integral_sq` and `norm_vasicekKernelLp_sq`
+are public in `VasicekSDEGaussian.lean`. The zero-rate market corollary is proved:
+`schwartzSmithMarket` is the one-date market on the log-spot law, `schwartzSmithMarket_isPricingMeasure`
+proves that law a pricing measure, and `schwartzSmithFuturesPrice` is defined as that
+`Market.price` (listed in `trunk.toml` prices), with `schwartzSmithFuturesPrice_eq_spotMean`
+its closed form — the spot mean — under the pricing measure. Not proved: options on
+futures and the stochastic-convenience-yield SDE system; that `E[S_T]` is the quoted futures
+price (cost of carry) is the textbook identification, not proved (disclosed in the corpus
+`formalization_scope`) — what is proved is the market half, the `Market.price` of the spot
+delivery under a pricing measure at zero rate. The one-date model sets its initial
+quote to the Gaussian spot mean and has trivial information before delivery. The 2000 paper was not read; the closed forms are
+checked against Binkowski et al. (2021).
 
 ### The ends of the one-factor family and the risk-neutral probability shift (2026-12-06)
 
@@ -6147,6 +6154,24 @@ same fitted continuation as regressing its realized stopped payoff.
 Conditional policy values converge in L2; stopping-time or realized-payoff convergence is
 not claimed. Empirical least squares, simulated-path convergence, the in-the-money variant,
 and a derived Markov-state instance remain open under issue 616.
+
+### Martingales import decoupling (2026-12-14)
+
+`Probability/Martingales/` keeps no import of the Itô development it does not use.
+`tendsto_sum_mul_driftPath_sub` moved from `Probability/Martingales/DriftPath.lean` back to
+`Probability/Brownian/Ito/AdaptedDrift.lean`, whose namespace it shares and where all four of
+its consumers live; statement and proof are unchanged. `DriftUniqueness.lean` no longer imports
+`ItoIntegralProcessGeneral`. It now imports the focused `TimeMeasureIntegral.lean`, which
+contains the common change of variables between `timeMeasure` and real interval integrals.
+The Itô, HJM, and drift-uniqueness statements use that proof. HJM now calls
+`ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral` directly. The public theorem
+`ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval` retains its name and statement.
+What still separates the folder from
+importing nothing from `Probability/Brownian/`: `LevyQuadraticSums` (UnifPart),
+`PointwiseBracket` (BrownianMartingale, ItoIntegralAgainstMartingale, CommonL2),
+`LevyExpMartingale` (ExpMartingaleQBrownian), `FiniteVariationLocalMartingale` (ExitTime), and
+the home of `timeMeasure` itself (`Brownian/Ito/IntegralBase.lean`), which `driftPath`
+integrates against.
 
 ## History
 

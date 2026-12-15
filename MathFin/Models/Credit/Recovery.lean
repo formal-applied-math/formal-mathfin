@@ -54,17 +54,11 @@ recovery's per-path scale `R·D(T)/D(τ⁺)` is the instance that closes it.
 * [A. M. Berd, *A Guide to Modeling Credit Term Structures*][Berd2009], §4.2
 * [D. Lando, *Credit Risk Modeling*][Lando2004]
 
-The Duffie–Singleton and Jarrow–Turnbull papers were not reachable in open access; the two
-conventions here follow the account of [Berd2009], §4.2, which
-names each convention's source paper, and the bibliographic data of both primaries is taken from
-that account's reference list, completed and corrected against publisher metadata (the list
-prints a volume and a first page for each, and a working-paper title for the Jarrow–Turnbull
-article). Section 4.2 is definitional: the closed forms here are consequences of the definitions
-it states, proved in this module rather than transcribed, and the section's own assessment of the
-conventions (neither fits market behaviour well when bonds trade at substantial discounts,
-recovery of treasury is called wholly unsuitable for valuing credit-risky instruments, and
-recovery of par is advocated instead) concerns market adequacy, which this entry does not
-formalize.
+The submitted formalization follows Berd's definitions and source attributions in §4.2.
+Integration checked the effective rate against Duffie and Singleton's equation (1) and their
+attribution of treasury recovery to Jarrow and Turnbull against §2.1. The Jarrow–Turnbull
+reference uses the published title and DOI. The closed forms here are derived from the
+definitions; Berd's discussion of empirical fit concerns a separate question.
 
 Two relatives of the split are in the library. `thieleFactor_eq_exp_neg_integral`
 (`MathFin/Insurance/Mortality.lean`) is its general form: at two integrable forces the Thiele

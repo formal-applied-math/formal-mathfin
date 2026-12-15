@@ -2567,6 +2567,22 @@ price. That the representation solves the Schwartz SDE is cited, not proved. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.schwartzFuturesPrice_eq_integral
 
+/-! ### Schwartz–Smith two-factor commodity futures (2026-12-14)
+
+`schwartzSmithMarket_isPricingMeasure` + `schwartzSmithFuturesPrice_eq_spotMean`: the law of
+the log spot at `T` is a pricing measure of the one-date market `schwartzSmithMarket` (the
+numéraire the unit account, so the rate is zero), and the futures price — defined as that
+`Market.price` of the spot delivered at `T` — equals the spot mean closed form
+`schwartzSmithSpotMean`, the zero-rate market corollary. -/
+
+/-- info: 'MathFin.schwartzSmithMarket_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.schwartzSmithMarket_isPricingMeasure
+
+/-- info: 'MathFin.schwartzSmithFuturesPrice_eq_spotMean' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.schwartzSmithFuturesPrice_eq_spotMean
+
 /-! ### Calendar-spread arbitrage
 
 Gatheral–Jacquier 2014, Lemma 2.1: martingale calls rise with maturity; prices rise with

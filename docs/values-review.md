@@ -131,6 +131,27 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-14 — corpus 1145, modules 1115 — shared time integration and zero-rate delivery pricing
+
+The panel traced the time-axis change of variables to one proof and read the Schwartz–Smith
+benchmark against the one-date market. This pass retained one declaration for the log-spot
+mean and migrated HJM callers to the canonical time-integral theorem. The Monte Carlo
+description now states the integrability and positive-variance hypotheses. The contributor
+list identifies Huishu Xue's arbitrary-date extension of the Ho–Lee bond price alongside
+the original time-zero result credited to WorldianAI.
+
+| Lenses | Work to carry forward |
+| --- | --- |
+| Inspired math and elegance | The time-integral conversion is a change of variables along the nonnegative-real inclusion. The Gaussian exponential moment gives the spot-delivery value. |
+| Upstream coherence and zero slop | The HJM, Itô, and drift-uniqueness statements share the time-integral proof. The Vasicek kernel facts live next to their ordinary integral. |
+| Architecture and first principles | The one-date market theorem evaluates the receipt of spot. The exported theorem also identifies the pricing measure. |
+| Lean conventions and claim clarity | The existing drift API differentiates the actual expectation at positive time. The extension to all real times has its own derivative statement. |
+
+### Ranked backlog
+
+1. Remove the repeated time-integral conversion and move the callers to the canonical name. [done: TimeMeasureIntegral.lean]
+2. Replace the definitional pricing conjunct with the actual market-price and pricing-measure identities. [done: SchwartzSmith.lean and the two-factor corpus entry]
+
 ## 2026-12-14 — corpus 1145, modules 1114 — discounted cash flow and the FTAP
 
 Three source reviewers traced the discounted gains, fixed-measure uniqueness, and the

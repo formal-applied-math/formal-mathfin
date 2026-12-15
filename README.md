@@ -149,11 +149,16 @@ from its tag; [`docs/README.md`](docs/README.md) indexes the rest of the documen
 
 ## Contributors
 
-Raphael Coelho maintains the library, with contributions from:
+Raphael Coelho maintains the library. The contributor list records work on the project.
+Lean module headers and commit history identify formalization authors, and the
+[bibliography](docs/references.bib) credits the mathematical sources.
 
 - [Andreas Löffler](https://github.com/andreasloe): stochastic discounted cash flow,
   including risk-neutral valuation and transversality.
-- [Huishu Xue](https://github.com/IvyXRobotics): general European Monte Carlo pricing and measurable terminal claims.
+- [Huishu Xue](https://github.com/IvyXRobotics): general European Monte Carlo pricing,
+  measurable terminal claims, CDS grid bounds and convergence, population Longstaff–Schwartz
+  convergence, Merton calibration and equity dynamics, the compensated Bates characteristic
+  function, and the Ho–Lee affine bond pricing formula at arbitrary observation dates.
 - [Granville Gu](https://github.com/GgMacroFinance-dotcom): the Heston characteristic function and its stochastic integration foundations.
 - [Godstime Aburu](https://github.com/BboyGT): the issue-label taxonomy.
 - [Adam Benenson](https://github.com/abenenson): the CRR cash-or-nothing call price limit and the European call error bound.
@@ -174,11 +179,8 @@ Raphael Coelho maintains the library, with contributions from:
 - [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
   performance metrics.
 - [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
-- [WorldianAI](https://github.com/WorldianAI): the Ho–Lee bond price, the security policy and the
+- [WorldianAI](https://github.com/WorldianAI): the time-zero Ho–Lee bond price, the security policy and the
   pin-bump policy.
-- [Huishu Xue](https://github.com/IvyXRobotics): CDS grid bounds and convergence, population
-  Longstaff–Schwartz convergence, Merton calibration and equity dynamics, and the compensated
-  Bates characteristic function.
 - [Yang Ye](https://github.com/leafyoung), much of whose work mirrors QuantLib's pricing engines
   in Lean and proves the limits and special cases the code handles by hand: the integrated
   Itô–drift identity, Hull–White calibration, a Monte Carlo pricer, Cox credit, CMS rates and
@@ -192,8 +194,9 @@ Raphael Coelho maintains the library, with contributions from:
   year-on-year forward, the average-strike Asian conditioning bound, the Heston transform at
   maturity and the Broadie–Glasserman–Kou barrier shift for discrete monitoring; the forward-start
   call, the strict American put premium, contango and basis convergence, the Balancer
-  constant-mean pool, the numéraire density as a Radon–Nikodym derivative and the Ho–Lee limit of
-  Vasicek.
+  constant-mean pool, the numéraire density as a Radon–Nikodym derivative, the Ho–Lee limit of
+  Vasicek, Monte Carlo variance reduction, credit recovery conventions, swap cash-flow formulas,
+  and GARCH and EWMA.
 - [Adam Kiezun](https://github.com/akiezun): whole-life insurance on the survival function, the
   life table, two-life annuities, Thiele's reserve equation, Bühlmann credibility, sampled stopping
   rules, CDS recovery timing, the stop-loss recursion, discrete Almgren–Chriss liquidation, and
@@ -202,8 +205,6 @@ Raphael Coelho maintains the library, with contributions from:
   Black–Cox default time as a stopping time with its law, the strong Markov property of Brownian
   motion with a first application to its first-passage times, complete mixability of the uniform
   laws on a parallelotope and on a triangle, and the closed form for the perpetual American put.
-
-Each module's header names its authors.
 
 ## Citation and acknowledgements
 
