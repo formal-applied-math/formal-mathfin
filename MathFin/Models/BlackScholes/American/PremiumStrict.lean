@@ -87,7 +87,7 @@ theorem bsP_lt_intrinsic_of_deep_in_the_money {K r σ S : ℝ} {T : ℝ≥0}
     bsP K r σ S T < K - S := by
   have hgap : 0 < 1 - Real.exp (-(r * T)) :=
     sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos (mul_pos hr hT)))
-  have hK : 0 < K := pos_of_mul_pos_right (hS.trans hregion) hgap.le
+  have hK : 0 < K := pos_of_mul_pos_left (hS.trans hregion) hgap.le
   refine (bsP_le_K_disc K r σ S T hS.le hK.le).trans_lt ?_
   linarith [show K * (1 - Real.exp (-(r * T))) = K - K * Real.exp (-(r * T)) by ring]
 

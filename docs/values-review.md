@@ -146,9 +146,8 @@ market pricing and the existing American stopping tower. The source commits rema
 ### Ranked backlog
 
 1. Reuse the discounted-strike bound and threshold membership. [done: PremiumStrict.lean]
-2. For global strictness, compare a rule that can exercise at one intermediate date with
-   waiting to maturity. Use the conditional Black–Scholes put formula and the positive
-   probability of reaching the strip at that date.
+2. Align the priced corpus statement with its proof and connect it to the pricing and stopping
+   declarations. [done: american_options.json and the continuous premium blueprint node]
 
 ## 2026-12-14 — corpus 1145, modules 1115 — shared time integration and zero-rate delivery pricing
 
