@@ -134,7 +134,9 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 ## 2026-12-14 — corpus 1145, modules 1114 — shared time integration and zero-rate delivery pricing
 
 The panel traced the time-axis change of variables to one proof and read the Schwartz–Smith
-benchmark against the one-date market.
+benchmark against the one-date market. This pass retained one declaration for the log-spot
+mean and exported the existing HJM spelling of the shared time-integral result. The Monte
+Carlo description now states the integrability and positive-variance hypotheses.
 
 | Lenses | Work to carry forward |
 | --- | --- |
