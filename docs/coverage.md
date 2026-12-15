@@ -91,6 +91,7 @@ Not proved: strictness at spots of the continuation region above the deep-in-the
 the priced form, strictness above the exercise threshold or at the threshold spot in the model
 form, and the Carr-Jarrow-Myneni integral decomposition (not on the blueprint; the map's premium
 node is the binomial statement).
+
 ### The strong Markov property of Brownian motion (2026-12-12)
 
 Joint measurability of `X` when the sections are measurable and every path is continuous gives
