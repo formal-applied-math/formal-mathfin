@@ -77,13 +77,13 @@ Wiener integrals against independent motions are independent
 * `schwartzSmithChiXi_hasGaussianLaw` — the two factors are jointly Gaussian.
 * `schwartzSmithLogSpot_hasLaw` — the Gaussian law of the log spot.
 * `schwartzSmithLogSpot_variance` — the total variance of the log spot; its mean is
-  `schwartzSmithLogSpotMean_eq_integral` (the real-time closed form, below).
+  `schwartzSmithLogSpot_mean` (the real-time closed form, below).
 * `schwartzSmithExpectedSpot` — $\mathbb{E}[S_t]$, the lognormal mean.
 * `schwartzSmithSpotMean_eq_integral` — the closed form is the expected terminal spot.
 * `log_schwartzSmithSpotMean`, `log_schwartzSmithSpotMean_detrended_tendsto` — the logarithm of
   the spot mean and the long-run intercept limit of its detrended logarithm
   `ln 𝔼[S_T] − νT − σ_ξ²T/2`.
-* `schwartzSmithLogSpotMean_eq_integral` — the real-time mean is the log spot's mean at
+* `schwartzSmithLogSpot_mean` — the real-time mean is the log spot's mean at
   `t ≥ 0`; the mean of the log spot, in its closed form over `ℝ`.
 * `schwartzSmithGsDrift` — the log-spot expectation has derivative `ν − κχ₀e^{−κt}` at
   every `t > 0`. `hasDerivAt_schwartzSmithLogSpotMean` gives the derivative of the analytic
@@ -575,7 +575,7 @@ theorem log_schwartzSmithSpotMean_detrended_tendsto {κ σ₁ σ₂ x₀ ξ₀ �
 
 /-- **The log-spot mean on real time**: the closed form
 `𝔼[ln S_t] = χ₀e^{−κt} + ξ₀ + νt`, indexed by all of `ℝ` — at `t ≥ 0` it is the mean of
-`schwartzSmithLogSpot` (`schwartzSmithLogSpotMean_eq_integral`), and on all of `ℝ` it is the
+`schwartzSmithLogSpot` (`schwartzSmithLogSpot_mean`), and on all of `ℝ` it is the
 affine-exponential function whose derivative is the Gibson–Schwartz drift
 (`hasDerivAt_schwartzSmithLogSpotMean`). -/
 noncomputable def schwartzSmithLogSpotMean (κ x₀ ξ₀ ν : ℝ) (t : ℝ) : ℝ :=
@@ -583,7 +583,7 @@ noncomputable def schwartzSmithLogSpotMean (κ x₀ ξ₀ ν : ℝ) (t : ℝ) : 
 
 /-- **The real-time mean is the log spot's mean**: for `t ≥ 0` the integral of the log spot
 equals the real-time closed form, stated over `ℝ`. -/
-theorem schwartzSmithLogSpotMean_eq_integral (hB₁ : IsPreBrownianReal B₁ μ)
+theorem schwartzSmithLogSpot_mean (hB₁ : IsPreBrownianReal B₁ μ)
     (hB₂ : IsPreBrownianReal B₂ μ) (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
     (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
     {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : 0 < κ) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
@@ -591,15 +591,6 @@ theorem schwartzSmithLogSpotMean_eq_integral (hB₁ : IsPreBrownianReal B₁ μ)
       = schwartzSmithLogSpotMean κ x₀ ξ₀ ν (t : ℝ) :=
   (schwartzSmithLogSpot_hasLaw hB₁ hB₂ h₁m h₂m hind hκ hρ t).integral_eq.trans
     integral_id_gaussianReal
-
-/-- **The expected log spot**: `𝔼[ln S_t] = χ₀e^{−κt} + ξ₀ + νt`. -/
-theorem schwartzSmithLogSpot_mean (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreBrownianReal B₂ μ)
-    (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
-    (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
-    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : 0 < κ) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
-    ∫ ω, schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ hκ t ω ∂μ
-      = x₀ * Real.exp (-(κ * (t : ℝ))) + (ξ₀ + ν * (t : ℝ)) :=
-  schwartzSmithLogSpotMean_eq_integral hB₁ hB₂ h₁m h₂m hind hκ hρ t
 
 /-- The derivative of the affine-exponential extension of the log-spot mean. -/
 theorem hasDerivAt_schwartzSmithLogSpotMean {κ x₀ ξ₀ ν : ℝ} (t : ℝ) :
@@ -615,7 +606,7 @@ theorem hasDerivAt_schwartzSmithLogSpotMean {κ x₀ ξ₀ ν : ℝ} (t : ℝ) :
   exact (h1.add h2).congr_deriv (by ring)
 
 /-- **The Gibson–Schwartz drift reading**: with the convenience yield
-`δ_t := κχ_t`, the expected log spot drifts at the Gibson–Schwartz rate `ν − δ_t`:
+`δ_t := κχ_t`, the expected log spot drifts at the Gibson–Schwartz rate `ν − 𝔼[δ_t]`:
 `d/dt 𝔼[ln S_t] = ν − κ𝔼[χ_t]` at every `t > 0`, with `𝔼[χ_t] = χ₀e^{−κt}`. The derivative is
 that of `t ↦ 𝔼[ln S_t]` (read at `t.toNNReal`, `schwartzSmithLogSpot_mean`). The change of
 variables itself, `ξ_t = ln S_t − χ_t`, holds by `schwartzSmithLogSpot`. -/
@@ -628,7 +619,7 @@ theorem schwartzSmithGsDrift (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreB
   refine (hasDerivAt_schwartzSmithLogSpotMean (κ := κ) (x₀ := x₀) (ξ₀ := ξ₀) t)
     |>.congr_of_eventuallyEq ?_
   filter_upwards [lt_mem_nhds ht] with s hs
-  rw [schwartzSmithLogSpotMean_eq_integral hB₁ hB₂ h₁m h₂m hind hκ hρ,
+  rw [schwartzSmithLogSpot_mean hB₁ hB₂ h₁m h₂m hind hκ hρ,
     Real.coe_toNNReal _ hs.le]
 
 /-! ### The zero-rate market: the spot delivered at `T` -/

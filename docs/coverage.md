@@ -615,14 +615,14 @@ two-factor parameterization: the χ forcing is zero; κ > 0, ρ² ≤ 1, two ind
 pre-Brownian motions, the short-term deviation `schwartzSmithChi` carried as
 `HullWhite.shortRate` at zero forcing and the equilibrium level `schwartzSmithXi` a drifted
 two-Brownian sum), proved with theorem names: the Gaussian laws of both factors and of the log
-spot `schwartzSmithLogSpot_hasLaw` (mean `schwartzSmithLogSpotMean_eq_integral`; total variance
+spot `schwartzSmithLogSpot_hasLaw` (mean `schwartzSmithLogSpot_mean`; total variance
 `schwartzSmithLogSpot_variance`); the factor covariance `schwartzSmithChiXi_covariance`; joint
 Gaussianity `schwartzSmithChiXi_hasGaussianLaw`; the expected spot `schwartzSmithExpectedSpot`;
 the spot mean `schwartzSmithSpotMean` and its identity with `E[S_T]`
 `schwartzSmithSpotMean_eq_integral`; its logarithm `log_schwartzSmithSpotMean` and the long-run
 intercept of `ln E[S_T] - nu T - sigma_xi^2 T / 2`, `log_schwartzSmithSpotMean_detrended_tendsto`;
 the log-spot mean on real time `schwartzSmithLogSpotMean` (all of `R`; integral identity
-`schwartzSmithLogSpotMean_eq_integral` at `t >= 0`) and the Gibson–Schwartz drift reading
+`schwartzSmithLogSpot_mean` at `t >= 0`) and the Gibson–Schwartz drift reading
 `schwartzSmithGsDrift` (the derivative of `t ↦ E[ln S_t]` at every `t > 0`). The covariance and the
 log-spot variance are written through `vasicekBondB κ t = (1 − e^{−κt})/κ`; the kernel lemmas `vasicekKernelLp_integral_sq` and `norm_vasicekKernelLp_sq`
 are public in `VasicekSDEGaussian.lean`. The zero-rate market corollary is proved:
@@ -633,7 +633,8 @@ its closed form — the spot mean — under the pricing measure. Not proved: opt
 futures and the stochastic-convenience-yield SDE system; that `E[S_T]` is the quoted futures
 price (cost of carry) is the textbook identification, not proved (disclosed in the corpus
 `formalization_scope`) — what is proved is the market half, the `Market.price` of the spot
-delivery under a pricing measure at zero rate. The 2000 paper was not read; the closed forms are
+delivery under a pricing measure at zero rate. The one-date model sets its initial
+quote to the Gaussian spot mean and has trivial information before delivery. The 2000 paper was not read; the closed forms are
 checked against Binkowski et al. (2021).
 
 ### The ends of the one-factor family and the risk-neutral probability shift (2026-12-06)
