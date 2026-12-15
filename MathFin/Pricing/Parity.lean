@@ -135,18 +135,14 @@ theorem value_forward_of_integral [IsProbabilityMeasure Q]
 
 /-- **Put–call parity, in any model.** For any measure, deflator and model, if the put's and the
 forward's deflated payoffs are integrable, the call is worth the put plus the forward: the call
-is statically the put plus the forward (`mk_europeanCall`), so it has their
-combination's value (`Contract.value_eq_of_equiv`), which splits over the integrable legs. -/
+is statically the put plus the forward (`mk_europeanCall`), and `Contract.value_eq_add_of_mk_eq`
+carries that class identity to values, splitting over the integrable legs. -/
 theorem value_europeanCall_eq_put_add_forward (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ)
     (X : Unit → ℝ≥0 → Ω → ℝ) {K : ℝ} {T : ℝ≥0}
     (hput : Integrable (fun ω ↦ (europeanPut K T).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q)
     (hfwd : Integrable (fun ω ↦ (forward K T).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q) :
-    (europeanCall K T).value Q D X = (europeanPut K T).value Q D X + (forward K T).value Q D X := by
-  have h : europeanCall K T ≈ (europeanPut K T).both (forward K T) :=
-    Contract.Static.mk_eq_mk.1 (by
-      rw [Contract.Static.mk_both]
-      exact mk_europeanCall K T)
-  rw [Contract.value_eq_of_equiv h, Contract.value_both _ _ _ _ _ hput hfwd]
+    (europeanCall K T).value Q D X = (europeanPut K T).value Q D X + (forward K T).value Q D X :=
+  Contract.value_eq_add_of_mk_eq Q D X (mk_europeanCall K T) hput hfwd
 
 /-- **Put–call parity in closed form, in any model** in which the discounted underlying at `T`
 is integrable with mean `S₀`: `C − P = S₀ − K D(T)`. No integrability of either option is
