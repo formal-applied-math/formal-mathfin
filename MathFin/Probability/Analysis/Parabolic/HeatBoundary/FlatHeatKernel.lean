@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.HeatBoundaryKernel
+public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryKernel
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic

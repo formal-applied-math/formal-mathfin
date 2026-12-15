@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.CompactHeatFlow
+public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.CompactHeatFlow
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-! # Heat smoothing of continuous, not necessarily differentiable, data

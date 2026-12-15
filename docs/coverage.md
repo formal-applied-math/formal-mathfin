@@ -100,7 +100,7 @@ value `brownianPerpetualPut` is the supremum over all stopping times of the usua
 filtration, finite or not (`τ = ∞` earns nothing), of the expected discounted put payoff
 (`perpetualPutValue`); it equals the supremum over horizons of the finite-horizon value
 (`perpetualPutValue_eq_iSup`, by dominated convergence at `τ ∧ n`). For positive `K`, `S`, `r`, and `σ` with
-`0 ≤ q ≤ r` it equals `K − S` at or below `S* = K m/(1 + m)` and `(K − S*)(S/S*)^{−m}` above it, with
+`0 ≤ q` it equals `K − S` at or below `S* = K m/(1 + m)` and `(K − S*)(S/S*)^{−m}` above it, with
 `m` the positive root of `m² + (h + 1 − k)m − k = 0`, `k = 2r/σ²`, `h = 2q/σ²`
 (`brownianPerpetualPut_eq`). The upper bound is the existing stationary cap, which bounds the
 finite-horizon value at every horizon (`canonicalPrice_le_stationaryPutCap`); the lower bound
@@ -115,7 +115,7 @@ stopping time with `E[e^{−rτ*}(K − S_τ*)⁺; τ* < ∞] = V(S)` (`brownian
 exercise time. Without dividends the value is a market price in the limit: the American put
 price of the Black–Scholes market at horizon `T`, under the Girsanov pricing measure of that
 horizon, tends to `V(S₀)` as `T → ∞` (`tendsto_americanPrice_market_brownianPerpetualPut`); no
-single pricing measure on the infinite horizon is constructed. `q > r` is not covered. See
+single pricing measure on the infinite horizon is constructed. See
 [`PerpetualPut.lean`](../MathFin/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean).
 
 ### The uniform law on a triangle is completely mixable (2026-12-13)
@@ -4159,6 +4159,26 @@ support the formal statements, not independent mathematical peer review. No `C²
 boundary regularity, classical curvature, strict log-convexity, or `q > r`
 result is claimed by these entries. The dated baseline below records the
 prior corpus audit, not a verification of this addition.
+
+### American put option boundary: analyticity, hypertranscendence, and the classical solution
+
+The hypertranscendence entry carries `formalization_status: full`. Its hypotheses are
+`K > 0`, `r > 0`,
+`q ≥ 0` and `σ > 0`, with no upper bound on the dividend yield. It concerns the same constructed
+boundary as the two convexity entries above. See
+[the reference page](american-put-boundary.md#analyticity-and-hypertranscendence).
+
+| Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
+|---|---|---|---|
+| `mf-american-put-boundary-hypertranscendental` | `0 < B(τ) < K`; `B` and `log(B/K)` are real analytic on `(0, ∞)`; a nonzero complex polynomial in `τ` and the derivatives of orders `0..n` of either has finitely many zeros on each compact subset of `(0, ∞)` | `MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean`, `MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualMarketExerciseBoundary_hypertranscendental` | `full` |
+| `mf-american-put-canonical-classical-solution` | The canonical market price and logarithmic boundary satisfy `DividendPutSolution` for `k > 0` and `0 ≤ h ≤ k` | `MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean`, `MathFin.BlackScholes.AmericanPut.Hyper.canonicalMarketPrice_dividendPutSolution` | `full` |
+
+The default `lake build` passed, including `AxiomAuditGen.lean`, which pins the
+headline to `[propext, Classical.choice, Quot.sound]`, and `lake lint` passed. The
+entry's snippet was verified natively (`ledger verify --use-exec` with `LEDGER_EXEC_LOCAL`). That
+the boundary satisfies no algebraic differential equation over `ℂ(τ)` follows by clearing
+denominators and is not stated separately. Nothing is claimed about the boundary at `τ = 0`.
+The result is new and has not been refereed.
 
 ### Implied volatility for every arbitrage-free price; the straddle form of bisection (2026-11-26)
 

@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ODEComparison
 public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import MathFin.Probability.Analysis.QuadraticRoots
 
 /-!
 # Straight-line comparison for the dividend-paying American put
@@ -113,37 +114,6 @@ theorem rootProfile_ode {u v β ρ : ℝ}
   · simp [huv]
   · field_simp
     linear_combination u * Real.exp (v * z) * hv - v * Real.exp (u * z) * hu
-
-/-- The upper branch `(-β + Real.sqrt (β ^ 2 + 4 * ρ)) / 2` of the quadratic formula for
-`z ^ 2 + β * z - ρ = 0`. -/
-noncomputable def positiveRoot (β ρ : ℝ) : ℝ :=
-  (-β + Real.sqrt (β ^ 2 + 4 * ρ)) / 2
-
-/-- The lower branch `(-β - Real.sqrt (β ^ 2 + 4 * ρ)) / 2` of the quadratic formula for
-`z ^ 2 + β * z - ρ = 0`. -/
-noncomputable def negativeRoot (β ρ : ℝ) : ℝ :=
-  (-β - Real.sqrt (β ^ 2 + 4 * ρ)) / 2
-
-theorem roots_equations {β ρ : ℝ} (hρ : 0 ≤ ρ) :
-    positiveRoot β ρ ^ 2 + β * positiveRoot β ρ - ρ = 0 ∧
-    negativeRoot β ρ ^ 2 + β * negativeRoot β ρ - ρ = 0 := by
-  have hsq := Real.sq_sqrt (show 0 ≤ β ^ 2 + 4 * ρ by positivity)
-  unfold positiveRoot negativeRoot
-  constructor <;> nlinarith
-
-theorem roots_signs {β ρ : ℝ} (hρ : 0 < ρ) :
-    0 < positiveRoot β ρ ∧ negativeRoot β ρ < 0 := by
-  have hsq := Real.sq_sqrt (show 0 ≤ β ^ 2 + 4 * ρ by positivity)
-  have hs := Real.sqrt_nonneg (β ^ 2 + 4 * ρ)
-  unfold positiveRoot negativeRoot
-  constructor <;> nlinarith
-
-theorem roots_sum_product {β ρ : ℝ} (hρ : 0 ≤ ρ) :
-    positiveRoot β ρ + negativeRoot β ρ = -β ∧
-      positiveRoot β ρ * negativeRoot β ρ = -ρ := by
-  have hsq := Real.sq_sqrt (show 0 ≤ β ^ 2 + 4 * ρ by positivity)
-  unfold positiveRoot negativeRoot
-  constructor <;> nlinarith
 
 /-- At zero killing rate the desired profile is constant, including double roots. -/
 noncomputable def profile (β ρ : ℝ) : ℝ → ℝ :=

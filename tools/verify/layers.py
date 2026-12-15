@@ -50,13 +50,19 @@ FOLDER_ORDERS: dict[str, tuple[tuple[str, ...], str]] = {
     f"{_AM}.Stopping": (
         ("Value", "Grid", "Verification", "Heat", "Brownian", "Classical", "Localization",
          "UsualFiltration", "Canonical", "HeatPricing", "Bermudan", "Optimality", "Regularity",
-         "Perpetual"),
+         "Smoothness", "Perpetual"),
         "the stopping value and its grids, the verification toolkit, heat flow and the Brownian "
         "model are the foundations; the classical free-boundary candidate and its local "
         "verification build on them; the usual-filtration value defines the canonical price; the "
         "heat-flow pricing, Bermudan approximation, contact-rule optimality and the regularity "
-        "of the price and its boundary consume it; the perpetual put takes the supremum over "
+        "of the price and its boundary consume it; the smooth price uses the regularity layer, "
+        "and the perpetual put takes the supremum over "
         "horizons and uses the regularity layer's stationary cap"),
+    f"{_AM}.Hypertranscendence": (
+        ("Foundation", "Balance", "Edge", "Wall", "Packet", "Boundary"),
+        "the normalized price and its analytic groundwork supply the balance and edge estimates; "
+        "the wall continuation and packet analysis feed the physical boundary theorem",
+    ),
     f"{_AM}.Boundary": (
         ("Problem", "Obstacle", "Monotonicity", "Comparison", "Speed"),
         "the free-boundary problem comes first; the obstacle comparison and the near-expiry "

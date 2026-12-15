@@ -27,7 +27,7 @@ at `τ ∧ n` tends to the reward at `τ` by dominated convergence, the discount
 `canonicalPerpetualPrice k h x`; for positive strike, rate, volatility and spot the physical value
 is `K` times it (`brownianPerpetualPut_eq_canonical`).
 
-For `0 < k` and `0 ≤ h ≤ k` this value is the stationary cap `stationaryPutCap m d x`, where `m`
+For `0 < k` and `0 ≤ h` this value is the stationary cap `stationaryPutCap m d x`, where `m`
 is the positive root of `m² + (h + 1 − k) m − k = 0` and `exp d = m / (1 + m)`: below the
 exercise level `d` the value is the intrinsic value `1 − eˣ`, above it the value is
 `(1 − e^d) e^{−m (x − d)}`.
@@ -65,11 +65,11 @@ is continuous), smooth pasting `V'(S*) = −1`, and the stationary Black–Schol
 * `tendsto_canonicalPrice_atTop`: the finite-horizon value tends to the perpetual value.
 * `firstContactBound_le_canonicalPrice`: above the join, the finite-horizon value is at least
   `(1 − e^d) (e^{−m (x − d)} − e^{−kT})`.
-* `canonicalPerpetualPrice_eq`: for `0 < k` and `0 ≤ h ≤ k`, the perpetual value is the
+* `canonicalPerpetualPrice_eq`: for `0 < k` and `0 ≤ h`, the perpetual value is the
   stationary cap.
 * `putPayoff_lt_canonicalPerpetualPrice`: above the join the value exceeds the payoff.
 * `brownianPerpetualPut_eq`, `payoff_lt_brownianPerpetualPut`: the same in physical units, for
-  `0 < r`, `0 ≤ q ≤ r`, `0 < σ`, `0 < K` and `0 < S`.
+  `0 < r`, `0 ≤ q`, `0 < σ`, `0 < K` and `0 < S`.
 * `brownianPerpetualPut_attained`: the first time the price falls to `S*` is a stopping time at
   which the expected discounted payoff is the perpetual value, so it is an optimal exercise time.
 * `brownianPerpetualPut_hasDerivAt_boundary`: smooth pasting, `V'(S*) = −1`.
@@ -122,11 +122,11 @@ theorem tendsto_canonicalPrice_atTop (hk : 0 ≤ k) (x : ℝ) :
     ⟨1, by rintro _ ⟨T, rfl⟩; exact (canonicalPrice_bounds hk x T).2⟩
 
 /-- **Upper bound.** The perpetual value is at most the stationary cap. -/
-theorem canonicalPerpetualPrice_le_stationaryPutCap (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k)
+theorem canonicalPerpetualPrice_le_stationaryPutCap (hk : 0 < k) (hh : 0 ≤ h)
     (x : ℝ) :
     canonicalPerpetualPrice k h x ≤
       stationaryPutCap (perpetualExponent k h) (perpetualJoin k h) x :=
-  ciSup_le fun T ↦ canonicalPrice_le_stationaryPutCap hk hh hhk (perpetualExponent_pos hk)
+  ciSup_le fun T ↦ canonicalPrice_le_stationaryPutCap hk hh (perpetualExponent_pos hk)
     (perpetualJoin_neg hk) (exp_perpetualJoin hk) (perpetualExponent_quadratic hk.le).ge x
     T.coe_nonneg
 
@@ -284,15 +284,15 @@ theorem firstContactBound_le_canonicalPrice (hk : 0 < k) {x : ℝ} (hx : perpetu
 
 /-! ### The closed form -/
 
-/-- **The perpetual American put in normalized units.** For `0 < k` and `0 ≤ h ≤ k`, the
+/-- **The perpetual American put in normalized units.** For `0 < k` and `0 ≤ h`, the
 supremum over horizons of the canonical American put value is the stationary cap: the intrinsic
 value `1 − eˣ` at or below the exercise level `d = log (m / (1 + m))`, and
 `(1 − e^d) e^{−m (x − d)}` above it, with `m` the positive root of
 `m² + (h + 1 − k) m − k = 0`. -/
-theorem canonicalPerpetualPrice_eq (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) (x : ℝ) :
+theorem canonicalPerpetualPrice_eq (hk : 0 < k) (hh : 0 ≤ h) (x : ℝ) :
     canonicalPerpetualPrice k h x =
       stationaryPutCap (perpetualExponent k h) (perpetualJoin k h) x := by
-  refine le_antisymm (canonicalPerpetualPrice_le_stationaryPutCap hk hh hhk x) ?_
+  refine le_antisymm (canonicalPerpetualPrice_le_stationaryPutCap hk hh x) ?_
   by_cases hx : x ≤ perpetualJoin k h
   · -- below the exercise level the cap is the payoff, earned by stopping at once
     simp only [stationaryPutCap, hx, ↓reduceIte]
@@ -316,9 +316,9 @@ theorem canonicalPerpetualPrice_eq (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) (
 
 /-- **Above the exercise level the perpetual value exceeds the payoff**, so waiting is strictly
 better there: the join `d` is the exercise boundary. -/
-theorem putPayoff_lt_canonicalPerpetualPrice (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) {x : ℝ}
+theorem putPayoff_lt_canonicalPerpetualPrice (hk : 0 < k) (hh : 0 ≤ h) {x : ℝ}
     (hx : perpetualJoin k h < x) : putPayoff x < canonicalPerpetualPrice k h x := by
-  simp only [canonicalPerpetualPrice_eq hk hh hhk, stationaryPutCap, not_le.2 hx, ↓reduceIte]
+  simp only [canonicalPerpetualPrice_eq hk hh, stationaryPutCap, not_le.2 hx, ↓reduceIte]
   refine max_lt (stationaryPutTail_gt_intrinsic (perpetualExponent_pos hk) (exp_perpetualJoin hk)
     hx.ne') ?_
   exact mul_pos (sub_pos.2 (Real.exp_lt_one_iff.2 (perpetualJoin_neg hk))) (Real.exp_pos _)
@@ -469,13 +469,13 @@ theorem brownianPerpetualPut_eq_canonical {K r q σ S : ℝ} (hK : 0 < K) (hr : 
   rw [← Real.mul_iSup_of_nonneg hK.le,
     iSup_canonicalPrice_scale (by unfold normalizedRate; positivity) _ (by positivity)]
 
-/-- **The perpetual American put.** For `0 < r`, `0 ≤ q ≤ r` and `0 < σ`, put `k = 2r/σ²`,
+/-- **The perpetual American put.** For `0 < r`, `0 ≤ q` and `0 < σ`, put `k = 2r/σ²`,
 `h = 2q/σ²`, let `m` be the positive root of `m² + (h + 1 − k) m − k = 0` and
 `S* = K m / (1 + m)`. The perpetual American put value, the supremum over all stopping times of
 the expected discounted payoff, is `K − S` for `S ≤ S*` and `(K − S*) (S / S*)^{−m}` for
 `S > S*`. -/
 theorem brownianPerpetualPut_eq {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q)
-    (hqr : q ≤ r) (hσ : 0 < σ) (hS : 0 < S) :
+    (hσ : 0 < σ) (hS : 0 < S) :
     let m := perpetualExponent (normalizedRate r σ) (normalizedRate q σ)
     let Sstar := K * (m / (1 + m))
     brownianPerpetualPut K r q σ S =
@@ -483,11 +483,10 @@ theorem brownianPerpetualPut_eq {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < r) (hq
   intro m Sstar
   have hk : 0 < normalizedRate r σ := normalizedRate_pos hr hσ
   have hh : 0 ≤ normalizedRate q σ := by unfold normalizedRate; positivity
-  have hhk : normalizedRate q σ ≤ normalizedRate r σ := by unfold normalizedRate; gcongr
   set d := perpetualJoin (normalizedRate r σ) (normalizedRate q σ)
   have hSstar : Sstar = K * Real.exp d := by rw [exp_perpetualJoin hk]
   have hSs : 0 < Sstar := by rw [hSstar]; positivity
-  rw [brownianPerpetualPut_eq_canonical hK hr hσ hS, canonicalPerpetualPrice_eq hk hh hhk]
+  rw [brownianPerpetualPut_eq_canonical hK hr hσ hS, canonicalPerpetualPrice_eq hk hh]
   change K * stationaryPutCap m d (Real.log (S / K)) = _
   have hiff : Real.log (S / K) ≤ d ↔ S ≤ Sstar := by
     rw [hSstar, Real.log_le_iff_le_exp (div_pos hS hK), div_le_iff₀ hK, mul_comm]
@@ -505,7 +504,7 @@ theorem brownianPerpetualPut_eq {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < r) (hq
 strictly above the payoff `(K − S)⁺`; at or below it the two are equal (`brownianPerpetualPut_eq`).
 -/
 theorem payoff_lt_brownianPerpetualPut {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q)
-    (hqr : q ≤ r) (hσ : 0 < σ)
+    (hσ : 0 < σ)
     (hSstar : K * (perpetualExponent (normalizedRate r σ) (normalizedRate q σ) /
       (1 + perpetualExponent (normalizedRate r σ) (normalizedRate q σ))) < S) :
     max (K - S) 0 < brownianPerpetualPut K r q σ S := by
@@ -514,8 +513,7 @@ theorem payoff_lt_brownianPerpetualPut {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 <
     (by have := perpetualExponent_pos (h := normalizedRate q σ) hk; positivity) hSstar
   have hx : perpetualJoin (normalizedRate r σ) (normalizedRate q σ) < Real.log (S / K) := by
     rwa [Real.lt_log_iff_exp_lt (div_pos hS hK), exp_perpetualJoin hk, lt_div_iff₀ hK, mul_comm]
-  have h := putPayoff_lt_canonicalPerpetualPrice hk (by unfold normalizedRate; positivity)
-    (by unfold normalizedRate; gcongr) hx
+  have h := putPayoff_lt_canonicalPerpetualPrice hk (by unfold normalizedRate; positivity) hx
   rw [brownianPerpetualPut_eq_canonical hK hr hσ hS]
   calc max (K - S) 0 = K * putPayoff (Real.log (S / K)) := by
         rw [putPayoff, Real.exp_log (div_pos hS hK), mul_max_of_nonneg _ _ hK.le, mul_zero,
@@ -530,7 +528,7 @@ at `S*` at the finite time `τ`, so the reward is `(K − S*) e^{−rτ}`; optio
 exponential at `τ ∧ n` gives `E[e^{−r (τ ∧ n)} (S_{τ ∧ n} / S*)^{−m}] = (S / S*)^{−m}`, and letting
 `n → ∞` by dominated convergence, the discount kills the paths that never reach `S*`. -/
 theorem brownianPerpetualPut_attained {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q)
-    (hqr : q ≤ r) (hσ : 0 < σ) (hS : 0 < S) :
+    (hσ : 0 < σ) (hS : 0 < S) :
     let m := perpetualExponent (normalizedRate r σ) (normalizedRate q σ)
     let τ := hittingAfter (fun (t : ℝ≥0) ω ↦ MathFin.gbmValue S (r - q) σ t (brownian t ω))
       (Iic (K * (m / (1 + m)))) 0
@@ -540,7 +538,7 @@ theorem brownianPerpetualPut_attained {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < 
   intro m τ
   let μ := completedMeasure gaussianLimit
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
-  have hV := brownianPerpetualPut_eq hK hr hq hqr hσ hS
+  have hV := brownianPerpetualPut_eq hK hr hq hσ hS
   dsimp only at hV
   set Sstar := K * (m / (1 + m)) with hSstar_def
   have hk : 0 < normalizedRate r σ := normalizedRate_pos hr hσ
@@ -703,20 +701,19 @@ theorem brownianPerpetualPut_attained {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < 
 /-- **Smooth pasting.** The perpetual put value is differentiable at the exercise boundary `S*`,
 with derivative `−1`, the slope of the payoff `K − S`. -/
 theorem brownianPerpetualPut_hasDerivAt_boundary {K r q σ : ℝ} (hK : 0 < K) (hr : 0 < r)
-    (hq : 0 ≤ q) (hqr : q ≤ r) (hσ : 0 < σ) :
+    (hq : 0 ≤ q) (hσ : 0 < σ) :
     let m := perpetualExponent (normalizedRate r σ) (normalizedRate q σ)
     HasDerivAt (brownianPerpetualPut K r q σ) (-1) (K * (m / (1 + m))) := by
   intro m
   have hk : 0 < normalizedRate r σ := normalizedRate_pos hr hσ
   have hh : 0 ≤ normalizedRate q σ := by unfold normalizedRate; positivity
-  have hhk : normalizedRate q σ ≤ normalizedRate r σ := by unfold normalizedRate; gcongr
   set d := perpetualJoin (normalizedRate r σ) (normalizedRate q σ)
   rw [← exp_perpetualJoin hk]
   have hpos : 0 < K * Real.exp d := by positivity
   have heq : brownianPerpetualPut K r q σ =ᶠ[𝓝 (K * Real.exp d)]
       fun S ↦ K * stationaryPutCap m d (Real.log (S / K)) :=
     eventually_of_mem (Ioi_mem_nhds hpos) fun S hS ↦ by
-      rw [brownianPerpetualPut_eq_canonical hK hr hσ hS, canonicalPerpetualPrice_eq hk hh hhk]
+      rw [brownianPerpetualPut_eq_canonical hK hr hσ hS, canonicalPerpetualPrice_eq hk hh]
   have hc : HasDerivAt (stationaryPutCap m d) (-Real.exp d) d :=
     stationaryPutCap_hasDerivAt_join (exp_perpetualJoin hk) (perpetualExponent_pos hk)
   have hL : d = Real.log (K * Real.exp d / K) := by
@@ -729,7 +726,7 @@ theorem brownianPerpetualPut_hasDerivAt_boundary {K r q σ : ℝ} (hK : 0 < K) (
 /-- Above the exercise boundary the perpetual put value agrees near `S` with the exponential
 branch `K (1 − e^d) e^{−m (log (y/K) − d)}`. -/
 theorem brownianPerpetualPut_eventuallyEq_tail {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < r)
-    (hq : 0 ≤ q) (hqr : q ≤ r) (hσ : 0 < σ)
+    (hq : 0 ≤ q) (hσ : 0 < σ)
     (hS : K * (perpetualExponent (normalizedRate r σ) (normalizedRate q σ) /
       (1 + perpetualExponent (normalizedRate r σ) (normalizedRate q σ))) < S) :
     brownianPerpetualPut K r q σ =ᶠ[𝓝 S] fun y ↦
@@ -737,19 +734,18 @@ theorem brownianPerpetualPut_eventuallyEq_tail {K r q σ S : ℝ} (hK : 0 < K) (
         (perpetualJoin (normalizedRate r σ) (normalizedRate q σ)) (Real.log (y / K)) := by
   have hk : 0 < normalizedRate r σ := normalizedRate_pos hr hσ
   have hh : 0 ≤ normalizedRate q σ := by unfold normalizedRate; positivity
-  have hhk : normalizedRate q σ ≤ normalizedRate r σ := by unfold normalizedRate; gcongr
   rw [← exp_perpetualJoin hk] at hS
   refine eventually_of_mem (Ioi_mem_nhds hS) fun y hy ↦ ?_
   have hy0 : 0 < y := lt_trans (by positivity) (mem_Ioi.1 hy)
   have hlog : perpetualJoin (normalizedRate r σ) (normalizedRate q σ) < Real.log (y / K) := by
     rw [Real.lt_log_iff_exp_lt (div_pos hy0 hK), lt_div_iff₀ hK, mul_comm]
     exact mem_Ioi.1 hy
-  rw [brownianPerpetualPut_eq_canonical hK hr hσ hy0, canonicalPerpetualPrice_eq hk hh hhk]
+  rw [brownianPerpetualPut_eq_canonical hK hr hσ hy0, canonicalPerpetualPrice_eq hk hh]
   simp only [stationaryPutCap, not_le.2 hlog, ↓reduceIte]
 
 /-- Above the exercise boundary the perpetual put value is smooth. -/
 theorem brownianPerpetualPut_contDiffAt {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q)
-    (hqr : q ≤ r) (hσ : 0 < σ)
+    (hσ : 0 < σ)
     (hS : K * (perpetualExponent (normalizedRate r σ) (normalizedRate q σ) /
       (1 + perpetualExponent (normalizedRate r σ) (normalizedRate q σ))) < S) :
     ContDiffAt ℝ ⊤ (brownianPerpetualPut K r q σ) S := by
@@ -757,7 +753,7 @@ theorem brownianPerpetualPut_contDiffAt {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 
     have := perpetualExponent_pos (h := normalizedRate q σ) (normalizedRate_pos hr hσ)
     positivity) hS
   refine ContDiffAt.congr_of_eventuallyEq ?_
-    (brownianPerpetualPut_eventuallyEq_tail hK hr hq hqr hσ hS)
+    (brownianPerpetualPut_eventuallyEq_tail hK hr hq hσ hS)
   have : ContDiffAt ℝ ⊤ (fun y ↦ Real.log (y / K)) S :=
     (contDiffAt_id.div_const K).log (div_pos hS0 hK).ne'
   unfold stationaryPutTail
@@ -767,14 +763,14 @@ theorem brownianPerpetualPut_contDiffAt {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 
 value, smooth there (`brownianPerpetualPut_contDiffAt`), solves
 `½ σ² S² V'' + (r − q) S V' − r V = 0`. -/
 theorem brownianPerpetualPut_ode {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q)
-    (hqr : q ≤ r) (hσ : 0 < σ)
+    (hσ : 0 < σ)
     (hS : K * (perpetualExponent (normalizedRate r σ) (normalizedRate q σ) /
       (1 + perpetualExponent (normalizedRate r σ) (normalizedRate q σ))) < S) :
     σ ^ 2 / 2 * S ^ 2 * deriv (deriv (brownianPerpetualPut K r q σ)) S +
       (r - q) * S * deriv (brownianPerpetualPut K r q σ) S - r * brownianPerpetualPut K r q σ S =
       0 := by
   have hk : 0 < normalizedRate r σ := normalizedRate_pos hr hσ
-  have hV := brownianPerpetualPut_eventuallyEq_tail hK hr hq hqr hσ hS
+  have hV := brownianPerpetualPut_eventuallyEq_tail hK hr hq hσ hS
   set m := perpetualExponent (normalizedRate r σ) (normalizedRate q σ)
   set d := perpetualJoin (normalizedRate r σ) (normalizedRate q σ)
   have hm : 0 < m := perpetualExponent_pos hk
