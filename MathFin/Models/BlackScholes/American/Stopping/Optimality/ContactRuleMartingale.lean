@@ -42,7 +42,7 @@ theorem brownianUsualCanonicalContactRule_value_preserving {k h : ℝ} (hk : 0 �
       ∂completedMeasure gaussianLimit) =
       ∫ ω, canonicalDiscountedPrice k h x T 0 ω ∂completedMeasure gaussianLimit := by
   let μ := completedMeasure gaussianLimit
-  have hinit : canonicalDiscountedPrice k h x T 0 =ᵐ[μ] fun _ => canonicalPrice k h x (T : ℝ) :=
+  have hinit : canonicalDiscountedPrice k h x T 0 =ᵐ[μ] fun _ => canonicalPrice k h x T :=
     canonicalDiscountedPrice_initial k h x T
   have hopt := brownianUsualCanonicalContactRule_optimal (h := h) hk x T
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
@@ -76,9 +76,9 @@ theorem canonicalPrice_contact_meanValue {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T
       (min (@StoppingRule.time _ (completedMeasurableSpace gaussianLimit) ℝ≥0 _
           brownianUsualFiltration T η ω)
         (brownianUsualCanonicalContactTime (h := h) hk x T ω)) ω ∂completedMeasure gaussianLimit) =
-      canonicalPrice k h x (T : ℝ) := by
+      canonicalPrice k h x T := by
   let μ := completedMeasure gaussianLimit
-  have hinit : canonicalDiscountedPrice k h x T 0 =ᵐ[μ] fun _ => canonicalPrice k h x (T : ℝ) :=
+  have hinit : canonicalDiscountedPrice k h x T 0 =ᵐ[μ] fun _ => canonicalPrice k h x T :=
     canonicalDiscountedPrice_initial k h x T
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   have hh := expected_stoppedValue_eq_initial (P := μ)
