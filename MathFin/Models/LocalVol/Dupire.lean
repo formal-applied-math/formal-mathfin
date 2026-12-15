@@ -660,7 +660,7 @@ theorem strikeDeriv_callSurface_eq_neg_tail (hXm : Measurable (X (Real.toNNReal 
     d = -μ.real {ω | K < X (Real.toNNReal s) ω} := by
   refine tendsto_nhds_unique hd.tendsto_slope_zero_right
     ((tendsto_call_spread hXm hX K).neg.congr' (Eventually.of_forall fun h => ?_))
-  simp only [callSurface, smul_eq_mul]
+  simp only [callSurface, smul_eq_mul, callTransform_map hXm.aemeasurable]
   ring
 
 /-- **`C_KK ≥ 0` on the window.** `C_K = −P(X_s > ·)` is monotone there
