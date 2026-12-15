@@ -276,13 +276,13 @@ namespace MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.pairFlipMeasure_map_fst
 
-/-- info: 'MathFin.isPricingMeasure_pairFlipMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms MathFin.isPricingMeasure_pairFlipMeasure
-
 /-- info: 'MathFin.pairFlipMeasure_eq_markovPathMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.pairFlipMeasure_eq_markovPathMeasure
+
+/-- info: 'MathFin.isPricingMeasure_pairFlipMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.isPricingMeasure_pairFlipMeasure
 
 /-- info: 'MathFin.twoAssetPrice_oneStep' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

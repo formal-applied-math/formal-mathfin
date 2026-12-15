@@ -141,7 +141,8 @@ theorem forward_price_discreteDividends
 
 /-- The European call with strike `K` on the **stock**, written on the market's asset: the
 stock's dividend-free twin at the same spot, the stock position with each dividend `D i` paid
-at times in `0 ≤ t i ≤ T` retained and reinvested at the rate `r`. The stock's terminal price, after the
+at times in `0 ≤ t i ≤ T` retained and reinvested at the rate `r`. The stock's terminal
+price, after the
 ex-dates of the dividends paid up to `T` have passed, is the ex-dividend price: the twin's
 observation less `C`, the dividends' value at `T` (`D i` grows at `r` to `D i · e^{r·(T − t i)}`),
 so the payoff is `max (S̃_T − C − K) 0`. -/

@@ -43,8 +43,8 @@ one-asset tree's marginals. The joint law itself is the Markov path measure of t
 correlated-pair kernel on `Bool × Bool` (`pairFlipMeasure_eq_markovPathMeasure`), the two-asset
 form of `coinFlipMeasure_eq_markovPathMeasure`. The **two-asset market** `twoAssetMarket` trades
 both spots (`twoSpot1`, `twoSpot2`, each a `spotPath` read off one flip of each step-pair)
-against the
-money market `e^{r n}`. Under no-arbitrage for each asset, the joint law with marginals the two
+against the money market
+`e^{r n}`. Under no-arbitrage for each asset, the joint law with marginals the two
 risk-neutral up-probabilities `crrUpProb (u i) (d i) r` and a strictly feasible correlation is a
 pricing measure of the market at every horizon
 (`isPricingMeasure_pairFlipMeasure`): each deflated spot is a pair-filtration martingale
