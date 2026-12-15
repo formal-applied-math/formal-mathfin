@@ -22,7 +22,7 @@ weighted gap is integrable on `(0, ∞)`.
 
 ## Main results
 
-* `canonical_critical_integrable`: `criticalWeight k h` is integrable on `(0, ∞)`.
+* `integrableOn_criticalWeight`: `criticalWeight k h` is integrable on `(0, ∞)`.
 
 ## References
 
@@ -64,7 +64,7 @@ private theorem critical_bounds (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
   · exact mul_le_mul_of_nonneg_left
       (Real.rpow_le_rpow_of_nonpos ht (by linarith) (by norm_num)) hc.le
 
-theorem canonical_critical_integrable (hk : 0 < k) (hh : 0 ≤ h) :
+theorem integrableOn_criticalWeight (hk : 0 < k) (hh : 0 ≤ h) :
     IntegrableOn (criticalWeight k h) (Ioi 0) := by
   have hb : Measurable (canonicalLogBoundary k h) :=
     (canonicalStockBoundary_antitone hk.le).measurable.log

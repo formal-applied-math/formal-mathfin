@@ -18,7 +18,7 @@ only the actual exercise boundary and no continuation hypothesis.
 
 ## Main results
 
-* `canonical_weighted_floor`: for `k > 0`, `h ≥ 0`, some `c > 0` bounds the weighted log gap
+* `exists_pos_le_weighted_logGap`: for `k > 0`, `h ≥ 0`, some `c > 0` bounds the weighted log gap
   from below for `t ≥ 1`.
 
 ## References
@@ -43,7 +43,7 @@ noncomputable section
 
 variable {k h : ℝ}
 
-theorem canonical_weighted_floor (hk : 0 < k) (hh : 0 ≤ h) :
+theorem exists_pos_le_weighted_logGap (hk : 0 < k) (hh : 0 ≤ h) :
     ∃ c : ℝ, 0 < c ∧ ∀ t : ℝ, 1 ≤ t → 0 < t →
       c ≤ t * Real.sqrt t * Real.exp (speed k h ^ 2 * t) *
         (canonicalLogBoundary k h t - Real.log (floorBoundary k h)) := by

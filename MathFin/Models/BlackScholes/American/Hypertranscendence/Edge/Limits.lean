@@ -89,7 +89,7 @@ theorem logGap_firstEdgeAsymptotic (hk : 0 < k) (hh : 0 ≤ h) :
   field_simp
 
 theorem putEdge_pos (hk : 0 < k) (hh : 0 ≤ h) : 0 < putEdge k h := by
-  obtain ⟨c,hc,hl⟩ := canonical_weighted_floor hk hh
+  obtain ⟨c,hc,hl⟩ := exists_pos_le_weighted_logGap hk hh
   refine hc.trans_le (ge_of_tendsto (logGap_firstEdgeAsymptotic hk hh) ?_)
   filter_upwards [eventually_ge_atTop (1:ℝ)] with t ht
   exact hl t ht (zero_lt_one.trans_le ht)

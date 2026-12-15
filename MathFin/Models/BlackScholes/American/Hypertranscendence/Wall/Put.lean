@@ -103,7 +103,7 @@ theorem market_exists (hk : 0 < k) (hh : 0 ≤ h) : ∃ D, Market D k h := by
   have hL := (hp one_pos).trans (hl one_pos)
   have hr := pow_pos (speed_pos hk h) 2
   obtain ⟨τ,hm,hn,hb,hτ⟩ := inverse_exists hp ha hc hv
-  have hi := layer_moment hr hL hm hn hb hp hl (canonical_critical_integrable hk hh)
+  have hi := layer_moment hr hL hm hn hb hp hl (integrableOn_criticalWeight hk hh)
   refine ⟨⟨_,_,Real.exp (drift k h * L) / perpetualExponent k h,F,carry k h,τ,hr,hL,
     div_pos (Real.exp_pos _) ((perpetualExponent_pos (h := h) hk)),hp,hl,ha,hc,hv,?_,carry_zero
       hk h,carry_pos hk hh,
