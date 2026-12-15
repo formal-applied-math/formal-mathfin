@@ -201,6 +201,27 @@ The proof uses the existing CRR characteristic function, new finite-step drift a
 variance estimates, Fourier inversion of the put payoff, and put–call parity.
 See [`CRRFourierUpper.lean`](../MathFin/Models/Binomial/CRRFourierUpper.lean).
 
+### The discrete-dividend forward, the ex-date strike map, the escrowed forward (2026-12-11)
+
+One `full` entry in `benchmarks/black_scholes.json`, `mf-discrete-dividend-forward`, module
+`MathFin/Models/BlackScholes/DiscreteDividends.lean`. The theorem carries no blueprint node (no
+upstream issue; the entry lands through what its proof cites). Proved: the dividend-adjusted forward from no arbitrage — at the state prices of
+`forward_price_from_no_arbitrage` with the stock constraint reduced by the dividends' present
+value `I`, the fair forward on the terminal value is `F = (S₀ − I)/DF`
+(`forward_price_dividends_from_no_arbitrage`), and at the flat rate `r` the closed form
+`F = (S₀ − ∑ Dᵢ e^{−r tᵢ}) e^{rT}` (`forward_price_discreteDividends`; Hull, ch. 5, eq. (5.2));
+the dividends' present value as a market price — the `fixedFlows` schedule (the `payFlows` of
+the constant payoffs) is worth `∑ Dᵢ e^{−r tᵢ}` in the deterministic bond market at the
+money-market numéraire `e^{rt}`, under every probability measure (`price_fixedFlows_expNumeraire`, from
+`price_fixedFlows_deterministicMarket`). The strike map equates the two `Market.price`
+integrals for a call on cum-dividend wealth less a specified deduction `C` and a call on
+that wealth at strike `K + C`. When the cum-dividend asset follows Black–Scholes and the
+shifted strike is positive, the shifted-strike formula applies. Subtracting a positive `C`
+from a lognormal terminal asset can give a negative ex-dividend price. The escrowed model at
+positive spot `S₀ − PV` has expected terminal value `(S₀ − PV) e^{rT}`, the dividend-adjusted
+forward (`escrowedTerminal_forward_eq_dividendAdjusted`). The piecewise-lognormal stock
+with jumps at dividend dates is outside the scope of this calculation.
+
 ### Scalar reflected Lipschitz SDEs (2026-12-10)
 
 One `full` entry in `benchmarks/stochastic_calculus.json`, `sc-reflected-sde-strong-solution`,
@@ -758,6 +779,34 @@ eq. 17.8 (its unconditional form is `MathFin.Inflation.JarrowYildirim.jyYoyForwa
 the conditional form is open). The chapter folds two numéraire changes into one kernel; the
 library states the identity per change of numéraire.
 
+### Currency and equity swaps at inception (2026-12-02)
+
+One `full` entry in `benchmarks/interest_rates.json` (`mf-currency-equity-swaps`).
+
+- **`mf-currency-equity-swaps`** (MathFin/Models/Forwards/CurrencyEquitySwaps.lean): the entry's
+  theorems are `market_currencySwapForwards_price_zero` — in a finite-state market pricing the
+  domestic bond at `zcbFormula r_d 0 (T i)` and the forward claim on the foreign unit at
+  `S · zcbFormula r_f 0 (T i)` on `T 0, …, T (n − 1)`, the unweighted strip of forwards paying
+  the foreign spot less the parity forward `fxForward S r_d r_f (T i)` is worth zero
+  (`market_covered_interest_parity` at each date, `Contract.value_payFlows` linearity) — and
+  `market_equitySwap_zero_at_reset` (the single-period total-return reset, using the given
+  index-claim price at the nonzero normalization and the par-floater identity). The module also proves the value identity and Hull's two routes: the fixed-for-fixed swap on unit
+  foreign principal and domestic principal at spot is worth
+  `S · B_f − S · B_d` (`currencySwapValue`) and worth zero exactly when the two domestic values
+  agree (`currencySwapValue_eq_zero_iff`, the `zcbFormula` instance
+  `currencySwapValue_zcb_eq_zero_iff`); converting each foreign payment at the parity forward
+  and discounting domestically equals discounting on the foreign curve and converting at spot
+  (`currencySwapForwardRoute_eq_bondRoute`); at par coupons on both curves the swap is worth
+  zero for every spot (`currencySwapValue_par_eq_zero`). Cited:
+  Hull ch. 7 (the forward-rate and bond routes, Examples 7.2 and 7.3),
+  Hull ch. 34 §34.4, Bagaria Def. 7.27. Disclosed out of scope: the value-identity and
+  route-agreement results are algebra on deterministic discount curves (any spot, no
+  state-space assumption), with coupon schedules carrying the principal at `T n`, one daycount
+  and one schedule shared by both legs; the forwards-schedule theorem additionally assumes a
+  finite state space whose market prices each bond at its curve value; the equity result is
+  single-period (one reset) and carries no finiteness or determinism restriction; the
+  cross-currency basis is not modeled. Axioms-clean, `full`.
+
 ### CRR cash-or-nothing call convergence (2026-12-01)
 
 One `full` entry, `mf-crr-bs-digital-convergence` (`MathFin/Models/Binomial/CRRDigital.lean`),
@@ -1147,7 +1196,13 @@ holds (`hoLee_drift_condition`, `hoLee_starDrift_eq`), `𝔼[D(t)] = exp(−∫�
 curve `r₀ + ∫₀ᵘ θ − σ²u²/2` of the short-rate model the two bond prices at time `0` are equal, the
 short-rate one stated through the Wiener representation `HoLee.bondRate` of `∫₀ᵀ r`. Not proved:
 that the HJM short rate `f(t,t)` is the Ho–Lee short rate (an equality of bond prices, not of
-processes); random volatility; Vasicek and general affine HJM models (#156 still lacks these).
+processes); random volatility; Vasicek and general affine HJM models.
+
+For the same induced initial curve, `mf-hjm-holee-affine-bond` proves the pathwise price
+at every `t ≤ T`. In [HJMHoLee.lean](../MathFin/Models/Rates/HJMHoLee.lean),
+`HJM.hoLee_bond_affine` gives `P(t,T) = HoLee.bondA (s ↦ θ(t+s)) σ (T−t) · exp(−(T−t) r_t)`.
+Here `r_t = f(t,t)` and the bond is defined by the integral of the forward curve.
+A conditional expectation representation is outside the scope of this identity.
 
 ### The backtest: the binomial count of exceptions and their independence (2026-12-02)
 
@@ -1551,6 +1606,39 @@ delivery-ready (`full` + `library_wrapper`). The dated sections below record wha
 request added. The backlog pass then split `mf-bgk-discrete-barrier-shift` into the image form and
 scaling of `ptDownOutCall` (`mf-barrier-down-out-image-form`) and the BGK shift and limit (918
 entries, 29 reduced cores).
+
+### Recovery conventions: market value and treasury (2026-12-01)
+
+One `full` entry in `benchmarks/credit.json`, `mf-recovery-conventions`, exports the
+exponential factorization and the maturity-paid treasury contract value.
+
+- In [`Recovery.lean`](../MathFin/Models/Credit/Recovery.lean), given the Duffie–Singleton
+  effective short rate `r + λ·L`, its discount factors into the risk-free discount
+  `exp(−∫ r)` and survival at `λ·L` (`hazardSurvival_lossHazard_split`). The module also
+  gives the flat-rate case (`hazardSurvival_const_lossHazard`). For fractional recovery of
+  treasury (Jarrow–Turnbull), the maturity-paid result is a
+  contract value: `treasuryRecoveryBond` pays the recovered fraction `R` at maturity on default
+  and the principal on survival, and against a default time with survival function `S` and a
+  deterministic discount curve `D` is worth `D(T)·(R + (1 − R)·S(T))`
+  (`value_treasuryRecoveryBond`); under the Cox default time the value reads off the hazard
+  curve, `D(T)·(R + (1 − R)·hazardSurvival h T)` (`value_treasuryRecoveryBond_coxDefaultTime`).
+  The convention is commonly read as paying the recovery at the default time; for a discount
+  curve nonzero on `[0, T]` the discounted at-default payment `D(τ⁺)·R·D(T)/D(τ⁺)` is
+  `R·D(T)·1{τ ≤ T}` pointwise (with `τ⁺` the nonnegative part of the default time), so the at-default timing
+  has the value `R·D(T)·(1 − S(T))`, the contract's recovery leg
+  (`value_treasuryRecoveryAtDefault`). The scale `D(T)/D(τ⁺)` is the default-free forward bond
+  price that `bondPrice_deterministic` gives as a ratio `D T / D t`. For a
+  constant payment the at-default-versus-maturity gap is `ρ·E[(D(τ) − D(T))·1{τ ≤ T}]`
+  (`value_scale_cdsProtectionAtDefault_sub_pay`, `MathFin/Models/Credit/DefaultTime.lean`); the
+  treasury recovery's per-path scale is the instance that closes it. Cited:
+  Duffie & Singleton (1999), Jarrow & Turnbull (1995); the definitions and attributions follow
+  the open account in Berd (2009) §4.2, which names each convention's source paper. Section 4.2 is
+  definitional; its own assessment of the conventions (neither fits market behaviour well when
+  bonds trade at substantial discounts, recovery of treasury is called wholly unsuitable for
+  valuing credit-risky instruments, and recovery of par is advocated instead) concerns market
+  adequacy, which this entry does not formalize. Not proved: stochastic rates, intensity or recovery (the closed forms are the
+  deterministic ones); the `1 − R` loss payment at default of the recovery-of-par convention is the existing `Cox.protectionLeg`, the CDS protection leg; that convention is not restated. The split's general form is `thieleFactor_eq_exp_neg_integral` (`MathFin/Insurance/Mortality.lean`), of which `hazardSurvival_lossHazard_split` is the zero-anchored credit instance; a model module does not import a limb, so it is proved in the credit module, and `Funding.fundedDiscount_eq` is its constant-rate form.
+  Axioms-clean, `full`.
 
 ### Monte Carlo Greeks and the Euler step (2026-11-28)
 

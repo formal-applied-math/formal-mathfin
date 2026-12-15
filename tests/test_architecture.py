@@ -108,16 +108,22 @@ def test_tower_folders_import_in_their_declared_order() -> None:
         + "\n  ".join(f"{m} -> {i}" for m, i in back)
 
 
-def test_file_chains_import_in_their_declared_order() -> None:
+def test_file_chains_derive_from_the_import_graph() -> None:
     mods = _modules()
-    for folder, (order, reason) in layers.FILE_ORDERS.items():
-        assert reason and len(set(order)) == len(order), folder
+    graph = layers.import_graph()
+    for folder, caption in layers.STAGE_CAPTIONS.items():
+        assert caption and not caption.isspace(), folder
         assert any(folder.startswith(r + ".") for r in layers.FOLDER_ORDERS), folder
         stems = {m.removeprefix(folder + ".") for m in mods if m.startswith(folder + ".")}
-        assert stems == set(order), (folder, sorted(stems ^ set(order)))
-    back = layers.file_against_order(layers.import_graph())
-    assert not back, "an import points to a later module of its file chain (tools/verify/layers.py):\n  " \
-        + "\n  ".join(f"{m} -> {i}" for m, i in back)
+        assert stems, folder
+        assert not any("." in s for s in stems), folder
+        chain = layers.file_chain(graph, folder)
+        assert len(chain) == len(stems) and set(chain) == stems, folder
+        position = {f"{folder}.{stem}": i for i, stem in enumerate(chain)}
+        for module, i in position.items():
+            for dependency in graph[module]:
+                if dependency in position:
+                    assert position[dependency] < i, (module, dependency)
 
 
 def test_every_module_is_connected() -> None:

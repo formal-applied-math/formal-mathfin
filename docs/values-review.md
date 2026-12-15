@@ -131,6 +131,24 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-14 — corpus 1132, modules 1092 — contract pricing and affine term structure
+
+The integration review traced the pricing statements through the existing cashflow and rate
+APIs. The scope pass corrected the public descriptions of the recovery, swap, and dividend
+results. The stage-chain check now verifies dependency order on the graph-derived chain.
+
+| Lenses | Work to carry forward |
+| --- | --- |
+| Inspired math and elegance | Ho–Lee reuses the existing affine bond factor after translating the time argument of the short-rate drift. |
+| Upstream coherence and zero slop | The dividend schedule uses deterministic-market cashflows, and the swap strip uses the existing parity result at each date. |
+| Architecture and first principles | The treasury recovery timing equality cancels discounting pathwise. The market-value split starts from the effective rate `r + λ·L`. |
+| Lean conventions and claim clarity | The parity strip and fixed coupon legs have different schedules. The shifted-strike formula uses an imposed cum-dividend asset law. |
+
+### Ranked backlog
+
+1. Reconcile the swap, credit, and dividend coverage with their hypotheses and exported statements. [done: module docstrings and corpus metadata]
+2. Derive order from imports and test that each dependency precedes its consumer. [done: layers.py and test_architecture.py, #795]
+
 ## 2026-12-14 — corpus 1128, modules 1089 — complete mixability and perpetual exercise
 
 The integration review traced the two mixability proofs and the perpetual stopping argument

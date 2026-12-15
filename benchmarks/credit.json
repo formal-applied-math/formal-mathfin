@@ -1177,6 +1177,37 @@
       }
     },
     {
+      "id": "mf-recovery-conventions",
+      "name": "Recovery Conventions: the Market-Value Discount Split and the Treasury-Recovery Contract Value",
+      "description": "Given the effective short rate r + lambda*L of fractional recovery of market value, with r and lambda*L interval integrable, exp(-integral (r + lambda*L)) equals exp(-integral r) times the survival at lambda*L. For fractional recovery of treasury, a zero-coupon contract that pays R at maturity on default and one on survival has value D(T)*(R + (1-R)*S(T)) for a measurable default time with survival function S and a deterministic discount curve D.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Credit.Recovery\n\nopen MeasureTheory\nopen scoped NNReal\n\ntheorem rmv_split {r lam L : ℝ → ℝ} (T : ℝ) (hr : IntervalIntegrable r volume 0 T)\n    (hlamL : IntervalIntegrable (fun s ↦ lam s * L s) volume 0 T) :\n    MathFin.hazardSurvival (fun s ↦ r s + lam s * L s) T\n      = Real.exp (-(∫ s in (0:ℝ)..T, r s)) * MathFin.hazardSurvival (fun s ↦ lam s * L s) T :=\n  MathFin.hazardSurvival_lossHazard_split T hr hlamL\n\ntheorem rtv_value {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {τ : Ω → ℝ} {S : ℝ → ℝ} (hτ : Measurable τ)\n    (hS : ∀ u : ℝ≥0, Q.real {ω | τ ω ≤ u} = 1 - S u) (D : ℝ≥0 → ℝ) (T : ℝ≥0) (R : ℝ) :\n    (MathFin.Contracts.treasuryRecoveryBond T R).value Q (fun t _ ↦ D t)\n        (MathFin.Contracts.defaultIndicator τ)\n      = D T * (R + (1 - R) * S T) :=\n  MathFin.Contracts.value_treasuryRecoveryBond hτ hS D T R\n"
+      },
+      "metadata": {
+        "reference": "D. Duffie and K. J. Singleton, Modeling Term Structures of Defaultable Bonds, Review of Financial Studies 12(4) (1999) 687-720; R. A. Jarrow and S. M. Turnbull, Pricing derivatives on financial securities subject to credit risk, J. Finance 50(1) (1995) 53-85; convention definitions and attributions after A. M. Berd, A Guide to Modeling Credit Term Structures, arXiv:0912.4623, sec. 4.2",
+        "citations": [
+          {
+            "key": "DuffieSingleton1999"
+          },
+          {
+            "key": "JarrowTurnbull"
+          },
+          {
+            "key": "Berd2009",
+            "locator": "sec. 4.2"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The snippet exports hazardSurvival_lossHazard_split and value_treasuryRecoveryBond in MathFin/Models/Credit/Recovery.lean. The effective short rate r + lambda*L is a supplied input under the market-value convention. Companion theorems give the flat-rate split, the Cox instance, and the treasury recovery paid at default. For the timing equality, D is nonzero on [0,T], tau+ is the nonnegative part of the default time, and D(tau+)*R*D(T)/D(tau+) reduces to R*D(T) on default by T. A positive curve supports the discount-price interpretation. The convention definitions and attributions follow Berd (2009), sec. 4.2. Axioms-clean.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash",
+          "note": "the proof was authored for this library; the two conventions' definitions and attributions follow the open account in Berd (2009), sec. 4.2, which names each convention's source paper, the closed forms are consequences of those definitions proved in the module rather than transcribed, and the primary papers (Review of Financial Studies 12(4), J. Finance 50(1)) were not reachable in open access"
+        }
+      }
+    },
+    {
       "id": "mf-strip-implied-loss-distribution",
       "name": "The Loss Law Implied by All Real Tranche Strikes",
       "domain": "mathematical_finance",

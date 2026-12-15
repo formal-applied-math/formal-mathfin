@@ -544,6 +544,8 @@ public import MathFin.Models.BlackScholes.Digital
 public import MathFin.Models.BlackScholes.DigitalGreeks
 public import MathFin.Models.BlackScholes.Dividends
 public import MathFin.Models.BlackScholes.DividendsGreeks
+-- Discrete dividends: the adjusted forward, the ex-date strike map, the escrowed forward
+public import MathFin.Models.BlackScholes.DiscreteDividends
 public import MathFin.Models.BlackScholes.Forward
 public import MathFin.Models.BlackScholes.ForwardStart
 public import MathFin.Models.BlackScholes.HigherGreeks
@@ -924,6 +926,7 @@ public import MathFin.Models.Credit.DefaultTimeMesh
 -- The accrual convention on the grid CDS: the risky annuity, CS01, jump to default, and the
 -- first-order mesh bounds for the payment-convention cost
 public import MathFin.Models.Credit.DefaultTimeAccrual
+public import MathFin.Models.Credit.Recovery
 -- Continuous-time American put option exercise-boundary geometry
 public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 public import MathFin.Models.BlackScholes.American.Stopping.Verification.PlanePartial
@@ -1012,6 +1015,8 @@ public import MathFin.Models.Rates.CleanPriceAccrued
 public import MathFin.Models.Rates.BondForward
 -- Covered and uncovered interest parity, from no-arbitrage and the Garman–Kohlhagen measure
 public import MathFin.Models.Forwards.FxForwardParity
+-- Currency and equity swaps at inception: the zero-value condition and the two routes
+public import MathFin.Models.Forwards.CurrencyEquitySwaps
 -- Contango, backwardation and basis convergence for the cost-of-carry forward
 public import MathFin.Models.Forwards.ContangoBackwardation
 -- Loan amortization: bullet, equal-principal, and level-payment against annuityValue
