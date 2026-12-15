@@ -129,7 +129,7 @@ Import `MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Stateme
 `brownianUsualExerciseBoundary_hypertranscendental` proves three things about the same boundary
 `B(τ) = brownianUsualExerciseBoundary K r q σ τ.toNNReal` as above:
 
-- `0 < B(τ) < K` for `τ > 0`, so `log (B / K)` is not a junk value;
+- `0 < B(τ) < K` for `τ > 0`, which puts `B / K` in the domain of the real logarithm;
 - `B` and `log (B / K)` are real analytic on `(0, ∞)`;
 - for `f = B` or `f = log (B / K)`, every `n`, and every nonzero complex polynomial `P` in `n + 2`
   variables, the function `τ ↦ P(τ, f(τ), f'(τ), …, f⁽ⁿ⁾(τ))` has finitely many zeros on each
@@ -142,12 +142,12 @@ assertion of Conjecture 8.2 of [Yan](references.bib) (`YanInverseFirstPassage`).
 `mf-american-put-boundary-hypertranscendental`. Blueprint node:
 `thm:american-put-boundary-hypertranscendental`.
 
-The proof lives in three new trees, which hold only what the two headline theorems use:
+The proof builds on the canonical stopping price and the late-maturity estimates below.
 
 - `Stopping/Smoothness/` holds time-increment and temporal Lipschitz estimates for the canonical
   price.
-- `Geometry/` holds late-maturity estimates of the boundary. It also defines the physical
-  boundary and its logarithm (`Geometry/TailUsual.lean`).
+- `LateMaturity/` holds the boundary estimates at long maturities.
+  `LateMaturity/TailUsual.lean` defines the physical boundary and its normalized logarithm.
 - `Hypertranscendence/Foundation/` contains the normalized gap and the local analytic and
   arithmetic lemmas used by the proof.
 - `Balance/` turns the stopping problem into an integral identity. `Wall/` uses the inverse of the
@@ -155,8 +155,7 @@ The proof lives in three new trees, which hold only what the two headline theore
   level of the boundary, separately from first passage of the stock process.
 - The square-root Tauberian theorem and its analytic estimates live under
   `Probability/Fourier/Tauberian/`. The model's `Edge/` files apply them to the put boundary.
-  `Packet/` localizes the
-  density near successive integer multiples of that threshold. Differentiation acts on the
+  `Packet/` localizes the density near successive integer multiples of the first threshold. Differentiation acts on the
   leading coefficient there by multiplication, and convolution gives the product of the
   corresponding formal series.
 - `Boundary/` combines the stopping, spectral, and arithmetic arguments. Reduction modulo
@@ -174,7 +173,9 @@ The terminal linear barrier estimate and Hopf derivative estimate share a compar
 
 The classical boundary-geometry results use `Boundary.DividendPutSolution`. For
 `0 ≤ h ≤ k` and `0 < k`, `canonicalPrice_dividendPutSolution` combines the continuous
-contract of the stopping value with positive-time analyticity of its log boundary.
+contract of the stopping value with positive-time analyticity of its log boundary,
+as proposed by Robert Martin in the
+[port review](https://github.com/formal-applied-math/formal-mathfin/issues/796).
 `normalizedExistence` gives the canonical zero-dividend witness. The expiry-continuity
 condition in the classical contract retains the dividend restriction. The stationary cap
 comparison and the hypertranscendence theorem use `0 ≤ h`.
