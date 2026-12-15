@@ -4717,9 +4717,9 @@
     "mf-jy-inflation-identification": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-15",
-      "elapsed_s": 1.9,
-      "input_hash": "6f33609687beb9f1a829ae0fed2e84ac925a3849304df3a077897fe36e6b9e2a",
-      "verified_at_commit": "f53dffe"
+      "elapsed_s": 2.6,
+      "input_hash": "649b5abf367ba30703c4303abc3b539cf106c6a15b5e62204f71425e0e7bcea8",
+      "verified_at_commit": "0e536bf"
     },
     "mf-kelly-foc": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -5599,9 +5599,9 @@
     "mf-numeraire-drift-wiener": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-15",
-      "elapsed_s": 2.7,
-      "input_hash": "42c65f50ac454b9248bcb1a3c49d60d8250482fbf5331d58adebb26ae434330a",
-      "verified_at_commit": "f53dffe"
+      "elapsed_s": 1.8,
+      "input_hash": "681e93a7eb9dc00759187aaf2252fc114c5ae71537c7d532a0915ba386923a47",
+      "verified_at_commit": "0e536bf"
     },
     "mf-on-backward-caplet-black": {
       "benchmark_file": "interest_rates.json",
@@ -6827,6 +6827,13 @@
       "elapsed_s": 2.3,
       "input_hash": "4bfadfe27050163c65e5d79e4d17c26b1038866bef6c34e92741e5c740e43e40",
       "verified_at_commit": "05b76cc"
+    },
+    "mf-wiener-measurable-path": {
+      "benchmark_file": "brownian_motion.json",
+      "date": "2026-12-15",
+      "elapsed_s": 1.6,
+      "input_hash": "944f85c480f7fd6cf04934e5c8752cd442b363441f9f742926e6d9f1ac2e2772",
+      "verified_at_commit": "0e536bf"
     },
     "mf-willow-tree-moment-marginal-constraints": {
       "benchmark_file": "binomial.json",
