@@ -42,8 +42,8 @@ variable {k h t : ℝ}
 
 private theorem no_jump_forced {k h c ρ a : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hρ : 0 < ρ) (hR : h * Real.exp (c+ρ) < k)
-    (hinitL : canonicalPrice k h (c-ρ) a.toNNReal = 1-Real.exp (c-ρ))
-    (hinitR : canonicalPrice k h (c+ρ) a.toNNReal = 1-Real.exp (c+ρ))
+    (hinitL : canonicalPrice k h (c - ρ) a.toNNReal = 1 - Real.exp (c - ρ))
+    (hinitR : canonicalPrice k h (c + ρ) a.toNNReal = 1 - Real.exp (c + ρ))
     (hcont : ∀ t : ℝ, a < t → ∀ x ∈ Ioo (c-ρ) (c+ρ),
       (x,t) ∈ canonicalContinuationRegion k h) : False := by
   let δ := k-h*Real.exp (c+ρ)

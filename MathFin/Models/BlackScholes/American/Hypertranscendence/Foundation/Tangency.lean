@@ -43,7 +43,7 @@ variable {k h m d t c : ℝ}
 theorem no_linear_deficit (hk : 0 < k) (hm : 0 < m)
     (hd : Real.exp d = m/(1+m)) (hc : 0 < c)
     (hl : ∀ y ∈ Icc (0 : ℝ) 1, c*y ≤ Real.exp (m*(d+y-d)) *
-      (stationaryPutTail m d (d+y) - canonicalPrice k h (d+y) t.toNNReal)) : False := by
+      (stationaryPutTail m d (d + y) - canonicalPrice k h (d + y) t.toNNReal)) : False := by
   let F := fun y : ℝ => (1-Real.exp d) - Real.exp (m*y) * (1-Real.exp (d+y))
   have hF : HasDerivAt F 0 0 := by
     have hdv := ((((hasDerivAt_id' (0:ℝ)).const_mul m).exp).mul

@@ -43,7 +43,7 @@ open scoped Topology NNReal
 private theorem lower_generator {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ≥0}
     (hp : 0 < T)
     {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ 2 F)
-    (h0 : F (0,0) = canonicalPrice k h x T)
+    (h0 : F (0, 0) = canonicalPrice k h x T)
     (htouch : ∀ᶠ z in 𝓝 (0,0), F z ≤ canonicalDiscountedPlane k h x T z) :
     planeGenerator F (0,0) ≤ 0 := by
   obtain ⟨G,hG,hc,he⟩ := exists_compact_test hF (0,0)
@@ -81,8 +81,8 @@ private theorem lower_generator {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ≥0}
 private theorem lower_pricing {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ≥0}
     (hp : 0 < T)
     {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ 2 F)
-    (h0 : F (x,(T : ℝ)) = canonicalPrice k h x T)
-    (htouch : ∀ᶠ z in 𝓝 (x,(T : ℝ)), F z ≤ canonicalPrice k h z.1 z.2.toNNReal) :
+    (h0 : F (x, (T : ℝ)) = canonicalPrice k h x T)
+    (htouch : ∀ᶠ z in 𝓝 (x, (T : ℝ)), F z ≤ canonicalPrice k h z.1 z.2.toNNReal) :
     deriv (deriv (fun y => F (y,(T : ℝ)))) x +
       (k-h-1)*deriv (fun y => F (y,(T : ℝ))) x - k*F (x,(T : ℝ)) ≤
       deriv (fun t => F (x,t)) (T : ℝ) := by
@@ -128,9 +128,9 @@ theorem smooth_lower_on_cylinder {k h : ℝ} (hk : 0 ≤ k)
     (hF : ContinuousOn F (Icc L R ×ˢ Icc a T))
     (hFs : ContDiffOn ℝ 3 F (Ioo L R ×ˢ Ioo a T))
     (hpde : ∀ z ∈ Ioo L R ×ˢ Ioo a T, pricingOperator k h F z ≤ 0)
-    (hbottom : ∀ x ∈ Icc L R, F (x,a) ≤ canonicalPrice k h x a.toNNReal)
-    (hleft : ∀ t ∈ Icc a T, F (L,t) ≤ canonicalPrice k h L t.toNNReal)
-    (hright : ∀ t ∈ Icc a T, F (R,t) ≤ canonicalPrice k h R t.toNNReal) :
+    (hbottom : ∀ x ∈ Icc L R, F (x, a) ≤ canonicalPrice k h x a.toNNReal)
+    (hleft : ∀ t ∈ Icc a T, F (L, t) ≤ canonicalPrice k h L t.toNNReal)
+    (hright : ∀ t ∈ Icc a T, F (R, t) ≤ canonicalPrice k h R t.toNNReal) :
     ∀ z ∈ Icc L R ×ˢ Icc a T, F z ≤ canonicalPrice k h z.1 z.2.toNNReal := by
   have hh := smoothPricingSubsolution_le hk haT
     (canonicalPrice_clamped_continuous hk).neg.continuousOn

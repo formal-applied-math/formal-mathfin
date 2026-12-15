@@ -61,8 +61,8 @@ theorem rightBoundary_antitoneOn {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
 instantaneous appearance of an open continuation interval. -/
 private theorem no_instantaneous_below_wall {k h c ρ a : ℝ} (hk : 0 < k)
     (hkh : k < h) (hρ : 0 < ρ) (hR : c+ρ < expiryWall k h)
-    (hinitL : canonicalPrice k h (c-ρ) a.toNNReal = 1-Real.exp (c-ρ))
-    (hinitR : canonicalPrice k h (c+ρ) a.toNNReal = 1-Real.exp (c+ρ))
+    (hinitL : canonicalPrice k h (c - ρ) a.toNNReal = 1 - Real.exp (c - ρ))
+    (hinitR : canonicalPrice k h (c + ρ) a.toNNReal = 1 - Real.exp (c + ρ))
     (hcont : ∀ t : ℝ, a < t → ∀ x ∈ Ioo (c-ρ) (c+ρ),
       (x,t) ∈ canonicalContinuationRegion k h) : False := by
   have hh := (hk.trans hkh).le
