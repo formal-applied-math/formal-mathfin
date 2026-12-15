@@ -61,7 +61,7 @@ def moment (k h D : ℝ) (w : ℝ → ℂ) (m : ℕ) (z : ℂ) :=
   mult k h m z * sheetM (logGap k h ^ m) (convolutionPower w m) D z
 
 theorem mult_one (k h : ℝ) (z : ℂ) : mult k h 1 z = 1 := by
-  simp [mult,q,weight]
+  simp [mult, recurrenceCoeff, weight]
 
 theorem exact_eq (hk:0<k) (hh:0≤h) (hn:2≤n)
     (hw:Rep T (speed k h ^ 2) (logGap k h) w)
@@ -135,7 +135,7 @@ theorem moment_int (hk:0<k) (hh:0≤h) (hn:2≤n)
     by_cases hx : x ∈ tsupport χ
     · have hr := branch_analytic (e:=e) k h (band_bounds hρ hn (hc.sub hx)).1
       have hm : AnalyticAt ℂ (mult k h m) (sample e x) := by
-        unfold mult q weight
+        unfold mult recurrenceCoeff weight
         fun_prop
       have hi := sheetM_analytic hk hh m hD hD0 (hw.toSpectrum.stockPower hρ m) hρ
         (show (sample e x).im < 0 by simpa)

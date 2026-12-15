@@ -53,7 +53,7 @@ finitely generated field, MSC 12H05, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFin.AlgebraicSeries
 
 open Filter
 
@@ -312,4 +312,4 @@ theorem finite_coeff_field (Q : MvPolynomial (Fin m) ℂ) (a : PowerSeries ℂ)
 
 end
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFin.AlgebraicSeries

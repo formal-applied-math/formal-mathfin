@@ -9,7 +9,7 @@ public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
-# The exponential kernel at unit negativeRootMagnitude
+# The exponential kernel at unit negative-root magnitude
 
 At `γ = 1` the factorial series of `qKernel 1 (z - 1) f` sums to the exponential quotient
 `(1 - Complex.exp (-z * f)) / z` for `z ≠ 0`.
@@ -47,8 +47,8 @@ theorem yan_kernel_mul (z f : ℂ) :
   rw [qKernel, ← tsum_mul_right, ← hs.tsum_eq]
   apply tsum_congr
   intro n
-  simp only [q, weight, Nat.add_sub_cancel, sub_add_cancel, sub_self, zero_mul, sub_zero,
-    one_mul, mul_pow, pow_succ]
+  simp only [recurrenceCoeff, weight, Nat.add_sub_cancel, sub_add_cancel, sub_self, zero_mul,
+    sub_zero, one_mul, mul_pow, pow_succ]
   rw [← mul_pow (-1 : ℂ) z n, neg_one_mul]
   ring
 

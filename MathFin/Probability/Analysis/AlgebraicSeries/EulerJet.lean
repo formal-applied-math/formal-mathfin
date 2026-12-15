@@ -31,10 +31,10 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFin.AlgebraicSeries
 
 /-- The formal Euler derivative `(w d/dw)^i a`, with `n`-th coefficient `nⁱ aₙ`. -/
 noncomputable def eulerJet {m : ℕ} (a : PowerSeries ℂ) (i : Fin m) : PowerSeries ℂ :=
   PowerSeries.mk fun n => (n : ℂ) ^ (i : ℕ) * PowerSeries.coeff n a
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFin.AlgebraicSeries

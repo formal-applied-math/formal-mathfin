@@ -52,7 +52,7 @@ MSC 12H05, MSC 44A10, MSC 35R35, MSC 91G20, JEL G13
 @[expose] public section
 
 namespace MathFin.BlackScholes.AmericanPut.Hyper
-open Filter Set MeasureTheory PowerSeries Packet
+open Filter Set MeasureTheory PowerSeries Packet AlgebraicSeries
 open scoped Topology ContDiff
 noncomputable section
 

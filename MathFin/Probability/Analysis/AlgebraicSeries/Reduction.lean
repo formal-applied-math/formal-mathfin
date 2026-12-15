@@ -43,7 +43,7 @@ MSC 12H05, MSC 13A99, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFin.AlgebraicSeries
 
 open PrimeSpectrum
 
@@ -116,4 +116,4 @@ theorem eventually_not_isUnit (v γ : ℂ) (u : ℕ → ℂ) (hu : ∀ j, u j ^ 
   rw [map_natCast] at h
   exact h
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFin.AlgebraicSeries

@@ -9,6 +9,7 @@ public import MathFin.Probability.Analysis.AlgebraicSeries.EulerJet
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
@@ -54,7 +55,7 @@ MSC 12H05, MSC 35R35, MSC 91G20, JEL G13
 
 namespace MathFin.BlackScholes.AmericanPut.Hyper
 
-open Filter MvPolynomial
+open Filter MvPolynomial AlgebraicSeries
 open scoped Topology
 noncomputable section
 
@@ -186,8 +187,8 @@ theorem JumpAt.coeff_zero (j : JumpAt m d f a r n)
   have htop : d ∈ Finset.range (d+1) := Finset.mem_range.mpr (Nat.lt_succ_self _)
   have ht : Tendsto (fun k => j.J k (odeValue d f Q)) atTop
       (𝓝 (j.amp d * PowerSeries.coeff n (aeval (eulerJet a) (jetScale r (Q d))))) := by
-    rw [Finset.sum_eq_single_of_mem d htop (fun l _ hld => ite_eq_right hld), ite_eq_left rfl] at
-      tsum
+    rw [Finset.sum_eq_single_of_mem d htop (fun l _ hld => ite_eq_right hld),
+      ite_eq_left rfl] at tsum
     simpa only [odeValue, map_sum] using tsum
   have hz : Tendsto (fun k => j.J k (odeValue d f Q)) atTop (𝓝 0) := by
     simp only [j.tail_zero _ heq]

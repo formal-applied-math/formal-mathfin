@@ -38,7 +38,7 @@ Fourier window, bump function, normalization, Laplace representation, MSC 44A10,
 @[expose] public section
 
 namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
-open Filter Set MeasureTheory PowerSeries CauchyWindow
+open Filter Set MeasureTheory PowerSeries CauchyWindow AlgebraicSeries
 open scoped Topology ContDiff FourierTransform
 noncomputable section
 

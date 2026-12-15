@@ -89,7 +89,7 @@ theorem band_bounds {ρ x : ℝ} (hρ:0<ρ) (hn:2≤n) (hx:x∈spectralBand ρ n
 theorem mult_analytic (k h : ℝ) (m : ℕ) {x : ℝ} (hx : speed k h ^ 2 < x) :
     AnalyticAt ℂ (mult k h m) (x:ℂ) := by
   have hr := lower_analytic k h hx
-  unfold mult q weight
+  unfold mult recurrenceCoeff weight
   fun_prop
 
 theorem weightedTest_band (hk:0<k) (hn:2≤n) (m:ℕ) {χ:ℝ→ℂ}

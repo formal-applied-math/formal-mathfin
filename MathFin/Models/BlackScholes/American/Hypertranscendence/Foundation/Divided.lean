@@ -55,7 +55,7 @@ theorem divided_step {v γ : ℂ} {u : ℕ → ℂ} {a : PowerSeries ℂ}
   have hd := congrArg (fun x : ℂ => x / (2*v*u (p+1))) hsub
   rw [zero_div, div_eq_mul_inv, Finset.sum_mul] at hd
   refine Eq.trans (Finset.sum_congr rfl fun m _ => ?_) hd
-  unfold oddWeight q
+  unfold oddWeight recurrenceCoeff
   simp only [div_eq_mul_inv]
   ring
 

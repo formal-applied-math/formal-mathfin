@@ -81,7 +81,7 @@ theorem balance_kernel_split (g r f : ℂ) :
     ((qKernel_summable 1 (r+g-1-1) f).mul_left (g-1))]
   apply tsum_congr
   intro n
-  simp only [q, weight, Nat.add_sub_cancel, sub_add_cancel, sub_self,
+  simp only [recurrenceCoeff, weight, Nat.add_sub_cancel, sub_add_cancel, sub_self,
     one_mul, zero_mul, sub_zero]
   ring
 

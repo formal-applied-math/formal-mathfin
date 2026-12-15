@@ -35,7 +35,7 @@ MSC 44A10, MSC 91G20, JEL G13
 @[expose] public section
 
 namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
-open Filter Set MeasureTheory PowerSeries CauchyWindow
+open Filter Set MeasureTheory PowerSeries CauchyWindow AlgebraicSeries
 open scoped Topology ContDiff
 noncomputable section
 
@@ -104,7 +104,8 @@ private theorem represents_deriv (hf : Represents T ρ A f a)
       exact deriv_const t (1:ℂ)
     rw [hd, hb]
     exact represents_zero
-  · exact Or.inr ⟨freq w, Rep.deriv hw, by simp [hcoeff], fun N => modes_deriv (hm N) hcoeff⟩
+  · exact Or.inr ⟨freq w, Rep.differentiate hw, by simp [hcoeff],
+      fun N => modes_deriv (hm N) hcoeff⟩
 
 /-- Iterated time derivatives correspond to powers of the Euler derivative
 with the negative spectral step as multiplier. -/

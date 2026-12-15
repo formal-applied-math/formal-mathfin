@@ -22,7 +22,7 @@ exponentialTilt, is analytic for `Re z > T`, and has derivative the Laplace tran
 * `norm_lap_le`: `‖twoSidedLaplace w z‖ ≤ ∫ x, ‖exponentialTilt (Re z) w x‖`.
 * `Spectrum.analytic`: `twoSidedLaplace w` is analytic at `z` for `T < Re z`.
 * `Spectrum.freq`: `freq w` is again a spectrum.
-* `Rep.deriv`: if `w` represents `f`, then `freq w` represents `deriv f`.
+* `Rep.differentiate`: if `w` represents `f`, then `freq w` represents `deriv f`.
 
 ## References
 
@@ -133,7 +133,7 @@ theorem Spectrum.freq (hw : Spectrum T ρ w) : Spectrum T ρ (Packet.freq w) := 
   · intro t ht
     exact (kernel_derivative (z := t) hw ht).1
 
-theorem Rep.deriv (hf : Rep T ρ f w) :
+theorem Rep.differentiate (hf : Rep T ρ f w) :
     Rep T ρ (_root_.deriv f) (Packet.freq w) := by
   refine ⟨hf.toSpectrum.freq, ?_⟩
   obtain ⟨A,hA⟩ := eventually_atTop.1 hf.tail

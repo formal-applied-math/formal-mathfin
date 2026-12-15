@@ -46,7 +46,7 @@ MSC 12H05, MSC 35R35, MSC 91G20, JEL G13
 @[expose] public section
 
 namespace MathFin.BlackScholes.AmericanPut.Hyper
-open Filter PowerSeries
+open Filter PowerSeries AlgebraicSeries
 open scoped Topology
 noncomputable section
 

@@ -39,7 +39,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFin.AlgebraicSeries
 
 open IntermediateField MvPolynomial
 
@@ -188,4 +188,4 @@ theorem eventually_fresh_neg_prime (S : Finset ℂ) :
     simpa using hz
   exact Nat.not_le_of_lt hNp (hM ⟨hp, _, heq⟩)
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFin.AlgebraicSeries

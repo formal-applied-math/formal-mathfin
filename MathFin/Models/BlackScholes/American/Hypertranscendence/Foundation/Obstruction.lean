@@ -38,7 +38,7 @@ MSC 12H05, MSC 91G20, JEL G13
 @[expose] public section
 
 namespace MathFin.BlackScholes.AmericanPut.Hyper
-open PowerSeries Filter
+open PowerSeries Filter AlgebraicSeries
 
 variable {v γ : ℂ} {u : ℕ → ℂ} {a : PowerSeries ℂ}
 
