@@ -4926,3 +4926,28 @@ Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DCF.valuation_equivalence_perpetual
+
+/-- info: 'MathFin.condExp_infinitePi_varying_flipFiltration_succ' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.condExp_infinitePi_varying_flipFiltration_succ
+
+/-- info: 'MathFin.RiskNeutralTransversality' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.RiskNeutralTransversality
+
+/-- info: 'MathFin.DCF.ConstantCostCounterexample.riskNeutral_transversal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.ConstantCostCounterexample.riskNeutral_transversal
+
+/-- info: 'MathFin.DCF.TrinomialExample.recombining_cashFlow_martingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.TrinomialExample.recombining_cashFlow_martingale
+
+/-- info: 'MathFin.DCF.TrinomialExample.solution_exists' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.TrinomialExample.solution_exists

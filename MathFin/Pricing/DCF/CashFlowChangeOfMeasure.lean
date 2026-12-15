@@ -46,20 +46,6 @@ variable {Ω : Type*} [m : MeasurableSpace Ω]
   {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
   {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {A r k g : ℕ → ℝ} {t : ℕ}
 
-/-- The conditional expected total payoff equals the conditional expected cash
-flow multiplied by one plus the deterministic next-date value multiplier. -/
-private theorem condExp_payoff_of_proportional_value
-    {M : Measure Ω} (hV : V (t+1) =ᵐ[M] A (t+1) • CF (t+1)) :
-    M[CF (t+1) + V (t+1) | F t] =ᵐ[M]
-      (1+A (t+1)) • M[CF (t+1) | F t] := by
-  have he : CF (t+1) + V (t+1) =ᵐ[M] (1+A (t+1)) • CF (t+1) := by
-    filter_upwards [hV] with ω hv
-    change V (t+1) ω = A (t+1) * CF (t+1) ω at hv
-    change CF (t+1) ω + V (t+1) ω = (1+A (t+1)) * CF (t+1) ω
-    rw [hv]
-    ring
-  exact (condExp_congr_ae (m := F t) he).trans (condExp_smul _ _ _)
-
 omit [IsProbabilityMeasure P] [IsProbabilityMeasure Q] in
 /-- Comparison of conditional cash-flow expectations under the two measures.
 Only the next-date proportionality of firm value is needed. The pricing
@@ -74,8 +60,18 @@ theorem condExp_cashFlow_riskNeutral_eq_subjective
     (hq : (1+r t) • V t =ᵐ[Q] Q[CF (t+1) + V (t+1) | F t]) :
     Q[CF (t+1) | F t] =ᵐ[Q]
       ((1+r t)/(1+k t)) • P[CF (t+1) | F t] := by
-  have hp' := hp.trans (condExp_payoff_of_proportional_value (F := F) hV)
-  have hq' := hq.trans (condExp_payoff_of_proportional_value (F := F) (hequiv.ac.ae_le hV))
+  have payoff {M : Measure Ω} (hV : V (t + 1) =ᵐ[M] A (t + 1) • CF (t + 1)) :
+    M[CF (t+1) + V (t+1) | F t] =ᵐ[M]
+      (1+A (t+1)) • M[CF (t+1) | F t] := by
+    have he : CF (t+1) + V (t+1) =ᵐ[M] (1+A (t+1)) • CF (t+1) := by
+      filter_upwards [hV] with ω hv
+      change V (t+1) ω = A (t+1) * CF (t+1) ω at hv
+      change CF (t+1) ω + V (t+1) ω = (1+A (t+1)) * CF (t+1) ω
+      rw [hv]
+      ring
+    exact (condExp_congr_ae (m := F t) he).trans (condExp_smul _ _ _)
+  have hp' := hp.trans (payoff hV)
+  have hq' := hq.trans (payoff (hequiv.ac.ae_le hV))
   filter_upwards [hequiv.ac.ae_le hp', hq'] with ω hp' hq'
   change (1+k t) * V t ω = (1+A (t+1)) * (P[CF (t+1) | F t]) ω at hp'
   change (1+r t) * V t ω = (1+A (t+1)) * (Q[CF (t+1) | F t]) ω at hq'

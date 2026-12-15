@@ -97,16 +97,21 @@ theorem cashFlow_pos {u m d : ℝ} (hd : 0 < d) (hdm : d < m) (hmu : m < u)
     unfold factor
     split_ifs <;> linarith
 
-/-- The expected next cash flow is its current realization times mean growth. -/
-theorem conditional_cashFlow (u m d : ℝ) (n : ℕ) :
-    law[cashFlow u m d (n+1) | flipFiltration n] =ᵐ[law]
-      fun ω => ((u+m+d)/3) * cashFlow u m d n ω := by
-  have h := condExp_infinitePi_flipFiltration_succ coordinateLaw (adapted u m d (n+1))
-  refine h.trans (ae_of_all _ fun ω => ?_)
+/-- Averaging the possible next moves multiplies the current cash flow by the mean factor. -/
+private theorem cashFlow_average (u m d : ℝ) (n : ℕ) (ω : Path) :
+    (∑ b : State, coordinateLaw.real {b} * cashFlow u m d (n + 1) (Function.update ω n b))
+      = ((u + m + d) / 3) * cashFlow u m d n ω := by
   have hf (b : State) : cashFlow u m d n (Function.update ω n b) = cashFlow u m d n ω :=
     adapted u m d n _ _ (fun i hi => Function.update_of_ne (by omega) _ _)
   simp only [cashFlow, hf, Function.update_self, mass, factor, Fin.sum_univ_three]
   norm_num <;> ring
+
+/-- The expected next cash flow is its current realization times mean growth. -/
+theorem conditional_cashFlow (u m d : ℝ) (n : ℕ) :
+    law[cashFlow u m d (n+1) | flipFiltration n] =ᵐ[law]
+      fun ω => ((u+m+d)/3) * cashFlow u m d n ω :=
+  (condExp_infinitePi_flipFiltration_succ coordinateLaw (adapted u m d (n + 1))).trans
+    (ae_of_all _ (cashFlow_average u m d n))
 
 /-- The exercise's date-one condition is equivalent to the sum restriction. -/
 theorem martingale_step_iff {u m d : ℝ} (hd : 0 < d) (hdm : d < m) (hmu : m < u)
@@ -130,15 +135,10 @@ theorem martingale_step_iff {u m d : ℝ} (hd : 0 < d) (hdm : d < m) (hmu : m < 
 /-- The entire cash-flow process is a martingale under the sum restriction. -/
 theorem cashFlow_martingale (u m d : ℝ) (h : u+m+d = 3) :
     Martingale (cashFlow u m d) flipFiltration law := by
-  apply martingale_nat
-  · intro n
-    exact stronglyMeasurable_flipFiltration_iff.2 (adapted u m d n)
-  · intro n
-    exact (adapted u m d n).integrable law
-  · intro n
-    have hn : law[cashFlow u m d (n+1) | flipFiltration n] =ᵐ[law] cashFlow u m d n := by
-      simpa [h] using conditional_cashFlow u m d n
-    exact hn.symm
+  apply martingale_infinitePi_of_oneStep coordinateLaw (adapted u m d)
+  intro n ω
+  rw [cashFlow_average, h]
+  norm_num
 
 /-- Explicit upper and lower factors. -/
 noncomputable def up (m : ℝ) : ℝ := (3-m+Real.sqrt (3*(1-m)*(m+3)))/2
@@ -184,5 +184,10 @@ theorem solution_exists (m : ℝ) (hm : 0 < m) (hm1 : m < 1) :
   unfold up down
   refine ⟨by linarith, by linarith, by linarith, by ring, ?_⟩
   nlinarith [hs]
+
+/-- The explicit positive recombining factors give a cash-flow martingale. -/
+theorem recombining_cashFlow_martingale {m : ℝ} (hm : 0 < m) (hm1 : m < 1) :
+    Martingale (cashFlow (up m) m (down m)) flipFiltration law :=
+  cashFlow_martingale _ _ _ (solution_exists m hm hm1).2.2.2.1
 
 end MathFin.DCF.TrinomialExample

@@ -217,6 +217,9 @@ import MathFin.Pricing.FTAP.MarketFTAP
 import MathFin.Pricing.DCF.CostOfCapital
 import MathFin.Pricing.DCF.MarketValue
 import MathFin.Pricing.DCF.GordonGrowth
+import MathFin.Probability.Discrete.FiniteProductPaths
+import MathFin.Pricing.DCF.ConstantCostCounterexample
+import MathFin.Models.Binomial.DCFTrinomialExample
 import MathFin.Pricing.DCF.ValuationEquivalence
 import MathFin.Pricing.DCF.DiscountedGains
 import MathFin.Pricing.DCF.ContinuationValue
@@ -1354,6 +1357,42 @@ attribute [blueprint "thm:valuation-equivalence"
   The stated integrability and rate assumptions apply to the comparison. -/)]
   MathFin.DCF.valuation_equivalence_perpetual
 
+attribute [blueprint "thm:product-path-conditioning"
+  (title := "Conditional expectation on an independent product path")
+  (statement := /-- For independent finite-state coordinates with possibly varying laws, the conditional expectation
+  of a payoff known at the next date is the average over the next coordinate with its date-specific
+  masses. Specializing to a constant law gives the i.i.d. conditional expectation formula. -/)]
+  MathFin.condExp_infinitePi_varying_flipFiltration_succ
+
+attribute [blueprint "def:risk-neutral-transversality"
+  (title := "Risk-neutral conditional transversality")
+  (statement := /-- Under a fixed probability measure, the conditional expectation of the future deflated value
+  tends to zero almost surely at each fixed valuation date. -/)]
+  MathFin.RiskNeutralTransversality
+
+attribute [blueprint "thm:dcf-constant-cost-counterexample"
+  (title := "Risk-neutral transversality in the constant-cost example")
+  (uses := ["def:risk-neutral-transversality", "thm:product-path-conditioning"])
+  (statement := /-- The firm process in the constant-cost example satisfies risk-neutral conditional transversality
+  under the constructed pricing law and the unit account. The companion subjective continuation
+  limit fails even though the two constructed product laws are equivalent. -/)]
+  MathFin.DCF.ConstantCostCounterexample.riskNeutral_transversal
+
+attribute [blueprint "thm:dcf-trinomial-factors"
+  (title := "Recombining trinomial cash-flow factors")
+  (statement := /-- For each middle factor strictly between zero and one, the explicit upper and lower factors
+  are positive and ordered around the middle factor. Their sum with the middle factor is
+  three, and their product is the square of the middle factor. -/)]
+  MathFin.DCF.TrinomialExample.solution_exists
+
+attribute [blueprint "thm:dcf-recombining-cash-flow"
+  (title := "Martingale cash flows on a recombining trinomial tree")
+  (uses := ["thm:product-path-conditioning", "thm:dcf-trinomial-factors"])
+  (statement := /-- For each middle factor strictly between zero and one, the explicit positive factors in the
+  trinomial example give a recombining tree and its cash-flow process is a martingale under
+  the uniform product law. The martingale proof uses the shared one-step averaging lemma. -/)]
+  MathFin.DCF.TrinomialExample.recombining_cashFlow_martingale
+
 attribute [blueprint "thm:dcf-ftap"
   (title := "Finite-horizon FTAP for discounted cash flow")
   (uses := ["thm:dmw-multi-asset", "thm:dcf-gains-emm"])
@@ -1381,7 +1420,7 @@ attribute [blueprint "thm:dcf-ftap-continuation"
   MathFin.DCF.valuationWithContinuation_of_isEMM
 
 attribute [blueprint "thm:dcf-deflated-transversality"
-  (uses := ["thm:dcf-finite-continuation"])
+  (uses := ["def:risk-neutral-transversality", "thm:dcf-finite-continuation"])
   (title := "Fixed-measure DCF uniqueness under transversality")
   (statement := /-- For a given probability measure, cash-flow process and nonzero deflator, two adapted integrable
   deflated values that satisfy the pricing recursion and have vanishing conditional expected

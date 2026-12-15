@@ -131,7 +131,7 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
-## 2026-12-14 — corpus 1145, modules 1113 — discounted cash flow and the FTAP
+## 2026-12-14 — corpus 1145, modules 1114 — discounted cash flow and the FTAP
 
 Three source reviewers traced the discounted gains, fixed-measure uniqueness, and the
 constant-cost counterexample through the library. This integration uses the existing
@@ -139,12 +139,13 @@ Dalang–Morton–Willinger theorem and separates finite-horizon measure existen
 conditional continuation and transversality. The blueprint now names cost of capital,
 finite DCF valuation, Gordon–Shapiro under transversality, and termwise valuation
 agreement. The bridge also covers a known and integrable payment at date zero. The
-blueprint links follow the proof through the shared finite continuation theorem.
+blueprint links follow the proof through the shared finite continuation theorem, the
+product-path conditioning lemma, and the stated transversality predicate.
 
 | Lenses | Work to carry forward |
 | --- | --- |
 | Inspired math and elegance | Discounted ex-payment value and cumulative distributions form the gains process. Its martingale equation cancels the already-known payments. |
-| Upstream coherence and zero slop | The i.i.d. path-law API now specializes the varying-law version. Deflated pricing with a cutoff specializes the same conditional DCF iteration at zero rates. |
+| Upstream coherence and zero slop | The i.i.d. path-law API now specializes the varying-law version. Deflated pricing with a cutoff specializes the same conditional DCF iteration at zero rates. The conditional-density identities live in the probability layer. |
 | Architecture and first principles | DMW supplies a measure for the bounded one-asset example. The EMM gives the conditional valuation with the continuation term still present. |
 | Lean conventions and claim clarity | The corpus checks both constant-cost recursions in the counterexample. The infinite-horizon uniqueness statement fixes the measure and needs transversality. |
 

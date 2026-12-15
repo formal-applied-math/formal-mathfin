@@ -106,6 +106,7 @@ public import MathFin.Probability.Brownian.BrownianDoobMaximal
 -- Bayes change-of-measure engine + Black–Scholes EMM via an explicit Girsanov density
 public import MathFin.Probability.Martingales.CondExpCallJensen
 public import MathFin.Probability.Martingales.ChangeOfMeasure
+public import MathFin.Probability.Martingales.DensityConditionalExpectation
 public import MathFin.Probability.Brownian.ExpMartingaleQBrownian
 public import MathFin.Probability.Martingales.LevyQuadraticSums
 public import MathFin.Probability.Martingales.LevyExpMartingale
