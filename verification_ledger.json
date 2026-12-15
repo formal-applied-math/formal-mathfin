@@ -4780,9 +4780,9 @@
     "mf-libor-payment-martingale": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-14",
-      "elapsed_s": 2.2,
-      "input_hash": "cda59189ddeb4525f3a9154da0777cc3d9380b075af7c36cc28ce0882052e7fe",
-      "verified_at_commit": "7932a03e"
+      "elapsed_s": 2.0,
+      "input_hash": "51186ad0d3e3ce61948470c0be08e492fbc5bdab65e95acbe25f90c4451d6388",
+      "verified_at_commit": "e2124999"
     },
     "mf-life-annuity-due-constant-force": {
       "benchmark_file": "actuarial.json",
