@@ -329,22 +329,95 @@ theorem numeraireMeasure_wiener_isBrownianOn
   rw [withDensity_congr_ae hZ] at hBrown
   exact hBrown
 
-/-- The rate kernel `f` stopped at `u`: the `L²` class on `(0, T]` of `f · 𝟙_{(0, u]}` (the
-indicator saturates at `T`). Its Wiener integral is the rate's position at time `u ⊓ T`. -/
-noncomputable def stoppedKernel (u : ℝ≥0) (T : ℝ≥0)
+/-- The indicator of `(0, u]` times a horizon kernel stays in the horizon `L²` class. -/
+lemma memLp_stopped (u : ℝ≥0) {T : ℝ≥0}
     (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
-    Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
-  MemLp.toLp (Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑f)
-    ((eLpNorm_indicator_le (⇑f) (MeasurableSet.nullMeasurableSet measurableSet_Ioc)).trans_lt
-      (Lp.eLpNorm_lt_top f))
+    MemLp (Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑f) 2
+      (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
+  (eLpNorm_indicator_le (⇑f) (MeasurableSet.nullMeasurableSet measurableSet_Ioc)).trans_lt
+    (Lp.eLpNorm_lt_top f)
+
+/-- The rate kernel `f` stopped at `u`: the continuous linear endomorphism of the `L²` class on
+`(0, T]` that multiplies by the indicator of `(0, u]` (the indicator saturates at `T`). Its
+Wiener integral is the rate's position at time `u ⊓ T`. -/
+noncomputable def stoppedKernel (u : ℝ≥0) (T : ℝ≥0) :
+    Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) →L[ℝ]
+      Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
+  LinearMap.mkContinuous
+    { toFun := fun f ↦ MemLp.toLp (Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑f)
+        (memLp_stopped u f)
+      map_add' := fun f g ↦ by
+        have hpt : Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑f
+            + Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑g
+            =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))]
+          Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑(f + g) := by
+          filter_upwards [Lp.coeFn_add f g] with x h4
+          simp only [Pi.add_apply]
+          by_cases hx : x ∈ Set.Ioc (0 : ℝ) (u : ℝ)
+          · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, Set.indicator_of_mem hx, h4,
+              Pi.add_apply]
+          · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx,
+              Set.indicator_of_notMem hx]
+            ring
+        rw [← MemLp.toLp_add (memLp_stopped u f) (memLp_stopped u g)]
+        exact MemLp.toLp_congr (memLp_stopped u (f + g)) _ hpt.symm
+      map_smul' := fun c f ↦ by
+        have hpt : (c • Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑f)
+            =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))]
+            (Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑(c • f)) := by
+          filter_upwards [MemLp.coeFn_toLp (memLp_stopped u f), Lp.coeFn_smul c f] with x h3 h4
+          by_cases hx : x ∈ Set.Ioc (0 : ℝ) (u : ℝ)
+          · simp only [Set.indicator_of_mem hx, h4, Pi.smul_apply]
+          · rw [Pi.smul_apply, Set.indicator_of_notMem hx, Set.indicator_of_notMem hx, smul_zero]
+        rw [RingHom.id_apply, ← MemLp.toLp_const_smul c (memLp_stopped u f)]
+        exact MemLp.toLp_congr (memLp_stopped u (c • f)) _ hpt.symm }
+    1 fun f ↦ by
+      rw [one_mul, LinearMap.coe_mk, AddHom.coe_mk, Lp.norm_toLp, Lp.norm_def]
+      exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top f)
+        (eLpNorm_indicator_le (⇑f) (MeasurableSet.nullMeasurableSet measurableSet_Ioc))
+
+/-- The stopped kernel applies as multiplication by the indicator of `(0, u]`. -/
+lemma stoppedKernel_coeFn (u : ℝ≥0) (T : ℝ≥0)
+    (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
+    stoppedKernel u T f =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))]
+      Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑f :=
+  MemLp.coeFn_toLp (memLp_stopped u f)
 
 /-- Stopping the kernel at the horizon `T` changes nothing. -/
 lemma stoppedKernel_self (T : ℝ≥0) (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
     stoppedKernel T T f = f := by
-  unfold stoppedKernel
-  refine Lp.ext ((MemLp.coeFn_toLp _).trans ?_)
+  refine Lp.ext ((stoppedKernel_coeFn T T f).trans ?_)
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
   exact Set.indicator_of_mem hx _
+
+/-- **Stopping and restricting pair the same way.** Stopping the kernel at `u` and pairing on
+`(0, T]` is restricting both kernels to `(0, u]` and pairing there: the stopped kernel's
+covariance with a horizon kernel is carried entirely by the restricted pieces. -/
+lemma inner_stoppedKernel_eq_inner_kernelRestrict {u T : ℝ≥0} (htu : u ≤ T)
+    (f g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
+    ⟪stoppedKernel u T f, g⟫_ℝ = ⟪kernelRestrict htu f, kernelRestrict htu g⟫_ℝ := by
+  have hL : ∀ᵐ a ∂(volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))),
+      ⇑((stoppedKernel u T) f) a * ⇑g a
+        = (Set.Ioc (0 : ℝ) (u : ℝ)).indicator ⇑f a * ⇑g a := by
+    filter_upwards [stoppedKernel_coeFn u T f] with a h1
+    rw [h1]
+  have hR : ∀ᵐ a ∂(volume.restrict (Set.Ioc (0 : ℝ) (u : ℝ))),
+      ⇑((kernelRestrict htu) f) a * ⇑((kernelRestrict htu) g) a
+        = ⇑f a * ⇑g a := by
+    filter_upwards [kernelRestrict_coeFn htu f, kernelRestrict_coeFn htu g] with a h1 h2
+    rw [h1, h2]
+  have hpt : ∀ a : ℝ, (Set.Ioc (0 : ℝ) (u : ℝ)).indicator ⇑f a * ⇑g a
+      = (Set.Ioc (0 : ℝ) (u : ℝ)).indicator (fun y : ℝ ↦ ⇑f y * ⇑g y) a := by
+    intro a
+    simp only [Set.indicator_apply]
+    split
+    · rfl
+    · simp
+  rw [inner_eq_integral_mul, inner_eq_integral_mul, integral_congr_ae hL, integral_congr_ae hR,
+    integral_congr_ae (ae_of_all _ hpt),
+    MeasureTheory.integral_indicator (measurableSet_Ioc (a := (0 : ℝ)) (b := (u : ℝ))),
+    Measure.restrict_restrict (measurableSet_Ioc (a := (0 : ℝ)) (b := (u : ℝ))),
+    Set.inter_eq_left.2 (Set.Ioc_subset_Ioc le_rfl (NNReal.coe_le_coe.2 htu))]
 
 /-- **The change-of-numeraire drift rule in law form, one Wiener direction.** Under the numeraire
 measure of two Wiener-represented numeraires (the log-ratio kernel `h = c_B g_B - c_A g_A`, the
