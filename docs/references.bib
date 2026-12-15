@@ -34,7 +34,8 @@
 @book{McNeilFreyEmbrechts,
   author    = {McNeil, Alexander J. and Frey, R{\"u}diger and Embrechts, Paul},
   title     = {Quantitative Risk Management: Concepts, Techniques and Tools},
-  publisher = {Princeton University Press}
+  publisher = {Princeton University Press},
+  year      = {2015}
 }
 
 @book{DicksonHardyWaters2013,
@@ -79,6 +80,33 @@
   number  = {2},
   pages   = {301--320},
   year    = {1987}
+}
+
+@article{Bollerslev1986,
+  author  = {Bollerslev, Tim},
+  title   = {Generalized autoregressive conditional heteroskedasticity},
+  journal = {Journal of Econometrics},
+  volume  = {31},
+  number  = {3},
+  pages   = {307--327},
+  year    = {1986},
+  doi     = {10.1016/0304-4076(86)90063-1}
+}
+
+@misc{ArchSheppard,
+  author       = {Sheppard, Kevin and contributors},
+  title        = {{arch}: the {EWMAVariance} and {GARCH} volatility-process documentation},
+  howpublished = {\url{https://arch.readthedocs.io/en/latest/univariate/generated/arch.univariate.EWMAVariance.html}},
+  year         = {2026},
+  note         = {Prints the {RiskMetrics} {EWMA} recursion
+                  $\sigma_t^2 = \lambda \sigma_{t-1}^2 + (1-\lambda) \epsilon_{t-1}^2$
+                  (default $\lambda$ 0.94); the {GARCH} class page of the same documentation
+                  prints the power form
+                  $\sigma_t^\lambda = \omega + \sum_i \alpha_i |\epsilon_{t-i}|^\lambda
+                  + \sum_j \gamma_j |\epsilon_{t-j}|^\lambda I[\epsilon_{t-j} < 0]
+                  + \sum_k \beta_k \sigma_{t-k}^\lambda$, whose symmetric case
+                  ($o = 0$, no $\gamma$ sum) is the form this module's recursion carries.
+                  Accessed 2026-12-11.}
 }
 
 @techreport{Li2009,
@@ -847,6 +875,14 @@
   volume  = {46},
   pages   = {99--191},
   year    = {1994}
+}
+
+@book{OwenMC,
+  author    = {Owen, Art B.},
+  title     = {Monte Carlo theory, methods and examples},
+  publisher = {https://artowen.su.domains/mc/},
+  year      = {2013},
+  note      = {ch. 8 revised 2018}
 }
 
 @misc{BurgosGiles2010,

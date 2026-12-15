@@ -192,6 +192,7 @@ public import MathFin.Probability.Brownian.BrownianCylinderGeneration
 -- The Itô integral as a continuous linear isometry `Lp 2 trim_T → Lp 2 μ` on `[0,T]`
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFin.Probability.Analysis.LpMulIsometry
+public import MathFin.Probability.Analysis.VarianceRegression
 public import MathFin.Probability.Brownian.Girsanov.PredictableDensityGeneral
 public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 -- BrownianMotion's axiomatic characterisation, instantiated: the integral against M = φ●B is an
@@ -534,6 +535,7 @@ public import MathFin.Models.Rates.HoLeeBondPrice
 public import MathFin.Models.BlackScholes.MonteCarloMarket
 public import MathFin.Models.BlackScholes.MonteCarloPricer
 public import MathFin.Models.BlackScholes.MonteCarloGreeks
+public import MathFin.Models.BlackScholes.MonteCarloVarianceReduction
 -- Phase 45: Variance swap log-payoff and QV-limit form equivalence
 public import MathFin.Models.ModelFree.VarianceSwapEquivalence
 public import MathFin.Models.BlackScholes.Call
@@ -1074,6 +1076,9 @@ public import MathFin.Risk.WorstCaseRisk
 -- Gaussian closed forms identified as the VaR of the law at z = Φ⁻¹(α)
 public import MathFin.Risk.ValueAtRisk
 public import MathFin.Risk.GaussianValueAtRisk
+-- Variance-forecasting recursions (EWMA, GARCH(1,1)): the deterministic recurrences, their
+-- weight-decay and long-run closed forms, and the Gaussian value-at-risk at the recursion output
+public import MathFin.Risk.VolatilityForecasting.GarchEwma
 -- Expected negative exposure, potential future exposure (the VaR of V⁺) and netting
 -- subadditivity on the CVA expected-exposure substrate; collateralized exposure under a
 -- Brownian-driven process, the collateral the same process a lag earlier

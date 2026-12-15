@@ -4022,6 +4022,59 @@ Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.quantoOption_eq_blackOnQuantoForward
 
+/-! ### Monte Carlo variance reduction: control variates and antithetic payoffs
+(2026-11-30) -/
+
+/-- info: 'MathFin.MonteCarlo.cv_consistency' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.cv_consistency
+
+/-- info: 'MathFin.MonteCarlo.cv_variance_min' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.cv_variance_min
+
+/-- info: 'MathFin.MonteCarlo.cv_variance_optimal_one_minus_rho_sq' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.cv_variance_optimal_one_minus_rho_sq
+
+/-- info: 'MathFin.MonteCarlo.cv_variance_minimal' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.cv_variance_minimal
+
+/-- info: 'MathFin.MonteCarlo.antithetic_consistency' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.antithetic_consistency
+
+/-- info: 'MathFin.MonteCarlo.antithetic_variance_le' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.antithetic_variance_le
+
+/-- info: 'MathFin.MonteCarlo.bs_cv_consistency' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.bs_cv_consistency
+
+/-- info: 'MathFin.MonteCarlo.bs_antithetic_consistency' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.bs_antithetic_consistency
+
+/-- info: 'MathFin.MonteCarlo.bs_antithetic_variance_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.bs_antithetic_variance_le
+
+/-- info: 'MathFin.MonteCarlo.bsP_eq_marketPrice_put' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.bsP_eq_marketPrice_put
+
 /-! ### Hazard curve: recovery is not identifiable, the piecewise-constant bootstrap (2026-12-01) -/
 
 /-- info: 'MathFin.cdsFairSpreadTV_flat_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -4809,3 +4862,20 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.escrowedTerminal_forward_eq_dividendAdjusted
+
+/-! ### The GARCH(1,1) and EWMA variance recursions (2026-12-11) -/
+
+/-- info: 'MathFin.GarchEwma.ewmaVar_valueAtRisk' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.GarchEwma.ewmaVar_valueAtRisk
+
+/-- info: 'MathFin.GarchEwma.garchVar_valueAtRisk' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.GarchEwma.garchVar_valueAtRisk
+
+/-- info: 'MathFin.GarchEwma.garchForecast_valueAtRisk_tendsto' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.GarchEwma.garchForecast_valueAtRisk_tendsto

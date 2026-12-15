@@ -131,6 +131,23 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-14 — corpus 1134, modules 1095 — variance reduction and deterministic volatility forecasts
+
+The panel checked the unit of comparison in the antithetic variance result and the exact
+GARCH and EWMA statements exported by the risk benchmark.
+
+| Lenses | Work to carry forward |
+| --- | --- |
+| Inspired math and elegance | Reflection covariance controls variance of the antithetic pair. Completing the square gives the regression optimum for a control variate and a futures hedge. |
+| Upstream coherence and zero slop | Both estimators use `sampleMean`. A common probability module supplies the variance expansion and its optimum. |
+| Architecture and first principles | EWMA is the GARCH recursion at zero intercept. The geometric forecast limit enters Gaussian VaR through the existing scaling theorem. |
+| Lean conventions and claim clarity | Half the variance compares one pair with one crude draw. The GARCH wrappers state deterministic recurrences on supplied squared returns. |
+
+### Ranked backlog
+
+1. Share the residual variance proof and clarify the comparison at equal evaluations. [done: VarianceRegression.lean and the Monte Carlo entry]
+2. Exercise all three deterministic forecast identities in the benchmark. [done: GarchEwma.lean and the volatility forecast entry]
+
 ## 2026-12-14 — corpus 1132, modules 1092 — contract pricing and affine term structure
 
 The integration review traced the pricing statements through the existing cashflow and rate

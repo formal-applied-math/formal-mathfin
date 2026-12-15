@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFin/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1598 MathFin constants, 30 upstream). Citations
+corpus (1608 MathFin constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfin_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFin namespace is pinned like any other. Statement-position
@@ -1193,6 +1193,10 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.GammaPoissonMixturePgf.mgf_id_gammaMeasure
 
+/-- info: 'MathFin.GarchEwma.ewmaVar_valueAtRisk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.GarchEwma.ewmaVar_valueAtRisk
+
 /-- info: 'MathFin.HJM.HJMModel.drift_of_const_vol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.HJM.HJMModel.drift_of_const_vol
@@ -1933,9 +1937,45 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.MarketCompletenessInPrice.exists_replicating_strategy_in_price
 
+/-- info: 'MathFin.MonteCarlo.antithetic_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.antithetic_variance
+
+/-- info: 'MathFin.MonteCarlo.antithetic_variance_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.antithetic_variance_le
+
+/-- info: 'MathFin.MonteCarlo.bsP_eq_marketPrice_put' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.bsP_eq_marketPrice_put
+
+/-- info: 'MathFin.MonteCarlo.bs_antithetic_consistency_canonical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.bs_antithetic_consistency_canonical
+
+/-- info: 'MathFin.MonteCarlo.bs_cv_consistency_canonical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.bs_cv_consistency_canonical
+
 /-- info: 'MathFin.MonteCarlo.consistency_canonical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.MonteCarlo.consistency_canonical
+
+/-- info: 'MathFin.MonteCarlo.cv_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.cv_variance
+
+/-- info: 'MathFin.MonteCarlo.cv_variance_min' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.cv_variance_min
+
+/-- info: 'MathFin.MonteCarlo.cv_variance_minimal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.cv_variance_minimal
+
+/-- info: 'MathFin.MonteCarlo.cv_variance_optimal_one_minus_rho_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.cv_variance_optimal_one_minus_rho_sq
 
 /-- info: 'MathFin.MonteCarlo.hasLaw_canonical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

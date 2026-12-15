@@ -3568,10 +3568,10 @@
     },
     "mf-futures-hedge-min-var": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.8,
-      "input_hash": "94990d91757064565853317dd94bc360697888cf43bbbf2c315936742b491809",
-      "verified_at_commit": "4c25719"
+      "date": "2026-12-15",
+      "elapsed_s": 4.2,
+      "input_hash": "f20d45b9029e1aa06e5a5f780e80f02d005c2e1a7ae5c628fea41f759ed2b5c9",
+      "verified_at_commit": "08c5b3f"
     },
     "mf-fx-smile-quotes": {
       "benchmark_file": "volatility_smile.json",
@@ -3593,6 +3593,13 @@
       "elapsed_s": 2.4,
       "input_hash": "867ee943f7d5697a050d7a23d2bd40c156139d40305aed74b4d3a7ba125e02d1",
       "verified_at_commit": "afb3ced"
+    },
+    "mf-garch-ewma-recursion": {
+      "benchmark_file": "quantitative_risk_management.json",
+      "date": "2026-12-15",
+      "elapsed_s": 2.3,
+      "input_hash": "33f985dd9c5a4d607a00cf1ace720bea1b0be90a5c11871354cea49e1f790967",
+      "verified_at_commit": "08c5b3f"
     },
     "mf-garman-kohlhagen": {
       "benchmark_file": "black_scholes.json",
@@ -5161,6 +5168,13 @@
       "elapsed_s": 2.7,
       "input_hash": "e04b885da50c71d84be469a9ffa2ccc1bdfe99bfaddbae893da75ce9237c365b",
       "verified_at_commit": "709ef2e"
+    },
+    "mf-mc-variance-reduction": {
+      "benchmark_file": "black_scholes.json",
+      "date": "2026-12-15",
+      "elapsed_s": 2.6,
+      "input_hash": "5369a9b2b739cdaf61d4615f24e0e2ae642768d7d2d973aaeda0878de91828c5",
+      "verified_at_commit": "08c5b3f"
     },
     "mf-mean-variance-kkt-mean-sd-tradeoff": {
       "benchmark_file": "portfolio_and_performance.json",
