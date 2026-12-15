@@ -7824,10 +7824,10 @@
     },
     "sc-levy-integral-clm-isometry": {
       "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.6,
-      "input_hash": "aeb11d5bd81de6b8d6b7f549439411611959939f09e99517eeec9aea5065c753",
-      "verified_at_commit": "365854f"
+      "date": "2026-12-14",
+      "elapsed_s": 2.0,
+      "input_hash": "b078936cd1a0248207e0353fc44af0e234c487a202e5079c4ed8442b2020b3c3",
+      "verified_at_commit": "befd99c9"
     },
     "sc-levy-integral-martingale": {
       "benchmark_file": "stochastic_calculus.json",
@@ -7845,17 +7845,17 @@
     },
     "sc-levy-isometry-compensated-simple": {
       "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-01",
-      "elapsed_s": 2.5,
-      "input_hash": "6870cadfcbbe973da0678863cbd58ff9c2f7a1a7e07d0d93209a83490cbe2fd5",
-      "verified_at_commit": "5a0ae0b"
+      "date": "2026-12-14",
+      "elapsed_s": 13.1,
+      "input_hash": "e4efb7afb23bd073554258e5629906067d5e7673c0a2a24c5856a52069d755cc",
+      "verified_at_commit": "befd99c9"
     },
     "sc-levy-isometry-normform": {
       "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-05",
-      "elapsed_s": 2.5,
-      "input_hash": "8541c953151ef19785e18f2236b25b2031e1a457d7ac3afb99ce79569813b12b",
-      "verified_at_commit": "972a7e2"
+      "date": "2026-12-14",
+      "elapsed_s": 2.8,
+      "input_hash": "8e8f1398f351973dd790ed4183e7ab5ca143ce8301dd15dd0a495f6067762e25",
+      "verified_at_commit": "befd99c9"
     },
     "sc-levy-jump-qv": {
       "benchmark_file": "stochastic_calculus.json",
