@@ -89,7 +89,7 @@ theorem window_zero : (∫ u : ℝ, window U χ j u) = 0 := by
   have h0 : (0 : ℝ) ∉ tsupport (iteratedDeriv j χ) :=
     fun hm => (lt_irrefl (0:ℝ)) ((window_test hχ j).sub hm)
   have he := test_inverse (tiltedTest hχ U j) 0
-  simp only [phase, Complex.ofReal_zero, mul_zero, zero_mul, Complex.exp_zero, one_mul] at he
+  simp only [phase_eq_exp, Complex.ofReal_zero, mul_zero, zero_mul, Complex.exp_zero, one_mul] at he
   exact he.trans (show iteratedDeriv j χ 0 * Complex.exp ((U:ℂ)*(0:ℝ)) = 0 by
     rw [image_eq_zero_of_notMem_tsupport h0, zero_mul])
 
@@ -149,7 +149,7 @@ theorem window_lap (y : ℝ) {w : ℝ → ℂ} (hw : Integrable (exponentialTilt
     filter_upwards with x
     have he : Complex.exp (-((U:ℂ) - CauchyWindow.K * ((y+u : ℝ):ℂ)) * x) =
         phase u x * phase y x * Complex.exp (-(U:ℂ)*x) := by
-      unfold phase
+      simp only [phase_eq_exp]
       rw [← Complex.exp_add, ← Complex.exp_add, Complex.ofReal_add]
       congr 1
       ring

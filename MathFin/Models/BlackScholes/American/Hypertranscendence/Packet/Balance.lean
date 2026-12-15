@@ -196,7 +196,7 @@ theorem rep_law (hk:0<k) (hh:0≤h) (hw:Rep T (speed k h ^ 2) (logGap k h) w)
   filter_upwards with y
   have h1 : weightedTest k h 1 ψ = ψ := by ext x; simp [weightedTest,mult_one]
   rw [←he y, h1, show convolutionPower w 1 = w by rfl]
-  simp only [fourierSum,←Finset.mul_sum, Finset.sum_add_distrib, phase, Complex.ofReal_zero,
+  simp only [fourierSum,←Finset.mul_sum, Finset.sum_add_distrib, phase_eq_exp, Complex.ofReal_zero,
     mul_zero,zero_mul,Complex.exp_zero,mul_one]
   field_simp [K_ne]
   ring

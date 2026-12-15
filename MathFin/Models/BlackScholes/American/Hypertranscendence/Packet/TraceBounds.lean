@@ -112,7 +112,7 @@ theorem traceRemainder_bound (hχ : Test s χ) (hp : ∀ x ∈ s, AnalyticAt ℂ
   · apply continuous_iff_continuousAt.mpr
     intro x
     by_cases hx : x ∈ tsupport χ
-    · have hosc : Continuous (osc Y) := by simp_rw [osc_eq_exp]; fun_prop
+    · have hosc := osc_cont Y
       have h1 := (ha (z x) (hball x hx (hb x))).continuousAt.comp (x := x) hz.continuousAt
       have h2 := (hp x (hχ.sub hx)).continuousAt.comp (x := x)
         Complex.continuous_ofReal.continuousAt

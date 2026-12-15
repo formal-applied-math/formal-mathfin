@@ -126,7 +126,7 @@ theorem separated_limit (D : Separated ρ δ N n χ) (C : Cuts ρ δ N α β)
         linarith [a.1,b.1]
       · push_cast
         linarith [a.2,b.2]
-    simp_rw [hz]
+    simp_rw [ContinuousLinearMap.mul_apply', hz]
     simp
   have hz (y x : ℝ) : phase y x * χ x * ((α i * w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (α j * v)) x =
     0 := by

@@ -951,6 +951,8 @@ public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.Augm
 public import MathFin.Models.BlackScholes.American.Stopping.Localization.LocalPriceIto
 -- The American put exercise boundary tends to the strike at expiry
 public import MathFin.Models.BlackScholes.American.Stopping.Regularity.BoundaryExpiryLimit
+-- The canonical American put is a classical solution with a smooth boundary
+public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.DividendSolution
 -- The American put exercise boundary satisfies no algebraic differential equation
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
 -- The Andersen-Lake-Offengenden QD+ fixed-point quadrature integrand's endpoint

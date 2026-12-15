@@ -57,6 +57,7 @@ private theorem conv_continuous (hw : Spectrum T ρ w) (hv : Spectrum T ρ v) :
   rw [← integral_indicator measurableSet_Icc]
   apply integral_congr_ae
   filter_upwards with s
+  simp only [ContinuousLinearMap.mul_apply']
   by_cases hs : s ∈ Icc ρ (y+1-ρ)
   · rw [indicator_of_mem hs]
   rw [indicator_of_notMem hs]
@@ -75,7 +76,7 @@ theorem tilt_conv (t : ℝ) (w v : ℝ → ℂ) :
     MeasureTheory.convolution_def]
   apply integral_congr_ae
   filter_upwards with s
-  unfold exponentialTilt
+  simp only [exponentialTilt, ContinuousLinearMap.mul_apply']
   rw [mul_mul_mul_comm, ← Complex.exp_add, Complex.ofReal_sub]
   congr 2
   ring

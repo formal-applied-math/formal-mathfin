@@ -119,7 +119,7 @@ private theorem conv_L1_le (hw : Integrable w) (hv : Integrable v) :
       (integral_convolution (ContinuousLinearMap.mul ℝ ℝ) hw.norm hv.norm)
   intro x
   change ‖(w ⋆[ContinuousLinearMap.mul ℂ ℂ] v) x‖ ≤ ∫ u, ‖w u‖ * ‖v (x-u)‖
-  simpa only [norm_mul, MeasureTheory.convolution_def] using
+  simpa only [norm_mul, MeasureTheory.convolution_def, ContinuousLinearMap.mul_apply'] using
     (norm_integral_le_integral_norm (fun u => w u * v (x-u)))
 
 private theorem stockPower_L1_le (hρ : 0 < ρ) (hw : Spectrum T ρ w) (ht : T < t) (m : ℕ) :

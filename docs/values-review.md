@@ -131,7 +131,7 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
-## 2026-12-14 — corpus 1147, modules 1308 — American put hypertranscendence integration
+## 2026-12-14 — corpus 1148, modules 1308 — American put hypertranscendence integration
 
 Three read-only reviewers traced Robert Martin's proof to the existing Brownian stopping
 boundary and to the pinned source note. The integration retains the original commits and

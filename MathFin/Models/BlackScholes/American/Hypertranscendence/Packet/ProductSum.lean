@@ -110,7 +110,8 @@ private theorem split_integral {ι : Type*} (S : Finset ι) {m : ι → ℝ → 
   apply integral_congr_ae
   filter_upwards with t
   rw [Finset.sum_product]
-  simp only [f, Pi.mul_apply, ← Finset.mul_sum, ← Finset.sum_mul]
+  simp only [f, Pi.mul_apply, ContinuousLinearMap.mul_apply', ← Finset.mul_sum,
+    ← Finset.sum_mul]
   by_cases h : w t = 0
   · simp [h]
   by_cases h' : v (x-t) = 0
@@ -134,7 +135,8 @@ private theorem split_wave {ι : Type*} (S : Finset ι) {m : ι → ℝ → ℂ}
       (hm _ h₂).compact.mul_right.continuous_convolution_right
         (ContinuousLinearMap.mul ℂ ℂ) (μ := volume)
         ((hm _ h₁).smooth.continuous.mul hw).locallyIntegrable ((hm _ h₂).smooth.continuous.mul hv)
-    have hphase : Continuous (phase y) := by simp_rw [phase_eq_exp]; fun_prop
+    have hphase : Continuous (phase y) :=
+      phase_cont.comp (continuous_const.prodMk continuous_id)
     have hcont : Continuous (f ij) := (hphase.mul hc.smooth.continuous).mul hconv
     exact hcont.integrable_of_hasCompactSupport hc.compact.mul_left.mul_right
   change _ = ∑ ij ∈ S ×ˢ S, ∫ x, f ij x

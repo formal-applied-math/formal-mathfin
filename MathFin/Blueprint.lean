@@ -152,6 +152,7 @@ import MathFin.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptim
 import MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
 import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
+import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.DividendSolution
 import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFin.Models.BlackScholes.American.PremiumStrict
 import MathFin.Models.BlackScholes.American.AmericanMarketPrice
@@ -1887,9 +1888,9 @@ attribute [blueprint "thm:american-put-classical-verification"
   constructed Brownian model over its raw natural filtration at horizon $T$ is $K\,p(\log(S/K),
   \sigma^2T/2)$ (`brownian_price_identification`). The discounted candidate is a supermartingale
   because the price waits, and a martingale up to first contact; the same file identifies the
-  boundary with $K e^{b(\sigma^2\tau/2)}$ and derives the curvature of the boundary. Existence of
-  such a solution is not proved here (the frontier node
-  `thm:american-put-smooth-boundary`); the statement is conditional on it. -/)]
+  boundary with $K e^{b(\sigma^2\tau/2)}$ and derives the curvature of the boundary. The theorem
+  takes a classical solution as input. The canonical solution in the regime
+  $0 \le q \le r$ is `thm:american-put-smooth-boundary`. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.brownian_price_identification
 
 attribute [blueprint "def:canonical-american-price"
@@ -1996,9 +1997,7 @@ attribute [blueprint "thm:american-put-free-boundary-solution"
   (`canonicalPrice_continuousBoundaryPutSolution`), namely the payoff envelope, $C^\infty$
   regularity and the pricing equation in the continuation region, the payoff on the exercise side,
   right smooth fit with its gradient trace, a continuous boundary, and decay in the spot. The
-  boundary is continuous, not claimed smooth: the contract with a smooth boundary
-  (`DividendPutSolution`) is not delivered (the frontier node
-  `thm:american-put-smooth-boundary`). -/)]
+  smooth-boundary contract is proved in `thm:american-put-smooth-boundary`. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_continuousBoundaryPutSolution
 
 attribute [blueprint "def:american-put-free-boundary-problem"
@@ -2020,9 +2019,18 @@ attribute [blueprint "def:american-put-smooth-solution"
   (statement := /-- A `ContinuousBoundaryPutSolution` $(p, b)$ whose boundary is $C^\infty$ on
   $(0,\infty)$ (`DividendPutSolution`). It is the hypothesis of the classical-solution statements:
   verification, obstacle comparison, near-expiry behaviour, time monotonicity, and the curvature
-  and speed of the boundary. That the canonical price with its boundary is one is the frontier
-  node `thm:american-put-smooth-boundary`. -/)]
+  and speed of the boundary. The canonical price and its boundary satisfy this contract in
+  `thm:american-put-smooth-boundary`. -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution
+
+attribute [blueprint "thm:american-put-smooth-boundary"
+  (title := "Smoothness of the American put exercise boundary")
+  (statement := /-- For normalized rates $k > 0$ and $0 \le h \le k$, the canonical price and its
+  logarithmic exercise boundary satisfy `DividendPutSolution`. The stopping value already
+  satisfies the continuous-boundary contract. The analyticity of the canonical logarithmic
+  boundary on $(0,\infty)$ supplies its positive-time $C^\infty$ regularity. At $h=0$ this gives
+  the canonical witness for `NormalizedExistenceClaim` (`normalizedExistence`). -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_dividendPutSolution
 
 attribute [blueprint "thm:american-put-obstacle-comparison"
   (title := "Comparison with subsolutions for a classical solution, across the obstacle")
@@ -2053,7 +2061,7 @@ attribute [blueprint "thm:american-put-time-monotonicity"
   \mapsto p(x, t)$ is nondecreasing on $[0,\infty)$ (`DividendPutSolution.price_monotoneOn`). The
   price is compared with its delay minus a small quadratic localisation supersolution by the local
   obstacle comparison; time monotonicity is not assumed in the contract. The classical solution is
-  a hypothesis; that the stopping value is one is the frontier node
+  a hypothesis. The canonical stopping value and its boundary give an instance in
   `thm:american-put-smooth-boundary`. -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.price_monotoneOn
 
@@ -2073,9 +2081,9 @@ attribute [blueprint "thm:american-put-classical-boundary-convexity"
   $b''(t) \ge 0$ for every $t > 0$ (`dividend_log_curvature`). The proof compares the price with
   explicit straight-line profile solutions of the pricing equation and uses a three-point maximum
   principle for the sign pattern of the difference. Weak curvature only; the strict stock
-  curvature is `thm:american-put-stock-boundary-curvature`. The classical solution, whose
-  existence is not proved here (`thm:american-put-smooth-boundary`), is a hypothesis; the
-  unconditional chord convexity of the stopping boundary is `thm:american-put-boundary-convex`. -/)]
+  curvature is `thm:american-put-stock-boundary-curvature`. The classical solution is a hypothesis,
+  with the canonical instance given in `thm:american-put-smooth-boundary`. The stopping boundary's
+  chord convexity is `thm:american-put-boundary-convex`. -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.Comparison.dividend_log_curvature
 
 attribute [blueprint "thm:american-put-boundary-speed"

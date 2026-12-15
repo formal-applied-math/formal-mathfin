@@ -90,6 +90,27 @@
       }
     },
     {
+      "id": "mf-american-put-canonical-classical-solution",
+      "name": "The Canonical American Put Is a Classical Solution",
+      "description": "For normalized rates k > 0 and 0 ≤ h ≤ k, the canonical American put stopping price and its logarithmic exercise boundary satisfy the classical dividend-put contract. The boundary is continuous at expiry and smooth at positive times.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.DividendSolution\n\nopen MathFin.BlackScholes.AmericanPut.Boundary MathFin.BlackScholes.AmericanPut.Stopping\n\ntheorem american_put_canonical_classical_solution {k h : ℝ}\n    (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) :\n    DividendPutSolution k h (canonicalPrice k h) (canonicalLogBoundary k h) :=\n  canonicalPrice_dividendPutSolution hk hh hhk\n"
+      },
+      "metadata": {
+        "reference": "Robert Martin, Hypertranscendence of the American put exercise boundary (positive-time analyticity); MathFin issue #796 (classical-solution connection).",
+        "citations": [
+          {
+            "key": "MartinAmericanPutHypertranscendence",
+            "locator": "boundary analyticity"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The canonical price is the stopping price on the completed usual Brownian filtration in normalized log coordinates. The library proves the continuous-boundary contract, including continuity at expiry, the pricing equation in the continuation region, and right smooth fit. Positive-time analyticity of the log boundary supplies the remaining smoothness field of DividendPutSolution. In physical parameters the rate restriction corresponds to 0 ≤ q ≤ r. This entry states the classical solution for the canonical price and boundary."
+      }
+    },
+    {
       "id": "mf-ju-zhong-raw-eq-stable",
       "name": "Ju-Zhong Approximation: Limit-Stable Form Equals the Direct Form for r != 0",
       "description": "For every nonzero volatility sigma, time-to-expiry T, and risk-free rate r, two Lean transcriptions of the Ju-Zhong (1999) modified quadratic-approximation price agree: the direct form juValueRaw (computing alpha/h = (2r/sigma^2)/(1 - e^{-rT}) directly, which is 0/0 at r = 0 on paper) equals the limit-stable form juValue (using rho, the extension of alpha/h by its limit 2/(sigma^2 T) at r = 0), identically in the critical price S* and the spot S. This is an identity between these two Lean transcriptions of the printed formulas; it is not tied to an American option price or to QuantLib's code (Lean has no NaN: x/0 = 0), and it says nothing at r = 0.",

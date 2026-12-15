@@ -161,8 +161,7 @@ private theorem regular_limit {E : ℝ → ℝ → ℂ} {χ : ℝ → ℂ}
   have hE (e : ℝ) : Continuous (E e) := he.comp (continuous_const.prodMk continuous_id)
   apply tendsto_integral_filter_of_dominated_convergence (fun x => ‖χ x‖*C)
   · exact Eventually.of_forall fun e =>
-      (show Continuous (fun x => osc Y x * χ x * E e x) by
-        simp_rw [osc_eq_exp]; fun_prop).aestronglyMeasurable
+      (((osc_cont Y).mul hc).mul (hE e)).aestronglyMeasurable
   · filter_upwards [self_mem_nhdsWithin,mem_nhdsWithin_of_mem_nhds
       (gt_mem_nhds (show (0:ℝ) < 1 by norm_num))] with e he0 he1
     filter_upwards with x
@@ -194,9 +193,7 @@ theorem localization (T : ℝ) {w χ : ℝ → ℂ} (hm : Measurable w)
     apply ((regular_limit hc hd.continuous he Y).add (hB Y)).congr'
     filter_upwards [self_mem_nhdsWithin] with e he'
     have hE : Continuous (E e) := he.comp (continuous_const.prodMk continuous_id)
-    have hφ : Continuous (fun x => osc Y x * χ x) := by
-      simp_rw [osc_eq_exp]
-      exact Continuous.mul (by fun_prop) hd.continuous
+    have hφ := (osc_cont Y).mul hd.continuous
     have hk : HasCompactSupport (fun x => osc Y x * χ x) :=
       hc.mul_left (f := osc Y)
     have hri : Integrable (fun x => osc Y x * χ x * E e x) :=

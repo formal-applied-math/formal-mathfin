@@ -59,6 +59,10 @@ theorem osc_eq_exp (Y x : ℝ) : osc Y x = Complex.exp (I * Y * x) := by
   push_cast
   ring
 
+theorem osc_cont (Y : ℝ) : Continuous (osc Y) := by
+  unfold osc
+  fun_prop
+
 theorem angular_phase (Y x : ℝ) : phase (Y/(2*Real.pi)) x = osc Y x := by
   rw [phase_eq_exp, osc_eq_exp, K]
   congr 1

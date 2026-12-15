@@ -80,7 +80,7 @@ private theorem test_shift_fourier (χ : ℝ → ℂ) (y t : ℝ) :
   rw [Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul]
   apply integral_congr_ae
   filter_upwards with x
-  simp only [smul_eq_mul, phase, K, ← mul_assoc, ← Complex.exp_add]
+  simp only [smul_eq_mul, phase_eq_exp, K, ← mul_assoc, ← Complex.exp_add]
   push_cast
   ring_nf
 
@@ -133,7 +133,7 @@ theorem root_model_wave {g χ : ℝ → ℂ} {a : ℂ} {M : ℝ}
   have hint : (∫ u, 𝓕 χ (-u)) = χ 0 := by
     rw [integral_neg_eq_self _ volume]
     have he := test_inverse φ 0
-    simpa only [phase, Complex.ofReal_zero, mul_zero, zero_mul, Complex.exp_zero, one_mul]
+    simpa only [phase_eq_exp, Complex.ofReal_zero, mul_zero, zero_mul, Complex.exp_zero, one_mul]
       using! he
   have hw := window_limit (p := 3/2) (by norm_num) hm hφ hb (root_envelope (𝓕 φ)) ht
   rw [hint] at hw
@@ -159,7 +159,7 @@ private theorem root_osc_neg (f : ℝ → ℂ) (y : ℝ) : rootOsc f y = 𝓕 f 
   rw [rootOsc, Real.fourier_real_eq_integral_exp_smul]
   apply integral_congr_ae
   filter_upwards with u
-  rw [phase, K, smul_eq_mul]
+  rw [phase_eq_exp, K, smul_eq_mul]
   push_cast
   ring_nf
 
@@ -200,7 +200,7 @@ theorem root_center_shift (H : ℂ → ℂ) (χ : ℝ → ℂ) (b y : ℝ) :
   rw [← integral_const_mul, ← integral_add_right_eq_self _ b]
   apply integral_congr_ae
   filter_upwards with x
-  simp only [phase, Complex.ofReal_add, Complex.ofReal_neg,
+  simp only [phase_eq_exp, Complex.ofReal_add, Complex.ofReal_neg,
     show (b:ℂ) - (x+b : ℂ) = -(x:ℂ) by ring, ← mul_assoc, ← Complex.exp_add]
   ring_nf
 

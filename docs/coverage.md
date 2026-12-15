@@ -4156,9 +4156,10 @@ boundary regularity, classical curvature, strict log-convexity, or `q > r`
 result is claimed by these entries. The dated baseline below records the
 prior corpus audit, not a verification of this addition.
 
-### American put option boundary: analyticity and hypertranscendence (2026-12-12)
+### American put option boundary: analyticity, hypertranscendence, and the classical solution
 
-One new entry carries `formalization_status: full`. Its hypotheses are only `K > 0`, `r > 0`,
+The hypertranscendence entry carries `formalization_status: full`. Its hypotheses are
+`K > 0`, `r > 0`,
 `q ≥ 0` and `σ > 0`, with no upper bound on the dividend yield. It concerns the same constructed
 boundary as the two convexity entries above. See
 [the reference page](american-put-boundary.md#analyticity-and-hypertranscendence).
@@ -4166,6 +4167,7 @@ boundary as the two convexity entries above. See
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
 | `mf-american-put-boundary-hypertranscendental` | `0 < B(τ) < K`; `B` and `log(B/K)` are real analytic on `(0, ∞)`; a nonzero complex polynomial in `τ` and the derivatives of orders `0..n` of either has finitely many zeros on each compact subset of `(0, ∞)` | `MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/Statement.lean`, `MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualExerciseBoundary_hypertranscendental` | `full` |
+| `mf-american-put-canonical-classical-solution` | The canonical stopping price and logarithmic boundary satisfy `DividendPutSolution` for `k > 0` and `0 ≤ h ≤ k` | `MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/DividendSolution.lean`, `MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_dividendPutSolution` | `full` |
 
 The default `lake build` passed, including `AxiomAuditGen.lean`, which pins the
 headline to `[propext, Classical.choice, Quot.sound]`, and `lake lint` passed. The

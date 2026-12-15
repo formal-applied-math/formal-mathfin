@@ -124,7 +124,7 @@ theorem CutRecurrence.stock_gap_escapes (h : CutRecurrence v γ u a) {s : ℂ} (
   have he := hle hm
   rw [stockGapSeries, PowerSeries.coeff_C_mul, map_sub] at he
   have hone : coeff j (1 : PowerSeries ℂ) ∈ K := by
-    rw [coeff_one]
+    rw [PowerSeries.coeff_one]
     split
     · exact K.one_mem
     · exact K.zero_mem

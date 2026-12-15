@@ -49,7 +49,7 @@ private theorem pair_fourier (f : ℝ → ℂ) (y : ℝ) :
   rw [Real.fourier_real_eq_integral_exp_smul]
   apply integral_congr_ae
   filter_upwards with u
-  rw [phase, K, smul_eq_mul]
+  rw [phase_eq_exp, K, smul_eq_mul]
   push_cast
   ring_nf
 
@@ -141,7 +141,7 @@ private theorem pair_window {f : ℝ → ℂ} (hf : Integrable f) (ψ : Schwartz
   have hi : Integrable (Function.uncurry H) (volume.prod volume) := by
     apply (hf.norm.mul_prod (𝓕 ψ).integrable.comp_neg.norm).mono'
     · have hp : Continuous (fun z : ℝ × ℝ => phase (y-z.2) z.1) := by
-        unfold phase
+        simp only [phase_eq_exp]
         fun_prop
       have hφ : Continuous (fun z : ℝ × ℝ => (𝓕 ψ) (-z.2)) :=
         (𝓕 ψ).continuous.comp continuous_snd.neg
@@ -166,7 +166,7 @@ private theorem pair_window {f : ℝ → ℂ} (hf : Integrable f) (ψ : Schwartz
 private theorem pair_phases (x z y u : ℝ) :
     phase (-y) (x+z) =
       phase (-u) (x+z) * (phase (-(y-u)) x * phase (-(y-u)) z) := by
-  unfold phase
+  simp only [phase_eq_exp]
   rw [← Complex.exp_add, ← Complex.exp_add]
   congr 1
   push_cast

@@ -6,7 +6,6 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.PhysicalHyper
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.DividendSolution
 
 /-! # Hypertranscendence of the American put exercise boundary
 
