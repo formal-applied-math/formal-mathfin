@@ -65,7 +65,7 @@ private theorem conv_continuous (hw : Spectrum T ρ w) (hv : Spectrum T ρ v) :
   · have hu : y+1-ρ < s := lt_of_not_ge fun h => hs ⟨not_lt.mp ht,h⟩
     rw [hv.below _ (by linarith : x-s < ρ), mul_zero]
 
-/-- The exponential exponentialTilt distributes over convolution. -/
+/-- Exponential tilting distributes over convolution. -/
 theorem tilt_conv (t : ℝ) (w v : ℝ → ℂ) :
     exponentialTilt t ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) = ((exponentialTilt t w)
       ⋆[ContinuousLinearMap.mul ℂ ℂ]

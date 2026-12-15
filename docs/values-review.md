@@ -150,7 +150,17 @@ distinguishes the four-parameter boundary theorem from the expiry-continuous cla
 2. Assemble the existing classical solution at the actual canonical price. [done: DividendSolution.lean]
 3. Use the library's Fourier characters and convolution, and put the time variable in the
    same polynomial encoding from the local predicate to the headline. [done: Fourier, Transfer.lean]
-4. Evaluate the standalone candidates with their own theorem scopes. [#796]
+4. Track the separate results in Martin’s pinned source, each with its own corpus
+   statement.
+   - `physical_strict_recovery` proves strict convexity of both physical boundaries on the open
+     interval after an explicit maturity deadline for every nonnegative dividend yield. It would
+     extend the current late-maturity branch.
+   - `canonicalPrice_contDiffOn_one` proves joint spatial and time `C¹` regularity of the
+     normalized stopping price at positive maturities when `0 ≤ h ≤ k`. It belongs with the
+     spatial and temporal regularity of that price.
+   - `canonical_not_cm_low_rate` rules out complete monotonicity of the two normalized gaps on
+     every nonnegative tail when `0 ≤ h ≤ k ≤ 1/529` and `k > 0`. The stock-boundary assertion
+     itself has a separate parameter range in `stock_boundary_not_cm_extended`. [#796]
 
 
 ## 2026-12-14 — corpus 1146 — strict American put premium on the discounted-strike strip

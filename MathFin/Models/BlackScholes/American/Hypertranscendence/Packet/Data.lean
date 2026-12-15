@@ -29,8 +29,7 @@ tail as its Laplace transform. Testing `w` against smooth compactly supported fu
 * `order n`: `3 n / 2`.
 * `Modes ρ A w a N`: the coefficients at `n ρ`, `1 ≤ n ≤ N`, are `A ^ n * coeff n a`, and tests
   in the gaps are rapidly decreasing.
-* `exponentialTilt`, `freq`: exponential exponentialTilt and
-  multiplication by `-x`.
+* `freq`: multiplies the density by `-x`. `Spectrum` uses the shared exponential tilt.
 * `Spectrum T ρ w`, `Rep T ρ f w`: a continuous density vanishing below `ρ` with integrable tilts
   beyond `T`, representing `f` on a tail.
 * `convolutionPower w m`: the `m`-th convolution power, with `convolutionPower w 0 = 0`.

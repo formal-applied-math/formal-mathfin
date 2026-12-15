@@ -15,7 +15,7 @@ public import Mathlib.Tactic.Monotonicity.Lemmas
 # Laplace differentiation and vertical bounds for exponentially integrable densities
 
 For a spectrum `w`, the Laplace transform is bounded on vertical lines by the `L¹` norm of the
-exponentialTilt, is analytic for `Re z > T`, and has derivative the Laplace transform of `-x w x`.
+exponentially tilted density, is analytic for `Re z > T`, and has derivative the Laplace transform of `-x w x`.
 
 ## Main results
 
