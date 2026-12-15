@@ -28,8 +28,9 @@ computation, not a definitional identity.
 
 Design mirrors our continuous Itô `ito_isometry_discrete`; the PRM kernel is from
 `Probability/Jumps/PoissonCompensatedIsometryAdapted` (PRM field shape consulted from
-`cgarryZA/LevyStochCalc`, cited). LevyStochCalc states this isometry as its cited axiom #6; here it
-is proved. References: Applebaum, *Lévy Processes and Stochastic Calculus*, CUP 2009, Thm 4.2.3.
+`cgarryZA/LevyStochCalc`, cited). Christian Garry proves the compensated-Poisson
+isometry in LevyStochCalc v0.1.1. The MathFin calculation below works on a simple time–mark
+grid with the library's Poisson random measure.
 
 ## Main results
 
@@ -40,7 +41,7 @@ is proved. References: Applebaum, *Lévy Processes and Stochastic Calculus*, CUP
 ## References
 
 * [Applebaum (2009)][Applebaum2009], Thm 4.2.3
-* [*cgarryZA/LevyStochCalc*][LevyStochCalc], cited axiom #6
+* [C. Garry, *LevyStochCalc v0.1.1*][LevyStochCalcCompensatedIsometry], `itoLevyIsometry`
 
 ## Tags
 

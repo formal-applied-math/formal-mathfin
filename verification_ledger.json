@@ -2978,13 +2978,6 @@
       "input_hash": "06d0b56641765cff416abd87ed56bca389d8ee666ce32597241b8c05b28687cc",
       "verified_at_commit": "bedf670"
     },
-    "mf-correlated-asset-trees": {
-      "benchmark_file": "binomial.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "34904dc5421a80a7e1e347c40b7a17c23d97ec40da1e80dbebb0befd2f3d3025",
-      "verified_at_commit": "bedf670"
-    },
     "mf-coupon-bond-strict-anti": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-15",
@@ -7822,13 +7815,6 @@
       "input_hash": "9f6cb836269f316799a198cf7ab089fe2a0469b6a6872a755e7c90a0d454c60c",
       "verified_at_commit": "bedf670"
     },
-    "sc-levy-integral-clm-isometry": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "aeb11d5bd81de6b8d6b7f549439411611959939f09e99517eeec9aea5065c753",
-      "verified_at_commit": "bedf670"
-    },
     "sc-levy-integral-martingale": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-15",
@@ -7841,20 +7827,6 @@
       "date": "2026-12-15",
       "elapsed_s": 2.1,
       "input_hash": "8716bf3882a468be8e77fcc716151f7a681acf581a4ced8f17c9aca3cf2ab68b",
-      "verified_at_commit": "bedf670"
-    },
-    "sc-levy-isometry-compensated-simple": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.7,
-      "input_hash": "6870cadfcbbe973da0678863cbd58ff9c2f7a1a7e07d0d93209a83490cbe2fd5",
-      "verified_at_commit": "bedf670"
-    },
-    "sc-levy-isometry-normform": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "8541c953151ef19785e18f2236b25b2031e1a457d7ac3afb99ce79569813b12b",
       "verified_at_commit": "bedf670"
     },
     "sc-levy-jump-qv": {
