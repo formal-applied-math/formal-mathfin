@@ -56,7 +56,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {T : ℝ�
 
 /-- The forward of a positive asset is positive. -/
 theorem IsPricingMeasure.integral_asset_pos (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t x, M.numeraire t x = 1) (hpos : ∀ᵐ x ∂Q, 0 < M.asset () T x) :
+    (hN : M.IsMoneyMarket 0) (hpos : ∀ᵐ x ∂Q, 0 < M.asset () T x) :
     0 < ∫ x, M.asset () T x ∂Q := by
   have := hQ.isProb
   refine (integral_pos_iff_support_of_nonneg_ae (hpos.mono fun x h ↦ h.le)
@@ -75,7 +75,7 @@ with `P(K)`, `C(K)` the market's prices of the European put and call at strike `
 `𝔼_Q[S_T] = F`, is `(2/T)` times the strip, whatever the model for the asset. It is the Carr–Madan
 decomposition `MathFin.integral_log_eq_strip` for the law of `S_T` under `Q` at `κ = F`. -/
 theorem IsPricingMeasure.integral_log_eq_strip (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t x, M.numeraire t x = 1) (hpos : ∀ᵐ x ∂Q, 0 < M.asset () T x) {F : ℝ}
+    (hN : M.IsMoneyMarket 0) (hpos : ∀ᵐ x ∂Q, 0 < M.asset () T x) {F : ℝ}
     (hF : ∫ x, M.asset () T x ∂Q = F)
     (hP : IntegrableOn (fun K ↦ M.price Q (europeanPut K T) / K ^ 2) (Ioc 0 F))
     (hC : IntegrableOn (fun K ↦ M.price Q (europeanCall K T) / K ^ 2) (Ioi F)) :
@@ -92,11 +92,13 @@ theorem IsPricingMeasure.integral_log_eq_strip (hQ : M.IsPricingMeasure T Q)
   have eP (K : ℝ) : (K ^ 2)⁻¹ * ∫ y, max (K - y) 0 ∂(Q.map (M.asset () T)) =
       M.price Q (europeanPut K T) / K ^ 2 := by
     rw [integral_map hm (Measurable.aestronglyMeasurable (by fun_prop)),
-      price_europeanPut_of_numeraire_eq_one hN, div_eq_inv_mul]
+      price_europeanPut_of_numeraire_exp (r := 0) hN, neg_zero, zero_mul, Real.exp_zero,
+      one_mul, div_eq_inv_mul]
   have eC (K : ℝ) : (K ^ 2)⁻¹ * ∫ y, max (y - K) 0 ∂(Q.map (M.asset () T)) =
       M.price Q (europeanCall K T) / K ^ 2 := by
     rw [integral_map hm (Measurable.aestronglyMeasurable (by fun_prop)),
-      price_europeanCall_of_numeraire_eq_one hN, div_eq_inv_mul]
+      price_europeanCall_of_numeraire_exp (r := 0) hN, neg_zero, zero_mul, Real.exp_zero,
+      one_mul, div_eq_inv_mul]
   have hmean : ∫ y, y ∂(Q.map (M.asset () T)) = F := by
     rw [integral_map hm measurable_id'.aestronglyMeasurable]
     exact hF

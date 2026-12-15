@@ -67,15 +67,15 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {T : ℝ�
 
 /-- **The call price is the call surface.** With unit numéraire, the price under `Q` of the
 European call at strike `K` and maturity `T` is `Dupire.callSurface Q (M.asset ()) T K`. -/
-theorem price_europeanCall_eq_callSurface (hN : ∀ t x, M.numeraire t x = 1) (K : ℝ) :
+theorem price_europeanCall_eq_callSurface (hN : M.IsMoneyMarket 0) (K : ℝ) :
     M.price Q (europeanCall K T) = Dupire.callSurface Q (M.asset ()) T K := by
-  simp [price_europeanCall_of_numeraire_eq_one hN, Dupire.callSurface]
+  simp [price_europeanCall_of_numeraire_exp (r := 0) hN, Dupire.callSurface]
 
 /-- **The call prices have strike derivative minus the digital.** In a market with unit numéraire,
 where the strike map `K ↦ price (call K T)` has a derivative `d` at `K`, under a pricing measure
 `d = −Q(S_T > K)`. -/
 theorem IsPricingMeasure.hasDerivAt_price_europeanCall (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t x, M.numeraire t x = 1) {K d : ℝ}
+    (hN : M.IsMoneyMarket 0) {K d : ℝ}
     (hd : HasDerivAt (fun K ↦ M.price Q (europeanCall K T)) d K) :
     d = -Q.real {x | K < M.asset () T x} := by
   have := hQ.isProb
@@ -89,7 +89,7 @@ numéraire under a pricing measure `Q`, for every smooth compactly supported `ψ
 `∫ ψ''(K) · price(call K, T) dK = 𝔼_Q[ψ(S_T)]`: the second strike derivative of the call prices
 is the `Q`-law of `S_T` as a distribution. -/
 theorem IsPricingMeasure.integral_deriv_deriv_mul_price_europeanCall
-    (hQ : M.IsPricingMeasure T Q) (hN : ∀ t x, M.numeraire t x = 1) {ψ : ℝ → ℝ}
+    (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket 0) {ψ : ℝ → ℝ}
     (hψ : ContDiff ℝ ∞ ψ) (hψc : HasCompactSupport ψ) :
     ∫ K, deriv (deriv ψ) K * M.price Q (europeanCall K T) = ∫ x, ψ (M.asset () T x) ∂Q := by
   have := hQ.isProb
@@ -108,7 +108,7 @@ motion (`Dupire.dupire_pointwise`), let `σloc(K)² K²` be a continuous version
 `C(s, K) = price(call K, s)` have strike derivatives `C_K`, `C_KK` and a maturity derivative `C_T`
 on the window, then `σloc(K)² = 2 C_T(t, K) / (K² C_KK(t, K))` at every strike of the window with
 `C_KK > 0`. The derivatives of the price surface are hypotheses. -/
-theorem dupire_price_europeanCall [IsProbabilityMeasure Q] (hN : ∀ t x, M.numeraire t x = 1)
+theorem dupire_price_europeanCall [IsProbabilityMeasure Q] (hN : M.IsMoneyMarket 0)
     {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B Q) (hBmeas : ∀ t, Measurable (B t))
     {H : ℝ≥0} {δ : ℝ≥0 → Ω → ℝ} {Dd : ℝ} {Y : ℝ≥0 → Ω → ℝ}
     (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas H δ Dd Y) (c : ℝ)
@@ -130,7 +130,8 @@ theorem dupire_price_europeanCall [IsProbabilityMeasure Q] (hN : ∀ t x, M.nume
     ∀ K ∈ Ioo a b, 0 < CKK K → σloc K ^ 2 = 2 * Ct t K / (K ^ 2 * CKK K) := by
   have hC (s K : ℝ) :
       M.price Q (europeanCall K (Real.toNNReal s)) = Dupire.callSurface Q (M.asset ()) s K := by
-    simp only [price_europeanCall_of_numeraire_eq_one hN, Dupire.callSurface]
+    simp only [price_europeanCall_of_numeraire_exp (r := 0) hN, neg_zero, zero_mul,
+      Real.exp_zero, one_mul, Dupire.callSurface]
   exact Dupire.dupire_pointwise hB hBmeas hD c hScont hSrel t ht htH ha hε
     (by simpa only [hC] using hCK) hCKK hCKKc (by simpa only [hC] using hCt) hCtc hσc hσrep
 
@@ -143,7 +144,7 @@ function `C` there are a market with unit numéraire, a nonnegative asset, and a
 `Q` up to time `1` under which `C K` is the call surface of the asset at time `1`, for every
 strike `K > 0`. -/
 theorem exists_market_callSurface_eq {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C) :
-    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t x, M.numeraire t x = 1) ∧
+    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), M.IsMoneyMarket 0 ∧
       (∀ x, 0 ≤ M.asset () 1 x) ∧ M.IsPricingMeasure 1 Q ∧
       ∀ K > 0, C K = Dupire.callSurface Q (M.asset ()) 1 K := by
   obtain ⟨M, Q, hN, hnn, hQ, -, hC'⟩ := exists_market_of_isNormalizedCallPrice hC

@@ -73,15 +73,14 @@ namespace Market
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω}
 
-/-- **The forward of a positive asset is positive.** With unit numéraire and a positive asset, the
-price under a pricing measure of the claim that delivers the asset at `T` is positive: it is the
-mean of a positive integrable variable. -/
+/-- **The forward of a positive asset is positive.** With the money-market numéraire and a
+positive asset, the price under a pricing measure of the claim that delivers the asset at `T` is
+positive: it is the discounted mean of a positive integrable variable. -/
 theorem IsPricingMeasure.price_obs_pos (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t ω, M.numeraire t ω = 1) (hpos : ∀ ω, 0 < M.asset () T ω) :
+    {r : ℝ} (hN : M.IsMoneyMarket r) (hpos : ∀ ω, 0 < M.asset () T ω) :
     0 < M.price Q (.pay T (.obs () T)) := by
   have := hQ.isProb
-  refine hQ.price_pay_obs_pos (r := 0) (.of_numeraire_eq_one hN)
-    (.of_forall fun ω ↦ (hpos ω).le) ?_
+  refine hQ.price_pay_obs_pos hN (.of_forall fun ω ↦ (hpos ω).le) ?_
   rw [show {ω | 0 < M.asset () T ω} = univ from eq_univ_of_forall hpos, measure_univ]
   exact one_ne_zero
 
@@ -91,14 +90,15 @@ calls at the strikes `k F` priced in units of `F` are a normalised call price fu
 nonincreasing, between the intrinsic value and one, with limits one at strike `0` and zero at large
 strikes. -/
 theorem IsPricingMeasure.isNormalizedCallPrice (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t ω, M.numeraire t ω = 1) (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ}
+    (hN : M.IsMoneyMarket 0) (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ}
     (hF : F = M.price Q (.pay T (.obs () T))) :
     IsNormalizedCallPrice fun k ↦ M.price Q (europeanCall (k * F) T) / F := by
   have := hQ.isProb
   have hint : Integrable (M.asset () T) Q :=
-    ((hQ.martingale ()).integrable T).congr (.of_forall fun ω ↦ by simp [deflated, hN])
+    ((hQ.martingale ()).integrable T).congr (.of_forall fun ω ↦ by simp [deflated, hN.numeraire_eq])
   have hF' : F = ∫ ω, M.asset () T ω ∂Q := by
-    simp [hF, price_contract, Contract.value_pay, Payoff.eval, scenarioAt, deflator, hN]
+    simp [hF, price_contract, Contract.value_pay, Payoff.eval, scenarioAt, deflator,
+      hN.numeraire_eq]
   have hFpos : 0 < F := by
     rw [hF]
     exact hQ.price_obs_pos hN hpos
@@ -106,7 +106,8 @@ theorem IsPricingMeasure.isNormalizedCallPrice (hQ : M.IsPricingMeasure T Q)
     (hint.div_const F) (fun ω ↦ div_pos (hpos ω) hFpos)
     (by rw [integral_div, ← hF', div_self hFpos.ne'])
   refine key.of_eqOn fun k _ ↦ ?_
-  simp only [price_europeanCall_of_numeraire_eq_one hN, ← integral_div]
+  simp only [price_europeanCall_of_numeraire_exp (r := 0) hN, neg_zero, zero_mul, Real.exp_zero,
+    one_mul, ← integral_div]
   refine integral_congr_ae (.of_forall fun ω ↦ ?_)
   show max (M.asset () T ω / F - k) 0 = max (M.asset () T ω - k * F) 0 / F
   rw [← max_div_div_right hFpos.le, zero_div]

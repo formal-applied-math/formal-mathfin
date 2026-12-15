@@ -162,7 +162,7 @@ with `P(K)`, `C(K)` the market's prices of the European put and call at strike `
 maturity `T`. Instantiates `IsPricingMeasure.integral_eq_carrMadan` at the payoff; its
 cash and forward legs vanish since `φ(κ) = φ′(κ) = 0`. -/
 theorem IsPricingMeasure.integral_eq_gammaSwap {M : Market Unit Ω} {T : ℝ≥0}
-    {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) (hN : ∀ t x, M.numeraire t x = 1)
+    {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket 0)
     {L U κ : ℝ} (hL : 0 < L) (hLκ : L ≤ κ) (hκU : κ ≤ U)
     (hS : ∀ᵐ x ∂Q, M.asset () T x ∈ Icc L U) :
     ∫ x, gammaSwapPayoff κ (M.asset () T x) ∂Q
@@ -206,7 +206,7 @@ is the fair strike: `K_Γ = 2𝔼_Q[φ(S_T)]/(κT)`. The companion
 `gammaSwapFairStrike_eq_weightedVariance` derives the floating-leg identity under its process
 hypotheses. The annualized interpretation requires positive maturity. -/
 theorem IsPricingMeasure.gammaSwapFairStrike_eq_integral {M : Market Unit Ω} {T : ℝ≥0}
-    {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) (hN : ∀ t x, M.numeraire t x = 1)
+    {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket 0)
     {L U κ : ℝ} (hL : 0 < L) (hLκ : L ≤ κ) (hκU : κ ≤ U)
     (hS : ∀ᵐ x ∂Q, M.asset () T x ∈ Icc L U) :
     2 / (κ * (T : ℝ)) * ∫ x, gammaSwapPayoff κ (M.asset () T x) ∂Q
@@ -249,7 +249,7 @@ for a driftless Itô forward confined to the strike band. Here δ is the absolut
 the forward, so δ²/S is the spot-weighted instantaneous relative variance. -/
 theorem IsPricingMeasure.gammaSwapFairStrike_eq_weightedVariance
     {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω} [IsProbabilityMeasure Q]
-    (hQ : M.IsPricingMeasure T Q) (hN : ∀ t x, M.numeraire t x = 1)
+    (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket 0)
     {L U κ : ℝ} (hL : 0 < L) (hLκ : L ≤ κ) (hκU : κ ≤ U) (hT : 0 < T)
     {B : ℝ≥0 → Ω → ℝ} (hB : ProbabilityTheory.IsPreBrownianReal B Q)
     (hBm : ∀ s, Measurable (B s)) (hBc : ∀ ω, Continuous fun s ↦ B s ω)

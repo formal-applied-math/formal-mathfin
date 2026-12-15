@@ -63,7 +63,7 @@ measure up to `T` under which `S_T ∈ [L, U]` almost surely. For a payoff `f` t
 with `P(K)`, `C(K)` the market's prices of the European put and call at strike `K` and
 maturity `T`. -/
 theorem IsPricingMeasure.integral_eq_carrMadan (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t x, M.numeraire t x = 1) {f f' f'' : ℝ → ℝ} {L U κ : ℝ} (hLκ : L ≤ κ)
+    (hN : M.IsMoneyMarket 0) {f f' f'' : ℝ → ℝ} {L U κ : ℝ} (hLκ : L ≤ κ)
     (hκU : κ ≤ U) (hS : ∀ᵐ x ∂Q, M.asset () T x ∈ Icc L U)
     (hf : ∀ t ∈ Icc L U, HasDerivAt f (f' t) t) (hf' : ∀ t ∈ Icc L U, HasDerivAt f' (f'' t) t)
     (hf'' : ContinuousOn f'' (Icc L U)) :
@@ -121,12 +121,14 @@ theorem IsPricingMeasure.integral_eq_carrMadan (hQ : M.IsPricingMeasure T Q)
       = ∫ K in Ioc L κ, f'' K * M.price Q (europeanPut K T) := by
     rw [integral_integral_swap hput]
     exact integral_congr_ae (.of_forall fun K ↦ by
-      simp only [price_europeanPut_of_numeraire_eq_one hN, integral_const_mul])
+      simp only [price_europeanPut_of_numeraire_exp (r := 0) hN, neg_zero, zero_mul,
+        Real.exp_zero, one_mul, integral_const_mul])
   have hcallp : ∫ x, (∫ K in Ioc κ U, f'' K * max (M.asset () T x - K) 0) ∂Q
       = ∫ K in Ioc κ U, f'' K * M.price Q (europeanCall K T) := by
     rw [integral_integral_swap hcall]
     exact integral_congr_ae (.of_forall fun K ↦ by
-      simp only [price_europeanCall_of_numeraire_eq_one hN, integral_const_mul])
+      simp only [price_europeanCall_of_numeraire_exp (r := 0) hN, neg_zero, zero_mul,
+        Real.exp_zero, one_mul, integral_const_mul])
   -- the spanning identity at each spot, integrated
   have hpt : ∀ᵐ x ∂Q, f (M.asset () T x) = (f κ + f' κ * (M.asset () T x - κ))
       + (∫ K in Ioc L κ, f'' K * max (K - M.asset () T x) 0)

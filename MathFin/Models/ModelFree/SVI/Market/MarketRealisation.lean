@@ -55,7 +55,7 @@ the call price function is convex and satisfies the tail condition. -/
 theorem butterflyFreeFormula_of_isPricingMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω} {p : Params}
     (hp : 0 ≤ p.sigma ∧ 0 ≤ p.b ∧ 0 ≤ 1 - p.rho ^ 2 ∧ ∀ k, 0 < variance p k)
-    (hQ : M.IsPricingMeasure T Q) (hN : ∀ t ω, M.numeraire t ω = 1)
+    (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket 0)
     (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ} (hF : F = M.price Q (.pay T (.obs () T)))
     (hsmile : ∀ k > 0, M.price Q (europeanCall (k * F) T) / F = bsSmile p k) :
     butterflyFreeFormula.eval p = true :=
@@ -71,7 +71,7 @@ normalised call price function (`butterflyFreeFormula_iff_isNormalizedCallPrice`
 converse realises it. -/
 theorem exists_market_of_butterflyFreeFormula {p : Params}
     (h : butterflyFreeFormula.eval p = true) :
-    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧
+    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), M.IsMoneyMarket 0 ∧
       (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧
       M.price Q (.pay 1 (.obs () 1)) = 1 ∧ ∀ k > 0, M.price Q (europeanCall k 1) = bsSmile p k :=
   exists_market_of_isNormalizedCallPrice
@@ -86,7 +86,7 @@ convexity of the smiled call is Durrleman's condition (`bsSmile_convex_iff`). -/
 theorem durrleman_nonneg_of_isPricingMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω} {p : Params} (hs : 0 < p.sigma)
     (hw : ∀ k, 0 < variance p k) (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t ω, M.numeraire t ω = 1) (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ}
+    (hN : M.IsMoneyMarket 0) (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ}
     (hF : F = M.price Q (.pay T (.obs () T)))
     (hsmile : ∀ k > 0, M.price Q (europeanCall (k * F) T) / F = bsSmile p k) (k : ℝ) :
     0 ≤ durrleman p k :=
