@@ -5704,9 +5704,9 @@
     "mf-perpetual-american-put": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "50a252d3d28bea290abb7528146c4da1412075a2161ad63346c4ed2f149b3e3f",
-      "verified_at_commit": "0ea7860"
+      "elapsed_s": 39.7,
+      "input_hash": "2aaaeceeb447211257924c403a17aca9e38387a400dddc0ca2810cfc98098996",
+      "verified_at_commit": "370f8ecf"
     },
     "mf-phi-le-one": {
       "benchmark_file": "black_scholes.json",
