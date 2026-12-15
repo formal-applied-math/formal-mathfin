@@ -758,6 +758,35 @@ eq. 17.8 (its unconditional form is `MathFin.Inflation.JarrowYildirim.jyYoyForwa
 the conditional form is open). The chapter folds two numéraire changes into one kernel; the
 library states the identity per change of numéraire.
 
+### Currency and equity swaps at inception (2026-12-02)
+
+One `full` entry in `benchmarks/interest_rates.json` (`mf-currency-equity-swaps`). The corpus
+goes from 955 to 956 entries: 910 full (from 909), 18 library wrappers, 28 reduced cores.
+
+- **`mf-currency-equity-swaps`** (MathFin/Models/Forwards/CurrencyEquitySwaps.lean): the entry's
+  theorems are `market_currencySwapForwards_price_zero` — in a finite-state market pricing the
+  domestic bond at `zcbFormula r_d 0 (T i)` and the forward claim on the foreign unit at
+  `S · zcbFormula r_f 0 (T i)` at every payment date, the schedule of forwards paying the spot less the
+  covered-interest-parity forward `fxForward S r_d r_f (T i)` is worth zero
+  (`market_covered_interest_parity` at each date, `Contract.value_payFlows` linearity) — and
+  `market_equitySwap_zero_at_reset` (the single-period total-return reset, no finiteness
+  hypothesis). The module also proves the value identity and Hull's two routes: the fixed-for-fixed swap on unit
+  foreign principal and domestic principal at spot is worth
+  `S · B_f − S · B_d` (`currencySwapValue`) and worth zero exactly when the two domestic values
+  agree (`currencySwapValue_eq_zero_iff`, the `zcbFormula` instance
+  `currencySwapValue_zcb_eq_zero_iff`); converting each foreign payment at the parity forward
+  and discounting domestically equals discounting on the foreign curve and converting at spot
+  (`currencySwapForwardRoute_eq_bondRoute`); at par coupons on both curves the swap is worth
+  zero for every spot (`currencySwapValue_par_eq_zero`). Cited:
+  Hull ch. 7 (the forward-rate and bond routes, Examples 7.2 and 7.3),
+  Hull ch. 34 §34.4, Bagaria Def. 7.27. Disclosed out of scope: the value-identity and
+  route-agreement results are algebra on deterministic discount curves (any spot, no
+  state-space assumption), with coupon schedules carrying the principal at `T n`, one daycount
+  and one schedule shared by both legs; the forwards-schedule theorem additionally assumes a
+  finite state space whose market prices each bond at its curve value; the equity result is
+  single-period (one reset) and carries no finiteness or determinism restriction; the
+  cross-currency basis is not modeled. Axioms-clean, `full`.
+
 ### CRR cash-or-nothing call convergence (2026-12-01)
 
 One `full` entry, `mf-crr-bs-digital-convergence` (`MathFin/Models/Binomial/CRRDigital.lean`),
