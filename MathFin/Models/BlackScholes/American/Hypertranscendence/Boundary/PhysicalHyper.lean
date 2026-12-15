@@ -81,7 +81,9 @@ private theorem rescaleJet_inv (ha : 0 < a) (hc : c ≠ 0) (P : MvPolynomial (Op
   refine Eq.trans ?_ (aeval_X_left_apply P)
   congr 2
   funext i
-  rw [map_mul, aeval_X, aeval_C, ← mul_assoc, ← map_mul]
+  rw [map_mul, aeval_X, aeval_C]
+  change C (jetScaleFactor a c i) * (C (jetScaleFactor a⁻¹ c⁻¹ i) * X i) = X i
+  rw [← mul_assoc, ← map_mul]
   suffices jetScaleFactor a c i * jetScaleFactor a⁻¹ c⁻¹ i = 1 by
     rw [this, map_one, one_mul]
   have h : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha.ne'
@@ -98,6 +100,7 @@ private theorem scale_eval (ha : 0 < a) {t : ℝ}
   congr 2
   funext i
   rw [map_mul, aeval_X, aeval_C]
+  change jetScaleFactor a c i * differentialJet f (a * t) i = differentialJet g t i
   cases i with
   | none =>
     simp [jetScaleFactor, differentialJet, Complex.ofReal_mul,
@@ -219,8 +222,8 @@ theorem physical_finite_zeros {K r q σ : ℝ} {n : ℕ}
   have ha := physical_analytic hK hr hq hσ
   have hf : {τ ∈ S | eval (differentialJet (fun x => (v x : ℂ)) τ) P = 0}.Finite := by
     rcases hv with rfl | rfl
-    · exact hp.1.finite_on_compact ha.1 P hP hs hS
-    · exact hp.2.finite_on_compact ha.2 P hP hs hS
+    · exact LocallyHypertranscendental.finite_on_compact hp.1 ha.1 P hP hs hS
+    · exact LocallyHypertranscendental.finite_on_compact hp.2 ha.2 P hP hs hS
   have heq (τ : ℝ) : differentialJet (fun x => (v x : ℂ)) τ = derivativeJet n v τ := by
     funext i
     cases i <;> simp [differentialJet, derivativeJet, real_jet]

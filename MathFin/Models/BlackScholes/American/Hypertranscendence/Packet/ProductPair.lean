@@ -107,7 +107,7 @@ theorem pair_contribution (C : Cuts ρ δ N α β) (D : Separated ρ δ N n χ)
           have h := (Finset.mem_Icc.mp hi₁).1
           omega
         obtain ⟨rfl,rfl⟩ := hs hn
-        simp only [degree, center, value, hi', hj', if_true] at H
+        simp only [degree, center, value, hi', hj', ite_true] at H
         have ho : order i.1 + order j.1 = order n := by
           rw [← he, order, order, order, Nat.cast_add]
           ring
@@ -117,8 +117,8 @@ theorem pair_contribution (C : Cuts ρ δ N α β) (D : Separated ρ δ N n χ)
           rw [← he,pow_add]
           ring
         rw [ho,hx,ha] at H
-        simpa only [contribution,hi',hj',he,and_self,if_true] using H
-      · simp only [contribution,hi',hj',he, and_false, if_false, tile, if_true]
+        simpa only [contribution,hi',hj',he,and_self,ite_true] using H
+      · simp only [contribution,hi',hj',he, and_false, ite_false, tile, ite_true]
         exact separated_limit D C hi₁ hj₁ he
     · simp [contribution,hj']
       simp [value,hj'] at H

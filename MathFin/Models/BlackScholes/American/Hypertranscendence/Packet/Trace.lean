@@ -137,7 +137,7 @@ private theorem trace_angular (hχ : Test s χ) (hw : Continuous w)
   have hca : Continuous (fun x => cauchy volume D w x e) :=
     (hH.comp (show Continuous (fun x : ℝ => (x:ℂ) - e * Complex.I) by fun_prop)).mul hk
   have hec : Continuous (E e) := hE.comp (continuous_const.prodMk continuous_id)
-  have ho : Continuous (osc Y) := by simp_rw [osc_eq_exp]; fun_prop
+  have ho := osc_cont Y
   have hbase :=
     ((ho.mul ht.smooth.continuous).mul (hec.add hca)).integrable_of_hasCompactSupport
     ((ht.compact.mul_left (f := osc Y)).mul_right

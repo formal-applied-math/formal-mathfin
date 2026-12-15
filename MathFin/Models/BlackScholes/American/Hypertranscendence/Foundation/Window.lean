@@ -143,7 +143,7 @@ def jump (h : W.R f a) (hn : 0 < n) (m d : ℕ) : JumpAt m d f a r n where
   tail_zero g hg k := by simp [W.tail n hn g hg k]
   monomial_lim l hl u := by
     have ht := W.time_limit (W.monomial h u) hn l 0
-    simp only [if_true, one_mul] at ht ⊢
+    simp only [ite_true, one_mul] at ht ⊢
     refine ht.congr' (Eventually.of_forall fun k => ?_)
     simp only [LinearMap.smul_apply, smul_eq_mul, jetTerm, pow_zero, one_mul]
     rw [eq_div_iff (pow_ne_zero _ (W.nz k))]

@@ -55,7 +55,7 @@ def rightBoundary (k h t : ℝ) : ℝ :=
   if t = 0 then expiryWall k h else canonicalLogBoundary k h t
 
 theorem rightBoundary_eq {k h t : ℝ} (ht : 0 < t) :
-    rightBoundary k h t = canonicalLogBoundary k h t := if_neg ht.ne'
+    rightBoundary k h t = canonicalLogBoundary k h t := ite_eq_right ht.ne'
 
 theorem wall_exp {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
     Real.exp (expiryWall k h) = k/h := Real.exp_log (div_pos hk (hk.trans hkh))

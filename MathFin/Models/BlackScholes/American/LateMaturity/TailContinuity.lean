@@ -150,7 +150,7 @@ theorem rightBoundary_continuousOn {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
       ((show 0 ≤ a from ha).trans ht.le) (le_of_lt hst))
   · intro u hu
     rcases (show 0 ≤ a from ha).eq_or_lt with he | ht
-    · rw [← he, rightBoundary, if_pos rfl] at hu
+    · rw [← he, rightBoundary, ite_eq_left rfl] at hu
       filter_upwards [self_mem_nhdsWithin] with s hs
       exact (rightBoundary_le_wall hk hkh s hs).trans_lt hu
     have hh := (hk.trans hkh).le

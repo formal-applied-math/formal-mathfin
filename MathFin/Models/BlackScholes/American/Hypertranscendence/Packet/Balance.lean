@@ -127,7 +127,8 @@ theorem moment_int (hk:0<k) (hh:0≤h) (hn:2≤n)
     {e:ℝ} (he:0<e) (y:ℝ) (m:ℕ) :
     Integrable (fun x:ℝ => phase y x * χ x * moment k h D w m (sample e x)) := by
   have hρ := pow_pos (speed_pos hk h) 2
-  have hphase : Continuous (phase y) := by simp_rw [phase_eq_exp]; fun_prop
+  have hphase : Continuous (phase y) :=
+    phase_cont.comp (continuous_const.prodMk continuous_id)
   have hs : Continuous (sample e) := by unfold sample; fun_prop
   have ht : Continuous (fun x:ℝ => phase y x * χ x * moment k h D w m (sample e x)) := by
     apply continuous_iff_continuousAt.mpr

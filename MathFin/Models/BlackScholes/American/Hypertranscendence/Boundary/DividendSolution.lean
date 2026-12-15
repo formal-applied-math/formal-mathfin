@@ -20,6 +20,12 @@ Continuity at expiry is inherited from the continuous contract in the regime `0 
   contract.
 * `normalizedExistence`: the zero-dividend case supplies a canonical witness.
 
+## References
+
+* [R. Martin, *Hypertranscendence of the American put exercise
+  boundary*][MartinAmericanPutHypertranscendence]
+  supplies the boundary analyticity used here.
+
 ## Tags
 
 American put, free boundary, classical solution, MSC 35R35
