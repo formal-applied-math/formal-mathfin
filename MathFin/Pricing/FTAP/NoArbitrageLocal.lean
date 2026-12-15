@@ -26,8 +26,7 @@ sure nonnegative, non-null gain) holds if and only if every one-period market co
   hypothesis gives `V_T = 0`, and then `g ≥ 0` forces `g = 0`.
 
 This is the first half of the multi-period FTAP on a general space; the conditional one-period
-step is `OneAssetDMW.lean` for one asset and the hypothesis of `DalangMortonWillinger.lean` for
-several.
+step is `ConditionalOnePeriod.lean`, and `DalangMortonWillinger.lean` assembles the two.
 
 ## Main definitions
 

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.OneAssetDMW
+public import MathFin.Pricing.FTAP.DalangMortonWillinger
 public import MathFin.Pricing.FTAP.FTAPComplete
 
 /-!
@@ -19,8 +19,8 @@ written without the library's vocabulary: the gain is `MathFin.martingaleTransfo
 martingale measure carries the same four fields. The bridges below say so, and the two theorems are
 then
 
-* `MathFin.OneAsset.noArbitrage_iff_exists_isEMM` (`MathFin/Pricing/FTAP/OneAssetDMW.lean`), the
-  one-asset Dalang–Morton–Willinger theorem;
+* `MathFin.noArbitrage_iff_exists_isEMM` (`MathFin/Pricing/FTAP/DalangMortonWillinger.lean`), the
+  Dalang–Morton–Willinger theorem, here at `F = ℝ`;
 * `MathFin.ftap_two` (`MathFin/Pricing/FTAP/FTAPComplete.lean`), the second fundamental theorem on
   a finite space.
 -/
@@ -87,7 +87,7 @@ theorem noArbitrage_iff_exists_isEMM [IsProbabilityMeasure P]
     (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) :
     NoArbitrage 𝓕 P S T ↔ ∃ Q, IsEMM 𝓕 P S T Q := by
   simpa only [noArbitrage_iff_mathFin, isEMM_iff_mathFin] using
-    MathFin.OneAsset.noArbitrage_iff_exists_isEMM hS
+    MathFin.noArbitrage_iff_exists_isEMM hS
 
 theorem isCompleteMarket_iff_existsUnique_isEMM [Finite Ω] [Nonempty Ω]
     [MeasurableSingletonClass Ω] (hS : StronglyAdapted 𝓕 S) (hP : ∀ ω, 0 < P {ω})

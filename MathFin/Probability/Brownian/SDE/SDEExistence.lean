@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Brownian.Ito.DriftProcessPredictable
+public import MathFin.Probability.Brownian.SDE.VolterraPicard
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
 public import MathFin.Probability.Brownian.Ito.ItoProcessPredictable
 public import Mathlib.Topology.Algebra.Order.Floor
@@ -101,6 +102,7 @@ open scoped NNReal ENNReal
 namespace MathFin
 open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_isStronglyPredictable)
 namespace SDEExistence
+open MathFin.Volterra
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
   ItoIntegralProcessContinuousModification
 
@@ -603,23 +605,9 @@ theorem bandEnergy_picardMap_sub_le (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
   unfold picardRate
   nlinarith [hito, hdrift]
 
-/-- `∫₀ˢ uⁿ du = sⁿ⁺¹/(n+1)` against `timeMeasure` (the Lebesgue measure on `ℝ≥0`). -/
-theorem setIntegral_pow_Ioc_timeMeasure (n : ℕ) (s : ℝ≥0) :
-    ∫ u in Set.Ioc (0 : ℝ≥0) s, (u : ℝ) ^ n ∂timeMeasure = (s : ℝ) ^ (n + 1) / (n + 1) := by
-  have hcongr : ∫ x in (0 : ℝ)..(s : ℝ), ((Real.toNNReal x : ℝ≥0) : ℝ) ^ n
-      = ∫ x in (0 : ℝ)..(s : ℝ), x ^ n :=
-    intervalIntegral.integral_congr fun x hx ↦ by
-      have hx0 : 0 ≤ x := by
-        rcases Set.mem_uIcc.1 hx with h | h
-        · exact h.1
-        · linarith [h.1, h.2, s.coe_nonneg]
-      simp only [Real.coe_toNNReal _ hx0]
-  rw [timeMeasure_Ioc_eq_interval (g := fun u : ℝ≥0 ↦ (u : ℝ) ^ n), hcongr, integral_pow]
-  simp
-
 /-- **Picard iterates decay factorially, band by band.** For `s ≤ T`,
-`‖𝟙_{(0,s]}(Φⁿ X − Φⁿ Y)‖² ≤ (2(T L_b² + L_σ²) s)ⁿ / n! · ‖X − Y‖²`. By induction on the Volterra
-estimate `bandEnergy_picardMap_sub_le`, using `∫₀ˢ uⁿ du = sⁿ⁺¹/(n+1)`. -/
+`‖𝟙_{(0,s]}(Φⁿ X − Φⁿ Y)‖² ≤ (2(T L_b² + L_σ²) s)ⁿ / n! · ‖X − Y‖²`. This is
+`volterra_iterate_le` for the Volterra estimate `bandEnergy_picardMap_sub_le`. -/
 theorem bandEnergy_picardMap_iterate_le (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
@@ -627,35 +615,12 @@ theorem bandEnergy_picardMap_iterate_le (hB : IsPreBrownianReal B μ) (T : ℝ�
     ∀ s : ℝ≥0, s ≤ T →
       bandEnergy T s hBmeas ((picardMap hB T hBmeas hBcont hb hσ η_E)^[n] X
           - (picardMap hB T hBmeas hBcont hb hσ η_E)^[n] Y)
-        ≤ (picardRate T Lb Lσ * (s : ℝ)) ^ n / (n.factorial : ℝ) * ‖X - Y‖ ^ 2 := by
-  induction n with
-  | zero =>
-    intro s _
-    simpa using bandEnergy_le_norm_sq T s hBmeas (X - Y)
-  | succ n ih =>
-    intro s hsT
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-    refine (bandEnergy_picardMap_sub_le hB T hBmeas hBcont hb hσ η_E _ _ hsT).trans ?_
-    have hK : 0 ≤ picardRate T Lb Lσ := picardRate_nonneg T Lb Lσ
-    have hf : (n.factorial : ℝ) ≠ 0 := by positivity
-    have hmono : ∫ u in Set.Ioc (0 : ℝ≥0) s, bandEnergy T u hBmeas
-          ((picardMap hB T hBmeas hBcont hb hσ η_E)^[n] X
-            - (picardMap hB T hBmeas hBcont hb hσ η_E)^[n] Y) ∂timeMeasure
-        ≤ ∫ u in Set.Ioc (0 : ℝ≥0) s,
-            (picardRate T Lb Lσ ^ n / (n.factorial : ℝ) * ‖X - Y‖ ^ 2) * (u : ℝ) ^ n
-              ∂timeMeasure := by
-      refine setIntegral_mono_on (integrable_bandEnergy T hBmeas _ s) ?_ measurableSet_Ioc
-        fun u hu ↦ ?_
-      · exact ((continuous_const.mul (NNReal.continuous_coe.pow n)).integrableOn_Icc).mono_set
-          Set.Ioc_subset_Icc_self
-      · calc _ ≤ (picardRate T Lb Lσ * (u : ℝ)) ^ n / (n.factorial : ℝ) * ‖X - Y‖ ^ 2 :=
-              ih u (hu.2.trans hsT)
-          _ = _ := by rw [mul_pow]; ring
-    rw [integral_const_mul, setIntegral_pow_Ioc_timeMeasure] at hmono
-    refine (mul_le_mul_of_nonneg_left hmono hK).trans_eq ?_
-    rw [Nat.factorial_succ]
-    push_cast
-    first | (field_simp; done) | (field_simp; ring)
+        ≤ (picardRate T Lb Lσ * (s : ℝ)) ^ n / (n.factorial : ℝ) * ‖X - Y‖ ^ 2 :=
+  volterra_iterate_le (picardMap hB T hBmeas hBcont hb hσ η_E) (bandEnergy T · hBmeas) T
+    (picardRate T Lb Lσ) (picardRate_nonneg T Lb Lσ)
+    (fun s z _ ↦ bandEnergy_le_norm_sq T s hBmeas z)
+    (fun z s ↦ integrable_bandEnergy T hBmeas z s)
+    (fun X Y s hsT ↦ bandEnergy_picardMap_sub_le hB T hBmeas hBcont hb hσ η_E X Y hsT) X Y n
 
 /-- **Picard iterates contract in `E`, factorially.**
 `‖Φⁿ X − Φⁿ Y‖² ≤ (2(T L_b² + L_σ²) T)ⁿ / n! · ‖X − Y‖²` for every horizon `T`. -/
@@ -679,23 +644,12 @@ theorem picardMap_exists_unique_fixedPoint_any_horizon (hB : IsPreBrownianReal B
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
     (η_E : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    ∃! X, picardMap hB T hBmeas hBcont hb hσ η_E X = X := by
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, (picardRate T Lb Lσ * (T : ℝ)) ^ n / (n.factorial : ℝ) < 1 / 4 :=
-    ((FloorSemiring.tendsto_pow_div_factorial_atTop (picardRate T Lb Lσ * (T : ℝ))).eventually
-      (gt_mem_nhds (by norm_num))).exists
-  let K : ℝ≥0 := ⟨1 / 2, by norm_num⟩
-  have hK : (K : ℝ) = 1 / 2 := rfl
-  have hc : ContractingWith K (picardMap hB T hBmeas hBcont hb hσ η_E)^[n] := by
-    refine ⟨by rw [← NNReal.coe_lt_coe, hK]; norm_num, LipschitzWith.of_dist_le_mul fun X Y ↦ ?_⟩
-    rw [dist_eq_norm, dist_eq_norm, hK]
-    have h2 : ‖(picardMap hB T hBmeas hBcont hb hσ η_E)^[n] X
-          - (picardMap hB T hBmeas hBcont hb hσ η_E)^[n] Y‖ ^ 2 ≤ (1 / 2 * ‖X - Y‖) ^ 2 :=
-      (picardMap_iterate_norm_sq_le hB T hBmeas hBcont hb hσ η_E X Y n).trans
-        (calc _ ≤ 1 / 4 * ‖X - Y‖ ^ 2 := mul_le_mul_of_nonneg_right hn.le (sq_nonneg _)
-          _ = _ := by ring)
-    exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 h2
-  exact ⟨hc.fixedPoint _, hc.isFixedPt_fixedPoint_iterate,
-    fun Y hY ↦ hc.fixedPoint_unique (Function.IsFixedPt.iterate hY n)⟩
+    ∃! X, picardMap hB T hBmeas hBcont hb hσ η_E X = X :=
+  existsUnique_fixedPoint_of_volterra (picardMap hB T hBmeas hBcont hb hσ η_E)
+    (bandEnergy T · hBmeas) T (picardRate T Lb Lσ) (picardRate_nonneg T Lb Lσ)
+    (fun s z _ ↦ bandEnergy_le_norm_sq T s hBmeas z) (fun z ↦ (norm_sq_eq_bandEnergy T hBmeas z).le)
+    (fun z s ↦ integrable_bandEnergy T hBmeas z s)
+    (fun X Y s hsT ↦ bandEnergy_picardMap_sub_le hB T hBmeas hBcont hb hσ η_E X Y hsT)
 
 end SDEExistence
 end MathFin

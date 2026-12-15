@@ -19,11 +19,6 @@
 #                       proved lists none and has a frontier node with its key as `area`.
 # [[family]] key, title, blurb, hue (a tree colour token), modules (prefixes, longest wins)
 # [[joint]]  a theorem whose statement involves two limbs: limbs, node (blueprint label), title
-# [[tower]]  a deep module tree the program tree draws as ONE node, labelled with its module
-#            count (an American-put tower of 174 modules must not be 174 leaves):
-#            key, title, modules (prefixes), optional summit (the member whose statement the
-#            tower shows; else the member of best hop). Its height is the best hop among its
-#            members.
 # [[standalone]]  a cluster that legitimately has no chain to the trunk (a law functional, an
 #            algebraic certificate, a deterministic mechanism, a convex programme): modules
 #            (prefixes), reason (one sentence: why it needs no link), socket (the market-side
@@ -125,7 +120,7 @@ landmarks = [
 key = "probability/analysis"
 title = "Analysis and convexity"
 blurb = "separation and convex duality, isometries, bisection, the inequalities the limbs share"
-modules = ["MathFin.Probability.Analysis", "MathFin.Pricing.Duality"]
+modules = ["MathFin.Probability.Analysis", "MathFin.Probability.Fourier", "MathFin.Pricing.Duality"]
 subjects = ["MSC 90C25", "MSC 60E15"]
 landmarks = ["MathFin.exists_separating_of_not_mem_cone"]
 
@@ -151,14 +146,16 @@ title = "Positions and markets"
 blurb = "payoffs and contracts, the market and its numéraire, strategies and their gains, value under a measure, and the fundamental theorems: no arbitrage is the existence of an equivalent martingale measure"
 modules = [
   "MathFin.Contracts", "MathFin.Pricing.Market", "MathFin.Pricing.Numeraire",
-  "MathFin.Pricing.Value", "MathFin.Pricing.OneDateMarket",
+  "MathFin.Pricing.Value", "MathFin.Pricing.OneDateMarket", "MathFin.Pricing.StockPriceModel",
+  "MathFin.Pricing.RevealedMarket",
+  "MathFin.Pricing.RevealedMarketNotIntegrable",
   "MathFin.Pricing.EquivMartingaleMeasure", "MathFin.Pricing.FTAP", "MathFin.Pricing.NoArbitrageCore",
   "MathFin.Pricing.ContinuousMarket", "MathFin.Pricing.DiscreteMarket",
 ]
 subjects = ["MSC 91G15", "MSC 91G20", "JEL G10"]
 landmarks = [
   "MathFin.Market", "MathFin.Market.IsPricingMeasure", "MathFin.Contracts.Contract",
-  "MathFin.Contracts.Contract.value", "MathFin.changeOfNumeraire",
+  "MathFin.Contracts.HasCashflows.value", "MathFin.changeOfNumeraire",
   "MathFin.IsEMM", "MathFin.ftap_discrete", "MathFin.ftap_two",
   "MathFin.Market.noArbitrage_iff_exists_isPricingMeasure",
   "MathFin.ContinuousMarket.isEMM_noArbitrageSimple",
@@ -175,11 +172,12 @@ blurb = "what a position is worth: arbitrage pricing, replication, superhedging,
 [[cell]]
 key = "valuation/general"
 title = "Arbitrage pricing"
-blurb = "what no arbitrage fixes: state prices and the pricing kernel, replication and completeness, superhedging duality, parity, the American price"
+blurb = "what no arbitrage fixes: state prices and the pricing kernel, replication and completeness, superhedging duality, parity, the American price, and conditional valuation from a cum-dividend gains martingale"
 modules = ["MathFin.Pricing", "MathFin.Risk.Superhedging"]
 subjects = ["MSC 91G20", "JEL G12", "JEL G13"]
 landmarks = [
   "MathFin.superhedgingPrice_isLUB",
+  "MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral",
   "MathFin.Contracts.value_europeanCall_sub_put_of_martingale",
 ]
 
@@ -249,11 +247,15 @@ title = "The smile"
 blurb = "call prices across strikes and their static no-arbitrage: Roper's theorem, implied volatility, SVI"
 modules = [
   "MathFin.Models.ModelFree.SVI", "MathFin.Models.ModelFree.CallPriceFunction",
+  "MathFin.Models.ModelFree.Knots",
   "MathFin.Models.ModelFree.CallPriceInterpolation", "MathFin.Models.ModelFree.CubicSplineSmile",
   "MathFin.Models.ModelFree.MarketCallPrice", "MathFin.Models.ModelFree.RoperConverse",
   "MathFin.Models.ModelFree.BreedenLitzenberger", "MathFin.Models.ModelFree.CalendarArbitrage",
   "MathFin.Markets.FxSmileQuotes", "MathFin.Models.BlackScholes.ImpliedVolatility",
-  "MathFin.Models.BlackScholes.BisectionIV",
+  "MathFin.Models.BlackScholes.BisectionIV", "MathFin.Models.BlackScholes.LargeStrikeBounds",
+  "MathFin.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike",
+  "MathFin.Models.ModelFree.LargeStrike.MarketImpliedVol",
+  "MathFin.Models.ModelFree.LargeStrike.PiterbargConjecture",
 ]
 subjects = ["MSC 91G20", "JEL G13"]
 landmarks = [
@@ -348,8 +350,8 @@ blurb = "mean–variance, the efficient frontier, risk parity, Black–Litterman
 modules = ["MathFin.Choice.Portfolio", "MathFin.Choice.Performance.BetSizeSigmoid"]
 subjects = ["MSC 91G10", "JEL G11"]
 landmarks = [
-  "MathFin.portfolioVarN_le_of_lagrangian_FOC",
-  "MathFin.isTangentPortfolioN_and_portfolioVarN_le",
+  "MathFin.variance_le_of_lagrangian_FOC",
+  "MathFin.isTangentPortfolioN_covariance_and_variance_le",
   "MathFin.isRiskParity_of_uniform_log_barrier_FOC", "MathFin.kkt_sufficient",
 ]
 
@@ -363,7 +365,7 @@ modules = [
   "MathFin.Choice.Portfolio.ArbitragePricingTheory",
 ]
 subjects = ["JEL G12", "JEL D53"]
-landmarks = ["MathFin.CAPM_from_market_equilibrium"]
+landmarks = ["MathFin.capm_from_market_equilibrium_covariance"]
 
 [[cell]]
 key = "choice/dynamic"
@@ -585,16 +587,3 @@ title = "Superhedging duality"
 limbs = ["valuation", "risk"]
 node = "thm:esscher-premium-is-price"
 title = "The Esscher premium is a price"
-
-# ───────────────────────────── towers ─────────────────────────────
-
-[[tower]]
-key = "american-put"
-title = "American put"
-modules = ["MathFin.Models.BlackScholes.American"]
-summit = "thm:bs-american-market"
-
-[[tower]]
-key = "svi"
-title = "SVI"
-modules = ["MathFin.Models.ModelFree.SVI"]

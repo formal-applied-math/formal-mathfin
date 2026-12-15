@@ -41,12 +41,16 @@ measures.
   superhedging price of a one-period finite-state market as the supremum of prices over its
   martingale probability vectors.
 
-Not proved: the superhedging duality over strictly positive pricing measures, in several periods,
-or on a general space. The
-fundamental theorems are proved on a finite space, and for one asset on a general space; the
-several-asset Dalang–Morton–Willinger theorem assumes a conditional one-period theorem. The dual
-of choice (marginal utility as a state-price density) is stated for a two-outcome bet and open
-for a finite state space.
+The finite-horizon Dalang–Morton–Willinger theorem
+`noArbitrage_iff_exists_isEMM` covers finite-dimensional prices on a general probability
+space. The conditional one-period selection supplies densities, which the proof pastes backward.
+The DCF theorem `DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies that result to
+one asset's discounted cum-dividend gains. The measure then feeds the conditional valuation
+with continuation at the cutoff.
+
+Superhedging duality here concerns the one-period finite-state setting. The dual of choice
+(marginal utility as a state-price density) is stated for a two-outcome bet and open for a
+finite state space.
 
 ## II. Itô calculus
 
@@ -118,7 +122,7 @@ the Esscher transform, a change of measure by an exponential density.
 * Mortality and credit are the same object: `survivalFunction_eq_hazardSurvival`
   (`Insurance/SurvivalUnification.lean`); the Cox default time `coxDefaultTime` for a deterministic
   intensity (`Models/Credit/Cox.lean`).
-* The tilt: `gaussianReal_withDensity_esscher` (`Models/BlackScholes/GaussianGirsanov.lean`), and
+* The tilt: `gaussianReal_withDensity_exp` (`Probability/Laws/Esscher.lean`), and
   `esscherPremium_eq_price` (`Insurance/EsscherPremium.lean`), the Esscher premium as a price
   under the tilted measure. That theorem is the joint of valuation and risk for premium
   principles.

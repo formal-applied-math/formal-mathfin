@@ -42,10 +42,11 @@ This file is the bounded case: `σ`, `τ`, `b`, `c` and the partials of `f` boun
 time `T`, the stochastic integrals taken against `M^σ`, `M^τ`. The formula without a bound on `f`
 is `ito_formula_adapted_two_factor_local` (`ItoFormulaTwoFactorLocal`), and the formula with
 unbounded coefficients, as an identity of processes at every `t ≤ T`, is
-`ito_formula_adapted_two_factor_process` (`ItoFormulaTwoFactorUnbounded`). Two *independent*
-Brownian motions are not covered (neither this library nor BrownianMotion at the pinned version
-defines a multi-dimensional Brownian motion); `d⟨X, Y⟩ = σ τ dt` here holds because both martingale
-parts are integrals against the same `B`.
+`ito_formula_adapted_two_factor_process` (`ItoFormulaTwoFactorUnbounded`). `d⟨X, Y⟩ = σ τ dt` here
+holds because both martingale parts are integrals against the same `B`. Processes driven by several
+independent Brownian motions on one filtration are the family case,
+`MathFin.FilteredIto.CommonIto.ito_formula` (bounded derivatives) and `ito_formula_localised`
+(`C²` test functions, stopped at an exit time); there the covariation is `∑ⱼ bⁱʲ bᵏʲ`.
 
 ## Main definitions
 

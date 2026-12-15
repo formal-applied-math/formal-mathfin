@@ -108,6 +108,24 @@ def test_tower_folders_import_in_their_declared_order() -> None:
         + "\n  ".join(f"{m} -> {i}" for m, i in back)
 
 
+def test_file_chains_derive_from_the_import_graph() -> None:
+    mods = _modules()
+    graph = layers.import_graph()
+    for folder, caption in layers.STAGE_CAPTIONS.items():
+        assert caption and not caption.isspace(), folder
+        assert any(folder.startswith(r + ".") for r in layers.FOLDER_ORDERS), folder
+        stems = {m.removeprefix(folder + ".") for m in mods if m.startswith(folder + ".")}
+        assert stems, folder
+        assert not any("." in s for s in stems), folder
+        chain = layers.file_chain(graph, folder)
+        assert len(chain) == len(stems) and set(chain) == stems, folder
+        position = {f"{folder}.{stem}": i for i, stem in enumerate(chain)}
+        for module, i in position.items():
+            for dependency in graph[module]:
+                if dependency in position:
+                    assert position[dependency] < i, (module, dependency)
+
+
 def test_every_module_is_connected() -> None:
     mods = _modules()
     importers = _importers(mods)

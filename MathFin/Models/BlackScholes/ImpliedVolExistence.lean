@@ -250,12 +250,12 @@ theorem tendsto_bsV_sigma_zero {S K r : ℝ} (hS : 0 < S) (hK : 0 < K) {T : ℝ}
 
 /-- **The call price sits strictly above the discounted intrinsic value**: for `K, S, T > 0`
 and `σ > 0`, `(S − K·e^{−rT})⁺ < bsV K r σ S T`. The price is strictly increasing in `σ`
-(`bsV_strictMonoOn_sigma`) and tends to `(S − K·e^{−rT})⁺` as `σ → 0⁺`
+(`strictMonoOn_bsV_sigma`) and tends to `(S − K·e^{−rT})⁺` as `σ → 0⁺`
 (`tendsto_bsV_sigma_zero`), so it exceeds its value at `σ/2`, which is at least the limit. -/
 theorem bsV_gt_intrinsic {K r T S σ : ℝ} (hK : 0 < K) (hT : 0 < T) (hS : 0 < S)
     (hσ : 0 < σ) :
     max (S - K * Real.exp (-(r * T))) 0 < bsV K r σ S T := by
-  have hm := bsV_strictMonoOn_sigma (K := K) (r := r) hK hT hS
+  have hm := strictMonoOn_bsV_sigma (K := K) (r := r) hK hT hS
   have h1 : bsV K r (σ / 2) S T < bsV K r σ S T :=
     hm (Set.mem_Ioi.2 (half_pos hσ)) (Set.mem_Ioi.2 hσ) (half_lt_self hσ)
   have h2 : max (S - K * Real.exp (-(r * T))) 0 ≤ bsV K r (σ / 2) S T :=
@@ -365,7 +365,7 @@ theorem impliedVol_eq_zero_iff_not_mem_Ioo {K r T S C : ℝ} (hK : 0 < K) (hT : 
 /-- **Bisection on the Black–Scholes price at a threshold**: for `S, K, T > 0`, if some
 `σ` with `σ_lo < σ ≤ σ_hi` is the threshold of the price against `C` on the bracket
 (`bsV K r x S T < C ↔ x < σ` on `[σ_lo, σ_hi]` — via
-`bsV_strictMonoOn_sigma`, in particular when the prices at the bracket ends
+`strictMonoOn_bsV_sigma`, in particular when the prices at the bracket ends
 straddle `C`), then the bisection estimates converge to `σ` and `σ` prices
 the option: `bsV K r σ S T = C`. Specializes `bisect_threshold_root` to
 `bsV_continuousOn_sigma`. -/

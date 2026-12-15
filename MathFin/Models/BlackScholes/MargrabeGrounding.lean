@@ -35,11 +35,16 @@ The two terminal prices are Black–Scholes terminals, `Sⁱ_T = bsTerminal Sⁱ
   driver `W − c` (`margrabe_bsCallHyp_of_gaussian`), and the `S²`-scaled ratio call under `Q`
   is the Margrabe price (`margrabe_price_of_gaussian`).
 
-**Scope.** `Q` is the Esscher tilt of `P` along the normalized spread; that it is the
-`S²`-numéraire measure is not proved. The price-level statement is proved directly under `P`
-instead: `margrabe_exchange_price` shows `𝔼_P[e^{−rT}max(S¹_T − S²_T, 0)] = margrabePrice`, by
-splitting `W₂` into its regression on `W` and an independent residual (uncorrelated linear
-images of a Gaussian pair are independent, `HasGaussianLaw.indepFun_of_covariance_eq_zero`).
+**Scope.** `Q` is the Esscher tilt of `P` along the normalized spread `W` only. It is not the
+`S²`-numéraire measure: that measure has density `e^{σ₂√T·W₂ − σ₂²T/2}`, and writing
+`W₂ = κW + V` with `V` independent of `W` (as in the proof of `margrabe_exchange_price`) it
+tilts along `V` as well as along `W`. The two agree on `σ(W)` and differ in general on
+`σ(W₁, W₂)`. The price-level statement is proved directly under `P`
+(`margrabe_exchange_price`: `𝔼_P[e^{−rT}max(S¹_T − S²_T, 0)] = margrabePrice`, splitting `W₂`
+into its regression on `W` and the independent residual, uncorrelated linear images of a
+Gaussian pair being independent, `HasGaussianLaw.indepFun_of_covariance_eq_zero`) and under the
+`S²`-numéraire measure `numeraireMeasure P e^{rT} S² 1 S²₀` itself
+(`margrabe_exchange_price_numeraire`, from `exchangeOption_numeraire_price`).
 
 ## Main results
 
@@ -52,12 +57,17 @@ images of a Gaussian pair are independent, `HasGaussianLaw.indepFun_of_covarianc
 * `margrabe_price_of_gaussian` — `S²₀·𝔼_Q[max(S¹_T/S²_T − 1, 0)] = margrabePrice`.
 * `margrabe_exchange_price` — Margrabe's formula is the discounted expected exchange payoff
   under the model measure `P`.
+* `margrabe_exchange_price_numeraire` — Margrabe's formula under the `S²`-numéraire measure:
+  `S²₀·𝔼^{Q^(S²)}[max(S¹_T/S²_T − 1, 0)] = margrabePrice`, with `Q^(S²)` an equivalent
+  probability measure.
 * `integral_betterOfTwo` — the better-of-two payoff `max(S¹_T, S²_T)` is worth
   `S²₀ + margrabePrice`.
 
 ## References
 
-* [W. Margrabe, *The value of an option to exchange one asset for another*][Margrabe1978]
+* [H. Geman, N. El Karoui and J. C. Rochet, *Changes of numéraire, changes of probability measure
+  and option pricing*][GemanElKarouiRochet1995]
+* [W. Margrabe,*The value of an option to exchange one asset for another*][Margrabe1978]
 * [R. M. Stulz, *Options on the minimum or the maximum of two risky assets: analysis and
   applications*][Stulz1982]
 
@@ -174,7 +184,8 @@ standard-normal drivers `(W₁, W₂)` with covariance `ρ`, take the normalized
 `Q = P.withDensity(e^{cW − c²/2})` is a probability measure, the driver `Z = W − c` satisfies
 `BSCallHyp Q (S¹₀/S²₀) 1 0 σ_eff T Z`, and `Z` drives the *actual* ratio of the two
 Black–Scholes terminals: `S¹_T/S²_T = bsTerminal (S¹₀/S²₀) 0 σ_eff T Z` pointwise
-(`bsTerminal_div_bsTerminal`). `Q` is not shown to be the `S²`-numéraire measure. -/
+(`bsTerminal_div_bsTerminal`). `Q` is not the `S²`-numéraire measure: it tilts along the spread
+driver only (module docstring, **Scope**). -/
 theorem margrabe_bsCallHyp_of_gaussian
     {W₁ W₂ : Ω → ℝ} {σ₁ σ₂ ρ σeff S1 S2 r T c : ℝ}
     (hjoint : HasGaussianLaw (fun ω ↦ (W₁ ω, W₂ ω)) P)
@@ -204,8 +215,9 @@ theorem margrabe_bsCallHyp_of_gaussian
 `Q` and shift `c` of `margrabe_bsCallHyp_of_gaussian`, the `S²₀`-scaled call on the actual
 ratio of the two Black–Scholes terminals, struck at `1`, has value
 `S²₀·𝔼_Q[max(S¹_T/S²_T − 1, 0)] = margrabePrice S¹₀ S²₀ σ_eff T`
-(`margrabe_price_via_call`). `Q` is not shown to be the `S²`-numéraire measure; the
-expected exchange payoff under `P` is `margrabe_exchange_price`. -/
+(`margrabe_price_via_call`). `Q` is not the `S²`-numéraire measure (module docstring,
+**Scope**); the expected exchange payoff under `P` is `margrabe_exchange_price`, and under the
+`S²`-numéraire measure `margrabe_exchange_price_numeraire`. -/
 theorem margrabe_price_of_gaussian
     {W₁ W₂ : Ω → ℝ} {σ₁ σ₂ ρ σeff S1 S2 r T c : ℝ}
     (hjoint : HasGaussianLaw (fun ω ↦ (W₁ ω, W₂ ω)) P)
@@ -371,6 +383,51 @@ theorem margrabe_exchange_price
     _ = margrabePrice S1 S2 σeff T := by
         rw [hfV, hgW, one_mul]
         exact margrabe_price_via_call hS2 hbs
+
+/-- **Margrabe's formula under the `S²`-numéraire measure.** In the model of
+`margrabe_exchange_price`, let `Q^(S²) = numeraireMeasure P e^{rT} S²_T 1 S²₀` be the measure of
+the second asset as numéraire against the bank account `e^{rT}`, with density
+`dQ^(S²)/dP = S²_T/(S²₀e^{rT})` (`S²_T = bsTerminal S²₀ r σ₂ T W₂`). It is an equivalent
+probability measure (the discounted `S²_T` has mean `S²₀`), and the actual ratio call has value
+
+  `S²₀ · 𝔼^{Q^(S²)}[max(S¹_T/S²_T − 1, 0)] = margrabePrice S¹₀ S²₀ σ_eff T`.
+
+By `exchangeOption_numeraire_price` the left side is `𝔼_P[e^{−rT}max(S¹_T − S²_T, 0)]`, which
+is `margrabe_exchange_price`. Unlike `margrabe_price_of_gaussian`, the measure is the numéraire
+measure itself, not an Esscher tilt along the spread. -/
+theorem margrabe_exchange_price_numeraire
+    {W₁ W₂ : Ω → ℝ} {σ₁ σ₂ ρ σeff S1 S2 r T : ℝ}
+    (hjoint : HasGaussianLaw (fun ω ↦ (W₁ ω, W₂ ω)) P)
+    (hW₁meas : Measurable W₁) (hW₂meas : Measurable W₂)
+    (hW₁ : HasLaw W₁ (gaussianReal 0 1) P) (hW₂ : HasLaw W₂ (gaussianReal 0 1) P)
+    (hcov : cov[W₁, W₂; P] = ρ)
+    (hS1 : 0 < S1) (hS2 : 0 < S2) (hσeff : 0 < σeff) (hT : 0 < T)
+    (hσeff_sq : σeff ^ 2 = σ₁ ^ 2 + σ₂ ^ 2 - 2 * ρ * σ₁ * σ₂) :
+    IsEquivProbMeasure P (numeraireMeasure P (fun _ ↦ Real.exp (r * T))
+        (fun ω ↦ bsTerminal S2 r σ₂ T (W₂ ω)) 1 S2) ∧
+      S2 * ∫ ω, max (bsTerminal S1 r σ₁ T (W₁ ω) / bsTerminal S2 r σ₂ T (W₂ ω) - 1) 0
+          ∂(numeraireMeasure P (fun _ ↦ Real.exp (r * T))
+            (fun ω ↦ bsTerminal S2 r σ₂ T (W₂ ω)) 1 S2)
+        = margrabePrice S1 S2 σeff T := by
+  have hNTmeas : Measurable fun ω ↦ bsTerminal S2 r σ₂ T (W₂ ω) := by
+    unfold bsTerminal
+    fun_prop
+  have hNTpos (ω : Ω) : 0 < bsTerminal S2 r σ₂ T (W₂ ω) := mul_pos hS2 (Real.exp_pos _)
+  have hBTpos (_ : Ω) : 0 < Real.exp (r * T) := Real.exp_pos _
+  have hdisc (f : Ω → ℝ) : ∫ ω, f ω / Real.exp (r * T) ∂P = ∫ ω, Real.exp (-(r * T)) * f ω ∂P :=
+    integral_congr_ae (ae_of_all _ fun ω ↦ by simp only [Real.exp_neg, inv_mul_eq_div])
+  refine ⟨numeraireMeasure_isEquivProbMeasure (BT := fun _ ↦ Real.exp (r * T))
+    (NT := fun ω ↦ bsTerminal S2 r σ₂ T (W₂ ω)) hNTpos hBTpos one_pos hS2
+    ((integrable_bsTerminal hW₂ _ _ _ _).div_const _) ?_, ?_⟩
+  · show ∫ ω, bsTerminal S2 r σ₂ T (W₂ ω) / Real.exp (r * T) ∂P = S2 / 1
+    rw [hdisc (fun ω ↦ bsTerminal S2 r σ₂ T (W₂ ω)), div_one]
+    simpa only [neg_mul] using integral_discounted_bsTerminal hW₂ S2 r σ₂ hT.le
+  · refine (exchangeOption_numeraire_price P (fun ω ↦ bsTerminal S1 r σ₁ T (W₁ ω))
+      (fun ω ↦ bsTerminal S2 r σ₂ T (W₂ ω)) (fun _ ↦ Real.exp (r * T)) S2 1 hNTmeas
+      measurable_const hNTpos hBTpos zero_le_one hS2).trans ?_
+    rw [one_mul, hdisc fun ω ↦
+      max (bsTerminal S1 r σ₁ T (W₁ ω) - bsTerminal S2 r σ₂ T (W₂ ω)) 0]
+    exact margrabe_exchange_price hjoint hW₁meas hW₂meas hW₁ hW₂ hcov hS1 hS2 hσeff hT hσeff_sq
 
 /-- **The better-of-two option in the two-GBM model**: with the model of
 `margrabe_exchange_price` and `σ₂ > 0`,
