@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Pavel Gusev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Pavel Gusev, Raphael Coelho
+Authors: Pavel Gusev, Raphael Coelho, Yang Ye
 -/
 module
 
@@ -156,12 +156,11 @@ theorem IsPricingMeasure.existsUnique_impliedVol (hQ : M.IsPricingMeasure T Q)
       bsV K r σ (M.price Q (.pay T (.obs () T))) T = M.price Q (europeanCall K T) := by
   have := hQ.isProb
   have hint : Integrable (M.asset () T) Q := hQ.integrable_asset_of_numeraire_exp hN
-  have hcall : Integrable (fun ω ↦ max (M.asset () T ω - K) 0) Q :=
-    (hint.sub (integrable_const K)).pos_part
   have hput : Integrable (fun ω ↦ max (K - M.asset () T ω) 0) Q :=
     ((integrable_const K).sub hint).pos_part
   -- the call and the put are worth something
-  have hC0 : 0 < ∫ ω, max (M.asset () T ω - K) 0 ∂Q := (integral_call_pos_iff hcall).2 hhi
+  have hC0 : 0 < ∫ ω, max (M.asset () T ω - K) 0 ∂Q :=
+    (integral_call_pos_iff (M.measurable_asset () T).aemeasurable hint).2 hhi
   have hP0 : 0 < ∫ ω, max (K - M.asset () T ω) 0 ∂Q := (integral_put_pos_iff hput).2 hlo
   -- put–call parity for the payoffs
   have hpar : ∫ ω, max (M.asset () T ω - K) 0 ∂Q - ∫ ω, max (K - M.asset () T ω) 0 ∂Q

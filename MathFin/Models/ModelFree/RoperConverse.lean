@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -259,7 +259,7 @@ theorem lintegral_call_of_tail {μ : Measure ℝ}
     ∫⁻ x, ENNReal.ofReal (max (x - K) 0) ∂μ = ENNReal.ofReal (C K) := by
   rw [← lintegral_Ioi_measure_Ioi,
     setLIntegral_congr_fun measurableSet_Ioi fun u (hu : u ∈ Ioi K) ↦ htail u (hK.trans hu),
-    ← lintegral_Ioi_add_left (fun u ↦ ENNReal.ofReal (-derivWithin C (Ioi u) u)) K]
+    ← lintegral_Ioi_comp_add_left (fun u ↦ ENNReal.ofReal (-derivWithin C (Ioi u) u)) K]
   obtain ⟨hint, hval⟩ := hC.integral_neg_rightDeriv hK
   have hnn : 0 ≤ᵐ[volume.restrict (Ioi (0 : ℝ))]
       fun t ↦ -derivWithin C (Ioi (K + t)) (K + t) :=

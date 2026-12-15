@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Pavel Gusev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Pavel Gusev
+Authors: Pavel Gusev, Yang Ye
 -/
 module
 
@@ -724,8 +724,10 @@ theorem price_europeanCall_revealed_prod_pos {Ω' : Type*} [MeasurableSpace Ω']
     exact mul_ne_zero hK ht
   rw [price_europeanCall_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩]
   refine mul_pos (Real.exp_pos _) ((integral_call_pos_iff
-    ((((isPricingMeasure_revealed_prod μ ν hX hint hg r t).integrable_asset_of_numeraire_exp
-      ⟨fun _ _ ↦ rfl⟩).sub (integrable_const K)).pos_part)).2
+    ((revealed (μ.prod ν) (D := fun ω ↦ X ω.1) (θ := fun ω ↦ g ω.2) (hX.comp measurable_fst)
+      (hg.comp measurable_snd) (∫ x, X x ∂μ) r).measurable_asset () t).aemeasurable
+    ((isPricingMeasure_revealed_prod μ ν hX hint hg r t).integrable_asset_of_numeraire_exp
+      ⟨fun _ _ ↦ rfl⟩)).2
     (measure_pos_of_superset (fun ω hω ↦ ?_) hpos).ne')
   rw [Set.mem_ofPred_eq, asset_revealed_of_le (ω := ω) hω.2]
   exact hω.1
@@ -777,7 +779,8 @@ theorem exists_isStockPriceModel_map_asset_eq (ρ : Measure ℝ) [IsProbabilityM
     hint.pos_part.const_mul _
   have hx₀ : 0 < ∫ x, Real.exp (-(r * T)) * max x 0 ∂ρ := by
     rw [integral_const_mul]
-    exact mul_pos (Real.exp_pos _) ((integral_max_zero_pos_iff hint.pos_part).2 (hsupp 0))
+    exact mul_pos (Real.exp_pos _)
+      ((integral_max_zero_pos_iff measurable_id.aemeasurable hint).2 (hsupp 0))
   ⟨_, _, _,
     ⟨⟨fun _ _ ↦ rfl⟩,
       isPricingMeasure_revealed_prod ρ volume[|Set.Ioc 0 (T : ℝ)] hXm hXint hgm r,
