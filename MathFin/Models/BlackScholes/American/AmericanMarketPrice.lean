@@ -162,7 +162,7 @@ theorem americanPrice_market_europeanPutPayoff_eq_canonicalPrice
       (market μ hWmeas S_0 m r σ).americanPrice (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
           (europeanPutPayoff K) T =
         K * canonicalPrice (normalizedRate r σ) (normalizedRate 0 σ) (Real.log (S_0 / K))
-          (σ ^ 2 / 2 * (T : ℝ)) :=
+          ((σ ^ 2 / 2 * (T : ℝ)).toNNReal) :=
   ⟨isPricingMeasure_constGirsanovMeasure hW hWmeas hσ.ne' hTH, by
     rw [americanPrice_market_europeanPutPayoff hWmeas hW hpaths hσ.ne' hTH hK.le hr hS,
       brownianAmericanPut_normalization hK hr hσ hS T]⟩
