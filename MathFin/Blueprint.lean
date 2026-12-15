@@ -1329,7 +1329,7 @@ attribute [blueprint "thm:dcf-gains-emm"
 
 attribute [blueprint "thm:dcf-valuation"
   (title := "Finite-horizon discounted cash-flow valuation")
-  (uses := ["def:cost-of-capital", "thm:dcf-finite-continuation", "thm:dcf-ftap-continuation"])
+  (uses := ["def:cost-of-capital", "thm:dcf-finite-continuation"])
   (statement := /-- Under the subjective probability measure, deterministic nonzero gross costs of capital,
   the integrability and adaptedness assumptions, and a zero terminal ex-payment value,
   the date-$t$ value is the sum of discounted conditional expected payments. The risk-neutral
@@ -1338,7 +1338,7 @@ attribute [blueprint "thm:dcf-valuation"
 
 attribute [blueprint "thm:gordon-growth-transversality"
   (title := "Gordon–Shapiro valuation and transversality")
-  (uses := ["thm:dcf-valuation", "thm:dcf-finite-continuation"])
+  (uses := ["thm:dcf-finite-continuation"])
   (statement := /-- Under the subjective pricing recursion with constant cost of capital $b$ and constant
   conditional expected cash-flow growth $a$, where $a < b$, $1+a$ is nonnegative and
   $1+b$ is positive, the value equals $CF_t(1+a)/(b-a)$ exactly when the conditional
@@ -1347,7 +1347,7 @@ attribute [blueprint "thm:gordon-growth-transversality"
 
 attribute [blueprint "thm:valuation-equivalence"
   (title := "Termwise equivalence of subjective and risk-neutral valuation")
-  (uses := ["thm:dcf-valuation", "thm:gordon-growth-transversality", "thm:dcf-gains-emm"])
+  (uses := ["thm:gordon-growth-transversality"])
   (statement := /-- For equivalent measures and the two one-period pricing equations, subjective
   constant-growth assumptions and conditional transversality imply equality of the
   discounted conditional expected payment under the two measures at each future date.

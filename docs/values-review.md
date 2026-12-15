@@ -138,7 +138,8 @@ constant-cost counterexample through the library. This integration uses the exis
 Dalang–Morton–Willinger theorem and separates finite-horizon measure existence from
 conditional continuation and transversality. The blueprint now names cost of capital,
 finite DCF valuation, Gordon–Shapiro under transversality, and termwise valuation
-agreement. The bridge also covers a known and integrable payment at date zero.
+agreement. The bridge also covers a known and integrable payment at date zero. The
+blueprint links follow the proof through the shared finite continuation theorem.
 
 | Lenses | Work to carry forward |
 | --- | --- |
