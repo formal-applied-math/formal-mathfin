@@ -150,9 +150,9 @@
         "formalization_scope": "Full formal proof of the two statements in the snippet: the dividend-adjusted forward at the assumed state-price constraints (as in forward_price_from_no_arbitrage), and the dividends' present value as the deterministic-market price of the fixedFlows schedule at the money-market numeraire e^{rt}, under a probability measure. Dividends are deterministic and known. The financial reading places the dividend times in [0, T] (0 <= t i <= T); no statement carries it as a hypothesis. The escrowed model, the ex-date strike map and the module's other results live in MathFin/Models/BlackScholes/DiscreteDividends.lean beside this entry; no vanilla option price under the piecewise-lognormal discrete-dividend model (the stock jumping down by the dividend at each ex-date) is defined and no closed form is claimed for it (Healy 2021). Axioms-clean.",
         "provenance": {
           "source": "mathfin",
-          "upstream": "MathFin/Models/BlackScholes/DiscreteDividends.lean; the strike map composes the contracts' static-equivalence parities",
-          "model": "ZCode/GLM-5.3",
-          "note": "The formalization was substantially AI-assisted (2026-12). The three headline identities follow Hull's derivations (the book's eq. (5.2); the slide deck's ch. 15 slide 31 escrowed substitution and ch. 21 slide 16 binomial reading); the strike map composes the library's static-equivalence parities."
+          "upstream": "MathFin/Models/BlackScholes/DiscreteDividends.lean",
+          "note": "The formalization was substantially AI-assisted (2026-12). The three headline identities follow Hull's derivations (the book's eq. (5.2); the slide deck's ch. 15 slide 31 escrowed substitution and ch. 21 slide 16 binomial reading); the strike map composes the library's static-equivalence parities.",
+          "model": "ZCode/GLM-5.3"
         }
       }
     },
