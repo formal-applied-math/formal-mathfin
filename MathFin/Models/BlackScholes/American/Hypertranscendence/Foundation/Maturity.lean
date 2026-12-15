@@ -125,13 +125,6 @@ theorem stock_gap_eq (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     ← Complex.ofReal_exp, Real.exp_sub, he, Real.exp_log hs, Complex.ofReal_div, mul_sub, mul_one,
     mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr hs.ne')]
 
-private theorem exp_quadratic (hx : 0 ≤ x) :
-    1 + x + x^2/4 ≤ Real.exp x := by
-  have hsq := pow_le_pow_left₀ (show 0 ≤ x/2+1 by linarith)
-    (Real.add_one_le_exp (x/2)) 2
-  rw [sq (Real.exp _), ← Real.exp_add, add_halves] at hsq
-  nlinarith
-
 theorem tail_gap (hm : 0 < m) (hd : Real.exp d = m/(1+m)) (hx : d ≤ x) :
     Real.exp d * (x-d)^2 / 4 ≤ stationaryPutTail m d x - (1-Real.exp x) := by
   have hs : (1 - Real.exp d) * m = Real.exp d := by
@@ -142,7 +135,9 @@ theorem tail_gap (hm : 0 < m) (hd : Real.exp d = m/(1+m)) (hx : d ≤ x) :
     rw [hd]
     exact sub_nonneg.mpr ((div_le_iff₀ (by positivity)).mpr (by linarith))
   have h₁ := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (-m*(x-d))) hs'
-  have h₂ := mul_le_mul_of_nonneg_left (exp_quadratic (sub_nonneg.mpr hx)) (Real.exp_pos d).le
+  have hexp : 1 + (x - d) + (x - d)^2 / 4 ≤ Real.exp (x - d) := by
+    nlinarith [Real.quadratic_le_exp_of_nonneg (sub_nonneg.mpr hx), sq_nonneg (x - d)]
+  have h₂ := mul_le_mul_of_nonneg_left hexp (Real.exp_pos d).le
   rw [← Real.exp_add, add_sub_cancel] at h₂
   unfold stationaryPutTail
   linarith only [h₁,h₂,congrArg (fun y => y*(x-d)) hs]

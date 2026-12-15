@@ -54,7 +54,7 @@ variable {E : Type*} [Field E] [CharZero E]
 
 /-- An element of the base that becomes a square over independent
 indeterminates was already a square over the base. -/
-private theorem rational_square {ι : Type*} {x : ι → E}
+theorem isSquare_of_mem_adjoin_independent {ι : Type*} {x : ι → E}
     (hx : AlgebraicIndependent ℚ x) (a : ℚ) {z : E}
     (hz : z ∈ adjoin ℚ (Set.range x)) (hz2 : z ^ 2 = algebraMap ℚ E a) :
     IsSquare a := by
@@ -82,7 +82,8 @@ private theorem rational_square {ι : Type*} {x : ι → E}
   rw [div_pow]
   exact ((div_eq_iff (pow_ne_zero _ hu)).mpr hu').symm
 
-private theorem linear_form {F : IntermediateField ℚ E} {p : ℕ}
+/-- Every element of the simple extension by a square root of a negative integer is linear in it. -/
+theorem exists_eq_add_mul_of_sq_eq_neg_prime {F : IntermediateField ℚ E} {p : ℕ}
     {x y : E} (hx : x ^ 2 = -(p : E)) (hy : y ∈ F⟮x⟯) :
     ∃ a ∈ F, ∃ b ∈ F, y = a + b * x := by
   have hAlg : IsAlgebraic F x := by
@@ -111,19 +112,19 @@ private theorem linear_form {F : IntermediateField ℚ E} {p : ℕ}
 
 /-- Two prime roots in the same quadratic field over a purely
 transcendental extension of the rationals have the same prime. -/
-private theorem prime_eq_of_mem {ι : Type*} {t : ι → E} (ht : AlgebraicIndependent ℚ t)
-    {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {x y : E}
+theorem eq_of_negative_prime_roots_mem_same_extension {ι : Type*} {t : ι → E}
+    (ht : AlgebraicIndependent ℚ t) {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {x y : E}
     (hx : x ^ 2 = -(p : E)) (hy : y ^ 2 = -(q : E))
     (hmem : y ∈ (adjoin ℚ (Set.range t))⟮x⟯) : p = q := by
   let F := adjoin ℚ (Set.range t)
-  obtain ⟨a, ha, b, hb, heq⟩ := linear_form hx hmem
+  obtain ⟨a, ha, b, hb, heq⟩ := exists_eq_add_mul_of_sq_eq_neg_prime hx hmem
   by_cases h : a = 0
   · have hxy : x * y ∈ F := by
       have eq : x * y = b * (-(p : E)) := by rw [heq, h, ← hx]; ring
       rw [eq]
       exact mul_mem hb (neg_mem (IntermediateField.natCast_mem F p))
     have hsq : IsSquare (↑(p * q) : ℚ) := by
-      refine rational_square ht _ hxy ?_
+      refine isSquare_of_mem_adjoin_independent ht _ hxy ?_
       rw [mul_pow, hx, hy, neg_mul_neg]
       simp
     obtain ⟨u, hu⟩ := (Rat.isSquare_natCast_iff.mp hsq).exists_sq
@@ -145,11 +146,13 @@ private theorem prime_eq_of_mem {ι : Type*} {t : ι → E} (ht : AlgebraicIndep
         (add_mem (neg_mem (IntermediateField.natCast_mem F q)) (pow_mem ha _))
         (mul_mem (pow_mem hb _) (neg_mem (IntermediateField.natCast_mem F p))))
         (mul_mem (by norm_cast; exact IntermediateField.natCast_mem F 2) ha)
-    have hn : IsSquare (-(q : ℚ)) := rational_square ht _ hmem' (by simpa using hy)
+    have hn : IsSquare (-(q : ℚ)) :=
+      isSquare_of_mem_adjoin_independent ht _ hmem' (by simpa using hy)
     have hpos : 0 < (q : ℚ) := by exact_mod_cast hq.pos
     exact ((not_le_of_gt (neg_neg_of_pos hpos)) hn.nonneg).elim
 
-private theorem finite_prime_roots [Algebra.EssFiniteType ℚ E] :
+/-- Only finitely many negative primes have a square root in a finitely generated field over ℚ. -/
+theorem finite_primes_with_negative_square_root [Algebra.EssFiniteType ℚ E] :
     {p : ℕ | p.Prime ∧ ∃ z : E, z ^ 2 = -(p : E)}.Finite := by
   classical
   obtain ⟨s, hs⟩ := exists_isTranscendenceBasis ℚ E
@@ -171,7 +174,8 @@ private theorem finite_prime_roots [Algebra.EssFiniteType ℚ E] :
     change F⟮z p⟯ = F⟮z q⟯ at h
     rw [h]
     exact mem_adjoin_simple_self F _
-  exact Subtype.ext (prime_eq_of_mem hs.1 p.property.1 q.property.1 (heq p) (heq q) hx)
+  exact Subtype.ext (eq_of_negative_prime_roots_mem_same_extension hs.1 p.property.1 q.property.1
+    (heq p) (heq q) hx)
 
 /-- For a finite `S ⊆ ℂ`, the field `ℚ(S)` omits both roots of `X² + p` for every
 sufficiently large prime `p`. -/
@@ -180,7 +184,7 @@ theorem eventually_fresh_neg_prime (S : Finset ℂ) :
       z ∉ IntermediateField.adjoin ℚ (S : Set ℂ) := by
   let K := adjoin ℚ (S : Set ℂ)
   letI : Algebra.EssFiniteType ℚ K := IntermediateField.essFiniteType_iff.mpr ⟨S, rfl⟩
-  obtain ⟨M, hM⟩ := (finite_prime_roots (E := K)).bddAbove
+  obtain ⟨M, hM⟩ := (finite_primes_with_negative_square_root (E := K)).bddAbove
   refine ⟨M + 1, ?_⟩
   intro p hp hNp z hz hmem
   have heq : (⟨z, hmem⟩ : K) ^ 2 = -(p : K) := by

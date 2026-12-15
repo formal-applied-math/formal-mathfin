@@ -134,15 +134,6 @@ private theorem remainder_regular (j : ℕ) {D : ℂ → ℂ} (hd : AnalyticAt �
     have hs := remainder_deriv (show 0 < n by unfold n; omega) hd
     exact ⟨_, hs, fun _ hy => hy.hasFDerivAt⟩
 
-private theorem factor_once {A : ℂ → ℂ} (hA : AnalyticAt ℂ A 0) :
-    ∃ D : ℂ → ℂ, AnalyticAt ℂ D 0 ∧ ∀ w : ℂ, A w = A 0 + w * D w := by
-  obtain ⟨p,hp⟩ := hA
-  refine ⟨dslope A 0, ⟨p.fslope,hp.has_fpower_series_dslope_fslope⟩, ?_⟩
-  intro w
-  have he := sub_smul_dslope A 0 w
-  rw [sub_zero, smul_eq_mul] at he
-  rw [he, add_sub_cancel]
-
 /-- After removing the linear and cubic powers of the principal square root, with linear
 coefficient `A'(0)`, the imaginary-axis trace of an analytic germ `A` is `C²` at the real
 frequency `0`. -/
@@ -150,6 +141,14 @@ theorem edge_root_cancel {A : ℂ → ℂ} (hA : AnalyticAt ℂ A 0) :
     ∃ b c : ℂ, b = deriv A 0 ∧
       ContDiffAt ℝ 2 (fun y : ℝ => A (Complex.sqrt (edgeFreq y)) -
         b * Complex.sqrt (edgeFreq y) - c * Complex.sqrt (edgeFreq y)^3) 0 := by
+  have factor_once {A : ℂ → ℂ} (hA : AnalyticAt ℂ A 0) :
+      ∃ D : ℂ → ℂ, AnalyticAt ℂ D 0 ∧ ∀ w : ℂ, A w = A 0 + w * D w := by
+    obtain ⟨p,hp⟩ := hA
+    refine ⟨dslope A 0, ⟨p.fslope,hp.has_fpower_series_dslope_fslope⟩, ?_⟩
+    intro w
+    have he := sub_smul_dslope A 0 w
+    rw [sub_zero, smul_eq_mul] at he
+    rw [he, add_sub_cancel]
   obtain ⟨B,hB,h₁⟩ := factor_once hA
   obtain ⟨C,hC,h₂⟩ := factor_once hB
   obtain ⟨D,hD,h₃⟩ := factor_once hC

@@ -53,7 +53,8 @@ noncomputable section
 /-- The weight `(1 + max y 0) ^ p`, equal to `1` on the negative ray. -/
 def rayWeight (p y : ℝ) : ℝ := (1 + max y 0) ^ p
 
-private theorem weight_pos (p y : ℝ) : 0 < rayWeight p y := by
+/-- The translated power envelope is strictly positive. -/
+theorem rayWeight_pos (p y : ℝ) : 0 < rayWeight p y := by
   unfold rayWeight
   exact Real.rpow_pos_of_pos (by linarith [le_max_right y (0 : ℝ)]) _
 
@@ -69,14 +70,13 @@ private theorem weight_shift {p : ℝ} (hp : 0 ≤ p) (y u : ℝ) :
     max_le (by linarith [le_max_left u (0:ℝ), le_max_left (y-u) (0:ℝ)]) (by linarith)
   nlinarith [mul_nonneg hu hz]
 
-private theorem shift_atTop (u : ℝ) : Tendsto (fun y : ℝ => y-u) atTop atTop := by
-  simpa only [sub_eq_add_neg, id_eq] using tendsto_atTop_add_const_right atTop (-u)
-    (tendsto_id : Tendsto (fun y : ℝ => y) atTop atTop)
-
 /-- For fixed `u`, `rayWeight p y / rayWeight p (y - u) → 1` as `y → ∞`. -/
 theorem rayWeight_ratio (p u : ℝ) :
     Tendsto (fun y : ℝ => rayWeight p y / rayWeight p (y-u)) atTop (𝓝 1) := by
-  have h := (tendsto_atTop_add_const_left atTop 1 (shift_atTop u)).inv_tendsto_atTop
+  have hshift : Tendsto (fun y : ℝ => y - u) atTop atTop := by
+    simpa only [sub_eq_add_neg, id_eq] using tendsto_atTop_add_const_right atTop (-u)
+      (tendsto_id : Tendsto (fun y : ℝ => y) atTop atTop)
+  have h := (tendsto_atTop_add_const_left atTop 1 hshift).inv_tendsto_atTop
   have hh := ((h.const_mul u).const_add 1)
   rw [mul_zero,add_zero] at hh
   have he := hh.rpow_const (p := p) (Or.inl one_ne_zero)
@@ -105,20 +105,23 @@ theorem window_limit {p M : ℝ} {f g : ℝ → ℂ} {a : ℂ}
       atTop (𝓝 ((∫ u, g u) * a)) := by
   let H := fun y u : ℝ => (rayWeight p y : ℂ) * (g u * f (y-u))
   have hlim (u : ℝ) : Tendsto (fun y => H y u) atTop (𝓝 (g u * a)) := by
-    have h := (((rayWeight_ratio p u).ofReal.mul (hl.comp (shift_atTop u))).const_mul (g u))
+    have hshift : Tendsto (fun y : ℝ => y - u) atTop atTop := by
+      simpa only [sub_eq_add_neg, id_eq] using tendsto_atTop_add_const_right atTop (-u)
+        (tendsto_id : Tendsto (fun y : ℝ => y) atTop atTop)
+    have h := (((rayWeight_ratio p u).ofReal.mul (hl.comp hshift)).const_mul (g u))
     rw [Complex.ofReal_one, one_mul] at h
     refine h.congr' (Eventually.of_forall fun y => ?_)
-    have hn : (rayWeight p (y-u) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (weight_pos _ _).ne'
+    have hn : (rayWeight p (y-u) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (rayWeight_pos _ _).ne'
     simp only [H, Function.comp_apply, Complex.ofReal_div]
     field_simp
   have hbound (y u : ℝ) : ‖H y u‖ ≤ rayWeight p u * ‖g u‖ * M := by
-    simp only [H, norm_mul, Complex.norm_real, Real.norm_of_nonneg (weight_pos _ _).le]
+    simp only [H, norm_mul, Complex.norm_real, Real.norm_of_nonneg (rayWeight_pos _ _).le]
     calc
       _ ≤ (rayWeight p u * rayWeight p (y-u)) * (‖g u‖ * ‖f (y-u)‖) :=
         mul_le_mul_of_nonneg_right (weight_shift hp y u) (by positivity)
       _ = (rayWeight p u * ‖g u‖) * (rayWeight p (y-u) * ‖f (y-u)‖) := by ring
       _ ≤ _ :=
-        mul_le_mul_of_nonneg_left (hb _) (mul_nonneg (weight_pos _ _).le (norm_nonneg _))
+        mul_le_mul_of_nonneg_left (hb _) (mul_nonneg (rayWeight_pos _ _).le (norm_nonneg _))
   have hm (y : ℝ) : AEStronglyMeasurable (H y) volume := by
     unfold H
     exact (measurable_const.mul
@@ -149,8 +152,8 @@ theorem window_product_limit {p q M N : ℝ} {f g χ : ℝ → ℂ} {a b : ℂ}
     ring
   · intro y
     rw [he, norm_mul, mul_mul_mul_comm]
-    exact mul_le_mul (hb y) (hd y) (mul_nonneg (weight_pos _ _).le (norm_nonneg _))
-      ((mul_nonneg (weight_pos _ _).le (norm_nonneg _)).trans (hb y))
+    exact mul_le_mul (hb y) (hd y) (mul_nonneg (rayWeight_pos _ _).le (norm_nonneg _))
+      ((mul_nonneg (rayWeight_pos _ _).le (norm_nonneg _)).trans (hb y))
 
 end
 end MathFin.BlackScholes.AmericanPut.Hyper

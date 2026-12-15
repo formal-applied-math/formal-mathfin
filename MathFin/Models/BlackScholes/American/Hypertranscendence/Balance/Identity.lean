@@ -11,7 +11,7 @@ public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Sp
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Flux
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Endpoints
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.RealMaster
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.YanKernel
+public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.YanKernel
 
 /-!
 # The real boundary transform, derived from the stopped value

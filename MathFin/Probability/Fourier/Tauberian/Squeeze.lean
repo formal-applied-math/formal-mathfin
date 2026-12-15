@@ -41,7 +41,8 @@ noncomputable section
 
 variable {f : ℝ → ℝ} {ρ C L : ℝ}
 
-private theorem edge_average_order {g h K : ℝ → ℝ} {s : Set ℝ} {a : ℝ}
+/-- A local comparison of bounded functions controls their averages against a localized kernel. -/
+theorem integral_mul_le_of_locally_le_of_small_tail {g h K : ℝ → ℝ} {s : Set ℝ} {a : ℝ}
     (hg : Measurable g) (hh : Measurable h)
     (hgb : ∀ u, g u ∈ Icc 0 C) (hhb : ∀ u, h u ∈ Icc 0 C)
     (hs : MeasurableSet s) (ha : 0 < a) (hnear : ∀ u ∈ s, g u ≤ h u + a*C)
@@ -69,9 +70,6 @@ private theorem edge_average_order {g h K : ℝ → ℝ} {s : Set ℝ} {a : ℝ}
     integral_indicator hs.compl, h1] at hbound
   linarith only [hbound, mul_le_mul_of_nonneg_left htail.le hC]
 
-private theorem edge_weight_pos (x : ℝ) : 0 < edgeWeight x :=
-  Real.rpow_pos_of_pos (add_pos_of_pos_of_nonneg one_pos (le_max_right _ _)) _
-
 private theorem edge_weight_mono : Monotone edgeWeight := by
   intro x y h
   exact Real.rpow_le_rpow (add_nonneg zero_le_one (le_max_right _ _))
@@ -92,13 +90,13 @@ private theorem weighted_signal_bound (hp : ∀ t, 0 < t → 0 ≤ f t)
     (hb : ∀ t, edgeWeight t * ‖edgeSignal ρ f t‖ ≤ C) (t : ℝ) :
     weightedSignal ρ f t ∈ Icc 0 C := by
   constructor
-  · apply mul_nonneg (edge_weight_pos t).le
+  · apply mul_nonneg (edgeWeight_pos t).le
     by_cases ht : 0 < t
     · simp only [edgeSignal,ite_eq_left ht,Complex.ofReal_re]
       exact mul_nonneg (Real.exp_pos _).le (hp _ ht)
     · simp only [edgeSignal,ite_eq_right ht,Complex.zero_re,le_refl]
   · exact (mul_le_mul_of_nonneg_left
-      ((le_abs_self _).trans (Complex.abs_re_le_norm _)) (edge_weight_pos t).le).trans (hb t)
+      ((le_abs_self _).trans (Complex.abs_re_le_norm _)) (edgeWeight_pos t).le).trans (hb t)
 
 /-- For every sufficiently large endpoint y, control every forward rise
 over an interval of length d ending at y. -/
@@ -123,7 +121,7 @@ private theorem weighted_signal_rise (hr : 0 < ρ) (hf : AntitoneOn f (Ioi 0))
   have hx0 := (sub_pos.mpr hy).trans_le hx.1
   have he : edgeWeight y * Real.exp (ρ*d) ≤ (1+a) * edgeWeight x := by
     refine le_trans ?_ (mul_le_mul_of_nonneg_left (edge_weight_mono hx.1) (by positivity))
-    apply (div_le_iff₀ (edge_weight_pos (y-d))).mp
+    apply (div_le_iff₀ (edgeWeight_pos (y-d))).mp
     rw [mul_div_right_comm]
     exact le_of_lt hr'
   have hm : Real.exp (ρ*y) ≤ Real.exp (ρ*d) * Real.exp (ρ*x) := by
@@ -135,9 +133,9 @@ private theorem weighted_signal_rise (hr : 0 < ρ) (hf : AntitoneOn f (Ioi 0))
       _ ≤ edgeWeight y * (Real.exp (ρ*y) * f x) :=
         mul_le_mul_of_nonneg_left
           (mul_le_mul_of_nonneg_left (hf hx0 hy0 hx.2) (Real.exp_pos _).le)
-          (edge_weight_pos y).le
+          (edgeWeight_pos y).le
       _ ≤ edgeWeight y * (Real.exp (ρ*d) * Real.exp (ρ*x) * f x) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hm (hp x hx0)) (edge_weight_pos y).le
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hm (hp x hx0)) (edgeWeight_pos y).le
       _ = (edgeWeight y * Real.exp (ρ*d)) * (Real.exp (ρ*x) * f x) := by ring
       _ ≤ ((1+a) * edgeWeight x) * (Real.exp (ρ*x) * f x) :=
         mul_le_mul_of_nonneg_right he (mul_nonneg (Real.exp_pos _).le (hp x hx0))
@@ -182,9 +180,11 @@ theorem edge_squeeze (hr : 0 < ρ) (hf : AntitoneOn f (Set.Ioi 0)) (hm : Measura
   have hfuture (u : ℝ) (hu : u ∈ Ioo (-d) 0) : F (t-u) ≤ F t + a*C := by
     have hle : t ≤ t-u := by linarith [hu.2]
     exact hN _ (ht.trans hle) _ ⟨by linarith [hu.1],hle⟩
-  have hleft := edge_average_order (g := fun _ => F t) measurable_const hmeas
+  have hleft := integral_mul_le_of_locally_le_of_small_tail (g := fun _ => F t)
+    measurable_const hmeas
     (fun _ => hbound t) (fun u => hbound (t-u)) measurableSet_Ioo hap hpast hP hiP hP1 htP
-  have hright := edge_average_order (h := fun _ => F t) hmeas measurable_const
+  have hright := integral_mul_le_of_locally_le_of_small_tail (h := fun _ => F t)
+    hmeas measurable_const
     (fun u => hbound (t-u)) (fun _ => hbound t) measurableSet_Ioo hap hfuture hQ hiQ hQ1 htQ
   rw [integral_const_mul,hP1,mul_one] at hleft
   rw [integral_const_mul,hQ1,mul_one] at hright

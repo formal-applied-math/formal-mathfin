@@ -8,6 +8,7 @@ module
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Lower
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Limits
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.PickContinuation
+public import MathFin.Probability.Analysis.ComplexSqrt
 
 /-!
 # The lower trace through the first square-root edge
@@ -80,58 +81,21 @@ private theorem start_sheet (hk : 0 < k) (hh : 0 ≤ h) {z : ℂ}
   · rw [recover_rate]
     exact hb.2
 
-private theorem root_lower_cont (r : ℝ) {e x : ℝ} (he : 0 ≤ e) :
-    ContinuousWithinAt
-      (fun p : ℝ × ℝ => Complex.sqrt ((r:ℂ) - ((p.2:ℂ) - p.1 * Complex.I)))
-      (Ici 0 ×ˢ univ) (e,x) := by
-  let W := fun p : ℝ × ℝ => (r:ℂ) - ((p.2:ℂ) - p.1 * Complex.I)
-  let F := fun p => (Real.sqrt ((‖W p‖ + (W p).re)/2) : ℂ) +
-    (Real.sqrt ((‖W p‖ - (W p).re)/2) : ℂ) * Complex.I
-  have hW : Continuous W := by unfold W; fun_prop
-  have hF : Continuous F := by unfold F; fun_prop
-  refine hF.continuousWithinAt.congr_of_eventuallyEq_of_mem ?_ ⟨he, mem_univ _⟩
-  filter_upwards [self_mem_nhdsWithin] with p hp
-  have him : 0 ≤ (W p).im := by simpa [W] using (show 0 ≤ p.1 from hp.1)
-  change Complex.sqrt (W p) = F p
-  rw [Complex.sqrt_eq_real_add_ite, ite_eq_left him, one_mul]
-
 theorem start_cont (hk : 0 < k) (hh : 0 ≤ h) {e x : ℝ} (he : 0 ≤ e)
     (hx : x ∈ spectralBand (speed k h ^ 2) 1) :
     ContinuousWithinAt (fun p : ℝ × ℝ => start k h ((p.2:ℂ) - p.1 * Complex.I))
       (Ici 0 ×ˢ univ) (e,x) := by
   have hs := start_sheet hk hh (z := (x:ℂ) - e*Complex.I) (by simpa using hx)
-  have hc := root_lower_cont (speed k h ^ 2) (x := x) he
+  have hc := continuousWithinAt_sqrt_sub_affine (speed k h ^ 2) (x := x) he
   rw [Complex.ofReal_pow] at hc
   exact ContinuousAt.comp_continuousWithinAt (f := fun p : ℝ × ℝ =>
     Complex.sqrt ((speed k h:ℂ)^2 - ((p.2:ℂ) - p.1 * Complex.I))) hs.continuousAt hc
-
-private theorem root_real_smooth {r x : ℝ} (hne : x ≠ r) :
-    ContDiffAt ℝ ∞ (fun t : ℝ => Complex.sqrt ((r:ℂ) - t)) x := by
-  have ho : ContDiff ℝ ∞ (fun t : ℝ => (t:ℂ)) := Complex.ofRealCLM.contDiff
-  rcases hne.lt_or_gt with h | h
-  · have hs : ContDiffAt ℝ ∞ (fun t : ℝ => Real.sqrt (r-t)) x :=
-      (contDiffAt_const.sub contDiffAt_id).sqrt (sub_ne_zero.mpr h.ne')
-    apply (ho.contDiffAt.comp x hs).congr_of_eventuallyEq
-    filter_upwards [gt_mem_nhds h] with t ht
-    rw [← Complex.ofReal_sub, Complex.sqrt_of_nonneg
-      (by exact_mod_cast (show 0 ≤ r-t from sub_nonneg.mpr (le_of_lt ht))), Complex.ofReal_re]
-    rfl
-  · have hs : ContDiffAt ℝ ∞ (fun t : ℝ => Real.sqrt (t-r)) x :=
-      (contDiffAt_id.sub contDiffAt_const).sqrt (sub_ne_zero.mpr h.ne')
-    have hc : ContDiffAt ℝ ∞ (fun t : ℝ => Complex.I * Real.sqrt (t-r)) x :=
-      contDiffAt_const.mul (ho.contDiffAt.comp x hs)
-    apply hc.congr_of_eventuallyEq
-    filter_upwards [lt_mem_nhds h] with t ht
-    have hpos : 0 ≤ ((t-r:ℝ):ℂ) := by
-      exact_mod_cast (show 0 ≤ t-r from sub_nonneg.mpr (le_of_lt ht))
-    rw [← Complex.ofReal_sub, ← neg_sub, Complex.ofReal_neg, Complex.sqrt_neg_of_nonneg hpos,
-      Complex.sqrt_of_nonneg hpos, Complex.ofReal_re]
 
 theorem start_smooth (hk : 0 < k) (hh : 0 ≤ h) {x : ℝ}
     (hx : x ∈ spectralBand (speed k h ^ 2) 1) (hne : x ≠ speed k h ^ 2) :
     ContDiffAt ℝ ∞ (fun t : ℝ => start k h t) x := by
   have hs := start_sheet hk hh (z := (x:ℂ)) hx
-  have hc := root_real_smooth hne
+  have hc := contDiffAt_sqrt_real_sub hne
   rw [Complex.ofReal_pow] at hc
   exact ContDiffAt.comp (f := fun t : ℝ => Complex.sqrt ((speed k h:ℂ)^2 - t)) x
     (hs.contDiffAt.restrict_scalars ℝ) hc

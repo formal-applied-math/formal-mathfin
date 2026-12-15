@@ -150,21 +150,20 @@ theorem physical_hypertranscendence {K r q σ : ℝ}
     rw [physicalStock,physical_stock_normalization hK hr hq hσ ht,Complex.ofReal_mul]
     rfl
 
-private theorem analytic_scale (hf : AnalyticOnNhd ℝ f (Ioi 0))
-    (ha : 0 < a) (he : ∀ t, 0 < t → g t = c*f (a*t)) :
-    AnalyticOnNhd ℝ g (Ioi 0) := by
-  intro t ht
-  have hx : AnalyticAt ℝ (fun t => a*t) t := analyticAt_const.mul analyticAt_id
-  have hu := (hf _ (mul_pos ha ht)).comp (f := fun t => a*t) hx
-  apply ((analyticAt_const (v:=c)).mul hu).congr
-  filter_upwards [lt_mem_nhds (show 0<t from ht)] with x h using (he x h).symm
-
 /-- For `K > 0`, `r > 0`, `q ≥ 0`, `σ > 0`, both `log (B / K)` and `B` are real analytic on
 `(0, ∞)`. -/
 theorem physical_analytic {K r q σ : ℝ}
     (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q) (hσ : 0 < σ) :
     AnalyticOnNhd ℝ (fun τ => (physicalLog K r q σ τ : ℂ)) (Ioi 0) ∧
       AnalyticOnNhd ℝ (fun τ => (physicalStock K r q σ τ : ℂ)) (Ioi 0) := by
+  have analytic_scale (hf : AnalyticOnNhd ℝ f (Ioi 0))
+      (ha : 0 < a) (he : ∀ t, 0 < t → g t = c*f (a*t)) :
+      AnalyticOnNhd ℝ g (Ioi 0) := by
+    intro t ht
+    have hx : AnalyticAt ℝ (fun t => a*t) t := analyticAt_const.mul analyticAt_id
+    have hu := (hf _ (mul_pos ha ht)).comp (f := fun t => a*t) hx
+    apply ((analyticAt_const (v:=c)).mul hu).congr
+    filter_upwards [lt_mem_nhds (show 0<t from ht)] with x h using (he x h).symm
   have hk : 0 < normalizedRate r σ := by unfold normalizedRate; positivity
   have hh : 0 ≤ normalizedRate q σ := by unfold normalizedRate; positivity
   have ha : 0 < σ^2/2 := by positivity
@@ -178,19 +177,6 @@ theorem physical_analytic {K r q σ : ℝ}
     intro t ht
     rw [physicalStock,physical_stock_normalization hK hr hq hσ ht,Complex.ofReal_mul]
     rfl
-
-private theorem real_jet (i : ℕ) (v : ℝ → ℝ) (t : ℝ) :
-    iteratedDeriv i (fun t => (v t:ℂ)) t = Complex.ofReal (iteratedDeriv i v t) := by
-  induction i generalizing t with
-  | zero => rfl
-  | succ i ih =>
-    rw [iteratedDeriv_succ,iteratedDeriv_succ,funext ih]
-    by_cases hh : DifferentiableAt ℝ (iteratedDeriv i v) t
-    · exact hh.hasDerivAt.ofReal_comp.deriv
-    · have hn : ¬DifferentiableAt ℝ (fun t => Complex.ofReal (iteratedDeriv i v t)) t :=
-        fun hd => hh ((Complex.differentiable_re _).comp t hd)
-      rw [deriv_zero_of_not_differentiableAt hn,deriv_zero_of_not_differentiableAt hh,
-        Complex.ofReal_zero]
 
 /-- A differential polynomial of an analytic, locally hypertranscendental function
 has finitely many zeros on each compact subset of positive times. -/
@@ -226,7 +212,7 @@ theorem physical_finite_zeros {K r q σ : ℝ} {n : ℕ}
     · exact LocallyHypertranscendental.finite_on_compact hp.2 ha.2 P hP hs hS
   have heq (τ : ℝ) : differentialJet (fun x => (v x : ℂ)) τ = derivativeJet n v τ := by
     funext i
-    cases i <;> simp [differentialJet, derivativeJet, real_jet]
+    cases i <;> simp [differentialJet, derivativeJet, iteratedDeriv_ofReal]
   simpa only [heq] using hf
 end
 end MathFin.BlackScholes.AmericanPut.Hyper

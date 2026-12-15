@@ -6,9 +6,9 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Lower
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.TraceBounds
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.StockRep
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Product
+public import MathFin.Probability.Fourier.SpectralPackets.TraceBounds
+public import MathFin.Probability.Fourier.SpectralPackets.StockRep
+public import MathFin.Probability.Fourier.SpectralPackets.Product
 
 /-!
 # Transfer of the local balance to Fourier coefficients

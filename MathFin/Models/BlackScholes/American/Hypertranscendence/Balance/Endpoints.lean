@@ -6,6 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Data
+public import MathFin.Probability.Analysis.WeightedIntervalIntegral
 
 /-!
 # Endpoints of the exponentially weighted premium
@@ -47,15 +48,6 @@ private theorem weighted_premium_continuous (hk : 0 < k) (h l t : ℝ) :
     (continuous_id.prodMk (continuous_const (y := t)))
   exact (Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul hp
 
-private theorem weighted_exp_integral {c : ℝ} (hc : 0 < c) (a b : ℝ) :
-    (∫ x in a..b, Real.exp (-c*x)) = (Real.exp (-c*a) - Real.exp (-c*b)) / c := by
-  have hd (x : ℝ) : HasDerivAt (fun y => -Real.exp (-c*y) / c) (Real.exp (-c*x)) x := by
-    convert! (((hasDerivAt_id' x).const_mul (-c)).exp.neg.div_const c) using 1
-    field_simp
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hd x)
-    ((show Continuous (fun x => Real.exp (-c*x)) by fun_prop).intervalIntegrable _ _)]
-  ring
-
 private theorem balance_initial_finite (hk : 0 < k) (hl : 1 < l) (hd : d ≤ 0)
     {L : ℝ} (hL : 0 ≤ L) :
     balanceMass k h l d L 0 =
@@ -88,7 +80,8 @@ private theorem balance_initial_finite (hk : 0 < k) (hl : 1 < l) (hd : d ≤ 0)
   rw [← hsplit, hleft, zero_add, hright, intervalIntegral.integral_sub
     ((show Continuous (fun x => Real.exp (-(l-1)*x)) by fun_prop).intervalIntegrable _ _)
     ((show Continuous (fun x => Real.exp (-l*x)) by fun_prop).intervalIntegrable _ _),
-    weighted_exp_integral (sub_pos.mpr hl), weighted_exp_integral (zero_lt_one.trans hl)]
+    integral_exp_neg_mul_interval (sub_pos.mpr hl),
+    integral_exp_neg_mul_interval (zero_lt_one.trans hl)]
   simp only [mul_zero, Real.exp_zero]
 
 /-- The weighted initial mass has an explicit limit independent of the
@@ -128,7 +121,7 @@ theorem balance_bound (hk : 0 < k) (hl : 1 < l) (d : ℝ) :
       exact mul_le_mul_of_nonneg_left (canonicalIntrinsicPremium_le_exp hk.le x t)
         (Real.exp_pos _).le
     _ ≤ _ := by
-      rw [weighted_exp_integral hc]
+      rw [integral_exp_neg_mul_interval hc]
       exact div_le_div_of_nonneg_right (sub_le_self _ (Real.exp_pos _).le) hc.le
 
 end MathFin.BlackScholes.AmericanPut.Hyper

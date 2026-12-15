@@ -46,18 +46,17 @@ open scoped Topology
 
 variable {k h : ℝ}
 
-private theorem edge_weight_integrable :
-    IntegrableOn (fun t : ℝ => (1 + t) ^ (-(3/2 : ℝ))) (Ioi 0) := by
-  have ht := ((measurePreserving_add_left (volume : Measure ℝ) (1 : ℝ))
-    |>.integrableOn_comp_preimage (Homeomorph.addLeft (1 : ℝ)).measurableEmbedding).mpr
-      (integrableOn_Ioi_rpow_of_lt (by norm_num : -(3/2:ℝ) < -1) (by norm_num : (0:ℝ) < 1))
-  have he : (fun x : ℝ => 1 + x) ⁻¹' Ioi 1 = Ioi 0 := by ext x; simp
-  rw [he] at ht
-  exact ht
-
 private theorem edge_signal_integrable {ρ C : ℝ} {f : ℝ → ℝ} (hm : Measurable f)
     (hb : ∀ t : ℝ, edgeWeight t * ‖edgeSignal ρ f t‖ ≤ C) :
     Integrable (edgeSignal ρ f) := by
+  have edge_weight_integrable :
+      IntegrableOn (fun t : ℝ => (1 + t) ^ (-(3/2 : ℝ))) (Ioi 0) := by
+    have ht := ((measurePreserving_add_left (volume : Measure ℝ) (1 : ℝ))
+      |>.integrableOn_comp_preimage (Homeomorph.addLeft (1 : ℝ)).measurableEmbedding).mpr
+        (integrableOn_Ioi_rpow_of_lt (by norm_num : -(3/2:ℝ) < -1) (by norm_num : (0:ℝ) < 1))
+    have he : (fun x : ℝ => 1 + x) ⁻¹' Ioi 1 = Ioi 0 := by ext x; simp
+    rw [he] at ht
+    exact ht
   have hu : Measurable (edgeSignal ρ f) := by
     unfold edgeSignal
     apply Measurable.ite measurableSet_Ioi _ measurable_const

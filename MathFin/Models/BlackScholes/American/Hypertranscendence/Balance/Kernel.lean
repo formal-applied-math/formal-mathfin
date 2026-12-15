@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Data
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.YanKernel
+public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.YanKernel
 
 /-!
 # Exponential representation of the balance kernel

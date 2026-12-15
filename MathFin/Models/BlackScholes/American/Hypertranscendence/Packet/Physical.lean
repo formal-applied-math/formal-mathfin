@@ -6,10 +6,10 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Balance
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Windows
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Stock
+public import MathFin.Probability.Fourier.SpectralPackets.Windows
+public import MathFin.Probability.Fourier.SpectralPackets.Stock
 public import MathFin.Probability.Fourier.SignedDensity
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Multiply
+public import MathFin.Probability.Analysis.AlgebraicSeries.DifferentialRelation.Multiply
 
 /-!
 # From a signed exponential representation to differential transcendence

@@ -38,17 +38,16 @@ namespace MathFin.BlackScholes.AmericanPut.Hyper
 open Filter MeasureTheory Set
 open scoped Topology
 
-private theorem edge_three_halves {t : ℝ} (ht : 0 < t) :
-    t ^ (3/2 : ℝ) = t * Real.sqrt t := by
-  rw [show (3/2 : ℝ) = 1 + 1/2 by norm_num, Real.rpow_add ht,
-    Real.rpow_one, Real.sqrt_eq_rpow]
-
 /-- The cut-off tail `t^(-3/2)` on `[1, ∞)` is measurable and integrable, satisfies
 `(1 + t⁺)^(3/2) ‖edgeModel t‖ ≤ 4`, and has weighted limit `1`. -/
 theorem edge_model_bounds :
     Measurable edgeModel ∧ Integrable edgeModel ∧
     (∀ t : ℝ, edgeWeight t * ‖edgeModel t‖ ≤ 4) ∧
     Tendsto (fun t : ℝ => (edgeWeight t : ℂ) * edgeModel t) atTop (𝓝 1) := by
+  have edge_three_halves {t : ℝ} (ht : 0 < t) :
+      t ^ (3/2 : ℝ) = t * Real.sqrt t := by
+    rw [show (3/2 : ℝ) = 1 + 1/2 by norm_num, Real.rpow_add ht,
+      Real.rpow_one, Real.sqrt_eq_rpow]
   have hrep : edgeModel = (Ici (1 : ℝ)).indicator
       (fun t : ℝ => ((t ^ (-(3/2) : ℝ) : ℝ) : ℂ)) := by
     funext t
@@ -110,5 +109,21 @@ theorem edge_model₂_bounds :
   · have h := ht.mul (tendsto_inv_atTop_zero (𝕜 := ℝ)).ofReal
     rw [Complex.ofReal_zero, mul_zero] at h
     simpa only [edgeModel₂, Complex.ofReal_inv, div_eq_mul_inv, mul_assoc] using h
+
+/-- The square-root edge weight grows more slowly than `t²`. -/
+theorem tendsto_edgeWeight_div_sq_atTop :
+    Tendsto (fun t : ℝ => edgeWeight t / t ^ 2) atTop (𝓝 0) := by
+  have h := (rayWeight_ratio (3/2) 1).mul
+    (tendsto_rpow_neg_atTop (show (0:ℝ) < 1/2 by norm_num))
+  rw [mul_zero] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop (1:ℝ)] with t ht
+  have ht0 : 0 < t := by linarith
+  unfold edgeWeight rayWeight
+  rw [max_eq_left (sub_nonneg.mpr ht.le), show 1+(t-1) = t by ring,
+    show -(1/2 : ℝ) = 3/2 - ((2:ℕ) : ℝ) by norm_num,
+    Real.rpow_sub ht0, Real.rpow_natCast]
+  have hn := (Real.rpow_pos_of_pos ht0 (3/2 : ℝ)).ne'
+  field_simp
 
 end MathFin.BlackScholes.AmericanPut.Hyper

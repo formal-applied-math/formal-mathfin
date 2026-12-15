@@ -5,10 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Data
+public import MathFin.Probability.Fourier.SpectralPackets.Data
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.TraceLaw
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Put
+public import MathFin.Probability.Analysis.ComplexSqrt
 
 /-!
 # Continuation from below the rate cut
@@ -51,25 +52,12 @@ cut. -/
 def lowerRate (k h : ℝ) (z : ℂ) : ℂ :=
   -(speed k h : ℂ) + Complex.I * Complex.sqrt (z - (speed k h : ℂ)^2)
 
-private theorem sqrt_rotate {w : ℂ} (hw : w.im < 0) :
-    Complex.I * Complex.sqrt w = Complex.sqrt (-w) := by
-  have hne : w ≠ 0 := by
-    intro he
-    rw [he,Complex.zero_im] at hw
-    exact lt_irrefl _ hw
-  have hlog : Complex.log (-w)/2 = (Real.pi : ℂ)/2 * Complex.I + Complex.log w/2 := by
-    unfold Complex.log
-    rw [Complex.arg_neg_eq_arg_add_pi_of_im_neg hw,norm_neg,Complex.ofReal_add]
-    ring
-  rw [sqrt_eq_exp hne,sqrt_eq_exp (neg_ne_zero.mpr hne),hlog,
-    Complex.exp_add,Complex.exp_pi_div_two_mul_I]
-
 theorem lower_eq (k h : ℝ) {z : ℂ} (hz : z.im < 0) :
     lowerRate k h z = principalRate k h z := by
   have him : (z - (speed k h : ℂ)^2).im < 0 := by
     rw [← Complex.ofReal_pow,Complex.sub_im,Complex.ofReal_im,sub_zero]
     exact hz
-  rw [lowerRate,sqrt_rotate him,neg_sub,principalRate]
+  rw [lowerRate,I_mul_sqrt_eq_sqrt_neg_of_im_neg him,neg_sub,principalRate]
 
 theorem lower_analytic (k h : ℝ) {x : ℝ} (hx : speed k h ^ 2 < x) :
     AnalyticAt ℂ (lowerRate k h) (x:ℂ) := by

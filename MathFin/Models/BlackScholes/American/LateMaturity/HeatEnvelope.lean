@@ -130,21 +130,20 @@ theorem radial_sign (hv : 0 < v) (hu : 0 < u) {R : ℝ} (hR : u ≤ R) :
   rw [hid]
   exact add_nonneg (by positivity) hq
 
-private theorem radial_identity {k h a v R u y : ℝ} (ha : k-h-1 = 2*a)
-    (hv : v^2=k+a^2) (hu : 0 < u) (hR : 0 < R) (hs : R^2=u^2+y^2) :
-    let p := -a - v*(y/R)
-    let q := -(v^2)-3*v/u+8/u^2 - v*(2*v*u/R - 2*v)
-    y*q - (2*p+y*(p^2 - v*(u^2/R^3))) - (k-h-1)*(1+y*p)+k*y =
-      y*(v^2*(1-u/R)^2 + 8/u^2 + v/u*((u/R)^3 + 2*(u/R) - 3)) := by
-  dsimp
-  rw [ha,show k = v^2-a^2 by linarith]
-  field_simp
-  ring_nf
-  grind
-
 theorem envelope_pricing {k h a d C : ℝ} (hv : 0 < v) (ht : 0 ≤ t)
     (hC : 0 < C) (ha : k-h-1=2*a) (he : v^2=k+a^2) (hx : d ≤ x) :
     0 ≤ pricingOperator k h (envelope v a d C) (x,t) := by
+  have radial_identity {k h a v R u y : ℝ} (ha : k-h-1 = 2*a)
+      (hv : v^2=k+a^2) (hu : 0 < u) (hR : 0 < R) (hs : R^2=u^2+y^2) :
+      let p := -a - v*(y/R)
+      let q := -(v^2)-3*v/u+8/u^2 - v*(2*v*u/R - 2*v)
+      y*q - (2*p+y*(p^2 - v*(u^2/R^3))) - (k-h-1)*(1+y*p)+k*y =
+        y*(v^2*(1-u/R)^2 + 8/u^2 + v/u*((u/R)^3 + 2*(u/R) - 3)) := by
+    dsimp
+    rw [ha,show k = v^2-a^2 by linarith]
+    field_simp
+    ring_nf
+    grind
   let u := heatTime v t
   let R := fun z => heatRadius u (z-d)
   let E := fun z => Real.exp (envelopePhase v a (z-d) t)

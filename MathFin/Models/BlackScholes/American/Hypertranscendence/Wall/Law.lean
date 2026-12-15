@@ -6,9 +6,9 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Put
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Exterior
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Lip
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Velocity
+public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Exterior
+public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Lip
+public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Velocity
 
 /-! # The heat law from the Brownian stopping identity
 

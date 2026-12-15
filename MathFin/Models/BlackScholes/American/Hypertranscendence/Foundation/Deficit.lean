@@ -77,17 +77,16 @@ theorem deficit_eq (k h m d x t : ℝ) :
   unfold deficit stationaryPutTail
   rw [mul_sub, mul_left_comm, ← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero, mul_one]
 
-private theorem second_product {E P : ℝ → ℝ} {x : ℝ}
-    (hE : ContDiffAt ℝ 2 E x) (hP : ContDiffAt ℝ 2 P x) :
-    deriv (deriv (fun y => E y * P y)) x =
-      E x * deriv (deriv P) x + 2 * deriv E x * deriv P x + deriv (deriv E) x * P x := by
-  have h := iteratedDeriv_fun_mul (n := 2) hE hP
-  simpa [Finset.sum_range_succ, iteratedDeriv_succ, Nat.choose] using h
-
 theorem deficit_pde {k h m d x t : ℝ} (hk : 0 < k) (he : k+(k-h-1)*m-m^2=0)
     (hz : (x,t) ∈ canonicalContinuationRegion k h) :
     deriv (deficit k h m d x) t = deriv (deriv (fun y => deficit k h m d y t)) x +
       (k-h-1-2*m) * deriv (fun y => deficit k h m d y t) x := by
+  have second_product {E P : ℝ → ℝ} {x : ℝ}
+      (hE : ContDiffAt ℝ 2 E x) (hP : ContDiffAt ℝ 2 P x) :
+      deriv (deriv (fun y => E y * P y)) x =
+        E x * deriv (deriv P) x + 2 * deriv E x * deriv P x + deriv (deriv E) x * P x := by
+    have h := iteratedDeriv_fun_mul (n := 2) hE hP
+    simpa [Finset.sum_range_succ, iteratedDeriv_succ, Nat.choose] using h
   let E (y : ℝ) := Real.exp (m*(y-d))
   let P (y : ℝ) := canonicalPrice k h y t
   have hE : ContDiffAt ℝ 2 E x := by unfold E; fun_prop

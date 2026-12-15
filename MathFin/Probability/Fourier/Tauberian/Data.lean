@@ -31,6 +31,10 @@ and a one-sided comparison then recover the leading coefficient pointwise.
 * `edgeSignal ρ f t`: the exponentially scaled ray `exp (ρ t) f t` for `t > 0`, zero elsewhere.
 * `EdgeBranch g A`: the square-root germ condition on the Fourier transform of `g`.
 
+## Main results
+
+* `edgeWeight_pos`: the square-root edge weight is strictly positive.
+
 ## References
 
 * [R. Martin, *Hypertranscendence of the American put exercise
@@ -53,6 +57,10 @@ def edgeFreq (y : ℝ) : ℂ := 2 * Real.pi * (y:ℂ) * Complex.I
 
 /-- The envelope `(1 + max t 0)^(3/2)`. -/
 def edgeWeight (t : ℝ) : ℝ := rayWeight (3/2) t
+
+/-- The weight of the square-root edge is strictly positive. -/
+theorem edgeWeight_pos (t : ℝ) : 0 < edgeWeight t :=
+  rayWeight_pos _ _
 
 /-- The model tail `t^(-3/2)` on `[1, ∞)`, zero elsewhere. -/
 def edgeModel (t : ℝ) : ℂ :=

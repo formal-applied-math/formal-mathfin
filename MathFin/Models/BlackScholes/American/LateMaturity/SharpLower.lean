@@ -61,15 +61,14 @@ theorem lowerCoeff_pos {v m d : ℝ} (hm : 0 < m) (hd : d < 0) :
   unfold lowerCoeff
   exact div_pos (mul_pos (seed_pos v hd) (Real.exp_pos _)) (by positivity)
 
-private theorem exp_quadratic_upper {u : ℝ} (hu : 0 ≤ u) :
-    Real.exp u - 1 - u ≤ u^2 * Real.exp u := by
-  have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-u)) (Real.exp_pos u).le
-  rw [← Real.exp_add,neg_add_cancel,Real.exp_zero] at h
-  nlinarith only [h,mul_le_mul_of_nonneg_left h hu]
-
 theorem deficit_quadratic {k m d y L : ℝ} (hk : 0 < k) (hm : 0 < m)
     (hd : d < 0) (he : Real.exp d = m/(1+m)) (hy : 0 < y) (hL : y ≤ L) (h T : ℝ) :
     deficit k h m d (d+2*y) T ≤ (4*(m+1)^2*Real.exp ((m+1)*(2*L)))*y^2 := by
+  have exp_quadratic_upper {u : ℝ} (hu : 0 ≤ u) :
+      Real.exp u - 1 - u ≤ u^2 * Real.exp u := by
+    have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-u)) (Real.exp_pos u).le
+    rw [← Real.exp_add,neg_add_cancel,Real.exp_zero] at h
+    nlinarith only [h,mul_le_mul_of_nonneg_left h hu]
   have hb : 1-Real.exp (d+2*y) ≤ canonicalPrice k h (d+2*y) T :=
     (le_max_left _ _).trans (canonicalPrice_bounds hk.le _ _).1
   have ht : Real.exp d*(m+1) = m := by rw [he]; field_simp; ring

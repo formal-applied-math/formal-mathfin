@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Inverse
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Layers
+public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Inverse
+public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Layers
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Holder
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Put
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Cusp

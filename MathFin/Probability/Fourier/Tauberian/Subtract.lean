@@ -47,21 +47,6 @@ open Filter MeasureTheory Set
 open scoped Topology FourierTransform ContDiff ComplexOrder
 noncomputable section
 
-private theorem edge_fourier_linear {g f : ℝ → ℂ} (hg : Integrable g)
-    (hf : Integrable f) (c : ℂ) (y : ℝ) :
-    𝓕 (fun t => g t - c * f t) y = 𝓕 g y - c * 𝓕 f y := by
-  let E (t : ℝ) := Complex.exp (((-2 * Real.pi * t * y : ℝ) : ℂ) * Complex.I)
-  have hi {h : ℝ → ℂ} (hh : Integrable h) : Integrable (fun t => E t * h t) := by
-    apply hh.norm.mono' ((show Continuous E by unfold E; fun_prop).aestronglyMeasurable.mul
-      hh.aestronglyMeasurable)
-    filter_upwards with t
-    simp [E, Complex.norm_exp]
-  simp only [Real.fourier_real_eq_integral_exp_smul,smul_eq_mul]
-  rw [← integral_const_mul, ← integral_sub (hi hg) ((hi hf).const_mul c)]
-  apply integral_congr_ae
-  filter_upwards with t
-  ring
-
 theorem edge_models_fourier :
     ∃ A B : ℂ → ℂ, AnalyticOnNhd ℂ A univ ∧ AnalyticOnNhd ℂ B univ ∧
       EdgeBranch edgeModel (fun w => A (w^2) - 2 * Real.sqrt Real.pi * w) ∧
@@ -100,6 +85,20 @@ def edgeRemainder (g : ℝ → ℂ) (a b : ℂ) (t : ℝ) :=
 theorem edge_subtract {g : ℝ → ℂ} {S : ℂ → ℂ} (hi : Integrable g)
     (he : EdgeBranch g S) :
     ∃ d : ℂ, ContDiff ℝ 2 (𝓕 (edgeRemainder g (edgeCoefficient S) d)) := by
+  have edge_fourier_linear {g f : ℝ → ℂ} (hg : Integrable g)
+      (hf : Integrable f) (c : ℂ) (y : ℝ) :
+      𝓕 (fun t => g t - c * f t) y = 𝓕 g y - c * 𝓕 f y := by
+    let E (t : ℝ) := Complex.exp (((-2 * Real.pi * t * y : ℝ) : ℂ) * Complex.I)
+    have hi {h : ℝ → ℂ} (hh : Integrable h) : Integrable (fun t => E t * h t) := by
+      apply hh.norm.mono' ((show Continuous E by unfold E; fun_prop).aestronglyMeasurable.mul
+        hh.aestronglyMeasurable)
+      filter_upwards with t
+      simp [E, Complex.norm_exp]
+    simp only [Real.fourier_real_eq_integral_exp_smul,smul_eq_mul]
+    rw [← integral_const_mul, ← integral_sub (hi hg) ((hi hf).const_mul c)]
+    apply integral_congr_ae
+    filter_upwards with t
+    ring
   obtain ⟨A,B,hA,hB,⟨_,h₁,k₁⟩,_,h₂,k₂⟩ := edge_models_fourier
   obtain ⟨c,e,rfl',hc⟩ := edge_root_cancel he.1
   subst c

@@ -7,7 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.SheetAnalytic
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.SheetFubini
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.StockRep
+public import MathFin.Probability.Fourier.SpectralPackets.StockRep
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!

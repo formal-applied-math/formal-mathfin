@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Deficit
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Slanted
+public import MathFin.Probability.Analysis.Parabolic.SlantedHopf
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Tangency
 public import MathFin.Models.BlackScholes.American.Stopping.Canonical.BoundarySemicontinuity
 public import MathFin.Probability.Analysis.Parabolic.StrongPositivity

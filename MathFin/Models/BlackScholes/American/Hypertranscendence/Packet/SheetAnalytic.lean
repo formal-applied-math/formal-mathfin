@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.SheetData
+public import MathFin.Probability.Fourier.SpectralPackets.SheetData
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.TraceLaw
 public import MathFin.Probability.Analysis.AnalyticParametricIntegral
 

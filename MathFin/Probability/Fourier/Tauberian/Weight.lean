@@ -43,9 +43,6 @@ noncomputable section
 
 variable {g χ : ℝ → ℂ} {C : ℝ}
 
-private lemma edge_pos (t : ℝ) : 0 < edgeWeight t :=
-  Real.rpow_pos_of_pos (by linarith [le_max_right t (0 : ℝ)]) _
-
 private lemma edge_shift (t u : ℝ) :
     edgeWeight t ≤ edgeWeight u * edgeWeight (t-u) := by
   have hu := le_max_right u (0 : ℝ)
@@ -83,12 +80,12 @@ private lemma weighted_envelope (hs : HasCompactSupport χ) (hd : ContDiff ℝ �
   change Integrable (fun u : ℝ => edgeWeight u * ‖ψ u‖)
   refine hi.mono' (edge_meas.mul ψ.continuous.measurable.norm).aestronglyMeasurable ?_
   filter_upwards with u
-  rw [Real.norm_of_nonneg (mul_nonneg (edge_pos _).le (norm_nonneg _))]
+  rw [Real.norm_of_nonneg (mul_nonneg (edgeWeight_pos _).le (norm_nonneg _))]
   exact (mul_le_mul_of_nonneg_right (edge_le_poly u) (norm_nonneg (ψ u))).trans_eq (by ring)
 
 private lemma inner_weight_bound (hb : ∀ t, edgeWeight t * ‖g t‖ ≤ C) (t u : ℝ) :
     ‖(edgeWeight (t-u) : ℂ) * g (t-u) * (𝓕 χ) u‖ ≤ C * ‖(𝓕 χ) u‖ := by
-  rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (edge_pos _).le]
+  rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (edgeWeight_pos _).le]
   exact mul_le_mul_of_nonneg_right (hb _) (norm_nonneg _)
 
 /-- For `g` measurable with `(1 + t⁺)^(3/2) ‖g t‖ ≤ C` and `χ` smooth with compact support,
@@ -117,12 +114,12 @@ theorem edge_weighted (hg : Measurable g) (hb : ∀ t, edgeWeight t * ‖g t‖ 
   have hm : Measurable (𝓕 χ) := (𝓕 (hs.toSchwartzMap hd)).continuous.measurable
   have hiA (t : ℝ) : Integrable (A t) := edge_convolution_integrable hg hb hs hd t
   have hB (t u : ℝ) : ‖B t u‖ ≤ C * (edgeWeight u * ‖(𝓕 χ) u‖) := by
-    simp only [B, norm_mul, Complex.norm_real, Real.norm_of_nonneg (edge_pos _).le]
+    simp only [B, norm_mul, Complex.norm_real, Real.norm_of_nonneg (edgeWeight_pos _).le]
     calc
       _ ≤ (edgeWeight u * edgeWeight (t-u)) * (‖g (t-u)‖ * ‖(𝓕 χ) u‖) :=
         mul_le_mul_of_nonneg_right (edge_shift t u) (by positivity)
       _ = edgeWeight (t-u) * ‖g (t-u)‖ * (edgeWeight u * ‖(𝓕 χ) u‖) := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right (hb _) (mul_nonneg (edge_pos _).le (norm_nonneg _))
+      _ ≤ _ := mul_le_mul_of_nonneg_right (hb _) (mul_nonneg (edgeWeight_pos _).le (norm_nonneg _))
   have hiB (t : ℝ) : Integrable (B t) := by
     refine ((weighted_envelope hs hd).const_mul C).mono' ?_ (Eventually.of_forall (hB t))
     exact (measurable_const.mul
@@ -137,7 +134,7 @@ theorem edge_weighted (hg : Measurable g) (hb : ∀ t, edgeWeight t * ‖g t‖ 
         (Eventually.of_forall fun t => inner_weight_bound (χ := χ) hb t u)
     refine (hr.zero_mul_isBoundedUnder_le (g := fun t => A t u) ha).congr' ?_
     filter_upwards with t
-    have hn : (edgeWeight (t-u) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (edge_pos _).ne'
+    have hn : (edgeWeight (t-u) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (edgeWeight_pos _).ne'
     simp only [A, B, Complex.ofReal_div]
     field_simp
   have he := tendsto_integral_filter_of_dominated_convergence

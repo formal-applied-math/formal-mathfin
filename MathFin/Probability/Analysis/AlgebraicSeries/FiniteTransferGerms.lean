@@ -64,20 +64,6 @@ theorem toGerm_zero {l : Filter α} {f : α → ℂ} :
   change (↑f : Germ l ℂ) = (↑(0 : α → ℂ) : Germ l ℂ) ↔ _
   exact Germ.coe_eq
 
-/-- Algebraic extension when the only obstruction is an inconsistent relation. -/
-private theorem through_range {X Y Z : Type*} [AddCommGroup X] [Module ℂ X]
-    [AddCommGroup Y] [Module ℂ Y] [AddCommGroup Z] [Module ℂ Z]
-    (A : X →ₗ[ℂ] Y) (B : X →ₗ[ℂ] Z) (h : ∀ x, A x = 0 → B x = 0) :
-    ∃ S : Y →ₗ[ℂ] Z, ∀ x, S (A x) = B x := by
-  obtain ⟨P,hP⟩ := A.rangeRestrict.exists_rightInverse_of_surjective A.range_rangeRestrict
-  obtain ⟨S,hS⟩ := (B.comp P).exists_extend
-  refine ⟨S,fun x => ?_⟩
-  have hp : A (P (A.rangeRestrict x)) = A x :=
-    congrArg Subtype.val (LinearMap.congr_fun hP (A.rangeRestrict x))
-  have hs : S (A x) = B (P (A.rangeRestrict x)) := LinearMap.congr_fun hS (A.rangeRestrict x)
-  rw [hs, ← sub_eq_zero, ← map_sub]
-  exact h _ (by rw [map_sub,hp,sub_self])
-
 /-- Lift a compatible family of germs to linear maps `J z` that vanish on every function which
 vanishes eventually, with `J z (u i) = v i z` eventually along `l`. For local identities the
 neighborhood may depend on the chosen generator. -/
@@ -88,6 +74,18 @@ theorem lift_germs (l : Filter α) (u : ι → ℝ → ℂ) (v : ι → α → �
     ∃ J : α → ((ℝ → ℂ) →ₗ[ℂ] ℂ),
       (∀ f : ℝ → ℂ, (∀ᶠ t in atTop, f t = 0) → ∀ z, J z f = 0) ∧
       ∀ i, (fun z => J z (u i)) =ᶠ[l] v i := by
+  have through_range {X Y Z : Type*} [AddCommGroup X] [Module ℂ X]
+      [AddCommGroup Y] [Module ℂ Y] [AddCommGroup Z] [Module ℂ Z]
+      (A : X →ₗ[ℂ] Y) (B : X →ₗ[ℂ] Z) (h : ∀ x, A x = 0 → B x = 0) :
+      ∃ S : Y →ₗ[ℂ] Z, ∀ x, S (A x) = B x := by
+    obtain ⟨P,hP⟩ := A.rangeRestrict.exists_rightInverse_of_surjective A.range_rangeRestrict
+    obtain ⟨S,hS⟩ := (B.comp P).exists_extend
+    refine ⟨S,fun x => ?_⟩
+    have hp : A (P (A.rangeRestrict x)) = A x :=
+      congrArg Subtype.val (LinearMap.congr_fun hP (A.rangeRestrict x))
+    have hs : S (A x) = B (P (A.rangeRestrict x)) := LinearMap.congr_fun hS (A.rangeRestrict x)
+    rw [hs, ← sub_eq_zero, ← map_sub]
+    exact h _ (by rw [map_sub,hp,sub_self])
   let A := (toGerm atTop).comp (Finsupp.linearCombination ℂ u)
   let B := (toGerm l).comp (Finsupp.linearCombination ℂ v)
   obtain ⟨S,hS⟩ := through_range A B

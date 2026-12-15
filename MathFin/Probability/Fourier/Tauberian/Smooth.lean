@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.Tauberian.Data
+public import MathFin.Probability.Fourier.Tauberian.ModelBounds
 public import Mathlib.Analysis.Fourier.FourierTransformDeriv
 public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
@@ -39,20 +39,20 @@ namespace MathFin.BlackScholes.AmericanPut.Hyper
 open Filter MeasureTheory
 open scoped Topology FourierTransform RealInnerProductSpace ContDiff
 
-private theorem edge_reflect_fourier (g : ℝ → ℂ) (t y : ℝ) :
-    𝓕 (fun u => g (t - u)) y =
-      Complex.exp (↑(-2 * Real.pi * y * t) * Complex.I) * 𝓕 g (-y) := by
-  rw [Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul,
-    ← integral_const_mul, ← integral_sub_left_eq_self _ volume t]
-  apply integral_congr_ae
-  refine Eventually.of_forall fun u => ?_
-  simp only [sub_sub_cancel, smul_eq_mul, ← mul_assoc, ← Complex.exp_add]
-  push_cast
-  ring_nf
-
-private theorem edge_convolution_fourier {g χ : ℝ → ℂ} (hg : Integrable g)
+/-- Fourier inversion converts a convolution against a transformed test into spectral filtering. -/
+theorem integral_fourier_smoothing {g χ : ℝ → ℂ} (hg : Integrable g)
     (hχ : Integrable χ) (t : ℝ) :
     (∫ u : ℝ, g (t-u) * (𝓕 χ) u) = 𝓕 (fun y => 𝓕 g (-y) * χ y) t := by
+  have edge_reflect_fourier (g : ℝ → ℂ) (t y : ℝ) :
+      𝓕 (fun u => g (t - u)) y =
+        Complex.exp (↑(-2 * Real.pi * y * t) * Complex.I) * 𝓕 g (-y) := by
+    rw [Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul,
+      ← integral_const_mul, ← integral_sub_left_eq_self _ volume t]
+    apply integral_congr_ae
+    refine Eventually.of_forall fun u => ?_
+    simp only [sub_sub_cancel, smul_eq_mul, ← mul_assoc, ← Complex.exp_add]
+    push_cast
+    ring_nf
   have hf : (∫ u : ℝ, 𝓕 χ u • g (t-u)) =
       ∫ y : ℝ, χ y • 𝓕 (fun u => g (t-u)) y := by
     simpa using! VectorFourier.integral_fourierIntegral_smul_eq_flip
@@ -66,21 +66,6 @@ private theorem edge_convolution_fourier {g χ : ℝ → ℂ} (hg : Integrable g
       refine Eventually.of_forall fun y => ?_
       simp only [edge_reflect_fourier, smul_eq_mul]
       ring
-
-private theorem edge_weight_quotient :
-    Tendsto (fun t : ℝ => edgeWeight t / t ^ 2) atTop (𝓝 0) := by
-  have h := (rayWeight_ratio (3/2) 1).mul
-    (tendsto_rpow_neg_atTop (show (0:ℝ) < 1/2 by norm_num))
-  rw [mul_zero] at h
-  refine h.congr' ?_
-  filter_upwards [eventually_gt_atTop (1:ℝ)] with t ht
-  have ht0 : 0 < t := by linarith
-  unfold edgeWeight rayWeight
-  rw [max_eq_left (sub_nonneg.mpr ht.le), show 1+(t-1) = t by ring,
-    show -(1/2 : ℝ) = 3/2 - ((2:ℕ) : ℝ) by norm_num,
-    Real.rpow_sub ht0, Real.rpow_natCast]
-  have hn := (Real.rpow_pos_of_pos ht0 (3/2 : ℝ)).ne'
-  field_simp
 
 /-- If `g` is integrable with `C²` Fourier transform and `χ` is smooth with compact support, the
 convolution of `g` with `𝓕 χ`, multiplied by `(1 + t⁺)^(3/2)`, tends to `0` as `t → ∞`. -/
@@ -108,11 +93,11 @@ theorem edge_smooth {g χ : ℝ → ℂ} (hg : Integrable g) (hc : ContDiff ℝ 
     unfold a
     exact mul_ne_zero (mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
       Complex.I_ne_zero
-  have h := edge_weight_quotient.ofReal.mul (ht.div_const (a ^ 2))
+  have h := tendsto_edgeWeight_div_sq_atTop.ofReal.mul (ht.div_const (a ^ 2))
   rw [Complex.ofReal_zero, zero_mul] at h
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop (0:ℝ)] with t ht0
-  rw [edge_convolution_fourier hg (hd.continuous.integrable_of_hasCompactSupport hs)]
+  rw [integral_fourier_smoothing hg (hd.continuous.integrable_of_hasCompactSupport hs)]
   simp only [Complex.ofReal_div, Complex.ofReal_pow, smul_eq_mul]
   change ↑(edgeWeight t) / (t:ℂ)^2 * (a * t * (a * t * 𝓕 f t) / a^2) =
     ↑(edgeWeight t) * 𝓕 f t

@@ -7,9 +7,9 @@ module
 
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Law
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Sheet
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Trace
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Root
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Local
+public import MathFin.Probability.Fourier.SpectralPackets.Trace
+public import MathFin.Probability.Fourier.SpectralPackets.Root
+public import MathFin.Probability.Fourier.SpectralPackets.Local
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Initial
 
 /-!

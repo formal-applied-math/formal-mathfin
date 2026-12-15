@@ -7,7 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Physical
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Law
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Continuation
+public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Continuation
 
 /-!
 # Hypertranscendence of the optimal exercise boundary

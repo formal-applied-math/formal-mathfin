@@ -110,14 +110,6 @@ theorem mode_lower (hk : 0 < k) (hm : 0 < m) (hd : d ≤ 0) (hma : a ≤ m)
     (fun z _ => (mode_pricing he ha hr d (Real.exp |a|) z).le) h0 hleft hright (x,t)
       ⟨⟨hx,le_max_left _ _⟩,ht.le,le_rfl⟩
 
-private theorem remove_gap {s C y : ℝ} (hs : 0 < s) (hC : 0 < C) (hy : 0 ≤ y)
-    (he : s*y^2 / 4 ≤ C*y) : y ≤ 4*C/s := by
-  rw [le_div_iff₀ hs]
-  rcases hy.eq_or_lt with hy|hy
-  · rw [← hy, zero_mul]; positivity
-  apply le_of_mul_le_mul_right _ hy
-  nlinarith only [he]
-
 theorem speed_sq (hk : 0 < k) (h : ℝ) :
     speed k h ^ 2 = k + ((k-h-1)/2)^2 := by
   rw [speed_eq_sqrt, div_pow,Real.sq_sqrt (by positivity)]
@@ -130,6 +122,13 @@ theorem log_gap_bound (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     let s := floorBoundary k h
     ‖logGap k h t‖ ≤ (4 * (Real.exp |a| * Real.exp (|a| * (-Real.log s))) / s) *
       Real.exp (-(speed k h ^ 2)*t) := by
+  have remove_gap {s C y : ℝ} (hs : 0 < s) (hC : 0 < C) (hy : 0 ≤ y)
+      (he : s*y^2 / 4 ≤ C*y) : y ≤ 4*C/s := by
+    rw [le_div_iff₀ hs]
+    rcases hy.eq_or_lt with hy|hy
+    · rw [← hy, zero_mul]; positivity
+    apply le_of_mul_le_mul_right _ hy
+    nlinarith only [he]
   intro a s
   let d := Real.log s
   let x := canonicalLogBoundary k h t

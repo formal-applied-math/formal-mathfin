@@ -44,7 +44,8 @@ noncomputable section
 private def modelTail (c x : ℝ) : ℝ :=
   ∫ t in Ioi (1:ℝ), t^c * Real.exp (-x*t)
 
-private theorem modelTail_integrable {x c : ℝ} (hx : 0 < x) (hc : c < 0) :
+/-- A negative power times a decaying exponential is integrable above `1`. -/
+theorem integrableOn_rpow_mul_exp_neg_Ioi_one {x c : ℝ} (hx : 0 < x) (hc : c < 0) :
     IntegrableOn (fun t : ℝ => t^c * Real.exp (-x*t)) (Ioi 1) := by
   apply Integrable.mono' (integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hx) 1)
     (show Measurable (fun t : ℝ => t^c * Real.exp (-x*t)) by fun_prop).aestronglyMeasurable
@@ -73,27 +74,15 @@ private theorem modelTail_recurrence {x c : ℝ} (hx : 0 < x) (hc : c < 0) :
     have hl₂ : Tendsto (fun t => Real.exp (-x*t)) atTop (𝓝 0) :=
       Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr hx))
     simpa only [mul_zero] using hl₁.mul hl₂
-  have h₁ := Integrable.const_mul (modelTail_integrable hx (show c-1 < 0 by linarith)) c
-  have h₂ := Integrable.const_mul (modelTail_integrable hx hc) x
+  have h₁ := Integrable.const_mul
+    (integrableOn_rpow_mul_exp_neg_Ioi_one hx (show c-1 < 0 by linarith)) c
+  have h₂ := Integrable.const_mul (integrableOn_rpow_mul_exp_neg_Ioi_one hx hc) x
   have hi : IntegrableOn g (Ioi 1) := h₁.sub h₂
   have h := integral_Ioi_of_hasDerivAt_of_tendsto' hd hi hl
   unfold g f at h
   rw [integral_sub h₁ h₂, integral_const_mul, integral_const_mul, Real.one_rpow, one_mul,
     mul_one, zero_sub] at h
   exact h
-
-private theorem half_integrable {x : ℝ} (hx : 0 < x) :
-    IntegrableOn (fun t : ℝ => t^(-(1/2:ℝ)) * Real.exp (-x*t)) (Ioi 0) := by
-  simpa only [Real.rpow_one] using integrableOn_rpow_mul_exp_neg_mul_rpow
-    (by norm_num : (-1:ℝ) < -(1/2:ℝ)) one_pos hx
-
-private theorem half_integral {x : ℝ} (hx : 0 < x) :
-    (∫ t in Ioi (0:ℝ), t^(-(1/2:ℝ)) * Real.exp (-x*t)) =
-      Real.sqrt Real.pi / Real.sqrt x := by
-  have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (by norm_num : (0:ℝ) < 1/2) hx
-  simp only [show (1/2:ℝ)-1 = -(1/2) by norm_num, ← neg_mul, Real.Gamma_one_half_eq,
-    ← Real.sqrt_eq_rpow, one_div x, Real.sqrt_inv] at h
-  rw [h, div_eq_inv_mul]
 
 /-- The part of the Gamma integral from zero to one. -/
 private def modelCompact (z : ℂ) : ℂ :=
@@ -111,7 +100,10 @@ private theorem modelCompact_analytic : AnalyticOnNhd ℂ modelCompact univ := b
   have hR : 0 < R := by unfold R; positivity
   have hu : {w : ℂ | ‖w‖ < R} ∈ 𝓝 z := continuous_norm.continuousAt.eventually
     (gt_mem_nhds (lt_add_one ‖z‖))
-  have hi := Integrable.const_mul (half_integrable zero_lt_one) (Real.exp (R+1))
+  have hE : IntegrableOn (fun t : ℝ => t ^ (-(1/2:ℝ)) * Real.exp (-1 * t)) (Ioi 0) := by
+    simpa only [Real.rpow_one] using integrableOn_rpow_mul_exp_neg_mul_rpow
+      (by norm_num : (-1:ℝ) < -(1/2:ℝ)) one_pos zero_lt_one
+  have hi := Integrable.const_mul hE (Real.exp (R+1))
   rw [he]
   apply analytic_integral_local (F := F) hu _ _ hi
   · intro w hw t ht
@@ -142,7 +134,16 @@ private theorem modelCompact_analytic : AnalyticOnNhd ℂ modelCompact univ := b
 private theorem half_tail {x : ℝ} (hx : 0 < x) :
     modelTail (-(1/2)) x = Real.sqrt Real.pi / Real.sqrt x -
       ∫ t in Ioc (0:ℝ) 1, t^(-(1/2:ℝ)) * Real.exp (-x*t) := by
-  have h := half_integrable hx
+  have half_integral {x : ℝ} (hx : 0 < x) :
+      (∫ t in Ioi (0:ℝ), t^(-(1/2:ℝ)) * Real.exp (-x*t)) =
+        Real.sqrt Real.pi / Real.sqrt x := by
+    have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (by norm_num : (0:ℝ) < 1/2) hx
+    simp only [show (1/2:ℝ)-1 = -(1/2) by norm_num, ← neg_mul, Real.Gamma_one_half_eq,
+      ← Real.sqrt_eq_rpow, one_div x, Real.sqrt_inv] at h
+    rw [h, div_eq_inv_mul]
+  have h : IntegrableOn (fun t : ℝ => t ^ (-(1/2:ℝ)) * Real.exp (-x * t)) (Ioi 0) := by
+    simpa only [Real.rpow_one] using integrableOn_rpow_mul_exp_neg_mul_rpow
+      (by norm_num : (-1:ℝ) < -(1/2:ℝ)) one_pos hx
   have ha := h.mono_set (show Ioc (0:ℝ) 1 ⊆ Ioi 0 from fun _ ht => ht.1)
   have hb := h.mono_set (Ioi_subset_Ioi zero_le_one)
   have hh := setIntegral_union (Ioc_disjoint_Ioi (le_refl (1:ℝ))) measurableSet_Ioi ha hb

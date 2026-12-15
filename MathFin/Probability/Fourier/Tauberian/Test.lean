@@ -49,25 +49,25 @@ nonnegative. Its mass is finite by rapid decay and positive by continuity at
 zero. Normalize, dilate and modulate to concentrate inside any open interval.
 -/
 
-private theorem bump_real_fourier (φ : ContDiffBump (0:ℝ)) (u : ℝ) :
-    let f := fun t => (φ.normed volume t : ℂ)
-    conj (𝓕 f u) = 𝓕 f u := by
-  dsimp
-  rw [Real.fourier_real_eq_integral_exp_smul, ← integral_conj,
-    ← integral_neg_eq_self (fun t : ℝ =>
-      Complex.exp (((-2 * Real.pi * t * u : ℝ) : ℂ) * Complex.I) •
-        (φ.normed volume t : ℂ)) volume]
-  apply integral_congr_ae
-  filter_upwards with x
-  simp only [smul_eq_mul, map_mul, ← Complex.exp_conj, Complex.conj_ofReal,
-    Complex.conj_I, φ.normed_neg]
-  push_cast
-  ring_nf
-
-private theorem positive_test :
+/-- There is a smooth compactly supported test with a nonnegative Fourier transform of mass one. -/
+theorem exists_smooth_compactSupport_fourier_nonneg :
     ∃ (χ : ℝ → ℂ) (K : ℝ → ℝ), HasCompactSupport χ ∧ ContDiff ℝ ∞ χ ∧
       (∀ u : ℝ, 𝓕 χ u = (K u : ℂ)) ∧ (∀ u : ℝ, 0 ≤ K u) ∧ Integrable K ∧
       (∫ u, K u) = 1 := by
+  have bump_real_fourier (φ : ContDiffBump (0:ℝ)) (u : ℝ) :
+      let f := fun t => (φ.normed volume t : ℂ)
+      conj (𝓕 f u) = 𝓕 f u := by
+    dsimp
+    rw [Real.fourier_real_eq_integral_exp_smul, ← integral_conj,
+      ← integral_neg_eq_self (fun t : ℝ =>
+        Complex.exp (((-2 * Real.pi * t * u : ℝ) : ℂ) * Complex.I) •
+          (φ.normed volume t : ℂ)) volume]
+    apply integral_congr_ae
+    filter_upwards with x
+    simp only [smul_eq_mul, map_mul, ← Complex.exp_conj, Complex.conj_ofReal,
+      Complex.conj_I, φ.normed_neg]
+    push_cast
+    ring_nf
   let φ : ContDiffBump (0:ℝ) := ⟨1, 2, by norm_num, by norm_num⟩
   let f := fun t => (φ.normed volume t : ℂ)
   have fs : HasCompactSupport f :=
@@ -126,13 +126,8 @@ private theorem testShift_fourier (χ : ℝ → ℂ) (c u : ℝ) {r : ℝ} (hr :
   field_simp
   ring
 
-private theorem normalized_integral (K : ℝ → ℝ) (c : ℝ) {r : ℝ} (hr : 0 < r) :
-    (∫ x, r * K (r * (x - c))) = ∫ x, K x := by
-  rw [integral_const_mul, integral_sub_right_eq_self (fun t => K (r*t)) c,
-    Measure.integral_comp_mul_left, abs_of_pos (inv_pos.mpr hr), smul_eq_mul,
-    mul_inv_cancel_left₀ hr.ne']
-
-private theorem localized_integral {a b c ε : ℝ} (hc : c ∈ Ioo a b)
+/-- Dilating an integrable kernel about a center makes its mass outside an interval small. -/
+theorem exists_dilate_integral_compl_Ioo_lt {a b c ε : ℝ} (hc : c ∈ Ioo a b)
     (he : 0 < ε) {K : ℝ → ℝ} (hi : Integrable K) :
     ∃ r > 0, (∫ u in (Ioo a b)ᶜ, r * K (r * (u-c))) < ε := by
   let B (r : ℝ) := {x : ℝ | x/r + c ∈ (Ioo a b)ᶜ}
@@ -158,7 +153,11 @@ private theorem localized_integral {a b c ε : ℝ} (hc : c ∈ Ioo a b)
       exact (indicator_of_notMem (show x ∉ B r from not_not.mpr hr) K).symm
   obtain ⟨r, hr, hlt⟩ := ((eventually_gt_atTop 0).and (ht.eventually (gt_mem_nhds he))).exists
   refine ⟨r, hr, ?_⟩
-  rw [← normalized_integral ((B r).indicator K) c hr] at hlt
+  have hnorm : (∫ x, r * (B r).indicator K (r * (x - c))) = ∫ x, (B r).indicator K x := by
+    rw [integral_const_mul, integral_sub_right_eq_self (fun t => (B r).indicator K (r * t)) c,
+      Measure.integral_comp_mul_left, abs_of_pos (inv_pos.mpr hr), smul_eq_mul,
+      mul_inv_cancel_left₀ hr.ne']
+  rw [← hnorm] at hlt
   rw [← integral_indicator measurableSet_Ioo.compl]
   convert! hlt using 1
   apply integral_congr_ae
@@ -172,11 +171,16 @@ theorem edge_test {a b ε : ℝ} (hab : a < b) (he : 0 < ε) :
     ∃ (χ : ℝ → ℂ) (K : ℝ → ℝ), HasCompactSupport χ ∧ ContDiff ℝ ∞ χ ∧
       (∀ u : ℝ, 𝓕 χ u = (K u : ℂ)) ∧ (∀ u : ℝ, 0 ≤ K u) ∧ Integrable K ∧
       (∫ u, K u) = 1 ∧ (∫ u in (Ioo a b)ᶜ, K u) < ε := by
-  obtain ⟨χ, K, hs, hd, hf, hp, hi, hm⟩ := positive_test
+  obtain ⟨χ, K, hs, hd, hf, hp, hi, hm⟩ := exists_smooth_compactSupport_fourier_nonneg
   obtain ⟨c, hca, hcb⟩ := exists_between hab
-  obtain ⟨r, hr, hsmall⟩ := localized_integral (show c ∈ Ioo a b from ⟨hca, hcb⟩) he hi
+  obtain ⟨r, hr, hsmall⟩ := exists_dilate_integral_compl_Ioo_lt
+    (show c ∈ Ioo a b from ⟨hca, hcb⟩) he hi
+  have hnorm : (∫ x, r * K (r * (x - c))) = ∫ x, K x := by
+    rw [integral_const_mul, integral_sub_right_eq_self (fun t => K (r * t)) c,
+      Measure.integral_comp_mul_left, abs_of_pos (inv_pos.mpr hr), smul_eq_mul,
+      mul_inv_cancel_left₀ hr.ne']
   refine ⟨testShift χ c r, fun u => r * K (r * (u-c)), ?_, ?_, ?_,
-    fun u => mul_nonneg hr.le (hp _), ?_, (normalized_integral K c hr).trans hm, hsmall⟩
+    fun u => mul_nonneg hr.le (hp _), ?_, hnorm.trans hm, hsmall⟩
   · have hχ : HasCompactSupport (fun x => χ (x/r)) := by
       simp only [div_eq_mul_inv]
       exact hs.comp_homeomorph (Homeomorph.mulRight₀ _ (inv_ne_zero hr.ne'))

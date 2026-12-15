@@ -95,7 +95,8 @@ theorem partial_exists (Q : MvPolynomial (Fin m) ℂ) (h : Q.totalDegree ≠ 0) 
     omega
 
 open MvPolynomial in
-private theorem nonsingular_relation (x : Fin m → PowerSeries ℂ)
+/-- A nonconstant eventual coefficient relation has one with a nonzero evaluated partial. -/
+theorem exists_nonsingular_eventual_relation (x : Fin m → PowerSeries ℂ)
     (Q : MvPolynomial (Fin m) ℂ) (hQ : Q.totalDegree ≠ 0)
     (he : ∀ᶠ n in atTop, PowerSeries.coeff n (aeval x Q) = 0) :
     ∃ P : MvPolynomial (Fin m) ℂ,
@@ -110,7 +111,7 @@ private theorem nonsingular_relation (x : Fin m → PowerSeries ℂ)
       have hz := congrArg PowerSeries.constantCoeff hi
       simp at hz
       exact hP (hh.trans (by rw [hz, map_zero]))
-    exact nonsingular_relation x (pderiv i Q) hQ' (by simp [hi])
+    exact exists_nonsingular_eventual_relation x (pderiv i Q) hQ' (by simp [hi])
   · exact ⟨Q, he, i, hi⟩
 termination_by Q.totalDegree
 
@@ -178,31 +179,6 @@ theorem eval_field (P : MvPolynomial (Fin m) ℂ) :
     rw [map_mul, MvPolynomial.aeval_X, PowerSeries.coeff_mul]
     exact K.sum_mem fun j _ => K.mul_mem (hS K hK x hx j.1) (hx i j.2)
 
-private theorem eventually_nonzero (c : Fin m → ℂ) (hc : ∃ i, c i ≠ 0) :
-    ∀ᶠ n : ℕ in atTop, (∑ i : Fin m, c i * (n : ℂ) ^ i.val) ≠ 0 := by
-  let R : Polynomial ℂ := ∑ i : Fin m, Polynomial.monomial i.val (c i)
-  have hR : R ≠ 0 := by
-    obtain ⟨i, hi⟩ := hc
-    have hcoeff : R.coeff i.val = c i := by
-      unfold R
-      rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single i]
-      · simp
-      · intro j _ hne
-        rw [Polynomial.coeff_monomial, Finsupp.single_apply,
-          ite_eq_right (fun h => hne (Fin.ext h))]
-      · simp
-    exact fun h => hi (hcoeff.symm.trans (by rw [h, Polynomial.coeff_zero]))
-  have fin : {n : ℕ | R.IsRoot (n : ℂ)}.Finite :=
-    (Polynomial.finite_setOfPred_isRoot hR).preimage
-      (Set.injOn_of_injective (Nat.cast_injective (R := ℂ)))
-  obtain ⟨N, hN⟩ := fin.bddAbove
-  refine eventually_atTop.mpr ⟨N+1, fun n hn he => ?_⟩
-  have hroot : R.IsRoot (n : ℂ) := by
-    change Polynomial.eval _ _ = 0
-    rw [show R = _ from rfl, Polynomial.eval_finsetSum]
-    simpa only [Polynomial.eval_monomial] using he
-  exact absurd (hN (show n ∈ {j : ℕ | R.IsRoot (j : ℂ)} from hroot)) (by omega)
-
 theorem coeff_linear_term (u v : PowerSeries ℂ) {b n : ℕ}
     (hu : ∀ j < b, PowerSeries.coeff j u = 0)
     (hv : PowerSeries.X ^ n ∣ v) :
@@ -216,21 +192,6 @@ theorem coeff_linear_term (u v : PowerSeries ℂ) {b n : ℕ}
     simpa [PowerSeries.coeff_zero_eq_constantCoeff] using PowerSeries.coeff_X_pow_mul w k 0
   rw [h, h, h, map_mul]
 
-private theorem first_order (P : MvPolynomial (Fin m) ℂ)
-    (x y : Fin m → PowerSeries ℂ) {b n : ℕ} (hn : b < n)
-    (h : ∀ j < b, ∀ i, PowerSeries.coeff j (MvPolynomial.aeval x (P.pderiv i)) = 0)
-    (hy : ∀ i, PowerSeries.X ^ n ∣ y i - x i) :
-    PowerSeries.coeff (b+n) (MvPolynomial.aeval y P) -
-      PowerSeries.coeff (b+n) (MvPolynomial.aeval x P) =
-      ∑ i, PowerSeries.coeff b (MvPolynomial.aeval x (P.pderiv i)) *
-        PowerSeries.coeff n (y i - x i) := by
-  have hd := (eval_taylor x y _ hy P).2
-  rw [← pow_add, PowerSeries.X_pow_dvd_iff] at hd
-  have he := hd (b+n) (by omega)
-  rw [map_sub, map_sub, map_sum, sub_eq_zero] at he
-  rw [he]
-  exact Finset.sum_congr rfl (fun i _ => coeff_linear_term _ _ (fun j hj => h j hj i) (hy i))
-
 /-- A polynomial `Q` of positive total degree whose evaluation at the Euler jets of `a` has
 eventually zero coefficients forces every coefficient of `a` into `ℚ(S)` for one finite set `S`.
 In the proof, `b` is the first order of a nonzero evaluated partial derivative; this shifts the
@@ -241,9 +202,47 @@ theorem finite_coeff_field (Q : MvPolynomial (Fin m) ℂ) (a : PowerSeries ℂ)
       PowerSeries.coeff n (MvPolynomial.aeval (eulerJet a) Q) = 0) :
     ∃ S : Finset ℂ, ∀ n,
       PowerSeries.coeff n a ∈ IntermediateField.adjoin ℚ (S : Set ℂ) := by
+  have eventually_nonzero (c : Fin m → ℂ) (hc : ∃ i, c i ≠ 0) :
+      ∀ᶠ n : ℕ in atTop, (∑ i : Fin m, c i * (n : ℂ) ^ i.val) ≠ 0 := by
+    let R : Polynomial ℂ := ∑ i : Fin m, Polynomial.monomial i.val (c i)
+    have hR : R ≠ 0 := by
+      obtain ⟨i, hi⟩ := hc
+      have hcoeff : R.coeff i.val = c i := by
+        unfold R
+        rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single i]
+        · simp
+        · intro j _ hne
+          rw [Polynomial.coeff_monomial, Finsupp.single_apply,
+            ite_eq_right (fun h => hne (Fin.ext h))]
+        · simp
+      exact fun h => hi (hcoeff.symm.trans (by rw [h, Polynomial.coeff_zero]))
+    have fin : {n : ℕ | R.IsRoot (n : ℂ)}.Finite :=
+      (Polynomial.finite_setOfPred_isRoot hR).preimage
+        (Set.injOn_of_injective (Nat.cast_injective (R := ℂ)))
+    obtain ⟨N, hN⟩ := fin.bddAbove
+    refine eventually_atTop.mpr ⟨N+1, fun n hn he => ?_⟩
+    have hroot : R.IsRoot (n : ℂ) := by
+      change Polynomial.eval _ _ = 0
+      rw [show R = _ from rfl, Polynomial.eval_finsetSum]
+      simpa only [Polynomial.eval_monomial] using he
+    exact absurd (hN (show n ∈ {j : ℕ | R.IsRoot (j : ℂ)} from hroot)) (by omega)
+  have first_order (P : MvPolynomial (Fin m) ℂ)
+      (x y : Fin m → PowerSeries ℂ) {b n : ℕ} (hn : b < n)
+      (h : ∀ j < b, ∀ i, PowerSeries.coeff j (MvPolynomial.aeval x (P.pderiv i)) = 0)
+      (hy : ∀ i, PowerSeries.X ^ n ∣ y i - x i) :
+      PowerSeries.coeff (b+n) (MvPolynomial.aeval y P) -
+        PowerSeries.coeff (b+n) (MvPolynomial.aeval x P) =
+        ∑ i, PowerSeries.coeff b (MvPolynomial.aeval x (P.pderiv i)) *
+          PowerSeries.coeff n (y i - x i) := by
+    have hd := (eval_taylor x y _ hy P).2
+    rw [← pow_add, PowerSeries.X_pow_dvd_iff] at hd
+    have he := hd (b+n) (by omega)
+    rw [map_sub, map_sub, map_sum, sub_eq_zero] at he
+    rw [he]
+    exact Finset.sum_congr rfl (fun i _ => coeff_linear_term _ _ (fun j hj => h j hj i) (hy i))
   classical
   let x : Fin m → PowerSeries ℂ := eulerJet a
-  obtain ⟨P, hP, i, hi⟩ := nonsingular_relation x Q hQ h
+  obtain ⟨P, hP, i, hi⟩ := exists_nonsingular_eventual_relation x Q hQ h
   let L : Fin m → PowerSeries ℂ := fun j => MvPolynomial.aeval x (P.pderiv j)
   have hw : ∃ b : ℕ, ∃ j, PowerSeries.coeff b (L j) ≠ 0 := by
     by_contra! hneg
