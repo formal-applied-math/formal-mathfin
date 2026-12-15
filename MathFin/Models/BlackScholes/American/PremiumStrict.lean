@@ -56,7 +56,8 @@ is necessary for a premium (the regions named here simply become empty at `r = 0
 * `brownianUsualExerciseBoundary_canonical_pos`: the canonical exercise boundary is strictly
   positive.
 * `MathFin.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money`:
-  the market price of the European put is strictly below the American tower value.
+  the market price of the European put is strictly below the American tower value on the
+  deep-in-the-money strip.
 
 ## References
 
