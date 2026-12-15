@@ -122,11 +122,11 @@ theorem tendsto_canonicalPrice_atTop (hk : 0 ≤ k) (x : ℝ) :
     ⟨1, by rintro _ ⟨T, rfl⟩; exact (canonicalPrice_bounds hk x T).2⟩
 
 /-- **Upper bound.** The perpetual value is at most the stationary cap. -/
-theorem canonicalPerpetualPrice_le_stationaryPutCap (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k)
+theorem canonicalPerpetualPrice_le_stationaryPutCap (hk : 0 < k) (hh : 0 ≤ h)
     (x : ℝ) :
     canonicalPerpetualPrice k h x ≤
       stationaryPutCap (perpetualExponent k h) (perpetualJoin k h) x :=
-  ciSup_le fun T ↦ canonicalPrice_le_stationaryPutCap hk hh hhk (perpetualExponent_pos hk)
+  ciSup_le fun T ↦ canonicalPrice_le_stationaryPutCap hk hh (perpetualExponent_pos hk)
     (perpetualJoin_neg hk) (exp_perpetualJoin hk) (perpetualExponent_quadratic hk.le).ge x
     T.coe_nonneg
 
@@ -292,7 +292,7 @@ value `1 − eˣ` at or below the exercise level `d = log (m / (1 + m))`, and
 theorem canonicalPerpetualPrice_eq (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) (x : ℝ) :
     canonicalPerpetualPrice k h x =
       stationaryPutCap (perpetualExponent k h) (perpetualJoin k h) x := by
-  refine le_antisymm (canonicalPerpetualPrice_le_stationaryPutCap hk hh hhk x) ?_
+  refine le_antisymm (canonicalPerpetualPrice_le_stationaryPutCap hk hh x) ?_
   by_cases hx : x ≤ perpetualJoin k h
   · -- below the exercise level the cap is the payoff, earned by stopping at once
     simp only [stationaryPutCap, hx, ↓reduceIte]

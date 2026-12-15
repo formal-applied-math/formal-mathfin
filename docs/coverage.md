@@ -4128,6 +4128,24 @@ boundary regularity, classical curvature, strict log-convexity, or `q > r`
 result is claimed by these entries. The dated baseline below records the
 prior corpus audit, not a verification of this addition.
 
+### American put option boundary: analyticity and hypertranscendence (2026-12-12)
+
+One new entry carries `formalization_status: full`. Its hypotheses are only `K > 0`, `r > 0`,
+`q ≥ 0` and `σ > 0`, with no upper bound on the dividend yield. It concerns the same constructed
+boundary as the two convexity entries above. See
+[the reference page](american-put-boundary.md#analyticity-and-hypertranscendence).
+
+| Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
+|---|---|---|---|
+| `mf-american-put-boundary-hypertranscendental` | `0 < B(τ) < K`; `B` and `log(B/K)` are real analytic on `(0, ∞)`; a nonzero complex polynomial in `τ` and the derivatives of orders `0..n` of either has finitely many zeros on each compact subset of `(0, ∞)` | `MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/Statement.lean`, `MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualExerciseBoundary_hypertranscendental` | `full` |
+
+The default `lake build` passed, including `AxiomAuditGen.lean`, which pins the
+headline to `[propext, Classical.choice, Quot.sound]`, and `lake lint` passed. The
+entry's snippet was verified natively (`ledger verify --use-exec` with `LEDGER_EXEC_LOCAL`). That
+the boundary satisfies no algebraic differential equation over `ℂ(τ)` follows by clearing
+denominators and is not stated separately. Nothing is claimed about the boundary at `τ = 0`.
+The result is new and has not been refereed.
+
 ### Implied volatility for every arbitrage-free price; the straddle form of bisection (2026-11-26)
 
 Three new entries carry `formalization_status: full`, closing issue #317's first
