@@ -1761,7 +1761,7 @@ attribute [blueprint "thm:perpetual-american"
   (title := "Perpetual American option")
   (uses := ["def:american-put-value", "def:canonical-american-price", "def:brownian-motion"])
   (statement := /-- On Wiener space, for strike $K > 0$, interest rate $r > 0$, dividend yield
-  $0 \le q \le r$ and volatility $\sigma > 0$, the perpetual American put value, the supremum over
+  $0 \le q$ and volatility $\sigma > 0$, the perpetual American put value, the supremum over
   all stopping times $\tau$, finite or not, of $E[e^{-r\tau}(K - S_\tau)^+]$
   (`brownianPerpetualPut`), is $K - S$ for $0 < S \le S^*$ and $(K - S^*)(S/S^*)^{-m}$ for $S > S^*$.
   Here $m$ is the positive root of $m^2 + (h + 1 - k)m - k = 0$ with $k = 2r/\sigma^2$,
@@ -1776,8 +1776,7 @@ attribute [blueprint "thm:perpetual-american"
   first time the price reaches $S^*$, through optional sampling of the Wald exponential
   $e^{-rt}S_t^{-m}$. Without dividends the value is the limit, as $T \to \infty$, of the American
   put prices of the Black–Scholes market at horizon $T$, each under a pricing measure of that
-  horizon (`tendsto_americanPrice_market_brownianPerpetualPut`). Dividend yields $q > r$ are not
-  covered. -/)]
+  horizon (`tendsto_americanPrice_market_brownianPerpetualPut`). -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq
 
 attribute [blueprint "thm:american-put-boundary-convex"
