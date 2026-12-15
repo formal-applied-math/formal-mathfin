@@ -68,8 +68,9 @@ namespace MathFin
 
 /-- **The jump-diffusion call price is convex in the strike.** For any drift, any `σ` (`σ = 0`
 included), any jump law and a finite forward, `k ↦ C(S, k, τ)` is convex: it is the discount factor
-times the undiscounted call price of the price `Seʸ` (`jumpDiffusionCallPrice_eq_mul_integral`),
-convex under any law (`convexOn_integral_call`). -/
+times the call transform of the law of the price `Seʸ`
+(`jumpDiffusionCallPrice_eq_mul_callTransform`), convex under any law
+(`convexOn_integral_call`). -/
 theorem convexOn_jumpDiffusionCallPrice_strike (S r b σ : ℝ) (Λ : ℝ≥0) {ν : Measure ℝ}
     [IsProbabilityMeasure ν] (τ : ℝ≥0)
     (hY : Integrable rexp (jumpDiffusionIncrementLaw b σ Λ ν τ)) :
@@ -78,7 +79,7 @@ theorem convexOn_jumpDiffusionCallPrice_strike (S r b σ : ℝ) (Λ : ℝ≥0) {
     by fun_prop
   ((convexOn_integral_call (hY.const_mul S)).smul (Real.exp_pos (-r * τ)).le).congr fun k _ ↦ by
     simpa only [smul_eq_mul, callTransform_map hmeas] using
-      (jumpDiffusionCallPrice_eq_mul_integral S k r b σ Λ ν τ).symm
+      (jumpDiffusionCallPrice_eq_mul_callTransform S k r b σ Λ ν τ).symm
 
 /-- **With a Gaussian part the call price is strictly convex in the strike.** For `σ ≠ 0`, `τ > 0`,
 a spot `S > 0` and a finite forward, `k ↦ C(S, k, τ)` is strictly convex on `(0, ∞)`, for any jump
@@ -96,7 +97,7 @@ theorem strictConvexOn_jumpDiffusionCallPrice_strike {S r b σ : ℝ} (hS : 0 < 
       jumpDiffusionIncrementLaw_price_mem_Ioo_ne_zero b hσ Λ ν hτ hS (mem_Ioi.1 hk₁).le hk).smul
     (Real.exp_pos (-r * τ))).congr fun k _ ↦ by
     simpa only [smul_eq_mul, callTransform_map hmeas] using
-      (jumpDiffusionCallPrice_eq_mul_integral S k r b σ Λ ν τ).symm
+      (jumpDiffusionCallPrice_eq_mul_callTransform S k r b σ Λ ν τ).symm
 
 /-- **The Black–Scholes call price is strictly convex in the strike** on `(0, ∞)`, for `S, σ > 0`
 and `τ > 0`: it is the jump-diffusion call price without jumps at the drift `r − σ²/2`

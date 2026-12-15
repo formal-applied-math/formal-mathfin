@@ -130,7 +130,7 @@ lemma jumpDiffusionDigitalPrice_eq (S K r b σ : ℝ) (Λ : ℝ≥0) (ν : Measu
   congr 1
 
 /-- The call price is the discount factor times the call transform of the law of the price `Seʸ`. -/
-lemma jumpDiffusionCallPrice_eq_mul_integral (S K r b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ)
+lemma jumpDiffusionCallPrice_eq_mul_callTransform (S K r b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ)
     (τ : ℝ≥0) :
     jumpDiffusionCallPrice S K r b σ Λ ν τ
       = rexp (-r * τ) * callTransform
@@ -157,7 +157,7 @@ theorem hasDerivAt_jumpDiffusionCallPrice_strike {S r b σ : ℝ} (hS : 0 < S) (
   rw [jumpDiffusionDigitalPrice_eq, ← mul_neg]
   exact ((hasDerivAt_integral_call (by fun_prop : Measurable fun y ↦ S * rexp y)
     (hY.const_mul S) hK).const_mul (rexp (-r * τ))).congr_of_eventuallyEq
-    (Eventually.of_forall fun k ↦ jumpDiffusionCallPrice_eq_mul_integral S k r b σ Λ ν τ)
+    (Eventually.of_forall fun k ↦ jumpDiffusionCallPrice_eq_mul_callTransform S k r b σ Λ ν τ)
 
 /-- Without jumps the log-return is Gaussian (`jumpDiffusionIncrementLaw_zero`), so its forward is
 finite. -/
@@ -345,7 +345,7 @@ theorem differentiableAt_jumpDiffusionCallPrice_strike_iff {S K r b σ : ℝ} (h
   have hC : (fun k ↦ jumpDiffusionCallPrice S k r b σ Λ ν τ)
       = fun k ↦ rexp (-r * τ) * callTransform
           ((jumpDiffusionIncrementLaw b σ Λ ν τ).map fun y ↦ S * rexp y) k :=
-    funext fun k ↦ jumpDiffusionCallPrice_eq_mul_integral S k r b σ Λ ν τ
+    funext fun k ↦ jumpDiffusionCallPrice_eq_mul_callTransform S k r b σ Λ ν τ
   have hI : (fun k ↦ rexp (-r * τ) * callTransform
         ((jumpDiffusionIncrementLaw b σ Λ ν τ).map fun y ↦ S * rexp y) k)
       = fun k ↦ rexp (-r * τ)
