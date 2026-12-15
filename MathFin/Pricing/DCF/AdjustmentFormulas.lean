@@ -28,8 +28,8 @@ cash-flow process under the pricing measure with the adjusted gross factor
   of the finite-horizon Miles–Ezzell adjustment (Theorem 2.13).
 * `milesEzzell_equity_adjustment` and `milesEzzell_tcf_adjustment`: the
   consequences for FTE (equation (2.31)) and TCF (equation (2.30)).
-* `milesEzzell_sub_modiglianiMiller`: difference of the two proposed adjustments.
-* `modiglianiMiller_adjustment_contradiction`: Theorem 2.14 outside the degenerate cases.
+* `modiglianiMiller_adjustment_inconsistent`: Theorem 2.14, the inconsistency of
+  the Modigliani–Miller adjustment under market-value financing.
 
 ## References
 
@@ -314,11 +314,9 @@ theorem milesEzzell_sub_modiglianiMiller (u r τ l : ℝ) (hr : 1+r ≠ 0) :
     ((1+u)*(1-τ*r*l/(1+r))-1) - u*(1-τ*l) = τ*l*(u-r)/(1+r) := by
   field_simp [hr] <;> ring
 
-/-- Theorem 2.14: under the Miles–Ezzell assumptions, the Modigliani–Miller
-adjustment cannot equal the Miles–Ezzell WACC when the tax rate, debt ratio,
-and risk premium have nonzero product. The conclusion compares the two
-adjustments under the same date-specific inputs; it makes no claim against
-the Modigliani–Miller theorem under autonomous financing. -/
+/-- Algebraic ingredient of Theorem 2.14: the two adjustment expressions
+are unequal when the tax rate, debt ratio and risk premium have nonzero
+product. The model-level contradiction is proved below. -/
 theorem modiglianiMiller_adjustment_contradiction (u r τ l : ℝ)
     (hr : 1+r ≠ 0) (hnon : τ*l*(u-r) ≠ 0) :
     (1+u)*(1-τ*r*l/(1+r))-1 ≠ u*(1-τ*l) := by
@@ -326,6 +324,27 @@ theorem modiglianiMiller_adjustment_contradiction (u r τ l : ℝ)
   have hd := milesEzzell_sub_modiglianiMiller u r τ l hr
   rw [h, sub_self] at hd
   exact (div_ne_zero hnon hr) hd.symm
+
+/-- Theorem 2.14 (Contradiction of the Modigliani–Miller adjustment).
+Under market-value financing and deterministic unlevered capital costs,
+the Modigliani–Miller adjustment cannot hold for WACC throughout the horizon
+if at some date the product of the tax rate, debt ratio and unlevered risk
+premium is nonzero. This is a contradiction with the valuation assumptions,
+not a refutation of Modigliani–Miller under autonomous financing. -/
+theorem modiglianiMiller_adjustment_inconsistent
+    (h : MarketValueFinancingInputs P Q F τ τ₀ Bu Bl Xu Xl D Vu Vl r l g T)
+    (hu : ValuationInputs P F (firmCashFlowAfterTax τ Bu Xu) Vu k T)
+    {t : ℕ} (ht : t < T) (hnon : τ₀ * l t * (k t - r t) ≠ 0) :
+    ¬ DeterministicCostOfCapital P F (firmCashFlowAfterTax τ Bu Xu) Vl
+      (fun i => k i * (1 - τ₀ * l i)) T := by
+  intro hMM
+  have hME := milesEzzell_from_unlevered h hu t ht
+  have hfalse : ∀ᵐ ω ∂P, False := by
+    filter_upwards [hME, hMM t ht] with ω hm hmm
+    exact modiglianiMiller_adjustment_contradiction (k t) (r t) τ₀ (l t)
+      (h.unlevered.gross_ne_zero t ht) hnon (hm.symm.trans hmm)
+  obtain ⟨_, hf⟩ := hfalse.exists
+  exact hf
 
 end Taxed
 end MathFin.DCF
