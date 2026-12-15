@@ -55,7 +55,7 @@ compensated-integral content is our own.
 ## References
 
 * [Applebaum (2009)][Applebaum2009], Thm 4.2.3
-* [*cgarryZA/LevyStochCalc*][LevyStochCalc], cited axiom #6
+* [C. Garry, *LevyStochCalc v0.1.1*][LevyStochCalcCompensatedIsometry], `itoLevyIsometry`
 
 ## Tags
 
@@ -446,7 +446,7 @@ noncomputable def itoLevyIntegralL2 (N : PoissonRandomMeasure P ν) :
   refine LinearMap.extendOfNorm (E := ↥(levySimpleModule N)) (F := Lp ℝ 2 P) (intAssembly N) ?_
   exact embCorestrict N
 
-/-- **The Itô–Lévy `L²` isometry, in full generality** — LevyStochCalc's cited axiom #6: on the
+/-- **The Itô–Lévy `L²` isometry** on the closure of the marked simple integrands. On the
 whole `L²` closure `levyClosure`, `‖itoLevyIntegralL2 H‖ = ‖H‖`. The compensated-Poisson stochastic
 integral is an `L²` isometry — proven on marked simple integrands (`assembly_isometry`, summing the
 overlapping-box bilinear pairing) and extended by continuity to their closure. -/

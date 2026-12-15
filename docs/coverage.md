@@ -4757,8 +4757,8 @@ tagged).
 > **Prior (2026-07-18, jump calculus — the Itô–Lévy integral CLM):** corpus **339**,
 > **307 full + 18 wrappers = 325/339 delivery-ready**, 14 reduced cores, 0 placeholders. The
 > **jump/Lévy axis** now carries the compensated-Poisson (Itô–Lévy) stochastic integral all the way
-> to a continuous linear operator and its `L²` isometry — **`cgarryZA/LevyStochCalc`'s (Apache-2.0,
-> cited) axiom #6 in full generality** (`sc-levy-integral-clm-isometry`,
+> to a continuous linear operator and its `L²` isometry on the closure of the marked simple
+> integrands (`sc-levy-integral-clm-isometry`,
 > `Probability/Jumps/PoissonCompensatedIntegralOperator`). The integral `H ↦ ∫ H dÑ` is built on marked
 > simple integrands (`levySimpleModule`, a `Finsupp` submodule of adapted bounded space-time-box
 > coefficients), shown an isometry there (`assembly_isometry`, summing the overlapping-box bilinear
@@ -4771,12 +4771,17 @@ tagged).
 > `sc-levy-isometry-compensated-simple` (the grid double sum
 > `𝔼[(∑ⱼ∑ₗ φⱼₗ·Ñ((tⱼ,tⱼ₊₁]×Aₗ))²] = ∑ⱼ∑ₗ 𝔼[φⱼₗ²]·(tⱼ₊₁−tⱼ)·ν(Aₗ)`,
 > `Probability/Jumps/PoissonCompensatedIntegralL2`) and `sc-levy-isometry-normform` (norm form
-> `𝔼[(∫ H dÑ)²] = ‖H‖²_{L²(dP⊗dt⊗dν)}`) proved axiom #6 at the simple level via the single
+> `𝔼[(∫ H dÑ)²] = ‖H‖²_{L²(dP⊗dt⊗dν)}`) established the isometry at the simple level via the
 > independent-scattering PRM field `indep_of_disjoint_region` (with the diagonal Poisson second
 > moment `𝔼[Ñ(B)²]=ν̂(B)`, a Mathlib gap-fill via the pmf index-shift `(n+1)·c_r(n+1)=r·c_r(n)`); the
 > integral CLM **closes their declared dense-extension follow-up**. **Honest scope**: all four
 > `sc-levy-*` entries are axiom-clean `full`; PRM *existence* (LevyStochCalc's axiom #2 — Mathlib has
 > no PRM substrate) remains a declared, deferred Summit.
+>
+> **Upstream update.** Christian Garry proves the compensated-Poisson process isometry in
+> [LevyStochCalc v0.1.1](https://github.com/cgarryZA/LevyStochCalc/blob/v0.1.1/LevyStochCalc/Poisson/Compensated.lean#L207-L238).
+> The package states its result for the càdlàg integral process. The MathFin CLM above uses
+> the `L²` closure of the library's marked simple integrands.
 >
 > **Prior (2026-07-16, multi-asset matrix Riccati):** the two matrix-Riccati `full` entries
 > `mf-mm-matrix-riccati` / `mf-mm-matrix-value` (`Markets/Microstructure/MatrixMarketMakingRiccati`, BEGV
