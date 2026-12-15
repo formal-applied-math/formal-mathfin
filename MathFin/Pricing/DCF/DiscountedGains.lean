@@ -25,6 +25,7 @@ separate hypotheses; the recursion alone does not imply them.
 
 * `isEMM_discountedGains_iff`: the gains martingale condition is equivalent to the
   one-period risk-neutral pricing recursion under the stated analytic assumptions.
+* `valuationWithContinuation_of_isEMM`: conditional DCF through a finite cutoff under an EMM.
 * `noArbitrage_discountedGains_iff_exists_riskNeutral`: the finite-horizon FTAP
   for the single dividend-paying asset, with bounded payments and values.
 
@@ -147,6 +148,23 @@ theorem isEMM_discountedGains_iff {P Q : Measure Ω} {F : Filtration ℕ m}
     exact IsEMM.of_condExp_succ hequiv hGm hGi
       (fun t ht => (hstep t ht).mpr (h t ht))
 
+/-- An equivalent martingale measure of the discounted gains prices the cash flows through a
+cutoff and the ex-payment continuation at that cutoff. -/
+theorem valuationWithContinuation_of_isEMM {P Q : Measure Ω} {F : Filtration ℕ m}
+    {CF V : Process Ω} {r : ℕ → ℝ} {T t u : ℕ}
+    (hQ : IsEMM F P (discountedGains r CF V) T Q)
+    (hr : ∀ i < T, 0 < 1 + r i)
+    (hCF : ∀ i < T, Integrable (CF (i + 1)) Q) (hV : ∀ i ≤ T, Integrable (V i) Q)
+    (hCFknown : ∀ i < T, Measurable[F (i + 1)] (CF (i + 1)))
+    (hVknown : ∀ i ≤ T, Measurable[F i] (V i)) (htu : t ≤ u) (hu : u ≤ T) :
+    V t =ᵐ[Q] fun ω ↦
+      (∑ s ∈ Finset.Ioc t u, (Q[CF s | F t]) ω / discountDenom r t s) +
+        (Q[V u | F t]) ω / discountDenom r t u := by
+  haveI := hQ.isProb
+  exact valuationWithContinuation hCF hV (hVknown t (htu.trans hu))
+    (fun i hi ↦ (hr i hi).ne')
+    ((isEMM_discountedGains_iff hQ.toIsEquivProbMeasure hr hCF hV hCFknown hVknown).mp hQ) htu hu
+
 /-- **Finite-horizon FTAP for a dividend-paying asset.** With deterministic positive gross
 rates and bounded adapted payments and ex-payment values, no arbitrage for the discounted
 cum-dividend gains is equivalent to an equivalent probability measure satisfying the
@@ -166,10 +184,10 @@ theorem noArbitrage_discountedGains_iff_exists_riskNeutral {P : Measure Ω} [IsP
     haveI := hequiv.isProb
     exact isEMM_discountedGains_iff hequiv hr
       (fun i hi ↦ Integrable.of_bound
-        ((hCFknown i hi).mono (F.le (i + 1))).aestronglyMeasurable C
+        ((hCFknown i hi).mono (F.le (i + 1)) le_rfl).aestronglyMeasurable C
         (ae_of_all Q (hCFbounded i hi)))
       (fun i hi ↦ Integrable.of_bound
-        ((hVknown i hi).mono (F.le i)).aestronglyMeasurable C (ae_of_all Q (hVbounded i hi)))
+        ((hVknown i hi).mono (F.le i) le_rfl).aestronglyMeasurable C (ae_of_all Q (hVbounded i hi)))
       hCFknown hVknown
   refine (noArbitrage_iff_exists_isEMM (fun t ht ↦ stronglyMeasurable_discountedGains r
     (fun i hi ↦ hCFknown i (hi.trans_le ht)) (hVknown t ht))).trans ?_

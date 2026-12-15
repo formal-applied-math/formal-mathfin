@@ -131,6 +131,25 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-14 — corpus 1136, modules 1103 — discounted cash flow and the FTAP
+
+Three source reviewers traced the discounted gains, fixed-measure uniqueness, and the
+constant-cost counterexample through the library. This integration uses the existing
+Dalang–Morton–Willinger theorem and separates finite-horizon measure existence from
+conditional continuation and transversality.
+
+| Lenses | Work to carry forward |
+| --- | --- |
+| Inspired math and elegance | Discounted ex-payment value and cumulative distributions form the gains process. Its martingale equation cancels the already-known payments. |
+| Upstream coherence and zero slop | The i.i.d. path-law API now specializes the varying-law version. Deflated pricing with a cutoff specializes the same conditional DCF iteration at zero rates. |
+| Architecture and first principles | DMW supplies a measure for the bounded one-asset example. The EMM gives the conditional valuation with the continuation term still present. |
+| Lean conventions and claim clarity | The corpus checks both constant-cost recursions in the counterexample. The infinite-horizon uniqueness statement fixes the measure and needs transversality. |
+
+### Ranked backlog
+
+1. Connect bounded dividend-paying assets and conditional DCF to the existing FTAP. [done: DiscountedGains.lean and the DCF blueprint]
+2. Reuse the finite conditional valuation under deflation and share the product-law conditional expectation. [done: DeflatedTransversality.lean and FiniteProductPaths.lean]
+
 ## 2026-12-14 — corpus 1037, modules 1000 — DCF gains bridge and headline corpus
 
 Three independent source reviewers read the local draft, splitting the lenses

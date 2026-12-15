@@ -213,6 +213,9 @@ import MathFin.Pricing.Duality.ConvexDuality
 import MathFin.Pricing.FTAP.FTAPComplete
 import MathFin.Pricing.FTAP.FTAPDiscrete
 import MathFin.Pricing.FTAP.MarketFTAP
+import MathFin.Pricing.DCF.DiscountedGains
+import MathFin.Pricing.DCF.ContinuationValue
+import MathFin.Pricing.DCF.DeflatedTransversality
 import MathFin.Pricing.ForwardMeasure
 import MathFin.Pricing.Market
 import MathFin.Pricing.MonteCarlo
@@ -1302,6 +1305,40 @@ attribute [blueprint "thm:dmw-multi-asset"
   of the minimisers of the fibre potentials of the conditional law of the increment
   (`exists_isOnePeriodDensity`), and the weights paste backward. -/)]
   MathFin.noArbitrage_iff_exists_isEMM
+
+attribute [blueprint "thm:dcf-ftap"
+  (title := "Finite-horizon FTAP for discounted cash flow")
+  (uses := ["thm:dmw-multi-asset", "def:emm"])
+  (statement := /-- For an asset with bounded adapted payments and ex-payment values and deterministic positive
+  gross rates, no arbitrage for the discounted cum-dividend gains through the given horizon is
+  equivalent to the existence of an equivalent probability measure satisfying the one-period
+  risk-neutral pricing recursion. This applies Dalang–Morton–Willinger to the discounted gains. -/)]
+  MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral
+
+attribute [blueprint "thm:dcf-finite-continuation"
+  (title := "Conditional DCF through a finite cutoff")
+  (statement := /-- The date-$t$ value from the one-period DCF recursion equals the discounted conditional cash
+  flows through the cutoff plus the discounted conditional ex-payment value at the cutoff.
+  The gross rates are deterministic and nonzero, and the inputs satisfy the stated adaptedness
+  and integrability conditions. -/)]
+  MathFin.DCF.valuationWithContinuation
+
+attribute [blueprint "thm:dcf-ftap-continuation"
+  (title := "Discounted cash-flow valuation under a gains martingale measure")
+  (uses := ["def:emm", "thm:dcf-finite-continuation"])
+  (statement := /-- For a given equivalent martingale measure of discounted cum-dividend gains, the value at a
+  date up to the horizon equals the discounted conditional cash flows through a cutoff plus the
+  discounted conditional ex-payment value at the cutoff. Payments and values are adapted and
+  integrable under that measure, and deterministic gross rates are positive. -/)]
+  MathFin.DCF.valuationWithContinuation_of_isEMM
+
+attribute [blueprint "thm:dcf-deflated-transversality"
+  (uses := ["thm:dcf-finite-continuation"])
+  (title := "Fixed-measure DCF uniqueness under transversality")
+  (statement := /-- For a given probability measure, cash-flow process and nonzero deflator, two adapted integrable
+  deflated values that satisfy the pricing recursion and have vanishing conditional expected
+  deflated continuation agree almost surely at every valuation date. -/)]
+  MathFin.riskNeutral_value_unique
 
 attribute [blueprint "def:state-price-pricing"
   (title := "Pricing by state prices")

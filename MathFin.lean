@@ -445,7 +445,7 @@ public import MathFin.Pricing.Numeraire
 public import MathFin.Pricing.ForwardMeasure
 public import MathFin.Pricing.NoArbitrageCore
 public import MathFin.Pricing.FTAP.FTAP
-public import MathFin.Pricing.FTAP.Transversality
+public import MathFin.Pricing.DCF.DeflatedTransversality
 public import MathFin.Pricing.ReplicationPricing
 -- Phase 13 additions:
 public import MathFin.Pricing.StatePrices

@@ -65,20 +65,25 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 ### Stochastic DCF and the finite-horizon FTAP (2026-12-14)
 
 The DCF modules formalize discrete-time valuation before financing and firm income taxes.
-For deterministic gross rates, the traded gains of one share are changes in its discounted
-ex-payment value plus cumulative discounted cash flows. The two are collected in
-`DCF.discountedGains`. Under an equivalent probability measure and the stated adaptedness
+For deterministic gross rates, `DCF.discountedGains` defines the level `G_t` as discounted
+ex-payment value `V_t/B_t` plus the sum of `CF_s/B_s` over `1 ≤ s ≤ t`. The gain from holding
+one share across a date is `G_{t+1} − G_t`. Under an equivalent probability measure and the stated adaptedness
 and integrability assumptions, `DCF.isEMM_discountedGains_iff` identifies the gains
 martingale condition with the one-period risk-neutral DCF equation. For bounded adapted
 cash flows and values, `DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies the
 library's Dalang–Morton–Willinger FTAP to obtain the equivalence with finite-horizon no
-arbitrage. Boundedness gives integrability under the measure supplied by that theorem.
+arbitrage for the given gains process and bounded predictable strategies. Boundedness gives
+integrability under the measure supplied by that theorem. `valuationWithContinuation_of_isEMM`
+iterates the recursion through a cutoff and retains the discounted terminal value. The finite
+cash-flow-only formula sets the terminal ex-payment value to zero.
 
 The finite recursion retains a terminal continuation value. At infinite horizon,
-`riskNeutral_value_unique` selects a value for a fixed measure and cash-flow process
-under a transversality condition. The condition is imposed on the conditional expected
-deflated continuation. The second FTAP's completeness question governs uniqueness across
-pricing measures separately. The DCF counterexample shows why even a constant cost of capital
+`riskNeutral_value_unique` gives at most one value process, up to almost-sure equality at
+each date, for a fixed measure, cash-flow process and nonzero deflator. Its transversality
+condition requires the conditional expected deflated continuation to tend to zero. The
+finite-horizon FTAP supplies a measure for the specified horizon. The infinite-horizon
+result uses one given measure across all dates. Uniqueness of pricing measures concerns
+the second FTAP under its own completeness hypotheses. The DCF counterexample shows why even a constant cost of capital
 alone does not eliminate the continuation term.
 
 ### The strong Markov property of Brownian motion (2026-12-12)

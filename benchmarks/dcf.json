@@ -81,10 +81,10 @@
     {
       "id": "mf-dcf-constant-cost-counterexample",
       "name": "Equivalent laws with different transversality behavior",
-      "description": "The constructed product laws are globally equivalent. The firm process satisfies risk-neutral transversality with unit deflator, but its subjective expected value discounted by 2^n does not tend to zero; its chronological subjective discounted cash-flow sum tends to 1/16.",
+      "description": "The constructed product laws are globally equivalent. The firm process satisfies risk-neutral transversality with unit deflator, but its subjective expected value discounted by 2^n does not tend to zero; its chronological subjective discounted cash-flow sum tends to 1/16. The one-period pricing equations hold with gross cost of capital 2 under the subjective law and gross risk-free rate 1 under the pricing law.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Pricing.DCF.ConstantCostCounterexample\n\nopen MeasureTheory MathFin MathFin.DCF\nopen scoped NNReal\nnamespace DCFBenchmark\nopen Filter\nopen scoped Topology\nopen MathFin.DCF.ConstantCostCounterexample\n\ntheorem benchmark_globally_equivalent : IsEquivProbMeasure (law false) (law true) :=\n  MathFin.DCF.ConstantCostCounterexample.globally_equivalent\n\ntheorem benchmark_riskNeutral_transversal :\n    MathFin.RiskNeutralTransversality (law true) flipFiltration (fun _ _ => 1) firm :=\n  MathFin.DCF.ConstantCostCounterexample.riskNeutral_transversal\n\ntheorem benchmark_subjective_residual_not_zero :\n    ¬ Tendsto (fun n => (∫ ω, firm n ω ∂law false) / (2 : ℝ)^n) atTop (𝓝 0) :=\n  MathFin.DCF.ConstantCostCounterexample.subjective_residual_not_zero\n\ntheorem benchmark_subjective_infinite_DCF :\n    Tendsto (fun N => ∑ n ∈ Finset.range N,\n      (∫ ω, cash (n+1) ω ∂law false) / (2 : ℝ)^(n+1)) atTop (𝓝 (1/16)) :=\n  MathFin.DCF.ConstantCostCounterexample.subjective_infinite_DCF\n\nend DCFBenchmark\n"
+        "lean": "import MathFin.Pricing.DCF.ConstantCostCounterexample\n\nopen MeasureTheory MathFin MathFin.DCF\nopen scoped NNReal\nnamespace DCFBenchmark\nopen Filter\nopen scoped Topology\nopen MathFin.DCF.ConstantCostCounterexample\n\ntheorem benchmark_globally_equivalent : IsEquivProbMeasure (law false) (law true) :=\n  MathFin.DCF.ConstantCostCounterexample.globally_equivalent\n\ntheorem benchmark_constant_cost_pricing (q : Bool) (n : ℕ) :\n    (law q)[cash (n + 1) + firm (n + 1) | flipFiltration n] =ᵐ[law q]\n      fun ω ↦ (if q then 1 else 2) * firm n ω :=\n  MathFin.DCF.ConstantCostCounterexample.pricing_step q n\n\ntheorem benchmark_riskNeutral_transversal :\n    MathFin.RiskNeutralTransversality (law true) flipFiltration (fun _ _ => 1) firm :=\n  MathFin.DCF.ConstantCostCounterexample.riskNeutral_transversal\n\ntheorem benchmark_subjective_residual_not_zero :\n    ¬ Tendsto (fun n => (∫ ω, firm n ω ∂law false) / (2 : ℝ)^n) atTop (𝓝 0) :=\n  MathFin.DCF.ConstantCostCounterexample.subjective_residual_not_zero\n\ntheorem benchmark_subjective_infinite_DCF :\n    Tendsto (fun N => ∑ n ∈ Finset.range N,\n      (∫ ω, cash (n+1) ω ∂law false) / (2 : ℝ)^(n+1)) atTop (𝓝 (1/16)) :=\n  MathFin.DCF.ConstantCostCounterexample.subjective_infinite_DCF\n\nend DCFBenchmark\n"
       },
       "metadata": {
         "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow (2027)",
@@ -94,7 +94,7 @@
           }
         ],
         "formalization_status": "full",
-        "formalization_scope": "The constructed product laws are globally equivalent. The firm process satisfies risk-neutral transversality with unit deflator, but its subjective expected value discounted by 2^n does not tend to zero; its chronological subjective discounted cash-flow sum tends to 1/16."
+        "formalization_scope": "The constructed product laws are globally equivalent. The firm process satisfies risk-neutral transversality with unit deflator, but its subjective expected value discounted by 2^n does not tend to zero; its chronological subjective discounted cash-flow sum tends to 1/16. With a unit pricing account the subjective law has gross expected payoff return 2, so its role in this example is distinct from that of an equivalent martingale measure."
       }
     },
     {
@@ -194,11 +194,11 @@
     },
     {
       "id": "mf-dcf-emm-discounted-gains",
-      "name": "Equivalent martingale measure and DCF pricing recursion",
-      "description": "For a probability measure Q equivalent to P, deterministic positive gross risk-free rates and adapted integrable payments and values, the discounted gains process admits the given equivalent martingale measure up to the horizon exactly when the one-period risk-neutral pricing recursion holds almost surely under Q.",
+      "name": "Finite-horizon FTAP for discounted cash flow",
+      "description": "For a probability measure Q equivalent to P, deterministic positive gross risk-free rates and adapted integrable payments and values, the discounted gains process admits the given equivalent martingale measure up to the horizon exactly when the one-period risk-neutral pricing recursion holds almost surely under Q. If payments and values are bounded, no arbitrage for the given discounted gains process is equivalent to the existence of an equivalent probability measure satisfying that recursion.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Pricing.DCF.DiscountedGains\n\nopen MeasureTheory MathFin MathFin.DCF\nnamespace DCFBenchmark\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n\ntheorem benchmark_discounted_gains {P Q : Measure Ω} {F : Filtration ℕ m}\n    {CF V : Process Ω} {r : ℕ → ℝ} {T : ℕ}\n    (hequiv : IsEquivProbMeasure P Q)\n    (hr : ∀ i < T, 0 < 1+r i)\n    (hCF : ∀ i < T, Integrable (CF (i+1)) Q)\n    (hV : ∀ i ≤ T, Integrable (V i) Q)\n    (hCFknown : ∀ i < T, Measurable[F (i+1)] (CF (i+1)))\n    (hVknown : ∀ i ≤ T, Measurable[F i] (V i)) :\n    IsEMM F P (discountedGains r CF V) T Q ↔\n      ∀ i < T, (1+r i) • V i =ᵐ[Q] Q[CF (i+1) + V (i+1) | F i] :=\n  MathFin.DCF.isEMM_discountedGains_iff hequiv hr hCF hV hCFknown hVknown\n\nend DCFBenchmark\n"
+        "lean": "import MathFin.Pricing.DCF.DiscountedGains\n\nopen MeasureTheory MathFin MathFin.DCF\nnamespace DCFBenchmark\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n\ntheorem benchmark_discounted_gains {P Q : Measure Ω} {F : Filtration ℕ m}\n    {CF V : Process Ω} {r : ℕ → ℝ} {T : ℕ}\n    (hequiv : IsEquivProbMeasure P Q)\n    (hr : ∀ i < T, 0 < 1+r i)\n    (hCF : ∀ i < T, Integrable (CF (i+1)) Q)\n    (hV : ∀ i ≤ T, Integrable (V i) Q)\n    (hCFknown : ∀ i < T, Measurable[F (i+1)] (CF (i+1)))\n    (hVknown : ∀ i ≤ T, Measurable[F i] (V i)) :\n    IsEMM F P (discountedGains r CF V) T Q ↔\n      ∀ i < T, (1+r i) • V i =ᵐ[Q] Q[CF (i+1) + V (i+1) | F i] :=\n  MathFin.DCF.isEMM_discountedGains_iff hequiv hr hCF hV hCFknown hVknown\n\ntheorem benchmark_noArbitrage_discounted_gains {P : Measure Ω} [IsProbabilityMeasure P]\n    {F : Filtration ℕ m} {CF V : Process Ω} {r : ℕ → ℝ} {T : ℕ} {C : ℝ}\n    (hr : ∀ i < T, 0 < 1 + r i)\n    (hCFknown : ∀ i < T, Measurable[F (i + 1)] (CF (i + 1)))\n    (hVknown : ∀ i ≤ T, Measurable[F i] (V i))\n    (hCFbounded : ∀ i < T, ∀ ω, ‖CF (i + 1) ω‖ ≤ C)\n    (hVbounded : ∀ i ≤ T, ∀ ω, ‖V i ω‖ ≤ C) :\n    NoArbitrage F P (discountedGains r CF V) T ↔\n      ∃ Q : Measure Ω, IsEquivProbMeasure P Q ∧\n        ∀ i < T, (1 + r i) • V i =ᵐ[Q] Q[CF (i + 1) + V (i + 1) | F i] :=\n  MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral\n    hr hCFknown hVknown hCFbounded hVbounded\n\nend DCFBenchmark\n"
       },
       "metadata": {
         "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow (2027)",
@@ -208,7 +208,7 @@
           }
         ],
         "formalization_status": "full",
-        "formalization_scope": "For a probability measure Q equivalent to P, deterministic positive gross risk-free rates and adapted integrable payments and values, the discounted gains process admits the given equivalent martingale measure up to the horizon exactly when the one-period risk-neutral pricing recursion holds almost surely under Q."
+        "formalization_scope": "For a probability measure Q equivalent to P, deterministic positive gross risk-free rates and adapted integrable payments and values, the discounted gains process admits the given equivalent martingale measure up to the horizon exactly when the one-period risk-neutral pricing recursion holds almost surely under Q. The second statement applies Dalang–Morton–Willinger to the single discounted cum-dividend gains process. Boundedness gives integrability under the measure chosen by the theorem. The result is finite-horizon. Fixed-measure infinite-horizon transversality and completeness are separate results."
       }
     }
   ]

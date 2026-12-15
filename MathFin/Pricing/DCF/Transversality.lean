@@ -6,7 +6,7 @@ Authors: Andreas Löffler
 module
 
 public import MathFin.Pricing.DCF.RiskNeutralValuation
-public import MathFin.Pricing.FTAP.Transversality
+public import MathFin.Pricing.DCF.DeflatedTransversality
 public import MathFin.Probability.Martingales.EquivMeasure
 public import MathFin.Probability.Martingales.ChangeOfMeasure
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
