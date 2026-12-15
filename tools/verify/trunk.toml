@@ -50,7 +50,8 @@ names = [
   "MathFin.zcbFormula", "MathFin.bondPriceDisc", "MathFin.bondPriceKeyRate", "MathFin.vasicekBondFormula",
   "MathFin.cleanPrice",
   "MathFin.dirtyPrice", "MathFin.bondForwardPrice",
-  "MathFin.schwartzFuturesPrice", "MathFin.CVA.cva", "MathFin.Cox.premiumLeg",
+  "MathFin.schwartzFuturesPrice", "MathFin.schwartzSmithFuturesPrice",
+  "MathFin.CVA.cva", "MathFin.Cox.premiumLeg",
   # insurance
   "MathFin.lifeAnnuityDue", "MathFin.expectedValuePremium", "MathFin.stdDevPremium",
   "MathFin.variancePremium",
