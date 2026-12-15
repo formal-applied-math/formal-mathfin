@@ -61,101 +61,6 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 
-/-! ### Derivatives of the correlation slot and the conditional density -/
-
-/-- The correlation slot `ρ ↦ √(1 − ρ)` has derivative `−1/(2·√(1 − ρ))` at every `ρ < 1`. -/
-private lemma hasDerivAt_sqrt_one_sub {ρ : ℝ} (hρ : ρ < 1) :
-    HasDerivAt (fun x : ℝ ↦ Real.sqrt (1 - x)) (-(1 / (2 * Real.sqrt (1 - ρ)))) ρ := by
-  have hne : (1:ℝ) - ρ ≠ 0 := ne_of_gt (sub_pos.2 hρ)
-  have hc := (Real.hasDerivAt_sqrt hne).comp ρ
-    ((hasDerivAt_const (c := (1:ℝ)) (x := ρ)).sub (hasDerivAt_id ρ))
-  refine hc.congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ ↦ rfl) |>.congr_deriv ?_
-  ring
-
-/-- `√(1 − (√(1 − ρ))²) = √ρ` for `ρ ∈ (0, 1)`. -/
-private lemma sqrt_one_sub_sq_eq_sqrt_rho {ρ : ℝ} (hρ : ρ ∈ Ioo 0 1) :
-    Real.sqrt (1 - (Real.sqrt (1 - ρ)) ^ 2) = Real.sqrt ρ := by
-  rw [Real.sq_sqrt (sub_nonneg.2 hρ.2.le), sub_sub_cancel]
-
-/-- `(√(1 − ρ))² < 1` for `ρ ∈ (0, 1)`. -/
-private lemma sqrt_one_sub_sq_lt_one {ρ : ℝ} (hρ : ρ ∈ Ioo 0 1) :
-    (Real.sqrt (1 - ρ)) ^ 2 < 1 := by
-  rw [Real.sq_sqrt (sub_nonneg.2 hρ.2.le)]
-  linarith [hρ.1]
-
-/-- For `r ^ 2 < 1` the conditional density `y ↦ ϕ(y)·ϕ((b − r·y)/√(1 − r²))` has derivative
-the density itself times `(r·b − y)/(1 − r²)`: the product rule with `ϕ' = −z·ϕ(z)` and
-`(√(1 − r²))² = 1 − r²`. -/
-private lemma condDensity_deriv (b r y : ℝ) (hr : r ^ 2 < 1) :
-    HasDerivAt
-      (fun y' : ℝ ↦ gaussianPDFReal 0 1 y' *
-        gaussianPDFReal 0 1 ((b - r * y') / Real.sqrt (1 - r ^ 2)))
-      (gaussianPDFReal 0 1 y * gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2)) *
-        ((r * b - y) / (1 - r ^ 2))) y := by
-  have hr' : (0:ℝ) < 1 - r ^ 2 := by have := sq_nonneg r; linarith
-  have hs2 : (Real.sqrt (1 - r ^ 2)) ^ 2 = 1 - r ^ 2 := Real.sq_sqrt hr'.le
-  have hgy : HasDerivAt (fun y' : ℝ ↦ (b - r * y') / Real.sqrt (1 - r ^ 2))
-      (-r / Real.sqrt (1 - r ^ 2)) y := by
-    simpa using ((hasDerivAt_const y b).sub ((hasDerivAt_id y).const_mul r)).div_const
-      (Real.sqrt (1 - r ^ 2))
-  have hcomp := (hasDerivAt_gaussianPDFReal_zero_one
-    ((b - r * y) / Real.sqrt (1 - r ^ 2))).comp y hgy
-  have hcomp' := hcomp.congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ ↦ rfl)
-  have hval : (-(y * gaussianPDFReal 0 1 y) *
-        gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2))
-      + gaussianPDFReal 0 1 y *
-        (-((b - r * y) / Real.sqrt (1 - r ^ 2) *
-          gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2))) *
-          (-r / Real.sqrt (1 - r ^ 2))))
-      = gaussianPDFReal 0 1 y * gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2)) *
-        ((r * b - y) / (1 - r ^ 2)) := by
-    field_simp [hr'.ne']
-    rw [hs2]
-    ring
-  refine ((hasDerivAt_gaussianPDFReal_zero_one y).mul hcomp).congr_deriv hval
-    |>.congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ ↦ rfl)
-
-/-- For `r ^ 2 < 1` the conditional density is strictly increasing on `(-∞, r·b]`: its
-derivative there is the positive density `ϕ(y)·ϕ((b − r·y)/√(1 − r²))` times `r·b − y > 0`
-over `1 − r² > 0`. -/
-private lemma strictMonoOn_condDensity (b r : ℝ) (hr : r ^ 2 < 1) :
-    StrictMonoOn
-      (fun y : ℝ ↦ gaussianPDFReal 0 1 y *
-        gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2)))
-      (Set.Iic (r * b)) := by
-  refine strictMonoOn_of_deriv_pos (convex_Iic (r * b)) ?_ ?_
-  · intro y _
-    exact (condDensity_deriv b r y hr).differentiableAt.differentiableWithinAt.continuousWithinAt
-  · intro y hy
-    rw [interior_Iic] at hy
-    have hylt : y < r * b := mem_Iio.1 hy
-    rw [HasDerivAt.deriv (condDensity_deriv b r y hr)]
-    refine mul_pos (mul_pos (gaussianPDFReal_pos 0 1 y one_ne_zero)
-      (gaussianPDFReal_pos 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2)) one_ne_zero))
-      (div_pos (by linarith) (by have := sq_nonneg r; linarith))
-
-/-- For `r ^ 2 < 1` the conditional density is strictly decreasing on `[r·b, ∞)`: its
-derivative there is the positive density times `r·b − y < 0` over `1 − r² > 0`. -/
-private lemma strictAntiOn_condDensity (b r : ℝ) (hr : r ^ 2 < 1) :
-    StrictAntiOn
-      (fun y : ℝ ↦ gaussianPDFReal 0 1 y *
-        gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2)))
-      (Set.Ici (r * b)) := by
-  refine strictAntiOn_of_deriv_neg (convex_Ici (r * b)) ?_ ?_
-  · intro y _
-    exact (condDensity_deriv b r y hr).differentiableAt.differentiableWithinAt.continuousWithinAt
-  · intro y hy
-    rw [interior_Ici] at hy
-    have hylt : r * b < y := mem_Ioi.1 hy
-    rw [HasDerivAt.deriv (condDensity_deriv b r y hr)]
-    have hH : (0:ℝ) < gaussianPDFReal 0 1 y *
-        gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2)) :=
-      mul_pos (gaussianPDFReal_pos 0 1 y one_ne_zero)
-        (gaussianPDFReal_pos 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2)) one_ne_zero)
-    have hsign : (r * b - y) / (1 - r ^ 2) < 0 :=
-      div_neg_of_neg_of_pos (by linarith) (by have := sq_nonneg r; linarith)
-    exact mul_neg_of_pos_of_neg hH hsign
-
 /-! ### The mean of the conditional default probability -/
 
 /-- The conditional default probability is Gaussian-integrable: it is `Φ` of a measurable
@@ -226,16 +131,26 @@ private lemma hasDerivAt_integral_posPart_oneFactorPD_sub {π K : ℝ} (hπ : π
       (gaussianPDFReal 0 1 (PhiInv K) *
           gaussianPDFReal 0 1 ((PhiInv π - Real.sqrt (1 - ρ) * PhiInv K) / Real.sqrt ρ)
         / (2 * Real.sqrt ρ * Real.sqrt (1 - ρ))) ρ := by
-  have hsqrt := hasDerivAt_sqrt_one_sub hρ.2
-  have hN₂ := (hasDerivAt_bivariateNormalCDF_corr (PhiInv π) (PhiInv K)
-    (sqrt_one_sub_sq_lt_one hρ)).comp ρ hsqrt
+  have hsqrt : HasDerivAt (fun x : ℝ ↦ Real.sqrt (1 - x))
+      (-(1 / (2 * Real.sqrt (1 - ρ)))) ρ := by
+    have hne : (1:ℝ) - ρ ≠ 0 := ne_of_gt (sub_pos.2 hρ.2)
+    have hc := (Real.hasDerivAt_sqrt hne).comp ρ
+      ((hasDerivAt_const (c := (1:ℝ)) (x := ρ)).sub (hasDerivAt_id ρ))
+    refine hc.congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ ↦ rfl) |>.congr_deriv ?_
+    ring
+  have hr1 : (Real.sqrt (1 - ρ)) ^ 2 < 1 := by
+    rw [Real.sq_sqrt (sub_nonneg.2 hρ.2.le)]
+    linarith [hρ.1]
+  have hN₂ := (hasDerivAt_bivariateNormalCDF_corr (PhiInv π) (PhiInv K) hr1).comp ρ hsqrt
   have hfunc : (fun ρ' : ℝ ↦ ∫ f, (oneFactorPD π ρ' f - K)⁺ ∂gaussianReal 0 1)
       =ᶠ[𝓝 ρ] (fun ρ' : ℝ ↦ π -
         bivariateNormalCDF (PhiInv π) (PhiInv K) (Real.sqrt (1 - ρ'))) :=
     Filter.eventually_of_mem (Ioo_mem_nhds hρ.1 hρ.2) fun ρ' hρ' ↦
       integral_posPart_oneFactorPD_sub hπ hρ'.1.le hρ'.2 hK
   refine ((hasDerivAt_const ρ π).sub hN₂).congr_of_eventuallyEq hfunc |>.congr_deriv ?_
-  rw [sqrt_one_sub_sq_eq_sqrt_rho hρ]
+  have hrw : Real.sqrt (1 - (Real.sqrt (1 - ρ)) ^ 2) = Real.sqrt ρ := by
+    rw [Real.sq_sqrt (sub_nonneg.2 hρ.2.le), sub_sub_cancel]
+  rw [hrw]
   have hs0 : Real.sqrt ρ ≠ 0 := (Real.sqrt_ne_zero' (x := ρ)).2 hρ.1
   have ht0 : Real.sqrt (1 - ρ) ≠ 0 :=
     (Real.sqrt_ne_zero' (x := 1 - ρ)).2 (sub_pos.2 hρ.2)
@@ -349,18 +264,27 @@ private lemma hasDerivAt_integral_tranchePayoff {π a d : ℝ} (hπ : π ∈ Ioo
           - gaussianPDFReal 0 1 (PhiInv d) *
             gaussianPDFReal 0 1 ((PhiInv π - Real.sqrt (1 - ρ) * PhiInv d) / Real.sqrt ρ))
         / (2 * Real.sqrt ρ * Real.sqrt (1 - ρ) * (d - a))) ρ := by
-  have hsqrt := hasDerivAt_sqrt_one_sub hρ.2
-  have hNd := (hasDerivAt_bivariateNormalCDF_corr (PhiInv π) (PhiInv d)
-    (sqrt_one_sub_sq_lt_one hρ)).comp ρ hsqrt
-  have hNa := (hasDerivAt_bivariateNormalCDF_corr (PhiInv π) (PhiInv a)
-    (sqrt_one_sub_sq_lt_one hρ)).comp ρ hsqrt
+  have hsqrt : HasDerivAt (fun x : ℝ ↦ Real.sqrt (1 - x))
+      (-(1 / (2 * Real.sqrt (1 - ρ)))) ρ := by
+    have hne : (1:ℝ) - ρ ≠ 0 := ne_of_gt (sub_pos.2 hρ.2)
+    have hc := (Real.hasDerivAt_sqrt hne).comp ρ
+      ((hasDerivAt_const (c := (1:ℝ)) (x := ρ)).sub (hasDerivAt_id ρ))
+    refine hc.congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ ↦ rfl) |>.congr_deriv ?_
+    ring
+  have hr1 : (Real.sqrt (1 - ρ)) ^ 2 < 1 := by
+    rw [Real.sq_sqrt (sub_nonneg.2 hρ.2.le)]
+    linarith [hρ.1]
+  have hNd := (hasDerivAt_bivariateNormalCDF_corr (PhiInv π) (PhiInv d) hr1).comp ρ hsqrt
+  have hNa := (hasDerivAt_bivariateNormalCDF_corr (PhiInv π) (PhiInv a) hr1).comp ρ hsqrt
   have hfunc : (fun ρ' : ℝ ↦ ∫ f, tranchePayoff a d (oneFactorPD π ρ' f) ∂gaussianReal 0 1)
       =ᶠ[𝓝 ρ] (fun ρ' : ℝ ↦ (bivariateNormalCDF (PhiInv π) (PhiInv d) (Real.sqrt (1 - ρ'))
           - bivariateNormalCDF (PhiInv π) (PhiInv a) (Real.sqrt (1 - ρ'))) / (d - a)) :=
     Filter.eventually_of_mem (Ioo_mem_nhds hρ.1 hρ.2) fun ρ' hρ' ↦
       integral_tranchePayoff_oneFactorPD hπ hρ'.1.le hρ'.2 ha had hd
   refine (hNd.sub hNa).div_const (d - a) |>.congr_of_eventuallyEq hfunc |>.congr_deriv ?_
-  rw [sqrt_one_sub_sq_eq_sqrt_rho hρ]
+  have hrw : Real.sqrt (1 - (Real.sqrt (1 - ρ)) ^ 2) = Real.sqrt ρ := by
+    rw [Real.sq_sqrt (sub_nonneg.2 hρ.2.le), sub_sub_cancel]
+  rw [hrw]
   have hs0 : Real.sqrt ρ ≠ 0 := (Real.sqrt_ne_zero' (x := ρ)).2 hρ.1
   have ht0 : Real.sqrt (1 - ρ) ≠ 0 := (Real.sqrt_ne_zero' (x := 1 - ρ)).2 (sub_pos.2 hρ.2)
   have hda0 : d - a ≠ 0 := ne_of_gt (sub_pos.2 had)
@@ -371,7 +295,7 @@ private lemma hasDerivAt_integral_tranchePayoff {π a d : ℝ} (hπ : π ∈ Ioo
 `max π (1/2) ≤ a < d < 1`, the LHP tranche expected loss of `[a, d]` is strictly increasing
 in the asset correlation `ρ` on `(0, 1)`. Both threshold quantiles `Φ⁻¹(a), Φ⁻¹(d)` lie on
 the decreasing ray `[√(1 − ρ)·Φ⁻¹(π), ∞)` of the conditional density
-`strictAntiOn_condDensity`, making the numerator of
+`strictAntiOn_bivariateNormalCondPDF_Ici`, making the numerator of
 `hasDerivAt_integral_tranchePayoff` positive. -/
 theorem strictMonoOn_integral_tranchePayoff_oneFactorPD_of_ge {π a d : ℝ} (hπ : π ∈ Ioo 0 1)
     (ha : max π (1 / 2) ≤ a) (had : a < d) (hd : d < 1) :
@@ -404,10 +328,14 @@ theorem strictMonoOn_integral_tranchePayoff_oneFactorPD_of_ge {π a d : ℝ} (h�
         exact le_trans h1
           ((strictMonoOn_PhiInv : StrictMonoOn PhiInv (Ioo 0 1)).le_iff_le hπ ha01
             |>.2 (le_trans (le_max_left π (1 / 2)) ha))
-    have hr1 := sqrt_one_sub_sq_lt_one ⟨hρ.1, hρ.2⟩
-    have hkey := strictAntiOn_condDensity (PhiInv π) (Real.sqrt (1 - ρ)) hr1
+    have hr1 : (Real.sqrt (1 - ρ)) ^ 2 < 1 := by
+      rw [Real.sq_sqrt (sub_nonneg.2 hρ.2.le)]
+      linarith [hρ.1]
+    have hkey := strictAntiOn_bivariateNormalCondPDF_Ici (PhiInv π) (Real.sqrt (1 - ρ)) hr1
       (Set.mem_Ici.2 hrπa) (Set.mem_Ici.2 (le_trans hrπa (le_of_lt had'))) had'
-    rw [sqrt_one_sub_sq_eq_sqrt_rho ⟨hρ.1, hρ.2⟩] at hkey
+    have hrw : Real.sqrt (1 - (Real.sqrt (1 - ρ)) ^ 2) = Real.sqrt ρ := by
+      rw [Real.sq_sqrt (sub_nonneg.2 hρ.2.le), sub_sub_cancel]
+    rw [hrw] at hkey
     rw [HasDerivAt.deriv (hasDerivAt_integral_tranchePayoff hπ ha0 had hd ⟨hρ.1, hρ.2⟩)]
     refine div_pos (sub_pos.2 hkey) ?_
     exact mul_pos (mul_pos (mul_pos two_pos (Real.sqrt_pos.2 hρ.1))
@@ -417,8 +345,8 @@ theorem strictMonoOn_integral_tranchePayoff_oneFactorPD_of_ge {π a d : ℝ} (h�
 `0 < a < d` with `d ≤ min π (1/2)`, the LHP tranche expected loss of `[a, d]` is strictly
 decreasing in the asset correlation `ρ` on `(0, 1)`. Both threshold quantiles `Φ⁻¹(a),
 Φ⁻¹(d)` lie on the increasing ray `(-∞, √(1 − ρ)·Φ⁻¹(π)]` of the conditional density
-`strictMonoOn_condDensity`, making the numerator of `hasDerivAt_integral_tranchePayoff`
-negative. -/
+`strictMonoOn_bivariateNormalCondPDF_Iic`, making the numerator of
+`hasDerivAt_integral_tranchePayoff` negative. -/
 theorem strictAntiOn_integral_tranchePayoff_oneFactorPD_of_le {π a d : ℝ} (hπ : π ∈ Ioo 0 1)
     (ha : 0 < a) (had : a < d) (hd : d ≤ min π (1 / 2)) :
     StrictAntiOn (fun ρ ↦ ∫ f, tranchePayoff a d (oneFactorPD π ρ f) ∂gaussianReal 0 1)
@@ -452,10 +380,14 @@ theorem strictAntiOn_integral_tranchePayoff_oneFactorPD_of_le {π a d : ℝ} (h�
             (lt_of_not_ge ((PhiInv_nonneg_iff hd01).not.2 (not_le.2 hdl)))) hmul
         · rw [hdl, PhiInv_half]
           exact hmul
-    have hr1 := sqrt_one_sub_sq_lt_one ⟨hρ.1, hρ.2⟩
-    have hkey := strictMonoOn_condDensity (PhiInv π) (Real.sqrt (1 - ρ)) hr1
+    have hr1 : (Real.sqrt (1 - ρ)) ^ 2 < 1 := by
+      rw [Real.sq_sqrt (sub_nonneg.2 hρ.2.le)]
+      linarith [hρ.1]
+    have hkey := strictMonoOn_bivariateNormalCondPDF_Iic (PhiInv π) (Real.sqrt (1 - ρ)) hr1
       (Set.mem_Iic.2 (le_trans (le_of_lt had') hrd)) (Set.mem_Iic.2 hrd) had'
-    rw [sqrt_one_sub_sq_eq_sqrt_rho ⟨hρ.1, hρ.2⟩] at hkey
+    have hrw : Real.sqrt (1 - (Real.sqrt (1 - ρ)) ^ 2) = Real.sqrt ρ := by
+      rw [Real.sq_sqrt (sub_nonneg.2 hρ.2.le), sub_sub_cancel]
+    rw [hrw] at hkey
     rw [HasDerivAt.deriv (hasDerivAt_integral_tranchePayoff hπ ha had hd1 ⟨hρ.1, hρ.2⟩)]
     refine div_neg_of_neg_of_pos (sub_neg.2 hkey) ?_
     exact mul_pos (mul_pos (mul_pos two_pos (Real.sqrt_pos.2 hρ.1))
