@@ -14,7 +14,8 @@ public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 /-! # Normalizing tests at the positive frequency centers
 
 At each positive center `n ρ` this module chooses a bump test equal to `1` near `n ρ` and
-supported in `band ρ n`, takes the packet tests of `packet_tests` at the frequencies `k + 1`, and
+supported in `spectralBand ρ n`, takes the packet tests of `packet_tests` at the frequencies `k +
+  1`, and
 rescales them so that their limits pick out the coefficient `coeff n a` of a represented pair
 `(f, a)`. If `Represents T ρ A` is closed under products and under derivatives (with the Euler
 jets of the power series), the result is a `FourierWindows (-ρ)` structure for that relation.
@@ -44,7 +45,7 @@ noncomputable section
 variable {T ρ : ℝ} {A : ℂ}
 
 private theorem center_test (hρ : 0 < ρ) {n : ℕ} (hn : 0 < n) :
-    ∃ χ, Test (Ioi 0) χ ∧ Test (band ρ n) χ ∧
+    ∃ χ, Test (Ioi 0) χ ∧ Test (spectralBand ρ n) χ ∧
       χ =ᶠ[𝓝 (n*ρ)] (fun _ => 1) := by
   let φ : ContDiffBump (n*ρ) := ⟨ρ/4, ρ/2, by linarith, by linarith⟩
   let χ := fun t => (φ t : ℂ)
@@ -56,7 +57,7 @@ private theorem center_test (hρ : 0 < ρ) {n : ℕ} (hn : 0 < n) :
     intro x hx
     exact fun hz => hx (by simp [χ, hz])
   rw [φ.tsupport_eq] at hs
-  have hs' : tsupport χ ⊆ band ρ n := by
+  have hs' : tsupport χ ⊆ spectralBand ρ n := by
     intro x hx
     have hu : |x - n*ρ| ≤ ρ/2 := by
       simpa only [Metric.mem_closedBall, Real.dist_eq] using hs hx
@@ -100,7 +101,7 @@ private def factor (ρ : ℝ) (A : ℂ) (n k : ℕ) : ℂ :=
   (rayWeight (order n) (sample k) : ℂ) * phase (-sample k) (n*ρ) / A^n
 
 private theorem test_limit {χ : ℝ → ℂ} {n : ℕ} (hn : 0 < n) (hA : A ≠ 0)
-    (hχ : Test (band ρ n) χ) (he : χ =ᶠ[𝓝 (n*ρ)] (fun _ => 1))
+    (hχ : Test (spectralBand ρ n) χ) (he : χ =ᶠ[𝓝 (n*ρ)] (fun _ => 1))
     {J : ℕ → ℕ → ((ℝ → ℂ) →ₗ[ℂ] ℂ)}
     (hJ : ∀ k, PacketTests T ρ χ (sample k) (J k))
     {f : ℝ → ℂ} {a : PowerSeries ℂ} (hf : Represents T ρ A f a) (j : ℕ) :
@@ -153,7 +154,7 @@ theorem windows_of_closure (T : ℝ) (hρ : 0 < ρ) (hA : A ≠ 0)
     ∃ W : FourierWindows (-(ρ:ℂ)), W.R = Represents T ρ A := by
   have hall : ∀ n : ℕ,
       ∃ (χ : ℝ → ℂ) (J : ℕ → ℕ → ((ℝ → ℂ) →ₗ[ℂ] ℂ)),
-        0 < n → Test (band ρ n) χ ∧ χ =ᶠ[𝓝 (n*ρ)] (fun _ => 1) ∧
+        0 < n → Test (spectralBand ρ n) χ ∧ χ =ᶠ[𝓝 (n*ρ)] (fun _ => 1) ∧
           ∀ k : ℕ, PacketTests T ρ χ (sample k) (J k) := by
     intro n
     by_cases hn : 0 < n

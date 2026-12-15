@@ -53,7 +53,7 @@ theorem firstSheet_analytic (hk : 0 < k) (hh : 0 ≤ h) {source : ℂ → ℂ}
   have hs : AnalyticAt ℂ (fun w => source (w - speed k h)) 0 :=
     (he _ (Set.mem_univ _)).comp (analyticAt_id.sub analyticAt_const)
   apply (hs.div (analyticAt_const.sub (analyticAt_id.pow 2)) _).sub
-    (canonical_remainder_at_first hk hh (negativeRootMagnitude k h) le_rfl)
+    (logGapRemainder_at_firstThreshold hk hh (negativeRootMagnitude k h) le_rfl)
   simpa using pow_ne_zero 2 hv
 
 theorem master_firstSheet (hk : 0 < k) (hh : 0 ≤ h) {source : ℂ → ℂ}

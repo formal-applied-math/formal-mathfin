@@ -79,12 +79,12 @@ theorem master_positive_ray (hk : 0 < k) (hh : 0 ≤ h) (hm : MasterIdentity k h
     have hr : AnalyticAt ℂ r z := analyticAt_id.sub analyticAt_const
     have ht : AnalyticAt ℂ (rateTransform 0 (logGap k h)) (x z) := by
       simpa only [pow_one, Nat.cast_one, one_mul] using
-        (canonical_rate_analytic hk hh 1 (x z) (by simpa using hx z hz))
+        (logGapPower_rateTransform_analyticOnNhd hk hh 1 (x z) (by simpa using hx z hz))
     have hz' : (x z).re < ((1 + 1 : ℕ) : ℝ) * speed k h ^ 2 := by
       change (x z).re < ((1 + 1 : ℕ) : ℝ) * v ^ 2
       push_cast
       nlinarith [hx z hz]
-    exact ((ht.comp hxx).add (canonical_remainder_analytic hk hh _ 1 hxx hr hz')).mul hxx
+    exact ((ht.comp hxx).add (logGapRemainder_analyticOnNhd hk hh _ 1 hxx hr hz')).mul hxx
   refine hA.eqOn_of_preconnected_of_frequently_eq hB hU
     (show (v : ℂ) ∈ U from ⟨v,hv,rfl⟩) ?_ (show (w : ℂ) ∈ U from ⟨w,hw,rfl⟩)
   have hl : Tendsto Complex.ofReal (𝓝[>] v) (𝓝[≠] (v : ℂ)) := by

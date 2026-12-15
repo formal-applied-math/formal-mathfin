@@ -54,16 +54,16 @@ private theorem pair_fourier (f : ℝ → ℂ) (y : ℝ) :
   ring_nf
 
 private theorem pair_wave (w α : ℝ → ℂ) (y : ℝ) :
-    wave w α y = (𝓕 (α * w)) (-y) := by
+    windowFourier w α y = (𝓕 (α * w)) (-y) := by
   rw [pair_fourier]
-  simp only [wave, Pi.mul_apply, mul_assoc]
+  simp only [windowFourier, Pi.mul_apply, mul_assoc]
 
 private theorem pair_local_int (hw : Continuous w) (hα : Test univ α) :
     Integrable (α * w) :=
   (hα.smooth.continuous.mul hw).integrable_of_hasCompactSupport hα.compact.mul_right
 
 private theorem pair_wave_cont (hw : Continuous w) (hα : Test univ α) :
-    Continuous (wave w α) := by
+    Continuous (windowFourier w α) := by
   have hc : Continuous (𝓕 (α * w)) :=
     VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
       (innerSL ℝ).continuous₂ (pair_local_int hw hα)
@@ -76,7 +76,7 @@ private theorem pair_weight_pos (p y : ℝ) : 0 < rayWeight p y :=
 /-- The limit bounds the positive tail. On every lower ray, use the
 unweighted integral bound and monotonicity of the weight. -/
 private theorem pair_bound (hp : 0 ≤ p) (ha : limit p x w α a) :
-    ∃ M, ∀ y, rayWeight p y * ‖phase (-y) x * wave w α y‖ ≤ M := by
+    ∃ M, ∀ y, rayWeight p y * ‖phase (-y) x * windowFourier w α y‖ ≤ M := by
   unfold limit at ha
   obtain ⟨Y,hY⟩ := eventually_atTop.mp (ha.norm.eventually_lt_const (lt_add_one ‖a‖))
   refine ⟨max (‖a‖+1) (rayWeight p Y * ∫ u, ‖α u‖ * ‖w u‖), fun y => ?_⟩
@@ -91,7 +91,7 @@ private theorem pair_bound (hp : 0 ≤ p) (ha : limit p x w α a) :
         (add_le_add le_rfl (max_le_max_right _ hy)) hp
     refine mul_le_mul hw ?_ (norm_nonneg _) (pair_weight_pos p Y).le
     rw [norm_mul, phase_norm, one_mul]
-    unfold wave
+    unfold windowFourier
     apply (norm_integral_le_integral_norm _).trans_eq
     simp only [norm_mul, phase_norm, one_mul]
 
@@ -136,7 +136,7 @@ private theorem pair_kernel_value (ψ : SchwartzMap ℝ ℂ) (r : ℝ) :
 /-- Fourier inversion for the spatial test. Fubini is justified by the
 product of the two integrable absolute values. -/
 private theorem pair_window {f : ℝ → ℂ} (hf : Integrable f) (ψ : SchwartzMap ℝ ℂ) (y : ℝ) :
-    wave f ψ y = ∫ u, (𝓕 ψ) (-u) * (𝓕 f) (-(y-u)) := by
+    windowFourier f ψ y = ∫ u, (𝓕 ψ) (-u) * (𝓕 f) (-(y-u)) := by
   let H := fun x u : ℝ => (𝓕 ψ) (-u) * (phase (y-u) x * f x)
   have hi : Integrable (Function.uncurry H) (volume.prod volume) := by
     apply (hf.norm.mul_prod (𝓕 ψ).integrable.comp_neg.norm).mono'
@@ -159,7 +159,7 @@ private theorem pair_window {f : ℝ → ℂ} (hf : Integrable f) (ψ : Schwartz
     ring
   have hu (u : ℝ) : (∫ x, H x u) = (𝓕 ψ) (-u) * (𝓕 f) (-(y-u)) := by
     rw [pair_fourier, ← integral_const_mul]
-  unfold wave
+  unfold windowFourier
   simp_rw [← hx, ← hu]
   exact integral_integral_swap hi
 
@@ -174,9 +174,10 @@ private theorem pair_phases (x z y u : ℝ) :
 
 private theorem pair_product (hw : Integrable (α*w)) (hv : Integrable (β*v))
     (ψ : SchwartzMap ℝ ℂ) (x z y : ℝ) :
-    phase (-y) (x+z) * wave (((α*w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (β*v))) ψ y =
+    phase (-y) (x+z) * windowFourier (((α*w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (β*v))) ψ y =
       ∫ u, pairKernel ψ (x+z) u *
-        ((phase (-(y-u)) x * wave w α (y-u)) * (phase (-(y-u)) z * wave v β (y-u))) := by
+        ((phase (-(y-u)) x * windowFourier w α (y-u)) * (phase (-(y-u)) z * windowFourier v β
+          (y-u))) := by
   have hi : Integrable (((α*w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (β*v))) :=
     hw.integrable_convolution (ContinuousLinearMap.mul ℂ ℂ) hv
   rw [pair_window hi, ← integral_const_mul]
@@ -196,8 +197,8 @@ theorem pair_limit (hp : 0 ≤ p) (hq : 0 ≤ q) (hw : Continuous w) (hv : Conti
     (ha : limit p x w α a) (hb : limit q z v β b) :
     limit (p+q) (x+z) (((α*w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (β*v))) χ (a*b*χ (x+z)) := by
   let ψ := hc.compact.toSchwartzMap hc.smooth
-  let f := fun y => phase (-y) x * wave w α y
-  let g := fun y => phase (-y) z * wave v β y
+  let f := fun y => phase (-y) x * windowFourier w α y
+  let g := fun y => phase (-y) z * windowFourier v β y
   have hf : Continuous f :=
     (phase_cont.comp (continuous_neg.prodMk continuous_const)).mul (pair_wave_cont hw hα)
   have hg : Continuous g :=

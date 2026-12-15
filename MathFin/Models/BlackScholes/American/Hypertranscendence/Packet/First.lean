@@ -23,7 +23,7 @@ local Fourier coefficient of order `3 / 2`, so the first mode of `w` has a nonze
 
 * `initial_eq`: on the first band, the continued transform of the logarithmic gap at `x - e i`
   equals `start k h (x - e i)`.
-* `start_trace`: the weighted sum `wave start χ + K * wave w χ` tends to zero.
+* `start_trace`: the weighted sum `windowFourier start χ + K * windowFourier w χ` tends to zero.
 * `start_mode`: `start k h` has a nonzero order-`3 / 2` coefficient at `speed k h ^ 2`.
 * `first_modes`: for `0 < k`, `0 ≤ h`, a rate density `w` and a series `a` satisfying the cut
   recurrence, `Modes (speed k h ^ 2) A w a 1` for some `A ≠ 0`.
@@ -54,7 +54,7 @@ theorem K_ne : K ≠ 0 := by
     Complex.I_ne_zero
 
 theorem start_real_cont (hk : 0<k) (hh : 0≤h) (x : ℝ)
-    (hx:x ∈ band (speed k h ^2) 1) :
+    (hx:x ∈ spectralBand (speed k h ^2) 1) :
     ContinuousAt (fun y:ℝ => start k h y) x := by
   have ht : Tendsto (fun u:ℝ => ((0:ℝ),u)) (𝓝 x) (𝓝[Ici 0 ×ˢ univ] (0,x)) :=
     tendsto_nhdsWithin_iff.mpr ⟨tendsto_const_nhds.prodMk_nhds tendsto_id,
@@ -65,7 +65,7 @@ theorem start_real_cont (hk : 0<k) (hh : 0≤h) (x : ℝ)
 theorem initial_eq (hk : 0<k) (hh : 0≤h)
     (hw:Rep T (speed k h ^ 2) (logGap k h) w) (hD:T<D) (hD0:0<D)
     (ht:∀ t : ℝ,D≤t → logGap k h t = twoSidedLaplace w t)
-    {e x : ℝ} (he:0<e) (hx:x ∈ band (speed k h ^2) 1) :
+    {e x : ℝ} (he:0<e) (hx:x ∈ spectralBand (speed k h ^2) 1) :
     sheetM (logGap k h ^ 1) w D ((x:ℂ)-e*Complex.I) =
       start k h ((x:ℂ)-e*Complex.I) := by
   let d := packetSheet hk hh (n:=1) le_rfl hw hD hD0 ht
@@ -75,20 +75,20 @@ theorem initial_eq (hk : 0<k) (hh : 0≤h)
     constructor
     · simpa [z] using he
     · simpa [z,two_mul] using hx.2
-  have hi := d.trace_eq hk hh le_rfl (canonical_master hk hh) hz
+  have hi := d.trace_eq hk hh le_rfl (balanceEntire_masterIdentity hk hh) hz
   rw [Finset.Icc_eq_empty_of_lt (show (1:ℕ)<2 by decide),Finset.sum_empty,add_zero] at hi
   rw [start_eq]
   exact hi
 
 theorem start_trace (hk : 0<k) (hh : 0≤h)
-    (hw:Rep T (speed k h ^ 2) (logGap k h) w) (hc:Test (band (speed k h ^2) 1) χ)
+    (hw:Rep T (speed k h ^ 2) (logGap k h) w) (hc:Test (spectralBand (speed k h ^2) 1) χ)
     (p : ℝ) (hp:0≤p) :
     Tendsto (fun y => (rayWeight p y : ℂ) *
-      (wave (fun x:ℝ => start k h x) χ y + K * wave w χ y)) atTop (𝓝 0) := by
+      (windowFourier (fun x:ℝ => start k h x) χ y + K * windowFourier w χ y)) atTop (𝓝 0) := by
   obtain ⟨D,hD,hD0,ht⟩ := hw.cutoff
   obtain ⟨B,hB,hlim⟩ := sheet_trace hc hw.cont (hw.int D hD)
     (partialM_entire hk hh 1 D hD0) (fun _ => 1) (fun _ _ => analyticAt_const)
-  have hB' (y:ℝ) : B y = wave (fun x:ℝ => start k h x) χ y := by
+  have hB' (y:ℝ) : B y = windowFourier (fun x:ℝ => start k h x) χ y := by
     have hj := trace_limit (H:=fun p => start k h ((p.2:ℂ)-p.1*Complex.I))
       hc (fun _ he _ hx => start_cont hk hh he hx) y
     simp only [Complex.ofReal_zero,zero_mul,sub_zero] at hj
@@ -102,10 +102,10 @@ theorem start_trace (hk : 0<k) (hh : 0≤h)
   simpa only [hB',mul_one] using hlim p hp
 
 theorem start_mode (hk : 0 < k) (hh : 0 ≤ h) :
-    ∃ C : ℂ, C ≠ 0 ∧ ∀ χ, Test (band (speed k h ^ 2) 1) χ →
+    ∃ C : ℂ, C ≠ 0 ∧ ∀ χ, Test (spectralBand (speed k h ^ 2) 1) χ →
       limit (3/2) (speed k h ^ 2) (fun x:ℝ => start k h x) χ (C* χ (speed k h ^ 2)) := by
   obtain ⟨C,δ,hC,hδ,hlocal⟩ := root_limit
-    (firstSheet_analytic hk hh (canonical_master hk hh).entire)
+    (firstSheet_analytic hk hh (balanceEntire_masterIdentity hk hh).entire)
     (slope_ne hk hh) (speed k h ^ 2)
   refine ⟨C,hC, fun _ hc => extend_limit (by norm_num) hδ (start_real_cont hk hh)
     (fun _ hx => start_smooth hk hh hx) ?_ hc⟩
@@ -134,7 +134,7 @@ theorem first_modes (hk : 0<k) (hh : 0≤h)
     subst n
     have hb := gap_test_band (pow_pos (speed_pos hk h) 2) hψ
     have hr := regular_wave hψ (f:=fun x:ℝ => start k h x) (fun x hx =>
-      start_smooth hk hh (show x ∈ band _ 1 from
+      start_smooth hk hh (show x ∈ spectralBand _ 1 from
         ⟨(sub_lt_self _ (pow_pos (speed_pos hk h) 2)).trans hx.1,hx.2⟩)
         (by have ht := hx.1; simp only [Nat.cast_one,one_mul] at ht; exact ht.ne'))
     intro p hp

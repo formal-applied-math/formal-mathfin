@@ -49,14 +49,15 @@ open scoped Topology
 noncomputable section
 
 /-- A family `J j` of linear functionals on functions `ℝ → ℂ` that vanishes on tail-null
-functions, sends a Laplace representation `Rep T ρ f w` to `wave w (iteratedDeriv j χ) y`, kills
+functions, sends a Laplace representation `Rep T ρ f w` to `windowFourier w (iteratedDeriv j χ)
+  y`, kills
 the constant `1`, and satisfies the rule
 `J j (t * t ^ l * f) = -(K y) J j (t ^ l * f) - J (j + 1) (t ^ l * f)` for `f = 1` or represented
 `f`. -/
 structure PacketTests (T ρ : ℝ) (χ : ℝ → ℂ) (y : ℝ)
     (J : ℕ → ((ℝ → ℂ) →ₗ[ℂ] ℂ)) : Prop where
   zero : ∀ f : ℝ → ℂ, (∀ᶠ t in atTop, f t = 0) → ∀ j, J j f = 0
-  rep : ∀ {f w : ℝ → ℂ}, Rep T ρ f w → ∀ j, J j f = wave w (iteratedDeriv j χ) y
+  rep : ∀ {f w : ℝ → ℂ}, Rep T ρ f w → ∀ j, J j f = windowFourier w (iteratedDeriv j χ) y
   one : ∀ j, J j 1 = 0
   parts : ∀ {f : ℝ → ℂ}, (f = 1 ∨ ∃ w, Rep T ρ f w) → ∀ (l j : ℕ),
     J j (fun t => (t:ℂ) * ((t:ℂ)^l * f t)) =

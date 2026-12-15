@@ -97,12 +97,13 @@ theorem coeff_nonlinear_agree {n m : ℕ} {a b : PowerSeries ℂ}
     h ij.2 (by omega)]
 
 /-- Explicit triangular recursion: `0` at degree `0`, `1` at degree `1`, and at `n ≥ 2` minus the
-sum of `q γ (-v + v u n) m coeff n (a ^ m)` over `2 ≤ m ≤ n`. Only coefficients below `n` are
+sum of `recurrenceCoeff γ (-v + v u n) m coeff n (a ^ m)` over `2 ≤ m ≤ n`. Only coefficients
+  below `n` are
 supplied to the nonlinear terms at degree `n`. -/
 noncomputable def cutCoeff (v γ : ℂ) (u : ℕ → ℂ) (n : ℕ) : ℂ :=
   if n = 0 then 0 else if n = 1 then 1 else
     -∑ m ∈ Finset.Icc 2 n,
-      q γ (-v + v * u n) m *
+      recurrenceCoeff γ (-v + v * u n) m *
         coeff n ((PowerSeries.mk fun j => if _h : j < n then cutCoeff v γ u j else 0) ^ m)
 termination_by n
 
@@ -121,7 +122,7 @@ theorem cutSeries_recurrence (v γ : ℂ) (u : ℕ → ℂ)
   refine ⟨h0, h1, hu, hv, hsv, hsg, ?_⟩
   intro n hn
   have hs : coeff n (cutSeries v γ u) =
-      -∑ m ∈ Finset.Icc 2 n, q γ (-v + v * u n) m *
+      -∑ m ∈ Finset.Icc 2 n, recurrenceCoeff γ (-v + v * u n) m *
         coeff n ((PowerSeries.mk fun j => if j < n then cutCoeff v γ u j else 0) ^ m) := by
     rw [cutSeries, coeff_mk, cutCoeff, ite_eq_right (show n ≠ 0 by omega),
       ite_eq_right (show n ≠ 1 by omega)]

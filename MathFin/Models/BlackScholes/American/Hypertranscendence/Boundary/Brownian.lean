@@ -23,13 +23,15 @@ polynomial time coefficients on any open interval of positive times.
 ## Main results
 
 * `Wall.Market.model`: market wall data for `0 < k`, `0 ≤ h` admit a model.
-* `canonical_gap_analytic`: `logGap k h` is analytic on `(0, ∞)`.
-* `canonical_gap_half_plane`: for large times `logGap k h` agrees with a function with a
+* `logGap_analyticOnNhd`: `logGap k h` is analytic on `(0, ∞)`.
+* `logGap_exists_halfPlaneBound`: for large times `logGap k h` agrees with a function with a
   half-plane bound.
-* `canonical_spectrum`: a spectral representation of `logGap k h` above `speed k h ^ 2`.
-* `canonical_hypertranscendence`: `maturityLogBoundary k h` and `maturityStockBoundary k h` are
+* `logGap_exists_spectralDensity`: a spectral representation of `logGap k h` above `speed k h ^ 2`.
+* `maturityBoundaries_locallyHypertranscendental`: `maturityLogBoundary k h` and
+  `maturityStockBoundary k h` are
   `LocallyHypertranscendental`.
-* `canonical_analytic`: `maturityLogBoundary k h` and `maturityStockBoundary k h` are analytic on
+* `maturityBoundaries_analyticOnNhd`: `maturityLogBoundary k h` and `maturityStockBoundary k h`
+  are analytic on
   `(0, ∞)`.
 
 ## References
@@ -70,7 +72,7 @@ theorem Wall.Market.model {D : Wall.Data} (hd : Wall.Market D k h)
   · unfold wallCost
     fun_prop
 
-theorem canonical_gap_analytic (hk : 0 < k) (hh : 0 ≤ h) :
+theorem logGap_analyticOnNhd (hk : 0 < k) (hh : 0 ≤ h) :
     AnalyticOnNhd ℝ (logGap k h) (Ioi 0) := by
   obtain ⟨D,hd⟩ := market_exists hk hh
   obtain ⟨Q,hm⟩ := hd.model hk hh
@@ -78,7 +80,7 @@ theorem canonical_gap_analytic (hk : 0 < k) (hh : 0 ≤ h) :
     Wall.Data.analytic hm
 
 /-- A holomorphic extension on a full half-plane with a uniform vertical majorant. -/
-theorem canonical_gap_half_plane (hk : 0 < k) (hh : 0 ≤ h) :
+theorem logGap_exists_halfPlaneBound (hk : 0 < k) (hh : 0 ≤ h) :
     ∃ T G g, 0 < T ∧ HalfPlaneBound G g T (speed k h ^ 2) ∧
       ∀ t : ℝ, T < t → logGap k h t = G t := by
   obtain ⟨D,hd⟩ := market_exists hk hh
@@ -89,25 +91,26 @@ theorem canonical_gap_half_plane (hk : 0 < k) (hh : 0 ≤ h) :
   rw [hg t hu,hd.gap,realLogGap,Complex.ofReal_sub]
   rfl
 
-theorem canonical_spectrum (hk : 0 < k) (hh : 0 ≤ h) :
+theorem logGap_exists_spectralDensity (hk : 0 < k) (hh : 0 ≤ h) :
     ∃ T w, 0 < T ∧ Rep T (speed k h ^ 2) (logGap k h) w := by
-  obtain ⟨T,G,g,ht,hb,hf⟩ := canonical_gap_half_plane hk hh
+  obtain ⟨T,G,g,ht,hb,hf⟩ := logGap_exists_halfPlaneBound hk hh
   exact ⟨T,_,ht,hb.packet_rep ((eventually_gt_atTop T).mono hf)⟩
 
 /-- For `0 < k` and `0 ≤ h`, neither the canonical stock exercise boundary nor its logarithm
 satisfies, on any open interval of positive times, a polynomial differential equation whose
 coefficients are polynomials in time, not all zero. The canonical boundaries come from
 Brownian optimal stopping with strike `1`, volatility `√2`, rate `k` and dividend yield `h`. -/
-theorem canonical_hypertranscendence (hk : 0 < k) (hh : 0 ≤ h) :
+theorem maturityBoundaries_locallyHypertranscendental (hk : 0 < k) (hh : 0 ≤ h) :
     LocallyHypertranscendental (maturityLogBoundary k h) ∧
       LocallyHypertranscendental (maturityStockBoundary k h) := by
-  obtain ⟨T,w,_,hw⟩ := canonical_spectrum hk hh
-  exact canonical_hyper_of_spectrum hk hh (canonical_gap_analytic hk hh) hw
+  obtain ⟨T,w,_,hw⟩ := logGap_exists_spectralDensity hk hh
+  exact maturityBoundaries_locallyHypertranscendental_of_spectrum hk hh (logGap_analyticOnNhd hk
+    hh) hw
 
-theorem canonical_analytic (hk : 0 < k) (hh : 0 ≤ h) :
+theorem maturityBoundaries_analyticOnNhd (hk : 0 < k) (hh : 0 ≤ h) :
     AnalyticOnNhd ℝ (maturityLogBoundary k h) (Ioi 0) ∧
       AnalyticOnNhd ℝ (maturityStockBoundary k h) (Ioi 0) := by
-  have ha := canonical_gap_analytic hk hh
+  have ha := logGap_analyticOnNhd hk hh
   constructor
   · intro t ht
     have hr := (ha t ht).add (analyticAt_const (v:=(Real.log (floorBoundary k h):ℂ)))

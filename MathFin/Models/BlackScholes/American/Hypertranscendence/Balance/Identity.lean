@@ -27,7 +27,7 @@ to exchange the two integrations. No derivative of the boundary is used.
 
 * `balance_source_integrable`: the discounted source along the boundary is integrable on
   `(0, ∞)`.
-* `canonical_spatial_balance`: `SpatialBalance k h` holds for `0 < k`, `0 ≤ h`.
+* `canonicalPrice_spatialBalance`: `SpatialBalance k h` holds for `0 < k`, `0 ≤ h`.
 
 ## References
 
@@ -116,7 +116,7 @@ private theorem balance_on_strip (hk : 0 < k) (hh : 0 ≤ h)
 
 /-- The spatial balance identity holds for the canonical exercise boundary. The two
 exponential terms of the source come from the carrying costs of cash and stock. -/
-theorem canonical_spatial_balance (hk : 0 < k) (hh : 0 ≤ h) :
+theorem canonicalPrice_spatialBalance (hk : 0 < k) (hh : 0 ≤ h) :
     SpatialBalance k h := by
   intro l hl hs
   let d := Real.log (floorBoundary k h)

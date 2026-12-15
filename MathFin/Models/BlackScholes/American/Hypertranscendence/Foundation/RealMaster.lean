@@ -73,7 +73,7 @@ theorem masterIdentity_of_real (hk : 0 < k) (hh : 0 ≤ h)
     have hlt : z.re < ((0+1 : ℕ) : ℝ) * speed k h ^ 2 := by
       simpa only [Nat.cast_add, Nat.cast_zero, Nat.cast_one, zero_add, one_mul] using
         (show z.re < 0 from hz).trans_le (sq_nonneg (speed k h))
-    have hrem := canonical_remainder_analytic hk hh (negativeRootMagnitude k h) 0 (x := id)
+    have hrem := logGapRemainder_analyticOnNhd hk hh (negativeRootMagnitude k h) 0 (x := id)
       analyticAt_id (principalRate_analytic_left (k := k) (h := h) hz) hlt
     simpa [F, remainderTransform, qRem] using hrem
   have hG : AnalyticOnNhd ℂ G U := by

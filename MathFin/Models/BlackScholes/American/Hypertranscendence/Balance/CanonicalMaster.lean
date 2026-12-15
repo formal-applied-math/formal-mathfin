@@ -17,7 +17,7 @@ the master identity with source `balanceEntire k h`.
 
 ## Main results
 
-* `canonical_master`: `MasterIdentity k h (balanceEntire k h)`.
+* `balanceEntire_masterIdentity`: `MasterIdentity k h (balanceEntire k h)`.
 
 ## References
 
@@ -81,7 +81,7 @@ private theorem balance_rate_real (hk : 0 < k) (hh : 0 ≤ h)
   have hi : IntegrableOn f (Ioi 0) := by
     simpa only [f,haz,neg_neg] using balance_source_integrable hk hh l hs
   have he : (∫ t in Ioi (0:ℝ), f t) = 1/(l*(l-1)) := by
-    simpa only [f,haz,neg_neg] using canonical_spatial_balance hk hh l hl hs
+    simpa only [f,haz,neg_neg] using canonicalPrice_spatialBalance hk hh l hl hs
   have hkernel (t : ℝ) :
       rateKernel (fun u => qKernel (negativeRootMagnitude k h) ((l:ℂ)-negativeRootMagnitude k h)
         (logGap k h u)) a t =
@@ -100,7 +100,7 @@ private theorem balance_rate_real (hk : 0 < k) (hh : 0 ≤ h)
   congr 1
   convert balance_exp_algebra hl ha haz A (balanceSource k h l d) using 1
 
-theorem canonical_master (hk : 0 < k) (hh : 0 ≤ h) :
+theorem balanceEntire_masterIdentity (hk : 0 < k) (hh : 0 ≤ h) :
     MasterIdentity k h (balanceEntire k h) := by
   apply masterIdentity_of_real hk hh (balanceEntire_analytic k h)
   intro a ha

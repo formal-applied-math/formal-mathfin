@@ -15,7 +15,7 @@ In the normalization with strike `1` and volatility `√2`, with rate `k > 0` an
 
 ## Main results
 
-* `canonical_log_limit`: the long-maturity limit.
+* `logGap_tendsto_zero`: the long-maturity limit.
 
 ## References
 
@@ -37,7 +37,7 @@ variable {k h : ℝ}
 
 /-- For `k > 0` and `h ≥ 0`, the log exercise boundary tends to `log (floorBoundary k h)` as the
 maturity tends to infinity. -/
-theorem canonical_log_limit (hk : 0 < k) (hh : 0 ≤ h) :
+theorem logGap_tendsto_zero (hk : 0 < k) (hh : 0 ≤ h) :
     Tendsto (canonicalLogBoundary k h) atTop (𝓝 (Real.log (floorBoundary k h))) := by
   have ht : Tendsto (logGap k h) atTop (𝓝 0) :=
     (log_gap_decay hk hh).trans_tendsto (Real.tendsto_exp_atBot.comp

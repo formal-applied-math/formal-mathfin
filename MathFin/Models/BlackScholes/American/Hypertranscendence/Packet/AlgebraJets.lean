@@ -49,7 +49,7 @@ private theorem test_freq {s : Set ℝ} (hχ : Test s χ) : Test s (freq χ) := 
   · exact HasCompactSupport.mul_left (f := fun x : ℝ => -(x:ℂ)) hχ.compact
   · exact (tsupport_mul_subset_right (f := fun x : ℝ => -(x:ℂ))).trans hχ.sub
 
-private theorem wave_freq (w χ : ℝ → ℂ) : wave (freq w) χ = wave w (freq χ) := by
+private theorem wave_freq (w χ : ℝ → ℂ) : windowFourier (freq w) χ = windowFourier w (freq χ) := by
   funext y
   apply integral_congr_ae
   filter_upwards with x
@@ -82,14 +82,14 @@ private theorem represents_zero : Represents T ρ A 0 0 := by
   refine ⟨0, ?_, map_zero _, fun N => ?_⟩
   · refine ⟨⟨continuous_const, fun _ _ => rfl, ?_⟩, ?_⟩
     · intro t _
-      unfold tilt
+      unfold exponentialTilt
       simp
     · exact Eventually.of_forall fun _ => by simp [twoSidedLaplace]
   · constructor
     · intro n _ _ χ _
-      simp [limit, wave]
+      simp [limit, windowFourier]
     · intro n _ _ χ _ p _
-      simp [limit, wave]
+      simp [limit, windowFourier]
 
 private theorem represents_deriv (hf : Represents T ρ A f a)
     (hcoeff : ∀ n : ℕ, coeff n b = -((n:ℂ)*ρ) * coeff n a) :

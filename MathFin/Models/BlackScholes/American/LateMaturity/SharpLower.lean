@@ -26,7 +26,7 @@ deficit with a heat dipole and bounds the deficit quadratically near `d`.
   `4 (m + 1)² e^{2 (m + 1) L} y²`.
 * `floor_log_neg`: `log (floorBoundary k h) < 0` for `k > 0`.
 * `canonical_sharp_lower`: `lowerCoeff v m d * tailScale v t ≤ canonicalLogBoundary k h t - d`
-  with `m = beta k h`.
+  with `m = perpetualExponent k h`.
 
 ## References
 
@@ -40,6 +40,8 @@ JEL G13
 -/
 
 @[expose] public section
+
+open MathFin.BlackScholes.AmericanPut.Stopping
 
 namespace MathFin.BlackScholes.AmericanPut.Geometry
 open Stopping Boundary Hyper
@@ -91,13 +93,13 @@ theorem deficit_quadratic {k m d y L : ℝ} (hk : 0 < k) (hm : 0 < m)
 theorem floor_log_neg {k : ℝ} (hk : 0 < k) (h : ℝ) : Real.log (floorBoundary k h) < 0 := by
   rw [← Real.exp_lt_one_iff, Real.exp_log (floor_pos hk h)]
   unfold floorBoundary
-  have hm := beta_pos hk h
+  have hm := (perpetualExponent_pos (h := h) hk)
   exact (div_lt_iff₀ (by positivity)).mpr (by linarith)
 
 /-- Unconditional lower estimate for the actual log exercise gap. -/
 theorem canonical_sharp_lower {k h t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     let v := speed k h
-    let m := beta k h
+    let m := perpetualExponent k h
     let d := Real.log (floorBoundary k h)
     lowerCoeff v m d * tailScale v t ≤ canonicalLogBoundary k h t - d := by
   intro v m d
@@ -105,7 +107,7 @@ theorem canonical_sharp_lower {k h t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 
   let b := canonicalLogBoundary k h t
   let y := b-d
   have hv : 0 < v := speed_pos hk h
-  have hm : 0 < m := beta_pos hk h
+  have hm : 0 < m := (perpetualExponent_pos (h := h) hk)
   have hd : d < 0 := floor_log_neg hk h
   have hL : 0 < L := by unfold L; linarith
   have he : Real.exp d = m/(1+m) := Real.exp_log (floor_pos hk h)
@@ -114,8 +116,9 @@ theorem canonical_sharp_lower {k h t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 
     Real.exp_log ((floor_pos hk h).trans (stock_floor_strict hk hh ht))
   have hb0 : b < 0 := Real.exp_lt_one_iff.mp (hB.trans_lt (canonicalStockBoundary_lt_one hk.le ht))
   have hyl : y ≤ L := by unfold y L; linarith
-  have hlow := moving_dipole hk hh hm hv hd he (beta_eq hk h)
-    (by unfold v m beta; ring) ht (log_floor_strict hk hh ht)
+  have hlow := moving_dipole hk hh hm hv hd he ((perpetualExponent_quadratic (h := h) hk.le))
+    (by dsimp only [v, m]; rw [perpetualExponent_eq_speed_add]; ring) ht
+    (log_floor_strict hk hh ht)
   let A := 4*(m+1)^2*Real.exp ((m+1)*(2*L))
   have hA : 0 < A := by unfold A; positivity
   have hq : hopfScale v L (seed v d) t * (1+2*v) * y ≤ A * y^2 := by

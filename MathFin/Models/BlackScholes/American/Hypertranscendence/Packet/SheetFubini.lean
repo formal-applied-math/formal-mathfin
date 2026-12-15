@@ -12,7 +12,7 @@ public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation
 # Matching the continued formula to the rate transform
 
 In the open left half-plane the time-frequency integrand is dominated by an integrable
-exponential times the tilted density. Fubini then shows that the continued formula `sheetM`
+exponential times the exponentialTilt density. Fubini then shows that the continued formula `sheetM`
 equals the rate transform there.
 
 ## Main results
@@ -58,11 +58,12 @@ private theorem joint_integrable (hρ : 0 < ρ) (hw : Spectrum T ρ w) (hD : T <
   filter_upwards [htime] with p hp
   rcases p with ⟨t,x⟩
   change D < t at hp
-  change ‖Complex.exp ((z-(x:ℂ))*t) * w x‖ ≤ Real.exp (z.re*t) * ‖tilt D w x‖
+  change ‖Complex.exp ((z-(x:ℂ))*t) * w x‖ ≤ Real.exp (z.re*t) * ‖exponentialTilt D w x‖
   by_cases hx : x < ρ
-  · simp [tilt, hw.below x hx]
+  · simp [exponentialTilt, hw.below x hx]
   have hx0 := hρ.le.trans (le_of_not_gt hx)
-  simp only [tilt, norm_mul, Complex.norm_exp, Complex.mul_re, Complex.sub_re, Complex.neg_re,
+  simp only [exponentialTilt, norm_mul, Complex.norm_exp, Complex.mul_re, Complex.sub_re,
+    Complex.neg_re,
     Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero, ← mul_assoc, ← Real.exp_add]
   exact mul_le_mul_of_nonneg_right
     (Real.exp_le_exp.mpr (by linarith only [mul_le_mul_of_nonneg_right hp.le hx0])) (norm_nonneg _)
@@ -70,13 +71,13 @@ private theorem joint_integrable (hρ : 0 < ρ) (hw : Spectrum T ρ w) (hD : T <
 private theorem joint_time_integral (hρ : 0 < ρ) (hw : Spectrum T ρ w) (D : ℝ)
     (hz : z.re < 0) (x : ℝ) :
     (∫ t in Ioi D, jointKernel w z t x) =
-      Complex.exp ((D:ℂ)*z) * (tilt D w x / ((x:ℂ)-z)) := by
+      Complex.exp ((D:ℂ)*z) * (exponentialTilt D w x / ((x:ℂ)-z)) := by
   by_cases hx : x < ρ
-  · simp [jointKernel, tilt, hw.below x hx]
+  · simp [jointKernel, exponentialTilt, hw.below x hx]
   have hn : (z-(x:ℂ)).re < 0 := by
     rw [Complex.sub_re, Complex.ofReal_re]
     linarith
-  unfold jointKernel tilt
+  unfold jointKernel exponentialTilt
   rw [integral_mul_const, integral_exp_mul_complex_Ioi hn,
     show (z - (x:ℂ)) * D = (D:ℂ)*z + (-(D:ℂ))*x by ring, Complex.exp_add,
     show z - (x:ℂ) = -((x:ℂ)-z) by ring, neg_div_neg_eq]
@@ -87,7 +88,7 @@ theorem sheetM_eq_rateTransform (hρ : 0 < ρ) (hw : Spectrum T ρ w)
     (hz : z.re < 0) (hi : IntegrableOn (rateKernel f z) (Ioi 0)) :
     sheetM f w D z = rateTransform 0 f z := by
   have htail' : (∫ t in Ioi D, rateKernel f z t) =
-      Complex.exp ((D:ℂ)*z) * ∫ x : ℝ, tilt D w x / ((x:ℂ)-z) := by
+      Complex.exp ((D:ℂ)*z) * ∫ x : ℝ, exponentialTilt D w x / ((x:ℂ)-z) := by
     calc
       _ = ∫ t in Ioi D, ∫ x : ℝ, jointKernel w z t x := by
         apply setIntegral_congr_fun measurableSet_Ioi

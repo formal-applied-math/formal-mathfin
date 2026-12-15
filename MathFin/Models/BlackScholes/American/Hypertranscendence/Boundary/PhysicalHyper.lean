@@ -136,7 +136,7 @@ theorem physical_hypertranscendence {K r q σ : ℝ}
   have hk : 0 < normalizedRate r σ := by unfold normalizedRate; positivity
   have hh : 0 ≤ normalizedRate q σ := by unfold normalizedRate; positivity
   have ha : 0 < σ^2/2 := by positivity
-  obtain ⟨hl,hs⟩ := canonical_hypertranscendence hk hh
+  obtain ⟨hl,hs⟩ := maturityBoundaries_locallyHypertranscendental hk hh
   constructor
   · apply hl.scale ha one_ne_zero
     intro t ht
@@ -165,7 +165,7 @@ theorem physical_analytic {K r q σ : ℝ}
   have hk : 0 < normalizedRate r σ := by unfold normalizedRate; positivity
   have hh : 0 ≤ normalizedRate q σ := by unfold normalizedRate; positivity
   have ha : 0 < σ^2/2 := by positivity
-  obtain ⟨hl,hs⟩ := canonical_analytic hk hh
+  obtain ⟨hl,hs⟩ := maturityBoundaries_analyticOnNhd hk hh
   constructor
   · apply analytic_scale (c:=1) hl ha
     intro t ht

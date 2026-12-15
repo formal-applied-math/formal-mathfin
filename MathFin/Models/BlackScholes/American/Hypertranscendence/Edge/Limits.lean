@@ -24,7 +24,7 @@ gap of the exercise boundary above its perpetual level. The weighted gap
 ## Main results
 
 * `edge_put_fourier`: the scaled log gap has an edge branch with germ the first sheet.
-* `canonical_log_edge`: `t^(3/2) exp (ρ t) u t → putEdge k h`.
+* `logGap_firstEdgeAsymptotic`: `t^(3/2) exp (ρ t) u t → putEdge k h`.
 * `putEdge_pos`: `putEdge k h > 0`.
 
 ## References
@@ -65,7 +65,7 @@ theorem edge_put_fourier (hk : 0 < k) (hh : 0 ≤ h) :
   · intro t ht
     simp [edgeSignal,not_lt.mpr ht]
 
-theorem canonical_log_edge (hk : 0 < k) (hh : 0 ≤ h) :
+theorem logGap_firstEdgeAsymptotic (hk : 0 < k) (hh : 0 ≤ h) :
     Tendsto (fun t => tailWeight (speed k h ^ 2) t * realLogGap k h t)
       atTop (𝓝 (putEdge k h)) := by
   obtain ⟨hm,hf,hp,⟨_,hb⟩,hi⟩ := edge_put_bounds hk hh
@@ -90,7 +90,7 @@ theorem canonical_log_edge (hk : 0 < k) (hh : 0 ≤ h) :
 
 theorem putEdge_pos (hk : 0 < k) (hh : 0 ≤ h) : 0 < putEdge k h := by
   obtain ⟨c,hc,hl⟩ := canonical_weighted_floor hk hh
-  refine hc.trans_le (ge_of_tendsto (canonical_log_edge hk hh) ?_)
+  refine hc.trans_le (ge_of_tendsto (logGap_firstEdgeAsymptotic hk hh) ?_)
   filter_upwards [eventually_ge_atTop (1:ℝ)] with t ht
   exact hl t ht (zero_lt_one.trans_le ht)
 

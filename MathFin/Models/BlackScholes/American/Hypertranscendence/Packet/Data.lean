@@ -21,14 +21,15 @@ tail as its Laplace transform. Testing `w` against smooth compactly supported fu
 ## Main definitions
 
 * `Test s χ`: `χ` is smooth, compactly supported, with support in `s`.
-* `band ρ n`, `gap ρ n`: the intervals `(n ρ - ρ, n ρ + ρ)` and `(n ρ, n ρ + ρ)`.
-* `wave w χ y`: the Fourier integral of `χ * w` at frequency `y`.
-* `limit p u w χ a`: the weighted, phase-shifted `wave w χ y` tends to `a` as `y → ∞`.
+* `spectralBand ρ n`, `betweenThresholds ρ n`: the intervals `(n ρ - ρ, n ρ + ρ)` and `(n ρ, n ρ
+  + ρ)`.
+* `windowFourier w χ y`: the Fourier integral of `χ * w` at frequency `y`.
+* `limit p u w χ a`: the weighted, phase-shifted `windowFourier w χ y` tends to `a` as `y → ∞`.
 * `rapid w χ`: `limit p 0 w χ 0` for all `p ≥ 0`.
 * `order n`: `3 n / 2`.
 * `Modes ρ A w a N`: the coefficients at `n ρ`, `1 ≤ n ≤ N`, are `A ^ n * coeff n a`, and tests
   in the gaps are rapidly decreasing.
-* `tilt`, `freq`: exponential tilt and
+* `exponentialTilt`, `freq`: exponential exponentialTilt and
   multiplication by `-x`.
 * `Spectrum T ρ w`, `Rep T ρ f w`: a continuous density vanishing below `ρ` with integrable tilts
   beyond `T`, representing `f` on a tail.
@@ -61,17 +62,17 @@ structure Test (s : Set ℝ) (χ : ℝ → ℂ) : Prop where
   sub : tsupport χ ⊆ s
 
 /-- The open interval `(n ρ - ρ, n ρ + ρ)` around the `n`-th center. -/
-def band (ρ : ℝ) (n : ℕ) : Set ℝ := Ioo ((n:ℝ)*ρ-ρ) (n*ρ+ρ)
+def spectralBand (ρ : ℝ) (n : ℕ) : Set ℝ := Ioo ((n:ℝ)*ρ-ρ) (n*ρ+ρ)
 /-- The open interval `(n ρ, n ρ + ρ)` between the `n`-th and `(n + 1)`-st centers. -/
-def gap (ρ : ℝ) (n : ℕ) : Set ℝ := Ioo ((n:ℝ)*ρ) (n*ρ+ρ)
+def betweenThresholds (ρ : ℝ) (n : ℕ) : Set ℝ := Ioo ((n:ℝ)*ρ) (n*ρ+ρ)
 
 /-- The Fourier integral `∫ x, phase y x * χ x * w x` of `w` tested against `χ`. -/
-def wave (w χ : ℝ → ℂ) (y : ℝ) := ∫ x, phase y x * χ x * w x
+def windowFourier (w χ : ℝ → ℂ) (y : ℝ) := ∫ x, phase y x * χ x * w x
 
-/-- As `y → ∞`, `rayWeight p y * phase (-y) u * wave w χ y` tends to `a`: the local Fourier
+/-- As `y → ∞`, `rayWeight p y * phase (-y) u * windowFourier w χ y` tends to `a`: the local Fourier
 coefficient of `w` at `u` of order `p` is `a`. -/
 def limit (p u : ℝ) (w χ : ℝ → ℂ) (a : ℂ) : Prop :=
-  Tendsto (fun y => (rayWeight p y : ℂ) * phase (-y) u * wave w χ y) atTop (𝓝 a)
+  Tendsto (fun y => (rayWeight p y : ℂ) * phase (-y) u * windowFourier w χ y) atTop (𝓝 a)
 
 /-- `limit p 0 w χ 0` for every `p ≥ 0`: the tested transform decays faster than every power. -/
 def rapid (w χ : ℝ → ℂ) : Prop := ∀ p : ℝ, 0 ≤ p → limit p 0 w χ 0
@@ -81,18 +82,15 @@ def order (n : ℕ) : ℝ := 3 * (n:ℝ) / 2
 
 /-- Asymptotics up to the rate (N+1)ρ. The first positive center is ρ. -/
 structure Modes (ρ : ℝ) (A : ℂ) (w : ℝ → ℂ) (a : PowerSeries ℂ) (N : ℕ) : Prop where
-  peak : ∀ n : ℕ, 0 < n → n ≤ N → ∀ χ, Test (band ρ n) χ →
+  peak : ∀ n : ℕ, 0 < n → n ≤ N → ∀ χ, Test (spectralBand ρ n) χ →
     limit (order n) (n*ρ) w χ (A^n * coeff n a * χ (n*ρ))
-  away : ∀ n : ℕ, 0 < n → n ≤ N → ∀ χ, Test (gap ρ n) χ → rapid w χ
-
-/-- The exponential tilt `x ↦ exp (-t x) * w x`. -/
-def tilt (t : ℝ) (w : ℝ → ℂ) (x : ℝ) := Complex.exp (-(t:ℂ)*x) * w x
+  away : ∀ n : ℕ, 0 < n → n ≤ N → ∀ χ, Test (betweenThresholds ρ n) χ → rapid w χ
 
 /-- A continuous density with a lower cutoff and exponential integrability. -/
 structure Spectrum (T ρ : ℝ) (w : ℝ → ℂ) : Prop where
   cont : Continuous w
   below : ∀ x < ρ, w x = 0
-  int : ∀ t : ℝ, T < t → Integrable (tilt t w)
+  int : ∀ t : ℝ, T < t → Integrable (exponentialTilt t w)
 
 /-- The density need represent a function only on a tail. -/
 structure Rep (T ρ : ℝ) (f w : ℝ → ℂ) : Prop extends Spectrum T ρ w where

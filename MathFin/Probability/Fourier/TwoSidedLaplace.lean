@@ -17,6 +17,7 @@ The transform integrates over the whole real line with kernel `exp (-z * t)`.
 
 ## Main definitions
 
+* `exponentialTilt`: multiply a density by the real-parameter Laplace kernel.
 * `twoSidedLaplace`: the full-line transform of a complex-valued function.
 
 ## Tags
@@ -29,6 +30,10 @@ Laplace transform, complex analysis, MSC 44A10
 namespace MathFin
 
 open MeasureTheory
+
+/-- Multiply a density by `x ↦ exp (-t * x)`. -/
+noncomputable def exponentialTilt (t : ℝ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
+  Complex.exp (-(t : ℂ) * x) * f x
 
 /-- The two-sided Laplace transform with kernel `exp (-z * t)`. -/
 noncomputable def twoSidedLaplace (f : ℝ → ℂ) (z : ℂ) : ℂ :=

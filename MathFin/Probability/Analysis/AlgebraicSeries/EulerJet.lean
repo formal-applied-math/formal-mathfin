@@ -7,6 +7,7 @@ module
 
 public import MathFin.Init
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.Data.Complex.Basic
 
 /-!
 # Formal Euler jets

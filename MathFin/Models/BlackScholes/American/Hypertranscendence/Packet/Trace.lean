@@ -12,16 +12,17 @@ public import Mathlib.Tactic.Monotonicity.Lemmas
 
 /-! # Boundary trace with a local analytic multiplier
 
-Let `χ` be a test supported in `s`, `w` a continuous density with `tilt D w` integrable, and
+Let `χ` be a test supported in `s`, `w` a continuous density with `exponentialTilt D w`
+  integrable, and
 suppose `partialM f D` is entire. Multiply the continued transform `sheetM f w D` by a function
 `P` that is analytic at each point of `s`, and pair it with `phase y · χ` along the line
 `Im z = -e`. As `e → 0⁺` these pairings converge, and the limit differs from
-`-K * wave w (χ P) y` by a term that decays faster than any power of `y`.
+`-K * windowFourier w (χ P) y` by a term that decays faster than any power of `y`.
 
 ## Main results
 
 * `sheet_trace`: the lower boundary values `B y` exist, and for each `p ≥ 0`,
-  `(1 + y) ^ p * (B y + K * wave w (fun x => χ x * P x) y) → 0` as `y → ∞`.
+  `(1 + y) ^ p * (B y + K * windowFourier w (fun x => χ x * P x) y) → 0` as `y → ∞`.
 
 ## References
 
@@ -43,13 +44,13 @@ noncomputable section
 
 variable {s : Set ℝ} {χ f w : ℝ → ℂ} {D : ℝ}
 
-private theorem kernel_cont (hw : Continuous w) (hi : Integrable (tilt D w))
+private theorem kernel_cont (hw : Continuous w) (hi : Integrable (exponentialTilt D w))
     {e : ℝ} (he : 0 < e) :
-    Continuous (fun x : ℝ => ∫ a : ℝ, tilt D w a / denom e a x) := by
-  apply continuous_of_dominated (bound := fun a => ‖tilt D w a‖ / e)
+    Continuous (fun x : ℝ => ∫ a : ℝ, exponentialTilt D w a / denom e a x) := by
+  apply continuous_of_dominated (bound := fun a => ‖exponentialTilt D w a‖ / e)
   · intro x
-    exact (show Continuous (fun a => tilt D w a / denom e a x) from
-      Continuous.div (by unfold tilt; fun_prop) (by unfold denom; fun_prop)
+    exact (show Continuous (fun a => exponentialTilt D w a / denom e a x) from
+      Continuous.div (by unfold exponentialTilt; fun_prop) (by unfold denom; fun_prop)
         (fun a => denom_ne he a x)).aestronglyMeasurable
   · intro x
     filter_upwards with a
@@ -96,7 +97,7 @@ private theorem scale_phase (y x : ℝ) : osc (2*Real.pi*y) x = phase y x := by
   rw [← angular_phase, mul_div_cancel_left₀ _ (by positivity : 2*Real.pi ≠ 0)]
 
 private theorem trace_angular (hχ : Test s χ) (hw : Continuous w)
-    (hi : Integrable (tilt D w)) (he : AnalyticOnNhd ℂ (partialM f D) univ)
+    (hi : Integrable (exponentialTilt D w)) (he : AnalyticOnNhd ℂ (partialM f D) univ)
     (P : ℂ → ℂ) (hp : ∀ x ∈ s, AnalyticAt ℂ P (x:ℂ)) :
     ∃ B : ℝ → ℂ, (∀ Y : ℝ, Tendsto (fun e : ℝ =>
       ∫ x : ℝ, osc Y x * χ x * (P (x - e * Complex.I) *
@@ -123,8 +124,8 @@ private theorem trace_angular (hχ : Test s χ) (hw : Continuous w)
   obtain ⟨C,hC,hG⟩ := traceRemainder_bound hχ hp Y hH
   have hreg := small_integral (F := traceRemainder Y χ P (partialM f D)) hA
     (hF.mono fun _ h => h.2)
-  have hm : Measurable (tilt D w) :=
-    (show Continuous (tilt D w) by unfold tilt; fun_prop).measurable
+  have hm : Measurable (exponentialTilt D w) :=
+    (show Continuous (exponentialTilt D w) by unfold exponentialTilt; fun_prop).measurable
   have hsing := residual_zero (F := traceRemainder Y χ P H) hm hi hC
     (hG.mono fun _ h => ⟨h.1.measurable, h.2⟩)
   have h := ((hB Y).add hreg).add hsing
@@ -145,31 +146,31 @@ private theorem trace_angular (hχ : Test s χ) (hw : Continuous w)
     (traceRemainder_compact hχ Y P (partialM f D) e) (μ := volume)
   have hgi := (hGe.1.mul hk).integrable_of_hasCompactSupport
     ((traceRemainder_compact hχ Y P H e).mul_right
-      (f' := fun x => ∫ a : ℝ, tilt D w a / denom e a x)) (μ := volume)
+      (f' := fun x => ∫ a : ℝ, exponentialTilt D w a / denom e a x)) (μ := volume)
   erw [← integral_add hbase hfi, ← integral_add (hbase.add hfi) hgi]
   apply integral_congr_ae
   filter_upwards with x
   rw [sheetM_cauchy]
-  simp only [Pi.add_apply, Pi.mul_apply, E, H, traceRemainder, cauchy, tilted, tilt]
+  simp only [Pi.add_apply, Pi.mul_apply, E, H, traceRemainder, cauchy, exponentialTilt]
   ring
 
 /-- Lower boundary values of the continued transform `sheetM f w D` multiplied by a function `P`
 analytic at each point of the support set `s`. The limits `B y` exist as `e → 0⁺`, and
-`B y + K * wave w (χ P) y` decays faster than every power `(1 + y) ^ p`, `p ≥ 0`. -/
+`B y + K * windowFourier w (χ P) y` decays faster than every power `(1 + y) ^ p`, `p ≥ 0`. -/
 theorem sheet_trace (hχ : Test s χ) (hw : Continuous w)
-    (hi : Integrable (tilt D w)) (he : AnalyticOnNhd ℂ (partialM f D) univ)
+    (hi : Integrable (exponentialTilt D w)) (he : AnalyticOnNhd ℂ (partialM f D) univ)
     (P : ℂ → ℂ) (hp : ∀ x ∈ s, AnalyticAt ℂ P (x:ℂ)) :
     ∃ B : ℝ → ℂ, (∀ y : ℝ, Tendsto (fun e : ℝ =>
       ∫ x : ℝ, phase y x * χ x * (P (x - e * Complex.I) *
         sheetM f w D (x - e * Complex.I))) (𝓝[>] 0) (𝓝 (B y))) ∧
       ∀ p : ℝ, 0 ≤ p → Tendsto (fun y => (rayWeight p y : ℂ) *
-        (B y + K * wave w (fun x => χ x * P x) y)) atTop (𝓝 0) := by
+        (B y + K * windowFourier w (fun x => χ x * P x) y)) atTop (𝓝 0) := by
   obtain ⟨B,hB,hBr⟩ := trace_angular hχ hw hi he P hp
   refine ⟨fun y => B (2*Real.pi*y), ?_, ?_⟩
   · intro y
     simpa only [scale_phase] using hB (2*Real.pi*y)
   · intro p _
-    simpa only [scale_phase, wave] using scale_rapid hBr p
+    simpa only [scale_phase, windowFourier] using scale_rapid hBr p
 
 end
 end MathFin.BlackScholes.AmericanPut.Hyper.Packet

@@ -14,7 +14,8 @@ public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Ver
 For a smooth compactly supported test `χ` with support in `(0, ∞)`, a vertical line
 `Re z = T + 1` and a frequency `y`, this module builds a family of linear functionals `J j` on
 functions `ℝ → ℂ`. They vanish on functions that vanish on a time tail, evaluate a Laplace
-representation `Rep T ρ f w` to the Fourier pairing `wave w (iteratedDeriv j χ) y`, kill the
+representation `Rep T ρ f w` to the Fourier pairing `windowFourier w (iteratedDeriv j χ) y`, kill
+  the
 constant `1`, and satisfy an integration-by-parts rule for multiplication by time.
 
 ## Main definitions

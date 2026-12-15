@@ -74,7 +74,7 @@ private theorem tile_factor (C : Cuts ρ δ N α β) (hd : δ < ρ)
   obtain ⟨ha,he,hb⟩ := C.test i.1 hi'
   unfold degree center tile value
   split
-  · have hband : Test (band ρ i.1) (α i.1) := by
+  · have hband : Test (spectralBand ρ i.1) (α i.1) := by
       refine ⟨ha.smooth,ha.compact,?_⟩
       intro x hx
       obtain ⟨hl,hr⟩ := ha.sub hx

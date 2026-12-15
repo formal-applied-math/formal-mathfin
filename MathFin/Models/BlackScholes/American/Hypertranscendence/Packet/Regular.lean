@@ -24,7 +24,7 @@ tested trace.
 * `regular_wave`: if `f` is smooth at every point of `s` and `χ` is a test in `s`, then
   `rapid f χ`.
 * `trace_limit`: if `H` is continuous within `e ≥ 0` at every `(e, x)` with `x ∈ s`, the tested
-  integrals of `H (e, ·)` tend to `wave (H (0, ·)) χ y` as `e → 0⁺`.
+  integrals of `H (e, ·)` tend to `windowFourier (H (0, ·)) χ y` as `e → 0⁺`.
 
 ## References
 
@@ -60,10 +60,10 @@ theorem regular_wave {s : Set ℝ} {χ f : ℝ → ℂ} (hc : Test s χ)
   have hπ : 0 < 2*Real.pi := by positivity
   have ht : Tendsto (fun y : ℝ => 2*Real.pi*y) atTop atTop :=
     tendsto_id.const_mul_atTop hπ
-  have hr : Tendsto (fun y : ℝ => ((2*Real.pi*y : ℝ):ℂ)^n * wave f χ y) atTop (𝓝 0) := by
+  have hr : Tendsto (fun y : ℝ => ((2*Real.pi*y : ℝ):ℂ)^n * windowFourier f χ y) atTop (𝓝 0) := by
     apply ((schwartz_rapid (hs.toSchwartzMap hd) n).comp ht).congr'
     filter_upwards with y
-    simp only [Function.comp_apply, wave]
+    simp only [Function.comp_apply, windowFourier]
     congr 1
     apply integral_congr_ae
     filter_upwards with x
@@ -91,7 +91,7 @@ theorem trace_limit {s : Set ℝ} {χ : ℝ → ℂ} {H : ℝ × ℝ → ℂ} (h
     (hH : ∀ e : ℝ, 0 ≤ e → ∀ x ∈ s, ContinuousWithinAt H (Ici 0 ×ˢ univ) (e,x))
     (y : ℝ) :
     Tendsto (fun e : ℝ => ∫ x : ℝ, phase y x * χ x * H (e,x)) (𝓝[>] 0)
-      (𝓝 (wave (fun x => H (0,x)) χ y)) := by
+      (𝓝 (windowFourier (fun x => H (0,x)) χ y)) := by
   let F := fun e x : ℝ => phase y x * χ x * H (e,x)
   have hF : ContinuousOn (Function.uncurry F) (Ici 0 ×ˢ univ) := by
     rintro ⟨e, x⟩ he

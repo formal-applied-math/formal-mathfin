@@ -75,7 +75,7 @@ theorem packet_partition {ρ δ : ℝ} {N : ℕ} (hρ : 0 < ρ) (hδ : 0 < δ)
     (hd : δ < ρ) (hN : 1 ≤ N) :
     ∃ α β : ℕ → ℝ → ℂ,
       (∀ i ∈ Finset.Icc 1 N, Test (Ioo (i*ρ-δ) (i*ρ+δ)) (α i) ∧
-        α i (i*ρ) = 1 ∧ Test (gap ρ i) (β i)) ∧
+        α i (i*ρ) = 1 ∧ Test (betweenThresholds ρ i) (β i)) ∧
       (∀ x ∈ Icc ρ ((N+1)*ρ-δ),
         (∑ i ∈ Finset.Icc 1 N, (α i x + β i x)) = 1) := by
   let r := δ/4

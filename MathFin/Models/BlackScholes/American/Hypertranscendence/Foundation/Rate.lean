@@ -31,7 +31,8 @@ no analytic continuation.
 * `rate_deriv`: the complex derivative of `rateTransform T f` is the transform of `t f t`.
 * `rate_analytic`: `rateTransform T f` is analytic on `{z | re z < R}`.
 * `power_decay`: `‖logGap k h t ^ n‖ ≤ B exp (-n · speed k h ^ 2 · t)` for `t > 0`.
-* `canonical_rate_analytic`: the transform of `logGap k h ^ n` from `0` is analytic on
+* `logGapPower_rateTransform_analyticOnNhd`: the transform of `logGap k h ^ n` from `0` is
+  analytic on
   `re z < n · speed k h ^ 2`.
 
 ## References
@@ -75,7 +76,7 @@ theorem power_decay (hk : 0 < k) (hh : 0 ≤ h) (n : ℕ) :
   unfold M a s
   ring_nf
 
-theorem canonical_rate_analytic (hk : 0 < k) (hh : 0 ≤ h) (n : ℕ) :
+theorem logGapPower_rateTransform_analyticOnNhd (hk : 0 < k) (hh : 0 ≤ h) (n : ℕ) :
     AnalyticOnNhd ℂ (rateTransform 0 (logGap k h ^ n))
       {z | z.re < (n : ℝ)*speed k h ^ 2} := by
   obtain ⟨B,hB,hb⟩ := power_decay hk hh n

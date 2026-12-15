@@ -20,7 +20,8 @@ mode and the law on all bands give every mode.
 
 ## Main definitions
 
-* `mult k h m z`: the recurrence weight `q (negativeRootMagnitude k h) (lowerRate k h z) m`.
+* `mult k h m z`: the recurrence weight `recurrenceCoeff (negativeRootMagnitude k h) (lowerRate k
+  h z) m`.
 * `weightedTest k h m χ`: the test `χ` multiplied by `mult k h m`.
 * `fourierSum k h n w χ`: the tested sum of the convolution powers `1, …, n` of `w`.
 * `Law k h n w`: rapid decay of `fourierSum k h n w χ` for every test in the `n`-th band.
@@ -54,26 +55,30 @@ noncomputable section
 
 variable {k h T : ℝ} {n : ℕ} {w : ℝ → ℂ} {A : ℂ} {a : PowerSeries ℂ}
 
-/-- The recurrence weight `q (negativeRootMagnitude k h) (lowerRate k h z) m` of the `m`-th power
+/-- The recurrence weight `recurrenceCoeff (negativeRootMagnitude k h) (lowerRate k h z) m` of
+  the `m`-th power
   term. -/
-def mult (k h : ℝ) (m : ℕ) (z : ℂ) := q (negativeRootMagnitude k h) (lowerRate k h z) m
+def mult (k h : ℝ) (m : ℕ) (z : ℂ) := recurrenceCoeff (negativeRootMagnitude k h) (lowerRate k h
+  z) m
 
 /-- The test `χ` multiplied by the weight `mult k h m`. -/
 def weightedTest (k h : ℝ) (m : ℕ) (χ : ℝ → ℂ) (x : ℝ) :=
   χ x * mult k h m x
 
-/-- The tested transform identity on the `n`-th band: `wave w χ y` plus the weighted tests of the
+/-- The tested transform identity on the `n`-th band: `windowFourier w χ y` plus the weighted
+  tests of the
 convolution powers `2, …, n` of `w`. -/
 def fourierSum (k h : ℝ) (n : ℕ) (w χ : ℝ → ℂ) (y : ℝ) : ℂ :=
-  wave w χ y + ∑ m ∈ Finset.Icc 2 n, wave (convolutionPower w m) (weightedTest k h m χ) y
+  windowFourier w χ y + ∑ m ∈ Finset.Icc 2 n, windowFourier (convolutionPower w m) (weightedTest
+    k h m χ) y
 
 /-- Across each higher interval the localized transform equation holds
 up to an error decaying faster than every power. -/
 def Law (k h : ℝ) (n : ℕ) (w : ℝ → ℂ) : Prop :=
-  ∀ χ, Test (band (speed k h ^ 2) n) χ → ∀ p : ℝ, 0 ≤ p →
+  ∀ χ, Test (spectralBand (speed k h ^ 2) n) χ → ∀ p : ℝ, 0 ≤ p →
     Tendsto (fun y => (rayWeight p y : ℂ) * fourierSum k h n w χ y) atTop (𝓝 0)
 
-theorem band_bounds {ρ x : ℝ} (hρ:0<ρ) (hn:2≤n) (hx:x∈band ρ n) :
+theorem band_bounds {ρ x : ℝ} (hρ:0<ρ) (hn:2≤n) (hx:x∈spectralBand ρ n) :
     ρ < x ∧ x < ((n+1:ℕ):ℝ)*ρ := by
   have hl : (2:ℝ) ≤ n := by exact_mod_cast hn
   constructor
@@ -88,8 +93,8 @@ theorem mult_analytic (k h : ℝ) (m : ℕ) {x : ℝ} (hx : speed k h ^ 2 < x) :
   fun_prop
 
 theorem weightedTest_band (hk:0<k) (hn:2≤n) (m:ℕ) {χ:ℝ→ℂ}
-    (hc:Test (band (speed k h ^2) n) χ) :
-    Test (band (speed k h ^2) n) (weightedTest k h m χ) :=
+    (hc:Test (spectralBand (speed k h ^2) n) χ) :
+    Test (spectralBand (speed k h ^2) n) (weightedTest k h m χ) :=
   hc.mul_analytic (P:=mult k h m) (fun _ hx =>
     mult_analytic k h m (band_bounds (pow_pos (speed_pos hk h) 2) hn hx).1)
 
@@ -123,7 +128,7 @@ theorem Modes.raise {ρ : ℝ} (hρ : 0<ρ) (hw : Spectrum T ρ w)
 theorem Modes.next_peak (hk:0<k) (hw:Spectrum T (speed k h ^ 2) w)
     (ha:CutRecurrence (speed k h) (negativeRootMagnitude k h) canonicalRoot a)
     (hprev:Modes (speed k h ^ 2) A w a n)
-    (hn:2≤n+1) (hl:Law k h (n+1) w) {χ:ℝ→ℂ} (hc:Test (band (speed k h ^ 2) (n+1)) χ) :
+    (hn:2≤n+1) (hl:Law k h (n+1) w) {χ:ℝ→ℂ} (hc:Test (spectralBand (speed k h ^ 2) (n+1)) χ) :
     limit (order (n+1)) (((n+1:ℕ):ℝ)*speed k h ^ 2) w χ
       (A^(n+1)*coeff (n+1) a * χ (((n+1:ℕ):ℝ)*speed k h ^ 2)) := by
   let u := ((n+1:ℕ):ℝ)*speed k h ^2
@@ -151,8 +156,8 @@ theorem Modes.next_peak (hk:0<k) (hw:Spectrum T (speed k h ^ 2) w)
   simp only [fourierSum, ← Finset.mul_sum, ← mul_assoc]
   ring
 
-theorem gap_test_band {ρ:ℝ} (hρ:0<ρ) {χ:ℝ→ℂ} (hc:Test (gap ρ n) χ) :
-    Test (band ρ n) χ := by
+theorem gap_test_band {ρ:ℝ} (hρ:0<ρ) {χ:ℝ→ℂ} (hc:Test (betweenThresholds ρ n) χ) :
+    Test (spectralBand ρ n) χ := by
   refine ⟨hc.smooth,hc.compact,fun x hx => ?_⟩
   obtain ⟨hl,hr⟩ := hc.sub hx
   exact ⟨(sub_lt_self _ hρ).trans hl,hr⟩
@@ -160,15 +165,15 @@ theorem gap_test_band {ρ:ℝ} (hρ:0<ρ) {χ:ℝ→ℂ} (hc:Test (gap ρ n) χ)
 theorem Modes.next_away (hk:0<k) (hw:Spectrum T (speed k h ^ 2) w)
     (ha:CutRecurrence (speed k h) (negativeRootMagnitude k h) canonicalRoot a)
     (hprev:Modes (speed k h ^ 2) A w a n)
-    (hn:2≤n+1) (hl:Law k h (n+1) w) {χ:ℝ→ℂ} (hc:Test (gap (speed k h ^ 2) (n+1)) χ) :
+    (hn:2≤n+1) (hl:Law k h (n+1) w) {χ:ℝ→ℂ} (hc:Test (betweenThresholds (speed k h ^ 2) (n+1)) χ) :
     rapid w χ := by
   intro p hp
   have hρ := pow_pos (speed_pos hk h) 2
   have hband := gap_test_band hρ hc
   have hs := phase_decay 0 (hl χ hband p hp)
-  have htest (m:ℕ) : Test (gap (speed k h ^2) (n+1)) (weightedTest k h m χ) :=
+  have htest (m:ℕ) : Test (betweenThresholds (speed k h ^2) (n+1)) (weightedTest k h m χ) :=
     hc.mul_analytic (P:=mult k h m) (fun _ hx =>
-      mult_analytic k h m (band_bounds hρ hn (show _ ∈ band _ _ from
+      mult_analytic k h m (band_bounds hρ hn (show _ ∈ spectralBand _ _ from
         ⟨(sub_lt_self _ hρ).trans hx.1,hx.2⟩)).1)
   have ht := tendsto_finsetSum (Finset.Icc 2 (n+1)) (fun m hm =>
     (hprev.raise hρ hw ha.zero m (Finset.mem_Icc.mp hm).1).away (n+1) (by omega) le_rfl _

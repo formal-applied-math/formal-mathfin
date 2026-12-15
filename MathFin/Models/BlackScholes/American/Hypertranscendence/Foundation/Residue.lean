@@ -130,7 +130,7 @@ lemma low_coeff (h : CutRecurrence v γ u a) (j : ℕ) (hj : j < p) :
     apply P.S.sum_mem
     intro m hm
     obtain ⟨hlo,hhi⟩ := Finset.mem_Icc.mp hm
-    rw [q, div_eq_mul_inv]
+    rw [recurrenceCoeff, div_eq_mul_inv]
     refine P.S.mul_mem (P.S.mul_mem (P.weight_mem ?_ _) (P.inv_fact_mem (by omega)))
       (coeff_pow_mem _ h.zero hhi ?_)
     · exact P.S.add_mem (P.S.neg_mem P.hv) (P.S.mul_mem P.hv (P.hu _))
@@ -140,13 +140,13 @@ lemma low_coeff (h : CutRecurrence v γ u a) (j : ℕ) (hj : j < p) :
 lemma red_fact_coeff (h : CutRecurrence v γ u a) (hp : p.Prime) (hp3 : 3 ≤ p) :
     P.Red ((p.factorial : ℂ) * coeff p a) (-1) := by
   let r := -v + v * u p
-  let T := fun m => (p.factorial : ℂ) * (q γ r m * coeff p (a ^ m))
+  let T := fun m => (p.factorial : ℂ) * (recurrenceCoeff γ r m * coeff p (a ^ m))
   have lo : P.Red (∑ m ∈ Finset.Ico 2 p, T m) 0 := by
     apply P.red_sum_zero
     intro i hi
     obtain ⟨hi2,hip⟩ := Finset.mem_Ico.mp hi
     apply (P.red_factorial hp.pos).mul_mem_zero
-    rw [q, div_eq_mul_inv]
+    rw [recurrenceCoeff, div_eq_mul_inv]
     apply P.S.mul_mem
     · exact P.S.mul_mem (P.weight_mem (P.S.add_mem (P.S.neg_mem P.hv)
         (P.S.mul_mem P.hv (P.hu _))) i) (P.inv_fact_mem hip)
@@ -154,7 +154,7 @@ lemma red_fact_coeff (h : CutRecurrence v γ u a) (hp : p.Prime) (hp3 : 3 ≤ p)
       (fun j hj => P.low_coeff h _ (by omega))
   have top : P.Red (T p) 1 := by
     have hfac : (p.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    unfold T q
+    unfold T recurrenceCoeff
     rw [coeff_diag h.zero h.one, mul_one, mul_div_cancel₀ _ hfac]
     exact weight_residue P hp hp3
   have eq := congrArg (fun x : ℂ => (p.factorial : ℂ) * x) (h.step p (by omega))

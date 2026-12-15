@@ -96,7 +96,8 @@ variable (d : RateSheet k h n)
 
 private theorem initial_eq (hk : 0 < k) (hh : 0 ≤ h) (hn : 1 ≤ n)
     (hm : MasterIdentity k h source) :
-    (fun x => d.P 1 x + ∑ m ∈ Finset.Icc 2 n, q (negativeRootMagnitude k h) (d.r x) m * d.P m x)
+    (fun x => d.P 1 x + ∑ m ∈ Finset.Icc 2 n, recurrenceCoeff (negativeRootMagnitude k h) (d.r x)
+      m * d.P m x)
       =ᶠ[𝓝 d.z] fun x => source (d.r x) / x -
         remainderTransform k h (negativeRootMagnitude k h) n (d.r x) x := by
   have hP : ∀ᶠ x in 𝓝 d.z, ∀ m ∈ Finset.Icc 1 n,
@@ -118,7 +119,8 @@ private theorem initial_eq (hk : 0 < k) (hh : 0 ≤ h) (hn : 1 ≤ n)
 
 theorem trace_eq (hk : 0 < k) (hh : 0 ≤ h) (hn : 1 ≤ n) (hm : MasterIdentity k h source)
     {x : ℂ} (hx : x ∈ d.U) :
-    d.P 1 x + ∑ m ∈ Finset.Icc 2 n, q (negativeRootMagnitude k h) (d.r x) m * d.P m x =
+    d.P 1 x + ∑ m ∈ Finset.Icc 2 n, recurrenceCoeff (negativeRootMagnitude k h) (d.r x) m * d.P m
+      x =
       source (d.r x) / x - remainderTransform k h (negativeRootMagnitude k h) n (d.r x) x := by
   refine AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq (𝕜 := ℂ) ?_ ?_ d.connected d.mem
     (d.initial_eq hk hh hn hm) hx
@@ -127,15 +129,15 @@ theorem trace_eq (hk : 0 < k) (hh : 0 ≤ h) (hn : 1 ≤ n) (hm : MasterIdentity
     apply Finset.analyticAt_fun_sum
     intro m hmem
     obtain ⟨h₂,hn'⟩ := Finset.mem_Icc.mp hmem
-    have hq : AnalyticAt ℂ (fun y => q (negativeRootMagnitude k h) (d.r y) m) w := by
+    have hq : AnalyticAt ℂ (fun y => recurrenceCoeff (negativeRootMagnitude k h) (d.r y) m) w := by
       have hr := d.r_analytic w hw
-      unfold q weight
+      unfold recurrenceCoeff weight
       fun_prop
     exact hq.mul (d.P_analytic m (by omega) hn' w hw)
   · intro w hw
     have hr := d.r_analytic w hw
     exact (((hm.entire _ (mem_univ _)).comp hr).div analyticAt_id (d.ne w hw)).sub
-      (canonical_remainder_analytic (x := id) hk hh _ n analyticAt_id hr (d.bound w hw))
+      (logGapRemainder_analyticOnNhd (x := id) hk hh _ n analyticAt_id hr (d.bound w hw))
 
 end RateSheet
 

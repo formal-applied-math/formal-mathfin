@@ -15,11 +15,11 @@ public import Mathlib.Tactic.Monotonicity.Lemmas
 # Laplace differentiation and vertical bounds for exponentially integrable densities
 
 For a spectrum `w`, the Laplace transform is bounded on vertical lines by the `L¹` norm of the
-tilt, is analytic for `Re z > T`, and has derivative the Laplace transform of `-x w x`.
+exponentialTilt, is analytic for `Re z > T`, and has derivative the Laplace transform of `-x w x`.
 
 ## Main results
 
-* `norm_lap_le`: `‖twoSidedLaplace w z‖ ≤ ∫ x, ‖tilt (Re z) w x‖`.
+* `norm_lap_le`: `‖twoSidedLaplace w z‖ ≤ ∫ x, ‖exponentialTilt (Re z) w x‖`.
 * `Spectrum.analytic`: `twoSidedLaplace w` is analytic at `z` for `T < Re z`.
 * `Spectrum.freq`: `freq w` is again a spectrum.
 * `Rep.deriv`: if `w` represents `f`, then `freq w` represents `deriv f`.
@@ -51,20 +51,20 @@ private theorem kernel_norm (w : ℝ → ℂ) (z : ℂ) (x : ℝ) :
   simp [kernel, Complex.norm_exp]
 
 private theorem kernel_tilt (w : ℝ → ℂ) (z : ℂ) (x : ℝ) :
-    ‖kernel w z x‖ = ‖tilt z.re w x‖ := by
+    ‖kernel w z x‖ = ‖exponentialTilt z.re w x‖ := by
   rw [kernel_norm]
-  simp [tilt, Complex.norm_exp]
+  simp [exponentialTilt, Complex.norm_exp]
 
-/-- The Laplace transform at `z` is bounded by the `L¹` norm of the tilt at `Re z`. -/
+/-- The Laplace transform at `z` is bounded by the `L¹` norm of the exponentialTilt at `Re z`. -/
 theorem norm_lap_le (w : ℝ → ℂ) {z : ℂ} {U : ℝ} (hz : z.re = U) :
-    ‖twoSidedLaplace w z‖ ≤ ∫ x, ‖tilt U w x‖ := by
+    ‖twoSidedLaplace w z‖ ≤ ∫ x, ‖exponentialTilt U w x‖ := by
   subst U
   apply (norm_integral_le_integral_norm (kernel w z)).trans_eq
   simp_rw [kernel_tilt]
 
 private theorem kernel_bound (w : ℝ → ℂ) {a b δ : ℝ} (hδ : 0 < δ)
     (hz : a + δ < z.re ∧ z.re < b - δ) (x : ℝ) :
-    ‖kernel (freq w) z x‖ ≤ (‖tilt a w x‖ + ‖tilt b w x‖) / δ := by
+    ‖kernel (freq w) z x‖ ≤ (‖exponentialTilt a w x‖ + ‖exponentialTilt b w x‖) / δ := by
   have he : Real.exp (-z.re*x + δ*|x|) ≤ Real.exp (-a*x) + Real.exp (-b*x) := by
     rcases le_total 0 x with hx | hx
     · rw [abs_of_nonneg hx]
@@ -74,7 +74,8 @@ private theorem kernel_bound (w : ℝ → ℂ) {a b δ : ℝ} (hδ : 0 < δ)
       apply le_add_of_nonneg_of_le (Real.exp_pos _).le
       exact Real.exp_le_exp.mpr (by nlinarith [hz.2])
   rw [kernel_norm, freq, norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs, le_div_iff₀ hδ]
-  simp only [tilt, norm_mul, Complex.norm_exp, Complex.mul_re, Complex.neg_re, Complex.ofReal_re,
+  simp only [exponentialTilt, norm_mul, Complex.norm_exp, Complex.mul_re, Complex.neg_re,
+    Complex.ofReal_re,
     Complex.ofReal_im, mul_zero, sub_zero]
   rw [← add_mul]
   have hx : δ*|x| ≤ Real.exp (δ*|x|) := by linarith [Real.add_one_le_exp (δ*|x|)]

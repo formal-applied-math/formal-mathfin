@@ -154,7 +154,7 @@ theorem atom_test (χ : SchwartzMap ℝ ℂ) {e : ℝ} (he : 0 < e) (y a : ℝ) 
   have hi : Integrable (Function.uncurry H) (volume.prod (volume.restrict (Ioi (-y)))) := by
     apply (χ.integrable.norm.mul_prod (damp_int he y)).mono'
     · exact (show Continuous (Function.uncurry H) by
-        simp only [H, Function.uncurry, phase_eq_exp, denom]; fun_prop).aestronglyMeasurable
+        simp only [H, phase_eq_exp, denom]; fun_prop).aestronglyMeasurable
     · filter_upwards with p
       simp only [Function.uncurry,H,cexp_split,norm_mul,phase_norm,one_mul,mul_one,
         Complex.norm_real, Real.norm_of_nonneg (show 0 ≤ damp e y p.2 from (Real.exp_pos _).le)]

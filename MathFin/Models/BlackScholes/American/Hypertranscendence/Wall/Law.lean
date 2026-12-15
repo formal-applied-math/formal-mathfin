@@ -99,7 +99,7 @@ private theorem layer_time (hk : 0 < k) (hh : 0 ≤ h) (hd : Market D k h)
       (balance_source_integrable hk hh l hs),
     integral_mul_const, integral_exp_mul_Ioi hn, mul_zero, Real.exp_zero]
   dsimp only [A,d,S,s]
-  rw [canonical_spatial_balance hk hh l h₁ hs]
+  rw [canonicalPrice_spatialBalance hk hh l h₁ hs]
   ring
 
 private theorem balance_cancel {s : ℝ} (h₁ : 1 < l) (hs : 0 < s)

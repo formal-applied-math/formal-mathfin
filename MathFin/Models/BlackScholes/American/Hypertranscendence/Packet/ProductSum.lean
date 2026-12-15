@@ -61,7 +61,7 @@ def tile (α β : ℕ → ℝ → ℂ) (i : ℕ × Bool) : ℝ → ℂ := if i.2
 on `[ρ, (N + 1) ρ - δ]`. -/
 structure Cuts (ρ δ : ℝ) (N : ℕ) (α β : ℕ → ℝ → ℂ) : Prop where
   test : ∀ i ∈ Finset.Icc 1 N,
-    Test (Ioo (i*ρ-δ) (i*ρ+δ)) (α i) ∧ α i (i*ρ) = 1 ∧ Test (gap ρ i) (β i)
+    Test (Ioo (i*ρ-δ) (i*ρ+δ)) (α i) ∧ α i (i*ρ) = 1 ∧ Test (betweenThresholds ρ i) (β i)
   sum : ∀ x ∈ Icc ρ ((N+1)*ρ-δ), (∑ i ∈ Finset.Icc 1 N, (α i x + β i x)) = 1
 
 theorem cuts_exist (hρ : 0 < ρ) (hd : 0 < δ) (hd' : δ < ρ) (N : ℕ) :
@@ -122,8 +122,9 @@ private theorem split_wave {ι : Type*} (S : Finset ι) {m : ι → ℝ → ℂ}
     (hc : Test univ χ)
     (hs : ∀ x, χ x ≠ 0 → ∀ t, w t ≠ 0 → v (x-t) ≠ 0 →
       (∑ i ∈ S, m i t) = 1 ∧ (∑ i ∈ S, m i (x-t)) = 1) (y : ℝ) :
-    wave ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) χ y =
-      ∑ ij ∈ S ×ˢ S, wave (((m ij.1 * w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (m ij.2 * v))) χ y := by
+    windowFourier ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) χ y =
+      ∑ ij ∈ S ×ˢ S, windowFourier (((m ij.1 * w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (m ij.2 * v))) χ
+        y := by
   let f (ij : ι × ι) (x : ℝ) := phase y x * χ x * ((m ij.1 * w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (m
     ij.2 * v)) x
   have hi : ∀ ij ∈ S ×ˢ S, Integrable (f ij) := by

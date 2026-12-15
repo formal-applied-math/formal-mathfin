@@ -29,11 +29,13 @@ gap provides such a density.
 
 * `TailHypertranscendental.local_of_analytic`: with analyticity on `(0, ∞)`, it implies local
   hypertranscendence.
-* `canonical_fourier_modes`: a rate density of the log gap has modes at every order with a
+* `logGap_fourierModes`: a rate density of the log gap has modes at every order with a
   common nonzero amplitude.
-* `canonical_tail_hyper_of_spectrum`: for `0 < k`, `0 ≤ h` and a rate density of `logGap k h`,
+* `logGapAndStockGap_tailHypertranscendental_of_spectrum`: for `0 < k`, `0 ≤ h` and a rate
+  density of `logGap k h`,
   `maturityLogBoundary k h` and `maturityStockBoundary k h` are tail hypertranscendental.
-* `canonical_hyper_of_spectrum`: adding analyticity of `logGap k h` on `(0, ∞)`, both are
+* `maturityBoundaries_locallyHypertranscendental_of_spectrum`: adding analyticity of `logGap k h`
+  on `(0, ∞)`, both are
   locally hypertranscendental.
 
 ## References
@@ -94,7 +96,7 @@ theorem FourierWindows.tail_hyper (W : FourierWindows r)
   obtain ⟨j,hj⟩ := he S
   exact hj (hS j)
 
-theorem canonical_fourier_modes (hk:0<k) (hh:0≤h)
+theorem logGap_fourierModes (hk:0<k) (hh:0≤h)
     (hw:Rep T (speed k h ^ 2) (logGap k h) w)
     (ha:CutRecurrence (speed k h) (negativeRootMagnitude k h) canonicalRoot a) :
     ∃ A : ℂ, A ≠ 0 ∧ ∀ n,Modes (speed k h ^ 2) A w a n := by
@@ -105,14 +107,14 @@ theorem canonical_fourier_modes (hk:0<k) (hh:0≤h)
 vanishing below `speed k h ^ 2` and with integrable tilts beyond `T`, makes the log and stock
 boundaries tail hypertranscendental. No hypothesis on jumps, further analytic continuations,
 signs or Fourier asymptotics is needed. -/
-theorem canonical_tail_hyper_of_spectrum (hk:0<k) (hh:0≤h)
+theorem logGapAndStockGap_tailHypertranscendental_of_spectrum (hk:0<k) (hh:0≤h)
     (hw:Rep T (speed k h ^ 2) (logGap k h) w) :
     TailHypertranscendental (maturityLogBoundary k h) ∧
       TailHypertranscendental (maturityStockBoundary k h) := by
   have hρ := pow_pos (speed_pos hk h) 2
   have hr : -(↑(speed k h ^ 2 : ℝ) : ℂ) ≠ 0 := neg_ne_zero.mpr (Complex.ofReal_ne_zero.mpr hρ.ne')
   obtain ⟨a,ha,_⟩ := canonicalCutRecurrence (speed k h) (negativeRootMagnitude k h) (speed_pos hk h)
-  obtain ⟨A,hA,hmode⟩ := canonical_fourier_modes hk hh hw ha
+  obtain ⟨A,hA,hmode⟩ := logGap_fourierModes hk hh hw ha
   obtain ⟨W,hW⟩ := windows_exists T hρ hA
   have hlog : W.R (logGap k h) a := by
     rw [hW]
@@ -134,12 +136,12 @@ theorem canonical_tail_hyper_of_spectrum (hk:0<k) (hh:0≤h)
       (ha.stock_gap_escapes (Complex.ofReal_ne_zero.mpr (floor_pos hk h).ne')) hr
   exact @hfinal
 
-theorem canonical_hyper_of_spectrum (hk:0<k) (hh:0≤h)
+theorem maturityBoundaries_locallyHypertranscendental_of_spectrum (hk:0<k) (hh:0≤h)
     (ha:AnalyticOnNhd ℝ (logGap k h) (Ioi 0))
     (hw:Rep T (speed k h ^ 2) (logGap k h) w) :
     LocallyHypertranscendental (maturityLogBoundary k h) ∧
       LocallyHypertranscendental (maturityStockBoundary k h) := by
-  obtain ⟨hl,hs⟩ := canonical_tail_hyper_of_spectrum hk hh hw
+  obtain ⟨hl,hs⟩ := logGapAndStockGap_tailHypertranscendental_of_spectrum hk hh hw
   have ha' : AnalyticOnNhd ℝ (maturityLogBoundary k h) (Ioi 0) := by
     intro x hx
     have hr := (ha x hx).add (analyticAt_const (v:=(Real.log (floorBoundary k h):ℂ)))
@@ -164,7 +166,7 @@ theorem HalfPlaneBound.packet_rep {G:ℂ→ℂ} {g:ℝ→ℝ} {ρ:ℝ}
     rw [Complex.ofReal_exp,Complex.ofReal_mul,Complex.ofReal_neg]
   refine ⟨⟨hb.density_continuous hu,fun _ hx => hb.density_support hu hx,?_⟩,?_⟩
   · intro t ht
-    unfold Packet.tilt
+    unfold exponentialTilt
     simpa only [he] using (hb.invert hu ht).1
   · filter_upwards [hf,eventually_gt_atTop T] with t ht ht'
     rw [ht]

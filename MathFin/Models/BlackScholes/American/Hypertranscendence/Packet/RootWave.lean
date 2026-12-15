@@ -194,9 +194,9 @@ theorem root_smooth_wave {f : ℝ → ℂ} (hs : HasCompactSupport f) (hd : Cont
   field_simp
 
 theorem root_center_shift (H : ℂ → ℂ) (χ : ℝ → ℂ) (b y : ℝ) :
-    phase (-y) b * wave (fun x => H (Complex.sqrt ((b:ℂ) - x))) χ y =
+    phase (-y) b * windowFourier (fun x => H (Complex.sqrt ((b:ℂ) - x))) χ y =
       rootOsc (fun x => χ (x + b) * H (Complex.sqrt (-(x:ℂ)))) y := by
-  unfold wave rootOsc
+  unfold windowFourier rootOsc
   rw [← integral_const_mul, ← integral_add_right_eq_self _ b]
   apply integral_congr_ae
   filter_upwards with x

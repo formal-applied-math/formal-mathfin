@@ -65,15 +65,17 @@ private theorem conv_continuous (hw : Spectrum T ρ w) (hv : Spectrum T ρ v) :
   · have hu : y+1-ρ < s := lt_of_not_ge fun h => hs ⟨not_lt.mp ht,h⟩
     rw [hv.below _ (by linarith : x-s < ρ), mul_zero]
 
-/-- The exponential tilt distributes over convolution. -/
+/-- The exponential exponentialTilt distributes over convolution. -/
 theorem tilt_conv (t : ℝ) (w v : ℝ → ℂ) :
-    tilt t ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) = ((tilt t w) ⋆[ContinuousLinearMap.mul ℂ ℂ]
-      (tilt t v)) := by
+    exponentialTilt t ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) = ((exponentialTilt t w)
+      ⋆[ContinuousLinearMap.mul ℂ ℂ]
+      (exponentialTilt t v)) := by
   funext x
-  rw [tilt, MeasureTheory.convolution_def, ← integral_const_mul, MeasureTheory.convolution_def]
+  rw [exponentialTilt, MeasureTheory.convolution_def, ← integral_const_mul,
+    MeasureTheory.convolution_def]
   apply integral_congr_ae
   filter_upwards with s
-  unfold tilt
+  unfold exponentialTilt
   rw [mul_mul_mul_comm, ← Complex.exp_add, Complex.ofReal_sub]
   congr 2
   ring
@@ -98,7 +100,8 @@ theorem Rep.conv (hρ : 0 < ρ) (hf : Rep T ρ f w) (hg : Rep T ρ g v) :
   refine ⟨Spectrum.conv hρ hf.toSpectrum hg.toSpectrum, ?_⟩
   filter_upwards [hf.tail, hg.tail, eventually_gt_atTop T] with t hf' hg' ht
   rw [Pi.mul_apply, hf', hg']
-  change (∫ x, tilt t w x) * (∫ x, tilt t v x) = (∫ x, tilt t ((w ⋆[ContinuousLinearMap.mul ℂ ℂ]
+  change (∫ x, exponentialTilt t w x) * (∫ x, exponentialTilt t v x) = (∫ x, exponentialTilt t
+    ((w ⋆[ContinuousLinearMap.mul ℂ ℂ]
     v)) x)
   rw [tilt_conv]
   exact (integral_convolution (ContinuousLinearMap.mul ℂ ℂ) (hf.int t ht) (hg.int t ht)).symm

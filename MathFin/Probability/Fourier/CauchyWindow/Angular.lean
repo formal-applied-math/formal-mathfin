@@ -5,29 +5,31 @@ Authors: Robert Martin
 -/
 module
 
+public import MathFin.Probability.Fourier.TwoSidedLaplace
+
 public import MathFin.Probability.Fourier.CauchyWindow.Projection
 
 /-!
-# Angular Fourier convention and exponentially tilted Cauchy integrals
+# Angular Fourier convention and exponentially exponentialTilt Cauchy integrals
 
 The results of `CauchyWindowProjection` restated with angular frequency `Y`. For an integrable
 source the tested lower Cauchy transform has a boundary value at every `Y`, and after adding
 the principal term the remainder decays faster than any power of `Y`. The same holds for the
-Cauchy transform of an exponentially tilted density, tested against a smooth compactly
+Cauchy transform of an exponentially exponentialTilt density, tested against a smooth compactly
 supported function.
 
 ## Main definitions
 
 * `CauchyWindow.osc`: the character `exp (i Y x)`.
 * `CauchyWindow.boundary`: the lower boundary value at angular frequency `Y`.
-* `CauchyWindow.tilted`: the tilted density `exp (-T a) w a`.
-* `CauchyWindow.cauchy`: the Cauchy transform of the tilted density, untilted at `x - i e`.
+* `exponentialTilt`: the exponentialTilt density `exp (-T a) w a`.
+* `CauchyWindow.cauchy`: the Cauchy transform of the exponentialTilt density, untilted at `x - i e`.
 
 ## Main results
 
 * `CauchyWindow.angular_phase`: the change from ordinary to angular frequency.
 * `CauchyWindow.lower_angular`: boundary values and rapid decay of the remainder.
-* `CauchyWindow.tilted_localization`: the same for the tilted Cauchy term.
+* `CauchyWindow.tilted_localization`: the same for the exponentialTilt Cauchy term.
 
 ## References
 
@@ -96,19 +98,16 @@ theorem lower_angular (χ : SchwartzMap ℝ ℂ) (hm : Measurable g) (hg : Integ
       field_simp
     rw [hs]
 
-/-- The exponentially tilted density `exp (-T a) w a`. -/
-def tilted (T : ℝ) (w : ℝ → ℂ) (a : ℝ) := Complex.exp (-(T:ℂ)*a) * w a
-
-/-- The Cauchy transform of the tilted density at `x - i e`, multiplied back by
+/-- The Cauchy transform of the exponentialTilt density at `x - i e`, multiplied back by
 `exp (T (x - i e))`. -/
 def cauchy (μ : Measure ℝ) (T : ℝ) (w : ℝ → ℂ) (x e : ℝ) :=
-  Complex.exp ((T:ℂ)*(x-e*I)) * ∫ a, tilted T w a / denom e a x ∂μ
+  Complex.exp ((T:ℂ)*(x-e*I)) * ∫ a, exponentialTilt T w a / denom e a x ∂μ
 
-/-- Lower boundary value of the tilted Cauchy term in the transform of a
+/-- Lower boundary value of the exponentialTilt Cauchy term in the transform of a
 signed Laplace integral. For any compactly supported smooth test the
 remainder after projection decays faster than every inverse power. -/
 theorem tilted_localization (T : ℝ) {w χ : ℝ → ℂ} (hm : Measurable w)
-    (hi : Integrable (tilted T w) μ)
+    (hi : Integrable (exponentialTilt T w) μ)
     (hc : HasCompactSupport χ) (hd : ContDiff ℝ ∞ χ) :
     ∃ B : ℝ → ℂ, (∀ Y : ℝ,
       Tendsto (fun e : ℝ => ∫ x : ℝ, osc Y x * χ x * cauchy μ T w x e)
@@ -122,9 +121,9 @@ theorem tilted_localization (T : ℝ) {w χ : ℝ → ℂ} (hm : Measurable w)
     fun_prop)
   have hk : HasCompactSupport (χ * hT) := hc.mul_right
   let ψ := hk.toSchwartzMap hχ
-  have hm' : Measurable (tilted T w) := by unfold tilted; fun_prop
+  have hm' : Measurable (exponentialTilt T w) := by unfold exponentialTilt; fun_prop
   obtain ⟨hl,hr⟩ := lower_angular ψ hm' hi
-  refine ⟨boundary μ (tilted T w) ψ, ?_, ?_⟩
+  refine ⟨boundary μ (exponentialTilt T w) ψ, ?_, ?_⟩
   · intro Y
     have ht : Tendsto (fun e : ℝ => Complex.exp (-(T:ℂ)*(e*I)))
         (𝓝[>] 0) (𝓝 1) := by
@@ -147,11 +146,11 @@ theorem tilted_localization (T : ℝ) {w χ : ℝ → ℂ} (hm : Measurable w)
     congr 3
     apply integral_congr_ae
     filter_upwards with a
-    change osc Y a * (χ a * hT a) * tilted T w a = _
+    change osc Y a * (χ a * hT a) * exponentialTilt T w a = _
     have h : hT a * Complex.exp (-(T:ℂ)*a) = 1 := by
       unfold hT
       rw [← Complex.exp_add, neg_mul, add_neg_cancel,Complex.exp_zero]
-    unfold tilted
+    unfold exponentialTilt
     linear_combination (osc Y a * χ a * w a) * h
 
 end

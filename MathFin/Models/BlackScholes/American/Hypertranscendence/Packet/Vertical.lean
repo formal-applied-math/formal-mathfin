@@ -12,12 +12,13 @@ public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Dat
 For a test `χ` supported in `(0, ∞)`, the window `window U χ j` is the Fourier transform of
 `iteratedDeriv j χ x * exp (U x)`. Integrating the Laplace transform `twoSidedLaplace w` along
   the vertical
-line `Re z = U` against this window recovers the Fourier pairing `wave w (iteratedDeriv j χ) y`
-of the density, when `tilt U w` is integrable.
+line `Re z = U` against this window recovers the Fourier pairing `windowFourier w (iteratedDeriv
+  j χ) y`
+of the density, when `exponentialTilt U w` is integrable.
 
 ## Main definitions
 
-* `window`: the Fourier transform of the tilted `j`-th derivative of a test.
+* `window`: the Fourier transform of the exponentialTilt `j`-th derivative of a test.
 
 ## Main results
 
@@ -26,7 +27,7 @@ of the density, when `tilt U w` is integrable.
 * `window_zero`: the window has integral zero.
 * `window_deriv`: `window U χ (j + 1) u = (K u - U) * window U χ j u`.
 * `window_lap`: the vertical Laplace integral against the window equals
-  `wave w (iteratedDeriv j χ) y`.
+  `windowFourier w (iteratedDeriv j χ) y`.
 
 ## References
 
@@ -45,7 +46,7 @@ open Filter Set MeasureTheory CauchyWindow
 open scoped Topology ContDiff FourierTransform
 noncomputable section
 
-/-- The Fourier transform of a tilted derivative of the test. -/
+/-- The Fourier transform of a exponentialTilt derivative of the test. -/
 def window (U : ℝ) (χ : ℝ → ℂ) (j : ℕ) (u : ℝ) : ℂ :=
   𝓕 (fun x : ℝ => iteratedDeriv j χ x * Complex.exp ((U:ℂ)*x)) u
 
@@ -117,14 +118,16 @@ theorem window_deriv (u : ℝ) :
   rw [sub_mul, eq_sub_iff_add_eq]
   exact h
 
-/-- If `tilt U w` is integrable, integrating `twoSidedLaplace w` along the vertical line `Re z =
+/-- If `exponentialTilt U w` is integrable, integrating `twoSidedLaplace w` along the vertical
+  line `Re z =
   U` against
-the window gives `wave w (iteratedDeriv j χ) y`, the oscillatory integral of the density against
+the window gives `windowFourier w (iteratedDeriv j χ) y`, the oscillatory integral of the density
+  against
 the `j`-th derivative of the test. -/
-theorem window_lap (y : ℝ) {w : ℝ → ℂ} (hw : Integrable (tilt U w)) :
+theorem window_lap (y : ℝ) {w : ℝ → ℂ} (hw : Integrable (exponentialTilt U w)) :
     (∫ u : ℝ, window U χ j u * twoSidedLaplace w (U - CauchyWindow.K * ((y+u : ℝ):ℂ))) =
-      wave w (iteratedDeriv j χ) y := by
-  let V := fun u x : ℝ => phase u x * window U χ j u * (phase y x * tilt U w x)
+      windowFourier w (iteratedDeriv j χ) y := by
+  let V := fun u x : ℝ => phase u x * window U χ j u * (phase y x * exponentialTilt U w x)
   have hi : Integrable (Function.uncurry V) (volume.prod volume) := by
     have hw₁ : Integrable (window U χ j) := (𝓕 (tiltedTest hχ U j)).integrable
     refine (hw₁.norm.mul_prod hw.norm).mono' ?_ ?_
@@ -151,14 +154,14 @@ theorem window_lap (y : ℝ) {w : ℝ → ℂ} (hw : Integrable (tilt U w)) :
       congr 1
       ring
     rw [he]
-    unfold V tilt
+    unfold V exponentialTilt
     ring
   have h₂ (x : ℝ) : (∫ u, V u x) = phase y x * iteratedDeriv j χ x * w x := by
     unfold V
     rw [integral_mul_const]
     have he : (∫ u : ℝ, phase u x * window U χ j u) =
         iteratedDeriv j χ x * Complex.exp ((U:ℂ)*x) := test_inverse (tiltedTest hχ U j) x
-    rw [he, tilt, neg_mul, Complex.exp_neg]
+    rw [he, exponentialTilt, neg_mul, Complex.exp_neg]
     field_simp [Complex.exp_ne_zero]
   simp_rw [h₁]
   rw [integral_integral_swap hi]

@@ -27,7 +27,7 @@ canonical price from below by the stationary put tail minus the envelope of `Hea
 * `price_envelope`: under the perpetual-put relations, the stationary put tail minus the envelope
   is at most the canonical price for `t > 0` and `x ≥ d`.
 * `canonical_sharp_upper`: `canonicalLogBoundary k h t - d ≤ upperCoeff v a m d * tailScale v t`
-  with `m = beta k h` and `a = (k - h - 1) / 2`.
+  with `m = perpetualExponent k h` and `a = (k - h - 1) / 2`.
 
 ## References
 
@@ -41,6 +41,8 @@ JEL G13
 -/
 
 @[expose] public section
+
+open MathFin.BlackScholes.AmericanPut.Stopping
 
 namespace MathFin.BlackScholes.AmericanPut.Geometry
 open Stopping Boundary Hyper Set
@@ -160,14 +162,14 @@ theorem price_envelope (hk : 0 < k) (hv : 0 < v) (hp : 0 < m)
 in positive time, with no differentiated free boundary assumptions. -/
 theorem canonical_sharp_upper (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     let v := speed k h
-    let m := beta k h
+    let m := perpetualExponent k h
     let a := (k-h-1)/2
     let d := Real.log (floorBoundary k h)
     canonicalLogBoundary k h t - d ≤ upperCoeff v a m d * tailScale v t := by
   intro v m a d
   let x := canonicalLogBoundary k h t
   have hv : 0 < v := speed_pos hk h
-  have hm : 0 < m := beta_pos hk h
+  have hm : 0 < m := (perpetualExponent_pos (h := h) hk)
   have hd : d < 0 := floor_log_neg hk h
   have he : Real.exp d = m/(1+m) := Real.exp_log (floor_pos hk h)
   have hx : d < x := log_floor_strict hk hh ht
@@ -176,7 +178,8 @@ theorem canonical_sharp_upper (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
   have hx0 := Real.exp_lt_one_iff.mp (hex.trans_lt (canonicalStockBoundary_lt_one hk.le ht))
   have hc := (canonicalPrice_contact_iff hk.le x ht).mpr hex.le
   rw [putPayoff,max_eq_left (sub_nonneg.mpr (Real.exp_le_one_iff.mpr hx0.le))] at hc
-  have hlo := price_envelope hk hv hm rfl hd (beta_eq hk h)
+  have hlo := price_envelope hk hv hm (by simpa [m, v, a] using perpetualExponent_eq_speed_add k h)
+    hd (perpetualExponent_quadratic (h := h) hk.le)
     (show k-h-1 = 2*a by unfold a; ring) (speed_sq hk h) ht hx.le
   have hq := tail_gap hm he hx.le
   have hest : Real.exp d * (x-d)^2 / 4 ≤ envelope v a d (envelopeCoeff v m) (x,t) := by

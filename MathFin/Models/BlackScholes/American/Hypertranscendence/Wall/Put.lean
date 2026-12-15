@@ -96,7 +96,7 @@ theorem market_exists (hk : 0 < k) (hh : 0 ≤ h) : ∃ D, Market D k h := by
     (canonical_log_continuous_pos hk hh ht).sub continuousAt_const
   have hv : Tendsto F atTop (𝓝 0) := by
     simpa only [sub_self] using!
-      (canonical_log_limit hk hh).sub_const (Real.log (floorBoundary k h))
+      (logGap_tendsto_zero hk hh).sub_const (Real.log (floorBoundary k h))
   have hl {t : ℝ} (ht : 0 < t) : F t < L := by
     unfold F L realLogGap
     linarith [weak_log_neg hk hh ht]

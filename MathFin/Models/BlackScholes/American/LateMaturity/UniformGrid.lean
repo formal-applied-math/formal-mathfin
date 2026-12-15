@@ -44,6 +44,8 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open MathFin.BlackScholes.AmericanPut.Stopping
+
 namespace MathFin.BlackScholes.AmericanPut.Geometry
 open Stopping Hyper Set
 noncomputable section
@@ -51,11 +53,11 @@ noncomputable section
 /-- The constant in the lower bound of the gap between the log-boundary and the perpetual
 log level by a multiple of `tailScale (speed k h)`. -/
 def gapLowerConst (k h : ℝ) :=
-  lowerCoeff (speed k h) (beta k h) (Real.log (floorBoundary k h))
+  lowerCoeff (speed k h) (perpetualExponent k h) (Real.log (floorBoundary k h))
 /-- The constant in the upper bound of the gap between the log-boundary and the perpetual
 log level by a multiple of `tailScale (speed k h)`. -/
 def gapUpperConst (k h : ℝ) :=
-  upperCoeff (speed k h) ((k-h-1)/2) (beta k h) (Real.log (floorBoundary k h))
+  upperCoeff (speed k h) ((k-h-1)/2) (perpetualExponent k h) (Real.log (floorBoundary k h))
 
 variable {k h t δ : ℝ}
 

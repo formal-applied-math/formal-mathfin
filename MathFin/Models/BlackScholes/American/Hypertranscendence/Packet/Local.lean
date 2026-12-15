@@ -97,8 +97,9 @@ theorem extend_limit (hp : 0 ≤ p) (hd : 0 < δ)
     unfold limit at hr ⊢
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
     simpa only [norm_mul, phase_norm] using tendsto_zero_iff_norm_tendsto_zero.mp hr
-  have hsum (y : ℝ) : wave f χ y = wave f ψ y + wave f σ y := by
-    rw [wave, wave, wave, ← integral_add (packet_integrable hc hψ y) (packet_integrable hc hσ y)]
+  have hsum (y : ℝ) : windowFourier f χ y = windowFourier f ψ y + windowFourier f σ y := by
+    rw [windowFourier, windowFourier, windowFourier, ← integral_add (packet_integrable hc hψ y)
+      (packet_integrable hc hσ y)]
     apply integral_congr_ae
     refine Eventually.of_forall fun u => ?_
     dsimp [ψ, σ]

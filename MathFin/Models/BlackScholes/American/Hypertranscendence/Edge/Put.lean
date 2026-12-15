@@ -140,7 +140,7 @@ theorem edge_put_match (hk : 0 < k) (hh : 0 ≤ h) :
   filter_upwards [self_mem_nhdsWithin, hu.filter_mono nhdsWithin_le_nhds] with x hx hx'
   have hp : 0 < x := hx
   rw [edge_put_translate, Complex.sqrt_of_nonneg (by exact_mod_cast hp.le), Complex.ofReal_re,
-    firstSheet_eq_real hk hh (canonical_master hk hh) (Real.sqrt_pos.mpr hp)
+    firstSheet_eq_real hk hh (balanceEntire_masterIdentity hk hh) (Real.sqrt_pos.mpr hp)
       ((Real.sqrt_lt' hv).mpr hx'), ← Complex.ofReal_pow (Real.sqrt x), Real.sq_sqrt hp.le]
 
 /-- The first sheet is analytic at `√z` whenever `0 ≤ Re z < speed k h ^ 2`. -/

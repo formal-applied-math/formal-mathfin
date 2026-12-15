@@ -12,12 +12,12 @@ public import MathFin.Probability.Fourier.CauchyWindow.Angular
 # Compact and Cauchy parts of a continued transform
 
 The continued transform `sheetM f w D` of `f` is the integral of `exp (z t) f t` over `(0, D]`
-plus a Cauchy integral of the tilted density `w`.
+plus a Cauchy integral of the exponentialTilt density `w`.
 
 ## Main definitions
 
 * `partialM f D z`: `∫ t in (0, D], exp (z t) f t`.
-* `sheetM f w D z`: `partialM f D z + exp (D z) ∫ x, tilt D w x / (x - z)`.
+* `sheetM f w D z`: `partialM f D z + exp (D z) ∫ x, exponentialTilt D w x / (x - z)`.
 
 ## Main results
 
@@ -46,16 +46,16 @@ def partialM (f : ℝ → ℂ) (D : ℝ) (z : ℂ) : ℂ :=
   ∫ t in Ioc (0:ℝ) D, Complex.exp (z*t) * f t
 
 /-- The continued transform: `partialM f D z` plus `exp (D z)` times the Cauchy integral of the
-tilted density `tilt D w`. -/
+exponentialTilt density `exponentialTilt D w`. -/
 def sheetM (f w : ℝ → ℂ) (D : ℝ) (z : ℂ) : ℂ :=
   partialM f D z + Complex.exp ((D:ℂ)*z) *
-    ∫ x : ℝ, tilt D w x / ((x:ℂ)-z)
+    ∫ x : ℝ, exponentialTilt D w x / ((x:ℂ)-z)
 
 theorem sheetM_cauchy (f w : ℝ → ℂ) (D x e : ℝ) :
     sheetM f w D ((x:ℂ)-e*Complex.I) =
       partialM f D ((x:ℂ)-e*Complex.I) + cauchy volume D w x e := by
   unfold sheetM cauchy
-  simp only [sub_sub_eq_add_sub, denom, tilted, tilt]
+  simp only [sub_sub_eq_add_sub, denom, exponentialTilt, exponentialTilt]
   congr 2
   apply integral_congr_ae
   filter_upwards with a

@@ -43,8 +43,8 @@ variable {T ρ : ℝ} {A : ℂ} {w χ : ℝ → ℂ} {a : PowerSeries ℂ}
 
 private theorem stockDensity_wave (hρ : 0 < ρ) (hw : Spectrum T ρ w)
     (hc : Test U χ) (hu : U ⊆ Iio (n*ρ+ρ)) (s : ℂ) (y : ℝ) :
-    wave (stockDensity s w) χ y =
-      ∑ m ∈ Finset.Icc 1 n, s * (m.factorial : ℂ)⁻¹ * wave (convolutionPower w m) χ y := by
+    windowFourier (stockDensity s w) χ y =
+      ∑ m ∈ Finset.Icc 1 n, s * (m.factorial : ℂ)⁻¹ * windowFourier (convolutionPower w m) χ y := by
   let F (m : ℕ) (x : ℝ) := phase y x * χ x * convolutionPower w m x
   have hi (m : ℕ) : Integrable (F m) := by
     have hp : Continuous (phase y) := by simp_rw [phase_eq_exp]; fun_prop

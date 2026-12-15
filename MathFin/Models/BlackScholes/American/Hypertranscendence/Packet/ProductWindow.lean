@@ -83,7 +83,7 @@ private theorem next_le (hρ : 0 < ρ) {m n : ℕ} (hm : m < n) :
   have h : (m:ℝ)+1 ≤ n := by exact_mod_cast (Nat.succ_le_of_lt hm)
   linarith [mul_le_mul_of_nonneg_right h hρ.le]
 
-theorem band_separated (hρ : 0 < ρ) (hn : n ≤ N+1) (hc : Test (band ρ n) χ) :
+theorem band_separated (hρ : 0 < ρ) (hn : n ≤ N+1) (hc : Test (spectralBand ρ n) χ) :
     ∃ δ, Separated ρ δ N n χ := by
   obtain ⟨δ,hd,hd',h⟩ := margin hρ hc
   refine ⟨δ,hd,hd',?_,?_⟩
@@ -95,7 +95,7 @@ theorem band_separated (hρ : 0 < ρ) (hn : n ≤ N+1) (hc : Test (band ρ n) χ
     · exact hm
     · linarith [(h x hx).2, next_le hρ hm]
 
-theorem gap_separated (hρ : 0 < ρ) (hn : n ≤ N+1) (hc : Test (gap ρ n) χ) :
+theorem gap_separated (hρ : 0 < ρ) (hn : n ≤ N+1) (hc : Test (betweenThresholds ρ n) χ) :
     ∃ δ, Separated ρ δ N 0 χ := by
   obtain ⟨δ,hd,hd',h⟩ := margin hρ hc
   refine ⟨δ,hd,hd',?_,?_⟩
@@ -133,7 +133,7 @@ theorem separated_limit (D : Separated ρ δ N n χ) (C : Cuts ρ δ N α β)
     by_cases hx : χ x = 0
     · simp [hx]
     simp [hconv x hx]
-  simp only [limit,wave,hz,integral_zero,mul_zero]
+  simp only [limit,windowFourier,hz,integral_zero,mul_zero]
   exact tendsto_const_nhds
 
 end

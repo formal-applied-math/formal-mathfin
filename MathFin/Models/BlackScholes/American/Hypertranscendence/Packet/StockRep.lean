@@ -55,7 +55,7 @@ theorem Spectrum.stockPower (hρ : 0 < ρ) (hw : Spectrum T ρ w) (m : ℕ) :
   | 0 =>
     rw [convolutionPower]
     refine ⟨continuous_const, fun _ _ => rfl, fun t _ => ?_⟩
-    rw [show tilt t 0 = 0 from funext (fun x => by simp [tilt])]
+    rw [show exponentialTilt t 0 = 0 from funext (fun x => by simp [exponentialTilt])]
     exact integrable_zero _ _ _
   | 1 => exact hw
   | m+2 =>
@@ -123,9 +123,9 @@ private theorem conv_L1_le (hw : Integrable w) (hv : Integrable v) :
     (norm_integral_le_integral_norm (fun u => w u * v (x-u)))
 
 private theorem stockPower_L1_le (hρ : 0 < ρ) (hw : Spectrum T ρ w) (ht : T < t) (m : ℕ) :
-    (∫ x, ‖tilt t (convolutionPower w m) x‖) ≤ (∫ x, ‖tilt t w x‖) ^ m := by
+    (∫ x, ‖exponentialTilt t (convolutionPower w m) x‖) ≤ (∫ x, ‖exponentialTilt t w x‖) ^ m := by
   match m with
-  | 0 => simp [convolutionPower, tilt]
+  | 0 => simp [convolutionPower, exponentialTilt]
   | 1 => simp [convolutionPower]
   | m+2 =>
     rw [convolutionPower, tilt_conv, pow_succ]
@@ -135,20 +135,20 @@ private theorem stockPower_L1_le (hρ : 0 < ρ) (hw : Spectrum T ρ w) (ht : T <
 
 theorem stockPower_lap (hρ : 0 < ρ) (hw : Spectrum T ρ w) (ht : T < t)
     (m : ℕ) (hm : 0 < m) :
-    (∫ x, tilt t (convolutionPower w m) x) = (twoSidedLaplace w t) ^ m := by
+    (∫ x, exponentialTilt t (convolutionPower w m) x) = (twoSidedLaplace w t) ^ m := by
   match m with
   | 0 => omega
   | 1 => rw [pow_one]; rfl
   | m+2 =>
     rw [convolutionPower, tilt_conv, pow_succ]
-    change (∫ x, convolution (tilt t (convolutionPower w (m+1))) (tilt t w)
+    change (∫ x, convolution (exponentialTilt t (convolutionPower w (m+1))) (exponentialTilt t w)
       (ContinuousLinearMap.mul ℂ ℂ) volume x) = _
     rw [integral_convolution _ ((hw.stockPower hρ (m+1)).int t ht) (hw.int t ht),
       stockPower_lap hρ hw ht (m+1) (by omega)]
     rfl
 
 private def stockTerm (t : ℝ) (w : ℝ → ℂ) (m : ℕ) (x : ℝ) :=
-  (m.factorial : ℂ)⁻¹ * tilt t (convolutionPower w m) x
+  (m.factorial : ℂ)⁻¹ * exponentialTilt t (convolutionPower w m) x
 
 private theorem stockTerm_int (hρ : 0 < ρ) (hw : Spectrum T ρ w) (ht : T < t) (m : ℕ) :
     Integrable (stockTerm t w m) :=
@@ -157,7 +157,7 @@ private theorem stockTerm_int (hρ : 0 < ρ) (hw : Spectrum T ρ w) (ht : T < t)
 private theorem stockTerm_sum (hρ : 0 < ρ) (hw : Spectrum T ρ w) (ht : T < t) :
     Summable fun m => ∫ x, ‖stockTerm t w m x‖ := by
   refine Summable.of_nonneg_of_le (fun m => integral_nonneg fun _ => norm_nonneg _) ?_
-    (Real.summable_pow_div_factorial (∫ x, ‖tilt t w x‖))
+    (Real.summable_pow_div_factorial (∫ x, ‖exponentialTilt t w x‖))
   intro m
   simp only [stockTerm, norm_mul, norm_inv, Complex.norm_natCast, integral_const_mul]
   rw [div_eq_mul_inv, mul_comm]
@@ -188,19 +188,19 @@ private theorem stockTerm_tsum_lap (hρ : 0 < ρ) (hw : Spectrum T ρ w) (ht : T
   apply tsum_congr
   intro m
   by_cases hm : m = 0
-  · simp [hm, stockTerm, convolutionPower, tilt]
+  · simp [hm, stockTerm, convolutionPower, exponentialTilt]
   · unfold stockTerm
     rw [integral_const_mul, stockPower_lap hρ hw ht m (Nat.pos_of_ne_zero hm),
       ite_eq_right hm, sub_zero, div_eq_mul_inv, mul_comm]
 
 private theorem stockDensity_tilt (t : ℝ) (w : ℝ → ℂ) (s : ℂ) :
-    tilt t (stockDensity s w) = fun x => s * ∑' m, stockTerm t w m x := by
+    exponentialTilt t (stockDensity s w) = fun x => s * ∑' m, stockTerm t w m x := by
   funext x
-  rw [tilt, stockDensity, mul_left_comm, ← tsum_mul_left]
+  rw [exponentialTilt, stockDensity, mul_left_comm, ← tsum_mul_left]
   congr 1
   apply tsum_congr
   intro m
-  rw [stockTerm, tilt, mul_left_comm]
+  rw [stockTerm, exponentialTilt, mul_left_comm]
 
 theorem stockDensity_rep (hρ : 0 < ρ) (hw : Rep T ρ f w) {s : ℂ}
     (he : ∀ᶠ t in atTop, g t = s * (Complex.exp (f t) - 1)) :
@@ -214,7 +214,7 @@ theorem stockDensity_rep (hρ : 0 < ρ) (hw : Rep T ρ f w) {s : ℂ}
     exact (stockTerm_tsum_int hρ hw.toSpectrum ht).const_mul _
   · filter_upwards [he, hw.tail, eventually_gt_atTop T] with t hg hf ht
     rw [hg, hf]
-    change _ = ∫ x, tilt t (stockDensity s w) x
+    change _ = ∫ x, exponentialTilt t (stockDensity s w) x
     rw [stockDensity_tilt, integral_const_mul, stockTerm_tsum_lap hρ hw.toSpectrum ht]
 
 end

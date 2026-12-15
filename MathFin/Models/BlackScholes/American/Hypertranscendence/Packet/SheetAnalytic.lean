@@ -73,16 +73,16 @@ theorem partialM_entire (hk : 0 < k) (hh : 0 ≤ h) (m : ℕ) (D : ℝ) (hD : 0 
 
 private theorem cauchy_analytic (hρ : 0 < ρ) (hw : Spectrum T ρ w)
     (hD : T < D) (hz : z.im < 0) :
-    AnalyticAt ℂ (fun y => ∫ x : ℝ, tilt D w x / ((x:ℂ)-y)) z := by
-  let F := fun (y : ℂ) (x : ℝ) => tilt D w x / ((x:ℂ)-y)
-  have heq : (fun y => ∫ x : ℝ, tilt D w x / ((x:ℂ)-y)) =
+    AnalyticAt ℂ (fun y => ∫ x : ℝ, exponentialTilt D w x / ((x:ℂ)-y)) z := by
+  let F := fun (y : ℂ) (x : ℝ) => exponentialTilt D w x / ((x:ℂ)-y)
+  have heq : (fun y => ∫ x : ℝ, exponentialTilt D w x / ((x:ℂ)-y)) =
       fun y => ∫ x in Ioi 0, F y x := by
     funext y
     symm
     apply setIntegral_eq_integral_of_forall_compl_eq_zero
     intro x hx
     have hx' : x < ρ := (le_of_not_gt (show ¬ 0 < x from hx)).trans_lt hρ
-    simp [F, tilt, hw.below x hx']
+    simp [F, exponentialTilt, hw.below x hx']
   rw [heq]
   let δ := -z.im / 2
   have hδ : 0 < δ := by unfold δ; linarith
@@ -95,14 +95,14 @@ private theorem cauchy_analytic (hρ : 0 < ρ) (hw : Spectrum T ρ w)
     rw [Complex.sub_im, Complex.ofReal_im]
     change y.im < -δ at hy
     linarith
-  refine analytic_integral_local (F := F) (b := fun x => ‖tilt D w x‖ / δ) hu ?_ ?_
+  refine analytic_integral_local (F := F) (b := fun x => ‖exponentialTilt D w x‖ / δ) hu ?_ ?_
     ((hw.int D hD).norm.div_const δ).integrableOn ?_
   · intro x _ y hy
     exact analyticAt_const.div (analyticAt_const.sub analyticAt_id)
       (norm_pos_iff.mp (hδ.trans_le (hden y hy x)))
   · intro y _
     have hm := hw.cont.measurable
-    unfold F tilt
+    unfold F exponentialTilt
     fun_prop
   · intro y hy x _
     dsimp only [F]

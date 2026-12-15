@@ -24,9 +24,9 @@ point can be used.
 
 ## Main results
 
-* `canonical_remainder_analytic`: analyticity of the remainder transform composed with analytic
+* `logGapRemainder_analyticOnNhd`: analyticity of the remainder transform composed with analytic
   parameters, under `re (x z) < (n + 1) speed k h ^ 2`.
-* `canonical_remainder_at_first`: for `n ≥ 1`, the remainder is analytic at `w = 0` in the
+* `logGapRemainder_at_firstThreshold`: for `n ≥ 1`, the remainder is analytic at `w = 0` in the
   square-root coordinate `x = speed k h ^ 2 - w ^ 2` at the first threshold.
 
 ## References
@@ -54,7 +54,7 @@ kernel series along the log gap. -/
 def remainderTransform (k h : ℝ) (γ : ℂ) (n : ℕ) (r x : ℂ) : ℂ :=
   rateTransform 0 (fun t => qRem γ r (logGap k h t) n) x
 
-theorem canonical_remainder_analytic (hk : 0 < k) (hh : 0 ≤ h) (γ : ℂ) (n : ℕ)
+theorem logGapRemainder_analyticOnNhd (hk : 0 < k) (hh : 0 ≤ h) (γ : ℂ) (n : ℕ)
     (hx : AnalyticAt ℂ x z) (hr : AnalyticAt ℂ r z)
     (hz : (x z).re < ((n+1 : ℕ) : ℝ) * speed k h ^ 2) :
     AnalyticAt ℂ (fun w => remainderTransform k h γ n (r w) (x w)) z := by
@@ -99,11 +99,11 @@ theorem canonical_remainder_analytic (hk : 0 < k) (hh : 0 ≤ h) (γ : ℂ) (n :
 
 /-- In particular the first threshold is regular in the local square-root
 coordinate for every nonlinear remainder. -/
-theorem canonical_remainder_at_first (hk : 0 < k) (hh : 0 ≤ h) (γ : ℂ)
+theorem logGapRemainder_at_firstThreshold (hk : 0 < k) (hh : 0 ≤ h) (γ : ℂ)
     {n : ℕ} (hn : 1 ≤ n) :
     AnalyticAt ℂ (fun w => remainderTransform k h γ n (w - speed k h)
       ((speed k h : ℂ)^2 - w^2)) 0 := by
-  apply canonical_remainder_analytic (x := fun w => (speed k h : ℂ)^2 - w^2)
+  apply logGapRemainder_analyticOnNhd (x := fun w => (speed k h : ℂ)^2 - w^2)
     (r := fun w => w - speed k h) hk hh γ n
     (analyticAt_const.sub (analyticAt_id.pow 2)) (analyticAt_id.sub analyticAt_const)
   have hs := pow_pos (speed_pos hk h) 2

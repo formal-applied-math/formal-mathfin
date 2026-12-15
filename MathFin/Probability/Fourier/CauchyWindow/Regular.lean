@@ -14,7 +14,7 @@ A smooth compactly supported function tested against `exp (i Y x)` decays faster
 power of `Y`. Multipliers whose size is bounded by the regularization times an integrable
 envelope do not contribute to the boundary limit of a Cauchy transform. Together with
 `tilted_localization`, this localizes a full transform: a regular term continuous in
-`(e, x)` and smooth on the real line, plus a tilted Cauchy term.
+`(e, x)` and smooth on the real line, plus a exponentialTilt Cauchy term.
 
 ## Main results
 
@@ -23,7 +23,7 @@ envelope do not contribute to the boundary limit of a Cauchy transform. Together
 * `CauchyWindow.residual_zero`: a multiplier bounded by `e` times an integrable envelope
   contributes `0` in the limit `e → 0⁺`.
 * `CauchyWindow.localization`: boundary values and rapid decay of the remainder for the sum
-  of a regular term and the tilted Cauchy term.
+  of a regular term and the exponentialTilt Cauchy term.
 
 ## References
 
@@ -180,7 +180,7 @@ private theorem regular_limit {E : ℝ → ℝ → ℂ} {χ : ℝ → ℂ}
 e.g. an entire finite-time transform. Only continuity in (e,x) and smoothness
 on the real line are required for E. -/
 theorem localization (T : ℝ) {w χ : ℝ → ℂ} (hm : Measurable w)
-    (hi : Integrable (tilted T w) μ)
+    (hi : Integrable (exponentialTilt T w) μ)
     (hc : HasCompactSupport χ) (hd : ContDiff ℝ ∞ χ)
     {E : ℝ → ℝ → ℂ} (he : Continuous (Function.uncurry E)) (hs : ContDiff ℝ ∞ (E 0)) :
     ∃ B : ℝ → ℂ, (∀ Y : ℝ, Tendsto (fun e : ℝ =>
@@ -195,7 +195,7 @@ theorem localization (T : ℝ) {w χ : ℝ → ℂ} (hm : Measurable w)
     filter_upwards [self_mem_nhdsWithin] with e he'
     have hE : Continuous (E e) := he.comp (continuous_const.prodMk continuous_id)
     have hφ : Continuous (fun x => osc Y x * χ x) := by
-      unfold osc
+      simp_rw [osc_eq_exp]
       exact Continuous.mul (by fun_prop) hd.continuous
     have hk : HasCompactSupport (fun x => osc Y x * χ x) :=
       hc.mul_left (f := osc Y)
@@ -204,7 +204,7 @@ theorem localization (T : ℝ) {w χ : ℝ → ℂ} (hm : Measurable w)
     have hci : Integrable (fun x => osc Y x * χ x * cauchy μ T w x e) := by
       let d := fun x : ℝ => Complex.exp ((T:ℂ)*(x-e*I))
       have hc' : Continuous d := by unfold d; fun_prop
-      have hm' : Measurable (tilted T w) := by unfold tilted; fun_prop
+      have hm' : Measurable (exponentialTilt T w) := by unfold exponentialTilt; fun_prop
       have h1 := integrable_pair hm' hi (hφ.mul hc').measurable
         ((hφ.mul hc').integrable_of_hasCompactSupport (hk.mul_right (f' := d)))
         (show 0 < e from he')

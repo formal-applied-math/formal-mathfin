@@ -90,23 +90,24 @@ theorem logGap_power_rate_integrable (hk : 0 < k) (hh : 0 ≤ h)
 
 private theorem rateKernel_qKernel (k h : ℝ) (z γ r : ℂ) (n : ℕ) :
     rateKernel (fun t => qKernel γ r (logGap k h t)) z =
-      fun t => (∑ m ∈ Finset.Icc 1 n, q γ r m * rateKernel (logGap k h ^ m) z t) +
+      fun t => (∑ m ∈ Finset.Icc 1 n, recurrenceCoeff γ r m * rateKernel (logGap k h ^ m) z t) +
         rateKernel (fun x => qRem γ r (logGap k h x) n) z t := by
   funext t
   simp only [rateKernel, qRem, Pi.pow_apply, mul_sub, Finset.mul_sum]
-  simp only [mul_left_comm (q γ r _) (Complex.exp _), add_sub_cancel]
+  simp only [mul_left_comm (recurrenceCoeff γ r _) (Complex.exp _), add_sub_cancel]
 
 /-- For `Re z < speed k h ^ 2` and `n ≥ 1`, the rate transform of the kernel along the log gap is
-the transform of the log gap, plus `∑_{m=2}^n q γ r m` times the transforms of its powers, plus
+the transform of the log gap, plus `∑_{m=2}^n recurrenceCoeff γ r m` times the transforms of its
+  powers, plus
 the transform of the remainder. -/
 theorem qKernel_rate_split (hk : 0 < k) (hh : 0 ≤ h) (hz : z.re < speed k h ^ 2)
     (γ r : ℂ) {n : ℕ} (hn : 1 ≤ n) :
     rateTransform 0 (fun t => qKernel γ r (logGap k h t)) z =
       rateTransform 0 (logGap k h) z +
-        ∑ m ∈ Finset.Icc 2 n, q γ r m * rateTransform 0 (logGap k h ^ m) z +
+        ∑ m ∈ Finset.Icc 2 n, recurrenceCoeff γ r m * rateTransform 0 (logGap k h ^ m) z +
         rateTransform 0 (fun t => qRem γ r (logGap k h t) n) z := by
   have hi : ∀ m ∈ Finset.Icc 1 n,
-      Integrable (fun t => q γ r m * rateKernel (logGap k h ^ m) z t)
+      Integrable (fun t => recurrenceCoeff γ r m * rateKernel (logGap k h ^ m) z t)
         (volume.restrict (Ioi 0)) := by
     intro m hm
     exact Integrable.const_mul
@@ -116,7 +117,7 @@ theorem qKernel_rate_split (hk : 0 < k) (hh : 0 ≤ h) (hz : z.re < speed k h ^ 
   rw [rateKernel_qKernel k h z γ r n, integral_add (integrable_finsetSum _ hi) hj,
     integral_finsetSum _ hi, ← Finset.insert_Icc_add_one_left_eq_Icc hn,
     Finset.sum_insert (by simp)]
-  have hq : q γ r 1 = 1 := by simp [q, weight]
+  have hq : recurrenceCoeff γ r 1 = 1 := by simp [recurrenceCoeff, weight]
   simp only [integral_const_mul, hq, one_mul, pow_one, one_add_one_eq_two]
 
 end MathFin.BlackScholes.AmericanPut.Hyper

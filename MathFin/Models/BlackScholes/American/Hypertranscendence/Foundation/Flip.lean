@@ -98,11 +98,11 @@ private theorem vanish (h : Paired K z x y) (hfresh : z ∉ K) (hx : x = 0) : y 
     exact (hfresh (he.symm ▸ K.div_mem (K.neg_mem hA) hB)).elim
 
 private theorem coeff_pair {v γ : ℂ} (hv : v ∈ K) (hg : γ ∈ K) (hz : z ^ 2 ∈ K)
-    (m : ℕ) : Paired K z (q γ (-v + v*z) m) (q γ (-v + v*(-z)) m) := by
+    (m : ℕ) : Paired K z (recurrenceCoeff γ (-v + v*z) m) (recurrenceCoeff γ (-v + v*(-z)) m) := by
   have ha := (fixed (K.neg_mem hv)).add ((fixed hv).mul (root K z) hz)
   have hb := ha.add (fixed hg)
   have hc := hb.sub (fixed K.one_mem)
-  unfold q weight
+  unfold recurrenceCoeff weight
   rw [div_eq_mul_inv, div_eq_mul_inv]
   have hd := ((fixed hg).mul (hb.pow (m-1) hz) hz).sub
     ((fixed (K.sub_mem hg K.one_mem)).mul (hc.pow (m-1) hz) hz)
@@ -130,7 +130,7 @@ theorem flip_step {v γ : ℂ} {u : ℕ → ℂ} {a : PowerSeries ℂ}
     (hv : v ∈ K) (hg : γ ∈ K) (ha : ∀ n, coeff n a ∈ K) (p : ℕ)
     (hp : 1 ≤ p) (hfresh : u (p+1) ∉ K) :
     coeff (p+1) a + ∑ m ∈ Finset.Icc 2 (p+1),
-      q γ (-v + v * -u (p+1)) m * coeff (p+1) (a ^ m) = 0 := by
+      recurrenceCoeff γ (-v + v * -u (p+1)) m * coeff (p+1) (a ^ m) = 0 := by
   have hz : u (p+1) ^ 2 ∈ K := by
     rw [h.root]
     exact K.sub_mem K.one_mem (K.natCast_mem _)

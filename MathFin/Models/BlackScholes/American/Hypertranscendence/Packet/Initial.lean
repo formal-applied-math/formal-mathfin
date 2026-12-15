@@ -69,11 +69,11 @@ theorem slope_ne (hk : 0 < k) (hh : 0 ≤ h) :
   simp [putEdge, edgeCoefficient, hz] at hpos
 
 private theorem start_sheet (hk : 0 < k) (hh : 0 ≤ h) {z : ℂ}
-    (hz : z.re ∈ band (speed k h ^ 2) 1) :
+    (hz : z.re ∈ spectralBand (speed k h ^ 2) 1) :
     AnalyticAt ℂ (firstSheet k h (balanceEntire k h))
       (Complex.sqrt ((speed k h:ℂ)^2 - z)) := by
   have hb : 0 < z.re ∧ z.re < 2 * speed k h ^ 2 := by
-    simpa [band, two_mul] using hz
+    simpa [spectralBand, two_mul] using hz
   apply pick_sheet_analytic hk hh
   · rw [recover_rate]
     exact fun he => hb.1.ne' (by rw [he, Complex.zero_re])
@@ -96,7 +96,7 @@ private theorem root_lower_cont (r : ℝ) {e x : ℝ} (he : 0 ≤ e) :
   rw [Complex.sqrt_eq_real_add_ite, ite_eq_left him, one_mul]
 
 theorem start_cont (hk : 0 < k) (hh : 0 ≤ h) {e x : ℝ} (he : 0 ≤ e)
-    (hx : x ∈ band (speed k h ^ 2) 1) :
+    (hx : x ∈ spectralBand (speed k h ^ 2) 1) :
     ContinuousWithinAt (fun p : ℝ × ℝ => start k h ((p.2:ℂ) - p.1 * Complex.I))
       (Ici 0 ×ˢ univ) (e,x) := by
   have hs := start_sheet hk hh (z := (x:ℂ) - e*Complex.I) (by simpa using hx)
@@ -128,7 +128,7 @@ private theorem root_real_smooth {r x : ℝ} (hne : x ≠ r) :
       Complex.sqrt_of_nonneg hpos, Complex.ofReal_re]
 
 theorem start_smooth (hk : 0 < k) (hh : 0 ≤ h) {x : ℝ}
-    (hx : x ∈ band (speed k h ^ 2) 1) (hne : x ≠ speed k h ^ 2) :
+    (hx : x ∈ spectralBand (speed k h ^ 2) 1) (hne : x ≠ speed k h ^ 2) :
     ContDiffAt ℝ ∞ (fun t : ℝ => start k h t) x := by
   have hs := start_sheet hk hh (z := (x:ℂ)) hx
   have hc := root_real_smooth hne

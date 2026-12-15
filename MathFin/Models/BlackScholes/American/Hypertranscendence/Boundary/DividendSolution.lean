@@ -38,7 +38,8 @@ theorem canonicalPrice_dividendPutSolution {k h : ℝ}
     DividendPutSolution k h (canonicalPrice k h) (canonicalLogBoundary k h) := by
   refine ⟨canonicalPrice_continuousBoundaryPutSolution hk hh hhk, ?_⟩
   intro t ht
-  have hanalytic := (Complex.reCLM.analyticAt _).comp ((Hyper.canonical_analytic hk hh).1 t ht)
+  have hanalytic := (Complex.reCLM.analyticAt _).comp ((Hyper.maturityBoundaries_analyticOnNhd hk
+    hh).1 t ht)
   exact hanalytic.contDiffAt.contDiffWithinAt
 
 /-- The canonical zero-dividend value and boundary witness the normalized existence claim. -/

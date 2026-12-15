@@ -57,7 +57,7 @@ theorem pick_sheet_analytic (hk : 0 < k) (hh : 0 ≤ h)
   have hn : AnalyticAt ℂ (fun u : ℂ => balanceEntire k h (u - speed k h)) w :=
     (balanceEntire_analytic k h _ (mem_univ _)).comp hr
   refine (hn.div (pick_rate_analytic k h w) hne).sub
-    (canonical_remainder_analytic hk hh (negativeRootMagnitude k h) 1 (pick_rate_analytic k h w)
+    (logGapRemainder_analyticOnNhd hk hh (negativeRootMagnitude k h) 1 (pick_rate_analytic k h w)
       hr ?_)
   norm_num
   exact hw

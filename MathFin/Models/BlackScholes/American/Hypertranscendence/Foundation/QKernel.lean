@@ -15,7 +15,8 @@ public import Mathlib.Tactic.FunProp
 /-!
 # Entire kernel and uniform Taylor remainder
 
-The kernel `qKernel γ r f = ∑_{m ≥ 1} q γ r m * f ^ m` converges for all complex `r` and `f`.
+The kernel `qKernel γ r f = ∑_{m ≥ 1} recurrenceCoeff γ r m * f ^ m` converges for all complex
+  `r` and `f`.
 Its remainder `qRem γ r f n` after truncation at degree `n` in `f` is bounded by
 `C ‖f‖ ^ (n + 1)` uniformly for `r` and `f` in bounded discs, and is holomorphic along any
 entire choice of its arguments. A single factorial majorant works on each product of bounded discs;
@@ -24,7 +25,7 @@ even when `f = 0`.
 
 ## Main definitions
 
-* `qKernel`: the series `∑_{m ≥ 1} q γ r m * f ^ m`.
+* `qKernel`: the series `∑_{m ≥ 1} recurrenceCoeff γ r m * f ^ m`.
 * `qRem`: the remainder after truncating the kernel at degree `n` in `f`.
 
 ## Main results
@@ -50,14 +51,15 @@ power series, entire function, Taylor remainder, majorant, MSC 12H05
 
 namespace MathFin.BlackScholes.AmericanPut.Hyper
 
-/-- The exponential kernel `∑_{m ≥ 0} q γ r (m + 1) * f ^ (m + 1)`, indexed from its linear
+/-- The exponential kernel `∑_{m ≥ 0} recurrenceCoeff γ r (m + 1) * f ^ (m + 1)`, indexed from
+  its linear
 term. -/
 noncomputable def qKernel (γ r f : ℂ) : ℂ :=
-  ∑' m : ℕ, q γ r (m + 1) * f ^ (m + 1)
+  ∑' m : ℕ, recurrenceCoeff γ r (m + 1) * f ^ (m + 1)
 
 /-- The remainder after truncating the kernel at degree `n` in `f`. -/
 noncomputable def qRem (γ r f : ℂ) (n : ℕ) : ℂ :=
-  qKernel γ r f - ∑ m ∈ Finset.Icc 1 n, q γ r m * f ^ m
+  qKernel γ r f - ∑ m ∈ Finset.Icc 1 n, recurrenceCoeff γ r m * f ^ m
 
 private noncomputable def radius (γ : ℂ) (A : ℝ) : ℝ :=
   1 + |A| + ‖γ‖ + ‖γ - 1‖
@@ -94,12 +96,12 @@ private theorem weight_bound (γ r : ℂ) {A : ℝ} (hr : ‖r‖ ≤ A) (m : �
 
 private theorem term_bound (γ r f : ℂ) {A B : ℝ} (hr : ‖r‖ ≤ A) (hf : ‖f‖ ≤ B)
     (m k : ℕ) (hk : k ≤ m + 1) :
-    ‖q γ r (m + 1) * f ^ k‖ ≤ majorant γ A B m := by
+    ‖recurrenceCoeff γ r (m + 1) * f ^ k‖ ≤ majorant γ A B m := by
   have hpow : ‖f‖ ^ k ≤ (1 + |B|) ^ (m + 1) := by
     have hf' : ‖f‖ ≤ 1 + |B| := by linarith [le_abs_self B]
     exact (pow_le_pow_left₀ (norm_nonneg _) hf' k).trans
       (pow_le_pow_right₀ (by linarith [abs_nonneg B]) hk)
-  rw [q, norm_mul, norm_div, Complex.norm_natCast, norm_pow, div_mul_eq_mul_div,
+  rw [recurrenceCoeff, norm_mul, norm_div, Complex.norm_natCast, norm_pow, div_mul_eq_mul_div,
     majorant, mul_pow, ← mul_div_assoc, ← mul_assoc]
   exact div_le_div_of_nonneg_right
     (mul_le_mul (weight_bound γ r hr m) hpow (by positivity)
@@ -107,13 +109,13 @@ private theorem term_bound (γ r f : ℂ) {A B : ℝ} (hr : ‖r‖ ≤ A) (hf :
 
 /-- The series defining `qKernel γ r f` converges for all `γ`, `r` and `f`. -/
 theorem qKernel_summable (γ r f : ℂ) :
-    Summable (fun m : ℕ => q γ r (m + 1) * f ^ (m + 1)) :=
+    Summable (fun m : ℕ => recurrenceCoeff γ r (m + 1) * f ^ (m + 1)) :=
   .of_norm_bounded (majorant_summable γ ‖r‖ ‖f‖)
     (fun m => term_bound γ r f le_rfl le_rfl m (m + 1) le_rfl)
 
-/-- The remainder is the tail `∑_{k ≥ 0} q γ r (k + n + 1) * f ^ (k + n + 1)`. -/
+/-- The remainder is the tail `∑_{k ≥ 0} recurrenceCoeff γ r (k + n + 1) * f ^ (k + n + 1)`. -/
 theorem qRem_eq_tsum (γ r f : ℂ) (n : ℕ) :
-    qRem γ r f n = ∑' k : ℕ, q γ r (k + n + 1) * f ^ (k + n + 1) := by
+    qRem γ r f n = ∑' k : ℕ, recurrenceCoeff γ r (k + n + 1) * f ^ (k + n + 1) := by
   rw [qRem, qKernel, ← (qKernel_summable γ r f).sum_add_tsum_nat_add n,
     ← Finset.Ico_succ_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
   simp only [Order.succ_eq_add_one, Nat.add_sub_cancel, Nat.add_comm 1, add_sub_cancel_left]
@@ -134,7 +136,7 @@ theorem qRem_bound (γ : ℂ) (n : ℕ) (A B : ℝ) :
   rw [qRem_eq_tsum, ← tsum_mul_right]
   refine (norm_tsum_le_tsum_norm hs).trans (hs.tsum_le_tsum ?_ (hu.mul_right _))
   intro k
-  change ‖q γ r (k + n + 1) * f ^ (k + n + 1)‖ ≤ _
+  change ‖recurrenceCoeff γ r (k + n + 1) * f ^ (k + n + 1)‖ ≤ _
   rw [show k + n + 1 = k + (n + 1) from Nat.add_assoc _ _ _, pow_add, ← mul_assoc,
     norm_mul, norm_pow]
   exact mul_le_mul_of_nonneg_right (term_bound γ r f hr hf (k + n) k (by omega))
@@ -155,10 +157,10 @@ theorem qRem_differentiable (γ : ℂ) (n : ℕ) {r f : ℂ → ℂ}
   simp_rw [qRem_eq_tsum]
   refine DifferentiableOn.differentiableAt ?_ (hU.mem_nhds hz)
   refine Complex.differentiableOn_tsum_of_summable_norm
-    (F := fun k w => q γ (r w) (k + n + 1) * f w ^ (k + n + 1))
+    (F := fun k w => recurrenceCoeff γ (r w) (k + n + 1) * f w ^ (k + n + 1))
     ((summable_nat_add_iff n).mpr (majorant_summable γ A B)) ?_ hU ?_
   · intro k
-    unfold q weight
+    unfold recurrenceCoeff weight
     fun_prop
   · intro k w hw
     exact term_bound γ (r w) (f w) (le_of_lt hw.1) (le_of_lt hw.2)
