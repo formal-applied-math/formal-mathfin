@@ -1065,6 +1065,9 @@ public import MathFin.Risk.WorstCaseRisk
 -- Gaussian closed forms identified as the VaR of the law at z = Φ⁻¹(α)
 public import MathFin.Risk.ValueAtRisk
 public import MathFin.Risk.GaussianValueAtRisk
+-- Variance-forecasting recursions (EWMA, GARCH(1,1)): the deterministic recurrences, their
+-- weight-decay and long-run closed forms, and the Gaussian value-at-risk at the recursion output
+public import MathFin.Risk.VolatilityForecasting.GarchEwma
 -- Expected negative exposure, potential future exposure (the VaR of V⁺) and netting
 -- subadditivity on the CVA expected-exposure substrate; collateralized exposure under a
 -- Brownian-driven process, the collateral the same process a lag earlier
