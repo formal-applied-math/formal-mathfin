@@ -2414,6 +2414,18 @@ model. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.BlackScholes.AmericanPut.Stopping.aeExerciseThreshold_eq
 
+/-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.bsP_lt_intrinsic_of_deep_in_the_money' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.BlackScholes.AmericanPut.Stopping.bsP_lt_intrinsic_of_deep_in_the_money
+
+/-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.bsP_lt_americanPutValue_of_lt_exerciseThreshold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.BlackScholes.AmericanPut.Stopping.bsP_lt_americanPutValue_of_lt_exerciseThreshold
+
+/-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.bsP_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.BlackScholes.AmericanPut.Stopping.bsP_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold
+
 /-! ### The price with a drift (2026-09-29)
 
 `gainsDrift_eq_setIntegral` identifies the drift part of `∫ψ dS` with the pathwise Lebesgue
@@ -3430,6 +3442,10 @@ end MathFin.AxiomAudit
 /-- info: 'MathFin.Contracts.BlackScholes.price_europeanPut_le_americanPutValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Contracts.BlackScholes.price_europeanPut_le_americanPutValue
+
+/-- info: 'MathFin.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money
 
 /-- info: 'MathFin.americanPrice_eq_snellEnvelope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

@@ -152,6 +152,34 @@ proves the parallelotope case of MF-OP-016, odd `n` included. The result for a g
 case no longer asks for `C` to be measurable. See
 [`Parallelotope.lean`](../MathFin/Risk/CompleteMixability/Parallelotope.lean).
 
+### Strict American premium over the European put (2026-12-11)
+
+The `reduced_core` entry `mf-american-put-premium-strict` in `benchmarks/american_options.json`
+exports the priced inequality below. The companion results are in
+`MathFin/Models/BlackScholes/American/PremiumStrict.lean`.
+
+Proved:
+- `bsP_lt_intrinsic_of_deep_in_the_money`: the closed-form European put is strictly below its
+  intrinsic value `K - S` for `0 < S < K * (1 - e^{-rT})`, `r > 0`, `T > 0` (no hypothesis on
+  `sigma`; from the discounted strike bound `bsP_le_K_disc`).
+- `bsP_lt_americanPutValue_of_lt_exerciseThreshold`: for `K > 0`, `r > 0`, `sigma > 0`, `T > 0`
+  and `S > 0`, the stopping-tower American value is strictly above the closed form at every
+  spot strictly below the exercise threshold, from `exerciseSet_eq_interval` and strict
+  spot-antitonicity of
+  `K - S - bsP` (`hasDerivAt_bsP_S`, `Phi_pos`). Instance
+  `bsP_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold` on the constructed Brownian model's
+  usual filtration. In the normalization `K = 1`, `q = 0`, `σ = √2`,
+  `canonicalStockBoundary_pos` gives a nonempty exercise region.
+- `MathFin.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money`:
+  the market price of the European put equals `bsP` at the Girsanov pricing measure
+  (`price_europeanPut_constGirsanovMeasure`) and is strictly below the tower value on the
+  deep-in-the-money strip.
+
+Not proved: strictness at spots of the continuation region above the deep-in-the-money strip in
+the priced form, strictness above the exercise threshold or at the threshold spot in the model
+form, and the Carr–Jarrow–Myneni integral decomposition. The priced strip has its own
+blueprint node beside the continuous non-strict bound.
+
 ### The strong Markov property of Brownian motion (2026-12-12)
 
 Joint measurability of `X` when the sections are measurable and every path is continuous gives

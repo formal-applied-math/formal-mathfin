@@ -1795,8 +1795,20 @@ attribute [blueprint "thm:american-put-dominates-european"
   the American put value (no dividends) of $B^\theta$ over the natural filtration of $W$, the
   supremum of expected discounted payoffs over stopping rules bounded by $T$. The deterministic
   rule $T$ is admissible and the physical asset is $Q$-almost surely the risk-neutral asset of
-  $B^\theta$. Not proved: strictness, or the superhedging characterization. -/)]
+  $B^\theta$. The deep-in-the-money strict inequality is \texttt{thm:american-put-premium-strict}.
+  The superhedging characterization remains open. -/)]
   MathFin.Contracts.BlackScholes.price_europeanPut_le_americanPutValue
+
+attribute [blueprint "thm:american-put-premium-strict"
+  (title := "Strict American put premium in the deep-in-the-money strip")
+  (uses := ["def:pricing-functional", "def:american-put-value"])
+  (statement := /-- For positive $K,r,\sigma,S_0,T$ and $T \le H$ with $S_0 < K(1-e^{-rT})$,
+  the Black–Scholes European put price under the Girsanov measure is strictly below
+  the non-dividend American put stopping value under that measure. The driver is
+  pre-Brownian with measurable sections and its shifted version is jointly measurable.
+  The European price is at most the discounted strike, which is strictly below the
+  intrinsic value and therefore below the American put value. -/)]
+  MathFin.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money
 
 attribute [blueprint "thm:bs-american-market"
   (title := "The Black–Scholes market's American put is the canonical American put")

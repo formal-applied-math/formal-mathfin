@@ -1018,6 +1018,7 @@ public import MathFin.Models.Binomial.MultiPeriodFTAP
 public import MathFin.Models.Jumps.JumpDiffusionThinning
 public import MathFin.Models.Rates.ABCDBlack76
 public import MathFin.Models.BlackScholes.American.AmericanPutEuropeanBound
+public import MathFin.Models.BlackScholes.American.PremiumStrict
 public import MathFin.Models.BlackScholes.American.AmericanMarketPrice
 public import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 public import MathFin.Models.Rates.OUHermiteVasicek
