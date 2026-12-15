@@ -5919,8 +5919,46 @@ and changing to the nominal payment measure subtracts the covariance with the no
 log account from the mean. The result assumes positive variance and starting index.
 
 For one date, `HasJYLoadings.forwardLaw` derives the variance `jyVariance` from six
-integrated covariances. Constructing those kernels from the correlated short-rate and
-index SDEs and proving their drift at every time remain open.
+integrated covariances. `HasJYLoadings.zcCaplet` uses this variance to price a call
+on the index level with positive initial index, variance and strike. The Black
+forward includes the covariance correction from the real measure.
+
+With positive discounts and integrable weighted payoffs, `jyForward_martingale`
+derives the forward martingale from the two conditional bond prices.
+`jyIndexTerminal_condExp` specializes the identity to the Wiener exchange density.
+`jyRealBond_gaussian` conditions the weighted real discount and divides by
+the exchange density. `jyBondRatio_gaussian` gives the ratio at an earlier date.
+
+`exists_jyLoadings` factors the positive semidefinite correlation matrix and
+derives all six integrated covariances from the constant index loading and two
+Vasicek kernels. It assumes an isometric embedding of three orthogonal channels
+in the terminal Wiener space. This embedding need not preserve the filtration.
+`jyPath_equations` constructs the two Hull–White paths and the index in log
+form given Brownian drivers on a common filtered space.
+
+`jyAccount_integral` integrates the Hull–White SDE at each fixed date. Subtracting
+the terminal rate shock from the constant shock gives the integrated kernel
+times the mean reversion speed. `jyIndex_driver` identifies the constant kernel
+with the Brownian index driver.
+
+`JYDrivers` assumes three continuous filtered Brownian drivers and linear isometries
+representing their deterministic Wiener integrals in one Gaussian space at payment.
+Their cross inner products at payment are given by the correlation matrix.
+`JYDrivers.loadings` derives all six covariances for these drivers.
+`JYDrivers.index_eq` connects the actual accumulated accounts and index path to
+the Gaussian representation at each fixing. `JYDrivers.zcCaplet` and
+`JYDrivers.yoyCaplet` then price the pathwise calls with the nominal account as
+discounting numeraire.
+
+`jyDrivers_of_independent` constructs this representation from three independent
+continuous Brownian motions with joint future increments independent of the
+common past. A matrix factor rotates the paths on their original filtration.
+The construction allows singular correlations. `jyPacked_law` concatenates the
+three paths at triple speed with amplitude divided by the square root of three.
+The resulting scalar Brownian motion represents deterministic Wiener integrals
+at payment. Its natural filtration is not used for the rotated market paths.
+Each original increment is recovered from a single time interval, and density
+of step functions extends this correspondence to all square-integrable kernels.
 
 [JarrowYildirimDrift](../MathFin/Models/Rates/JarrowYildirimDrift.lean) treats the
 index shock as a projection on the real-rate Brownian driver and an independent Gaussian
