@@ -194,8 +194,9 @@ Lean module headers and commit history identify formalization authors, and the
   year-on-year forward, the average-strike Asian conditioning bound, the Heston transform at
   maturity and the Broadie–Glasserman–Kou barrier shift for discrete monitoring; the forward-start
   call, the strict American put premium, contango and basis convergence, the Balancer
-  constant-mean pool, the numéraire density as a Radon–Nikodym derivative and the Ho–Lee limit of
-  Vasicek.
+  constant-mean pool, the numéraire density as a Radon–Nikodym derivative, the Ho–Lee limit of
+  Vasicek, Monte Carlo variance reduction, credit recovery conventions, swap cash-flow formulas,
+  and GARCH and EWMA.
 - [Adam Kiezun](https://github.com/akiezun): whole-life insurance on the survival function, the
   life table, two-life annuities, Thiele's reserve equation, Bühlmann credibility, sampled stopping
   rules, CDS recovery timing, the stop-loss recursion, discrete Almgren–Chriss liquidation, and
@@ -204,8 +205,6 @@ Lean module headers and commit history identify formalization authors, and the
   Black–Cox default time as a stopping time with its law, the strong Markov property of Brownian
   motion with a first application to its first-passage times, complete mixability of the uniform
   laws on a parallelotope and on a triangle, and the closed form for the perpetual American put.
-
-Each module's header names its authors.
 
 ## Citation and acknowledgements
 

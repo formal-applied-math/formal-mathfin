@@ -4059,9 +4059,9 @@
     "mf-hjm-drift-condition-core": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-14",
-      "elapsed_s": 4.0,
-      "input_hash": "55dc4532cb043a1ee61d76db2eb7892021efcf223005ef438b8101c41e41736a",
-      "verified_at_commit": "b35b47b2"
+      "elapsed_s": 22.7,
+      "input_hash": "e4704232713e07d83fd311eb6c920c3c984cba2e36dc574491b9b70ec511e56b",
+      "verified_at_commit": "943a1cea"
     },
     "mf-hjm-expected-discount": {
       "benchmark_file": "interest_rates.json",
@@ -4087,23 +4087,23 @@
     "mf-hjm-ho-lee-drift": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-14",
-      "elapsed_s": 3.3,
-      "input_hash": "f64b44c857a12ea5c2768afd7608c6eaba9fe4a0b852b4c1a4cdec4d3d8286aa",
-      "verified_at_commit": "b35b47b2"
+      "elapsed_s": 9.9,
+      "input_hash": "ca045c30db8025e42b916c21a7f138c02e200935800fd122269b620541023655",
+      "verified_at_commit": "943a1cea"
     },
     "mf-hjm-holee-affine-bond": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-14",
-      "elapsed_s": 3.7,
-      "input_hash": "7e17097cbe808658837bbddd490f25f5d6686ee7be2f5d45fcbaf9cb5084b772",
-      "verified_at_commit": "b35b47b2"
+      "elapsed_s": 20.7,
+      "input_hash": "11d8f1d5d66b03a3a302dbe9cbfafee19fbec78a7127140d56d0250dcc61300f",
+      "verified_at_commit": "943a1cea"
     },
     "mf-hjm-holee-expected-discount": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-14",
-      "elapsed_s": 3.3,
-      "input_hash": "ca07e98691851cb772847453e90a5f7bc52fe8f8cebc799f1c823d3f350689d4",
-      "verified_at_commit": "b35b47b2"
+      "elapsed_s": 5.1,
+      "input_hash": "f70bfdad0524c887782ca8f2798ebfc54f5c1206b52561e7fa216acc618d7e01",
+      "verified_at_commit": "943a1cea"
     },
     "mf-hjm-log-bond-dynamics-fixed-time": {
       "benchmark_file": "interest_rates.json",
@@ -4122,9 +4122,9 @@
     "mf-hjm-vasicek-volatility-drift": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-14",
-      "elapsed_s": 3.3,
-      "input_hash": "99fbff523693043871b031b04362e58d532e40c5d717634b4bb68a5cc2dd9840",
-      "verified_at_commit": "b35b47b2"
+      "elapsed_s": 17.9,
+      "input_hash": "fe4857e721717fc4af096dd552af2da0546c7e626648d0db0edfe4e05c966a01",
+      "verified_at_commit": "943a1cea"
     },
     "mf-hoeffding-bivariate-normal": {
       "benchmark_file": "stochastic_foundations.json",
