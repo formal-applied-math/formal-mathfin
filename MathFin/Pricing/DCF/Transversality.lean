@@ -8,7 +8,7 @@ module
 public import MathFin.Pricing.DCF.RiskNeutralValuation
 public import MathFin.Pricing.DCF.DeflatedTransversality
 public import MathFin.Probability.Martingales.EquivMeasure
-public import MathFin.Probability.Martingales.ChangeOfMeasure
+public import MathFin.Probability.Martingales.DensityConditionalExpectation
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.FieldSimp
@@ -143,76 +143,6 @@ open scoped ENNReal
 
 variable [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
 
-/-- Bayes' formula in product form. The density is represented by a real
-nonnegative function Z with P = Q.withDensity (ofReal Z). -/
-private theorem density_condExp_product
-    (F : Filtration ℕ m) (t : ℕ) {Z Y : Ω → ℝ}
-    (hZ : Measurable Z) (hZ0 : ∀ ω, 0 ≤ Z ω) (hZi : Integrable Z Q)
-    (hP : P = Q.withDensity (fun ω => ENNReal.ofReal (Z ω)))
-    (hY : Integrable Y P) :
-    Q[(fun ω => Z ω * Y ω) | F t] =ᵐ[Q]
-      fun ω => (Q[Z | F t]) ω * (P[Y | F t]) ω := by
-  have transport (f : Ω → ℝ) (hf : Integrable f P) :
-      Integrable (fun ω => f ω * Z ω) Q := by
-    rw [hP] at hf
-    have hh := (integrable_withDensity_iff_integrable_smul₀'
-      hZ.aemeasurable.ennreal_ofReal
-      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)).mp hf
-    have he : (fun ω => (ENNReal.ofReal (Z ω)).toReal • f ω) = (fun ω => f ω * Z ω) := by
-      funext ω
-      rw [ENNReal.toReal_ofReal (hZ0 ω), smul_eq_mul, mul_comm]
-    exact he ▸ hh
-  have hYi := transport Y hY
-  have hCi := transport (P[Y | F t]) integrable_condExp
-  have heq : Q[(fun ω => (P[Y | F t]) ω * Z ω) | F t] =ᵐ[Q]
-      Q[(fun ω => Y ω * Z ω) | F t] := by
-    have hset : ∀ A : Set Ω, MeasurableSet[F t] A →
-        ∫ ω in A, (P[Y | F t]) ω * Z ω ∂Q =
-          ∫ ω in A, Y ω * Z ω ∂Q := by
-      intro A hA
-      rw [← setIntegral_withDensity_ofReal hZ.aestronglyMeasurable hZ0 _ (F.le t A hA),
-        ← setIntegral_withDensity_ofReal hZ.aestronglyMeasurable hZ0 _ (F.le t A hA),
-        ← hP, setIntegral_condExp (F.le t) hY hA]
-    apply ae_eq_condExp_of_forall_setIntegral_eq (F.le t) hYi
-    · intro A _ _
-      exact integrable_condExp.integrableOn
-    · intro A hA _
-      rw [setIntegral_condExp (F.le t) hCi hA, hset A hA]
-    · exact stronglyMeasurable_condExp.aestronglyMeasurable
-  have hp := condExp_mul_of_stronglyMeasurable_left
-    (m := F t) (μ := Q) (f := P[Y | F t]) (g := Z)
-    stronglyMeasurable_condExp hCi hZi
-  have hh := heq.symm.trans hp
-  have he : (fun ω => Y ω * Z ω) = (fun ω => Z ω * Y ω) :=
-    funext fun ω => mul_comm _ _
-  rw [he] at hh
-  filter_upwards [hh] with ω hω
-  exact hω.trans (mul_comm _ _)
-
-/-- A strictly positive density has strictly positive conditional expectation. -/
-private theorem density_condExp_pos (F : Filtration ℕ m) (t : ℕ)
-    {Z : Ω → ℝ} (hZi : Integrable Z Q) (hZpos : ∀ᵐ ω ∂Q, 0 < Z ω) :
-    ∀ᵐ ω ∂Q, 0 < (Q[Z | F t]) ω := by
-  let A : Set Ω := {ω | (Q[Z | F t]) ω = 0}
-  have hA : MeasurableSet[F t] A :=
-    stronglyMeasurable_condExp.measurable (measurableSet_singleton 0)
-  have hAm : MeasurableSet A := F.le t A hA
-  have hzero : ∫ ω in A, Z ω ∂Q = 0 := by
-    rw [← setIntegral_condExp (F.le t) hZi hA]
-    calc
-      _ = ∫ _ω in A, (0 : ℝ) ∂Q := by
-        apply integral_congr_ae
-        exact (ae_restrict_mem hAm).mono fun ω hω => hω
-      _ = 0 := by simp
-  have hz : Z =ᵐ[Q.restrict A] 0 :=
-    (integral_eq_zero_iff_of_nonneg_ae
-      ((ae_restrict_of_ae hZpos).mono fun _ hz => hz.le) hZi.integrableOn).mp hzero
-  have hnot : ∀ᵐ ω ∂Q.restrict A, False :=
-    (hz.and (ae_restrict_of_ae hZpos)).mono fun ω ⟨he, hp⟩ => (ne_of_gt hp he).elim
-  have hnot' := (ae_restrict_iff' hAm).mp hnot
-  filter_upwards [hnot', condExp_nonneg (hZpos.mono fun _ hz => hz.le)] with ω hn hp
-  exact lt_of_le_of_ne hp (Ne.symm (fun he => hn he))
-
 /-- If the subjective likelihood ratio is bounded and the risk premium is
 nonnegative in every period, risk-neutral transversality implies the subjective
 continuation limit. Both interest-rate processes may be stochastic. Positive
@@ -269,7 +199,7 @@ theorem subjective_transversality_of_bounded_density_nonnegative_risk_premium
       filter_upwards [hxy, hbound] with ω hxy hb
       exact mul_le_mul hb (hxy i).2 (hxy i).1 hM
     have hm := condExp_mono (m := F t) hi ((hIQ i).const_mul M) hle
-    have hb := density_condExp_product F t hZ hZ0 hZi hP (hIP i)
+    have hb := condExp_mul_density_ae_eq (F.le t) hZ hZ0 hZi hP (hIP i)
     filter_upwards [hm, hb, condExp_smul M (X i) (F t)] with ω hm hb hs
     change (Q[(fun x => Z x * Y i x) | F t]) ω ≤
       (Q[M • X i | F t]) ω at hm
@@ -290,7 +220,7 @@ theorem subjective_transversality_of_bounded_density_nonnegative_risk_premium
     rw [ae_all_iff]
     exact fun n => hnon (t+n)
   apply h.ac'.ae_le
-  filter_upwards [htv t, density_condExp_pos F t hZi hZpos, hcomp, hn] with ω ht hz hc hn
+  filter_upwards [htv t, condExp_pos_of_ae_pos (F.le t) hZi hZpos, hcomp, hn] with ω ht hz hc hn
   have ht' : Tendsto (fun n => (Q[X (t+n) | F t]) ω) atTop (𝓝 0) := ht
   have hb : Tendsto (fun n => (M / (Q[Z | F t]) ω) * (Q[X (t+n) | F t]) ω)
       atTop (𝓝 0) := by
