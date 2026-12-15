@@ -13,8 +13,8 @@ public import MathFin.Pricing.NoArbitrageDerivations
 /-!
 # Discrete dividends: the adjusted forward, the ex-date strike map, the escrowed model
 
-An asset paying deterministic dividends `D i` at times `t i ≤ T` (a reading condition of the
-financial interpretation; no statement carries it as a hypothesis) differs from its
+An asset paying deterministic dividends `D i` at times `0 ≤ t i ≤ T` (a reading condition of
+the financial interpretation; no statement carries it as a hypothesis) differs from its
 dividend-free twin in three ways the library states exactly.
 
 The **dividend-adjusted forward**: at the state prices of `forward_price_from_no_arbitrage` —
@@ -63,8 +63,10 @@ theorems' scope.
 ## References
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 5, eq. (5.2) (known
-  income); ch. 15, "Dividends" (slide 31; the escrowed substitution); ch. 21, "Binomial Tree
-  for Stock Paying Known Dividends" (slide 16).
+  income).
+* [J. C. Hull, *Options, Futures, and Other Derivatives 11th edition, lecture
+  slides*][HullOFOD11eSlides], ch. 15 slide 31 "Dividends" (the escrowed substitution), ch. 21
+  slide 16 "Binomial Tree for Stock Paying Known Dividends".
 * [J. Healy, *The Pricing of Vanilla Options with Cash Dividends as a Classic Vanilla Basket
   Option Problem*][Healy2021CashDividends], abstract (no exact closed-form formula), §2 (the
   piecewise-lognormal model), eq. (3) (the terminal value with the dividends compounded at the
@@ -109,10 +111,11 @@ theorem forward_price_dividends_from_no_arbitrage
   exact forward_price_from_no_arbitrage s q S DF (S₀ - I) F hDF h_bond h
 
 /-- **The dividend-adjusted forward, closed form** (Hull, eq. (5.2)). For a spot `S₀`,
-deterministic dividends `D i` at times `t i ≤ T`, and the flat rate `r`, the present value of
-the dividends is `∑ i D i · e^{−r·t i}` and the no-arbitrage forward on the terminal value is
-`F = (S₀ − ∑ i D i · e^{−r·t i}) · e^{rT}`. The financial reading places the dividend times at
-or before `T`; the statement does not need it as a hypothesis. -/
+deterministic dividends `D i` at times `0 ≤ t i ≤ T`, and the flat rate `r`, the present value
+of the dividends is `∑ i D i · e^{−r·t i}` and the no-arbitrage forward on the terminal value
+is `F = (S₀ − ∑ i D i · e^{−r·t i}) · e^{rT}`. The financial reading places the dividend
+times in `[0, T]` (at `t i < 0` the sum would be a future value of a past payment); the
+statement does not need it as a hypothesis. -/
 theorem forward_price_discreteDividends
     (s : Finset ι) (q : ι → ℝ) (S : ι → ℝ) (S₀ r T : ℝ) (D : ℕ → ℝ) (t : ℕ → ℝ) (n : ℕ)
     (h_bond : ∑ i ∈ s, q i = Real.exp (-r * T))
