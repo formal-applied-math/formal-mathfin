@@ -131,6 +131,39 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-14 — corpus 1148, modules 1312 — American put hypertranscendence integration
+
+Three read-only reviewers traced Robert Martin's proof to the existing Brownian stopping
+boundary and to the pinned source note. The integration retains the original commits and
+distinguishes the four-parameter boundary theorem from the expiry-continuous classical contract. The market
+interpretation prices the option on the ex-dividend spot using the traded total-return stock.
+
+| Lenses | Integration |
+| --- | --- |
+| Inspired math and first principles | The stationary cap works for nonnegative dividends by bounding the intrinsic branch at its join. Analyticity supplies the smoothness field of the classical solution in the regime of that contract. |
+| Coherence and zero slop | The cap proof and its quadratic roots serve both developments. The two full-line Laplace transforms share one definition, and the parabolic barrier comparison supplies both terminal estimates. |
+| Architecture and elegance | The proof folders distinguish the balance identity, the edge estimates, the wall continuation, the packet analysis and the conclusion for the Brownian boundary. Generic algebra and analysis have dependency paths below the model. |
+| Lean conventions and claim clarity | The roadmap distinguishes the density result from the compact finite-zero theorem. The corpus and bibliography delimit the relation to Yan's boundary conjecture and retain Martin's credit. |
+
+### Ranked backlog
+
+1. Consolidate the stationary cap and terminal barrier comparisons. [done: StationaryPutCap.lean and Hopf.lean]
+2. Assemble the existing classical solution at the actual canonical price. [done: DividendSolution.lean]
+3. Use the library's Fourier characters and convolution, and put the time variable in the
+   same polynomial encoding from the local predicate to the headline. [done: Fourier, Transfer.lean]
+4. Track the separate results in Martin’s pinned source, each with its own corpus
+   statement.
+   - `physical_strict_recovery` proves strict convexity of both physical boundaries on the open
+     interval after an explicit maturity deadline for every nonnegative dividend yield. It would
+     extend the current late-maturity branch.
+   - `canonicalPrice_contDiffOn_one` proves joint spatial and time `C¹` regularity of the
+     normalized stopping price at positive maturities when `0 ≤ h ≤ k`. It belongs with the
+     spatial and temporal regularity of that price.
+   - `canonical_not_cm_low_rate` rules out complete monotonicity of the two normalized gaps on
+     every nonnegative tail when `0 ≤ h ≤ k ≤ 1/529` and `k > 0`. The stock-boundary assertion
+     itself has a separate parameter range in `stock_boundary_not_cm_extended`. [#796]
+
+
 ## 2026-12-14 — corpus 1146 — strict American put premium on the discounted-strike strip
 
 Three read-only reviewers traced Yang Ye's continuous put result through Black–Scholes
@@ -148,6 +181,104 @@ market pricing and the existing American stopping tower. The source commits rema
 1. Reuse the discounted-strike bound and threshold membership. [done: PremiumStrict.lean]
 2. Align the priced corpus statement with its proof and connect it to the pricing and stopping
    declarations. [done: american_options.json and the continuous premium blueprint node]
+
+
+## 2026-12-13 — corpus 1114, modules 1250 — the American put boundary is analytic and hypertranscendental
+
+Three readers read `feat/american-put-hypertranscendence` in the working tree. The lenses were
+split 1+5+8, 2+6+3, and 4+7 with the standing first pass.
+
+The change ports AmericanPutConvexity at `5dabcb0`, pruned to the 189 modules that the headline
+proof uses, and adds one corpus entry, `mf-american-put-boundary-hypertranscendental`. Its
+theorem, `brownianUsualExerciseBoundary_hypertranscendental`, takes only `0 < K`, `0 < r`,
+`0 ≤ q` and `0 < σ`. For the constructed boundary `B` it proves three things:
+- `0 < B < K`;
+- `B` and `log (B / K)` are analytic on `(0, ∞)`;
+- on each compact set, a nonzero complex polynomial in time and the derivatives of either has
+  finitely many zeros.
+
+A documentation pass came first and rewrote every module docstring to the doc standard. After the
+panel, a fourth reader executed the fixes below, and the maintainer then pruned the port to the
+headline's dependency closure.
+
+### The standing first pass
+
+The headline docstring, its blueprint statement and the corpus `description` match the statement.
+Readers traced the first-principles chain down through `physical_finite_zeros`,
+`canonical_hypertranscendence`, `market_exists` and `canonical_hyper_of_spectrum`. No
+`DividendPutSolution`, axiom or assumed PDE solution enters it.
+
+Junk value: `exerciseThreshold` is an `sSup`, so it is `0` on an empty or unbounded set. The
+headline's first conjunct `0 < B ∧ B < K` rules that out, so `log (B / K)` means what the prose
+says.
+
+The documentation pass corrected about thirty docstrings that said more than their statements.
+Examples:
+- `canonical_stock_hypertranscendence` was called "unconditional". It is a statement about a formal
+  power series.
+- `edge_root_cancel` claimed `C²` regularity in general. It proves `ContDiffAt` at a single point.
+- `canonical_hyper_of_spectrum` omitted its `Rep` hypothesis.
+- `WallCore`'s module title named a result the module does not contain.
+
+The panel added three more corrections:
+- The corpus `description` now says, in the same field, that the corollary over `ℂ(τ)` follows by
+  clearing denominators and is not stated in Lean.
+- The headline docstring called the boundary the "largest" exercising spot. It is a supremum.
+- `docs/american-put-boundary.md` said the library asserts no classical derivatives of the
+  boundary. It now states the analyticity result and its scope.
+
+| Lens | Exemplar | Next upgrade |
+|---|---|---|
+| Inspired math | `LocallyHypertranscendental.finite_on_compact`: the identity theorem turns "no ODE on an interval" into finitely many zeros on compacts. | Move the model-free arithmetic (`EscapesFiniteFields`, `Reduction`, `Fresh`) out of the `AmericanPut.Hyper` namespace. [#796] |
+| Mathlib coherence | The headline is stated on the library's own `brownianUsualExerciseBoundary`. | Derive Maturity's `speed`/`beta`/`gamma` from `positiveRoot`/`negativeRoot`; `PacketData.conv` as Mathlib's `convolution`; one two-sided Laplace transform (`PacketData.lap`, `EdgeData.edgeLaplace`). [#796] |
+| Zero slop | No `maxHeartbeats`, `native_decide` or linter suppression in the port. | `QuantitativeHopf.terminal_linear_lower_of_barrier` repeats the first part of `Hopf.terminal_hopf_of_barrier`; make the latter a consequence. [#796] |
+| Architecture | `QuantitativeHopf` carries no model vocabulary. | Split the flat `Hypertranscendence/` folder (165 modules) along its namespaces (`Wall`, `Packet`, Edge, Balance); give `Geometry/` a name that says late maturity; move generic analysis (`HalfPlane`, `VerticalFourier`, `EdgeData`'s Tauberian theorem) out of `Models/`. [#796] |
+| First principles | The headline's hypotheses are four positivity conditions. | Assemble the canonical price into a `DividendPutSolution`, now that analyticity supplies `boundary_smooth`; that settles the conditional track's vacuity. [#796] |
+| Idiomatic register | Sub-namespaces nest under `MathFin.…`; no root pollution. | The `canonical_*` prefix against the library's head-symbol naming; short public names (`band`, `gap`, `wave`, `tilt`, `q`); 46 uses of deprecated `if_pos`/`if_neg`. [#796] |
+| Claim clarity | Conditional modules name their conditions (`Window`). | A roadmap of the proof chain and a glossary of the Wall/Packet/Edge vocabulary. [#796] |
+| Elegance | `Transfer.lean`: a differentially algebraic series has coefficients in a finitely generated field, and the stock series escapes every such field (`EscapesFiniteFields`). | State `LocallyHypertranscendental` in the headline's `Option`-indexed polynomial form, which removes the `optionEquivLeft` bridge in `Statement.lean`. [#796] |
+
+### Upgrades executed
+
+1. **Pruned to the headline's closure.** A Lean script collected every constant the two headline
+   theorems use transitively. The port then kept only those:
+   - 109 modules removed, about 707 declarations, and 42.6k lines cut to 25.4k.
+   - The ported standalone results went with them. These include the C¹ price, tail convexity
+     past a deadline for every `q`, the Pick obstruction to complete monotonicity, and the
+     maturity-shift independence results.
+2. **The superseded conditional route was removed before the prune.**
+   `canonical_hyper_of_sheets` and `canonical_hyper_of_transform` had no consumers, and nothing
+   built their `TraceLaw`.
+3. **Duplicates retired, callers moved.** Six pairs with identical statements kept one copy each,
+   among them `weak_carry` over `canonical_exercise_ceiling`.
+4. **Dead hypotheses dropped.** Fifteen theorems carried a hypothesis their proofs never used,
+   kept alive with `have _ :=` or a `(_ : …)` binder. The hypotheses are gone and the callers
+   restated.
+5. **Names that misled.**
+   - Maturity's `logPrice`/`stockPrice` were boundaries, not prices; they are now
+     `maturityLogBoundary`/`maturityStockBoundary`.
+   - `Wall.Data.mp` and `Wall.Data.Regime.shift` had short names that collided with identifiers in
+     unrelated corpus snippets. They are now `mass_pos` and `control_shift`.
+6. **Lint.** Structure fields have docstrings, and `lake lint` passes.
+
+### Ranked backlog
+
+All in #796, ranked:
+1. Make the canonical price a `DividendPutSolution`. [#796]
+2. Restructure: split `Hypertranscendence/` into subfolders, rename `Geometry/`, and move the
+   generic analysis and arithmetic to `Probability/Analysis`. [#796]
+3. The Mathlib and library parallels: the perpetual roots, convolution, the Laplace transform,
+   and the Fourier character in `CauchyWindow`. [#796]
+4. `QuantitativeHopf` and `Hopf` on one barrier lemma. [#796]
+5. One encoding of differential polynomials. [#796]
+6. Register: the `canonical_*` prefix, short public names, and the deprecated if-lemmas.
+   [#796]
+7. A roadmap section and a vocabulary glossary for the proof chain. [#796]
+8. Reinstate the pruned standalone results that deserve corpus entries, each with its entry. The
+   candidates are tail convexity for `q > r`, the C¹ price and the Pick obstruction; they are in
+   the source repository at `5dabcb0`. [#796]
+
+
 
 ## 2026-12-14 — corpus 1145, modules 1115 — shared time integration and zero-rate delivery pricing
 

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.HeatBoundaryKernel
+public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryKernel
 
 /-! # Continuous half-line boundary extension
 
