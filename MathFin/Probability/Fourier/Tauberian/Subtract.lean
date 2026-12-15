@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Fourier
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.ModelReal
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.ModelBounds
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Root
+public import MathFin.Probability.Fourier.Tauberian.Fourier
+public import MathFin.Probability.Fourier.Tauberian.ModelReal
+public import MathFin.Probability.Fourier.Tauberian.ModelBounds
+public import MathFin.Probability.Fourier.Tauberian.Root
 
 /-!
 # Two model tails remove the first and third half-powers

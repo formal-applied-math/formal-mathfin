@@ -57,7 +57,7 @@ theorem schwartz_rapid (ψ : SchwartzMap ℝ ℂ) (n : ℕ) :
     rw [Real.fourier_real_eq_integral_exp_smul]
     apply integral_congr_ae
     filter_upwards with x
-    rw [← angular_phase,phase,K,smul_eq_mul]
+    rw [← angular_phase,phase_eq_exp,K,smul_eq_mul]
     unfold p
     push_cast
     ring_nf
@@ -162,7 +162,7 @@ private theorem regular_limit {E : ℝ → ℝ → ℂ} {χ : ℝ → ℂ}
   apply tendsto_integral_filter_of_dominated_convergence (fun x => ‖χ x‖*C)
   · exact Eventually.of_forall fun e =>
       (show Continuous (fun x => osc Y x * χ x * E e x) by
-        unfold osc; fun_prop).aestronglyMeasurable
+        simp_rw [osc_eq_exp]; fun_prop).aestronglyMeasurable
   · filter_upwards [self_mem_nhdsWithin,mem_nhdsWithin_of_mem_nhds
       (gt_mem_nhds (show (0:ℝ) < 1 by norm_num))] with e he0 he1
     filter_upwards with x

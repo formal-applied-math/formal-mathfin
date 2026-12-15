@@ -5,10 +5,12 @@ Authors: Robert Martin
 -/
 module
 
+public import MathFin.Probability.Analysis.AlgebraicSeries.FieldEscape
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Multiply
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Translate
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.StockSeries
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Obstruction
+public import Mathlib.Algebra.MvPolynomial.Equiv
 public import Mathlib.RingTheory.Polynomial.Pochhammer
 
 /-! # Local hypertranscendence and coefficient fields
@@ -45,19 +47,50 @@ power series, coefficient field, MSC 35R35, MSC 12H05, MSC 91G20, JEL G13
 @[expose] public section
 
 namespace MathFin.BlackScholes.AmericanPut.Hyper
-open Filter PowerSeries
+open Filter PowerSeries MvPolynomial
 open scoped Topology
 
-/-- No polynomial differential equation, with polynomial time coefficients `Q j` not all zero,
-holds at every point of an open interval `(l, b)` with `0 ≤ l < b`. -/
-def LocallyHypertranscendental (f : ℝ → ℂ) : Prop :=
-  ∀ {m d : ℕ} (Q : ℕ → MvPolynomial (Fin m) ℂ), (∃ j ≤ d, Q j ≠ 0) →
-    ∀ {l b : ℝ}, 0 ≤ l → l < b → ¬ ∀ t ∈ Set.Ioo l b, odeValue d f Q t = 0
+/-- Time and the first `m` derivatives of a complex-valued function. -/
+noncomputable def differentialJet {m : ℕ} (f : ℝ → ℂ) (t : ℝ)
+    (index : Option (Fin m)) : ℂ :=
+  Option.elim index (t : ℂ) fun i => iteratedDeriv i.val f t
 
-/-- The coefficients of `a` lie in no field generated over `ℚ` by a finite set: for every finite
-`S ⊆ ℂ` some coefficient is outside `ℚ(S)`. -/
-def EscapesFiniteFields (a : PowerSeries ℂ) : Prop :=
-  ∀ S : Finset ℂ, ∃ j, coeff j a ∉ IntermediateField.adjoin ℚ (S : Set ℂ)
+/-- The arguments of a polynomial in time and the derivatives of orders `0` to `n` of `f` at
+`t`: the variable `none` is the time `t` and `some i` is the `i`-th derivative of `f` at `t`,
+both as complex numbers. -/
+noncomputable def derivativeJet (n : ℕ) (f : ℝ → ℝ) (t : ℝ) (index : Option (Fin (n + 1))) : ℂ :=
+  Option.elim index (t : ℂ) fun i => ((iteratedDeriv i.val f t : ℝ) : ℂ)
+
+/-- A nonzero polynomial in time and derivatives cannot vanish on a positive-time
+open interval. Time is the variable `none`. -/
+def LocallyHypertranscendental (f : ℝ → ℂ) : Prop :=
+  ∀ {m : ℕ} (P : MvPolynomial (Option (Fin m)) ℂ), P ≠ 0 →
+    ∀ {l b : ℝ}, 0 ≤ l → l < b → ¬ ∀ t ∈ Set.Ioo l b, eval (differentialJet f t) P = 0
+
+/-- Evaluate the polynomial by collecting its coefficients in the time variable. -/
+theorem eval_differentialJet {m : ℕ} (f : ℝ → ℂ) (t : ℝ)
+    (P : MvPolynomial (Option (Fin m)) ℂ) :
+    eval (differentialJet f t) P =
+      odeValue (optionEquivLeft ℂ (Fin m) P).natDegree f
+        (optionEquivLeft ℂ (Fin m) P).coeff t := by
+  unfold differentialJet
+  rw [optionEquivLeft_elim_eval, Polynomial.eval_map, Polynomial.eval₂_eq_sum_range, odeValue_apply]
+  exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
+
+/-- It suffices to rule out vanishing coefficient sums on every positive-time interval. -/
+theorem LocallyHypertranscendental.of_coefficients {f : ℝ → ℂ}
+    (h : ∀ {m d : ℕ} (Q : ℕ → MvPolynomial (Fin m) ℂ), (∃ j ≤ d, Q j ≠ 0) →
+      ∀ {l b : ℝ}, 0 ≤ l → l < b → ¬ ∀ t ∈ Set.Ioo l b, odeValue d f Q t = 0) :
+    LocallyHypertranscendental f := by
+  intro m P hP l b hl hb hzero
+  let Q := optionEquivLeft ℂ (Fin m) P
+  have hQ : Q ≠ 0 := (map_ne_zero_iff _ (optionEquivLeft ℂ (Fin m)).injective).mpr hP
+  have hn : ∃ j ≤ Q.natDegree, Q.coeff j ≠ 0 := by
+    refine ⟨_, le_rfl, ?_⟩
+    rw [Polynomial.coeff_natDegree]
+    exact Polynomial.leadingCoeff_ne_zero.mpr hQ
+  exact h Q.coeff hn hl hb (fun t ht => (eval_differentialJet f t P).symm.trans (hzero t ht))
+
 
 variable {v γ r : ℂ} {u : ℕ → ℂ} {a : PowerSeries ℂ} {f : ℝ → ℂ}
 

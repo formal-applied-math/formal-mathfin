@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Data
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.ModelBounds
+public import MathFin.Probability.Fourier.Tauberian.ModelBounds
 public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Tactic.Polynomial.Basic

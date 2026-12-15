@@ -38,6 +38,8 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open scoped Convolution
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet.Product
 open Filter Set MeasureTheory PowerSeries CauchyWindow
 open scoped Topology ContDiff
@@ -108,9 +110,10 @@ theorem gap_separated (hρ : 0 < ρ) (hn : n ≤ N+1) (hc : Test (gap ρ n) χ) 
 theorem separated_limit (D : Separated ρ δ N n χ) (C : Cuts ρ δ N α β)
     {i j : ℕ} (hi : i ∈ Finset.Icc 1 N) (hj : j ∈ Finset.Icc 1 N)
     (hne : i+j ≠ n) :
-    limit p u (conv (α i * w) (α j * v)) χ 0 := by
-  have hconv (x : ℝ) (hx : χ x ≠ 0) : conv (α i * w) (α j * v) x = 0 := by
-    unfold conv
+    limit p u (((α i * w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (α j * v))) χ 0 := by
+  have hconv (x : ℝ) (hx : χ x ≠ 0) : ((α i * w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (α j * v)) x = 0
+    := by
+    rw [MeasureTheory.convolution_def]
     have hz (t : ℝ) : (α i * w) t * (α j * v) (x-t) = 0 := by
       by_cases ht : α i t = 0
       · simp [ht]
@@ -125,7 +128,8 @@ theorem separated_limit (D : Separated ρ δ N n χ) (C : Cuts ρ δ N α β)
         linarith [a.2,b.2]
     simp_rw [hz]
     simp
-  have hz (y x : ℝ) : phase y x * χ x * conv (α i * w) (α j * v) x = 0 := by
+  have hz (y x : ℝ) : phase y x * χ x * ((α i * w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (α j * v)) x =
+    0 := by
     by_cases hx : χ x = 0
     · simp [hx]
     simp [hconv x hx]

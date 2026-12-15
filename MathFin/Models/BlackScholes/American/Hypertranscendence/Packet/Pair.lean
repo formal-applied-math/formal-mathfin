@@ -20,7 +20,7 @@ Let `w` and `v` be continuous, localized by tests `α` and `β`, with local Four
 ## Main results
 
 * `pair_limit`: for `0 ≤ p`, `0 ≤ q`, `limit p x w α a` and `limit q z v β b` give
-  `limit (p + q) (x + z) (conv (α * w) (β * v)) χ (a * b * χ (x + z))`.
+  `limit (p + q) (x + z) (((α * w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (β * v))) χ (a * b * χ (x + z))`.
 
 ## References
 
@@ -34,6 +34,8 @@ MSC 44A10, MSC 91G20, JEL G13
 -/
 
 @[expose] public section
+
+open scoped Convolution
 
 namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory CauchyWindow
@@ -172,15 +174,15 @@ private theorem pair_phases (x z y u : ℝ) :
 
 private theorem pair_product (hw : Integrable (α*w)) (hv : Integrable (β*v))
     (ψ : SchwartzMap ℝ ℂ) (x z y : ℝ) :
-    phase (-y) (x+z) * wave (conv (α*w) (β*v)) ψ y =
+    phase (-y) (x+z) * wave (((α*w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (β*v))) ψ y =
       ∫ u, pairKernel ψ (x+z) u *
         ((phase (-(y-u)) x * wave w α (y-u)) * (phase (-(y-u)) z * wave v β (y-u))) := by
-  have hi : Integrable (conv (α*w) (β*v)) :=
+  have hi : Integrable (((α*w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (β*v))) :=
     hw.integrable_convolution (ContinuousLinearMap.mul ℂ ℂ) hv
   rw [pair_window hi, ← integral_const_mul]
   apply integral_congr_ae
   filter_upwards with u
-  have hf : (𝓕 (conv (α*w) (β*v))) (-(y-u)) =
+  have hf : (𝓕 (((α*w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (β*v)))) (-(y-u)) =
       (𝓕 (α*w)) (-(y-u)) * (𝓕 (β*v)) (-(y-u)) :=
     Real.fourier_mul_convolution_eq hw hv _
   rw [hf, pair_wave, pair_wave, pair_phases x z y u]
@@ -192,7 +194,7 @@ centers, with orders adding and amplitudes multiplying. -/
 theorem pair_limit (hp : 0 ≤ p) (hq : 0 ≤ q) (hw : Continuous w) (hv : Continuous v)
     (hα : Test univ α) (hβ : Test univ β) (hc : Test univ χ)
     (ha : limit p x w α a) (hb : limit q z v β b) :
-    limit (p+q) (x+z) (conv (α*w) (β*v)) χ (a*b*χ (x+z)) := by
+    limit (p+q) (x+z) (((α*w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (β*v))) χ (a*b*χ (x+z)) := by
   let ψ := hc.compact.toSchwartzMap hc.smooth
   let f := fun y => phase (-y) x * wave w α y
   let g := fun y => phase (-y) z * wave v β y

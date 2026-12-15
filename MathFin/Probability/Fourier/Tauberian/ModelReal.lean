@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Data
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Parametric
+public import MathFin.Probability.Fourier.Tauberian.Data
+public import MathFin.Probability.Analysis.AnalyticParametricIntegral
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -165,7 +165,8 @@ private theorem model_tail_laplace {f : ℝ → ℂ} {c : ℝ}
     · rw [indicator_of_mem (show t ∈ Ici 1 from ht), hf, ite_eq_left ht, Complex.ofReal_mul,
         Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_neg, mul_comm]
     · rw [indicator_of_notMem (show t ∉ Ici 1 from ht), hf, ite_eq_right ht, mul_zero]
-  rw [twoSidedLaplace, he, integral_indicator measurableSet_Ici, modelTail, ← integral_complex_ofReal,
+  rw [twoSidedLaplace, he, integral_indicator measurableSet_Ici, modelTail, ←
+    integral_complex_ofReal,
     setIntegral_congr_set Ioi_ae_eq_Ici.symm]
 
 private theorem model_one_rpow (t : ℝ) :

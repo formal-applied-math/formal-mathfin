@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Data
+public import MathFin.Probability.Fourier.Tauberian.Data
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Tactic.Polynomial.Basic

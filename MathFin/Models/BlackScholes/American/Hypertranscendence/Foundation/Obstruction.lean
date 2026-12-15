@@ -9,7 +9,7 @@ public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation
 public import MathFin.Probability.Analysis.AlgebraicSeries.Fresh
 public import MathFin.Probability.Analysis.AlgebraicSeries.Reduction
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Place
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.FiniteField
+public import MathFin.Probability.Analysis.AlgebraicSeries.FiniteField
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Existence
 
 /-!

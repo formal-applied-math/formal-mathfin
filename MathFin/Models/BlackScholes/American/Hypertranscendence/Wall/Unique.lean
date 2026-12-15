@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Parametric
+public import MathFin.Probability.Analysis.AnalyticParametricIntegral
 public import Mathlib.Analysis.Fourier.Inversion
 public import Mathlib.Analysis.Analytic.Uniqueness
 

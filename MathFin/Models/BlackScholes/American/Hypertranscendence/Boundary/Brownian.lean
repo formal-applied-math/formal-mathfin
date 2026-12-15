@@ -45,6 +45,8 @@ real analytic, Laplace transform, MSC 35R35, MSC 12H05, MSC 44A10, MSC 91G20, JE
 
 @[expose] public section
 
+open MathFin.BlackScholes.AmericanPut.Stopping
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper
 open Filter Set MeasureTheory PowerSeries Packet
 open scoped Topology ContDiff

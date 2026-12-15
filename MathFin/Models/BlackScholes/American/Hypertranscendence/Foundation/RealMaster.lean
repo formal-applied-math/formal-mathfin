@@ -57,12 +57,14 @@ theorem principalRate_analytic_left {z : ℂ} (hz : z.re < 0) :
 theorem masterIdentity_of_real (hk : 0 < k) (hh : 0 ≤ h)
     (hsrc : AnalyticOnNhd ℂ source univ)
     (hreal : ∀ z : ℝ, z < 0 →
-      rateTransform 0 (fun t => qKernel (negativeRootMagnitude k h) (principalRate k h z) (logGap k h t)) z =
+      rateTransform 0 (fun t => qKernel (negativeRootMagnitude k h) (principalRate k h z) (logGap
+        k h t)) z =
         source (principalRate k h z) / z) :
     MasterIdentity k h source := by
   let U := {z : ℂ | z.re < 0}
   let F := fun z : ℂ =>
-    rateTransform 0 (fun t => qKernel (negativeRootMagnitude k h) (principalRate k h z) (logGap k h t)) z
+    rateTransform 0 (fun t => qKernel (negativeRootMagnitude k h) (principalRate k h z) (logGap k
+      h t)) z
   let G := fun z : ℂ => source (principalRate k h z) / z
   have hU : IsPreconnected U :=
     (convex_halfSpace_lt Complex.reLm.isLinear 0).isPreconnected

@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Data
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Rate
+public import MathFin.Probability.Fourier.Tauberian.Data
+public import MathFin.Probability.Fourier.RateTransform
 public import Mathlib.Analysis.Complex.SqrtDeriv
 public import Mathlib.RingTheory.Etale.Weakly
 public import Mathlib.RingTheory.TotallySplit

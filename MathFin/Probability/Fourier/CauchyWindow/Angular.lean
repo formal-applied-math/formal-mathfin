@@ -49,10 +49,16 @@ noncomputable section
 variable {μ : Measure ℝ} [SFinite μ] {g : ℝ → ℂ}
 
 /-- The angular-frequency character `exp (i Y x)`. -/
-def osc (Y x : ℝ) := Complex.exp (I * Y * x)
+def osc (Y x : ℝ) : ℂ := Real.probChar (Y * x)
+
+theorem osc_eq_exp (Y x : ℝ) : osc Y x = Complex.exp (I * Y * x) := by
+  rw [osc, Real.probChar_apply]
+  congr 1
+  push_cast
+  ring
 
 theorem angular_phase (Y x : ℝ) : phase (Y/(2*Real.pi)) x = osc Y x := by
-  rw [phase,osc,K]
+  rw [phase_eq_exp, osc_eq_exp, K]
   congr 1
   push_cast
   have hp : (Real.pi:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero

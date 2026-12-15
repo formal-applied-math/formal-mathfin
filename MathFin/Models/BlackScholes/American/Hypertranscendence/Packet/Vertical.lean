@@ -10,7 +10,8 @@ public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Dat
 /-! # Fourier inversion for polynomially weighted vertical Laplace transforms
 
 For a test `χ` supported in `(0, ∞)`, the window `window U χ j` is the Fourier transform of
-`iteratedDeriv j χ x * exp (U x)`. Integrating the Laplace transform `twoSidedLaplace w` along the vertical
+`iteratedDeriv j χ x * exp (U x)`. Integrating the Laplace transform `twoSidedLaplace w` along
+  the vertical
 line `Re z = U` against this window recovers the Fourier pairing `wave w (iteratedDeriv j χ) y`
 of the density, when `tilt U w` is integrable.
 
@@ -116,7 +117,8 @@ theorem window_deriv (u : ℝ) :
   rw [sub_mul, eq_sub_iff_add_eq]
   exact h
 
-/-- If `tilt U w` is integrable, integrating `twoSidedLaplace w` along the vertical line `Re z = U` against
+/-- If `tilt U w` is integrable, integrating `twoSidedLaplace w` along the vertical line `Re z =
+  U` against
 the window gives `wave w (iteratedDeriv j χ) y`, the oscillatory integral of the density against
 the `j`-th derivative of the test. -/
 theorem window_lap (y : ℝ) {w : ℝ → ℂ} (hw : Integrable (tilt U w)) :

@@ -153,7 +153,9 @@ The proof lives in three new trees, which hold only what the two headline theore
 - `Balance/` turns the stopping problem into an integral identity. `Wall/` uses the inverse of the
   deterministic boundary gap to continue that identity in time. This inverse describes a
   level of the boundary, separately from first passage of the stock process.
-- `Edge/` studies the square-root expansion at the first Fourier threshold. `Packet/` localizes the
+- The square-root Tauberian theorem and its analytic estimates live under
+  `Probability/Fourier/Tauberian/`. The model's `Edge/` files apply them to the put boundary.
+  `Packet/` localizes the
   density near successive integer multiples of that threshold. Differentiation acts on the
   leading coefficient there by multiplication, and convolution gives the product of the
   corresponding formal series.

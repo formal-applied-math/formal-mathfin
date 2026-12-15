@@ -33,6 +33,8 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open scoped Convolution
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
 open PowerSeries
 
@@ -49,7 +51,7 @@ theorem Represents.product (hρ : 0 < ρ)
   rcases hg with ⟨rfl,rfl⟩ | ⟨v,hv,hb,hvb⟩
   · rw [mul_one, mul_one]
     exact Or.inr ⟨w, hw, ha, hwa⟩
-  refine Or.inr ⟨conv w v, Rep.conv hρ hw hv, ?_, ?_⟩
+  refine Or.inr ⟨(w ⋆[ContinuousLinearMap.mul ℂ ℂ] v), Rep.conv hρ hw hv, ?_, ?_⟩
   · rw [coeff_zero_eq_constantCoeff_apply, map_mul, ← coeff_zero_eq_constantCoeff_apply,
       ha, zero_mul]
   · intro N

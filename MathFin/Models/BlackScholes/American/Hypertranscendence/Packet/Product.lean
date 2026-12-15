@@ -17,7 +17,7 @@ their convolution has modes given by `a * b`, with one more center than the fact
 ## Main results
 
 * `Modes.product`: `Modes ρ A w a N` and `Modes ρ A v b N` give
-  `Modes ρ A (conv w v) (a * b) (N + 1)`.
+  `Modes ρ A ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) (a * b) (N + 1)`.
 
 ## References
 
@@ -31,6 +31,8 @@ MSC 44A10, MSC 91G20, JEL G13
 -/
 
 @[expose] public section
+
+open scoped Convolution
 
 namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory PowerSeries Product
@@ -71,7 +73,7 @@ private theorem localized_product (hρ : 0 < ρ) (hw : Continuous w) (hv : Conti
     (hf : Modes ρ A w a N) (hg : Modes ρ A v b N)
     (hc : Test univ χ) (D : Separated ρ δ N n χ) (hn : n ≤ N+1) (hp : 0 ≤ p)
     (hs : 0 < n → p = order n ∧ u = n*ρ) :
-    limit p u (conv w v) χ (A^n * coeff n (a*b) * χ (n*ρ)) := by
+    limit p u ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) χ (A^n * coeff n (a*b) * χ (n*ρ)) := by
   obtain ⟨α,β,C⟩ := cuts_exist hρ D.pos D.small N
   rw [← contribution_sum _ _ ha hb hn]
   apply collect_limits C hw hv hw0 hv0 hc D.upper
@@ -84,7 +86,7 @@ theorem Modes.product (hρ : 0 < ρ) (hw : Continuous w) (hv : Continuous v)
     (hw0 : ∀ x < ρ, w x = 0) (hv0 : ∀ x < ρ, v x = 0)
     (ha : coeff 0 a = 0) (hb : coeff 0 b = 0)
     (hf : Modes ρ A w a N) (hg : Modes ρ A v b N) :
-    Modes ρ A (conv w v) (a*b) (N+1) := by
+    Modes ρ A ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) (a*b) (N+1) := by
   constructor
   · intro n _ hn χ hc
     obtain ⟨δ,D⟩ := band_separated hρ hn hc

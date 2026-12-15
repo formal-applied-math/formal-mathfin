@@ -38,6 +38,8 @@ MSC 35R35, MSC 35K10, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open MathFin.BlackScholes.AmericanPut.Stopping
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper
 open Boundary Stopping Set
 variable {k h m d a t : ℝ}

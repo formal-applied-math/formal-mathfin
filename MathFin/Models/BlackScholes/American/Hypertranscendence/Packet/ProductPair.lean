@@ -37,6 +37,8 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open scoped Convolution
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet.Product
 open Filter Set MeasureTheory PowerSeries CauchyWindow
 open scoped Topology ContDiff
@@ -92,7 +94,7 @@ theorem pair_contribution (C : Cuts ρ δ N α β) (D : Separated ρ δ N n χ)
     (hf : Modes ρ A w a N) (hg : Modes ρ A v b N) (hp : 0 ≤ p)
     (hs : 0 < n → p = order n ∧ u = n*ρ)
     {i j : ℕ × Bool} (hi : i ∈ tiles N) (hj : j ∈ tiles N) :
-    limit p u (conv (tile α β i * w) (tile α β j * v)) χ
+    limit p u (((tile α β i * w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (tile α β j * v))) χ
       (contribution A a b n (χ (n*ρ)) (i,j)) := by
   have H := pair_limit (deg_nonneg hp i) (deg_nonneg hp j) hw hv (C.global hi) (C.global hj)
     hc (tile_factor C D.small hf hp hi) (tile_factor C D.small hg hp hj)

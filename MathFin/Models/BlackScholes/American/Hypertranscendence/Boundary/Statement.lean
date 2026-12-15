@@ -59,12 +59,6 @@ namespace MathFin.BlackScholes.AmericanPut.Hyper
 open Set Filter MvPolynomial Stopping Geometry
 open scoped Topology
 
-/-- The arguments of a polynomial in time and the derivatives of orders `0` to `n` of `f` at
-`t`: the variable `none` is the time `t` and `some i` is the `i`-th derivative of `f` at `t`,
-both as complex numbers. -/
-noncomputable def derivativeJet (n : ℕ) (f : ℝ → ℝ) (t : ℝ) (index : Option (Fin (n + 1))) : ℂ :=
-  Option.elim index (t : ℂ) fun i => ((iteratedDeriv i.val f t : ℝ) : ℂ)
-
 /-- For `f` the exercise boundary or its logarithm relative to the strike, a nonzero complex
 polynomial in time and the derivatives of orders `0` to `n` of `f` vanishes at only finitely many
 points of each compact subset of `(0, ∞)`. -/
@@ -75,17 +69,7 @@ theorem brownianUsualExerciseBoundary_finite_zeros {K r q σ : ℝ}
     {n : ℕ} (P : MvPolynomial (Option (Fin (n + 1))) ℂ) (hP : P ≠ 0)
     {S : Set ℝ} (hS : IsCompact S) (hS0 : S ⊆ Ioi 0) :
     {t ∈ S | eval (derivativeJet n f t) P = 0}.Finite := by
-  have hv : f = physicalLog K r q σ ∨ f = physicalStock K r q σ := hf.symm
-  let Q := optionEquivLeft ℂ (Fin (n + 1)) P
-  have hQ : Q ≠ 0 := (map_ne_zero_iff _ (optionEquivLeft ℂ (Fin (n + 1))).injective).mpr hP
-  have hn : ∃ j ≤ Q.natDegree, Q.coeff j ≠ 0 :=
-    ⟨_, le_rfl, by rw [Polynomial.coeff_natDegree]; exact Polynomial.leadingCoeff_ne_zero.mpr hQ⟩
-  refine (physical_finite_zeros hK hr hq hσ Q.coeff hn hS hS0 f hv).subset ?_
-  rintro t ⟨ht, he⟩
-  refine ⟨ht, ?_⟩
-  unfold derivativeJet at he
-  rw [optionEquivLeft_elim_eval, Polynomial.eval_map, Polynomial.eval₂_eq_sum_range] at he
-  exact (Finset.sum_congr rfl fun _ _ => mul_comm _ _).trans he
+  exact physical_finite_zeros hK hr hq hσ P hP hS hS0 f hf.symm
 
 /-- **Hypertranscendence of the American put exercise boundary.** On `(0, ∞)` the boundary lies
 strictly between `0` and the strike; the boundary and its logarithm relative to the strike are

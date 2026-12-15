@@ -16,8 +16,10 @@ functions is represented by the convolution of their densities.
 
 ## Main results
 
-* `Spectrum.conv`: `Spectrum T ρ w` and `Spectrum T ρ v` give `Spectrum T ρ (conv w v)`.
-* `Rep.conv`: `Rep T ρ f w` and `Rep T ρ g v` give `Rep T ρ (f * g) (conv w v)`.
+* `Spectrum.conv`: `Spectrum T ρ w` and `Spectrum T ρ v` give `Spectrum T ρ ((w
+  ⋆[ContinuousLinearMap.mul ℂ ℂ] v))`.
+* `Rep.conv`: `Rep T ρ f w` and `Rep T ρ g v` give `Rep T ρ (f * g) ((w ⋆[ContinuousLinearMap.mul
+  ℂ ℂ] v))`.
 
 ## References
 
@@ -32,6 +34,8 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open scoped Convolution
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory
 open scoped Topology
@@ -40,7 +44,7 @@ noncomputable section
 variable {T ρ : ℝ} {f g w v : ℝ → ℂ}
 
 private theorem conv_continuous (hw : Spectrum T ρ w) (hv : Spectrum T ρ v) :
-    Continuous (Packet.conv w v) := by
+    Continuous ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) := by
   rw [continuous_iff_continuousAt]
   intro y
   let F := fun x s : ℝ => w s * v (x-s)
@@ -63,9 +67,10 @@ private theorem conv_continuous (hw : Spectrum T ρ w) (hv : Spectrum T ρ v) :
 
 /-- The exponential tilt distributes over convolution. -/
 theorem tilt_conv (t : ℝ) (w v : ℝ → ℂ) :
-    tilt t (Packet.conv w v) = Packet.conv (tilt t w) (tilt t v) := by
+    tilt t ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) = ((tilt t w) ⋆[ContinuousLinearMap.mul ℂ ℂ]
+      (tilt t v)) := by
   funext x
-  rw [tilt, Packet.conv, ← integral_const_mul, Packet.conv]
+  rw [tilt, MeasureTheory.convolution_def, ← integral_const_mul, MeasureTheory.convolution_def]
   apply integral_congr_ae
   filter_upwards with s
   unfold tilt
@@ -74,10 +79,10 @@ theorem tilt_conv (t : ℝ) (w v : ℝ → ℂ) :
   ring
 
 theorem Spectrum.conv (hρ : 0 < ρ) (hw : Spectrum T ρ w) (hv : Spectrum T ρ v) :
-    Spectrum T ρ (Packet.conv w v) := by
+    Spectrum T ρ ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) := by
   refine ⟨conv_continuous hw hv, ?_, ?_⟩
   · intro x hx
-    unfold Packet.conv
+    rw [MeasureTheory.convolution_def]
     apply integral_eq_zero_of_ae
     filter_upwards with s
     change w s * v (x-s) = 0
@@ -89,11 +94,12 @@ theorem Spectrum.conv (hρ : 0 < ρ) (hw : Spectrum T ρ w) (hv : Spectrum T ρ 
     exact (hw.int t ht).integrable_convolution (ContinuousLinearMap.mul ℂ ℂ) (hv.int t ht)
 
 theorem Rep.conv (hρ : 0 < ρ) (hf : Rep T ρ f w) (hg : Rep T ρ g v) :
-    Rep T ρ (f*g) (Packet.conv w v) := by
+    Rep T ρ (f*g) ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) := by
   refine ⟨Spectrum.conv hρ hf.toSpectrum hg.toSpectrum, ?_⟩
   filter_upwards [hf.tail, hg.tail, eventually_gt_atTop T] with t hf' hg' ht
   rw [Pi.mul_apply, hf', hg']
-  change (∫ x, tilt t w x) * (∫ x, tilt t v x) = (∫ x, tilt t (Packet.conv w v) x)
+  change (∫ x, tilt t w x) * (∫ x, tilt t v x) = (∫ x, tilt t ((w ⋆[ContinuousLinearMap.mul ℂ ℂ]
+    v)) x)
   rw [tilt_conv]
   exact (integral_convolution (ContinuousLinearMap.mul ℂ ℂ) (hf.int t ht) (hg.int t ht)).symm
 

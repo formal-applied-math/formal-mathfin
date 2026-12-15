@@ -5,7 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Definitions
+public import MathFin.Init
+public import Mathlib.RingTheory.PowerSeries.Basic
 
 /-!
 # Formal Euler jets

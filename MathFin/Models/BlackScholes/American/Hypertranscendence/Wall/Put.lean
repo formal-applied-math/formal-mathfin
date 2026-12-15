@@ -23,9 +23,11 @@ data with these components exist.
 ## Main definitions
 
 * `drift k h`: the drift `(k - h - 1) / 2`.
-* `carry k h y`: the cost `exp (drift k h * y) * (k - h * floorBoundary k h * exp y) / perpetualExponent k h`.
+* `carry k h y`: the cost `exp (drift k h * y) * (k - h * floorBoundary k h * exp y) /
+  perpetualExponent k h`.
 * `Market D k h`: `D` has rate `speed k h ^ 2`, gap `realLogGap k h`, cap
-  `-log (floorBoundary k h)`, coefficient `exp (drift k h * L) / perpetualExponent k h` and cost `carry k h`.
+  `-log (floorBoundary k h)`, coefficient `exp (drift k h * L) / perpetualExponent k h` and cost
+    `carry k h`.
 
 ## Main results
 
@@ -44,6 +46,8 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open MathFin.BlackScholes.AmericanPut.Stopping
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology
@@ -54,7 +58,8 @@ variable {k h : ℝ}
 
 /-- The drift `(k - h - 1) / 2` in canonical coordinates. -/
 def drift (k h : ℝ) := (k-h-1)/2
-/-- The cost `exp (drift k h * y) * (k - h * floorBoundary k h * exp y) / perpetualExponent k h` at level `y`. -/
+/-- The cost `exp (drift k h * y) * (k - h * floorBoundary k h * exp y) / perpetualExponent k h`
+  at level `y`. -/
 def carry (k h y : ℝ) : ℝ :=
   Real.exp (drift k h * y) * (k - h * floorBoundary k h * Real.exp y) / perpetualExponent k h
 
@@ -100,7 +105,8 @@ theorem market_exists (hk : 0 < k) (hh : 0 ≤ h) : ∃ D, Market D k h := by
   obtain ⟨τ,hm,hn,hb,hτ⟩ := inverse_exists hp ha hc hv
   have hi := layer_moment hr hL hm hn hb hp hl (canonical_critical_integrable hk hh)
   refine ⟨⟨_,_,Real.exp (drift k h * L) / perpetualExponent k h,F,carry k h,τ,hr,hL,
-    div_pos (Real.exp_pos _) ((perpetualExponent_pos (h := h) hk)),hp,hl,ha,hc,hv,?_,carry_zero hk h,carry_pos hk hh,
+    div_pos (Real.exp_pos _) ((perpetualExponent_pos (h := h) hk)),hp,hl,ha,hc,hv,?_,carry_zero
+      hk h,carry_pos hk hh,
     hm,hn,hb,hτ,hi⟩,rfl,rfl,rfl,rfl,rfl⟩
   unfold carry
   fun_prop

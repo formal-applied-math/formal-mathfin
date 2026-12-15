@@ -65,62 +65,64 @@ theorem scaled_deriv (a : ℝ) (f : ℝ → ℂ) (i : ℕ) (t : ℝ) :
       iteratedDeriv_const_mul_field,ih,pow_succ]
     ring
 
-private def rescaleJet (a : ℝ) (c : ℂ) :
-    MvPolynomial (Fin m) ℂ →ₐ[ℂ] MvPolynomial (Fin m) ℂ :=
-  aeval (fun i : Fin m => C (c * (a:ℂ)^i.val) * X i)
+private def jetScaleFactor (a : ℝ) (c : ℂ) {m : ℕ} (i : Option (Fin m)) : ℂ :=
+  match i with
+  | none => (a : ℂ)⁻¹
+  | some j => c * (a : ℂ) ^ j.val
 
-private theorem scale_injective (ha : 0 < a) (hc : c ≠ 0) (P : MvPolynomial (Fin m) ℂ) :
+private def rescaleJet (a : ℝ) (c : ℂ) :
+    MvPolynomial (Option (Fin m)) ℂ →ₐ[ℂ] MvPolynomial (Option (Fin m)) ℂ :=
+  aeval (fun i : Option (Fin m) => C (jetScaleFactor a c i) * X i)
+
+private theorem rescaleJet_inv (ha : 0 < a) (hc : c ≠ 0) (P : MvPolynomial (Option (Fin m)) ℂ) :
     rescaleJet a⁻¹ c⁻¹ (rescaleJet a c P) = P := by
   unfold rescaleJet
   rw [comp_aeval_apply]
   refine Eq.trans ?_ (aeval_X_left_apply P)
   congr 2
   funext i
-  rw [map_mul,aeval_X,aeval_C,Complex.ofReal_inv]
-  change C (c * (a:ℂ)^i.val) * (C (c⁻¹ * (a:ℂ)⁻¹^i.val) * X i) = X i
-  have h : (a:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha.ne'
-  rw [← mul_assoc,← map_mul, inv_pow,← mul_inv,
-    mul_inv_cancel₀ (mul_ne_zero hc (pow_ne_zero _ h)), map_one,one_mul]
+  rw [map_mul, aeval_X, aeval_C, ← mul_assoc, ← map_mul]
+  suffices jetScaleFactor a c i * jetScaleFactor a⁻¹ c⁻¹ i = 1 by
+    rw [this, map_one, one_mul]
+  have h : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha.ne'
+  cases i with
+  | none => simp [jetScaleFactor, h]
+  | some j =>
+    simp only [jetScaleFactor, Complex.ofReal_inv, inv_pow, ← mul_inv]
+    exact mul_inv_cancel₀ (mul_ne_zero hc (pow_ne_zero _ h))
 
-private theorem scale_eval {t : ℝ} (he : g =ᶠ[𝓝 t] (fun x => c*f (a*x)))
-    (P : MvPolynomial (Fin m) ℂ) :
-    eval (fun i : Fin m => iteratedDeriv i.val f (a*t)) (rescaleJet a c P) =
-    eval (fun i : Fin m => iteratedDeriv i.val g t) P := by
-  rw [← aeval_eq_eval,← aeval_eq_eval,rescaleJet,comp_aeval_apply]
+private theorem scale_eval (ha : 0 < a) {t : ℝ}
+    (he : g =ᶠ[𝓝 t] (fun x => c * f (a * x))) (P : MvPolynomial (Option (Fin m)) ℂ) :
+    eval (differentialJet f (a * t)) (rescaleJet a c P) = eval (differentialJet g t) P := by
+  rw [← aeval_eq_eval, ← aeval_eq_eval, rescaleJet, comp_aeval_apply]
   congr 2
   funext i
-  rw [map_mul,aeval_X,aeval_C,he.iteratedDeriv_eq,iteratedDeriv_const_mul_field,scaled_deriv]
-  exact mul_assoc _ _ _
+  rw [map_mul, aeval_X, aeval_C]
+  cases i with
+  | none =>
+    simp [jetScaleFactor, differentialJet, Complex.ofReal_mul,
+      Complex.ofReal_ne_zero.mpr ha.ne']
+  | some j =>
+    simp only [jetScaleFactor, differentialJet, Option.elim_some, he.iteratedDeriv_eq,
+      iteratedDeriv_const_mul_field, scaled_deriv, mul_assoc]
 
-/-- If `f` is locally hypertranscendental, `a > 0`, `c ≠ 0` and `g t = c f (a t)` for `t > 0`,
-then `g` is locally hypertranscendental. -/
+/-- Positive time rescaling and nonzero output scaling preserve local hypertranscendence. -/
 theorem LocallyHypertranscendental.scale (hf : LocallyHypertranscendental f)
-    (ha : 0 < a) (hc : c ≠ 0) (he : ∀ t, 0 < t → g t = c*f (a*t)) :
+    (ha : 0 < a) (hc : c ≠ 0) (he : ∀ t, 0 < t → g t = c * f (a * t)) :
     LocallyHypertranscendental g := by
-  intro m d Q hQ l b hl hb hz
-  let P (j : ℕ) := C ((a:ℂ)⁻¹ ^ j) * rescaleJet a c (Q j)
-  have hP : ∃ j ≤ d, P j ≠ 0 := by
-    obtain ⟨j,hj,hne⟩ := hQ
-    refine ⟨j,hj,mul_ne_zero (C_ne_zero.mpr (pow_ne_zero _
-      (inv_ne_zero (Complex.ofReal_ne_zero.mpr ha.ne')))) ?_⟩
+  intro m Q hQ l b hl hb hz
+  have hP : rescaleJet a c Q ≠ 0 := by
     intro he'
-    apply hne
-    rw [← scale_injective ha hc (Q j),he',map_zero]
-  apply hf P hP (mul_nonneg ha.le hl) (mul_lt_mul_of_pos_left hb ha)
+    apply hQ
+    rw [← rescaleJet_inv ha hc Q, he', map_zero]
+  apply hf (rescaleJet a c Q) hP (mul_nonneg ha.le hl) (mul_lt_mul_of_pos_left hb ha)
   intro u hu
-  obtain ⟨t,ht,rfl⟩ : ∃ t ∈ Ioo l b, a*t = u :=
-    ⟨u/a, ⟨(lt_div_iff₀ ha).mpr (by linarith [hu.1]),
-      (div_lt_iff₀ ha).mpr (by linarith [hu.2])⟩,mul_div_cancel₀ _ ha.ne'⟩
-  have hloc : g =ᶠ[𝓝 t] (fun x => c*f (a*x)) := by
+  obtain ⟨t, ht, rfl⟩ : ∃ t ∈ Ioo l b, a * t = u :=
+    ⟨u / a, ⟨(lt_div_iff₀ ha).mpr (by linarith [hu.1]),
+      (div_lt_iff₀ ha).mpr (by linarith [hu.2])⟩, mul_div_cancel₀ _ ha.ne'⟩
+  have hloc : g =ᶠ[𝓝 t] (fun x => c * f (a * x)) := by
     filter_upwards [lt_mem_nhds (hl.trans_lt ht.1)] with x hx using he x hx
-  apply Eq.trans _ (hz t ht)
-  rw [odeValue_apply,odeValue_apply]
-  apply Finset.sum_congr rfl
-  intro i _
-  dsimp only [P]
-  rw [Complex.ofReal_mul,mul_pow,map_mul,eval_C,scale_eval hloc,inv_pow]
-  have hi := pow_ne_zero i (Complex.ofReal_ne_zero.mpr ha.ne')
-  rw [← mul_assoc,mul_right_comm ((a:ℂ)^i),mul_inv_cancel₀ hi,one_mul]
+  exact (scale_eval ha hloc Q).trans (hz t ht)
 
 open Stopping Boundary Geometry
 
@@ -187,40 +189,41 @@ private theorem real_jet (i : ℕ) (v : ℝ → ℝ) (t : ℝ) :
       rw [deriv_zero_of_not_differentiableAt hn,deriv_zero_of_not_differentiableAt hh,
         Complex.ofReal_zero]
 
-/-- If `f` is locally hypertranscendental and analytic on `(0, ∞)`, a differential polynomial
-`odeValue d f Q` with some `Q j ≠ 0`, `j ≤ d`, has finitely many zeros on each compact
-`S ⊆ (0, ∞)`. -/
+/-- A differential polynomial of an analytic, locally hypertranscendental function
+has finitely many zeros on each compact subset of positive times. -/
 theorem LocallyHypertranscendental.finite_on_compact
     (hf : LocallyHypertranscendental f) (ha : AnalyticOnNhd ℝ f (Ioi 0))
-    (Q : ℕ → MvPolynomial (Fin m) ℂ) (hn : ∃ j ≤ d, Q j ≠ 0)
+    (P : MvPolynomial (Option (Fin m)) ℂ) (hn : P ≠ 0)
     {S : Set ℝ} (hs : IsCompact S) (hS : S ⊆ Ioi 0) :
-    {t ∈ S | odeValue d f Q t = 0}.Finite := by
-  rcases (analytic_odeValue ha d Q).eqOn_zero_or_eventually_ne_zero_of_preconnected
-    isPreconnected_Ioi with h|h
-  · exact (hf Q hn (le_refl 0) zero_lt_one (fun _ ht => h ht.1)).elim
-  · have hu : {x | odeValue d f Q x ≠ 0} ∈ codiscreteWithin S :=
+    {t ∈ S | eval (differentialJet f t) P = 0}.Finite := by
+  let Q := optionEquivLeft ℂ (Fin m) P
+  have hanalytic : AnalyticOnNhd ℝ (fun t => eval (differentialJet f t) P) (Ioi 0) := by
+    have heq := funext (fun t => eval_differentialJet f t P)
+    rw [heq]
+    exact analytic_odeValue ha Q.natDegree Q.coeff
+  rcases hanalytic.eqOn_zero_or_eventually_ne_zero_of_preconnected isPreconnected_Ioi with h | h
+  · exact (hf P hn (le_refl 0) zero_lt_one (fun _ ht => h ht.1)).elim
+  · have hu : {x | eval (differentialJet f x) P ≠ 0} ∈ codiscreteWithin S :=
       Filter.codiscreteWithin_mono hS h
     exact (hs.finite_sdiff_of_mem_codiscreteWithin hu).subset fun _ hx =>
-      ⟨hx.1,fun hn => hn hx.2⟩
+      ⟨hx.1, fun hne => hne hx.2⟩
 
-/-- A direct statement with real derivatives of the exercise boundary. For `v = log (B / K)` or
-`v = B`, and complex polynomials `Q j` in the first `m` derivatives of `v`, some `Q j ≠ 0` with
-`j ≤ d`, the function `τ ↦ ∑_{j ≤ d} τ ^ j Q j (v τ, v' τ, …)` has finitely many zeros
-on each compact `S ⊆ (0, ∞)`. -/
-theorem physical_finite_zeros {K r q σ : ℝ}
+/-- The finite-zero theorem for the physical boundary and its logarithm. -/
+theorem physical_finite_zeros {K r q σ : ℝ} {n : ℕ}
     (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q) (hσ : 0 < σ)
-    (Q : ℕ → MvPolynomial (Fin m) ℂ) (hn : ∃ j ≤ d, Q j ≠ 0)
+    (P : MvPolynomial (Option (Fin (n + 1))) ℂ) (hP : P ≠ 0)
     {S : Set ℝ} (hs : IsCompact S) (hS : S ⊆ Ioi 0)
     (v : ℝ → ℝ) (hv : v = physicalLog K r q σ ∨ v = physicalStock K r q σ) :
-    {τ ∈ S | (∑ j ∈ Finset.range (d+1), (τ:ℂ)^j *
-      eval (fun i : Fin m => Complex.ofReal (iteratedDeriv i.val v τ)) (Q j)) = 0}.Finite := by
+    {τ ∈ S | eval (derivativeJet n v τ) P = 0}.Finite := by
   have hp := physical_hypertranscendence hK hr hq hσ
   have ha := physical_analytic hK hr hq hσ
-  have hf : {τ ∈ S | odeValue d (fun x => (v x:ℂ)) Q τ = 0}.Finite := by
-    rcases hv with rfl|rfl
-    · exact LocallyHypertranscendental.finite_on_compact hp.1 ha.1 Q hn hs hS
-    · exact LocallyHypertranscendental.finite_on_compact hp.2 ha.2 Q hn hs hS
-  simpa only [odeValue_apply,real_jet] using hf
-
+  have hf : {τ ∈ S | eval (differentialJet (fun x => (v x : ℂ)) τ) P = 0}.Finite := by
+    rcases hv with rfl | rfl
+    · exact hp.1.finite_on_compact ha.1 P hP hs hS
+    · exact hp.2.finite_on_compact ha.2 P hP hs hS
+  have heq (τ : ℝ) : differentialJet (fun x => (v x : ℂ)) τ = derivativeJet n v τ := by
+    funext i
+    cases i <;> simp [differentialJet, derivativeJet, real_jet]
+  simpa only [heq] using hf
 end
 end MathFin.BlackScholes.AmericanPut.Hyper

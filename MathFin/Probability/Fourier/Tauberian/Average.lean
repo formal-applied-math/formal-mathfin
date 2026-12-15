@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Subtract
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Test
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Weight
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Smooth
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Squeeze
+public import MathFin.Probability.Fourier.Tauberian.Subtract
+public import MathFin.Probability.Fourier.Tauberian.Test
+public import MathFin.Probability.Fourier.Tauberian.Weight
+public import MathFin.Probability.Fourier.Tauberian.Smooth
+public import MathFin.Probability.Fourier.Tauberian.Squeeze
 
 /-!
 # Recovery of the leading coefficient from local averages

@@ -62,7 +62,8 @@ transform of the `qKernel` of the log gap equals `source (principalRate k h z) /
 structure MasterIdentity (k h : ℝ) (source : ℂ → ℂ) : Prop where
   entire : AnalyticOnNhd ℂ source univ
   identity : ∀ z : ℂ, z.re < 0 →
-    rateTransform 0 (fun t => qKernel (negativeRootMagnitude k h) (principalRate k h z) (logGap k h t)) z =
+    rateTransform 0 (fun t => qKernel (negativeRootMagnitude k h) (principalRate k h z) (logGap k
+      h t)) z =
       source (principalRate k h z) / z
 
 /-- A connected region carrying one choice of the continued power transforms

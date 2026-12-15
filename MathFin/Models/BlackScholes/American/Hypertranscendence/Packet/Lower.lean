@@ -98,7 +98,8 @@ theorem lower_center {k h : ℝ} (hk : 0 < k) {n : ℕ} (hn : 2 ≤ n) :
       Complex.ofReal_mul,canonicalRoot]
     ring
 
-/-- The right-hand side `balanceEntire k h r / z - remainderTransform k h (negativeRootMagnitude k h) n r z`,
+/-- The right-hand side `balanceEntire k h r / z - remainderTransform k h (negativeRootMagnitude
+  k h) n r z`,
 with `r = lowerRate k h z`, of the transform identity on the `n`-th band. -/
 def rhs (k h : ℝ) (n : ℕ) (z : ℂ) : ℂ :=
   balanceEntire k h (lowerRate k h z) / z -

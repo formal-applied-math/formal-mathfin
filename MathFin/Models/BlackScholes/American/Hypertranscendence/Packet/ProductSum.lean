@@ -41,6 +41,8 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open scoped Convolution
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet.Product
 open Filter Set MeasureTheory PowerSeries CauchyWindow
 open scoped Topology ContDiff
@@ -93,7 +95,8 @@ private theorem split_integral {ι : Type*} (S : Finset ι) {m : ι → ℝ → 
     (hw : Continuous w) (hv : Continuous v) (hm : ∀ i ∈ S, Test univ (m i))
     {x : ℝ} (hs : ∀ t, w t ≠ 0 → v (x-t) ≠ 0 →
       (∑ i ∈ S, m i t) = 1 ∧ (∑ i ∈ S, m i (x-t)) = 1) :
-    conv w v x = ∑ ij ∈ S ×ˢ S, conv (m ij.1 * w) (m ij.2 * v) x := by
+    (w ⋆[ContinuousLinearMap.mul ℂ ℂ] v) x = ∑ ij ∈ S ×ˢ S, ((m ij.1 * w)
+      ⋆[ContinuousLinearMap.mul ℂ ℂ] (m ij.2 * v)) x := by
   let f (ij : ι × ι) (t : ℝ) := (m ij.1 * w) t * (m ij.2 * v) (x-t)
   have hi : ∀ ij ∈ S ×ˢ S, Integrable (f ij) := by
     intro ij hij
@@ -119,17 +122,18 @@ private theorem split_wave {ι : Type*} (S : Finset ι) {m : ι → ℝ → ℂ}
     (hc : Test univ χ)
     (hs : ∀ x, χ x ≠ 0 → ∀ t, w t ≠ 0 → v (x-t) ≠ 0 →
       (∑ i ∈ S, m i t) = 1 ∧ (∑ i ∈ S, m i (x-t)) = 1) (y : ℝ) :
-    wave (conv w v) χ y =
-      ∑ ij ∈ S ×ˢ S, wave (conv (m ij.1 * w) (m ij.2 * v)) χ y := by
-  let f (ij : ι × ι) (x : ℝ) := phase y x * χ x * conv (m ij.1 * w) (m ij.2 * v) x
+    wave ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) χ y =
+      ∑ ij ∈ S ×ˢ S, wave (((m ij.1 * w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (m ij.2 * v))) χ y := by
+  let f (ij : ι × ι) (x : ℝ) := phase y x * χ x * ((m ij.1 * w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (m
+    ij.2 * v)) x
   have hi : ∀ ij ∈ S ×ˢ S, Integrable (f ij) := by
     intro ij hij
     obtain ⟨h₁,h₂⟩ := Finset.mem_product.mp hij
-    have hconv : Continuous (conv (m ij.1 * w) (m ij.2 * v)) :=
+    have hconv : Continuous (((m ij.1 * w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (m ij.2 * v))) :=
       (hm _ h₂).compact.mul_right.continuous_convolution_right
         (ContinuousLinearMap.mul ℂ ℂ) (μ := volume)
         ((hm _ h₁).smooth.continuous.mul hw).locallyIntegrable ((hm _ h₂).smooth.continuous.mul hv)
-    have hphase : Continuous (phase y) := by unfold phase; fun_prop
+    have hphase : Continuous (phase y) := by simp_rw [phase_eq_exp]; fun_prop
     have hcont : Continuous (f ij) := (hphase.mul hc.smooth.continuous).mul hconv
     exact hcont.integrable_of_hasCompactSupport hc.compact.mul_left.mul_right
   change _ = ∑ ij ∈ S ×ˢ S, ∫ x, f ij x
@@ -146,8 +150,9 @@ theorem collect_limits (C : Cuts ρ δ N α β) (hw : Continuous w) (hv : Contin
     (hc : Test univ χ) (hs : ∀ x, χ x ≠ 0 → x ≤ (N+2)*ρ-δ)
     {c : (ℕ × Bool) × (ℕ × Bool) → ℂ}
     (h : ∀ ij ∈ tiles N ×ˢ tiles N,
-      limit p u (conv (tile α β ij.1 * w) (tile α β ij.2 * v)) χ (c ij)) :
-    limit p u (conv w v) χ (∑ ij ∈ tiles N ×ˢ tiles N, c ij) := by
+      limit p u (((tile α β ij.1 * w) ⋆[ContinuousLinearMap.mul ℂ ℂ] (tile α β ij.2 * v))) χ (c
+        ij)) :
+    limit p u ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) χ (∑ ij ∈ tiles N ×ˢ tiles N, c ij) := by
   have hsplit (x : ℝ) (hx : χ x ≠ 0) (t : ℝ) (ht : w t ≠ 0) (ht' : v (x-t) ≠ 0) :
       (∑ i ∈ tiles N, tile α β i t) = 1 ∧ (∑ i ∈ tiles N, tile α β i (x-t)) = 1 := by
     have ht₁ := le_of_not_gt (fun h => ht (hw0 _ h))

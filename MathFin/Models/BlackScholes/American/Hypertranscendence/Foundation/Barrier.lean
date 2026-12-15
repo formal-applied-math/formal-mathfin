@@ -40,6 +40,8 @@ MSC 35K10, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open MathFin.BlackScholes.AmericanPut.Stopping
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper
 open Filter Stopping Boundary Set Asymptotics
 open scoped ContDiff Topology
@@ -139,8 +141,11 @@ theorem log_gap_bound (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
   have hx : d ≤ x := Real.log_le_log hs hf
   have hx' : x ≤ 0 :=
     Real.exp_le_one_iff.mp (hex.le.trans (canonicalStockBoundary_lt_one hk.le ht).le)
-  have ha : a ≤ perpetualExponent k h := le_add_of_nonneg_left (speed_pos hk h).le
-  have hl := mode_lower hk ((perpetualExponent_pos (h := h) hk)) (hx.trans hx') ha ((perpetualExponent_quadratic (h := h) hk.le))
+  have ha : a ≤ perpetualExponent k h := by
+    rw [perpetualExponent_eq_speed_add]
+    exact le_add_of_nonneg_left (speed_pos hk h).le
+  have hl := mode_lower hk (perpetualExponent_pos (h := h) hk) (hx.trans hx') ha
+    (perpetualExponent_quadratic (h := h) hk.le)
     (by unfold a; ring) (speed_sq hk h) hx ht
   have hc := (canonicalPrice_contact_iff hk.le x ht).mpr hex.le
   rw [putPayoff, max_eq_left (sub_nonneg.mpr (Real.exp_le_one_iff.mpr hx'))] at hc

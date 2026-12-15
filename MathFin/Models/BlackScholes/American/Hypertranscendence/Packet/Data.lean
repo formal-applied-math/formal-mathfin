@@ -6,6 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Probability.Fourier.TwoSidedLaplace
+public import Mathlib.Analysis.Convolution
 public import MathFin.Probability.Fourier.WindowLimit
 public import MathFin.Probability.Fourier.CauchyWindow.Basic
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Window
@@ -27,7 +28,7 @@ tail as its Laplace transform. Testing `w` against smooth compactly supported fu
 * `order n`: `3 n / 2`.
 * `Modes ρ A w a N`: the coefficients at `n ρ`, `1 ≤ n ≤ N`, are `A ^ n * coeff n a`, and tests
   in the gaps are rapidly decreasing.
-* `conv`, `tilt`, `twoSidedLaplace`, `freq`: convolution, exponential tilt, Laplace transform, and
+* `tilt`, `freq`: exponential tilt and
   multiplication by `-x`.
 * `Spectrum T ρ w`, `Rep T ρ f w`: a continuous density vanishing below `ρ` with integrable tilts
   beyond `T`, representing `f` on a tail.
@@ -45,6 +46,8 @@ MSC 44A10, MSC 91G20, JEL G13
 -/
 
 @[expose] public section
+
+open scoped Convolution
 
 namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory PowerSeries CauchyWindow
@@ -82,9 +85,6 @@ structure Modes (ρ : ℝ) (A : ℂ) (w : ℝ → ℂ) (a : PowerSeries ℂ) (N 
     limit (order n) (n*ρ) w χ (A^n * coeff n a * χ (n*ρ))
   away : ∀ n : ℕ, 0 < n → n ≤ N → ∀ χ, Test (gap ρ n) χ → rapid w χ
 
-/-- The convolution `x ↦ ∫ s, w s * v (x - s)`. -/
-def conv (w v : ℝ → ℂ) (x : ℝ) := ∫ s, w s * v (x-s)
-
 /-- The exponential tilt `x ↦ exp (-t x) * w x`. -/
 def tilt (t : ℝ) (w : ℝ → ℂ) (x : ℝ) := Complex.exp (-(t:ℂ)*x) * w x
 
@@ -105,7 +105,7 @@ def freq (w : ℝ → ℂ) (x : ℝ) : ℂ := -(x:ℂ) * w x
 def convolutionPower (w : ℝ → ℂ) : ℕ → (ℝ → ℂ)
   | 0 => 0
   | 1 => w
-  | m+2 => conv (convolutionPower w (m+1)) w
+  | m+2 => ((convolutionPower w (m+1)) ⋆[ContinuousLinearMap.mul ℂ ℂ] w)
 
 end
 end MathFin.BlackScholes.AmericanPut.Hyper.Packet

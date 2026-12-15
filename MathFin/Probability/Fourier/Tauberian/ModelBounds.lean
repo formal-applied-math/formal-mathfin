@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Data
+public import MathFin.Probability.Fourier.Tauberian.Data
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!

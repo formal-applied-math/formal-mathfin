@@ -45,6 +45,8 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open scoped Convolution
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory PowerSeries CauchyWindow
 open scoped Topology ContDiff FourierTransform
@@ -52,7 +54,8 @@ noncomputable section
 
 variable {k h T : ℝ} {n : ℕ} {w : ℝ → ℂ} {A : ℂ} {a : PowerSeries ℂ}
 
-/-- The recurrence weight `q (negativeRootMagnitude k h) (lowerRate k h z) m` of the `m`-th power term. -/
+/-- The recurrence weight `q (negativeRootMagnitude k h) (lowerRate k h z) m` of the `m`-th power
+  term. -/
 def mult (k h : ℝ) (m : ℕ) (z : ℂ) := q (negativeRootMagnitude k h) (lowerRate k h z) m
 
 /-- The test `χ` multiplied by the weight `mult k h m`. -/
@@ -110,7 +113,8 @@ theorem Modes.raise {ρ : ℝ} (hρ : 0<ρ) (hw : Spectrum T ρ w)
     have hz : coeff 0 (a^m) = 0 := by
       rw [coeff_zero_eq_constantCoeff] at ha ⊢
       rw [map_pow, ha, zero_pow (by omega : m ≠ 0)]
-    rw [pow_succ,show convolutionPower w (m+1) = conv (convolutionPower w m) w by
+    rw [pow_succ,show convolutionPower w (m+1) = ((convolutionPower w m)
+      ⋆[ContinuousLinearMap.mul ℂ ℂ] w) by
       cases m with
       | zero => omega
       | succ => rfl]

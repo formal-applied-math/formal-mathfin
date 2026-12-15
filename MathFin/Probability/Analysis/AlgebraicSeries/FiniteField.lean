@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Jets
+public import MathFin.Probability.Analysis.AlgebraicSeries.EulerJet
 public import Mathlib.Algebra.Algebra.Rat
 public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.Algebra.MvPolynomial.Degrees

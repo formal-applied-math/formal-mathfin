@@ -131,7 +131,7 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
-## 2026-12-14 — corpus 1146, modules 1305 — American put hypertranscendence integration
+## 2026-12-14 — corpus 1146, modules 1307 — American put hypertranscendence integration
 
 Three read-only reviewers traced Robert Martin's proof to the existing Brownian stopping
 boundary and to the pinned source note. The integration retains the original commits and
@@ -148,8 +148,9 @@ distinguishes the four-parameter boundary theorem from the expiry-continuous cla
 
 1. Consolidate the stationary cap and terminal barrier comparisons. [done: StationaryPutCap.lean and Hopf.lean]
 2. Assemble the existing classical solution at the actual canonical price. [done: DividendSolution.lean]
-3. Finish the transform and differential-polynomial unification and evaluate the standalone
-   candidates with their own theorem scopes. [#796]
+3. Use the library's Fourier characters and convolution, and put the time variable in the
+   same polynomial encoding from the local predicate to the headline. [done: Fourier, Transfer.lean]
+4. Evaluate the standalone candidates with their own theorem scopes. [#796]
 
 
 ## 2026-12-13 — corpus 1114, modules 1250 — the American put boundary is analytic and hypertranscendental

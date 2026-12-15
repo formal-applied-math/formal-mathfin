@@ -52,10 +52,16 @@ noncomputable section
 def K : ℂ := 2 * Real.pi * I
 
 /-- The Fourier character `exp (2 π i x y)`. -/
-def phase (y x : ℝ) := Complex.exp (K * x * y)
+def phase (y x : ℝ) : ℂ := Real.fourierChar (x * y)
+
+theorem phase_eq_exp (y x : ℝ) : phase y x = Complex.exp (K * x * y) := by
+  rw [phase, Real.fourierChar_apply, K]
+  congr 1
+  push_cast
+  ring
 
 @[simp] theorem phase_norm (y x : ℝ) : ‖phase y x‖ = 1 := by
-  rw [phase, Complex.norm_exp]
+  rw [phase_eq_exp, Complex.norm_exp]
   simp [K,Complex.mul_re,Complex.mul_im]
 
 theorem phase_cont : Continuous (fun p : ℝ × ℝ => phase p.1 p.2) := by
@@ -68,7 +74,7 @@ private theorem test_fourier (χ : SchwartzMap ℝ ℂ) (s : ℝ) :
   rw [Real.fourier_real_eq_integral_exp_smul]
   apply integral_congr_ae
   filter_upwards with x
-  rw [phase,K,smul_eq_mul]
+  rw [phase_eq_exp, K, smul_eq_mul]
   push_cast
   ring_nf
 
@@ -80,7 +86,7 @@ theorem test_inverse (χ : SchwartzMap ℝ ℂ) (a : ℝ) :
   refine Eq.trans ?_ he
   apply integral_congr_ae
   filter_upwards with s
-  rw [phase, K, smul_eq_mul]
+  rw [phase_eq_exp, K, smul_eq_mul]
   change _ = _ * (𝓕 χ) s
   push_cast
   ring_nf
@@ -109,7 +115,7 @@ private theorem damp_int {e : ℝ} (he : 0 < e) (y : ℝ) :
 private theorem cexp_split (e a x y s : ℝ) :
     Complex.exp (K * denom e a x * (s+y : ℝ)) =
       (damp e y s : ℂ) * phase (s+y) a * phase (-(s+y)) x := by
-  rw [phase,phase,damp,Complex.ofReal_exp,← Complex.exp_add,← Complex.exp_add]
+  rw [phase_eq_exp,phase_eq_exp,damp,Complex.ofReal_exp,← Complex.exp_add,← Complex.exp_add]
   congr 1
   unfold K denom
   push_cast
@@ -130,7 +136,7 @@ private theorem atom_resolvent {e : ℝ} (he : 0 < e) (a x y : ℝ) :
 
 theorem phase_add (s y a : ℝ) :
     phase (s+y) a = phase s a * phase y a := by
-  simp only [phase,Complex.ofReal_add,mul_add,Complex.exp_add]
+  simp only [phase_eq_exp, Complex.ofReal_add, mul_add, Complex.exp_add]
 
 theorem damp_le {e y s : ℝ} (he : 0 ≤ e) (hs : -y < s) :
     damp e y s ≤ 1 := by
@@ -148,7 +154,7 @@ theorem atom_test (χ : SchwartzMap ℝ ℂ) {e : ℝ} (he : 0 < e) (y a : ℝ) 
   have hi : Integrable (Function.uncurry H) (volume.prod (volume.restrict (Ioi (-y)))) := by
     apply (χ.integrable.norm.mul_prod (damp_int he y)).mono'
     · exact (show Continuous (Function.uncurry H) by
-        unfold H Function.uncurry phase denom; fun_prop).aestronglyMeasurable
+        simp only [H, Function.uncurry, phase_eq_exp, denom]; fun_prop).aestronglyMeasurable
     · filter_upwards with p
       simp only [Function.uncurry,H,cexp_split,norm_mul,phase_norm,one_mul,mul_one,
         Complex.norm_real, Real.norm_of_nonneg (show 0 ≤ damp e y p.2 from (Real.exp_pos _).le)]

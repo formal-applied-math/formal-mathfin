@@ -98,7 +98,8 @@ private theorem rhs_slide (hk:0<k) (hh:0≤h) (hn:2≤n)
     (balanceEntire_analytic k h _ (mem_univ _)).comp hr
   have he : sample e x ≠ 0 := fun h0 => ((sq_nonneg _).trans_lt hlo).ne'
     (by simpa using congrArg Complex.re h0)
-  exact (hs.div analyticAt_id he).sub (canonical_remainder_analytic hk hh (negativeRootMagnitude k h) n
+  exact (hs.div analyticAt_id he).sub (canonical_remainder_analytic hk hh (negativeRootMagnitude
+    k h) n
     analyticAt_id hr (by simpa using hhi))
 
 theorem rhs_wave (hk:0<k) (hh:0≤h) (hn:2≤n)
@@ -126,7 +127,7 @@ theorem moment_int (hk:0<k) (hh:0≤h) (hn:2≤n)
     {e:ℝ} (he:0<e) (y:ℝ) (m:ℕ) :
     Integrable (fun x:ℝ => phase y x * χ x * moment k h D w m (sample e x)) := by
   have hρ := pow_pos (speed_pos hk h) 2
-  have hphase : Continuous (phase y) := by unfold phase; fun_prop
+  have hphase : Continuous (phase y) := by simp_rw [phase_eq_exp]; fun_prop
   have hs : Continuous (sample e) := by unfold sample; fun_prop
   have ht : Continuous (fun x:ℝ => phase y x * χ x * moment k h D w m (sample e x)) := by
     apply continuous_iff_continuousAt.mpr

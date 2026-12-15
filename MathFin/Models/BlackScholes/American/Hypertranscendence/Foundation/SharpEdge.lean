@@ -34,6 +34,8 @@ MSC 35R35, MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open MathFin.BlackScholes.AmericanPut.Stopping
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper
 open Geometry Stopping Filter
 open scoped Topology

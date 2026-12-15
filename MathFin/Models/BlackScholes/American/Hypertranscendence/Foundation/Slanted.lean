@@ -37,7 +37,7 @@ MSC 35K10, MSC 35R35, MSC 91G20
 
 namespace MathFin.BlackScholes.AmericanPut.Hyper
 
-open Set MathFin.BlackScholes.AmericanPut.Boundary
+open Set
 
 /-- A positive solution of `U_t = U_xx + D U_x` on `x > d`, nonnegative at the terminal left
 endpoint `(d, T)`, dominates a positive linear function `c y` on `[d, d + 1]` at time `T`. -/

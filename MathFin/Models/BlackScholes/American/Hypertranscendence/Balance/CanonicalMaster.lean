@@ -32,6 +32,8 @@ MSC 35R35, MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open MathFin.BlackScholes.AmericanPut.Stopping
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper
 open Set Filter MeasureTheory Stopping
 open scoped Topology ComplexOrder
@@ -69,7 +71,8 @@ private theorem balance_source_real (hk : 0 < k) (hl : 1 < l) :
 
 private theorem balance_rate_real (hk : 0 < k) (hh : 0 ≤ h)
     (hl : 1 < l) (ha : a < 0) (haz : balanceRate k h l = -a) :
-    rateTransform 0 (fun t => qKernel (negativeRootMagnitude k h) ((l:ℂ)-negativeRootMagnitude k h) (logGap k h t)) a =
+    rateTransform 0 (fun t => qKernel (negativeRootMagnitude k h) ((l:ℂ)-negativeRootMagnitude k
+      h) (logGap k h t)) a =
       balanceEntire k h ((l:ℂ)-negativeRootMagnitude k h) / a := by
   let d := Real.log (floorBoundary k h)
   let A := Real.exp (l*d) / perpetualExponent k h
@@ -80,7 +83,8 @@ private theorem balance_rate_real (hk : 0 < k) (hh : 0 ≤ h)
   have he : (∫ t in Ioi (0:ℝ), f t) = 1/(l*(l-1)) := by
     simpa only [f,haz,neg_neg] using canonical_spatial_balance hk hh l hl hs
   have hkernel (t : ℝ) :
-      rateKernel (fun u => qKernel (negativeRootMagnitude k h) ((l:ℂ)-negativeRootMagnitude k h) (logGap k h u)) a t =
+      rateKernel (fun u => qKernel (negativeRootMagnitude k h) ((l:ℂ)-negativeRootMagnitude k h)
+        (logGap k h u)) a t =
         ((A * (Real.exp (a*t) * balanceSource k h l d - f t) : ℝ) : ℂ) := by
     unfold rateKernel logGap maturityLogBoundary f A d
     dsimp only

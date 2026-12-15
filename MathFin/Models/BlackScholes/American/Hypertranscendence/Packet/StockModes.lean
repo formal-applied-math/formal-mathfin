@@ -47,7 +47,7 @@ private theorem stockDensity_wave (hρ : 0 < ρ) (hw : Spectrum T ρ w)
       ∑ m ∈ Finset.Icc 1 n, s * (m.factorial : ℂ)⁻¹ * wave (convolutionPower w m) χ y := by
   let F (m : ℕ) (x : ℝ) := phase y x * χ x * convolutionPower w m x
   have hi (m : ℕ) : Integrable (F m) := by
-    have hp : Continuous (phase y) := by unfold phase; fun_prop
+    have hp : Continuous (phase y) := by simp_rw [phase_eq_exp]; fun_prop
     have hf : Continuous (F m) :=
       (hp.mul hc.smooth.continuous).mul (hw.stockPower hρ m).cont
     exact hf.integrable_of_hasCompactSupport hc.compact.mul_left.mul_right

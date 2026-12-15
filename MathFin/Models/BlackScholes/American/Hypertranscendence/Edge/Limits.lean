@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Average
+public import MathFin.Probability.Fourier.Tauberian.Average
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Put
 public import MathFin.Models.BlackScholes.American.LateMaturity.MixedTail
 

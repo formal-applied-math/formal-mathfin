@@ -76,8 +76,9 @@ theorem amp_bound (hg : Integrable g μ) (u : ℝ) :
 omit [SFinite μ] in
 theorem amp_cont (hg : Integrable g μ) : Continuous (amp μ g) := by
   apply continuous_of_dominated (F := fun u a => phase u a * g a) _ _ hg.norm
-  · exact Eventually.of_forall fun a => by unfold phase; fun_prop
-  · exact fun u => (show Continuous (phase u) by unfold phase; fun_prop).aestronglyMeasurable.mul
+  · exact Eventually.of_forall fun a => by simp_rw [phase_eq_exp]; fun_prop
+  · exact fun u => (show Continuous (phase u) by simp_rw [phase_eq_exp];
+    fun_prop).aestronglyMeasurable.mul
       hg.aestronglyMeasurable
   · exact fun u => Eventually.of_forall fun a => by simp
 
@@ -89,7 +90,7 @@ theorem first_swap (χ : SchwartzMap ℝ ℂ) (hm : Measurable g) (hg : Integrab
     apply (χ.integrable.norm.mul_prod (hg.norm.div_const e)).mono'
     · have hχ := χ.continuous.measurable
       exact (show Measurable (Function.uncurry H) by
-        unfold Function.uncurry H phase denom
+        simp only [Function.uncurry, H, phase_eq_exp, denom]
         fun_prop).aestronglyMeasurable
     · filter_upwards with p
       simp only [Function.uncurry,H,norm_mul,phase_norm,one_mul,norm_div]

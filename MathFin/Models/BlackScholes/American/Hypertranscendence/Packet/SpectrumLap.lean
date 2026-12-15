@@ -84,7 +84,8 @@ private theorem kernel_bound (w : ℝ → ℂ) {a b δ : ℝ} (hδ : 0 < δ)
   exact le_of_eq (by ring)
 
 private theorem kernel_derivative (hw : Spectrum T ρ w) (hz : T < z.re) :
-    Integrable (kernel (freq w) z) ∧ HasDerivAt (twoSidedLaplace w) (twoSidedLaplace (freq w) z) z := by
+    Integrable (kernel (freq w) z) ∧ HasDerivAt (twoSidedLaplace w) (twoSidedLaplace (freq w) z)
+      z := by
   let δ := (z.re - T) / 4
   let a := z.re - 2*δ
   let b := z.re + 2*δ

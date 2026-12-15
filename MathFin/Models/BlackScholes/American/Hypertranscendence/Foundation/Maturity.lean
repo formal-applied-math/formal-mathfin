@@ -20,7 +20,8 @@ of its contact point.
 
 ## Main definitions
 
-* `speed`, `perpetualExponent`, `negativeRootMagnitude`: `√((k - h - 1) ^ 2 + 4 k) / 2` and `speed ± (k - h - 1) / 2`.
+* `speed`, `perpetualExponent`, `negativeRootMagnitude`: `√((k - h - 1) ^ 2 + 4 k) / 2` and
+  `speed ± (k - h - 1) / 2`.
 * `floorBoundary k h`: `perpetualExponent k h / (1 + perpetualExponent k h)`.
 * `maturityLogBoundary`, `maturityStockBoundary`: the canonical log and stock exercise boundaries,
   as complex functions of the maturity.
@@ -47,6 +48,8 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open MathFin.BlackScholes.AmericanPut.Stopping
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper
 open Stopping Boundary Filter Asymptotics
 noncomputable section
@@ -56,6 +59,11 @@ def speed (k h : ℝ) := (perpetualExponent k h - negativeRoot (h + 1 - k) k) / 
 
 /-- The magnitude of the lower root of the stationary equation. -/
 def negativeRootMagnitude (k h : ℝ) := -negativeRoot (h + 1 - k) k
+
+theorem perpetualExponent_eq_speed_add (k h : ℝ) :
+    perpetualExponent k h = speed k h + (k - h - 1) / 2 := by
+  unfold speed perpetualExponent positiveRoot negativeRoot
+  ring
 
 theorem negativeRootMagnitude_eq_speed_sub (k h : ℝ) :
     negativeRootMagnitude k h = speed k h - (k - h - 1) / 2 := by
@@ -68,7 +76,8 @@ theorem speed_eq_sqrt (k h : ℝ) :
   rw [show h + 1 - k = -(k - h - 1) from by ring, neg_sq]
   ring
 
-/-- The perpetual exercise level `perpetualExponent k h / (1 + perpetualExponent k h)`, a floor for the stock exercise
+/-- The perpetual exercise level `perpetualExponent k h / (1 + perpetualExponent k h)`, a floor
+  for the stock exercise
 boundary. -/
 def floorBoundary (k h : ℝ) := perpetualExponent k h / (1 + perpetualExponent k h)
 /-- The canonical log exercise boundary, as a complex function of time. -/
@@ -88,7 +97,8 @@ theorem speed_pos (hk : 0 < k) (h : ℝ) : 0 < speed k h := by
   positivity
 
 theorem floor_pos (hk : 0 < k) (h : ℝ) : 0 < floorBoundary k h :=
-  div_pos ((perpetualExponent_pos (h := h) hk)) (add_pos one_pos ((perpetualExponent_pos (h := h) hk)))
+  div_pos ((perpetualExponent_pos (h := h) hk)) (add_pos one_pos ((perpetualExponent_pos (h := h)
+    hk)))
 
 theorem stock_floor (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     floorBoundary k h ≤ canonicalStockBoundary k h t := by
@@ -98,7 +108,8 @@ theorem stock_floor (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     unfold floorBoundary
     exact (div_lt_one (by linarith)).mpr (by linarith))
   have hd : Real.exp d = floorBoundary k h := Real.exp_log (floor_pos hk h)
-  have he := canonicalPrice_contact_below_stationary_join hk hh ((perpetualExponent_pos (h := h) hk)) hd0 hd
+  have he := canonicalPrice_contact_below_stationary_join hk hh ((perpetualExponent_pos (h := h)
+    hk)) hd0 hd
     ((perpetualExponent_quadratic (h := h) hk.le)).ge le_rfl ht.le
   rw [← hd]
   exact (canonicalPrice_contact_iff hk.le d ht).mp he

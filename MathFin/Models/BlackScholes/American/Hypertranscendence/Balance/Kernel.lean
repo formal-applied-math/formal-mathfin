@@ -11,7 +11,8 @@ public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation
 /-!
 # Exponential representation of the balance kernel
 
-The kernel `qKernel γ r f` splits into two shifted unit-negativeRootMagnitude series. Away from the two
+The kernel `qKernel γ r f` splits into two shifted unit-negativeRootMagnitude series. Away from
+  the two
 apparent poles `r + γ = 0` and `r + γ = 1` it is a combination of two exponentials, and
 in coordinates relative to the perpetual log level these match the two exponential terms of
 `balanceSource`. `balanceEntire` packages the resulting function of `r`, which is entire.
@@ -23,7 +24,8 @@ in coordinates relative to the perpetual log level these match the two exponenti
 ## Main results
 
 * `balanceEntire_analytic`: `balanceEntire k h` is analytic on `ℂ`.
-* `balance_kernel_split`: `qKernel` as a combination of two unit-negativeRootMagnitude kernels, valid for all
+* `balance_kernel_split`: `qKernel` as a combination of two unit-negativeRootMagnitude kernels,
+  valid for all
   arguments.
 * `balance_kernel`: the closed exponential form away from the two apparent poles.
 * `balance_source_shift`: `balanceSource` in coordinates relative to the perpetual level.
@@ -43,6 +45,8 @@ JEL G13
 
 @[expose] public section
 
+open MathFin.BlackScholes.AmericanPut.Stopping
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper
 noncomputable section
 
@@ -50,17 +54,21 @@ noncomputable section
 `exp ((r + γ) log s) / β - qKernel γ r (-log s)` of `r`, with `s = floorBoundary k h`,
 `β = perpetualExponent k h` and `γ = negativeRootMagnitude k h`. -/
 def balanceEntire (k h : ℝ) (r : ℂ) : ℂ :=
-  Complex.exp ((r + negativeRootMagnitude k h) * (Real.log (floorBoundary k h) : ℂ)) / (perpetualExponent k h : ℂ) -
+  Complex.exp ((r + negativeRootMagnitude k h) * (Real.log (floorBoundary k h) : ℂ)) /
+    (perpetualExponent k h : ℂ) -
     qKernel (negativeRootMagnitude k h) r (-(Real.log (floorBoundary k h) : ℂ))
 
 theorem balanceEntire_analytic (k h : ℝ) :
     AnalyticOnNhd ℂ (balanceEntire k h) Set.univ := by
   have hq : AnalyticOnNhd ℂ
-      (fun r => qKernel (negativeRootMagnitude k h) r (-(Real.log (floorBoundary k h) : ℂ))) Set.univ := by
-    simpa [qRem] using qRem_analytic (negativeRootMagnitude k h) (-(Real.log (floorBoundary k h) : ℂ)) 0
+      (fun r => qKernel (negativeRootMagnitude k h) r (-(Real.log (floorBoundary k h) : ℂ)))
+        Set.univ := by
+    simpa [qRem] using qRem_analytic (negativeRootMagnitude k h) (-(Real.log (floorBoundary k h)
+      : ℂ)) 0
   intro r hr
   have he : AnalyticAt ℂ
-      (fun z => Complex.exp ((z + negativeRootMagnitude k h) * (Real.log (floorBoundary k h) : ℂ))) r :=
+      (fun z => Complex.exp ((z + negativeRootMagnitude k h) * (Real.log (floorBoundary k h) :
+        ℂ))) r :=
     ((analyticAt_id.add analyticAt_const).mul analyticAt_const).cexp
   exact he.div_const.sub (hq r hr)
 
@@ -109,7 +117,8 @@ are negativeRootMagnitude and negativeRootMagnitude minus one. -/
 theorem balance_source_shift (hk : 0 < k) (h l x : ℝ) :
     Real.exp (l*Real.log (floorBoundary k h)) / perpetualExponent k h * balanceSource k h l x =
       negativeRootMagnitude k h / l * Real.exp (-l * (x - Real.log (floorBoundary k h))) -
-      (negativeRootMagnitude k h - 1) / (l - 1) * Real.exp (-(l-1) * (x - Real.log (floorBoundary k h))) := by
+      (negativeRootMagnitude k h - 1) / (l - 1) * Real.exp (-(l-1) * (x - Real.log (floorBoundary
+        k h))) := by
   have hb := ((perpetualExponent_pos (h := h) hk)).ne'
   let d := Real.log (floorBoundary k h)
   have h₀ : Real.exp (l*d) * Real.exp (-l*x) = Real.exp (-l*(x-d)) := by

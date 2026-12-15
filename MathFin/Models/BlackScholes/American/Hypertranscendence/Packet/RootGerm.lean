@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Data
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Subtract
+public import MathFin.Probability.Fourier.Tauberian.Subtract
 
 /-!
 # Rotating the square-root edge and removing two explicit Fourier models

@@ -8,7 +8,7 @@ module
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Balance
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Windows
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Stock
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.SignedDensity
+public import MathFin.Probability.Fourier.SignedDensity
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Multiply
 
 /-!
@@ -73,6 +73,7 @@ theorem TailHypertranscendental.of_sub {c : ℂ}
 theorem TailHypertranscendental.local_of_analytic
     (hf : TailHypertranscendental f) (ha : AnalyticOnNhd ℝ f (Ioi 0)) :
     LocallyHypertranscendental f := by
+  apply LocallyHypertranscendental.of_coefficients
   intro m d Q hQ l b hl hb hz
   obtain ⟨x,hlx,hxb⟩ := exists_between hb
   have hloc : odeValue d f Q =ᶠ[𝓝 x] (fun _ => 0) := by

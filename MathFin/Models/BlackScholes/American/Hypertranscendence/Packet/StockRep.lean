@@ -40,6 +40,8 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open scoped Convolution
+
 namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
 open Filter MeasureTheory Set
 open scoped Topology ENNReal
@@ -67,7 +69,7 @@ theorem stockPower_below (hw : ∀ x < ρ, w x = 0) (m : ℕ) :
   | 0 => rfl
   | 1 => exact hw x (by simpa using hx)
   | m+2 =>
-    rw [convolutionPower, Packet.conv]
+    rw [convolutionPower, MeasureTheory.convolution_def]
     apply integral_eq_zero_of_ae
     filter_upwards with u
     change convolutionPower w (m+1) u * w (x-u) = 0
@@ -109,15 +111,15 @@ theorem stockDensity_cont (hρ : 0 < ρ) (hw : Spectrum T ρ w) (s : ℂ) :
   exact (stockDensity_eq_sum hρ hw.below s n hz).symm
 
 private theorem conv_L1_le (hw : Integrable w) (hv : Integrable v) :
-    (∫ x, ‖Packet.conv w v x‖) ≤ (∫ x, ‖w x‖) * ∫ x, ‖v x‖ := by
-  have hc : Integrable (Packet.conv w v) :=
+    (∫ x, ‖(w ⋆[ContinuousLinearMap.mul ℂ ℂ] v) x‖) ≤ (∫ x, ‖w x‖) * ∫ x, ‖v x‖ := by
+  have hc : Integrable ((w ⋆[ContinuousLinearMap.mul ℂ ℂ] v)) :=
     hw.integrable_convolution (ContinuousLinearMap.mul ℂ ℂ) hv
   refine (integral_mono hc.norm
     (hw.norm.integrable_convolution (ContinuousLinearMap.mul ℝ ℝ) hv.norm) ?_).trans_eq
       (integral_convolution (ContinuousLinearMap.mul ℝ ℝ) hw.norm hv.norm)
   intro x
-  change ‖Packet.conv w v x‖ ≤ ∫ u, ‖w u‖ * ‖v (x-u)‖
-  simpa only [norm_mul, Packet.conv] using
+  change ‖(w ⋆[ContinuousLinearMap.mul ℂ ℂ] v) x‖ ≤ ∫ u, ‖w u‖ * ‖v (x-u)‖
+  simpa only [norm_mul, MeasureTheory.convolution_def] using
     (norm_integral_le_integral_norm (fun u => w u * v (x-u)))
 
 private theorem stockPower_L1_le (hρ : 0 < ρ) (hw : Spectrum T ρ w) (ht : T < t) (m : ℕ) :

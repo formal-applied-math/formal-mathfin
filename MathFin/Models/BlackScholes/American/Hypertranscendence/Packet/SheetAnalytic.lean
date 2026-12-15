@@ -7,7 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.SheetData
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.TraceLaw
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Parametric
+public import MathFin.Probability.Analysis.AnalyticParametricIntegral
 
 /-!
 # Analyticity of the transforms on a lower sheet
