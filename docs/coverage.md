@@ -201,6 +201,35 @@ The proof uses the existing CRR characteristic function, new finite-step drift a
 variance estimates, Fourier inversion of the put payoff, and put–call parity.
 See [`CRRFourierUpper.lean`](../MathFin/Models/Binomial/CRRFourierUpper.lean).
 
+### The discrete-dividend forward, the ex-date strike map, the escrowed forward (2026-12-11)
+
+One `full` entry in `benchmarks/black_scholes.json`, `mf-discrete-dividend-forward`, module
+`MathFin/Models/BlackScholes/DiscreteDividends.lean`. The theorem carries no blueprint node (no
+upstream issue; the entry lands through what its proof cites). Proved: the dividend-adjusted forward from no arbitrage — at the state prices of
+`forward_price_from_no_arbitrage` with the stock constraint reduced by the dividends' present
+value `I`, the fair forward on the terminal value is `F = (S₀ − I)/DF`
+(`forward_price_dividends_from_no_arbitrage`), and at the flat rate `r` the closed form
+`F = (S₀ − ∑ Dᵢ e^{−r tᵢ}) e^{rT}` (`forward_price_discreteDividends`; Hull, ch. 5, eq. (5.2));
+the dividends' present value as a market price — the `fixedFlows` schedule (the `payFlows` of
+the constant payoffs) is worth `∑ Dᵢ e^{−r tᵢ}` in the deterministic bond market at the
+money-market numéraire `e^{rt}`, under every probability measure (`price_fixedFlows_expNumeraire`, from
+`price_fixedFlows_deterministicMarket`); the ex-date strike map — with each dividend
+reinvested at `r`, the market's asset is the stock's dividend-free twin at the same spot, the
+stock's terminal price after the ex-dates of the dividends paid up to `T` is the ex-dividend
+price (the twin's terminal less `C`, the dividends' value at `T`), and the call with strike `K`
+on the stock is statically equivalent to the call with strike `K + C` on the twin
+(`cumDividendCall`, `cumDividendCall_equiv`), hence one price in every market under every
+measure (`price_cumDividendCall`), and in the Black–Scholes market it is the Black–Scholes
+formula at the shifted strike (`price_cumDividendCall_eq_bsShiftedStrike`, by
+`price_europeanCall_constGirsanovMeasure`); and the escrowed model — the lognormal model at the
+spot reduced by the schedule's deterministic-market price — has expected terminal price
+`(S₀ − PV) e^{rT}`, exactly the dividend-adjusted forward
+(`escrowedTerminal_forward_eq_dividendAdjusted`). Corpus counts on this tree: 1126 results, 1081
+proved in full. Not proved: no closed-form vanilla price under the discrete-dividend model
+is claimed or compared (the piecewise-lognormal model has none; Healy 2021), the strike map's
+evaluated form needs the shifted strike positive, and the escrowed spot must be positive
+(`LognormalHyp`'s `S_0_pos`).
+
 ### Scalar reflected Lipschitz SDEs (2026-12-10)
 
 One `full` entry in `benchmarks/stochastic_calculus.json`, `sc-reflected-sde-strong-solution`,

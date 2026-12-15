@@ -544,6 +544,8 @@ public import MathFin.Models.BlackScholes.Digital
 public import MathFin.Models.BlackScholes.DigitalGreeks
 public import MathFin.Models.BlackScholes.Dividends
 public import MathFin.Models.BlackScholes.DividendsGreeks
+-- Discrete dividends: the adjusted forward, the ex-date strike map, the escrowed forward
+public import MathFin.Models.BlackScholes.DiscreteDividends
 public import MathFin.Models.BlackScholes.Forward
 public import MathFin.Models.BlackScholes.ForwardStart
 public import MathFin.Models.BlackScholes.HigherGreeks

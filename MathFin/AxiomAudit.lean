@@ -4792,3 +4792,20 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto
+
+/-! ### Discrete dividends: the forward, the strike map, the escrowed forward (2026-12-11) -/
+
+/-- info: 'MathFin.forward_price_discreteDividends' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.forward_price_discreteDividends
+
+/-- info: 'MathFin.price_cumDividendCall_eq_bsShiftedStrike' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.price_cumDividendCall_eq_bsShiftedStrike
+
+/-- info: 'MathFin.escrowedTerminal_forward_eq_dividendAdjusted' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.escrowedTerminal_forward_eq_dividendAdjusted
