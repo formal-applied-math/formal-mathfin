@@ -6157,7 +6157,8 @@ and a derived Markov-state instance remain open under issue 616.
 its consumers live; statement and proof are unchanged. `DriftUniqueness.lean` no longer imports
 `ItoIntegralProcessGeneral`. It now imports the focused `TimeMeasureIntegral.lean`, which
 contains the common change of variables between `timeMeasure` and real interval integrals.
-The Itô, HJM, and drift-uniqueness statements use that proof. The public theorem
+The Itô, HJM, and drift-uniqueness statements use that proof. HJM now calls
+`ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral` directly. The public theorem
 `ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval` retains its name and statement.
 What still separates the folder from
 importing nothing from `Probability/Brownian/`: `LevyQuadraticSums` (UnifPart),
