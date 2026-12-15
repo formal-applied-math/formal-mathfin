@@ -28,8 +28,7 @@ uniform law on its image (`map_affineEquiv_cond_addHaar`).
 
 This proves the parallelotope case of MF-OP-016 (Wang 2015, Open Problem 5: is the uniform law
 on a convex body of `ℝᵈ` `n`-completely mixable for all `n ≥ d + 1`?), for every `n ≥ 2`, odd `n`
-included. The other cases stay open, among them a triangle for `n` not a multiple of `3` and a
-general convex body at `n = d + 1`.
+included. The result for a general convex body at `n = d + 1` remains open.
 
 ## Main results
 
