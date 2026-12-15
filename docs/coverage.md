@@ -1558,6 +1558,44 @@ request added. The backlog pass then split `mf-bgk-discrete-barrier-shift` into 
 scaling of `ptDownOutCall` (`mf-barrier-down-out-image-form`) and the BGK shift and limit (918
 entries, 29 reduced cores).
 
+### Recovery conventions: market value and treasury (2026-12-01)
+
+One `full` entry in `benchmarks/credit.json`. It adds one entry to the corpus: 1125 entries on
+`main` before it, 1126 with it (1081 proved in full, 19 library wrappers, 26 reduced cores —
+the counts of the tree it lands on).
+
+- **`mf-recovery-conventions`** (`MathFin/Models/Credit/Recovery.lean`): the two reduced-form
+  recovery conventions whose pricing statements were missing. Fractional recovery of market value
+  (Duffie–Singleton): the discount factor at the defaultable short rate `r + λ·L` — the hazard
+  survival at the summed hazard — splits into the risk-free discount `exp(−∫ r)` times the
+  survival at the loss-adjusted hazard `λ·L` (`hazardSurvival_lossHazard_split`), with the
+  constant-hazard instance `exp(−r·T)·survivalProbability (λ·L) 0 T`
+  (`hazardSurvival_const_lossHazard`). Fractional recovery of treasury (Jarrow–Turnbull) as a
+  contract value: `treasuryRecoveryBond` pays the recovered fraction `R` at maturity on default
+  and the principal on survival, and against a default time with survival function `S` and a
+  deterministic discount curve `D` is worth `D(T)·(R + (1 − R)·S(T))`
+  (`value_treasuryRecoveryBond`); under the Cox default time the value reads off the hazard
+  curve, `D(T)·(R + (1 − R)·hazardSurvival h T)` (`value_treasuryRecoveryBond_coxDefaultTime`).
+  The convention is commonly read as paying the recovery at the default time; for a discount
+  curve nonzero on `[0, T]` the discounted at-default payment `D(τ⁺)·R·D(T)/D(τ⁺)` is
+  `R·D(T)·1{τ ≤ T}` pointwise (with `D` read at `τ` made nonnegative), so the at-default timing
+  has the value `R·D(T)·(1 − S(T))`, the contract's recovery leg
+  (`value_treasuryRecoveryAtDefault`). The scale `D(T)/D(τ⁺)` is the default-free forward bond
+  price that `bondPrice_deterministic` gives as a ratio `D T / D t`. For a
+  constant payment the at-default-versus-maturity gap is `ρ·E[(D(τ) − D(T))·1{τ ≤ T}]`
+  (`value_scale_cdsProtectionAtDefault_sub_pay`, `MathFin/Models/Credit/DefaultTime.lean`); the
+  treasury recovery's per-path scale is the instance that closes it. Cited:
+  Duffie & Singleton (1999), Jarrow & Turnbull (1995); the definitions and attributions follow
+  the open account in Berd (2009) §4.2, which names each convention's source paper, and the
+  closed forms are consequences of those definitions, proved here rather than transcribed — the
+  two primaries were not reachable in open access, and the entry discloses this. Section 4.2 is
+  definitional; its own assessment of the conventions (neither fits market behaviour well when
+  bonds trade at substantial discounts, recovery of treasury is called wholly unsuitable for
+  valuing credit-risky instruments, and recovery of par is advocated instead) concerns market
+  adequacy, which this entry does not formalize. Not proved: stochastic rates, intensity or recovery (the closed forms are the
+  deterministic ones); the `1 − R` loss payment at default of the recovery-of-par convention is the existing `Cox.protectionLeg`, the CDS protection leg; that convention is not restated. The split's general form is `thieleFactor_eq_exp_neg_integral` (`MathFin/Insurance/Mortality.lean`), of which `hazardSurvival_lossHazard_split` is the zero-anchored credit instance; a model module does not import a limb, so it is proved in the credit module, and `Funding.fundedDiscount_eq` is its constant-rate form.
+  Axioms-clean, `full`.
+
 ### Monte Carlo Greeks and the Euler step (2026-11-28)
 
 One `full` entry in `benchmarks/black_scholes.json`. It adds one entry to

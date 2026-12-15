@@ -3985,6 +3985,33 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Heston.hestonA
 
+/-! ## Recovery conventions: market value and treasury -/
+
+/-- info: 'MathFin.hazardSurvival_lossHazard_split' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hazardSurvival_lossHazard_split
+
+/-- info: 'MathFin.Contracts.value_treasuryRecoveryBond' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_treasuryRecoveryBond
+
+/-- info: 'MathFin.hazardSurvival_const_lossHazard' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hazardSurvival_const_lossHazard
+
+/-- info: 'MathFin.Contracts.value_treasuryRecoveryAtDefault' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_treasuryRecoveryAtDefault
+
+/-- info: 'MathFin.Contracts.value_treasuryRecoveryBond_coxDefaultTime' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_treasuryRecoveryBond_coxDefaultTime
+
 /-! ### The quanto option on the quanto forward (2026-11-29) -/
 
 /-- info: 'MathFin.quantoOption_of_gaussian' depends on axioms: [propext, Classical.choice, Quot.sound] -/

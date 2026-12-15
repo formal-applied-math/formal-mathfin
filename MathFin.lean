@@ -924,6 +924,7 @@ public import MathFin.Models.Credit.DefaultTimeMesh
 -- The accrual convention on the grid CDS: the risky annuity, CS01, jump to default, and the
 -- first-order mesh bounds for the payment-convention cost
 public import MathFin.Models.Credit.DefaultTimeAccrual
+public import MathFin.Models.Credit.Recovery
 -- Continuous-time American put option exercise-boundary geometry
 public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 public import MathFin.Models.BlackScholes.American.Stopping.Verification.PlanePartial
