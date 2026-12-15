@@ -93,7 +93,8 @@ private lemma wienerIntegralLp_logRatio (hW : IsPreBrownianReal W μ) (T : ℝ�
 `B₀ = A₀·exp(m_B − m_A)·exp(‖h‖²/2)`. The drift-rule API reads the numéraire measure at
 this defined value, so it carries no normalization hypothesis and no free `B₀`. The
 definition is total: at `A₀ ≤ 0` the value is not the initial value of any numéraire,
-and every consuming theorem assumes `A₀ ≠ 0`, with positivity at `wienerNumeraireB0_pos`. -/
+and the consuming theorems assume `A₀ ≠ 0` at minimum — `0 < A₀` where the positivity of
+the defined value enters, via `wienerNumeraireB0_pos`. -/
 noncomputable def wienerNumeraireB0 (T : ℝ≥0) (m_A m_B c_A c_B : ℝ)
     (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) (A₀ : ℝ) : ℝ :=
   A₀ * Real.exp (m_B - m_A + ‖c_B • g_B - c_A • g_A‖ ^ 2 / 2)
