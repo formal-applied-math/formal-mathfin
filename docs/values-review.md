@@ -161,7 +161,11 @@ conditional continuation and transversality. The blueprint now names cost of cap
 finite DCF valuation, Gordon–Shapiro under transversality, and termwise valuation
 agreement. The bridge also covers a known and integrable payment at date zero. The
 blueprint links follow the proof through the shared finite continuation theorem, the
-product-path conditioning lemma, and the stated transversality predicate.
+product-path conditioning lemma, and the stated transversality predicate. The existing
+arbitrage-pricing cell points to the gain-process FTAP application. The binomial and
+trinomial instances remain in the tree family. The corpus locates Theorems 1.1, 2.2,
+and 2.3 in the authors' dated draft and labels the two narrower perpetual entries
+as reduced cores.
 
 | Lenses | Work to carry forward |
 | --- | --- |

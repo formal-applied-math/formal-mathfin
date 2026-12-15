@@ -23,8 +23,8 @@ measure by discounting conditional expected cash flows at deterministic costs of
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
-  §§1.4.2–1.4.3
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
+  Theorem 1.1, p. 35
 
 ## Tags
 
