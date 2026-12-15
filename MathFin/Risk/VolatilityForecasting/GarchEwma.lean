@@ -13,14 +13,15 @@ public import MathFin.Risk.CoherentAxioms
 
 The variance-recursion family of volatility forecasting: the exponentially weighted moving
 average (EWMA, Hull's equation 23.7) and GARCH(1,1) (Hull's equations 23.8 and 23.9, Bollerslev's
-1986 model). Each recursion is a deterministic recurrence on a supplied squared-return sequence. The output `σ²ₜ` is defined by the recurrence.
+1986 model). Each recursion is deterministic on a supplied squared-return sequence and
+defines the output `σ²ₜ`.
 
 ## Main definitions
 
 * `ewmaVar`: the EWMA recursion `σ²ₜ = λ σ²ₜ₋₁ + (1 − λ) r²ₜ₋₁` from the initial variance `σ₀²`.
 * `garchVar`: the GARCH(1,1) recursion `σ²ₜ = ω + α r²ₜ₋₁ + β σ²ₜ₋₁`.
-* `garchForecast`: the multi-step forecast recursion `fₙ₊₁ = ω + (α + β) fₙ`, the one-step recurrence after replacing the future
-  squared return with the forecast itself.
+* `garchForecast`: the multi-step forecast recursion `fₙ₊₁ = ω + (α + β) fₙ`,
+  after replacing the future squared return with the forecast itself.
 
 ## Main results
 
@@ -94,7 +95,7 @@ noncomputable def garchVar (r2 : ℕ → ℝ) (om al be v0 : ℝ) : ℕ → ℝ
 
 /-- The GARCH(1,1) multi-step variance forecast from the current variance `v`: the one-step
 recursion with the unknown future squared return replaced by the forecast itself,
-`fₙ₊₁ = ω + (α + β) fₙ`. This is the deterministic forecasting recurrence for GARCH(1,1); `fₙ` is a number produced by the recurrence, not a conditional expectation.
+`fₙ₊₁ = ω + (α + β) fₙ`. The recurrence supplies `fₙ` as a deterministic forecast.
 For `α + β ≠ 1` its fixed point is `ω/(1 − α − β)`, which the forecast approaches when
 `α, β ≥ 0` with `α + β < 1`, and which in that window is a variance when also `ω ≥ 0`. -/
 noncomputable def garchForecast (om al be v : ℝ) : ℕ → ℝ
