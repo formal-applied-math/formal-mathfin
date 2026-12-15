@@ -53,10 +53,10 @@ noncomputable def canonicalStockPrice (k h S t : ℝ) : ℝ :=
   brownianUsualAmericanPut 1 k h (Real.sqrt 2) S t.toNNReal
 
 theorem canonicalStockPrice_exp (k h x t : ℝ) :
-    canonicalStockPrice k h (Real.exp x) t = canonicalPrice k h x t := rfl
+    canonicalStockPrice k h (Real.exp x) t = canonicalPrice k h x t.toNNReal := rfl
 
 theorem canonicalStockPrice_eq_log (k h t : ℝ) {S : ℝ} (hS : 0 < S) :
-    canonicalStockPrice k h S t = canonicalPrice k h (Real.log S) t := by
+    canonicalStockPrice k h S t = canonicalPrice k h (Real.log S) t.toNNReal := by
   simp only [canonicalPrice,canonicalStockPrice,Real.exp_log hS]
 
 theorem canonicalStockPrice_convexOn {k h : ℝ} (hk : 0 ≤ k) (t : ℝ) :
@@ -89,9 +89,12 @@ theorem canonicalStockPrice_smooth_fit {k h t : ℝ} (hk : 0 < k)
 
 theorem canonicalPrice_differentiableAt_continuation {k h x t : ℝ} (hk : 0 ≤ k)
     (ht : 0 < t) (hx : canonicalStockBoundary k h t < Real.exp x) :
-    DifferentiableAt ℝ (fun y => canonicalPrice k h y t) x := by
+    DifferentiableAt ℝ (fun y => canonicalPrice k h y t.toNNReal) x := by
+  have hiff := canonicalPrice_strict_continuation_iff (k := k) (h := h) hk x
+    (T := t.toNNReal) (Real.toNNReal_pos.mpr ht)
+  rw [Real.coe_toNNReal t ht.le] at hiff
   have hz : (x,t) ∈ canonicalContinuationRegion k h :=
-    ⟨ht,(canonicalPrice_strict_continuation_iff hk x ht).mpr hx⟩
+    ⟨ht,hiff.mpr hx⟩
   have hp := (canonicalPrice_contDiffAt hk hz).differentiableAt (by simp)
   exact hp.comp (f := fun y : ℝ => (y,t)) x (differentiableAt_id.prodMk (differentiableAt_const t))
 
@@ -121,7 +124,7 @@ theorem canonicalStockPrice_gradient_trace {k h t : ℝ} (hk : 0 < k)
 `DividendPutSolution.gradient_trace`, without a classical-solution premise. -/
 theorem canonicalPrice_gradient_trace {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    Tendsto (fun x => deriv (fun y => canonicalPrice k h y t) x)
+    Tendsto (fun x => deriv (fun y => canonicalPrice k h y t.toNNReal) x)
       (𝓝[>] canonicalLogBoundary k h t)
       (𝓝 (-Real.exp (canonicalLogBoundary k h t))) := by
   have hexp : Tendsto Real.exp (𝓝[>] canonicalLogBoundary k h t)

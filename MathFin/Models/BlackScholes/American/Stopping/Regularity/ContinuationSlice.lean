@@ -41,17 +41,18 @@ open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped Topology ContDiff NNReal
 
 theorem canonicalPrice_monotone_time {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) :
-    Monotone (fun t : ℝ => canonicalPrice k h x t.toNNReal) := by
+    Monotone (canonicalPrice k h x) := by
   let μ := completedMeasure gaussianLimit
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   intro s t hst
   exact value_mono_horizon (P := μ) (𝓕 := brownianUsualFiltration)
-    brownian_completed_measurable (by norm_num) hk (Real.exp_pos x).le
-    (Real.toNNReal_mono hst)
+    brownian_completed_measurable (by norm_num) hk (Real.exp_pos x).le hst
 
 theorem canonicalPrice_time_deriv_nonneg {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ) :
-    0 ≤ deriv (fun t => canonicalPrice k h x t.toNNReal) t :=
-  (canonicalPrice_monotone_time hk x).deriv_nonneg
+    0 ≤ deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) t := by
+  have hm : Monotone (fun t : ℝ => canonicalPrice k h x t.toNNReal) := fun _ _ hst =>
+    canonicalPrice_monotone_time hk x (Real.toNNReal_mono hst)
+  exact hm.deriv_nonneg
 
 /-- The canonical price above its unclipped payoff:
 `canonicalPrice k h x t.toNNReal-(1-Real.exp x)`. -/

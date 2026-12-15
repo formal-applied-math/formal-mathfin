@@ -50,7 +50,7 @@ open scoped Topology ContDiff
 
 theorem canonicalIntrinsicPremium_le_exp {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ) :
     canonicalIntrinsicPremium k h x t ≤ Real.exp x := by
-  have hp := (canonicalPrice_bounds (h := h) hk x t).2
+  have hp := (canonicalPrice_bounds (h := h) hk x t.toNNReal).2
   unfold canonicalIntrinsicPremium
   linarith
 
@@ -65,17 +65,17 @@ theorem canonicalIntrinsicPremium_equation {k h x t : ℝ} (hk : 0 ≤ k)
       deriv (deriv (fun y => canonicalIntrinsicPremium k h y t)) x +
         (k-h-1)*deriv (fun y => canonicalIntrinsicPremium k h y t) x -
         k*canonicalIntrinsicPremium k h x t - k + h*Real.exp x := by
-  have hp : ContDiffAt ℝ 2 (fun y => canonicalPrice k h y t) x :=
+  have hp : ContDiffAt ℝ 2 (fun y => canonicalPrice k h y t.toNNReal) x :=
     ((canonicalPrice_contDiffAt hk hz).of_le (WithTop.coe_le_coe.mpr le_top)).comp
       (f := fun y : ℝ => (y,t)) x (by fun_prop)
   have hg : ContDiffAt ℝ 2 (fun y : ℝ => 1-Real.exp y) x := by fun_prop
   have hsecond : deriv (deriv (fun y => canonicalIntrinsicPremium k h y t)) x =
-      deriv (deriv (fun y => canonicalPrice k h y t)) x + Real.exp x := by
+      deriv (deriv (fun y => canonicalPrice k h y t.toNNReal)) x + Real.exp x := by
     simpa only [canonicalIntrinsicPremium,iteratedDeriv_succ,iteratedDeriv_zero,
       deriv_const_sub',Real.deriv_exp,deriv.fun_neg',sub_neg_eq_add] using
       iteratedDeriv_fun_sub (n := 2) hp hg
   have hfirst : deriv (fun y => canonicalIntrinsicPremium k h y t) x =
-      deriv (fun y => canonicalPrice k h y t) x + Real.exp x := by
+      deriv (fun y => canonicalPrice k h y t.toNNReal) x + Real.exp x := by
     unfold canonicalIntrinsicPremium
     rw [deriv_fun_sub (hp.differentiableAt (by norm_num)) (hg.differentiableAt (by norm_num))]
     simp only [deriv_const_sub',Real.deriv_exp,sub_neg_eq_add]

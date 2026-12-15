@@ -37,9 +37,9 @@ open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped Topology NNReal
 
 theorem canonicalPrice_antitone_spatial {k h : ℝ} (hk : 0 ≤ k) (t : ℝ) :
-    Antitone (fun x => canonicalPrice k h x t) := by
+    Antitone (fun x => canonicalPrice k h x t.toNNReal) := by
   let μ := completedMeasure gaussianLimit
-  letI : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
+  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   intro x y hxy
   exact value_antitone_spot (P := μ) (𝓕 := brownianUsualFiltration) (q := h) (σ := Real.sqrt 2)
     (T := t.toNNReal) brownian_completed_measurable (by norm_num : (0 : ℝ) ≤ 1) hk

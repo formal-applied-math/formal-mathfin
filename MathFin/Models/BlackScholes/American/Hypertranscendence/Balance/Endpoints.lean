@@ -61,7 +61,8 @@ private theorem balance_initial_finite (hk : 0 < k) (hl : 1 < l) (hd : d ≤ 0)
         rw [uIcc_of_le hd]
         intro x hx
         have hpos := sub_nonneg.mpr (Real.exp_le_one_iff.mpr hx.2)
-        simp only [canonicalIntrinsicPremium, canonicalPrice_initial hk.le, Boundary.putPayoff,
+        simp only [canonicalIntrinsicPremium, Real.toNNReal_zero,
+          canonicalPrice_initial hk.le, Boundary.putPayoff,
           max_eq_left hpos, sub_self, mul_zero]
       _ = 0 := by simp
   have hright : balanceMass k h l 0 L 0 =
@@ -71,7 +72,8 @@ private theorem balance_initial_finite (hk : 0 < k) (hl : 1 < l) (hd : d ≤ 0)
     rw [uIcc_of_le hL]
     intro x hx
     have hneg := sub_nonpos.mpr (Real.one_le_exp_iff.mpr hx.1)
-    simp only [canonicalIntrinsicPremium, canonicalPrice_initial hk.le, Boundary.putPayoff,
+    simp only [canonicalIntrinsicPremium, Real.toNNReal_zero,
+      canonicalPrice_initial hk.le, Boundary.putPayoff,
       max_eq_right hneg, zero_sub, neg_sub, mul_sub, mul_one, ← Real.exp_add,
       show -l*x + x = -(l-1)*x by ring]
   have hsplit : balanceMass k h l d 0 0 + balanceMass k h l 0 L 0 = balanceMass k h l d L 0 :=

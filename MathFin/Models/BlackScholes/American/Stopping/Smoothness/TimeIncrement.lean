@@ -41,11 +41,11 @@ open scoped Topology ContDiff
 
 /-- The time increment `price(x, t + δ) - price(x, t)` of the normalized American put. -/
 noncomputable def canonicalTimeIncrement (k h δ x t : ℝ) : ℝ :=
-  canonicalPrice k h x (t+δ)-canonicalPrice k h x t
+  canonicalPrice k h x (t+δ).toNNReal-canonicalPrice k h x t.toNNReal
 
 theorem canonicalTimeIncrement_continuous {k h : ℝ} (hk : 0 ≤ k) (δ : ℝ) :
     Continuous (fun z : ℝ × ℝ => canonicalTimeIncrement k h δ z.1 z.2) :=
-  ((canonicalPrice_continuous hk).comp (show Continuous (fun z : ℝ × ℝ => (z.1,z.2+δ))
-    by fun_prop)).sub (canonicalPrice_continuous hk)
+  ((canonicalPrice_clamped_continuous hk).comp (show Continuous (fun z : ℝ × ℝ => (z.1,z.2+δ))
+    by fun_prop)).sub (canonicalPrice_clamped_continuous hk)
 
 end MathFin.BlackScholes.AmericanPut.Stopping

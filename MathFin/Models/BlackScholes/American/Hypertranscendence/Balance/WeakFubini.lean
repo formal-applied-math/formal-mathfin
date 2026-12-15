@@ -47,10 +47,11 @@ open Stopping MeasureTheory Set
 strip. Nonnegativity converts the unweighted identity into the norm
 estimate for Fubini, without a bound on derivatives near maturity zero. -/
 theorem weak_fubini {k h T d L : ℝ} (hk : 0 < k) (hT : 0 < T) (hd : d ≤ L) (l s : ℝ)
-    (hu : ∀ x : ℝ, (∫ t in (0:ℝ)..T, deriv (canonicalPrice k h x) t) =
-      canonicalPrice k h x T - canonicalPrice k h x 0)
+    (hu : ∀ x : ℝ, (∫ t in (0:ℝ)..T, deriv (fun u => canonicalPrice k h x u.toNNReal) t) =
+      canonicalPrice k h x T.toNNReal - canonicalPrice k h x (Real.toNNReal 0))
     (hw : ∀ x : ℝ, (∫ t in (0:ℝ)..T, Real.exp (-s*t) *
-      (deriv (canonicalPrice k h x) t - s * canonicalIntrinsicPremium k h x t)) =
+      (deriv (fun u => canonicalPrice k h x u.toNNReal) t -
+        s * canonicalIntrinsicPremium k h x t)) =
       Real.exp (-s*T) * canonicalIntrinsicPremium k h x T - canonicalIntrinsicPremium k h x 0) :
     (∀ᵐ t ∂volume.restrict (Ioc 0 T),
       IntervalIntegrable (fun x => balanceDensity k h l x t) volume d L) ∧
@@ -64,8 +65,8 @@ theorem weak_fubini {k h T d L : ℝ} (hk : 0 < k) (hT : 0 < T) (hd : d ≤ L) (
   let D := balanceDensity k h l
   let M := fun x t => Real.exp (-l*x) * canonicalIntrinsicPremium k h x t
   let w := fun t : ℝ => Real.exp (-s*t)
-  have hp : Continuous (Function.uncurry (canonicalPrice k h)) :=
-    canonicalPrice_continuous hk.le
+  have hp : Continuous (Function.uncurry fun (x t : ℝ) => canonicalPrice k h x t.toNNReal) :=
+    canonicalPrice_clamped_continuous hk.le
   have hM : Continuous (Function.uncurry M) :=
     (show Continuous (fun z : ℝ × ℝ => Real.exp (-l*z.1)) by fun_prop).mul
       (canonicalIntrinsicPremium_continuous hk.le)
@@ -79,12 +80,15 @@ theorem weak_fubini {k h T d L : ℝ} (hk : 0 < k) (hT : 0 < T) (hd : d ≤ L) (
     apply (integrable_prod_iff hmeas.aestronglyMeasurable).mpr
     constructor
     · refine Filter.Eventually.of_forall fun x => ?_
-      have hi : Integrable (deriv (canonicalPrice k h x)) ν :=
+      have hmono : Monotone (fun s : ℝ => canonicalPrice k h x s.toNNReal) := fun a b hab =>
+        canonicalPrice_monotone_time hk.le x (Real.toNNReal_mono hab)
+      have hi : Integrable (deriv (fun s => canonicalPrice k h x s.toNNReal)) ν :=
         (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).mp
-          (((canonicalPrice_monotone_time hk.le x).monotoneOn _).intervalIntegrable_deriv)
+          (hmono.monotoneOn _).intervalIntegrable_deriv
       exact hi.const_mul (Real.exp (-l*x))
     · have hnorm (x : ℝ) : (∫ t, ‖Function.uncurry D (x,t)‖ ∂ν) =
-          Real.exp (-l*x) * (canonicalPrice k h x T - canonicalPrice k h x 0) := by
+          Real.exp (-l*x) * (canonicalPrice k h x T.toNNReal -
+            canonicalPrice k h x (Real.toNNReal 0)) := by
         have hnn (t : ℝ) : ‖Function.uncurry D (x,t)‖ = D x t :=
           Real.norm_of_nonneg (mul_nonneg (Real.exp_pos _).le
             (canonicalPrice_time_deriv_nonneg hk.le x t))
@@ -93,7 +97,7 @@ theorem weak_fubini {k h T d L : ℝ} (hk : 0 < k) (hT : 0 < T) (hd : d ≤ L) (
         rw [integral_const_mul, ← intervalIntegral.integral_of_le hT.le, hu]
       simp_rw [hnorm]
       have hc : Continuous (fun x => Real.exp (-l*x) *
-          (canonicalPrice k h x T - canonicalPrice k h x 0)) :=
+          (canonicalPrice k h x T.toNNReal - canonicalPrice k h x (Real.toNNReal 0))) :=
         (show Continuous (fun x : ℝ => Real.exp (-l*x)) by fun_prop).mul
           ((hp.comp (Continuous.prodMk_left T)).sub (hp.comp (Continuous.prodMk_left 0)))
       exact (intervalIntegrable_iff_integrableOn_Ioc_of_le hd).mp (hc.intervalIntegrable d L)
@@ -120,7 +124,8 @@ theorem weak_fubini {k h T d L : ℝ} (hk : 0 < k) (hT : 0 < T) (hd : d ≤ L) (
   have hx (x : ℝ) : (∫ t, F x t ∂ν) = w T * M x T - M x 0 := by
     calc
       _ = ∫ t in (0:ℝ)..T, Real.exp (-l*x) * (Real.exp (-s*t) *
-            (deriv (canonicalPrice k h x) t - s * canonicalIntrinsicPremium k h x t)) := by
+            (deriv (fun u => canonicalPrice k h x u.toNNReal) t -
+              s * canonicalIntrinsicPremium k h x t)) := by
         rw [intervalIntegral.integral_of_le hT.le]
         apply integral_congr_ae
         refine Filter.Eventually.of_forall fun t => ?_

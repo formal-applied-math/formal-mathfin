@@ -66,11 +66,12 @@ private lemma heat_intrinsic_lower (x s : ℝ) (hs : 0 ≤ s) :
   simp only [putPayoff, Real.exp_add]
   exact le_max_left _ _
 
-private lemma carry_wait (hk : 0 ≤ k) (x : ℝ) {s : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
-    Real.exp (-k*s) - Real.exp x * Real.exp (-h*s) ≤ canonicalPrice k h x t := by
+private lemma carry_wait (hk : 0 ≤ k) (x : ℝ) {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
+    Real.exp (-k*s) - Real.exp x * Real.exp (-h*s) ≤
+      canonicalPrice k h x t.toNNReal := by
   have hw := canonicalPrice_wait (h := h) hk s.toNNReal 0 x
   simp only [add_zero, NNReal.coe_zero, Real.coe_toNNReal _ hs, canonicalPrice_initial hk] at hw
-  refine le_trans ?_ (hw.trans (canonicalPrice_monotone_time hk x hst))
+  refine le_trans ?_ (hw.trans (canonicalPrice_monotone_time hk x (Real.toNNReal_mono hst)))
   refine le_trans ?_ (mul_le_mul_of_nonneg_left
     (heat_intrinsic_lower (x + (k-h-1)*s) s hs) (Real.exp_pos _).le)
   rw [mul_sub, mul_one, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
@@ -82,9 +83,15 @@ theorem weak_carry (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     h * canonicalStockBoundary k h t ≤ k := by
   let S := canonicalStockBoundary k h t
   have hS : 0 < S := (floor_pos hk h).trans_le (stock_floor hk hh ht)
-  have hS1 : S < 1 := canonicalStockBoundary_lt_one hk.le ht
-  have hcontact := (canonicalPrice_contact_iff (h := h) hk.le (Real.log S) ht).mpr
-    (Real.exp_log hS).le
+  have hS1 : S < 1 := by
+    have hlt := canonicalStockBoundary_lt_one (k := k) (h := h) hk.le
+      (Real.toNNReal_pos.mpr ht)
+    rw [Real.coe_toNNReal t ht.le] at hlt
+    exact hlt
+  have hiff := canonicalPrice_contact_iff (h := h) hk.le (Real.log S)
+    (T := t.toNNReal) (Real.toNNReal_pos.mpr ht)
+  rw [Real.coe_toNNReal t ht.le] at hiff
+  have hcontact := hiff.mpr (Real.exp_log hS).le
   rw [putPayoff, Real.exp_log hS, max_eq_left (sub_nonneg.mpr hS1.le)] at hcontact
   let g (s : ℝ) := Real.exp (-k*s) - S * Real.exp (-h*s)
   have hd : HasDerivAt g (-k - S * (-h)) 0 := by

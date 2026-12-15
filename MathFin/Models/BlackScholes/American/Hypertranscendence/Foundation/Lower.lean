@@ -132,7 +132,8 @@ theorem smooth_lower_on_cylinder {k h : ℝ} (hk : 0 ≤ k)
     (hleft : ∀ t ∈ Icc a T, F (L,t) ≤ canonicalPrice k h L t.toNNReal)
     (hright : ∀ t ∈ Icc a T, F (R,t) ≤ canonicalPrice k h R t.toNNReal) :
     ∀ z ∈ Icc L R ×ˢ Icc a T, F z ≤ canonicalPrice k h z.1 z.2.toNNReal := by
-  have hh := smoothPricingSubsolution_le hk haT (canonicalPrice_clamped_continuous hk).neg.continuousOn
+  have hh := smoothPricingSubsolution_le hk haT
+    (canonicalPrice_clamped_continuous hk).neg.continuousOn
     hF.neg (hFs.of_le (by norm_num)).neg
     (fun z hz => neg_price_subsolution hk z (ha.trans_lt hz.2.1))
     (fun z hz => by

@@ -202,13 +202,16 @@ theorem deficit_above_strike {k h m v d : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hm :
   have hreg (z s : ℝ) (hz : 0 < z) (hs : 0 < s) :
       (z,s) ∈ canonicalContinuationRegion k h := by
     rw [canonicalContinuationRegion_eq hk.le]
-    exact ⟨hs,(canonicalStockBoundary_lt_one hk.le hs).trans (Real.one_lt_exp_iff.mpr hz)⟩
+    have hlt := canonicalStockBoundary_lt_one (k := k) (h := h) hk.le
+      (Real.toNNReal_pos.mpr hs)
+    rw [Real.coe_toNNReal s hs.le] at hlt
+    exact ⟨hs,hlt.trans (Real.one_lt_exp_iff.mpr hz)⟩
   refine dipole_comparison hv (seed_pos v hd) (deficit_continuous hk)
     (fun z s hz hs => deficit_smooth hk (hreg z s hz hs))
     (fun z s hz hs => by rw [← hD]; exact deficit_pde hk hb (hreg z s hz hs))
     (fun _ _ hs => deficit_nonneg hk hh hm hb hd he hs) ?_ hx ht
   intro y hy
-  rw [deficit_eq, canonicalPrice_initial hk.le, putPayoff,
+  rw [deficit_eq, Real.toNNReal_zero, canonicalPrice_initial hk.le, putPayoff,
     max_eq_right (sub_nonpos.mpr (Real.one_le_exp_iff.mpr hy)), mul_zero,sub_zero]
   unfold dipole
   apply (mul_le_mul_of_nonneg_right
@@ -261,7 +264,11 @@ theorem moving_dipole {k h m v d t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hm : 0 < 
   let u := movingLineTransform U 1 (t+1)
   have hB : Real.exp b = canonicalStockBoundary k h t :=
     Real.exp_log ((floor_pos hk h).trans (stock_floor_strict hk hh ht))
-  have hb0 : b < 0 := Real.exp_lt_one_iff.mp (hB.trans_lt (canonicalStockBoundary_lt_one hk.le ht))
+  have hb0 : b < 0 := by
+    have hlt := canonicalStockBoundary_lt_one (k := k) (h := h) hk.le
+      (Real.toNNReal_pos.mpr ht)
+    rw [Real.coe_toNNReal t ht.le] at hlt
+    exact Real.exp_lt_one_iff.mp (hB.trans_lt hlt)
   have hL : 0 < L := by unfold L; linarith
   have htT : t ≤ T := by unfold T; linarith
   have hTL : T ≤ t+L := by unfold T L; change d < b at hdx; linarith

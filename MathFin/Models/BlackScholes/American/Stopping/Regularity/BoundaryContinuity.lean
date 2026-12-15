@@ -60,11 +60,12 @@ theorem canonicalStockBoundary_exists_later_gt {k h a u : ℝ} (hk : 0 < k)
   have hL : l < c-ρ := by dsimp [c,ρ]; linarith
   have hR : c+ρ < r := by dsimp [c,ρ]; linarith
   have hR0 : c+ρ < 0 := hR.trans_le hr0
-  have hinit (x : ℝ) (hx : x ≤ c+ρ) : canonicalPrice k h x a = 1-Real.exp x := by
+  have hinit (x : ℝ) (hx : x ≤ c+ρ) : canonicalPrice k h x a.toNNReal = 1-Real.exp x := by
     have hx0 : x < 0 := hx.trans_lt hR0
-    have hp : canonicalPrice k h x a = putPayoff x := by
+    have hp : canonicalPrice k h x a.toNNReal = putPayoff x := by
       rcases ha.eq_or_lt with he | ht
-      · rw [← he,canonicalPrice_initial hk.le]
+      · subst he
+        simp only [Real.toNNReal_zero, canonicalPrice_initial hk.le]
       · exact (canonicalPrice_contact_iff_logBoundary hk hh hhk ht).mpr (hx.trans hR.le)
     simpa only [putPayoff,max_eq_left (sub_nonneg.mpr (Real.exp_le_one_iff.mpr hx0.le))] using hp
   apply canonicalPrice_no_instantaneous_interval hk hh hhk hρ hR0
@@ -75,8 +76,10 @@ theorem canonicalStockBoundary_exists_later_gt {k h a u : ℝ} (hk : 0 < k)
     calc
       u = Real.exp l := (Real.exp_log hu0).symm
       _ < Real.exp x := Real.exp_lt_exp.mpr (hL.trans hx.1)
-  exact ⟨ht0,(canonicalPrice_strict_continuation_iff hk.le x ht0).mpr
-    ((hdown t ht).trans_lt hux)⟩
+  have hiff := canonicalPrice_strict_continuation_iff (k := k) (h := h) hk.le x
+    (T := t.toNNReal) (Real.toNNReal_pos.mpr ht0)
+  rw [Real.coe_toNNReal t ht0.le] at hiff
+  exact ⟨ht0, hiff.mpr ((hdown t ht).trans_lt hux)⟩
 
 /-- Continuity at every nonnegative maturity, with the price's total-time
 extension giving a two-sided statement even at expiry. -/

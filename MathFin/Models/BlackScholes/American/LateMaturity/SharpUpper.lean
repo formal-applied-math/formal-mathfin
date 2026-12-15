@@ -105,7 +105,7 @@ theorem price_envelope (hk : 0 < k) (hv : 0 < v) (hp : 0 < m)
     (hm : m=v+a) (hd : d < 0) (hb : k+(k-h-1)*m-m^2=0)
     (ha : k-h-1=2*a) (he : v^2=k+a^2) (ht : 0 < t) (hx : d ≤ x) :
     stationaryPutTail m d x - envelope v a d (envelopeCoeff v m) (x,t) ≤
-      canonicalPrice k h x t := by
+      canonicalPrice k h x t.toNNReal := by
   let C := envelopeCoeff v m
   let E := envelope v a d C
   let P := fun z : ℝ × ℝ => stationaryPutTail m d z.1
@@ -123,10 +123,10 @@ theorem price_envelope (hk : 0 < k) (hv : 0 < v) (hp : 0 < m)
     unfold P
     rw [stationaryPutTail_pricingOperator,hb,zero_mul,zero_add]
     exact neg_nonpos.mpr (envelope_pricing hv hz.2.1.le (Real.exp_pos _) ha he hz.1.1.le)
-  have h0 (y : ℝ) (hy : y ∈ Icc d R) : F (y,0) ≤ canonicalPrice k h y 0 := by
+  have h0 (y : ℝ) (hy : y ∈ Icc d R) : F (y,0) ≤ canonicalPrice k h y (Real.toNNReal 0) := by
     change stationaryPutTail m d y + -E (y,0) ≤ _
     rw [← sub_eq_add_neg]
-    refine le_trans ?_ (canonicalPrice_bounds hk.le y 0).1
+    refine le_trans ?_ (canonicalPrice_bounds hk.le y (Real.toNNReal 0)).1
     by_cases hfar : 1 ≤ y-d
     · exact (sub_nonpos.mpr (far_price hv hm hp le_rfl (by simpa using hfar))).trans
         (le_max_right _ _)
@@ -137,12 +137,12 @@ theorem price_envelope (hk : 0 < k) (hv : 0 < v) (hp : 0 < m)
       simp only [add_zero,Real.log_one,mul_zero,sub_zero]
       nlinarith
     linarith [intrinsic_gap hp hd.le hy.1]
-  have hleft (s : ℝ) (_ : s ∈ Icc 0 t) : F (d,s) ≤ canonicalPrice k h d s := by
-    refine le_trans ?_ (canonicalPrice_bounds hk.le d s).1
+  have hleft (s : ℝ) (_ : s ∈ Icc 0 t) : F (d,s) ≤ canonicalPrice k h d s.toNNReal := by
+    refine le_trans ?_ (canonicalPrice_bounds hk.le d s.toNNReal).1
     simp only [F,P,E,envelope, sub_self,mul_zero,zero_mul,neg_zero,add_zero,
       stationaryPutTail_at_join]
     exact le_max_left _ _
-  have hright (s : ℝ) (hs : s ∈ Icc 0 t) : F (R,s) ≤ canonicalPrice k h R s := by
+  have hright (s : ℝ) (hs : s ∈ Icc 0 t) : F (R,s) ≤ canonicalPrice k h R s.toNNReal := by
     have hr : Real.exp (v^2*s+3/2*Real.log (1+s)) ≤ R-d := by
       apply le_trans _ (le_sub_iff_add_le'.mpr (le_max_right _ _))
       apply Real.exp_le_exp.mpr
@@ -152,7 +152,7 @@ theorem price_envelope (hk : 0 < k) (hv : 0 < v) (hp : 0 < m)
     change stationaryPutTail m d R + -E (R,s) ≤ _
     rw [← sub_eq_add_neg]
     exact (sub_nonpos.mpr (far_price hv hm hp hs.1 hr)).trans
-      ((le_max_right _ _).trans (canonicalPrice_bounds hk.le R s).1)
+      ((le_max_right _ _).trans (canonicalPrice_bounds hk.le R s.toNNReal).1)
   exact smooth_lower_on_cylinder hk.le ht le_rfl
     (fun z hz => (hF z hz.2.1).continuousAt.continuousWithinAt)
     (fun z hz => (hF z hz.2.1.le).contDiffWithinAt) ho h0 hleft hright (x,t)
@@ -175,8 +175,14 @@ theorem canonical_sharp_upper (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
   have hx : d < x := log_floor_strict hk hh ht
   have hex : Real.exp x = canonicalStockBoundary k h t :=
     Real.exp_log ((floor_pos hk h).trans (stock_floor_strict hk hh ht))
-  have hx0 := Real.exp_lt_one_iff.mp (hex.trans_lt (canonicalStockBoundary_lt_one hk.le ht))
-  have hc := (canonicalPrice_contact_iff hk.le x ht).mpr hex.le
+  have hlt := canonicalStockBoundary_lt_one (k := k) (h := h) hk.le
+    (Real.toNNReal_pos.mpr ht)
+  rw [Real.coe_toNNReal t ht.le] at hlt
+  have hx0 := Real.exp_lt_one_iff.mp (hex.trans_lt hlt)
+  have hiff := canonicalPrice_contact_iff (k := k) (h := h) hk.le x
+    (T := t.toNNReal) (Real.toNNReal_pos.mpr ht)
+  rw [Real.coe_toNNReal t ht.le] at hiff
+  have hc := hiff.mpr hex.le
   rw [putPayoff,max_eq_left (sub_nonneg.mpr (Real.exp_le_one_iff.mpr hx0.le))] at hc
   have hlo := price_envelope hk hv hm (by simpa [m, v, a] using perpetualExponent_eq_speed_add k h)
     hd (perpetualExponent_quadratic (h := h) hk.le)

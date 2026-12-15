@@ -101,7 +101,8 @@ theorem smooth_le_canonicalPrice_on_cylinder {k h : ℝ} (hk : 0 ≤ k)
     (hleft : ∀ t ∈ Icc a T, F (L, t) ≤ canonicalPrice k h L t.toNNReal)
     (hright : ∀ t ∈ Icc a T, F (R, t) ≤ canonicalPrice k h R t.toNNReal) :
     ∀ z ∈ Icc L R ×ˢ Icc a T, F z ≤ canonicalPrice k h z.1 z.2.toNNReal := by
-  have hh := smoothPricingSubsolution_le hk haT (canonicalPrice_clamped_continuous hk).neg.continuousOn
+  have hh := smoothPricingSubsolution_le hk haT
+    (canonicalPrice_clamped_continuous hk).neg.continuousOn
     hF.neg hFs.neg (fun z hz => neg_canonicalPrice_smooth_subsolution hk z (hcont hz))
     (fun z hz => by
       change 0 ≤ pricingOperator k h (fun y => -F y) z

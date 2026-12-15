@@ -44,12 +44,12 @@ open scoped Topology ContDiff
 theorem canonicalPrice_spatial_test_in_exercise {k h x t : ℝ} {F : ℝ → ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t)
     (hx : x ≤ canonicalLogBoundary k h t) (hF : ContDiffAt ℝ 2 F x)
-    (hm : IsLocalMax (fun y => F y - canonicalPrice k h y t) x) :
+    (hm : IsLocalMax (fun y => F y - canonicalPrice k h y t.toNNReal) x) :
     deriv (deriv F) x ≤ -Real.exp x := by
   have hdF := hF.differentiableAt (by norm_num)
   have hfit := canonicalPrice_hasDerivAt_exercise hk hh hhk ht hx
   have hsub := (hdF.hasDerivAt.sub hfit).deriv
-  change deriv (fun y => F y-canonicalPrice k h y t) x = deriv F x- -Real.exp x at hsub
+  change deriv (fun y => F y-canonicalPrice k h y t.toNNReal) x = deriv F x- -Real.exp x at hsub
   rw [hm.deriv_eq_zero] at hsub
   have hslope : deriv F x = -Real.exp x := by linarith
   let G : ℝ → ℝ := fun y => F y-(1-Real.exp y)
@@ -64,7 +64,7 @@ theorem canonicalPrice_spatial_test_in_exercise {k h x t : ℝ} {F : ℝ → ℝ
       deriv.fun_neg',sub_neg_eq_add] using iteratedDeriv_fun_sub (n := 2) hF hg
   have hgm : ∀ᶠ y in 𝓝[<] x, G y ≤ G x := by
     filter_upwards [nhdsWithin_le_nhds hm,self_mem_nhdsWithin] with y hy hyx
-    change F y-canonicalPrice k h y t ≤ F x-canonicalPrice k h x t at hy
+    change F y-canonicalPrice k h y t.toNNReal ≤ F x-canonicalPrice k h x t.toNNReal at hy
     rw [canonicalPrice_exercise_value hk hh hhk ht hx,
       canonicalPrice_exercise_value hk hh hhk ht ((show y < x from hyx).le.trans hx)] at hy
     exact hy
@@ -78,9 +78,10 @@ theorem canonicalPrice_no_positive_convex_lower_max {k h x t : ℝ} {U : ℝ →
     (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t)
     (hU : ContDiffAt ℝ 2 (fun z : ℝ × ℝ => U z.1 z.2) (x,t))
     (hconvex : 0 ≤ deriv (deriv (fun y => U y t)) x)
-    (hspace : IsLocalMax (fun y => U y t-canonicalPrice k h y t) x)
-    (htime : ∀ᶠ s in 𝓝[<] t, U x s-canonicalPrice k h x s ≤ U x t-canonicalPrice k h x t)
-    (hpos : canonicalPrice k h x t < U x t)
+    (hspace : IsLocalMax (fun y => U y t-canonicalPrice k h y t.toNNReal) x)
+    (htime : ∀ᶠ s in 𝓝[<] t, U x s-canonicalPrice k h x s.toNNReal ≤
+      U x t-canonicalPrice k h x t.toNNReal)
+    (hpos : canonicalPrice k h x t.toNNReal < U x t)
     (hsub : pricingOperator k h (fun z => U z.1 z.2) (x,t) ≤ 0) : False := by
   have hUx : ContDiffAt ℝ 2 (fun y => U y t) x :=
     hU.comp (f := fun y : ℝ => (y,t)) x (by fun_prop)
@@ -91,9 +92,9 @@ theorem canonicalPrice_no_positive_convex_lower_max {k h x t : ℝ} {U : ℝ →
   have hz : (x,t) ∈ canonicalContinuationRegion k h := by
     rw [canonicalContinuationRegion_eq_logBoundary hk hh hhk]
     exact ⟨ht,hx⟩
-  have hp : ContDiffAt ℝ 2 (fun z : ℝ × ℝ => canonicalPrice k h z.1 z.2) (x,t) :=
+  have hp : ContDiffAt ℝ 2 (fun z : ℝ × ℝ => canonicalPrice k h z.1 z.2.toNNReal) (x,t) :=
     (canonicalPrice_contDiffAt hk.le hz).of_le (WithTop.coe_le_coe.mpr le_top)
-  let V : ℝ × ℝ → ℝ := fun z => U z.1 z.2-canonicalPrice k h z.1 z.2
+  let V : ℝ × ℝ → ℝ := fun z => U z.1 z.2-canonicalPrice k h z.1 z.2.toNNReal
   have hV : ContDiffAt ℝ 2 V (x,t) := hU.sub hp
   have hd : DifferentiableAt ℝ (fun s => V (x,s)) t :=
     (hV.comp (f := fun s : ℝ => (x,s)) t (by fun_prop)).differentiableAt (by norm_num)
@@ -103,7 +104,7 @@ theorem canonicalPrice_no_positive_convex_lower_max {k h x t : ℝ} {U : ℝ →
   have hsum := pricingOperator_add hV hp k h
   simp only [V,sub_add_cancel] at hsum
   change pricingOperator k h (fun z => U z.1 z.2) (x,t) = pricingOperator k h V (x,t)+
-    pricingOperator k h (fun z => canonicalPrice k h z.1 z.2) (x,t) at hsum
+    pricingOperator k h (fun z => canonicalPrice k h z.1 z.2.toNNReal) (x,t) at hsum
   rw [canonicalPrice_pricingOperator hk.le hz,add_zero] at hsum
   have hPV : pricingOperator k h V (x,t) ≤ 0 := by rw [← hsum]; exact hsub
   unfold pricingOperator at hPV
@@ -124,22 +125,22 @@ theorem convex_subsolution_le_canonicalPrice_on_strip {k h T : ℝ} {U : ℝ →
       0 ≤ deriv (deriv (fun y => U y t)) x)
     (hsub : ∀ x t, 0 < t → t ≤ T → L t < x → x < R t →
       pricingOperator k h (fun z => U z.1 z.2) (x,t) ≤ 0)
-    (hinit : ∀ x, L 0 ≤ x → x ≤ R 0 → U x 0 ≤ canonicalPrice k h x 0)
-    (hleft : ∀ t, 0 ≤ t → t ≤ T → U (L t) t ≤ canonicalPrice k h (L t) t)
-    (hright : ∀ t, 0 ≤ t → t ≤ T → U (R t) t ≤ canonicalPrice k h (R t) t) :
-    ∀ z ∈ twoSidedStrip L R T, U z.1 z.2 ≤ canonicalPrice k h z.1 z.2 := by
+    (hinit : ∀ x, L 0 ≤ x → x ≤ R 0 → U x 0 ≤ canonicalPrice k h x (Real.toNNReal 0))
+    (hleft : ∀ t, 0 ≤ t → t ≤ T → U (L t) t ≤ canonicalPrice k h (L t) t.toNNReal)
+    (hright : ∀ t, 0 ≤ t → t ≤ T → U (R t) t ≤ canonicalPrice k h (R t) t.toNNReal) :
+    ∀ z ∈ twoSidedStrip L R T, U z.1 z.2 ≤ canonicalPrice k h z.1 z.2.toNNReal := by
   intro z hz
   by_contra! hn
-  let V : ℝ × ℝ → ℝ := fun z => U z.1 z.2-canonicalPrice k h z.1 z.2
+  let V : ℝ × ℝ → ℝ := fun z => U z.1 z.2-canonicalPrice k h z.1 z.2.toNNReal
   have hVc : ContinuousOn V (twoSidedStrip L R T) :=
-      hUc.sub (canonicalPrice_continuous hk.le).continuousOn
+      hUc.sub (canonicalPrice_clamped_continuous hk.le).continuousOn
   obtain ⟨w,hw,hmax⟩ := hQ.exists_isMaxOn ⟨z,hz⟩ hVc
   have hpos : 0 < V w := (sub_pos.mpr hn).trans_le (hmax hz)
   obtain ⟨hw0,hwT,hwL,hwR⟩ := hw
   have hwt : 0 < w.2 := lt_of_le_of_ne hw0 (by
     intro he
     have hi := hinit w.1 (by simpa [← he] using hwL) (by simpa [← he] using hwR)
-    have hh : U w.1 w.2 ≤ canonicalPrice k h w.1 w.2 := by simpa [he] using hi
+    have hh : U w.1 w.2 ≤ canonicalPrice k h w.1 w.2.toNNReal := by simpa [he] using hi
     exact not_lt_of_ge hh (sub_pos.mp hpos))
   have hl : L w.2 < w.1 := lt_of_le_of_ne hwL (by
     intro he

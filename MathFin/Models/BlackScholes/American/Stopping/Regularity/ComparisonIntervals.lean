@@ -46,14 +46,14 @@ theorem canonicalStraightDifference_superlevel_interval {k h c d t ε : ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) (hc : 0 < c) (hd : d ≤ 0)
     (ht : 0 < t) (hε : 0 ≤ ε) :
     OrdConnected {x | canonicalLogBoundary k h t < x ∧
-      ε < straightDifference (canonicalPrice k h) k h c d x t} :=
+      ε < straightDifference (fun x t => canonicalPrice k h x t.toNNReal) k h c d x t} :=
   straightDifference_superlevel_interval (canonicalPrice_continuousBoundaryPutSolution hk hh hhk)
     hc hd ht hε
 
 theorem canonicalStraightDifference_positive_interval {k h c d t : ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) (hc : 0 < c) (hd : d ≤ 0) (ht : 0 < t) :
     OrdConnected {x | canonicalLogBoundary k h t < x ∧
-      0 < straightDifference (canonicalPrice k h) k h c d x t} :=
+      0 < straightDifference (fun x t => canonicalPrice k h x t.toNNReal) k h c d x t} :=
   canonicalStraightDifference_superlevel_interval hk hh hhk hc hd ht le_rfl
 
 /-- A line cannot reach contact after lying strictly above the canonical
@@ -66,8 +66,9 @@ theorem canonicalLogBoundary_no_return_contact {k h c d a T U : ℝ}
     (hpast : ∀ t ∈ Ico a T, canonicalLogBoundary k h t < d - c * t)
     (hfuture : canonicalLogBoundary k h U < d - c * U) : False := by
   let hp := canonicalPrice_continuousBoundaryPutSolution hk hh hhk
+  let p := fun (x t : ℝ) => canonicalPrice k h x t.toNNReal
   have hU : 0 < U := (ha.trans haT).trans hTU
-  have hpos : 0 < straightDifference (canonicalPrice k h) k h c d (d-c*U) U := by
+  have hpos : 0 < straightDifference p k h c d (d-c*U) U := by
     simpa only [lineDifference,movingLineTransform,zero_add] using
       lineDifference_on_line_pos hp hU hfuture
   obtain ⟨x,hx,hpx⟩ := straightDifference_positive_at_earlier_time hp hc hd

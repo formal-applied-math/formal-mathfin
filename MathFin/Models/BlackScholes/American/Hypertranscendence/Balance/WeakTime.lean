@@ -53,14 +53,16 @@ intrinsic premium, integrated over `[0, T]` against `Real.exp (-s * t)`, equals 
 premium increment `Real.exp (-s * T) * premium(T) - premium(0)`. -/
 theorem weak_time (hk : 0 < k) (hT : 0 < T) (x s : ℝ) :
     (∫ t in (0:ℝ)..T, Real.exp (-s*t) *
-      (deriv (canonicalPrice k h x) t - s * canonicalIntrinsicPremium k h x t)) =
+      (deriv (fun u => canonicalPrice k h x u.toNNReal) t -
+        s * canonicalIntrinsicPremium k h x t)) =
     Real.exp (-s*T) * canonicalIntrinsicPremium k h x T - canonicalIntrinsicPremium k h x 0 := by
-  have hc : Continuous (canonicalPrice k h x) :=
-    (canonicalPrice_continuous hk.le).comp (continuous_const.prodMk continuous_id)
-  refine integral_weighted_deriv_of_monotone hT hc (canonicalPrice_monotone_time hk.le x) ?_ s
-    (1 - Real.exp x)
+  have hc : Continuous (fun t : ℝ => canonicalPrice k h x t.toNNReal) :=
+    (canonicalPrice_clamped_continuous hk.le).comp
+      (show Continuous (fun t : ℝ => (x, t)) by fun_prop)
+  refine integral_weighted_deriv_of_monotone hT hc (fun a b hab =>
+    canonicalPrice_monotone_time hk.le x (Real.toNNReal_mono hab)) ?_ s (1 - Real.exp x)
   intro t ht hpay
-  rw [canonicalPrice_initial hk.le] at hpay
+  rw [Real.toNNReal_zero, canonicalPrice_initial hk.le] at hpay
   have hreg : (x,t) ∈ canonicalContinuationRegion k h := ⟨ht,hpay⟩
   exact ((canonicalPrice_contDiffAt hk.le hreg).differentiableAt (by simp)).comp
     (f := fun u : ℝ => (x,u)) t (by fun_prop)
@@ -69,8 +71,8 @@ theorem weak_time (hk : 0 < k) (hT : 0 < T) (x s : ℝ) :
 `canonicalPrice k h x` equals `canonicalPrice k h x T - canonicalPrice k h x 0`, including at
 log-spots that move from exercise into continuation. -/
 theorem weak_time_unweighted (hk : 0 < k) (hT : 0 < T) (x : ℝ) :
-    (∫ t in (0:ℝ)..T, deriv (canonicalPrice k h x) t) =
-      canonicalPrice k h x T - canonicalPrice k h x 0 := by
+    (∫ t in (0:ℝ)..T, deriv (fun u => canonicalPrice k h x u.toNNReal) t) =
+      canonicalPrice k h x T.toNNReal - canonicalPrice k h x (Real.toNNReal 0) := by
   simpa only [canonicalIntrinsicPremium, neg_zero, zero_mul, Real.exp_zero, one_mul,
     sub_zero, sub_sub_sub_cancel_right] using weak_time hk hT x 0
 

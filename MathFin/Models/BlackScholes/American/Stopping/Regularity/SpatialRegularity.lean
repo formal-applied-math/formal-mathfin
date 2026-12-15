@@ -48,18 +48,18 @@ open scoped Topology
 theorem canonicalPrice_exercise_value {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t)
     (hx : x ≤ canonicalLogBoundary k h t) :
-    canonicalPrice k h x t = 1-Real.exp x := by
+    canonicalPrice k h x t.toNNReal = 1-Real.exp x := by
   rw [(canonicalPrice_contact_iff_logBoundary hk hh hhk ht).mpr hx]
   exact putPayoff_of_nonpos (hx.trans (canonicalLogBoundary_neg hk hh hhk ht).le)
 
 theorem canonicalPrice_hasDerivAt_boundary {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    HasDerivAt (fun x => canonicalPrice k h x t)
+    HasDerivAt (fun x => canonicalPrice k h x t.toNNReal)
       (-Real.exp (canonicalLogBoundary k h t)) (canonicalLogBoundary k h t) := by
   let b := canonicalLogBoundary k h t
   have he : HasDerivAt (fun x : ℝ => 1-Real.exp x) (-Real.exp b) b := by
     exact (Real.hasDerivAt_exp b).const_sub 1
-  have hl : HasDerivWithinAt (fun x => canonicalPrice k h x t) (-Real.exp b) (Iic b) b :=
+  have hl : HasDerivWithinAt (fun x => canonicalPrice k h x t.toNNReal) (-Real.exp b) (Iic b) b :=
     he.hasDerivWithinAt.congr_of_mem
       (fun x hx => canonicalPrice_exercise_value hk hh hhk ht hx) (by simp)
   have hu := hl.union (canonicalPrice_smooth_fit hk hh hhk ht)
@@ -69,7 +69,7 @@ theorem canonicalPrice_hasDerivAt_boundary {k h t : ℝ} (hk : 0 < k)
 theorem canonicalPrice_hasDerivAt_exercise {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t)
     (hx : x ≤ canonicalLogBoundary k h t) :
-    HasDerivAt (fun y => canonicalPrice k h y t) (-Real.exp x) x := by
+    HasDerivAt (fun y => canonicalPrice k h y t.toNNReal) (-Real.exp x) x := by
   rcases hx.eq_or_lt with he | hx
   · rw [he]
     exact canonicalPrice_hasDerivAt_boundary hk hh hhk ht
@@ -81,7 +81,7 @@ theorem canonicalPrice_hasDerivAt_exercise {k h x t : ℝ} (hk : 0 < k)
 
 theorem canonicalPrice_differentiableAt_spatial {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) (x : ℝ) :
-    DifferentiableAt ℝ (fun y => canonicalPrice k h y t) x := by
+    DifferentiableAt ℝ (fun y => canonicalPrice k h y t.toNNReal) x := by
   rcases le_or_gt x (canonicalLogBoundary k h t) with hx | hx
   · exact (canonicalPrice_hasDerivAt_exercise hk hh hhk ht hx).differentiableAt
   · apply canonicalPrice_differentiableAt_continuation hk.le ht
@@ -101,7 +101,7 @@ theorem canonicalStockPrice_continuousAt {k h S t : ℝ} (hk : 0 ≤ k) (hS : 0 
     ContinuousAt (fun z : ℝ × ℝ => canonicalStockPrice k h z.1 z.2) (S,t) := by
   have hm : ContinuousAt (fun z : ℝ × ℝ => (Real.log z.1,z.2)) (S,t) := by
     fun_prop (disch := exact hS.ne')
-  have hc := (canonicalPrice_continuous (h := h) hk).continuousAt.comp
+  have hc := (canonicalPrice_clamped_continuous (h := h) hk).continuousAt.comp
     (f := fun z : ℝ × ℝ => (Real.log z.1,z.2)) hm
   apply hc.congr_of_eventuallyEq
   filter_upwards [continuousAt_fst.preimage_mem_nhds (Ioi_mem_nhds hS)] with z hz
@@ -117,7 +117,7 @@ theorem canonicalStockPrice_gradient_continuousAt {k h S t : ℝ} (hk : 0 < k)
 
 theorem canonicalPrice_spatial_deriv_eq_stock {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    deriv (fun y => canonicalPrice k h y t) x =
+    deriv (fun y => canonicalPrice k h y t.toNNReal) x =
       deriv (fun S => canonicalStockPrice k h S t) (Real.exp x)*Real.exp x :=
   ((canonicalStockPrice_differentiableAt_spatial hk hh hhk ht (Real.exp_pos x)).hasDerivAt.comp x
     (Real.hasDerivAt_exp x)).deriv
@@ -126,7 +126,8 @@ theorem canonicalPrice_spatial_deriv_eq_stock {k h x t : ℝ} (hk : 0 < k)
 maturity slice or from within continuation. -/
 theorem canonicalPrice_gradient_continuousAt {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    ContinuousAt (fun z : ℝ × ℝ => deriv (fun y => canonicalPrice k h y z.2) z.1) (x,t) := by
+    ContinuousAt (fun z : ℝ × ℝ => deriv (fun y => canonicalPrice k h y z.2.toNNReal) z.1)
+      (x,t) := by
   have hm : ContinuousAt (fun z : ℝ × ℝ => (Real.exp z.1,z.2)) (x,t) := by fun_prop
   have hg := (canonicalStockPrice_gradient_continuousAt hk hh hhk ht (Real.exp_pos x)).comp
     (f := fun z : ℝ × ℝ => (Real.exp z.1,z.2)) hm

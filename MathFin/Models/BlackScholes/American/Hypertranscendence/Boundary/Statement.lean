@@ -90,8 +90,12 @@ theorem brownianUsualExerciseBoundary_hypertranscendental {K r q σ : ℝ}
     · rw [physical_normalization hK hr hq hσ hτ]
       exact mul_pos hK (Real.exp_pos _)
     · rw [physical_stock_normalization hK hr hq hσ hτ]
-      exact mul_lt_of_lt_one_right hK (canonicalStockBoundary_lt_one
-        (Boundary.normalizedRate_pos hr hσ).le (by positivity))
+      have hlt := canonicalStockBoundary_lt_one
+        (k := Boundary.normalizedRate r σ) (h := Boundary.normalizedRate q σ)
+        (T := Real.toNNReal (σ ^ 2 / 2 * τ))
+        (Boundary.normalizedRate_pos hr hσ).le (Real.toNNReal_pos.mpr (by positivity))
+      rw [Real.coe_toNNReal (σ ^ 2 / 2 * τ) (by positivity)] at hlt
+      exact mul_lt_of_lt_one_right hK hlt
   · obtain ⟨hl, hb⟩ := physical_analytic hK hr hq hσ
     rcases hf with rfl | rfl
     · exact fun t ht => (Complex.reCLM.analyticAt _).comp (hb t ht)

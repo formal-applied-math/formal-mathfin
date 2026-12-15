@@ -49,13 +49,13 @@ open Stopping
 /-- The gap between the stationary put tail and the canonical put price, multiplied by
 `exp (m (x - d))`. -/
 noncomputable def deficit (k h m d x t : ℝ) :=
-  Real.exp (m*(x-d)) * (stationaryPutTail m d x - canonicalPrice k h x t)
+  Real.exp (m*(x-d)) * (stationaryPutTail m d x - canonicalPrice k h x t.toNNReal)
 
 theorem deficit_continuous {k h m d : ℝ} (hk : 0 < k) :
     Continuous (fun z : ℝ × ℝ => deficit k h m d z.1 z.2) := by
   unfold deficit stationaryPutTail
   exact Continuous.mul (by fun_prop)
-    (Continuous.sub (by fun_prop) (canonicalPrice_continuous hk.le))
+    (Continuous.sub (by fun_prop) (canonicalPrice_clamped_continuous hk.le))
 
 theorem deficit_nonneg {k h m d x t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hm : 0 < m)
     (he : k+(k-h-1)*m-m^2=0) (hd0 : d < 0) (hd : Real.exp d = m/(1+m)) (ht : 0 ≤ t) :
@@ -67,13 +67,13 @@ theorem deficit_nonneg {k h m d x t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hm : 0 <
 theorem deficit_smooth {k h m d x t : ℝ} (hk : 0 < k)
     (hz : (x,t) ∈ canonicalContinuationRegion k h) :
     ContDiffAt ℝ 2 (fun z : ℝ × ℝ => deficit k h m d z.1 z.2) (x,t) := by
-  have hp : ContDiffAt ℝ 2 (fun z : ℝ × ℝ => canonicalPrice k h z.1 z.2) (x,t) :=
+  have hp : ContDiffAt ℝ 2 (fun z : ℝ × ℝ => canonicalPrice k h z.1 z.2.toNNReal) (x,t) :=
     (canonicalPrice_contDiffAt hk.le hz).of_le (WithTop.coe_le_coe.mpr le_top)
   unfold deficit stationaryPutTail
   exact ContDiffAt.mul (by fun_prop) (ContDiffAt.sub (by fun_prop) hp)
 
 theorem deficit_eq (k h m d x t : ℝ) :
-    deficit k h m d x t = (1-Real.exp d) - Real.exp (m*(x-d))*canonicalPrice k h x t := by
+    deficit k h m d x t = (1-Real.exp d) - Real.exp (m*(x-d))*canonicalPrice k h x t.toNNReal := by
   unfold deficit stationaryPutTail
   rw [mul_sub, mul_left_comm, ← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero, mul_one]
 
@@ -88,7 +88,7 @@ theorem deficit_pde {k h m d x t : ℝ} (hk : 0 < k) (he : k+(k-h-1)*m-m^2=0)
     have h := iteratedDeriv_fun_mul (n := 2) hE hP
     simpa [Finset.sum_range_succ, iteratedDeriv_succ, Nat.choose] using h
   let E (y : ℝ) := Real.exp (m*(y-d))
-  let P (y : ℝ) := canonicalPrice k h y t
+  let P (y : ℝ) := canonicalPrice k h y t.toNNReal
   have hE : ContDiffAt ℝ 2 E x := by unfold E; fun_prop
   have hP : ContDiffAt ℝ 2 P x :=
     ((canonicalPrice_contDiffAt hk.le hz).of_le (WithTop.coe_le_coe.mpr le_top)).comp
@@ -99,7 +99,8 @@ theorem deficit_pde {k h m d x t : ℝ} (hk : 0 < k) (he : k+(k-h-1)*m-m^2=0)
   have hpde := canonicalPrice_pricingOperator hk.le hz
   unfold pricingOperator at hpde
   dsimp only at hpde
-  rw [show deficit k h m d x = (fun s => (1-Real.exp d) - E x*canonicalPrice k h x s)
+  rw [show deficit k h m d x =
+        (fun s => (1-Real.exp d) - E x*canonicalPrice k h x s.toNNReal)
         from funext (deficit_eq k h m d x),
     show (fun y => deficit k h m d y t) = (fun y => (1-Real.exp d) - E y * P y)
         from funext (fun y => deficit_eq k h m d y t)]
@@ -108,6 +109,6 @@ theorem deficit_pde {k h m d x t : ℝ} (hk : 0 < k) (he : k+(k-h-1)*m-m^2=0)
       deriv_fun_mul (hE.differentiableAt (by norm_num)) (hP.differentiableAt (by norm_num))]
   rw [hd, deriv_const_mul_field, hd]
   unfold P
-  linear_combination -E x * hpde + (E x * canonicalPrice k h x t) * he
+  linear_combination -E x * hpde + (E x * canonicalPrice k h x t.toNNReal) * he
 
 end MathFin.BlackScholes.AmericanPut.Hyper

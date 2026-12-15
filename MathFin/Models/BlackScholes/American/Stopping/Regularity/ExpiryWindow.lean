@@ -41,7 +41,7 @@ theorem expiryBarrier_le_canonicalPrice {k h T : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (hT1 : T ≤ 1)
     (hsmall : (|k - h - 1| + k) * Real.sqrt T ≤ 1 / 4) :
     ∀ z ∈ twoSidedStrip (fun t => -Real.sqrt t) Real.sqrt T,
-      expiryBarrier z.1 z.2 ≤ canonicalPrice k h z.1 z.2 := by
+      expiryBarrier z.1 z.2 ≤ canonicalPrice k h z.1 z.2.toNNReal := by
   have hL : Continuous (fun t : ℝ => -Real.sqrt t) := Real.continuous_sqrt.neg
   have hR : Continuous Real.sqrt := Real.continuous_sqrt
   apply convex_subsolution_le_canonicalPrice_on_strip hk hh hhk hL hR
@@ -59,19 +59,20 @@ theorem expiryBarrier_le_canonicalPrice {k h T : ℝ} (hk : 0 < k)
     linarith
   · intro x _ _
     simpa only [expiryBarrier_zero] using
-      (putPayoff_nonneg x).trans (canonicalPrice_bounds (h := h) hk.le x 0).1
+      (putPayoff_nonneg x).trans (canonicalPrice_bounds (h := h) hk.le x (Real.toNNReal 0)).1
   · intro t ht htT
     exact (expiryBarrier_left_le_payoff ht (htT.trans hT1)).trans
-        (canonicalPrice_bounds hk.le _ t).1
+        (canonicalPrice_bounds hk.le _ t.toNNReal).1
   · intro t ht _
     simpa using (putPayoff_nonneg (Real.sqrt t)).trans
-      (canonicalPrice_bounds (h := h) hk.le (Real.sqrt t) t).1
+      (canonicalPrice_bounds (h := h) hk.le (Real.sqrt t) t.toNNReal).1
 
 theorem canonicalPrice_exists_expiryBarrier_window {k h : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) :
     ∃ T : ℝ, 0 < T ∧ ∀ z ∈ twoSidedStrip (fun t => -Real.sqrt t) Real.sqrt T,
-      expiryBarrier z.1 z.2 ≤ canonicalPrice k h z.1 z.2 :=
-  exists_expiryBarrier_window_of_le fun _ hT1 hsmall =>
+      expiryBarrier z.1 z.2 ≤ canonicalPrice k h z.1 z.2.toNNReal :=
+  exists_expiryBarrier_window_of_le
+    (p := fun x t => canonicalPrice k h x t.toNNReal) fun _ hT1 hsmall =>
     expiryBarrier_le_canonicalPrice hk hh hhk hT1 hsmall
 
 end MathFin.BlackScholes.AmericanPut.Stopping

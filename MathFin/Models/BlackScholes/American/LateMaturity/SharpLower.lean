@@ -69,8 +69,8 @@ theorem deficit_quadratic {k m d y L : ℝ} (hk : 0 < k) (hm : 0 < m)
     have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-u)) (Real.exp_pos u).le
     rw [← Real.exp_add,neg_add_cancel,Real.exp_zero] at h
     nlinarith only [h,mul_le_mul_of_nonneg_left h hu]
-  have hb : 1-Real.exp (d+2*y) ≤ canonicalPrice k h (d+2*y) T :=
-    (le_max_left _ _).trans (canonicalPrice_bounds hk.le _ _).1
+  have hb : 1-Real.exp (d+2*y) ≤ canonicalPrice k h (d+2*y) T.toNNReal :=
+    (le_max_left _ _).trans (canonicalPrice_bounds hk.le _ T.toNNReal).1
   have ht : Real.exp d*(m+1) = m := by rw [he]; field_simp; ring
   let z := (m+1)*(2*y)
   have hz : 0 ≤ z := by unfold z; positivity
@@ -113,7 +113,11 @@ theorem canonical_sharp_lower {k h t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 
   have hy : 0 < y := sub_pos.mpr (log_floor_strict hk hh ht)
   have hB : Real.exp b = canonicalStockBoundary k h t :=
     Real.exp_log ((floor_pos hk h).trans (stock_floor_strict hk hh ht))
-  have hb0 : b < 0 := Real.exp_lt_one_iff.mp (hB.trans_lt (canonicalStockBoundary_lt_one hk.le ht))
+  have hb0 : b < 0 := by
+    have hlt := canonicalStockBoundary_lt_one (k := k) (h := h) hk.le
+      (Real.toNNReal_pos.mpr ht)
+    rw [Real.coe_toNNReal t ht.le] at hlt
+    exact Real.exp_lt_one_iff.mp (hB.trans_lt hlt)
   have hyl : y ≤ L := by unfold y L; linarith
   have hlow := moving_dipole hk hh hm hv hd he ((perpetualExponent_quadratic (h := h) hk.le))
     (by dsimp only [v, m]; rw [perpetualExponent_eq_speed_add]; ring) ht

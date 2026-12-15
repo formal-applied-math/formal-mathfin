@@ -126,9 +126,10 @@ theorem canonicalPerpetualPrice_le_stationaryPutCap (hk : 0 < k) (hh : 0 ≤ h)
     (x : ℝ) :
     canonicalPerpetualPrice k h x ≤
       stationaryPutCap (perpetualExponent k h) (perpetualJoin k h) x :=
-  ciSup_le fun T ↦ canonicalPrice_le_stationaryPutCap hk hh (perpetualExponent_pos hk)
-    (perpetualJoin_neg hk) (exp_perpetualJoin hk) (perpetualExponent_quadratic hk.le).ge x
-    T.coe_nonneg
+  ciSup_le fun T ↦ by
+    simpa only [Real.toNNReal_coe] using canonicalPrice_le_stationaryPutCap hk hh
+      (perpetualExponent_pos hk) (perpetualJoin_neg hk) (exp_perpetualJoin hk)
+      (perpetualExponent_quadratic hk.le).ge x T.coe_nonneg
 
 /-! ### The lower bound above the exercise level -/
 
@@ -448,15 +449,23 @@ theorem brownianPerpetualPut_eq_iSup {K r q σ S : ℝ} (hK : 0 ≤ K) (hr : 0 <
 
 /-- Rescaling the horizon by a positive factor does not change the supremum over horizons. -/
 theorem iSup_canonicalPrice_scale (hk : 0 ≤ k) (x : ℝ) {c : ℝ} (hc : 0 < c) :
-    ⨆ T : ℝ≥0, canonicalPrice k h x (c * T) = canonicalPerpetualPrice k h x := by
-  have hb : BddAbove (range fun T : ℝ≥0 ↦ canonicalPrice k h x (c * T)) :=
+    ⨆ T : ℝ≥0, canonicalPrice k h x ((c * (T : ℝ)).toNNReal) =
+      canonicalPerpetualPrice k h x := by
+  have hb : BddAbove (range fun T : ℝ≥0 ↦ canonicalPrice k h x ((c * (T : ℝ)).toNNReal)) :=
     ⟨1, by rintro _ ⟨T, rfl⟩; exact (canonicalPrice_bounds hk x _).2⟩
   refine le_antisymm (ciSup_le fun T ↦ ?_) (ciSup_le fun T ↦ ?_)
-  · exact canonicalPrice_le_canonicalPerpetualPrice (h := h) hk x ⟨c * T, by positivity⟩
-  · refine le_ciSup_of_le hb ⟨T / c, by positivity⟩ (le_of_eq ?_)
-    congr 1
-    change (T : ℝ) = c * ((T : ℝ) / c)
-    field_simp
+  · rw [Real.toNNReal_of_nonneg (by positivity : 0 ≤ c * (T : ℝ))]
+    exact canonicalPrice_le_canonicalPerpetualPrice (h := h) hk x
+      (NNReal.mk (c * (T : ℝ)) (by positivity))
+  · refine le_ciSup_of_le hb ⟨T / c, by positivity⟩ ?_
+    have hEq : canonicalPrice k h x T
+        = canonicalPrice k h x ((c * (↑(⟨T / c, by positivity⟩ : ℝ≥0) : ℝ)).toNNReal) := by
+      refine congrArg (canonicalPrice k h x) (NNReal.coe_injective ?_)
+      rw [Real.coe_toNNReal _
+        (by positivity : (0 : ℝ) ≤ c * (↑(⟨T / c, by positivity⟩ : ℝ≥0) : ℝ))]
+      field_simp
+    rw [hEq]
+    exact le_rfl
 
 /-- The perpetual put in physical units is `K` times the perpetual canonical price at log-moneyness
 `log (S / K)`, with rates `2r/σ²` and `2q/σ²`: the horizons rescale by `σ²/2`. -/
@@ -824,7 +833,7 @@ theorem tendsto_americanPrice_market_brownianPerpetualPut
           (constGirsanovMeasure hW hWmeas ((m - r) / σ) T) (europeanPutPayoff K) T)
         atTop (𝓝 (brownianPerpetualPut K r 0 σ S_0)) := by
   refine ⟨fun T ↦ isPricingMeasure_constGirsanovMeasure hW hWmeas hσ.ne' le_rfl, ?_⟩
-  set c : ℝ≥0 := ⟨σ ^ 2 / 2, by positivity⟩
+  let c : ℝ≥0 := ⟨σ ^ 2 / 2, by positivity⟩
   have hc : Tendsto (fun T : ℝ≥0 ↦ c * T) atTop atTop :=
     tendsto_id.const_mul_atTop (NNReal.coe_pos.1 (by positivity : (0 : ℝ) < σ ^ 2 / 2))
   rw [brownianPerpetualPut_eq_canonical hK hr hσ hS]
@@ -832,6 +841,13 @@ theorem tendsto_americanPrice_market_brownianPerpetualPut
     K).congr fun T ↦ ?_
   rw [(americanPrice_market_europeanPutPayoff_eq_canonicalPrice hWmeas hW hpaths hσ le_rfl hK
     hr.le hS).2]
-  rfl
+  congr 1
+  change canonicalPrice (normalizedRate r σ) (normalizedRate 0 σ) (Real.log (S_0 / K))
+    (c * T) = canonicalPrice (normalizedRate r σ) (normalizedRate 0 σ)
+    (Real.log (S_0 / K)) ((σ ^ 2 / 2 * (T : ℝ)).toNNReal)
+  rw [show (c * T : ℝ≥0) = ((σ ^ 2 / 2 * (T : ℝ)).toNNReal) from by
+    refine NNReal.coe_injective ?_
+    have hc2 : (↑c : ℝ) = σ ^ 2 / 2 := rfl
+    rw [NNReal.coe_mul, hc2, Real.coe_toNNReal _ (by positivity)]]
 
 end MathFin.Contracts.BlackScholes

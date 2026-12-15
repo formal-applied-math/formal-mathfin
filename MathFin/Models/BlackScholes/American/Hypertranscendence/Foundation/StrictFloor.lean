@@ -66,14 +66,17 @@ theorem stock_floor_strict (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
   have hd0 : d < 0 := Real.exp_lt_one_iff.mp
     (hd.trans_lt ((div_lt_iff₀ (by positivity)).mpr (by linarith)))
   have hseed : 0 < deficit k h m d 1 0 := by
-    rw [deficit_eq,canonicalPrice_initial hk.le,putPayoff,
+    rw [deficit_eq,Real.toNNReal_zero,canonicalPrice_initial hk.le,putPayoff,
       max_eq_right (sub_nonpos.mpr (Real.one_le_exp_iff.mpr zero_le_one)),mul_zero,sub_zero]
     exact sub_pos.mpr (Real.exp_lt_one_iff.mpr hd0)
   have hpos : 0 < deficit k h m d 1 t := by
     apply deficit_spread hk hh hm he hd0 hd le_rfl ht one_pos one_pos _ hseed
     intro x s hx hs
     rw [canonicalContinuationRegion_eq hk.le]
-    exact ⟨hs,(canonicalStockBoundary_lt_one hk.le hs).trans (Real.one_lt_exp_iff.mpr hx)⟩
+    have hlt := canonicalStockBoundary_lt_one (k := k) (h := h) hk.le
+      (Real.toNNReal_pos.mpr hs)
+    rw [Real.coe_toNNReal s hs.le] at hlt
+    exact ⟨hs,hlt.trans (Real.one_lt_exp_iff.mpr hx)⟩
   by_contra! hle
   have hstrip (x s : ℝ) (hx : d < x) (hs : t < s) :
       (x,s) ∈ canonicalContinuationRegion k h := by

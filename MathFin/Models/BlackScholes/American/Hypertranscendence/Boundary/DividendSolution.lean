@@ -38,10 +38,11 @@ namespace MathFin.BlackScholes.AmericanPut.Stopping
 open Set Boundary
 open scoped ContDiff
 
-/-- The canonical stopping price is a classical dividend put solution when `0 ≤ h ≤ k`. -/
+/-- The time-clamped canonical price is a classical dividend put solution when `0 ≤ h ≤ k`. -/
 theorem canonicalPrice_dividendPutSolution {k h : ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) :
-    DividendPutSolution k h (canonicalPrice k h) (canonicalLogBoundary k h) := by
+    DividendPutSolution k h (fun x t => canonicalPrice k h x t.toNNReal)
+      (canonicalLogBoundary k h) := by
   refine ⟨canonicalPrice_continuousBoundaryPutSolution hk hh hhk, ?_⟩
   intro t ht
   have hanalytic := (Complex.reCLM.analyticAt _).comp ((Hyper.maturityBoundaries_analyticOnNhd hk
@@ -50,7 +51,7 @@ theorem canonicalPrice_dividendPutSolution {k h : ℝ}
 
 /-- The canonical zero-dividend value and boundary witness the normalized existence claim. -/
 theorem normalizedExistence : NormalizedExistenceClaim :=
-  fun k hk ↦ ⟨canonicalPrice k 0, canonicalLogBoundary k 0,
+  fun k hk ↦ ⟨fun (x t : ℝ) => canonicalPrice k 0 x t.toNNReal, canonicalLogBoundary k 0,
     canonicalPrice_dividendPutSolution hk le_rfl hk.le⟩
 
 end MathFin.BlackScholes.AmericanPut.Stopping

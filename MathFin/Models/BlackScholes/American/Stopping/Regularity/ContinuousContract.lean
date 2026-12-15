@@ -34,7 +34,8 @@ open scoped Topology ContDiff
 
 theorem canonicalPrice_continuousBoundaryPutSolution {k h : ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) :
-    ContinuousBoundaryPutSolution k h (canonicalPrice k h) (canonicalLogBoundary k h) := by
+    ContinuousBoundaryPutSolution k h (fun x t => canonicalPrice k h x t.toNNReal)
+      (canonicalLogBoundary k h) := by
   have hregion : canonicalContinuationRegion k h = continuationRegion (canonicalLogBoundary k h) :=
     canonicalContinuationRegion_eq_logBoundary hk hh hhk
   refine {
@@ -50,7 +51,7 @@ theorem canonicalPrice_continuousBoundaryPutSolution {k h : ℝ}
     equation := ?_
     smooth_fit := fun _ ht => canonicalPrice_smooth_fit hk hh hhk ht
     gradient_trace := fun _ ht => canonicalPrice_gradient_trace hk hh hhk ht
-    decay := fun t _ => canonicalPrice_decay hk.le t }
+    decay := fun t _ => canonicalPrice_decay hk.le t.toNNReal }
   · rw [← hregion]
     exact canonicalPrice_contDiffOn hk.le
   · intro x t ht hx

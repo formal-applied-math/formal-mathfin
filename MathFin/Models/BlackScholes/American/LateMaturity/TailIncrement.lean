@@ -58,8 +58,11 @@ private theorem tail_increment_region {k h δ x t : ℝ} (hk : 0 < k)
   have hb := rightBoundary_antitoneOn hk hhk ht.le htδ.le (le_add_of_nonneg_right hδ)
   rw [rightBoundary_eq ht, rightBoundary_eq htδ] at hb
   have hc {s : ℝ} (hs : 0 < s) (hz : canonicalLogBoundary k h s < x) :
-      (x,s) ∈ canonicalContinuationRegion k h :=
-    ⟨hs, (canonicalPrice_strict_continuation_iff hk.le x hs).mpr
+      (x,s) ∈ canonicalContinuationRegion k h := by
+    have hiff := canonicalPrice_strict_continuation_iff (k := k) (h := h) hk.le x
+      (T := s.toNNReal) (Real.toNNReal_pos.mpr hs)
+    rw [Real.coe_toNNReal s hs.le] at hiff
+    exact ⟨hs, hiff.mpr
       (by rw [← Hyper.weak_exp_boundary hk hh hs, Real.exp_lt_exp]; exact hz)⟩
   exact ⟨hc ht hx, hc htδ (hb.trans_lt hx)⟩
 
@@ -68,11 +71,14 @@ private theorem tailTimeIncrement_contDiffAt {k h δ x t : ℝ} (hk : 0 < k)
     (hx : canonicalLogBoundary k h t < x) :
     ContDiffAt ℝ 2 (fun z : ℝ × ℝ => canonicalTimeIncrement k h δ z.1 z.2) (x,t) := by
   obtain ⟨hz0, hz1⟩ := tail_increment_region hk hh hhk hδ ht hx
-  have hp0 : ContDiffAt ℝ 2 (fun z : ℝ × ℝ => canonicalPrice k h z.1 z.2) (x,t) :=
+  have hp0 : ContDiffAt ℝ 2
+      (fun z : ℝ × ℝ => canonicalPrice k h z.1 z.2.toNNReal) (x,t) :=
     (canonicalPrice_contDiffAt hk.le hz0).of_le (WithTop.coe_le_coe.mpr le_top)
-  have hp1 : ContDiffAt ℝ 2 (fun z : ℝ × ℝ => canonicalPrice k h z.1 z.2) (x,t+δ) :=
+  have hp1 : ContDiffAt ℝ 2
+      (fun z : ℝ × ℝ => canonicalPrice k h z.1 z.2.toNNReal) (x,t+δ) :=
     (canonicalPrice_contDiffAt hk.le hz1).of_le (WithTop.coe_le_coe.mpr le_top)
-  have hshift : ContDiffAt ℝ 2 (fun z : ℝ × ℝ => canonicalPrice k h z.1 (z.2+δ)) (x,t) :=
+  have hshift : ContDiffAt ℝ 2
+      (fun z : ℝ × ℝ => canonicalPrice k h z.1 (z.2+δ).toNNReal) (x,t) :=
     hp1.comp (f := fun z : ℝ × ℝ => (z.1,z.2+δ)) (x,t) (by fun_prop)
   exact hshift.sub hp0
 
@@ -84,31 +90,35 @@ private theorem tailTimeIncrement_equation {k h δ x t : ℝ} (hk : 0 < k)
         (k-h-1)*deriv (fun y => canonicalTimeIncrement k h δ y t) x -
         k*canonicalTimeIncrement k h δ x t := by
   obtain ⟨hz0, hz1⟩ := tail_increment_region hk hh hhk hδ ht hx
-  have hs0 : ContDiffAt ℝ 2 (fun y => canonicalPrice k h y t) x :=
+  have hs0 : ContDiffAt ℝ 2 (fun y => canonicalPrice k h y t.toNNReal) x :=
     ((canonicalPrice_contDiffAt hk.le hz0).of_le (WithTop.coe_le_coe.mpr le_top)).comp
       (f := fun y : ℝ => (y,t)) x (by fun_prop)
-  have hs1 : ContDiffAt ℝ 2 (fun y => canonicalPrice k h y (t+δ)) x :=
+  have hs1 : ContDiffAt ℝ 2 (fun y => canonicalPrice k h y (t+δ).toNNReal) x :=
     ((canonicalPrice_contDiffAt hk.le hz1).of_le (WithTop.coe_le_coe.mpr le_top)).comp
       (f := fun y : ℝ => (y,t+δ)) x (by fun_prop)
-  have hd0 : DifferentiableAt ℝ (canonicalPrice k h x) t :=
+  have hd0 : DifferentiableAt ℝ (fun s => canonicalPrice k h x s.toNNReal) t :=
     ((canonicalPrice_contDiffAt hk.le hz0).comp (f := fun s : ℝ => (x,s)) t
       (by fun_prop)).differentiableAt (by simp)
-  have hd1 : DifferentiableAt ℝ (canonicalPrice k h x) (t+δ) :=
+  have hd1 : DifferentiableAt ℝ (fun s => canonicalPrice k h x s.toNNReal) (t+δ) :=
     ((canonicalPrice_contDiffAt hk.le hz1).comp (f := fun s : ℝ => (x,s)) (t+δ)
       (by fun_prop)).differentiableAt (by simp)
   have hsecond : deriv (deriv (fun y => canonicalTimeIncrement k h δ y t)) x =
-      deriv (deriv (fun y => canonicalPrice k h y (t+δ))) x-
-        deriv (deriv (fun y => canonicalPrice k h y t)) x := by
+      deriv (deriv (fun y => canonicalPrice k h y (t+δ).toNNReal)) x-
+        deriv (deriv (fun y => canonicalPrice k h y t.toNNReal)) x := by
     simpa only [canonicalTimeIncrement,iteratedDeriv_succ,iteratedDeriv_zero] using
       iteratedDeriv_fun_sub (n := 2) hs1 hs0
-  have hdt : DifferentiableAt ℝ (fun s => canonicalPrice k h x (s+δ)) t := by
+  have hdt : DifferentiableAt ℝ (fun s => canonicalPrice k h x (s+δ).toNNReal) t := by
     simpa only [Function.comp_def,id_eq] using hd1.comp t (differentiableAt_id.add_const δ)
   rw [hsecond]
   unfold canonicalTimeIncrement
   rw [deriv_fun_sub (Hyper.weak_differentiable hk hh
     (add_pos_of_pos_of_nonneg ht hδ) x) (Hyper.weak_differentiable hk hh ht x)]
-  rw [deriv_fun_sub hdt hd0,deriv_comp_add_const,
-    canonicalPrice_continuation_pde hk.le hz1,canonicalPrice_continuation_pde hk.le hz0]
+  rw [deriv_fun_sub hdt hd0]
+  have hshift : deriv (fun s => canonicalPrice k h x (s+δ).toNNReal) t =
+      deriv (fun s => canonicalPrice k h x s.toNNReal) (t+δ) :=
+    deriv_comp_add_const (fun s => canonicalPrice k h x s.toNNReal) δ t
+  rw [hshift,canonicalPrice_continuation_pde hk.le hz1,
+    canonicalPrice_continuation_pde hk.le hz0]
   ring
 
 theorem canonicalIncrementGauge_contDiffAt {k h δ x t : ℝ} (hk : 0 < k)

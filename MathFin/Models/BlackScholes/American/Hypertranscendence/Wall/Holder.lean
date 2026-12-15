@@ -55,7 +55,7 @@ private theorem wall_separation (hk : 0 < k) (hh : 0 ≤ h) {x t η : ℝ}
   have hr : c+ρ = x := by unfold c ρ; ring
   have hc (y : ℝ) (hy : y ∈ Ioo (c-ρ) (c+ρ)) :
       (y,t) ∈ canonicalContinuationRegion k h := by
-    refine ⟨ht, lt_of_le_of_ne (canonicalPrice_bounds hk.le y t).1 (fun he => ?_)⟩
+    refine ⟨ht, lt_of_le_of_ne (canonicalPrice_bounds hk.le y t.toNNReal).1 (fun he => ?_)⟩
     exact hy.1.not_ge (hl.symm ▸ (weak_contact hk hh ht).mp he.symm)
   by_contra! hsmall
   refine no_small_forced_profile (c := c) (f := fun y => canonicalIntrinsicPremium k h y t)
@@ -111,7 +111,8 @@ theorem gap_holder (hk : 0 < k) (hh : 0 ≤ h) {a b : ℝ} (ha : 0 < a) (hab : a
   have hhi : canonicalIntrinsicPremium k h (B s) t ≤ M*(t-s) := by
     have htime := hprice (B s) ⟨hbt.trans hts,hsa⟩ s hs t ht
     rw [abs_of_nonneg (sub_nonneg.mpr hst)] at htime
-    have he : canonicalPrice k h (B s) s = 1-Real.exp (B s) := weak_exercise_value hk hh hs0 le_rfl
+    have he : canonicalPrice k h (B s) s.toNNReal = 1-Real.exp (B s) :=
+      weak_exercise_value hk hh hs0 le_rfl
     rw [he] at htime
     exact (le_abs_self _).trans htime
   unfold realLogGap

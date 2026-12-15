@@ -42,8 +42,8 @@ variable {k h t : ℝ}
 
 private theorem no_jump_forced {k h c ρ a : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hρ : 0 < ρ) (hR : h * Real.exp (c+ρ) < k)
-    (hinitL : canonicalPrice k h (c-ρ) a = 1-Real.exp (c-ρ))
-    (hinitR : canonicalPrice k h (c+ρ) a = 1-Real.exp (c+ρ))
+    (hinitL : canonicalPrice k h (c-ρ) a.toNNReal = 1-Real.exp (c-ρ))
+    (hinitR : canonicalPrice k h (c+ρ) a.toNNReal = 1-Real.exp (c+ρ))
     (hcont : ∀ t : ℝ, a < t → ∀ x ∈ Ioo (c-ρ) (c+ρ),
       (x,t) ∈ canonicalContinuationRegion k h) : False := by
   let δ := k-h*Real.exp (c+ρ)
@@ -96,7 +96,11 @@ private theorem later_gt {k h a u : ℝ} (hk : 0 < k)
   let r := canonicalLogBoundary k h a
   have hlr : l < r := Real.log_lt_log hu0 hu
   have hp := (floor_pos hk h).trans (stock_floor_strict hk hh ha)
-  have hr0 : r ≤ 0 := Real.log_nonpos hp.le (canonicalStockBoundary_lt_one hk.le ha).le
+  have hr0 : r ≤ 0 := by
+    have hlt := canonicalStockBoundary_lt_one (k := k) (h := h) hk.le
+      (Real.toNNReal_pos.mpr ha)
+    rw [Real.coe_toNNReal a ha.le] at hlt
+    exact Real.log_nonpos hp.le hlt.le
   have hex : Real.exp r = canonicalStockBoundary k h a := Real.exp_log hp
   let c := (l+r)/2
   let ρ := (r-l)/4
@@ -111,11 +115,13 @@ private theorem later_gt {k h a u : ℝ} (hk : 0 < k)
     · have he := mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr hR) hh'
       rw [hex] at he
       exact he.trans_le (weak_carry hk hh ha)
-  have hinit (x : ℝ) (hx : x ≤ c+ρ) : canonicalPrice k h x a = 1-Real.exp x := by
+  have hinit (x : ℝ) (hx : x ≤ c+ρ) : canonicalPrice k h x a.toNNReal = 1-Real.exp x := by
     have hx0 : x < 0 := hx.trans_lt hR0
-    have hp : canonicalPrice k h x a = putPayoff x :=
-      (canonicalPrice_contact_iff hk.le x ha).mpr
-        ((Real.exp_le_exp.mpr (hx.trans hR.le)).trans_eq hex)
+    have hp : canonicalPrice k h x a.toNNReal = putPayoff x := by
+      have hiff := canonicalPrice_contact_iff (k := k) (h := h) hk.le x
+        (T := a.toNNReal) (Real.toNNReal_pos.mpr ha)
+      rw [Real.coe_toNNReal a ha.le] at hiff
+      exact hiff.mpr ((Real.exp_le_exp.mpr (hx.trans hR.le)).trans_eq hex)
     simpa only [putPayoff,max_eq_left (sub_nonneg.mpr (Real.exp_le_one_iff.mpr hx0.le))] using hp
   apply no_jump_forced hk hh hρ hforce
     (hinit (c-ρ) (by linarith)) (hinit (c+ρ) le_rfl)
@@ -125,8 +131,10 @@ private theorem later_gt {k h a u : ℝ} (hk : 0 < k)
     calc
       u = Real.exp l := (Real.exp_log hu0).symm
       _ < Real.exp x := Real.exp_lt_exp.mpr (hL.trans hx.1)
-  exact ⟨ht0,(canonicalPrice_strict_continuation_iff hk.le x ht0).mpr
-    ((hdown t ht).trans_lt hux)⟩
+  have hiff := canonicalPrice_strict_continuation_iff (k := k) (h := h) hk.le x
+    (T := t.toNNReal) (Real.toNNReal_pos.mpr ht0)
+  rw [Real.coe_toNNReal t ht0.le] at hiff
+  exact ⟨ht0,hiff.mpr ((hdown t ht).trans_lt hux)⟩
 
 theorem canonical_stock_continuous_pos {k h a : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (ha : 0 < a) :

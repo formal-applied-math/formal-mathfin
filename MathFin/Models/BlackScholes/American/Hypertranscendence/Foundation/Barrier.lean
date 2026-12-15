@@ -78,12 +78,14 @@ private theorem mode_far (hma : a ≤ m) (hx : Real.exp (R*t) ≤ x-d) :
 theorem mode_lower (hk : 0 < k) (hm : 0 < m) (hd : d ≤ 0) (hma : a ≤ m)
     (he : k+(k-h-1)*m-m^2=0) (ha : k-h-1=2*a) (hr : R=k+a^2)
     (hx : d ≤ x) (ht : 0 < t) :
-    stationaryPutTail m d x - mode a R d (Real.exp |a|) (x,t) ≤ canonicalPrice k h x t := by
+    stationaryPutTail m d x - mode a R d (Real.exp |a|) (x,t) ≤
+      canonicalPrice k h x t.toNNReal := by
   let L := max x (d + Real.exp (R*t))
   let F : ℝ × ℝ → ℝ := fun z => stationaryPutTail m d z.1 - mode a R d (Real.exp |a|) z
   have hs : ContDiff ℝ 3 F := by unfold F stationaryPutTail mode; fun_prop
-  have h0 (y : ℝ) (hy : y ∈ Icc d L) : F (y,0) ≤ canonicalPrice k h y 0 := by
-    apply le_trans _ (canonicalPrice_bounds hk.le _ _).1
+  have h0 (y : ℝ) (hy : y ∈ Icc d L) :
+      F (y,0) ≤ canonicalPrice k h y (Real.toNNReal 0) := by
+    apply le_trans _ (canonicalPrice_bounds hk.le _ (Real.toNNReal 0)).1
     unfold F
     by_cases hb : 1 ≤ y-d
     · exact (sub_nonpos.mpr (mode_far hma (by simpa using hb))).trans (le_max_right _ _)
@@ -95,17 +97,17 @@ theorem mode_lower (hk : 0 < k) (hm : 0 < m) (hd : d ≤ 0) (hma : a ≤ m)
       simp only [mode, mul_zero, sub_zero, mul_right_comm (Real.exp |a|) (y-d), ← Real.exp_add]
       exact le_mul_of_one_le_left hpos (Real.one_le_exp_iff.mpr (by linarith))
     linarith only [he',intrinsic_gap hm hd hy.1]
-  have hleft (s : ℝ) (_ : s ∈ Icc 0 t) : F (d,s) ≤ canonicalPrice k h d s := by
-    apply le_trans _ (canonicalPrice_bounds hk.le _ _).1
+  have hleft (s : ℝ) (_ : s ∈ Icc 0 t) : F (d,s) ≤ canonicalPrice k h d s.toNNReal := by
+    apply le_trans _ (canonicalPrice_bounds hk.le _ s.toNNReal).1
     simp only [F,mode,sub_self,mul_zero,zero_mul,sub_zero,stationaryPutTail_at_join]
     exact le_max_left _ _
-  have hright (s : ℝ) (hs : s ∈ Icc 0 t) : F (L,s) ≤ canonicalPrice k h L s := by
+  have hright (s : ℝ) (hs : s ∈ Icc 0 t) : F (L,s) ≤ canonicalPrice k h L s.toNNReal := by
     have hR : 0 ≤ R := by rw [hr]; positivity
     have hL : Real.exp (R*s) ≤ L-d :=
       (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hs.2 hR)).trans
         (le_sub_iff_add_le'.mpr (le_max_right _ _))
     exact (sub_nonpos.mpr (mode_far hma hL)).trans
-      ((le_max_right _ _).trans (canonicalPrice_bounds hk.le _ _).1)
+      ((le_max_right _ _).trans (canonicalPrice_bounds hk.le _ s.toNNReal).1)
   exact smooth_lower_on_cylinder hk.le ht le_rfl hs.continuous.continuousOn hs.contDiffOn
     (fun z _ => (mode_pricing he ha hr d (Real.exp |a|) z).le) h0 hleft hright (x,t)
       ⟨⟨hx,le_max_left _ _⟩,ht.le,le_rfl⟩
@@ -138,15 +140,20 @@ theorem log_gap_bound (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
   have hf := stock_floor hk hh ht
   have hex : Real.exp x = canonicalStockBoundary k h t := Real.exp_log (hs.trans_le hf)
   have hx : d ≤ x := Real.log_le_log hs hf
-  have hx' : x ≤ 0 :=
-    Real.exp_le_one_iff.mp (hex.le.trans (canonicalStockBoundary_lt_one hk.le ht).le)
+  have hx' : x ≤ 0 := by
+    have hlt := canonicalStockBoundary_lt_one (k := k) (h := h) hk.le
+      (Real.toNNReal_pos.mpr ht)
+    rw [Real.coe_toNNReal t ht.le] at hlt
+    exact Real.exp_le_one_iff.mp (hex.le.trans hlt.le)
   have ha : a ≤ perpetualExponent k h := by
     rw [perpetualExponent_eq_speed_add]
     exact le_add_of_nonneg_left (speed_pos hk h).le
   have hl := mode_lower hk (perpetualExponent_pos (h := h) hk) (hx.trans hx') ha
     (perpetualExponent_quadratic (h := h) hk.le)
     (by unfold a; ring) (speed_sq hk h) hx ht
-  have hc := (canonicalPrice_contact_iff hk.le x ht).mpr hex.le
+  have hiff := canonicalPrice_contact_iff (h := h) hk.le x (Real.toNNReal_pos.mpr ht)
+  rw [Real.coe_toNNReal t ht.le] at hiff
+  have hc := hiff.mpr hex.le
   rw [putPayoff, max_eq_left (sub_nonneg.mpr (Real.exp_le_one_iff.mpr hx'))] at hc
   have hquad := tail_gap (d := d) ((perpetualExponent_pos (h := h) hk)) hd hx
   rw [hd] at hquad

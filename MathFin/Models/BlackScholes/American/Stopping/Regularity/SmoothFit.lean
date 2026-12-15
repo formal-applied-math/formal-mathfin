@@ -39,7 +39,7 @@ open scoped NNReal Topology
 
 theorem canonicalPrice_slope_le_contactSlope {k h : ℝ} (hk : 0 ≤ k)
     {b x : ℝ} (hx : b < x) (T : ℝ≥0) :
-    slope (fun y => canonicalPrice k h y (T : ℝ)) b x ≤
+    slope (fun y => canonicalPrice k h y T) b x ≤
       ∫ ω, canonicalContactSlope (h := h) hk b x T ω ∂completedMeasure gaussianLimit := by
   let μ := completedMeasure gaussianLimit
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
@@ -48,10 +48,10 @@ theorem canonicalPrice_slope_le_contactSlope {k h : ℝ} (hk : 0 ≤ k)
   have hxI := canonicalReward_integrable (h := h) brownian_completed_measurable μ hk x hθ
   have hbI := canonicalReward_integrable (h := h) brownian_completed_measurable μ hk b hθ
   have hbV : (∫ ω, putReward brownian 1 k h (Real.sqrt 2) (Real.exp b)
-      (brownianUsualCanonicalContactTime (h := h) hk x T) ω ∂μ) ≤ canonicalPrice k h b (T : ℝ) :=
+      (brownianUsualCanonicalContactTime (h := h) hk x T) ω ∂μ) ≤ canonicalPrice k h b T :=
     expectedReward_le_canonicalPrice (h := h) hk b T θ
   have heI : (∫ ω, canonicalContactSlope (h := h) hk b x T ω ∂μ) =
-      (canonicalPrice k h x (T : ℝ) - ∫ ω, putReward brownian 1 k h (Real.sqrt 2) (Real.exp b)
+      (canonicalPrice k h x T - ∫ ω, putReward brownian 1 k h (Real.sqrt 2) (Real.exp b)
         (brownianUsualCanonicalContactTime (h := h) hk x T) ω ∂μ)/(x-b) := by
     rw [integral_congr_ae (Eventually.of_forall (canonicalContactSlope_eq_rewards hk b x T)),
       integral_div,integral_sub hxI hbI,brownianUsualCanonicalContactRule_optimal hk x T]
@@ -62,16 +62,16 @@ theorem canonicalPrice_slope_le_contactSlope {k h : ℝ} (hk : 0 ≤ k)
 theorem canonicalPrice_slope_ge_payoff {k h : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k)
     {t x : ℝ} (ht : 0 < t) (hx : canonicalLogBoundary k h t < x) :
     slope putPayoff (canonicalLogBoundary k h t) x ≤
-      slope (fun y => canonicalPrice k h y t) (canonicalLogBoundary k h t) x := by
+      slope (fun y => canonicalPrice k h y t.toNNReal) (canonicalLogBoundary k h t) x := by
   have he := (canonicalPrice_contact_iff_logBoundary hk hh hhk ht).mpr
     (le_rfl : canonicalLogBoundary k h t ≤ canonicalLogBoundary k h t)
   simp only [slope,vsub_eq_sub,smul_eq_mul,← div_eq_inv_mul,he]
   exact div_le_div_of_nonneg_right
-    (sub_le_sub_right (canonicalPrice_bounds hk.le x t).1 _) (sub_pos.mpr hx).le
+    (sub_le_sub_right (canonicalPrice_bounds hk.le x t.toNNReal).1 _) (sub_pos.mpr hx).le
 
 theorem canonicalPrice_slope_tendsto_boundary {k h : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k)
     {T : ℝ≥0} (hT : 0 < T) :
-    Tendsto (slope (fun y => canonicalPrice k h y (T : ℝ)) (canonicalLogBoundary k h (T : ℝ)))
+    Tendsto (slope (fun y => canonicalPrice k h y T) (canonicalLogBoundary k h (T : ℝ)))
       (𝓝[>] (canonicalLogBoundary k h (T : ℝ)))
       (𝓝 (-Real.exp (canonicalLogBoundary k h (T : ℝ)))) := by
   have hTR : 0 < (T : ℝ) := by exact_mod_cast hT
@@ -81,7 +81,9 @@ theorem canonicalPrice_slope_tendsto_boundary {k h : ℝ} (hk : 0 < k) (hh : 0 �
   have hhi := canonicalContactSlope_integral_tendsto hk hh hhk hT
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hhi
   · filter_upwards [self_mem_nhdsWithin] with x hx
-    exact canonicalPrice_slope_ge_payoff hk hh hhk hTR hx
+    have hh2 := canonicalPrice_slope_ge_payoff (h := h) hk hh hhk hTR hx
+    rw [Real.toNNReal_coe] at hh2
+    exact hh2
   · filter_upwards [self_mem_nhdsWithin] with x hx
     exact canonicalPrice_slope_le_contactSlope hk.le
         (show canonicalLogBoundary k h (T : ℝ) < x from hx) T
@@ -90,7 +92,8 @@ theorem canonicalPrice_slope_tendsto_boundary {k h : ℝ} (hk : 0 < k) (hh : 0 �
 now proved for the canonical stopping price without a classical-solution premise. -/
 theorem canonicalPrice_smooth_fit {k h t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k)
     (ht : 0 < t) :
-    HasDerivWithinAt (fun x => canonicalPrice k h x t) (-Real.exp (canonicalLogBoundary k h t))
+    HasDerivWithinAt (fun x => canonicalPrice k h x t.toNNReal)
+      (-Real.exp (canonicalLogBoundary k h t))
       (Ici (canonicalLogBoundary k h t)) (canonicalLogBoundary k h t) := by
   have hs := canonicalPrice_slope_tendsto_boundary hk hh hhk (Real.toNNReal_pos.mpr ht)
   simp only [Real.coe_toNNReal _ ht.le] at hs

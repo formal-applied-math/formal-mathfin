@@ -111,8 +111,10 @@ theorem stock_floor (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
   have he := canonicalPrice_contact_below_stationary_join hk hh ((perpetualExponent_pos (h := h)
     hk)) hd0 hd
     ((perpetualExponent_quadratic (h := h) hk.le)).ge le_rfl ht.le
+  rw [Real.toNNReal_of_nonneg ht.le] at he
   rw [← hd]
-  exact (canonicalPrice_contact_iff hk.le d ht).mp he
+  exact (canonicalPrice_contact_iff (T := NNReal.mk t ht.le) hk.le d
+    (by exact_mod_cast ht)).mp he
 
 theorem stock_gap_eq (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     stockGap k h t = (floorBoundary k h : ℂ) * (Complex.exp (logGap k h t) - 1) := by

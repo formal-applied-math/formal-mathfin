@@ -42,7 +42,10 @@ open scoped Topology ContDiff
 private theorem in_continuation {k h x t : ℝ} (hk : 0 < k) (hh : 0 ≤ h)
     (ht : 0 < t) (hx : canonicalLogBoundary k h t < x) :
     (x,t) ∈ canonicalContinuationRegion k h := by
-  refine ⟨ht, (canonicalPrice_strict_continuation_iff hk.le x ht).mpr ?_⟩
+  have hiff := canonicalPrice_strict_continuation_iff (k := k) (h := h) hk.le x
+    (T := t.toNNReal) (Real.toNNReal_pos.mpr ht)
+  rw [Real.coe_toNNReal t ht.le] at hiff
+  refine ⟨ht, hiff.mpr ?_⟩
   rw [← weak_exp_boundary hk hh ht]
   exact Real.exp_lt_exp.mpr hx
 
@@ -350,13 +353,15 @@ private theorem dilation_diff_bound {k h x t : ℝ}
 private theorem price_deriv_bound {k h x t a T : ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (ha : 0 < a) (hat : a ≤ t) (htT : t ≤ T)
     (hz : (x,t) ∈ canonicalContinuationRegion k h) :
-    deriv (canonicalPrice k h x) t ≤ actualTemporalDerivativeBound k h x a T := by
+    deriv (fun s => canonicalPrice k h x s.toNNReal) t ≤
+      actualTemporalDerivativeBound k h x a T := by
   have ht : 0 < t := ha.trans_le hat
   have he := dilation_diff_bound hk hh hz
   have hd := weak_gradient_bounds (x := x) hk hh ht
   have hs1 := mul_le_mul_of_nonneg_right (neg_le_abs x) hd.1
   have hs2 := mul_le_mul_of_nonneg_left hd.2 (abs_nonneg x)
-  have htime : deriv (canonicalIntrinsicPremium k h x) t = deriv (canonicalPrice k h x) t :=
+  have htime : deriv (canonicalIntrinsicPremium k h x) t =
+      deriv (fun s => canonicalPrice k h x s.toNNReal) t :=
     deriv_sub_const (1-Real.exp x)
   rw [htime] at he
   have htn := canonicalPrice_time_deriv_nonneg (h := h) hk.le x t
@@ -375,10 +380,10 @@ Lipschitz at each fixed log spot, with an explicit constant. -/
 private theorem price_temporal_interval {k h x a T s t : ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (ha : 0 < a)
     (hs : s ∈ Icc a T) (ht : t ∈ Icc a T) :
-    |canonicalPrice k h x t-canonicalPrice k h x s| ≤
+    |canonicalPrice k h x t.toNNReal-canonicalPrice k h x s.toNNReal| ≤
       actualTemporalDerivativeBound k h x a T*|t-s| := by
   have hordered (v w : ℝ) (hv : v ∈ Icc a T) (hw : w ∈ Icc a T) (hvw : v ≤ w) :
-      canonicalPrice k h x w-canonicalPrice k h x v ≤
+      canonicalPrice k h x w.toNNReal-canonicalPrice k h x v.toNNReal ≤
         actualTemporalDerivativeBound k h x a T*(w-v) := by
     have hf : ContinuousOn (canonicalIntrinsicPremium k h x) (Icc v w) :=
       ((canonicalIntrinsicPremium_continuous hk.le).comp
@@ -399,14 +404,16 @@ private theorem price_temporal_interval {k h x a T s t : ℝ}
       in_continuation hk hh hpy hx
     refine ⟨((canonicalIntrinsicPremium_joint_contDiffAt hk.le hz).comp
       (f := fun z : ℝ => (x,z)) y (by fun_prop)).differentiableAt (by norm_num), ?_⟩
-    change deriv (fun z => canonicalPrice k h x z-(1-Real.exp x)) y ≤ _
+    change deriv (fun z => canonicalPrice k h x z.toNNReal-(1-Real.exp x)) y ≤ _
     rw [deriv_sub_const]
     exact price_deriv_bound hk hh ha hay hyt hz
   rcases le_total s t with hst | hts
-  · rw [abs_of_nonneg (sub_nonneg.mpr (canonicalPrice_monotone_time hk.le x hst)),
+  · rw [abs_of_nonneg (sub_nonneg.mpr
+      (canonicalPrice_monotone_time hk.le x (Real.toNNReal_mono hst))),
       abs_of_nonneg (sub_nonneg.mpr hst)]
     exact hordered s t hs ht hst
-  · rw [abs_of_nonpos (sub_nonpos.mpr (canonicalPrice_monotone_time hk.le x hts)),
+  · rw [abs_of_nonpos (sub_nonpos.mpr
+      (canonicalPrice_monotone_time hk.le x (Real.toNNReal_mono hts))),
       abs_of_nonpos (sub_nonpos.mpr hts),neg_sub,neg_sub]
     exact hordered t s ht hs hts
 
@@ -415,7 +422,7 @@ on every compact rectangle of log spots and strictly positive times. -/
 theorem price_temporal {k h a U X R : ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (ha : 0 < a) (hXR : X ≤ R) :
     ∃ M : ℝ, 0 < M ∧ ∀ x ∈ Icc X R, ∀ s ∈ Icc a U, ∀ v ∈ Icc a U,
-      |canonicalPrice k h x v-canonicalPrice k h x s| ≤ M*|v-s| := by
+      |canonicalPrice k h x v.toNNReal-canonicalPrice k h x s.toNNReal| ≤ M*|v-s| := by
   have hcont : Continuous (fun x => actualTemporalDerivativeBound k h x a U) := by
     unfold actualTemporalDerivativeBound dilationWeight
     fun_prop
