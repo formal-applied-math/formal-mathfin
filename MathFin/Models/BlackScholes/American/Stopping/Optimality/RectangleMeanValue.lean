@@ -110,8 +110,8 @@ theorem canonicalPrice_rectangle_meanValue {k h : ℝ} (hk : 0 ≤ k) {x R : ℝ
     (∫ ω, Real.exp (-k*(canonicalRectangleExitTime k h x R δ ω : ℝ))*
       canonicalPrice k h
         (logState brownian (k-h-1) (Real.sqrt 2) x (canonicalRectangleExitTime k h x R δ ω) ω)
-        ((T : ℝ)-(canonicalRectangleExitTime k h x R δ ω : ℝ)) ∂completedMeasure gaussianLimit) =
-      canonicalPrice k h x (T : ℝ) := by
+        (((T : ℝ)-(canonicalRectangleExitTime k h x R δ ω : ℝ)).toNNReal)
+      ∂completedMeasure gaussianLimit) = canonicalPrice k h x T := by
   let μ := completedMeasure gaussianLimit
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   let ρ := canonicalRectangleExitRule k h x R δ
@@ -122,7 +122,7 @@ theorem canonicalPrice_rectangle_meanValue {k h : ℝ} (hk : 0 ≤ k) {x R : ℝ
       fun ω => Real.exp (-k*(canonicalRectangleExitTime k h x R δ ω : ℝ))*
         canonicalPrice k h
           (logState brownian (k-h-1) (Real.sqrt 2) x (canonicalRectangleExitTime k h x R δ ω) ω)
-          ((T : ℝ)-(canonicalRectangleExitTime k h x R δ ω : ℝ)) := by
+          (((T : ℝ)-(canonicalRectangleExitTime k h x R δ ω : ℝ)).toNNReal) := by
     funext ω
     have hle := canonicalRectangleExit_le_contact hk hrect ω
     change canonicalDiscountedPrice k h x T
