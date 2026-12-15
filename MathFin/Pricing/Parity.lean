@@ -13,7 +13,7 @@ public import MathFin.Contracts.Instruments.Options
 
 `Contracts/Instruments/Options.lean` proves that a call is statically a put plus a forward
 (`mk_europeanCall`), so in every model the call's value is the put's plus the
-forward's (`Contract.value_eq_of_equiv`, `Contract.value_both`). This file prices the
+forward's (`Contract.value_eq_add_of_mk_eq`). This file prices the
 forward without choosing a model. Only one fact about the model is used: the discounted
 underlying at maturity is integrable with mean `S₀`. Then the forward struck at `K` is worth
 `S₀ − K D(T)` (`value_forward_of_integral`), and the call is worth the put plus
