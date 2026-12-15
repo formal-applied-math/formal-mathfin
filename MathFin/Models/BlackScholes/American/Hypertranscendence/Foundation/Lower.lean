@@ -43,7 +43,7 @@ open scoped Topology NNReal
 private theorem lower_generator {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ≥0}
     (hp : 0 < T)
     {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ 2 F)
-    (h0 : F (0,0) = canonicalPrice k h x (T : ℝ))
+    (h0 : F (0,0) = canonicalPrice k h x T)
     (htouch : ∀ᶠ z in 𝓝 (0,0), F z ≤ canonicalDiscountedPlane k h x T z) :
     planeGenerator F (0,0) ≤ 0 := by
   obtain ⟨G,hG,hc,he⟩ := exists_compact_test hF (0,0)
@@ -81,13 +81,13 @@ private theorem lower_generator {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ≥0}
 private theorem lower_pricing {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ≥0}
     (hp : 0 < T)
     {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ 2 F)
-    (h0 : F (x,(T : ℝ)) = canonicalPrice k h x (T : ℝ))
-    (htouch : ∀ᶠ z in 𝓝 (x,(T : ℝ)), F z ≤ canonicalPrice k h z.1 z.2) :
+    (h0 : F (x,(T : ℝ)) = canonicalPrice k h x T)
+    (htouch : ∀ᶠ z in 𝓝 (x,(T : ℝ)), F z ≤ canonicalPrice k h z.1 z.2.toNNReal) :
     deriv (deriv (fun y => F (y,(T : ℝ)))) x +
       (k-h-1)*deriv (fun y => F (y,(T : ℝ))) x - k*F (x,(T : ℝ)) ≤
       deriv (fun t => F (x,t)) (T : ℝ) := by
   have hkernel := pricingTestKernel_contDiff hF k h x T
-  have hinit : pricingTestKernel F k h x T (0,0) = canonicalPrice k h x (T : ℝ) := by
+  have hinit : pricingTestKernel F k h x T (0,0) = canonicalPrice k h x T := by
     simpa [pricingTestKernel] using h0
   have hmap : Tendsto (fun z : ℝ × ℝ =>
       (x+(k-h-1)*z.1+Real.sqrt 2*z.2,(T : ℝ)-z.1)) (𝓝 (0,0)) (𝓝 (x,(T : ℝ))) := by
@@ -103,12 +103,12 @@ private theorem lower_pricing {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ≥0}
   linarith
 
 private theorem neg_price_subsolution {k h : ℝ} (hk : 0 ≤ k) :
-    SmoothPricingSubsolutionOn k h (fun z => -canonicalPrice k h z.1 z.2)
+    SmoothPricingSubsolutionOn k h (fun z => -canonicalPrice k h z.1 z.2.toNNReal)
       {z | 0 < z.2} := by
   intro z hz F hF h0 htouch
   have ht : 0 ≤ z.2 := le_of_lt hz
-  have h0' : -F z = canonicalPrice k h z.1 z.2 := by linarith
-  have htouch' : ∀ᶠ y in 𝓝 z, -F y ≤ canonicalPrice k h y.1 y.2 := by
+  have h0' : -F z = canonicalPrice k h z.1 z.2.toNNReal := by linarith
+  have htouch' : ∀ᶠ y in 𝓝 z, -F y ≤ canonicalPrice k h y.1 y.2.toNNReal := by
     filter_upwards [htouch] with y hy
     linarith
   have hh := lower_pricing (T := z.2.toNNReal) hk
@@ -128,11 +128,11 @@ theorem smooth_lower_on_cylinder {k h : ℝ} (hk : 0 ≤ k)
     (hF : ContinuousOn F (Icc L R ×ˢ Icc a T))
     (hFs : ContDiffOn ℝ 3 F (Ioo L R ×ˢ Ioo a T))
     (hpde : ∀ z ∈ Ioo L R ×ˢ Ioo a T, pricingOperator k h F z ≤ 0)
-    (hbottom : ∀ x ∈ Icc L R, F (x,a) ≤ canonicalPrice k h x a)
-    (hleft : ∀ t ∈ Icc a T, F (L,t) ≤ canonicalPrice k h L t)
-    (hright : ∀ t ∈ Icc a T, F (R,t) ≤ canonicalPrice k h R t) :
-    ∀ z ∈ Icc L R ×ˢ Icc a T, F z ≤ canonicalPrice k h z.1 z.2 := by
-  have hh := smoothPricingSubsolution_le hk haT (canonicalPrice_continuous hk).neg.continuousOn
+    (hbottom : ∀ x ∈ Icc L R, F (x,a) ≤ canonicalPrice k h x a.toNNReal)
+    (hleft : ∀ t ∈ Icc a T, F (L,t) ≤ canonicalPrice k h L t.toNNReal)
+    (hright : ∀ t ∈ Icc a T, F (R,t) ≤ canonicalPrice k h R t.toNNReal) :
+    ∀ z ∈ Icc L R ×ˢ Icc a T, F z ≤ canonicalPrice k h z.1 z.2.toNNReal := by
+  have hh := smoothPricingSubsolution_le hk haT (canonicalPrice_clamped_continuous hk).neg.continuousOn
     hF.neg (hFs.of_le (by norm_num)).neg
     (fun z hz => neg_price_subsolution hk z (ha.trans_lt hz.2.1))
     (fun z hz => by
