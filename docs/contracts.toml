@@ -215,7 +215,7 @@ name = "European call"
 class = "european"
 pays = "(S_T − K)⁺"
 status = ["W"]
-lean = ["MathFin.Contracts.europeanCall", "MathFin.Contracts.europeanCallPayoff"]
+lean = ["MathFin.Contracts.europeanCall", "MathFin.Contracts.europeanCallPayoff", "MathFin.cumDividendCall"]
 have = "Black–Scholes, binomial (CRR → BS), Bachelier, jump-diffusion, local vol, Carr–Madan, Breeden–Litzenberger, Roper, SVI"
 targets = "the reference row. Missing as `Market.price` theorems: Heston and Bates (characteristic functions only), CEV, SABR, variance gamma, Kou"
 nodes = ["thm:bs-call", "thm:bachelier-call", "thm:jump-diffusion-price", "frontier:thm:cev-call", "frontier:thm:variance-gamma-call", "frontier:thm:kou-jump-diffusion", "thm:bates-terminal-cf", "frontier:thm:bates-cf"]
@@ -669,8 +669,10 @@ name = "Perpetual American put"
 class = "exercise"
 pays = "(K − S_τ)⁺, τ < ∞"
 status = ["X"]
-targets = "K − S* (S/S*)^{−2r/σ²}"
-nodes = ["frontier:thm:perpetual-american"]
+library = ["MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq", "MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_attained", "MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_hasDerivAt_boundary", "MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_contDiffAt", "MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_ode", "MathFin.Contracts.BlackScholes.tendsto_americanPrice_market_brownianPerpetualPut"]
+have = "`brownianPerpetualPut_eq`: the supremum over all stopping times of the discounted put payoff, in closed form for 0 ≤ q ≤ r, attained at the first hitting time of S*, with smooth pasting and the stationary equation"
+targets = "(K − S*)(S/S*)^{−m}, with S* = Km/(1+m) and m = 2r/σ² when q = 0"
+nodes = ["thm:perpetual-american"]
 
 [[contract]]
 n = 51
@@ -943,10 +945,11 @@ id = "defaultable-zero-coupon-bond"
 name = "Defaultable zero-coupon bond (reduced form)"
 class = "credit"
 pays = "1{τ > T}, recovery at τ"
-status = ["E", "H"]
-library = ["MathFin.survivalFromIntensity"]
-modules = ["MathFin.Models.Credit.HazardBootstrap"]
-have = "`survivalFromIntensity`, `HazardBootstrap`"
+status = ["W", "H"]
+lean = ["MathFin.Contracts.treasuryRecoveryBond"]
+library = ["MathFin.survivalFromIntensity", "MathFin.Contracts.value_treasuryRecoveryBond", "MathFin.Contracts.value_treasuryRecoveryAtDefault", "MathFin.Contracts.value_treasuryRecoveryBond_coxDefaultTime"]
+modules = ["MathFin.Models.Credit.HazardBootstrap", "MathFin.Models.Credit.Recovery"]
+have = "`survivalFromIntensity`, `HazardBootstrap`, `value_treasuryRecoveryBond` (the treasury recovery, paid at maturity, worth `D(T)(R + (1 − R)S(T))`), `value_treasuryRecoveryAtDefault` (paying that recovery at the default time has the same value, for a discount curve nonzero on `[0, T]`), `value_treasuryRecoveryBond_coxDefaultTime` (the value under the Cox default time). For a constant payment the at-default-versus-maturity gap is `ρ·E[(D(τ)−D(T))·1{τ≤T}]` (`value_scale_cdsProtectionAtDefault_sub_pay`), which the treasury recovery's per-path scale closes"
 targets = "spread = ∫λ under independence; the recovery conventions (market value, face value, treasury)"
 nodes = ["def:hazard-survival", "thm:intensity-default-model"]
 

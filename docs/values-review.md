@@ -131,7 +131,7 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
-## 2026-12-14 — corpus 1136, modules 1103 — discounted cash flow and the FTAP
+## 2026-12-14 — corpus 1145, modules 1113 — discounted cash flow and the FTAP
 
 Three source reviewers traced the discounted gains, fixed-measure uniqueness, and the
 constant-cost counterexample through the library. This integration uses the existing
@@ -304,6 +304,60 @@ mathematical correction. A comment-stripped, whitespace-normalized comparison ag
 starting commit confirms identical existing Lean code, excluding the regenerated audit.
 Verification evidence is retained in the branch history and pull request #1 discussion.
 This panel record is not a kernel-verification claim or an all-lenses pass grade.
+
+## 2026-12-14 — corpus 1134, modules 1095 — variance reduction and deterministic volatility forecasts
+
+The panel checked the unit of comparison in the antithetic variance result and the exact
+GARCH and EWMA statements exported by the risk benchmark.
+
+| Lenses | Work to carry forward |
+| --- | --- |
+| Inspired math and elegance | Reflection covariance controls variance of the antithetic pair. Completing the square gives the regression optimum for a control variate and a futures hedge. |
+| Upstream coherence and zero slop | Both estimators use `sampleMean`. A common probability module supplies the variance expansion and its optimum. |
+| Architecture and first principles | EWMA is the GARCH recursion at zero intercept. The geometric forecast limit enters Gaussian VaR through the existing scaling theorem. |
+| Lean conventions and claim clarity | Half the variance compares one pair with one crude draw. The GARCH wrappers state deterministic recurrences on supplied squared returns. |
+
+### Ranked backlog
+
+1. Share the residual variance proof and clarify the comparison at equal evaluations. [done: VarianceRegression.lean and the Monte Carlo entry]
+2. Exercise all three deterministic forecast identities in the benchmark. [done: GarchEwma.lean and the volatility forecast entry]
+
+## 2026-12-14 — corpus 1132, modules 1092 — contract pricing and affine term structure
+
+The integration review traced the pricing statements through the existing cashflow and rate
+APIs. The scope pass corrected the public descriptions of the recovery, swap, and dividend
+results. The stage-chain check now verifies dependency order on the graph-derived chain.
+
+| Lenses | Work to carry forward |
+| --- | --- |
+| Inspired math and elegance | Ho–Lee reuses the existing affine bond factor after translating the time argument of the short-rate drift. |
+| Upstream coherence and zero slop | The dividend schedule uses deterministic-market cashflows, and the swap strip uses the existing parity result at each date. |
+| Architecture and first principles | The treasury recovery timing equality cancels discounting pathwise. The market-value split starts from the effective rate `r + λ·L`. |
+| Lean conventions and claim clarity | The parity strip and fixed coupon legs have different schedules. The shifted-strike formula uses an imposed cum-dividend asset law. |
+
+### Ranked backlog
+
+1. Reconcile the swap, credit, and dividend coverage with their hypotheses and exported statements. [done: module docstrings and corpus metadata]
+2. Derive order from imports and test that each dependency precedes its consumer. [done: layers.py and test_architecture.py, #795]
+
+## 2026-12-14 — corpus 1128, modules 1089 — complete mixability and perpetual exercise
+
+The integration review traced the two mixability proofs and the perpetual stopping argument
+through the existing coupling and finite-horizon pricing APIs. The coverage now gives the
+parameter range of the perpetual formula, records the triangle case of MF-OP-016, and states
+where the self-similar proof takes a weakly convergent subsequence.
+
+| Lenses | Work to carry forward |
+| --- | --- |
+| Inspired math and elegance | The finitely checked cell tables give exact marginals, while compactness closes the constant-sum condition. |
+| Upstream coherence and zero slop | Products and affine maps preserve the existing joint mix. The perpetual upper bound uses the stationary cap already proved for finite horizons. |
+| Architecture and first principles | The self-similar coupling construction is independent of the triangle geometry. Optimality follows by sending the horizon of the bounded hitting rule to infinity. |
+| Lean conventions and claim clarity | The triangle uses integer weights checked by the kernel. The perpetual statement uses positive strike and spot and the restriction `0 ≤ q ≤ r`. |
+
+### Ranked backlog
+
+1. Generalize the existing stationary-cap comparison before reusing it in the boundary hypertranscendence proof. [#796]
+2. Align the parallelotope and triangle scope notes and record the subsequence argument. [done: Parallelotope.lean and the MF-OP-016 record]
 
 ## 2026-12-12 — corpus 1125, modules 1085 — Strong Markov and Brownian first passage
 

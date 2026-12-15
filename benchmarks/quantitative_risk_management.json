@@ -1991,6 +1991,40 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof at the fixed 95% level (alpha = 19/20) for the two-half-bond position of Risk/DiscreteVaR.lean; expected shortfall is MathFin.expectedShortfall at the joint law of the weights, bridged from the quantile-average finiteES. The fall is stated at that level only: the general-alpha window and the monotone fall in the number of names (fig. 24.1's full curve) are not derived. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-garch-ewma-recursion",
+      "name": "GARCH(1,1) and EWMA variance recursion",
+      "description": "For a standard Gaussian loss X (mean zero, variance one) under P, the value-at-risk at level α of the loss scaled by the square root of the EWMA variance-recursion output equals the square root of the exponentially weighted squared-return sum times the normal quantile: VaR_α(√σ²ₜ·X) = √((1−λ)·Σₖ λᵏ·r²ₜ₋₁₋ₖ + λᵗ·σ₀²)·Φ⁻¹(α), with σ²ₜ the deterministic EWMA recursion σ²ₜ = λσ²ₜ₋₁ + (1−λ)r²ₜ₋₁ from the initial variance σ₀². The entry also proves the closed form for the GARCH(1,1) recursion (unrolled geometrically in β) and, for GARCH weights a, b ≥ 0 with a + b < 1, the convergence of the Gaussian value-at-risk at the n-step forecast variance to the value-at-risk at the long-run variance ω/(1−a−b).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Risk.VolatilityForecasting.GarchEwma\n\nopen MeasureTheory ProbabilityTheory Set Filter Real\nopen MathFin\n\ntheorem ewma_var_recursion_value_at_risk {\u03a9 : Type*} {m\u03a9 : MeasurableSpace \u03a9}\n    {P : Measure \u03a9} {X : \u03a9 \u2192 \u211d} (hX : HasGaussianLaw X P) (h\u03bc : P[X] = 0)\n    (hVar : Var[X; P] = 1) (\u03b1 : \u211d) (h\u03b1 : \u03b1 \u2208 Ioo 0 1) (r2 : \u2115 \u2192 \u211d) (lam s0 : \u211d) (t : \u2115) :\n    valueAtRisk (fun \u03c9 \u21a6 \u221a(GarchEwma.ewmaVar r2 lam s0 t) * X \u03c9) P \u03b1\n        = \u221a((1 - lam) * \u2211 k \u2208 Finset.range t, lam ^ k * r2 (t - 1 - k) + lam ^ t * s0)\n          * PhiInv \u03b1 :=\n  GarchEwma.ewmaVar_valueAtRisk hX h\u03bc hVar h\u03b1 r2 lam s0 t\n"
+      },
+      "metadata": {
+        "chapter": 4,
+        "reference": "Hull (2021) ch. 23, eq. 23.7–23.9; MFE (2015) Section 4.2; Bollerslev (1986)",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 23, eq. 23.7–23.9"
+          },
+          {
+            "key": "McNeilFreyEmbrechts",
+            "locator": "Section 4.2"
+          },
+          {
+            "key": "Bollerslev1986",
+            "locator": "Journal of Econometrics 31(3) (1986) 307–327"
+          },
+          {
+            "key": "ArchSheppard",
+            "locator": "EWMAVariance and GARCH volatility-process documentation"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The three wrappers restate ewmaVar_valueAtRisk, garchVar_valueAtRisk, and garchForecast_valueAtRisk_tendsto. All apply Gaussian VaR to the square root of a deterministic recurrence output. For the volatility interpretation the relevant variance inputs and coefficients must give nonnegative recurrence outputs. The geometric limit requires nonnegative GARCH weights with sum below one. The module uses ewmaVar as the zero-intercept specialization of garchVar and the existing Gaussian VaR scaling result. Stochastic conditional variance, parameter estimation and the recursion law are outside the scope. Axioms-clean."
+      }
     }
   ]
 }
