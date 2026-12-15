@@ -50,7 +50,7 @@ variable {D : Data} {Q : ℂ → ℂ} {E : Set ℂ} {a b B C H M δ T : ℝ}
 
 theorem regime (hm : D.Model Q) (ha : 0 < a) :
     ∃ b B C H M δ, D.Regime Q a b B C H M δ := by
-  have shrink (hb : 0 < b) (B C H M : ℝ) :
+  have shrink (b B C H M : ℝ) (hb : 0 < b) :
       ∃ δ : ℝ, 0 < δ ∧ 2*δ*M ≤ 1 ∧ 2*δ*M ≤ b ∧
         2*H*B*M^2*δ ≤ 1 ∧ ((2*C+6*H*B*M)*B+(C+1)*2*B)*δ ≤ 1/2 := by
     have h (F : ℝ → ℝ) (hc : Continuous F) (h0 : F 0 = 0) (x : ℝ) (hx : 0 < x) :
@@ -70,7 +70,7 @@ theorem regime (hm : D.Model Q) (ha : 0 < a) :
   let M := max K ((C+1)*B)
   have hM : 0 < M := hK.trans_le (le_max_left _ _)
   obtain ⟨H,hH,hn⟩ := new_bound (show 0 < 2*M by positivity)
-  obtain ⟨δ,hδ,h₁,h₂,h₃,h₄⟩ := shrink hb B C H M
+  obtain ⟨δ,hδ,h₁,h₂,h₃,h₄⟩ := shrink b B C H M hb
   refine ⟨b,B,C,H,M,δ,ha,hB,hC,hH,hM,hδ,hq,hp,hn,h₁,h₂,le_max_right _ _,h₃,h₄,?_⟩
   exact fun T ht t hu => (hreal T ht t hu).trans (mul_le_mul_of_nonneg_right
     (le_max_left _ _) (shape_pos hu).le)
