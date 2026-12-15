@@ -156,7 +156,7 @@ theorem physical_analytic {K r q σ : ℝ}
     (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q) (hσ : 0 < σ) :
     AnalyticOnNhd ℝ (fun τ => (physicalLog K r q σ τ : ℂ)) (Ioi 0) ∧
       AnalyticOnNhd ℝ (fun τ => (physicalStock K r q σ τ : ℂ)) (Ioi 0) := by
-  have analytic_scale (hf : AnalyticOnNhd ℝ f (Ioi 0))
+  have analytic_scale {f g : ℝ → ℂ} {a : ℝ} {c : ℂ} (hf : AnalyticOnNhd ℝ f (Ioi 0))
       (ha : 0 < a) (he : ∀ t, 0 < t → g t = c*f (a*t)) :
       AnalyticOnNhd ℝ g (Ioi 0) := by
     intro t ht
