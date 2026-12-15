@@ -3159,6 +3159,10 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms ProbabilityTheory.IsFilteredPreBrownian.strong_markov
 
+/-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq
+
 /-- info: 'MathFin.measure_inter_hittingAfter_Ici_add_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.measure_inter_hittingAfter_Ici_add_le
@@ -3997,6 +4001,33 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Heston.hestonA
 
+/-! ## Recovery conventions: market value and treasury -/
+
+/-- info: 'MathFin.hazardSurvival_lossHazard_split' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hazardSurvival_lossHazard_split
+
+/-- info: 'MathFin.Contracts.value_treasuryRecoveryBond' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_treasuryRecoveryBond
+
+/-- info: 'MathFin.hazardSurvival_const_lossHazard' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hazardSurvival_const_lossHazard
+
+/-- info: 'MathFin.Contracts.value_treasuryRecoveryAtDefault' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_treasuryRecoveryAtDefault
+
+/-- info: 'MathFin.Contracts.value_treasuryRecoveryBond_coxDefaultTime' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_treasuryRecoveryBond_coxDefaultTime
+
 /-! ### The quanto option on the quanto forward (2026-11-29) -/
 
 /-- info: 'MathFin.quantoOption_of_gaussian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -4006,6 +4037,59 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 /-- info: 'MathFin.quantoOption_eq_blackOnQuantoForward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.quantoOption_eq_blackOnQuantoForward
+
+/-! ### Monte Carlo variance reduction: control variates and antithetic payoffs
+(2026-11-30) -/
+
+/-- info: 'MathFin.MonteCarlo.cv_consistency' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.cv_consistency
+
+/-- info: 'MathFin.MonteCarlo.cv_variance_min' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.cv_variance_min
+
+/-- info: 'MathFin.MonteCarlo.cv_variance_optimal_one_minus_rho_sq' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.cv_variance_optimal_one_minus_rho_sq
+
+/-- info: 'MathFin.MonteCarlo.cv_variance_minimal' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.cv_variance_minimal
+
+/-- info: 'MathFin.MonteCarlo.antithetic_consistency' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.antithetic_consistency
+
+/-- info: 'MathFin.MonteCarlo.antithetic_variance_le' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.antithetic_variance_le
+
+/-- info: 'MathFin.MonteCarlo.bs_cv_consistency' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.bs_cv_consistency
+
+/-- info: 'MathFin.MonteCarlo.bs_antithetic_consistency' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.bs_antithetic_consistency
+
+/-- info: 'MathFin.MonteCarlo.bs_antithetic_variance_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.bs_antithetic_variance_le
+
+/-- info: 'MathFin.MonteCarlo.bsP_eq_marketPrice_put' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MonteCarlo.bsP_eq_marketPrice_put
 
 /-! ### Hazard curve: recovery is not identifiable, the piecewise-constant bootstrap (2026-12-01) -/
 
@@ -4182,6 +4266,45 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 /-- info: 'MathFin.variance_hedged_min_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.variance_hedged_min_eq
+
+/-! ### Currency and equity swaps at inception (2026-12-02)
+
+The fixed-for-fixed currency swap value `S·B_f − S·B_d` on unit foreign principal and domestic
+principal at spot: the zero-value iff (`currencySwapValue_eq_zero_iff`, its `zcbFormula` instance), the
+par-coupons corollary (`currencySwapValue_par_eq_zero`), the forward-route/bond-route agreement
+on the covered-interest-parity forwards (`currencySwapForwardRoute_eq_bondRoute`), the market
+schedule of parity forwards worth zero by `market_covered_interest_parity` at each date, and
+the single-period total-return equity swap worth zero at reset. -/
+
+/-- info: 'MathFin.currencySwapValue_eq_zero_iff' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.currencySwapValue_eq_zero_iff
+
+/-- info: 'MathFin.currencySwapValue_zcb_eq_zero_iff' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.currencySwapValue_zcb_eq_zero_iff
+
+/-- info: 'MathFin.currencySwapValue_par_eq_zero' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.currencySwapValue_par_eq_zero
+
+/-- info: 'MathFin.currencySwapForwardRoute_eq_bondRoute' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.currencySwapForwardRoute_eq_bondRoute
+
+/-- info: 'MathFin.market_currencySwapForwards_price_zero' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.market_currencySwapForwards_price_zero
+
+/-- info: 'MathFin.market_equitySwap_zero_at_reset' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.market_equitySwap_zero_at_reset
 
 /-! ### The ends of the one-factor family and the risk-neutral probability shift (2026-11-27) -/
 
@@ -4738,3 +4861,59 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto
+
+/-! ### Finite-horizon DCF FTAP and deflated transversality -/
+
+/-- info: 'MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral
+
+/-- info: 'MathFin.riskNeutral_value_unique' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.riskNeutral_value_unique
+
+/-- info: 'MathFin.DCF.valuationWithContinuation' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.valuationWithContinuation
+
+/-- info: 'MathFin.DCF.valuationWithContinuation_of_isEMM' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.valuationWithContinuation_of_isEMM
+
+/-! ### Discrete dividends: the forward, the strike map, the escrowed forward (2026-12-11) -/
+
+/-- info: 'MathFin.forward_price_discreteDividends' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.forward_price_discreteDividends
+
+/-- info: 'MathFin.price_cumDividendCall_eq_bsShiftedStrike' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.price_cumDividendCall_eq_bsShiftedStrike
+
+/-- info: 'MathFin.escrowedTerminal_forward_eq_dividendAdjusted' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.escrowedTerminal_forward_eq_dividendAdjusted
+
+/-! ### The GARCH(1,1) and EWMA variance recursions (2026-12-11) -/
+
+/-- info: 'MathFin.GarchEwma.ewmaVar_valueAtRisk' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.GarchEwma.ewmaVar_valueAtRisk
+
+/-- info: 'MathFin.GarchEwma.garchVar_valueAtRisk' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.GarchEwma.garchVar_valueAtRisk
+
+/-- info: 'MathFin.GarchEwma.garchForecast_valueAtRisk_tendsto' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.GarchEwma.garchForecast_valueAtRisk_tendsto

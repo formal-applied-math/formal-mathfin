@@ -62,6 +62,89 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Stochastic DCF and the finite-horizon FTAP (2026-12-14)
+
+The DCF modules formalize discrete-time valuation before financing and firm income taxes.
+For deterministic gross rates, `DCF.discountedGains` defines the level `G_t` as discounted
+ex-payment value `V_t/B_t` plus the sum of `CF_s/B_s` over `1 ≤ s ≤ t`. The gain from holding
+one share across a date is `G_{t+1} − G_t`. Under an equivalent probability measure and the stated adaptedness
+and integrability assumptions, `DCF.isEMM_discountedGains_iff` identifies the gains
+martingale condition with the one-period risk-neutral DCF equation. For bounded adapted
+cash flows and values, `DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies the
+library's Dalang–Morton–Willinger FTAP to obtain the equivalence with finite-horizon no
+arbitrage for the given gains process and bounded predictable strategies. Boundedness gives
+integrability under the measure supplied by that theorem. `valuationWithContinuation_of_isEMM`
+iterates the recursion through a cutoff and retains the discounted terminal value. The finite
+cash-flow-only formula sets the terminal ex-payment value to zero.
+
+The finite recursion retains a terminal continuation value. At infinite horizon,
+`riskNeutral_value_unique` gives at most one value process, up to almost-sure equality at
+each date, for a fixed measure, cash-flow process and nonzero deflator. Its transversality
+condition requires the conditional expected deflated continuation to tend to zero. The
+finite-horizon FTAP supplies a measure for the specified horizon. The infinite-horizon
+result uses one given measure across all dates. Uniqueness of pricing measures concerns
+the second FTAP under its own completeness hypotheses. The DCF counterexample shows why even a constant cost of capital
+alone does not eliminate the continuation term.
+
+### The perpetual American put in closed form (2026-12-13)
+
+One `full` entry in `benchmarks/american_options.json`, `mf-perpetual-american-put`. The perpetual
+value `brownianPerpetualPut` is the supremum over all stopping times of the usual Brownian
+filtration, finite or not (`τ = ∞` earns nothing), of the expected discounted put payoff
+(`perpetualPutValue`); it equals the supremum over horizons of the finite-horizon value
+(`perpetualPutValue_eq_iSup`, by dominated convergence at `τ ∧ n`). For positive `K`, `S`, `r`, and `σ` with
+`0 ≤ q ≤ r` it equals `K − S` at or below `S* = K m/(1 + m)` and `(K − S*)(S/S*)^{−m}` above it, with
+`m` the positive root of `m² + (h + 1 − k)m − k = 0`, `k = 2r/σ²`, `h = 2q/σ²`
+(`brownianPerpetualPut_eq`). The upper bound is the existing stationary cap, which bounds the
+finite-horizon value at every horizon (`canonicalPrice_le_stationaryPutCap`); the lower bound
+exercises at the first time the price reaches `S*`, capped at the horizon, through optional
+sampling of the Wald exponential `e^{−rt}S_t^{−m}` (`firstContactBound_le_canonicalPrice`). Above
+`S*` the value is strictly above the payoff (`payoff_lt_brownianPerpetualPut`), so `S*` is the
+exercise boundary. The free-boundary conditions hold: smooth pasting `V'(S*) = −1`
+(`brownianPerpetualPut_hasDerivAt_boundary`), and above `S*` the value is smooth and solves
+`½σ²S²V'' + (r − q)SV' − rV = 0` (`brownianPerpetualPut_contDiffAt`, `brownianPerpetualPut_ode`),
+all derived from the closed form. The first time `τ*` the price is at or below `S*` is a
+stopping time with `E[e^{−rτ*}(K − S_τ*)⁺; τ* < ∞] = V(S)` (`brownianPerpetualPut_attained`): it is an optimal
+exercise time. Without dividends the value is a market price in the limit: the American put
+price of the Black–Scholes market at horizon `T`, under the Girsanov pricing measure of that
+horizon, tends to `V(S₀)` as `T → ∞` (`tendsto_americanPrice_market_brownianPerpetualPut`); no
+single pricing measure on the infinite horizon is constructed. `q > r` is not covered. See
+[`PerpetualPut.lean`](../MathFin/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean).
+
+### The uniform law on a triangle is completely mixable (2026-12-13)
+
+One `full` entry in `benchmarks/risk_measures.json`, `mf-triangle-complete-mixability`: the
+uniform law on a triangle is `n`-completely mixable for every `n ≥ 3`
+(`completelyMixable_triangle`), the triangle case of MF-OP-016; the problem itself stays open.
+`n = 3` is the simplex case and `n ≥ 6` follows by concatenation, so the new cases are `n = 4` and
+`n = 5`. They come from a general construction (`SelfSimilarMix.completelyMixable_of_hasScheme`):
+a bounded law that is the average of its images under contractions `y ↦ t c + r (±y)` is
+`n`-completely mixable once every sign pattern has a mixing scheme, weights on the cell choices
+with uniform coordinates under which the signed cell centres cancel. The iterated placements are
+couplings with exact marginals whose sum shrinks by `|r|` each round, and a Prokhorov limit has
+sum `0`. With its centroid at `0` the uniform law on a triangle is self-similar under the four
+midpoint homotheties (`TriangleMix.isSelfSimilar`), and integer tables on the sixteen two-level
+cells, `n + 1` for `n` points, are checked by the kernel (`decide +kernel`). Reported unrefereed
+results on the same problem (Grunspan: convex quadrilaterals; Boulden: centrally symmetric
+bodies) are recorded in the MF-OP-016 record, not checked here. See
+[`SelfSimilar.lean`](../MathFin/Risk/CompleteMixability/SelfSimilar.lean) and
+[`Triangle.lean`](../MathFin/Risk/CompleteMixability/Triangle.lean).
+
+### The uniform law on a parallelotope is completely mixable (2026-12-12)
+
+One `full` entry in `benchmarks/risk_measures.json`, `mf-parallelotope-complete-mixability`. Products
+and affine images keep complete mixability (`CompletelyMixable.pi`,
+`JointlyMixable.map_affineMap`), and an affine bijection carries a uniform law to the uniform law
+on the image (`map_affineEquiv_cond_addHaar`). With the uniform law on an interval this gives boxes
+(`completelyMixable_uniform_box`) and parallelotopes of `ℝᵈ` (`completelyMixable_parallelotope`):
+the uniform law on a parallelotope is `n`-completely mixable for every `n ≥ 2`. For `d ≥ 1` this
+proves the parallelotope case of MF-OP-016, odd `n` included. The result for a general convex body at
+`n = d + 1` remains open. The same lemmas now carry the symmetric and simplex cases: the general
+`JointlyMixable.map_affineMap` replaces the real-line `JointlyMixable.map_affine`, and
+`measurePreserving_cond_of_image_eq` replaces `measurePreserving_of_preimage_eq`; the symmetric
+case no longer asks for `C` to be measurable. See
+[`Parallelotope.lean`](../MathFin/Risk/CompleteMixability/Parallelotope.lean).
+
 ### The strong Markov property of Brownian motion (2026-12-12)
 
 Joint measurability of `X` when the sections are measurable and every path is continuous gives
@@ -141,6 +224,46 @@ from an explicit no-arbitrage cutoff. The constant is uniform in positive spot.
 The proof uses the existing CRR characteristic function, new finite-step drift and
 variance estimates, Fourier inversion of the put payoff, and put–call parity.
 See [`CRRFourierUpper.lean`](../MathFin/Models/Binomial/CRRFourierUpper.lean).
+
+### The discrete-dividend forward, the ex-date strike map, the escrowed forward (2026-12-11)
+
+One `full` entry in `benchmarks/black_scholes.json`, `mf-discrete-dividend-forward`, module
+`MathFin/Models/BlackScholes/DiscreteDividends.lean`. The theorem carries no blueprint node (no
+upstream issue; the entry lands through what its proof cites). Proved: the dividend-adjusted forward from no arbitrage — at the state prices of
+`forward_price_from_no_arbitrage` with the stock constraint reduced by the dividends' present
+value `I`, the fair forward on the terminal value is `F = (S₀ − I)/DF`
+(`forward_price_dividends_from_no_arbitrage`), and at the flat rate `r` the closed form
+`F = (S₀ − ∑ Dᵢ e^{−r tᵢ}) e^{rT}` (`forward_price_discreteDividends`; Hull, ch. 5, eq. (5.2));
+the dividends' present value as a market price — the `fixedFlows` schedule (the `payFlows` of
+the constant payoffs) is worth `∑ Dᵢ e^{−r tᵢ}` in the deterministic bond market at the
+money-market numéraire `e^{rt}`, under every probability measure (`price_fixedFlows_expNumeraire`, from
+`price_fixedFlows_deterministicMarket`). The strike map equates the two `Market.price`
+integrals for a call on cum-dividend wealth less a specified deduction `C` and a call on
+that wealth at strike `K + C`. When the cum-dividend asset follows Black–Scholes and the
+shifted strike is positive, the shifted-strike formula applies. Subtracting a positive `C`
+from a lognormal terminal asset can give a negative ex-dividend price. The escrowed model at
+positive spot `S₀ − PV` has expected terminal value `(S₀ − PV) e^{rT}`, the dividend-adjusted
+forward (`escrowedTerminal_forward_eq_dividendAdjusted`). The piecewise-lognormal stock
+with jumps at dividend dates is outside the scope of this calculation.
+
+### GARCH(1,1) and EWMA variance recursions (2026-12-11)
+
+One `full` entry in `benchmarks/quantitative_risk_management.json`,
+`mf-garch-ewma-recursion`, module
+`MathFin/Risk/VolatilityForecasting/GarchEwma.lean`. The EWMA recursion specializes
+GARCH(1,1) at zero intercept. The multi-step forecast `garchForecast` replaces an unknown
+squared return with the current forecast. The benchmark exports the two closed forms
+for Gaussian value-at-risk, including the EWMA weight-decay identity in the volatility
+slot (`ewmaVar_valueAtRisk`: `VaR_α(√σ²ₜ·X) = √((1−λ)Σₖ λᵏ r²ₜ₋₁₋ₖ + λᵗ σ₀²) Φ⁻¹(α)` for a
+standard Gaussian loss), the GARCH closed form unrolled geometrically in β
+(`garchVar_valueAtRisk`), and the convergence of the value-at-risk at the `n`-step forecast
+variance to the value-at-risk at the long-run variance `ω/(1−α−β)`
+(`garchForecast_valueAtRisk_tendsto`, for `α, β ≥ 0` with `α + β < 1`). Not proved: the stochastic reading (the lagged squared
+return as a random variable, the law of the recursion), maximum-likelihood estimation, and the
+half-life `ln(1/2)/ln(α+β)` as a separate theorem. Sources: Hull ch. 23 eq. 23.7–23.9 (slide
+text on disk carries the equation numbers; formulas verified against the `arch` library
+documentation and Bollerslev's notation), Bollerslev (1986), MFE (2015) §4.2 (GARCH models
+for changing volatility).
 
 ### Scalar reflected Lipschitz SDEs (2026-12-10)
 
@@ -705,6 +828,34 @@ eq. 17.8 (its unconditional form is `MathFin.Inflation.JarrowYildirim.jyYoyForwa
 the conditional form is open). The chapter folds two numéraire changes into one kernel; the
 library states the identity per change of numéraire.
 
+### Currency and equity swaps at inception (2026-12-02)
+
+One `full` entry in `benchmarks/interest_rates.json` (`mf-currency-equity-swaps`).
+
+- **`mf-currency-equity-swaps`** (MathFin/Models/Forwards/CurrencyEquitySwaps.lean): the entry's
+  theorems are `market_currencySwapForwards_price_zero` — in a finite-state market pricing the
+  domestic bond at `zcbFormula r_d 0 (T i)` and the forward claim on the foreign unit at
+  `S · zcbFormula r_f 0 (T i)` on `T 0, …, T (n − 1)`, the unweighted strip of forwards paying
+  the foreign spot less the parity forward `fxForward S r_d r_f (T i)` is worth zero
+  (`market_covered_interest_parity` at each date, `Contract.value_payFlows` linearity) — and
+  `market_equitySwap_zero_at_reset` (the single-period total-return reset, using the given
+  index-claim price at the nonzero normalization and the par-floater identity). The module also proves the value identity and Hull's two routes: the fixed-for-fixed swap on unit
+  foreign principal and domestic principal at spot is worth
+  `S · B_f − S · B_d` (`currencySwapValue`) and worth zero exactly when the two domestic values
+  agree (`currencySwapValue_eq_zero_iff`, the `zcbFormula` instance
+  `currencySwapValue_zcb_eq_zero_iff`); converting each foreign payment at the parity forward
+  and discounting domestically equals discounting on the foreign curve and converting at spot
+  (`currencySwapForwardRoute_eq_bondRoute`); at par coupons on both curves the swap is worth
+  zero for every spot (`currencySwapValue_par_eq_zero`). Cited:
+  Hull ch. 7 (the forward-rate and bond routes, Examples 7.2 and 7.3),
+  Hull ch. 34 §34.4, Bagaria Def. 7.27. Disclosed out of scope: the value-identity and
+  route-agreement results are algebra on deterministic discount curves (any spot, no
+  state-space assumption), with coupon schedules carrying the principal at `T n`, one daycount
+  and one schedule shared by both legs; the forwards-schedule theorem additionally assumes a
+  finite state space whose market prices each bond at its curve value; the equity result is
+  single-period (one reset) and carries no finiteness or determinism restriction; the
+  cross-currency basis is not modeled. Axioms-clean, `full`.
+
 ### CRR cash-or-nothing call convergence (2026-12-01)
 
 One `full` entry, `mf-crr-bs-digital-convergence` (`MathFin/Models/Binomial/CRRDigital.lean`),
@@ -1094,7 +1245,13 @@ holds (`hoLee_drift_condition`, `hoLee_starDrift_eq`), `𝔼[D(t)] = exp(−∫�
 curve `r₀ + ∫₀ᵘ θ − σ²u²/2` of the short-rate model the two bond prices at time `0` are equal, the
 short-rate one stated through the Wiener representation `HoLee.bondRate` of `∫₀ᵀ r`. Not proved:
 that the HJM short rate `f(t,t)` is the Ho–Lee short rate (an equality of bond prices, not of
-processes); random volatility; Vasicek and general affine HJM models (#156 still lacks these).
+processes); random volatility; Vasicek and general affine HJM models.
+
+For the same induced initial curve, `mf-hjm-holee-affine-bond` proves the pathwise price
+at every `t ≤ T`. In [HJMHoLee.lean](../MathFin/Models/Rates/HJMHoLee.lean),
+`HJM.hoLee_bond_affine` gives `P(t,T) = HoLee.bondA (s ↦ θ(t+s)) σ (T−t) · exp(−(T−t) r_t)`.
+Here `r_t = f(t,t)` and the bond is defined by the integral of the forward curve.
+A conditional expectation representation is outside the scope of this identity.
 
 ### The backtest: the binomial count of exceptions and their independence (2026-12-02)
 
@@ -1498,6 +1655,91 @@ delivery-ready (`full` + `library_wrapper`). The dated sections below record wha
 request added. The backlog pass then split `mf-bgk-discrete-barrier-shift` into the image form and
 scaling of `ptDownOutCall` (`mf-barrier-down-out-image-form`) and the BGK shift and limit (918
 entries, 29 reduced cores).
+
+### Recovery conventions: market value and treasury (2026-12-01)
+
+One `full` entry in `benchmarks/credit.json`, `mf-recovery-conventions`, exports the
+exponential factorization and the maturity-paid treasury contract value.
+
+- In [`Recovery.lean`](../MathFin/Models/Credit/Recovery.lean), given the Duffie–Singleton
+  effective short rate `r + λ·L`, its discount factors into the risk-free discount
+  `exp(−∫ r)` and survival at `λ·L` (`hazardSurvival_lossHazard_split`). The module also
+  gives the flat-rate case (`hazardSurvival_const_lossHazard`). For fractional recovery of
+  treasury (Jarrow–Turnbull), the maturity-paid result is a
+  contract value: `treasuryRecoveryBond` pays the recovered fraction `R` at maturity on default
+  and the principal on survival, and against a default time with survival function `S` and a
+  deterministic discount curve `D` is worth `D(T)·(R + (1 − R)·S(T))`
+  (`value_treasuryRecoveryBond`); under the Cox default time the value reads off the hazard
+  curve, `D(T)·(R + (1 − R)·hazardSurvival h T)` (`value_treasuryRecoveryBond_coxDefaultTime`).
+  The convention is commonly read as paying the recovery at the default time; for a discount
+  curve nonzero on `[0, T]` the discounted at-default payment `D(τ⁺)·R·D(T)/D(τ⁺)` is
+  `R·D(T)·1{τ ≤ T}` pointwise (with `τ⁺` the nonnegative part of the default time), so the at-default timing
+  has the value `R·D(T)·(1 − S(T))`, the contract's recovery leg
+  (`value_treasuryRecoveryAtDefault`). The scale `D(T)/D(τ⁺)` is the default-free forward bond
+  price that `bondPrice_deterministic` gives as a ratio `D T / D t`. For a
+  constant payment the at-default-versus-maturity gap is `ρ·E[(D(τ) − D(T))·1{τ ≤ T}]`
+  (`value_scale_cdsProtectionAtDefault_sub_pay`, `MathFin/Models/Credit/DefaultTime.lean`); the
+  treasury recovery's per-path scale is the instance that closes it. Cited:
+  Duffie & Singleton (1999), Jarrow & Turnbull (1995); the definitions and attributions follow
+  the open account in Berd (2009) §4.2, which names each convention's source paper. Section 4.2 is
+  definitional; its own assessment of the conventions (neither fits market behaviour well when
+  bonds trade at substantial discounts, recovery of treasury is called wholly unsuitable for
+  valuing credit-risky instruments, and recovery of par is advocated instead) concerns market
+  adequacy, which this entry does not formalize. Not proved: stochastic rates, intensity or recovery (the closed forms are the
+  deterministic ones); the `1 − R` loss payment at default of the recovery-of-par convention is the existing `Cox.protectionLeg`, the CDS protection leg; that convention is not restated. The split's general form is `thieleFactor_eq_exp_neg_integral` (`MathFin/Insurance/Mortality.lean`), of which `hazardSurvival_lossHazard_split` is the zero-anchored credit instance; a model module does not import a limb, so it is proved in the credit module, and `Funding.fundedDiscount_eq` is its constant-rate form.
+  Axioms-clean, `full`.
+
+### Monte Carlo variance reduction: control variates and antithetic payoffs (2026-11-30)
+
+One `full` entry in `benchmarks/black_scholes.json` (`mf-mc-variance-reduction`), delivered by
+`MathFin/Models/BlackScholes/MonteCarloVarianceReduction.lean`, a sibling of
+`MonteCarloPricer.lean` on the same standard-normal ensemble machinery. What is proved:
+
+- **Control variates.** The adjusted payoff `cvAdjustedPayoff β θ f h z = f z − β·h z + β·θ`
+  (the regression-estimator integrand) has the crude mean
+  (`integral_cvAdjustedPayoff_eq`), and its sample mean over a pairwise-independent
+  standard-normal ensemble converges a.s. to `𝔼[f ∘ Z 0]`
+  (`cv_consistency`, Etemadi; `cv_consistency_iid` for full independence), hence to the
+  Black–Scholes put with the discounted terminal as control, whose mean `S₀` is
+  `integral_discountedTerminal_eq` (`bs_cv_consistency`; canonical ensemble:
+  `bs_cv_consistency_canonical`). The per-draw variance — a statement about a single
+  draw, no ensemble and no independence — is the quadratic
+  `Var[f∘Z] − 2β·cov[f∘Z, h∘Z] + β²·Var[h∘Z]` (`cv_variance`; using the same `VarianceRegression` lemmas as the futures hedge),
+  minimized at the regression
+  coefficient `β* = cov/Var[h∘Z]` (`cv_variance_minimal`), where it is `Var[f∘Z] − cov²/Var[h∘Z]`
+  (`cv_variance_min`) and `Var[f∘Z]·(1 − ρ²)` with
+  `ρ² = cov²/(Var[f∘Z]·Var[h∘Z])` spelled out, Mathlib having no correlation object
+  (`cv_variance_optimal_one_minus_rho_sq`).
+- **Antithetic payoffs.** The pair average `antitheticPayoff h z = (h z + h(−z))/2` has the
+  crude mean (`antithetic_mean_eq`, by `gaussianReal_neg`-symmetry) and its sample mean
+  converges a.s. to it (`antithetic_consistency` — the pair averages over distinct draws are
+  pairwise independent, so Etemadi applies; Black–Scholes instance
+  `bs_antithetic_consistency`, canonical `bs_antithetic_consistency_canonical`). The
+  per-draw variance is `Var[h∘Z]/2 + cov[h∘Z, h∘(−Z)]/2` (`antithetic_variance`), the
+  reflection covariance is nonpositive for monotone payoffs — proved on a single draw by
+  symmetrizing against an independent copy manufactured on the product of the space with
+  itself (`covariance_monotone_nonpos`; antitone corollary `covariance_antitone_nonpos`) —
+  so one monotone antithetic pair has at most half the variance of one crude draw
+  (`antithetic_variance_le`, `antithetic_variance_le_antitone`). At equal evaluation cost
+  the pair has no larger variance than the average of two independent crude draws. The discounted put payoff is antitone in its draw (`antitone_payoff`, private), so its
+  antithetic variance is at most half the crude variance with no hypotheses beyond the
+  Black–Scholes instance itself (`bs_antithetic_variance_le`). The put payoff's variance
+  and the terminal's are strictly positive (single-draw statements
+  `bs_payoff_variance_pos`, `bs_terminal_variance_pos`, via both Gaussian tails carrying
+  mass), so the optimal coefficient is well defined (`bs_cv_variance_hypotheses` discharges
+  every hypothesis of the variance theorems for this pair). The closed form the estimators
+  converge to is the market's own price of the put (`bsP_eq_marketPrice_put`: the
+  Black-Scholes market's price of `europeanPut K T` under the constant-Girsanov pricing
+  measure).
+
+Cited: Owen, *Monte Carlo theory, methods and examples* (2018 draft) §8.2, §8.9 (the printed
+forms); Glasserman (2003) §4.1–4.2; Hull ch. 21 lists the techniques. Disclosed out of scope:
+the `1/n` sample-mean variance scaling is not taken (per-draw variances only); the antithetic
+reduction hypothesis is monotonicity, not convexity — convexity alone does not force
+`cov[f∘Z, f∘(−Z)] ≤ 0` (`f = z²` is a counterexample); the pair averages over distinct
+draws are i.i.d., so an i.i.d. CLT applies to `antitheticEstimator` directly, but the CLT
+itself is omitted here (the error bars of the reduced scheme are not established in this
+module); no importance sampling, stratified sampling, moment matching or quasi-Monte Carlo. Axioms-clean, `full`.
 
 ### Monte Carlo Greeks and the Euler step (2026-11-28)
 

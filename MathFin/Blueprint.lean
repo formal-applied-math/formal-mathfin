@@ -149,6 +149,7 @@ import MathFin.Models.Bachelier.Bachelier
 import MathFin.Models.Binomial.American
 import MathFin.Models.Binomial.TrinomialMomentMatching
 import MathFin.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
+import MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
 import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFin.Models.BlackScholes.American.AmericanMarketPrice
@@ -213,6 +214,9 @@ import MathFin.Pricing.Duality.ConvexDuality
 import MathFin.Pricing.FTAP.FTAPComplete
 import MathFin.Pricing.FTAP.FTAPDiscrete
 import MathFin.Pricing.FTAP.MarketFTAP
+import MathFin.Pricing.DCF.DiscountedGains
+import MathFin.Pricing.DCF.ContinuationValue
+import MathFin.Pricing.DCF.DeflatedTransversality
 import MathFin.Pricing.ForwardMeasure
 import MathFin.Pricing.Market
 import MathFin.Pricing.MonteCarlo
@@ -1303,6 +1307,40 @@ attribute [blueprint "thm:dmw-multi-asset"
   (`exists_isOnePeriodDensity`), and the weights paste backward. -/)]
   MathFin.noArbitrage_iff_exists_isEMM
 
+attribute [blueprint "thm:dcf-ftap"
+  (title := "Finite-horizon FTAP for discounted cash flow")
+  (uses := ["thm:dmw-multi-asset", "def:emm"])
+  (statement := /-- For an asset with bounded adapted payments and ex-payment values and deterministic positive
+  gross rates, no arbitrage for the discounted cum-dividend gains through the given horizon is
+  equivalent to the existence of an equivalent probability measure satisfying the one-period
+  risk-neutral pricing recursion. This applies Dalang–Morton–Willinger to the discounted gains. -/)]
+  MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral
+
+attribute [blueprint "thm:dcf-finite-continuation"
+  (title := "Conditional DCF through a finite cutoff")
+  (statement := /-- The date-$t$ value from the one-period DCF recursion equals the discounted conditional cash
+  flows through the cutoff plus the discounted conditional ex-payment value at the cutoff.
+  The gross rates are deterministic and nonzero, and the inputs satisfy the stated adaptedness
+  and integrability conditions. -/)]
+  MathFin.DCF.valuationWithContinuation
+
+attribute [blueprint "thm:dcf-ftap-continuation"
+  (title := "Discounted cash-flow valuation under a gains martingale measure")
+  (uses := ["def:emm", "thm:dcf-finite-continuation"])
+  (statement := /-- For a given equivalent martingale measure of discounted cum-dividend gains, the value at a
+  date up to the horizon equals the discounted conditional cash flows through a cutoff plus the
+  discounted conditional ex-payment value at the cutoff. Payments and values are adapted and
+  integrable under that measure, and deterministic gross rates are positive. -/)]
+  MathFin.DCF.valuationWithContinuation_of_isEMM
+
+attribute [blueprint "thm:dcf-deflated-transversality"
+  (uses := ["thm:dcf-finite-continuation"])
+  (title := "Fixed-measure DCF uniqueness under transversality")
+  (statement := /-- For a given probability measure, cash-flow process and nonzero deflator, two adapted integrable
+  deflated values that satisfy the pricing recursion and have vanishing conditional expected
+  deflated continuation agree almost surely at every valuation date. -/)]
+  MathFin.riskNeutral_value_unique
+
 attribute [blueprint "def:state-price-pricing"
   (title := "Pricing by state prices")
   (statement := /-- The linear functional of Arrow–Debreu state prices $q$ on a finite set of
@@ -1625,8 +1663,32 @@ attribute [blueprint "thm:american-put-optimal-exercise"
   (`brownianUsualAmericanPut`): first contact is an optimal exercise rule. For $K, \sigma >
   0$, $r > 0$ and $0 \le q \le r$ the exercise boundary tends to the strike as time to expiry
   tends to $0$ (`tendsto_brownianUsualExerciseBoundary_expiry`). Normalised parameters only;
-  the early-exercise premium decomposition and the perpetual case are not proved. -/)]
+  the early-exercise premium decomposition is not proved, and the perpetual case is
+  `thm:perpetual-american`. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal
+
+attribute [blueprint "thm:perpetual-american"
+  (title := "Perpetual American option")
+  (uses := ["def:american-put-value", "def:canonical-american-price", "def:brownian-motion"])
+  (statement := /-- On Wiener space, for strike $K > 0$, interest rate $r > 0$, dividend yield
+  $0 \le q \le r$ and volatility $\sigma > 0$, the perpetual American put value, the supremum over
+  all stopping times $\tau$, finite or not, of $E[e^{-r\tau}(K - S_\tau)^+]$
+  (`brownianPerpetualPut`), is $K - S$ for $0 < S \le S^*$ and $(K - S^*)(S/S^*)^{-m}$ for $S > S^*$.
+  Here $m$ is the positive root of $m^2 + (h + 1 - k)m - k = 0$ with $k = 2r/\sigma^2$,
+  $h = 2q/\sigma^2$, and the exercise boundary is the constant $S^* = Km/(1+m)$: above it the
+  value is strictly above the payoff (`payoff_lt_brownianPerpetualPut`), and the first time the
+  price is at or below $S^*$ is an optimal exercise time: a stopping time at which the expected
+  discounted payoff is the value (`brownianPerpetualPut_attained`). The value satisfies
+  smooth pasting, $V'(S^*) = -1$, and above $S^*$ it is smooth and solves the stationary
+  equation $\tfrac12\sigma^2S^2V'' + (r - q)SV' - rV = 0$. The value over stopping times is the
+  supremum over horizons of the finite-horizon value (dominated convergence at $\tau \wedge n$);
+  the upper bound is the stationary cap at every horizon, and the lower bound exercises at the
+  first time the price reaches $S^*$, through optional sampling of the Wald exponential
+  $e^{-rt}S_t^{-m}$. Without dividends the value is the limit, as $T \to \infty$, of the American
+  put prices of the Black–Scholes market at horizon $T$, each under a pricing measure of that
+  horizon (`tendsto_americanPrice_market_brownianPerpetualPut`). Dividend yields $q > r$ are not
+  covered. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq
 
 attribute [blueprint "thm:american-put-boundary-convex"
   (title := "Convexity of the American put exercise boundary")
