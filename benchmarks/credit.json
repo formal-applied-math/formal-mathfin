@@ -1231,26 +1231,26 @@
         "formalization_scope": "Re-export of MathFin.Contracts.map_eq_of_trancheLeg_values_eq. Each tranche price is a discounted call spread of an integrable loss by value_trancheLeg and integral_tranchePayoff_eq_div. The shared strike-width limit measureReal_lt_eq_of_call_spreads_eq identifies the tails, and Measure.ext_of_Iic identifies the laws. The hypothesis ranges over every real a < d, so it does not impose a support condition on the loss and cannot be discharged from finitely many quotes alone."
       }
     },
-  {
-    "id": "mf-migration-loss-horizon-quantile",
-    "name": "Quantile of the Horizon Migration Loss",
-    "description": "In the one-factor Gaussian model read at a horizon H of loans with remaining life T, the large-pool market-value loss of rating migrations is a*p(F), with p the conditional migration-probability profile Phi((Phi^-1(pi) - sqrt(rho*H/T) F)/sqrt(1 - rho*H/T)) and a the market-value loss given migration discounted to the horizon. For a standard normal horizon factor F, rho*H/T < 1, 0 <= a and alpha in (0, 1), the alpha-quantile of the loss is a*asrfQuantile pi (rho*H/T) alpha, the Vasicek IRB quantile at the horizon-scaled correlation. The loss law is the Vasicek family at the scaled level: P[a*p(F) <= x] = Phi((sqrt(1-rho*H/T) Phi^-1(x/a) - Phi^-1(pi)) / sqrt(rho*H/T)) for x in (0, a) and rho*H/T in (0, 1).",
-    "domain": "mathematical_finance",
-    "code": {
-      "lean": "import MathFin.Risk.Credit.MigrationLoss\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\n/-- The α-quantile of the horizon migration loss is `a · asrfQuantile` at `rho·H/T`. -/\ntheorem migration_loss_horizon_quantile {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {π ρ H T a α : ℝ} {F : Ω → ℝ}\n    (hF : HasLaw F (gaussianReal 0 1) P) (hρ : horizonCorrelation ρ H T < 1)\n    (ha : 0 ≤ a) (hα : α ∈ Ioo 0 1) :\n    valueAtRisk (fun ω ↦ a * oneFactorPD π (horizonCorrelation ρ H T) (F ω)) P α =\n      a * asrfQuantile π (horizonCorrelation ρ H T) α :=\n  MathFin.valueAtRisk_migrationLoss hF hρ ha hα\n\n"
-    },
-    "metadata": {
-      "chapter": 11,
-      "reference": "O. Vasicek, \"Loan portfolio value\", Risk 15(12) (2002), the portfolio market value section",
-      "citations": [
-        {
-          "key": "Vasicek2002"
-        }
-      ],
-      "difficulty": "advanced",
-      "formalization_status": "full",
-      "formalization_scope": "Full formal proof. Re-export of MathFin.valueAtRisk_migrationLoss (MathFin/Risk/Credit/MigrationLoss.lean). SCOPE: the loss is the large-pool horizon loss a*p(F), deterministic given the horizon factor F; the finite-pool Bernoulli mixture and the conditional-LLN reduction from Vasicek's model to this object are not modelled. The shifted migration probability pi and the scale a enter as parameters; the risk-premium adjustment of the migration trigger printed in Vasicek's eqs. (8)/(9) is not transcribed (his paper was consulted through a secondary source's transcription, so the loss family is derived in the module from the one-factor profile instead). All migrations carry the same loss a: a per-state value schedule over the credit states at the remaining life's end is not modelled (one trigger, one severity). The horizon correlation rho*H/T needs rho*H/T < 1 for the quantile form (horizonCorrelation_lt_one: from rho < 1, 0 <= H <= T and 0 < T) and rho*H/T in (0, 1) for the CDF form; as in VasicekIRB.lean, Lean's square root reads rho*H/T < 0 as 0."
+    {
+      "id": "mf-migration-loss-horizon-quantile",
+      "name": "Quantile of the Horizon Migration Loss",
+      "description": "In the one-factor Gaussian model read at a horizon H of loans with remaining life T, the large-pool market-value loss of rating migrations is a*p(F), with p the conditional migration-probability profile Phi((Phi^-1(pi) - sqrt(rho*H/T) F)/sqrt(1 - rho*H/T)) and a the market-value loss given migration discounted to the horizon. For a standard normal horizon factor F, rho*H/T < 1, 0 <= a and alpha in (0, 1), the alpha-quantile of the loss is a*asrfQuantile pi (rho*H/T) alpha, the Vasicek IRB quantile at the horizon-scaled correlation. The loss law is the Vasicek family at the scaled level: P[a*p(F) <= x] = Phi((sqrt(1-rho*H/T) Phi^-1(x/a) - Phi^-1(pi)) / sqrt(rho*H/T)) for x in (0, a) and rho*H/T in (0, 1).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Risk.Credit.MigrationLoss\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\n/-- The α-quantile of the horizon migration loss is `a · asrfQuantile` at `rho·H/T`. -/\ntheorem migration_loss_horizon_quantile {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {π ρ H T a α : ℝ} {F : Ω → ℝ}\n    (hF : HasLaw F (gaussianReal 0 1) P) (hρ : horizonCorrelation ρ H T < 1)\n    (ha : 0 ≤ a) (hα : α ∈ Ioo 0 1) :\n    valueAtRisk (fun ω ↦ a * oneFactorPD π (horizonCorrelation ρ H T) (F ω)) P α =\n      a * asrfQuantile π (horizonCorrelation ρ H T) α :=\n  MathFin.valueAtRisk_migrationLoss hF hρ ha hα\n\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "O. Vasicek, \"Loan portfolio value\", Risk 15(12) (2002), the portfolio market value section",
+        "citations": [
+          {
+            "key": "Vasicek2002"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.valueAtRisk_migrationLoss (MathFin/Risk/Credit/MigrationLoss.lean). SCOPE: the loss is the large-pool horizon loss a*p(F), deterministic given the horizon factor F; the finite-pool Bernoulli mixture and the conditional-LLN reduction from Vasicek's model to this object are not modelled. The shifted migration probability pi and the scale a enter as parameters; the risk-premium adjustment of the migration trigger printed in Vasicek's eqs. (8)/(9) is not transcribed (his paper was consulted through a secondary source's transcription, so the loss family is derived in the module from the one-factor profile instead). All migrations carry the same loss a: a per-state value schedule over the credit states at the remaining life's end is not modelled (one trigger, one severity). The horizon correlation rho*H/T needs rho*H/T < 1 for the quantile form (horizonCorrelation_lt_one: from rho < 1, 0 <= H <= T and 0 < T) and rho*H/T in (0, 1) for the CDF form; as in VasicekIRB.lean, Lean's square root reads rho*H/T < 0 as 0."
+      }
     }
-  }
   ]
 }
