@@ -55,10 +55,11 @@ theorem canonicalPrice_le_stationaryPutCap {k h m d : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hm : 0 < m) (hd0 : d < 0)
     (hd : Real.exp d = m / (1 + m)) (hmQ : 0 ≤ k + (k - h - 1) * m - m ^ 2)
     (x : ℝ) {t : ℝ} (ht : 0 ≤ t) :
-    canonicalPrice k h x t ≤ stationaryPutCap m d x := by
+    canonicalPrice k h x t.toNNReal ≤ stationaryPutCap m d x := by
   apply le_of_forall_pos_le_add
   intro ε hε
-  obtain ⟨R₀,hR₀⟩ := eventually_atTop.mp (canonicalPrice_decay_uniform (h := h) hk.le t hε)
+  obtain ⟨R₀,hR₀⟩ := eventually_atTop.mp
+    (canonicalPrice_decay_uniform (h := h) hk.le (⟨t, ht⟩ : NNReal) hε)
   let R := max x R₀
   let L := min x (min d (Real.log ε))
   have hLx : L ≤ x := min_le_left _ _
@@ -81,18 +82,21 @@ theorem canonicalPrice_le_stationaryPutCap {k h m d : ℝ} (hk : 0 < k)
     (fun s _ => by
       dsimp only
       rw [stationaryPutCap,ite_eq_left hLd]
-      linarith [(canonicalPrice_bounds (h := h) hk.le L s).2])
+      linarith [(canonicalPrice_bounds (h := h) hk.le L s.toNNReal).2])
     (fun s hs => by
-      have hv := (hR₀ R (le_max_right _ _) s hs.2).2
+      have hv := (hR₀ R (le_max_right _ _) (NNReal.mk s hs.1)
+        (by exact_mod_cast hs.2)).2
       dsimp only
+      rw [Real.toNNReal_of_nonneg hs.1]
       linarith [hnonneg R])
   exact hbound (x,t) ⟨⟨hLx,le_max_left _ _⟩,ht,le_rfl⟩
 
 theorem canonicalPrice_contact_below_stationary_join {k h m d : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hm : 0 < m) (hd0 : d < 0)
     (hd : Real.exp d = m / (1 + m)) (hmQ : 0 ≤ k + (k - h - 1) * m - m ^ 2)
-    {x t : ℝ} (hx : x ≤ d) (ht : 0 ≤ t) : canonicalPrice k h x t = putPayoff x := by
-  apply le_antisymm _ (canonicalPrice_bounds hk.le x t).1
+    {x t : ℝ} (hx : x ≤ d) (ht : 0 ≤ t) :
+      canonicalPrice k h x t.toNNReal = putPayoff x := by
+  apply le_antisymm _ (canonicalPrice_bounds hk.le x t.toNNReal).1
   have hu := canonicalPrice_le_stationaryPutCap hk hh hm hd0 hd hmQ x ht
   simpa only [stationaryPutCap,ite_eq_left hx,putPayoff,
     max_eq_left (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (hx.trans hd0.le)))] using hu
@@ -107,8 +111,10 @@ theorem canonicalStockBoundary_uniform_pos {k h : ℝ} (hk : 0 < k)
   rcases ht.eq_or_lt with he | ht
   · rw [← he,canonicalStockBoundary_initial (hh.trans hhk)]
     exact Real.exp_le_one_iff.mpr hd0.le
-  · exact (canonicalPrice_contact_iff hk.le d ht).mp
-      (canonicalPrice_contact_below_stationary_join hk hh hm hd0 hd hmQ le_rfl ht.le)
+  · have hb := canonicalPrice_contact_below_stationary_join hk hh hm hd0 hd hmQ le_rfl ht.le
+    rw [Real.toNNReal_of_nonneg ht.le] at hb
+    exact (canonicalPrice_contact_iff (T := NNReal.mk t ht.le) hk.le d
+      (by exact_mod_cast ht)).mp hb
 
 theorem canonicalStockBoundary_pos {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 ≤ t) : 0 < canonicalStockBoundary k h t := by
@@ -129,18 +135,22 @@ theorem canonicalLogBoundary_initial {k h : ℝ} (hk : 0 < k) :
   simp only [canonicalLogBoundary,canonicalStockBoundary_initial hk.le,Real.log_one]
 
 theorem canonicalLogBoundary_neg {k h t : ℝ} (hk : 0 < k)
-    (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) : canonicalLogBoundary k h t < 0 :=
-  Real.log_neg (canonicalStockBoundary_pos hk hh hhk ht.le) (canonicalStockBoundary_lt_one hk.le ht)
+    (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) : canonicalLogBoundary k h t < 0 := by
+  have hpos := canonicalStockBoundary_pos hk hh hhk ht.le
+  have hlt := canonicalStockBoundary_lt_one (k := k) (h := h) hk.le (Real.toNNReal_pos.mpr ht)
+  rw [Real.coe_toNNReal t ht.le] at hlt
+  exact Real.log_neg hpos hlt
 
 theorem canonicalPrice_contact_iff_logBoundary {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    canonicalPrice k h x t = putPayoff x ↔ x ≤ canonicalLogBoundary k h t := by
-  rw [canonicalPrice_contact_iff hk.le x ht,← exp_canonicalLogBoundary hk hh hhk ht.le,
+    canonicalPrice k h x t.toNNReal = putPayoff x ↔ x ≤ canonicalLogBoundary k h t := by
+  rw [canonicalPrice_contact_iff hk.le x (Real.toNNReal_pos.mpr ht),
+    Real.coe_toNNReal t ht.le, ← exp_canonicalLogBoundary hk hh hhk ht.le,
     Real.exp_le_exp]
 
 theorem canonicalPrice_value_matching {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    canonicalPrice k h (canonicalLogBoundary k h t) t =
+    canonicalPrice k h (canonicalLogBoundary k h t) t.toNNReal =
       1-Real.exp (canonicalLogBoundary k h t) := by
   have he := (canonicalPrice_contact_iff_logBoundary hk hh hhk ht).mpr
     (le_rfl : canonicalLogBoundary k h t ≤ canonicalLogBoundary k h t)
