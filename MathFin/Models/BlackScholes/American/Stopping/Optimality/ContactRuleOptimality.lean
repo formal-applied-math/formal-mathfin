@@ -45,9 +45,9 @@ noncomputable def brownianUsualCanonicalContactTime {k h : ℝ} (hk : 0 ≤ k) (
 theorem brownianUsualCanonicalContactRule_optimal {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T : ℝ≥0) :
     (∫ ω, putReward brownian 1 k h (Real.sqrt 2) (Real.exp x)
       (brownianUsualCanonicalContactTime (h := h) hk x T) ω ∂completedMeasure gaussianLimit) =
-      canonicalPrice k h x (T : ℝ) := by
+      canonicalPrice k h x T := by
   let μ := completedMeasure gaussianLimit
-  have hinit : canonicalDiscountedPrice k h x T 0 =ᵐ[μ] fun _ => canonicalPrice k h x (T : ℝ) :=
+  have hinit : canonicalDiscountedPrice k h x T 0 =ᵐ[μ] fun _ => canonicalPrice k h x T :=
     canonicalDiscountedPrice_initial k h x T
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   let U := canonicalDiscountedPrice k h x T
@@ -79,7 +79,7 @@ theorem brownianUsualCanonicalContactRule_optimal {k h : ℝ} (hk : 0 ≤ k) (x 
     change canonicalDiscountedPrice k h x T (τ.time ω) ω = Z (τ.time ω) ω
     exact (canonicalContactRule_contact hk brownianUsual_adapted continuous_brownian x T ω).trans
       (congrFun (hZrule τ) ω).symm
-  have hI0 : (∫ ω, U 0 ω ∂μ) = canonicalPrice k h x (T : ℝ) := by
+  have hI0 : (∫ ω, U 0 ω ∂μ) = canonicalPrice k h x T := by
     rw [integral_congr_ae hinit]
     simp
   have happrox : Tendsto (fun n => ∫ ω, Z ((θ n).time ω) ω ∂μ) atTop (𝓝 (∫ ω, U 0 ω ∂μ)) := by
