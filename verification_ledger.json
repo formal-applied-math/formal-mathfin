@@ -733,10 +733,10 @@
     },
     "mf-american-put-premium-strict": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-14",
-      "elapsed_s": 4.7,
-      "input_hash": "6fd4f5bb81be495244240894e78db77cd2f14e9e564b71f6fc513da38cfa68d3",
-      "verified_at_commit": "d8ea7e3"
+      "date": "2026-12-15",
+      "elapsed_s": 2.1,
+      "input_hash": "de4446835207ca510079f468261100be2f01041195b7a405ec90472328bf55e8",
+      "verified_at_commit": "5bb62916"
     },
     "mf-american-put-right-augmentation-invariance": {
       "benchmark_file": "american_options.json",
