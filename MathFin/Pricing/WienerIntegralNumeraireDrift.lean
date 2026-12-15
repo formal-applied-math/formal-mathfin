@@ -9,7 +9,9 @@ public import MathFin.Pricing.ForwardMeasure
 public import MathFin.Pricing.Numeraire
 public import MathFin.Probability.Brownian.Girsanov.GirsanovAdaptedTheta
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFin.Probability.Brownian.Wiener.WienerIntegralFiltration
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIto
+public import MathFin.Probability.Brownian.Wiener.WienerMeasurablePath
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 
 /-!
@@ -26,20 +28,23 @@ a statement about the library's `T`-forward measure
 
 ## Main definitions
 
-* `stoppedKernel`: the rate kernel `f` stopped at `u`, its `L²` class on `(0, T]`
-  (`stoppedKernel_self`: stopping at the horizon changes nothing).
+* `wienerNumeraireB0`: the second numéraire's initial value, fixed by the numéraire
+  normalization (`integral_wienerNumeraireB0` states the normalization it satisfies), so the
+  drift-rule theorems carry no normalization hypothesis and no free `B₀`.
+* `stoppedKernel`: the rate kernel `f` stopped at `u`, as a continuous linear endomorphism of
+  the `L²` class on `(0, T]` (`stoppedKernel_self`: stopping at the horizon changes nothing;
+  `inner_stoppedKernel_eq_inner_kernelRestrict`: stopping and pairing on `(0, T]` is
+  restricting to `(0, u]` and pairing there).
 
 ## Main results
 
 * `numeraireMeasure_wienerExp_eq_withDensity` — the numeraire measure of two Wiener-represented
   numeraires is the Doléans/Girsanov measure of their log-ratio kernel.
 * `numeraireMeasure_wiener_isBrownianOn` — under that numeraire measure, the compensated driver
-  is Brownian on `[0, T]` for a bounded continuous log-ratio kernel; path continuity is not
-  stated.
+  is Brownian on `[0, T]` for a bounded continuous log-ratio kernel; the driver enters through
+  the measurable-path bundle `IsMeasurablePathPreBrownian`; path continuity is not stated.
 * `hasLaw_numeraireMeasure_wienerIntegralLp` — the drift rule in law form at every horizon.
 * `integral_numeraireMeasure_wienerIntegralLp` — the mean form (integrated eq. 6.13).
-* `exists_numeraireMeasure_wienerIntegralLp_hnorm` — the normalization hypothesis is
-  satisfiable, as a theorem.
 * `hasLaw_forwardMeasure_wienerIntegralLp_stopped` — the drift rule under the library's
   `T`-forward measure of a Wiener-represented bank account; the normalization is discharged.
 
@@ -79,25 +84,75 @@ private lemma wienerIntegralLp_logRatio (hW : IsPreBrownianReal W μ) (T : ℝ�
   rw [hks, h]
   ring
 
+/-- The second numéraire's initial value, fixed by the data: with the log-ratio kernel
+`h = c_B•g_B − c_A•g_A`, the numéraire normalization `E[B_T/A_T] = B₀/A₀` forces
+`B₀ = A₀·exp(m_B − m_A)·exp(‖h‖²/2)`. The drift-rule API reads the numéraire measure at
+this defined value, so it carries no normalization hypothesis and no free `B₀`. -/
+noncomputable def wienerNumeraireB0 (T : ℝ≥0) (m_A m_B c_A c_B : ℝ)
+    (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) (A₀ : ℝ) : ℝ :=
+  A₀ * Real.exp (m_B - m_A + ‖c_B • g_B - c_A • g_A‖ ^ 2 / 2)
+
+/-- The defined initial value is positive whenever the reference one is. -/
+lemma wienerNumeraireB0_pos {T : ℝ≥0} {m_A m_B c_A c_B : ℝ}
+    {g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))} {A₀ : ℝ} (hA₀ : 0 < A₀) :
+    0 < wienerNumeraireB0 T m_A m_B c_A c_B g_A g_B A₀ := by
+  simp only [wienerNumeraireB0]
+  positivity
+
+/-- **The numéraire normalization at the defined initial value.** The integral of the
+terminal ratio `B_T/A_T` equals `wienerNumeraireB0 … / A₀`: the value the normalization
+forces, stated as the equation the drift rule is read on. -/
+theorem integral_wienerNumeraireB0
+    (hW : IsPreBrownianReal W μ) (T : ℝ≥0)
+    (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
+    (A₀ : ℝ) (hA₀ : A₀ ≠ 0) :
+    ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
+          / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ
+      = wienerNumeraireB0 T m_A m_B c_A c_B g_A g_B A₀ / A₀ := by
+  have hlin := wienerIntegralLp_logRatio hW T c_A c_B g_A g_B
+  have hcongr : ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
+        / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ
+      = Real.exp (m_B - m_A)
+          * ∫ ω, Real.exp (wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω) ∂μ := by
+    have hpt : ∀ᵐ ω ∂μ, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
+          / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)
+        = Real.exp (m_B - m_A)
+            * Real.exp (wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω) := by
+      filter_upwards [hlin] with ω hω
+      rw [hω, ← Real.exp_sub, ← Real.exp_add]
+      congr 1
+      ring
+    rw [integral_congr_ae hpt, integral_const_mul]
+  have hE : ∫ ω, Real.exp (wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω) ∂μ
+      = Real.exp (‖c_B • g_B - c_A • g_A‖ ^ 2 / 2) := by
+    simpa using integral_exp_mul_wienerIntegralLp hW T (c_B • g_B - c_A • g_A) (1 : ℝ)
+  rw [hcongr, hE]
+  simp only [wienerNumeraireB0]
+  field_simp [hA₀]
+  rw [← Real.exp_add]
+  congr 1
+  ring
+
 /-- **The numeraire measure of two Wiener-represented numeraires is the Doléans measure of
 the log-ratio kernel.** With reference numeraire `exp(m_A + c_A·∫g_A dB)` and second numeraire
-`exp(m_B + c_B·∫g_B dB)` (kernels in `L²((0, T])`), under the numeraire normalization
-`E[B_T/A_T] = B₀/A₀` (equivalently `exp(m_B − m_A + ‖hLp‖²/2) = B₀/A₀` with the log-ratio
-kernel `hLp = c_B•g_B − c_A•g_A`), the numeraire measure equals the with-density measure of
-the exponential Doléans form `exp(∫hLp dB − ‖hLp‖²/2)`: the Girsanov density the compensated
-driver is read against. Needs only `A₀ ≠ 0` (the ratio `B₀/A₀` is forced positive by the
-normalization). -/
+`exp(m_B + c_B·∫g_B dB)` (kernels in `L²((0, T])`), the numeraire measure read at the
+initial value the normalization fixes (`wienerNumeraireB0`) equals the with-density measure of
+the exponential Doléans form `exp(∫hLp dB − ‖hLp‖²/2)` with the log-ratio
+kernel `hLp = c_B•g_B − c_A•g_A`: the Girsanov density the compensated
+driver is read against. Needs only `A₀ ≠ 0`. -/
 theorem numeraireMeasure_wienerExp_eq_withDensity
     (hW : IsPreBrownianReal W μ) (T : ℝ≥0)
     (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
-    (A₀ : ℝ) (hA₀ : A₀ ≠ 0) (B₀ : ℝ)
-    (hnorm : ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
-          / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ = B₀ / A₀) :
+    (A₀ : ℝ) (hA₀ : A₀ ≠ 0) :
     numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
-        (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)) A₀ B₀
+        (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)) A₀
+        (wienerNumeraireB0 T m_A m_B c_A c_B g_A g_B A₀)
       = μ.withDensity (fun ω ↦ ENNReal.ofReal
           (Real.exp (wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω
             - ‖c_B • g_B - c_A • g_A‖ ^ 2 / 2))) := by
+  set B₀ := wienerNumeraireB0 T m_A m_B c_A c_B g_A g_B A₀ with hB₀def
+  have hnorm := integral_wienerNumeraireB0 hW T m_A m_B c_A c_B g_A g_B A₀ hA₀
+  rw [← hB₀def] at hnorm
   set hLp : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := c_B • g_B - c_A • g_A with hhLp
   have hdiv : ∀ ω : Ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
         / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)
@@ -191,27 +246,31 @@ private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measura
 
 /-- **The change-of-numeraire drift rule: the compensated driver is Brownian.** Under the
 numeraire measure of two Wiener-represented numeraires (the log-ratio kernel
-`h = c_B g_B - c_A g_A` under the numeraire normalization), the compensated driver
+`h = c_B g_B - c_A g_A` at the initial value `wienerNumeraireB0`), the compensated driver
 `W_u - ∫_0^u h` (the library's `BthetaCont W θ` at the deterministic `θ = -h`, i.e.
 `W_u + ∫_0^u θ`) is Brownian on `[0, T]`: zero start, `N(0, t - s)` increments, independent
-increments; path continuity is not stated. This is the Girsanov step of Bagaria ch. 6,
-Theorem 6.8: `W^B = W^A - ∫ν` is a Brownian motion under `Q^B`, with `ν = h` the Wiener
-coefficient of `ln (B/A)`. The Girsanov
+increments; path continuity is not stated. The driver enters through the measurable-path
+bundle `IsMeasurablePathPreBrownian` — the finite-dimensional laws and the path
+measurability the Girsanov step consumes, as one hypothesis. This is the Girsanov step of
+Bagaria ch. 6, Theorem 6.8: `W^B = W^A - ∫ν` is a Brownian motion under `Q^B`, with `ν = h`
+the Wiener coefficient of `ln (B/A)`. The Girsanov
 horizon is `[0, T]`; the density lives at `T`, and past `T` the statement is not made. -/
 theorem numeraireMeasure_wiener_isBrownianOn
-    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t)) (T : ℝ≥0)
+    (hW : IsMeasurablePathPreBrownian W μ) (T : ℝ≥0)
     (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
-    (A₀ : ℝ) (hA₀ : A₀ ≠ 0) (B₀ : ℝ)
-    (hnorm : ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
-          / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ = B₀ / A₀)
+    (A₀ : ℝ) (hA₀ : A₀ ≠ 0)
     (h : ℝ → ℝ) (hcont : Continuous h) {C : ℝ} (hbdd : ∀ x : ℝ, |h x| ≤ C)
     (hmem : MemLp h 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
     (hkernel : c_B • g_B - c_A • g_A = MemLp.toLp h hmem) :
     IsBrownianOn
-      (numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
-        (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)) A₀ B₀) T
+      (numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W
+          hW.toIsPreBrownianReal T g_A ω))
+        (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW.toIsPreBrownianReal T g_B ω)) A₀
+        (wienerNumeraireB0 T m_A m_B c_A c_B g_A g_B A₀)) T
       (BthetaCont W (fun (s : ℝ≥0) (_ : Ω) ↦ -h (s : ℝ))) := by
-  rw [numeraireMeasure_wienerExp_eq_withDensity hW T m_A m_B c_A c_B g_A g_B A₀ hA₀ B₀ hnorm,
+  have hWmeas : ∀ t, Measurable (W t) := hW.measurable
+  replace hW : IsPreBrownianReal W μ := hW.toIsPreBrownianReal
+  rw [numeraireMeasure_wienerExp_eq_withDensity hW T m_A m_B c_A c_B g_A g_B A₀ hA₀,
     hkernel]
   set θ : ℝ≥0 → Ω → ℝ := fun (s : ℝ≥0) (_ : Ω) ↦ -h (s : ℝ) with hθdef
   have hBrown := Btheta_isBrownianOn_adapted (μ := μ) (θ := θ) hW hWmeas
@@ -287,42 +346,6 @@ lemma stoppedKernel_self (T : ℝ≥0) (f : Lp ℝ 2 (volume.restrict (Set.Ioc (
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
   exact Set.indicator_of_mem hx _
 
-/-- **The normalization hypothesis of the drift rule is satisfiable.** For any probability
-space with a pre-Brownian driver, any horizon, any kernels and any `A₀ > 0`, the value
-`B₀ = A₀·exp(m_B − m_A)·exp(‖h‖²/2)`, where `h = c_B•g_B − c_A•g_A` is the log-ratio kernel,
-is positive and satisfies the numeraire normalization `∫ B_T/A_T = B₀/A₀` that
-`hasLaw_numeraireMeasure_wienerIntegralLp` and `numeraireMeasure_wiener_isBrownianOn` take as a
-hypothesis. -/
-theorem exists_numeraireMeasure_wienerIntegralLp_hnorm
-    (hW : IsPreBrownianReal W μ) (T : ℝ≥0)
-    (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
-    (A₀ : ℝ) (hA₀ : 0 < A₀) :
-    ∃ B₀ : ℝ, 0 < B₀ ∧ (∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
-          / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ = B₀ / A₀) := by
-  refine ⟨A₀ * Real.exp (m_B - m_A + ‖c_B • g_B - c_A • g_A‖ ^ 2 / 2), by positivity, ?_⟩
-  have hlin := wienerIntegralLp_logRatio hW T c_A c_B g_A g_B
-  have hcongr : ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
-        / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ
-      = Real.exp (m_B - m_A)
-          * ∫ ω, Real.exp (wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω) ∂μ := by
-    have hpt : ∀ᵐ ω ∂μ, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
-          / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)
-        = Real.exp (m_B - m_A)
-            * Real.exp (wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω) := by
-      filter_upwards [hlin] with ω hω
-      rw [hω, ← Real.exp_sub, ← Real.exp_add]
-      congr 1
-      ring
-    rw [integral_congr_ae hpt, integral_const_mul]
-  have hE : ∫ ω, Real.exp (wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω) ∂μ
-      = Real.exp (‖c_B • g_B - c_A • g_A‖ ^ 2 / 2) := by
-    simpa using integral_exp_mul_wienerIntegralLp hW T (c_B • g_B - c_A • g_A) (1 : ℝ)
-  rw [hcongr, hE]
-  field_simp
-  rw [← Real.exp_add]
-  congr 1
-  ring
-
 /-- **The change-of-numeraire drift rule in law form, one Wiener direction.** Under the numeraire
 measure of two Wiener-represented numeraires (the log-ratio kernel `h = c_B g_B - c_A g_A`, the
 numeraire normalization as in `numeraireMeasure_wienerExp_eq_withDensity`), a Wiener-represented
@@ -348,25 +371,26 @@ theorem at `m_A = ⟪g, g⟫ / 2`, `c_A = -1`, `u = T` (the account exponent is
 corresponds to the
 constant-`λ` Girsanov law `wienerIntegralLp_hasLaw_girsanov`
 (`Probability/Brownian/Girsanov/WienerIntegralGirsanov`); that law is not derived from this
-statement here. The normalization hypothesis is satisfiable
-(`exists_numeraireMeasure_wienerIntegralLp_hnorm`). The kernels are deterministic and the
+statement here. The second numéraire's initial value is the normalization's own value
+(`wienerNumeraireB0`; the normalization equation is `integral_wienerNumeraireB0`), so no
+normalization hypothesis is carried. The kernels are deterministic and the
 driver is a single pre-Brownian motion; the general Itô-process form with adapted coefficients
 is not derived. -/
 theorem hasLaw_numeraireMeasure_wienerIntegralLp
     (hW : IsPreBrownianReal W μ) (T : ℝ≥0)
     (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
-    (A₀ : ℝ) (hA₀ : 0 < A₀) (B₀ : ℝ) (hB₀ : 0 < B₀)
-    (hnorm : ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
-          / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ = B₀ / A₀)
+    (A₀ : ℝ) (hA₀ : 0 < A₀)
     (x₀ d : ℝ) (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) (u : ℝ≥0) :
     HasLaw (fun ω ↦ x₀ + d * wienerIntegralLp W hW T (stoppedKernel u T f) ω)
       (gaussianReal (x₀
           + d * ⟪stoppedKernel u T f, c_B • g_B - c_A • g_A⟫_ℝ)
         ((d ^ 2 * ‖stoppedKernel u T f‖ ^ 2).toNNReal))
       (numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
-        (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)) A₀ B₀) := by
-  rw [numeraireMeasure_wienerExp_eq_withDensity hW T m_A m_B c_A c_B g_A g_B A₀ hA₀.ne'
-    B₀ hnorm]
+        (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)) A₀
+        (wienerNumeraireB0 T m_A m_B c_A c_B g_A g_B A₀)) := by
+  have hB₀ : 0 < wienerNumeraireB0 T m_A m_B c_A c_B g_A g_B A₀ := wienerNumeraireB0_pos hA₀
+  have hnorm := integral_wienerNumeraireB0 hW T m_A m_B c_A c_B g_A g_B A₀ hA₀.ne'
+  rw [numeraireMeasure_wienerExp_eq_withDensity hW T m_A m_B c_A c_B g_A g_B A₀ hA₀.ne']
   set hLp : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := c_B • g_B - c_A • g_A with hhLp
   set fU : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := stoppedKernel u T f
   have hlin : ∀ᵐ ω ∂μ, wienerIntegralLp W hW T hLp ω
@@ -381,8 +405,7 @@ theorem hasLaw_numeraireMeasure_wienerIntegralLp
   -- IsFiniteMeasure, which measure_eq_of_mgf_id_eq needs on the image measure below.
   have hQprob : IsProbabilityMeasure (μ.withDensity (fun ω ↦ ENNReal.ofReal
       (Real.exp (wienerIntegralLp W hW T hLp ω - ‖hLp‖ ^ 2 / 2)))) := by
-    rw [← numeraireMeasure_wienerExp_eq_withDensity hW T m_A m_B c_A c_B g_A g_B A₀ hA₀.ne'
-      B₀ hnorm]
+    rw [← numeraireMeasure_wienerExp_eq_withDensity hW T m_A m_B c_A c_B g_A g_B A₀ hA₀.ne']
     have hinteg : Integrable (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
           / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)) μ := by
       have hstep1 : (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
@@ -399,10 +422,8 @@ theorem hasLaw_numeraireMeasure_wienerIntegralLp
       refine (((wienerIntegralLp_hasLaw_gaussian hW T hLp).integrable_fun_comp
         (integrable_exp_mul_gaussianReal (1 : ℝ))).const_mul
           (Real.exp (m_B - m_A))).congr hstep1.symm
-    have hmart : ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
-          / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ = B₀ / A₀ := hnorm
     exact numeraireMeasure_isProbabilityMeasure (fun ω ↦ Real.exp_pos _)
-      (fun ω ↦ Real.exp_pos _) hA₀ hB₀ hinteg hmart
+      (fun ω ↦ Real.exp_pos _) hA₀ hB₀ hinteg hnorm
   have hae : AEMeasurable (fun ω ↦ x₀ + d * wienerIntegralLp W hW T fU ω)
       (μ.withDensity (fun ω ↦ ENNReal.ofReal (Real.exp
         (wienerIntegralLp W hW T hLp ω - ‖hLp‖ ^ 2 / 2)))) :=
@@ -459,21 +480,21 @@ normalization discharged, is `hasLaw_forwardMeasure_wienerIntegralLp_stopped`. -
 theorem integral_numeraireMeasure_wienerIntegralLp
     (hW : IsPreBrownianReal W μ) (T : ℝ≥0)
     (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
-    (A₀ : ℝ) (hA₀ : 0 < A₀) (B₀ : ℝ) (hB₀ : 0 < B₀)
-    (hnorm : ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
-          / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ = B₀ / A₀)
+    (A₀ : ℝ) (hA₀ : 0 < A₀)
     (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) (u : ℝ≥0) :
     ∫ ω, wienerIntegralLp W hW T (stoppedKernel u T f) ω
         ∂(numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
-          (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)) A₀ B₀)
+          (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)) A₀
+          (wienerNumeraireB0 T m_A m_B c_A c_B g_A g_B A₀))
       = ⟪stoppedKernel u T f, c_B • g_B - c_A • g_A⟫_ℝ := by
   have hcongr4 : ∀ᵐ ω ∂(numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W
-        hW T g_A ω)) (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)) A₀ B₀),
+        hW T g_A ω)) (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)) A₀
+        (wienerNumeraireB0 T m_A m_B c_A c_B g_A g_B A₀)),
       wienerIntegralLp W hW T (stoppedKernel u T f) ω
         = 0 + 1 * wienerIntegralLp W hW T (stoppedKernel u T f) ω :=
     Filter.Eventually.of_forall fun ω ↦ by rw [zero_add, one_mul]
   rw [integral_congr_ae hcongr4, (hasLaw_numeraireMeasure_wienerIntegralLp hW T m_A m_B c_A c_B
-    g_A g_B A₀ hA₀ B₀ hB₀ hnorm 0 1 f u).integral_eq, integral_id_gaussianReal,
+    g_A g_B A₀ hA₀ 0 1 f u).integral_eq, integral_id_gaussianReal,
     zero_add, one_mul]
 
 /-- **The drift rule under the library's forward measure.** For the bank account
@@ -494,18 +515,18 @@ theorem hasLaw_forwardMeasure_wienerIntegralLp_stopped
       (gaussianReal (x₀ - d * c_A * ⟪stoppedKernel u T f, g_A⟫_ℝ)
         ((d ^ 2 * ‖stoppedKernel u T f‖ ^ 2).toNNReal))
       (forwardMeasure μ fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)) := by
-  obtain ⟨B₀, hB₀, hB₀eq⟩ :=
-    exists_numeraireMeasure_wienerIntegralLp_hnorm hW T m_A 0 c_A 0 g_A g_A 1 one_pos
-  have hP0 : (∫ ω, 1 / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ) = B₀ := by
-    simpa only [zero_mul, add_zero, Real.exp_zero, one_div, div_one] using hB₀eq
-  have hlaw := hasLaw_numeraireMeasure_wienerIntegralLp hW T m_A 0 c_A 0 g_A g_A 1 one_pos B₀ hB₀
-    hB₀eq x₀ d f u
+  have hnorm := integral_wienerNumeraireB0 hW T m_A 0 c_A 0 g_A g_A 1 one_ne_zero
+  have hP0 : (∫ ω, 1 / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ)
+      = wienerNumeraireB0 T m_A 0 c_A 0 g_A g_A 1 := by
+    simpa only [zero_mul, add_zero, Real.exp_zero, one_div, div_one] using hnorm
+  have hlaw := hasLaw_numeraireMeasure_wienerIntegralLp hW T m_A 0 c_A 0 g_A g_A 1 one_pos
+    x₀ d f u
   have hNT : (fun ω ↦ Real.exp (0 + 0 * wienerIntegralLp W hW T g_A ω)) = fun _ ↦ (1 : ℝ) :=
     funext fun _ ↦ by simp
   rw [hNT] at hlaw
   have hfm : (forwardMeasure μ fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
       = numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
-          (fun _ ↦ (1 : ℝ)) 1 B₀ :=
+          (fun _ ↦ (1 : ℝ)) 1 (wienerNumeraireB0 T m_A 0 c_A 0 g_A g_A 1) :=
     congrArg (numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
       (fun _ ↦ (1 : ℝ)) 1) hP0
   have hmean : x₀ + d * ⟪stoppedKernel u T f, (0 : ℝ) • g_A - c_A • g_A⟫_ℝ
