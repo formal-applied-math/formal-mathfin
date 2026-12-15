@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFin.Init
 public import BrownianMotion.Gaussian.BrownianMotion
 
 /-!
