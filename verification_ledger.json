@@ -692,16 +692,16 @@
     "mf-american-put-boundary-hypertranscendental": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "012fa78d72da27c89612fa7fabd9cf8a33ef86d9c9714d2181a1b378ad994e05",
-      "verified_at_commit": "0ea7860"
+      "elapsed_s": 174.7,
+      "input_hash": "4a942d2b305253f5ab5f5039e117a42c98000a569ca3b74b45370ab1b983912e",
+      "verified_at_commit": "caa058ad"
     },
     "mf-american-put-canonical-classical-solution": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "c4c11923f180d3011351ee86c23a4095f17fc88b66290d9997ee63a052d785f6",
-      "verified_at_commit": "0ea7860"
+      "elapsed_s": 98.7,
+      "input_hash": "b20ff8992b70dda88b49c53d8b727402084e07acd71d39525c49d694c65decb6",
+      "verified_at_commit": "caa058ad"
     },
     "mf-american-put-ge-bsm-european-put": {
       "benchmark_file": "american_options.json",
