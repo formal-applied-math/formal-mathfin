@@ -192,6 +192,7 @@ public import MathFin.Probability.Brownian.BrownianCylinderGeneration
 -- The Itô integral as a continuous linear isometry `Lp 2 trim_T → Lp 2 μ` on `[0,T]`
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFin.Probability.Analysis.LpMulIsometry
+public import MathFin.Probability.Analysis.VarianceRegression
 public import MathFin.Probability.Brownian.Girsanov.PredictableDensityGeneral
 public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 -- BrownianMotion's axiomatic characterisation, instantiated: the integral against M = φ●B is an
@@ -534,6 +535,7 @@ public import MathFin.Models.Rates.HoLeeBondPrice
 public import MathFin.Models.BlackScholes.MonteCarloMarket
 public import MathFin.Models.BlackScholes.MonteCarloPricer
 public import MathFin.Models.BlackScholes.MonteCarloGreeks
+public import MathFin.Models.BlackScholes.MonteCarloVarianceReduction
 -- Phase 45: Variance swap log-payoff and QV-limit form equivalence
 public import MathFin.Models.ModelFree.VarianceSwapEquivalence
 public import MathFin.Models.BlackScholes.Call
@@ -544,6 +546,8 @@ public import MathFin.Models.BlackScholes.Digital
 public import MathFin.Models.BlackScholes.DigitalGreeks
 public import MathFin.Models.BlackScholes.Dividends
 public import MathFin.Models.BlackScholes.DividendsGreeks
+-- Discrete dividends: the adjusted forward, the ex-date strike map, the escrowed forward
+public import MathFin.Models.BlackScholes.DiscreteDividends
 public import MathFin.Models.BlackScholes.Forward
 public import MathFin.Models.BlackScholes.ForwardStart
 public import MathFin.Models.BlackScholes.HigherGreeks
@@ -929,10 +933,12 @@ public import MathFin.Models.Credit.DefaultTimeAccrual
 -- stopping-tower value strictly above the closed form at every spot below the exercise
 -- threshold, and the market price of the European put strictly below the tower value
 public import MathFin.Models.BlackScholes.American.PremiumStrict
+public import MathFin.Models.Credit.Recovery
 -- Continuous-time American put option exercise-boundary geometry
 public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 public import MathFin.Models.BlackScholes.American.Stopping.Verification.PlanePartial
 public import MathFin.Models.BlackScholes.American.Stopping.Value.AEHorizonValue
+public import MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
 public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.AugmentedValue
 public import MathFin.Models.BlackScholes.American.Stopping.Localization.LocalPriceIto
 -- The American put exercise boundary tends to the strike at expiry
@@ -1016,6 +1022,8 @@ public import MathFin.Models.Rates.CleanPriceAccrued
 public import MathFin.Models.Rates.BondForward
 -- Covered and uncovered interest parity, from no-arbitrage and the Garman–Kohlhagen measure
 public import MathFin.Models.Forwards.FxForwardParity
+-- Currency and equity swaps at inception: the zero-value condition and the two routes
+public import MathFin.Models.Forwards.CurrencyEquitySwaps
 -- Contango, backwardation and basis convergence for the cost-of-carry forward
 public import MathFin.Models.Forwards.ContangoBackwardation
 -- Loan amortization: bullet, equal-principal, and level-payment against annuityValue
@@ -1053,8 +1061,11 @@ public import MathFin.Risk.Coherent
 public import MathFin.Risk.CompleteMixability
 public import MathFin.Risk.CompleteMixability.Average
 public import MathFin.Risk.CompleteMixability.LargeN
+public import MathFin.Risk.CompleteMixability.Parallelotope
 public import MathFin.Risk.CompleteMixability.Pairing
 public import MathFin.Risk.CompleteMixability.QuantileGrid
+public import MathFin.Risk.CompleteMixability.SelfSimilar
+public import MathFin.Risk.CompleteMixability.Triangle
 public import MathFin.Risk.CompleteMixability.UniformPiece
 public import MathFin.Risk.ConvexOrderSums
 -- The positions convention of the ADEH paper is the loss convention at L ↦ ρ(−L)
@@ -1070,6 +1081,9 @@ public import MathFin.Risk.WorstCaseRisk
 -- Gaussian closed forms identified as the VaR of the law at z = Φ⁻¹(α)
 public import MathFin.Risk.ValueAtRisk
 public import MathFin.Risk.GaussianValueAtRisk
+-- Variance-forecasting recursions (EWMA, GARCH(1,1)): the deterministic recurrences, their
+-- weight-decay and long-run closed forms, and the Gaussian value-at-risk at the recursion output
+public import MathFin.Risk.VolatilityForecasting.GarchEwma
 -- Expected negative exposure, potential future exposure (the VaR of V⁺) and netting
 -- subadditivity on the CVA expected-exposure substrate; collateralized exposure under a
 -- Brownian-driven process, the collateral the same process a lag earlier
