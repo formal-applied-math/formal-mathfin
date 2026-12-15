@@ -162,19 +162,6 @@
   "label": "thm:american-put-optimal-exercise",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/Optimality/ContactRuleOptimality.lean"},
- {"uses":
-  ["def:american-put-value", "def:canonical-american-price", "def:brownian-motion"],
-  "title": "Perpetual American option",
-  "text":
-  "On Wiener space, for strike $K > 0$, interest rate $r > 0$, dividend yield\n  $0 \\le q \\le r$ and volatility $\\sigma > 0$, the perpetual American put value, the supremum over\n  all stopping times $\\tau$, finite or not, of $E[e^{-r\\tau}(K - S_\\tau)^+]$\n  (`brownianPerpetualPut`), is $K - S$ for $0 < S \\le S^*$ and $(K - S^*)(S/S^*)^{-m}$ for $S > S^*$.\n  Here $m$ is the positive root of $m^2 + (h + 1 - k)m - k = 0$ with $k = 2r/\\sigma^2$,\n  $h = 2q/\\sigma^2$, and the exercise boundary is the constant $S^* = Km/(1+m)$: above it the\n  value is strictly above the payoff (`payoff_lt_brownianPerpetualPut`), and the first time the\n  price is at or below $S^*$ is an optimal exercise time: a stopping time at which the expected\n  discounted payoff is the value (`brownianPerpetualPut_attained`). The value satisfies\n  smooth pasting, $V'(S^*) = -1$, and above $S^*$ it is smooth and solves the stationary\n  equation $\\tfrac12\\sigma^2S^2V'' + (r - q)SV' - rV = 0$. The value over stopping times is the\n  supremum over horizons of the finite-horizon value (dominated convergence at $\\tau \\wedge n$);\n  the upper bound is the stationary cap at every horizon, and the lower bound exercises at the\n  first time the price reaches $S^*$, through optional sampling of the Wald exponential\n  $e^{-rt}S_t^{-m}$. Without dividends the value is the limit, as $T \\to \\infty$, of the American\n  put prices of the Black–Scholes market at horizon $T$, each under a pricing measure of that\n  horizon (`tendsto_americanPrice_market_brownianPerpetualPut`). Dividend yields $q > r$ are not\n  covered.",
-  "name": "MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq",
-  "module": "MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut",
-  "line": 477,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:perpetual-american",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean"},
  {"uses": [],
   "title": "Stiemke's lemma",
   "text":
@@ -1409,6 +1396,21 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/GaussianGirsanov.lean"},
  {"uses":
+  ["def:coherent-risk-measure",
+   "thm:cone-separation",
+   "def:convex-risk-measure"],
+  "title": "Robust representation of coherent risk measures on a finite space",
+  "text":
+  "On a finite state space a coherent risk measure $\\rho$ of losses is the\n  least upper bound of the expected losses $\\sum_i q_i L_i$ over its representing set of\n  probability vectors. Finite state space only: the representation on $L^\\infty(\\Omega,P)$ is\n  the frontier node `thm:delbaen-representation`.",
+  "name": "MathFin.coherentRisk_isLUB",
+  "module": "MathFin.Risk.AcceptanceSet",
+  "line": 99,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:coherent-risk-representation",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/AcceptanceSet.lean"},
+ {"uses":
   ["def:market",
    "def:jump-diffusion-log-return",
    "def:pricing-measure",
@@ -1453,32 +1455,18 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Markets/DeFi/LiquidationAsStructuralDefault.lean"},
  {"uses":
-  ["def:coherent-risk-measure",
-   "thm:cone-separation",
-   "def:convex-risk-measure"],
-  "title": "Robust representation of coherent risk measures on a finite space",
+  ["def:svi-durrleman-function", "def:standard-normal-cdf", "def:raw-svi"],
+  "title": "Durrleman's condition is the convexity of the call in strike",
   "text":
-  "On a finite state space a coherent risk measure $\\rho$ of losses is the\n  least upper bound of the expected losses $\\sum_i q_i L_i$ over its representing set of\n  probability vectors. Finite state space only: the representation on $L^\\infty(\\Omega,P)$ is\n  the frontier node `thm:delbaen-representation`.",
-  "name": "MathFin.coherentRisk_isLUB",
-  "module": "MathFin.Risk.AcceptanceSet",
-  "line": 99,
+  "For $\\sigma > 0$ and positive total variance at every log-strike, the\n  forward-normalised Black call whose total variance is the raw SVI slice, as a function of the\n  strike, is convex on $(0,\\infty)$ if and only if Durrleman's function $g(k) \\ge 0$ for every $k$\n  (`blackCall_convex_iff`). The second strike derivative is a positive Gaussian factor times $g$.\n  Spot, maturity and discount factor are normalised to one.",
+  "name": "MathFin.SVI.blackCall_convex_iff",
+  "module": "MathFin.Models.ModelFree.SVI.Durrleman.CallConvexity",
+  "line": 101,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:coherent-risk-representation",
+  "label": "thm:svi-durrleman-call-convexity",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/AcceptanceSet.lean"},
- {"uses": [],
-  "title": "Complete mixability",
-  "text":
-  "A law $\\mu$ is $n$-completely mixable when some coupling of $n$ copies of\n  $\\mu$ has an almost surely constant sum. Measure-preserving maps whose values add up to a\n  constant give such a coupling, and mixes concatenate. The uniform law on a simplex with $n$\n  vertices is $n$-completely mixable through the cyclic shifts of its vertices, and the uniform\n  law on a centrally symmetric set is $2k$-completely mixable for every $k \\ge 1$.",
-  "name": "MathFin.CompletelyMixable",
-  "module": "MathFin.Risk.CompleteMixability",
-  "line": 100,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:complete-mixability",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/CompleteMixability.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/SVI/Durrleman/CallConvexity.lean"},
  {"uses":
   ["def:canonical-american-price",
    "thm:american-put-discounted-supermartingale",
@@ -1511,19 +1499,6 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/Regularity/InteriorRegularity.lean"},
  {"uses":
-  ["def:svi-durrleman-function", "def:standard-normal-cdf", "def:raw-svi"],
-  "title": "Durrleman's condition is the convexity of the call in strike",
-  "text":
-  "For $\\sigma > 0$ and positive total variance at every log-strike, the\n  forward-normalised Black call whose total variance is the raw SVI slice, as a function of the\n  strike, is convex on $(0,\\infty)$ if and only if Durrleman's function $g(k) \\ge 0$ for every $k$\n  (`blackCall_convex_iff`). The second strike derivative is a positive Gaussian factor times $g$.\n  Spot, maturity and discount factor are normalised to one.",
-  "name": "MathFin.SVI.blackCall_convex_iff",
-  "module": "MathFin.Models.ModelFree.SVI.Durrleman.CallConvexity",
-  "line": 101,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:svi-durrleman-call-convexity",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/SVI/Durrleman/CallConvexity.lean"},
- {"uses":
   ["def:svi-durrleman-function", "def:raw-svi", "thm:svi-positive-variance"],
   "title": "Polynomial-sign certificate for butterfly-free raw SVI",
   "text":
@@ -1549,17 +1524,17 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/AffineTermStructurePDE.lean"},
  {"uses": [],
-  "title": "Carr–Madan spanning identity",
+  "title": "Complete mixability",
   "text":
-  "A payoff $f$ twice differentiable on $[L,U]$ with continuous $f''$\n  decomposes, at every spot in $[L,U]$, as cash, a forward, and a static book of OTM options\n  on the strikes in $[L,U]$ weighted by its convexity $f''$ — one integration by parts plus a\n  positive-part case split. A pathwise identity; its reading as prices is\n  `thm:market-carr-madan`. The unbounded-strike form is not proved. The log payoff\n  specializes to the variance-swap $1/K^2$ strip.",
-  "name": "MathFin.carrMadan_spanning",
-  "module": "MathFin.Models.ModelFree.CarrMadan",
+  "A law $\\mu$ is $n$-completely mixable when some coupling of $n$ copies of\n  $\\mu$ has an almost surely constant sum. Measure-preserving maps whose values add up to a\n  constant give such a coupling, and mixes concatenate. The uniform law on a simplex with $n$\n  vertices is $n$-completely mixable through the cyclic shifts of its vertices, and the uniform\n  law on a centrally symmetric set is $2k$-completely mixable for every $k \\ge 1$.",
+  "name": "MathFin.CompletelyMixable",
+  "module": "MathFin.Risk.CompleteMixability",
   "line": 103,
   "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:carr-madan",
+  "latexEnv": "definition",
+  "label": "def:complete-mixability",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/CarrMadan.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/CompleteMixability.lean"},
  {"uses": [],
   "title": "Chain-ladder prediction",
   "text":
@@ -1572,6 +1547,18 @@
   "label": "def:chain-ladder-prediction",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Insurance/ChainLadder.lean"},
+ {"uses": [],
+  "title": "Carr–Madan spanning identity",
+  "text":
+  "A payoff $f$ twice differentiable on $[L,U]$ with continuous $f''$\n  decomposes, at every spot in $[L,U]$, as cash, a forward, and a static book of OTM options\n  on the strikes in $[L,U]$ weighted by its convexity $f''$ — one integration by parts plus a\n  positive-part case split. A pathwise identity; its reading as prices is\n  `thm:market-carr-madan`. The unbounded-strike form is not proved. The log payoff\n  specializes to the variance-swap $1/K^2$ strip.",
+  "name": "MathFin.carrMadan_spanning",
+  "module": "MathFin.Models.ModelFree.CarrMadan",
+  "line": 103,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:carr-madan",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/CarrMadan.lean"},
  {"uses":
   ["def:brownian-natural-filtration",
    "def:market",
@@ -4513,18 +4500,36 @@
   "label": "thm:jump-diffusion-mixing",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Jumps/JumpDiffusionMixing.lean"},
- {"uses": ["def:complete-mixability", "def:convex-order"],
-  "title": "A complete mix is the convex-order minimum of the sum",
+ {"uses":
+  ["def:american-put-value",
+   "def:brownian-motion",
+   "def:canonical-american-price",
+   "thm:american-put-discounted-supermartingale",
+   "def:brownian-natural-filtration",
+   "thm:american-put-waiting-inequality",
+   "thm:bermudan-snell-envelope",
+   "thm:pricing-equation-dirichlet",
+   "def:common-filtration-ito-integral",
+   "thm:ito-formula-c2",
+   "thm:american-put-optimal-exercise",
+   "def:local-martingale",
+   "thm:isometry-extension",
+   "def:snell-envelope",
+   "thm:exponential-martingale-independent-increments",
+   "thm:bermudan-approximation",
+   "thm:american-put-spot-convexity"],
+  "title": "Perpetual American option",
   "text":
-  "If an integrable law $\\mu$ on $\\mathbb R$ is $n$-completely mixable, the\n  complete mix's sum is below, in convex order, the sum under every coupling of $n$ copies of\n  $\\mu$ (`convexOrder_sum_of_completelyMixable`): the constant is the common mean, and Jensen's\n  inequality (`ConvexOrder.dirac_integral_le`) compares it with any law of that mean.",
-  "name": "MathFin.CompletelyMixable.exists_convexOrder_min",
-  "module": "MathFin.Risk.CompleteMixability",
-  "line": 497,
+  "On Wiener space, for strike $K > 0$, interest rate $r > 0$, dividend yield\n  $0 \\le q \\le r$ and volatility $\\sigma > 0$, the perpetual American put value, the supremum over\n  all stopping times $\\tau$, finite or not, of $E[e^{-r\\tau}(K - S_\\tau)^+]$\n  (`brownianPerpetualPut`), is $K - S$ for $0 < S \\le S^*$ and $(K - S^*)(S/S^*)^{-m}$ for $S > S^*$.\n  Here $m$ is the positive root of $m^2 + (h + 1 - k)m - k = 0$ with $k = 2r/\\sigma^2$,\n  $h = 2q/\\sigma^2$, and the exercise boundary is the constant $S^* = Km/(1+m)$: above it the\n  value is strictly above the payoff (`payoff_lt_brownianPerpetualPut`), and the first time the\n  price is at or below $S^*$ is an optimal exercise time: a stopping time at which the expected\n  discounted payoff is the value (`brownianPerpetualPut_attained`). The value satisfies\n  smooth pasting, $V'(S^*) = -1$, and above $S^*$ it is smooth and solves the stationary\n  equation $\\tfrac12\\sigma^2S^2V'' + (r - q)SV' - rV = 0$. The value over stopping times is the\n  supremum over horizons of the finite-horizon value (dominated convergence at $\\tau \\wedge n$);\n  the upper bound is the stationary cap at every horizon, and the lower bound exercises at the\n  first time the price reaches $S^*$, through optional sampling of the Wald exponential\n  $e^{-rt}S_t^{-m}$. Without dividends the value is the limit, as $T \\to \\infty$, of the American\n  put prices of the Black–Scholes market at horizon $T$, each under a pricing measure of that\n  horizon (`tendsto_americanPrice_market_brownianPerpetualPut`). Dividend yields $q > r$ are not\n  covered.",
+  "name": "MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq",
+  "module":
+  "MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut",
+  "line": 472,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:complete-mix-convex-order-minimum",
+  "label": "thm:perpetual-american",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/CompleteMixability.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean"},
  {"uses": ["thm:expected-utility-axioms", "def:expected-utility"],
   "title": "von Neumann–Morgenstern representation theorem",
   "text":
@@ -4590,6 +4595,18 @@
   "label": "thm:quotes-market-realisation",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/CallPriceInterpolation.lean"},
+ {"uses": ["def:complete-mixability", "def:convex-order"],
+  "title": "A complete mix is the convex-order minimum of the sum",
+  "text":
+  "If an integrable law $\\mu$ on $\\mathbb R$ is $n$-completely mixable, the\n  complete mix's sum is below, in convex order, the sum under every coupling of $n$ copies of\n  $\\mu$ (`convexOrder_sum_of_completelyMixable`): the constant is the common mean, and Jensen's\n  inequality (`ConvexOrder.dirac_integral_le`) compares it with any law of that mean.",
+  "name": "MathFin.CompletelyMixable.exists_convexOrder_min",
+  "module": "MathFin.Risk.CompleteMixability",
+  "line": 524,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:complete-mix-convex-order-minimum",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/CompleteMixability.lean"},
  {"uses":
   ["def:market", "def:pricing-measure", "thm:kyle-market-pricing-measure"],
   "title": "Kyle single-period equilibrium",

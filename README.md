@@ -12,9 +12,9 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1134 results from the literature in
+The [corpus](docs/glossary.md#corpus) records 1135 results from the literature in
 [`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1089 are proved in
-full, 19 restate a lemma from Mathlib or BrownianMotion, and 26 are
+full, 19 restate a lemma from Mathlib or BrownianMotion, and 27 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and
@@ -79,9 +79,9 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Twenty-six of the results prove less than the theorem they are named after.
+- **Reduced cores.** Twenty-seven of the results prove less than the theorem they are named after.
   One assumes a structure whose fields include the textbook conclusion, six rest on a named
-  hypothesis that is not proved, and eighteen prove a special case or part of the theorem. The
+  hypothesis that is not proved, and nineteen prove a special case or part of the theorem. The
   kinds overlap and are not exhaustive (several entries are narrow re-exports of one identity
   or bound). Each is listed in [`docs/coverage.md`](docs/coverage.md) with what is missing.
 - **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon;
