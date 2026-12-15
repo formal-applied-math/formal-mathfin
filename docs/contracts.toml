@@ -10,7 +10,7 @@
 [helpers]
 # Building blocks: payoffs and flows that write the rows' contracts, not contracts of the
 # atlas themselves.
-names = ["MathFin.Contracts.payFlows", "MathFin.Contracts.Payoff.obsSum", "MathFin.Contracts.Payoff.obsProd", "MathFin.Contracts.Payoff.obsMax", "MathFin.Contracts.Payoff.call", "MathFin.Contracts.Payoff.put", "MathFin.Contracts.survivalPayoff", "MathFin.Contracts.redemptionPayoff", "MathFin.Contracts.maturityPayoff", "MathFin.DeFi.sqrtObs", "MathFin.DeFi.hodlPayoff"]
+names = ["MathFin.Contracts.payFlows", "MathFin.Contracts.Payoff.obsSum", "MathFin.Contracts.Payoff.obsProd", "MathFin.Contracts.Payoff.obsMax", "MathFin.Contracts.Payoff.call", "MathFin.Contracts.Payoff.put", "MathFin.Contracts.survivalPayoff", "MathFin.Contracts.redemptionPayoff", "MathFin.Contracts.maturityPayoff", "MathFin.DeFi.sqrtObs", "MathFin.DeFi.hodlPayoff", "MathFin.BlackScholes.AmericanPut.Stopping.dividendPutExercisePayoff"]
 
 [[class]]
 key = "linear"
@@ -634,7 +634,7 @@ pays = "(K − S_t)⁺ at a chosen t ≤ T"
 status = ["X"]
 library = ["MathFin.BlackScholes.AmericanPut.Stopping.americanPutValue", "MathFin.americanPrice_eq_snellEnvelope", "MathFin.Contracts.Binomial.price_europeanPut_lt_americanPrice_of_deep_in_the_money"]
 modules = ["MathFin.Probability.Discrete.SnellDuality"]
-have = "`americanPutValue` and its boundary tower, `americanPrice_eq_snellEnvelope`, `price_europeanPut_lt_americanPrice_of_deep_in_the_money`, `SnellDuality`"
+have = "`americanPutValue` and its boundary tower, the total-return market price, `americanPrice_eq_snellEnvelope`, `price_europeanPut_lt_americanPrice_of_deep_in_the_money`, `SnellDuality`"
 targets = "price = Snell envelope = superhedging price; one object for the four American prices"
 nodes = ["thm:american-price-snell-envelope", "frontier:thm:american-put-superhedging-price"]
 

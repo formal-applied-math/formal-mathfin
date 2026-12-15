@@ -4166,8 +4166,8 @@ boundary as the two convexity entries above. See
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `mf-american-put-boundary-hypertranscendental` | `0 < B(τ) < K`; `B` and `log(B/K)` are real analytic on `(0, ∞)`; a nonzero complex polynomial in `τ` and the derivatives of orders `0..n` of either has finitely many zeros on each compact subset of `(0, ∞)` | `MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/Statement.lean`, `MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualExerciseBoundary_hypertranscendental` | `full` |
-| `mf-american-put-canonical-classical-solution` | The canonical stopping price and logarithmic boundary satisfy `DividendPutSolution` for `k > 0` and `0 ≤ h ≤ k` | `MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/DividendSolution.lean`, `MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_dividendPutSolution` | `full` |
+| `mf-american-put-boundary-hypertranscendental` | `0 < B(τ) < K`; `B` and `log(B/K)` are real analytic on `(0, ∞)`; a nonzero complex polynomial in `τ` and the derivatives of orders `0..n` of either has finitely many zeros on each compact subset of `(0, ∞)` | `MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean`, `MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualMarketExerciseBoundary_hypertranscendental` | `full` |
+| `mf-american-put-canonical-classical-solution` | The canonical market price and logarithmic boundary satisfy `DividendPutSolution` for `k > 0` and `0 ≤ h ≤ k` | `MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean`, `MathFin.BlackScholes.AmericanPut.Hyper.canonicalMarketPrice_dividendPutSolution` | `full` |
 
 The default `lake build` passed, including `AxiomAuditGen.lean`, which pins the
 headline to `[propext, Classical.choice, Quot.sound]`, and `lake lint` passed. The

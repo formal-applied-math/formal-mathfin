@@ -9,6 +9,7 @@ public import MathFin.Probability.Analysis.AlgebraicSeries.DifferentialRelation.
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Analytic.Polynomial
 public import Mathlib.Analysis.Analytic.Uniqueness
+public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!

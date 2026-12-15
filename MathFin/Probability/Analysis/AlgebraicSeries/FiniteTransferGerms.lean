@@ -11,6 +11,7 @@ public import Mathlib.Algebra.Module.Projective
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Isomorphisms
 
 /-!
 # Realizing spectral germs as linear functionals on time tails
@@ -74,22 +75,19 @@ theorem lift_germs (l : Filter α) (u : ι → ℝ → ℂ) (v : ι → α → �
     ∃ J : α → ((ℝ → ℂ) →ₗ[ℂ] ℂ),
       (∀ f : ℝ → ℂ, (∀ᶠ t in atTop, f t = 0) → ∀ z, J z f = 0) ∧
       ∀ i, (fun z => J z (u i)) =ᶠ[l] v i := by
-  have through_range {X Y Z : Type*} [AddCommGroup X] [Module ℂ X]
-      [AddCommGroup Y] [Module ℂ Y] [AddCommGroup Z] [Module ℂ Z]
-      (A : X →ₗ[ℂ] Y) (B : X →ₗ[ℂ] Z) (h : ∀ x, A x = 0 → B x = 0) :
-      ∃ S : Y →ₗ[ℂ] Z, ∀ x, S (A x) = B x := by
-    obtain ⟨P,hP⟩ := A.rangeRestrict.exists_rightInverse_of_surjective A.range_rangeRestrict
-    obtain ⟨S,hS⟩ := (B.comp P).exists_extend
-    refine ⟨S,fun x => ?_⟩
-    have hp : A (P (A.rangeRestrict x)) = A x :=
-      congrArg Subtype.val (LinearMap.congr_fun hP (A.rangeRestrict x))
-    have hs : S (A x) = B (P (A.rangeRestrict x)) := LinearMap.congr_fun hS (A.rangeRestrict x)
-    rw [hs, ← sub_eq_zero, ← map_sub]
-    exact h _ (by rw [map_sub,hp,sub_self])
   let A := (toGerm atTop).comp (Finsupp.linearCombination ℂ u)
   let B := (toGerm l).comp (Finsupp.linearCombination ℂ v)
-  obtain ⟨S,hS⟩ := through_range A B
-    (fun c hc => toGerm_zero.mpr (h c (toGerm_zero.mp hc)))
+  have hk : A.rangeRestrict.ker ≤ B.ker := by
+    rw [LinearMap.ker_rangeRestrict]
+    intro c hc
+    rw [LinearMap.mem_ker] at hc ⊢
+    exact toGerm_zero.mpr (h c (toGerm_zero.mp hc))
+  have hsurj := LinearMap.range_eq_top.mp A.range_rangeRestrict
+  let S' := A.rangeRestrict.liftOfSurjective hsurj ⟨B, hk⟩
+  obtain ⟨S, hS⟩ := S'.exists_extend
+  have hcomp (c : ι →₀ ℂ) : S (A c) = B c :=
+    (LinearMap.congr_fun hS (A.rangeRestrict c)).trans
+      (LinearMap.equivOfSurjective_apply (f := A.rangeRestrict) hsurj hk)
   obtain ⟨P,hP⟩ := (toGerm l).exists_rightInverse_of_surjective
     (LinearMap.range_eq_top.mpr (toGerm_surjective l))
   let L := P.comp (S.comp (toGerm atTop))
@@ -99,7 +97,7 @@ theorem lift_germs (l : Filter α) (u : ι → ℝ → ℂ) (v : ι → α → �
     change L f z = 0
     simp [L,hz]
   · intro i
-    have hi := hS (Finsupp.single i 1)
+    have hi := hcomp (Finsupp.single i 1)
     simp only [A,B,LinearMap.comp_apply,Finsupp.linearCombination_single,one_smul] at hi
     have hr : toGerm l (L (u i)) = toGerm l (v i) := by
       change toGerm l (P (S (toGerm atTop (u i)))) = _

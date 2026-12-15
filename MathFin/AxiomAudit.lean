@@ -2398,6 +2398,10 @@ model. -/
 
 /-! ## American put option exercise-boundary geometry -/
 
+/-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualAmericanPut_market' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualAmericanPut_market
+
 /-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_dividendPutSolution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_dividendPutSolution

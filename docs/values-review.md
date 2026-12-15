@@ -131,11 +131,12 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
-## 2026-12-14 — corpus 1148, modules 1310 — American put hypertranscendence integration
+## 2026-12-14 — corpus 1148, modules 1312 — American put hypertranscendence integration
 
 Three read-only reviewers traced Robert Martin's proof to the existing Brownian stopping
 boundary and to the pinned source note. The integration retains the original commits and
-distinguishes the four-parameter boundary theorem from the expiry-continuous classical contract.
+distinguishes the four-parameter boundary theorem from the expiry-continuous classical contract. The market
+interpretation prices the option on the ex-dividend spot using the traded total-return stock.
 
 | Lenses | Integration |
 | --- | --- |

@@ -142,26 +142,28 @@ assertion of Conjecture 8.2 of [Yan](references.bib) (`YanInverseFirstPassage`).
 `mf-american-put-boundary-hypertranscendental`. Blueprint node:
 `thm:american-put-boundary-hypertranscendental`.
 
-The proof builds on the canonical stopping price and the late-maturity estimates below.
+The proof combines the canonical stopping price with late-maturity estimates.
 
 - `Stopping/Smoothness/` holds time-increment and temporal Lipschitz estimates for the canonical
-  price.
-- `LateMaturity/` holds the boundary estimates at long maturities.
-  `LateMaturity/TailUsual.lean` defines the physical boundary and its normalized logarithm.
-- `Hypertranscendence/Foundation/` contains the normalized gap and the local analytic and
-  arithmetic lemmas used by the proof.
-- `Balance/` turns the stopping problem into an integral identity. `Wall/` uses the inverse of the
-  deterministic boundary gap to continue that identity in time. This inverse describes a
-  level of the boundary, separately from first passage of the stock process.
-- The square-root Tauberian theorem and its analytic estimates live under
-  `Probability/Fourier/Tauberian/`. The model's `Edge/` files apply them to the put boundary.
-  `Packet/` localizes the density near successive integer multiples of the first threshold. Differentiation acts on the
-  leading coefficient there by multiplication, and convolution gives the product of the
-  corresponding formal series.
-- `Boundary/` combines the stopping, spectral, and arithmetic arguments. Reduction modulo
-  large primes produces coefficients outside every finitely generated field. The proof
-  transfers that obstruction to the physical boundary and uses analyticity to obtain
-  finite zeros on compact sets.
+  price. `LateMaturity/` holds the long-maturity boundary estimates and the physical rescaling.
+- `Hypertranscendence/Foundation/` defines the normalized gap and its rate transform. The
+  formal recurrence and differential relations live under `Probability/Analysis/AlgebraicSeries/`.
+- `Balance/` turns the stopping problem into an integral identity. `Wall/` applies the generic
+  heat-kernel continuation in `Probability/Analysis/Parabolic/MovingBoundary/` to the inverse of
+  the deterministic boundary gap, which gives the time at which the boundary reaches a level.
+- `Edge/` applies the square-root Tauberian theorem from `Probability/Fourier/Tauberian/`.
+  `Packet/` applies the localization in `Probability/Fourier/SpectralPackets/` to the
+  successive spectral thresholds. Differentiation multiplies leading coefficients by their
+  frequencies, and convolution gives multiplication of the corresponding formal series.
+- `Boundary/` combines the arguments. Reduction modulo large primes produces coefficients
+  outside every finitely generated field. The obstruction then passes to the physical
+  boundary, and analyticity gives finitely many zeros on compact sets.
+
+In the market interpretation, the traded stock reinvests dividends. The put payoff evaluates
+the ex-dividend spot by multiplying the traded stock by `exp (-q * t)`. The completed Brownian
+measure is a pricing measure for that market, and the market's American price equals the
+stopping value. The market boundary therefore satisfies the same theorem.
+[`Boundary/MarketStatement.lean`](../MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean)
 
 The first spectral singularity and its large-time expansion have antecedents in
 [Hedenmalm's analysis](https://doi.org/10.1016/j.jmaa.2005.03.082). The full proof and formal

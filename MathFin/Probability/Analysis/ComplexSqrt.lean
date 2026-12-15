@@ -7,7 +7,7 @@ module
 
 public import MathFin.Init
 public import Mathlib.Analysis.RCLike.Sqrt
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Tactic.FunProp
 public import Mathlib.Tactic.Ring
 
@@ -34,7 +34,7 @@ complex square root, half-plane, boundary trace
 
 namespace MathFin
 
-open MeasureTheory Set Filter Complex
+open Set Filter Complex
 open scoped Topology ComplexOrder ContDiff
 noncomputable section
 

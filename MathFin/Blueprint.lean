@@ -153,6 +153,7 @@ import MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
 import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
 import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.DividendSolution
+import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
 import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFin.Models.BlackScholes.American.PremiumStrict
 import MathFin.Models.BlackScholes.American.AmericanMarketPrice
@@ -1790,6 +1791,14 @@ attribute [blueprint "thm:american-put-boundary-convex"
   Robert Martin's proof of it (catalogue MF-OP-006). Convexity in the chord sense only: no second
   derivative of the boundary is asserted. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn
+
+attribute [blueprint "thm:american-put-total-return-market"
+  (title := "The American dividend put in the total-return Black–Scholes market")
+  (statement := /-- In the usual Brownian filtration the completed Wiener measure prices the
+  market whose traded stock reinvests dividends and has risk-neutral drift $r$. At exercise
+  date $t$, the put pays $(K-e^{-qt}S^{\mathrm{total}}_t)^+$. Its American market price
+  under that measure is the usual-filtration stopping value `brownianUsualAmericanPut`. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualAmericanPut_market
 
 attribute [blueprint "thm:american-put-boundary-hypertranscendental"
   (title := "Hypertranscendence of the American put exercise boundary")

@@ -74,9 +74,11 @@ private theorem kdiff (hD : 0 < D) (hK : KBound A D) (hr : Radial E)
   have hh : 0 < (((1-s:ℝ):ℂ)*w).re := by
     simpa [Complex.mul_re] using mul_pos hp (hr.pos hw)
   have hb := hK (d := hover X w s) (e := hover Y w s) hh
-    (by simp only [norm_mul, Complex.norm_real, Real.norm_of_nonneg hp.le]
+    (by
+      simp only [norm_mul, Complex.norm_real, Real.norm_of_nonneg hp.le]
       exact motion_disk hc hca hX hw hs)
-    (by simp only [norm_mul, Complex.norm_real, Real.norm_of_nonneg hp.le]
+    (by
+      simp only [norm_mul, Complex.norm_real, Real.norm_of_nonneg hp.le]
       exact motion_disk hc hca hY hw hs)
   simp only [norm_mul, Complex.norm_real, Real.norm_of_nonneg hp.le] at hb
   have hxy : hover X w s - hover Y w s = hover (X-Y) w s := by
