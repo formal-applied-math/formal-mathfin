@@ -35,6 +35,8 @@ cash-flow process under the pricing measure with the adjusted gross factor
 
 * [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
   §2.5.4
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*, June 2026 draft][KruschwitzLoefflerDCFDraft2026],
+  Theorem 2.13.
 
 ## Tags
 
