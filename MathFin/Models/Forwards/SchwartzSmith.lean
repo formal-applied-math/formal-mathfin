@@ -646,6 +646,19 @@ noncomputable def schwartzSmithMarket (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (T
       (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal)
     Real.measurable_exp (schwartzSmithSpotMean κ σ₁ σ₂ x₀ ξ₀ ν ρ T) 0 T
 
+/-- The terminal asset mean follows from the Gaussian exponential moment at one. -/
+private theorem integral_exp_schwartzSmithLaw (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (hκ : 0 < κ)
+    (hρ : ρ ^ 2 ≤ 1) (T : ℝ≥0) :
+    ∫ x, Real.exp x ∂(gaussianReal (schwartzSmithLogSpotMean κ x₀ ξ₀ ν T)
+      (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal)
+      = schwartzSmithSpotMean κ σ₁ σ₂ x₀ ξ₀ ν ρ T := by
+  have hV : 0 ≤ schwartzSmithTotalVariance κ σ₁ σ₂ ρ T := by
+    simpa [schwartzSmithTotalVariance] using ssQuadratic_nonneg 1 1 hκ T hρ
+  simpa only [one_pow, one_mul, mul_one, Real.coe_toNNReal _ hV, schwartzSmithSpotMean,
+    schwartzSmithLogSpotMean] using
+      integral_exp_mul_gaussianReal 1 (schwartzSmithLogSpotMean κ x₀ ξ₀ ν T)
+        (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal
+
 /-- **The log-spot law is a pricing measure of the Schwartz–Smith market**: the delivered
 spot is integrable under it (`integrable_exp_gaussianReal`), and its mean is the initial
 asset price — the spot mean — so the one-date market's pricing condition holds with `r = 0`. -/
@@ -654,8 +667,6 @@ theorem schwartzSmithMarket_isPricingMeasure (κ σ₁ σ₂ x₀ ξ₀ ν ρ : 
     (schwartzSmithMarket κ σ₁ σ₂ x₀ ξ₀ ν ρ T).IsPricingMeasure T
       (gaussianReal (schwartzSmithLogSpotMean κ x₀ ξ₀ ν (T : ℝ))
         (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal) := by
-  have hV : 0 ≤ schwartzSmithTotalVariance κ σ₁ σ₂ ρ T := by
-    simpa [schwartzSmithTotalVariance] using ssQuadratic_nonneg 1 1 hκ T hρ
   have hint : Integrable Real.exp
       (gaussianReal (schwartzSmithLogSpotMean κ x₀ ξ₀ ν (T : ℝ))
         (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal) := by
@@ -664,13 +675,8 @@ theorem schwartzSmithMarket_isPricingMeasure (κ σ₁ σ₂ x₀ ξ₀ ν ρ : 
       (v := (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal) 1
   refine Market.isPricingMeasure_oneDate (Measure.absolutelyContinuous_refl _)
     (Measure.absolutelyContinuous_refl _) hint ?_
-  change ∫ x, Real.exp x ∂(gaussianReal (schwartzSmithLogSpotMean κ x₀ ξ₀ ν T)
-    (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal) = _
-  have hmoment := integral_exp_mul_gaussianReal 1 (schwartzSmithLogSpotMean κ x₀ ξ₀ ν T)
-    (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal
-  rw [one_pow, mul_one, one_mul, Real.coe_toNNReal _ hV] at hmoment
-  rw [hmoment, zero_mul, Real.exp_zero, mul_one]
-  rfl
+  simpa only [zero_mul, Real.exp_zero, mul_one] using
+    integral_exp_schwartzSmithLaw κ σ₁ σ₂ x₀ ξ₀ ν ρ hκ hρ T
 
 /-- The price of the spot delivered at `T` is its expected value under the log-spot law:
 with the numéraire the unit account, the deflator is `1`. -/
@@ -680,13 +686,9 @@ private theorem schwartzSmithMarket_price_eq_spotMean (κ σ₁ σ₂ x₀ ξ₀
       (gaussianReal (schwartzSmithLogSpotMean κ x₀ ξ₀ ν (T : ℝ))
         (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal)
       (.pay T (.obs () T)) = schwartzSmithSpotMean κ σ₁ σ₂ x₀ ξ₀ ν ρ T := by
-  have hV : 0 ≤ schwartzSmithTotalVariance κ σ₁ σ₂ ρ T := by
-    simpa [schwartzSmithTotalVariance] using ssQuadratic_nonneg 1 1 hκ T hρ
-  rw [schwartzSmithMarket, Market.price_pay_obs_oneDate, neg_zero, zero_mul, Real.exp_zero,
-    one_mul]
-  simpa only [one_pow, one_mul, mul_one, Real.coe_toNNReal _ hV] using
-    integral_exp_mul_gaussianReal 1 (schwartzSmithLogSpotMean κ x₀ ξ₀ ν T)
-      (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal
+  rw [schwartzSmithMarket, Market.price_pay_obs_oneDate]
+  simpa only [neg_zero, zero_mul, Real.exp_zero, one_mul] using
+    integral_exp_schwartzSmithLaw κ σ₁ σ₂ x₀ ξ₀ ν ρ hκ hρ T
 
 /-- **The Schwartz–Smith futures price**: the zero-rate `Market.price` of the spot delivered
 at `T` — defined as the functional application, the model's zero-interest-rate futures-price
