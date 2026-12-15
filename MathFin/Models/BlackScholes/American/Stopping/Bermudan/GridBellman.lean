@@ -127,7 +127,7 @@ noncomputable def canonicalOptimalGridTime (k h x : ℝ) (T : ℝ≥0) (n : ℕ)
 theorem canonicalOptimalGridRule_payoffs_tendsto {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T : ℝ≥0) :
     Tendsto (fun n => ∫ ω, putReward brownian 1 k h (Real.sqrt 2) (Real.exp x)
       (canonicalOptimalGridTime k h x T n) ω ∂completedMeasure gaussianLimit)
-      atTop (𝓝 (canonicalPrice k h x (T : ℝ))) := by
+      atTop (𝓝 (canonicalPrice k h x T)) := by
   let μ := completedMeasure gaussianLimit
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   have hh := optimalGridRule_payoffs_tendsto (P := μ) (𝓕 := brownianUsualFiltration)
@@ -135,7 +135,5 @@ theorem canonicalOptimalGridRule_payoffs_tendsto {k h : ℝ} (hk : 0 ≤ k) (x :
     brownian_completed_measurable brownianUsual_adapted continuous_brownian
     (by norm_num) hk (Real.exp_pos x).le
   convert! hh using 1
-  simp only [canonicalPrice, Real.toNNReal_coe, brownianUsualAmericanPut]
-  rfl
 
 end MathFin.BlackScholes.AmericanPut.Stopping
