@@ -71,7 +71,7 @@ open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_con
 theorem setIntegral_timeMeasure_Ioc_eq (g : ℝ → ℝ) (t : ℝ≥0) :
     ∫ s in Set.Ioc (0 : ℝ≥0) t, g (s : ℝ) ∂timeMeasure = ∫ x in (0 : ℝ)..(t : ℝ), g x := by
   simpa only [NNReal.coe_zero] using
-    ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral (show (0 : ℝ≥0) ≤ t from zero_le) g
+    ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral (a := 0) zero_le g
 
 /-! ### Band energy on the predictable `L²` space -/
 

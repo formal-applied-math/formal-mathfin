@@ -55,7 +55,7 @@ extended to `ℝ` by `Real.toNNReal`. -/
 theorem timeMeasure_Ioc_eq_interval {g : ℝ≥0 → ℝ} (T : ℝ≥0) :
     ∫ s in Set.Ioc 0 T, g s ∂timeMeasure = ∫ x in (0 : ℝ)..(T : ℝ), g (Real.toNNReal x) := by
   simpa only [NNReal.coe_zero, Real.toNNReal_coe] using
-    setIntegral_timeMeasure_Ioc_eq_intervalIntegral (show (0 : ℝ≥0) ≤ T from zero_le) (fun x ↦ g x.toNNReal)
+    setIntegral_timeMeasure_Ioc_eq_intervalIntegral (a := 0) (b := T) zero_le (fun x ↦ g x.toNNReal)
 
 end ItoIntegralProcessGeneral
 end MathFin
