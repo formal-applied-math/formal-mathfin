@@ -184,7 +184,7 @@ omit [IsProbabilityMeasure Q] in
 /-- **Recovery of treasury, paid at the default time, has the same value.** The convention pays
 at default the fraction `R` of the risk-free present value of the remaining cash flows; for a
 zero-coupon bond and a discount curve `D` nonzero on `[0, T]` (with `τ⁺` the nonnegative
-part of the payment time `τ`), that payment at the default time `τ` is `R·D(T)/D(τ⁺)`: `R` times the default-free
+part of the payment time `τ`), that payment is `R·D(T)/D(τ⁺)`: `R` times the default-free
 forward bond price, which `bondPrice_deterministic` gives as the ratio `D T / D t`. The payment's
 discounted value is `R·D(T)·1{τ ≤ T}` pointwise: the discounting and the treasury value cancel.
 Its value is

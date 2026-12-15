@@ -27,8 +27,8 @@ foreign payment at the covered-interest-parity forward for its accrual end
 (`fxForward S r_d r_f (T (i + 1))`) and discounting on the domestic curve gives the same
 domestic value as discounting on the foreign curve and converting at spot. In a finite-state
 market pricing the domestic bond at `zcbFormula r_d 0` and the forward claim on the foreign unit at
-`S · zcbFormula r_f 0` on `T 0, …, T (n − 1)`, the unweighted strip of forwards struck at those parity rates
-is worth zero
+`S · zcbFormula r_f 0` on `T 0, …, T (n − 1)`, the unweighted strip of forwards struck at
+those parity rates is worth zero
 (`market_currencySwapForwards_price_zero`): `market_covered_interest_parity` at each date.
 
 An equity swap exchanges the total return on an index for a fixed or floating rate. When the
