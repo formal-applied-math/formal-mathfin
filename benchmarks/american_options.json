@@ -659,6 +659,39 @@
           "note": "Drafted by Claude (Opus 5.5) under the contributor's direction. The lower bound follows the hitting-time route sketched on issue #26; the upper bound uses the existing stationary cap."
         }
       }
+    },
+    {
+      "id": "mf-american-put-premium-strict",
+      "name": "Strict American put premium in the deep-in-the-money strip",
+      "description": "For positive strike K, risk-free rate r, volatility sigma, initial spot S0 and maturity T, with T ≤ H and S0 < K * (1 - exp(-r*T)), the Black–Scholes European put market price under the Girsanov measure is strictly below the non-dividend American put stopping value under that measure. The driver is pre-Brownian with measurable sections and the shifted driver is jointly measurable. Strictness outside the strip and the Carr–Jarrow–Myneni integral decomposition are not formalized in this entry.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.American.PremiumStrict\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts\nopen MathFin.Contracts.BlackScholes\nopen MathFin.BlackScholes.AmericanPut.Stopping\nopen MathFin.ItoIntegralL2 (natFiltration)\nopen scoped NNReal\n\ntheorem american_put_premium_strict {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    {S_0 m r σ K : ℝ} {T H : ℝ≥0} (hσ : 0 < σ) (hTH : T ≤ H)\n    (hB : Measurable (constBtheta (μ := μ) hWmeas ((m - r) / σ) H).uncurry)\n    (hK : 0 < K) (hr : 0 < r) (hS : 0 < S_0) (hT : 0 < (T : ℝ))\n    (hregion : S_0 < K * (1 - Real.exp (-(r * T)))) :\n    (market μ hWmeas S_0 m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n        (europeanPut K T) <\n      americanPutValue (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n        (natFiltration hWmeas) (constBtheta (μ := μ) hWmeas ((m - r) / σ) H) K r 0 σ S_0 T :=\n  MathFin.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money\n    hW hWmeas hσ hTH hB hK hr hS hT hregion\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hull, Options, Futures, and Other Derivatives, 11th ed., §11.6; Karatzas and Shreve, Methods of Mathematical Finance, §2.7; Carr, Jarrow and Myneni (1992), for the integral decomposition.",
+        "citations": [
+          {
+            "key": "CarrJarrowMyneni1992"
+          },
+          {
+            "key": "Hull",
+            "locator": "§11.6"
+          },
+          {
+            "key": "KaratzasShreve1998",
+            "locator": "§2.7"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "reduced_core",
+        "formalization_scope": "For positive strike K, risk-free rate r, volatility sigma, initial spot S0 and maturity T, with T ≤ H and S0 < K * (1 - exp(-r*T)), the Black–Scholes European put market price under the Girsanov measure is strictly below the non-dividend American put stopping value under that measure. The driver is pre-Brownian with measurable sections and the shifted driver is jointly measurable. Strictness outside the strip and the Carr–Jarrow–Myneni integral decomposition are not formalized in this entry.",
+        "provenance": {
+          "source": "mathfin",
+          "note": "The strictness statements are classical (Hull ch. 11 early exercise; Carr-Jarrow-Myneni 1992 for the decomposition context). The formalization was substantially AI-assisted (ZCode/GLM-5.3, 2026-12)."
+        }
+      }
     }
   ]
 }

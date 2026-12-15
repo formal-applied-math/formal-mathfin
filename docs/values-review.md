@@ -131,7 +131,7 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
-## 2026-12-14 — corpus 1146, modules 1307 — American put hypertranscendence integration
+## 2026-12-14 — corpus 1147, modules 1308 — American put hypertranscendence integration
 
 Three read-only reviewers traced Robert Martin's proof to the existing Brownian stopping
 boundary and to the pinned source note. The integration retains the original commits and
@@ -151,6 +151,25 @@ distinguishes the four-parameter boundary theorem from the expiry-continuous cla
 3. Use the library's Fourier characters and convolution, and put the time variable in the
    same polynomial encoding from the local predicate to the headline. [done: Fourier, Transfer.lean]
 4. Evaluate the standalone candidates with their own theorem scopes. [#796]
+
+
+## 2026-12-14 — corpus 1146 — strict American put premium on the discounted-strike strip
+
+Three read-only reviewers traced Yang Ye's continuous put result through Black–Scholes
+market pricing and the existing American stopping tower. The source commits remain in the merge.
+
+| Lenses | Integration |
+| --- | --- |
+| Inspired math and elegance | The strip condition places the discounted strike below immediate exercise. The European strike bound gives the strict comparison directly. |
+| Upstream coherence and zero slop | The proof uses the existing discounted strike bound and the existing threshold membership theorem. The normalized boundary positivity is documented at its original declaration. |
+| Architecture and first principles | The blueprint connects the priced inequality to `Market.price` and `americanPutValue`. The binomial theorem retains its own node. |
+| Lean conventions and claim clarity | The corpus exports the Girsanov market inequality on the strip, with its process and time hypotheses. The general exercise-region result is a companion theorem with its pointwise bound premise. |
+
+### Ranked backlog
+
+1. Reuse the discounted-strike bound and threshold membership. [done: PremiumStrict.lean]
+2. Align the priced corpus statement with its proof and connect it to the pricing and stopping
+   declarations. [done: american_options.json and the continuous premium blueprint node]
 
 
 ## 2026-12-13 — corpus 1114, modules 1250 — the American put boundary is analytic and hypertranscendental
