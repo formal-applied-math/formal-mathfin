@@ -81,7 +81,7 @@ noncomputable abbrev canonicalContactRule (hk : 0 ≤ k) (hW : Adapted 𝓕 W)
 theorem canonicalContactRule_price_eq (hk : 0 ≤ k) (hW : Adapted 𝓕 W)
     (hpaths : ∀ ω, Continuous (fun t => W t ω)) (x : ℝ) (T : ℝ≥0) (ω : Ω) :
     let s := (canonicalContactRule (h := h) hk hW hpaths x T).time ω
-    canonicalPrice k h (x+(k-h-1)*(s : ℝ)+Real.sqrt 2*W s ω) ((T : ℝ)-(s : ℝ)) =
+    canonicalPrice k h (x+(k-h-1)*(s : ℝ)+Real.sqrt 2*W s ω) ((T : ℝ)-(s : ℝ)).toNNReal =
       putPayoff (x+(k-h-1)*(s : ℝ)+Real.sqrt 2*W s ω) := by
   have he := classicalContactRule_price_eq (r := k) (q := h) (σ := Real.sqrt 2)
     (canonicalPrice_putEnvelope (h := h) hk) hW hpaths one_pos (Real.exp_pos x) T ω
@@ -102,15 +102,22 @@ theorem canonicalContactRule_exercise_before_expiry (hk : 0 ≤ k) (hW : Adapted
     (ht : (canonicalContactRule (h := h) hk hW hpaths x T).time ω < T) :
     let s := (canonicalContactRule (h := h) hk hW hpaths x T).time ω
     Real.exp (x+(k-h-1)*(s : ℝ)+Real.sqrt 2*W s ω) ≤
-      canonicalStockBoundary k h ((T : ℝ)-(s : ℝ)) :=
-  (canonicalPrice_contact_iff hk _ (sub_pos.mpr (by exact_mod_cast ht))).mp
-    (canonicalContactRule_price_eq hk hW hpaths x T ω)
+      canonicalStockBoundary k h ((T : ℝ)-(s : ℝ)) := by
+  intro s
+  have hpos : 0 < (T : ℝ) - (s : ℝ) := sub_pos.mpr (by exact_mod_cast ht)
+  have hnn : 0 ≤ (T : ℝ) - (s : ℝ) := hpos.le
+  have he := canonicalPrice_contact_iff (h := h) hk
+    (x+(k-h-1)*(s : ℝ)+Real.sqrt 2*W s ω)
+    (T := ((T : ℝ)-(s : ℝ)).toNNReal) (Real.toNNReal_pos.mpr hpos)
+  rw [Real.coe_toNNReal _ hnn] at he
+  exact he.mp (canonicalContactRule_price_eq hk hW hpaths x T ω)
 
 /-- The discounted canonical price along the Brownian log-state: the classical candidate of the
 canonical price `canonicalPrice k h`, at strike `1`, rate `k`, dividend `h`, volatility
 `Real.sqrt 2` and spot `Real.exp x`. -/
 noncomputable abbrev canonicalDiscountedPrice (k h x : ℝ) (T : ℝ≥0) :=
-  classicalCandidate brownian 1 k h (Real.sqrt 2) (Real.exp x) (canonicalPrice k h) T
+  classicalCandidate brownian 1 k h (Real.sqrt 2) (Real.exp x)
+    (fun x t => canonicalPrice k h x t.toNNReal) T
 
 /-- The discounted put reward of the canonical model frozen at the horizon `T`: strike `1`, rate
 `k`, dividend `h`, volatility `Real.sqrt 2`, spot `Real.exp x`. -/
