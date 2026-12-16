@@ -7,6 +7,7 @@ module
 
 public import MathFin.Choice.Portfolio.MarketSDF
 public import MathFin.Choice.Utility.StatePriceDensity
+public import MathFin.Pricing.FTAP.FiniteMarket
 
 /-!
 # Marginal utility is the market's stochastic discount factor
@@ -67,22 +68,6 @@ open scoped NNReal
 namespace MathFin.Market
 
 variable {N K : ℕ} [NeZero N] {M : Market (Fin K) (Fin N)} {T : ℝ≥0} {Q : Measure (Fin N)}
-
-omit [NeZero N] in
-/-- **The standing hypotheses on the market's start and span**, as one bundle: the reference
-measure `P` charges every state, the numéraire and the asset prices at `0` are the deterministic
-`n₀` and `pr`, and the terminal payoffs span the states (no non-zero `x : Fin N → ℝ` has
-`∑ ω, x ω * S_k(T) ω = 0` for every asset `k`), which is completeness. -/
-structure IsFiniteComplete (M : Market (Fin K) (Fin N)) (T : ℝ≥0) (n₀ : ℝ) (pr : Fin K → ℝ) :
-    Prop where
-  /-- `P` charges every state. -/
-  real_pos : ∀ ω, 0 < M.P.real {ω}
-  /-- The numéraire at `0` is deterministic. -/
-  numeraire_zero : ∀ ω, M.numeraire 0 ω = n₀
-  /-- The asset prices at `0` are deterministic. -/
-  asset_zero : ∀ k ω, M.asset k 0 ω = pr k
-  /-- The terminal payoffs span the states: the market is complete. -/
-  complete : ∀ x : Fin N → ℝ, (∀ k, ∑ ω, x ω * M.asset k T ω = 0) → x = 0
 
 variable [IsProbabilityMeasure M.P] (hQ : M.IsPricingMeasure T Q) {n₀ : ℝ} {pr : Fin K → ℝ}
   (hS : M.IsFiniteComplete T n₀ pr)
@@ -192,9 +177,7 @@ theorem IsPricingMeasure.sdf_eq_div_of_logOptimal
     exact inv_pos.mpr (hW ω)
   obtain ⟨μ, hμ, hμw, h⟩ := hQ.exists_deriv_eq_mul_sdf_of_stationary hS hθ hw₀
     hW hu (by simpa only [Real.deriv_log] using hfoc)
-  have hp1 : ∑ ω, M.P.real {ω} = 1 := by
-    have := integral_fintype (f := fun _ : Fin N ↦ (1 : ℝ)) (μ := M.P) Integrable.of_finite
-    simpa using this.symm
+  have hp1 : ∑ ω, M.P.real {ω} = 1 := (sum_measureReal_singleton Finset.univ).trans (by simp)
   have hμ1 : μ * w₀ = 1 := by
     rw [hμw, ← hp1]
     exact Finset.sum_congr rfl fun ω _ ↦ by
@@ -223,3 +206,5 @@ theorem IsPricingMeasure.integral_div_logOptimal_mul
   simp_rw [e]
   rw [integral_const_mul, hQ.integral_sdf_mul_asset hS.numeraire_zero k (hS.asset_zero k),
     inv_mul_eq_div]
+
+end MathFin.Market

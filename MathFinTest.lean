@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinTest.Manual
+public import MathFinTest.MarketFTAP
 public import MathFinTest.Readme
 
 /-!

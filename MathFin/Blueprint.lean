@@ -221,6 +221,7 @@ import MathFin.Pricing.Duality.ConvexDuality
 import MathFin.Pricing.FTAP.FTAPComplete
 import MathFin.Pricing.FTAP.FTAPDiscrete
 import MathFin.Pricing.FTAP.MarketFTAP
+import MathFin.Pricing.FTAP.Semistatic
 import MathFin.Pricing.DCF.CostOfCapital
 import MathFin.Pricing.DCF.MarketValue
 import MathFin.Pricing.DCF.GordonGrowth
@@ -229,6 +230,7 @@ import MathFin.Pricing.DCF.ConstantCostCounterexample
 import MathFin.Models.Binomial.DCFTrinomialExample
 import MathFin.Pricing.DCF.ValuationEquivalence
 import MathFin.Pricing.DCF.DiscountedGains
+import MathFin.Pricing.DCF.MarketPricing
 import MathFin.Pricing.DCF.ContinuationValue
 import MathFin.Pricing.DCF.DeflatedTransversality
 import MathFin.Pricing.DCF.AdjustmentFormulas
@@ -272,6 +274,7 @@ import MathFin.Risk.GaussianExpectedShortfall
 import MathFin.Pricing.StatePrices
 import MathFin.Risk.GaussianRiskMarkowitz
 import MathFin.Risk.Superhedging
+import MathFin.Risk.SuperhedgingOnGrid
 import MathFin.Risk.UtilityDerivation
 import MathFin.Risk.VaRSuperadditivity
 import Architect
@@ -1249,8 +1252,8 @@ attribute [blueprint "thm:first-ftap"
   and only if there is an equivalent martingale measure (Harrison–Pliska). Finite $\Omega$
   only: one period with a finite-dimensional vector price on an arbitrary probability space is
   `ftap_one_period_vector`, an equivalent martingale measure precludes arbitrage on any space
-  (`IsEMM.noArbitrage`), and the general discrete-time theorem for one asset is
-  `thm:dmw-ftap`. -/)]
+  (`IsEMM.noArbitrage`). The discrete-time theorem for finitely many assets on a general
+  probability space is `thm:dmw-multi-asset`. -/)]
   MathFin.ftap_discrete
 
 attribute [blueprint "thm:variance-optimal-hedging"
@@ -1291,24 +1294,21 @@ attribute [blueprint "thm:second-ftap"
   MathFin.ftap_two
 
 attribute [blueprint "thm:market-ftap"
-  (title := "The fundamental theorem of asset pricing for a market")
-  (statement := /-- A one-asset market on a finite sample space whose reference measure charges
-  every state has no arbitrage when trading at the dates of a grid (no bounded predictable
-  strategy on the deflated price sampled along the grid is an arbitrage) if and only if the
-  market traded on the grid has a pricing measure. A pricing measure of the market itself up to a
-  horizon rules out arbitrage on every grid inside the horizon, on any space. On a general
-  probability space, for one asset, the equivalence is `thm:dmw-ftap`. -/)]
+  (title := "Grid FTAP for a finite reference measure")
+  (statement := /-- With finitely many assets and a finite reference measure charging every
+  state, joint no arbitrage on a fixed grid is equivalent to the existence of one pricing
+  measure for the sampled market. Normalizing the reference measure preserves null sets.
+  A pricing measure of the original market rules out joint arbitrage on any grid within
+  its horizon. -/)]
   MathFin.Market.noArbitrage_iff_exists_isPricingMeasure_of_finite
 
 attribute [blueprint "thm:dmw-ftap"
-  (title := "Dalang–Morton–Willinger FTAP for one asset on a general space")
-  (statement := /-- For one asset on a general probability space, no integrability, no
-  finiteness of the space and no measurable-selection hypothesis: a one-asset market has no
-  arbitrage when trading at the dates of a grid if and only if the market traded on the grid
-  has a pricing measure. The bare process version is that an adapted real price has no
-  arbitrage up to a finite horizon if and only if it has an equivalent martingale measure
-  (`noArbitrage_iff_exists_isEMM` at `F = ℝ`), built by backward induction with unnormalised
-  one-period weights; several assets are `thm:dmw-multi-asset`. -/)]
+  (title := "Dalang–Morton–Willinger FTAP on a market trading grid")
+  (statement := /-- On a general probability space a market with finitely many assets has
+  no arbitrage from joint trading on a fixed grid exactly when its sampled market admits
+  a common pricing measure. Dalang–Morton–Willinger applies to the vector of deflated
+  asset prices sampled on the grid. Pricing-measure equivalence is on the information
+  at the last grid date. -/)]
   MathFin.Market.noArbitrage_iff_exists_isPricingMeasure
 
 attribute [blueprint "thm:dmw-multi-asset"
@@ -1321,6 +1321,27 @@ attribute [blueprint "thm:dmw-multi-asset"
   of the minimisers of the fibre potentials of the conditional law of the increment
   (`exists_isOnePeriodDensity`), and the weights paste backward. -/)]
   MathFin.noArbitrage_iff_exists_isEMM
+
+attribute [blueprint "def:calibrated-martingale-measures"
+  (title := "Calibration to a terminal price law")
+  (statement := /-- On two dates, a calibrated measure is an equivalent martingale
+  measure under which the terminal price has the prescribed law. Finite entropy further
+  restricts this set by `klDiv` against the reference probability. -/)]
+  MathFin.calibratedMartingaleMeasures
+
+attribute [blueprint "def:semistatic-strategy"
+  (title := "Two-date semistatic trading")
+  (statement := /-- A bounded predictable stock holding is combined with a measurable
+  payoff of the terminal stock, bought for its integral under the prescribed terminal law.
+  The static payoff is integrable under that law. -/)]
+  MathFin.SemistaticStrategy.Admissible
+
+attribute [blueprint "thm:semistatic-no-arbitrage"
+  (title := "Calibration and the absence of semistatic arbitrage")
+  (statement := /-- A calibrated equivalent martingale measure gives expectation zero
+  to the gain of an admissible semistatic portfolio. Consequently a semistatic gain that
+  is nonnegative almost surely under the reference probability is zero almost surely. -/)]
+  MathFin.noSemistaticArbitrage_of_calibrated
 
 attribute [blueprint "def:cost-of-capital"
   (title := "Conditional cost of capital")
@@ -1426,6 +1447,24 @@ attribute [blueprint "thm:dcf-ftap-continuation"
   discounted conditional ex-payment value at the cutoff. Payments and values are adapted and
   integrable under that measure, and deterministic gross rates are positive. -/)]
   MathFin.DCF.valuationWithContinuation_of_isEMM
+
+attribute [blueprint "thm:dcf-ftap-integrable"
+  (title := "Finite-horizon DCF under integrable cash flows")
+  (uses := ["thm:dcf-gains-emm", "thm:dmw-multi-asset"])
+  (statement := /-- For adapted payments and ex-payment values integrable under the reference
+  probability, and deterministic positive gross rates, no arbitrage of discounted gains is
+  equivalent to an equivalent probability of bounded density under which the one-period
+  risk-neutral pricing recursion holds. Bounded density preserves integrability. -/)]
+  MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable
+
+attribute [blueprint "thm:dcf-market-price-at"
+  (title := "DCF and the conditional market pricing functional")
+  (uses := ["thm:dcf-ftap-continuation", "def:pricing-functional"])
+  (statement := /-- At a date $t$ up to the cutoff, suppose the market filtration and
+  deflator agree with the DCF inputs at that date. If a contract's present value represents
+  payments after $t$ through the cutoff plus the discounted cutoff continuation, its
+  conditional market value under the gains martingale measure is the ex-payment DCF value. -/)]
+  MathFin.DCF.priceAt_eq_of_discountedGains
 
 attribute [blueprint "thm:dcf-deflated-transversality"
   (uses := ["def:risk-neutral-transversality", "thm:dcf-finite-continuation"])
@@ -3380,6 +3419,25 @@ attribute [blueprint "thm:superhedging-duality"
   martingale probability vectors $q$. The supremum is over all martingale probability vectors,
   which may vanish on states, and whether it is attained is not claimed. -/)]
   MathFin.superhedgingPrice_isLUB
+
+attribute [blueprint "thm:market-grid-superhedging"
+  (title := "Superhedging duality on a one-period market grid")
+  (uses := ["thm:dmw-ftap", "thm:superhedging-duality"])
+  (statement := /-- In a finite-state market with finitely many assets, trivial information
+  at the first of two trading dates, a full-support reference probability and no joint
+  arbitrage, the infimum of initial capital to superhedge a measurable terminal asset
+  payoff is the supremum of its prices under the sampled market's pricing measures.
+  Both the holdings' payoffs and the claim are expressed in numéraire units. -/)]
+  MathFin.Market.superhedgingPrice_isLUB_price_onGrid
+
+attribute [blueprint "thm:finite-complete-superhedging"
+  (title := "Superhedging at the unique price in a finite complete market")
+  (uses := ["thm:superhedging-duality"])
+  (statement := /-- With deterministic initial prices and numéraire, full support and
+  terminal assets spanning the finite state space, a pricing measure's value of a
+  single payment equals its buy-and-hold superhedging cost. The payoff span forces all
+  martingale probability vectors to coincide. -/)]
+  MathFin.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice
 
 attribute [blueprint "thm:superhedging-price-lower-bound"
   (title := "The superhedging price dominates every martingale price")
