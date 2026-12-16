@@ -124,9 +124,12 @@ theorem canonicalPrice_time_deriv_linear_near_boundary {k h t : ℝ} (hk : 0 < k
       (𝓝[>] 0) (𝓝 (deriv (canonicalPrice k h x) u)) := by
     simpa only [smul_eq_mul,div_eq_inv_mul] using
       (canonicalPrice_differentiableAt_time hk hh hhk hu0).hasDerivAt.tendsto_slope_zero_right
-  have hlimR : Tendsto (fun δ : ℝ ↦ A*δ+C*stationaryBoundaryBarrier ρ (canonicalLogBoundary k h u) x)
+  have hlimR : Tendsto (fun δ : ℝ ↦
+      A * δ + C * stationaryBoundaryBarrier ρ (canonicalLogBoundary k h u) x)
       (𝓝[>] 0) (𝓝 (C*stationaryBoundaryBarrier ρ (canonicalLogBoundary k h u) x)) := by
-    have he : ContinuousAt (fun δ : ℝ ↦ A*δ+C*stationaryBoundaryBarrier ρ (canonicalLogBoundary k h u) x) 0 := by fun_prop
+    have he : ContinuousAt (fun δ : ℝ ↦
+        A * δ + C * stationaryBoundaryBarrier ρ (canonicalLogBoundary k h u) x) 0 := by
+      fun_prop
     simpa only [mul_zero,zero_add] using he.tendsto.mono_left nhdsWithin_le_nhds
   calc
     deriv (canonicalPrice k h x) u ≤ C*stationaryBoundaryBarrier ρ (canonicalLogBoundary k h u) x :=

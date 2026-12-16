@@ -398,6 +398,7 @@ graph TD
   americanPutFreeBoundarySolution["The American put price solves the free-boundary problem"]:::proved
   americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
   americanPutBoundaryHypertranscendental["Hypertranscendence of the American put exercise boundary"]:::proved
+  americanPutPriceC1["The canonical American put market price is jointly C¹ at positive maturities"]:::proved
   americanPutSmoothBoundary["Smoothness of the American put exercise boundary"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
     relaxedControlledDiffusion["Relaxed controlled diffusions"]:::frontier
@@ -1625,6 +1626,32 @@ graph TD
   isometryExtension --> americanPutBoundaryHypertranscendental
   itoFormulaC2 --> americanPutBoundaryHypertranscendental
   pricingEquationDirichlet --> americanPutBoundaryHypertranscendental
+  americanPrice --> americanPutPriceC1
+  americanPutFreeBoundaryProblem --> americanPutPriceC1
+  americanPutValue --> americanPutPriceC1
+  brownianMotion --> americanPutPriceC1
+  brownianNaturalFiltration --> americanPutPriceC1
+  canonicalAmericanPrice --> americanPutPriceC1
+  commonFiltrationItoIntegral --> americanPutPriceC1
+  localMartingale --> americanPutPriceC1
+  market --> americanPutPriceC1
+  pricingMeasure --> americanPutPriceC1
+  snellEnvelope --> americanPutPriceC1
+  americanPutBoundaryContinuous --> americanPutPriceC1
+  americanPutBoundaryMonotone --> americanPutPriceC1
+  americanPutDiscountedSupermartingale --> americanPutPriceC1
+  americanPutFreeBoundarySolution --> americanPutPriceC1
+  americanPutInteriorPde --> americanPutPriceC1
+  americanPutOptimalExercise --> americanPutPriceC1
+  americanPutSmoothFit --> americanPutPriceC1
+  americanPutSpotConvexity --> americanPutPriceC1
+  americanPutTotalReturnMarket --> americanPutPriceC1
+  americanPutWaitingInequality --> americanPutPriceC1
+  bermudanApproximation --> americanPutPriceC1
+  bermudanSnellEnvelope --> americanPutPriceC1
+  isometryExtension --> americanPutPriceC1
+  itoFormulaC2 --> americanPutPriceC1
+  pricingEquationDirichlet --> americanPutPriceC1
   americanPutFreeBoundaryProblem --> americanPutSmoothBoundary
   americanPutSmoothSolution --> americanPutSmoothBoundary
   americanPutValue --> americanPutSmoothBoundary
@@ -2122,6 +2149,7 @@ graph TD
 | `thm:american-put-free-boundary-solution` The American put price solves the free-boundary problem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-free-boundary-solution%22%20in%3Abody) |
 | `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
 | `thm:american-put-boundary-hypertranscendental` Hypertranscendence of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-hypertranscendental%22%20in%3Abody) |
+| `thm:american-put-price-c1` The canonical American put market price is jointly C¹ at positive maturities | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-price-c1%22%20in%3Abody) |
 | `thm:american-put-smooth-boundary` Smoothness of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-smooth-boundary%22%20in%3Abody) |
 | `def:calibrated-martingale-measures` Calibrated martingale measures of finite entropy | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acalibrated-martingale-measures%22%20in%3Abody) |
 | `def:marchenko-pastur-law` The Marchenko–Pastur law | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |

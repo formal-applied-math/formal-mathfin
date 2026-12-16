@@ -142,7 +142,8 @@ theorem canonicalPrice_joint_differentiableAt {k h x t : ℝ} (hk : 0 < k)
         (fun z ↦ 1-Real.exp z.1) := by
       filter_upwards [hi,continuousAt_snd.preimage_mem_nhds (Ioi_mem_nhds ht)] with z hz hzt
       exact canonicalPrice_exercise_value hk hh hhk hzt hz.le
-    exact ((hasFDerivAt_fst (𝕜 := ℝ) (p := (x,t))).exp.const_sub 1).differentiableAt.congr_of_eventuallyEq heq
+    have hpay := ((hasFDerivAt_fst (𝕜 := ℝ) (p := (x, t))).exp.const_sub 1).differentiableAt
+    exact hpay.congr_of_eventuallyEq heq
   · rw [hx]
     exact (canonicalPrice_hasFDerivAt_contact hk hh hhk ht).differentiableAt
   · have hz : (x,t) ∈ canonicalContinuationRegion k h := by

@@ -58,7 +58,8 @@ theorem canonicalPrice_time_deriv_continuousAt {k h x t : ℝ} (hk : 0 < k)
   · have hz : (x,t) ∈ canonicalContinuationRegion k h := by
       rw [canonicalContinuationRegion_eq_logBoundary hk hh hhk]
       exact ⟨ht,hx⟩
-    apply (planePartial_smoothAt (canonicalPrice_contDiffAt hk.le hz) (0,1)).continuousAt.congr_of_eventuallyEq
+    have hsmooth := planePartial_smoothAt (canonicalPrice_contDiffAt hk.le hz) (0, 1)
+    apply hsmooth.continuousAt.congr_of_eventuallyEq
     filter_upwards [continuousAt_snd.preimage_mem_nhds (Ioi_mem_nhds ht)] with z hzt
     exact canonicalPrice_time_deriv_eq_partial hk hh hhk hzt
 

@@ -14,6 +14,10 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 The exponential profile vanishes at a fixed spatial reference point. To its right
 the profile is a supersolution when its exponential rate dominates the drift.
 
+## Main definitions
+
+* `stationaryBoundaryBarrier`: the profile `x ↦ 1 - exp (-ρ (x - β))`.
+
 ## Main results
 
 * `stationaryBoundaryBarrier_operator_nonpos`

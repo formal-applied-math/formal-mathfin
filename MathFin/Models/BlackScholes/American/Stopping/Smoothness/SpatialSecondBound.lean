@@ -13,6 +13,10 @@ public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Tempo
 A bound on the time derivative in the continuation region supplies a local upper
 bound on the second spatial derivative through the pricing equation.
 
+## Main definitions
+
+* `actualSpatialSecondBound`: the upper bound obtained from the continuation equation.
+
 ## Main results
 
 * `canonicalIntrinsicPremium_deriv2_upper_near`
@@ -89,6 +93,7 @@ theorem canonicalIntrinsicPremium_deriv2_upper_near {k h x t : ℝ}
     continuousAt_snd.preimage_mem_nhds (Iio_mem_nhds (show t < t+1 by linarith))]
     with z hbound hlo hhi
   intro hz
-  exact (canonicalIntrinsicPremium_deriv2_le_bound hk hh (by positivity) hlo.le hhi.le hz).trans hbound.le
+  exact (canonicalIntrinsicPremium_deriv2_le_bound hk hh (by positivity) hlo.le hhi.le hz).trans
+    hbound.le
 
 end MathFin.BlackScholes.AmericanPut.Stopping

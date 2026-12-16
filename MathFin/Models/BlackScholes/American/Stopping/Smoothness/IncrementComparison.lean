@@ -54,17 +54,20 @@ theorem canonicalTimeIncrement_le_stationary {k h δ a T R : ℝ} {G : ℝ → �
     (canonicalLogBoundary_continuousOn hk hh hhk).mono (fun _ ht ↦ ha.le.trans ht.1)
   have hw : ContinuousOn (fun z : ℝ × ℝ ↦ w z.1 z.2)
       (movingStrip (canonicalLogBoundary k h) R a T) :=
-    ((canonicalTimeIncrement_continuous hk.le δ).sub (hG.continuous.comp continuous_fst)).continuousOn
+    ((canonicalTimeIncrement_continuous hk.le δ).sub
+      (hG.continuous.comp continuous_fst)).continuousOn
   have hdt (x t : ℝ) (hat : a < t) (htT : t ≤ T)
       (hx : canonicalLogBoundary k h t < x) (hxR : x < R) : DifferentiableAt ℝ (w x) t := by
-    have hc := (canonicalPrice_monotonePutSolution hk hh hhk).timeIncrement_contDiffAt hδ (ha.trans hat) hx
+    have hc := (canonicalPrice_monotonePutSolution hk hh hhk).timeIncrement_contDiffAt
+      hδ (ha.trans hat) hx
     exact ((hc.comp (f := fun s : ℝ ↦ (x,s)) t (by fun_prop)).differentiableAt
       (by norm_num)).sub_const (G x)
   have hpde (x t : ℝ) (hat : a < t) (htT : t ≤ T)
       (hx : canonicalLogBoundary k h t < x) (hxR : x < R) :
       deriv (w x) t ≤ deriv (deriv (fun y ↦ w y t)) x +
         (k-h-1)*deriv (fun y ↦ w y t) x-k*w x t := by
-    have hc := (canonicalPrice_monotonePutSolution hk hh hhk).timeIncrement_contDiffAt hδ (ha.trans hat) hx
+    have hc := (canonicalPrice_monotonePutSolution hk hh hhk).timeIncrement_contDiffAt
+      hδ (ha.trans hat) hx
     have hs : ContDiffAt ℝ 2 (fun y ↦ canonicalTimeIncrement k h δ y t) x :=
       hc.comp (f := fun y : ℝ ↦ (y,t)) x (by fun_prop)
     have hsecond : deriv (deriv (fun y ↦ w y t)) x =
