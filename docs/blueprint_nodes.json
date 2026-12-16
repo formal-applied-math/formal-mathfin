@@ -3707,17 +3707,27 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/Market.lean"},
  {"uses": [],
+  "title": "The Markov path measure",
+  "text":
+  "The law on infinite paths of a countable-state Markov chain, constructed\n  from the initial law and the kernel that applies the transition rule to the last state.",
+  "name": "MathFin.markovPathMeasure",
+  "module": "MathFin.Probability.Discrete.MarkovPathMeasure",
+  "line": 89,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:markov-path-measure",
+  "file": "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/MarkovPathMeasure.lean"},
+ {"uses": ["def:markov-path-measure"],
   "title": "Ionescu–Tulcea theorem: the law of a Markov chain",
   "text":
   "The law of a countable-state Markov chain, constructed on infinite\n  trajectories by Mathlib's Ionescu–Tulcea trajectory kernels from kernels reading only the\n  last history coordinate; the finite-path factorization $P(X_0{=}i_0,\\dots,X_n{=}i_n) =\n  \\mathrm{init}(i_0)\\prod_k P(i_k,i_{k+1})$ is derived by induction through the comp-product\n  recursion of the marginals (Saporito 1.1.2).",
   "name": "MathFin.markovPathMeasure_cylinder",
   "module": "MathFin.Probability.Discrete.MarkovPathMeasure",
-  "line": 198,
+  "line": 201,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:markov-path-law",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/MarkovPathMeasure.lean"},
+  "file": "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/MarkovPathMeasure.lean"},
  {"uses":
   ["def:american-put-smooth-solution",
    "def:american-put-free-boundary-problem"],
@@ -4240,7 +4250,8 @@
   "label": "thm:superhedging-duality",
   "file": "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/Superhedging.lean"},
  {"uses":
-  ["def:finite-stationary-distribution",
+  ["def:markov-path-measure",
+   "def:finite-stationary-distribution",
    "thm:finite-chain-visit-convergence",
    "thm:markov-path-law"],
   "title": "Ergodicity of a finite irreducible Markov chain",
@@ -4252,8 +4263,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:perron-frobenius-markov",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/MarkovAlmostSure.lean"},
+  "file": "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/MarkovAlmostSure.lean"},
  {"uses":
   ["def:brownian-natural-filtration",
    "def:brownian-motion",
@@ -4422,18 +4432,17 @@
   "label": "thm:glivenko-cantelli",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Laws/QuantileConvergence.lean"},
- {"uses": ["def:coin-flip-measure", "thm:markov-path-law"],
+ {"uses": ["def:markov-path-measure", "def:coin-flip-measure"],
   "title": "The coin-flip law is a Markov chain's path law",
   "text":
-  "The infinite product of Bernoulli$(q)$ measures on $\\{0,1\\}^{\\mathbb N}$ is the\n  Ionescu–Tulcea path law of the Markov chain on $\\{0,1\\}$ whose initial law and every\n  transition row are Bernoulli$(q)$: both give each cylinder $\\{X_0 = x_0, \\dots, X_n = x_n\\}$\n  the probability $\\prod_k \\mathrm{Bernoulli}(q)(x_k)$, and the cylinders form a $\\pi$-system\n  generating the product $\\sigma$-algebra.",
+  "The infinite product of Bernoulli$(q)$ measures on $\\{0,1\\}^{\\mathbb N}$ is the\n  Ionescu–Tulcea path law of the Markov chain on $\\{0,1\\}$ whose initial law and every\n  transition row are Bernoulli$(q)$. The equality follows from uniqueness of the projective\n  limit and the constant-kernel trajectory construction of the product measure.",
   "name": "MathFin.coinFlipMeasure_eq_markovPathMeasure",
   "module": "MathFin.Models.Binomial.PathMeasure",
-  "line": 293,
+  "line": 266,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:coin-flip-markov",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/PathMeasure.lean"},
+  "file": "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/PathMeasure.lean"},
  {"uses":
   ["def:quantile",
    "def:value-at-risk",
@@ -5297,7 +5306,10 @@
   "label": "thm:bs-pde",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/PDE.lean"},
- {"uses": ["def:finite-stationary-distribution", "thm:markov-path-law"],
+ {"uses":
+  ["def:markov-path-measure",
+   "def:finite-stationary-distribution",
+   "thm:markov-path-law"],
   "title": "Convergence of finite-chain visit probabilities",
   "text":
   "For a finite irreducible aperiodic chain with stationary distribution $\\pi$,\n  the probability of visiting state $j$ at step $n$ from state $i$ tends to $\\pi_j$.",
@@ -5307,8 +5319,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-chain-visit-convergence",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/FiniteMarkovChain.lean"},
+  "file": "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/FiniteMarkovChain.lean"},
  {"uses": ["thm:compound-poisson-wald", "thm:panjer-recursion"],
   "title": "The mean of Panjer's law is Wald's mean",
   "text":
