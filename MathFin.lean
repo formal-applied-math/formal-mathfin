@@ -558,6 +558,7 @@ public import MathFin.Models.BlackScholes.MonteCarloVarianceReduction
 -- Phase 45: Variance swap log-payoff and QV-limit form equivalence
 public import MathFin.Models.ModelFree.VarianceSwapEquivalence
 public import MathFin.Models.BlackScholes.Call
+public import MathFin.Models.BlackScholes.CallSpot
 public import MathFin.Models.BlackScholes.Put
 public import MathFin.Models.BlackScholes.PDE
 public import MathFin.Models.BlackScholes.PutGreeks

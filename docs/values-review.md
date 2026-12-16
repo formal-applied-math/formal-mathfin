@@ -185,6 +185,22 @@ debt-policy limit in the perpetual result separately from firm transversality.
 4. Use the shared finite iteration directly for the three cash-flow and value pairs.
    [done: TaxedValuation.lean]
 
+## 2026-12-15 — corpus 1148, modules 1313 — the Black–Scholes call's spot dependence
+
+The actual market price gives the date-zero payoff and, at positive maturity
+within the Girsanov horizon, its established delta and gamma. The strict
+convexity corpus statement expresses both convexity and the tangent bound
+directly on the market price.
+Yang Ye's delta theorem retains its attribution in the new owner module.
+
+### Ranked backlog
+
+1. Put the market delta beside the spot price properties and narrow the
+   derivative-ladder import. [done: CallSpot.lean and SpotDerivativeLadder.lean]
+2. State spot convexity and the strict tangent on the priced call.
+   [done: mf-bs-call-strictly-convex-in-spot]
+3. Complete the link from terminal replication to the Black–Scholes market price. [#452]
+
 
 ## 2026-12-14 — corpus 1148, modules 1312 — American put hypertranscendence integration
 

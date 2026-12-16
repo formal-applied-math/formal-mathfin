@@ -1431,13 +1431,6 @@
       "input_hash": "a7221b9e5ea8a001c30368d3b23ee5cd6de1d2d3bc932e31617796a87772c6bd",
       "verified_at_commit": "f53dffe"
     },
-    "mf-bs-call-strictly-convex-in-spot": {
-      "benchmark_file": "black_scholes.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.3,
-      "input_hash": "7880f678e6d651f75a0bc34fc082686b0f6faee5302e4fb558bedbcd051a4abb",
-      "verified_at_commit": "dc93cbae"
-    },
     "mf-bs-call-tends-to-spot-high-vol": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-10",
