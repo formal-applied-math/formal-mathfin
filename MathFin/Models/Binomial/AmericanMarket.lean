@@ -81,7 +81,7 @@ theorem americanPrice_market_europeanPutPayoff (hh : 0 < h) {q : ℝ≥0} (hq : 
   have hZ (n : ℕ) :
       PathAdaptedAt n fun ω ↦ Real.exp (-ρ * n) * max (K - spotPath S₀ u d n ω) 0 :=
     fun ω ω' hω ↦ by dsimp only; rw [pathAdaptedAt_spotPath S₀ u d n ω ω' hω]
-  rw [Market.americanPrice, exerciseValue_market_europeanPutPayoff]
+  rw [Market.americanPrice_eq_stoppingValue, exerciseValue_market_europeanPutPayoff]
   calc _ = stoppingValue (coinFlipMeasure q hq) flipFiltration
           (fun n ω ↦ Real.exp (-ρ * n) * max (K - spotPath S₀ u d n ω) 0) ⌊(T : ℝ) / h⌋₊ :=
         stoppingValue_comp_floorDiv (monotone_floor_div hh.le) hh _ _ T

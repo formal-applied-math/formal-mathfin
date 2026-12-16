@@ -101,7 +101,7 @@ theorem brownianUsualAmericanPut_market (K r q σ S : ℝ) (T : ℝ≥0) :
     congr 2
     ring
   · change M.americanPrice M.P (dividendPutExercisePayoff K q) T = _
-    rw [Market.americanPrice, brownianUsualAmericanPut, americanPutValue]
+    rw [Market.americanPrice_eq_stoppingValue, brownianUsualAmericanPut, americanPutValue]
     apply stoppingValue_congr
     intro t _ ω
     have hdef : M.deflator t ω = Real.exp (-r * t) :=

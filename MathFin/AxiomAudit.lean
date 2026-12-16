@@ -2834,6 +2834,14 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.Contracts.HasCashflows.value
 
+/-- info: 'MathFin.Contracts.HasCashflows.valueOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.HasCashflows.valueOf
+
+/-- info: 'MathFin.Contracts.BlackScholes.value_continuousDownOutCall_eq_image' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.BlackScholes.value_continuousDownOutCall_eq_image
+
 /-- info: 'MathFin.Market.IsPricingMeasure.monteCarlo_european' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.Market.IsPricingMeasure.monteCarlo_european
@@ -2854,9 +2862,9 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.Market.price
 
-/-- info: 'MathFin.zcbFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.zcbPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.zcbFormula
+#print axioms MathFin.zcbPrice
 
 /-- info: 'MathFin.BinomialNoArb' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -3046,9 +3054,9 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.Contracts.value_caplet_black76
 
-/-- info: 'MathFin.Contracts.pathPV_fixedFlows_zcbFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.Contracts.pathPV_fixedFlows_zcbPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.Contracts.pathPV_fixedFlows_zcbFormula
+#print axioms MathFin.Contracts.pathPV_fixedFlows_zcbPrice
 
 /-- info: 'MathFin.binomialPrice_replication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -3710,6 +3718,10 @@ end MathFin.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Rates.vasicekMarket_price_solves_pde
 
+/-- info: 'MathFin.Rates.vasicekBondPrice_solves_pde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Rates.vasicekBondPrice_solves_pde
+
 /-- info: 'MathFin.Rates.price_immunization_first_order' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Rates.price_immunization_first_order
@@ -4370,7 +4382,7 @@ Classical.choice, Quot.sound] -/
 /-! ### Currency and equity swaps at inception (2026-12-02)
 
 The fixed-for-fixed currency swap value `S·B_f − S·B_d` on unit foreign principal and domestic
-principal at spot: the zero-value iff (`currencySwapValue_eq_zero_iff`, its `zcbFormula` instance), the
+principal at spot: the zero-value iff (`currencySwapValue_eq_zero_iff`, its `zcbPrice` instance), the
 par-coupons corollary (`currencySwapValue_par_eq_zero`), the forward-route/bond-route agreement
 on the covered-interest-parity forwards (`currencySwapForwardRoute_eq_bondRoute`), the market
 schedule of parity forwards worth zero by `market_covered_interest_parity` at each date, and

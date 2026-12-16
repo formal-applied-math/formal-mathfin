@@ -36,7 +36,8 @@ also proved as a corollary.
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 26.1
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §26.10
+  for the cash and asset digital pricing formulas.
 
 ## Tags
 

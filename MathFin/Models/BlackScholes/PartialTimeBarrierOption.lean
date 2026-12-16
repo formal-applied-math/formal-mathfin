@@ -78,7 +78,8 @@ start-window out-barrier **call** value (`η = 1` down, `η = −1` up) is
   Haug's expression with the barrier live on `[0, t₁]`; not proved to be a discounted expected
   payoff.
 * `ptDownOutCall`: the full-life down-and-out call closed form (Rubinstein–Reiner), as transcribed
-  in this file.
+  in this file. `ContinuousBarrierPrice.lean` proves the cashflow valuation at `b = r`,
+  `0 < H < S` and `H ≤ K`.
 
 ## Main results
 
@@ -99,7 +100,8 @@ start-window out-barrier **call** value (`η = 1` down, `η = −1` up) is
   `Φ(min(a, ηb))` via `bivariateNormalCDF_one`, and `X ≥ H` orders every such pair so the `d`/`f`
   term is the minimum, reducing `CA(1)` directly to `ptDownOutCall`, the closed form
   `ptCA_down_add_up` reaches.
-  Both are identities between transcribed closed forms; neither is proved to be a price.
+  Both identities concern the formulas. The valuation theorem applies at full monitoring
+  and zero dividend yield.
 
 * `ptDownOutCall_eq_image`: `ptDownOutCall S K H r r σ T` is the image form
   `bsCallFormula K r σ S T − (H/S)^{2r/σ²−1} · bsCallFormula K r σ (H²/S) T`, for positive `S, K, H,
@@ -179,9 +181,9 @@ noncomputable def ptCA (eta S X H b r σ t1 T : ℝ) : ℝ :=
           - barrierReflection S H (ptMu b σ) *
               bivariateNormalCDF (ptF2 S X H b σ T) (eta * ptE4 S H b σ t1) (eta * ptRho t1 T))
 
-/-- **The full-life down-and-out call closed form** (Rubinstein & Reiner (1991); Haug (2007),
-ch. 4, the `X ≥ H` branch), transcribed: the barrier monitored over all of `[0, T]`. It is a
-closed-form expression here, not proved to be the expected discounted knock-out payoff. -/
+/-- The full-life down-and-out call closed form from Rubinstein–Reiner and Haug, Ch. 4, in
+the `X ≥ H` branch. `value_continuousDownOutCall` identifies the zero-dividend specialization
+with the discounted payoff of the continuously monitored contract. -/
 noncomputable def ptDownOutCall (S X H b r σ T : ℝ) : ℝ :=
   S * Real.exp ((b - r) * T) *
       (Phi (ptD1 S X b σ T) - barrierReflection S H (ptMu b σ + 1) * Phi (ptF1 S X H b σ T))

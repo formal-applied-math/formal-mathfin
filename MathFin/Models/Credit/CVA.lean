@@ -120,7 +120,7 @@ theorem cva_eq_integral (LGD : ℝ) (D : ℝ → ℝ) (V : ℝ → Ω₁ → ℝ
     cva LGD D V τ T ν μ =
       LGD * ∫ p, (Set.Iic (T : ℝ)).indicator D (τ p.2) * max (V (τ p.2) p.1) 0
         ∂(ν.prod μ) := by
-  rw [cva, HasCashflows.value, ← integral_const_mul]
+  rw [cva, HasCashflows.value, HasCashflows.valueOf, ← integral_const_mul]
   refine integral_congr_ae ?_
   filter_upwards [Measure.quasiMeasurePreserving_snd.ae hτ] with p hp
   rw [pathPV_defaultLoss _ _ _ p V τ (fun _ ↦ rfl) (fun _ ↦ rfl)]
@@ -137,7 +137,7 @@ theorem price_defaultLoss_eq_cva {ι : Type*} (M : Market ι (Ω₁ × Ω₂))
     (hV : ∀ t p, c.exposure t (fun i ↦ M.asset i t p) = V t p.1)
     (hD : ∀ t p, M.deflator t p = D t) :
     M.price (ν.prod μ) c = cva c.lossGivenDefault D V τ c.maturity ν μ := by
-  simp only [Market.price, cva, HasCashflows.value]
+  simp only [Market.price, cva, HasCashflows.value, HasCashflows.valueOf]
   refine integral_congr_ae (.of_forall fun p ↦ ?_)
   beta_reduce
   rw [pathPV_defaultLoss c _ (scenarioAt M.asset p) p V τ (fun t ↦ hs t p) (fun t ↦ hV t p),

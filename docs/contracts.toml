@@ -86,9 +86,9 @@ class = "linear"
 pays = "1 at T"
 status = ["W"]
 lean = ["MathFin.Contracts.zeroCouponBond"]
-library = ["MathFin.Contracts.bondPrice", "MathFin.Contracts.bondPrice_deflator_eq_priceAt", "MathFin.Contracts.value_zeroCouponBond", "MathFin.Rates.priceAt_pay_eq_zcbFormula", "MathFin.zcbFormula"]
-have = "`bondPrice` (its `priceAt`, `bondPrice_deflator_eq_priceAt`), `value_zeroCouponBond`, `priceAt_pay_eq_zcbFormula`; `zcbFormula` (formula), Vasicek, Hull–White, Ho–Lee and GSR bond prices"
-targets = "`zcbFormula` re-founded as a price (M1); affine bond prices as `Market.price` theorems; CIR"
+library = ["MathFin.Contracts.bondPrice", "MathFin.Contracts.bondPrice_deflator_eq_priceAt", "MathFin.Contracts.value_zeroCouponBond", "MathFin.Rates.priceAt_pay_eq_zcbPrice", "MathFin.zcbPrice"]
+have = "`bondPrice` and its `priceAt` bridge, the flat-rate `zcbPrice` and its closed form, and the Vasicek, Hull–White, Ho–Lee and GSR bond prices"
+targets = "Affine bond prices as `Market.price` theorems and the CIR market"
 nodes = ["thm:zero-coupon-bond-price", "frontier:thm:affine-term-structure", "thm:cir-bond-loadings"]
 
 [[contract]]
@@ -569,11 +569,12 @@ name = "Continuous single barrier (eight types, rebate)"
 class = "continuous-path"
 pays = "f(S_T)·1{M_T < B}, …"
 status = ["P"]
-library = ["MathFin.bboB1", "MathFin.ptDownOutCall"]
-modules = ["MathFin.Models.BlackScholes.BarrierReflection"]
-have = "`bboB1`, `ptDownOutCall`, `BarrierReflection` (formulas)"
-targets = "Merton and Reiner–Rubinstein from the reflection principle; in–out parity"
-nodes = ["thm:reflection-principle", "frontier:thm:barrier-lookback-closed-forms"]
+lean = ["MathFin.Contracts.ContinuousDownOutCall"]
+library = ["MathFin.bboB1", "MathFin.ptDownOutCall", "MathFin.Contracts.BlackScholes.value_continuousDownOutCall_eq_image"]
+modules = ["MathFin.Models.BlackScholes.BarrierReflection", "MathFin.Models.BlackScholes.ContinuousBarrierPrice"]
+have = "The no-dividend, zero-rebate down-and-out call with `0 < H < S` and `H ≤ K`, priced by reflection"
+targets = "Other strike regimes, rebates and the remaining call, put and digital barrier contracts"
+nodes = ["thm:reflection-principle", "thm:continuous-down-out-call", "frontier:thm:barrier-lookback-closed-forms"]
 
 [[contract]]
 n = 42

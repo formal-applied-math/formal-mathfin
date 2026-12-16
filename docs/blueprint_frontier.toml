@@ -37,7 +37,8 @@
 label = "thm:barrier-lookback-closed-forms"
 title = "Barrier and lookback closed forms"
 statement = "In the Black–Scholes model the down-and-out call and the floating-strike lookback call have closed-form prices, obtained from the reflection principle for Brownian motion with drift."
-uses = ["thm:reflection-principle", "thm:bs-call"]
+uses = ["thm:reflection-principle", "thm:bs-call", "thm:continuous-down-out-call"]
+core = ["mf-continuous-down-out-call"]
 area = "valuation/diffusions"
 family = "diffusions"
 

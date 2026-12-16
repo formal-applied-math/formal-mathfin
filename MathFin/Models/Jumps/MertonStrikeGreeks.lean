@@ -19,11 +19,11 @@ the Black–Scholes ones.
 
 * `hasDerivAt_mertonCallFormula_strike`: `∂C/∂K = −D`, where `D = mertonDigitalFormula` is the
   Poisson mixture `∑ₙ wₙ e^{−rT}Φ(d₂ⁿ)` of the Black–Scholes cash-or-nothing prices
-  `bsCashDigital` (term by term, `hasDerivAt_bsCallFormula_K`). Each term's derivative is at most
+  `bsCashDigitalFormula` (term by term, `hasDerivAt_bsCallFormula_K`). Each derivative is at most
   `wₙe^{−rT}`, and the weights sum to one.
 * `hasDerivAt_mertonDigitalFormula_strike`: `∂D/∂K = −e^{−rT}·mertonTerminalPDF`, where
   `mertonTerminalPDF = ∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K)` is the Poisson mixture of
-  the lognormal density formulas (term by term, `hasDerivAt_bsCashDigital_K`). On `(K/2, ∞)` each
+  the lognormal density formulas (`hasDerivAt_bsCashDigitalFormula_K`). On `(K/2, ∞)` each
   term's derivative is at most `wₙe^{−rT}/((K/2)σ√T)`, since `ϕ ≤ 1` and `σₙ ≥ σ`.
 * `hasDerivAt_deriv_mertonCallFormula_strike`: Merton's Breeden–Litzenberger formula,
   `∂²C/∂K² = e^{−rT}·mertonTerminalPDF`.
@@ -77,7 +77,7 @@ With Gaussian log-jumps at the compensated drift it is the digital price of the 
 (`jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalFormula`). -/
 noncomputable def mertonDigitalFormula (S K r σ T k δ : ℝ) (Λ : ℝ≥0) : ℝ :=
   ∑' n : ℕ, rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! *
-    bsCashDigital K r (mertonVol σ δ T n) (mertonSpot S k Λ n) T
+    bsCashDigitalFormula K r (mertonVol σ δ T n) (mertonSpot S k Λ n) T
 
 /-- **Density in Merton's model** at `K`: `∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K)`.
 This is the Poisson mixture of lognormal densities at the conditional spots and volatilities. With
@@ -97,7 +97,7 @@ lemma mertonTerminalPDF_nonneg {S : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T
 /-- The digital series converges: its terms lie in `[0, wₙe^{−rT}]`. -/
 lemma summable_mertonDigitalFormula_terms (S K : ℝ) :
     Summable fun n : ℕ ↦ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! *
-      bsCashDigital K r (mertonVol σ δ T n) (mertonSpot S k Λ n) T :=
+      bsCashDigitalFormula K r (mertonVol σ δ T n) (mertonSpot S k Λ n) T :=
   Summable.of_nonneg_of_le
     (fun n ↦ mul_nonneg (by positivity) (mul_nonneg (Real.exp_pos _).le (Phi_nonneg _)))
     (fun n ↦ mul_le_mul_of_nonneg_left
@@ -116,16 +116,16 @@ theorem hasDerivAt_mertonCallFormula_strike {S : ℝ} (hS : 0 < S) (hσ : 0 < σ
   have hterm (n : ℕ) (x : ℝ) (hx : x ∈ Ioi (0 : ℝ)) :
       HasDerivAt (fun y ↦ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! * mertonCallTerm S y r σ T k δ Λ n)
         (-(rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! *
-          bsCashDigital x r (mertonVol σ δ T n) (mertonSpot S k Λ n) T)) x := by
+          bsCashDigitalFormula x r (mertonVol σ δ T n) (mertonSpot S k Λ n) T)) x := by
     simp only [mertonCallTerm_eq_bsCallFormula]
     exact ((hasDerivAt_bsCallFormula_K (r := r) (mertonSpot_pos hS hk Λ n)
       (mertonVol_pos (δ := δ) hσ hT n) hx hT).const_mul _).congr_deriv (mul_neg _ _)
   have hbound (n : ℕ) (x : ℝ) (_ : x ∈ Ioi (0 : ℝ)) :
       ‖-(rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! *
-          bsCashDigital x r (mertonVol σ δ T n) (mertonSpot S k Λ n) T)‖
+          bsCashDigitalFormula x r (mertonVol σ δ T n) (mertonSpot S k Λ n) T)‖
         ≤ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! * rexp (-(r * T)) := by
     have h0 : 0 ≤ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! *
-        bsCashDigital x r (mertonVol σ δ T n) (mertonSpot S k Λ n) T :=
+        bsCashDigitalFormula x r (mertonVol σ δ T n) (mertonSpot S k Λ n) T :=
       mul_nonneg (hw n) (mul_nonneg (Real.exp_pos _).le (Phi_nonneg _))
     rw [norm_neg, Real.norm_of_nonneg h0]
     exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_right (Real.exp_pos _).le (Phi_le_one _))
@@ -139,7 +139,7 @@ theorem hasDerivAt_mertonCallFormula_strike {S : ℝ} (hS : 0 < S) (hσ : 0 < σ
 /-- **The strike derivative of Merton's digital price is minus the discounted Merton density**:
 `∂D/∂K = −e^{−rT}·∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K)`, with `D = mertonDigitalFormula`.
 Each term is a Black–Scholes digital, whose strike derivative is minus the discounted lognormal
-density formula (`hasDerivAt_bsCashDigital_K`). On `(K/2, ∞)` each term's derivative is at most
+density formula (`hasDerivAt_bsCashDigitalFormula_K`). On `(K/2, ∞)` each derivative is at most
 `wₙe^{−rT}/((K/2)σ√T)` in absolute value, since `ϕ ≤ 1` and `σₙ ≥ σ`. -/
 theorem hasDerivAt_mertonDigitalFormula_strike {S : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hT : 0 < T)
     (hk : -1 < k) (hK : 0 < K) :
@@ -150,10 +150,10 @@ theorem hasDerivAt_mertonDigitalFormula_strike {S : ℝ} (hS : 0 < S) (hσ : 0 <
   have hK2 : 0 < K / 2 := half_pos hK
   have hterm (n : ℕ) (x : ℝ) (hx : x ∈ Ioi (K / 2)) :
       HasDerivAt (fun y ↦ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! *
-          bsCashDigital y r (mertonVol σ δ T n) (mertonSpot S k Λ n) T)
+          bsCashDigitalFormula y r (mertonVol σ δ T n) (mertonSpot S k Λ n) T)
         (-(rexp (-(r * T)) * (rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! *
           lognormalTerminalPDF (mertonSpot S k Λ n) r (mertonVol σ δ T n) T x))) x :=
-    ((hasDerivAt_bsCashDigital_K (r := r) (mertonSpot_pos hS hk Λ n)
+    ((hasDerivAt_bsCashDigitalFormula_K (r := r) (mertonSpot_pos hS hk Λ n)
       (mertonVol_pos (δ := δ) hσ hT n) (hK2.trans hx) hT).const_mul _).congr_deriv
       (by rw [lognormalTerminalPDF]; ring)
   have hbound (n : ℕ) (x : ℝ) (hx : x ∈ Ioi (K / 2)) :

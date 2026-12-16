@@ -41,6 +41,41 @@ holding class the canonical price funds the unique terminal replicating holding,
 equals the delta almost everywhere for the bracket measure. See
 [`ArbitrageFreePrice.lean`](../MathFin/Models/BlackScholes/ArbitrageFreePrice.lean).
 
+## Cashflow prices for trees, barriers and bonds
+
+The CRR one-step value evaluates the two Arrow–Debreu state prices. The closed
+formula still holds on real inputs, and `BinomialNoArb` gives the probability
+reading. European, Bermudan and American tree prices build on that operation.
+`zcbPrice` values the settlement-date unit bond in units of the quote-date unit
+bond on a flat curve. Its signed-date formula is `zcbPrice_eq_formula`.
+
+`HasCashflows.valueOf` values a claim selected at each outcome. The fixed-claim
+value uses a constant selection. An American stopping rule selects its exercise
+cashflow, and `Market.americanPrice` takes the supremum of the corresponding
+values. The normalized Brownian American put uses this market price in both spot
+and log spot. Its equality with the Brownian stopping problem transfers the
+existing regularity and exercise-boundary results.
+
+Cash and asset digitals have canonical values `bsCashDigitalPrice` and
+`bsAssetDigitalPrice` in the Black–Scholes model. Their vegas, rhos and maturity
+derivatives use the positive spot and strike hypotheses of the contract formula.
+In the corpus, `mf-{cash,asset}-digital-{vega,rho,theta}` move to
+`mf-{cash,asset}-digital-price-{vega,rho,theta}` with those hypotheses. The wider
+analytic derivative theorems remain available under the `…DigitalFormula` names.
+The flat-rate bond API uses `zcbPrice` in place of `zcbFormula`.
+
+`mf-continuous-down-out-call` prices a continuous barrier claim with
+`0 < H < S`, `H ≤ K`, positive maturity and volatility, and zero dividends and
+rebate. Reflection gives the weighted vanilla value of the barrier-hit leg, and
+in–out parity gives the contract value. The floating-strike lookback remains a
+separate frontier problem. [Merton, §9, equation (55)](https://finance.martinsewell.com/option-pricing/Merton1973.pdf#page=36)
+
+`vasicekBondPrice` applies `Market.price` to a unit payment at maturity. At
+positive maturity the value itself satisfies the Vasicek PDE by agreement with
+the affine expression in a neighbourhood. The one-factor Schwartz delivery
+value specializes the Schwartz–Smith market by fixing its equilibrium factor.
+It uses zero as the delivery date for negative real maturity inputs.
+
 ## General European Monte Carlo pricing
 
 `mf-monte-carlo-european-price` is a `full` result for an arbitrary measurable terminal payoff
@@ -893,15 +928,15 @@ One `full` entry in `benchmarks/interest_rates.json` (`mf-currency-equity-swaps`
 
 - **`mf-currency-equity-swaps`** (MathFin/Models/Forwards/CurrencyEquitySwaps.lean): the entry's
   theorems are `market_currencySwapForwards_price_zero` — in a finite-state market pricing the
-  domestic bond at `zcbFormula r_d 0 (T i)` and the forward claim on the foreign unit at
-  `S · zcbFormula r_f 0 (T i)` on `T 0, …, T (n − 1)`, the unweighted strip of forwards paying
+  domestic bond at `zcbPrice r_d 0 (T i)` and the forward claim on the foreign unit at
+  `S · zcbPrice r_f 0 (T i)` on `T 0, …, T (n − 1)`, the unweighted strip of forwards paying
   the foreign spot less the parity forward `fxForward S r_d r_f (T i)` is worth zero
   (`market_covered_interest_parity` at each date, `Contract.value_payFlows` linearity) — and
   `market_equitySwap_zero_at_reset` (the single-period total-return reset, using the given
   index-claim price at the nonzero normalization and the par-floater identity). The module also proves the value identity and Hull's two routes: the fixed-for-fixed swap on unit
   foreign principal and domestic principal at spot is worth
   `S · B_f − S · B_d` (`currencySwapValue`) and worth zero exactly when the two domestic values
-  agree (`currencySwapValue_eq_zero_iff`, the `zcbFormula` instance
+  agree (`currencySwapValue_eq_zero_iff`, the `zcbPrice` instance
   `currencySwapValue_zcb_eq_zero_iff`); converting each foreign payment at the parity forward
   and discounting domestically equals discounting on the foreign curve and converting at spot
   (`currencySwapForwardRoute_eq_bondRoute`); at par coupons on both curves the swap is worth
@@ -2685,9 +2720,11 @@ split by area. What each bridge proves, by area:
   `ptDownOutCall` is spatially homogeneous in `(S, K, H)` for every real `c`. It equals its image
   form for positive `S, K, H, σ`, also with a dividend yield in the printed shape. At `H = 0` it
   is `0`, a junk value, and the BGK knock-in is the whole `bsCallFormula`, also a junk value. The closed
-  form `bsCallFormula` obeys the same two rescalings (`bsCallFormula_scale`, `bsCallFormula_timeScale`). Not derived:
-  `ptDownOutCall` as a discounted expected payoff, the value of `β`, any rate of convergence in
-  `m`, and the accuracy of the shift as an approximation to the discretely monitored price.
+  form `bsCallFormula` obeys the same two rescalings (`bsCallFormula_scale`, `bsCallFormula_timeScale`).
+  `mf-continuous-down-out-call` derives the continuous contract value by reflecting the drifted
+  Brownian driver for `0 < H < S`, `H ≤ K`, positive volatility and maturity, and zero dividends
+  and rebate. The BGK entry supplies a limit of the shifted formula. The value of `β`, the rate
+  of convergence and accuracy against a discretely monitored price remain open in that entry.
   (`mf-continuous-lookback-floating-strike`, `reduced_core`). For the discrete arithmetic
   average-strike Asian call, the Gaussian positive part of a single-crossing exponential sum,
   the Jensen conditioning lower bound for an integrable payoff given the conditional-mean
@@ -3069,9 +3106,9 @@ Four entries added, all `full`: `mf-call-strike-differentiable-iff-no-atom`,
   Mathlib's `gaussianReal_zero_var`). So with `σ = 0` the call price has a kink at the strike
   `Se^{bτ}` (`not_differentiableAt_jumpDiffusionCallPrice_strike`).
 - The Black–Scholes digital in the strike. `∂_K (e^{−rτ}Φ(d₂)) = −e^{−rτ}ϕ(d₂)/(Kσ√τ)`
-  (`hasDerivAt_bsCashDigital_K`), the strike Greek missing from `DigitalGreeks`. The second strike
+  (`hasDerivAt_bsCashDigitalFormula_K`), the strike Greek missing from `DigitalGreeks`. The second strike
   derivative of the call, `hasDerivAt_deriv_bsCallFormula_K`, is now this lemma negated, and Merton's
-  digital series is the Poisson mixture of `bsCashDigital` (section below).
+  digital series is the Poisson mixture of `bsCashDigitalFormula` (section below).
 
 Safe wording: "for an underlying with a finite mean, the call price is differentiable in the
 strike exactly where the law of the underlying has no atom, its one-sided strike derivatives being
@@ -3094,10 +3131,10 @@ identifications.
   (`hasDerivAt_tsum_of_isPreconnected`). For `S, σ, T, K > 0` and `k > −1`:
   `∂C/∂K = −mertonDigitalFormula`, with `mertonDigitalFormula = ∑ₙ wₙ e^{−rT}Φ(d₂ⁿ)`
   (`hasDerivAt_mertonCallFormula_strike`, each term by `hasDerivAt_bsCallFormula_K`), the Poisson mixture of
-  the Black–Scholes digitals `bsCashDigital`; and `∂²C/∂K² = e^{−rT}·mertonTerminalPDF`, with
+  the Black–Scholes digitals `bsCashDigitalFormula`; and `∂²C/∂K² = e^{−rT}·mertonTerminalPDF`, with
   `mertonTerminalPDF = ∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K)`
   (`hasDerivAt_mertonDigitalFormula_strike`, `hasDerivAt_deriv_mertonCallFormula_strike`, each term
-  by `hasDerivAt_bsCashDigital_K`). The derivative bounds are `wₙe^{−rT}` and, on `(K/2, ∞)`,
+  by `hasDerivAt_bsCashDigitalFormula_K`). The derivative bounds are `wₙe^{−rT}` and, on `(K/2, ∞)`,
   `wₙe^{−rT}/((K/2)σ√T)`; the Poisson weights sum to one (Mathlib's `hasSum_one_poissonMeasure`).
 - Merton's digital. For `σ > 0`, `k > −1`, `S, K > 0` and `τ > 0`, with Gaussian log-jumps
   `N(log(1 + k) − δ²/2, δ²)` at the compensated drift `b = r − σ²/2 − Λk`, the jump-diffusion
@@ -4725,9 +4762,9 @@ tagged).
 > corpus): the simple forward rate `F = (P(0,T₁)/P(0,T₂) - 1)/δ`, FRA value
 > `V = δ·P(0,T₂)·(F-K)`, its expanded discount-factor identity, and the fair-rate equivalence
 > `V = 0 ↔ K = F`. The generic discount-factor algebra is stated once and instantiated on the
-> existing `zcbFormula` curve; `P(0,T₂) ≠ 0` is *derived* from `zcbFormula_pos` rather than assumed, leaving
+> existing `zcbPrice` curve; `P(0,T₂) ≠ 0` is *derived* from `zcbPrice_pos` rather than assumed, leaving
 > `δ ≠ 0` as the only hypothesis — the natural-generality discipline applied without prompting.
-> The proof structurally consumes `MathFin.zcbFormula`; it does not encode the conclusion in a `let`
+> The proof structurally consumes `MathFin.zcbPrice`; it does not encode the conclusion in a `let`
 > binding or close a benchmark with `rfl`.
 >
 > **Prior (2026-07-31, gain-to-pain + upside capture — closes #161, #162):** corpus
@@ -4760,7 +4797,7 @@ tagged).
 > the pricing files had only ever written inline, now named so the three barrier values
 > (`knockInValue` / `knockOutValue` / `vanillaValue`) are thin specialisations and parity reads as
 > an identity about *values*. Axioms-clean. Provenance: the target the autoform pipeline repeatedly
-> failed to draft (depth-gate, then a hallucinated `MathFin.zcbFormula`); authored by hand as the
+> failed to draft (depth-gate, then a hallucinated `MathFin.zcbPrice`); authored by hand as the
 > bottleneck-locating control.
 >
 > **Prior (2026-07-18, second refined autoform PR — loaded premium principles):** corpus
@@ -4784,8 +4821,8 @@ tagged).
 > to land — Leanstral-drafted and -proved, human-refined at review): the **par identity**
 > `payerSwapValue P₀ Pₙ K A = 0 ↔ K = parSwapRate P₀ Pₙ A`, proved abstractly for any nonzero
 > annuity (`payerSwapValue_eq_zero_iff`, a two-rewrite `sub_eq_zero`/`eq_div_iff` certificate) and
-> instantiated on the `zcbFormula` curve (`payerSwapValue_zcbFormula_eq_zero_iff`) where positivity is discharged
-> by `zcbFormula_pos` + `annuity_pos` — assumed nowhere. New defs `annuity` (`A = δ·∑ P(0,Tᵢ)` — the
+> instantiated on the `zcbPrice` curve (`payerSwapValue_zcbPrice_eq_zero_iff`) where positivity is discharged
+> by `zcbPrice_pos` + `annuity_pos` — assumed nowhere. New defs `annuity` (`A = δ·∑ P(0,Tᵢ)` — the
 > numéraire slot `blackPayerSwaption` consumes), `payerSwapValue`, `parSwapRate`. The refinery diff
 > vs the drafted statement: derivable positivity hypothesis dropped, member-witness binders replaced
 > by `s.Nonempty`, flat-curve specialization demoted from theorem to corollary, snake_case def names

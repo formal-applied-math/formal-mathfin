@@ -11,20 +11,22 @@ public import MathFin.Models.BlackScholes.Formula
 /-!
 # Canonical Black–Scholes prices
 
-The European call and put are valued by `Contract.value` on the standard normal
+European vanilla and digital options are valued by `Contract.value` on the standard normal
 sample space. The terminal asset is the spot multiplied by an exponential of
-the Gaussian sample, discounted at the deterministic rate. The discounted payoffs
-are integrable for all real inputs. Negative maturity is treated as zero.
-The zero-maturity and zero-volatility values follow directly from the payoff.
+the Gaussian sample, discounted at the deterministic rate. Negative maturity is treated as zero.
+For the call and put the zero-maturity and zero-volatility formulas follow directly from the payoff.
 
 ## Main definitions
 
 * `bsCallPrice` and `bsPutPrice`: the canonical values of the European call and put.
+* `bsCashDigitalPrice` and `bsAssetDigitalPrice`: European cash- and asset-or-nothing calls.
 
 ## Main results
 
 * `bsCallPrice_eq_formula` and `bsPutPrice_eq_formula`: the closed forms at positive spot, strike,
   volatility and maturity.
+* `bsCashDigitalPrice_eq_formula` and `bsAssetDigitalPrice_eq_formula`: the digital closed forms
+  on the same positive-parameter domain.
 * `bsCallPrice_zero_tau` and `bsPutPrice_zero_tau`: the immediate exercise payoffs.
 * `bsCallPrice_zero_sigma` and `bsPutPrice_zero_sigma`: the discounted forward payoffs.
 * `value_europeanCall_eq_bsCallPrice` and `value_europeanPut_eq_bsPutPrice`: law invariance.
@@ -70,6 +72,16 @@ noncomputable def bsPutPrice (K r σ S τ : ℝ) : ℝ :=
   (europeanPut K τ.toNNReal).value (gaussianReal 0 1) (fun _ _ ↦ Real.exp (-r * τ.toNNReal))
     (assets S r σ τ.toNNReal id)
 
+/-- The value of a cash-or-nothing digital call in the canonical Black–Scholes model. -/
+noncomputable def bsCashDigitalPrice (K r σ S τ : ℝ) : ℝ :=
+  (digitalCall K τ.toNNReal).value (gaussianReal 0 1) (fun _ _ ↦ Real.exp (-r * τ.toNNReal))
+    (assets S r σ τ.toNNReal id)
+
+/-- The value of an asset-or-nothing digital call in the canonical Black–Scholes model. -/
+noncomputable def bsAssetDigitalPrice (K r σ S τ : ℝ) : ℝ :=
+  (assetOrNothingCall K τ.toNNReal).value (gaussianReal 0 1)
+    (fun _ _ ↦ Real.exp (-r * τ.toNNReal)) (assets S r σ τ.toNNReal id)
+
 /-- The discounted cash flow used to define `bsCallPrice` is integrable. -/
 theorem integrable_bsCallPrice_pathPV (K r σ S τ : ℝ) :
     Integrable (fun z ↦ (europeanCall K τ.toNNReal).pathPV
@@ -103,6 +115,24 @@ theorem bsPutPrice_eq_formula {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ
     ⟨⟨hS, hσ, by simpa using hτ, HasLaw.id⟩, hK⟩
   rw [bsPutPrice, value_europeanPut h]
   simp [bsPutFormula, hτ.le, neg_mul]
+
+/-- The cash digital value has its usual closed form at positive spot, strike, volatility
+and maturity. -/
+theorem bsCashDigitalPrice_eq_formula {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
+    (hτ : 0 < τ) : bsCashDigitalPrice K r σ S τ = bsCashDigitalFormula K r σ S τ := by
+  have h : BSCallHyp (gaussianReal 0 1) S K r σ τ.toNNReal id :=
+    ⟨⟨hS, hσ, by simpa using hτ, HasLaw.id⟩, hK⟩
+  rw [bsCashDigitalPrice, value_digitalCall h]
+  simp [bsCashDigitalFormula, hτ.le, neg_mul]
+
+/-- The asset digital value has its usual closed form at positive spot, strike, volatility
+and maturity. -/
+theorem bsAssetDigitalPrice_eq_formula {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
+    (hτ : 0 < τ) : bsAssetDigitalPrice K r σ S τ = bsAssetDigitalFormula K r σ S τ := by
+  have h : BSCallHyp (gaussianReal 0 1) S K r σ τ.toNNReal id :=
+    ⟨⟨hS, hσ, by simpa using hτ, HasLaw.id⟩, hK⟩
+  rw [bsAssetDigitalPrice, value_assetOrNothingCall h]
+  simp [bsAssetDigitalFormula, hτ.le]
 
 /-- A call with zero time remaining is worth its payoff. -/
 theorem bsCallPrice_zero_tau (K r σ S : ℝ) : bsCallPrice K r σ S 0 = max (S - K) 0 := by

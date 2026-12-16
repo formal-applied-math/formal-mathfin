@@ -49,18 +49,6 @@ namespace MathFin.Contracts.BlackScholes
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
-/-- At a positive date `u` the geometric Brownian path is `bsTerminal` of the standardised
-Brownian value `B_u / √u`: the `√u` cancels (`bsTerminal_via_brownian`). -/
-theorem pathAssets_eq_bsTerminal (B : ℝ≥0 → Ω → ℝ) {u : ℝ≥0} (hu : 0 < (u : ℝ)) (S_0 r σ : ℝ)
-    (ω : Ω) :
-    pathAssets S_0 r σ B () u ω = bsTerminal S_0 r σ u (B u ω / Real.sqrt u) := by
-  simpa [pathAssets] using (bsTerminal_via_brownian B (S_0 := S_0) (r := r) (σ := σ) hu ω).symm
-
-/-- The geometric Brownian path is nonnegative at every date, for a nonnegative spot. -/
-theorem pathAssets_nonneg (B : ℝ≥0 → Ω → ℝ) {S_0 : ℝ} (hS₀ : 0 ≤ S_0) (r σ : ℝ) (u : ℝ≥0)
-    (ω : Ω) : 0 ≤ pathAssets S_0 r σ B () u ω :=
-  mul_nonneg hS₀ (Real.exp_pos _).le
-
 /-- **The ratio decomposition of the geometric Brownian path**: at a later date `T > t₁` the
 path is its value at `t₁` times the `bsTerminal` of unit spot over the remaining time `T − t₁`,
 driven by the standardised increment `(B_T − B_{t₁})/√(T − t₁)`. The increment is independent

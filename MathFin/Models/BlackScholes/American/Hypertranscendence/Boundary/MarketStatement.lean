@@ -67,14 +67,8 @@ theorem canonicalMarketPrice_dividendPutSolution {k h : ℝ}
     DividendPutSolution k h (fun x t ↦
       let M := brownianUsualTotalReturnMarket (Real.exp x) k (Real.sqrt 2)
       M.americanPrice M.P (dividendPutExercisePayoff 1 h) t.toNNReal)
-      (canonicalLogBoundary k h) := by
-  have hprice : (fun x (t : ℝ) ↦
-      let M := brownianUsualTotalReturnMarket (Real.exp x) k (Real.sqrt 2)
-      M.americanPrice M.P (dividendPutExercisePayoff 1 h) t.toNNReal) = canonicalPrice k h := by
-    funext x t
-    exact (brownianUsualAmericanPut_market 1 k h (Real.sqrt 2) (Real.exp x) t.toNNReal).2
-  rw [hprice]
-  exact canonicalPrice_dividendPutSolution hk hh hhk
+      (canonicalLogBoundary k h) :=
+  canonicalPrice_dividendPutSolution hk hh hhk
 
 end
 end MathFin.BlackScholes.AmericanPut.Hyper

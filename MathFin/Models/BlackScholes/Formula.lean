@@ -17,6 +17,7 @@ contract values on the positive-parameter domain.
 ## Main definitions
 
 * `bsCallFormula` and `bsPutFormula`: the analytic expressions for the European call and put.
+* `bsCashDigitalFormula` and `bsAssetDigitalFormula`: the cash and asset digital expressions.
 
 ## Main results
 
@@ -54,6 +55,14 @@ lemma integral_bsCall_payoff_eq_bsCallFormula {Ω : Type*} {mΩ : MeasurableSpac
 /-- The Black–Scholes put formula as a function of `(S, τ)`. -/
 noncomputable def bsPutFormula (K r σ : ℝ) (S τ : ℝ) : ℝ :=
   K * Real.exp (-(r * τ)) * Phi (-bsd2 S K r σ τ) - S * Phi (-bsd1 S K r σ τ)
+
+/-- The analytic Black–Scholes expression for a cash-or-nothing digital call. -/
+noncomputable def bsCashDigitalFormula (K r σ S τ : ℝ) : ℝ :=
+  Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ)
+
+/-- The analytic Black–Scholes expression for an asset-or-nothing digital call. -/
+noncomputable def bsAssetDigitalFormula (K r σ S τ : ℝ) : ℝ :=
+  S * Phi (bsd1 S K r σ τ)
 
 /-- The put–call parity identity for the closed forms is
 `bsPutFormula = bsCallFormula − S + K · e^{-rτ}`. -/

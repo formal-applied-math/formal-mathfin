@@ -734,6 +734,35 @@
       }
     },
     {
+      "id": "mf-continuous-down-out-call",
+      "name": "Continuous Down-and-Out Black–Scholes Call",
+      "domain": "mathematical_finance",
+      "description": "For positive volatility and maturity, no dividends or rebate, a lower barrier H below the initial spot S, and strike K at least H, continuously monitoring the Black–Scholes stock gives the vanilla call value at S less the call value at the reflected spot H²/S weighted by (H/S)^(2r/σ² − 1). The claim pays at maturity if the stock stayed strictly above the barrier at every date from zero through maturity.",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.ContinuousBarrierPrice\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts\nopen MathFin.Contracts.BlackScholes\nopen scoped NNReal\n\ntheorem continuous_down_out_call {Ω : Type*} [MeasurableSpace Ω]\n    {Q : Measure Ω} {W : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal W Q) (hm : ∀ t, Measurable (W t))\n    {S K H r σ : ℝ} {T : ℝ≥0} (hH : 0 < H) (hHS : H < S) (hHK : H ≤ K)\n    (hσ : 0 < σ) (hT : 0 < T) :\n    HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S r σ W)\n        (ContinuousDownOutCall.mk K H T) =\n      bsCallPrice K r σ S T - (H / S) ^ (2 * r / σ ^ 2 - 1) * bsCallPrice K r σ (H ^ 2 / S) T :=\n  value_continuousDownOutCall_eq_image hB hm hH hHS hHK hσ hT\n"
+      },
+      "metadata": {
+        "reference": "Merton (1973), §9, equation (55) with constant barrier and zero rebate. Rubinstein and Reiner (1991), down-and-out call.",
+        "citations": [
+          {
+            "key": "Merton1973",
+            "locator": "§9, eq. (55), constant barrier and zero rebate"
+          },
+          {
+            "key": "ReinerRubinstein1991",
+            "locator": "down-and-out call with zero rebate"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "§7.2, Theorem 7.2.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The continuously monitored zero-rebate call in the no-dividend model and branch 0 < H < S, H ≤ K. The stock uses a Brownian driver under the valuation measure. The proof derives null-measurability of the barrier event from continuity, changes drift before reflection, and applies in–out parity. The output is an identity of cashflow values."
+      }
+    },
+    {
       "id": "mf-bs-running-minimum-drift",
       "name": "Running Minimum of a Brownian Motion with Drift",
       "domain": "mathematical_finance",

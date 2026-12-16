@@ -131,6 +131,40 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-16 — corpus 1160, modules 1365 — shared valuation for trees, exercise, digitals, barriers and bonds
+
+### Upgrades executed
+
+- The Arrow–Debreu map supplies the CRR step. The one-step formula and finite-tree
+  induction retain their original hypotheses and conclusions.
+- A stopping rule selects an actual single cashflow. The normalized American put
+  uses this price in stock and log stock, and Martin's exercise geometry transfers
+  through equality with the Brownian stopping problem.
+- Reflection prices the whole-life down-and-out contract with a lower barrier at
+  or below the strike. The digital Greeks and positive-maturity Vasicek PDE
+  differentiate the corresponding contract or market values.
+
+### Lens gradients
+
+1. Inspired math. The barrier price uses an identity of reflected terminal laws.
+   Reuse the same integration against the maximum or minimum for the lookback [#54].
+2. Mathlib and BrownianMotion. The hitting-event proof uses closed-set first
+   passage, almost-sure continuity and a null-measurable integral. [done: ContinuousBarrierPrice]
+3. Zero slop. Both digitals reuse their Gaussian closed forms and the local
+   equality calculus used for vanilla Greeks. [done: DigitalGreeks]
+4. Architecture. The same cashflow evaluator handles a fixed claim and exercise
+   selected by a stopping rule. Continue the migration of the other price families [#450].
+5. First principles. The flat-rate zero-coupon bond is a ratio of unit-cashflow
+   values. Signed dates and the original discount formula follow by exponential
+   subtraction. [done: ZCB]
+6. Idiomatic register. A terminal law is transported with the integral-map API,
+   and the PDE uses eventual equality only for its maturity derivative. [done: VasicekMarketPDE]
+7. Concept clarity. The full barrier benchmark states its strike branch and
+   monitoring schedule. Hull is cited for the digital prices and the Greek
+   derivatives are proved from those formulas. [done: continuous-down-out-call and DigitalGreeks]
+8. Elegance. Constant equilibrium specializes the two-factor Schwartz market to
+   the original one-factor delivery price. [done: SchwartzOneFactor]
+
 ## 2026-12-16 — corpus 1158, modules 1363 — jump prices and the upper pricing bound
 
 The panel traced the call, put and digital to the one-date market, with the same increment

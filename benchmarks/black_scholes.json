@@ -64,11 +64,11 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Cash-or-nothing digital (Hull 26.1)",
+        "reference": "Cash-or-nothing digital (Hull 11th ed., §26.10)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "26.1"
+            "locator": "§26.10"
           }
         ],
         "difficulty": "intermediate",
@@ -86,11 +86,11 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Asset-or-nothing digital (Hull 26.1)",
+        "reference": "Asset-or-nothing digital (Hull 11th ed., §26.10)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "26.1"
+            "locator": "§26.10"
           }
         ],
         "difficulty": "intermediate",
@@ -733,45 +733,45 @@
     {
       "id": "mf-cash-digital-delta",
       "name": "Cash-or-Nothing Digital Delta",
-      "description": "Cash digital delta: ∂V_cash/∂S = e^{-rτ} · ϕ(d₂) / (S σ √τ). Direct chain rule on Φ(d₂(S)).",
+      "description": "Cash digital delta of the Black–Scholes contract value: ∂V_cash/∂S = e^{-rτ} · ϕ(d₂) / (S σ √τ). Direct chain rule on Φ(d₂(S)).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem cash_digital_delta_thm {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :\n    HasDerivAt (fun s => MathFin.bsCashDigital K r σ s τ)\n      (Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFin.bsd2 S K r σ τ)\n        / (S * σ * Real.sqrt τ)) S :=\n  MathFin.hasDerivAt_bsCashDigital_S hK hσ hS hτ\n"
+        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem cash_digital_delta_thm {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :\n    HasDerivAt (fun s => MathFin.bsCashDigitalPrice K r σ s τ)\n      (Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFin.bsd2 S K r σ τ)\n        / (S * σ * Real.sqrt τ)) S :=\n  MathFin.hasDerivAt_bsCashDigitalPrice_S hK hσ hS hτ\n"
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Cash-or-nothing digital delta (Hull 26.1)",
+        "reference": "Hull, 11th ed., §26.10 (digital pricing formulas)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "26.1"
+            "locator": "§26.10"
           }
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Chain rule on e^{-rτ} · Φ(d₂(S)). Lives in MathFin/Models/BlackScholes/DigitalGreeks.lean. Axioms-clean."
+        "formalization_scope": "The spot derivative of the Black–Scholes contract value at positive spot, strike, volatility and maturity. The closed form agrees with the contract value on a neighbourhood of the differentiation point. Formalized in MathFin/Models/BlackScholes/DigitalGreeks.lean."
       }
     },
     {
       "id": "mf-asset-digital-delta",
       "name": "Asset-or-Nothing Digital Delta",
-      "description": "Asset digital delta: ∂V_asset/∂S = Φ(d₁) + ϕ(d₁) / (σ √τ). Product rule on S · Φ(d₁(S)).",
+      "description": "Asset digital delta of the Black–Scholes contract value: ∂V_asset/∂S = Φ(d₁) + ϕ(d₁) / (σ √τ). Product rule on S · Φ(d₁(S)).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem asset_digital_delta_thm {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :\n    HasDerivAt (fun s => MathFin.bsAssetDigital K r σ s τ)\n      (MathFin.Phi (MathFin.bsd1 S K r σ τ)\n        + gaussianPDFReal 0 1 (MathFin.bsd1 S K r σ τ) / (σ * Real.sqrt τ)) S :=\n  MathFin.hasDerivAt_bsAssetDigital_S hK hσ hS hτ\n"
+        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem asset_digital_delta_thm {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :\n    HasDerivAt (fun s => MathFin.bsAssetDigitalPrice K r σ s τ)\n      (MathFin.Phi (MathFin.bsd1 S K r σ τ)\n        + gaussianPDFReal 0 1 (MathFin.bsd1 S K r σ τ) / (σ * Real.sqrt τ)) S :=\n  MathFin.hasDerivAt_bsAssetDigitalPrice_S hK hσ hS hτ\n"
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Asset-or-nothing digital delta (Hull 26.1)",
+        "reference": "Hull, 11th ed., §26.10 (digital pricing formulas)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "26.1"
+            "locator": "§26.10"
           }
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Product rule on S · Φ(d₁(S)). Lives in MathFin/Models/BlackScholes/DigitalGreeks.lean. Axioms-clean."
+        "formalization_scope": "The spot derivative of the Black–Scholes contract value at positive spot, strike, volatility and maturity. The closed form agrees with the contract value on a neighbourhood of the differentiation point. Formalized in MathFin/Models/BlackScholes/DigitalGreeks.lean."
       }
     },
     {
@@ -921,23 +921,23 @@
     {
       "id": "mf-asset-digital-gamma",
       "name": "Asset-or-Nothing Digital Gamma",
-      "description": "Asset-or-nothing digital gamma: the second S-derivative of the asset-digital price, ∂²V_asset/∂S² = -ϕ(d₁)·d₂/(S σ² τ); the Φ-term and pdf-term contributions of the delta Φ(d₁) + ϕ(d₁)/(σ√τ) collapse via σ√τ − d₁ = -d₂.",
+      "description": "Asset-or-nothing digital gamma of the Black–Scholes contract value: the second S-derivative of the asset-digital price, ∂²V_asset/∂S² = -ϕ(d₁)·d₂/(S σ² τ); the Φ-term and pdf-term contributions of the delta Φ(d₁) + ϕ(d₁)/(σ√τ) collapse via σ√τ − d₁ = -d₂.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem asset_digital_gamma_thm {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :\n    HasDerivAt (deriv fun s => MathFin.bsAssetDigital K r σ s τ)\n      (-(gaussianPDFReal 0 1 (MathFin.bsd1 S K r σ τ) *\n        MathFin.bsd2 S K r σ τ / (S * σ^2 * τ))) S :=\n  MathFin.hasDerivAt_deriv_bsAssetDigital_S hK hσ hS hτ\n"
+        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem asset_digital_gamma_thm {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :\n    HasDerivAt (deriv fun s => MathFin.bsAssetDigitalPrice K r σ s τ)\n      (-(gaussianPDFReal 0 1 (MathFin.bsd1 S K r σ τ) *\n        MathFin.bsd2 S K r σ τ / (S * σ^2 * τ))) S :=\n  MathFin.hasDerivAt_deriv_bsAssetDigitalPrice_S hK hσ hS hτ\n"
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Asset-or-nothing gamma (Hull 26.1)",
+        "reference": "Hull, 11th ed., §26.10 (digital pricing formulas)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "26.1"
+            "locator": "§26.10"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof, stated for the asset-digital price itself: the gamma formula hasDerivAt_bsAssetDigital_SS (sum of Φ-chain-rule and pdf-chain-rule contributions, collapsed via the σ√τ − d₁ = -d₂ identity) is transported to `deriv` of the price by hasDerivAt_deriv_of_eventually (Probability/Analysis/DerivOfDeriv.lean), since the delta formula is ∂V_asset/∂S on all of S > 0 (hasDerivAt_bsAssetDigital_S). Lives in MathFin/Models/BlackScholes/DigitalGreeks.lean. Axioms-clean."
+        "formalization_scope": "The second spot derivative of the Black–Scholes contract value at positive spot, strike, volatility and maturity. The closed form agrees with the contract value on a neighbourhood of the differentiation point. Formalized in MathFin/Models/BlackScholes/DigitalGreeks.lean."
       }
     },
     {
@@ -1075,177 +1075,177 @@
     {
       "id": "mf-cash-digital-gamma",
       "name": "Cash-or-Nothing Digital Gamma",
-      "description": "Cash-or-nothing digital gamma: the second S-derivative of the cash-digital price, ∂²V_cash/∂S² = -e^{-rτ}·ϕ(d₂)·d₁/(S² σ² τ); differentiating the delta e^{-rτ}·ϕ(d₂)/(S·σ·√τ) is a quotient rule collapsed via d₂ + σ√τ = d₁.",
+      "description": "Cash-or-nothing digital gamma of the Black–Scholes contract value: the second S-derivative of the cash-digital price, ∂²V_cash/∂S² = -e^{-rτ}·ϕ(d₂)·d₁/(S² σ² τ); differentiating the delta e^{-rτ}·ϕ(d₂)/(S·σ·√τ) is a quotient rule collapsed via d₂ + σ√τ = d₁.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem cash_digital_gamma_thm {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :\n    HasDerivAt (deriv fun s => MathFin.bsCashDigital K r σ s τ)\n      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFin.bsd2 S K r σ τ) *\n        MathFin.bsd1 S K r σ τ / (S^2 * σ^2 * τ))) S :=\n  MathFin.hasDerivAt_deriv_bsCashDigital_S hK hσ hS hτ\n"
+        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem cash_digital_gamma_thm {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :\n    HasDerivAt (deriv fun s => MathFin.bsCashDigitalPrice K r σ s τ)\n      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFin.bsd2 S K r σ τ) *\n        MathFin.bsd1 S K r σ τ / (S^2 * σ^2 * τ))) S :=\n  MathFin.hasDerivAt_deriv_bsCashDigitalPrice_S hK hσ hS hτ\n"
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Cash-or-nothing gamma (Hull 26.1)",
+        "reference": "Hull, 11th ed., §26.10 (digital pricing formulas)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "26.1"
+            "locator": "§26.10"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof, stated for the cash-digital price itself: the gamma formula hasDerivAt_bsCashDigital_SS, a quotient rule on δ_cash(s) = e^{-rτ}·ϕ(d₂(s))/(s·σ·√τ) — numerator f(s) = e^{-rτ}·ϕ(d₂(s)) with f'(S) = e^{-rτ}·(-d₂·ϕ(d₂))·(1/(Sσ√τ)), denominator g(s) = s·σ·√τ with g'(S) = σ·√τ, and (f'·g − f·g')/g² collapsed via d₂ + σ√τ = d₁ — is transported to `deriv` of the price by hasDerivAt_deriv_of_eventually (Probability/Analysis/DerivOfDeriv.lean), since δ_cash is ∂V_cash/∂S on all of S > 0 (hasDerivAt_bsCashDigital_S). Lives in MathFin/Models/BlackScholes/DigitalGreeks.lean. Axioms-clean."
+        "formalization_scope": "The second spot derivative of the Black–Scholes contract value at positive spot, strike, volatility and maturity. The closed form agrees with the contract value on a neighbourhood of the differentiation point. Formalized in MathFin/Models/BlackScholes/DigitalGreeks.lean."
       }
     },
     {
-      "id": "mf-asset-digital-rho",
+      "id": "mf-asset-digital-price-rho",
       "name": "Asset-or-Nothing Digital Rho",
-      "description": "Asset digital rho: ∂_r V_asset = S · ϕ(d₁) · √τ/σ. Direct chain rule using ∂_r d₁ = √τ/σ.",
+      "description": "Asset digital rho of the Black–Scholes contract value: ∂_r V_asset = S · ϕ(d₁) · √τ/σ. Direct chain rule using ∂_r d₁ = √τ/σ.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem asset_digital_rho_thm (S K σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) (r : ℝ) :\n    HasDerivAt (fun r' => MathFin.bsAssetDigital K r' σ S τ)\n      (S * gaussianPDFReal 0 1 (MathFin.bsd1 S K r σ τ) * (Real.sqrt τ / σ)) r :=\n  MathFin.hasDerivAt_bsAssetDigital_r S K σ hσ hτ r\n"
+        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem asset_digital_rho_thm {K σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K)\n    (hσ : 0 < σ) (hτ : 0 < τ) (r : ℝ) :\n    HasDerivAt (fun r' => MathFin.bsAssetDigitalPrice K r' σ S τ)\n      (S * gaussianPDFReal 0 1 (MathFin.bsd1 S K r σ τ) * (Real.sqrt τ / σ)) r :=\n  MathFin.hasDerivAt_bsAssetDigitalPrice_r hS hK hσ hτ r\n"
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Asset-or-nothing rho (Hull 26.1)",
+        "reference": "Hull, 11th ed., §26.10 (digital pricing formulas)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "26.1"
+            "locator": "§26.10"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via chain rule on Φ ∘ d₁. ∂_r d₁ = √τ/σ since d₁ − d₂ is r-independent. Lives in MathFin/Models/BlackScholes/DigitalGreeks.lean. Axioms-clean."
+        "formalization_scope": "The rate derivative of the Black–Scholes contract value at positive spot, strike, volatility and maturity. The closed form agrees with the contract value on a neighbourhood of the differentiation point. Formalized in MathFin/Models/BlackScholes/DigitalGreeks.lean."
       }
     },
     {
-      "id": "mf-cash-digital-rho",
+      "id": "mf-cash-digital-price-rho",
       "name": "Cash-or-Nothing Digital Rho",
-      "description": "Cash digital rho: ∂_r V_cash = e^{-rτ}·(ϕ(d₂)·√τ/σ − τ·Φ(d₂)). Product rule on e^{-rτ}·Φ(d₂(r)).",
+      "description": "Cash digital rho of the Black–Scholes contract value: ∂_r V_cash = e^{-rτ}·(ϕ(d₂)·√τ/σ − τ·Φ(d₂)). Product rule on e^{-rτ}·Φ(d₂(r)).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem cash_digital_rho_thm (S K σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) (r : ℝ) :\n    HasDerivAt (fun r' => MathFin.bsCashDigital K r' σ S τ)\n      (Real.exp (-(r * τ)) *\n        (gaussianPDFReal 0 1 (MathFin.bsd2 S K r σ τ) * (Real.sqrt τ / σ)\n          - τ * MathFin.Phi (MathFin.bsd2 S K r σ τ))) r :=\n  MathFin.hasDerivAt_bsCashDigital_r S K σ hσ hτ r\n"
+        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem cash_digital_rho_thm {K σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K)\n    (hσ : 0 < σ) (hτ : 0 < τ) (r : ℝ) :\n    HasDerivAt (fun r' => MathFin.bsCashDigitalPrice K r' σ S τ)\n      (Real.exp (-(r * τ)) *\n        (gaussianPDFReal 0 1 (MathFin.bsd2 S K r σ τ) * (Real.sqrt τ / σ)\n          - τ * MathFin.Phi (MathFin.bsd2 S K r σ τ))) r :=\n  MathFin.hasDerivAt_bsCashDigitalPrice_r hS hK hσ hτ r\n"
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Cash-or-nothing rho (Hull 26.1)",
+        "reference": "Hull, 11th ed., §26.10 (digital pricing formulas)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "26.1"
+            "locator": "§26.10"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via product rule. ∂_r e^{-rτ} = -τ·e^{-rτ}, ∂_r Φ(d₂(r)) = ϕ(d₂)·√τ/σ. Lives in MathFin/Models/BlackScholes/DigitalGreeks.lean. Axioms-clean."
+        "formalization_scope": "The rate derivative of the Black–Scholes contract value at positive spot, strike, volatility and maturity. The closed form agrees with the contract value on a neighbourhood of the differentiation point. Formalized in MathFin/Models/BlackScholes/DigitalGreeks.lean."
       }
     },
     {
-      "id": "mf-asset-digital-vega",
+      "id": "mf-asset-digital-price-vega",
       "name": "Asset-or-Nothing Digital Vega",
-      "description": "Asset digital vega: ∂_σ V_asset = -S · ϕ(d₁) · d₂ / σ. Chain rule with ∂_σ d₁ = -d₂/σ via bsd2_eq.",
+      "description": "Asset digital vega of the Black–Scholes contract value: ∂_σ V_asset = -S · ϕ(d₁) · d₂ / σ. Chain rule with ∂_σ d₁ = -d₂/σ via bsd2_eq.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem asset_digital_vega_thm (S K r : ℝ) {σ τ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) :\n    HasDerivAt (fun σ' => MathFin.bsAssetDigital K r σ' S τ)\n      (-(S * gaussianPDFReal 0 1 (MathFin.bsd1 S K r σ τ) *\n        MathFin.bsd2 S K r σ τ / σ)) σ :=\n  MathFin.hasDerivAt_bsAssetDigital_sigma S K r hσ hτ\n"
+        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem asset_digital_vega_thm {K r S σ τ : ℝ} (hS : 0 < S) (hK : 0 < K)\n    (hσ : 0 < σ) (hτ : 0 < τ) :\n    HasDerivAt (fun σ' => MathFin.bsAssetDigitalPrice K r σ' S τ)\n      (-(S * gaussianPDFReal 0 1 (MathFin.bsd1 S K r σ τ) *\n        MathFin.bsd2 S K r σ τ / σ)) σ :=\n  MathFin.hasDerivAt_bsAssetDigitalPrice_sigma hS hK hσ hτ\n"
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Asset-or-nothing vega (Hull 26.1)",
+        "reference": "Hull, 11th ed., §26.10 (digital pricing formulas)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "26.1"
+            "locator": "§26.10"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via chain rule on Φ ∘ d₁. The Lean form (σ²τ/2 − log(S/K) − rτ)/(σ²√τ) for ∂_σ d₁ equals -d₂/σ via bsd2_eq + field_simp + ring. Lives in MathFin/Models/BlackScholes/DigitalGreeks.lean. Axioms-clean."
+        "formalization_scope": "The volatility derivative of the Black–Scholes contract value at positive spot, strike, volatility and maturity. The closed form agrees with the contract value on a neighbourhood of the differentiation point. Formalized in MathFin/Models/BlackScholes/DigitalGreeks.lean."
       }
     },
     {
-      "id": "mf-cash-digital-vega",
+      "id": "mf-cash-digital-price-vega",
       "name": "Cash-or-Nothing Digital Vega",
-      "description": "Cash digital vega: ∂_σ V_cash = -e^{-rτ} · ϕ(d₂) · d₁ / σ. Chain rule with ∂_σ d₂ = -d₁/σ.",
+      "description": "Cash digital vega of the Black–Scholes contract value: ∂_σ V_cash = -e^{-rτ} · ϕ(d₂) · d₁ / σ. Chain rule with ∂_σ d₂ = -d₁/σ.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem cash_digital_vega_thm (S K : ℝ) {r σ τ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) :\n    HasDerivAt (fun σ' => MathFin.bsCashDigital K r σ' S τ)\n      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFin.bsd2 S K r σ τ) *\n        MathFin.bsd1 S K r σ τ / σ)) σ :=\n  MathFin.hasDerivAt_bsCashDigital_sigma S K hσ hτ\n"
+        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem cash_digital_vega_thm {K r S σ τ : ℝ} (hS : 0 < S) (hK : 0 < K)\n    (hσ : 0 < σ) (hτ : 0 < τ) :\n    HasDerivAt (fun σ' => MathFin.bsCashDigitalPrice K r σ' S τ)\n      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFin.bsd2 S K r σ τ) *\n        MathFin.bsd1 S K r σ τ / σ)) σ :=\n  MathFin.hasDerivAt_bsCashDigitalPrice_sigma hS hK hσ hτ\n"
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Cash-or-nothing vega (Hull 26.1)",
+        "reference": "Hull, 11th ed., §26.10 (digital pricing formulas)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "26.1"
+            "locator": "§26.10"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via chain rule on Φ ∘ d₂. The Lean form ∂_σ d₂ = ∂_σ d₁ − √τ equals -d₁/σ via bsd2_eq + the identity bsd2 + σ√τ = bsd1. Lives in MathFin/Models/BlackScholes/DigitalGreeks.lean. Axioms-clean."
+        "formalization_scope": "The volatility derivative of the Black–Scholes contract value at positive spot, strike, volatility and maturity. The closed form agrees with the contract value on a neighbourhood of the differentiation point. Formalized in MathFin/Models/BlackScholes/DigitalGreeks.lean."
       }
     },
     {
-      "id": "mf-asset-digital-theta",
+      "id": "mf-asset-digital-price-theta",
       "name": "Asset-or-Nothing Digital Theta (τ form)",
-      "description": "Asset digital theta: ∂_τ V_asset = S · ϕ(d₁) · ((r + σ²/2)τ − log(S/K))/(2στ√τ). Direct chain rule.",
+      "description": "Asset digital theta of the Black–Scholes contract value: ∂_τ V_asset = S · ϕ(d₁) · ((r + σ²/2)τ − log(S/K))/(2στ√τ). Direct chain rule.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem asset_digital_theta_thm (S K r σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :\n    HasDerivAt (fun t => MathFin.bsAssetDigital K r σ S t)\n      (S * gaussianPDFReal 0 1 (MathFin.bsd1 S K r σ τ) *\n        (((r + σ^2/2) * τ - Real.log (S/K)) / (2 * σ * τ * Real.sqrt τ))) τ :=\n  MathFin.hasDerivAt_bsAssetDigital_tau S K r σ hσ hτ\n"
+        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem asset_digital_theta_thm {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K)\n    (hσ : 0 < σ) (hτ : 0 < τ) :\n    HasDerivAt (fun t => MathFin.bsAssetDigitalPrice K r σ S t)\n      (S * gaussianPDFReal 0 1 (MathFin.bsd1 S K r σ τ) *\n        (((r + σ^2/2) * τ - Real.log (S/K)) / (2 * σ * τ * Real.sqrt τ))) τ :=\n  MathFin.hasDerivAt_bsAssetDigitalPrice_tau hS hK hσ hτ\n"
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Asset-or-nothing theta (Hull 26.1)",
+        "reference": "Hull, 11th ed., §26.10 (digital pricing formulas)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "26.1"
+            "locator": "§26.10"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via chain rule on Φ ∘ d₁ in τ. Lean's natural quotient-rule form for ∂_τ d₁ equals (r + σ²/2)/(σ√τ) − d₁/(2τ) by algebra (left to consumer). Lives in MathFin/Models/BlackScholes/DigitalGreeks.lean. Axioms-clean."
+        "formalization_scope": "The time-to-maturity derivative of the Black–Scholes contract value at positive spot, strike, volatility and maturity. The closed form agrees with the contract value on a neighbourhood of the differentiation point. Formalized in MathFin/Models/BlackScholes/DigitalGreeks.lean."
       }
     },
     {
-      "id": "mf-cash-digital-theta",
+      "id": "mf-cash-digital-price-theta",
       "name": "Cash-or-Nothing Digital Theta (τ form)",
-      "description": "Cash digital theta: ∂_τ V_cash = -r·e^{-rτ}·Φ(d₂) + e^{-rτ}·ϕ(d₂)·∂_τ d₂. Product rule on e^{-rτ}·Φ(d₂(τ)).",
+      "description": "Cash digital theta of the Black–Scholes contract value: ∂_τ V_cash = -r·e^{-rτ}·Φ(d₂) + e^{-rτ}·ϕ(d₂)·∂_τ d₂. Product rule on e^{-rτ}·Φ(d₂(τ)).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem cash_digital_theta_thm (S K r σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :\n    HasDerivAt (fun t => MathFin.bsCashDigital K r σ S t)\n      (-r * Real.exp (-(r * τ)) * MathFin.Phi (MathFin.bsd2 S K r σ τ) +\n        Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFin.bsd2 S K r σ τ) *\n          (((r + σ^2/2) * τ - Real.log (S/K)) / (2 * σ * τ * Real.sqrt τ)\n            - σ / (2 * Real.sqrt τ))) τ :=\n  MathFin.hasDerivAt_bsCashDigital_tau S K r σ hσ hτ\n"
+        "lean": "import MathFin.Models.BlackScholes.DigitalGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem cash_digital_theta_thm {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K)\n    (hσ : 0 < σ) (hτ : 0 < τ) :\n    HasDerivAt (fun t => MathFin.bsCashDigitalPrice K r σ S t)\n      (-r * Real.exp (-(r * τ)) * MathFin.Phi (MathFin.bsd2 S K r σ τ) +\n        Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFin.bsd2 S K r σ τ) *\n          (((r + σ^2/2) * τ - Real.log (S/K)) / (2 * σ * τ * Real.sqrt τ)\n            - σ / (2 * Real.sqrt τ))) τ :=\n  MathFin.hasDerivAt_bsCashDigitalPrice_tau hS hK hσ hτ\n"
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Cash-or-nothing theta (Hull 26.1)",
+        "reference": "Hull, 11th ed., §26.10 (digital pricing formulas)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "26.1"
+            "locator": "§26.10"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via product rule on e^{-rτ}·Φ(d₂(τ)). ∂_τ e^{-rτ} = -r·e^{-rτ}; ∂_τ Φ(d₂(τ)) = ϕ(d₂)·∂_τ d₂ where ∂_τ d₂ is the Lean natural form. Lives in MathFin/Models/BlackScholes/DigitalGreeks.lean. Axioms-clean."
+        "formalization_scope": "The time-to-maturity derivative of the Black–Scholes contract value at positive spot, strike, volatility and maturity. The closed form agrees with the contract value on a neighbourhood of the differentiation point. Formalized in MathFin/Models/BlackScholes/DigitalGreeks.lean."
       }
     },
     {
       "id": "mf-cash-digital-strike",
       "name": "Cash-or-Nothing Digital Strike Derivative",
       "domain": "mathematical_finance",
-      "description": "Cash digital strike derivative: ∂_K V_cash = −e^{-rτ}·ϕ(d₂)/(K σ √τ), minus the discounted lognormal density formula at K (lognormalTerminalPDF, mf-breeden-litzenberger). Chain rule on Φ(d₂(K)) with ∂_K d₂ = −1/(K σ √τ). The cash digital is minus the strike derivative of the call price (mf-bsV-K-deriv), so this is also the second strike derivative of the call (mf-bsV-KK-deriv) with the sign reversed.",
+      "description": "Cash digital strike derivative of the Black–Scholes contract value: ∂_K V_cash = −e^{-rτ}·ϕ(d₂)/(K σ √τ), minus the discounted lognormal density formula at K (lognormalTerminalPDF, mf-breeden-litzenberger). Chain rule on Φ(d₂(K)) with ∂_K d₂ = −1/(K σ √τ).",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.StrikeGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem cash_digital_strike_thm {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)\n    {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :\n    HasDerivAt (fun k => MathFin.bsCashDigital k r σ S τ)\n      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFin.bsd2 S K r σ τ) /\n        (K * σ * Real.sqrt τ))) K :=\n  MathFin.hasDerivAt_bsCashDigital_K hS hσ hK hτ\n"
+        "lean": "import MathFin.Models.BlackScholes.StrikeGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem cash_digital_strike_thm {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)\n    {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :\n    HasDerivAt (fun k => MathFin.bsCashDigitalPrice k r σ S τ)\n      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFin.bsd2 S K r σ τ) /\n        (K * σ * Real.sqrt τ))) K :=\n  MathFin.hasDerivAt_bsCashDigitalPrice_K hS hσ hK hτ\n"
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Cash-or-nothing strike sensitivity (Hull 26.1)",
+        "reference": "Hull, 11th ed., §26.10 (digital pricing formulas)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "26.1"
+            "locator": "§26.10"
           }
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Chain rule on e^{-rτ} · Φ(d₂(K)): hasDerivAt_Phi with ∂_K d₂ = −1/(K σ √τ) (hasDerivAt_bsd2_K). The second strike derivative of the call price, hasDerivAt_deriv_bsCallFormula_K, is this lemma negated. Lives in MathFin/Models/BlackScholes/StrikeGreeks.lean. Axioms-clean."
+        "formalization_scope": "The strike derivative of the Black–Scholes contract value at positive spot, strike, volatility and maturity. The closed form agrees with the contract value on a neighbourhood of the differentiation point. Formalized in MathFin/Models/BlackScholes/StrikeGreeks.lean."
       }
     },
     {
@@ -1369,11 +1369,11 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Box spread pricing (Hull Ch 12.8; Cohen 1985)",
+        "reference": "Box spread pricing (Hull 11th ed., §12.3; Cohen 1985)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "Ch 12.8"
+            "locator": "§12.3"
           },
           {
             "key": "Cohen1985"
@@ -1485,16 +1485,16 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Call price convexity in strike (butterfly spread non-negativity; Hull Ch 12.8)",
+        "reference": "Call price convexity in strike (butterfly spread non-negativity; Hull 11th ed., §12.3)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "Ch 12.8"
+            "locator": "§12.3"
           }
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof, stated for the call price itself: minus the K-derivative of the cash digital e^{-rτ}·Phi(d_2(K)) (hasDerivAt_bsCashDigital_K, mf-cash-digital-strike, chaining via Phi' = ϕ and ∂_K d_2) is transported to `deriv` of the price by hasDerivAt_deriv_of_eventually (Probability/Analysis/DerivOfDeriv.lean), since -e^{-rτ}·Phi(d_2) is ∂_K bsCallPrice on all of K > 0 (hasDerivAt_bsCallFormula_K). Lives in MathFin/Models/BlackScholes/StrikeGreeks.lean. Axioms-clean. The derivative of the canonical price follows from its equality to the closed form on the positive-parameter neighbourhood."
+        "formalization_scope": "The second strike derivative of the canonical call price at positive spot, strike, volatility and maturity. The analytic proof differentiates minus the cash digital formula, then transports the result through local equality of the call price and formula. See MathFin/Models/BlackScholes/PriceGreeks.lean."
       }
     },
     {
@@ -1593,11 +1593,11 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Put price convexity in strike (mirror of call convexity; Hull Ch 12.8)",
+        "reference": "Put price convexity in strike (mirror of call convexity; Hull 11th ed., §12.3)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "Ch 12.8"
+            "locator": "§12.3"
           }
         ],
         "difficulty": "intermediate",

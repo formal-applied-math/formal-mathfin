@@ -124,7 +124,7 @@ strike minus the spot: `K * e^{-r} − S`, since the risk-neutral expectation of
 private lemma binomialOptionPriceOnePeriod_intrinsic {u d r : ℝ} (h : BinomialNoArb u d r)
     (K S : ℝ) :
     binomialOptionPriceOnePeriod u d r (K - S * u) (K - S * d) = K * Real.exp (-r) - S := by
-  unfold binomialOptionPriceOnePeriod
+  rw [binomialOptionPriceOnePeriod_eq_formula]
   rw [show crrUpProb u d r * (K - S * u) + (1 - crrUpProb u d r) * (K - S * d)
       = K - S * (crrUpProb u d r * u + (1 - crrUpProb u d r) * d) from by ring,
     crrUpProb_mul_up_add u d r h]
@@ -207,7 +207,8 @@ theorem americanPrice_premium_supermartingale (u d r : ℝ) (g : ℝ → ℝ) (n
         (americanPrice u d r g n (S * d))
       - binomialOptionPriceOnePeriod u d r (binomialPrice u d r g n (S * u))
         (binomialPrice u d r g n (S * d)) := by
-    unfold binomialOptionPriceOnePeriod; ring
+    simp only [binomialOptionPriceOnePeriod_eq_formula]
+    ring
   rw [haff]
   have hmax := le_max_right (g S)
     (binomialOptionPriceOnePeriod u d r (americanPrice u d r g n (S * u))
@@ -229,7 +230,7 @@ theorem americanPrice_premium_up_step {u d r : ℝ} (h : BinomialNoArb u d r) (g
       (americanPrice u d r g m (S * u) - binomialPrice u d r g m (S * u)))
     ≤ americanPrice u d r g (m + 1) S - binomialPrice u d r g (m + 1) S := by
   have hstep := americanPrice_premium_supermartingale u d r g m S
-  unfold binomialOptionPriceOnePeriod at hstep
+  simp only [binomialOptionPriceOnePeriod_eq_formula] at hstep
   have hsib : 0 ≤ Real.exp (-r) * ((1 - crrUpProb u d r) *
       (americanPrice u d r g m (S * d) - binomialPrice u d r g m (S * d))) :=
     mul_nonneg (Real.exp_pos _).le
@@ -244,7 +245,7 @@ theorem americanPrice_premium_down_step {u d r : ℝ} (h : BinomialNoArb u d r) 
       (americanPrice u d r g m (S * d) - binomialPrice u d r g m (S * d)))
     ≤ americanPrice u d r g (m + 1) S - binomialPrice u d r g (m + 1) S := by
   have hstep := americanPrice_premium_supermartingale u d r g m S
-  unfold binomialOptionPriceOnePeriod at hstep
+  simp only [binomialOptionPriceOnePeriod_eq_formula] at hstep
   have hsib : 0 ≤ Real.exp (-r) * (crrUpProb u d r *
       (americanPrice u d r g m (S * u) - binomialPrice u d r g m (S * u))) :=
     mul_nonneg (Real.exp_pos _).le

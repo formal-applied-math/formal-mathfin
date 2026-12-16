@@ -56,7 +56,8 @@ theorem brownianUsualAmericanPut_normalization_log {K r q σ : ℝ}
     apply NNReal.coe_injective
     rw [Real.coe_toNNReal _ (by positivity),NNReal.coe_mul]
     simp only [a,Real.coe_toNNReal _ (by positivity : 0 ≤ σ^2/2)]
-  simpa only [canonicalPrice,htime] using tendsto_nhds_unique hleft hright
+  simpa only [canonicalPrice_eq_brownianUsualAmericanPut, htime] using
+    tendsto_nhds_unique hleft hright
 
 theorem brownianUsualAmericanPut_normalization {K r q σ S : ℝ}
     (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) (hS : 0 < S) (T : ℝ≥0) :
