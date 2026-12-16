@@ -78,8 +78,8 @@ open scoped ENNReal NNReal Topology
 
 /-- **The call transform of a law**: `callTransform ρ K = ∫ (x − K)⁺ dρ(x)`, the undiscounted
 price at strike `K` of the call on a variable with law `ρ` (the stop-loss transform of a loss).
-It is a Bochner integral, so it is `0` for a law with no finite mean; every statement that reads
-it as a price carries the integrability `Integrable id ρ` that makes it one. -/
+The Bochner integral is `0` when the call payoff is nonintegrable. A finite law with integrable
+identity has an integrable call payoff at every strike. -/
 noncomputable def callTransform (ρ : Measure ℝ) (K : ℝ) : ℝ :=
   ∫ x, max (x - K) 0 ∂ρ
 
@@ -114,17 +114,22 @@ variable {ρ : Measure ℝ}
 theorem callTransform_nonneg (K : ℝ) : 0 ≤ callTransform ρ K :=
   integral_nonneg fun _ ↦ le_max_right _ _
 
-/-- **The call is worth something exactly when the law charges the half-line above the
-strike**. -/
-theorem callTransform_pos_iff [IsFiniteMeasure ρ] (hρ : Integrable id ρ) (K : ℝ) :
+private theorem callTransform_pos_iff_of_payoff_integrable (K : ℝ)
+    (h : Integrable (fun x ↦ max (x - K) 0) ρ) :
     0 < callTransform ρ K ↔ ρ (Ioi K) ≠ 0 := by
   simp only [callTransform]
   rw [integral_pos_iff_support_of_nonneg (f := fun x ↦ max (x - K) 0)
-    (fun x ↦ le_max_right _ _) ((hρ.sub (integrable_const K)).pos_part), pos_iff_ne_zero]
+    (fun x ↦ le_max_right _ _) h, pos_iff_ne_zero]
   have hs : Function.support (fun x : ℝ ↦ max (x - K) 0) = Ioi K := by
     ext x
     simp [Function.mem_support]
   rw [hs]
+
+/-- A call under a finite law with integrable identity has positive value exactly when the
+law gives positive mass to prices above the strike. -/
+theorem callTransform_pos_iff [IsFiniteMeasure ρ] (hρ : Integrable id ρ) (K : ℝ) :
+    0 < callTransform ρ K ↔ ρ (Ioi K) ≠ 0 :=
+  callTransform_pos_iff_of_payoff_integrable K ((hρ.sub (integrable_const K)).pos_part)
 
 /-- **The call transform is nonincreasing in the strike**: higher strikes are worth less. -/
 theorem antitone_callTransform [IsFiniteMeasure ρ] (hρ : Integrable id ρ) :
@@ -359,23 +364,28 @@ private theorem integral_call_eq_callTransform_map (hXm : AEMeasurable X μ) :
 
 variable [IsFiniteMeasure μ]
 
-/-- **The call is worth something exactly when `X` exceeds the strike with positive
-probability**, at the law `μ.map X` of `X` (`callTransform_pos_iff`). -/
-theorem integral_call_pos_iff (hXm : AEMeasurable X μ) (hX : Integrable X μ) :
+omit [IsFiniteMeasure μ] in
+/-- An integrable call payoff has positive mean exactly when the underlying exceeds the strike
+on a set of positive measure. Use the law of the nonnegative payoff at strike zero. -/
+theorem integral_call_pos_iff (h : Integrable (fun ω ↦ max (X ω - K) 0) μ) :
     0 < ∫ ω, max (X ω - K) 0 ∂μ ↔ μ {ω | K < X ω} ≠ 0 := by
-  have hset : μ.map X (Ioi K) = μ {ω | K < X ω} := by
-    rw [Measure.map_apply_of_aemeasurable hXm (measurableSet_Ioi : MeasurableSet (Ioi K))]
-    rfl
-  have hid := (integrable_map_measure measurable_id.aestronglyMeasurable hXm).mpr hX
-  rw [← callTransform_map hXm K, callTransform_pos_iff hid K]
-  exact iff_of_eq (congrArg (· ≠ 0) hset)
+  let Y := fun ω ↦ max (X ω - K) 0
+  have hY : AEMeasurable Y μ := h.aemeasurable
+  have hYint : Integrable id (μ.map Y) :=
+    (integrable_map_measure measurable_id.aestronglyMeasurable hY).mpr h
+  have hpos : Integrable (fun y ↦ max (y - 0) 0) (μ.map Y) := by
+    simpa only [sub_zero, id_eq] using hYint.pos_part
+  have he := callTransform_pos_iff_of_payoff_integrable 0 hpos
+  rw [callTransform_map hY, Measure.map_apply_of_aemeasurable hY measurableSet_Ioi] at he
+  simpa [Y, max_assoc, Set.preimage, lt_max_iff] using he
 
+omit [IsFiniteMeasure μ] in
 /-- **The positive part has a positive mean exactly when `X` is positive with positive
 probability**: the call struck at `0` (`integral_call_pos_iff`). -/
-theorem integral_max_zero_pos_iff (hXm : AEMeasurable X μ) (hX : Integrable X μ) :
+theorem integral_max_zero_pos_iff (h : Integrable (fun ω ↦ max (X ω) 0) μ) :
     0 < ∫ ω, max (X ω) 0 ∂μ ↔ μ {ω | 0 < X ω} ≠ 0 := by
-  simpa only [sub_zero] using integral_call_pos_iff (μ := μ) (X := X) (K := 0) hXm
-    (by simpa only [sub_zero] using hX)
+  simpa only [sub_zero] using integral_call_pos_iff (μ := μ) (X := X) (K := 0)
+    (by simpa only [sub_zero] using h)
 
 omit [IsFiniteMeasure μ] in
 /-- **The put is worth something exactly when `X` falls below the strike with positive

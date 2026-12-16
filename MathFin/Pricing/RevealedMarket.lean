@@ -723,11 +723,9 @@ theorem price_europeanCall_revealed_prod_pos {Ω' : Type*} [MeasurableSpace Ω']
     rw [Measure.prod_prod]
     exact mul_ne_zero hK ht
   rw [price_europeanCall_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩]
-  refine mul_pos (Real.exp_pos _) ((integral_call_pos_iff
-    ((revealed (μ.prod ν) (D := fun ω ↦ X ω.1) (θ := fun ω ↦ g ω.2) (hX.comp measurable_fst)
-      (hg.comp measurable_snd) (∫ x, X x ∂μ) r).measurable_asset () t).aemeasurable
+  refine mul_pos (Real.exp_pos _) ((integral_call_pos_iff (integrable_call
     ((isPricingMeasure_revealed_prod μ ν hX hint hg r t).integrable_asset_of_numeraire_exp
-      ⟨fun _ _ ↦ rfl⟩)).2
+      ⟨fun _ _ ↦ rfl⟩) K)).2
     (measure_pos_of_superset (fun ω hω ↦ ?_) hpos).ne')
   rw [Set.mem_ofPred_eq, asset_revealed_of_le (ω := ω) hω.2]
   exact hω.1
@@ -780,7 +778,7 @@ theorem exists_isStockPriceModel_map_asset_eq (ρ : Measure ℝ) [IsProbabilityM
   have hx₀ : 0 < ∫ x, Real.exp (-(r * T)) * max x 0 ∂ρ := by
     rw [integral_const_mul]
     exact mul_pos (Real.exp_pos _)
-      ((integral_max_zero_pos_iff measurable_id.aemeasurable hint).2 (hsupp 0))
+      ((integral_max_zero_pos_iff hint.pos_part).2 (hsupp 0))
   ⟨_, _, _,
     ⟨⟨fun _ _ ↦ rfl⟩,
       isPricingMeasure_revealed_prod ρ volume[|Set.Ioc 0 (T : ℝ)] hXm hXint hgm r,

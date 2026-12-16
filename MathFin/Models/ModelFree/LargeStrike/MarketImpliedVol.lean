@@ -160,7 +160,7 @@ theorem IsPricingMeasure.existsUnique_impliedVol (hQ : M.IsPricingMeasure T Q)
     ((integrable_const K).sub hint).pos_part
   -- the call and the put are worth something
   have hC0 : 0 < ∫ ω, max (M.asset () T ω - K) 0 ∂Q :=
-    (integral_call_pos_iff (M.measurable_asset () T).aemeasurable hint).2 hhi
+    (integral_call_pos_iff (integrable_call hint K)).2 hhi
   have hP0 : 0 < ∫ ω, max (K - M.asset () T ω) 0 ∂Q := (integral_put_pos_iff hput).2 hlo
   -- put–call parity for the payoffs
   have hpar : ∫ ω, max (M.asset () T ω - K) 0 ∂Q - ∫ ω, max (K - M.asset () T ω) 0 ∂Q
