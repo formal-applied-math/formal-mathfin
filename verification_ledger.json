@@ -1573,10 +1573,10 @@
     },
     "mf-bs-call-strictly-convex-in-spot": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.3,
-      "input_hash": "7880f678e6d651f75a0bc34fc082686b0f6faee5302e4fb558bedbcd051a4abb",
-      "verified_at_commit": "dc93cbae"
+      "date": "2026-12-16",
+      "elapsed_s": 3.5,
+      "input_hash": "72f1f86ea254a967e5a5b26f520753cad75ca898cfac046edc9d318f952147bb",
+      "verified_at_commit": "752a8c0"
     },
     "mf-bs-call-tends-to-spot-high-vol": {
       "benchmark_file": "volatility_smile.json",
@@ -1811,10 +1811,10 @@
     },
     "mf-bs-spot-derivative-ladder": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "49963381640184d7c1c1ce755f141739b952801a3bd4467e0a8d3904d80ee597",
-      "verified_at_commit": "f53dffe"
+      "date": "2026-12-16",
+      "elapsed_s": 2.7,
+      "input_hash": "2e0bde1eb3ef15bb0a60d471b72988b198ff0e7978c662bee5de607bff10d1fc",
+      "verified_at_commit": "752a8c0"
     },
     "mf-bs-vanna": {
       "benchmark_file": "black_scholes.json",
@@ -5262,10 +5262,10 @@
     },
     "mf-mc-greeks-euler-step": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.9,
-      "input_hash": "b29009322006b2350bb2b1a77e267264c30d09d4ee1bf71f4066e70931fff60f",
-      "verified_at_commit": "f53dffe"
+      "date": "2026-12-16",
+      "elapsed_s": 2.7,
+      "input_hash": "2d2ef0578e3d97f8aa8016626708ef34781dc3b84aef7ccc3a4aeca52e1242a6",
+      "verified_at_commit": "752a8c0"
     },
     "mf-mc-variance-reduction": {
       "benchmark_file": "black_scholes.json",
