@@ -65,7 +65,8 @@ formulas
 * `differentiableAt_sabrImpliedVol_F` — the smile `f ↦ σ_B(K, f)` is differentiable in
   the forward at `S ≠ K` (`0 < K, 0 < S, |ρ| < 1`); at `S = K` its `z / x(z)` factor is
   not even continuous. `differentiableAt_sabrImpliedVol_alpha` — differentiable in `α`
-  (`α ≠ 0`). These are the differentiability facts the fixed-strike chain rule
+  (`0 < K`, `0 < f`, `f ≠ K`, `|ρ| < 1`, `α ≠ 0`). These are the differentiability facts the
+  fixed-strike chain rule
   (`ModelFree/SABRChainRuleGreeks.lean`) consumes.
 * `hasDerivAt_log_sabrBackbone` — `d/df log (α / f^(1-β)) = (β - 1) / f` (`f, α > 0`).
 * `hasDerivAt_log_sabrBackbone_exp` — the backbone law in log-log form:
