@@ -32,7 +32,8 @@ belongs to that application, not to the general result.
 ## Main results
 
 * `leveredEquityCashFlow_eq_netRepayment`: net principal repayment in the equity cash flow.
-* `flowToEquity_valuation`, `totalCashFlow_valuation`, `wacc_valuation`: Theorems 2.8, 2.9, 2.11.
+* `valuation_under_subjective_measure` gives Theorems 2.8, 2.9 and 2.11 by choosing
+  the payoff and value processes for FTE, TCF or WACC.
 * `tcf_textbookFormula`, `wacc_textbookFormula`: Theorems 2.10 and 2.12.
 * `tcf_eq_wacc_add_taxDebt`: equation (2.29).
 * `debtRatio_of_distinct_rates`: recovery of a weight requires distinct component rates.
@@ -92,41 +93,6 @@ after-tax cash flow but the levered firm's market value. -/
 noncomputable def waccCostOfCapital (P : Measure Ω) (F : Filtration ℕ m)
     (τ : ℝ → ℝ) (Bu Xu Vl : ℕ → Ω → ℝ) (t : ℕ) : Ω → ℝ :=
   costOfCapital P F (firmCashFlowAfterTax τ Bu Xu) Vl t
-
-section Valuation
-
-variable {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℕ m}
-  {τ : ℝ → ℝ} {Bu Bl Xu Xl D E Vl : ℕ → Ω → ℝ} {r k : ℕ → ℝ} {T t : ℕ}
-
-/-- Theorem 2.8 (FTE Theorem). Only the equity conditional expected return
-is required to equal a deterministic date-dependent rate; the equity value
-after the last payment is zero. -/
-theorem flowToEquity_valuation
-    (h : ValuationInputs P F (leveredEquityCashFlow τ Bl Xl D r) E k T)
-    (hterminal : E T =ᵐ[P] 0) (ht : t ≤ T) :
-    E t =ᵐ[P] fun ω => ∑ s ∈ Finset.Ioc t T,
-      (P[leveredEquityCashFlow τ Bl Xl D r s | F t]) ω / discountDenom k t s :=
-  valuation_under_subjective_measure h hterminal ht
-
-/-- Theorem 2.9 (TCF Theorem). Only the type 1 weighted average cost
-of capital is required to equal a deterministic date-dependent rate. -/
-theorem totalCashFlow_valuation
-    (h : ValuationInputs P F (firmCashFlowAfterTax τ Bl Xl) Vl k T)
-    (hterminal : Vl T =ᵐ[P] 0) (ht : t ≤ T) :
-    Vl t =ᵐ[P] fun ω => ∑ s ∈ Finset.Ioc t T,
-      (P[firmCashFlowAfterTax τ Bl Xl s | F t]) ω / discountDenom k t s :=
-  valuation_under_subjective_measure h hterminal ht
-
-/-- Theorem 2.11 (WACC Theorem). Only the type 2 weighted average cost of capital
-is required to equal a deterministic date-dependent rate. -/
-theorem wacc_valuation
-    (h : ValuationInputs P F (firmCashFlowAfterTax τ Bu Xu) Vl k T)
-    (hterminal : Vl T =ᵐ[P] 0) (ht : t ≤ T) :
-    Vl t =ᵐ[P] fun ω => ∑ s ∈ Finset.Ioc t T,
-      (P[firmCashFlowAfterTax τ Bu Xu s | F t]) ω / discountDenom k t s :=
-  valuation_under_subjective_measure h hterminal ht
-
-end Valuation
 
 section Textbook
 
@@ -371,9 +337,9 @@ theorem valuationMethods_agree {kE kTCF kWACC : ℕ → ℝ}
       (P[firmCashFlowAfterTax τ Bl Xl s | F t]) ω / discountDenom kTCF t s) =ᵐ[P] fun ω =>
       ∑ s ∈ Finset.Ioc t T,
         (P[firmCashFlowAfterTax τ Bu Xu s | F t]) ω / discountDenom kWACC t s) := by
-  have he := flowToEquity_valuation hE hEterminal ht.le
-  have hc := totalCashFlow_valuation hTCF hVterminal ht.le
-  have hw := wacc_valuation hWACC hVterminal ht.le
+  have he := valuation_under_subjective_measure hE hEterminal ht.le
+  have hc := valuation_under_subjective_measure hTCF hVterminal ht.le
+  have hw := valuation_under_subjective_measure hWACC hVterminal ht.le
   constructor
   · filter_upwards [he, hc, hratio, hTCF.value_ne_zero t ht] with ω heω hcω hl hv
     have hcapitalω := congrFun hcapital ω

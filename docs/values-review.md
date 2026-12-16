@@ -148,6 +148,8 @@ debt-policy limit in the perpetual result separately from firm transversality.
    [done: thm:dcf-risk-free-debt-interest and thm:dcf-miles-ezzell]
 3. Apply the existing risk-neutral transversality predicate to debt and use the
    interval-product identity for discount normalization. [done: TaxShield.lean]
+4. Use the shared finite iteration directly for the three cash-flow and value pairs.
+   [done: TaxedValuation.lean]
 
 ## 2026-12-14 — corpus 1148, modules 1312 — American put hypertranscendence integration
 
