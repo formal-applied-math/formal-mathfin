@@ -33,8 +33,8 @@ The payoff at expiry and the discounted forward payoff at zero volatility follow
 from the contract. `bsPutPrice` is the corresponding canonical value for the put.
 
 The entry `mf-bs-call-arbitrage-free-price` joins the market price, terminal
-superreplication cost and terminal delta hedge. The pricing measures in the theorem
-have square-integrable densities relative to the Girsanov measure. Its stock holding
+superreplication cost and terminal delta hedge. The market value holds under every pricing
+measure on the stated Brownian filtration. The stock holding
 class is square-integrable for the discounted stock's bracket measure. The Itô price
 and discounted market asset agree almost surely at each date up to maturity. In this
 holding class the canonical price funds the unique terminal replicating holding, which
@@ -464,6 +464,142 @@ scope was not rechecked against the book in this session, so a reader who finds 
 theorem wider than the entry's statement should reopen #48. The Heston modules moved to the
 family; their statements did not change.
 
+### The second fundamental theorem on general probability spaces (2026-12-16)
+
+Four `full` entries in `benchmarks/no_arbitrage.json` extend the finite-state theorem.
+The blueprint nodes are `thm:second-ftap-converse` and `thm:grid-replication`.
+
+| Entry | Statement |
+|---|---|
+| `mf-second-ftap-general` | Over finitely many dates with adapted prices in a finite-dimensional real inner product space, no arbitrage and completeness hold exactly when the equivalent martingale measures induce a unique law on terminal information. |
+| `mf-complete-market-support` | If those measures induce a unique law on a σ-algebra containing terminal information, the law of each observation measurable there has at most `(d + 1) ^ T` support points in a Hausdorff space with measurable open sets. |
+| `mf-market-second-ftap` | The criterion applies to the deflated asset vector of `Market.onGrid`, comparing pricing measures on the events observable at the last grid date. |
+| `mf-replicate-terminal-claim-grid` | For a market with finite reference measure, finitely many assets and a complete finite grid, a pricing measure through the last date gives an integrable discounted payoff and a bounded predictable hedge at `Market.price` for every measurable payoff of the terminal asset vector. |
+
+`Pricing/FTAP/MartingaleRepresentation.lean` uses bounded perturbations of a martingale
+measure and reconstructs the observable claims one date at a time. Counting the spanning
+family bounds the support of each observable law, even when the sample space is infinite.
+In particular the proof of replication needs no payoff bound. The price process need not
+be integrable under the reference probability. The trading strategies are bounded through
+maturity, as in `IsCompleteMarket`.
+
+`Pricing/FTAP/GridCompleteness.lean` extends the terminal restriction of a pricing measure
+to a globally equivalent law for the discrete theorem, then transfers the value back.
+No uniqueness is claimed beyond the last grid date. These statements concern a fixed
+finite trading grid.
+
+### Continuous-path pricing, completeness and hedging (2026-12-16)
+
+Nineteen `full` entries in `benchmarks/no_arbitrage.json` use the [continuous trading
+class](ftap.md#continuous-trading) in `Pricing/FTAP/Continuous`. Start from localized
+simple gains. A cover uses a common lower bound and Cauchy conditions both uniformly
+in time in probability and under predictable grid transforms with positions bounded
+by one. Bounded replication imposes a uniform two-sided bound and almost sure uniform
+convergence to paths attaining the target at maturity. NFLVR means that the norm closure
+in `L∞` of the claims covered at zero cost meets the positive cone only at zero.
+
+The reference measure is a probability unless stated otherwise. In the first twelve
+entries prices are real-valued coordinates, adapted and continuous on a densely ordered,
+second-countable time interval. The interval is compact except that the extremality
+criterion needs no last date.
+
+| Entry | Statement |
+|---|---|
+| `mf-continuous-nflvr` | NFLVR for localized gains is equivalent to the existence of an equivalent local martingale law. |
+| `mf-continuous-second-ftap` | The laws induce exactly one law on a chosen sub-σ-algebra precisely under NFLVR and bounded replication of every bounded claim measurable there. |
+| `mf-extreme-local-martingale-law` | An equivalent local martingale law `Q` is extreme exactly when cash and elementary gains on the exit-stopped prices span a dense subspace of `L¹(Q)`. |
+| `mf-extreme-law-uniqueness` | The set of equivalent local martingale laws has an extreme point exactly when it is a singleton. |
+| `mf-replication-bounded-changes` | A bounded claim is exactly replicable at its expectation under one such law `Q` precisely when every such law dominated by twice `Q` gives the same value. |
+| `mf-continuous-superhedging-minimum` | Under NFLVR the least capital covering a bounded claim exists and equals its supremum valuation over the local martingale laws. |
+| `mf-superhedging-integrable` | Under NFLVR a measurable claim bounded below has a finite superhedge exactly when it is integrable under every equivalent local martingale law. Its least cost is then the supremum of the expectations. |
+| `mf-admissible-hedge-maximal-price` | When a law attains that supremum a single admissible gain replicates the claim net of the price and is a martingale under every maximizing law. |
+| `mf-admissible-replication-bounded-changes` | Let a measurable claim bounded below be integrable under an equivalent local martingale law `Q`. Agreement under all such laws dominated by twice `Q` is equivalent to exact replication at the `Q` value by an admissible gain that is a `Q`-martingale. |
+| `mf-lower-bounded-price-interval` | Under NFLVR, if a measurable claim bounded below is integrable under every such law and two prices differ, the price interval excludes its lower bound. The upper bound is attained exactly when the claim belongs to the closed trading span in `L¹(Q)` for some such law `Q`. |
+| `mf-continuous-price-interval` | Under NFLVR the valuations of a bounded claim without bounded replication at any capital fill the open interval between their infimum and supremum. |
+| `mf-continuous-countable-paths` | If each price has only countably many possible paths up to a null set, NFLVR holds exactly when each stays at its own initial value almost surely. |
+
+The next three entries use a `Market` with continuous deflated assets on `[0,T]`, each
+almost surely bounded throughout the interval by a deterministic constant. A pricing
+measure is equivalent on the terminal information and makes each stopped deflated price
+a true martingale.
+
+| Entry | Statement |
+|---|---|
+| `mf-market-continuous-ftap` | NFLVR for localized gains holds exactly when the market has a pricing measure through `T`. |
+| `mf-market-static-calibration` | One pricing measure realizes every static quote on bounded terminally measurable discounted cashflows exactly when the Fatou closure test passes for finite static portfolios and terminal trading gains. |
+| `mf-market-superhedging-cashflows` | Under NFLVR the supremum of `Market.price` over pricing measures is the least capital covering the bounded terminally measurable aggregate of discounted payments. |
+
+The following four results need continuous deflated prices and allow unbounded assets.
+
+| Entry | Statement |
+|---|---|
+| `mf-market-continuous-second-ftap` | A unique pricing law on terminal events is equivalent to the existence of a pricing measure and bounded replication of every bounded terminal claim. |
+| `mf-market-replicate-contract` | A unique terminal pricing law gives bounded replication at `Market.price` of a bounded discounted sum of payments from a fixed-dated contract observed and paid by `T`. |
+| `mf-market-price-process` | For a finite reference measure, bounded replication of that contract aggregate yields a common adapted process starting at the replication cost and almost surely continuous under the reference measure. Under each pricing measure it is a martingale and equals deflated `priceAt` almost surely at each fixed date. |
+| `mf-continuous-grid-completeness` | With finitely many assets and a pricing measure, a finite trading grid is complete exactly when every event observable at its last date has probability zero or one. Each date retains the original market's information. |
+
+The continuous second theorem addresses [#181](https://github.com/formal-applied-math/formal-mathfin/issues/181)
+for the stated notion of bounded replication. Identifying admissible
+limits with general stochastic integrals and treating jumps in the first theorem remain
+open in [#503](https://github.com/formal-applied-math/formal-mathfin/issues/503) and
+[#505](https://github.com/formal-applied-math/formal-mathfin/issues/505).
+
+### Price portfolios in a Brownian filtration (2026-12-16)
+
+Eight `full` entries in `benchmarks/no_arbitrage.json` use the natural filtration of
+one continuous Brownian motion. For the portfolio results, the traded prices are true
+martingales whose terminal increments are Brownian integrals of the specified
+volatilities. A holding lies in the `L²` space of its price's bracket measure. The
+terminal gains sum unconditionally in `L²`, including for infinite families. These
+statements impose no common pathwise loss bound. The equivalent common martingale laws
+are equivalent on the ambient σ-algebra and make each price stopped at maturity a
+martingale. Uniqueness compares their restrictions to the information at maturity.
+
+| Entry | Statement |
+|---|---|
+| `mf-brownian-stock-pricing-law` | For an adapted version of a stock given by a constant plus a Brownian integral, with volatility nonzero almost everywhere, an absolutely continuous probability makes the stopped stock a martingale exactly when it prices every terminal Brownian integral at zero. Such laws agree on terminal events. |
+| `mf-brownian-second-ftap` | Uniqueness of the equivalent common martingale law on terminal events is equivalent both to replication of every centered square-integrable terminal claim and to coverage almost everywhere by a countable subfamily of volatilities. |
+| `mf-brownian-unhedgeable-claim` | If coverage fails, a bounded centered terminal claim cannot be hedged at any initial price. Two equivalent common martingale laws with midpoint the reference probability give it values of opposite signs. |
+| `mf-brownian-nonzero-volatility` | For one price, volatility nonzero almost everywhere characterizes uniqueness of the terminal law and replication with a unique holding. |
+| `mf-brownian-variance-optimal-hedge` | For each square-integrable terminal claim the optimal capital is the mean. The optimal gain is unique in `L²`. The squared norm of the residual kernel is the minimum expected squared error. |
+| `mf-brownian-claim-replication` | A square-integrable terminal claim is replicable at a given price exactly when every equivalent common martingale law dominated by twice the reference law values it at that price. |
+| `mf-brownian-price-sensitivity` | The minimum root-mean-square hedging error is the least nonnegative factor bounding the absolute change of price by the `L²` distance of the density from one. Equivalent common martingale laws dominated by twice the reference probability suffice. |
+| `mf-brownian-claim-disagreement` | When the centered payoff cannot be hedged, two such laws with midpoint the reference law put the specified claim strictly on opposite sides of its mean. |
+
+[BrownianHedge](../MathFin/Pricing/FTAP/Continuous/BrownianHedge.lean) uses the same
+`IsVarianceOptimal` as the finite-state theory. The optimal gain can have several
+representations. A zero product between the residual kernel and each volatility is
+an almost everywhere statement for each asset separately.
+
+### The pricing law in Black–Scholes and Bachelier (2026-12-16)
+
+Six `full` entries in `benchmarks/black_scholes.json` use the natural filtration of
+a Brownian motion with continuous paths. The stock in Black–Scholes has positive
+initial value and positive volatility. Both models have constant coefficients.
+The closed formulas below use positive strike and maturity. For positive maturity and
+any strike, `Completeness.lean` also identifies the contract prices with `bsCallPrice`
+and `bsPutPrice`.
+
+| Entry | Statement |
+|---|---|
+| `mf-black-scholes-pricing-measure-unique` | Every pricing measure agrees on terminal events with the Girsanov law at any horizon at least as late as maturity. |
+| `mf-black-scholes-prices-every-measure` | Every pricing measure gives the call and put values `bsCallFormula` and `bsPutFormula`. |
+| `mf-black-scholes-completeness-and-grids` | Continuous trading replicates every bounded deflated terminal claim at its expectation under any pricing measure. Every finite trading grid ending at positive time is incomplete with the original information. |
+| `mf-black-scholes-price-process` | At each fixed pre-expiry date, `Market.priceAt` of the call and put agrees almost surely with the formula at the current spot and remaining maturity under any pricing measure. |
+| `mf-black-scholes-admissible-call-hedge` | The call price plus an admissible gain tracks the discounted call formula simultaneously at all dates before expiry and delivers the discounted payoff, outside one physical null event. It is a martingale under every pricing measure. |
+| `mf-bachelier-pricing-measure-unique` | In Bachelier with positive volatility, zero drift and unit numéraire, every pricing measure agrees with the reference law on terminal events and gives the Bachelier call price. |
+
+The argument for [#607](https://github.com/formal-applied-math/formal-mathfin/issues/607)
+uses the existing results about square-integrable densities. The bounded-change theorem
+reduces the comparison to pricing measures dominated by twice one globally equivalent
+pricing measure. The terminal conclusion then applies to every pricing measure, with
+no density hypothesis. The older entries with `-l2` in their identifiers still state
+the intermediate results.
+
+The call hedge is a limit of trades with a common loss bound. The identification of
+a stock holding with delta in `BlackScholesStockDelta` concerns the separate Itô
+representation. See [the trading and information conventions](ftap.md).
+
 ### Dalang–Morton–Willinger for several assets (2026-12-10)
 
 One `full` entry, `mf-dmw-several-assets` (benchmarks/no_arbitrage.json; it replaces the
@@ -481,8 +617,8 @@ measurable cluster point (`MeasurableCluster.lean`, `TikhonovPotential.lean`,
 `ConditionalFibre.lean`). The hypothesis `ConditionalOnePeriodFTAP` is gone.
 The one-asset theorem is the case `F = ℝ` of `noArbitrage_iff_exists_isEMM`.
 
-Not proved: continuous time (Delbaen–Schachermayer), and a normalised conditional density, which
-can fail to exist.
+The discrete result does not require a normalised conditional density, which can fail to
+exist. The continuous-path theorem above uses a different trading class.
 
 ### Risk measures and expected utility: expectile, entropic, risk aversion, dominance (2026-12-10)
 
@@ -2633,8 +2769,8 @@ split by area. What each bridge proves, by area:
   (`mf-ftap-discrete-one-period`); a sampled continuous-time EMM is a discrete one
   (`mf-continuous-emm-sampled`, one direction). `EMMSet` is now `martingaleProbVectors` (it never
   required equivalence); the law of one price and a positive super-replication lower bound
-  (`mf-replication-martingale-price`, `mf-superhedging-bounded-below`; the duality equality stays
-  open). Triangular no-arbitrage is derived from the multi-state FTAP
+  (`mf-replication-martingale-price`, `mf-superhedging-bounded-below`). Finite-state duality is
+  proved in `Risk/Superhedging`. Triangular no-arbitrage is derived from the multi-state FTAP
   (`mf-triangle-arbitrage-ftap`; frictionless trades, positive rates). A finite arbitrage-free
   smile (increasing strikes, non-increasing prices, non-decreasing secant slopes) admits a
   piecewise-linear interpolant that is itself convex and non-increasing on the whole quoted
@@ -4607,7 +4743,8 @@ tagged).
 > (`measure_eq_of_pricesGainsAtZero`) is uniqueness of the pricing measure on the Brownian
 > filtration, for measures that price the traded gains at zero.
 >
-> **Scope of the uniqueness result, stated plainly.** `gir-pricing-measure-unique` is **not** the
+> **Scope of the Brownian uniqueness result.** See [the trading-limit converse](ftap.md)
+> for continuous prices. The earlier `gir-pricing-measure-unique` is **not** the
 > unconditional second FTAP, and it does **not** follow from `IsEMM` alone. The textbook argument
 > needs the replicating wealth to be a stochastic integral against the price `S`, hence a martingale
 > under every EMM; the wealth process martingale representation builds is an integral against `B`,
@@ -4856,7 +4993,8 @@ tagged).
 > monotone schedule is a discrete `Q`-martingale). **Honest scope:** meaning-1 (simple strategies).
 > The physical-measure Girsanov EMM `Q ≠ P` is intrinsically bounded-horizon (`Q = withDensity Z_T`
 > is a martingale measure only on `[0,T]`), so a horizon-aware EMM is tracked as follow-up; general
-> admissible strategies / NFLVR / the converse (Delbaen–Schachermayer) are the deferred meaning-2.
+> admissible strategies and NFLVR were deferred in that round. See [the continuous-path
+> theorem](ftap.md#continuous-trading) for the later result and its scope.
 >
 > **Prior (2026-07-11, survival-model foundation):** corpus **326**,
 > **294 full + 18 wrappers = 312/326 delivery-ready**, 14 reduced cores, 0 placeholders. Two new
@@ -5107,9 +5245,9 @@ tagged).
 > — worst-case loss = sup over the whole probability simplex); and `mf-superhedging-emm-bound`
 > (`Pricing/SuperhedgingDuality.emm_le_superReplication`, every equivalent martingale measure
 > prices a claim ≤ its super-replication cost). This realizes the architecture doc's #1 seam (I↔IV;
-> see `mathematical-architecture.md`). **Open:** the superhedging strong-duality *equality*
-> (`superhedge = sup_{EMM}`), blocked on a finite-dimensional Farkas / polyhedral-cone closedness
-> absent from Mathlib at this pin; the Gaussian CVaR robust form.
+> see `mathematical-architecture.md`). At that pin, strong duality and the Gaussian CVaR
+> robust form were open. See `Risk/Superhedging` and [the continuous-path theorem](ftap.md)
+> for the later superhedging results.
 
 > **Prior round (2026-06-29, Summit C in Degenne's `IsLocalMartingale` typeclass — the wrapper
 > completed):** corpus **302**, **267 full + 18 wrappers = 285/302 delivery-ready**, 17 reduced
@@ -5926,9 +6064,9 @@ every gain. The Hilbert-space step is Mathlib's `Submodule.starProjection` in `L
 map `toL2`); `isMin_integral_sq_iff` is the normal equations on functions, and
 `integral_eq_zero_of_mem_gainsSubspace` (gains have `Q`-mean zero) makes the constants orthogonal to
 the gains. `integral_sq_residual_eq` gives the error `Var_Q(X) - 𝔼_Q[g²]`. Blueprint:
-`thm:variance-optimal-hedging` tagged. Not here: one scalar asset only, `Q` as the `L²` measure (not
-the physical measure), the hedge unique as a function on `Ω` and not as a strategy, and no
-continuous-time or incomplete-information version.
+`thm:variance-optimal-hedging`. This result uses one scalar asset and `Q` as the `L²` measure.
+Uniqueness concerns the gain as a function on `Ω`. See [Brownian price portfolios](ftap.md#brownian-price-portfolios)
+for the continuous-time result. Hedging under incomplete information is outside both statements.
 
 ### Default-time correlation, joint migration, exponential moments (2026-12-10)
 

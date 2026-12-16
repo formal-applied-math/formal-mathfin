@@ -78,29 +78,57 @@ also = [
 
 [[landmark]]
 decl = "MathFin.ftap_discrete"
-title = "Fundamental theorem of asset pricing"
-summary = """A discrete-time, finite-horizon market with one discounted risky asset has no \
-arbitrage if and only if it has an equivalent martingale measure, on a finite probability space \
-of full support (Harrison–Pliska) and on any probability space (Dalang–Morton–Willinger, \
-MathFin.noArbitrage_iff_exists_isEMM, with several assets); the one-period theorem holds on any \
-probability space with finitely many assets."""
-scope = """The multi-period theorem is proved for any finite number of assets, on any probability \
-space, with no integrability assumption (MathFin.noArbitrage_iff_exists_isEMM): multi-period no \
-arbitrage is equivalent to conditional one-period no arbitrage (noArbitrage_iff_noArbitrageLocal), \
-conditional one-period no arbitrage yields an unnormalised one-period density by a measurable \
-selection (exists_isOnePeriodDensity), and the densities paste backward to an equivalent \
-martingale measure (exists_isEMM_of_onePeriodDensities); the density of the measure is not \
-claimed to be bounded. In continuous time \
-only the easy direction is proved: an equivalent martingale measure precludes arbitrage by simple \
-strategies. The second theorem (completeness iff a unique measure) is proved in both directions \
-only for one risky asset on a finite space of full support; in the Brownian market only \
-completeness implies uniqueness."""
+title = "First fundamental theorem of asset pricing"
+summary = """A market with one discounted risky asset and finitely many trading dates \
+on a finite probability space of full support admits no arbitrage exactly when an \
+equivalent martingale measure exists."""
+scope = """The Dalang–Morton–Willinger theorem below extends this to finitely many assets \
+on an arbitrary probability space without assuming integrability of the original prices. \
+For continuous paths, no free lunch with vanishing risk is equivalent to existence of an \
+equivalent local martingale law for the stated trading limits. The case with jumps remains open."""
 also = [
   "MathFin.OnePeriodVector.ftap_one_period_vector",
   "MathFin.ftap_two",
   "MathFin.noArbitrage_iff_noArbitrageLocal",
   "MathFin.exists_isEMM_of_onePeriodDensities",
   "MathFin.noArbitrage_iff_exists_isEMM",
+  "ProbabilityTheory.exists_equivalent_local_martingale_iff_noFreeLunchVanishingRisk",
+]
+
+[[landmark]]
+decl = "MathFin.noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM"
+title = "Second fundamental theorem of asset pricing"
+summary = """For finitely many trading dates and assets on an arbitrary probability space, \
+no arbitrage and completeness together are equivalent to the existence of exactly one \
+terminal law induced by an equivalent martingale measure."""
+scope = """Replication uses bounded predictable holdings. Laws are compared on events known \
+at maturity. For continuous paths under no free lunch with vanishing risk, uniqueness on \
+terminal information is equivalent to bounded replication of every bounded terminal claim. \
+This uses limits of localized gains. Identifying those limits with general semimartingale \
+integrals remains open."""
+also = [
+  "MathFin.encard_support_map_le_of_existsUnique_isEMM",
+  "MathFin.exists_replicatingStrategy_of_existsUnique_isEMM",
+  "ProbabilityTheory.existsUnique_trim_localMartingaleLaw_iff_boundedReplication",
+]
+
+[[landmark]]
+decl = "MathFin.exists_brownian_replication_iff_bounded_changes"
+title = "Hedging one claim in a Brownian market"
+summary = """A square-integrable terminal claim can be replicated at a given price exactly \
+when every equivalent common martingale law with density at most two assigns it that price."""
+scope = """Each price is a martingale in the natural filtration of one continuous Brownian \
+motion, with a specified Itô representation of its terminal increment. Comparison laws are \
+equivalent on the ambient space and make each price stopped at maturity a martingale. Each holding is \
+square-integrable under the corresponding bracket measure. Terminal gains sum in L² over \
+finite subsets of the assets. The variance-optimal terminal gain is unique in L² even when \
+several portfolios generate it."""
+also = [
+  "MathFin.existsUnique_trim_martingaleLaw_iff_replicating_portfolios",
+  "MathFin.existsUnique_trim_martingaleLaw_iff_countable_cover",
+  "MathFin.exists_brownian_variance_optimal",
+  "MathFin.exists_martingale_laws_of_not_replicated",
+  "MathFin.exists_varianceOptimal_isLeast_brownian_price_bound",
 ]
 
 [[landmark]]
@@ -125,14 +153,17 @@ decl = "MathFin.bs_delta_hedge_replication"
 title = "Black–Scholes delta hedge"
 summary = """e^{−rt}·C(t,S_t) = C(0,S₀) + ∫₀ᵗ Δ σ e^{−rs} S_s dB_s almost surely, for all \
 t ≤ T' < T."""
-scope = """The identity is on [0,T'] for T' < T; convergence to the payoff at T is a separate \
-theorem. The hedge is not packaged as an admissible self-financing strategy. The integral is \
-against B, not against the discounted stock as a semimartingale. The self-financing identity \
-(europeanCall_selfFinancing) is an integral identity, with the gain written as a drift integral \
-plus a Brownian integral, not an integral against S."""
+scope = """The displayed identity holds up to any earlier date. The stock integral theorem \
+identifies the terminal replicating holding with delta almost everywhere for the discounted \
+stock's bracket measure. A separate admissible trading limit in the physical market tracks \
+the discounted call formula at all dates before maturity and delivers the discounted payoff. \
+The proof does not identify that limiting sequence with sampled delta hedges."""
 also = [
   "MathFin.Contracts.BlackScholes.europeanCall_deltaHedge",
   "MathFin.Contracts.BlackScholes.europeanCall_selfFinancing",
+  "MathFin.Contracts.BlackScholes.europeanCall_hedge_in_stock_eq_delta",
+  "MathFin.Contracts.BlackScholes.exists_admissibleGain_europeanCall",
+  "MathFin.Contracts.BlackScholes.priceAt_europeanCall_of_isPricingMeasure",
   "MathFin.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge",
   "MathFin.tendsto_bsCallFormula_gbm_payoff",
 ]
