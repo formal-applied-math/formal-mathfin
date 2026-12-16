@@ -782,26 +782,6 @@
   "label": "thm:monte-carlo-consistency",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Laws/MonteCarlo.lean"},
- {"uses":
-  ["def:market",
-   "def:american-put-value",
-   "def:brownian-motion",
-   "def:pricing-measure",
-   "def:american-price",
-   "thm:exponential-martingale-independent-increments"],
-  "title": "The American dividend put in the total-return Black–Scholes market",
-  "text":
-  "In the usual Brownian filtration the completed Wiener measure prices the\n  market whose traded stock reinvests dividends and has risk-neutral drift $r$. At exercise\n  date $t$, the put pays $(K-e^{-qt}S^{\\mathrm{total}}_t)^+$. Its American market price\n  under that measure is the usual-filtration stopping value `brownianUsualAmericanPut`.",
-  "name":
-  "MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualAmericanPut_market",
-  "module":
-  "MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice",
-  "line": 80,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:american-put-total-return-market",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/UsualFiltration/MarketPrice.lean"},
  {"uses": [],
   "title": "Lundberg adjustment coefficient",
   "text":
@@ -814,6 +794,18 @@
   "label": "def:lundberg-adjustment-coefficient",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Insurance/CramerLundberg.lean"},
+ {"uses": [],
+  "title": "Pricing by state prices",
+  "text":
+  "The linear functional of Arrow–Debreu state prices $q$ on a finite set of\n  states: a claim paying $X_i$ in state $i$ is worth $\\sum_i q_i X_i$. On a finite sample space\n  the market price of a payment is this functional at the state prices\n  $q_\\omega = (N_0/N_t)(\\omega)\\,Q\\{\\omega\\}$ (`Market.price_pay_eq_statePricePricing`).",
+  "name": "MathFin.statePricePricing",
+  "module": "MathFin.Pricing.StatePrices",
+  "line": 72,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:state-price-pricing",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/StatePrices.lean"},
  {"uses":
   ["def:market",
    "def:crr-risk-neutral-probability",
@@ -833,18 +825,6 @@
   "label": "thm:binomial-american-market",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/AmericanMarket.lean"},
- {"uses": [],
-  "title": "Pricing by state prices",
-  "text":
-  "The linear functional of Arrow–Debreu state prices $q$ on a finite set of\n  states: a claim paying $X_i$ in state $i$ is worth $\\sum_i q_i X_i$. On a finite sample space\n  the market price of a payment is this functional at the state prices\n  $q_\\omega = (N_0/N_t)(\\omega)\\,Q\\{\\omega\\}$ (`Market.price_pay_eq_statePricePricing`).",
-  "name": "MathFin.statePricePricing",
-  "module": "MathFin.Pricing.StatePrices",
-  "line": 72,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:state-price-pricing",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/StatePrices.lean"},
  {"uses": [],
   "title": "Convex risk measure",
   "text":
@@ -928,30 +908,6 @@
   "label": "thm:snell-envelope",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/DiscreteStoppingValue.lean"},
- {"uses": [],
-  "title": "The cost-of-carry forward",
-  "text":
-  "$\\mathsf{fxForward}(S, r_d, r_f, T) = Se^{(r_d-r_f)T}$: the forward, for\n  delivery at $T$, of one unit of an asset at spot $S$ carrying a continuously compounded rate\n  $r_d$ against a carry yield $r_f$. In its FX reading (the foreign rate in the yield slot) it\n  is derived from no-arbitrage (`covered_interest_parity`) and equal to the risk-neutral\n  expected terminal (`uncovered_interest_parity`); the commodity cost-of-carry forward with a\n  continuous convenience yield $\\delta$ is the same formula.",
-  "name": "MathFin.fxForward",
-  "module": "MathFin.Models.Forwards.FxForwardParity",
-  "line": 75,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:fx-forward",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Forwards/FxForwardParity.lean"},
- {"uses": ["def:quantile"],
-  "title": "Value-at-risk",
-  "text":
-  "$\\mathrm{VaR}_\\alpha(X) = \\inf\\{x \\mid \\alpha \\le P(X \\le x)\\}$, the\n  $\\alpha$-quantile of the law of the loss $X$.",
-  "name": "MathFin.valueAtRisk",
-  "module": "MathFin.Risk.ValueAtRisk",
-  "line": 75,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:value-at-risk",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/ValueAtRisk.lean"},
  {"uses": ["def:snell-envelope"],
   "title":
   "The Bermudan put value is the Snell envelope of the discounted payoff",
@@ -967,18 +923,30 @@
   "label": "thm:bermudan-snell-envelope",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/Bermudan/GridBellman.lean"},
- {"uses": ["def:raw-svi"],
-  "title": "An SSVI slice is a raw SVI slice",
+ {"uses": ["def:quantile"],
+  "title": "Value-at-risk",
   "text":
-  "For $\\varphi > 0$ and $\\rho^2 \\le 1$, the SSVI total variance of a slice with\n  at-the-money variance $\\theta$, $(\\theta/2)(1 + \\rho\\varphi k + \\sqrt{(\\varphi k + \\rho)^2 + 1 -\n  \\rho^2})$, is the raw SVI variance at $a = \\theta(1-\\rho^2)/2$, $b = \\theta\\varphi/2$, $\\rho$,\n  $m = -\\rho/\\varphi$, $\\sigma = \\sqrt{1-\\rho^2}/\\varphi$ (`ssviVariance_eq_variance`), so every\n  result for raw SVI slices applies to it. One slice at a time: the surface, the dependence of\n  $\\varphi$ on $\\theta$ and its calendar-spread conditions are not formalised.",
-  "name": "MathFin.SVI.ssviVariance_eq_variance",
-  "module": "MathFin.Models.ModelFree.SVI.Market.SSVI",
-  "line": 76,
+  "$\\mathrm{VaR}_\\alpha(X) = \\inf\\{x \\mid \\alpha \\le P(X \\le x)\\}$, the\n  $\\alpha$-quantile of the law of the loss $X$.",
+  "name": "MathFin.valueAtRisk",
+  "module": "MathFin.Risk.ValueAtRisk",
+  "line": 75,
   "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:ssvi-slice-is-raw-svi",
+  "latexEnv": "definition",
+  "label": "def:value-at-risk",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/SVI/Market/SSVI.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/ValueAtRisk.lean"},
+ {"uses": [],
+  "title": "The cost-of-carry forward",
+  "text":
+  "$\\mathsf{fxForward}(S, r_d, r_f, T) = Se^{(r_d-r_f)T}$: the forward, for\n  delivery at $T$, of one unit of an asset at spot $S$ carrying a continuously compounded rate\n  $r_d$ against a carry yield $r_f$. In its FX reading (the foreign rate in the yield slot) it\n  is derived from no-arbitrage (`covered_interest_parity`) and equal to the risk-neutral\n  expected terminal (`uncovered_interest_parity`); the commodity cost-of-carry forward with a\n  continuous convenience yield $\\delta$ is the same formula.",
+  "name": "MathFin.fxForward",
+  "module": "MathFin.Models.Forwards.FxForwardParity",
+  "line": 75,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:fx-forward",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Forwards/FxForwardParity.lean"},
  {"uses": [],
   "title": "Snell envelope",
   "text":
@@ -991,6 +959,30 @@
   "label": "def:snell-envelope",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/SnellEnvelope.lean"},
+ {"uses": ["def:contract", "def:contract-value"],
+  "title": "A CDO tranche leg is a contract",
+  "text":
+  "The tranche leg, the tranche loss $((L-a)^+ - (L-d)^+)/(d-a)$ paid at $T$ as a\n  contract on the portfolio loss fraction $L$, is worth on a deterministic discount curve $D$\n  the discounted expected tranche loss $D_T\\,\\mathbb E_Q[\\mathrm{tranchePayoff}(L_T)]$. The law\n  of the loss fraction is not part of the statement.",
+  "name": "MathFin.Contracts.value_trancheLeg",
+  "module": "MathFin.Risk.Credit.TrancheLeg",
+  "line": 76,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:tranche-leg-price",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/Credit/TrancheLeg.lean"},
+ {"uses": ["def:raw-svi"],
+  "title": "An SSVI slice is a raw SVI slice",
+  "text":
+  "For $\\varphi > 0$ and $\\rho^2 \\le 1$, the SSVI total variance of a slice with\n  at-the-money variance $\\theta$, $(\\theta/2)(1 + \\rho\\varphi k + \\sqrt{(\\varphi k + \\rho)^2 + 1 -\n  \\rho^2})$, is the raw SVI variance at $a = \\theta(1-\\rho^2)/2$, $b = \\theta\\varphi/2$, $\\rho$,\n  $m = -\\rho/\\varphi$, $\\sigma = \\sqrt{1-\\rho^2}/\\varphi$ (`ssviVariance_eq_variance`), so every\n  result for raw SVI slices applies to it. One slice at a time: the surface, the dependence of\n  $\\varphi$ on $\\theta$ and its calendar-spread conditions are not formalised.",
+  "name": "MathFin.SVI.ssviVariance_eq_variance",
+  "module": "MathFin.Models.ModelFree.SVI.Market.SSVI",
+  "line": 76,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ssvi-slice-is-raw-svi",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/SVI/Market/SSVI.lean"},
  {"uses":
   ["def:american-put-value",
    "def:brownian-motion",
@@ -1025,30 +1017,6 @@
   "label": "thm:american-put-boundary-convex",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean"},
- {"uses": ["def:contract", "def:contract-value"],
-  "title": "A CDO tranche leg is a contract",
-  "text":
-  "The tranche leg, the tranche loss $((L-a)^+ - (L-d)^+)/(d-a)$ paid at $T$ as a\n  contract on the portfolio loss fraction $L$, is worth on a deterministic discount curve $D$\n  the discounted expected tranche loss $D_T\\,\\mathbb E_Q[\\mathrm{tranchePayoff}(L_T)]$. The law\n  of the loss fraction is not part of the statement.",
-  "name": "MathFin.Contracts.value_trancheLeg",
-  "module": "MathFin.Risk.Credit.TrancheLeg",
-  "line": 76,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:tranche-leg-price",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/Credit/TrancheLeg.lean"},
- {"uses": ["def:coin-flip-measure", "thm:product-path-conditioning"],
-  "title": "Martingale representation in the binomial model",
-  "text":
-  "On the binomial tree every martingale is the discrete stochastic integral\n  of a *predictable* hedge: $H = \\Delta M/\\Delta S$, fixed before the flip — completeness, the\n  second pillar of the FTAP. The martingale is Mathlib's, for the natural filtration of the\n  flips; the conditional expectation is the node average, so the proof is the one-period delta\n  hedge, telescoped. Equivalently, under $0 < d < e^r < u$ and $S_0 \\ne 0$, every payoff has a\n  predictable strategy whose martingale transform against the discounted spot, added to the\n  tree price, is the discounted payoff on every path (`binomialPrice_replication`).",
-  "name": "MathFin.binomial_martingale_representation",
-  "module": "MathFin.Models.Binomial.MartingaleRepresentation",
-  "line": 77,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:binomial-representation",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/MartingaleRepresentation.lean"},
  {"uses":
   ["thm:aave-liquidation-kmv",
    "thm:black-cox-default",
@@ -1071,6 +1039,18 @@
   "label": "thm:liquidation-first-passage",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Markets/DeFi/LiquidationFirstPassage.lean"},
+ {"uses": ["def:coin-flip-measure", "thm:product-path-conditioning"],
+  "title": "Martingale representation in the binomial model",
+  "text":
+  "On the binomial tree every martingale is the discrete stochastic integral\n  of a *predictable* hedge: $H = \\Delta M/\\Delta S$, fixed before the flip — completeness, the\n  second pillar of the FTAP. The martingale is Mathlib's, for the natural filtration of the\n  flips; the conditional expectation is the node average, so the proof is the one-period delta\n  hedge, telescoped. Equivalently, under $0 < d < e^r < u$ and $S_0 \\ne 0$, every payoff has a\n  predictable strategy whose martingale transform against the discounted spot, added to the\n  tree price, is the discounted payoff on every path (`binomialPrice_replication`).",
+  "name": "MathFin.binomial_martingale_representation",
+  "module": "MathFin.Models.Binomial.MartingaleRepresentation",
+  "line": 77,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:binomial-representation",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/MartingaleRepresentation.lean"},
  {"uses": ["def:raw-svi"],
   "title": "Durrleman's function of an SVI slice",
   "text":
@@ -1084,18 +1064,6 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/SVI/Parametrisation/Reduction.lean"},
  {"uses": [],
-  "title": "Wald's identity for a Poisson count",
-  "text":
-  "For a $\\mathrm{Poisson}(\\Lambda)$ count $N$ independent of i.i.d.\n  integrable summands $X_i$, the random sum has mean\n  $\\mathbb E[\\sum_{i<N} X_i] = \\Lambda\\,\\mathbb E[X_0]$. It is the aggregate-claims mean of the\n  Cramér–Lundberg model and the jump part of the jump-diffusion mean.",
-  "name": "MathFin.IsCompoundPoisson.integral_compoundSum",
-  "module": "MathFin.Probability.Jumps.CompoundPoissonMoments",
-  "line": 79,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:compound-poisson-wald",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Jumps/CompoundPoissonMoments.lean"},
- {"uses": [],
   "title": "Doob decomposition",
   "text":
   "Every adapted integrable process $f$ with values in a Banach space, over a\n  discrete filtration, is $f = M + A$ with $M$ a martingale and $A$ predictable ($A_{n+1}$ is\n  $\\mathcal{F}_n$-measurable) with $A_0 = 0$; the decomposition is unique up to almost-sure\n  equality. It is Mathlib's `martingalePart` and `predictablePart`, packaged as the textbook\n  existence-and-uniqueness statement.",
@@ -1107,6 +1075,18 @@
   "label": "thm:doob-decomposition",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/DoobDecomposition.lean"},
+ {"uses": [],
+  "title": "Sharpe ratio",
+  "text":
+  "$(\\mu - r_f)/\\sigma$, the excess return per unit of volatility, of given\n  numbers $\\mu$, $r_f$, $\\sigma$.",
+  "name": "MathFin.sharpeRatio",
+  "module": "MathFin.Choice.Performance.Ratios",
+  "line": 79,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:sharpe-ratio",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Performance/Ratios.lean"},
  {"uses": ["def:american-put-free-boundary-problem"],
   "title":
   "Classical solution of the American put problem with a smooth boundary",
@@ -1121,6 +1101,18 @@
   "label": "def:american-put-smooth-solution",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Boundary/Problem/DividendProblem.lean"},
+ {"uses": [],
+  "title": "Wald's identity for a Poisson count",
+  "text":
+  "For a $\\mathrm{Poisson}(\\Lambda)$ count $N$ independent of i.i.d.\n  integrable summands $X_i$, the random sum has mean\n  $\\mathbb E[\\sum_{i<N} X_i] = \\Lambda\\,\\mathbb E[X_0]$. It is the aggregate-claims mean of the\n  Cramér–Lundberg model and the jump part of the jump-diffusion mean.",
+  "name": "MathFin.IsCompoundPoisson.integral_compoundSum",
+  "module": "MathFin.Probability.Jumps.CompoundPoissonMoments",
+  "line": 79,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:compound-poisson-wald",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Jumps/CompoundPoissonMoments.lean"},
  {"uses": ["def:emm"],
   "title": "Discounted gains and the one-period pricing equation",
   "text":
@@ -1133,48 +1125,38 @@
   "label": "thm:dcf-gains-emm",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/DCF/DiscountedGains.lean"},
- {"uses": [],
-  "title": "Sharpe ratio",
+ {"uses":
+  ["def:market",
+   "def:american-put-value",
+   "def:brownian-motion",
+   "def:pricing-measure",
+   "def:american-price",
+   "thm:exponential-martingale-independent-increments"],
+  "title": "The American dividend put in the total-return Black–Scholes market",
   "text":
-  "$(\\mu - r_f)/\\sigma$, the excess return per unit of volatility, of given\n  numbers $\\mu$, $r_f$, $\\sigma$.",
-  "name": "MathFin.sharpeRatio",
-  "module": "MathFin.Choice.Performance.Ratios",
-  "line": 79,
+  "In the usual Brownian filtration the completed Wiener measure prices the\n  market whose traded stock reinvests dividends and has risk-neutral drift $r$. At exercise\n  date $t$, the put pays $(K-e^{-qt}S^{\\mathrm{total}}_t)^+$. Its American market price\n  under that measure is the usual-filtration stopping value `brownianUsualAmericanPut`.",
+  "name":
+  "MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualAmericanPut_market",
+  "module":
+  "MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice",
+  "line": 80,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:american-put-total-return-market",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/UsualFiltration/MarketPrice.lean"},
+ {"uses": ["def:value-at-risk"],
+  "title": "Expected shortfall",
+  "text":
+  "$\\mathrm{ES}_\\alpha(X) = (1-\\alpha)^{-1}\\int_\\alpha^1\n  \\mathrm{VaR}_u(X)\\,du$, the average value-at-risk over the levels above $\\alpha$.",
+  "name": "MathFin.expectedShortfall",
+  "module": "MathFin.Risk.ValueAtRisk",
+  "line": 80,
   "leanOk": true,
   "latexEnv": "definition",
-  "label": "def:sharpe-ratio",
+  "label": "def:expected-shortfall",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Performance/Ratios.lean"},
- {"uses":
-  ["def:quantile",
-   "def:expected-shortfall",
-   "def:gaussian-expected-shortfall",
-   "def:gaussian-value-at-risk",
-   "def:standard-normal-cdf",
-   "thm:rockafellar-uryasev"],
-  "title": "Expected shortfall of a Gaussian loss",
-  "text":
-  "For a loss $X \\sim N(m, v)$ with $v \\ne 0$ and a level $\\alpha \\in (0,1)$,\n  the expected shortfall is $\\mathrm{ES}_\\alpha(X) = m + \\sqrt v\\,\\varphi(\\Phi^{-1}(\\alpha))\n  /(1 - \\alpha)$.",
-  "name": "MathFin.expectedShortfall_of_hasLaw_gaussianReal",
-  "module": "MathFin.Risk.GaussianExpectedShortfall",
-  "line": 80,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:gaussian-expected-shortfall",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/GaussianExpectedShortfall.lean"},
- {"uses": ["def:american-put-value"],
-  "title": "Convexity of the American put value in the spot",
-  "text":
-  "For a jointly measurable $W$ on a filtered probability space, $K \\ge 0$ and $r\n  \\ge 0$, the American put value is convex on $[0,\\infty)$ as a function of the spot at a fixed\n  horizon (`value_convexOn_spot`; `value_antitone_spot` is its monotone sibling). Each stopped\n  payoff is convex in the spot, and the integral and the supremum over rules preserve convexity.\n  The statement concerns the shape of the price in the spot, not the curvature of the exercise\n  boundary in time.",
-  "name": "MathFin.BlackScholes.AmericanPut.Stopping.value_convexOn_spot",
-  "module": "MathFin.Models.BlackScholes.American.Stopping.Value.SpotShape",
-  "line": 80,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:american-put-spot-convexity",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/Value/SpotShape.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/ValueAtRisk.lean"},
  {"uses":
   ["def:expected-shortfall",
    "def:coherent-risk-measure",
@@ -1194,18 +1176,48 @@
   "label": "thm:expected-shortfall-coherent",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/LawInvariance.lean"},
- {"uses": ["def:value-at-risk"],
-  "title": "Expected shortfall",
+ {"uses": ["def:american-put-value"],
+  "title": "Convexity of the American put value in the spot",
   "text":
-  "$\\mathrm{ES}_\\alpha(X) = (1-\\alpha)^{-1}\\int_\\alpha^1\n  \\mathrm{VaR}_u(X)\\,du$, the average value-at-risk over the levels above $\\alpha$.",
-  "name": "MathFin.expectedShortfall",
-  "module": "MathFin.Risk.ValueAtRisk",
+  "For a jointly measurable $W$ on a filtered probability space, $K \\ge 0$ and $r\n  \\ge 0$, the American put value is convex on $[0,\\infty)$ as a function of the spot at a fixed\n  horizon (`value_convexOn_spot`; `value_antitone_spot` is its monotone sibling). Each stopped\n  payoff is convex in the spot, and the integral and the supremum over rules preserve convexity.\n  The statement concerns the shape of the price in the spot, not the curvature of the exercise\n  boundary in time.",
+  "name": "MathFin.BlackScholes.AmericanPut.Stopping.value_convexOn_spot",
+  "module": "MathFin.Models.BlackScholes.American.Stopping.Value.SpotShape",
   "line": 80,
   "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:expected-shortfall",
+  "latexEnv": "theorem",
+  "label": "thm:american-put-spot-convexity",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/ValueAtRisk.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/Value/SpotShape.lean"},
+ {"uses":
+  ["def:quantile",
+   "def:expected-shortfall",
+   "def:gaussian-expected-shortfall",
+   "def:gaussian-value-at-risk",
+   "def:standard-normal-cdf",
+   "thm:rockafellar-uryasev"],
+  "title": "Expected shortfall of a Gaussian loss",
+  "text":
+  "For a loss $X \\sim N(m, v)$ with $v \\ne 0$ and a level $\\alpha \\in (0,1)$,\n  the expected shortfall is $\\mathrm{ES}_\\alpha(X) = m + \\sqrt v\\,\\varphi(\\Phi^{-1}(\\alpha))\n  /(1 - \\alpha)$.",
+  "name": "MathFin.expectedShortfall_of_hasLaw_gaussianReal",
+  "module": "MathFin.Risk.GaussianExpectedShortfall",
+  "line": 80,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:gaussian-expected-shortfall",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/GaussianExpectedShortfall.lean"},
+ {"uses": ["def:standard-normal-cdf"],
+  "title": "Merton's default probability",
+  "text":
+  "The risk-neutral probability that a firm whose value follows the Black–Scholes\n  dynamics with volatility $\\sigma_V$ ends below its debt face value $F$ at maturity $T$:\n  $\\mathrm{PD} = \\Phi(-d_2)$, with $d_2$ the distance to default, the same $\\Phi(-d_2)$ that\n  prices the cash-or-nothing put on the firm value.",
+  "name": "MathFin.kmvPD",
+  "module": "MathFin.Models.Credit.KMVMerton",
+  "line": 82,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:merton-default-probability",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Credit/KMVMerton.lean"},
  {"uses":
   ["def:canonical-american-price",
    "thm:american-put-discounted-supermartingale",
@@ -1236,18 +1248,6 @@
   "label": "thm:american-put-smooth-fit",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/Regularity/SpatialRegularity.lean"},
- {"uses": ["def:standard-normal-cdf"],
-  "title": "Merton's default probability",
-  "text":
-  "The risk-neutral probability that a firm whose value follows the Black–Scholes\n  dynamics with volatility $\\sigma_V$ ends below its debt face value $F$ at maturity $T$:\n  $\\mathrm{PD} = \\Phi(-d_2)$, with $d_2$ the distance to default, the same $\\Phi(-d_2)$ that\n  prices the cash-or-nothing put on the firm value.",
-  "name": "MathFin.kmvPD",
-  "module": "MathFin.Models.Credit.KMVMerton",
-  "line": 82,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:merton-default-probability",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Credit/KMVMerton.lean"},
  {"uses": [],
   "title": "Natural Brownian filtration",
   "text":
@@ -1793,6 +1793,18 @@
   "label": "thm:snell-doob-decomposition",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/SnellDoobDecomposition.lean"},
+ {"uses": [],
+  "title": "Compound Poisson moment generating function",
+  "text":
+  "For i.i.d. claims $X_i$, the MGF of the $n$-claim sum averaged over $n\n  \\sim \\mathrm{Poisson}(\\lambda)$ is $\\exp(\\lambda(M_X(t) - 1))$. The statement is in this\n  mixture form; no claim-count process is constructed.",
+  "name": "MathFin.compoundPoisson_mgf",
+  "module": "MathFin.Probability.Jumps.CompoundPoissonMGF",
+  "line": 106,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:compound-poisson-mgf",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Jumps/CompoundPoissonMGF.lean"},
  {"uses":
   ["def:american-put-value",
    "def:brownian-motion",
@@ -1824,35 +1836,6 @@
   "label": "thm:american-put-boundary-continuous",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/Regularity/BoundaryContinuity.lean"},
- {"uses": [],
-  "title": "Compound Poisson moment generating function",
-  "text":
-  "For i.i.d. claims $X_i$, the MGF of the $n$-claim sum averaged over $n\n  \\sim \\mathrm{Poisson}(\\lambda)$ is $\\exp(\\lambda(M_X(t) - 1))$. The statement is in this\n  mixture form; no claim-count process is constructed.",
-  "name": "MathFin.compoundPoisson_mgf",
-  "module": "MathFin.Probability.Jumps.CompoundPoissonMGF",
-  "line": 106,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:compound-poisson-mgf",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Jumps/CompoundPoissonMGF.lean"},
- {"uses":
-  ["def:market",
-   "def:pricing-measure",
-   "def:emm",
-   "thm:first-ftap",
-   "thm:martingale-transform"],
-  "title": "The fundamental theorem of asset pricing for a market",
-  "text":
-  "A one-asset market on a finite sample space whose reference measure charges\n  every state has no arbitrage when trading at the dates of a grid (no bounded predictable\n  strategy on the deflated price sampled along the grid is an arbitrage) if and only if the\n  market traded on the grid has a pricing measure. A pricing measure of the market itself up to a\n  horizon rules out arbitrage on every grid inside the horizon, on any space. On a general\n  probability space, for one asset, the equivalence is `thm:dmw-ftap`.",
-  "name": "MathFin.Market.noArbitrage_iff_exists_isPricingMeasure_of_finite",
-  "module": "MathFin.Pricing.FTAP.MarketFTAP",
-  "line": 106,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:market-ftap",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/FTAP/MarketFTAP.lean"},
  {"uses": ["def:american-put-value"],
   "title": "Verification theorem for the American put value",
   "text":
@@ -1867,18 +1850,6 @@
   "label": "thm:american-put-verification",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/Verification/VerificationPrinciple.lean"},
- {"uses": ["thm:change-of-numeraire"],
-  "title": "Forward measure",
-  "text":
-  "For a positive numéraire $B_T$ with $E^Q[1/B_T] > 0$, the forward measure\n  $Q^T$ prices by $E^Q[1/B_T]\\cdot E^{Q^T}[X] = E^Q[X/B_T]$, that is $P(0,T)E^T[X]$ is the\n  price of $X$ (`forwardMeasure_price`), the change of numéraire with the bond as numéraire.\n  At the constant bank account $e^{rT}$ and $E^Q[e^{-rT}S_T] = S_0$, $E^{Q^T}[S_T] =\n  S_0e^{rT}$ (`forwardMeasure_expected_spot`): the forward price is the expected spot under\n  the forward measure.",
-  "name": "MathFin.forwardMeasure_price",
-  "module": "MathFin.Pricing.ForwardMeasure",
-  "line": 108,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:forward-measure",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/ForwardMeasure.lean"},
  {"uses": ["def:jump-diffusion-log-return", "thm:compound-poisson-mgf"],
   "title": "Incompleteness of jump-diffusion markets",
   "text":
@@ -1891,6 +1862,18 @@
   "label": "thm:jump-diffusion-incompleteness",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Jumps/JumpDiffusionIncompleteness.lean"},
+ {"uses": ["thm:change-of-numeraire"],
+  "title": "Forward measure",
+  "text":
+  "For a positive numéraire $B_T$ with $E^Q[1/B_T] > 0$, the forward measure\n  $Q^T$ prices by $E^Q[1/B_T]\\cdot E^{Q^T}[X] = E^Q[X/B_T]$, that is $P(0,T)E^T[X]$ is the\n  price of $X$ (`forwardMeasure_price`), the change of numéraire with the bond as numéraire.\n  At the constant bank account $e^{rT}$ and $E^Q[e^{-rT}S_T] = S_0$, $E^{Q^T}[S_T] =\n  S_0e^{rT}$ (`forwardMeasure_expected_spot`): the forward price is the expected spot under\n  the forward measure.",
+  "name": "MathFin.forwardMeasure_price",
+  "module": "MathFin.Pricing.ForwardMeasure",
+  "line": 108,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:forward-measure",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/ForwardMeasure.lean"},
  {"uses": [],
   "title": "Survival probability of a life aged x",
   "text":
@@ -1915,18 +1898,6 @@
   "label": "thm:svi-positive-variance",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/SVI/Parametrisation/Admissibility.lean"},
- {"uses": ["def:market", "def:pricing-measure", "thm:one-date-market"],
-  "title": "The insured market and its Esscher pricing measure",
-  "text":
-  "The market of a loss $X$ quoted at its Esscher premium until a date $T$ and\n  equal to $X$ at $T$, with the unit numéraire, is priced up to $T$ by the Esscher tilt of the\n  reference probability measure when $e^{hX}$ and $Xe^{hX}$ are integrable; under it the claim\n  paying the loss is worth the Esscher premium. The market is built to quote the loss at that\n  premium, with no dynamics before $T$.",
-  "name": "MathFin.isPricingMeasure_insuredMarket_tilted",
-  "module": "MathFin.Insurance.EsscherPremium",
-  "line": 113,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:insured-market",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Insurance/EsscherPremium.lean"},
  {"uses":
   ["def:american-put-smooth-solution",
    "thm:american-put-obstacle-comparison",
@@ -1944,6 +1915,30 @@
   "label": "thm:american-put-near-expiry",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Boundary/Obstacle/NearExpiry.lean"},
+ {"uses": ["def:market", "def:pricing-measure", "thm:one-date-market"],
+  "title": "The insured market and its Esscher pricing measure",
+  "text":
+  "The market of a loss $X$ quoted at its Esscher premium until a date $T$ and\n  equal to $X$ at $T$, with the unit numéraire, is priced up to $T$ by the Esscher tilt of the\n  reference probability measure when $e^{hX}$ and $Xe^{hX}$ are integrable; under it the claim\n  paying the loss is worth the Esscher premium. The market is built to quote the loss at that\n  premium, with no dynamics before $T$.",
+  "name": "MathFin.isPricingMeasure_insuredMarket_tilted",
+  "module": "MathFin.Insurance.EsscherPremium",
+  "line": 113,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:insured-market",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Insurance/EsscherPremium.lean"},
+ {"uses": [],
+  "title": "The two exponential-moment indices of a law in a scale",
+  "text":
+  "For a law $\\rho$ on the reals and a scale $w$, the exponential-moment index\n  is $\\tilde p_w = \\sup\\{p \\ge 0 :\n  e^{p\\,w} \\text{ is } \\rho\\text{-integrable}\\}$ in $[0,\\infty]$ (`expMomentIndex`), the right\n  end of the set of integrable exponents of $w$, and the tail index is $\\hat p_w = \\sup\\{p \\ge 0 :\n  \\int\\!\\int_0^x e^{p\\,w(y)}\\,dy\\,d\\rho(x) < \\infty\\}$ (`tailExpMomentIndex`), the rate at which\n  the call prices of $\\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,\n  `frequently_exp_le_integral_call`). For a scale that is nondecreasing on $(0,\\infty)$ with\n  $w(x)/\\log x \\to \\infty$, $\\tilde p_w \\le \\hat p_w$ (`expMomentIndex_le_tailExpMomentIndex`),\n  and for such a scale that is nonnegative on $(0,\\infty)$ the two agree for every probability\n  law on the nonnegative reals with all moments finite and unbounded support exactly when $w$\n  has no sharp rises, Gulisashvili's condition\n  (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`).",
+  "name": "MathFin.expMomentIndex",
+  "module": "MathFin.Probability.Laws.ExpMoment.Indices",
+  "line": 114,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:exp-moment-index",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Laws/ExpMoment/Indices.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
@@ -1977,17 +1972,17 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/Call.lean"},
  {"uses": [],
-  "title": "The two exponential-moment indices of a law in a scale",
+  "title": "Constant-rate factor",
   "text":
-  "For a law $\\rho$ on the reals and a scale $w$, the exponential-moment index\n  is $\\tilde p_w = \\sup\\{p \\ge 0 :\n  e^{p\\,w} \\text{ is } \\rho\\text{-integrable}\\}$ in $[0,\\infty]$ (`expMomentIndex`), the right\n  end of the set of integrable exponents of $w$, and the tail index is $\\hat p_w = \\sup\\{p \\ge 0 :\n  \\int\\!\\int_0^x e^{p\\,w(y)}\\,dy\\,d\\rho(x) < \\infty\\}$ (`tailExpMomentIndex`), the rate at which\n  the call prices of $\\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,\n  `frequently_exp_le_integral_call`). For a scale that is nondecreasing on $(0,\\infty)$ with\n  $w(x)/\\log x \\to \\infty$, $\\tilde p_w \\le \\hat p_w$ (`expMomentIndex_le_tailExpMomentIndex`),\n  and for such a scale that is nonnegative on $(0,\\infty)$ the two agree for every probability\n  law on the nonnegative reals with all moments finite and unbounded support exactly when $w$\n  has no sharp rises, Gulisashvili's condition\n  (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`).",
-  "name": "MathFin.expMomentIndex",
-  "module": "MathFin.Probability.Laws.ExpMoment.Indices",
-  "line": 114,
+  "$e^{-r(T-t)}$, the factor of a flat rate $r$ over $[t, T]$: the discount\n  factor of a flat short rate and the survival probability of a flat hazard rate. The\n  zero-coupon bond formula and the flat-hazard survival probability are defined as it, and the\n  survival curve of an intensity is it when the intensity is constant.",
+  "name": "MathFin.constantRateFactor",
+  "module": "MathFin.Probability.Analysis.ExponentialDiscount",
+  "line": 115,
   "leanOk": true,
   "latexEnv": "definition",
-  "label": "def:exp-moment-index",
+  "label": "def:constant-rate-factor",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Laws/ExpMoment/Indices.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Analysis/ExponentialDiscount.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -2008,35 +2003,18 @@
   "label": "thm:marginal-utility-is-sdf",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Utility/MarketMarginalUtility.lean"},
- {"uses": [],
-  "title": "Constant-rate factor",
+ {"uses": ["def:emm", "thm:first-ftap", "thm:martingale-transform"],
+  "title": "Second fundamental theorem on a finite space",
   "text":
-  "$e^{-r(T-t)}$, the factor of a flat rate $r$ over $[t, T]$: the discount\n  factor of a flat short rate and the survival probability of a flat hazard rate. The\n  zero-coupon bond formula and the flat-hazard survival probability are defined as it, and the\n  survival curve of an intensity is it when the intensity is constant.",
-  "name": "MathFin.constantRateFactor",
-  "module": "MathFin.Probability.Analysis.ExponentialDiscount",
-  "line": 115,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:constant-rate-factor",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Analysis/ExponentialDiscount.lean"},
- {"uses":
-  ["def:market",
-   "def:pricing-measure",
-   "def:emm",
-   "thm:martingale-transform",
-   "thm:dmw-multi-asset"],
-  "title": "Dalang–Morton–Willinger FTAP for one asset on a general space",
-  "text":
-  "For one asset on a general probability space, no integrability, no\n  finiteness of the space and no measurable-selection hypothesis: a one-asset market has no\n  arbitrage when trading at the dates of a grid if and only if the market traded on the grid\n  has a pricing measure. The bare process version is that an adapted real price has no\n  arbitrage up to a finite horizon if and only if it has an equivalent martingale measure\n  (`noArbitrage_iff_exists_isEMM` at `F = ℝ`), built by backward induction with unnormalised\n  one-period weights; several assets are `thm:dmw-multi-asset`.",
-  "name": "MathFin.Market.noArbitrage_iff_exists_isPricingMeasure",
-  "module": "MathFin.Pricing.FTAP.MarketFTAP",
+  "On a finite probability space with $P\\{\\omega\\} > 0$, a filtration with\n  $\\mathcal{F}_T$ the full $\\sigma$-algebra and an arbitrage-free adapted price, the market is\n  complete if and only if there is exactly one equivalent martingale measure. In general,\n  completeness implies that all equivalent martingale measures agree on measurable sets\n  (`IsEMM.measure_eq_of_isCompleteMarket`); in the Brownian market a measure $Q \\ll \\mu$ that\n  prices the traded Itô gains at zero agrees with $\\mu$ on $\\mathcal{F}^B_T$\n  (`measure_eq_of_pricesGainsAtZero`), gains-neutrality being a hypothesis. The converse\n  beyond finite $\\Omega$ is the frontier node `thm:second-ftap-converse`.",
+  "name": "MathFin.ftap_two",
+  "module": "MathFin.Pricing.FTAP.FTAPComplete",
   "line": 116,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:dmw-ftap",
+  "label": "thm:second-ftap",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/FTAP/MarketFTAP.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/FTAP/FTAPComplete.lean"},
  {"uses":
   ["def:brownian-natural-filtration",
    "def:local-martingale",
@@ -2056,18 +2034,6 @@
   "label": "thm:ito-process-local-martingale-iff-zero-drift",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/Ito/ItoProcessLocalMartingale.lean"},
- {"uses": ["def:emm", "thm:first-ftap", "thm:martingale-transform"],
-  "title": "Second fundamental theorem on a finite space",
-  "text":
-  "On a finite probability space with $P\\{\\omega\\} > 0$, a filtration with\n  $\\mathcal{F}_T$ the full $\\sigma$-algebra and an arbitrage-free adapted price, the market is\n  complete if and only if there is exactly one equivalent martingale measure. In general,\n  completeness implies that all equivalent martingale measures agree on measurable sets\n  (`IsEMM.measure_eq_of_isCompleteMarket`); in the Brownian market a measure $Q \\ll \\mu$ that\n  prices the traded Itô gains at zero agrees with $\\mu$ on $\\mathcal{F}^B_T$\n  (`measure_eq_of_pricesGainsAtZero`), gains-neutrality being a hypothesis. The converse\n  beyond finite $\\Omega$ is the frontier node `thm:second-ftap-converse`.",
-  "name": "MathFin.ftap_two",
-  "module": "MathFin.Pricing.FTAP.FTAPComplete",
-  "line": 116,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:second-ftap",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/FTAP/FTAPComplete.lean"},
  {"uses": [],
   "title": "Stationary distribution of a finite chain",
   "text":
@@ -2106,18 +2072,6 @@
   "label": "thm:lundberg-ruin-bound",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Insurance/CramerLundbergProcess.lean"},
- {"uses": [],
-  "title": "Expected utility",
-  "text":
-  "The expected utility $E_p[u] = \\sum_{i \\in s} p_iu_i$ of a lottery $p$\n  over a finite support $s$ under the utility $u$.",
-  "name": "MathFin.expectedUtility",
-  "module": "MathFin.Choice.Utility.VonNeumannMorgenstern",
-  "line": 119,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:expected-utility",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Utility/VonNeumannMorgenstern.lean"},
  {"uses":
   ["def:standard-normal-cdf",
    "def:crr-risk-neutral-probability",
@@ -2150,6 +2104,18 @@
   "label": "def:coin-flip-measure",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/PathMeasure.lean"},
+ {"uses": [],
+  "title": "Expected utility",
+  "text":
+  "The expected utility $E_p[u] = \\sum_{i \\in s} p_iu_i$ of a lottery $p$\n  over a finite support $s$ under the utility $u$.",
+  "name": "MathFin.expectedUtility",
+  "module": "MathFin.Choice.Utility.VonNeumannMorgenstern",
+  "line": 119,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:expected-utility",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Utility/VonNeumannMorgenstern.lean"},
  {"uses":
   ["def:american-put-smooth-solution",
    "def:american-put-free-boundary-problem",
@@ -2170,18 +2136,6 @@
   "label": "thm:american-put-boundary-speed",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Boundary/Speed/StrictBoundarySpeed.lean"},
- {"uses": ["def:expected-utility"],
-  "title": "Expected utility is the integral against the lottery",
-  "text":
-  "For non-negative weights $p$ on a finite set $s$, the expected utility\n  $\\sum_{i \\in s} p_i u_i$ is $\\int u \\, d\\mu$ for $\\mu = \\sum_{i \\in s} p_i \\delta_i$\n  (`Measure.ofWeights s p`).",
-  "name": "MathFin.expectedUtility_eq_integral",
-  "module": "MathFin.Choice.Utility.VonNeumannMorgenstern",
-  "line": 125,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:expected-utility-integral",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Utility/VonNeumannMorgenstern.lean"},
  {"uses": ["def:quantile"],
   "title": "Quantiles under convergence in distribution",
   "text":
@@ -2194,6 +2148,18 @@
   "label": "thm:quantile-convergence-in-distribution",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Laws/QuantileConvergence.lean"},
+ {"uses": ["def:expected-utility"],
+  "title": "Expected utility is the integral against the lottery",
+  "text":
+  "For non-negative weights $p$ on a finite set $s$, the expected utility\n  $\\sum_{i \\in s} p_i u_i$ is $\\int u \\, d\\mu$ for $\\mu = \\sum_{i \\in s} p_i \\delta_i$\n  (`Measure.ofWeights s p`).",
+  "name": "MathFin.expectedUtility_eq_integral",
+  "module": "MathFin.Choice.Utility.VonNeumannMorgenstern",
+  "line": 125,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:expected-utility-integral",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Utility/VonNeumannMorgenstern.lean"},
  {"uses": [],
   "title": "Exponential martingale from independent increments",
   "text":
@@ -2218,6 +2184,18 @@
   "label": "thm:frechet-hoeffding",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Dependence/Copula.lean"},
+ {"uses": ["thm:quantile-transform", "def:quantile"],
+  "title": "Sklar's theorem",
+  "text":
+  "Let $X$ be a random vector on a probability space with continuous marginal\n  distribution functions $F_i$. Then $P(X \\le x) = C(F_1(x_1), \\dots, F_d(x_d))$ for the\n  copula $C$ of $X$, the joint law of the probability-integral transforms $F_i(X_i)$\n  (`copulaOf`, a copula by `isCopula_copulaOf`). Conversely, for any copula $C$ and any\n  margins $\\mu_i$, the quantile transform $(q_{\\mu_i}(V_i))_i$ of $V \\sim C$ has joint\n  distribution function $C(F_{\\mu_i}(x_i))$ (`measureReal_quantile_le_eq`). Continuous margins\n  for the first statement; arbitrary margins are `thm:sklar-general`.",
+  "name": "MathFin.measureReal_le_eq_copulaOf",
+  "module": "MathFin.Probability.Dependence.Sklar",
+  "line": 130,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:sklar",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Dependence/Sklar.lean"},
  {"uses":
   ["thm:heston-cf",
    "thm:jump-diffusion-law",
@@ -2236,30 +2214,6 @@
   "label": "thm:bates-terminal-cf",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/StochVol/Bates.lean"},
- {"uses": ["thm:quantile-transform", "def:quantile"],
-  "title": "Sklar's theorem",
-  "text":
-  "Let $X$ be a random vector on a probability space with continuous marginal\n  distribution functions $F_i$. Then $P(X \\le x) = C(F_1(x_1), \\dots, F_d(x_d))$ for the\n  copula $C$ of $X$, the joint law of the probability-integral transforms $F_i(X_i)$\n  (`copulaOf`, a copula by `isCopula_copulaOf`). Conversely, for any copula $C$ and any\n  margins $\\mu_i$, the quantile transform $(q_{\\mu_i}(V_i))_i$ of $V \\sim C$ has joint\n  distribution function $C(F_{\\mu_i}(x_i))$ (`measureReal_quantile_le_eq`). Continuous margins\n  for the first statement; arbitrary margins are `thm:sklar-general`.",
-  "name": "MathFin.measureReal_le_eq_copulaOf",
-  "module": "MathFin.Probability.Dependence.Sklar",
-  "line": 130,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:sklar",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Dependence/Sklar.lean"},
- {"uses": ["def:jump-diffusion-log-return"],
-  "title": "Compound-Poisson and jump-diffusion law",
-  "text":
-  "The compound-Poisson law $\\mathrm{CP}(\\Lambda,\\nu)$ is the law of\n  $\\sum_{i<N}J_i$ for $N\\sim\\mathrm{Poisson}(\\Lambda)$ independent of i.i.d. $J_i\\sim\\nu$; its\n  characteristic function is $\\exp(\\Lambda(\\hat\\nu - 1))$, so\n  $\\mathrm{CP}(\\Lambda_1,\\nu) * \\mathrm{CP}(\\Lambda_2,\\nu) = \\mathrm{CP}(\\Lambda_1 + \\Lambda_2,\\nu)$.\n  The jump-diffusion increment law over a time $\\tau$ is the convolution\n  $N(b\\tau,\\sigma^2\\tau) * \\mathrm{CP}(\\Lambda\\tau,\\nu)$, with characteristic function\n  $e^{\\tau\\psi}$, and these laws form a convolution semigroup in $\\tau$.",
-  "name": "MathFin.jumpDiffusionIncrementLaw_conv",
-  "module": "MathFin.Models.Jumps.JumpDiffusionLevy",
-  "line": 131,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:jump-diffusion-law",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Jumps/JumpDiffusionLevy.lean"},
  {"uses":
   ["def:value-at-risk",
    "def:expected-shortfall",
@@ -2281,6 +2235,18 @@
   "label": "thm:hedged-position-risk",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/ContractRisk.lean"},
+ {"uses": ["def:jump-diffusion-log-return"],
+  "title": "Compound-Poisson and jump-diffusion law",
+  "text":
+  "The compound-Poisson law $\\mathrm{CP}(\\Lambda,\\nu)$ is the law of\n  $\\sum_{i<N}J_i$ for $N\\sim\\mathrm{Poisson}(\\Lambda)$ independent of i.i.d. $J_i\\sim\\nu$; its\n  characteristic function is $\\exp(\\Lambda(\\hat\\nu - 1))$, so\n  $\\mathrm{CP}(\\Lambda_1,\\nu) * \\mathrm{CP}(\\Lambda_2,\\nu) = \\mathrm{CP}(\\Lambda_1 + \\Lambda_2,\\nu)$.\n  The jump-diffusion increment law over a time $\\tau$ is the convolution\n  $N(b\\tau,\\sigma^2\\tau) * \\mathrm{CP}(\\Lambda\\tau,\\nu)$, with characteristic function\n  $e^{\\tau\\psi}$, and these laws form a convolution semigroup in $\\tau$.",
+  "name": "MathFin.jumpDiffusionIncrementLaw_conv",
+  "module": "MathFin.Models.Jumps.JumpDiffusionLevy",
+  "line": 131,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:jump-diffusion-law",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Jumps/JumpDiffusionLevy.lean"},
  {"uses":
   ["def:merton-default-probability",
    "def:black-scholes-law",
@@ -2420,6 +2386,23 @@
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Credit/MertonSpread.lean"},
  {"uses":
   ["def:market",
+   "def:pricing-measure",
+   "def:emm",
+   "thm:martingale-transform",
+   "thm:dmw-multi-asset"],
+  "title": "Dalang–Morton–Willinger FTAP on a market trading grid",
+  "text":
+  "On a general probability space a market with finitely many assets has\n  no arbitrage from joint trading on a fixed grid exactly when its sampled market admits\n  a common pricing measure. Dalang–Morton–Willinger applies to the vector of deflated\n  asset prices sampled on the grid. Pricing-measure equivalence is on the information\n  at the last grid date.",
+  "name": "MathFin.Market.noArbitrage_iff_exists_isPricingMeasure",
+  "module": "MathFin.Pricing.FTAP.MarketFTAP",
+  "line": 139,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:dmw-ftap",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/FTAP/MarketFTAP.lean"},
+ {"uses":
+  ["def:market",
    "def:contract",
    "def:pricing-functional",
    "def:v3-position-value",
@@ -2515,6 +2498,23 @@
   "label": "thm:bachelier-call",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Bachelier/BachelierMarket.lean"},
+ {"uses":
+  ["def:market",
+   "def:pricing-measure",
+   "def:emm",
+   "thm:martingale-transform",
+   "thm:dmw-multi-asset"],
+  "title": "Grid FTAP for a finite reference measure",
+  "text":
+  "With finitely many assets and a finite reference measure charging every\n  state, joint no arbitrage on a fixed grid is equivalent to the existence of one pricing\n  measure for the sampled market. Normalizing the reference measure preserves null sets.\n  A pricing measure of the original market rules out joint arbitrage on any grid within\n  its horizon.",
+  "name": "MathFin.Market.noArbitrage_iff_exists_isPricingMeasure_of_finite",
+  "module": "MathFin.Pricing.FTAP.MarketFTAP",
+  "line": 147,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:market-ftap",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/FTAP/MarketFTAP.lean"},
  {"uses": [],
   "title": "Market",
   "text":
@@ -4908,7 +4908,7 @@
   "In the one-period Kyle model with Gaussian fundamental value $V \\sim N(m, \\tau^2)$\n  and independent Gaussian noise trading $U \\sim N(0, \\sigma^2)$, the strategy $\\varphi(v) =\n  (\\sigma/\\tau)(v - m)$ and the pricing rule $p(y) = m + (\\tau/(2\\sigma))\\,y$ form an\n  equilibrium: $\\varphi(v)$ maximises the expected profit $\\mathbb E[(v - p(x + U))\\,x]$ over the\n  orders $x$ at every value $v$, and $p(\\varphi(V) + U) = \\mathbb E[V \\mid \\varphi(V) + U]$\n  almost surely; the price impact is $\\lambda = \\tau/(2\\sigma)$. That no other equilibrium\n  exists is `thm:kyle-equilibrium-unique`.",
   "name": "MathFin.kyleEquilibrium_exists",
   "module": "MathFin.Markets.Microstructure.Kyle",
-  "line": 532,
+  "line": 533,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:kyle-equilibrium",

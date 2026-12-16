@@ -19,8 +19,8 @@ martingale transform of that vector by the predictable vector of holdings.
 
 The sampled market keeps the original asset index and quotes its prices in numéraire
 units. Under joint no arbitrage, Dalang–Morton–Willinger supplies an equivalent
-martingale measure for the vector of sampled prices. Coordinate projections turn it into a common pricing measure of
-the sampled market. In the reverse direction the pricing measure has an equivalent
+martingale measure for the sampled vector. Its projections give a common pricing measure
+of the sampled market. In the reverse direction the pricing measure has an equivalent
 extension from the terminal information, under which the vector is a martingale.
 
 ## Main definitions
