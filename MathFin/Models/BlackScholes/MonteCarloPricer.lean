@@ -299,18 +299,23 @@ lemma setIntegral_const_mul_sub_const_mul_add_const_mul {s : Set ℝ} {f₁ f₂
   rw [hadd, integral_sub (h₁.const_mul b₁) (h₂.const_mul b₂),
     integral_const_mul, integral_const_mul, integral_const_mul]
 
-/-- The Gaussian second moment of the strike difference on any measurable exercise region. -/
-private theorem integral_sq_sub_lognormal_on {s : Set ℝ} (hs : MeasurableSet s) (K S m v : ℝ) :
-    ∫ z in s, (K - S * Real.exp (m + v * z)) ^ 2 ∂(gaussianReal 0 1) =
+/-- The squared strike difference for a Black–Scholes terminal price on an exercise region. -/
+private theorem integral_sq_strike_sub_bsTerminal_on {s : Set ℝ} (hs : MeasurableSet s)
+    (K S_0 r σ T : ℝ) :
+    let m := (r - σ ^ 2 / 2) * T
+    let v := σ * Real.sqrt T
+    ∫ z in s, (K - bsTerminal S_0 r σ T z) ^ 2 ∂(gaussianReal 0 1) =
       K ^ 2 * (∫ z in s, gaussianPDFReal 0 1 z)
-      - (2 * K * (S * Real.exp m)) * (∫ z in s, Real.exp (v * z) * gaussianPDFReal 0 1 z)
-      + (S ^ 2 * Real.exp (2 * m)) * (∫ z in s, Real.exp (2 * v * z) * gaussianPDFReal 0 1 z) := by
+      - (2 * K * (S_0 * Real.exp m)) * (∫ z in s, Real.exp (v * z) * gaussianPDFReal 0 1 z)
+      + S_0 ^ 2 * Real.exp (2 * m) * (∫ z in s, Real.exp (2 * v * z) * gaussianPDFReal 0 1 z) := by
+  intro m v
+  change ∫ z in s, (K - S_0 * Real.exp (m + v * z)) ^ 2 ∂(gaussianReal 0 1) = _
   calc
     _ = ∫ z, gaussianPDFReal 0 1 z • s.indicator
-        (fun x ↦ (K - S * Real.exp (m + v * x)) ^ 2) z := by
+        (fun x ↦ (K - S_0 * Real.exp (m + v * x)) ^ 2) z := by
       rw [← integral_indicator hs, integral_gaussianReal_eq_integral_smul
         (one_ne_zero : (1 : ℝ≥0) ≠ 0)]
-    _ = ∫ z in s, gaussianPDFReal 0 1 z * (K - S * Real.exp (m + v * z)) ^ 2 := by
+    _ = ∫ z in s, gaussianPDFReal 0 1 z * (K - S_0 * Real.exp (m + v * z)) ^ 2 := by
       rw [← integral_indicator hs]
       refine integral_congr_ae (.of_forall fun z ↦ ?_)
       beta_reduce
@@ -338,16 +343,6 @@ private theorem integral_exercise_payoff_sq {f : ℝ → ℝ} {s : Set ℝ}
       (fun z ↦ (K - bsTerminal S_0 r σ T z) ^ 2)) ∘ Z from funext fun ω ↦ hf (Z ω),
     hZ.integral_comp (hmeas.indicator hs).aestronglyMeasurable, integral_indicator hs]
 
-omit [IsProbabilityMeasure μ] in
-private theorem integral_discounted_sq (f : Ω → ℝ) (r T : ℝ) :
-    ∫ ω, (Real.exp (-r * T) * f ω) ^ 2 ∂μ =
-      Real.exp (-2 * r * T) * ∫ ω, (f ω) ^ 2 ∂μ := by
-  have hdiscount : Real.exp (-r * T) ^ 2 = Real.exp (-2 * r * T) := by
-    rw [pow_two, ← Real.exp_add]
-    congr 1
-    ring
-  simp_rw [mul_pow, hdiscount, integral_const_mul]
-
 /-- **Truncated second moment of the lognormal** (the put's second moment):
 
   `𝔼[(K − S_T)⁺²] = K²·Φ(−d₂) − 2·K·S₀·e^{μ + ν²/2}·Φ(−d₁)
@@ -367,9 +362,7 @@ theorem secondMoment_payoff (h : BSCallHyp μ S_0 K r σ T Z) :
   let v := σ * Real.sqrt T
   rw [integral_exercise_payoff_sq (f := fun z ↦ (max (K - bsTerminal S_0 r σ T z) 0) ^ 2)
     h.Z_law (s := Set.Iic (-d₂)) measurableSet_Iic]
-  · simp only [bsTerminal]
-    rw [integral_sq_sub_lognormal_on (s := Set.Iic (-d₂)) measurableSet_Iic
-        K S_0 ((r - σ ^ 2 / 2) * T) v,
+  · rw [integral_sq_strike_sub_bsTerminal_on (s := Set.Iic (-d₂)) measurableSet_Iic K S_0 r σ T,
       show ∫ z in Set.Iic (-d₂), gaussianPDFReal 0 1 z = Phi (-d₂) from by
       rw [setIntegral_gaussianPDFReal_eq_toReal measurableSet_Iic (0 : ℝ)]; rfl,
       integral_exp_mul_gaussianPDFReal_Iic, integral_exp_mul_gaussianPDFReal_Iic]
@@ -398,7 +391,8 @@ theorem secondMoment (h : BSCallHyp μ S_0 K r σ T Z) :
                 * Phi (-(bsd1 S_0 K r σ T))
             + S_0 ^ 2 * Real.exp (2 * (r - σ^2 / 2) * T + 2 * (σ * Real.sqrt T)^2)
                 * Phi (-(bsd1 S_0 K r σ T) - σ * Real.sqrt T)) := by
-  simp only [payoff, integral_discounted_sq, secondMoment_payoff h]
+  simp only [payoff, mul_pow, ← Real.exp_nat_mul, Nat.cast_ofNat, mul_neg, neg_mul,
+    mul_assoc, integral_const_mul, secondMoment_payoff h]
 
 /-- **The CLT limit variance in closed form** —
 `σ_H² = e^{-2rT}·(truncated second moment) − P²`: the variance of the discounted
@@ -599,9 +593,7 @@ theorem secondMoment_callPayoff (h : BSCallHyp μ S_0 K r σ T Z) :
   let v := σ * Real.sqrt T
   rw [integral_exercise_payoff_sq (f := fun z ↦ (max (bsTerminal S_0 r σ T z - K) 0) ^ 2)
     h.Z_law (s := Set.Ioi (-d₂)) measurableSet_Ioi]
-  · simp only [bsTerminal]
-    rw [integral_sq_sub_lognormal_on (s := Set.Ioi (-d₂)) measurableSet_Ioi
-        K S_0 ((r - σ ^ 2 / 2) * T) v,
+  · rw [integral_sq_strike_sub_bsTerminal_on (s := Set.Ioi (-d₂)) measurableSet_Ioi K S_0 r σ T,
       show ∫ z in Set.Ioi (-d₂), gaussianPDFReal 0 1 z = Phi d₂ from by
       rw [setIntegral_gaussianPDFReal_eq_toReal measurableSet_Ioi (0 : ℝ),
         gaussianReal_Ioi_toReal, neg_neg],
@@ -632,7 +624,8 @@ theorem secondMoment_mcCallPayoff (h : BSCallHyp μ S_0 K r σ T Z) :
             - 2 * K * (S_0 * Real.exp ((r - σ^2 / 2) * T + (σ * Real.sqrt T)^2 / 2))
                 * Phi (bsd1 S_0 K r σ T)
             + K ^ 2 * Phi (bsd2 S_0 K r σ T)) := by
-  simp only [mcCallPayoff, integral_discounted_sq, secondMoment_callPayoff h]
+  simp only [mcCallPayoff, mul_pow, ← Real.exp_nat_mul, Nat.cast_ofNat, mul_neg, neg_mul,
+    mul_assoc, integral_const_mul, secondMoment_callPayoff h]
 
 /-- **The CLT limit variance in closed form for the call**:
 `σ_C² = e^{-2rT}·(call-side truncated second moment) − C_BS²`, composed from
