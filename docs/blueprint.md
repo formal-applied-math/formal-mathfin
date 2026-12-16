@@ -394,10 +394,12 @@ graph TD
   quotesMarketRealisation["Arbitrage-free call quotes are the prices of a market"]:::proved
   sviMarketRealisation["A butterfly-free SVI slice is a market"]:::proved
   americanPutBoundaryContinuous["Continuity of the American put exercise boundary"]:::proved
+  americanPutGapCompleteMonotonicityObstruction["A Pick obstruction for the American put boundary gaps"]:::proved
   americanPutStockBoundaryCurvature["Strict convexity of the exercise boundary in stock units for a classical solution"]:::proved
   americanPutFreeBoundarySolution["The American put price solves the free-boundary problem"]:::proved
   americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
   americanPutBoundaryHypertranscendental["Hypertranscendence of the American put exercise boundary"]:::proved
+  americanPutLateMaturityConvexity["Strict convexity of the American put boundary beyond an explicit maturity"]:::proved
   americanPutPriceC1["The canonical American put market price is jointly C¹ at positive maturities"]:::proved
   americanPutSmoothBoundary["Smoothness of the American put exercise boundary"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
@@ -1560,6 +1562,27 @@ graph TD
   isometryExtension --> americanPutBoundaryContinuous
   itoFormulaC2 --> americanPutBoundaryContinuous
   pricingEquationDirichlet --> americanPutBoundaryContinuous
+  americanPrice --> americanPutGapCompleteMonotonicityObstruction
+  americanPutValue --> americanPutGapCompleteMonotonicityObstruction
+  brownianMotion --> americanPutGapCompleteMonotonicityObstruction
+  brownianNaturalFiltration --> americanPutGapCompleteMonotonicityObstruction
+  canonicalAmericanPrice --> americanPutGapCompleteMonotonicityObstruction
+  commonFiltrationItoIntegral --> americanPutGapCompleteMonotonicityObstruction
+  localMartingale --> americanPutGapCompleteMonotonicityObstruction
+  market --> americanPutGapCompleteMonotonicityObstruction
+  pricingMeasure --> americanPutGapCompleteMonotonicityObstruction
+  snellEnvelope --> americanPutGapCompleteMonotonicityObstruction
+  americanPutDiscountedSupermartingale --> americanPutGapCompleteMonotonicityObstruction
+  americanPutInteriorPde --> americanPutGapCompleteMonotonicityObstruction
+  americanPutOptimalExercise --> americanPutGapCompleteMonotonicityObstruction
+  americanPutSpotConvexity --> americanPutGapCompleteMonotonicityObstruction
+  americanPutTotalReturnMarket --> americanPutGapCompleteMonotonicityObstruction
+  americanPutWaitingInequality --> americanPutGapCompleteMonotonicityObstruction
+  bermudanApproximation --> americanPutGapCompleteMonotonicityObstruction
+  bermudanSnellEnvelope --> americanPutGapCompleteMonotonicityObstruction
+  isometryExtension --> americanPutGapCompleteMonotonicityObstruction
+  itoFormulaC2 --> americanPutGapCompleteMonotonicityObstruction
+  pricingEquationDirichlet --> americanPutGapCompleteMonotonicityObstruction
   americanPutFreeBoundaryProblem --> americanPutStockBoundaryCurvature
   americanPutSmoothSolution --> americanPutStockBoundaryCurvature
   americanPutBoundaryMonotone --> americanPutStockBoundaryCurvature
@@ -1626,6 +1649,31 @@ graph TD
   isometryExtension --> americanPutBoundaryHypertranscendental
   itoFormulaC2 --> americanPutBoundaryHypertranscendental
   pricingEquationDirichlet --> americanPutBoundaryHypertranscendental
+  americanPrice --> americanPutLateMaturityConvexity
+  americanPutFreeBoundaryProblem --> americanPutLateMaturityConvexity
+  americanPutValue --> americanPutLateMaturityConvexity
+  brownianMotion --> americanPutLateMaturityConvexity
+  brownianNaturalFiltration --> americanPutLateMaturityConvexity
+  canonicalAmericanPrice --> americanPutLateMaturityConvexity
+  commonFiltrationItoIntegral --> americanPutLateMaturityConvexity
+  localMartingale --> americanPutLateMaturityConvexity
+  market --> americanPutLateMaturityConvexity
+  pricingMeasure --> americanPutLateMaturityConvexity
+  snellEnvelope --> americanPutLateMaturityConvexity
+  americanPutBoundaryContinuous --> americanPutLateMaturityConvexity
+  americanPutBoundaryMonotone --> americanPutLateMaturityConvexity
+  americanPutDiscountedSupermartingale --> americanPutLateMaturityConvexity
+  americanPutFreeBoundarySolution --> americanPutLateMaturityConvexity
+  americanPutInteriorPde --> americanPutLateMaturityConvexity
+  americanPutOptimalExercise --> americanPutLateMaturityConvexity
+  americanPutSpotConvexity --> americanPutLateMaturityConvexity
+  americanPutTotalReturnMarket --> americanPutLateMaturityConvexity
+  americanPutWaitingInequality --> americanPutLateMaturityConvexity
+  bermudanApproximation --> americanPutLateMaturityConvexity
+  bermudanSnellEnvelope --> americanPutLateMaturityConvexity
+  isometryExtension --> americanPutLateMaturityConvexity
+  itoFormulaC2 --> americanPutLateMaturityConvexity
+  pricingEquationDirichlet --> americanPutLateMaturityConvexity
   americanPrice --> americanPutPriceC1
   americanPutFreeBoundaryProblem --> americanPutPriceC1
   americanPutValue --> americanPutPriceC1
@@ -2145,10 +2193,12 @@ graph TD
 | `thm:quotes-market-realisation` Arbitrage-free call quotes are the prices of a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aquotes-market-realisation%22%20in%3Abody) |
 | `thm:svi-market-realisation` A butterfly-free SVI slice is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asvi-market-realisation%22%20in%3Abody) |
 | `thm:american-put-boundary-continuous` Continuity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-continuous%22%20in%3Abody) |
+| `thm:american-put-gap-complete-monotonicity-obstruction` A Pick obstruction for the American put boundary gaps | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-gap-complete-monotonicity-obstruction%22%20in%3Abody) |
 | `thm:american-put-stock-boundary-curvature` Strict convexity of the exercise boundary in stock units for a classical solution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-stock-boundary-curvature%22%20in%3Abody) |
 | `thm:american-put-free-boundary-solution` The American put price solves the free-boundary problem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-free-boundary-solution%22%20in%3Abody) |
 | `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
 | `thm:american-put-boundary-hypertranscendental` Hypertranscendence of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-hypertranscendental%22%20in%3Abody) |
+| `thm:american-put-late-maturity-convexity` Strict convexity of the American put boundary beyond an explicit maturity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-late-maturity-convexity%22%20in%3Abody) |
 | `thm:american-put-price-c1` The canonical American put market price is jointly C¹ at positive maturities | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-price-c1%22%20in%3Abody) |
 | `thm:american-put-smooth-boundary` Smoothness of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-smooth-boundary%22%20in%3Abody) |
 | `def:calibrated-martingale-measures` Calibrated martingale measures of finite entropy | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acalibrated-martingale-measures%22%20in%3Abody) |
