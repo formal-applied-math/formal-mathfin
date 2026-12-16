@@ -17,11 +17,11 @@ public import Mathlib.Tactic.Ring
 The unlevered and levered firms have equal pre-tax, pre-financing cash flows,
 and their tax bases differ by deductible interest. The pricing recursion
 under a common pricing measure gives the value of the future tax advantages.
-The finite and perpetual cases are kept separate.
+The perpetual formulas use firm-value and debt-policy transversality for different limits.
 
 ## Main definitions
 
-* `firmCashFlowAfterTax`, `leveredEquityCashFlow`, `taxShield`, `DebtPolicyTransversality`
+* `firmCashFlowAfterTax`, `leveredEquityCashFlow`, `taxShield`
 
 ## Main results
 
@@ -55,6 +55,11 @@ The finite and perpetual cases are kept separate.
 
 * [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
   Chapter 2
+* [P. Fernández, *The Value of Tax Shields and the Risk of the Net Increase of
+  Debt*][Fernandez2004], equation (12).
+* [P. Fernández, *Reply to “Comment on the Value of Tax Shields Is Not Equal to the Present
+  Value of Tax Shields”*][Fernandez2005], equation (16a).
+* [S. C. Myers, *Interactions of Corporate Financing and Investment Decisions*][Myers1974].
 
 ## Tags
 
@@ -90,7 +95,7 @@ theorem debtInterest_eq_of_isEMM {P Q : Measure Ω} {F : Filtration ℕ m}
     (hpayoff : CF (t + 1) + D (t + 1) = D t + Z (t + 1))
     (hZknown : Measurable[F t] (Z (t + 1))) :
     Z (t + 1) =ᵐ[Q] debtInterest D r (t + 1) := by
-  haveI := hEMM.isProb
+  have := hEMM.isProb
   have hstep := (isEMM_discountedGains_iff hEMM.toIsEquivProbMeasure
     hr hCF hD hCFknown hDknown).mp hEMM t ht
   have hInt : Integrable (D t + Z (t + 1)) Q := by
@@ -245,7 +250,6 @@ theorem taxShield_eq_afterTaxCashFlowDifference {Q : Measure Ω}
       exact hce.symm.mono fun _ hω _ => hω
     · exact ae_of_all _ fun _ h => (hs h).elim
   filter_upwards [hcond] with ω hc
-  change taxShield Q F τ Bu Bl r t T ω = _
   rw [← Finset.sum_sub_distrib]
   unfold taxShield
   apply Finset.sum_congr rfl
@@ -429,12 +433,7 @@ that market value. The debt process is integrable, the current balance is
 known, and the terminal balance vanishes. Deterministic risk-free rates may
 vary by date. The differences are changes in balances, not additional issues
 of debt. No particular financing policy or separate formula for the tax base
-is imposed.
-
-References: P. Fernández (2004), *The Value of Tax Shields and the Risk of the
-Net Increase of Debt*, IESE Working Paper 544, SSRN 506005; P. Fernández (2005),
-*Reply to ‘comment on the value of tax shields is NOT equal to the present
-value of tax shields’*, Quarterly Review of Economics and Finance 45, 188–192. -/
+is imposed. -/
 theorem fernandezTheorem {Q : Measure Ω} [IsProbabilityMeasure Q] {F : Filtration ℕ m}
     {τ : ℝ → ℝ} {Bu Bl D Vu Vl : ℕ → Ω → ℝ} {r : ℕ → ℝ} {τ₀ : ℝ} {t T : ℕ}
     (ht : t ≤ T) (hr : ∀ i < T, 0 < 1 + r i)
@@ -468,10 +467,7 @@ valuation. No assumption that the debt is constant over time is needed.
 The identity itself is algebraic; its valuation interpretation uses the
 pricing hypotheses of `modiglianiMiller_withTaxes`.
 
-This is the deterministic-debt specialization of the APV approach of S. C. Myers
-(1974), *Interactions of Corporate Financing and Investment Decisions—
-Implications for Capital Budgeting*, Journal of Finance 29, 1–25,
-doi:10.1111/j.1540-6261.1974.tb00021.x. Myers's general APV rule is broader. -/
+This is the deterministic-debt specialization of Myers's APV approach. -/
 theorem myersTheorem {Q : Measure Ω} [IsProbabilityMeasure Q] {F : Filtration ℕ m}
     {τ : ℝ → ℝ} {Bu Bl D : ℕ → Ω → ℝ} {r d : ℕ → ℝ} {τ₀ : ℝ} {t T : ℕ}
     (hD : ∀ i, t ≤ i → i < T → D i =ᵐ[Q] fun _ => d i)
@@ -507,27 +503,16 @@ theorem myersTheorem {Q : Measure Ω} [IsProbabilityMeasure Q] {F : Filtration �
   rw [hshield]
   exact Finset.sum_congr rfl fun s hs => by rw [hc s hs]
 
-/-- Assumption 2.4 (debt policy satisfies transversality).
-This is the existing risk-neutral transversality condition applied to the debt
-market-value process and the deterministic money-market account. -/
-abbrev DebtPolicyTransversality (Q : Measure Ω) (F : Filtration ℕ m)
-    (r : ℕ → ℝ) (D : ℕ → Ω → ℝ) : Prop :=
-  MathFin.RiskNeutralTransversality Q F (fun i _ => discountDenom r 0 i) D
-
 /-- For nonzero gross rates, discounting to the valuation date gives the
 equivalent formulation of debt transversality in Assumption 2.4. -/
 theorem debtPolicyTransversality_iff {Q : Measure Ω} {F : Filtration ℕ m}
     {r : ℕ → ℝ} {D : ℕ → Ω → ℝ} (hr : ∀ i, 1 + r i ≠ 0) :
-    DebtPolicyTransversality Q F r D ↔
+    MathFin.RiskNeutralTransversality Q F (fun i _ ↦ discountDenom r 0 i) D ↔
       ∀ t : ℕ, ∀ᵐ ω ∂Q, Tendsto (fun n =>
         (Q[D (t + n) | F t]) ω / discountDenom r t (t + n)) atTop (𝓝 0) := by
   have hsplit (t n : ℕ) : discountDenom r 0 (t + n) =
-      discountDenom r 0 t * discountDenom r t (t + n) := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [Nat.add_succ, discountDenom_succ r (Nat.zero_le (t + n)),
-        discountDenom_succ r (Nat.le_add_right t n), ih, mul_assoc]
+      discountDenom r 0 t * discountDenom r t (t + n) :=
+    (Finset.prod_Ico_consecutive (fun i ↦ 1 + r i) (Nat.zero_le t) (Nat.le_add_right t n)).symm
   have hrel (t : ℕ) : ∀ᵐ ω ∂Q, ∀ n : ℕ,
       (Q[(fun x => D (t + n) x / discountDenom r 0 (t + n)) | F t]) ω *
         discountDenom r 0 t =
@@ -570,7 +555,7 @@ theorem debtPolicyTransversality_iff_valuation {Q : Measure Ω} [IsProbabilityMe
     {F : Filtration ℕ m} {D : ℕ → Ω → ℝ} {r : ℕ → ℝ}
     (hr : ∀ i, 1 + r i ≠ 0) (hD : ∀ i, Integrable (D i) Q)
     (hknown : Adapted F D) :
-    DebtPolicyTransversality Q F r D ↔
+    MathFin.RiskNeutralTransversality Q F (fun i _ ↦ discountDenom r 0 i) D ↔
       ∀ t : ℕ, ∀ᵐ ω ∂Q, Tendsto (fun n => ∑ s ∈ Finset.Ioc t (t + n),
         (Q[debtCashFlow D r s | F t]) ω / discountDenom r t s)
         atTop (𝓝 (D t ω)) := by
@@ -604,7 +589,7 @@ theorem fernandezTheorem_perpetual {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hknown : Measurable[F t] (D t))
     (htax : ∀ i, ∀ᵐ ω ∂Q, firmIncomeTax τ Bu (i + 1) ω -
       firmIncomeTax τ Bl (i + 1) ω = τ₀ * (r i * D i ω))
-    (htrans : DebtPolicyTransversality Q F r D)
+    (htrans : MathFin.RiskNeutralTransversality Q F (fun i _ ↦ discountDenom r 0 i) D)
     (hlimit : ∀ᵐ ω ∂Q, Tendsto (fun n => taxShield Q F τ Bu Bl r t (t + n) ω)
       atTop (𝓝 (L ω))) :
     ∀ᵐ ω ∂Q, Tendsto (fun n => τ₀ * D t ω +

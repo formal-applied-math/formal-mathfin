@@ -131,6 +131,24 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-15 — corpus 1149, modules 1316 — firm income tax and debt valuation
+
+Three read-only reviewers compared Andreas Löffler's proofs with the June author
+draft and the existing DCF tower. The debt-interest derivation is the model's
+first-principles link to FTAP. It uses known full repayment and the existing
+gains martingale theorem to recover the interest rule. The finite-cutoff
+Fernández identity keeps the terminal debt balance visible. This explains the
+debt-policy limit in the perpetual result separately from firm transversality.
+
+### Ranked backlog
+
+1. Scope the Miles–Ezzell corpus claim to the forward default-free case and repair
+   the draft's equation locators and bibliography. [done: DCF contribution integration]
+2. Trace the debt-interest theorem and the Miles–Ezzell result into the DCF blueprint.
+   [done: thm:dcf-risk-free-debt-interest and thm:dcf-miles-ezzell]
+3. Apply the existing risk-neutral transversality predicate to debt and use the
+   interval-product identity for discount normalization. [done: TaxShield.lean]
+
 ## 2026-12-14 — corpus 1148, modules 1312 — American put hypertranscendence integration
 
 Three read-only reviewers traced Robert Martin's proof to the existing Brownian stopping

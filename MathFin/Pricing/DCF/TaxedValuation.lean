@@ -12,10 +12,9 @@ public import MathFin.Pricing.DCF.TaxShield
 
 All values are ex-payment market values. The one-period loans are refinanced
 at their market values without default. In the equity payoff, principal
-repayment is net of the new borrowing: the new debt is not an additional
-payment from the shareholders. In equation (2.29), the repayment must be
-read as net principal repayment; using the full old balance there would
-omit the proceeds of the new borrowing. The three approaches use different
+repayment is net of the new borrowing, as in §2.7.3 of the June draft. This
+specifies the cash-flow component of the residual equity payoff in equation
+(2.28). The three approaches use different
 cash-flow/value pairings, and each discounted valuation uses only its own
 deterministic (possibly time-dependent) cost of capital.
 
@@ -32,10 +31,10 @@ belongs to that application, not to the general result.
 
 ## Main results
 
-* `leveredEquityCashFlow_eq_netRepayment`: equation (2.29) with net principal repayment.
+* `leveredEquityCashFlow_eq_netRepayment`: net principal repayment in the equity cash flow.
 * `flowToEquity_valuation`, `totalCashFlow_valuation`, `wacc_valuation`: Theorems 2.8, 2.9, 2.11.
 * `tcf_textbookFormula`, `wacc_textbookFormula`: Theorems 2.10 and 2.12.
-* `tcf_eq_wacc_add_taxDebt`: equation (2.30).
+* `tcf_eq_wacc_add_taxDebt`: equation (2.29).
 * `debtRatio_of_distinct_rates`: recovery of a weight requires distinct component rates.
 * `deterministicCapitalCosts_iff`: with deterministic debt ratios and nonzero equity
   shares, determinism of any one of the three costs implies determinism of the others.
@@ -45,6 +44,8 @@ belongs to that application, not to the general result.
 
 * [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
   §2.5.1–2.5.3
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
+  equations (2.28) and (2.29), §2.7.3.
 
 ## Tags
 
@@ -59,8 +60,8 @@ namespace MathFin.DCF
 
 variable {Ω : Type*}
 
-/-- Equation (2.29) for risk-free debt. Net principal repayment is old debt
-minus new debt. Both balances are market values. -/
+/-- The equity cash-flow component of equation (2.28) for risk-free debt.
+Net principal repayment is old debt minus new debt, both at market value. -/
 theorem leveredEquityCashFlow_eq_netRepayment (τ : ℝ → ℝ)
     (Bl Xl D : ℕ → Ω → ℝ) (r : ℕ → ℝ) (t : ℕ) (ω : Ω) :
     leveredEquityCashFlow τ Bl Xl D r (t + 1) ω =
@@ -173,9 +174,11 @@ theorem tcf_textbookFormula
       (1 + r t) * D t ω at hcω
   simp only [tcfCostOfCapital, leveredCostOfEquity, debtRatio, costOfCapital]
   rw [hcω]
-  field_simp [he, hv] <;> (try rw [hvalue]) <;> ring
+  field_simp [he, hv]
+  rw [hvalue]
+  ring
 
-/-- Equation (2.30). The only tax-base assumption is that deductible interest
+/-- Equation (2.29). The only tax-base assumption is that deductible interest
 reduces the levered tax base; pre-tax, pre-financing cash flows agree.
 The rate of the common constant tariff is `τ₀`. With risk-free debt the
 difference between the two conditional expected returns is the tax advantage
@@ -212,7 +215,8 @@ theorem tcf_eq_wacc_add_taxDebt {τ₀ : ℝ}
       (τ₀ * r t) * D t ω at hcω
   simp only [tcfCostOfCapital, waccCostOfCapital, debtRatio, costOfCapital]
   rw [hcω]
-  field_simp [hv] <;> ring
+  field_simp [hv]
+  ring
 
 /-- Theorem 2.12 (WACC textbook formula) for risk-free debt. This combines the
 TCF payoff decomposition and the tax difference; the conditional expected
@@ -247,14 +251,13 @@ end Textbook
 /-- A deterministic weighted rate identifies a deterministic weight only if
 the component rates are distinct. At equal component rates the weighted
 rate is independent of the weight. Apply with the debt rate for TCF and
-the after-tax debt rate for WACC. Equation (2.30) identifies the weight
+the after-tax debt rate for WACC. Equation (2.29) identifies the weight
 from the two deterministic weighted rates only when the tax rate times
 the debt rate is nonzero. -/
 theorem debtRatio_of_distinct_rates {a b k : ℝ} {l : Ω → ℝ} {P : Measure Ω}
     (hne : b ≠ a) (h : ∀ᵐ ω ∂P, k = a * (1 - l ω) + b * l ω) :
     l =ᵐ[P] fun _ => (k - a) / (b - a) := by
   filter_upwards [h] with ω hω
-  change l ω = (k - a) / (b - a)
   apply (eq_div_iff (sub_ne_zero.mpr hne)).2
   rw [hω]
   ring
@@ -282,7 +285,6 @@ private theorem deterministicCostOfCapital_iff_affine
     change costOfCapital P F C₂ V₂ i ω =
       costOfCapital P F C₁ V₁ i ω * a i + b i at hw
     change costOfCapital P F C₁ V₁ i ω = k i at hω
-    change costOfCapital P F C₂ V₂ i ω = k i * a i + b i
     rw [hw, hω]
   · rintro ⟨k, hk⟩
     refine ⟨fun i => (k i - b i) / a i, ?_⟩
@@ -291,7 +293,6 @@ private theorem deterministicCostOfCapital_iff_affine
     change costOfCapital P F C₂ V₂ i ω =
       costOfCapital P F C₁ V₁ i ω * a i + b i at hw
     change costOfCapital P F C₂ V₂ i ω = k i at hω
-    change costOfCapital P F C₁ V₁ i ω = (k i - b i) / a i
     apply (eq_div_iff (ha i hi)).2
     rw [hω] at hw
     linarith
@@ -301,7 +302,7 @@ variable [IsProbabilityMeasure P]
 
 /-- Under a deterministic debt ratio strictly different from one, either of the
 two textbook formulas transports determinism in both directions between the
-equity return and the weighted return. Equation (2.30) transports it between
+equity return and the weighted return. Equation (2.29) transports it between
 the two weighted returns without any nonzero tax advantage requirement.
 Thus any one of FTE, TCF and WACC having deterministic date-dependent costs
 implies that the other two do as well. This does not assert that the costs

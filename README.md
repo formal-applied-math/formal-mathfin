@@ -13,8 +13,8 @@ no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk me
 actuarial mathematics.
 
 The [corpus](docs/glossary.md#corpus) records 1149 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1101 are proved in
-full, 19 restate a lemma from Mathlib or BrownianMotion, and 29 are
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1100 are proved in
+full, 19 restate a lemma from Mathlib or BrownianMotion, and 30 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and

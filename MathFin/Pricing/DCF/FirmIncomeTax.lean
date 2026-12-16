@@ -99,7 +99,7 @@ open ProbabilityTheory
 
 /-- The interest due at date `t + 1` on the debt market value `D t`
 raised at date `t`, with the same deterministic risk-free rate `r t` as in DCF
-pricing. The zero-date payment is a placeholder since DCF payments start at date one. -/
+pricing. The interest payment at date zero is defined to be zero. -/
 noncomputable def debtInterest {Ω : Type*} (D : ℕ → Ω → ℝ) (r : ℕ → ℝ) : ℕ → Ω → ℝ
   | 0, _ => 0
   | t + 1, ω => r t * D t ω

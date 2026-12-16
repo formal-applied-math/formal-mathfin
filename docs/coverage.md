@@ -93,8 +93,8 @@ draft](https://wacc.info/pdfs/S-DCF.pdf). It records the convergent-growth branc
 Theorem 2.3 (p. 60) as reduced cores. The finite zero-terminal-value version of termwise
 equivalence and the constant-cost counterexample have their own statements.
 
-The firm-income-tax extension records `mf-dcf-miles-ezzell-adjustment`, the finite-horizon
-forward direction of Theorem 2.13, under deterministic market-value debt ratios, deterministic
+The firm-income-tax extension records `mf-dcf-miles-ezzell-adjustment`, a reduced core of
+Theorem 2.13 covering the default-free finite-horizon forward direction, under deterministic market-value debt ratios, deterministic
 conditional growth of unlevered after-tax cash flows, the given pricing recursions and the
 stated nonvanishing conditions. `DCF.milesEzzell_from_unlevered` derives deterministic WACC
 from deterministic unlevered capital costs. The reverse direction is a separate library theorem.
