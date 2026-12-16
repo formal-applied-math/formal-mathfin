@@ -5,7 +5,6 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
 public import MathFin.Probability.Analysis.CompleteMonotonicity.Mixtures
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.PickContinuation
 
@@ -53,9 +52,6 @@ theorem pick_rate_end (k h p : ℝ) :
   push_cast
   ring
 
-private theorem pick_rate_analytic (k h : ℝ) (w : ℂ) : AnalyticAt ℂ (pickRate k h) w :=
-  analyticAt_const.sub (analyticAt_id.pow 2)
-
 private theorem pick_rate_left (hk : 0 < k) (hh : 0 ≤ h)
     {w : ℂ} (hw : 0 < w.re) (hz : (pickRate k h w).re < 0) :
     rateTransform 0 (logGap k h) (pickRate k h w) = firstSheet k h (balanceEntire k h) w := by
@@ -87,14 +83,14 @@ theorem pick_continue (hk : 0 < k) (hh : 0 ≤ h)
     · exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by norm_num) hu) hp
     · nlinarith
   have left : AnalyticOnNhd ℂ (fun z ↦ P (pickRate k h z)) U :=
-    fun z hz ↦ (hP _ (domain z hz).1).comp (pick_rate_analytic k h z)
+    fun z hz ↦ (hP _ (domain z hz).1).comp (pickRate_analyticAt k h z)
   have right : AnalyticOnNhd ℂ (fun z ↦ (c:ℂ)*firstSheet k h (balanceEntire k h) z +
       H (pickRate k h z)) U := by
     intro z hz
     obtain ⟨h₁,h₂⟩ := domain z hz
     have hn : pickRate k h z ≠ 0 := fun he ↦ by simp [lowerDomain,he] at h₁
     exact (analyticAt_const.mul (pick_sheet_analytic hk hh hn h₂)).add
-      ((hH _ h₂).comp (pick_rate_analytic k h z))
+      ((hH _ h₂).comp (pickRate_analyticAt k h z))
   let a : ℂ := ((2*speed k h : ℝ):ℂ) + p*Complex.I
   have ha : a ∈ U := ⟨_,mul_pos (show (0:ℝ) < 2 by norm_num) (speed_pos hk h),rfl⟩
   have ha' : 0 < a.re := by simp [a,speed_pos hk h]
@@ -107,7 +103,7 @@ theorem pick_continue (hk : 0 < k) (hh : 0 ≤ h)
     rw [← hi]
     exact Complex.re_add_im w
   refine left.eqOn_of_preconnected_of_eventuallyEq right hU ha ?_ hw
-  have hr := (pick_rate_analytic k h a).continuousAt
+  have hr := (pickRate_analyticAt k h a).continuousAt
   filter_upwards [Complex.continuous_re.continuousAt.eventually (lt_mem_nhds ha'),
     (Complex.continuous_re.continuousAt.comp hr).eventually (gt_mem_nhds hz),
     (Complex.continuous_im.continuousAt.comp hr).eventually

@@ -151,6 +151,8 @@ Both statements use the actual market exercise boundary with explicit financial 
 4. Use the same secant comparison for the classical and late-maturity proofs, and the same
    exponential remainder bound for the log and stock gap estimates.
    [done: LineIntervalConvexity.lean and ExponentialRemainder.lean]
+5. Reuse analyticity of the frequency-to-rate map in both continuation arguments.
+   [done: `pickRate_analyticAt`]
 
 ## 2026-12-15 — corpus 1150, modules 1328 — joint regularity of the American put price
 
