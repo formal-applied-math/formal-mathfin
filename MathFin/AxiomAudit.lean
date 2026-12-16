@@ -4951,6 +4951,16 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DCF.costOfCapital
 
+/-- info: 'MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable
+
+/-- info: 'MathFin.DCF.priceAt_eq_of_discountedGains' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.priceAt_eq_of_discountedGains
+
 /-- info: 'MathFin.DCF.isEMM_discountedGains_iff' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
