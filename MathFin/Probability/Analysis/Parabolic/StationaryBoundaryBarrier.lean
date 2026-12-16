@@ -36,6 +36,7 @@ American put, optimal stopping, free boundary, parabolic regularity, MSC 35R35, 
 
 namespace MathFin
 
+/-- The stationary exponential profile with rate `ρ` that vanishes at `β`. -/
 noncomputable def stationaryBoundaryBarrier (ρ β x : ℝ) : ℝ :=
   1-Real.exp (-ρ*(x-β))
 

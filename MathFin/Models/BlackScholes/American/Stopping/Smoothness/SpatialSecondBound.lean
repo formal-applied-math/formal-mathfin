@@ -38,6 +38,8 @@ namespace MathFin.BlackScholes.AmericanPut.Stopping
 open Set Filter Boundary
 open scoped Topology
 
+/-- The upper bound for the spatial second derivative of the canonical exercise premium
+in the continuation region during the positive maturity interval `[a, T]`. -/
 noncomputable def actualSpatialSecondBound (k h x a T : ℝ) : ℝ :=
   actualTemporalDerivativeBound k h x a T+(|k-h-1|+k)*Real.exp x+k
 

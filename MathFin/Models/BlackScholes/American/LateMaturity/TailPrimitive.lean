@@ -39,6 +39,7 @@ open Hyper Set Stopping
 
 noncomputable section
 
+/-- The primitive based at `z = 0` of the discounted source at comparison intercept `d`. -/
 def capPrimitive (k h d z : ℝ) : ℝ :=
   perpetualExponent k h - (1 + perpetualExponent k h) * Real.exp d +
     Real.exp (-(negativeRootMagnitude k h) * z) *

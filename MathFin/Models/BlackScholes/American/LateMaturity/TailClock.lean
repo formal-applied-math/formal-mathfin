@@ -48,8 +48,11 @@ def gapFactor (k h : ℝ) : ℝ :=
   let s := floorBoundary k h
   4 * (Real.exp |a| * Real.exp (|a| * (-Real.log s))) / s
 
+/-- The distance from the perpetual log boundary to the cap on the secant intercept. -/
 def capWidth (k h : ℝ) := chordCap k h - Real.log (floorBoundary k h)
 
+/-- For `0 < k < h` and `1 < m`, the exponential gap estimate places the log boundary within
+`capWidth k h / m` of its perpetual level at this time. -/
 def clockStart (k h m : ℝ) :=
   Real.log (1 + m * gapFactor k h / capWidth k h) / speed k h ^ 2
 
