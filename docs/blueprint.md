@@ -164,6 +164,8 @@ graph TD
   brownianNowhereDifferentiable["Brownian paths are nowhere differentiable"]:::proved
   bsDelta["Black–Scholes Greeks"]:::proved
   bsPde["The Black–Scholes formula solves the Black–Scholes equation"]:::proved
+  bsPriceShapeTransfer["The price shape transfers from the payoff"]:::proved
+  bsRhoPathwisePayoff["Rho as the pathwise derivative of the payoff"]:::proved
   buhlmannCredibility["Bühlmann credibility"]:::proved
   capmEquilibrium["CAPM beta relation, given tangency of the market portfolio"]:::proved
   cirBondPde["The CIR bond price solves the CIR term-structure equation"]:::proved
@@ -563,6 +565,10 @@ graph TD
   brownianMotion --> brownianNowhereDifferentiable
   standardNormalCdf --> bsDelta
   standardNormalCdf --> bsPde
+  blackScholesLaw --> bsPriceShapeTransfer
+  standardNormalCdf --> bsPriceShapeTransfer
+  blackScholesLaw --> bsRhoPathwisePayoff
+  standardNormalCdf --> bsRhoPathwisePayoff
   portfolioVariance --> buhlmannCredibility
   portfolioVariance --> capmEquilibrium
   affineBondPde --> cirBondPde
@@ -1994,6 +2000,8 @@ graph TD
 | `thm:brownian-nowhere-differentiable` Brownian paths are nowhere differentiable | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abrownian-nowhere-differentiable%22%20in%3Abody) |
 | `thm:bs-delta` Black–Scholes Greeks | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-delta%22%20in%3Abody) |
 | `thm:bs-pde` The Black–Scholes formula solves the Black–Scholes equation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-pde%22%20in%3Abody) |
+| `thm:bs-price-shape-transfer` The price shape transfers from the payoff | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-price-shape-transfer%22%20in%3Abody) |
+| `thm:bs-rho-pathwise-payoff` Rho as the pathwise derivative of the payoff | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-rho-pathwise-payoff%22%20in%3Abody) |
 | `thm:buhlmann-credibility` Bühlmann credibility | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abuhlmann-credibility%22%20in%3Abody) |
 | `thm:capm-equilibrium` CAPM beta relation, given tangency of the market portfolio | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acapm-equilibrium%22%20in%3Abody) |
 | `thm:cir-bond-pde` The CIR bond price solves the CIR term-structure equation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acir-bond-pde%22%20in%3Abody) |

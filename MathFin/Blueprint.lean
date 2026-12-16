@@ -1682,6 +1682,25 @@ attribute [blueprint "thm:bs-delta"
   `HasDerivAt` derivation through `bs_identity`. -/)]
   MathFin.hasDerivAt_bsV_S
 
+attribute [blueprint "thm:bs-price-shape-transfer"
+  (title := "The price shape transfers from the payoff")
+  (uses := ["def:black-scholes-law", "def:standard-normal-cdf"])
+  (statement := /-- A property of maps $\mathbb{R} \to \mathbb{R}$ that composition with the
+  terminal flow (monotone in the spot), integration against the standard normal law and
+  positive scaling each preserve transfers from the payoff to the scaled integral: the
+  discounted price has the payoff's shape. The monotone and antitone twins and the convex
+  case are its instances, and the call and put shape theorems apply it directly. -/)]
+  MathFin.priceShape_of_payoffShape
+
+attribute [blueprint "thm:bs-rho-pathwise-payoff"
+  (title := "Rho as the pathwise derivative of the payoff")
+  (statement := /-- Differentiating the discounted payoff $r \mapsto e^{-r\tau} (S_T - K)^+$
+  under the integral, the call's rho is $\tau K e^{-r\tau} \gamma\{S_T > K\}$, the integral
+  of the payoff's pathwise derivative: the payoff's kink sits on the null set $\{S_T = K\}$,
+  so differentiation under the integral applies. By the exercise-region identification the
+  value is the closed form $K \tau e^{-r\tau} \Phi(d_2)$. -/)]
+  MathFin.hasDerivAt_bsV_r_pathwise
+
 attribute [blueprint "thm:implied-vol-existence"
   (title := "Implied volatility for every arbitrage-free price")
   (statement := /-- For $S, K, T > 0$, every call price $C$ in the open no-arbitrage range

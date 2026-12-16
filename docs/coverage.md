@@ -62,6 +62,27 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The price shape transfers from the payoff, and rho is a pathwise derivative (2026-12-16)
+
+The two results read the Black-Scholes price's shape and its rate sensitivity off the payoff
+through the terminal flow, as the refactor of `PayoffFlow.lean` (`mf-bs-price-shape-transfer`,
+`mf-bs-rho-pathwise-payoff`). The transfer lemma `priceShape_of_payoffShape` states once that
+a property of maps R -> R preserved by the terminal flow (monotone in the spot), the
+integration against the standard normal law and a positive scaling transfers from the payoff
+to the scaled integral: the monotone and antitone twins `monotone_integral_bsTerminal` and
+`antitone_integral_bsTerminal` and the convex case `convexOn_integral_bsTerminal` are its
+instances, the affine composition `convexOn_comp_bsTerminal` now goes through Mathlib's
+`ConvexOn.comp_affineMap`, and the call and put shape theorems `monotoneOn_bsV_S`,
+`convexOn_bsV_S`, `antitoneOn_bsP_S`, `convexOn_bsP_S` apply the transfer lemma directly.
+Rho: `hasDerivAt_bsV_r_pathwise` differentiates the discounted payoff under the integral,
+giving `tau*K*exp(-r*tau)` times the exercise-probability integral; the payoff's kink sits on
+the null set `{S_T = K}` and the integrand family is Lipschitz in the rate uniformly in the
+sample, so differentiation under the integral applies. Its value evaluates to the closed form
+`K*tau*exp(-r*tau)*Phi(d_2)` of `hasDerivAt_bsV_r` (PDE.lean) by
+`integral_indicator_one` and `gaussianReal_Ioi_toReal`; that evaluation is not stated as a
+separate theorem. Theta is not covered. Corpus 1155 to 1157 (1106 full before, 1108 after;
+both new entries `full`, 0 restatements).
+
 ### Stochastic DCF and the finite-horizon FTAP (2026-12-14)
 
 The DCF modules formalize discrete-time valuation before financing and firm income taxes.

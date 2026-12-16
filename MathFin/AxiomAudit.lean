@@ -5064,3 +5064,13 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DCF.TrinomialExample.solution_exists
+
+/-- info: 'MathFin.priceShape_of_payoffShape' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.priceShape_of_payoffShape
+
+/-- info: 'MathFin.hasDerivAt_bsV_r_pathwise' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hasDerivAt_bsV_r_pathwise

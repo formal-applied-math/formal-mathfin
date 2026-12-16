@@ -3194,6 +3194,51 @@
         "formalization_status": "full",
         "formalization_scope": "The exercise theorem is a static tilt of two independent Gaussian coordinates. The statement does not identify that weight with the terminal payoff of a bond. The rate theorem assumes the Wiener representation, derives the discount expectation, and prices coupon cash flows through Contract.value. The affine factorization and zero-correlation product split are companion theorems in the rates module."
       }
+    },
+    {
+      "id": "mf-bs-price-shape-transfer",
+      "name": "A Payoff Property Is a Price Property: the Shape Transfers Through the Flow, the Integral and the Discount",
+      "domain": "mathematical_finance",
+      "description": "Three operations turn a payoff into its price: composition with the terminal flow (monotone in the spot), integration against the standard normal law, and scaling by a positive factor, the price's discount. Any property of maps R to R that each operation preserves transfers from the payoff to the scaled integral. The monotone and antitone direction twins and the convex case are instances of this one lemma, and the call and put shape theorems (spot monotonicity, spot convexity) apply it directly: a monotone call payoff prices to a spot-monotone call, an antitone put payoff to a spot-antitone put, convex payoffs to convex prices.",
+      "metadata": {
+        "chapter": 9,
+        "reference": "Price shape from the payoff through the terminal flow (Hull Ch 11; Merton 1973)",
+        "citations": [
+          {
+            "key": "Hull"
+          },
+          {
+            "key": "Merton1973"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The transfer lemma is stated for an abstract property P of maps R to R with the three preservation facts as hypotheses (the terminal flow is monotone in the spot, integration against gaussianReal 0 1 preserves the shape of the integrand family, positive scaling preserves the shape); its content is fixing the pipeline once. The instances (Monotone, Antitone, ConvexOn) and the call and put applications live in the same module PayoffFlow.lean. The discount is a parameter c > 0; the price's discount is its instance c = exp(-r*tau)."
+      },
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.PayoffFlow\n\nopen MathFin MeasureTheory ProbabilityTheory\n\n/-- **A payoff property is a price property**: a property preserved by the terminal flow,\nthe integration and a positive scaling transfers from the payoff to the scaled integral. -/\ntheorem bs_price_shape_transfer_thm {P : (ℝ → ℝ) → Prop} {g : ℝ → ℝ} {r σ τ c : ℝ} (hc : 0 < c)\n    (hflow : ∀ ⦃h : ℝ → ℝ⦄, P h → ∀ z, P fun S ↦ h (bsTerminal S r σ τ z))\n    (hint : ∀ ⦃h : ℝ → ℝ⦄, (∀ S, Integrable (fun z ↦ h (bsTerminal S r σ τ z))\n        (gaussianReal 0 1)) →\n      (∀ z, P fun S ↦ h (bsTerminal S r σ τ z)) →\n      P fun S ↦ ∫ z, h (bsTerminal S r σ τ z) ∂gaussianReal 0 1)\n    (hsmul : ∀ ⦃h : ℝ → ℝ⦄, P h → ∀ c : ℝ, 0 < c → P fun S ↦ c * h S)\n    (hg : P g)\n    (hintg : ∀ S, Integrable (fun z ↦ g (bsTerminal S r σ τ z)) (gaussianReal 0 1)) :\n    P fun S ↦ c * ∫ z, g (bsTerminal S r σ τ z) ∂gaussianReal 0 1 :=\n  priceShape_of_payoffShape hc hflow hint hsmul hg hintg"
+      }
+    },
+    {
+      "id": "mf-bs-rho-pathwise-payoff",
+      "name": "Rho Is the Pathwise Derivative of the Payoff Under the Flow",
+      "domain": "mathematical_finance",
+      "description": "The call's rho is obtained by differentiating the discounted payoff r -> exp(-r*tau) * (S_T(r) - K)+ under the integral, not from the closed form: the derivative is tau*K*exp(-r*tau) times the integral of the exercise indicator, that is, the discounted exercise probability. The payoff's kink sits on the single sample point {S_T = K}, which the standard normal law does not charge, and the integrand family is Lipschitz in the rate uniformly in the sample on the ball of radius one (mean value on the interval for the asset leg and the discount, 1-Lipschitz positive part), so differentiation under the integral applies. The value evaluates to the closed form K*tau*exp(-r*tau)*Phi(d_2) of hasDerivAt_bsV_r by the exercise-region identification and the right-tail identity of the standard normal law.",
+      "metadata": {
+        "chapter": 9,
+        "reference": "BS rho as a pathwise derivative (Hull 19.5)",
+        "citations": [
+          {
+            "key": "Hull"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof for the call, at every r (not only r > 0): the integrand family is the discounted call payoff under the terminal flow with the rate as the parameter, differentiated by Mathlib's hasFDerivAt_integral_of_dominated_loc_of_lip' with the pointwise Lipschitz bound 2*tau*exp(-((r-1)*tau))*S_T(r+1) on the ball of radius one. The derivative value is stated as the integral of the exercise indicator; its evaluation to the closed form Phi(d_2) is named in the description and docstring but is not stated as a separate theorem, the closed-form derivation being hasDerivAt_bsV_r in PDE.lean. Theta is not claimed: the issue's pathwise reading covers rho only."
+      },
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.PayoffFlow\n\nopen MathFin MeasureTheory ProbabilityTheory Set\n\n/-- **Rho as the pathwise derivative of the payoff**: differentiating the discounted payoff\nunder the integral gives the discounted exercise probability. -/\ntheorem bs_rho_pathwise_payoff_thm {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)\n    (hτ : 0 < τ) :\n    HasDerivAt (fun r' ↦ bsV K r' σ S τ)\n      (Real.exp (-(r * τ)) * τ * K *\n        ∫ z, (Set.Ioi (-bsd2 S K r σ τ)).indicator (fun _ ↦ (1:ℝ)) z ∂gaussianReal 0 1) r :=\n  hasDerivAt_bsV_r_pathwise hS hK hσ hτ"
+      }
     }
   ]
 }
