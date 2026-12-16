@@ -79,7 +79,7 @@ private theorem physical_strict_transfer {S : Set ℝ}
   have hs : StrictAntiOn (physicalLog K r q σ) S := by
     intro s hs t ht hst
     rw [hp hs,hp ht]
-    exact canonical_strict_all hk hh (mul_pos ha (hS hs)) (mul_pos ha (hS ht))
+    exact canonicalLogBoundary_strictAntiOn_pos hk hh (mul_pos ha (hS hs)) (mul_pos ha (hS ht))
       (mul_lt_mul_of_pos_left hst ha)
   have he := strictConvexOn_exp_of_convex_injective hl.convexOn hs.injOn
   refine ⟨hl,hc,?_⟩

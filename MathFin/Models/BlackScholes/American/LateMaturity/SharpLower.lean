@@ -25,7 +25,8 @@ deficit with a heat dipole and bounds the deficit quadratically near `d`.
 * `deficit_quadratic`: for `0 < y ≤ L`, `deficit k h m d (d + 2 y) T` is at most
   `4 (m + 1)² e^{2 (m + 1) L} y²`.
 * `floor_log_neg`: `log (floorBoundary k h) < 0` for `k > 0`.
-* `canonical_sharp_lower`: `lowerCoeff v m d * tailScale v t ≤ canonicalLogBoundary k h t - d`
+* `lowerCoeff_tailScale_le_canonicalLogBoundary_gap`:
+  `lowerCoeff v m d * tailScale v t ≤ canonicalLogBoundary k h t - d`
   with `m = perpetualExponent k h`.
 
 ## References
@@ -96,7 +97,8 @@ theorem floor_log_neg {k : ℝ} (hk : 0 < k) (h : ℝ) : Real.log (floorBoundary
   exact (div_lt_iff₀ (by positivity)).mpr (by linarith)
 
 /-- Unconditional lower estimate for the actual log exercise gap. -/
-theorem canonical_sharp_lower {k h t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
+theorem lowerCoeff_tailScale_le_canonicalLogBoundary_gap {k h t : ℝ}
+    (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     let v := speed k h
     let m := perpetualExponent k h
     let d := Real.log (floorBoundary k h)

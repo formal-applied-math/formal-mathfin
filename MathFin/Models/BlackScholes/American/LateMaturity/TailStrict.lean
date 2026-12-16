@@ -18,9 +18,9 @@ in the continuation region then contradicts the terminal Hopf lemma.
 
 ## Main results
 
-* `canonical_strict_all`: the log-boundary is strictly decreasing on `(0, ∞)`.
-* `canonical_stock_strict_all`: the same for the boundary in the stock coordinate.
-* `canonical_carry_strict`: `h * canonicalStockBoundary k h t < k` for `t > 0`.
+* `canonicalLogBoundary_strictAntiOn_pos`: the log-boundary is strictly decreasing on `(0, ∞)`.
+* `canonicalStockBoundary_strictAntiOn_pos`: the same for the boundary in the stock coordinate.
+* `mul_canonicalStockBoundary_lt_rate`: `h * canonicalStockBoundary k h t < k` for `t > 0`.
 
 ## References
 
@@ -129,11 +129,11 @@ private theorem no_flat_slice {k h A U : ℝ} (hk : 0 < k)
   exact (lt_irrefl 0) hhopf
 
 /-- The log exercise boundary decreases strictly for every nonnegative yield. -/
-theorem canonical_strict_all {k h : ℝ} (hk : 0 < k) (hh : 0 ≤ h) :
+theorem canonicalLogBoundary_strictAntiOn_pos {k h : ℝ} (hk : 0 < k) (hh : 0 ≤ h) :
     StrictAntiOn (canonicalLogBoundary k h) (Ioi 0) := by
   rcases le_or_gt h k with hhk | hkh
   · exact canonicalLogBoundary_strictAntiOn hk hh hhk
-  have ha := canonical_antitone hk hh
+  have ha := canonicalLogBoundary_antitoneOn_pos hk hh
   intro A hA U hU hAU
   refine lt_of_le_of_ne (ha hA hU hAU.le) fun he => no_flat_slice hk hh hkh hA hAU ?_
   intro s hs
@@ -141,18 +141,18 @@ theorem canonical_strict_all {k h : ℝ} (hk : 0 < k) (hh : 0 ≤ h) :
   exact le_antisymm (ha hA hs' hs.1) (he.symm.trans_le (ha hs' hU hs.2))
 
 /-- Strict decrease in the stock coordinate. -/
-theorem canonical_stock_strict_all {k h : ℝ} (hk : 0 < k) (hh : 0 ≤ h) :
+theorem canonicalStockBoundary_strictAntiOn_pos {k h : ℝ} (hk : 0 < k) (hh : 0 ≤ h) :
     StrictAntiOn (canonicalStockBoundary k h) (Ioi 0) := by
   intro s hs t ht hst
   rw [← weak_exp_boundary hk hh ht, ← weak_exp_boundary hk hh hs]
-  exact Real.exp_lt_exp.mpr (canonical_strict_all hk hh hs ht hst)
+  exact Real.exp_lt_exp.mpr (canonicalLogBoundary_strictAntiOn_pos hk hh hs ht hst)
 
 /-- The carrying-cost bound is strict at every positive maturity. -/
-theorem canonical_carry_strict {k h t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
+theorem mul_canonicalStockBoundary_lt_rate {k h t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     h * canonicalStockBoundary k h t < k := by
   rcases hh.eq_or_lt with rfl | hh'
   · simpa using hk
-  have hs := canonical_stock_strict_all hk hh (half_pos ht) ht (half_lt_self ht)
+  have hs := canonicalStockBoundary_strictAntiOn_pos hk hh (half_pos ht) ht (half_lt_self ht)
   exact (mul_lt_mul_of_pos_left hs hh').trans_le (weak_carry hk hh (half_pos ht))
 
 end MathFin.BlackScholes.AmericanPut.Geometry

@@ -131,6 +131,24 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-16 — corpus 1152, modules 1352 — late-maturity convexity and the Pick obstruction
+
+The reviewers traced the remaining results in #796 to Robert Martin's pinned Lean
+development. The late-maturity certificate shares the right-tail bound with the classical
+put comparison. The canonical boundary's analyticity excludes affine segments once the
+secant argument gives convexity. The Pick proof places positive-mixture approximation in
+the analysis layer and uses the existing rate transform and canonical balance equation.
+Both statements use the actual market exercise boundary with explicit financial hypotheses.
+
+### Ranked backlog
+
+1. State the sufficient convexity deadline in physical units and transport both chord
+   inequalities to the market boundary. [done: PhysicalTailConvexity.lean]
+2. Trace the low-rate obstruction from the transform sign to the two normalized market gaps.
+   [done: Boundary/CompleteMonotonicity.lean]
+3. Name the retained late-maturity declarations for their price or boundary expression.
+   [done: LateMaturity/]
+
 ## 2026-12-15 — corpus 1150, modules 1328 — joint regularity of the American put price
 
 Three read-only reviewers traced the remaining proofs in #796 to Martin's pinned Lean

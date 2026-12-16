@@ -9,12 +9,14 @@ strictly convex.
 These are chord-inequality statements. A later development, described in
 [Analyticity and hypertranscendence](#analyticity-and-hypertranscendence), proves that for every
 `q ≥ 0` the boundary is real analytic at positive times, so it has classical derivatives of every
-order, and that it satisfies no algebraic differential equation. The development does not assert
-strictly positive logarithmic curvature or convexity when `q > r`.
+order, and that it satisfies no algebraic differential equation. The
+[late-maturity result](#late-maturity-convexity-and-complete-monotonicity) gives strict chord
+convexity of both boundaries beyond a sufficient deadline for every `q ≥ 0`.
 
 [`open-problems.md`](open-problems.md) (Tier 1, §1) records the case `0 < q < r` as open in the
-literature and these theorems as covering it: convexity was known at `q = 0` (Chen–Chadam–Cheng–Saunders;
-Ekström) and fails for `q > r`. The statements below include both endpoints `q = 0` and `q = r`.
+literature and these theorems as covering it. Convexity was known at `q = 0`
+(Chen–Chadam–Cheng–Saunders and Ekström). For `q > r` convexity on the whole positive-maturity
+axis fails near expiry. The statements below include both endpoints `q = 0` and `q = r`.
 
 ## Statements
 
@@ -180,6 +182,24 @@ contact. Quadratic bounds on its time increments and comparison with a stationar
 give a zero trace for the continuation time derivative. The result is on the canonical
 market price through its equality with the stopping value.
 [Martin’s pinned Lean proof](https://github.com/robertmartin8/AmericanPutConvexity/blob/5dabcb0a3c4988d05079d1fe40fc4634218ac69e/AmericanPutConvexity/Stopping/ActualPriceC1.lean#L81-L84)
+
+## Late-maturity convexity and complete monotonicity
+
+`brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline` gives a strict chord
+inequality for the exercise boundary and its logarithm relative to the strike at times
+`τ > physicalDeadline r q σ`. It assumes `K,r,σ > 0` and `q ≥ 0`. The deadline is zero
+for `q ≤ r`. For larger yields the secant comparison uses the exponential gap bound and
+the perpetual floor. Analyticity excludes equality on any affine segment.
+[Martin’s explicit deadline theorem](https://github.com/robertmartin8/AmericanPutConvexity/blob/5dabcb0a3c4988d05079d1fe40fc4634218ac69e/AmericanPutConvexity/Geometry/TailUsual.lean#L53-L63)
+
+In the normalized market, `brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom`
+subtracts the perpetual boundary and its logarithm from the corresponding stock and log
+boundaries. If `0 < k ≤ 1/529` and `0 ≤ h ≤ k`, each gap fails complete monotonicity on
+every closed tail starting at `T ≥ 0`. A sequence of finite positive exponential sums
+gives the Pick sign required by complete monotonicity. The canonical gap transform violates
+that sign at the first sheet. The stock gap adds an analytic correction to the log-gap
+transform and has the same obstruction.
+[Martin’s low-rate theorem](https://github.com/robertmartin8/AmericanPutConvexity/blob/5dabcb0a3c4988d05079d1fe40fc4634218ac69e/AmericanPutConvexity/Hyper/PickBoundary.lean#L61-L66)
 
 ## Scope
 

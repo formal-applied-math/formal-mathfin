@@ -4189,6 +4189,13 @@ The result is new and has not been refereed.
 stopping-price theorem to the normalized usual-filtration market price, with log spot
 and time to expiry as the two variables. The domain is the full positive-time half-plane.
 
+`mf-american-put-boundary-late-strict-convexity` records strict convexity of the market
+exercise boundary and its normalized logarithm on the open ray beyond the explicit
+physical deadline. `mf-american-put-boundary-gap-complete-monotonicity-obstruction`
+records Martin's low-rate obstruction for both normalized gaps on every nonnegative
+tail, with `0 < k ≤ 1/529` and `0 ≤ h ≤ k`. Both are full statements of the cited
+results in the pinned `AmericanPutConvexity` proof development.
+
 ### Implied volatility for every arbitrage-free price; the straddle form of bisection (2026-11-26)
 
 Three new entries carry `formalization_status: full`, closing issue #317's first

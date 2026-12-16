@@ -22,7 +22,7 @@ tail profile, at every maturity.
 ## Main results
 
 * `gapUpperConst_pos`: the upper constant is positive.
-* `canonical_gap_sandwich`: the two-sided bound on the gap at every `t > 0`.
+* `canonicalLogBoundary_gap_bounds`: the two-sided bound on the gap at every `t > 0`.
 
 ## Implementation notes
 
@@ -65,11 +65,12 @@ theorem gapUpperConst_pos (k h : ℝ) : 0 < gapUpperConst k h := by
   unfold gapUpperConst upperCoeff envelopeCoeff
   positivity
 
-theorem canonical_gap_sandwich (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
+theorem canonicalLogBoundary_gap_bounds (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     let g := canonicalLogBoundary k h t - Real.log (floorBoundary k h)
     gapLowerConst k h * tailScale (speed k h) t ≤ g ∧
     g ≤ gapUpperConst k h * tailScale (speed k h) t :=
-  ⟨canonical_sharp_lower hk hh ht,canonical_sharp_upper hk hh ht⟩
+  ⟨lowerCoeff_tailScale_le_canonicalLogBoundary_gap hk hh ht,
+    canonicalLogBoundary_gap_le_upperCoeff_tailScale hk hh ht⟩
 
 end
 end MathFin.BlackScholes.AmericanPut.Geometry

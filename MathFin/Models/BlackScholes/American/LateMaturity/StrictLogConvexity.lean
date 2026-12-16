@@ -71,9 +71,9 @@ theorem canonicalLogBoundary_strictConvexOn_of_convexOn {k h : ℝ} {S : Set ℝ
   intro x y z hx hz hxy hyz
   have hy : y ∈ S := hc.1.ordConnected.out hx hz ⟨hxy.le, hyz.le⟩
   let m := (b y - b x) / (y - x)
+  have hdec := canonicalLogBoundary_strictAntiOn_pos hk hh (hS hx) (hS hy) hxy
   have hm : m < 0 :=
-    div_neg_of_neg_of_pos (sub_neg.mpr (canonical_strict_all hk hh (hS hx) (hS hy) hxy))
-      (sub_pos.mpr hxy)
+    div_neg_of_neg_of_pos (sub_neg.mpr hdec) (sub_pos.mpr hxy)
   by_contra! hbad
   apply canonicalLogBoundary_ne_affineOn hk hh (hS hx) hxy (neg_pos.mpr hm)
     (d := b y - m * y)

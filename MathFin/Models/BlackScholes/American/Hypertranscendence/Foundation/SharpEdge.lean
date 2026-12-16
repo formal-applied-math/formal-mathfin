@@ -71,7 +71,8 @@ theorem exists_pos_le_weighted_logGap (hk : 0 < k) (hh : 0 ≤ h) :
   have hm := mul_le_mul_of_nonneg_left
     (mul_le_mul_of_nonneg_left hlim (Real.exp_pos (v^2*t)).le) hsc.le
   rw [heq] at hm
-  apply le_trans _ (mul_le_mul_of_nonneg_left (canonical_sharp_lower hk hh hp)
+  apply le_trans _ (mul_le_mul_of_nonneg_left
+    (lowerCoeff_tailScale_le_canonicalLogBoundary_gap hk hh hp)
     (by positivity : 0 ≤ t * Real.sqrt t * Real.exp (speed k h ^ 2 * t)))
   change C/4 ≤ t * Real.sqrt t * Real.exp (v^2*t) * (C * tailScale v t)
   linarith only [mul_le_mul_of_nonneg_left hm hc.le]

@@ -154,6 +154,8 @@ import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundary
 import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
 import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.DividendSolution
 import MathFin.Models.BlackScholes.American.Stopping.Smoothness.MarketPriceC1
+import MathFin.Models.BlackScholes.American.LateMaturity.PhysicalTailConvexity
+import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.CompleteMonotonicity
 import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
 import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFin.Models.BlackScholes.American.PremiumStrict
@@ -2072,6 +2074,22 @@ attribute [blueprint "thm:american-put-price-c1"
   The continuation time derivative tends to zero at contact, where the exercise payoff is
   locally constant in maturity. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.canonicalMarketPrice_contDiffOn_one
+
+attribute [blueprint "thm:american-put-late-maturity-convexity"
+  (uses := ["thm:american-put-total-return-market"])
+  (title := "Strict convexity of the American put boundary beyond an explicit maturity")
+  (statement := /-- For $K,r,\sigma>0$ and $q\ge0$, the market exercise boundary and its logarithm
+  relative to the strike are strictly convex on the open ray of times to expiry above
+  `physicalDeadline r q σ`. The deadline depends on the rate, yield and volatility. -/)]
+  MathFin.BlackScholes.AmericanPut.Geometry.brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline
+
+attribute [blueprint "thm:american-put-gap-complete-monotonicity-obstruction"
+  (uses := ["thm:american-put-total-return-market"])
+  (title := "A Pick obstruction for the American put boundary gaps")
+  (statement := /-- In the normalized usual-filtration market with $0<k\le1/529$ and
+  $0\le h\le k$, both the stock boundary gap and the log boundary gap above their respective
+  perpetual levels fail complete monotonicity on each closed tail starting at $T\ge0$. -/)]
+  MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom
 
 attribute [blueprint "thm:american-put-obstacle-comparison"
   (title := "Comparison with subsolutions for a classical solution, across the obstacle")

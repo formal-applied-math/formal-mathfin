@@ -26,7 +26,7 @@ observation below the cap and the perpetual floor.
 
 ## Main results
 
-* `canonical_antitone`: the canonical log-boundary is antitone on `(0, ∞)`.
+* `canonicalLogBoundary_antitoneOn_pos`: the canonical log-boundary is antitone on `(0, ∞)`.
 * `canonicalLogBoundary_convexOn_after_chordDeadline`: the convexity criterion from one observation.
 
 ## References
@@ -75,7 +75,7 @@ theorem tail_bottom_nonpos (hp : TailSolution k h p b) (hc : 0 ≤ c)
 theorem canonicalLogBoundary_below_capped_line_ordConnected (hk : 0 < k) (hkh : k < h)
     (hc : 0 < c) (hd : d ≤ chordCap k h) :
     OrdConnected {t | 0 < t ∧ canonicalLogBoundary k h t < d-c*t} := by
-  have hp := canonical_tail_solution hk hkh
+  have hp := canonicalPrice_tailSolution hk hkh
   have ht := tail_below_line_interval hp hc (hd.trans (cap_le_wall k h))
     (fun _ hx ↦ tail_bottom_nonpos hp hc.le hd hx)
   convert ht using 1
@@ -84,7 +84,7 @@ theorem canonicalLogBoundary_below_capped_line_ordConnected (hk : 0 < k) (hkh : 
   · simp only [Set.mem_ofPred_eq, rightBoundary_eq hpos]
   · simp [hpos]
 
-theorem canonical_antitone (hk : 0 < k) (hh : 0 ≤ h) :
+theorem canonicalLogBoundary_antitoneOn_pos (hk : 0 < k) (hh : 0 ≤ h) :
     AntitoneOn (canonicalLogBoundary k h) (Ioi 0) := by
   intro s hs t ht hst
   exact Real.log_le_log ((floor_pos hk h).trans_le (stock_floor hk hh ht))
@@ -101,7 +101,7 @@ theorem chordDeadline_gt_zero (hk : 0 < k) (hkh : k < h) (hT : 0 < T)
 theorem canonicalLogBoundary_convexOn_after_chordDeadline (hk : 0 < k) (hkh : k < h) (hT : 0 < T)
     (hB : canonicalLogBoundary k h T < chordCap k h) :
     ConvexOn ℝ (Ioi (chordDeadline k h T)) (canonicalLogBoundary k h) :=
-  convexOn_of_low_intercepts (canonical_antitone hk (hk.trans hkh).le)
+  convexOn_of_low_intercepts (canonicalLogBoundary_antitoneOn_pos hk (hk.trans hkh).le)
     (fun _ ht ↦ (log_floor_strict hk (hk.trans hkh).le ht).le)
     (fun _ _ hc hd ↦ canonicalLogBoundary_below_capped_line_ordConnected hk hkh hc hd) hT hB
 

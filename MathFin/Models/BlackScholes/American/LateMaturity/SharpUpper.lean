@@ -26,7 +26,8 @@ canonical price from below by the stationary put tail minus the envelope of `Hea
   `(x - d) exp (m - m (x - d) - v² t - (3/2) log (1 + t))`.
 * `price_envelope`: under the perpetual-put relations, the stationary put tail minus the envelope
   is at most the canonical price for `t > 0` and `x ≥ d`.
-* `canonical_sharp_upper`: `canonicalLogBoundary k h t - d ≤ upperCoeff v a m d * tailScale v t`
+* `canonicalLogBoundary_gap_le_upperCoeff_tailScale`:
+  `canonicalLogBoundary k h t - d ≤ upperCoeff v a m d * tailScale v t`
   with `m = perpetualExponent k h` and `a = (k - h - 1) / 2`.
 
 ## References
@@ -160,7 +161,7 @@ theorem price_envelope (hk : 0 < k) (hv : 0 < v) (hp : 0 < m)
 
 /-- The actual exercise gap is bounded above at the heat scale, uniformly
 in positive time, with no differentiated free boundary assumptions. -/
-theorem canonical_sharp_upper (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
+theorem canonicalLogBoundary_gap_le_upperCoeff_tailScale (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     let v := speed k h
     let m := perpetualExponent k h
     let a := (k-h-1)/2
