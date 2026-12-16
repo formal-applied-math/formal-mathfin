@@ -201,6 +201,23 @@ Yang Ye's delta theorem retains its attribution in the new owner module.
    [done: mf-bs-call-strictly-convex-in-spot]
 3. Complete the link from terminal replication to the Black–Scholes market price. [#452]
 
+## 2026-12-15 — corpus 1148, modules 1313 — integrable DCF and conditional market pricing
+
+Dalang–Morton–Willinger's bounded-density measure preserves reference-law
+integrability of the payments and values. The conditional market price uses
+the contract's remaining payments and its cutoff continuation. This separates
+the gain paid before the valuation date from the ex-payment value using the
+existing conditional-expectation functional.
+
+### Ranked backlog
+
+1. Use the bounded-density witness with integrable cash flows and values.
+   [done: noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable]
+2. Reuse the discounted-payments integrability argument in the gains bridge
+   and the conditional market-price equality. [done: integrable_discountedPayments]
+3. Connect finite-cutoff DCF to the contract it represents in the market.
+   [done: priceAt_eq_of_discountedGains]
+
 
 ## 2026-12-14 — corpus 1148, modules 1312 — American put hypertranscendence integration
 

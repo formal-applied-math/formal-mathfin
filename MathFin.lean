@@ -503,6 +503,7 @@ public import MathFin.Pricing.DCF.FirmIncomeTax
 public import MathFin.Pricing.DCF.TaxShield
 public import MathFin.Pricing.DCF.TaxedValuation
 public import MathFin.Pricing.DCF.AdjustmentFormulas
+public import MathFin.Pricing.DCF.MarketPricing
 public import MathFin.Pricing.DCF.MartingaleCashFlows
 public import MathFin.Pricing.DCF.ProportionalValue
 public import MathFin.Pricing.DCF.GordonGrowth

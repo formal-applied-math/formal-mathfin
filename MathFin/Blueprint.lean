@@ -226,6 +226,7 @@ import MathFin.Pricing.DCF.ConstantCostCounterexample
 import MathFin.Models.Binomial.DCFTrinomialExample
 import MathFin.Pricing.DCF.ValuationEquivalence
 import MathFin.Pricing.DCF.DiscountedGains
+import MathFin.Pricing.DCF.MarketPricing
 import MathFin.Pricing.DCF.ContinuationValue
 import MathFin.Pricing.DCF.DeflatedTransversality
 import MathFin.Pricing.DCF.AdjustmentFormulas
@@ -1421,6 +1422,24 @@ attribute [blueprint "thm:dcf-ftap-continuation"
   discounted conditional ex-payment value at the cutoff. Payments and values are adapted and
   integrable under that measure, and deterministic gross rates are positive. -/)]
   MathFin.DCF.valuationWithContinuation_of_isEMM
+
+attribute [blueprint "thm:dcf-ftap-integrable"
+  (title := "Finite-horizon DCF under integrable cash flows")
+  (uses := ["thm:dcf-gains-emm", "thm:dmw-multi-asset"])
+  (statement := /-- For adapted payments and ex-payment values integrable under the reference
+  probability, and deterministic positive gross rates, no arbitrage of discounted gains is
+  equivalent to an equivalent probability of bounded density under which the one-period
+  risk-neutral pricing recursion holds. Bounded density preserves integrability. -/)]
+  MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable
+
+attribute [blueprint "thm:dcf-market-price-at"
+  (title := "DCF and the conditional market pricing functional")
+  (uses := ["thm:dcf-ftap-continuation", "def:pricing-functional"])
+  (statement := /-- At a date $t$ up to the cutoff, suppose the market filtration and
+  deflator agree with the DCF inputs at that date. If a contract's present value represents
+  payments after $t$ through the cutoff plus the discounted cutoff continuation, its
+  conditional market value under the gains martingale measure is the ex-payment DCF value. -/)]
+  MathFin.DCF.priceAt_eq_of_discountedGains
 
 attribute [blueprint "thm:dcf-deflated-transversality"
   (uses := ["def:risk-neutral-transversality", "thm:dcf-finite-continuation"])
