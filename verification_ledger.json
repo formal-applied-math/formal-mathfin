@@ -692,37 +692,37 @@
     "mf-american-put-boundary-gap-complete-monotonicity-obstruction": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "c118a54aaff08ae14a0c96511e25759690287a6ea11c5b3fc6ca49c506df79b4",
-      "verified_at_commit": "1389bfa"
+      "elapsed_s": 3.9,
+      "input_hash": "b376aa6c2ff838a5aa202781f91bd03dbcfa20f47a321f813d472eb7a18d6e58",
+      "verified_at_commit": "bdd7c7a"
     },
     "mf-american-put-boundary-hypertranscendental": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "7229b5c8ee2f1393b93f8d58440abb0046949df5f298f0be3101de87514c6341",
-      "verified_at_commit": "1389bfa"
+      "elapsed_s": 2.3,
+      "input_hash": "52d0a83dc70a38cb980d4291e00bffb469c4f71dd986d82b783f4e0ab1872f96",
+      "verified_at_commit": "bdd7c7a"
     },
     "mf-american-put-boundary-late-strict-convexity": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "34e5da276eb1c63820741fb358d6f9e6e57206d2cbe18b250b57909594fa4acd",
-      "verified_at_commit": "1389bfa"
+      "elapsed_s": 2.3,
+      "input_hash": "0fd435030b93b5ff8e6618b57328219696ba8b90f22303f4a085ef1e8b316dc0",
+      "verified_at_commit": "bdd7c7a"
     },
     "mf-american-put-canonical-classical-solution": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "98ceed675fbc2688c904902305046cfef7364256dc3de94b094f3065e1b2c388",
-      "verified_at_commit": "1389bfa"
+      "elapsed_s": 2.3,
+      "input_hash": "9c2491fe477937110421b3ecd85d73a4c948ebe827741a165ce5294a39ecaa7d",
+      "verified_at_commit": "bdd7c7a"
     },
     "mf-american-put-canonical-market-price-c1": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "d464e12685669f819cfd0c39490dedda0adceed43159fe6f10e7e8c42647a2d3",
-      "verified_at_commit": "1389bfa"
+      "elapsed_s": 2.3,
+      "input_hash": "db4248265f2a57e1c62d0caba63546d36545655305fc73f1b1e37c8ef8ee0774",
+      "verified_at_commit": "bdd7c7a"
     },
     "mf-american-put-ge-bsm-european-put": {
       "benchmark_file": "american_options.json",
@@ -748,9 +748,9 @@
     "mf-american-put-log-boundary-convex": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "b50843457a086bffd614b9d190d866c140c2d82b39a90f4973eda6a31adc8870",
-      "verified_at_commit": "1389bfa"
+      "elapsed_s": 2.2,
+      "input_hash": "1d2e710f82254b20dc0633dd3693e478884a95a339e4ee99eedef48b965bf790",
+      "verified_at_commit": "bdd7c7a"
     },
     "mf-american-put-optimal-rule-stopped-martingale": {
       "benchmark_file": "american_options.json",
@@ -783,9 +783,9 @@
     "mf-american-put-stock-boundary-strict-convex": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "f976de733cab6949e1f46ab81576d9986c327b15e2cfe9a300726f8121cc7c1d",
-      "verified_at_commit": "1389bfa"
+      "elapsed_s": 2.3,
+      "input_hash": "06ebcf333bc7b5426c112fbc2c223eba2a39eab9d2883760d8c7a541aecaa1a1",
+      "verified_at_commit": "bdd7c7a"
     },
     "mf-american-sampled-value-snell-envelope": {
       "benchmark_file": "american_options.json",
