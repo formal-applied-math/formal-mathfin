@@ -98,6 +98,7 @@ graph TD
   rawSvi["Raw SVI total variance"]:::proved
   riskContribution["Risk contribution"]:::proved
   riskNeutralTransversality["Risk-neutral conditional transversality"]:::proved
+  semistaticStrategy["Two-date semistatic trading"]:::proved
   sharpeRatio["Sharpe ratio"]:::proved
   snellEnvelope["Snell envelope"]:::proved
   standardNormalCdf["Standard normal distribution function Φ"]:::proved
@@ -135,6 +136,7 @@ graph TD
   americanPrice["The American price of an exercise right"]:::proved
   americanPutSmoothSolution["Classical solution of the American put problem with a smooth boundary"]:::proved
   brownianFamily["Independent Brownian family on a filtration"]:::proved
+  calibratedMartingaleMeasures["Calibration to a terminal price law"]:::proved
   canonicalAmericanPrice["The canonical American put price"]:::proved
   coherentRiskMeasure["Coherent risk measure"]:::proved
   commonFiltrationItoIntegral["Itô integral on a common filtration"]:::proved
@@ -307,6 +309,7 @@ graph TD
   riskMeasureFamilies["Entropic, distortion and expectile risk measures"]:::proved
   sdeStrongSolution["The Picard map of a Lipschitz SDE has a unique fixed point on every horizon"]:::proved
   secondFtap["Second fundamental theorem on a finite space"]:::proved
+  semistaticNoArbitrage["Calibration and the absence of semistatic arbitrage"]:::proved
   sklar["Sklar's theorem"]:::proved
   sklarGeneral["Sklar's theorem for arbitrary margins"]:::proved
   stochasticFubiniProcess["Stochastic Fubini for the integral process"]:::proved
@@ -470,8 +473,6 @@ graph TD
     siegelParadox["Siegel's paradox"]:::frontier
   end
   subgraph frontier_valuationGeneral["⏳ frontier · Valuation · Arbitrage pricing"]
-    calibratedMartingaleMeasures["Calibrated martingale measures of finite entropy"]:::frontier
-    semistaticStrategy["Semistatic trading strategies"]:::frontier
     semistaticFtap["Semistatic FTAP with entropy"]:::frontier
   end
   subgraph frontier_valuationJumps["⏳ frontier · Valuation · Jump models"]
@@ -516,6 +517,7 @@ graph TD
   market --> americanPrice
   americanPutFreeBoundaryProblem --> americanPutSmoothSolution
   brownianMotion --> brownianFamily
+  emm --> calibratedMartingaleMeasures
   americanPutValue --> canonicalAmericanPrice
   brownianMotion --> canonicalAmericanPrice
   convexRiskMeasure --> coherentRiskMeasure
@@ -982,6 +984,10 @@ graph TD
   emm --> secondFtap
   firstFtap --> secondFtap
   martingaleTransform --> secondFtap
+  calibratedMartingaleMeasures --> semistaticNoArbitrage
+  emm --> semistaticNoArbitrage
+  semistaticStrategy --> semistaticNoArbitrage
+  martingaleTransform --> semistaticNoArbitrage
   quantile --> sklar
   quantileTransform --> sklar
   copula --> sklarGeneral
@@ -1640,16 +1646,12 @@ graph TD
   isometryExtension --> americanPutSmoothBoundary
   itoFormulaC2 --> americanPutSmoothBoundary
   pricingEquationDirichlet --> americanPutSmoothBoundary
-  emm --> calibratedMartingaleMeasures
-  marketCarrMadan --> calibratedMartingaleMeasures
   brownianMotion --> markovMartingale
   emm --> nondominatedModel
   cramerLundbergClaims --> optimalDividendProblem
   brownianMotion --> pathSignature
   sdeContinuousSolution --> relaxedControlledDiffusion
   sdeContinuousSolution --> sabrModel
-  emm --> semistaticStrategy
-  marketCarrMadan --> semistaticStrategy
   itoIntegralClm --> stochasticVolterraEquation
   sdeContinuousSolution --> stochasticVolterraEquation
   brownianMotion --> supercooledStefanSolution
@@ -1751,8 +1753,7 @@ graph TD
   secondFtap --> secondFtapConverse
   itoIntegralClm --> semimartingaleIntegral
   levyCharacterization --> semimartingaleIntegral
-  calibratedMartingaleMeasures --> semistaticFtap
-  semistaticStrategy --> semistaticFtap
+  semistaticNoArbitrage --> semistaticFtap
   dmwFtap --> semistaticFtap
   americanPrice --> shoutFloorValue
   bsCall --> shoutFloorValue
@@ -1815,6 +1816,7 @@ graph TD
 | `def:raw-svi` Raw SVI total variance | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Araw-svi%22%20in%3Abody) |
 | `def:risk-contribution` Risk contribution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Arisk-contribution%22%20in%3Abody) |
 | `def:risk-neutral-transversality` Risk-neutral conditional transversality | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Arisk-neutral-transversality%22%20in%3Abody) |
+| `def:semistatic-strategy` Two-date semistatic trading | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Asemistatic-strategy%22%20in%3Abody) |
 | `def:sharpe-ratio` Sharpe ratio | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Asharpe-ratio%22%20in%3Abody) |
 | `def:snell-envelope` Snell envelope | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Asnell-envelope%22%20in%3Abody) |
 | `def:standard-normal-cdf` Standard normal distribution function Φ | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Astandard-normal-cdf%22%20in%3Abody) |
@@ -1852,6 +1854,7 @@ graph TD
 | `def:american-price` The American price of an exercise right | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aamerican-price%22%20in%3Abody) |
 | `def:american-put-smooth-solution` Classical solution of the American put problem with a smooth boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aamerican-put-smooth-solution%22%20in%3Abody) |
 | `def:brownian-family` Independent Brownian family on a filtration | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Abrownian-family%22%20in%3Abody) |
+| `def:calibrated-martingale-measures` Calibration to a terminal price law | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acalibrated-martingale-measures%22%20in%3Abody) |
 | `def:canonical-american-price` The canonical American put price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acanonical-american-price%22%20in%3Abody) |
 | `def:coherent-risk-measure` Coherent risk measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acoherent-risk-measure%22%20in%3Abody) |
 | `def:common-filtration-ito-integral` Itô integral on a common filtration | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acommon-filtration-ito-integral%22%20in%3Abody) |
@@ -2024,6 +2027,7 @@ graph TD
 | `thm:risk-measure-families` Entropic, distortion and expectile risk measures | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Arisk-measure-families%22%20in%3Abody) |
 | `thm:sde-strong-solution` The Picard map of a Lipschitz SDE has a unique fixed point on every horizon | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asde-strong-solution%22%20in%3Abody) |
 | `thm:second-ftap` Second fundamental theorem on a finite space | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asecond-ftap%22%20in%3Abody) |
+| `thm:semistatic-no-arbitrage` Calibration and the absence of semistatic arbitrage | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asemistatic-no-arbitrage%22%20in%3Abody) |
 | `thm:sklar` Sklar's theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asklar%22%20in%3Abody) |
 | `thm:sklar-general` Sklar's theorem for arbitrary margins | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asklar-general%22%20in%3Abody) |
 | `thm:stochastic-fubini-process` Stochastic Fubini for the integral process | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Astochastic-fubini-process%22%20in%3Abody) |
@@ -2114,7 +2118,6 @@ graph TD
 | `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
 | `thm:american-put-boundary-hypertranscendental` Hypertranscendence of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-hypertranscendental%22%20in%3Abody) |
 | `thm:american-put-smooth-boundary` Smoothness of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-smooth-boundary%22%20in%3Abody) |
-| `def:calibrated-martingale-measures` Calibrated martingale measures of finite entropy | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acalibrated-martingale-measures%22%20in%3Abody) |
 | `def:marchenko-pastur-law` The Marchenko–Pastur law | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |
 | `def:markov-martingale` Markov martingales | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Amarkov-martingale%22%20in%3Abody) |
 | `def:nondominated-model` Nondominated models | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Anondominated-model%22%20in%3Abody) |
@@ -2122,7 +2125,6 @@ graph TD
 | `def:path-signature` Signatures of paths | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Apath-signature%22%20in%3Abody) |
 | `def:relaxed-controlled-diffusion` Relaxed controlled diffusions | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Arelaxed-controlled-diffusion%22%20in%3Abody) |
 | `def:sabr-model` The SABR model | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Asabr-model%22%20in%3Abody) |
-| `def:semistatic-strategy` Semistatic trading strategies | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Asemistatic-strategy%22%20in%3Abody) |
 | `def:stochastic-volterra-equation` Stochastic Volterra equations | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Astochastic-volterra-equation%22%20in%3Abody) |
 | `def:supercooled-stefan-solution` Physical solutions of the supercooled Stefan problem | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Asupercooled-stefan-solution%22%20in%3Abody) |
 | `def:zakai-equation` The Zakai equation | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Azakai-equation%22%20in%3Abody) |
