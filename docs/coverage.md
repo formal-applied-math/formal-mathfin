@@ -4182,6 +4182,13 @@ the boundary satisfies no algebraic differential equation over `ℂ(τ)` follows
 denominators and is not stated separately. Nothing is claimed about the boundary at `τ = 0`.
 The result is new and has not been refereed.
 
+### Positive-maturity regularity of the canonical American put price
+
+`mf-american-put-canonical-market-price-c1` records the joint `C¹` theorem at
+`k > 0` and `0 ≤ h ≤ k`. `canonicalMarketPrice_contDiffOn_one` transfers Martin's
+stopping-price theorem to the normalized usual-filtration market price, with log spot
+and time to expiry as the two variables. The domain is the full positive-time half-plane.
+
 ### Implied volatility for every arbitrage-free price; the straddle form of bisection (2026-11-26)
 
 Three new entries carry `formalization_status: full`, closing issue #317's first

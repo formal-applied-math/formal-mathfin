@@ -153,6 +153,7 @@ import MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
 import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
 import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.DividendSolution
+import MathFin.Models.BlackScholes.American.Stopping.Smoothness.MarketPriceC1
 import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
 import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFin.Models.BlackScholes.American.PremiumStrict
@@ -2062,6 +2063,15 @@ attribute [blueprint "thm:american-put-smooth-boundary"
   boundary on $(0,\infty)$ supplies its positive-time $C^\infty$ regularity. At $h=0$ this gives
   the canonical witness for `NormalizedExistenceClaim` (`normalizedExistence`). -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_dividendPutSolution
+
+attribute [blueprint "thm:american-put-price-c1"
+  (uses := ["thm:american-put-total-return-market", "def:american-put-free-boundary-problem"])
+  (title := "The canonical American put market price is jointly C¹ at positive maturities")
+  (statement := /-- For normalized rates $k > 0$ and $0 \le h \le k$, the canonical American put
+  market price is continuously differentiable jointly in log spot and time to expiry on $t > 0$.
+  The continuation time derivative tends to zero at contact, where the exercise payoff is
+  locally constant in maturity. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.canonicalMarketPrice_contDiffOn_one
 
 attribute [blueprint "thm:american-put-obstacle-comparison"
   (title := "Comparison with subsolutions for a classical solution, across the obstacle")

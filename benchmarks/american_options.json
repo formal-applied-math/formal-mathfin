@@ -111,6 +111,32 @@
       }
     },
     {
+      "id": "mf-american-put-canonical-market-price-c1",
+      "name": "Joint Continuous Differentiability of the Canonical American Put Price",
+      "description": "For normalized rates k > 0 and 0 ≤ h ≤ k, the canonical American put market price is jointly continuously differentiable in log spot and time to expiry on positive maturities, including the exercise boundary.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.American.Stopping.Smoothness.MarketPriceC1\n\nopen MeasureTheory ProbabilityTheory MathFin.BlackScholes.AmericanPut.Stopping\nopen scoped NNReal MathFin.BlackScholes.AmericanPut.Stopping.TotalReturnMarket\n\ntheorem american_put_canonical_market_price_c1 {k h : ℝ}\n    (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) :\n    ContDiffOn ℝ 1 (fun z : ℝ × ℝ ↦\n      let M := brownianUsualTotalReturnMarket (Real.exp z.1) k (Real.sqrt 2)\n      M.americanPrice M.P (dividendPutExercisePayoff 1 h) z.2.toNNReal) {z | 0 < z.2} :=\n  canonicalMarketPrice_contDiffOn_one hk hh hhk\n"
+      },
+      "metadata": {
+        "reference": "Robert Martin, American Put Convexity, pinned Lean source at 5dabcb0, theorem canonicalPrice_contDiffOn_one in Stopping/ActualPriceC1.lean.",
+        "citations": [
+          {
+            "key": "MartinAmericanPutLeanFollowups",
+            "locator": "Stopping/ActualPriceC1.lean, canonicalPrice_contDiffOn_one"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Joint C¹ regularity of the strike-one, volatility-sqrt-two American put price in the explicit usual Brownian filtration, at strictly positive maturities. The stopping-price theorem transfers to Market.americanPrice through the price identity for the dividend-reinvesting stock.",
+        "provenance": {
+          "source": "american-put-convexity",
+          "revision": "5dabcb0a3c4988d05079d1fe40fc4634218ac69e",
+          "note": "Robert Martin's stopping-price proof, integrated through MathFin's parabolic comparison, smooth fit, and market price theorems."
+        }
+      }
+    },
+    {
       "id": "mf-ju-zhong-raw-eq-stable",
       "name": "Ju-Zhong Approximation: Limit-Stable Form Equals the Direct Form for r != 0",
       "description": "For every nonzero volatility sigma, time-to-expiry T, and risk-free rate r, two Lean transcriptions of the Ju-Zhong (1999) modified quadratic-approximation price agree: the direct form juValueRaw (computing alpha/h = (2r/sigma^2)/(1 - e^{-rT}) directly, which is 0/0 at r = 0 on paper) equals the limit-stable form juValue (using rho, the extension of alpha/h by its limit 2/(sigma^2 T) at r = 0), identically in the critical price S* and the spot S. This is an identity between these two Lean transcriptions of the printed formulas; it is not tied to an American option price or to QuantLib's code (Lean has no NaN: x/0 = 0), and it says nothing at r = 0.",

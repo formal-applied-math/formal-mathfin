@@ -131,6 +131,24 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-15 — corpus 1150, modules 1328 — joint regularity of the American put price
+
+Three read-only reviewers traced the remaining proofs in #796 to Martin's pinned Lean
+development. The price-regularity proof combines spatial smooth fit, a quadratic contact
+increment, and a vanishing continuation trace for the time derivative. The discounted
+comparison shares the moving-strip maximum argument and the endpoint derivative uses
+Mathlib's local-maximum theorem on a tangent direction. The public statement uses the
+canonical market price with the original stopping-price proof credited to Robert Martin.
+
+### Ranked backlog
+
+1. Connect Martin's joint `C¹` result to the normalized American put market price.
+   [done: `canonicalMarketPrice_contDiffOn_one`]
+2. Port the high-dividend late-maturity convexity certificate and use the canonical
+   boundary theorem to exclude affine segments. [#796]
+3. Connect the Pick obstruction for the canonical gaps to the shared Laplace and
+   resolvent transforms. [#796]
+
 ## 2026-12-15 — corpus 1149, modules 1316 — firm income tax and debt valuation
 
 Three read-only reviewers compared Andreas Löffler's proofs with the June author

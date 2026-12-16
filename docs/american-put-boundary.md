@@ -171,6 +171,16 @@ development are documented in [Martin's dated research note](https://github.com/
 The terminal linear barrier estimate and Hopf derivative estimate share a comparison proof in
 `Probability/Analysis/Parabolic/Hopf.lean`.
 
+## Joint price regularity
+
+For normalized rates `k > 0` and `0 ≤ h ≤ k`, `canonicalMarketPrice_contDiffOn_one`
+gives joint `C¹` regularity in log spot and time to expiry at every positive maturity,
+including the exercise boundary. Spatial smooth fit gives a flat intrinsic premium at
+contact. Quadratic bounds on its time increments and comparison with a stationary barrier
+give a zero trace for the continuation time derivative. The result is on the canonical
+market price through its equality with the stopping value.
+[Martin’s pinned Lean proof](https://github.com/robertmartin8/AmericanPutConvexity/blob/5dabcb0a3c4988d05079d1fe40fc4634218ac69e/AmericanPutConvexity/Stopping/ActualPriceC1.lean#L81-L84)
+
 ## Scope
 
 The classical boundary-geometry results use `Boundary.DividendPutSolution`. For
