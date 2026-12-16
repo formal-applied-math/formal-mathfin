@@ -366,6 +366,12 @@ attribute [blueprint "def:finite-stationary-distribution"
   matrix on the right fixes its row of weights. -/)]
   MathFin.FiniteMarkov.IsStationary
 
+attribute [blueprint "def:markov-path-measure"
+  (title := "The Markov path measure")
+  (statement := /-- The law on infinite paths of a countable-state Markov chain, constructed
+  from the initial law and the kernel that applies the transition rule to the last state. -/)]
+  MathFin.markovPathMeasure
+
 attribute [blueprint "thm:markov-path-law"
   (title := "Ionescu–Tulcea theorem: the law of a Markov chain")
   (statement := /-- The law of a countable-state Markov chain, constructed on infinite
@@ -1520,9 +1526,8 @@ attribute [blueprint "thm:coin-flip-markov"
   (title := "The coin-flip law is a Markov chain's path law")
   (statement := /-- The infinite product of Bernoulli$(q)$ measures on $\{0,1\}^{\mathbb N}$ is the
   Ionescu–Tulcea path law of the Markov chain on $\{0,1\}$ whose initial law and every
-  transition row are Bernoulli$(q)$: both give each cylinder $\{X_0 = x_0, \dots, X_n = x_n\}$
-  the probability $\prod_k \mathrm{Bernoulli}(q)(x_k)$, and the cylinders form a $\pi$-system
-  generating the product $\sigma$-algebra. -/)]
+  transition row are Bernoulli$(q)$. The equality follows from uniqueness of the projective
+  limit and the constant-kernel trajectory construction of the product measure. -/)]
   MathFin.coinFlipMeasure_eq_markovPathMeasure
 
 attribute [blueprint "thm:binomial-representation"

@@ -1130,6 +1130,14 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.markovPathMeasure_cylinder
 
+/-- info: 'MathFin.markovPathMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.markovPathMeasure
+
+/-- info: 'MathFin.infinitePi_eq_markovPathMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.infinitePi_eq_markovPathMeasure
+
 -- The Laplace exponent (2026-10-08): the log-return's moment-generating function is the
 -- Gaussian one times the compound-Poisson one (the actuarial MGF at every order), κ(θ)τ is
 -- its cgf; scaling a jump-diffusion scales its characteristics; e^{θX_t − κ(θ)t} is the
