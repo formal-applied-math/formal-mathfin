@@ -4951,6 +4951,14 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DCF.costOfCapital
 
+/-- info: 'MathFin.DCF.debtInterest_eq_of_isEMM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.DCF.debtInterest_eq_of_isEMM
+
+/-- info: 'MathFin.DCF.milesEzzell_from_unlevered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.DCF.milesEzzell_from_unlevered
+
 /-- info: 'MathFin.DCF.isEMM_discountedGains_iff' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

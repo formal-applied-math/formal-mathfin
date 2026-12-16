@@ -228,6 +228,7 @@ import MathFin.Pricing.DCF.ValuationEquivalence
 import MathFin.Pricing.DCF.DiscountedGains
 import MathFin.Pricing.DCF.ContinuationValue
 import MathFin.Pricing.DCF.DeflatedTransversality
+import MathFin.Pricing.DCF.AdjustmentFormulas
 import MathFin.Pricing.ForwardMeasure
 import MathFin.Pricing.Market
 import MathFin.Pricing.MonteCarlo
@@ -1430,6 +1431,28 @@ attribute [blueprint "thm:dcf-deflated-transversality"
   deflated values that satisfy the pricing recursion and have vanishing conditional expected
   deflated continuation agree almost surely at every valuation date. -/)]
   MathFin.riskNeutral_value_unique
+
+attribute [blueprint "thm:dcf-risk-free-debt-interest"
+  (title := "Interest on default-free refinanced debt")
+  (uses := ["thm:dcf-gains-emm"])
+  (statement := /-- Suppose the debt cash flow plus the new debt value equals the previous
+  debt balance plus interest known at the borrowing date. If the discounted debt gains
+  are a martingale under the given equivalent probability, interest equals the risk-free
+  rate times the previous debt balance almost surely. Payments and debt values are adapted
+  and integrable, and the deterministic gross risk-free rates are positive. -/)]
+  MathFin.DCF.debtInterest_eq_of_isEMM
+
+attribute [blueprint "thm:dcf-miles-ezzell"
+  (title := "The Miles–Ezzell WACC adjustment")
+  (uses := ["thm:dcf-finite-continuation", "def:cost-of-capital"])
+  (statement := /-- In the finite default-free model with equal pretax operating cash flows,
+  a constant income-tax rate and deductible interest, suppose both firm values satisfy
+  their pricing recursions under one equivalent probability and have zero terminal values.
+  Under deterministic market-value debt ratios, deterministic conditional growth of
+  unlevered after-tax cash flows and the stated nonvanishing conditions, the unlevered
+  cost of capital determines WACC by the Miles–Ezzell adjustment. The Lean declaration
+  gives the forward implication. -/)]
+  MathFin.DCF.milesEzzell_from_unlevered
 
 attribute [blueprint "def:state-price-pricing"
   (title := "Pricing by state prices")
