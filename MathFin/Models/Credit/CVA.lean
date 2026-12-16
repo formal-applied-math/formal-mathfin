@@ -115,7 +115,7 @@ private theorem pathPV_defaultLoss {ι : Type*} (c : DefaultLossClaim ι)
 
 /-- The product-space contract value equals the expected loss discounted at default, provided
 the default time is nonnegative almost surely under the second factor. -/
-theorem cva_eq_integral [SFinite μ] (LGD : ℝ) (D : ℝ → ℝ) (V : ℝ → Ω₁ → ℝ)
+theorem cva_eq_integral (LGD : ℝ) (D : ℝ → ℝ) (V : ℝ → Ω₁ → ℝ)
     (τ : Ω₂ → ℝ) (T : ℝ≥0) (hτ : ∀ᵐ ω ∂μ, 0 ≤ τ ω) :
     cva LGD D V τ T ν μ =
       LGD * ∫ p, (Set.Iic (T : ℝ)).indicator D (τ p.2) * max (V (τ p.2) p.1) 0
