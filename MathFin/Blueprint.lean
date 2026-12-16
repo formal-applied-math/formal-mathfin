@@ -3449,6 +3449,12 @@ attribute [blueprint "def:pricing-functional" (title := "The pricing functional"
   instances. -/)]
   MathFin.Market.price
 
+attribute [blueprint "def:market-upper-price" (title := "The upper market price")
+  (statement := /-- The upper price of a claim is the supremum of its market values over
+  the pricing measures in the specified family. The range of prices is required to be
+  nonempty and bounded above for the supremum to give an upper price. -/)]
+  MathFin.Market.superPrice
+
 attribute [blueprint "thm:superhedging-coherent"
   (title := "The superhedging price is a coherent risk measure")
   (statement := /-- In the one-period finite-state market with a martingale probability vector, and
@@ -3473,7 +3479,7 @@ attribute [blueprint "thm:market-grid-superhedging"
   arbitrage, the infimum of initial capital to superhedge a measurable terminal asset
   payoff is the supremum of its prices under the sampled market's pricing measures.
   Both the holdings' payoffs and the claim are expressed in numéraire units. -/)]
-  MathFin.Market.superhedgingPrice_isLUB_price_onGrid
+  MathFin.Market.superPrice_onGrid_eq_superhedgingPrice
 
 attribute [blueprint "thm:finite-complete-superhedging"
   (title := "Superhedging at the unique price in a finite complete market")

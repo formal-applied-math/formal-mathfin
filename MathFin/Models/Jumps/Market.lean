@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.Jumps.JumpDiffusionIncompleteness
 public import MathFin.Pricing.OneDateMarket
+public import MathFin.Pricing.UpperPrice
 
 /-!
 # The jump-diffusion market at one date
@@ -134,6 +135,51 @@ theorem price_europeanCall_market (Q : Measure ℝ) (K : ℝ) :
     (market b σ Λ ν S r τ).price Q (europeanCall K τ)
       = ∫ y, rexp (-r * τ) * max (S * rexp y - K) 0 ∂Q :=
   Market.price_europeanCall_oneDate Q K
+
+omit [IsProbabilityMeasure ν] in
+/-- At positive maturity, every pricing measure puts the European call between zero and spot
+when spot and strike are nonnegative. -/
+theorem price_europeanCall_mem_Icc {Q : Measure ℝ} {K : ℝ}
+    (hQ : (market b σ Λ ν S r τ).IsPricingMeasure τ Q) (hτ : 0 < τ)
+    (hS : 0 ≤ S) (hK : 0 ≤ K) :
+    (market b σ Λ ν S r τ).price Q (europeanCall K τ) ∈ Set.Icc 0 S := by
+  have := hQ.isProb
+  obtain ⟨hX, hmean⟩ := Market.integral_eq_of_isPricingMeasure_oneDate hτ hQ
+  have hpay : Integrable (fun y ↦ max (S * rexp y - K) 0) Q :=
+    (hX.sub (integrable_const K)).pos_part
+  rw [price_europeanCall_market]
+  refine ⟨integral_nonneg (fun _ ↦ mul_nonneg (Real.exp_pos _).le (le_max_right _ _)), ?_⟩
+  rw [integral_const_mul]
+  calc
+    _ ≤ rexp (-r * τ) * ∫ y, S * rexp y ∂Q :=
+      mul_le_mul_of_nonneg_left
+        (integral_mono hpay hX fun y ↦ max_le (sub_le_self _ hK)
+          (mul_nonneg hS (Real.exp_pos y).le)) (Real.exp_pos _).le
+    _ = S := by
+      rw [hmean, mul_left_comm, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, mul_one]
+
+/-- The Esscher call price lies in the interval of lower and upper prices. The range is
+nonempty by Esscher calibration and is bounded between zero and spot. -/
+theorem esscher_call_price_bounds {θ K : ℝ} (hθν : θ ∈ interior (integrableExpSet id ν))
+    (h1θ : Integrable (fun x ↦ rexp ((1 + θ) * x)) ν)
+    (hθ : jumpDiffusionExponent b σ Λ ν (1 + θ) - jumpDiffusionExponent b σ Λ ν θ = r)
+    (hτ : 0 < τ) (hS : 0 ≤ S) (hK : 0 ≤ K) :
+    let M := market b σ Λ ν S r τ
+    let Q := (jumpDiffusionIncrementLaw b σ Λ ν τ).tilted (θ * ·)
+    M.price Q (europeanCall K τ) ∈
+      Set.Icc (M.lowerPrice τ (europeanCall K τ)) (M.superPrice τ (europeanCall K τ)) := by
+  intro M Q
+  have hQ : Q ∈ M.pricingMeasures τ ∩ Set.univ :=
+    ⟨isPricingMeasure_esscher hθν h1θ hθ, Set.mem_univ _⟩
+  have h₀ : BddBelow (M.priceRange τ (europeanCall K τ)) := by
+    refine ⟨0, ?_⟩
+    rintro _ ⟨Q', hQ', rfl⟩
+    exact (price_europeanCall_mem_Icc hQ'.1 hτ hS hK).1
+  have h₁ : BddAbove (M.priceRange τ (europeanCall K τ)) := by
+    refine ⟨S, ?_⟩
+    rintro _ ⟨Q', hQ', rfl⟩
+    exact (price_europeanCall_mem_Icc hQ'.1 hτ hS hK).2
+  exact ⟨Market.lowerPrice_le_price hQ h₀, Market.price_le_superPrice hQ h₁⟩
 
 omit [IsProbabilityMeasure ν] in
 /-- The price of the European put in the jump-diffusion market under a measure `Q`:

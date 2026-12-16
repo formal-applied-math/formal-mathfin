@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Pricing.OneDateMarket
+public import MathFin.Pricing.UpperPrice
 public import Mathlib.MeasureTheory.Measure.Tilted
 public import Mathlib.Probability.Moments.MGFAnalytic
 
@@ -139,6 +140,22 @@ theorem price_insuredMarket_tilted (hX : Measurable X) (T : ℝ≥0) :
   rw [insuredMarket, Market.price_pay_obs_oneDate]
   simp only [neg_zero, zero_mul, Real.exp_zero, one_mul]
   exact integral_tilted_eq_esscherPremium P X h
+
+/-- At positive maturity, the upper price of the insured loss is its Esscher premium. The
+Esscher law supplies a pricing measure and every pricing measure agrees on the loss, since the
+loss itself is the terminal value of the traded asset. -/
+theorem superPrice_insuredMarket_eq_esscherPremium [IsProbabilityMeasure P] (hX : Measurable X)
+    (hexp : Integrable (fun ω ↦ Real.exp (h * X ω)) P)
+    (hXexp : Integrable (fun ω ↦ X ω * Real.exp (h * X ω)) P) {T : ℝ≥0} (hT : 0 < T) :
+    (insuredMarket P hX h T).superPrice T (.pay T (.obs () T)) = esscherPremium P X h := by
+  refine Market.superPrice_eq_of_price_eq (A := Set.univ)
+    ⟨_, isPricingMeasure_insuredMarket_tilted hX hexp hXexp T, Set.mem_univ _⟩ ?_
+  intro Q hQ
+  have hQ' : (Market.oneDate P hX (esscherPremium P X h) 0 T).IsPricingMeasure T Q :=
+    hQ.1
+  have hmean := (Market.integral_eq_of_isPricingMeasure_oneDate hT hQ').2
+  rw [insuredMarket, Market.price_pay_obs_oneDate, integral_const_mul, hmean]
+  simp
 
 /-- **The Esscher premium is strictly increasing in the parameter.** For a probability measure `P`
 and a loss `X` that is not almost surely constant, `h ↦ esscherPremium P X h` is strictly

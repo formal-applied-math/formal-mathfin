@@ -3613,6 +3613,20 @@ end MathFin.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Market.superhedgingPrice_isLUB_price_onGrid
 
+/-- info: 'MathFin.Market.superPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.superPrice
+
+/-- info: 'MathFin.Market.superPrice_onGrid_eq_superhedgingPrice' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.superPrice_onGrid_eq_superhedgingPrice
+
+/-- info: 'MathFin.Market.superPrice_eq_superReplicationPrice' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.superPrice_eq_superReplicationPrice
+
 /-- info: 'MathFin.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice' depends on axioms:
     [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

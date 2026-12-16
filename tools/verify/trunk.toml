@@ -32,6 +32,7 @@ anchors = [
 # Definitions that claim to be the price, value or premium of a claim. Each is re-founded
 # through the functional (defined as a price, its closed form a theorem) or reaches it.
 names = [
+  "MathFin.Market.superPrice", "MathFin.Market.lowerPrice",
   # Black–Scholes and its relatives
   "MathFin.bsCallPrice", "MathFin.bsPutPrice",
   # Keep the closed forms visible while the corpus still depends on them.

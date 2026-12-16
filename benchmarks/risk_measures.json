@@ -1487,6 +1487,26 @@
         "formalization_status": "full",
         "formalization_scope": "The one-period theorem on a fixed two-date grid, with finite state and asset types. The grid FTAP supplies a strictly positive probability vector. Convex mixtures with it approximate every fair vector, and strict positivity gives equivalent pricing measures on the sampled market. The dual quantity is a supremum."
       }
+    },
+    {
+      "id": "mf-market-upper-price-on-grid",
+      "name": "The market upper price on a one-period grid",
+      "description": "In a finite-state market with finitely many assets, trivial information at the first of two trading dates, a full-support reference probability and no arbitrage on the grid, the upper market price of a measurable terminal asset claim equals its finite-state superhedging cost. Both values are in numéraire units.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Risk.SuperhedgingOnGrid\n\nopen MeasureTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\ntheorem market_upper_price_on_grid {ι Ω : Type*} [Fintype ι] [Fintype Ω]\n    [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n    (M : Market ι Ω) [IsProbabilityMeasure M.P] {t : ℕ → ℝ≥0} (ht : Monotone t)\n    (h₀ : M.𝓕 (t 0) = ⊥) (hP : ∀ ω, M.P {ω} ≠ 0) (hNA : M.NoArbitrage ht 1)\n    {pr : ι → ℝ} (hpr : ∀ i ω, M.deflated i (t 0) ω = pr i)\n    (c : TerminalClaim ι) (hc : c.maturity = 1) :\n    (M.onGrid ht 1).superPrice 1 c =\n      superhedgingPrice ((M.onGrid ht 1).excessReturn 1 pr)\n        (fun ω ↦ c.payoff fun i ↦ (M.onGrid ht 1).asset i 1 ω) :=\n  Market.superPrice_onGrid_eq_superhedgingPrice M ht h₀ hP hNA hpr c hc\n"
+      },
+      "metadata": {
+        "reference": "Föllmer and Schied, Stochastic Finance, §1.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§1.3"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of Market.superPrice_onGrid_eq_superhedgingPrice. The market's upper price is a supremum over equivalent pricing measures of the sampled market. The existing one-period duality identifies it with the superhedging cost by approximating nonnegative martingale weights with strictly positive weights."
+      }
     }
   ]
 }
