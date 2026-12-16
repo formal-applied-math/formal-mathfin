@@ -1050,6 +1050,8 @@ public import MathFin.Models.Rates.CleanPriceAccrued
 public import MathFin.Models.Rates.BondForward
 -- Covered and uncovered interest parity, from no-arbitrage and the Garman–Kohlhagen measure
 public import MathFin.Models.Forwards.FxForwardParity
+-- The FX forward and the drift in a market: the bond-ratio parity and the derived differential drift
+public import MathFin.Models.Forwards.FxForwardMarket
 -- Currency and equity swaps at inception: the zero-value condition and the two routes
 public import MathFin.Models.Forwards.CurrencyEquitySwaps
 -- Contango, backwardation and basis convergence for the cost-of-carry forward

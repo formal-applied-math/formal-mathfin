@@ -101,4 +101,66 @@ theorem market_covered_interest_parity_bond_ratio
   rw [← key]
   simp [statePricePricing, Contracts.Payoff.eval, Contracts.scenarioAt]
 
+/-- **The FX drift in a market is the rate differential.** If the market prices the claim
+delivering the spot at the foreign bond converted at spot, `X₀ · e^{−r_f T}` — the domestic
+value of holding the foreign savings account — and the pricing measure values the same claim
+as the domestic discount factor `e^{−r_d T}` times a lognormal model's expected terminal
+spot (the risk-neutral pricing condition for the spot claim), then the lognormal drift `μ`
+under that measure is the rate differential `r_d − r_f`. The market and the lognormal model
+are separate hypotheses sharing the spot-claim price, as in
+`covered_eq_uncovered_interest_parity`; a finite sample space cannot itself carry a
+Gaussian law. With the derived drift, `uncovered_interest_parity`'s hypothesis holds, so
+the expected terminal spot is the covered-parity forward
+(`market_fx_expected_terminal_eq_fxForward`). What is not derived: lognormality and the
+pricing link are hypotheses, and no stochastic differential equation is stated — the drift
+is the parameter `μ` of the lognormal move. -/
+theorem market_fx_drift_eq_rate_differential
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} [IsProbabilityMeasure Q]
+    (M : Market Unit Ω)
+    (t : ℝ≥0) {X₀ r_d r_f μ σ : ℝ} {Z : Ω → ℝ}
+    (h_for : M.price Q (.pay t (.obs () t)) = X₀ * Real.exp (-(r_f * t)))
+    (h_pricing : M.price Q (.pay t (.obs () t))
+      = Real.exp (-(r_d * t)) * ∫ ω, bsTerminal X₀ μ σ (t : ℝ) (Z ω) ∂Q)
+    (h : LognormalHyp Q X₀ μ σ (t : ℝ) Z) :
+    μ = r_d - r_f := by
+  have hX₀ne := h.S_0_pos.ne'
+  have hT := h.T_pos
+  rw [expected_terminal_eq_forward h] at h_pricing
+  have key : X₀ * Real.exp (-(r_f * t))
+      = Real.exp (-(r_d * t)) * (X₀ * Real.exp (μ * (t : ℝ))) := by
+    rw [← h_for, h_pricing]
+  have h3 : Real.exp (-(r_f * t)) * X₀
+      = (Real.exp (-(r_d * t)) * Real.exp (μ * (t : ℝ))) * X₀ := by
+    calc Real.exp (-(r_f * t)) * X₀ = X₀ * Real.exp (-(r_f * t)) := mul_comm _ _
+      _ = Real.exp (-(r_d * t)) * (X₀ * Real.exp (μ * (t : ℝ))) := key
+      _ = (Real.exp (-(r_d * t)) * Real.exp (μ * (t : ℝ))) * X₀ := by ring
+  have h4 : Real.exp (-(r_f * t)) = Real.exp (-(r_d * t)) * Real.exp (μ * (t : ℝ)) :=
+    mul_right_cancel₀ hX₀ne h3
+  have h5 : Real.exp (-(r_f * t)) = Real.exp ((μ - r_d) * (t : ℝ)) := by
+    rw [h4, ← Real.exp_add, sub_mul]
+    congr 1
+    ring
+  have h6 : -(r_f * (t : ℝ)) = (μ - r_d) * (t : ℝ) := Real.exp_eq_exp.mp h5
+  rw [sub_mul] at h6
+  have h7 : μ * (t : ℝ) = (r_d - r_f) * (t : ℝ) := by
+    linarith [h6, mul_sub r_d r_f (t : ℝ)]
+  exact mul_right_cancel₀ hT.ne' h7
+
+/-- **The market's expected terminal spot is the FX forward.** Under the hypotheses of
+`market_fx_drift_eq_rate_differential`, the derived drift makes the lognormal model's
+expected terminal spot agree with `fxForward` at the market's own rates: covered parity's
+forward and uncovered parity's expectation are the same number, with the drift derived
+from the two prices rather than assumed. -/
+theorem market_fx_expected_terminal_eq_fxForward
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} [IsProbabilityMeasure Q]
+    (M : Market Unit Ω)
+    (t : ℝ≥0) {X₀ r_d r_f μ σ : ℝ} {Z : Ω → ℝ}
+    (h_for : M.price Q (.pay t (.obs () t)) = X₀ * Real.exp (-(r_f * t)))
+    (h_pricing : M.price Q (.pay t (.obs () t))
+      = Real.exp (-(r_d * t)) * ∫ ω, bsTerminal X₀ μ σ (t : ℝ) (Z ω) ∂Q)
+    (h : LognormalHyp Q X₀ μ σ (t : ℝ) Z) :
+    ∫ ω, bsTerminal X₀ μ σ (t : ℝ) (Z ω) ∂Q = fxForward X₀ r_d r_f (t : ℝ) := by
+  rw [expected_terminal_eq_forward h, market_fx_drift_eq_rate_differential M t h_for h_pricing h,
+    fxForward]
+
 end MathFin
