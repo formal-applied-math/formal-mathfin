@@ -3568,7 +3568,7 @@ end MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.SVI.exists_market_of_butterflyFreeFormula
 
-/-! ### The market FTAP on a general space -/
+/-! ### The market FTAP and finite-grid superhedging -/
 
 /-- info: 'MathFin.Market.superhedgingPrice_isLUB_price_onGrid' depends on axioms:
     [propext, Classical.choice, Quot.sound] -/
@@ -4910,7 +4910,7 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto
 
-/-! ### Finite-horizon DCF FTAP and deflated transversality -/
+/-! ### Calibrated semistatic trading -/
 
 /-- info: 'MathFin.calibratedMartingaleMeasures' depends on axioms:
     [propext, Classical.choice, Quot.sound] -/
@@ -4925,6 +4925,8 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'MathFin.noSemistaticArbitrage_of_calibrated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.noSemistaticArbitrage_of_calibrated
+
+/-! ### Finite-horizon DCF FTAP and deflated transversality -/
 
 /-- info: 'MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
