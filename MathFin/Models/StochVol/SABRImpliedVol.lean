@@ -461,7 +461,7 @@ theorem differentiableAt_sabrZ {K f α β ν : ℝ} (hf : 0 < f) (hK : 0 < K) :
 (`0 < K, 0 < S, S ≠ K, |ρ| < 1`): `f ↦ sabrImpliedVol K f ⋯` is differentiable at
 `S ≠ K`. This is the differentiability the ATM chain-rule module's scope note disclosed
 as missing: at `S = K` the `z / x(z)` factor is not even continuous, but away from the
-diagonal the smile is smooth. No hypothesis on `ν` or `α`: if `ν / α = 0` the `z / x(z)`
+diagonal the smile is differentiable. No hypothesis on `ν` or `α`: if `ν / α = 0` the `z / x(z)`
 factor is constant `0`. -/
 theorem differentiableAt_sabrImpliedVol_F {K S α β ρ ν tex : ℝ} (hK : 0 < K) (hS : 0 < S)
     (hKS : S ≠ K) (hρ1 : |ρ| < 1) :
