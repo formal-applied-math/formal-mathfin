@@ -6267,6 +6267,30 @@ importing nothing from `Probability/Brownian/`: `LevyQuadraticSums` (UnifPart),
 the home of `timeMeasure` itself (`Brownian/Ito/IntegralBase.lean`), which `driftPath`
 integrates against.
 
+### Empirical Longstaff-Schwartz regression at one decision date (2026-12-14)
+
+One `full` entry, `mf-longstaff-schwartz-empirical`, in
+`MathFin/Probability/Discrete/LongstaffSchwartz/Empirical.lean`. For a finite basis of
+square-integrable basis functions on the path space and an i.i.d. ensemble of paths drawn
+from the population measure, the sample Gram matrix and cross vector converge entrywise
+almost surely to their population counterparts
+(`LongstaffSchwartz.gramEmp_crossEmp_tendsto_ae`); when the population Gram matrix is
+invertible, the empirical least-squares coefficients converge almost surely to the population
+normal-equation coefficients (`LongstaffSchwartz.coefficientsEmp_tendsto_ae`); the population
+fit is the `L2` projection of the target onto the span of the basis
+(`LongstaffSchwartz.fitted_coefficientsP_eq_starProjection`); and the fitted value built from
+the empirical coefficients converges in `L2` almost surely to the fitted value built from the
+population coefficients, and, when the basis functions are measurable at the decision date,
+to the `LongstaffSchwartz.regression` object the policy recursion consumes
+(`LongstaffSchwartz.fittedEmp_eLpNorm_tendsto_ae`,
+`LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae`; the latter needs the finite-measure
+hypothesis the statement carries).
+The statement is one decision date: the backward coupling of sample errors across dates,
+regression on in-the-money paths only, the joint limit in the basis size, stopping-time or
+payoff convergence and a concrete Markov-state instance are not proved and stay open under
+the `thm:longstaff-schwartz` frontier node. The entry adds one result and one `full` result
+to the corpus.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
