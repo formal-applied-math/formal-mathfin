@@ -321,8 +321,9 @@ the market it trades (the price process being a `P`-martingale, as a step of the
 theorem kyleMarket_isPricingMeasure (h : KyleModel P v u p₀ σ_v σ_u) (β : ℝ) (T : ℕ) :
     (Contracts.DiscreteMarket.toMarket P
         (kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β))
-        (kylePrice (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) (kyleFlow β v u p₀) p₀) T
-        fun n _ ↦ kylePrice_adapted _ (measurable_kyleFlow h β) p₀ n).IsPricingMeasure T P
+        (fun _ : Unit ↦ kylePrice (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2))
+          (kyleFlow β v u p₀) p₀) T
+        fun _ n _ ↦ kylePrice_adapted _ (measurable_kyleFlow h β) p₀ n).IsPricingMeasure T P
       ∧ ∀ n, kylePrice (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) (kyleFlow β v u p₀) p₀ n
         =ᵐ[P] P[v | kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β) n] := by
   have heff : ∀ n, kylePrice (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) (kyleFlow β v u p₀) p₀ n

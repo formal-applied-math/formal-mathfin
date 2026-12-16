@@ -311,10 +311,10 @@
     {
       "id": "mf-bs-call-strictly-convex-in-spot",
       "name": "Black–Scholes Call Is Strictly Convex in the Spot",
-      "description": "For K, σ, τ > 0 and any rate r, the Black–Scholes call price S ↦ bsV K r σ S τ = S·Φ(d₁) − Ke^{−rτ}·Φ(d₂) is strictly convex on (0, ∞), and for S₀, s > 0 with s ≠ S₀ it lies strictly above its tangent at S₀, whose slope is the delta Φ(d₁(S₀)): bsV(S₀) + Φ(d₁(S₀))·(s − S₀) < bsV(s). The proof is the second-derivative test: the gamma φ(d₁)/(Sσ√τ) is positive.",
+      "description": "For positive strike, volatility and maturity, the European call's price under the Black–Scholes market's Girsanov pricing measure is strictly convex in the positive initial spot. It lies strictly above its delta tangent at every other positive spot.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.SpotConvexity\n\n/-- **The Black–Scholes call is strictly convex in the spot**, and lies strictly above its delta\ntangent away from the point of tangency. -/\ntheorem bs_call_strictly_convex_in_spot_thm {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    (hτ : 0 < τ) {S₀ s : ℝ} (hS₀ : 0 < S₀) (hs : 0 < s) (hne : s ≠ S₀) :\n    StrictConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun S ↦ MathFin.bsV K r σ S τ) ∧\n      MathFin.bsV K r σ S₀ τ + MathFin.Phi (MathFin.bsd1 S₀ K r σ τ) * (s - S₀)\n        < MathFin.bsV K r σ s τ :=\n  ⟨MathFin.strictConvexOn_bsV_S hK hσ hτ, MathFin.bsV_spot_tangent_lt hK hσ hτ hS₀ hs hne⟩\n"
+        "lean": "import MathFin.Models.BlackScholes.CallSpot\n\nopen MathFin MathFin.Contracts MathFin.Contracts.BlackScholes\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem bs_call_strictly_convex_in_spot_thm {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) {K r σ m : ℝ} {T H : ℝ≥0}\n    (hTH : T ≤ H) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ))\n    {S₀ s : ℝ} (hS₀ : 0 < S₀) (hs : 0 < s) (hne : s ≠ S₀) :\n    let price (S : ℝ) := (market μ hWmeas S m r σ).price\n      (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (europeanCall K T)\n    StrictConvexOn ℝ (Set.Ioi 0) price ∧\n      price S₀ + Phi (bsd1 S₀ K r σ T) * (s - S₀) < price s :=\n  ⟨strictConvexOn_marketPrice_S hW hWmeas hTH hK hσ hT,\n    marketPrice_spot_tangent_lt hW hWmeas hTH hK hσ hT hS₀ hs hne⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -330,7 +330,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Strict convexity by the second-derivative test (strictConvexOn_of_deriv2_pos'): the second spot derivative is the gamma φ(d₁)/(Sσ√τ) (hasDerivAt_deriv_bsV_S), positive by bsV_gamma_pos (strictConvexOn_bsV_S). The strict tangent inequality compares secant slopes with the delta Φ(d₁(S₀)) (hasDerivAt_bsV_S) through StrictConvexOn.slope_lt_of_hasDerivAt and StrictConvexOn.lt_slope_of_hasDerivAt (bsV_spot_tangent_lt). Lives in MathFin/Models/BlackScholes/SpotConvexity.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The spot family uses Market.price under a fixed Girsanov horizon covering maturity. The closed-form equality transports the established convexity and delta-tangent estimates to that family. The gamma formula gives strict positivity at positive spots. Lives in MathFin/Models/BlackScholes/CallSpot.lean."
       }
     },
     {
