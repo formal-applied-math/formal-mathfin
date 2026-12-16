@@ -198,28 +198,36 @@ lemma bsP_eq_exp_mul_integral {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ
 
 /-! ## The call -/
 
-/-- **The call price is non-decreasing in the spot** on `(0, ∞)`: the call payoff is monotone
-(`monotone_integral_bsTerminal`). The sign of delta is `bsV_delta_nonneg`. -/
+/-- **The call price is non-decreasing in the spot** on `(0, ∞)`: the call payoff is monotone,
+and the transfer lemma `priceShape_of_payoffShape` carries that to the discounted integral.
+The sign of delta is `bsV_delta_nonneg`. -/
 theorem monotoneOn_bsV_S {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
     MonotoneOn (fun s ↦ bsV K r σ s τ) (Ioi 0) := fun a ha b hb hab ↦ by
-  simp only [bsV_eq_exp_mul_integral (mem_Ioi.1 ha) hK hσ hτ,
-    bsV_eq_exp_mul_integral (mem_Ioi.1 hb) hK hσ hτ]
-  exact mul_le_mul_of_nonneg_left
-    (monotone_integral_bsTerminal (f := fun x ↦ max (x - K) 0)
+  simpa only [bsV_eq_exp_mul_integral (mem_Ioi.1 ha) hK hσ hτ,
+    bsV_eq_exp_mul_integral (mem_Ioi.1 hb) hK hσ hτ] using
+    priceShape_of_payoffShape (P := Monotone) (g := fun x ↦ max (x - K) 0)
+      (c := Real.exp (-(r * τ))) (Real.exp_pos _)
+      (fun _ hg z ↦ hg.comp (monotone_bsTerminal_spot r σ τ z))
+      (fun _ hintg hz S₁ S₂ hS ↦ integral_mono (hintg S₁) (hintg S₂) fun z ↦ hz z hS)
+      (fun _ hg c hc S₁ S₂ hS ↦ mul_le_mul_of_nonneg_left (hg hS) hc.le)
       (fun _ _ h ↦ max_le_max (sub_le_sub_right h K) le_rfl)
-      (fun S ↦ integrable_call_bsTerminal K S r σ τ) hab) (Real.exp_pos _).le
+      (fun S ↦ integrable_call_bsTerminal K S r σ τ) hab
 
 /-- **The call price is convex in the spot** on `(0, ∞)`: the call payoff is convex
-(`convexOn_call_payoff_spot`), and the price is its integral over the terminal flow
-(`convexOn_integral_bsTerminal`). The strict form, `strictConvexOn_bsV_S`, is the positivity of
+(`convexOn_call_payoff_spot`), and the transfer lemma `priceShape_of_payoffShape` carries that
+to the discounted integral. The strict form, `strictConvexOn_bsV_S`, is the positivity of
 gamma, which the payoff does not see. -/
 theorem convexOn_bsV_S {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
-    ConvexOn ℝ (Ioi (0 : ℝ)) (fun s ↦ bsV K r σ s τ) :=
-  (((convexOn_integral_bsTerminal (convexOn_call_payoff_spot K)
-      (fun S ↦ integrable_call_bsTerminal K S r σ τ)).subset (subset_univ _)
-      (convex_Ioi 0)).smul (Real.exp_pos (-(r * τ))).le).congr fun s hs ↦ by
-    simp only [smul_eq_mul]
-    exact (bsV_eq_exp_mul_integral (mem_Ioi.1 hs) hK hσ hτ).symm
+    ConvexOn ℝ (Ioi (0 : ℝ)) (fun s ↦ bsV K r σ s τ) := by
+  have h := priceShape_of_payoffShape (P := ConvexOn ℝ univ) (g := fun x ↦ max (x - K) 0)
+    (c := Real.exp (-(r * τ))) (Real.exp_pos _)
+    (fun _ hg z ↦ convexOn_comp_bsTerminal hg r σ τ z)
+    (fun _ hintg hz ↦ integral_convexOn_of_integrand_ae convex_univ (ae_of_all _ hz)
+      fun S _ ↦ hintg S)
+    (fun _ hg c hc ↦ by simpa [smul_eq_mul] using hg.smul hc.le)
+    (convexOn_call_payoff_spot K) (fun S ↦ integrable_call_bsTerminal K S r σ τ)
+  exact (h.subset (subset_univ _) (convex_Ioi 0)).congr fun s hs ↦
+    (bsV_eq_exp_mul_integral (mem_Ioi.1 hs) hK hσ hτ).symm
 
 /-- **The call price is non-increasing in the strike** on `(0, ∞)`: the call payoff is
 non-increasing in the strike (`antitone_call_payoff`). The sign of the strike derivative is
@@ -234,26 +242,35 @@ theorem antitoneOn_bsV_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 
 
 /-! ## The put -/
 
-/-- **The put price is non-increasing in the spot** on `(0, ∞)`: the put payoff is antitone
-(`antitone_integral_bsTerminal`). The sign of put delta is `bsP_delta_nonpos`. -/
+/-- **The put price is non-increasing in the spot** on `(0, ∞)`: the put payoff is antitone,
+and the transfer lemma `priceShape_of_payoffShape` carries that to the discounted integral.
+The sign of put delta is `bsP_delta_nonpos`. -/
 theorem antitoneOn_bsP_S {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
     AntitoneOn (fun s ↦ bsP K r σ s τ) (Ioi 0) := fun a ha b hb hab ↦ by
-  simp only [bsP_eq_exp_mul_integral (mem_Ioi.1 ha) hK hσ hτ,
-    bsP_eq_exp_mul_integral (mem_Ioi.1 hb) hK hσ hτ]
-  exact mul_le_mul_of_nonneg_left
-    (antitone_integral_bsTerminal (f := fun x ↦ max (K - x) 0)
+  simpa only [bsP_eq_exp_mul_integral (mem_Ioi.1 ha) hK hσ hτ,
+    bsP_eq_exp_mul_integral (mem_Ioi.1 hb) hK hσ hτ] using
+    priceShape_of_payoffShape (P := Antitone) (g := fun x ↦ max (K - x) 0)
+      (c := Real.exp (-(r * τ))) (Real.exp_pos _)
+      (fun _ hg z ↦ Antitone.comp_monotone hg (monotone_bsTerminal_spot r σ τ z))
+      (fun _ hintg hz S₁ S₂ hS ↦ integral_mono (hintg S₂) (hintg S₁) fun z ↦ hz z hS)
+      (fun _ hg c hc S₁ S₂ hS ↦ mul_le_mul_of_nonneg_left (hg hS) hc.le)
       (fun _ _ h ↦ max_le_max (sub_le_sub_left h K) le_rfl)
-      (fun S ↦ integrable_put_bsTerminal K S r σ τ) hab) (Real.exp_pos _).le
+      (fun S ↦ integrable_put_bsTerminal K S r σ τ) hab
 
 /-- **The put price is convex in the spot** on `(0, ∞)`: the put payoff is convex
-(`convexOn_call_payoff`, read in the spot). -/
+(`convexOn_call_payoff`, read in the spot), and the transfer lemma
+`priceShape_of_payoffShape` carries that to the discounted integral. -/
 theorem convexOn_bsP_S {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
-    ConvexOn ℝ (Ioi (0 : ℝ)) (fun s ↦ bsP K r σ s τ) :=
-  (((convexOn_integral_bsTerminal (convexOn_call_payoff K)
-      (fun S ↦ integrable_put_bsTerminal K S r σ τ)).subset (subset_univ _)
-      (convex_Ioi 0)).smul (Real.exp_pos (-(r * τ))).le).congr fun s hs ↦ by
-    simp only [smul_eq_mul]
-    exact (bsP_eq_exp_mul_integral (mem_Ioi.1 hs) hK hσ hτ).symm
+    ConvexOn ℝ (Ioi (0 : ℝ)) (fun s ↦ bsP K r σ s τ) := by
+  have h := priceShape_of_payoffShape (P := ConvexOn ℝ univ) (g := fun x ↦ max (K - x) 0)
+    (c := Real.exp (-(r * τ))) (Real.exp_pos _)
+    (fun _ hg z ↦ convexOn_comp_bsTerminal hg r σ τ z)
+    (fun _ hintg hz ↦ integral_convexOn_of_integrand_ae convex_univ (ae_of_all _ hz)
+      fun S _ ↦ hintg S)
+    (fun _ hg c hc ↦ by simpa [smul_eq_mul] using hg.smul hc.le)
+    (convexOn_call_payoff K) (fun S ↦ integrable_put_bsTerminal K S r σ τ)
+  exact (h.subset (subset_univ _) (convex_Ioi 0)).congr fun s hs ↦
+    (bsP_eq_exp_mul_integral (mem_Ioi.1 hs) hK hσ hτ).symm
 
 /-- **The put price is non-decreasing in the strike** on `(0, ∞)`: the put payoff is
 non-decreasing in the strike. The sign of the strike derivative is `bsP_partial_K_nonneg`. -/
