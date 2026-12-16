@@ -39,9 +39,12 @@ On the paths `omega : Nat → Bool × Bool` of step-pairs drawn i.i.d. from that
 under either asset's move sequence gives the one-asset coin-flip measure
 `coinFlipMeasure q1`, `coinFlipMeasure q2` (`pairFlipMeasure_map_fst`,
 `pairFlipMeasure_map_snd`), which is what makes the marginals of the two-asset tree the
-one-asset tree's marginals. The **two-asset market** `twoAssetMarket` trades both spots
-(`twoSpot1`, `twoSpot2`, each a `spotPath` read off one flip of each step-pair) against the
-money market `e^{r n}`. Under no-arbitrage for each asset, the joint law with marginals the two
+one-asset tree's marginals. The joint law itself is the Markov path measure of the constant
+correlated-pair kernel on `Bool × Bool` (`pairFlipMeasure_eq_markovPathMeasure`), the two-asset
+form of `coinFlipMeasure_eq_markovPathMeasure`. The **two-asset market** `twoAssetMarket` trades
+both spots (`twoSpot1`, `twoSpot2`, each a `spotPath` read off one flip of each step-pair)
+against the money market `e^{r n}`. Under no-arbitrage for each asset, the joint law with marginals
+the two
 risk-neutral up-probabilities `crrUpProb (u i) (d i) r` and a strictly feasible correlation is a
 pricing measure of the market at every horizon
 (`isPricingMeasure_pairFlipMeasure`): each deflated spot is a pair-filtration martingale
@@ -82,6 +85,8 @@ probabilities: the tree adjusts the probabilities, not the node positions.
   bounds (Fréchet–Hoeffding on the two-point grid).
 * `pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`: each asset's moves alone are the
   one-asset coin-flip law.
+* `pairFlipMeasure_eq_markovPathMeasure`: the joint law is the Markov path measure of the
+  constant pair kernel.
 * `martingale_pair_discountedSpot1`, `martingale_pair_discountedSpot2`: each deflated spot is a
   joint-law martingale.
 * `isPricingMeasure_pairFlipMeasure`: the joint law with CRR marginals prices the two-asset
@@ -418,6 +423,14 @@ theorem pairFlipMeasure_flips_preimage {q1 q2 rho : ℝ}
       = ∏ i, ENNReal.ofReal (pairMass q1 q2 rho (x i)) := by
   simpa only [pairFlipMeasure, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
     pairPMF_apply] using infinitePi_flips_preimage (pairPMF q1 q2 rho h).toMeasure N x
+
+/-- The joint law of the two assets' step pairs is the Markov path law with a constant
+pair kernel and initial law `pairPMF`. -/
+theorem pairFlipMeasure_eq_markovPathMeasure {q1 q2 rho : ℝ}
+    (h : ∀ b, 0 ≤ pairMass q1 q2 rho b) :
+    pairFlipMeasure q1 q2 rho h
+      = markovPathMeasure (pairPMF q1 q2 rho h) fun _ ↦ pairPMF q1 q2 rho h :=
+  infinitePi_eq_markovPathMeasure _
 
 /-! ### The joint node average and its martingale -/
 

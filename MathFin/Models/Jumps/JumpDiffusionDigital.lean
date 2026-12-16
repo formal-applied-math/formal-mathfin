@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -134,12 +134,15 @@ lemma jumpDiffusionDigitalPrice_eq (S K r b σ : ℝ) (Λ : ℝ≥0) (ν : Measu
   rw [hval, integral_const_mul, ← integral_indicator_one hset]
   congr 1
 
-/-- The call price is the discount factor times the undiscounted call price of `Seʸ`. -/
-lemma jumpDiffusionCallPrice_eq_mul_integral (S K r b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ)
+/-- The call price is the discount factor times the call transform of the law of the price `Seʸ`. -/
+lemma jumpDiffusionCallPrice_eq_mul_callTransform (S K r b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ)
     (τ : ℝ≥0) :
     jumpDiffusionCallPrice S K r b σ Λ ν τ
-      = rexp (-r * τ) * ∫ y, max (S * rexp y - K) 0 ∂(jumpDiffusionIncrementLaw b σ Λ ν τ) :=
-  (jumpDiffusionCallPrice_eq_integral S K r b σ Λ ν τ).trans (integral_const_mul _ _)
+      = rexp (-r * τ) * callTransform
+          ((jumpDiffusionIncrementLaw b σ Λ ν τ).map fun y ↦ S * rexp y) K := by
+  have hmeas : AEMeasurable (fun y : ℝ ↦ S * rexp y) (jumpDiffusionIncrementLaw b σ Λ ν τ) :=
+    by fun_prop
+  rw [jumpDiffusionCallPrice_eq_integral, integral_const_mul, callTransform_map hmeas]
 
 /-- **The strike derivative of the jump-diffusion call price is minus the digital price.** With a
 Gaussian part (`σ ≠ 0`, `τ > 0`), a spot `S > 0` and a finite forward, the call price function is
@@ -159,7 +162,7 @@ theorem hasDerivAt_jumpDiffusionCallPrice_strike {S r b σ : ℝ} (hS : 0 < S) (
   rw [jumpDiffusionDigitalPrice_eq, ← mul_neg]
   exact ((hasDerivAt_integral_call (by fun_prop : Measurable fun y ↦ S * rexp y)
     (hY.const_mul S) hK).const_mul (rexp (-r * τ))).congr_of_eventuallyEq
-    (Eventually.of_forall fun k ↦ jumpDiffusionCallPrice_eq_mul_integral S k r b σ Λ ν τ)
+    (Eventually.of_forall fun k ↦ jumpDiffusionCallPrice_eq_mul_callTransform S k r b σ Λ ν τ)
 
 /-- Without jumps the log-return is Gaussian (`jumpDiffusionIncrementLaw_zero`), so its forward is
 finite. -/
@@ -345,12 +348,19 @@ theorem differentiableAt_jumpDiffusionCallPrice_strike_iff {S K r b σ : ℝ} (h
       rw [mul_div_cancel_left₀ _ hS.ne', Real.log_exp]
     · rintro rfl
       rw [Real.exp_log (div_pos hK hS), mul_div_cancel₀ _ hS.ne']
+  have hmeas : AEMeasurable (fun y : ℝ ↦ S * rexp y) (jumpDiffusionIncrementLaw b σ Λ ν τ) :=
+    by fun_prop
   have hC : (fun k ↦ jumpDiffusionCallPrice S k r b σ Λ ν τ)
+      = fun k ↦ rexp (-r * τ) * callTransform
+          ((jumpDiffusionIncrementLaw b σ Λ ν τ).map fun y ↦ S * rexp y) k :=
+    funext fun k ↦ jumpDiffusionCallPrice_eq_mul_callTransform S k r b σ Λ ν τ
+  have hI : (fun k ↦ rexp (-r * τ) * callTransform
+        ((jumpDiffusionIncrementLaw b σ Λ ν τ).map fun y ↦ S * rexp y) k)
       = fun k ↦ rexp (-r * τ)
           * ∫ y, max (S * rexp y - k) 0 ∂(jumpDiffusionIncrementLaw b σ Λ ν τ) :=
-    funext fun k ↦ jumpDiffusionCallPrice_eq_mul_integral S k r b σ Λ ν τ
+    funext fun k ↦ by rw [callTransform_map hmeas]
   rw [← hset, ← differentiableAt_integral_call_iff (by fun_prop : Measurable fun y ↦ S * rexp y)
-    (hY.const_mul S) K, hC]
+    (hY.const_mul S) K, hC, hI]
   -- a nonzero discount factor does not change differentiability
   refine ⟨fun hd ↦ (hd.const_mul (rexp (-r * τ))⁻¹).congr_of_eventuallyEq
     (Eventually.of_forall fun k ↦ ?_), fun hd ↦ hd.const_mul _⟩
