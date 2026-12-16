@@ -155,9 +155,10 @@ uniqueness ranges over every stock holding in the stated bracket-`L²` class.
   for the mathematical results underlying the library's joined statement.
 
 Of the 78 existing snippets citing the old call or put formula names, 50 now state a canonical
-price explicitly. For those 50, declaration heads grew from 24,741 to 25,353 characters after
-normalizing whitespace and removing comments. The corresponding proof bodies added 113 lines
-and removed 57. The migrated statements preserve their original conclusions under the original
+price explicitly. The base declaration index counted 38 of those entries as outside the pricing
+functional. For the 50 entries, declaration heads grew from 24,741 to 25,323 characters after
+normalizing whitespace and removing comments. The corresponding proof bodies added 114 lines
+and removed 56. The migrated statements preserve their original conclusions under the original
 hypotheses, and the few stronger statements follow from the same or weaker hypotheses.
 
 ### Ranked backlog

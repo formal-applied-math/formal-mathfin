@@ -55,16 +55,16 @@ namespace MathFin
 
 open ProbabilityTheory Real Set
 
-/-- **Upper bound out of the money.** If `d₁ ≤ 0` then `bsCallFormula ≤ S · exp (−d₁² / 2)`: drop
-the
-strike leg and apply the Chernoff bound to `Φ(d₁)`. In log-moneyness coordinates
+/-- **Upper bound out of the money.** If `d₁ ≤ 0` then `bsCallFormula ≤ S · exp (−d₁² / 2)`.
+Drop the strike leg and apply the Chernoff bound to `Φ(d₁)`. In log-moneyness coordinates
 (`bsd1_eq_neg_sub`, in `ImpliedVolatility.lean`) this reads
 `bsCallFormula ≤ S · exp (−(k / v − v / 2)² / 2)` when `v / 2 ≤ k / v`. -/
 theorem bsCallFormula_le_mul_exp_neg_bsd1_sq {K r σ S τ : ℝ} (hS : 0 ≤ S) (hK : 0 ≤ K)
     (h : bsd1 S K r σ τ ≤ 0) :
     bsCallFormula K r σ S τ ≤ S * Real.exp (-bsd1 S K r σ τ ^ 2 / 2) :=
-  calc bsCallFormula K r σ S τ ≤ S * Phi (bsd1 S K r σ τ) := bsCallFormula_le_mul_Phi_bsd1 r σ S τ
-    hK
+  calc
+    bsCallFormula K r σ S τ ≤ S * Phi (bsd1 S K r σ τ) :=
+      bsCallFormula_le_mul_Phi_bsd1 r σ S τ hK
     _ = S * Phi (-(-bsd1 S K r σ τ)) := by rw [neg_neg]
     _ ≤ S * Real.exp (-(-bsd1 S K r σ τ) ^ 2 / 2) :=
         mul_le_mul_of_nonneg_left (Phi_neg_le_exp (neg_nonneg.2 h)) hS
@@ -73,9 +73,8 @@ theorem bsCallFormula_le_mul_exp_neg_bsd1_sq {K r σ S τ : ℝ} (hS : 0 ≤ S) 
 /-- **Lower bound at a strike above the forward.** With `k = log (K / S) − rT ≥ 0` and `v = σ√T`,
 for every `0 < η < 1`, `S · η · v · φ(k / ((1 − η) v) + v / 2) ≤ bsCallFormula`: the vega on
 `[(1 − η) σ, σ]` is at least `S · φ(k / ((1 − η) v) + v / 2) · √T`. -/
-theorem mul_gaussianPDFReal_le_bsCallFormula {K r σ S T η : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 <
-  σ)
-    (hT : 0 < T) (hk : 0 ≤ Real.log (K / S) - r * T) (hη : 0 < η) (hη1 : η < 1) :
+theorem mul_gaussianPDFReal_le_bsCallFormula {K r σ S T η : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hσ : 0 < σ) (hT : 0 < T) (hk : 0 ≤ Real.log (K / S) - r * T) (hη : 0 < η) (hη1 : η < 1) :
     S * (η * (σ * √T)) *
         gaussianPDFReal 0 1 ((Real.log (K / S) - r * T) / ((1 - η) * (σ * √T)) + σ * √T / 2)
       ≤ bsCallFormula K r σ S T := by

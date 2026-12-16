@@ -110,7 +110,7 @@ private lemma bsCallFormula_eq_riskNeutralExpectation
   have h_exp : Real.exp (-r * T) = Real.exp (-(r * T)) := by congr 1; ring
   rw [h_exp] at h_form
   -- Goal: bsCallFormula K r σ S_0 T = ∫ ... ∂Q
-  -- bsV's def matches h_form's RHS exactly after the normalisation above.
+  -- The closed form matches h_form's RHS after the normalisation above.
   change S_0 * Phi (bsd1 S_0 K r σ T) -
         K * Real.exp (-(r * T)) * Phi (bsd2 S_0 K r σ T) = _
   exact h_form.symm
