@@ -3265,6 +3265,13 @@
       "input_hash": "99e29bf95d02d841316b4c918c5ab7b4c35b16a2df50356c3bb96dd71b45081b",
       "verified_at_commit": "2f170073"
     },
+    "mf-dcf-miles-ezzell-adjustment": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-15",
+      "elapsed_s": 2.5,
+      "input_hash": "223cc8444f58efc53edddf519073b9850551af13fa312cca49bf2b52dbdd3ee5",
+      "verified_at_commit": "0110ca1"
+    },
     "mf-dcf-theorem-1-1": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-14",
