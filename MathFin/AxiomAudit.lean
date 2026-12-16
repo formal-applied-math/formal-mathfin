@@ -2850,7 +2850,9 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.Contracts.HasCashflows.valueOf
 
-/-- info: 'MathFin.Contracts.BlackScholes.value_continuousDownOutCall_eq_image' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.Contracts.BlackScholes.value_continuousDownOutCall_eq_image' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.Contracts.BlackScholes.value_continuousDownOutCall_eq_image
 

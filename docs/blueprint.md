@@ -138,7 +138,6 @@ graph TD
   brownianFamily["Independent Brownian family on a filtration"]:::proved
   bsCallPrice["Canonical Black–Scholes call price"]:::proved
   calibratedMartingaleMeasures["Calibration to a terminal price law"]:::proved
-  canonicalAmericanPrice["The canonical American put price"]:::proved
   coherentRiskMeasure["Coherent risk measure"]:::proved
   commonFiltrationItoIntegral["Itô integral on a common filtration"]:::proved
   hestonTransform["The explicit Heston transform"]:::proved
@@ -240,6 +239,7 @@ graph TD
   varianceSwapJumpBias["Variance swap and the log contract"]:::proved
   vasicekBondPde["The Vasicek bond price solves the term-structure equation"]:::proved
   willowTreeBrownianCovariance["The willow tree reproduces Brownian covariance"]:::proved
+  canonicalAmericanPrice["The canonical American put price"]:::proved
   expectedShortfall["Expected shortfall"]:::proved
   gaussianFactorCopula["One-factor Gaussian copula"]:::proved
   itoIntegralClm["Itô integral and Itô isometry"]:::proved
@@ -329,6 +329,7 @@ graph TD
   valuationEquivalence["Termwise equivalence of subjective and risk-neutral valuation"]:::proved
   varNotSubadditive["Value-at-risk is not subadditive"]:::proved
   vasicekMarket["The Vasicek bond market"]:::proved
+  vasicekPriceSolvesPde["The Vasicek market price solves the Vasicek PDE"]:::proved
   vasicekShortRateLaw["The Vasicek short rate is Gaussian"]:::proved
   vonNeumannMorgenstern["von Neumann–Morgenstern representation theorem"]:::proved
   zeroCouponBondPrice["The zero-coupon bond price is a price"]:::proved
@@ -337,6 +338,7 @@ graph TD
   americanPutPremium["American put early-exercise premium"]:::proved
   blackScholesMarket["Black–Scholes is a market"]:::proved
   bsCall["The Black–Scholes price of a call in the Black–Scholes market"]:::proved
+  continuousDownOutCall["The continuously monitored down-and-out Black–Scholes call"]:::proved
   crrMarketCallLimit["The CRR market call price converges to the Black–Scholes price"]:::proved
   dcfMarketPriceAt["DCF and the conditional market pricing functional"]:::proved
   empiricalCdfStrongLaw["Strong law for the empirical distribution function"]:::proved
@@ -370,7 +372,6 @@ graph TD
   sdeContinuousSolution["Continuous strong solutions on every horizon"]:::proved
   stochasticFubini["Stochastic Fubini theorem for the Itô integral"]:::proved
   sviSigmaZeroCertificate["Convexity of the SVI call including the zero-scale slice"]:::proved
-  vasicekPriceSolvesPde["The Vasicek market price solves the Vasicek PDE"]:::proved
   americanPutClassicalBoundaryConvexity["Convexity of the exercise boundary of a classical American put solution"]:::proved
   americanPutClassicalVerification["A classical solution of the free-boundary problem is the American put value"]:::proved
   americanPutOptimalExercise["Optimal exercise of the American put"]:::proved
@@ -529,14 +530,14 @@ graph TD
     schrodingerSpxVix["Schrödinger calibration of SPX/VIX"]:::frontier
   end
 
+  contract --> americanPrice
+  contractValue --> americanPrice
   market --> americanPrice
   americanPutFreeBoundaryProblem --> americanPutSmoothSolution
   brownianMotion --> brownianFamily
   contract --> bsCallPrice
   contractValue --> bsCallPrice
   emm --> calibratedMartingaleMeasures
-  americanPutValue --> canonicalAmericanPrice
-  brownianMotion --> canonicalAmericanPrice
   convexRiskMeasure --> coherentRiskMeasure
   brownianMotion --> commonFiltrationItoIntegral
   hestonAffineIntercept --> hestonTransform
@@ -553,6 +554,7 @@ graph TD
   coinFlipMeasure --> americanPriceSnellEnvelope
   crrRiskNeutralProbability --> americanPriceSnellEnvelope
   snellEnvelope --> americanPriceSnellEnvelope
+  statePricePricing --> americanPriceSnellEnvelope
   productPathConditioning --> americanPriceSnellEnvelope
   americanPutFreeBoundaryProblem --> americanPutBoundaryMonotone
   americanPutValue --> americanPutSpotConvexity
@@ -565,6 +567,8 @@ graph TD
   coinFlipMeasure --> binomialRepresentation
   productPathConditioning --> binomialRepresentation
   constantRateFactor --> bondImmunization
+  contract --> bondImmunization
+  contractValue --> bondImmunization
   carrMadan --> breedenLitzenberger
   brownianMotion --> brownianDoobMaximal
   doobMaximalInequality --> brownianDoobMaximal
@@ -623,6 +627,8 @@ graph TD
   brownianMotion --> levyCharacterization
   localMartingale --> levyCharacterization
   constantRateFactor --> lifeInsuranceEpv
+  contract --> lifeInsuranceEpv
+  contractValue --> lifeInsuranceEpv
   survivalFunction --> lifeInsuranceEpv
   snellEnvelope --> longstaffSchwartzPopulation
   lundbergAdjustmentCoefficient --> lundbergRuinBound
@@ -648,7 +654,6 @@ graph TD
   poissonProcess --> poissonInterarrivalIid
   poissonProcess --> poissonProcessWald
   compoundPoissonWald --> poissonProcessWald
-  constantRateFactor --> premiumIsPrice
   contract --> premiumIsPrice
   contractValue --> premiumIsPrice
   survivalFunction --> premiumIsPrice
@@ -687,6 +692,9 @@ graph TD
   compoundPoissonMgf --> varianceSwapJumpBias
   affineBondPde --> vasicekBondPde
   brownianMotion --> willowTreeBrownianCovariance
+  americanPrice --> canonicalAmericanPrice
+  brownianMotion --> canonicalAmericanPrice
+  market --> canonicalAmericanPrice
   valueAtRisk --> expectedShortfall
   copula --> gaussianFactorCopula
   quantile --> gaussianFactorCopula
@@ -726,6 +734,8 @@ graph TD
   americanPrice --> americanPutTotalReturnMarket
   americanPutValue --> americanPutTotalReturnMarket
   brownianMotion --> americanPutTotalReturnMarket
+  contract --> americanPutTotalReturnMarket
+  contractValue --> americanPutTotalReturnMarket
   market --> americanPutTotalReturnMarket
   pricingMeasure --> americanPutTotalReturnMarket
   exponentialMartingaleIndependentIncrements --> americanPutTotalReturnMarket
@@ -752,9 +762,12 @@ graph TD
   pricingFunctional --> balancerInvariant
   americanPrice --> binomialAmericanMarket
   coinFlipMeasure --> binomialAmericanMarket
+  contract --> binomialAmericanMarket
+  contractValue --> binomialAmericanMarket
   crrRiskNeutralProbability --> binomialAmericanMarket
   market --> binomialAmericanMarket
   snellEnvelope --> binomialAmericanMarket
+  statePricePricing --> binomialAmericanMarket
   americanPriceSnellEnvelope --> binomialAmericanMarket
   snellEnvelope --> binomialAmericanMarket
   coinFlipMeasure --> binomialKnockInMarket
@@ -784,7 +797,6 @@ graph TD
   contractValue --> bsCanonicalDelta
   standardNormalCdf --> bsCanonicalDelta
   bsDelta --> bsCanonicalDelta
-  blackScholesLaw --> carrLeeMoment
   contract --> carrLeeMoment
   contractValue --> carrLeeMoment
   market --> carrLeeMoment
@@ -808,6 +820,7 @@ graph TD
   contractValue --> crrBsCallRate
   crrRiskNeutralProbability --> crrBsCallRate
   standardNormalCdf --> crrBsCallRate
+  statePricePricing --> crrBsCallRate
   productPathConditioning --> crrBsCallRate
   staticParity --> crrBsCallRate
   blackScholesLaw --> crrBsConvergence
@@ -816,6 +829,7 @@ graph TD
   contractValue --> crrBsConvergence
   crrRiskNeutralProbability --> crrBsConvergence
   standardNormalCdf --> crrBsConvergence
+  statePricePricing --> crrBsConvergence
   productPathConditioning --> crrBsConvergence
   staticParity --> crrBsConvergence
   contractValue --> cvaIsPrice
@@ -1066,6 +1080,14 @@ graph TD
   market --> vasicekMarket
   pricingMeasure --> vasicekMarket
   wienerIntegral --> vasicekMarket
+  brownianMotion --> vasicekPriceSolvesPde
+  brownianNaturalFiltration --> vasicekPriceSolvesPde
+  contract --> vasicekPriceSolvesPde
+  contractValue --> vasicekPriceSolvesPde
+  market --> vasicekPriceSolvesPde
+  pricingFunctional --> vasicekPriceSolvesPde
+  wienerIntegral --> vasicekPriceSolvesPde
+  vasicekBondPde --> vasicekPriceSolvesPde
   brownianMotion --> vasicekShortRateLaw
   wienerIntegral --> vasicekShortRateLaw
   expectedUtility --> vonNeumannMorgenstern
@@ -1074,11 +1096,15 @@ graph TD
   contractValue --> zeroCouponBondPrice
   market --> zeroCouponBondPrice
   pricingFunctional --> zeroCouponBondPrice
+  americanPrice --> americanPutDiscountedSupermartingale
   americanPutValue --> americanPutDiscountedSupermartingale
   brownianMotion --> americanPutDiscountedSupermartingale
   canonicalAmericanPrice --> americanPutDiscountedSupermartingale
+  market --> americanPutDiscountedSupermartingale
+  pricingMeasure --> americanPutDiscountedSupermartingale
   snellEnvelope --> americanPutDiscountedSupermartingale
   americanPutSpotConvexity --> americanPutDiscountedSupermartingale
+  americanPutTotalReturnMarket --> americanPutDiscountedSupermartingale
   americanPutWaitingInequality --> americanPutDiscountedSupermartingale
   bermudanApproximation --> americanPutDiscountedSupermartingale
   bermudanSnellEnvelope --> americanPutDiscountedSupermartingale
@@ -1094,6 +1120,7 @@ graph TD
   market --> americanPutPremium
   pricingFunctional --> americanPutPremium
   pricingMeasure --> americanPutPremium
+  statePricePricing --> americanPutPremium
   binomialAmericanMarket --> americanPutPremium
   productPathConditioning --> americanPutPremium
   brownianMotion --> blackScholesMarket
@@ -1119,6 +1146,17 @@ graph TD
   standardNormalCdf --> bsCall
   girsanovBrownianCharacterisation --> bsCall
   physicalMeasurePricing --> bsCall
+  blackScholesLaw --> continuousDownOutCall
+  brownianMotion --> continuousDownOutCall
+  brownianNaturalFiltration --> continuousDownOutCall
+  bsCallPrice --> continuousDownOutCall
+  commonFiltrationItoIntegral --> continuousDownOutCall
+  continuousDoleansExponential --> continuousDownOutCall
+  contract --> continuousDownOutCall
+  contractValue --> continuousDownOutCall
+  gbm --> continuousDownOutCall
+  standardNormalCdf --> continuousDownOutCall
+  girsanovBrownianCharacterisation --> continuousDownOutCall
   blackScholesLaw --> crrMarketCallLimit
   bsCallPrice --> crrMarketCallLimit
   coinFlipMeasure --> crrMarketCallLimit
@@ -1130,6 +1168,7 @@ graph TD
   pricingFunctional --> crrMarketCallLimit
   pricingMeasure --> crrMarketCallLimit
   standardNormalCdf --> crrMarketCallLimit
+  statePricePricing --> crrMarketCallLimit
   crrBsCallRate --> crrMarketCallLimit
   contract --> dcfMarketPriceAt
   emm --> dcfMarketPriceAt
@@ -1183,6 +1222,7 @@ graph TD
   crrRiskNeutralProbability --> hedgedPositionRisk
   expectedShortfall --> hedgedPositionRisk
   quantile --> hedgedPositionRisk
+  statePricePricing --> hedgedPositionRisk
   valueAtRisk --> hedgedPositionRisk
   binomialRepresentation --> hedgedPositionRisk
   productPathConditioning --> hedgedPositionRisk
@@ -1302,6 +1342,10 @@ graph TD
   girsanovBrownianCharacterisation --> runningMinimumDrift
   reflectionPrinciple --> runningMinimumDrift
   brownianMotion --> schwartzCommodityFutures
+  contract --> schwartzCommodityFutures
+  contractValue --> schwartzCommodityFutures
+  market --> schwartzCommodityFutures
+  pricingFunctional --> schwartzCommodityFutures
   wienerIntegral --> schwartzCommodityFutures
   vasicekShortRateLaw --> schwartzCommodityFutures
   brownianMotion --> sdeContinuousSolution
@@ -1317,16 +1361,6 @@ graph TD
   sviDurrlemanFunction --> sviSigmaZeroCertificate
   sviDurrlemanCallConvexity --> sviSigmaZeroCertificate
   sviPolynomialSignCertificate --> sviSigmaZeroCertificate
-  brownianMotion --> vasicekPriceSolvesPde
-  brownianNaturalFiltration --> vasicekPriceSolvesPde
-  contract --> vasicekPriceSolvesPde
-  contractValue --> vasicekPriceSolvesPde
-  market --> vasicekPriceSolvesPde
-  pricingFunctional --> vasicekPriceSolvesPde
-  pricingMeasure --> vasicekPriceSolvesPde
-  wienerIntegral --> vasicekPriceSolvesPde
-  vasicekBondPde --> vasicekPriceSolvesPde
-  vasicekMarket --> vasicekPriceSolvesPde
   americanPutFreeBoundaryProblem --> americanPutClassicalBoundaryConvexity
   americanPutSmoothSolution --> americanPutClassicalBoundaryConvexity
   americanPutBoundaryMonotone --> americanPutClassicalBoundaryConvexity
@@ -1343,12 +1377,16 @@ graph TD
   feynmanKacHeatEq --> americanPutClassicalVerification
   isometryExtension --> americanPutClassicalVerification
   itoFormulaC2 --> americanPutClassicalVerification
+  americanPrice --> americanPutOptimalExercise
   americanPutValue --> americanPutOptimalExercise
   brownianMotion --> americanPutOptimalExercise
   canonicalAmericanPrice --> americanPutOptimalExercise
+  market --> americanPutOptimalExercise
+  pricingMeasure --> americanPutOptimalExercise
   snellEnvelope --> americanPutOptimalExercise
   americanPutDiscountedSupermartingale --> americanPutOptimalExercise
   americanPutSpotConvexity --> americanPutOptimalExercise
+  americanPutTotalReturnMarket --> americanPutOptimalExercise
   bermudanApproximation --> americanPutOptimalExercise
   americanPutValue --> americanPutPremiumStrict
   blackScholesLaw --> americanPutPremiumStrict
@@ -1386,10 +1424,13 @@ graph TD
   canonicalAmericanPrice --> bsAmericanMarket
   commonFiltrationItoIntegral --> bsAmericanMarket
   continuousDoleansExponential --> bsAmericanMarket
+  contract --> bsAmericanMarket
+  contractValue --> bsAmericanMarket
   gbm --> bsAmericanMarket
   market --> bsAmericanMarket
   pricingMeasure --> bsAmericanMarket
   snellEnvelope --> bsAmericanMarket
+  americanPutTotalReturnMarket --> bsAmericanMarket
   bermudanApproximation --> bsAmericanMarket
   bermudanSnellEnvelope --> bsAmericanMarket
   blackScholesMarket --> bsAmericanMarket
@@ -1498,7 +1539,6 @@ graph TD
   girsanovBrownianCharacterisation --> mertonCalibration
   mertonStructuralDefault --> mertonCalibration
   physicalMeasurePricing --> mertonCalibration
-  blackScholesLaw --> mertonCreditSpread
   brownianMotion --> mertonCreditSpread
   brownianNaturalFiltration --> mertonCreditSpread
   commonFiltrationItoIntegral --> mertonCreditSpread
@@ -1538,32 +1578,40 @@ graph TD
   americanPutBoundaryMonotone --> americanPutBoundarySpeed
   americanPutClassicalBoundaryConvexity --> americanPutBoundarySpeed
   americanPutTimeMonotonicity --> americanPutBoundarySpeed
+  americanPrice --> americanPutInteriorPde
   americanPutValue --> americanPutInteriorPde
   brownianMotion --> americanPutInteriorPde
   brownianNaturalFiltration --> americanPutInteriorPde
   canonicalAmericanPrice --> americanPutInteriorPde
   commonFiltrationItoIntegral --> americanPutInteriorPde
   localMartingale --> americanPutInteriorPde
+  market --> americanPutInteriorPde
+  pricingMeasure --> americanPutInteriorPde
   snellEnvelope --> americanPutInteriorPde
   americanPutDiscountedSupermartingale --> americanPutInteriorPde
   americanPutOptimalExercise --> americanPutInteriorPde
   americanPutSpotConvexity --> americanPutInteriorPde
+  americanPutTotalReturnMarket --> americanPutInteriorPde
   americanPutWaitingInequality --> americanPutInteriorPde
   bermudanApproximation --> americanPutInteriorPde
   bermudanSnellEnvelope --> americanPutInteriorPde
   isometryExtension --> americanPutInteriorPde
   itoFormulaC2 --> americanPutInteriorPde
   pricingEquationDirichlet --> americanPutInteriorPde
+  americanPrice --> americanPutSmoothFit
   americanPutValue --> americanPutSmoothFit
   brownianMotion --> americanPutSmoothFit
   brownianNaturalFiltration --> americanPutSmoothFit
   canonicalAmericanPrice --> americanPutSmoothFit
   commonFiltrationItoIntegral --> americanPutSmoothFit
   localMartingale --> americanPutSmoothFit
+  market --> americanPutSmoothFit
+  pricingMeasure --> americanPutSmoothFit
   snellEnvelope --> americanPutSmoothFit
   americanPutDiscountedSupermartingale --> americanPutSmoothFit
   americanPutOptimalExercise --> americanPutSmoothFit
   americanPutSpotConvexity --> americanPutSmoothFit
+  americanPutTotalReturnMarket --> americanPutSmoothFit
   americanPutWaitingInequality --> americanPutSmoothFit
   bermudanApproximation --> americanPutSmoothFit
   bermudanSnellEnvelope --> americanPutSmoothFit
@@ -1614,16 +1662,20 @@ graph TD
   aaveLiquidationKmv --> liquidationFirstPassage
   blackCoxDefault --> liquidationFirstPassage
   girsanovBrownianCharacterisation --> liquidationFirstPassage
+  americanPrice --> perpetualAmerican
   americanPutValue --> perpetualAmerican
   brownianMotion --> perpetualAmerican
   brownianNaturalFiltration --> perpetualAmerican
   canonicalAmericanPrice --> perpetualAmerican
   commonFiltrationItoIntegral --> perpetualAmerican
   localMartingale --> perpetualAmerican
+  market --> perpetualAmerican
+  pricingMeasure --> perpetualAmerican
   snellEnvelope --> perpetualAmerican
   americanPutDiscountedSupermartingale --> perpetualAmerican
   americanPutOptimalExercise --> perpetualAmerican
   americanPutSpotConvexity --> perpetualAmerican
+  americanPutTotalReturnMarket --> perpetualAmerican
   americanPutWaitingInequality --> perpetualAmerican
   bermudanApproximation --> perpetualAmerican
   bermudanSnellEnvelope --> perpetualAmerican
@@ -1644,17 +1696,21 @@ graph TD
   standardNormalCdf --> sviMarketRealisation
   smileNoArbitrage --> sviMarketRealisation
   sviTailCondition --> sviMarketRealisation
+  americanPrice --> americanPutBoundaryContinuous
   americanPutValue --> americanPutBoundaryContinuous
   brownianMotion --> americanPutBoundaryContinuous
   brownianNaturalFiltration --> americanPutBoundaryContinuous
   canonicalAmericanPrice --> americanPutBoundaryContinuous
   commonFiltrationItoIntegral --> americanPutBoundaryContinuous
   localMartingale --> americanPutBoundaryContinuous
+  market --> americanPutBoundaryContinuous
+  pricingMeasure --> americanPutBoundaryContinuous
   snellEnvelope --> americanPutBoundaryContinuous
   americanPutDiscountedSupermartingale --> americanPutBoundaryContinuous
   americanPutInteriorPde --> americanPutBoundaryContinuous
   americanPutOptimalExercise --> americanPutBoundaryContinuous
   americanPutSpotConvexity --> americanPutBoundaryContinuous
+  americanPutTotalReturnMarket --> americanPutBoundaryContinuous
   americanPutWaitingInequality --> americanPutBoundaryContinuous
   bermudanApproximation --> americanPutBoundaryContinuous
   bermudanSnellEnvelope --> americanPutBoundaryContinuous
@@ -1688,6 +1744,7 @@ graph TD
   americanPutBoundarySpeed --> americanPutStockBoundaryCurvature
   americanPutNearExpiry --> americanPutStockBoundaryCurvature
   americanPutTimeMonotonicity --> americanPutStockBoundaryCurvature
+  americanPrice --> americanPutFreeBoundarySolution
   americanPutFreeBoundaryProblem --> americanPutFreeBoundarySolution
   americanPutValue --> americanPutFreeBoundarySolution
   brownianMotion --> americanPutFreeBoundarySolution
@@ -1695,18 +1752,22 @@ graph TD
   canonicalAmericanPrice --> americanPutFreeBoundarySolution
   commonFiltrationItoIntegral --> americanPutFreeBoundarySolution
   localMartingale --> americanPutFreeBoundarySolution
+  market --> americanPutFreeBoundarySolution
+  pricingMeasure --> americanPutFreeBoundarySolution
   snellEnvelope --> americanPutFreeBoundarySolution
   americanPutBoundaryContinuous --> americanPutFreeBoundarySolution
   americanPutDiscountedSupermartingale --> americanPutFreeBoundarySolution
   americanPutInteriorPde --> americanPutFreeBoundarySolution
   americanPutOptimalExercise --> americanPutFreeBoundarySolution
   americanPutSpotConvexity --> americanPutFreeBoundarySolution
+  americanPutTotalReturnMarket --> americanPutFreeBoundarySolution
   americanPutWaitingInequality --> americanPutFreeBoundarySolution
   bermudanApproximation --> americanPutFreeBoundarySolution
   bermudanSnellEnvelope --> americanPutFreeBoundarySolution
   isometryExtension --> americanPutFreeBoundarySolution
   itoFormulaC2 --> americanPutFreeBoundarySolution
   pricingEquationDirichlet --> americanPutFreeBoundarySolution
+  americanPrice --> americanPutBoundaryConvex
   americanPutFreeBoundaryProblem --> americanPutBoundaryConvex
   americanPutValue --> americanPutBoundaryConvex
   brownianMotion --> americanPutBoundaryConvex
@@ -1714,6 +1775,8 @@ graph TD
   canonicalAmericanPrice --> americanPutBoundaryConvex
   commonFiltrationItoIntegral --> americanPutBoundaryConvex
   localMartingale --> americanPutBoundaryConvex
+  market --> americanPutBoundaryConvex
+  pricingMeasure --> americanPutBoundaryConvex
   snellEnvelope --> americanPutBoundaryConvex
   americanPutBoundaryContinuous --> americanPutBoundaryConvex
   americanPutBoundaryMonotone --> americanPutBoundaryConvex
@@ -1721,12 +1784,14 @@ graph TD
   americanPutFreeBoundarySolution --> americanPutBoundaryConvex
   americanPutOptimalExercise --> americanPutBoundaryConvex
   americanPutSpotConvexity --> americanPutBoundaryConvex
+  americanPutTotalReturnMarket --> americanPutBoundaryConvex
   americanPutWaitingInequality --> americanPutBoundaryConvex
   bermudanApproximation --> americanPutBoundaryConvex
   bermudanSnellEnvelope --> americanPutBoundaryConvex
   isometryExtension --> americanPutBoundaryConvex
   itoFormulaC2 --> americanPutBoundaryConvex
   pricingEquationDirichlet --> americanPutBoundaryConvex
+  americanPrice --> americanPutBoundaryHypertranscendental
   americanPutFreeBoundaryProblem --> americanPutBoundaryHypertranscendental
   americanPutValue --> americanPutBoundaryHypertranscendental
   brownianMotion --> americanPutBoundaryHypertranscendental
@@ -1734,6 +1799,8 @@ graph TD
   canonicalAmericanPrice --> americanPutBoundaryHypertranscendental
   commonFiltrationItoIntegral --> americanPutBoundaryHypertranscendental
   localMartingale --> americanPutBoundaryHypertranscendental
+  market --> americanPutBoundaryHypertranscendental
+  pricingMeasure --> americanPutBoundaryHypertranscendental
   snellEnvelope --> americanPutBoundaryHypertranscendental
   americanPutBoundaryContinuous --> americanPutBoundaryHypertranscendental
   americanPutBoundaryMonotone --> americanPutBoundaryHypertranscendental
@@ -1742,6 +1809,7 @@ graph TD
   americanPutInteriorPde --> americanPutBoundaryHypertranscendental
   americanPutOptimalExercise --> americanPutBoundaryHypertranscendental
   americanPutSpotConvexity --> americanPutBoundaryHypertranscendental
+  americanPutTotalReturnMarket --> americanPutBoundaryHypertranscendental
   americanPutWaitingInequality --> americanPutBoundaryHypertranscendental
   bermudanApproximation --> americanPutBoundaryHypertranscendental
   bermudanSnellEnvelope --> americanPutBoundaryHypertranscendental
@@ -1799,6 +1867,7 @@ graph TD
   isometryExtension --> americanPutPriceC1
   itoFormulaC2 --> americanPutPriceC1
   pricingEquationDirichlet --> americanPutPriceC1
+  americanPrice --> americanPutSmoothBoundary
   americanPutFreeBoundaryProblem --> americanPutSmoothBoundary
   americanPutSmoothSolution --> americanPutSmoothBoundary
   americanPutValue --> americanPutSmoothBoundary
@@ -1807,6 +1876,8 @@ graph TD
   canonicalAmericanPrice --> americanPutSmoothBoundary
   commonFiltrationItoIntegral --> americanPutSmoothBoundary
   localMartingale --> americanPutSmoothBoundary
+  market --> americanPutSmoothBoundary
+  pricingMeasure --> americanPutSmoothBoundary
   snellEnvelope --> americanPutSmoothBoundary
   americanPutBoundaryContinuous --> americanPutSmoothBoundary
   americanPutBoundaryMonotone --> americanPutSmoothBoundary
@@ -1815,6 +1886,7 @@ graph TD
   americanPutInteriorPde --> americanPutSmoothBoundary
   americanPutOptimalExercise --> americanPutSmoothBoundary
   americanPutSpotConvexity --> americanPutSmoothBoundary
+  americanPutTotalReturnMarket --> americanPutSmoothBoundary
   americanPutWaitingInequality --> americanPutSmoothBoundary
   bermudanApproximation --> americanPutSmoothBoundary
   bermudanSnellEnvelope --> americanPutSmoothBoundary
@@ -1838,6 +1910,7 @@ graph TD
   gbm --> asianConditioningBound
   reflectionPrinciple --> barrierLookbackClosedForms
   bsCall --> barrierLookbackClosedForms
+  continuousDownOutCall --> barrierLookbackClosedForms
   batesTerminalCf --> batesCf
   carrMadan --> batesCf
   binomialAmericanMarket --> binomialAmericanHedge
@@ -2029,7 +2102,6 @@ graph TD
 | `def:brownian-family` Independent Brownian family on a filtration | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Abrownian-family%22%20in%3Abody) |
 | `def:bs-call-price` Canonical Black–Scholes call price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Abs-call-price%22%20in%3Abody) |
 | `def:calibrated-martingale-measures` Calibration to a terminal price law | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acalibrated-martingale-measures%22%20in%3Abody) |
-| `def:canonical-american-price` The canonical American put price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acanonical-american-price%22%20in%3Abody) |
 | `def:coherent-risk-measure` Coherent risk measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acoherent-risk-measure%22%20in%3Abody) |
 | `def:common-filtration-ito-integral` Itô integral on a common filtration | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acommon-filtration-ito-integral%22%20in%3Abody) |
 | `def:heston-transform` The explicit Heston transform | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aheston-transform%22%20in%3Abody) |
@@ -2131,6 +2203,7 @@ graph TD
 | `thm:variance-swap-jump-bias` Variance swap and the log contract | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avariance-swap-jump-bias%22%20in%3Abody) |
 | `thm:vasicek-bond-pde` The Vasicek bond price solves the term-structure equation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avasicek-bond-pde%22%20in%3Abody) |
 | `thm:willow-tree-brownian-covariance` The willow tree reproduces Brownian covariance | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Awillow-tree-brownian-covariance%22%20in%3Abody) |
+| `def:canonical-american-price` The canonical American put price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acanonical-american-price%22%20in%3Abody) |
 | `def:expected-shortfall` Expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aexpected-shortfall%22%20in%3Abody) |
 | `def:gaussian-factor-copula` One-factor Gaussian copula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Agaussian-factor-copula%22%20in%3Abody) |
 | `def:ito-integral-clm` Itô integral and Itô isometry | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aito-integral-clm%22%20in%3Abody) |
@@ -2220,6 +2293,7 @@ graph TD
 | `thm:valuation-equivalence` Termwise equivalence of subjective and risk-neutral valuation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avaluation-equivalence%22%20in%3Abody) |
 | `thm:var-not-subadditive` Value-at-risk is not subadditive | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avar-not-subadditive%22%20in%3Abody) |
 | `thm:vasicek-market` The Vasicek bond market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avasicek-market%22%20in%3Abody) |
+| `thm:vasicek-price-solves-pde` The Vasicek market price solves the Vasicek PDE | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avasicek-price-solves-pde%22%20in%3Abody) |
 | `thm:vasicek-short-rate-law` The Vasicek short rate is Gaussian | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avasicek-short-rate-law%22%20in%3Abody) |
 | `thm:von-neumann-morgenstern` von Neumann–Morgenstern representation theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avon-neumann-morgenstern%22%20in%3Abody) |
 | `thm:zero-coupon-bond-price` The zero-coupon bond price is a price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Azero-coupon-bond-price%22%20in%3Abody) |
@@ -2228,6 +2302,7 @@ graph TD
 | `thm:american-put-premium` American put early-exercise premium | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-premium%22%20in%3Abody) |
 | `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:bs-call` The Black–Scholes price of a call in the Black–Scholes market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-call%22%20in%3Abody) |
+| `thm:continuous-down-out-call` The continuously monitored down-and-out Black–Scholes call | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acontinuous-down-out-call%22%20in%3Abody) |
 | `thm:crr-market-call-limit` The CRR market call price converges to the Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acrr-market-call-limit%22%20in%3Abody) |
 | `thm:dcf-market-price-at` DCF and the conditional market pricing functional | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-market-price-at%22%20in%3Abody) |
 | `thm:empirical-cdf-strong-law` Strong law for the empirical distribution function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aempirical-cdf-strong-law%22%20in%3Abody) |
@@ -2261,7 +2336,6 @@ graph TD
 | `thm:sde-continuous-solution` Continuous strong solutions on every horizon | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asde-continuous-solution%22%20in%3Abody) |
 | `thm:stochastic-fubini` Stochastic Fubini theorem for the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Astochastic-fubini%22%20in%3Abody) |
 | `thm:svi-sigma-zero-certificate` Convexity of the SVI call including the zero-scale slice | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asvi-sigma-zero-certificate%22%20in%3Abody) |
-| `thm:vasicek-price-solves-pde` The Vasicek market price solves the Vasicek PDE | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avasicek-price-solves-pde%22%20in%3Abody) |
 | `thm:american-put-classical-boundary-convexity` Convexity of the exercise boundary of a classical American put solution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-classical-boundary-convexity%22%20in%3Abody) |
 | `thm:american-put-classical-verification` A classical solution of the free-boundary problem is the American put value | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-classical-verification%22%20in%3Abody) |
 | `thm:american-put-optimal-exercise` Optimal exercise of the American put | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-optimal-exercise%22%20in%3Abody) |
