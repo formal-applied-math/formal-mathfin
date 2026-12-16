@@ -3104,13 +3104,6 @@
       "input_hash": "4c6c36094f1f8f576433f0e9b0aea6cfeffec0707c8db1fa1257a45a1888378c",
       "verified_at_commit": "fbfbf8b0"
     },
-    "mf-dcf-emm-discounted-gains": {
-      "benchmark_file": "dcf.json",
-      "date": "2026-12-16",
-      "elapsed_s": 4.1,
-      "input_hash": "a10ea85cd156122d5a5ad2ca1befd02d5d8d58694ba76e694c686212568ddba1",
-      "verified_at_commit": "7fb932a"
-    },
     "mf-dcf-finite-termwise-equivalence": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-14",
