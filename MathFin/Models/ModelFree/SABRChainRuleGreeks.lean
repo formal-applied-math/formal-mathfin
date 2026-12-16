@@ -37,7 +37,8 @@ combined, with the
   `a ↦ bsCallFormula f 0 (sabrATMVol f a β ρ ν tex) f tex`.
 * `sabrATMVol_marketPrice_delta_chainRule`, `sabrATMVol_marketPrice_vega_chainRule` — the same
   two derivatives for the Black-Scholes market's call price at rate `0`.
-* `sabrImpliedVol_bsCallFormula_delta_chainRule`, `sabrImpliedVol_bsCallFormula_vega_chainRule` — the **fixed-strike**
+* `sabrImpliedVol_bsCallFormula_delta_chainRule`, `sabrImpliedVol_bsCallFormula_vega_chainRule` —
+  the **fixed-strike**
   chain rules (eq. 3.9 and eq. 3.6 at general `K`): the same two identities for the vol read as
   the smile `s ↦ σ_B(K, s)` with the strike `K` held fixed, at a spot `S ≠ K`. They rest on
   `differentiableAt_sabrImpliedVol_F` / `differentiableAt_sabrImpliedVol_alpha`
@@ -139,7 +140,8 @@ theorem sabrImpliedVol_bsCallFormula_delta_chainRule {K S α β ρ ν tex : ℝ}
       (Phi (bsd1 S K 0 (sabrImpliedVol K S α β ρ ν tex) tex)
         + S * gaussianPDFReal 0 1 (bsd1 S K 0 (sabrImpliedVol K S α β ρ ν tex) tex)
           * Real.sqrt tex * deriv (fun s ↦ sabrImpliedVol K s α β ρ ν tex) S) S :=
-  hasDerivAt_bsCallFormula_S_chainRule hK hS hσ htex (differentiableAt_sabrImpliedVol_F hK hS hKS hρ1)
+  hasDerivAt_bsCallFormula_S_chainRule hK hS hσ htex
+    (differentiableAt_sabrImpliedVol_F hK hS hKS hρ1)
 
 /-- **The SABR fixed-strike chain-rule Vega** (eq. 3.6 at general `K`): the derivative, in
 `α`, of the Black call struck at `K` at spot `S ≠ K`, priced at the fixed-strike smile
@@ -208,7 +210,8 @@ Black-Scholes market with spot `s`, rate `0` and the fixed-strike smile
 `sabrImpliedVol K s α β ρ ν T` as its volatility (strike `K` held fixed, `s ≠ K`), the price
 of the European call struck at `K` under the Girsanov pricing measure of the constant price
 of risk `m / sabrImpliedVol K s α β ρ ν T` (the measure moves with `s`) has, at `s = f`, the
-derivative of `sabrImpliedVol_bsCallFormula_delta_chainRule`. Undiscounted (`r = 0`), Girsanov horizon
+derivative of `sabrImpliedVol_bsCallFormula_delta_chainRule`. Undiscounted (`r = 0`),
+Girsanov horizon
 `H ≥ T`. -/
 theorem sabrImpliedVol_marketPrice_delta_chainRule {K f α β ρ ν m : ℝ} {T H : ℝ≥0}
     (hTH : T ≤ H) (hK : 0 < K) (hf : 0 < f) (hKS : f ≠ K) (hρ1 : |ρ| < 1)
@@ -240,7 +243,8 @@ theorem sabrImpliedVol_marketPrice_vega_chainRule {K f α β ρ ν m : ℝ} {T H
       (f * gaussianPDFReal 0 1 (bsd1 f K 0 (sabrImpliedVol K f α β ρ ν T) T) * Real.sqrt T *
         deriv (fun a ↦ sabrImpliedVol K f a β ρ ν T) α)
       α := by
-  refine (sabrImpliedVol_bsCallFormula_vega_chainRule hK hf hKS hρ1 hα hσ hT).congr_of_eventuallyEq ?_
+  refine (sabrImpliedVol_bsCallFormula_vega_chainRule hK hf hKS hρ1 hα hσ hT)
+    |>.congr_of_eventuallyEq ?_
   have hc : ContinuousAt (fun a ↦ sabrImpliedVol K f a β ρ ν T) α :=
     (differentiableAt_sabrImpliedVol_alpha hK hf hKS hρ1 hα).continuousAt
   filter_upwards [hc.eventually (lt_mem_nhds hσ)] with a ha
