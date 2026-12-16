@@ -684,31 +684,38 @@
     },
     "mf-american-put-boundary-expiry-limit": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "09ecd40eb415fa2aa8a5245f132a8ad54b8b83307270a6c661099f2b75197814",
-      "verified_at_commit": "0ea7860"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "0b2405852aeeab260efa50f98c42e9346ef12242aa0182afc1bbe63155d8b28a",
+      "verified_at_commit": "9d98617"
     },
     "mf-american-put-boundary-hypertranscendental": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 174.7,
-      "input_hash": "4a942d2b305253f5ab5f5039e117a42c98000a569ca3b74b45370ab1b983912e",
-      "verified_at_commit": "caa058ad"
+      "date": "2026-12-16",
+      "elapsed_s": 2.6,
+      "input_hash": "c96833e65daa71b0890a90aa3842947eaa4136a8d4afe7cbbe14698b06dccc1f",
+      "verified_at_commit": "9d98617"
     },
     "mf-american-put-canonical-classical-solution": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 98.7,
-      "input_hash": "b20ff8992b70dda88b49c53d8b727402084e07acd71d39525c49d694c65decb6",
-      "verified_at_commit": "caa058ad"
+      "date": "2026-12-16",
+      "elapsed_s": 2.6,
+      "input_hash": "1d3e102da6b68bfa45a5a4df720f7d3d27ab931b69e3cd0933389629b61fb1a2",
+      "verified_at_commit": "9d98617"
+    },
+    "mf-american-put-canonical-market-price-c1": {
+      "benchmark_file": "american_options.json",
+      "date": "2026-12-16",
+      "elapsed_s": 2.6,
+      "input_hash": "aff219fe727d9acc5ee194280346d9339774ba38a131b0f8494457d108ac857d",
+      "verified_at_commit": "9d98617"
     },
     "mf-american-put-ge-bsm-european-put": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "1417ab38c332df937cca4cfaf1a4057cacf9cbb265d8a281b28b17f063daab25",
-      "verified_at_commit": "0ea7860"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "8f536bedfaf692be84b437257cd61377f9db74e443a34958a1f2120fdb911bbe",
+      "verified_at_commit": "9d98617"
     },
     "mf-american-put-ge-market-european-put": {
       "benchmark_file": "american_options.json",
@@ -726,10 +733,10 @@
     },
     "mf-american-put-log-boundary-convex": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.9,
-      "input_hash": "1f97613f4a55887d0611761ac44de2fe5cac2f4efbf2c4f5252eff71d44875f7",
-      "verified_at_commit": "0ea7860"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "a5cbcb7c46870930b37866c0955be61fcd9ff51abb82f48426e21bc822847a5f",
+      "verified_at_commit": "9d98617"
     },
     "mf-american-put-optimal-rule-stopped-martingale": {
       "benchmark_file": "american_options.json",
@@ -747,24 +754,24 @@
     },
     "mf-american-put-premium-strict": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "5e1801b7517a9091db53d5be4e706191772419463f7c41d5ea6d459c4bf74887",
-      "verified_at_commit": "0ea7860"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "17b0748a2a417c2441f7e4e2bc6d538c351edd26b65611f18a9aee965bfa3d49",
+      "verified_at_commit": "9d98617"
     },
     "mf-american-put-right-augmentation-invariance": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "4c3f2a5c1080317d8616ba4d21a9be4a723b23c1dc032e14ea818e78e0b34c32",
-      "verified_at_commit": "0ea7860"
+      "date": "2026-12-16",
+      "elapsed_s": 2.6,
+      "input_hash": "fa710cefc8853ff89e24631f29d2c29707ef359351c898b9202b17415849ca96",
+      "verified_at_commit": "9d98617"
     },
     "mf-american-put-stock-boundary-strict-convex": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "d7c019148ad96a682e3ed251f639aacf17e41a4728604d0aa8506c24dbe07990",
-      "verified_at_commit": "0ea7860"
+      "date": "2026-12-16",
+      "elapsed_s": 2.6,
+      "input_hash": "07d05eafaf7d9864b2d2db3333ba5936daa9a76c64095d10733fe9d8c521bf0b",
+      "verified_at_commit": "9d98617"
     },
     "mf-american-sampled-value-snell-envelope": {
       "benchmark_file": "american_options.json",
@@ -1650,10 +1657,10 @@
     },
     "mf-bs-market-american-put-price": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.7,
-      "input_hash": "6d4614a65dd9a3659b668a0bb5dfcabfe72f92b0a1f7dd5a885732f77fae5fd1",
-      "verified_at_commit": "0ea7860"
+      "date": "2026-12-16",
+      "elapsed_s": 3.7,
+      "input_hash": "f91f047c9f0b79b21c009b84f7d7e2bfc05db68ceb43cd1cae1eb575b5d8e9dc",
+      "verified_at_commit": "9d98617"
     },
     "mf-bs-market-call-price": {
       "benchmark_file": "contracts.json",
@@ -5710,10 +5717,10 @@
     },
     "mf-perpetual-american-put": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 39.7,
-      "input_hash": "2aaaeceeb447211257924c403a17aca9e38387a400dddc0ca2810cfc98098996",
-      "verified_at_commit": "370f8ecf"
+      "date": "2026-12-16",
+      "elapsed_s": 2.7,
+      "input_hash": "594d6c50671310451b7b7093956bac1b02768f221ab45e81c776111744a2c16c",
+      "verified_at_commit": "9d98617"
     },
     "mf-phi-le-one": {
       "benchmark_file": "black_scholes.json",
