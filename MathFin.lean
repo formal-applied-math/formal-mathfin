@@ -499,6 +499,10 @@ public import MathFin.Pricing.Value
 public import MathFin.Pricing.DCF.Corollaries
 public import MathFin.Pricing.DCF.RiskNeutralValuation
 public import MathFin.Pricing.DCF.DiscountedGains
+public import MathFin.Pricing.DCF.FirmIncomeTax
+public import MathFin.Pricing.DCF.TaxShield
+public import MathFin.Pricing.DCF.TaxedValuation
+public import MathFin.Pricing.DCF.AdjustmentFormulas
 public import MathFin.Pricing.DCF.MartingaleCashFlows
 public import MathFin.Pricing.DCF.ProportionalValue
 public import MathFin.Pricing.DCF.GordonGrowth
