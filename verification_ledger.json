@@ -5340,9 +5340,9 @@
     "mf-mc-variance-reduction": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "3d3eb14d12b95421aa6bc89b5ed652432ac11f6be383883d54778e541c498c1e",
-      "verified_at_commit": "9de107f"
+      "elapsed_s": 5.1,
+      "input_hash": "b14a03f61c72a026e35aed386cd5274280a8d7c2cfe54e2ee2afb513ef6c22ea",
+      "verified_at_commit": "72cc2cd8"
     },
     "mf-mean-variance-kkt-mean-sd-tradeoff": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -5578,16 +5578,16 @@
     "mf-monte-carlo-bs-market-price": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.3,
-      "input_hash": "1b9db47b89aa747f53fdf468df92faf044d920ac306464ed32fb974db3e66d7d",
-      "verified_at_commit": "9de107f"
+      "elapsed_s": 4.1,
+      "input_hash": "32236c7a3587e4b5239f7c8018ca3bfdda5927698f601d03c99ec53b764a18b3",
+      "verified_at_commit": "72cc2cd8"
     },
     "mf-monte-carlo-call-clt-variance": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.3,
-      "input_hash": "224190a8fd1c79adf6f7b21a25e66a93cc7024c46ba03bbb77b0985a0203b785",
-      "verified_at_commit": "9de107f"
+      "elapsed_s": 3.6,
+      "input_hash": "af9ba1285b7671cabad1e4b713993a5a27bf516fbd9a25e45392c7d373d30333",
+      "verified_at_commit": "72cc2cd8"
     },
     "mf-monte-carlo-european-price": {
       "benchmark_file": "black_scholes.json",
@@ -5599,9 +5599,9 @@
     "mf-monte-carlo-put-call-consistency": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.0,
-      "input_hash": "32efc8c457ea9d997a839495d2be4dce78798bc5cc74009eaf2a82987ec871c8",
-      "verified_at_commit": "9de107f"
+      "elapsed_s": 3.4,
+      "input_hash": "7052c512fd48373b3823ff95a43dd13b674f9c7276d8c5f0b133fcb0d3501116",
+      "verified_at_commit": "72cc2cd8"
     },
     "mf-monte-carlo-sample-mean-consistency": {
       "benchmark_file": "black_scholes.json",
