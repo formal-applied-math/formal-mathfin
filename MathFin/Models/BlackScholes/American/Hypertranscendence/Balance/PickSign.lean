@@ -62,8 +62,8 @@ private theorem pick_parameters (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) :
     exact mul_le_mul_of_nonneg_right hhk hf.le
 
 private theorem pick_source_im
-    (hpA : p*(-Real.log (floorBoundary k h)) = Real.pi)
-    (hs : (qKernel (negativeRootMagnitude k h) ((p:ℂ)*Complex.I - speed k h)
+    (hpA : p * (-Real.log (floorBoundary k h)) = Real.pi)
+    (hs : (qKernel (negativeRootMagnitude k h) ((p : ℂ) * Complex.I - speed k h)
       ((-Real.log (floorBoundary k h) : ℝ) : ℂ)).im < 0) :
     0 < (balanceEntire k h ((p:ℂ)*Complex.I - speed k h)).im := by
   have he : p * Real.log (floorBoundary k h) = -Real.pi := by linarith
@@ -108,7 +108,7 @@ private theorem pick_remainder_im (hk : 0 < k) (hh : 0 ≤ h) {A : ℝ}
 
 theorem pick_first_positive
     (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k)
-    (hp : 0 < p) (hpv : p < speed k h) (hpA : p*(-Real.log (floorBoundary k h)) = Real.pi) :
+    (hp : 0 < p) (hpv : p < speed k h) (hpA : p * (-Real.log (floorBoundary k h)) = Real.pi) :
     0 < (firstSheet k h (balanceEntire k h) ((p:ℂ)*Complex.I)).im := by
   obtain ⟨hg,hm⟩ := pick_parameters hk hh hhk
   have hA : 0 < -Real.log (floorBoundary k h) :=

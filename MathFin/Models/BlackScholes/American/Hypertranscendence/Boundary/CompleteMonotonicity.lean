@@ -95,7 +95,7 @@ theorem realBoundaryGaps_not_completelyMonotoneFrom (hk : 0 < k) (hh : 0 ≤ h) 
 
 /-- A sufficient uniform range using only a rational parameter bound. -/
 theorem realBoundaryGaps_not_completelyMonotoneFrom_lowRate (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k)
-    (hsmall : k ≤ 1/529) (hT : 0 ≤ T) :
+    (hsmall : k ≤ 1 / 529) (hT : 0 ≤ T) :
     (¬ CompletelyMonotoneFrom (realLogGap k h) T) ∧
     (¬ CompletelyMonotoneFrom (realStockGap k h) T) :=
   realBoundaryGaps_not_completelyMonotoneFrom hk hh hhk (pick_low_rate_uniform hk hh hsmall) hT

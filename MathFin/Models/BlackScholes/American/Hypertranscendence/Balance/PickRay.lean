@@ -79,7 +79,7 @@ theorem pick_continue (hk : 0 < k) (hh : 0 ≤ h)
       (pickRate k h z).re < 2*speed k h ^ 2 := by
     obtain ⟨u,hu,rfl⟩ := hz
     change 0 < u at hu
-    rw [lowerDomain, mem_setOf, (pick_rate_parts _ _ _).2, (pick_rate_parts _ _ _).1]
+    rw [lowerDomain, mem_ofPred, (pick_rate_parts _ _ _).2, (pick_rate_parts _ _ _).1]
     simp only [Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
       Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, mul_zero, mul_one,
       add_zero, zero_add, sub_zero]

@@ -65,8 +65,8 @@ private theorem cap_root_bound {k h c : ℝ} (hkh : k < h) (hc : 0 ≤ c) :
 The two remaining sources have signs fixed by the profile and the root bound. -/
 theorem cap_excess_nonneg {k h c d z : ℝ} {f g : ℝ → ℝ}
     (hk : 0 < k) (hkh : k < h) (hc : 0 ≤ c) (hd : d ≤ chordCap k h)
-    (hf : ProfileData (k-h-1-c) k f) (hg : ProfileData (k-h-1+2-c) h g)
-    (hz : 0 ≤ z) (hx : d+z ≤ 0) : 0 ≤ excess f g d z := by
+    (hf : ProfileData (k - h - 1 - c) k f) (hg : ProfileData (k - h - 1 + 2 - c) h g)
+    (hz : 0 ≤ z) (hx : d + z ≤ 0) : 0 ≤ excess f g d z := by
   let u := positiveRoot (k-h-1-c) k
   let v := negativeRoot (k-h-1-c) k
   let H := excess f g d

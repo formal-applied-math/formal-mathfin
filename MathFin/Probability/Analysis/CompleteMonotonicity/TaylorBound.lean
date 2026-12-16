@@ -68,7 +68,7 @@ private theorem cm_remainder (hf : CompletelyMonotoneFrom f T)
     ring
 
 private theorem cm_compare {g : ℝ → ℝ} (hR : 0 < R) (hx : 0 < x) (hxr : x ≤ R)
-    (hg : ContinuousOn g (Icc T (T+R))) (hpos : ∀ s, T ≤ s → 0 ≤ g s) (n : ℕ) :
+    (hg : ContinuousOn g (Icc T (T + R))) (hpos : ∀ s, T ≤ s → 0 ≤ g s) (n : ℕ) :
     (∫ s in Ioc (T+R-x) (T+R), (s-(T+R-x))^n * g s) ≤
       (x/R)^n * ∫ s in Ioc T (T+R), (s-T)^n * g s := by
   let y := T + R - x

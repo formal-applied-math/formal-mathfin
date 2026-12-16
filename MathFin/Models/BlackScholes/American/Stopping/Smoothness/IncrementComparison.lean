@@ -41,7 +41,7 @@ theorem canonicalTimeIncrement_le_stationary {k h δ a T R : ℝ} {G : ℝ → �
     (hR : ∀ t ∈ Icc a T, canonicalLogBoundary k h t ≤ R)
     (hG : ContDiff ℝ 2 G)
     (hoperator : ∀ x t, a < t → t ≤ T → canonicalLogBoundary k h t < x → x < R →
-      deriv (deriv G) x+(k-h-1)*deriv G x-k*G x ≤ 0)
+      deriv (deriv G) x + (k - h - 1) * deriv G x - k * G x ≤ 0)
     (hinitial : ∀ x, canonicalLogBoundary k h a ≤ x → x ≤ R →
       canonicalTimeIncrement k h δ x a ≤ G x)
     (hleft : ∀ t ∈ Icc a T,
@@ -98,15 +98,15 @@ spatial barrier estimate. The positive gap separates the initial and right
 boundaries from the barrier's zero reference point. -/
 theorem canonicalTimeIncrement_le_exponential {k h δ a T R β ρ g A M : ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) (hδ : 0 ≤ δ) (ha : 0 < a)
-    (haT : a ≤ T) (hρ : 0 < ρ) (hαρ : k-h-1 ≤ ρ) (hg : 0 < g)
+    (haT : a ≤ T) (hρ : 0 < ρ) (hαρ : k - h - 1 ≤ ρ) (hg : 0 < g)
     (hA : 0 ≤ A) (hM : 0 ≤ M)
     (hR : ∀ t ∈ Icc a T, canonicalLogBoundary k h t ≤ R)
     (hβ : ∀ t ∈ Icc a T, β ≤ canonicalLogBoundary k h t)
-    (hgap : β+g ≤ canonicalLogBoundary k h a)
+    (hgap : β + g ≤ canonicalLogBoundary k h a)
     (hbound : ∀ z ∈ movingStrip (canonicalLogBoundary k h) R a T,
-      canonicalTimeIncrement k h δ z.1 z.2 ≤ M*δ)
+      canonicalTimeIncrement k h δ z.1 z.2 ≤ M * δ)
     (hleft : ∀ t ∈ Icc a T,
-      canonicalTimeIncrement k h δ (canonicalLogBoundary k h t) t ≤ A*δ^2) :
+      canonicalTimeIncrement k h δ (canonicalLogBoundary k h t) t ≤ A * δ ^ 2) :
     ∀ z ∈ movingStrip (canonicalLogBoundary k h) R a T,
       canonicalTimeIncrement k h δ z.1 z.2 ≤
         A*δ^2+δ*(M/stationaryBoundaryBarrier ρ 0 g)*stationaryBoundaryBarrier ρ β z.1 := by

@@ -101,7 +101,7 @@ private theorem capPrimitive_endpoint {k h d : ℝ} (hk : 0 < k) (hd : d ≤ cho
 /-- The derivative changes sign at most once, from positive to negative.
 Both endpoint values are nonnegative under the chord cap. -/
 theorem capPrimitive_nonneg {k h d z : ℝ} (hk : 0 < k) (hkh : k < h)
-    (hd : d ≤ chordCap k h) (hz : 0 ≤ z) (hx : d+z ≤ 0) :
+    (hd : d ≤ chordCap k h) (hz : 0 ≤ z) (hx : d + z ≤ 0) :
     0 ≤ capPrimitive k h d z := by
   have hh := hk.trans hkh
   have hdv := capPrimitive_deriv hk h d

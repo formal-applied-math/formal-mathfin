@@ -64,7 +64,7 @@ theorem canonicalPrice_time_deriv_continuousAt {k h x t : ℝ} (hk : 0 < k)
     exact canonicalPrice_time_deriv_eq_partial hk hh hhk hzt
 
 private theorem fderiv_prod_eq_partials {F : ℝ × ℝ → ℝ} {x t : ℝ}
-    (hF : DifferentiableAt ℝ F (x,t)) :
+    (hF : DifferentiableAt ℝ F (x, t)) :
     fderiv ℝ F (x,t) =
       deriv (fun y ↦ F (y,t)) x • ContinuousLinearMap.fst ℝ ℝ ℝ +
       deriv (fun s ↦ F (x,s)) t • ContinuousLinearMap.snd ℝ ℝ ℝ := by

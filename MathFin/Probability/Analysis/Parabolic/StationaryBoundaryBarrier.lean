@@ -70,7 +70,7 @@ theorem stationaryBoundaryBarrier_pos {ρ β x : ℝ} (hρ : 0 < ρ) (hx : β < 
   exact sub_pos.mpr (Real.exp_lt_one_iff.mpr (by nlinarith))
 
 theorem stationaryBoundaryBarrier_mono_distance {ρ β x γ y : ℝ} (hρ : 0 ≤ ρ)
-    (hxy : x-β ≤ y-γ) : stationaryBoundaryBarrier ρ β x ≤ stationaryBoundaryBarrier ρ γ y := by
+    (hxy : x - β ≤ y - γ) : stationaryBoundaryBarrier ρ β x ≤ stationaryBoundaryBarrier ρ γ y := by
   unfold stationaryBoundaryBarrier
   have he : -ρ*(y-γ) ≤ -ρ*(x-β) := by nlinarith
   linarith [Real.exp_le_exp.mpr he]
