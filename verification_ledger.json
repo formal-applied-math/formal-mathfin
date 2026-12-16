@@ -5123,9 +5123,9 @@
     "mf-market-grid-superhedging-duality": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 1.6,
-      "input_hash": "102f40c082156c3bf82bb729f0fbb084b29216aa9494bdb8a9f120494e49a0e0",
-      "verified_at_commit": "fcf5e81"
+      "elapsed_s": 1.9,
+      "input_hash": "d0d7be403f173f693ec95c40428f0bf016f79376542ca1df26be107ee36ca229",
+      "verified_at_commit": "0b5c739"
     },
     "mf-market-hansen-jagannathan-bound": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -6327,9 +6327,9 @@
     "mf-superhedging-duality": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.4,
-      "input_hash": "225b9cc031db553d091661ad23e0e6c038c1af70c8a406b1238cb9710f7a97f0",
-      "verified_at_commit": "fcf5e81"
+      "elapsed_s": 3.4,
+      "input_hash": "f2c799cca60ebddfd58374f0d0b3a88c01debd5ecae0e7de3fbc43d92efa657c",
+      "verified_at_commit": "0b5c739"
     },
     "mf-superhedging-emm-bound": {
       "benchmark_file": "no_arbitrage.json",
@@ -6341,9 +6341,9 @@
     "mf-superhedging-price-coherent": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.2,
-      "input_hash": "3a27b8ef2c919a31d7aa64b07f28288eca85c85a40f7c64d86a0c280f872d208",
-      "verified_at_commit": "fcf5e81"
+      "elapsed_s": 1.9,
+      "input_hash": "9ebbc6585a483048c038e8ab2a41151b7d25d03978dfaa002b16b534ec61643f",
+      "verified_at_commit": "0b5c739"
     },
     "mf-survival-at-zero": {
       "benchmark_file": "credit.json",
