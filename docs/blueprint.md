@@ -267,6 +267,7 @@ graph TD
   creditPortfolioIsMerton["The one-factor credit portfolio is Merton's"]:::proved
   crrBsCallRate["An explicit inverse-step error bound for the CRR European call"]:::proved
   crrBsConvergence["Cox–Ross–Rubinstein convergence to Black–Scholes"]:::proved
+  cvaIsPrice["CVA is the price of the default loss"]:::proved
   dcfFtap["Finite-horizon FTAP for discounted cash flow"]:::proved
   dcfFtapContinuation["Discounted cash-flow valuation under a gains martingale measure"]:::proved
   dcfFtapIntegrable["Finite-horizon DCF under integrable cash flows"]:::proved
@@ -333,6 +334,7 @@ graph TD
   americanPutPremium["American put early-exercise premium"]:::proved
   blackScholesMarket["Black–Scholes is a market"]:::proved
   bsCall["The Black–Scholes price of a call in the Black–Scholes market"]:::proved
+  crrMarketCallLimit["The CRR market call price converges to the Black–Scholes price"]:::proved
   dcfMarketPriceAt["DCF and the conditional market pricing functional"]:::proved
   empiricalCdfStrongLaw["Strong law for the empirical distribution function"]:::proved
   esConvexOrder["Expected shortfall respects convex order"]:::proved
@@ -469,7 +471,6 @@ graph TD
   end
   subgraph frontier_valuationDefault["⏳ frontier · Valuation · Credit"]
     supercooledStefanSolution["Physical solutions of the supercooled Stefan problem"]:::frontier
-    cvaIsPrice["CVA is the price of the default loss"]:::frontier
     stefanUniqueness["Stefan uniqueness with accumulating jumps"]:::frontier
   end
   subgraph frontier_valuationDiffusions["⏳ frontier · Valuation · Black–Scholes and Bachelier"]
@@ -677,6 +678,7 @@ graph TD
   hazardSurvival --> thieleReserve
   contract --> trancheLegPrice
   contractValue --> trancheLegPrice
+  contractValue --> unilateralCva
   hazardSurvival --> unilateralCva
   standardNormalCdf --> unilateralCva
   v3PositionValue --> uniswapV3CoveredCall
@@ -813,6 +815,9 @@ graph TD
   standardNormalCdf --> crrBsConvergence
   productPathConditioning --> crrBsConvergence
   staticParity --> crrBsConvergence
+  contractValue --> cvaIsPrice
+  market --> cvaIsPrice
+  pricingFunctional --> cvaIsPrice
   emm --> dcfFtap
   dcfGainsEmm --> dcfFtap
   dmwMultiAsset --> dcfFtap
@@ -1097,6 +1102,18 @@ graph TD
   standardNormalCdf --> bsCall
   girsanovBrownianCharacterisation --> bsCall
   physicalMeasurePricing --> bsCall
+  blackScholesLaw --> crrMarketCallLimit
+  bsCallPrice --> crrMarketCallLimit
+  coinFlipMeasure --> crrMarketCallLimit
+  contract --> crrMarketCallLimit
+  contractValue --> crrMarketCallLimit
+  crrRiskNeutralProbability --> crrMarketCallLimit
+  emm --> crrMarketCallLimit
+  market --> crrMarketCallLimit
+  pricingFunctional --> crrMarketCallLimit
+  pricingMeasure --> crrMarketCallLimit
+  standardNormalCdf --> crrMarketCallLimit
+  crrBsCallRate --> crrMarketCallLimit
   contract --> dcfMarketPriceAt
   emm --> dcfMarketPriceAt
   market --> dcfMarketPriceAt
@@ -1824,8 +1841,6 @@ graph TD
   martingaleRepresentation --> clarkOcone
   convexOrder --> convexOrderMinimalSum
   frechetHoeffding --> convexOrderMinimalSum
-  pricingFunctional --> cvaIsPrice
-  unilateralCva --> cvaIsPrice
   coherentRiskRepresentation --> delbaenRepresentation
   expectedShortfallDual --> delbaenRepresentation
   continuousFtap --> delbaenSchachermayer
@@ -2132,6 +2147,7 @@ graph TD
 | `thm:credit-portfolio-is-merton` The one-factor credit portfolio is Merton's | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acredit-portfolio-is-merton%22%20in%3Abody) |
 | `thm:crr-bs-call-rate` An explicit inverse-step error bound for the CRR European call | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acrr-bs-call-rate%22%20in%3Abody) |
 | `thm:crr-bs-convergence` Cox–Ross–Rubinstein convergence to Black–Scholes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acrr-bs-convergence%22%20in%3Abody) |
+| `thm:cva-is-price` CVA is the price of the default loss | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acva-is-price%22%20in%3Abody) |
 | `thm:dcf-ftap` Finite-horizon FTAP for discounted cash flow | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-ftap%22%20in%3Abody) |
 | `thm:dcf-ftap-continuation` Discounted cash-flow valuation under a gains martingale measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-ftap-continuation%22%20in%3Abody) |
 | `thm:dcf-ftap-integrable` Finite-horizon DCF under integrable cash flows | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-ftap-integrable%22%20in%3Abody) |
@@ -2198,6 +2214,7 @@ graph TD
 | `thm:american-put-premium` American put early-exercise premium | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-premium%22%20in%3Abody) |
 | `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:bs-call` The Black–Scholes price of a call in the Black–Scholes market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-call%22%20in%3Abody) |
+| `thm:crr-market-call-limit` The CRR market call price converges to the Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acrr-market-call-limit%22%20in%3Abody) |
 | `thm:dcf-market-price-at` DCF and the conditional market pricing functional | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-market-price-at%22%20in%3Abody) |
 | `thm:empirical-cdf-strong-law` Strong law for the empirical distribution function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aempirical-cdf-strong-law%22%20in%3Abody) |
 | `thm:es-convex-order` Expected shortfall respects convex order | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aes-convex-order%22%20in%3Abody) |
@@ -2298,7 +2315,6 @@ graph TD
 | `thm:cev-call` CEV European call | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acev-call%22%20in%3Abody) |
 | `thm:clark-ocone` L¹ martingale representation and Clark–Ocone | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aclark-ocone%22%20in%3Abody) |
 | `thm:convex-order-minimal-sum` Convex-order minimal sums | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aconvex-order-minimal-sum%22%20in%3Abody) |
-| `thm:cva-is-price` CVA is the price of the default loss | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acva-is-price%22%20in%3Abody) |
 | `thm:delbaen-representation` Delbaen's representation of coherent risk measures | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adelbaen-representation%22%20in%3Abody) |
 | `thm:delbaen-schachermayer` Delbaen–Schachermayer: no free lunch with vanishing risk | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adelbaen-schachermayer%22%20in%3Abody) |
 | `thm:discrete-hedge-expected-shortfall` Expected shortfall of a discretely rebalanced delta hedge | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adiscrete-hedge-expected-shortfall%22%20in%3Abody) |

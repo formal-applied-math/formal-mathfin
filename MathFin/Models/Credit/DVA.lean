@@ -116,7 +116,8 @@ theorem dva_eq_integral_expectedNegativeExposure [IsProbabilityMeasure ν]
       (Set.Iic T).indicator D (τBank p.2) * max (-V (τBank p.2) p.1) 0) (ν.prod μ)) :
     dva LGDBank D V τBank T.toNNReal ν μ
       = LGDBank * ∫ s in (0:ℝ)..T, D s * expectedNegativeExposure V ν s * defaultDensity h s := by
-  rw [dva, cva_eq_integral _ _ _ _ _ (ae_nonneg_of_cdf_zero (hcdf 0 le_rfl)), Real.coe_toNNReal _ hT]
+  rw [dva, cva_eq_integral _ _ _ _ _ (ae_nonneg_of_cdf_zero (hcdf 0 le_rfl)),
+    Real.coe_toNNReal _ hT]
   exact congrArg (LGDBank * ·)
     (integral_exposure_eq (V := fun s ω ↦ -(V s ω)) hh hnn hτ hcdf hD hV.neg hT hint)
 

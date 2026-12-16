@@ -33,7 +33,8 @@ CDS contract is worth the grid legs of the hazard curve (`value_cdsBuyer_coxDefa
 protection leg paid at `τ` itself is the contract `cdsProtectionAtDefault` (`Contract.payAtHit` on
 the default indicator): its value is `(1 − R)·𝔼[D(τ)·1{τ ≤ T}]` (`value_cdsProtectionAtDefault`),
 which under the Cox default time at a flat rate is `Cox.protectionLeg`
-(`value_cdsProtectionAtDefault_coxDefaultTime`, by `DefaultDensity.protectionLeg_eq_integral_coxDefaultTime`).
+(`value_cdsProtectionAtDefault_coxDefaultTime`, by
+`DefaultDensity.protectionLeg_eq_integral_coxDefaultTime`).
 Against the continuous legs: with no discounting the grid losses on any grid from `0` to `T`
 telescope to the default probability `1 − S(T)`, which is `Cox.cdsLosses 0 h T`
 (`cdsLossesGrid_one_eq_cdsLosses`). With discounting the grid legs converge to the continuous ones
@@ -380,7 +381,8 @@ theorem value_cdsProtectionAtDefault_coxDefaultTime (hh : Continuous h) (hpos : 
         (defaultIndicator (coxDefaultTime h ξ))
       = protectionLeg R r h T := by
   rw [value_cdsProtectionAtDefault,
-    DefaultDensity.protectionLeg_eq_integral_coxDefaultTime hh hpos hdiv hξmeas hξlaw R r T.coe_nonneg]
+    DefaultDensity.protectionLeg_eq_integral_coxDefaultTime hh hpos hdiv
+      hξmeas hξlaw R r T.coe_nonneg]
   congr 1
   refine integral_congr_ae ?_
   filter_upwards [ae_pos_coxDefaultTime hh hpos hdiv hξmeas hξlaw] with ω hω

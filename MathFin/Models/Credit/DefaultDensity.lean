@@ -71,6 +71,7 @@ mixing) density is not treated.
 ## References
 
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 16.
+* [D. Lando, *Credit Risk Modeling*][Lando2004], ch. 5.
 
 ## Tags
 
