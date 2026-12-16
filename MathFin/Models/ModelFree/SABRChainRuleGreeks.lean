@@ -250,6 +250,43 @@ end MarketPrice
 
 /-! ### The diagonal limit of the call values -/
 
+private theorem continuousAt_bsCallFormula_strike_vol {S v t : ℝ} (hS : 0 < S)
+    (hv : 0 < v) (ht : 0 < t) :
+    ContinuousAt (fun p : ℝ × ℝ ↦ bsCallFormula p.1 0 p.2 S t) (S, v) := by
+  have hstrike : ContinuousAt (fun p : ℝ × ℝ ↦ p.1) (S, v) :=
+    continuous_fst.continuousAt
+  have hvol : ContinuousAt (fun p : ℝ × ℝ ↦ p.2) (S, v) :=
+    continuous_snd.continuousAt
+  have hlog : ContinuousAt (fun p : ℝ × ℝ ↦ Real.log (S / p.1)) (S, v) :=
+    (continuousAt_const.div hstrike hS.ne').log (div_ne_zero hS.ne' hS.ne')
+  have hden := hvol.mul_const (Real.sqrt t)
+  have hd₁ : ContinuousAt (fun p : ℝ × ℝ ↦ bsd1 S p.1 0 p.2 t) (S, v) := by
+    unfold bsd1
+    exact (hlog.add ((continuousAt_const.add ((hvol.pow 2).div_const 2)).mul_const t)).div
+      hden (mul_ne_zero hv.ne' (Real.sqrt_pos.mpr ht).ne')
+  have hd₂ : ContinuousAt (fun p : ℝ × ℝ ↦ bsd2 S p.1 0 p.2 t) (S, v) :=
+    hd₁.sub hden
+  have hΦ₁ : ContinuousAt (fun p : ℝ × ℝ ↦ Phi (bsd1 S p.1 0 p.2 t)) (S, v) :=
+    continuous_Phi.continuousAt.comp hd₁
+  have hΦ₂ : ContinuousAt (fun p : ℝ × ℝ ↦ Phi (bsd2 S p.1 0 p.2 t)) (S, v) :=
+    continuous_Phi.continuousAt.comp hd₂
+  unfold bsCallFormula
+  exact (hΦ₁.const_mul S).sub ((hstrike.mul_const (Real.exp (-(0 * t)))).mul hΦ₂)
+
+private theorem tendsto_bsCallFormula_strike_vol {l : Filter ℝ} {σ : ℝ → ℝ}
+    {S v t : ℝ} (hS : 0 < S) (hv : 0 < v) (ht : 0 < t)
+    (hK : Tendsto id l (𝓝 S)) (hσ : Tendsto σ l (𝓝 v)) :
+    Tendsto (fun K ↦ bsCallFormula K 0 (σ K) S t) l (𝓝 (bsCallFormula S 0 v S t)) := by
+  have hpair : Tendsto (fun K ↦ (K, σ K)) l (𝓝 (S, v)) := by
+    rw [nhds_prod_eq]
+    exact hK.prodMk hσ
+  change Tendsto ((fun p : ℝ × ℝ ↦ bsCallFormula p.1 0 p.2 S t) ∘ fun K ↦ (K, σ K))
+    l (𝓝 (bsCallFormula S 0 v S t))
+  exact Tendsto.comp (f := fun K : ℝ ↦ (K, σ K))
+    (g := fun p : ℝ × ℝ ↦ bsCallFormula p.1 0 p.2 S t)
+    (x := l) (y := 𝓝 (S, v)) (z := 𝓝 (bsCallFormula S 0 v S t))
+    (continuousAt_bsCallFormula_strike_vol (S := S) (v := v) (t := t) hS hv ht).tendsto hpair
+
 /-- With spot held fixed, the Black–Scholes call evaluated at Hagan's strike-dependent
 smile tends to the call evaluated at the ATM volatility as the strike approaches the spot
 through distinct strikes. Uses `tendsto_sabrImpliedVol_atm`. -/
@@ -257,40 +294,9 @@ theorem sabrImpliedVol_bsCallFormula_price_tendsto_atm {S α β ρ ν tex : ℝ}
     (hν : ν ≠ 0) (hρ : ρ ≠ 1) (hσatm : 0 < sabrATMVol S α β ρ ν tex) (htex : 0 < tex) :
     Tendsto (fun K ↦ bsCallFormula K 0 (sabrImpliedVol K S α β ρ ν tex) S tex) (𝓝[≠] S)
       (𝓝 (bsCallFormula S 0 (sabrATMVol S α β ρ ν tex) S tex)) := by
-  have hσ := tendsto_sabrImpliedVol_atm (f := S) (α := α) (β := β) (ρ := ρ) (ν := ν)
-    (tex := tex) hS hα hν hρ
-  have hK : Tendsto (fun K ↦ K) (𝓝[≠] S) (𝓝 S) := tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
-  have hpair : Tendsto (fun K ↦ (K, sabrImpliedVol K S α β ρ ν tex)) (𝓝[≠] S)
-      (𝓝 (S, sabrATMVol S α β ρ ν tex)) := by
-    rw [nhds_prod_eq]
-    exact hK.prodMk hσ
-  have hcont : ContinuousAt (fun p : ℝ × ℝ ↦ bsCallFormula p.1 0 p.2 S tex)
-      (S, sabrATMVol S α β ρ ν tex) := by
-    have hp1 : (S, sabrATMVol S α β ρ ν tex).1 ≠ 0 := hS.ne'
-    have hSS : S / (S, sabrATMVol S α β ρ ν tex).1 ≠ 0 := div_ne_zero hS.ne' hS.ne'
-    have hσ0 : sabrATMVol S α β ρ ν tex ≠ 0 := ne_of_gt hσatm
-    have hsqtex : Real.sqrt tex ≠ 0 := (Real.sqrt_pos.mpr htex).ne'
-    have hprod : (S, sabrATMVol S α β ρ ν tex).2 * Real.sqrt tex ≠ 0 := mul_ne_zero hσ0 hsqtex
-    have hbsd1 : ContinuousAt (fun p : ℝ × ℝ ↦ bsd1 S p.1 0 p.2 tex)
-        (S, sabrATMVol S α β ρ ν tex) := by
-      unfold bsd1
-      fun_prop (disch := first | assumption | exact Or.inl hS.ne')
-    have hbsd2 : ContinuousAt (fun p : ℝ × ℝ ↦ bsd2 S p.1 0 p.2 tex)
-        (S, sabrATMVol S α β ρ ν tex) := by
-      unfold bsd2 bsd1
-      fun_prop (disch := first | assumption | exact Or.inl hS.ne')
-    have hP1 : ContinuousAt (fun p : ℝ × ℝ ↦ Phi (bsd1 S p.1 0 p.2 tex))
-        (S, sabrATMVol S α β ρ ν tex) :=
-      ContinuousAt.comp (g := Phi) (f := fun p : ℝ × ℝ ↦ bsd1 S p.1 0 p.2 tex)
-        (x := (S, sabrATMVol S α β ρ ν tex))
-        (hasDerivAt_Phi (bsd1 S S 0 (sabrATMVol S α β ρ ν tex) tex)).continuousAt hbsd1
-    have hP2 : ContinuousAt (fun p : ℝ × ℝ ↦ Phi (bsd2 S p.1 0 p.2 tex))
-        (S, sabrATMVol S α β ρ ν tex) :=
-      ContinuousAt.comp (g := Phi) (f := fun p : ℝ × ℝ ↦ bsd2 S p.1 0 p.2 tex)
-        (x := (S, sabrATMVol S α β ρ ν tex))
-        (hasDerivAt_Phi (bsd2 S S 0 (sabrATMVol S α β ρ ν tex) tex)).continuousAt hbsd2
-    unfold bsCallFormula
-    fun_prop (disch := first | assumption | exact Or.inl hS.ne')
-  exact hcont.tendsto.comp hpair
+  exact tendsto_bsCallFormula_strike_vol hS hσatm htex
+    (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id)
+    (tendsto_sabrImpliedVol_atm (f := S) (α := α) (β := β) (ρ := ρ) (ν := ν)
+      (tex := tex) hS hα hν hρ)
 
 end MathFin
