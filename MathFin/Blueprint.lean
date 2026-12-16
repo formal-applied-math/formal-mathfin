@@ -77,6 +77,8 @@ import MathFin.Models.BlackScholes.BlackScholesPhysical
 import MathFin.Models.BlackScholes.PricingMeasureUnique
 import MathFin.Models.BlackScholes.ArbitrageFreePrice
 import MathFin.Models.BlackScholes.PriceGreeks
+import MathFin.Models.BlackScholes.Completeness
+import MathFin.Models.BlackScholes.PriceProcess
 import MathFin.Models.BlackScholes.RunningMinimumDrift
 import MathFin.Probability.Brownian.Ito.ItoProductRule
 import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
@@ -163,6 +165,7 @@ import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFin.Models.BlackScholes.American.PremiumStrict
 import MathFin.Models.BlackScholes.American.AmericanMarketPrice
 import MathFin.Models.Bachelier.BachelierMarket
+import MathFin.Models.Bachelier.Completeness
 import MathFin.Models.BlackScholes.BlackScholesAsian
 import MathFin.Models.BlackScholes.ForwardStart
 import MathFin.Models.BlackScholes.Market
@@ -223,6 +226,17 @@ import MathFin.Pricing.Duality.ConvexDuality
 import MathFin.Pricing.FTAP.FTAPComplete
 import MathFin.Pricing.FTAP.FTAPDiscrete
 import MathFin.Pricing.FTAP.MarketFTAP
+import MathFin.Pricing.FTAP.GridCompleteness
+import MathFin.Pricing.FTAP.Continuous.GridCompleteness
+import MathFin.Pricing.FTAP.Continuous.ContractValue
+import MathFin.Pricing.FTAP.Continuous.LawUniqueness
+import MathFin.Pricing.FTAP.Continuous.PricingLaw
+import MathFin.Pricing.FTAP.Continuous.IntegrableClaims
+import MathFin.Pricing.FTAP.Continuous.PriceEndpoints
+import MathFin.Pricing.FTAP.Continuous.BrownianCompleteness
+import MathFin.Pricing.FTAP.Continuous.BrownianClaim
+import MathFin.Pricing.FTAP.Continuous.AdmissibleHedge
+import MathFin.Pricing.FTAP.Continuous.Calibration
 import MathFin.Pricing.FTAP.Semistatic
 import MathFin.Pricing.DCF.CostOfCapital
 import MathFin.Pricing.DCF.MarketValue
@@ -1204,12 +1218,241 @@ attribute [blueprint "thm:continuous-ftap"
   (statement := /-- If $Q$ is an equivalent martingale measure on $[0,T]$ for a
   finite-dimensional price process $S$ (equivalent to $P$, with $S$ stopped at $T$ a
   martingale), then no simple strategy (piecewise constant, predictable, bounded) trading on
-  $[0,T]$ is an arbitrage. Only this direction, and only for simple strategies, is proved: the
-  converse and the Delbaen–Schachermayer theorem for general admissible strategies are not.
+  $[0,T]$ is an arbitrage. For a two-way theorem with a stronger no-arbitrage condition
+  and continuous paths, see `thm:continuous-nflvr`.
   The Black–Scholes instance is that the discounted geometric Brownian motion is a martingale
   under the risk-neutral measure (`discountedGBM_isMartingale`, straight from the Wald
   exponential) and so admits no simple arbitrage (`discountedGBM_noArbitrageSimple`). -/)]
   MathFin.ContinuousMarket.isEMM_noArbitrageSimple
+
+attribute [blueprint "def:nflvr"
+  (title := "No free lunch with vanishing risk")
+  (statement := /-- The norm closure in $L^\infty$ of the bounded claims covered at zero
+  cost contains no nonzero nonnegative claim. Coverage uses gains with a common lower
+  bound, Cauchy uniformly in probability and under predictable grid transforms with
+  positions bounded by one. The terminal lower limit dominates the claim almost surely. -/)]
+  ProbabilityTheory.NoFreeLunchVanishingRisk
+
+attribute [blueprint "def:admissible-gain"
+  (title := "Admissible gains as limits of trading strategies")
+  (statement := /-- An adapted process starting from zero is an admissible gain if it
+  is the almost sure uniform limit of elementary gains with a common lower bound.
+  The sequence is Cauchy uniformly in probability over time and under bounded
+  predictable grid transforms. -/)]
+  ProbabilityTheory.IsAdmissibleGain
+
+attribute [blueprint "def:bounded-replication"
+  (title := "Bounded replication by trading limits")
+  (statement := /-- A uniformly bounded sequence of gains, Cauchy uniformly in probability
+  and under predictable grid transforms with positions bounded by one, converges uniformly
+  in time almost surely to paths with the prescribed terminal value. -/)]
+  ProbabilityTheory.BoundedReplication
+
+attribute [blueprint "thm:continuous-nflvr"
+  (title := "First fundamental theorem for continuous paths and admissible limits")
+  (statement := /-- For continuous adapted prices on a compact, densely ordered,
+  second-countable time interval, an equivalent local martingale law exists exactly
+  when there is no free lunch with vanishing risk for gains on centered prices
+  stopped at their integer exit levels. The asset family may be infinite. The
+  reference probability need not integrate the prices. -/)]
+  ProbabilityTheory.exists_equivalent_local_martingale_iff_noFreeLunchVanishingRisk
+
+attribute [blueprint "thm:extreme-local-martingale"
+  (title := "Extremality and density of trading gains")
+  (statement := /-- An equivalent local martingale law $Q$ for continuous adapted prices
+  on a densely ordered, second-countable time interval is extreme among these laws
+  exactly when cash and elementary gains on the centered, exit-stopped prices span
+  a dense subspace of $L^1(Q)$. -/)]
+  MathFin.mem_extremePoints_localMartingaleLaws_iff
+
+attribute [blueprint "thm:extreme-law-uniqueness"
+  (title := "One extreme local martingale law implies uniqueness")
+  (statement := /-- For a family of continuous adapted prices on a compact, densely
+  ordered, second-countable time interval, the set of equivalent local martingale
+  laws has an extreme point if and only if it is a singleton. Extremality under
+  one law gives density in $L^1$ under that law. Stopping approximating gains
+  at a loss limit gives bounded replication for every bounded claim. -/)]
+  MathFin.existsUnique_localMartingaleLaw_iff_exists_extreme
+
+attribute [blueprint "thm:continuous-second-ftap"
+  (title := "The second fundamental theorem on a chosen information set")
+  (statement := /-- For continuous adapted prices on a compact, densely ordered,
+  second-countable time interval, equivalent local martingale laws induce exactly
+  one law on a chosen sub-$\sigma$-algebra if and only if NFLVR holds and every
+  bounded claim measurable there admits bounded replication from some initial
+  capital. Both conditions concern the same localized gains. -/)]
+  ProbabilityTheory.existsUnique_trim_localMartingaleLaw_iff_boundedReplication
+
+attribute [blueprint "thm:continuous-superhedging"
+  (title := "Least cost of a superhedge for a bounded claim")
+  (statement := /-- For continuous adapted prices on a compact, densely ordered,
+  second-countable time interval with NFLVR for localized gains, the least capital
+  covering a bounded claim by admissible limits exists. It is the supremum of its
+  expectations over equivalent local martingale laws. -/)]
+  MathFin.isLeast_superhedge_sSup
+
+attribute [blueprint "thm:integrable-superhedging"
+  (title := "Finite superhedging cost for claims bounded below")
+  (statement := /-- Under NFLVR for continuous adapted prices on a compact, densely
+  ordered, second-countable time interval, a measurable payoff bounded below
+  almost surely has a finite superhedge if and only if it is integrable under
+  every equivalent local martingale law. Countable mixtures bound the set of
+  expectations above. The least feasible cost is its supremum
+  (`isLeast_superhedge_sSup_of_bddBelow`). -/)]
+  MathFin.exists_superhedge_iff_integrable
+
+attribute [blueprint "thm:continuous-price-interval"
+  (title := "Open price interval for a nonreplicable bounded claim")
+  (statement := /-- Under the continuous-path superhedging hypotheses, if no initial
+  capital gives bounded replication of a bounded claim, the expectations over
+  equivalent local martingale laws fill the open interval between their infimum
+  and supremum. Neither endpoint is attained by such a law. -/)]
+  MathFin.localMartingaleValues_eq_Ioo_of_not_replicable
+
+attribute [blueprint "thm:lower-bounded-price-interval"
+  (title := "Price intervals for claims bounded below")
+  (statement := /-- For continuous adapted prices on a compact densely ordered,
+  second-countable interval, let a measurable claim bounded below be integrable
+  under every equivalent local martingale law. If two valuations differ, the
+  interval of valuations excludes its lower endpoint. It contains its upper
+  endpoint exactly when the claim is in the closed trading span in $L^1$ of some
+  such law (`sSup_mem_localMartingaleValues_iff`). -/)]
+  MathFin.localMartingaleValues_eq_Ioo_or_Ioc
+
+attribute [blueprint "thm:one-law-replication"
+  (title := "Testing exact admissible replication at a single price")
+  (statement := /-- For continuous adapted prices on a compact densely ordered,
+  second-countable interval, let $Q$ be an equivalent local martingale law.
+  A measurable claim bounded below and integrable under $Q$ can be replicated
+  at its $Q$ expectation by an admissible gain that is a $Q$-martingale exactly
+  when every equivalent local martingale law $R\le 2Q$ has the same valuation. -/)]
+  MathFin.exists_admissibleGain_iff_bounded_changes
+
+attribute [blueprint "thm:brownian-stock-pricing-law"
+  (title := "A Brownian stock determines the terminal law")
+  (statement := /-- In a continuous Brownian motion's natural filtration let
+  the adapted stock be a version of a constant plus an Itô integral with
+  square-integrable volatility nonzero almost everywhere. A probability
+  absolutely continuous with respect to the Brownian probability makes the
+  stopped stock a martingale if and only if it prices every terminal Brownian
+  Itô gain at zero. Such a probability agrees with the Brownian law on events
+  known at maturity (`trim_eq_of_martingale_of_pricePath`). -/)]
+  MathFin.martingale_iff_pricesGainsAtZero_of_pricePath
+
+attribute [blueprint "thm:brownian-second-ftap"
+  (title := "Second fundamental theorem for prices driven by one Brownian motion")
+  (statement := /-- Consider martingales on the natural filtration of one
+  continuous Brownian motion. Their terminal increments are Itô integrals of
+  square-integrable volatilities. Compare laws equivalent on the ambient
+  space that keep the prices stopped at maturity martingales. Their
+  restrictions at maturity agree if and only if the centered part of every
+  square-integrable terminal claim is an unconditional $L^2$ sum of gains from
+  holdings in these prices. Each holding is square-integrable under its own
+  bracket measure. The equivalent support criterion is coverage almost everywhere
+  by a countable subfamily of volatilities
+  (`existsUnique_trim_martingaleLaw_iff_countable_cover`). -/)]
+  MathFin.existsUnique_trim_martingaleLaw_iff_replicating_portfolios
+
+attribute [blueprint "thm:brownian-unhedgeable-claim"
+  (title := "One bounded claim witnesses both failures")
+  (statement := /-- In the Brownian setting of `thm:brownian-second-ftap`, if no
+  countable subfamily of the volatilities covers almost everywhere, some bounded
+  centered terminal claim cannot be hedged for any initial capital. Two common
+  equivalent martingale laws averaging to the Brownian probability give it
+  strictly negative and strictly positive values. -/)]
+  MathFin.exists_unhedgeable_claim_of_not_covered
+
+attribute [blueprint "thm:brownian-variance-optimal-hedge"
+  (title := "Variance-optimal hedging with Brownian price portfolios")
+  (statement := /-- In the natural filtration of one continuous Brownian motion,
+  take the gains to be unconditional $L^2$ sums of integrals against the prices
+  generated by a family of volatility kernels. For any square-integrable
+  terminal claim, the mean is the optimal capital and the optimal terminal
+  gain is unique in $L^2$. The remaining risk is an Itô integral whose kernel
+  has zero product with each volatility almost everywhere. The squared norm
+  of this kernel gives the minimum expected squared error. -/)]
+  MathFin.exists_brownian_variance_optimal
+
+attribute [blueprint "thm:brownian-claim-disagreement"
+  (title := "Two prices for a given unspanned Brownian claim")
+  (statement := /-- In the setting of `thm:brownian-second-ftap`, if the centered
+  payoff of a square-integrable terminal claim is outside the portfolio gains,
+  two equivalent martingale laws averaging to the Brownian law value that
+  claim strictly above and strictly below its mean. -/)]
+  MathFin.exists_martingale_laws_of_not_replicated
+
+attribute [blueprint "thm:brownian-claim-replication"
+  (title := "Replication at a proposed price")
+  (statement := /-- In the setting of `thm:brownian-second-ftap`, a
+  square-integrable terminal claim is replicable at a given price if and
+  only if every equivalent common martingale law with density bounded by two
+  assigns it that price. The portfolio gains sum unconditionally in $L^2$. -/)]
+  MathFin.exists_brownian_replication_iff_bounded_changes
+
+attribute [blueprint "thm:brownian-price-sensitivity"
+  (title := "Minimum hedging error as a sharp bound on changes of price")
+  (statement := /-- In the setting of `thm:brownian-second-ftap`, fix a
+  square-integrable terminal claim. Compare equivalent common martingale laws
+  dominated by twice the reference probability. Its minimum root-mean-square
+  hedging error is the least nonnegative factor bounding the absolute change
+  of price by the $L^2$ distance of the new density from one. -/)]
+  MathFin.exists_varianceOptimal_isLeast_brownian_price_bound
+
+attribute [blueprint "thm:market-continuous-ftap"
+  (title := "Pricing measures for a continuous market")
+  (statement := /-- Suppose the reference measure is a probability and each deflated
+  asset price is continuous and almost surely bounded by a deterministic constant
+  on $[0,T]$. NFLVR for localized gains is equivalent to the existence of a pricing
+  measure for the market through $T$. The deflated prices stopped at $T$ are true
+  martingales under that measure. -/)]
+  MathFin.Market.noFreeLunchVanishingRisk_iff_exists_isPricingMeasure
+
+attribute [blueprint "thm:market-continuous-second-ftap"
+  (title := "Completeness and the pricing law at maturity")
+  (statement := /-- For continuous deflated prices, the market's pricing measures
+  induce exactly one probability on $\mathcal F_T$ if and only if a pricing
+  measure exists and every bounded $\mathcal F_T$-measurable payoff can be
+  replicated by bounded trading limits from some initial capital. The assets
+  may be unbounded. -/)]
+  MathFin.Market.existsUnique_pricingLaw_iff_replication
+
+attribute [blueprint "thm:market-static-calibration"
+  (title := "Simultaneous calibration of cashflow prices")
+  (statement := /-- With continuous deflated prices bounded per asset, one pricing measure
+  realizes a family of quotes for bounded, terminally measurable discounted cashflows
+  exactly when the Fatou closure of the bounded payoffs dominated by finite static
+  portfolios of net claims and terminal trading gains contains no nonzero
+  nonnegative payoff. -/)]
+  MathFin.Market.exists_isPricingMeasure_with_prices_iff
+
+attribute [blueprint "thm:market-price-process"
+  (title := "A common continuous version of the deflated contract price")
+  (statement := /-- Suppose the reference measure is finite and deflated prices are continuous.
+  A bounded replication of the total discounted payments of a fixed-dated contract
+  observed and paid by $T$ gives one adapted process starting at the replicating
+  capital, almost surely
+  continuous under the reference measure and a martingale under every pricing measure.
+  At each fixed date it agrees almost surely under that measure with the deflated
+  conditional contract price. -/)]
+  MathFin.Market.exists_priceAt_of_boundedReplication
+
+attribute [blueprint "thm:admissible-replication"
+  (title := "The value process of an integrable contract bounded below")
+  (statement := /-- Suppose deflated prices are continuous and there is one pricing
+  law on terminal events. For a fixed-dated contract observed and paid by $T$,
+  suppose the discounted aggregate is bounded below and integrable under a
+  pricing measure. Its price plus an admissible gain delivers that aggregate
+  at $T$ and is a martingale under every pricing measure. At each fixed date it
+  agrees almost surely with the deflated conditional price. -/)]
+  MathFin.Market.IsPricingMeasure.replicates_contract_of_bddBelow
+
+attribute [blueprint "thm:continuous-grid-completeness"
+  (title := "When a finite grid in a continuous market is complete")
+  (statement := /-- Suppose finitely many deflated assets have continuous paths and a
+  pricing measure exists through the last date of a finite trading grid. With the
+  original information at each grid date, the sampled market is complete exactly
+  when every event observable at the last date has probability zero or one. -/)]
+  MathFin.Market.IsPricingMeasure.isCompleteMarket_onGrid_iff_zero_one
 
 attribute [blueprint "def:emm"
   (title := "Equivalent martingale measure")
@@ -1287,13 +1530,27 @@ attribute [blueprint "thm:second-ftap"
   (title := "Second fundamental theorem on a finite space")
   (statement := /-- On a finite probability space with $P\{\omega\} > 0$, a filtration with
   $\mathcal{F}_T$ the full $\sigma$-algebra and an arbitrage-free adapted price, the market is
-  complete if and only if there is exactly one equivalent martingale measure. In general,
-  completeness implies that all equivalent martingale measures agree on measurable sets
-  (`IsEMM.measure_eq_of_isCompleteMarket`); in the Brownian market a measure $Q \ll \mu$ that
-  prices the traded Itô gains at zero agrees with $\mu$ on $\mathcal{F}^B_T$
-  (`measure_eq_of_pricesGainsAtZero`), gains-neutrality being a hypothesis. The converse
-  beyond finite $\Omega$ is the frontier node `thm:second-ftap-converse`. -/)]
+  complete if and only if there is exactly one equivalent martingale measure. The general
+  terminal-information theorem is `thm:second-ftap-converse`. -/)]
   MathFin.ftap_two
+
+attribute [blueprint "thm:second-ftap-converse"
+  (title := "The second fundamental theorem on a general probability space")
+  (statement := /-- For a finite horizon $T$ and an adapted price process in a finite-dimensional
+  real inner product space, no arbitrage and completeness hold exactly when the equivalent
+  martingale measures induce a unique law on $\mathcal F_T$. The underlying probability
+  space can be infinite. The price need not be integrable under the reference measure.
+  Uniqueness yields a bounded predictable strategy for every measurable terminal claim. -/)]
+  MathFin.noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM
+
+attribute [blueprint "thm:grid-replication"
+  (title := "Replication of terminal claims at the market price on a complete grid")
+  (statement := /-- Consider a market with finite reference measure and finitely many
+  assets. Suppose the sampled market is complete and there is a pricing measure through
+  the last grid date. Every measurable payoff of the terminal asset vector has integrable
+  discounted value. A bounded predictable strategy on the grid delivers that discounted
+  payoff from its market price. -/)]
+  MathFin.Market.IsPricingMeasure.replicates_terminalClaim_onGrid
 
 attribute [blueprint "thm:market-ftap"
   (title := "Grid FTAP for a finite reference measure")
@@ -1766,12 +2023,13 @@ attribute [blueprint "thm:physical-measure-pricing"
   the constant market price of risk $\theta = (m-r)/\sigma$, under the horizon-$H$ Girsanov
   measure every fixed-dated contract observed in $[0,H]$ has the same value on the physical
   asset as on the risk-neutral asset $S_0 e^{(r-\sigma^2/2)u + \sigma B^\theta_u}$, for any
-  discount curve. So the European call with maturity $T \le H$ is worth $S_0\Phi(d_1) -
-  Ke^{-rT}\Phi(d_2)$ (`value_europeanCall_physical`), and the chooser and the geometric Asian
-  call their closed forms. The asset identity behind it holds almost surely at each date. The
-  one-date Gaussian version: for a standard normal $W$ under $P$ and any shift $c$, the tilt
-  $Q = P\,e^{cW - c^2/2}$ makes $W - c$ standard normal, and the call is worth the
-  Black–Scholes closed form under $Q$ (`bs_call_formula_of_physical`). -/)]
+  discount curve. For $S_0,K,\sigma,T>0$ and $T\le H$, the call is worth $S_0\Phi(d_1) -
+  Ke^{-rT}\Phi(d_2)$ (`value_europeanCall_physical`), with the usual exponential discount.
+  The asset identity holds almost surely at each fixed date. In the
+  one-date Gaussian version, for a standard normal $W$ under $P$ and any shift $c$, the tilt
+  $Q = P\,e^{cW - c^2/2}$ makes $W - c$ standard normal, and for positive spot, strike,
+  volatility and maturity the call has the Black–Scholes price under $Q$
+  (`bs_call_formula_of_physical`). -/)]
   MathFin.Contracts.BlackScholes.value_physical_eq_riskNeutral
 
 attribute [blueprint "thm:black-scholes-market"
@@ -1784,8 +2042,8 @@ attribute [blueprint "thm:black-scholes-market"
   with the deflated asset a martingale. At positive maturity the European call has the canonical
   value (`price_europeanCall_eq_bsCallPrice`), which evaluates to the closed form at positive
   spot, strike and volatility. For continuous paths and positive spot and volatility,
-  `thm:bs-pricing-measure-l2` gives uniqueness on the information up to $T$ among pricing measures
-  with a square-integrable density relative to the Girsanov measure. -/)]
+  `thm:bs-pricing-measure-unique-general` gives uniqueness of the law on the
+  information at maturity among all pricing measures. -/)]
   MathFin.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure
 
 attribute [blueprint "thm:bs-pricing-measure-l2"
@@ -1802,13 +2060,24 @@ attribute [blueprint "thm:bs-pricing-measure-l2"
 attribute [blueprint "thm:bs-arbitrage-free-price"
   (title := "The Black–Scholes call price and its stock hedge")
   (statement := /-- For $S_0,K,\sigma,T>0$ the Black–Scholes call price under any pricing measure
-  with a square-integrable density relative to the Girsanov measure $Q^*$ is its canonical
-  value. Under $Q^*$ the discounted market stock agrees almost surely at each $t\le T$
-  with the Itô price of volatility $\sigma\tilde S$. The same value is the infimum of the
+  is its canonical value. Under the Girsanov measure $Q^*$ the discounted market stock
+  agrees almost surely at each $t\le T$ with the Itô price of volatility $\sigma\tilde S$.
+  The same value is the infimum of the
   initial capitals of terminal superreplicating holdings in that stock. At this capital the
   unique replicating holding is $\Phi(d_1)$ almost everywhere for the stock bracket measure.
   The holdings are square-integrable for that measure. -/)]
   MathFin.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge
+
+attribute [blueprint "thm:bs-pricing-measure-unique-general"
+  (title := "Black–Scholes uniqueness for every pricing measure")
+  (statement := /-- In the Black–Scholes market with continuous Brownian paths,
+  $S_0,\sigma>0$ and the natural filtration of the driver, every pricing
+  measure through $T$ agrees on $\mathcal F_T$ with the Girsanov measure for
+  $\theta=(m-r)/\sigma$ at any horizon $H\ge T$. It suffices to check pricing
+  measures dominated by twice the reference pricing law, whose densities are
+  square-integrable. For positive maturity, every pricing measure gives the
+  canonical call and put prices. For positive strike these equal the closed forms. -/)]
+  MathFin.Contracts.BlackScholes.trim_eq_of_isPricingMeasure
 
 attribute [blueprint "thm:bs-delta-hedge"
   (title := "Black–Scholes delta hedging")
@@ -1824,6 +2093,15 @@ attribute [blueprint "thm:bs-delta-hedge"
   initial market price are joined in `thm:bs-arbitrage-free-price`. -/)]
   MathFin.bs_delta_hedge_replication
 
+attribute [blueprint "thm:bs-call-wealth"
+  (title := "The admissible wealth process for a Black–Scholes call")
+  (statement := /-- In the physical Black–Scholes market on a continuous Brownian
+  filtration, take $S_0,K,\sigma,T>0$. The call price plus an admissible trading
+  gain follows the discounted Black–Scholes value simultaneously at every date
+  before expiry and delivers $e^{-rT}(S_T-K)^+$ at maturity, almost surely.
+  This wealth process is a martingale under every pricing measure. -/)]
+  MathFin.Contracts.BlackScholes.exists_admissibleGain_europeanCall
+
 attribute [blueprint "thm:bachelier-call"
   (title := "Bachelier call price formula")
   (statement := /-- In the Bachelier market of a pre-Brownian motion $W$ (asset $S_0 + \sigma W_t$,
@@ -1833,6 +2111,14 @@ attribute [blueprint "thm:bachelier-call"
   the pricing measure is the reference measure itself. `bachelier_call_formula` is the
   hypothesis form $E_Q[(S_T - K)^+]$ it rests on. -/)]
   MathFin.Bachelier.price_europeanCall
+
+attribute [blueprint "thm:bachelier-pricing-law"
+  (title := "Uniqueness of the terminal pricing law in Bachelier")
+  (statement := /-- For the asset $S_0+\sigma W_t$, unit numéraire, continuous
+  Brownian motion $W$ with its natural filtration and $\sigma\ne0$, every
+  pricing measure agrees with the reference probability on events observable
+  at maturity. No moment condition on the density is required. -/)]
+  MathFin.Bachelier.trim_eq_of_isPricingMeasure
 
 attribute [blueprint "thm:american-put-optimal-exercise"
   (title := "Optimal exercise of the American put")

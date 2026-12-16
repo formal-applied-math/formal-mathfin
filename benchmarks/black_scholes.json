@@ -2940,10 +2940,10 @@
     {
       "id": "mf-bs-call-arbitrage-free-price",
       "name": "Black–Scholes Call Price, Stock Superreplication and Terminal Delta Hedge",
-      "description": "In the Black–Scholes market driven by a continuous pre-Brownian motion, let spot, strike, volatility and maturity be positive, and maturity lie inside the Girsanov horizon. Any pricing measure with a square-integrable density relative to the Girsanov measure Q₀ gives the call its canonical Black–Scholes value. At each date up to maturity the Itô price with volatility σ times the discounted stock agrees with the market's discounted stock Q₀-almost surely. The canonical value is the infimum of initial capitals for terminal superreplication by holdings square-integrable for the stock's bracket measure. It also funds the unique terminal replicating holding, which equals the delta almost everywhere for that bracket measure.",
+      "description": "In the Black–Scholes market driven by a continuous pre-Brownian motion, let spot, strike, volatility and maturity be positive, and maturity lie inside the Girsanov horizon. Every pricing measure gives the call its canonical Black–Scholes value. Write Q₀ for the Girsanov measure. At each date up to maturity the Itô price with volatility σ times the discounted stock agrees with the market's discounted stock Q₀-almost surely. The canonical value is the infimum of initial capitals for terminal superreplication by holdings square-integrable for the stock's bracket measure. It also funds the unique terminal replicating holding, which equals the delta almost everywhere for that bracket measure.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.ArbitrageFreePrice\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Contracts.BlackScholes\nopen MathFin.ItoIntegralAgainstMartingale MathFin.MarketCompletenessInPrice\nopen scoped NNReal ENNReal\n\ntheorem black_scholes_call_arbitrage_free_price\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {W : ℝ≥0 → Ω → ℝ}\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω)\n    {S_0 K m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)\n    (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ))\n    {Q : Measure Ω} (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q)\n    (D : Lp ℝ 2 (constGirsanovMeasure hW hWmeas ((m - r) / σ) H))\n    (hD : ∀ᵐ ω ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H), 0 ≤ D ω)\n    (hQD : Q = (constGirsanovMeasure hW hWmeas ((m - r) / σ) H).withDensity\n      fun ω ↦ ENNReal.ofReal (D ω)) :\n    let θ := (m - r) / σ\n    let Q₀ := constGirsanovMeasure hW hWmeas θ H\n    letI : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ H\n    let hB := isPreBrownianReal_girsanovDriver hW hWmeas θ H\n    let hBm := measurable_girsanovDriver hWmeas θ H\n    let vol := stockVol hB hBm (continuous_girsanovDriver hWcont θ H) T S_0 σ\n    let M := market μ hWmeas S_0 m r σ\n    let call := europeanCall K T\n    let claim := fun ω ↦ call.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)\n    let C := bsCallPrice K r σ S_0 T\n    let replicates := fun ψ : Lp ℝ 2 (bracketMeasure T hBm vol) ↦\n      claim =ᵐ[Q₀] fun ω ↦ C + itoIntegralAgainstCLM hB T hBm vol ψ ω\n    M.price Q call = C ∧\n      (∀ t ≤ T, pricePath hB T hBm S_0 vol t =ᵐ[Q₀] M.deflated () t) ∧\n      sInf {x | ∃ ψ : Lp ℝ 2 (bracketMeasure T hBm vol),\n        claim ≤ᵐ[Q₀] fun ω ↦ x + itoIntegralAgainstCLM hB T hBm vol ψ ω} = C ∧\n      ∃ ψ, replicates ψ ∧\n        (⇑ψ =ᵐ[bracketMeasure T hBm vol]\n          fun z ↦ hedgeDelta K r σ S_0 T (girsanovDriver W θ H) z.1 z.2) ∧\n        ∀ ψ', replicates ψ' → ψ' = ψ :=\n  price_europeanCall_eq_superReplication_and_deltaHedge hW hWmeas hWcont hTH hS₀ hK hσ hT\n    hQ D hD hQD\n"
+        "lean": "import MathFin.Models.BlackScholes.ArbitrageFreePrice\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Contracts.BlackScholes\nopen MathFin.ItoIntegralAgainstMartingale MathFin.MarketCompletenessInPrice\nopen scoped NNReal ENNReal\n\ntheorem black_scholes_call_arbitrage_free_price\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {W : ℝ≥0 → Ω → ℝ}\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω)\n    {S_0 K m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)\n    (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ))\n    {Q : Measure Ω} (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q) :\n    let θ := (m - r) / σ\n    let Q₀ := constGirsanovMeasure hW hWmeas θ H\n    letI : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ H\n    let hB := isPreBrownianReal_girsanovDriver hW hWmeas θ H\n    let hBm := measurable_girsanovDriver hWmeas θ H\n    let vol := stockVol hB hBm (continuous_girsanovDriver hWcont θ H) T S_0 σ\n    let M := market μ hWmeas S_0 m r σ\n    let call := europeanCall K T\n    let claim := fun ω ↦ call.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)\n    let C := bsCallPrice K r σ S_0 T\n    let replicates := fun ψ : Lp ℝ 2 (bracketMeasure T hBm vol) ↦\n      claim =ᵐ[Q₀] fun ω ↦ C + itoIntegralAgainstCLM hB T hBm vol ψ ω\n    M.price Q call = C ∧\n      (∀ t ≤ T, pricePath hB T hBm S_0 vol t =ᵐ[Q₀] M.deflated () t) ∧\n      sInf {x | ∃ ψ : Lp ℝ 2 (bracketMeasure T hBm vol),\n        claim ≤ᵐ[Q₀] fun ω ↦ x + itoIntegralAgainstCLM hB T hBm vol ψ ω} = C ∧\n      ∃ ψ, replicates ψ ∧\n        (⇑ψ =ᵐ[bracketMeasure T hBm vol]\n          fun z ↦ hedgeDelta K r σ S_0 T (girsanovDriver W θ H) z.1 z.2) ∧\n        ∀ ψ', replicates ψ' → ψ' = ψ :=\n  price_europeanCall_eq_superReplication_and_deltaHedge hW hWmeas hWcont hTH hS₀ hK hσ hT\n    hQ\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2960,7 +2960,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The library's theorem price_europeanCall_eq_superReplication_and_deltaHedge identifies the market price by law invariance and uniqueness on the maturity information. Itô's isometry and the nonzero stock volatility identify the terminal gain classes for the Brownian driver and stock holdings. The superreplication cost follows from Brownian completeness and is attained by the terminal delta hedge. Replication and domination are Q₀-almost sure at maturity. The statement uses bracket-L² holdings and pricing measures with L²(Q₀) density."
+        "formalization_scope": "The library's theorem price_europeanCall_eq_superReplication_and_deltaHedge identifies the market price by law invariance and uniqueness on the maturity information. Itô's isometry and the nonzero stock volatility identify the terminal gain classes for the Brownian driver and stock holdings. The superreplication cost follows from Brownian completeness and is attained by the terminal delta hedge. Replication and domination are Q₀-almost sure at maturity. Stock holdings are square-integrable for the bracket measure. The pricing measure has no density restriction."
       }
     },
     {
@@ -3219,6 +3219,169 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "The exercise theorem is a static tilt of two independent Gaussian coordinates. The statement does not identify that weight with the terminal payoff of a bond. The rate theorem assumes the Wiener representation, derives the discount expectation, and prices coupon cash flows through Contract.value. The affine factorization and zero-correlation product split are companion theorems in the rates module."
+      }
+    },
+    {
+      "id": "mf-black-scholes-pricing-measure-unique",
+      "name": "Black–Scholes uniqueness for every pricing measure",
+      "description": "In the Black–Scholes market with continuous Brownian paths, positive spot and positive volatility, every pricing measure agrees on terminal events with the Girsanov measure taken at any later or equal horizon. No density hypothesis is required.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.Completeness\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Market Set\nopen MathFin.ItoIntegralL2\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ]\n\nopen MathFin.Contracts.BlackScholes\n\n/-- The restriction to terminal information is essential. -/\ntheorem black_scholes_pricing_measure_unique\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t ↦ W t ω)\n    {S_0 m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hS : 0 < S_0) (hσ : 0 < σ)\n    {Q : Measure Ω} (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q) :\n    Q.trim ((natFiltration hWmeas).le T) =\n      (constGirsanovMeasure hW hWmeas ((m - r) / σ) H).trim ((natFiltration hWmeas).le T) :=\n  trim_eq_of_isPricingMeasure hW hWmeas hWcont hS hσ hTH hQ\n"
+      },
+      "metadata": {
+        "reference": "F. Black and M. Scholes (1973). S. E. Shreve, Stochastic Calculus for Finance II, Section 5.4. J. M. Harrison and S. R. Pliska (1981).",
+        "citations": [
+          {
+            "key": "BlackScholes1973"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "Section 5.4"
+          },
+          {
+            "key": "HarrisonPliska1981"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The filtration is generated by the driving Brownian motion. Volatility and the drift and interest rate are constant. Every market pricing measure is covered, including those without a globally defined density against the Girsanov measure. Equality is on the σ-algebra at maturity."
+      }
+    },
+    {
+      "id": "mf-black-scholes-prices-every-measure",
+      "name": "Black–Scholes call and put under arbitrary pricing measures",
+      "description": "Every pricing measure for the physical Black–Scholes market up to a positive maturity gives the Black–Scholes call and put prices at time zero for positive initial spot, volatility and strike.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.Completeness\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Market Set\nopen MathFin.ItoIntegralL2\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ]\n\nopen MathFin.Contracts.BlackScholes\n\n/-- Both formulas use the original market and its contract evaluation. -/\ntheorem black_scholes_prices_every_measure\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t ↦ W t ω)\n    {S_0 K m r σ : ℝ} {T : ℝ≥0}\n    (hS : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ))\n    {Q : Measure Ω} (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q) :\n    let M := market μ hWmeas S_0 m r σ\n    M.price Q (europeanCall K T) = bsCallFormula K r σ S_0 T ∧\n    M.price Q (europeanPut K T) = bsPutFormula K r σ S_0 T :=\n  ⟨price_europeanCall_of_isPricingMeasure hW hWmeas hWcont hS hK hσ hT hQ,\n    price_europeanPut_of_isPricingMeasure hW hWmeas hWcont hS hK hσ hT hQ⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "F. Black and M. Scholes (1973). S. E. Shreve, Stochastic Calculus for Finance II, Section 5.4. J. M. Harrison and S. R. Pliska (1981).",
+        "citations": [
+          {
+            "key": "BlackScholes1973"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "Section 5.4"
+          },
+          {
+            "key": "HarrisonPliska1981"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The deflator comes from the money market account. The stock follows geometric Brownian motion with constant physical drift and volatility on the natural filtration. The discounted stock stopped at maturity must be a martingale. Equivalence with the physical measure is required only on terminal information."
+      }
+    },
+    {
+      "id": "mf-black-scholes-completeness-and-grids",
+      "name": "Continuous replication and incomplete trading grids in Black–Scholes",
+      "description": "In the physical Black–Scholes market with positive spot and volatility, every bounded deflated claim measurable at the last grid date can be replicated in continuous trading at its expectation under any pricing measure. Every finite trading grid ending at positive time is incomplete with the original information.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.Completeness\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Market Set\nopen MathFin.ItoIntegralL2\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ]\n\nopen MathFin.Contracts.BlackScholes\n\n/-- Both trading regimes use the same Brownian information. -/\ntheorem black_scholes_completeness_and_grids\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t ↦ W t ω)\n    {S_0 m r σ : ℝ} (hS : 0 < S_0) (hσ : 0 < σ)\n    {t : ℕ → ℝ≥0} (ht : Monotone t) {N : ℕ} (hT : t N ≠ 0)\n    {Q : Measure Ω} (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure (t N) Q)\n    {f : Ω → ℝ} (hm : Measurable[natFiltration hWmeas (t N)] f) (hf : MemLp f ∞ μ) :\n    let M := market μ hWmeas S_0 m r σ\n    (Integrable f Q ∧ BoundedReplication (M.intervalFiltration (t N)) μ\n      (M.continuousGains (t N)) (fun ω ↦ f ω - ∫ ω, f ω ∂Q)) ∧\n    ¬ IsCompleteMarket (ContinuousMarket.sampledFiltration M.𝓕 ht)\n      μ (fun n ↦ M.deflatedVector (t n)) N :=\n  ⟨boundedReplication_of_measurable hW hWmeas hWcont hS hσ hQ hm hf,\n    not_isCompleteMarket_onGrid hW hWmeas hWcont hσ.ne' ht hT⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "F. Black and M. Scholes (1973). S. E. Shreve, Stochastic Calculus for Finance II, Section 5.4. J. M. Harrison and S. R. Pliska (1981).",
+        "citations": [
+          {
+            "key": "BlackScholes1973"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "Section 5.4"
+          },
+          {
+            "key": "HarrisonPliska1981"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The claim is expressed in deflated units at the last grid date. The continuous hedge is a uniformly bounded limit of localized gains. The discrete conclusion is incompleteness of the market as a whole. It does not assert failure to hedge this specific payoff."
+      }
+    },
+    {
+      "id": "mf-black-scholes-price-process",
+      "name": "Conditional Black–Scholes prices under every pricing measure",
+      "description": "With positive initial spot, strike and volatility, at any fixed date before maturity, the physical Black–Scholes market prices the call and put by their current spot and remaining maturity formulas almost surely under every pricing measure.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.PriceProcess\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Market Set\nopen MathFin.ItoIntegralL2\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ]\n\nopen MathFin.Contracts.BlackScholes\n\n/-- Equality for each fixed price observation date. -/\ntheorem black_scholes_price_process\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t ↦ W t ω)\n    {S_0 K m r σ : ℝ} {t T : ℝ≥0}\n    (hS : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (ht : t < T)\n    {Q : Measure Ω} (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q) :\n    let M := market μ hWmeas S_0 m r σ\n    (M.priceAt Q t (europeanCall K T) =ᵐ[Q]\n      fun ω ↦ bsCallFormula K r σ (M.asset () t ω) (T - t : ℝ≥0)) ∧\n    (M.priceAt Q t (europeanPut K T) =ᵐ[Q]\n      fun ω ↦ bsPutFormula K r σ (M.asset () t ω) (T - t : ℝ≥0)) :=\n  ⟨priceAt_europeanCall_of_isPricingMeasure hW hWmeas hWcont hS hK hσ ht hQ,\n    priceAt_europeanPut_of_isPricingMeasure hW hWmeas hWcont hS hK hσ ht hQ⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "F. Black and M. Scholes (1973). S. E. Shreve, Stochastic Calculus for Finance II, Section 5.4. J. M. Harrison and S. R. Pliska (1981).",
+        "citations": [
+          {
+            "key": "BlackScholes1973"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "Section 5.4"
+          },
+          {
+            "key": "HarrisonPliska1981"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The null set for conditional expectation may depend on the price observation date and the law. Spot, strike and volatility are positive, with a continuous Brownian driver and constant coefficients. The equality is for actual Market.priceAt of the two contracts."
+      }
+    },
+    {
+      "id": "mf-black-scholes-admissible-call-hedge",
+      "name": "An admissible call hedge following the Black–Scholes value path",
+      "description": "In the physical Black–Scholes market with positive initial spot, strike, volatility and maturity, the canonical call price plus one admissible gain tracks the discounted Black–Scholes value at all dates before expiry and delivers the discounted payoff outside one physical null event. This wealth is a martingale under every pricing measure.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.PriceProcess\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Market Set\nopen MathFin.ItoIntegralL2\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ]\n\nopen MathFin.Contracts.BlackScholes\n\n/-- Pathwise agreement for all pre-expiry dates and the payoff at maturity. -/\ntheorem black_scholes_admissible_call_hedge\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t ↦ W t ω)\n    {S_0 K m r σ : ℝ} {T : ℝ≥0}\n    (hS : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :\n    let M := market μ hWmeas S_0 m r σ\n    let a := bsCallPrice K r σ S_0 T\n    ∃ X, IsAdmissibleGain (M.intervalFiltration T) μ (M.continuousGains T) X ∧\n      (∀ᵐ ω ∂μ, a + X ⊤ ω = Real.exp (-r * T) * max (M.asset () T ω - K) 0 ∧\n        ∀ t : Icc 0 T, t.val < T → a + X t ω =\n          Real.exp (-r * t.val) * bsCallFormula K r σ (M.asset () t ω) (T - t.val : ℝ≥0)) ∧\n      ∀ R, M.IsPricingMeasure T R →\n        Martingale (fun t ω ↦ a + X t ω) (M.intervalFiltration T) R :=\n  exists_admissibleGain_europeanCall hW hWmeas hWcont hS hK hσ hT\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "F. Black and M. Scholes (1973). S. E. Shreve, Stochastic Calculus for Finance II, Section 5.4. J. M. Harrison and S. R. Pliska (1981).",
+        "citations": [
+          {
+            "key": "BlackScholes1973"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "Section 5.4"
+          },
+          {
+            "key": "HarrisonPliska1981"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The gain starts at zero and is realized by localized trades subject to a common lower bound. Pathwise agreement uses continuity of the Brownian paths. The formula at maturity is the payoff itself. No particular holdings process or rate of convergence of hedges is asserted."
+      }
+    },
+    {
+      "id": "mf-bachelier-pricing-measure-unique",
+      "name": "Bachelier prices for every pricing measure",
+      "description": "In the Bachelier market with zero drift, unit numéraire and positive volatility, every pricing measure agrees with the reference probability on the information at maturity and gives the Bachelier formula for a positive-strike call expiring at positive time.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Bachelier.Completeness\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Market Set\nopen MathFin.ItoIntegralL2\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ]\n\nopen MathFin.Bachelier\n\n/-- No density condition is imposed on the pricing measure. -/\ntheorem bachelier_pricing_measure_unique\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t ↦ W t ω)\n    {S_0 K σ : ℝ} {T : ℝ≥0} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ))\n    {Q : Measure Ω} (hQ : (market μ hWmeas S_0 σ).IsPricingMeasure T Q) :\n    Q.trim ((natFiltration hWmeas).le T) = μ.trim ((natFiltration hWmeas).le T) ∧\n    (market μ hWmeas S_0 σ).price Q (europeanCall K T) =\n      (S_0 - K) * Phi (bachelierD S_0 K σ T) +\n        σ * Real.sqrt T * gaussianPDFReal 0 1 (bachelierD S_0 K σ T) :=\n  ⟨trim_eq_of_isPricingMeasure hW hWmeas hWcont hσ.ne' hQ,\n    price_europeanCall_of_isPricingMeasure hW hWmeas hWcont hK hσ hT hQ⟩\n"
+      },
+      "metadata": {
+        "reference": "L. Bachelier (1900). I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, Section 3.4.",
+        "citations": [
+          {
+            "key": "Bachelier1900"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Section 3.4"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The asset is an arithmetic Brownian motion with continuous paths. The filtration is the natural filtration of its driver. This includes every pricing measure, with no assumption of square-integrability on its density."
       }
     }
   ]

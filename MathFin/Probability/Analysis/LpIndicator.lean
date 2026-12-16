@@ -20,6 +20,7 @@ continuous linear map that multiplies an L² function by the indicator of a meas
 
 ## Main results
 
+* `coeFn_indicatorLpTwoCLM` identifies the pointwise restriction almost everywhere.
 * `indicatorLpTwoCLM_norm_sq` expresses the squared norm as the integral of the square
   over that set.
 
@@ -71,14 +72,18 @@ noncomputable def indicatorLpTwoCLM (hs : MeasurableSet s) : Lp ℝ 2 μ →L[�
       exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top φ)
         (eLpNorm_indicator_le _ hs.nullMeasurableSet))
 
+/-- The continuous restriction agrees almost everywhere with the pointwise indicator. -/
+theorem coeFn_indicatorLpTwoCLM (hs : MeasurableSet s) (φ : Lp ℝ 2 μ) :
+    ⇑(indicatorLpTwoCLM hs φ) =ᵐ[μ] s.indicator ⇑φ :=
+  ((Lp.memLp φ).indicator hs.nullMeasurableSet).coeFn_toLp
+
 /-- The squared norm of a restricted function is the integral of its square over the set. -/
 theorem indicatorLpTwoCLM_norm_sq (hs : MeasurableSet s) (φ : Lp ℝ 2 μ) :
     ‖indicatorLpTwoCLM hs φ‖ ^ 2 = ∫ z in s, (φ z) ^ 2 ∂μ := by
   rw [MathFin.lp_two_norm_sq, ← integral_indicator hs]
   refine integral_congr_ae ?_
-  filter_upwards [((Lp.memLp φ).indicator hs.nullMeasurableSet).coeFn_toLp] with z hz
-  rw [show (indicatorLpTwoCLM hs φ : α → ℝ) z
-        = s.indicator (φ : α → ℝ) z from hz]
+  filter_upwards [coeFn_indicatorLpTwoCLM hs φ] with z hz
+  rw [hz]
   by_cases hzm : z ∈ s
   · rw [Set.indicator_of_mem hzm, Set.indicator_of_mem hzm]
   · rw [Set.indicator_of_notMem hzm, Set.indicator_of_notMem hzm]; norm_num

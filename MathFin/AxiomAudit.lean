@@ -2099,15 +2099,11 @@ The finance reading (`Pricing/MarketCompleteness.lean`) is completeness:
 `exists_replicating_strategy` hedges every square-integrable `𝓕ᴮ_T`-claim from initial wealth
 `𝔼_μ[H]`, uniquely.
 
-`measure_eq_of_pricesGainsAtZero` is the pricing-measure statement, and its scope is narrower than
-the textbook second FTAP — deliberately, and the audit records it rather than the slogan. It says:
-a probability measure `Q ≪ μ` that prices the traded gains at zero agrees with `μ` on all of
-`𝓕ᴮ_T`. Gains-neutrality is a HYPOTHESIS (`PricesGainsAtZero`), not a consequence of `IsEMM`: the
-replicating wealth here is an integral against `B`, while an EMM `Q` makes `S` — not `B` — a
-martingale, and the missing link `∫ φ dS` is absent by design. The hypothesis is guarded by two
-proved facts, `pricesGainsAtZero_self` (μ satisfies it, so nothing is vacuous) and
-`pricesGainsAtZero_of_gains_martingale` (the textbook gains-martingale condition implies it). Only
-`complete ⟹ unique` is delivered; the Jacod–Yor converse is out of scope. -/
+`measure_eq_of_pricesGainsAtZero` shows that a probability `Q ≪ μ` pricing all terminal Brownian
+Itô gains at zero agrees with `μ` on `𝓕ᴮ_T`. This section takes `PricesGainsAtZero` as a
+hypothesis. The tests in `BrownianPricing` below derive it from a stopped stock martingale
+with nonvanishing volatility. `BrownianCompleteness` characterizes when a family of prices
+determines the terminal law and replicates every square-integrable terminal claim. -/
 
 /-- info: 'MathFin.itoIntegralCLM_surjective_onto_centered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2162,11 +2158,11 @@ The phase that closed the `∫ φ dS` gap `MarketCompleteness` recorded. For a d
 **chain rule** identifies it with `∫ ψφ dB`; the **band identity** `∫ Z·1_{(a,b]} dM =
 Z·(M_b − M_a)` is what makes that construction the stochastic integral against `M` rather than
 a name for a formula, and the weighted **density** theorem is what a dense family of such bands
-requires. The finance reading is a hedge held in the *price*, and the pricing measure is then
-pinned without assuming gains-neutrality: `PricesGainsAtZero`, hypothesised by
-`measure_eq_of_pricesGainsAtZero` above, becomes a conclusion once `Q` has a square-integrable
-density and the price is a `Q`-martingale. Still out of scope, unchanged: the Jacod–Yor
-converse, a drift term in the price, and the integral against a general semimartingale. -/
+requires. The conditional-density argument first treats measures with square-integrable
+densities. For an Itô price with nonzero volatility almost everywhere, the bounded change
+of law argument below extends the identification on terminal events to every dominated
+probability making the stopped price a martingale. Integration against general
+semimartingales remains open. -/
 
 /-- info: 'MathFin.ItoIntegralAgainstMartingale.itoIntegralAgainst_eq_itoIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3141,6 +3137,594 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 /-- info: 'MathFin.ftap_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.ftap_two
+
+/-- info: 'MathFin.noArbitrage_and_isCompleteMarket_iff_existsUnique_isEMM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.noArbitrage_and_isCompleteMarket_iff_existsUnique_isEMM
+
+/-- info: 'MathFin.noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM
+
+/-- info: 'MathFin.encard_support_map_le_of_existsUnique_isEMM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.encard_support_map_le_of_existsUnique_isEMM
+
+/-- info: 'MathFin.exists_replicatingStrategy_of_existsUnique_isEMM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_replicatingStrategy_of_existsUnique_isEMM
+
+/-- info: 'MathFin.IsEMM.exists_gain_of_isCompleteMarket' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.IsEMM.exists_gain_of_isCompleteMarket
+
+/-- info: 'MathFin.Market.noArbitrage_and_isCompleteMarket_iff_existsUnique_pricingLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.noArbitrage_and_isCompleteMarket_iff_existsUnique_pricingLaw
+
+/-- info: 'MathFin.Market.IsPricingMeasure.replicates_terminalClaim_onGrid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.replicates_terminalClaim_onGrid
+
+/-- info: 'MathFin.mem_extremePoints_iff_dense_tradingSpan' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.mem_extremePoints_iff_dense_tradingSpan
+
+/-- info: 'MeasureTheory.existsUnique_issuePrice_iff_mem_closure_tradingSpan' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.existsUnique_issuePrice_iff_mem_closure_tradingSpan
+
+/-- info: 'MeasureTheory.Lp.FatouClosure.iff_mem_weakStarClosure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.Lp.FatouClosure.iff_mem_weakStarClosure
+
+/-- info: 'ProbabilityTheory.isLocalMartingale_iff_martingale_exitFamily' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.isLocalMartingale_iff_martingale_exitFamily
+
+/-- info: 'ProbabilityTheory.NoFreeLunchVanishingRisk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.NoFreeLunchVanishingRisk
+
+/-- info: 'ProbabilityTheory.BoundedReplication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.BoundedReplication
+
+/-- info: 'ProbabilityTheory.exists_equivalent_local_martingale_iff_noFreeLunchVanishingRisk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.exists_equivalent_local_martingale_iff_noFreeLunchVanishingRisk
+
+/-- info: 'ProbabilityTheory.boundedReplication_of_maximal_valuation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.boundedReplication_of_maximal_valuation
+
+/-- info: 'ProbabilityTheory.existsUnique_equivalent_local_martingale_iff_boundedReplication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.existsUnique_equivalent_local_martingale_iff_boundedReplication
+
+/-- info: 'ProbabilityTheory.existsUnique_trim_localMartingaleLaw_iff_boundedReplication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.existsUnique_trim_localMartingaleLaw_iff_boundedReplication
+
+/-- info: 'MathFin.convex_localMartingaleLaws' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.convex_localMartingaleLaws
+
+/-- info: 'MathFin.mem_extremePoints_localMartingaleLaws_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.mem_extremePoints_localMartingaleLaws_iff
+
+/-- info: 'MathFin.isLeast_superhedge_sSup' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.isLeast_superhedge_sSup
+
+/-- info: 'MathFin.isGreatest_iff_boundedReplication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.isGreatest_iff_boundedReplication
+
+/-- info: 'MathFin.localMartingaleValues_eq_Ioo_of_not_replicable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.localMartingaleValues_eq_Ioo_of_not_replicable
+
+/-- info: 'MathFin.Market.noFreeLunchVanishingRisk_iff_exists_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.noFreeLunchVanishingRisk_iff_exists_isPricingMeasure
+
+/-- info: 'MathFin.Market.existsUnique_pricingLaw_iff_boundedReplication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.existsUnique_pricingLaw_iff_boundedReplication
+
+/-- info: 'MathFin.Market.IsPricingMeasure.replicates_terminalClaim' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.replicates_terminalClaim
+
+/-- info: 'MathFin.Market.IsPricingMeasure.replicates_contract' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.replicates_contract
+
+/-- info: 'MathFin.Market.exists_priceAt_of_boundedReplication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.exists_priceAt_of_boundedReplication
+
+/-- info: 'ProbabilityTheory.noFreeLunchVanishingRisk_iff_constant_of_countable_paths' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.noFreeLunchVanishingRisk_iff_constant_of_countable_paths
+
+/-- info: 'MathFin.Market.IsPricingMeasure.isCompleteMarket_onGrid_iff_zero_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.isCompleteMarket_onGrid_iff_zero_one
+
+/-- info: 'MathFin.exists_localMartingaleLaw_with_prices_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_localMartingaleLaw_with_prices_iff
+
+/-- info: 'MathFin.Market.exists_isPricingMeasure_with_prices_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.exists_isPricingMeasure_with_prices_iff
+
+/-- info: 'MathFin.Market.isLeast_superhedge_sSup_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.isLeast_superhedge_sSup_price
+
+/-- info: 'MathFin.Market.prices_eq_Ioo_of_not_replicable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.prices_eq_Ioo_of_not_replicable
+
+/-- info: 'MeasureTheory.exists_memLp_withDensity_of_le_smul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.exists_memLp_withDensity_of_le_smul
+
+/-- info: 'MeasureTheory.Martingale.of_locally_of_le_smul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.Martingale.of_locally_of_le_smul
+
+/-- info: 'ProbabilityTheory.IsStableProcessSpace.stopLoss_integral_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.IsStableProcessSpace.stopLoss_integral_le
+
+/-- info: 'ProbabilityTheory.IsStableProcessSpace.boundedReplication_of_mem_closure_momentSpan' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.IsStableProcessSpace.boundedReplication_of_mem_closure_momentSpan
+
+/-- info: 'MathFin.boundedReplication_of_mem_closure_tradingSpan' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.boundedReplication_of_mem_closure_tradingSpan
+
+/-- info: 'MathFin.boundedReplication_iff_bounded_changes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.boundedReplication_iff_bounded_changes
+
+/-- info: 'MathFin.existsUnique_trim_localMartingaleLaw_of_bounded_changes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.existsUnique_trim_localMartingaleLaw_of_bounded_changes
+
+/-- info: 'MathFin.existsUnique_localMartingaleLaw_iff_exists_extreme' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.existsUnique_localMartingaleLaw_iff_exists_extreme
+
+/-- info: 'MathFin.Market.IsPricingMeasure.of_bounded_change' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.of_bounded_change
+
+/-- info: 'MathFin.Market.IsPricingMeasure.existsUnique_localPricingLaw_of_bounded_changes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.existsUnique_localPricingLaw_of_bounded_changes
+
+/-- info: 'MathFin.Market.existsUnique_pricingLaw_iff_existsUnique_localPricingLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.existsUnique_pricingLaw_iff_existsUnique_localPricingLaw
+
+/-- info: 'MathFin.Market.existsUnique_pricingLaw_iff_replication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.existsUnique_pricingLaw_iff_replication
+
+/-- info: 'MathFin.Market.boundedReplication_iff_pricingMeasures' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.boundedReplication_iff_pricingMeasures
+
+/-- info: 'MathFin.Market.price_contract_eq_of_trim_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.price_contract_eq_of_trim_eq
+
+/-- info: 'MathFin.Contracts.BlackScholes.noFreeLunchVanishingRisk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.noFreeLunchVanishingRisk
+
+/-- info: 'MathFin.Contracts.BlackScholes.existsUnique_localPricingLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.existsUnique_localPricingLaw
+
+/-- info: 'MathFin.Contracts.BlackScholes.existsUnique_pricingLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.existsUnique_pricingLaw
+
+/-- info: 'MathFin.Contracts.BlackScholes.trim_eq_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.trim_eq_of_isPricingMeasure
+
+/-- info: 'MathFin.Contracts.BlackScholes.price_eq_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.price_eq_of_isPricingMeasure
+
+/-- info: 'MathFin.Contracts.BlackScholes.price_europeanCall_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.price_europeanCall_of_isPricingMeasure
+
+/-- info: 'MathFin.Contracts.BlackScholes.price_europeanPut_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.price_europeanPut_of_isPricingMeasure
+
+/-- info: 'MathFin.Contracts.BlackScholes.boundedReplication_of_measurable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.boundedReplication_of_measurable
+
+/-- info: 'MathFin.Contracts.BlackScholes.not_isCompleteMarket_onGrid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.not_isCompleteMarket_onGrid
+
+/-- info: 'MathFin.Market.IsPricingMeasure.existsUnique_localPricingLaw_of_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.existsUnique_localPricingLaw_of_withDensity
+
+/-- info: 'MeasureTheory.supermartingale_of_lower_bounded_limits' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.supermartingale_of_lower_bounded_limits
+
+/-- info: 'MeasureTheory.Supermartingale.martingale_of_integral_top_eq_bot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.Supermartingale.martingale_of_integral_top_eq_bot
+
+/-- info: 'ProbabilityTheory.covered_iff_exists_admissibleGain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.covered_iff_exists_admissibleGain
+
+/-- info: 'ProbabilityTheory.IsAdmissibleGain.supermartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.IsAdmissibleGain.supermartingale
+
+/-- info: 'ProbabilityTheory.IsAdmissibleGain.eq_and_martingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.IsAdmissibleGain.eq_and_martingale
+
+/-- info: 'ProbabilityTheory.covered_sub_const_iff_of_bddBelow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.covered_sub_const_iff_of_bddBelow
+
+/-- info: 'ProbabilityTheory.exists_admissibleGain_of_maximal_valuation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.exists_admissibleGain_of_maximal_valuation
+
+/-- info: 'MathFin.sum_mem_localMartingaleLaws' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sum_mem_localMartingaleLaws
+
+/-- info: 'MathFin.bddAbove_localMartingaleValues' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.bddAbove_localMartingaleValues
+
+/-- info: 'MathFin.isLeast_superhedge_sSup_of_bddBelow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.isLeast_superhedge_sSup_of_bddBelow
+
+/-- info: 'MathFin.exists_superhedge_iff_integrable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_superhedge_iff_integrable
+
+/-- info: 'MathFin.Market.priceAt_contract_eq_of_trim_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.priceAt_contract_eq_of_trim_eq
+
+/-- info: 'MathFin.Market.IsPricingMeasure.admissibleGain_of_unique' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.admissibleGain_of_unique
+
+/-- info: 'MathFin.Market.IsPricingMeasure.replicates_contract_of_bddBelow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.replicates_contract_of_bddBelow
+
+/-- info: 'MathFin.Market.IsPricingMeasure.replicates_europeanCall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.replicates_europeanCall
+
+/-- info: 'MathFin.Bachelier.existsUnique_localPricingLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Bachelier.existsUnique_localPricingLaw
+
+/-- info: 'MathFin.Bachelier.existsUnique_pricingLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Bachelier.existsUnique_pricingLaw
+
+/-- info: 'MathFin.Bachelier.trim_eq_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Bachelier.trim_eq_of_isPricingMeasure
+
+/-- info: 'MathFin.Bachelier.price_europeanCall_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Bachelier.price_europeanCall_of_isPricingMeasure
+
+/-- info: 'MathFin.Bachelier.boundedReplication_of_measurable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Bachelier.boundedReplication_of_measurable
+
+/-- info: 'MathFin.Bachelier.exists_admissibleGain_europeanCall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Bachelier.exists_admissibleGain_europeanCall
+
+/-- info: 'MathFin.Contracts.BlackScholes.priceAt_europeanCall_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.priceAt_europeanCall_of_isPricingMeasure
+
+/-- info: 'MathFin.Contracts.BlackScholes.priceAt_europeanPut_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.priceAt_europeanPut_of_isPricingMeasure
+
+/-- info: 'MathFin.Contracts.BlackScholes.exists_admissibleGain_europeanCall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.exists_admissibleGain_europeanCall
+
+/-- info: 'MathFin.exists_localMartingaleLaws_of_notMem_closure_tradingSpan' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_localMartingaleLaws_of_notMem_closure_tradingSpan
+
+/-- info: 'MathFin.mem_closure_tradingSpan_iff_bounded_changes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.mem_closure_tradingSpan_iff_bounded_changes
+
+/-- info: 'MathFin.mem_closure_tradingSpan_iff_maximal_valuation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.mem_closure_tradingSpan_iff_maximal_valuation
+
+/-- info: 'MathFin.exists_admissibleGain_iff_bounded_changes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_admissibleGain_iff_bounded_changes
+
+/-- info: 'MathFin.isLeast_localMartingaleValues_iff_singleton' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.isLeast_localMartingaleValues_iff_singleton
+
+/-- info: 'MathFin.sSup_mem_localMartingaleValues_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sSup_mem_localMartingaleValues_iff
+
+/-- info: 'MathFin.localMartingaleValues_eq_Ioo_or_Ioc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.localMartingaleValues_eq_Ioo_or_Ioc
+
+/-- info: 'MathFin.trim_eq_of_martingales_of_continuous_versions' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.trim_eq_of_martingales_of_continuous_versions
+
+/-- info: 'MathFin.trim_eq_of_martingale_of_pricePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.trim_eq_of_martingale_of_pricePath
+
+/-- info: 'MathFin.pricesGainsAtZero_of_martingale_of_pricePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.pricesGainsAtZero_of_martingale_of_pricePath
+
+/-- info: 'MathFin.martingale_iff_pricesGainsAtZero_of_pricePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.martingale_iff_pricesGainsAtZero_of_pricePath
+
+/-- info: 'MathFin.Market.trim_eq_of_unique_localPricingLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.trim_eq_of_unique_localPricingLaw
+
+/-- info: 'MathFin.pricesGainsAtZero_of_trim_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.pricesGainsAtZero_of_trim_eq
+
+/-- info: 'MathFin.Contracts.BlackScholes.price_europeanCall_eq_bsCallPrice_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.price_europeanCall_eq_bsCallPrice_of_isPricingMeasure
+
+/-- info: 'MathFin.Contracts.BlackScholes.price_europeanPut_eq_bsPutPrice_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.price_europeanPut_eq_bsPutPrice_of_isPricingMeasure
+
+/-- info: 'MathFin.integral_rectangle_eq_setIntegral_itoIntegral_mul_increment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integral_rectangle_eq_setIntegral_itoIntegral_mul_increment
+
+/-- info: 'MathFin.trim_eq_of_density_kernel_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.trim_eq_of_density_kernel_eq_zero
+
+/-- info: 'MathFin.trim_eq_of_martingales_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.trim_eq_of_martingales_withDensity
+
+/-- info: 'MathFin.trim_eq_of_martingales_of_trivial_common_kernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.trim_eq_of_martingales_of_trivial_common_kernel
+
+/-- info: 'MathFin.FilteredIto.CommonOptional.exists_integrand_optional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.FilteredIto.CommonOptional.exists_integrand_optional
+
+/-- info: 'MathFin.FilteredIto.CommonOptional.exists_bounded_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.FilteredIto.CommonOptional.exists_bounded_integral
+
+/-- info: 'MathFin.LpMulIsometry.exists_mulLI_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LpMulIsometry.exists_mulLI_eq_iff
+
+/-- info: 'MathFin.LpMulIsometry.countable_cover_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LpMulIsometry.countable_cover_iff
+
+/-- info: 'MathFin.LpMulIsometry.exists_hasSum_mulLI' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LpMulIsometry.exists_hasSum_mulLI
+
+/-- info: 'MathFin.integral_mul_eventIncrement_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integral_mul_eventIncrement_eq_zero
+
+/-- info: 'MathFin.exists_martingale_laws_of_not_covered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_martingale_laws_of_not_covered
+
+/-- info: 'MathFin.exists_replicating_portfolio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_replicating_portfolio
+
+/-- info: 'MathFin.not_hasSum_of_ae_mul_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.not_hasSum_of_ae_mul_eq_zero
+
+/-- info: 'MathFin.exists_unhedgeable_claim_of_not_covered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_unhedgeable_claim_of_not_covered
+
+/-- info: 'MathFin.existsUnique_trim_martingaleLaw_iff_countable_cover' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.existsUnique_trim_martingaleLaw_iff_countable_cover
+
+/-- info: 'MathFin.existsUnique_trim_martingaleLaw_iff_replicating_portfolios' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.existsUnique_trim_martingaleLaw_iff_replicating_portfolios
+
+/-- info: 'MathFin.existsUnique_trim_martingaleLaw_iff_nonzero_volatility' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.existsUnique_trim_martingaleLaw_iff_nonzero_volatility
+
+/-- info: 'MathFin.MarketCompletenessInPrice.exists_replicating_strategy_in_price_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.MarketCompletenessInPrice.exists_replicating_strategy_in_price_iff
+
+/-- info: 'MeasureTheory.exists_countable_ae_cover' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.exists_countable_ae_cover
+
+/-- info: 'MeasureTheory.exists_measurable_partition_of_cover' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.exists_measurable_partition_of_cover
+
+/-- info: 'MeasureTheory.Lp.hasSum_of_disjoint_cover' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.Lp.hasSum_of_disjoint_cover
+
+/-- info: 'MeasureTheory.exists_tilt_of_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.exists_tilt_of_orthogonal
+
+/-- info: 'MeasureTheory.exists_martingales_of_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.exists_martingales_of_orthogonal
+
+/-- info: 'MeasureTheory.Martingale.setIntegral_mul_increment_of_density' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.Martingale.setIntegral_mul_increment_of_density
+
+/-- info: 'MathFin.inner_lpConst_right' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.inner_lpConst_right
+
+/-- info: 'MathFin.exists_itoIntegralCLM_eq_sub_mean' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_itoIntegralCLM_eq_sub_mean
+
+/-- info: 'MathFin.coeFn_indicatorLpTwoCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.coeFn_indicatorLpTwoCLM
+
+/-- info: 'MathFin.LpMulIsometry.exists_countable_projection' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LpMulIsometry.exists_countable_projection
+
+/-- info: 'MathFin.brownianPortfolioGains' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.brownianPortfolioGains
+
+/-- info: 'MathFin.mem_brownianPortfolioGains_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.mem_brownianPortfolioGains_iff
+
+/-- info: 'MathFin.integral_portfolio_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integral_portfolio_eq_zero
+
+/-- info: 'MathFin.exists_portfolio_of_ae_cover' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_portfolio_of_ae_cover
+
+/-- info: 'MathFin.inner_portfolio_eq_zero_of_ae_mul_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.inner_portfolio_eq_zero_of_ae_mul_eq_zero
+
+/-- info: 'MathFin.exists_bounded_orthogonal_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_bounded_orthogonal_integral
+
+/-- info: 'MathFin.exists_brownian_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_brownian_decomposition
+
+/-- info: 'MathFin.integral_sq_hedge_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integral_sq_hedge_error
+
+/-- info: 'MathFin.brownian_hedge_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.brownian_hedge_error
+
+/-- info: 'MathFin.isVarianceOptimal_brownian_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.isVarianceOptimal_brownian_iff
+
+/-- info: 'MathFin.exists_brownian_variance_optimal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_brownian_variance_optimal
+
+/-- info: 'MathFin.integral_eq_of_brownian_replication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integral_eq_of_brownian_replication
+
+/-- info: 'MathFin.exists_martingale_laws_of_not_replicated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_martingale_laws_of_not_replicated
+
+/-- info: 'MathFin.exists_brownian_replication_iff_bounded_changes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_brownian_replication_iff_bounded_changes
+
+/-- info: 'MathFin.inner_portfolio_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.inner_portfolio_eq_zero
+
+/-- info: 'MathFin.exists_countable_hedge_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_countable_hedge_error
+
+/-- info: 'MathFin.exists_brownian_price_shift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_brownian_price_shift
+
+/-- info: 'MathFin.brownian_price_error_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.brownian_price_error_le
+
+/-- info: 'MathFin.exists_varianceOptimal_isLeast_brownian_price_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_varianceOptimal_isLeast_brownian_price_bound
+
+/-- info: 'MathFin.FilteredIto.CommonPredictable.trimMeasureT' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.FilteredIto.CommonPredictable.trimMeasureT
+
+/-- info: 'MathFin.PricesGainsAtZero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.PricesGainsAtZero
+
+/-- info: 'ProbabilityTheory.IsAdmissibleGain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.IsAdmissibleGain
+
+/-- info: 'MathFin.Market.continuousGains' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.continuousGains
 
 /-- info: 'MathFin.bachelier_call_formula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

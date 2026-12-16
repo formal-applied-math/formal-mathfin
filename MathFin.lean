@@ -114,6 +114,17 @@ public import MathFin.Probability.Martingales.LevyExpMartingale
 public import MathFin.Probability.Brownian.ExpMartingaleBrownian
 public import MathFin.Probability.Martingales.StoppedProcessPaths
 public import MathFin.Probability.Martingales.BoundedLocalMartingale
+public import MathFin.Probability.Martingales.DominatedLimit
+public import MathFin.Probability.Martingales.BoundedChange
+public import MathFin.Probability.Martingales.LowerBoundedLimit
+public import MathFin.Probability.Martingales.AffineChange
+public import MathFin.Probability.Martingales.Approximable
+public import MathFin.Probability.Martingales.ContinuousExit
+public import MathFin.Probability.Martingales.TradingSpan
+public import MathFin.Probability.Martingales.ElementaryIncrements
+public import MathFin.Probability.Martingales.StoppedMartingaleTests
+public import MathFin.Probability.Martingales.MartingaleLawUniqueness
+public import MathFin.Probability.Martingales.ExtremeMartingaleLaw
 public import MathFin.Probability.Martingales.FiniteVariationLocalMartingale
 public import MathFin.Probability.Brownian.LevyCharacterization
 public import MathFin.Probability.Brownian.Girsanov.GirsanovConstantTheta
@@ -127,8 +138,10 @@ public import MathFin.Probability.Laws.ExpMin
 public import MathFin.Probability.Laws.ExponentialMGF
 public import MathFin.Probability.Martingales.LpContinuousMartingaleConvergence
 public import MathFin.Probability.Martingales.MartingaleSetIntegral
+public import MathFin.Probability.Martingales.DensityIncrements
 public import MathFin.Probability.Analysis.IndepIsometryKernel
 public import MathFin.Probability.Discrete.MartingaleTransform
+public import MathFin.Probability.Discrete.MartingalePerturbation
 public import MathFin.Probability.Martingales.DoobLp
 public import MathFin.Probability.Discrete.DoobLpMaximalInequality
 public import MathFin.Probability.Analysis.ExtendOfNormIsometry
@@ -195,6 +208,7 @@ public import MathFin.Probability.Brownian.BrownianCylinderGeneration
 -- The Itô integral as a continuous linear isometry `Lp 2 trim_T → Lp 2 μ` on `[0,T]`
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFin.Probability.Analysis.LpMulIsometry
+public import MathFin.Probability.Analysis.CountableSpanning
 public import MathFin.Probability.Analysis.VarianceRegression
 public import MathFin.Probability.Brownian.Girsanov.PredictableDensityGeneral
 public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
@@ -224,6 +238,19 @@ public import MathFin.Probability.Brownian.Ito.ItoProcessPredictable
 -- Predictability of the assembled drift process (SDE-existence keystone II)
 -- Cauchy–Schwarz on a finite measure (shared by the drift L² bound and SDE uniqueness)
 public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFin.Probability.Analysis.FiniteSpanning
+public import MathFin.Probability.Analysis.DominatedConvergence
+public import MathFin.Probability.Analysis.SeparatingMoments
+public import MathFin.Probability.Analysis.PositiveL1
+public import MathFin.Probability.Analysis.L1Dual
+public import MathFin.Probability.Analysis.KreinSmulianCone
+public import MathFin.Probability.Analysis.KrepsYan
+public import MathFin.Probability.Analysis.WeakStarConvergence
+public import MathFin.Probability.Analysis.BoundedConvergenceCone
+public import MathFin.Probability.Analysis.FatouClosure
+public import MathFin.Probability.Analysis.MomentPerturbation
+public import MathFin.Probability.Analysis.MomentDensity
+public import MathFin.Probability.Analysis.ShortfallBound
 public import MathFin.Probability.Analysis.StdSimplexMix
 public import MathFin.Probability.Analysis.StdSimplexProd
 public import MathFin.Probability.Analysis.JointVersion
@@ -368,6 +395,7 @@ public import MathFin.Probability.Brownian.WienerExponentialTotality
 -- part of `L²(μ)` — terminal, submodule and process forms of the representation theorem
 public import MathFin.Probability.Brownian.MartingaleRepresentation
 public import MathFin.Probability.Brownian.MartingaleMeasureUniqueness
+public import MathFin.Probability.Brownian.OrthogonalIncrements
 public import MathFin.Probability.Brownian.Ito.ItoFormulaProcess
 public import MathFin.Probability.Brownian.ExitTime
 public import MathFin.Probability.Brownian.Ito.ItoFormulaCutoff
@@ -488,6 +516,48 @@ public import MathFin.Pricing.FTAP.ConditionalFibre
 public import MathFin.Pricing.FTAP.ConditionalOnePeriod
 public import MathFin.Pricing.FTAP.DalangMortonWillinger
 public import MathFin.Pricing.FTAP.MarketFTAP
+public import MathFin.Pricing.FTAP.MartingaleRepresentation
+public import MathFin.Pricing.FTAP.GridCompleteness
+public import MathFin.Pricing.FTAP.TerminalClaim
+public import MathFin.Pricing.FTAP.MartingaleLawDuality
+public import MathFin.Pricing.FTAP.FatouSeparation
+public import MathFin.Pricing.FTAP.ClaimExtension
+public import MathFin.Pricing.FTAP.Continuous.TightGains
+public import MathFin.Pricing.FTAP.Continuous.StableGains
+public import MathFin.Pricing.FTAP.Continuous.TradingTransform
+public import MathFin.Pricing.FTAP.Continuous.SwitchingCost
+public import MathFin.Pricing.FTAP.Continuous.SwitchingProbability
+public import MathFin.Pricing.FTAP.Continuous.AdmissibleLimit
+public import MathFin.Pricing.FTAP.Continuous.StopLoss
+public import MathFin.Pricing.FTAP.Continuous.TerminalGains
+public import MathFin.Pricing.FTAP.Continuous.AdmissibleValue
+public import MathFin.Pricing.FTAP.Continuous.SimpleGains
+public import MathFin.Pricing.FTAP.Continuous.NoFreeLunch
+public import MathFin.Pricing.FTAP.Continuous.LocalizedGains
+public import MathFin.Pricing.FTAP.Continuous.BoundedHedge
+public import MathFin.Pricing.FTAP.Continuous.ExactReplication
+public import MathFin.Pricing.FTAP.Continuous.ReplicationValue
+public import MathFin.Pricing.FTAP.Continuous.ExtremePricingLaw
+public import MathFin.Pricing.FTAP.Continuous.TerminalDuality
+public import MathFin.Pricing.FTAP.Continuous.LowerBoundedClaims
+public import MathFin.Pricing.FTAP.Continuous.IntegrableClaims
+public import MathFin.Pricing.FTAP.Continuous.PriceEndpoints
+public import MathFin.Pricing.FTAP.Continuous.Market
+public import MathFin.Pricing.FTAP.Continuous.PriceTransfer
+public import MathFin.Pricing.FTAP.Continuous.ValuationTest
+public import MathFin.Pricing.FTAP.Continuous.LawUniqueness
+public import MathFin.Pricing.FTAP.Continuous.PricingLaw
+public import MathFin.Pricing.FTAP.Continuous.BrownianPricing
+public import MathFin.Pricing.FTAP.Continuous.BrownianPortfolio
+public import MathFin.Pricing.FTAP.Continuous.BrownianHedge
+public import MathFin.Pricing.FTAP.Continuous.BrownianClaim
+public import MathFin.Pricing.FTAP.Continuous.BrownianCompleteness
+public import MathFin.Pricing.FTAP.Continuous.Claims
+public import MathFin.Pricing.FTAP.Continuous.Calibration
+public import MathFin.Pricing.FTAP.Continuous.ContractValue
+public import MathFin.Pricing.FTAP.Continuous.AdmissibleHedge
+public import MathFin.Pricing.FTAP.Continuous.AtomicModel
+public import MathFin.Pricing.FTAP.Continuous.GridCompleteness
 public import MathFin.Pricing.FTAP.FiniteMarket
 public import MathFin.Pricing.FTAP.Semistatic
 -- Phase 20: first-principles core derivations
@@ -691,6 +761,7 @@ public import MathFin.Models.Bachelier.Bachelier
 public import MathFin.Models.Bachelier.BachelierSpread
 public import MathFin.Models.Bachelier.BachelierGreeks
 public import MathFin.Models.Bachelier.BachelierMarket
+public import MathFin.Models.Bachelier.Completeness
 public import MathFin.Models.BlackScholes.Chooser
 public import MathFin.Models.ModelFree.Spreads
 -- Call spreads tend to the digital, so call prices at every strike determine the law (the first-
@@ -924,6 +995,8 @@ public import MathFin.Models.BlackScholes.BlackScholesStockHedge
 public import MathFin.Models.BlackScholes.BlackScholesPhysical
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.PricingMeasureUnique
+public import MathFin.Models.BlackScholes.Completeness
+public import MathFin.Models.BlackScholes.PriceProcess
 public import MathFin.Models.BlackScholes.RunningMinimumDrift
 -- The Black–Scholes delta hedge is self-financing: the product rule with the factor e^{rt}
 public import MathFin.Models.BlackScholes.BlackScholesSelfFinancing

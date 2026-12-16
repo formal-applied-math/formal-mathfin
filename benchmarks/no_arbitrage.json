@@ -924,6 +924,759 @@
         "formalization_status": "full",
         "formalization_scope": "A bounded predictable holding has integrable mean-zero trading gains under the equivalent martingale measure. A static payoff integrable under the target law has the same expectation under the calibrated measure, so its net gain is integrable and has mean zero. The conclusion is the forward no-arbitrage implication for these strategies."
       }
+    },
+    {
+      "id": "mf-second-ftap-general",
+      "name": "The second fundamental theorem on a general probability space",
+      "description": "For finitely many assets and dates, no arbitrage and completeness are equivalent to the existence of exactly one terminal law induced by equivalent martingale measures. The reference probability can be arbitrary.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.MartingaleRepresentation\n\nopen MeasureTheory MathFin\n\n/-- Equivalent martingale measures are compared on the events observable at maturity. -/\ntheorem second_ftap_general {Ω F : Type*} {m : MeasurableSpace Ω}\n    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]\n    [MeasurableSpace F] [BorelSpace F] {𝓕 : Filtration ℕ m} {P : Measure Ω}\n    [IsProbabilityMeasure P] {S : ℕ → Ω → F} {T : ℕ}\n    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) :\n    NoArbitrage 𝓕 P S T ∧ IsCompleteMarket 𝓕 P S T ↔\n      ∃! ν, ∃ Q, IsEMM 𝓕 P S T Q ∧ Q.trim (𝓕.le T) = ν :=\n  MathFin.noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM hS\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, Chapter 5. J. M. Harrison and S. R. Pliska (1981).",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "Chapter 5"
+          },
+          {
+            "key": "HarrisonPliska1981"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full finite-horizon result for finite-dimensional adapted prices and bounded predictable strategies. No integrability under the reference probability or full terminal information is assumed. The unique law is a restriction to the terminal sigma-algebra."
+      }
+    },
+    {
+      "id": "mf-complete-market-support",
+      "name": "A support bound from uniqueness of the pricing law",
+      "description": "With d risky assets over T periods, suppose equivalent martingale measures induce a unique law on a σ-algebra containing the terminal information. For every observation measurable there in a Hausdorff space with measurable open sets, its law under the reference measure has at most (d + 1)^T support points.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.MartingaleRepresentation\n\nopen MeasureTheory MathFin\n\n/-- The observation takes values in a Hausdorff space with measurable open sets. -/\ntheorem complete_market_support {Ω F : Type*} {I m : MeasurableSpace Ω}\n    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]\n    {𝓕 : Filtration ℕ m} {P : Measure Ω} {S : ℕ → Ω → F} {T : ℕ}\n    (hI : I ≤ m) (hT : 𝓕 T ≤ I) (hu : ∃! ν, ∃ Q, IsEMM 𝓕 P S T Q ∧ Q.trim hI = ν)\n    {E : Type*} [TopologicalSpace E] [T2Space E] [MeasurableSpace E] [OpensMeasurableSpace E]\n    {Y : Ω → E} (hY : Measurable[I] Y) :\n    (P.map Y).support.encard ≤ ↑((Module.finrank ℝ F + 1) ^ T) :=\n  MathFin.encard_support_map_le_of_existsUnique_isEMM hI hT hu hY\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, Chapter 5. J. M. Harrison and S. R. Pliska (1981).",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "Chapter 5"
+          },
+          {
+            "key": "HarrisonPliska1981"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The information may be the terminal sigma-algebra, the ambient one, or any intermediate sigma-algebra. The bound concerns the topological support of the image measure of a given observation. It puts no bound on the cardinality of the sample space."
+      }
+    },
+    {
+      "id": "mf-market-second-ftap",
+      "name": "A unique terminal pricing law on a trading grid",
+      "description": "For a finite family of assets traded on a finite grid, no arbitrage and completeness hold exactly when the sampled market has a unique pricing law on events at the last grid date.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.GridCompleteness\n\nopen MeasureTheory MathFin\nopen scoped NNReal\n\n/-- Completeness of the discounted asset vector is tested on the sampled filtration. -/\ntheorem market_second_ftap {ι Ω : Type*} [Fintype ι] {m : MeasurableSpace Ω}\n    (M : Market ι Ω) [IsProbabilityMeasure M.P] {t : ℕ → ℝ≥0} (ht : Monotone t) (N : ℕ) :\n    M.NoArbitrage ht N ∧ IsCompleteMarket (ContinuousMarket.sampledFiltration M.𝓕 ht)\n        M.P (fun n ↦ M.deflatedVector (t n)) N ↔\n      ∃! ν, ∃ Q, (M.onGrid ht N).IsPricingMeasure N Q ∧ Q.trim (M.𝓕.le (t N)) = ν :=\n  Market.noArbitrage_and_isCompleteMarket_iff_existsUnique_pricingLaw ht\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, Chapter 5. J. M. Harrison and S. R. Pliska (1981).",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "Chapter 5"
+          },
+          {
+            "key": "HarrisonPliska1981"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full theorem for bounded predictable trading on a fixed grid. The pricing measures are those of the sampled market, with equivalence and uniqueness on the information at the last grid date."
+      }
+    },
+    {
+      "id": "mf-replicate-terminal-claim-grid",
+      "name": "Replicating a terminal claim at its market price on a complete grid",
+      "description": "For a market with finite reference measure, finitely many assets and a complete finite trading grid, a pricing measure through the last date gives an integrable discounted payoff and a bounded predictable hedge at the market price for every measurable claim on the terminal asset vector.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.GridCompleteness\n\nopen MeasureTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\n/-- The initial capital is the value of `Market.price`. Integrability is a conclusion. -/\ntheorem replicate_terminal_claim_grid {ι Ω : Type*} [Fintype ι] {m : MeasurableSpace Ω}\n    (M : Market ι Ω) [IsFiniteMeasure M.P] {t : ℕ → ℝ≥0} (ht : Monotone t) (N : ℕ)\n    {Q : Measure Ω} (hQ : M.IsPricingMeasure (t N) Q)\n    (hc : IsCompleteMarket (ContinuousMarket.sampledFiltration M.𝓕 ht)\n      M.P (fun n ↦ M.deflatedVector (t n)) N)\n    (c : TerminalClaim ι) (hT : c.maturity = t N) :\n    let H := fun ω ↦ M.deflator c.maturity ω * c.payoff (fun i ↦ M.asset i c.maturity ω)\n    Integrable H Q ∧ ∃ g ∈ tradedGains (ContinuousMarket.sampledFiltration M.𝓕 ht)\n        (fun n ↦ M.deflatedVector (t n)) N, H =ᵐ[M.P] fun ω ↦ M.price Q c + g ω :=\n  Market.IsPricingMeasure.replicates_terminalClaim_onGrid ht hQ hc c hT\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, Chapter 5. J. M. Harrison and S. R. Pliska (1981).",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "Chapter 5"
+          },
+          {
+            "key": "HarrisonPliska1981"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The hypothesis on the reference measure is finiteness. No payoff bound or payoff integrability assumption is required. The discount factor includes the initial numéraire, and the hedge equality holds almost surely under the reference measure."
+      }
+    },
+    {
+      "id": "mf-continuous-nflvr",
+      "name": "First FTAP for continuous paths and admissible limits",
+      "description": "On a compact, densely ordered, second-countable time interval, a family of continuous adapted prices has an equivalent local martingale law if and only if its localized gains admit no free lunch with vanishing risk. Admissible limits have a common lower bound and are Cauchy in probability uniformly in time and under bounded predictable transforms.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.LocalizedGains\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrderBot I]\n    [OrderTop I] [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I]\n    [DenselyOrdered I] {𝓕 : Filtration I m} {S : J → I → Ω → ℝ}\n    {P : Measure Ω} [IsProbabilityMeasure P]\n\n/-- Equivalent local martingale laws and NFLVR for localized gains. -/\ntheorem continuous_nflvr\n    (ha : ∀ j, StronglyAdapted 𝓕 (S j)) (hc : ∀ j ω, Continuous (fun t ↦ S j t ω)) :\n    (localMartingaleLaws 𝓕 P S).Nonempty ↔\n      NoFreeLunchVanishingRisk 𝓕 P (localizedGains 𝓕 S) :=\n  exists_equivalent_local_martingale_iff_noFreeLunchVanishingRisk ha hc\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "F. Delbaen and W. Schachermayer (1994). C. Cuchiero and J. Teichmann (2015), Sections 2–3.",
+        "citations": [
+          {
+            "key": "DelbaenSchachermayer1994"
+          },
+          {
+            "key": "CuchieroTeichmann2015",
+            "locator": "Sections 2–3"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The reference measure is a probability. There is no price bound or integrability hypothesis under that measure. NFLVR uses the L∞ norm closure of bounded claims covered by the stated completion of simple gains on centered, exit-stopped prices. The theorem does not identify those limits with all stochastic integrals or treat jumps."
+      }
+    },
+    {
+      "id": "mf-continuous-second-ftap",
+      "name": "Second FTAP for bounded replication on a chosen σ-algebra",
+      "description": "For a continuous adapted price family on a compact time interval, equivalent local martingale laws induce exactly one law on a chosen sub-σ-algebra if and only if NFLVR holds for localized gains and every bounded claim measurable there has an exact bounded replication in the completed gains.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.ExactReplication\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrderBot I]\n    [OrderTop I] [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I]\n    [DenselyOrdered I] {𝓕 : Filtration I m} {S : J → I → Ω → ℝ}\n    {P : Measure Ω} [IsProbabilityMeasure P]\n\n/-- Compare restrictions of pricing laws only on the information of interest. -/\ntheorem continuous_second_ftap\n    (ha : ∀ j, StronglyAdapted 𝓕 (S j)) (hc : ∀ j ω, Continuous (fun t ↦ S j t ω))\n    {m' : MeasurableSpace Ω} (hm : m' ≤ m) :\n    (∃! ν, ∃ Q ∈ localMartingaleLaws 𝓕 P S, Q.trim hm = ν) ↔\n    NoFreeLunchVanishingRisk 𝓕 P (localizedGains 𝓕 S) ∧\n    ∀ f : Ω → ℝ, Measurable[m'] f → MemLp f ∞ P → ∃ a : ℝ,\n      BoundedReplication 𝓕 P (localizedGains 𝓕 S) (fun ω ↦ f ω - a) :=\n  existsUnique_trim_localMartingaleLaw_iff_boundedReplication ha hc hm\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). J. Jacod and M. Yor (1977).",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "JacodYor1977"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The interval is densely ordered and second-countable. The replicating sequence has a common two-sided bound, is Cauchy uniformly in probability and under predictable transforms, and converges uniformly in time almost surely to a path attaining the target at the last date. No stochastic-integral representation is asserted."
+      }
+    },
+    {
+      "id": "mf-extreme-local-martingale-law",
+      "name": "Extremality of an equivalent local martingale law",
+      "description": "For continuous adapted prices and a given equivalent local martingale law Q, extremality among these laws is equivalent to L¹(Q) density of cash and elementary gains on the centered, exit-stopped prices.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.ExtremePricingLaw\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrderBot I]\n    [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I]\n    [DenselyOrdered I] {𝓕 : Filtration I m} {S : J → I → Ω → ℝ}\n    {P : Measure Ω}\n\n/-- A density criterion for an individual extreme point. -/\ntheorem extreme_local_martingale_law\n    (ha : ∀ j, StronglyAdapted 𝓕 (S j)) (hc : ∀ j ω, Continuous (fun t ↦ S j t ω))\n    {Q : Measure Ω} (hQ : Q ∈ localMartingaleLaws 𝓕 P S) :\n    let _ := hQ.1.isProb\n    Q ∈ Set.extremePoints ℝ≥0∞ (localMartingaleLaws 𝓕 P S) ↔\n      Dense (𝓕.tradingSpan (exitFamily S) Q : Set (Lp ℝ 1 Q)) :=\n  mem_extremePoints_localMartingaleLaws_iff ha hc hQ\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "R. G. Douglas (1964). J. Jacod and M. Yor (1977).",
+        "citations": [
+          {
+            "key": "Douglas1964"
+          },
+          {
+            "key": "JacodYor1977"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The convex set consists of probabilities equivalent on the ambient σ-algebra. The criterion concerns the L¹ closure of a span of elementary increments and constants. It does not assume a Brownian filtration or supply a stochastic-integral integrand."
+      }
+    },
+    {
+      "id": "mf-continuous-superhedging-minimum",
+      "name": "Minimum superhedging cost and the supremum of local martingale valuations",
+      "description": "Under NFLVR for continuous adapted prices, a bounded claim can be covered at the supremum of its expectations over equivalent local martingale laws. No smaller capital suffices. The hedge uses lower-bounded limits of localized gains.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.TerminalDuality\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrderBot I]\n    [OrderTop I] [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I]\n    [DenselyOrdered I] {𝓕 : Filtration I m} {S : J → I → Ω → ℝ}\n    {P : Measure Ω} [IsProbabilityMeasure P]\n\n/-- The minimum hedge cost exists even if no law attains the supremum. -/\ntheorem continuous_superhedging_minimum\n    (ha : ∀ j, StronglyAdapted 𝓕 (S j)) (hc : ∀ j ω, Continuous (fun t ↦ S j t ω))\n    (hn : NoFreeLunchVanishingRisk 𝓕 P (localizedGains 𝓕 S))\n    {f : Ω → ℝ} (hf : MemLp f ∞ P) :\n    IsLeast {b : ℝ | Covered 𝓕 P (localizedGains 𝓕 S) (fun ω ↦ f ω - b)}\n      (sSup (localMartingaleValues 𝓕 P S f)) :=\n  isLeast_superhedge_sSup ha hc hn hf\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "F. Delbaen and W. Schachermayer, The Mathematics of Arbitrage.",
+        "citations": [
+          {
+            "key": "DelbaenSchachermayer"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The time order is compact, densely ordered and second-countable. Coverage requires a sequence with a common lower bound, Cauchy uniformly in probability and under bounded predictable transforms, whose terminal liminf dominates the net claim almost surely. The minimum is on the hedging side."
+      }
+    },
+    {
+      "id": "mf-continuous-price-interval",
+      "name": "Open interval of prices for a nonreplicable bounded claim",
+      "description": "Under NFLVR for continuous adapted prices, suppose no initial capital gives bounded replication of an essentially bounded claim. Its expectations over equivalent local martingale laws fill the open interval between their infimum and supremum.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.TerminalDuality\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrderBot I]\n    [OrderTop I] [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I]\n    [DenselyOrdered I] {𝓕 : Filtration I m} {S : J → I → Ω → ℝ}\n    {P : Measure Ω} [IsProbabilityMeasure P]\n\n/-- Neither endpoint is a valuation of the nonreplicable claim. -/\ntheorem continuous_price_interval\n    (ha : ∀ j, StronglyAdapted 𝓕 (S j)) (hc : ∀ j ω, Continuous (fun t ↦ S j t ω))\n    (hn : NoFreeLunchVanishingRisk 𝓕 P (localizedGains 𝓕 S))\n    {f : Ω → ℝ} (hf : MemLp f ∞ P)\n    (hx : ¬ ∃ a : ℝ, BoundedReplication 𝓕 P (localizedGains 𝓕 S) (fun ω ↦ f ω - a)) :\n    let V := localMartingaleValues 𝓕 P S f\n    V = Ioo (sInf V) (sSup V) :=\n  localMartingaleValues_eq_Ioo_of_not_replicable ha hc hn hf hx\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "F. Delbaen and W. Schachermayer, The Mathematics of Arbitrage.",
+        "citations": [
+          {
+            "key": "DelbaenSchachermayer"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The claim is essentially bounded and the densely ordered time interval is compact and second-countable. Replication is exact at the final date via a uniformly bounded sequence converging uniformly in time almost surely, with the additional Cauchy conditions of BoundedReplication."
+      }
+    },
+    {
+      "id": "mf-continuous-countable-paths",
+      "name": "No free lunch for continuous prices with countably many paths",
+      "description": "If each continuous adapted asset follows one of countably many paths almost surely, NFLVR for localized gains on a compact time interval is equivalent to each price staying at its own initial value almost surely.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.AtomicModel\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrderBot I]\n    [OrderTop I] [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I]\n    [DenselyOrdered I] {𝓕 : Filtration I m} {S : J → I → Ω → ℝ}\n    {P : Measure Ω} [IsProbabilityMeasure P]\n\n/-- Countable support is required separately for each asset's whole trajectory. -/\ntheorem continuous_countable_paths\n    (ha : ∀ j, StronglyAdapted 𝓕 (S j)) (hc : ∀ j ω, Continuous (fun t ↦ S j t ω))\n    (hp : ∀ j, ∃ B : Set (I → ℝ), B.Countable ∧ ∀ᵐ ω ∂P, (fun t ↦ S j t ω) ∈ B) :\n    NoFreeLunchVanishingRisk 𝓕 P (localizedGains 𝓕 S) ↔\n    ∀ j, ∀ᵐ ω ∂P, ∀ t, S j t ω = S j ⊥ ω :=\n  noFreeLunchVanishingRisk_iff_constant_of_countable_paths ha hc hp\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). F. Delbaen and W. Schachermayer, The Mathematics of Arbitrage.",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "DelbaenSchachermayer"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The time order is dense and second-countable. The hypothesis bounds the number of whole paths up to a null set, separately for each coordinate. It allows random initial prices and an uncountable sample space."
+      }
+    },
+    {
+      "id": "mf-market-continuous-ftap",
+      "name": "Continuous first FTAP for the market pricing measure",
+      "description": "On a probability market with continuous deflated prices and a deterministic bound per asset almost surely through T, NFLVR for completed localized trading is equivalent to the existence of a pricing measure under which all stopped deflated assets are true martingales.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.Market\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Market MathFin.Contracts Set\nopen scoped NNReal ENNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {T : ℝ≥0}\n\n/-- The market's pricing measure requires equivalence on information at maturity. -/\ntheorem market_continuous_ftap [IsProbabilityMeasure M.P]\n    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T))\n    (hb : ∀ i, ∃ B : ℝ, ∀ᵐ ω ∂M.P, ∀ t ≤ T, ‖M.deflated i t ω‖ ≤ B) :\n    NoFreeLunchVanishingRisk (M.intervalFiltration T) M.P (M.continuousGains T) ↔\n      ∃ Q, M.IsPricingMeasure T Q :=\n  noFreeLunchVanishingRisk_iff_exists_isPricingMeasure hc hb\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "F. Delbaen and W. Schachermayer (1994). C. Cuchiero and J. Teichmann (2015), Sections 2–3.",
+        "citations": [
+          {
+            "key": "DelbaenSchachermayer1994"
+          },
+          {
+            "key": "CuchieroTeichmann2015",
+            "locator": "Sections 2–3"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The bound is uniform in time for each asset. The measure is equivalent to the reference on the terminal σ-algebra. Admissible gains are modeled by lower-bounded limits with the specified Cauchy conditions. Without the bound, the separate continuous first FTAP gives local martingales."
+      }
+    },
+    {
+      "id": "mf-market-continuous-second-ftap",
+      "name": "Uniqueness of the pricing law at maturity and continuous market completeness",
+      "description": "For continuous deflated prices, the market has a unique pricing law on terminal events exactly when a pricing measure exists and every bounded terminal payoff has an exact bounded replication by completed localized gains.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.PricingLaw\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Market MathFin.Contracts Set\nopen scoped NNReal ENNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {T : ℝ≥0}\n\n/-- The terminal σ-algebra need not be the whole ambient σ-algebra. -/\ntheorem market_continuous_second_ftap [IsProbabilityMeasure M.P]\n    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T)) :\n    (∃! ν, ∃ Q, M.IsPricingMeasure T Q ∧ Q.trim (M.𝓕.le T) = ν) ↔\n    (∃ Q, M.IsPricingMeasure T Q) ∧\n    ∀ f : Ω → ℝ, Measurable[M.𝓕 T] f → MemLp f ∞ M.P → ∃ a : ℝ,\n      BoundedReplication (M.intervalFiltration T) M.P (M.continuousGains T)\n        (fun ω ↦ f ω - a) :=\n  existsUnique_pricingLaw_iff_replication hc\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). J. Jacod and M. Yor (1977).",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "JacodYor1977"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Pricing measures make deflated prices true martingales. Only their restrictions at maturity are compared. The asset family may be infinite and the prices unbounded. A uniformly bounded sequence of gains converges uniformly in time almost surely, is Cauchy under predictable transforms and delivers the discounted payoff net of initial capital."
+      }
+    },
+    {
+      "id": "mf-market-static-calibration",
+      "name": "Simultaneous calibration of static cashflow quotes",
+      "description": "For continuous deflated prices bounded per asset, one pricing measure realizes an entire family of static quotes for bounded, terminally measurable discounted cashflows if and only if adding their net payoffs to the terminal gains produces no nonzero nonnegative payoff in the Fatou closure of the lower set.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.Calibration\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Market MathFin.Contracts Set\nopen scoped NNReal ENNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {T : ℝ≥0}\n\n/-- Every finite static portfolio is allowed, and one law prices the entire family. -/\ntheorem market_static_calibration [IsProbabilityMeasure M.P]\n    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T))\n    (hb : ∀ i, ∃ B : ℝ, ∀ᵐ ω ∂M.P, ∀ t ≤ T, ‖M.deflated i t ω‖ ≤ B)\n    {κ C : Type*} [HasCashflows ι C] (c : κ → C) (p : κ → ℝ) :\n    let F := fun k ω ↦ HasCashflows.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω) (c k)\n    (∀ k, Measurable[M.𝓕 T] (F k)) → ∀ hf : ∀ k, MemLp (F k) ∞ M.P,\n    (∃ Q, M.IsPricingMeasure T Q ∧ ∀ k, M.price Q (c k) = p k) ↔\n    NoFreeLunchWithQuotes (terminalSpace M.P (M.continuousGains T))\n      (fun k ↦ (hf k).toLp _) p :=\n  exists_isPricingMeasure_with_prices_iff hc hb c p\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "F. Delbaen and W. Schachermayer, The Mathematics of Arbitrage.",
+        "citations": [
+          {
+            "key": "DelbaenSchachermayer"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The Fatou closure is generated by almost sure limits with a common lower bound in L∞. The augmented portfolio span takes finite linear combinations of terminal gains and net static payoffs. The calibration criterion imposes no entropy bound and no dynamic trading in the added claims."
+      }
+    },
+    {
+      "id": "mf-market-superhedging-cashflows",
+      "name": "Least cost of covering discounted cashflows",
+      "description": "For a probability market with NFLVR and continuous deflated prices bounded per asset, the supremum of market prices is the least initial capital covering a bounded, terminally measurable aggregate of discounted cashflows in the completed gains.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.Calibration\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Market MathFin.Contracts Set\nopen scoped NNReal ENNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {T : ℝ≥0}\n\n/-- The cashflow interpreter covers contracts and measurable terminal claims. -/\ntheorem market_superhedging_cashflows [IsProbabilityMeasure M.P]\n    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T))\n    (hb : ∀ i, ∃ B : ℝ, ∀ᵐ ω ∂M.P, ∀ t ≤ T, ‖M.deflated i t ω‖ ≤ B)\n    (hn : NoFreeLunchVanishingRisk (M.intervalFiltration T) M.P (M.continuousGains T))\n    {C : Type*} [HasCashflows ι C] (c : C) :\n    let H := fun ω ↦ HasCashflows.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω) c\n    Measurable[M.𝓕 T] H → MemLp H ∞ M.P →\n    IsLeast {a : ℝ | Covered (M.intervalFiltration T) M.P (M.continuousGains T)\n      (fun ω ↦ H ω - a)} (sSup ((fun Q ↦ M.price Q c) '' {Q | M.IsPricingMeasure T Q})) :=\n  isLeast_superhedge_sSup_price hc hb hn c\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). F. Delbaen and W. Schachermayer, The Mathematics of Arbitrage.",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "DelbaenSchachermayer"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Coverage is at T for the sum of discounted payments in the lower-bounded completion. This statement does not construct a withdrawal strategy paying each intermediate cashflow on its own date. The supremum need not be attained by a pricing measure."
+      }
+    },
+    {
+      "id": "mf-market-replicate-contract",
+      "name": "Replication at the market price for a fixed-dated contract",
+      "description": "If the terminal pricing law is unique and the deflated asset prices are continuous, a fixed-dated contract observed and paid by T with bounded discounted present value has a bounded replication of that aggregate at its market price.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.ContractValue\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Market MathFin.Contracts Set\nopen scoped NNReal ENNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {T : ℝ≥0}\n\n/-- The replicated payoff is the aggregate of all discounted payments. -/\ntheorem market_replicate_contract [IsProbabilityMeasure M.P]\n    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T))\n    {c : Contract ι} (hfix : c.FixedDated)\n    (hobs : ∀ p ∈ c.obsList, p.2 ≤ T) (hdates : ∀ t ∈ c.dates, t ≤ T)\n    {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q)\n    (hu : ∃! ν, ∃ R, M.IsPricingMeasure T R ∧ R.trim (M.𝓕.le T) = ν) :\n    let H := fun ω ↦ c.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)\n    MemLp H ∞ M.P → Integrable H Q ∧\n      BoundedReplication (M.intervalFiltration T) M.P (M.continuousGains T)\n        (fun ω ↦ H ω - M.price Q c) :=\n  Market.IsPricingMeasure.replicates_contract hc hfix hobs hdates hQ hu\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). F. Delbaen and W. Schachermayer, The Mathematics of Arbitrage.",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "DelbaenSchachermayer"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The discounted aggregate is integrable under the given pricing measure. Replication is almost sure at T via uniformly bounded completed gains. The uniqueness hypothesis is restricted to terminal information."
+      }
+    },
+    {
+      "id": "mf-market-price-process",
+      "name": "A common continuous version of the deflated contract price",
+      "description": "Let the reference measure be finite and deflated prices continuous. Suppose all observations and payments of a fixed-dated contract occur by T. Bounded replication of its discounted aggregate yields one adapted process starting at its initial capital, continuous almost surely under the reference measure and a martingale under every pricing measure. At each fixed date the process agrees almost surely under that law with the deflated conditional price.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.ContractValue\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Market MathFin.Contracts Set\nopen scoped NNReal ENNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {T : ℝ≥0}\n\n/-- A single adapted version works for all pricing measures. -/\ntheorem market_price_process [IsFiniteMeasure M.P]\n    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T))\n    {c : Contract ι} (hfix : c.FixedDated)\n    (hobs : ∀ p ∈ c.obsList, p.2 ≤ T) (hdates : ∀ t ∈ c.dates, t ≤ T)\n    {a : ℝ}\n    (hr : BoundedReplication (M.intervalFiltration T) M.P (M.continuousGains T)\n      (fun ω ↦ c.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω) - a)) :\n    ∃ V : Icc 0 T → Ω → ℝ, StronglyAdapted (M.intervalFiltration T) V ∧\n      V ⊥ = (fun _ ↦ a) ∧ (∀ᵐ ω ∂M.P, Continuous (fun t ↦ V t ω)) ∧\n      ∀ Q, M.IsPricingMeasure T Q → Martingale V (M.intervalFiltration T) Q ∧\n        ∀ t : Icc 0 T, (fun ω ↦ M.deflator t ω * M.priceAt Q t c ω) =ᵐ[Q] V t :=\n  exists_priceAt_of_boundedReplication hc hfix hobs hdates hr\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). F. Delbaen and W. Schachermayer, The Mathematics of Arbitrage.",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "DelbaenSchachermayer"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Observations and payments are made by T. The process is for the total discounted payments. Equality with priceAt is for each fixed date, allowing a null set depending on that date and the measure. Existence and uniqueness of a pricing measure are not assumed."
+      }
+    },
+    {
+      "id": "mf-continuous-grid-completeness",
+      "name": "When a finite grid inside a continuous market can be complete",
+      "description": "With finitely many assets, continuous deflated prices and a pricing measure through the last date of a finite monotone grid, the sampled market is complete if and only if every event observable at that date has probability zero or one.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.GridCompleteness\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Market MathFin.Contracts Set\nopen scoped NNReal ENNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n\n/-- Grid trading is tested against the full information available at the last date. -/\ntheorem continuous_grid_completeness [Fintype ι] [IsProbabilityMeasure M.P]\n    {t : ℕ → ℝ≥0} (ht : Monotone t) {N : ℕ}\n    (hc : ∀ i ω, ContinuousOn (fun u ↦ M.deflated i u ω) (Icc 0 (t N)))\n    {Q : Measure Ω} (hQ : M.IsPricingMeasure (t N) Q) :\n    IsCompleteMarket (ContinuousMarket.sampledFiltration M.𝓕 ht)\n      M.P (fun n ↦ M.deflatedVector (t n)) N ↔\n    ∀ A : Set Ω, MeasurableSet[M.𝓕 (t N)] A → M.P A = 0 ∨ M.P A = 1 :=\n  Market.IsPricingMeasure.isCompleteMarket_onGrid_iff_zero_one ht hc hQ\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). F. Delbaen and W. Schachermayer, The Mathematics of Arbitrage.",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "DelbaenSchachermayer"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The filtration of the sampled market at each grid date is the original market filtration there. Completeness concerns bounded predictable trading on that grid. The criterion does not apply to the smaller filtration generated only by sampled prices unless it agrees with the sampled filtration."
+      }
+    },
+    {
+      "id": "mf-extreme-law-uniqueness",
+      "name": "A single extreme local martingale law forces uniqueness",
+      "description": "For any family of continuous adapted real prices on a compact, densely ordered, second-countable time interval, there is exactly one equivalent local martingale law if and only if the set of these laws has an extreme point.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.LawUniqueness\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrderBot I]\n    [OrderTop I] [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I]\n    [DenselyOrdered I] {𝓕 : Filtration I m} {S : J → I → Ω → ℝ}\n    {P : Measure Ω} [IsProbabilityMeasure P]\n\n/-- Extremality at a single law suffices. -/\ntheorem extreme_law_uniqueness\n    (ha : ∀ j, StronglyAdapted 𝓕 (S j)) (hc : ∀ j ω, Continuous (fun t ↦ S j t ω)) :\n    (∃! Q, Q ∈ localMartingaleLaws 𝓕 P S) ↔\n      (Set.extremePoints ℝ≥0∞ (localMartingaleLaws 𝓕 P S)).Nonempty :=\n  existsUnique_localMartingaleLaw_iff_exists_extreme ha hc\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). J. Jacod and M. Yor (1977).",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "JacodYor1977"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "This compares full laws on the ambient measurable space. The convex set includes only laws equivalent to the reference probability. The proof upgrades the density of trading gains in L¹ under one extreme law to bounded replication."
+      }
+    },
+    {
+      "id": "mf-replication-bounded-changes",
+      "name": "Testing replication by changes of probability with density at most two",
+      "description": "For continuous adapted prices on a compact, densely ordered, second-countable time interval, a bounded payoff has a bounded replication at its expectation under a given equivalent local martingale law Q exactly when the expectation agrees under all such laws dominated by twice Q.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.LawUniqueness\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrderBot I]\n    [OrderTop I] [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I]\n    [DenselyOrdered I] {𝓕 : Filtration I m} {S : J → I → Ω → ℝ}\n    {P : Measure Ω} [IsProbabilityMeasure P]\n\n/-- A local price comparison characterizes exact replication. -/\ntheorem replication_bounded_changes\n    (ha : ∀ j, StronglyAdapted 𝓕 (S j)) (hc : ∀ j ω, Continuous (fun t ↦ S j t ω))\n    {Q : Measure Ω} (hQ : Q ∈ localMartingaleLaws 𝓕 P S)\n    {f : Ω → ℝ} (hf : MemLp f ∞ P) :\n    BoundedReplication 𝓕 P (localizedGains 𝓕 S) (fun ω ↦ f ω - ∫ ω, f ω ∂Q) ↔\n    ∀ R ∈ localMartingaleLaws 𝓕 P S, R ≤ (2 : ℝ≥0∞) • Q →\n      (∫ ω, f ω ∂R) = ∫ ω, f ω ∂Q :=\n  boundedReplication_iff_bounded_changes ha hc hQ hf\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "R. G. Douglas (1964). J. Jacod and M. Yor (1977).",
+        "citations": [
+          {
+            "key": "Douglas1964"
+          },
+          {
+            "key": "JacodYor1977"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Domination is on the whole ambient measurable space. A bounded change preserving the local martingale constraints detects any failure of bounded replication. The cost is measured in discounted units."
+      }
+    },
+    {
+      "id": "mf-superhedging-integrable",
+      "name": "Finite superhedging cost and integrability under each pricing law",
+      "description": "Under NFLVR for continuous adapted prices, a measurable payoff bounded below has a finite superhedge precisely when it is integrable under each equivalent local martingale law. Then the least feasible capital equals the supremum of those expectations.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.IntegrableClaims\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrderBot I]\n    [OrderTop I] [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I]\n    [DenselyOrdered I] {𝓕 : Filtration I m} {S : J → I → Ω → ℝ}\n    {P : Measure Ω} [IsProbabilityMeasure P]\n\n/-- No uniform bound on the valuations is assumed. -/\ntheorem superhedging_integrable\n    (ha : ∀ j, StronglyAdapted 𝓕 (S j)) (hc : ∀ j ω, Continuous (fun t ↦ S j t ω))\n    (hn : NoFreeLunchVanishingRisk 𝓕 P (localizedGains 𝓕 S))\n    {f : Ω → ℝ} {b : ℝ} (hf : Measurable f) (hb : ∀ᵐ ω ∂P, b ≤ f ω) :\n    ((∃ a : ℝ, Covered 𝓕 P (localizedGains 𝓕 S) (fun ω ↦ f ω - a)) ↔\n      ∀ Q ∈ localMartingaleLaws 𝓕 P S, Integrable f Q) ∧\n    ((∀ Q ∈ localMartingaleLaws 𝓕 P S, Integrable f Q) →\n      IsLeast {a : ℝ | Covered 𝓕 P (localizedGains 𝓕 S) (fun ω ↦ f ω - a)}\n        (sSup (localMartingaleValues 𝓕 P S f))) :=\n  ⟨exists_superhedge_iff_integrable ha hc hf hb hn,\n    isLeast_superhedge_sSup_of_bddBelow ha hc hf hb hn⟩\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "F. Delbaen and W. Schachermayer, The Mathematics of Arbitrage.",
+        "citations": [
+          {
+            "key": "DelbaenSchachermayer"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The cost is a real number, and coverage is by localized trading limits with a common lower bound. Countable mixtures of equivalent local martingale laws yield a uniform upper price bound from law-by-law integrability. Attainment by a law is a separate question."
+      }
+    },
+    {
+      "id": "mf-admissible-hedge-maximal-price",
+      "name": "Exact admissible hedge at a maximizing law",
+      "description": "For a measurable claim bounded below and integrable under every equivalent local martingale law, a law attaining the greatest expectation gives an exact hedge at that price. The same gain is a martingale under every maximizing law.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.LowerBoundedClaims\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrderBot I]\n    [OrderTop I] [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I]\n    [DenselyOrdered I] {𝓕 : Filtration I m} {S : J → I → Ω → ℝ}\n    {P : Measure Ω} [IsProbabilityMeasure P]\n\n/-- An upper bound on the claim is unnecessary. -/\ntheorem admissible_hedge_maximal_price\n    (ha : ∀ j, StronglyAdapted 𝓕 (S j)) (hc : ∀ j ω, Continuous (fun t ↦ S j t ω))\n    {f : Ω → ℝ} {a b : ℝ} (hf : Measurable f) (hb : ∀ᵐ ω ∂P, b ≤ f ω)\n    {Q : Measure Ω} (hQ : Q ∈ localMartingaleLaws 𝓕 P S) (he : (∫ ω, f ω ∂Q) = a)\n    (hu : ∀ R ∈ localMartingaleLaws 𝓕 P S, Integrable f R ∧ (∫ ω, f ω ∂R) ≤ a) :\n    ∃ X, IsAdmissibleGain 𝓕 P (localizedGains 𝓕 S) X ∧\n      X ⊤ =ᵐ[P] (fun ω ↦ f ω - a) ∧\n      ∀ R ∈ localMartingaleLaws 𝓕 P S, (∫ ω, f ω ∂R) = a → Martingale X 𝓕 R :=\n  exists_admissibleGain_of_maximal_valuation ha hc hf hb hQ he hu\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). F. Delbaen and W. Schachermayer, The Mathematics of Arbitrage.",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "DelbaenSchachermayer"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The continuous adapted price family may be infinite. The admissible gain is realized by a sequence of localized gains with a common lower bound, pathwise uniform convergence almost surely and Cauchy convergence under bounded predictable transforms. No assertion of a martingale under nonmaximizing laws is made."
+      }
+    },
+    {
+      "id": "mf-admissible-replication-bounded-changes",
+      "name": "Exact admissible replication from bounded changes of law",
+      "description": "For a lower-bounded measurable claim integrable under one equivalent local martingale law Q, exact delivery at the Q expectation by an admissible Q-martingale gain is equivalent to agreement of expectations under all equivalent local martingale laws dominated by 2Q.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.PriceEndpoints\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrderBot I]\n    [OrderTop I] [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I]\n    [DenselyOrdered I] {𝓕 : Filtration I m} {S : J → I → Ω → ℝ}\n    {P : Measure Ω} [IsProbabilityMeasure P]\n\n\n/-- A bounded range of competing laws tests exact delivery at the reference price. -/\ntheorem admissible_replication_bounded_changes\n    (ha : ∀ j, StronglyAdapted 𝓕 (S j)) (hc : ∀ j ω, Continuous (fun t ↦ S j t ω))\n    {f : Ω → ℝ} {b : ℝ} (hf : Measurable f) (hb : ∀ᵐ ω ∂P, b ≤ f ω)\n    {Q : Measure Ω} (hQ : Q ∈ localMartingaleLaws 𝓕 P S) (hi : Integrable f Q) :\n    (∃ X, IsAdmissibleGain 𝓕 P (localizedGains 𝓕 S) X ∧\n      X ⊤ =ᵐ[P] (fun ω ↦ f ω - ∫ ω, f ω ∂Q) ∧ Martingale X 𝓕 Q) ↔\n    ∀ R ∈ localMartingaleLaws 𝓕 P S, R ≤ (2 : ℝ≥0∞) • Q →\n      (∫ ω, f ω ∂R) = ∫ ω, f ω ∂Q :=\n  exists_admissibleGain_iff_bounded_changes ha hc hf hb hQ hi\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). F. Delbaen and W. Schachermayer, The Mathematics of Arbitrage.",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "DelbaenSchachermayer"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The adapted price family has continuous paths. The hedge is an admissible limit of localized gains with a common lower bound. The test requires integrability only at Q. It allows different prices under laws outside the test."
+      }
+    },
+    {
+      "id": "mf-lower-bounded-price-interval",
+      "name": "Endpoints of the price interval for claims bounded below",
+      "description": "Let a measurable claim bounded below be integrable under all equivalent local martingale laws. If two valuations differ, the expectations form an interval open at its lower endpoint. It includes its upper endpoint exactly when the claim belongs to the closed trading span in L¹ of some such law.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.PriceEndpoints\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrderBot I]\n    [OrderTop I] [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I]\n    [DenselyOrdered I] {𝓕 : Filtration I m} {S : J → I → Ω → ℝ}\n    {P : Measure Ω} [IsProbabilityMeasure P]\n\n\n/-- Interior prices and a test for the upper endpoint of the price set. -/\ntheorem lower_bounded_price_interval\n    (ha : ∀ j, StronglyAdapted 𝓕 (S j)) (hc : ∀ j ω, Continuous (fun t ↦ S j t ω))\n    {f : Ω → ℝ} {b : ℝ} (hf : Measurable f) (hb : ∀ᵐ ω ∂P, b ≤ f ω)\n    (hi : ∀ R ∈ localMartingaleLaws 𝓕 P S, Integrable f R)\n    (h : (localMartingaleValues 𝓕 P S f).Nontrivial) :\n    let V := localMartingaleValues 𝓕 P S f\n    (V = Ioo (sInf V) (sSup V) ∨ V = Ioc (sInf V) (sSup V)) ∧\n      (sSup V ∈ V ↔ ∃ (Q : Measure Ω) (hQ : Q ∈ localMartingaleLaws 𝓕 P S),\n        let _ := hQ.1.isProb\n        (hi Q hQ).toL1 f ∈ closure (𝓕.tradingSpan (exitFamily S) Q : Set (Lp ℝ 1 Q))) :=\n  ⟨localMartingaleValues_eq_Ioo_or_Ioc ha hc hf hb hi h,\n    sSup_mem_localMartingaleValues_iff ha hc hf hb hi⟩\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "F. Delbaen and W. Schachermayer, The Mathematics of Arbitrage.",
+        "citations": [
+          {
+            "key": "DelbaenSchachermayer"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Continuous adapted prices, possibly infinitely many. The span consists of constants and elementary increments of the exit-stopped family. The result gives a criterion for attaining the upper endpoint and does not assert both types of interval occur."
+      }
+    },
+    {
+      "id": "mf-brownian-stock-pricing-law",
+      "name": "Which probabilities make a nondegenerate Brownian stock a martingale?",
+      "description": "For an adapted version of a constant plus a Brownian Itô integral with volatility nonzero almost everywhere, a dominated probability makes the stopped stock a martingale exactly when it prices all terminal Brownian Itô gains at zero. It then agrees with the Brownian law on the information at maturity.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.BrownianPricing\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFin.ItoIntegralL2 (natFiltration)\nopen MarketCompletenessInPrice\n\n/-- The martingale property of one stock determines the terminal law. -/\ntheorem brownian_stock_pricing_law\n    {Ω : Type*} {m : MeasurableSpace Ω} {μ Q : Measure Ω}\n    [IsProbabilityMeasure μ] [IsProbabilityMeasure Q] {T : ℝ≥0}\n    {B S : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    {S₀ : ℝ} (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))\n    (hσ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), σ z ≠ 0)\n    (hs : ∀ t ≤ T, S t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t)\n    (hQ : Q ≪ μ) (ha : StronglyAdapted (natFiltration hBmeas) (fun t ↦ S (min t T))) :\n    (let F := natFiltration hBmeas\n    (Martingale (fun t ↦ S (min t T)) F Q ↔ PricesGainsAtZero hB T hBmeas Q) ∧\n      (Martingale (fun t ↦ S (min t T)) F Q → Q.trim (F.le T) = μ.trim (F.le T))) :=\n  ⟨martingale_iff_pricesGainsAtZero_of_pricePath hB hBmeas hBc σ hσ hs hQ ha,\n    trim_eq_of_martingale_of_pricePath hB hBmeas hBc σ hσ hs hQ⟩\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus. J. Jacod and M. Yor (1977).",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991"
+          },
+          {
+            "key": "JacodYor1977"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "One-dimensional Brownian natural filtration, continuous Brownian paths and a square-integrable predictable volatility. Fixed-date agreement of the stock with the Itô price suffices. Absolute continuity Q ≪ μ is enough, with no moment bound on the density. Equality is on the terminal sigma-algebra."
+      }
+    },
+    {
+      "id": "mf-brownian-second-ftap",
+      "name": "Second FTAP for a family of prices driven by one Brownian motion",
+      "description": "An equivalent common martingale law is unique at maturity exactly when a countable subfamily of the volatilities covers the predictable space almost everywhere. Equivalently, every square-integrable terminal claim can be replicated at its expectation by an unconditional L² sum of gains in the prices.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.BrownianCompleteness\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen MathFin.ItoIntegralL2 (natFiltration)\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFin.ItoIntegralAgainstMartingale MathFin.ItoIntegralCLM\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {X : J → ℝ≥0 → Ω → ℝ}\n\n/-- Both volatility coverage and portfolio replication characterize law uniqueness. -/\ntheorem brownian_second_ftap\n    (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hx : ∀ j, Martingale (X j) (natFiltration hBmeas) μ)\n    (σ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))\n    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas (σ j)) :\n    (let U := (∃! ν, ∃ Q : Measure Ω, IsEquivProbMeasure μ Q ∧\n      (∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) Q) ∧\n      Q.trim ((natFiltration hBmeas).le T) = ν)\n    (U ↔ (∃ C : Set J, C.Countable ∧\n      ∀ᵐ z ∂trimMeasureT (μ := μ) T (natFiltration hBmeas), ∃ j ∈ C, σ j z ≠ 0)) ∧\n      (U ↔ ∀ H : Lp ℝ 2 μ, AEStronglyMeasurable[natFiltration hBmeas T] (⇑H) μ →\n      ∃ θ : (j : J) → Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas (σ j)),\n        HasSum (fun j ↦ itoIntegralAgainstCLM hB T hBmeas (σ j) (θ j))\n          (H - Lp.const 2 μ (∫ ω, H ω ∂μ)))) :=\n  ⟨existsUnique_trim_martingaleLaw_iff_countable_cover hB hBmeas hBc hx σ hs,\n    existsUnique_trim_martingaleLaw_iff_replicating_portfolios hB hBmeas hBc hx σ hs⟩\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus. J. Jacod and M. Yor (1977).",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "KaratzasShreve1991"
+          },
+          {
+            "key": "JacodYor1977"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "A family of true martingales on the natural filtration of one Brownian motion, with each terminal increment given by an Itô integral. Law equality is on the terminal sigma-algebra. Each holding lies in the L² space for its own bracket measure. For infinitely many prices the conclusion concerns terminal gains, without a pathwise admissibility assertion or a finite support guarantee."
+      }
+    },
+    {
+      "id": "mf-brownian-unhedgeable-claim",
+      "name": "One bounded claim witnesses failure of Brownian completeness",
+      "description": "When no countable subfamily of the volatilities covers almost everywhere, a bounded centered terminal claim cannot be replicated at any initial cost. Two equivalent common martingale laws averaging to the Brownian probability give that claim strictly negative and strictly positive values.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.BrownianCompleteness\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen MathFin.ItoIntegralL2 (natFiltration)\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFin.ItoIntegralAgainstMartingale MathFin.ItoIntegralCLM\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {X : J → ℝ≥0 → Ω → ℝ}\n\n/-- The same claim witnesses nonuniqueness and failure of replication. -/\ntheorem brownian_unhedgeable_claim\n    (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hx : ∀ j, Martingale (X j) (natFiltration hBmeas) μ)\n    (σ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))\n    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas (σ j))\n    (hmiss : ¬ (∃ C : Set J, C.Countable ∧\n      ∀ᵐ z ∂trimMeasureT (μ := μ) T (natFiltration hBmeas), ∃ j ∈ C, σ j z ≠ 0)) :\n    ∃ H : Lp ℝ 2 μ, AEStronglyMeasurable[natFiltration hBmeas T] (⇑H) μ ∧\n      (∃ c : ℝ, ∀ᵐ ω ∂μ, ‖H ω‖ ≤ c) ∧ (∫ ω, H ω ∂μ) = 0 ∧\n      (∀ a : ℝ, ∀ θ : (j : J) → Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas (σ j)),\n        ¬ HasSum (fun j ↦ itoIntegralAgainstCLM hB T hBmeas (σ j) (θ j))\n          (H - Lp.const 2 μ a)) ∧\n      ∃ R S : Measure Ω, IsEquivProbMeasure μ R ∧ IsEquivProbMeasure μ S ∧\n        R + S = (2 : ℝ≥0∞) • μ ∧\n        (∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) R) ∧\n        (∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) S) ∧\n        (∫ ω, H ω ∂S) < 0 ∧ 0 < ∫ ω, H ω ∂R :=\n  exists_unhedgeable_claim_of_not_covered hB hBmeas hBc hx σ hs hmiss\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus. J. Jacod and M. Yor (1977).",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "KaratzasShreve1991"
+          },
+          {
+            "key": "JacodYor1977"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Natural filtration of one continuous Brownian motion. Terminal increments are given by square-integrable predictable kernels. Replication is tested against arbitrary holdings with an unconditional L² sum of price integrals. The conclusion rules out this portfolio class."
+      }
+    },
+    {
+      "id": "mf-brownian-nonzero-volatility",
+      "name": "The sharp nonzero-volatility condition for one price",
+      "description": "For one Brownian martingale price, volatility nonzero almost everywhere characterizes both uniqueness of the terminal martingale law and replication of every square-integrable terminal claim by a unique holding.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.BrownianCompleteness\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen MathFin.ItoIntegralL2 (natFiltration)\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFin.ItoIntegralAgainstMartingale MathFin.ItoIntegralCLM\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n\n/-- The volatility criterion for both law uniqueness and the holding theorem. -/\ntheorem brownian_nonzero_volatility\n    (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (v : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))\n    {S : ℝ≥0 → Ω → ℝ} (hS : Martingale S (natFiltration hBmeas) μ)\n    (hv : (fun ω ↦ S T ω - S 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas v) :\n    (let V := ∀ᵐ z ∂trimMeasureT (μ := μ) T (natFiltration hBmeas), v z ≠ 0\n    ((∃! ν, ∃ Q : Measure Ω, IsEquivProbMeasure μ Q ∧\n      Martingale (fun t ↦ S (min t T)) (natFiltration hBmeas) Q ∧\n      Q.trim ((natFiltration hBmeas).le T) = ν) ↔ V) ∧\n    ((∀ H : Lp ℝ 2 μ, AEStronglyMeasurable[natFiltration hBmeas T] (⇑H) μ →\n      ∃! θ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas v),\n        (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ) + itoIntegralAgainstCLM hB T hBmeas v θ ω) ↔ V)) :=\n  ⟨existsUnique_trim_martingaleLaw_iff_nonzero_volatility hB hBmeas hBc v hS hv,\n    MarketCompletenessInPrice.exists_replicating_strategy_in_price_iff hB hBmeas hBc v⟩\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus. J. Jacod and M. Yor (1977).",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "KaratzasShreve1991"
+          },
+          {
+            "key": "JacodYor1977"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "One Brownian martingale and its square-integrable terminal increment representation. Volatility is tested with the predictable time-probability measure. Holdings are unique in the bracket-weighted L² space. Martingale laws are compared on the information at maturity."
+      }
+    },
+    {
+      "id": "mf-brownian-variance-optimal-hedge",
+      "name": "Variance-optimal hedge using Brownian price portfolios",
+      "description": "For any family of volatility kernels in the natural filtration of one Brownian motion, the optimal initial capital for a square-integrable terminal claim is its mean. The optimal terminal gain is unique in L². The minimum expected squared error is the squared norm of the residual kernel, whose product with each volatility vanishes almost everywhere.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.BrownianHedge\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen MathFin.ItoIntegralL2 (natFiltration)\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFin.ItoIntegralAgainstMartingale MathFin.ItoIntegralCLM\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n\n/-- The minimum hedging error and the unique optimal pair of cash and terminal gain. -/\ntheorem brownian_variance_optimal_hedge\n    (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (σ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))\n    {H : Lp ℝ 2 μ} (hm : AEStronglyMeasurable[natFiltration hBmeas T] (⇑H) μ) :\n    ∃ (G : Lp ℝ 2 μ) (ρ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),\n      (∀ j, (fun z ↦ ρ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0) ∧\n      H - Lp.const 2 μ (∫ ω, H ω ∂μ) = G + itoIntegralCLM hB T hBmeas ρ ∧\n      (∫ ω, (H ω - ((∫ u, H u ∂μ) + G ω)) ^ 2 ∂μ) = ‖ρ‖ ^ 2 ∧\n      ∀ d (F : Lp ℝ 2 μ),\n        IsVarianceOptimal μ (brownianPortfolioGains hB hBmeas σ) (⇑H) d (⇑F) ↔\n          d = (∫ ω, H ω ∂μ) ∧ F = G :=\n  exists_brownian_variance_optimal hB hBmeas σ hBc hm\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus.",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "KaratzasShreve1991"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Under the given Brownian law, admissible choices in the least-squares problem are cash and unconditional L² sums of gains against prices generated by the volatilities. Uniqueness concerns the terminal gain, allowing different holdings to produce it. No pathwise wealth bound is imposed."
+      }
+    },
+    {
+      "id": "mf-brownian-claim-replication",
+      "name": "A valuation test for replication of one Brownian claim",
+      "description": "In the natural filtration of one continuous Brownian motion, consider a family of traded martingales and one square-integrable terminal claim. Replication at a given price by an unconditional L² sum of price integrals is equivalent to agreement at that price under all equivalent common martingale laws dominated by twice the original probability.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.BrownianClaim\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen MathFin.ItoIntegralL2 (natFiltration)\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFin.ItoIntegralAgainstMartingale MathFin.ItoIntegralCLM\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {X : J → ℝ≥0 → Ω → ℝ}\n\n/-- Test one claim and one proposed initial price. -/\ntheorem brownian_claim_replication\n    (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hx : ∀ j, Martingale (X j) (natFiltration hBmeas) μ)\n    (σ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))\n    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas (σ j))\n    {H : Lp ℝ 2 μ} (hm : AEStronglyMeasurable[natFiltration hBmeas T] (⇑H) μ) (a : ℝ) :\n    (∃ θ : (j : J) → Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas (σ j)),\n      HasSum (fun j ↦ itoIntegralAgainstCLM hB T hBmeas (σ j) (θ j))\n        (H - Lp.const 2 μ a)) ↔\n    ∀ R : Measure Ω, IsEquivProbMeasure μ R → R ≤ (2 : ℝ≥0∞) • μ →\n      (∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) R) →\n      (∫ ω, H ω ∂R) = a :=\n  exists_brownian_replication_iff_bounded_changes hB hBmeas hx σ hs hBc hm a\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus. J. Jacod and M. Yor (1977).",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "KaratzasShreve1991"
+          },
+          {
+            "key": "JacodYor1977"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "A family of true martingales in the natural filtration of one Brownian motion. Each terminal increment has a given Itô kernel. The holdings use the bracket measures and the sum of terminal gains is unconditional in L². The test does not require the market to be complete."
+      }
+    },
+    {
+      "id": "mf-brownian-claim-disagreement",
+      "name": "Two equivalent laws straddle the value of an unspanned Brownian claim",
+      "description": "For a family of traded martingales in the natural filtration of one continuous Brownian motion, suppose the centered payoff of a specified square-integrable terminal claim cannot be generated by an unconditional L² sum of price integrals. Two equivalent common martingale laws averaging to the reference probability value the claim strictly above and strictly below its reference mean.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.BrownianClaim\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen MathFin.ItoIntegralL2 (natFiltration)\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFin.ItoIntegralAgainstMartingale MathFin.ItoIntegralCLM\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {X : J → ℝ≥0 → Ω → ℝ}\n\n/-- Opposite strict inequalities for the original payoff. -/\ntheorem brownian_claim_disagreement\n    (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hx : ∀ j, Martingale (X j) (natFiltration hBmeas) μ)\n    (σ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))\n    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas (σ j))\n    {H : Lp ℝ 2 μ} (hm : AEStronglyMeasurable[natFiltration hBmeas T] (⇑H) μ)\n    (hn : ⇑(H - Lp.const 2 μ (∫ ω, H ω ∂μ)) ∉ brownianPortfolioGains hB hBmeas σ) :\n    ∃ R S : Measure Ω, IsEquivProbMeasure μ R ∧ IsEquivProbMeasure μ S ∧\n      R + S = (2 : ℝ≥0∞) • μ ∧\n      (∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) R) ∧\n      (∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) S) ∧\n      (∫ ω, H ω ∂S) < (∫ ω, H ω ∂μ) ∧ (∫ ω, H ω ∂μ) < (∫ ω, H ω ∂R) :=\n  exists_martingale_laws_of_not_replicated hB hBmeas hx σ hs hBc hm hn\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus. J. Jacod and M. Yor (1977).",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "KaratzasShreve1991"
+          },
+          {
+            "key": "JacodYor1977"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "True martingales in a one-dimensional Brownian filtration, with terminal increments represented by the specified kernels. The excluded hedges are unconditional L² sums of price integrals. Neither valuation is asserted to be an endpoint."
+      }
+    },
+    {
+      "id": "mf-brownian-price-sensitivity",
+      "name": "Minimum hedging error as a sharp bound on changes of price",
+      "description": "In the natural filtration of one continuous Brownian motion, consider a family of traded martingales and a square-integrable terminal claim. Its minimum root-mean-square error using cash and unconditional L² sums of price gains is the least nonnegative factor bounding absolute changes of price by the L² distance of the new density from one. It suffices to compare equivalent common martingale laws dominated by twice the reference law.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Continuous.BrownianClaim\n\nopen MeasureTheory ProbabilityTheory MathFin Set\nopen MathFin.ItoIntegralL2 (natFiltration)\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFin.ItoIntegralAgainstMartingale MathFin.ItoIntegralCLM\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {X : J → ℝ≥0 → Ω → ℝ}\n\n/-- Sharp price sensitivity for one terminal claim in a Brownian market. -/\ntheorem brownian_price_sensitivity\n    (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hx : ∀ j, Martingale (X j) (natFiltration hBmeas) μ)\n    (σ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))\n    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas (σ j))\n    {H : Lp ℝ 2 μ} (hm : AEStronglyMeasurable[natFiltration hBmeas T] (⇑H) μ) :\n    ∃ G : Lp ℝ 2 μ,\n      IsVarianceOptimal μ (brownianPortfolioGains hB hBmeas σ) (⇑H) (∫ ω, H ω ∂μ) (⇑G) ∧\n      IsLeast {c : ℝ | 0 ≤ c ∧ ∀ (R : Measure Ω) (D : Lp ℝ 2 μ),\n        IsEquivProbMeasure μ R → R ≤ (2 : ℝ≥0∞) • μ → (∀ᵐ ω ∂μ, 0 ≤ D ω) →\n        R = μ.withDensity (fun ω ↦ ENNReal.ofReal (D ω)) →\n        (∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) R) →\n        |(∫ ω, H ω ∂R) - (∫ ω, H ω ∂μ)| ≤ c * ‖D - Lp.const 2 μ (1 : ℝ)‖}\n        (Real.sqrt (∫ ω, (H ω - ((∫ u, H u ∂μ) + G ω)) ^ 2 ∂μ)) :=\n  exists_varianceOptimal_isLeast_brownian_price_bound hB hBmeas hx σ hs hBc hm\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. M. Harrison and S. R. Pliska (1981). I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus. J. Jacod and M. Yor (1977).",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "KaratzasShreve1991"
+          },
+          {
+            "key": "JacodYor1977"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Each terminal price increment is a Brownian integral with specified volatility. The comparison laws on the ambient space keep every price stopped at maturity a martingale. This characterizes the least possible bound and leaves open whether a nonzero price change attains equality."
+      }
     }
   ]
 }

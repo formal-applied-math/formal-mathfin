@@ -40,6 +40,8 @@ measures equivalent on the whole space.
 
 ## Main results
 
+* `IsEquivProbMeasure.comp` composes changes of law.
+* `StronglyMeasurable.integral_eq_of_trim_eq` transfers integrals on common information.
 * `absolutelyContinuous_withDensity_ofReal`: an a.e. strictly positive density makes `P`
   absolutely continuous with respect to `P.withDensity (ofReal g)`.
 * `isEquivProbMeasure_withDensity_of_isProbabilityMeasure`: `P.withDensity (ofReal g)` for an a.e.
@@ -63,6 +65,18 @@ equivalent martingale measure, MSC 28A25, MSC 91G20
 
 @[expose] public section
 
+namespace MeasureTheory
+
+/-- A measurable observation has the same integral under laws that agree on
+its information. This includes the totalized value zero off integrability. -/
+theorem StronglyMeasurable.integral_eq_of_trim_eq {Ω E : Type*} {m m₀ : MeasurableSpace Ω}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] {f : Ω → E} {Q R : Measure Ω}
+    (hf : StronglyMeasurable[m] f) {hm : m ≤ m₀} (he : Q.trim hm = R.trim hm) :
+    (∫ ω, f ω ∂Q) = ∫ ω, f ω ∂R := by
+  rw [integral_trim hm hf, he, ← integral_trim _ hf]
+
+end MeasureTheory
+
 namespace MathFin
 
 open MeasureTheory
@@ -85,6 +99,11 @@ structure IsEquivProbMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω} (P Q : Meas
   isProb : IsProbabilityMeasure Q
   ac : Q ≪ P
   ac' : P ≪ Q
+
+/-- An equivalent probability for `Q` is also one for any equivalent reference `P`. -/
+theorem IsEquivProbMeasure.comp {Ω : Type*} {m : MeasurableSpace Ω} {P Q R : Measure Ω}
+    (hR : IsEquivProbMeasure Q R) (hQ : IsEquivProbMeasure P Q) : IsEquivProbMeasure P R :=
+  ⟨hR.isProb, hR.ac.trans hQ.ac, hQ.ac'.trans hR.ac'⟩
 
 /-- `Q = P.withDensity (ofReal g)` for an a.e. strictly positive density `g` is an equivalent
 probability measure as soon as it is a probability measure: `≪ P` holds for every density

@@ -43,6 +43,7 @@ Mathlib's `withDensitySMulLI` does. This is the step at which a naive attempt br
 
 ## Main results
 
+* `exists_mulLI_eq_iff` describes the range even when the weight can vanish.
 * `lp_two_norm_sq` — `‖g‖² = ∫ (g a)² ∂ν` for `g : Lp ℝ 2 ν`.
 * `inner_eq_integral_mul` — `⟪f, g⟫_ℝ = ∫ f a * g a ∂ν` for `f g : Lp ℝ 2 ν`.
 * `lintegral_sqWeight` — the change-of-density identity for lower integrals.
@@ -87,6 +88,16 @@ lemma inner_eq_integral_mul {α : Type*} {mα : MeasurableSpace α} {ν : Measur
     (f g : Lp ℝ 2 ν) : inner ℝ f g = ∫ a, f a * g a ∂ν := by
   rw [L2.inner_def]
   simp [RCLike.inner_apply, mul_comm]
+
+open MeasureTheory in
+/-- The pairing with a constant is the constant times the mean. -/
+lemma inner_lpConst_right {α : Type*} {m : MeasurableSpace α} {μ : Measure α}
+    [IsFiniteMeasure μ] (F : Lp ℝ 2 μ) (a : ℝ) :
+    inner ℝ F (Lp.const 2 μ a) = (∫ ω, F ω ∂μ) * a := by
+  rw [inner_eq_integral_mul, ← integral_mul_const]
+  refine integral_congr_ae ?_
+  filter_upwards [Lp.coeFn_const 2 μ a] with ω hw
+  rw [hw, Function.const_apply]
 
 namespace LpMulIsometry
 
@@ -261,26 +272,45 @@ lemma coeFn_mulLI_mulLI (ν : Measure α) (hf : Measurable f) {g : α → ℝ} (
   · simp [h0]
   · rw [hx2 (sqDensity_ne_zero h0)]
 
-/-- **Multiplication by `f` is onto when `f ≠ 0` a.e.** The preimage of `u` is `u/f`, which
-lands in the weighted space precisely because the weight cancels the division:
-`∫|u/f|² f² dν = ∫|u|² dν`. This is what turns a hedge against `B` into a holding in a price
-with volatility `f`. -/
-theorem exists_mulLI_eq (hf : Measurable f) (hf0 : ∀ᵐ x ∂ν, f x ≠ 0) (u : Lp ℝ 2 ν) :
-    ∃ ψ : Lp ℝ 2 (sqWeight ν f), mulLI ν hf ψ = u := by
+/-- **Range of the multiplication isometry.** Division by `f` realizes
+precisely the targets that vanish on its zero set. No positive lower bound
+on `|f|` is needed. -/
+theorem exists_mulLI_eq_iff (hf : Measurable f) (u : Lp ℝ 2 ν) :
+    (∃ ψ : Lp ℝ 2 (sqWeight ν f), mulLI ν hf ψ = u) ↔
+      ∀ᵐ x ∂ν, f x = 0 → u x = 0 := by
+  constructor
+  · rintro ⟨ψ, rfl⟩
+    filter_upwards [coeFn_mulLI ν hf ψ] with x hx h
+    rw [hx, h, zero_mul]
+  intro hu
   have hcancel : (fun x ↦ f x * ((u : α → ℝ) x / f x)) =ᵐ[ν] ⇑u := by
-    filter_upwards [hf0] with x hx
-    field_simp
+    filter_upwards [hu] with x hx
+    rcases eq_or_ne (f x) 0 with h | h
+    · simp [h, hx h]
+    · field_simp
   have hquot : MemLp (fun x ↦ (u : α → ℝ) x / f x) 2 (sqWeight ν f) := by
     have hmeas : Measurable fun x ↦ (u : α → ℝ) x / f x :=
       (Lp.stronglyMeasurable u).measurable.div hf
     rw [memLp_iff, ← eLpNorm_mul_eq hf hmeas, eLpNorm_congr_ae hcancel]
     exact Lp.eLpNorm_lt_top u
   refine ⟨hquot.toLp _, Lp.ext ?_⟩
-  have hcoe : ∀ᵐ x ∂ν, (hquot.toLp _ : α → ℝ) x = (u : α → ℝ) x / f x :=
-    ae_of_sqWeight_of_ae_ne_zero hf hf0 hquot.coeFn_toLp
-  filter_upwards [coeFn_mulLI ν hf (hquot.toLp _), hcoe, hf0] with x h1 h2 hx
-  rw [h1, h2]
-  field_simp
+  have hcoe : ∀ᵐ x ∂ν, ‖f x‖ₑ ^ 2 ≠ 0 → (hquot.toLp _ : α → ℝ) x = u x / f x :=
+    (ae_withDensity_iff (measurable_sqDensity hf)).1 hquot.coeFn_toLp
+  filter_upwards [coeFn_mulLI ν hf (hquot.toLp _), hcoe, hcancel] with x h1 h2 hx
+  rw [h1, ← show f x * (u x / f x) = u x from hx]
+  rcases eq_or_ne (f x) 0 with h | h
+  · simp [h]
+  · rw [h2 (sqDensity_ne_zero h)]
+
+/-- **Multiplication by `f` is onto when `f ≠ 0` a.e.** The preimage of `u` is `u/f`, which
+lands in the weighted space precisely because the weight cancels the division:
+`∫|u/f|² f² dν = ∫|u|² dν`. This is what turns a hedge against `B` into a holding in a price
+with volatility `f`. -/
+theorem exists_mulLI_eq (hf : Measurable f) (hf0 : ∀ᵐ x ∂ν, f x ≠ 0) (u : Lp ℝ 2 ν) :
+    ∃ ψ : Lp ℝ 2 (sqWeight ν f), mulLI ν hf ψ = u := by
+  refine (exists_mulLI_eq_iff hf u).mpr ?_
+  filter_upwards [hf0] with x hx h
+  exact (hx h).elim
 
 end LpMulIsometry
 end MathFin

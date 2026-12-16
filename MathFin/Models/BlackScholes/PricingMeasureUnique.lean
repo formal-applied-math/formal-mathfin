@@ -15,10 +15,10 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
 # Black–Scholes pricing measures with a square-integrable or bounded density
 
 The Girsanov measure `Q*` of the market price of risk `θ = (m − r)/σ` is a pricing measure of the
-Black–Scholes market (`isPricingMeasure_constGirsanovMeasure`). This file shows it is the only one
-among the measures whose density with respect to `Q*` is square-integrable: such a pricing measure
-agrees with `Q*` on `𝓕_T`, hence prices every `𝓕_T`-measurable payoff, and in particular the
-European call, as `Q*` does, at `S₀ Φ(d₁) − K e^{−rT} Φ(d₂)`.
+Black–Scholes market (`isPricingMeasure_constGirsanovMeasure`). Every pricing measure whose
+density with respect to `Q*` is square-integrable agrees with `Q*` on `𝓕_T`. The measures
+therefore agree on expectations of integrable discounted payoffs measurable at maturity.
+For positive spot, strike, volatility and maturity the call price is `S₀ Φ(d₁) − K e^{−rT} Φ(d₂)`.
 
 ## The argument
 
@@ -47,8 +47,9 @@ discounted geometric Brownian motion of the driver `W*`, whose increment is the 
 * `BlackScholes.price_europeanCall_of_isPricingMeasure_bdd`: a pricing measure `D·μ` with
   `0 ≤ D ≤ C` prices the European call at the Black–Scholes formula.
 
-Not covered: a pricing measure with a density that is neither bounded against `μ` nor
-square-integrable under `Q*`; the Brownian motion is continuous and `σ > 0`, `S₀ > 0`.
+The later module `MathFin.Models.BlackScholes.Completeness` removes the density restrictions
+using the bounded-change test. The Brownian motion has continuous paths, with `σ > 0` and
+`S₀ > 0`.
 
 ## References
 
@@ -165,8 +166,8 @@ of the Black–Scholes market up to `T ≤ H` whose density with respect to the 
 `Q*` of `θ = (m − r)/σ` is a nonnegative `D ∈ L²(Q*)` agrees with `Q*` on `𝓕_T`.
 
 The deflated asset is the discounted geometric Brownian motion of the Brownian driver `W*` of
-`Q*`, so `trim_eq_of_martingale_withDensity` applies. A density that is merely in `L²(μ)`, or
-that is not square-integrable under `Q*`, is not covered. -/
+`Q*`, so `trim_eq_of_martingale_withDensity` applies. The unrestricted conclusion is
+`trim_eq_of_isPricingMeasure` in `MathFin.Models.BlackScholes.Completeness`. -/
 theorem trim_eq_of_isPricingMeasure_withDensity
     (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) (hS₀ : 0 < S_0) (hσ : 0 < σ) {T H : ℝ≥0}
     (hTH : T ≤ H) {Q : Measure Ω} (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q)

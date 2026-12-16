@@ -8,6 +8,7 @@ module
 public import MathFin.Init
 public import BrownianMotion.StochasticIntegral.LocalMartingale
 public import Mathlib.Probability.Process.HittingTime
+import MathFin.Probability.Martingales.ContinuousExit
 
 /-! # Exit times of a continuous process — the localization toolkit
 
@@ -115,19 +116,8 @@ lemma hittingAfter_le_iff_of_isClosed {β : Type*} [TopologicalSpace β] {X : �
     hittingAfter X s n ω ≤ (i : WithTop ℝ≥0) ↔ ∃ t ∈ Set.Icc n i, X t ω ∈ s := by
   refine ⟨fun h ↦ ?_, fun ⟨t, ⟨hnt, hti⟩, ht⟩ ↦
     (hittingAfter_le_of_mem hnt ht).trans (WithTop.coe_le_coe.2 hti)⟩
-  have hex : ∃ j, n ≤ j ∧ X j ω ∈ s := by
-    by_contra hcon
-    rw [hittingAfter_eq_top_iff.2 fun j hj hmem ↦ hcon ⟨j, hj, hmem⟩] at h
-    exact WithTop.coe_ne_top (top_le_iff.mp h)
-  set A := {t : ℝ≥0 | n ≤ t ∧ X t ω ∈ s}
-  have hmem : sInf A ∈ A :=
-    ((isClosed_le continuous_const continuous_id).inter (hs.preimage hX)).csInf_mem hex
-      (OrderBot.bddBelow A)
-  have hval : hittingAfter X s n ω = (sInf A : ℝ≥0) := by
-    rw [hittingAfter_def]
-    exact ite_eq_left hex
-  rw [hval, WithTop.coe_le_coe] at h
-  exact ⟨sInf A, ⟨hmem.1, h⟩, hmem.2⟩
+  have hmem := MeasureTheory.hittingAfter_mem_of_le_of_continuous hX hs h
+  exact ⟨_, ⟨hmem.1, WithTop.untopA_le h⟩, hmem.2⟩
 
 /-- **The hitting event of a closed set, at rational times.** For a continuous path and a nonempty
 closed set `s`, `hittingAfter X s 0 ω ≤ i` iff for every `m` some rational time `q ≤ i` brings the

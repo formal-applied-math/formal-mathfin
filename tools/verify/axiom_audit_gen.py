@@ -54,8 +54,8 @@ GEN_NAMESPACE = "MathFin.AxiomAuditGen"
 STANDARD_AXIOMS = "[propext, Classical.choice, Quot.sound]"
 
 # name -> full #guard_msgs doc-comment body, for results whose axiom set is a
-# strict subset of the standard three (pure-algebra theorems). Populated from
-# build output; the build is the oracle for these strings. The five below are
+# strict subset of the standard three. The messages are read from Lean's
+# build output. The first five are
 # upstream constants cited by library_wrapper entries (build.yml run
 # 36151826318, 2026-09-25).
 EXPECTED_OVERRIDES: dict[str, str] = {
@@ -64,6 +64,9 @@ EXPECTED_OVERRIDES: dict[str, str] = {
     "Pi.add_apply": "info: 'Pi.add_apply' does not depend on any axioms",
     "inferInstance": "info: 'inferInstance' does not depend on any axioms",
     "min_eq_left": "info: 'min_eq_left' depends on axioms: [propext]",
+    "MathFin.ContinuousMarket.sampledFiltration": (
+        "info: 'MathFin.ContinuousMarket.sampledFiltration' depends on axioms: [propext, Quot.sound]"
+    ),
 }
 
 # The upstream constants each `library_wrapper` entry's proof cites, fully
