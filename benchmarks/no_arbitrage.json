@@ -752,17 +752,20 @@
         "formalization_scope": "Full formal proof. noArbitrage_iff_exists_isPricingMeasure_of_finite in MathFin/Pricing/DiscreteMarket.lean: ftap_discrete (separation, MathFin/Pricing/FTAP/FTAPDiscrete.lean) gives NoArbitrage iff an equivalent martingale measure exists; an IsEMM is a pricing measure of toMarket (isPricingMeasure_toMarket_of_isEMM, Martingale.indexComap along the floor), and a pricing measure, equivalent to P only on F_T, agrees there with one equivalent everywhere (Market.IsPricingMeasure.exists_isEquivProbMeasure), which is an IsEMM (isEMM_of_isPricingMeasure_toMarket, Martingale.of_indexComap) and so rules out arbitrage (IsEMM.noArbitrage). SCOPE: one asset, real-valued, in numeraire units. Axioms-clean."
       },
       "code": {
-        "lean": "import MathFin.Pricing.DiscreteMarket\n\nopen MeasureTheory MathFin MathFin.Contracts.DiscreteMarket\n\n/-- On a finite full-support space, no arbitrage iff the discrete market has a pricing measure. -/\ntheorem discrete_market_ftap_finite {Ω : Type*} [Finite Ω] [Nonempty Ω] {mΩ : MeasurableSpace Ω}\n    [MeasurableSingletonClass Ω] {𝓕 : Filtration ℕ mΩ} {P : Measure Ω} [IsFiniteMeasure P]\n    {S : ℕ → Ω → ℝ} {T : ℕ} (hS : StronglyAdapted 𝓕 S) (hP : ∀ ω, 0 < P {ω}) :\n    NoArbitrage 𝓕 P S T ↔ ∃ Q, (toMarket P 𝓕 S T fun n _ ↦ hS n).IsPricingMeasure T Q :=\n  noArbitrage_iff_exists_isPricingMeasure_of_finite hS hP\n"
+        "lean": "import MathFin.Pricing.DiscreteMarket\n\nopen MeasureTheory MathFin MathFin.Contracts.DiscreteMarket\n\n/-- On a finite full-support space, no arbitrage iff the discrete market has a pricing measure. -/\ntheorem discrete_market_ftap_finite {Ω : Type*} [Finite Ω] [Nonempty Ω] {mΩ : MeasurableSpace Ω}\n    [MeasurableSingletonClass Ω] {𝓕 : Filtration ℕ mΩ} {P : Measure Ω} [IsFiniteMeasure P]\n    {S : ℕ → Ω → ℝ} {T : ℕ} (hS : StronglyAdapted 𝓕 S) (hP : ∀ ω, 0 < P {ω}) :\n    NoArbitrage 𝓕 P S T ↔ ∃ Q, (toMarket P 𝓕 (fun _ : Unit ↦ S) T fun _ n _ ↦ hS n).IsPricingMeasure T Q :=\n  noArbitrage_iff_exists_isPricingMeasure_of_finite hS hP\n"
       }
     },
     {
       "id": "mf-market-ftap-finite",
       "name": "The Fundamental Theorem of Asset Pricing for a Market on a Finite Sample Space: No Arbitrage on a Grid iff the Market Traded on the Grid Has a Pricing Measure",
       "domain": "mathematical_finance",
-      "description": "For a one-asset Market on a finite sample space whose finite reference measure charges every state, and a monotone grid of dates t 0 <= ... <= t N, the market has no arbitrage on the grid (Market.NoArbitrage: NoArbitrage of the deflated asset sampled along the grid, for the sampled filtration) if and only if the market traded on the grid (Market.onGrid: the sampled deflated asset, constant between the dates, unit numeraire) has a pricing measure at N (Market.IsPricingMeasure). A pricing measure of the market itself up to a horizon T with t N <= T rules out arbitrage on the grid (Market.IsPricingMeasure.noArbitrage, stated in the module, not in this entry). The equivalence for a general probability space, which needs no finiteness of the space and no full support, is mf-market-ftap.",
+      "description": "For a market with finitely many assets on a finite full-support reference space and a fixed monotone grid, joint no arbitrage is equivalent to the existence of a common pricing measure for the sampled market.",
       "metadata": {
         "reference": "Harrison and Pliska (1981); Foellmer and Schied, Stochastic Finance, sec. 5.2",
         "citations": [
+          {
+            "key": "DalangMortonWillinger1990"
+          },
           {
             "key": "HarrisonPliska1981"
           },
@@ -773,24 +776,27 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Market.noArbitrage_iff_exists_isPricingMeasure_of_finite in MathFin/Pricing/FTAP/MarketFTAP.lean, the finite-state theorem noArbitrage_iff_exists_isPricingMeasure_of_finite of MathFin/Pricing/DiscreteMarket.lean (itself ftap_discrete read through isPricingMeasure_toMarket_iff) applied to the deflated asset sampled along the grid, which is adapted for the sampled filtration (Market.stronglyAdapted_deflated). SCOPE: one asset, real-valued; finite sample space with P charging every state; the pricing measure is a pricing measure of the market traded on the grid (Market.onGrid), not of the continuous-time market itself: the grid FTAP says nothing about dates between the grid points. Axioms-clean."
+        "formalization_scope": "Full formal proof. Normalizing the finite nonzero reference measure preserves null sets. The general grid theorem gives a pricing measure on the information at the last trading date."
       },
       "code": {
-        "lean": "import MathFin.Pricing.FTAP.MarketFTAP\n\nopen MeasureTheory MathFin\nopen scoped NNReal\n\n/-- On a finite full-support space, a one-asset market has no arbitrage on a grid iff the market\ntraded on the grid has a pricing measure. -/\ntheorem market_ftap_finite {Ω : Type*} [Finite Ω] [Nonempty Ω] {mΩ : MeasurableSpace Ω}\n    [MeasurableSingletonClass Ω] (M : Market Unit Ω) [IsFiniteMeasure M.P] {t : ℕ → ℝ≥0}\n    (ht : Monotone t) (N : ℕ) (hP : ∀ ω, 0 < M.P {ω}) :\n    M.NoArbitrage ht N ↔ ∃ Q, (M.onGrid ht N).IsPricingMeasure N Q :=\n  Market.noArbitrage_iff_exists_isPricingMeasure_of_finite ht hP\n"
+        "lean": "import MathFin.Pricing.FTAP.MarketFTAP\n\nopen MeasureTheory MathFin\nopen scoped NNReal\n\n/-- On a finite full-support space, joint no arbitrage for finitely many assets on a grid\nis equivalent to a pricing measure of the sampled market. -/\ntheorem market_ftap_finite {ι Ω : Type*} [Fintype ι] [Finite Ω] [Nonempty Ω] {mΩ : MeasurableSpace Ω}\n    [MeasurableSingletonClass Ω] (M : Market ι Ω) [IsFiniteMeasure M.P] {t : ℕ → ℝ≥0}\n    (ht : Monotone t) (N : ℕ) (hP : ∀ ω, 0 < M.P {ω}) :\n    M.NoArbitrage ht N ↔ ∃ Q, (M.onGrid ht N).IsPricingMeasure N Q :=\n  Market.noArbitrage_iff_exists_isPricingMeasure_of_finite ht hP\n"
       }
     },
     {
       "id": "mf-market-ftap",
-      "name": "The Fundamental Theorem of Asset Pricing for a One-Asset Market on a General Probability Space: No Arbitrage on a Grid iff the Market Traded on the Grid Has a Pricing Measure",
-      "description": "For a one-asset Market on a probability space (no integrability of the deflated price, no finiteness of the space) and a monotone grid of dates t 0 <= ... <= t N, the market has no arbitrage on the grid (Market.NoArbitrage: NoArbitrage of the deflated asset sampled along the grid, for the sampled filtration) if and only if the market traded on the grid (Market.onGrid: the sampled deflated asset, constant between the dates, unit numeraire) has a pricing measure at N (Market.IsPricingMeasure). This is the one-asset Dalang-Morton-Willinger theorem read on the trunk's Market; the case of several assets is not covered, and the pricing measure is one of the market traded on the grid, not of the continuous-time market itself.",
+      "name": "Dalang–Morton–Willinger FTAP for a Market with Finitely Many Assets on a Trading Grid",
+      "description": "On a general probability space, a market with finitely many assets has no joint arbitrage on a fixed finite trading grid exactly when the sampled market has a common pricing measure for all its assets.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Pricing.FTAP.MarketFTAP\n\nopen MeasureTheory MathFin\nopen scoped NNReal\n\n/-- On a probability space, a one-asset market has no arbitrage on a grid iff the market traded on\nthe grid has a pricing measure. -/\ntheorem market_ftap {Ω : Type*} {mΩ : MeasurableSpace Ω} (M : Market Unit Ω)\n    [IsProbabilityMeasure M.P] {t : ℕ → ℝ≥0} (ht : Monotone t) (N : ℕ) :\n    M.NoArbitrage ht N ↔ ∃ Q, (M.onGrid ht N).IsPricingMeasure N Q :=\n  Market.noArbitrage_iff_exists_isPricingMeasure ht\n"
+        "lean": "import MathFin.Pricing.FTAP.MarketFTAP\n\nopen MeasureTheory MathFin\nopen scoped NNReal\n\n/-- On a probability space, joint no arbitrage for finitely many assets on a grid\nis equivalent to a pricing measure of the sampled market. -/\ntheorem market_ftap {ι Ω : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω} (M : Market ι Ω)\n    [IsProbabilityMeasure M.P] {t : ℕ → ℝ≥0} (ht : Monotone t) (N : ℕ) :\n    M.NoArbitrage ht N ↔ ∃ Q, (M.onGrid ht N).IsPricingMeasure N Q :=\n  Market.noArbitrage_iff_exists_isPricingMeasure ht\n"
       },
       "metadata": {
         "chapter": 14,
         "reference": "Dalang-Morton-Willinger (Foellmer and Schied, Stochastic Finance, sec. 5.2); Harrison and Pliska (1981); Delbaen and Schachermayer, The Mathematics of Arbitrage",
         "citations": [
+          {
+            "key": "DalangMortonWillinger1990"
+          },
           {
             "key": "FollmerSchied",
             "locator": "sec. 5.2"
@@ -804,7 +810,7 @@
         ],
         "difficulty": "research",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Market.noArbitrage_iff_exists_isPricingMeasure in MathFin/Pricing/FTAP/MarketFTAP.lean, from noArbitrage_iff_exists_isPricingMeasure of MathFin/Pricing/DiscreteMarket.lean applied to the deflated asset sampled along the grid, which is adapted for the sampled filtration (Market.stronglyAdapted_deflated). The forward direction is noArbitrage_iff_exists_isEMM at F = R (mf-dmw-one-asset) followed by isPricingMeasure_toMarket_of_isEMM; the converse is the pricing measure ruling out arbitrage (IsPricingMeasure.noArbitrage_toMarket). SCOPE: one asset, real-valued; the pricing measure is a pricing measure of the market traded on the grid (Market.onGrid), not of the continuous-time market itself: the grid FTAP says nothing about dates between the grid points; several assets are not covered. Axioms-clean."
+        "formalization_scope": "Full formal proof. Dalang–Morton–Willinger applies to the Euclidean vector of sampled deflated prices without an integrability hypothesis under the reference probability. The pricing measure is equivalent on the terminal information of the sampled market."
       }
     },
     {
@@ -896,6 +902,27 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. (i) If: up to T the market is that of the value frozen at T, equal to D where it is revealed by T and to the quote elsewhere, which is integrable and has the quoted mean over every {t < θ}, so its discounted asset is a martingale (Market.martingale_deflated_revealed, of entry mf-revealed-value-market) and Q, which has the same null events as P among the events known at T by hypothesis, prices that market up to T; the two markets have the same reference measure, the same information and the same deflated asset up to T, and a pricing measure up to T reads nothing else (Market.IsPricingMeasure.congr, Market.isPricingMeasure_revealed_of_integrableOn). Only if: the first three conditions are fields of the definition of a pricing measure; the deflated asset at T is integrable and equals D on {θ ≤ T}; and the event {t < θ} is known at t, so the martingale property gives the deflated asset the same integral over it at t, where it is the quote, and at T, where it is D on {t < θ ≤ T} and the quote on {T < θ} (Market.integrableOn_of_isPricingMeasure_revealed, Market.setIntegral_Ioc_eq_of_isPricingMeasure_revealed, the latter for every pair 0 ≤ s ≤ t ≤ T). In the statement the two conditions on the null events are written with Mathlib's Measure.trim, the restriction of a measure to a sub-σ-algebra. In (i) the dates t are nonnegative, while the time θ is any measurable function: on the part of {θ ≤ 0} nothing is asked of D beyond its integrability. (ii) An event known at t is its part in {θ ≤ t}, where every measurable event is known, together with {t < θ} or with nothing (Market.absolutelyContinuous_trim_revealedSpace_iff); and a measurable event is the union of its parts in the events {θ ≤ n}, each known at the date n (Market.absolutelyContinuous_of_forall_trim_revealedSpace). So the condition on the null events in (i) says that Q and P have the same null events inside {θ ≤ T} and that {T < θ} is null for both or for neither, and a measure that prices the market at every horizon is equivalent to the reference measure on the whole σ-algebra (Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed), which is where the equivalence in (iii) and in (i) of entry mf-revealed-value-market comes from. (iii) The integral of D over {θ ≤ n} is its integral over {θ ≤ 0} plus s₀·Q{0 < θ ≤ n}, bounded in n; with the integral of the negative part this bounds the integrals of the positive part over the events {θ ≤ n}, which exhaust the space, so the positive part is integrable by Mathlib's AECover.integrable_of_integral_bounded_of_nonneg_ae (Market.integrable_of_isPricingMeasure_revealed_of_negPart; for a nonnegative value the negative part vanishes, Market.integrable_of_isPricingMeasure_revealed_of_nonneg); the equivalence is then (i) of entry mf-revealed-value-market (Market.forall_isPricingMeasure_revealed_iff_of_nonneg). (iv) The example is on ℝ × {true, false} under the product of the uniform law on (0, 1] and a fair coin (Mathlib's bernoulliMeasure): the time is θ = 1/|u|, which has an infinite mean, and the value is D = s₀ ± θ by the coin. On {θ ≤ T} the value is within T of the quote, and over each event {t < θ ≤ T}, an event of the first coordinate on which the time is bounded, it has the quoted mean because the coin has mean zero (setIntegral_prod_mul), so the measure is a pricing measure by (i), the conditions on the null events being trivial for the reference measure itself; and |D − s₀| = 1/|u| is not integrable on (0, 1] (intervalIntegrable_inv_iff). What (iv) refutes is that pricing at every horizon makes D integrable. It does not assert that the identity ∫_{t<θ} D dQ = s₀·Q{t < θ} fails: that integral does not exist for the example, and Lean's integral of a non-integrable function is 0, so for s₀ = 0 the formal identity holds. Not covered: whether the pricing measure is unique. Lives in MathFin/Pricing/RevealedMarket.lean and MathFin/Pricing/RevealedMarketNotIntegrable.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-calibrated-semistatic-no-arbitrage",
+      "name": "A calibrated equivalent martingale measure rules out semistatic arbitrage",
+      "domain": "mathematical_finance",
+      "description": "In a two-date market, a calibrated equivalent martingale measure matching the terminal price law rules out arbitrage using a bounded predictable stock holding and a measurable static payoff integrable under the target law.",
+      "code": {
+        "lean": "import MathFin.Pricing.FTAP.Semistatic\n\nopen MeasureTheory MathFin\n\ntheorem calibrated_semistatic_no_arbitrage {Ω : Type*} {m : MeasurableSpace Ω}\n    {𝓕 : Filtration ℕ m} {P Q : Measure Ω} {S : ℕ → Ω → ℝ} {ν : Measure ℝ}\n    (hQ : Q ∈ calibratedMartingaleMeasures 𝓕 P S ν) :\n    NoSemistaticArbitrage 𝓕 P S ν :=\n  noSemistaticArbitrage_of_calibrated hQ\n"
+      },
+      "metadata": {
+        "reference": "Nutz, Wiesel and Zhao (2023), equations (1.2)–(1.3), for the calibration setting",
+        "citations": [
+          {
+            "key": "NutzWieselZhao2023",
+            "locator": "Equations (1.2)–(1.3)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "A bounded predictable holding has integrable mean-zero trading gains under the equivalent martingale measure. A static payoff integrable under the target law has the same expectation under the calibrated measure, so its net gain is integrable and has mean zero. The conclusion is the forward no-arbitrage implication for these strategies."
       }
     }
   ]

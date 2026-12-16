@@ -105,6 +105,7 @@ public import MathFin.Probability.Brownian.BrownianMartingale
 public import MathFin.Probability.Brownian.BrownianDoobMaximal
 -- Bayes change-of-measure engine + Black–Scholes EMM via an explicit Girsanov density
 public import MathFin.Probability.Martingales.CondExpCallJensen
+public import MathFin.Probability.Martingales.Coordinates
 public import MathFin.Probability.Martingales.ChangeOfMeasure
 public import MathFin.Probability.Martingales.DensityConditionalExpectation
 public import MathFin.Probability.Brownian.ExpMartingaleQBrownian
@@ -487,6 +488,8 @@ public import MathFin.Pricing.FTAP.ConditionalFibre
 public import MathFin.Pricing.FTAP.ConditionalOnePeriod
 public import MathFin.Pricing.FTAP.DalangMortonWillinger
 public import MathFin.Pricing.FTAP.MarketFTAP
+public import MathFin.Pricing.FTAP.FiniteMarket
+public import MathFin.Pricing.FTAP.Semistatic
 -- Phase 20: first-principles core derivations
 public import MathFin.Pricing.NoArbitrageDerivations
 -- Phase 1 (convex-duality unification): fundamental superhedging bound — every EMM prices a claim
@@ -501,6 +504,7 @@ public import MathFin.Pricing.DCF.FirmIncomeTax
 public import MathFin.Pricing.DCF.TaxShield
 public import MathFin.Pricing.DCF.TaxedValuation
 public import MathFin.Pricing.DCF.AdjustmentFormulas
+public import MathFin.Pricing.DCF.MarketPricing
 public import MathFin.Pricing.DCF.MartingaleCashFlows
 public import MathFin.Pricing.DCF.ProportionalValue
 public import MathFin.Pricing.DCF.GordonGrowth
@@ -556,6 +560,7 @@ public import MathFin.Models.BlackScholes.MonteCarloVarianceReduction
 -- Phase 45: Variance swap log-payoff and QV-limit form equivalence
 public import MathFin.Models.ModelFree.VarianceSwapEquivalence
 public import MathFin.Models.BlackScholes.Call
+public import MathFin.Models.BlackScholes.CallSpot
 public import MathFin.Models.BlackScholes.Put
 public import MathFin.Models.BlackScholes.PDE
 public import MathFin.Models.BlackScholes.PutGreeks
@@ -1092,6 +1097,7 @@ public import MathFin.Risk.PositionsConvention
 -- separation giving the representing probability measures (risk-side Hahn–Banach)
 public import MathFin.Risk.AcceptanceSet
 public import MathFin.Risk.Superhedging
+public import MathFin.Risk.SuperhedgingOnGrid
 -- Phase 1 (convex-duality unification): worst-case loss — the most conservative coherent risk
 -- measure, concrete instance of the ADEH representation (sup over the entire probability simplex)
 public import MathFin.Risk.WorstCaseRisk

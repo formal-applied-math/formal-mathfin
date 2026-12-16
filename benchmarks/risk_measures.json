@@ -1467,6 +1467,26 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Under π the sum has law δ_c, and c is the common mean n∫x dμ of the sum under every coupling; Jensen's inequality, in the form δ_{mean} ≤cx ν (ConvexOrder.dirac_integral_le), gives the comparison. Lives in MathFin/Risk/CompleteMixability.lean. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-market-grid-superhedging-duality",
+      "name": "Superhedging duality on a one-period market trading grid",
+      "description": "On a two-date grid in a finite-state market with finitely many assets, trivial initial information, full support and joint no arbitrage, the infimum of superhedging capital for a measurable terminal asset payoff is the supremum of its prices under the sampled market's pricing measures. Values are in numéraire units.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Risk.SuperhedgingOnGrid\n\nopen MeasureTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\ntheorem market_grid_superhedging_duality {ι Ω : Type*} [Fintype ι] [Fintype Ω]\n    [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n    (M : Market ι Ω) [IsProbabilityMeasure M.P] {t : ℕ → ℝ≥0} (ht : Monotone t)\n    (h₀ : M.𝓕 (t 0) = ⊥) (hP : ∀ ω, M.P {ω} ≠ 0) (hNA : M.NoArbitrage ht 1)\n    {pr : ι → ℝ} (hpr : ∀ i ω, M.deflated i (t 0) ω = pr i)\n    (c : TerminalClaim ι) (hc : c.maturity = 1) :\n    IsLUB {v | ∃ Q, (M.onGrid ht 1).IsPricingMeasure 1 Q ∧ (M.onGrid ht 1).price Q c = v}\n      (superhedgingPrice ((M.onGrid ht 1).excessReturn 1 pr)\n        fun ω ↦ c.payoff fun i ↦ (M.onGrid ht 1).asset i 1 ω) :=\n  Market.superhedgingPrice_isLUB_price_onGrid M ht h₀ hP hNA hpr c hc\n"
+      },
+      "metadata": {
+        "reference": "Föllmer and Schied, Stochastic Finance, §1.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§1.3"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "The one-period theorem on a fixed two-date grid, with finite state and asset types. The grid FTAP supplies a strictly positive probability vector. Convex mixtures with it approximate every fair vector, and strict positivity gives equivalent pricing measures on the sampled market. The dual quantity is a supremum."
+      }
     }
   ]
 }

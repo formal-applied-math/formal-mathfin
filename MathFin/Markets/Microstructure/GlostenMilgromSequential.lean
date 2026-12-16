@@ -352,8 +352,8 @@ theorem gmQuote_isPricingMeasure {θ p : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (h
     (∀ n, gmQuote θ p VL VH n =ᵐ[gmSeqMeasure θ p]
         (gmSeqMeasure θ p)[payoff gmSeqHigh VL VH | gmFiltration n]) ∧
       (Contracts.DiscreteMarket.toMarket (gmSeqMeasure θ p) gmFiltration
-        (fun n ↦ (gmSeqMeasure θ p)[payoff gmSeqHigh VL VH | gmFiltration n]) T
-        fun _ _ ↦ stronglyMeasurable_condExp).IsPricingMeasure T (gmSeqMeasure θ p) :=
+        (fun (_ : Unit) n ↦ (gmSeqMeasure θ p)[payoff gmSeqHigh VL VH | gmFiltration n]) T
+        fun _ _ _ ↦ stronglyMeasurable_condExp).IsPricingMeasure T (gmSeqMeasure θ p) :=
   ⟨fun n ↦ (gmQuote_ae_eq_condExp hθ0 hθ1 hp0 hp1 VL VH n).symm,
     isPricingMeasure_toMarket_condExp _ gmFiltration _ T⟩
 

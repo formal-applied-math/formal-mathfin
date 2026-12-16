@@ -297,8 +297,8 @@ theorem isEMM_chainPrediction [IsProbabilityMeasure P] (h : IsMackRow P 𝓕 C f
 model, `P` is a pricing measure, up to the ultimate date `N`, of the discrete market with unit
 numéraire whose asset is the prediction of the ultimate. -/
 theorem isPricingMeasure_toMarket [IsProbabilityMeasure P] (h : IsMackRow P 𝓕 C f) (N : ℕ) :
-    (Contracts.DiscreteMarket.toMarket P 𝓕 (fun m ω ↦ chainPrediction f (C · ω) N m) N
-      fun m _ ↦ (h.adapted m).const_mul _).IsPricingMeasure N P :=
+    (Contracts.DiscreteMarket.toMarket P 𝓕 (fun (_ : Unit) m ω ↦ chainPrediction f (C · ω) N m) N
+      fun _ m _ ↦ (h.adapted m).const_mul _).IsPricingMeasure N P :=
   Contracts.DiscreteMarket.isPricingMeasure_toMarket_of_isEMM (h.isEMM_chainPrediction N)
 
 /-- **The claims development result has conditional mean zero** (Merz–Wüthrich): under Mack's
