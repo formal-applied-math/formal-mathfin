@@ -131,6 +131,22 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-15 — corpus 1149, modules 1313 — calibrated semistatic trading
+
+The stock leg reuses the traded-gains theorem. The terminal law prices the
+static leg by the pushforward integral. The research note gives a bounded
+countable example whose unique equivalent calibrated martingale measure
+has infinite relative entropy. A read-only mathematical review confirmed
+the row transition probabilities, calibration constraints and entropy sum.
+
+### Ranked backlog
+
+1. Use the existing martingale transform and pricing measure notion.
+   [done: Semistatic.lean]
+2. Test the forward implication in the corpus and record the entropy obstruction.
+   [done: mf-calibrated-semistatic-no-arbitrage and semistatic-entropy-obstruction.md]
+3. Characterize finite-entropy feasibility by a trading criterion. [#330]
+
 ## 2026-12-14 — corpus 1148, modules 1312 — American put hypertranscendence integration
 
 Three read-only reviewers traced Robert Martin's proof to the existing Brownian stopping

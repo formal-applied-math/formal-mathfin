@@ -10,7 +10,8 @@ terminal law.
 For each integer $n \ge 1$, take disjoint intervals
 $I_n=[2^{-n},3\cdot 2^{-(n+1)}]$. Let $Y$ take values at the two endpoints of
 $I_n$, and let $X$ take the two interior points at one-quarter and three-quarters
-of its length. The reference law $P$ gives block $n$ mass $2^{-n}$ and its
+of its length. The trading information is $\mathcal F_0=\sigma(X)$ and
+$\mathcal F_1=\sigma(X,Y)$. The reference law $P$ gives block $n$ mass $2^{-n}$ and its
 two initial points equal conditional mass. At each initial point it sends
 $Y$ to the farther endpoint with probability $\epsilon_n=e^{-2^n}$ and to the
 nearer endpoint with probability $1-\epsilon_n$. Set $\nu=P_Y$.
@@ -40,5 +41,5 @@ for an entropy-sensitive condition even when the vanilla option prices under
 the reference law already agree with the calibration target.
 
 The Lean result `MathFin.noSemistaticArbitrage_of_calibrated` formalizes the
-zero-gain implication used here. The countable construction and entropy
+no-arbitrage implication used here. The countable construction and entropy
 calculation above are a mathematical proof in prose.

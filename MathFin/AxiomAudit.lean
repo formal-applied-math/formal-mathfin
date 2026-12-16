@@ -4892,6 +4892,16 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 
 /-! ### Finite-horizon DCF FTAP and deflated transversality -/
 
+/-- info: 'MathFin.calibratedMartingaleMeasures' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.calibratedMartingaleMeasures
+
+/-- info: 'MathFin.SemistaticStrategy.Admissible' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.SemistaticStrategy.Admissible
+
 /-- info: 'MathFin.noSemistaticArbitrage_of_calibrated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.noSemistaticArbitrage_of_calibrated
