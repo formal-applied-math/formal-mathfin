@@ -47,9 +47,8 @@ open Real ProbabilityTheory
 /-- **The put's second strike-derivative formula**: the K-derivative of
 `∂_K bsPutFormula = e^{-rτ} · Φ(−d₂)` (from `Models.BlackScholes.StrikeGreeks`) is
 `e^{-rτ} · ϕ(d₂) / (K σ √τ)`,
-the call's value (`hasDerivAt_deriv_bsCallFormula_K`). The second derivative of the put price itself
-is
-`hasDerivAt_deriv_bsPutFormula_K`. -/
+the same as for the call formula (`hasDerivAt_deriv_bsCallFormula_K`). The second derivative
+of the put formula is `hasDerivAt_deriv_bsPutFormula_K`. -/
 private lemma hasDerivAt_bsPutFormula_KK {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :
     HasDerivAt (fun k ↦ Real.exp (-(r * τ)) * Phi (-bsd2 S k r σ τ))
@@ -74,7 +73,7 @@ private lemma hasDerivAt_bsPutFormula_KK {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < 
   field_simp
 
 /-- **Second strike-derivative of the put**: `∂²P/∂K² = e^{-rτ} · ϕ(d₂) / (K σ √τ)`, for the
-price itself: `∂_K bsPutFormula = e^{-rτ} Φ(−d₂)` on all of `K > 0` (`hasDerivAt_bsPutFormula_K`),
+formula: `∂_K bsPutFormula = e^{-rτ} Φ(−d₂)` on all of `K > 0` (`hasDerivAt_bsPutFormula_K`),
 and its
 derivative is the formula of `hasDerivAt_bsPutFormula_KK`. -/
 theorem hasDerivAt_deriv_bsPutFormula_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)

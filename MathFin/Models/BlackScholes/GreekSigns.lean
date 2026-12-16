@@ -13,7 +13,8 @@ public import MathFin.Models.BlackScholes.PayoffFlow
 /-!
 # Black-Scholes Greek sign constraints
 
-The signs of the Black–Scholes Greeks, as signs of `deriv` of the price itself. Two sources:
+The signs of the Black–Scholes formula derivatives. The payoff proves several weak bounds,
+and the closed form gives the remaining signs.
 
 * **The payoff.** The price is the discounted expectation of the payoff over the terminal flow
   (`PayoffFlow.lean`), so a monotone or convex payoff gives a monotone or convex price in the
@@ -24,8 +25,7 @@ The signs of the Black–Scholes Greeks, as signs of `deriv` of the price itself
 * **The formula.** Rho and theta are derivatives in the rate and the maturity, which move the
   flow and the discount together; their signs are read off the closed forms
   (`hasDerivAt_bsCallFormula_r`, `hasDerivAt_bsCallFormula_tau`), as is the *strict* positivity of
-  gamma and the
-  bound `δ ≤ 1`, which the payoff does not see.
+  gamma and the bound `δ ≤ 1`, which the payoff does not see.
 
 | Greek | Sign for call | Source |
 |---|---|---|

@@ -204,9 +204,10 @@ theorem tendsto_bsSmile_zero_iff_blackForm (p : Params) (hw : ∀ k : ℝ, 0 < v
     Tendsto (bsSmile p) atTop (𝓝 0) ↔
       Tendsto (fun k ↦ blackForm k (variance p k)) atTop (𝓝 0) := by
   have hexp (k : ℝ) : bsSmile p (Real.exp k) = blackForm k (variance p k) := by
-    rw [bsSmile, ← blackCall_eq_bsCallFormula p _ (Real.exp_pos k) (by rw [Real.log_exp]; exact hw
-      k),
-      blackCall, Real.log_exp]
+    have hvar : 0 < variance p (Real.log (Real.exp k)) := by
+      rw [Real.log_exp]
+      exact hw k
+    rw [bsSmile, ← blackCall_eq_bsCallFormula p _ (Real.exp_pos k) hvar, blackCall, Real.log_exp]
   refine ⟨fun h ↦ by simpa only [Function.comp_def, hexp] using h.comp Real.tendsto_exp_atTop,
     fun h ↦ (h.comp Real.tendsto_log_atTop).congr' ?_⟩
   filter_upwards [eventually_gt_atTop 0] with K hK

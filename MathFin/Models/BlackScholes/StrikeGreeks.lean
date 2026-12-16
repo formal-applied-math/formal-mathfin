@@ -35,9 +35,8 @@ The clean closed forms come from the magic identity
 * `hasDerivAt_bsPutFormula_K`: `∂_K bsPutFormula = e^{-rτ} · Φ(-d₂)`.
 * `hasDerivAt_bsCashDigital_K`: the strike derivative of the cash-or-nothing digital
   `bsCashDigital = e^{-rτ} · Φ(d₂)` is `−e^{-rτ} · ϕ(d₂) / (K σ √τ)`.
-* `hasDerivAt_deriv_bsCallFormula_K`: `∂²_K bsCallFormula = e^{-rτ} · ϕ(d₂) / (K σ √τ)`, for the
-price itself: the
-  first strike derivative is minus the digital.
+* `hasDerivAt_deriv_bsCallFormula_K`: the formula’s second strike derivative is
+  `e^{-rτ} · ϕ(d₂) / (K σ √τ)`. The first strike derivative is minus the digital.
 
 ## References
 
@@ -201,7 +200,7 @@ lemma hasDerivAt_bsCashDigital_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     (Real.exp (-(r * τ)))).congr_deriv (by ring)
 
 /-- **Second strike-derivative of the call**: `∂²C/∂K² = e^{-rτ} · ϕ(d₂) / (K σ √τ)`, for the
-price itself: `∂_K bsCallFormula` is minus the digital on all of `K > 0`
+formula: `∂_K bsCallFormula` is minus the digital on all of `K > 0`
 (`hasDerivAt_bsCallFormula_K`), and the
 digital's strike derivative is `hasDerivAt_bsCashDigital_K`. -/
 theorem hasDerivAt_deriv_bsCallFormula_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
