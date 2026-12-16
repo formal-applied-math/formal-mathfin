@@ -91,8 +91,8 @@ noncomputable def gramP : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ ∫ ω, φ i ω * φ j ω ∂P
 
 /-- The population least-squares coefficients, solving the normal equations
-`gramP *ᵥ β = crossP`. When the Gram matrix is singular the value is junk: `(gramP)⁻¹`
-is then `0`, which solves nothing. The theorems carry `IsUnit` of the determinant. -/
+`gramP *ᵥ β = crossP`. The inverse defaults to zero for a singular Gram matrix. The normal-equation
+and projection theorems assume a unit determinant. -/
 noncomputable def coefficientsP : Fin d → ℝ := (gramP P φ)⁻¹ *ᵥ crossP P φ u
 
 /-- The empirical Gram matrix of the first `n` sampled paths. -/
@@ -144,11 +144,7 @@ theorem gramEmp_crossEmp_tendsto_ae
       (∀ i : Fin d, Tendsto (fun n ↦ crossEmp φ u Z n ω' i) atTop (𝓝 (crossP P φ u i))) := by
   have hprod : ∀ f g : Ω → ℝ, MemLp f 2 P → MemLp g 2 P →
       Integrable (fun ω ↦ f ω * g ω) P := by
-    intro f g hf hg
-    refine (L2.integrable_inner (𝕜 := ℝ) (hf.toLp f) (hg.toLp g)).congr ?_
-    filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with ω h1 h2
-    simp only [h1, h2, RCLike.inner_apply, starRingEnd_apply, star_trivial]
-    exact mul_comm (g ω) (f ω)
+    exact fun _ _ hf hg ↦ memLp_one_iff_integrable.mp (hf.fun_mul hg)
   simp only [gramP, crossP, Matrix.of_apply]
   have hg : ∀ᵐ ω' ∂μ, ∀ p : Fin d × Fin d,
       Tendsto (fun n ↦ gramEmp φ Z n ω' p.1 p.2)
@@ -292,25 +288,11 @@ theorem fitted_coefficientsP_eq_starProjection (hφ : ∀ i, MemLp (φ i) 2 P)
     rw [← hc, inner_sum]
     refine Finset.sum_eq_zero fun j _ ↦ ?_
     rw [inner_smul_right_eq_smul, smul_eq_mul, horth j, mul_zero]
-  have hinnerSP : ∀ v ∈ basisSubmodule P φ hφ,
-      inner ℝ ((basisSubmodule P φ hφ).starProjection (hu.toLp u) - W) v = 0 := by
-    intro v hv
-    have h1 : inner ℝ (hu.toLp u - (basisSubmodule P φ hφ).starProjection (hu.toLp u)) v = 0 :=
-      Submodule.starProjection_inner_eq_zero (hu.toLp u) v hv
-    have key : (hu.toLp u - W) - (hu.toLp u -
-        (basisSubmodule P φ hφ).starProjection (hu.toLp u)) =
-        (basisSubmodule P φ hφ).starProjection (hu.toLp u) - W := by abel
-    rw [← key, inner_sub_left, hinnerV v hv, h1, sub_zero]
-  have hzero : (basisSubmodule P φ hφ).starProjection (hu.toLp u) = W := by
-    have hsp : (basisSubmodule P φ hφ).starProjection (hu.toLp u) ∈
-        basisSubmodule P φ hφ := (basisSubmodule P φ hφ).starProjection_apply_mem _
-    have hysub : (basisSubmodule P φ hφ).starProjection (hu.toLp u) - W ∈
-        basisSubmodule P φ hφ :=
-      Submodule.sub_mem _ hsp
-        (Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (hmem j))
-    have hself := hinnerSP _ hysub
-    rw [inner_self_eq_zero, sub_eq_zero] at hself
-    exact hself
+  have hWmem : W ∈ basisSubmodule P φ hφ := by
+    rw [hW]
+    exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (hmem j)
+  have hzero : (basisSubmodule P φ hφ).starProjection (hu.toLp u) = W :=
+    (basisSubmodule P φ hφ).eq_starProjection_of_mem_of_inner_eq_zero hWmem hinnerV
   have hpts2 : ∀ᵐ ω ∂P, ∀ j : Fin d,
       ⇑((coefficientsP P φ u) j • ((hφ j).toLp (φ j))) ω =
         (coefficientsP P φ u) j * φ j ω := by
