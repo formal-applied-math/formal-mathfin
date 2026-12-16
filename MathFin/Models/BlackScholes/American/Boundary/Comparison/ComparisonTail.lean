@@ -153,8 +153,9 @@ noncomputable def straightDifference (p : ℝ → ℝ → ℝ) (k h c d : ℝ) :
   normalizedDifference p (profile (k - h - 1 - c) k)
     (profile (k - h - 1 + 2 - c) h) c d
 
-theorem straightDifference_tail_estimate {k h c d : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
-    (hp : ContinuousBoundaryPutSolution k h p b) (hc : 0 < c) (hd : d ≤ 0) :
+theorem straightDifference_tail_estimate_of_price_bounds {k h c d : ℝ} {p : ℝ → ℝ → ℝ}
+    (hk : 0 < k) (hh : 0 ≤ h) (hc : 0 < c) (hd : d ≤ 0)
+    (hp0 : ∀ x t, 0 ≤ t → 0 ≤ p x t) (hp1 : ∀ x t, 0 ≤ t → p x t ≤ 1) :
     ∃ C lam δ : ℝ, 0 < C ∧ 0 < lam ∧ 0 < δ ∧
       ∀ x, 0 ≤ x → ∀ t, 0 ≤ t →
         |straightDifference p k h c d x t + 1| ≤
@@ -162,24 +163,26 @@ theorem straightDifference_tail_estimate {k h c d : ℝ} {p : ℝ → ℝ → �
   let lam := positiveRoot (k - h - 1 - c) k
   let μ := growthRate (k - h - 1 + 2 - c) h
   let A := leadingWeight (k - h - 1 - c) k
-  have hlam : 0 < lam := (roots_signs (β := k - h - 1 - c) hp.rate_pos).1
-  have hA : 0 < A := leadingWeight_pos hp.rate_pos
-  have hgap : μ + 1 < lam := positive_root_gap rfl hp.rate_pos hc
-    (growthRate_nonneg hp.dividend_nonneg) (growthRate_equation hp.dividend_nonneg)
+  have hlam : 0 < lam := (roots_signs (β := k - h - 1 - c) hk).1
+  have hA : 0 < A := leadingWeight_pos hk
+  have hgap : μ + 1 < lam := positive_root_gap rfl hk hc
+    (growthRate_nonneg hh) (growthRate_equation hh)
   refine ⟨A⁻¹, lam, lam - μ - 1, inv_pos.mpr hA, hlam, by linarith, ?_⟩
   intro x hx t ht
-  exact normalizedDifference_exp_bound hA hlam hgap (profile_exp_lower hp.rate_pos)
-    (fun z => (profile_data hp.dividend_nonneg).pos z |>.le)
-    (fun _ hz => profile_exp_upper hp.dividend_nonneg hz) hc.le hd hx ht
-    ((putPayoff_nonneg x).trans (hp.dominates x t ht)) (hp.bounded x t ht)
+  exact normalizedDifference_exp_bound hA hlam hgap (profile_exp_lower hk)
+    (fun z => (profile_data hh).pos z |>.le)
+    (fun _ hz => profile_exp_upper hh hz) hc.le hd hx ht
+    (hp0 x t ht) (hp1 x t ht)
 
 /-- Uniform-in-time version of (17), expressed without an interchange of limits. -/
-theorem straightDifference_uniform_tail {k h c d : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
-    (hp : ContinuousBoundaryPutSolution k h p b) (hc : 0 < c) (hd : d ≤ 0)
+theorem straightDifference_uniform_tail_of_price_bounds {k h c d : ℝ} {p : ℝ → ℝ → ℝ}
+    (hk : 0 < k) (hh : 0 ≤ h) (hc : 0 < c) (hd : d ≤ 0)
+    (hp0 : ∀ x t, 0 ≤ t → 0 ≤ p x t) (hp1 : ∀ x t, 0 ≤ t → p x t ≤ 1)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ X : ℝ, 0 < X ∧ ∀ x, X ≤ x → ∀ t, 0 ≤ t →
       |straightDifference p k h c d x t + 1| < ε := by
-  obtain ⟨C, lam, δ, _, hlam, hδ, hbound⟩ := straightDifference_tail_estimate hp hc hd
+  obtain ⟨C, lam, δ, _, hlam, hδ, hbound⟩ :=
+    straightDifference_tail_estimate_of_price_bounds hk hh hc hd hp0 hp1
   have hL : Tendsto (fun x : ℝ => Real.exp (-lam * x)) atTop (nhds 0) := by
     simpa only [Function.comp_def, neg_mul, id_eq] using
       Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hlam)
@@ -196,14 +199,43 @@ theorem straightDifference_uniform_tail {k h c d : ℝ} {p : ℝ → ℝ → ℝ
 
 /-- A single positive right endpoint works for every nonnegative time, even
 before any epsilon shift is applied. -/
-theorem straightDifference_right_negative {k h c d : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
-    (hp : ContinuousBoundaryPutSolution k h p b) (hc : 0 < c) (hd : d ≤ 0) :
+theorem straightDifference_right_negative_of_price_bounds {k h c d : ℝ} {p : ℝ → ℝ → ℝ}
+    (hk : 0 < k) (hh : 0 ≤ h) (hc : 0 < c) (hd : d ≤ 0)
+    (hp0 : ∀ x t, 0 ≤ t → 0 ≤ p x t) (hp1 : ∀ x t, 0 ≤ t → p x t ≤ 1) :
     ∃ X : ℝ, 0 < X ∧ ∀ x, X ≤ x → ∀ t, 0 ≤ t → straightDifference p k h c d x t < 0 := by
   obtain ⟨X, hX, htail⟩ :=
-      straightDifference_uniform_tail hp hc hd (show (0 : ℝ) < 1 / 2 by norm_num)
+    straightDifference_uniform_tail_of_price_bounds hk hh hc hd hp0 hp1
+      (show (0 : ℝ) < 1 / 2 by norm_num)
   refine ⟨X, hX, ?_⟩
   intro x hx t ht
   have hb := (abs_lt.mp (htail x hx t ht)).2
   linarith
+
+
+/-- The exponential tail estimate for the classical put contract. -/
+theorem straightDifference_tail_estimate {k h c d : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
+    (hp : ContinuousBoundaryPutSolution k h p b) (hc : 0 < c) (hd : d ≤ 0) :
+    ∃ C lam δ : ℝ, 0 < C ∧ 0 < lam ∧ 0 < δ ∧
+      ∀ x, 0 ≤ x → ∀ t, 0 ≤ t →
+        |straightDifference p k h c d x t + 1| ≤
+          C * (Real.exp (-lam * x) + Real.exp (-δ * x)) :=
+  straightDifference_tail_estimate_of_price_bounds hp.rate_pos hp.dividend_nonneg hc hd
+    (fun x t ht ↦ (putPayoff_nonneg x).trans (hp.dominates x t ht)) hp.bounded
+
+/-- Uniform convergence of the normalized difference on the classical put's right tail. -/
+theorem straightDifference_uniform_tail {k h c d : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
+    (hp : ContinuousBoundaryPutSolution k h p b) (hc : 0 < c) (hd : d ≤ 0)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ X : ℝ, 0 < X ∧ ∀ x, X ≤ x → ∀ t, 0 ≤ t →
+      |straightDifference p k h c d x t + 1| < ε :=
+  straightDifference_uniform_tail_of_price_bounds hp.rate_pos hp.dividend_nonneg hc hd
+    (fun x t ht ↦ (putPayoff_nonneg x).trans (hp.dominates x t ht)) hp.bounded hε
+
+/-- One right endpoint gives negative normalized differences for all nonnegative times. -/
+theorem straightDifference_right_negative {k h c d : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
+    (hp : ContinuousBoundaryPutSolution k h p b) (hc : 0 < c) (hd : d ≤ 0) :
+    ∃ X : ℝ, 0 < X ∧ ∀ x, X ≤ x → ∀ t, 0 ≤ t → straightDifference p k h c d x t < 0 :=
+  straightDifference_right_negative_of_price_bounds hp.rate_pos hp.dividend_nonneg hc hd
+    (fun x t ht ↦ (putPayoff_nonneg x).trans (hp.dominates x t ht)) hp.bounded
 
 end MathFin.BlackScholes.AmericanPut.Boundary.Comparison
