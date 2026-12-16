@@ -6253,8 +6253,8 @@ hypothesis the statement carries).
 The statement is one decision date: the backward coupling of sample errors across dates,
 regression on in-the-money paths only, the joint limit in the basis size, stopping-time or
 payoff convergence and a concrete Markov-state instance are not proved and stay open under
-the `thm:longstaff-schwartz` frontier node. Corpus counts: 1125 to 1126 results; `full`
-1080 to 1081.
+the `thm:longstaff-schwartz` frontier node. The entry adds one result and one `full` result
+to the corpus.
 
 ## History
 

@@ -40,6 +40,8 @@ remain open under the frontier node `thm:longstaff-schwartz`.
 * `LongstaffSchwartz.gramEmp`, `LongstaffSchwartz.crossEmp`: their sample-mean estimators.
 * `LongstaffSchwartz.coefficientsEmp`: the empirical least-squares coefficients.
 * `LongstaffSchwartz.fitted`: the linear combination of the basis with given coefficients.
+* `LongstaffSchwartz.basisSubmodule`: the span of the basis functions in `Lp ℝ 2 P`, with the
+  lemma `basisSubmodule_hasOrthogonalProjection` discharging its projection-instance binder.
 
 ## Main results
 
@@ -232,6 +234,15 @@ variable (P φ)
 /-- The regression space spanned by the basis functions in `Lp ℝ 2 P`. -/
 noncomputable def basisSubmodule (hφ : ∀ i, MemLp (φ i) 2 P) : Submodule ℝ (Lp ℝ 2 P) :=
   Submodule.span ℝ (Set.range fun i : Fin d ↦ (hφ i).toLp (φ i))
+
+/-- The span of a finite basis admits the orthogonal projection, so the
+`HasOrthogonalProjection` binder of the bridge theorems is discharged from `hφ` alone:
+the span is finite dimensional (`span_of_finite`), hence complete. -/
+theorem basisSubmodule_hasOrthogonalProjection (hφ : ∀ i, MemLp (φ i) 2 P) :
+    (basisSubmodule P φ hφ).HasOrthogonalProjection := by
+  have hfin : FiniteDimensional ℝ (basisSubmodule P φ hφ) :=
+    FiniteDimensional.span_of_finite ℝ (Set.finite_range fun i : Fin d ↦ (hφ i).toLp (φ i))
+  exact Submodule.HasOrthogonalProjection.ofCompleteSpace _
 
 variable {P φ}
 
