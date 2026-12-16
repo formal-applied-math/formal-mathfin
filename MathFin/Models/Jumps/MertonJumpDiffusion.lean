@@ -157,13 +157,13 @@ noncomputable def mertonCallPrice (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) : ℝ
 noncomputable def mertonPutPrice (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) : ℝ :=
   ∫ n, mertonPutTerm S_0 K r σ T k δ Λ n ∂(poissonMeasure Λ)
 
-/-- Each conditional value *is* the Black–Scholes price function `bsV` at the
+/-- Each conditional value *is* the Black–Scholes price function `bsCallFormula` at the
 jump-adjusted spot and volatility: the Merton mixture averages genuine BS
 prices. The bridge consumed by `MertonDominance` and `MertonClassicDisplay`. -/
-theorem mertonCallTerm_eq_bsV (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) (n : ℕ) :
+theorem mertonCallTerm_eq_bsCallFormula (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) (n : ℕ) :
     mertonCallTerm S_0 K r σ T k δ Λ n
-      = bsV K r (mertonVol σ δ T n) (mertonSpot S_0 k Λ n) T := by
-  unfold mertonCallTerm bsV
+      = bsCallFormula K r (mertonVol σ δ T n) (mertonSpot S_0 k Λ n) T := by
+  unfold mertonCallTerm bsCallFormula
   simp only [neg_mul]
 
 /-! ### Each term is an honest discounted expected payoff -/
@@ -327,7 +327,8 @@ theorem integral_mertonSpot (S_0 k : ℝ) (Λ : ℝ≥0) :
     Real.exp_zero, mul_one]
 
 /-- **Term-wise put–call parity** for the conditional values, in price form (the put as a
-function of the call, as `bsP_eq_bsV`): pure `Φ(x) + Φ(−x) = 1` algebra, no hypotheses. -/
+function of the call, as `bsPutFormula_eq_bsCallFormula`): pure `Φ(x) + Φ(−x) = 1` algebra, no
+hypotheses. -/
 @[pricing =]
 theorem mertonTerm_parity (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) (n : ℕ) :
     mertonPutTerm S_0 K r σ T k δ Λ n

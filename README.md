@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1155 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1106 are proved in
+The [corpus](docs/glossary.md#corpus) records 1156 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1107 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 30 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -49,8 +49,11 @@ the Lean statements of selected results below and describes the scope of each.
   SDE's Picard map.
 - **No arbitrage.** The fundamental theorems of asset pricing on a finite space, and for one real
   asset on any probability space (Dalang–Morton–Willinger).
-- **Black–Scholes.** The PDE from Feynman–Kac, the delta hedge, and the call value as the value of
-  a contract.
+- **Black–Scholes.** The PDE from Feynman–Kac and a canonical call value. With positive spot,
+  strike, volatility and maturity, this is the market price under pricing measures with a
+  square-integrable density relative to the Girsanov measure. Among holdings square-integrable
+  for the discounted stock’s bracket measure, it equals the terminal superreplication cost and
+  funds the terminal delta hedge.
 - **Contracts.** The compiler turns piecewise-linear expressions in one terminal price into a
   bond, a forward and calls. Their path values agree whenever the terminal price is nonnegative.
   Under a pricing measure with a deterministic numéraire, the prices of those instruments give

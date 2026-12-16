@@ -16,7 +16,7 @@ public import MathFin.Probability.Gaussian.NormalTail
 
 In the risk-neutral Black–Scholes model `S_t = S₀·exp((r − σ²/2)t + σ B_t)` the call is
 replicated by the delta hedge (the self-financing equation is `europeanCall_selfFinancing`; no
-strategy structure is defined). With `C(t, S) = bsV K r σ S (T − t)` the call price
+strategy structure is defined). With `C(t, S) = bsCallFormula K r σ S (T − t)` the call price
 at time `t`, the discounted price `e^{−rt} C(t, S_t)` is the initial price plus the gains of
 holding `Δ(s, S_s) = Φ(d₁(S_s, T − s))` shares:
 
@@ -38,7 +38,8 @@ composed with a smooth cap of time `timeCap`, equal to the identity up to `T'` a
 everywhere, and the identity is read at `t ≤ T'`.
 
 At maturity the hedge pays the call: along any path continuous at `T`, `C(t, S_t) → (S_T − K)⁺`
-as `t → T⁻` (`tendsto_bsV_gbm_payoff`, the analytic core in `tendsto_bsV_payoff`).
+as `t → T⁻` (`tendsto_bsCallFormula_gbm_payoff`, the analytic core in
+`tendsto_bsCallFormula_payoff`).
 
 Not proved here: the identity up to `t = T` itself (the hedge's gain integral is stated only on
 `[0, T']` for `T' < T`; the two theorems together say the discounted value converges to the
@@ -55,8 +56,9 @@ integral `∫ Δ σ S̃ dB` equals `∫ Δ d S̃` as an integral against the sem
 
 * `bs_delta_hedge_replication`: `e^{−rt} C(t, S_t) = C(0, S₀) + ∫₀ᵗ Δ σ e^{−rs}S_s dB_s`,
   almost surely, for all `t ≤ T' < T`.
-* `tendsto_bsV_payoff`: `bsV K r σ S τ → (S* − K)⁺` as `S → S* > 0`, `τ → 0⁺`.
-* `tendsto_bsV_gbm_payoff`: the call value along a continuous path converges to the payoff at `T`.
+* `tendsto_bsCallFormula_payoff`: `bsCallFormula K r σ S τ → (S* − K)⁺` as `S → S* > 0`, `τ → 0⁺`.
+* `tendsto_bsCallFormula_gbm_payoff`: the call value along a continuous path converges to the payoff
+at `T`.
 
 ## References
 
@@ -272,7 +274,8 @@ of the delta hedge:
 
   `e^{−rt} · C(t, S_t) = C(0, S₀) + ∫₀ᵗ Δ(s, S_s) · σ e^{−rs} S_s dB_s`,
 
-with `C(t, S) = bsV K r σ S (T − t)`, `Δ(s, S) = Φ(d₁(S, T − s))`, and the integral the Itô
+with `C(t, S) = bsCallFormula K r σ S (T − t)`, `Δ(s, S) = Φ(d₁(S, T − s))`, and the integral the
+Itô
 integral `predItoIntegral` of the predictable integrand `deltaHedgeIntegrand`. The integrand is
 the delta times the diffusion coefficient `σ e^{−rs} S_s` of the discounted stock, so the
 right side is the initial price plus the gains from holding `Δ(s, S_s)` shares of the stock.
@@ -283,8 +286,8 @@ theorem bs_delta_hedge_replication {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ :
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {K r σ S₀ T : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hS₀ : 0 < S₀) (T' : ℝ≥0) (hT' : (T' : ℝ) < T) :
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T',
-      Real.exp (-(r * t)) * bsV K r σ (gbmValue S₀ r σ t (B t ω)) (T - t) =
-        bsV K r σ S₀ T + predItoIntegral (μ := μ) T' hBmeas
+      Real.exp (-(r * t)) * bsCallFormula K r σ (gbmValue S₀ r σ t (B t ω)) (T - t) =
+        bsCallFormula K r σ S₀ T + predItoIntegral (μ := μ) T' hBmeas
           (deltaHedgeIntegrand_isStronglyPredictable hBmeas hBcont K r σ S₀ T) t ω := by
   set ψ := timeCap (T' : ℝ) T with hψdef
   have hψ : ContDiff ℝ 1 ψ := contDiff_timeCap 1
@@ -362,10 +365,10 @@ theorem bs_delta_hedge_replication {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ :
   filter_upwards [hIto, hX, hcongr] with ω h1 hXω hc t ht
   have htT : (t : ℝ) ≤ T' := NNReal.coe_le_coe.2 ht.2
   have e2 : f (t : ℝ) (Xp t ω) =
-      Real.exp (-(r * t)) * bsV K r σ (gbmValue S₀ r σ t (B t ω)) (T - t) := by
+      Real.exp (-(r * t)) * bsCallFormula K r σ (gbmValue S₀ r σ t (B t ω)) (T - t) := by
     rw [hXs ω hXω t ht]
     simp only [hf, discountedCallBrownian, hψid _ htT]
-  have e3 : f 0 0 = bsV K r σ S₀ T := by
+  have e3 : f 0 0 = bsCallFormula K r σ S₀ T := by
     simp [hf, discountedCallBrownian, hψid 0 (NNReal.coe_nonneg T'), gbmValue]
   have key := h1 t ht
   have hz' := hz t ht.2 (fun s ↦ Xp s ω)
@@ -375,23 +378,23 @@ theorem bs_delta_hedge_replication {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ :
 /-! ### Convergence to the payoff at maturity -/
 
 /-- **The Black–Scholes call value converges to the call payoff at maturity.** If `S → S* > 0`
-and the time to maturity `τ → 0⁺` along a filter, then `bsV K r σ S τ → (S* − K)⁺`. Write
+and the time to maturity `τ → 0⁺` along a filter, then `bsCallFormula K r σ S τ → (S* − K)⁺`. Write
 `V = S(Φ(d₁) − Φ(d₂)) + (S − Ke^{−rτ})Φ(d₂)`: the first term is at most `S σ √τ`
 (`Phi_sub_le`, `d₁ − d₂ = σ√τ`), and `Φ(d₂) → 1` or `0` according as `S* > K` or `S* < K`,
 while at `S* = K` the factor `S − Ke^{−rτ}` tends to `0`. -/
-theorem tendsto_bsV_payoff {α : Type*} {l : Filter α} {K r σ S' : ℝ} {S τ : α → ℝ}
+theorem tendsto_bsCallFormula_payoff {α : Type*} {l : Filter α} {K r σ S' : ℝ} {S τ : α → ℝ}
     (hK : 0 < K) (hσ : 0 < σ) (hS' : 0 < S') (hS : Tendsto S l (𝓝 S'))
     (hτ : Tendsto τ l (𝓝[>] 0)) :
-    Tendsto (fun a ↦ bsV K r σ (S a) (τ a)) l (𝓝 (max (S' - K) 0)) := by
+    Tendsto (fun a ↦ bsCallFormula K r σ (S a) (τ a)) l (𝓝 (max (S' - K) 0)) := by
   have hτ0 : Tendsto τ l (𝓝 0) := hτ.mono_right nhdsWithin_le_nhds
   have hτpos : ∀ᶠ a in l, 0 < τ a := (tendsto_nhdsWithin_iff.1 hτ).2
   have hSpos : ∀ᶠ a in l, 0 < S a := hS.eventually (lt_mem_nhds hS')
   have hsq : Tendsto (fun a ↦ σ * Real.sqrt (τ a)) l (𝓝 0) := by
     simpa using ((Real.continuous_sqrt.tendsto 0).comp hτ0).const_mul σ
-  have hdecomp (a : ℝ) (s : ℝ) : bsV K r σ s a =
+  have hdecomp (a : ℝ) (s : ℝ) : bsCallFormula K r σ s a =
       s * (Phi (bsd1 s K r σ a) - Phi (bsd2 s K r σ a))
         + (s - K * Real.exp (-(r * a))) * Phi (bsd2 s K r σ a) := by
-    unfold bsV; ring
+    unfold bsCallFormula; ring
   -- the first term vanishes
   have hT1 : Tendsto (fun a ↦ S a * (Phi (bsd1 (S a) K r σ (τ a))
       - Phi (bsd2 (S a) K r σ (τ a)))) l (𝓝 0) := by
@@ -441,18 +444,19 @@ theorem tendsto_bsV_payoff {α : Type*} {l : Filter α} {K r σ S' : ℝ} {S τ 
   simpa [hdecomp] using hT1.add hT2
 
 /-- **The hedge pays the call.** Along a path `x` continuous at `T`, the call value
-`C(t, S_t) = bsV K r σ S_t (T − t)` of the stock `S_t = gbmValue S₀ r σ t (x t)` converges, as
+`C(t, S_t) = bsCallFormula K r σ S_t (T − t)` of the stock `S_t = gbmValue S₀ r σ t (x t)`
+converges, as
 `t → T⁻`, to the call payoff `(S_T − K)⁺`. -/
-theorem tendsto_bsV_gbm_payoff {K r σ S₀ : ℝ} (T : ℝ≥0) (hK : 0 < K) (hσ : 0 < σ)
+theorem tendsto_bsCallFormula_gbm_payoff {K r σ S₀ : ℝ} (T : ℝ≥0) (hK : 0 < K) (hσ : 0 < σ)
     (hS₀ : 0 < S₀) {x : ℝ≥0 → ℝ} (hx : ContinuousAt x T) :
-    Tendsto (fun t : ℝ≥0 ↦ bsV K r σ (gbmValue S₀ r σ t (x t)) ((T : ℝ) - t)) (𝓝[<] T)
+    Tendsto (fun t : ℝ≥0 ↦ bsCallFormula K r σ (gbmValue S₀ r σ t (x t)) ((T : ℝ) - t)) (𝓝[<] T)
       (𝓝 (max (gbmValue S₀ r σ T (x T) - K) 0)) := by
   have hg : Continuous fun p : ℝ × ℝ ↦ gbmValue S₀ r σ p.1 p.2 := by
     unfold gbmValue; fun_prop
   have hS : ContinuousAt (fun t : ℝ≥0 ↦ gbmValue S₀ r σ t (x t)) T :=
     hg.continuousAt.comp (f := fun t : ℝ≥0 ↦ ((t : ℝ), x t))
       (NNReal.continuous_coe.continuousAt.prodMk hx)
-  refine tendsto_bsV_payoff hK hσ (mul_pos hS₀ (Real.exp_pos _))
+  refine tendsto_bsCallFormula_payoff hK hσ (mul_pos hS₀ (Real.exp_pos _))
     (hS.tendsto.mono_left nhdsWithin_le_nhds) (tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩)
   · have h := (tendsto_const_nhds (x := (T : ℝ))).sub (NNReal.continuous_coe.tendsto T)
     simpa using h.mono_left nhdsWithin_le_nhds

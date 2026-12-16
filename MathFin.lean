@@ -929,6 +929,7 @@ public import MathFin.Models.BlackScholes.RunningMinimumDrift
 public import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
 -- The replicating holding in the stock is the delta
 public import MathFin.Models.BlackScholes.BlackScholesStockDelta
+public import MathFin.Models.BlackScholes.ArbitrageFreePrice
 public import MathFin.Models.Binomial.Binomial
 public import MathFin.Models.Binomial.BinomialCompleteMarket
 public import MathFin.Models.Binomial.BinomialLimit

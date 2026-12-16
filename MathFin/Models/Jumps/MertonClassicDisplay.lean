@@ -21,9 +21,9 @@ a **shifted rate** `r_n = r − kΛ/T + n·log(1+k)/T`:
 The two forms are the same series regrouped, and the regrouping is driven
 by one structural identity of the BS formula:
 
-* **Rate-shift identity** (`bsV_spot_exp_rate_shift`): spot growth `e^{cτ}`
+* **Rate-shift identity** (`bsCallFormula_spot_exp_rate_shift`): spot growth `e^{cτ}`
   trades for a discount-rate shift,
-  `bsV K r σ (S e^{cτ}) τ = e^{cτ} · bsV K (r+c) σ S τ` — the same
+  `bsCallFormula K r σ (S e^{cτ}) τ = e^{cτ} · bsCallFormula K (r+c) σ S τ` — the same
   invariance that underlies forward/futures re-parametrizations.
 
 Applying it at `c_n = r_n − r` (so `e^{c_n T} = e^{−kΛ}(1+k)^n`, the
@@ -39,7 +39,7 @@ constraint on `σ`, `δ`, `r`.
 
 ## Main results
 
-* `bsV_spot_exp_rate_shift` — the rate-shift identity.
+* `bsCallFormula_spot_exp_rate_shift` — the rate-shift identity.
 * `mertonCallTerm_eq_classic` — per-term regrouping.
 * `mertonCallPrice_eq_classic_tsum` — the classic Merton series.
 
@@ -84,12 +84,12 @@ lemma bsd2_spot_exp_shift {S K : ℝ} (hS : 0 < S) (hK : 0 < K)
   rw [bsd1_spot_exp_shift hS hK]
 
 /-- **Rate-shift identity**: spot growth `e^{cτ}` trades for a discount-rate
-shift, `bsV K r σ (S e^{cτ}) τ = e^{cτ} · bsV K (r+c) σ S τ`. The algebraic
+shift, `bsCallFormula K r σ (S e^{cτ}) τ = e^{cτ} · bsCallFormula K (r+c) σ S τ`. The algebraic
 engine of the classic Merton display. -/
-theorem bsV_spot_exp_rate_shift {S K : ℝ} (hS : 0 < S) (hK : 0 < K)
+theorem bsCallFormula_spot_exp_rate_shift {S K : ℝ} (hS : 0 < S) (hK : 0 < K)
     (r c σ τ : ℝ) :
-    bsV K r σ (S * rexp (c * τ)) τ = rexp (c * τ) * bsV K (r + c) σ S τ := by
-  unfold bsV
+    bsCallFormula K r σ (S * rexp (c * τ)) τ = rexp (c * τ) * bsCallFormula K (r + c) σ S τ := by
+  unfold bsCallFormula
   rw [bsd1_spot_exp_shift hS hK, bsd2_spot_exp_shift hS hK,
     show -(r * τ) = c * τ + -((r + c) * τ) from by ring, Real.exp_add]
   ring
@@ -109,15 +109,15 @@ lemma mertonSpot_eq_spot_exp {k T : ℝ} (S_0 : ℝ) (hT : 0 < T) (hk : -1 < k)
 
 /-- **Per-term classic form**: each Merton term regroups as the compensated
 jump growth times a Black–Scholes value at spot `S₀` and the shifted rate:
-`term_n = e^{−kΛ}(1+k)^n · bsV K r_n vol_n S₀ T`. -/
+`term_n = e^{−kΛ}(1+k)^n · bsCallFormula K r_n vol_n S₀ T`. -/
 theorem mertonCallTerm_eq_classic {S_0 K k T : ℝ} (r σ δ : ℝ) (Λ : ℝ≥0)
     (hS_0 : 0 < S_0) (hK : 0 < K) (hT : 0 < T) (hk : -1 < k) (n : ℕ) :
     mertonCallTerm S_0 K r σ T k δ Λ n
       = rexp (-(k * (Λ : ℝ))) * (1 + k) ^ n
-          * bsV K (mertonRate r k T Λ n) (mertonVol σ δ T n) S_0 T := by
+          * bsCallFormula K (mertonRate r k T Λ n) (mertonVol σ δ T n) S_0 T := by
   have h1k : (0 : ℝ) < 1 + k := by linarith
-  rw [mertonCallTerm_eq_bsV, mertonSpot_eq_spot_exp S_0 hT hk Λ r n,
-    bsV_spot_exp_rate_shift hS_0 hK,
+  rw [mertonCallTerm_eq_bsCallFormula, mertonSpot_eq_spot_exp S_0 hT hk Λ r n,
+    bsCallFormula_spot_exp_rate_shift hS_0 hK,
     show r + (mertonRate r k T Λ n - r) = mertonRate r k T Λ n from by ring,
     show (mertonRate r k T Λ n - r) * T
       = -(k * (Λ : ℝ)) + ↑n * Real.log (1 + k) from by
@@ -134,7 +134,7 @@ theorem mertonCallPrice_eq_classic_tsum {S_0 K k T : ℝ} (r σ δ : ℝ) (Λ : 
     (hS_0 : 0 < S_0) (hK : 0 < K) (hT : 0 < T) (hk : -1 < k) :
     mertonCallPrice S_0 K r σ T k δ Λ
       = ∑' n : ℕ, rexp (-((Λ : ℝ) * (1 + k))) * ((Λ : ℝ) * (1 + k)) ^ n / n !
-          * bsV K (mertonRate r k T Λ n) (mertonVol σ δ T n) S_0 T := by
+          * bsCallFormula K (mertonRate r k T Λ n) (mertonVol σ δ T n) S_0 T := by
   rw [mertonCallPrice_eq_tsum]
   refine tsum_congr fun n ↦ ?_
   rw [mertonCallTerm_eq_classic r σ δ Λ hS_0 hK hT hk n,

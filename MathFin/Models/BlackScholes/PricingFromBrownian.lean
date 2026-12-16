@@ -201,7 +201,7 @@ theorem bs_dividends_put_formula_via_brownian
     ∫ ω, Real.exp (-r * T) *
         max (K - bsTerminal S_0 (r - q) σ T (W T.toNNReal ω / Real.sqrt T)) 0 ∂Q
       = bsPDiv K r q σ S_0 T := by
-  rw [bsPDiv, bsP, ← neg_mul (r - q),
+  rw [bsPDiv, bsPutFormula, ← neg_mul (r - q),
     ← bs_put_formula (BSCallHyp.of_isPreBrownian (r := r - q) Q W hW hS_0 hK hσ hT),
     ← integral_const_mul]
   refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)

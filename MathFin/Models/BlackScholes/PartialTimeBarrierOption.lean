@@ -102,7 +102,8 @@ start-window out-barrier **call** value (`η = 1` down, `η = −1` up) is
   Both are identities between transcribed closed forms; neither is proved to be a price.
 
 * `ptDownOutCall_eq_image`: `ptDownOutCall S K H r r σ T` is the image form
-  `bsV K r σ S T − (H/S)^{2r/σ²−1} · bsV K r σ (H²/S) T`, for positive `S, K, H, σ`.
+  `bsCallFormula K r σ S T − (H/S)^{2r/σ²−1} · bsCallFormula K r σ (H²/S) T`, for positive `S, K, H,
+  σ`.
 * `ptDownOutCall_eq_image_printed`: the same with the ratio and the dividend yield `q` as printed
   in [HowisonSteinberg2005], `ptDownOutCall S K H (r − q) r σ T = bsVDiv K r q σ S T −
   (S/H)^{1−2(r−q)/σ²} · bsVDiv K r q σ (H²/S) T`.
@@ -295,7 +296,7 @@ theorem ptDownOutCall_eq_image_printed {K H r q σ S T : ℝ} (hS : 0 < S) (hK :
   have hE' : Real.exp ((r - q - r) * T) = Real.exp (-(q * T)) := by congr 1; ring
   rw [hpow]
   symm
-  unfold ptDownOutCall bsVDiv bsV
+  unfold ptDownOutCall bsVDiv bsCallFormula
   rw [← h0, ← hf1, ← hf2, h1, hE']
   nth_rewrite 1 [hsq]
   simp only [ptD1, ptD2]
@@ -306,7 +307,8 @@ theorem ptDownOutCall_eq_image_printed {K H r q σ S T : ℝ} (hS : 0 < S) (hK :
 /-- **Image form of the full-life down-and-out closed form.** For positive spot, strike, barrier
 and volatility, `ptDownOutCall S K H r r σ T` (the transcribed Reiner–Rubinstein full-life
 down-and-out call, `X ≥ H` branch, at cost of carry `b = r`) equals
-`V(S) − (H/S)^{2r/σ²−1} · V(H²/S)` with `V = bsV`, equivalently the form of [HowisonSteinberg2005],
+`V(S) − (H/S)^{2r/σ²−1} · V(H²/S)` with `V = bsCallFormula`, equivalently the form of
+[HowisonSteinberg2005],
 §2 (restated as eq. (7) in §3.7) with the ratio reciprocated. The exponent `2r/σ² − 1` is
 `2 · ptMu r σ`, the term `(H/S)^{2r/σ²−1} · (H²/S)` is
 `S · barrierReflection S H (ptMu r σ + 1)`, and `d₁, d₂` at `H²/S` are `ptF1, ptF2`.
@@ -317,7 +319,8 @@ The right-hand side is a price form only for `σ > 0`, `0 < T`, `0 < S, K, H`,
 theorem ptDownOutCall_eq_image {K H r σ S T : ℝ} (hS : 0 < S) (hK : 0 < K)
     (hH : 0 < H) (hσ : 0 < σ) :
     ptDownOutCall S K H r r σ T
-      = bsV K r σ S T - (H / S) ^ (2 * r / σ ^ 2 - 1) * bsV K r σ (H ^ 2 / S) T := by
+      = bsCallFormula K r σ S T - (H / S) ^ (2 * r / σ ^ 2 - 1) * bsCallFormula K r σ (H ^ 2 / S) T
+        := by
   have h := ptDownOutCall_eq_image_printed (K := K) (H := H) (r := r) (q := 0) (σ := σ)
     (S := S) (T := T) hS hK hH hσ
   simp only [sub_zero, bsVDiv, zero_mul, neg_zero, Real.exp_zero, one_mul] at h

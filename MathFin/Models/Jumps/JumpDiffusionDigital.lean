@@ -32,7 +32,8 @@ atoms (`Models/Jumps/JumpDiffusionDensity.lean`). So, for a spot `S > 0`:
 * `jumpDiffusionDigitalPrice_zero` and `jumpDiffusionDensity_div_eq_lognormalTerminalPDF`: without
   jumps, at the drift `r − σ²/2` and `σ > 0`, the digital price is `e^{−rτ}Φ(d₂)` and the density
   of the price is `lognormalTerminalPDF`. Both are read off derivatives of the Black–Scholes price
-  (`hasDerivAt_bsV_K`, `breedenLitzenberger`) through the uniqueness of derivatives, not computed.
+  (`hasDerivAt_bsCallFormula_K`, `breedenLitzenberger`) through the uniqueness of derivatives, not
+  computed.
   The first agrees with `bs_cash_or_nothing_formula`, which computes it as a Gaussian integral; the
   second shows that the formula of `BreedenLitzenberger.lean` is the density of the price.
 * `jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalPrice`: with log-jumps
@@ -167,7 +168,8 @@ lemma integrable_exp_jumpDiffusionIncrementLaw_zero (b σ : ℝ) (ν : Measure �
 `S, K > 0` and `τ > 0`), read off the strike derivative of the call. The digital price is minus
 the strike derivative of the call price
 (`hasDerivAt_jumpDiffusionCallPrice_strike`). Near `K` the call price is the Black–Scholes price
-(`jumpDiffusionCallPrice_zero`), whose strike derivative is `−e^{−rτ}Φ(d₂)` (`hasDerivAt_bsV_K`).
+(`jumpDiffusionCallPrice_zero`), whose strike derivative is `−e^{−rτ}Φ(d₂)`
+(`hasDerivAt_bsCallFormula_K`).
 It agrees with `bs_cash_or_nothing_formula`, which computes the value as a Gaussian integral. -/
 theorem jumpDiffusionDigitalPrice_zero {S K r σ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
     (ν : Measure ℝ) [IsProbabilityMeasure ν] {τ : ℝ≥0} (hτ : 0 < τ) :
@@ -176,7 +178,7 @@ theorem jumpDiffusionDigitalPrice_zero {S K r σ : ℝ} (hS : 0 < S) (hK : 0 < K
   have hY := integrable_exp_jumpDiffusionIncrementLaw_zero (r - σ ^ 2 / 2) σ ν τ
   have h₂ : HasDerivAt (fun k ↦ jumpDiffusionCallPrice S k r (r - σ ^ 2 / 2) σ 0 ν τ)
       (-(rexp (-(r * τ)) * Phi (bsd2 S K r σ τ))) K :=
-    (hasDerivAt_bsV_K hS hσ hK (NNReal.coe_pos.2 hτ)).congr_of_eventuallyEq
+    (hasDerivAt_bsCallFormula_K hS hσ hK (NNReal.coe_pos.2 hτ)).congr_of_eventuallyEq
       (eventually_of_mem (Ioi_mem_nhds hK) fun k hk ↦ jumpDiffusionCallPrice_zero hS hk hσ ν hτ)
   rw [neg_mul]
   exact neg_injective ((hasDerivAt_jumpDiffusionCallPrice_strike hS hσ.ne' hY hτ K).unique h₂)
@@ -234,7 +236,8 @@ theorem breedenLitzenberger_jumpDiffusion {S r b σ : ℝ} (hS : 0 < S) (hσ : �
 /-- **Without jumps, at the drift `r − σ²/2`, the density of the price is the lognormal density**
 `lognormalTerminalPDF` (for `σ > 0`, `S, K > 0` and `τ > 0`). The second strike derivative of the
 call price is `e^{−rτ}f(log(K/S))/K` (`breedenLitzenberger_jumpDiffusion`) and also
-`e^{−rτ}·lognormalTerminalPDF` (`breedenLitzenberger`, the call price being `bsV` near `K`,
+`e^{−rτ}·lognormalTerminalPDF` (`breedenLitzenberger`, the call price being `bsCallFormula` near
+`K`,
 `jumpDiffusionCallPrice_zero`). So the lognormal formula of `BreedenLitzenberger.lean` is the
 density of the price at `K`, read off the uniqueness of derivatives rather than computed. -/
 theorem jumpDiffusionDensity_div_eq_lognormalTerminalPDF {S K r σ : ℝ} (hS : 0 < S)
@@ -243,7 +246,8 @@ theorem jumpDiffusionDensity_div_eq_lognormalTerminalPDF {S K r σ : ℝ} (hS : 
       = lognormalTerminalPDF S r σ τ K := by
   have hY := integrable_exp_jumpDiffusionIncrementLaw_zero (r - σ ^ 2 / 2) σ ν τ
   have h₁ := breedenLitzenberger_jumpDiffusion (r := r) hS hσ.ne' hY hτ hK
-  -- near `K` the call price function is `bsV`, so the two first derivatives agree near `K`
+  -- near `K` the call price function is `bsCallFormula`, so the two first derivatives agree near
+  -- `K`
   have h₂ : HasDerivAt (deriv fun k ↦ jumpDiffusionCallPrice S k r (r - σ ^ 2 / 2) σ 0 ν τ)
       (rexp (-(r * τ)) * lognormalTerminalPDF S r σ τ K) K := by
     refine (breedenLitzenberger hS hσ hK (NNReal.coe_pos.2 hτ)).congr_of_eventuallyEq ?_

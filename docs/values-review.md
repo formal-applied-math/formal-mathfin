@@ -131,6 +131,46 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-16 — corpus 1156 — Black–Scholes prices on the contract and hedging towers
+
+Three independent read-only reviewers checked the mathematics, the library boundaries and the
+provenance. They separated the inputs of the closed-form theorem from the market and uniqueness
+hypotheses. They also checked that stock agreement is almost sure at each fixed date and that
+uniqueness ranges over every stock holding in the stated bracket-`L²` class.
+
+- **Mathematical quality and first principles.** The same capital appears under the pricing
+  measure, in the infimum over stock holdings, and in the terminal delta hedge. At zero maturity
+  and zero volatility the values come directly from the discounted payoff.
+- **Reuse, architecture and idiom.** Multiplication by nonzero stock volatility and the Itô
+  chain rule transport the attainable gains. Contract law invariance, payoff congruence and
+  measurability supply the market bridge. The canonical put uses the same contract parity as
+  the market put. The formula module has no dependency on valuation or PDE calculus.
+- **Proof clarity and scope.** The headline uses the existing pure replication uniqueness and
+  the separate delta identification. Price-level derivatives use equality in a neighbourhood.
+  The retained formula entries include the real-parameter box spread, the high-volatility
+  formula limit on arbitrary real spots, and formula-based numerical schemes.
+- **Credit.** Raphael Coelho authored the moved formula blocks and the canonical-price pilot.
+  Yang Ye's market spot-sensitivity contribution remains in `CallSpot.lean`, and the charm
+  entry credits Mert Unsal's original Lean derivation. Black and Scholes and Shreve are cited
+  for the mathematical results underlying the library's joined statement.
+
+Of the 78 existing snippets citing the old call or put formula names, 50 now state a canonical
+price explicitly. The base declaration index counted 38 of those entries as outside the pricing
+functional. The updated proof dependencies of all 38 reach `Contracts.HasCashflows.value`.
+For the 50 entries, declaration heads grew from 24,741 to 25,323 characters after
+normalizing whitespace and removing comments. The corresponding proof bodies added 114 lines
+and removed 56. The migrated statements preserve their original conclusions under the original
+hypotheses, and the few stronger statements follow from the same or weaker hypotheses.
+
+### Ranked backlog
+
+1. Use the existing contract interpretation at the join between the actual market payoff and the
+   stock integral. [done: ArbitrageFreePrice.lean]
+2. Give the put a canonical market price through the shared contract parity identity.
+   [done: Market.lean]
+3. Move the local derivative transfers onto the canonical price, including the higher Greeks,
+   and keep the formula domains explicit. [done: PriceGreeks.lean]
+
 ## 2026-12-16 — corpus 1155, modules 1358 — late-maturity convexity and the Pick obstruction
 
 The reviewers traced the remaining results in #796 to Robert Martin's pinned Lean

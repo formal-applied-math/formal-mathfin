@@ -112,7 +112,7 @@ scope = """Finite probability spaces only. It rests on the same cone-separation 
 finite FTAP (ConvexDuality)."""
 
 [[landmark]]
-decl = "MathFin.bsV_satisfies_bs_pde_via_feynmanKac"
+decl = "MathFin.bsCallFormula_satisfies_bs_pde_via_feynmanKac"
 title = "The Black–Scholes PDE from Feynman–Kac"
 summary = """The call price is a heat-kernel (Gaussian) integral of the payoff, and the \
 Black–Scholes PDE for the closed-form price follows from the heat equation for the kernel, \
@@ -133,7 +133,8 @@ plus a Brownian integral, not an integral against S."""
 also = [
   "MathFin.Contracts.BlackScholes.europeanCall_deltaHedge",
   "MathFin.Contracts.BlackScholes.europeanCall_selfFinancing",
-  "MathFin.tendsto_bsV_gbm_payoff",
+  "MathFin.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge",
+  "MathFin.tendsto_bsCallFormula_gbm_payoff",
 ]
 
 [[landmark]]

@@ -22,19 +22,21 @@ the parameter sets stated below. The deep-in-the-money strip has zero width at `
 
 Three results. First, the closed-form European put is strictly below its intrinsic value
 `K - S` once the spot is below the discount gap `K * (1 - e^{-rT})`
-(`bsP_lt_intrinsic_of_deep_in_the_money`): this is an application of the discounted strike
-bound `bsP_le_K_disc`. Second, on the model side the strictness holds at every spot strictly
+(`bsPutFormula_lt_intrinsic_of_deep_in_the_money`): this is an application of the discounted strike
+bound `bsPutFormula_le_K_disc`. Second, on the model side the strictness holds at every spot
+strictly
 below the exercise threshold, a model-dependent region distinct from the deep-in-the-money
 strip of the first result: the threshold of the stopping tower identifies the region where
 the value equals the payoff
 (`exerciseSet_eq_interval`), and
-`K - S - bsP` is strictly decreasing in the spot (`hasDerivAt_bsP_S`, `Phi_pos`), so at every
+`K - S - bsPutFormula` is strictly decreasing in the spot (`hasDerivAt_bsPutFormula_S`, `Phi_pos`),
+so at every
 spot below the threshold the European closed form is strictly under the payoff the American
-value equals there (`bsP_lt_americanPutValue_of_lt_exerciseThreshold`,
-`bsP_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold`). In the normalization `K = 1`,
+value equals there (`bsPutFormula_lt_americanPutValue_of_lt_exerciseThreshold`,
+`bsPutFormula_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold`). In the normalization `K = 1`,
 `q = 0`, `σ = √2`, `canonicalStockBoundary_pos` gives a positive boundary and a nonempty
 exercise region. Third, the strictness lifts to the
-Black–Scholes market of `Market.lean`: the market price of the European put equals `bsP` at
+Black–Scholes market of `Market.lean`: the market price of the European put equals `bsPutFormula` at
 the Girsanov pricing measure (`price_europeanPut_constGirsanovMeasure`), strictly below the
 intrinsic value `K - S`, which the tower value dominates
 (`price_europeanPut_lt_americanPutValue_of_deep_in_the_money`).
@@ -45,11 +47,11 @@ threshold spot or above, the threshold spot itself being an exercise spot.
 
 ## Main results
 
-* `bsP_lt_intrinsic_of_deep_in_the_money`: the closed form is strictly below `K - S` when
+* `bsPutFormula_lt_intrinsic_of_deep_in_the_money`: the closed form is strictly below `K - S` when
   `S < K * (1 - e^{-rT})`.
-* `bsP_lt_americanPutValue_of_lt_exerciseThreshold`: the tower value is strictly above the
+* `bsPutFormula_lt_americanPutValue_of_lt_exerciseThreshold`: the tower value is strictly above the
   closed form at every spot strictly below the exercise threshold.
-* `bsP_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold`: the same on the constructed
+* `bsPutFormula_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold`: the same on the constructed
   Brownian model's usual filtration.
 * `MathFin.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money`:
   the market price of the European put is strictly below the American tower value on the
@@ -79,16 +81,17 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- **The Black–Scholes put closed form is strictly below its intrinsic value in the deep
 in-the-money strip.** For `r > 0`, `T > 0`, `S > 0` with `S < K * (1 - e^{-rT})`, the closed
-form `bsP K r σ S T` is strictly below `K - S`. The strip condition puts the discounted strike
-strictly below `K - S`, and `bsP_le_K_disc` bounds the put by the discounted strike. -/
-theorem bsP_lt_intrinsic_of_deep_in_the_money {K r σ S : ℝ} {T : ℝ≥0}
+form `bsPutFormula K r σ S T` is strictly below `K - S`. The strip condition puts the discounted
+strike
+strictly below `K - S`, and `bsPutFormula_le_K_disc` bounds the put by the discounted strike. -/
+theorem bsPutFormula_lt_intrinsic_of_deep_in_the_money {K r σ S : ℝ} {T : ℝ≥0}
     (hr : 0 < r) (hT : 0 < (T : ℝ)) (hS : 0 < S)
     (hregion : S < K * (1 - Real.exp (-(r * T)))) :
-    bsP K r σ S T < K - S := by
+    bsPutFormula K r σ S T < K - S := by
   have hgap : 0 < 1 - Real.exp (-(r * T)) :=
     sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos (mul_pos hr hT)))
   have hK : 0 < K := pos_of_mul_pos_left (hS.trans hregion) hgap.le
-  refine (bsP_le_K_disc K r σ S T hS.le hK.le).trans_lt ?_
+  refine (bsPutFormula_le_K_disc K r σ S T hS.le hK.le).trans_lt ?_
   linarith [show K * (1 - Real.exp (-(r * T))) = K - K * Real.exp (-(r * T)) by ring]
 
 variable {P : Measure Ω} [IsProbabilityMeasure P]
@@ -98,17 +101,19 @@ variable {P : Measure Ω} [IsProbabilityMeasure P]
 /-- **The tower value is strictly above the European closed form at every spot strictly
 below the exercise threshold.**
 For `K > 0`, `r > 0`, `σ > 0`, `T > 0`, `S > 0` at any spot below the exercise threshold of the
-`(K, r, q = 0, σ)` tower, the closed form `bsP K r σ S T` is strictly below the American put
+`(K, r, q = 0, σ)` tower, the closed form `bsPutFormula K r σ S T` is strictly below the American
+put
 value. The threshold itself is an exercise spot (`exerciseSet_eq_interval`), so the spot
-monotone `K - s - bsP K r σ s T`, strictly decreasing because its derivative is `-Φ(d₁) < 0`,
+monotone `K - s - bsPutFormula K r σ s T`, strictly decreasing because its derivative is `-Φ(d₁) <
+0`,
 is nonnegative at the threshold; strict antitonicity pushes the positivity down to `S`. The
-pointwise bound `hbound` is `bsP_le_brownianUsualAmericanPut` on the constructed model. -/
-theorem bsP_lt_americanPutValue_of_lt_exerciseThreshold
+pointwise bound `hbound` is `bsPutFormula_le_brownianUsualAmericanPut` on the constructed model. -/
+theorem bsPutFormula_lt_americanPutValue_of_lt_exerciseThreshold
     (hWm : Measurable W.uncurry) (hzero : ∀ᵐ ω ∂P, W 0 ω = 0)
     (hK : 0 < K) (hr : 0 < r) (hσ : 0 < σ) (hS : 0 < S) (hT : 0 < (T : ℝ))
-    (hbound : ∀ u : ℝ, 0 < u → bsP K r σ u T ≤ americanPutValue P 𝓕 W K r 0 σ u T)
+    (hbound : ∀ u : ℝ, 0 < u → bsPutFormula K r σ u T ≤ americanPutValue P 𝓕 W K r 0 σ u T)
     (hregion : S < exerciseThreshold P 𝓕 W K r 0 σ T) :
-    bsP K r σ S T < americanPutValue P 𝓕 W K r 0 σ S T := by
+    bsPutFormula K r σ S T < americanPutValue P 𝓕 W K r 0 σ S T := by
   have hthr : 0 < exerciseThreshold P 𝓕 W K r 0 σ T := hS.trans hregion
   have hset : exerciseSet P 𝓕 W K r 0 σ T
       = Icc 0 (exerciseThreshold P 𝓕 W K r 0 σ T) :=
@@ -122,16 +127,16 @@ theorem bsP_lt_americanPutValue_of_lt_exerciseThreshold
   have hbT := hbound _ hthr
   rw [hmemT.2.2] at hbT
   have hg : ∀ s : ℝ, 0 < s →
-      HasDerivAt (fun s : ℝ => K - s - bsP K r σ s T) (-(Phi (bsd1 s K r σ T))) s := by
+      HasDerivAt (fun s : ℝ => K - s - bsPutFormula K r σ s T) (-(Phi (bsd1 s K r σ T))) s := by
     intro s hs
-    have hp := hasDerivAt_bsP_S (K := K) (r := r) (σ := σ) hK hσ hs hT
+    have hp := hasDerivAt_bsPutFormula_S (K := K) (r := r) (σ := σ) hK hσ hs hT
     have h2 := ((hasDerivAt_const (c := K) s).sub (hasDerivAt_id s)).sub hp
     rwa [show ((0 : ℝ) - 1) - (Phi (bsd1 s K r σ T) - 1)
         = -(Phi (bsd1 s K r σ T)) from by ring] at h2
-  have hcont : ContinuousOn (fun s : ℝ => K - s - bsP K r σ s T) (Ioi 0) := by
+  have hcont : ContinuousOn (fun s : ℝ => K - s - bsPutFormula K r σ s T) (Ioi 0) := by
     intro s hs; exact (hg s hs).continuousAt.continuousWithinAt
   have hdw : ∀ s ∈ interior (Ioi (0 : ℝ)),
-      HasDerivWithinAt (fun s : ℝ => K - s - bsP K r σ s T)
+      HasDerivWithinAt (fun s : ℝ => K - s - bsPutFormula K r σ s T)
         (-(Phi (bsd1 s K r σ T))) (interior (Ioi (0 : ℝ))) s := by
     intro s hs
     rw [interior_Ioi] at hs ⊢
@@ -140,27 +145,28 @@ theorem bsP_lt_americanPutValue_of_lt_exerciseThreshold
     intro s hs
     rw [interior_Ioi] at hs
     exact neg_lt_zero.mpr (Phi_pos _)
-  have hanti : StrictAntiOn (fun s : ℝ => K - s - bsP K r σ s T) (Ioi 0) :=
+  have hanti : StrictAntiOn (fun s : ℝ => K - s - bsPutFormula K r σ s T) (Ioi 0) :=
     strictAntiOn_of_hasDerivWithinAt_neg (convex_Ioi 0) hcont hdw hneg
   have hgt := hanti (mem_Ioi.mpr hS) (mem_Ioi.mpr hthr) hregion
-  have hfin : 0 < K - S - bsP K r σ S T := by linarith
+  have hfin : 0 < K - S - bsPutFormula K r σ S T := by linarith
   rw [hvalS]; linarith
 
 /-- **The constructed Brownian model's put value is strictly above the European closed form
 at every spot strictly below its exercise threshold.** The instance of
-`bsP_lt_americanPutValue_of_lt_exerciseThreshold` at the usual filtration of `brownian`, with
-the pointwise bound `bsP_le_brownianUsualAmericanPut`. -/
-theorem bsP_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold {K r σ S : ℝ} {T : ℝ≥0}
+`bsPutFormula_lt_americanPutValue_of_lt_exerciseThreshold` at the usual filtration of `brownian`,
+with
+the pointwise bound `bsPutFormula_le_brownianUsualAmericanPut`. -/
+theorem bsPutFormula_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold {K r σ S : ℝ} {T : ℝ≥0}
     (hK : 0 < K) (hr : 0 < r) (hσ : 0 < σ) (hS : 0 < S) (hT : 0 < (T : ℝ))
     (hregion : S < brownianUsualExerciseBoundary K r 0 σ T) :
-    bsP K r σ S T < brownianUsualAmericanPut K r 0 σ S T := by
+    bsPutFormula K r σ S T < brownianUsualAmericanPut K r 0 σ S T := by
   let μ := completedMeasure gaussianLimit
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
-  exact bsP_lt_americanPutValue_of_lt_exerciseThreshold
+  exact bsPutFormula_lt_americanPutValue_of_lt_exerciseThreshold
     (P := μ) (𝓕 := brownianUsualFiltration) (W := brownian)
     brownian_completed_measurable hz hK hr hσ hS hT
-    (fun u hu => bsP_le_brownianUsualAmericanPut hK hr.le hσ hu hT) hregion
+    (fun u hu => bsPutFormula_le_brownianUsualAmericanPut hK hr.le hσ hu hT) hregion
 
 end MathFin.BlackScholes.AmericanPut.Stopping
 
@@ -203,11 +209,11 @@ theorem price_europeanPut_lt_americanPutValue_of_deep_in_the_money
       hBmeas
   have hprice : (market μ hWmeas S_0 m r σ).price
         (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (europeanPut K T)
-      = bsP K r σ S_0 T := by
-    rw [bsP, ← neg_mul]
+      = bsPutFormula K r σ S_0 T := by
+    rw [bsPutFormula, ← neg_mul]
     exact price_europeanPut_constGirsanovMeasure (K := K) (T := T) (H := H) (m := m) (r := r)
       hW hWmeas hTH hS hK hσ hT
-  have h1 := bsP_lt_intrinsic_of_deep_in_the_money (K := K) (r := r) (σ := σ) (S := S_0)
+  have h1 := bsPutFormula_lt_intrinsic_of_deep_in_the_money (K := K) (r := r) (σ := σ) (S := S_0)
     (T := T) hr hT hS hregion
   have h2 := payoff_le_value (P := constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
     (𝓕 := natFiltration hWmeas) (W := constBtheta (μ := μ) hWmeas ((m - r) / σ) H)

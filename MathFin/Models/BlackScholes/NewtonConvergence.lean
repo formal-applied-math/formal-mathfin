@@ -43,8 +43,8 @@ is ever mentioned.
 `|xₙ₊₁ − r| ≤ ½|xₙ − r|`, hence `|xₙ − r| ≤ (½)ⁿ·|x₀ − r| → 0`
 (`newtonSeq_error_le_geometric`), and `xₙ → r`.
 
-In the implied-volatility application, `f(σ) = bsV(σ) − C_obs` has
-`f' = vega > 0` (`bsV_vega_pos`), so `m` is a positive vega lower bound on the
+In the implied-volatility application, `f(σ) = bsCallFormula(σ) − C_obs` has
+`f' = vega > 0` (`bsCallFormula_vega_pos`), so `m` is a positive vega lower bound on the
 bracketing interval and the simple-root hypothesis is automatic.
 
 ## Main definitions

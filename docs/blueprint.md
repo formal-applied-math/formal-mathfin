@@ -136,6 +136,7 @@ graph TD
   americanPrice["The American price of an exercise right"]:::proved
   americanPutSmoothSolution["Classical solution of the American put problem with a smooth boundary"]:::proved
   brownianFamily["Independent Brownian family on a filtration"]:::proved
+  bsCallPrice["Canonical Black–Scholes call price"]:::proved
   calibratedMartingaleMeasures["Calibration to a terminal price law"]:::proved
   canonicalAmericanPrice["The canonical American put price"]:::proved
   coherentRiskMeasure["Coherent risk measure"]:::proved
@@ -162,7 +163,7 @@ graph TD
   breedenLitzenberger["Breeden–Litzenberger formula"]:::proved
   brownianDoobMaximal["Doob's maximal inequality for Brownian motion"]:::proved
   brownianNowhereDifferentiable["Brownian paths are nowhere differentiable"]:::proved
-  bsDelta["Black–Scholes Greeks"]:::proved
+  bsDelta["Spot derivative of the Black–Scholes call formula"]:::proved
   bsPde["The Black–Scholes formula solves the Black–Scholes equation"]:::proved
   buhlmannCredibility["Bühlmann credibility"]:::proved
   capmEquilibrium["CAPM beta relation, given tangency of the market portfolio"]:::proved
@@ -258,6 +259,7 @@ graph TD
   black76Caplet["Black's caplet formula, given a lognormal forward rate"]:::proved
   boundedLawCompleteMixability["Complete mixability of bounded absolutely continuous laws"]:::proved
   bracketCompensator["Bracket of the Itô integral"]:::proved
+  bsCanonicalDelta["Spot derivative of the canonical Black–Scholes call price"]:::proved
   carrLeeMoment["Lee's moment formula for implied variance at large strikes"]:::proved
   cmsConvexityAdjustment["CMS convexity adjustment in the linear terminal swap-rate model"]:::proved
   coherentRiskRepresentation["Robust representation of coherent risk measures on a finite space"]:::proved
@@ -370,8 +372,8 @@ graph TD
   batesTerminalCf["Bates terminal log-price characteristic function"]:::proved
   blackCoxDefault["Black–Cox first-passage default"]:::proved
   bsAmericanMarket["The Black–Scholes market's American put is the canonical American put"]:::proved
-  bsArbitrageFreePrice["Uniqueness of the Black–Scholes pricing measure among square-integrable densities"]:::proved
   bsDeltaHedge["Black–Scholes delta hedging"]:::proved
+  bsPricingMeasureL2["Uniqueness of the Black–Scholes pricing measure among square-integrable densities"]:::proved
   finiteCompleteSuperhedging["Superhedging at the unique price in a finite complete market"]:::proved
   fisslerZiegel["A strictly consistent score for value at risk and expected shortfall"]:::proved
   gaussianExpectedShortfall["Expected shortfall of a Gaussian loss"]:::proved
@@ -395,6 +397,7 @@ graph TD
   americanPutBoundarySpeed["Strictly negative speed of the exercise boundary of a classical solution"]:::proved
   americanPutInteriorPde["The American put price solves the pricing equation in the continuation region"]:::proved
   americanPutSmoothFit["Smooth fit for the American put"]:::proved
+  bsArbitrageFreePrice["The Black–Scholes call price and its stock hedge"]:::proved
   jumpDiffusionMarketIncomplete["The jump-diffusion market has two pricing measures"]:::proved
   liquidationFirstPassage["Liquidation before maturity as first passage"]:::proved
   perpetualAmerican["Perpetual American option"]:::proved
@@ -526,6 +529,8 @@ graph TD
   market --> americanPrice
   americanPutFreeBoundaryProblem --> americanPutSmoothSolution
   brownianMotion --> brownianFamily
+  contract --> bsCallPrice
+  contractValue --> bsCallPrice
   emm --> calibratedMartingaleMeasures
   americanPutValue --> canonicalAmericanPrice
   brownianMotion --> canonicalAmericanPrice
@@ -768,6 +773,12 @@ graph TD
   brownianNaturalFiltration --> bracketCompensator
   commonFiltrationItoIntegral --> bracketCompensator
   isometryExtension --> bracketCompensator
+  blackScholesLaw --> bsCanonicalDelta
+  bsCallPrice --> bsCanonicalDelta
+  contract --> bsCanonicalDelta
+  contractValue --> bsCanonicalDelta
+  standardNormalCdf --> bsCanonicalDelta
+  bsDelta --> bsCanonicalDelta
   blackScholesLaw --> carrLeeMoment
   contract --> carrLeeMoment
   contractValue --> carrLeeMoment
@@ -1075,6 +1086,7 @@ graph TD
   blackScholesLaw --> bsCall
   brownianMotion --> bsCall
   brownianNaturalFiltration --> bsCall
+  bsCallPrice --> bsCall
   commonFiltrationItoIntegral --> bsCall
   continuousDoleansExponential --> bsCall
   contract --> bsCall
@@ -1294,8 +1306,10 @@ graph TD
   americanPutSpotConvexity --> americanPutOptimalExercise
   bermudanApproximation --> americanPutOptimalExercise
   americanPutValue --> americanPutPremiumStrict
+  blackScholesLaw --> americanPutPremiumStrict
   brownianMotion --> americanPutPremiumStrict
   brownianNaturalFiltration --> americanPutPremiumStrict
+  bsCallPrice --> americanPutPremiumStrict
   commonFiltrationItoIntegral --> americanPutPremiumStrict
   continuousDoleansExponential --> americanPutPremiumStrict
   contract --> americanPutPremiumStrict
@@ -1306,8 +1320,8 @@ graph TD
   pricingMeasure --> americanPutPremiumStrict
   standardNormalCdf --> americanPutPremiumStrict
   blackScholesMarket --> americanPutPremiumStrict
-  bsCall --> americanPutPremiumStrict
   girsanovBrownianCharacterisation --> americanPutPremiumStrict
+  physicalMeasurePricing --> americanPutPremiumStrict
   staticParity --> americanPutPremiumStrict
   brownianFamily --> batesTerminalCf
   brownianMotion --> batesTerminalCf
@@ -1335,23 +1349,6 @@ graph TD
   bermudanSnellEnvelope --> bsAmericanMarket
   blackScholesMarket --> bsAmericanMarket
   girsanovBrownianCharacterisation --> bsAmericanMarket
-  brownianMotion --> bsArbitrageFreePrice
-  brownianNaturalFiltration --> bsArbitrageFreePrice
-  commonFiltrationItoIntegral --> bsArbitrageFreePrice
-  continuousDoleansExponential --> bsArbitrageFreePrice
-  contract --> bsArbitrageFreePrice
-  contractValue --> bsArbitrageFreePrice
-  gbm --> bsArbitrageFreePrice
-  itoIntegralClm --> bsArbitrageFreePrice
-  market --> bsArbitrageFreePrice
-  pricingFunctional --> bsArbitrageFreePrice
-  pricingMeasure --> bsArbitrageFreePrice
-  standardNormalCdf --> bsArbitrageFreePrice
-  blackScholesMarket --> bsArbitrageFreePrice
-  bsCall --> bsArbitrageFreePrice
-  exponentialMartingaleIndependentIncrements --> bsArbitrageFreePrice
-  girsanovBrownianCharacterisation --> bsArbitrageFreePrice
-  isometryExtension --> bsArbitrageFreePrice
   blackScholesLaw --> bsDeltaHedge
   brownianMotion --> bsDeltaHedge
   brownianNaturalFiltration --> bsDeltaHedge
@@ -1361,6 +1358,18 @@ graph TD
   feynmanKacHeatEq --> bsDeltaHedge
   isometryExtension --> bsDeltaHedge
   itoFormulaC2 --> bsDeltaHedge
+  brownianMotion --> bsPricingMeasureL2
+  brownianNaturalFiltration --> bsPricingMeasureL2
+  commonFiltrationItoIntegral --> bsPricingMeasureL2
+  continuousDoleansExponential --> bsPricingMeasureL2
+  gbm --> bsPricingMeasureL2
+  itoIntegralClm --> bsPricingMeasureL2
+  market --> bsPricingMeasureL2
+  pricingMeasure --> bsPricingMeasureL2
+  blackScholesMarket --> bsPricingMeasureL2
+  exponentialMartingaleIndependentIncrements --> bsPricingMeasureL2
+  girsanovBrownianCharacterisation --> bsPricingMeasureL2
+  isometryExtension --> bsPricingMeasureL2
   contract --> finiteCompleteSuperhedging
   contractValue --> finiteCompleteSuperhedging
   market --> finiteCompleteSuperhedging
@@ -1445,6 +1454,7 @@ graph TD
   blackScholesLaw --> mertonCalibration
   brownianMotion --> mertonCalibration
   brownianNaturalFiltration --> mertonCalibration
+  bsCallPrice --> mertonCalibration
   commonFiltrationItoIntegral --> mertonCalibration
   continuousDoleansExponential --> mertonCalibration
   contract --> mertonCalibration
@@ -1459,6 +1469,7 @@ graph TD
   bsCall --> mertonCalibration
   girsanovBrownianCharacterisation --> mertonCalibration
   mertonStructuralDefault --> mertonCalibration
+  physicalMeasurePricing --> mertonCalibration
   blackScholesLaw --> mertonCreditSpread
   brownianMotion --> mertonCreditSpread
   brownianNaturalFiltration --> mertonCreditSpread
@@ -1531,6 +1542,30 @@ graph TD
   isometryExtension --> americanPutSmoothFit
   itoFormulaC2 --> americanPutSmoothFit
   pricingEquationDirichlet --> americanPutSmoothFit
+  blackScholesLaw --> bsArbitrageFreePrice
+  brownianMotion --> bsArbitrageFreePrice
+  brownianNaturalFiltration --> bsArbitrageFreePrice
+  bsCallPrice --> bsArbitrageFreePrice
+  commonFiltrationItoIntegral --> bsArbitrageFreePrice
+  continuousDoleansExponential --> bsArbitrageFreePrice
+  contract --> bsArbitrageFreePrice
+  contractValue --> bsArbitrageFreePrice
+  gbm --> bsArbitrageFreePrice
+  itoIntegralClm --> bsArbitrageFreePrice
+  market --> bsArbitrageFreePrice
+  pricingFunctional --> bsArbitrageFreePrice
+  pricingMeasure --> bsArbitrageFreePrice
+  standardNormalCdf --> bsArbitrageFreePrice
+  blackScholesMarket --> bsArbitrageFreePrice
+  bsDeltaHedge --> bsArbitrageFreePrice
+  bsPricingMeasureL2 --> bsArbitrageFreePrice
+  exponentialMartingaleIndependentIncrements --> bsArbitrageFreePrice
+  girsanovBrownianCharacterisation --> bsArbitrageFreePrice
+  isometryExtension --> bsArbitrageFreePrice
+  itoFormulaC2 --> bsArbitrageFreePrice
+  itoIntegralMartingale --> bsArbitrageFreePrice
+  marketCompleteness --> bsArbitrageFreePrice
+  physicalMeasurePricing --> bsArbitrageFreePrice
   contract --> jumpDiffusionMarketIncomplete
   contractValue --> jumpDiffusionMarketIncomplete
   jumpDiffusionLogReturn --> jumpDiffusionMarketIncomplete
@@ -1783,7 +1818,7 @@ graph TD
   bracketCompensator --> bracketQuadraticVariation
   quadraticVariation --> bracketQuadraticVariation
   itoIntegralMartingale --> bracketQuadraticVariation
-  bsArbitrageFreePrice --> bsPricingMeasureUniqueGeneral
+  bsPricingMeasureL2 --> bsPricingMeasureUniqueGeneral
   girsanovBrownianCharacterisation --> bsPricingMeasureUniqueGeneral
   bsCall --> cevCall
   martingaleRepresentation --> clarkOcone
@@ -1966,6 +2001,7 @@ graph TD
 | `def:american-price` The American price of an exercise right | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aamerican-price%22%20in%3Abody) |
 | `def:american-put-smooth-solution` Classical solution of the American put problem with a smooth boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aamerican-put-smooth-solution%22%20in%3Abody) |
 | `def:brownian-family` Independent Brownian family on a filtration | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Abrownian-family%22%20in%3Abody) |
+| `def:bs-call-price` Canonical Black–Scholes call price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Abs-call-price%22%20in%3Abody) |
 | `def:calibrated-martingale-measures` Calibration to a terminal price law | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acalibrated-martingale-measures%22%20in%3Abody) |
 | `def:canonical-american-price` The canonical American put price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acanonical-american-price%22%20in%3Abody) |
 | `def:coherent-risk-measure` Coherent risk measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acoherent-risk-measure%22%20in%3Abody) |
@@ -1992,7 +2028,7 @@ graph TD
 | `thm:breeden-litzenberger` Breeden–Litzenberger formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abreeden-litzenberger%22%20in%3Abody) |
 | `thm:brownian-doob-maximal` Doob's maximal inequality for Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abrownian-doob-maximal%22%20in%3Abody) |
 | `thm:brownian-nowhere-differentiable` Brownian paths are nowhere differentiable | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abrownian-nowhere-differentiable%22%20in%3Abody) |
-| `thm:bs-delta` Black–Scholes Greeks | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-delta%22%20in%3Abody) |
+| `thm:bs-delta` Spot derivative of the Black–Scholes call formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-delta%22%20in%3Abody) |
 | `thm:bs-pde` The Black–Scholes formula solves the Black–Scholes equation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-pde%22%20in%3Abody) |
 | `thm:buhlmann-credibility` Bühlmann credibility | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abuhlmann-credibility%22%20in%3Abody) |
 | `thm:capm-equilibrium` CAPM beta relation, given tangency of the market portfolio | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acapm-equilibrium%22%20in%3Abody) |
@@ -2088,6 +2124,7 @@ graph TD
 | `thm:black76-caplet` Black's caplet formula, given a lognormal forward rate | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ablack76-caplet%22%20in%3Abody) |
 | `thm:bounded-law-complete-mixability` Complete mixability of bounded absolutely continuous laws | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abounded-law-complete-mixability%22%20in%3Abody) |
 | `thm:bracket-compensator` Bracket of the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abracket-compensator%22%20in%3Abody) |
+| `thm:bs-canonical-delta` Spot derivative of the canonical Black–Scholes call price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-canonical-delta%22%20in%3Abody) |
 | `thm:carr-lee-moment` Lee's moment formula for implied variance at large strikes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acarr-lee-moment%22%20in%3Abody) |
 | `thm:cms-convexity-adjustment` CMS convexity adjustment in the linear terminal swap-rate model | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acms-convexity-adjustment%22%20in%3Abody) |
 | `thm:coherent-risk-representation` Robust representation of coherent risk measures on a finite space | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acoherent-risk-representation%22%20in%3Abody) |
@@ -2200,8 +2237,8 @@ graph TD
 | `thm:bates-terminal-cf` Bates terminal log-price characteristic function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abates-terminal-cf%22%20in%3Abody) |
 | `thm:black-cox-default` Black–Cox first-passage default | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ablack-cox-default%22%20in%3Abody) |
 | `thm:bs-american-market` The Black–Scholes market's American put is the canonical American put | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-american-market%22%20in%3Abody) |
-| `thm:bs-arbitrage-free-price` Uniqueness of the Black–Scholes pricing measure among square-integrable densities | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-arbitrage-free-price%22%20in%3Abody) |
 | `thm:bs-delta-hedge` Black–Scholes delta hedging | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-delta-hedge%22%20in%3Abody) |
+| `thm:bs-pricing-measure-l2` Uniqueness of the Black–Scholes pricing measure among square-integrable densities | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-pricing-measure-l2%22%20in%3Abody) |
 | `thm:finite-complete-superhedging` Superhedging at the unique price in a finite complete market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afinite-complete-superhedging%22%20in%3Abody) |
 | `thm:fissler-ziegel` A strictly consistent score for value at risk and expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afissler-ziegel%22%20in%3Abody) |
 | `thm:gaussian-expected-shortfall` Expected shortfall of a Gaussian loss | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Agaussian-expected-shortfall%22%20in%3Abody) |
@@ -2225,6 +2262,7 @@ graph TD
 | `thm:american-put-boundary-speed` Strictly negative speed of the exercise boundary of a classical solution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-speed%22%20in%3Abody) |
 | `thm:american-put-interior-pde` The American put price solves the pricing equation in the continuation region | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-interior-pde%22%20in%3Abody) |
 | `thm:american-put-smooth-fit` Smooth fit for the American put | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-smooth-fit%22%20in%3Abody) |
+| `thm:bs-arbitrage-free-price` The Black–Scholes call price and its stock hedge | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-arbitrage-free-price%22%20in%3Abody) |
 | `thm:jump-diffusion-market-incomplete` The jump-diffusion market has two pricing measures | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-market-incomplete%22%20in%3Abody) |
 | `thm:liquidation-first-passage` Liquidation before maturity as first passage | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aliquidation-first-passage%22%20in%3Abody) |
 | `thm:perpetual-american` Perpetual American option | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aperpetual-american%22%20in%3Abody) |

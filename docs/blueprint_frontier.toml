@@ -522,7 +522,7 @@ family = "diffusions"
 label = "thm:bs-pricing-measure-unique-general"
 title = "Black–Scholes: the pricing measure is unique for every density"
 statement = "In the Black–Scholes market every pricing measure up to the horizon that has a density with respect to the Girsanov measure of θ = (m − r)/σ, whether or not that density is square-integrable, agrees with the Girsanov measure on the information at the horizon, and so prices the European call at the Black–Scholes price."
-uses = ["thm:bs-arbitrage-free-price", "thm:girsanov-brownian-characterisation"]
+uses = ["thm:bs-pricing-measure-l2", "thm:girsanov-brownian-characterisation"]
 area = "valuation/diffusions"
 family = "diffusions"
 

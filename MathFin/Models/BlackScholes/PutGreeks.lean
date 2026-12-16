@@ -15,24 +15,19 @@ derive the five standard Greeks. The strategy is **put-call parity**:
 
   `P = V − S + K · e^{-rτ}`
 
-(where `V` is the call price `bsV`). Each Greek is then a one-step Mathlib
+(where `V` is the closed form `bsCallFormula`). Each Greek is then a one-step Mathlib
 derivative combinator applied to the corresponding call Greek + simple
 constant/identity derivatives + put-call symmetry `Φ(d) + Φ(-d) = 1`.
 
-## Main definitions
-
-* `bsP`: the Black–Scholes European put price as a function of the spot `S` and the time to
-  maturity `τ`, `K · e^{−rτ} · Φ(−d₂) − S · Φ(−d₁)`.
-
 ## Main results
 
-* `bsP_eq_bsV` — put-call parity for the price functions.
-* `hasDerivAt_bsP_S` — δ_P = Φ(d₁) − 1.
-* `hasDerivAt_deriv_bsP_S` — γ_P = ϕ(d₁) / (S σ √τ) (same as call gamma), from the
-  formula-level `hasDerivAt_bsP_SS`.
-* `hasDerivAt_bsP_tau` — θ_P in `τ`-form.
-* `hasDerivAt_bsP_sigma` — vega_P = S ϕ(d₁) √τ (same as call vega).
-* `hasDerivAt_bsP_r` — ρ_P = -K τ e^{-rτ} Φ(-d₂).
+* `bsPutFormula_eq_bsCallFormula` — put–call parity for the closed forms.
+* `hasDerivAt_bsPutFormula_S` — δ_P = Φ(d₁) − 1.
+* `hasDerivAt_deriv_bsPutFormula_S` — γ_P = ϕ(d₁) / (S σ √τ) (same as call gamma), from the
+  formula-level `hasDerivAt_bsPutFormula_SS`.
+* `hasDerivAt_bsPutFormula_tau` — θ_P in `τ`-form.
+* `hasDerivAt_bsPutFormula_sigma` — vega_P = S ϕ(d₁) √τ (same as call vega).
+* `hasDerivAt_bsPutFormula_r` — ρ_P = -K τ e^{-rτ} Φ(-d₂).
 
 ## References
 
@@ -49,28 +44,15 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory Real
 
-/-- Black–Scholes European put price as a function of `(S, τ)`. -/
-noncomputable def bsP (K r σ : ℝ) (S τ : ℝ) : ℝ :=
-  K * Real.exp (-(r * τ)) * Phi (-bsd2 S K r σ τ) - S * Phi (-bsd1 S K r σ τ)
-
-/-- **Put-call parity** (price form): `bsP = bsV − S + K · e^{-rτ}`. -/
-@[pricing =]
-lemma bsP_eq_bsV (K r σ S τ : ℝ) :
-    bsP K r σ S τ = bsV K r σ S τ - S + K * Real.exp (-(r * τ)) := by
-  unfold bsP bsV
-  have h_d1 := Phi_add_Phi_neg (bsd1 S K r σ τ)
-  have h_d2 := Phi_add_Phi_neg (bsd2 S K r σ τ)
-  linear_combination -S * h_d1 + K * Real.exp (-(r * τ)) * h_d2
-
 /-- **Put delta**: `∂_S P = Φ(d₁) − 1`. -/
-lemma hasDerivAt_bsP_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+lemma hasDerivAt_bsPutFormula_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (fun s ↦ bsP K r σ s τ) (Phi (bsd1 S K r σ τ) - 1) S := by
-  have h_eq : (fun s : ℝ ↦ bsP K r σ s τ)
-            = fun s ↦ bsV K r σ s τ - s + K * Real.exp (-(r * τ)) := by
-    funext s; exact bsP_eq_bsV K r σ s τ
+    HasDerivAt (fun s ↦ bsPutFormula K r σ s τ) (Phi (bsd1 S K r σ τ) - 1) S := by
+  have h_eq : (fun s : ℝ ↦ bsPutFormula K r σ s τ)
+            = fun s ↦ bsCallFormula K r σ s τ - s + K * Real.exp (-(r * τ)) := by
+    funext s; exact bsPutFormula_eq_bsCallFormula K r σ s τ
   rw [h_eq]
-  have h_V := hasDerivAt_bsV_S (r := r) hK hσ hS hτ
+  have h_V := hasDerivAt_bsCallFormula_S (r := r) hK hσ hS hτ
   have h_id : HasDerivAt (fun s : ℝ ↦ s) 1 S := hasDerivAt_id S
   have h_const : HasDerivAt (fun _ : ℝ ↦ K * Real.exp (-(r * τ))) 0 S := hasDerivAt_const _ _
   have h := (h_V.sub h_id).add h_const
@@ -79,38 +61,39 @@ lemma hasDerivAt_bsP_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
 
 /-- **The put gamma formula**: the S-derivative of the put delta `Φ(d₁) − 1` is
 `ϕ(d₁) / (S σ √τ)` — the call's gamma formula, since the two deltas differ by a constant.
-The second derivative of the put price itself is `hasDerivAt_deriv_bsP_S`. -/
-private lemma hasDerivAt_bsP_SS {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+The second derivative of the put price itself is `hasDerivAt_deriv_bsPutFormula_S`. -/
+private lemma hasDerivAt_bsPutFormula_SS {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
     HasDerivAt (fun s ↦ Phi (bsd1 s K r σ τ) - 1)
       (gaussianPDFReal 0 1 (bsd1 S K r σ τ) / (S * σ * Real.sqrt τ)) S :=
   (hasDerivAt_Phi_bsd1_S (r := r) hK hσ hS hτ).sub_const 1
 
 /-- **Put gamma**: `∂²P/∂S² = ϕ(d₁) / (S σ √τ)`, for the put price itself: the put delta
-`Φ(d₁) − 1` is `∂P/∂S` on all of `S > 0` (`hasDerivAt_bsP_S`), and its derivative is the gamma
-formula (`hasDerivAt_bsP_SS`). -/
-theorem hasDerivAt_deriv_bsP_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+`Φ(d₁) − 1` is `∂P/∂S` on all of `S > 0` (`hasDerivAt_bsPutFormula_S`), and its derivative is the
+gamma
+formula (`hasDerivAt_bsPutFormula_SS`). -/
+theorem hasDerivAt_deriv_bsPutFormula_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (deriv fun s ↦ bsP K r σ s τ)
+    HasDerivAt (deriv fun s ↦ bsPutFormula K r σ s τ)
       (gaussianPDFReal 0 1 (bsd1 S K r σ τ) / (S * σ * Real.sqrt τ)) S :=
   hasDerivAt_deriv_of_eventually
-    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_bsP_S hK hσ hs hτ)
-    (hasDerivAt_bsP_SS hK hσ hS hτ)
+    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_bsPutFormula_S hK hσ hs hτ)
+    (hasDerivAt_bsPutFormula_SS hK hσ hS hτ)
 
 /-- **Put theta** (`∂_τ` form): `∂_τ P = σ S ϕ(d₁) / (2 √τ) − r K e^{-rτ} Φ(-d₂)`.
 
 Via parity: `∂_τ P = ∂_τ V + ∂_τ (K e^{-rτ}) = (call theta) − r K e^{-rτ}`.
 The `Φ(d₂) → Φ(-d₂)` rearrangement uses `Φ(d₂) + Φ(-d₂) = 1`. -/
-lemma hasDerivAt_bsP_tau {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+lemma hasDerivAt_bsPutFormula_tau {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (fun t ↦ bsP K r σ S t)
+    HasDerivAt (fun t ↦ bsPutFormula K r σ S t)
       (σ * S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) / (2 * Real.sqrt τ)
         - r * K * Real.exp (-(r * τ)) * Phi (-bsd2 S K r σ τ)) τ := by
-  have h_eq : (fun t : ℝ ↦ bsP K r σ S t)
-            = fun t ↦ bsV K r σ S t - S + K * Real.exp (-(r * t)) := by
-    funext t; exact bsP_eq_bsV K r σ S t
+  have h_eq : (fun t : ℝ ↦ bsPutFormula K r σ S t)
+            = fun t ↦ bsCallFormula K r σ S t - S + K * Real.exp (-(r * t)) := by
+    funext t; exact bsPutFormula_eq_bsCallFormula K r σ S t
   rw [h_eq]
-  have h_V := hasDerivAt_bsV_tau (r := r) hK hσ hS hτ
+  have h_V := hasDerivAt_bsCallFormula_tau (r := r) hK hσ hS hτ
   have h_const_S : HasDerivAt (fun _ : ℝ ↦ S) 0 τ := hasDerivAt_const _ _
   have h_neg_r : HasDerivAt (fun t : ℝ ↦ -(r * t)) (-r) τ := by
     have h := (hasDerivAt_id τ).const_mul r
@@ -126,15 +109,15 @@ lemma hasDerivAt_bsP_tau {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
 
 /-- **Put vega**: `∂_σ P = S · ϕ(d₁) · √τ` — same as call vega (the `−S + K e^{-rτ}`
 correction is `σ`-independent). -/
-lemma hasDerivAt_bsP_sigma {K r : ℝ} (hK : 0 < K)
+lemma hasDerivAt_bsPutFormula_sigma {K r : ℝ} (hK : 0 < K)
     {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
-    HasDerivAt (fun s ↦ bsP K r s S τ)
+    HasDerivAt (fun s ↦ bsPutFormula K r s S τ)
       (S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) * Real.sqrt τ) σ := by
-  have h_eq : (fun s : ℝ ↦ bsP K r s S τ)
-            = fun s ↦ bsV K r s S τ - S + K * Real.exp (-(r * τ)) := by
-    funext s; exact bsP_eq_bsV K r s S τ
+  have h_eq : (fun s : ℝ ↦ bsPutFormula K r s S τ)
+            = fun s ↦ bsCallFormula K r s S τ - S + K * Real.exp (-(r * τ)) := by
+    funext s; exact bsPutFormula_eq_bsCallFormula K r s S τ
   rw [h_eq]
-  have h_V := hasDerivAt_bsV_sigma (r := r) hK hS hσ hτ
+  have h_V := hasDerivAt_bsCallFormula_sigma (r := r) hK hS hσ hτ
   unfold bsVega at h_V
   have h_const_S : HasDerivAt (fun _ : ℝ ↦ S) 0 σ := hasDerivAt_const _ _
   have h_const_disc : HasDerivAt (fun _ : ℝ ↦ K * Real.exp (-(r * τ))) 0 σ := hasDerivAt_const _ _
@@ -146,15 +129,15 @@ lemma hasDerivAt_bsP_sigma {K r : ℝ} (hK : 0 < K)
 
 Via parity: `∂_r P = ∂_r V + ∂_r (K e^{-rτ}) = K τ e^{-rτ} Φ(d₂) − K τ e^{-rτ}`,
 and `Φ(d₂) − 1 = -Φ(-d₂)`. -/
-lemma hasDerivAt_bsP_r {K σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
+lemma hasDerivAt_bsPutFormula_r {K σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
     {S : ℝ} (hS : 0 < S) (r : ℝ) :
-    HasDerivAt (fun r' ↦ bsP K r' σ S τ)
+    HasDerivAt (fun r' ↦ bsPutFormula K r' σ S τ)
       (-(K * τ * Real.exp (-(r * τ)) * Phi (-bsd2 S K r σ τ))) r := by
-  have h_eq : (fun r' : ℝ ↦ bsP K r' σ S τ)
-            = fun r' ↦ bsV K r' σ S τ - S + K * Real.exp (-(r' * τ)) := by
-    funext r'; exact bsP_eq_bsV K r' σ S τ
+  have h_eq : (fun r' : ℝ ↦ bsPutFormula K r' σ S τ)
+            = fun r' ↦ bsCallFormula K r' σ S τ - S + K * Real.exp (-(r' * τ)) := by
+    funext r'; exact bsPutFormula_eq_bsCallFormula K r' σ S τ
   rw [h_eq]
-  have h_V := hasDerivAt_bsV_r hK hσ hτ hS r
+  have h_V := hasDerivAt_bsCallFormula_r hK hσ hτ hS r
   have h_const_S : HasDerivAt (fun _ : ℝ ↦ S) 0 r := hasDerivAt_const _ _
   have h_neg : HasDerivAt (fun r' : ℝ ↦ -(r' * τ)) (-τ) r := by
     have h := (hasDerivAt_id r).mul_const τ

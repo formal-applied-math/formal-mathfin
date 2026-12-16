@@ -37,7 +37,7 @@ for instance, `ptDownOutCall` is a junk value. The theorems that consume positiv
 The continuous down-and-out call is the library's `ptDownOutCall`
 (`PartialTimeBarrierOption.lean`, the full-life branch with `X ≥ H`) at cost of carry `b = r`;
 no second closed form is introduced. Its image form
-`V(S) − (H/S)^{2r/σ²−1} · V(H²/S)`, with `V` the Black–Scholes call price `bsV`, is the
+`V(S) − (H/S)^{2r/σ²−1} · V(H²/S)`, with `V` the Black–Scholes call price `bsCallFormula`, is the
 reciprocal-ratio form of the display `V(S) − (S/B)^{1−2(r−q)/σ²} V(B²/S)` of
 [HowisonSteinberg2005], §2 (unnumbered, restated as eq. (7) in §3.7), for a strike above the
 barrier `B = H` and with a dividend yield `q`; the printed ratio with dividend yield `q` is
@@ -54,14 +54,16 @@ for the barrier formulas in `q` and in/out form) for a strike above the barrier.
 * `bgkDownOutCall`: `ptDownOutCall` at the shifted down barrier, the BGK approximation to the
   discretely monitored down-and-out call. It reads as a price only for `σ > 0`, `0 < T`,
   `1 ≤ m`, `0 < S, K, H`, a shifted barrier at most `K` and spot above it.
-* `bgkKnockIn`: the BGK knock-in expression, the vanilla price `bsV` minus `bgkDownOutCall`. It
+* `bgkKnockIn`: the BGK knock-in expression, the vanilla price `bsCallFormula` minus
+`bgkDownOutCall`. It
   reads as the down-and-in price only under the conditions of `bgkDownOutCall`; at `H = 0` it is
-  `bsV`, a junk value (a zero barrier never knocks in).
+  `bsCallFormula`, a junk value (a zero barrier never knocks in).
 
 ## Main results
 
 * `bgkDownOutCall_zero_barrier`, `bgkKnockIn_zero_barrier`: at `H = 0` the BGK expression is the
-  junk value `0` (by `ptDownOutCall_zero_barrier`), and the BGK knock-in is the vanilla `bsV`.
+  junk value `0` (by `ptDownOutCall_zero_barrier`), and the BGK knock-in is the vanilla
+  `bsCallFormula`.
 * The facts about `ptDownOutCall` itself (image form, zero barrier, spatial and time scaling,
   continuity in the barrier) are in `PartialTimeBarrierOption.lean`.
 * `bgkDownBarrier_timeScale`, `bgkDownOutCall_timeScale`: the shift `σ√(T/m)` is fixed by the same
@@ -69,7 +71,8 @@ for the barrier formulas in `q` and in/out form) for a strike above the barrier.
 * `tendsto_bgkDownBarrier`: the shifted barrier tends to `H` as the number of dates `m → ∞`.
 * `tendsto_bgkDownOutCall`: as `m → ∞` the BGK expression tends to `ptDownOutCall` at `H`.
 * `abs_knockIn_sub_bgkKnockIn_le`: a linear rearrangement of in–out parity
-  (`knockIn_add_knockOut_eq_bsV`), for an arbitrary measurable event `A`: a bound on the error of
+  (`knockIn_add_knockOut_eq_bsCallFormula`), for an arbitrary measurable event `A`: a bound on the
+  error of
   the BGK knock-out expression against a knock-out value transfers to the knock-in. It does not
   link `A` to `H` or the monitoring dates.
 
@@ -129,10 +132,11 @@ noncomputable def bgkDownOutCall (β : ℝ) (m : ℕ) (K H r σ S T : ℝ) : ℝ
 
 /-- The BGK knock-in expression: the Black–Scholes vanilla call price minus `bgkDownOutCall`. It
 reads as the down-and-in price only under the conditions of `bgkDownOutCall` (`σ > 0`, `0 < T`,
-`0 < S, K, H`, shifted barrier at most `K` and below the spot, `1 ≤ m`); at `H = 0` it is `bsV`, a
+`0 < S, K, H`, shifted barrier at most `K` and below the spot, `1 ≤ m`); at `H = 0` it is
+`bsCallFormula`, a
 junk value, not `0`. -/
 noncomputable def bgkKnockIn (β : ℝ) (m : ℕ) (K H r σ S T : ℝ) : ℝ :=
-  bsV K r σ S T - bgkDownOutCall β m K H r σ S T
+  bsCallFormula K r σ S T - bgkDownOutCall β m K H r σ S T
 
 /-- **Zero barrier is a junk corner.** At `H = 0` the shifted barrier is `0` and `bgkDownOutCall`
 is the junk value `0` of `ptDownOutCall_zero_barrier`, not the vanilla price. -/
@@ -141,10 +145,11 @@ theorem bgkDownOutCall_zero_barrier {β : ℝ} {m : ℕ} {K r σ S T : ℝ} :
   simp [bgkDownOutCall, bgkDownBarrier, ptDownOutCall_zero_barrier]
 
 /-- **Zero barrier is a junk corner for the knock-in.** At `H = 0` the BGK knock-in expression is
-the whole vanilla price `bsV`, whereas a down-and-in call with a zero barrier never knocks in and is
+the whole vanilla price `bsCallFormula`, whereas a down-and-in call with a zero barrier never knocks
+in and is
 worth `0`; the value is a junk value. -/
 theorem bgkKnockIn_zero_barrier {β : ℝ} {m : ℕ} {K r σ S T : ℝ} :
-    bgkKnockIn β m K 0 r σ S T = bsV K r σ S T := by
+    bgkKnockIn β m K 0 r σ S T = bsCallFormula K r σ S T := by
   simp [bgkKnockIn, bgkDownOutCall_zero_barrier]
 
 /-- The shifted down barrier is unchanged under `(σ, T) ↦ (σ √c, T / c)` with `m` fixed: the
@@ -194,8 +199,10 @@ the knock-out and knock-in calls for a measurable barrier event `A` be the contr
 with `f` the call payoff and discount factor `e^{−rT}`. If the BGK knock-out expression is within
 `ε` of the knock-out value (for example `A` the event that some monitoring date has the price at
 or below the barrier, taken as a hypothesis), then the BGK knock-in expression is within `ε` of
-the knock-in value: `knockIn + knockOut = bsV` (`knockIn_add_knockOut_eq_bsV`) and
-`bgkKnockIn = bsV − bgkDownOutCall`. This is a linear rearrangement of in–out parity with `A`
+the knock-in value: `knockIn + knockOut = bsCallFormula` (`knockIn_add_knockOut_eq_bsCallFormula`)
+and
+`bgkKnockIn = bsCallFormula − bgkDownOutCall`. This is a linear rearrangement of in–out parity with
+`A`
 arbitrary, not tied to `H` or to the monitoring dates; the BGK accuracy claim enters only as the
 hypothesis and is not proved. -/
 theorem abs_knockIn_sub_bgkKnockIn_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -211,7 +218,7 @@ theorem abs_knockIn_sub_bgkKnockIn_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
         (fun _ _ ↦ A.indicator (fun ω ↦ max (bsTerminal S r σ T (Z ω) - K) 0))
         - bgkKnockIn β m K H r σ S T| ≤ ε := by
   rw [← discountedValue_eq_contract_value] at hout ⊢
-  have hp := knockIn_add_knockOut_eq_bsV h hA
+  have hp := knockIn_add_knockOut_eq_bsCallFormula h hA
   unfold knockInValue knockOutValue at hp
   have : discountedValue (Real.exp (-r * T)) Q
         (A.indicator fun ω ↦ max (bsTerminal S r σ T (Z ω) - K) 0) - bgkKnockIn β m K H r σ S T

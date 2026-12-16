@@ -35,7 +35,7 @@ stochastic-process hypotheses:
   high branch `< 1/2`; ATM posterior variance `m(F)` below the unconditional mean; posterior
   on the high branch → 1 in both wings (the log-density ratio is a downward parabola in
   `ln(K/F)`); and nonconstancy of the posterior variance `m` on the positive strikes;
-* the posterior read off option prices (`cointossPhi_eq_deriv_deriv_bsV`,
+* the posterior read off option prices (`cointossPhi_eq_deriv_deriv_bsCallFormula`,
   `cointossPostHi_eq_strike_convexity`, `cointossM_eq_strike_convexity`): by
   Breeden–Litzenberger (`breedenLitzenberger`), each branch density is the second strike
   derivative of that branch's Black–Scholes call price, so the Bayes weights and the posterior
@@ -84,7 +84,7 @@ stochastic-process hypotheses:
 * `cointossM_nonconstant`: the posterior variance is not constant in the strike.
 * `cointossPostHi_eq_strike_convexity`, `cointossM_eq_strike_convexity`: the posterior weight and
   posterior variance are ratios of second strike derivatives of the branch call prices
-  `bsV K 0 σ F 1`.
+  `bsCallFormula K 0 σ F 1`.
 
 ## References
 
@@ -471,38 +471,43 @@ theorem cointossM_nonconstant {F σ_lo σ_hi v_lo v_hi : ℝ} (hF : 0 < F)
 
 Each branch density `φ_c` is the lognormal density that Breeden–Litzenberger reads off the
 second strike derivative of the branch's call price: `φ_c(K) = ∂²_K C_c(K)` with
-`C_c(K) = bsV K 0 σ_c F 1` (zero rate, unit maturity, so the discount factor is `1`). The Bayes
+`C_c(K) = bsCallFormula K 0 σ_c F 1` (zero rate, unit maturity, so the discount factor is `1`). The
+Bayes
 posterior of Ex. 11.2 is therefore a ratio of call-price convexities, the quantities a
 calibration observes. -/
 
 /-- **A branch density is a call-price convexity.** For `F, σ, K > 0`,
-`φ_σ(K) = ∂²_K bsV(K, 0, σ, F, 1)`: Breeden–Litzenberger at zero rate and unit maturity. -/
-theorem cointossPhi_eq_deriv_deriv_bsV {F σ K : ℝ} (hF : 0 < F) (hσ : 0 < σ) (hK : 0 < K) :
-    cointossPhi F σ K = deriv (deriv fun k ↦ bsV k 0 σ F 1) K := by
+`φ_σ(K) = ∂²_K bsCallFormula(K, 0, σ, F, 1)`: Breeden–Litzenberger at zero rate and unit maturity.
+-/
+theorem cointossPhi_eq_deriv_deriv_bsCallFormula {F σ K : ℝ} (hF : 0 < F) (hσ : 0 < σ) (hK : 0 < K)
+  :
+    cointossPhi F σ K = deriv (deriv fun k ↦ bsCallFormula k 0 σ F 1) K := by
   rw [(breedenLitzenberger hF hσ hK one_pos).deriv]
   simp [cointossPhi]
 
 /-- **The posterior weight of the high branch from call prices.** For `F, K > 0` and positive
 branch volatilities, `P(hi | S_T = K) = C_hi''(K) / (C_lo''(K) + C_hi''(K))`, where
-`C_c(K) = bsV K 0 σ_c F 1`. -/
+`C_c(K) = bsCallFormula K 0 σ_c F 1`. -/
 theorem cointossPostHi_eq_strike_convexity {F σ_lo σ_hi K : ℝ} (hF : 0 < F) (hlo : 0 < σ_lo)
     (hhi : 0 < σ_hi) (hK : 0 < K) :
     cointossPostHi F σ_lo σ_hi K =
-      deriv (deriv fun k ↦ bsV k 0 σ_hi F 1) K /
-        (deriv (deriv fun k ↦ bsV k 0 σ_lo F 1) K + deriv (deriv fun k ↦ bsV k 0 σ_hi F 1) K) := by
-  rw [cointossPostHi, cointossPhi_eq_deriv_deriv_bsV hF hlo hK,
-    cointossPhi_eq_deriv_deriv_bsV hF hhi hK]
+      deriv (deriv fun k ↦ bsCallFormula k 0 σ_hi F 1) K /
+        (deriv (deriv fun k ↦ bsCallFormula k 0 σ_lo F 1) K + deriv (deriv fun k ↦ bsCallFormula k 0
+          σ_hi F 1) K) := by
+  rw [cointossPostHi, cointossPhi_eq_deriv_deriv_bsCallFormula hF hlo hK,
+    cointossPhi_eq_deriv_deriv_bsCallFormula hF hhi hK]
 
 /-- **The posterior variance from call prices.** For `F, K > 0` and positive branch
 volatilities, `m(K) = (v_lo·C_lo''(K) + v_hi·C_hi''(K)) / (C_lo''(K) + C_hi''(K))`. -/
 theorem cointossM_eq_strike_convexity {F σ_lo σ_hi v_lo v_hi K : ℝ} (hF : 0 < F)
     (hlo : 0 < σ_lo) (hhi : 0 < σ_hi) (hK : 0 < K) :
     cointossM F σ_lo σ_hi v_lo v_hi K =
-      (v_lo * deriv (deriv fun k ↦ bsV k 0 σ_lo F 1) K
-          + v_hi * deriv (deriv fun k ↦ bsV k 0 σ_hi F 1) K) /
-        (deriv (deriv fun k ↦ bsV k 0 σ_lo F 1) K + deriv (deriv fun k ↦ bsV k 0 σ_hi F 1) K) := by
-  rw [cointossM, cointossPhi_eq_deriv_deriv_bsV hF hlo hK,
-    cointossPhi_eq_deriv_deriv_bsV hF hhi hK]
+      (v_lo * deriv (deriv fun k ↦ bsCallFormula k 0 σ_lo F 1) K
+          + v_hi * deriv (deriv fun k ↦ bsCallFormula k 0 σ_hi F 1) K) /
+        (deriv (deriv fun k ↦ bsCallFormula k 0 σ_lo F 1) K + deriv (deriv fun k ↦ bsCallFormula k 0
+          σ_hi F 1) K) := by
+  rw [cointossM, cointossPhi_eq_deriv_deriv_bsCallFormula hF hlo hK,
+    cointossPhi_eq_deriv_deriv_bsCallFormula hF hhi hK]
 
 /-! ## The posterior as a conditional expectation
 

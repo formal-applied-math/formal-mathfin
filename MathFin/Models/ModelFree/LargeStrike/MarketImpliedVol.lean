@@ -130,7 +130,7 @@ delivered at `T` as spot, is the `Q`-price of the call struck at `K` and paid at
 def IsLargeStrikeImpliedVol (M : Market Unit Ω) (Q : Measure Ω) (r : ℝ) (T : ℝ≥0) (I : ℝ → ℝ) :
     Prop :=
   ∀ᶠ K in atTop, 0 < I K ∧
-    bsV K r (I K) (M.price Q (.pay T (.obs () T))) T = M.price Q (europeanCall K T)
+    bsCallFormula K r (I K) (M.price Q (.pay T (.obs () T))) T = M.price Q (europeanCall K T)
 
 /-- **The implied volatility at large strikes is unique**: two functions that are implied
 volatilities of the calls at all large strikes agree at all large strikes, because the
@@ -153,7 +153,7 @@ theorem IsPricingMeasure.existsUnique_impliedVol (hQ : M.IsPricingMeasure T Q)
     (hT : 0 < T) {K : ℝ} (hK : 0 < K) (hlo : Q {ω | M.asset () T ω < K} ≠ 0)
     (hhi : Q {ω | K < M.asset () T ω} ≠ 0) :
     ∃! σ, 0 < σ ∧
-      bsV K r σ (M.price Q (.pay T (.obs () T))) T = M.price Q (europeanCall K T) := by
+      bsCallFormula K r σ (M.price Q (.pay T (.obs () T))) T = M.price Q (europeanCall K T) := by
   have := hQ.isProb
   have hint : Integrable (M.asset () T) Q := hQ.integrable_asset_of_numeraire_exp hN
   have hcall : Integrable (fun ω ↦ max (M.asset () T ω - K) 0) Q :=
@@ -172,7 +172,7 @@ theorem IsPricingMeasure.existsUnique_impliedVol (hQ : M.IsPricingMeasure T Q)
     hhi (measure_mono_null (fun ω hω ↦ hK.trans hω) h)
   -- existence and uniqueness for every price strictly inside the no-arbitrage bounds
   have key : ∀ {S C : ℝ}, max (S - K * rexp (-(r * T))) 0 < C → C < S →
-      ∃! σ, 0 < σ ∧ bsV K r σ S T = C := fun {S C} hlo hhi ↦ by
+      ∃! σ, 0 < σ ∧ bsCallFormula K r σ S T = C := fun {S C} hlo hhi ↦ by
     obtain ⟨σ, hσ, hC, hu⟩ := MathFin.exists_impliedVol_of_lt hK (NNReal.coe_pos.2 hT)
       ((le_max_right _ _).trans_lt (hlo.trans hhi)) ⟨hlo, hhi⟩
     exact ⟨σ, ⟨hσ, hC⟩, fun σ' h ↦ hu σ' h.1 h.2⟩

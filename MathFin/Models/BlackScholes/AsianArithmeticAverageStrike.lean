@@ -70,8 +70,9 @@ derived here. Rogers and Shi's paper itself was not read.
   `condBoundCall D u d c zs ≤ D · E[(S_T − (1/N) ∑ᵢ S_{tᵢ})⁺]`,
   with the conditional mean, the single crossing and the root all derived.
   `condBoundCall_one_fixing_le` specialises it to `N = 1`, where the bound is
-  `S · bsV 1 r σ 1 (T − t)`.
-* `condBoundCall_one_fixing`: with one fixing `t < T` the bound is `S₀ · bsV 1 r σ 1 (T − t)`,
+  `S · bsCallFormula 1 r σ 1 (T − t)`.
+* `condBoundCall_one_fixing`: with one fixing `t < T` the bound is `S₀ · bsCallFormula 1 r σ 1 (T −
+t)`,
   the forward-start call struck at the fixing; `condBoundCall_one_fixing_eq_marketPrice` states
   it as `S` times the Black–Scholes market's price of `forwardStartCall 1 t₁ T`.
 
@@ -308,7 +309,7 @@ theorem condBoundCall_eq_forward {m : ℕ} (D : ℝ) (a F c : Fin m → ℝ) (hF
 /-- **One fixing at `t < T`.** The data are `u = (−1, 1)` at dates
 `(t, T)` and forwards `(S e^{rt}, S e^{rT})`. Then `expSum` is positive exactly to the right of
 `z* = s/2 − rτ/s` (`τ = T − t`, `s = σ√τ`), and the conditioning bound with discount `e^{−rT}`
-equals `S · bsV 1 r σ 1 (T − t)`: the forward-start call `(S_T − S_t)⁺`, priced by the
+equals `S · bsCallFormula 1 r σ 1 (T − t)`: the forward-start call `(S_T − S_t)⁺`, priced by the
 Black–Scholes formula at unit spot and strike. The identity itself uses only `τ = T − t > 0`;
 it is the forward-start price when also `0 < t` (`condBoundCall_one_fixing_eq_marketPrice`),
 and no past fixings enter. -/
@@ -321,7 +322,7 @@ theorem condBoundCall_one_fixing (S r σ t T : ℝ) (hS : 0 < S) (hσ : 0 < σ)
     let d := condShift F c
     let zs := σ * Real.sqrt (T - t) / 2 - r * (T - t) / (σ * Real.sqrt (T - t))
     (∀ z, 0 < expSum u d c z ↔ zs < z) ∧
-      condBoundCall (Real.exp (-(r * T))) u d c zs = S * bsV 1 r σ 1 (T - t) := by
+      condBoundCall (Real.exp (-(r * T))) u d c zs = S * bsCallFormula 1 r σ 1 (T - t) := by
   intro ts u F c d zs
   have hτ : 0 < T - t := sub_pos.2 htT
   have hsq : 0 < Real.sqrt (T - t) := Real.sqrt_pos.2 hτ
@@ -387,7 +388,7 @@ theorem condBoundCall_one_fixing (S r σ t T : ℝ) (hS : 0 < S) (hσ : 0 < σ)
   have hd2 : bsd2 1 1 r σ (T - t) = -zs := by
     unfold bsd2
     rw [hd1]; ring
-  rw [bsV, hd1, hd2]
+  rw [bsCallFormula, hd1, hd2]
   simp only [u, hF0, hF1]
   simp only [Fin.isValue, Matrix.cons_val_zero, neg_mul, one_mul, zero_sub, Matrix.cons_val_one,
     Matrix.cons_val_fin_one]
@@ -398,7 +399,8 @@ theorem condBoundCall_one_fixing (S r σ t T : ℝ) (hS : 0 < S) (hσ : 0 < σ)
 
 /-- **The one-fixing bound is `S` times the market price of the forward-start call.** In the
 Black–Scholes market of spot `1`, drift and rate `r`, the pricing measure's price of
-`forwardStartCall 1 t₁ T` (reset date `0 < t₁ < T`, horizon `H ≥ T`) is `bsV 1 r σ 1 (T − t₁)`
+`forwardStartCall 1 t₁ T` (reset date `0 < t₁ < T`, horizon `H ≥ T`) is `bsCallFormula 1 r σ 1 (T −
+t₁)`
 (`price_forwardStartCall_constGirsanovMeasure`, Rubinstein's factorization), so the one-fixing
 conditioning bound of `condBoundCall_one_fixing` is `S` times it: the call struck at the fixing,
 grounded in the pricing functional. -/
@@ -927,7 +929,7 @@ lemma avgStrikeWeight_one : avgStrikeWeight 1 = ![-1, 1] := by
 
 /-- **The one-fixing case of `condBoundCall_le_avgStrike_call`.** With `N = 1` and dates
 `(t, T)`, `t < T`, the unconditional bound reads
-`S · bsV 1 r σ 1 (T − t) ≤ e^{−rT} E[(S_T − S_t)⁺]`: the closed form of
+`S · bsCallFormula 1 r σ 1 (T − t) ≤ e^{−rT} E[(S_T − S_t)⁺]`: the closed form of
 `condBoundCall_one_fixing` is a lower bound for the discounted forward-start payoff under the
 Brownian model, with the conditional mean derived. For `0 < t` this is an equality
 (`value_forwardStartCall`), so the lemma checks the `N`-fixing theorem at `N = 1` and adds no
@@ -936,7 +938,7 @@ theorem condBoundCall_one_fixing_le {Ω : Type*} {m0 : MeasurableSpace Ω} {P : 
     [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
     (hWmeas : ∀ s, Measurable (W s)) (S r σ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (t T : ℝ≥0)
     (htT : t < T) :
-    S * bsV 1 r σ 1 (T - t) ≤ Real.exp (-(r * T)) * ∫ ω, max
+    S * bsCallFormula 1 r σ 1 (T - t) ≤ Real.exp (-(r * T)) * ∫ ω, max
       (S * Real.exp ((r - σ ^ 2 / 2) * T + σ * W T ω)
         - S * Real.exp ((r - σ ^ 2 / 2) * t + σ * W t ω)) 0 ∂P := by
   obtain ⟨zs, hpos, hb⟩ := condBoundCall_le_avgStrike_call hW hWmeas S r σ hS hσ 1

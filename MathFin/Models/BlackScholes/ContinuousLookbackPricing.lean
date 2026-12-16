@@ -18,7 +18,7 @@ transcribes the continuous-monitoring closed form for its price — Goldman, Sos
 "Path Dependent Options: 'Buy at the Low, Sell at the High'", *J. Finance* 34(5) (1979),
 1111–1127, in the cost-of-carry form of Haug, *The Complete Guide to Option Pricing Formulas*,
 2nd ed. (2007), ch. 4, "Floating-Strike Lookback Options" — and proves a reduction of the
-transcribed closed form to the already-built vanilla Black–Scholes call (`bsV`,
+transcribed closed form to the already-built vanilla Black–Scholes call (`bsCallFormula`,
 `Models/BlackScholes/PDE.lean`).
 
 Transcribed from QuantLib's `ql/pricingengines/lookback/analyticcontinuousfloatinglookback.cpp`
@@ -46,7 +46,8 @@ file. **This is also a transcription, not a derivation**: that the formula equal
 expected lookback payoff needs the joint law of a drifted Brownian motion and its running
 extremum (the reflection principle) — specifically, a closed form for that law linking it to
 this file's `Φ`/power-function expression. `Lookback.lean` proves the static payoff bound
-`max(S−K,0) ≤ max(M−K,0)` and its discounted-expectation form `bsV_le_lookbackCall` (valid for
+`max(S−K,0) ≤ max(M−K,0)` and its discounted-expectation form `bsCallFormula_le_lookbackCall` (valid
+for
 *any* a.s.-dominating `M`, with `M`'s law unused); neither links to a closed form for the running
 extremum's law, which is the piece this file's transcription route sidesteps.
 
@@ -64,10 +65,12 @@ extremum's law, which is the piece this file's transcription route sidesteps.
 
 ## Main results
 
-* `lookbackFloatingCall_ge_bsV`: **the reduction**. With no dividend (`q = 0`, so `b = r`), a
+* `lookbackFloatingCall_ge_bsCallFormula`: **the reduction**. With no dividend (`q = 0`, so `b =
+r`), a
   nonzero rate `r ≠ 0` (the closed form divides by the carry) and `0 < m`, `0 < S`, the
   transcribed floating-strike call closed form is at least the vanilla Black–Scholes call struck
-  at the running minimum: `bsV m r σ S T ≤ lookbackFloatingPrice 1 S m r 0 σ T`. This is proved
+  at the running minimum: `bsCallFormula m r σ S T ≤ lookbackFloatingPrice 1 S m r 0 σ T`. This is
+  proved
   directly from the transcribed closed form (not via any payoff-dominance argument), by isolating
   the one term that could break the bound —
   `(S/m)^{−2r/σ²}·Φ(−a₁ + 2r√T/σ) − e^{rT}·Φ(−a₁)`, the term with a
@@ -81,7 +84,8 @@ extremum's law, which is the piece this file's transcription route sidesteps.
   share only the theme that a lookback value dominates a vanilla one.
 * `lookbackFloatingCall_ge_marketPrice`: **the trunk-grounded comparison**. The same dominance
   composed with the Black-Scholes market's own pricing of the European call
-  (`price_europeanCall_eq_bsV`): the lookback call dominates whatever the market charges for the
+  (`price_europeanCall_eq_bsCallFormula`): the lookback call dominates whatever the market charges
+  for the
   vanilla call struck at the running minimum, so the bound holds at the level of the pricing
   functional, not only at the level of the transcribed closed form.
 
@@ -173,9 +177,9 @@ theorem lookbackTiltGap_mul_self_sign {x r k d : ℝ} (hx : 0 < x) (hk : k = x *
 running minimum**, with no dividend (`q = 0`, so `b = r`) and a nonzero rate: the closed form's
 `σ²/(2b)` factor is a division by the carry. It is a direct argument from the transcribed closed
 form, not through the payoff. -/
-theorem lookbackFloatingCall_ge_bsV {S m r σ T : ℝ} (hm : 0 < m) (hS : 0 < S) (hr : r ≠ 0)
+theorem lookbackFloatingCall_ge_bsCallFormula {S m r σ T : ℝ} (hm : 0 < m) (hS : 0 < S) (hr : r ≠ 0)
     (hσ : 0 < σ) (hT : 0 < T) :
-    bsV m r σ S T ≤ lookbackFloatingPrice 1 S m r 0 σ T := by
+    bsCallFormula m r σ S T ≤ lookbackFloatingPrice 1 S m r 0 σ T := by
   obtain ⟨t, ht, rfl⟩ : ∃ t, 0 < t ∧ T = t ^ 2 :=
     ⟨Real.sqrt T, Real.sqrt_pos.mpr hT, (Real.sq_sqrt hT.le).symm⟩
   set a1 : ℝ := bsd1 S m r σ (t ^ 2) with ha1_def
@@ -193,10 +197,11 @@ theorem lookbackFloatingCall_ge_bsV {S m r σ T : ℝ} (hm : 0 < m) (hS : 0 < S)
     rw [hk_def]
     field_simp
     ring
-  have hcarry : (lookbackFloatingPrice 1 S m r 0 σ (t ^ 2)) - bsV m r σ S (t ^ 2) =
+  have hcarry : (lookbackFloatingPrice 1 S m r 0 σ (t ^ 2)) - bsCallFormula m r σ S (t ^ 2) =
       S * (σ ^ 2 / (2 * r)) * lookbackTiltGap k a1 := by
     have hexpne : Real.exp (r * t ^ 2) ≠ 0 := (Real.exp_pos _).ne'
-    simp only [lookbackFloatingPrice, bsV, sub_zero, Real.exp_zero, mul_one, neg_zero, zero_mul,
+    simp only [lookbackFloatingPrice, bsCallFormula, sub_zero, Real.exp_zero, mul_one, neg_zero,
+      zero_mul,
       one_mul, Real.sqrt_sq ht.le, neg_mul, Real.exp_neg, ← hk_def, ← ha1_def, lookbackTiltGap]
     rw [show (-a1 + k : ℝ) = k - a1 from by ring, hpow]
     field_simp
@@ -214,7 +219,8 @@ theorem lookbackFloatingCall_ge_bsV {S m r σ T : ℝ} (hm : 0 < m) (hS : 0 < S)
 
 /-- **The trunk-grounded comparison**: the floating-strike lookback call dominates the
 Black-Scholes market's own price of the vanilla call struck at the running minimum. The market
-prices the European call at `bsV` (`price_europeanCall_eq_bsV`), so whatever prices the call on
+prices the European call at `bsCallFormula` (`price_europeanCall_eq_bsCallFormula`), so whatever
+prices the call on
 the trunk, the lookback is worth at least as much. -/
 theorem lookbackFloatingCall_ge_marketPrice
     {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω}
@@ -225,9 +231,9 @@ theorem lookbackFloatingCall_ge_marketPrice
         (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas 0 H)
         (Contracts.europeanCall m T)
       ≤ lookbackFloatingPrice 1 S m r 0 σ (T : ℝ) := by
-  have key := Contracts.BlackScholes.price_europeanCall_eq_bsV
+  have key := Contracts.BlackScholes.price_europeanCall_eq_bsCallFormula
     (S_0 := S) (m := r) (r := r) (σ := σ) (K := m) hW hWmeas hTH hS hm hσ hT
   rw [sub_self, zero_div] at key
-  exact key.trans_le (lookbackFloatingCall_ge_bsV hm hS hr hσ hT)
+  exact key.trans_le (lookbackFloatingCall_ge_bsCallFormula hm hS hr hσ hT)
 
 end MathFin

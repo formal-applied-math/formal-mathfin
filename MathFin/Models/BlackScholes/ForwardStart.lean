@@ -23,17 +23,20 @@ independent of everything known at `t₁`, so the price factorizes (`condExp_mul
 discounted price at `t₁` freezes at its mean, and the payoff of the ratio keeps the law of a
 unit-spot asset over the remaining time `τ = T − t₁`. The frozen leg contributes the martingale
 mean `e^{−rt₁} 𝔼[S_{t₁}] = S₀` (`discounted_terminal_eq_S0`), the ratio leg the Black–Scholes call
-price on a unit spot, `bsV α r σ 1 τ` (`integral_bsCall_payoff_eq_bsV`). The closed form
-`S₀ · bsV α r σ 1 (T − t₁)` is Rubinstein's at zero dividend yield; with a continuous dividend
-yield `q` the asset drifts at `r − q` and the value is `S₀ e^{−qT} · bsV α (r − q) σ 1 (T − t₁)`
+price on a unit spot, `bsCallFormula α r σ 1 τ` (`integral_bsCall_payoff_eq_bsCallFormula`). The
+closed form
+`S₀ · bsCallFormula α r σ 1 (T − t₁)` is Rubinstein's at zero dividend yield; with a continuous
+dividend
+yield `q` the asset drifts at `r − q` and the value is `S₀ e^{−qT} · bsCallFormula α (r − q) σ 1 (T
+− t₁)`
 (`value_forwardStartCall_div`), the discount `e^{−rT}` splitting as `e^{−qT} e^{−(r−q)T}`.
 
 ## Main results
 
 * `value_forwardStartCall`: on the risk-neutral geometric Brownian path of a filtered
-  pre-Brownian motion, the forward-start call's value is `S₀ · bsV α r σ 1 (T − t₁)`.
+  pre-Brownian motion, the forward-start call's value is `S₀ · bsCallFormula α r σ 1 (T − t₁)`.
 * `value_forwardStartCall_div`: the same with a continuous dividend yield `q`: the asset is
-  `pathAssets S₀ (r − q) σ B` and the value is `S₀ e^{−qT} · bsV α (r − q) σ 1 (T − t₁)`
+  `pathAssets S₀ (r − q) σ B` and the value is `S₀ e^{−qT} · bsCallFormula α (r − q) σ 1 (T − t₁)`
   (equal to `S₀ e^{−qt₁} · bsVDiv α r q σ 1 (T − t₁)`), Rubinstein's general formula; at `q = 0`
   it is `value_forwardStartCall`.
 * `price_forwardStartCall_constGirsanovMeasure`: in the Black–Scholes market, under the Girsanov
@@ -67,11 +70,12 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω]
 
 /-- **The forward-start call's Black–Scholes value.** For a filtered pre-Brownian motion `B`
 under a probability measure `Q`, the value of `forwardStartCall α t₁ T` on the risk-neutral asset
-`pathAssets S₀ r σ B` at the discount `e^{−rT}` is `S₀ · bsV α r σ 1 (T − t₁)`: the payoff
+`pathAssets S₀ r σ B` at the discount `e^{−rT}` is `S₀ · bsCallFormula α r σ 1 (T − t₁)`: the payoff
 factorizes as the price at `t₁` against the ratio `S_T/S_{t₁}`, the increment `B_T − B_{t₁}` is
 independent of `𝓕 t₁` (so the expectation of the product splits, `condExp_mul_of_indep`), the
 frozen leg has mean `e^{−rt₁}𝔼[S_{t₁}] = S₀` (`discounted_terminal_eq_S0`), and the ratio leg is
-`bsV` on a unit spot (`integral_bsCall_payoff_eq_bsV`). Rubinstein's formula at zero dividend
+`bsCallFormula` on a unit spot (`integral_bsCall_payoff_eq_bsCallFormula`). Rubinstein's formula at
+zero dividend
 yield; the general formula's dividend scaling `S₀ e^{−qT}` and rate `r − q` are absent because
 this asset pays no dividends. The case `t₁ = 0` is the vanilla call by degree-one homogeneity;
 the hypothesis `0 < t₁` excludes it for the proof route (the `√t₁` standardization), not because
@@ -82,7 +86,7 @@ theorem value_forwardStartCall {Q : Measure Ω} [IsProbabilityMeasure Q]
     (ht₁ : 0 < (t₁ : ℝ)) (hτ : (t₁ : ℝ) < (T : ℝ)) :
     (forwardStartCall α t₁ T).value Q (fun _ _ ↦ Real.exp (-(r * (T : ℝ))))
         (pathAssets S_0 r σ B)
-      = S_0 * bsV α r σ 1 ((T : ℝ) - (t₁ : ℝ)) := by
+      = S_0 * bsCallFormula α r σ 1 ((T : ℝ) - (t₁ : ℝ)) := by
   have hT : 0 < (T : ℝ) := lt_trans ht₁ hτ
   have ht₁T : t₁ ≤ T := by exact_mod_cast hτ.le
   have hposT := pathAssets_nonneg B hS₀.le r σ T
@@ -197,7 +201,7 @@ theorem value_forwardStartCall {Q : Measure Ω} [IsProbabilityMeasure Q]
       ring
     rw [hexp]
     linear_combination Real.exp (-(r * ((T : ℝ) - (t₁ : ℝ)))) * hd
-  have hEY := integral_bsCall_payoff_eq_bsV hZ₂
+  have hEY := integral_bsCall_payoff_eq_bsCallFormula hZ₂
   rw [integral_const_mul] at hEY
   rw [forwardStartCall, Contract.value_pay]
   simp only [Payoff.eval, scenarioAt]
@@ -206,7 +210,8 @@ theorem value_forwardStartCall {Q : Measure Ω} [IsProbabilityMeasure Q]
 /-- **The forward-start call with a continuous dividend yield** (Rubinstein's general formula).
 On the asset `pathAssets S₀ (r − q) σ B` that drifts at `r − q` (rate `r`, dividend yield `q`),
 discounted at `e^{−rT}`, the value of `forwardStartCall α t₁ T` is
-`S₀ e^{−qT} · bsV α (r − q) σ 1 (T − t₁) = S₀ e^{−qt₁} · bsVDiv α r q σ 1 (T − t₁)`: the discount
+`S₀ e^{−qT} · bsCallFormula α (r − q) σ 1 (T − t₁) = S₀ e^{−qt₁} · bsVDiv α r q σ 1 (T − t₁)`: the
+discount
 splits as `e^{−qT} e^{−(r−q)T}`, and the rest is `value_forwardStartCall` at the rate `r − q`.
 At `q = 0` the right side is the statement of `value_forwardStartCall`. -/
 theorem value_forwardStartCall_div {Q : Measure Ω} [IsProbabilityMeasure Q]
@@ -215,7 +220,7 @@ theorem value_forwardStartCall_div {Q : Measure Ω} [IsProbabilityMeasure Q]
     (ht₁ : 0 < (t₁ : ℝ)) (hτ : (t₁ : ℝ) < (T : ℝ)) :
     (forwardStartCall α t₁ T).value Q (fun _ _ ↦ Real.exp (-(r * (T : ℝ))))
         (pathAssets S_0 (r - q) σ B)
-      = S_0 * Real.exp (-(q * (T : ℝ))) * bsV α (r - q) σ 1 ((T : ℝ) - (t₁ : ℝ)) := by
+      = S_0 * Real.exp (-(q * (T : ℝ))) * bsCallFormula α (r - q) σ 1 ((T : ℝ) - (t₁ : ℝ)) := by
   have h := value_forwardStartCall hB (r := r - q) hS₀ hα hσ ht₁ hτ
   simp only [forwardStartCall, Contract.value_pay] at h ⊢
   have hexp : Real.exp (-(r * (T : ℝ)))
@@ -226,7 +231,7 @@ theorem value_forwardStartCall_div {Q : Measure Ω} [IsProbabilityMeasure Q]
   ring
 
 /-- **The forward-start call in the Black–Scholes market** is worth Rubinstein's closed form
-`S₀ · bsV α r σ 1 (T − t₁)` under the Girsanov pricing measure of the market price of risk
+`S₀ · bsCallFormula α r σ 1 (T − t₁)` under the Girsanov pricing measure of the market price of risk
 `θ = (m − r)/σ` at any horizon `H` covering the maturity, whatever the physical drift `m`: the
 price is the contract's value on the physical asset (`price_market`), which under `Q` reads the
 asset as the risk-neutral path (`value_physical_eq_riskNeutral`), and that value is
@@ -239,7 +244,7 @@ theorem price_forwardStartCall_constGirsanovMeasure {μ : Measure Ω} [IsProbabi
     (hα : 0 < α) (hσ : 0 < σ) (ht₁ : 0 < (t₁ : ℝ)) (hτ : (t₁ : ℝ) < (T : ℝ)) :
     (market μ hWmeas S_0 m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
         (forwardStartCall α t₁ T)
-      = S_0 * bsV α r σ 1 ((T : ℝ) - (t₁ : ℝ)) := by
+      = S_0 * bsCallFormula α r σ 1 ((T : ℝ) - (t₁ : ℝ)) := by
   have hQ : IsProbabilityMeasure (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) :=
     constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
   have hfix : (forwardStartCall α t₁ T).FixedDated := by

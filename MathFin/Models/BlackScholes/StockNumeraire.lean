@@ -45,7 +45,7 @@ the `Q^(S)`-probability of the exercise event, `Q^(S) = numeraireMeasure …` as
 
 This closes the structural narrative on the BS formula:
 
-  * `bsV = S_0 · Φ(d_1) − K · e^{−rT} · Φ(d_2)`
+  * `bsCallFormula = S_0 · Φ(d_1) − K · e^{−rT} · Φ(d_2)`
   * `Φ(d_2) = Q(S_T > K)` (risk-neutral exercise probability)
   * `Φ(d_1) = Q^(S)(S_T > K)` (stock-numeraire exercise probability)
 
@@ -85,7 +85,7 @@ exercise region. Combined with `riskNeutralProb_S_T_gt_K`
 (`Q(S_T > K) = Φ(d_2)`), this gives the canonical decomposition of the
 European call price
 
-  `bsV = e^{−rT} · ∫ ω, max(S_T(Z ω) − K, 0) ∂Q
+  `bsCallFormula = e^{−rT} · ∫ ω, max(S_T(Z ω) − K, 0) ∂Q
        = e^{−rT} · ∫ ω, 1_{S_T(Z ω) > K} · S_T(Z ω) ∂Q
          − K · e^{−rT} · Q({S_T > K})
        = S_0 · Φ(d_1) − K · e^{−rT} · Φ(d_2)`. -/

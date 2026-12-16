@@ -24,6 +24,23 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## The Black–Scholes call in the pricing and hedging tower
+
+`bsCallPrice` is the value of the European call on the standard normal sample space.
+Law invariance takes it to the physical market under the Girsanov measure, and
+`bsCallPrice_eq_formula` evaluates it at positive spot, strike, volatility and maturity.
+The payoff at expiry and the discounted forward payoff at zero volatility follow directly
+from the contract. `bsPutPrice` is the corresponding canonical value for the put.
+
+The entry `mf-bs-call-arbitrage-free-price` joins the market price, terminal
+superreplication cost and terminal delta hedge. The pricing measures in the theorem
+have square-integrable densities relative to the Girsanov measure. Its stock holding
+class is square-integrable for the discounted stock's bracket measure. The Itô price
+and discounted market asset agree almost surely at each date up to maturity. In this
+holding class the canonical price funds the unique terminal replicating holding, which
+equals the delta almost everywhere for the bracket measure. See
+[`ArbitrageFreePrice.lean`](../MathFin/Models/BlackScholes/ArbitrageFreePrice.lean).
+
 ## General European Monte Carlo pricing
 
 `mf-monte-carlo-european-price` is a `full` result for an arbitrary measurable terminal payoff
@@ -165,19 +182,19 @@ exports the priced inequality below. The companion results are in
 `MathFin/Models/BlackScholes/American/PremiumStrict.lean`.
 
 Proved:
-- `bsP_lt_intrinsic_of_deep_in_the_money`: the closed-form European put is strictly below its
+- `bsPutFormula_lt_intrinsic_of_deep_in_the_money`: the closed-form European put is strictly below its
   intrinsic value `K - S` for `0 < S < K * (1 - e^{-rT})`, `r > 0`, `T > 0` (no hypothesis on
-  `sigma`; from the discounted strike bound `bsP_le_K_disc`).
-- `bsP_lt_americanPutValue_of_lt_exerciseThreshold`: for `K > 0`, `r > 0`, `sigma > 0`, `T > 0`
+  `sigma`; from the discounted strike bound `bsPutFormula_le_K_disc`).
+- `bsPutFormula_lt_americanPutValue_of_lt_exerciseThreshold`: for `K > 0`, `r > 0`, `sigma > 0`, `T > 0`
   and `S > 0`, the stopping-tower American value is strictly above the closed form at every
   spot strictly below the exercise threshold, from `exerciseSet_eq_interval` and strict
   spot-antitonicity of
-  `K - S - bsP` (`hasDerivAt_bsP_S`, `Phi_pos`). Instance
-  `bsP_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold` on the constructed Brownian model's
+  `K - S - bsPutFormula` (`hasDerivAt_bsPutFormula_S`, `Phi_pos`). Instance
+  `bsPutFormula_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold` on the constructed Brownian model's
   usual filtration. In the normalization `K = 1`, `q = 0`, `σ = √2`,
   `canonicalStockBoundary_pos` gives a nonempty exercise region.
 - `MathFin.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money`:
-  the market price of the European put equals `bsP` at the Girsanov pricing measure
+  the market price of the European put equals `bsPutFormula` at the Girsanov pricing measure
   (`price_europeanPut_constGirsanovMeasure`) and is strictly below the tower value on the
   deep-in-the-money strip.
 
@@ -589,14 +606,14 @@ out only absolutely continuous counterexamples.
 Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivatives of the Black-Scholes call
 price and the differentiated Black-Scholes PDE, Gocsei-Sahel Appendix A, eq. (17)). Module
 `MathFin/Models/BlackScholes/SpotDerivativeLadder.lean`. Proved: the closed-form ladder for
-every k >= 2 spot derivative (`iteratedDeriv_add_two_bsV_eq_spotPoly`:
+every k >= 2 spot derivative (`iteratedDeriv_add_two_bsCallFormula_eq_spotPoly`:
 `phi(d1) P_{k-2}(d1) / (s sigma sqrt tau)^(k-1)` with `bsSpotPoly j w` a polynomial in `R[X]`
 defined by the recursion `P_0 = 1`, `P_{j+1} = P_j' - (X + (j+1) w) P_j`), the same ladder for
 the call's market price in the Black-Scholes market as a function of the spot
 (`iteratedDeriv_add_two_price_eq_spotPoly`, through `price_europeanCall_constGirsanovMeasure`),
 the identity `P_j = (-1)^j He_j` at `w = 0` with Mathlib's `Polynomial.hermite`
 (`bsSpotPoly_zero_right`), and the differentiated Black-Scholes PDE of Gocsei-Sahel eq. (17) at
-every order (`hasDerivAt_iteratedDeriv_bsV_pde`; `k = 0` the delta level, `k = 1` the gamma
+every order (`hasDerivAt_iteratedDeriv_bsCallFormula_pde`; `k = 0` the delta level, `k = 1` the gamma
 level), stated in the time to maturity with the spot derivatives of order `k+1`, `k+2`, `k+3` as
 `iteratedDeriv` of the price. The proof differentiates the closed form in the time to maturity
 through `d1` and through the width `w = sigma sqrt tau`, the width-derivative of `bsSpotPoly`
@@ -1093,19 +1110,19 @@ with `impermanentLoss`.
 ### Higher-order Greeks: color, zomma, veta, ultima (2026-11-26)
 
 Four `full` entries in `benchmarks/black_scholes.json`, stated for the Black–Scholes call price
-`bsV K r σ S τ` with `K, σ, S, τ > 0`, in `MathFin/Models/BlackScholes/HigherGreeks.lean`.
+`bsCallFormula K r σ S τ` with `K, σ, S, τ > 0`, in `MathFin/Models/BlackScholes/HigherGreeks.lean`.
 
 - **`mf-higher-greeks-color`**: the τ-decay of gamma, `∂/∂τ (∂²V/∂S²) =
-  −ϕ(d₁)(1 + (2rτ − d₂σ√τ)·d₁/(σ√τ))/(2Sτσ√τ)` (`hasDerivAt_tau_deriv_deriv_bsV_S`): one quotient
+  −ϕ(d₁)(1 + (2rτ − d₂σ√τ)·d₁/(σ√τ))/(2Sτσ√τ)` (`hasDerivAt_tau_deriv_deriv_bsCallFormula_S`): one quotient
   rule on the gamma formula through `∂_τ d₁` (`hasDerivAt_bsd1_tau`), carried to the price by
   `hasDerivAt_deriv_param_of_eventually`.
 - **`mf-higher-greeks-zomma`**: the sensitivity of gamma to volatility, `∂/∂σ (∂²V/∂S²) =
-  ϕ(d₁)(d₁d₂ − 1)/(Sσ²√τ)` (`hasDerivAt_sigma_deriv_deriv_bsV_S`), through `∂_σ d₁ = −d₂/σ`
+  ϕ(d₁)(d₁d₂ − 1)/(Sσ²√τ)` (`hasDerivAt_sigma_deriv_deriv_bsCallFormula_S`), through `∂_σ d₁ = −d₂/σ`
   (`hasDerivAt_bsd1_sigma_clean`).
 - **`mf-higher-greeks-veta`**: the time-decay of vega, `∂/∂τ (∂V/∂σ) =
-  −S·ϕ(d₁)·√τ·(r·d₁/(σ√τ) − (1 + d₁d₂)/(2τ))` (`hasDerivAt_tau_deriv_bsV_sigma`).
+  −S·ϕ(d₁)·√τ·(r·d₁/(σ√τ) − (1 + d₁d₂)/(2τ))` (`hasDerivAt_tau_deriv_bsCallFormula_sigma`).
 - **`mf-higher-greeks-ultima`**: the sensitivity of volga to volatility, `∂/∂σ (∂²V/∂σ²) =
-  −S·ϕ(d₁)·√τ·(d₁d₂(1 − d₁d₂) + d₁² + d₂²)/σ²` (`hasDerivAt_deriv_deriv_bsV_sigma`).
+  −S·ϕ(d₁)·√τ·(d₁d₂(1 − d₁d₂) + d₁² + d₂²)/σ²` (`hasDerivAt_deriv_deriv_bsCallFormula_sigma`).
 
 The names are market conventions, not Hull's. The closed forms match Haug's (2007) brackets as
 reproduced on Wikipedia's "Greeks (finance)" page, the secondary source opened. Not proved here:
@@ -1685,7 +1702,7 @@ Not covered, and not to be said:
 The curated `MathFin/AxiomAudit.lean` pins the forty-three headline declarations. The general
 price formulas under the money-market numéraire moved to `MathFin/Pricing/Market.lean`
 (`Market.price_pay_of_numeraire_exp` and its instances), with the one-date lemmas derived from
-them, and `bsV_le_S` is now derived from the sharper `bsV_le_mul_Phi_bsd1` in `PriceBounds.lean`.
+them, and `bsCallFormula_le_S` is now derived from the sharper `bsCallFormula_le_mul_Phi_bsd1` in `PriceBounds.lean`.
 The edits to those modules, to `ImpliedVolatility.lean` and to `NormalTail.lean` restaled the
 ledger rows of every entry that imports them; they were re-verified with the new ones.
 
@@ -1770,7 +1787,7 @@ One `full` entry in `benchmarks/black_scholes.json` (`mf-mc-variance-reduction`)
   `bs_payoff_variance_pos`, `bs_terminal_variance_pos`, via both Gaussian tails carrying
   mass), so the optimal coefficient is well defined (`bs_cv_variance_hypotheses` discharges
   every hypothesis of the variance theorems for this pair). The closed form the estimators
-  converge to is the market's own price of the put (`bsP_eq_marketPrice_put`: the
+  converge to is the market's own price of the put (`bsPutFormula_eq_marketPrice_put`: the
   Black-Scholes market's price of `europeanPut K T` under the constant-Girsanov pricing
   measure).
 
@@ -1805,7 +1822,7 @@ the corpus.
   almost surely and the discounted unit stock provides an integrable Lipschitz bound.
   The market bridge `hasDerivAt_marketPrice_S` computes the spot-derivative of
   the Black–Scholes market's call price through the pricing theorem
-  `price_europeanCall_constGirsanovMeasure` and `hasDerivAt_bsV_S`. The Euler part defines the
+  `price_europeanCall_constGirsanovMeasure` and `hasDerivAt_bsCallFormula_S`. The Euler part defines the
   one-step Euler–Maruyama terminal `eulerGbmStep S₀ r σ Δ z = S₀(1 + rΔ + σ√Δ·z)` and proves the
   comparisons `eulerGbmStep_mean_le_exact` (the Euler mean `S₀(1 + rΔ)`, the linearization of the
   exact step's mean `S₀e^{rΔ}`, underestimates it) and `eulerGbmStep_variance_le_exact` (the
@@ -1939,14 +1956,14 @@ One `full` entry in `benchmarks/exotic_options.json`, delivering the frontier no
 
 - **`mf-forward-start-call`** (MathFin/Models/BlackScholes/ForwardStart.lean): the forward-start
   call — strike set at a reset date `t₁` as the multiple `α` of the observed price, payoff
-  `max (S_T − α S_{t₁}) 0` — has price `S₀ · bsV α r σ 1 (T − t₁)` in the library's Black–Scholes
+  `max (S_T − α S_{t₁}) 0` — has price `S₀ · bsCallFormula α r σ 1 (T − t₁)` in the library's Black–Scholes
   market under the Girsanov pricing measure (`price_forwardStartCall_constGirsanovMeasure`),
   whatever the physical drift. The theorem is a market price (a `Market.price` statement), derived
   by Rubinstein's factorization: the payoff splits as the price at `t₁` against the ratio
   `S_T/S_{t₁}`, a function of the Brownian increment `B_T − B_{t₁}` independent of `𝓕_{t₁}`
   (`condExp_mul_of_indep`); the frozen leg has the martingale mean `e^{−rt₁}𝔼[S_{t₁}] = S₀`
-  (`discounted_terminal_eq_S0`) and the ratio leg is `bsV` on a unit spot
-  (`integral_bsCall_payoff_eq_bsV`). The reified `forwardStartCall` contract is added to
+  (`discounted_terminal_eq_S0`) and the ratio leg is `bsCallFormula` on a unit spot
+  (`integral_bsCall_payoff_eq_bsCallFormula`). The reified `forwardStartCall` contract is added to
   `Contracts/Instruments/Options.lean`: the call whose strike is set at the reset date `t₁` as
   the multiple `α` of the then-observed price. What is not proved: the dividend-yield generalization (the market's asset pays no
   dividends, so the delivered statement is the `q = 0` case of Rubinstein's formula, without the
@@ -2667,8 +2684,8 @@ split by area. What each bridge proves, by area:
   below the spot). It is invariant under the `(r, σ, T) ↦ (cr, σ√c, T/c)` rescaling for `c > 0`.
   `ptDownOutCall` is spatially homogeneous in `(S, K, H)` for every real `c`. It equals its image
   form for positive `S, K, H, σ`, also with a dividend yield in the printed shape. At `H = 0` it
-  is `0`, a junk value, and the BGK knock-in is the whole `bsV`, also a junk value. The closed
-  form `bsV` obeys the same two rescalings (`bsV_scale`, `bsV_timeScale`). Not derived:
+  is `0`, a junk value, and the BGK knock-in is the whole `bsCallFormula`, also a junk value. The closed
+  form `bsCallFormula` obeys the same two rescalings (`bsCallFormula_scale`, `bsCallFormula_timeScale`). Not derived:
   `ptDownOutCall` as a discounted expected payoff, the value of `β`, any rate of convergence in
   `m`, and the accuracy of the shift as an approximation to the discretely monitored price.
   (`mf-continuous-lookback-floating-strike`, `reduced_core`). For the discrete arithmetic
@@ -2963,8 +2980,8 @@ Five entries added, all `full`: `mf-call-price-convex-in-strike`,
   (`strictConvexOn_integral_call`): the butterfly payoff with distinct strikes is nonnegative and
   positive between its outer strikes.
 - The Breeden–Litzenberger chain, no longer a loop through the closed-form sign.
-  `convexOn_bsV_K` is now the first lemma for the standard normal law
-  (`integral_bsCall_payoff_eq_bsV`, `integrable_bsTerminal_gaussianReal`), not the second-derivative
+  `convexOn_bsCallFormula_K` is now the first lemma for the standard normal law
+  (`integral_bsCall_payoff_eq_bsCallFormula`, `integrable_bsTerminal_gaussianReal`), not the second-derivative
   test. So `lognormalTerminalPDF_nonneg_via_strike_convexity` derives the sign of the lognormal
   density from the convexity of the payoff and the positivity of the standard normal law (used as
   `ϕ ≥ 0` inside `bs_call_formula`); before, the convexity was proved from that sign. The direct
@@ -2976,7 +2993,7 @@ Five entries added, all `full`: `mf-call-price-convex-in-strike`,
 - The jump-diffusion call. With a finite forward it is convex in the strike for every `σ`
   (`convexOn_jumpDiffusionCallPrice_strike`), and with `σ ≠ 0`, `τ > 0` and `S > 0` strictly convex
   on `(0, ∞)` (`strictConvexOn_jumpDiffusionCallPrice_strike`). The Black–Scholes price
-  (`strictConvexOn_bsV_K`) and Merton's series at every expected jump count
+  (`strictConvexOn_bsCallFormula_K`) and Merton's series at every expected jump count
   (`mertonCallPrice_strictConvexOn_strike`) inherit it through `jumpDiffusionCallPrice_zero` and
   `jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice`. `StrictConvexOn.smul`, the strict
   counterpart of Mathlib's `ConvexOn.smul`, carries the discount factor.
@@ -3053,7 +3070,7 @@ Four entries added, all `full`: `mf-call-strike-differentiable-iff-no-atom`,
   `Se^{bτ}` (`not_differentiableAt_jumpDiffusionCallPrice_strike`).
 - The Black–Scholes digital in the strike. `∂_K (e^{−rτ}Φ(d₂)) = −e^{−rτ}ϕ(d₂)/(Kσ√τ)`
   (`hasDerivAt_bsCashDigital_K`), the strike Greek missing from `DigitalGreeks`. The second strike
-  derivative of the call, `hasDerivAt_deriv_bsV_K`, is now this lemma negated, and Merton's
+  derivative of the call, `hasDerivAt_deriv_bsCallFormula_K`, is now this lemma negated, and Merton's
   digital series is the Poisson mixture of `bsCashDigital` (section below).
 
 Safe wording: "for an underlying with a finite mean, the call price is differentiable in the
@@ -3076,7 +3093,7 @@ identifications.
   differentiated term by term in the strike, as the Merton Greeks differentiate it in the spot
   (`hasDerivAt_tsum_of_isPreconnected`). For `S, σ, T, K > 0` and `k > −1`:
   `∂C/∂K = −mertonDigitalPrice`, with `mertonDigitalPrice = ∑ₙ wₙ e^{−rT}Φ(d₂ⁿ)`
-  (`hasDerivAt_mertonCallPrice_strike`, each term by `hasDerivAt_bsV_K`), the Poisson mixture of
+  (`hasDerivAt_mertonCallPrice_strike`, each term by `hasDerivAt_bsCallFormula_K`), the Poisson mixture of
   the Black–Scholes digitals `bsCashDigital`; and `∂²C/∂K² = e^{−rT}·mertonTerminalPDF`, with
   `mertonTerminalPDF = ∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K)`
   (`hasDerivAt_mertonDigitalPrice_strike`, `hasDerivAt_deriv_mertonCallPrice_strike`, each term
@@ -3141,7 +3158,7 @@ now states it.
   strike derivative of the call is `−D` at every strike, so
   `∂²C/∂K² = e^{−rτ}f(log(K/S))/K` (`breedenLitzenberger_jumpDiffusion`).
 - The lognormal density, read off. Without jumps, at the drift `r − σ²/2` and with `σ > 0`, the call
-  price function is `bsV` near `K` (`jumpDiffusionCallPrice_zero`), so its second strike
+  price function is `bsCallFormula` near `K` (`jumpDiffusionCallPrice_zero`), so its second strike
   derivative is also `e^{−rτ}·lognormalTerminalPDF` (`breedenLitzenberger`). The two derivatives
   are equal (`HasDerivAt.unique`), so `f(log(K/S))/K = lognormalTerminalPDF`
   (`jumpDiffusionDensity_div_eq_lognormalTerminalPDF`). The formula of `BreedenLitzenberger.lean`
@@ -3178,7 +3195,7 @@ gains the general strike derivative.
   cash-or-nothing digital (`jumpDiffusionDigitalPrice`).
 - Black–Scholes from the strike derivative. Without jumps, `D = e^{−rτ}Φ(d₂)`
   (`jumpDiffusionDigitalPrice_zero`). The function has two derivatives at `K`, `−D` and
-  `−e^{−rτ}Φ(d₂)` (from `hasDerivAt_bsV_K`), and they are equal. `bs_cash_or_nothing_formula`
+  `−e^{−rτ}Φ(d₂)` (from `hasDerivAt_bsCallFormula_K`), and they are equal. `bs_cash_or_nothing_formula`
   computes the same value as a Gaussian integral, and the two derivations agree.
 
 Safe wording: "where the law of the underlying has no atom at the strike, minus the strike
@@ -3287,7 +3304,7 @@ Corpus 490 → 496. The tilt lives in `Probability/Laws/Esscher.lean`, the jump-
   (Mathlib's `continuous_mgf`) and unbounded both ways, and `Continuous.surjective` applies.
   Without jumps the parameter is `θ = (r − b − σ²/2)/σ²` (`jumpDiffusionExponent_zero_esscher`).
   The tilt there gives the risk-neutral law and the Black–Scholes price for every drift
-  (`integral_call_tilted_zero_eq_bsV`, through `jumpDiffusionIncrementLaw_zero_tilted`).
+  (`integral_call_tilted_zero_eq_bsCallFormula`, through `jumpDiffusionIncrementLaw_zero_tilted`).
 
 Safe wording: "where the jump law's moment-generating function is finite near `θ`, the Esscher
 transform of the log-return law at one date is again a jump-diffusion law, and at an Esscher
@@ -3392,7 +3409,7 @@ Four entries added, all `full`: `mf-jump-diffusion-brownian-no-jumps`, `mf-bs-fo
   (`IsFilteredPreBrownian.martingale_discounted_iff`, whose "if" direction is
   `discountedGBM_isMartingale` of `gir-continuous-ftap`), and the conditional values of the call
   and the put before maturity are the Black–Scholes formulas at the current price and the
-  remaining maturity (`IsFilteredPreBrownian.condExp_call_eq_bsV`,
+  remaining maturity (`IsFilteredPreBrownian.condExp_call_eq_bsCallFormula`,
   `IsFilteredPreBrownian.condExp_put_eq_bsPut`).
 - A `JumpDiffusionHyp` model whose first log-jump is `N(log(1 + k) − δ²/2, δ²)` is a Merton model
   (the canonical model with that jump law, `jumpDiffusionHyp_canonical`, satisfies the Merton entries'
@@ -3409,8 +3426,8 @@ Three entries added, all `full`: `mf-bs-gaussian-smoothing`, `mf-merton-from-gen
 
 - Gaussian smoothing of the Black–Scholes price (`Models/BlackScholes/GaussianSmoothing.lean`): for
   `G ∼ N(m, v)`, `𝔼[C_BS(Se^G; σ)] = C_BS(Se^{m + v/2}; √(σ² + v/T))`
-  (`integral_bsV_mul_exp_gaussianReal`, with the volatility characterised by `σ'²T = σ²T + v` in
-  `integral_bsV_mul_exp_gaussianReal_of_sq`). The proof reads the average as a call through the
+  (`integral_bsCallFormula_mul_exp_gaussianReal`, with the volatility characterised by `σ'²T = σ²T + v` in
+  `integral_bsCallFormula_mul_exp_gaussianReal_of_sq`). The proof reads the average as a call through the
   mixing formula and adds the Gaussian log-shocks.
 - Merton's series from the general route (`Models/Jumps/JumpDiffusionMerton.lean`): with
   log-jumps `N(log(1 + k) − δ²/2, δ²)` and the compensator `kΛ`, the general-law formula and
@@ -3514,16 +3531,16 @@ Six entries added, all `full`: `mf-bs-call-strictly-convex-in-spot`,
 `mf-jump-diffusion-call-strict-bounds`, `mf-jump-diffusion-implied-vol-above-sigma` and
 `mf-compound-poisson-implied-vol-above-sigma`. Corpus 461 → 467.
 
-- Strict bounds, `bsV_lt_jumpDiffusion_call` and `jumpDiffusion_call_lt`: a compensated jump part
+- Strict bounds, `bsCallFormula_lt_jumpDiffusion_call` and `jumpDiffusion_call_lt`: a compensated jump part
   `Y` (`𝔼[e^Y] = 1`) that is not almost surely `0` puts the call strictly between `C_BS(S₀; σ)`
   and `S₀`. The lower bound is Jensen's inequality made strict
   (`Probability/Analysis/AffineMinorant.lt_integral_of_affine_lt`): the Black–Scholes price is strictly
-  convex in the spot (`strictConvexOn_bsV_S`, from positive gamma), so it lies strictly above
-  its tangent away from `S₀` (`bsV_spot_tangent_lt`).
+  convex in the spot (`strictConvexOn_bsCallFormula_S`, from positive gamma), so it lies strictly above
+  its tangent away from `S₀` (`bsCallFormula_spot_tangent_lt`).
 - The Black–Scholes side, in `Models/BlackScholes/ImpliedVolatility.lean`: the call tends to the spot as
-  `σ → ∞` (`tendsto_bsV_sigma_atTop`), so a price strictly between the Black–Scholes price at
+  `σ → ∞` (`tendsto_bsCallFormula_sigma_atTop`), so a price strictly between the Black–Scholes price at
   some `σ₀ > 0` and the spot has a unique positive implied volatility, and it is above `σ₀`
-  (`exists_impliedVol_gt_of_bsV_lt`).
+  (`exists_impliedVol_gt_of_bsCallFormula_lt`).
 - Together, `jumpDiffusion_impliedVol_gt`: the jump-diffusion call has a unique Black–Scholes
   implied volatility, and it exceeds `σ`, at every positive strike and maturity, for any
   compensated jump part that is not almost surely `0`. For the compound-Poisson model at the
@@ -3548,20 +3565,20 @@ Four entries added, all `full`: `mf-jump-diffusion-mixing-formula`,
 
 `Models/Jumps/JumpDiffusionMixing.lean` takes jumps of any law, not only Gaussian:
 
-- the mixing formula, `jumpDiffusion_call_eq_integral_bsV`: for `Z ∼ N(0, 1)` and a jump part `Y`
+- the mixing formula, `jumpDiffusion_call_eq_integral_bsCallFormula`: for `Z ∼ N(0, 1)` and a jump part `Y`
   independent of `Z` with `𝔼[e^Y] < ∞`,
   `𝔼[e^{−rT}(S₀e^{(r−σ²/2)T + σ√T·Z + Y} − K)⁺] = 𝔼[C_BS(S₀e^Y)]`. With `Y` frozen at `y` the
   terminal price is a Black–Scholes terminal price at the spot `S₀e^y`, so the freezing lemma
   reduces the call to `bs_call_formula`.
-- jump risk is never free, `bsV_le_jumpDiffusion_call` and `jumpDiffusion_call_le`: if
+- jump risk is never free, `bsCallFormula_le_jumpDiffusion_call` and `jumpDiffusion_call_le`: if
   `𝔼[e^Y] = 1`, the call lies between `C_BS(S₀)` and `S₀`, whatever the law of `Y`. The lower
   bound is Jensen's inequality for the Black–Scholes price, which is convex in the spot. Merton's
-  lognormal case, `bsV_le_mertonCallPrice`, had needed a second (volatility) channel.
+  lognormal case, `bsCallFormula_le_mertonCallPrice`, had needed a second (volatility) channel.
 - the compensator, `JumpDiffusionHyp.discounted_terminal` and `discounted_terminal_eq_iff`: for
   the compound-Poisson jump part `−κ + ∑_{i<N} Jᵢ`, with i.i.d. `Jᵢ` of any law with
   `𝔼[e^J] < ∞`, `𝔼[e^{−rT}S_T] = S₀e^{−κ + Λ(𝔼[e^J] − 1)}`. This equals `S₀` exactly when
   `κ = Λ(𝔼[e^J] − 1)`.
-- Merton's formula for a general jump law, `JumpDiffusionHyp.call_eq_integral_bsV` and
+- Merton's formula for a general jump law, `JumpDiffusionHyp.call_eq_integral_bsCallFormula` and
   `call_poisson_mixture`: the call is `𝔼[C_BS(S₀e^{−κ + ∑_{i<N} Jᵢ})]`, and with the count
   integrated out, `∫ n, 𝔼[C_BS(S₀e^{−κ + ∑_{i<n} Jᵢ})] ∂Poisson(Λ)`.
 
@@ -4089,12 +4106,12 @@ the formula is the lower derivative on a neighbourhood of the point.
 Charm now also assumes `K > 0` and `S > 0`, which its delta needs. Almgren–Chriss no
 longer assumes `sinh(κT) ≠ 0`, which no derivative ever used.
 
-Most formula lemmas are now private. `hasDerivAt_bsV_SS`, shared across three files, is
+Most formula lemmas are now private. `hasDerivAt_bsCallFormula_SS`, shared across three files, is
 renamed `hasDerivAt_Phi_bsd1_S` for what it states. The names `breedenLitzenberger`,
 `almgrenChrissPath_satisfies_EL` and `bondPortfolio_immunization_second_order` now label
 the genuine theorems.
 
-`convexOn_bsV_K` and `convexOn_bsV_S` use the new lemmas in place of four private
+`convexOn_bsCallFormula_K` and `convexOn_bsCallFormula_S` use the new lemmas in place of four private
 transport helpers. `lognormalTerminalPDF_nonneg_via_strike_convexity` now takes its sign
 from the strike convexity it is named for. Before, its convexity step was an unused
 `have`, so the `docs/open-problems.md` entry calling that route "already proved" was not
@@ -4117,13 +4134,13 @@ the threshold of `f` against the target, `f x < C ↔ x < σ` on the bracket. It
 assumes neither continuity nor strictness. A strictly increasing `f` with
 `f σ = C` satisfies it, and then `σ` is the root. For the Black–Scholes call
 price,
-`bsV_continuousOn_sigma` and the intermediate value theorem supply the root;
-`strictMonoOn_bsV_sigma` makes it the threshold and the only positive implied
+`bsCallFormula_continuousOn_sigma` and the intermediate value theorem supply the root;
+`strictMonoOn_bsCallFormula_sigma` makes it the threshold and the only positive implied
 volatility.
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `mf-impliedvol-bisection` | For `K, S, T > 0`, any `r`, and a bracket `0 < σ_lo < σ_hi` with `bsV(σ_lo) < C_obs < bsV(σ_hi)`: an implied volatility `σ ∈ (σ_lo, σ_hi)` exists and is the only positive one; after `n` halvings (`n = 0` is the midpoint of `[σ_lo, σ_hi]`) the bisection estimate is within `(σ_hi − σ_lo)/2ⁿ⁺¹` of `σ`, and the estimates converge to `σ` | `MathFin/Models/BlackScholes/BisectionIV.lean`, `MathFin.impliedVol_bisection_converges` (generic core: `MathFin/Probability/Analysis/Bisection.lean`) | `full` |
+| `mf-impliedvol-bisection` | For `K, S, T > 0`, any `r`, and a bracket `0 < σ_lo < σ_hi` with `bsCallFormula(σ_lo) < C_obs < bsCallFormula(σ_hi)`: an implied volatility `σ ∈ (σ_lo, σ_hi)` exists and is the only positive one; after `n` halvings (`n = 0` is the midpoint of `[σ_lo, σ_hi]`) the bisection estimate is within `(σ_hi − σ_lo)/2ⁿ⁺¹` of `σ`, and the estimates converge to `σ` | `MathFin/Models/BlackScholes/BisectionIV.lean`, `MathFin.impliedVol_bisection_converges` (generic core: `MathFin/Probability/Analysis/Bisection.lean`) | `full` |
 
 `mf-impliedvol-bracket`'s description used to call its lemma "the
 bisection-method correctness statement". The lemma proves only that the bracket
@@ -4201,7 +4218,7 @@ results in the pinned `AmericanPutConvexity` proof development.
 Three new entries carry `formalization_status: full`, closing issue #317's first
 two acceptance criteria. (1) **The `σ → 0⁺` limit** (`mf-bsV-sigma-zero-limit`,
 `MathFin/Models/BlackScholes/ImpliedVolExistence.lean`,
-`MathFin.tendsto_bsV_sigma_zero`): for `S, K, T > 0` the call price tends to
+`MathFin.tendsto_bsCallFormula_sigma_zero`): for `S, K, T > 0` the call price tends to
 `max(S − K·e^{−rT}, 0)` as `σ → 0⁺`, by three cases on the forward offset
 `log(S/K) + rT` — positive (both `Φ` terms tend to 1), negative (both tend to
 0), zero (both tend to `1/2`, and the price vanishes with the forward). This is
@@ -4215,10 +4232,10 @@ bracket through strict monotonicity; the threshold form adds the endpoint case
 defining equation `impliedVol_defining_eq` and the junk disclosure
 `impliedVol_eq_zero_iff`, sharpened to `impliedVol_eq_zero_iff_not_mem_Ioo`): every price in `((S − K·e^{−rT})⁺, S)` has a unique
 positive implied volatility. The limit supplies a volatility pricing below `C`;
-above it is the `σ → ∞` route of `exists_impliedVol_gt_of_bsV_lt`. Outside the range no
-positive volatility prices to `C`: the strict lower bound `bsV_gt_intrinsic`
-(`bsV > (S − K·e^{−rT})⁺` for `σ > 0`, from strict monotonicity and the `σ → 0⁺` limit) and
-the strict upper bound `bsV_lt_S` make `impliedVol` the junk `0` exactly outside
+above it is the `σ → ∞` route of `exists_impliedVol_gt_of_bsCallFormula_lt`. Outside the range no
+positive volatility prices to `C`: the strict lower bound `bsCallFormula_gt_intrinsic`
+(`bsCallFormula > (S − K·e^{−rT})⁺` for `σ > 0`, from strict monotonicity and the `σ → 0⁺` limit) and
+the strict upper bound `bsCallFormula_lt_S` make `impliedVol` the junk `0` exactly outside
 the range for `S, K, T > 0`. (3) **The straddle form of bisection**
 (`mf-bisection-straddle`; generic engine in
 `MathFin/Probability/Analysis/BisectionStraddle.lean`): a step preserves the
@@ -4239,9 +4256,9 @@ generic bracket lemma moved to a follow-up issue (#661), delivered in the sectio
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `mf-bsV-sigma-zero-limit` | `bsV K r σ S T → max(S − K·e^{−rT}, 0)` as `σ → 0⁺` (`S, K, T > 0`) | `MathFin/Models/BlackScholes/ImpliedVolExistence.lean`, `MathFin.tendsto_bsV_sigma_zero` | `full` |
+| `mf-bsV-sigma-zero-limit` | `bsCallFormula K r σ S T → max(S − K·e^{−rT}, 0)` as `σ → 0⁺` (`S, K, T > 0`) | `MathFin/Models/BlackScholes/ImpliedVolExistence.lean`, `MathFin.tendsto_bsCallFormula_sigma_zero` | `full` |
 | `mf-implied-vol-existence` | `C ∈ ((S − K·e^{−rT})⁺, S)` admits a unique positive implied volatility, realized by `impliedVol` | Same module, `MathFin.exists_impliedVol_of_lt` (existence and uniqueness) the market corollary `MathFin.impliedVol_eq_model_vol` and `MathFin.impliedVol_eq_zero_iff_not_mem_Ioo` (zero exactly outside the range), all pinned by the snippet; `impliedVol_defining_eq` module-only | `full` |
-| `mf-bisection-straddle` | continuity plus an initial straddle converge bisection to a root at rate `(b−a)/2ⁿ⁺¹` (pinned: `bisect_tendsto_root`); at a Black–Scholes interior threshold the limit prices the option (pinned: `marketCallPrice_bisect_threshold_root`, the market specialization) | `MathFin/Probability/Analysis/BisectionStraddle.lean`, `MathFin.bisect_tendsto_root`; specialization in `ImpliedVolExistence.lean`, `MathFin.marketCallPrice_bisect_threshold_root` (pinned); `MathFin.bsV_bisect_threshold_root` (module-only) | `full` |
+| `mf-bisection-straddle` | continuity plus an initial straddle converge bisection to a root at rate `(b−a)/2ⁿ⁺¹` (pinned: `bisect_tendsto_root`); at a Black–Scholes interior threshold the limit prices the option (pinned: `marketCallPrice_bisect_threshold_root`, the market specialization) | `MathFin/Probability/Analysis/BisectionStraddle.lean`, `MathFin.bisect_tendsto_root`; specialization in `ImpliedVolExistence.lean`, `MathFin.marketCallPrice_bisect_threshold_root` (pinned); `MathFin.bsCallFormula_bisect_threshold_root` (module-only) | `full` |
 
 The blueprint node
 `thm:implied-vol-existence` is delivered (frontier entry removed,
@@ -4254,7 +4271,7 @@ One new entry, `mf-implied-vol-safeguarded-newton` ("Bracketed Iteration with a 
 Enclosure and Bisection Rate"), with `formalization_status: reduced_core`. The iteration splits a
 straddling volatility bracket at a proposed point (`splitStep`), replaces a proposal outside the
 open bracket by the midpoint, then takes one bisection step. Proved for an arbitrary proposal
-`g : ℝ × ℝ → ℝ` (`MathFin.bsV_safeguarded_tendsto_root`,
+`g : ℝ × ℝ → ℝ` (`MathFin.bsCallFormula_safeguarded_tendsto_root`,
 `MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, on the generic
 `MathFin/Probability/Analysis/SafeguardedBisection.lean`): every bracket stays in `[σ_lo, σ_hi]`
 and contains the unique positive volatility `σ` pricing to `C`, every step at least halves the
@@ -4263,7 +4280,7 @@ half the current width of `σ` (an a posteriori bound, `abs_safeguardedMid_sub_l
 converge to `σ`, within `(σ_hi − σ_lo)/2ⁿ` after `n` steps. The Newton case is a corollary
 (`MathFin.impliedVol_safeguardedNewton_converges`, giving the width bound, the convergence of the
 iterates and the limit `impliedVol` from the bracket alone): the proposal is the Newton step of
-`bsV − C` from the bracket midpoint with the vega as derivative. `hasDerivAt_bsV_sub_bsVega`
+`bsCallFormula − C` from the bracket midpoint with the vega as derivative. `hasDerivAt_bsCallFormula_sub_bsVega`
 justifies that the proposal is the Newton step with the actual vega; the convergence guarantee does
 not use it. The nested-bracket limit argument of
 `bisect_tendsto_root` is generalized to a sequence of straddling brackets
@@ -4286,7 +4303,7 @@ tagged).
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `mf-implied-vol-safeguarded-newton` | enclosure, per-step halving and convergence to the unique positive implied volatility for the bracketed iteration, for any proposal (pinned: `bsV_safeguarded_tendsto_root`) and for the vega Newton proposal with limit `impliedVol` (pinned: `impliedVol_safeguardedNewton_converges`) | `MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, `MathFin.bsV_safeguarded_tendsto_root` and `MathFin.impliedVol_safeguardedNewton_converges`; the snippet also pins `hasDerivAt_bsV_sub_bsVega`, and a market-price corollary (`impliedVol_safeguardedNewton_market_thm`, through `MathFin.impliedVol_eq_model_vol`, which needs no range hypothesis on the price) | `reduced_core` |
+| `mf-implied-vol-safeguarded-newton` | enclosure, per-step halving and convergence to the unique positive implied volatility for the bracketed iteration, for any proposal (pinned: `bsCallFormula_safeguarded_tendsto_root`) and for the vega Newton proposal with limit `impliedVol` (pinned: `impliedVol_safeguardedNewton_converges`) | `MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, `MathFin.bsCallFormula_safeguarded_tendsto_root` and `MathFin.impliedVol_safeguardedNewton_converges`; the snippet also pins `hasDerivAt_bsCallFormula_sub_bsVega`, and a market-price corollary (`impliedVol_safeguardedNewton_market_thm`, through `MathFin.impliedVol_eq_model_vol`, which needs no range hypothesis on the price) | `reduced_core` |
 
 > **Live status (2026-09-18):** corpus
 > **373**, **342 full + 18 wrappers = 360/373 delivery-ready**, 13 reduced cores, 0 placeholders.
@@ -4688,7 +4705,7 @@ tagged).
 > and had gone stale against the pin bump.
 > `mf-bs-speed` (`Models/BlackScholes/HigherGreeks`): **speed** `∂³V/∂S³ = ∂Γ/∂S =
 > -ϕ(d₁)(d₁ + σ√τ)/(S²σ²τ)`. Placed beside vanna/volga/charm rather than in the PDE file —
-> gamma *is* the quotient `ϕ(d₁)/(S σ √τ)` (`hasDerivAt_bsV_SS`), so speed is one quotient rule
+> gamma *is* the quotient `ϕ(d₁)/(S σ √τ)` (`hasDerivAt_bsCallFormula_SS`), so speed is one quotient rule
 > away, with `ϕ'(d₁) = -d₁ϕ(d₁)` supplying the numerator derivative. The contribution also
 > corrected the formula in issue #8, which was algebraically wrong.
 > `mf-black76-speed` (`Models/Forwards/Black76Greeks`): the discount factor is `F`-independent, so the
@@ -5255,7 +5272,7 @@ Refresh with:
 python3 -m tools.verify.coverage_report
 ```
 
-Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, higher-order BS greeks including charm, Bachelier greeks, digital greeks, BS-Merton with dividends, Garman-Kohlhagen FX, Black-76 greeks; second pass: Bachelier γ/θ, asset-or-nothing γ, BS-Merton δ/γ/vega, American options in binomial tree; third pass: CRR drift-quotient limit closing the analytic content of CRR-to-BS; fifth pass: cash-or-nothing digital gamma closing the previously deferred quotient-rule item; sixth pass: full digital ρ/vega/θ matrix for cash and asset variants — 6 theorems closing the remaining digital Greek gap; seventh pass: Black-76 ρ and θ closing the futures-options Greek set; eighth pass: CRR drift limit n-form `n·(2p_n−1)·σ·√(T/n) → (r−σ²/2)T` closing the previously deferred substitution work; ninth pass: Phase 5 broader mathematical-finance — fixed-income ZCB pricing/yield/duration/convexity, two-asset Markowitz portfolio theory with completing-the-square factorization, CAPM beta + portfolio linearity — 12 theorems extending the project beyond derivatives pricing into fixed income and portfolio theory; tenth pass: Phase 6 quant-risk + N-asset portfolio + bond immunization — Gaussian VaR/CVaR closed forms with affine/scaling identities, bond portfolio rate sensitivity + Redington-style first-order immunization, N-asset Markowitz variance via Finset double sum with diagonal/iid/PSD/two-asset specializations — 15 theorems; eleventh pass: Phase 7 performance / coherent risk / fixed-income depth / static bounds / two-fund separation — Sharpe (√T scaling + scale invariance) + Kelly criterion, gaussian VaR/CVaR coherent risk-measure axioms (translation, homogeneity, monotonicity, gaussian subadditivity via joint-stdev triangle inequality), annuity geometric-series closed form + forward/spot consistency + coupon-bond YTM monotonicity, Phi ≤ 1 + BS call/put price upper bounds + box-spread arbitrage identity, capital market line equation + Sharpe invariance + two-fund decomposition — 23 theorems extending the project into performance measurement, axiomatic risk, and multi-fund portfolio theory; twelfth pass: Phase 8 extended performance / second-order immunization / Asian option inequality — Sortino/Treynor/Information ratios + tracking-error decomposition, second-derivative bond rate sensitivity ∂²P/∂r² = C_P·P + Redington second-order convexity-matching immunization, two-element and equal-weight n-element AM-GM with two-date geometric ≤ arithmetic Asian payoff bound — 13 theorems; **thirteenth pass: Phase 9 credit-risk + strike Greeks + multi-period Kelly** — reduced-form credit spread under constant hazard with survival monotonicity, BS strike-direction derivatives (∂_K bsV, ∂_K bsP, ∂²_K bsV) via magic-identity collapse + put-call parity, multi-period Kelly criterion with myopia + fraction sign analysis — 14 theorems):
+Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, higher-order BS greeks including charm, Bachelier greeks, digital greeks, BS-Merton with dividends, Garman-Kohlhagen FX, Black-76 greeks; second pass: Bachelier γ/θ, asset-or-nothing γ, BS-Merton δ/γ/vega, American options in binomial tree; third pass: CRR drift-quotient limit closing the analytic content of CRR-to-BS; fifth pass: cash-or-nothing digital gamma closing the previously deferred quotient-rule item; sixth pass: full digital ρ/vega/θ matrix for cash and asset variants — 6 theorems closing the remaining digital Greek gap; seventh pass: Black-76 ρ and θ closing the futures-options Greek set; eighth pass: CRR drift limit n-form `n·(2p_n−1)·σ·√(T/n) → (r−σ²/2)T` closing the previously deferred substitution work; ninth pass: Phase 5 broader mathematical-finance — fixed-income ZCB pricing/yield/duration/convexity, two-asset Markowitz portfolio theory with completing-the-square factorization, CAPM beta + portfolio linearity — 12 theorems extending the project beyond derivatives pricing into fixed income and portfolio theory; tenth pass: Phase 6 quant-risk + N-asset portfolio + bond immunization — Gaussian VaR/CVaR closed forms with affine/scaling identities, bond portfolio rate sensitivity + Redington-style first-order immunization, N-asset Markowitz variance via Finset double sum with diagonal/iid/PSD/two-asset specializations — 15 theorems; eleventh pass: Phase 7 performance / coherent risk / fixed-income depth / static bounds / two-fund separation — Sharpe (√T scaling + scale invariance) + Kelly criterion, gaussian VaR/CVaR coherent risk-measure axioms (translation, homogeneity, monotonicity, gaussian subadditivity via joint-stdev triangle inequality), annuity geometric-series closed form + forward/spot consistency + coupon-bond YTM monotonicity, Phi ≤ 1 + BS call/put price upper bounds + box-spread arbitrage identity, capital market line equation + Sharpe invariance + two-fund decomposition — 23 theorems extending the project into performance measurement, axiomatic risk, and multi-fund portfolio theory; twelfth pass: Phase 8 extended performance / second-order immunization / Asian option inequality — Sortino/Treynor/Information ratios + tracking-error decomposition, second-derivative bond rate sensitivity ∂²P/∂r² = C_P·P + Redington second-order convexity-matching immunization, two-element and equal-weight n-element AM-GM with two-date geometric ≤ arithmetic Asian payoff bound — 13 theorems; **thirteenth pass: Phase 9 credit-risk + strike Greeks + multi-period Kelly** — reduced-form credit spread under constant hazard with survival monotonicity, BS strike-direction derivatives (∂_K bsCallFormula, ∂_K bsPutFormula, ∂²_K bsCallFormula) via magic-identity collapse + put-call parity, multi-period Kelly criterion with myopia + fraction sign analysis — 14 theorems):
 **267 / 284 delivery-ready** (249 full + 18 library wrappers), 17 reduced cores, 0 placeholders.
 
 > **2026-08-07 — vNM expected-utility round (#178).** Added one `full` benchmark entry
@@ -5324,16 +5341,16 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > `mf-merton-dominance` — *jump risk is never free*,
 > `C_BS(S₀,σ) ≤ C_Merton(S₀,σ,k,δ,Λ)` for every `Λ`, `δ`, `k > −1`, proved
 > by pricing the two jump channels separately: per-term vol-monotonicity
-> (`strictMonoOn_bsV_sigma`, vega) lowers the jump vol to `δ = 0`, and there
+> (`strictMonoOn_bsCallFormula_sigma`, vega) lowers the jump vol to `δ = 0`, and there
 > a Jensen floor comes from the new spot-direction convexity
-> `convexOn_bsV_S` (gamma ≥ 0 second-derivative test, the S-direction
-> dual of `convexOn_bsV_K`; `SpotConvexity.lean`) whose supporting
+> `convexOn_bsCallFormula_S` (gamma ≥ 0 second-derivative test, the S-direction
+> dual of `convexOn_bsCallFormula_K`; `SpotConvexity.lean`) whose supporting
 > tangent at `S₀` has its linear term integrate to zero by the compensation
 > identity `integral_mertonSpot` (`MertonDominance.lean`). And
 > `mf-merton-classic-display` — the textbook `Λ′ = Λ(1+k)` form, driven by
 > the rate-shift invariance
-> `bsV K r σ (S·e^{cτ}) τ = e^{cτ}·bsV K (r+c) σ S τ`
-> (`bsV_spot_exp_rate_shift`) at `c_n = r_n − r` plus Poisson-weight
+> `bsCallFormula K r σ (S·e^{cτ}) τ = e^{cτ}·bsCallFormula K (r+c) σ S τ`
+> (`bsCallFormula_spot_exp_rate_shift`) at `c_n = r_n − r` plus Poisson-weight
 > absorption (`MertonClassicDisplay.lean`). One reduced core earned `full`:
 > `mc-thm-1.1.2` (path distribution of a Markov chain) — the chain's law is
 > now *constructed* via the pin's Ionescu–Tulcea trajectory kernels
@@ -5419,7 +5436,7 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > **kept** — it is the Degenne #440 upstream-PR body, anchored by two AxiomAudit
 > entries and named as the `ElementaryPredictableSet` gap in the deferred
 > Itô-CLM coherence record. (3) **Blueprint** — the keystone
-> `bsV_satisfies_bs_pde_via_feynmanKac` and the kernel heat equation
+> `bsCallFormula_satisfies_bs_pde_via_feynmanKac` and the kernel heat equation
 > `feynmanU_heat_equation` are now `@[blueprint]` spine nodes (with curated
 > AxiomAudit guards); the regenerated spine shows the FK tower linking into the
 > existing `bsCall` node. Net: **239 full + 18 wrappers = 257 / 273
@@ -5440,7 +5457,7 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > ledger 274/274 fresh, 19 gate tests green. Full findings ledger: `docs/values-review.md`.
 
 > **Feynman–Kac → Black–Scholes-PDE keystone round (2026-06-08).** The new
-> `full` entry `sc-bs-pde-feynman-kac` (`bsV_satisfies_bs_pde_via_feynmanKac`)
+> `full` entry `sc-bs-pde-feynman-kac` (`bsCallFormula_satisfies_bs_pde_via_feynmanKac`)
 > re-derives the Black–Scholes PDE `−∂_τV + ½σ²S²∂_SSV + rS∂_SV − rV = 0` from
 > the Feynman–Kac representation — through the heat kernel's joint
 > Fréchet-differentiability (`hasFDerivAt_heatKernel`) and a parametric
@@ -5980,9 +5997,9 @@ Two `full` entries; issues #103 and #105.
   `limsup I(K)²T / (log(K/S₀) − rT) = ψ(p̃)`, `ψ(p) = 2 − 4(√(p²+p) − p)` (`leeSlope`). The upper
   bound is `eventually_impliedVol_sq_le_of_lt_sSup` (`LeeMomentMarket.lean`): Markov gives
   `C(K) ≤ A K^{−p}`, compared with the Black–Scholes call along `σ²T = βx`, whose exponent is the
-  sharp lower bound `exists_exp_le_bsV_curve` (`LeeMomentFormula.lean`, from
-  `mul_gaussianPDFReal_le_bsV_sharp`). The converse is `leeSlope_sSup_le_of_eventually_impliedVol_sq_le`:
-  `bsV_curve_le` caps the call at `S exp(−x(2−β)²/(8β))` and `integrable_rpow_of_tail` (layer cake
+  sharp lower bound `exists_exp_le_bsCallFormula_curve` (`LeeMomentFormula.lean`, from
+  `mul_gaussianPDFReal_le_bsCallFormula_sharp`). The converse is `leeSlope_sSup_le_of_eventually_impliedVol_sq_le`:
+  `bsCallFormula_curve_le` caps the call at `S exp(−x(2−β)²/(8β))` and `integrable_rpow_of_tail` (layer cake
   plus Markov on the call) turns a call price `O(K^{−q})` into finiteness of `E[S^{1+p}]` for
   `p < q`. Blueprint `thm:carr-lee-moment` tagged. Not here: `p̃ = ∞` (where `ψ → 0`), an empty
   moment set, and the left wing; the ratio's denominator is `log(K/F)` for the forward `F = S₀e^{rT}`.
@@ -6066,7 +6083,7 @@ numéraire `B` (`S²₀·𝔼^{Q^(S²)}[max(S¹/S²−1,0)] = B₀·𝔼^Q[max(S
 (`Models/BlackScholes/ChooserMarkov.lean`) writes the chooser as the call payoff on `{P_t ≤ C_t}` and
 the put payoff off it, on a filtered Brownian motion, and proves its discounted mean is
 `chooserPrice`. The conditional values of call and put given `𝓕_t` come from
-`condExp_call_eq_bsV`/`condExp_put_eq_bsPut`; the `𝓕_t`-measurable choice is handled by the new tower
+`condExp_call_eq_bsCallFormula`/`condExp_put_eq_bsPut`; the `𝓕_t`-measurable choice is handled by the new tower
 lemma `integral_indicator_add_indicator_compl_condExp` (`Probability/Martingales/MartingaleSetIntegral.lean`).
 `mf-chooser-price-bs`, which assumes that step, keeps its statement. `mf-stulz-call-max-expected-payoff`:
 `MathFin.stulz_call_max_price` (`Models/BlackScholes/StulzDerivation.lean`) proves

@@ -503,8 +503,8 @@ name = "Discrete arithmetic Asian (average price and average strike)"
 class = "discrete-path"
 pays = "(Σ S_{t_k}/n − K)⁺"
 status = ["E"]
-library = ["MathFin.geomAsianN_bsV_le_arith", "MathFin.AsianAverageStrike.integral_max_expSum_hasLaw"]
-have = "`geomAsianN_bsV_le_arith`, `integral_max_expSum_hasLaw`"
+library = ["MathFin.geomAsianN_bsCallFormula_le_arith", "MathFin.AsianAverageStrike.integral_max_expSum_hasLaw"]
+have = "`geomAsianN_bsCallFormula_le_arith`, `integral_max_expSum_hasLaw`"
 targets = "geometric ≤ arithmetic in every market; the Rogers–Shi and Thompson bounds"
 
 [[contract]]
@@ -602,8 +602,8 @@ name = "Lookback (floating and fixed strike)"
 class = "continuous-path"
 pays = "S_T − m_T; (M_T − K)⁺"
 status = ["P"]
-library = ["MathFin.lookbackFloatingPrice", "MathFin.lookbackFloatingCall_ge_bsV"]
-have = "`lookbackFloatingPrice`, `lookbackFloatingCall_ge_bsV`"
+library = ["MathFin.lookbackFloatingPrice", "MathFin.lookbackFloatingCall_ge_bsCallFormula"]
+have = "`lookbackFloatingPrice`, `lookbackFloatingCall_ge_bsCallFormula`"
 targets = "Goldman–Sosin–Gatto as prices"
 nodes = ["frontier:thm:barrier-lookback-closed-forms"]
 

@@ -25,9 +25,9 @@ Since `x ↦ max(x − K, 0)` is monotone non-decreasing:
 
 Integrating over the pricing measure preserves this pointwise inequality. In the
 Black–Scholes model with a Brownian driver the geometric Asian price has a closed
-form, the Black–Scholes call `bsV` at an effective spot and volatility
+form, the Black–Scholes call `bsCallFormula` at an effective spot and volatility
 (`geomAsianN_call_price`, `Models/BlackScholes/AsianGeometricN.lean`), so the arithmetic Asian
-call, which has no closed form, is bounded below by that `bsV` value.
+call, which has no closed form, is bounded below by that `bsCallFormula` value.
 
 ## Main results
 
@@ -38,8 +38,8 @@ call, which has no closed form, is bounded below by that `bsV` value.
   `1/n` (Mathlib's `Real.geom_mean_le_arith_mean_weighted`).
 * `asian_payoff_geom_le_arith_two`, `asian_payoff_geom_le_arith_n`: the geometric
   Asian payoff is bounded above by the arithmetic Asian payoff (two and `n` dates).
-* `geomAsianN_bsV_le_arith`: the price-level bound — the closed-form geometric-Asian
-  price `bsV K r σ_G Ŝ₀ T` is at most the discounted expected arithmetic-Asian payoff
+* `geomAsianN_bsCallFormula_le_arith`: the price-level bound — the closed-form geometric-Asian
+  price `bsCallFormula K r σ_G Ŝ₀ T` is at most the discounted expected arithmetic-Asian payoff
   of the Black–Scholes GBM sampled at the same dates.
 
 ## References
@@ -162,19 +162,19 @@ average's effective spot `Ŝ₀` and volatility `σ_G` — which is the geometri
 `geomAsianN_call_price` — is at most the discounted expected arithmetic-Asian call payoff
 `e^{−rT}·𝔼[max((1/n)∑ᵢ S_{τᵢ} − K, 0)]`. The proof integrates the pointwise AM–GM payoff
 bound `asian_payoff_geom_le_arith_n`. -/
-theorem geomAsianN_bsV_le_arith (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
+theorem geomAsianN_bsCallFormula_le_arith (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     {n : ℕ} (hn : 0 < n) (τ : Fin n → ℝ≥0) (hτT : ∀ i, τ i ≤ T)
     (S₀ K r σ Tmat : ℝ) (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hTmat : 0 < Tmat)
     (hV : 0 < geomAsianVar τ) :
-    bsV K r (geomAsianEffVol σ Tmat τ) (geomAsianEffSpot S₀ r σ Tmat τ) Tmat ≤
+    bsCallFormula K r (geomAsianEffVol σ Tmat τ) (geomAsianEffSpot S₀ r σ Tmat τ) Tmat ≤
       ∫ ω, Real.exp (-r * Tmat) *
         max ((∑ i, S₀ * Real.exp ((r - σ ^ 2 / 2) * (τ i : ℝ) + σ * B (τ i) ω)) / n - K) 0
         ∂μ := by
-  calc bsV K r (geomAsianEffVol σ Tmat τ) (geomAsianEffSpot S₀ r σ Tmat τ) Tmat
+  calc bsCallFormula K r (geomAsianEffVol σ Tmat τ) (geomAsianEffSpot S₀ r σ Tmat τ) Tmat
       = ∫ ω, Real.exp (-r * Tmat) *
           max ((∏ i, (S₀ * Real.exp ((r - σ ^ 2 / 2) * (τ i : ℝ) + σ * B (τ i) ω))
             ^ ((n : ℝ)⁻¹)) - K) 0 ∂μ := by
-        rw [geomAsianN_call_price hB T hn τ hτT S₀ K r σ Tmat hS₀ hK hσ hTmat hV, bsV,
+        rw [geomAsianN_call_price hB T hn τ hτT S₀ K r σ Tmat hS₀ hK hσ hTmat hV, bsCallFormula,
           neg_mul]
     _ ≤ _ := integral_mono_of_nonneg
         (ae_of_all _ fun ω ↦ mul_nonneg (Real.exp_pos _).le (le_max_right _ _))

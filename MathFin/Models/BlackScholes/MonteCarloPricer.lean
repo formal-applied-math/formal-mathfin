@@ -52,8 +52,9 @@ laws, `consistency_iid`/`clt` take the i.i.d. bundle `iIndepFun Z μ`. The last 
 discharges these hypotheses on a canonical space: under Mathlib's countable product
 `Measure.infinitePi` of standard normals on `ℕ → ℝ` (`canonicalEnsemble`) the coordinates
 are i.i.d. `N(0, 1)`, and there, with no ensemble hypothesis, the put and call estimators
-converge almost surely to the closed forms `bsP` and `bsV` (`consistency_canonical`,
-`mc_call_consistency_canonical`) and the call estimator satisfies the CLT centred at `bsV`
+converge almost surely to the closed forms `bsPutFormula` and `bsCallFormula`
+(`consistency_canonical`,
+`mc_call_consistency_canonical`) and the call estimator satisfies the CLT centred at `bsCallFormula`
 (`mc_call_clt_canonical`). The multi-dimensional seed below
 still hypothesizes its draws, `Measure.pi` giving only the law of one draw. Variance reduction
 lives in the sibling `MonteCarloVarianceReduction.lean`; multi-dimensional closed forms are a
@@ -130,8 +131,8 @@ Canonical ensemble:
 * `canonicalEnsemble` — `ℕ → ℝ` under `Measure.infinitePi` of standard normals;
   `hasLaw_canonical`, `iIndepFun_canonical` — its coordinates are i.i.d. `N(0, 1)`;
 * `consistency_canonical`, `mc_call_consistency_canonical` — a.s. convergence of the put and
-  call estimators to `bsP K r σ S₀ T` and `bsV K r σ S₀ T`;
-* `mc_call_clt_canonical` — `√n·(mcCallMean n − bsV) ⇒ 𝓝(0, Var(C))` on that space.
+  call estimators to `bsPutFormula K r σ S₀ T` and `bsCallFormula K r σ S₀ T`;
+* `mc_call_clt_canonical` — `√n·(mcCallMean n − bsCallFormula) ⇒ 𝓝(0, Var(C))` on that space.
 
 Supporting lemmas (nonnegativity and measurability of the payoffs) are `private`; the general
 facts they rest on, the integral-linearity workhorse
@@ -1082,34 +1083,35 @@ variable {S_0 K r σ T : ℝ}
 
 /-- **Monte Carlo consistency for the put, on the canonical ensemble.** For `S₀, K, σ, T > 0`,
 almost every sequence of i.i.d. standard-normal draws makes the sample mean of discounted put
-payoffs converge to the Black–Scholes put `bsP K r σ S₀ T`. -/
+payoffs converge to the Black–Scholes put `bsPutFormula K r σ S₀ T`. -/
 theorem consistency_canonical (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
     ∀ᵐ ω ∂canonicalEnsemble,
       Tendsto (fun n ↦ estimator S_0 K r σ T (fun i ω ↦ ω i) n ω) atTop
-        (𝓝 (bsP K r σ S_0 T)) := by
-  simpa only [bsP, neg_mul] using consistency_iid (μ := canonicalEnsemble)
+        (𝓝 (bsPutFormula K r σ S_0 T)) := by
+  simpa only [bsPutFormula, neg_mul] using consistency_iid (μ := canonicalEnsemble)
     (Z := fun i ω ↦ ω i) ⟨⟨hS_0, hσ, hT, hasLaw_canonical 0⟩, hK⟩ hasLaw_canonical
     iIndepFun_canonical
 
 /-- **Monte Carlo consistency for the call, on the canonical ensemble.** For `S₀, K, σ, T > 0`,
 almost every sequence of i.i.d. standard-normal draws makes the sample mean of discounted call
-payoffs converge to the Black–Scholes call `bsV K r σ S₀ T`. -/
+payoffs converge to the Black–Scholes call `bsCallFormula K r σ S₀ T`. -/
 theorem mc_call_consistency_canonical (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
     (hT : 0 < T) :
     ∀ᵐ ω ∂canonicalEnsemble,
       Tendsto (fun n ↦ mcCallMean S_0 K r σ T (fun i ω ↦ ω i) n ω) atTop
-        (𝓝 (bsV K r σ S_0 T)) := by
-  simpa only [bsV, neg_mul] using mc_call_consistency_iid (μ := canonicalEnsemble)
+        (𝓝 (bsCallFormula K r σ S_0 T)) := by
+  simpa only [bsCallFormula, neg_mul] using mc_call_consistency_iid (μ := canonicalEnsemble)
     (Z := fun i ω ↦ ω i) ⟨⟨hS_0, hσ, hT, hasLaw_canonical 0⟩, hK⟩ hasLaw_canonical
     iIndepFun_canonical
 
 /-- **Monte Carlo error bars for the call, on the canonical ensemble.** For `S₀, K, σ, T > 0`,
-`√n·(mcCallMean n − bsV K r σ S₀ T) ⇒ 𝓝(0, Var(C))` in distribution, `C` the discounted call
+`√n·(mcCallMean n − bsCallFormula K r σ S₀ T) ⇒ 𝓝(0, Var(C))` in distribution, `C` the discounted
+call
 payoff of one draw; `mc_call_variance` gives `Var(C)` in closed form. -/
 theorem mc_call_clt_canonical (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
     TendstoInDistribution
       (fun (n : ℕ) (ω : ℕ → ℝ) ↦ Real.sqrt (n : ℝ) *
-        (mcCallMean S_0 K r σ T (fun i ω ↦ ω i) n ω - bsV K r σ S_0 T))
+        (mcCallMean S_0 K r σ T (fun i ω ↦ ω i) n ω - bsCallFormula K r σ S_0 T))
       atTop (id : ℝ → ℝ) (fun _ ↦ canonicalEnsemble)
       (gaussianReal 0
         (Var[fun ω ↦ mcCallPayoff S_0 K r σ T (ω 0); canonicalEnsemble]).toNNReal) := by
@@ -1118,7 +1120,7 @@ theorem mc_call_clt_canonical (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT :
   have hclt :=
       mc_call_clt (Z := fun (i : ℕ) (ω : ℕ → ℝ) ↦ ω i) h hasLaw_canonical iIndepFun_canonical
   rw [mean_mcCallPayoff_eq_bsCall h] at hclt
-  rw [bsV, ← neg_mul]
+  rw [bsCallFormula, ← neg_mul]
   exact hclt
 
 end Canonical
