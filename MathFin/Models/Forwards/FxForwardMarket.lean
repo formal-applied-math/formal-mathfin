@@ -1,0 +1,104 @@
+/-
+Copyright (c) 2026 Yang Ye. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Yang Ye
+-/
+module
+
+public import MathFin.Models.Forwards.FxForwardParity
+public import MathFin.Pricing.Market
+public import MathFin.Pricing.NoArbitrageDerivations
+public import MathFin.Models.BlackScholes.Forward
+
+/-!
+# The FX forward and the drift in a market
+
+**Covered interest parity in a market, bond-ratio form.** In a finite-state market
+`M` priced under a finite measure `Q`, suppose the claim paying `1` at `T` is worth
+`P_d` (the domestic zero-coupon bond) and the claim paying the spot `X_T` is worth
+`X₀ · P_f` (the foreign zero-coupon bond converted at spot, so `P_f` is its
+foreign-currency price). The forward paying `X_T − F` at `T` is then worth zero if
+and only if `F = X₀ · P_f / P_d`
+(`market_covered_interest_parity_bond_ratio`). The bond prices are whatever the
+market says, so the rates may be stochastic; instantiating them at `e^{−r_d T}` and
+`e^{−r_f T}` recovers `market_covered_interest_parity`, whose ratio is `fxForward`.
+This is Calculation 17.1's equation (17.3) of the notes: the forward is fixed by two
+prices and holds whatever the rates do.
+
+**The drift in a market.** If the market prices the spot-delivery claim at that same
+`X₀ · e^{−r_f T}` (the domestic value of the foreign savings account) and the pricing
+measure values the claim as the domestic discount factor times a lognormal model's
+expected terminal spot — the risk-neutral pricing condition for the spot claim — then
+the lognormal drift under that measure is forced to the rate differential
+`r_d − r_f` (`market_fx_drift_eq_rate_differential`), and the expected terminal spot
+is `fxForward` at the market's own rates
+(`market_fx_expected_terminal_eq_fxForward`). The drift hypothesis of
+`uncovered_interest_parity` is thus derived from two prices and a distributional
+assumption, not assumed. What is not derived: lognormality and the pricing link are
+hypotheses, and no stochastic differential equation is stated — the drift is the
+parameter `μ` of the lognormal move, as in Bagaria's equations (17.1)–(17.2) reduced
+to its conclusion. The domestic and foreign risk-neutral spot SDEs with the
+differential drift are eqs. (35)–(36) of the vanna-volga paper, where they are an
+input.
+
+## Main results
+
+* `market_covered_interest_parity_bond_ratio`: the zero-value forward in a market is
+  exactly `F = X₀ · P_f / P_d` at general bond prices `P_d ≠ 0`, `P_f`;
+  `market_covered_interest_parity` is the deterministic-rate instance.
+* `market_fx_drift_eq_rate_differential`: a lognormal terminal spot under a measure
+  that prices the spot-delivery claim both at the converted foreign bond and at the
+  discounted model expectation has drift `r_d − r_f`.
+* `market_fx_expected_terminal_eq_fxForward`: under the same hypotheses the expected
+  terminal spot is `fxForward X₀ r_d r_f T`, so covered and uncovered parity agree
+  with the drift derived rather than assumed.
+
+## References
+
+* [Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 17,
+  Calculation 17.1, eqs. (17.1)–(17.3)
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 5, eq. 5.9
+* [Bossens, Rayée, Skantzos, Deelstra, *Vanna-Volga methods applied to FX
+  derivatives: from theory to market practice*][BossensRayeeSkantzosDeelstra2010],
+  §5.1, eqs. (35)–(36)
+
+## Tags
+
+FX forward, covered interest parity, interest rate differential, bond ratio, drift,
+Garman–Kohlhagen, MSC 91G20, JEL F31, JEL G13
+-/
+
+@[expose] public section
+
+namespace MathFin
+
+open MeasureTheory
+open scoped NNReal
+
+/-- **Covered interest parity in a market, bond-ratio form.** In a finite-state market `M`
+priced under a finite measure `Q` (`Market.price`), suppose the claim paying `1` at `T` is
+worth `P_d` (the domestic zero-coupon bond, `P_d ≠ 0`) and the claim paying the spot `X_T`
+is worth `X₀ · P_f` (the foreign zero-coupon bond converted at spot, `P_f` its
+foreign-currency price). Then the forward paying `X_T − F` at `T` is worth zero if and
+only if `F = X₀ · P_f / P_d`. No determinism is assumed: the two prices may come from any
+rate model. At the deterministic bond prices `P_d = e^{−r_d T}`, `P_f = e^{−r_f T}` this is
+`market_covered_interest_parity`, and the ratio is `fxForward X₀ r_d r_f T`. The prices
+are state-price sums (`Market.price_pay_eq_statePricePricing`), and
+`forward_price_from_no_arbitrage` solves for `F`. -/
+theorem market_covered_interest_parity_bond_ratio
+    {Ω : Type*} [MeasurableSpace Ω] [Fintype Ω] [MeasurableSingletonClass Ω]
+    (M : Market Unit Ω) (Q : Measure Ω) [IsFiniteMeasure Q]
+    (T : ℝ≥0) {X₀ P_d P_f F : ℝ}
+    (h_dom : M.price Q (Contracts.zeroCouponBond T) = P_d)
+    (h_for : M.price Q (.pay T (.obs () T)) = X₀ * P_f)
+    (hPd : P_d ≠ 0) :
+    M.price Q (.pay T (.sub (.obs () T) (.const F))) = 0 ↔ F = X₀ * P_f / P_d := by
+  rw [Market.price_pay_eq_statePricePricing] at h_dom h_for ⊢
+  have key := forward_price_from_no_arbitrage Finset.univ (M.statePrice Q T)
+    (fun ω ↦ M.asset () T ω) P_d (X₀ * P_f) F hPd
+    (by simpa [statePricePricing, Contracts.Payoff.eval] using h_dom)
+    (by simpa [statePricePricing, Contracts.Payoff.eval, Contracts.scenarioAt] using h_for)
+  rw [← key]
+  simp [statePricePricing, Contracts.Payoff.eval, Contracts.scenarioAt]
+
+end MathFin
