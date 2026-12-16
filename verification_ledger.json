@@ -1942,6 +1942,13 @@
       "input_hash": "206be2059b702d4622d3e8841987a47e3ba13a9723c40e316e5eaa0db11ca8de",
       "verified_at_commit": "faff891c"
     },
+    "mf-calibrated-semistatic-no-arbitrage": {
+      "benchmark_file": "no_arbitrage.json",
+      "date": "2026-12-16",
+      "elapsed_s": 3.9,
+      "input_hash": "a22a4fb666cfb4ce81089815733b3bcbdc4c3757cadc9feb46a619c8d91c42f8",
+      "verified_at_commit": "c12c79f"
+    },
     "mf-call-price-convex-in-strike": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-10",
