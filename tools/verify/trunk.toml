@@ -42,8 +42,8 @@ names = [
   "MathFin.totalVarianceCall", "MathFin.SVI.blackCall",
   # jumps
   "MathFin.jumpDiffusionCallPrice", "MathFin.jumpDiffusionPutPrice",
-  "MathFin.jumpDiffusionDigitalPrice", "MathFin.mertonCallPrice", "MathFin.mertonPutPrice",
-  "MathFin.mertonDigitalPrice",
+  "MathFin.jumpDiffusionDigitalPrice", "MathFin.mertonCallFormula", "MathFin.mertonPutFormula",
+  "MathFin.mertonDigitalFormula",
   # lattices and early exercise
   "MathFin.binomialPrice", "MathFin.binomialOptionPriceOnePeriod", "MathFin.americanPrice",
   "MathFin.bermudanPrice", "MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice",
@@ -118,4 +118,4 @@ members = ["MathFin.bsPutFormula", "MathFin.bsVDiv", "MathFin.bsVGarman", "MathF
 [[duplicate]]
 concept = "Merton jump-diffusion call"
 canonical = "MathFin.jumpDiffusionCallPrice"
-members = ["MathFin.mertonCallPrice"]
+members = ["MathFin.mertonCallFormula"]

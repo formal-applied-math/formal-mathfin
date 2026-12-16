@@ -33,19 +33,19 @@ and the weights `wₙcₙ` sum to one, which is the compensation identity `E[mer
 
 ## Main results
 
-* `hasDerivAt_mertonCallPrice_spot`: the delta is `mertonDelta = ∑ₙ wₙ cₙ Φ(d₁ⁿ)`, where `d₁ⁿ`
+* `hasDerivAt_mertonCallFormula_spot`: the delta is `mertonDelta = ∑ₙ wₙ cₙ Φ(d₁ⁿ)`, where `d₁ⁿ`
   is the Black–Scholes `d₁` at the spot `S·cₙ` and the volatility `σₙ`.
 * `mertonDelta_pos`, `mertonDelta_lt_one`: `0 < Δ < 1`. The upper bound is the compensation
   identity `∑ₙ wₙcₙ = 1` together with `Φ < 1`.
-* `hasDerivAt_deriv_mertonCallPrice_spot`, `mertonGamma_pos`: the gamma, the second derivative
+* `hasDerivAt_deriv_mertonCallFormula_spot`, `mertonGamma_pos`: the gamma, the second derivative
   of the price in the spot, is `mertonGamma = ∑ₙ wₙ cₙ ϕ(d₁ⁿ)/(S σₙ √T)`, and it is positive. The
   delta series is differentiated term by term (`hasDerivAt_mertonDelta`), and it is the first
   derivative of the price near the point.
-* `hasDerivAt_mertonCallPrice_sigma`, `mertonVega_pos`: the vega is
+* `hasDerivAt_mertonCallFormula_sigma`, `mertonVega_pos`: the vega is
   `mertonVega = ∑ₙ wₙ S cₙ ϕ(d₁ⁿ) √T · σ/σₙ`, and it is positive. The factor `σ/σₙ` is the
   derivative of `σₙ` in `σ`.
-* `mertonCallPrice_strictMonoOn_spot`, `mertonCallPrice_strictConvexOn_spot`,
-  `mertonCallPrice_strictMonoOn_sigma`: the signs of the Greeks as the shape of the price. On
+* `mertonCallFormula_strictMonoOn_spot`, `mertonCallFormula_strictConvexOn_spot`,
+  `mertonCallFormula_strictMonoOn_sigma`: the signs of the Greeks as the shape of the price. On
   `(0, ∞)` the call price strictly increases and is strictly convex in the spot, and strictly
   increases in the diffusion volatility.
 
@@ -123,9 +123,9 @@ lemma summable_mertonDelta_terms (hk : -1 < k) (S : ℝ) :
 
 /-- **Delta of the Merton call.** `∂C/∂S = ∑ₙ wₙ cₙ Φ(d₁ⁿ)`: the series of Black–Scholes prices
 is differentiated term by term, each term's derivative being bounded by `wₙcₙ`. -/
-theorem hasDerivAt_mertonCallPrice_spot (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k)
+theorem hasDerivAt_mertonCallFormula_spot (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k)
     {S : ℝ} (hS : 0 < S) :
-    HasDerivAt (fun s ↦ mertonCallPrice s K r σ T k δ Λ) (mertonDelta S K r σ T k δ Λ) S := by
+    HasDerivAt (fun s ↦ mertonCallFormula s K r σ T k δ Λ) (mertonDelta S K r σ T k δ Λ) S := by
   have hc (n : ℕ) : 0 < mertonSpot 1 k Λ n := mertonSpot_pos one_pos hk Λ n
   have hw (n : ℕ) : 0 ≤ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! := by positivity
   have hterm (n : ℕ) (s : ℝ) (hs : s ∈ Ioi (0 : ℝ)) :
@@ -154,7 +154,7 @@ theorem hasDerivAt_mertonCallPrice_spot (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)
   exact (hasDerivAt_tsum_of_isPreconnected (hasSum_weights_mul_mertonSpot_one k Λ).summable
     isOpen_Ioi isPreconnected_Ioi hterm hbound hS
     (summable_weights_mul_mertonCallTerm hS hK hσ hT hk) hS).congr_of_eventuallyEq
-    (Eventually.of_forall fun s ↦ mertonCallPrice_eq_tsum s K r σ T k δ Λ)
+    (Eventually.of_forall fun s ↦ mertonCallFormula_eq_tsum s K r σ T k δ Λ)
 
 /-- **The Merton delta is positive.** Every term is nonnegative and the no-jump term is
 positive. -/
@@ -275,13 +275,13 @@ theorem hasDerivAt_mertonDelta (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1
     hterm hbound (half_lt_self hS) (summable_mertonDelta_terms hk S) (half_lt_self hS)
 
 /-- **Gamma of the Merton call**, for the price itself: `∂²C/∂S² = mertonGamma`. The delta series
-is `∂C/∂S` on all of `S > 0` (`hasDerivAt_mertonCallPrice_spot`), so near `S` the derivative of
+is `∂C/∂S` on all of `S > 0` (`hasDerivAt_mertonCallFormula_spot`), so near `S` the derivative of
 the price is the delta series, whose derivative is the gamma series (`hasDerivAt_mertonDelta`). -/
-theorem hasDerivAt_deriv_mertonCallPrice_spot (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)
+theorem hasDerivAt_deriv_mertonCallFormula_spot (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)
     (hk : -1 < k) {S : ℝ} (hS : 0 < S) :
-    HasDerivAt (deriv fun s ↦ mertonCallPrice s K r σ T k δ Λ) (mertonGamma S K r σ T k δ Λ) S :=
+    HasDerivAt (deriv fun s ↦ mertonCallFormula s K r σ T k δ Λ) (mertonGamma S K r σ T k δ Λ) S :=
   hasDerivAt_deriv_of_eventually
-    ((eventually_gt_nhds hS).mono fun _ hy ↦ hasDerivAt_mertonCallPrice_spot hK hσ hT hk hy)
+    ((eventually_gt_nhds hS).mono fun _ hy ↦ hasDerivAt_mertonCallFormula_spot hK hσ hT hk hy)
     (hasDerivAt_mertonDelta hK hσ hT hk hS)
 
 /-- **The Merton gamma is positive.** Every term is nonnegative and the no-jump term is
@@ -339,9 +339,9 @@ noncomputable def mertonVega (S K r σ T k δ : ℝ) (Λ : ℝ≥0) : ℝ :=
 /-- **Vega of the Merton call.** `∂C/∂σ = mertonVega = ∑ₙ wₙ S cₙ ϕ(d₁ⁿ) √T · σ/σₙ` at every
 `σ > 0`. The series is differentiated term by term: each term's `σ`-derivative is at most
 `wₙ · S cₙ √T`, since `ϕ ≤ 1` and `σ ≤ σₙ`, and those bounds sum to `S√T`. -/
-theorem hasDerivAt_mertonCallPrice_sigma {S : ℝ} (hS : 0 < S) (hK : 0 < K) (hT : 0 < T)
+theorem hasDerivAt_mertonCallFormula_sigma {S : ℝ} (hS : 0 < S) (hK : 0 < K) (hT : 0 < T)
     (hk : -1 < k) (hσ : 0 < σ) :
-    HasDerivAt (fun s ↦ mertonCallPrice S K r s T k δ Λ) (mertonVega S K r σ T k δ Λ) σ := by
+    HasDerivAt (fun s ↦ mertonCallFormula S K r s T k δ Λ) (mertonVega S K r σ T k δ Λ) σ := by
   have hw (n : ℕ) : 0 ≤ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! := by positivity
   have hspot (n : ℕ) : 0 < mertonSpot S k Λ n := mertonSpot_pos hS hk Λ n
   have hterm (n : ℕ) (s : ℝ) (hs : s ∈ Ioi (0 : ℝ)) :
@@ -393,7 +393,7 @@ theorem hasDerivAt_mertonCallPrice_sigma {S : ℝ} (hS : 0 < S) (hK : 0 < K) (hT
     ((summable_weights_mul_mertonSpot S k Λ).mul_right (Real.sqrt T)) isOpen_Ioi
     isPreconnected_Ioi hterm hbound hσ (summable_weights_mul_mertonCallTerm hS hK hσ hT hk)
     hσ).congr_of_eventuallyEq
-    (Eventually.of_forall fun s ↦ mertonCallPrice_eq_tsum S K r s T k δ Λ)
+    (Eventually.of_forall fun s ↦ mertonCallFormula_eq_tsum S K r s T k δ Λ)
 
 /-- **The Merton vega is positive.** Every term is nonnegative and the no-jump term is
 positive. -/
@@ -435,10 +435,10 @@ theorem mertonVega_pos {S : ℝ} (hS : 0 < S) (hT : 0 < T) (hk : -1 < k) (hσ : 
 /-! ### The shape of the price -/
 
 /-- **The Merton call price strictly increases in the spot**, its delta being positive. -/
-theorem mertonCallPrice_strictMonoOn_spot (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)
-    (hk : -1 < k) : StrictMonoOn (fun s ↦ mertonCallPrice s K r σ T k δ Λ) (Ioi 0) := by
+theorem mertonCallFormula_strictMonoOn_spot (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)
+    (hk : -1 < k) : StrictMonoOn (fun s ↦ mertonCallFormula s K r σ T k δ Λ) (Ioi 0) := by
   have h (s : ℝ) (hs : 0 < s) :=
-    hasDerivAt_mertonCallPrice_spot (r := r) (δ := δ) (Λ := Λ) hK hσ hT hk hs
+    hasDerivAt_mertonCallFormula_spot (r := r) (δ := δ) (Λ := Λ) hK hσ hT hk hs
   refine strictMonoOn_of_deriv_pos (convex_Ioi 0)
     (fun s hs ↦ (h s hs).continuousAt.continuousWithinAt) fun s hs ↦ ?_
   rw [interior_Ioi] at hs
@@ -447,12 +447,12 @@ theorem mertonCallPrice_strictMonoOn_spot (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < 
 
 /-- **The Merton call price is strictly convex in the spot**: its delta strictly increases, the
 gamma being positive. -/
-theorem mertonCallPrice_strictConvexOn_spot (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)
-    (hk : -1 < k) : StrictConvexOn ℝ (Ioi 0) fun s ↦ mertonCallPrice s K r σ T k δ Λ := by
+theorem mertonCallFormula_strictConvexOn_spot (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)
+    (hk : -1 < k) : StrictConvexOn ℝ (Ioi 0) fun s ↦ mertonCallFormula s K r σ T k δ Λ := by
   have h (s : ℝ) (hs : 0 < s) :=
-    hasDerivAt_mertonCallPrice_spot (r := r) (δ := δ) (Λ := Λ) hK hσ hT hk hs
+    hasDerivAt_mertonCallFormula_spot (r := r) (δ := δ) (Λ := Λ) hK hσ hT hk hs
   have h2 (s : ℝ) (hs : 0 < s) :=
-    hasDerivAt_deriv_mertonCallPrice_spot (r := r) (δ := δ) (Λ := Λ) hK hσ hT hk hs
+    hasDerivAt_deriv_mertonCallFormula_spot (r := r) (δ := δ) (Λ := Λ) hK hσ hT hk hs
   refine StrictMonoOn.strictConvexOn_of_deriv (convex_Ioi 0)
     (fun s hs ↦ (h s hs).continuousAt.continuousWithinAt) ?_
   rw [interior_Ioi]
@@ -464,10 +464,10 @@ theorem mertonCallPrice_strictConvexOn_spot (hK : 0 < K) (hσ : 0 < σ) (hT : 0 
 
 /-- **The Merton call price strictly increases in the diffusion volatility**, its vega being
 positive. -/
-theorem mertonCallPrice_strictMonoOn_sigma {S : ℝ} (hS : 0 < S) (hK : 0 < K) (hT : 0 < T)
-    (hk : -1 < k) : StrictMonoOn (fun s ↦ mertonCallPrice S K r s T k δ Λ) (Ioi 0) := by
+theorem mertonCallFormula_strictMonoOn_sigma {S : ℝ} (hS : 0 < S) (hK : 0 < K) (hT : 0 < T)
+    (hk : -1 < k) : StrictMonoOn (fun s ↦ mertonCallFormula S K r s T k δ Λ) (Ioi 0) := by
   have h (s : ℝ) (hs : 0 < s) :=
-    hasDerivAt_mertonCallPrice_sigma (r := r) (δ := δ) (Λ := Λ) hS hK hT hk hs
+    hasDerivAt_mertonCallFormula_sigma (r := r) (δ := δ) (Λ := Λ) hS hK hT hk hs
   refine strictMonoOn_of_deriv_pos (convex_Ioi 0)
     (fun s hs ↦ (h s hs).continuousAt.continuousWithinAt) fun s hs ↦ ?_
   rw [interior_Ioi] at hs

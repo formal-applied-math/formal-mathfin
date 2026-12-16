@@ -12,42 +12,42 @@ public import MathFin.Models.ModelFree.BreedenLitzenberger
 # Merton's digital and Merton's density: the strike derivatives of Merton's series
 
 Merton's call price is a Poisson mixture of Black–Scholes prices,
-`C(K) = ∑ₙ wₙ C_BS(S·cₙ, K, σₙ)` (`mertonCallPrice`; the weights `wₙ`, the jump factors `cₙ` and
+`C(K) = ∑ₙ wₙ C_BS(S·cₙ, K, σₙ)` (`mertonCallFormula`; the weights `wₙ`, the jump factors `cₙ` and
 the volatilities `σₙ` are those of `MertonGreeks.lean`). As in the spot, the series can be
 differentiated term by term in the strike, and its strike derivatives are the Poisson mixtures of
 the Black–Scholes ones.
 
-* `hasDerivAt_mertonCallPrice_strike`: `∂C/∂K = −D`, where `D = mertonDigitalPrice` is the
+* `hasDerivAt_mertonCallFormula_strike`: `∂C/∂K = −D`, where `D = mertonDigitalFormula` is the
   Poisson mixture `∑ₙ wₙ e^{−rT}Φ(d₂ⁿ)` of the Black–Scholes cash-or-nothing prices
   `bsCashDigital` (term by term, `hasDerivAt_bsCallFormula_K`). Each term's derivative is at most
   `wₙe^{−rT}`, and the weights sum to one.
-* `hasDerivAt_mertonDigitalPrice_strike`: `∂D/∂K = −e^{−rT}·mertonTerminalPDF`, where
+* `hasDerivAt_mertonDigitalFormula_strike`: `∂D/∂K = −e^{−rT}·mertonTerminalPDF`, where
   `mertonTerminalPDF = ∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K)` is the Poisson mixture of
   the lognormal density formulas (term by term, `hasDerivAt_bsCashDigital_K`). On `(K/2, ∞)` each
   term's derivative is at most `wₙe^{−rT}/((K/2)σ√T)`, since `ϕ ≤ 1` and `σₙ ≥ σ`.
-* `hasDerivAt_deriv_mertonCallPrice_strike`: Merton's Breeden–Litzenberger formula,
+* `hasDerivAt_deriv_mertonCallFormula_strike`: Merton's Breeden–Litzenberger formula,
   `∂²C/∂K² = e^{−rT}·mertonTerminalPDF`.
 
 With log-jumps `N(log(1 + k) − δ²/2, δ²)` at the compensated drift `b = r − σ²/2 − Λk`, the two
 series at maturity `τ` and expected jump count `Λτ` are the digital price and the density of the
-price of the jump-diffusion (`jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalPrice`,
+price of the jump-diffusion (`jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalFormula`,
 `jumpDiffusionDensity_gaussian_div_eq_mertonTerminalPDF`, in
 `Models/Jumps/JumpDiffusionDigital.lean`).
 
 ## Main definitions
 
-* `mertonDigitalPrice`: `∑ₙ wₙ e^{−rT}Φ(d₂ⁿ)`, the Poisson mixture of Black–Scholes cash-or-nothing
+* `mertonDigitalFormula`: `∑ₙ wₙ e^{−rT}Φ(d₂ⁿ)`, the Poisson mixture of cash-or-nothing
   prices at the conditional spots and volatilities.
 * `mertonTerminalPDF`: `∑ₙ wₙ · lognormalTerminalPDF(S·cₙ, r, σₙ, T, K)`, the Poisson mixture of
   the lognormal density formulas at the strike `K`.
 
 ## Main results
 
-* `hasDerivAt_mertonCallPrice_strike`: for `S, σ, T, K > 0` and `k > −1`, the strike derivative of
+* `hasDerivAt_mertonCallFormula_strike`: for `S, σ, T, K > 0` and `k > −1`, the strike derivative of
   Merton's call price is minus Merton's digital price.
-* `hasDerivAt_mertonDigitalPrice_strike`: the strike derivative of Merton's digital price is minus
+* `hasDerivAt_mertonDigitalFormula_strike`: the strike derivative of Merton's digital price is minus
   `e^{−rT}` times Merton's density `mertonTerminalPDF`.
-* `hasDerivAt_deriv_mertonCallPrice_strike`: `∂²C/∂K² = e^{−rT} · mertonTerminalPDF` at every
+* `hasDerivAt_deriv_mertonCallFormula_strike`: `∂²C/∂K² = e^{−rT} · mertonTerminalPDF` at every
   `K > 0`.
 
 ## References
@@ -74,8 +74,8 @@ variable {K r σ T k δ : ℝ} {Λ : ℝ≥0}
 /-- **Merton's digital price**: `∑ₙ wₙ e^{−rT}Φ(d₂ⁿ)`, the Poisson mixture of the Black–Scholes
 cash-or-nothing prices `bsCashDigital` at the conditional spots `S·cₙ` and volatilities `σₙ`.
 With Gaussian log-jumps at the compensated drift it is the digital price of the jump-diffusion
-(`jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalPrice`). -/
-noncomputable def mertonDigitalPrice (S K r σ T k δ : ℝ) (Λ : ℝ≥0) : ℝ :=
+(`jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalFormula`). -/
+noncomputable def mertonDigitalFormula (S K r σ T k δ : ℝ) (Λ : ℝ≥0) : ℝ :=
   ∑' n : ℕ, rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! *
     bsCashDigital K r (mertonVol σ δ T n) (mertonSpot S k Λ n) T
 
@@ -95,7 +95,7 @@ lemma mertonTerminalPDF_nonneg {S : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T
     (lognormalTerminalPDF_nonneg hK (mertonVol_pos hσ hT n) hT)
 
 /-- The digital series converges: its terms lie in `[0, wₙe^{−rT}]`. -/
-lemma summable_mertonDigitalPrice_terms (S K : ℝ) :
+lemma summable_mertonDigitalFormula_terms (S K : ℝ) :
     Summable fun n : ℕ ↦ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! *
       bsCashDigital K r (mertonVol σ δ T n) (mertonSpot S k Λ n) T :=
   Summable.of_nonneg_of_le
@@ -108,10 +108,10 @@ lemma summable_mertonDigitalPrice_terms (S K : ℝ) :
 `∂C/∂K = −∑ₙ wₙ e^{−rT}Φ(d₂ⁿ)`. The series of Black–Scholes prices is differentiated term by
 term: each term's strike derivative is minus `wₙ` times a Black–Scholes digital
 (`hasDerivAt_bsCallFormula_K`), at most `wₙe^{−rT}` in absolute value. -/
-theorem hasDerivAt_mertonCallPrice_strike {S : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hT : 0 < T)
+theorem hasDerivAt_mertonCallFormula_strike {S : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hT : 0 < T)
     (hk : -1 < k) (hK : 0 < K) :
-    HasDerivAt (fun x ↦ mertonCallPrice S x r σ T k δ Λ)
-      (-mertonDigitalPrice S K r σ T k δ Λ) K := by
+    HasDerivAt (fun x ↦ mertonCallFormula S x r σ T k δ Λ)
+      (-mertonDigitalFormula S K r σ T k δ Λ) K := by
   have hw (n : ℕ) : 0 ≤ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! := by positivity
   have hterm (n : ℕ) (x : ℝ) (hx : x ∈ Ioi (0 : ℝ)) :
       HasDerivAt (fun y ↦ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! * mertonCallTerm S y r σ T k δ Λ n)
@@ -133,17 +133,17 @@ theorem hasDerivAt_mertonCallPrice_strike {S : ℝ} (hS : 0 < S) (hσ : 0 < σ) 
   exact ((hasDerivAt_tsum_of_isPreconnected ((hasSum_one_poissonMeasure Λ).summable.mul_right _)
     isOpen_Ioi isPreconnected_Ioi hterm hbound hK
     (summable_weights_mul_mertonCallTerm hS hK hσ hT hk) hK).congr_of_eventuallyEq
-    (Eventually.of_forall fun x ↦ mertonCallPrice_eq_tsum S x r σ T k δ Λ)).congr_deriv
-    (by rw [tsum_neg, mertonDigitalPrice])
+    (Eventually.of_forall fun x ↦ mertonCallFormula_eq_tsum S x r σ T k δ Λ)).congr_deriv
+    (by rw [tsum_neg, mertonDigitalFormula])
 
 /-- **The strike derivative of Merton's digital price is minus the discounted Merton density**:
-`∂D/∂K = −e^{−rT}·∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K)`, with `D = mertonDigitalPrice`.
+`∂D/∂K = −e^{−rT}·∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K)`, with `D = mertonDigitalFormula`.
 Each term is a Black–Scholes digital, whose strike derivative is minus the discounted lognormal
 density formula (`hasDerivAt_bsCashDigital_K`). On `(K/2, ∞)` each term's derivative is at most
 `wₙe^{−rT}/((K/2)σ√T)` in absolute value, since `ϕ ≤ 1` and `σₙ ≥ σ`. -/
-theorem hasDerivAt_mertonDigitalPrice_strike {S : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hT : 0 < T)
+theorem hasDerivAt_mertonDigitalFormula_strike {S : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hT : 0 < T)
     (hk : -1 < k) (hK : 0 < K) :
-    HasDerivAt (fun x ↦ mertonDigitalPrice S x r σ T k δ Λ)
+    HasDerivAt (fun x ↦ mertonDigitalFormula S x r σ T k δ Λ)
       (-(rexp (-(r * T)) * mertonTerminalPDF S r σ T k δ Λ K)) K := by
   have hw (n : ℕ) : 0 ≤ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! := by positivity
   have hsT : 0 < Real.sqrt T := Real.sqrt_pos.mpr hT
@@ -176,21 +176,21 @@ theorem hasDerivAt_mertonDigitalPrice_strike {S : ℝ} (hS : 0 < S) (hσ : 0 < �
     exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hL (hw n)) (Real.exp_pos _).le
   exact (hasDerivAt_tsum_of_isPreconnected
     (((hasSum_one_poissonMeasure Λ).summable.mul_right _).mul_left _) isOpen_Ioi
-    isPreconnected_Ioi hterm hbound (half_lt_self hK) (summable_mertonDigitalPrice_terms S K)
+    isPreconnected_Ioi hterm hbound (half_lt_self hK) (summable_mertonDigitalFormula_terms S K)
     (half_lt_self hK)).congr_deriv (by rw [tsum_neg, tsum_mul_left, mertonTerminalPDF])
 
 /-- **Merton's Breeden–Litzenberger formula**: `∂²C/∂K² = e^{−rT}·mertonTerminalPDF`, the
 discounted Poisson mixture of lognormal density formulas. The strike derivative of the call price
-is minus Merton's digital price on all of `K > 0` (`hasDerivAt_mertonCallPrice_strike`), and the
+is minus Merton's digital price on all of `K > 0` (`hasDerivAt_mertonCallFormula_strike`), and the
 digital's strike derivative is minus the discounted density
-(`hasDerivAt_mertonDigitalPrice_strike`). -/
-theorem hasDerivAt_deriv_mertonCallPrice_strike {S : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hT : 0 < T)
+(`hasDerivAt_mertonDigitalFormula_strike`). -/
+theorem hasDerivAt_deriv_mertonCallFormula_strike {S : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hT : 0 < T)
     (hk : -1 < k) (hK : 0 < K) :
-    HasDerivAt (deriv fun x ↦ mertonCallPrice S x r σ T k δ Λ)
+    HasDerivAt (deriv fun x ↦ mertonCallFormula S x r σ T k δ Λ)
       (rexp (-(r * T)) * mertonTerminalPDF S r σ T k δ Λ K) K :=
   hasDerivAt_deriv_of_eventually
-    ((eventually_gt_nhds hK).mono fun _ hx ↦ hasDerivAt_mertonCallPrice_strike hS hσ hT hk hx)
-    ((hasDerivAt_mertonDigitalPrice_strike (r := r) (δ := δ) (Λ := Λ) hS hσ hT hk
+    ((eventually_gt_nhds hK).mono fun _ hx ↦ hasDerivAt_mertonCallFormula_strike hS hσ hT hk hx)
+    ((hasDerivAt_mertonDigitalFormula_strike (r := r) (δ := δ) (Λ := Λ) hS hσ hT hk
       hK).fun_neg.congr_deriv (neg_neg _))
 
 end MathFin

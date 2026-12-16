@@ -2229,8 +2229,8 @@ convergence or pricing accuracy.
 Issue #362. Corpus 713 → 711 (`mf-merton-from-general-jump-law` and `mf-merton-model-exists` removed).
 
 - `MertonHyp` and `BlackScholes/MertonModel.lean` are gone. Merton's call, put and the discounted
-  terminal price come from the general jump-diffusion: `JumpDiffusionHyp.call_eq_mertonCallPrice`,
-  `JumpDiffusionHyp.put_eq_mertonPutPrice` (put–call parity, `integral_discounted_put_payoff`) and
+  terminal price come from the general jump-diffusion: `JumpDiffusionHyp.call_eq_mertonCallFormula`,
+  `JumpDiffusionHyp.put_eq_mertonPutFormula` (put–call parity, `integral_discounted_put_payoff`) and
   `JumpDiffusionHyp.discounted_terminal_merton`. `mf-merton-call-formula`, `mf-merton-put-formula`
   and `mf-merton-discounted-terminal` are restated over `JumpDiffusionHyp` with a Gaussian first
   jump (the discounted-terminal statement now needs only `0 ≤ T`). `mf-merton-from-general-jump-law`
@@ -2994,8 +2994,8 @@ Five entries added, all `full`: `mf-call-price-convex-in-strike`,
   (`convexOn_jumpDiffusionCallPrice_strike`), and with `σ ≠ 0`, `τ > 0` and `S > 0` strictly convex
   on `(0, ∞)` (`strictConvexOn_jumpDiffusionCallPrice_strike`). The Black–Scholes price
   (`strictConvexOn_bsCallFormula_K`) and Merton's series at every expected jump count
-  (`mertonCallPrice_strictConvexOn_strike`) inherit it through `jumpDiffusionCallPrice_zero` and
-  `jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice`. `StrictConvexOn.smul`, the strict
+  (`mertonCallFormula_strictConvexOn_strike`) inherit it through `jumpDiffusionCallPrice_zero` and
+  `jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula`. `StrictConvexOn.smul`, the strict
   counterpart of Mathlib's `ConvexOn.smul`, carries the discount factor.
 
 Safe wording: "for any law with a finite mean the call price is convex in the strike, and strictly
@@ -3092,19 +3092,19 @@ identifications.
 - The series in the strike. Merton's call series `C(K) = ∑ₙ wₙ C_BS(S·cₙ, K, σₙ)` is
   differentiated term by term in the strike, as the Merton Greeks differentiate it in the spot
   (`hasDerivAt_tsum_of_isPreconnected`). For `S, σ, T, K > 0` and `k > −1`:
-  `∂C/∂K = −mertonDigitalPrice`, with `mertonDigitalPrice = ∑ₙ wₙ e^{−rT}Φ(d₂ⁿ)`
-  (`hasDerivAt_mertonCallPrice_strike`, each term by `hasDerivAt_bsCallFormula_K`), the Poisson mixture of
+  `∂C/∂K = −mertonDigitalFormula`, with `mertonDigitalFormula = ∑ₙ wₙ e^{−rT}Φ(d₂ⁿ)`
+  (`hasDerivAt_mertonCallFormula_strike`, each term by `hasDerivAt_bsCallFormula_K`), the Poisson mixture of
   the Black–Scholes digitals `bsCashDigital`; and `∂²C/∂K² = e^{−rT}·mertonTerminalPDF`, with
   `mertonTerminalPDF = ∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K)`
-  (`hasDerivAt_mertonDigitalPrice_strike`, `hasDerivAt_deriv_mertonCallPrice_strike`, each term
+  (`hasDerivAt_mertonDigitalFormula_strike`, `hasDerivAt_deriv_mertonCallFormula_strike`, each term
   by `hasDerivAt_bsCashDigital_K`). The derivative bounds are `wₙe^{−rT}` and, on `(K/2, ∞)`,
   `wₙe^{−rT}/((K/2)σ√T)`; the Poisson weights sum to one (Mathlib's `hasSum_one_poissonMeasure`).
 - Merton's digital. For `σ > 0`, `k > −1`, `S, K > 0` and `τ > 0`, with Gaussian log-jumps
   `N(log(1 + k) − δ²/2, δ²)` at the compensated drift `b = r − σ²/2 − Λk`, the jump-diffusion
-  digital price is `mertonDigitalPrice` at the expected jump count `Λτ`
-  (`jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalPrice`). The digital price
+  digital price is `mertonDigitalFormula` at the expected jump count `Λτ`
+  (`jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalFormula`). The digital price
   is minus the strike derivative of the call price, and near `K` the call price is Merton's series
-  (`jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice`); `HasDerivAt.unique` compares the two
+  (`jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula`); `HasDerivAt.unique` compares the two
   derivatives.
 - Merton's density. With the same jumps and any drift `b`, the density of the price at `K`,
   `f(log(K/S))/K`, is `mertonTerminalPDF` at the parameter `r = b + σ²/2 + Λk`
@@ -3296,7 +3296,7 @@ Corpus 490 → 496. The tilt lives in `Probability/Laws/Esscher.lean`, the jump-
   with the moment at `1 + θ` finite, it is Merton's formula for the tilted jump law
   (`integral_call_tilted_eq_merton`). Tilting keeps Merton's jumps lognormal with the jump mean
   `(1 + k)e^{θδ²} − 1` (`mertonJump_tilted`), so in Merton's model it is Merton's 1976 series
-  (`integral_call_tilted_eq_mertonCallPrice`).
+  (`integral_call_tilted_eq_mertonCallFormula`).
 - The Esscher parameter exists and is unique when `σ ≠ 0` and the jump law has every exponential
   moment (`existsUnique_esscher`). `θ ↦ κ(1 + θ) − κ(θ)` is the line `b + σ²/2 + σ²θ` plus `Λ`
   times the jump part `∫ e^{θx}(eˣ − 1) dν`, which is nondecreasing because
@@ -3431,15 +3431,15 @@ Three entries added, all `full`: `mf-bs-gaussian-smoothing`, `mf-merton-from-gen
   mixing formula and adds the Gaussian log-shocks.
 - Merton's series from the general route (`Models/Jumps/JumpDiffusionMerton.lean`): with
   log-jumps `N(log(1 + k) − δ²/2, δ²)` and the compensator `kΛ`, the general-law formula and
-  Gaussian smoothing give `mertonCallPrice` (`JumpDiffusionHyp.call_eq_mertonCallPrice`). The
+  Gaussian smoothing give `mertonCallFormula` (`JumpDiffusionHyp.call_eq_mertonCallFormula`). The
   former second Merton tower was removed on 2026-10-30 (see that entry).
 - Merton's 1976 formula at every date: with Gaussian jumps at the compensated drift
-  `b = r − σ²/2 − Λk`, the call price function is `mertonCallPrice` at the expected jump count
-  `Λτ` (`jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice`), and for `t < T` the conditional
-  call value given `𝓕_t` is `mertonCallPrice` at `S_t`, `T − t` and `Λ(T − t)`
-  (`JumpDiffusionProcess.condExp_call_eq_mertonCallPrice`). The put follows from the two
-  put–call parities: `jumpDiffusionPutPrice_gaussian_eq_mertonPutPrice` and
-  `JumpDiffusionProcess.condExp_put_eq_mertonPutPrice` give `mertonPutPrice`.
+  `b = r − σ²/2 − Λk`, the call price function is `mertonCallFormula` at the expected jump count
+  `Λτ` (`jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula`), and for `t < T` the conditional
+  call value given `𝓕_t` is `mertonCallFormula` at `S_t`, `T − t` and `Λ(T − t)`
+  (`JumpDiffusionProcess.condExp_call_eq_mertonCallFormula`). The put follows from the two
+  put–call parities: `jumpDiffusionPutPrice_gaussian_eq_mertonPutFormula` and
+  `JumpDiffusionProcess.condExp_put_eq_mertonPutFormula` give `mertonPutFormula`.
 
 Safe wording: "averaging a Black–Scholes call over a lognormal spot factor is a Black–Scholes call
 at the shifted spot and the enlarged volatility; with lognormal jumps the general jump-diffusion
@@ -3573,7 +3573,7 @@ Four entries added, all `full`: `mf-jump-diffusion-mixing-formula`,
 - jump risk is never free, `bsCallFormula_le_jumpDiffusion_call` and `jumpDiffusion_call_le`: if
   `𝔼[e^Y] = 1`, the call lies between `C_BS(S₀)` and `S₀`, whatever the law of `Y`. The lower
   bound is Jensen's inequality for the Black–Scholes price, which is convex in the spot. Merton's
-  lognormal case, `bsCallFormula_le_mertonCallPrice`, had needed a second (volatility) channel.
+  lognormal case, `bsCallFormula_le_mertonCallFormula`, had needed a second (volatility) channel.
 - the compensator, `JumpDiffusionHyp.discounted_terminal` and `discounted_terminal_eq_iff`: for
   the compound-Poisson jump part `−κ + ∑_{i<N} Jᵢ`, with i.i.d. `Jᵢ` of any law with
   `𝔼[e^J] < ∞`, `𝔼[e^{−rT}S_T] = S₀e^{−κ + Λ(𝔼[e^J] − 1)}`. This equals `S₀` exactly when
@@ -3608,16 +3608,16 @@ are the statements issue #129 asks for.
 `wₙ = e^{−Λ}Λⁿ/n!`, `cₙ = e^{−kΛ}(1 + k)ⁿ` and `σₙ = √(σ² + nδ²/T)`. For `K, σ, T > 0`, `k > −1`
 and `S > 0`:
 
-- delta: `∂C/∂S = ∑ₙ wₙ cₙ Φ(d₁ⁿ)`, with `0 < Δ < 1` (`hasDerivAt_mertonCallPrice_spot`,
+- delta: `∂C/∂S = ∑ₙ wₙ cₙ Φ(d₁ⁿ)`, with `0 < Δ < 1` (`hasDerivAt_mertonCallFormula_spot`,
   `mertonDelta_pos`, `mertonDelta_lt_one`). The upper bound is the compensation identity
   `∑ₙ wₙcₙ = 1` together with `Φ < 1`.
 - gamma, stated for the price as the derivative of `deriv C`: `∑ₙ wₙ cₙ ϕ(d₁ⁿ)/(S σₙ √T) > 0`
-  (`hasDerivAt_deriv_mertonCallPrice_spot`, `mertonGamma_pos`).
-- vega: `∂C/∂σ = ∑ₙ wₙ S cₙ ϕ(d₁ⁿ) √T · σ/σₙ > 0` (`hasDerivAt_mertonCallPrice_sigma`,
+  (`hasDerivAt_deriv_mertonCallFormula_spot`, `mertonGamma_pos`).
+- vega: `∂C/∂σ = ∑ₙ wₙ S cₙ ϕ(d₁ⁿ) √T · σ/σₙ > 0` (`hasDerivAt_mertonCallFormula_sigma`,
   `mertonVega_pos`).
 - shape: on `(0, ∞)` the price strictly increases and is strictly convex in `S`, and strictly
-  increases in `σ` (`mertonCallPrice_strictMonoOn_spot`, `mertonCallPrice_strictConvexOn_spot`,
-  `mertonCallPrice_strictMonoOn_sigma`).
+  increases in `σ` (`mertonCallFormula_strictMonoOn_spot`, `mertonCallFormula_strictConvexOn_spot`,
+  `mertonCallFormula_strictMonoOn_sigma`).
 
 Each term's derivative is dominated by `wₙcₙ` (delta), by `wₙcₙ/((S/2)σ√T)` near `S` (gamma,
 since `ϕ ≤ 1` and `σₙ ≥ σ`), or by `wₙ S cₙ √T` (vega). These bounds are summable because the
@@ -3625,7 +3625,7 @@ weights `wₙcₙ` sum to one.
 
 Safe wording: "the Merton call's delta, gamma and vega as Poisson mixtures of Black–Scholes Greeks,
 with their signs and the shape of the price they imply". The Greeks are stated for
-`mertonCallPrice`, which `JumpDiffusionHyp.call_eq_mertonCallPrice` identifies with the model's expectation at each
+`mertonCallFormula`, which `JumpDiffusionHyp.call_eq_mertonCallFormula` identifies with the model's expectation at each
 spot. Not covered: the put Greeks, theta and rho, and sensitivities to the jump parameters `k`,
 `δ`, `Λ`.
 
@@ -3635,12 +3635,12 @@ Five entries added, all `full`: `mf-merton-call-formula`, `mf-merton-put-formula
 `mf-merton-discounted-terminal`, `mf-compound-poisson-mgf-random-count` and `ce-freezing-lemma`.
 Corpus 447 → 452.
 
-`mertonCallPrice` was a definition: the Poisson mixture `∫ n, C_BS(spot_n, vol_n) ∂Poisson(Λ)`.
+`mertonCallFormula` was a definition: the Poisson mixture `∫ n, C_BS(spot_n, vol_n) ∂Poisson(Λ)`.
 It is the price of the model: with a standard normal `Z`, a jump count `N ∼ Poisson(Λ)` and i.i.d.
 log-jumps `Jᵢ ∼ N(log(1+k) − δ²/2, δ²)`, mutually independent, the terminal price
 `S_T = S₀ exp((r − σ²/2)T − kΛ + σ√T·Z + ∑_{i<N} Jᵢ)` has
-`𝔼[e^{−rT}(S_T − K)⁺] = mertonCallPrice` (`JumpDiffusionHyp.call_eq_mertonCallPrice`), the put
-analogue (`JumpDiffusionHyp.put_eq_mertonPutPrice`) and `𝔼[e^{−rT}S_T] = S₀`
+`𝔼[e^{−rT}(S_T − K)⁺] = mertonCallFormula` (`JumpDiffusionHyp.call_eq_mertonCallFormula`), the put
+analogue (`JumpDiffusionHyp.put_eq_mertonPutFormula`) and `𝔼[e^{−rT}S_T] = S₀`
 (`JumpDiffusionHyp.discounted_terminal_merton`). (Originally proved in `MertonModel.lean` with its
 own Poisson freezing; since 2026-10-30 these are corollaries of the general mixing formula.)
 
@@ -6058,7 +6058,7 @@ Three entries added, all `full`: `mf-jump-diffusion-realized-variance-fluctuatio
   law of `S_T` under `Q` at `κ = F`, unit numéraire) and the jump-diffusion price law
   `integral_log_eq_strip_jumpDiffusion` (`Models/Jumps/JumpDiffusionCarrMadan.lean`) are its
   instances. The jump-diffusion statement is in prices of `JumpDiffusion.market` under the reference
-  law (`jumpDiffusionPutPrice_eq_price_market`, `jumpDiffusionCallPrice_eq_price_market`: they are
+  law (`jumpDiffusionPutPrice`, `jumpDiffusionCallPrice`: they are
   the price functions), times `e^{rτ}`, so it rests on the pricing functional. Safe wording: "the
   log contract of a jump-diffusion is cash, a forward and a strip of options over all strikes".
   Not covered: the unit-numéraire market theorem is the only one tied to a general `Market`'s

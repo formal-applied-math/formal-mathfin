@@ -28,13 +28,13 @@ positive strikes (`jumpDiffusionIncrementLaw_price_mem_Ioo_ne_zero`), whatever t
 * `strictConvexOn_bsCallFormula_K`: so is the Black–Scholes call price, the jump-diffusion call
 price
   without jumps (`jumpDiffusionCallPrice_zero`).
-* `mertonCallPrice_strictConvexOn_strike`: so is Merton's series, the jump-diffusion call price
-  with Gaussian log-jumps (`jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice`), at every expected
-  jump count.
+* `mertonCallFormula_strictConvexOn_strike`: so is Merton's series, the jump-diffusion call price
+  with Gaussian log-jumps (`jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula`), at every
+  expected jump count.
 
 With `σ = 0` the call price is convex but has a kink at the strike `Se^{bτ}`
 (`not_differentiableAt_jumpDiffusionCallPrice_strike`). No strike derivative is taken here; the
-spot-side counterparts `strictConvexOn_bsCallFormula_S` and `mertonCallPrice_strictConvexOn_spot`
+spot-side counterparts `strictConvexOn_bsCallFormula_S` and `mertonCallFormula_strictConvexOn_spot`
 come
 from the second spot derivative.
 
@@ -46,8 +46,8 @@ from the second spot derivative.
   forward, it is strictly convex on `(0, ∞)` for any jump law.
 * `strictConvexOn_bsCallFormula_K`: the Black–Scholes call price is strictly convex in the strike on
   `(0, ∞)`, for `S, σ, τ > 0`.
-* `mertonCallPrice_strictConvexOn_strike`: Merton's call series is strictly convex in the strike on
-  `(0, ∞)`, for `S, σ, T > 0`, `k > −1` and every expected jump count `Λ`.
+* `mertonCallFormula_strictConvexOn_strike`: Merton's call series is strictly convex in the strike
+  on `(0, ∞)`, for `S, σ, T > 0`, `k > −1` and every expected jump count `Λ`.
 
 ## References
 
@@ -116,11 +116,11 @@ theorem strictConvexOn_bsCallPrice_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < �
 /-- **Merton's call series is strictly convex in the strike** on `(0, ∞)`, for `S, σ, T > 0` and
 `k > −1`, at every expected jump count `Λ`: it is the jump-diffusion call price over `T` with
 Gaussian log-jumps `N(log(1 + k) − δ²/2, δ²)`, the jump rate `Λ/T` and the compensated drift
-(`jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice`). The spot-side statement is
-`mertonCallPrice_strictConvexOn_spot`. -/
-theorem mertonCallPrice_strictConvexOn_strike {S r σ T k δ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
+(`jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula`). The spot-side statement is
+`mertonCallFormula_strictConvexOn_spot`. -/
+theorem mertonCallFormula_strictConvexOn_strike {S r σ T k δ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     (hT : 0 < T) (hk : -1 < k) (Λ : ℝ≥0) :
-    StrictConvexOn ℝ (Ioi 0) fun K ↦ mertonCallPrice S K r σ T k δ Λ := by
+    StrictConvexOn ℝ (Ioi 0) fun K ↦ mertonCallFormula S K r σ T k δ Λ := by
   lift T to ℝ≥0 using hT.le
   replace hT : 0 < T := NNReal.coe_pos.1 hT
   refine (strictConvexOn_jumpDiffusionCallPrice_strike (r := r)
@@ -129,7 +129,7 @@ theorem mertonCallPrice_strictConvexOn_strike {S r σ T k δ : ℝ} (hS : 0 < S)
       (integrable_exp_gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) T) hT).congr
     fun K hK ↦ ?_
   dsimp only
-  rw [jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice hS (mem_Ioi.1 hK) hσ hk rfl hT,
+  rw [jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula hS (mem_Ioi.1 hK) hσ hk rfl hT,
     div_mul_cancel₀ Λ hT.ne']
 
 end MathFin
