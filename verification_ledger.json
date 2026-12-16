@@ -1959,9 +1959,9 @@
     "mf-call-spread-digital": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.2,
-      "input_hash": "1810e4a9b47c70585550109e2e004ccce2534662191eb6503ab17c60c9968796",
-      "verified_at_commit": "14c04c4"
+      "elapsed_s": 3.8,
+      "input_hash": "a40d70f8e7f8023f1d6836941fac5d62eb2c2d8c6d5db29997cff8b64a0273fa",
+      "verified_at_commit": "0febd65"
     },
     "mf-call-strike-derivative": {
       "benchmark_file": "black_scholes.json",
@@ -1973,9 +1973,9 @@
     "mf-call-strike-differentiable-iff-no-atom": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 1.9,
-      "input_hash": "d4133d051737681c9cfeb383ef945654aedd26c68010e97e22790d1174a18316",
-      "verified_at_commit": "14c04c4"
+      "elapsed_s": 2.5,
+      "input_hash": "d3bd5a34583e1da8987b92afa76d73dcf403d6688c4eef85b6959ad0f5b69dbc",
+      "verified_at_commit": "0febd65"
     },
     "mf-callable-bond-snell": {
       "benchmark_file": "contracts.json",
