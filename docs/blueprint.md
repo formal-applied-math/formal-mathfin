@@ -265,6 +265,8 @@ graph TD
   crrBsConvergence["Cox–Ross–Rubinstein convergence to Black–Scholes"]:::proved
   dcfFtap["Finite-horizon FTAP for discounted cash flow"]:::proved
   dcfFtapContinuation["Discounted cash-flow valuation under a gains martingale measure"]:::proved
+  dcfMilesEzzell["The Miles–Ezzell WACC adjustment"]:::proved
+  dcfRiskFreeDebtInterest["Interest on default-free refinanced debt"]:::proved
   dmwFtap["Dalang–Morton–Willinger FTAP for one asset on a general space"]:::proved
   dupireZeroRates["Dupire's formula at zero rates, from the conditional local variance"]:::proved
   esscherPremiumIsPrice["The Esscher premium is a price"]:::proved
@@ -797,6 +799,11 @@ graph TD
   emm --> dcfFtapContinuation
   dcfFiniteContinuation --> dcfFtapContinuation
   dcfGainsEmm --> dcfFtapContinuation
+  costOfCapital --> dcfMilesEzzell
+  dcfFiniteContinuation --> dcfMilesEzzell
+  dcfValuation --> dcfMilesEzzell
+  emm --> dcfRiskFreeDebtInterest
+  dcfGainsEmm --> dcfRiskFreeDebtInterest
   emm --> dmwFtap
   market --> dmwFtap
   pricingMeasure --> dmwFtap
@@ -1982,6 +1989,8 @@ graph TD
 | `thm:crr-bs-convergence` Cox–Ross–Rubinstein convergence to Black–Scholes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acrr-bs-convergence%22%20in%3Abody) |
 | `thm:dcf-ftap` Finite-horizon FTAP for discounted cash flow | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-ftap%22%20in%3Abody) |
 | `thm:dcf-ftap-continuation` Discounted cash-flow valuation under a gains martingale measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-ftap-continuation%22%20in%3Abody) |
+| `thm:dcf-miles-ezzell` The Miles–Ezzell WACC adjustment | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-miles-ezzell%22%20in%3Abody) |
+| `thm:dcf-risk-free-debt-interest` Interest on default-free refinanced debt | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-risk-free-debt-interest%22%20in%3Abody) |
 | `thm:dmw-ftap` Dalang–Morton–Willinger FTAP for one asset on a general space | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Admw-ftap%22%20in%3Abody) |
 | `thm:dupire-zero-rates` Dupire's formula at zero rates, from the conditional local variance | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adupire-zero-rates%22%20in%3Abody) |
 | `thm:esscher-premium-is-price` The Esscher premium is a price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aesscher-premium-is-price%22%20in%3Abody) |

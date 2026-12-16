@@ -79,7 +79,7 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Twenty-nine of the results prove less than the theorem they are named after.
+- **Reduced cores.** Thirty of the results prove less than the theorem they are named after.
   One assumes a structure whose fields include the textbook conclusion, six rest on a named
   hypothesis that is not proved, and eighteen prove a special case or part of the theorem. The
   kinds overlap and are not exhaustive (several entries are narrow re-exports of one identity

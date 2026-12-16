@@ -3268,9 +3268,9 @@
     "mf-dcf-miles-ezzell-adjustment": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-15",
-      "elapsed_s": 8.2,
-      "input_hash": "1df5f82dcb8a71b7b976862e7dc8c8e4cbd7e4c09ee09fbd4957fafe3f953ce3",
-      "verified_at_commit": "dfcea641"
+      "elapsed_s": 2.9,
+      "input_hash": "50b190092f1751c5514a0f6b7e505ba66a20d1da8651a94d7a59f67cf3be2e12",
+      "verified_at_commit": "7ac22491"
     },
     "mf-dcf-theorem-1-1": {
       "benchmark_file": "dcf.json",
