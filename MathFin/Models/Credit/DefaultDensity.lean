@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -65,6 +65,8 @@ mixing) density is not treated.
   for measurable `D` and `T ≥ 0`.
 * `expMeasure_eq_withDensity`: for constant hazard `λ > 0`, `lawDensity` reproduces Mathlib's
   exponential law.
+* `protectionLeg_eq_integral_coxDefaultTime`: the protection-leg integral is the
+  discounted default payment under the Cox clock.
 
 ## References
 
@@ -253,5 +255,39 @@ theorem expMeasure_eq_withDensity {r : ℝ} (hr : 0 < r) :
   rwa [Measure.map_id] at this
 
 end Law
+
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+
+/-- A default time whose CDF at zero is the hazard curve's default probability is
+nonnegative almost surely. -/
+theorem ae_nonneg_of_cdf_zero {h : ℝ → ℝ} {τ : Ω → ℝ}
+    (h0 : μ {ω | τ ω ≤ 0} = 1 - ENNReal.ofReal (hazardSurvival h 0)) :
+    ∀ᵐ ω ∂μ, 0 ≤ τ ω := by
+  have hnull : μ {ω | τ ω ≤ 0} = 0 := by
+    simpa [hazardSurvival_at_zero] using h0
+  exact ae_iff.2 (measure_mono_null (fun _ hω ↦ (lt_of_not_ge hω).le) hnull)
+
+/-- **The Cox protection leg is an expectation over the constructed default time.** For `h`
+continuous and positive with `∫₀ᵗ h → ∞`, `ξ` a unit-exponential clock and
+`τ = Cox.coxDefaultTime h ξ` (the clock inverted through `∫₀ᵗ h`), the CDS protection leg
+`(1 − R)·∫₀ᵀ e^{−rs} h(s) e^{−∫₀ˢ h} ds` (`Cox.protectionLeg`) equals
+`(1 − R)·E[e^{−rτ}·1{τ ≤ T}]` for `T ≥ 0`. The CDF of `τ` is `Cox.cox_cdf_timeVarying` and its
+measurability is `Cox.measurable_coxDefaultTime`. -/
+theorem protectionLeg_eq_integral_coxDefaultTime [IsFiniteMeasure μ] {h : ℝ → ℝ}
+    (hh : Continuous h) (hpos : ∀ s, 0 < h s)
+    (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop) {ξ : Ω → ℝ}
+    (hξmeas : Measurable ξ) (hξlaw : μ.map ξ = ProbabilityTheory.expMeasure 1) (R r : ℝ) {T : ℝ}
+    (hT : 0 ≤ T) :
+    Cox.protectionLeg R r h T =
+      (1 - R) * ∫ ω, (Set.Iic T).indicator (fun s ↦ rexp (-(r * s)))
+        (Cox.coxDefaultTime h ξ ω) ∂μ := by
+  rw [integral_indicator_Iic_eq hh (fun s ↦ (hpos s).le)
+    (Cox.measurable_coxDefaultTime hh hpos hξmeas).aemeasurable
+    (fun _ ha ↦ Cox.cox_cdf_timeVarying hh hpos hdiv hξmeas hξlaw ha) (by fun_prop) hT,
+    Cox.protectionLeg, Cox.cdsLosses]
+  congr 1
+  refine intervalIntegral.integral_congr fun s _ ↦ ?_
+  simp only [defaultDensity]
+  ring
 
 end MathFin.DefaultDensity

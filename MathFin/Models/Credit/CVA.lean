@@ -5,7 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Credit.HazardCurve
+public import MathFin.Models.Credit.DefaultTime
+public import MathFin.Pricing.Market
 public import MathFin.Models.Bachelier.Bachelier
 public import MathFin.Models.Credit.DefaultDensity
 
@@ -35,18 +36,19 @@ factor's randomness. The Fubini step reduces the claim to the kernel
 * `cva_one_eq_protectionLeg` — the CVA of a unit exposure discounted at a flat rate `r` is the CDS
   protection leg `Cox.protectionLeg` (Bagaria eq. 16.2), for any default time whose CDF on
   `[0, ∞)` is `1 − Q` (hypothesized, as above).
-* `protectionLeg_eq_integral_coxDefaultTime` — for the Cox default time constructed in
-  `Models/Credit/Cox.lean` (a unit-exponential clock inverted through `∫₀ᵗ h`), the protection leg
-  is the expectation `(1 − R)·E[e^{−rτ}·1{τ ≤ T}]`; here the CDF is derived, not hypothesized.
 
 ## Main definitions
 
 * `expectedExposure`: the expected positive exposure `EE(s) = E_ν[V_s⁺]`.
-* `cva`: unilateral CVA on the product space, `LGD · E[1{τ ≤ T} · D(τ) · V_τ⁺]`, with the exposure
-  on the first factor and the default time on the second.
+* `cva`: the value of a default-loss claim, with the exposure on the first factor and the
+  default time on the second.
 
 ## Main results
 
+* `cva_eq_integral`: for a nonnegative default time, the contract value is the usual
+  expected discounted loss.
+* `price_defaultLoss_eq_cva`: a market that supplies the default signal, exposure and
+  deterministic discount curve prices the claim by `cva` when the pricing law is a product.
 * `integral_exposure_eq`: for exposure independent of a default time with continuous hazard
   `h ≥ 0`, `E[1{τ ≤ T} D(τ) V_τ⁺] = ∫₀ᵀ D(s) · EE(s) · λ(s)Q(s) ds`, for measurable `D`, jointly
   measurable `V`, `T ≥ 0` and a joint-integrability hypothesis.
@@ -59,8 +61,6 @@ factor's randomness. The Fubini step reduces the claim to the kernel
   only through `EE`.
 * `cva_one_eq_protectionLeg`: the CVA of the constant unit exposure discounted by `e^{−rs}` equals
   `Cox.protectionLeg R r h T`.
-* `protectionLeg_eq_integral_coxDefaultTime`: for `h` continuous and positive with `∫₀ᵗ h → ∞`,
-  `Cox.protectionLeg R r h T = (1 − R)·E[e^{−rτ}·1{τ ≤ T}]` for the Cox default time `τ`.
 
 ## References
 
@@ -79,6 +79,8 @@ CDS protection leg, Gaussian exposure, MSC 91G40, JEL G32, JEL G33
 namespace MathFin.CVA
 
 open MeasureTheory ProbabilityTheory Real MathFin.DefaultDensity
+open MathFin.Contracts
+open scoped NNReal
 
 variable {Ω₁ Ω₂ : Type*} {m₁ : MeasurableSpace Ω₁} {m₂ : MeasurableSpace Ω₂}
   {ν : Measure Ω₁} {μ : Measure Ω₂}
@@ -87,11 +89,60 @@ variable {Ω₁ Ω₂ : Type*} {m₁ : MeasurableSpace Ω₁} {m₂ : Measurable
 noncomputable def expectedExposure (V : ℝ → Ω₁ → ℝ) (ν : Measure Ω₁) (s : ℝ) : ℝ :=
   ∫ ω, max (V s ω) 0 ∂ν
 
-/-- Unilateral CVA on the product space: `LGD · E[1{τ ≤ T} · D(τ) · V_τ⁺]`, exposure on the
-first factor, default time on the second. -/
-noncomputable def cva (LGD : ℝ) (D : ℝ → ℝ) (V : ℝ → Ω₁ → ℝ) (τ : Ω₂ → ℝ) (T : ℝ)
+/-- Unilateral CVA is the value of the default-loss claim on the product space. Times are
+nonnegative, so the default indicator of a negative time hits at zero. The usual expected
+discounted loss agrees with this value when the default time is nonnegative almost surely. -/
+noncomputable def cva (LGD : ℝ) (D : ℝ → ℝ) (V : ℝ → Ω₁ → ℝ) (τ : Ω₂ → ℝ) (T : ℝ≥0)
     (ν : Measure Ω₁) (μ : Measure Ω₂) : ℝ :=
-  LGD * ∫ p, (Set.Iic T).indicator D (τ p.2) * max (V (τ p.2) p.1) 0 ∂(ν.prod μ)
+  HasCashflows.value (ν.prod μ) (fun t _ ↦ D t)
+    (fun (i : Bool) t p ↦ if i then V t p.1 else defaultIndicator τ () t p.2)
+    (⟨T, LGD, fun x ↦ x false, fun _ x ↦ x true⟩ : DefaultLossClaim Bool)
+
+private theorem pathPV_defaultLoss {ι : Type*} (c : DefaultLossClaim ι)
+    (D : ℝ≥0 → ℝ) (s : Scenario ι) (p : Ω₁ × Ω₂) (V : ℝ → Ω₁ → ℝ) (τ : Ω₂ → ℝ)
+    (hs : ∀ t, c.signal (fun i ↦ s i t) = defaultIndicator τ () t p.2)
+    (hV : ∀ t, c.exposure t (fun i ↦ s i t) = V t p.1) :
+    HasCashflows.pathPV D s c = if (τ p.2).toNNReal ≤ c.maturity then
+      D (τ p.2).toNNReal * (c.lossGivenDefault * max (V (τ p.2).toNNReal p.1) 0) else 0 := by
+  have heq : c.signalPath s = scenarioAt (defaultIndicator τ) p.2 :=
+    funext fun _ ↦ funext hs
+  have ht : (c.signalPath s).hitTime () (Set.Ici 1) = (τ p.2).toNNReal := by
+    rw [heq, hitTime_defaultIndicator]
+  have hsignal : 1 ≤ c.signalPath s () (τ p.2).toNNReal := by
+    rw [heq]
+    simp [scenarioAt, defaultIndicator]
+  rw [c.pathPV_of_hit D s ht hsignal, hV]
+
+/-- The product-space contract value equals the expected loss discounted at default, provided
+the default time is nonnegative almost surely under the second factor. -/
+theorem cva_eq_integral [SFinite μ] (LGD : ℝ) (D : ℝ → ℝ) (V : ℝ → Ω₁ → ℝ)
+    (τ : Ω₂ → ℝ) (T : ℝ≥0) (hτ : ∀ᵐ ω ∂μ, 0 ≤ τ ω) :
+    cva LGD D V τ T ν μ =
+      LGD * ∫ p, (Set.Iic (T : ℝ)).indicator D (τ p.2) * max (V (τ p.2) p.1) 0
+        ∂(ν.prod μ) := by
+  rw [cva, HasCashflows.value, ← integral_const_mul]
+  refine integral_congr_ae ?_
+  filter_upwards [Measure.quasiMeasurePreserving_snd.ae hτ] with p hp
+  rw [pathPV_defaultLoss _ _ _ p V τ (fun _ ↦ rfl) (fun _ ↦ rfl)]
+  simp only [Real.toNNReal_le_iff_le_coe, Real.coe_toNNReal _ hp]
+  by_cases h : τ p.2 ≤ T <;> simp [Set.indicator, h, mul_left_comm]
+
+/-- The market value of the default-loss claim agrees with CVA when the claim reads the
+specified default signal and exposure from the market's assets and uses the market's discount
+curve. This is a price when the product law is a pricing measure and the deflated loss is
+integrable. -/
+theorem price_defaultLoss_eq_cva {ι : Type*} (M : Market ι (Ω₁ × Ω₂))
+    (c : DefaultLossClaim ι) (τ : Ω₂ → ℝ) (V : ℝ → Ω₁ → ℝ) (D : ℝ → ℝ)
+    (hs : ∀ t p, c.signal (fun i ↦ M.asset i t p) = defaultIndicator τ () t p.2)
+    (hV : ∀ t p, c.exposure t (fun i ↦ M.asset i t p) = V t p.1)
+    (hD : ∀ t p, M.deflator t p = D t) :
+    M.price (ν.prod μ) c = cva c.lossGivenDefault D V τ c.maturity ν μ := by
+  simp only [Market.price, cva, HasCashflows.value]
+  refine integral_congr_ae (.of_forall fun p ↦ ?_)
+  beta_reduce
+  rw [pathPV_defaultLoss c _ (scenarioAt M.asset p) p V τ (fun t ↦ hs t p) (fun t ↦ hV t p),
+    pathPV_defaultLoss _ _ _ p V τ (fun _ ↦ rfl) (fun _ ↦ rfl)]
+  simp only [hD]
 
 /-- `EE` is measurable in `s` when `V` is jointly measurable (Fubini measurability of the
 inner integral). -/
@@ -166,7 +217,7 @@ theorem cva_gaussian [IsProbabilityMeasure ν] [IsProbabilityMeasure μ]
     (hσpos : ∀ s, 0 < σ s) (hσb : ∀ s, σ s ≤ S)
     {Z : Ω₁ → ℝ} (hZm : Measurable Z) (hZ : HasLaw Z (gaussianReal 0 1) ν) (LGD : ℝ)
     {T : ℝ} (hT : 0 ≤ T) :
-    cva LGD D (fun s ω ↦ m s + σ s * √s * Z ω) τ T ν μ
+    cva LGD D (fun s ω ↦ m s + σ s * √s * Z ω) τ T.toNNReal ν μ
       = LGD * ∫ s in (0:ℝ)..T, D s * (m s * Phi (m s / (σ s * √s))
           + σ s * √s * gaussianPDFReal 0 1 (m s / (σ s * √s))) * defaultDensity h s := by
   have hV : Measurable (Function.uncurry fun s ω ↦ m s + σ s * √s * Z ω) :=
@@ -209,8 +260,8 @@ theorem cva_gaussian [IsProbabilityMeasure ν] [IsProbabilityMeasure μ]
         exact mul_le_mul (hDb _) h1 (abs_nonneg _) hC
       · rw [Set.indicator_of_notMem hs, abs_zero, zero_mul]
         exact mul_nonneg hC (hg _)
-  unfold cva
-  rw [integral_exposure_eq hh hnn hτ hcdf hD hV hT hint]
+  rw [cva_eq_integral _ _ _ _ _ (ae_nonneg_of_cdf_zero (hcdf 0 le_rfl)),
+    Real.coe_toNNReal _ hT, integral_exposure_eq hh hnn hτ hcdf hD hV hT hint]
   congr 1
   refine intervalIntegral.integral_congr_ae (Filter.Eventually.of_forall fun s hs ↦ ?_)
   rw [Set.uIoc_of_le hT] at hs
@@ -225,34 +276,13 @@ theorem cva_one_eq_protectionLeg [IsProbabilityMeasure ν] [IsFiniteMeasure μ] 
     (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s) {τ : Ω₂ → ℝ} (hτ : AEMeasurable τ μ)
     (hcdf : ∀ a, 0 ≤ a → μ {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a))
     (R r : ℝ) {T : ℝ} (hT : 0 ≤ T) :
-    cva (1 - R) (fun s ↦ rexp (-(r * s))) (fun _ _ ↦ 1) τ T ν μ = Cox.protectionLeg R r h T := by
-  simp only [cva, max_eq_left (zero_le_one : (0 : ℝ) ≤ 1), mul_one]
+    cva (1 - R) (fun s ↦ rexp (-(r * s))) (fun _ _ ↦ 1) τ T.toNNReal ν μ =
+      Cox.protectionLeg R r h T := by
+  rw [cva_eq_integral _ _ _ _ _ (ae_nonneg_of_cdf_zero (hcdf 0 le_rfl)), Real.coe_toNNReal _ hT]
+  simp only [max_eq_left (zero_le_one : (0 : ℝ) ≤ 1), mul_one]
   rw [integral_fun_snd (f := fun ω ↦ (Set.Iic T).indicator (fun s ↦ rexp (-(r * s))) (τ ω)),
     probReal_univ, one_smul,
     integral_indicator_Iic_eq hh hnn hτ hcdf (by fun_prop) hT, Cox.protectionLeg, Cox.cdsLosses]
-  congr 1
-  refine intervalIntegral.integral_congr fun s _ ↦ ?_
-  simp only [defaultDensity]
-  ring
-
-/-- **The Cox protection leg is an expectation over the constructed default time.** For `h`
-continuous and positive with `∫₀ᵗ h → ∞`, `ξ` a unit-exponential clock and
-`τ = Cox.coxDefaultTime h ξ` (the clock inverted through `∫₀ᵗ h`), the CDS protection leg
-`(1 − R)·∫₀ᵀ e^{−rs} h(s) e^{−∫₀ˢ h} ds` (`Cox.protectionLeg`) equals
-`(1 − R)·E[e^{−rτ}·1{τ ≤ T}]` for `T ≥ 0`. The CDF of `τ` is `Cox.cox_cdf_timeVarying` and its
-measurability is `Cox.measurable_coxDefaultTime`. -/
-theorem protectionLeg_eq_integral_coxDefaultTime [IsFiniteMeasure μ] {h : ℝ → ℝ}
-    (hh : Continuous h) (hpos : ∀ s, 0 < h s)
-    (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop) {ξ : Ω₂ → ℝ}
-    (hξmeas : Measurable ξ) (hξlaw : μ.map ξ = ProbabilityTheory.expMeasure 1) (R r : ℝ) {T : ℝ}
-    (hT : 0 ≤ T) :
-    Cox.protectionLeg R r h T =
-      (1 - R) * ∫ ω, (Set.Iic T).indicator (fun s ↦ rexp (-(r * s)))
-        (Cox.coxDefaultTime h ξ ω) ∂μ := by
-  rw [integral_indicator_Iic_eq hh (fun s ↦ (hpos s).le)
-    (Cox.measurable_coxDefaultTime hh hpos hξmeas).aemeasurable
-    (fun _ ha ↦ Cox.cox_cdf_timeVarying hh hpos hdiv hξmeas hξlaw ha) (by fun_prop) hT,
-    Cox.protectionLeg, Cox.cdsLosses]
   congr 1
   refine intervalIntegral.integral_congr fun s _ ↦ ?_
   simp only [defaultDensity]

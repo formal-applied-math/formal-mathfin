@@ -188,11 +188,9 @@ theorem replicating_payoff_up {S_0 u d r V_u V_d : ℝ}
   have h_ud_ne : u - d ≠ 0 := h_ud.ne'
   have hS_0_ne : S_0 ≠ 0 := hS_0.ne'
   have h_exp_ne : Real.exp r ≠ 0 := (Real.exp_pos r).ne'
-  have h_exp_inv : Real.exp (-r) * Real.exp r = 1 := by
-    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
   simp only
   field_simp
-  linear_combination (u * V_d - d * V_u) * h_exp_inv
+  linear_combination (u * V_d - d * V_u) * exp_neg_mul_exp r
 
 /-- **Replication payoff: down state.** The replicating portfolio pays `V_d`
 when the asset goes down. -/
@@ -205,11 +203,9 @@ theorem replicating_payoff_down {S_0 u d r V_u V_d : ℝ}
   have h_ud_ne : u - d ≠ 0 := h_ud.ne'
   have hS_0_ne : S_0 ≠ 0 := hS_0.ne'
   have h_exp_ne : Real.exp r ≠ 0 := (Real.exp_pos r).ne'
-  have h_exp_inv : Real.exp (-r) * Real.exp r = 1 := by
-    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
   simp only
   field_simp
-  linear_combination (u * V_d - d * V_u) * h_exp_inv
+  linear_combination (u * V_d - d * V_u) * exp_neg_mul_exp r
 
 /-! ### Multi-period (N-step) backward-induction pricing -/
 

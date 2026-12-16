@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.StandardNormal
+public import MathFin.Probability.Gaussian.StandardGaussianMGF
 public import MathFin.Probability.Laws.MonteCarlo
 public import MathFin.Models.BlackScholes.Put
 public import MathFin.Models.BlackScholes.PutGreeks
@@ -43,8 +43,8 @@ this module proves, end to end:
   same completing-the-square atom `Put.lean` prices with), discounted (`secondMoment`).
 * **The BS bridge.** the mean of one sampled payoff is the put price itself
   (`mean_eq_bsPut`), and the payoff is bounded (`0 ≤ payoff ≤ e^{-rT}·K`,
-  `payoff_le`), which licenses integrability (`integrable_payoff`) and `L²`
-  membership (`memLp2_payoff`) — exactly the strong-law and CLT hypotheses.
+  `payoff_le`). The `L¹` and `L²` results (`integrable_payoff`, `memLp2_payoff`)
+  provide the strong-law and CLT hypotheses.
 
 Scope: the general theorems take the ensemble as a hypothesis — `consistency` takes
 pairwise independence (`∀ i j, i ≠ j → Z i ⟂ᵢ[μ] Z j`) plus identical standard-normal
@@ -93,17 +93,11 @@ Public API (all in `namespace MathFin.MonteCarlo`):
   `σ_H² = e^{-2rT}·M₂ − P²`.
 
 Call layer (the unbounded case `C(z) = e^{-rT}·max(S_T(z) − K, 0)`, where the put's
-constant bound is unavailable: `L¹` comes from the positive part of an integrable function,
-`L²` from domination through the discounted terminal):
+constant bound is unavailable: both `L¹` and `L²` follow from stability under the positive part):
 
-* `integrable_sq_terminal` — the Gaussian law-transfer
-  integrability engines (`exp(c·Z)` integrable under a standard-normal law; `S_T²`
-  integrable) that replace boundedness for the unbounded payoff;
-* `integrable_discountedTerminal` — integrability of the domination envelope
-  `e^{-rT}·S_T`; `integral_discountedTerminal_eq` — the discounted-forward identity
-  `𝔼[e^{-rT}·S_T] = S₀`;
-* `integrable_mcCallPayoff` — the call's `L¹` integrability (`integrable_bsCall_payoff`);
-  `memLp2_mcCallPayoff` — its `L²` integrability, by domination;
+* `integrable_discountedTerminal` — integrability of the discounted terminal;
+* `integrable_mcCallPayoff` and `memLp2_mcCallPayoff` — the sampled call's `L¹` and `L²`
+  integrability, using the positive part of the strike difference;
 * `mean_mcCallPayoff_eq_bsCall` — the call bridge
   `𝔼[C] = S₀·Φ(d₁) − K·e^{-rT}·Φ(d₂)`;
 * `mc_call_consistency` — a.s. convergence of the call estimator to the
@@ -134,10 +128,8 @@ Canonical ensemble:
   call estimators to `bsPutFormula K r σ S₀ T` and `bsCallFormula K r σ S₀ T`;
 * `mc_call_clt_canonical` — `√n·(mcCallMean n − bsCallFormula) ⇒ 𝓝(0, Var(C))` on that space.
 
-Supporting lemmas (nonnegativity and measurability of the payoffs) are `private`; the general
-facts they rest on, the integral-linearity workhorse
-`setIntegral_const_mul_sub_const_mul_add_const_mul` and `aestronglyMeasurable_comp_of_hasLaw`, are
-public. The strong law and CLT themselves are the payoff- and draw-generic
+The call and put second moments come from the same Gaussian integral of `(K − S_T)²` over their
+respective exercise regions. The strong law and CLT themselves are the payoff- and draw-generic
 `MathFin.MonteCarlo.sampleMean_tendsto_ae`, `sampleMean_clt_library` and `sampleMean_clt`
 (`Probability/Laws/MonteCarlo.lean`); this module reads them at the standard normal draw
 (`HasLaw.identDistrib` supplies the identical distribution).
@@ -171,14 +163,7 @@ private lemma terminal_nonneg {S_0 : ℝ} (hS_0 : 0 ≤ S_0) (r σ T z : ℝ) :
   unfold bsTerminal
   exact mul_nonneg hS_0 (Real.exp_pos _).le
 
-/-- The discounted put payoff is nonnegative. -/
-private lemma payoff_nonneg (S_0 K r σ T z : ℝ) : 0 ≤ payoff S_0 K r σ T z := by
-  unfold payoff
-  exact mul_nonneg (Real.exp_pos _).le (le_max_right _ _)
-
-/-- **The put payoff is bounded above** by the discounted strike: `H ≤ e^{-rT}·K`.
-This boundedness (a put is the easy case of integrability) is what licenses the
-strong law and the CLT. -/
+/-- **The put payoff is bounded above** by the discounted strike: `H ≤ e^{-rT}·K`. -/
 theorem payoff_le {S_0 K : ℝ} (hS_0 : 0 < S_0) (hK : 0 ≤ K) (r σ T z : ℝ) :
     payoff S_0 K r σ T z ≤ Real.exp (-r * T) * K := by
   unfold payoff
@@ -195,35 +180,18 @@ section Ensemble
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {S_0 K r σ T : ℝ}
 
-/-- Single draw: the sampled payoff is a.e. strongly measurable. Its law is the
-pushforward of the standard normal through `payoff`. -/
-private theorem aestronglyMeasurable_payoff {Z : Ω → ℝ} (h : BSCallHyp μ S_0 K r σ T Z) :
-    AEStronglyMeasurable (fun ω ↦ payoff S_0 K r σ T (Z ω)) μ :=
-  ((HasLaw.comp (Y := payoff S_0 K r σ T)
-      (⟨(measurable_payoff S_0 K r σ T).aemeasurable, rfl⟩ :
-        HasLaw (payoff S_0 K r σ T) ((gaussianReal 0 1).map (payoff S_0 K r σ T))
-          (gaussianReal 0 1))
-      h.Z_law).aemeasurable.aestronglyMeasurable)
-
-/-- **Integrability**: the sampled put payoff is integrable, by the pointwise bound
-`0 ≤ H ≤ e^{-rT}·K` on a probability space. -/
+/-- The sampled put payoff is integrable. -/
 theorem integrable_payoff {Z : Ω → ℝ} (h : BSCallHyp μ S_0 K r σ T Z) :
-    Integrable (fun ω ↦ payoff S_0 K r σ T (Z ω)) μ := by
-  refine memLp_one_iff_integrable.1 ?_
-  refine MemLp.of_bound (C := Real.exp (-r * T) * K)
-    (aestronglyMeasurable_payoff h) ?_
-  filter_upwards with ω
-  rw [Real.norm_eq_abs, abs_of_nonneg (payoff_nonneg S_0 K r σ T _)]
-  exact payoff_le h.S_0_pos h.K_pos.le r σ T _
+    Integrable (fun ω ↦ payoff S_0 K r σ T (Z ω)) μ :=
+  integrable_bsPut_payoff h.Z_law S_0 K r σ T
 
-/-- The sampled payoff is in L² — the CLT hypothesis. -/
+/-- The sampled put payoff is in `L²`, since the strike difference is in `L²` and both
+the positive part and discounting preserve this property. -/
 theorem memLp2_payoff {Z : Ω → ℝ} (h : BSCallHyp μ S_0 K r σ T Z) :
     MemLp (fun ω ↦ payoff S_0 K r σ T (Z ω)) 2 μ := by
-  refine MemLp.of_bound (C := Real.exp (-r * T) * K)
-    (aestronglyMeasurable_payoff h) ?_
-  filter_upwards with ω
-  rw [Real.norm_eq_abs, abs_of_nonneg (payoff_nonneg S_0 K r σ T _)]
-  exact payoff_le h.S_0_pos h.K_pos.le r σ T _
+  have hK : MemLp (fun _ : Ω ↦ K) 2 μ := memLp_const K
+  simpa only [payoff, Pi.sub_apply] using
+    ((hK.sub (memLp_two_bsTerminal h.Z_law S_0 r σ T)).pos_part.const_mul (Real.exp (-r * T)))
 
 /-- The mean of one sampled payoff is the Black–Scholes put price: this is MathFin's
 `bs_put_formula` — the discounted expectation IS the closed form. -/
@@ -257,10 +225,9 @@ theorem consistency (h : BSCallHyp μ S_0 K r σ T (Z 0))
     ∀ᵐ ω ∂μ, Tendsto (fun n ↦ estimator S_0 K r σ T Z n ω) atTop
       (𝓝 (K * Real.exp (-r * T) * Phi (-(bsd2 S_0 K r σ T))
         - S_0 * Phi (-(bsd1 S_0 K r σ T)))) := by
-  filter_upwards [sampleMean_tendsto_ae (measurable_payoff S_0 K r σ T)
-    (integrable_payoff h) (fun i ↦ (hlaw i).identDistrib (hlaw 0)) hindep] with ω hω
-  rw [← mean_eq_bsPut (Z := Z 0) h]
-  exact hω
+  simpa only [estimator, mean_eq_bsPut h] using
+    sampleMean_tendsto_ae (measurable_payoff S_0 K r σ T)
+      (integrable_payoff h) (fun i ↦ (hlaw i).identDistrib (hlaw 0)) hindep
 
 /-- The i.i.d. specialization: full independence gives the pairwise hypothesis. -/
 theorem consistency_iid (h : BSCallHyp μ S_0 K r σ T (Z 0))
@@ -327,16 +294,59 @@ lemma setIntegral_const_mul_sub_const_mul_add_const_mul {s : Set ℝ} {f₁ f₂
     (h₃ : IntegrableOn f₃ s volume) (b₁ b₂ b₃ : ℝ) :
     ∫ z in s, (b₁ * f₁ z - b₂ * f₂ z + b₃ * f₃ z)
       = b₁ * (∫ i in s, f₁ i) - b₂ * (∫ i in s, f₂ i) + b₃ * (∫ i in s, f₃ i) := by
-  have hI1 : IntegrableOn (fun z ↦ b₁ * f₁ z) s volume := h₁.const_mul b₁
-  have hI2 : IntegrableOn (fun z ↦ b₂ * f₂ z) s volume := h₂.const_mul b₂
-  have hI3 : IntegrableOn (fun z ↦ b₃ * f₃ z) s volume := h₃.const_mul b₃
-  have hI12 : IntegrableOn (fun z ↦ b₁ * f₁ z - b₂ * f₂ z) s volume := hI1.sub hI2
-  have step1 := integral_add hI12 hI3
-  have step2 := integral_sub hI1 hI2
-  have step4 := integral_const_mul (μ := volume.restrict s) b₁ f₁
-  have step5 := integral_const_mul (μ := volume.restrict s) b₂ f₂
-  have step6 := integral_const_mul (μ := volume.restrict s) b₃ f₃
-  rw [step1, step2, step4, step5, step6]
+  have hadd := integral_add ((h₁.const_mul b₁).sub (h₂.const_mul b₂)) (h₃.const_mul b₃)
+  simp only [Pi.sub_apply] at hadd
+  rw [hadd, integral_sub (h₁.const_mul b₁) (h₂.const_mul b₂),
+    integral_const_mul, integral_const_mul, integral_const_mul]
+
+/-- The Gaussian second moment of the strike difference on any measurable exercise region. -/
+private theorem integral_sq_sub_lognormal_on {s : Set ℝ} (hs : MeasurableSet s) (K S m v : ℝ) :
+    ∫ z in s, (K - S * Real.exp (m + v * z)) ^ 2 ∂(gaussianReal 0 1) =
+      K ^ 2 * (∫ z in s, gaussianPDFReal 0 1 z)
+      - (2 * K * (S * Real.exp m)) * (∫ z in s, Real.exp (v * z) * gaussianPDFReal 0 1 z)
+      + (S ^ 2 * Real.exp (2 * m)) * (∫ z in s, Real.exp (2 * v * z) * gaussianPDFReal 0 1 z) := by
+  calc
+    _ = ∫ z, gaussianPDFReal 0 1 z • s.indicator
+        (fun x ↦ (K - S * Real.exp (m + v * x)) ^ 2) z := by
+      rw [← integral_indicator hs, integral_gaussianReal_eq_integral_smul
+        (one_ne_zero : (1 : ℝ≥0) ≠ 0)]
+    _ = ∫ z in s, gaussianPDFReal 0 1 z * (K - S * Real.exp (m + v * z)) ^ 2 := by
+      rw [← integral_indicator hs]
+      refine integral_congr_ae (.of_forall fun z ↦ ?_)
+      beta_reduce
+      rw [smul_eq_mul, Set.indicator_mul_right]
+    _ = _ := by
+      have hexp (x : ℝ) : Real.exp (2 * x) = Real.exp x ^ 2 := by
+        rw [two_mul, Real.exp_add, pow_two]
+      rw [setIntegral_congr_fun hs (fun z _ ↦ ?_)]
+      · exact setIntegral_const_mul_sub_const_mul_add_const_mul
+          (integrable_gaussianPDFReal 0 1).integrableOn
+          (integrable_exp_mul_gaussianPDFReal v).integrableOn
+          (integrable_exp_mul_gaussianPDFReal (2 * v)).integrableOn _ _ _
+      · rw [Real.exp_add, hexp m, mul_assoc 2 v z, hexp (v * z)]
+        ring
+
+omit [IsProbabilityMeasure μ] in
+private theorem integral_exercise_payoff_sq {f : ℝ → ℝ} {s : Set ℝ}
+    (hZ : HasLaw Z (gaussianReal 0 1) μ) (hs : MeasurableSet s)
+    (hf : ∀ z, f z = s.indicator (fun x ↦ (K - bsTerminal S_0 r σ T x) ^ 2) z) :
+    ∫ ω, f (Z ω) ∂μ = ∫ z in s, (K - bsTerminal S_0 r σ T z) ^ 2 ∂(gaussianReal 0 1) := by
+  have hmeas : Measurable (fun z ↦ (K - bsTerminal S_0 r σ T z) ^ 2) := by
+    unfold bsTerminal
+    fun_prop
+  rw [show (fun ω ↦ f (Z ω)) = (s.indicator
+      (fun z ↦ (K - bsTerminal S_0 r σ T z) ^ 2)) ∘ Z from funext fun ω ↦ hf (Z ω),
+    hZ.integral_comp (hmeas.indicator hs).aestronglyMeasurable, integral_indicator hs]
+
+omit [IsProbabilityMeasure μ] in
+private theorem integral_discounted_sq (f : Ω → ℝ) (r T : ℝ) :
+    ∫ ω, (Real.exp (-r * T) * f ω) ^ 2 ∂μ =
+      Real.exp (-2 * r * T) * ∫ ω, (f ω) ^ 2 ∂μ := by
+  have hdiscount : Real.exp (-r * T) ^ 2 = Real.exp (-2 * r * T) := by
+    rw [pow_two, ← Real.exp_add]
+    congr 1
+    ring
+  simp_rw [mul_pow, hdiscount, integral_const_mul]
 
 /-- **Truncated second moment of the lognormal** (the put's second moment):
 
@@ -353,113 +363,30 @@ theorem secondMoment_payoff (h : BSCallHyp μ S_0 K r σ T Z) :
             * Phi (-(bsd1 S_0 K r σ T))
         + S_0 ^ 2 * Real.exp (2 * (r - σ^2 / 2) * T + 2 * (σ * Real.sqrt T)^2)
             * Phi (-(bsd1 S_0 K r σ T) - σ * Real.sqrt T) := by
-  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
-  set d_2 := bsd2 S_0 K r σ T with d_2_def
-  set μ_log := (r - σ^2 / 2) * T with μ_log_def
-  set ν_log := σ * Real.sqrt T with ν_log_def
-  have hsqrT_pos : 0 < Real.sqrt T := Real.sqrt_pos.mpr hT
-  have hν_log_sq : ν_log ^ 2 = σ ^ 2 * T := by
-    rw [ν_log_def, mul_pow, Real.sq_sqrt hT.le]
-  have h_shift1 : (-d_2) - ν_log = -(bsd1 S_0 K r σ T) := by
-    rw [d_2_def, bsd2, bsd1]
-    field_simp
-    ring
-  have h_shift2 : (-d_2) - 2 * ν_log = -(bsd1 S_0 K r σ T) - ν_log := by
-    rw [d_2_def, bsd2, bsd1]
-    field_simp
-    ring
-  have hmeas : AEStronglyMeasurable
-      (fun z : ℝ ↦ (max (K - bsTerminal S_0 r σ T z) 0) ^ 2) (gaussianReal 0 1) := by
-    unfold bsTerminal
-    fun_prop
-  -- Step 1-2: transfer to the standard normal, convert to the density
-  rw [show (fun ω ↦ (max (K - bsTerminal S_0 r σ T (Z ω)) 0) ^ 2)
-        = (fun z ↦ (max (K - bsTerminal S_0 r σ T z) 0) ^ 2) ∘ Z from rfl,
-      hZ.integral_comp hmeas,
-      integral_gaussianReal_eq_integral_smul (one_ne_zero : (1 : ℝ≥0) ≠ 0)]
-  -- Step 3: the square lives on the exercise region `{z ≤ −d₂}`
-  rw [show (fun z : ℝ ↦ gaussianPDFReal 0 1 z • (max (K - bsTerminal S_0 r σ T z) 0) ^ 2)
-        = (Set.Iic (-d_2)).indicator
-            (fun z ↦ gaussianPDFReal 0 1 z * (K - bsTerminal S_0 r σ T z) ^ 2) from
-      funext fun z ↦ by
-        rw [smul_eq_mul]
-        by_cases hz : z ≤ -d_2
-        · have h1 : K < bsTerminal S_0 r σ T z ↔ -d_2 < z :=
-            bsTerminal_gt_K_iff hS_0 hK hσ hT z
-          have hST : ¬ (K < bsTerminal S_0 r σ T z) :=
-            fun hc ↦ not_lt.mpr hz (h1.mp hc)
-          rw [Set.indicator_of_mem (by simpa using hz : z ∈ Set.Iic (-d_2)),
-            max_eq_left (sub_nonneg.mpr (le_of_not_gt hST))]
-        · have h1 : K < bsTerminal S_0 r σ T z ↔ -d_2 < z :=
-            bsTerminal_gt_K_iff hS_0 hK hσ hT z
-          have hlt : -d_2 < z := not_le.mp hz
-          rw [Set.indicator_of_notMem (by simpa using hz : z ∉ Set.Iic (-d_2)),
-            max_eq_right (sub_nonpos.mpr (le_of_lt (h1.mpr hlt))),
-            zero_pow (by norm_num), mul_zero]]
-  rw [integral_indicator measurableSet_Iic]
-  -- Step 4: expand the square inside the exercise region
-  have h_expand : ∀ z ∈ Set.Iic (-d_2),
-      gaussianPDFReal 0 1 z * (K - bsTerminal S_0 r σ T z) ^ 2
-        = K ^ 2 * gaussianPDFReal 0 1 z
-          - (2 * K * (S_0 * Real.exp μ_log)) * (Real.exp (ν_log * z) * gaussianPDFReal 0 1 z)
-          + (S_0 ^ 2 * Real.exp (2 * μ_log)) *
-              (Real.exp (2 * ν_log * z) * gaussianPDFReal 0 1 z) := by
-    intro z _
-    have hexp : Real.exp ((r - σ^2 / 2) * T + σ * Real.sqrt T * z)
-        = Real.exp μ_log * Real.exp (ν_log * z) := by
-      rw [μ_log_def, ν_log_def, Real.exp_add]
-    have hexp2 : Real.exp (2 * ν_log * z)
-        = Real.exp (ν_log * z) * Real.exp (ν_log * z) := by
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    have hexp3 : Real.exp (2 * μ_log)
-        = Real.exp μ_log * Real.exp μ_log := by
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    unfold bsTerminal
-    rw [hexp, hexp2, hexp3]
-    ring
-  rw [setIntegral_congr_fun measurableSet_Iic h_expand]
-  -- Step 5: the three integrability pieces (Put.lean's route)
-  have hint_pdf : IntegrableOn (gaussianPDFReal 0 1) (Set.Iic (-d_2)) volume :=
-    (integrable_gaussianPDFReal 0 1).integrableOn
-  have hint_eν : IntegrableOn
-      (fun z : ℝ ↦ Real.exp (ν_log * z) * gaussianPDFReal 0 1 z) (Set.Iic (-d_2)) volume := by
-    refine (((integrable_gaussianPDFReal ν_log 1).const_mul
-      (Real.exp (ν_log ^ 2 / 2))).integrableOn).congr_fun ?_ measurableSet_Iic
-    intro z _
-    exact (exp_mul_gaussianPDFReal_zero_one ν_log z).symm
-  have hint_e2ν : IntegrableOn
-      (fun z : ℝ ↦ Real.exp (2 * ν_log * z) * gaussianPDFReal 0 1 z)
-      (Set.Iic (-d_2)) volume := by
-    refine (((integrable_gaussianPDFReal (2 * ν_log) 1).const_mul
-      (Real.exp ((2 * ν_log) ^ 2 / 2))).integrableOn).congr_fun ?_ measurableSet_Iic
-    intro z _
-    exact (exp_mul_gaussianPDFReal_zero_one (2 * ν_log) z).symm
-  -- Step 6: linearity of the integral
-  rw [setIntegral_const_mul_sub_const_mul_add_const_mul hint_pdf hint_eν hint_e2ν
-      (K ^ 2) (2 * K * (S_0 * Real.exp μ_log)) (S_0 ^ 2 * Real.exp (2 * μ_log))]
-  -- Step 7: the three Gaussian primitives
-  rw [show ∫ z in Set.Iic (-d_2), gaussianPDFReal 0 1 z = Phi (-d_2) from by
-    rw [setIntegral_gaussianPDFReal_eq_toReal measurableSet_Iic (0 : ℝ)]; rfl,
-    integral_exp_mul_gaussianPDFReal_Iic,
-    integral_exp_mul_gaussianPDFReal_Iic]
-  rw [h_shift1, h_shift2, μ_log_def]
-  -- Step 8: final algebra — merge the exponentials (`(2ν)²/2 = 2ν²` is pure ring)
-  have h2ν : (2 * ν_log) ^ 2 / 2 = 2 * ν_log ^ 2 := by
-    have h4 : (2 * ν_log) ^ 2 = 4 * ν_log ^ 2 := by ring
-    rw [h4]
-    ring
-  have hm : Real.exp ((r - σ^2 / 2) * T) * Real.exp (ν_log ^ 2 / 2)
-      = Real.exp ((r - σ^2 / 2) * T + ν_log ^ 2 / 2) := (Real.exp_add _ _).symm
-  have hn : Real.exp (2 * (r - σ^2 / 2) * T) * Real.exp ((2 * ν_log) ^ 2 / 2)
-      = Real.exp (2 * (r - σ^2 / 2) * T + 2 * ν_log ^ 2) := by
-    rw [h2ν, Real.exp_add]
-  linear_combination (norm := ring_nf)
-    -(2 * K * S_0 * Phi (-(bsd1 S_0 K r σ T))) * hm
-    + (S_0 ^ 2 * Phi (-(bsd1 S_0 K r σ T) - ν_log)) * hn
+  let d₂ := bsd2 S_0 K r σ T
+  let v := σ * Real.sqrt T
+  rw [integral_exercise_payoff_sq (f := fun z ↦ (max (K - bsTerminal S_0 r σ T z) 0) ^ 2)
+    h.Z_law (s := Set.Iic (-d₂)) measurableSet_Iic]
+  · simp only [bsTerminal]
+    rw [integral_sq_sub_lognormal_on (s := Set.Iic (-d₂)) measurableSet_Iic
+        K S_0 ((r - σ ^ 2 / 2) * T) v,
+      show ∫ z in Set.Iic (-d₂), gaussianPDFReal 0 1 z = Phi (-d₂) from by
+      rw [setIntegral_gaussianPDFReal_eq_toReal measurableSet_Iic (0 : ℝ)]; rfl,
+      integral_exp_mul_gaussianPDFReal_Iic, integral_exp_mul_gaussianPDFReal_Iic]
+    have hd₁ : -d₂ - v = -bsd1 S_0 K r σ T := by dsimp [d₂, v, bsd2]; ring
+    have hd₂ : -d₂ - 2 * v = -bsd1 S_0 K r σ T - v := by rw [← hd₁]; ring
+    rw [hd₁, hd₂, show (2 * v) ^ 2 / 2 = 2 * v ^ 2 by ring]
+    dsimp only [d₂, v]
+    simp only [Real.exp_add, mul_assoc]
+  · intro z
+    have hcut := bsTerminal_gt_K_iff (r := r) h.S_0_pos h.K_pos h.σ_pos h.T_pos z
+    by_cases hz : z ≤ -d₂
+    · have hspot := le_of_not_gt (fun hgt ↦ not_lt_of_ge hz (hcut.mp hgt))
+      simp [Set.indicator_of_mem (show z ∈ Set.Iic (-d₂) from hz),
+        max_eq_left (sub_nonneg.mpr hspot)]
+    · have hspot := (hcut.mpr (lt_of_not_ge hz)).le
+      simp [Set.indicator_of_notMem (show z ∉ Set.Iic (-d₂) from hz),
+        max_eq_right (sub_nonpos.mpr hspot)]
 
 /-- **Discounted second moment** of the sampled put payoff: `𝔼[H²] = e^{-2rT}·M₂`
 with `M₂` the truncated second moment above. -/
@@ -471,17 +398,7 @@ theorem secondMoment (h : BSCallHyp μ S_0 K r σ T Z) :
                 * Phi (-(bsd1 S_0 K r σ T))
             + S_0 ^ 2 * Real.exp (2 * (r - σ^2 / 2) * T + 2 * (σ * Real.sqrt T)^2)
                 * Phi (-(bsd1 S_0 K r σ T) - σ * Real.sqrt T)) := by
-  have hexp2 : Real.exp (-r * T) ^ 2 = Real.exp (-2 * r * T) := by
-    rw [pow_two, ← Real.exp_add]
-    congr 1
-    ring
-  have hsq : ∀ ω : Ω, (payoff S_0 K r σ T (Z ω)) ^ 2
-      = Real.exp (-2 * r * T) * (max (K - bsTerminal S_0 r σ T (Z ω)) 0) ^ 2 := by
-    intro ω
-    unfold payoff
-    rw [mul_pow, hexp2]
-  rw [integral_congr_ae (Filter.Eventually.of_forall hsq), integral_const_mul,
-    secondMoment_payoff h]
+  simp only [payoff, integral_discounted_sq, secondMoment_payoff h]
 
 /-- **The CLT limit variance in closed form** —
 `σ_H² = e^{-2rT}·(truncated second moment) − P²`: the variance of the discounted
@@ -506,20 +423,12 @@ end Moments
 
 /-! ### The call variants
 
-The call is the honest case: the payoff `C(z) = e^{-rT}·max(S_T(z) − K, 0)` is
-**unbounded**, so the put's constant-bound route (`MemLp.of_bound`) is gone. What
-replaces it:
+The call payoff `C(z) = e^{-rT}·max(S_T(z) − K, 0)` is unbounded.
 
 * **Integrability**: `C` is the positive part of the integrable `e^{-rT}·(S_T − K)`
-  (`integrable_bsCall_payoff`, in `Call`). The discounted terminal `e^{-rT}·S_T`, with
-  `0 ≤ C ≤ e^{-rT}·S_T`, is the domination envelope for `L²` below; its integral is exactly
-  `S₀`, the discounted-forward identity `E[e^{-rT}·S_T] = S₀`. The engine is Mathlib's own
-  Gaussian L¹ fact
-  `integrable_exp_mul_gaussianReal` (`exp(t·x)` is integrable for `N(μ,v)`),
-  transferred to the ensemble by `integrable_map_measure`.
-* **L² membership** from the same domination squared, via
-  `memLp_two_iff_integrable_sq_norm` (Mathlib `L2Space`): `MemLp f 2 ↔ ‖f‖²
-  integrable` — no constant bound needed.
+  (`integrable_bsCall_payoff`, in `Call`).
+* **L² membership** follows from `memLp_two_bsTerminal` and Mathlib's stability under
+  subtraction, the positive part, and discounting by a constant.
 * **Price bridge**: MathFin's `bs_call_formula` (the expectation-form call price,
   the exact sibling of `bs_put_formula` consumed by the put half).
 * **Second moment**: the exercise region is `{z > −d₂}`, so the completing-the-square
@@ -556,63 +465,6 @@ section CallDraw
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {S_0 K r σ T : ℝ} {Z : Ω → ℝ}
 
-omit [IsProbabilityMeasure μ] in
-/-- Law-transfer of a.e. strong measurability: if `Z` has law `ν` and `g` is a.e.
-strongly measurable for `ν`, then `g ∘ Z` is a.e. strongly measurable. -/
-lemma aestronglyMeasurable_comp_of_hasLaw (hZ : HasLaw Z (gaussianReal 0 1) μ)
-    {g : ℝ → ℝ} (hg : AEStronglyMeasurable g (gaussianReal 0 1)) :
-    AEStronglyMeasurable (fun ω ↦ g (Z ω)) μ :=
-  ((HasLaw.comp (Y := g)
-      (⟨hg.aemeasurable, rfl⟩ :
-        HasLaw g ((gaussianReal 0 1).map g) (gaussianReal 0 1))
-      hZ).aemeasurable.aestronglyMeasurable)
-
-/-- Single draw: the sampled call payoff is a.e. strongly measurable. -/
-private theorem aestronglyMeasurable_mcCallPayoff (h : BSCallHyp μ S_0 K r σ T Z) :
-    AEStronglyMeasurable (fun ω ↦ mcCallPayoff S_0 K r σ T (Z ω)) μ :=
-  aestronglyMeasurable_comp_of_hasLaw h.Z_law
-    (by unfold mcCallPayoff bsTerminal; fun_prop)
-
-/-- **Integrability of the squared terminal** — the L² envelope: `S_T²` is
-integrable, being `S₀²·e^{2μ_log}·exp(2ν·Z)` with `exp(2ν·Z)` Gaussian-integrable.
-(Facts not numbers: no closed form needed here — the closed form is
-`secondMoment_terminal`.) -/
-theorem integrable_sq_terminal (h : BSCallHyp μ S_0 K r σ T Z) :
-    Integrable (fun ω ↦ (bsTerminal S_0 r σ T (Z ω)) ^ 2) μ := by
-  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
-  have hsrc : Integrable (fun x : ℝ ↦ S_0 ^ 2 * Real.exp (2 * (r - σ^2 / 2) * T)
-      * Real.exp ((2 * σ * Real.sqrt T) * x)) (μ.map Z) := by
-    rw [hZ.map_eq]
-    exact (integrable_exp_mul_gaussianReal (2 * σ * Real.sqrt T)).const_mul _
-  have hcomp := (integrable_map_measure hsrc.aestronglyMeasurable hZ.aemeasurable).mp hsrc
-  have hpt : ∀ ω : Ω, (fun x : ℝ ↦ S_0 ^ 2 * Real.exp (2 * (r - σ^2 / 2) * T)
-      * Real.exp ((2 * σ * Real.sqrt T) * x)) (Z ω)
-      = (bsTerminal S_0 r σ T (Z ω)) ^ 2 := by
-    intro ω
-    have e1 : Real.exp (2 * (r - σ^2 / 2) * T + (2 * σ * Real.sqrt T) * Z ω)
-        = Real.exp (2 * (r - σ^2 / 2) * T) * Real.exp ((2 * σ * Real.sqrt T) * Z ω) :=
-      Real.exp_add _ _
-    have e2 : Real.exp (((r - σ^2 / 2) * T + σ * Real.sqrt T * Z ω)
-          + ((r - σ^2 / 2) * T + σ * Real.sqrt T * Z ω))
-        = Real.exp ((r - σ^2 / 2) * T + σ * Real.sqrt T * Z ω)
-            * Real.exp ((r - σ^2 / 2) * T + σ * Real.sqrt T * Z ω) :=
-      Real.exp_add _ _
-    have e3 : ((r - σ^2 / 2) * T + σ * Real.sqrt T * Z ω)
-        + ((r - σ^2 / 2) * T + σ * Real.sqrt T * Z ω)
-        = 2 * (r - σ^2 / 2) * T + (2 * σ * Real.sqrt T) * Z ω := by ring
-    have e5 : Real.exp ((r - σ^2 / 2) * T + σ * Real.sqrt T * Z ω) ^ 2
-        = Real.exp ((r - σ^2 / 2) * T + σ * Real.sqrt T * Z ω)
-            * Real.exp ((r - σ^2 / 2) * T + σ * Real.sqrt T * Z ω) :=
-      pow_two _
-    unfold bsTerminal
-    rw [mul_pow, e5, ← e2, e3, e1]
-    ring
-  have hae : (fun x : ℝ ↦ S_0 ^ 2 * Real.exp (2 * (r - σ^2 / 2) * T)
-      * Real.exp ((2 * σ * Real.sqrt T) * x)) ∘ Z
-      =ᵐ[μ] (fun ω ↦ (bsTerminal S_0 r σ T (Z ω)) ^ 2) :=
-    Filter.Eventually.of_forall fun ω ↦ hpt ω
-  exact (integrable_congr hae).mp hcomp
-
 /-- **Integrability of the discounted terminal** — the domination envelope
 `e^{-rT}·S_T` for the call payoff (the put used the constant `e^{-rT}·K`; the call's
 envelope is genuinely unbounded). -/
@@ -620,79 +472,19 @@ theorem integrable_discountedTerminal (h : BSCallHyp μ S_0 K r σ T Z) :
     Integrable (fun ω ↦ Real.exp (-r * T) * bsTerminal S_0 r σ T (Z ω)) μ :=
   (integrable_bsTerminal h.Z_law S_0 r σ T).const_mul _
 
-/-- **The discounted-forward identity**: `E[e^{-rT}·S_T] = S₀`. The risk-neutral
-engine's spot-price identity, read off the same transfer that proves integrability:
-`e^{-rT}·S₀·e^{(r−σ²/2)T}·e^{σ²T/2} = S₀`. -/
-theorem integral_discountedTerminal_eq (h : BSCallHyp μ S_0 K r σ T Z) :
-    ∫ ω, Real.exp (-r * T) * bsTerminal S_0 r σ T (Z ω) ∂μ = S_0 := by
-  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
-  have hmeas : AEStronglyMeasurable
-      (fun z : ℝ ↦ Real.exp (-r * T) * bsTerminal S_0 r σ T z) (gaussianReal 0 1) := by
-    unfold bsTerminal
-    fun_prop
-  rw [show (fun ω ↦ Real.exp (-r * T) * bsTerminal S_0 r σ T (Z ω))
-      = (fun z ↦ Real.exp (-r * T) * bsTerminal S_0 r σ T z) ∘ Z from rfl,
-    hZ.integral_comp hmeas,
-    integral_gaussianReal_eq_integral_smul (one_ne_zero : (1 : ℝ≥0) ≠ 0)]
-  have hsplit : ∀ z : ℝ,
-      gaussianPDFReal 0 1 z • (Real.exp (-r * T) * bsTerminal S_0 r σ T z)
-        = (S_0 * (Real.exp ((r - σ^2 / 2) * T) * Real.exp (-r * T)))
-            * (Real.exp (σ * Real.sqrt T * z) * gaussianPDFReal 0 1 z) := by
-    intro z
-    unfold bsTerminal
-    rw [smul_eq_mul, Real.exp_add]
-    ring
-  rw [integral_congr_ae (Filter.Eventually.of_forall hsplit), integral_const_mul,
-    integral_exp_mul_gaussianPDFReal_univ]
-  have hν : (σ * Real.sqrt T) ^ 2 = σ ^ 2 * T := by
-    rw [mul_pow, Real.sq_sqrt hT.le]
-  have h0 : (r - σ^2 / 2) * T + -r * T + (σ * Real.sqrt T) ^ 2 / 2 = 0 := by
-    rw [hν]; ring
-  have hsplit2 : S_0 * (Real.exp ((r - σ^2 / 2) * T) * Real.exp (-r * T))
-      * Real.exp ((σ * Real.sqrt T) ^ 2 / 2) = S_0 := by
-    rw [mul_assoc, ← Real.exp_add, ← Real.exp_add, h0, Real.exp_zero, mul_one]
-  rw [hsplit2]
-
 /-- **Call integrability**: the sampled call payoff is integrable (`integrable_bsCall_payoff`) —
 the honest case, where boundedness fails. -/
 theorem integrable_mcCallPayoff (h : BSCallHyp μ S_0 K r σ T Z) :
     Integrable (fun ω ↦ mcCallPayoff S_0 K r σ T (Z ω)) μ :=
   integrable_bsCall_payoff h.Z_law S_0 K r σ T
 
-/-- The sampled call payoff is in L² — the CLT hypothesis, proved by domination
-`‖C‖² ≤ (e^{-rT}·S_T)²` with `S_T²` integrable (`memLp_two_iff_integrable_sq_norm`
-is the bridge; no constant bound exists). -/
+/-- The sampled call payoff is in `L²`: the strike difference of the terminal asset is in
+`L²`, a property preserved by taking its positive part and multiplying by the discount. -/
 theorem memLp2_mcCallPayoff (h : BSCallHyp μ S_0 K r σ T Z) :
     MemLp (fun ω ↦ mcCallPayoff S_0 K r σ T (Z ω)) 2 μ := by
-  have hdom : Integrable
-      (fun ω ↦ (Real.exp (-r * T) * bsTerminal S_0 r σ T (Z ω)) ^ 2) μ := by
-    have h0 : Integrable
-        (fun ω ↦ Real.exp (-r * T) ^ 2 * (bsTerminal S_0 r σ T (Z ω)) ^ 2) μ :=
-      (integrable_sq_terminal h).const_mul _
-    refine (integrable_congr (Filter.Eventually.of_forall ?_)).mp h0
-    intro ω
-    exact (mul_pow (Real.exp (-r * T)) (bsTerminal S_0 r σ T (Z ω)) 2).symm
-  have haes2 : AEStronglyMeasurable (fun x ↦ mcCallPayoff S_0 K r σ T (Z x) ^ 2) μ :=
-    aestronglyMeasurable_comp_of_hasLaw
-      (g := fun z ↦ mcCallPayoff S_0 K r σ T z ^ 2) h.Z_law
-      (by unfold mcCallPayoff bsTerminal; fun_prop)
-  have hint2 : Integrable (fun x ↦ mcCallPayoff S_0 K r σ T (Z x) ^ 2) μ := by
-    refine hdom.mono' haes2 ?_
-    filter_upwards with ω
-    have hpos : 0 ≤ Real.exp (-r * T) * bsTerminal S_0 r σ T (Z ω) :=
-      mul_nonneg (Real.exp_pos _).le (terminal_nonneg h.S_0_pos.le r σ T _)
-    have habs : |mcCallPayoff S_0 K r σ T (Z ω)|
-        ≤ |Real.exp (-r * T) * bsTerminal S_0 r σ T (Z ω)| := by
-      rw [abs_of_nonneg (mcCallPayoff_nonneg S_0 K r σ T _), abs_of_nonneg hpos]
-      exact mcCallPayoff_le_terminal h.S_0_pos h.K_pos.le r σ T _
-    rw [Real.norm_eq_abs,
-      abs_of_nonneg (sq_nonneg (mcCallPayoff S_0 K r σ T (Z ω)))]
-    exact sq_le_sq.2 habs
-  rw [memLp_two_iff_integrable_sq_norm (aestronglyMeasurable_mcCallPayoff h)]
-  refine (integrable_congr ?_).mp hint2
-  filter_upwards with ω
-  change mcCallPayoff S_0 K r σ T (Z ω) ^ 2 = ‖mcCallPayoff S_0 K r σ T (Z ω)‖ ^ 2
-  rw [Real.norm_eq_abs, sq_abs]
+  have hK : MemLp (fun _ : Ω ↦ K) 2 μ := memLp_const K
+  simpa only [mcCallPayoff, Pi.sub_apply] using
+    (((memLp_two_bsTerminal h.Z_law S_0 r σ T).sub hK).pos_part.const_mul (Real.exp (-r * T)))
 
 /-- The mean of one sampled call payoff is the Black–Scholes call price: MathFin's
 `bs_call_formula` — the expectation-form bridge, sibling of the put's. -/
@@ -728,10 +520,9 @@ theorem mc_call_consistency (h : BSCallHyp μ S_0 K r σ T (Z 0))
     ∀ᵐ ω ∂μ, Tendsto (fun n ↦ mcCallMean S_0 K r σ T Z n ω) atTop
       (𝓝 (S_0 * Phi (bsd1 S_0 K r σ T)
         - K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T))) := by
-  filter_upwards [sampleMean_tendsto_ae (measurable_mcCallPayoff S_0 K r σ T)
-    (integrable_mcCallPayoff h) (fun i ↦ (hlaw i).identDistrib (hlaw 0)) hindep] with ω hω
-  rw [← mean_mcCallPayoff_eq_bsCall (Z := Z 0) h]
-  exact hω
+  simpa only [mcCallMean, mean_mcCallPayoff_eq_bsCall h] using
+    sampleMean_tendsto_ae (measurable_mcCallPayoff S_0 K r σ T)
+      (integrable_mcCallPayoff h) (fun i ↦ (hlaw i).identDistrib (hlaw 0)) hindep
 
 /-- The i.i.d. specialization for the call: full independence gives the pairwise
 hypothesis. -/
@@ -804,114 +595,32 @@ theorem secondMoment_callPayoff (h : BSCallHyp μ S_0 K r σ T Z) :
         - 2 * K * (S_0 * Real.exp ((r - σ^2 / 2) * T + (σ * Real.sqrt T)^2 / 2))
             * Phi (bsd1 S_0 K r σ T)
         + K ^ 2 * Phi (bsd2 S_0 K r σ T) := by
-  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
-  set d_2 := bsd2 S_0 K r σ T with d_2_def
-  set μ_log := (r - σ^2 / 2) * T with μ_log_def
-  set ν_log := σ * Real.sqrt T with ν_log_def
-  have hν_log_sq : ν_log ^ 2 = σ ^ 2 * T := by
-    rw [ν_log_def, mul_pow, Real.sq_sqrt hT.le]
-  have h_shift1 : ν_log - (-d_2) = bsd1 S_0 K r σ T := by
-    rw [ν_log_def, d_2_def, bsd2, bsd1]
-    ring
-  have h_shift2 : 2 * ν_log - (-d_2) = bsd1 S_0 K r σ T + ν_log := by
-    rw [ν_log_def, d_2_def, bsd2, bsd1]
-    ring
-  have hmeas : AEStronglyMeasurable
-      (fun z : ℝ ↦ (max (bsTerminal S_0 r σ T z - K) 0) ^ 2) (gaussianReal 0 1) := by
-    unfold bsTerminal
-    fun_prop
-  -- Step 1-2: transfer to the standard normal, convert to the density
-  rw [show (fun ω ↦ (max (bsTerminal S_0 r σ T (Z ω) - K) 0) ^ 2)
-        = (fun z ↦ (max (bsTerminal S_0 r σ T z - K) 0) ^ 2) ∘ Z from rfl,
-      hZ.integral_comp hmeas,
-      integral_gaussianReal_eq_integral_smul (one_ne_zero : (1 : ℝ≥0) ≠ 0)]
-  -- Step 3: the square lives on the exercise region `{z > −d₂}`
-  rw [show (fun z : ℝ ↦ gaussianPDFReal 0 1 z • (max (bsTerminal S_0 r σ T z - K) 0) ^ 2)
-        = (Set.Ioi (-d_2)).indicator
-            (fun z ↦ gaussianPDFReal 0 1 z * (bsTerminal S_0 r σ T z - K) ^ 2) from
-      funext fun z ↦ by
-        rw [smul_eq_mul]
-        by_cases hz : z ∈ Set.Ioi (-d_2)
-        · have h1 : K < bsTerminal S_0 r σ T z ↔ -d_2 < z :=
-            bsTerminal_gt_K_iff hS_0 hK hσ hT z
-          have hST : K < bsTerminal S_0 r σ T z := h1.mpr hz
-          rw [Set.indicator_of_mem (by simpa using hz : z ∈ Set.Ioi (-d_2)),
-            max_eq_left (sub_nonneg.mpr (le_of_lt hST))]
-        · have h1 : K < bsTerminal S_0 r σ T z ↔ -d_2 < z :=
-            bsTerminal_gt_K_iff hS_0 hK hσ hT z
-          have hST : bsTerminal S_0 r σ T z ≤ K :=
-            le_of_not_gt fun hc ↦ hz (h1.mp hc)
-          rw [Set.indicator_of_notMem (by simpa using hz : z ∉ Set.Ioi (-d_2)),
-            max_eq_right (sub_nonpos.mpr hST),
-            zero_pow (by norm_num), mul_zero]]
-  rw [integral_indicator measurableSet_Ioi]
-  -- Step 4: expand the square inside the exercise region
-  have h_expand : ∀ z ∈ Set.Ioi (-d_2),
-      gaussianPDFReal 0 1 z * (bsTerminal S_0 r σ T z - K) ^ 2
-        = (S_0 ^ 2 * Real.exp (2 * μ_log)) * (Real.exp (2 * ν_log * z) * gaussianPDFReal 0 1 z)
-          - (2 * K * (S_0 * Real.exp μ_log)) * (Real.exp (ν_log * z) * gaussianPDFReal 0 1 z)
-          + K ^ 2 * gaussianPDFReal 0 1 z := by
-    intro z _
-    have hexp : Real.exp ((r - σ^2 / 2) * T + σ * Real.sqrt T * z)
-        = Real.exp μ_log * Real.exp (ν_log * z) := by
-      rw [μ_log_def, ν_log_def, Real.exp_add]
-    have hexp2 : Real.exp (2 * ν_log * z)
-        = Real.exp (ν_log * z) * Real.exp (ν_log * z) := by
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    have hexp3 : Real.exp (2 * μ_log)
-        = Real.exp μ_log * Real.exp μ_log := by
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    unfold bsTerminal
-    rw [hexp, hexp2, hexp3]
-    ring
-  rw [setIntegral_congr_fun measurableSet_Ioi h_expand]
-  -- Step 5: the three integrability pieces (the put's route, on `Ioi`)
-  have hint_pdf : IntegrableOn (gaussianPDFReal 0 1) (Set.Ioi (-d_2)) volume :=
-    (integrable_gaussianPDFReal 0 1).integrableOn
-  have hint_eν : IntegrableOn
-      (fun z : ℝ ↦ Real.exp (ν_log * z) * gaussianPDFReal 0 1 z) (Set.Ioi (-d_2)) volume := by
-    refine (((integrable_gaussianPDFReal ν_log 1).const_mul
-      (Real.exp (ν_log ^ 2 / 2))).integrableOn).congr_fun ?_ measurableSet_Ioi
-    intro z _
-    exact (exp_mul_gaussianPDFReal_zero_one ν_log z).symm
-  have hint_e2ν : IntegrableOn
-      (fun z : ℝ ↦ Real.exp (2 * ν_log * z) * gaussianPDFReal 0 1 z)
-      (Set.Ioi (-d_2)) volume := by
-    refine (((integrable_gaussianPDFReal (2 * ν_log) 1).const_mul
-      (Real.exp ((2 * ν_log) ^ 2 / 2))).integrableOn).congr_fun ?_ measurableSet_Ioi
-    intro z _
-    exact (exp_mul_gaussianPDFReal_zero_one (2 * ν_log) z).symm
-  -- Step 6: linearity of the integral
-  rw [setIntegral_const_mul_sub_const_mul_add_const_mul hint_e2ν hint_eν hint_pdf
-      (S_0 ^ 2 * Real.exp (2 * μ_log)) (2 * K * (S_0 * Real.exp μ_log)) (K ^ 2)]
-  -- Step 7: the three Gaussian primitives — now the `Ioi` siblings
-  rw [show ∫ z in Set.Ioi (-d_2), Real.exp (2 * ν_log * z) * gaussianPDFReal 0 1 z
-        = Real.exp ((2 * ν_log) ^ 2 / 2) * Phi (2 * ν_log - (-d_2)) from
-      integral_exp_mul_gaussianPDFReal_Ioi _ _,
-    show ∫ z in Set.Ioi (-d_2), Real.exp (ν_log * z) * gaussianPDFReal 0 1 z
-        = Real.exp (ν_log ^ 2 / 2) * Phi (ν_log - (-d_2)) from
-      integral_exp_mul_gaussianPDFReal_Ioi _ _,
-    show ∫ z in Set.Ioi (-d_2), gaussianPDFReal 0 1 z = Phi d_2 from by
+  let d₂ := bsd2 S_0 K r σ T
+  let v := σ * Real.sqrt T
+  rw [integral_exercise_payoff_sq (f := fun z ↦ (max (bsTerminal S_0 r σ T z - K) 0) ^ 2)
+    h.Z_law (s := Set.Ioi (-d₂)) measurableSet_Ioi]
+  · simp only [bsTerminal]
+    rw [integral_sq_sub_lognormal_on (s := Set.Ioi (-d₂)) measurableSet_Ioi
+        K S_0 ((r - σ ^ 2 / 2) * T) v,
+      show ∫ z in Set.Ioi (-d₂), gaussianPDFReal 0 1 z = Phi d₂ from by
       rw [setIntegral_gaussianPDFReal_eq_toReal measurableSet_Ioi (0 : ℝ),
-        gaussianReal_Ioi_toReal, neg_neg]]
-  rw [h_shift2, h_shift1, μ_log_def]
-  -- Step 8: final algebra — merge the exponentials
-  have h2ν : (2 * ν_log) ^ 2 / 2 = 2 * ν_log ^ 2 := by
-    have h4 : (2 * ν_log) ^ 2 = 4 * ν_log ^ 2 := by ring
-    rw [h4]
+        gaussianReal_Ioi_toReal, neg_neg],
+      integral_exp_mul_gaussianPDFReal_Ioi, integral_exp_mul_gaussianPDFReal_Ioi]
+    have hd₁ : v - (-d₂) = bsd1 S_0 K r σ T := by dsimp [d₂, v, bsd2]; ring
+    have hd₂ : 2 * v - (-d₂) = bsd1 S_0 K r σ T + v := by rw [← hd₁]; ring
+    rw [hd₁, hd₂, show (2 * v) ^ 2 / 2 = 2 * v ^ 2 by ring]
+    dsimp only [d₂, v]
+    simp only [Real.exp_add, mul_assoc]
     ring
-  have hm : Real.exp ((r - σ^2 / 2) * T) * Real.exp (ν_log ^ 2 / 2)
-      = Real.exp ((r - σ^2 / 2) * T + ν_log ^ 2 / 2) := (Real.exp_add _ _).symm
-  have hn : Real.exp (2 * (r - σ^2 / 2) * T) * Real.exp ((2 * ν_log) ^ 2 / 2)
-      = Real.exp (2 * (r - σ^2 / 2) * T + 2 * ν_log ^ 2) := by
-    rw [h2ν, Real.exp_add]
-  linear_combination (norm := ring_nf)
-    (S_0 ^ 2 * Phi (bsd1 S_0 K r σ T + ν_log)) * hn
-    - (2 * K * S_0 * Phi (bsd1 S_0 K r σ T)) * hm
+  · intro z
+    have hcut := bsTerminal_gt_K_iff (r := r) h.S_0_pos h.K_pos h.σ_pos h.T_pos z
+    by_cases hz : -d₂ < z
+    · rw [Set.indicator_of_mem (show z ∈ Set.Ioi (-d₂) from hz),
+        max_eq_left (sub_nonneg.mpr (hcut.mpr hz).le)]
+      ring
+    · have hspot := le_of_not_gt (fun hgt ↦ hz (hcut.mp hgt))
+      simp [Set.indicator_of_notMem (show z ∉ Set.Ioi (-d₂) from hz),
+        max_eq_right (sub_nonpos.mpr hspot)]
 
 /-- **Discounted second moment** of the sampled call payoff: `𝔼[C²] = e^{-2rT}·M₂`
 with `M₂` the call-side truncated second moment above. -/
@@ -923,17 +632,7 @@ theorem secondMoment_mcCallPayoff (h : BSCallHyp μ S_0 K r σ T Z) :
             - 2 * K * (S_0 * Real.exp ((r - σ^2 / 2) * T + (σ * Real.sqrt T)^2 / 2))
                 * Phi (bsd1 S_0 K r σ T)
             + K ^ 2 * Phi (bsd2 S_0 K r σ T)) := by
-  have hexp2 : Real.exp (-r * T) ^ 2 = Real.exp (-2 * r * T) := by
-    rw [pow_two, ← Real.exp_add]
-    congr 1
-    ring
-  have hsq : ∀ ω : Ω, (mcCallPayoff S_0 K r σ T (Z ω)) ^ 2
-      = Real.exp (-2 * r * T) * (max (bsTerminal S_0 r σ T (Z ω) - K) 0) ^ 2 := by
-    intro ω
-    unfold mcCallPayoff
-    rw [mul_pow, hexp2]
-  rw [integral_congr_ae (Filter.Eventually.of_forall hsq), integral_const_mul,
-    secondMoment_callPayoff h]
+  simp only [mcCallPayoff, integral_discounted_sq, secondMoment_callPayoff h]
 
 /-- **The CLT limit variance in closed form for the call**:
 `σ_C² = e^{-2rT}·(call-side truncated second moment) − C_BS²`, composed from

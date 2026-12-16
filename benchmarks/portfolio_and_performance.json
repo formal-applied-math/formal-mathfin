@@ -1355,7 +1355,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.IsBLPosteriorMean.blLoss_le (MathFin/Choice/Portfolio/BlackLittermanND.lean): blLoss_eq_qpObj writes the loss as the convex QP objective with Hessian the posterior precision, and the unconstrained case of kkt_sufficient_of_eq (MathFin/Choice/Portfolio/ConvexQPKKT.lean) applies. SCOPE: minimisation given a solution of the normal equation; the normal equation is the definition of IsBLPosteriorMean, and the Bayesian (Gaussian-conjugate) derivation of the posterior is not formalized."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.IsBLPosteriorMean.blLoss_le (MathFin/Choice/Portfolio/BlackLittermanND.lean): blLoss_eq_convexQP_obj writes the loss as the convex QP objective with Hessian the posterior precision, and the unconstrained case of kkt_sufficient_of_eq (MathFin/Choice/Portfolio/ConvexQPKKT.lean) applies. SCOPE: minimisation given a solution of the normal equation; the normal equation is the definition of IsBLPosteriorMean, and the Bayesian (Gaussian-conjugate) derivation of the posterior is not formalized."
       }
     },
     {

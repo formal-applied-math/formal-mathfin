@@ -1034,10 +1034,10 @@ name = "CVA and DVA of a contract"
 class = "credit"
 pays = "(1 − R)·D(τ)·(V_τ)⁺·1{τ ≤ T}, V = `priceAt`"
 status = ["V", "A"]
-library = ["MathFin.CVA.cva", "MathFin.CVA.dva", "MathFin.CVA.expectedExposure_gaussian"]
-have = "`cva`, `dva`, `expectedExposure_gaussian`"
-targets = "CVA is the price of the default loss on `priceAt`; EE and PFE as laws of `priceAt`"
-nodes = ["thm:unilateral-cva", "thm:potential-future-exposure", "frontier:thm:cva-is-price"]
+library = ["MathFin.Contracts.DefaultLossClaim", "MathFin.CVA.price_defaultLoss_eq_cva", "MathFin.CVA.cva", "MathFin.CVA.dva", "MathFin.CVA.expectedExposure_gaussian"]
+have = "Price of a default-loss claim on observed exposure, with a Gaussian evaluation and its DVA counterpart"
+targets = "Identify the exposure with `Market.priceAt` of an underlying contract, and derive EE and PFE from it"
+nodes = ["thm:cva-is-price", "thm:unilateral-cva", "thm:potential-future-exposure"]
 
 [[contract]]
 n = 82

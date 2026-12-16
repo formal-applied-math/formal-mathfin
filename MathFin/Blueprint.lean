@@ -45,6 +45,7 @@ import MathFin.Models.Binomial.MartingaleRepresentation
 import MathFin.Models.Binomial.CRRCharFun
 import MathFin.Models.Binomial.CRRClosedForm
 import MathFin.Models.Binomial.CRRFourierUpper
+import MathFin.Models.Binomial.BinomialLimit
 import MathFin.Models.Jumps.MertonDominance
 import MathFin.Probability.Discrete.MarkovPathMeasure
 import MathFin.Probability.Discrete.FiniteMarkovChain
@@ -1575,6 +1576,14 @@ attribute [blueprint "thm:crr-bs-call-rate"
   by an explicit constant divided by the step count once the explicit cutoff holds. -/)]
   MathFin.abs_binomialPrice_call_sub_bs_le_inverse_steps
 
+attribute [blueprint "thm:crr-market-call-limit"
+  (title := "The CRR market call price converges to the Black–Scholes price")
+  (statement := /-- For positive spot, strike, volatility and maturity, under any sequence of
+  measures that price the CRR markets for all sufficiently large step counts, the market prices
+  of the European call converge to its canonical Black–Scholes price `bsCallPrice`. The
+  interest rate may be any real number. -/)]
+  MathFin.Contracts.Binomial.tendsto_crr_price_europeanCall
+
 attribute [blueprint "thm:trinomial-moment-matching"
   (title := "Trinomial lattice step as a pricing measure")
   (uses := ["def:pricing-measure"])
@@ -2639,11 +2648,21 @@ attribute [blueprint "thm:cms-convexity-adjustment"
 
 -- ===== valuation/default: Credit =====
 
+attribute [blueprint "thm:cva-is-price"
+  (title := "CVA is the price of the default loss")
+  (statement := /-- A default-loss claim pays loss given default times positive exposure at
+  the first default by maturity. When the claim reads the default indicator and exposure from
+  the market's assets, the market has the specified deterministic deflator, and the pricing
+  law is the product of the exposure and default laws, the price of the integrable deflated
+  loss is the product-space CVA. -/)]
+  MathFin.CVA.price_defaultLoss_eq_cva
+
 attribute [blueprint "thm:unilateral-cva"
   (title := "Credit valuation adjustment")
   (statement := /-- With exposure $V_s = m(s) + \sigma(s)\sqrt s\,Z$, $Z \sim N(0,1)$,
   independent of a default time with continuous hazard $h \ge 0$ (no wrong-way risk), and $D$,
-  $m$, $\sigma$ measurable and bounded with $\sigma > 0$: $\mathrm{CVA} = \mathrm{LGD}\int_0^T
+  $m$, $\sigma$ measurable and bounded with $\sigma > 0$, the default-loss claim has value
+  $\mathrm{CVA} = \mathrm{LGD}\int_0^T
   D(s)\,[m(s)\Phi(d_s) + \sigma(s)\sqrt s\, \varphi(d_s)]\,h(s)Q(s)\,ds$, $d_s =
   m(s)/(\sigma(s)\sqrt s)$. Only the marginal laws of the exposure enter; no exposure dynamics
   are modelled. -/)]

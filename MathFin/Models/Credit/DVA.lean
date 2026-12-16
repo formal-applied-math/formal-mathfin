@@ -60,6 +60,7 @@ counterparty risk, credit adjustment, MSC 91G40, JEL G32
 namespace MathFin.CVA
 
 open MeasureTheory Real ProbabilityTheory MathFin.DefaultDensity
+open scoped NNReal
 
 variable {Ω₁ Ω₂ : Type*} {m₁ : MeasurableSpace Ω₁} {m₂ : MeasurableSpace Ω₂}
   {ν : Measure Ω₁} {μ : Measure Ω₂}
@@ -96,7 +97,7 @@ theorem expectedNegativeExposure_gaussian [IsProbabilityMeasure ν] {Z : Ω₁ �
 /-- **DVA**: the bank's own-default mirror of `cva`, at the bank's own default time `τBank` and
 the exposure `-V` seen from the bank's side. Default is independent of the exposure because `cva`
 is an integral over the product measure `ν.prod μ`. -/
-noncomputable def dva (LGDBank : ℝ) (D : ℝ → ℝ) (V : ℝ → Ω₁ → ℝ) (τBank : Ω₂ → ℝ) (T : ℝ)
+noncomputable def dva (LGDBank : ℝ) (D : ℝ → ℝ) (V : ℝ → Ω₁ → ℝ) (τBank : Ω₂ → ℝ) (T : ℝ≥0)
     (ν : Measure Ω₁) (μ : Measure Ω₂) : ℝ :=
   cva LGDBank D (fun s ω ↦ -(V s ω)) τBank T ν μ
 
@@ -113,9 +114,10 @@ theorem dva_eq_integral_expectedNegativeExposure [IsProbabilityMeasure ν]
     (LGDBank : ℝ) {T : ℝ} (hT : 0 ≤ T)
     (hint : Integrable (fun p : Ω₁ × Ω₂ ↦
       (Set.Iic T).indicator D (τBank p.2) * max (-V (τBank p.2) p.1) 0) (ν.prod μ)) :
-    dva LGDBank D V τBank T ν μ
-      = LGDBank * ∫ s in (0:ℝ)..T, D s * expectedNegativeExposure V ν s * defaultDensity h s :=
-  congrArg (LGDBank * ·)
+    dva LGDBank D V τBank T.toNNReal ν μ
+      = LGDBank * ∫ s in (0:ℝ)..T, D s * expectedNegativeExposure V ν s * defaultDensity h s := by
+  rw [dva, cva_eq_integral _ _ _ _ _ (ae_nonneg_of_cdf_zero (hcdf 0 le_rfl)), Real.coe_toNNReal _ hT]
+  exact congrArg (LGDBank * ·)
     (integral_exposure_eq (V := fun s ω ↦ -(V s ω)) hh hnn hτ hcdf hD hV.neg hT hint)
 
 /-- **DVA with Gaussian exposure, no wrong-way risk**: `dva` equals `LGDBank · ∫₀..T D(s) ·
@@ -131,7 +133,7 @@ theorem dva_gaussian [IsProbabilityMeasure ν] [IsProbabilityMeasure μ]
     (hm : Measurable m) (hσ : Measurable σ) {M S : ℝ} (hmb : ∀ s, |m s| ≤ M)
     (hσpos : ∀ s, 0 < σ s) (hσb : ∀ s, σ s ≤ S) {Z : Ω₁ → ℝ} (hZm : Measurable Z)
     (hZ : HasLaw Z (gaussianReal 0 1) ν) (LGDBank : ℝ) {T : ℝ} (hT : 0 ≤ T) :
-    dva LGDBank D (fun s ω ↦ m s + σ s * √s * Z ω) τBank T ν μ
+    dva LGDBank D (fun s ω ↦ m s + σ s * √s * Z ω) τBank T.toNNReal ν μ
       = LGDBank * ∫ s in (0:ℝ)..T, D s * ((-m s) * Phi ((-m s) / (σ s * √s))
           + σ s * √s * gaussianPDFReal 0 1 ((-m s) / (σ s * √s))) * defaultDensity h s := by
   have hZ' : HasLaw (fun ω ↦ -(Z ω)) (gaussianReal 0 1) ν :=

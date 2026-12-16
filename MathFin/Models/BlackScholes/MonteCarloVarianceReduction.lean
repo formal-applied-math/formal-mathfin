@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFin.Models.BlackScholes.Market
+public import MathFin.Models.BlackScholes.Forward
 public import MathFin.Models.BlackScholes.MonteCarloPricer
 public import Mathlib.Probability.Independence.Integration
 public import Mathlib.Probability.Moments.Covariance
@@ -671,7 +672,7 @@ private lemma antitone_payoff (r : ℝ) {S_0 K σ T : ℝ} (hS_0 : 0 ≤ S_0) (h
 
 /-- **The control-variate estimator for the put converges to the put price**: with
 the discounted terminal as control (`𝔼[e^{−rT}·S_T] = S₀`, the discounted forward,
-by `integral_discountedTerminal_eq`), the adjusted sample mean converges almost
+by `discounted_terminal_eq_S0`), the adjusted sample mean converges almost
 surely to `bsPutFormula K r σ S₀ T`. This is `cv_consistency_iid` itself: the payoff part
 is `consistency_iid`, the control contributes its known mean and subtracts out. -/
 theorem bs_cv_consistency (h : BSCallHyp μ S_0 K r σ T (Z 0))
@@ -690,7 +691,7 @@ theorem bs_cv_consistency (h : BSCallHyp μ S_0 K r σ T (Z 0))
     (h := fun z ↦ Real.exp (-r * T) * bsTerminal S_0 r σ T z) (θ := S_0) (β := β)
     hpayoffmeas measurable_discountedTerminal hlaw hindep
     (integrable_payoff h) (integrable_discountedTerminal h)
-    (integral_discountedTerminal_eq h)
+    (by simpa only [neg_mul] using discounted_terminal_eq_S0 h)
   filter_upwards [hcons] with ω hω
   rwa [hmean] at hω
 

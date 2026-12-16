@@ -131,6 +131,30 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-16 — corpus 1157, modules 1362 — default loss, tree prices and simulation
+
+Three reviewers read the mathematics, upstream reuse, architecture and provenance. The claim
+pass checked that CVA uses a product pricing law and an integrable loss for its price interpretation.
+The CRR limit assumes pricing measures for sufficiently fine trees, with existence proved for
+full-support i.i.d. physical flip laws. The one-step CRR corpus entry states the weighted-return
+identity.
+
+| Lenses | Upgrade executed |
+| --- | --- |
+| Inspired math and elegance | Adam Benenson's Fourier estimate controls the price under each pricing measure and gives the limit at the canonical Black–Scholes call price. |
+| Upstream coherence and zero slop | Call and put second moments use one Gaussian integral. The Monte Carlo proofs reuse Mathlib's positive part in `L²` and the library's discounted-forward identity. |
+| Architecture and first principles | Pricing uses the same cashflow interpreter for the default loss and for European calls. Payment requires an attained default by maturity. At unit exposure the loss has the path value of the existing CDS protection leg. |
+| Lean conventions and concept clarity | The hazard CDF at zero supplies almost-sure nonnegativity. The credit atlas identifies the observed-exposure theorem and records the remaining conditional-exposure construction. |
+
+Yang Ye's CVA and simulation modules retain their original attribution. The unchanged Cox
+protection-leg proof by Raphael Coelho now sits with the other default-density evaluations.
+
+### Ranked backlog
+
+1. Price the default-contingent loss and connect its Gaussian evaluation to the contract value. [done: CVA.lean, #462]
+2. Share the Monte Carlo moment and discounted-forward arguments. [done: MonteCarloPricer.lean, #320]
+3. Connect upper prices over pricing measures to the existing superhedging results. [#599]
+
 ## 2026-12-16 — corpus 1156 — Black–Scholes prices on the contract and hedging towers
 
 Three independent read-only reviewers checked the mathematics, the library boundaries and the

@@ -1760,7 +1760,7 @@ One `full` entry in `benchmarks/black_scholes.json` (`mf-mc-variance-reduction`)
   standard-normal ensemble converges a.s. to `𝔼[f ∘ Z 0]`
   (`cv_consistency`, Etemadi; `cv_consistency_iid` for full independence), hence to the
   Black–Scholes put with the discounted terminal as control, whose mean `S₀` is
-  `integral_discountedTerminal_eq` (`bs_cv_consistency`; canonical ensemble:
+  `discounted_terminal_eq_S0` (`bs_cv_consistency`; canonical ensemble:
   `bs_cv_consistency_canonical`). The per-draw variance — a statement about a single
   draw, no ensemble and no independence — is the quadratic
   `Var[f∘Z] − 2β·cov[f∘Z, h∘Z] + β²·Var[h∘Z]` (`cv_variance`; using the same `VarianceRegression` lemmas as the futures hedge),

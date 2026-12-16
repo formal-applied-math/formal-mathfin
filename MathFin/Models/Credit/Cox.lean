@@ -24,8 +24,8 @@ identity `P(τ ≤ T) = ∫₀ᵀ h(s)·e^{−Λ(s)} ds` (undiscounted; nothing 
 `τ`). The CDS legs are *defined* as the deterministic integrals `c·∫₀ᵀ e^{−rs}S(s) ds` (premium) and
 `(1−R)·∫₀ᵀ e^{−rs}h(s)S(s) ds` (protection), and the fair spread is the algebraic solution of
 `c·A = (1−R)·L` for `A > 0`. This file does not identify the legs with expectations over `τ`;
-`Models/Credit/CVA.lean` proves that the protection leg is `(1 − R)·E[e^{−rτ}·1{τ ≤ T}]` for the
-constructed `τ` (`CVA.protectionLeg_eq_integral_coxDefaultTime`), using the measurability of `τ`
+`Models/Credit/DefaultDensity.lean` proves that the protection leg is `(1 − R)·E[e^{−rτ}·1{τ ≤ T}]` for the
+constructed `τ` (`DefaultDensity.protectionLeg_eq_integral_coxDefaultTime`), using the measurability of `τ`
 proved here (`measurable_coxDefaultTime`).
 
 The module layers:
@@ -568,8 +568,8 @@ theorem protectionLeg_const_intensity (R r lam T : ℝ) :
 /-- **Default probability as the integral of the default density**
 (deterministic-intensity Cox): for `a ≥ 0` the constructed default time satisfies
 `P(τ ≤ a) = ∫₀^a h·S`. The discounted identity
-`E[e^{−rτ}·1{τ ≤ a}] = ∫₀^a e^{−rs}h(s)S(s) ds` is `CVA.protectionLeg_eq_integral_coxDefaultTime`
-(`Models/Credit/CVA.lean`). -/
+`E[e^{−rτ}·1{τ ≤ a}] = ∫₀^a e^{−rs}h(s)S(s) ds` is `DefaultDensity.protectionLeg_eq_integral_coxDefaultTime`
+(`Models/Credit/DefaultDensity.lean`). -/
 theorem cox_defaultProb_density {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀ s, 0 < h s)
     (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop)
     {ξ : Ω → ℝ} (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ μ = expMeasure 1)
