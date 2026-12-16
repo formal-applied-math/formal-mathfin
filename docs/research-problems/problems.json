@@ -284,11 +284,9 @@
         "lean_statement": {
           "status": "not_a_proposition",
           "blueprint": "thm:schrodinger-spx-vix",
-          "needs": [
-            "def:calibrated-martingale-measures"
-          ],
+          "needs": [],
           "lean": null,
-          "note": "The question asks for sufficient hypotheses; the feasible set is the shared object (#535)."
+          "note": "The two-date calibrated martingale-measure set can now serve as the common object. Additional VIX constraints belong to the SPX/VIX question."
         }
       },
       "known_results": [
@@ -385,12 +383,9 @@
         "lean_statement": {
           "status": "not_a_proposition",
           "blueprint": "thm:semistatic-ftap",
-          "needs": [
-            "def:calibrated-martingale-measures",
-            "def:semistatic-strategy"
-          ],
+          "needs": [],
           "lean": null,
-          "note": "The question asks for a criterion; a candidate criterion is statable once both objects exist (#535, #536)."
+          "note": "The Lean library provides the admissible strategies, calibrated measures with finite entropy, and the forward implication. The question asks for an entropy-sensitive trading criterion."
         }
       },
       "known_results": [

@@ -131,7 +131,7 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
-## 2026-12-16 — corpus 1152, modules 1352 — late-maturity convexity and the Pick obstruction
+## 2026-12-16 — corpus 1155, modules 1358 — late-maturity convexity and the Pick obstruction
 
 The reviewers traced the remaining results in #796 to Robert Martin's pinned Lean
 development. The late-maturity certificate shares the right-tail bound with the classical
@@ -167,6 +167,40 @@ canonical market price with the original stopping-price proof credited to Robert
 3. Connect the Pick obstruction for the canonical gaps to the shared Laplace and
    resolvent transforms. [#796]
 
+## 2026-12-15 — corpus 1149, modules 1315 — grid pricing and finite superhedging
+
+The grid FTAP provides a full-support pricing vector. Mixtures with it approach
+the boundary of the fair weights and preserve the asset pricing equations.
+The one-period centring theorem interprets each positive vector as a market
+pricing measure. A terminal payoff span forces those weights to coincide in
+the complete case.
+
+### Ranked backlog
+
+1. Place finite-market completeness and excess returns in Pricing so the
+   superhedging and utility results share them. [done: FiniteMarket.lean]
+2. State the pricing and hedging equality for arbitrary finite asset and state
+   types. [done: Market.superhedgingPrice_isLUB_price_onGrid]
+3. Identify the buy-and-hold superhedging cost with the common market price
+   when terminal assets span the states. [done: price_pay_eq_superhedgingPrice]
+
+## 2026-12-15 — corpus 1148, modules 1313 — joint pricing on a fixed grid
+
+Three independent read-only reviewers traced the grid theorem to the sampled deflated
+vector and the terminal information of the original filtration. The coordinate theorem
+uses Mathlib's projection, conditional-expectation, and integrability lemmas. Unit-index
+markets still use the same constructor and cash-flow interpreter. The two-asset test
+checks that separate fair probabilities do not supply a common measure.
+
+### Ranked backlog
+
+1. Generalize the existing discrete market constructor and migrate the scalar callers.
+   [done: DiscreteMarket.toMarket and Market.onGrid]
+2. Express the vector martingale condition as coordinatewise martingality under one measure.
+   [done: martingale_euclidean_iff]
+3. State the benchmark for finitely many assets and check the joint-arbitrage example.
+   [done: mf-market-ftap and MathFinTest/MarketFTAP.lean]
+
 ## 2026-12-15 — corpus 1149, modules 1316 — firm income tax and debt valuation
 
 Three read-only reviewers compared Andreas Löffler's proofs with the June author
@@ -186,6 +220,56 @@ debt-policy limit in the perpetual result separately from firm transversality.
    interval-product identity for discount normalization. [done: TaxShield.lean]
 4. Use the shared finite iteration directly for the three cash-flow and value pairs.
    [done: TaxedValuation.lean]
+
+## 2026-12-15 — corpus 1148, modules 1313 — the Black–Scholes call's spot dependence
+
+The actual market price gives the date-zero payoff and, at positive maturity
+within the Girsanov horizon, its established delta and gamma. The strict
+convexity corpus statement expresses both convexity and the tangent bound
+directly on the market price.
+Yang Ye's delta theorem retains its attribution in the new owner module.
+
+### Ranked backlog
+
+1. Put the market delta beside the spot price properties and narrow the
+   derivative-ladder import. [done: CallSpot.lean and SpotDerivativeLadder.lean]
+2. State spot convexity and the strict tangent on the priced call.
+   [done: mf-bs-call-strictly-convex-in-spot]
+3. Complete the link from terminal replication to the Black–Scholes market price. [#452]
+
+## 2026-12-15 — corpus 1148, modules 1313 — integrable DCF and conditional market pricing
+
+Dalang–Morton–Willinger's bounded-density measure preserves reference-law
+integrability of the payments and values. The conditional market price uses
+the contract's remaining payments and its cutoff continuation. This separates
+the gain paid before the valuation date from the ex-payment value using the
+existing conditional-expectation functional.
+
+### Ranked backlog
+
+1. Use the bounded-density witness with integrable cash flows and values.
+   [done: noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable]
+2. Reuse the discounted-payments integrability argument in the gains bridge
+   and the conditional market-price equality. [done: integrable_discountedPayments]
+3. Connect finite-cutoff DCF to the contract it represents in the market.
+   [done: priceAt_eq_of_discountedGains]
+
+## 2026-12-15 — corpus 1149, modules 1313 — calibrated semistatic trading
+
+The stock leg reuses the traded-gains theorem. The terminal law prices the
+static leg by the pushforward integral. The research note gives a bounded
+countable example whose unique equivalent calibrated martingale measure
+has infinite relative entropy. A read-only mathematical review confirmed
+the row transition probabilities, calibration constraints and entropy sum.
+
+### Ranked backlog
+
+1. Use the existing martingale transform and pricing measure notion.
+   [done: Semistatic.lean]
+2. Test the forward implication in the corpus and record the entropy obstruction.
+   [done: mf-calibrated-semistatic-no-arbitrage and semistatic-entropy-obstruction.md]
+3. Characterize finite-entropy feasibility by a trading criterion. [#330]
+
 
 ## 2026-12-14 — corpus 1148, modules 1312 — American put hypertranscendence integration
 

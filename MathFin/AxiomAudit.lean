@@ -3282,6 +3282,16 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Contracts.BlackScholes.trim_eq_of_isPricingMeasure_withDensity
 
+/-- info: 'MathFin.Contracts.BlackScholes.price_europeanCall_zero' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.price_europeanCall_zero
+
+/-- info: 'MathFin.hasDerivAt_deriv_marketPrice_S' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hasDerivAt_deriv_marketPrice_S
+
 /-- info: 'MathFin.Contracts.BlackScholes.price_europeanCall_of_isPricingMeasure_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Contracts.BlackScholes.price_europeanCall_of_isPricingMeasure_withDensity
@@ -3573,7 +3583,17 @@ end MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.SVI.exists_market_of_butterflyFreeFormula
 
-/-! ### The market FTAP on a general space -/
+/-! ### The market FTAP and finite-grid superhedging -/
+
+/-- info: 'MathFin.Market.superhedgingPrice_isLUB_price_onGrid' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.superhedgingPrice_isLUB_price_onGrid
+
+/-- info: 'MathFin.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice
 
 /-- info: 'MathFin.Market.noArbitrage_iff_exists_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -4905,6 +4925,22 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto
 
+/-! ### Calibrated semistatic trading -/
+
+/-- info: 'MathFin.calibratedMartingaleMeasures' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.calibratedMartingaleMeasures
+
+/-- info: 'MathFin.SemistaticStrategy.Admissible' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.SemistaticStrategy.Admissible
+
+/-- info: 'MathFin.noSemistaticArbitrage_of_calibrated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.noSemistaticArbitrage_of_calibrated
+
 /-! ### Finite-horizon DCF FTAP and deflated transversality -/
 
 /-- info: 'MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral' depends on axioms:
@@ -4973,6 +5009,16 @@ Classical.choice, Quot.sound] -/
 /-- info: 'MathFin.DCF.milesEzzell_from_unlevered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.DCF.milesEzzell_from_unlevered
+
+/-- info: 'MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable
+
+/-- info: 'MathFin.DCF.priceAt_eq_of_discountedGains' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.priceAt_eq_of_discountedGains
 
 /-- info: 'MathFin.DCF.isEMM_discountedGains_iff' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
