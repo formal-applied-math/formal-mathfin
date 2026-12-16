@@ -14,6 +14,10 @@ public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Pi
 
 A condition on the normalized phase gives a strictly positive imaginary part at the endpoint.
 
+## Main definitions
+
+* `PickViolation`: a first-sheet frequency with strictly positive imaginary part.
+
 ## Main results
 
 * `pick_below`
@@ -44,7 +48,8 @@ variable {k h p : ℝ}
 
 private theorem pick_parameters (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) :
     1 ≤ negativeRootMagnitude k h ∧
-      (negativeRootMagnitude k h - 1) * Real.exp (-Real.log (floorBoundary k h)) ≤ negativeRootMagnitude k h := by
+      (negativeRootMagnitude k h - 1) * Real.exp (-Real.log (floorBoundary k h)) ≤
+        negativeRootMagnitude k h := by
   have hb := perpetualExponent_pos (h := h) hk
   have hf := floor_pos hk h
   constructor
@@ -139,7 +144,5 @@ theorem pick_below (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k)
   have hp : 0 < p := div_pos Real.pi_pos hA
   have hv : p < speed k h := (div_lt_iff₀ hA).mpr hphase
   exact ⟨p, hp, hv, pick_first_positive hk hh hhk hp hv (div_mul_cancel₀ _ hA.ne')⟩
-
-end
 
 end MathFin.BlackScholes.AmericanPut.Hyper

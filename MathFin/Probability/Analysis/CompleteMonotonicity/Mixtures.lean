@@ -14,9 +14,12 @@ public import Mathlib.Analysis.Calculus.Taylor
 Finite positive exponential sums and their transforms serve as approximations to completely
 monotone functions. A lower Pick extension agrees with the transform on the left half-plane.
 
-## Main results
+## Main definitions
 
-* `CompletelyMonotoneFrom`
+* `CompletelyMonotoneFrom`: all alternating derivatives are nonnegative on a closed tail.
+* `mixSum`, `mixTransform`: a finite exponential sum and its rational transform.
+* `MixtureBound`: nonnegative mixture weights with bounded total mass.
+* `lowerDomain`, `HasLowerPick`: the lower half-plane and the sign of a holomorphic extension there.
 
 ## References
 

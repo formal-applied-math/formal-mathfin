@@ -35,19 +35,13 @@ open MeasureTheory Set Stopping
 
 variable {k h t : ℝ}
 
-/-- A global exponential remainder bound from two uses of the tangent
-inequality at −x. -/
 private theorem measurable_stock_gap (hk : 0 < k) (h : ℝ) : Measurable (stockGap k h) := by
   have hm : Measurable (canonicalStockBoundary k h) :=
     (canonicalStockBoundary_antitone hk.le).measurable
   unfold stockGap maturityStockBoundary
   fun_prop
 
-def RegularPast (n : ℕ) (v : ℝ) (e : ℝ → ℂ) : Prop :=
-  ∃ T : ℝ, 0 ≤ T ∧ (∀ z : ℂ, z.re < ((n:ℝ)+1)*v^2 →
-    IntegrableOn (rateKernel e z) (Set.Ioi T)) ∧
-    AnalyticOnNhd ℂ (rateTransform T e) {z | z.re < ((n:ℝ)+1)*v^2}
-
+/-- A global exponential remainder bound from the tangent inequalities at `x` and `-x`. -/
 private theorem exp_quadratic {x : ℝ} (hx : 0 ≤ x) :
     |Real.exp x - 1 - x| ≤ Real.exp x * x ^ 2 := by
   have h := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (-x)) (Real.exp_pos x).le
@@ -65,7 +59,8 @@ theorem stock_log_quadratic (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
   have he : floorBoundary k h * Real.exp x = canonicalStockBoundary k h t := by
     unfold x canonicalLogBoundary
     rw [Real.exp_sub, Real.exp_log (hs.trans_le hf), Real.exp_log hs, mul_div_cancel₀ _ hs.ne']
-  have hx' : logGap k h t = (x : ℂ) := by simp only [logGap, maturityLogBoundary, x, Complex.ofReal_sub]
+  have hx' : logGap k h t = (x : ℂ) := by
+    simp only [logGap, maturityLogBoundary, x, Complex.ofReal_sub]
   rw [stock_gap_eq hk hh ht, ← mul_sub, Pi.pow_apply, norm_pow, hx', norm_mul,
     ← Complex.ofReal_exp, ← Complex.ofReal_one, ← Complex.ofReal_sub, ← Complex.ofReal_sub,
     Complex.norm_real, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
@@ -99,7 +94,8 @@ theorem pick_stock_correction (hk : 0 < k) (hh : 0 ≤ h) :
     rw [← integral_im hi]
     have he (t : ℝ) : RCLike.im (rateKernel e (x:ℂ) t) = 0 := by
       change (rateKernel e (x:ℂ) t).im = 0
-      simp [rateKernel, e, stockGap, maturityStockBoundary, logGap, maturityLogBoundary, Complex.mul_im, Complex.exp_im]
+      simp [rateKernel, e, stockGap, maturityStockBoundary, logGap,
+        maturityLogBoundary, Complex.mul_im, Complex.exp_im]
     simp only [he, integral_zero]
   · intro z hz
     have hpos := sq_pos_of_pos (speed_pos hk h)
