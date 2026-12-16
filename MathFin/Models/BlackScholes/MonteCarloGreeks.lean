@@ -40,7 +40,7 @@ The two delta estimators of Monte Carlo sensitivity analysis, in the lognormal s
   (`likelihoodRatioDeltaPayoff_mean`).
 * **The market bridge.** `hasDerivAt_marketPrice_S`: the Black–Scholes market's call price
   under the Girsanov pricing measure is differentiable in the initial spot, with derivative
-  `Φ(d₁)` — through `price_europeanCall_eq_bsV` and `hasDerivAt_bsV_S`. This is
+  `Φ(d₁)` — through `price_europeanCall_eq_bsCallFormula` and `hasDerivAt_bsCallFormula_S`. This is
   the derivative both estimators estimate.
 
 The one-step Euler–Maruyama scheme for the GBM
@@ -217,11 +217,11 @@ variable {K T : ℝ}
 
 /-- The discounted expected call payoff as a function of the spot (the integrand of
 `bs_call_formula`'s left-hand side). -/
-private lemma integral_discountedPayoff_eq_bsV {Q : Measure Ω} [IsProbabilityMeasure Q]
+private lemma integral_discountedPayoff_eq_bsCallFormula {Q : Measure Ω} [IsProbabilityMeasure Q]
     {S K r σ T : ℝ} {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) Q) (hS : 0 < S)
     (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
-    ∫ ω, Real.exp (-r * T) * max (bsTerminal S r σ T (Z ω) - K) 0 ∂Q = bsV K r σ S T :=
-  integral_bsCall_payoff_eq_bsV ⟨⟨hS, hσ, hT, hZ⟩, hK⟩
+    ∫ ω, Real.exp (-r * T) * max (bsTerminal S r σ T (Z ω) - K) 0 ∂Q = bsCallFormula K r σ S T :=
+  integral_bsCall_payoff_eq_bsCallFormula ⟨⟨hS, hσ, hT, hZ⟩, hK⟩
 
 omit [IsProbabilityMeasure Q] in
 /-- The exercise-region bound in the delta computations: `σ√T − (−d₂) = d₁`. -/

@@ -44,7 +44,8 @@ Steps 1 and 2 together give `continuation ≥ max(S · e^{−r} · e^r − K · 
 = `max(S − K · e^{−r}, 0)`. Step 3 gives `max(S − K · e^{−r}, 0) ≥
 max(S − K, 0)`.
 
-The one-period dominance is the binomial-tree counterpart of `bsV_ge_forward_lower_bound` in
+The one-period dominance is the binomial-tree counterpart of `bsCallFormula_ge_forward_lower_bound`
+in
 `PriceBounds.lean` (the European call dominates the discounted forward payoff). In continuous
 time the library proves that dominance but not the American = European equality; here the tree
 version of the equality is proved, and its CRR limit is the Black–Scholes call

@@ -16,7 +16,7 @@ proved in `MathFin/` and closes it with that theorem, so the file shows what the
 like and which hypotheses they carry. It is a first read for a visitor; the worked uses of the
 library are in `MathFinExamples/Applications/`.
 
-1. **BS call delta** via the magic identity (`BlackScholes.PDE.hasDerivAt_bsV_S`).
+1. **BS call delta** via the magic identity (`BlackScholes.PDE.hasDerivAt_bsCallFormula_S`).
 2. **Markowitz min-variance** via completing-the-square
    (`Portfolio.Markowitz.portfolioVarTwo_eq_quad` + the lower bound).
 3. **Gaussian VaR subadditivity** from the joint-stdev triangle inequality
@@ -42,8 +42,8 @@ open MathFin
 leaving only `Φ(d₁)`. -/
 example {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (fun s ↦ bsV K r σ s τ) (Phi (bsd1 S K r σ τ)) S :=
-  hasDerivAt_bsV_S hK hσ hS hτ
+    HasDerivAt (fun s ↦ bsCallFormula K r σ s τ) (Phi (bsd1 S K r σ τ)) S :=
+  hasDerivAt_bsCallFormula_S hK hσ hS hτ
 
 /-! ### 2. Markowitz two-asset minimum variance via completing-the-square -/
 

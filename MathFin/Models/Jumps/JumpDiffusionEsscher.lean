@@ -45,7 +45,8 @@ law `ν` (`jumpDiffusionIncrementLaw`), whose Laplace exponent is `κ` (`jumpDif
 * `integral_call_tilted_eq_mertonCallPrice`: tilting keeps Merton's lognormal jumps lognormal
   (`mertonJump_tilted`), so in Merton's model the same integral is Merton's 1976 series with a
   shifted jump mean.
-* `integral_call_tilted_zero_eq_bsV`: with no jumps the log-return law is Gaussian, and its
+* `integral_call_tilted_zero_eq_bsCallFormula`: with no jumps the log-return law is Gaussian, and
+its
   Esscher transform is the Gaussian tilt that also gives the static Girsanov theorem
   (`gaussianReal_tilted_const_mul`, behind `gaussianReal_withDensity_exp`). The Esscher
   parameter is `θ = (r − b − σ²/2)/σ²` (`jumpDiffusionExponent_zero_esscher`), and the price is the
@@ -86,7 +87,7 @@ parameter is not proved.
 * `integral_call_tilted_eq_mertonCallPrice`: with Merton's log-jumps `N(log(1 + k) − δ²/2, δ²)`
   and `σ > 0`, at an Esscher parameter it is `mertonCallPrice` with jump mean
   `(1 + k) e^{θδ²} − 1` and expected jump count `Λ m(θ) τ` (`mertonJump_tilted`).
-* `jumpDiffusionExponent_zero_esscher`, `integral_call_tilted_zero_eq_bsV`: without jumps
+* `jumpDiffusionExponent_zero_esscher`, `integral_call_tilted_zero_eq_bsCallFormula`: without jumps
   `θ = (r − b − σ²/2)/σ²` solves the Esscher equation, and the call integrated against the tilted
   law is the Black–Scholes price.
 
@@ -361,7 +362,7 @@ theorem integral_call_tilted_eq_merton {S K r b σ : ℝ} (hS : 0 < S) (hK : 0 <
     {τ : ℝ≥0} (hτ : 0 < τ) :
     ∫ y, rexp (-r * τ) * max (S * rexp y - K) 0
         ∂((jumpDiffusionIncrementLaw b σ Λ ν τ).tilted (θ * ·))
-      = ∫ n, ∫ j, bsV K r σ (S * rexp (-((Λ * jumpMoment ν θ : ℝ≥0) * τ
+      = ∫ n, ∫ j, bsCallFormula K r σ (S * rexp (-((Λ * jumpMoment ν θ : ℝ≥0) * τ
           * (∫ x, rexp x ∂(ν.tilted (θ * ·)) - 1)) + ∑ i ∈ Finset.range n, j i)) τ
           ∂(Measure.infinitePi fun _ : ℕ ↦ ν.tilted (θ * ·))
           ∂(poissonMeasure (Λ * jumpMoment ν θ * τ)) := by
@@ -444,11 +445,12 @@ parameter `θ = (r − b − σ²/2)/σ²` (`jumpDiffusionExponent_zero_esscher`
 `N(bτ, σ²τ)` to the risk-neutral `N((r − σ²/2)τ, σ²τ)` (`jumpDiffusionIncrementLaw_zero_tilted`),
 and the discounted call integrated against it is the Black–Scholes price `C_BS(S, τ)`
 (`jumpDiffusionCallPrice_zero`), for `S, K, σ, τ > 0`. -/
-theorem integral_call_tilted_zero_eq_bsV {S K r b σ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
+theorem integral_call_tilted_zero_eq_bsCallFormula {S K r b σ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0
+  < σ)
     (ν : Measure ℝ) [IsProbabilityMeasure ν] {τ : ℝ≥0} (hτ : 0 < τ) :
     ∫ y, rexp (-r * τ) * max (S * rexp y - K) 0
         ∂((jumpDiffusionIncrementLaw b σ 0 ν τ).tilted ((r - b - σ ^ 2 / 2) / σ ^ 2 * ·))
-      = bsV K r σ S τ := by
+      = bsCallFormula K r σ S τ := by
   have hθ : b + (r - b - σ ^ 2 / 2) / σ ^ 2 * σ ^ 2 = r - σ ^ 2 / 2 := by
     rw [div_mul_cancel₀ _ (pow_ne_zero 2 hσ.ne')]
     ring

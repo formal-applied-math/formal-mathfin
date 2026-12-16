@@ -197,11 +197,9 @@ theorem value_europeanCall_physical_eq_bsCallPrice {S_0 K m r σ : ℝ} {T H : �
   let Q := constGirsanovMeasure hW hWmeas θ H
   let B := constBtheta (μ := μ) hWmeas θ H
   let Z := fun ω ↦ B T ω / Real.sqrt T
-  have hB := isFilteredPreBrownian_constBtheta hW hWmeas θ H
-  have hZ : Measurable Z :=
-    ((hB.stronglyAdapted T).mono ((natFiltration hWmeas).le T)).measurable.div_const _
+  have hB := isPreBrownianReal_constBtheta hW hWmeas θ H
   have hZlaw : HasLaw Z (gaussianReal 0 1) Q := by
-    simpa [Z] using scaled_isPreBrownian_eval_law B hB.toIsPreBrownianReal hT
+    simpa [Z] using scaled_isPreBrownian_eval_law B hB hT
   have hfix : (europeanCall K T).FixedDated := by simp [europeanCall, Contract.FixedDated]
   rw [value_physical_eq_riskNeutral hW hWmeas hσ H _ hfix (by simp [obsList_europeanCall, hTH]),
     Contract.value_congr_ae (Q := Q) (X := pathAssets S_0 r σ B) (Y := assets S_0 r σ T Z)
@@ -209,7 +207,7 @@ theorem value_europeanCall_physical_eq_bsCallPrice {S_0 K m r σ : ℝ} {T H : �
         rw [obsList_europeanCall, List.mem_singleton] at hp
         subst hp
         exact .of_forall fun ω ↦ pathAssets_eq_bsTerminal _ hT S_0 r σ ω)]
-  exact value_europeanCall_eq_bsCallPrice hZ hZlaw.map_eq K r σ S_0 T
+  exact value_europeanCall_eq_bsCallPrice hZlaw K r σ S_0 T
 
 include hW in
 /-- The European call on the physical asset has the Black–Scholes closed form under the
@@ -220,11 +218,12 @@ theorem value_europeanCall_physical {S_0 K m r σ : ℝ} {T H : ℝ≥0} (hTH : 
         (fun _ _ ↦ Real.exp (-r * T)) (pathAssets S_0 m σ W)
       = S_0 * Phi (bsd1 S_0 K r σ T) - K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T) := by
   rw [value_europeanCall_physical_eq_bsCallPrice hW hWmeas hTH hσ.ne' hT,
-    bsCallPrice_eq_formula hS₀ hK hσ hT, bsV, neg_mul]
+    bsCallPrice_eq_formula hS₀ hK hσ hT, bsCallFormula, neg_mul]
 
 include hW in
 /-- **The chooser on the physical asset** is worth the chooser price
-`bsV K r σ S₀ T + bsP (K e^{−r(T−t₁)}) r σ S₀ t₁` under the Girsanov measure `Q` of the market
+`bsCallFormula K r σ S₀ T + bsPutFormula (K e^{−r(T−t₁)}) r σ S₀ t₁` under the Girsanov measure `Q`
+of the market
 price of risk `θ = (m − r)/σ`, for dates `T`, `t₁` in the horizon `[0, H]`. -/
 theorem value_chooser_physical {S_0 K m r σ : ℝ} {T t₁ H : ℝ≥0} (hTH : T ≤ H) (ht₁H : t₁ ≤ H)
     (hT : 0 < (T : ℝ)) (ht₁ : 0 < (t₁ : ℝ)) (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) :
@@ -261,7 +260,7 @@ theorem value_geomAsianCall_physical {S_0 K m r σ : ℝ} {T H : ℝ≥0} {n : �
   have hfix : (geomAsianCall K T τ).FixedDated := by simp [geomAsianCall, Contract.FixedDated]
   rw [value_physical_eq_riskNeutral hW hWmeas hσ.ne' H _ hfix fun p hp ↦ by
     simp only [geomAsianCall, Contract.obsList, Payoff.obsList, obsList_obsProd,
-      List.append_nil, List.nil_append, List.map_ofFn, List.mem_ofFn] at hp
+      List.append_nil, List.map_ofFn, List.mem_ofFn] at hp
     obtain ⟨j, rfl⟩ := hp
     exact hτH j]
   exact value_geomAsianCall hB hn τ hτT hS₀ hK hσ hT hV

@@ -17,7 +17,8 @@ This file proves the half that needs no probability: a call price `O(K^{−p})` 
 variance (`eventually_impliedVol_sq_le`). The reason is the sharp exponent of the Black–Scholes call
 at total variance `β x`, `x = log(K/F) → ∞`:
 
-  `bsV ≥ S η v φ(x/(νv) − νv/2)`, `v² = βx`, `ν = 1 − η`  (`mul_gaussianPDFReal_le_bsV_sharp`),
+  `bsCallFormula ≥ S η v φ(x/(νv) − νv/2)`, `v² = βx`, `ν = 1 − η`
+  (`mul_gaussianPDFReal_le_bsCallFormula_sharp`),
 
 and `(x/(νv) − νv/2)² = x(1/b − 1 + b/4)` with `b = ν²β`. This is below `2p x` exactly when
 `b > ψ(p)` (`sq_two_sub_lt_of_leeSlope_lt`), so the Black–Scholes call along `β x` eventually
@@ -29,8 +30,9 @@ exceeds `exp(−p x)`.
 
 ## Main results
 
-* `mul_gaussianPDFReal_le_bsV_sharp`: for `v² ≤ 2k`, `S η v φ(k/((1−η)v) − (1−η)v/2) ≤ bsV`, the
-  sharp form of `mul_gaussianPDFReal_le_bsV` (which has `+ v/2`).
+* `mul_gaussianPDFReal_le_bsCallFormula_sharp`: for `v² ≤ 2k`, `S η v φ(k/((1−η)v) − (1−η)v/2) ≤
+bsCallFormula`, the
+  sharp form of `mul_gaussianPDFReal_le_bsCallFormula` (which has `+ v/2`).
 * `leeSlope_pos`, `leeSlope_lt_two`, `sq_two_sub_lt_of_leeSlope_lt`: the algebra of `ψ`.
 * `eventually_impliedVol_sq_le`: if `C K ≤ A K^{−p}` eventually, `p > 0`, and `I` is the implied
   volatility, then for every `β > ψ(p)`, `I(K)² T ≤ β log(K/S) − rTβ` eventually.
@@ -80,14 +82,15 @@ theorem sq_two_sub_lt_of_leeSlope_lt {p b : ℝ} (hp : 0 < p) (h1 : leeSlope p <
 
 /-- **The sharp lower bound of the Black–Scholes call at a large strike.** With
 `k = log(K/S) − rT`, `v = σ√T` and `v² ≤ 2k`, for every `0 < η < 1`,
-`S η v φ(k/((1−η)v) − (1−η)v/2) ≤ bsV`: the vega on `[(1−η)σ, σ]` is at least
+`S η v φ(k/((1−η)v) − (1−η)v/2) ≤ bsCallFormula`: the vega on `[(1−η)σ, σ]` is at least
 `S φ(k/((1−η)v) − (1−η)v/2) √T`, because `|d₁| = k/v' − v'/2` decreases in `v'`. -/
-theorem mul_gaussianPDFReal_le_bsV_sharp {K r σ S T η : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
+theorem mul_gaussianPDFReal_le_bsCallFormula_sharp {K r σ S T η : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ :
+  0 < σ)
     (hT : 0 < T) (hv : (σ * √T) ^ 2 ≤ 2 * (Real.log (K / S) - r * T)) (hη : 0 < η)
     (hη1 : η < 1) :
     S * (η * (σ * √T)) *
         gaussianPDFReal 0 1 ((Real.log (K / S) - r * T) / ((1 - η) * (σ * √T)) -
-          (1 - η) * (σ * √T) / 2) ≤ bsV K r σ S T := by
+          (1 - η) * (σ * √T) / 2) ≤ bsCallFormula K r σ S T := by
   set k := Real.log (K / S) - r * T with hk_def
   set D := k / ((1 - η) * (σ * √T)) - (1 - η) * (σ * √T) / 2 with hD
   have hs : 0 < √T := Real.sqrt_pos.2 hT
@@ -96,10 +99,10 @@ theorem mul_gaussianPDFReal_le_bsV_sharp {K r σ S T η : ℝ} (hS : 0 < S) (hK 
   have ha : 0 < (1 - η) * σ := mul_pos (by linarith) hσ
   have hab : (1 - η) * σ ≤ σ := by nlinarith
   have hderiv (s : ℝ) (hs' : s ∈ interior (Icc ((1 - η) * σ) σ)) :
-      S * gaussianPDFReal 0 1 D * √T ≤ deriv (fun s ↦ bsV K r s S T) s := by
+      S * gaussianPDFReal 0 1 D * √T ≤ deriv (fun s ↦ bsCallFormula K r s S T) s := by
     rw [interior_Icc] at hs'
     have hs0 : 0 < s := ha.trans hs'.1
-    rw [(hasDerivAt_bsV_sigma (r := r) hK hS hs0 hT).deriv, bsVega]
+    rw [(hasDerivAt_bsCallFormula_sigma (r := r) hK hS hs0 hT).deriv, bsVega]
     have hm : 0 < s * √T := mul_pos hs0 hs
     have hm1 : (1 - η) * (σ * √T) ≤ s * √T := by nlinarith [hs'.1]
     have hm2 : s * √T ≤ σ * √T := by nlinarith [hs'.2]
@@ -119,20 +122,21 @@ theorem mul_gaussianPDFReal_le_bsV_sharp {K r σ S T η : ℝ} (hS : 0 < S) (hK 
         abs_of_nonneg (hnn.trans hlow), abs_of_nonneg (hnn.trans (hlow.trans hup))]
       exact hup
     gcongr
-  have hcont : ContinuousOn (fun s ↦ bsV K r s S T) (Icc ((1 - η) * σ) σ) :=
-    (bsV_continuousOn_sigma (r := r) hK hT hS).mono fun s hs' ↦ ha.trans_le hs'.1
-  have hdiff : DifferentiableOn ℝ (fun s ↦ bsV K r s S T) (interior (Icc ((1 - η) * σ) σ)) := by
+  have hcont : ContinuousOn (fun s ↦ bsCallFormula K r s S T) (Icc ((1 - η) * σ) σ) :=
+    (bsCallFormula_continuousOn_sigma (r := r) hK hT hS).mono fun s hs' ↦ ha.trans_le hs'.1
+  have hdiff : DifferentiableOn ℝ (fun s ↦ bsCallFormula K r s S T) (interior (Icc ((1 - η) * σ) σ))
+    := by
     intro s hs'
     rw [interior_Icc] at hs'
-    exact (hasDerivAt_bsV_sigma (r := r) hK hS (ha.trans hs'.1)
+    exact (hasDerivAt_bsCallFormula_sigma (r := r) hK hS (ha.trans hs'.1)
       hT).differentiableAt.differentiableWithinAt
   have hmvt := (convex_Icc ((1 - η) * σ) σ).mul_sub_le_image_sub_of_le_deriv hcont hdiff hderiv
     ((1 - η) * σ) (left_mem_Icc.2 hab) σ (right_mem_Icc.2 hab) hab
-  have h0 : 0 ≤ bsV K r ((1 - η) * σ) S T := bsV_nonneg_of_pos hS hK ha hT
+  have h0 : 0 ≤ bsCallFormula K r ((1 - η) * σ) S T := bsCallFormula_nonneg_of_pos hS hK ha hT
   calc S * (η * (σ * √T)) * gaussianPDFReal 0 1 D
       = S * gaussianPDFReal 0 1 D * √T * (σ - (1 - η) * σ) := by ring
-    _ ≤ bsV K r σ S T - bsV K r ((1 - η) * σ) S T := hmvt
-    _ ≤ bsV K r σ S T := by linarith
+    _ ≤ bsCallFormula K r σ S T - bsCallFormula K r ((1 - η) * σ) S T := hmvt
+    _ ≤ bsCallFormula K r σ S T := by linarith
 
 /-- The square of the Gaussian argument at the sharp bound: for `m² = b x`,
 `(x/m − m/2)² = x(1/b − 1 + b/4)`. -/
@@ -146,12 +150,12 @@ theorem sq_div_sub_eq {x m b : ℝ} (hb : 0 < b) (hm : 0 < m) (hm2 : m ^ 2 = b *
 
 /-- **The Black–Scholes call along the curve `σ = √(βx/T)` decays like `exp(−q x)`** with `q < p`
 whenever `ψ(p) < β < 2`: there are `q < p` and `c > 0` such that for every `K > 0` with
-`x = log(K/S) − rT ≥ 1`, `c · exp(−q x) ≤ bsV K r √(βx/T) S T`. -/
-theorem exists_exp_le_bsV_curve {S r T p β : ℝ} (hS : 0 < S) (hT : 0 < T) (hp : 0 < p)
+`x = log(K/S) − rT ≥ 1`, `c · exp(−q x) ≤ bsCallFormula K r √(βx/T) S T`. -/
+theorem exists_exp_le_bsCallFormula_curve {S r T p β : ℝ} (hS : 0 < S) (hT : 0 < T) (hp : 0 < p)
     (hβ : leeSlope p < β) (hβ2 : β < 2) :
     ∃ q c : ℝ, 0 < c ∧ q < p ∧ ∀ K : ℝ, 0 < K → 1 ≤ Real.log (K / S) - r * T →
       c * Real.exp (-q * (Real.log (K / S) - r * T)) ≤
-        bsV K r (√(β * (Real.log (K / S) - r * T) / T)) S T := by
+        bsCallFormula K r (√(β * (Real.log (K / S) - r * T) / T)) S T := by
   have hψ0 := leeSlope_pos hp
   have hβ0 : 0 < β := hψ0.trans hβ
   set b := (leeSlope p + β) / 2 with hb
@@ -182,8 +186,8 @@ theorem exists_exp_le_bsV_curve {S r T p β : ℝ} (hS : 0 < S) (hT : 0 < T) (hp
   have hn0 : 0 < σβ * √T := mul_pos hσβ0 (Real.sqrt_pos.2 hT)
   have hv : (σβ * √T) ^ 2 ≤ 2 * x := by rw [hn2]; nlinarith
   have hlow : S * ((1 - ν) * (σβ * √T)) * gaussianPDFReal 0 1
-      (x / (ν * (σβ * √T)) - ν * (σβ * √T) / 2) ≤ bsV K r σβ S T := by
-    have := mul_gaussianPDFReal_le_bsV_sharp (r := r) hS hK0 hσβ0 hT hv hη0 hη1
+      (x / (ν * (σβ * √T)) - ν * (σβ * √T) / 2) ≤ bsCallFormula K r σβ S T := by
+    have := mul_gaussianPDFReal_le_bsCallFormula_sharp (r := r) hS hK0 hσβ0 hT hv hη0 hη1
     rw [show 1 - (1 - ν) = ν by ring] at this
     exact this
   have hm2 : (ν * (σβ * √T)) ^ 2 = b * x := by
@@ -203,14 +207,14 @@ theorem exists_exp_le_bsV_curve {S r T p β : ℝ} (hS : 0 < S) (hT : 0 < T) (hp
         refine mul_le_mul_of_nonneg_right ?_ (by positivity)
         rw [← mul_assoc]
         exact mul_le_mul_of_nonneg_left hsqrt (by positivity)
-    _ ≤ bsV K r σβ S T := hlow
+    _ ≤ bsCallFormula K r σβ S T := hlow
 
 /-- **A call price `O(K^{−p})` caps the implied variance (Lee's upper bound).** If the call price
 `C K ≤ A · exp(−p log K)` eventually, `p > 0`, and `I K` is the implied volatility, then for every
 `β > ψ(p)` eventually `I(K)² T ≤ β (log(K/S) − rT)`: the Black–Scholes call at total variance
 `β x`, `x = log(K/S) − rT`, is eventually above `exp(−p log K)`. -/
 theorem eventually_impliedVol_sq_le {S r T p : ℝ} (hS : 0 < S) (hT : 0 < T) (hp : 0 < p)
-    {C I : ℝ → ℝ} {A : ℝ} (hI : ∀ᶠ K in atTop, 0 < I K ∧ bsV K r (I K) S T = C K)
+    {C I : ℝ → ℝ} {A : ℝ} (hI : ∀ᶠ K in atTop, 0 < I K ∧ bsCallFormula K r (I K) S T = C K)
     (hC : ∀ᶠ K in atTop, C K ≤ A * Real.exp (-p * Real.log K)) {β : ℝ}
     (hβ : leeSlope p < β) :
     ∀ᶠ K in atTop, I K ^ 2 * T ≤ β * (Real.log (K / S) - r * T) := by
@@ -226,7 +230,7 @@ theorem eventually_impliedVol_sq_le {S r T p : ℝ} (hS : 0 < S) (hT : 0 < T) (h
     filter_upwards [h, hx.eventually_ge_atTop 0] with K hK hx0
     exact hK.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) hx0)
   intro β hβ hβ2
-  obtain ⟨q, c, hc, hq, hcurve⟩ := exists_exp_le_bsV_curve (r := r) hS hT hp hβ hβ2
+  obtain ⟨q, c, hc, hq, hcurve⟩ := exists_exp_le_bsCallFormula_curve (r := r) hS hT hp hβ hβ2
   have hdecay : Tendsto (fun K ↦ A * Real.exp (-p * (Real.log S + r * T)) *
       Real.exp (-(p - q) * (Real.log (K / S) - r * T))) atTop (𝓝 0) := by
     have := (Real.tendsto_exp_atBot.comp
@@ -242,7 +246,7 @@ theorem eventually_impliedVol_sq_le {S r T p : ℝ} (hS : 0 < S) (hT : 0 < T) (h
     have : 0 < x := by linarith
     have hβ0 := (leeSlope_pos hp).trans hβ
     positivity)
-  have hstrict : C K < bsV K r (√(β * x / T)) S T := by
+  have hstrict : C K < bsCallFormula K r (√(β * x / T)) S T := by
     calc C K ≤ A * Real.exp (-p * Real.log K) := hCK
       _ = A * Real.exp (-p * (Real.log S + r * T)) * Real.exp (-(p - q) * x) *
             Real.exp (-q * x) := by
@@ -251,9 +255,9 @@ theorem eventually_impliedVol_sq_le {S r T p : ℝ} (hS : 0 < S) (hT : 0 < T) (h
           rw [hlogK, this, Real.exp_add, Real.exp_add]
           ring
       _ < c * Real.exp (-q * x) := mul_lt_mul_of_pos_right hdec (Real.exp_pos _)
-      _ ≤ bsV K r (√(β * x / T)) S T := hcurve K hK0 hx1
+      _ ≤ bsCallFormula K r (√(β * x / T)) S T := hcurve K hK0 hx1
   have hIlt : I K < √(β * x / T) :=
-    ((strictMonoOn_bsV_sigma (r := r) hK0 hT hS).lt_iff_lt (mem_Ioi.2 hIK.1)
+    ((strictMonoOn_bsCallFormula_sigma (r := r) hK0 hT hS).lt_iff_lt (mem_Ioi.2 hIK.1)
       (mem_Ioi.2 hσ0)).1 (hIK.2.symm ▸ hstrict)
   have hx0 : 0 < x := by linarith
   have hβ0 := (leeSlope_pos hp).trans hβ

@@ -20,9 +20,10 @@ log-jumps `N(log(1 + k) − δ²/2, δ²)`, whose multipliers `e^{Jᵢ}` have me
 formula for a general jump law
 (`JumpDiffusionHyp.call_poisson_mixture`) averages the Black–Scholes price over the sum of `n`
 log-jumps, which is `N(n(log(1 + k) − δ²/2), nδ²)`. Gaussian smoothing
-(`integral_bsV_mul_exp_gaussianReal_of_sq`) turns each average into the `n`-th term of the
+(`integral_bsCallFormula_mul_exp_gaussianReal_of_sq`) turns each average into the `n`-th term of the
 series. The put is the same chain with the Black–Scholes put
-(`JumpDiffusionHyp.put_poisson_mixture`, `integral_bsP_mul_exp_gaussianReal_of_sq`), so Merton's
+(`JumpDiffusionHyp.put_poisson_mixture`, `integral_bsPutFormula_mul_exp_gaussianReal_of_sq`), so
+Merton's
 put–call parity is a corollary of the two formulas and not their input.
 
 The same computation prices the call in the price process. At the compensated drift the call
@@ -36,7 +37,7 @@ date before maturity is Merton's 1976 formula at the current price and the remai
   the call is `mertonCallPrice`.
 * `JumpDiffusionHyp.put_eq_mertonPutPrice`: the put is `mertonPutPrice`, from the put mixing
   formula (`JumpDiffusionHyp.put_poisson_mixture`) and Gaussian smoothing of the Black–Scholes put
-  (`integral_bsP_mul_exp_gaussianReal_of_sq`), the put's own chain and not put–call parity.
+  (`integral_bsPutFormula_mul_exp_gaussianReal_of_sq`), the put's own chain and not put–call parity.
 * `merton_put_call_parity`: `C − P = S₀ − Ke^{−rT}` for the two series, derived from the two
   formulas above and the parity of discounted payoffs on the canonical model.
 * `JumpDiffusionHyp.discounted_terminal_merton`: with the compensator `kΛ` the discounted
@@ -116,7 +117,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} {Λ : ℝ≥0}
 `Jᵢ ∼ N(log(1 + k) − δ²/2, δ²)` and the compensator `κ = kΛ`, the call is Merton's series
 `mertonCallPrice`. With `n` jumps the jump part is `N(n(log(1 + k) − δ²/2), nδ²)`, and Gaussian
 smoothing of the Black–Scholes price gives the `n`-th term
-(`integral_bsV_mul_exp_gaussianReal_of_sq`). -/
+(`integral_bsCallFormula_mul_exp_gaussianReal_of_sq`). -/
 theorem call_eq_mertonCallPrice (h : JumpDiffusionHyp Q Λ Z N J) {k δ : ℝ} (hk : -1 < k)
     (hJ : HasLaw (J 0) (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) Q)
     {S_0 K r σ T : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
@@ -136,21 +137,22 @@ theorem call_eq_mertonCallPrice (h : JumpDiffusionHyp Q Λ Z N J) {k δ : ℝ} (
   have hvar : mertonVol σ δ T n ^ 2 * T = σ ^ 2 * T + ((n * (δ ^ 2).toNNReal : ℝ≥0) : ℝ) := by
     rw [mertonVol_sq_mul σ δ hT n, NNReal.coe_mul, NNReal.coe_natCast,
       Real.coe_toNNReal _ (sq_nonneg δ)]
-  have hbs : Measurable fun x ↦ bsV K r σ (S_0 * rexp (-(k * Λ)) * rexp x) T :=
-    (measurable_bsV_spot K r σ T).comp (by fun_prop)
-  calc ∫ ω, bsV K r σ (S_0 * rexp (-(k * Λ) + ∑ i ∈ Finset.range n, J i ω)) T ∂Q
-      = ∫ ω, bsV K r σ (S_0 * rexp (-(k * Λ)) * rexp (∑ i ∈ Finset.range n, J i ω)) T ∂Q := by
+  have hbs : Measurable fun x ↦ bsCallFormula K r σ (S_0 * rexp (-(k * Λ)) * rexp x) T :=
+    (measurable_bsCallFormula_spot K r σ T).comp (by fun_prop)
+  calc ∫ ω, bsCallFormula K r σ (S_0 * rexp (-(k * Λ) + ∑ i ∈ Finset.range n, J i ω)) T ∂Q
+      = ∫ ω, bsCallFormula K r σ (S_0 * rexp (-(k * Λ)) * rexp (∑ i ∈ Finset.range n, J i ω)) T ∂Q
+        := by
         simp only [Real.exp_add, mul_assoc]
-    _ = ∫ x, bsV K r σ (S_0 * rexp (-(k * Λ)) * rexp x) T
+    _ = ∫ x, bsCallFormula K r σ (S_0 * rexp (-(k * Λ)) * rexp x) T
           ∂(gaussianReal (n * (Real.log (1 + k) - δ ^ 2 / 2)) (n * (δ ^ 2).toNNReal)) :=
         hsum.integral_comp hbs.aestronglyMeasurable
-    _ = bsV K r (mertonVol σ δ T n) (S_0 * rexp (-(k * Λ))
+    _ = bsCallFormula K r (mertonVol σ δ T n) (S_0 * rexp (-(k * Λ))
           * rexp (n * (Real.log (1 + k) - δ ^ 2 / 2) + ((n * (δ ^ 2).toNNReal : ℝ≥0) : ℝ) / 2))
           T :=
-        integral_bsV_mul_exp_gaussianReal_of_sq (mul_pos hS_0 (Real.exp_pos _)) hK hσ
+        integral_bsCallFormula_mul_exp_gaussianReal_of_sq (mul_pos hS_0 (Real.exp_pos _)) hK hσ
           (mertonVol_pos hσ hT n) hT _ hvar
     _ = mertonCallTerm S_0 K r σ T k δ Λ n := by
-        rw [mertonCallTerm_eq_bsV, mertonSpot, NNReal.coe_mul, NNReal.coe_natCast,
+        rw [mertonCallTerm_eq_bsCallFormula, mertonSpot, NNReal.coe_mul, NNReal.coe_natCast,
           Real.coe_toNNReal _ (sq_nonneg δ),
           show (n : ℝ) * (Real.log (1 + k) - δ ^ 2 / 2) + n * δ ^ 2 / 2 = n * Real.log (1 + k)
             by ring,
@@ -174,10 +176,10 @@ theorem discounted_terminal_merton (h : JumpDiffusionHyp Q Λ Z N J) {k δ : ℝ
 
 /-- The `n`-jump conditional put value is the Black–Scholes put price function at the
 jump-adjusted spot and volatility. -/
-lemma mertonPutTerm_eq_bsP (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) (n : ℕ) :
+lemma mertonPutTerm_eq_bsPutFormula (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) (n : ℕ) :
     mertonPutTerm S_0 K r σ T k δ Λ n
-      = bsP K r (mertonVol σ δ T n) (mertonSpot S_0 k Λ n) T := by
-  unfold mertonPutTerm bsP
+      = bsPutFormula K r (mertonVol σ δ T n) (mertonSpot S_0 k Λ n) T := by
+  unfold mertonPutTerm bsPutFormula
   simp only [neg_mul]
 
 /-- **Merton's put formula from the general jump-diffusion.** With log-jumps
@@ -185,7 +187,8 @@ lemma mertonPutTerm_eq_bsP (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) (n : ℕ) :
 `mertonPutPrice`. The same chain as for the call (`call_eq_mertonCallPrice`) with the
 Black–Scholes put: the put mixing formula (`put_poisson_mixture`) averages `P_BS` over the sum of
 `n` log-jumps, which is `N(n(log(1 + k) − δ²/2), nδ²)`, and Gaussian smoothing of the put
-(`integral_bsP_mul_exp_gaussianReal_of_sq`) gives the `n`-th term. Put–call parity is not used. -/
+(`integral_bsPutFormula_mul_exp_gaussianReal_of_sq`) gives the `n`-th term. Put–call parity is not
+used. -/
 theorem put_eq_mertonPutPrice (h : JumpDiffusionHyp Q Λ Z N J) {k δ : ℝ} (hk : -1 < k)
     (hJ : HasLaw (J 0) (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) Q)
     {S_0 K r σ T : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
@@ -205,21 +208,22 @@ theorem put_eq_mertonPutPrice (h : JumpDiffusionHyp Q Λ Z N J) {k δ : ℝ} (hk
   have hvar : mertonVol σ δ T n ^ 2 * T = σ ^ 2 * T + ((n * (δ ^ 2).toNNReal : ℝ≥0) : ℝ) := by
     rw [mertonVol_sq_mul σ δ hT n, NNReal.coe_mul, NNReal.coe_natCast,
       Real.coe_toNNReal _ (sq_nonneg δ)]
-  have hbs : Measurable fun x ↦ bsP K r σ (S_0 * rexp (-(k * Λ)) * rexp x) T :=
-    (measurable_bsP_spot K r σ T).comp (by fun_prop)
-  calc ∫ ω, bsP K r σ (S_0 * rexp (-(k * Λ) + ∑ i ∈ Finset.range n, J i ω)) T ∂Q
-      = ∫ ω, bsP K r σ (S_0 * rexp (-(k * Λ)) * rexp (∑ i ∈ Finset.range n, J i ω)) T ∂Q := by
+  have hbs : Measurable fun x ↦ bsPutFormula K r σ (S_0 * rexp (-(k * Λ)) * rexp x) T :=
+    (measurable_bsPutFormula_spot K r σ T).comp (by fun_prop)
+  calc ∫ ω, bsPutFormula K r σ (S_0 * rexp (-(k * Λ) + ∑ i ∈ Finset.range n, J i ω)) T ∂Q
+      = ∫ ω, bsPutFormula K r σ (S_0 * rexp (-(k * Λ)) * rexp (∑ i ∈ Finset.range n, J i ω)) T ∂Q :=
+        by
         simp only [Real.exp_add, mul_assoc]
-    _ = ∫ x, bsP K r σ (S_0 * rexp (-(k * Λ)) * rexp x) T
+    _ = ∫ x, bsPutFormula K r σ (S_0 * rexp (-(k * Λ)) * rexp x) T
           ∂(gaussianReal (n * (Real.log (1 + k) - δ ^ 2 / 2)) (n * (δ ^ 2).toNNReal)) :=
         hsum.integral_comp hbs.aestronglyMeasurable
-    _ = bsP K r (mertonVol σ δ T n) (S_0 * rexp (-(k * Λ))
+    _ = bsPutFormula K r (mertonVol σ δ T n) (S_0 * rexp (-(k * Λ))
           * rexp (n * (Real.log (1 + k) - δ ^ 2 / 2) + ((n * (δ ^ 2).toNNReal : ℝ≥0) : ℝ) / 2))
           T :=
-        integral_bsP_mul_exp_gaussianReal_of_sq (mul_pos hS_0 (Real.exp_pos _)) hK hσ
+        integral_bsPutFormula_mul_exp_gaussianReal_of_sq (mul_pos hS_0 (Real.exp_pos _)) hK hσ
           (mertonVol_pos hσ hT n) hT _ hvar
     _ = mertonPutTerm S_0 K r σ T k δ Λ n := by
-        rw [mertonPutTerm_eq_bsP, mertonSpot, NNReal.coe_mul, NNReal.coe_natCast,
+        rw [mertonPutTerm_eq_bsPutFormula, mertonSpot, NNReal.coe_mul, NNReal.coe_natCast,
           Real.coe_toNNReal _ (sq_nonneg δ),
           show (n : ℝ) * (Real.log (1 + k) - δ ^ 2 / 2) + n * δ ^ 2 / 2 = n * Real.log (1 + k)
             by ring,

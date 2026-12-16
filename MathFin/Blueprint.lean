@@ -76,6 +76,7 @@ import MathFin.Pricing.FTAP.DalangMortonWillinger
 import MathFin.Models.BlackScholes.BlackScholesPhysical
 import MathFin.Models.BlackScholes.PricingMeasureUnique
 import MathFin.Models.BlackScholes.ArbitrageFreePrice
+import MathFin.Models.BlackScholes.PriceGreeks
 import MathFin.Models.BlackScholes.RunningMinimumDrift
 import MathFin.Probability.Brownian.Ito.ItoProductRule
 import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
@@ -1676,22 +1677,28 @@ attribute [blueprint "thm:forward-start-call"
   (statement := /-- In the Black–Scholes market of a pre-Brownian motion $W$ with $S_0, \alpha,
   \sigma > 0$ and a reset date $0 < t_1 < T$, the call whose strike is set at $t_1$ as the
   multiple $\alpha$ of the then-observed price, paying $(S_T - \alpha S_{t_1})^+$ at $T$, is
-  worth $S_0 \cdot bsV(\alpha, r, \sigma, 1, T - t_1)$ under the Girsanov pricing measure of the
+  worth $S_0 \cdot bsCallFormula(\alpha, r, \sigma, 1, T - t_1)$ under the Girsanov pricing measure of the
   market price of risk $\theta = (m - r)/\sigma$, whatever the physical drift $m$, at any
   horizon $H \ge T$: Rubinstein's
   factorization, at zero dividend yield. The ratio $S_T/S_{t_1}$ is a function of the Brownian
   increment $B_T - B_{t_1}$, independent of $\mathcal{F}_{t_1}$, so the expectation of the product
   splits
   (`condExp_mul_of_indep`); the frozen leg contributes the martingale mean and the ratio leg is
-  the call price on a unit spot (`bsV`, via `integral_bsCall_payoff_eq_bsV`). -/)]
+  the call price on a unit spot (`bsCallFormula`, via `integral_bsCall_payoff_eq_bsCallFormula`). -/)]
   MathFin.Contracts.BlackScholes.price_forwardStartCall_constGirsanovMeasure
 
 attribute [blueprint "thm:bs-delta"
-  (title := "Black–Scholes Greeks")
-  (statement := /-- $\partial V/\partial S = \Phi(d_1)$ — delta, the hedge ratio;
-  representative of the five Greeks ($\delta, \gamma, \text{vega}, \theta, \rho$), each a real
-  `HasDerivAt` derivation through `bs_identity`. -/)]
-  MathFin.hasDerivAt_bsV_S
+  (title := "Spot derivative of the Black–Scholes call formula")
+  (statement := /-- For positive spot, strike, volatility and maturity, the spot derivative
+  of the closed form is $\Phi(d_1)$. The derivative of the canonical call price follows
+  from this formula on a neighbourhood of the positive spot. -/)]
+  MathFin.hasDerivAt_bsCallFormula_S
+
+attribute [blueprint "thm:bs-canonical-delta"
+  (title := "Spot derivative of the canonical Black–Scholes call price")
+  (statement := /-- For positive spot, strike, volatility and maturity, the spot derivative
+  of the canonical European call price is $\Phi(d_1)$. -/)]
+  MathFin.hasDerivAt_bsCallPrice_S
 
 attribute [blueprint "thm:implied-vol-existence"
   (title := "Implied volatility for every arbitrage-free price")
@@ -1700,10 +1707,10 @@ attribute [blueprint "thm:implied-vol-existence"
   $V(K, r, \sigma, S, T) = C$ (`exists_impliedVol_of_lt`, packaged as the function
   `impliedVol` with its defining equation `impliedVol_defining_eq`). What removes the
   reference-volatility hypothesis of the earlier existence result is the
-  $\sigma \to 0^+$ limit $V \to (S - Ke^{-rT})^+$ (`tendsto_bsV_sigma_zero`). Companion
+  $\sigma \to 0^+$ limit $V \to (S - Ke^{-rT})^+$ (`tendsto_bsCallFormula_sigma_zero`). Companion
   result, a separate theorem not part of the tagged statement: at an interior threshold of
   the price against $C$ the bisection estimates converge to that threshold, which prices the
-  option (`bsV_bisect_threshold_root`). The bracketed iteration with a Newton proposal is the
+  option (`bsCallFormula_bisect_threshold_root`). The bracketed iteration with a Newton proposal is the
   separate node `thm:implied-vol-newton`. -/)]
   MathFin.exists_impliedVol_of_lt
 
@@ -1716,7 +1723,7 @@ attribute [blueprint "thm:implied-vol-newton"
   step keeps every bracket inside $[\sigma_{lo}, \sigma_{hi}]$ and around the unique positive
   volatility pricing to $C$, at least halves the bracket at every step, and has iterates
   converging to that volatility, within $(\sigma_{hi} - \sigma_{lo})/2^n$ after $n$ steps. This
-  holds for any proposal (`bsV_safeguarded_tendsto_root`, which also gives the per-step halving);
+  holds for any proposal (`bsCallFormula_safeguarded_tendsto_root`, which also gives the per-step halving);
   the tagged statement is the case where the proposal is the Newton step of $V - C$ from the
   bracket midpoint with the vega as derivative, and it gives the width bound, the iterates'
   convergence and the limit `impliedVol`. The guarantee is that of bisection: the local
@@ -1727,9 +1734,9 @@ attribute [blueprint "thm:bs-pde"
   (title := "The Black–Scholes formula solves the Black–Scholes equation")
   (statement := /-- The closed-form price satisfies $\theta + rS\delta +
   \tfrac12\sigma^2S^2\gamma - rV = 0$, verified through the Greeks and `bs_identity`. It is a
-  statement about the closed form `bsV`, not about the price of a contract under a model. The
+  statement about the closed form `bsCallFormula`, not about the price of a contract under a model. The
   same equation is derived independently of Itô from the heat-kernel representation
-  (`bsV_satisfies_bs_pde_via_feynmanKac`), and the discounted price read along the Brownian
+  (`bsCallFormula_satisfies_bs_pde_via_feynmanKac`), and the discounted price read along the Brownian
   state solves the backward heat equation (`discountedCallBrownian_heat_equation`); that
   $f(t,B_t)$ is then a local martingale is not proved. -/)]
   MathFin.bs_pde_holds
@@ -1774,10 +1781,11 @@ attribute [blueprint "thm:black-scholes-market"
   and for $\sigma \ne 0$ the Girsanov measure of the constant market price of risk
   $\theta = (m-r)/\sigma$ at a horizon $H$ is a pricing measure of it at every horizon $T \le
   H$: mutually absolutely continuous with the physical measure on the information up to $T$,
-  with the deflated asset a martingale. Under it the
-  European call is worth $S_0\Phi(d_1) - Ke^{-rT}\Phi(d_2)$ whatever the physical drift
-  (`price_europeanCall_constGirsanovMeasure`). `thm:bs-pricing-measure-l2` gives uniqueness
-  on the information up to $T$ among pricing measures with a square-integrable density. -/)]
+  with the deflated asset a martingale. At positive maturity the European call has the canonical
+  value (`price_europeanCall_eq_bsCallPrice`), which evaluates to the closed form at positive
+  spot, strike and volatility. For continuous paths and positive spot and volatility,
+  `thm:bs-pricing-measure-l2` gives uniqueness on the information up to $T$ among pricing measures
+  with a square-integrable density relative to the Girsanov measure. -/)]
   MathFin.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure
 
 attribute [blueprint "thm:bs-pricing-measure-l2"
@@ -1804,11 +1812,11 @@ attribute [blueprint "thm:bs-arbitrage-free-price"
 
 attribute [blueprint "thm:bs-delta-hedge"
   (title := "Black–Scholes delta hedging")
-  (statement := /-- With $C(t,S) = $ `bsV` the call price and $S_t$ geometric Brownian motion,
+  (statement := /-- With $C(t,S) = $ `bsCallFormula` the call price and $S_t$ geometric Brownian motion,
   for every $T' < T$, almost surely and for all $t \le T'$ at once, $e^{-rt}C(t,S_t) =
   C(0,S_0) + \int_0^t \Phi(d_1)\,\sigma e^{-rs}S_s\,dB_s$: the discounted value is the initial
   price plus the gains of holding $\Delta = \Phi(d_1)$ shares. The price tends to the payoff
-  as $t \to T^-$ (`tendsto_bsV_gbm_payoff`); the identity itself is stated on $[0,T']$, and
+  as $t \to T^-$ (`tendsto_bsCallFormula_gbm_payoff`); the identity itself is stated on $[0,T']$, and
   the hedge is not packaged as a trading-strategy structure. Along the path the hedge
   satisfies the self-financing equation $V_t = V_0 + \int_0^t \Delta\,dS + \int_0^t r\psi\,ds$
   with $\psi_t = V_t - \Delta_tS_t$ in the bank (`europeanCall_selfFinancing`), as an integral
@@ -2407,8 +2415,8 @@ attribute [blueprint "thm:jump-diffusion-mixing"
   Gaussian driver and of the i.i.d. jump sizes, the discounted expected call payoff is the
   Black–Scholes price averaged over the jump part $-\kappa + \sum_{i<N} J_i$. Consequently the
   Merton call price dominates the Black–Scholes price at the diffusion volatility, for every
-  intensity, mean jump size $k > -1$ and jump volatility (`bsV_le_mertonCallPrice`). -/)]
-  MathFin.JumpDiffusionHyp.call_eq_integral_bsV
+  intensity, mean jump size $k > -1$ and jump volatility (`bsCallFormula_le_mertonCallPrice`). -/)]
+  MathFin.JumpDiffusionHyp.call_eq_integral_bsCallFormula
 
 attribute [blueprint "thm:jump-diffusion-incompleteness"
   (title := "Incompleteness of jump-diffusion markets")

@@ -63,7 +63,8 @@ The Black–Scholes market has no arbitrage on any grid of dates inside the Girs
   `e^{−rt}` on the physical asset.
 * `MathFin.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure`: under that pricing
   measure the European call is worth `S₀ Φ(d₁) − K e^{−rT} Φ(d₂)`.
-* `MathFin.Contracts.BlackScholes.price_europeanCall_eq_bsV`: the same price, as `bsV`, the
+* `MathFin.Contracts.BlackScholes.price_europeanCall_eq_bsCallFormula`: the same price, as
+`bsCallFormula`, the
   function whose derivatives are the Greeks.
 * `MathFin.Contracts.BlackScholes.price_europeanPut_constGirsanovMeasure`: under the same
   pricing measure the European put is worth `K e^{−rT} Φ(−d₂) − S₀ Φ(−d₁)`.
@@ -201,15 +202,14 @@ theorem price_europeanCall_constGirsanovMeasure {K : ℝ} {T H : ℝ≥0} (hTH :
         (europeanCall K T)
       = S_0 * Phi (bsd1 S_0 K r σ T) - K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T) := by
   rw [price_europeanCall_eq_bsCallPrice hW hWmeas hTH hσ.ne' hT,
-    bsCallPrice_eq_formula hS₀ hK hσ hT, bsV, neg_mul]
+    bsCallPrice_eq_formula hS₀ hK hσ hT, bsCallFormula, neg_mul]
 
-/-- **The market's call price is `bsV`**: under the Girsanov pricing measure of `θ = (m − r)/σ`
-the European call is worth `bsV K r σ S₀ T`, the Black–Scholes price of `PDE.lean` whose
-derivatives are the Greeks. -/
-theorem price_europeanCall_eq_bsV {K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
+/-- The market's call price under the Girsanov measure equals `bsCallFormula`
+for positive spot, strike, volatility and maturity. -/
+theorem price_europeanCall_eq_bsCallFormula {K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
     (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :
     (market μ hWmeas S_0 m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
-        (europeanCall K T) = bsV K r σ S_0 T := by
+        (europeanCall K T) = bsCallFormula K r σ S_0 T := by
   rw [price_europeanCall_eq_bsCallPrice hW hWmeas hTH hσ.ne' hT,
     bsCallPrice_eq_formula hS₀ hK hσ hT]
 
@@ -245,27 +245,34 @@ theorem integrable_integral_discounted_pathAssets {Q : Measure Ω} {T : ℝ≥0}
     rw [price_market, Contract.value_pay] at h
     simpa only [Payoff.eval, scenarioAt, market] using h
 
-/-- **The European put in the Black–Scholes market** is worth the Black–Scholes put formula
-`K e^{−rT} Φ(−d₂) − S₀ Φ(−d₁)` under the same Girsanov pricing measure as the call: put–call
-parity in the market (`value_europeanCall_sub_put_of_integral`, the deflated asset being a
-`Q`-martingale with mean `S₀`, `integrable_integral_discounted_pathAssets`) turns the call's price
-(`price_europeanCall_constGirsanovMeasure`) into the put's. -/
+/-- The market's put under the Girsanov measure has its canonical Black–Scholes value.
+Put–call parity applies in both models, where the discounted stock has mean `S₀`. -/
+theorem price_europeanPut_eq_bsPutPrice {K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
+    (hσ : σ ≠ 0) (hT : 0 < (T : ℝ)) :
+    (market μ hWmeas S_0 m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+        (europeanPut K T) = bsPutPrice K r σ S_0 T := by
+  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
+  obtain ⟨hint, hmean⟩ := integrable_integral_discounted_pathAssets hW hWmeas
+    (isPricingMeasure_constGirsanovMeasure hW hWmeas (S_0 := S_0) (m := m) (r := r) hσ hTH)
+    (isEquivProbMeasure_constGirsanovMeasure hW hWmeas ((m - r) / σ) H).ac
+  have hcall := price_europeanCall_eq_bsCallPrice hW hWmeas (K := K)
+    (S_0 := S_0) (m := m) (r := r) hTH hσ hT
+  have hpar := value_europeanCall_sub_put_of_integral (K := K) (T := T)
+    (D := fun t ↦ Real.exp (-r * t)) hint hmean
+  have hcanonical := bsCallPrice_sub_bsPutPrice K r σ S_0 T
+  rw [Real.toNNReal_coe] at hcanonical
+  rw [price_market] at hcall ⊢
+  linear_combination hcall - hpar + hcanonical
+
+/-- At positive spot, strike, volatility and maturity, the Black–Scholes market's put price
+under the Girsanov measure evaluates to the closed form. -/
 theorem price_europeanPut_constGirsanovMeasure {K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
     (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :
     (market μ hWmeas S_0 m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
         (europeanPut K T)
       = K * Real.exp (-r * T) * Phi (-bsd2 S_0 K r σ T) - S_0 * Phi (-bsd1 S_0 K r σ T) := by
-  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
-  obtain ⟨hint, hmean⟩ := integrable_integral_discounted_pathAssets hW hWmeas
-    (isPricingMeasure_constGirsanovMeasure hW hWmeas (S_0 := S_0) (m := m) (r := r) hσ.ne' hTH)
-    (isEquivProbMeasure_constGirsanovMeasure hW hWmeas ((m - r) / σ) H).ac
-  have hcall := price_europeanCall_constGirsanovMeasure hW hWmeas (m := m) (r := r) hTH hS₀ hK hσ hT
-  have hpar := value_europeanCall_sub_put_of_integral (K := K) (T := T)
-    (D := fun t ↦ Real.exp (-r * t)) hint hmean
-  rw [price_market] at hcall ⊢
-  have h1 := Phi_add_Phi_neg (bsd1 S_0 K r σ T)
-  have h2 := Phi_add_Phi_neg (bsd2 S_0 K r σ T)
-  linear_combination (norm := ring) hcall - hpar - (K * Real.exp (-r * T)) * h2 + S_0 * h1
+  rw [price_europeanPut_eq_bsPutPrice hW hWmeas hTH hσ.ne' hT,
+    bsPutPrice_eq_formula hS₀ hK hσ hT, bsPutFormula, neg_mul]
 
 include hW in
 /-- **The Black–Scholes market has no arbitrage on any grid inside the Girsanov horizon.** For

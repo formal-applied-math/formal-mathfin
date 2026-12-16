@@ -208,7 +208,8 @@ theorem blackFloorlet_eq_blackReceiverSwaption (F K σ T α : ℝ) :
 At maturity `1`, the Black caplet at total variance `σ²T` is the Black caplet at volatility `σ` and
 maturity `T` (`σ > 0`, `T > 0`): `√(σ²T) = σ√T`, and `bsd1`, `bsd2` depend on `(σ, T)` only through
 `σ√T` and `σ²T`. A general Black-76 fact (`σ` and `T` enter only through `σ√T`); the same step for
-the call is `bsV_timeScale` (with `bsV_eq_totalVarianceCall`). This is an identity of the total
+the call is `bsCallFormula_timeScale` (with `bsCallFormula_eq_totalVarianceCall`). This is an
+identity of the total
 function `blackCaplet`: it has a financial meaning only for `F, K > 0`
 (`log(F/K)` is junk otherwise). `σ > 0` excludes `σ ≤ 0` (for `σ < 0`, `√(σ²T) = |σ|√T ≠ σ√T`; at
 `σ = 0` both sides are junk `x/0`), and `T > 0` excludes the corner `T = 0`, where both sides are

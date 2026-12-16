@@ -24,15 +24,17 @@ fixed at `K = f` and the spot `s` moving, priced at the ATM-vol curve evaluated 
 
 ## Main results
 
-* The general chain rules `hasDerivAt_bsV_S_chainRule` and `hasDerivAt_bsV_param_chainRule`
+* The general chain rules `hasDerivAt_bsCallFormula_S_chainRule` and
+`hasDerivAt_bsCallFormula_param_chainRule`
   (vol a differentiable function of the spot, resp. of a parameter) are in
   `BlackScholes/VolChainRule.lean`; this file instantiates them at `sabrATMVol`.
 * `differentiableAt_sabrATMVol_F`, `differentiableAt_sabrATMVol_alpha` — the closed form
   `sabrATMVol` is differentiable in `f` (for `f > 0`) and in `α`.
-* `sabrATMVol_bsV_delta_chainRule`, `sabrATMVol_bsV_vega_chainRule` — the two combined, with the
+* `sabrATMVol_bsCallFormula_delta_chainRule`, `sabrATMVol_bsCallFormula_vega_chainRule` — the two
+combined, with the
   vol's slope written `deriv`: the derivative at `s = f` of
-  `s ↦ bsV f 0 (sabrATMVol s α β ρ ν tex) s tex` and of
-  `a ↦ bsV f 0 (sabrATMVol f a β ρ ν tex) f tex`.
+  `s ↦ bsCallFormula f 0 (sabrATMVol s α β ρ ν tex) s tex` and of
+  `a ↦ bsCallFormula f 0 (sabrATMVol f a β ρ ν tex) f tex`.
 * `sabrATMVol_marketPrice_delta_chainRule`, `sabrATMVol_marketPrice_vega_chainRule` — the same
   two derivatives for the Black-Scholes market's call price at rate `0`.
 
@@ -87,26 +89,26 @@ that spot, `σ_ATM(s) = sabrATMVol s α β ρ ν tex` — spot and the vol's own
 moving together, strike fixed — equals `Δ_BS + Λ_BS · ∂σ_ATM/∂f`. See the file docstring
 for exactly what this is (and is not) relative to Hagan's eq. 3.9. `hσ` is the
 positivity of the vol at `f`, needed for the Black-Scholes sensitivities. -/
-theorem sabrATMVol_bsV_delta_chainRule {f α β ρ ν tex : ℝ} (hf : 0 < f)
+theorem sabrATMVol_bsCallFormula_delta_chainRule {f α β ρ ν tex : ℝ} (hf : 0 < f)
     (hσ : 0 < sabrATMVol f α β ρ ν tex) (htex : 0 < tex) :
-    HasDerivAt (fun s ↦ bsV f 0 (sabrATMVol s α β ρ ν tex) s tex)
+    HasDerivAt (fun s ↦ bsCallFormula f 0 (sabrATMVol s α β ρ ν tex) s tex)
       (Phi (bsd1 f f 0 (sabrATMVol f α β ρ ν tex) tex)
         + f * gaussianPDFReal 0 1 (bsd1 f f 0 (sabrATMVol f α β ρ ν tex) tex) * Real.sqrt tex *
           deriv (fun x ↦ sabrATMVol x α β ρ ν tex) f)
       f :=
-  hasDerivAt_bsV_S_chainRule hf hf hσ htex (differentiableAt_sabrATMVol_F hf)
+  hasDerivAt_bsCallFormula_S_chainRule hf hf hσ htex (differentiableAt_sabrATMVol_F hf)
 
 /-- **The SABR ATM chain-rule Vega**: the derivative, in `α`, of the Black call priced at
 the ATM strike `K = f` (spot and strike both fixed at `f`, only `α` moving through the
 vol) with vol `σ_ATM = sabrATMVol f α β ρ ν tex`, equals `Λ_BS · ∂σ_ATM/∂α`. This is
 Hagan et al.'s eq. 3.6 at `K = f`. -/
-theorem sabrATMVol_bsV_vega_chainRule {f α β ρ ν tex : ℝ} (hf : 0 < f)
+theorem sabrATMVol_bsCallFormula_vega_chainRule {f α β ρ ν tex : ℝ} (hf : 0 < f)
     (hσ : 0 < sabrATMVol f α β ρ ν tex) (htex : 0 < tex) :
-    HasDerivAt (fun a ↦ bsV f 0 (sabrATMVol f a β ρ ν tex) f tex)
+    HasDerivAt (fun a ↦ bsCallFormula f 0 (sabrATMVol f a β ρ ν tex) f tex)
       (f * gaussianPDFReal 0 1 (bsd1 f f 0 (sabrATMVol f α β ρ ν tex) tex) * Real.sqrt tex *
         deriv (fun a ↦ sabrATMVol f a β ρ ν tex) α)
       α :=
-  hasDerivAt_bsV_param_chainRule hf hf (v := fun a ↦ sabrATMVol f a β ρ ν tex) hσ htex
+  hasDerivAt_bsCallFormula_param_chainRule hf hf (v := fun a ↦ sabrATMVol f a β ρ ν tex) hσ htex
     (differentiableAt_sabrATMVol_alpha α)
 
 /-! ### The same Greeks as derivatives of the market price -/
@@ -123,7 +125,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {�
 Black-Scholes market with spot `s`, rate `0` and the SABR ATM vol `σ_ATM(s)` as its volatility,
 the price of the European call struck at `f` under the Girsanov pricing measure of the constant
 price of risk `m / σ_ATM(s)` (the measure moves with `s`) has, at `s = f`, the derivative
-`Δ_BS + Λ_BS · ∂σ_ATM/∂f` of `sabrATMVol_bsV_delta_chainRule`. The price is undiscounted
+`Δ_BS + Λ_BS · ∂σ_ATM/∂f` of `sabrATMVol_bsCallFormula_delta_chainRule`. The price is undiscounted
 (`r = 0`) and the horizon `H ≥ T` is the Girsanov horizon. -/
 theorem sabrATMVol_marketPrice_delta_chainRule {f α β ρ ν m : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
     (hf : 0 < f) (hσ : 0 < sabrATMVol f α β ρ ν T) (hT : 0 < (T : ℝ)) :
@@ -133,17 +135,17 @@ theorem sabrATMVol_marketPrice_delta_chainRule {f α β ρ ν m : ℝ} {T H : �
         + f * gaussianPDFReal 0 1 (bsd1 f f 0 (sabrATMVol f α β ρ ν T) T) * Real.sqrt T *
           deriv (fun x ↦ sabrATMVol x α β ρ ν T) f)
       f := by
-  refine (sabrATMVol_bsV_delta_chainRule hf hσ hT).congr_of_eventuallyEq ?_
+  refine (sabrATMVol_bsCallFormula_delta_chainRule hf hσ hT).congr_of_eventuallyEq ?_
   have hc : ContinuousAt (fun x ↦ sabrATMVol x α β ρ ν T) f :=
     (differentiableAt_sabrATMVol_F hf).continuousAt
   filter_upwards [hc.eventually (lt_mem_nhds hσ), lt_mem_nhds hf] with s hs hsf
-  exact price_europeanCall_eq_bsV hW hWmeas hTH (by linarith) hf hs hT
+  exact price_europeanCall_eq_bsCallFormula hW hWmeas hTH (by linarith) hf hs hT
 
 /-- **The SABR ATM chain-rule Vega is the derivative of the market price.** In the
 Black-Scholes market with spot `f`, rate `0` and volatility `σ_ATM(a) = sabrATMVol f a ⋯`, the
 price of the European call struck at `f` under the Girsanov pricing measure of the constant price
 of risk `m / σ_ATM(a)` has, at `a = α`, the derivative `Λ_BS · ∂σ_ATM/∂α` of
-`sabrATMVol_bsV_vega_chainRule`. The price is undiscounted (`r = 0`). -/
+`sabrATMVol_bsCallFormula_vega_chainRule`. The price is undiscounted (`r = 0`). -/
 theorem sabrATMVol_marketPrice_vega_chainRule {f α β ρ ν m : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
     (hf : 0 < f) (hσ : 0 < sabrATMVol f α β ρ ν T) (hT : 0 < (T : ℝ)) :
     HasDerivAt (fun a ↦ (market μ hWmeas f m 0 (sabrATMVol f a β ρ ν T)).price
@@ -151,11 +153,11 @@ theorem sabrATMVol_marketPrice_vega_chainRule {f α β ρ ν m : ℝ} {T H : ℝ
       (f * gaussianPDFReal 0 1 (bsd1 f f 0 (sabrATMVol f α β ρ ν T) T) * Real.sqrt T *
         deriv (fun a ↦ sabrATMVol f a β ρ ν T) α)
       α := by
-  refine (sabrATMVol_bsV_vega_chainRule hf hσ hT).congr_of_eventuallyEq ?_
+  refine (sabrATMVol_bsCallFormula_vega_chainRule hf hσ hT).congr_of_eventuallyEq ?_
   have hc : ContinuousAt (fun a ↦ sabrATMVol f a β ρ ν T) α :=
     (differentiableAt_sabrATMVol_alpha α).continuousAt
   filter_upwards [hc.eventually (lt_mem_nhds hσ)] with a ha
-  exact price_europeanCall_eq_bsV hW hWmeas hTH hf hf ha hT
+  exact price_europeanCall_eq_bsCallFormula hW hWmeas hTH hf hf ha hT
 
 end MarketPrice
 

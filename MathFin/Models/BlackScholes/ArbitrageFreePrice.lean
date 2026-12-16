@@ -12,10 +12,11 @@ public import MathFin.Models.BlackScholes.PricingMeasureUnique
 /-!
 # The Black–Scholes call price, superreplication, and the delta hedge
 
-The Girsanov driver represents the market's discounted stock up to the pricing
-horizon. Its volatility gives the bracket measure for stock holdings. The
-superreplication cost over such holdings is the price, and the terminal delta
-hedge realizes it. Pricing measure uniqueness identifies the same call price
+Under the Girsanov measure the Itô price agrees with the market's discounted
+stock almost surely at each fixed date through maturity. Its volatility gives the
+bracket measure for stock holdings. Under the same measure the superreplication
+cost over these holdings is the price, and the terminal delta hedge realizes it.
+Pricing measure uniqueness identifies the same call price
 under any pricing measure whose density relative to the Girsanov measure is in
 `L²`.
 
@@ -47,10 +48,11 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {W : ℝ≥0 → Ω → ℝ}
 
 /-- The Black–Scholes call has one price under the pricing measures with an `L²` density
-relative to the Girsanov measure. The Itô price obtained with the stock's volatility is the
-market's discounted asset up to maturity. In its bracket-`L²` holding class the canonical price
-is both the superreplication cost and the capital of the unique terminal replicating holding,
-which equals the delta almost everywhere for the bracket measure. -/
+relative to the Girsanov measure. Under the Girsanov measure the Itô price agrees almost surely
+with the discounted market stock at each fixed date through maturity. The canonical price is
+the terminal superreplication cost and the capital of the unique terminal replicating holding
+under that measure. Holdings are in bracket `L²`, and the replicating holding equals the delta
+almost everywhere for the bracket measure. -/
 theorem price_europeanCall_eq_superReplication_and_deltaHedge
     (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
     (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω)
@@ -81,34 +83,35 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
         (⇑ψ =ᵐ[bracketMeasure T hBm vol]
           fun z ↦ hedgeDelta K r σ S_0 T (girsanovDriver W θ H) z.1 z.2) ∧
         ∀ ψ', replicates ψ' → ψ' = ψ := by
-  intro θ Q₀ hQ₀ hB hBm vol M call claim C replicates
-  letI : IsProbabilityMeasure Q₀ := hQ₀
+  intro θ Q₀ hB hBm vol M call claim C replicates
+  have : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ H
   have hBc := continuous_girsanovDriver hWcont θ H
   have hdeflated (t : ℝ≥0) (ht : t ≤ T) (ω : Ω) :
       M.deflated () t ω = pathAssets S_0 0 σ (girsanovDriver W θ H) () t ω := by
     simpa [M, θ, pathAssets] using
       (deflated_market_eq_girsanovDriver (μ := μ) (S_0 := S_0) (m := m) (r := r)
         hWmeas hσ.ne' (ht.trans hTH) ω)
-  have hasset (ω : Ω) : M.asset () T ω = pathAssets S_0 r σ (girsanovDriver W θ H) () T ω := by
-    apply (mul_left_cancel₀ (Real.exp_pos (-r * T)).ne')
-    rw [exp_neg_mul_pathAssets, ← hdeflated T le_rfl]
-    change Real.exp (-r * T) * M.asset () T ω = M.asset () T ω / Real.exp (r * T)
-    rw [neg_mul, Real.exp_neg, div_eq_mul_inv, mul_comm]
+  have hasset (ω : Ω) : M.asset () T ω = pathAssets S_0 r σ (girsanovDriver W θ H) () T ω :=
+    market_asset_eq_girsanovDriver hWmeas hσ.ne' hTH ω
+  have hfix : call.FixedDated := by simp [call, europeanCall, Contract.FixedDated]
+  have hobs : call.obsList = [((), T)] := obsList_europeanCall K T
   have hclaim : claim = fun ω ↦ call.pathPV (fun t ↦ Real.exp (-r * t))
       (scenarioAt (pathAssets S_0 r σ (girsanovDriver W θ H)) ω) := by
     funext ω
-    simp [claim, call, Contract.pathPV, Contract.cashflows, europeanCall, europeanCallPayoff,
-      Payoff.eval, scenarioAt, show M.deflator T ω = Real.exp (-r * T) from
-        deflator_market μ hWmeas S_0 m r σ T ω, hasset]
+    refine call.pathPV_congr hfix (fun t _ ↦ deflator_market μ hWmeas S_0 m r σ t ω) ?_
+    intro p hp
+    rw [hobs, List.mem_singleton] at hp
+    subst p
+    exact hasset ω
   have hmem : MemLp claim 2 Q₀ := by
     rw [hclaim]
     exact memLp_two_europeanCall_pathPV hB hBm hT hS₀ hK hσ
   have hmeas : AEStronglyMeasurable[natFiltration hBm T] claim Q₀ := by
     rw [hclaim]
-    simpa [call, Contract.pathPV, Contract.cashflows, europeanCall, europeanCallPayoff,
-      Payoff.eval, scenarioAt] using
-      ((((measurable_pathAssets_natFiltration hBm S_0 r σ () T).sub_const K).max
-        measurable_const).const_mul (Real.exp (-r * T))).stronglyMeasurable.aestronglyMeasurable
+    exact (Contract.measurable_pathPV_of_le (𝓕 := natFiltration hBm) hfix
+      (fun _ ↦ measurable_const) (measurable_pathAssets_natFiltration hBm S_0 r σ)
+      (by simp [hobs]) (by simp [call, europeanCall, Contract.dates])
+      ).stronglyMeasurable.aestronglyMeasurable
   have hprice : M.price Q call = C :=
     price_europeanCall_eq_bsCallPrice_of_isPricingMeasure_withDensity hW hWmeas hWcont hTH hS₀ hσ hT
       hQ D hD hQD
@@ -124,9 +127,8 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
       (.of_forall fun ω ↦ (hdeflated t ht ω).symm)
   · exact (superReplicationPrice_eq_sInf_in_price (hB := hB) hBm T vol
       (stockVol_ne_zero hB hBm hBc T hS₀ hσ.ne') claim).symm.trans (hdual.trans hprice₀)
-  · have hform : C = bsV K r σ S_0 T := bsCallPrice_eq_formula hS₀ hK hσ hT
-    dsimp only [replicates]
-    rw [hclaim, hform]
+  · dsimp only [replicates]
+    rw [hclaim]
     obtain ⟨ψ, hψ, huniq⟩ := (europeanCall_hedge_in_stock hB hBm hBc
       (K := K) (r := r) hT hS₀ hK hσ).2
     exact ⟨ψ, hψ, ae_eq_hedgeDelta_of_replicates hB hBm hBc hT hS₀ hK hσ ψ hψ, huniq⟩

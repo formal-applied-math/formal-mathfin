@@ -148,6 +148,17 @@ lemma deflated_market_eq_girsanovDriver (hσ : σ ≠ 0) {H u : ℝ≥0} (hu : u
   field_simp
   ring
 
+omit [IsProbabilityMeasure μ] in
+/-- Up to the Girsanov horizon, the physical stock agrees pointwise with the
+risk-neutral stock driven by the shifted Brownian motion. -/
+theorem market_asset_eq_girsanovDriver (hσ : σ ≠ 0) {H t : ℝ≥0} (ht : t ≤ H) (ω : Ω) :
+    (market μ hWmeas S_0 m r σ).asset () t ω =
+      pathAssets S_0 r σ (girsanovDriver W ((m - r) / σ) H) () t ω := by
+  simp only [market, pathAssets, girsanovDriver, min_eq_left ht]
+  congr 2
+  field_simp [hσ]
+  ring
+
 include hW in
 /-- **Uniqueness of the pricing measure with a square-integrable density.** A pricing measure `Q`
 of the Black–Scholes market up to `T ≤ H` whose density with respect to the Girsanov measure
@@ -260,7 +271,7 @@ theorem price_europeanCall_of_isPricingMeasure_withDensity
     (market μ hWmeas S_0 m r σ).price Q (europeanCall K T)
       = S_0 * Phi (bsd1 S_0 K r σ T) - K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T) := by
   rw [price_europeanCall_eq_bsCallPrice_of_isPricingMeasure_withDensity hW hWmeas hWcont hTH
-    hS₀ hσ hT hQ D hD hQD, bsCallPrice_eq_formula hS₀ hK hσ hT, bsV, neg_mul]
+    hS₀ hσ hT hQ D hD hQD, bsCallPrice_eq_formula hS₀ hK hσ hT, bsCallFormula, neg_mul]
 
 /-! ### Bounded densities against the physical measure -/
 

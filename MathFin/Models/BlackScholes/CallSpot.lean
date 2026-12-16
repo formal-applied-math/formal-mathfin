@@ -7,6 +7,7 @@ Authors: Yang Ye, Raphael Coelho
 module
 
 public import MathFin.Models.BlackScholes.Market
+public import MathFin.Models.BlackScholes.PriceGreeks
 public import MathFin.Models.BlackScholes.SpotConvexity
 
 /-!
@@ -62,39 +63,38 @@ open Contracts Contracts.BlackScholes
 
 variable [IsProbabilityMeasure μ]
 
-private theorem marketPrice_eqOn_bsV (hTH : T ≤ H) (hK : 0 < K) (hσ : 0 < σ)
+private theorem marketPrice_eqOn_bsCallFormula (hTH : T ≤ H) (hK : 0 < K) (hσ : 0 < σ)
     (hT : 0 < (T : ℝ)) :
     Set.EqOn (fun s ↦ (market μ hWmeas s m r σ).price
       (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (europeanCall K T))
-      (fun s ↦ bsV K r σ s T) (Set.Ioi 0) :=
-  fun _ hs ↦ price_europeanCall_eq_bsV hW hWmeas hTH hs hK hσ hT
+      (fun s ↦ bsCallFormula K r σ s T) (Set.Ioi 0) :=
+  fun _ hs ↦ price_europeanCall_eq_bsCallFormula hW hWmeas hTH hs hK hσ hT
 
 /-- The spot derivative of the Black–Scholes market call price is its delta. -/
 theorem hasDerivAt_marketPrice_S (hTH : T ≤ H) (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
     (hT : 0 < (T : ℝ)) :
     HasDerivAt (fun s ↦ (market μ hWmeas s m r σ).price
       (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (europeanCall K T))
-      (Phi (bsd1 S K r σ T)) S :=
-  (hasDerivAt_bsV_S hK hσ hS hT).congr_of_eventuallyEq
-    ((eventually_gt_nhds hS).mono fun _ hs ↦ marketPrice_eqOn_bsV hW hWmeas hTH hK hσ hT hs)
+      (Phi (bsd1 S K r σ T)) S := by
+  simpa only [price_europeanCall_eq_bsCallPrice hW hWmeas hTH hσ.ne' hT] using
+    hasDerivAt_bsCallPrice_S (r := r) hK hσ hS hT
 
 /-- The second spot derivative of the market call price is its gamma. -/
 theorem hasDerivAt_deriv_marketPrice_S (hTH : T ≤ H) (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
     (hT : 0 < (T : ℝ)) :
     HasDerivAt (deriv fun s ↦ (market μ hWmeas s m r σ).price
       (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (europeanCall K T))
-      (bsGamma K r S T σ) S :=
-  hasDerivAt_deriv_of_eventually
-    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_marketPrice_S hW hWmeas hTH hs hK hσ hT)
-    (hasDerivAt_Phi_bsd1_S hK hσ hS hT)
+      (bsGamma K r S T σ) S := by
+  simpa only [price_europeanCall_eq_bsCallPrice hW hWmeas hTH hσ.ne' hT] using
+    hasDerivAt_deriv_bsCallPrice_S (r := r) hK hσ hS hT
 
 /-- The Black–Scholes market call price is strictly convex on positive spots. -/
 theorem strictConvexOn_marketPrice_S (hTH : T ≤ H) (hK : 0 < K) (hσ : 0 < σ)
     (hT : 0 < (T : ℝ)) :
     StrictConvexOn ℝ (Set.Ioi 0) (fun s ↦ (market μ hWmeas s m r σ).price
       (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (europeanCall K T)) :=
-  (strictConvexOn_bsV_S hK hσ hT).congr
-    (marketPrice_eqOn_bsV (m := m) (r := r) hW hWmeas hTH hK hσ hT).symm
+  (strictConvexOn_bsCallFormula_S hK hσ hT).congr
+    (marketPrice_eqOn_bsCallFormula (m := m) (r := r) hW hWmeas hTH hK hσ hT).symm
 
 /-- The market call price lies strictly above its delta tangent at other positive spots. -/
 theorem marketPrice_spot_tangent_lt (hTH : T ≤ H) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ))
@@ -103,7 +103,7 @@ theorem marketPrice_spot_tangent_lt (hTH : T ≤ H) (hK : 0 < K) (hσ : 0 < σ) 
         (europeanCall K T) + Phi (bsd1 S K r σ T) * (s - S) <
       (market μ hWmeas s m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
         (europeanCall K T) := by
-  have eqOn := marketPrice_eqOn_bsV (m := m) (r := r) hW hWmeas hTH hK hσ hT
-  simpa only [← eqOn hS, ← eqOn hs] using bsV_spot_tangent_lt (r := r) hK hσ hT hS hs hne
+  have eqOn := marketPrice_eqOn_bsCallFormula (m := m) (r := r) hW hWmeas hTH hK hσ hT
+  simpa only [← eqOn hS, ← eqOn hs] using bsCallFormula_spot_tangent_lt (r := r) hK hσ hT hS hs hne
 
 end MathFin

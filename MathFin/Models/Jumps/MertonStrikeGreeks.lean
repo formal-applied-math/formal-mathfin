@@ -19,7 +19,7 @@ the Black–Scholes ones.
 
 * `hasDerivAt_mertonCallPrice_strike`: `∂C/∂K = −D`, where `D = mertonDigitalPrice` is the
   Poisson mixture `∑ₙ wₙ e^{−rT}Φ(d₂ⁿ)` of the Black–Scholes cash-or-nothing prices
-  `bsCashDigital` (term by term, `hasDerivAt_bsV_K`). Each term's derivative is at most
+  `bsCashDigital` (term by term, `hasDerivAt_bsCallFormula_K`). Each term's derivative is at most
   `wₙe^{−rT}`, and the weights sum to one.
 * `hasDerivAt_mertonDigitalPrice_strike`: `∂D/∂K = −e^{−rT}·mertonTerminalPDF`, where
   `mertonTerminalPDF = ∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K)` is the Poisson mixture of
@@ -107,7 +107,7 @@ lemma summable_mertonDigitalPrice_terms (S K : ℝ) :
 /-- **The strike derivative of Merton's call price is minus Merton's digital price**:
 `∂C/∂K = −∑ₙ wₙ e^{−rT}Φ(d₂ⁿ)`. The series of Black–Scholes prices is differentiated term by
 term: each term's strike derivative is minus `wₙ` times a Black–Scholes digital
-(`hasDerivAt_bsV_K`), at most `wₙe^{−rT}` in absolute value. -/
+(`hasDerivAt_bsCallFormula_K`), at most `wₙe^{−rT}` in absolute value. -/
 theorem hasDerivAt_mertonCallPrice_strike {S : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hT : 0 < T)
     (hk : -1 < k) (hK : 0 < K) :
     HasDerivAt (fun x ↦ mertonCallPrice S x r σ T k δ Λ)
@@ -117,8 +117,8 @@ theorem hasDerivAt_mertonCallPrice_strike {S : ℝ} (hS : 0 < S) (hσ : 0 < σ) 
       HasDerivAt (fun y ↦ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! * mertonCallTerm S y r σ T k δ Λ n)
         (-(rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! *
           bsCashDigital x r (mertonVol σ δ T n) (mertonSpot S k Λ n) T)) x := by
-    simp only [mertonCallTerm_eq_bsV]
-    exact ((hasDerivAt_bsV_K (r := r) (mertonSpot_pos hS hk Λ n)
+    simp only [mertonCallTerm_eq_bsCallFormula]
+    exact ((hasDerivAt_bsCallFormula_K (r := r) (mertonSpot_pos hS hk Λ n)
       (mertonVol_pos (δ := δ) hσ hT n) hx hT).const_mul _).congr_deriv (mul_neg _ _)
   have hbound (n : ℕ) (x : ℝ) (_ : x ∈ Ioi (0 : ℝ)) :
       ‖-(rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! *

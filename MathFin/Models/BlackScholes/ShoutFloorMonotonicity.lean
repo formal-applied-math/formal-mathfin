@@ -47,14 +47,14 @@ discounted stock; the library's stopping substrate covers only the bounded vanil
 
 ## Main results
 
-* `shoutFloor_g_eq_bsP` — Dai–Kwok–Wu's own first reduction, Appendix A (p. 397):
+* `shoutFloor_g_eq_bsPutFormula` — Dai–Kwok–Wu's own first reduction, Appendix A (p. 397):
   `e^{qτ} P(τ; r, q) = P(τ; r - q, 0)`, i.e. `g(τ)` is literally the ordinary
-  (no-dividend) ATM put `bsP 1 (r - q) σ 1 τ` at the shifted rate `r - q`.
+  (no-dividend) ATM put `bsPutFormula 1 (r - q) σ 1 τ` at the shifted rate `r - q`.
 * `shoutFloorAtmPut_eq_marketPut` — the trunk-grounded form: the market's own price of the
   ATM European put (spot `1`, drift and rate `r - q`) is `g(τ) = e^{qτ} · P(τ)`, so the
   function whose monotonicity is proved here is literally a market price.
 * `hasDerivAt_shoutFloor_g` — `g`'s `τ`-derivative follows immediately via
-  `shoutFloor_g_eq_bsP` from the library's own `hasDerivAt_bsP_tau` (at
+  `shoutFloor_g_eq_bsPutFormula` from the library's own `hasDerivAt_bsPutFormula_tau` (at
   `K = S = 1`, rate `r - q`) — no new differentiation needed, matching the
   paper's own printed route rather than re-deriving a product rule on `bsPDiv`.
 * `shoutFloor_discriminant_pos` — for `r ≤ q`, `σ > 0`, that derivative
@@ -92,15 +92,15 @@ for `K > 0`. The `log(S/K)` term in `bsd1`/`bsd2` vanishes on the diagonal, so `
 are those of `shoutFloorAtmPut` and the price scales linearly in the common value. -/
 theorem bsPDiv_diagonal_eq_shoutFloorAtmPut {K : ℝ} (hK : 0 < K) (r q σ τ : ℝ) :
     bsPDiv K r q σ K τ = K * shoutFloorAtmPut r q σ τ := by
-  unfold shoutFloorAtmPut bsPDiv bsP bsd2 bsd1
+  unfold shoutFloorAtmPut bsPDiv bsPutFormula bsd2 bsd1
   rw [div_self hK.ne', div_one, Real.log_one]
   ring
 
 /-- **Dai–Kwok–Wu's Appendix A reduction** (p. 397, first line): the scaled
 ATM put `e^{qτ} P(τ; r, q)` is exactly the ordinary (no-dividend) ATM put at
-the shifted rate `r - q`: `g(τ) = e^{qτ}·P(τ) = bsP 1 (r - q) σ 1 τ`. -/
-theorem shoutFloor_g_eq_bsP (r q σ τ : ℝ) :
-    Real.exp (q * τ) * shoutFloorAtmPut r q σ τ = bsP 1 (r - q) σ 1 τ := by
+the shifted rate `r - q`: `g(τ) = e^{qτ}·P(τ) = bsPutFormula 1 (r - q) σ 1 τ`. -/
+theorem shoutFloor_g_eq_bsPutFormula (r q σ τ : ℝ) :
+    Real.exp (q * τ) * shoutFloorAtmPut r q σ τ = bsPutFormula 1 (r - q) σ 1 τ := by
   unfold shoutFloorAtmPut bsPDiv
   rw [← mul_assoc, ← Real.exp_add]
   simp
@@ -108,8 +108,9 @@ theorem shoutFloor_g_eq_bsP (r q σ τ : ℝ) :
 /-- **The trunk-grounded form of the ATM put**: the Black–Scholes market's own price of the
 European put struck at the spot (spot `1`, drift and rate both `r - q`) under the
 zero-price-of-risk measure is exactly `g(τ) = e^{qτ} · P(τ)` — by the market's put pricing
-(`price_europeanPut_constGirsanovMeasure`), the reduction `shoutFloor_g_eq_bsP`, and the
-closed-form parity `bsP_eq_bsV` with `bsV` unfolded. So the monotonicity below holds
+(`price_europeanPut_constGirsanovMeasure`), the reduction `shoutFloor_g_eq_bsPutFormula`, and the
+closed-form parity `bsPutFormula_eq_bsCallFormula` with `bsCallFormula` unfolded. So the
+monotonicity below holds
 at the level of the pricing functional, not only at the closed-form level. -/
 theorem shoutFloorAtmPut_eq_marketPut {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
     {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)
@@ -125,7 +126,8 @@ theorem shoutFloorAtmPut_eq_marketPut {Ω : Type*} [MeasurableSpace Ω] {W : ℝ
     (S_0 := 1) (m := r - q) (r := r - q) (σ := σ) (K := 1) hW hWmeas hTH hS0 hK hσ hT
   have hzero : ((r - q) - (r - q)) / σ = 0 := by rw [sub_self, zero_div]
   rw [hzero] at key
-  rw [key, shoutFloor_g_eq_bsP r q σ (T : ℝ), bsP_eq_bsV 1 (r - q) σ 1 (T : ℝ), bsV]
+  rw [key, shoutFloor_g_eq_bsPutFormula r q σ (T : ℝ), bsPutFormula_eq_bsCallFormula 1 (r - q) σ 1
+    (T : ℝ), bsCallFormula]
   have h1 := Phi_add_Phi_neg (bsd1 1 1 (r - q) σ (T : ℝ))
   have h2 := Phi_add_Phi_neg (bsd2 1 1 (r - q) σ (T : ℝ))
   linear_combination (norm := ring) (Real.exp (-(r - q) * (T : ℝ))) * h2 - h1
@@ -153,9 +155,9 @@ theorem shoutFloor_discriminant_pos {r q σ τ : ℝ} (hrq : r ≤ q) (hσ : 0 <
   linarith
 
 /-- **`g(τ) = e^{qτ} P(τ)` is differentiable with derivative the discriminant
-of `shoutFloor_discriminant_pos`.** Via `shoutFloor_g_eq_bsP`, `g` is literally
-`bsP 1 (r - q) σ 1 ·`, so this is a direct instance of the library's own
-`hasDerivAt_bsP_tau` at the shifted rate `r - q` -- no new product-rule
+of `shoutFloor_discriminant_pos`.** Via `shoutFloor_g_eq_bsPutFormula`, `g` is literally
+`bsPutFormula 1 (r - q) σ 1 ·`, so this is a direct instance of the library's own
+`hasDerivAt_bsPutFormula_tau` at the shifted rate `r - q` -- no new product-rule
 cancellation needed, matching the paper's own reduction (Appendix A). Appendix A
 prints the derivative's first term as `e^{-(r-q)τ} σ n(-d₂) / (2√τ)` rather than
 `σ ϕ(d₁) / (2√τ)`; the two agree on the diagonal `S = K` via
@@ -166,9 +168,9 @@ theorem hasDerivAt_shoutFloor_g {r q σ τ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) 
       (σ * gaussianPDFReal 0 1 (bsd1 1 1 (r - q) σ τ) / (2 * Real.sqrt τ)
         - (r - q) * Real.exp (-((r - q) * τ)) * Phi (-bsd2 1 1 (r - q) σ τ)) τ := by
   have h_eq : (fun t ↦ Real.exp (q * t) * shoutFloorAtmPut r q σ t)
-      = fun t ↦ bsP 1 (r - q) σ 1 t := funext fun t ↦ shoutFloor_g_eq_bsP r q σ t
+      = fun t ↦ bsPutFormula 1 (r - q) σ 1 t := funext fun t ↦ shoutFloor_g_eq_bsPutFormula r q σ t
   rw [h_eq]
-  convert hasDerivAt_bsP_tau (r := r - q) (K := 1) (S := 1) one_pos hσ one_pos hτ using 1
+  convert hasDerivAt_bsPutFormula_tau (r := r - q) (K := 1) (S := 1) one_pos hσ one_pos hτ using 1
   ring
 
 /-- **`g` is continuous on `(0, ∞)`**: it is differentiable there

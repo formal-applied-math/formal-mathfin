@@ -13,26 +13,27 @@ public import MathFin.Models.BlackScholes.PDE
 For the European call price `V(S, σ, τ) = S Φ(d₁) − K e^{-rτ} Φ(d₂)`, the
 second- and third-order Greeks, each stated for the price itself:
 
-* **Vanna**: `∂/∂S (∂V/∂σ) = -ϕ(d₁) · d₂ / σ` (`hasDerivAt_S_deriv_bsV_sigma`).
-* **Volga (aka vomma)**: `∂²V/∂σ² = vega · d₁ · d₂ / σ`, `bsVolga` (`hasDerivAt_deriv_bsV_sigma`).
+* **Vanna**: `∂/∂S (∂V/∂σ) = -ϕ(d₁) · d₂ / σ` (`hasDerivAt_S_deriv_bsCallFormula_sigma`).
+* **Volga (aka vomma)**: `∂²V/∂σ² = vega · d₁ · d₂ / σ`, `bsVolga`
+(`hasDerivAt_deriv_bsCallFormula_sigma`).
 * **Charm**: `∂/∂τ (∂V/∂S) = ϕ(d₁) · ((r + σ²/2)τ − log(S/K)) / (2στ√τ)`
-  (`hasDerivAt_tau_deriv_bsV_S`).
-* **Speed**: `∂³V/∂S³ = -ϕ(d₁) (d₁ + σ√τ) / (S² σ² τ)` (`hasDerivAt_deriv_deriv_bsV_S`).
+  (`hasDerivAt_tau_deriv_bsCallFormula_S`).
+* **Speed**: `∂³V/∂S³ = -ϕ(d₁) (d₁ + σ√τ) / (S² σ² τ)` (`hasDerivAt_deriv_deriv_bsCallFormula_S`).
 * **Color**: `∂/∂τ (∂²V/∂S²) = -ϕ(d₁) (1 + (2rτ − d₂σ√τ) d₁ / (σ√τ)) / (2Sτσ√τ)`
-  (`hasDerivAt_tau_deriv_deriv_bsV_S`).
+  (`hasDerivAt_tau_deriv_deriv_bsCallFormula_S`).
 * **Zomma**: `∂/∂σ (∂²V/∂S²) = ϕ(d₁) (d₁ d₂ − 1) / (S σ² √τ)`
-  (`hasDerivAt_sigma_deriv_deriv_bsV_S`).
+  (`hasDerivAt_sigma_deriv_deriv_bsCallFormula_S`).
 * **Veta**: `∂/∂τ (∂V/∂σ) = -S ϕ(d₁) √τ (r d₁ / (σ√τ) − (1 + d₁ d₂) / (2τ))`
-  (`hasDerivAt_tau_deriv_bsV_sigma`).
+  (`hasDerivAt_tau_deriv_bsCallFormula_sigma`).
 * **Ultima**: `∂/∂σ (∂²V/∂σ²) = -S ϕ(d₁) √τ (d₁ d₂ (1 − d₁ d₂) + d₁² + d₂²) / σ²`
-  (`hasDerivAt_deriv_deriv_bsV_sigma`).
+  (`hasDerivAt_deriv_deriv_bsCallFormula_sigma`).
 
 Color, zomma, veta and ultima are market-convention names, not carried by Hull's
 Greek-letters chapter; each closed form is derived here from the lower-order Greek formulas
 (gamma, vega, volga) and matches Haug's printed form as reproduced on Wikipedia's
 "Greeks (finance)" page, which is the opened secondary source for the printed bracket.
 
-Each comes in two steps. A formula lemma (`hasDerivAt_bsV_vanna`, …) differentiates
+Each comes in two steps. A formula lemma (`hasDerivAt_bsCallFormula_vanna`, …) differentiates
 the closed form of the lower-order Greek. `hasDerivAt_deriv_of_eventually` (volga, speed,
 ultima) or its mixed-partial form `hasDerivAt_deriv_param_of_eventually` (vanna, charm,
 color, zomma, veta) then makes it a statement about the price, since that closed form is
@@ -52,17 +53,19 @@ use the clean closed form of `∂_τ d₁` (`hasDerivAt_bsd1_tau`).
 
 All for `K, σ, S, τ > 0`.
 
-* `hasDerivAt_S_deriv_bsV_sigma`: vanna, `∂/∂S (∂V/∂σ) = −ϕ(d₁) d₂ / σ`.
-* `hasDerivAt_deriv_bsV_sigma`: volga, `∂²V/∂σ² = bsVega · d₁ · d₂ / σ` (`bsVolga`), the
+* `hasDerivAt_S_deriv_bsCallFormula_sigma`: vanna, `∂/∂S (∂V/∂σ) = −ϕ(d₁) d₂ / σ`.
+* `hasDerivAt_deriv_bsCallFormula_sigma`: volga, `∂²V/∂σ² = bsVega · d₁ · d₂ / σ` (`bsVolga`), the
   derivative of `bsVega` (`PDE.lean`).
-* `hasDerivAt_tau_deriv_bsV_S`: charm, `∂/∂τ (∂V/∂S) = ϕ(d₁) ((r + σ²/2)τ − log(S/K)) / (2στ√τ)`.
-* `hasDerivAt_deriv_deriv_bsV_S`: speed, `∂³V/∂S³ = −ϕ(d₁) (d₁ + σ√τ) / (S² σ² τ)`.
-* `hasDerivAt_tau_deriv_deriv_bsV_S`: color, `∂/∂τ (∂²V/∂S²) =
+* `hasDerivAt_tau_deriv_bsCallFormula_S`: charm, `∂/∂τ (∂V/∂S) = ϕ(d₁) ((r + σ²/2)τ − log(S/K)) /
+(2στ√τ)`.
+* `hasDerivAt_deriv_deriv_bsCallFormula_S`: speed, `∂³V/∂S³ = −ϕ(d₁) (d₁ + σ√τ) / (S² σ² τ)`.
+* `hasDerivAt_tau_deriv_deriv_bsCallFormula_S`: color, `∂/∂τ (∂²V/∂S²) =
   −ϕ(d₁) (1 + (2rτ − d₂σ√τ) d₁ / (σ√τ)) / (2Sτσ√τ)`.
-* `hasDerivAt_sigma_deriv_deriv_bsV_S`: zomma, `∂/∂σ (∂²V/∂S²) = ϕ(d₁) (d₁ d₂ − 1) / (S σ² √τ)`.
-* `hasDerivAt_tau_deriv_bsV_sigma`: veta, `∂/∂τ (∂V/∂σ) =
+* `hasDerivAt_sigma_deriv_deriv_bsCallFormula_S`: zomma, `∂/∂σ (∂²V/∂S²) = ϕ(d₁) (d₁ d₂ − 1) / (S σ²
+√τ)`.
+* `hasDerivAt_tau_deriv_bsCallFormula_sigma`: veta, `∂/∂τ (∂V/∂σ) =
   −S ϕ(d₁) √τ (r d₁ / (σ√τ) − (1 + d₁ d₂) / (2τ))`.
-* `hasDerivAt_deriv_deriv_bsV_sigma`: ultima, `∂/∂σ (∂²V/∂σ²) =
+* `hasDerivAt_deriv_deriv_bsCallFormula_sigma`: ultima, `∂/∂σ (∂²V/∂σ²) =
   −S ϕ(d₁) √τ (d₁ d₂ (1 − d₁ d₂) + d₁² + d₂²) / σ²`.
 
 ## References
@@ -84,13 +87,13 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory Real
 
 /-- **The vanna formula**: the S-derivative of the vega formula is `-ϕ(d₁) · d₂ / σ`. The
-mixed partial of the price itself is `hasDerivAt_S_deriv_bsV_sigma`.
+mixed partial of the price itself is `hasDerivAt_S_deriv_bsCallFormula_sigma`.
 
 Strategy: vega-as-function-of-S is `S · ϕ(d₁(S)) · √τ`. Product rule:
 `d/dS = ϕ(d₁) √τ + S · ϕ'(d₁) · ∂_S d₁ · √τ`. With `ϕ'(d₁) = -d₁ ϕ(d₁)` and
 `∂_S d₁ = 1/(S σ √τ)`, the S's cancel:
 `= ϕ(d₁) √τ - d₁ ϕ(d₁) / σ = ϕ(d₁) (σ√τ − d₁) / σ = -ϕ(d₁) d₂ / σ`. -/
-private lemma hasDerivAt_bsV_vanna {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+private lemma hasDerivAt_bsCallFormula_vanna {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
     HasDerivAt (fun s ↦ s * gaussianPDFReal 0 1 (bsd1 s K r σ τ) * Real.sqrt τ)
       (-(gaussianPDFReal 0 1 (bsd1 S K r σ τ) * bsd2 S K r σ τ / σ)) S := by
@@ -110,25 +113,26 @@ private lemma hasDerivAt_bsV_vanna {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
   ring
 
 /-- **Vanna**: `∂/∂S (∂V/∂σ) = -ϕ(d₁) · d₂ / σ`, for the call price itself: vega
-`S · ϕ(d₁) · √τ` is `∂V/∂σ` at every spot `S > 0` (`hasDerivAt_bsV_sigma`), and its
-S-derivative is the vanna formula (`hasDerivAt_bsV_vanna`). -/
-theorem hasDerivAt_S_deriv_bsV_sigma {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+`S · ϕ(d₁) · √τ` is `∂V/∂σ` at every spot `S > 0` (`hasDerivAt_bsCallFormula_sigma`), and its
+S-derivative is the vanna formula (`hasDerivAt_bsCallFormula_vanna`). -/
+theorem hasDerivAt_S_deriv_bsCallFormula_sigma {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (fun s ↦ deriv (fun σ' ↦ bsV K r σ' s τ) σ)
+    HasDerivAt (fun s ↦ deriv (fun σ' ↦ bsCallFormula K r σ' s τ) σ)
       (-(gaussianPDFReal 0 1 (bsd1 S K r σ τ) * bsd2 S K r σ τ / σ)) S :=
   hasDerivAt_deriv_param_of_eventually
-    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_bsV_sigma hK hs hσ hτ)
-    (hasDerivAt_bsV_vanna hK hσ hS hτ)
+    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_bsCallFormula_sigma hK hs hσ hτ)
+    (hasDerivAt_bsCallFormula_vanna hK hσ hS hτ)
 
 /-- **The volga (vomma) formula**: the σ-derivative of the vega formula is
 `vega · d₁ · d₂ / σ`. The second σ-derivative of the price itself is
-`hasDerivAt_deriv_bsV_sigma`.
+`hasDerivAt_deriv_bsCallFormula_sigma`.
 
 Strategy: vega-as-function-of-σ is `S · ϕ(d₁(σ)) · √τ`. Chain rule via the
 clean derivative `∂_σ d₁ = -d₂/σ` (above) and `ϕ'(d₁) = -d₁ ϕ(d₁)`:
 `d/dσ[ϕ(d₁(σ))] = -d₁ ϕ(d₁) · (-d₂/σ) = d₁ d₂ ϕ(d₁) / σ`. Multiply by
 constants S and √τ. -/
-private lemma hasDerivAt_bsV_volga {K r S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+private lemma hasDerivAt_bsCallFormula_volga {K r S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ)
+  :
     HasDerivAt (fun s ↦ S * gaussianPDFReal 0 1 (bsd1 S K r s τ) * Real.sqrt τ)
       (S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) * Real.sqrt τ
         * bsd1 S K r σ τ * bsd2 S K r σ τ / σ) σ := by
@@ -141,25 +145,25 @@ private lemma hasDerivAt_bsV_volga {K r S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < �
   field_simp
 
 /-- The Black–Scholes **volga** (vomma) `vega · d₁ · d₂ / σ`: the closed form of the second
-derivative of the call price in the volatility (`hasDerivAt_deriv_bsV_sigma`). -/
+derivative of the call price in the volatility (`hasDerivAt_deriv_bsCallFormula_sigma`). -/
 noncomputable def bsVolga (K r S T v : ℝ) : ℝ :=
   bsVega K r S T v * bsd1 S K r v T * bsd2 S K r v T / v
 
 /-- **Volga (vomma)**: `∂²V/∂σ² = vega · d₁ · d₂ / σ`, for the call price itself: vega is
-`∂V/∂σ` at every volatility `σ > 0` (`hasDerivAt_bsV_sigma`), and its σ-derivative is the
-volga formula (`hasDerivAt_bsV_volga`). -/
-theorem hasDerivAt_deriv_bsV_sigma {K r : ℝ} (hK : 0 < K) {S σ τ : ℝ} (hS : 0 < S)
+`∂V/∂σ` at every volatility `σ > 0` (`hasDerivAt_bsCallFormula_sigma`), and its σ-derivative is the
+volga formula (`hasDerivAt_bsCallFormula_volga`). -/
+theorem hasDerivAt_deriv_bsCallFormula_sigma {K r : ℝ} (hK : 0 < K) {S σ τ : ℝ} (hS : 0 < S)
     (hσ : 0 < σ) (hτ : 0 < τ) :
-    HasDerivAt (deriv fun σ' ↦ bsV K r σ' S τ) (bsVolga K r S τ σ) σ :=
+    HasDerivAt (deriv fun σ' ↦ bsCallFormula K r σ' S τ) (bsVolga K r S τ σ) σ :=
   hasDerivAt_deriv_of_eventually
-    ((eventually_gt_nhds hσ).mono fun _ hσ' ↦ hasDerivAt_bsV_sigma hK hS hσ' hτ)
-    (hasDerivAt_bsV_volga hS hσ hτ)
+    ((eventually_gt_nhds hσ).mono fun _ hσ' ↦ hasDerivAt_bsCallFormula_sigma hK hS hσ' hτ)
+    (hasDerivAt_bsCallFormula_volga hS hσ hτ)
 
 /-- **The charm formula**: the τ-derivative of the delta formula `Φ(d₁)` is
 `ϕ(d₁) · ((r + σ²/2)τ − log(S/K)) / (2στ√τ)`, by the chain rule: `∂_τ d₁` already has a clean
 closed form, so the magic identity is not needed. The mixed partial of the price itself is
-`hasDerivAt_tau_deriv_bsV_S`. -/
-private lemma hasDerivAt_bsV_charm {K r σ : ℝ} (hσ : 0 < σ)
+`hasDerivAt_tau_deriv_bsCallFormula_S`. -/
+private lemma hasDerivAt_bsCallFormula_charm {K r σ : ℝ} (hσ : 0 < σ)
     {S τ : ℝ} (hτ : 0 < τ) :
     HasDerivAt (fun t ↦ Phi (bsd1 S K r σ t))
       (gaussianPDFReal 0 1 (bsd1 S K r σ τ)
@@ -167,27 +171,27 @@ private lemma hasDerivAt_bsV_charm {K r σ : ℝ} (hσ : 0 < σ)
   (hasDerivAt_Phi (bsd1 S K r σ τ)).comp τ (hasDerivAt_bsd1_tau S K r σ hσ hτ)
 
 /-- **Charm**: `∂/∂τ (∂V/∂S) = ϕ(d₁) · ((r + σ²/2)τ − log(S/K)) / (2στ√τ)`, for the call
-price itself: the delta `Φ(d₁)` is `∂V/∂S` at every maturity `τ > 0` (`hasDerivAt_bsV_S`),
-and its τ-derivative is the charm formula (`hasDerivAt_bsV_charm`). -/
-theorem hasDerivAt_tau_deriv_bsV_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+price itself: the delta `Φ(d₁)` is `∂V/∂S` at every maturity `τ > 0` (`hasDerivAt_bsCallFormula_S`),
+and its τ-derivative is the charm formula (`hasDerivAt_bsCallFormula_charm`). -/
+theorem hasDerivAt_tau_deriv_bsCallFormula_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (fun t ↦ deriv (fun s ↦ bsV K r σ s t) S)
+    HasDerivAt (fun t ↦ deriv (fun s ↦ bsCallFormula K r σ s t) S)
       (gaussianPDFReal 0 1 (bsd1 S K r σ τ) *
         (((r + σ ^ 2 / 2) * τ - Real.log (S / K)) / (2 * σ * τ * Real.sqrt τ))) τ :=
   hasDerivAt_deriv_param_of_eventually
-    ((eventually_gt_nhds hτ).mono fun _ ht ↦ hasDerivAt_bsV_S hK hσ hS ht)
-    (hasDerivAt_bsV_charm hσ hτ)
+    ((eventually_gt_nhds hτ).mono fun _ ht ↦ hasDerivAt_bsCallFormula_S hK hσ hS ht)
+    (hasDerivAt_bsCallFormula_charm hσ hτ)
 
 /-- **The speed formula**: the S-derivative of the gamma formula is
 `-ϕ(d₁) (d₁ + σ√τ) / (S² σ² τ)`. The third derivative of the price itself is
-`hasDerivAt_deriv_deriv_bsV_S`.
+`hasDerivAt_deriv_deriv_bsCallFormula_S`.
 
-Gamma is the quotient `ϕ(d₁(S)) / (S σ √τ)` (`hasDerivAt_deriv_bsV_S`), so speed is
+Gamma is the quotient `ϕ(d₁(S)) / (S σ √τ)` (`hasDerivAt_deriv_bsCallFormula_S`), so speed is
 one quotient rule away. Numerator derivative is `ϕ'(d₁) ∂_S d₁ = -d₁ ϕ(d₁)/(S σ √τ)`;
 denominator derivative is the constant `σ √τ`. The two contributions carry `d₁`
 and `σ√τ` respectively, which is where the `d₁ + σ√τ` numerator comes from —
 and note the denominator is `S² σ² τ`, not `S² σ √τ`. -/
-private lemma hasDerivAt_bsV_SSS {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+private lemma hasDerivAt_bsCallFormula_SSS {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
     HasDerivAt (fun s ↦ gaussianPDFReal 0 1 (bsd1 s K r σ τ) / (s * σ * Real.sqrt τ))
       (-(gaussianPDFReal 0 1 (bsd1 S K r σ τ) * (bsd1 S K r σ τ + σ * Real.sqrt τ)
@@ -215,25 +219,25 @@ private lemma hasDerivAt_bsV_SSS {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
   ring
 
 /-- **Speed**: `∂³V/∂S³ = -ϕ(d₁) (d₁ + σ√τ) / (S² σ² τ)`, for the call price itself: the
-genuine gamma `hasDerivAt_deriv_bsV_S` holds on all of `S > 0`, and the derivative of its
-formula is `hasDerivAt_bsV_SSS`. -/
-theorem hasDerivAt_deriv_deriv_bsV_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+genuine gamma `hasDerivAt_deriv_bsCallFormula_S` holds on all of `S > 0`, and the derivative of its
+formula is `hasDerivAt_bsCallFormula_SSS`. -/
+theorem hasDerivAt_deriv_deriv_bsCallFormula_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (deriv (deriv fun s ↦ bsV K r σ s τ))
+    HasDerivAt (deriv (deriv fun s ↦ bsCallFormula K r σ s τ))
       (-(gaussianPDFReal 0 1 (bsd1 S K r σ τ) * (bsd1 S K r σ τ + σ * Real.sqrt τ) /
         (S ^ 2 * σ ^ 2 * τ))) S :=
   hasDerivAt_deriv_of_eventually
-    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_deriv_bsV_S hK hσ hs hτ)
-    (hasDerivAt_bsV_SSS hK hσ hS hτ)
+    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_deriv_bsCallFormula_S hK hσ hs hτ)
+    (hasDerivAt_bsCallFormula_SSS hK hσ hS hτ)
 
 /-- **The color formula**: the τ-derivative of the gamma formula `ϕ(d₁) / (S σ √τ)` is
 `-ϕ(d₁) · (1 + (2 r τ - d₂ σ √τ) · d₁ / (σ √τ)) / (2 S τ σ √τ)`. The mixed partial of the
-price itself is `hasDerivAt_tau_deriv_deriv_bsV_S`.
+price itself is `hasDerivAt_tau_deriv_deriv_bsCallFormula_S`.
 
 Strategy: one quotient rule on the gamma formula. The numerator derivative is
 `ϕ'(d₁) ∂_τ d₁ = -d₁ ϕ(d₁) ∂_τ d₁` with the clean closed form of `∂_τ d₁`
 (`hasDerivAt_bsd1_tau`); the denominator `S σ √τ` contributes `S σ / (2 √τ)`. -/
-private lemma hasDerivAt_bsV_color {K r σ : ℝ} (hσ : 0 < σ)
+private lemma hasDerivAt_bsCallFormula_color {K r σ : ℝ} (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
     HasDerivAt (fun t ↦ gaussianPDFReal 0 1 (bsd1 S K r σ t) / (S * σ * Real.sqrt t))
       (-(gaussianPDFReal 0 1 (bsd1 S K r σ τ) *
@@ -274,25 +278,26 @@ private lemma hasDerivAt_bsV_color {K r σ : ℝ} (hσ : 0 < σ)
 /-- **Color**: `∂/∂τ (∂²V/∂S²) = -ϕ(d₁) · (1 + (2 r τ - d₂ σ √τ) · d₁ / (σ √τ)) / (2 S τ σ √τ)`,
 the market-convention name for the τ-decay of gamma, for the call price itself: the gamma
 formula `ϕ(d₁) / (S σ √τ)` is the second S-derivative of the price at every maturity `τ > 0`
-(`hasDerivAt_deriv_bsV_S`), and its τ-derivative is the color formula (`hasDerivAt_bsV_color`). -/
-theorem hasDerivAt_tau_deriv_deriv_bsV_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+(`hasDerivAt_deriv_bsCallFormula_S`), and its τ-derivative is the color formula
+(`hasDerivAt_bsCallFormula_color`). -/
+theorem hasDerivAt_tau_deriv_deriv_bsCallFormula_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (fun t ↦ deriv (deriv fun s ↦ bsV K r σ s t) S)
+    HasDerivAt (fun t ↦ deriv (deriv fun s ↦ bsCallFormula K r σ s t) S)
       (-(gaussianPDFReal 0 1 (bsd1 S K r σ τ) *
         (1 + (2 * r * τ - bsd2 S K r σ τ * σ * Real.sqrt τ) *
           (bsd1 S K r σ τ / (σ * Real.sqrt τ))) / (2 * S * τ * σ * Real.sqrt τ))) τ :=
   hasDerivAt_deriv_param_of_eventually
-    ((eventually_gt_nhds hτ).mono fun _ ht ↦ hasDerivAt_deriv_bsV_S hK hσ hS ht)
-    (hasDerivAt_bsV_color hσ hS hτ)
+    ((eventually_gt_nhds hτ).mono fun _ ht ↦ hasDerivAt_deriv_bsCallFormula_S hK hσ hS ht)
+    (hasDerivAt_bsCallFormula_color hσ hS hτ)
 
 /-- **The zomma formula**: the σ-derivative of the gamma formula `ϕ(d₁) / (S σ √τ)` is
 `ϕ(d₁) (d₁ d₂ - 1) / (S σ² √τ)`. The mixed partial of the price itself is
-`hasDerivAt_sigma_deriv_deriv_bsV_S`.
+`hasDerivAt_sigma_deriv_deriv_bsCallFormula_S`.
 
 Strategy: one quotient rule with the clean shortcut `∂_σ d₁ = -d₂ / σ`
 (`hasDerivAt_bsd1_sigma_clean`): the numerator derivative is `-d₁ ϕ(d₁) · (-d₂ / σ)`, the
 denominator `S σ √τ` contributes `S √τ`. -/
-private lemma hasDerivAt_bsV_zomma {K r : ℝ} {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
+private lemma hasDerivAt_bsCallFormula_zomma {K r : ℝ} {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     (hτ : 0 < τ) :
     HasDerivAt (fun s ↦ gaussianPDFReal 0 1 (bsd1 S K r s τ) / (S * s * Real.sqrt τ))
       (gaussianPDFReal 0 1 (bsd1 S K r σ τ) * (bsd1 S K r σ τ * bsd2 S K r σ τ - 1) /
@@ -316,24 +321,25 @@ private lemma hasDerivAt_bsV_zomma {K r : ℝ} {S σ τ : ℝ} (hS : 0 < S) (hσ
 /-- **Zomma**: `∂/∂σ (∂²V/∂S²) = ϕ(d₁) (d₁ d₂ - 1) / (S σ² √τ)`, the market-convention name
 for the sensitivity of gamma to volatility, for the call price itself: the gamma formula
 `ϕ(d₁) / (S σ √τ)` is the second S-derivative of the price at every volatility `σ > 0`
-(`hasDerivAt_deriv_bsV_S`), and its σ-derivative is the zomma formula (`hasDerivAt_bsV_zomma`). -/
-theorem hasDerivAt_sigma_deriv_deriv_bsV_S {K r : ℝ} (hK : 0 < K)
+(`hasDerivAt_deriv_bsCallFormula_S`), and its σ-derivative is the zomma formula
+(`hasDerivAt_bsCallFormula_zomma`). -/
+theorem hasDerivAt_sigma_deriv_deriv_bsCallFormula_S {K r : ℝ} (hK : 0 < K)
     {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
-    HasDerivAt (fun v ↦ deriv (deriv fun s ↦ bsV K r v s τ) S)
+    HasDerivAt (fun v ↦ deriv (deriv fun s ↦ bsCallFormula K r v s τ) S)
       (gaussianPDFReal 0 1 (bsd1 S K r σ τ) * (bsd1 S K r σ τ * bsd2 S K r σ τ - 1) /
         (S * σ ^ 2 * Real.sqrt τ)) σ :=
   hasDerivAt_deriv_param_of_eventually
-    ((eventually_gt_nhds hσ).mono fun _ hv ↦ hasDerivAt_deriv_bsV_S hK hv hS hτ)
-    (hasDerivAt_bsV_zomma hS hσ hτ)
+    ((eventually_gt_nhds hσ).mono fun _ hv ↦ hasDerivAt_deriv_bsCallFormula_S hK hv hS hτ)
+    (hasDerivAt_bsCallFormula_zomma hS hσ hτ)
 
 /-- **The veta formula**: the τ-derivative of the vega formula `S ϕ(d₁) √τ` is
 `-S ϕ(d₁) √τ · (r d₁ / (σ √τ) - (1 + d₁ d₂) / (2 τ))`. The mixed partial of the price
-itself is `hasDerivAt_tau_deriv_bsV_sigma`.
+itself is `hasDerivAt_tau_deriv_bsCallFormula_sigma`.
 
 Strategy: one product rule on `S ϕ(d₁(τ)) √τ`: the pdf derivative is `-d₁ ϕ(d₁) ∂_τ d₁`
 with the clean closed form of `∂_τ d₁` (`hasDerivAt_bsd1_tau`), and `√τ` contributes
 `1 / (2 √τ)`. -/
-private lemma hasDerivAt_bsV_veta {K r σ : ℝ} (hσ : 0 < σ)
+private lemma hasDerivAt_bsCallFormula_veta {K r σ : ℝ} (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
     HasDerivAt (fun t ↦ S * gaussianPDFReal 0 1 (bsd1 S K r σ t) * Real.sqrt t)
       (-(S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) * Real.sqrt τ *
@@ -366,25 +372,26 @@ private lemma hasDerivAt_bsV_veta {K r σ : ℝ} (hσ : 0 < σ)
 
 /-- **Veta**: `∂/∂τ (∂V/∂σ) = -S ϕ(d₁) √τ · (r d₁ / (σ √τ) - (1 + d₁ d₂) / (2 τ))`, the
 market-convention name for the time decay of vega, for the call price itself: the vega
-formula `S ϕ(d₁) √τ` is `∂V/∂σ` at every maturity `τ > 0` (`hasDerivAt_bsV_sigma`), and its
-τ-derivative is the veta formula (`hasDerivAt_bsV_veta`). -/
-theorem hasDerivAt_tau_deriv_bsV_sigma {K r : ℝ} (hK : 0 < K)
+formula `S ϕ(d₁) √τ` is `∂V/∂σ` at every maturity `τ > 0` (`hasDerivAt_bsCallFormula_sigma`), and
+its
+τ-derivative is the veta formula (`hasDerivAt_bsCallFormula_veta`). -/
+theorem hasDerivAt_tau_deriv_bsCallFormula_sigma {K r : ℝ} (hK : 0 < K)
     {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
-    HasDerivAt (fun t ↦ deriv (fun v ↦ bsV K r v S t) σ)
+    HasDerivAt (fun t ↦ deriv (fun v ↦ bsCallFormula K r v S t) σ)
       (-(S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) * Real.sqrt τ *
         (r * bsd1 S K r σ τ / (σ * Real.sqrt τ)
           - (1 + bsd1 S K r σ τ * bsd2 S K r σ τ) / (2 * τ)))) τ :=
   hasDerivAt_deriv_param_of_eventually
-    ((eventually_gt_nhds hτ).mono fun _ ht ↦ hasDerivAt_bsV_sigma hK hS hσ ht)
-    (hasDerivAt_bsV_veta hσ hS hτ)
+    ((eventually_gt_nhds hτ).mono fun _ ht ↦ hasDerivAt_bsCallFormula_sigma hK hS hσ ht)
+    (hasDerivAt_bsCallFormula_veta hσ hS hτ)
 
 /-- **The ultima formula**: the σ-derivative of the volga formula
 `S ϕ(d₁) √τ d₁ d₂ / σ` is `-S ϕ(d₁) √τ (d₁ d₂ (1 - d₁ d₂) + d₁² + d₂²) / σ²`. The third
-σ-derivative of the price itself is `hasDerivAt_deriv_deriv_bsV_sigma`.
+σ-derivative of the price itself is `hasDerivAt_deriv_deriv_bsCallFormula_sigma`.
 
 Strategy: one product rule plus the quotient by σ on the volga formula, with the clean
 shortcuts `∂_σ d₁ = -d₂ / σ` (`hasDerivAt_bsd1_sigma_clean`) and `∂_σ d₂ = -d₂ / σ - √τ`. -/
-private lemma hasDerivAt_bsV_ultima {K r : ℝ} {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
+private lemma hasDerivAt_bsCallFormula_ultima {K r : ℝ} {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     (hτ : 0 < τ) :
     HasDerivAt (fun s ↦ S * gaussianPDFReal 0 1 (bsd1 S K r s τ) * Real.sqrt τ *
         bsd1 S K r s τ * bsd2 S K r s τ / s)
@@ -417,16 +424,16 @@ private lemma hasDerivAt_bsV_ultima {K r : ℝ} {S σ τ : ℝ} (hS : 0 < S) (h�
 
 /-- **Ultima**: `∂/∂σ (∂²V/∂σ²) = -S ϕ(d₁) √τ (d₁ d₂ (1 - d₁ d₂) + d₁² + d₂²) / σ²`, the
 market-convention name for the sensitivity of volga to volatility, for the call price itself:
-the volga formula is `∂²V/∂σ²` at every volatility `σ > 0` (`hasDerivAt_deriv_bsV_sigma`),
-and its σ-derivative is the ultima formula (`hasDerivAt_bsV_ultima`). -/
-theorem hasDerivAt_deriv_deriv_bsV_sigma {K r : ℝ} (hK : 0 < K)
+the volga formula is `∂²V/∂σ²` at every volatility `σ > 0` (`hasDerivAt_deriv_bsCallFormula_sigma`),
+and its σ-derivative is the ultima formula (`hasDerivAt_bsCallFormula_ultima`). -/
+theorem hasDerivAt_deriv_deriv_bsCallFormula_sigma {K r : ℝ} (hK : 0 < K)
     {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
-    HasDerivAt (deriv (deriv fun v ↦ bsV K r v S τ))
+    HasDerivAt (deriv (deriv fun v ↦ bsCallFormula K r v S τ))
       (-(S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) * Real.sqrt τ *
         (bsd1 S K r σ τ * bsd2 S K r σ τ * (1 - bsd1 S K r σ τ * bsd2 S K r σ τ) +
           bsd1 S K r σ τ ^ 2 + bsd2 S K r σ τ ^ 2) / σ ^ 2)) σ :=
   hasDerivAt_deriv_of_eventually
-    ((eventually_gt_nhds hσ).mono fun _ hv ↦ hasDerivAt_deriv_bsV_sigma hK hS hv hτ)
-    (hasDerivAt_bsV_ultima hS hσ hτ)
+    ((eventually_gt_nhds hσ).mono fun _ hv ↦ hasDerivAt_deriv_bsCallFormula_sigma hK hS hv hτ)
+    (hasDerivAt_bsCallFormula_ultima hS hσ hτ)
 
 end MathFin

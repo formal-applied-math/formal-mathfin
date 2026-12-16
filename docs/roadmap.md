@@ -29,7 +29,7 @@ drift. Breadth is still welcome, but only on the terms below.
 Every module connects to the library (`tests/test_architecture.py`):
 
 * It stands on the library's objects. There is one normal law (`Phi`, `PhiInv`, `quantile`), one
-  `valueAtRisk`, one Black–Scholes price `bsV`, one numéraire, one bond lemma. Where a new area has
+  `valueAtRisk`, one Black–Scholes price `bsCallFormula`, one numéraire, one bond lemma. Where a new area has
   its own encoding of an existing object, the two are proved equal.
 * A formula the library can derive is derived, not posited. A cost-of-carry forward comes from
   `forward_price_from_no_arbitrage`; a bond price comes from a pricing measure the library

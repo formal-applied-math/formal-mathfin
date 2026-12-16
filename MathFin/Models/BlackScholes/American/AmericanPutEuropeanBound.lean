@@ -32,7 +32,7 @@ exercise-boundary results (`bsPDiv_le_brownianAmericanPut`,
 Not proved here: that the inequality is strict (a positive early-exercise premium), or any
 optimal-stopping characterization of the value. The strict version, at spots strictly below
 the exercise threshold, is `PremiumStrict.lean`'s
-`bsP_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold`.
+`bsPutFormula_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold`.
 
 ## Main results
 
@@ -40,7 +40,8 @@ the exercise threshold, is `PremiumStrict.lean`'s
 * `bsPDiv_le_americanPutValue`: the American put value over any filtration dominates `bsPDiv`.
 * `bsPDiv_le_brownianAmericanPut`, `bsPDiv_le_brownianUsualAmericanPut`: the constructed
   Brownian model on its raw and on its usual filtration.
-* `bsP_le_brownianUsualAmericanPut`: without dividends, the Black–Scholes put `bsP`.
+* `bsPutFormula_le_brownianUsualAmericanPut`: without dividends, the Black–Scholes put
+`bsPutFormula`.
 
 ## References
 
@@ -118,10 +119,11 @@ theorem bsPDiv_le_brownianUsualAmericanPut {K r q σ S : ℝ} (hK : 0 < K) (hr :
     brownian_completed_measurable hK.le hr hS.le
 
 /-- Without dividends (`q = 0`): the American put of the constructed Brownian model on its usual
-filtration is at least the Black–Scholes put `bsP K r σ S T = K e^{−rT}Φ(−d₂) − SΦ(−d₁)`. -/
-theorem bsP_le_brownianUsualAmericanPut {K r σ S : ℝ} (hK : 0 < K) (hr : 0 ≤ r)
+filtration is at least the Black–Scholes put `bsPutFormula K r σ S T = K e^{−rT}Φ(−d₂) − SΦ(−d₁)`.
+-/
+theorem bsPutFormula_le_brownianUsualAmericanPut {K r σ S : ℝ} (hK : 0 < K) (hr : 0 ≤ r)
     (hσ : 0 < σ) (hS : 0 < S) {T : ℝ≥0} (hT : 0 < T) :
-    bsP K r σ S T ≤ brownianUsualAmericanPut K r 0 σ S T := by
+    bsPutFormula K r σ S T ≤ brownianUsualAmericanPut K r 0 σ S T := by
   simpa [bsPDiv] using bsPDiv_le_brownianUsualAmericanPut (q := 0) hK hr hσ hS hT
 
 end MathFin.BlackScholes.AmericanPut.Stopping
