@@ -27,6 +27,12 @@ martingale measure (`ftap_discrete` on a finite space, by Stiemke's lemma;
 finite space completeness is its uniqueness (`ftap_two`, whose existence half is the first
 theorem).
 
+The discounted gains of a dividend-paying asset connect the FTAP to the DCF recursion.
+`DCF.priceAt_eq_of_discountedGains` then identifies the ex-payment DCF value with the
+conditional price of a contract representing the remaining payments and continuation value.
+In the semistatic branch, `calibratedMartingaleMeasures` adds a prescribed terminal law to
+the martingale measure, allowing the same measure to price the stock gain and the static payoff.
+
 ## Three dualities of one set of measures
 
 | primal set | what the duality says | in the library |

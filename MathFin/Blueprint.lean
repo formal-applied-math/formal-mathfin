@@ -1249,8 +1249,8 @@ attribute [blueprint "thm:first-ftap"
   and only if there is an equivalent martingale measure (Harrison–Pliska). Finite $\Omega$
   only: one period with a finite-dimensional vector price on an arbitrary probability space is
   `ftap_one_period_vector`, an equivalent martingale measure precludes arbitrage on any space
-  (`IsEMM.noArbitrage`), and the general discrete-time theorem for one asset is
-  `thm:dmw-ftap`. -/)]
+  (`IsEMM.noArbitrage`). The discrete-time theorem for finitely many assets on a general
+  probability space is `thm:dmw-multi-asset`. -/)]
   MathFin.ftap_discrete
 
 attribute [blueprint "thm:variance-optimal-hedging"
