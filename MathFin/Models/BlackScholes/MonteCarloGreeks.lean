@@ -9,7 +9,7 @@ public import MathFin.Models.BlackScholes.Digital
 public import MathFin.Models.BlackScholes.Forward
 public import MathFin.Models.BlackScholes.Call
 public import MathFin.Models.BlackScholes.GBMLogMoments
-public import MathFin.Models.BlackScholes.Market
+public import MathFin.Models.BlackScholes.CallSpot
 public import MathFin.Models.BlackScholes.PDE
 public import MathFin.Probability.Gaussian.GaussianCDFDeriv
 public import MathFin.Probability.Gaussian.GaussianMoments
@@ -462,29 +462,5 @@ theorem likelihoodRatioDeltaPayoff_mean {Q : Measure Ω} [IsProbabilityMeasure Q
   linear_combination (S * (σ * Real.sqrt T) * (σ * Real.sqrt T) * Phi (bsd1 S K r σ T)
       + S * (σ * Real.sqrt T) * gaussianPDFReal 0 1 (bsd1 S K r σ T)) * hXYE
     + (σ * Real.sqrt T) * hMagic
-
-/-! ### The delta of the Black–Scholes market price -/
-
-/-- **The delta of the Black–Scholes market price.** The price of the European call in the
-Black–Scholes market, as a function of the initial spot, is differentiable, and its
-derivative is the Black–Scholes delta `Φ(d₁)` — the pathwise and likelihood-ratio estimators
-of this module estimate exactly this derivative (`pathwiseDelta_deriv`,
-`likelihoodRatioDeltaPayoff_mean`). -/
-theorem hasDerivAt_marketPrice_S {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) {m r : ℝ} {K : ℝ} {T H : ℝ≥0}
-    (hTH : T ≤ H) {S : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :
-    HasDerivAt (fun S' : ℝ ↦ (Contracts.BlackScholes.market μ hWmeas S' m r σ).price
-        (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
-        (Contracts.europeanCall K T))
-      (Phi (bsd1 S K r σ T)) S := by
-  have hEq : (fun S' : ℝ ↦ (Contracts.BlackScholes.market μ hWmeas S' m r σ).price
-        (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
-        (Contracts.europeanCall K T))
-      =ᶠ[nhds S] (fun S' : ℝ ↦ bsV K r σ S' T) := by
-    filter_upwards [(eventually_gt_nhds hS)] with S' hS'
-    exact Contracts.BlackScholes.price_europeanCall_eq_bsV (m := m) (r := r)
-      hW hWmeas hTH hS' hK hσ hT
-  exact (hasDerivAt_bsV_S hK hσ hS hT).congr_of_eventuallyEq hEq
 
 end MathFin

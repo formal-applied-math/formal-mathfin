@@ -2877,10 +2877,6 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.bsV_scale
 
-/-- info: 'MathFin.bsV_spot_tangent_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.bsV_spot_tangent_lt
-
 /-- info: 'MathFin.bsV_strict_gt_immediate_exercise' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.bsV_strict_gt_immediate_exercise
@@ -5129,6 +5125,10 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.marketCallPrice_bisect_threshold_root
 
+/-- info: 'MathFin.marketPrice_spot_tangent_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.marketPrice_spot_tangent_lt
+
 /-- info: 'MathFin.market_currencySwapForwards_price_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.market_currencySwapForwards_price_zero
@@ -5901,10 +5901,6 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.strictConvexOn_bsV_K
 
-/-- info: 'MathFin.strictConvexOn_bsV_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.strictConvexOn_bsV_S
-
 /-- info: 'MathFin.strictConvexOn_integral_call' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.strictConvexOn_integral_call
@@ -5912,6 +5908,10 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.strictConvexOn_jumpDiffusionCallPrice_strike' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.strictConvexOn_jumpDiffusionCallPrice_strike
+
+/-- info: 'MathFin.strictConvexOn_marketPrice_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.strictConvexOn_marketPrice_S
 
 /-- info: 'MathFin.strictlyElicits_expectileLoss' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
