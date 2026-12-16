@@ -555,6 +555,30 @@ lognormal laws only.
 Not proved. Risk budgets other than the equal one; long-only or other inequality constraints in the
 Markowitz characterisation.
 
+### SABR fixed-strike chain-rule Greeks (2026-12-11)
+
+Two `full` entries, `mf-sabr-fixed-strike-chain-rule-delta` and
+`mf-sabr-fixed-strike-chain-rule-vega` (benchmarks/black_scholes.json), module
+`MathFin/Models/ModelFree/SABRChainRuleGreeks.lean` plus the machinery in
+`MathFin/Models/StochVol/SABRImpliedVol.lean`. They close the disclosed gap of
+`mf-sabr-atm-chain-rule-delta` (the map's item: the landed ATM chain rule proved
+`σ_B(f, f)`'s chain rule, not Hagan's genuine fixed-strike one).
+
+Proved: the derivative pair of Hagan's `x(z)` — `hasDerivAt_sabrX` (`x'(z) = 1/√(1-2ρz+z²)`)
+and `hasDerivAt_deriv_sabrX` (`x''(z) = -(z-ρ)/(1-2ρz+z²)^{3/2}`), `|ρ| < 1`, with the sign
+fact `sabrX_ne_zero` (`x(z)` has the sign of `z`) and the log-argument positivity
+`sabrX_arg_pos` at every `z`; the smile's differentiability away from the diagonal
+(`differentiableAt_sabrImpliedVol_F`, `differentiableAt_sabrImpliedVol_alpha`, no hypothesis
+on `ν` or `α` needed for the forward case since `ν/α = 0` makes the `z/x(z)` factor constant);
+the fixed-strike chain rules of Hagan et al., eq. 3.9 (forward sensitivity) and eq. 3.6
+(alpha sensitivity), away from the diagonal. The market statements use a rate-zero Black–Scholes
+market with the smile value as volatility. With the spot fixed, the closed-form values converge
+to the ATM value as the strike approaches the spot
+(`sabrImpliedVol_bsCallFormula_price_tendsto_atm`).
+
+The diagonal statement concerns the values of the call family. The fixed-strike and backbone
+derivatives each use the curve specified in their own statements.
+
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
 One `full` entry, `mf-dupire-local-vol-discounted` (benchmarks/black_scholes.json), module

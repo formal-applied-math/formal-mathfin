@@ -3606,6 +3606,26 @@ end MathFin.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.sabrATMVol_marketPrice_vega_chainRule
 
+/-- info: 'MathFin.sabrImpliedVol_bsCallFormula_delta_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_bsCallFormula_delta_chainRule
+
+/-- info: 'MathFin.sabrImpliedVol_bsCallFormula_vega_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_bsCallFormula_vega_chainRule
+
+/-- info: 'MathFin.sabrImpliedVol_marketPrice_delta_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_marketPrice_delta_chainRule
+
+/-- info: 'MathFin.sabrImpliedVol_marketPrice_vega_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_marketPrice_vega_chainRule
+
+/-- info: 'MathFin.sabrImpliedVol_bsCallFormula_price_tendsto_atm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_bsCallFormula_price_tendsto_atm
+
 /-- info: 'MathFin.DeFi.clHistoricalVaR_eq_valueAtRisk_contractValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DeFi.clHistoricalVaR_eq_valueAtRisk_contractValue

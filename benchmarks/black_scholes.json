@@ -2688,6 +2688,48 @@
       }
     },
     {
+      "id": "mf-sabr-fixed-strike-chain-rule-delta",
+      "name": "SABR Fixed-Strike Chain-Rule Delta",
+      "domain": "mathematical_finance",
+      "description": "At positive strike, forward, volatility and maturity, away from the diagonal, the Black call read along Hagan’s fixed-strike volatility smile has derivative Delta_Black + Vega_Black times the forward derivative of the smile. The snippet proves both the formula identity and the derivative of the call price in the rate-zero Black–Scholes market under its Girsanov pricing measure.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SABRChainRuleGreeks\n\nopen MathFin ProbabilityTheory MeasureTheory Filter Topology\nopen scoped NNReal\nopen MathFin.Contracts MathFin.Contracts.BlackScholes\n\ntheorem sabr_fixed_strike_chain_rule_delta_thm {K S α β ρ ν tex : ℝ} (hK : 0 < K)\n    (hS : 0 < S) (hKS : S ≠ K) (hρ1 : |ρ| < 1)\n    (hσ : 0 < sabrImpliedVol K S α β ρ ν tex) (htex : 0 < tex) :\n    HasDerivAt (fun s ↦ bsCallFormula K 0 (sabrImpliedVol K s α β ρ ν tex) s tex)\n      (Phi (bsd1 S K 0 (sabrImpliedVol K S α β ρ ν tex) tex)\n        + S * gaussianPDFReal 0 1 (bsd1 S K 0 (sabrImpliedVol K S α β ρ ν tex) tex)\n          * Real.sqrt tex * deriv (fun s ↦ sabrImpliedVol K s α β ρ ν tex) S) S :=\n  sabrImpliedVol_bsCallFormula_delta_chainRule hK hS hKS hρ1 hσ htex\n\n/-- The same fixed-strike Delta as the derivative of the Black-Scholes market price (rate `0`,\nGirsanov pricing measure of `m / σ_B(K, s)`) of the European call struck at `K`. -/\ntheorem sabr_fixed_strike_market_price_delta_thm {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) {K f α β ρ ν m : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)\n    (hK : 0 < K) (hf : 0 < f) (hKS : f ≠ K) (hρ1 : |ρ| < 1)\n    (hσ : 0 < sabrImpliedVol K f α β ρ ν T) (hT : 0 < (T : ℝ)) :\n    HasDerivAt (fun s ↦ (market μ hWmeas s m 0 (sabrImpliedVol K s α β ρ ν T)).price\n        (constGirsanovMeasure hW hWmeas ((m - 0) / sabrImpliedVol K s α β ρ ν T) H)\n        (europeanCall K T))\n      (Phi (bsd1 f K 0 (sabrImpliedVol K f α β ρ ν T) T)\n        + f * gaussianPDFReal 0 1 (bsd1 f K 0 (sabrImpliedVol K f α β ρ ν T) T) * Real.sqrt T *\n          deriv (fun s ↦ sabrImpliedVol K s α β ρ ν T) f) f :=\n  sabrImpliedVol_marketPrice_delta_chainRule hW hWmeas hTH hK hf hKS hρ1 hσ hT\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hagan, Kumar, Lesniewski & Woodward, \"Managing Smile Risk,\" Wilmott Magazine, September 2002, pp. 84-108, section 3.2, eq. 3.9 (the chain-rule Delta risk) applied to the fixed-strike smile of eqs. 2.17a-c",
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full proof of the fixed-strike chain rule for Hagan et al. equations 2.17a and 3.9. The strike and SABR parameters are fixed as the forward varies. The market version uses Black–Scholes at rate zero with the smile value as volatility and a Girsanov horizon covering maturity.",
+        "citations": [
+          {
+            "key": "HaganKumarLesniewskiWoodward2002"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mf-sabr-fixed-strike-chain-rule-vega",
+      "name": "SABR Fixed-Strike Chain-Rule Vega",
+      "domain": "mathematical_finance",
+      "description": "At positive strike, forward, volatility and maturity, away from the diagonal and with nonzero alpha, the derivative in alpha of the Black call read along Hagan’s smile is Vega_Black times the alpha derivative of the smile. The snippet proves both the formula identity and the derivative of the call price in the rate-zero Black–Scholes market under its Girsanov pricing measure.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SABRChainRuleGreeks\n\nopen MathFin ProbabilityTheory MeasureTheory Filter Topology\nopen scoped NNReal\nopen MathFin.Contracts MathFin.Contracts.BlackScholes\n\ntheorem sabr_fixed_strike_chain_rule_vega_thm {K S α β ρ ν tex : ℝ} (hK : 0 < K) (hS : 0 < S)\n    (hKS : S ≠ K) (hρ1 : |ρ| < 1) (hα : α ≠ 0)\n    (hσ : 0 < sabrImpliedVol K S α β ρ ν tex) (htex : 0 < tex) :\n    HasDerivAt (fun a ↦ bsCallFormula K 0 (sabrImpliedVol K S a β ρ ν tex) S tex)\n      (S * gaussianPDFReal 0 1 (bsd1 S K 0 (sabrImpliedVol K S α β ρ ν tex) tex)\n        * Real.sqrt tex * deriv (fun a ↦ sabrImpliedVol K S a β ρ ν tex) α) α :=\n  sabrImpliedVol_bsCallFormula_vega_chainRule hK hS hKS hρ1 hα hσ htex\n\n/-- The same fixed-strike Vega as the derivative of the Black-Scholes market price (rate `0`,\nGirsanov pricing measure of `m / σ_B(K, S, a)`) of the European call struck at `K`. -/\ntheorem sabr_fixed_strike_market_price_vega_thm {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) {K f α β ρ ν m : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)\n    (hK : 0 < K) (hf : 0 < f) (hKS : f ≠ K) (hρ1 : |ρ| < 1) (hα : α ≠ 0)\n    (hσ : 0 < sabrImpliedVol K f α β ρ ν T) (hT : 0 < (T : ℝ)) :\n    HasDerivAt (fun a ↦ (market μ hWmeas f m 0 (sabrImpliedVol K f a β ρ ν T)).price\n        (constGirsanovMeasure hW hWmeas ((m - 0) / sabrImpliedVol K f a β ρ ν T) H)\n        (europeanCall K T))\n      (f * gaussianPDFReal 0 1 (bsd1 f K 0 (sabrImpliedVol K f α β ρ ν T) T) * Real.sqrt T *\n        deriv (fun a ↦ sabrImpliedVol K f a β ρ ν T) α) α :=\n  sabrImpliedVol_marketPrice_vega_chainRule hW hWmeas hTH hK hf hKS hρ1 hα hσ hT\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hagan, Kumar, Lesniewski & Woodward, \"Managing Smile Risk,\" Wilmott Magazine, September 2002, pp. 84-108, section 3.2, eq. 3.6 (the vega risk) applied to the fixed-strike smile of eqs. 2.17a-c",
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full proof of the alpha chain rule for Hagan et al. equations 2.17a and 3.6. The strike and forward are fixed as alpha varies. The market version uses Black–Scholes at rate zero with the smile value as volatility and a Girsanov horizon covering maturity.",
+        "citations": [
+          {
+            "key": "HaganKumarLesniewskiWoodward2002"
+          }
+        ]
+      }
+    },
+    {
       "id": "mf-black-scholes-market-pricing-measure",
       "name": "The Girsanov Measure of the Market Price of Risk Is a Pricing Measure of the Black-Scholes Market and Prices the European Call at the Black-Scholes Formula",
       "domain": "mathematical_finance",
