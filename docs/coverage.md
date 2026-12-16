@@ -561,9 +561,9 @@ the fixed-strike chain-rule Delta of eq. 3.9 (`sabrImpliedVol_bsV_delta_chainRul
 ATM price family the landed ATM chain rule differentiates). The paper prints no derivative of
 `x(z)`; the slope is derived here, and the second derivative ships as auxiliary machinery no
 proof of the chain rules consumes (only its own corollary
-`hasDerivAt_deriv_sabrX_zero` does). Corpus delta at this section's date: +2 entries,
-+2 `full` (the branch's two; the corpus's absolute counts moved with the merges of main and
-are read from README at HEAD: 1151 entries, 1102 `full`).
+`hasDerivAt_deriv_sabrX_zero` does). Corpus delta from this section's
+entries: +2 entries, +2 `full` (the branch's two; the corpus's absolute counts move with every
+merge of main and are read from README at HEAD, so they are not pinned here).
 
 Not proved: the slope-level diagonal reduction — the limit of the fixed-strike smile slope as
 `K → S` differs from the ATM curve's slope by the smile's strike-slope `∂σ_B/∂K` (the Vega's
