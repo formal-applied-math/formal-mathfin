@@ -6054,16 +6054,16 @@
     "mf-sabr-atm-chain-rule-delta": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 1.9,
-      "input_hash": "89d18931e524c55a0636fc930161c347e91da56ec432a8baad4e6b7cf23c461a",
-      "verified_at_commit": "dd753b0"
+      "elapsed_s": 6.8,
+      "input_hash": "0a5f1beabc6e08fbf7608672c9fcd034382e77c01261eb3b084b451e3a66a986",
+      "verified_at_commit": "01f88364"
     },
     "mf-sabr-atm-chain-rule-vega": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "70dc1d1403c5175d19654c359779eef854c11c06db1efd8edd4ec70f0ff8d64a",
-      "verified_at_commit": "dd753b0"
+      "elapsed_s": 2.1,
+      "input_hash": "2acee3d8e7995f7fd2ce0a741167d3392dbd9c9bfb1b46f43ee5878d022250cc",
+      "verified_at_commit": "01f88364"
     },
     "mf-sabr-backbone-law": {
       "benchmark_file": "black_scholes.json",
@@ -6082,16 +6082,16 @@
     "mf-sabr-fixed-strike-chain-rule-delta": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "ba908999bc93a2c640694c51e5eb113159928ba4c9c4a1f504d5538d402b844e",
-      "verified_at_commit": "dd753b0"
+      "elapsed_s": 2.2,
+      "input_hash": "f0957ad16bc4c75d241e45190f8907e4bc82ddba252cd8b7946d5d47a8e75b05",
+      "verified_at_commit": "01f88364"
     },
     "mf-sabr-fixed-strike-chain-rule-vega": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
       "elapsed_s": 2.3,
-      "input_hash": "4ed6245f6ece6cf040028b7a27205bb487ada1368efdb65825cdc777d24397b5",
-      "verified_at_commit": "dd753b0"
+      "input_hash": "a67282c52335bd3d1907ecd41da77cfff4a6637fc3677445493468c6a149796e",
+      "verified_at_commit": "01f88364"
     },
     "mf-sabr-fk-omega0-nu-zero-limit": {
       "benchmark_file": "black_scholes.json",
