@@ -1287,24 +1287,21 @@ attribute [blueprint "thm:second-ftap"
   MathFin.ftap_two
 
 attribute [blueprint "thm:market-ftap"
-  (title := "The fundamental theorem of asset pricing for a market")
-  (statement := /-- A one-asset market on a finite sample space whose reference measure charges
-  every state has no arbitrage when trading at the dates of a grid (no bounded predictable
-  strategy on the deflated price sampled along the grid is an arbitrage) if and only if the
-  market traded on the grid has a pricing measure. A pricing measure of the market itself up to a
-  horizon rules out arbitrage on every grid inside the horizon, on any space. On a general
-  probability space, for one asset, the equivalence is `thm:dmw-ftap`. -/)]
+  (title := "Grid FTAP for a finite reference measure")
+  (statement := /-- With finitely many assets and a finite reference measure charging every
+  state, joint no arbitrage on a fixed grid is equivalent to the existence of one pricing
+  measure for the sampled market. Normalizing the reference measure preserves null sets.
+  A pricing measure of the original market rules out joint arbitrage on any grid within
+  its horizon. -/)]
   MathFin.Market.noArbitrage_iff_exists_isPricingMeasure_of_finite
 
 attribute [blueprint "thm:dmw-ftap"
-  (title := "Dalang–Morton–Willinger FTAP for one asset on a general space")
-  (statement := /-- For one asset on a general probability space, no integrability, no
-  finiteness of the space and no measurable-selection hypothesis: a one-asset market has no
-  arbitrage when trading at the dates of a grid if and only if the market traded on the grid
-  has a pricing measure. The bare process version is that an adapted real price has no
-  arbitrage up to a finite horizon if and only if it has an equivalent martingale measure
-  (`noArbitrage_iff_exists_isEMM` at `F = ℝ`), built by backward induction with unnormalised
-  one-period weights; several assets are `thm:dmw-multi-asset`. -/)]
+  (title := "Dalang–Morton–Willinger FTAP on a market trading grid")
+  (statement := /-- On a general probability space a market with finitely many assets has
+  no arbitrage from joint trading on a fixed grid exactly when its sampled market admits
+  a common pricing measure. Dalang–Morton–Willinger applies to the vector of deflated
+  asset prices sampled on the grid. Pricing-measure equivalence is on the information
+  at the last grid date. -/)]
   MathFin.Market.noArbitrage_iff_exists_isPricingMeasure
 
 attribute [blueprint "thm:dmw-multi-asset"

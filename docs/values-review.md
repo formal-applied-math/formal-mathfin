@@ -131,6 +131,23 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-15 — corpus 1148, modules 1313 — joint pricing on a fixed grid
+
+Three independent read-only reviewers traced the grid theorem to the sampled deflated
+vector and the terminal information of the original filtration. The coordinate theorem
+uses Mathlib's projection, conditional-expectation, and integrability lemmas. Unit-index
+markets still use the same constructor and cash-flow interpreter. The two-asset test
+checks that separate fair probabilities do not supply a common measure.
+
+### Ranked backlog
+
+1. Generalize the existing discrete market constructor and migrate the scalar callers.
+   [done: DiscreteMarket.toMarket and Market.onGrid]
+2. Express the vector martingale condition as coordinatewise martingality under one measure.
+   [done: martingale_euclidean_iff]
+3. State the benchmark for finitely many assets and check the joint-arbitrage example.
+   [done: mf-market-ftap and MathFinTest/MarketFTAP.lean]
+
 ## 2026-12-14 — corpus 1148, modules 1312 — American put hypertranscendence integration
 
 Three read-only reviewers traced Robert Martin's proof to the existing Brownian stopping

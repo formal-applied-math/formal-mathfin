@@ -23,7 +23,7 @@ in every market with that law.
 The **fundamental theorems** sit on the trunk as well, because they are what makes the pricing
 measures its object rather than an assumption: no arbitrage is the existence of an equivalent
 martingale measure (`ftap_discrete` on a finite space, by Stiemke's lemma;
-`Market.noArbitrage_iff_exists_isPricingMeasure` for one asset on a general space), and on a
+`Market.noArbitrage_iff_exists_isPricingMeasure` for finitely many assets on a fixed grid), and on a
 finite space completeness is its uniqueness (`ftap_two`, whose existence half is the first
 theorem).
 

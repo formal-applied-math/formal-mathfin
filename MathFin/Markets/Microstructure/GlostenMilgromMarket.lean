@@ -55,8 +55,8 @@ market whose asset is the quote process `n ↦ P[V | 𝓖 n]`: a conditional exp
 `P`-martingale. -/
 theorem isPricingMeasure_toMarket_condExp (P : Measure Ω) [IsProbabilityMeasure P]
     (𝓖 : Filtration ℕ mΩ) (V : Ω → ℝ) (T : ℕ) :
-    (Contracts.DiscreteMarket.toMarket P 𝓖 (fun n ↦ P[V | 𝓖 n]) T
-      fun _ _ ↦ stronglyMeasurable_condExp).IsPricingMeasure T P :=
+    (Contracts.DiscreteMarket.toMarket P 𝓖 (fun (_ : Unit) n ↦ P[V | 𝓖 n]) T
+      fun _ _ _ ↦ stronglyMeasurable_condExp).IsPricingMeasure T P :=
   Contracts.DiscreteMarket.isPricingMeasure_toMarket_of_isEMM
     (.of_martingale (martingale_condExp V 𝓖 P) .rfl .rfl T)
 
