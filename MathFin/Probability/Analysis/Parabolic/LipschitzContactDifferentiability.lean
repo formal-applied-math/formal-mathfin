@@ -38,7 +38,7 @@ open scoped Topology
 
 theorem hasFDerivAt_zero_of_flat_lipschitz_contact {U : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
     {t C : ℝ} (hC : 0 ≤ C) (hb : ContinuousAt b t)
-    (hlip : ∀ᶠ s in 𝓝 t, ‖b s-b t‖ ≤ C*‖s-t‖)
+    (hlip : ∀ᶠ s in 𝓝 t, ‖b s - b t‖ ≤ C * ‖s - t‖)
     (hzero : ∀ᶠ s in 𝓝 t, U (b s) s = 0)
     (hdiff : ∀ᶠ s in 𝓝 t, ∀ x, DifferentiableAt ℝ (fun y ↦ U y s) x)
     (hg : ContinuousAt (fun z : ℝ × ℝ ↦ deriv (fun y ↦ U y z.2) z.1) (b t,t))

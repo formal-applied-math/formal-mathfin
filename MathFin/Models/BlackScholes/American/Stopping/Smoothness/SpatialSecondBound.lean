@@ -55,7 +55,7 @@ theorem actualSpatialSecondBound_continuous (k h a T : ℝ) :
 
 theorem canonicalIntrinsicPremium_deriv2_le_bound {k h x t a T : ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (ha : 0 < a) (hat : a ≤ t) (htT : t ≤ T)
-    (hz : (x,t) ∈ canonicalContinuationRegion k h) :
+    (hz : (x, t) ∈ canonicalContinuationRegion k h) :
     deriv (deriv (fun y ↦ canonicalIntrinsicPremium k h y t)) x ≤
       actualSpatialSecondBound k h x a T := by
   have ht : 0 < t := ha.trans_le hat

@@ -43,7 +43,7 @@ private theorem kernel_term_deriv (a z x : ℂ) (hz : z ≠ 0) :
   convert! hd using 1
   field_simp
 
-private theorem kernel_deriv (g r x : ℂ) (h₀ : r+g ≠ 0) (h₁ : r+g-1 ≠ 0) :
+private theorem kernel_deriv (g r x : ℂ) (h₀ : r + g ≠ 0) (h₁ : r + g - 1 ≠ 0) :
     HasDerivAt (qKernel g r)
       (g * Complex.exp (-(r+g)*x) - (g-1) * Complex.exp (-(r+g-1)*x)) x := by
   apply ((kernel_term_deriv g _ x h₀).sub
@@ -71,7 +71,7 @@ theorem pick_kernel_deriv (g v : ℝ) (hp : 0 < p) (x : ℝ) :
   ring
 
 theorem pick_kernel_strictAntiOn (v : ℝ) (hg : 1 ≤ g) (hp : 0 < p)
-    (hpA : p*A = Real.pi) (hm : (g-1)*Real.exp A ≤ g) :
+    (hpA : p * A = Real.pi) (hm : (g - 1) * Real.exp A ≤ g) :
     StrictAntiOn (fun t : ℝ ↦ (qKernel g ((p : ℂ)*Complex.I - v) t).im) (Icc 0 A) := by
   refine strictAntiOn_of_deriv_neg (convex_Icc _ _)
     (fun t _ ↦ (pick_kernel_deriv g v hp t).continuousAt.continuousWithinAt) ?_
@@ -92,14 +92,14 @@ private theorem kernel_im_zero (g v : ℝ) (hp : 0 < p) :
   obtain ⟨h₀,h₁⟩ := kernel_off_poles g v hp
   simp [balance_kernel _ _ _ h₀ h₁]
 
-theorem pick_kernel_im (hg : 1 ≤ g) (hp : 0 < p) (hA : 0 < A) (hpA : p*A = Real.pi)
-    (hm : (g-1)*Real.exp A ≤ g) (hx : 0 ≤ x) (hxA : x ≤ A) :
+theorem pick_kernel_im (hg : 1 ≤ g) (hp : 0 < p) (hA : 0 < A) (hpA : p * A = Real.pi)
+    (hm : (g - 1) * Real.exp A ≤ g) (hx : 0 ≤ x) (hxA : x ≤ A) :
     (qKernel g ((p : ℂ)*Complex.I - v) x).im ≤ 0 := by
   simpa only [Complex.ofReal_zero, kernel_im_zero g v hp] using
     (pick_kernel_strictAntiOn v hg hp hpA hm).antitoneOn ⟨le_rfl,hA.le⟩ ⟨hx,hxA⟩ hx
 
-theorem pick_kernel_strict (hg : 1 ≤ g) (hp : 0 < p) (hA : 0 < A) (hpA : p*A = Real.pi)
-    (hm : (g-1)*Real.exp A ≤ g) :
+theorem pick_kernel_strict (hg : 1 ≤ g) (hp : 0 < p) (hA : 0 < A) (hpA : p * A = Real.pi)
+    (hm : (g - 1) * Real.exp A ≤ g) :
     (qKernel g ((p : ℂ)*Complex.I - v) A).im < 0 := by
   simpa only [Complex.ofReal_zero, kernel_im_zero g v hp] using
     (pick_kernel_strictAntiOn v hg hp hpA hm) ⟨le_rfl,hA.le⟩ ⟨hA.le,le_rfl⟩ hA

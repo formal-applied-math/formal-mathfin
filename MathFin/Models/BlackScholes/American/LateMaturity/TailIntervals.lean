@@ -128,9 +128,9 @@ theorem tail_no_return_contact {a T U : ℝ}
     (hp : TailSolution k h p b) (hc : 0 < c) (hd : d ≤ expiryWall k h)
     (hin : ∀ x ∈ Icc (expiryWall k h) 0, straightDifference p k h c d x 0 ≤ 0)
     (ha : 0 < a) (haT : a < T) (hTU : T < U)
-    (hcontact : b T = d-c*T)
-    (hpast : ∀ t ∈ Ico a T, b t < d-c*t)
-    (hfuture : b U < d-c*U) : False := by
+    (hcontact : b T = d - c * T)
+    (hpast : ∀ t ∈ Ico a T, b t < d - c * t)
+    (hfuture : b U < d - c * U) : False := by
   have hU : 0 < U := (ha.trans haT).trans hTU
   have hpos : 0 < straightDifference p k h c d (d-c*U) U := by
     simpa only [lineDifference,movingLineTransform,zero_add] using

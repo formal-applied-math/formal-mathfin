@@ -106,7 +106,7 @@ private theorem pick_numeric :
   norm_num at he
   linarith [Real.pi_lt_d4, Real.log_two_gt_d9]
 
-theorem pick_low_rate_uniform (hk : 0 < k) (hh : 0 ≤ h) (hsmall : k ≤ 1/529) :
+theorem pick_low_rate_uniform (hk : 0 < k) (hh : 0 ≤ h) (hsmall : k ≤ 1 / 529) :
     Real.pi < speed k h * (-Real.log (floorBoundary k h)) :=
   pick_numeric.trans_le (pick_range_bound hk hh hsmall (by norm_num))
 
