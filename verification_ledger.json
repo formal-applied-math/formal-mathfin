@@ -4973,6 +4973,13 @@
       "input_hash": "355a5db2dd41684bf072c5a782655e3c479b4c00dc268a19b65ce8a03acda271",
       "verified_at_commit": "365854f"
     },
+    "mf-longstaff-schwartz-empirical": {
+      "benchmark_file": "black_scholes.json",
+      "date": "2026-12-16",
+      "elapsed_s": 2.8,
+      "input_hash": "a84a64ae9094e97e1917d408b6e5568466f5562131365e1d970fe3db1ab4ab59",
+      "verified_at_commit": "9d3ae06"
+    },
     "mf-longstaff-schwartz-population": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-10",
