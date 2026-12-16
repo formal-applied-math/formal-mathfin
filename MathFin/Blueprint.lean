@@ -268,6 +268,7 @@ import MathFin.Risk.GaussianExpectedShortfall
 import MathFin.Pricing.StatePrices
 import MathFin.Risk.GaussianRiskMarkowitz
 import MathFin.Risk.Superhedging
+import MathFin.Risk.SuperhedgingOnGrid
 import MathFin.Risk.UtilityDerivation
 import MathFin.Risk.VaRSuperadditivity
 import Architect
@@ -3326,6 +3327,25 @@ attribute [blueprint "thm:superhedging-duality"
   martingale probability vectors $q$. The supremum is over all martingale probability vectors,
   which may vanish on states, and whether it is attained is not claimed. -/)]
   MathFin.superhedgingPrice_isLUB
+
+attribute [blueprint "thm:market-grid-superhedging"
+  (title := "Superhedging duality on a one-period market grid")
+  (uses := ["thm:dmw-ftap", "thm:superhedging-duality"])
+  (statement := /-- In a finite-state market with finitely many assets, trivial information
+  at the first of two trading dates, a full-support reference probability and no joint
+  arbitrage, the infimum of initial capital to superhedge a measurable terminal asset
+  payoff is the supremum of its prices under the sampled market's pricing measures.
+  Both the holdings' payoffs and the claim are expressed in numéraire units. -/)]
+  MathFin.Market.superhedgingPrice_isLUB_price_onGrid
+
+attribute [blueprint "thm:finite-complete-superhedging"
+  (title := "Superhedging at the unique price in a finite complete market")
+  (uses := ["thm:superhedging-duality"])
+  (statement := /-- With deterministic initial prices and numéraire, full support and
+  terminal assets spanning the finite state space, a pricing measure's value of a
+  single payment equals its buy-and-hold superhedging cost. The payoff span forces all
+  martingale probability vectors to coincide. -/)]
+  MathFin.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice
 
 attribute [blueprint "thm:superhedging-price-lower-bound"
   (title := "The superhedging price dominates every martingale price")

@@ -5,15 +5,14 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Market
-public import MathFin.Pricing.SuperhedgingDuality
+public import MathFin.Pricing.FTAP.FiniteMarket
 public import MathFin.Risk.AcceptanceSet
 public import MathFin.Risk.Coherent
 
 /-!
 # The superhedging price is a coherent risk measure
 
-In the one-period finite-state market with excess-return matrix `z : Fin M → Fin N → ℝ`
+In the one-period finite-state market with excess-return matrix `z : ι → Ω → ℝ`
 (`Pricing/SuperhedgingDuality.lean`), the **superhedging price** of a claim `Y` (a liability
 paying `Yₙ` in state `n`) is the least initial capital `x` for which some portfolio `θ` makes the
 terminal wealth `x + ∑ₘ θₘ zₘₙ` dominate `Y` in every state. Read as a *loss*, `Y` is charged the
@@ -60,6 +59,8 @@ prices under the martingale probability vectors.
   price of a payment under a pricing measure of a finite-state market is at most the superhedging
   price of its deflated payoff, in the deflated excess returns `Market.excessReturn`
   (`Market.IsPricingMeasure.mem_martingaleProbVectors`).
+* `MathFin.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice`: the equality when the
+  terminal asset payoffs span all states.
 * `MathFin.martingaleProbVectors_nonempty_of_not_hasArbitrage`: no arbitrage supplies the
   hypothesis.
 
@@ -82,14 +83,15 @@ namespace MathFin
 open MeasureTheory
 open scoped NNReal Matrix
 
-variable {M N : ℕ} {z : Fin M → Fin N → ℝ} {Y Y' : Fin N → ℝ} {x x' : ℝ} {θ θ' : Fin M → ℝ}
+variable {ι Ω : Type*} [Fintype ι]
+  {z : ι → Ω → ℝ} {Y Y' : Ω → ℝ} {x x' : ℝ} {θ θ' : ι → ℝ}
 
-/-- The **superhedging price** of a claim `Y` in the market `z`: the least initial capital `x` for
-which some portfolio `θ` superreplicates `Y` (`SuperReplicates z Y x θ`). It is the infimum of the
-superreplicating capitals. The set of capitals is always nonempty; a martingale probability
+/-- The **superhedging price** of a claim `Y` in the market `z` is the infimum of
+the initial capitals from which some portfolio superreplicates `Y`.
+With finitely many states the set of capitals is nonempty. A martingale probability
 vector bounds it below (`le_superhedgingPrice`), and without a lower bound the real `sInf` would
 return the junk value `0`. -/
-noncomputable def superhedgingPrice (z : Fin M → Fin N → ℝ) (Y : Fin N → ℝ) : ℝ :=
+noncomputable def superhedgingPrice (z : ι → Ω → ℝ) (Y : Ω → ℝ) : ℝ :=
   sInf {x | ∃ θ, SuperReplicates z Y x θ}
 
 namespace SuperReplicates
@@ -123,14 +125,19 @@ lemma add (h : SuperReplicates z Y x θ) (h' : SuperReplicates z Y' x' θ') :
 
 end SuperReplicates
 
+section FiniteStates
+
+variable [Finite Ω]
+
 variable (z Y) in
 /-- Every claim is superreplicated by some capital: the sum of its absolute values, with no
 portfolio. -/
-lemma exists_superReplicates : ∃ x θ, SuperReplicates z Y x θ :=
-  ⟨∑ n, |Y n|, 0, fun n ↦ by
-    have := Finset.single_le_sum (f := fun n ↦ |Y n|) (fun i _ ↦ abs_nonneg (Y i))
-      (Finset.mem_univ n)
-    simpa [Matrix.zero_vecMul z] using (le_abs_self (Y n)).trans this⟩
+lemma exists_superReplicates : ∃ x θ, SuperReplicates z Y x θ := by
+  let _ := Fintype.ofFinite Ω
+  refine ⟨∑ n, |Y n|, 0, fun n ↦ ?_⟩
+  have h := Finset.single_le_sum (f := fun n ↦ |Y n|) (fun i _ ↦ abs_nonneg (Y i))
+    (Finset.mem_univ n)
+  simpa [Matrix.zero_vecMul z] using (le_abs_self (Y n)).trans h
 
 /-- A lower bound of every superreplicating capital is a lower bound of the superhedging price. -/
 lemma le_superhedgingPrice_of_forall {a : ℝ}
@@ -138,12 +145,16 @@ lemma le_superhedgingPrice_of_forall {a : ℝ}
   obtain ⟨x, θ, hs⟩ := exists_superReplicates z Y
   exact le_csInf ⟨x, θ, hs⟩ fun _ ⟨θ, hθ⟩ ↦ h _ θ hθ
 
+end FiniteStates
+
+variable [Fintype Ω]
+
 /-- **The price under a martingale probability vector bounds the superhedging price from below**:
 `∑ qₙ Yₙ ≤ superhedgingPrice z Y` for every `q` in `martingaleProbVectors z`, so in particular for
 every equivalent martingale measure. This is `emm_le_superReplication` passed to the infimum of
 the superreplicating capitals. -/
-theorem le_superhedgingPrice {q : Fin N → ℝ} (hq : q ∈ martingaleProbVectors z)
-    (Y : Fin N → ℝ) : ∑ n, q n * Y n ≤ superhedgingPrice z Y :=
+theorem le_superhedgingPrice {q : Ω → ℝ} (hq : q ∈ martingaleProbVectors z)
+    (Y : Ω → ℝ) : ∑ n, q n * Y n ≤ superhedgingPrice z Y :=
   le_superhedgingPrice_of_forall fun _ _ h ↦ emm_le_superReplication z Y hq h
 
 /-- The superhedging price is at most every superreplicating capital, when a martingale
@@ -154,8 +165,9 @@ theorem superhedgingPrice_le (hz : (martingaleProbVectors z).Nonempty)
   exact csInf_le ⟨∑ n, q n * Y n, fun _ ⟨_, hθ⟩ ↦ emm_le_superReplication z Y hq hθ⟩ ⟨θ, h⟩
 
 /-- No arbitrage supplies a martingale probability vector (the multi-state FTAP). -/
-theorem martingaleProbVectors_nonempty_of_not_hasArbitrage [NeZero N]
-    (hNA : ¬ HasArbitrageMultiState z) : (martingaleProbVectors z).Nonempty :=
+theorem martingaleProbVectors_nonempty_of_not_hasArbitrage {M N : ℕ} [NeZero N]
+    {z : Fin M → Fin N → ℝ} (hNA : ¬ HasArbitrageMultiState z) :
+    (martingaleProbVectors z).Nonempty :=
   let ⟨q, hq, _⟩ :=
     (hasEMMMultiState_iff_exists_pos_mem z).mp (hasEMM_multi_of_not_hasArbitrage z hNA)
   ⟨q, hq⟩
@@ -166,7 +178,7 @@ theorem superhedgingPrice_mono (hz : (martingaleProbVectors z).Nonempty) (h : Y 
   le_superhedgingPrice_of_forall fun _ _ hs ↦ superhedgingPrice_le hz (hs.mono h)
 
 /-- **Cash invariance**: adding `m` to the claim adds `m` to its superhedging price. -/
-theorem superhedgingPrice_add_const (hz : (martingaleProbVectors z).Nonempty) (Y : Fin N → ℝ)
+theorem superhedgingPrice_add_const (hz : (martingaleProbVectors z).Nonempty) (Y : Ω → ℝ)
     (m : ℝ) : superhedgingPrice z (fun n ↦ Y n + m) = superhedgingPrice z Y + m := by
   refine le_antisymm ?_ ?_
   · have : superhedgingPrice z (fun n ↦ Y n + m) - m ≤ superhedgingPrice z Y :=
@@ -177,7 +189,7 @@ theorem superhedgingPrice_add_const (hz : (martingaleProbVectors z).Nonempty) (Y
       linarith [superhedgingPrice_le hz hs.sub_const]
 
 /-- **Positive homogeneity**: `superhedgingPrice (c Y) = c · superhedgingPrice Y` for `c ≥ 0`. -/
-theorem superhedgingPrice_smul (hz : (martingaleProbVectors z).Nonempty) (Y : Fin N → ℝ)
+theorem superhedgingPrice_smul (hz : (martingaleProbVectors z).Nonempty) (Y : Ω → ℝ)
     {c : ℝ} (hc : 0 ≤ c) :
     superhedgingPrice z (fun n ↦ c * Y n) = c * superhedgingPrice z Y := by
   rcases hc.eq_or_lt with rfl | hc
@@ -201,7 +213,7 @@ theorem superhedgingPrice_smul (hz : (martingaleProbVectors z).Nonempty) (Y : Fi
         _ = x := mul_inv_cancel_left₀ hc.ne' x
 
 /-- **Subadditivity**: the superhedging price of a sum is at most the sum of the prices. -/
-theorem superhedgingPrice_add_le (hz : (martingaleProbVectors z).Nonempty) (Y Y' : Fin N → ℝ) :
+theorem superhedgingPrice_add_le (hz : (martingaleProbVectors z).Nonempty) (Y Y' : Ω → ℝ) :
     superhedgingPrice z (fun n ↦ Y n + Y' n) ≤ superhedgingPrice z Y + superhedgingPrice z Y' := by
   have : superhedgingPrice z (fun n ↦ Y n + Y' n) - superhedgingPrice z Y' ≤
       superhedgingPrice z Y :=
@@ -216,8 +228,9 @@ theorem superhedgingPrice_add_le (hz : (martingaleProbVectors z).Nonempty) (Y Y'
 `z` with a martingale probability vector, and a reference measure `P` charging every state,
 the superhedging price of a claim, read as a loss, is monotone, cash-invariant, positively
 homogeneous and subadditive (`IsCoherentRiskMeasure`). -/
-theorem isCoherentRiskMeasure_superhedgingPrice (hz : (martingaleProbVectors z).Nonempty)
-    {P : Measure (Fin N)} (hP : ∀ n, P {n} ≠ 0) :
+theorem isCoherentRiskMeasure_superhedgingPrice [MeasurableSpace Ω] [MeasurableSingletonClass Ω]
+    (hz : (martingaleProbVectors z).Nonempty)
+    {P : Measure (Ω)} (hP : ∀ n, P {n} ≠ 0) :
     IsCoherentRiskMeasure P (superhedgingPrice z) where
   mono Y Y' _ _ hae := superhedgingPrice_mono hz
     ((ae_iff_forall_of_singleton_ne_zero (p := fun n ↦ Y n ≤ Y' n) hP).1 hae)
@@ -233,12 +246,13 @@ martingale vector: the gain `∑ₘ θₘ zₘ·` of a portfolio `θ` is superre
 (`le_superhedgingPrice`). -/
 theorem representingSet_superhedgingPrice (hz : (martingaleProbVectors z).Nonempty) :
     representingSet (superhedgingPrice z) = martingaleProbVectors z := by
+  classical
   ext q
   refine ⟨fun ⟨hq0, hq1, hq⟩ ↦ ⟨hq0, hq1, fun m ↦ ?_⟩, fun hq ↦ ⟨hq.1, hq.2.1, fun Z hZ ↦ ?_⟩⟩
-  · have key (θ : Fin M → ℝ) : ∑ n, q n * ∑ m, θ m * z m n ≤ 0 :=
+  · have key (θ : ι → ℝ) : ∑ n, q n * ∑ m, θ m * z m n ≤ 0 :=
       hq (fun n ↦ ∑ m, θ m * z m n)
         (superhedgingPrice_le hz (x := 0) (θ := θ) fun n ↦ (zero_add _).ge)
-    have hsingle (c : ℝ) : ∑ n, q n * ∑ m', (Pi.single m c : Fin M → ℝ) m' * z m' n =
+    have hsingle (c : ℝ) : ∑ n, q n * ∑ m', (Pi.single m c : ι → ℝ) m' * z m' n =
         c * ∑ n, q n * z m n := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun n _ ↦ ?_
@@ -255,9 +269,11 @@ theorem representingSet_superhedgingPrice (hz : (martingaleProbVectors z).Nonemp
 claim is the least upper bound of its prices `∑ qₙ Yₙ` under the martingale probability vectors:
 the representation `coherentRisk_isLUB` of the coherent risk measure `superhedgingPrice z`,
 over its representing set `representingSet_superhedgingPrice`. -/
-theorem superhedgingPrice_isLUB (hz : (martingaleProbVectors z).Nonempty) (Y : Fin N → ℝ) :
+theorem superhedgingPrice_isLUB (hz : (martingaleProbVectors z).Nonempty) (Y : Ω → ℝ) :
     IsLUB ((fun q ↦ ∑ n, q n * Y n) '' martingaleProbVectors z) (superhedgingPrice z Y) := by
-  have hP : ∀ n, (Measure.count : Measure (Fin N)) {n} ≠ 0 := fun n ↦ by simp
+  let : MeasurableSpace Ω := ⊤
+  have : MeasurableSingletonClass Ω := ⟨fun _ ↦ trivial⟩
+  have hP : ∀ n, (Measure.count : Measure Ω) {n} ≠ 0 := fun n ↦ by simp
   simpa only [representingSet_superhedgingPrice hz] using
     coherentRisk_isLUB (isCoherentRiskMeasure_superhedgingPrice hz hP) Y
 
@@ -267,40 +283,7 @@ section MarketBridge
 
 open MathFin.Contracts
 
-variable {K L : ℕ}
-
-/-- The **deflated excess returns** of a market on `L` states up to `T`, the excess-return matrix
-`z` of the superhedging theory: `z k ω = (N 0 / N T)(ω) · S_k(T)(ω) − pr k`, the deflated terminal
-price of asset `k` less its initial price `pr k`. -/
-noncomputable def Market.excessReturn (mk : Market (Fin K) (Fin L)) (T : ℝ≥0)
-    (pr : Fin K → ℝ) : Fin K → Fin L → ℝ :=
-  fun k ω ↦ mk.deflator T ω * mk.asset k T ω - pr k
-
-/-- **A pricing measure is a martingale probability vector of the deflated excess returns.** If
-`Q` prices the market up to `T` and the numéraire and the asset prices at `0` are deterministic
-(`n₀` and `pr`), the masses `Q {ω}` are a member of `martingaleProbVectors` of
-`Market.excessReturn`: they are nonnegative and sum to `1`, and `𝔼_Q[(N 0 / N T) S_k(T)] = pr k`
-because the deflated asset is a `Q`-martingale. -/
-theorem Market.IsPricingMeasure.mem_martingaleProbVectors {mk : Market (Fin K) (Fin L)}
-    {T : ℝ≥0} {Q : Measure (Fin L)} (hQ : mk.IsPricingMeasure T Q) {n₀ : ℝ}
-    (hN₀ : ∀ ω, mk.numeraire 0 ω = n₀) {pr : Fin K → ℝ} (hpr : ∀ k ω, mk.asset k 0 ω = pr k) :
-    (fun ω ↦ Q.real {ω}) ∈ martingaleProbVectors (mk.excessReturn T pr) := by
-  have := hQ.isProb
-  have hsum : ∑ ω, Q.real {ω} = 1 := by
-    have h := integral_fintype (f := fun _ : Fin L ↦ (1 : ℝ)) (μ := Q) Integrable.of_finite
-    simpa using h.symm
-  refine ⟨fun ω ↦ measureReal_nonneg, hsum, fun k ↦ ?_⟩
-  have h : ∫ ω, mk.deflator T ω * mk.asset k T ω ∂Q = pr k :=
-    hQ.integral_deflator_mul_asset_of_ae_eq hN₀ k (.of_forall (hpr k)) le_rfl
-  have h1 := integral_fintype (μ := Q) (f := fun ω ↦ mk.deflator T ω * mk.asset k T ω)
-    Integrable.of_finite
-  simp only [smul_eq_mul] at h1
-  have e : ∑ ω, Q.real {ω} * Market.excessReturn mk T pr k ω =
-      (∑ ω, Q.real {ω} * (mk.deflator T ω * mk.asset k T ω)) - pr k * ∑ ω, Q.real {ω} := by
-    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun ω _ ↦ by simp only [Market.excessReturn]; ring
-  rw [e, hsum]
-  linarith
+variable [MeasurableSpace Ω] [MeasurableSingletonClass Ω]
 
 /-- **The state-price value of a claim is at most its superhedging price.** In a market on finitely
 many states with a pricing measure `Q` up to `T` and deterministic initial numéraire and prices,
@@ -308,9 +291,9 @@ the price of the payment `Y` at `T`, `∑ ω, (N 0 / N T)(ω) Q {ω} Y ω` (`Mar
 most the superhedging price of the deflated claim `(N 0 / N T) Y` in the deflated excess returns:
 no portfolio superreplicates it more cheaply. -/
 theorem Market.IsPricingMeasure.statePricePricing_le_superhedgingPrice
-    {mk : Market (Fin K) (Fin L)} {T : ℝ≥0} {Q : Measure (Fin L)}
-    (hQ : mk.IsPricingMeasure T Q) {n₀ : ℝ} (hN₀ : ∀ ω, mk.numeraire 0 ω = n₀) {pr : Fin K → ℝ}
-    (hpr : ∀ k ω, mk.asset k 0 ω = pr k) (Y : Fin L → ℝ) :
+    {mk : Market ι Ω} {T : ℝ≥0} {Q : Measure Ω}
+    (hQ : mk.IsPricingMeasure T Q) {n₀ : ℝ} (hN₀ : ∀ ω, mk.numeraire 0 ω = n₀) {pr : ι → ℝ}
+    (hpr : ∀ k ω, mk.asset k 0 ω = pr k) (Y : Ω → ℝ) :
     statePricePricing Finset.univ (mk.statePrice Q T) Y ≤
       superhedgingPrice (mk.excessReturn T pr) fun ω ↦ mk.deflator T ω * Y ω := by
   refine le_trans (le_of_eq (Finset.sum_congr rfl fun ω _ ↦ ?_))
@@ -318,20 +301,42 @@ theorem Market.IsPricingMeasure.statePricePricing_le_superhedgingPrice
   simp only [Market.statePrice]
   ring
 
+omit [Fintype Ω] in
 /-- **A contract's market price is at most the superhedging price of its payoff**: for a payment of
 `a` at `T`, `mk.price Q (.pay T a)` is at most the superhedging price, in the deflated excess
 returns, of the deflated payoff `(N 0 / N T) a`. The market price under any pricing measure `Q`
 is a lower bound of the cost of every superreplication, which is the one-sided half of the duality
 `superhedgingPrice_isLUB`. -/
-theorem Market.IsPricingMeasure.price_pay_le_superhedgingPrice
-    {mk : Market (Fin K) (Fin L)} {T : ℝ≥0} {Q : Measure (Fin L)}
-    (hQ : mk.IsPricingMeasure T Q) {n₀ : ℝ} (hN₀ : ∀ ω, mk.numeraire 0 ω = n₀) {pr : Fin K → ℝ}
-    (hpr : ∀ k ω, mk.asset k 0 ω = pr k) (a : Payoff (Fin K)) :
+theorem Market.IsPricingMeasure.price_pay_le_superhedgingPrice [Finite Ω]
+    {mk : Market ι Ω} {T : ℝ≥0} {Q : Measure Ω}
+    (hQ : mk.IsPricingMeasure T Q) {n₀ : ℝ} (hN₀ : ∀ ω, mk.numeraire 0 ω = n₀) {pr : ι → ℝ}
+    (hpr : ∀ k ω, mk.asset k 0 ω = pr k) (a : Payoff ι) :
     mk.price Q (.pay T a) ≤ superhedgingPrice (mk.excessReturn T pr)
       fun ω ↦ mk.deflator T ω * a.eval (scenarioAt mk.asset ω) := by
-  haveI := hQ.isProb
+  let _ := Fintype.ofFinite Ω
+  have := hQ.isProb
   rw [Market.price_pay_eq_statePricePricing]
   exact hQ.statePricePricing_le_superhedgingPrice hN₀ hpr _
+
+/-- When terminal asset payoffs span the states, the price of a payment equals its
+buy-and-hold superhedging capital. Every fair probability vector agrees with the
+weights of the pricing measure. -/
+theorem Market.IsPricingMeasure.price_pay_eq_superhedgingPrice
+    {mk : Market ι Ω} {T : ℝ≥0} {Q : Measure Ω}
+    (hQ : mk.IsPricingMeasure T Q) {n₀ : ℝ} {pr : ι → ℝ}
+    (hComplete : mk.IsFiniteComplete T n₀ pr) (a : Payoff ι) :
+    mk.price Q (.pay T a) = superhedgingPrice (mk.excessReturn T pr)
+      fun ω ↦ mk.deflator T ω * a.eval (scenarioAt mk.asset ω) := by
+  have := hQ.isProb
+  have hq := hQ.mem_martingaleProbVectors hComplete.numeraire_zero hComplete.asset_zero
+  let Y (ω : Ω) := mk.deflator T ω * a.eval (scenarioAt mk.asset ω)
+  have hprice : mk.price Q (.pay T a) = ∑ ω, Q.real {ω} * Y ω := by
+    rw [Market.price_pay_eq_statePricePricing]
+    exact Finset.sum_congr rfl fun ω _ ↦ by simp [Market.statePrice, Y]; ring
+  have hlo := hQ.price_pay_le_superhedgingPrice hComplete.numeraire_zero hComplete.asset_zero a
+  refine hlo.antisymm ((superhedgingPrice_isLUB ⟨_, hq⟩ Y).2 ?_)
+  rintro v ⟨q, hq', rfl⟩
+  rw [hComplete.martingaleProbVector_eq hq' hq, hprice]
 
 end MarketBridge
 

@@ -11,8 +11,8 @@ public import MathFin.Probability.Analysis.StdSimplexMix
 /-!
 # The fundamental superhedging bound
 
-In a finite-state market with excess-return matrix `z : Fin M → Fin N → ℝ` (`M` assets, `N` states),
-every **martingale probability vector** `q` — `q ≥ 0`, `∑ q = 1`, every asset's excess return
+In a market with finite asset and state indices, the excess-return matrix is `z : ι → Ω → ℝ`.
+Every **martingale probability vector** `q` — `q ≥ 0`, `∑ q = 1`, every asset's excess return
 `q`-fair (`martingaleProbVectors z`) — prices a claim at most its super-replication cost:
 `∑ qₙ Yₙ ≤ x` for any cost-`x` portfolio `θ` that dominates `Y` in every state. A martingale
 probability vector may vanish on some states; the equivalent martingale measures
@@ -68,25 +68,26 @@ namespace MathFin
 
 open scoped Matrix
 
-variable {M N : ℕ}
+variable {ι Ω : Type*} [Fintype ι] [Fintype Ω]
 
 /-- The **martingale probability vectors** of an excess-return matrix `z`: probability vectors
 `q ≥ 0`, `∑ q = 1`, under which every asset's excess return is fair (prices to zero). These are
 the martingale measures on the `N` states. They need not be *equivalent* ones: `q` may vanish on a
 state. The equivalent martingale measures are the strictly positive members
 (`hasEMMMultiState_iff_exists_pos_mem`). -/
-def martingaleProbVectors (z : Fin M → Fin N → ℝ) : Set (Fin N → ℝ) :=
+def martingaleProbVectors (z : ι → Ω → ℝ) : Set (Ω → ℝ) :=
   {q | (∀ n, 0 ≤ q n) ∧ (∑ n, q n = 1) ∧ ∀ m, ∑ n, q n * z m n = 0}
 
+omit [Fintype ι] in
 /-- **The martingale probability vectors are simplex points.** A function `q` is a martingale
 probability vector of `z` exactly when it is the weight function of a point `p` of Mathlib's
-standard simplex `StdSimplex ℝ (Fin N)`, the library's probability vector on a finite type, that
+standard simplex `StdSimplex ℝ (Ω)`, the library's probability vector on a finite type, that
 makes every asset's excess return fair. `martingaleProbVectors` stays a set of functions because
 the representing set of a coherent risk measure (`representingSet`, `Risk/AcceptanceSet.lean`) is
 one, and `representingSet_superhedgingPrice` equates the two. -/
-theorem mem_martingaleProbVectors_iff (z : Fin M → Fin N → ℝ) (q : Fin N → ℝ) :
+theorem mem_martingaleProbVectors_iff (z : ι → Ω → ℝ) (q : Ω → ℝ) :
     q ∈ martingaleProbVectors z ↔
-      ∃ p : Convexity.StdSimplex ℝ (Fin N), ⇑p.weights = q ∧ ∀ m, ∑ n, p.weights n * z m n = 0 := by
+      ∃ p : Convexity.StdSimplex ℝ (Ω), ⇑p.weights = q ∧ ∀ m, ∑ n, p.weights n * z m n = 0 := by
   constructor
   · rintro ⟨h0, h1, hm⟩
     obtain ⟨p, rfl⟩ := Convexity.StdSimplex.exists_weights_eq_iff.2 ⟨h0, h1⟩
@@ -96,7 +97,7 @@ theorem mem_martingaleProbVectors_iff (z : Fin M → Fin N → ℝ) (q : Fin N �
 
 /-- `(x, θ)` super-replicates the claim `Y`: cost `x` plus the payoff `θ ᵥ* z` of the portfolio
 `θ` dominates `Y` in every state. -/
-def SuperReplicates (z : Fin M → Fin N → ℝ) (Y : Fin N → ℝ) (x : ℝ) (θ : Fin M → ℝ) : Prop :=
+def SuperReplicates (z : ι → Ω → ℝ) (Y : Ω → ℝ) (x : ℝ) (θ : ι → ℝ) : Prop :=
   ∀ n, Y n ≤ x + (θ ᵥ* z) n
 
 /-- **The fundamental superhedging bound.** Every martingale probability vector — in particular
@@ -104,8 +105,8 @@ every equivalent martingale measure — prices a claim at most every super-repli
 any martingale measure, the claim's expected value cannot exceed the cost of any portfolio that
 dominates it. The name records the classical EMM form; the statement holds on the larger set
 `martingaleProbVectors z`. -/
-theorem emm_le_superReplication (z : Fin M → Fin N → ℝ) (Y : Fin N → ℝ)
-    {q : Fin N → ℝ} (hq : q ∈ martingaleProbVectors z) {x : ℝ} {θ : Fin M → ℝ}
+theorem emm_le_superReplication (z : ι → Ω → ℝ) (Y : Ω → ℝ)
+    {q : Ω → ℝ} (hq : q ∈ martingaleProbVectors z) {x : ℝ} {θ : ι → ℝ}
     (hsr : SuperReplicates z Y x θ) :
     ∑ n, q n * Y n ≤ x := by
   obtain ⟨hq_nn, hq_sum, hq_mart⟩ := hq
@@ -126,7 +127,7 @@ theorem emm_le_superReplication (z : Fin M → Fin N → ℝ) (Y : Fin N → ℝ
 /-- **The EMMs are the strictly positive martingale probability vectors.** An equivalent
 martingale measure of the finite-state market (`HasEMMMultiState`) is exactly a member of
 `martingaleProbVectors z` charging every state. -/
-theorem hasEMMMultiState_iff_exists_pos_mem (z : Fin M → Fin N → ℝ) :
+theorem hasEMMMultiState_iff_exists_pos_mem {M N : ℕ} (z : Fin M → Fin N → ℝ) :
     HasEMMMultiState z ↔ ∃ q ∈ martingaleProbVectors z, ∀ n, 0 < q n :=
   ⟨fun ⟨q, hpos, hsum, hfair⟩ ↦ ⟨q, ⟨fun n ↦ (hpos n).le, hsum, hfair⟩, hpos⟩,
    fun ⟨q, ⟨_, hsum, hfair⟩, hpos⟩ ↦ ⟨q, hpos, hsum, hfair⟩⟩
@@ -135,8 +136,8 @@ theorem hasEMMMultiState_iff_exists_pos_mem (z : Fin M → Fin N → ℝ) :
 replication cost: if `Y = x + θ ᵥ* z` in every state, then `∑ qₙ Yₙ = x`. Both inequalities
 are `emm_le_superReplication`: `(x, θ)` super-replicates `Y`, and `(−x, −θ)` super-replicates
 `−Y`. -/
-theorem martingalePrice_eq_of_replicates (z : Fin M → Fin N → ℝ) {Y : Fin N → ℝ}
-    {q : Fin N → ℝ} (hq : q ∈ martingaleProbVectors z) {x : ℝ} {θ : Fin M → ℝ}
+theorem martingalePrice_eq_of_replicates (z : ι → Ω → ℝ) {Y : Ω → ℝ}
+    {q : Ω → ℝ} (hq : q ∈ martingaleProbVectors z) {x : ℝ} {θ : ι → ℝ}
     (hrep : ∀ n, Y n = x + (θ ᵥ* z) n) :
     ∑ n, q n * Y n = x := by
   have hneg : SuperReplicates z (-Y) (-x) (-θ) := fun n ↦ by
@@ -150,7 +151,7 @@ multi-state FTAP (`hasEMM_multi_of_not_hasArbitrage`) supplies an equivalent mar
 `q`, strictly positive and in `martingaleProbVectors z`; by `emm_le_superReplication` its price
 `∑ qₙ Yₙ` of any claim `Y` is at most every super-replication cost of `Y`. So no claim can be
 super-replicated arbitrarily cheaply. -/
-theorem exists_pos_price_le_superReplication [NeZero N] (z : Fin M → Fin N → ℝ)
+theorem exists_pos_price_le_superReplication {M N : ℕ} [NeZero N] (z : Fin M → Fin N → ℝ)
     (hNA : ¬ HasArbitrageMultiState z) :
     ∃ q ∈ martingaleProbVectors z, (∀ n, 0 < q n) ∧
       ∀ (Y : Fin N → ℝ) (x : ℝ) (θ : Fin M → ℝ), SuperReplicates z Y x θ →

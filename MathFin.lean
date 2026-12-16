@@ -488,6 +488,7 @@ public import MathFin.Pricing.FTAP.ConditionalFibre
 public import MathFin.Pricing.FTAP.ConditionalOnePeriod
 public import MathFin.Pricing.FTAP.DalangMortonWillinger
 public import MathFin.Pricing.FTAP.MarketFTAP
+public import MathFin.Pricing.FTAP.FiniteMarket
 -- Phase 20: first-principles core derivations
 public import MathFin.Pricing.NoArbitrageDerivations
 -- Phase 1 (convex-duality unification): fundamental superhedging bound — every EMM prices a claim
@@ -1089,6 +1090,7 @@ public import MathFin.Risk.PositionsConvention
 -- separation giving the representing probability measures (risk-side Hahn–Banach)
 public import MathFin.Risk.AcceptanceSet
 public import MathFin.Risk.Superhedging
+public import MathFin.Risk.SuperhedgingOnGrid
 -- Phase 1 (convex-duality unification): worst-case loss — the most conservative coherent risk
 -- measure, concrete instance of the ADEH representation (sup over the entire probability simplex)
 public import MathFin.Risk.WorstCaseRisk

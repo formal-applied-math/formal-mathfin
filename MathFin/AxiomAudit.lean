@@ -3560,6 +3560,16 @@ end MathFin.AxiomAudit
 
 /-! ### The market FTAP on a general space -/
 
+/-- info: 'MathFin.Market.superhedgingPrice_isLUB_price_onGrid' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.superhedgingPrice_isLUB_price_onGrid
+
+/-- info: 'MathFin.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice
+
 /-- info: 'MathFin.Market.noArbitrage_iff_exists_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.Market.noArbitrage_iff_exists_isPricingMeasure
