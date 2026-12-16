@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFin.Markets.FxSmileQuotes
+public import MathFin.Probability.Analysis.DerivOfDeriv
 public import MathFin.Models.BlackScholes.PriceGreeks
 public import MathFin.Probability.Gaussian.NormalTail
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -94,7 +95,7 @@ butterfly, FX smile, MSC 91G15, MSC 91G20, JEL G13
 
 namespace MathFin
 
-open Real MeasureTheory ProbabilityTheory
+open Real MeasureTheory ProbabilityTheory Filter Topology
 open MathFin.ForwardSmile (dpl)
 
 /-! ## The three replication legs -/
@@ -136,5 +137,177 @@ theorem vvAtmValue_eq_value_scale_straddle (K v S T : ℝ) :
     (integrable_bsCallPrice_pathPV K 0 v S T) (integrable_bsPutPrice_pathPV K 0 v S T)]
   simp [vvAtmValue, bsCallPrice, bsPutPrice]
   ring
+
+/-! ## Greeks of the legs -/
+
+/-- The put's volatility-derivative is the vega closed form `bsVega` (the public
+`hasDerivAt_bsPutPrice_sigma` states it as the explicit product; this is the `bsVega`
+form the leg algebra consumes). -/
+private lemma hasDerivAt_bsPutPrice_vega {K r : ℝ} (hK : 0 < K) {S σ τ : ℝ}
+    (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (fun v ↦ bsPutPrice K r v S τ) (bsVega K r S τ σ) σ :=
+  (hasDerivAt_bsPutPrice_sigma hK hS hσ hτ).congr_deriv rfl
+
+/-- The vega function's spot-derivative is the vanna: near a positive spot, the
+spot-derivative of `bsVega` is the closed-form vanna `-ϕ(d₁) d₂ / σ` - the transfer used to
+read the legs' vannas as spot-derivatives of their vegas. -/
+private lemma hasDerivAt_bsVega_S {K : ℝ} (hK : 0 < K) (hσ : 0 < σ) {S τ : ℝ} (hS : 0 < S)
+    (hτ : 0 < τ) :
+    HasDerivAt (fun s ↦ bsVega K 0 s τ σ)
+      (-(gaussianPDFReal 0 1 (bsd1 S K 0 σ τ) * bsd2 S K 0 σ τ / σ)) S := by
+  refine (hasDerivAt_S_deriv_bsCallPrice_sigma (r := 0) hK hσ hS hτ).congr_of_eventuallyEq ?_
+  filter_upwards [eventually_gt_nhds hS] with s _
+  show bsVega K 0 s τ σ = deriv (fun σ' ↦ bsCallPrice K 0 σ' s τ) σ
+  exact (hasDerivAt_bsCallPrice_sigma (r := 0) hK (by positivity : (0:ℝ) < s) hσ hτ).deriv.symm
+
+/-- The vega function's volatility-derivative is the volga: `bsVega` read as a function of
+the volatility has derivative `bsVolga` - the transfer used to read the legs' volgas as
+derivatives of their vegas. -/
+private lemma hasDerivAt_bsVega_sigma {K r : ℝ} (hK : 0 < K) {S σ τ : ℝ} (hS : 0 < S)
+    (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (fun v ↦ bsVega K r S τ v) (bsVolga K r S τ σ) σ := by
+  refine (hasDerivAt_deriv_bsCallPrice_sigma hK hS hσ hτ).congr_of_eventuallyEq ?_
+  filter_upwards [eventually_gt_nhds hσ] with v _
+  show bsVega K r S τ v = deriv (fun σ' ↦ bsCallPrice K r σ' S τ) v
+  exact (hasDerivAt_bsCallPrice_sigma hK hS (by positivity) hτ).deriv.symm
+
+/-- **Vega of the ATM straddle leg**: the volatility-derivative of `vvAtmValue` is the
+single-option vega `bsVega` at the leg's strike - the straddle doubles the vega and the leg
+halves it. -/
+theorem hasDerivAt_vvAtmValue_sigma {K : ℝ} (hK : 0 < K) {S σ τ : ℝ} (hS : 0 < S)
+    (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (fun v ↦ vvAtmValue K v S τ) (bsVega K 0 S τ σ) σ := by
+  refine ((hasDerivAt_bsCallPrice_sigma (r := 0) hK hS hσ hτ).add
+    (hasDerivAt_bsPutPrice_vega (r := 0) hK hS hσ hτ)).div_const 2 |>.congr_deriv ?_
+  ring
+
+/-- **Vanna of the ATM straddle leg**: the spot-derivative of the leg's vega is the
+single-option vanna `-ϕ(d₁) d₂ / σ` at the leg's strike. -/
+theorem hasDerivAt_S_deriv_vvAtmValue_sigma {K : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    HasDerivAt (fun s ↦ deriv (fun v ↦ vvAtmValue K v s τ) σ)
+      (-(gaussianPDFReal 0 1 (bsd1 S K 0 σ τ) * bsd2 S K 0 σ τ / σ)) S := by
+  have hF : ∀ᶠ s in 𝓝 S, HasDerivAt (fun v ↦ vvAtmValue K v s τ) (bsVega K 0 s τ σ) σ := by
+    filter_upwards [eventually_gt_nhds hS] with s hs
+    exact ((hasDerivAt_bsCallPrice_sigma (r := 0) hK (by positivity : (0:ℝ) < s) hσ hτ).add
+      (hasDerivAt_bsPutPrice_vega (r := 0) hK (by positivity : (0:ℝ) < s) hσ hτ)).div_const 2 |>
+      fun h => h.congr_deriv (by ring)
+  exact hasDerivAt_deriv_param_of_eventually hF (hasDerivAt_bsVega_S hK hσ hS hτ)
+
+/-- **Volga of the ATM straddle leg**: the second volatility-derivative of `vvAtmValue` is
+the single-option volga `bsVolga` at the leg's strike. -/
+theorem hasDerivAt_deriv_vvAtmValue_sigma {K : ℝ} (hK : 0 < K) {S σ τ : ℝ} (hS : 0 < S)
+    (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (deriv fun v ↦ vvAtmValue K v S τ) (bsVolga K 0 S τ σ) σ := by
+  have hf : ∀ᶠ y in 𝓝 σ, HasDerivAt (fun v ↦ vvAtmValue K v S τ) (bsVega K 0 S τ y) y := by
+    filter_upwards [eventually_gt_nhds hσ] with y hy
+    exact hasDerivAt_vvAtmValue_sigma hK hS hy hτ
+  exact hasDerivAt_deriv_of_eventually hf (hasDerivAt_bsVega_sigma (r := 0) hK hS hσ hτ)
+
+/-- **Vega of the risk reversal leg**: the volatility-derivative of `vvRiskReversal` is the
+difference of the call and put vegas at the two wing strikes. -/
+theorem hasDerivAt_vvRiskReversal_sigma {K_c K_p : ℝ} (hKc : 0 < K_c) (hKp : 0 < K_p)
+    {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (fun v ↦ vvRiskReversal K_c K_p v S τ)
+      (bsVega K_c 0 S τ σ - bsVega K_p 0 S τ σ) σ :=
+  (hasDerivAt_bsCallPrice_sigma (r := 0) hKc hS hσ hτ).sub
+    (hasDerivAt_bsPutPrice_vega (r := 0) hKp hS hσ hτ)
+
+/-- **Vanna of the risk reversal leg**: the spot-derivative of the leg's vega is the
+difference of the call and put vannas at the two wing strikes. -/
+theorem hasDerivAt_S_deriv_vvRiskReversal_sigma {K_c K_p : ℝ} (hKc : 0 < K_c)
+    (hKp : 0 < K_p) (hσ : 0 < σ) {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    HasDerivAt (fun s ↦ deriv (fun v ↦ vvRiskReversal K_c K_p v s τ) σ)
+      ((-(gaussianPDFReal 0 1 (bsd1 S K_c 0 σ τ) * bsd2 S K_c 0 σ τ / σ))
+        - (-(gaussianPDFReal 0 1 (bsd1 S K_p 0 σ τ) * bsd2 S K_p 0 σ τ / σ))) S := by
+  have hF : ∀ᶠ s in 𝓝 S, HasDerivAt (fun v ↦ vvRiskReversal K_c K_p v s τ)
+      (bsVega K_c 0 s τ σ - bsVega K_p 0 s τ σ) σ := by
+    filter_upwards [eventually_gt_nhds hS] with s hs
+    exact (hasDerivAt_bsCallPrice_sigma (r := 0) hKc (by positivity : (0:ℝ) < s) hσ hτ).sub
+      (hasDerivAt_bsPutPrice_vega (r := 0) hKp (by positivity : (0:ℝ) < s) hσ hτ)
+  exact hasDerivAt_deriv_param_of_eventually hF
+    ((hasDerivAt_bsVega_S hKc hσ hS hτ).sub (hasDerivAt_bsVega_S hKp hσ hS hτ))
+
+/-- **Volga of the risk reversal leg**: the second volatility-derivative of
+`vvRiskReversal` is the difference of the call and put volgas at the two wing strikes. -/
+theorem hasDerivAt_deriv_vvRiskReversal_sigma {K_c K_p : ℝ} (hKc : 0 < K_c)
+    (hKp : 0 < K_p) {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (deriv fun v ↦ vvRiskReversal K_c K_p v S τ)
+      (bsVolga K_c 0 S τ σ - bsVolga K_p 0 S τ σ) σ := by
+  have hf : ∀ᶠ y in 𝓝 σ, HasDerivAt (fun v ↦ vvRiskReversal K_c K_p v S τ)
+      (bsVega K_c 0 S τ y - bsVega K_p 0 S τ y) y := by
+    filter_upwards [eventually_gt_nhds hσ] with y hy
+    exact (hasDerivAt_bsCallPrice_sigma (r := 0) hKc hS hy hτ).sub
+      (hasDerivAt_bsPutPrice_vega (r := 0) hKp hS hy hτ)
+  exact hasDerivAt_deriv_of_eventually hf
+    ((hasDerivAt_bsVega_sigma (r := 0) hKc hS hσ hτ).sub
+      (hasDerivAt_bsVega_sigma (r := 0) hKp hS hσ hτ))
+
+/-- **Vega of the broker butterfly leg**: the volatility-derivative of `vvButterfly` is
+half the wing strangle's vega minus the ATM leg's vega. -/
+theorem hasDerivAt_vvButterfly_sigma {K_c K_p K_atm : ℝ} (hKc : 0 < K_c) (hKp : 0 < K_p)
+    (hKatm : 0 < K_atm) {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (fun v ↦ vvButterfly K_c K_p K_atm v S τ)
+      ((bsVega K_c 0 S τ σ + bsVega K_p 0 S τ σ) / 2 - bsVega K_atm 0 S τ σ) σ := by
+  have h := ((((hasDerivAt_bsCallPrice_sigma (r := 0) hKc hS hσ hτ).add
+    (hasDerivAt_bsPutPrice_vega (r := 0) hKp hS hσ hτ)).div_const 2).sub
+    (hasDerivAt_vvAtmValue_sigma hKatm hS hσ hτ))
+  refine h.congr_of_eventuallyEq (Filter.Eventually.of_forall ?_) |>.congr_deriv ?_
+  · intro v
+    show vvButterfly K_c K_p K_atm v S τ
+      = (bsCallPrice K_c 0 v S τ + bsPutPrice K_p 0 v S τ) / 2 - vvAtmValue K_atm v S τ
+    simp only [vvButterfly, vvAtmValue]
+    ring
+  · ring
+
+/-- **Vanna of the broker butterfly leg**: the spot-derivative of the leg's vega is half
+the wing strangle's vanna minus the ATM leg's vanna. -/
+theorem hasDerivAt_S_deriv_vvButterfly_sigma {K_c K_p K_atm : ℝ} (hKc : 0 < K_c)
+    (hKp : 0 < K_p) (hKatm : 0 < K_atm) (hσ : 0 < σ) {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    HasDerivAt (fun s ↦ deriv (fun v ↦ vvButterfly K_c K_p K_atm v s τ) σ)
+      (((-(gaussianPDFReal 0 1 (bsd1 S K_c 0 σ τ) * bsd2 S K_c 0 σ τ / σ))
+          - (gaussianPDFReal 0 1 (bsd1 S K_p 0 σ τ) * bsd2 S K_p 0 σ τ / σ)) / 2
+        + gaussianPDFReal 0 1 (bsd1 S K_atm 0 σ τ) * bsd2 S K_atm 0 σ τ / σ) S := by
+  have hF : ∀ᶠ s in 𝓝 S, HasDerivAt (fun v ↦ vvButterfly K_c K_p K_atm v s τ)
+      ((bsVega K_c 0 s τ σ + bsVega K_p 0 s τ σ) / 2 - bsVega K_atm 0 s τ σ) σ := by
+    filter_upwards [eventually_gt_nhds hS] with s hs
+    refine ((((hasDerivAt_bsCallPrice_sigma (r := 0) hKc (by positivity : (0:ℝ) < s) hσ hτ).add
+      (hasDerivAt_bsPutPrice_vega (r := 0) hKp (by positivity : (0:ℝ) < s) hσ hτ)).div_const 2).sub
+      (hasDerivAt_vvAtmValue_sigma hKatm (by positivity : (0:ℝ) < s) hσ hτ))
+      |>.congr_of_eventuallyEq (Filter.Eventually.of_forall ?_) |>.congr_deriv ?_
+    · intro v
+      show vvButterfly K_c K_p K_atm v s τ
+        = (bsCallPrice K_c 0 v s τ + bsPutPrice K_p 0 v s τ) / 2 - vvAtmValue K_atm v s τ
+      simp only [vvButterfly, vvAtmValue]
+      ring
+    · ring
+  refine hasDerivAt_deriv_param_of_eventually hF
+    ((((hasDerivAt_bsVega_S hKc hσ hS hτ).add (hasDerivAt_bsVega_S hKp hσ hS hτ)).div_const 2).sub
+      (hasDerivAt_bsVega_S hKatm hσ hS hτ)) |>.congr_deriv ?_
+  ring
+
+/-- **Volga of the broker butterfly leg**: the second volatility-derivative of
+`vvButterfly` is half the wing strangle's volga minus the ATM leg's volga. -/
+theorem hasDerivAt_deriv_vvButterfly_sigma {K_c K_p K_atm : ℝ} (hKc : 0 < K_c)
+    (hKp : 0 < K_p) (hKatm : 0 < K_atm) {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (deriv fun v ↦ vvButterfly K_c K_p K_atm v S τ)
+      ((bsVolga K_c 0 S τ σ + bsVolga K_p 0 S τ σ) / 2 - bsVolga K_atm 0 S τ σ) σ := by
+  have hf : ∀ᶠ y in 𝓝 σ, HasDerivAt (fun v ↦ vvButterfly K_c K_p K_atm v S τ)
+      ((bsVega K_c 0 S τ y + bsVega K_p 0 S τ y) / 2 - bsVega K_atm 0 S τ y) y := by
+    filter_upwards [eventually_gt_nhds hσ] with y hy
+    refine ((((hasDerivAt_bsCallPrice_sigma (r := 0) hKc hS hy hτ).add
+      (hasDerivAt_bsPutPrice_vega (r := 0) hKp hS hy hτ)).div_const 2).sub
+      (hasDerivAt_vvAtmValue_sigma hKatm hS hy hτ))
+      |>.congr_of_eventuallyEq (Filter.Eventually.of_forall ?_) |>.congr_deriv ?_
+    · intro v
+      show vvButterfly K_c K_p K_atm v S τ
+        = (bsCallPrice K_c 0 v S τ + bsPutPrice K_p 0 v S τ) / 2 - vvAtmValue K_atm v S τ
+      simp only [vvButterfly, vvAtmValue]
+      ring
+    · ring
+  exact hasDerivAt_deriv_of_eventually hf
+    ((((hasDerivAt_bsVega_sigma (r := 0) hKc hS hσ hτ).add
+      (hasDerivAt_bsVega_sigma (r := 0) hKp hS hσ hτ)).div_const 2).sub
+      (hasDerivAt_bsVega_sigma (r := 0) hKatm hS hσ hτ))
 
 end MathFin
