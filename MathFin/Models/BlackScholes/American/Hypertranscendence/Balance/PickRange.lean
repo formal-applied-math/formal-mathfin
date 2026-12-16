@@ -32,6 +32,8 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 namespace MathFin.BlackScholes.AmericanPut.Hyper
 
+open Stopping
+
 variable {k h a : ℝ}
 
 /-- The dividend-free product decreases with the rate. The log tangent
@@ -107,7 +109,5 @@ private theorem pick_numeric :
 theorem pick_low_rate_uniform (hk : 0 < k) (hh : 0 ≤ h) (hsmall : k ≤ 1/529) :
     Real.pi < speed k h * (-Real.log (floorBoundary k h)) :=
   pick_numeric.trans_le (pick_range_bound hk hh hsmall (by norm_num))
-
-end
 
 end MathFin.BlackScholes.AmericanPut.Hyper

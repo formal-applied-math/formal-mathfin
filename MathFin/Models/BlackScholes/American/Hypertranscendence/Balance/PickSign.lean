@@ -92,7 +92,8 @@ private theorem pick_remainder_im (hk : 0 < k) (hh : 0 ≤ h) {A : ℝ}
   have hxA : x ≤ A := by
     simpa [x, logGap, maturityLogBoundary] using ha t ht
   have he : logGap k h t = (x:ℂ) := (Complex.ofReal_sub _ _).symm
-  have hq : q (negativeRootMagnitude k h) r 1 = 1 := by simp [q, weight]
+  have hq : recurrenceCoeff (negativeRootMagnitude k h) r 1 = 1 := by
+    simp [recurrenceCoeff, weight]
   change (rateKernel (fun y ↦ qRem (negativeRootMagnitude k h) r (logGap k h y) 1) ξ t).im ≤ 0
   rw [rateKernel, he, ← Complex.ofReal_mul, ← Complex.ofReal_exp]
   simp only [qRem, Finset.Icc_self, Finset.sum_singleton, hq, one_mul, pow_one,
@@ -138,10 +139,6 @@ theorem pick_below (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k)
   have hp : 0 < p := div_pos Real.pi_pos hA
   have hv : p < speed k h := (div_lt_iff₀ hA).mpr hphase
   exact ⟨p, hp, hv, pick_first_positive hk hh hhk hp hv (div_mul_cancel₀ _ hA.ne')⟩
-
-/-- Above the interest rate the effective starting distance A is smaller
-than the full distance T. Opposite points in [A,T] contribute with
-opposite signs and the more distant one has the greater weight. -/
 
 end
 
