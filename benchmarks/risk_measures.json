@@ -1145,19 +1145,16 @@
         "lean": "import MathFin.Risk.Superhedging\n\nopen MathFin\n\n/-- **Superhedging duality.** The superhedging price is the least upper bound of the prices under\nthe martingale probability vectors. -/\ntheorem superhedging_duality_thm {M N : ℕ} (z : Fin M → Fin N → ℝ)\n    (hz : (martingaleProbVectors z).Nonempty) (Y : Fin N → ℝ) :\n    IsLUB ((fun q ↦ ∑ n, q n * Y n) '' martingaleProbVectors z) (superhedgingPrice z Y) :=\n  superhedgingPrice_isLUB hz Y\n"
       },
       "metadata": {
-        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed. (2016), Sections 1.3 and 7.1; P. Artzner, F. Delbaen, J.-M. Eber and D. Heath, Coherent measures of risk, Mathematical Finance 9(3) (1999), 203–228",
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed. (2016), Section 1.3",
         "citations": [
           {
             "key": "FollmerSchied",
             "locator": "Section 1.3"
-          },
-          {
-            "key": "ArtznerDelbaenEberHeath1999"
           }
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. superhedgingPrice_isLUB in MathFin/Risk/Superhedging.lean. Proof: the superhedging price is a coherent risk measure (isCoherentRiskMeasure_superhedgingPrice, for counting measure on the states), so the finite-state Artzner–Delbaen–Eber–Heath representation coherentRisk_isLUB expresses it as the least upper bound over its representing set; representingSet_superhedgingPrice shows that set is martingaleProbVectors z (a representing vector prices the gain of every portfolio, which that portfolio and its negative superreplicate at capital 0, at both ≤ 0 and ≥ 0). No Minkowski–Weyl theorem is needed. Hypothesis: a martingale probability vector exists (implied by no arbitrage, martingaleProbVectors_nonempty_of_not_hasArbitrage). The supremum is over martingale probability vectors, which may vanish on states, not only equivalent martingale measures; whether the supremum is attained is not claimed. Axioms-clean."
+        "formalization_scope": "Full formal proof. superhedgingPrice_isLUB in MathFin/Risk/Superhedging.lean. Weak duality bounds every martingale expectation by the superhedging cost. For the reverse inequality, separation of a point above the martingale prices from the compact convex hull of the return–payoff pairs constructs a superhedge at that capital. A martingale probability vector must exist. The supremum runs over all such vectors, including vectors with zero weights."
       }
     },
     {
@@ -1491,7 +1488,7 @@
     {
       "id": "mf-market-upper-price-on-grid",
       "name": "The market upper price on a one-period grid",
-      "description": "In a finite-state market with finitely many assets, trivial information at the first of two trading dates, a full-support reference probability and no arbitrage on the grid, the upper market price of a measurable terminal asset claim equals its finite-state superhedging cost. Both values are in numéraire units.",
+      "description": "In a finite-state market with finitely many assets, trivial information at the first of two trading dates, deterministic initial deflated prices, a full-support reference probability and no arbitrage on the grid, the upper market price of a measurable terminal asset claim equals its finite-state superhedging cost. Both values are in numéraire units.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFin.Risk.SuperhedgingOnGrid\n\nopen MeasureTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\ntheorem market_upper_price_on_grid {ι Ω : Type*} [Fintype ι] [Fintype Ω]\n    [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n    (M : Market ι Ω) [IsProbabilityMeasure M.P] {t : ℕ → ℝ≥0} (ht : Monotone t)\n    (h₀ : M.𝓕 (t 0) = ⊥) (hP : ∀ ω, M.P {ω} ≠ 0) (hNA : M.NoArbitrage ht 1)\n    {pr : ι → ℝ} (hpr : ∀ i ω, M.deflated i (t 0) ω = pr i)\n    (c : TerminalClaim ι) (hc : c.maturity = 1) :\n    (M.onGrid ht 1).superPrice 1 c =\n      superhedgingPrice ((M.onGrid ht 1).excessReturn 1 pr)\n        (fun ω ↦ c.payoff fun i ↦ (M.onGrid ht 1).asset i 1 ω) :=\n  Market.superPrice_onGrid_eq_superhedgingPrice M ht h₀ hP hNA hpr c hc\n"

@@ -77,12 +77,9 @@ Delbaen–Schachermayer boundary: reaching it is additive (a new characterisatio
 not a rewrite of what is here.
 
 `superReplication_eq_emm_price` is the **continuous-time** superreplication duality: the least
-initial wealth from which some Itô-integrable strategy dominates `H` equals `𝔼_μ[H]`. It does
-**not** close the finite-state gap recorded in `Pricing/SuperhedgingDuality`, whose
-one-period matrix model proves only the bound `EMM price ≤ superreplication cost`, its reverse
-direction needing a Farkas/closedness fact unavailable at this pin. The two equalities hold for
-structurally different reasons — separation there, martingale representation here — and neither
-implies the other.
+initial wealth from which some Itô-integrable strategy dominates `H` equals `𝔼_μ[H]` by
+martingale representation. The one-period finite-state duality in `Risk/Superhedging` uses
+convex separation of the return–payoff hull.
 
 ## Main definitions
 

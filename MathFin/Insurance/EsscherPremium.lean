@@ -141,14 +141,14 @@ theorem price_insuredMarket_tilted (hX : Measurable X) (T : ℝ≥0) :
   simp only [neg_zero, zero_mul, Real.exp_zero, one_mul]
   exact integral_tilted_eq_esscherPremium P X h
 
-/-- At positive maturity, the upper price of the insured loss is its Esscher premium. The
-Esscher law supplies a pricing measure and every pricing measure agrees on the loss, since the
-loss itself is the terminal value of the traded asset. -/
-theorem superPrice_insuredMarket_eq_esscherPremium [IsProbabilityMeasure P] (hX : Measurable X)
+/-- At positive maturity the price range of the insured loss consists of the Esscher premium.
+The Esscher law supplies a pricing measure. Every pricing measure agrees on the loss, since
+the loss itself is the terminal value of the traded asset. -/
+theorem priceRange_insuredMarket_eq_singleton [IsProbabilityMeasure P] (hX : Measurable X)
     (hexp : Integrable (fun ω ↦ Real.exp (h * X ω)) P)
     (hXexp : Integrable (fun ω ↦ X ω * Real.exp (h * X ω)) P) {T : ℝ≥0} (hT : 0 < T) :
-    (insuredMarket P hX h T).superPrice T (.pay T (.obs () T)) = esscherPremium P X h := by
-  refine Market.superPrice_eq_of_price_eq (A := Set.univ)
+    (insuredMarket P hX h T).priceRange T (.pay T (.obs () T)) = {esscherPremium P X h} := by
+  refine Market.priceRange_eq_singleton (A := Set.univ)
     ⟨_, isPricingMeasure_insuredMarket_tilted hX hexp hXexp T, Set.mem_univ _⟩ ?_
   intro Q hQ
   have hQ' : (Market.oneDate P hX (esscherPremium P X h) 0 T).IsPricingMeasure T Q :=
@@ -156,6 +156,17 @@ theorem superPrice_insuredMarket_eq_esscherPremium [IsProbabilityMeasure P] (hX 
   have hmean := (Market.integral_eq_of_isPricingMeasure_oneDate hT hQ').2
   rw [insuredMarket, Market.price_pay_obs_oneDate, integral_const_mul, hmean]
   simp
+
+/-- For the loss traded in its insured market, both price bounds are the Esscher premium. -/
+theorem priceBounds_insuredMarket_eq_esscherPremium [IsProbabilityMeasure P] (hX : Measurable X)
+    (hexp : Integrable (fun ω ↦ Real.exp (h * X ω)) P)
+    (hXexp : Integrable (fun ω ↦ X ω * Real.exp (h * X ω)) P) {T : ℝ≥0} (hT : 0 < T) :
+    let M := insuredMarket P hX h T
+    let c : Contract Unit := .pay T (.obs () T)
+    M.lowerPrice T c = esscherPremium P X h ∧ M.superPrice T c = esscherPremium P X h := by
+  simp only [Market.lowerPrice, Market.superPrice,
+    priceRange_insuredMarket_eq_singleton hX hexp hXexp hT, csInf_singleton, csSup_singleton,
+    and_self]
 
 /-- **The Esscher premium is strictly increasing in the parameter.** For a probability measure `P`
 and a loss `X` that is not almost surely constant, `h ↦ esscherPremium P X h` is strictly

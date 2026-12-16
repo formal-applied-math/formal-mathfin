@@ -88,6 +88,14 @@ theorem isPricingMeasure_market {Q : Measure ℝ} [IsProbabilityMeasure Q]
   Market.isPricingMeasure_oneDate hQP hPQ (hint.const_mul S)
     (by simp only [integral_const_mul, hmean])
 
+/-- At the compensated drift the reference law prices the one-date market. This applies
+also at zero volatility or zero maturity. -/
+theorem isPricingMeasure_market_self_of_compensated (hν : Integrable rexp ν)
+    (hb : b = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) :
+    (market b σ Λ ν S r τ).IsPricingMeasure τ (jumpDiffusionIncrementLaw b σ Λ ν τ) :=
+  isPricingMeasure_market .rfl .rfl (integrable_exp_jumpDiffusionIncrementLaw b σ Λ hν τ)
+    (integral_exp_jumpDiffusionIncrementLaw_of_compensated hν hb τ)
+
 /-- **The Esscher law is a pricing measure of the jump-diffusion market.** When the
 moment-generating function of the jump law is finite near the Esscher parameter `θ` and at `1 + θ`,
 and `κ(1 + θ) − κ(θ) = r`, the physical log-return law tilted by `e^{θy}` is equivalent to it
@@ -171,15 +179,11 @@ theorem esscher_call_price_bounds {θ K : ℝ} (hθν : θ ∈ interior (integra
   intro M Q
   have hQ : Q ∈ M.pricingMeasures τ ∩ Set.univ :=
     ⟨isPricingMeasure_esscher hθν h1θ hθ, Set.mem_univ _⟩
-  have h₀ : BddBelow (M.priceRange τ (europeanCall K τ)) := by
-    refine ⟨0, ?_⟩
+  have hsub : M.priceRange τ (europeanCall K τ) ⊆ Set.Icc 0 S := by
     rintro _ ⟨Q', hQ', rfl⟩
-    exact (price_europeanCall_mem_Icc hQ'.1 hτ hS hK).1
-  have h₁ : BddAbove (M.priceRange τ (europeanCall K τ)) := by
-    refine ⟨S, ?_⟩
-    rintro _ ⟨Q', hQ', rfl⟩
-    exact (price_europeanCall_mem_Icc hQ'.1 hτ hS hK).2
-  exact ⟨Market.lowerPrice_le_price hQ h₀, Market.price_le_superPrice hQ h₁⟩
+    exact price_europeanCall_mem_Icc hQ'.1 hτ hS hK
+  exact ⟨Market.lowerPrice_le_price hQ (bddBelow_Icc.mono hsub),
+    Market.price_le_superPrice hQ (bddAbove_Icc.mono hsub)⟩
 
 omit [IsProbabilityMeasure ν] in
 /-- The price of the European put in the jump-diffusion market under a measure `Q`:
@@ -190,9 +194,9 @@ theorem price_europeanPut_market (Q : Measure ℝ) (K : ℝ) :
   Market.price_europeanPut_oneDate Q K
 
 /-- **Esscher pricing of the call, in the market.** Under the Esscher pricing measure
-(`isPricingMeasure_esscher`) the market's price of the European call is Merton's formula for the
-tilted characteristics: the `Poisson(Λm(θ)τ)` mixture of Black–Scholes prices over jumps of law
-`ν.tilted (θ * ·)` (`integral_call_tilted_eq_merton`). -/
+(`isPricingMeasure_esscher`) the market's price of the European call is the `Poisson(Λm(θ)τ)`
+mixture of Black–Scholes values over jumps of law `ν.tilted (θ * ·)`
+(`integral_call_tilted_eq_merton`). -/
 theorem price_europeanCall_esscher {K : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) {θ : ℝ}
     (hθν : θ ∈ interior (integrableExpSet id ν)) (h1θ : Integrable (fun x ↦ rexp ((1 + θ) * x)) ν)
     (hθ : jumpDiffusionExponent b σ Λ ν (1 + θ) - jumpDiffusionExponent b σ Λ ν θ = r)

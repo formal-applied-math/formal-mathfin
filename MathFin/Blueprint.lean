@@ -2433,8 +2433,8 @@ attribute [blueprint "thm:jump-diffusion-incompleteness"
   $\nu$ not the point mass at $0$) and exponential moments of the jump law, if the physical
   drift is not the compensated drift, then at every date $\tau > 0$ the Esscher law and the
   Merton law of the log return are both equivalent to the physical law and both compensated,
-  and for every spot there is a strike at which the discounted call prices under them differ.
-  One date: the statement is about laws of the log return, not about the processes. -/)]
+  and for positive spot there is a positive strike at which the discounted call prices under
+  them differ. The conclusion concerns the log-return laws at that date. -/)]
   MathFin.exists_call_esscher_ne_merton
 
 attribute [blueprint "thm:jump-diffusion-market"
@@ -2444,16 +2444,16 @@ attribute [blueprint "thm:jump-diffusion-market"
   market, and the Esscher law of an Esscher parameter $\theta$ (the physical law tilted by
   $e^{\theta y}$, with $\kappa(1 + \theta) - \kappa(\theta) = r$, for a jump law with
   exponential moments near $\theta$ and at $1 + \theta$) is a pricing measure of it. So is the
-  Merton measure's law, which moves the drift to the compensated drift when $\sigma \ne 0$.
-  One date: the process between $0$ and $\tau$ is not modelled. -/)]
+  Merton measure's law for $\sigma \ne 0$ and $\tau > 0$, which moves the drift to the compensated
+  drift. -/)]
   MathFin.JumpDiffusion.isPricingMeasure_esscher
 
 attribute [blueprint "thm:jump-diffusion-price"
   (title := "Jump-diffusion prices under the Esscher pricing measure")
   (statement := /-- In the one-date jump-diffusion market, under the Esscher pricing measure the
-  European call of strike $K > 0$ is worth Merton's formula for the tilted characteristics: the
-  $\mathrm{Poisson}(\Lambda m(\theta)\tau)$ mixture of Black--Scholes prices over jumps of law
-  $\nu_\theta$, for $\sigma > 0$ and the exponential moments of the Esscher parameter. -/)]
+  European call of strike $K > 0$ is worth the $\mathrm{Poisson}(\Lambda m(\theta)\tau)$
+  mixture of Black--Scholes values over jumps of law $\nu_\theta$. The statement assumes positive
+  spot, volatility and maturity and the exponential moments of the Esscher parameter. -/)]
   MathFin.JumpDiffusion.price_europeanCall_esscher
 
 attribute [blueprint "thm:jump-diffusion-market-incomplete"
@@ -2461,8 +2461,7 @@ attribute [blueprint "thm:jump-diffusion-market-incomplete"
   (statement := /-- For $\sigma \ne 0$, nontrivial jumps, exponential moments of the jump law
   and a physical drift that is not the compensated drift, the Esscher law and the Merton law
   are two pricing measures of the one-date jump-diffusion market at every date $\tau > 0$, and
-  for every spot some strike gives the European call different prices under them: the price is
-  not unique. -/)]
+  at positive spot there is a positive strike with different European call prices. -/)]
   MathFin.JumpDiffusion.exists_isPricingMeasure_price_call_ne
 
 attribute [blueprint "def:jump-diffusion-log-return"
@@ -3475,9 +3474,10 @@ attribute [blueprint "thm:market-grid-superhedging"
   (title := "Superhedging duality on a one-period market grid")
   (uses := ["thm:dmw-ftap", "thm:superhedging-duality"])
   (statement := /-- In a finite-state market with finitely many assets, trivial information
-  at the first of two trading dates, a full-support reference probability and no joint
-  arbitrage, the infimum of initial capital to superhedge a measurable terminal asset
-  payoff is the supremum of its prices under the sampled market's pricing measures.
+  at the first of two trading dates, deterministic initial prices in numéraire units, a
+  full-support reference probability and no joint arbitrage, the infimum of initial capital
+  to superhedge a measurable terminal asset payoff is the supremum of its prices under the
+  sampled market's pricing measures.
   Both the holdings' payoffs and the claim are expressed in numéraire units. -/)]
   MathFin.Market.superPrice_onGrid_eq_superhedgingPrice
 

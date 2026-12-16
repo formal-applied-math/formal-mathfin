@@ -17,8 +17,9 @@ Taking their supremum gives the upper price, and the infimum gives the lower pri
 same definitions allow a restriction to an admissible family of pricing measures when an
 application has stronger integrability or gains hypotheses.
 
-The supremum is justified by a nonempty bounded-above range. The order and additivity
-arguments use integrability of the discounted cashflows under each admitted measure.
+The supremum is justified by a nonempty bounded-above range. Pricing through `T` concerns
+cashflows observable and settled by `T`. The order and additivity arguments use integrability
+of the discounted cashflows under each admitted measure.
 
 ## Main definitions
 
@@ -100,32 +101,38 @@ theorem superPrice_le (hne : (M.pricingMeasures T ∩ A).Nonempty) {u : ℝ}
     M.superPrice T c A ≤ u :=
   csSup_le (hne.image _) (by rintro _ ⟨Q, hQ, rfl⟩; exact hu Q hQ)
 
+/-- When all admitted pricing measures give the same value, their range is a singleton. -/
+theorem priceRange_eq_singleton (hne : (M.pricingMeasures T ∩ A).Nonempty) {p : ℝ}
+    (hp : ∀ Q ∈ M.pricingMeasures T ∩ A, M.price Q c = p) :
+    M.priceRange T c A = {p} := by
+  obtain ⟨Q, hQ⟩ := hne
+  refine Set.Subset.antisymm ?_ (Set.singleton_subset_iff.2 ⟨Q, hQ, hp Q hQ⟩)
+  rintro _ ⟨Q', hQ', rfl⟩
+  exact Set.mem_singleton_iff.2 (hp Q' hQ')
+
 /-- When all admitted pricing measures give the same value, it is the upper price. -/
 theorem superPrice_eq_of_price_eq (hne : (M.pricingMeasures T ∩ A).Nonempty) {p : ℝ}
     (hp : ∀ Q ∈ M.pricingMeasures T ∩ A, M.price Q c = p) :
     M.superPrice T c A = p := by
-  obtain ⟨Q, hQ⟩ := hne
-  exact (superPrice_le ⟨Q, hQ⟩ (fun Q' hQ' ↦ (hp Q' hQ').le)).antisymm
-    ((hp Q hQ).ge.trans (price_le_superPrice hQ
-      ⟨p, by rintro _ ⟨Q', hQ', rfl⟩; exact (hp Q' hQ').le⟩))
+  rw [superPrice, priceRange_eq_singleton hne hp, csSup_singleton]
+
+/-- The upper price respects almost-sure order of discounted claims under the admitted laws. -/
+theorem superPrice_mono {a b : C} (hne : (M.pricingMeasures T ∩ A).Nonempty)
+    (hb : BddAbove (M.priceRange T b A))
+    (ha : ∀ Q ∈ M.pricingMeasures T ∩ A, Integrable (fun ω ↦
+      HasCashflows.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω) a) Q)
+    (hi : ∀ Q ∈ M.pricingMeasures T ∩ A, Integrable (fun ω ↦
+      HasCashflows.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω) b) Q)
+    (hab : ∀ Q ∈ M.pricingMeasures T ∩ A, ∀ᵐ ω ∂Q,
+      HasCashflows.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω) a ≤
+      HasCashflows.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω) b) :
+    M.superPrice T a A ≤ M.superPrice T b A :=
+  superPrice_le hne fun Q hQ ↦
+    (integral_mono_ae (ha Q hQ) (hi Q hQ) (hab Q hQ)).trans (price_le_superPrice hQ hb)
 
 end Cashflows
 
 variable {a b c : Contract ι}
-
-/-- The upper price respects almost-sure order of discounted claims under the admitted laws. -/
-theorem superPrice_mono (hne : (M.pricingMeasures T ∩ A).Nonempty)
-    (hb : BddAbove (M.priceRange T b A))
-    (ha : ∀ Q ∈ M.pricingMeasures T ∩ A,
-      Integrable (fun ω ↦ a.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)) Q)
-    (hi : ∀ Q ∈ M.pricingMeasures T ∩ A,
-      Integrable (fun ω ↦ b.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)) Q)
-    (hab : ∀ Q ∈ M.pricingMeasures T ∩ A, ∀ᵐ ω ∂Q,
-      a.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω) ≤
-      b.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)) :
-    M.superPrice T a A ≤ M.superPrice T b A :=
-  superPrice_le hne fun Q hQ ↦
-    (integral_mono_ae (ha Q hQ) (hi Q hQ) (hab Q hQ)).trans (price_le_superPrice hQ hb)
 
 /-- The upper price is subadditive on integrable contracts with bounded-above price ranges. -/
 theorem superPrice_both_le (hne : (M.pricingMeasures T ∩ A).Nonempty)

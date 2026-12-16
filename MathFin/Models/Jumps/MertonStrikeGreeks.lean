@@ -9,7 +9,7 @@ public import MathFin.Models.Jumps.MertonGreeks
 public import MathFin.Models.ModelFree.BreedenLitzenberger
 
 /-!
-# Merton's digital and Merton's density: the strike derivatives of Merton's series
+# Digital and density formulas from the strike derivatives of Merton's call series
 
 Merton's call price is a Poisson mixture of Black–Scholes prices,
 `C(K) = ∑ₙ wₙ C_BS(S·cₙ, K, σₙ)` (`mertonCallFormula`; the weights `wₙ`, the jump factors `cₙ` and
@@ -71,16 +71,16 @@ open scoped NNReal Nat
 
 variable {K r σ T k δ : ℝ} {Λ : ℝ≥0}
 
-/-- **Merton's digital price**: `∑ₙ wₙ e^{−rT}Φ(d₂ⁿ)`, the Poisson mixture of the Black–Scholes
-cash-or-nothing prices `bsCashDigital` at the conditional spots `S·cₙ` and volatilities `σₙ`.
+/-- **Digital formula in Merton's model**: `∑ₙ wₙ e^{−rT}Φ(d₂ⁿ)`, the Poisson mixture of
+Black–Scholes cash-or-nothing prices at conditional spots `S·cₙ` and volatilities `σₙ`.
 With Gaussian log-jumps at the compensated drift it is the digital price of the jump-diffusion
 (`jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalFormula`). -/
 noncomputable def mertonDigitalFormula (S K r σ T k δ : ℝ) (Λ : ℝ≥0) : ℝ :=
   ∑' n : ℕ, rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! *
     bsCashDigital K r (mertonVol σ δ T n) (mertonSpot S k Λ n) T
 
-/-- **Merton's density** at the strike `K`: `∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K)`, the
-Poisson mixture of the lognormal density formulas at the conditional spots and volatilities. With
+/-- **Density in Merton's model** at `K`: `∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K)`.
+This is the Poisson mixture of lognormal densities at the conditional spots and volatilities. With
 Gaussian log-jumps it is the density of the price at `K`
 (`jumpDiffusionDensity_gaussian_div_eq_mertonTerminalPDF`). -/
 noncomputable def mertonTerminalPDF (S r σ T k δ : ℝ) (Λ : ℝ≥0) (K : ℝ) : ℝ :=
