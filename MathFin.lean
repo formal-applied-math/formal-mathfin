@@ -487,6 +487,7 @@ public import MathFin.Pricing.FTAP.ConditionalFibre
 public import MathFin.Pricing.FTAP.ConditionalOnePeriod
 public import MathFin.Pricing.FTAP.DalangMortonWillinger
 public import MathFin.Pricing.FTAP.MarketFTAP
+public import MathFin.Pricing.FTAP.Semistatic
 -- Phase 20: first-principles core derivations
 public import MathFin.Pricing.NoArbitrageDerivations
 -- Phase 1 (convex-duality unification): fundamental superhedging bound — every EMM prices a claim

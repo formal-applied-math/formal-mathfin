@@ -218,6 +218,7 @@ import MathFin.Pricing.Duality.ConvexDuality
 import MathFin.Pricing.FTAP.FTAPComplete
 import MathFin.Pricing.FTAP.FTAPDiscrete
 import MathFin.Pricing.FTAP.MarketFTAP
+import MathFin.Pricing.FTAP.Semistatic
 import MathFin.Pricing.DCF.CostOfCapital
 import MathFin.Pricing.DCF.MarketValue
 import MathFin.Pricing.DCF.GordonGrowth
@@ -1317,6 +1318,27 @@ attribute [blueprint "thm:dmw-multi-asset"
   of the minimisers of the fibre potentials of the conditional law of the increment
   (`exists_isOnePeriodDensity`), and the weights paste backward. -/)]
   MathFin.noArbitrage_iff_exists_isEMM
+
+attribute [blueprint "def:calibrated-martingale-measures"
+  (title := "Calibration to a terminal price law")
+  (statement := /-- On two dates, a calibrated measure is an equivalent martingale
+  measure under which the terminal price has the prescribed law. Finite entropy further
+  restricts this set by `klDiv` against the reference probability. -/)]
+  MathFin.calibratedMartingaleMeasures
+
+attribute [blueprint "def:semistatic-strategy"
+  (title := "Two-date semistatic trading")
+  (statement := /-- A bounded predictable stock holding is combined with a measurable
+  payoff of the terminal stock, bought for its integral under the prescribed terminal law.
+  The static payoff is integrable under that law. -/)]
+  MathFin.SemistaticStrategy.Admissible
+
+attribute [blueprint "thm:semistatic-no-arbitrage"
+  (title := "Calibration and the absence of semistatic arbitrage")
+  (statement := /-- A calibrated equivalent martingale measure gives expectation zero
+  to the gain of an admissible semistatic portfolio. Consequently a semistatic gain that
+  is nonnegative almost surely under the reference probability is zero almost surely. -/)]
+  MathFin.noSemistaticArbitrage_of_calibrated
 
 attribute [blueprint "def:cost-of-capital"
   (title := "Conditional cost of capital")
