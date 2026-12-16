@@ -49,8 +49,9 @@ the Lean statements of selected results below and describes the scope of each.
   SDE's Picard map.
 - **No arbitrage.** The fundamental theorems of asset pricing on a finite space, and for one real
   asset on any probability space (Dalang–Morton–Willinger).
-- **Black–Scholes.** The PDE from Feynman–Kac, the delta hedge, and the call value as the value of
-  a contract.
+- **Black–Scholes.** The PDE from Feynman–Kac and a canonical call value. This is the market
+  price for pricing measures with a square-integrable density relative to the Girsanov measure.
+  It also equals the terminal superreplication cost in the stock and funds the terminal delta hedge.
 - **Contracts.** The compiler turns piecewise-linear expressions in one terminal price into a
   bond, a forward and calls. Their path values agree whenever the terminal price is nonnegative.
   Under a pricing measure with a deterministic numéraire, the prices of those instruments give

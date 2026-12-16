@@ -179,22 +179,29 @@ theorem isPricingMeasure_constGirsanovMeasure (hσ : σ ≠ 0) {T H : ℝ≥0} (
   congr 2
   ring
 
-/-- **The European call in the Black–Scholes market** is worth the Black–Scholes formula
-`S₀ Φ(d₁) − K e^{−rT} Φ(d₂)` under the Girsanov pricing measure of `θ = (m − r)/σ` at a horizon
-`H ≥ T` (`isPricingMeasure_constGirsanovMeasure`), whatever the physical drift `m`: the price is the
-call's value on the physical asset with the discount `e^{−rt}` (`price_market`), which only reads
-the discount at `T` (`Contract.pathPV_congr`), and that value is `value_europeanCall_physical`. -/
-theorem price_europeanCall_constGirsanovMeasure {K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
-    (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :
+/-- Under the Girsanov pricing measure with nonzero volatility and positive maturity
+within its horizon, the market's call price is the canonical Black–Scholes value. -/
+theorem price_europeanCall_eq_bsCallPrice {K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
+    (hσ : σ ≠ 0) (hT : 0 < (T : ℝ)) :
     (market μ hWmeas S_0 m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
         (europeanCall K T)
-      = S_0 * Phi (bsd1 S_0 K r σ T) - K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T) := by
-  rw [price_market, ← value_europeanCall_physical hW hWmeas (m := m) hTH hS₀ hK hσ hT]
+      = bsCallPrice K r σ S_0 T := by
+  rw [price_market, ← value_europeanCall_physical_eq_bsCallPrice hW hWmeas (m := m) hTH hσ hT]
   simp only [Contract.value_eq_integral]
   refine integral_congr_ae (.of_forall fun ω ↦ (europeanCall K T).pathPV_congr
     (by simp [europeanCall, Contract.FixedDated]) (fun t ht ↦ ?_) fun _ _ ↦ rfl)
   obtain rfl : t = T := by simpa [europeanCall, Contract.dates] using ht
   rfl
+
+/-- The canonical call price in the Black–Scholes market evaluates to the closed form
+`S₀ Φ(d₁) − K e^{−rT} Φ(d₂)` for positive spot, strike, volatility and maturity. -/
+theorem price_europeanCall_constGirsanovMeasure {K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
+    (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :
+    (market μ hWmeas S_0 m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+        (europeanCall K T)
+      = S_0 * Phi (bsd1 S_0 K r σ T) - K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T) := by
+  rw [price_europeanCall_eq_bsCallPrice hW hWmeas hTH hσ.ne' hT,
+    bsCallPrice_eq_formula hS₀ hK hσ hT, bsV, neg_mul]
 
 /-- **The market's call price is `bsV`**: under the Girsanov pricing measure of `θ = (m − r)/σ`
 the European call is worth `bsV K r σ S₀ T`, the Black–Scholes price of `PDE.lean` whose
@@ -203,7 +210,8 @@ theorem price_europeanCall_eq_bsV {K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
     (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :
     (market μ hWmeas S_0 m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
         (europeanCall K T) = bsV K r σ S_0 T := by
-  rw [price_europeanCall_constGirsanovMeasure hW hWmeas hTH hS₀ hK hσ hT, bsV, neg_mul]
+  rw [price_europeanCall_eq_bsCallPrice hW hWmeas hTH hσ.ne' hT,
+    bsCallPrice_eq_formula hS₀ hK hσ hT]
 
 omit [IsProbabilityMeasure μ] in
 include hW in

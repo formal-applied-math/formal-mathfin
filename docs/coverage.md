@@ -24,6 +24,23 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## The Black–Scholes call in the pricing and hedging tower
+
+`bsCallPrice` is the value of the European call on the standard normal sample space.
+Law invariance takes it to the physical market under the Girsanov measure, and
+`bsCallPrice_eq_formula` evaluates it at positive spot, strike, volatility and maturity.
+The payoff at expiry and the discounted forward payoff at zero volatility follow directly
+from the contract. `bsPutPrice` is the corresponding canonical value for the put.
+
+The entry `mf-bs-call-arbitrage-free-price` joins the market price, terminal
+superreplication cost and terminal delta hedge. The pricing measures in the theorem
+have square-integrable densities relative to the Girsanov measure. Its stock holding
+class is square-integrable for the discounted stock's bracket measure. The Itô price
+and discounted market asset agree almost surely at each date up to maturity. In this
+holding class the canonical price funds the unique terminal replicating holding, which
+equals the delta almost everywhere for the bracket measure. See
+[`ArbitrageFreePrice.lean`](../MathFin/Models/BlackScholes/ArbitrageFreePrice.lean).
+
 ## General European Monte Carlo pricing
 
 `mf-monte-carlo-european-price` is a `full` result for an arbitrary measurable terminal payoff
