@@ -52,7 +52,7 @@ private theorem critical_bounds (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
       criticalWeight k h t ≤ gapUpperConst k h * t ^ (-(3/2:ℝ)) := by
   have hc := gapUpperConst_pos k h
   refine ⟨mul_pos (Real.exp_pos _) (sub_pos.mpr (log_floor_strict hk hh ht)),?_⟩
-  have hm := mul_le_mul_of_nonneg_left (canonical_gap_sandwich hk hh ht).2
+  have hm := mul_le_mul_of_nonneg_left (canonicalLogBoundary_gap_bounds hk hh ht).2
     (Real.exp_pos (speed k h ^ 2 * t)).le
   have hb : criticalWeight k h t ≤ gapUpperConst k h * (1+t)^(-(3/2:ℝ)) := by
     apply hm.trans_eq

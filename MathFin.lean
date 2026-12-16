@@ -962,6 +962,9 @@ public import MathFin.Models.BlackScholes.American.Stopping.Localization.LocalPr
 public import MathFin.Models.BlackScholes.American.Stopping.Regularity.BoundaryExpiryLimit
 -- Exercise-boundary hypertranscendence and the classical solution in the dividend-put market
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.MarketStatement
+public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.MarketPriceC1
+public import MathFin.Models.BlackScholes.American.LateMaturity.PhysicalTailConvexity
+public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.CompleteMonotonicity
 -- The Andersen-Lake-Offengenden QD+ fixed-point quadrature integrand's endpoint
 -- limits, and that differentiability of the boundary cannot be weakened to continuity
 public import MathFin.Models.BlackScholes.American.AmericanQDPlusLimits

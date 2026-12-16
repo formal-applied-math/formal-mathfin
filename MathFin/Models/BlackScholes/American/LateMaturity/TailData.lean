@@ -20,6 +20,7 @@ the list of properties of a price and boundary pair used by the comparison argum
 ## Main definitions
 
 * `expiryWall`: `log (k / h)`.
+* `chordCap`: the intercept cap for the late-maturity comparison lines.
 * `rightBoundary`: the canonical log boundary for `t ≠ 0`, and `expiryWall k h` at `t = 0`.
 * `TailSolution`: continuity, smoothness, the pricing equation, smooth fit, the gradient trace,
   decay and the exercise and continuation conditions for `p` and `b`.
@@ -57,6 +58,14 @@ def rightBoundary (k h t : ℝ) : ℝ :=
 theorem rightBoundary_eq {k h t : ℝ} (ht : 0 < t) :
     rightBoundary k h t = canonicalLogBoundary k h t := ite_eq_right ht.ne'
 
+/-- An upper bound for the intercept of comparison lines used in late convexity. -/
+def chordCap (k h : ℝ) : ℝ :=
+  min (expiryWall k h) (Real.log (Hyper.floorBoundary k h +
+    Real.exp (Hyper.negativeRootMagnitude k h * Real.log (Hyper.floorBoundary k h)) /
+      (1 + perpetualExponent k h)))
+
+theorem cap_le_wall (k h : ℝ) : chordCap k h ≤ expiryWall k h := min_le_left _ _
+
 theorem wall_exp {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
     Real.exp (expiryWall k h) = k/h := Real.exp_log (div_pos hk (hk.trans hkh))
 
@@ -90,6 +99,25 @@ structure TailSolution (k h : ℝ) (p : ℝ → ℝ → ℝ) (b : ℝ → ℝ) :
   gradient_trace : ∀ t, 0 < t → Tendsto (fun x => deriv (fun y => p y t) x)
     (𝓝[>] (b t)) (𝓝 (-Real.exp (b t)))
   decay : ∀ t, 0 ≤ t → Tendsto (fun x => p x t) atTop (𝓝 0)
+
+namespace TailSolution
+
+variable {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
+
+theorem boundary_nonpos (hp : TailSolution k h p b) {t : ℝ} (ht : 0 < t) : b t ≤ 0 :=
+  (hp.wall_bound t ht.le).trans (wall_neg hp.rate_pos hp.dividend_gt_rate).le
+
+theorem price_contDiffAt (hp : TailSolution k h p b) {x t : ℝ} (ht : 0 < t) (hx : b t < x) :
+    ContDiffAt ℝ ∞ (fun z : ℝ × ℝ ↦ p z.1 z.2) (x, t) := by
+  have hb : ContinuousAt b t := hp.boundary_continuous.continuousAt (Ici_mem_nhds ht)
+  have hbt : ContinuousAt (fun z : ℝ × ℝ ↦ b z.2) (x, t) := hb.comp continuousAt_snd
+  have ht' : ∀ᶠ z : ℝ × ℝ in 𝓝 (x, t), 0 < z.2 :=
+    continuousAt_const.eventually_lt continuousAt_snd ht
+  have hx' : ∀ᶠ z : ℝ × ℝ in 𝓝 (x, t), b z.2 < z.1 :=
+    hbt.eventually_lt continuousAt_fst hx
+  exact hp.price_smooth.contDiffAt (ht'.and hx')
+
+end TailSolution
 
 end
 end MathFin.BlackScholes.AmericanPut.Geometry

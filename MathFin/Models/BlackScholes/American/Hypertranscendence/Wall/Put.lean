@@ -84,16 +84,16 @@ private theorem carry_pos (hk : 0 < k) (hh : 0 ≤ h) {t : ℝ} (ht : 0 < t) :
   apply mul_pos (Real.exp_pos _)
   rw [realLogGap, Real.exp_sub, Real.exp_log (floor_pos hk h), weak_exp_boundary hk hh ht,
     mul_assoc,mul_div_cancel₀ _ (floor_pos hk h).ne']
-  exact sub_pos.mpr (canonical_carry_strict hk hh ht)
+  exact sub_pos.mpr (mul_canonicalStockBoundary_lt_rate hk hh ht)
 
 theorem market_exists (hk : 0 < k) (hh : 0 ≤ h) : ∃ D, Market D k h := by
   let F := realLogGap k h
   let L := -Real.log (floorBoundary k h)
   have hp {t : ℝ} (ht : 0 < t) : 0 < F t := sub_pos.mpr (log_floor_strict hk hh ht)
   have ha : StrictAntiOn F (Ioi 0) :=
-    fun _ hs _ ht hst => sub_lt_sub_right (canonical_strict_all hk hh hs ht hst) _
+    fun _ hs _ ht hst => sub_lt_sub_right (canonicalLogBoundary_strictAntiOn_pos hk hh hs ht hst) _
   have hc {t : ℝ} (ht : 0 < t) : ContinuousAt F t :=
-    (canonical_log_continuous_pos hk hh ht).sub continuousAt_const
+    (canonicalLogBoundary_continuousAt_pos hk hh ht).sub continuousAt_const
   have hv : Tendsto F atTop (𝓝 0) := by
     simpa only [sub_self] using!
       (logGap_tendsto_zero hk hh).sub_const (Real.log (floorBoundary k h))

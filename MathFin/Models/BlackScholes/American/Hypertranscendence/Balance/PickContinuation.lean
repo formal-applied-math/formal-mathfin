@@ -21,6 +21,7 @@ real part below `2 v ^ 2`.
 
 ## Main results
 
+* `pickRate_analyticAt`: the rate is analytic in the frequency variable.
 * `pick_sheet_analytic`: the first sheet is analytic where the rate is nonzero and has real part
   below `2 v ^ 2`.
 
@@ -46,7 +47,7 @@ variable {k h p : ℝ}
 /-- The rate `speed k h ^ 2 - w ^ 2` attached to the frequency variable `w`. -/
 def pickRate (k h : ℝ) (w : ℂ) : ℂ := (speed k h : ℂ)^2 - w^2
 
-private theorem pick_rate_analytic (k h : ℝ) (w : ℂ) : AnalyticAt ℂ (pickRate k h) w :=
+theorem pickRate_analyticAt (k h : ℝ) (w : ℂ) : AnalyticAt ℂ (pickRate k h) w :=
   analyticAt_const.sub (analyticAt_id.pow 2)
 
 theorem pick_sheet_analytic (hk : 0 < k) (hh : 0 ≤ h)
@@ -56,8 +57,8 @@ theorem pick_sheet_analytic (hk : 0 < k) (hh : 0 ≤ h)
     analyticAt_id.sub analyticAt_const
   have hn : AnalyticAt ℂ (fun u : ℂ => balanceEntire k h (u - speed k h)) w :=
     (balanceEntire_analytic k h _ (mem_univ _)).comp hr
-  refine (hn.div (pick_rate_analytic k h w) hne).sub
-    (logGapRemainder_analyticOnNhd hk hh (negativeRootMagnitude k h) 1 (pick_rate_analytic k h w)
+  refine (hn.div (pickRate_analyticAt k h w) hne).sub
+    (logGapRemainder_analyticOnNhd hk hh (negativeRootMagnitude k h) 1 (pickRate_analyticAt k h w)
       hr ?_)
   norm_num
   exact hw

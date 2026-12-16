@@ -95,7 +95,8 @@ theorem edge_put_bounds (hk : 0 < k) (hh : 0 ≤ h) :
       rw [edgeSignal, ite_eq_left ht, Complex.norm_real, Real.norm_eq_abs,
         abs_of_nonneg (mul_nonneg (Real.exp_pos _).le (hn t ht)), edgeWeight,
         rayWeight, max_eq_left ht.le, Real.rpow_def_of_pos ht']
-      have hs : f t ≤ C * tailScale (speed k h) t := canonical_sharp_upper hk hh ht
+      have hs : f t ≤ C * tailScale (speed k h) t :=
+        canonicalLogBoundary_gap_le_upperCoeff_tailScale hk hh ht
       calc
         _ ≤ Real.exp (Real.log (1+t) * (3/2)) *
             (Real.exp (ρ*t) * (C * tailScale (speed k h) t)) :=

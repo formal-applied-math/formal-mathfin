@@ -6,6 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.LateMaturity.Dipole
+public import MathFin.Probability.Analysis.ExponentialRemainder
 
 /-! # A quantitative lower bound at the exact exponential and algebraic scales
 
@@ -25,7 +26,8 @@ deficit with a heat dipole and bounds the deficit quadratically near `d`.
 * `deficit_quadratic`: for `0 < y ≤ L`, `deficit k h m d (d + 2 y) T` is at most
   `4 (m + 1)² e^{2 (m + 1) L} y²`.
 * `floor_log_neg`: `log (floorBoundary k h) < 0` for `k > 0`.
-* `canonical_sharp_lower`: `lowerCoeff v m d * tailScale v t ≤ canonicalLogBoundary k h t - d`
+* `lowerCoeff_tailScale_le_canonicalLogBoundary_gap`:
+  `lowerCoeff v m d * tailScale v t ≤ canonicalLogBoundary k h t - d`
   with `m = perpetualExponent k h`.
 
 ## References
@@ -64,11 +66,6 @@ theorem lowerCoeff_pos {v m d : ℝ} (hm : 0 < m) (hd : d < 0) :
 theorem deficit_quadratic {k m d y L : ℝ} (hk : 0 < k) (hm : 0 < m)
     (hd : d < 0) (he : Real.exp d = m/(1+m)) (hy : 0 < y) (hL : y ≤ L) (h T : ℝ) :
     deficit k h m d (d+2*y) T ≤ (4*(m+1)^2*Real.exp ((m+1)*(2*L)))*y^2 := by
-  have exp_quadratic_upper {u : ℝ} (hu : 0 ≤ u) :
-      Real.exp u - 1 - u ≤ u^2 * Real.exp u := by
-    have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-u)) (Real.exp_pos u).le
-    rw [← Real.exp_add,neg_add_cancel,Real.exp_zero] at h
-    nlinarith only [h,mul_le_mul_of_nonneg_left h hu]
   have hb : 1-Real.exp (d+2*y) ≤ canonicalPrice k h (d+2*y) T :=
     (le_max_left _ _).trans (canonicalPrice_bounds hk.le _ _).1
   have ht : Real.exp d*(m+1) = m := by rw [he]; field_simp; ring
@@ -85,7 +82,7 @@ theorem deficit_quadratic {k m d y L : ℝ} (hk : 0 < k) (hm : 0 < m)
     _ ≤ Real.exp d * (Real.exp z - 1 - z) := by linarith [Real.add_one_le_exp (m*(2*y))]
     _ ≤ Real.exp z - 1 - z := mul_le_of_le_one_left
       (by linarith [Real.add_one_le_exp z]) (Real.exp_le_one_iff.mpr hd.le)
-    _ ≤ z^2 * Real.exp z := exp_quadratic_upper hz
+    _ ≤ z^2 * Real.exp z := Real.exp_sub_one_sub_le_sq_mul_exp hz
     _ ≤ z^2 * Real.exp ((m+1)*(2*L)) := mul_le_mul_of_nonneg_left hu (sq_nonneg _)
     _ = _ := by unfold z; ring
 
@@ -96,7 +93,8 @@ theorem floor_log_neg {k : ℝ} (hk : 0 < k) (h : ℝ) : Real.log (floorBoundary
   exact (div_lt_iff₀ (by positivity)).mpr (by linarith)
 
 /-- Unconditional lower estimate for the actual log exercise gap. -/
-theorem canonical_sharp_lower {k h t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
+theorem lowerCoeff_tailScale_le_canonicalLogBoundary_gap {k h t : ℝ}
+    (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     let v := speed k h
     let m := perpetualExponent k h
     let d := Real.log (floorBoundary k h)

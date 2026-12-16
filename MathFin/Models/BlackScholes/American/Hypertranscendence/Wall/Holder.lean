@@ -77,7 +77,7 @@ theorem gap_holder (hk : 0 < k) (hh : 0 ≤ h) {a b : ℝ} (ha : 0 < a) (hab : a
       (realLogGap k h s - realLogGap k h t)^2 ≤ C * (t-s) := by
   let B := canonicalLogBoundary k h
   have hb := ha.trans hab
-  have hmono := canonical_antitone hk hh
+  have hmono := canonicalLogBoundary_antitoneOn_pos hk hh
   have hba : B b ≤ B a := hmono ha hb hab.le
   obtain ⟨M,hM,hprice⟩ := price_temporal (U := b) hk hh ha hba
   let δ := k - h * Real.exp (B a)
@@ -86,7 +86,7 @@ theorem gap_holder (hk : 0 < k) (hh : 0 ≤ h) {a b : ℝ} (ha : 0 < a) (hab : a
   have hδ : 0 < δ := by
     unfold δ B
     rw [weak_exp_boundary hk hh ha]
-    exact sub_pos.mpr (canonical_carry_strict hk hh ha)
+    exact sub_pos.mpr (mul_canonicalStockBoundary_lt_rate hk hh ha)
   have hD : 0 < D := add_pos_of_pos_of_nonneg zero_lt_one
     (mul_nonneg (abs_nonneg _) (div_nonneg (sub_nonneg.mpr hba) (by norm_num)))
   have hη : 0 < η := div_pos hδ (by positivity)

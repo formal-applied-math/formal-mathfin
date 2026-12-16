@@ -18,8 +18,8 @@ out a jump of the stock boundary at a positive maturity. The argument assumes on
 
 ## Main results
 
-* `canonical_stock_continuous_pos`, `canonical_log_continuous_pos`: the stock and log boundaries
-  are continuous at every positive time.
+* `canonicalStockBoundary_continuousAt_pos`, `canonicalLogBoundary_continuousAt_pos`:
+  the stock and log boundaries are continuous at every positive time.
 
 ## References
 
@@ -128,7 +128,7 @@ private theorem later_gt {k h a u : ℝ} (hk : 0 < k)
   exact ⟨ht0,(canonicalPrice_strict_continuation_iff hk.le x ht0).mpr
     ((hdown t ht).trans_lt hux)⟩
 
-theorem canonical_stock_continuous_pos {k h a : ℝ} (hk : 0 < k)
+theorem canonicalStockBoundary_continuousAt_pos {k h a : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (ha : 0 < a) :
     ContinuousAt (canonicalStockBoundary k h) a := by
   apply tendsto_order.mpr
@@ -140,9 +140,9 @@ theorem canonical_stock_continuous_pos {k h a : ℝ} (hk : 0 < k)
   · intro u hu
     exact canonicalStockBoundary_upperSemicontinuous hk.le a u hu
 
-theorem canonical_log_continuous_pos (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
+theorem canonicalLogBoundary_continuousAt_pos (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     ContinuousAt (canonicalLogBoundary k h) t :=
-  (canonical_stock_continuous_pos hk hh ht).log
+  (canonicalStockBoundary_continuousAt_pos hk hh ht).log
     ((floor_pos hk h).trans (stock_floor_strict hk hh ht)).ne'
 
 end MathFin.BlackScholes.AmericanPut.Geometry

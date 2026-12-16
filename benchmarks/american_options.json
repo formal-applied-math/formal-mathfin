@@ -111,6 +111,84 @@
       }
     },
     {
+      "id": "mf-american-put-canonical-market-price-c1",
+      "name": "Joint Continuous Differentiability of the Canonical American Put Price",
+      "description": "For normalized rates k > 0 and 0 ≤ h ≤ k, the canonical American put market price is jointly continuously differentiable in log spot and time to expiry on positive maturities, including the exercise boundary.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.American.Stopping.Smoothness.MarketPriceC1\n\nopen MeasureTheory ProbabilityTheory MathFin.BlackScholes.AmericanPut.Stopping\nopen scoped NNReal MathFin.BlackScholes.AmericanPut.Stopping.TotalReturnMarket\n\ntheorem american_put_canonical_market_price_c1 {k h : ℝ}\n    (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) :\n    ContDiffOn ℝ 1 (fun z : ℝ × ℝ ↦\n      let M := brownianUsualTotalReturnMarket (Real.exp z.1) k (Real.sqrt 2)\n      M.americanPrice M.P (dividendPutExercisePayoff 1 h) z.2.toNNReal) {z | 0 < z.2} :=\n  canonicalMarketPrice_contDiffOn_one hk hh hhk\n"
+      },
+      "metadata": {
+        "reference": "Robert Martin, American Put Convexity, pinned Lean source at 5dabcb0, theorem canonicalPrice_contDiffOn_one in Stopping/ActualPriceC1.lean.",
+        "citations": [
+          {
+            "key": "MartinAmericanPutLeanFollowups",
+            "locator": "Stopping/ActualPriceC1.lean, canonicalPrice_contDiffOn_one"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Joint C¹ regularity of the strike-one, volatility-sqrt-two American put price in the explicit usual Brownian filtration, at strictly positive maturities. The stopping-price theorem transfers to Market.americanPrice through the price identity for the dividend-reinvesting stock.",
+        "provenance": {
+          "source": "american-put-convexity",
+          "revision": "5dabcb0a3c4988d05079d1fe40fc4634218ac69e",
+          "note": "Robert Martin's stopping-price proof, integrated through MathFin's parabolic comparison, smooth fit, and market price theorems."
+        }
+      }
+    },
+    {
+      "id": "mf-american-put-boundary-late-strict-convexity",
+      "name": "Strict Convexity of the American Put Exercise Boundary after an Explicit Deadline",
+      "description": "For positive strike K, rate r and volatility sigma and every nonnegative dividend yield q, the American put market exercise boundary and its logarithm relative to the strike are strictly convex in time to expiry on the open ray beyond the explicit sufficient deadline physicalDeadline r q sigma.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.American.LateMaturity.PhysicalTailConvexity\n\nopen Set MathFin.BlackScholes.AmericanPut.Geometry MathFin.BlackScholes.AmericanPut.Stopping\nopen scoped NNReal\n\ntheorem american_put_boundary_strictly_convex_after_deadline {K r q σ : ℝ}\n    (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q) (hσ : 0 < σ) :\n    StrictConvexOn ℝ (Ioi (physicalDeadline r q σ))\n      (fun τ : ℝ ↦ Real.log (brownianUsualMarketExerciseBoundary K r q σ τ.toNNReal / K)) ∧\n    StrictConvexOn ℝ (Ioi (physicalDeadline r q σ))\n      (fun τ : ℝ ↦ brownianUsualMarketExerciseBoundary K r q σ τ.toNNReal) :=\n  brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline hK hr hq hσ\n"
+      },
+      "metadata": {
+        "reference": "Robert Martin, American Put Convexity, pinned Lean source at 5dabcb0, Geometry/TailUsual.lean, physical_strict_recovery.",
+        "citations": [
+          {
+            "key": "MartinAmericanPutLeanFollowups",
+            "locator": "Geometry/TailUsual.lean, physical_strict_recovery"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The result concerns the canonical usual-filtration market and its actual exercise threshold. The proof gives strict chord inequalities after the sufficient deadline. The deadline is zero in the range q ≤ r.",
+        "provenance": {
+          "source": "american-put-convexity",
+          "revision": "5dabcb0a3c4988d05079d1fe40fc4634218ac69e",
+          "note": "Robert Martin’s original result, integrated with MathFin’s existing market and stopping-boundary definitions."
+        }
+      }
+    },
+    {
+      "id": "mf-american-put-boundary-gap-complete-monotonicity-obstruction",
+      "name": "A Pick Obstruction to Complete Monotonicity of the American Put Boundary Gaps",
+      "description": "With normalized rates 0 < k ≤ 1/529 and 0 ≤ h ≤ k, the canonical American put market exercise boundary and its logarithm, after subtracting their respective perpetual levels, both fail complete monotonicity on every tail starting at T ≥ 0.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.CompleteMonotonicity\n\nopen MathFin.CompleteMonotonicity MathFin.BlackScholes.AmericanPut.Stopping\nopen MathFin.BlackScholes.AmericanPut.Hyper\nopen scoped NNReal\n\ntheorem american_put_boundary_gap_not_completely_monotone {k h T : ℝ}\n    (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) (hsmall : k ≤ 1 / 529) (hT : 0 ≤ T) :\n    (¬ CompletelyMonotoneFrom (fun t : ℝ ↦\n      Real.log (brownianUsualMarketExerciseBoundary 1 k h (Real.sqrt 2) t.toNNReal) -\n        Real.log (floorBoundary k h)) T) ∧\n    (¬ CompletelyMonotoneFrom (fun t : ℝ ↦\n      brownianUsualMarketExerciseBoundary 1 k h (Real.sqrt 2) t.toNNReal - floorBoundary k h) T) :=\n  brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom hk hh hhk hsmall hT\n"
+      },
+      "metadata": {
+        "reference": "Robert Martin, American Put Convexity, pinned Lean source at 5dabcb0, Hyper/PickBoundary.lean, canonical_not_cm_low_rate.",
+        "citations": [
+          {
+            "key": "MartinAmericanPutLeanFollowups",
+            "locator": "Hyper/PickBoundary.lean, canonical_not_cm_low_rate"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The price model has strike one and volatility sqrt(2), with the given normalized rate and dividend yield. Complete monotonicity requires smoothness and the alternating derivative inequalities at all times in the closed tail. The sign of the analytic continuation of the gap transform excludes such a tail for either gap.",
+        "provenance": {
+          "source": "american-put-convexity",
+          "revision": "5dabcb0a3c4988d05079d1fe40fc4634218ac69e",
+          "note": "Robert Martin’s original result, integrated with MathFin’s existing market and stopping-boundary definitions."
+        }
+      }
+    },
+    {
       "id": "mf-ju-zhong-raw-eq-stable",
       "name": "Ju-Zhong Approximation: Limit-Stable Form Equals the Direct Form for r != 0",
       "description": "For every nonzero volatility sigma, time-to-expiry T, and risk-free rate r, two Lean transcriptions of the Ju-Zhong (1999) modified quadratic-approximation price agree: the direct form juValueRaw (computing alpha/h = (2r/sigma^2)/(1 - e^{-rT}) directly, which is 0/0 at r = 0 on paper) equals the limit-stable form juValue (using rho, the extension of alpha/h by its limit 2/(sigma^2 T) at r = 0), identically in the critical price S* and the spot S. This is an identity between these two Lean transcriptions of the printed formulas; it is not tied to an American option price or to QuantLib's code (Lean has no NaN: x/0 = 0), and it says nothing at r = 0.",

@@ -347,7 +347,8 @@ private theorem dilation_diff_bound {k h x t : ℝ}
   simpa only [slope,vsub_eq_sub,smul_eq_mul,one_mul,one_pow,sub_self,sub_zero,
     div_eq_inv_mul] using hs
 
-private theorem price_deriv_bound {k h x t a T : ℝ}
+/-- A bound on the time derivative in continuation on a positive-time interval. -/
+theorem canonicalPrice_time_deriv_le_dilationBound {k h x t a T : ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (ha : 0 < a) (hat : a ≤ t) (htT : t ≤ T)
     (hz : (x,t) ∈ canonicalContinuationRegion k h) :
     deriv (canonicalPrice k h x) t ≤ actualTemporalDerivativeBound k h x a T := by
@@ -401,7 +402,7 @@ private theorem price_temporal_interval {k h x a T s t : ℝ}
       (f := fun z : ℝ => (x,z)) y (by fun_prop)).differentiableAt (by norm_num), ?_⟩
     change deriv (fun z => canonicalPrice k h x z-(1-Real.exp x)) y ≤ _
     rw [deriv_sub_const]
-    exact price_deriv_bound hk hh ha hay hyt hz
+    exact canonicalPrice_time_deriv_le_dilationBound hk hh ha hay hyt hz
   rcases le_total s t with hst | hts
   · rw [abs_of_nonneg (sub_nonneg.mpr (canonicalPrice_monotone_time hk.le x hst)),
       abs_of_nonneg (sub_nonneg.mpr hst)]

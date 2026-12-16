@@ -147,7 +147,7 @@ theorem canonicalIncrementGauge_equation {k h δ x t : ℝ} (hk : 0 < k)
 private theorem tailIncrementGauge_initial_pos {k h δ x : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : k < h) (hδ : 0 < δ) (hx : 0 < x) :
     0 < canonicalIncrementGauge k h δ x 0 := by
-  have hp := canonical_tail_solution hk hhk
+  have hp := canonicalPrice_tailSolution hk hhk
   apply div_pos _ ((profile_data hk.le).pos x)
   unfold canonicalTimeIncrement
   rw [zero_add,hp.initial]
@@ -204,7 +204,7 @@ theorem canonicalIncrementGauge_fit_of_same_boundary {k h δ t : ℝ} (hk : 0 < 
     canonicalIncrementGauge k h δ (canonicalLogBoundary k h t) t = 0 ∧
       HasDerivAt (fun x => canonicalIncrementGauge k h δ x t) 0
         (canonicalLogBoundary k h t) := by
-  have hp := canonical_tail_solution hk hhk
+  have hp := canonicalPrice_tailSolution hk hhk
   have htδ := add_pos_of_pos_of_nonneg ht hδ
   have hval : canonicalTimeIncrement k h δ (canonicalLogBoundary k h t) t = 0 := by
     unfold canonicalTimeIncrement

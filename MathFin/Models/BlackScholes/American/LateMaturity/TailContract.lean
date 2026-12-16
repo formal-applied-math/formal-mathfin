@@ -15,7 +15,7 @@ boundary for `t > 0`, extended by the expiry wall at `t = 0`) satisfies every fi
 
 ## Main results
 
-* `canonical_tail_solution`: `TailSolution k h (canonicalPrice k h) (rightBoundary k h)`.
+* `canonicalPrice_tailSolution`: `TailSolution k h (canonicalPrice k h) (rightBoundary k h)`.
 
 ## References
 
@@ -37,7 +37,7 @@ open scoped Topology ContDiff
 
 /-- The stopping solution with its positive-time boundary extended to the
 right expiry limit, in the regime where the dividend exceeds the rate. -/
-theorem canonical_tail_solution {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
+theorem canonicalPrice_tailSolution {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
     TailSolution k h (canonicalPrice k h) (rightBoundary k h) := by
   have hh := (hk.trans hkh).le
   have hcontinue (x t : ℝ) (ht : 0 < t) (hx : rightBoundary k h t < x) :
