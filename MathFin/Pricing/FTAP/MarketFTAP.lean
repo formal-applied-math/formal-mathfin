@@ -64,7 +64,7 @@ namespace MathFin.Market
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- The vector of the assets' prices in units of the numéraire. -/
-noncomputable def deflatedVector [Fintype ι] (M : Market ι Ω) (t : ℝ≥0) (ω : Ω) :
+noncomputable def deflatedVector (M : Market ι Ω) (t : ℝ≥0) (ω : Ω) :
     EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i ↦ M.deflated i t ω
 
