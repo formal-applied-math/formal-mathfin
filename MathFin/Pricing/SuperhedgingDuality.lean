@@ -28,10 +28,9 @@ Two consequences:
   whose price of each claim bounds every super-replication cost of that claim from below, so the
   superhedging price of a claim is not `−∞`.
 
-The full superhedging *duality* (superhedging price *equals* the supremum of martingale prices)
-is proved in `Risk/Superhedging.lean` (`superhedgingPrice_isLUB`), by the coherence of the
-superhedging price and the finite-state representation theorem `coherentRisk_isLUB`; it needs no
-Minkowski–Weyl theorem.
+The full superhedging duality in `Risk/Superhedging.lean` (`superhedgingPrice_isLUB`) equates the
+superhedging cost and the supremum of martingale prices by separating a point above those
+prices from the convex hull of the return–payoff pairs.
 
 ## Main definitions
 

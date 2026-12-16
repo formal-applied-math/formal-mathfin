@@ -40,8 +40,8 @@ is assumed.
 
 ## Main results
 
-* `bsCallFormula_le_mertonCallPrice` : `bsCallFormula K r σ S₀ T ≤ mertonCallPrice S₀ K r σ T k δ
-Λ`.
+* `bsCallFormula_le_mertonCallFormula`: the Black–Scholes call formula is at most
+  `mertonCallFormula S₀ K r σ T k δ Λ` under the stated model parameters.
 
 ## References
 
@@ -89,10 +89,10 @@ lemma mertonCallTerm_delta_zero_le {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ�
 
 /-- **Price-level vol-monotonicity**: the δ = 0 mixture lower-bounds the
 Merton price. -/
-lemma mertonCallPrice_delta_zero_le {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)
+lemma mertonCallFormula_delta_zero_le {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)
     (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k) :
-    mertonCallPrice S_0 K r σ T k 0 Λ ≤ mertonCallPrice S_0 K r σ T k δ Λ := by
-  unfold mertonCallPrice
+    mertonCallFormula S_0 K r σ T k 0 Λ ≤ mertonCallFormula S_0 K r σ T k δ Λ := by
+  unfold mertonCallFormula
   exact integral_mono (integrable_mertonCallTerm 0 Λ hS_0 hK hσ hT hk)
     (integrable_mertonCallTerm δ Λ hS_0 hK hσ hT hk)
     (mertonCallTerm_delta_zero_le δ Λ hS_0 hK hσ hT hk)
@@ -101,9 +101,9 @@ lemma mertonCallPrice_delta_zero_le {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ�
 slope delta) plus the compensation identity `E[mertonSpot] = S₀` make the
 δ = 0 mixture dominate the Black–Scholes value — the linear tangent term
 integrates to zero *because* the conditional forwards recombine. -/
-lemma bsCallFormula_le_mertonCallPrice_delta_zero {S_0 K r σ T k : ℝ} (Λ : ℝ≥0)
+lemma bsCallFormula_le_mertonCallFormula_delta_zero {S_0 K r σ T k : ℝ} (Λ : ℝ≥0)
     (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k) :
-    bsCallFormula K r σ S_0 T ≤ mertonCallPrice S_0 K r σ T k 0 Λ := by
+    bsCallFormula K r σ S_0 T ≤ mertonCallFormula S_0 K r σ T k 0 Λ := by
   have hterm (n : ℕ) :
       mertonCallTerm S_0 K r σ T k 0 Λ n = bsCallFormula K r σ (mertonSpot S_0 k Λ n) T := by
     rw [mertonCallTerm_eq_bsCallFormula, mertonVol_delta_zero hσ.le]
@@ -115,7 +115,7 @@ lemma bsCallFormula_le_mertonCallPrice_delta_zero {S_0 K r σ T k : ℝ} (Λ : �
           ((integrable_mertonCallTerm 0 Λ hS_0 hK hσ hT hk).congr (ae_of_all _ hterm))
           (ae_of_all _ fun n ↦ bsCallFormula_spot_tangent_le hK hσ hT hS_0 (mertonSpot_pos hS_0 hk Λ
             n))
-    _ = mertonCallPrice S_0 K r σ T k 0 Λ := (integral_congr_ae (ae_of_all _ hterm)).symm
+    _ = mertonCallFormula S_0 K r σ T k 0 Λ := (integral_congr_ae (ae_of_all _ hterm)).symm
 
 /-- **Merton dominance — jump risk is never free.** The Merton (1976)
 jump-diffusion call price dominates the Black–Scholes price at the diffusion
@@ -125,13 +125,13 @@ vol `δ`:
   `C_BS(S₀, σ) ≤ C_Merton(S₀, σ, k, δ, Λ)`.
 
 Chain: vol-monotonicity reduces to `δ = 0`
-(`mertonCallPrice_delta_zero_le`, the vega channel), then spot convexity
+(`mertonCallFormula_delta_zero_le`, the vega channel), then spot convexity
 plus the compensation identity give the Jensen floor
-(`bsCallFormula_le_mertonCallPrice_delta_zero`, the gamma channel). -/
-theorem bsCallFormula_le_mertonCallPrice {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)
+(`bsCallFormula_le_mertonCallFormula_delta_zero`, the gamma channel). -/
+theorem bsCallFormula_le_mertonCallFormula {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)
     (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k) :
-    bsCallFormula K r σ S_0 T ≤ mertonCallPrice S_0 K r σ T k δ Λ :=
-  (bsCallFormula_le_mertonCallPrice_delta_zero Λ hS_0 hK hσ hT hk).trans
-    (mertonCallPrice_delta_zero_le δ Λ hS_0 hK hσ hT hk)
+    bsCallFormula K r σ S_0 T ≤ mertonCallFormula S_0 K r σ T k δ Λ :=
+  (bsCallFormula_le_mertonCallFormula_delta_zero Λ hS_0 hK hσ hT hk).trans
+    (mertonCallFormula_delta_zero_le δ Λ hS_0 hK hσ hT hk)
 
 end MathFin

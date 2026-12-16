@@ -513,6 +513,7 @@ public import MathFin.Pricing.DCF.ValuationEquivalence
 public import MathFin.Pricing.DCF.Transversality
 public import MathFin.Pricing.DCF.ConstantCostCounterexample
 public import MathFin.Pricing.Market
+public import MathFin.Pricing.UpperPrice
 public import MathFin.Pricing.MonteCarlo
 public import MathFin.Pricing.BondPrice
 public import MathFin.Pricing.AmericanPrice

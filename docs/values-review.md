@@ -131,6 +131,54 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-16 — corpus 1158, modules 1363 — jump prices and the upper pricing bound
+
+The panel traced the call, put and digital to the one-date market, with the same increment
+law and payoff for arbitrary model parameters. The compensated-law theorem supplies the
+pricing measure for that reference-law specialization. The analytic Merton series and its
+put and digital counterparts retain their original domains. The general Esscher result is
+the Poisson mixture under the tilted jump law.
+
+| Lenses | Upgrade executed |
+| --- | --- |
+| Inspired math and elegance | Separating a point above martingale prices from the finite return–payoff hull gives a superhedge. An upper-expectation theorem then supplies finite-state coherence. |
+| Upstream coherence and zero slop | The new proofs use Mathlib's compact convex hull, strict separation and order isomorphisms. A single one-date payment lemma evaluates three payoff specializations. |
+| Architecture and first principles | The upper and lower prices use the shared market price. The finite grid, insured loss and Esscher call use it with proved bounds. The Brownian result uses the dominated gains-neutral family. |
+| Lean conventions and concept clarity | Price-range bounds and integrability are explicit. The series definitions now end in `Formula`, and the jump incompleteness statements specify positive spot and strike. |
+
+This work builds on Raphael Coelho's one-date jump market and Pavel Gusev's connection of the
+one-date market to the revealed-market framework. The formula renames retain the original
+theorems, histories and literature references.
+
+### Ranked backlog
+
+1. Value the jump options in the one-date market and retain the Gaussian-jump series as formulas. [done: JumpDiffusionOptionPrices.lean and JumpDiffusionDigital.lean]
+2. Connect the upper price to the superhedging proofs and derive finite-state coherence from duality. [done: UpperPrice.lean and Superhedging.lean, #599]
+
+## 2026-12-16 — corpus 1157, modules 1362 — default loss, tree prices and simulation
+
+Three reviewers read the mathematics, upstream reuse, architecture and provenance. The claim
+pass checked that CVA uses a product pricing law and an integrable loss for its price interpretation.
+The CRR limit assumes pricing measures for sufficiently fine trees, with existence proved for
+full-support i.i.d. physical flip laws. The one-step CRR corpus entry states the weighted-return
+identity.
+
+| Lenses | Upgrade executed |
+| --- | --- |
+| Inspired math and elegance | Adam Benenson's Fourier estimate controls the price under each pricing measure and gives the limit at the canonical Black–Scholes call price. |
+| Upstream coherence and zero slop | Call and put second moments use one Gaussian integral. The Monte Carlo proofs reuse Mathlib's positive part in `L²` and the library's discounted-forward identity. |
+| Architecture and first principles | Pricing uses the same cashflow interpreter for the default loss and for European calls. Payment requires an attained default by maturity. At unit exposure the loss has the path value of the existing CDS protection leg. |
+| Lean conventions and concept clarity | The hazard CDF at zero supplies almost-sure nonnegativity. The credit atlas identifies the observed-exposure theorem and records the remaining conditional-exposure construction. |
+
+Yang Ye's CVA and simulation modules retain their original attribution. The unchanged Cox
+protection-leg proof by Raphael Coelho now sits with the other default-density evaluations.
+
+### Ranked backlog
+
+1. Price the default-contingent loss and connect its Gaussian evaluation to the contract value. [done: CVA.lean, #462]
+2. Share the Monte Carlo moment and discounted-forward arguments. [done: MonteCarloPricer.lean, #320]
+3. Connect upper prices over pricing measures to the existing superhedging results. [#599]
+
 ## 2026-12-16 — corpus 1156 — Black–Scholes prices on the contract and hedging towers
 
 Three independent read-only reviewers checked the mathematics, the library boundaries and the

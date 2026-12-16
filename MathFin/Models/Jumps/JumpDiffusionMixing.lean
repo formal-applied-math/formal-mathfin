@@ -72,7 +72,7 @@ call.
 Merton's model is this one with Gaussian jumps, `𝔼[e^J] = 1 + k`, and the compensator `κ = kΛ`.
 `Models/Jumps/JumpDiffusionMerton.lean` derives Merton's call, put and discounted-terminal
 formulas from this file's general ones and Gaussian smoothing
-(`JumpDiffusionHyp.call_eq_mertonCallPrice`).
+(`JumpDiffusionHyp.call_eq_mertonCallFormula`).
 
 ## Scope
 

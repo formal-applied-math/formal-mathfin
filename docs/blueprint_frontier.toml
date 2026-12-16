@@ -322,14 +322,6 @@ core = ["bm-reflected-ou-half-normal", "sc-reflected-sde-strong-solution"]
 # ---- the one-trunk hinges (docs/specs/2026-11-07-one-trunk-design.md §5)
 
 [[node]]
-label = "thm:cva-is-price"
-title = "CVA is the price of the default loss"
-statement = "Unilateral CVA is the price, under a pricing measure with a default time independent of the market, of the contract paying the exposure lost at default, and the closed form for a Gaussian exposure is a theorem about that price."
-uses = ["def:pricing-functional", "thm:unilateral-cva"]
-area = "valuation/default"
-family = "default"
-
-[[node]]
 label = "thm:delbaen-representation"
 title = "Delbaen's representation of coherent risk measures"
 statement = """A coherent risk measure on L^∞(Ω, P) with the Fatou property is the supremum of \

@@ -20,7 +20,7 @@ on `ℝ × ℕ × (ℕ → ℝ)` with the product of `N(0, 1)`, `Poisson(Λ)` an
 (`jumpDiffusionMeasure`), the coordinates satisfy them (`jumpDiffusionHyp_canonical`). So the
 `JumpDiffusionHyp` theorems are not vacuous; their remaining hypotheses on the model are
 conditions on `Λ` and `ν`, such as `∫ eˣ dν < ∞` (`integrable_exp_canonical_jump`). With Gaussian
-jumps the same model is Merton's (`JumpDiffusionHyp.call_eq_mertonCallPrice`).
+jumps the same model is Merton's (`JumpDiffusionHyp.call_eq_mertonCallFormula`).
 
 It also shows that the call depends on the model only through `Λ` and the law of the jumps. On
 any probability space satisfying `JumpDiffusionHyp`, the jump sizes are i.i.d., so their sequence

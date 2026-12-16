@@ -42,7 +42,7 @@ law `ν` (`jumpDiffusionIncrementLaw`), whose Laplace exponent is `κ` (`jumpDif
   the call price function of the tilted characteristics, so results about price functions apply.
 * `integral_call_tilted_eq_merton`: at an Esscher parameter it is Merton's formula for the tilted
   jump law (`jumpDiffusionCallPrice_eq_merton`).
-* `integral_call_tilted_eq_mertonCallPrice`: tilting keeps Merton's lognormal jumps lognormal
+* `integral_call_tilted_eq_mertonCallFormula`: tilting keeps Merton's lognormal jumps lognormal
   (`mertonJump_tilted`), so in Merton's model the same integral is Merton's 1976 series with a
   shifted jump mean.
 * `integral_call_tilted_zero_eq_bsCallFormula`: with no jumps the log-return law is Gaussian, and
@@ -84,8 +84,8 @@ parameter is not proved.
   tilted law is the call price function of the tilted characteristics.
 * `integral_call_tilted_eq_merton`: at an Esscher parameter, it is the Poisson mixture of
   Black–Scholes prices over jumps of law `ν.tilted (θ * ·)`.
-* `integral_call_tilted_eq_mertonCallPrice`: with Merton's log-jumps `N(log(1 + k) − δ²/2, δ²)`
-  and `σ > 0`, at an Esscher parameter it is `mertonCallPrice` with jump mean
+* `integral_call_tilted_eq_mertonCallFormula`: with Merton's log-jumps `N(log(1 + k) − δ²/2, δ²)`
+  and `σ > 0`, at an Esscher parameter it is `mertonCallFormula` with jump mean
   `(1 + k) e^{θδ²} − 1` and expected jump count `Λ m(θ) τ` (`mertonJump_tilted`).
 * `jumpDiffusionExponent_zero_esscher`, `integral_call_tilted_zero_eq_bsCallFormula`: without jumps
   `θ = (r − b − σ²/2)/σ²` solves the Esscher equation, and the call integrated against the tilted
@@ -347,7 +347,7 @@ lemma integral_call_tilted_eq_jumpDiffusionCallPrice (S K r b σ : ℝ) (Λ : �
         ∂((jumpDiffusionIncrementLaw b σ Λ ν τ).tilted (θ * ·))
       = jumpDiffusionCallPrice S K r (b + θ * σ ^ 2) σ (Λ * jumpMoment ν θ) (ν.tilted (θ * ·))
           τ := by
-  rw [jumpDiffusionIncrementLaw_tilted b σ Λ hθ τ, jumpDiffusionCallPrice]
+  rw [jumpDiffusionIncrementLaw_tilted b σ Λ hθ τ, jumpDiffusionCallPrice_eq_integral]
 
 /-- **Esscher pricing of the call.** When the moment-generating function of the jump law is finite
 near `θ` and at `1 + θ`, at an Esscher parameter, `κ(θ + 1) − κ(θ) = r`, the discounted call payoff
@@ -389,8 +389,8 @@ lemma mertonJump_tilted {k : ℝ} (hk : -1 < k) (δ θ : ℝ) :
 an Esscher parameter the call integrated against the tilted log-return law is Merton's 1976 series
 with the jump mean `k' = (1 + k)e^{θδ²} − 1` and the expected jump count `Λm(θ)τ`: the tilted jumps
 are Merton's with jump mean `k'` (`mertonJump_tilted`), and
-`jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice` applies. -/
-theorem integral_call_tilted_eq_mertonCallPrice {S K r b σ k δ : ℝ} (hS : 0 < S) (hK : 0 < K)
+`jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula` applies. -/
+theorem integral_call_tilted_eq_mertonCallFormula {S K r b σ k δ : ℝ} (hS : 0 < S) (hK : 0 < K)
     (hσ : 0 < σ) (hk : -1 < k) {Λ : ℝ≥0} {θ : ℝ}
     (hθ : jumpDiffusionExponent b σ Λ
         (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) (1 + θ)
@@ -400,7 +400,7 @@ theorem integral_call_tilted_eq_mertonCallPrice {S K r b σ k δ : ℝ} (hS : 0 
     ∫ y, rexp (-r * τ) * max (S * rexp y - K) 0
         ∂((jumpDiffusionIncrementLaw b σ Λ
           (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) τ).tilted (θ * ·))
-      = mertonCallPrice S K r σ τ ((1 + k) * rexp (θ * δ ^ 2) - 1) δ
+      = mertonCallFormula S K r σ τ ((1 + k) * rexp (θ * δ ^ 2) - 1) δ
           (Λ * jumpMoment (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) θ
             * τ) := by
   have hν (u : ℝ) : Integrable (fun x ↦ rexp (u * x))
@@ -413,7 +413,7 @@ theorem integral_call_tilted_eq_mertonCallPrice {S K r b σ k δ : ℝ} (hS : 0 
   rw [mertonJump_tilted hk δ θ, integral_exp_mertonJump hk' δ] at hb
   rw [integral_call_tilted_eq_jumpDiffusionCallPrice S K r b σ Λ (by simp) τ,
     mertonJump_tilted hk δ θ]
-  exact jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice hS hK hσ hk'
+  exact jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula hS hK hσ hk'
     (by linear_combination hb) hτ
 
 /-- **With no jumps the Esscher transform shifts the drift**: the log-return law `N(bτ, σ²τ)`
@@ -455,6 +455,7 @@ theorem integral_call_tilted_zero_eq_bsCallFormula {S K r b σ : ℝ} (hS : 0 < 
     rw [div_mul_cancel₀ _ (pow_ne_zero 2 hσ.ne')]
     ring
   rw [jumpDiffusionIncrementLaw_zero_tilted, hθ]
-  exact jumpDiffusionCallPrice_zero hS hK hσ ν hτ
+  simpa only [jumpDiffusionCallPrice_eq_integral] using
+    jumpDiffusionCallPrice_zero (r := r) hS hK hσ ν hτ
 
 end MathFin

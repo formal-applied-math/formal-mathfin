@@ -8,6 +8,8 @@ module
 public import MathFin.Pricing.FTAP.FiniteMarket
 public import MathFin.Risk.AcceptanceSet
 public import MathFin.Risk.Coherent
+public import Mathlib.Analysis.Convex.Combination
+public import Mathlib.Analysis.Convex.Topology
 
 /-!
 # The superhedging price is a coherent risk measure
@@ -30,15 +32,12 @@ Superhedging is a pointwise-in-states notion, so it is monotone for the pointwis
 axioms of `IsCoherentRiskMeasure` ask monotonicity almost surely; for them to hold the reference
 measure `P` on the states must charge every state (`hP : ∀ n, P {n} ≠ 0`).
 
-The **duality** needs no Minkowski–Weyl theorem. The superhedging price is a coherent risk
-measure, so the finite-state representation theorem of Artzner, Delbaen, Eber and Heath
-(`coherentRisk_isLUB`) expresses it as the supremum of `∑ qₙ Yₙ` over its representing set, and
-that set is exactly `martingaleProbVectors z` (`representingSet_superhedgingPrice`): a
-martingale probability vector prices every claim of nonpositive superhedging price at most `0`, and
-conversely a representing vector prices the gain of every portfolio, a claim superreplicated at
-capital `0` by that portfolio and its negative, at both `≤ 0` and `≥ 0`.
-`superhedgingPrice_isLUB` is the duality: the superhedging price is the least upper bound of the
-prices under the martingale probability vectors.
+The **duality** follows by separating a point `(0, b)`, for a capital `b` strictly above the
+martingale prices, from the compact convex hull of the return–payoff pairs. The separating
+functional gives a superhedge at cost `b`. Weak duality then identifies the infimum of
+superhedging capitals with the supremum of martingale prices (`superhedgingPrice_isLUB`).
+This upper-expectation representation supplies coherence and the martingale probability
+vectors are precisely its representing set (`representingSet_superhedgingPrice`).
 
 ## Main definitions
 
@@ -224,20 +223,6 @@ theorem superhedgingPrice_add_le (hz : (martingaleProbVectors z).Nonempty) (Y Y'
       linarith
   linarith
 
-/-- **The superhedging price is a coherent risk measure.** On the one-period finite-state market
-`z` with a martingale probability vector, and a reference measure `P` charging every state,
-the superhedging price of a claim, read as a loss, is monotone, cash-invariant, positively
-homogeneous and subadditive (`IsCoherentRiskMeasure`). -/
-theorem isCoherentRiskMeasure_superhedgingPrice [MeasurableSpace Ω]
-    (hz : (martingaleProbVectors z).Nonempty)
-    {P : Measure Ω} (hP : ∀ n, P {n} ≠ 0) :
-    IsCoherentRiskMeasure P (superhedgingPrice z) where
-  mono Y Y' _ _ hae := superhedgingPrice_mono hz
-    ((ae_iff_forall_of_singleton_ne_zero (p := fun n ↦ Y n ≤ Y' n) hP).1 hae)
-  add_const _ _ m := superhedgingPrice_add_const hz _ m
-  const_mul _ _ _ hc := superhedgingPrice_smul hz _ hc
-  add_le _ _ _ _ := superhedgingPrice_add_le hz _ _
-
 /-- **The representing set of the superhedging price is the set of martingale probability
 vectors.** A vector pricing every claim of nonpositive superhedging price at most `0` is a
 martingale vector: the gain `∑ₘ θₘ zₘ·` of a portfolio `θ` is superreplicated at capital `0` by
@@ -265,17 +250,99 @@ theorem representingSet_superhedgingPrice (hz : (martingaleProbVectors z).Nonemp
     linarith
   · exact (le_superhedgingPrice hq Z).trans hZ
 
-/-- **Superhedging duality.** With a martingale probability vector, the superhedging price of a
-claim is the least upper bound of its prices `∑ qₙ Yₙ` under the martingale probability vectors:
-the representation `coherentRisk_isLUB` of the coherent risk measure `superhedgingPrice z`,
-over its representing set `representingSet_superhedgingPrice`. -/
+private theorem exists_superReplicates_of_strict_price_bound
+    (hz : (martingaleProbVectors z).Nonempty) (Y : Ω → ℝ) (b : ℝ)
+    (hb : ∀ q ∈ martingaleProbVectors z, (∑ ω, q ω * Y ω) < b) :
+    ∃ θ, SuperReplicates z Y b θ := by
+  classical
+  let row (ω : Ω) : (ι → ℝ) × ℝ := (fun i ↦ z i ω, Y ω)
+  let K := convexHull ℝ (Set.range row)
+  let cash (r : ℝ) : (ι → ℝ) × ℝ := (0, r)
+  have hnot : cash b ∉ K := by
+    intro h
+    change cash b ∈ convexHull ℝ (Set.range row) at h
+    rw [convexHull_range_eq_exists_affineCombination] at h
+    obtain ⟨s, a, ha, ha₁, heq⟩ := h
+    rw [Finset.affineCombination_eq_linear_combination s row a ha₁] at heq
+    let q (ω : Ω) := if ω ∈ s then a ω else 0
+    have hsum (g : Ω → ℝ) : ∑ ω, q ω * g ω = ∑ ω ∈ s, a ω * g ω := by
+      rw [← Finset.sum_subset s.subset_univ]
+      · exact Finset.sum_congr rfl fun ω hω ↦ by simp [q, hω]
+      · intro ω _ hω
+        simp [q, hω]
+    have hq : q ∈ martingaleProbVectors z := by
+      refine ⟨fun ω ↦ by by_cases hω : ω ∈ s <;> simp [q, hω, ha], ?_, fun i ↦ ?_⟩
+      · have h := hsum (fun _ ↦ 1)
+        simp only [mul_one] at h
+        exact h.trans ha₁
+      · rw [hsum]
+        simpa [row, cash, Prod.fst_sum, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using
+          congrArg (fun v : (ι → ℝ) × ℝ ↦ v.1 i) heq
+    have hy : ∑ ω, q ω * Y ω = b := by
+      rw [hsum]
+      simpa [row, cash, Prod.snd_sum, smul_eq_mul] using congrArg Prod.snd heq
+    exact (hb q hq).ne hy
+  obtain ⟨f, d, hK, hd⟩ := geometric_hahn_banach_closed_point
+    (convex_convexHull ℝ _) ((Set.finite_range row).isCompact_convexHull ℝ).isClosed hnot
+  let g : StrongDual ℝ (ι → ℝ) := f.comp (ContinuousLinearMap.inl ℝ (ι → ℝ) ℝ)
+  let k := f (cash 1)
+  have hsplit (v : ι → ℝ) (r : ℝ) : f (v, r) = g v + r * k := by
+    have hv : (v, r) = (v, (0 : ℝ)) + r • cash 1 := by simp [cash]
+    rw [hv, map_add, map_smul]
+    rfl
+  have hk : 0 < k := by
+    obtain ⟨q, hq⟩ := hz
+    let p := ∑ ω, q ω * Y ω
+    have hpoint : cash p ∈ K := by
+      have heq : Finset.univ.affineCombination ℝ row q = cash p := by
+        rw [Finset.affineCombination_eq_linear_combination Finset.univ row q hq.2.1]
+        apply Prod.ext
+        · funext i
+          simpa [row, cash, Prod.fst_sum, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+            using hq.2.2 i
+        · simp [row, cash, p, Prod.snd_sum, smul_eq_mul]
+      exact heq ▸ affineCombination_mem_convexHull (fun ω _ ↦ hq.1 ω) hq.2.1
+    have hsep : p * k < b * k := by
+      simpa [cash, hsplit] using (hK _ hpoint).trans hd
+    have hpos : 0 < b - p := sub_pos.2 (hb q hq)
+    by_contra! hk'
+    linarith [mul_nonpos_of_nonneg_of_nonpos hpos.le hk']
+  let θ (i : ι) := -g (Pi.single i 1) / k
+  refine ⟨θ, fun ω ↦ ?_⟩
+  have hsep : g (fun i ↦ z i ω) + Y ω * k < b * k := by
+    simpa [row, cash, hsplit] using
+      (hK _ (subset_convexHull ℝ _ ⟨ω, rfl⟩)).trans hd
+  rw [functional_eq_sum_single] at hsep
+  have hθ : (θ ᵥ* z) ω = -(∑ i, z i ω * g (Pi.single i 1)) / k := by
+    change (∑ i, θ i * z i ω) = _
+    rw [← Finset.sum_neg_distrib, Finset.sum_div]
+    exact Finset.sum_congr rfl fun i _ ↦ by dsimp [θ]; ring
+  rw [hθ]
+  have hmul : (Y ω - b) * k ≤ -(∑ i, z i ω * g (Pi.single i 1)) := by
+    linarith
+  linarith [(le_div_iff₀ hk).2 hmul]
+
+/-- **Superhedging duality.** The finite-state superhedging price is the least upper bound
+of martingale expectations. A capital strictly above all of them yields a superhedge by
+separating its return–payoff point from the convex hull of the state points. -/
 theorem superhedgingPrice_isLUB (hz : (martingaleProbVectors z).Nonempty) (Y : Ω → ℝ) :
     IsLUB ((fun q ↦ ∑ n, q n * Y n) '' martingaleProbVectors z) (superhedgingPrice z Y) := by
-  let : MeasurableSpace Ω := ⊤
-  have : MeasurableSingletonClass Ω := ⟨fun _ ↦ trivial⟩
-  have hP : ∀ n, (Measure.count : Measure Ω) {n} ≠ 0 := fun n ↦ by simp
-  simpa only [representingSet_superhedgingPrice hz] using
-    coherentRisk_isLUB (isCoherentRiskMeasure_superhedgingPrice hz hP) Y
+  refine ⟨?_, fun b hb ↦ le_of_forall_pos_le_add fun ε hε ↦ ?_⟩
+  · rintro _ ⟨q, hq, rfl⟩
+    exact le_superhedgingPrice hq Y
+  · obtain ⟨θ, hθ⟩ := exists_superReplicates_of_strict_price_bound hz Y (b + ε)
+      fun q hq ↦ (hb ⟨q, hq, rfl⟩).trans_lt (lt_add_of_pos_right _ hε)
+    exact superhedgingPrice_le hz hθ
+
+/-- **The superhedging price is a coherent risk measure.** For a full-support reference
+measure, finite-state duality represents it by the upper expectation over the martingale
+probability vectors. -/
+theorem isCoherentRiskMeasure_superhedgingPrice [MeasurableSpace Ω]
+    (hz : (martingaleProbVectors z).Nonempty) {P : Measure Ω} (hP : ∀ n, P {n} ≠ 0) :
+    IsCoherentRiskMeasure P (superhedgingPrice z) :=
+  coherentRisk_of_isLUB_probabilityVectors hP (A := martingaleProbVectors z)
+    (fun _ hq ↦ ⟨hq.1, hq.2.1⟩)
+    (superhedgingPrice_isLUB hz)
 
 /-! ### The joint with `Market`: a pricing measure prices below the superhedging price -/
 

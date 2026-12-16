@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.Jumps.JumpDiffusionProcess
 public import MathFin.Models.Jumps.JumpImpliedVol
+public import MathFin.Pricing.OneDateMarket
 public import MathFin.Pricing.Parity
 public import MathFin.Probability.Analysis.IndepFreezing
 
@@ -38,6 +39,7 @@ conditional call value is above `σ` at every date before maturity, almost surel
 
 ## Main definitions
 
+* `JumpDiffusion.market`: the one-date market whose reference measure is the log-return law.
 * `jumpDiffusionPutPrice`: the discounted expected put payoff `e^{−rτ}(K − Se^Y)⁺` over a time `τ`,
   with `Y` a jump-diffusion log-return over `τ` of drift `b`, volatility `σ`, rate `Λ` and jump
   law `ν`.
@@ -46,6 +48,8 @@ conditional call value is above `σ` at every date before maturity, almost surel
 
 ## Main results
 
+* `jumpDiffusionCallPrice_eq_integral`, `jumpDiffusionPutPrice_eq_integral`: the market values
+  become discounted integrals under the reference log-return law.
 * `JumpDiffusionProcess.condExp_comp_prodMk`:
   `𝔼[g(X_t, X_T − X_t) | 𝓕_t] = ∫ g(X_t, y) dμ_{T−t}(y)`, with `μ_{T−t}` the log-return law over
   `T − t`, for Banach-valued `g`; and its case `JumpDiffusionProcess.condExp_comp`,
@@ -81,23 +85,44 @@ jump-diffusion, MSC 91G20, MSC 60G51, JEL G13
 
 namespace MathFin
 
-open MeasureTheory ProbabilityTheory Real
+open MeasureTheory ProbabilityTheory Real MathFin.Contracts
 open scoped NNReal
 
-/-- The jump-diffusion put price function: the discounted expected payoff `e^{−rτ}(K − Se^Y)⁺`
-over a time `τ`, with `Y` a jump-diffusion log-return over `τ` (`jumpDiffusionIncrementLaw`). It
-is an arbitrage-free price only at the compensated drift, where the discounted price is a
-martingale (`JumpDiffusionProcess.martingale_iff`). -/
+/-- The one-date jump-diffusion market. Its sample space is the line of log returns, its
+reference law is the increment law over `τ`, and its terminal asset is `S e^y`. -/
+noncomputable def JumpDiffusion.market (b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ) (S r : ℝ)
+    (τ : ℝ≥0) : Market Unit ℝ :=
+  Market.oneDate (jumpDiffusionIncrementLaw b σ Λ ν τ) (X := fun y ↦ S * rexp y)
+    (Real.measurable_exp.const_mul S) S r τ
+
+/-- The European put in the one-date jump-diffusion market, valued under its reference law.
+The reference-law valuation is an arbitrage-free price when the reference law prices the
+market, as holds at the compensated drift under the model's integrability hypotheses. -/
 noncomputable def jumpDiffusionPutPrice (S K r b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ) (τ : ℝ≥0) :
     ℝ :=
-  ∫ y, rexp (-r * τ) * max (K - S * rexp y) 0 ∂(jumpDiffusionIncrementLaw b σ Λ ν τ)
+  let M := JumpDiffusion.market b σ Λ ν S r τ
+  M.price M.P (europeanPut K τ)
 
-/-- The jump-diffusion call price function: the discounted expected payoff `e^{−rτ}(Se^Y − K)⁺`
-over a time `τ`, with `Y` a jump-diffusion log-return over `τ`. Like the put's, it is an
-arbitrage-free price only at the compensated drift. -/
+/-- The European call in the one-date jump-diffusion market, valued under its reference law.
+The reference-law valuation is a price when that law is a pricing measure. -/
 noncomputable def jumpDiffusionCallPrice (S K r b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ) (τ : ℝ≥0) :
     ℝ :=
-  ∫ y, rexp (-r * τ) * max (S * rexp y - K) 0 ∂(jumpDiffusionIncrementLaw b σ Λ ν τ)
+  let M := JumpDiffusion.market b σ Λ ν S r τ
+  M.price M.P (europeanCall K τ)
+
+/-- In the one-date model the put value is the discounted expectation under the increment law. -/
+theorem jumpDiffusionPutPrice_eq_integral (S K r b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ)
+    (τ : ℝ≥0) :
+    jumpDiffusionPutPrice S K r b σ Λ ν τ =
+      ∫ y, rexp (-r * τ) * max (K - S * rexp y) 0 ∂(jumpDiffusionIncrementLaw b σ Λ ν τ) :=
+  Market.price_europeanPut_oneDate _ K
+
+/-- In the one-date model the call value is the discounted expectation under the increment law. -/
+theorem jumpDiffusionCallPrice_eq_integral (S K r b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ)
+    (τ : ℝ≥0) :
+    jumpDiffusionCallPrice S K r b σ Λ ν τ =
+      ∫ y, rexp (-r * τ) * max (S * rexp y - K) 0 ∂(jumpDiffusionIncrementLaw b σ Λ ν τ) :=
+  Market.price_europeanCall_oneDate _ K
 
 /-- **Put–call parity for the price functions**:
 `C(S, τ) = P(S, τ) + S·e^{(b + σ²/2 + Λ(𝔼[e^J] − 1) − r)τ} − Ke^{−rτ}`. The forward
@@ -112,8 +137,9 @@ theorem jumpDiffusionCallPrice_eq (S K r b σ : ℝ) (Λ : ℝ≥0) {ν : Measur
         - K * rexp (-r * τ) := by
   have hexp := integrable_exp_jumpDiffusionIncrementLaw b σ Λ hν τ
   have h : jumpDiffusionCallPrice S K r b σ Λ ν τ - jumpDiffusionPutPrice S K r b σ Λ ν τ
-      = rexp (-r * τ) * (∫ y, S * rexp y ∂(jumpDiffusionIncrementLaw b σ Λ ν τ) - K) :=
-    Contracts.integral_call_sub_put (hexp.const_mul S) _ K
+      = rexp (-r * τ) * (∫ y, S * rexp y ∂(jumpDiffusionIncrementLaw b σ Λ ν τ) - K) := by
+    rw [jumpDiffusionCallPrice_eq_integral, jumpDiffusionPutPrice_eq_integral]
+    exact Contracts.integral_call_sub_put (hexp.const_mul S) _ K
   have hE : ∫ y, S * rexp y ∂(jumpDiffusionIncrementLaw b σ Λ ν τ)
       = S * rexp ((b + σ ^ 2 / 2 + Λ * (∫ x, rexp x ∂ν - 1)) * τ) := by
     rw [integral_const_mul, integral_exp_jumpDiffusionIncrementLaw b σ Λ hν τ]
@@ -146,7 +172,7 @@ lemma jumpDiffusionCallPrice_eq_canonical (S K : ℝ) {r b σ : ℝ} {Λ : ℝ�
       = ∫ ω, rexp (-r * τ) * max (jumpDiffusionTerminal S r σ τ (Λ * τ * (∫ x, rexp x ∂ν - 1))
           ω.1 ω.2.1 (fun i ↦ ω.2.2 i) - K) 0 ∂(jumpDiffusionMeasure (Λ * τ) ν) := by
   have hf : Measurable fun y : ℝ ↦ rexp (-r * τ) * max (S * rexp y - K) 0 := by fun_prop
-  rw [jumpDiffusionCallPrice, jumpDiffusionIncrementLaw,
+  rw [jumpDiffusionCallPrice_eq_integral, jumpDiffusionIncrementLaw,
     integral_map (measurable_jumpDiffusionLogReturn b σ τ).aemeasurable hf.aestronglyMeasurable]
   refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
   have hE : jumpDiffusionLogReturn b σ τ ω = (r - σ ^ 2 / 2) * τ - Λ * τ * (∫ x, rexp x ∂ν - 1)
@@ -251,7 +277,7 @@ theorem condExp_put (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν) [IsFiniteMeas
   refine (h.condExp_comp hf htT <| (integrable_const _).mono'
     (hf.comp ((h.adapted T).mono (𝓕.le T)).measurable).aestronglyMeasurable
     (ae_of_all _ fun ω ↦ hbd (X T ω))).trans (ae_of_all _ fun ω ↦ ?_)
-  simp only [jumpDiffusionPutPrice, Real.exp_add, mul_assoc]
+  simp only [jumpDiffusionPutPrice_eq_integral, Real.exp_add, mul_assoc]
 
 /-- **The call at an intermediate date.** Given `𝓕_t`, the discounted call payoff at `T` has
 conditional expectation `C(S_t, T − t)`, the call price function at the current price and the
@@ -265,7 +291,7 @@ theorem condExp_call (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν) [IsProbabili
   refine (h.condExp_comp (f := fun x ↦ rexp (-r * (T - t : ℝ≥0)) * max (S_0 * rexp x - K) 0)
     (by fun_prop) htT ((((h.integrable_exp hν T).const_mul S_0).sub
       (integrable_const K)).pos_part.const_mul _)).trans (ae_of_all _ fun ω ↦ ?_)
-  simp only [jumpDiffusionCallPrice, Real.exp_add, mul_assoc]
+  simp only [jumpDiffusionCallPrice_eq_integral, Real.exp_add, mul_assoc]
 
 /-- **Merton's formula at intermediate dates.** At the compensated drift
 `b = r − σ²/2 − Λ(𝔼[e^J] − 1)` and for `t < T`, the discounted call payoff at `T` has conditional

@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Pricing.FTAP.MarketFTAP
+public import MathFin.Pricing.UpperPrice
 public import MathFin.Risk.Superhedging
 
 /-!
@@ -20,6 +21,8 @@ and gives the same upper price bound over the pricing measures of the sampled ma
 
 * `Market.superhedgingPrice_isLUB_price_onGrid`: the superhedging cost of a terminal claim
   equals the supremum over the pricing measures of the market traded on the grid.
+* `Market.superPrice_onGrid_eq_superhedgingPrice`: the same identity in the market's upper-price
+  interface.
 
 ## References
 
@@ -146,5 +149,20 @@ theorem Market.superhedgingPrice_isLUB_price_onGrid [Finite Ω]
     refine hb ⟨Q', ?_, ?_⟩
     · simpa only [Nat.cast_one] using hpriceQ
     · rw [hprice, Finset.sum_congr rfl (fun ω _ ↦ by rw [hmass])]
+
+omit [Fintype Ω] in
+/-- The market upper price on a one-period grid is the finite-state superhedging cost. -/
+theorem Market.superPrice_onGrid_eq_superhedgingPrice [Finite Ω]
+    [MeasurableSpace Ω] [MeasurableSingletonClass Ω]
+    (M : Market ι Ω) [IsProbabilityMeasure M.P] {t : ℕ → ℝ≥0}
+    (ht : Monotone t) (h₀ : M.𝓕 (t 0) = ⊥) (hP : ∀ ω, M.P {ω} ≠ 0)
+    (hNA : M.NoArbitrage ht 1) {pr : ι → ℝ} (hpr : ∀ i ω, M.deflated i (t 0) ω = pr i)
+    (c : TerminalClaim ι) (hc : c.maturity = 1) :
+    (M.onGrid ht 1).superPrice 1 c =
+      superhedgingPrice ((M.onGrid ht 1).excessReturn 1 pr)
+        fun ω ↦ c.payoff fun i ↦ (M.onGrid ht 1).asset i 1 ω := by
+  have h := M.superhedgingPrice_isLUB_price_onGrid ht h₀ hP hNA hpr c hc
+  simpa only [Market.superPrice, Market.priceRange, Set.inter_univ, Market.pricingMeasures,
+    Set.image, Set.mem_ofPred_eq] using h.csSup_eq h.nonempty
 
 end MathFin

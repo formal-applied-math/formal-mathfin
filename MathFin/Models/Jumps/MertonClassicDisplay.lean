@@ -41,7 +41,7 @@ constraint on `σ`, `δ`, `r`.
 
 * `bsCallFormula_spot_exp_rate_shift` — the rate-shift identity.
 * `mertonCallTerm_eq_classic` — per-term regrouping.
-* `mertonCallPrice_eq_classic_tsum` — the classic Merton series.
+* `mertonCallFormula_eq_classic_tsum` — the classic Merton series.
 
 ## References
 
@@ -130,12 +130,12 @@ the adjusted intensity `Λ′ = Λ(1+k)`, Black–Scholes values at spot `S₀`,
 shifted rates `r_n`, conditional vols `vol_n`:
 
   `C_Merton = Σₙ e^{−Λ′} Λ′ⁿ/n! · C_BS(S₀, K, r_n, vol_n, T)`. -/
-theorem mertonCallPrice_eq_classic_tsum {S_0 K k T : ℝ} (r σ δ : ℝ) (Λ : ℝ≥0)
+theorem mertonCallFormula_eq_classic_tsum {S_0 K k T : ℝ} (r σ δ : ℝ) (Λ : ℝ≥0)
     (hS_0 : 0 < S_0) (hK : 0 < K) (hT : 0 < T) (hk : -1 < k) :
-    mertonCallPrice S_0 K r σ T k δ Λ
+    mertonCallFormula S_0 K r σ T k δ Λ
       = ∑' n : ℕ, rexp (-((Λ : ℝ) * (1 + k))) * ((Λ : ℝ) * (1 + k)) ^ n / n !
           * bsCallFormula K (mertonRate r k T Λ n) (mertonVol σ δ T n) S_0 T := by
-  rw [mertonCallPrice_eq_tsum]
+  rw [mertonCallFormula_eq_tsum]
   refine tsum_congr fun n ↦ ?_
   rw [mertonCallTerm_eq_classic r σ δ Λ hS_0 hK hT hk n,
     show -((Λ : ℝ) * (1 + k)) = -(Λ : ℝ) + -(k * (Λ : ℝ)) from by ring,

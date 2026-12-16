@@ -148,7 +148,7 @@ series."""
 scope = """The results assume the properties bundled in JumpDiffusionProcess; a process with \
 them is constructed only without jumps, as Brownian motion with drift. A change of measure that \
 alters the jump rate or the jump law is not covered."""
-also = ["MathFin.JumpDiffusionProcess.condExp_call_eq_mertonCallPrice"]
+also = ["MathFin.JumpDiffusionProcess.condExp_call_eq_mertonCallFormula"]
 
 [[landmark]]
 decl = "MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn"

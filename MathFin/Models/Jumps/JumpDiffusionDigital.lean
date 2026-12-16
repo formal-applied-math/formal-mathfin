@@ -36,9 +36,9 @@ atoms (`Models/Jumps/JumpDiffusionDensity.lean`). So, for a spot `S > 0`:
   computed.
   The first agrees with `bs_cash_or_nothing_formula`, which computes it as a Gaussian integral; the
   second shows that the formula of `BreedenLitzenberger.lean` is the density of the price.
-* `jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalPrice`: with log-jumps
+* `jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalFormula`: with log-jumps
   `N(log(1 + k) − δ²/2, δ²)` (`k > −1`) at the compensated drift `r − σ²/2 − Λk`, for `σ > 0` and
-  `K > 0`, the digital price is Merton's series `mertonDigitalPrice` at the expected jump count
+  `K > 0`, the digital price is Merton's series `mertonDigitalFormula` at the expected jump count
   `Λτ`, a Poisson mixture of Black–Scholes digitals.
 * `jumpDiffusionDensity_gaussian_div_eq_mertonTerminalPDF`: with the same jumps and any drift `b`,
   the density of the price is `mertonTerminalPDF`, a Poisson mixture of lognormal density formulas,
@@ -76,9 +76,9 @@ from `tendsto_call_spread` and `tendsto_call_spread_left` applied to `Seʸ`; the
 * `jumpDiffusionDigitalPrice_zero`, `jumpDiffusionDensity_div_eq_lognormalTerminalPDF`: without
   jumps, at drift `r − σ²/2`, the digital price is `e^{−rτ} Φ(d₂)` and the density of the price
   is `lognormalTerminalPDF`.
-* `jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalPrice`,
+* `jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalFormula`,
   `jumpDiffusionDensity_gaussian_div_eq_mertonTerminalPDF`: with log-jumps
-  `N(log(1 + k) − δ²/2, δ²)`, the digital price (at the compensated drift) is `mertonDigitalPrice`
+  `N(log(1 + k) − δ²/2, δ²)`, the digital price (at the compensated drift) is `mertonDigitalFormula`
   and the price density (at any drift) is `mertonTerminalPDF`.
 * `jumpDiffusionIncrementLaw_zero_map_mul_exp`, `jumpDiffusionIncrementLaw_gaussian_map_mul_exp`:
   the law of the price `S eʸ` has density `lognormalTerminalPDF` (no jumps) and
@@ -108,7 +108,7 @@ MSC 91G20, MSC 60G51, JEL G13
 
 namespace MathFin
 
-open MeasureTheory ProbabilityTheory Real Filter Set
+open MeasureTheory ProbabilityTheory Real Filter Set MathFin.Contracts
 open scoped NNReal Topology
 
 /-- **The digital price function** of a jump-diffusion: the cash-or-nothing digital paying `1`
@@ -116,8 +116,8 @@ when the price ends above the strike, discounted at the rate `r` and integrated 
 log-return law over `τ`, `D = ∫ e^{−rτ}1_{Seʸ > K} dμ_τ(y)`. -/
 noncomputable def jumpDiffusionDigitalPrice (S K r b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ) (τ : ℝ≥0) :
     ℝ :=
-  ∫ y, rexp (-r * τ) * (Ioi K).indicator (fun _ ↦ (1 : ℝ)) (S * rexp y)
-    ∂(jumpDiffusionIncrementLaw b σ Λ ν τ)
+  let M := JumpDiffusion.market b σ Λ ν S r τ
+  M.price M.P (digitalCall K τ)
 
 /-- The digital price is the discounted probability that the price ends above the strike,
 `D = e^{−rτ}P(Se^Y > K)`. -/
@@ -126,8 +126,12 @@ lemma jumpDiffusionDigitalPrice_eq (S K r b σ : ℝ) (Λ : ℝ≥0) (ν : Measu
       = rexp (-r * τ) * (jumpDiffusionIncrementLaw b σ Λ ν τ).real {y | K < S * rexp y} := by
   have hset : MeasurableSet {y : ℝ | K < S * rexp y} :=
     measurableSet_lt measurable_const (by fun_prop)
-  rw [jumpDiffusionDigitalPrice, integral_const_mul, ← integral_indicator_one hset]
-  -- the two indicators agree pointwise by definition
+  have hval : jumpDiffusionDigitalPrice S K r b σ Λ ν τ =
+      ∫ y, rexp (-r * τ) * (Ioi K).indicator (fun _ ↦ (1 : ℝ)) (S * rexp y)
+        ∂(jumpDiffusionIncrementLaw b σ Λ ν τ) :=
+    Market.price_pay_oneDate _ (a := .indicatorLt (.const K) (.obs () τ))
+      (g := (Ioi K).indicator (fun _ ↦ 1)) fun _ ↦ rfl
+  rw [hval, integral_const_mul, ← integral_indicator_one hset]
   congr 1
 
 /-- The call price is the discount factor times the undiscounted call price of `Seʸ`. -/
@@ -135,7 +139,7 @@ lemma jumpDiffusionCallPrice_eq_mul_integral (S K r b σ : ℝ) (Λ : ℝ≥0) (
     (τ : ℝ≥0) :
     jumpDiffusionCallPrice S K r b σ Λ ν τ
       = rexp (-r * τ) * ∫ y, max (S * rexp y - K) 0 ∂(jumpDiffusionIncrementLaw b σ Λ ν τ) :=
-  integral_const_mul _ _
+  (jumpDiffusionCallPrice_eq_integral S K r b σ Λ ν τ).trans (integral_const_mul _ _)
 
 /-- **The strike derivative of the jump-diffusion call price is minus the digital price.** With a
 Gaussian part (`σ ≠ 0`, `τ > 0`), a spot `S > 0` and a finite forward, the call price function is
@@ -262,27 +266,27 @@ theorem jumpDiffusionDensity_div_eq_lognormalTerminalPDF {S K r σ : ℝ} (hS : 
 
 /-- **Merton's digital formula.** With log-jumps `N(log(1 + k) − δ²/2, δ²)` and the compensated
 drift `b = r − σ²/2 − Λk`, for `σ > 0`, `k > −1`, `S, K > 0` and `τ > 0`, the digital price is
-Merton's series `mertonDigitalPrice` at the expected jump count `Λτ`, a Poisson mixture of
+Merton's series `mertonDigitalFormula` at the expected jump count `Λτ`, a Poisson mixture of
 Black–Scholes digitals. It is read off the uniqueness of derivatives: the digital price is minus
 the strike derivative of the call price (`hasDerivAt_jumpDiffusionCallPrice_strike`), and near `K`
-the call price is Merton's series (`jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice`), whose
-strike derivative is minus Merton's digital series (`hasDerivAt_mertonCallPrice_strike`). -/
-theorem jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalPrice {S K r b σ k δ : ℝ}
+the call price is Merton's series (`jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula`), whose
+strike derivative is minus Merton's digital series (`hasDerivAt_mertonCallFormula_strike`). -/
+theorem jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalFormula {S K r b σ k δ : ℝ}
     (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hk : -1 < k) {Λ : ℝ≥0}
     (hb : b = r - σ ^ 2 / 2 - Λ * k) {τ : ℝ≥0} (hτ : 0 < τ) :
     jumpDiffusionDigitalPrice S K r b σ Λ
         (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) τ
-      = mertonDigitalPrice S K r σ τ k δ (Λ * τ) := by
+      = mertonDigitalFormula S K r σ τ k δ (Λ * τ) := by
   have hY := integrable_exp_jumpDiffusionIncrementLaw b σ Λ
     (integrable_exp_gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) τ
   -- near `K` the call price function is Merton's series
   have h : HasDerivAt (fun x ↦ jumpDiffusionCallPrice S x r b σ Λ
         (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) τ)
-      (-mertonDigitalPrice S K r σ τ k δ (Λ * τ)) K :=
-    (hasDerivAt_mertonCallPrice_strike (r := r) (δ := δ) (Λ := Λ * τ) hS hσ
+      (-mertonDigitalFormula S K r σ τ k δ (Λ * τ)) K :=
+    (hasDerivAt_mertonCallFormula_strike (r := r) (δ := δ) (Λ := Λ * τ) hS hσ
       (NNReal.coe_pos.2 hτ) hk hK).congr_of_eventuallyEq
       (eventually_of_mem (Ioi_mem_nhds hK) fun x hx ↦
-        jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice (δ := δ) hS hx hσ hk hb hτ)
+        jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula (δ := δ) hS hx hσ hk hb hτ)
   exact neg_injective
     ((hasDerivAt_jumpDiffusionCallPrice_strike (r := r) hS hσ.ne' hY hτ K).unique h)
 
@@ -294,9 +298,9 @@ Merton's series `mertonTerminalPDF` at the expected jump count `Λτ` and the pa
 every drift; `r` is the interest rate only when `b` is the model's compensated drift. It is read
 off the uniqueness of derivatives: the digital price discounted at `r` has strike
 derivative `−e^{−rτ}f(log(K/S))/K` (`hasDerivAt_jumpDiffusionDigitalPrice_strike`), and near `K` it
-is Merton's digital series (`jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalPrice`, `b` being
+is Merton's digital series (`jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalFormula`, `b` being
 the compensated drift for this `r`), whose strike derivative is `−e^{−rτ}·mertonTerminalPDF`
-(`hasDerivAt_mertonDigitalPrice_strike`). -/
+(`hasDerivAt_mertonDigitalFormula_strike`). -/
 theorem jumpDiffusionDensity_gaussian_div_eq_mertonTerminalPDF (b : ℝ) {S K σ k δ : ℝ}
     (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hk : -1 < k) (Λ : ℝ≥0) {τ : ℝ≥0} (hτ : 0 < τ) :
     jumpDiffusionDensity b σ Λ (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) τ
@@ -310,10 +314,10 @@ theorem jumpDiffusionDensity_gaussian_div_eq_mertonTerminalPDF (b : ℝ) {S K σ
   have h₂ : HasDerivAt (fun x ↦ jumpDiffusionDigitalPrice S x r b σ Λ
         (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) τ)
       (-(rexp (-(r * τ)) * mertonTerminalPDF S r σ τ k δ (Λ * τ) K)) K :=
-    (hasDerivAt_mertonDigitalPrice_strike (r := r) (δ := δ) (Λ := Λ * τ) hS hσ
+    (hasDerivAt_mertonDigitalFormula_strike (r := r) (δ := δ) (Λ := Λ * τ) hS hσ
       (NNReal.coe_pos.2 hτ) hk hK).congr_of_eventuallyEq
       (eventually_of_mem (Ioi_mem_nhds hK) fun x hx ↦
-        jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalPrice (δ := δ) hS hx hσ hk hb hτ)
+        jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalFormula (δ := δ) hS hx hσ hk hb hτ)
   have h := neg_injective (h₁.unique h₂)
   rw [neg_mul] at h
   exact mul_left_cancel₀ (Real.exp_pos _).ne' h

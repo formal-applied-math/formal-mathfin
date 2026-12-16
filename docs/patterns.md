@@ -1912,7 +1912,7 @@ rewrite `‖w * bsCashDigital x r σ S T‖`: the lemma's left side mentions the
 `bsCashDigital`. Term elaboration (`exact`, a `have` with a type) unfolds definitions, `rw` does
 not. Give the side condition the folded type first:
 `have h0 : 0 ≤ w * bsCashDigital x r σ S T := mul_nonneg hw (mul_nonneg (Real.exp_pos _).le
-(Phi_nonneg _))`, then `rw [Real.norm_of_nonneg h0]` (`hasDerivAt_mertonCallPrice_strike`).
+(Phi_nonneg _))`, then `rw [Real.norm_of_nonneg h0]` (`hasDerivAt_mertonCallFormula_strike`).
 
 ### A kink from the one-sided slopes
 
@@ -1929,7 +1929,7 @@ forces `μ{X = K} = 0`.
 ### Build a series on the named summand
 
 When a series mixes a quantity the library already names, sum the name, not its formula.
-`mertonDigitalPrice` is `∑ₙ wₙ · bsCashDigital K r σₙ Sₙ T`, as `mertonCallTerm_eq_bsCallFormula` makes the call
+`mertonDigitalFormula` is `∑ₙ wₙ · bsCashDigital K r σₙ Sₙ T`, as `mertonCallTerm_eq_bsCallFormula` makes the call
 series a mixture of `bsCallFormula`. Term by term, the strike derivative of the call series is then
 `hasDerivAt_bsCallFormula_K` up to defeq, and that of the digital series is the named Greek
 `hasDerivAt_bsCashDigital_K`. The first draft inlined `e^{−rT}Φ(d₂)` and had to reach the digital's

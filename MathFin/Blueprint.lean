@@ -45,6 +45,7 @@ import MathFin.Models.Binomial.MartingaleRepresentation
 import MathFin.Models.Binomial.CRRCharFun
 import MathFin.Models.Binomial.CRRClosedForm
 import MathFin.Models.Binomial.CRRFourierUpper
+import MathFin.Models.Binomial.BinomialLimit
 import MathFin.Models.Jumps.MertonDominance
 import MathFin.Probability.Discrete.MarkovPathMeasure
 import MathFin.Probability.Discrete.FiniteMarkovChain
@@ -1575,6 +1576,14 @@ attribute [blueprint "thm:crr-bs-call-rate"
   by an explicit constant divided by the step count once the explicit cutoff holds. -/)]
   MathFin.abs_binomialPrice_call_sub_bs_le_inverse_steps
 
+attribute [blueprint "thm:crr-market-call-limit"
+  (title := "The CRR market call price converges to the Black–Scholes price")
+  (statement := /-- For positive spot, strike, volatility and maturity, under any sequence of
+  measures that price the CRR markets for all sufficiently large step counts, the market prices
+  of the European call converge to its canonical Black–Scholes price `bsCallPrice`. The
+  interest rate may be any real number. -/)]
+  MathFin.Contracts.Binomial.tendsto_crr_price_europeanCall
+
 attribute [blueprint "thm:trinomial-moment-matching"
   (title := "Trinomial lattice step as a pricing measure")
   (uses := ["def:pricing-measure"])
@@ -2415,7 +2424,8 @@ attribute [blueprint "thm:jump-diffusion-mixing"
   Gaussian driver and of the i.i.d. jump sizes, the discounted expected call payoff is the
   Black–Scholes price averaged over the jump part $-\kappa + \sum_{i<N} J_i$. Consequently the
   Merton call price dominates the Black–Scholes price at the diffusion volatility, for every
-  intensity, mean jump size $k > -1$ and jump volatility (`bsCallFormula_le_mertonCallPrice`). -/)]
+  intensity, mean jump size $k > -1$ and jump volatility (`bsCallFormula_le_mertonCallFormula`).
+  -/)]
   MathFin.JumpDiffusionHyp.call_eq_integral_bsCallFormula
 
 attribute [blueprint "thm:jump-diffusion-incompleteness"
@@ -2424,8 +2434,8 @@ attribute [blueprint "thm:jump-diffusion-incompleteness"
   $\nu$ not the point mass at $0$) and exponential moments of the jump law, if the physical
   drift is not the compensated drift, then at every date $\tau > 0$ the Esscher law and the
   Merton law of the log return are both equivalent to the physical law and both compensated,
-  and for every spot there is a strike at which the discounted call prices under them differ.
-  One date: the statement is about laws of the log return, not about the processes. -/)]
+  and for positive spot there is a positive strike at which the discounted call prices under
+  them differ. The conclusion concerns the log-return laws at that date. -/)]
   MathFin.exists_call_esscher_ne_merton
 
 attribute [blueprint "thm:jump-diffusion-market"
@@ -2435,16 +2445,16 @@ attribute [blueprint "thm:jump-diffusion-market"
   market, and the Esscher law of an Esscher parameter $\theta$ (the physical law tilted by
   $e^{\theta y}$, with $\kappa(1 + \theta) - \kappa(\theta) = r$, for a jump law with
   exponential moments near $\theta$ and at $1 + \theta$) is a pricing measure of it. So is the
-  Merton measure's law, which moves the drift to the compensated drift when $\sigma \ne 0$.
-  One date: the process between $0$ and $\tau$ is not modelled. -/)]
+  Merton measure's law for $\sigma \ne 0$ and $\tau > 0$, which moves the drift to the compensated
+  drift. -/)]
   MathFin.JumpDiffusion.isPricingMeasure_esscher
 
 attribute [blueprint "thm:jump-diffusion-price"
   (title := "Jump-diffusion prices under the Esscher pricing measure")
   (statement := /-- In the one-date jump-diffusion market, under the Esscher pricing measure the
-  European call of strike $K > 0$ is worth Merton's formula for the tilted characteristics: the
-  $\mathrm{Poisson}(\Lambda m(\theta)\tau)$ mixture of Black--Scholes prices over jumps of law
-  $\nu_\theta$, for $\sigma > 0$ and the exponential moments of the Esscher parameter. -/)]
+  European call of strike $K > 0$ is worth the $\mathrm{Poisson}(\Lambda m(\theta)\tau)$
+  mixture of Black--Scholes values over jumps of law $\nu_\theta$. The statement assumes positive
+  spot, volatility and maturity and the exponential moments of the Esscher parameter. -/)]
   MathFin.JumpDiffusion.price_europeanCall_esscher
 
 attribute [blueprint "thm:jump-diffusion-market-incomplete"
@@ -2452,8 +2462,7 @@ attribute [blueprint "thm:jump-diffusion-market-incomplete"
   (statement := /-- For $\sigma \ne 0$, nontrivial jumps, exponential moments of the jump law
   and a physical drift that is not the compensated drift, the Esscher law and the Merton law
   are two pricing measures of the one-date jump-diffusion market at every date $\tau > 0$, and
-  for every spot some strike gives the European call different prices under them: the price is
-  not unique. -/)]
+  at positive spot there is a positive strike with different European call prices. -/)]
   MathFin.JumpDiffusion.exists_isPricingMeasure_price_call_ne
 
 attribute [blueprint "def:jump-diffusion-log-return"
@@ -2639,11 +2648,21 @@ attribute [blueprint "thm:cms-convexity-adjustment"
 
 -- ===== valuation/default: Credit =====
 
+attribute [blueprint "thm:cva-is-price"
+  (title := "CVA is the price of the default loss")
+  (statement := /-- A default-loss claim pays loss given default times positive exposure at
+  the first default by maturity. When the claim reads the default indicator and exposure from
+  the market's assets, the market has the specified deterministic deflator, and the pricing
+  law is the product of the exposure and default laws, the price of the integrable deflated
+  loss is the product-space CVA. -/)]
+  MathFin.CVA.price_defaultLoss_eq_cva
+
 attribute [blueprint "thm:unilateral-cva"
   (title := "Credit valuation adjustment")
   (statement := /-- With exposure $V_s = m(s) + \sigma(s)\sqrt s\,Z$, $Z \sim N(0,1)$,
   independent of a default time with continuous hazard $h \ge 0$ (no wrong-way risk), and $D$,
-  $m$, $\sigma$ measurable and bounded with $\sigma > 0$: $\mathrm{CVA} = \mathrm{LGD}\int_0^T
+  $m$, $\sigma$ measurable and bounded with $\sigma > 0$, the default-loss claim has value
+  $\mathrm{CVA} = \mathrm{LGD}\int_0^T
   D(s)\,[m(s)\Phi(d_s) + \sigma(s)\sqrt s\, \varphi(d_s)]\,h(s)Q(s)\,ds$, $d_s =
   m(s)/(\sigma(s)\sqrt s)$. Only the marginal laws of the exposure enter; no exposure dynamics
   are modelled. -/)]
@@ -3430,6 +3449,12 @@ attribute [blueprint "def:pricing-functional" (title := "The pricing functional"
   instances. -/)]
   MathFin.Market.price
 
+attribute [blueprint "def:market-upper-price" (title := "The upper market price")
+  (statement := /-- The upper price of a claim is the supremum of its market values over
+  the pricing measures in the specified family. The range of prices is required to be
+  nonempty and bounded above for the supremum to give an upper price. -/)]
+  MathFin.Market.superPrice
+
 attribute [blueprint "thm:superhedging-coherent"
   (title := "The superhedging price is a coherent risk measure")
   (statement := /-- In the one-period finite-state market with a martingale probability vector, and
@@ -3450,11 +3475,12 @@ attribute [blueprint "thm:market-grid-superhedging"
   (title := "Superhedging duality on a one-period market grid")
   (uses := ["thm:dmw-ftap", "thm:superhedging-duality"])
   (statement := /-- In a finite-state market with finitely many assets, trivial information
-  at the first of two trading dates, a full-support reference probability and no joint
-  arbitrage, the infimum of initial capital to superhedge a measurable terminal asset
-  payoff is the supremum of its prices under the sampled market's pricing measures.
+  at the first of two trading dates, deterministic initial prices in numéraire units, a
+  full-support reference probability and no joint arbitrage, the infimum of initial capital
+  to superhedge a measurable terminal asset payoff is the supremum of its prices under the
+  sampled market's pricing measures.
   Both the holdings' payoffs and the claim are expressed in numéraire units. -/)]
-  MathFin.Market.superhedgingPrice_isLUB_price_onGrid
+  MathFin.Market.superPrice_onGrid_eq_superhedgingPrice
 
 attribute [blueprint "thm:finite-complete-superhedging"
   (title := "Superhedging at the unique price in a finite complete market")

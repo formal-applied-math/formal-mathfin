@@ -9,6 +9,9 @@ public import MathFin.Models.Binomial.Binomial
 public import MathFin.Models.BlackScholes.BlackScholes
 public import MathFin.Models.Binomial.CRRClosedForm
 public import MathFin.Models.Binomial.CRRDigital
+public import MathFin.Models.Binomial.CRRFourierUpper
+public import MathFin.Models.Binomial.Market
+public import MathFin.Models.BlackScholes.Price
 
 /-!
 # One contract in two models: the tree's value converges to the Black–Scholes value
@@ -32,18 +35,30 @@ contract (`BlackScholes.value_europeanCall`). This file only composes the three.
 call composes `Binomial.value_digitalCall`, `binomialPrice_cash_or_nothing_tendsto_bs` and
 `BlackScholes.value_digitalCall` in the same way.
 
+At the market level Adam Benenson's Fourier error bound in `CRRFourierUpper.lean` gives eventual
+no-arbitrage for any real interest rate. Every pricing measure of such a tree gives the
+backward-induction price, so the same inverse-step bound holds for the difference between the
+market price and `bsCallPrice`.
+
+## Main definitions
+
+* `Binomial.crrMarket` — the binomial market with the Cox–Ross–Rubinstein calibration.
+
 ## Main results
 
 * `tendsto_binomial_value_europeanCall` — the call's value in the `n`-step CRR tree tends to its
   Black–Scholes value.
 * `tendsto_binomial_value_digitalCall` — the same for the cash-or-nothing call, whose closed-form
   limit is `binomialPrice_cash_or_nothing_tendsto_bs` (`Models/Binomial/CRRDigital.lean`).
+* `Binomial.abs_crr_price_europeanCall_sub_le` and `Binomial.tendsto_crr_price_europeanCall` —
+  the market call prices have the explicit inverse-step error bound and converge to `bsCallPrice`.
 
 ## References
 
 * [P. Bilokon, *The Contract Is Not the Model*][Bilokon2026]
 * [J. C. Cox, S. A. Ross and M. Rubinstein, *Option pricing: a simplified
   approach*][CoxRossRubinstein1979]
+* [D. Leisen and M. Reimer, *Binomial models for option valuation*][LeisenReimer1996], convergence.
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 13
 
 ## Tags
@@ -111,3 +126,63 @@ theorem tendsto_binomial_value_digitalCall {Q : Measure Ω} [IsProbabilityMeasur
         (Real.coe_toNNReal _ (crrProb_mem_Icc hna n).1).symm S₀ K (hTN n)).symm
 
 end MathFin.Contracts
+
+namespace MathFin.Contracts.Binomial
+
+/-- The `n`-step Cox–Ross–Rubinstein market, with physical law `P` for the flips. -/
+noncomputable def crrMarket (P : Measure (ℕ → Bool)) (S r σ : ℝ) (T : ℝ≥0)
+    (n : ℕ) : Market Unit (ℕ → Bool) :=
+  market P S (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)
+    (div_nonneg T.coe_nonneg (Nat.cast_nonneg n) : 0 ≤ crrStep T n)
+
+/-- Beyond the Fourier cutoff, the CRR market with any full-support i.i.d. physical flip law
+has a pricing measure. -/
+theorem exists_isPricingMeasure_crrMarket {p : ℝ≥0} (hp₀ : 0 < p) (hp₁ : p < 1)
+    {r σ : ℝ} {T : ℝ≥0} {n : ℕ} (hσ : 0 < σ) (hT : 0 < (T : ℝ))
+    (hn : crrFourierCutoff r σ T ≤ n) (S : ℝ) :
+    ∃ Q, (crrMarket (coinFlipMeasure p hp₁.le) S r σ T n).IsPricingMeasure T Q := by
+  obtain ⟨_, _, _, _, _, _, _, hna⟩ := crr_fourier_calibration hσ hT hn
+  obtain ⟨q, hq, hprob⟩ := hna.exists_nnreal_crrUpProb
+  exact ⟨coinFlipMeasure q hq,
+    isPricingMeasure_coinFlipMeasure hq hna hprob S
+      (div_nonneg T.coe_nonneg (Nat.cast_nonneg n)) hp₀ hp₁ T⟩
+
+/-- In a sufficiently fine CRR market, every pricing measure prices the call within the
+explicit Fourier error bound of its canonical Black–Scholes price. -/
+theorem abs_crr_price_europeanCall_sub_le {P Q : Measure (ℕ → Bool)}
+    {r σ S K : ℝ} {T : ℝ≥0} {n : ℕ} (hσ : 0 < σ) (hT : 0 < (T : ℝ))
+    (hS : 0 < S) (hK : 0 < K) (hn : crrFourierCutoff r σ T ≤ n)
+    (hQ : (crrMarket P S r σ T n).IsPricingMeasure T Q) :
+    |(crrMarket P S r σ T n).price Q (europeanCall K T) - bsCallPrice K r σ S T| ≤
+      K * Real.exp (-(r * T)) * crrFourierCoefficient r σ T / (Real.pi * n) := by
+  obtain ⟨hn₂, _, _, _, _, _, _, hna⟩ := crr_fourier_calibration hσ hT hn
+  have hh : 0 < crrStep T n := div_pos hT (Nat.cast_pos.mpr (by omega))
+  have hTN : (T : ℝ) / crrStep T n = n := div_div_cancel₀ hT.ne'
+  have hp : (crrMarket P S r σ T n).price Q (europeanCall K T) =
+      binomialPrice (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)
+        (fun x ↦ max (x - K) 0) n S :=
+    price_pay_eq_binomialPrice_of_isPricingMeasure (a := europeanCallPayoff K T) hS hna hh hTN
+      (fun _ ↦ rfl) hQ
+  rw [hp, bsCallPrice_eq_formula hS hK hσ hT]
+  exact abs_binomialPrice_call_sub_bs_le_inverse_steps hσ hT hS hK hn
+
+/-- For positive spot, strike, volatility and maturity, the CRR market prices of the
+European call converge to `bsCallPrice` under any sequence of measures that price the
+trees for all sufficiently large step counts. The interest rate can be any real number. -/
+theorem tendsto_crr_price_europeanCall {P Q : ℕ → Measure (ℕ → Bool)}
+    {r σ S K : ℝ} {T : ℝ≥0} (hσ : 0 < σ) (hT : 0 < (T : ℝ))
+    (hS : 0 < S) (hK : 0 < K)
+    (hQ : ∀ᶠ n in atTop, (crrMarket (P n) S r σ T n).IsPricingMeasure T (Q n)) :
+    Tendsto (fun n ↦ (crrMarket (P n) S r σ T n).price (Q n) (europeanCall K T))
+      atTop (𝓝 (bsCallPrice K r σ S T)) := by
+  rw [tendsto_iff_dist_tendsto_zero]
+  refine squeeze_zero' (g := fun n : ℕ ↦
+    K * Real.exp (-(r * T)) * crrFourierCoefficient r σ T / (Real.pi * n))
+    (Eventually.of_forall fun _ ↦ dist_nonneg) ?_ ?_
+  · filter_upwards [hQ, eventually_ge_atTop (crrFourierCutoff r σ T)] with n hQn hn
+    simpa only [Real.dist_eq] using abs_crr_price_europeanCall_sub_le hσ hT hS hK hn hQn
+  · simpa only [div_div, mul_comm (Real.pi)] using
+      (tendsto_const_div_atTop_nhds_zero_nat
+        (K * Real.exp (-(r * T)) * crrFourierCoefficient r σ T / Real.pi))
+
+end MathFin.Contracts.Binomial

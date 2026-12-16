@@ -13,7 +13,7 @@ public import MathFin.Models.Jumps.MertonJumpDiffusion
 # Merton's formula from the general jump-diffusion
 
 Merton (1976) priced the call of a jump-diffusion with lognormal jumps as a Poisson series of
-Black–Scholes prices (`mertonCallPrice`): given `n` jumps the log-return is Gaussian, so the call
+Black–Scholes prices (`mertonCallFormula`): given `n` jumps the log-return is Gaussian, so the call
 is the Black–Scholes call at the jump-adjusted spot `S₀e^{−kΛ}(1 + k)ⁿ` and the volatility
 `√(σ² + nδ²/T)`. This file derives it from the general jump-diffusion (`JumpDiffusionHyp`). With
 log-jumps `N(log(1 + k) − δ²/2, δ²)`, whose multipliers `e^{Jᵢ}` have mean `1 + k`, Merton's
@@ -33,9 +33,9 @@ date before maturity is Merton's 1976 formula at the current price and the remai
 
 ## Main results
 
-* `JumpDiffusionHyp.call_eq_mertonCallPrice`: with Gaussian log-jumps and the compensator `kΛ`,
-  the call is `mertonCallPrice`.
-* `JumpDiffusionHyp.put_eq_mertonPutPrice`: the put is `mertonPutPrice`, from the put mixing
+* `JumpDiffusionHyp.call_eq_mertonCallFormula`: with Gaussian log-jumps and the compensator `kΛ`,
+  the call is `mertonCallFormula`.
+* `JumpDiffusionHyp.put_eq_mertonPutFormula`: the put is `mertonPutFormula`, from the put mixing
   formula (`JumpDiffusionHyp.put_poisson_mixture`) and Gaussian smoothing of the Black–Scholes put
   (`integral_bsPutFormula_mul_exp_gaussianReal_of_sq`), the put's own chain and not put–call parity.
 * `merton_put_call_parity`: `C − P = S₀ − Ke^{−rT}` for the two series, derived from the two
@@ -44,13 +44,13 @@ date before maturity is Merton's 1976 formula at the current price and the remai
   terminal price has mean `S₀`.
 * Merton's model exists: `jumpDiffusionHyp_canonical` at Merton's jump law
   `N(log(1 + k) − δ²/2, δ²)`.
-* `jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice`: with Gaussian jumps and the compensated
-  drift `b = r − σ²/2 − Λk`, the call price function over `τ` is `mertonCallPrice` at the expected
+* `jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula`: with Gaussian jumps and the compensated
+  drift `b = r − σ²/2 − Λk`, the call price function over `τ` is `mertonCallFormula` at the expected
   jump count `Λτ`.
-* `JumpDiffusionProcess.condExp_call_eq_mertonCallPrice`: for `t < T`, the conditional value of
-  the call given `𝓕_t` is `mertonCallPrice` at `S_t`, `T − t` and `Λ(T − t)`.
-* `jumpDiffusionPutPrice_gaussian_eq_mertonPutPrice` and
-  `JumpDiffusionProcess.condExp_put_eq_mertonPutPrice`: the same for the put and `mertonPutPrice`,
+* `JumpDiffusionProcess.condExp_call_eq_mertonCallFormula`: for `t < T`, the conditional value of
+  the call given `𝓕_t` is `mertonCallFormula` at `S_t`, `T − t` and `Λ(T − t)`.
+* `jumpDiffusionPutPrice_gaussian_eq_mertonPutFormula` and
+  `JumpDiffusionProcess.condExp_put_eq_mertonPutFormula`: the same for `mertonPutFormula`,
   through the two put–call parities.
 
 ## References
@@ -115,19 +115,19 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} {Λ : ℝ≥0}
 
 /-- **Merton's formula from the general jump-diffusion.** With log-jumps
 `Jᵢ ∼ N(log(1 + k) − δ²/2, δ²)` and the compensator `κ = kΛ`, the call is Merton's series
-`mertonCallPrice`. With `n` jumps the jump part is `N(n(log(1 + k) − δ²/2), nδ²)`, and Gaussian
+`mertonCallFormula`. With `n` jumps the jump part is `N(n(log(1 + k) − δ²/2), nδ²)`, and Gaussian
 smoothing of the Black–Scholes price gives the `n`-th term
 (`integral_bsCallFormula_mul_exp_gaussianReal_of_sq`). -/
-theorem call_eq_mertonCallPrice (h : JumpDiffusionHyp Q Λ Z N J) {k δ : ℝ} (hk : -1 < k)
+theorem call_eq_mertonCallFormula (h : JumpDiffusionHyp Q Λ Z N J) {k δ : ℝ} (hk : -1 < k)
     (hJ : HasLaw (J 0) (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) Q)
     {S_0 K r σ T : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
     ∫ ω, rexp (-r * T) * max (jumpDiffusionTerminal S_0 r σ T (k * Λ) (Z ω) (N ω)
         (fun i ↦ J i ω) - K) 0 ∂Q
-      = mertonCallPrice S_0 K r σ T k δ Λ := by
+      = mertonCallFormula S_0 K r σ T k δ Λ := by
   have hJexp : Integrable (fun ω ↦ rexp (J 0 ω)) Q := by
     simpa only [one_mul] using hJ.integrable_fun_comp (integrable_exp_mul_gaussianReal 1)
   have h1k : (0 : ℝ) < 1 + k := by linarith
-  rw [h.call_poisson_mixture hJexp hS_0 hK hσ hT (k * Λ), mertonCallPrice]
+  rw [h.call_poisson_mixture hJexp hS_0 hK hσ hT (k * Λ), mertonCallFormula]
   refine integral_congr_ae (ae_of_all _ fun n ↦ ?_)
   -- with `n` jumps the jump part is Gaussian
   have hsum : HasLaw (fun ω ↦ ∑ i ∈ Finset.range n, J i ω)
@@ -184,21 +184,21 @@ lemma mertonPutTerm_eq_bsPutFormula (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) (n 
 
 /-- **Merton's put formula from the general jump-diffusion.** With log-jumps
 `Jᵢ ∼ N(log(1 + k) − δ²/2, δ²)` and the compensator `κ = kΛ`, the put is Merton's series
-`mertonPutPrice`. The same chain as for the call (`call_eq_mertonCallPrice`) with the
+`mertonPutFormula`. The same chain as for the call (`call_eq_mertonCallFormula`) with the
 Black–Scholes put: the put mixing formula (`put_poisson_mixture`) averages `P_BS` over the sum of
 `n` log-jumps, which is `N(n(log(1 + k) − δ²/2), nδ²)`, and Gaussian smoothing of the put
 (`integral_bsPutFormula_mul_exp_gaussianReal_of_sq`) gives the `n`-th term. Put–call parity is not
 used. -/
-theorem put_eq_mertonPutPrice (h : JumpDiffusionHyp Q Λ Z N J) {k δ : ℝ} (hk : -1 < k)
+theorem put_eq_mertonPutFormula (h : JumpDiffusionHyp Q Λ Z N J) {k δ : ℝ} (hk : -1 < k)
     (hJ : HasLaw (J 0) (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) Q)
     {S_0 K r σ T : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
     ∫ ω, rexp (-r * T) * max (K - jumpDiffusionTerminal S_0 r σ T (k * Λ) (Z ω) (N ω)
         (fun i ↦ J i ω)) 0 ∂Q
-      = mertonPutPrice S_0 K r σ T k δ Λ := by
+      = mertonPutFormula S_0 K r σ T k δ Λ := by
   have hJexp : Integrable (fun ω ↦ rexp (J 0 ω)) Q := by
     simpa only [one_mul] using hJ.integrable_fun_comp (integrable_exp_mul_gaussianReal 1)
   have h1k : (0 : ℝ) < 1 + k := by linarith
-  rw [h.put_poisson_mixture hJexp hS_0 hK hσ hT (k * Λ), mertonPutPrice]
+  rw [h.put_poisson_mixture hJexp hS_0 hK hσ hT (k * Λ), mertonPutFormula]
   refine integral_congr_ae (ae_of_all _ fun n ↦ ?_)
   -- with `n` jumps the jump part is Gaussian
   have hsum : HasLaw (fun ω ↦ ∑ i ∈ Finset.range n, J i ω)
@@ -233,13 +233,13 @@ end JumpDiffusionHyp
 
 /-- **Merton put–call parity**: `C − P = S₀ − Ke^{−rT}` for Merton's two series. On the canonical
 model with Merton's jump law, the call and the put are the two series
-(`call_eq_mertonCallPrice`, `put_eq_mertonPutPrice`), and the discounted put payoff is the call
+(`call_eq_mertonCallFormula`, `put_eq_mertonPutFormula`), and the discounted put payoff is the call
 payoff minus the forward plus the strike (`integral_discounted_put_payoff`), the forward being
 worth `S₀` at the compensator (`discounted_terminal_merton`). Parity survives jump risk because of
 the compensation, and is a theorem about the two payoffs, not an input to the put formula. -/
 theorem merton_put_call_parity {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)
     (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k) :
-    mertonCallPrice S_0 K r σ T k δ Λ - mertonPutPrice S_0 K r σ T k δ Λ
+    mertonCallFormula S_0 K r σ T k δ Λ - mertonPutFormula S_0 K r σ T k δ Λ
       = S_0 - K * rexp (-r * T) := by
   obtain ⟨h, hJ⟩ := jumpDiffusionHyp_canonical Λ
     (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal)
@@ -247,45 +247,45 @@ theorem merton_put_call_parity {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)
       (jumpDiffusionMeasure Λ
         (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal)) := by
     simpa only [one_mul] using (hJ 0).integrable_fun_comp (integrable_exp_mul_gaussianReal 1)
-  rw [← h.call_eq_mertonCallPrice hk (hJ 0) hS_0 hK hσ hT (r := r),
-    ← h.put_eq_mertonPutPrice hk (hJ 0) hS_0 hK hσ hT (r := r),
+  rw [← h.call_eq_mertonCallFormula hk (hJ 0) hS_0 hK hσ hT (r := r),
+    ← h.put_eq_mertonPutFormula hk (hJ 0) hS_0 hK hσ hT (r := r),
     integral_discounted_put_payoff (h.integrable_terminal hJexp S_0 r σ T (k * Λ)),
     h.discounted_terminal_merton hk (hJ 0) S_0 r σ hT.le]
   ring
 
 /-- **Merton's 1976 formula for the call price function.** With log-jumps
 `N(log(1 + k) − δ²/2, δ²)` and the compensated drift `b = r − σ²/2 − Λk`, the call price
-function over a time `τ > 0` is Merton's series `mertonCallPrice` at the expected jump count
+function over a time `τ > 0` is Merton's series `mertonCallFormula` at the expected jump count
 `Λτ`: the price function is the call of the canonical model with that expected jump count
 (`jumpDiffusionCallPrice_eq_canonical`), with `𝔼[e^J] = 1 + k`
 (`integral_exp_mertonJump`). -/
-theorem jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice {S K r b σ k δ : ℝ} (hS : 0 < S)
+theorem jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula {S K r b σ k δ : ℝ} (hS : 0 < S)
     (hK : 0 < K) (hσ : 0 < σ) (hk : -1 < k) {Λ : ℝ≥0} (hb : b = r - σ ^ 2 / 2 - Λ * k)
     {τ : ℝ≥0} (hτ : 0 < τ) :
     jumpDiffusionCallPrice S K r b σ Λ
         (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) τ
-      = mertonCallPrice S K r σ τ k δ (Λ * τ) := by
+      = mertonCallFormula S K r σ τ k δ (Λ * τ) := by
   obtain ⟨h, hJ⟩ := jumpDiffusionHyp_canonical (Λ * τ)
     (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal)
   rw [jumpDiffusionCallPrice_eq_canonical S K (mertonJump_compensated hk δ hb) τ,
     integral_exp_mertonJump hk δ,
     show (Λ : ℝ) * τ * (1 + k - 1) = k * (Λ * τ : ℝ≥0) by push_cast; ring]
-  exact h.call_eq_mertonCallPrice hk (hJ 0) hS hK hσ (NNReal.coe_pos.2 hτ)
+  exact h.call_eq_mertonCallFormula hk (hJ 0) hS hK hσ (NNReal.coe_pos.2 hτ)
 
 /-- **Merton's 1976 put formula for the put price function.** With log-jumps
 `N(log(1 + k) − δ²/2, δ²)` and the compensated drift `b = r − σ²/2 − Λk`, the put price function
-over a time `τ > 0` is Merton's put series `mertonPutPrice` at the expected jump count `Λτ`: both
+over a time `τ > 0` is Merton's put series `mertonPutFormula` at the expected jump count `Λτ`: both
 satisfy put–call parity with the same right side `S − Ke^{−rτ}`
 (`jumpDiffusionCallPrice_eq_of_compensated`, `merton_put_call_parity`), and the calls agree. -/
-theorem jumpDiffusionPutPrice_gaussian_eq_mertonPutPrice {S K r b σ k δ : ℝ} (hS : 0 < S)
+theorem jumpDiffusionPutPrice_gaussian_eq_mertonPutFormula {S K r b σ k δ : ℝ} (hS : 0 < S)
     (hK : 0 < K) (hσ : 0 < σ) (hk : -1 < k) {Λ : ℝ≥0} (hb : b = r - σ ^ 2 / 2 - Λ * k)
     {τ : ℝ≥0} (hτ : 0 < τ) :
     jumpDiffusionPutPrice S K r b σ Λ
         (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) τ
-      = mertonPutPrice S K r σ τ k δ (Λ * τ) := by
+      = mertonPutFormula S K r σ τ k δ (Λ * τ) := by
   have hpar := jumpDiffusionCallPrice_eq_of_compensated (S := S) (K := K)
     (integrable_exp_gaussianReal _ _) (mertonJump_compensated hk δ hb) τ
-  rw [jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice hS hK hσ hk hb hτ] at hpar
+  rw [jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula hS hK hσ hk hb hτ] at hpar
   linarith [merton_put_call_parity (r := r) δ (Λ * τ) hS hK hσ (NNReal.coe_pos.2 hτ) hk]
 
 namespace JumpDiffusionProcess
@@ -295,36 +295,36 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtra
 
 /-- **Merton's 1976 formula at every date before maturity.** In a jump-diffusion with log-jumps
 `N(log(1 + k) − δ²/2, δ²)` at the compensated drift `b = r − σ²/2 − Λk`, for `t < T` the
-conditional value of the call given `𝓕_t` is Merton's series `mertonCallPrice` at the current
+conditional value of the call given `𝓕_t` is Merton's series `mertonCallFormula` at the current
 price `S_t = S₀e^{X_t}`, the remaining maturity `T − t` and the expected number of jumps
-`Λ(T − t)` (`condExp_call`, `jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice`). -/
-theorem condExp_call_eq_mertonCallPrice {k δ : ℝ}
+`Λ(T − t)` (`condExp_call`, `jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula`). -/
+theorem condExp_call_eq_mertonCallFormula {k δ : ℝ}
     (h : JumpDiffusionProcess P 𝓕 X b σ Λ
       (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal))
     (hk : -1 < k) {r : ℝ} (hb : b = r - σ ^ 2 / 2 - Λ * k)
     {S_0 K : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) {t T : ℝ≥0} (htT : t < T) :
     P[fun ω ↦ rexp (-r * (T - t : ℝ≥0)) * max (S_0 * rexp (X T ω) - K) 0 | 𝓕 t]
-      =ᵐ[P] fun ω ↦ mertonCallPrice (S_0 * rexp (X t ω)) K r σ (T - t : ℝ≥0) k δ
+      =ᵐ[P] fun ω ↦ mertonCallFormula (S_0 * rexp (X t ω)) K r σ (T - t : ℝ≥0) k δ
         (Λ * (T - t)) :=
   (h.condExp_call (integrable_exp_gaussianReal _ _) S_0 K r htT.le).trans <|
-    ae_of_all _ fun _ ↦ jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice
+    ae_of_all _ fun _ ↦ jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula
       (mul_pos hS_0 (Real.exp_pos _)) hK hσ hk hb (tsub_pos_of_lt htT)
 
 /-- **Merton's 1976 put formula at every date before maturity.** Under the hypotheses of
-`condExp_call_eq_mertonCallPrice`, the conditional value of the put given `𝓕_t` is Merton's put
-series `mertonPutPrice` at `S_t`, `T − t` and `Λ(T − t)` (`condExp_put`,
-`jumpDiffusionPutPrice_gaussian_eq_mertonPutPrice`). -/
-theorem condExp_put_eq_mertonPutPrice {k δ : ℝ}
+`condExp_call_eq_mertonCallFormula`, the conditional value of the put given `𝓕_t` is Merton's put
+series `mertonPutFormula` at `S_t`, `T − t` and `Λ(T − t)` (`condExp_put`,
+`jumpDiffusionPutPrice_gaussian_eq_mertonPutFormula`). -/
+theorem condExp_put_eq_mertonPutFormula {k δ : ℝ}
     (h : JumpDiffusionProcess P 𝓕 X b σ Λ
       (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal))
     (hk : -1 < k) {r : ℝ} (hb : b = r - σ ^ 2 / 2 - Λ * k)
     {S_0 K : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) {t T : ℝ≥0} (htT : t < T) :
     P[fun ω ↦ rexp (-r * (T - t : ℝ≥0)) * max (K - S_0 * rexp (X T ω)) 0 | 𝓕 t]
-      =ᵐ[P] fun ω ↦ mertonPutPrice (S_0 * rexp (X t ω)) K r σ (T - t : ℝ≥0) k δ
+      =ᵐ[P] fun ω ↦ mertonPutFormula (S_0 * rexp (X t ω)) K r σ (T - t : ℝ≥0) k δ
         (Λ * (T - t)) :=
   have := h.isProbabilityMeasure
   (h.condExp_put hS_0.le K r htT.le).trans <|
-    ae_of_all _ fun _ ↦ jumpDiffusionPutPrice_gaussian_eq_mertonPutPrice
+    ae_of_all _ fun _ ↦ jumpDiffusionPutPrice_gaussian_eq_mertonPutFormula
       (mul_pos hS_0 (Real.exp_pos _)) hK hσ hk hb (tsub_pos_of_lt htT)
 
 end JumpDiffusionProcess
