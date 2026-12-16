@@ -19,8 +19,8 @@ martingale transform of that vector by the predictable vector of holdings.
 
 The sampled market keeps the original asset index and quotes its prices in numéraire
 units. Under joint no arbitrage, Dalang–Morton–Willinger supplies an equivalent
-martingale measure for the vector of sampled prices. Coordinate projections turn it into a common pricing measure of
-the sampled market. In the reverse direction the pricing measure has an equivalent
+martingale measure for the sampled vector. Its projections give a common pricing measure
+of the sampled market. In the reverse direction the pricing measure has an equivalent
 extension from the terminal information, under which the vector is a martingale.
 
 ## Main definitions
@@ -64,7 +64,7 @@ namespace MathFin.Market
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- The vector of the assets' prices in units of the numéraire. -/
-noncomputable def deflatedVector [Fintype ι] (M : Market ι Ω) (t : ℝ≥0) (ω : Ω) :
+noncomputable def deflatedVector (M : Market ι Ω) (t : ℝ≥0) (ω : Ω) :
     EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i ↦ M.deflated i t ω
 
