@@ -110,9 +110,9 @@ theorem brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom
     (¬ CompletelyMonotoneFrom (fun t : ℝ ↦
       brownianUsualMarketExerciseBoundary 1 k h (Real.sqrt 2) t.toNNReal -
         floorBoundary k h) T) := by
-  simpa only [brownianUsualMarketExerciseBoundary_eq, realLogGap, realStockGap,
-    canonicalLogBoundary, canonicalStockBoundary] using
-    realBoundaryGaps_not_completelyMonotoneFrom_lowRate hk hh hhk hsmall hT
+  have h := realBoundaryGaps_not_completelyMonotoneFrom_lowRate hk hh hhk hsmall hT
+  unfold realLogGap realStockGap canonicalLogBoundary canonicalStockBoundary at h
+  simpa only [brownianUsualMarketExerciseBoundary_eq] using h
 
 end
 
