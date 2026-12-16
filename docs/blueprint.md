@@ -267,6 +267,9 @@ graph TD
   crrBsConvergence["Cox–Ross–Rubinstein convergence to Black–Scholes"]:::proved
   dcfFtap["Finite-horizon FTAP for discounted cash flow"]:::proved
   dcfFtapContinuation["Discounted cash-flow valuation under a gains martingale measure"]:::proved
+  dcfFtapIntegrable["Finite-horizon DCF under integrable cash flows"]:::proved
+  dcfMilesEzzell["The Miles–Ezzell WACC adjustment"]:::proved
+  dcfRiskFreeDebtInterest["Interest on default-free refinanced debt"]:::proved
   dmwFtap["Dalang–Morton–Willinger FTAP on a market trading grid"]:::proved
   dupireZeroRates["Dupire's formula at zero rates, from the conditional local variance"]:::proved
   esscherPremiumIsPrice["The Esscher premium is a price"]:::proved
@@ -328,6 +331,7 @@ graph TD
   americanPutPremium["American put early-exercise premium"]:::proved
   blackScholesMarket["Black–Scholes is a market"]:::proved
   bsCall["The Black–Scholes price of a call in the Black–Scholes market"]:::proved
+  dcfMarketPriceAt["DCF and the conditional market pricing functional"]:::proved
   empiricalCdfStrongLaw["Strong law for the empirical distribution function"]:::proved
   esConvexOrder["Expected shortfall respects convex order"]:::proved
   eulerAllocation["Euler allocation of Gaussian value at risk"]:::proved
@@ -368,6 +372,7 @@ graph TD
   bsAmericanMarket["The Black–Scholes market's American put is the canonical American put"]:::proved
   bsArbitrageFreePrice["Uniqueness of the Black–Scholes pricing measure among square-integrable densities"]:::proved
   bsDeltaHedge["Black–Scholes delta hedging"]:::proved
+  finiteCompleteSuperhedging["Superhedging at the unique price in a finite complete market"]:::proved
   fisslerZiegel["A strictly consistent score for value at risk and expected shortfall"]:::proved
   gaussianExpectedShortfall["Expected shortfall of a Gaussian loss"]:::proved
   glostenMilgromQuote["Glosten–Milgrom bid and ask quotes"]:::proved
@@ -380,6 +385,7 @@ graph TD
   kyleEquilibriumUnique["Uniqueness of the Kyle equilibrium"]:::proved
   kylePermanentImpactNoManipulation["Kyle's equilibrium slope, as a constant propagator, admits no price manipulation"]:::proved
   largePortfolioLimit["Vasicek's large-portfolio limit"]:::proved
+  marketGridSuperhedging["Superhedging duality on a one-period market grid"]:::proved
   mertonCalibration["Unique Merton calibration from equity value and volatility"]:::proved
   mertonCreditSpread["Merton's credit spread"]:::proved
   smileNoArbitrage["Roper's converse: every normalised call price function is a market's"]:::proved
@@ -799,6 +805,15 @@ graph TD
   emm --> dcfFtapContinuation
   dcfFiniteContinuation --> dcfFtapContinuation
   dcfGainsEmm --> dcfFtapContinuation
+  emm --> dcfFtapIntegrable
+  dcfGainsEmm --> dcfFtapIntegrable
+  dmwMultiAsset --> dcfFtapIntegrable
+  martingaleTransform --> dcfFtapIntegrable
+  costOfCapital --> dcfMilesEzzell
+  dcfFiniteContinuation --> dcfMilesEzzell
+  dcfValuation --> dcfMilesEzzell
+  emm --> dcfRiskFreeDebtInterest
+  dcfGainsEmm --> dcfRiskFreeDebtInterest
   emm --> dmwFtap
   market --> dmwFtap
   pricingMeasure --> dmwFtap
@@ -1067,6 +1082,11 @@ graph TD
   standardNormalCdf --> bsCall
   girsanovBrownianCharacterisation --> bsCall
   physicalMeasurePricing --> bsCall
+  contract --> dcfMarketPriceAt
+  emm --> dcfMarketPriceAt
+  market --> dcfMarketPriceAt
+  pricingFunctional --> dcfMarketPriceAt
+  dcfFtapContinuation --> dcfMarketPriceAt
   glivenkoCantelli --> empiricalCdfStrongLaw
   convexOrder --> esConvexOrder
   expectedShortfall --> esConvexOrder
@@ -1338,6 +1358,14 @@ graph TD
   feynmanKacHeatEq --> bsDeltaHedge
   isometryExtension --> bsDeltaHedge
   itoFormulaC2 --> bsDeltaHedge
+  contract --> finiteCompleteSuperhedging
+  contractValue --> finiteCompleteSuperhedging
+  market --> finiteCompleteSuperhedging
+  pricingFunctional --> finiteCompleteSuperhedging
+  pricingMeasure --> finiteCompleteSuperhedging
+  statePricePricing --> finiteCompleteSuperhedging
+  superhedgingDuality --> finiteCompleteSuperhedging
+  superhedgingPriceLowerBound --> finiteCompleteSuperhedging
   expectedShortfall --> fisslerZiegel
   quantile --> fisslerZiegel
   valueAtRisk --> fisslerZiegel
@@ -1402,6 +1430,15 @@ graph TD
   quantile --> largePortfolioLimit
   standardNormalCdf --> largePortfolioLimit
   empiricalCdfStrongLaw --> largePortfolioLimit
+  contract --> marketGridSuperhedging
+  contractValue --> marketGridSuperhedging
+  emm --> marketGridSuperhedging
+  market --> marketGridSuperhedging
+  pricingFunctional --> marketGridSuperhedging
+  pricingMeasure --> marketGridSuperhedging
+  dmwFtap --> marketGridSuperhedging
+  superhedgingDuality --> marketGridSuperhedging
+  superhedgingPriceLowerBound --> marketGridSuperhedging
   blackScholesLaw --> mertonCalibration
   brownianMotion --> mertonCalibration
   brownianNaturalFiltration --> mertonCalibration
@@ -1985,6 +2022,9 @@ graph TD
 | `thm:crr-bs-convergence` Cox–Ross–Rubinstein convergence to Black–Scholes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acrr-bs-convergence%22%20in%3Abody) |
 | `thm:dcf-ftap` Finite-horizon FTAP for discounted cash flow | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-ftap%22%20in%3Abody) |
 | `thm:dcf-ftap-continuation` Discounted cash-flow valuation under a gains martingale measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-ftap-continuation%22%20in%3Abody) |
+| `thm:dcf-ftap-integrable` Finite-horizon DCF under integrable cash flows | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-ftap-integrable%22%20in%3Abody) |
+| `thm:dcf-miles-ezzell` The Miles–Ezzell WACC adjustment | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-miles-ezzell%22%20in%3Abody) |
+| `thm:dcf-risk-free-debt-interest` Interest on default-free refinanced debt | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-risk-free-debt-interest%22%20in%3Abody) |
 | `thm:dmw-ftap` Dalang–Morton–Willinger FTAP on a market trading grid | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Admw-ftap%22%20in%3Abody) |
 | `thm:dupire-zero-rates` Dupire's formula at zero rates, from the conditional local variance | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adupire-zero-rates%22%20in%3Abody) |
 | `thm:esscher-premium-is-price` The Esscher premium is a price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aesscher-premium-is-price%22%20in%3Abody) |
@@ -2046,6 +2086,7 @@ graph TD
 | `thm:american-put-premium` American put early-exercise premium | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-premium%22%20in%3Abody) |
 | `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:bs-call` The Black–Scholes price of a call in the Black–Scholes market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-call%22%20in%3Abody) |
+| `thm:dcf-market-price-at` DCF and the conditional market pricing functional | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-market-price-at%22%20in%3Abody) |
 | `thm:empirical-cdf-strong-law` Strong law for the empirical distribution function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aempirical-cdf-strong-law%22%20in%3Abody) |
 | `thm:es-convex-order` Expected shortfall respects convex order | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aes-convex-order%22%20in%3Abody) |
 | `thm:euler-allocation` Euler allocation of Gaussian value at risk | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aeuler-allocation%22%20in%3Abody) |
@@ -2086,6 +2127,7 @@ graph TD
 | `thm:bs-american-market` The Black–Scholes market's American put is the canonical American put | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-american-market%22%20in%3Abody) |
 | `thm:bs-arbitrage-free-price` Uniqueness of the Black–Scholes pricing measure among square-integrable densities | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-arbitrage-free-price%22%20in%3Abody) |
 | `thm:bs-delta-hedge` Black–Scholes delta hedging | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-delta-hedge%22%20in%3Abody) |
+| `thm:finite-complete-superhedging` Superhedging at the unique price in a finite complete market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afinite-complete-superhedging%22%20in%3Abody) |
 | `thm:fissler-ziegel` A strictly consistent score for value at risk and expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afissler-ziegel%22%20in%3Abody) |
 | `thm:gaussian-expected-shortfall` Expected shortfall of a Gaussian loss | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Agaussian-expected-shortfall%22%20in%3Abody) |
 | `thm:glosten-milgrom-quote` Glosten–Milgrom bid and ask quotes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aglosten-milgrom-quote%22%20in%3Abody) |
@@ -2098,6 +2140,7 @@ graph TD
 | `thm:kyle-equilibrium-unique` Uniqueness of the Kyle equilibrium | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akyle-equilibrium-unique%22%20in%3Abody) |
 | `thm:kyle-permanent-impact-no-manipulation` Kyle's equilibrium slope, as a constant propagator, admits no price manipulation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akyle-permanent-impact-no-manipulation%22%20in%3Abody) |
 | `thm:large-portfolio-limit` Vasicek's large-portfolio limit | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alarge-portfolio-limit%22%20in%3Abody) |
+| `thm:market-grid-superhedging` Superhedging duality on a one-period market grid | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarket-grid-superhedging%22%20in%3Abody) |
 | `thm:merton-calibration` Unique Merton calibration from equity value and volatility | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amerton-calibration%22%20in%3Abody) |
 | `thm:merton-credit-spread` Merton's credit spread | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amerton-credit-spread%22%20in%3Abody) |
 | `thm:smile-no-arbitrage` Roper's converse: every normalised call price function is a market's | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asmile-no-arbitrage%22%20in%3Abody) |
