@@ -1058,11 +1058,11 @@ a `Market` with unit numéraire.
   market's call price at `A` over `A`; it composes with the `thm:market-carr-madan`
   decomposition.
 * `IsNormalizedCallPrice.putRatio_tendsto`: with right derivative `d₀` at `0`,
-  `(C K + K − 1)/K → 1 + d₀` as `K → 0⁺`; when `C` prices a terminal law, the limit is read as the mass the law holds at strike zero (not proved).
+  `(C K + K − 1)/K → 1 + d₀` as `K → 0⁺`; for a terminal call law, identifying this limit with the atom at zero is a separate step.
 * `IsNormalizedCallPrice.putRatioSq_tendsto`: for `C` differentiable on `(0, b)` with derivative
   `D`, `(C K + K − 1)/K² → c/2` as `K → 0⁺` when `(D t + 1)/t → c` (White eq. 16), by
-  l'Hôpital; when `C` prices a terminal law with no atom at zero, the limit is read as half
-  the law's density at strike zero (not proved).
+  l'Hôpital. The density interpretation at zero also requires the right-hand density
+  limit for the terminal law.
 * `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: when `1 + d₀ > 0` and `A > 0`, the strip
   integral over `(a, A]` tends to infinity as `a → 0⁺`.
 
@@ -3067,7 +3067,7 @@ Four entries added, all `full`: `mf-call-strike-differentiable-iff-no-atom`,
 - The jump-diffusion call. For `S, K > 0` and a finite forward, the call price function is
   differentiable at `K` iff the log-return law has no atom at `log(K/S)`
   (`differentiableAt_jumpDiffusionCallPrice_strike_iff`; the call price is `e^{−rτ}` times the
-  undiscounted call price of `Seʸ`, `jumpDiffusionCallPrice_eq_mul_integral`). Without a Gaussian part the law has an
+  undiscounted call price of `Seʸ`, `jumpDiffusionCallPrice_eq_mul_callTransform`). Without a Gaussian part the law has an
   atom at `bτ` of mass at least `e^{−Λτ}`, the probability of no jump
   (`ofReal_exp_le_jumpDiffusionIncrementLaw_singleton`: given the jumps the law is a point mass,
   Mathlib's `gaussianReal_zero_var`). So with `σ = 0` the call price has a kink at the strike
