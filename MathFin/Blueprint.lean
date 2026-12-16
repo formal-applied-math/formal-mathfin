@@ -2424,7 +2424,8 @@ attribute [blueprint "thm:jump-diffusion-mixing"
   Gaussian driver and of the i.i.d. jump sizes, the discounted expected call payoff is the
   Black–Scholes price averaged over the jump part $-\kappa + \sum_{i<N} J_i$. Consequently the
   Merton call price dominates the Black–Scholes price at the diffusion volatility, for every
-  intensity, mean jump size $k > -1$ and jump volatility (`bsCallFormula_le_mertonCallFormula`). -/)]
+  intensity, mean jump size $k > -1$ and jump volatility (`bsCallFormula_le_mertonCallFormula`).
+  -/)]
   MathFin.JumpDiffusionHyp.call_eq_integral_bsCallFormula
 
 attribute [blueprint "thm:jump-diffusion-incompleteness"

@@ -2351,9 +2351,9 @@
     "mf-collateralized-exposure-brownian": {
       "benchmark_file": "credit.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.0,
-      "input_hash": "94650655a55edb66578746f5fc64d97d7f2ccca33ed882cb9f2890b22d6aeea1",
-      "verified_at_commit": "854164d"
+      "elapsed_s": 3.4,
+      "input_hash": "106a3a40c3da2a83253af2297bf772feec20c2633dc7f486deeaed80f16502dd",
+      "verified_at_commit": "ea590df6"
     },
     "mf-compensated-claims-martingale": {
       "benchmark_file": "actuarial.json",
@@ -3247,9 +3247,9 @@
     "mf-cva-gaussian-exposure": {
       "benchmark_file": "credit.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.4,
-      "input_hash": "df4a7d240967361f662072a221f7aa5469eb18d8fcac86783f28b3ca02a1e6bc",
-      "verified_at_commit": "854164d"
+      "elapsed_s": 8.9,
+      "input_hash": "f3a899cb61601aa1436f2c1591e3143eab7ee62988838977b4f3979428327047",
+      "verified_at_commit": "ea590df6"
     },
     "mf-cvar-rockafellar-uryasev": {
       "benchmark_file": "risk_measures.json",
@@ -3478,9 +3478,9 @@
     "mf-dva-cva-mirror": {
       "benchmark_file": "credit.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.0,
-      "input_hash": "7bcefe459fa2c3f85e179fd754395543730ec837e23322c74044bbfb0d934ebc",
-      "verified_at_commit": "854164d"
+      "elapsed_s": 3.9,
+      "input_hash": "2492e3c66129786b040f40675da89a62e7b44535fbd1ef45f17fc4e40442db41",
+      "verified_at_commit": "ea590df6"
     },
     "mf-entropic-risk-certainty-equivalent": {
       "benchmark_file": "risk_measures.json",
@@ -3541,16 +3541,16 @@
     "mf-expected-exposure-gaussian-law": {
       "benchmark_file": "credit.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "00213429765a6f408de8e8d04a0bac637267e93dfbfb86f353eaeeb415eb3062",
-      "verified_at_commit": "854164d"
+      "elapsed_s": 3.6,
+      "input_hash": "cf09b8e03d0616297f7aa9520e3f23c5aaa32a589fa548f9f99c5f6e7059295d",
+      "verified_at_commit": "ea590df6"
     },
     "mf-expected-negative-exposure-gaussian": {
       "benchmark_file": "credit.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.2,
-      "input_hash": "4894d5a0b4bfe60dc936d3f0cb4b1c099eeeb61f1c5b29688b84b4145c932ea2",
-      "verified_at_commit": "854164d"
+      "elapsed_s": 2.8,
+      "input_hash": "a65b3ef7dabbf1f637ddad1923722940bb83d15c6ab20b0885cae1922323f869",
+      "verified_at_commit": "ea590df6"
     },
     "mf-expected-shortfall-representing-set": {
       "benchmark_file": "risk_measures.json",
@@ -5627,9 +5627,9 @@
     "mf-netting-exposure-subadditivity": {
       "benchmark_file": "credit.json",
       "date": "2026-12-16",
-      "elapsed_s": 1.8,
-      "input_hash": "c20486a40c98410c2748c91049520841ec6de20848cbefa7d6ac8cd5073807c1",
-      "verified_at_commit": "854164d"
+      "elapsed_s": 3.3,
+      "input_hash": "06905f450a2ed98348de82022ce7ae6ffad899dbbd11ddfe126e52c2a09684bb",
+      "verified_at_commit": "ea590df6"
     },
     "mf-newton-raphson-fixed-at-root": {
       "benchmark_file": "black_scholes.json",
@@ -5837,9 +5837,9 @@
     "mf-potential-future-exposure-gaussian": {
       "benchmark_file": "credit.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.0,
-      "input_hash": "b54da271fb84d9af4ed49bc3ec121c0b998e763171d99fbc2cd13e6c45c8eca7",
-      "verified_at_commit": "854164d"
+      "elapsed_s": 3.3,
+      "input_hash": "eb6b757f356bcbad9fdc1dd99e43bb45a56d8944090193d94de055bb3a0cae8d",
+      "verified_at_commit": "ea590df6"
     },
     "mf-power-forward-price": {
       "benchmark_file": "black_scholes.json",
