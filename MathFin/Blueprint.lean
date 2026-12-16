@@ -149,8 +149,13 @@ import MathFin.Models.Bachelier.Bachelier
 import MathFin.Models.Binomial.American
 import MathFin.Models.Binomial.TrinomialMomentMatching
 import MathFin.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
+import MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
 import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
+import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
+import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.DividendSolution
+import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
 import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
+import MathFin.Models.BlackScholes.American.PremiumStrict
 import MathFin.Models.BlackScholes.American.AmericanMarketPrice
 import MathFin.Models.Bachelier.BachelierMarket
 import MathFin.Models.BlackScholes.BlackScholesAsian
@@ -213,6 +218,17 @@ import MathFin.Pricing.Duality.ConvexDuality
 import MathFin.Pricing.FTAP.FTAPComplete
 import MathFin.Pricing.FTAP.FTAPDiscrete
 import MathFin.Pricing.FTAP.MarketFTAP
+import MathFin.Pricing.DCF.CostOfCapital
+import MathFin.Pricing.DCF.MarketValue
+import MathFin.Pricing.DCF.GordonGrowth
+import MathFin.Probability.Discrete.FiniteProductPaths
+import MathFin.Pricing.DCF.ConstantCostCounterexample
+import MathFin.Models.Binomial.DCFTrinomialExample
+import MathFin.Pricing.DCF.ValuationEquivalence
+import MathFin.Pricing.DCF.DiscountedGains
+import MathFin.Pricing.DCF.ContinuationValue
+import MathFin.Pricing.DCF.DeflatedTransversality
+import MathFin.Pricing.DCF.AdjustmentFormulas
 import MathFin.Pricing.ForwardMeasure
 import MathFin.Pricing.Market
 import MathFin.Pricing.MonteCarlo
@@ -1303,6 +1319,141 @@ attribute [blueprint "thm:dmw-multi-asset"
   (`exists_isOnePeriodDensity`), and the weights paste backward. -/)]
   MathFin.noArbitrage_iff_exists_isEMM
 
+attribute [blueprint "def:cost-of-capital"
+  (title := "Conditional cost of capital")
+  (statement := /-- At date $t$, conditional cost of capital is expected next-period payment and ex-payment
+  value under the subjective probability measure, divided by the current ex-payment value,
+  minus one. The interpretation assumes integrable payoffs and a nonzero current value. -/)]
+  MathFin.DCF.costOfCapital
+
+attribute [blueprint "thm:dcf-gains-emm"
+  (title := "Discounted gains and the one-period pricing equation")
+  (uses := ["def:emm"])
+  (statement := /-- Given an equivalent probability measure, deterministic positive gross rates, and adapted
+  integrable payments and values, discounted cum-dividend gains form a martingale through
+  the horizon exactly when the one-period risk-neutral pricing recursion holds at all
+  earlier dates. The gains include every discounted payment through date $t$. -/)]
+  MathFin.DCF.isEMM_discountedGains_iff
+
+attribute [blueprint "thm:dcf-valuation"
+  (title := "Finite-horizon discounted cash-flow valuation")
+  (uses := ["def:cost-of-capital", "thm:dcf-finite-continuation"])
+  (statement := /-- Under the subjective probability measure, deterministic nonzero gross costs of capital,
+  the integrability and adaptedness assumptions, and a zero terminal ex-payment value,
+  the date-$t$ value is the sum of discounted conditional expected payments. The risk-neutral
+  formula uses the same iteration with the risk-free rates and its own pricing recursion. -/)]
+  MathFin.DCF.valuation_under_subjective_measure
+
+attribute [blueprint "thm:gordon-growth-transversality"
+  (title := "Gordon–Shapiro valuation and transversality")
+  (uses := ["thm:dcf-finite-continuation"])
+  (statement := /-- Under the subjective pricing recursion with constant cost of capital $b$ and constant
+  conditional expected cash-flow growth $a$, where $a < b$, $1+a$ is nonnegative and
+  $1+b$ is positive, the value equals $CF_t(1+a)/(b-a)$ exactly when the conditional
+  expected continuation discounted by $(1+b)^n$ tends to zero almost surely. -/)]
+  MathFin.DCF.gordon_growth_iff_transversality
+
+attribute [blueprint "thm:valuation-equivalence"
+  (title := "Termwise equivalence of subjective and risk-neutral valuation")
+  (uses := ["thm:gordon-growth-transversality"])
+  (statement := /-- For equivalent measures and the two one-period pricing equations, subjective
+  constant-growth assumptions and conditional transversality imply equality of the
+  discounted conditional expected payment under the two measures at each future date.
+  The stated integrability and rate assumptions apply to the comparison. -/)]
+  MathFin.DCF.valuation_equivalence_perpetual
+
+attribute [blueprint "thm:product-path-conditioning"
+  (title := "Conditional expectation on an independent product path")
+  (statement := /-- For independent finite-state coordinates with possibly varying laws, the conditional expectation
+  of a payoff known at the next date is the average over the next coordinate with its date-specific
+  masses. Specializing to a constant law gives the i.i.d. conditional expectation formula. -/)]
+  MathFin.condExp_infinitePi_varying_flipFiltration_succ
+
+attribute [blueprint "def:risk-neutral-transversality"
+  (title := "Risk-neutral conditional transversality")
+  (statement := /-- Under a fixed probability measure, the conditional expectation of the future deflated value
+  tends to zero almost surely at each fixed valuation date. -/)]
+  MathFin.RiskNeutralTransversality
+
+attribute [blueprint "thm:dcf-constant-cost-counterexample"
+  (title := "Risk-neutral transversality in the constant-cost example")
+  (uses := ["def:risk-neutral-transversality", "thm:product-path-conditioning"])
+  (statement := /-- The firm process in the constant-cost example satisfies risk-neutral conditional transversality
+  under the constructed pricing law and the unit account. The companion subjective continuation
+  limit fails even though the two constructed product laws are equivalent. -/)]
+  MathFin.DCF.ConstantCostCounterexample.riskNeutral_transversal
+
+attribute [blueprint "thm:dcf-trinomial-factors"
+  (title := "Recombining trinomial cash-flow factors")
+  (statement := /-- For each middle factor strictly between zero and one, the explicit upper and lower factors
+  are positive and ordered around the middle factor. Their sum with the middle factor is
+  three, and their product is the square of the middle factor. -/)]
+  MathFin.DCF.TrinomialExample.solution_exists
+
+attribute [blueprint "thm:dcf-recombining-cash-flow"
+  (title := "Martingale cash flows on a recombining trinomial tree")
+  (uses := ["thm:product-path-conditioning", "thm:dcf-trinomial-factors"])
+  (statement := /-- For each middle factor strictly between zero and one, the explicit positive factors in the
+  trinomial example give a recombining tree and its cash-flow process is a martingale under
+  the uniform product law. The martingale proof uses the shared one-step averaging lemma. -/)]
+  MathFin.DCF.TrinomialExample.recombining_cashFlow_martingale
+
+attribute [blueprint "thm:dcf-ftap"
+  (title := "Finite-horizon FTAP for discounted cash flow")
+  (uses := ["thm:dmw-multi-asset", "thm:dcf-gains-emm"])
+  (statement := /-- For an asset with bounded adapted payments and ex-payment values and deterministic positive
+  gross rates, no arbitrage for the discounted cum-dividend gains through the given horizon is
+  equivalent to the existence of an equivalent probability measure satisfying the one-period
+  risk-neutral pricing recursion. This applies Dalang–Morton–Willinger to the discounted gains. -/)]
+  MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral
+
+attribute [blueprint "thm:dcf-finite-continuation"
+  (title := "Conditional DCF through a finite cutoff")
+  (statement := /-- The date-$t$ value from the one-period DCF recursion equals the discounted conditional cash
+  flows through the cutoff plus the discounted conditional ex-payment value at the cutoff.
+  The gross rates are deterministic and nonzero, and the inputs satisfy the stated adaptedness
+  and integrability conditions. -/)]
+  MathFin.DCF.valuationWithContinuation
+
+attribute [blueprint "thm:dcf-ftap-continuation"
+  (title := "Discounted cash-flow valuation under a gains martingale measure")
+  (uses := ["thm:dcf-gains-emm", "thm:dcf-finite-continuation"])
+  (statement := /-- For a given equivalent martingale measure of discounted cum-dividend gains, the value at a
+  date up to the horizon equals the discounted conditional cash flows through a cutoff plus the
+  discounted conditional ex-payment value at the cutoff. Payments and values are adapted and
+  integrable under that measure, and deterministic gross rates are positive. -/)]
+  MathFin.DCF.valuationWithContinuation_of_isEMM
+
+attribute [blueprint "thm:dcf-deflated-transversality"
+  (uses := ["def:risk-neutral-transversality", "thm:dcf-finite-continuation"])
+  (title := "Fixed-measure DCF uniqueness under transversality")
+  (statement := /-- For a given probability measure, cash-flow process and nonzero deflator, two adapted integrable
+  deflated values that satisfy the pricing recursion and have vanishing conditional expected
+  deflated continuation agree almost surely at every valuation date. -/)]
+  MathFin.riskNeutral_value_unique
+
+attribute [blueprint "thm:dcf-risk-free-debt-interest"
+  (title := "Interest on default-free refinanced debt")
+  (uses := ["thm:dcf-gains-emm"])
+  (statement := /-- Suppose the debt cash flow plus the new debt value equals the previous
+  debt balance plus interest known at the borrowing date. If the discounted debt gains
+  are a martingale under the given equivalent probability, interest equals the risk-free
+  rate times the previous debt balance almost surely. Payments and debt values are adapted
+  and integrable, and the deterministic gross risk-free rates are positive. -/)]
+  MathFin.DCF.debtInterest_eq_of_isEMM
+
+attribute [blueprint "thm:dcf-miles-ezzell"
+  (title := "The Miles–Ezzell WACC adjustment")
+  (uses := ["thm:dcf-finite-continuation", "def:cost-of-capital"])
+  (statement := /-- In the finite default-free model with equal pretax operating cash flows,
+  a constant income-tax rate and deductible interest, suppose both firm values satisfy
+  their pricing recursions under one equivalent probability and have zero terminal values.
+  Under deterministic market-value debt ratios, deterministic conditional growth of
+  unlevered after-tax cash flows and the stated nonvanishing conditions, the unlevered
+  cost of capital determines WACC by the Miles–Ezzell adjustment. The Lean declaration
+  gives the forward implication. -/)]
+  MathFin.DCF.milesEzzell_from_unlevered
+
 attribute [blueprint "def:state-price-pricing"
   (title := "Pricing by state prices")
   (statement := /-- The linear functional of Arrow–Debreu state prices $q$ on a finite set of
@@ -1625,8 +1776,31 @@ attribute [blueprint "thm:american-put-optimal-exercise"
   (`brownianUsualAmericanPut`): first contact is an optimal exercise rule. For $K, \sigma >
   0$, $r > 0$ and $0 \le q \le r$ the exercise boundary tends to the strike as time to expiry
   tends to $0$ (`tendsto_brownianUsualExerciseBoundary_expiry`). Normalised parameters only;
-  the early-exercise premium decomposition and the perpetual case are not proved. -/)]
+  the early-exercise premium decomposition is not proved, and the perpetual case is
+  `thm:perpetual-american`. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal
+
+attribute [blueprint "thm:perpetual-american"
+  (title := "Perpetual American option")
+  (uses := ["def:american-put-value", "def:canonical-american-price", "def:brownian-motion"])
+  (statement := /-- On Wiener space, for strike $K > 0$, interest rate $r > 0$, dividend yield
+  $0 \le q$ and volatility $\sigma > 0$, the perpetual American put value, the supremum over
+  all stopping times $\tau$, finite or not, of $E[e^{-r\tau}(K - S_\tau)^+]$
+  (`brownianPerpetualPut`), is $K - S$ for $0 < S \le S^*$ and $(K - S^*)(S/S^*)^{-m}$ for $S > S^*$.
+  Here $m$ is the positive root of $m^2 + (h + 1 - k)m - k = 0$ with $k = 2r/\sigma^2$,
+  $h = 2q/\sigma^2$, and the exercise boundary is the constant $S^* = Km/(1+m)$: above it the
+  value is strictly above the payoff (`payoff_lt_brownianPerpetualPut`), and the first time the
+  price is at or below $S^*$ is an optimal exercise time: a stopping time at which the expected
+  discounted payoff is the value (`brownianPerpetualPut_attained`). The value satisfies
+  smooth pasting, $V'(S^*) = -1$, and above $S^*$ it is smooth and solves the stationary
+  equation $\tfrac12\sigma^2S^2V'' + (r - q)SV' - rV = 0$. The value over stopping times is the
+  supremum over horizons of the finite-horizon value (dominated convergence at $\tau \wedge n$);
+  the upper bound is the stationary cap at every horizon, and the lower bound exercises at the
+  first time the price reaches $S^*$, through optional sampling of the Wald exponential
+  $e^{-rt}S_t^{-m}$. Without dividends the value is the limit, as $T \to \infty$, of the American
+  put prices of the Black–Scholes market at horizon $T$, each under a pricing measure of that
+  horizon (`tendsto_americanPrice_market_brownianPerpetualPut`). -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq
 
 attribute [blueprint "thm:american-put-boundary-convex"
   (title := "Convexity of the American put exercise boundary")
@@ -1640,6 +1814,27 @@ attribute [blueprint "thm:american-put-boundary-convex"
   derivative of the boundary is asserted. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn
 
+attribute [blueprint "thm:american-put-total-return-market"
+  (title := "The American dividend put in the total-return Black–Scholes market")
+  (statement := /-- In the usual Brownian filtration the completed Wiener measure prices the
+  market whose traded stock reinvests dividends and has risk-neutral drift $r$. At exercise
+  date $t$, the put pays $(K-e^{-qt}S^{\mathrm{total}}_t)^+$. Its American market price
+  under that measure is the usual-filtration stopping value `brownianUsualAmericanPut`. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualAmericanPut_market
+
+attribute [blueprint "thm:american-put-boundary-hypertranscendental"
+  (title := "Hypertranscendence of the American put exercise boundary")
+  (statement := /-- For strike $K > 0$, interest rate $r > 0$, volatility $\sigma > 0$ and
+  dividend yield $q \ge 0$, the exercise boundary $B$ of the American put on Wiener space
+  (`brownianUsualExerciseBoundary`, time $\tau$ measured to expiry) lies in $(0, K)$ on
+  $(0,\infty)$, and $B$ and $\log(B/K)$ are real analytic there. For $f$ either of them and any
+  nonzero complex polynomial $P$, the function $\tau \mapsto P(\tau, f(\tau), f'(\tau), \dots,
+  f^{(n)}(\tau))$ has finitely many zeros on each compact subset of $(0,\infty)$, so neither
+  satisfies an algebraic differential equation over $\mathbb C(\tau)$ on an open interval. For
+  $q = 0$, $2r = \sigma^2$ this is the boundary assertion of Yan's Conjecture 8.2; Robert
+  Martin's proof, not yet refereed. -/)]
+  MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualExerciseBoundary_hypertranscendental
+
 attribute [blueprint "thm:american-put-dominates-european"
   (title := "The American put value dominates the Black–Scholes European price")
   (statement := /-- For $\sigma \ne 0$ and $T \le H$, at the Girsanov pricing measure $Q$ of
@@ -1647,8 +1842,20 @@ attribute [blueprint "thm:american-put-dominates-european"
   the American put value (no dividends) of $B^\theta$ over the natural filtration of $W$, the
   supremum of expected discounted payoffs over stopping rules bounded by $T$. The deterministic
   rule $T$ is admissible and the physical asset is $Q$-almost surely the risk-neutral asset of
-  $B^\theta$. Not proved: strictness, or the superhedging characterization. -/)]
+  $B^\theta$. The deep-in-the-money strict inequality is \texttt{thm:american-put-premium-strict}.
+  The superhedging characterization remains open. -/)]
   MathFin.Contracts.BlackScholes.price_europeanPut_le_americanPutValue
+
+attribute [blueprint "thm:american-put-premium-strict"
+  (title := "Strict American put premium in the deep-in-the-money strip")
+  (uses := ["def:pricing-functional", "def:american-put-value"])
+  (statement := /-- For positive $K,r,\sigma,S_0,T$ and $T \le H$ with $S_0 < K(1-e^{-rT})$,
+  the Black–Scholes European put price under the Girsanov measure is strictly below
+  the non-dividend American put stopping value under that measure. The driver is
+  pre-Brownian with measurable sections and its shifted version is jointly measurable.
+  The European price is at most the discounted strike, which is strictly below the
+  intrinsic value and therefore below the American put value. -/)]
+  MathFin.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money
 
 attribute [blueprint "thm:bs-american-market"
   (title := "The Black–Scholes market's American put is the canonical American put")
@@ -1712,9 +1919,9 @@ attribute [blueprint "thm:american-put-classical-verification"
   constructed Brownian model over its raw natural filtration at horizon $T$ is $K\,p(\log(S/K),
   \sigma^2T/2)$ (`brownian_price_identification`). The discounted candidate is a supermartingale
   because the price waits, and a martingale up to first contact; the same file identifies the
-  boundary with $K e^{b(\sigma^2\tau/2)}$ and derives the curvature of the boundary. Existence of
-  such a solution is not proved here (the frontier node
-  `thm:american-put-smooth-boundary`); the statement is conditional on it. -/)]
+  boundary with $K e^{b(\sigma^2\tau/2)}$ and derives the curvature of the boundary. The theorem
+  takes a classical solution as input. The canonical solution in the regime
+  $0 \le q \le r$ is `thm:american-put-smooth-boundary`. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.brownian_price_identification
 
 attribute [blueprint "def:canonical-american-price"
@@ -1821,9 +2028,7 @@ attribute [blueprint "thm:american-put-free-boundary-solution"
   (`canonicalPrice_continuousBoundaryPutSolution`), namely the payoff envelope, $C^\infty$
   regularity and the pricing equation in the continuation region, the payoff on the exercise side,
   right smooth fit with its gradient trace, a continuous boundary, and decay in the spot. The
-  boundary is continuous, not claimed smooth: the contract with a smooth boundary
-  (`DividendPutSolution`) is not delivered (the frontier node
-  `thm:american-put-smooth-boundary`). -/)]
+  smooth-boundary contract is proved in `thm:american-put-smooth-boundary`. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_continuousBoundaryPutSolution
 
 attribute [blueprint "def:american-put-free-boundary-problem"
@@ -1845,9 +2050,18 @@ attribute [blueprint "def:american-put-smooth-solution"
   (statement := /-- A `ContinuousBoundaryPutSolution` $(p, b)$ whose boundary is $C^\infty$ on
   $(0,\infty)$ (`DividendPutSolution`). It is the hypothesis of the classical-solution statements:
   verification, obstacle comparison, near-expiry behaviour, time monotonicity, and the curvature
-  and speed of the boundary. That the canonical price with its boundary is one is the frontier
-  node `thm:american-put-smooth-boundary`. -/)]
+  and speed of the boundary. The canonical price and its boundary satisfy this contract in
+  `thm:american-put-smooth-boundary`. -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution
+
+attribute [blueprint "thm:american-put-smooth-boundary"
+  (title := "Smoothness of the American put exercise boundary")
+  (statement := /-- For normalized rates $k > 0$ and $0 \le h \le k$, the canonical price and its
+  logarithmic exercise boundary satisfy `DividendPutSolution`. The stopping value already
+  satisfies the continuous-boundary contract. The analyticity of the canonical logarithmic
+  boundary on $(0,\infty)$ supplies its positive-time $C^\infty$ regularity. At $h=0$ this gives
+  the canonical witness for `NormalizedExistenceClaim` (`normalizedExistence`). -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_dividendPutSolution
 
 attribute [blueprint "thm:american-put-obstacle-comparison"
   (title := "Comparison with subsolutions for a classical solution, across the obstacle")
@@ -1878,7 +2092,7 @@ attribute [blueprint "thm:american-put-time-monotonicity"
   \mapsto p(x, t)$ is nondecreasing on $[0,\infty)$ (`DividendPutSolution.price_monotoneOn`). The
   price is compared with its delay minus a small quadratic localisation supersolution by the local
   obstacle comparison; time monotonicity is not assumed in the contract. The classical solution is
-  a hypothesis; that the stopping value is one is the frontier node
+  a hypothesis. The canonical stopping value and its boundary give an instance in
   `thm:american-put-smooth-boundary`. -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.price_monotoneOn
 
@@ -1898,9 +2112,9 @@ attribute [blueprint "thm:american-put-classical-boundary-convexity"
   $b''(t) \ge 0$ for every $t > 0$ (`dividend_log_curvature`). The proof compares the price with
   explicit straight-line profile solutions of the pricing equation and uses a three-point maximum
   principle for the sign pattern of the difference. Weak curvature only; the strict stock
-  curvature is `thm:american-put-stock-boundary-curvature`. The classical solution, whose
-  existence is not proved here (`thm:american-put-smooth-boundary`), is a hypothesis; the
-  unconditional chord convexity of the stopping boundary is `thm:american-put-boundary-convex`. -/)]
+  curvature is `thm:american-put-stock-boundary-curvature`. The classical solution is a hypothesis,
+  with the canonical instance given in `thm:american-put-smooth-boundary`. The stopping boundary's
+  chord convexity is `thm:american-put-boundary-convex`. -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.Comparison.dividend_log_curvature
 
 attribute [blueprint "thm:american-put-boundary-speed"

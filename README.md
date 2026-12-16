@@ -12,9 +12,9 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1126 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1081 are proved in
-full, 19 restate a lemma from Mathlib or BrownianMotion, and 26 are
+The [corpus](docs/glossary.md#corpus) records 1149 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1100 are proved in
+full, 19 restate a lemma from Mathlib or BrownianMotion, and 30 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and
@@ -79,7 +79,7 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Twenty-six of the results prove less than the theorem they are named after.
+- **Reduced cores.** Thirty of the results prove less than the theorem they are named after.
   One assumes a structure whose fields include the textbook conclusion, six rest on a named
   hypothesis that is not proved, and eighteen prove a special case or part of the theorem. The
   kinds overlap and are not exhaustive (several entries are narrow re-exports of one identity
@@ -149,9 +149,16 @@ from its tag; [`docs/README.md`](docs/README.md) indexes the rest of the documen
 
 ## Contributors
 
-Raphael Coelho maintains the library, with contributions from:
+Raphael Coelho maintains the library. The contributor list records work on the project.
+Lean module headers and commit history identify formalization authors, and the
+[bibliography](docs/references.bib) credits the mathematical sources.
 
-- [Huishu Xue](https://github.com/IvyXRobotics): general European Monte Carlo pricing and measurable terminal claims.
+- [Andreas Löffler](https://github.com/andreasloe): stochastic discounted cash flow,
+  including risk-neutral valuation and transversality.
+- [Huishu Xue](https://github.com/IvyXRobotics): general European Monte Carlo pricing,
+  measurable terminal claims, CDS grid bounds and convergence, population Longstaff–Schwartz
+  convergence, Merton calibration and equity dynamics, the compensated Bates characteristic
+  function, and the Ho–Lee affine bond pricing formula at arbitrary observation dates.
 - [Granville Gu](https://github.com/GgMacroFinance-dotcom): the Heston characteristic function and its stochastic integration foundations.
 - [Godstime Aburu](https://github.com/BboyGT): the issue-label taxonomy.
 - [Adam Benenson](https://github.com/abenenson): the CRR cash-or-nothing call price limit and the European call error bound.
@@ -162,8 +169,8 @@ Raphael Coelho maintains the library, with contributions from:
   conjecture in the form of Gulisashvili's formula (55) (Gulisashvili's Theorem 4.2, the criterion
   by sharp rises of the scale and a counterexample), and the market of a value revealed at a random time
   ([preprint](https://doi.org/10.5281/zenodo.24967704)).
-- [Robert Martin](https://github.com/robertmartin8): log-convexity of the American put exercise
-  boundary, and the SVI polynomial-sign certificate, ported from his
+- [Robert Martin](https://github.com/robertmartin8): log-convexity and hypertranscendence of
+  the American put exercise boundary, and the SVI polynomial-sign certificate, ported from his
   [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity) and
   [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI).
 - [Anoop R. Menon](https://github.com/anoopmenon9): Doob's Lᵖ maximal inequality for
@@ -172,11 +179,8 @@ Raphael Coelho maintains the library, with contributions from:
 - [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
   performance metrics.
 - [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
-- [WorldianAI](https://github.com/WorldianAI): the Ho–Lee bond price, the security policy and the
+- [WorldianAI](https://github.com/WorldianAI): the time-zero Ho–Lee bond price, the security policy and the
   pin-bump policy.
-- [Huishu Xue](https://github.com/IvyXRobotics): CDS grid bounds and convergence, population
-  Longstaff–Schwartz convergence, Merton calibration and equity dynamics, and the compensated
-  Bates characteristic function.
 - [Yang Ye](https://github.com/leafyoung), much of whose work mirrors QuantLib's pricing engines
   in Lean and proves the limits and special cases the code handles by hand: the integrated
   Itô–drift identity, Hull–White calibration, a Monte Carlo pricer, Cox credit, CMS rates and
@@ -190,17 +194,17 @@ Raphael Coelho maintains the library, with contributions from:
   year-on-year forward, the average-strike Asian conditioning bound, the Heston transform at
   maturity and the Broadie–Glasserman–Kou barrier shift for discrete monitoring; the forward-start
   call, the strict American put premium, contango and basis convergence, the Balancer
-  constant-mean pool, the numéraire density as a Radon–Nikodym derivative and the Ho–Lee limit of
-  Vasicek.
+  constant-mean pool, the numéraire density as a Radon–Nikodym derivative, the Ho–Lee limit of
+  Vasicek, Monte Carlo variance reduction, credit recovery conventions, swap cash-flow formulas,
+  and GARCH and EWMA.
 - [Adam Kiezun](https://github.com/akiezun): whole-life insurance on the survival function, the
   life table, two-life annuities, Thiele's reserve equation, Bühlmann credibility, sampled stopping
   rules, CDS recovery timing, the stop-loss recursion, discrete Almgren–Chriss liquidation, and
   the chain ladder with its exact rational evaluation.
 - [axknxla](https://github.com/axknxla): hitting times of closed sets by continuous paths, the
-  Black–Cox default time as a stopping time with its law, and the strong Markov property of
-  Brownian motion with a first application to its first-passage times.
-
-Each module's header names its authors.
+  Black–Cox default time as a stopping time with its law, the strong Markov property of Brownian
+  motion with a first application to its first-passage times, complete mixability of the uniform
+  laws on a parallelotope and on a triangle, and the closed form for the perpetual American put.
 
 ## Citation and acknowledgements
 

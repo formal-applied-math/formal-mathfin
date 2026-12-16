@@ -30,7 +30,9 @@ exercise-boundary results (`bsPDiv_le_brownianAmericanPut`,
 `bsPDiv_le_brownianUsualAmericanPut`).
 
 Not proved here: that the inequality is strict (a positive early-exercise premium), or any
-optimal-stopping characterization of the value.
+optimal-stopping characterization of the value. The strict version, at spots strictly below
+the exercise threshold, is `PremiumStrict.lean`'s
+`bsP_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold`.
 
 ## Main results
 

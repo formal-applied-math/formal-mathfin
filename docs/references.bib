@@ -34,7 +34,8 @@
 @book{McNeilFreyEmbrechts,
   author    = {McNeil, Alexander J. and Frey, R{\"u}diger and Embrechts, Paul},
   title     = {Quantitative Risk Management: Concepts, Techniques and Tools},
-  publisher = {Princeton University Press}
+  publisher = {Princeton University Press},
+  year      = {2015}
 }
 
 @book{DicksonHardyWaters2013,
@@ -50,6 +51,14 @@
   title         = {Pricing {American} options under negative rates},
   year          = {2021},
   eprint        = {2109.15157},
+  archiveprefix = {arXiv}
+}
+
+@misc{Healy2021CashDividends,
+  author        = {Healy, Jherek},
+  title         = {The {P}ricing of {V}anilla {O}ptions with {C}ash {D}ividends as a {C}lassic {V}anilla {B}asket {O}ption {P}roblem},
+  year          = {2021},
+  eprint        = {2106.12971},
   archiveprefix = {arXiv}
 }
 
@@ -71,6 +80,33 @@
   number  = {2},
   pages   = {301--320},
   year    = {1987}
+}
+
+@article{Bollerslev1986,
+  author  = {Bollerslev, Tim},
+  title   = {Generalized autoregressive conditional heteroskedasticity},
+  journal = {Journal of Econometrics},
+  volume  = {31},
+  number  = {3},
+  pages   = {307--327},
+  year    = {1986},
+  doi     = {10.1016/0304-4076(86)90063-1}
+}
+
+@misc{ArchSheppard,
+  author       = {Sheppard, Kevin and contributors},
+  title        = {{arch}: the {EWMAVariance} and {GARCH} volatility-process documentation},
+  howpublished = {\url{https://arch.readthedocs.io/en/latest/univariate/generated/arch.univariate.EWMAVariance.html}},
+  year         = {2026},
+  note         = {Prints the {RiskMetrics} {EWMA} recursion
+                  $\sigma_t^2 = \lambda \sigma_{t-1}^2 + (1-\lambda) \epsilon_{t-1}^2$
+                  (default $\lambda$ 0.94); the {GARCH} class page of the same documentation
+                  prints the power form
+                  $\sigma_t^\lambda = \omega + \sum_i \alpha_i |\epsilon_{t-i}|^\lambda
+                  + \sum_j \gamma_j |\epsilon_{t-j}|^\lambda I[\epsilon_{t-j} < 0]
+                  + \sum_k \beta_k \sigma_{t-k}^\lambda$, whose symmetric case
+                  ($o = 0$, no $\gamma$ sum) is the form this module's recursion carries.
+                  Accessed 2026-12-11.}
 }
 
 @techreport{Li2009,
@@ -422,6 +458,13 @@
   year   = {2026}
 }
 
+@misc{Berd2009,
+  author       = {Berd, A. M.},
+  title        = {A Guide to Modeling Credit Term Structures},
+  howpublished = {arXiv e-print arXiv:0912.4623},
+  year         = {2009}
+}
+
 @article{Black1976,
   author  = {Black, F.},
   title   = {The pricing of commodity contracts},
@@ -583,6 +626,17 @@
   year   = {2001}
 }
 
+@article{CarrJarrowMyneni1992,
+  author  = {Carr, Peter and Jarrow, Robert and Myneni, Ravi},
+  title   = {Alternative characterizations of {A}merican put options},
+  journal = {Mathematical Finance},
+  volume  = {2},
+  number  = {2},
+  pages   = {87--106},
+  year    = {1992},
+  doi     = {10.1111/j.1467-9965.1992.tb00040.x}
+}
+
 @article{CarrWu2009,
   author  = {Carr and Wu},
   title   = {Variance risk premiums},
@@ -713,9 +767,16 @@
   year    = {1996}
 }
 
-@misc{DuffieSingleton1999,
-  author = {Duffie and Singleton},
-  year   = {1999}
+@article{DuffieSingleton1999,
+  author  = {Duffie, D. and Singleton, K. J.},
+  title   = {Modeling Term Structures of Defaultable Bonds},
+  journal = {Review of Financial Studies},
+  volume  = {12},
+  number  = {4},
+  pages   = {687--720},
+  year    = {1999},
+  doi     = {10.1093/rfs/12.4.687},
+  url     = {https://web.stanford.edu/~duffie/jstorlinks/ds2.pdf}
 }
 
 @misc{DuffieSingleton2003,
@@ -827,6 +888,14 @@
   volume  = {46},
   pages   = {99--191},
   year    = {1994}
+}
+
+@book{OwenMC,
+  author    = {Owen, Art B.},
+  title     = {Monte Carlo theory, methods and examples},
+  publisher = {https://artowen.su.domains/mc/},
+  year      = {2013},
+  note      = {ch. 8 revised 2018}
 }
 
 @misc{BurgosGiles2010,
@@ -1063,8 +1132,15 @@
   year    = {1989}
 }
 
-@misc{JarrowTurnbull,
-  author = {Jarrow and Turnbull}
+@article{JarrowTurnbull,
+  author  = {Jarrow, R. A. and Turnbull, S. M.},
+  title   = {Pricing Derivatives on Financial Securities Subject to Credit Risk},
+  journal = {Journal of Finance},
+  volume  = {50},
+  number  = {1},
+  pages   = {53--85},
+  year    = {1995},
+  doi     = {10.1111/j.1540-6261.1995.tb05167.x}
 }
 
 @article{JarrowYildirim2003,
@@ -1187,7 +1263,17 @@
 }
 
 @misc{LevyStochCalc,
-  title = {cgarryZA/LevyStochCalc}
+  author = {Garry, Christian},
+  title  = {{LevyStochCalc}},
+  year   = {2026},
+  url    = {https://github.com/cgarryZA/LevyStochCalc}
+}
+
+@misc{LevyStochCalcCompensatedIsometry,
+  author = {Garry, Christian},
+  title  = {Compensated {Poisson} Itô--Lévy isometry in {LevyStochCalc} v0.1.1},
+  year   = {2026},
+  url    = {https://github.com/cgarryZA/LevyStochCalc/blob/v0.1.1/LevyStochCalc/Poisson/Compensated.lean#L207-L238}
 }
 
 @misc{Long1990,
@@ -1258,6 +1344,33 @@
   title        = {Log-convexity of the exercise boundary of an {American} put option},
   howpublished = {Source development},
   url          = {https://github.com/robertmartin8/AmericanPutConvexity/tree/9b2b208520341a63b64eef43c1ecb3c5708a8e63}
+}
+
+@article{Hedenmalm2006,
+  author  = {Hedenmalm, Håkan},
+  title   = {On the asymptotic free boundary for the {American} put option problem},
+  journal = {Journal of Mathematical Analysis and Applications},
+  volume  = {314},
+  number  = {1},
+  pages   = {345--362},
+  year    = {2006},
+  doi     = {10.1016/j.jmaa.2005.03.082}
+}
+
+@misc{MartinAmericanPutHypertranscendence,
+  author       = {Martin, Robert},
+  title        = {Hypertranscendence of the {American} put exercise boundary},
+  howpublished = {Preliminary research note with Lean formalization, December 12, 2026},
+  year         = {2026},
+  url          = {https://github.com/robertmartin8/AmericanPutConvexity/blob/5dabcb0a3c4988d05079d1fe40fc4634218ac69e/docs/hypertranscendence.md}
+}
+
+@misc{YanInverseFirstPassage,
+  author       = {Yan, Charlie},
+  title        = {The {American} put boundary as a fixed point of inverse first passage:
+                  Exact laws, coefficient arithmetic, and the case against a closed form},
+  howpublished = {SSRN preprint 7435319},
+  url          = {https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7435319}
 }
 
 @misc{MartinButterflyFreeSVI,
@@ -2202,4 +2315,87 @@
   pages = {113--147},
   year = {2001},
   doi = {10.1093/rfs/14.1.113}
+}
+
+@book{KruschwitzLoeffler2027,
+  author = {Kruschwitz, Lutz and Löffler, Andreas},
+  title = {Stochastic Discounted Cash Flow: Firm Valuation in a Discrete-Time Asset Pricing Framework},
+  edition = {2},
+  year = {2027},
+  publisher = {Springer Cham},
+  series = {Springer Texts in Business and Economics},
+  isbn = {978-3-032-39164-3},
+  url = {https://link.springer.com/book/9783032391643}
+}
+
+@misc{KruschwitzLoefflerDCFDraft2026,
+  author = {Kruschwitz, Lutz and Löffler, Andreas},
+  title = {Stochastic Discounted Cash Flow: Firm Valuation in a Discrete-Time Asset Pricing Framework},
+  year = {2026},
+  note = {Second-edition author draft, 11 June 2026},
+  url = {https://wacc.info/pdfs/S-DCF.pdf}
+}
+
+@article{GordonShapiro1956,
+  author = {Gordon, Myron J. and Shapiro, Eli},
+  title = {Capital Equipment Analysis: The Required Rate of Profit},
+  journal = {Management Science},
+  volume = {3},
+  number = {1},
+  pages = {102--110},
+  year = {1956},
+  doi = {10.1287/mnsc.3.1.102}
+}
+
+@article{DalangMortonWillinger1990,
+  author = {Dalang, Robert C. and Morton, Andrew and Willinger, Walter},
+  title = {Equivalent martingale measures and no-arbitrage in stochastic securities market models},
+  journal = {Stochastics and Stochastic Reports},
+  volume = {29},
+  number = {2},
+  pages = {185--201},
+  year = {1990},
+  doi = {10.1080/17442509008833613}
+}
+
+@article{MilesEzzell1980,
+  author = {Miles, James A. and Ezzell, John R.},
+  title = {The Weighted Average Cost of Capital, Perfect Capital Markets, and Project Life: A Clarification},
+  journal = {Journal of Financial and Quantitative Analysis},
+  volume = {15},
+  number = {3},
+  pages = {719--730},
+  year = {1980},
+  doi = {10.2307/2330405}
+}
+
+@techreport{Fernandez2004,
+  author = {Fernández, Pablo},
+  title = {The Value of Tax Shields and the Risk of the Net Increase of Debt},
+  institution = {IESE Business School},
+  number = {544},
+  year = {2004},
+  url = {https://www.iese.edu/media/research/pdfs/DI-0544-E.pdf}
+}
+
+@article{Fernandez2005,
+  author = {Fernández, Pablo},
+  title = {Reply to “Comment on the Value of Tax Shields Is Not Equal to the Present Value of Tax Shields”},
+  journal = {The Quarterly Review of Economics and Finance},
+  volume = {45},
+  number = {1},
+  pages = {188--192},
+  year = {2005},
+  url = {https://www.iese.edu/media/research/pdfs/DI-0579-E.pdf}
+}
+
+@article{Myers1974,
+  author = {Myers, Stewart C.},
+  title = {Interactions of Corporate Financing and Investment Decisions: Implications for Capital Budgeting},
+  journal = {The Journal of Finance},
+  volume = {29},
+  number = {1},
+  pages = {1--25},
+  year = {1974},
+  doi = {10.1111/j.1540-6261.1974.tb00021.x}
 }

@@ -131,6 +131,433 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-15 — corpus 1149, modules 1316 — firm income tax and debt valuation
+
+Three read-only reviewers compared Andreas Löffler's proofs with the June author
+draft and the existing DCF tower. The debt-interest derivation is the model's
+first-principles link to FTAP. It uses known full repayment and the existing
+gains martingale theorem to recover the interest rule. The finite-cutoff
+Fernández identity keeps the terminal debt balance visible. This explains the
+debt-policy limit in the perpetual result separately from firm transversality.
+
+### Ranked backlog
+
+1. Scope the Miles–Ezzell corpus claim to the forward default-free case and repair
+   the draft's equation locators and bibliography. [done: DCF contribution integration]
+2. Trace the debt-interest theorem and the Miles–Ezzell result into the DCF blueprint.
+   [done: thm:dcf-risk-free-debt-interest and thm:dcf-miles-ezzell]
+3. Apply the existing risk-neutral transversality predicate to debt and use the
+   interval-product identity for discount normalization. [done: TaxShield.lean]
+4. Use the shared finite iteration directly for the three cash-flow and value pairs.
+   [done: TaxedValuation.lean]
+
+## 2026-12-14 — corpus 1148, modules 1312 — American put hypertranscendence integration
+
+Three read-only reviewers traced Robert Martin's proof to the existing Brownian stopping
+boundary and to the pinned source note. The integration retains the original commits and
+distinguishes the four-parameter boundary theorem from the expiry-continuous classical contract. The market
+interpretation prices the option on the ex-dividend spot using the traded total-return stock.
+
+| Lenses | Integration |
+| --- | --- |
+| Inspired math and first principles | The stationary cap works for nonnegative dividends by bounding the intrinsic branch at its join. Analyticity supplies the smoothness field of the classical solution in the regime of that contract. |
+| Coherence and zero slop | The cap proof and its quadratic roots serve both developments. The two full-line Laplace transforms share one definition, and the parabolic barrier comparison supplies both terminal estimates. |
+| Architecture and elegance | The proof folders distinguish the balance identity, the edge estimates, the wall continuation, the packet analysis and the conclusion for the Brownian boundary. Generic algebra and analysis have dependency paths below the model. |
+| Lean conventions and claim clarity | The roadmap distinguishes the density result from the compact finite-zero theorem. The corpus and bibliography delimit the relation to Yan's boundary conjecture and retain Martin's credit. |
+
+### Ranked backlog
+
+1. Consolidate the stationary cap and terminal barrier comparisons. [done: StationaryPutCap.lean and Hopf.lean]
+2. Assemble the existing classical solution at the actual canonical price. [done: DividendSolution.lean]
+3. Use the library's Fourier characters and convolution, and put the time variable in the
+   same polynomial encoding from the local predicate to the headline. [done: Fourier, Transfer.lean]
+4. Track the separate results in Martin’s pinned source, each with its own corpus
+   statement.
+   - `physical_strict_recovery` proves strict convexity of both physical boundaries on the open
+     interval after an explicit maturity deadline for every nonnegative dividend yield. It would
+     extend the current late-maturity branch.
+   - `canonicalPrice_contDiffOn_one` proves joint spatial and time `C¹` regularity of the
+     normalized stopping price at positive maturities when `0 ≤ h ≤ k`. It belongs with the
+     spatial and temporal regularity of that price.
+   - `canonical_not_cm_low_rate` rules out complete monotonicity of the two normalized gaps on
+     every nonnegative tail when `0 ≤ h ≤ k ≤ 1/529` and `k > 0`. The stock-boundary assertion
+     itself has a separate parameter range in `stock_boundary_not_cm_extended`. [#796]
+
+
+## 2026-12-14 — corpus 1146 — strict American put premium on the discounted-strike strip
+
+Three read-only reviewers traced Yang Ye's continuous put result through Black–Scholes
+market pricing and the existing American stopping tower. The source commits remain in the merge.
+
+| Lenses | Integration |
+| --- | --- |
+| Inspired math and elegance | The strip condition places the discounted strike below immediate exercise. The European strike bound gives the strict comparison directly. |
+| Upstream coherence and zero slop | The proof uses the existing discounted strike bound and the existing threshold membership theorem. The normalized boundary positivity is documented at its original declaration. |
+| Architecture and first principles | The blueprint connects the priced inequality to `Market.price` and `americanPutValue`. The binomial theorem retains its own node. |
+| Lean conventions and claim clarity | The corpus exports the Girsanov market inequality on the strip, with its process and time hypotheses. The general exercise-region result is a companion theorem with its pointwise bound premise. |
+
+### Ranked backlog
+
+1. Reuse the discounted-strike bound and threshold membership. [done: PremiumStrict.lean]
+2. Align the priced corpus statement with its proof and connect it to the pricing and stopping
+   declarations. [done: american_options.json and the continuous premium blueprint node]
+
+
+## 2026-12-13 — corpus 1114, modules 1250 — the American put boundary is analytic and hypertranscendental
+
+Three readers read `feat/american-put-hypertranscendence` in the working tree. The lenses were
+split 1+5+8, 2+6+3, and 4+7 with the standing first pass.
+
+The change ports AmericanPutConvexity at `5dabcb0`, pruned to the 189 modules that the headline
+proof uses, and adds one corpus entry, `mf-american-put-boundary-hypertranscendental`. Its
+theorem, `brownianUsualExerciseBoundary_hypertranscendental`, takes only `0 < K`, `0 < r`,
+`0 ≤ q` and `0 < σ`. For the constructed boundary `B` it proves three things:
+- `0 < B < K`;
+- `B` and `log (B / K)` are analytic on `(0, ∞)`;
+- on each compact set, a nonzero complex polynomial in time and the derivatives of either has
+  finitely many zeros.
+
+A documentation pass came first and rewrote every module docstring to the doc standard. After the
+panel, a fourth reader executed the fixes below, and the maintainer then pruned the port to the
+headline's dependency closure.
+
+### The standing first pass
+
+The headline docstring, its blueprint statement and the corpus `description` match the statement.
+Readers traced the first-principles chain down through `physical_finite_zeros`,
+`canonical_hypertranscendence`, `market_exists` and `canonical_hyper_of_spectrum`. No
+`DividendPutSolution`, axiom or assumed PDE solution enters it.
+
+Junk value: `exerciseThreshold` is an `sSup`, so it is `0` on an empty or unbounded set. The
+headline's first conjunct `0 < B ∧ B < K` rules that out, so `log (B / K)` means what the prose
+says.
+
+The documentation pass corrected about thirty docstrings that said more than their statements.
+Examples:
+- `canonical_stock_hypertranscendence` was called "unconditional". It is a statement about a formal
+  power series.
+- `edge_root_cancel` claimed `C²` regularity in general. It proves `ContDiffAt` at a single point.
+- `canonical_hyper_of_spectrum` omitted its `Rep` hypothesis.
+- `WallCore`'s module title named a result the module does not contain.
+
+The panel added three more corrections:
+- The corpus `description` now says, in the same field, that the corollary over `ℂ(τ)` follows by
+  clearing denominators and is not stated in Lean.
+- The headline docstring called the boundary the "largest" exercising spot. It is a supremum.
+- `docs/american-put-boundary.md` said the library asserts no classical derivatives of the
+  boundary. It now states the analyticity result and its scope.
+
+| Lens | Exemplar | Next upgrade |
+|---|---|---|
+| Inspired math | `LocallyHypertranscendental.finite_on_compact`: the identity theorem turns "no ODE on an interval" into finitely many zeros on compacts. | Move the model-free arithmetic (`EscapesFiniteFields`, `Reduction`, `Fresh`) out of the `AmericanPut.Hyper` namespace. [#796] |
+| Mathlib coherence | The headline is stated on the library's own `brownianUsualExerciseBoundary`. | Derive Maturity's `speed`/`beta`/`gamma` from `positiveRoot`/`negativeRoot`; `PacketData.conv` as Mathlib's `convolution`; one two-sided Laplace transform (`PacketData.lap`, `EdgeData.edgeLaplace`). [#796] |
+| Zero slop | No `maxHeartbeats`, `native_decide` or linter suppression in the port. | `QuantitativeHopf.terminal_linear_lower_of_barrier` repeats the first part of `Hopf.terminal_hopf_of_barrier`; make the latter a consequence. [#796] |
+| Architecture | `QuantitativeHopf` carries no model vocabulary. | Split the flat `Hypertranscendence/` folder (165 modules) along its namespaces (`Wall`, `Packet`, Edge, Balance); give `Geometry/` a name that says late maturity; move generic analysis (`HalfPlane`, `VerticalFourier`, `EdgeData`'s Tauberian theorem) out of `Models/`. [#796] |
+| First principles | The headline's hypotheses are four positivity conditions. | Assemble the canonical price into a `DividendPutSolution`, now that analyticity supplies `boundary_smooth`; that settles the conditional track's vacuity. [#796] |
+| Idiomatic register | Sub-namespaces nest under `MathFin.…`; no root pollution. | The `canonical_*` prefix against the library's head-symbol naming; short public names (`band`, `gap`, `wave`, `tilt`, `q`); 46 uses of deprecated `if_pos`/`if_neg`. [#796] |
+| Claim clarity | Conditional modules name their conditions (`Window`). | A roadmap of the proof chain and a glossary of the Wall/Packet/Edge vocabulary. [#796] |
+| Elegance | `Transfer.lean`: a differentially algebraic series has coefficients in a finitely generated field, and the stock series escapes every such field (`EscapesFiniteFields`). | State `LocallyHypertranscendental` in the headline's `Option`-indexed polynomial form, which removes the `optionEquivLeft` bridge in `Statement.lean`. [#796] |
+
+### Upgrades executed
+
+1. **Pruned to the headline's closure.** A Lean script collected every constant the two headline
+   theorems use transitively. The port then kept only those:
+   - 109 modules removed, about 707 declarations, and 42.6k lines cut to 25.4k.
+   - The ported standalone results went with them. These include the C¹ price, tail convexity
+     past a deadline for every `q`, the Pick obstruction to complete monotonicity, and the
+     maturity-shift independence results.
+2. **The superseded conditional route was removed before the prune.**
+   `canonical_hyper_of_sheets` and `canonical_hyper_of_transform` had no consumers, and nothing
+   built their `TraceLaw`.
+3. **Duplicates retired, callers moved.** Six pairs with identical statements kept one copy each,
+   among them `weak_carry` over `canonical_exercise_ceiling`.
+4. **Dead hypotheses dropped.** Fifteen theorems carried a hypothesis their proofs never used,
+   kept alive with `have _ :=` or a `(_ : …)` binder. The hypotheses are gone and the callers
+   restated.
+5. **Names that misled.**
+   - Maturity's `logPrice`/`stockPrice` were boundaries, not prices; they are now
+     `maturityLogBoundary`/`maturityStockBoundary`.
+   - `Wall.Data.mp` and `Wall.Data.Regime.shift` had short names that collided with identifiers in
+     unrelated corpus snippets. They are now `mass_pos` and `control_shift`.
+6. **Lint.** Structure fields have docstrings, and `lake lint` passes.
+
+### Ranked backlog
+
+All in #796, ranked:
+1. Make the canonical price a `DividendPutSolution`. [#796]
+2. Restructure: split `Hypertranscendence/` into subfolders, rename `Geometry/`, and move the
+   generic analysis and arithmetic to `Probability/Analysis`. [#796]
+3. The Mathlib and library parallels: the perpetual roots, convolution, the Laplace transform,
+   and the Fourier character in `CauchyWindow`. [#796]
+4. `QuantitativeHopf` and `Hopf` on one barrier lemma. [#796]
+5. One encoding of differential polynomials. [#796]
+6. Register: the `canonical_*` prefix, short public names, and the deprecated if-lemmas.
+   [#796]
+7. A roadmap section and a vocabulary glossary for the proof chain. [#796]
+8. Reinstate the pruned standalone results that deserve corpus entries, each with its entry. The
+   candidates are tail convexity for `q > r`, the C¹ price and the Pick obstruction; they are in
+   the source repository at `5dabcb0`. [#796]
+
+
+
+## 2026-12-14 — corpus 1145, modules 1115 — shared time integration and zero-rate delivery pricing
+
+The panel traced the time-axis change of variables to one proof and read the Schwartz–Smith
+benchmark against the one-date market. This pass retained one declaration for the log-spot
+mean and migrated HJM callers to the canonical time-integral theorem. The Monte Carlo
+description now states the integrability and positive-variance hypotheses. The contributor
+list identifies Huishu Xue's arbitrary-date extension of the Ho–Lee bond price alongside
+the original time-zero result credited to WorldianAI.
+
+| Lenses | Work to carry forward |
+| --- | --- |
+| Inspired math and elegance | The time-integral conversion is a change of variables along the nonnegative-real inclusion. The Gaussian exponential moment gives the spot-delivery value. |
+| Upstream coherence and zero slop | The HJM, Itô, and drift-uniqueness statements share the time-integral proof. The Vasicek kernel facts live next to their ordinary integral. |
+| Architecture and first principles | The one-date market theorem evaluates the receipt of spot. The exported theorem also identifies the pricing measure. |
+| Lean conventions and claim clarity | The existing drift API differentiates the actual expectation at positive time. The extension to all real times has its own derivative statement. |
+
+### Ranked backlog
+
+1. Remove the repeated time-integral conversion and move the callers to the canonical name. [done: TimeMeasureIntegral.lean]
+2. Replace the definitional pricing conjunct with the actual market-price and pricing-measure identities. [done: SchwartzSmith.lean and the two-factor corpus entry]
+
+## 2026-12-14 — corpus 1145, modules 1114 — discounted cash flow and the FTAP
+
+Three source reviewers traced the discounted gains, fixed-measure uniqueness, and the
+constant-cost counterexample through the library. This integration uses the existing
+Dalang–Morton–Willinger theorem and separates finite-horizon measure existence from
+conditional continuation and transversality. The blueprint now names cost of capital,
+finite DCF valuation, Gordon–Shapiro under transversality, and termwise valuation
+agreement. The bridge also covers a known and integrable payment at date zero. The
+blueprint links follow the proof through the shared finite continuation theorem, the
+product-path conditioning lemma, and the stated transversality predicate. The existing
+arbitrage-pricing cell points to the gain-process FTAP application. The binomial and
+trinomial instances remain in the tree family. The corpus locates Theorems 1.1, 2.2,
+and 2.3 in the authors' dated draft and labels the two narrower perpetual entries
+as reduced cores.
+
+| Lenses | Work to carry forward |
+| --- | --- |
+| Inspired math and elegance | Discounted ex-payment value and cumulative distributions form the gains process. Its martingale equation cancels the already-known payments. |
+| Upstream coherence and zero slop | The i.i.d. path-law API now specializes the varying-law version. Deflated pricing with a cutoff specializes the same conditional DCF iteration at zero rates. The conditional-density identities live in the probability layer. |
+| Architecture and first principles | DMW supplies a measure for the bounded one-asset example. The EMM gives the conditional valuation with the continuation term still present. |
+| Lean conventions and claim clarity | The corpus checks both constant-cost recursions in the counterexample. The infinite-horizon uniqueness statement fixes the measure and needs transversality. |
+
+### Ranked backlog
+
+1. Connect bounded dividend-paying assets and conditional DCF to the existing FTAP. [done: DiscountedGains.lean and the DCF blueprint]
+2. Reuse the single finite conditional valuation under deflation and share the product-law conditional expectation. [done: ContinuationValue.lean, DeflatedTransversality.lean and FiniteProductPaths.lean]
+3. Use the underlying process type and the canonical risk-neutral transversality predicate directly. [done: DCF modules and benchmark signatures]
+
+## 2026-12-14 — corpus 1037, modules 1000 — DCF gains bridge and headline corpus
+
+Three independent source reviewers read the local draft, splitting the lenses
+1+5+8, 2+4+6, and 3+7. Standing first pass: the bridge assumes an equivalent
+probability measure Q (P need not itself be a probability measure), deterministic
+positive gross rates, and adapted integrable cash flows and values. Its conclusion
+is a Q-almost sure recursion, not existence or uniqueness of prices, nor a general
+FTAP converse. The new corpus wrappers preserve every hypothesis of their sources.
+
+- **Inspired math, first principles, elegance:** cancellation of known cumulative
+  payments and the account recurrence explain the bridge; the next upgrade would
+  let the finite-horizon valuation theorem consume an EMM directly.
+- **Coherence, architecture, idiom:** reuse the existing discount denominator,
+  process alias and EMM. The reverse implication now calls
+  `IsEMM.of_condExp_succ` rather than rebuilding the horizon martingale.
+  This links the new module to the existing FTAP.
+- **Zero slop, concept clarity:** the finite version of Theorem 2.3 and constant
+  cost counterexample were already present; no duplicate entries were added.
+  Clarified the probability-measure and almost-sure claims and that payments begin
+  at date one. The new wrappers cite library results directly.
+
+Ranked backlog:
+1. Verify the bridge and all four new snippets in the pinned environment, including
+   axiom guards and the ledger; do not report proof success until then.
+2. Consider a finite-horizon valuation corollary consuming the already established
+   EMM bridge (future DCF session); avoid duplicating the pricing recursion.
+3. Introduce insolvency-free one-period debt separately, with risk-free interest
+   and changes in principal distinguished (future capital structure session).
+
+Executed: prose corrections, canonical EMM constructor and no duplicate corpus
+entries. The source panel is not a pinned Lean check; maintainer adjudication and
+runner verification remain open.
+
+## 2026-12-10 — corpus 1033, modules 999 — DCF claims and integration
+
+Scope: the DCF contribution on `feat/dcf`, its seven entries in `benchmarks/dcf.json`,
+and the integration with the current `main`. Three independent read-only reviewers examined
+the statements, assumptions, examples, API boundaries, and prose. Their lenses covered
+inspired math, upstream coherence, zero slop, architecture, first principles, idiomatic
+register, claim clarity, and elegance. A separate source audit checked the six terminal
+modules against their benchmark consumers. No reviewer ran Lean.
+
+### Standing first pass and findings
+
+No confirmed overclaim was found in the seven benchmark descriptions or scopes. The
+two-period and binomial results characterize a given value process rather than constructing
+one; the risk-neutral recursion remains an assumption; and the perpetual equivalence
+distinguishes equivalence of measures from equality of conditional expectations. The
+counterexample keeps risk-neutral transversality, the subjective residual, and the
+discounted-payment limit as separate conclusions.
+
+The six terminal modules have substantive benchmark consumers: `CostOfCapital`,
+`Transversality`, `CashFlowChangeOfMeasure`, `ValuationEquivalence`, `GordonGrowth`, and
+`ConstantCostCounterexample`. The seven entries also exercise the three binomial examples.
+The benchmark generator’s exhaustive axiom audit was regenerated for this corpus. Its
+header records 1424 MathFin constants and 30 upstream constants. Generated coverage is not,
+by itself, execution of Lean’s axiom checks.
+
+The panel found no duplicate DCF theorem implementation or DCF-specific proof gap in the
+reviewed modules. The discrete-time module boundary is coherent: these results use
+filtration, conditional-expectation, and martingale machinery without claiming a
+Brownian-motion result. Two possible extensions remain optional: an explicit value-process
+witness for the two-period example, and a decision about which foundational DCF imports the
+umbrella should expose directly. Neither is needed to make the current benchmark API usable,
+and neither changes the current claims.
+
+### Lens gradients
+
+| Lens | Exemplar confirmed in source | Next concrete upgrade |
+| --- | --- | --- |
+| Inspired math | `ConstantCostCounterexample` exhibits global equivalence while risk-neutral and subjective transversality differ. | A separate two-period existence witness would complement the current characterization. |
+| Upstream coherence | DCF composes the filtration, conditional-expectation, and martingale APIs without importing a parallel Brownian construction. | Keep any continuous-time bridge as a separately stated extension. |
+| Zero slop | The change-of-measure result avoids division by random cash flow or conditional expectation. | Revisit the public API import boundary only if a caller needs a direct dependency. |
+| Architecture | One-period valuation feeds continuation, finite sums, proportional values, and the perpetual results. | Preserve the distinction between assumptions, finite-horizon conclusions, and transversality. |
+| First principles | Terminal value, measure equivalence, integrability, and transversality are explicit hypotheses where used. | Add no existence or positivity assumptions to results that do not require them. |
+| Idiomatic register | The DCF module headers now list their public results, references, and controlled tags. | Keep the doc-standard and line-length checks in the change loop. |
+| Claim clarity | All seven benchmark descriptions disclose characterization versus existence and the relevant measure/horizon. | Read each future corpus description against its exact snippet statement. |
+| Elegance | Gordon growth separates the geometric multiplier limit from the residual condition. | Retain that decomposition in future perpetual-valuation consumers. |
+
+### Ranked backlog for this integration
+
+1. Consume the six terminal DCF modules in substantive benchmarks. [done: `benchmarks/dcf.json`]
+2. Regenerate the exhaustive axiom audit from the merged benchmark corpus. [done: `MathFin/AxiomAuditGen.lean`]
+3. Ensure DCF module documentation has its required sections/tags and wrap long lines.
+   [done: DCF module docs; `tools/verify/doc_standard.py` and ratchet check]
+
+## 2026-12-09 — corpus 1011, modules 966 — DCF consumers and honest scope
+
+Scope: fork PR #1 on `feat/dcf`, starting at `947ac39b0e67911aa55f82b9bf6f21d520431776`.
+Three independent read-only agents reviewed the added DCF modules, the varying-law extension
+of `FiniteProductPaths`, their existing consumers, and the seven new `benchmarks/dcf.json`
+entries. The lenses were split 1+5+8, 2+3+6, and 4+7. All three subsequently read the new
+benchmark descriptions against their statements. No reviewer ran Lean. The repair agent
+checked the panel's claims against source and caller searches; this synthesis is offered
+for maintainer adjudication, not a claim that the maintainer has approved it.
+
+### Standing first pass and upgrades executed
+
+The new benchmarks preserve the existing hypotheses. The two-period values characterize
+any process satisfying `ValuationInputs` with zero terminal value; they do not construct
+such a process. The binomial entry does not assert global equivalence of distinct iid laws.
+The counterexample consumes global equivalence, risk-neutral transversality, failure of
+subjective residual decay, and the chronological discounted-payment limit together.
+The finite equivalence entry states almost-sure termwise equality within the horizon.
+
+Four prose corrections were confirmed and made without changing statements or proofs:
+
+- The risk-neutral pricing recursion is imposed on a value process; by itself it does not
+  determine a unique process without terminal or transversality conditions.
+- `cashFlowValueMultiplier_nonneg` assumes nonnegative gross costs and concludes only
+  nonnegativity. Its consumer separately proves the payoff multiplier is nonzero.
+- The arbitrary-deflator identities do not assume positive `B`. Their documentation now
+  distinguishes these algebraic identities from a financial money-market interpretation.
+- The economic interpretation of `costOfCapital` requires integrable total payoff as well
+  as nonzero current value; the definition itself is totalized.
+
+Module headers now list their definitions/results, references, and subject tags. Five
+long lines were wrapped. The exhaustive axiom audit and formalization reports were
+regenerated from the expanded corpus. No ratchet or test baseline was raised.
+
+### Lens gradients
+
+| Lens | Exemplar confirmed in source | Next concrete upgrade |
+| --- | --- | --- |
+| Inspired math | The counterexample proves global equivalence through countable support, rather than confusing it with finite-prefix equivalence. | Consume its four substantive conclusions together; done in the counterexample benchmark. |
+| Upstream coherence | Binomial proportional valuation reuses `spotPath`, `PathAdaptedAt.integrable`, and the general DCF theorem; growth-adjusted cash flows use Mathlib's `martingale_nat`. | In a separately scoped proof refactor, specialize the iid path API from the varying-law engine. |
+| Zero slop | `conditionedOnePeriod` exposes scalar pull-out, congruence, the tower property, and additivity; the private proportional-payoff helper has two real callers. | Consolidate the duplicated iid/varying-law product-path proof bodies in that same future refactor. |
+| Architecture | `valuationWithContinuation` feeds subjective, risk-neutral, and infinite-horizon valuation. | Consider one general finite-cutoff pricing lemma for it and `deflated_price_finite`, which currently perform parallel inductions. |
+| First principles | `ValuationInputs` bundles integrability, observability, and nonzero denominators; perpetual equivalence explicitly assumes subjective transversality. | Make the arbitrary-deflator scope explicit; done in the DCF and FTAP documentation. |
+| Idiomatic register | Discount-denominator identities are direct Mathlib proof terms; `ValuationInputs` centralizes recurring hypotheses. | In a later polishing session, express the last trinomial martingale step directly with the symmetric conditional identity. |
+| Concept clarity | Termwise equivalence is distinguished from equality of sums, and no Q-to-P transfer of transversality is inferred. | Keep conditional characterization distinct from value-process existence; done in both example benchmark descriptions. |
+| Elegance | Gordon growth separates the geometric multiplier limit from the residual condition; finite and perpetual equivalence share the proportional-value engine. | Preserve that decomposition in consumers and descriptions; the finite benchmark does so. A future explicit two-period value witness would complement the characterization. |
+
+### Ranked backlog for this repair
+
+1. Correct prose that exceeded the stated hypotheses and conclusions (lenses 5 and 7).
+   [done: DCF/CostOfCapital, RiskNeutralValuation, ValuationEquivalence, Transversality; FTAP/Transversality]
+2. Give all six terminal modules substantive consumers and audit every cited headline result
+   (lenses 1, 4 and 8). Elaboration remains subject to the verification record below.
+   [done: benchmarks/dcf.json and generated MathFin/AxiomAuditGen.lean]
+3. Consolidate the product-path and finite-cutoff proof engines, golf the trinomial step,
+   or add a two-period existence witness. These are future design options, not changes
+   authorized by this repair's explicit preservation constraint; no upstream issue was filed.
+   [retired: excluded from this repair because existing mathematical statements, assumptions and proofs must remain unchanged]
+
+### Evidence and limits
+
+Source searches confirmed the shared-engine callers above. A suspected Bayes duplication
+was not confirmed: the existing finite-horizon martingale change-of-measure API is not the
+same discrete conditional-expectation identity. The review did not identify a necessary
+mathematical correction. A comment-stripped, whitespace-normalized comparison against the
+starting commit confirms identical existing Lean code, excluding the regenerated audit.
+Verification evidence is retained in the branch history and pull request #1 discussion.
+This panel record is not a kernel-verification claim or an all-lenses pass grade.
+
+## 2026-12-14 — corpus 1134, modules 1095 — variance reduction and deterministic volatility forecasts
+
+The panel checked the unit of comparison in the antithetic variance result and the exact
+GARCH and EWMA statements exported by the risk benchmark.
+
+| Lenses | Work to carry forward |
+| --- | --- |
+| Inspired math and elegance | Reflection covariance controls variance of the antithetic pair. Completing the square gives the regression optimum for a control variate and a futures hedge. |
+| Upstream coherence and zero slop | Both estimators use `sampleMean`. A common probability module supplies the variance expansion and its optimum. |
+| Architecture and first principles | EWMA is the GARCH recursion at zero intercept. The geometric forecast limit enters Gaussian VaR through the existing scaling theorem. |
+| Lean conventions and claim clarity | Half the variance compares one pair with one crude draw. The GARCH wrappers state deterministic recurrences on supplied squared returns. |
+
+### Ranked backlog
+
+1. Share the residual variance proof and clarify the comparison at equal evaluations. [done: VarianceRegression.lean and the Monte Carlo entry]
+2. Exercise all three deterministic forecast identities in the benchmark. [done: GarchEwma.lean and the volatility forecast entry]
+
+## 2026-12-14 — corpus 1132, modules 1092 — contract pricing and affine term structure
+
+The integration review traced the pricing statements through the existing cashflow and rate
+APIs. The scope pass corrected the public descriptions of the recovery, swap, and dividend
+results. The stage-chain check now verifies dependency order on the graph-derived chain.
+
+| Lenses | Work to carry forward |
+| --- | --- |
+| Inspired math and elegance | Ho–Lee reuses the existing affine bond factor after translating the time argument of the short-rate drift. |
+| Upstream coherence and zero slop | The dividend schedule uses deterministic-market cashflows, and the swap strip uses the existing parity result at each date. |
+| Architecture and first principles | The treasury recovery timing equality cancels discounting pathwise. The market-value split starts from the effective rate `r + λ·L`. |
+| Lean conventions and claim clarity | The parity strip and fixed coupon legs have different schedules. The shifted-strike formula uses an imposed cum-dividend asset law. |
+
+### Ranked backlog
+
+1. Reconcile the swap, credit, and dividend coverage with their hypotheses and exported statements. [done: module docstrings and corpus metadata]
+2. Derive order from imports and test that each dependency precedes its consumer. [done: layers.py and test_architecture.py, #795]
+
+## 2026-12-14 — corpus 1128, modules 1089 — complete mixability and perpetual exercise
+
+The integration review traced the two mixability proofs and the perpetual stopping argument
+through the existing coupling and finite-horizon pricing APIs. The coverage now gives the
+parameter range of the perpetual formula, records the triangle case of MF-OP-016, and states
+where the self-similar proof takes a weakly convergent subsequence.
+
+| Lenses | Work to carry forward |
+| --- | --- |
+| Inspired math and elegance | The finitely checked cell tables give exact marginals, while compactness closes the constant-sum condition. |
+| Upstream coherence and zero slop | Products and affine maps preserve the existing joint mix. The perpetual upper bound uses the stationary cap already proved for finite horizons. |
+| Architecture and first principles | The self-similar coupling construction is independent of the triangle geometry. Optimality follows by sending the horizon of the bounded hitting rule to infinity. |
+| Lean conventions and claim clarity | The triangle uses integer weights checked by the kernel. The perpetual statement uses positive strike and spot and the restriction `0 ≤ q ≤ r`. |
+
+### Ranked backlog
+
+1. Generalize the existing stationary-cap comparison before reusing it in the boundary hypertranscendence proof. [#796]
+2. Align the parallelotope and triangle scope notes and record the subsequence argument. [done: Parallelotope.lean and the MF-OP-016 record]
+
 ## 2026-12-12 — corpus 1125, modules 1085 — Strong Markov and Brownian first passage
 
 Three readers checked the filtered Brownian hypotheses, the full restarted-path law and the

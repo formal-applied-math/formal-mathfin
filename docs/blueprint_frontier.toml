@@ -59,14 +59,6 @@ area = "valuation/jumps"
 family = "jumps"
 
 [[node]]
-label = "thm:perpetual-american"
-title = "Perpetual American option"
-statement = "The perpetual American option in the Black–Scholes model has a closed-form value and an optimal exercise boundary at a constant level of the asset price."
-uses = ["thm:snell-envelope", "thm:bs-pde"]
-area = "valuation/american"
-family = "diffusions"
-
-[[node]]
 label = "thm:two-asset-option-formulas"
 title = "Stulz and Heynen–Kat two-asset formulas"
 statement = "For two correlated lognormal assets, the Stulz price of the call on the maximum and the Heynen–Kat price of the two-asset barrier option equal the discounted expected payoff, for every strike and every correlation."
@@ -113,7 +105,7 @@ label = "thm:hjm-affine-models"
 title = "HJM recovers Ho–Lee and Vasicek"
 statement = "In the Heath–Jarrow–Morton framework, a constant forward-rate volatility gives the Ho–Lee bond prices and an exponentially decaying volatility gives the Vasicek and Hull–White bond prices."
 uses = ["thm:hjm-drift-condition", "thm:affine-term-structure"]
-core = ["mf-hjm-ho-lee-drift", "mf-hjm-vasicek-volatility-drift", "mf-hjm-holee-expected-discount"]
+core = ["mf-hjm-ho-lee-drift", "mf-hjm-vasicek-volatility-drift", "mf-hjm-holee-expected-discount", "mf-hjm-holee-affine-bond"]
 area = "valuation/term"
 family = "term"
 
@@ -511,7 +503,7 @@ title = "Complete mixability of uniform laws on convex bodies"
 statement = "Open (MF-OP-016, Wang 2015): whether the uniform law on a bounded convex body of ℝᵈ is n-completely mixable for every n ≥ d + 1."
 uses = ["def:complete-mixability", "thm:frechet-hoeffding"]
 ground = "Mathlib: Measure.map, cond"
-core = ["mf-simplex-complete-mixability", "mf-symmetric-complete-mixability"]
+core = ["mf-simplex-complete-mixability", "mf-symmetric-complete-mixability", "mf-parallelotope-complete-mixability", "mf-triangle-complete-mixability"]
 lean = "MathFinFrontier.uniform_convex_completelyMixable"
 area = "risk/aggregation"
 
@@ -609,14 +601,6 @@ title = "Longstaff–Schwartz regression for American options"
 statement = "For a Bermudan option on a Markov state, the Longstaff–Schwartz algorithm, which estimates the continuation value at each exercise date by least-squares regression on a basis of the state along simulated paths and exercises when the payoff exceeds it, converges to the Snell envelope value as the number of paths and the size of the basis grow."
 uses = ["thm:longstaff-schwartz-population", "thm:american-put-optimal-exercise", "thm:monte-carlo-pricing"]
 core = ["mf-longstaff-schwartz-population", "mf-longstaff-schwartz-empirical"]
-area = "valuation/american"
-family = "diffusions"
-
-[[node]]
-label = "thm:american-put-smooth-boundary"
-title = "Smoothness of the American put exercise boundary"
-statement = "For rates k > 0 and 0 ≤ h ≤ k, the canonical American put price with its exercise boundary is a classical solution whose boundary is smooth on (0, ∞) (def:american-put-smooth-solution), and not only the continuous-boundary solution of thm:american-put-free-boundary-solution: the free boundary of a one-dimensional parabolic obstacle problem is smooth away from the initial time (Friedman 1975). The results proved for a classical solution (obstacle comparison, near-expiry behaviour, curvature and strictly negative speed of the boundary) would then hold for the boundary of the canonical price."
-uses = ["thm:american-put-free-boundary-solution", "def:american-put-smooth-solution"]
 area = "valuation/american"
 family = "diffusions"
 

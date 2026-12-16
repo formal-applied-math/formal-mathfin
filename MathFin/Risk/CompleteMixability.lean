@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -44,6 +44,8 @@ mixability, a constant-sum coupling of possibly different laws, which the large-
 Whether the uniform law on every convex body of `ℝᵈ` is `n`-mixable for all `n ≥ d + 1` is open
 (MF-OP-016, Wang 2015, Open Problem 5); the simplex result is its boundary case `n = d + 1` for
 simplices, and the frontier statement is `MathFinFrontier.uniform_convex_completelyMixable`.
+Products and affine images of complete mixes are complete mixes, which proves the parallelotope
+case for every `n ≥ 2` (`CompleteMixability/Parallelotope.lean`).
 
 ## Main definitions
 
@@ -54,13 +56,14 @@ simplices, and the frontier statement is `MathFinFrontier.uniform_convex_complet
 ## Main results
 
 * `JointlyMixable.of_hasLaw`, `JointlyMixable.of_hasLaw_equiv`: random variables with the given
-  laws and an a.s. constant sum give a joint mix; `JointlyMixable.map_affine`: so does an affine
+  laws and an a.s. constant sum give a joint mix; `JointlyMixable.map_affineMap`: so does an affine
   image of one.
 * `CompletelyMixable.of_measurePreserving`: measure-preserving maps with a constant sum give a
   complete mix.
 * `CompletelyMixable.add`, `CompletelyMixable.mul`: mixes concatenate.
-* `measurePreserving_of_preimage_eq`: an affine bijection mapping a set of finite positive Haar
-  measure onto itself preserves the Haar measure.
+* `map_affineEquiv_cond_addHaar`: an affine bijection carries the uniform law on a set to the
+  uniform law on its image; `measurePreserving_cond_of_image_eq`: so one mapping a set onto itself
+  preserves the uniform law on it.
 * `completelyMixable_of_symmetric`: the uniform law on a centrally symmetric set is
   `2k`-completely mixable.
 * `completelyMixable_simplex`: the uniform law on a simplex with `n` vertices is
@@ -135,21 +138,26 @@ theorem JointlyMixable.of_hasLaw_equiv {Ω ι : Type*} [Fintype ι] [MeasurableS
   .of_hasLaw (X := fun j ↦ X (e.symm j)) (fun j ↦ hX _) (fun j ↦ by simpa using hlaw (e.symm j)) c
     (hc.mono fun ω h ↦ by rwa [Equiv.sum_comp e.symm fun i ↦ X i ω])
 
-/-- **An affine image of a joint mix is a joint mix.** -/
-theorem JointlyMixable.map_affine {n : ℕ} {μ : Fin n → Measure ℝ} (h : JointlyMixable μ)
-    (a b : ℝ) : JointlyMixable fun i ↦ (μ i).map fun x ↦ a * x + b := by
+/-- **An affine image of a joint mix is a joint mix**: the images of a coupling with sum `c` add
+up to `f.linear c + n • f 0`. -/
+theorem JointlyMixable.map_affineMap {R E' : Type*} [Ring R] [MeasurableSpace E']
+    [AddCommGroup E'] [Module R E'] [Module R E] {n : ℕ} {μ : Fin n → Measure E'}
+    (h : JointlyMixable μ)
+    (f : E' →ᵃ[R] E) (hf : Measurable f) : JointlyMixable fun i ↦ (μ i).map f := by
   obtain ⟨π, hπ, hm, c, hc⟩ := h
-  have hg : Measurable fun (x : Fin n → ℝ) i ↦ a * x i + b :=
-    measurable_pi_iff.2 fun i ↦ by fun_prop
-  refine ⟨π.map fun x i ↦ a * x i + b,
-    (Measure.isProbabilityMeasure_map_iff hg.aemeasurable).2 hπ, fun i ↦ ?_, a * c + n * b, ?_⟩
-  · change _ = (μ i).map _
+  have hg : Measurable fun (x : Fin n → E') i ↦ f (x i) :=
+    measurable_pi_iff.2 fun i ↦ hf.comp (measurable_pi_apply i)
+  refine ⟨π.map fun x i ↦ f (x i), (Measure.isProbabilityMeasure_map_iff hg.aemeasurable).2 hπ,
+    fun i ↦ ?_, f.linear c + n • f 0, ?_⟩
+  · change _ = (μ i).map f
     rw [Measure.map_map (measurable_pi_apply i) hg, ← hm i,
-      Measure.map_map (by fun_prop : Measurable fun x : ℝ ↦ a * x + b) (measurable_pi_apply i)]
+      Measure.map_map hf (measurable_pi_apply i)]
     rfl
-  · refine (ae_map_iff hg.aemeasurable (measurableSet_sum_eq _)).2 ?_
+  · rw [ae_map_iff hg.aemeasurable (measurableSet_sum_eq _)]
     filter_upwards [hc] with x hx
-    simp [Finset.sum_add_distrib, ← Finset.mul_sum, hx]
+    have hf' (y : E') : f y = f.linear y + f 0 := congrFun f.decomp y
+    rw [Finset.sum_congr rfl fun i _ ↦ hf' (x i), Finset.sum_add_distrib,
+      ← map_sum, hx, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
 
 namespace CompletelyMixable
 
@@ -253,57 +261,74 @@ lemma sum_simplexShift [NeZero n] (b : AffineBasis (Fin n) ℝ E) (x : E) :
 
 end Simplex
 
+section Cond
+
+variable {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+
+/-- **Conditioning commutes with a measurable embedding**: the image of `μ` conditioned on `S` is
+the image measure conditioned on the image of `S`. -/
+lemma _root_.MeasurableEmbedding.map_cond {g : α → β} (hg : MeasurableEmbedding g)
+    (μ : Measure α) (S : Set α) : (μ[|S]).map g = (μ.map g)[|g '' S] := by
+  rw [ProbabilityTheory.cond, ProbabilityTheory.cond, Measure.map_smul, hg.restrict_map,
+    hg.map_apply, hg.injective.preimage_image]
+  exact hg.measurable.aemeasurable
+
+/-- **Conditioning ignores a finite nonzero rescaling** of the measure. -/
+lemma _root_.ProbabilityTheory.cond_smul {r : ℝ≥0∞} (h0 : r ≠ 0) (htop : r ≠ ∞) (μ : Measure α)
+    (T : Set α) : (r • μ)[|T] = μ[|T] := by
+  have : (r * μ T)⁻¹ * r = (μ T)⁻¹ := by
+    rw [ENNReal.mul_inv (.inl h0) (.inl htop), mul_comm r⁻¹, mul_assoc,
+      ENNReal.inv_mul_cancel h0 htop, mul_one]
+  rw [ProbabilityTheory.cond, ProbabilityTheory.cond, Measure.restrict_smul, smul_apply,
+    smul_smul, smul_eq_mul, this]
+
+end Cond
+
 section Uniform
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure]
 
-/-- **An affine bijection that maps a set of finite positive Haar measure onto itself preserves
-the Haar measure.** It scales the Haar measure by `|det|⁻¹`, and the set's measure shows the
-factor is `1`. -/
-lemma measurePreserving_of_preimage_eq (f : E →ᵃ[ℝ] E) (hf : Function.Bijective f) {C : Set E}
-    (hC : MeasurableSet C) (h0 : μ C ≠ 0) (htop : μ C ≠ ∞) (hfC : f ⁻¹' C = C) :
-    MeasurePreserving f μ μ := by
-  have hmeas : Measurable f := f.continuous_of_finiteDimensional.measurable
-  have hlin : Function.Bijective f.linear := by
-    rw [show (f.linear : E → E) = fun x ↦ f x - f 0 from f.decomp']
-    refine ⟨fun x y h ↦ hf.1 (by simpa using h), fun v ↦ ?_⟩
-    obtain ⟨x, hx⟩ := hf.2 (v + f 0)
-    exact ⟨x, by simp [hx]⟩
-  have hdet : LinearMap.det f.linear ≠ 0 :=
-    (LinearEquiv.ofBijective f.linear hlin).isUnit_det'.ne_zero
-  set r := ENNReal.ofReal |(LinearMap.det f.linear)⁻¹|
-  have hmap : μ.map f = r • μ := by
-    have : (f : E → E) = (· + f 0) ∘ f.linear := funext fun x ↦ congrFun f.decomp x
+/-- **An affine bijection carries the uniform law on a set to the uniform law on its image**:
+it scales the Haar measure by the constant `|det|⁻¹`, which conditioning ignores. -/
+lemma map_affineEquiv_cond_addHaar (f : E ≃ᵃ[ℝ] E) (S : Set E) :
+    (μ[|S]).map f = μ[|f '' S] := by
+  have hdet : LinearMap.det (f : E →ᵃ[ℝ] E).linear ≠ 0 :=
+    (LinearEquiv.isUnit_det' f.linear).ne_zero
+  have hmap : μ.map f = ENNReal.ofReal |(LinearMap.det (f : E →ᵃ[ℝ] E).linear)⁻¹| • μ := by
+    have : (f : E → E) = (· + f 0) ∘ (f : E →ᵃ[ℝ] E).linear :=
+      funext fun x ↦ congrFun (f : E →ᵃ[ℝ] E).decomp x
     rw [this, ← Measure.map_map (measurable_add_const _)
-      f.linear.continuous_of_finiteDimensional.measurable,
+      (f : E →ᵃ[ℝ] E).linear.continuous_of_finiteDimensional.measurable,
       Measure.map_linearMap_addHaar_eq_smul_addHaar μ hdet, Measure.map_smul,
       map_add_right_eq_self μ (f 0)]
     exact (measurable_add_const _).aemeasurable
-  have hr : r = 1 := by
-    have h := congrArg (· C) hmap
-    simp only [Measure.map_apply hmeas hC, hfC, Measure.smul_apply, smul_eq_mul] at h
-    exact (ENNReal.mul_eq_right h0 htop).1 h.symm
-  exact ⟨hmeas, by rw [hmap, hr, one_smul]⟩
+  have hemb : MeasurableEmbedding f := f.toContinuousAffineEquiv.toHomeomorph.measurableEmbedding
+  rw [hemb.map_cond, hmap,
+    cond_smul (by simpa using hdet) ENNReal.ofReal_ne_top]
+
+/-- **An affine bijection that maps a set onto itself preserves the uniform law on it.** -/
+lemma measurePreserving_cond_of_image_eq (f : E ≃ᵃ[ℝ] E) {C : Set E} (hfC : f '' C = C) :
+    MeasurePreserving f (μ[|C]) (μ[|C]) :=
+  ⟨f.toContinuousAffineEquiv.continuous.measurable, by rw [map_affineEquiv_cond_addHaar, hfC]⟩
 
 /-- **The uniform law on a centrally symmetric set is `2k`-completely mixable**: `X` and its
-reflection `2c − X` through the centre have the same law and add up to `2c`. No convexity is
-needed. -/
-theorem completelyMixable_of_symmetric {C : Set E} (hC : MeasurableSet C) (h0 : μ C ≠ 0)
+reflection `2c − X` through the centre have the same law and add up to `2c`. Neither convexity
+nor measurability of `C` is needed. -/
+theorem completelyMixable_of_symmetric {C : Set E} (h0 : μ C ≠ 0)
     (htop : μ C ≠ ∞) (c : E) (hsymm : ∀ x ∈ C, 2 • c - x ∈ C) {k : ℕ} (hk : 1 ≤ k) :
     CompletelyMixable (k * 2) μ[|C] := by
   have := cond_isProbabilityMeasure_of_finite h0 htop
-  let g : E →ᵃ[ℝ] E := AffineEquiv.pointReflection ℝ c
+  let g : E ≃ᵃ[ℝ] E := AffineEquiv.pointReflection ℝ c
   have hg (x : E) : g x = 2 • c - x := by
-    simp only [g, AffineEquiv.coe_coe, AffineEquiv.pointReflection_apply, vsub_eq_sub,
-      vadd_eq_add, two_nsmul]
+    simp only [g, AffineEquiv.pointReflection_apply, vsub_eq_sub, vadd_eq_add, two_nsmul]
     abel
-  have hgC : g ⁻¹' C = C := by
+  have hgC : g '' C = C := by
     ext x
-    refine ⟨fun hx ↦ ?_, fun hx ↦ by simpa [hg] using hsymm x hx⟩
-    simpa [hg] using hsymm _ hx
-  have hgμ := (measurePreserving_of_preimage_eq μ g
-    (AffineEquiv.pointReflection ℝ c).bijective hC h0 htop hgC).cond hC hgC
+    refine ⟨?_, fun hx ↦ ⟨2 • c - x, hsymm x hx, by simp [hg]⟩⟩
+    rintro ⟨y, hy, rfl⟩
+    simpa [hg] using hsymm y hy
+  have hgμ := measurePreserving_cond_of_image_eq μ g hgC
   refine CompletelyMixable.mul (CompletelyMixable.of_measurePreserving ![id, g]
     (fun i ↦ ?_) (2 • c) (ae_of_all _ fun x ↦ ?_)) hk
   · fin_cases i
@@ -334,8 +359,8 @@ theorem completelyMixable_simplex {n : ℕ} [NeZero n] (b : AffineBasis (Fin n) 
     · simpa [coord_simplexShift] using congrArg (b.coord (j + k)) h
     · exact b.ext_elem fun j ↦ by simp [coord_simplexShift]
   exact CompletelyMixable.of_measurePreserving (fun k ↦ simplexShift b k) (fun k ↦
-    (measurePreserving_of_preimage_eq μ _ (hbij k) hS.isClosed.measurableSet h0 htop
-      (hpre k)).cond hS.isClosed.measurableSet (hpre k)) (∑ j, b j)
+    measurePreserving_cond_of_image_eq μ (.ofBijective (hbij k))
+      (by simpa [hpre k] using (hbij k).2.image_preimage S)) (∑ j, b j)
     (ae_of_all _ (sum_simplexShift b))
 
 end Uniform
@@ -444,13 +469,15 @@ theorem completelyMixable_uniformIcc {a b : ℝ} (hab : a < b) {n : ℕ} (hn : 2
   have hp : 0 < b - a := sub_pos.2 hab
   have h0 : volume (Icc a b) ≠ 0 := by simpa using hab
   have h2 : CompletelyMixable 2 (volume[|Icc a b]) := by
-    simpa using completelyMixable_of_symmetric (volume : Measure ℝ) isClosed_Icc.measurableSet h0
+    simpa using completelyMixable_of_symmetric (volume : Measure ℝ) h0
       (by simp) ((a + b) / 2) (k := 1) (fun x hx ↦ by
         simp only [two_nsmul]
         exact ⟨by linarith [hx.2], by linarith [hx.1]⟩) le_rfl
   have h3 : CompletelyMixable 3 (volume[|Icc a b]) := by
     rw [← map_affine_uniform hab]
-    exact completelyMixable_three_uniformIoc.map_affine (b - a) a
+    exact completelyMixable_three_uniformIoc.map_affineMap
+      ((LinearMap.mul ℝ ℝ (b - a)).toAffineMap + AffineMap.const ℝ ℝ a)
+      (AffineMap.continuous_of_finiteDimensional _).measurable
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     rcases (by omega : n = 2 ∨ n = 3 ∨ 4 ≤ n) with rfl | rfl | h4
