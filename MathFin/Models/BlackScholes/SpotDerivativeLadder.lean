@@ -6,7 +6,7 @@ Authors: Yang Ye, Raphael Coelho
 module
 
 public import MathFin.Models.BlackScholes.HigherGreeks
-public import MathFin.Models.BlackScholes.MonteCarloGreeks
+public import MathFin.Models.BlackScholes.CallSpot
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.PDE
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv

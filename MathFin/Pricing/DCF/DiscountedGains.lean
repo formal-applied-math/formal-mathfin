@@ -58,8 +58,17 @@ noncomputable def discountedPayments (r : ℕ → ℝ) (CF : ℕ → Ω → ℝ)
 noncomputable def discountedGains (r : ℕ → ℝ) (CF V : ℕ → Ω → ℝ) : ℕ → Ω → ℝ :=
   fun t => (discountDenom r 0 t)⁻¹ • V t + discountedPayments r CF t
 
+/-- The cumulative discounted payments are integrable when each payment is integrable. -/
+theorem integrable_discountedPayments {Q : Measure Ω} {CF : ℕ → Ω → ℝ} (r : ℕ → ℝ)
+    {t : ℕ} (hCF : ∀ i ≤ t, Integrable (CF i) Q) :
+    Integrable (discountedPayments r CF t) Q := by
+  unfold discountedPayments
+  refine integrable_finsetSum' _ fun s hs ↦ ?_
+  change Integrable (fun ω ↦ (discountDenom r 0 s)⁻¹ * CF s ω) Q
+  exact (hCF s (Nat.lt_succ_iff.mp (Finset.mem_range.mp hs))).const_mul _
+
 /-- Discounted payments through `t` are known at `t` when each payment is known on its date. -/
-private theorem stronglyMeasurable_discountedPayments {F : Filtration ℕ m}
+theorem stronglyMeasurable_discountedPayments {F : Filtration ℕ m}
     {CF : ℕ → Ω → ℝ} (r : ℕ → ℝ) {t : ℕ}
     (hCFknown : ∀ i ≤ t, Measurable[F i] (CF i)) :
     StronglyMeasurable[F t] (discountedPayments r CF t) := by
@@ -89,15 +98,9 @@ theorem isEMM_discountedGains_iff {P Q : Measure Ω} {F : Filtration ℕ m}
     (hVknown : ∀ i ≤ T, Measurable[F i] (V i)) :
     IsEMM F P (discountedGains r CF V) T Q ↔
       ∀ i < T, (1+r i) • V i =ᵐ[Q] Q[CF (i+1) + V (i+1) | F i] := by
-  haveI := hequiv.isProb
-  have hA (t : ℕ) (ht : t ≤ T) : Integrable (discountedPayments r CF t) Q := by
-    induction t with
-    | zero => simpa [discountedPayments] using hCF 0 (Nat.zero_le T)
-    | succ t ih =>
-      rw [discountedPayments, Finset.sum_range_succ]
-      change Integrable
-        (discountedPayments r CF t + (discountDenom r 0 (t+1))⁻¹ • CF (t+1)) Q
-      exact (ih (Nat.le_of_succ_le ht)).add ((hCF (t + 1) ht).const_mul _)
+  have := hequiv.isProb
+  have hA (t : ℕ) (ht : t ≤ T) : Integrable (discountedPayments r CF t) Q :=
+    integrable_discountedPayments r fun i hi ↦ hCF i (hi.trans ht)
   have hp (t : ℕ) (ht : t ≤ T) : StronglyMeasurable[F t] (discountedPayments r CF t) :=
     stronglyMeasurable_discountedPayments r fun i hi ↦ hCFknown i (hi.trans ht)
   have hGm (t : ℕ) (ht : t ≤ T) :
@@ -182,7 +185,7 @@ theorem noArbitrage_discountedGains_iff_exists_riskNeutral {P : Measure Ω} [IsP
       ∃ Q : Measure Ω, IsEquivProbMeasure P Q ∧
         ∀ i < T, (1 + r i) • V i =ᵐ[Q] Q[CF (i + 1) + V (i + 1) | F i] := by
   have bridge (Q : Measure Ω) (hequiv : IsEquivProbMeasure P Q) := by
-    haveI := hequiv.isProb
+    have := hequiv.isProb
     exact isEMM_discountedGains_iff hequiv hr
       (fun i hi ↦ Integrable.of_bound
         ((hCFknown i hi).mono (F.le i) le_rfl).aestronglyMeasurable C
