@@ -63,33 +63,32 @@ theorem canonicalPrice_time_deriv_continuousAt {k h x t : ℝ} (hk : 0 < k)
     filter_upwards [continuousAt_snd.preimage_mem_nhds (Ioi_mem_nhds ht)] with z hzt
     exact canonicalPrice_time_deriv_eq_partial hk hh hhk hzt
 
-private theorem fderiv_prod_eq_partials {F : ℝ × ℝ → ℝ} {x t : ℝ}
-    (hF : DifferentiableAt ℝ F (x, t)) :
-    fderiv ℝ F (x,t) =
-      deriv (fun y ↦ F (y,t)) x • ContinuousLinearMap.fst ℝ ℝ ℝ +
-      deriv (fun s ↦ F (x,s)) t • ContinuousLinearMap.snd ℝ ℝ ℝ := by
-  have hx := (planePartial_hasDeriv_time hF).deriv
-  have ht := (planePartial_hasDeriv_space hF).deriv
-  apply ContinuousLinearMap.ext
-  intro z
-  change fderiv ℝ F (x,t) z = deriv (fun y ↦ F (y,t)) x*z.1+deriv (fun s ↦ F (x,s)) t*z.2
-  rw [hx,ht]
-  have he : z = z.1 • ((1,0) : ℝ × ℝ)+z.2 • ((0,1) : ℝ × ℝ) := by
-    ext <;> simp
-  calc
-    fderiv ℝ F (x,t) z = fderiv ℝ F (x,t) (z.1 • (1,0)+z.2 • (0,1)) := congrArg _ he
-    _ = _ := by simp only [map_add,map_smul,smul_eq_mul,planePartial]; ring
-
 theorem canonicalPrice_fderiv_continuousAt {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
     ContinuousAt (fderiv ℝ (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2)) (x,t) := by
+  have fderiv_eq_partials {F : ℝ × ℝ → ℝ} {x t : ℝ}
+      (hF : DifferentiableAt ℝ F (x, t)) :
+      fderiv ℝ F (x,t) =
+        deriv (fun y ↦ F (y,t)) x • ContinuousLinearMap.fst ℝ ℝ ℝ +
+        deriv (fun s ↦ F (x,s)) t • ContinuousLinearMap.snd ℝ ℝ ℝ := by
+    have hx := (planePartial_hasDeriv_time hF).deriv
+    have ht := (planePartial_hasDeriv_space hF).deriv
+    apply ContinuousLinearMap.ext
+    intro z
+    change fderiv ℝ F (x,t) z = deriv (fun y ↦ F (y,t)) x*z.1+deriv (fun s ↦ F (x,s)) t*z.2
+    rw [hx,ht]
+    have he : z = z.1 • ((1,0) : ℝ × ℝ)+z.2 • ((0,1) : ℝ × ℝ) := by
+      ext <;> simp
+    calc
+      fderiv ℝ F (x,t) z = fderiv ℝ F (x,t) (z.1 • (1,0)+z.2 • (0,1)) := congrArg _ he
+      _ = _ := by simp only [map_add,map_smul,smul_eq_mul,planePartial]; ring
   have hx := canonicalPrice_gradient_continuousAt (x := x) hk hh hhk ht
   have hs := canonicalPrice_time_deriv_continuousAt (x := x) hk hh hhk ht
   have hc := (hx.smul (continuousAt_const (y := ContinuousLinearMap.fst ℝ ℝ ℝ))).add
     (hs.smul (continuousAt_const (y := ContinuousLinearMap.snd ℝ ℝ ℝ)))
   apply hc.congr_of_eventuallyEq
   filter_upwards [continuousAt_snd.preimage_mem_nhds (Ioi_mem_nhds ht)] with z hzt
-  exact fderiv_prod_eq_partials (canonicalPrice_joint_differentiableAt hk hh hhk hzt)
+  exact fderiv_eq_partials (canonicalPrice_joint_differentiableAt hk hh hhk hzt)
 
 theorem canonicalPrice_contDiffAt_one {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :

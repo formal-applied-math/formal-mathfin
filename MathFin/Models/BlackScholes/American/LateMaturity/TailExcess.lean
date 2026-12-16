@@ -33,26 +33,6 @@ open Set Boundary Boundary.Comparison
 open scoped ContDiff
 noncomputable section
 
-/-- Positivity for a first-order differential inequality with zero initial value. -/
-private theorem cap_first_order {F D : ℝ → ℝ} {z : ℝ} (a : ℝ)
-    (hF : ∀ y, HasDerivAt F (D y) y) (h0 : F 0 = 0)
-    (hD : ∀ y ∈ Icc (0 : ℝ) z, 0 ≤ D y - a * F y) :
-    ∀ y ∈ Icc (0 : ℝ) z, 0 ≤ F y := by
-  let W := fun y ↦ Real.exp (-a * y) * F y
-  have hd (y : ℝ) : HasDerivAt W (Real.exp (-a * y) * (D y - a * F y)) y := by
-    convert! (((hasDerivAt_id' y).const_mul (-a)).exp.mul (hF y)) using 1
-    ring
-  have hc : Continuous W := (show Differentiable ℝ W from
-    fun y ↦ (hd y).differentiableAt).continuous
-  have hm : MonotoneOn W (Icc 0 z) :=
-    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 z) hc.continuousOn
-      (fun y _ ↦ (hd y).hasDerivWithinAt)
-      (fun y hy ↦ mul_nonneg (Real.exp_pos _).le (hD y (interior_subset hy)))
-  intro y hy
-  apply (mul_nonneg_iff_of_pos_left (Real.exp_pos (-a*y))).mp
-  have hzero : W 0 = 0 := by simp [W, h0]
-  exact hzero.ge.trans (hm ⟨le_rfl, hy.1.trans hy.2⟩ hy hy.1)
-
 private theorem cap_root_bound {k h c : ℝ} (hkh : k < h) (hc : 0 ≤ c) :
     Hyper.negativeRootMagnitude k h ≤ positiveRoot (k-h-1-c) k := by
   have hs : Real.sqrt ((k-h-1)^2 + 4*k) ≤ Real.sqrt ((k-h-1-c)^2 + 4*k) :=
@@ -67,6 +47,25 @@ theorem cap_excess_nonneg {k h c d z : ℝ} {f g : ℝ → ℝ}
     (hk : 0 < k) (hkh : k < h) (hc : 0 ≤ c) (hd : d ≤ chordCap k h)
     (hf : ProfileData (k - h - 1 - c) k f) (hg : ProfileData (k - h - 1 + 2 - c) h g)
     (hz : 0 ≤ z) (hx : d + z ≤ 0) : 0 ≤ excess f g d z := by
+  -- The integrating factor gives nonnegativity for each first-order inequality below.
+  have nonneg_of_first_order {F D : ℝ → ℝ} {z : ℝ} (a : ℝ)
+      (hF : ∀ y, HasDerivAt F (D y) y) (h0 : F 0 = 0)
+      (hD : ∀ y ∈ Icc (0 : ℝ) z, 0 ≤ D y - a * F y) :
+      ∀ y ∈ Icc (0 : ℝ) z, 0 ≤ F y := by
+    let W := fun y ↦ Real.exp (-a * y) * F y
+    have hd (y : ℝ) : HasDerivAt W (Real.exp (-a * y) * (D y - a * F y)) y := by
+      convert! (((hasDerivAt_id' y).const_mul (-a)).exp.mul (hF y)) using 1
+      ring
+    have hc : Continuous W := (show Differentiable ℝ W from
+      fun y ↦ (hd y).differentiableAt).continuous
+    have hm : MonotoneOn W (Icc 0 z) :=
+      monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 z) hc.continuousOn
+        (fun y _ ↦ (hd y).hasDerivWithinAt)
+        (fun y hy ↦ mul_nonneg (Real.exp_pos _).le (hD y (interior_subset hy)))
+    intro y hy
+    apply (mul_nonneg_iff_of_pos_left (Real.exp_pos (-a*y))).mp
+    have hzero : W 0 = 0 := by simp [W, h0]
+    exact hzero.ge.trans (hm ⟨le_rfl, hy.1.trans hy.2⟩ hy hy.1)
   let u := positiveRoot (k-h-1-c) k
   let v := negativeRoot (k-h-1-c) k
   let H := excess f g d
@@ -95,7 +94,7 @@ theorem cap_excess_nonneg {k h c d z : ℝ} {f g : ℝ → ℝ}
       (deriv (deriv H) y - v * deriv H y - (γ * A y + (k - h * Real.exp (d+y)))) y :=
     ((hdd y).sub ((hD y).const_mul v)).sub (ha y)
   have hWpos : ∀ y ∈ Icc (0 : ℝ) z, 0 ≤ deriv H y - v * H y - A y := by
-    apply cap_first_order u hW (by simp [H, hzero, hslope, A, capPrimitive_zero])
+    apply nonneg_of_first_order u hW (by simp [H, hzero, hslope, A, capPrimitive_zero])
     intro y hy
     have hsum : u + v = -(k-h-1-c) := (roots_sum_product hk.le).1
     have hprod : u * v = -k := (roots_sum_product hk.le).2
@@ -106,7 +105,7 @@ theorem cap_excess_nonneg {k h c d z : ℝ} {f g : ℝ → ℝ}
     have hp := add_nonneg (mul_nonneg (mul_nonneg hc (Real.exp_pos (d+y)).le)
       (sub_nonneg.mpr (hg.ge_one y))) (mul_nonneg (sub_nonneg.mpr hγ) (hap y hy))
     linear_combination hp - hode + (deriv H y) * hsum - (H y) * hprod
-  apply cap_first_order v hD hzero _ z ⟨hz, le_rfl⟩
+  apply nonneg_of_first_order v hD hzero _ z ⟨hz, le_rfl⟩
   intro y hy
   exact (hap y hy).trans (sub_nonneg.mp (hWpos y hy))
 

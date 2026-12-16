@@ -15,6 +15,7 @@ Sign conditions on the alternating derivatives bound the finite Taylor approxima
 ## Main results
 
 * `cm_taylor_bound`
+* `setIntegral_pow_shift_le`: the weighted integral comparison used in the remainder bound.
 
 ## References
 
@@ -67,7 +68,9 @@ private theorem cm_remainder (hf : CompletelyMonotoneFrom f T)
       show y - s = (-1 : ℝ) * (s - y) by ring, mul_pow, pow_succ (-1 : ℝ) n]
     ring
 
-private theorem cm_compare {g : ℝ → ℝ} (hR : 0 < R) (hx : 0 < x) (hxr : x ≤ R)
+/-- For a nonnegative weight, shortening an interval from length `R` to `x` by moving its
+left endpoint bounds the shifted-power integral by `(x / R) ^ n` times the original integral. -/
+theorem setIntegral_pow_shift_le {g : ℝ → ℝ} (hR : 0 < R) (hx : 0 < x) (hxr : x ≤ R)
     (hg : ContinuousOn g (Icc T (T + R))) (hpos : ∀ s, T ≤ s → 0 ≤ g s) (n : ℕ) :
     (∫ s in Ioc (T+R-x) (T+R), (s-(T+R-x))^n * g s) ≤
       (x/R)^n * ∫ s in Ioc T (T+R), (s-T)^n * g s := by
@@ -138,7 +141,7 @@ theorem cm_taylor_bound (hf : CompletelyMonotoneFrom f T) (hR : 0 < R)
       cm_remainder hf hR hy (sub_lt_self _ hx) n
   rw [hsmall]
   refine ⟨sub_nonneg.mp (hbig.symm ▸ hnn T le_rfl), hnn _ hy, ?_⟩
-  refine (cm_compare hR hx hxr hg hpos n).trans ?_
+  refine (setIntegral_pow_shift_le hR hx hxr hg hpos n).trans ?_
   rw [← hbig]
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   apply sub_le_self

@@ -36,21 +36,6 @@ open Set Filter
 open scoped Topology
 noncomputable section
 
-private theorem shifted_argument_limit (T : ℝ) {t : ℝ} (ht : 0 < t) :
-    Tendsto (fun n : ℕ ↦ T+n-n*Real.exp (-t/n)) atTop (𝓝 (T+t)) := by
-  have hu : Tendsto (fun n : ℕ ↦ -t/(n:ℝ)) atTop (𝓝[≠] 0) := by
-    apply tendsto_nhdsWithin_iff.mpr
-    refine ⟨tendsto_natCast_atTop_atTop.const_div_atTop _, ?_⟩
-    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
-    exact div_ne_zero (neg_ne_zero.mpr ht.ne') (by positivity)
-  have hx := (((Real.hasDerivAt_exp 0).tendsto_slope_zero.comp hu).const_mul t).const_add T
-  rw [Real.exp_zero, mul_one] at hx
-  apply hx.congr'
-  filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
-  simp only [Function.comp_apply, zero_add, smul_eq_mul]
-  field_simp
-  ring
-
 private def cmCoeff (f : ℝ → ℝ) (T : ℝ) (n j : ℕ) : ℝ :=
   (n:ℝ)^j / (j.factorial:ℝ) * ((-1:ℝ)^j * iteratedDeriv j f (T+n))
 
@@ -99,9 +84,23 @@ theorem cm_approximation (hf : CompletelyMonotoneFrom f T) :
     simpa only [Function.comp_apply, zero_mul] using hlim
   have hd : Tendsto (fun n ↦ G n - mixSum (cmCoeff f T) n t) atTop (𝓝 0) :=
     squeeze_zero' (herr.mono fun _ h ↦ h.1) (herr.mono fun _ h ↦ h.2) he
+  have hshift :
+      Tendsto (fun n : ℕ ↦ T+n-n*Real.exp (-t/n)) atTop (𝓝 (T+t)) := by
+    have hu : Tendsto (fun n : ℕ ↦ -t/(n:ℝ)) atTop (𝓝[≠] 0) := by
+      apply tendsto_nhdsWithin_iff.mpr
+      refine ⟨tendsto_natCast_atTop_atTop.const_div_atTop _, ?_⟩
+      filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+      exact div_ne_zero (neg_ne_zero.mpr ht.ne') (by positivity)
+    have hx := (((Real.hasDerivAt_exp 0).tendsto_slope_zero.comp hu).const_mul t).const_add T
+    rw [Real.exp_zero, mul_one] at hx
+    apply hx.congr'
+    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+    simp only [Function.comp_apply, zero_add, smul_eq_mul]
+    field_simp
+    ring
   have hG : Tendsto G atTop (𝓝 (f (T+t))) :=
     ((hf (T+t) (le_add_of_nonneg_right ht.le)).1.continuousAt.tendsto).comp
-      (shifted_argument_limit T ht)
+      hshift
   simpa only [sub_zero, sub_sub_cancel] using hG.sub hd
 
 end

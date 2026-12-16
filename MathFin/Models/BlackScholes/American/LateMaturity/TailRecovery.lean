@@ -8,7 +8,7 @@ module
 public import MathFin.Models.BlackScholes.American.LateMaturity.TailContract
 public import MathFin.Models.BlackScholes.American.LateMaturity.TailIntervals
 public import MathFin.Models.BlackScholes.American.LateMaturity.TailExcess
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailChords
+public import MathFin.Probability.Analysis.Parabolic.LineIntervalConvexity
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.StrictFloor
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Put
 public import MathFin.Models.BlackScholes.American.Stopping.Regularity.StockConvexity

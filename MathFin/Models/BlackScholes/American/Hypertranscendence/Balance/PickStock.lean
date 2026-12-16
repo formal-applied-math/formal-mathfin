@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
 public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Rate
+public import MathFin.Probability.Analysis.ExponentialRemainder
 
 /-!
 # The regular term in the stock-gap transform
@@ -41,21 +42,15 @@ private theorem measurable_stock_gap (hk : 0 < k) (h : ℝ) : Measurable (stockG
   unfold stockGap maturityStockBoundary
   fun_prop
 
-/-- A global exponential remainder bound from the tangent inequalities at `x` and `-x`. -/
-private theorem exp_quadratic {x : ℝ} (hx : 0 ≤ x) :
-    |Real.exp x - 1 - x| ≤ Real.exp x * x ^ 2 := by
-  have h := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (-x)) (Real.exp_pos x).le
-  rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at h
-  have h' : Real.exp x - 1 ≤ Real.exp x * x := by linarith
-  rw [abs_of_nonneg (by linarith [Real.add_one_le_exp x] : 0 ≤ Real.exp x - 1 - x)]
-  linarith only [h', mul_le_mul_of_nonneg_right h' hx]
-
 theorem stock_log_quadratic (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     ‖stockGap k h t - (floorBoundary k h : ℂ) * logGap k h t‖ ≤ ‖(logGap k h ^ 2) t‖ := by
   let x := canonicalLogBoundary k h t - Real.log (floorBoundary k h)
   have hs := floor_pos hk h
   have hf := stock_floor hk hh ht
   have hx : 0 ≤ x := sub_nonneg.mpr (Real.log_le_log hs hf)
+  have hremainder : |Real.exp x - 1 - x| ≤ Real.exp x * x ^ 2 := by
+    rw [abs_of_nonneg (by linarith [Real.add_one_le_exp x]), mul_comm (Real.exp x)]
+    exact Real.exp_sub_one_sub_le_sq_mul_exp hx
   have he : floorBoundary k h * Real.exp x = canonicalStockBoundary k h t := by
     unfold x canonicalLogBoundary
     rw [Real.exp_sub, Real.exp_log (hs.trans_le hf), Real.exp_log hs, mul_div_cancel₀ _ hs.ne']
@@ -67,7 +62,7 @@ theorem stock_log_quadratic (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     Real.norm_eq_abs, abs_of_pos hs, abs_of_nonneg hx]
   calc
     _ ≤ floorBoundary k h * (Real.exp x * x^2) :=
-      mul_le_mul_of_nonneg_left (exp_quadratic hx) hs.le
+      mul_le_mul_of_nonneg_left hremainder hs.le
     _ ≤ x^2 := by
       rw [← mul_assoc, he]
       exact mul_le_of_le_one_left (sq_nonneg _) (canonicalStockBoundary_lt_one hk.le ht).le

@@ -148,6 +148,9 @@ Both statements use the actual market exercise boundary with explicit financial 
    [done: Boundary/CompleteMonotonicity.lean]
 3. Name the retained late-maturity declarations for their price or boundary expression.
    [done: LateMaturity/]
+4. Use the same secant comparison for the classical and late-maturity proofs, and the same
+   exponential remainder bound for the log and stock gap estimates.
+   [done: LineIntervalConvexity.lean and ExponentialRemainder.lean]
 
 ## 2026-12-15 — corpus 1150, modules 1328 — joint regularity of the American put price
 
