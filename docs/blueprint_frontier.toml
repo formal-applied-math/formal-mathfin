@@ -337,6 +337,7 @@ E_Q[X] over a set of probability measures Q ≪ P (Delbaen 2002). The library pr
 state space case (thm:coherent-risk-representation) and the dual form of expected shortfall \
 on any probability space."""
 uses = ["thm:coherent-risk-representation", "thm:expected-shortfall-dual"]
+lean = "MathFinFrontier.delbaen_representation"
 area = "risk/measures"
 
 [[node]]
