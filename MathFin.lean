@@ -497,6 +497,10 @@ public import MathFin.Pricing.Value
 public import MathFin.Pricing.DCF.Corollaries
 public import MathFin.Pricing.DCF.RiskNeutralValuation
 public import MathFin.Pricing.DCF.DiscountedGains
+public import MathFin.Pricing.DCF.FirmIncomeTax
+public import MathFin.Pricing.DCF.TaxShield
+public import MathFin.Pricing.DCF.TaxedValuation
+public import MathFin.Pricing.DCF.AdjustmentFormulas
 public import MathFin.Pricing.DCF.MartingaleCashFlows
 public import MathFin.Pricing.DCF.ProportionalValue
 public import MathFin.Pricing.DCF.GordonGrowth
@@ -951,6 +955,8 @@ public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.Augm
 public import MathFin.Models.BlackScholes.American.Stopping.Localization.LocalPriceIto
 -- The American put exercise boundary tends to the strike at expiry
 public import MathFin.Models.BlackScholes.American.Stopping.Regularity.BoundaryExpiryLimit
+-- Exercise-boundary hypertranscendence and the classical solution in the dividend-put market
+public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.MarketStatement
 -- The Andersen-Lake-Offengenden QD+ fixed-point quadrature integrand's endpoint
 -- limits, and that differentiability of the boundary cannot be weakened to continuity
 public import MathFin.Models.BlackScholes.American.AmericanQDPlusLimits

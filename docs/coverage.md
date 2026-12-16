@@ -93,6 +93,12 @@ draft](https://wacc.info/pdfs/S-DCF.pdf). It records the convergent-growth branc
 Theorem 2.3 (p. 60) as reduced cores. The finite zero-terminal-value version of termwise
 equivalence and the constant-cost counterexample have their own statements.
 
+The firm-income-tax extension records `mf-dcf-miles-ezzell-adjustment`, a reduced core of
+Theorem 2.13 covering the default-free finite-horizon forward direction, under deterministic market-value debt ratios, deterministic
+conditional growth of unlevered after-tax cash flows, the given pricing recursions and the
+stated nonvanishing conditions. `DCF.milesEzzell_from_unlevered` derives deterministic WACC
+from deterministic unlevered capital costs. The reverse direction is a separate library theorem.
+
 ### The perpetual American put in closed form (2026-12-13)
 
 One `full` entry in `benchmarks/american_options.json`, `mf-perpetual-american-put`. The perpetual
@@ -100,7 +106,7 @@ value `brownianPerpetualPut` is the supremum over all stopping times of the usua
 filtration, finite or not (`τ = ∞` earns nothing), of the expected discounted put payoff
 (`perpetualPutValue`); it equals the supremum over horizons of the finite-horizon value
 (`perpetualPutValue_eq_iSup`, by dominated convergence at `τ ∧ n`). For positive `K`, `S`, `r`, and `σ` with
-`0 ≤ q ≤ r` it equals `K − S` at or below `S* = K m/(1 + m)` and `(K − S*)(S/S*)^{−m}` above it, with
+`0 ≤ q` it equals `K − S` at or below `S* = K m/(1 + m)` and `(K − S*)(S/S*)^{−m}` above it, with
 `m` the positive root of `m² + (h + 1 − k)m − k = 0`, `k = 2r/σ²`, `h = 2q/σ²`
 (`brownianPerpetualPut_eq`). The upper bound is the existing stationary cap, which bounds the
 finite-horizon value at every horizon (`canonicalPrice_le_stationaryPutCap`); the lower bound
@@ -115,7 +121,7 @@ stopping time with `E[e^{−rτ*}(K − S_τ*)⁺; τ* < ∞] = V(S)` (`brownian
 exercise time. Without dividends the value is a market price in the limit: the American put
 price of the Black–Scholes market at horizon `T`, under the Girsanov pricing measure of that
 horizon, tends to `V(S₀)` as `T → ∞` (`tendsto_americanPrice_market_brownianPerpetualPut`); no
-single pricing measure on the infinite horizon is constructed. `q > r` is not covered. See
+single pricing measure on the infinite horizon is constructed. See
 [`PerpetualPut.lean`](../MathFin/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean).
 
 ### The uniform law on a triangle is completely mixable (2026-12-13)
@@ -4188,6 +4194,26 @@ boundary regularity, classical curvature, strict log-convexity, or `q > r`
 result is claimed by these entries. The dated baseline below records the
 prior corpus audit, not a verification of this addition.
 
+### American put option boundary: analyticity, hypertranscendence, and the classical solution
+
+The hypertranscendence entry carries `formalization_status: full`. Its hypotheses are
+`K > 0`, `r > 0`,
+`q ≥ 0` and `σ > 0`, with no upper bound on the dividend yield. It concerns the same constructed
+boundary as the two convexity entries above. See
+[the reference page](american-put-boundary.md#analyticity-and-hypertranscendence).
+
+| Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
+|---|---|---|---|
+| `mf-american-put-boundary-hypertranscendental` | `0 < B(τ) < K`; `B` and `log(B/K)` are real analytic on `(0, ∞)`; a nonzero complex polynomial in `τ` and the derivatives of orders `0..n` of either has finitely many zeros on each compact subset of `(0, ∞)` | `MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean`, `MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualMarketExerciseBoundary_hypertranscendental` | `full` |
+| `mf-american-put-canonical-classical-solution` | The canonical market price and logarithmic boundary satisfy `DividendPutSolution` for `k > 0` and `0 ≤ h ≤ k` | `MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean`, `MathFin.BlackScholes.AmericanPut.Hyper.canonicalMarketPrice_dividendPutSolution` | `full` |
+
+The default `lake build` passed, including `AxiomAuditGen.lean`, which pins the
+headline to `[propext, Classical.choice, Quot.sound]`, and `lake lint` passed. The
+entry's snippet was verified natively (`ledger verify --use-exec` with `LEDGER_EXEC_LOCAL`). That
+the boundary satisfies no algebraic differential equation over `ℂ(τ)` follows by clearing
+denominators and is not stated separately. Nothing is claimed about the boundary at `τ = 0`.
+The result is new and has not been refereed.
+
 ### Implied volatility for every arbitrage-free price; the straddle form of bisection (2026-11-26)
 
 Three new entries carry `formalization_status: full`, closing issue #317's first
@@ -4769,8 +4795,8 @@ tagged).
 > **Prior (2026-07-18, jump calculus — the Itô–Lévy integral CLM):** corpus **339**,
 > **307 full + 18 wrappers = 325/339 delivery-ready**, 14 reduced cores, 0 placeholders. The
 > **jump/Lévy axis** now carries the compensated-Poisson (Itô–Lévy) stochastic integral all the way
-> to a continuous linear operator and its `L²` isometry — **`cgarryZA/LevyStochCalc`'s (Apache-2.0,
-> cited) axiom #6 in full generality** (`sc-levy-integral-clm-isometry`,
+> to a continuous linear operator and its `L²` isometry on the closure of the marked simple
+> integrands (`sc-levy-integral-clm-isometry`,
 > `Probability/Jumps/PoissonCompensatedIntegralOperator`). The integral `H ↦ ∫ H dÑ` is built on marked
 > simple integrands (`levySimpleModule`, a `Finsupp` submodule of adapted bounded space-time-box
 > coefficients), shown an isometry there (`assembly_isometry`, summing the overlapping-box bilinear
@@ -4783,12 +4809,17 @@ tagged).
 > `sc-levy-isometry-compensated-simple` (the grid double sum
 > `𝔼[(∑ⱼ∑ₗ φⱼₗ·Ñ((tⱼ,tⱼ₊₁]×Aₗ))²] = ∑ⱼ∑ₗ 𝔼[φⱼₗ²]·(tⱼ₊₁−tⱼ)·ν(Aₗ)`,
 > `Probability/Jumps/PoissonCompensatedIntegralL2`) and `sc-levy-isometry-normform` (norm form
-> `𝔼[(∫ H dÑ)²] = ‖H‖²_{L²(dP⊗dt⊗dν)}`) proved axiom #6 at the simple level via the single
+> `𝔼[(∫ H dÑ)²] = ‖H‖²_{L²(dP⊗dt⊗dν)}`) established the isometry at the simple level via the
 > independent-scattering PRM field `indep_of_disjoint_region` (with the diagonal Poisson second
 > moment `𝔼[Ñ(B)²]=ν̂(B)`, a Mathlib gap-fill via the pmf index-shift `(n+1)·c_r(n+1)=r·c_r(n)`); the
 > integral CLM **closes their declared dense-extension follow-up**. **Honest scope**: all four
 > `sc-levy-*` entries are axiom-clean `full`; PRM *existence* (LevyStochCalc's axiom #2 — Mathlib has
 > no PRM substrate) remains a declared, deferred Summit.
+>
+> **Upstream update.** Christian Garry proves the compensated-Poisson process isometry in
+> [LevyStochCalc v0.1.1](https://github.com/cgarryZA/LevyStochCalc/blob/v0.1.1/LevyStochCalc/Poisson/Compensated.lean#L207-L238).
+> The package states its result for the càdlàg integral process. The MathFin CLM above uses
+> the `L²` closure of the library's marked simple integrands.
 >
 > **Prior (2026-07-16, multi-asset matrix Riccati):** the two matrix-Riccati `full` entries
 > `mf-mm-matrix-riccati` / `mf-mm-matrix-value` (`Markets/Microstructure/MatrixMarketMakingRiccati`, BEGV

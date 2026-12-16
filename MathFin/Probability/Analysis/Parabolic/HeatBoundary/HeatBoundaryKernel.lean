@@ -7,7 +7,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.CompactHeatFlow
+public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.CompactHeatFlow
 
 /-! # The half-line heat boundary kernel
 

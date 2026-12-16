@@ -1,17 +1,14 @@
 name: hf-publish
 
 # Refresh the public Hugging Face dataset
-# (formal-applied-math/formal-mathfin-theorems) whenever the benchmark corpus
-# changes on main. The dataset files — JSONL + the card with COMPUTED counts
-# — are built by tools/verify/hf_dataset.py from benchmarks/*.json; this
-# repo is the single source of truth (the originally-published card had
-# rotted to a stale 261-theorem snapshot precisely because it was
-# hand-maintained).
+# (formal-applied-math/formal-mathfin-theorems) whenever the corpus or library
+# sources change on main. Generate the theorem table and card from the same
+# checkout used to mirror the tracked Lean sources and their pins.
 #
 # Requires the repo secret HF_TOKEN (a Hugging Face WRITE token):
 #   gh secret set HF_TOKEN
-# huggingface_hub skips files whose content is unchanged, so re-runs are
-# cheap and no-op pushes create no noise.
+# Publish the table, card and sources in one Hub commit so a failed upload
+# cannot leave a mixture of source revisions.
 #
 # Deliberately push-to-main only (never pull_request): the job carries a
 # write secret and publishes externally.
@@ -21,6 +18,14 @@ on:
     branches: [main]
     paths:
       - 'benchmarks/**'
+      - 'MathFin/**'
+      - 'MathFin.lean'
+      - 'lean-toolchain'
+      - 'lakefile.lean'
+      - 'lake-manifest.json'
+      - 'LICENSE'
+      - 'CITATION.cff'
+      - 'docs/references.bib'
       - 'tools/verify/hf_dataset.py'
       - '.github/workflows/hf-publish.yml'
   workflow_dispatch:
@@ -34,13 +39,18 @@ concurrency:
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build dataset files (JSONL + card with computed counts)
-        run: python3 -m tools.verify.hf_dataset --out dist/hf
+      - name: Stage the theorem table and the matching Lean sources
+        shell: bash
+        run: |
+          python3 -m tools.verify.hf_dataset --out dist/hf --source-commit "$GITHUB_SHA"
+          git archive "$GITHUB_SHA" MathFin MathFin.lean lean-toolchain lakefile.lean \
+            lake-manifest.json LICENSE CITATION.cff docs/references.bib | tar -xf - -C dist/hf
 
       - name: Upload to Hugging Face
         env:
@@ -49,14 +59,32 @@ jobs:
           pip install --quiet huggingface_hub
           python3 - <<'EOF'
           import os
-          from huggingface_hub import HfApi
+          from pathlib import Path
+
+          from huggingface_hub import CommitOperationAdd, CommitOperationDelete, HfApi
 
           api = HfApi(token=os.environ["HF_TOKEN"])
-          api.upload_folder(
-              repo_id="formal-applied-math/formal-mathfin-theorems",
-              repo_type="dataset",
-              folder_path="dist/hf",
-              commit_message="ci: refresh dataset from formal-mathfin main",
+          repo_id = "formal-applied-math/formal-mathfin-theorems"
+          parent = api.repo_info(repo_id, repo_type="dataset", revision="main").sha
+          remote_files = api.list_repo_files(repo_id, repo_type="dataset", revision=parent)
+          root = Path("dist/hf")
+          files = {path.relative_to(root).as_posix(): path
+                   for path in sorted(root.rglob("*")) if path.is_file()}
+          operations = [CommitOperationAdd(path_in_repo=name, path_or_fileobj=path)
+                        for name, path in files.items()]
+          operations.extend(
+              CommitOperationDelete(path_in_repo=name, is_folder=False)
+              for name in remote_files
+              if name.startswith("MathFin/") and name.endswith(".lean") and name not in files
           )
-          print("uploaded dist/hf -> formal-applied-math/formal-mathfin-theorems")
+          commit = api.create_commit(
+              repo_id=repo_id,
+              repo_type="dataset",
+              revision="main",
+              parent_commit=parent,
+              operations=operations,
+              commit_message="ci: refresh theorem table and Lean sources",
+              commit_description=f"GitHub source commit: {os.environ['GITHUB_SHA']}",
+          )
+          print(f"Published {commit.commit_url}")
           EOF

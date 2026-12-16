@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.HeatBoundaryExtension
+public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryExtension
 
 /-! # Strict finite-time contraction of cross-boundary heat propagation
 

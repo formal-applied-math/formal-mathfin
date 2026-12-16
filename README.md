@@ -12,9 +12,9 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1148 results from the literature in
+The [corpus](docs/glossary.md#corpus) records 1149 results from the literature in
 [`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1100 are proved in
-full, 19 restate a lemma from Mathlib or BrownianMotion, and 29 are
+full, 19 restate a lemma from Mathlib or BrownianMotion, and 30 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and
@@ -79,7 +79,7 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Twenty-nine of the results prove less than the theorem they are named after.
+- **Reduced cores.** Thirty of the results prove less than the theorem they are named after.
   One assumes a structure whose fields include the textbook conclusion, six rest on a named
   hypothesis that is not proved, and eighteen prove a special case or part of the theorem. The
   kinds overlap and are not exhaustive (several entries are narrow re-exports of one identity
@@ -169,8 +169,8 @@ Lean module headers and commit history identify formalization authors, and the
   conjecture in the form of Gulisashvili's formula (55) (Gulisashvili's Theorem 4.2, the criterion
   by sharp rises of the scale and a counterexample), and the market of a value revealed at a random time
   ([preprint](https://doi.org/10.5281/zenodo.24967704)).
-- [Robert Martin](https://github.com/robertmartin8): log-convexity of the American put exercise
-  boundary, and the SVI polynomial-sign certificate, ported from his
+- [Robert Martin](https://github.com/robertmartin8): log-convexity and hypertranscendence of
+  the American put exercise boundary, and the SVI polynomial-sign certificate, ported from his
   [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity) and
   [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI).
 - [Anoop R. Menon](https://github.com/anoopmenon9): Doob's Lᵖ maximal inequality for

@@ -246,6 +246,7 @@ graph TD
   americanPutDominatesEuropean["The American put value dominates the Black–Scholes European price"]:::proved
   americanPutObstacleComparison["Comparison with subsolutions for a classical solution, across the obstacle"]:::proved
   americanPutTimeMonotonicity["More time to expiry cannot reduce the price of a classical solution"]:::proved
+  americanPutTotalReturnMarket["The American dividend put in the total-return Black–Scholes market"]:::proved
   americanPutWaitingInequality["Dynamic programming: the American put value dominates its discounted evolution"]:::proved
   aptPricing["APT exact-factor pricing"]:::proved
   bachelierCall["Bachelier call price formula"]:::proved
@@ -264,6 +265,8 @@ graph TD
   crrBsConvergence["Cox–Ross–Rubinstein convergence to Black–Scholes"]:::proved
   dcfFtap["Finite-horizon FTAP for discounted cash flow"]:::proved
   dcfFtapContinuation["Discounted cash-flow valuation under a gains martingale measure"]:::proved
+  dcfMilesEzzell["The Miles–Ezzell WACC adjustment"]:::proved
+  dcfRiskFreeDebtInterest["Interest on default-free refinanced debt"]:::proved
   dmwFtap["Dalang–Morton–Willinger FTAP for one asset on a general space"]:::proved
   dupireZeroRates["Dupire's formula at zero rates, from the conditional local variance"]:::proved
   esscherPremiumIsPrice["The Esscher premium is a price"]:::proved
@@ -394,6 +397,8 @@ graph TD
   americanPutStockBoundaryCurvature["Strict convexity of the exercise boundary in stock units for a classical solution"]:::proved
   americanPutFreeBoundarySolution["The American put price solves the free-boundary problem"]:::proved
   americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
+  americanPutBoundaryHypertranscendental["Hypertranscendence of the American put exercise boundary"]:::proved
+  americanPutSmoothBoundary["Smoothness of the American put exercise boundary"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
     relaxedControlledDiffusion["Relaxed controlled diffusions"]:::frontier
     logOptimalNumeraire["Log-optimal portfolio is the numéraire"]:::frontier
@@ -444,7 +449,6 @@ graph TD
     zakaiUniquenessSingularControl["Zakai uniqueness under singular control"]:::frontier
   end
   subgraph frontier_valuationAmerican["⏳ frontier · Valuation · American options and optimal stopping"]
-    americanPutSmoothBoundary["Smoothness of the American put exercise boundary"]:::frontier
     americanPutSuperhedgingPrice["The American put value is the superhedging price"]:::frontier
     longstaffSchwartz["Longstaff–Schwartz regression for American options"]:::frontier
     robustAmericanIrregularDuality["Robust American hedging with irregular payoffs"]:::frontier
@@ -700,6 +704,12 @@ graph TD
   americanPutSmoothSolution --> americanPutObstacleComparison
   americanPutFreeBoundaryProblem --> americanPutTimeMonotonicity
   americanPutSmoothSolution --> americanPutTimeMonotonicity
+  americanPrice --> americanPutTotalReturnMarket
+  americanPutValue --> americanPutTotalReturnMarket
+  brownianMotion --> americanPutTotalReturnMarket
+  market --> americanPutTotalReturnMarket
+  pricingMeasure --> americanPutTotalReturnMarket
+  exponentialMartingaleIndependentIncrements --> americanPutTotalReturnMarket
   americanPutValue --> americanPutWaitingInequality
   brownianMotion --> americanPutWaitingInequality
   snellEnvelope --> americanPutWaitingInequality
@@ -789,6 +799,11 @@ graph TD
   emm --> dcfFtapContinuation
   dcfFiniteContinuation --> dcfFtapContinuation
   dcfGainsEmm --> dcfFtapContinuation
+  costOfCapital --> dcfMilesEzzell
+  dcfFiniteContinuation --> dcfMilesEzzell
+  dcfValuation --> dcfMilesEzzell
+  emm --> dcfRiskFreeDebtInterest
+  dcfGainsEmm --> dcfRiskFreeDebtInterest
   emm --> dmwFtap
   market --> dmwFtap
   pricingMeasure --> dmwFtap
@@ -1589,6 +1604,49 @@ graph TD
   isometryExtension --> americanPutBoundaryConvex
   itoFormulaC2 --> americanPutBoundaryConvex
   pricingEquationDirichlet --> americanPutBoundaryConvex
+  americanPutFreeBoundaryProblem --> americanPutBoundaryHypertranscendental
+  americanPutValue --> americanPutBoundaryHypertranscendental
+  brownianMotion --> americanPutBoundaryHypertranscendental
+  brownianNaturalFiltration --> americanPutBoundaryHypertranscendental
+  canonicalAmericanPrice --> americanPutBoundaryHypertranscendental
+  commonFiltrationItoIntegral --> americanPutBoundaryHypertranscendental
+  localMartingale --> americanPutBoundaryHypertranscendental
+  snellEnvelope --> americanPutBoundaryHypertranscendental
+  americanPutBoundaryContinuous --> americanPutBoundaryHypertranscendental
+  americanPutBoundaryMonotone --> americanPutBoundaryHypertranscendental
+  americanPutDiscountedSupermartingale --> americanPutBoundaryHypertranscendental
+  americanPutFreeBoundarySolution --> americanPutBoundaryHypertranscendental
+  americanPutInteriorPde --> americanPutBoundaryHypertranscendental
+  americanPutOptimalExercise --> americanPutBoundaryHypertranscendental
+  americanPutSpotConvexity --> americanPutBoundaryHypertranscendental
+  americanPutWaitingInequality --> americanPutBoundaryHypertranscendental
+  bermudanApproximation --> americanPutBoundaryHypertranscendental
+  bermudanSnellEnvelope --> americanPutBoundaryHypertranscendental
+  isometryExtension --> americanPutBoundaryHypertranscendental
+  itoFormulaC2 --> americanPutBoundaryHypertranscendental
+  pricingEquationDirichlet --> americanPutBoundaryHypertranscendental
+  americanPutFreeBoundaryProblem --> americanPutSmoothBoundary
+  americanPutSmoothSolution --> americanPutSmoothBoundary
+  americanPutValue --> americanPutSmoothBoundary
+  brownianMotion --> americanPutSmoothBoundary
+  brownianNaturalFiltration --> americanPutSmoothBoundary
+  canonicalAmericanPrice --> americanPutSmoothBoundary
+  commonFiltrationItoIntegral --> americanPutSmoothBoundary
+  localMartingale --> americanPutSmoothBoundary
+  snellEnvelope --> americanPutSmoothBoundary
+  americanPutBoundaryContinuous --> americanPutSmoothBoundary
+  americanPutBoundaryMonotone --> americanPutSmoothBoundary
+  americanPutDiscountedSupermartingale --> americanPutSmoothBoundary
+  americanPutFreeBoundarySolution --> americanPutSmoothBoundary
+  americanPutInteriorPde --> americanPutSmoothBoundary
+  americanPutOptimalExercise --> americanPutSmoothBoundary
+  americanPutSpotConvexity --> americanPutSmoothBoundary
+  americanPutWaitingInequality --> americanPutSmoothBoundary
+  bermudanApproximation --> americanPutSmoothBoundary
+  bermudanSnellEnvelope --> americanPutSmoothBoundary
+  isometryExtension --> americanPutSmoothBoundary
+  itoFormulaC2 --> americanPutSmoothBoundary
+  pricingEquationDirichlet --> americanPutSmoothBoundary
   emm --> calibratedMartingaleMeasures
   marketCarrMadan --> calibratedMartingaleMeasures
   brownianMotion --> markovMartingale
@@ -1604,8 +1662,6 @@ graph TD
   brownianMotion --> supercooledStefanSolution
   itoIntegralClm --> zakaiEquation
   vasicekBondPde --> affineTermStructure
-  americanPutFreeBoundarySolution --> americanPutSmoothBoundary
-  americanPutSmoothSolution --> americanPutSmoothBoundary
   americanPutDominatesEuropean --> americanPutSuperhedgingPrice
   marketCompleteness --> americanPutSuperhedgingPrice
   forwardStartCall --> asianConditioningBound
@@ -1914,6 +1970,7 @@ graph TD
 | `thm:american-put-dominates-european` The American put value dominates the Black–Scholes European price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-dominates-european%22%20in%3Abody) |
 | `thm:american-put-obstacle-comparison` Comparison with subsolutions for a classical solution, across the obstacle | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-obstacle-comparison%22%20in%3Abody) |
 | `thm:american-put-time-monotonicity` More time to expiry cannot reduce the price of a classical solution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-time-monotonicity%22%20in%3Abody) |
+| `thm:american-put-total-return-market` The American dividend put in the total-return Black–Scholes market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-total-return-market%22%20in%3Abody) |
 | `thm:american-put-waiting-inequality` Dynamic programming: the American put value dominates its discounted evolution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-waiting-inequality%22%20in%3Abody) |
 | `thm:apt-pricing` APT exact-factor pricing | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aapt-pricing%22%20in%3Abody) |
 | `thm:bachelier-call` Bachelier call price formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abachelier-call%22%20in%3Abody) |
@@ -1932,6 +1989,8 @@ graph TD
 | `thm:crr-bs-convergence` Cox–Ross–Rubinstein convergence to Black–Scholes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acrr-bs-convergence%22%20in%3Abody) |
 | `thm:dcf-ftap` Finite-horizon FTAP for discounted cash flow | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-ftap%22%20in%3Abody) |
 | `thm:dcf-ftap-continuation` Discounted cash-flow valuation under a gains martingale measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-ftap-continuation%22%20in%3Abody) |
+| `thm:dcf-miles-ezzell` The Miles–Ezzell WACC adjustment | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-miles-ezzell%22%20in%3Abody) |
+| `thm:dcf-risk-free-debt-interest` Interest on default-free refinanced debt | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adcf-risk-free-debt-interest%22%20in%3Abody) |
 | `thm:dmw-ftap` Dalang–Morton–Willinger FTAP for one asset on a general space | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Admw-ftap%22%20in%3Abody) |
 | `thm:dupire-zero-rates` Dupire's formula at zero rates, from the conditional local variance | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adupire-zero-rates%22%20in%3Abody) |
 | `thm:esscher-premium-is-price` The Esscher premium is a price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aesscher-premium-is-price%22%20in%3Abody) |
@@ -2062,6 +2121,8 @@ graph TD
 | `thm:american-put-stock-boundary-curvature` Strict convexity of the exercise boundary in stock units for a classical solution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-stock-boundary-curvature%22%20in%3Abody) |
 | `thm:american-put-free-boundary-solution` The American put price solves the free-boundary problem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-free-boundary-solution%22%20in%3Abody) |
 | `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
+| `thm:american-put-boundary-hypertranscendental` Hypertranscendence of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-hypertranscendental%22%20in%3Abody) |
+| `thm:american-put-smooth-boundary` Smoothness of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-smooth-boundary%22%20in%3Abody) |
 | `def:calibrated-martingale-measures` Calibrated martingale measures of finite entropy | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acalibrated-martingale-measures%22%20in%3Abody) |
 | `def:marchenko-pastur-law` The Marchenko–Pastur law | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |
 | `def:markov-martingale` Markov martingales | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Amarkov-martingale%22%20in%3Abody) |
@@ -2075,7 +2136,6 @@ graph TD
 | `def:supercooled-stefan-solution` Physical solutions of the supercooled Stefan problem | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Asupercooled-stefan-solution%22%20in%3Abody) |
 | `def:zakai-equation` The Zakai equation | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Azakai-equation%22%20in%3Abody) |
 | `thm:affine-term-structure` Affine term structure | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aaffine-term-structure%22%20in%3Abody) |
-| `thm:american-put-smooth-boundary` Smoothness of the American put exercise boundary | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-smooth-boundary%22%20in%3Abody) |
 | `thm:american-put-superhedging-price` The American put value is the superhedging price | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-superhedging-price%22%20in%3Abody) |
 | `thm:asian-conditioning-bound` Asian average-strike call: the conditioning bound and its gap | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aasian-conditioning-bound%22%20in%3Abody) |
 | `thm:barrier-lookback-closed-forms` Barrier and lookback closed forms | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abarrier-lookback-closed-forms%22%20in%3Abody) |

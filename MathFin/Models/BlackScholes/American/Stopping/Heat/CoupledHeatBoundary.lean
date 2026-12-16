@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.HeatBoundaryContraction
+public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryContraction
 public import Mathlib.Topology.MetricSpace.Contracting
 
 /-! # Solving the coupled boundary-input equations
