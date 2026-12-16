@@ -1454,31 +1454,31 @@
     },
     "mf-bond-portfolio-value-is-market-price": {
       "benchmark_file": "interest_rates.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.0,
-      "input_hash": "9149e6dd78e58a905fa6308ea1a196b3123f98f3afdf6308b0b4aaa9116b15d1",
-      "verified_at_commit": "dc93cbae"
+      "date": "2026-12-14",
+      "elapsed_s": 2.2,
+      "input_hash": "62dbea0799b500bfc3add61b60f8bd5dd4ef652cae7c163489597cd4fb94ec71",
+      "verified_at_commit": "7932a03e"
     },
     "mf-bond-price-convexity-market": {
       "benchmark_file": "interest_rates.json",
-      "date": "2026-12-10",
+      "date": "2026-12-14",
       "elapsed_s": 2.1,
-      "input_hash": "016b56c3e78baff0055c93a5d32bb75818d4bd64294e1aaad13d915904b9fe00",
-      "verified_at_commit": "dc93cbae"
+      "input_hash": "067855cd3ca967f104c94df9254820c24e81e43cfa1aa705d334ae4a77d03d08",
+      "verified_at_commit": "7932a03e"
     },
     "mf-bond-price-duration-market": {
       "benchmark_file": "interest_rates.json",
-      "date": "2026-12-10",
+      "date": "2026-12-14",
       "elapsed_s": 2.0,
-      "input_hash": "61219b3c2d1b3b54eb107d9dd3f361377dcd60c3bcd1025099eb7df3a47f66e6",
-      "verified_at_commit": "dc93cbae"
+      "input_hash": "db7fecfe30feb27943722145e594513c04c33ade116333dafa45c117b4acc7bb",
+      "verified_at_commit": "7932a03e"
     },
     "mf-bond-redington-local-min": {
       "benchmark_file": "interest_rates.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.0,
-      "input_hash": "992db6d4bb63ecac839f44b53bbfa64b01d24376b74a7e8f69325e4945d133bb",
-      "verified_at_commit": "dc93cbae"
+      "date": "2026-12-14",
+      "elapsed_s": 2.2,
+      "input_hash": "d35de5d1753e6d3ede424627d213396ed3665081bcc93177e61c68c805651b76",
+      "verified_at_commit": "7932a03e"
     },
     "mf-bond-single-conv": {
       "benchmark_file": "interest_rates.json",
@@ -3365,10 +3365,10 @@
     },
     "mf-deterministic-bond-market-pricing-measure": {
       "benchmark_file": "interest_rates.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.1,
-      "input_hash": "71afb9144975cc41f6458f19e03de7abb38238f2157991ac21a0372b1e48c319",
-      "verified_at_commit": "dc93cbae"
+      "date": "2026-12-14",
+      "elapsed_s": 2.2,
+      "input_hash": "8c0d3e7b73bc5ff3e91bd42133a2d2b789adb68e05cf1920b7aefa14b7fcc7c2",
+      "verified_at_commit": "7932a03e"
     },
     "mf-dirty-price-drops-by-coupon": {
       "benchmark_file": "interest_rates.json",
@@ -4240,10 +4240,10 @@
     },
     "mf-immunization-market-price": {
       "benchmark_file": "interest_rates.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.1,
-      "input_hash": "d86000c55cd71faf162b498648f56ec3485019e123ef712696b3f35b75c0551c",
-      "verified_at_commit": "dc93cbae"
+      "date": "2026-12-14",
+      "elapsed_s": 2.2,
+      "input_hash": "d1e933885c3e6cbac3e97371971575af8f07c31f7e846672d6d7e59b8af71c64",
+      "verified_at_commit": "7932a03e"
     },
     "mf-implied-correlation-dispersion": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -4835,17 +4835,17 @@
     },
     "mf-key-rate-market-price": {
       "benchmark_file": "interest_rates.json",
-      "date": "2026-12-10",
+      "date": "2026-12-14",
       "elapsed_s": 2.1,
-      "input_hash": "fdbbc35ab230f739f87716005c79a005e7745b8b646d460347145cf518d6f88b",
-      "verified_at_commit": "dc93cbae"
+      "input_hash": "8edfda82ea7e58cc59af439632bb378f368db45e6cfddfdf4f1bad10aea452f9",
+      "verified_at_commit": "7932a03e"
     },
     "mf-key-rate-partials-sum-to-yield-derivative": {
       "benchmark_file": "interest_rates.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.0,
-      "input_hash": "c9f20f5a1e1b70fddb4ae78c57f26144a4ec4e3a50b87a141daacd1f6b930d20",
-      "verified_at_commit": "dc93cbae"
+      "date": "2026-12-14",
+      "elapsed_s": 2.1,
+      "input_hash": "73230e795c10af42d71be413ba79261fdb082c6d6d3dfbef47a801ccc972b2de",
+      "verified_at_commit": "7932a03e"
     },
     "mf-kirk-zero-strike-margrabe": {
       "benchmark_file": "exotic_options.json",
