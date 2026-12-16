@@ -419,9 +419,9 @@
     "gir-risk-neutral-drift-unique": {
       "benchmark_file": "girsanov_finance.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "fd7bcb79333b09dc127216062f8c3a5a9d94045eda1071b750f8ee03358d84b2",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.9,
+      "input_hash": "f8ddd826b1942c456754cb473ffbc60d7ad4c3ce18567c4182d8fdf100d777a5",
+      "verified_at_commit": "14c04c4"
     },
     "gir-simple-adapted": {
       "benchmark_file": "girsanov_finance.json",
@@ -600,10 +600,10 @@
     },
     "mf-aave-health-factor-first-passage-liquidation-probability": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-15",
-      "elapsed_s": 3.0,
-      "input_hash": "0fcf7f41f1bf60c1423b07d5e4401c6ba40c4cacd440dd85e95941c830762023",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 3.2,
+      "input_hash": "3e7424c120b3cc6ef2e867e510918c2d4aec9777a5468fc9d8beceec4f8a88ef",
+      "verified_at_commit": "14c04c4"
     },
     "mf-aave-health-factor-terminal-liquidation-probability": {
       "benchmark_file": "defi.json",
@@ -712,10 +712,10 @@
     },
     "mf-american-put-ge-market-european-put": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.5,
-      "input_hash": "4410c38c5654ebc1e508f4fd309822875af29a7e443f9f0b57a8fae2d5c5fb0e",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "f749af7fd7fd4b2c4585ec2b4b83e90bf14a964ba9d07699400e59f2a6a137a5",
+      "verified_at_commit": "14c04c4"
     },
     "mf-american-put-local-price-ito": {
       "benchmark_file": "american_options.json",
@@ -748,9 +748,9 @@
     "mf-american-put-premium-strict": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-16",
-      "elapsed_s": 3.0,
-      "input_hash": "0fce34f338c8c52e82ae1fb90c963926e597c6cc7650ddf52bc35a92f6dfdbf5",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.3,
+      "input_hash": "15a2971825f5cddfcfa64824031f7481205ce9e64ece6d41234f2cbecc9e80e1",
+      "verified_at_commit": "14c04c4"
     },
     "mf-american-put-right-augmentation-invariance": {
       "benchmark_file": "american_options.json",
@@ -818,30 +818,30 @@
     "mf-asian-avgstrike-bs-conditioning-bound": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "647f39846398a15eb167fd6b0706c882c8f47222215c8ce09b456391b0e1552c",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "88449e462928db30f089473efe26fb657f263d86b9391d90d960c76d9174146d",
+      "verified_at_commit": "14c04c4"
     },
     "mf-asian-avgstrike-conditioning-lower-bound": {
       "benchmark_file": "exotic_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "3bb21a13a64c5cf3ec355a3f2f0f2ca4427e9a10bbcdb080d1d01d365a363fdb",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "4f7954fa18f82328a5234cea01ca2c495506d1a245475a6d338af9ab6e0bffd9",
+      "verified_at_commit": "14c04c4"
     },
     "mf-asian-avgstrike-expsum-gaussian-positive-part": {
       "benchmark_file": "exotic_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "870f447128dc6a91df43ef31ee7d669b286381b154221fd35f051c67a9690bb0",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.0,
+      "input_hash": "eb197bf04219fbd19e94e448b75e53ae2148fc3a0db5589c8741173ff7307edf",
+      "verified_at_commit": "14c04c4"
     },
     "mf-asian-avgstrike-one-fixing-market-price": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "896c8f61383c83ae968d74acd283ef18e3da17fb03187b79ada3baeafcac78d0",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "1c6cae8f9ec5e7226f36415bbdc2060de5cffb9b09a82afe52ddbc408d438896",
+      "verified_at_commit": "14c04c4"
     },
     "mf-asian-geom-driver-gaussian": {
       "benchmark_file": "exotic_options.json",
@@ -1237,10 +1237,10 @@
     },
     "mf-bisection-straddle": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "c43360fe0f2ad2036b1cda708274aea20083a6d982485c8addc94ba89cb47ea0",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.0,
+      "input_hash": "a27143a7c987aebd1487b2f9deacf9bc0b75e4efc585b984b04297421e2b9db4",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bivariate-normal-gaussian-characterization": {
       "benchmark_file": "stochastic_foundations.json",
@@ -1253,15 +1253,15 @@
       "benchmark_file": "credit.json",
       "date": "2026-12-16",
       "elapsed_s": 2.5,
-      "input_hash": "f4d148812a56540666d89a1a31df152e5c19a2994025d02e68afbaac343a658a",
-      "verified_at_commit": "d64510e"
+      "input_hash": "3ca2683efda97a3263381899ad59f5b4736a0a7ede9bf9d65236c2abd6da1902",
+      "verified_at_commit": "14c04c4"
     },
     "mf-black-cox-first-passage-default": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "6bb57697f0dd521d9995b03bc0c913d31d63888bc71605dc2fd4b2eb617e3541",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "341b5895d8a349ae29902a2b5bb8836e7f9f1228bca82269af1d0b9f50bf09b8",
+      "verified_at_commit": "14c04c4"
     },
     "mf-black-futures": {
       "benchmark_file": "black_scholes.json",
@@ -1295,57 +1295,57 @@
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
       "elapsed_s": 2.5,
-      "input_hash": "e9228712bcaa1d9f19c34720b994a9ce58fa3126efc8c842fa3f6cb3291499b0",
-      "verified_at_commit": "d64510e"
+      "input_hash": "c5f0cd5daf45466c036bdbe50148f5107d0636d5c36cdbcb4ca38f5453a2efd7",
+      "verified_at_commit": "14c04c4"
     },
     "mf-black-scholes-esscher-pricing": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
       "elapsed_s": 2.8,
-      "input_hash": "fd149df9c521f99bd6176114164081bc78c6f026b8b1f4b1aa02b0cb7fac10f4",
-      "verified_at_commit": "d64510e"
+      "input_hash": "d836b5c4f9557fcd7277fc03c87722d4752aef61e762e9bfe7a0db0ba0ab2fff",
+      "verified_at_commit": "14c04c4"
     },
     "mf-black-scholes-log-contract-discrete-swap": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "0079e0740dcdceff259e0acba092e8221af4cb72f03d74dee1f8cb7d097ee00e",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "ed067d969a9db15c608841c6cfa3496cc8c028f1e6701caa335a2b4c9425b57d",
+      "verified_at_commit": "14c04c4"
     },
     "mf-black-scholes-lognormal-density": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.8,
-      "input_hash": "84a4dbe4e3b83f12dc053485fd35906612b03edeb59de097f6f151c1206671aa",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.1,
+      "input_hash": "808cfdf90e535ebe32051049e792a36b50a9fa17401b5be950ff5e276de1947a",
+      "verified_at_commit": "14c04c4"
     },
     "mf-black-scholes-market-pricing-measure": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "fdc813873e92e0db77ba88af5363d471c91d0ff6ea7f85f3d688d7b5ac1c9685",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.0,
+      "input_hash": "ed2248e2ed981c36713ef22c3db92fb3798d9b2ee968cb5aed8dfc386a246132",
+      "verified_at_commit": "14c04c4"
     },
     "mf-black-scholes-price-law": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "45d12c51f5d43ec169bc1613c6dc7d9d356c71f51de0daa0e795973e82020d78",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "26e9fab519b3919da00d2c8b5a89316675d682e1ad76d8648c7351b72df98b69",
+      "verified_at_commit": "14c04c4"
     },
     "mf-black-scholes-pricing-measure-unique-bounded": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "26e3cb1d4528c1dd0a94af23cacfded78690bc0606fab663976fc33b0e0a7b16",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.2,
+      "input_hash": "ea459ae0fb8b205c7f95aebd11cc80d0a4627f8a3c609cd077044e2b8e673546",
+      "verified_at_commit": "14c04c4"
     },
     "mf-black-scholes-pricing-measure-unique-l2": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "cad244b3eef9704c4fab89f6b81f9a930a45ac2c8da7f8af4080071ab51f0350",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "e1dc7c18e75f71bdbbe3e1ad5dd7c1987279d92d591333ef9ab69edbf0dfa253",
+      "verified_at_commit": "14c04c4"
     },
     "mf-black76-delta": {
       "benchmark_file": "black_scholes.json",
@@ -1525,9 +1525,9 @@
     "mf-bounded-law-complete-mixability": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.1,
-      "input_hash": "ee3e14a355ec9da3275b20f61f2f30382d584fe6199d8de9b15a209cb14939ef",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "7e2f57d78ecb08235b6026f9f432affa7f5c0001252a50069266c7ded1d4bdca",
+      "verified_at_commit": "14c04c4"
     },
     "mf-box-spread-identity": {
       "benchmark_file": "black_scholes.json",
@@ -1539,16 +1539,16 @@
     "mf-breeden-litzenberger": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "adcfd8e5d4b2c8a6022a1bc74684faf4e0263409c7744b3b77aa2c2572314288",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.9,
+      "input_hash": "b006b0da9f4d76159dfcb852a7690dd1aa84f1687b71b3c396a0e192ff630662",
+      "verified_at_commit": "14c04c4"
     },
     "mf-breeden-litzenberger-jump-diffusion": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "266ad0e3fb6cc720b083aad766b2a09527a4b121b2f74db4f073b5555e7e12ee",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.9,
+      "input_hash": "812ebde90b2a70293276deb813255c0027ec3fff3585a31657a773d4f2b14a9f",
+      "verified_at_commit": "14c04c4"
     },
     "mf-brownian-markov-condexp": {
       "benchmark_file": "stochastic_foundations.json",
@@ -1560,23 +1560,23 @@
     "mf-bs-call-contract-hedge": {
       "benchmark_file": "contracts.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "7efdc7098611294ce186279a69e1e2152c54ec40fea7223586a7a099b3c8e0f8",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.5,
+      "input_hash": "3ca6309ca0858fb220b0c66d286568d3dde617b7dd076d41f68c34a6ee4bfca1",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-call-contract-value-pathassets": {
       "benchmark_file": "contracts.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "2523d55147f127bfdb6ab59f1d2d8c1aac7b0cf22fffe0d9410d493c1a5879f7",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "42a6251ceb146c8bccd748fbccff8222ac0fa1ff86f906579ce015df1bc9dc0d",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-call-strictly-convex-in-spot": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "58463190d9dc72a8121e860e5ef0cb69293439dc159c8238d835a5d099700e2f",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "4a808a25f19027bed080cb0abe403607e07a6ac77ea1f0515208901fe28abc56",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-call-tends-to-spot-high-vol": {
       "benchmark_file": "volatility_smile.json",
@@ -1615,31 +1615,31 @@
     },
     "mf-bs-european-call-hedge-in-stock": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "2b1d14eb98b70aa4eeaf55ae15f89134c876228c3679505b2e78b5a8101d605b",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "2fecea7439fe50d5a8ecb833e40374b0dccc871073590efc830cad644a41b6c5",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-european-call-hedge-is-delta": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "687593e6f2b27dd3cce983f63398b4dd97550216ed56676c1ed9da069a29faa8",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "516a9c29b41e9c83e1ddfdd098770a52790332eacee6550ccb9274000ab8673d",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-formulas-every-date": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "acbc133f86002af93b6003eeef3663f877edac56b39baf91510dda245f5a52e8",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "ad51f406b8c49e4490f58d5da801e2c8f81a3b09446cbf76ee8ee820d95eaf4b",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-gaussian-smoothing": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "c5107b4df3cf89a198eade3c87420d3173e9afa91e7a92bf751bf00a89a5f87c",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "8d7cd8a372de07090758104e548e7b35aa02dde1fae8b7d64cb545793ebc5155",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-heat-equation-brownian-coordinate": {
       "benchmark_file": "black_scholes.json",
@@ -1650,24 +1650,24 @@
     },
     "mf-bs-market-american-put-price": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.9,
-      "input_hash": "5f9df1feb6d47fee901e5cc72a4d6bd1f0bcfc844cf6234ffc261a00b60fb383",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 4.0,
+      "input_hash": "39fd9790dc9a7d8af43d2be6ee11402a47d79317d1a56d304e039d36e0a1b8db",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-market-call-price": {
       "benchmark_file": "contracts.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "97137c05d8a8feded5cba797a96489cf74a3021f5a73739a5295abe0573beb96",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.3,
+      "input_hash": "56631a039302f9345d4e3b8cfb722363f7a14e3af80921a2344dbb63d205589b",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-market-pricing-measure": {
       "benchmark_file": "contracts.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "a48b521602c66e1137d1c2e9b60afe8ad71080e38c760e33617c1e58ea542952",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "b31da3e4ed4d9ca3da22a8eaffd7f935ea98e12d66329cc708fa4d3b4f03ab5e",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-merton-delta": {
       "benchmark_file": "black_scholes.json",
@@ -1720,31 +1720,31 @@
     },
     "mf-bs-physical-call": {
       "benchmark_file": "contracts.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "79d0c7472015304912e1d579c6eac7e08065859ddb23073fa45e5e3c67c738ad",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "649ad483748b7a010cabc397de62110cd508e16659a089e8806fcaeac82308bd",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-physical-chooser": {
       "benchmark_file": "contracts.json",
       "date": "2026-12-16",
       "elapsed_s": 2.7,
-      "input_hash": "9bcf5f47a72938456208e58c471437b85985d30632adee4564f58e727ec44125",
-      "verified_at_commit": "d64510e"
+      "input_hash": "ca6e7055bc7410bb7956e53a0122d71899f0b9c195462e1cf0099b9987c31015",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-physical-contract-value": {
       "benchmark_file": "contracts.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "52fa6e58cacbe4564d58e1719ffa767dbf11e5603d0c60adf3e6be1d67693113",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "017ce7525d38658b70c21f6538037863b02910b45ede2966122d5ca0e4092569",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-physical-geom-asian": {
       "benchmark_file": "contracts.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "570d0182d3cf09699aceec66aca5012996e1f46a40e297b23ec09410ce293003",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.2,
+      "input_hash": "387c668abd7229262fb41b9130d1a43208c06f654348501c25280562f114e952",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-put-delta": {
       "benchmark_file": "black_scholes.json",
@@ -1791,16 +1791,16 @@
     "mf-bs-running-minimum-drift": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "622049a36481b1bdca427cad0fb3683a571accfec945daffca528dbe92d44960",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.9,
+      "input_hash": "14718896922acf962dc4fac1e98794af00037d51b13a3fb6d197890a59bbdcb8",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-self-financing-hedge": {
       "benchmark_file": "contracts.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "17d958d23cc76214d032b3118c1c4aaa413b3d32c32475f3e5cfc056e3a240a1",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "9589698034e0e7276f90f7aa2e4ab1b4387d56d6c0a7c46368ac7ca2090879b5",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-speed": {
       "benchmark_file": "black_scholes.json",
@@ -1812,9 +1812,9 @@
     "mf-bs-spot-derivative-ladder": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "04bb1349aba815b558470bb7190d48e452f7ee481d69433ff0faa205039581ea",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.1,
+      "input_hash": "4e728354c4916911511428e9afa089a54ca6f2e6fe08c2117ff2d2564c036077",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bs-vanna": {
       "benchmark_file": "black_scholes.json",
@@ -1882,9 +1882,9 @@
     "mf-bsV-sigma-zero-limit": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "7de111e31ef977563c60fe28aa68df1674a53304c83f68066eb68e4bac158bb9",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.9,
+      "input_hash": "f658fc3a7098a84a403d3d91f0968435445122b1b5a65996ebfe311d8c3cf743",
+      "verified_at_commit": "14c04c4"
     },
     "mf-bsd1-K-deriv": {
       "benchmark_file": "black_scholes.json",
@@ -1923,17 +1923,17 @@
     },
     "mf-bull-call-spread-payoff-le": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "0584ef05c440e753690c9aff902d59b2c97117e2679403923df78f441de156cf",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "67f6f3869c1bbed647417110be31e198065337719c52def314f34c6d4b6958a8",
+      "verified_at_commit": "14c04c4"
     },
     "mf-butterfly-payoff-nonneg": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "6c97f1be2d4f26908e5a08c255a2d91a8e7b801edc745abb2f6f00c80d2ac9c2",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.9,
+      "input_hash": "509801fa7ff1e08515f301407abcac11f16d077bb433fd0a5121b309579b510c",
+      "verified_at_commit": "14c04c4"
     },
     "mf-calendar-arbitrage-total-variance": {
       "benchmark_file": "volatility_smile.json",
@@ -1944,38 +1944,38 @@
     },
     "mf-call-price-convex-in-strike": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "b1d786c25c0d551458a54d77f9ca4bf0552698a38419ae1134170b47d08c933c",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "5c3df942c89a8c45e74a9b4561999ba98978de4810af12d1c4494d3551ec0b4c",
+      "verified_at_commit": "14c04c4"
     },
     "mf-call-prices-determine-law": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.8,
-      "input_hash": "4e276dcdd824fea554bd8c98945b75a5a69607693dbbb1e62040b394df9ea91e",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.7,
+      "input_hash": "d26676a45a8c4bbad94bd82760745f7f6fc7d843880108b40758b5636b18bb57",
+      "verified_at_commit": "14c04c4"
     },
     "mf-call-spread-digital": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-12",
-      "elapsed_s": 2.3,
-      "input_hash": "a2861fe8ac1324d7dd118274b2aff1b7151dc2b29881e62a9e8fff5696cbd810",
-      "verified_at_commit": "709ef2e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.2,
+      "input_hash": "1810e4a9b47c70585550109e2e004ccce2534662191eb6503ab17c60c9968796",
+      "verified_at_commit": "14c04c4"
     },
     "mf-call-strike-derivative": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-12",
-      "elapsed_s": 1.8,
-      "input_hash": "584e4f6e4e8a0d34dce75f0f5f7543f139bfa4460f9d8243ee8d4ec70ae74d77",
-      "verified_at_commit": "709ef2e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "4ec669f87d5c114bb5dc569ce8feec1c843a3e3753c7c215e3a90a7f847872c9",
+      "verified_at_commit": "14c04c4"
     },
     "mf-call-strike-differentiable-iff-no-atom": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-12",
-      "elapsed_s": 1.7,
-      "input_hash": "9b33dc9933f509166b8e13d0b9438ff6e06e4212308ee4ee1df5738ccfaf2dc7",
-      "verified_at_commit": "709ef2e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "d4133d051737681c9cfeb383ef945654aedd26c68010e97e22790d1174a18316",
+      "verified_at_commit": "14c04c4"
     },
     "mf-callable-bond-snell": {
       "benchmark_file": "contracts.json",
@@ -2064,9 +2064,9 @@
     "mf-carr-madan-log-contract-jump-diffusion": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "0091415866d9e1cccc7ff28f7b7c682c17fc15e4950ef45e58f1924c3dfe8cc9",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.7,
+      "input_hash": "057a719921fd532a1de18c219d4e9bafa027c442d7296e868a04985df7f8fb08",
+      "verified_at_commit": "14c04c4"
     },
     "mf-carr-madan-log-contract-law": {
       "benchmark_file": "black_scholes.json",
@@ -2162,9 +2162,9 @@
     "mf-certainty-equivalent-cara-gaussian": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.2,
-      "input_hash": "ea72c42d65993a99bc30fa15819a776d4d91db9a07aeb68fd5bd999dd8707761",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "e9a84224c5976897e0b5a8dc61e07adc34688aadd2d12d15aa0a8d679e45db19",
+      "verified_at_commit": "14c04c4"
     },
     "mf-chain-ladder-completion-prediction": {
       "benchmark_file": "actuarial.json",
@@ -2197,9 +2197,9 @@
     "mf-chooser-brownian-markov": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "67c86d96dbc09f3c65a86247490e18df98f90a02b0b88debcf301736819b2a30",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.1,
+      "input_hash": "ab9c5d19a89ccea38cac189b5e8018ffabc1576d07a95e20cd845ff5ea03488b",
+      "verified_at_commit": "14c04c4"
     },
     "mf-chooser-decompose": {
       "benchmark_file": "exotic_options.json",
@@ -2210,10 +2210,10 @@
     },
     "mf-chooser-price-bs": {
       "benchmark_file": "exotic_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "a6fa50b3c05d452d851bda4da81f8d0d600196675cffd3da9074c5adeab84f42",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "a87112f9ae57a154a186dfc3c062896eeca2e7faf42c544197b1a026de5c1b68",
+      "verified_at_commit": "14c04c4"
     },
     "mf-cir-bond-level-loading": {
       "benchmark_file": "interest_rates.json",
@@ -2323,9 +2323,9 @@
     "mf-compensated-claims-martingale": {
       "benchmark_file": "actuarial.json",
       "date": "2026-12-16",
-      "elapsed_s": 5.0,
-      "input_hash": "533740a118db5601861aaff96c94ab9a9a44771105180541c291d82dccd3ccba",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 3.4,
+      "input_hash": "d64d032b5ea97ccd36abfdde91bdceff8f18b6379ce0448c699fe0c30e50908c",
+      "verified_at_commit": "14c04c4"
     },
     "mf-complete-expectation-integral": {
       "benchmark_file": "actuarial.json",
@@ -2336,10 +2336,10 @@
     },
     "mf-complete-mix-convex-order-minimum": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.8,
-      "input_hash": "07ddba2fefc614e6eb711a1f573e1f5a1377cd43490146583588c13f8bbe9858",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "f910aff83f0ca90bae3e2fd333b30ad72035d4a24794f4ba227f67027562f9ee",
+      "verified_at_commit": "14c04c4"
     },
     "mf-component-var-gaussian-euler": {
       "benchmark_file": "risk_measures.json",
@@ -2379,16 +2379,16 @@
     "mf-compound-poisson-cvar": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "de94b630a72b7178459bbf90059cfddfda047989e6a100cc2f56028882ba7daa",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.1,
+      "input_hash": "42f10faccf0ce8eaa46039c74e75e082b1dc7faf6e9e7b239a2aa1780d061eb0",
+      "verified_at_commit": "14c04c4"
     },
     "mf-compound-poisson-implied-vol-above-sigma": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.3,
-      "input_hash": "c19c7941c6c5a9ea027887bcc1e40f14640ee47c2cdb4f3997e846edbbdfd521",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.1,
+      "input_hash": "89c45c02b6bcf34c0216d42dea216098c374b9541defa74bb2d34d3bb0bf5b04",
+      "verified_at_commit": "14c04c4"
     },
     "mf-compound-poisson-law-semigroup": {
       "benchmark_file": "poisson_processes.json",
@@ -2462,10 +2462,10 @@
     },
     "mf-continuous-lookback-floating-strike": {
       "benchmark_file": "exotic_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "dd74e20c29a7416a43c31056a57d54d7b80d4c7e8dcca85747174a082793fc35",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.0,
+      "input_hash": "658d7fccf36479f5b09c494eca4303a901c8ad67ad672b06be2b666917735fab",
+      "verified_at_commit": "14c04c4"
     },
     "mf-contract-autocall-firstpassage-value": {
       "benchmark_file": "contracts.json",
@@ -2504,10 +2504,10 @@
     },
     "mf-contract-binomial-hedged-zero-risk": {
       "benchmark_file": "contracts.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "984f879eb1d6f9f92dff7bf85e79c62e9585e92da0a70b878a206197614a0154",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.2,
+      "input_hash": "4eaca987c4d81aa6c9d5ad5ee17fe412ca86b44e5010cfde7b692f3357ed744e",
+      "verified_at_commit": "14c04c4"
     },
     "mf-contract-binomial-to-black-scholes": {
       "benchmark_file": "contracts.json",
@@ -2575,9 +2575,9 @@
     "mf-contract-book-es-subadditive": {
       "benchmark_file": "contracts.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "e0143a5f1dbb993bdb685da4e7970aad1d0037a2684aadd4fcabe177b7f264fb",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.8,
+      "input_hash": "a3670e3568b2e331e9a1faf74a3ab75d0b0fec7de4187f3f00871f6904961285",
+      "verified_at_commit": "14c04c4"
     },
     "mf-contract-bounded-model-integrable": {
       "benchmark_file": "contracts.json",
@@ -2595,10 +2595,10 @@
     },
     "mf-contract-butterfly-price-nonneg": {
       "benchmark_file": "contracts.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "d6c87b91667500c625e2033bdee608ec2621b3d6bcdb55a5acea4d2c4904bcaf",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "4aef56e59e7202de12db28303a29faf109ad367ab3b6cef381ee3d252442b707",
+      "verified_at_commit": "14c04c4"
     },
     "mf-contract-call-asset-or-nothing-digital": {
       "benchmark_file": "contracts.json",
@@ -2721,10 +2721,10 @@
     },
     "mf-contract-chooser-black-scholes": {
       "benchmark_file": "contracts.json",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "elapsed_s": 2.0,
-      "input_hash": "6c2288486fd3eb422b4e3461bb3094a3abf6b563e3fb4dc559bb698ff1c83db9",
-      "verified_at_commit": "d64510e"
+      "input_hash": "2ab5f27cc9b56fc61906c697b6fb3fcd19a583fe38619605b2a878eb095e6490",
+      "verified_at_commit": "14c04c4"
     },
     "mf-contract-cms-caplet-annuity-measure": {
       "benchmark_file": "contracts.json",
@@ -2889,10 +2889,10 @@
     },
     "mf-contract-long-call-var-le-premium": {
       "benchmark_file": "contracts.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "17b54cd09a6d10dbdff0e293272fb7c9520c0c29afbc746c3e857bd84c036b48",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "8faab0ebbef82feb39a96dadef8e969b87a766bb3dafd6027374e9dbda8fc01a",
+      "verified_at_commit": "14c04c4"
     },
     "mf-contract-parity-risk-neutral": {
       "benchmark_file": "contracts.json",
@@ -2973,10 +2973,10 @@
     },
     "mf-convex-order-no-minimal-sum": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "e2e418fd6ad9e9e01b66ca5a54bfa2b4e76b6e012f0aead2c80925f3405e8174",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.8,
+      "input_hash": "1a3a1c8dffc891d1510d782e2206c6b7a966cf2887f57887da15359e631f1f41",
+      "verified_at_commit": "14c04c4"
     },
     "mf-correlated-asset-trees": {
       "benchmark_file": "binomial.json",
@@ -3332,8 +3332,8 @@
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
       "elapsed_s": 2.5,
-      "input_hash": "425fa4b027990eda773c0347f3c43180a94ca8308c864f463caf4f44fce98a0a",
-      "verified_at_commit": "d64510e"
+      "input_hash": "fa62c4953ec3ce7e924abd24beb1ea7c222dc6f3867bb8f6d1bce77ae57242b2",
+      "verified_at_commit": "14c04c4"
     },
     "mf-discrete-es-vs-tail-mean": {
       "benchmark_file": "risk_measures.json",
@@ -3401,16 +3401,16 @@
     "mf-dupire-local-vol": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "1af94d82aec416f7c3b15605523f281838cb65d769d3777979eb1b1d969ffdde",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.9,
+      "input_hash": "21280c91d4720af3c5a71a277e1a4959302715e6aa4d8b3580223721ce26b1ca",
+      "verified_at_commit": "14c04c4"
     },
     "mf-dupire-local-vol-discounted": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "ef57fef6c35c4582d3884ad4fa69c8c1aa6d850eb72ce5504c6a703321ec7701",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "48b10877930510c28ddef8f5312e2fb1594aec6414e04f6f362cf29eaa0a24db",
+      "verified_at_commit": "14c04c4"
     },
     "mf-dupire-tilted-smile-local-skew": {
       "benchmark_file": "black_scholes.json",
@@ -3429,37 +3429,37 @@
     "mf-entropic-risk-certainty-equivalent": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "68804ebf2264e27efa0230004df5beefa5b2ce7b845e8c331fa692e0a632740d",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.7,
+      "input_hash": "457ec79b9e0a9204c8a6188c14c0b68960582a801a3d8a7fdb1908f85d102b5a",
+      "verified_at_commit": "14c04c4"
     },
     "mf-entropic-risk-gaussian-dual": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "elapsed_s": 2.3,
-      "input_hash": "223bbc988a274236c261fd72c8c9ab46e974415c9e70774a5e9c46407a523ecb",
-      "verified_at_commit": "d64510e"
+      "input_hash": "5b3d5c5a1d0381a6d42d309a5cb5469d3897aa5ce6922a496e46a4ac87366a61",
+      "verified_at_commit": "14c04c4"
     },
     "mf-es-convex-order-consistent": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.4,
-      "input_hash": "0ee23558d232db154680d4200092fed0e80a1836c71a838cadcd8b7c6ca476b5",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.8,
+      "input_hash": "96cdfda055fde5cfcd6290d9714eddcc7a76224e8826a564f76d2bb0c7a74234",
+      "verified_at_commit": "14c04c4"
     },
     "mf-esscher-premium-is-price": {
       "benchmark_file": "actuarial.json",
-      "date": "2026-12-15",
-      "elapsed_s": 3.0,
-      "input_hash": "ee7d108beb807dc338223da77b5e43c995c1f2cee014748d5cc535bd64bcea87",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 3.2,
+      "input_hash": "cf5b9fde84c59736b6b61db36be629b298a0124d77f8f21d14a5584e0f85ec66",
+      "verified_at_commit": "14c04c4"
     },
     "mf-esscher-premium-pricing-measure-iff": {
       "benchmark_file": "actuarial.json",
       "date": "2026-12-16",
-      "elapsed_s": 3.2,
-      "input_hash": "9d37f9bdf494cb401cd58080eaeb1814a1d2db8af8d556ca6d508ad427549983",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.6,
+      "input_hash": "4a2af046a66677b02dde053056c6b37820f90fdbd3ae76339228342c51f5342e",
+      "verified_at_commit": "14c04c4"
     },
     "mf-exchange-numeraire": {
       "benchmark_file": "exotic_options.json",
@@ -3477,10 +3477,10 @@
     },
     "mf-exp-moment-indices-agree-iff-no-sharp-rises": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "elapsed_s": 2.1,
-      "input_hash": "652c5997c92ded53741b9dad8291336906f77d966dc654bd614a430dbdb664ce",
-      "verified_at_commit": "d64510e"
+      "input_hash": "57230acfa3dbc16bbc541eb0a174c11f2a6de0e72270ca458dc09c33630e5e30",
+      "verified_at_commit": "14c04c4"
     },
     "mf-expected-exposure-gaussian-law": {
       "benchmark_file": "credit.json",
@@ -3498,10 +3498,10 @@
     },
     "mf-expected-shortfall-representing-set": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.8,
-      "input_hash": "87a29031c765393ec26c7e03c405d1327bf348efc705130e82149939fc7423b4",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "3619de8ed3084f1869a63892ff9816495d08bbc5c9f6b0113d3a85178f2a73db",
+      "verified_at_commit": "14c04c4"
     },
     "mf-expected-utility-integral": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -3512,17 +3512,17 @@
     },
     "mf-expectile-coherent": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "6053da4c71a693b62f3f86e6905f88f12f7ea94ddba4c507504ba58e6264ae91",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.2,
+      "input_hash": "6ff046e537cf9aaf077f8606ea54d9ea13764758248c35dbf588b612529297f4",
+      "verified_at_commit": "14c04c4"
     },
     "mf-expectile-elicitable": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "5ff6738eaff7970d3bf30bd355abe2b687a5eb81656340054c42b78836f8fa01",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.1,
+      "input_hash": "d58b3d410c82cfb933642b588c8bf373a1676c1e5e1a5dfcbd42a2c293290401",
+      "verified_at_commit": "14c04c4"
     },
     "mf-first-to-default-spread": {
       "benchmark_file": "credit.json",
@@ -3534,9 +3534,9 @@
     "mf-fissler-ziegel-joint-elicitability": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.4,
-      "input_hash": "3053ab9d7adc70007e2643a23f03c061849f8d5980ed74f1b15551862c249c0c",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.8,
+      "input_hash": "4c891324df92efdb53b5391f5e586ee2bafbbf3e4a1c02006d8a05c5eefd9d97",
+      "verified_at_commit": "14c04c4"
     },
     "mf-fixedincome-fra": {
       "benchmark_file": "interest_rates.json",
@@ -3589,10 +3589,10 @@
     },
     "mf-forward-start-call": {
       "benchmark_file": "exotic_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "44179777c3f48e21245610eb7afd91ff273516d01830dfb3d7d9f347d0466d1c",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "dc37488c2723eb051a45a0fe702b823d6641f07934bc33a0c4268d3ae4db8876",
+      "verified_at_commit": "14c04c4"
     },
     "mf-frac-diff-binomial-series": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -3695,9 +3695,9 @@
     "mf-garch-ewma-recursion": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.1,
-      "input_hash": "a985b0a5638c2031310be1bc2f376b07eea3029d9400853bdb75ec9b3de9b5bc",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "a8dfef6031216b19a1ed8aa78c8af87bbe74a450fcdfa1426cb0a867bb8ed7a4",
+      "verified_at_commit": "14c04c4"
     },
     "mf-garman-kohlhagen": {
       "benchmark_file": "black_scholes.json",
@@ -3723,16 +3723,16 @@
     "mf-gaussian-cvar-monotone": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.4,
-      "input_hash": "8613770b434a29a6a2643d652bf5544383be633214f362247df928ee228d4788",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.8,
+      "input_hash": "8c9208aedc320a645c2cc5ebe3e3d3acf25796edc501553636a2b1dc6b78bc0b",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-cvar-pos-homog": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "bf489016b61b798e27dafae86270df207d8bd60db6fb58970a1870cf96473bf6",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "55f35ae61eb35af5cffd81964422fbdff11f3770dff84a21366d54ed3a9781a2",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-cvar-standard": {
       "benchmark_file": "risk_measures.json",
@@ -3750,45 +3750,45 @@
     },
     "mf-gaussian-cvar-subadditive": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "268c262a79e73e48e66813011ad35c79bcfe851b90ad3ebd41c47a658771e46f",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.8,
+      "input_hash": "3c7b43ed2ba56db0fdf405238c2ef41d96d39e19bbfa7730d1ee6ee32a149656",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-cvar-subadditive-jointly-gaussian": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.3,
-      "input_hash": "56d07f0f8bbc25de289e798313b69304f3469ed9178227a913cfe93c92708f38",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.8,
+      "input_hash": "2acdb577fabb7f5c69e2ee60b53c55f2808a4a5bfd8c1c3f04a418a5d4a22a6c",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-cvar-translation": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.8,
-      "input_hash": "a4e34bbba892e6419caa7fe58a2878d43483730607831725476e2147ed8ba49d",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "8dd914ad5b246495e83ed3b55fa6354cd7ca5707dff85b998b88952f03a02b5f",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-es-of-law": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.4,
-      "input_hash": "24d8e1648b481423d29589f5a5b3e5c310380601d88bdb3a9644cead995d4998",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.3,
+      "input_hash": "010e102758cd67a83e7acaa5eb957366f8c0361554a3e965aa5bec5b987877c8",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-es-pos-homog-law": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.8,
-      "input_hash": "fd5c66642b92898ae200b99d9874d50d9d8fec15b3d45e6d14f9d7fcfdf13e64",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "28059ca27923c6a2eda7bf7643a49d36d35b75050111a10b5ea3cae6d3e58cf4",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-es-translation-law": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.2,
-      "input_hash": "7d5385d1b31d4d2089c1d097f685488991ffa364e7789b46a632e21ea8e981b7",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "22dbb7d986ebd484755486a3725c2a38b12cbbc38ce6a7bf9ef5815905d51691",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-factor-copula-pair-law": {
       "benchmark_file": "credit.json",
@@ -3835,30 +3835,30 @@
     "mf-gaussian-var-monotone": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "686ffa33ada31e64eb72357309afa1569f3cdaaad25934737f40696a40534e2e",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.6,
+      "input_hash": "6c14c7dc0c7bd207ca6ca41f08df85fcca7dd89736d14e30012f34ae3030a7ad",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-var-of-law": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "elapsed_s": 2.2,
-      "input_hash": "20476b40628b6171ab632efaafd652773ea78717431bca3ad7f0c28a0aca2b76",
-      "verified_at_commit": "d64510e"
+      "input_hash": "b345082a98a1e32481167317c7c4c69fb834fd0f1bd57da941afcbbc563b5cab",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-var-pos-homog": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "03b7b6bc16a8a3b909f67e61dcf94106b6c6965cfb9e68b5303d3a532806eccf",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "9e23cb06a5c42f8dc059412fca80daa33f1376d03d70ca8d185881c9e86a5848",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-var-pos-homog-law": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "596948435689359eea5629dc1baa1527182ac2cf1f16c0b3c2e25dd136272962",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.2,
+      "input_hash": "0809d1058692151fb5d99556c0065858ca7103ec471e047b07c417b6c0b3aee1",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-var-standard": {
       "benchmark_file": "risk_measures.json",
@@ -3870,9 +3870,9 @@
     "mf-gaussian-var-subadditive": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.4,
-      "input_hash": "2a37478f19c6a4d8429f1a3a9e2718b599067cc8a7fedbfb7104965c98843277",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.8,
+      "input_hash": "7c166c6e480d9201da12e2871ccaea91d65e087cdf2f7388a5c083bb189ca1b3",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-var-subadditive-jointly-gaussian": {
       "benchmark_file": "risk_measures.json",
@@ -3883,17 +3883,17 @@
     },
     "mf-gaussian-var-translation": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "caf04fcfc1a3d4dfdf17f7f0a2a0f446e234c590bd772b482b5a75d405213a57",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "530c71ae6c904adfcd2b043a7c1ee6812dc3903fcc780e30c6198e8748e4afef",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-var-translation-law": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "b9201e5efb71088f1d36f1b0595b67e182238df0fa6925808ec79bc81ba42923",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.8,
+      "input_hash": "c025bade9dd1c51d442a1597c8c0b53d8f2140e20ddc9490d873bba9ee7785d0",
+      "verified_at_commit": "14c04c4"
     },
     "mf-gaussian-var-vol-scaling": {
       "benchmark_file": "risk_measures.json",
@@ -4023,10 +4023,10 @@
     },
     "mf-heston-small-vol-of-vol-blackscholes-limit": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "elapsed_s": 2.0,
-      "input_hash": "6aac9f3f617a9064caf454cf3117bf52b9642c0d32718a7078e301e7faa29a82",
-      "verified_at_commit": "d64510e"
+      "input_hash": "b90d6c7ddd4e2176846049d0197ac0e6f5f4604d903c009e0c62d5953df65e26",
+      "verified_at_commit": "14c04c4"
     },
     "mf-heston-trap-real-coefficients": {
       "benchmark_file": "black_scholes.json",
@@ -4038,9 +4038,9 @@
     "mf-heston-zero-maturity-pointmass-collapse": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.4,
-      "input_hash": "6fce8cbdec2ca01b712ba92ad82f49e54a809dda31908cb4c65f7957effa7e3e",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.6,
+      "input_hash": "2ed011eb6cc7999c5ecdc09a3e13893c5f4cdf352c3b2c36f139b984863f603a",
+      "verified_at_commit": "14c04c4"
     },
     "mf-heynen-kat-independent-bs-factor": {
       "benchmark_file": "exotic_options.json",
@@ -4053,29 +4053,29 @@
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
       "elapsed_s": 2.7,
-      "input_hash": "5a0d2a980fbdcbfbb17698950d4209cae34e7dd3c33e1fca39074466a3f9d7f9",
-      "verified_at_commit": "d64510e"
+      "input_hash": "796c26404afc028b1b50b8ebe6a763b840811776d413129e13e28b53d355ff2a",
+      "verified_at_commit": "14c04c4"
     },
     "mf-higher-greeks-ultima": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "388347c07609b049f450943ea0131dc88669bc2dc6327cd8c314fc602906d5ef",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.6,
+      "input_hash": "aaf7aab3b963f1b10b91fcb62d4e7db99d2efe12faf284be77578f87cda0db53",
+      "verified_at_commit": "14c04c4"
     },
     "mf-higher-greeks-veta": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "8c4cb67fb34558d861cb20a73ee7708dc40d848da981b605a0b81eba86b5bbe8",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.2,
+      "input_hash": "452612e83f550978b136113501674dc9710ac2e9f1c4676b23620b862cdfeb14",
+      "verified_at_commit": "14c04c4"
     },
     "mf-higher-greeks-zomma": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "96e61e09238025b0798afe0a4c95864112fd0f8cb33c23d6e545f038778f30b8",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "e264f0f8a8904dbe7c30e396d9779f440e4eb466fddbae4e63a0b8d303d5eabe",
+      "verified_at_commit": "14c04c4"
     },
     "mf-hjm-drift-condition-core": {
       "benchmark_file": "interest_rates.json",
@@ -4205,10 +4205,10 @@
     },
     "mf-implied-vol-existence": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "98029af40928a3208f0da418eb365e34f4a980642dee757d8494c67698ef8f01",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.6,
+      "input_hash": "82a7161eb7e024d808dd37bd9f54f352338fefcb3629ff93fb56bc03d8a3aea0",
+      "verified_at_commit": "14c04c4"
     },
     "mf-implied-vol-exists-above-reference": {
       "benchmark_file": "volatility_smile.json",
@@ -4219,31 +4219,31 @@
     },
     "mf-implied-vol-exists-unique": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "cfabbf67cb8667cc588af75873db86bb4a51f51deb1d0f49948b9505f6c71ae0",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "11e0b48d3026ac53950083991759fdd4d8fff3b12e39e07f3ba5937baae1aebd",
+      "verified_at_commit": "14c04c4"
     },
     "mf-implied-vol-large-strike-limsup": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.9,
-      "input_hash": "0c8dac0e54a4c94acc9bbd6e5ad240f136d5e6b577b0caab762f483c44bc3abf",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.3,
+      "input_hash": "7f18a9b6417fabe718a38a19ac2dce9e1c3b46333b3d319ab149ea37ecd15e1e",
+      "verified_at_commit": "14c04c4"
     },
     "mf-implied-vol-limsup-tail-index": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "0612d40de9ab36175c3815285f8e736f1acd1639c8fd08272a8e9778ba657806",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "509e2b07554ac78855d4092fcbe77ad524c96cf440ecb111001b63623686118b",
+      "verified_at_commit": "14c04c4"
     },
     "mf-implied-vol-safeguarded-newton": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "162a5ca80350290b6a414669cae054af0a1c736efddba5e9a4ce6b058a93b0c1",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.1,
+      "input_hash": "ad19870f2b8aeadebc5d5fa3d0fe41304e60f2f77ab54131850b1065df927111",
+      "verified_at_commit": "14c04c4"
     },
     "mf-implied-vol-unique": {
       "benchmark_file": "volatility_smile.json",
@@ -4339,380 +4339,380 @@
     "mf-joint-stdev-triangle": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.3,
-      "input_hash": "947cd81cbca56426153c9620970b7de0c057f4de410f2236465957463fba65fc",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.8,
+      "input_hash": "1600d7531ce2b2567f95a16ff4b2977e306bd2540c9d8e95226a213474c2d295",
+      "verified_at_commit": "14c04c4"
     },
     "mf-ju-zhong-raw-eq-stable": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "5fdf1379e351fde8d77b0426be7da0c8dfc429bb9742913f3a15db456f813de0",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.6,
+      "input_hash": "2cf52fa22da156fe5b13b2be4410272412e931bdbb053577443c95bfbd2893db",
+      "verified_at_commit": "14c04c4"
     },
     "mf-ju-zhong-zero-rate-limit": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "935a2422947f679875d1f553ce626a34c03e7cd1b3c324c4005d4bc6a4967640",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "54371643eabe1ed215910a43b428860289b2277a7b1939ca22a71dbbbc42b37e",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-brownian-no-jumps": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "15e119701a66fefcd4f8d0e4716f8c0d5c2bdf8441cf0c0c23c8ff22a6ab8453",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.0,
+      "input_hash": "789f176a6df2d1de60a075e410440a2c5f953c3b0f80f55d06228af53f4f8cc1",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-call-convex-strike": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.9,
-      "input_hash": "fa8a35240d59f21e99e22a0d43e7e6411cf9df061e06e46e4319ff96c0f1cf70",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "6e1bdcd4f431aefad0cd137cfa6025309aee7b8716e3ff381e8a29fdc5737cb7",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-call-differentiable-iff": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "d51f5b9bc23f2de3bf90ce3a90be57ad346414bbbb431ad8c6c26d16fd681f10",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "9bfe36de8696717c2fd24e12b1e26190ad44221e90a3a7f28e1cf3ba90dbe278",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-call-dominates-bs": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "7ee3658501d96f88a07b1fd396df42948befff5a163b34e64cb0591c5a45704d",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.6,
+      "input_hash": "5eb9be1b22fca58b006f077e15fb66410eba1b246992dc09413882482c073be0",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-call-intermediate-date": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "7ab653de1b9f98dd2d7023dcb4ee2b5afc325f1f5072969b79fe27c29f94baac",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "34080ea2036fd2f14e5d1b3d514ef6f85538d1fb78b3d588dda39bd5120f5a40",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-call-kink": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "68fddd25ad4a5c26c622f4ce5c0466ac1edc949b934dca36715b11dbea045a3c",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "3164b95eb937708513da0114384b873653f23ed722bea79c935d2d710da6fd32",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-call-law-invariance": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "7ae24bf6ceb15ce0e1766345dd0b08cbb0254d279b1287fe472a563333510e5b",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "3fd4b57c23ad2ce9e1d28d56a969a52ff0860883f230bea51be75f3ca03fd9aa",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-call-strict-bounds": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "0f29f56dcafd67dfad04b2d81467a7b815fc025b48d9bd50ed7ea11f73322e05",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.8,
+      "input_hash": "37285994fc10244b859860f62ea2c01fcf79dfd5d98f389438e104bee6cfdd93",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-compensator": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "1fc66bd0c840f0ae303b23c94ed86615d85f59e3b65e50bbae84f0572f7342de",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "25d17eb09e9dde58cad5f3ea36506681ed20a9c595f9a7040f5fb95c20d1d845",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-density": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.9,
-      "input_hash": "d66b58afdbc6e2e3a8c830dc8d8655c4e175c5cfeb4c251b37c6788c37b66223",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "23f03eee0c72da07c2a507b89c0631ea1eb0298fae5695db3995db13be9b301a",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-density-positive": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "6d0a70ea575c1f8643d54a7aeef297bad425fc78d755195ff3e23032a2e2e89b",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "4383c79d173ff9306a085f62c33da1ed7d168f6e294fb35b1d6be9784419bec5",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-digital-black-scholes": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "4a12cfaf745c9b5edb2ddb0ab984c2639521521b1ca9d63362f3c3868856c165",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "611dc517daa78692188d1a4ef9ba8d45455d4c7ab3ca81381c4f4f9bd88b0dcd",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-digital-strike-derivative": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "elapsed_s": 2.0,
-      "input_hash": "e4225c2b4c35028d2489b4fe09cbdfc8b2649654e52519a599e24df64613eaeb",
-      "verified_at_commit": "d64510e"
+      "input_hash": "6f1f1c4fe14a08079f1848da7eb5bbc3ad82e19fc36dd5a3ea8719db26aa50c7",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-discounted-price-martingale": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "2ffb875bc08c5432afd98acbffb8ce5c03ec60bc2b564ba359d68403e28d132b",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.6,
+      "input_hash": "bb8a688e56fc51dc6ea219d6a552aca6f718e131be6599b85cc91642f4451c61",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-esscher-parameter": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "816addda21109d51a86b23c83dc1a986d11dfc97247885c83c5c8cd95fadeecb",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "5d079ca26af708266dbbe1389382fe1f24bc63784051a9267f1f047fcd8a6e10",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-esscher-pricing": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "d4000e01d94b8567df321c7b9ba4320025bdc37295a2b953bb74c9eb14c2fd52",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.2,
+      "input_hash": "d4a657972b60df99de799a2e2cd585104761e410a4c3e693cc5bdb59addc1b63",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-esscher-transform": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "d2fbbc009fac36e45fa817187766c3e268616efd866afdf77c984f3d0a2ad093",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "d255056fd0ed9b20c7554eaa719b0b2e881083ab02934c11551ef02ed167c292",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-exponential-martingales": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "aa26ed1939868f541f8de6ed6bc318145f582d6f00c9e027a123700dc1fe0340",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "ef85319fc2b07b2abac75125d65d14d57b440c85c798cdd2fb1fb9ba580e22fa",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-identifiability": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "519b6e11019f4d8e011c916ea76792ee3f9746e9eb182b5d106057f0244ffaa1",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "065869aaffb4b219d4042a376ed5648daaedf02f7408b5f6ff57591f77069379",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-implied-vol-above-sigma": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "d48b3d89dcd3c0af54af4d3e963ce48405c526ea2ae8944888843424f965d6b9",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "6690ac4a9f00ef5d102fa9dd20f8f4847193f2c621aac730d4e3545a725deabb",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-implied-vol-every-date": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
       "elapsed_s": 2.7,
-      "input_hash": "da30f721b75b217fd5577f6caecf191d3aee53b4c87264682e5cae07152178eb",
-      "verified_at_commit": "d64510e"
+      "input_hash": "1c29a41aee97bb21f52b20637d00315507abed1d8d0b06820bce33925a4c4b1d",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-incompleteness": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "619e89e44ce4d4a860cf024fabbf79a22c35f942fc4b271f3d9cefb2f6f39d96",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.4,
+      "input_hash": "655c2390985d38373809f88969085e2bd14a2812d3eb3d9d8031b2bc409c39ca",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-increment-law-convolution": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.9,
-      "input_hash": "3a8370562ff8032bb22e50f2645f00443030e604c927b0a482da600c47800e0c",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "68502af68aa7d748db463ef762cf214412143a57c08d56f66ad22735bae04551",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-levy-exponent": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "2392375de807a1bd848bb13035d801430306940a9d7b839adb17a1a984567214",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.0,
+      "input_hash": "d0b9e5cc6833b088daa61c3200b2882bcf4bf08812e7dc07e074d435774997ea",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-log-contract": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "f91df8fffec0a99a1be5fb0167f2cfa263220c94b195233fb3c615b5b41ca71f",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.2,
+      "input_hash": "d586ffa971304ee2dd5ad1c582d66fd5bd09a2348bc9a33c4d1ee096ce9f83d2",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-log-contract-below-discrete-swap": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "41e142c42df4737931d2a42f7512bca8c29e72ec947004f2182f03b9204fbf06",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "4ae42774ea399164c89db619dc4cfde27ce9becd0d268da1659cd27bb9f993bb",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-log-contract-downward-jumps": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "4d3db601a4a7e8eceb8e0e0e5eb25941a6939043b2f4b44e076b13defd12b523",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "b87a59a5ff7345b90de665709bdc76298b9602010a66bc1a018f13e84139d001",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-log-contract-jump-bias": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "b9dba7314deace5af7f7371c0187c7d8fdb9995d2c865dd7ff983de512a16bb1",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "79faaf0f345580fe90e55e19a9a5a23c8aa9d5df166591c4cdf995f1838bed13",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-log-contract-on-process": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "74864a5c1c9095a336281d9142d206efa785bbae015d577ccf60662235c26b87",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "eb3c107d0cd069927fc7f50e2fbfbfeb259b95f0ed38627e374dc01f480ca32b",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-log-return-mean": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.4,
-      "input_hash": "09404d2be6dfde2697b8039c7d5b80d1b7717a0171b98c77cde2d55f11d2ba61",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.5,
+      "input_hash": "26ec6e15ad61d1fb510d3baa6d379c85fa80fdde4f9b5f5b118c3baa82f32ff0",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-log-return-mgf": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "8f94d2bfb2e5c3976b5d9f40b8352e634d7f8a8be05fa47fbc5bcfbeb9321d68",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.9,
+      "input_hash": "f7b03cb9d453d8ddc0cd1224a9ea05a82eb823f022969ee540ba33cdcf81d567",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-log-return-variance": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.9,
-      "input_hash": "174cb4f699bad14bbb2b55a71c141294bbbb000899847f4b85ab6e6677488aa5",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "d07ccb3c3707dfa119aaf3b7ec1b3fdd425c7e267c853ee706c356762e6272c9",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-market-esscher-pricing": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "128e338e73ed9a8a6639a4bee7ee6ca7d2a91f6e77c71a0f16e4bd967532e9ea",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "7e33b05d216fb8eacf1a4f16d1a3b62ec557dac6fe080d1b438fd38a77224fc4",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-market-incomplete": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "d4333a0a06f912bff6f4437287c2144afe667d43c67c6bf68c0397f05e6cdecb",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "696c8fd7232c68be186d459888e9d3e81a30d41f9146d554cb98e0a978f09f1a",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-merton-1976-every-date": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
       "elapsed_s": 2.8,
-      "input_hash": "3fcbe9ca522728d843bee4d7cbbd8ae65ec42007d70addd0b418cdcc7e7eb4c3",
-      "verified_at_commit": "d64510e"
+      "input_hash": "9d5e1fb1495360edc96b16e2f4340d43607a08c393a39080df3bfcfb6378a155",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-merton-density": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.4,
-      "input_hash": "8855f2cba4d2849d84b3a37722b3dafe6672187ad5414644b626dc34f4fab218",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.5,
+      "input_hash": "924e137bb0eef1107071dace3d21791285715c2ebe7c064426d378a804946b1f",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-merton-digital": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.9,
-      "input_hash": "c63d42a88d424c8f9e19415ae4286993b030e971c205c0afac1cbbfebddbf91a",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "2dbef29752437748519bd3936543040671e8d954cc0dd0404bc3d65aac60a2eb",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-merton-intermediate-date": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "8d5f9e18a9e56e2056722b9134f5dc5c44c0c2e441dd761334c682b8431d3d0f",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "b6f0f972cb2a7850e0213c7a780bddd712f0262079f294639c407bdd44a21b89",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-mixing-formula": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "3f5413608c1727e6ebcd8437cdbf4f4e3eee638ad8aad19b2798961d28192f17",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.9,
+      "input_hash": "b63bfc78d14f487fe5603b4060a65403c50e8eb4dedcfaa88ef79767ac8c09f1",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-model-exists": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "elapsed_s": 2.0,
-      "input_hash": "b9dc7b77e8d194cc64f118d9382279edb1a5e60f85352b141038c256f6843e46",
-      "verified_at_commit": "d64510e"
+      "input_hash": "bcd3da28e9bd31c858035fab6bdc31bf553045d4835c275896ea2979b640e807",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-payoff-every-date": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "55290a5fa5013452c4eb63695c38153d0971df9a19001e543481968bd9b7799e",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.1,
+      "input_hash": "f30c0a38571fcadf3296bfb56d18b5ab79a9015a717cc33e2fe30e33450f5e8c",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-power-claim-every-date": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "81a041758ab1c2789cc13b6698380ed749d041cb61bcd3b69d5dd45adfa75f97",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "f639bb0f70dd8ed0b1ff8c7573c045786524b811d7e542f674fcd5e14c06cbe8",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-price-law": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "6b16a0af1a5dc6e6f5c8e19a80f05ade88467754f77fade58ea6b6c6134df1ee",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.8,
+      "input_hash": "45f902d44fce27ccc2d71ce5f8da75c40db59d23c488bfc5cbc51c5baaffd385",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-price-parity": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "75d687082e4c5ea99094dbbfcdab2c02e9ee8a025709369656a41c6605b145b8",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "4345940bad61e86cbd6ccb7e700470ad0abad20aea9a8baa7fa159e24446d62d",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-process-exists": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "63347f0c35fd5c5d530779f4a522e192399ed73ee9f62a7d5cf07b1784066589",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "ebf1396ccf7e2c9fd0ed51293a41c6a82a082ea67353d1f0bea706c623706a4c",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-put-intermediate-date": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "687ed0c1da89311e657b7892d886d311c173b2f2f0dcc4cf715798c85c689277",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.9,
+      "input_hash": "af5ef4239a26e6891468cbe602d8f3d749110ab18aac264a14d93213716942ab",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-realized-variance": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "bd771a92108f93b695aa003ef8a9ce3398fed316e29e4821ba6c01615b5a5a2b",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "93194c6a9c6e5f6d5600340bd456adde0a812680823750c7296410d01c11896c",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-realized-variance-fluctuation": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "elapsed_s": 2.0,
-      "input_hash": "4290bd234ee96e61eee2e091419cc14104ba9b6687c546771f3a5b11eac7f287",
-      "verified_at_commit": "d64510e"
+      "input_hash": "a5bc592b8c34cd966a8ead09ff2f4034d8ea2acbc38cebae29506a1622e5a186",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-scaling": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.4,
-      "input_hash": "da66ac0f1ed775caeb3722380bba59dce95248a1b85f24b2a693a2bd2dd3b802",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "186380ef4e87df6e6cae976e8fe8b18035991904107bdb9375f54720acb731b0",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-terminal-law": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "03bc08545b4b9532d2a0b4dc0a9d32af39c499ba5d9a4a5f178a40d805ca7b54",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "ed5f12bdc70ba130ec071a3fce7754d0425180858f32c43712daf6e156c245a0",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jump-diffusion-variance-swap-vs-log-contract": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "4cb522f9dcb1815c3b8ff8e91fd3b398f81631bcb85f2bdbdca4c1ebaca33218",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.6,
+      "input_hash": "83cf01705572b5ebc527488c5956514a75853237f8ee1f64f288488905f6f149",
+      "verified_at_commit": "14c04c4"
     },
     "mf-jy-inflation-identification": {
       "benchmark_file": "interest_rates.json",
@@ -4751,10 +4751,10 @@
     },
     "mf-kelly-is-log-optimal": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.9,
-      "input_hash": "5d16df6ac9c46433c31feab7e92798859c104a9350ea825c7986acc9ad411d90",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 3.5,
+      "input_hash": "c2e0cfcd7816860619541a59bc805c1dac217949a50534843fd0798315b0b7e6",
+      "verified_at_commit": "14c04c4"
     },
     "mf-kelly-n-periods-foc": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -4773,16 +4773,16 @@
     "mf-kelly-numeraire-emm": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-12-16",
-      "elapsed_s": 3.7,
-      "input_hash": "39c6022e3651d33534be728afcb868c33b8d2ac4774b50435a968766f7bebf9b",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 3.6,
+      "input_hash": "f3b208b83ecdc5d4870cb0fd28926c5d6f3a8a08014b1e64a97a9295a3ffa85e",
+      "verified_at_commit": "14c04c4"
     },
     "mf-kelly-state-price-density": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-15",
-      "elapsed_s": 3.0,
-      "input_hash": "0576cb18d98eea761344f3eb96e7d20ce0316e367c6b202241f3f2369dfc19c9",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 4.9,
+      "input_hash": "e3bdb6dac597b984bab75480b823c27b3ee1d9f377573ffdd95048193a70d2ee",
+      "verified_at_commit": "14c04c4"
     },
     "mf-key-rate-market-price": {
       "benchmark_file": "interest_rates.json",
@@ -4822,9 +4822,9 @@
     "mf-kou-jump-mgf-compensator": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "2d0d7a3d3e5d314276bf26804ee60b80ff39338978734416b84521c5ccdcfd66",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.2,
+      "input_hash": "3f3a94c165912b680f73d61353d63ec9a06fc94351fa4fe16f866a078647bb8f",
+      "verified_at_commit": "14c04c4"
     },
     "mf-kyle-equilibrium": {
       "benchmark_file": "market_microstructure.json",
@@ -4857,9 +4857,9 @@
     "mf-lee-moment-formula": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-16",
-      "elapsed_s": 3.1,
-      "input_hash": "df1c46d1f721aa8c14f9261c2568a2b7823c18f51ec7fa903c06af4d4a679528",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 3.2,
+      "input_hash": "7c662ee9489fa2074fe1954cef3a93184442faf6b544ee0e1a538565c698f0aa",
+      "verified_at_commit": "14c04c4"
     },
     "mf-level-payment-balance-annuity": {
       "benchmark_file": "interest_rates.json",
@@ -4947,10 +4947,10 @@
     },
     "mf-lognormal-cov-differential": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "76982c4c2a726b36d1e2b97f10e0f916de8bdb456dd2f953cf4ff566007a0e1b",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "0430b057a13d4315a8bafb97fdf3eeea089ba347b4c772668c93ee65aa61afb7",
+      "verified_at_commit": "14c04c4"
     },
     "mf-longstaff-schwartz-population": {
       "benchmark_file": "black_scholes.json",
@@ -4982,10 +4982,10 @@
     },
     "mf-lsv-coin-toss-posterior-nonflat": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.9,
-      "input_hash": "8e87f467a63d8142c43bfe0a6ccb7f67a2453d5bd8c63fa86926aa7818e0fb75",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "43dd2356224e2ee59934059bb10251ad5be1411127f9be4159daae60a22d5a2e",
+      "verified_at_commit": "14c04c4"
     },
     "mf-lundberg-adjustment-coefficient-exists": {
       "benchmark_file": "actuarial.json",
@@ -5060,16 +5060,16 @@
     "mf-market-call-price-normalized": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "1f0e497166aa099b0f4de876ac87aa55d6f1858a8a866af0599b535e02a09b44",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.3,
+      "input_hash": "4102dee32b8a82b42a48d3f559ad2c6412ff4ec821a461f3f7e688107fd4da35",
+      "verified_at_commit": "14c04c4"
     },
     "mf-market-call-prices-breeden-litzenberger": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "1e21420cb48545c2f2266a30a6b27c3fca94ca36cde56b0bd95e2bf9aab63303",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.2,
+      "input_hash": "5d75a14de3ccb8c11b8f99c126ee2137417b10ed2d4d6f110c9cd87f6ae217a8",
+      "verified_at_commit": "14c04c4"
     },
     "mf-market-capm-from-affine-sdf": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -5108,10 +5108,10 @@
     },
     "mf-market-piecewise-linear-smile": {
       "benchmark_file": "contracts.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.6,
-      "input_hash": "b3abbddb3b5a0f63a76d9105ea52db43031be4e69d95cf70a59af9fdd6280f6c",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "357cf2470a66015f2b3df8ab6acc3f753401f6b1a960a991643152d8ad804bb1",
+      "verified_at_commit": "14c04c4"
     },
     "mf-market-price-law-invariance": {
       "benchmark_file": "no_arbitrage.json",
@@ -5262,17 +5262,17 @@
     },
     "mf-mc-greeks-euler-step": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "d29de387f4612b16033ddafa59b704fa2e21d8effec1834b18ad1c4b5dc8ed37",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.2,
+      "input_hash": "38ca5fab22163694a2e51ac71eb6a028633fe1c096442060412e57a632a56ca1",
+      "verified_at_commit": "14c04c4"
     },
     "mf-mc-variance-reduction": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "051b8b3dbe6f354bae7077445b4c17a2acdce744df94cd0fec7486b1c4a6bb4a",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.7,
+      "input_hash": "b5cdefb6f439bdc93cfbbc4bd6eed7819ef8eb885c321f0a277b8d1949ce3129",
+      "verified_at_commit": "14c04c4"
     },
     "mf-mean-variance-kkt-mean-sd-tradeoff": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -5290,24 +5290,24 @@
     },
     "mf-merton-call-convex-in-spot": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "d43e385dbfa180662bffa90dd9a97012e726d617369d238b33e6f71377b63d0e",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "45666dca7ac2a665a5119abd78db6c92a9337ba098943e9871a39b9bfa78ccd1",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-call-formula": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "55ef985eaf383ce97e88570ce38e7b93a89288e1e2a3fb82aa6a357ac355b197",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "ed21f214fa9059e8f6ce3b123a6efa71c9ee8d0c9353f74afa8d8d32eca961c2",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-call-increasing-in-vol": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.4,
-      "input_hash": "6062254c16ac347d29916d96cffa6647248e8bfd03a709d77141a08f7ed0065b",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.9,
+      "input_hash": "348e84fe24fdfd08605326a1699431ce6fe60a33d8baba2b0afe9e6947619292",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-call-series": {
       "benchmark_file": "jumps_and_variance_swaps.json",
@@ -5318,10 +5318,10 @@
     },
     "mf-merton-call-strictly-convex-strike": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "de42806f06495849fd2154dd8d2f05313de3f96aed287201055c033386e2afc9",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "deac19375e418da302120db72ddff4ed191512ad51d78cadfb3127e8106e37bd",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-classic-display": {
       "benchmark_file": "jumps_and_variance_swaps.json",
@@ -5333,93 +5333,93 @@
     "mf-merton-credit-spread": {
       "benchmark_file": "credit.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "045fdf724c8684bf7c6417ba2f8f48840d7e0b36657730fa01a0062073130e90",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.2,
+      "input_hash": "589d3114949727b7e8f5ea054b9011eccc79a1604efc394698dfe6b55a9cee62",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-delta": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "elapsed_s": 2.0,
-      "input_hash": "009e901501e88ca7fa637e338b2e4df88098c4927031bb4091ee88312ecb18b4",
-      "verified_at_commit": "d64510e"
+      "input_hash": "cc90e3592afb2dd2f78ac2015fb80450069ee7e1ba5dd8b9c9a27b6cbf3bcf97",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-discounted-terminal": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "27ea89c90b1197937d2a1c490f068f651af8dea8b3f5451e192c6191909928f2",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.1,
+      "input_hash": "0fe3f77ee2df508eeac106fdc93d6a73c99e93ca8a9d2459cae61612cfb3ade4",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-dominance": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "055d4326115e88d6354dd75e5cc66850ba556213b5d79edbbf85fd09dec19855",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "3e4cf6bc74e4680f276a80170a2f1611e23d2380a90a35c25c2a695f95ef928a",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-equity-dynamics": {
       "benchmark_file": "credit.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "7f5f37ed81a8a1b383c155b17bc02f1e3a69fea5debd95f03b498428d4967369",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.8,
+      "input_hash": "d25cc767d703bf4aca86e6ed50456dd837e948a56c39f6db61f05799eb840ada",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-esscher-pricing": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "9b4b6e731f2b4f4573eb8265a90872503b81d9fff088856bd5e5562297802277",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "af6479c4ff1d17e877f632914d2f0d1699498681c5cd140fbb9fddc6d89b2bea",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-gamma": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "aad85c61368b87f58529b89c0d535c48e3f7be2de601f2e5e337e0f345597231",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.4,
+      "input_hash": "9566fd366d10aa2eee07f3a62c0003a09f51f6063544a62f41d070e654e74139",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-general-jump-law": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "elapsed_s": 2.0,
-      "input_hash": "411ffac6ad554fed8c8058da598db6a79c07b5650273c51ec0f94eda0453a450",
-      "verified_at_commit": "d64510e"
+      "input_hash": "0b8ef08111a2c846439cc6c6ceb8fe831ec5a2ca03c783a61a0cdc8bd275fdcb",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-jump-count-split": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
       "elapsed_s": 2.7,
-      "input_hash": "19c02a49db1e0af9b2a817b2efad7b91aa928992cd66b6cdb40d74cdf40c1663",
-      "verified_at_commit": "d64510e"
+      "input_hash": "03674a059b5fdc428dc73c8f59eb97ffedf84074125feadbe6c1ca5784e4e749",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-log-contract-variance": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "6aa04ecfc176c3791ff9f12c67a2cb0bb6b94040503b90dd56dd018ad4324810",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "b2258e5bdf4df21603938750884ac4a990f6c37e9f30d9b8d4078dfd03b001e5",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-price-law": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "689ac7a1456770d93bf3ab4ef1e84ea2b8b4b62a91d6983d521fe3339b030880",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "5fd54268dbf80caa4d688082979af57b0bdf85d51928615b6cc2e666b62b6f22",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-put-call-parity": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "d0830f6454be2102e30a0b9f96ef3ff636ba840d7c5ffc89fd25f916fe7e4a61",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "2fdf8d3c49267cf8d0f9647097bcc7d7606346d57fc723aabe7773272cd949ed",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-put-formula": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "4f98415523c169a11e33045248c76a1392be142037014adfcd3a3c1e869236e3",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.9,
+      "input_hash": "0b4083b6c4cede3cab46d7a11e24d95351ff97e2d79759442d4eb4d666847692",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-spot-recombination": {
       "benchmark_file": "jumps_and_variance_swaps.json",
@@ -5431,30 +5431,30 @@
     "mf-merton-strike-derivatives": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.3,
-      "input_hash": "23e3f81b23cd985b2c1f9d0d490ee7de4268db26edf3c51406d7e1005b1f229e",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.1,
+      "input_hash": "d964a0393663fe2d8873658c061ce1483016ee73ebe9e928d5cb30c156f7f67a",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-structural-market": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "0d3b6955e7cf38f18fcab9b5cc184f6d2bdb1c488dc6e3b3cf01d39b0cd57f6b",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.6,
+      "input_hash": "3483682717c3031a6aec4ca7147e40c2bdf047b4a3362a8a556f594dba4c6818",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-two-equation-calibration": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "f495a93df704bffffe5c4921529f26bc4d181f600b553912824ffbdba06eb9df",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "95f9622a1808f5a6b16140036af6b27ac1ab0efa7780ef80e389e37c356a8478",
+      "verified_at_commit": "14c04c4"
     },
     "mf-merton-vega": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.9,
-      "input_hash": "4b74488c9333f83b83d08f64d5f2dcd61a8be336488dfd368a4d2e97ce2ce612",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "4ff2cb56d16bdb01a38764025aac7e2b23762e9071475da9503fa4bcfeeb3b7a",
+      "verified_at_commit": "14c04c4"
     },
     "mf-mixed-hazard-jensen": {
       "benchmark_file": "credit.json",
@@ -5509,8 +5509,8 @@
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
       "elapsed_s": 2.7,
-      "input_hash": "bf66be0aff17c692febbffadf9475f83dfb5eadab6cc79a64be5fa3be7ef1f1a",
-      "verified_at_commit": "d64510e"
+      "input_hash": "0c90947c54a2cdbb128a842a2594917371f306e8898e92604cd2718ab4da66e5",
+      "verified_at_commit": "14c04c4"
     },
     "mf-monte-carlo-call-clt-variance": {
       "benchmark_file": "black_scholes.json",
@@ -5676,9 +5676,9 @@
     "mf-parallelotope-complete-mixability": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "f9c272e6dea210d6aec43d3802f1741196ff86e8074711638a4c9ba6d5c441f4",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.7,
+      "input_hash": "76e8ab92d903fcf8b09eb89a55c7c22844430550a48e8f471ae6580aa67d2bae",
+      "verified_at_commit": "14c04c4"
     },
     "mf-partial-time-barrier-down-add-up": {
       "benchmark_file": "exotic_options.json",
@@ -5703,10 +5703,10 @@
     },
     "mf-perpetual-american-put": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.5,
-      "input_hash": "d87e633dea7b80a52f9dd154466b599302c35ce2b12b5465c12b0906afcbeabe",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.6,
+      "input_hash": "8aa9e38776d4c11db7c8fa808a67ed071299afd70fda572255b5932e93942e41",
+      "verified_at_commit": "14c04c4"
     },
     "mf-phi-le-one": {
       "benchmark_file": "black_scholes.json",
@@ -5717,38 +5717,38 @@
     },
     "mf-piecewise-linear-arbitrage-free-interpolation": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "643d4c3c5a23110dd4a1032304b7980e6ef11180c3a3520cb63c628d9eda0c7b",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "fe3be27851a45b8836ba837cbf06f33e59dcfa7fb108bcfca45ee051ac6696b5",
+      "verified_at_commit": "14c04c4"
     },
     "mf-piterbarg-counterexample-limsup": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.6,
-      "input_hash": "7c1269fab7a969232964149a47428dddd626eac7ab358d150f2cbdb9207c7527",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "ce6aee42e26bbbf68fbd82d722f7e485e19398f74b6097f5dad7d53f7916390a",
+      "verified_at_commit": "14c04c4"
     },
     "mf-piterbarg-formula-counterexample": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.4,
-      "input_hash": "5734e7ca0cee49801fa0301fed52519ed1c67dc9d93b494e28450e0785326ca1",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "5672e4964a7b7a3c1db63356542fe2706984e79f776b8a6c4019559ea91600f6",
+      "verified_at_commit": "14c04c4"
     },
     "mf-piterbarg-formula-iff-indices-agree": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.5,
-      "input_hash": "494693d00bebcd412fdc2390bc6ce053f37af18a1ebe942ca9271a4f062da89e",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "c40dc023ea1b958fb12cd097a01b373760492452d2ba95dfa61fb5eebcedd116",
+      "verified_at_commit": "14c04c4"
     },
     "mf-piterbarg-formula-iff-no-sharp-rises": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.7,
-      "input_hash": "a9a25bdfaccc913c351e33eb4ec1060a6ca5dc3d9dd8c34a9475d2bf8125d08c",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.2,
+      "input_hash": "31280a2ef504312b71b5fcc9955f880853442b83e2ea24e27a947a8b1f1ec9c5",
+      "verified_at_commit": "14c04c4"
     },
     "mf-poisson-merged-arrivals": {
       "benchmark_file": "stochastic_foundations.json",
@@ -5780,10 +5780,10 @@
     },
     "mf-price-law-change-of-variables": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "d928b705b1667c9f9092e12ab28dd53a39a415a7cd567dc1364267a3a587df62",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "2cd2ff62dc9cc93019c8d4339212aca4c3cabcb626d8d6a4cf8ae954633bb3bf",
+      "verified_at_commit": "14c04c4"
     },
     "mf-pricing-kernel-butterfly": {
       "benchmark_file": "no_arbitrage.json",
@@ -5865,9 +5865,9 @@
     "mf-quotes-market-realisation": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "08731228859f77e839f612d4c570e82f865e00eb5bf8feeca0b80aad314df96c",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "892ba1d64f55c35ca50348d9fd107d45c0df2777f8c2765cd6b9f21ec8f6c2ef",
+      "verified_at_commit": "14c04c4"
     },
     "mf-recovery-conventions": {
       "benchmark_file": "credit.json",
@@ -5907,16 +5907,16 @@
     "mf-revealed-value-market": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.3,
-      "input_hash": "acf831b5b1debeb13c83bd04bbb7f3ae0ccdd8bd1800d76ee7ab1cb9bb061061",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.1,
+      "input_hash": "9228d6134a3e57026f1a6e2c0b8716c4a1f53cf032e8a07d4cab7a661b458fba",
+      "verified_at_commit": "14c04c4"
     },
     "mf-revealed-value-market-integrability": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "fc56c9bfeec8a76927f690bcb4602eaf9d1294740c49ad16b3632906f5831769",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.6,
+      "input_hash": "7cc7618a90b3464123961d33f8977d55627f489a2850a1095120fbb43628b5d6",
+      "verified_at_commit": "14c04c4"
     },
     "mf-reversionary-annuity-value": {
       "benchmark_file": "actuarial.json",
@@ -5962,10 +5962,10 @@
     },
     "mf-roper-converse": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "1e065487eb858ff778d6d553d711b8554e7c347f8ea30a4ca3932bb6b2be9113",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.0,
+      "input_hash": "3a61317090663e9e21cde7088b06083d7e1b085279504b4c1c8dbe6460eabc6f",
+      "verified_at_commit": "14c04c4"
     },
     "mf-sabr-atm-black76-price": {
       "benchmark_file": "black_scholes.json",
@@ -5978,15 +5978,15 @@
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-16",
       "elapsed_s": 2.5,
-      "input_hash": "f0e43064c621d5e05837017478b0ae8601d2761283468e90bed428dc99b55461",
-      "verified_at_commit": "d64510e"
+      "input_hash": "d9b4a224c1e0801f855bdaf0930f3a68c77bcb6f902506cfb55a561906868bb1",
+      "verified_at_commit": "14c04c4"
     },
     "mf-sabr-atm-chain-rule-vega": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "8e90c4ed1535d26893b8430d46109ef03791023b8c4ca8c51f7f11ba5bf792b5",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.4,
+      "input_hash": "20a349007b7ff6bb33582feff6243cf62e5f5914d26c9c8e92283dc6e7804e5a",
+      "verified_at_commit": "14c04c4"
     },
     "mf-sabr-backbone-law": {
       "benchmark_file": "black_scholes.json",
@@ -6053,17 +6053,17 @@
     },
     "mf-schwartz-smith-two-factor": {
       "benchmark_file": "commodities.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "c9c9e2b29817baaf88e794bbf18f14896992bd8543d98364772ce7b4e44eb943",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "919e597a10ba987b3746a822abdee7260fea0c09fc058a05dd7e64020204a3a7",
+      "verified_at_commit": "14c04c4"
     },
     "mf-sd-principle-gaussian-var-es": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
       "elapsed_s": 3.2,
-      "input_hash": "a451f2d0d5375d366a0fa71551fcd71e0ec3544227823ba237535b9557933e65",
-      "verified_at_commit": "d64510e"
+      "input_hash": "6b39fd40a18e90465b808799afd97b2c4d41efc98fc9ffa8b4a4f85c048d6e9d",
+      "verified_at_commit": "14c04c4"
     },
     "mf-sde-picard-pathwise": {
       "benchmark_file": "stochastic_foundations.json",
@@ -6102,17 +6102,17 @@
     },
     "mf-shout-floor-g-strict-mono": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "cc33af0be03d478da58f8c560ad78c45f9fe918cd24a531f407da0956cec23d9",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "4c316ad90b97b4d0c755eadc322a7b8f37b6930bb27188398b5d27ac95c42463",
+      "verified_at_commit": "14c04c4"
     },
     "mf-simplex-complete-mixability": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-16",
       "elapsed_s": 2.4,
-      "input_hash": "aa097849835055ab23544af5f1ab5305b5172cac255a1251a38d90a97e0c7a6f",
-      "verified_at_commit": "d64510e"
+      "input_hash": "13178f0ab9268ed2f8ef04cd87b002ad51aa4d3c695c64e00fa0c284f97e7671",
+      "verified_at_commit": "14c04c4"
     },
     "mf-single-index-beta-capm": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -6193,17 +6193,17 @@
     },
     "mf-spectral-es-mixture-coherent": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "elapsed_s": 2.2,
-      "input_hash": "e193bcd569fd1d0f8500c968933f9bf602118dea418bf56bad449455268e6f5e",
-      "verified_at_commit": "d64510e"
+      "input_hash": "626c17d68b30ada297dd926f0234321d026c9a3d9cfe9d5b36ec4fd31f201772",
+      "verified_at_commit": "14c04c4"
     },
     "mf-spectral-risk-translation": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.3,
-      "input_hash": "469f1fee3cac73763b29450cbdc7949cb16f04c9f0cf906b1682d8132146e02d",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.8,
+      "input_hash": "bf2b798885ffe019491761f10ff930188c86d42eacf512a572c7638d823e2a8b",
+      "verified_at_commit": "14c04c4"
     },
     "mf-sraffa-own-rate-from-forward": {
       "benchmark_file": "commodities.json",
@@ -6215,9 +6215,9 @@
     "mf-ssvi-tail-condition": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.9,
-      "input_hash": "2c47ee61e7ccb9a3f64da2d6cf49f52cbce8f0dbe2fa3538608cc7f62b87b13e",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.3,
+      "input_hash": "c2145a4b015f9fb9ba4a749e1619ee10a61f1d9d63a626b89369e491e3bb4583",
+      "verified_at_commit": "14c04c4"
     },
     "mf-state-price-pricing-linear": {
       "benchmark_file": "no_arbitrage.json",
@@ -6263,10 +6263,10 @@
     },
     "mf-strip-implied-loss-distribution": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.8,
-      "input_hash": "376573876dc287e6db2da4953fd405c67106ac14ca40bc95d4359951097bcce4",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.9,
+      "input_hash": "e5ba63527ee170ceb47f05d37b2ccd69d2ae4cb847475d5203e3e523ddade963",
+      "verified_at_commit": "14c04c4"
     },
     "mf-stulz-call-max-expected-payoff": {
       "benchmark_file": "exotic_options.json",
@@ -6377,8 +6377,8 @@
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-16",
       "elapsed_s": 2.9,
-      "input_hash": "f88c9718b0b836cdfe4ee33cc6a96f4e7e70d4dcc7fdea55c277d62a4941c3d7",
-      "verified_at_commit": "d64510e"
+      "input_hash": "5235145738829bf29d9aceaf38d5104e2010715b50efdd6826f056c1b74d7d3b",
+      "verified_at_commit": "14c04c4"
     },
     "mf-svi-butterfly-free-sign-formula": {
       "benchmark_file": "volatility_smile.json",
@@ -6396,10 +6396,10 @@
     },
     "mf-svi-call-convex-iff-durrleman": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.2,
-      "input_hash": "b9b3aa9d64dc767aa79bd0978e5bf2f1e3bd55638dbde1d18bf5b664c3f941a0",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.5,
+      "input_hash": "3691030cee3d0e1740143c1ed9ef4d778803337e8f8da95722488aa8b9110d9f",
+      "verified_at_commit": "14c04c4"
     },
     "mf-svi-durrleman-sign-formula": {
       "benchmark_file": "volatility_smile.json",
@@ -6431,10 +6431,10 @@
     },
     "mf-symmetric-complete-mixability": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.8,
-      "input_hash": "458372e6ecee27eece81abed37234828ebf6974d7415794550436c0462b7f9d3",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "a603a373b140607fe724bb007efb6aa01fbb7235191e621a9411c8e705b865d3",
+      "verified_at_commit": "14c04c4"
     },
     "mf-tangent-portfolio-N-sufficient": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -6480,10 +6480,10 @@
     },
     "mf-time-dependent-vol-market-pricing-measure": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "7a228438b4c8c0a604cf5e148082bb27665c9b1ad2ff4b59195d9b223a2e929c",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "13a97502cfd91e1bfbc1258845aa0518af38d8de69cff9a441d831ab305b2467",
+      "verified_at_commit": "14c04c4"
     },
     "mf-tracking-error-cauchy-bound": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -6529,31 +6529,31 @@
     },
     "mf-triangle-complete-mixability": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "elapsed_s": 2.3,
-      "input_hash": "6b072ef0261b362aadb24eef8ba58d196ebda17fa348f2b508161bd5e792faf4",
-      "verified_at_commit": "d64510e"
+      "input_hash": "b972222fa64df8afe47350b7795e08fd0f9a5ba25cb9401e71f9743d812ea886",
+      "verified_at_commit": "14c04c4"
     },
     "mf-trinomial-moment-matching": {
       "benchmark_file": "binomial.json",
       "date": "2026-12-16",
-      "elapsed_s": 3.5,
-      "input_hash": "a4cd7fa6c733791dc981fc3f2d0af0790f33782d351d1d270666b0ee6b5afced",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 5.9,
+      "input_hash": "5768ba38a7e980fff31b4fa52aefc8786177ab5a93dda7d4ae7fab930348d66a",
+      "verified_at_commit": "14c04c4"
     },
     "mf-tripling-scale-exp-moment-indices": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.3,
-      "input_hash": "874f48cecc582956304a0ddf1908dbeb1c031e34eb49215627854cc5301a69bf",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "6dc22e8ceaac90e6d4ae04e89404d4425d186903206991f0c0eaa663633b9a3e",
+      "verified_at_commit": "14c04c4"
     },
     "mf-tripling-scale-spread-laws": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.9,
-      "input_hash": "34da92188c1a40f6648984cd5b5f5e8e8caab878218cbb7c6cb9195317aa562e",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "ff29f8124f26cff707c00bd94f6b87959c66207adcb0098d307724527e7eab1d",
+      "verified_at_commit": "14c04c4"
     },
     "mf-two-correlated-gaussian-drivers": {
       "benchmark_file": "black_scholes.json",
@@ -6789,9 +6789,9 @@
     "mf-volatility-swap-lognormal-variance": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "7be189b7f501de3d7ea5a88b50c7e89ee8d4fe734c95b51f0b301bef1a702d5e",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.9,
+      "input_hash": "9958a565fb472c3028a06f5014f7f30db2acf43da8a48002f297b5e39f3fbf05",
+      "verified_at_commit": "14c04c4"
     },
     "mf-weak-forward-uniqueness-const": {
       "benchmark_file": "stochastic_calculus.json",
@@ -7013,30 +7013,30 @@
     "qrm-es-acerbi-tasche": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "416b35ffbac1f7c86839aa820dbbced84bcdf10d1a50cad72e84fe74763a53f8",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.1,
+      "input_hash": "011b63f4fe8d797f17a07de23c4ab652cb11855288eed2b5a4f52c8e775b18cf",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-es-adeh-representation": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "00098eca049cf6b3586fb2d7fba3a4eda742aff88036c6c592e0a0284ffefd7e",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "617e795eb1c3e52065537bb3de765dbfd5fde79ff6791a306f8ecaef7da6d19c",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-es-coherent": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.4,
-      "input_hash": "bdc23fec28cb8eed1a9213eaa6013c185aa1d5257b936899828dd625ed1ee69f",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.8,
+      "input_hash": "e13be9b572c6d9dc585d2f838e07b1628d066b44e267eeacaa9b8160a71cf5a5",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-es-dual-representation": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "480fe7a6be844ebc6e727052d5560cde2f0b79ec2207754b88218f40b24cbffa",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.2,
+      "input_hash": "935895cc5268da16878cb9325347a0fb8cc5ba01322f866fd2fcc997b99acb6d",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-es-exponential": {
       "benchmark_file": "quantitative_risk_management.json",
@@ -7054,17 +7054,17 @@
     },
     "qrm-es-monotone-level": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.1,
-      "input_hash": "6223b0b171a6dd6e35cb8ef4e9ee143ce79c9b540c95da11e10a7d945d9bc0e8",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 1.8,
+      "input_hash": "9b342347a8281d402def029c5ed39d4623c1008b81d289177e762106e24691f7",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-es-not-elicitable": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.2,
-      "input_hash": "501575c6d8a8be250f0988e833e7fb70e0f7d167c8ff65b16d31d8395fa43105",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.3,
+      "input_hash": "c1487fad0c62557ac4cf4bce21f645e61aa06a045e5257b23e5f3d6b22680f1e",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-es-optimal-is-markowitz": {
       "benchmark_file": "quantitative_risk_management.json",
@@ -7083,16 +7083,16 @@
     "qrm-es-subadditive": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.3,
-      "input_hash": "d65433a13010cba95b443187175bde68c3e220cb3d15171048bd85c0d14e52a2",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.9,
+      "input_hash": "7995542103c5c52a1b9de1d8bb3325ba46bea7aa9185bfaa50e7ef4504c07264",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-es-tail-mean": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.9,
-      "input_hash": "db638282cd177b1f0a7361661f2c2d1564a308609d50a8ff818c0083a5a50a31",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.0,
+      "input_hash": "f65cd9b648d4c24209d711a14b627c931d8bd0b47e5b0d6a0203c0fe87bf5255",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-es-var-ratio-exponential": {
       "benchmark_file": "quantitative_risk_management.json",
@@ -7118,16 +7118,16 @@
     "qrm-expectile-exists-unique": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.1,
-      "input_hash": "dd78f441e53a8a6707dbbe8d61ad44fefa8f7921fcc70cb9266207dd5eb9de2b",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.0,
+      "input_hash": "9d277966afaf6c09ad6cf2e76458a02ab9986ae660a50af62dc5e6ee0474454a",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-expectile-monotone": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-16",
       "elapsed_s": 2.6,
-      "input_hash": "a5a15a29f166e0c816d41c86c939cdf731e126a568131b1ff0d693858256c3a7",
-      "verified_at_commit": "d64510e"
+      "input_hash": "bdabc4f095673ce57a2351b047df44e3bccd56d347c9880c0c34ec04da215561",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-exponential-gumbel-mda": {
       "benchmark_file": "quantitative_risk_management.json",
@@ -7166,10 +7166,10 @@
     },
     "qrm-gaussian-es": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "f8a66d87a985f0105026482f71b7b0cb07799a51d347236683b2e60c36a3dd2e",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.1,
+      "input_hash": "c360daccb9b125bff316e0a0d19a7e35012d25c8ffe19cfe7d670985a64ba3a1",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-gaussian-quantile": {
       "benchmark_file": "quantitative_risk_management.json",
@@ -7314,23 +7314,23 @@
     "qrm-rockafellar-uryasev": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.2,
-      "input_hash": "ceed8c2f806f52f91a4d6a1d1479f113494a077c5c43bd5dfbb1f42218365982",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.3,
+      "input_hash": "3ec2930b392d9eb3cc029ade5b30494fa1446795282bfd04d5814407b1d65ac5",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-sd-principle-not-monotone": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-15",
-      "elapsed_s": 3.1,
-      "input_hash": "07362795ee2572b8fb45fb73317f853733b520fde044cb43ef11d5fc6b342f4e",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 3.4,
+      "input_hash": "18f33d7f202554019d4d3aa1a226d0690e35a2dfaaeec00eed799d22657aaddc",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-sd-principle-subadditive": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "elapsed_s": 2.9,
-      "input_hash": "5a934b9a057d2262bfc91e0b188c821b9866304fd5d39c4094d0bb7a852e897c",
-      "verified_at_commit": "d64510e"
+      "input_hash": "c0d181d97e2811bdf9dc1053684e7e0669929cbd2c7bc0dc7c45d9169da3062c",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-sklar-existence-copula": {
       "benchmark_file": "quantitative_risk_management.json",
@@ -7370,9 +7370,9 @@
     "qrm-stop-loss-lattice-recursion": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.3,
-      "input_hash": "0e2a9390cd91493b7d0deef981b4b10d4596eb66c0ecd9cc1f68f17ad7bb327a",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 1.9,
+      "input_hash": "253187e5b6e52e9c9ce5a752837810910850c7f63663b9fa2996ac155d4c4895",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-student-t-cauchy": {
       "benchmark_file": "quantitative_risk_management.json",
@@ -7390,24 +7390,24 @@
     },
     "qrm-student-t-es": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "elapsed_s": 1.8,
-      "input_hash": "fdff1c79c9ac2f0e44594c1e95bd46c141eaae7e0086fa40b501bf82e4f98250",
-      "verified_at_commit": "d64510e"
+      "input_hash": "94e458d3c09fcb2377e67e8ffa49eddcb82c54ff80976e9ddb0845290e062f4e",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-student-t-var": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-16",
-      "elapsed_s": 2.2,
-      "input_hash": "a4ad821b7ed16110aa4078eab699a7503a270d084a56e1b83ee05d47fc54feb0",
-      "verified_at_commit": "d64510e"
+      "elapsed_s": 2.3,
+      "input_hash": "98b53fafdde5a15689488bc45a1bde023da31576c28310d465147edc1e91a182",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-student-t-var-le-es": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.8,
-      "input_hash": "dd060b612ccc263e3fb0f37400ef717bcac32caea710791e95c984e20a187065",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.2,
+      "input_hash": "56782e6030d6d9e0d72a25fb9a345e1d4b7b2eae715bfa32329c7e15a50e24fe",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-systematic-floor": {
       "benchmark_file": "quantitative_risk_management.json",
@@ -7439,10 +7439,10 @@
     },
     "qrm-var-elicitable": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-15",
-      "elapsed_s": 1.8,
-      "input_hash": "e1432abb3d423e084d065586185539f524addfbd9476231f6cde7d9095572ca6",
-      "verified_at_commit": "d64510e"
+      "date": "2026-12-16",
+      "elapsed_s": 2.3,
+      "input_hash": "7c89c5f18854b5f02551efb3cfc85c734dd370aae774b6c529eea343e6ce7918",
+      "verified_at_commit": "14c04c4"
     },
     "qrm-var-gaussian-subadditive-iff": {
       "benchmark_file": "quantitative_risk_management.json",
