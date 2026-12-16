@@ -22,7 +22,8 @@ formula `limsup I(K)² T/ log(K/F) = ψ(p̃)`
 
 ## Main results
 
-* `bsV_curve_le`: `bsV ≤ S exp(−x(2 − β)²/(8β))` at the total variance `βx`, for `0 < β < 2`.
+* `bsCallFormula_curve_le`: `bsCallFormula ≤ S exp(−x(2 − β)²/(8β))` at the total variance `βx`, for
+`0 < β < 2`.
 * `integrable_rpow_of_tail`: a call price `O(K^{−q})` makes `Y^{1+p}` integrable for `p < q`.
 * `leeSlope_le_iff`: for `β < 2`, `ψ(p) ≤ β` iff `(2 − β)² ≤ 8pβ`.
 * `Market.IsPricingMeasure.integrable_rpow_of_eventually_impliedVol_sq_le`: if the implied
@@ -64,9 +65,9 @@ theorem leeSlope_le_iff {p β : ℝ} (hp : 0 < p) (hβ2 : β < 2) :
 
 /-- **The sharp upper bound of the Black–Scholes call at a large strike.** For `0 < β < 2` and
 `x = log(K/S) − rT > 0`, the call at total variance `βx` is at most `S exp(−x(2 − β)²/(8β))`. -/
-theorem bsV_curve_le {S r T β K : ℝ} (hS : 0 < S) (hT : 0 < T) (hK : 0 < K) (hβ0 : 0 < β)
+theorem bsCallFormula_curve_le {S r T β K : ℝ} (hS : 0 < S) (hT : 0 < T) (hK : 0 < K) (hβ0 : 0 < β)
     (hβ2 : β < 2) (hx : 0 < Real.log (K / S) - r * T) :
-    bsV K r (√(β * (Real.log (K / S) - r * T) / T)) S T ≤
+    bsCallFormula K r (√(β * (Real.log (K / S) - r * T) / T)) S T ≤
       S * Real.exp (-((2 - β) ^ 2 / (8 * β)) * (Real.log (K / S) - r * T)) := by
   set x := Real.log (K / S) - r * T with hxdef
   set σ := √(β * x / T) with hσ
@@ -81,7 +82,7 @@ theorem bsV_curve_le {S r T β K : ℝ} (hS : 0 < S) (hT : 0 < T) (hK : 0 < K) (
     rw [hd, neg_nonpos, sub_nonneg, div_le_iff₀ (by norm_num : (0 : ℝ) < 2), div_mul_eq_mul_div,
       le_div_iff₀ hn0]
     nlinarith [hn2]
-  refine (bsV_le_mul_exp_neg_bsd1_sq hS.le hK.le hd0).trans (le_of_eq ?_)
+  refine (bsCallFormula_le_mul_exp_neg_bsd1_sq hS.le hK.le hd0).trans (le_of_eq ?_)
   have hsq := sq_div_sub_eq hβ0 hn0 hn2 hx
   rw [hd, neg_sq, hsq]
   congr 2
@@ -93,7 +94,7 @@ theorem bsV_curve_le {S r T β K : ℝ} (hS : 0 < S) (hT : 0 < T) (hK : 0 < K) (
 eventually `C K ≤ S exp(q(log S + rT)) · exp(−q log K)` with `q = (2 − β)²/(8β)`. -/
 theorem eventually_call_le_of_impliedVol_sq_le {S r T β : ℝ} (hS : 0 < S) (hT : 0 < T)
     (hβ0 : 0 < β) (hβ2 : β < 2) {C I : ℝ → ℝ}
-    (hI : ∀ᶠ K in atTop, 0 < I K ∧ bsV K r (I K) S T = C K)
+    (hI : ∀ᶠ K in atTop, 0 < I K ∧ bsCallFormula K r (I K) S T = C K)
     (hle : ∀ᶠ K in atTop, I K ^ 2 * T ≤ β * (Real.log (K / S) - r * T)) :
     ∀ᶠ K in atTop, C K ≤ S * Real.exp ((2 - β) ^ 2 / (8 * β) * (Real.log S + r * T)) *
       Real.exp (-((2 - β) ^ 2 / (8 * β)) * Real.log K) := by
@@ -108,11 +109,11 @@ theorem eventually_call_le_of_impliedVol_sq_le {S r T β : ℝ} (hS : 0 < S) (hT
     (Real.le_sqrt' hIK.1).2 ((le_div_iff₀ hT).2 (by simpa [sq] using hleK))
   have hlogK : Real.log K = x + (Real.log S + r * T) := by
     rw [hxdef, Real.log_div hK0.ne' hS.ne']; ring
-  calc C K = bsV K r (I K) S T := hIK.2.symm
-    _ ≤ bsV K r (√(β * x / T)) S T :=
-        ((strictMonoOn_bsV_sigma (r := r) hK0 hT hS).le_iff_le (mem_Ioi.2 hIK.1)
+  calc C K = bsCallFormula K r (I K) S T := hIK.2.symm
+    _ ≤ bsCallFormula K r (√(β * x / T)) S T :=
+        ((strictMonoOn_bsCallFormula_sigma (r := r) hK0 hT hS).le_iff_le (mem_Ioi.2 hIK.1)
           (mem_Ioi.2 hσ0)).2 hIle
-    _ ≤ S * Real.exp (-((2 - β) ^ 2 / (8 * β)) * x) := bsV_curve_le hS hT hK0 hβ0 hβ2 hx0
+    _ ≤ S * Real.exp (-((2 - β) ^ 2 / (8 * β)) * x) := bsCallFormula_curve_le hS hT hK0 hβ0 hβ2 hx0
     _ = _ := by
         rw [mul_assoc, ← Real.exp_add, hlogK]
         congr 2

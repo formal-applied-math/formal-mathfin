@@ -383,14 +383,14 @@ theorem tendsto_juValueRaw_zero_rate {φ K q σ T S S₀ : ℝ} {Sk : ℝ → �
 lemma juVE_one (K q σ T r S : ℝ) : juVE 1 K q σ T r S = bsVDiv K r q σ S T := by
   have hd : Real.exp (-(q * T)) * Real.exp (-((r - q) * T)) = Real.exp (-(r * T)) := by
     rw [← Real.exp_add]; ring_nf
-  rw [juVE, bsVDiv, bsV, ← hd]
+  rw [juVE, bsVDiv, bsCallFormula, ← hd]
   ring_nf
 
 /-- The put (`φ = −1`) European price is `bsPDiv`. -/
 lemma juVE_neg_one (K q σ T r S : ℝ) : juVE (-1) K q σ T r S = bsPDiv K r q σ S T := by
   have hd : Real.exp (-(q * T)) * Real.exp (-((r - q) * T)) = Real.exp (-(r * T)) := by
     rw [← Real.exp_add]; ring_nf
-  rw [juVE, bsPDiv, bsP, ← hd]
+  rw [juVE, bsPDiv, bsPutFormula, ← hd]
   simp only [neg_one_mul]
   ring
 
@@ -408,7 +408,8 @@ theorem put_intrinsic_le_parityBound {K r q σ S T : ℝ} (hK : 0 < K) (hσ : 0 
       K * Real.exp (-(r * T)) - S * Real.exp (-(q * T)) ≤ bsPDiv K r q σ S T := by
   refine ⟨?_, ?_⟩
   · rcases le_or_gt (Real.exp (-(q * T))) 1 with h | h <;> nlinarith
-  · have := mul_nonneg (Real.exp_pos (-(q * T))).le (bsV_nonneg_of_pos hS hK hσ hT (r := r - q))
+  · have := mul_nonneg (Real.exp_pos (-(q * T))).le (bsCallFormula_nonneg_of_pos hS hK hσ hT (r := r
+    - q))
     rw [bsPDiv_eq_bsVDiv, bsVDiv]
     linarith
 
@@ -436,7 +437,7 @@ theorem bawPut_no_positive_root_zero_rate {K q σ T S : ℝ} (hK : 0 < K) (hσ :
   have hDQ : Real.exp (-(q * T)) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
   have hlhs : K - S - bsPDiv K 0 q σ S T ≤ 0 := by
     have := mul_nonneg (Real.exp_pos (-(q * T))).le
-      (bsV_nonneg_of_pos hS hK hσ hT (r := 0 - q))
+      (bsCallFormula_nonneg_of_pos hS hK hσ hT (r := 0 - q))
     rw [bsPDiv_eq_bsVDiv, bsVDiv]
     simp only [zero_mul, neg_zero, Real.exp_zero, mul_one]
     nlinarith

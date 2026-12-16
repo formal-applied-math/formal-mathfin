@@ -82,7 +82,8 @@ theorem pathAssets_eq_mul_bsTerminal (B : ℝ≥0 → Ω → ℝ) {t₁ T : ℝ�
 /-- **The chooser's Black–Scholes value** is the closed form `chooserPrice`: for a pre-Brownian
 motion `B` under a probability measure `μ`, positive spot, strike and volatility and positive
 dates `t₁`, `T`, the replicating portfolio `chooser K r T t₁` with the discount `e^{−ru}` is
-worth `bsV K r σ S₀ T + bsP (K e^{−r(T−t₁)}) r σ S₀ t₁`. No ordering of `t₁` and `T` is needed for
+worth `bsCallFormula K r σ S₀ T + bsPutFormula (K e^{−r(T−t₁)}) r σ S₀ t₁`. No ordering of `t₁` and
+`T` is needed for
 the identity; the contract is a chooser when `t₁ ≤ T`. -/
 theorem value_chooser {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
     (hB : IsPreBrownianReal B μ) {T t₁ : ℝ≥0} (hT : 0 < (T : ℝ)) (ht₁ : 0 < (t₁ : ℝ))

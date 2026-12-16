@@ -134,13 +134,13 @@ theorem hasDerivAt_mertonCallPrice_spot (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)
         (rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! *
           (mertonSpot 1 k Λ n * Phi (bsd1 (mertonSpot s k Λ n) K r (mertonVol σ δ T n) T))) s := by
     have hs0 : 0 < s := hs
-    have hbs := (hasDerivAt_bsV_S (r := r) hK (mertonVol_pos (δ := δ) hσ hT n)
+    have hbs := (hasDerivAt_bsCallFormula_S (r := r) hK (mertonVol_pos (δ := δ) hσ hT n)
       (mul_pos hs0 (hc n)) hT).comp s (hasDerivAt_mul_const (mertonSpot 1 k Λ n))
     have hfun : (fun y ↦ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! * mertonCallTerm y K r σ T k δ Λ n)
         = fun y ↦ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n !
-          * bsV K r (mertonVol σ δ T n) (y * mertonSpot 1 k Λ n) T := by
+          * bsCallFormula K r (mertonVol σ δ T n) (y * mertonSpot 1 k Λ n) T := by
       funext y
-      rw [mertonCallTerm_eq_bsV, mertonSpot_eq_mul_one y]
+      rw [mertonCallTerm_eq_bsCallFormula, mertonSpot_eq_mul_one y]
     rw [hfun]
     refine (hbs.const_mul (rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n !)).congr_deriv ?_
     rw [mertonSpot_eq_mul_one s]
@@ -353,11 +353,11 @@ theorem hasDerivAt_mertonCallPrice_sigma {S : ℝ} (hS : 0 < S) (hK : 0 < K) (hT
             * Real.sqrt T * (s / mertonVol s δ T n))) s := by
     have hfun : (fun y ↦ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! * mertonCallTerm S K r y T k δ Λ n)
         = fun y ↦ rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n !
-          * bsV K r (mertonVol y δ T n) (mertonSpot S k Λ n) T := by
+          * bsCallFormula K r (mertonVol y δ T n) (mertonSpot S k Λ n) T := by
       funext y
-      rw [mertonCallTerm_eq_bsV]
+      rw [mertonCallTerm_eq_bsCallFormula]
     rw [hfun]
-    exact ((hasDerivAt_bsV_sigma (r := r) hK (hspot n) (mertonVol_pos hs hT n) hT).comp s
+    exact ((hasDerivAt_bsCallFormula_sigma (r := r) hK (hspot n) (mertonVol_pos hs hT n) hT).comp s
       (hasDerivAt_mertonVol_sigma δ hT n hs)).const_mul _
   have hbound (n : ℕ) (s : ℝ) (hs : s ∈ Ioi (0 : ℝ)) :
       ‖rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n ! *

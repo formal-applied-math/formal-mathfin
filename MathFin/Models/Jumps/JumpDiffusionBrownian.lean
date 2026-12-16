@@ -29,7 +29,8 @@ Brownian motion:
   (`S₀ ≠ 0`) is a martingale if and only if `b = r − σ²/2`. The "if" direction is also
   `discountedGBM_isMartingale` (`Pricing/FTAP/ContinuousFTAP.lean`), proved there from the Wald
   martingale; the converse says no other drift gives a martingale.
-* `IsFilteredPreBrownian.condExp_call_eq_bsV` and `IsFilteredPreBrownian.condExp_put_eq_bsPut`, the
+* `IsFilteredPreBrownian.condExp_call_eq_bsCallFormula` and
+`IsFilteredPreBrownian.condExp_put_eq_bsPut`, the
   **Black–Scholes formulas at every date**: at `b = r − σ²/2` and `t < T`, the conditional values
   of the call and the put given `𝓕_t` are the Black–Scholes prices at the current price `S_t` and
   the remaining maturity `T − t`. With no jumps the price functions are the Black–Scholes formulas
@@ -41,14 +42,15 @@ Brownian motion:
   `N(bτ, σ²τ)`, whatever the jump law.
 * `jumpDiffusionCallPrice_zero`, `jumpDiffusionPutPrice_zero`: at rate `0` and drift
   `r − σ²/2`, for `S, K, σ, τ > 0`, the jump-diffusion call and put price functions are the
-  Black–Scholes formulas `bsV K r σ S τ` and `K e^{−rτ} Φ(−d₂) − S Φ(−d₁)`.
+  Black–Scholes formulas `bsCallFormula K r σ S τ` and `K e^{−rτ} Φ(−d₂) − S Φ(−d₁)`.
 * `IsFilteredPreBrownian.jumpDiffusionProcess`: for a filtered pre-Brownian motion `B`, the
   log-price `b t + σ B_t` is a `JumpDiffusionProcess` with rate `0`, for any jump law.
 * `JumpDiffusionProcess.isFilteredPreBrownian`: the converse, a jump-diffusion with drift `0`,
   volatility `1` and rate `0` is a filtered pre-Brownian motion.
 * `IsFilteredPreBrownian.martingale_discounted_iff`: for `S₀ ≠ 0`, the discounted price
   `e^{−rt} S₀ e^{bt + σB_t}` is a martingale iff `b = r − σ²/2`.
-* `IsFilteredPreBrownian.condExp_call_eq_bsV`, `IsFilteredPreBrownian.condExp_put_eq_bsPut`:
+* `IsFilteredPreBrownian.condExp_call_eq_bsCallFormula`,
+`IsFilteredPreBrownian.condExp_put_eq_bsPut`:
   at drift `r − σ²/2`, `S₀, K, σ > 0` and `t < T`, the conditional value of the discounted call
   (put) payoff given `𝓕_t` is the Black–Scholes price at the current price `S_t` and remaining
   maturity `T − t`.
@@ -130,8 +132,8 @@ standard normal (`hasLaw_std_jumpDiffusionIncrementLaw_zero`), and it drives the
 terminal price. -/
 theorem jumpDiffusionCallPrice_zero {S K r σ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
     (ν : Measure ℝ) [IsProbabilityMeasure ν] {τ : ℝ≥0} (hτ : 0 < τ) :
-    jumpDiffusionCallPrice S K r (r - σ ^ 2 / 2) σ 0 ν τ = bsV K r σ S τ := by
-  rw [jumpDiffusionCallPrice, ← integral_bsCall_payoff_eq_bsV (r := r)
+    jumpDiffusionCallPrice S K r (r - σ ^ 2 / 2) σ 0 ν τ = bsCallFormula K r σ S τ := by
+  rw [jumpDiffusionCallPrice, ← integral_bsCall_payoff_eq_bsCallFormula (r := r)
     ⟨⟨hS, hσ, NNReal.coe_pos.2 hτ,
       hasLaw_std_jumpDiffusionIncrementLaw_zero (r := r) hσ ν hτ⟩, hK⟩]
   refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
@@ -237,18 +239,19 @@ price `S_t = S₀e^{(r − σ²/2)t + σB_t}` with `S₀, K, σ > 0`, and dates 
 value of the call given `𝓕_t` is the Black–Scholes price at the current price and the remaining
 maturity: `𝔼[e^{−r(T−t)}(S_T − K)⁺ | 𝓕_t] = C_BS(S_t, T − t)` almost surely
 (`JumpDiffusionProcess.condExp_call`, `jumpDiffusionCallPrice_zero`). -/
-theorem condExp_call_eq_bsV {r σ S_0 K : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
+theorem condExp_call_eq_bsCallFormula {r σ S_0 K : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
     {t T : ℝ≥0} (htT : t < T) :
     P[fun ω ↦ rexp (-r * (T - t : ℝ≥0)) * max (S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω) - K) 0
         | 𝓕 t]
-      =ᵐ[P] fun ω ↦ bsV K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t : ℝ≥0) :=
+      =ᵐ[P] fun ω ↦ bsCallFormula K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t : ℝ≥0)
+        :=
   ((hB.jumpDiffusionProcess (r - σ ^ 2 / 2) σ (gaussianReal 0 1)).condExp_call
     (integrable_exp_gaussianReal 0 1) S_0 K r htT.le).trans <|
       ae_of_all _ fun _ ↦ jumpDiffusionCallPrice_zero (mul_pos hS_0 (Real.exp_pos _)) hK hσ _
         (tsub_pos_of_lt htT)
 
 /-- **The Black–Scholes put formula at every date.** Under the hypotheses of
-`condExp_call_eq_bsV`, the conditional value of the put given `𝓕_t` is
+`condExp_call_eq_bsCallFormula`, the conditional value of the put given `𝓕_t` is
 `Ke^{−r(T−t)}Φ(−d₂) − S_tΦ(−d₁)` at the current price `S_t` and the remaining maturity `T − t`
 (`JumpDiffusionProcess.condExp_put`, `jumpDiffusionPutPrice_zero`). -/
 theorem condExp_put_eq_bsPut {r σ S_0 K : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)

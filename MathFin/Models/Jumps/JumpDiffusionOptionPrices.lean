@@ -166,7 +166,7 @@ theorem jumpDiffusionCallPrice_eq_merton {S K r b σ : ℝ} (hS : 0 < S) (hK : 0
     {Λ : ℝ≥0} {ν : Measure ℝ} [IsProbabilityMeasure ν] (hν : Integrable rexp ν)
     (hb : b = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) {τ : ℝ≥0} (hτ : 0 < τ) :
     jumpDiffusionCallPrice S K r b σ Λ ν τ
-      = ∫ n, ∫ j, bsV K r σ (S * rexp (-(Λ * τ * (∫ x, rexp x ∂ν - 1))
+      = ∫ n, ∫ j, bsCallFormula K r σ (S * rexp (-(Λ * τ * (∫ x, rexp x ∂ν - 1))
           + ∑ i ∈ Finset.range n, j i)) τ
           ∂(Measure.infinitePi fun _ : ℕ ↦ ν) ∂(poissonMeasure (Λ * τ)) := by
   obtain ⟨h, hJ⟩ := jumpDiffusionHyp_canonical (Λ * τ) ν
@@ -184,8 +184,8 @@ theorem jumpDiffusionCallPrice_impliedVol_gt {S K r b σ : ℝ} (hS : 0 < S) (hK
     (hσ : 0 < σ) {Λ : ℝ≥0} (hΛ : 0 < Λ) {ν : Measure ℝ} [IsProbabilityMeasure ν]
     (hν : Integrable rexp ν) (hν0 : ν ≠ Measure.dirac 0)
     (hb : b = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) {τ : ℝ≥0} (hτ : 0 < τ) :
-    ∃ σ_imp, σ < σ_imp ∧ bsV K r σ_imp S τ = jumpDiffusionCallPrice S K r b σ Λ ν τ ∧
-      ∀ σ' > 0, bsV K r σ' S τ = jumpDiffusionCallPrice S K r b σ Λ ν τ → σ' = σ_imp := by
+    ∃ σ_imp, σ < σ_imp ∧ bsCallFormula K r σ_imp S τ = jumpDiffusionCallPrice S K r b σ Λ ν τ ∧
+      ∀ σ' > 0, bsCallFormula K r σ' S τ = jumpDiffusionCallPrice S K r b σ Λ ν τ → σ' = σ_imp := by
   obtain ⟨h, hJ⟩ := jumpDiffusionHyp_canonical (Λ * τ) ν
   -- the jumps move the price: the first jump size is not almost surely `0`
   have hJ0 : ¬(fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ ω.2.2 0) =ᵐ[jumpDiffusionMeasure (Λ * τ) ν] 0 :=
@@ -277,7 +277,7 @@ theorem condExp_call_eq_merton (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν)
     (hb : b = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) {S_0 K : ℝ} (hS_0 : 0 < S_0)
     (hK : 0 < K) (hσ : 0 < σ) {t T : ℝ≥0} (htT : t < T) :
     P[fun ω ↦ rexp (-r * (T - t : ℝ≥0)) * max (S_0 * rexp (X T ω) - K) 0 | 𝓕 t]
-      =ᵐ[P] fun ω ↦ ∫ n, ∫ j, bsV K r σ (S_0 * rexp (X t ω)
+      =ᵐ[P] fun ω ↦ ∫ n, ∫ j, bsCallFormula K r σ (S_0 * rexp (X t ω)
           * rexp (-(Λ * (T - t : ℝ≥0) * (∫ x, rexp x ∂ν - 1)) + ∑ i ∈ Finset.range n, j i))
           (T - t : ℝ≥0) ∂(Measure.infinitePi fun _ : ℕ ↦ ν) ∂(poissonMeasure (Λ * (T - t))) :=
   (h.condExp_call hν S_0 K r htT.le).trans <| ae_of_all _ fun _ ↦
@@ -294,9 +294,9 @@ theorem condExp_call_impliedVol_gt (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν
     (hν0 : ν ≠ Measure.dirac 0) (hΛ : 0 < Λ) {r : ℝ}
     (hb : b = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) {S_0 K : ℝ} (hS_0 : 0 < S_0)
     (hK : 0 < K) (hσ : 0 < σ) {t T : ℝ≥0} (htT : t < T) :
-    ∀ᵐ ω ∂P, ∃ σ_imp, σ < σ_imp ∧ bsV K r σ_imp (S_0 * rexp (X t ω)) (T - t : ℝ≥0)
+    ∀ᵐ ω ∂P, ∃ σ_imp, σ < σ_imp ∧ bsCallFormula K r σ_imp (S_0 * rexp (X t ω)) (T - t : ℝ≥0)
         = P[fun ω' ↦ rexp (-r * (T - t : ℝ≥0)) * max (S_0 * rexp (X T ω') - K) 0 | 𝓕 t] ω ∧
-      ∀ σ' > 0, bsV K r σ' (S_0 * rexp (X t ω)) (T - t : ℝ≥0)
+      ∀ σ' > 0, bsCallFormula K r σ' (S_0 * rexp (X t ω)) (T - t : ℝ≥0)
         = P[fun ω' ↦ rexp (-r * (T - t : ℝ≥0)) * max (S_0 * rexp (X T ω') - K) 0 | 𝓕 t] ω →
         σ' = σ_imp := by
   filter_upwards [h.condExp_call hν S_0 K r htT.le] with ω hω

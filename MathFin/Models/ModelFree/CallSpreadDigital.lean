@@ -39,11 +39,12 @@ law with a finite mean, not only the lognormal one.
   at `K`. At an atom the two one-sided derivatives differ by its mass, and the call price has a
   kink.
 
-In Black–Scholes the strike derivative is `−e^{−rτ}Φ(d₂)` (`hasDerivAt_bsV_K`), from the closed
+In Black–Scholes the strike derivative is `−e^{−rτ}Φ(d₂)` (`hasDerivAt_bsCallFormula_K`), from the
+closed
 form. The digital price `e^{−rτ}Φ(d₂)` follows from it through `hasDerivAt_integral_call`
 (`jumpDiffusionDigitalPrice_zero`), the same value that `bs_cash_or_nothing_formula` computes as a
 Gaussian integral. The second-order form, the lognormal density as the second strike derivative of
-`bsV`, is in `Models/ModelFree/BreedenLitzenberger.lean`.
+`bsCallFormula`, is in `Models/ModelFree/BreedenLitzenberger.lean`.
 
 ## Main results
 

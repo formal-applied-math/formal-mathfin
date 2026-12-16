@@ -23,7 +23,7 @@ Greeks evaluated at `r = 0` and post-multiplied by the discount factor `e^{-rT}`
 
 ## Main definitions
 
-* `blackV`: the Black-76 futures call price `e^{−rT}·bsV(K, 0, σ, F, T)` as a function of
+* `blackV`: the Black-76 futures call price `e^{−rT}·bsCallFormula(K, 0, σ, F, T)` as a function of
   `(F, σ, T)` and the discount rate `r`.
 
 ## Main results
@@ -53,52 +53,52 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory Real
 
 /-- Black-76 futures call price as a function of `(F, σ, T)` plus discount rate `r`.
-Specialization of `bsV` to zero drift, times an external discount `e^{-rT}`. -/
+Specialization of `bsCallFormula` to zero drift, times an external discount `e^{-rT}`. -/
 noncomputable def blackV (K σ : ℝ) (r F T : ℝ) : ℝ :=
-  Real.exp (-(r * T)) * bsV K 0 σ F T
+  Real.exp (-(r * T)) * bsCallFormula K 0 σ F T
 
 /-- **Black-76 delta**: `∂_F V_B = e^{-rT} · Φ(d₁)`. -/
 lemma hasDerivAt_blackV_F {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)
     {F T : ℝ} (hF : 0 < F) (hT : 0 < T) :
     HasDerivAt (fun f ↦ blackV K σ r f T) (Real.exp (-(r * T)) * Phi (bsd1 F K 0 σ T)) F :=
-  (hasDerivAt_bsV_S (r := 0) hK hσ hF hT).const_mul (Real.exp (-(r * T)))
+  (hasDerivAt_bsCallFormula_S (r := 0) hK hσ hF hT).const_mul (Real.exp (-(r * T)))
 
 /-- The Black-76 price is the discount factor times a zero-drift Black–Scholes call, so its
 `F`-derivative is the discount times the call's (`deriv_const_mul_field'`). -/
 private lemma deriv_blackV_F {K σ : ℝ} (r T : ℝ) :
     (deriv fun f ↦ blackV K σ r f T)
-      = fun f ↦ Real.exp (-(r * T)) * deriv (fun f ↦ bsV K 0 σ f T) f :=
+      = fun f ↦ Real.exp (-(r * T)) * deriv (fun f ↦ bsCallFormula K 0 σ f T) f :=
   deriv_const_mul_field' _
 
 /-- **Black-76 gamma**: `∂²V_B/∂F² = e^{-rT} · ϕ(d₁) / (F σ √T)`, for the price itself: the
 discount factor rides through the derivative (`deriv_blackV_F`) on the genuine gamma of the
-zero-drift Black–Scholes call (`hasDerivAt_deriv_bsV_S`). -/
+zero-drift Black–Scholes call (`hasDerivAt_deriv_bsCallFormula_S`). -/
 theorem hasDerivAt_deriv_blackV_F {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)
     {F T : ℝ} (hF : 0 < F) (hT : 0 < T) :
     HasDerivAt (deriv fun f ↦ blackV K σ r f T)
       (Real.exp (-(r * T)) * gaussianPDFReal 0 1 (bsd1 F K 0 σ T) / (F * σ * Real.sqrt T)) F := by
   rw [deriv_blackV_F]
-  exact ((hasDerivAt_deriv_bsV_S (r := 0) hK hσ hF hT).const_mul _).congr_deriv
+  exact ((hasDerivAt_deriv_bsCallFormula_S (r := 0) hK hσ hF hT).const_mul _).congr_deriv
     (by unfold bsGamma; ring)
 
 /-- **Black-76 speed**: `∂³V_B/∂F³ = e^{-rT} · (-ϕ(d₁) (d₁ + σ√T) / (F² σ² T))`, for the
 price itself: the discount factor rides through both derivatives (`deriv_blackV_F`,
 `deriv_const_mul_field'`) onto the genuine speed of the zero-drift Black–Scholes call
-(`hasDerivAt_deriv_deriv_bsV_S`). -/
+(`hasDerivAt_deriv_deriv_bsCallFormula_S`). -/
 theorem hasDerivAt_deriv_deriv_blackV_F {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)
     {F T : ℝ} (hF : 0 < F) (hT : 0 < T) :
     HasDerivAt (deriv (deriv fun f ↦ blackV K σ r f T))
       (Real.exp (-(r * T)) * -(gaussianPDFReal 0 1 (bsd1 F K 0 σ T) *
         (bsd1 F K 0 σ T + σ * Real.sqrt T) / (F ^ 2 * σ ^ 2 * T))) F := by
   rw [deriv_blackV_F, deriv_const_mul_field']
-  exact (hasDerivAt_deriv_deriv_bsV_S (r := 0) hK hσ hF hT).const_mul _
+  exact (hasDerivAt_deriv_deriv_bsCallFormula_S (r := 0) hK hσ hF hT).const_mul _
 
 /-- **Black-76 vega**: `∂_σ V_B = e^{-rT} · F · ϕ(d₁) · √T`. -/
 lemma hasDerivAt_blackV_sigma {K : ℝ} (hK : 0 < K) (r : ℝ)
     {F σ T : ℝ} (hF : 0 < F) (hσ : 0 < σ) (hT : 0 < T) :
     HasDerivAt (fun s ↦ blackV K s r F T)
       (Real.exp (-(r * T)) * F * gaussianPDFReal 0 1 (bsd1 F K 0 σ T) * Real.sqrt T) σ := by
-  have h_bs := hasDerivAt_bsV_sigma (r := 0) hK hF hσ hT
+  have h_bs := hasDerivAt_bsCallFormula_sigma (r := 0) hK hF hσ hT
   unfold bsVega at h_bs
   have h := h_bs.const_mul (Real.exp (-(r * T)))
   convert h using 1 <;> try rfl
@@ -106,7 +106,8 @@ lemma hasDerivAt_blackV_sigma {K : ℝ} (hK : 0 < K) (r : ℝ)
 
 /-- **Black-76 rho**: `∂_r V_B = -T · V_B`.
 
-`V_B = e^{-rT} · bsV(K, 0, σ, F, T)`; the inner bsV is `r`-independent (zero-drift
+`V_B = e^{-rT} · bsCallFormula(K, 0, σ, F, T)`; the inner bsCallFormula is `r`-independent
+(zero-drift
 futures setup), so only the discount factor contributes. Clean closed form. -/
 lemma hasDerivAt_blackV_r (K σ F T : ℝ) (r : ℝ) :
     HasDerivAt (fun r' ↦ blackV K σ r' F T)
@@ -116,16 +117,17 @@ lemma hasDerivAt_blackV_r (K σ F T : ℝ) (r : ℝ) :
     convert h.neg using 1 <;> first | rfl | ring
   have h_exp : HasDerivAt (fun r' : ℝ ↦ Real.exp (-(r' * T)))
       (Real.exp (-(r * T)) * (-T)) r := h_neg.exp
-  have h := h_exp.mul_const (bsV K 0 σ F T)
+  have h := h_exp.mul_const (bsCallFormula K 0 σ F T)
   unfold blackV
   convert h using 1
   ring
 
 /-- **Black-76 theta** (`∂_T` form): `∂_T V_B = -r · V_B + e^{-rT} · σ · F · ϕ(d₁) / (2√T)`.
 
-Product rule on `V_B = e^{-rT} · bsV(K, 0, σ, F, T)`:
+Product rule on `V_B = e^{-rT} · bsCallFormula(K, 0, σ, F, T)`:
 * `∂_T e^{-rT} = -r · e^{-rT}`
-* `∂_T bsV(K, 0, σ, F, T) = σ · F · ϕ(d₁) / (2√T)` from `hasDerivAt_bsV_tau` at `r = 0`. -/
+* `∂_T bsCallFormula(K, 0, σ, F, T) = σ · F · ϕ(d₁) / (2√T)` from `hasDerivAt_bsCallFormula_tau` at
+`r = 0`. -/
 lemma hasDerivAt_blackV_T {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)
     {F T : ℝ} (hF : 0 < F) (hT : 0 < T) :
     HasDerivAt (fun t ↦ blackV K σ r F t)
@@ -137,8 +139,8 @@ lemma hasDerivAt_blackV_T {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)
     convert h.neg using 1 <;> first | rfl | ring
   have h_exp : HasDerivAt (fun t : ℝ ↦ Real.exp (-(r * t)))
       (Real.exp (-(r * T)) * (-r)) T := h_neg.exp
-  have h_bsV := hasDerivAt_bsV_tau (r := 0) hK hσ hF hT
-  have h := h_exp.mul h_bsV
+  have h_bsCallFormula := hasDerivAt_bsCallFormula_tau (r := 0) hK hσ hF hT
+  have h := h_exp.mul h_bsCallFormula
   unfold blackV
   convert h using 1
   simp

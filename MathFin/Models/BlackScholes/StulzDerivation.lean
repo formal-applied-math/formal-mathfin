@@ -700,8 +700,8 @@ theorem stulz_call_min_price {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measur
       (hW : HasLaw W (gaussianReal 0 1) P) :
       ∫ ω, Real.exp (-(r * T)) * max (bsTerminal S r σ T (W ω) - K) 0 ∂P
         = bsVGarman S K (Real.exp (-(r * T))) σ T := by
-    rw [← bsV_eq_bsVGarman_standard K r σ S T hS hK]
-    simpa only [bsV, neg_mul] using
+    rw [← bsCallFormula_eq_bsVGarman_standard K r σ S T hS hK]
+    simpa only [bsCallFormula, neg_mul] using
       bs_call_formula (⟨⟨hS, hσ, hT, hW⟩, hK⟩ : BSCallHyp P S K r σ T W)
   have hA := integrable_bsTerminal hW₁ S1 r σ1 T
   have hB := integrable_bsTerminal hW₂ S2 r σ2 T

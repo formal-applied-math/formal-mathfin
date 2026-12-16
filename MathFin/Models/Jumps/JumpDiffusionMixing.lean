@@ -44,21 +44,24 @@ the jumps together, and the diffusion sample is independent of the jumps (`JumpD
   `𝔼[e^{−rT} f(S₀e^{(r−σ²/2)T + σ√T·Z + Y})] = 𝔼[g(S₀e^Y)]`. With `Y` frozen at `y`, the terminal
   price is a Black–Scholes terminal price at the spot `S₀e^y`. The integrability of the payoff is
   a hypothesis, and `jumpDiffusion_integrable_of_bs` gives that of `g(S₀e^Y)`.
-* `jumpDiffusion_call_eq_integral_bsV`, `jumpDiffusion_put_eq_integral_bsP`: its instances for the
+* `jumpDiffusion_call_eq_integral_bsCallFormula`, `jumpDiffusion_put_eq_integral_bsPutFormula`: its
+instances for the
   call, `𝔼[e^{−rT}(S_T − K)⁺] = 𝔼[C_BS(S₀e^Y)]` for `𝔼[e^Y] < ∞`, and for the put, with `P_BS`,
   each priced by its own Gaussian formula and not by put–call parity.
 * `jumpDiffusion_discounted_terminal`: the discounted terminal price has mean `S₀·𝔼[e^Y]`.
-* `bsV_le_jumpDiffusion_call`, **jump risk is never free**: if `𝔼[e^Y] = 1`, the call is worth
+* `bsCallFormula_le_jumpDiffusion_call`, **jump risk is never free**: if `𝔼[e^Y] = 1`, the call is
+worth
   at least the Black–Scholes call at the diffusion volatility, whatever the law of `Y`. The
   Black–Scholes price is convex in the spot, so it lies above its tangent at `S₀`, and the
   tangent averages to `C_BS(S₀)`. `jumpDiffusion_call_le` is the upper bound `S₀·𝔼[e^Y]`.
-* `JumpDiffusionHyp.call_eq_integral_bsV`: for the compound-Poisson model the call is
+* `JumpDiffusionHyp.call_eq_integral_bsCallFormula`: for the compound-Poisson model the call is
   `𝔼[C_BS(S₀e^{−κ + ∑_{i<N} Jᵢ})]`. The hypotheses make `Z` independent of the count and the
   jump sizes together (`JumpDiffusionHyp.Z_indep_jumps`).
 * `JumpDiffusionHyp.discounted_terminal`: `𝔼[e^{−rT}S_T] = S₀·e^{−κ + Λ(𝔼[e^J] − 1)}`, and
   `JumpDiffusionHyp.discounted_terminal_eq_iff`, **the compensator**: this is `S₀` exactly when
   `κ = Λ(𝔼[e^J] − 1)`.
-* `JumpDiffusionHyp.bsV_le_call`: at the compensator the call dominates the Black–Scholes call.
+* `JumpDiffusionHyp.bsCallFormula_le_call`: at the compensator the call dominates the Black–Scholes
+call.
 * `JumpDiffusionHyp.poisson_mixture_of_bs`, **Merton's formula for a general jump law** (Merton
   1976): integrating out the count, the price of a payoff `f` with Black–Scholes price `g` is a
   Poisson mixture of Black–Scholes prices averaged over the jump sizes,
@@ -140,30 +143,31 @@ lemma integrable_jumpDiffusion_call_payoff {S_0 K r σ T : ℝ} {Z Y : Ω → �
     hexp).sub' (integrable_const K)).pos_part.const_mul _
 
 /-- `C_BS(S₀e^Y)` is integrable when `𝔼[e^Y] < ∞`: it lies between `0` and `S₀e^Y`. -/
-lemma integrable_bsV_mul_exp {S_0 K r σ T : ℝ} {Y : Ω → ℝ} (hY : AEMeasurable Y Q)
+lemma integrable_bsCallFormula_mul_exp {S_0 K r σ T : ℝ} {Y : Ω → ℝ} (hY : AEMeasurable Y Q)
     (hexp : Integrable (fun ω ↦ rexp (Y ω)) Q) (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
     (hT : 0 < T) :
-    Integrable (fun ω ↦ bsV K r σ (S_0 * rexp (Y ω)) T) Q := by
+    Integrable (fun ω ↦ bsCallFormula K r σ (S_0 * rexp (Y ω)) T) Q := by
   refine (hexp.const_mul S_0).mono'
-    ((measurable_bsV_spot K r σ T).comp_aemeasurable
+    ((measurable_bsCallFormula_spot K r σ T).comp_aemeasurable
       (hY.exp.const_mul S_0)).aestronglyMeasurable (ae_of_all _ fun ω ↦ ?_)
   have hS : 0 < S_0 * rexp (Y ω) := mul_pos hS_0 (Real.exp_pos _)
-  exact (Real.norm_of_nonneg (bsV_nonneg_of_pos (r := r) hS hK hσ hT)).trans_le
-    (bsV_le_S K r σ _ T hS.le hK.le)
+  exact (Real.norm_of_nonneg (bsCallFormula_nonneg_of_pos (r := r) hS hK hσ hT)).trans_le
+    (bsCallFormula_le_S K r σ _ T hS.le hK.le)
 
 /-- The Black–Scholes put price is the discounted expected put payoff: `bs_put_formula`, stated for
-`bsP`. -/
-lemma integral_bsPut_payoff_eq_bsP [IsProbabilityMeasure Q] {S_0 K r σ T : ℝ} {Z : Ω → ℝ}
+`bsPutFormula`. -/
+lemma integral_bsPut_payoff_eq_bsPutFormula [IsProbabilityMeasure Q] {S_0 K r σ T : ℝ} {Z : Ω → ℝ}
     (h : BSCallHyp Q S_0 K r σ T Z) :
-    ∫ ω, rexp (-r * T) * max (K - bsTerminal S_0 r σ T (Z ω)) 0 ∂Q = bsP K r σ S_0 T := by
-  rw [bs_put_formula h, bsP, neg_mul]
+    ∫ ω, rexp (-r * T) * max (K - bsTerminal S_0 r σ T (Z ω)) 0 ∂Q = bsPutFormula K r σ S_0 T := by
+  rw [bs_put_formula h, bsPutFormula, neg_mul]
 
 /-- The Black–Scholes put price is measurable in the spot. -/
-lemma measurable_bsP_spot (K r σ T : ℝ) : Measurable fun S ↦ bsP K r σ S T := by
-  have : (fun S ↦ bsP K r σ S T) = fun S ↦ bsV K r σ S T - S + K * rexp (-(r * T)) :=
-    funext fun S ↦ bsP_eq_bsV K r σ S T
+lemma measurable_bsPutFormula_spot (K r σ T : ℝ) : Measurable fun S ↦ bsPutFormula K r σ S T := by
+  have : (fun S ↦ bsPutFormula K r σ S T) = fun S ↦ bsCallFormula K r σ S T - S + K * rexp (-(r *
+    T)) :=
+    funext fun S ↦ bsPutFormula_eq_bsCallFormula K r σ S T
   rw [this]
-  exact ((measurable_bsV_spot K r σ T).sub measurable_id).add_const _
+  exact ((measurable_bsCallFormula_spot K r σ T).sub measurable_id).add_const _
 
 /-- The discounted put payoff of a jump-diffusion with an independent jump part `Y` is integrable
 when `𝔼[e^Y] < ∞`: it is the positive part of an integrable function. -/
@@ -207,8 +211,10 @@ Black–Scholes price averaged over the jump part:
 `𝔼[e^{−rT} f(S₀e^{(r−σ²/2)T + σ√T·Z + Y})] = 𝔼[g(S₀e^Y)]`.
 With `Y` frozen at `y` (`integral_comp_prodMk_of_indepFun`) the terminal price is a
 Black–Scholes terminal price at the spot `S₀e^y`, which `hprice` prices. The call
-(`jumpDiffusion_call_eq_integral_bsV`) and the put (`jumpDiffusion_put_eq_integral_bsP`) are the
-instances `f = (· − K)⁺`, `g = bsV K r σ · T` and `f = (K − ·)⁺`, `g = bsP K r σ · T`. -/
+(`jumpDiffusion_call_eq_integral_bsCallFormula`) and the put
+(`jumpDiffusion_put_eq_integral_bsPutFormula`) are the
+instances `f = (· − K)⁺`, `g = bsCallFormula K r σ · T` and `f = (K − ·)⁺`, `g = bsPutFormula K r σ
+· T`. -/
 theorem jumpDiffusion_eq_integral_of_bs {S_0 r σ T : ℝ} {Z Y : Ω → ℝ} {f g : ℝ → ℝ}
     (hZ : HasLaw Z (gaussianReal 0 1) Q) (hY : AEMeasurable Y Q) (hYZ : IndepFun Y Z Q)
     (hf : Measurable f) (hg : Measurable g) (hS_0 : 0 < S_0)
@@ -256,39 +262,41 @@ theorem jumpDiffusion_integrable_of_bs {S_0 r σ T : ℝ} {Z Y : Ω → ℝ} {f 
 independent jump part `Y` with `𝔼[e^Y] < ∞`, the discounted expected call payoff is the
 Black–Scholes price averaged over the jump part:
 `𝔼[e^{−rT}(S₀e^{(r−σ²/2)T + σ√T·Z + Y} − K)⁺] = 𝔼[C_BS(S₀e^Y)]`. The instance of
-`jumpDiffusion_eq_integral_of_bs` with `bs_call_formula` (`integral_bsCall_payoff_eq_bsV`) as the
+`jumpDiffusion_eq_integral_of_bs` with `bs_call_formula` (`integral_bsCall_payoff_eq_bsCallFormula`)
+as the
 price. -/
-theorem jumpDiffusion_call_eq_integral_bsV {S_0 K r σ T : ℝ} {Z Y : Ω → ℝ}
+theorem jumpDiffusion_call_eq_integral_bsCallFormula {S_0 K r σ T : ℝ} {Z Y : Ω → ℝ}
     (hZ : HasLaw Z (gaussianReal 0 1) Q) (hY : AEMeasurable Y Q) (hYZ : IndepFun Y Z Q)
     (hexp : Integrable (fun ω ↦ rexp (Y ω)) Q) (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
     (hT : 0 < T) :
     ∫ ω, rexp (-r * T)
         * max (S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * Real.sqrt T * Z ω + Y ω) - K) 0 ∂Q
-      = ∫ ω, bsV K r σ (S_0 * rexp (Y ω)) T ∂Q :=
+      = ∫ ω, bsCallFormula K r σ (S_0 * rexp (Y ω)) T ∂Q :=
   have := hZ.isProbabilityMeasure
-  jumpDiffusion_eq_integral_of_bs (f := fun s ↦ max (s - K) 0) (g := fun S ↦ bsV K r σ S T)
-    hZ hY hYZ (by fun_prop) (measurable_bsV_spot K r σ T) hS_0
+  jumpDiffusion_eq_integral_of_bs (f := fun s ↦ max (s - K) 0) (g := fun S ↦ bsCallFormula K r σ S
+    T)
+    hZ hY hYZ (by fun_prop) (measurable_bsCallFormula_spot K r σ T) hS_0
     (integrable_jumpDiffusion_call_payoff (S_0 := S_0) (K := K) (r := r) (σ := σ) (T := T)
       hZ hYZ hexp)
-    fun _ hS ↦ integral_bsCall_payoff_eq_bsV ⟨⟨hS, hσ, hT, hZ⟩, hK⟩
+    fun _ hS ↦ integral_bsCall_payoff_eq_bsCallFormula ⟨⟨hS, hσ, hT, hZ⟩, hK⟩
 
 /-- **The mixing formula for the put.** The discounted expected put payoff is the Black–Scholes put
 price averaged over the jump part: `𝔼[e^{−rT}(K − S₀e^{(r−σ²/2)T + σ√T·Z + Y})⁺] = 𝔼[P_BS(S₀e^Y)]`.
 The instance of `jumpDiffusion_eq_integral_of_bs` with `bs_put_formula`
-(`integral_bsPut_payoff_eq_bsP`) as the price; no put–call parity. -/
-theorem jumpDiffusion_put_eq_integral_bsP {S_0 K r σ T : ℝ} {Z Y : Ω → ℝ}
+(`integral_bsPut_payoff_eq_bsPutFormula`) as the price; no put–call parity. -/
+theorem jumpDiffusion_put_eq_integral_bsPutFormula {S_0 K r σ T : ℝ} {Z Y : Ω → ℝ}
     (hZ : HasLaw Z (gaussianReal 0 1) Q) (hY : AEMeasurable Y Q) (hYZ : IndepFun Y Z Q)
     (hexp : Integrable (fun ω ↦ rexp (Y ω)) Q) (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
     (hT : 0 < T) :
     ∫ ω, rexp (-r * T)
         * max (K - S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * Real.sqrt T * Z ω + Y ω)) 0 ∂Q
-      = ∫ ω, bsP K r σ (S_0 * rexp (Y ω)) T ∂Q :=
+      = ∫ ω, bsPutFormula K r σ (S_0 * rexp (Y ω)) T ∂Q :=
   have := hZ.isProbabilityMeasure
-  jumpDiffusion_eq_integral_of_bs (f := fun s ↦ max (K - s) 0) (g := fun S ↦ bsP K r σ S T)
-    hZ hY hYZ (by fun_prop) (measurable_bsP_spot K r σ T) hS_0
+  jumpDiffusion_eq_integral_of_bs (f := fun s ↦ max (K - s) 0) (g := fun S ↦ bsPutFormula K r σ S T)
+    hZ hY hYZ (by fun_prop) (measurable_bsPutFormula_spot K r σ T) hS_0
     (integrable_jumpDiffusion_put_payoff (S_0 := S_0) (K := K) (r := r) (σ := σ) (T := T)
       hZ hYZ hexp)
-    fun _ hS ↦ integral_bsPut_payoff_eq_bsP ⟨⟨hS, hσ, hT, hZ⟩, hK⟩
+    fun _ hS ↦ integral_bsPut_payoff_eq_bsPutFormula ⟨⟨hS, hσ, hT, hZ⟩, hK⟩
 
 /-- **The discounted terminal price** of a jump-diffusion with an independent jump part `Y` has
 mean `S₀ · 𝔼[e^Y]`: the discounted diffusion factor has mean `S₀`
@@ -320,20 +328,22 @@ theorem jumpDiffusion_discounted_terminal {S_0 r σ T : ℝ} {Z Y : Ω → ℝ}
 /-- **Jump risk is never free.** If the jump part is compensated, `𝔼[e^Y] = 1`, the
 jump-diffusion call is worth at least the Black–Scholes call at the diffusion volatility, whatever
 the law of `Y`: `C_BS(S₀) ≤ 𝔼[C_BS(S₀e^Y)]`. The Black–Scholes price is convex in the spot, so it
-lies above its tangent at `S₀` (`bsV_spot_tangent_le`), and `S₀e^Y` has mean `S₀`
+lies above its tangent at `S₀` (`bsCallFormula_spot_tangent_le`), and `S₀e^Y` has mean `S₀`
 (`le_integral_of_affine_le`). -/
-theorem bsV_le_jumpDiffusion_call {S_0 K r σ T : ℝ} {Z Y : Ω → ℝ}
+theorem bsCallFormula_le_jumpDiffusion_call {S_0 K r σ T : ℝ} {Z Y : Ω → ℝ}
     (hZ : HasLaw Z (gaussianReal 0 1) Q) (hY : AEMeasurable Y Q) (hYZ : IndepFun Y Z Q)
     (hexp : Integrable (fun ω ↦ rexp (Y ω)) Q) (hmean : ∫ ω, rexp (Y ω) ∂Q = 1)
     (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
-    bsV K r σ S_0 T ≤ ∫ ω, rexp (-r * T)
+    bsCallFormula K r σ S_0 T ≤ ∫ ω, rexp (-r * T)
         * max (S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * Real.sqrt T * Z ω + Y ω) - K) 0 ∂Q := by
   have := hZ.isProbabilityMeasure
   have hm : ∫ ω, S_0 * rexp (Y ω) ∂Q = S_0 := by rw [integral_const_mul, hmean, mul_one]
-  rw [jumpDiffusion_call_eq_integral_bsV hZ hY hYZ hexp hS_0 hK hσ hT]
-  exact le_integral_of_affine_le (f := fun s ↦ bsV K r σ s T) (c := Phi (bsd1 S_0 K r σ T))
-    (hexp.const_mul S_0) hm (integrable_bsV_mul_exp hY hexp hS_0 hK hσ hT)
-    (ae_of_all _ fun ω ↦ bsV_spot_tangent_le hK hσ hT hS_0 (mul_pos hS_0 (Real.exp_pos _)))
+  rw [jumpDiffusion_call_eq_integral_bsCallFormula hZ hY hYZ hexp hS_0 hK hσ hT]
+  exact le_integral_of_affine_le (f := fun s ↦ bsCallFormula K r σ s T) (c := Phi (bsd1 S_0 K r σ
+    T))
+    (hexp.const_mul S_0) hm (integrable_bsCallFormula_mul_exp hY hexp hS_0 hK hσ hT)
+    (ae_of_all _ fun ω ↦ bsCallFormula_spot_tangent_le hK hσ hT hS_0 (mul_pos hS_0 (Real.exp_pos
+      _)))
 
 /-- **The upper bound.** The jump-diffusion call is worth at most `S₀·𝔼[e^Y]`, the discounted
 mean of the terminal price, since `(S_T − K)⁺ ≤ S_T`. With `𝔼[e^Y] = 1` this is `C ≤ S₀`. -/
@@ -466,14 +476,14 @@ lemma integrable_terminal (h : JumpDiffusionHyp Q Λ Z N J)
 
 /-- **The mixing formula for the jump-diffusion.** The discounted expected call payoff is the
 Black–Scholes price averaged over the jump part `−κ + ∑_{i<N} Jᵢ`. -/
-theorem call_eq_integral_bsV (h : JumpDiffusionHyp Q Λ Z N J)
+theorem call_eq_integral_bsCallFormula (h : JumpDiffusionHyp Q Λ Z N J)
     (hJ : Integrable (fun ω ↦ rexp (J 0 ω)) Q) {S_0 K r σ T : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K)
     (hσ : 0 < σ) (hT : 0 < T) (κ : ℝ) :
     ∫ ω, rexp (-r * T)
         * max (jumpDiffusionTerminal S_0 r σ T κ (Z ω) (N ω) (fun i ↦ J i ω) - K) 0 ∂Q
-      = ∫ ω, bsV K r σ (S_0 * rexp (-κ + compoundSum N J ω)) T ∂Q := by
+      = ∫ ω, bsCallFormula K r σ (S_0 * rexp (-κ + compoundSum N J ω)) T ∂Q := by
   simp_rw [jumpDiffusionTerminal_eq]
-  exact jumpDiffusion_call_eq_integral_bsV h.Z_law (h.aemeasurable_jumpPart κ)
+  exact jumpDiffusion_call_eq_integral_bsCallFormula h.Z_law (h.aemeasurable_jumpPart κ)
     (h.indepFun_jumpPart κ) (h.integrable_exp_jumpPart hJ κ) hS_0 hK hσ hT
 
 /-- **The discounted terminal price** has mean `S₀·e^{−κ + Λ(𝔼[e^J] − 1)}`: `S₀` times the
@@ -500,13 +510,15 @@ theorem discounted_terminal_eq_iff (h : JumpDiffusionHyp Q Λ Z N J)
 
 /-- **Jump risk is never free, for any jump law.** With the compensator
 `κ = Λ(𝔼[e^J] − 1)`, the jump-diffusion call is worth at least the Black–Scholes call at the
-diffusion volatility (`bsV_le_jumpDiffusion_call`). -/
-theorem bsV_le_call (h : JumpDiffusionHyp Q Λ Z N J) (hJ : Integrable (fun ω ↦ rexp (J 0 ω)) Q)
+diffusion volatility (`bsCallFormula_le_jumpDiffusion_call`). -/
+theorem bsCallFormula_le_call (h : JumpDiffusionHyp Q Λ Z N J) (hJ : Integrable (fun ω ↦ rexp (J 0
+  ω)) Q)
     {S_0 K r σ T : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
-    bsV K r σ S_0 T ≤ ∫ ω, rexp (-r * T) * max (jumpDiffusionTerminal S_0 r σ T
+    bsCallFormula K r σ S_0 T ≤ ∫ ω, rexp (-r * T) * max (jumpDiffusionTerminal S_0 r σ T
         (Λ * (∫ x, rexp (J 0 x) ∂Q - 1)) (Z ω) (N ω) (fun i ↦ J i ω) - K) 0 ∂Q := by
   simp_rw [jumpDiffusionTerminal_eq]
-  exact bsV_le_jumpDiffusion_call h.Z_law (h.aemeasurable_jumpPart _) (h.indepFun_jumpPart _)
+  exact bsCallFormula_le_jumpDiffusion_call h.Z_law (h.aemeasurable_jumpPart _) (h.indepFun_jumpPart
+    _)
     (h.integrable_exp_jumpPart hJ _) (h.integral_exp_compensatedJumpPart hJ) hS_0 hK hσ hT
 
 /-- **The Poisson mixture for a payoff priced by Black–Scholes.** With `f` and `g` as in
@@ -551,26 +563,26 @@ theorem call_poisson_mixture (h : JumpDiffusionHyp Q Λ Z N J)
     (hσ : 0 < σ) (hT : 0 < T) (κ : ℝ) :
     ∫ ω, rexp (-r * T)
         * max (jumpDiffusionTerminal S_0 r σ T κ (Z ω) (N ω) (fun i ↦ J i ω) - K) 0 ∂Q
-      = ∫ n, ∫ ω, bsV K r σ (S_0 * rexp (-κ + ∑ i ∈ Finset.range n, J i ω)) T ∂Q
+      = ∫ n, ∫ ω, bsCallFormula K r σ (S_0 * rexp (-κ + ∑ i ∈ Finset.range n, J i ω)) T ∂Q
           ∂(poissonMeasure Λ) := by
   have := h.Z_law.isProbabilityMeasure
-  refine h.poisson_mixture_of_bs (f := fun s ↦ max (s - K) 0) (g := fun S ↦ bsV K r σ S T)
-    (by fun_prop) (measurable_bsV_spot K r σ T) hS_0 κ ?_
-    fun _ hS ↦ integral_bsCall_payoff_eq_bsV ⟨⟨hS, hσ, hT, h.Z_law⟩, hK⟩
+  refine h.poisson_mixture_of_bs (f := fun s ↦ max (s - K) 0) (g := fun S ↦ bsCallFormula K r σ S T)
+    (by fun_prop) (measurable_bsCallFormula_spot K r σ T) hS_0 κ ?_
+    fun _ hS ↦ integral_bsCall_payoff_eq_bsCallFormula ⟨⟨hS, hσ, hT, h.Z_law⟩, hK⟩
   simp_rw [jumpDiffusionTerminal_eq]
   exact integrable_jumpDiffusion_call_payoff h.Z_law (h.indepFun_jumpPart κ)
     (h.integrable_exp_jumpPart hJ κ)
 
 /-- **The mixing formula for the jump-diffusion put.** The discounted expected put payoff is the
 Black–Scholes put price averaged over the jump part `−κ + ∑_{i<N} Jᵢ`. -/
-theorem put_eq_integral_bsP (h : JumpDiffusionHyp Q Λ Z N J)
+theorem put_eq_integral_bsPutFormula (h : JumpDiffusionHyp Q Λ Z N J)
     (hJ : Integrable (fun ω ↦ rexp (J 0 ω)) Q) {S_0 K r σ T : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K)
     (hσ : 0 < σ) (hT : 0 < T) (κ : ℝ) :
     ∫ ω, rexp (-r * T)
         * max (K - jumpDiffusionTerminal S_0 r σ T κ (Z ω) (N ω) (fun i ↦ J i ω)) 0 ∂Q
-      = ∫ ω, bsP K r σ (S_0 * rexp (-κ + compoundSum N J ω)) T ∂Q := by
+      = ∫ ω, bsPutFormula K r σ (S_0 * rexp (-κ + compoundSum N J ω)) T ∂Q := by
   simp_rw [jumpDiffusionTerminal_eq]
-  exact jumpDiffusion_put_eq_integral_bsP h.Z_law (h.aemeasurable_jumpPart κ)
+  exact jumpDiffusion_put_eq_integral_bsPutFormula h.Z_law (h.aemeasurable_jumpPart κ)
     (h.indepFun_jumpPart κ) (h.integrable_exp_jumpPart hJ κ) hS_0 hK hσ hT
 
 /-- **Merton's formula for a general jump law, for the put.** The discounted expected put payoff is
@@ -583,12 +595,12 @@ theorem put_poisson_mixture (h : JumpDiffusionHyp Q Λ Z N J)
     (hσ : 0 < σ) (hT : 0 < T) (κ : ℝ) :
     ∫ ω, rexp (-r * T)
         * max (K - jumpDiffusionTerminal S_0 r σ T κ (Z ω) (N ω) (fun i ↦ J i ω)) 0 ∂Q
-      = ∫ n, ∫ ω, bsP K r σ (S_0 * rexp (-κ + ∑ i ∈ Finset.range n, J i ω)) T ∂Q
+      = ∫ n, ∫ ω, bsPutFormula K r σ (S_0 * rexp (-κ + ∑ i ∈ Finset.range n, J i ω)) T ∂Q
           ∂(poissonMeasure Λ) := by
   have := h.Z_law.isProbabilityMeasure
-  refine h.poisson_mixture_of_bs (f := fun s ↦ max (K - s) 0) (g := fun S ↦ bsP K r σ S T)
-    (by fun_prop) (measurable_bsP_spot K r σ T) hS_0 κ ?_
-    fun _ hS ↦ integral_bsPut_payoff_eq_bsP ⟨⟨hS, hσ, hT, h.Z_law⟩, hK⟩
+  refine h.poisson_mixture_of_bs (f := fun s ↦ max (K - s) 0) (g := fun S ↦ bsPutFormula K r σ S T)
+    (by fun_prop) (measurable_bsPutFormula_spot K r σ T) hS_0 κ ?_
+    fun _ hS ↦ integral_bsPut_payoff_eq_bsPutFormula ⟨⟨hS, hσ, hT, h.Z_law⟩, hK⟩
   simp_rw [jumpDiffusionTerminal_eq]
   exact integrable_jumpDiffusion_put_payoff h.Z_law (h.indepFun_jumpPart κ)
     (h.integrable_exp_jumpPart hJ κ)

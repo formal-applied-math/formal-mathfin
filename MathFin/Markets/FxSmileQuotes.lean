@@ -41,7 +41,7 @@ The second half is the strike substrate the delta parametrization rests on, on t
 (single-volatility) Black slice in the library's `(k, w)` coordinates (log-moneyness `k`,
 total variance `w`, as in `MathFin.Models.LocalVol.ForwardSmile`): the driftless forward
 delta of the flat call at log-strike `k` is `Φ(d₊)` (BRSD eq. (4); here via the library's
-`hasDerivAt_bsV_S`), so the `Φ(z)`-delta strike is `k = w/2 − √w·z`, it exists and is
+`hasDerivAt_bsCallFormula_S`), so the `Φ(z)`-delta strike is `k = w/2 − √w·z`, it exists and is
 unique, the `Δ`-call and `Δ`-put strikes are reflections of each other about the ATM
 strike `w/2` (BRSD eq. (5): `K_ATM = F·e^{w/2}` in the delta-neutral-straddle convention),
 the ATM strike carries delta exactly `1/2`, and the at-the-money-forward point `k = 0`
@@ -86,7 +86,7 @@ Quoting algebra:
 Flat-slice strike geometry:
 
 * `fxFlatCall_delta`: the driftless forward delta of the flat call at `S = F`,
-  `K = F·e^k` is `Φ(dpl k w)` — via the library's `hasDerivAt_bsV_S`.
+  `K = F·e^k` is `Φ(dpl k w)` — via the library's `hasDerivAt_bsCallFormula_S`.
 * `dpl_fxDeltaStrike`: `d₊(w/2 − √w·z, w) = z`; `fxDelta_eq_iff` and
   `existsUnique_fxDelta_eq`: the `Δ`-delta strike exists, is unique and is
   `w/2 − √w·Φ⁻¹(Δ)`.
@@ -217,12 +217,12 @@ noncomputable def fxDeltaStrike (w z : ℝ) : ℝ := w / 2 - Real.sqrt w * z
 /-- **The flat-slice delta is `Φ(d₊)`** (BRSD eq. (4), the driftless forward delta): the
 spot derivative of the zero-rate call at spot `S = F`, strike `K = F·e^k`, volatility `σ`,
 maturity `T` is `Φ(dpl k w)` with total variance `w = σ²T`. This is the library's delta
-(`hasDerivAt_bsV_S`) read in the smile's `(k, w)` coordinates — the bridge through which
+(`hasDerivAt_bsCallFormula_S`) read in the smile's `(k, w)` coordinates — the bridge through which
 the quoting conventions above rest on the Black–Scholes delta. -/
 theorem fxFlatCall_delta {F k σ T : ℝ} (hF : 0 < F) (hσ : 0 < σ) (hT : 0 < T) :
-    HasDerivAt (fun S ↦ bsV (F * Real.exp k) 0 σ S T) (Phi (dpl k (σ ^ 2 * T))) F := by
+    HasDerivAt (fun S ↦ bsCallFormula (F * Real.exp k) 0 σ S T) (Phi (dpl k (σ ^ 2 * T))) F := by
   have hK : 0 < F * Real.exp k := by positivity
-  have h := hasDerivAt_bsV_S (r := 0) hK hσ hF hT
+  have h := hasDerivAt_bsCallFormula_S (r := 0) hK hσ hF hT
   convert h using 1
   rw [bsd1_eq_dpl hF.ne' hσ hT]
 

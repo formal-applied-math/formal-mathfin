@@ -23,13 +23,13 @@ open MathFin
 
 /-- Put–call parity on the closed forms, twice: the box spread. -/
 example (K₁ K₂ r σ S τ : ℝ) :
-    (bsV K₁ r σ S τ - bsP K₁ r σ S τ) - (bsV K₂ r σ S τ - bsP K₂ r σ S τ) =
+    (bsCallFormula K₁ r σ S τ - bsPutFormula K₁ r σ S τ) - (bsCallFormula K₂ r σ S τ - bsPutFormula K₂ r σ S τ) =
       (K₂ - K₁) * Real.exp (-(r * τ)) := by
   grind [pricing]
 
 /-- A long call, a short put and a bond paying `K` replicate the forward. -/
 example (K r σ S τ : ℝ) :
-    bsV K r σ S τ - bsP K r σ S τ + K * Real.exp (-(r * τ)) = S := by
+    bsCallFormula K r σ S τ - bsPutFormula K r σ S τ + K * Real.exp (-(r * τ)) = S := by
   grind [pricing]
 
 /-- Merton's conditional put and call differ by the conditional forward value. -/

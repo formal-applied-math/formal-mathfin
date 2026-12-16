@@ -179,7 +179,7 @@ theorem price_europeanCall_esscher {K : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 
     (hτ : 0 < τ) :
     (market b σ Λ ν S r τ).price ((jumpDiffusionIncrementLaw b σ Λ ν τ).tilted (θ * ·))
         (europeanCall K τ)
-      = ∫ n, ∫ j, bsV K r σ (S * rexp (-((Λ * jumpMoment ν θ : ℝ≥0) * τ
+      = ∫ n, ∫ j, bsCallFormula K r σ (S * rexp (-((Λ * jumpMoment ν θ : ℝ≥0) * τ
           * (∫ x, rexp x ∂(ν.tilted (θ * ·)) - 1)) + ∑ i ∈ Finset.range n, j i)) τ
           ∂(Measure.infinitePi fun _ : ℕ ↦ ν.tilted (θ * ·))
           ∂(poissonMeasure (Λ * jumpMoment ν θ * τ)) := by

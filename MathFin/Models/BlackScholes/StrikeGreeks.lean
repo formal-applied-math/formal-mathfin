@@ -15,10 +15,12 @@ public import MathFin.Models.BlackScholes.DigitalGreeks
 
 Standard derivative-Greek identities in the strike direction:
 
-* `∂_K bsV = -e^{-rτ} · Φ(d₂)`; its sign, `≤ 0`, is `bsV_partial_K_nonpos`.
-* `∂_K bsP = e^{-rτ} · Φ(-d₂)`, via put-call parity `bsP = bsV - S + K · e^{-rτ}`.
-* `∂²_K bsV = e^{-rτ} · ϕ(d₂) / (K σ √τ)`; its sign, `≥ 0`, is `bsV_partial_KK_nonneg`. The
-  convexity of the price in `K` (`StrikeConvexity.convexOn_bsV_K`) is proved from the
+* `∂_K bsCallFormula = -e^{-rτ} · Φ(d₂)`; its sign, `≤ 0`, is `bsCallFormula_partial_K_nonpos`.
+* `∂_K bsPutFormula = e^{-rτ} · Φ(-d₂)`, via put-call parity `bsPutFormula = bsCallFormula - S + K ·
+e^{-rτ}`.
+* `∂²_K bsCallFormula = e^{-rτ} · ϕ(d₂) / (K σ √τ)`; its sign, `≥ 0`, is
+`bsCallFormula_partial_KK_nonneg`. The
+  convexity of the price in `K` (`StrikeConvexity.convexOn_bsCallFormula_K`) is proved from the
   payoff, not from this sign, and gives the sign back
   (`lognormalTerminalPDF_nonneg_via_strike_convexity`).
 
@@ -29,12 +31,12 @@ The clean closed forms come from the magic identity
 ## Main results
 
 * `hasDerivAt_bsd1_K`, `hasDerivAt_bsd2_K`: `∂_K d_i = −1/(K σ √τ)`.
-* `hasDerivAt_bsV_K`: `∂_K bsV = −e^{-rτ} · Φ(d₂)`.
-* `hasDerivAt_bsP_K`: `∂_K bsP = e^{-rτ} · Φ(-d₂)`.
+* `hasDerivAt_bsCallFormula_K`: `∂_K bsCallFormula = −e^{-rτ} · Φ(d₂)`.
+* `hasDerivAt_bsPutFormula_K`: `∂_K bsPutFormula = e^{-rτ} · Φ(-d₂)`.
 * `hasDerivAt_bsCashDigital_K`: the strike derivative of the cash-or-nothing digital
   `bsCashDigital = e^{-rτ} · Φ(d₂)` is `−e^{-rτ} · ϕ(d₂) / (K σ √τ)`.
-* `hasDerivAt_deriv_bsV_K`: `∂²_K bsV = e^{-rτ} · ϕ(d₂) / (K σ √τ)`, for the price itself: the
-  first strike derivative is minus the digital.
+* `hasDerivAt_deriv_bsCallFormula_K`: the formula’s second strike derivative is
+  `e^{-rτ} · ϕ(d₂) / (K σ √τ)`. The first strike derivative is minus the digital.
 
 ## References
 
@@ -106,12 +108,12 @@ lemma hasDerivAt_bsd2_K (S r σ τ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 <
   rw [← h_fun_eq]
   exact h_diff
 
-/-- **Strike-derivative of the call price**: `∂_K bsV = −e^{-rτ} · Φ(d₂)`.
+/-- **Strike-derivative of the call price**: `∂_K bsCallFormula = −e^{-rτ} · Φ(d₂)`.
 The magic identity `S · ϕ(d₁) = K · e^{-rτ} · ϕ(d₂)` collapses the `d_1`
 contribution. -/
-lemma hasDerivAt_bsV_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
+lemma hasDerivAt_bsCallFormula_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :
-    HasDerivAt (fun k ↦ bsV k r σ S τ)
+    HasDerivAt (fun k ↦ bsCallFormula k r σ S τ)
       (-(Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ))) K := by
   have h_sqrt_τ_pos : 0 < Real.sqrt τ := Real.sqrt_pos.mpr hτ
   have h_sqrt_τ_ne : Real.sqrt τ ≠ 0 := h_sqrt_τ_pos.ne'
@@ -133,12 +135,12 @@ lemma hasDerivAt_bsV_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
   have h_fun_eq : (fun k : ℝ ↦
         S * Phi (bsd1 S k r σ τ) -
         Real.exp (-(r * τ)) * (k * Phi (bsd2 S k r σ τ))) =
-      (fun k : ℝ ↦ bsV k r σ S τ) := by
+      (fun k : ℝ ↦ bsCallFormula k r σ S τ) := by
     funext k
     show S * Phi (bsd1 S k r σ τ) -
           Real.exp (-(r * τ)) * (k * Phi (bsd2 S k r σ τ)) =
-        bsV k r σ S τ
-    unfold bsV
+        bsCallFormula k r σ S τ
+    unfold bsCallFormula
     ring
   rw [← h_fun_eq]
   -- Value from h_V equals -(exp(-rτ)·Φ(d₂)) via magic identity
@@ -152,17 +154,17 @@ lemma hasDerivAt_bsV_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
   field_simp
   linarith [h_bs]
 
-/-- **Strike-derivative of the put price**: `∂_K bsP = e^{-rτ} · Φ(-d₂)`. Follows
-from put-call parity `bsP = bsV − S + K · e^{-rτ}`. -/
-lemma hasDerivAt_bsP_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
+/-- **Strike-derivative of the put price**: `∂_K bsPutFormula = e^{-rτ} · Φ(-d₂)`. Follows
+from put-call parity `bsPutFormula = bsCallFormula − S + K · e^{-rτ}`. -/
+lemma hasDerivAt_bsPutFormula_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :
-    HasDerivAt (fun k ↦ bsP k r σ S τ)
+    HasDerivAt (fun k ↦ bsPutFormula k r σ S τ)
       (Real.exp (-(r * τ)) * Phi (-bsd2 S K r σ τ)) K := by
-  have h_eq : (fun k : ℝ ↦ bsP k r σ S τ) =
-        fun k ↦ bsV k r σ S τ - S + k * Real.exp (-(r * τ)) := by
-    funext k; rw [bsP_eq_bsV k r σ S τ]
+  have h_eq : (fun k : ℝ ↦ bsPutFormula k r σ S τ) =
+        fun k ↦ bsCallFormula k r σ S τ - S + k * Real.exp (-(r * τ)) := by
+    funext k; rw [bsPutFormula_eq_bsCallFormula k r σ S τ]
   rw [h_eq]
-  have h_V := hasDerivAt_bsV_K (S := S) (r := r) (σ := σ) hS hσ hK hτ
+  have h_V := hasDerivAt_bsCallFormula_K (S := S) (r := r) (σ := σ) hS hσ hK hτ
   have h_const : HasDerivAt (fun _ : ℝ ↦ S) 0 K := hasDerivAt_const K S
   have h_lin : HasDerivAt (fun k : ℝ ↦ k * Real.exp (-(r * τ)))
       (Real.exp (-(r * τ))) K := by
@@ -172,7 +174,8 @@ lemma hasDerivAt_bsP_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
   -- Adapt h's function and value to match the goal
   have h_Phi := Phi_neg (bsd2 S K r σ τ)
   -- Step 1: fix the function (regrouped form), keeping the same value
-  have h1 := h.congr_of_eventuallyEq (f₁ := fun k ↦ bsV k r σ S τ - S + k * Real.exp (-(r * τ)))
+  have h1 := h.congr_of_eventuallyEq (f₁ := fun k ↦ bsCallFormula k r σ S τ - S + k * Real.exp (-(r
+    * τ)))
     (Filter.Eventually.of_forall fun k ↦ by simp only [Pi.add_apply, Pi.sub_apply])
   -- Step 2: fix the value: -(exp*Φ(d2)) - 0 + exp = exp*Φ(-d2)
   have hval : -(Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ)) - 0 + Real.exp (-(r * τ))
@@ -185,8 +188,9 @@ lemma hasDerivAt_bsP_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
 /-- **Strike derivative of the cash-or-nothing digital**: `∂_K (e^{-rτ} Φ(d₂)) =
 −e^{-rτ} · ϕ(d₂) / (K σ √τ)`, minus `e^{-rτ}` times the lognormal density formula
 `lognormalTerminalPDF` at `K` (`BreedenLitzenberger.lean`). The digital is minus the strike
-derivative of the call price (`hasDerivAt_bsV_K`), so this is minus the second strike derivative of
-the call, and `≤ 0` by the convexity in `K` (`convexOn_bsV_K`, proved from the payoff). -/
+derivative of the call price (`hasDerivAt_bsCallFormula_K`), so this is minus the second strike
+derivative of
+the call, and `≤ 0` by the convexity in `K` (`convexOn_bsCallFormula_K`, proved from the payoff). -/
 lemma hasDerivAt_bsCashDigital_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :
     HasDerivAt (fun k ↦ bsCashDigital k r σ S τ)
@@ -196,14 +200,15 @@ lemma hasDerivAt_bsCashDigital_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     (Real.exp (-(r * τ)))).congr_deriv (by ring)
 
 /-- **Second strike-derivative of the call**: `∂²C/∂K² = e^{-rτ} · ϕ(d₂) / (K σ √τ)`, for the
-price itself: `∂_K bsV` is minus the digital on all of `K > 0` (`hasDerivAt_bsV_K`), and the
+formula: `∂_K bsCallFormula` is minus the digital on all of `K > 0`
+(`hasDerivAt_bsCallFormula_K`), and the
 digital's strike derivative is `hasDerivAt_bsCashDigital_K`. -/
-theorem hasDerivAt_deriv_bsV_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
+theorem hasDerivAt_deriv_bsCallFormula_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :
-    HasDerivAt (deriv fun k ↦ bsV k r σ S τ)
+    HasDerivAt (deriv fun k ↦ bsCallFormula k r σ S τ)
       (Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) / (K * σ * Real.sqrt τ)) K :=
   hasDerivAt_deriv_of_eventually
-    ((eventually_gt_nhds hK).mono fun _ hk ↦ hasDerivAt_bsV_K hS hσ hk hτ)
+    ((eventually_gt_nhds hK).mono fun _ hk ↦ hasDerivAt_bsCallFormula_K hS hσ hk hτ)
     ((hasDerivAt_bsCashDigital_K (r := r) hS hσ hK hτ).fun_neg.congr_deriv (neg_neg _))
 
 end MathFin

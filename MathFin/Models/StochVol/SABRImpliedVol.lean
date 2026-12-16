@@ -62,11 +62,11 @@ formulas
 * `hasDerivAt_log_sabrBackbone_exp` — the backbone law in log-log form:
   `d/dv log (α / (e^v)^(1-β)) = β - 1` (`α > 0`).
 * `sabrBackbone_pos` — the backbone is positive for `α, f > 0`.
-* `sabrATMVol_bsV_gt_backbone_bsV` — whenever eq. 2.18's bracketed correction,
+* `sabrATMVol_bsCallFormula_gt_backbone_bsCallFormula` — whenever eq. 2.18's bracketed correction,
   scaled by `t_ex`, is positive, the ATM Black call (the statement's zero-rate,
   spot = strike = `f` instantiation, `0 < T`) priced at `sabrATMVol` is
   strictly above the same call priced at the backbone (via
-  `strictMonoOn_bsV_sigma`, `Models/BlackScholes/ImpliedVolatility.lean`).
+  `strictMonoOn_bsCallFormula_sigma`, `Models/BlackScholes/ImpliedVolatility.lean`).
 * `sabrATMVol_black_futures_price` — the ATM option priced, as the paper prescribes, by
   Black's formula at `σ_ATM = sabrATMVol`: under the Black-76 hypothesis at that vol,
   the discounted expected call payoff is `e^{−rT} · f · (2Φ(σ_ATM √T / 2) − 1)`. This
@@ -121,25 +121,27 @@ theorem sabrBackbone_pos {f α : ℝ} (β : ℝ) (hf : 0 < f) (hα : 0 < α) :
 /-- **A positive perturbation correction raises the ATM price**: whenever eq.
 2.18's bracketed stochastic-vol correction `(1-β)²/24·α²/f^(2-2β) + ρβαν/4/f^(1-β)
 + (2-3ρ²)/24·ν²`, scaled by `t_ex`, is positive, the full ATM vol `sabrATMVol`
-strictly exceeds the bare backbone `sabrBackbone` — and, by `strictMonoOn_bsV_sigma`
+strictly exceeds the bare backbone `sabrBackbone` — and, by `strictMonoOn_bsCallFormula_sigma`
 (`Models/BlackScholes/ImpliedVolatility.lean`, the strict monotonicity of the Black call
 price in its vol input), the ATM Black call priced at `sabrATMVol` is strictly more
 expensive than the same option priced at the backbone alone. The call compared is the
-statement's `bsV f 0 σ f T` instantiation: spot and strike both the forward `f`, rate
+statement's `bsCallFormula f 0 σ f T` instantiation: spot and strike both the forward `f`, rate
 `r = 0`, maturity `T` with `0 < T` (`hT`) — the same zero-rate, spot = strike = `f`
 call `sabrATMVol_black_futures_price` below spells out in full. The positivity of
 the correction is a hypothesis (`hbracket`), not proved; the conclusion is the strict
 monotonicity of the Black call in its vol, applied to `backbone < backbone · (1 + c)`. -/
-theorem sabrATMVol_bsV_gt_backbone_bsV {f α β ρ ν tex T : ℝ} (hf : 0 < f) (hα : 0 < α)
+theorem sabrATMVol_bsCallFormula_gt_backbone_bsCallFormula {f α β ρ ν tex T : ℝ} (hf : 0 < f) (hα :
+  0 < α)
     (hT : 0 < T)
     (hbracket : 0 < ((1 - β) ^ 2 / 24 * (α ^ 2 / f ^ (2 - 2 * β))
         + ρ * β * α * ν / 4 / f ^ (1 - β) + (2 - 3 * ρ ^ 2) / 24 * ν ^ 2) * tex) :
-    bsV f 0 (sabrBackbone f α β) f T < bsV f 0 (sabrATMVol f α β ρ ν tex) f T := by
+    bsCallFormula f 0 (sabrBackbone f α β) f T < bsCallFormula f 0 (sabrATMVol f α β ρ ν tex) f T :=
+      by
   have hpos := sabrBackbone_pos β hf hα
   have hlt : sabrBackbone f α β < sabrATMVol f α β ρ ν tex := by
     unfold sabrATMVol
     nlinarith [mul_pos hpos hbracket]
-  exact strictMonoOn_bsV_sigma hf hT hf hpos (hpos.trans hlt) hlt
+  exact strictMonoOn_bsCallFormula_sigma hf hT hf hpos (hpos.trans hlt) hlt
 
 /-- **The ATM price as Black-76 at `sabrATMVol`**: Hagan et al. price European options by
 Black's formula with the implied vol `σ_B`; at the money that vol is eq. 2.18. The vol's own

@@ -30,10 +30,10 @@ Example: **K-convexity** of the call lives at four scales, three of them in
 * `callPrice_finiteState_convexOn_K` (in `ConvexPricingFunctional.lean`) —
   pricing under non-negative state prices preserves convexity: the finitely
   supported case, proved by summing convex functions.
-* `convexOn_bsV_K` — continuous BS price convex on `(0, ∞)`: the second
-  scale for the standard normal law (`integral_bsCall_payoff_eq_bsV`).
+* `convexOn_bsCallFormula_K` — continuous BS price convex on `(0, ∞)`: the second
+  scale for the standard normal law (`integral_bsCall_payoff_eq_bsCallFormula`).
 
-(Until 2026-10-08 `convexOn_bsV_K` was proved by the second-derivative test
+(Until 2026-10-08 `convexOn_bsCallFormula_K` was proved by the second-derivative test
 on the closed form, `convexOn_of_deriv2_nonneg'`, which used the sign of the
 density it was later used to derive. The positivity of the standard normal law
 still enters the current proof, through `bs_call_formula`.)
@@ -146,7 +146,7 @@ Mathlib has two variants:
 * `convexOn_of_deriv2_nonneg'` — wants differentiability on the set
   itself. For *open* sets like `Set.Ioi 0`.
 
-`strictConvexOn_bsV_S` uses the strict `'` variant,
+`strictConvexOn_bsCallFormula_S` uses the strict `'` variant,
 `strictConvexOn_of_deriv2_pos'`, on the open `Set.Ioi 0`, since the price is only
 defined for `S > 0`. Choose the variant by domain openness.
 
@@ -172,9 +172,9 @@ as `(sign).trans_eq h.deriv.symm`. `deriv_deriv_nonneg_of_convexOn` is the
 converse: convexity gives the sign.
 
 Naming: `hasDerivAt_<outer>_deriv_<f>_<inner>`, with `<outer>` dropped when it
-equals `<inner>`. Examples are `hasDerivAt_deriv_bsV_S` (gamma),
-`hasDerivAt_deriv_deriv_bsV_S` (speed), `hasDerivAt_S_deriv_bsV_sigma` (vanna,
-the S-derivative of `∂V/∂σ`) and `hasDerivAt_tau_deriv_bsV_S` (charm). The formula
+equals `<inner>`. Examples are `hasDerivAt_deriv_bsCallFormula_S` (gamma),
+`hasDerivAt_deriv_deriv_bsCallFormula_S` (speed), `hasDerivAt_S_deriv_bsCallFormula_sigma` (vanna,
+the S-derivative of `∂V/∂σ`) and `hasDerivAt_tau_deriv_bsCallFormula_S` (charm). The formula
 lemma underneath is named for its formula (`hasDerivAt_Phi_bsd1_S`) or kept
 private, never for the Greek it is not.
 
@@ -365,7 +365,7 @@ volatility* `aσ`. Then `e^{−rT} · E[max((S_T)^a − K, 0)] =
 bs_call_formula(Š_0, K, r, aσ, T)` whole — no new gaussian integral.
 
 Phase 25 — **ChooserComposition**: `chooserPrice =
-bsV(K, T) + bsP(K · e^{−r(T−t_1)}, t_1)` falls out of pointwise PCP at
+bsCallFormula(K, T) + bsPutFormula(K · e^{−r(T−t_1)}, t_1)` falls out of pointwise PCP at
 the chooser date + linearity of expectation. The chooser is *literally*
 a portfolio of call + adjusted-strike put.
 
@@ -1897,10 +1897,10 @@ lemma needs neither.
 When a function agrees near the point with one whose derivative is known, transport that
 derivative with `HasDerivAt.congr_of_eventuallyEq` and compare it with the function's own
 derivative by `HasDerivAt.unique`; no integral is computed. `jumpDiffusionDigitalPrice_zero` gets
-the Black–Scholes digital this way: without jumps the call price is `bsV` on `k > 0`, so
-`hasDerivAt_bsV_K` gives another derivative of the same function at `K`. For second derivatives,
+the Black–Scholes digital this way: without jumps the call price is `bsCallFormula` on `k > 0`, so
+`hasDerivAt_bsCallFormula_K` gives another derivative of the same function at `K`. For second derivatives,
 compare the `deriv`s: functions equal near `k` have equal `deriv` at `k`
-(`Filter.EventuallyEq.deriv_eq`), so `deriv C = deriv bsV` near `K`, and
+(`Filter.EventuallyEq.deriv_eq`), so `deriv C = deriv bsCallFormula` near `K`, and
 `jumpDiffusionDensity_div_eq_lognormalTerminalPDF` reads `lognormalTerminalPDF` off
 `breedenLitzenberger`.
 
@@ -1929,9 +1929,9 @@ forces `μ{X = K} = 0`.
 ### Build a series on the named summand
 
 When a series mixes a quantity the library already names, sum the name, not its formula.
-`mertonDigitalPrice` is `∑ₙ wₙ · bsCashDigital K r σₙ Sₙ T`, as `mertonCallTerm_eq_bsV` makes the call
-series a mixture of `bsV`. Term by term, the strike derivative of the call series is then
-`hasDerivAt_bsV_K` up to defeq, and that of the digital series is the named Greek
+`mertonDigitalPrice` is `∑ₙ wₙ · bsCashDigital K r σₙ Sₙ T`, as `mertonCallTerm_eq_bsCallFormula` makes the call
+series a mixture of `bsCallFormula`. Term by term, the strike derivative of the call series is then
+`hasDerivAt_bsCallFormula_K` up to defeq, and that of the digital series is the named Greek
 `hasDerivAt_bsCashDigital_K`. The first draft inlined `e^{−rT}Φ(d₂)` and had to reach the digital's
 derivative by transporting `breedenLitzenberger` back through `deriv`.
 

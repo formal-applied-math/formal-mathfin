@@ -58,7 +58,8 @@ exchange payoff; and under the `S²`-numéraire measure itself
   effective variance `(σ₁² + σ₂² − 2ρσ₁σ₂)·T`.
 * `exchange_payoff_eq_ratio`: `max(a − b, 0) = b · max(a/b − 1, 0)` for `b > 0`.
 * `margrabePrice_eq_bsVGarman`: Margrabe price is a `GarmanNormalForm` instance.
-* `margrabePrice_eq_bsV`: it is the Black–Scholes call formula at strike `S²₀` and rate `0`.
+* `margrabePrice_eq_bsCallFormula`: it is the Black–Scholes call formula at strike `S²₀` and rate
+`0`.
 * `margrabe_parity`: `Margrabe(S²,S¹) = Margrabe(S¹,S²) − S¹ + S²` (tagged `@[pricing =]`).
 * `margrabe_price_via_call`: the exchange option is a `bs_call_formula` call
   on the ratio (price-level reduction).
@@ -156,17 +157,20 @@ theorem margrabePrice_eq_bsVGarman (S1 S2 σ T : ℝ) :
   rw [hd1, mul_one]
 
 /-- **Margrabe's price is the Black–Scholes call at zero rate**: the exchange price
-`margrabePrice S¹₀ S²₀ σ T` is the Black–Scholes call formula `bsV` with spot `S¹₀`, strike `S²₀`,
+`margrabePrice S¹₀ S²₀ σ T` is the Black–Scholes call formula `bsCallFormula` with spot `S¹₀`,
+strike `S²₀`,
 rate `0` and the effective volatility `σ`: the second asset is the strike, with no discounting. At
 rate `0` the two `d₁` agree and the discount factor is `1`, so no sign condition is needed. -/
-theorem margrabePrice_eq_bsV (S1 S2 σ T : ℝ) : margrabePrice S1 S2 σ T = bsV S2 0 σ S1 T := by
+theorem margrabePrice_eq_bsCallFormula (S1 S2 σ T : ℝ) : margrabePrice S1 S2 σ T = bsCallFormula S2
+  0 σ S1 T := by
   have hd1 : margrabeD1 S1 S2 σ T = bsd1 S1 S2 0 σ T := by
     rw [margrabeD1, bsd1]
     ring
-  rw [margrabePrice, bsV, margrabeD2, bsd2, hd1, zero_mul, neg_zero, Real.exp_zero, mul_one]
+  rw [margrabePrice, bsCallFormula, margrabeD2, bsd2, hd1, zero_mul, neg_zero, Real.exp_zero,
+    mul_one]
 
 /-- **Exchange-option parity** — the analog of put-call parity, in price form (the reverse
-exchange option as a function of the forward one, as `bsP_eq_bsV`). The option to
+exchange option as a function of the forward one, as `bsPutFormula_eq_bsCallFormula`). The option to
 exchange asset 2 for asset 1 minus the option to exchange asset 1 for asset 2
 equals the forward on the spread:
 

@@ -36,13 +36,14 @@ and stock constraints from `HasEMMMultiState`.
 
 ## Why this is "first principles"
 
-The pre-existing `bsP_eq_bsV` (in `Models.BlackScholes.PutGreeks`) is an *algebraic*
-verification: starting from the closed forms `bsV` and `bsP`, prove they
+The pre-existing `bsPutFormula_eq_bsCallFormula` (in `Models.BlackScholes.PutGreeks`) is an
+*algebraic*
+verification: starting from the closed forms `bsCallFormula` and `bsPutFormula`, prove they
 differ by `S - K · e^{-rτ}`. The proof is `unfold` + `linear_combination`
 on the gaussian-CDF identity `Φ(x) + Φ(-x) = 1`.
 
 The *first-principles* version below — `putCall_parity_from_no_arbitrage` —
-makes no reference to `bsV`, `bsP`, the BS formula, or any closed form. It
+makes no reference to `bsCallFormula`, `bsPutFormula`, the BS formula, or any closed form. It
 says: whenever a market admits a non-negative linear pricing functional
 with the bond and stock constraints, *any* call and put prices satisfy
 parity. The proof is two lines:
@@ -85,7 +86,7 @@ The proof has *no reference to the Black-Scholes formula*. It uses only:
   (`max_zero_sub_max_neg_zero_eq_self`),
 * the bond and stock pricing constraints.
 
-Specialisation to the BS model recovers `bsP_eq_bsV` (currently proved
+Specialisation to the BS model recovers `bsPutFormula_eq_bsCallFormula` (currently proved
 algebraically); the algebraic proof there can now be seen as
 "the BS closed forms are realised by some such pricing functional." -/
 theorem putCall_parity_from_no_arbitrage

@@ -25,7 +25,7 @@ Specialisations:
 
 | Variant | `A` | `DF` | What changes |
 |---|---|---|---|
-| Standard BS (`bsV` in `PDE.lean`) | `S` | `e^{−rτ}` | (baseline) |
+| Standard BS (`bsCallFormula` in `PDE.lean`) | `S` | `e^{−rτ}` | (baseline) |
 | Black-76 (`black_futures_formula`) | `F · e^{−rT}` | `e^{−rT}` | underlying is the *forward* |
 | BS-Merton dividends | `S · e^{−qT}` | `e^{−rT}` | continuous dividend yield `q` |
 | Garman-Kohlhagen FX | `S · e^{−r_f T}` | `e^{−r_d T}` | foreign-rate-discounted asset |
@@ -43,7 +43,7 @@ discount factor mean.
 
 ## Why this is structural, not cosmetic
 
-This file is **load-bearing**: we prove the BS closed form `bsV` and the
+This file is **load-bearing**: we prove the BS closed form `bsCallFormula` and the
 Black-76 / BS-Merton closed-form right-hand sides are *equal* (as real
 numbers) to `bsVGarman` at the appropriate `(A, DF)`. Each existing
 specialisation file becomes a one-line corollary instead of a separate
@@ -65,7 +65,7 @@ by `(A, DF)`", which is exactly what this file says.
 
 * `bsd1_eq_gbsd1_standard`, `bsd2_eq_gbsd2_standard`: standard BS d_1/d_2
   match the Garman form at `DF = e^{−rτ}`.
-* `bsV_eq_bsVGarman_standard`: **`bsV` is `bsVGarman`** at the standard BS
+* `bsCallFormula_eq_bsVGarman_standard`: **`bsCallFormula` is `bsVGarman`** at the standard BS
   parameters. This is the load-bearing instance.
 * `black76_RHS_eq_bsVGarman`: the closed-form RHS of `black_futures_formula`
   equals `bsVGarman` at `A = F · e^{−rT}`, `DF = e^{−rT}`.
@@ -125,13 +125,13 @@ lemma bsd2_eq_gbsd2_standard (S K r σ τ : ℝ) (hS : 0 < S) (hK : 0 < K) :
   unfold bsd2 gbsd2
   rw [bsd1_eq_gbsd1_standard S K r σ τ hS hK]
 
-/-- **`bsV` is a Garman instance**: the standard BS call price equals
+/-- **`bsCallFormula` is a Garman instance**: the standard BS call price equals
 `bsVGarman S K (e^{−rτ}) σ τ`. This is the load-bearing fact that makes
 the Garman form the actual structural object underlying BS pricing — not
 just a cosmetic rename. -/
-theorem bsV_eq_bsVGarman_standard (K r σ S τ : ℝ) (hS : 0 < S) (hK : 0 < K) :
-    bsV K r σ S τ = bsVGarman S K (Real.exp (-(r * τ))) σ τ := by
-  unfold bsV bsVGarman
+theorem bsCallFormula_eq_bsVGarman_standard (K r σ S τ : ℝ) (hS : 0 < S) (hK : 0 < K) :
+    bsCallFormula K r σ S τ = bsVGarman S K (Real.exp (-(r * τ))) σ τ := by
+  unfold bsCallFormula bsVGarman
   rw [bsd1_eq_gbsd1_standard S K r σ τ hS hK]
   rw [bsd2_eq_gbsd2_standard S K r σ τ hS hK]
 

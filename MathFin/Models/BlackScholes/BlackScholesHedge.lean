@@ -7,19 +7,23 @@ module
 
 public import MathFin.Models.BlackScholes.BlackScholesChooser
 public import MathFin.Models.BlackScholes.DeltaHedge
+public import MathFin.Models.BlackScholes.Price
 
 /-!
 # The Black–Scholes delta hedge of the European call contract
 
-`Models/BlackScholes/DeltaHedge` proves the replication theorem in terms of the closed form `bsV`.
+`Models/BlackScholes/DeltaHedge` proves the replication theorem in terms of the closed form
+`bsCallFormula`.
 This file states it for the contract: under the Black–Scholes model map `BlackScholes.pathAssets`
 (`S_u = S₀ exp((r − σ²/2)u + σ B_u)`), the value of the reified `europeanCall K T` is the call
-price `bsV K r σ S₀ T`, and the delta hedge started with that capital reproduces the discounted
+price `bsCallPrice K r σ S₀ T`, and the delta hedge started with that capital reproduces the
+discounted
 call price at every time before maturity. The continuous-time counterpart of the binomial
 statement that the hedge's capital is the contract's value.
 
 * The contract's value is the hedge's initial capital: the discounted call price
-  `e^{−rt} bsV K r σ S_t (T − t)` is `(europeanCall K T).value …` plus the Itô integral of the
+  `e^{−rt} bsCallPrice K r σ S_t (T − t)` is `(europeanCall K T).value …` plus the Itô integral of
+  the
   delta-hedge integrand, almost surely, for all `t ≤ T'` at once, for every `T' < T`
   (`europeanCall_deltaHedge`).
 * At maturity the discounted call price converges, as `t → T⁻`, along every path continuous at
@@ -33,7 +37,7 @@ the integral of the delta against the discounted stock.
 ## Main results
 
 * `BlackScholes.value_europeanCall_pathAssets`: under a pre-Brownian `B`, the value of
-  `europeanCall K T` along the Black–Scholes path is `bsV K r σ S₀ T`.
+  `europeanCall K T` along the Black–Scholes path is `bsCallPrice K r σ S₀ T`.
 * `BlackScholes.europeanCall_deltaHedge`: the discounted call price along the path is the
   contract's value plus the delta-hedge gains, on `[0, T']`, `T' < T`.
 * `BlackScholes.tendsto_hedge_europeanCall_payoff`: the discounted call price tends to the
@@ -65,20 +69,17 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 theorem pathAssets_eq_gbmValue (S_0 r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
     pathAssets S_0 r σ B () t ω = gbmValue S_0 r σ t (B t ω) := rfl
 
-/-- **The call contract's value along the Black–Scholes path is the call price.** For a
-pre-Brownian `B` under a probability measure `μ`, positive spot, strike and volatility and a
-positive maturity, `(europeanCall K T).value` at the discount `e^{−ru}` is `bsV K r σ S₀ T`. -/
-theorem value_europeanCall_pathAssets {μ : Measure Ω} [IsProbabilityMeasure μ]
+/-- At positive maturity, Brownian scaling gives the Black–Scholes path's call its
+canonical value. -/
+theorem value_europeanCall_pathAssets {μ : Measure Ω}
     {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) {T : ℝ≥0} (hT : 0 < (T : ℝ))
-    {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) :
+    {S_0 K r σ : ℝ} :
     (europeanCall K T).value μ (fun u _ ↦ Real.exp (-r * u)) (pathAssets S_0 r σ B)
-      = bsV K r σ S_0 T := by
-  have hyp : BSCallHyp μ S_0 K r σ T (fun ω ↦ B T ω / Real.sqrt T) := by
-    simpa using BSCallHyp.of_isPreBrownian μ B hB hS₀ hK hσ hT
-  rw [europeanCall, Contract.value_pay]
-  simp only [europeanCallPayoff, Payoff.eval, scenarioAt, pathAssets_eq_bsTerminal B hT]
-  rw [bs_call_formula hyp, bsV]
-  simp only [neg_mul]
+      = bsCallPrice K r σ S_0 T := by
+  have hZ : HasLaw (fun ω ↦ B T ω / Real.sqrt T) (gaussianReal 0 1) μ := by
+    simpa using scaled_isPreBrownian_eval_law B hB hT
+  simpa only [europeanCall, europeanCallPayoff, Contract.value_pay, Payoff.eval, scenarioAt, assets,
+    pathAssets_eq_bsTerminal B hT] using value_europeanCall_eq_bsCallPrice hZ K r σ S_0 T
 
 /-- **The contract's value is the delta hedge's initial capital.** Let `B` be a Brownian motion
 with continuous paths, `T' < T`, and `K, σ, S₀ > 0`. Almost surely, for all
@@ -91,31 +92,43 @@ theorem europeanCall_deltaHedge {μ : Measure Ω} [IsProbabilityMeasure μ] {B :
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {T : ℝ≥0} (hT : 0 < (T : ℝ))
     {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (T' : ℝ≥0) (hT' : T' < T) :
     ∀ᵐ ω ∂μ, ∀ t ∈ Set.Icc (0 : ℝ≥0) T',
-      Real.exp (-(r * t)) * bsV K r σ (pathAssets S_0 r σ B () t ω) (T - t)
+      Real.exp (-(r * t)) * bsCallPrice K r σ (pathAssets S_0 r σ B () t ω) (T - t)
         = (europeanCall K T).value μ (fun u _ ↦ Real.exp (-r * u)) (pathAssets S_0 r σ B)
           + ItoIntegralLocalised.predItoIntegral (μ := μ) T' hBmeas
             (deltaHedgeIntegrand_isStronglyPredictable hBmeas hBcont K r σ S_0 (T : ℝ)) t ω := by
   filter_upwards [bs_delta_hedge_replication hB hBmeas hBcont hK hσ hS₀ T'
     (NNReal.coe_lt_coe.2 hT')] with ω h t ht
-  rw [value_europeanCall_pathAssets hB hT hS₀ hK hσ]
+  have hspot : 0 < pathAssets S_0 r σ B () t ω := mul_pos hS₀ (Real.exp_pos _)
+  have htime : 0 < (T : ℝ) - t := sub_pos.mpr (NNReal.coe_lt_coe.2 (ht.2.trans_lt hT'))
+  rw [value_europeanCall_pathAssets hB hT, bsCallPrice_eq_formula hS₀ hK hσ hT,
+    bsCallPrice_eq_formula hspot hK hσ htime]
   exact h t ht
 
 /-- **The hedge pays the contract.** Along a path `B · ω` continuous at `T`, the discounted call
-price `e^{−rt} bsV K r σ S_t (T − t)` tends, as `t → T⁻`, to the discounted payoff of
+price `e^{−rt} bsCallPrice K r σ S_t (T − t)` tends, as `t → T⁻`, to the discounted payoff of
 `europeanCall K T` on that path (`Contract.pathPV`). -/
 theorem tendsto_hedge_europeanCall_payoff {B : ℝ≥0 → Ω → ℝ} {S_0 K r σ : ℝ} (hK : 0 < K)
     (hσ : 0 < σ) (hS₀ : 0 < S_0) (T : ℝ≥0) {ω : Ω}
     (hω : ContinuousAt (fun t ↦ B t ω) T) :
-    Tendsto (fun t : ℝ≥0 ↦ Real.exp (-(r * t)) * bsV K r σ (pathAssets S_0 r σ B () t ω) (T - t))
+    Tendsto (fun t : ℝ≥0 ↦ Real.exp (-(r * t)) *
+        bsCallPrice K r σ (pathAssets S_0 r σ B () t ω) (T - t))
       (𝓝[<] T)
       (𝓝 ((europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
         (scenarioAt (pathAssets S_0 r σ B) ω))) := by
   have hexp : Tendsto (fun t : ℝ≥0 ↦ Real.exp (-(r * t))) (𝓝[<] T) (𝓝 (Real.exp (-(r * T)))) :=
     ((by fun_prop : Continuous fun t : ℝ≥0 ↦ Real.exp (-(r * t))).tendsto T).mono_left
       nhdsWithin_le_nhds
-  have h := hexp.mul (tendsto_bsV_gbm_payoff (r := r) T hK hσ hS₀ hω)
-  convert h using 2 <;>
+  have h := hexp.mul (tendsto_bsCallFormula_gbm_payoff (r := r) T hK hσ hS₀ hω)
+  have hpv : (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
+      (scenarioAt (pathAssets S_0 r σ B) ω) =
+      Real.exp (-(r * T)) * max (gbmValue S_0 r σ T (B T ω) - K) 0 := by
     simp [Contract.pathPV, Contract.cashflows, europeanCall, europeanCallPayoff, Payoff.eval,
       scenarioAt, pathAssets, gbmValue, neg_mul]
+  rw [hpv]
+  refine h.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with t (ht : t < T)
+  have hspot : 0 < pathAssets S_0 r σ B () t ω := mul_pos hS₀ (Real.exp_pos _)
+  rw [bsCallPrice_eq_formula hspot hK hσ (sub_pos.mpr (NNReal.coe_lt_coe.2 ht)),
+    pathAssets_eq_gbmValue]
 
 end MathFin.Contracts.BlackScholes
