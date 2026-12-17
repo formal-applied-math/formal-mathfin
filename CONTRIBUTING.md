@@ -70,8 +70,9 @@ Put your own name on both the `Copyright (c) YEAR <name>` and the `Authors: <nam
 copyright is yours, and a header copied from a neighbouring module carries someone else's name.
 Commit under your own name. Contributions are merged with a merge commit, never squashed, so the
 history credits you. If your git name differs from the one in your headers, add a line to
-`.mailmap`. Add yourself under Contributors in `README.md` in your first pull request
-(`tests/test_attribution.py` checks both).
+`.mailmap`. In your first pull request, add a linked GitHub avatar under Contributors in
+`README.md` with your name as its alt text, and a line in `docs/contributors.md` saying what you
+contributed (`tests/test_attribution.py` checks the README).
 
 ## 4. The documentation standard
 

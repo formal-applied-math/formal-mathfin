@@ -1,0 +1,60 @@
+# Contribution notes
+
+[Raphael Coelho](https://github.com/raphaelrrcoelho) maintains the library. This list records
+work on the project. Lean module headers and commit history identify formalization authors, and
+the [bibliography](references.bib) credits the mathematical sources.
+
+- [Andreas Löffler](https://github.com/andreasloe): stochastic discounted cash flow,
+  including risk-neutral valuation and transversality.
+- [Huishu Xue](https://github.com/IvyXRobotics): general European Monte Carlo pricing,
+  measurable terminal claims, CDS grid bounds and convergence, population Longstaff–Schwartz
+  convergence, Merton calibration and equity dynamics, the compensated Bates characteristic
+  function, and the Ho–Lee affine bond pricing formula at arbitrary observation dates.
+- [Granville Gu](https://github.com/GgMacroFinance-dotcom): the Heston characteristic function and its stochastic integration foundations.
+- [Godstime Aburu](https://github.com/BboyGT): the issue-label taxonomy.
+- [Adam Benenson](https://github.com/abenenson): the CRR cash-or-nothing call price limit and the European call error bound.
+- [Alfredo Garcia](https://github.com/oxarbitrage): Glosten–Milgrom adverse selection, a drift term
+  in the Itô-process price, the CIR bond loadings, and the Lean proof of Monteiro and Tourky's
+  theorem that the one-period Kyle equilibrium is unique.
+- [Pavel Gusev](https://github.com/ProfitChef): implied volatility at large strikes and Piterbarg's
+  conjecture in the form of Gulisashvili's formula (55) (Gulisashvili's Theorem 4.2, the criterion
+  by sharp rises of the scale and a counterexample), and the market of a value revealed at a random time
+  ([preprint](https://doi.org/10.5281/zenodo.24967704)).
+- [Robert Martin](https://github.com/robertmartin8): American put boundary geometry and
+  hypertranscendence, joint price regularity, and the SVI polynomial-sign certificate, ported from his
+  [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity) and
+  [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI).
+- [Anoop R. Menon](https://github.com/anoopmenon9): Doob's Lᵖ maximal inequality for
+  right-continuous submartingales, ported from his
+  [MindFormal](https://github.com/anoopmenon9/mindformal).
+- [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
+  performance metrics.
+- [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
+- [WorldianAI](https://github.com/WorldianAI): the time-zero Ho–Lee bond price, the security policy and the
+  pin-bump policy.
+- [Yang Ye](https://github.com/leafyoung), much of whose work mirrors QuantLib's pricing engines
+  in Lean and proves the limits and special cases the code handles by hand: the integrated
+  Itô–drift identity, Hull–White calibration, a Monte Carlo pricer, Cox credit, CMS rates and
+  curve bootstrapping; the bivariate normal CDF, the Schwartz futures price, CVA, inflation, the
+  LHP tranche loss, calendar arbitrage, joint elicitability, CreditMetrics, SA-CCR, two-asset
+  options and DeFi lending and AMM mechanics; trinomial and willow lattices, arbitrage-free
+  interpolation of call quotes, natural cubic splines, FX smile quotes, SABR chain-rule Greeks,
+  the continuous lookback and the shout floor, Marchenko–Pastur edges and historical VaR for
+  concentrated liquidity; the Bachelier spread call, the Nelson–Siegel–Svensson decay limit, the
+  backward-looking caplet, the lognormal volatility swap, the Jarrow–Yildirim inflation caplet and
+  year-on-year forward, the average-strike Asian conditioning bound, the Heston transform at
+  maturity and the Broadie–Glasserman–Kou barrier shift for discrete monitoring; the forward-start
+  call, the strict American put premium, contango and basis convergence, the Balancer
+  constant-mean pool, the numéraire density as a Radon–Nikodym derivative, the Ho–Lee limit of
+  Vasicek, Monte Carlo variance reduction, credit recovery conventions, swap cash-flow formulas,
+  and GARCH and EWMA.
+- [Adam Kiezun](https://github.com/akiezun): whole-life insurance on the survival function, the
+  life table, two-life annuities, Thiele's reserve equation, Bühlmann credibility, sampled stopping
+  rules, CDS recovery timing, the stop-loss recursion, discrete Almgren–Chriss liquidation, and
+  the chain ladder with its exact rational evaluation.
+- [axknxla](https://github.com/axknxla): hitting times of closed sets by continuous paths, the
+  Black–Cox default time as a stopping time with its law, the strong Markov property of Brownian
+  motion with a first application to its first-passage times, complete mixability of the uniform
+  laws on a parallelotope and on a triangle, and the closed form for the perpetual American put.
+
+Each module's header names its authors.
