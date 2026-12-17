@@ -73,6 +73,10 @@ statement.
   and Tools*][McNeilFreyEmbrechts], §4.2
 * [T. Bollerslev, *Generalized autoregressive conditional heteroskedasticity*][Bollerslev1986]
 * [K. Sheppard, *arch: the EWMAVariance and GARCH volatility-process documentation*][ArchSheppard]
+* [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 21 (the
+  square-root-bias constants the corpus entry `mf-garch-riders` cites this file alongside)
+* [N. L. Johnson, S. Kotz and N. Balakrishnan, *Continuous Univariate Distributions,
+  Vol.~1*][JohnsonKotzBalakrishnan1994], ch. 13 (same entry)
 
 The slide text of Hull's chapter carries the equation numbers and the facts that the weights
 sum to one (`γ + α + β = 1` with `ω = γV_L`) and that the EWMA weights decline exponentially,
@@ -316,8 +320,6 @@ theorem garchLogLik_exp_eq_prod (r2 : ℕ → ℝ) (om al be v0 : ℝ) (n : ℕ)
   rw [hpiece, Real.rpow_def_of_pos hy,
     mul_comm (Real.log (2 * Real.pi * garchVar r2 om al be v0 (k + 1))) (-(1 / 2 : ℝ))]
 
-variable {ι : Type*} [Finite ι]
-
 /-! ### The EWMA covariance kernel
 
 Hull's covariance slides extend the EWMA variance recursion to a matrix: the whole covariance
@@ -328,56 +330,49 @@ covariance matrix at every step. -/
 /-- The EWMA covariance-matrix recursion (Hull's covariance slides): `Σₜ₊₁ = λ Σₜ + (1 − λ) Sₜ`
 from the initial matrix `Σ₀`, on the driver sequence `S` of newest outer-product matrices. One
 weight `λ` for every entry; a number-valued recursion, no stochastic reading is claimed. -/
-noncomputable def ewmaCov (S : ℕ → Matrix ι ι ℝ) (lam : ℝ) (S0 : Matrix ι ι ℝ) :
-    ℕ → Matrix ι ι ℝ
+noncomputable def ewmaCov {ι : Type*} (S : ℕ → Matrix ι ι ℝ) (lam : ℝ)
+    (S0 : Matrix ι ι ℝ) : ℕ → Matrix ι ι ℝ
   | 0 => S0
   | t + 1 => lam • ewmaCov S lam S0 t + (1 - lam) • S t
 
-/-- Quadratic forms are linear in the matrix: the quadratic form of a weighted matrix sum is the
-same weighted sum of quadratic forms. -/
-private lemma quadForm_smul_add [Fintype ι] (A B : Matrix ι ι ℝ) (c d : ℝ) (v : ι → ℝ) :
-    v ⬝ᵥ ((c • A + d • B) *ᵥ v) = c * v ⬝ᵥ (A *ᵥ v) + d * v ⬝ᵥ (B *ᵥ v) := by
-  rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec, dotProduct_add,
-    dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
-
-/-- The quadratic form of an outer-product matrix is the squared portfolio return
-`(w ⬝ᵥ s)²` — the matrix entry of the scalar EWMA recursion's driver. -/
-private lemma dotProduct_outer_sq [Fintype ι] (w s : ι → ℝ) :
-    w ⬝ᵥ ((Matrix.of fun i j ↦ s i * s j) *ᵥ w) = (w ⬝ᵥ s) ^ 2 := by
-  rw [dotProduct_mulVec_eq_sum, pow_two, dotProduct, Finset.sum_mul_sum]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  simp only [Matrix.of_apply]
-  ring
-
 /-- One EWMA covariance step, read on the portfolio-variance functional. -/
-private lemma dotProduct_ewmaCov_succ [Fintype ι] (S : ℕ → Matrix ι ι ℝ) (lam : ℝ)
-    (S0 : Matrix ι ι ℝ) (w : ι → ℝ) (t : ℕ) :
+private lemma dotProduct_ewmaCov_succ {ι : Type*} [Fintype ι] (S : ℕ → Matrix ι ι ℝ)
+    (lam : ℝ) (S0 : Matrix ι ι ℝ) (w : ι → ℝ) (t : ℕ) :
     w ⬝ᵥ (ewmaCov S lam S0 (t + 1) *ᵥ w)
         = lam * w ⬝ᵥ (ewmaCov S lam S0 t *ᵥ w) + (1 - lam) * w ⬝ᵥ (S t *ᵥ w) := by
-  rw [ewmaCov, quadForm_smul_add]
+  rw [ewmaCov, Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec, dotProduct_add,
+    dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
 
 /-- **The EWMA covariance recursion moves the portfolio-variance functional along the scalar
 EWMA recursion** (the bridge form of Hull's covariance slides): at every portfolio `w` the
 quadratic form of the EWMA covariance matrix driven by the outer products of a return-vector
 sequence equals the scalar `ewmaVar` recursion run on the squared portfolio returns
 `(w ⬝ᵥ rₜ)²`, from the initial quadratic form `w ⬝ᵥ (Σ₀ *ᵥ w)`. -/
-theorem ewmaCov_dotProduct_eq_ewmaVar [Fintype ι] (w : ι → ℝ) (r : ℕ → ι → ℝ) (lam : ℝ)
-    (S0 : Matrix ι ι ℝ) (t : ℕ) :
+theorem ewmaCov_dotProduct_eq_ewmaVar {ι : Type*} [Fintype ι] (w : ι → ℝ)
+    (r : ℕ → ι → ℝ) (lam : ℝ) (S0 : Matrix ι ι ℝ) (t : ℕ) :
     w ⬝ᵥ (ewmaCov (fun s ↦ Matrix.of fun i j ↦ r s i * r s j) lam S0 t *ᵥ w)
         = ewmaVar (fun s ↦ (w ⬝ᵥ (r s)) ^ 2) lam (w ⬝ᵥ (S0 *ᵥ w)) t := by
   induction t with
   | zero => rfl
   | succ t ih =>
-    rw [dotProduct_ewmaCov_succ, ih, ewmaVar, dotProduct_outer_sq]
+    rw [ewmaCov, Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec, dotProduct_add,
+      dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul, ih, ewmaVar]
+    have hq : w ⬝ᵥ ((Matrix.of fun i j ↦ r t i * r t j) *ᵥ w) = (w ⬝ᵥ (r t)) ^ 2 := by
+      rw [dotProduct_mulVec_eq_sum, pow_two, dotProduct, Finset.sum_mul_sum]
+      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+      simp only [Matrix.of_apply]
+      ring
+    rw [hq]
 
 /-- Positive semidefiniteness survives the single-`λ` EWMA averaging — Hull's "internally
 consistent" remark: a convex combination of PSD matrices with one weight per matrix, not one per
 entry, is PSD. Kept private: `Matrix.PosSemidef` names no finance concept. -/
-private lemma ewmaCov_posSemidef (S : ℕ → Matrix ι ι ℝ) (lam : ℝ) (hl0 : 0 ≤ lam)
+private lemma ewmaCov_posSemidef {ι : Type*} [Finite ι] (S : ℕ → Matrix ι ι ℝ)
+    (lam : ℝ) (hl0 : 0 ≤ lam)
     (hl1 : lam ≤ 1) (S0 : Matrix ι ι ℝ) (hS0 : S0.PosSemidef) (hS : ∀ t, (S t).PosSemidef)
     (t : ℕ) :
     (ewmaCov S lam S0 t).PosSemidef := by
-  letI : Fintype ι := Fintype.ofFinite ι
+  let : Fintype ι := Fintype.ofFinite ι
   have hstep : ∀ A B : Matrix ι ι ℝ, A.PosSemidef → B.PosSemidef →
       (lam • A + (1 - lam) • B).PosSemidef := by
     intro A B hA hB
@@ -398,8 +393,8 @@ private lemma ewmaCov_posSemidef (S : ℕ → Matrix ι ι ℝ) (lam : ℝ) (hl0
 /-- The entrywise-mixed EWMA covariance recursion: each entry `(i, j)` carries its own decay
 `L i j` — the practitioner shortcut of putting a different `λ` on the covariances than on the
 variances. Kept private: it exists only to carry the failure example below. -/
-private noncomputable def ewmaCovMixed (S : ℕ → Matrix ι ι ℝ) (L : Matrix ι ι ℝ)
-    (S0 : Matrix ι ι ℝ) : ℕ → Matrix ι ι ℝ
+private noncomputable def ewmaCovMixed {ι : Type*} (S : ℕ → Matrix ι ι ℝ)
+    (L : Matrix ι ι ℝ) (S0 : Matrix ι ι ℝ) : ℕ → Matrix ι ι ℝ
   | 0 => S0
   | t + 1 => Matrix.of fun i j ↦ L i j * ewmaCovMixed S L S0 t i j + (1 - L i j) * S t i j
 

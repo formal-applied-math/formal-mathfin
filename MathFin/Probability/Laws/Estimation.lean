@@ -71,6 +71,8 @@ pre-Brownian motion with drift, on an equally spaced grid, reduces to this endpo
   `E|Z| < √v`; and `E|Z| = √(2v/π)`.
 * `drift_se_endpoint_hasLaw`, `drift_se_endpoint_var`: for `X_t = μt + σB_t` with `B_T ∼ N(0, T)`,
   the endpoint estimator `(X_T − X_0)/T` has law `N(μ, σ²/T)` and variance `σ²/T`.
+* `integral_gammaMeasure_rpow`: the moments of the `χ²`-shaped `gammaMeasure`, exactly
+  `r^(-q)·Γ(a+q)/Γ(a)` for `q > -a`, `0 < a`, `0 < r`.
 * `realizedVol_sqrt_expect`: the expected square-root estimator of a variance `v` from a sum of
   squares of `n` mean-zero Gaussians of variance `v`, exactly
   `√v·(√(2/n)·Γ((n+1)/2)/Γ(n/2))`, for `0 < n` and `0 < v`.
@@ -88,6 +90,10 @@ pre-Brownian motion with drift, on an equally spaced grid, reduces to this endpo
   truncated moments used through the Gamma integral).
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 21
   (Calculation 21.5: `E[σ̂] = σ·√(2/n)·Γ((n+1)/2)/Γ(n/2)`).
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 23 (the realised-volatility
+  and GARCH passages the corpus entry `mf-garch-riders` cites this file alongside).
+* [A. J. McNeil, R. Frey and P. Embrechts, *Quantitative Risk Management: Concepts, Techniques
+  and Tools*][McNeilFreyEmbrechts], Section 4.2 (same entry).
 
 ## Tags
 
@@ -559,7 +565,7 @@ section SqrtBiasExact
 /-- The `q`-th moment of the gamma law with shape `a` and rate `r`, for `a > 0`, `r > 0` and
 `q > -a`: `E[S ^ q] = r ^ (-q) · Γ(a + q) / Γ(a)`. The density vanishes on the negative half
 line, so the moment is the Gamma integral over the positive ray. -/
-private lemma integral_gammaMeasure_rpow {a q r : ℝ} (ha : 0 < a) (hq : -a < q) (hr : 0 < r) :
+theorem integral_gammaMeasure_rpow {a q r : ℝ} (ha : 0 < a) (hq : -a < q) (hr : 0 < r) :
     ∫ x, x ^ q ∂(gammaMeasure a r) = r ^ (-q) * Gamma (a + q) / Gamma a := by
   have hdens : Measurable (gammaPDF a r) :=
     (measurable_gammaPDFReal a r).ennreal_ofReal
@@ -608,14 +614,14 @@ private lemma integral_gammaMeasure_rpow {a q r : ℝ} (ha : 0 < a) (hq : -a < q
             (fun x : ℝ ↦ (r ^ a / Gamma a) * x ^ (a + q - 1) * exp (-(r * x))) x = 0 :=
           Set.indicator_of_notMem (((Set.mem_Ioi).not).mpr (not_lt_of_ge hxneg.le))
             (fun x : ℝ ↦ (r ^ a / Gamma a) * x ^ (a + q - 1) * exp (-(r * x)))
-        show (if 0 ≤ x then r ^ a / Gamma a * x ^ (a - 1) * exp (-(r * x)) else 0)
+        change (if 0 ≤ x then r ^ a / Gamma a * x ^ (a - 1) * exp (-(r * x)) else 0)
               * x ^ q = _
         simp [hneg, hind]
       · exact absurd hxeq hxne
   have hcongr2 : (fun x : ℝ ↦ gammaPDFReal a r x * x ^ q)
       =ᶠ[MeasureTheory.ae volume] (Set.Ioi (0 : ℝ)).indicator
         (fun x : ℝ ↦ (r ^ a / Gamma a) * x ^ (a + q - 1) * exp (-(r * x))) := by
-    show ∀ᵐ x ∂volume, gammaPDFReal a r x * x ^ q
+    change ∀ᵐ x ∂volume, gammaPDFReal a r x * x ^ q
         = (Set.Ioi (0 : ℝ)).indicator
             (fun x : ℝ ↦ (r ^ a / Gamma a) * x ^ (a + q - 1) * exp (-(r * x))) x
     rw [MeasureTheory.ae_iff]
