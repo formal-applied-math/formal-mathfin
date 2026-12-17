@@ -5549,10 +5549,10 @@
     },
     "mf-merton-put-call-parity": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-12-16",
-      "elapsed_s": 2.5,
-      "input_hash": "c405fe054f4910014114f364e6a4ed5695c635c1e1eb3c4741d18e5e6e005549",
-      "verified_at_commit": "dd753b0"
+      "date": "2026-12-17",
+      "elapsed_s": 3.0,
+      "input_hash": "965a6de337bf96d30af339574ba358e6284c8dd02cccef15c09c716071f6e921",
+      "verified_at_commit": "d177128"
     },
     "mf-merton-put-formula": {
       "benchmark_file": "jumps_and_variance_swaps.json",
@@ -6729,6 +6729,13 @@
       "elapsed_s": 2.5,
       "input_hash": "d98a06ddcf82d6340c378d9857e97d6992648526e8d1182ffb081400aa0efa26",
       "verified_at_commit": "4c25719"
+    },
+    "mf-uniswap-v3-concentrated-liquidity-historical-var": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-17",
+      "elapsed_s": 3.4,
+      "input_hash": "509cb9e96732450e031996527178b682213e8b8be7138ac2fd8b91f3fa73ecf2",
+      "verified_at_commit": "d177128"
     },
     "mf-uniswap-v3-position-bs-price-bound": {
       "benchmark_file": "defi.json",
