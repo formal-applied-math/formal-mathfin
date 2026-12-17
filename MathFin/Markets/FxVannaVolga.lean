@@ -352,4 +352,166 @@ theorem vvPrice_eq_of_flat (K_atm K_c K_p v_0 v_a v_c v_p S T bs w_atm w_rr w_bf
   simp only [vvRiskReversal, vvButterfly, vvAtmValue]
   ring
 
+/-! ## The 3x3 Greek system -/
+
+/-- **The vanna-volga Greek matrix** (Bossens-Rayee-Skantzos-Deelstra eq. (17)-(18)): row
+`i` is the Greek - vega, vanna, volga in that order - and column `j` is the leg - ATM
+straddle, risk reversal, broker butterfly - the `i`-th Greek of leg `j`, evaluated at the
+base volatility `v` and spot `S` and maturity `T`, in the driftless forward model. The
+system of eq. (17) is `x = A * w`: matching a target Greek vector `x` by the weights `w`. -/
+noncomputable def vvGreekMatrix (S v T K_atm K_c K_p : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![bsVega K_atm 0 S T v, bsVega K_c 0 S T v - bsVega K_p 0 S T v,
+      (bsVega K_c 0 S T v + bsVega K_p 0 S T v) / 2 - bsVega K_atm 0 S T v;
+     -(gaussianPDFReal 0 1 (bsd1 S K_atm 0 v T) * bsd2 S K_atm 0 v T) / v,
+      -(gaussianPDFReal 0 1 (bsd1 S K_c 0 v T) * bsd2 S K_c 0 v T) / v
+        + gaussianPDFReal 0 1 (bsd1 S K_p 0 v T) * bsd2 S K_p 0 v T / v,
+      ((-(gaussianPDFReal 0 1 (bsd1 S K_c 0 v T) * bsd2 S K_c 0 v T) / v
+          - gaussianPDFReal 0 1 (bsd1 S K_p 0 v T) * bsd2 S K_p 0 v T / v)) / 2
+        + gaussianPDFReal 0 1 (bsd1 S K_atm 0 v T) * bsd2 S K_atm 0 v T / v;
+     bsVolga K_atm 0 S T v, bsVolga K_c 0 S T v - bsVolga K_p 0 S T v,
+      (bsVolga K_c 0 S T v + bsVolga K_p 0 S T v) / 2 - bsVolga K_atm 0 S T v]
+
+/-- At the flat slice the Black-Scholes `d₁` of the strike `F * e^k` is the smile's `d₊`
+in `(k, w)` coordinates (the flat total variance `w = v²T`) - the bridge between the
+quoting geometry of `MathFin/Markets/FxSmileQuotes.lean` and the Greeks. -/
+private theorem bsd1_exp_eq_dpl {F v T k : ℝ} (hF : 0 < F) (hv : 0 < v) :
+    bsd1 F (F * Real.exp k) 0 v T = dpl k (v ^ 2 * T) := by
+  rw [bsd1, dpl]
+  have hlog : Real.log (F / (F * Real.exp k)) = -k := by
+    rw [Real.log_div hF.ne' (by positivity), Real.log_mul (by positivity) (by positivity),
+      Real.log_exp]
+    ring
+  rw [hlog]
+  have hsqrt : Real.sqrt (v ^ 2 * T) = v * Real.sqrt T := by
+    rw [Real.sqrt_mul (by positivity) T, Real.sqrt_sq hv.le]
+  rw [hsqrt]
+  ring
+
+/-- **The flat-slice `Δ`-strikes satisfy the weight system's structural hypotheses**: the
+ATM strike carries `d₁ = 0`, the two wings carry opposite `d₁`, and (for `Δ ≠ ½`) the call
+wing is off the ATM - so the 3x3 system of eq. (17) applies to the market's quoting
+convention. -/
+theorem vvFlatStrikesGreek_relations (F v T Δ : ℝ) (hF : 0 < F) (hv : 0 < v) (hT : 0 < T)
+    (hΔ : Δ ∈ Set.Ioo 0 1) (hΔ2 : Δ ≠ 1 / 2) :
+    bsd1 F (F * Real.exp (fxDeltaStrike (v ^ 2 * T) 0)) 0 v T = 0
+      ∧ bsd1 F (F * Real.exp (fxDeltaStrike (v ^ 2 * T) (PhiInv Δ))) 0 v T
+          = -(bsd1 F (F * Real.exp (fxDeltaStrike (v ^ 2 * T) (PhiInv (1 - Δ)))) 0 v T)
+      ∧ bsd1 F (F * Real.exp (fxDeltaStrike (v ^ 2 * T) (PhiInv Δ))) 0 v T ≠ 0 := by
+  have hw : 0 < v ^ 2 * T := by positivity
+  refine ⟨?_, ?_, ?_⟩
+  · rw [bsd1_exp_eq_dpl hF hv, dpl_fxDeltaStrike hw]
+  · rw [bsd1_exp_eq_dpl hF hv, dpl_fxDeltaStrike hw, bsd1_exp_eq_dpl hF hv,
+      dpl_fxDeltaStrike hw, PhiInv_one_sub hΔ]
+    ring
+  · rw [bsd1_exp_eq_dpl hF hv, dpl_fxDeltaStrike hw]
+    intro h0
+    apply hΔ2
+    rw [← Phi_PhiInv hΔ, h0, Phi_zero]
+
+/-- **The Greek matrix kills no nonzero weight vector** at unit spot with symmetric wings
+off the ATM: the back-substitution on eq. (17)'s homogeneous system uses `d₁(K_ATM) = 0`
+(the ATM leg carries no volga), `d₁(K_p) = −d₁(K_c)` (the wing symmetry, which also zeroes
+the risk reversal's vega) and the unit-spot coincidence `V − V₀ = (φ(d_c) − φ(0)) · √T`.
+At general spot the determinant carries an `S`-dependent factor and the matrix need not be
+invertible. -/
+theorem vvGreekMatrix_mulVec_eq_zero_iff_eq_zero
+    {S v T K_atm K_c K_p : ℝ} (hS : S = 1) (hv : 0 < v) (hT : 0 < T)
+    (hatm : bsd1 S K_atm 0 v T = 0) (hsum : bsd1 S K_p 0 v T = -(bsd1 S K_c 0 v T))
+    (hne : bsd1 S K_c 0 v T ≠ 0) (w : Fin 3 → ℝ) :
+    (vvGreekMatrix S v T K_atm K_c K_p).mulVec w = 0 ↔ w = 0 := by
+  have hd1 : 0 < gaussianPDFReal 0 1 (bsd1 S K_c 0 v T) :=
+    gaussianPDFReal_pos 0 1 (bsd1 S K_c 0 v T) one_ne_zero
+  have hd0 : 0 < gaussianPDFReal 0 1 0 := gaussianPDFReal_pos 0 1 0 one_ne_zero
+  have hrt : 0 < Real.sqrt T := Real.sqrt_pos.mpr hT
+  subst hS
+  constructor
+  · intro h
+    have h0 := congrFun h 0
+    have h1 := congrFun h 1
+    have h2 := congrFun h 2
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, vvGreekMatrix,
+      bsVega, bsVolga, hatm, hsum, gaussianPDFReal_zero_one_neg] at h0 h1 h2
+    have hb2a : bsd2 1 K_atm 0 v T = -(v * Real.sqrt T) := by rw [bsd2, hatm]; ring
+    have hb2c : bsd2 1 K_c 0 v T = bsd1 1 K_c 0 v T - v * Real.sqrt T := rfl
+    have hb2p : bsd2 1 K_p 0 v T = -(bsd1 1 K_c 0 v T) - v * Real.sqrt T := by
+      rw [bsd2, hsum]
+    simp only [hb2a, hb2c, hb2p] at h1 h2
+    -- clear the volatility denominators: multiply each row equation by `v`
+    have hv0 : v ≠ 0 := hv.ne'
+    have h0v := congrArg (fun t => t * v) h0
+    have h1v := congrArg (fun t => t * v) h1
+    have h2v := congrArg (fun t => t * v) h2
+    field_simp at h0v
+    field_simp at h1v
+    field_simp at h2v
+    have hkey : -4 * gaussianPDFReal 0 1 (bsd1 1 K_c 0 v T)
+        * bsd1 1 K_c 0 v T * w 1 = 0 := by
+      linear_combination h1v - 2 * v * h0v
+    have hw1 : w 1 = 0 := by
+      rcases mul_eq_zero.mp hkey with h | h
+      · exfalso
+        have hgd : 0 < gaussianPDFReal 0 1 (bsd1 1 K_c 0 v T) :=
+          gaussianPDFReal_pos 0 1 (bsd1 1 K_c 0 v T) one_ne_zero
+        rcases mul_eq_zero.mp h with h4 | hd0
+        · exact absurd h4 (by linarith [hgd])
+        · exact hne hd0
+      · exact h
+    have h2c : gaussianPDFReal 0 1 (bsd1 1 K_c 0 v T) * Real.sqrt T * bsd1 1 K_c 0 v T
+        * (-4 * (v * Real.sqrt T) * w 1 + 2 * bsd1 1 K_c 0 v T * w 2) = 0 := by
+      linear_combination h2v
+    rw [hw1, mul_zero, zero_add] at h2c
+    have hw2 : w 2 = 0 := by
+      rcases mul_eq_zero.mp h2c with h | h
+      · exfalso
+        have hgd : 0 < gaussianPDFReal 0 1 (bsd1 1 K_c 0 v T) :=
+          gaussianPDFReal_pos 0 1 (bsd1 1 K_c 0 v T) one_ne_zero
+        exact absurd h
+          (mul_ne_zero (mul_ne_zero hgd.ne' (Real.sqrt_pos.mpr hT).ne') hne)
+      rcases mul_eq_zero.mp h with h2' | hw
+      · exfalso
+        exact absurd h2' (mul_ne_zero two_ne_zero hne)
+      · exact hw
+    simp only [hw2, mul_zero] at h0v
+    have hw0 : w 0 = 0 := by
+      rcases mul_eq_zero.mp h0v with h | h
+      · exact absurd h (Real.sqrt_pos.mpr hT).ne'
+      have h' : gaussianPDFReal 0 1 0 * w 0 = 0 := by linarith
+      rcases mul_eq_zero.mp h' with hg | hw
+      · exfalso
+        have hgd0 : 0 < gaussianPDFReal 0 1 0 := gaussianPDFReal_pos 0 1 0 one_ne_zero
+        linarith
+      · exact hw
+    funext i
+    fin_cases i
+    · exact hw0
+    · exact hw1
+    · exact hw2
+  · intro h
+    rw [h]
+    simp
+
+/-- **The weights of eq. (17) exist and are unique**: at unit spot with symmetric wings off
+the ATM, every target Greek vector `x` is matched by exactly one weight vector `w` with
+`(vvGreekMatrix ...).mulVec w = x` - the weight vector is the inverse-times-`x`, and the
+overhedge identity prices the instrument at the smile cost of that replication. -/
+theorem existsUnique_vvWeights
+    {S v T K_atm K_c K_p : ℝ} (hS : S = 1) (hv : 0 < v) (hT : 0 < T)
+    (hatm : bsd1 S K_atm 0 v T = 0) (hsum : bsd1 S K_p 0 v T = -(bsd1 S K_c 0 v T))
+    (hne : bsd1 S K_c 0 v T ≠ 0) (x : Fin 3 → ℝ) :
+    ∃! w : Fin 3 → ℝ, (vvGreekMatrix S v T K_atm K_c K_p).mulVec w = x := by
+  subst hS
+  have hU : IsUnit (vvGreekMatrix 1 v T K_atm K_c K_p) := by
+    rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
+    by_contra hdet
+    obtain ⟨u, hu0, hum⟩ := (Matrix.exists_mulVec_eq_zero_iff).mpr hdet
+    exact absurd
+      ((vvGreekMatrix_mulVec_eq_zero_iff_eq_zero rfl hv hT hatm hsum hne u).mp hum) hu0
+  have hdet : IsUnit (vvGreekMatrix 1 v T K_atm K_c K_p).det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp hU
+  refine ⟨(vvGreekMatrix 1 v T K_atm K_c K_p)⁻¹.mulVec x, ?_, fun w' h' ↦ ?_⟩
+  · dsimp only
+    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
+  · apply Matrix.mulVec_injective_iff_isUnit.mpr hU
+    rw [h', Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
+
 end MathFin
