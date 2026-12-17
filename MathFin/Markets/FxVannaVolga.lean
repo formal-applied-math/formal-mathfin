@@ -8,6 +8,7 @@ module
 public import MathFin.Markets.FxSmileQuotes
 public import MathFin.Probability.Analysis.DerivOfDeriv
 public import MathFin.Models.BlackScholes.PriceGreeks
+public import MathFin.Models.BlackScholes.ImpliedVolatility
 public import MathFin.Probability.Gaussian.NormalTail
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Notation
@@ -73,7 +74,10 @@ Taylor equivalence (BRSD §4.2-§4.3); the attenuation factors of eq. (20)-(21);
 content of the prices; the premium-included delta conventions; and the strikes of eq. (11)
 are fixed at the ATM-volatility `Δ`-strikes of eq. (14), while the paper's broker strangle
 solves the strikes at the strangle vol itself (its pseudo-algorithm 1) - the fixed point here
-is in the volatility only, at the fixed strikes. The invertibility of the Greek matrix is
+is in the volatility only, at the fixed strikes, and the fixed-point statement is made at
+out-of-the-money wings (the market's convention; at in-the-money wings the same argument
+needs the two-sided intrinsic price limits, which the module does not build). The
+invertibility of the Greek matrix is
 proved at unit spot (`S = 1`). At general spot the determinant factors as `S²` times a
 nonzero factor - it is nonzero at every positive spot satisfying the relations (verified
 numerically; it vanishes only at the junk spot `S = 0`) - so the unit-spot restriction is a
@@ -99,7 +103,7 @@ butterfly, FX smile, MSC 91G15, MSC 91G20, JEL G13
 namespace MathFin
 
 open Real MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.ForwardSmile (dpl)
+open MathFin.ForwardSmile (dpl bsd1_eq_dpl)
 
 /-! ## The three replication legs -/
 
@@ -374,22 +378,6 @@ noncomputable def vvGreekMatrix (S v T K_atm K_c K_p : ℝ) : Matrix (Fin 3) (Fi
      bsVolga K_atm 0 S T v, bsVolga K_c 0 S T v - bsVolga K_p 0 S T v,
       (bsVolga K_c 0 S T v + bsVolga K_p 0 S T v) / 2 - bsVolga K_atm 0 S T v]
 
-/-- At the flat slice the Black-Scholes `d₁` of the strike `F * e^k` is the smile's `d₊`
-in `(k, w)` coordinates (the flat total variance `w = v²T`) - the bridge between the
-quoting geometry of `MathFin/Markets/FxSmileQuotes.lean` and the Greeks. -/
-private theorem bsd1_exp_eq_dpl {F v T k : ℝ} (hF : 0 < F) (hv : 0 < v) :
-    bsd1 F (F * Real.exp k) 0 v T = dpl k (v ^ 2 * T) := by
-  rw [bsd1, dpl]
-  have hlog : Real.log (F / (F * Real.exp k)) = -k := by
-    rw [Real.log_div hF.ne' (by positivity), Real.log_mul (by positivity) (by positivity),
-      Real.log_exp]
-    ring
-  rw [hlog]
-  have hsqrt : Real.sqrt (v ^ 2 * T) = v * Real.sqrt T := by
-    rw [Real.sqrt_mul (by positivity) T, Real.sqrt_sq hv.le]
-  rw [hsqrt]
-  ring
-
 /-- **The flat-slice `Δ`-strikes satisfy the weight system's structural hypotheses**: the
 ATM strike carries `d₁ = 0`, the two wings carry opposite `d₁`, and (for `Δ ≠ ½`) the call
 wing is off the ATM - so the 3x3 system of eq. (17) applies to the market's quoting
@@ -402,11 +390,12 @@ theorem vvFlatStrikesGreek_relations (F v T Δ : ℝ) (hF : 0 < F) (hv : 0 < v) 
       ∧ bsd1 F (F * Real.exp (fxDeltaStrike (v ^ 2 * T) (PhiInv Δ))) 0 v T ≠ 0 := by
   have hw : 0 < v ^ 2 * T := by positivity
   refine ⟨?_, ?_, ?_⟩
-  · rw [bsd1_exp_eq_dpl hF hv, dpl_fxDeltaStrike hw]
-  · rw [bsd1_exp_eq_dpl hF hv, dpl_fxDeltaStrike hw, bsd1_exp_eq_dpl hF hv,
+  · rw [bsd1_eq_dpl (F := F) (by positivity : F ≠ 0) hv hT, dpl_fxDeltaStrike hw]
+  · rw [bsd1_eq_dpl (F := F) (by positivity : F ≠ 0) hv hT, dpl_fxDeltaStrike hw,
+      bsd1_eq_dpl (F := F) (by positivity : F ≠ 0) hv hT,
       dpl_fxDeltaStrike hw, PhiInv_one_sub hΔ]
     ring
-  · rw [bsd1_exp_eq_dpl hF hv, dpl_fxDeltaStrike hw]
+  · rw [bsd1_eq_dpl (F := F) (by positivity : F ≠ 0) hv hT, dpl_fxDeltaStrike hw]
     intro h0
     apply hΔ2
     rw [← Phi_PhiInv hΔ, h0, Phi_zero]
@@ -545,14 +534,6 @@ theorem vvVegaWeightedBlend_eq_half_sum (K_c K_p S T v_0 v_c v_p : ℝ)
   field_simp
   ring
 
-/-- The split of `d₁` at zero rate: the log-moneyness term plus the deterministic tilt. -/
-private lemma bsd1_split {S K T : ℝ} (hT : 0 < T) (σ : ℝ) (hσ : σ ≠ 0) :
-    bsd1 S K 0 σ T = Real.log (S / K) / (σ * Real.sqrt T) + σ * Real.sqrt T / 2 := by
-  rw [bsd1]
-  field_simp [hT.ne']
-  rw [sq_sqrt hT.le]
-  ring
-
 /-! ### The broker strangle fixed point (BRSD eq. (11))
 
 The one-vol broker strangle of a risk reversal and a butterfly is the common volatility
@@ -587,13 +568,13 @@ private lemma tendsto_d_nhdsGT_of_otm {S K T : ℝ} (hS : 0 < S) (hK : S < K) (h
         + σ * Real.sqrt T / 2) (𝓝[>] 0) atBot := Filter.Tendsto.atBot_add hmain htilt
     refine hzz.congr' ?_
     filter_upwards [(self_mem_nhdsWithin (s := Set.Ioi (0:ℝ)))] with σ hσ
-    rw [bsd1_split hT σ (Set.mem_Ioi.mp hσ).ne']
+    rw [bsd1_eq_inv_add S K 0 (Set.mem_Ioi.mp hσ).ne' hT]
     ring
   · have hzz : Tendsto (fun σ : ℝ ↦ Real.log (S / K) / Real.sqrt T * σ⁻¹
         - σ * Real.sqrt T / 2) (𝓝[>] 0) atBot := Filter.Tendsto.atBot_add hmain htiltNeg
     refine hzz.congr' ?_
     filter_upwards [(self_mem_nhdsWithin (s := Set.Ioi (0:ℝ)))] with σ hσ
-    rw [bsd2, bsd1_split hT σ (Set.mem_Ioi.mp hσ).ne']
+    rw [bsd2, bsd1_eq_inv_add S K 0 (Set.mem_Ioi.mp hσ).ne' hT]
     ring
 
 /-- At out-of-the-money put wings (`K < S`) both `d₁` and `d₂` tend to `+∞` at
@@ -619,45 +600,13 @@ private lemma tendsto_d_nhdsGT_of_itm {S K T : ℝ} (hS : 0 < S) (hK : 0 < K) (h
         + σ * Real.sqrt T / 2) (𝓝[>] 0) atTop := Filter.Tendsto.atTop_add hmain htilt
     refine hzz.congr' ?_
     filter_upwards [(self_mem_nhdsWithin (s := Set.Ioi (0:ℝ)))] with σ hσ
-    rw [bsd1_split hT σ (Set.mem_Ioi.mp hσ).ne']
+    rw [bsd1_eq_inv_add S K 0 (Set.mem_Ioi.mp hσ).ne' hT]
     ring
   · have hzz : Tendsto (fun σ : ℝ ↦ Real.log (S / K) / Real.sqrt T * σ⁻¹
         - σ * Real.sqrt T / 2) (𝓝[>] 0) atTop := Filter.Tendsto.atTop_add hmain htiltNeg
     refine hzz.congr' ?_
     filter_upwards [(self_mem_nhdsWithin (s := Set.Ioi (0:ℝ)))] with σ hσ
-    rw [bsd2, bsd1_split hT σ (Set.mem_Ioi.mp hσ).ne']
-    ring
-
-/-- Along `σ → ∞` the tilt dominates: `d₁` tends to `+∞` (it carries the half tilt)
-and `d₂` to `−∞` (it carries the full tilt), at any positive spot and strike. -/
-private lemma tendsto_d1_atTop_d2_atBot {S K T : ℝ} (hT : 0 < T) :
-    Tendsto (fun σ ↦ bsd1 S K 0 σ T) atTop atTop
-      ∧ Tendsto (fun σ ↦ bsd2 S K 0 σ T) atTop atBot := by
-  have hsig : Tendsto (fun σ : ℝ ↦ σ * Real.sqrt T) atTop atTop :=
-    (Filter.Tendsto.const_mul_atTop (Real.sqrt_pos.mpr hT) tendsto_id).congr'
-      (Filter.Eventually.of_forall fun σ => by simp only [id_eq]; ring)
-  have htilt : Tendsto (fun σ : ℝ ↦ σ * Real.sqrt T / 2) atTop atTop :=
-    (Filter.Tendsto.const_mul_atTop (div_pos (Real.sqrt_pos.mpr hT) two_pos)
-      tendsto_id).congr' (Filter.Eventually.of_forall fun σ => by simp only [id_eq]; ring)
-  have htiltNeg : Tendsto (fun σ : ℝ ↦ -(σ * Real.sqrt T / 2)) atTop atBot :=
-    tendsto_neg_atBot_iff.mpr htilt
-  have hzero : Tendsto (fun σ : ℝ ↦ Real.log (S / K) / (σ * Real.sqrt T)) atTop (𝓝 0) := by
-    have hinv : Tendsto (fun σ : ℝ ↦ (σ * Real.sqrt T)⁻¹) atTop (𝓝 0) :=
-      (tendsto_inv_atTop_nhdsGT_zero).mono_right nhdsWithin_le_nhds |>.comp hsig
-    have hz : Tendsto (fun σ : ℝ ↦ Real.log (S / K) * (σ * Real.sqrt T)⁻¹) atTop (𝓝 0) := by
-      simpa [mul_zero] using (tendsto_const_nhds (x := Real.log (S / K))).mul hinv
-    exact hz.congr' (Filter.Eventually.of_forall fun σ => by ring)
-  refine ⟨?_, ?_⟩
-  · have hzz : Tendsto (fun σ : ℝ ↦ Real.log (S / K) / (σ * Real.sqrt T)
-        + σ * Real.sqrt T / 2) atTop atTop := Filter.Tendsto.add_atTop hzero htilt
-    refine hzz.congr' ?_
-    filter_upwards [(Filter.eventually_gt_atTop (0:ℝ))] with σ hσ
-    rw [bsd1_split hT σ (by linarith)]
-  · have hzz : Tendsto (fun σ : ℝ ↦ Real.log (S / K) / (σ * Real.sqrt T)
-        - σ * Real.sqrt T / 2) atTop atBot := Filter.Tendsto.add_atBot hzero htiltNeg
-    refine hzz.congr' ?_
-    filter_upwards [(Filter.eventually_gt_atTop (0:ℝ))] with σ hσ
-    rw [bsd2, bsd1_split hT σ (by linarith)]
+    rw [bsd2, bsd1_eq_inv_add S K 0 (Set.mem_Ioi.mp hσ).ne' hT]
     ring
 
 /-- An out-of-the-money call (`K > S`) is worth nothing in the zero-volatility
@@ -682,19 +631,9 @@ private lemma tendsto_bsCallPrice_nhdsGT_zero_of_lt {S K T : ℝ} (hS : 0 < S) (
 /-- A call at any positive strike tends to the spot along `σ → ∞`. -/
 private lemma tendsto_bsCallPrice_atTop {S K T : ℝ} (hS : 0 < S) (hK : 0 < K) (hT : 0 < T) :
     Tendsto (fun σ ↦ bsCallPrice K 0 σ S T) atTop (𝓝 S) := by
-  have hf : Tendsto (fun σ ↦ S * Phi (bsd1 S K 0 σ T)
-      - K * Real.exp (-(0 * T)) * Phi (bsd2 S K 0 σ T)) atTop (𝓝 S) := by
-    have h1 : Tendsto (fun σ ↦ S * Phi (bsd1 S K 0 σ T)) atTop (𝓝 (S * 1)) :=
-      (tendsto_const_nhds (x := S)).mul
-        (tendsto_Phi_atTop.comp (tendsto_d1_atTop_d2_atBot hT).1)
-    have h2 : Tendsto (fun σ ↦ K * Real.exp (-(0 * T)) * Phi (bsd2 S K 0 σ T)) atTop (𝓝 0) := by
-      simpa [mul_zero] using (tendsto_const_nhds
-        (x := K * Real.exp (-(0 * T)))).mul
-        (tendsto_Phi_atBot.comp (tendsto_d1_atTop_d2_atBot hT).2)
-    simpa [mul_one, sub_zero] using Filter.Tendsto.sub h1 h2
-  refine hf.congr' ?_
+  refine (tendsto_bsCallFormula_sigma_atTop S K 0 hT).congr' ?_
   filter_upwards [(Filter.eventually_gt_atTop (0:ℝ))] with σ hσ
-  exact rfl.trans (bsCallPrice_eq_formula hS hK hσ hT).symm
+  exact (bsCallPrice_eq_formula hS hK hσ hT).symm
 
 /-- An out-of-the-money put (`K < S`) is worth nothing in the zero-volatility
 limit. -/
@@ -726,10 +665,10 @@ private lemma tendsto_bsPutPrice_atTop {S K T : ℝ} (hS : 0 < S) (hK : 0 < K) (
     have h1 : Tendsto (fun σ ↦ K * Real.exp (-(0 * T)) * Phi (-bsd2 S K 0 σ T))
         atTop (𝓝 (K * Real.exp (-(0 * T)) * 1)) :=
       (tendsto_const_nhds (x := K * Real.exp (-(0 * T)))).mul
-        (tendsto_Phi_atTop.comp (tendsto_neg_atTop_iff.mpr (tendsto_d1_atTop_d2_atBot hT).2))
+        (tendsto_Phi_atTop.comp (tendsto_neg_atTop_iff.mpr (tendsto_bsd2_sigma_atTop S K 0 hT)))
     have h2 : Tendsto (fun σ ↦ S * Phi (-bsd1 S K 0 σ T)) atTop (𝓝 0) := by
       simpa [mul_zero] using (tendsto_const_nhds (x := S)).mul
-        (tendsto_Phi_atBot.comp (tendsto_neg_atBot_iff.mpr (tendsto_d1_atTop_d2_atBot hT).1))
+        (tendsto_Phi_atBot.comp (tendsto_neg_atBot_iff.mpr (tendsto_bsd1_sigma_atTop S K 0 hT)))
     simpa [mul_one, sub_zero, Real.exp_zero, zero_mul, neg_zero] using
       Filter.Tendsto.sub h1 h2
   refine hf.congr' ?_
@@ -767,17 +706,9 @@ theorem existsUnique_brokerStrangleVol {S K_c K_p T v_c v_p : ℝ}
         (Real.sqrt_pos.mpr hT))
         (mul_pos (mul_pos hS (gaussianPDFReal_pos 0 1 _ one_ne_zero))
           (Real.sqrt_pos.mpr hT))
-  have hCmono : StrictMonoOn (fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T) (Set.Ioi 0) := by
-    refine strictMonoOn_of_deriv_pos (convex_Ioi (0:ℝ)) ?_ ?_
-    · intro σ hσ
-      exact ((hasDerivAt_bsCallPrice_sigma (hK := hS.trans hKc) hS (Set.mem_Ioi.mp hσ)
-        hT).continuousAt).continuousWithinAt
-    · intro σ hσ
-      rw [interior_Ioi] at hσ
-      rw [(hasDerivAt_bsCallPrice_sigma (hK := hS.trans hKc) hS (Set.mem_Ioi.mp hσ)
-        hT).deriv, bsVega]
-      exact mul_pos (mul_pos hS (gaussianPDFReal_pos 0 1 _ one_ne_zero))
-        (Real.sqrt_pos.mpr hT)
+  have hCmono : StrictMonoOn (fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T) (Set.Ioi 0) :=
+    (strictMonoOn_bsCallFormula_sigma (hK := hS.trans hKc) hT hS).congr fun σ hσ =>
+      (bsCallPrice_eq_formula hS (hS.trans hKc) (Set.mem_Ioi.mp hσ) hT).symm
   have hCpos : ∀ w : ℝ, 0 ≤ bsCallPrice K_c 0 w S T := by
     intro w
     rw [bsCallPrice, Contracts.europeanCall, Contracts.Contract.value_pay]
