@@ -6702,6 +6702,13 @@
       "input_hash": "a04df4f5aca28f29723040df915c65ed531ddc037077ca6c10979a0b0ef2f953",
       "verified_at_commit": "fcf5e81"
     },
+    "mf-vanna-volga": {
+      "benchmark_file": "volatility_smile.json",
+      "date": "2026-12-17",
+      "elapsed_s": 3.6,
+      "input_hash": "bb334929aa0db96b5f621b10905a82b6d5712e080a0ca58f31cbcbe2dbfffee3",
+      "verified_at_commit": "41e0250"
+    },
     "mf-var-sum-capped-call-dual-bound": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-10",
