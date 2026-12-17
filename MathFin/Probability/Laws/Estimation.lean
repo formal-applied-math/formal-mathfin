@@ -7,7 +7,9 @@ module
 
 public import MathFin.Probability.Gaussian.GaussianMoments
 public import MathFin.Probability.Gaussian.GaussianPartialMoments
+public import Mathlib.MeasureTheory.Integral.Gamma
 public import Mathlib.MeasureTheory.Measure.LogLikelihoodRatio
+public import Mathlib.Probability.Distributions.Gamma
 public import Mathlib.Probability.Independence.Integration
 
 /-!
@@ -30,7 +32,12 @@ Zhang, Mykland and Aït-Sahalia). The square-root estimator of a nondegenerate v
 is biased low, `E[σ̂] < σ` (`sqrtBias_oneSided`, with the one-sample Gaussian instance
 `sqrtBias_absGaussianSample`). For one Gaussian sample the bias is exact:
 `E|Z| = √(2v/π)` for `Z ∼ N(0, v)` (`integral_abs_gaussianReal`), read off the truncated first
-moment of the standard normal in `Probability/Gaussian/GaussianPartialMoments.lean`. The endpoint
+moment of the standard normal in `Probability/Gaussian/GaussianPartialMoments.lean`. The exact
+constant for every sample count: the square-root estimator of a variance target `v` from a sum
+of squares of `n` mean-zero Gaussians of variance `v` has mean
+`√v·(√(2/n)·Γ((n+1)/2)/Γ(n/2))` (`realizedVol_sqrt_expect`) and mean squared error
+`2v·(1 − √(2/n)·Γ((n+1)/2)/Γ(n/2))` (`realizedVol_sqrt_mse`), both read off the Gamma
+integral `Mathlib.MeasureTheory.Integral.Gamma.integral_rpow_mul_exp_neg_mul_rpow`. The endpoint
 drift estimator `(X_T − X_0)/T` of `X_t = μt + σB_t` has law `N(μ, σ²/T)`, so its standard error
 `σ/√T` does not depend on the sampling frequency (`drift_se_endpoint_hasLaw`,
 `drift_se_endpoint_var`).
@@ -39,9 +46,11 @@ drift estimator `(X_T − X_0)/T` of `X_t = μt + σB_t` has law `N(μ, σ²/T)`
 
 Not proved here: the sequential-test delay `ln(1/α)/D` itself (only `D` is formalised); the
 identification of the stated `∫ llr` with Mathlib's `InformationTheory.klDiv` (it needs absolute
-continuity and integrability of `llr`, `InformationTheory.toReal_klDiv`); the exact constant
-`√(2/n)·Γ((n+1)/2)/Γ(n/2)` of the square-root bias for `n ≥ 2` (the `n = 1` value is
-`integral_abs_gaussianReal`); and noise-robust estimators such as two-scale realised variance.
+continuity and integrability of `llr`, `InformationTheory.toReal_klDiv`); and noise-robust
+estimators such as two-scale realised variance. The `χ²`-shaped law that
+`realizedVol_sqrt_expect` and `realizedVol_sqrt_mse` integrate against is taken as given (a
+`gammaMeasure` with matched shape and scale); its identification with a Gamma sample built from
+the increments' squares is not derived here.
 The drift statements here take a single `B_T ∼ N(0, T)` and the endpoint estimator
 `(μT + σB_T)/T` as given, so `n` does not appear in them; that the `n`-sample estimator of a
 pre-Brownian motion with drift, on an equally spaced grid, reduces to this endpoint form is
@@ -62,6 +71,11 @@ pre-Brownian motion with drift, on an equally spaced grid, reduces to this endpo
   `E|Z| < √v`; and `E|Z| = √(2v/π)`.
 * `drift_se_endpoint_hasLaw`, `drift_se_endpoint_var`: for `X_t = μt + σB_t` with `B_T ∼ N(0, T)`,
   the endpoint estimator `(X_T − X_0)/T` has law `N(μ, σ²/T)` and variance `σ²/T`.
+* `realizedVol_sqrt_expect`: the expected square-root estimator of a variance `v` from a sum of
+  squares of `n` mean-zero Gaussians of variance `v`, exactly
+  `√v·(√(2/n)·Γ((n+1)/2)/Γ(n/2))`, for `0 < n` and `0 < v`.
+* `realizedVol_sqrt_mse`: the mean squared error of that estimator against the volatility target
+  `√v`, exactly `2v·(1 − √(2/n)·Γ((n+1)/2)/Γ(n/2))`.
 
 ## References
 
@@ -70,7 +84,10 @@ pre-Brownian motion with drift, on an equally spaced grid, reduces to this endpo
   integrated volatility with noisy high-frequency data*][ZhangMyklandAitSahalia2005].
 * [A. Wald, *Sequential Analysis*][Wald1947].
 * [N. L. Johnson, S. Kotz and N. Balakrishnan, *Continuous Univariate Distributions,
-  Vol.~1*][JohnsonKotzBalakrishnan1994], ch. 13
+  Vol.~1*][JohnsonKotzBalakrishnan1994], ch. 13 (the `χ²` mean `E[χ²_ν] = ν` and the
+  truncated moments used through the Gamma integral).
+* [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 21
+  (Calculation 21.5: `E[σ̂] = σ·√(2/n)·Γ((n+1)/2)/Γ(n/2)`).
 
 ## Tags
 
@@ -527,7 +544,263 @@ theorem integral_abs_gaussianReal (v : ℝ≥0) :
 
 end SqrtBias
 
-/-! ## The drift estimator sees only the endpoints -/
+/-! ## The square-root bias and error at general sample size
+
+For `n` increments of a driftless Gaussian with variance `v = σ²`, the sum of squared
+increments follows the gamma law of shape `n/2` and rate `1/(2v)`, and the realised-volatility
+estimator is `σ̂ = √(S/n)`. Its mean is biased below `σ` by an exact constant (eq. 21.3), and
+its mean squared error is that bias doubled — the volatility error falls like `1/(2n)`, while
+the drift estimator's error does not move with `n` at all (calculation 21.4). The
+identification of `S` with the sum of squares of the increments is not derived here: the
+statements are about the gamma law, whose parameters name the identification. -/
+
+section SqrtBiasExact
+
+/-- The `q`-th moment of the gamma law with shape `a` and rate `r`, for `a > 0`, `r > 0` and
+`q > -a`: `E[S ^ q] = r ^ (-q) · Γ(a + q) / Γ(a)`. The density vanishes on the negative half
+line, so the moment is the Gamma integral over the positive ray. -/
+private lemma integral_gammaMeasure_rpow {a q r : ℝ} (ha : 0 < a) (hq : -a < q) (hr : 0 < r) :
+    ∫ x, x ^ q ∂(gammaMeasure a r) = r ^ (-q) * Gamma (a + q) / Gamma a := by
+  have hdens : Measurable (gammaPDF a r) :=
+    (measurable_gammaPDFReal a r).ennreal_ofReal
+  have hfin : ∀ᵐ x ∂volume, gammaPDF a r x < ⊤ := by
+    filter_upwards [] with x
+    simp [gammaPDF]
+  rw [gammaMeasure, integral_withDensity_eq_integral_toReal_smul hdens hfin]
+  have hto : ∀ x : ℝ, (gammaPDF a r x).toReal * x ^ q = gammaPDFReal a r x * x ^ q := by
+    intro x
+    have h1 : (gammaPDF a r x).toReal = gammaPDFReal a r x := by
+      rw [gammaPDF_eq]
+      exact ENNReal.toReal_ofReal (gammaPDFReal_nonneg ha hr x)
+    rw [h1]
+  simp only [smul_eq_mul]
+  have hcongr : (fun x : ℝ ↦ (gammaPDF a r x).toReal * x ^ q)
+      =ᶠ[MeasureTheory.ae volume] (fun x : ℝ ↦ gammaPDFReal a r x * x ^ q) :=
+    ae_of_all _ fun x ↦ hto x
+  rw [integral_congr_ae hcongr]
+  have hexp : ∀ x : ℝ, 0 < x →
+      (r ^ a / Gamma a) * x ^ (a - 1) * exp (-(r * x)) * x ^ q
+      = (r ^ a / Gamma a) * x ^ (a + q - 1) * exp (-(r * x)) := by
+    intro x hx
+    have hprod : x ^ (a - 1) * x ^ q = x ^ (a + q - 1) := by
+      rw [← Real.rpow_add hx]
+      ring
+    calc (r ^ a / Gamma a) * x ^ (a - 1) * exp (-(r * x)) * x ^ q
+        = (r ^ a / Gamma a) * (x ^ (a - 1) * (exp (-(r * x)) * x ^ q)) := by ring
+      _ = (r ^ a / Gamma a) * (x ^ (a - 1) * (x ^ q * exp (-(r * x)))) :=
+          by rw [mul_comm (exp (-(r * x))) (x ^ q)]
+      _ = (r ^ a / Gamma a) * ((x ^ (a - 1) * x ^ q) * exp (-(r * x))) := by ring
+      _ = (r ^ a / Gamma a) * (x ^ (a + q - 1) * exp (-(r * x))) := by rw [hprod]
+      _ = (r ^ a / Gamma a) * x ^ (a + q - 1) * exp (-(r * x)) := by ring
+  have hpt : ∀ x : ℝ, x ≠ 0 → gammaPDFReal a r x * x ^ q
+      = (Set.Ioi (0 : ℝ)).indicator
+          (fun x : ℝ ↦ (r ^ a / Gamma a) * x ^ (a + q - 1) * exp (-(r * x))) x := by
+    intro x hxne
+    by_cases hx0 : 0 < x
+    · have hxa : 0 ≤ x := le_of_lt hx0
+      have h1 : (if 0 ≤ x then r ^ a / Gamma a * x ^ (a - 1) * exp (-(r * x)) else 0)
+          = r ^ a / Gamma a * x ^ (a - 1) * exp (-(r * x)) := by simp [hxa]
+      rw [Set.indicator_of_mem (Set.mem_Ioi.mpr hx0), gammaPDFReal, h1, hexp x hx0]
+    · have hxz : x ≤ 0 := le_of_not_gt hx0
+      rcases lt_or_eq_of_le hxz with hxneg | hxeq
+      · have hneg : ¬0 ≤ x := not_le.mpr (lt_of_le_of_ne hxz hxne)
+        have hind : (Set.Ioi (0 : ℝ)).indicator
+            (fun x : ℝ ↦ (r ^ a / Gamma a) * x ^ (a + q - 1) * exp (-(r * x))) x = 0 :=
+          Set.indicator_of_notMem (((Set.mem_Ioi).not).mpr (not_lt_of_ge hxneg.le))
+            (fun x : ℝ ↦ (r ^ a / Gamma a) * x ^ (a + q - 1) * exp (-(r * x)))
+        show (if 0 ≤ x then r ^ a / Gamma a * x ^ (a - 1) * exp (-(r * x)) else 0)
+              * x ^ q = _
+        simp [hneg, hind]
+      · exact absurd hxeq hxne
+  have hcongr2 : (fun x : ℝ ↦ gammaPDFReal a r x * x ^ q)
+      =ᶠ[MeasureTheory.ae volume] (Set.Ioi (0 : ℝ)).indicator
+        (fun x : ℝ ↦ (r ^ a / Gamma a) * x ^ (a + q - 1) * exp (-(r * x))) := by
+    show ∀ᵐ x ∂volume, gammaPDFReal a r x * x ^ q
+        = (Set.Ioi (0 : ℝ)).indicator
+            (fun x : ℝ ↦ (r ^ a / Gamma a) * x ^ (a + q - 1) * exp (-(r * x))) x
+    rw [MeasureTheory.ae_iff]
+    refine measure_mono_null (t := {(0 : ℝ)}) ?_ (Real.volume_singleton (a := 0))
+    intro x hx
+    by_cases hx0 : x = 0
+    · exact hx0
+    · exact absurd (hpt x hx0) hx
+  rw [integral_congr_ae hcongr2, MeasureTheory.integral_indicator measurableSet_Ioi]
+  have hconst : ∫ x in Set.Ioi (0 : ℝ),
+      r ^ a / Gamma a * x ^ (a + q - 1) * exp (-(r * x)) ∂volume
+      = (r ^ a / Gamma a) * ∫ x in Set.Ioi (0 : ℝ),
+          x ^ (a + q - 1) * exp (-(r * x)) ∂volume := by
+    rw [integral_congr_ae (ae_of_all (volume.restrict (Set.Ioi (0 : ℝ))) fun x ↦
+      mul_assoc (r ^ a / Gamma a) (x ^ (a + q - 1)) (exp (-(r * x))))]
+    exact integral_const_mul _ _
+  rw [hconst]
+  have hg := integral_rpow_mul_exp_neg_mul_rpow (p := 1) (q := a + q - 1) (b := r)
+    (by linarith) (by linarith) hr
+  have hRx : r ^ (-(a + q - 1 + 1) / 1) * (1 / 1) * Gamma ((a + q - 1 + 1) / 1)
+      = r ^ (-(a + q)) * Gamma (a + q) := by
+    simp only [div_one, mul_one]
+    ring
+  have hL : ∫ x in Set.Ioi (0 : ℝ), x ^ (a + q - 1) * exp (-(r * x)) ∂volume
+      = ∫ x in Set.Ioi (0 : ℝ), x ^ (a + q - 1) * exp (-r * x ^ (1 : ℝ)) ∂volume := by
+    have hpt : ∀ x : ℝ, x ^ (a + q - 1) * exp (-(r * x))
+        = x ^ (a + q - 1) * exp (-r * x ^ (1 : ℝ)) := by
+      intro x
+      rw [neg_mul, Real.rpow_one]
+    exact integral_congr_ae (ae_of_all (volume.restrict (Set.Ioi (0 : ℝ))) hpt)
+  rw [hL, hg, hRx]
+  have hne : Gamma a ≠ 0 :=
+    Gamma_ne_zero (fun m hm => by
+      rw [hm] at ha
+      linarith [show ((0 : ℝ) ≤ (m : ℝ)) from Nat.cast_nonneg m])
+  field_simp
+  ring_nf
+  rw [← Real.rpow_add hr]
+  ring
+
+theorem realizedVol_sqrt_expect {n : ℕ} (hn : 0 < n) {v : ℝ} (hv : 0 < v) :
+    ∫ x, √(x / (n : ℝ)) ∂(gammaMeasure ((n : ℝ) / 2) (1 / (2 * v)))
+      = √v * (√(2 / (n : ℝ)) * (Gamma ((n + 1) / 2) / Gamma ((n : ℝ) / 2))) := by
+  have hsqrt : ∀ x : ℝ, Real.sqrt (x / (n : ℝ)) = (Real.sqrt (n : ℝ))⁻¹ * Real.sqrt x := by
+    intro x
+    rcases le_total 0 x with hx | hx
+    · rw [Real.sqrt_div hx (n : ℝ), show Real.sqrt x / Real.sqrt (n : ℝ)
+          = (Real.sqrt (n : ℝ))⁻¹ * Real.sqrt x from by field_simp]
+    · have hdiv : x / (n : ℝ) ≤ 0 := by
+        have h1 : x / (n : ℝ) * (n : ℝ) ≤ 0 * (n : ℝ) := by
+          rw [div_mul_cancel₀ x (ne_of_gt (Nat.cast_pos.mpr hn)), zero_mul]
+          exact hx
+        exact le_of_mul_le_mul_right h1 (Nat.cast_pos.mpr hn)
+      rw [Real.sqrt_eq_zero_of_nonpos hdiv, Real.sqrt_eq_zero_of_nonpos hx]
+      simp
+  rw [integral_congr_ae (ae_of_all _ fun x ↦ hsqrt x), integral_const_mul]
+  simp only [Real.sqrt_eq_rpow]
+  rw [integral_gammaMeasure_rpow (a := (n : ℝ) / 2) (q := 1 / 2) (r := 1 / (2 * v))
+    (show (0 : ℝ) < (n : ℝ) / 2 from div_pos (Nat.cast_pos.mpr hn)
+      (by norm_num : (0 : ℝ) < 2))
+    (show (1 : ℝ) / 2 > -((n : ℝ) / 2) from by
+      linarith [div_pos (Nat.cast_pos.mpr hn) (by norm_num : (0 : ℝ) < 2)])
+    (show (0 : ℝ) < 1 / (2 * v) from div_pos one_pos (by linarith))]
+  have hratio : (Gamma (((n : ℝ) + 1) / 2) / Gamma ((n : ℝ) / 2)) ≠ 0 :=
+    div_ne_zero (ne_of_gt (Gamma_pos_of_pos (by
+      linarith [div_pos (Nat.cast_pos.mpr hn) (by norm_num : (0 : ℝ) < 2)])))
+      (ne_of_gt (Gamma_pos_of_pos (by
+        linarith [div_pos (Nat.cast_pos.mpr hn) (by norm_num : (0 : ℝ) < 2)])))
+  have hsqrn : Real.sqrt (n : ℝ) ≠ 0 :=
+    ne_of_gt ((Real.sqrt_pos).mpr (Nat.cast_pos.mpr hn))
+  have h2 : ((n : ℝ) ^ ((1 : ℝ) / 2))⁻¹ * (1 / (2 * v)) ^ (-(1 / 2 : ℝ))
+      = v ^ ((1 : ℝ) / 2) * (2 / (n : ℝ)) ^ ((1 : ℝ) / 2) := by
+    rw [Real.rpow_neg (show (0 : ℝ) ≤ 1 / (2 * v) from
+        le_of_lt (div_pos one_pos (by linarith))),
+      show (n : ℝ) ^ ((1 : ℝ) / 2) = Real.sqrt (n : ℝ) from (Real.sqrt_eq_rpow _).symm,
+      show (1 / (2 * v)) ^ ((1 : ℝ) / 2) = Real.sqrt (1 / (2 * v)) from
+        (Real.sqrt_eq_rpow _).symm,
+      show (v : ℝ) ^ ((1 : ℝ) / 2) = Real.sqrt v from (Real.sqrt_eq_rpow _).symm,
+      show (2 / (n : ℝ)) ^ ((1 : ℝ) / 2) = Real.sqrt (2 / (n : ℝ)) from
+        (Real.sqrt_eq_rpow _).symm]
+    rw [show Real.sqrt (1 / (2 * v)) = 1 / Real.sqrt (2 * v) from by
+        rw [Real.sqrt_div (x := 1) (y := 2 * v) (by norm_num), Real.sqrt_one],
+      show Real.sqrt (2 / (n : ℝ)) = Real.sqrt 2 / Real.sqrt (n : ℝ) from
+        Real.sqrt_div (x := 2) (y := (n : ℝ)) (by norm_num)]
+    field_simp [hsqrn]
+    rw [Real.sqrt_mul' 2 (show (0 : ℝ) ≤ v from le_of_lt hv)]
+    ring
+  rw [show Gamma ((n : ℝ) / 2 + 1 / 2) = Gamma (((n : ℝ) + 1) / 2) from by congr 1; ring]
+  rw [mul_div_assoc ((1 / (2 * v)) ^ (-(1 / 2 : ℝ)))
+      (Gamma (((n : ℝ) + 1) / 2)) (Gamma ((n : ℝ) / 2)),
+    ← mul_assoc ((n : ℝ) ^ ((1 : ℝ) / 2))⁻¹ ((1 / (2 * v)) ^ (-(1 / 2 : ℝ)))
+      (Gamma (((n : ℝ) + 1) / 2) / Gamma ((n : ℝ) / 2)),
+    ← mul_assoc (v ^ ((1 : ℝ) / 2)) ((2 / (n : ℝ)) ^ ((1 : ℝ) / 2))
+      (Gamma (((n : ℝ) + 1) / 2) / Gamma ((n : ℝ) / 2))]
+  rw [h2]
+
+theorem realizedVol_sqrt_mse {n : ℕ} (hn : 0 < n) {v : ℝ} (hv : 0 < v) :
+    ∫ x, (√(x / (n : ℝ)) - √v) ^ 2 ∂(gammaMeasure ((n : ℝ) / 2) (1 / (2 * v)))
+      = 2 * v * (1 - √(2 / (n : ℝ)) * (Gamma ((n + 1) / 2) / Gamma ((n : ℝ) / 2))) := by
+  set a : ℝ := (n : ℝ) / 2 with ha
+  set r : ℝ := 1 / (2 * v) with hrdef
+  have hapos : 0 < a := div_pos (Nat.cast_pos.mpr hn) (by norm_num : (0 : ℝ) < 2)
+  have hrpos : 0 < r := div_pos one_pos (by linarith)
+  have hprob : IsProbabilityMeasure (gammaMeasure a r) :=
+    isProbabilityMeasure_gammaMeasure hapos hrpos
+  -- the three moments
+  have hmeanx : ∫ x, (x : ℝ) / (n : ℝ) ∂(gammaMeasure a r) = v := by
+    have hcongr : (fun x : ℝ ↦ (x : ℝ) / (n : ℝ))
+        =ᶠ[MeasureTheory.ae (gammaMeasure a r)] (fun x : ℝ ↦ (n : ℝ)⁻¹ * x) :=
+      ae_of_all _ fun x ↦ div_eq_inv_mul _ _
+    rw [integral_congr_ae hcongr, integral_const_mul,
+      integral_congr_ae (ae_of_all _ fun x ↦ (Real.rpow_one x).symm),
+      integral_gammaMeasure_rpow (a := a) (q := 1) (r := r) hapos (by linarith) hrpos,
+      show Gamma (a + 1) = a * Gamma a from Gamma_add_one hapos.ne', hrdef]
+    rw [Real.rpow_neg (le_of_lt hrpos), Real.rpow_one, hrdef, ha]
+    field_simp
+  have hsqrte : ∫ x, Real.sqrt (x / (n : ℝ)) ∂(gammaMeasure a r)
+      = Real.sqrt v * (Real.sqrt (2 / (n : ℝ)) * (Gamma ((n + 1) / 2) / Gamma ((n : ℝ) / 2))) :=
+    realizedVol_sqrt_expect hn hv
+  -- integrability of the three pieces, from their finite moments
+  have hintx : Integrable (fun x : ℝ ↦ (x : ℝ) / (n : ℝ)) (gammaMeasure a r) := by
+    have h1 : Integrable (fun x : ℝ ↦ (1 / v) * ((x : ℝ) / (n : ℝ))) (gammaMeasure a r) :=
+      integrable_of_integral_eq_one (by
+        rw [integral_const_mul, hmeanx]
+        field_simp)
+    convert h1.const_mul v using 1
+    funext x
+    field_simp
+  have hintg : Integrable (fun x : ℝ ↦ Real.sqrt (x / (n : ℝ))) (gammaMeasure a r) := by
+    have hWpos : 0 < ∫ x, Real.sqrt (x / (n : ℝ)) ∂(gammaMeasure a r) := by
+      rw [hsqrte]
+      positivity
+    have h1 : Integrable (fun x : ℝ ↦
+        Real.sqrt (x / (n : ℝ)) / (∫ y, Real.sqrt (y / (n : ℝ)) ∂(gammaMeasure a r)))
+        (gammaMeasure a r) :=
+      integrable_of_integral_eq_one (by
+        rw [integral_congr_ae (ae_of_all _ fun x ↦
+          div_eq_inv_mul (Real.sqrt (x / (n : ℝ)))
+            (∫ y, Real.sqrt (y / (n : ℝ)) ∂(gammaMeasure a r))), integral_const_mul]
+        field_simp)
+    convert h1.const_mul (∫ y, Real.sqrt (y / (n : ℝ)) ∂(gammaMeasure a r)) using 1
+    funext x
+    field_simp
+  -- the square expands pointwise off the null negative ray
+  have hnull : (gammaMeasure a r) (Set.Iio (0 : ℝ)) = 0 := by
+    rw [gammaMeasure, withDensity_apply _ measurableSet_Iio]
+    exact MeasureTheory.setLIntegral_eq_zero measurableSet_Iio
+      (show Set.EqOn (fun x : ℝ ↦ gammaPDF a r x) (fun _ : ℝ ↦ (0 : ℝ≥0∞))
+          (Set.Iio (0 : ℝ))
+        from fun x hx ↦ by
+          simp only [gammaPDF_eq, ite_eq_right (not_le.mpr hx),
+            ENNReal.ofReal_zero])
+  have hexp : ∀ᵐ x ∂(gammaMeasure a r), (Real.sqrt (x / (n : ℝ)) - Real.sqrt v) ^ 2
+      = (x : ℝ) / (n : ℝ) + v - 2 * Real.sqrt v * Real.sqrt (x / (n : ℝ)) := by
+    rw [MeasureTheory.ae_iff]
+    refine measure_mono_null (t := Set.Iio (0 : ℝ)) ?_ hnull
+    intro x hx
+    by_cases hx0 : 0 ≤ x
+    · exfalso
+      apply hx
+      have hr1 : (Real.sqrt (x / (n : ℝ)) - Real.sqrt v) ^ 2
+          = Real.sqrt (x / (n : ℝ)) ^ 2 - 2 * Real.sqrt (x / (n : ℝ)) * Real.sqrt v
+            + Real.sqrt v ^ 2 := by ring
+      rw [hr1, Real.sq_sqrt (div_nonneg hx0 (Nat.cast_nonneg n)),
+        Real.sq_sqrt (le_of_lt hv)]
+      ring
+    · exact Set.mem_Iio.mpr (not_le.mp hx0)
+  rw [integral_congr_ae hexp]
+  have hintv : Integrable (fun _ : ℝ ↦ v) (gammaMeasure a r) := integrable_const v
+  have hintAB : Integrable (fun x : ℝ ↦ (x : ℝ) / (n : ℝ) + v) (gammaMeasure a r) :=
+    Integrable.add hintx hintv
+  have hintg2 : Integrable
+      (fun x : ℝ ↦ 2 * Real.sqrt v * Real.sqrt (x / (n : ℝ))) (gammaMeasure a r) :=
+    hintg.const_mul (2 * Real.sqrt v)
+  rw [integral_sub hintAB hintg2, integral_add hintx hintv, hmeanx]
+  simp only [integral_const, measureReal_def, hprob.measure_univ, ENNReal.toReal_one,
+    smul_eq_mul]
+  rw [integral_const_mul, hsqrte,
+    ← mul_assoc (2 * Real.sqrt v) (Real.sqrt v) (Real.sqrt (2 / (n : ℝ))
+      * (Gamma ((n + 1) / 2) / Gamma ((n : ℝ) / 2))),
+    mul_assoc (2 : ℝ) (Real.sqrt v) (Real.sqrt v),
+    Real.mul_self_sqrt (le_of_lt hv), ha]
+  ring
+
+end SqrtBiasExact
 
 section DriftSE
 
