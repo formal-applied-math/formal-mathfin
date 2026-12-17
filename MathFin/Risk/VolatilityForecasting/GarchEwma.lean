@@ -7,6 +7,7 @@ module
 
 public import MathFin.Risk.Gaussian
 public import MathFin.Risk.CoherentAxioms
+public import MathFin.Choice.Portfolio.CovariancePSD
 
 /-!
 # The GARCH(1,1) and EWMA variance recursions
@@ -22,6 +23,12 @@ defines the output `σ²ₜ`.
 * `garchVar`: the GARCH(1,1) recursion `σ²ₜ = ω + α r²ₜ₋₁ + β σ²ₜ₋₁`.
 * `garchForecast`: the multi-step forecast recursion `fₙ₊₁ = ω + (α + β) fₙ`,
   after replacing the future squared return with the forecast itself.
+* `archVar`: the ARCH(m) recursion `σ²ₜ₊₁ = ω + Σᵢαᵢ r²ₜ₋ᵢ` (Hull's equation 23.5) — no
+  variance-feedback term, so the printed lag sum is the whole recursion.
+* `garchLogLik`: the conditional Gaussian log-likelihood of a return window against the GARCH
+  recursion output, `−½·ln(2πσ²ₖ₊₁) − r²ₖ/(2σ²ₖ₊₁)` per step.
+* `ewmaCov`: the EWMA covariance-matrix recursion `Σₜ₊₁ = λ Σₜ + (1 − λ) Sₜ` (Hull's covariance
+  slides), one weight `λ` for every entry.
 
 ## Main results
 
@@ -35,16 +42,33 @@ defines the output `σ²ₜ`.
 * `garchForecast_valueAtRisk_tendsto`: the Gaussian value-at-risk at the `n`-step forecast
   variance converges, as `n → ∞`, to the value-at-risk at the long-run variance
   `ω/(1 − α − β)`, for `α, β ≥ 0` with `α + β < 1`.
+* `archVar_valueAtRisk`: the same closed form for ARCH(m) one step ahead, the printed lag sum
+  in the volatility slot.
+* `garchLogLik_exp_eq_prod`: the exponential of the GARCH log-likelihood is the product of the
+  conditional Gaussian densities `(2πσ²ₖ₊₁)^(−1/2)·exp(−r²ₖ/(2σ²ₖ₊₁))` when the recursion
+  output is positive on the window — the maximum-likelihood objective read as a likelihood.
+* `ewmaCov_dotProduct_eq_ewmaVar`: the portfolio-variance functional of the EWMA covariance
+  recursion driven by outer products equals the scalar EWMA recursion run on the squared
+  portfolio returns — the matrix recursion moves the quadratic form along the scalar one. With
+  single-`λ` averaging this is what keeps the matrix a genuine covariance matrix
+  (`ewmaCov_posSemidef`, private: a convex combination of PSD matrices with one weight per
+  matrix is PSD), and the entrywise-mixed-weight shortcut fails it
+  (`ewmaCovMixed_not_posSemidef`, private: a two-asset computation reaching `−7/10` at the
+  quadratic form `(1, −1)`).
 
 The long-run variance, the deviation identity `fₙ = ω/(1−α−β) + (α+β)ⁿ (f₀ − ω/(1−α−β))` and the
-weight-decay identities are the private lemmas the three statements stand on; the half-life
+weight-decay identities are the private lemmas the statements stand on; the half-life
 `ln(1/2)/ln(α+β)` is the algebraic inverse of the persistence power and is not stated separately.
-Maximum-likelihood estimation and the law of the recursion are out of scope.
+Maximum-likelihood ESTIMATION — maximizing `garchLogLik` over the parameters, consistency,
+variance targeting — stays out of scope; the likelihood itself and its exponential form are in.
+The law of the recursion is represented by the likelihood product only, not by a measure-level
+statement.
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 23, equations 23.7, 23.8,
-  23.9
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 23, equations 23.4–23.9
+  (23.4–23.5 the ARCH(m) form, the maximum-likelihood slides, the EWMA covariance slides) and
+  equations 23.7, 23.8, 23.9
 * [A. J. McNeil, R. Frey and P. Embrechts, *Quantitative Risk Management: Concepts, Techniques
   and Tools*][McNeilFreyEmbrechts], §4.2
 * [T. Bollerslev, *Generalized autoregressive conditional heteroskedasticity*][Bollerslev1986]
@@ -67,7 +91,7 @@ exponentially weighted moving average, value-at-risk scaling, MSC 62M10, MSC 91G
 
 namespace MathFin
 
-open MeasureTheory ProbabilityTheory Set Real Filter
+open MeasureTheory ProbabilityTheory Set Real Filter Matrix
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : Ω → ℝ} {α : ℝ}
 
@@ -226,6 +250,177 @@ theorem garchForecast_valueAtRisk_tendsto (hX : HasGaussianLaw X P) (hμ : P[X] 
       (valueAtRisk_gaussian_scale hX hμ hVar hα (garchForecast om al be v n)).symm
   exact Tendsto.congr' heq
     ((garchForecast_tendsto om al be v hal hbe hlt).sqrt.mul tendsto_const_nhds)
+
+/-! ## The riders: ARCH(m), the likelihood, the EWMA covariance kernel -/
+
+/-- The ARCH(m) variance recursion, Hull's equation 23.5: `σ²ₜ₊₁ = ω + Σᵢ₌₀^(m−1) αᵢ r²ₜ₋ᵢ` from
+the initial variance `v0`, on the squared-return sequence `r2`, with lag weights `al`. ARCH has
+no variance-feedback term, so this one-step rule is already the whole recursion: `σ²ₜ` for
+`t ≥ 1` is the printed lag sum. At `t < i` the truncated index `r2 (t - i)` reads the initial
+segment — the junk reading of the unbounded backward window. -/
+noncomputable def archVar (r2 : ℕ → ℝ) (om : ℝ) (m : ℕ) (al : ℕ → ℝ) (v0 : ℝ) : ℕ → ℝ
+  | 0 => v0
+  | t + 1 => om + ∑ i ∈ Finset.range m, al i * r2 (t - i)
+
+/-- ARCH(1) is the GARCH(1,1) recursion with the persistence `β` set to zero. -/
+private lemma archVar_one_eq_garchVar (r2 : ℕ → ℝ) (om al v0 : ℝ) (t : ℕ) :
+    archVar r2 om 1 (fun _ ↦ al) v0 t = garchVar r2 om al 0 v0 t := by
+  induction t with
+  | zero => rfl
+  | succ t ih =>
+    simp only [archVar, garchVar]
+    simp
+
+/-- **The ARCH(m) value-at-risk**, Hull's equation 23.5 read through the Gaussian value-at-risk
+closed form: for a standard Gaussian loss `X` (mean zero, variance one), the value-at-risk one
+step ahead, of the loss scaled by the ARCH(m) volatility `√σ²ₜ₊₁`, carries the printed lag
+sum in the volatility slot, `VaR_α(√σ²ₜ₊₁ · X) = √(ω + Σᵢ₌₀^(m−1) αᵢ r²ₜ₋ᵢ) Φ⁻¹(α)`. As with
+the EWMA and GARCH(1,1) headlines the identity is algebraic: for weights or return-squares that
+drive the lag sum negative the quantity under the square root need not be a variance. -/
+theorem archVar_valueAtRisk (hX : HasGaussianLaw X P) (hμ : P[X] = 0) (hVar : Var[X; P] = 1)
+    (hα : α ∈ Ioo 0 1) (r2 : ℕ → ℝ) (om : ℝ) (m : ℕ) (al : ℕ → ℝ) (v0 : ℝ) (t : ℕ) :
+    valueAtRisk (fun ω ↦ √(archVar r2 om m al v0 (t + 1)) * X ω) P α
+        = √(om + ∑ i ∈ Finset.range m, al i * r2 (t - i)) * PhiInv α := by
+  rw [valueAtRisk_gaussian_scale hX hμ hVar hα, archVar]
+
+/-- The GARCH(1,1) conditional Gaussian log-likelihood over the window `Finset.range n`, Hull's
+maximum-likelihood objective: with the recursion output `σ²ₖ₊₁` as the conditional variance of
+the return `r₂ₖ`, each piece is the printed Gaussian log-density
+`−½·ln(2πσ²ₖ₊₁) − r²ₖ/(2σ²ₖ₊₁)`. `Real.log` and `/` are total functions: at a non-positive
+recursion output the piece takes its junk value and is not a log-density. -/
+noncomputable def garchLogLik (r2 : ℕ → ℝ) (om al be v0 : ℝ) (n : ℕ) : ℝ :=
+  ∑ k ∈ Finset.range n,
+    (-(1 / 2 : ℝ) * Real.log (2 * Real.pi * garchVar r2 om al be v0 (k + 1))
+      - r2 k / (2 * garchVar r2 om al be v0 (k + 1)))
+
+/-- **The exponential of the GARCH log-likelihood is the joint conditional density**: when the
+recursion output is positive at every step of the window, `exp ℓ` is the product of the
+conditional Gaussian densities `(2πσ²ₖ₊₁)^(−1/2)·exp(−r²ₖ/(2σ²ₖ₊₁))` — Hull's maximum-likelihood
+objective read as a likelihood, the law of the recursion in the product form his MLE slides
+maximize. Consistency and variance targeting stay out of scope. -/
+theorem garchLogLik_exp_eq_prod (r2 : ℕ → ℝ) (om al be v0 : ℝ) (n : ℕ)
+    (hpos : ∀ k ∈ Finset.range n, 0 < garchVar r2 om al be v0 (k + 1)) :
+    Real.exp (garchLogLik r2 om al be v0 n)
+        = ∏ k ∈ Finset.range n,
+            (2 * Real.pi * garchVar r2 om al be v0 (k + 1)) ^ (-(1 / 2 : ℝ))
+              * Real.exp (-(r2 k / (2 * garchVar r2 om al be v0 (k + 1)))) := by
+  rw [garchLogLik, Real.exp_sum]
+  refine Finset.prod_congr rfl fun k hk ↦ ?_
+  have hy : 0 < 2 * Real.pi * garchVar r2 om al be v0 (k + 1) :=
+    mul_pos (mul_pos two_pos Real.pi_pos) (hpos k hk)
+  have hpiece : Real.exp (-(1 / 2 : ℝ) * Real.log (2 * Real.pi * garchVar r2 om al be v0 (k + 1))
+        - r2 k / (2 * garchVar r2 om al be v0 (k + 1)))
+      = Real.exp (-(1 / 2 : ℝ) * Real.log (2 * Real.pi * garchVar r2 om al be v0 (k + 1)))
+        * Real.exp (-(r2 k / (2 * garchVar r2 om al be v0 (k + 1)))) := by
+    rw [Real.exp_sub, div_eq_inv_mul, Real.exp_neg, mul_comm]
+  rw [hpiece, Real.rpow_def_of_pos hy,
+    mul_comm (Real.log (2 * Real.pi * garchVar r2 om al be v0 (k + 1))) (-(1 / 2 : ℝ))]
+
+variable {ι : Type*} [Finite ι]
+
+/-! ### The EWMA covariance kernel
+
+Hull's covariance slides extend the EWMA variance recursion to a matrix: the whole covariance
+matrix `Σₜ` follows `Σₜ₊₁ = λ Σₜ + (1 − λ) Sₜ` with `Sₜ` the newest outer-product matrix, one
+`λ` for every entry — which is what keeps the matrix "internally consistent", i.e. a genuine
+covariance matrix at every step. -/
+
+/-- The EWMA covariance-matrix recursion (Hull's covariance slides): `Σₜ₊₁ = λ Σₜ + (1 − λ) Sₜ`
+from the initial matrix `Σ₀`, on the driver sequence `S` of newest outer-product matrices. One
+weight `λ` for every entry; a number-valued recursion, no stochastic reading is claimed. -/
+noncomputable def ewmaCov (S : ℕ → Matrix ι ι ℝ) (lam : ℝ) (S0 : Matrix ι ι ℝ) :
+    ℕ → Matrix ι ι ℝ
+  | 0 => S0
+  | t + 1 => lam • ewmaCov S lam S0 t + (1 - lam) • S t
+
+/-- Quadratic forms are linear in the matrix: the quadratic form of a weighted matrix sum is the
+same weighted sum of quadratic forms. -/
+private lemma quadForm_smul_add [Fintype ι] (A B : Matrix ι ι ℝ) (c d : ℝ) (v : ι → ℝ) :
+    v ⬝ᵥ ((c • A + d • B) *ᵥ v) = c * v ⬝ᵥ (A *ᵥ v) + d * v ⬝ᵥ (B *ᵥ v) := by
+  rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec, dotProduct_add,
+    dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
+
+/-- The quadratic form of an outer-product matrix is the squared portfolio return
+`(w ⬝ᵥ s)²` — the matrix entry of the scalar EWMA recursion's driver. -/
+private lemma dotProduct_outer_sq [Fintype ι] (w s : ι → ℝ) :
+    w ⬝ᵥ ((Matrix.of fun i j ↦ s i * s j) *ᵥ w) = (w ⬝ᵥ s) ^ 2 := by
+  rw [dotProduct_mulVec_eq_sum, pow_two, dotProduct, Finset.sum_mul_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+  simp only [Matrix.of_apply]
+  ring
+
+/-- One EWMA covariance step, read on the portfolio-variance functional. -/
+private lemma dotProduct_ewmaCov_succ [Fintype ι] (S : ℕ → Matrix ι ι ℝ) (lam : ℝ)
+    (S0 : Matrix ι ι ℝ) (w : ι → ℝ) (t : ℕ) :
+    w ⬝ᵥ (ewmaCov S lam S0 (t + 1) *ᵥ w)
+        = lam * w ⬝ᵥ (ewmaCov S lam S0 t *ᵥ w) + (1 - lam) * w ⬝ᵥ (S t *ᵥ w) := by
+  rw [ewmaCov, quadForm_smul_add]
+
+/-- **The EWMA covariance recursion moves the portfolio-variance functional along the scalar
+EWMA recursion** (the bridge form of Hull's covariance slides): at every portfolio `w` the
+quadratic form of the EWMA covariance matrix driven by the outer products of a return-vector
+sequence equals the scalar `ewmaVar` recursion run on the squared portfolio returns
+`(w ⬝ᵥ rₜ)²`, from the initial quadratic form `w ⬝ᵥ (Σ₀ *ᵥ w)`. -/
+theorem ewmaCov_dotProduct_eq_ewmaVar [Fintype ι] (w : ι → ℝ) (r : ℕ → ι → ℝ) (lam : ℝ)
+    (S0 : Matrix ι ι ℝ) (t : ℕ) :
+    w ⬝ᵥ (ewmaCov (fun s ↦ Matrix.of fun i j ↦ r s i * r s j) lam S0 t *ᵥ w)
+        = ewmaVar (fun s ↦ (w ⬝ᵥ (r s)) ^ 2) lam (w ⬝ᵥ (S0 *ᵥ w)) t := by
+  induction t with
+  | zero => rfl
+  | succ t ih =>
+    rw [dotProduct_ewmaCov_succ, ih, ewmaVar, dotProduct_outer_sq]
+
+/-- Positive semidefiniteness survives the single-`λ` EWMA averaging — Hull's "internally
+consistent" remark: a convex combination of PSD matrices with one weight per matrix, not one per
+entry, is PSD. Kept private: `Matrix.PosSemidef` names no finance concept. -/
+private lemma ewmaCov_posSemidef (S : ℕ → Matrix ι ι ℝ) (lam : ℝ) (hl0 : 0 ≤ lam)
+    (hl1 : lam ≤ 1) (S0 : Matrix ι ι ℝ) (hS0 : S0.PosSemidef) (hS : ∀ t, (S t).PosSemidef)
+    (t : ℕ) :
+    (ewmaCov S lam S0 t).PosSemidef := by
+  letI : Fintype ι := Fintype.ofFinite ι
+  have hstep : ∀ A B : Matrix ι ι ℝ, A.PosSemidef → B.PosSemidef →
+      (lam • A + (1 - lam) • B).PosSemidef := by
+    intro A B hA hB
+    refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
+      (Matrix.IsHermitian.add (Matrix.IsHermitian.smul hA.1 (IsSelfAdjoint.of_nonneg hl0))
+        (Matrix.IsHermitian.smul hB.1 (IsSelfAdjoint.of_nonneg (sub_nonneg.mpr hl1))))
+      fun v ↦ ?_
+    rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec, dotProduct_add,
+      dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
+    exact add_nonneg (mul_nonneg hl0 (hA.dotProduct_mulVec_nonneg v))
+      (mul_nonneg (sub_nonneg.mpr hl1) (hB.dotProduct_mulVec_nonneg v))
+  induction t with
+  | zero => exact hS0
+  | succ t ih =>
+    rw [ewmaCov]
+    exact hstep _ _ ih (hS t)
+
+/-- The entrywise-mixed EWMA covariance recursion: each entry `(i, j)` carries its own decay
+`L i j` — the practitioner shortcut of putting a different `λ` on the covariances than on the
+variances. Kept private: it exists only to carry the failure example below. -/
+private noncomputable def ewmaCovMixed (S : ℕ → Matrix ι ι ℝ) (L : Matrix ι ι ℝ)
+    (S0 : Matrix ι ι ℝ) : ℕ → Matrix ι ι ℝ
+  | 0 => S0
+  | t + 1 => Matrix.of fun i j ↦ L i j * ewmaCovMixed S L S0 t i j + (1 - L i j) * S t i j
+
+/-- The mixed-weight shortcut breaks positive semidefiniteness: from the unit-correlation
+kernel `Σ₀ = [[1, 1/2], [1/2, 1]]` with zero return vectors and weight `1/10` on the variances
+but `9/10` on the covariances, the one-step matrix takes the quadratic form at `(1, −1)` to
+`−7/10 < 0`. -/
+private lemma ewmaCovMixed_not_posSemidef :
+    ¬ ((ewmaCovMixed (fun _ ↦ (0 : Matrix (Fin 2) (Fin 2) ℝ))
+        (Matrix.of fun i j ↦ if i = j then (1 : ℝ) / 10 else 9 / 10)
+        (Matrix.of fun i j ↦ if i = j then (1 : ℝ) else 1 / 2)) 1).PosSemidef := by
+  intro h
+  have hstar : star (fun i : Fin 2 ↦ if i = 0 then (1 : ℝ) else -1)
+      = fun i : Fin 2 ↦ if i = 0 then (1 : ℝ) else -1 := by
+    funext i
+    fin_cases i <;> simp
+  have hq := h.dotProduct_mulVec_nonneg (fun i : Fin 2 ↦ if i = 0 then (1 : ℝ) else -1)
+  rw [hstar] at hq
+  simp only [ewmaCovMixed, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.of_apply,
+    Matrix.zero_apply] at hq
+  norm_num at hq
 
 end GarchEwma
 
