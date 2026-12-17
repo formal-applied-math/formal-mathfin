@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye, Raphael Coelho
+Authors: Yang Ye, Raphael Coelho, Code-yD
 -/
 module
 
@@ -54,6 +54,7 @@ For an integrable loss and `α ∈ (0, 1)`, the dual representation of ES over b
 * `finiteVaR_eq_valueAtRisk`, `finiteES_eq_expectedShortfall`: for `α ∈ (0, 1)`, the finite forms
   agree with the general definitions at the law `∑ i, q i • δ_i`.
 * `finiteVaR_eq_value_min`: for `α ∈ (0, 1]`, VaR at a finite law is attained at a loss value.
+* `finiteVaR_comp`: for `α ∈ (0, 1]`, VaR commutes with nondecreasing transformations.
 * `finiteVaR_le_of_forall_le`: a uniform cap on every outcome's loss caps VaR the same way.
 * `finiteVaR_const_mul`: positive homogeneity,
   `finiteVaR q (fun i ↦ c * L i) α = c * finiteVaR q L α` for `c ≥ 0`, inherited from
@@ -198,6 +199,25 @@ theorem finiteVaR_eq_value_min (hα0 : 0 < α) (hα1 : α ≤ 1) :
     Finset.filter_congr fun i _ ↦ ⟨fun h ↦ h.trans hjx, fun h ↦ hjmax i (by simpa using h)⟩
   exact (Finset.min'_le _ _ (Finset.mem_filter.2 ⟨Finset.mem_image_of_mem _ (Finset.mem_univ j),
     hfilt ▸ hx⟩)).trans hjx
+
+/-- For a finite law, value-at-risk commutes with every nondecreasing transformation,
+including at level `1`. No continuity of the transformation is needed. -/
+theorem finiteVaR_comp {f : ℝ → ℝ} (hf : Monotone f) (hα0 : 0 < α) (hα1 : α ≤ 1) :
+    finiteVaR q (f ∘ L) α = f (finiteVaR q L α) := by
+  have hne := nonempty_values_mass_ge (q := q) (L := L) hα1
+  have hmass := Finset.sum_mono_set_of_nonneg q.weights_nonneg
+  rw [finiteVaR_eq_value_min (L := L) hα0 hα1]
+  refine finiteVaR_eq_of_mem_of_forall_lt ?_ fun x hx ↦ ?_
+  · exact (Finset.mem_filter.mp (Finset.min'_mem _ hne)).2.trans
+      (hmass (Finset.monotone_filter_right _ fun _ _ hi ↦ hf hi))
+  · by_contra! h
+    -- Take the largest original loss among the scenarios whose transformed loss is at most x.
+    obtain ⟨j, hj, hmax⟩ :=
+      Finset.exists_max_image _ L (Finset.nonempty_of_sum_ne_zero (hα0.trans_le h).ne')
+    have hjmass : α ≤ ∑ i with L i ≤ L j, q.weights i :=
+      h.trans (hmass fun i hi ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hmax i hi⟩)
+    refine hx.not_ge ((hf (Finset.min'_le _ _ ?_)).trans (Finset.mem_filter.mp hj).2)
+    exact Finset.mem_filter.mpr ⟨Finset.mem_image_of_mem L (Finset.mem_univ j), hjmass⟩
 
 /-- **Upper bound from a uniform cap.** If every outcome's loss is at most `c`, VaR at any level
 `α ∈ (0, 1]` is at most `c` too: VaR is attained at a loss value (`finiteVaR_eq_value_min`), and
