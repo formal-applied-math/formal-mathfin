@@ -514,4 +514,71 @@ theorem existsUnique_vvWeights
   · apply Matrix.mulVec_injective_iff_isUnit.mpr hU
     rw [h', Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
 
+/-! ## The broker strangle and the vega-weighted blend -/
+
+/-- The vega-weighted strangle vol (Bossens-Rayee-Skantzos-Deelstra eq. (13), the
+first-order approximation of eq. (11)): the wing vols averaged with weights the vegas at
+the ATM volatility. -/
+noncomputable def vvVegaWeightedBlend (K_c K_p S T v_0 v_c v_p : ℝ) : ℝ :=
+  (v_c * bsVega K_c 0 S T v_0 + v_p * bsVega K_p 0 S T v_0)
+    / (bsVega K_c 0 S T v_0 + bsVega K_p 0 S T v_0)
+
+/-- On the symmetric flat slice the two wing vegas coincide (the Gaussian density is even
+in the wing argument), so the vega weighting collapses to the arithmetic mean of the wing
+vols. -/
+theorem vvVegaWeightedBlend_eq_half_sum (K_c K_p S T v_0 v_c v_p : ℝ)
+    (hS : 0 < S) (hT : 0 < T)
+    (hsum : bsd1 S K_p 0 v_0 T = -(bsd1 S K_c 0 v_0 T)) :
+    vvVegaWeightedBlend K_c K_p S T v_0 v_c v_p = (v_c + v_p) / 2 := by
+  unfold vvVegaWeightedBlend
+  have hve : bsVega K_c 0 S T v_0 = bsVega K_p 0 S T v_0 := by
+    unfold bsVega
+    rw [hsum, gaussianPDFReal_zero_one_neg]
+  have hV : 0 < bsVega K_c 0 S T v_0 := by
+    unfold bsVega
+    exact mul_pos (mul_pos hS (gaussianPDFReal_pos 0 1 _ one_ne_zero))
+      (Real.sqrt_pos.mpr hT)
+  rw [hve]
+  have hV0 : bsVega K_p 0 S T v_0 ≠ 0 := by
+    rw [← hve]
+    exact hV.ne'
+  field_simp
+  ring
+
+/-- The split of `d₁` at zero rate: the log-moneyness term plus the deterministic tilt. -/
+private lemma bsd1_split {S K T : ℝ} (hT : 0 < T) (σ : ℝ) (hσ : σ ≠ 0) :
+    bsd1 S K 0 σ T = Real.log (S / K) / (σ * Real.sqrt T) + σ * Real.sqrt T / 2 := by
+  rw [bsd1]
+  field_simp [hT.ne']
+  rw [sq_sqrt hT.le]
+  ring
+
+/-- `d₁` of an out-of-the-money call (`K > S`) tends to `−∞` as the volatility tends to
+`0⁺`. -/
+private lemma tendsto_bsd1_nhdsGT_atBot {S K T : ℝ} (hS : 0 < S) (hK : S < K) (hT : 0 < T) :
+    Tendsto (fun σ ↦ bsd1 S K 0 σ T) (𝓝[>] 0) atBot := by
+  have hlog : Real.log (S / K) < 0 :=
+    (Real.log_neg_iff (div_pos hS (hS.trans hK))).mpr ((div_lt_one (hS.trans hK)).mpr hK)
+  have hr : Real.log (S / K) / Real.sqrt T < 0 := by
+    rw [div_neg_iff]
+    exact Or.inr ⟨hlog, Real.sqrt_pos.mpr hT⟩
+  have key : Tendsto (fun σ ↦ Real.log (S / K) / Real.sqrt T * σ⁻¹
+      + σ * Real.sqrt T / 2) (𝓝[>] 0) atBot := by
+    have hmain : Tendsto (fun σ : ℝ ↦ Real.log (S / K) / Real.sqrt T * σ⁻¹)
+        (𝓝[>] 0) atBot := by
+      have hat : Tendsto (fun σ : ℝ ↦ -(Real.log (S / K) / Real.sqrt T) * σ⁻¹)
+          (𝓝[>] 0) atTop :=
+        Filter.Tendsto.const_mul_atTop (neg_pos.mpr hr) tendsto_inv_nhdsGT_zero
+      exact (tendsto_neg_atBot_iff.mpr hat).congr'
+        (Filter.Eventually.of_forall fun σ => by ring)
+    have hzero : Tendsto (fun σ : ℝ ↦ σ * Real.sqrt T / 2) (𝓝[>] 0) (𝓝 0) := by
+      have hid : Tendsto (fun σ : ℝ ↦ (σ:ℝ)) (𝓝[>] 0) (𝓝 0) :=
+        Filter.Tendsto.mono_left tendsto_id nhdsWithin_le_nhds
+      simpa [mul_div_assoc] using hid.mul (tendsto_const_nhds (x := Real.sqrt T / 2))
+    exact Filter.Tendsto.atBot_add hmain hzero
+  refine key.congr' ?_
+  filter_upwards [(self_mem_nhdsWithin (s := Set.Ioi (0:ℝ)))] with σ hσ
+  rw [bsd1_split hT σ (Set.mem_Ioi.mp hσ).ne']
+  ring
+
 end MathFin
