@@ -304,6 +304,35 @@ positive spot `S₀ − PV` has expected terminal value `(S₀ − PV) e^{rT}`, 
 forward (`escrowedTerminal_forward_eq_dividendAdjusted`). The piecewise-lognormal stock
 with jumps at dividend dates is outside the scope of this calculation.
 
+### The GARCH riders: ARCH(m), the likelihood, the EWMA covariance (2026-12-17)
+
+One `full` entry in `benchmarks/quantitative_risk_management.json`,
+`mf-garch-riders`, extending T13's module
+`MathFin/Risk/VolatilityForecasting/GarchEwma.lean` and the square-root-bias file
+`MathFin/Probability/Laws/Estimation.lean`. ARCH(m): `archVar` is the printed lag sum
+`σ²ₜ₊₁ = ω + Σᵢ αᵢ r²ₜ₋ᵢ` (no variance-feedback term, so the one-step rule is the whole
+recursion), and `archVar_valueAtRisk` carries it in the volatility slot of the Gaussian
+value-at-risk one step ahead; ARCH(1) is GARCH(1,1) with β = 0 (private). The likelihood:
+`garchLogLik` is the printed conditional Gaussian log-density
+`−½·ln(2πσ²ₖ₊₁) − r²ₖ/(2σ²ₖ₊₁)` against the recursion output, and
+`garchLogLik_exp_eq_prod` shows its exponential is the product of the conditional densities
+when the output is positive on the window. The EWMA covariance: `ewmaCov` is the
+single-λ matrix recursion `Σₜ₊₁ = λΣₜ + (1−λ)Sₜ`, and
+`ewmaCov_dotProduct_eq_ewmaVar` moves the portfolio-variance functional along the scalar
+recursion run on the squared portfolio returns. Positive semidefiniteness conservation under
+single-λ averaging (`ewmaCov_posSemidef`) and the two-asset failure of the
+entrywise-mixed-weight shortcut at quadratic form `−7/10` (`ewmaCovMixed_not_posSemidef`)
+are private: `Matrix.PosSemidef` names no finance concept. The square-root-bias constants:
+`realizedVol_sqrt_expect` and `realizedVol_sqrt_mse` give the exact mean
+`√v·(√(2/n)·Γ((n+1)/2)/Γ(n/2))` and mean squared error
+`2v·(1 − √(2/n)·Γ((n+1)/2)/Γ(n/2))` of the estimator over the χ²-shaped `gammaMeasure`.
+Not proved: maximum-likelihood estimation itself (maximizing `garchLogLik`), consistency,
+variance targeting, and the identification of the `gammaMeasure` with a Gamma sample built
+from the increments' squares (the law is taken as given). Sources: Hull ch. 23 eq. 23.4–23.9
+(the ARCH(m) form, the maximum-likelihood slides, the covariance slides; formulas verified
+against the `arch` library documentation and Bollerslev's notation as in the 2026-12-11
+section), Bagaria ch. 21 Calculation 21.5, Johnson–Kotz–Balakrishnan ch. 13 (the χ² mean).
+
 ### GARCH(1,1) and EWMA variance recursions (2026-12-11)
 
 One `full` entry in `benchmarks/quantitative_risk_management.json`,

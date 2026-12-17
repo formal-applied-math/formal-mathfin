@@ -5034,6 +5034,33 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.GarchEwma.garchForecast_valueAtRisk_tendsto
 
+/-! ### The GARCH riders: ARCH(m), the likelihood, the EWMA covariance (2026-12-17) -/
+
+/-- info: 'MathFin.GarchEwma.archVar_valueAtRisk' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.GarchEwma.archVar_valueAtRisk
+
+/-- info: 'MathFin.GarchEwma.garchLogLik_exp_eq_prod' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.GarchEwma.garchLogLik_exp_eq_prod
+
+/-- info: 'MathFin.GarchEwma.ewmaCov_dotProduct_eq_ewmaVar' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.GarchEwma.ewmaCov_dotProduct_eq_ewmaVar
+
+/-- info: 'MathFin.realizedVol_sqrt_expect' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.realizedVol_sqrt_expect
+
+/-- info: 'MathFin.realizedVol_sqrt_mse' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.realizedVol_sqrt_mse
+
 /-- info: 'MathFin.DCF.costOfCapital' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

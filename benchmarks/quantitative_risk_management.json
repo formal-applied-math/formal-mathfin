@@ -2025,6 +2025,40 @@
         "formalization_status": "full",
         "formalization_scope": "The three wrappers restate ewmaVar_valueAtRisk, garchVar_valueAtRisk, and garchForecast_valueAtRisk_tendsto. All apply Gaussian VaR to the square root of a deterministic recurrence output. For the volatility interpretation the relevant variance inputs and coefficients must give nonnegative recurrence outputs. The geometric limit requires nonnegative GARCH weights with sum below one. The module uses ewmaVar as the zero-intercept specialization of garchVar and the existing Gaussian VaR scaling result. Stochastic conditional variance, parameter estimation and the recursion law are outside the scope. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-garch-riders",
+      "name": "The GARCH riders: ARCH(m), the likelihood, the EWMA covariance",
+      "description": "The riders of the GARCH/EWMA variance-recursion family. ARCH(m): the value-at-risk one step ahead of a standard Gaussian loss scaled by the ARCH(m) volatility carries the printed lag sum in the volatility slot, VaR_α(√σ²ₜ₊₁·X) = √(ω + Σᵢαᵢ r²ₜ₋ᵢ)·Φ⁻¹(α). The conditional Gaussian log-likelihood of a return window against the GARCH recursion output, −½·ln(2πσ²ₖ₊₁) − r²ₖ/(2σ²ₖ₊₁) per step, has as its exponential the product of the conditional Gaussian densities when the recursion output is positive on the window — the maximum-likelihood objective read as a likelihood. The EWMA covariance-matrix recursion Σₜ₊₁ = λΣₜ + (1−λ)Sₜ with one weight λ for every entry moves the portfolio-variance functional along the scalar EWMA recursion run on the squared portfolio returns; with single-λ averaging it stays a genuine covariance matrix (positive semidefinite), while the entrywise-mixed-weight shortcut breaks positive semidefiniteness. The square-root estimator of a variance target v from a sum of squares of n mean-zero Gaussians of variance v has mean √v·(√(2/n)·Γ((n+1)/2)/Γ(n/2)) and mean squared error 2v·(1 − √(2/n)·Γ((n+1)/2)/Γ(n/2)), both read off the Gamma integral.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Risk.VolatilityForecasting.GarchEwma\nimport MathFin.Probability.Laws.Estimation\n\nopen MeasureTheory ProbabilityTheory Set Filter Real Matrix\nopen MathFin\n\ntheorem arch_var_recursion_value_at_risk {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {X : Ω → ℝ} (hX : HasGaussianLaw X P) (hμ : P[X] = 0)\n    (hVar : Var[X; P] = 1) (α : ℝ) (hα : α ∈ Ioo 0 1) (r2 : ℕ → ℝ) (om : ℝ)\n    (m : ℕ) (al : ℕ → ℝ) (v0 : ℝ) (t : ℕ) :\n    valueAtRisk (fun ω ↦ √(GarchEwma.archVar r2 om m al v0 (t + 1)) * X ω) P α\n        = √(om + ∑ i ∈ Finset.range m, al i * r2 (t - i)) * PhiInv α :=\n  GarchEwma.archVar_valueAtRisk hX hμ hVar hα r2 om m al v0 t\n\ntheorem garch_log_likelihood_is_product (r2 : ℕ → ℝ) (om al be v0 : ℝ) (n : ℕ)\n    (hpos : ∀ k ∈ Finset.range n, 0 < GarchEwma.garchVar r2 om al be v0 (k + 1)) :\n    Real.exp (GarchEwma.garchLogLik r2 om al be v0 n)\n        = ∏ k ∈ Finset.range n,\n            (2 * Real.pi * GarchEwma.garchVar r2 om al be v0 (k + 1)) ^ (-(1 / 2 : ℝ))\n              * Real.exp (-(r2 k / (2 * GarchEwma.garchVar r2 om al be v0 (k + 1)))) :=\n  GarchEwma.garchLogLik_exp_eq_prod r2 om al be v0 n hpos\n\ntheorem ewma_cov_portfolio_var {ι : Type*} [Fintype ι] (w : ι → ℝ) (r : ℕ → ι → ℝ)\n    (lam : ℝ) (S0 : Matrix ι ι ℝ) (t : ℕ) :\n    w ⬝ᵥ (GarchEwma.ewmaCov (fun s ↦ Matrix.of fun i j ↦ r s i * r s j) lam S0 t *ᵥ w)\n        = GarchEwma.ewmaVar (fun s ↦ (w ⬝ᵥ (r s)) ^ 2) lam (w ⬝ᵥ (S0 *ᵥ w)) t :=\n  GarchEwma.ewmaCov_dotProduct_eq_ewmaVar w r lam S0 t\n\ntheorem sqrt_bias_constant_and_mse (n : ℕ) (hn : 0 < n) (v : ℝ) (hv : 0 < v) :\n    (∫ x, √(x / (n : ℝ)) ∂(gammaMeasure ((n : ℝ) / 2) (1 / (2 * v))))\n        = √v * (√(2 / (n : ℝ)) * (Gamma ((n + 1) / 2) / Gamma ((n : ℝ) / 2)))\n      ∧ (∫ x, (√(x / (n : ℝ)) - √v) ^ 2 ∂(gammaMeasure ((n : ℝ) / 2) (1 / (2 * v))))\n        = 2 * v * (1 - √(2 / (n : ℝ)) * (Gamma ((n + 1) / 2) / Gamma ((n : ℝ) / 2))) :=\n  ⟨realizedVol_sqrt_expect hn hv, realizedVol_sqrt_mse hn hv⟩\n"
+      },
+      "metadata": {
+        "chapter": 4,
+        "reference": "Hull (2021) ch. 23, eq. 23.4–23.9 (ARCH(m), the maximum-likelihood slides, the EWMA covariance slides); Bagaria (2026) ch. 21, Calculation 21.5",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 23, eq. 23.4–23.9"
+          },
+          {
+            "key": "McNeilFreyEmbrechts",
+            "locator": "Section 4.2"
+          },
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 21, Calculation 21.5"
+          },
+          {
+            "key": "JohnsonKotzBalakrishnan1994",
+            "locator": "ch. 13 (the chi-square mean E[χ²_ν] = ν)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The four wrappers restate archVar_valueAtRisk, garchLogLik_exp_eq_prod, ewmaCov_dotProduct_eq_ewmaVar, realizedVol_sqrt_expect, and realizedVol_sqrt_mse. All apply the Gaussian value-at-risk scaling to a deterministic recursion output or integrate against a gammaMeasure with matched shape and rate; that gammaMeasure stands in for the chi-square-shaped law of a sum of squares, and its identification with a Gamma sample built from the increments' squares is not derived. The positive-semidefiniteness conservation of the single-λ EWMA covariance recursion and the two-asset failure of the entrywise-mixed-weight shortcut are proved inside the module as private lemmas, so no wrapper restates them. Consistency of the maximum-likelihood estimator and variance targeting are outside the scope. Axioms-clean."
+      }
     }
   ]
 }
