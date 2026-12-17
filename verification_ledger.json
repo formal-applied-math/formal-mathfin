@@ -3449,10 +3449,10 @@
     },
     "mf-drift-estimator-differenced-law": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.2,
-      "input_hash": "54bc695680dc317a63a7678880d44c4d27673b4b14e89be0403a4c1d89811993",
-      "verified_at_commit": "faff891c"
+      "date": "2026-12-17",
+      "elapsed_s": 2.5,
+      "input_hash": "deb813b180502b3588def39789ccf279ade9e3bd246b2f553dade213b63f0474",
+      "verified_at_commit": "3126280"
     },
     "mf-dupire-local-vol": {
       "benchmark_file": "black_scholes.json",
@@ -3652,10 +3652,10 @@
     },
     "mf-frac-diff-binomial-series": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.1,
-      "input_hash": "98c1b9d9c23d42017bb2ded4906145f2223caa8587fc21e121b5383060d10694",
-      "verified_at_commit": "faff891c"
+      "date": "2026-12-17",
+      "elapsed_s": 1.7,
+      "input_hash": "05a26943d934c0d6ca88832c84a032216bc14a7b7ca0645ad1606d2fbb05e970",
+      "verified_at_commit": "3126280"
     },
     "mf-ftap-discrete-complete": {
       "benchmark_file": "no_arbitrage.json",
@@ -3750,10 +3750,17 @@
     },
     "mf-garch-ewma-recursion": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-16",
-      "elapsed_s": 2.0,
-      "input_hash": "0910ff9a2ab1cd56e3abfac95b65be13f6eefa7f29489b7a9857bab90f9b1180",
-      "verified_at_commit": "dd753b0"
+      "date": "2026-12-17",
+      "elapsed_s": 1.7,
+      "input_hash": "61b00d58ad13d21f915a21608b52f0985a9150297fe83ca73a75b403f9110648",
+      "verified_at_commit": "3126280"
+    },
+    "mf-garch-riders": {
+      "benchmark_file": "quantitative_risk_management.json",
+      "date": "2026-12-17",
+      "elapsed_s": 1.8,
+      "input_hash": "0b3748b978208a1c1dde95d1546dd1c03d683247738317e0bc04fd173537da70",
+      "verified_at_commit": "3126280"
     },
     "mf-garman-kohlhagen": {
       "benchmark_file": "black_scholes.json",
@@ -3855,10 +3862,10 @@
     },
     "mf-gaussian-mean-abs-deviation": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.1,
-      "input_hash": "d3f19df0e3c0a0505347ae801fafce9b7c0394473fb931dff1b6da21bb4a0ffa",
-      "verified_at_commit": "faff891c"
+      "date": "2026-12-17",
+      "elapsed_s": 1.7,
+      "input_hash": "83be24135904a1784dd2b72b8b3c2f00c03a9d59c6ba0c21d8f93d51543e1f81",
+      "verified_at_commit": "3126280"
     },
     "mf-gaussian-pair-any-moments": {
       "benchmark_file": "stochastic_foundations.json",
