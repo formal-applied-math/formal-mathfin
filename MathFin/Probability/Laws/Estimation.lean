@@ -86,8 +86,8 @@ pre-Brownian motion with drift, on an equally spaced grid, reduces to this endpo
   integrated volatility with noisy high-frequency data*][ZhangMyklandAitSahalia2005].
 * [A. Wald, *Sequential Analysis*][Wald1947].
 * [N. L. Johnson, S. Kotz and N. Balakrishnan, *Continuous Univariate Distributions,
-  Vol.~1*][JohnsonKotzBalakrishnan1994], ch. 13 (the `χ²` mean `E[χ²_ν] = ν` and the
-  truncated moments used through the Gamma integral).
+  Vol.~1*][JohnsonKotzBalakrishnan1994], ch. 18 (the `χ²` mean `E[χ²_ν] = ν`; ch. 13 for the
+  truncated normal moments).
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 21
   (Calculation 21.5: `E[σ̂] = σ·√(2/n)·Γ((n+1)/2)/Γ(n/2)`).
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 23 (the realised-volatility
@@ -588,9 +588,9 @@ theorem integral_gammaMeasure_rpow {a q r : ℝ} (ha : 0 < a) (hq : -a < q) (hr 
       (r ^ a / Gamma a) * x ^ (a - 1) * exp (-(r * x)) * x ^ q
       = (r ^ a / Gamma a) * x ^ (a + q - 1) * exp (-(r * x)) := by
     intro x hx
+    have hsum : ((a : ℝ) - 1) + q = a + q - 1 := by linarith
     have hprod : x ^ (a - 1) * x ^ q = x ^ (a + q - 1) := by
-      rw [← Real.rpow_add hx]
-      ring
+      rw [← Real.rpow_add hx, hsum]
     calc (r ^ a / Gamma a) * x ^ (a - 1) * exp (-(r * x)) * x ^ q
         = (r ^ a / Gamma a) * (x ^ (a - 1) * (exp (-(r * x)) * x ^ q)) := by ring
       _ = (r ^ a / Gamma a) * (x ^ (a - 1) * (x ^ q * exp (-(r * x)))) :=
@@ -644,7 +644,8 @@ theorem integral_gammaMeasure_rpow {a q r : ℝ} (ha : 0 < a) (hq : -a < q) (hr 
   have hRx : r ^ (-(a + q - 1 + 1) / 1) * (1 / 1) * Gamma ((a + q - 1 + 1) / 1)
       = r ^ (-(a + q)) * Gamma (a + q) := by
     simp only [div_one, mul_one]
-    ring
+    have he1 : ((a : ℝ) + q - 1 + 1) = a + q := by linarith
+    rw [he1]
   have hL : ∫ x in Set.Ioi (0 : ℝ), x ^ (a + q - 1) * exp (-(r * x)) ∂volume
       = ∫ x in Set.Ioi (0 : ℝ), x ^ (a + q - 1) * exp (-r * x ^ (1 : ℝ)) ∂volume := by
     have hpt : ∀ x : ℝ, x ^ (a + q - 1) * exp (-(r * x))
@@ -660,7 +661,7 @@ theorem integral_gammaMeasure_rpow {a q r : ℝ} (ha : 0 < a) (hq : -a < q) (hr 
   field_simp
   ring_nf
   rw [← Real.rpow_add hr]
-  ring
+  ring_nf
 
 theorem realizedVol_sqrt_expect {n : ℕ} (hn : 0 < n) {v : ℝ} (hv : 0 < v) :
     ∫ x, √(x / (n : ℝ)) ∂(gammaMeasure ((n : ℝ) / 2) (1 / (2 * v)))

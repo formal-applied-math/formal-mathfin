@@ -23,10 +23,11 @@ defines the output `σ²ₜ`.
 * `garchVar`: the GARCH(1,1) recursion `σ²ₜ = ω + α r²ₜ₋₁ + β σ²ₜ₋₁`.
 * `garchForecast`: the multi-step forecast recursion `fₙ₊₁ = ω + (α + β) fₙ`,
   after replacing the future squared return with the forecast itself.
-* `archVar`: the ARCH(m) recursion `σ²ₜ₊₁ = ω + Σᵢαᵢ r²ₜ₋ᵢ` (Hull's equation 23.5) — no
-  variance-feedback term, so the printed lag sum is the whole recursion.
-* `garchLogLik`: the conditional Gaussian log-likelihood of a return window against the GARCH
-  recursion output, `−½·ln(2πσ²ₖ₊₁) − r²ₖ/(2σ²ₖ₊₁)` per step.
+* `archVar`: the ARCH(m) recursion `σ²ₜ₊₁ = ω + Σᵢαᵢ r²ₜ₋ᵢ` (the free-intercept form of
+  Hull's equation 23.5, `ω = γV_L` in his notation) — no variance-feedback term, so the lag
+  sum is the whole recursion; `archVar_one_eq_garchVar`: ARCH(1) is GARCH(1,1) at `β = 0`.
+* `garchLogLik`: the conditional Gaussian log-likelihood of the return window `r²₁, …, r²ₙ`
+  against the GARCH recursion's one-step forecasts, `−½·ln(2πσ²ₖ₊₁) − r²ₖ₊₁/(2σ²ₖ₊₁)` per step.
 * `ewmaCov`: the EWMA covariance-matrix recursion `Σₜ₊₁ = λ Σₜ + (1 − λ) Sₜ` (Hull's covariance
   slides), one weight `λ` for every entry.
 
@@ -46,7 +47,8 @@ defines the output `σ²ₜ`.
   in the volatility slot.
 * `garchLogLik_exp_eq_prod`: the exponential of the GARCH log-likelihood is the product of the
   conditional Gaussian densities `(2πσ²ₖ₊₁)^(−1/2)·exp(−r²ₖ/(2σ²ₖ₊₁))` when the recursion
-  output is positive on the window — the maximum-likelihood objective read as a likelihood.
+  output is positive on the window — the maximum-likelihood objective read as a likelihood
+  (each day's return conditioned on the returns through the day before).
 * `ewmaCov_dotProduct_eq_ewmaVar`: the portfolio-variance functional of the EWMA covariance
   recursion driven by outer products equals the scalar EWMA recursion run on the squared
   portfolio returns — the matrix recursion moves the quadratic form along the scalar one. With
@@ -76,7 +78,7 @@ statement.
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 21 (the
   square-root-bias constants the corpus entry `mf-garch-riders` cites this file alongside)
 * [N. L. Johnson, S. Kotz and N. Balakrishnan, *Continuous Univariate Distributions,
-  Vol.~1*][JohnsonKotzBalakrishnan1994], ch. 13 (same entry)
+  Vol.~1*][JohnsonKotzBalakrishnan1994], ch. 18 (the χ² mean; same entry)
 
 The slide text of Hull's chapter carries the equation numbers and the facts that the weights
 sum to one (`γ + α + β = 1` with `ω = γV_L`) and that the EWMA weights decline exponentially,
@@ -257,17 +259,21 @@ theorem garchForecast_valueAtRisk_tendsto (hX : HasGaussianLaw X P) (hμ : P[X] 
 
 /-! ## The riders: ARCH(m), the likelihood, the EWMA covariance kernel -/
 
-/-- The ARCH(m) variance recursion, Hull's equation 23.5: `σ²ₜ₊₁ = ω + Σᵢ₌₀^(m−1) αᵢ r²ₜ₋ᵢ` from
-the initial variance `v0`, on the squared-return sequence `r2`, with lag weights `al`. ARCH has
-no variance-feedback term, so this one-step rule is already the whole recursion: `σ²ₜ` for
-`t ≥ 1` is the printed lag sum. At `t < i` the truncated index `r2 (t - i)` reads the initial
-segment — the junk reading of the unbounded backward window. -/
+/-- The ARCH(m) variance recursion, the free-intercept generalization of Hull's equation 23.5
+(`ω = γV_L` in his notation, where the printed form carries the long-run term and the weights
+sum to one): `σ²ₜ₊₁ = ω + Σᵢ₌₀^(m−1) αᵢ r²ₜ₋ᵢ` from the initial variance `v0`, on the
+squared-return sequence `r2`, with lag weights `al`. ARCH has no variance-feedback term, so
+this one-step rule is already the whole recursion: `σ²ₜ` for `t ≥ 1` is the lag sum. At
+`t < i` the truncated index `r2 (t - i)` reads the initial segment — the junk reading
+of the unbounded backward window. -/
 noncomputable def archVar (r2 : ℕ → ℝ) (om : ℝ) (m : ℕ) (al : ℕ → ℝ) (v0 : ℝ) : ℕ → ℝ
   | 0 => v0
   | t + 1 => om + ∑ i ∈ Finset.range m, al i * r2 (t - i)
 
-/-- ARCH(1) is the GARCH(1,1) recursion with the persistence `β` set to zero. -/
-private lemma archVar_one_eq_garchVar (r2 : ℕ → ℝ) (om al v0 : ℝ) (t : ℕ) :
+/-- **ARCH(1) is GARCH(1,1) with the persistence `β` set to zero**: the ARCH(1) recursion
+`archVar r2 om 1 (fun _ ↦ al) v0` and the GARCH(1,1) recursion `garchVar r2 om al 0 v0`
+produce the same variance sequence. -/
+lemma archVar_one_eq_garchVar (r2 : ℕ → ℝ) (om al v0 : ℝ) (t : ℕ) :
     archVar r2 om 1 (fun _ ↦ al) v0 t = garchVar r2 om al 0 v0 t := by
   induction t with
   | zero => rfl
@@ -275,10 +281,11 @@ private lemma archVar_one_eq_garchVar (r2 : ℕ → ℝ) (om al v0 : ℝ) (t : �
     simp only [archVar, garchVar]
     simp
 
-/-- **The ARCH(m) value-at-risk**, Hull's equation 23.5 read through the Gaussian value-at-risk
-closed form: for a standard Gaussian loss `X` (mean zero, variance one), the value-at-risk one
-step ahead, of the loss scaled by the ARCH(m) volatility `√σ²ₜ₊₁`, carries the printed lag
-sum in the volatility slot, `VaR_α(√σ²ₜ₊₁ · X) = √(ω + Σᵢ₌₀^(m−1) αᵢ r²ₜ₋ᵢ) Φ⁻¹(α)`. As with
+/-- **The ARCH(m) value-at-risk**, the free-intercept form of Hull's equation 23.5
+(`ω = γV_L` in his notation) read through the Gaussian value-at-risk closed form: for a
+standard Gaussian loss `X` (mean zero, variance one), the value-at-risk one step ahead, of the
+loss scaled by the ARCH(m) volatility `√σ²ₜ₊₁`, carries the lag sum in the volatility slot,
+`VaR_α(√σ²ₜ₊₁ · X) = √(ω + Σᵢ₌₀^(m−1) αᵢ r²ₜ₋ᵢ) Φ⁻¹(α)`. As with
 the EWMA and GARCH(1,1) headlines the identity is algebraic: for weights or return-squares that
 drive the lag sum negative the quantity under the square root need not be a variance. -/
 theorem archVar_valueAtRisk (hX : HasGaussianLaw X P) (hμ : P[X] = 0) (hVar : Var[X; P] = 1)
@@ -287,35 +294,38 @@ theorem archVar_valueAtRisk (hX : HasGaussianLaw X P) (hμ : P[X] = 0) (hVar : V
         = √(om + ∑ i ∈ Finset.range m, al i * r2 (t - i)) * PhiInv α := by
   rw [valueAtRisk_gaussian_scale hX hμ hVar hα, archVar]
 
-/-- The GARCH(1,1) conditional Gaussian log-likelihood over the window `Finset.range n`, Hull's
-maximum-likelihood objective: with the recursion output `σ²ₖ₊₁` as the conditional variance of
-the return `r₂ₖ`, each piece is the printed Gaussian log-density
-`−½·ln(2πσ²ₖ₊₁) − r²ₖ/(2σ²ₖ₊₁)`. `Real.log` and `/` are total functions: at a non-positive
+/-- The GARCH(1,1) conditional Gaussian log-likelihood over the return window
+`r²₁, …, r²ₙ`, Hull's maximum-likelihood objective: each piece pairs the day-`k+1` squared
+return `r²ₖ₊₁` with the one-step forecast `σ²ₖ₊₁ = ω + α r²ₖ + βσ²ₖ` (built from the returns
+through day `k`, so no density piece depends on its own observation — the convention of Hull's
+maximum-likelihood slides), and is the printed Gaussian log-density
+`−½·ln(2πσ²ₖ₊₁) − r²ₖ₊₁/(2σ²ₖ₊₁)`. `Real.log` and `/` are total functions: at a non-positive
 recursion output the piece takes its junk value and is not a log-density. -/
 noncomputable def garchLogLik (r2 : ℕ → ℝ) (om al be v0 : ℝ) (n : ℕ) : ℝ :=
   ∑ k ∈ Finset.range n,
     (-(1 / 2 : ℝ) * Real.log (2 * Real.pi * garchVar r2 om al be v0 (k + 1))
-      - r2 k / (2 * garchVar r2 om al be v0 (k + 1)))
+      - r2 (k + 1) / (2 * garchVar r2 om al be v0 (k + 1)))
 
-/-- **The exponential of the GARCH log-likelihood is the joint conditional density**: when the
-recursion output is positive at every step of the window, `exp ℓ` is the product of the
-conditional Gaussian densities `(2πσ²ₖ₊₁)^(−1/2)·exp(−r²ₖ/(2σ²ₖ₊₁))` — Hull's maximum-likelihood
-objective read as a likelihood, the law of the recursion in the product form his MLE slides
-maximize. Consistency and variance targeting stay out of scope. -/
+/-- **The exponential of the GARCH log-likelihood is the joint conditional density of the
+return window**: when the recursion output is positive at every step of the window, `exp ℓ` is
+the product of the conditional Gaussian densities
+`(2πσ²ₖ₊₁)^(−1/2)·exp(−r²ₖ₊₁/(2σ²ₖ₊₁))` of the day-`k+1` returns given the returns through
+day `k` — Hull's maximum-likelihood objective read as a likelihood, the product form his MLE
+slides maximize. Consistency and variance targeting stay out of scope. -/
 theorem garchLogLik_exp_eq_prod (r2 : ℕ → ℝ) (om al be v0 : ℝ) (n : ℕ)
     (hpos : ∀ k ∈ Finset.range n, 0 < garchVar r2 om al be v0 (k + 1)) :
     Real.exp (garchLogLik r2 om al be v0 n)
         = ∏ k ∈ Finset.range n,
             (2 * Real.pi * garchVar r2 om al be v0 (k + 1)) ^ (-(1 / 2 : ℝ))
-              * Real.exp (-(r2 k / (2 * garchVar r2 om al be v0 (k + 1)))) := by
+              * Real.exp (-(r2 (k + 1) / (2 * garchVar r2 om al be v0 (k + 1)))) := by
   rw [garchLogLik, Real.exp_sum]
   refine Finset.prod_congr rfl fun k hk ↦ ?_
   have hy : 0 < 2 * Real.pi * garchVar r2 om al be v0 (k + 1) :=
     mul_pos (mul_pos two_pos Real.pi_pos) (hpos k hk)
   have hpiece : Real.exp (-(1 / 2 : ℝ) * Real.log (2 * Real.pi * garchVar r2 om al be v0 (k + 1))
-        - r2 k / (2 * garchVar r2 om al be v0 (k + 1)))
+        - r2 (k + 1) / (2 * garchVar r2 om al be v0 (k + 1)))
       = Real.exp (-(1 / 2 : ℝ) * Real.log (2 * Real.pi * garchVar r2 om al be v0 (k + 1)))
-        * Real.exp (-(r2 k / (2 * garchVar r2 om al be v0 (k + 1)))) := by
+        * Real.exp (-(r2 (k + 1) / (2 * garchVar r2 om al be v0 (k + 1)))) := by
     rw [Real.exp_sub, div_eq_inv_mul, Real.exp_neg, mul_comm]
   rw [hpiece, Real.rpow_def_of_pos hy,
     mul_comm (Real.log (2 * Real.pi * garchVar r2 om al be v0 (k + 1))) (-(1 / 2 : ℝ))]
@@ -355,8 +365,7 @@ theorem ewmaCov_dotProduct_eq_ewmaVar {ι : Type*} [Fintype ι] (w : ι → ℝ)
   induction t with
   | zero => rfl
   | succ t ih =>
-    rw [ewmaCov, Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec, dotProduct_add,
-      dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul, ih, ewmaVar]
+    rw [dotProduct_ewmaCov_succ, ih, ewmaVar]
     have hq : w ⬝ᵥ ((Matrix.of fun i j ↦ r t i * r t j) *ᵥ w) = (w ⬝ᵥ (r t)) ^ 2 := by
       rw [dotProduct_mulVec_eq_sum, pow_two, dotProduct, Finset.sum_mul_sum]
       refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
@@ -367,23 +376,14 @@ theorem ewmaCov_dotProduct_eq_ewmaVar {ι : Type*} [Fintype ι] (w : ι → ℝ)
 /-- Positive semidefiniteness survives the single-`λ` EWMA averaging — Hull's "internally
 consistent" remark: a convex combination of PSD matrices with one weight per matrix, not one per
 entry, is PSD. Kept private: `Matrix.PosSemidef` names no finance concept. -/
-private lemma ewmaCov_posSemidef {ι : Type*} [Finite ι] (S : ℕ → Matrix ι ι ℝ)
+private lemma ewmaCov_posSemidef {ι : Type*} (S : ℕ → Matrix ι ι ℝ)
     (lam : ℝ) (hl0 : 0 ≤ lam)
     (hl1 : lam ≤ 1) (S0 : Matrix ι ι ℝ) (hS0 : S0.PosSemidef) (hS : ∀ t, (S t).PosSemidef)
     (t : ℕ) :
     (ewmaCov S lam S0 t).PosSemidef := by
-  let : Fintype ι := Fintype.ofFinite ι
   have hstep : ∀ A B : Matrix ι ι ℝ, A.PosSemidef → B.PosSemidef →
-      (lam • A + (1 - lam) • B).PosSemidef := by
-    intro A B hA hB
-    refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
-      (Matrix.IsHermitian.add (Matrix.IsHermitian.smul hA.1 (IsSelfAdjoint.of_nonneg hl0))
-        (Matrix.IsHermitian.smul hB.1 (IsSelfAdjoint.of_nonneg (sub_nonneg.mpr hl1))))
-      fun v ↦ ?_
-    rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec, dotProduct_add,
-      dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
-    exact add_nonneg (mul_nonneg hl0 (hA.dotProduct_mulVec_nonneg v))
-      (mul_nonneg (sub_nonneg.mpr hl1) (hB.dotProduct_mulVec_nonneg v))
+      (lam • A + (1 - lam) • B).PosSemidef := fun A B hA hB ↦
+    (hA.smul hl0).add (hB.smul (sub_nonneg.mpr hl1))
   induction t with
   | zero => exact hS0
   | succ t ih =>

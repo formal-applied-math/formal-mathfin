@@ -307,14 +307,16 @@ with jumps at dividend dates is outside the scope of this calculation.
 ### The GARCH riders: ARCH(m), the likelihood, the EWMA covariance (2026-12-17)
 
 One `full` entry in `benchmarks/quantitative_risk_management.json`,
-`mf-garch-riders`, extending T13's module
+`mf-garch-riders`, extending the GARCH(1,1) and EWMA variance-recursion module
 `MathFin/Risk/VolatilityForecasting/GarchEwma.lean` and the square-root-bias file
-`MathFin/Probability/Laws/Estimation.lean`. ARCH(m): `archVar` is the printed lag sum
-`σ²ₜ₊₁ = ω + Σᵢ αᵢ r²ₜ₋ᵢ` (no variance-feedback term, so the one-step rule is the whole
-recursion), and `archVar_valueAtRisk` carries it in the volatility slot of the Gaussian
-value-at-risk one step ahead; ARCH(1) is GARCH(1,1) with β = 0 (private). The likelihood:
+`MathFin/Probability/Laws/Estimation.lean`. ARCH(m): `archVar` is the lag sum
+`σ²ₜ₊₁ = ω + Σᵢ αᵢ r²ₜ₋ᵢ` (the free-intercept form of Hull's eq. 23.5, `ω = γV_L` in his
+notation; no variance-feedback term, so the one-step rule is the whole recursion), and
+`archVar_valueAtRisk` carries it in the volatility slot of the Gaussian value-at-risk one
+step ahead; ARCH(1) is GARCH(1,1) with β = 0 (`archVar_one_eq_garchVar`). The likelihood:
 `garchLogLik` is the printed conditional Gaussian log-density
-`−½·ln(2πσ²ₖ₊₁) − r²ₖ/(2σ²ₖ₊₁)` against the recursion output, and
+`−½·ln(2πσ²ₖ₊₁) − r²ₖ₊₁/(2σ²ₖ₊₁)` of the return window against the recursion's one-step
+forecasts (each day's return conditioned on the returns through the day before), and
 `garchLogLik_exp_eq_prod` shows its exponential is the product of the conditional densities
 when the output is positive on the window. The EWMA covariance: `ewmaCov` is the
 single-λ matrix recursion `Σₜ₊₁ = λΣₜ + (1−λ)Sₜ`, and
@@ -331,7 +333,7 @@ variance targeting, and the identification of the `gammaMeasure` with a Gamma sa
 from the increments' squares (the law is taken as given). Sources: Hull ch. 23 eq. 23.4–23.9
 (the ARCH(m) form, the maximum-likelihood slides, the covariance slides; formulas verified
 against the `arch` library documentation and Bollerslev's notation as in the 2026-12-11
-section), Bagaria ch. 21 Calculation 21.5, Johnson–Kotz–Balakrishnan ch. 13 (the χ² mean).
+section), Bagaria ch. 21 Calculation 21.5, Johnson–Kotz–Balakrishnan ch. 18 (the χ² mean).
 
 ### GARCH(1,1) and EWMA variance recursions (2026-12-11)
 
