@@ -152,64 +152,28 @@ from its tag; [`docs/README.md`](docs/README.md) indexes the rest of the documen
 
 ## Contributors
 
-Raphael Coelho maintains the library. The contributor list records work on the project.
-Lean module headers and commit history identify formalization authors, and the
-[bibliography](docs/references.bib) credits the mathematical sources.
+<p>
+  <a href="https://github.com/raphaelrrcoelho"><img src="https://github.com/raphaelrrcoelho.png?size=88" width="44" height="44" alt="Raphael Coelho (maintainer)" title="Raphael Coelho (maintainer)"></a>
+  <a href="https://github.com/Code-yD"><img src="https://github.com/Code-yD.png?size=88" width="44" height="44" alt="Code-yD" title="Code-yD"></a>
+  <a href="https://github.com/andreasloe"><img src="https://github.com/andreasloe.png?size=88" width="44" height="44" alt="Andreas Löffler" title="Andreas Löffler"></a>
+  <a href="https://github.com/IvyXRobotics"><img src="https://github.com/IvyXRobotics.png?size=88" width="44" height="44" alt="Huishu Xue" title="Huishu Xue"></a>
+  <a href="https://github.com/GgMacroFinance-dotcom"><img src="https://github.com/GgMacroFinance-dotcom.png?size=88" width="44" height="44" alt="Granville Gu" title="Granville Gu"></a>
+  <a href="https://github.com/BboyGT"><img src="https://github.com/BboyGT.png?size=88" width="44" height="44" alt="Godstime Aburu" title="Godstime Aburu"></a>
+  <a href="https://github.com/abenenson"><img src="https://github.com/abenenson.png?size=88" width="44" height="44" alt="Adam Benenson" title="Adam Benenson"></a>
+  <a href="https://github.com/oxarbitrage"><img src="https://github.com/oxarbitrage.png?size=88" width="44" height="44" alt="Alfredo Garcia" title="Alfredo Garcia"></a>
+  <a href="https://github.com/ProfitChef"><img src="https://github.com/ProfitChef.png?size=88" width="44" height="44" alt="Pavel Gusev" title="Pavel Gusev"></a>
+  <a href="https://github.com/robertmartin8"><img src="https://github.com/robertmartin8.png?size=88" width="44" height="44" alt="Robert Martin" title="Robert Martin"></a>
+  <a href="https://github.com/anoopmenon9"><img src="https://github.com/anoopmenon9.png?size=88" width="44" height="44" alt="Anoop R. Menon" title="Anoop R. Menon"></a>
+  <a href="https://github.com/kernelpanic888"><img src="https://github.com/kernelpanic888.png?size=88" width="44" height="44" alt="Aleksey Salkutsan" title="Aleksey Salkutsan"></a>
+  <a href="https://github.com/mertunsall"><img src="https://github.com/mertunsall.png?size=88" width="44" height="44" alt="Mert Unsal" title="Mert Unsal"></a>
+  <a href="https://github.com/WorldianAI"><img src="https://github.com/WorldianAI.png?size=88" width="44" height="44" alt="WorldianAI" title="WorldianAI"></a>
+  <a href="https://github.com/leafyoung"><img src="https://github.com/leafyoung.png?size=88" width="44" height="44" alt="Yang Ye" title="Yang Ye"></a>
+  <a href="https://github.com/akiezun"><img src="https://github.com/akiezun.png?size=88" width="44" height="44" alt="Adam Kiezun" title="Adam Kiezun"></a>
+  <a href="https://github.com/axknxla"><img src="https://github.com/axknxla.png?size=88" width="44" height="44" alt="axknxla" title="axknxla"></a>
+</p>
 
-- [Code-yD](https://github.com/Code-yD) proved that finite-law VaR commutes with nondecreasing
-  transformations, including at level one.
-- [Andreas Löffler](https://github.com/andreasloe): stochastic discounted cash flow,
-  including risk-neutral valuation and transversality.
-- [Huishu Xue](https://github.com/IvyXRobotics): general European Monte Carlo pricing,
-  measurable terminal claims, CDS grid bounds and convergence, population Longstaff–Schwartz
-  convergence, Merton calibration and equity dynamics, the compensated Bates characteristic
-  function, and the Ho–Lee affine bond pricing formula at arbitrary observation dates.
-- [Granville Gu](https://github.com/GgMacroFinance-dotcom): the Heston characteristic function and its stochastic integration foundations.
-- [Godstime Aburu](https://github.com/BboyGT): the issue-label taxonomy.
-- [Adam Benenson](https://github.com/abenenson): the CRR cash-or-nothing call price limit and the European call error bound.
-- [Alfredo Garcia](https://github.com/oxarbitrage): Glosten–Milgrom adverse selection, a drift term
-  in the Itô-process price, the CIR bond loadings, and the Lean proof of Monteiro and Tourky's
-  theorem that the one-period Kyle equilibrium is unique.
-- [Pavel Gusev](https://github.com/ProfitChef): implied volatility at large strikes and Piterbarg's
-  conjecture in the form of Gulisashvili's formula (55) (Gulisashvili's Theorem 4.2, the criterion
-  by sharp rises of the scale and a counterexample), and the market of a value revealed at a random time
-  ([preprint](https://doi.org/10.5281/zenodo.24967704)).
-- [Robert Martin](https://github.com/robertmartin8): American put boundary geometry and
-  hypertranscendence, joint price regularity, and the SVI polynomial-sign certificate, ported from his
-  [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity) and
-  [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI).
-- [Anoop R. Menon](https://github.com/anoopmenon9): Doob's Lᵖ maximal inequality for
-  right-continuous submartingales, ported from his
-  [MindFormal](https://github.com/anoopmenon9/mindformal).
-- [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
-  performance metrics.
-- [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
-- [WorldianAI](https://github.com/WorldianAI): the time-zero Ho–Lee bond price, the security policy and the
-  pin-bump policy.
-- [Yang Ye](https://github.com/leafyoung), much of whose work mirrors QuantLib's pricing engines
-  in Lean and proves the limits and special cases the code handles by hand: the integrated
-  Itô–drift identity, Hull–White calibration, a Monte Carlo pricer, Cox credit, CMS rates and
-  curve bootstrapping; the bivariate normal CDF, the Schwartz futures price, CVA, inflation, the
-  LHP tranche loss, calendar arbitrage, joint elicitability, CreditMetrics, SA-CCR, two-asset
-  options and DeFi lending and AMM mechanics; trinomial and willow lattices, arbitrage-free
-  interpolation of call quotes, natural cubic splines, FX smile quotes, SABR chain-rule Greeks,
-  the continuous lookback and the shout floor, Marchenko–Pastur edges and historical VaR for
-  concentrated liquidity; the Bachelier spread call, the Nelson–Siegel–Svensson decay limit, the
-  backward-looking caplet, the lognormal volatility swap, the Jarrow–Yildirim inflation caplet and
-  year-on-year forward, the average-strike Asian conditioning bound, the Heston transform at
-  maturity and the Broadie–Glasserman–Kou barrier shift for discrete monitoring; the forward-start
-  call, the strict American put premium, contango and basis convergence, the Balancer
-  constant-mean pool, the numéraire density as a Radon–Nikodym derivative, the Ho–Lee limit of
-  Vasicek, Monte Carlo variance reduction, credit recovery conventions, swap cash-flow formulas,
-  and GARCH and EWMA.
-- [Adam Kiezun](https://github.com/akiezun): whole-life insurance on the survival function, the
-  life table, two-life annuities, Thiele's reserve equation, Bühlmann credibility, sampled stopping
-  rules, CDS recovery timing, the stop-loss recursion, discrete Almgren–Chriss liquidation, and
-  the chain ladder with its exact rational evaluation.
-- [axknxla](https://github.com/axknxla): hitting times of closed sets by continuous paths, the
-  Black–Cox default time as a stopping time with its law, the strong Markov property of Brownian
-  motion with a first application to its first-passage times, complete mixability of the uniform
-  laws on a parallelotope and on a triangle, and the closed form for the perpetual American put.
+Raphael Coelho maintains the library. What each contributor did is in the
+[contribution notes](docs/contributors.md).
 
 ## Citation and acknowledgements
 
