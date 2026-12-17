@@ -14,12 +14,12 @@
     "long_lines": 0,
     "corpus_off_blueprint": 178,
     "blueprint_islands": 0,
-    "prices_off_trunk": 33,
-    "price_entries_off_trunk": 96,
+    "prices_off_trunk": 19,
+    "price_entries_off_trunk": 23,
     "pricing_devices_unbridged": 0,
     "concept_duplicates": 0,
     "layer_violations": 0,
-    "chain_beyond_r3_permille": 261,
+    "chain_beyond_r3_permille": 254,
     "families_without_socket": 0,
     "underscore_binders": 17
   }
