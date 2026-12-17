@@ -310,4 +310,46 @@ theorem hasDerivAt_deriv_vvButterfly_sigma {K_c K_p K_atm : ℝ} (hKc : 0 < K_c)
       (hasDerivAt_bsVega_sigma (r := 0) hKp hS hσ hτ)).div_const 2).sub
       (hasDerivAt_bsVega_sigma (r := 0) hKatm hS hσ hτ))
 
+/-! ## The vanna-volga price -/
+
+/-- **The vanna-volga price** (Bossens-Rayee-Skantzos-Deelstra eq. (16) and (19)): the
+Black-Scholes price `bs` of an instrument, plus the three legs' **smile costs** - market
+value minus flat-volatility value - weighted by `w_atm`, `w_rr`, `w_bf`. The market values
+read the smile: the ATM pillar `v_a`, the call wing `v_c`, the put wing `v_p`; the
+flat values read the base volatility `v_0`. The legs are struck at `K_atm`, `K_c`, `K_p`. -/
+noncomputable def vvPrice (K_atm K_c K_p v_0 v_a v_c v_p S T bs w_atm w_rr w_bf : ℝ) : ℝ :=
+  bs
+    + w_atm * (vvAtmValue K_atm v_a S T - vvAtmValue K_atm v_0 S T)
+    + w_rr * ((bsCallPrice K_c 0 v_c S T - bsPutPrice K_p 0 v_p S T)
+        - vvRiskReversal K_c K_p v_0 S T)
+    + w_bf * (((bsCallPrice K_c 0 v_c S T + bsPutPrice K_p 0 v_p S T
+          - 2 * vvAtmValue K_atm v_a S T) / 2)
+        - vvButterfly K_c K_p K_atm v_0 S T)
+
+/-- **The headline identity** (eq. (19)): when the smile's ATM pillar is the flat
+volatility, the ATM smile cost vanishes - the paper's note "the ATM smile cost is zero by
+construction" - and the vanna-volga price reduces to the Black-Scholes price plus the
+weighted overhedges of the two wing legs:
+`X^VV = X^BS + w_RR (RR^mkt - RR^BS) + w_BF (BF^mkt - BF^BS)`. -/
+theorem vvPrice_eq (K_atm K_c K_p v_0 v_a v_c v_p S T bs w_atm w_rr w_bf : ℝ)
+    (ha : v_a = v_0) :
+    vvPrice K_atm K_c K_p v_0 v_a v_c v_p S T bs w_atm w_rr w_bf
+      = bs + w_rr * ((bsCallPrice K_c 0 v_c S T - bsPutPrice K_p 0 v_p S T)
+          - vvRiskReversal K_c K_p v_0 S T)
+        + w_bf * (((bsCallPrice K_c 0 v_c S T + bsPutPrice K_p 0 v_p S T
+            - 2 * vvAtmValue K_atm v_0 S T) / 2)
+          - vvButterfly K_c K_p K_atm v_0 S T) := by
+  unfold vvPrice
+  rw [ha]
+  ring
+
+/-- On the flat slice (`v_a = v_c = v_p = v_0`) every smile cost vanishes and the
+vanna-volga price is the Black-Scholes price. -/
+theorem vvPrice_eq_of_flat (K_atm K_c K_p v_0 v_a v_c v_p S T bs w_atm w_rr w_bf : ℝ)
+    (ha : v_a = v_0) (hc : v_c = v_0) (hp : v_p = v_0) :
+    vvPrice K_atm K_c K_p v_0 v_a v_c v_p S T bs w_atm w_rr w_bf = bs := by
+  rw [vvPrice_eq K_atm K_c K_p v_0 v_a v_c v_p S T bs w_atm w_rr w_bf ha, hc, hp]
+  simp only [vvRiskReversal, vvButterfly, vvAtmValue]
+  ring
+
 end MathFin
