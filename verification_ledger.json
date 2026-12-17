@@ -3751,16 +3751,16 @@
     "mf-garch-ewma-recursion": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-17",
-      "elapsed_s": 1.7,
-      "input_hash": "491856d252b821c90f6232ba1a256e5c24d419f3de0dd5f5d2b5dd4d5b63e9e3",
-      "verified_at_commit": "aa55dea"
+      "elapsed_s": 2.2,
+      "input_hash": "e0db8930dacfb6287a88fecb76b4de545959f8e901bc58133937d5eaddd07c22",
+      "verified_at_commit": "849f175"
     },
     "mf-garch-riders": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-17",
-      "elapsed_s": 1.7,
-      "input_hash": "4d45f467c0a0d037744543a055071a1c7b1259ff49ea8ffabc54c244415aaac5",
-      "verified_at_commit": "aa55dea"
+      "elapsed_s": 3.2,
+      "input_hash": "ce8a938ba147062555f60b1995dfb8af5d9a926df5ab4f37e5c581dc255ad543",
+      "verified_at_commit": "849f175"
     },
     "mf-garman-kohlhagen": {
       "benchmark_file": "black_scholes.json",
