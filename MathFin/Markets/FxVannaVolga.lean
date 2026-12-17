@@ -22,7 +22,7 @@ public import Mathlib.Tactic.Ring
 The FX vanna-volga method adjusts the Black-Scholes price of an instrument by the market
 cost of a portfolio that replicates the instrument's three volatility Greeks - vega, vanna
 and volga - with three liquid FX strategies: the ATM straddle, the risk reversal and the
-broker butterfly (Bossens-Rayee-Skantzos-Deelstra, section 4.1; Castagna-Mercurio 2007).
+broker butterfly (Bossens-Rayee-Skantzos-Deelstra, sections 4 and 4.1; Castagna-Mercurio 2007).
 Following Bossens-Rayee-Skantzos-Deelstra eq. (14), the legs are portfolios of Black-Scholes
 contract values struck at the `Δ`-level strikes solved at the ATM volatility, read in the
 driftless forward model (`r = 0`) on the same flat slice on which
@@ -74,13 +74,16 @@ content of the prices; the premium-included delta conventions; and the strikes o
 are fixed at the ATM-volatility `Δ`-strikes of eq. (14), while the paper's broker strangle
 solves the strikes at the strangle vol itself (its pseudo-algorithm 1) - the fixed point here
 is in the volatility only, at the fixed strikes. The invertibility of the Greek matrix is
-proved at unit spot (`S = 1`): at general spot the determinant carries an `S`-dependent
-factor and the matrix need not be invertible.
+proved at unit spot (`S = 1`). At general spot the determinant factors as `S²` times a
+nonzero factor - it is nonzero at every positive spot satisfying the relations (verified
+numerically; it vanishes only at the junk spot `S = 0`) - so the unit-spot restriction is a
+proof device rather than a singularity of the matrix; the general-spot theorem is not
+proved here.
 
 ## References
 
 * [F. Bossens, G. Rayée, N. S. Skantzos and G. Deelstra, *Vanna-Volga methods applied to FX
-  derivatives: from theory to market practice*][BossensRayeeSkantzosDeelstra2010], §3.3, §4.1
+  derivatives: from theory to market practice*][BossensRayeeSkantzosDeelstra2010], §3.3, §4, §4.1
 * [A. Castagna and F. Mercurio, *The Vanna-Volga method for implied
   volatilities*][CastagnaMercurio2007]
 * [U. Wystup, *Vanilla Options*][Wystup2002]
@@ -412,8 +415,9 @@ theorem vvFlatStrikesGreek_relations (F v T Δ : ℝ) (hF : 0 < F) (hv : 0 < v) 
 off the ATM: the back-substitution on eq. (17)'s homogeneous system uses `d₁(K_ATM) = 0`
 (the ATM leg carries no volga), `d₁(K_p) = −d₁(K_c)` (the wing symmetry, which also zeroes
 the risk reversal's vega) and the unit-spot coincidence `V − V₀ = (φ(d_c) − φ(0)) · √T`.
-At general spot the determinant carries an `S`-dependent factor and the matrix need not be
-invertible. -/
+At general spot the determinant factors as `S²` times a nonzero factor (verified
+numerically), so the unit-spot restriction is a proof device; the general-spot theorem is
+not proved here. -/
 theorem vvGreekMatrix_mulVec_eq_zero_iff_eq_zero
     {S v T K_atm K_c K_p : ℝ} (hS : S = 1) (hv : 0 < v) (hT : 0 < T)
     (hatm : bsd1 S K_atm 0 v T = 0) (hsum : bsd1 S K_p 0 v T = -(bsd1 S K_c 0 v T))
@@ -436,7 +440,6 @@ theorem vvGreekMatrix_mulVec_eq_zero_iff_eq_zero
     have hb2p : bsd2 1 K_p 0 v T = -(bsd1 1 K_c 0 v T) - v * Real.sqrt T := by
       rw [bsd2, hsum]
     simp only [hb2a, hb2c, hb2p] at h1 h2
-    -- clear the volatility denominators
     have hv0 : v ≠ 0 := hv.ne'
     field_simp at h0
     field_simp at h1
@@ -743,7 +746,6 @@ theorem existsUnique_brokerStrangleVol {S K_c K_p T v_c v_p : ℝ}
     ∃! σ, 0 < σ ∧
       bsCallPrice K_c 0 σ S T + bsPutPrice K_p 0 σ S T =
         bsCallPrice K_c 0 v_c S T + bsPutPrice K_p 0 v_p S T := by
-  -- the strangle value is a strictly increasing function of the common volatility
   have hmono : StrictMonoOn (fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T
       + bsPutPrice K_p 0 σ S T) (Set.Ioi 0) := by
     refine strictMonoOn_of_deriv_pos (convex_Ioi (0:ℝ)) ?_ ?_
@@ -765,7 +767,6 @@ theorem existsUnique_brokerStrangleVol {S K_c K_p T v_c v_p : ℝ}
         (Real.sqrt_pos.mpr hT))
         (mul_pos (mul_pos hS (gaussianPDFReal_pos 0 1 _ one_ne_zero))
           (Real.sqrt_pos.mpr hT))
-  -- the call leg alone is strictly increasing, so it is strictly positive and below S
   have hCmono : StrictMonoOn (fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T) (Set.Ioi 0) := by
     refine strictMonoOn_of_deriv_pos (convex_Ioi (0:ℝ)) ?_ ?_
     · intro σ hσ
@@ -796,7 +797,6 @@ theorem existsUnique_brokerStrangleVol {S K_c K_p T v_c v_p : ℝ}
       rw [h] at h2
       exact absurd h2 (not_lt.mpr (bsCallPrice_le_spot K_c 0 (v_c + 1) S T (le_of_lt hS)
         (le_of_lt (hS.trans hKc))))
-  -- the put leg is nonnegative and bounded by its strike, through parity
   have hPv : 0 ≤ bsPutPrice K_p 0 v_p S T := by
     have h1 := bsCallPrice_sub_bsPutPrice K_p 0 v_p S T
     have h2 := bsCallPrice_ge_forward_lower_bound K_p 0 v_p S T
@@ -810,7 +810,6 @@ theorem existsUnique_brokerStrangleVol {S K_c K_p T v_c v_p : ℝ}
   set y : ℝ := bsCallPrice K_c 0 v_c S T + bsPutPrice K_p 0 v_p S T with hy_def
   have hy0 : 0 < y := by linarith
   have hySk : y < S + K_p := by linarith
-  -- small point: the strangle value dips below the target near zero volatility
   have hemem : ∀ᶠ σ in 𝓝[Set.Ioi (0:ℝ)] (0:ℝ), σ ∈ Set.Ioi (0:ℝ) :=
     nhdsWithin_le_iff.mp le_rfl
   obtain ⟨a, ha0, haf⟩ : ∃ a, 0 < a ∧ (fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T
@@ -823,7 +822,6 @@ theorem existsUnique_brokerStrangleVol {S K_c K_p T v_c v_p : ℝ}
     obtain ⟨a, ha⟩ := ((hlim0.eventually ((isOpen_Iio).mem_nhds (Set.mem_Iio.mpr hy0))).and
       hemem).exists
     exact ⟨a, Set.mem_Ioi.mp ha.2, ha.1⟩
-  -- big point: it exceeds the target at large volatility
   obtain ⟨b, hb0, hba, hbf⟩ : ∃ b, 0 < b ∧ a < b ∧ y < (fun σ : ℝ ↦
       bsCallPrice K_c 0 σ S T + bsPutPrice K_p 0 σ S T) b := by
     have hlim : Tendsto (fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T + bsPutPrice K_p 0 σ S T)
@@ -835,7 +833,6 @@ theorem existsUnique_brokerStrangleVol {S K_c K_p T v_c v_p : ℝ}
         (Filter.eventually_gt_atTop (max 0 a))).exists
     exact ⟨b, lt_of_le_of_lt (le_max_left 0 a) hbge, lt_of_le_of_lt (le_max_right 0 a) hbge,
       hby⟩
-  -- intermediate value on [a, b]
   have hcont : ContinuousOn (fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T
       + bsPutPrice K_p 0 σ S T) (Set.Icc a b) := by
     intro σ hσ

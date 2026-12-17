@@ -112,7 +112,8 @@ the quadratic-smile Taylor equivalence (the paper's §4.2–§4.3), the attenuat
 of eqs. (20)–(21), no-arbitrage content, the premium-included delta convention, the
 strike-solving fixed point of the paper's pseudo-algorithm 1 (the strikes here are held
 at the ATM-volatility `Δ`-strikes), and general-spot invertibility of the Greek matrix
-(at general spot the determinant carries an `S`-dependent factor and can vanish).
+(at general spot the determinant factors as `S²` times a nonzero factor, so the
+unit-spot restriction is a proof device; the general-spot theorem is not proved).
 
 ### Stochastic DCF and the finite-horizon FTAP (2026-12-14)
 
