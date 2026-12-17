@@ -581,4 +581,320 @@ private lemma tendsto_bsd1_nhdsGT_atBot {S K T : ℝ} (hS : 0 < S) (hK : S < K) 
   rw [bsd1_split hT σ (Set.mem_Ioi.mp hσ).ne']
   ring
 
+/-! ### The broker strangle fixed point (BRSD eq. (11))
+
+The one-vol broker strangle of a risk reversal and a butterfly is the common volatility
+`σ` at which the two legs, repriced together, reproduce the market's combined wing value.
+The fixed point exists and is unique whenever the two wing strikes straddle the spot,
+because the strangle value is a strictly increasing function of `σ` that runs from `0`
+to `S + K_p`. -/
+
+/-- The deterministic tilt `σ√T/2` tends to `0` at `0⁺`. -/
+private lemma tendsto_tilt_nhdsGT_zero {T : ℝ} :
+    Tendsto (fun σ : ℝ ↦ σ * Real.sqrt T / 2) (𝓝[>] 0) (𝓝 0) := by
+  have hid : Tendsto (fun σ : ℝ ↦ (σ:ℝ)) (𝓝[>] 0) (𝓝 0) :=
+    Filter.Tendsto.mono_left tendsto_id nhdsWithin_le_nhds
+  simpa [mul_div_assoc] using hid.mul (tendsto_const_nhds (x := Real.sqrt T / 2))
+
+/-- The deterministic tilt `σ√T/2` tends to `+∞` along `σ → ∞`. -/
+private lemma tendsto_tilt_atTop {T : ℝ} (hT : 0 < T) :
+    Tendsto (fun σ : ℝ ↦ σ * Real.sqrt T / 2) atTop atTop :=
+  (Filter.Tendsto.const_mul_atTop (div_pos (Real.sqrt_pos.mpr hT) two_pos)
+    tendsto_id).congr' (Filter.Eventually.of_forall fun σ => by simp only [id_eq]; ring)
+
+/-- The log-moneyness ratio `log(S/K)/(σ√T)` tends to `0` along `σ → ∞`. -/
+private lemma tendsto_logmoneyness_atTop {S K T : ℝ} (hT : 0 < T) :
+    Tendsto (fun σ : ℝ ↦ Real.log (S / K) / (σ * Real.sqrt T)) atTop (𝓝 0) := by
+  have hsig : Tendsto (fun σ : ℝ ↦ σ * Real.sqrt T) atTop atTop :=
+    (Filter.Tendsto.const_mul_atTop (Real.sqrt_pos.mpr hT) tendsto_id).congr'
+      (Filter.Eventually.of_forall fun σ => by simp only [id_eq]; ring)
+  have hinv : Tendsto (fun σ : ℝ ↦ (σ * Real.sqrt T)⁻¹) atTop (𝓝 0) :=
+    (tendsto_inv_atTop_nhdsGT_zero).mono_right nhdsWithin_le_nhds |>.comp hsig
+  have hzero : Tendsto (fun σ : ℝ ↦ Real.log (S / K) * (σ * Real.sqrt T)⁻¹) atTop (𝓝 0) := by
+    simpa [mul_zero] using (tendsto_const_nhds (x := Real.log (S / K))).mul hinv
+  exact hzero.congr' (Filter.Eventually.of_forall fun σ => by ring)
+
+/-- `d₁` tends to `+∞` along `σ → ∞`, at any positive spot and strike: the tilt
+dominates the vanishing log-moneyness term. -/
+private lemma tendsto_bsd1_atTop {S K T : ℝ} (hT : 0 < T) :
+    Tendsto (fun σ ↦ bsd1 S K 0 σ T) atTop atTop := by
+  have hzz : Tendsto (fun σ : ℝ ↦ Real.log (S / K) / (σ * Real.sqrt T)
+      + σ * Real.sqrt T / 2) atTop atTop :=
+    Filter.Tendsto.add_atTop (tendsto_logmoneyness_atTop hT) (tendsto_tilt_atTop hT)
+  refine hzz.congr' ?_
+  filter_upwards [(Filter.eventually_gt_atTop (0:ℝ))] with σ hσ
+  rw [bsd1_split hT σ (by linarith)]
+
+/-- `d₂` tends to `−∞` along `σ → ∞`, at any positive spot and strike: it carries the
+full tilt `−σ√T`, not the half tilt. -/
+private lemma tendsto_bsd2_atBot {S K T : ℝ} (hT : 0 < T) :
+    Tendsto (fun σ ↦ bsd2 S K 0 σ T) atTop atBot := by
+  have hfun : Tendsto (fun σ : ℝ ↦ -(σ * Real.sqrt T / 2)) atTop atBot :=
+    tendsto_neg_atBot_iff.mpr (tendsto_tilt_atTop hT)
+  have hzz : Tendsto (fun σ : ℝ ↦ Real.log (S / K) / (σ * Real.sqrt T)
+      - σ * Real.sqrt T / 2) atTop atBot :=
+    Filter.Tendsto.add_atBot (tendsto_logmoneyness_atTop hT) hfun
+  refine hzz.congr' ?_
+  filter_upwards [(Filter.eventually_gt_atTop (0:ℝ))] with σ hσ
+  rw [bsd2, bsd1_split hT σ (by linarith)]
+  ring
+
+/-- The log-moneyness ratio of an out-of-the-money call (`S < K`) tends to `−∞` at
+`0⁺`. -/
+private lemma tendsto_logmoneyness_nhdsGT_atBot_of_lt {S K T : ℝ} (hS : 0 < S) (hK : S < K)
+    (hT : 0 < T) :
+    Tendsto (fun σ : ℝ ↦ Real.log (S / K) / Real.sqrt T * σ⁻¹) (𝓝[>] 0) atBot := by
+  have hlog : Real.log (S / K) < 0 :=
+    (Real.log_neg_iff (div_pos hS (hS.trans hK))).mpr ((div_lt_one (hS.trans hK)).mpr hK)
+  have hat : Tendsto (fun σ : ℝ ↦ -(Real.log (S / K) / Real.sqrt T) * σ⁻¹)
+      (𝓝[>] 0) atTop :=
+    Filter.Tendsto.const_mul_atTop (neg_pos.mpr
+      (div_neg_iff.mpr (Or.inr ⟨hlog, Real.sqrt_pos.mpr hT⟩))) tendsto_inv_nhdsGT_zero
+  exact (tendsto_neg_atBot_iff.mpr hat).congr'
+    (Filter.Eventually.of_forall fun σ => by ring)
+
+/-- `d₂` of an out-of-the-money call (`K > S`) tends to `−∞` at `0⁺`. -/
+private lemma tendsto_bsd2_nhdsGT_atBot_of_lt {S K T : ℝ} (hS : 0 < S) (hK : S < K)
+    (hT : 0 < T) : Tendsto (fun σ ↦ bsd2 S K 0 σ T) (𝓝[>] 0) atBot := by
+  have hzeroNeg : Tendsto (fun σ : ℝ ↦ -(σ * Real.sqrt T / 2)) (𝓝[>] 0) (𝓝 0) := by
+    simpa [neg_zero] using (tendsto_tilt_nhdsGT_zero).neg
+  have hzz : Tendsto (fun σ : ℝ ↦ Real.log (S / K) / Real.sqrt T * σ⁻¹
+      - σ * Real.sqrt T / 2) (𝓝[>] 0) atBot :=
+    Filter.Tendsto.atBot_add (tendsto_logmoneyness_nhdsGT_atBot_of_lt hS hK hT) hzeroNeg
+  refine hzz.congr' ?_
+  filter_upwards [(self_mem_nhdsWithin (s := Set.Ioi (0:ℝ)))] with σ hσ
+  rw [bsd2, bsd1_split hT σ (Set.mem_Ioi.mp hσ).ne']
+  ring
+
+/-- The log-moneyness ratio of an out-of-the-money put (`K < S`) tends to `+∞` at
+`0⁺`. -/
+private lemma tendsto_logmoneyness_nhdsGT_atTop_of_lt {S K T : ℝ} (hS : 0 < S)
+    (hK : 0 < K) (hK2 : K < S) (hT : 0 < T) :
+    Tendsto (fun σ : ℝ ↦ Real.log (S / K) / Real.sqrt T * σ⁻¹) (𝓝[>] 0) atTop := by
+  have hlog : 0 < Real.log (S / K) :=
+    (Real.log_pos_iff (le_of_lt (div_pos hS hK))).mpr ((one_lt_div hK).mpr hK2)
+  exact Filter.Tendsto.const_mul_atTop (div_pos hlog (Real.sqrt_pos.mpr hT))
+    tendsto_inv_nhdsGT_zero
+
+/-- `d₁` of an out-of-the-money put (`K < S`) tends to `+∞` at `0⁺`. -/
+private lemma tendsto_bsd1_nhdsGT_atTop_of_lt {S K T : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hK2 : K < S) (hT : 0 < T) : Tendsto (fun σ ↦ bsd1 S K 0 σ T) (𝓝[>] 0) atTop := by
+  have hzz : Tendsto (fun σ : ℝ ↦ Real.log (S / K) / Real.sqrt T * σ⁻¹
+      + σ * Real.sqrt T / 2) (𝓝[>] 0) atTop := Filter.Tendsto.atTop_add
+      (tendsto_logmoneyness_nhdsGT_atTop_of_lt hS hK hK2 hT) (tendsto_tilt_nhdsGT_zero)
+  refine hzz.congr' ?_
+  filter_upwards [(self_mem_nhdsWithin (s := Set.Ioi (0:ℝ)))] with σ hσ
+  rw [bsd1_split hT σ (Set.mem_Ioi.mp hσ).ne']
+  ring
+
+/-- `d₂` of an out-of-the-money put (`K < S`) tends to `+∞` at `0⁺`. -/
+private lemma tendsto_bsd2_nhdsGT_atTop_of_lt {S K T : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hK2 : K < S) (hT : 0 < T) : Tendsto (fun σ ↦ bsd2 S K 0 σ T) (𝓝[>] 0) atTop := by
+  have hzeroNeg : Tendsto (fun σ : ℝ ↦ -(σ * Real.sqrt T / 2)) (𝓝[>] 0) (𝓝 0) := by
+    simpa [neg_zero] using (tendsto_tilt_nhdsGT_zero).neg
+  have hzz : Tendsto (fun σ : ℝ ↦ Real.log (S / K) / Real.sqrt T * σ⁻¹
+      - σ * Real.sqrt T / 2) (𝓝[>] 0) atTop := Filter.Tendsto.atTop_add
+      (tendsto_logmoneyness_nhdsGT_atTop_of_lt hS hK hK2 hT) hzeroNeg
+  refine hzz.congr' ?_
+  filter_upwards [(self_mem_nhdsWithin (s := Set.Ioi (0:ℝ)))] with σ hσ
+  rw [bsd2, bsd1_split hT σ (Set.mem_Ioi.mp hσ).ne']
+  ring
+
+/-- An out-of-the-money call (`K > S`) is worth nothing in the zero-volatility
+limit. -/
+private lemma tendsto_bsCallPrice_nhdsGT_zero_of_lt {S K T : ℝ} (hS : 0 < S) (hK : S < K)
+    (hT : 0 < T) : Tendsto (fun σ ↦ bsCallPrice K 0 σ S T) (𝓝[>] 0) (𝓝 0) := by
+  have hf : Tendsto (fun σ ↦ S * Phi (bsd1 S K 0 σ T)
+      - K * Real.exp (-(0 * T)) * Phi (bsd2 S K 0 σ T)) (𝓝[>] 0) (𝓝 0) := by
+    have h1 : Tendsto (fun σ ↦ S * Phi (bsd1 S K 0 σ T)) (𝓝[>] 0) (𝓝 0) := by
+      simpa [mul_zero] using (tendsto_const_nhds (x := S)).mul
+        (tendsto_Phi_atBot.comp (tendsto_bsd1_nhdsGT_atBot hS hK hT))
+    have h2 : Tendsto (fun σ ↦ K * Real.exp (-(0 * T)) * Phi (bsd2 S K 0 σ T))
+        (𝓝[>] 0) (𝓝 0) := by
+      simpa [mul_zero] using (tendsto_const_nhds
+        (x := K * Real.exp (-(0 * T)))).mul
+        (tendsto_Phi_atBot.comp (tendsto_bsd2_nhdsGT_atBot_of_lt hS hK hT))
+    simpa [sub_zero] using Filter.Tendsto.sub h1 h2
+  refine hf.congr' ?_
+  filter_upwards [(self_mem_nhdsWithin (s := Set.Ioi (0:ℝ)))] with σ hσ
+  exact rfl.trans (bsCallPrice_eq_formula hS (hS.trans hK) (Set.mem_Ioi.mp hσ) hT).symm
+
+/-- A call at any positive strike tends to the spot along `σ → ∞`. -/
+private lemma tendsto_bsCallPrice_atTop {S K T : ℝ} (hS : 0 < S) (hK : 0 < K) (hT : 0 < T) :
+    Tendsto (fun σ ↦ bsCallPrice K 0 σ S T) atTop (𝓝 S) := by
+  have hf : Tendsto (fun σ ↦ S * Phi (bsd1 S K 0 σ T)
+      - K * Real.exp (-(0 * T)) * Phi (bsd2 S K 0 σ T)) atTop (𝓝 S) := by
+    have h1 : Tendsto (fun σ ↦ S * Phi (bsd1 S K 0 σ T)) atTop (𝓝 (S * 1)) :=
+      (tendsto_const_nhds (x := S)).mul
+        (tendsto_Phi_atTop.comp (tendsto_bsd1_atTop hT))
+    have h2 : Tendsto (fun σ ↦ K * Real.exp (-(0 * T)) * Phi (bsd2 S K 0 σ T)) atTop (𝓝 0) := by
+      simpa [mul_zero] using (tendsto_const_nhds
+        (x := K * Real.exp (-(0 * T)))).mul
+        (tendsto_Phi_atBot.comp (tendsto_bsd2_atBot hT))
+    simpa [mul_one, sub_zero] using Filter.Tendsto.sub h1 h2
+  refine hf.congr' ?_
+  filter_upwards [(Filter.eventually_gt_atTop (0:ℝ))] with σ hσ
+  exact rfl.trans (bsCallPrice_eq_formula hS hK hσ hT).symm
+
+/-- An out-of-the-money put (`K < S`) is worth nothing in the zero-volatility
+limit. -/
+private lemma tendsto_bsPutPrice_nhdsGT_zero_of_lt {S K T : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hK2 : K < S) (hT : 0 < T) : Tendsto (fun σ ↦ bsPutPrice K 0 σ S T) (𝓝[>] 0) (𝓝 0) := by
+  have hf : Tendsto (fun σ ↦ K * Real.exp (-(0 * T)) * Phi (-bsd2 S K 0 σ T)
+      - S * Phi (-bsd1 S K 0 σ T)) (𝓝[>] 0) (𝓝 0) := by
+    have h1 : Tendsto (fun σ ↦ K * Real.exp (-(0 * T)) * Phi (-bsd2 S K 0 σ T))
+        (𝓝[>] 0) (𝓝 0) := by
+      simpa [mul_zero] using (tendsto_const_nhds
+        (x := K * Real.exp (-(0 * T)))).mul
+        (tendsto_Phi_atBot.comp (tendsto_neg_atBot_iff.mpr
+          (tendsto_bsd2_nhdsGT_atTop_of_lt hS hK hK2 hT)))
+    have h2 : Tendsto (fun σ ↦ S * Phi (-bsd1 S K 0 σ T)) (𝓝[>] 0) (𝓝 0) := by
+      simpa [mul_zero] using (tendsto_const_nhds (x := S)).mul
+        (tendsto_Phi_atBot.comp (tendsto_neg_atBot_iff.mpr
+          (tendsto_bsd1_nhdsGT_atTop_of_lt hS hK hK2 hT)))
+    simpa [sub_zero] using Filter.Tendsto.sub h1 h2
+  refine hf.congr' ?_
+  filter_upwards [(self_mem_nhdsWithin (s := Set.Ioi (0:ℝ)))] with σ hσ
+  exact rfl.trans (bsPutPrice_eq_formula hS hK (Set.mem_Ioi.mp hσ) hT).symm
+
+/-- A put at any positive strike tends to the (undiscounted) strike along
+`σ → ∞`. -/
+private lemma tendsto_bsPutPrice_atTop {S K T : ℝ} (hS : 0 < S) (hK : 0 < K) (hT : 0 < T) :
+    Tendsto (fun σ ↦ bsPutPrice K 0 σ S T) atTop (𝓝 K) := by
+  have hf : Tendsto (fun σ ↦ K * Real.exp (-(0 * T)) * Phi (-bsd2 S K 0 σ T)
+      - S * Phi (-bsd1 S K 0 σ T)) atTop (𝓝 K) := by
+    have h1 : Tendsto (fun σ ↦ K * Real.exp (-(0 * T)) * Phi (-bsd2 S K 0 σ T))
+        atTop (𝓝 (K * Real.exp (-(0 * T)) * 1)) :=
+      (tendsto_const_nhds (x := K * Real.exp (-(0 * T)))).mul
+        (tendsto_Phi_atTop.comp (tendsto_neg_atTop_iff.mpr (tendsto_bsd2_atBot hT)))
+    have h2 : Tendsto (fun σ ↦ S * Phi (-bsd1 S K 0 σ T)) atTop (𝓝 0) := by
+      simpa [mul_zero] using (tendsto_const_nhds (x := S)).mul
+        (tendsto_Phi_atBot.comp (tendsto_neg_atBot_iff.mpr (tendsto_bsd1_atTop hT)))
+    simpa [mul_one, sub_zero, Real.exp_zero, zero_mul, neg_zero] using
+      Filter.Tendsto.sub h1 h2
+  refine hf.congr' ?_
+  filter_upwards [(Filter.eventually_gt_atTop (0:ℝ))] with σ hσ
+  exact rfl.trans (bsPutPrice_eq_formula hS hK hσ hT).symm
+
+/-- **Broker-strangle fixed point.** For a call strike above the spot and a put
+strike below it, there is exactly one common volatility `σ > 0` at which the two
+Black–Scholes legs repriced together equal their market values: the one-vol broker
+strangle of BRSD eq. (11). -/
+theorem existsUnique_brokerStrangleVol {S K_c K_p T v_c v_p : ℝ}
+    (hS : 0 < S) (hKc : S < K_c) (hKp : 0 < K_p) (hKp2 : K_p < S) (hT : 0 < T)
+    (hvc : 0 < v_c) :
+    ∃! σ, 0 < σ ∧
+      bsCallPrice K_c 0 σ S T + bsPutPrice K_p 0 σ S T =
+        bsCallPrice K_c 0 v_c S T + bsPutPrice K_p 0 v_p S T := by
+  -- the strangle value is a strictly increasing function of the common volatility
+  have hmono : StrictMonoOn (fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T
+      + bsPutPrice K_p 0 σ S T) (Set.Ioi 0) := by
+    refine strictMonoOn_of_deriv_pos (convex_Ioi (0:ℝ)) ?_ ?_
+    · intro σ hσ
+      have hσ' : 0 < σ := Set.mem_Ioi.mp hσ
+      exact ((hasDerivAt_bsCallPrice_sigma (hK := hS.trans hKc) hS hσ' hT).add
+        (hasDerivAt_bsPutPrice_sigma (hK := hKp) hS hσ' hT)).continuousAt.continuousWithinAt
+    · intro σ hσ
+      rw [interior_Ioi] at hσ
+      have hσ' : 0 < σ := Set.mem_Ioi.mp hσ
+      have hd : deriv (fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T
+          + bsPutPrice K_p 0 σ S T) σ
+          = bsVega K_c 0 S T σ
+            + S * gaussianPDFReal 0 1 (bsd1 S K_p 0 σ T) * Real.sqrt T :=
+        ((hasDerivAt_bsCallPrice_sigma (hK := hS.trans hKc) hS hσ' hT).add
+          (hasDerivAt_bsPutPrice_sigma (hK := hKp) hS hσ' hT)).deriv
+      rw [hd, bsVega]
+      exact add_pos (mul_pos (mul_pos hS (gaussianPDFReal_pos 0 1 _ one_ne_zero))
+        (Real.sqrt_pos.mpr hT))
+        (mul_pos (mul_pos hS (gaussianPDFReal_pos 0 1 _ one_ne_zero))
+          (Real.sqrt_pos.mpr hT))
+  -- the call leg alone is strictly increasing, so it is strictly positive and below S
+  have hCmono : StrictMonoOn (fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T) (Set.Ioi 0) := by
+    refine strictMonoOn_of_deriv_pos (convex_Ioi (0:ℝ)) ?_ ?_
+    · intro σ hσ
+      exact ((hasDerivAt_bsCallPrice_sigma (hK := hS.trans hKc) hS (Set.mem_Ioi.mp hσ)
+        hT).continuousAt).continuousWithinAt
+    · intro σ hσ
+      rw [interior_Ioi] at hσ
+      rw [(hasDerivAt_bsCallPrice_sigma (hK := hS.trans hKc) hS (Set.mem_Ioi.mp hσ)
+        hT).deriv, bsVega]
+      exact mul_pos (mul_pos hS (gaussianPDFReal_pos 0 1 _ one_ne_zero))
+        (Real.sqrt_pos.mpr hT)
+  have hCpos : ∀ w : ℝ, 0 ≤ bsCallPrice K_c 0 w S T := by
+    intro w
+    rw [bsCallPrice, Contracts.europeanCall, Contracts.Contract.value_pay]
+    simp only [Contracts.europeanCallPayoff, Contracts.Payoff.eval, Contracts.scenarioAt,
+      Contracts.BlackScholes.assets]
+    exact integral_nonneg fun z ↦ mul_nonneg (Real.exp_pos _).le (le_max_right _ _)
+  have hCv : 0 < bsCallPrice K_c 0 v_c S T :=
+    lt_of_le_of_lt (hCpos (v_c / 2)) (hCmono (Set.mem_Ioi.mpr (by linarith)) (Set.mem_Ioi.mpr hvc)
+      (show v_c / 2 < v_c by linarith))
+  have hCvS : bsCallPrice K_c 0 v_c S T < S := by
+    rcases lt_or_eq_of_le (bsCallPrice_le_spot K_c 0 v_c S T (le_of_lt hS)
+      (le_of_lt (hS.trans hKc))) with h | h
+    · exact h
+    · have h2 := hCmono (Set.mem_Ioi.mpr hvc) (Set.mem_Ioi.mpr (by linarith))
+        (show v_c < v_c + 1 by linarith)
+      dsimp only at h2
+      rw [h] at h2
+      exact absurd h2 (not_lt.mpr (bsCallPrice_le_spot K_c 0 (v_c + 1) S T (le_of_lt hS)
+        (le_of_lt (hS.trans hKc))))
+  -- the put leg is nonnegative and bounded by its strike, through parity
+  have hPv : 0 ≤ bsPutPrice K_p 0 v_p S T := by
+    have h1 := bsCallPrice_sub_bsPutPrice K_p 0 v_p S T
+    have h2 := bsCallPrice_ge_forward_lower_bound K_p 0 v_p S T
+    simp only [neg_zero, zero_mul, Real.exp_zero, mul_one] at h1 h2
+    linarith
+  have hPvK : bsPutPrice K_p 0 v_p S T ≤ K_p := by
+    have h1 := bsCallPrice_sub_bsPutPrice K_p 0 v_p S T
+    have h2 := bsCallPrice_le_spot K_p 0 v_p S T (le_of_lt hS) (le_of_lt hKp)
+    simp only [neg_zero, zero_mul, Real.exp_zero, mul_one] at h1
+    linarith
+  set y : ℝ := bsCallPrice K_c 0 v_c S T + bsPutPrice K_p 0 v_p S T with hy_def
+  have hy0 : 0 < y := by linarith
+  have hySk : y < S + K_p := by linarith
+  -- small point: the strangle value dips below the target near zero volatility
+  have hemem : ∀ᶠ σ in 𝓝[Set.Ioi (0:ℝ)] (0:ℝ), σ ∈ Set.Ioi (0:ℝ) :=
+    nhdsWithin_le_iff.mp le_rfl
+  obtain ⟨a, ha0, haf⟩ : ∃ a, 0 < a ∧ (fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T
+      + bsPutPrice K_p 0 σ S T) a < y := by
+    have hlim0 : Tendsto (fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T + bsPutPrice K_p 0 σ S T)
+        (𝓝[>] 0) (𝓝 0) := by
+      simpa [add_zero] using Filter.Tendsto.add
+        (tendsto_bsCallPrice_nhdsGT_zero_of_lt hS hKc hT)
+        (tendsto_bsPutPrice_nhdsGT_zero_of_lt hS hKp hKp2 hT)
+    obtain ⟨a, ha⟩ := ((hlim0.eventually ((isOpen_Iio).mem_nhds (Set.mem_Iio.mpr hy0))).and
+      hemem).exists
+    exact ⟨a, Set.mem_Ioi.mp ha.2, ha.1⟩
+  -- big point: it exceeds the target at large volatility
+  obtain ⟨b, hb0, hba, hbf⟩ : ∃ b, 0 < b ∧ a < b ∧ y < (fun σ : ℝ ↦
+      bsCallPrice K_c 0 σ S T + bsPutPrice K_p 0 σ S T) b := by
+    have hlim : Tendsto (fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T + bsPutPrice K_p 0 σ S T)
+        Filter.atTop (𝓝 (S + K_p)) :=
+      Filter.Tendsto.add (tendsto_bsCallPrice_atTop hS (hS.trans hKc) hT)
+        (tendsto_bsPutPrice_atTop hS hKp hT)
+    obtain ⟨b, hby, hbge⟩ :=
+      ((hlim.eventually ((isOpen_Ioi).mem_nhds (Set.mem_Ioi.mpr hySk))).and
+        (Filter.eventually_gt_atTop (max 0 a))).exists
+    exact ⟨b, lt_of_le_of_lt (le_max_left 0 a) hbge, lt_of_le_of_lt (le_max_right 0 a) hbge,
+      hby⟩
+  -- intermediate value on [a, b]
+  have hcont : ContinuousOn (fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T
+      + bsPutPrice K_p 0 σ S T) (Set.Icc a b) := by
+    intro σ hσ
+    have hσ' : 0 < σ := lt_of_lt_of_le ha0 hσ.1
+    exact ((hasDerivAt_bsCallPrice_sigma (hK := hS.trans hKc) hS hσ' hT).add
+      (hasDerivAt_bsPutPrice_sigma (hK := hKp) hS hσ' hT)).continuousAt.continuousWithinAt
+  have hIcc := intermediate_value_Icc (show a ≤ b from le_of_lt hba) hcont
+  have hyIn : y ∈ Set.Icc ((fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T
+      + bsPutPrice K_p 0 σ S T) a)
+      ((fun σ : ℝ ↦ bsCallPrice K_c 0 σ S T + bsPutPrice K_p 0 σ S T) b) :=
+    ⟨le_of_lt haf, le_of_lt hbf⟩
+  obtain ⟨σ₀, hσ₀, hσ₀eq⟩ := hIcc hyIn
+  have hσ₀pos : 0 < σ₀ := lt_of_lt_of_le ha0 hσ₀.1
+  refine ⟨σ₀, ⟨hσ₀pos, hσ₀eq⟩, ?_⟩
+  intro w hw
+  exact (hmono.injOn (Set.mem_Ioi.mpr hσ₀pos) (Set.mem_Ioi.mpr hw.1)
+    (by dsimp only at hσ₀eq; rw [hw.2, hσ₀eq])).symm
+
 end MathFin
