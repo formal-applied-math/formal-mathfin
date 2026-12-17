@@ -154,6 +154,7 @@ from its tag; [`docs/README.md`](docs/README.md) indexes the rest of the documen
 
 <p>
   <a href="https://github.com/raphaelrrcoelho"><img src="https://github.com/raphaelrrcoelho.png?size=88" width="44" height="44" alt="Raphael Coelho (maintainer)" title="Raphael Coelho (maintainer)"></a>
+  <a href="https://github.com/Code-yD"><img src="https://github.com/Code-yD.png?size=88" width="44" height="44" alt="Code-yD" title="Code-yD"></a>
   <a href="https://github.com/andreasloe"><img src="https://github.com/andreasloe.png?size=88" width="44" height="44" alt="Andreas Löffler" title="Andreas Löffler"></a>
   <a href="https://github.com/IvyXRobotics"><img src="https://github.com/IvyXRobotics.png?size=88" width="44" height="44" alt="Huishu Xue" title="Huishu Xue"></a>
   <a href="https://github.com/GgMacroFinance-dotcom"><img src="https://github.com/GgMacroFinance-dotcom.png?size=88" width="44" height="44" alt="Granville Gu" title="Granville Gu"></a>

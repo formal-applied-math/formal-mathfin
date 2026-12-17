@@ -4,6 +4,8 @@
 work on the project. Lean module headers and commit history identify formalization authors, and
 the [bibliography](references.bib) credits the mathematical sources.
 
+- [Code-yD](https://github.com/Code-yD): finite-law value-at-risk commutes with nondecreasing
+  transformations, including at level one.
 - [Andreas Löffler](https://github.com/andreasloe): stochastic discounted cash flow,
   including risk-neutral valuation and transversality.
 - [Huishu Xue](https://github.com/IvyXRobotics): general European Monte Carlo pricing,

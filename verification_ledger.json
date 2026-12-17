@@ -3393,10 +3393,10 @@
     },
     "mf-discrete-es-vs-tail-mean": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.3,
-      "input_hash": "24e72f2e7c8d57273aecffbb2876aba1d14461ff4a7d14dcbfc6020f61e2bfac",
-      "verified_at_commit": "365854f"
+      "date": "2026-12-16",
+      "elapsed_s": 67.3,
+      "input_hash": "214fc597ca537fa69722786a1de2e663c4bf3dec245db95053dc5b20bc5691d3",
+      "verified_at_commit": "d7c8deb4"
     },
     "mf-discrete-market-ftap-finite": {
       "benchmark_file": "no_arbitrage.json",
@@ -6669,10 +6669,10 @@
     },
     "mf-uniswap-v3-concentrated-liquidity-historical-var": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.1,
-      "input_hash": "35e503af6e75d364b3a94f363ab652505128422464dc008a30e5f63ffe7875f5",
-      "verified_at_commit": "dc93cbae"
+      "date": "2026-12-16",
+      "elapsed_s": 78.5,
+      "input_hash": "ae19beebab414e5b788d0fb11dda0a39d1df73e555e04f5f4c44534a20ce9353",
+      "verified_at_commit": "d7c8deb4"
     },
     "mf-uniswap-v3-position-bs-price-bound": {
       "benchmark_file": "defi.json",
@@ -7005,10 +7005,10 @@
     },
     "qrm-backtest-exceptions-binomial": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.2,
-      "input_hash": "5b389aa790935bb58b16ffb6e5d3597a2a57ff4a19168dbd25cf1365ce2d38c8",
-      "verified_at_commit": "365854f"
+      "date": "2026-12-16",
+      "elapsed_s": 67.2,
+      "input_hash": "3cdc74ca2b0b6f54ddc7a317558e9958ffc4bce19696b78283d3cd2fa02d593e",
+      "verified_at_commit": "d7c8deb4"
     },
     "qrm-backtest-exceptions-clustering": {
       "benchmark_file": "quantitative_risk_management.json",
@@ -7173,10 +7173,10 @@
     },
     "qrm-es-splitting-first-fall": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.3,
-      "input_hash": "a11b3e11bc7e50a0adb7bf47f271d544a5972fff082bfa3a5e7150832a323fc5",
-      "verified_at_commit": "365854f"
+      "date": "2026-12-16",
+      "elapsed_s": 42.2,
+      "input_hash": "4e02e7d7627b3813e709043840f63d7202aa13097a04633e2e75cdea95bd962e",
+      "verified_at_commit": "d7c8deb4"
     },
     "qrm-es-subadditive": {
       "benchmark_file": "quantitative_risk_management.json",
