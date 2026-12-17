@@ -23,16 +23,16 @@ Waiting to the horizon is one of the rules, and its expected exercise value is t
 `Market.price` of the European contract `Contract.pay T (g T)`; so the European price is at most
 the American price whenever the expected exercise values are bounded above.
 
-Like `Market.price`, the definition is total: it is a price when `Q` is a pricing measure, the
-exercise payoffs observe the assets no later than the exercise date, and the expected exercise
-values are integrable and bounded above. As a bare `sSup` it is `0` when they are unbounded; the
-lemmas carry the bound they need.
+The financial interpretation uses a pricing measure `Q`, integrable deflated rewards, and an
+upper bound on their expected values. Observations in `(g t).obsList` must be available by `t`
+(`Payoff.measurable_eval_of_obsList_le`). The total definition uses the real `sSup`, which is
+zero on unbounded sets.
 
 ## Main definitions
 
 * `Market.exerciseValue`: the deflated cash flow `N₀ / N_t · (g t)(S)` of exercising at `t`.
-* `Market.americanPrice`: the supremum of its `Q`-expectation over the market's stopping rules
-  bounded by `T`.
+* `Market.americanPrice`: the supremum, over the market's stopping rules bounded by `T`, of
+  the cashflow value of exercising at that rule's date.
 
 ## Main results
 
@@ -78,7 +78,15 @@ pricing measure and the expected exercise values are integrable and bounded abov
 is `stoppingValue`'s junk value. -/
 noncomputable def americanPrice (M : Market ι Ω) (Q : Measure Ω) (g : ℝ≥0 → Payoff ι)
     (T : ℝ≥0) : ℝ :=
-  stoppingValue Q M.𝓕 (M.exerciseValue g) T
+  sSup (Set.range fun θ : StoppingRule M.𝓕 T ↦
+    HasCashflows.valueOf Q M.deflator M.asset fun ω ↦ .pay (θ.time ω) (g (θ.time ω)))
+
+/-- Valuing the cashflow selected by each stopping rule recovers the optimal stopping
+formulation on the deflated exercise rewards. -/
+theorem americanPrice_eq_stoppingValue (M : Market ι Ω) (Q : Measure Ω) (g : ℝ≥0 → Payoff ι)
+    (T : ℝ≥0) : M.americanPrice Q g T = stoppingValue Q M.𝓕 (M.exerciseValue g) T := by
+  simp only [americanPrice, stoppingValue, HasCashflows.valueOf, HasCashflows.pathPV_contract,
+    Contract.pathPV_pay, exerciseValue, Set.image_univ]
 
 variable {M : Market ι Ω} {Q : Measure Ω} {g : ℝ≥0 → Payoff ι} {T : ℝ≥0} {C : ℝ}
 
@@ -87,14 +95,16 @@ American price. -/
 theorem integral_le_americanPrice
     (hC : ∀ θ : StoppingRule M.𝓕 T, ∫ ω, M.exerciseValue g (θ.time ω) ω ∂Q ≤ C)
     (θ : StoppingRule M.𝓕 T) :
-    ∫ ω, M.exerciseValue g (θ.time ω) ω ∂Q ≤ M.americanPrice Q g T :=
-  integral_le_stoppingValue (fun η _ ↦ hC η) (mem_univ θ)
+    ∫ ω, M.exerciseValue g (θ.time ω) ω ∂Q ≤ M.americanPrice Q g T := by
+  rw [americanPrice_eq_stoppingValue]
+  exact integral_le_stoppingValue (fun η _ ↦ hC η) (mem_univ θ)
 
 /-- A bound on the expected exercise values of all rules bounds the American price. -/
 theorem americanPrice_le
     (hC : ∀ θ : StoppingRule M.𝓕 T, ∫ ω, M.exerciseValue g (θ.time ω) ω ∂Q ≤ C) :
-    M.americanPrice Q g T ≤ C :=
-  stoppingValue_le univ_nonempty fun θ _ ↦ hC θ
+    M.americanPrice Q g T ≤ C := by
+  rw [americanPrice_eq_stoppingValue]
+  exact stoppingValue_le univ_nonempty fun θ _ ↦ hC θ
 
 /-- **The European claim is worth at most the American one.** If the expected exercise values of
 all rules are bounded above, the price of the contract paying `g T` at `T` is at most the American

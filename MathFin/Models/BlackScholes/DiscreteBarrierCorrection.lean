@@ -82,8 +82,9 @@ The accuracy of the shift as an approximation to the discretely monitored price 
 proved here. Howison and Steinberg themselves note that the accuracy of BGK's statement, as
 written, is limited ([HowisonSteinberg2005], §1). Nothing here is a model of discrete monitoring:
 the discretely monitored value never appears, except as the hypothesised benchmark in
-`abs_knockIn_sub_bgkKnockIn_le`. Neither is `ptDownOutCall` proved to be a price (the
-reflection-principle step is not derived). The library's discretely monitored objects
+`abs_knockIn_sub_bgkKnockIn_le`. The continuous benchmark is priced by reflection in
+`ContinuousBarrierPrice.lean`, in the no-dividend branch with `0 < H < S` and `H ≤ K`.
+The library's discretely monitored objects
 (`Contracts.upAndIn` and `Contracts.upAndInPayoff` in `Contracts/Instruments/Options.lean`,
 priced in `Models/Binomial/BarrierMarket.lean`) are not connected here: this module is closed-form
 only.

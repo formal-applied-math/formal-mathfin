@@ -41,6 +41,7 @@ theorem canonicalPrice_antitone_spatial {k h : ℝ} (hk : 0 ≤ k) (t : ℝ) :
   let μ := completedMeasure gaussianLimit
   letI : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   intro x y hxy
+  simp only [canonicalPrice_eq_brownianUsualAmericanPut]
   exact value_antitone_spot (P := μ) (𝓕 := brownianUsualFiltration) (q := h) (σ := Real.sqrt 2)
     (T := t.toNNReal) brownian_completed_measurable (by norm_num : (0 : ℝ) ≤ 1) hk
     (Real.exp_pos x).le (Real.exp_pos y).le (Real.exp_le_exp.mpr hxy)

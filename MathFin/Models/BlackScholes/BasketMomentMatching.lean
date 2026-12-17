@@ -11,13 +11,10 @@ public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
 /-!
 # Basket option pricing: the moment-matching approximation
 
-**This is an approximation, not an exact closed form.** A basket of
-correlated lognormals `B_T = ∑ᵢ wᵢ Sᵢ_T` is *not* itself lognormal — the sum
-of lognormals has no closed-form law. The standard market practice (the same
-"replace the true law by a moment-matched lognormal" move as single-asset
-Asian options, cf. Turnbull-Wakeman) is to match the first two moments of the
-basket to a single lognormal and price that lognormal with the ordinary
-Black-Scholes closed form.
+A basket of correlated lognormal assets generally has a different law from a
+single lognormal. The approximation matches the first two moments of the basket to
+one lognormal and values a European call in that proxy model. The theorem for one asset
+recovers its exact Black–Scholes call value.
 
 For forwards `Fᵢ = Sᵢ₀ · e^{rT}`, weights `wᵢ`, vols `σᵢ` and correlations
 `ρᵢⱼ`, the basket's first two moments under a joint lognormal
@@ -55,8 +52,8 @@ spread approximation, which is BS parameterised by its pseudo-asset.
   (`n = 1`, weight `1`, self-correlation `1`; `F ≠ 0`, `T > 0`, `σ ≥ 0`), the
   matched effective vol is exactly the asset's own vol `σ`. A one-asset basket
   is lognormal, and the matching recovers its volatility.
-* `basketMomentMatchPrice_single_eq_bsCallFormula`: with one asset, forward `F = S·e^{rT}` and
-  `DF = e^{−rT}`, the moment-matched price is the Black–Scholes call `bsCallFormula K r σ S T`;
+* `basketMomentMatchPrice_single_eq_bsCallPrice`: with one asset, forward `F = S·e^{rT}` and
+  `DF = e^{−rT}`, the moment-matched price is the Black–Scholes call `bsCallPrice K r σ S T`;
   `basketMomentMatchPrice_single_eq_integral` adds that, under `BSCallHyp`, this is the
   discounted expected call payoff — so the approximation is exact for one asset.
 * `integral_basket_eq_basketM1`, `integral_basket_sq_eq_basketM2`: `M₁` and `M₂` are the
@@ -101,15 +98,23 @@ neither is proved here). Otherwise the value comes from Mathlib's conventions fo
 noncomputable def basketEffVol {n : ℕ} (w F σ : Fin n → ℝ) (ρ : Fin n → Fin n → ℝ) (T : ℝ) : ℝ :=
   Real.sqrt (Real.log (basketM2 w F σ ρ T / (basketM1 w F) ^ 2) / T)
 
-/-- **The moment-matching basket call price**: the Garman-normal BS closed
-form at `A = DF · M₁`, discount factor `DF`, and the matched effective
-volatility. Documented as an **approximation**: the true basket law is not
-lognormal, so this is not claimed to equal the discounted expected basket
-payoff — only that it is literally the BS closed form at these matched
-moments. -/
-noncomputable def basketMomentMatchPrice {n : ℕ} (w F σ : Fin n → ℝ) (ρ : Fin n → Fin n → ℝ)
-    (K DF T : ℝ) : ℝ :=
-  bsVGarman (DF * basketM1 w F) K DF (basketEffVol w F σ ρ T) T
+/-- The closed-form call formula at the basket's matched lognormal moments. -/
+noncomputable def basketMomentMatchFormula {n : ℕ} (w F σ : Fin n → ℝ)
+    (ρ : Fin n → Fin n → ℝ) (K DF T : ℝ) : ℝ :=
+  bsGarmanCallFormula (DF * basketM1 w F) K DF (basketEffVol w F σ ρ T) T
+
+/-- The call value in the moment-matched lognormal model, with present value of the forward
+`DF · M₁`. It approximates the original basket call. -/
+noncomputable def basketMomentMatchPrice {n : ℕ} (w F σ : Fin n → ℝ)
+    (ρ : Fin n → Fin n → ℝ) (K DF T : ℝ) : ℝ :=
+  bsGarmanCallPrice (DF * basketM1 w F) K DF (basketEffVol w F σ ρ T) T
+
+/-- The value in the proxy model has the moment-matching formula at positive inputs. -/
+theorem basketMomentMatchPrice_eq_formula {n : ℕ} (w F σ : Fin n → ℝ)
+    (ρ : Fin n → Fin n → ℝ) {K DF T : ℝ} (hM : 0 < basketM1 w F) (hK : 0 < K)
+    (hDF : 0 < DF) (hσ : 0 < basketEffVol w F σ ρ T) (hT : 0 < T) :
+    basketMomentMatchPrice w F σ ρ K DF T = basketMomentMatchFormula w F σ ρ K DF T :=
+  bsGarmanCallPrice_eq_formula (mul_pos hDF hM) hK hDF hσ hT
 
 /-- **Single-asset consistency check**: a "basket" of one asset with weight
 `1` and (trivial) self-correlation `1` collapses the moment-matched
@@ -132,11 +137,29 @@ theorem basketEffVol_single (F σ T : ℝ) (hF : F ≠ 0) (hT : 0 < T) (hσ : 0 
 `F = S·e^{rT}`, discount factor `e^{−rT}` and self-correlation `1`, the moment-matched price
 is the Black–Scholes call `bsCallFormula K r σ S T`: the matched volatility is `σ`
 (`basketEffVol_single`), `DF·M₁ = S`, and `bsCallFormula` is the Garman form at `DF = e^{−rT}`
-(`bsCallFormula_eq_bsVGarman_standard`). -/
-theorem basketMomentMatchPrice_single_eq_bsCallFormula (S K r σ T : ℝ) (hS : 0 < S) (hK : 0 < K)
+(`bsCallFormula_eq_bsGarmanCallFormula_standard`). -/
+theorem basketMomentMatchFormula_single_eq_bsCallFormula (S K r σ T : ℝ) (hS : 0 < S) (hK : 0 < K)
+    (hT : 0 < T) (hσ : 0 ≤ σ) :
+    basketMomentMatchFormula (n := 1) (fun _ ↦ 1) (fun _ ↦ S * Real.exp (r * T)) (fun _ ↦ σ)
+      (fun _ _ ↦ 1) K (Real.exp (-(r * T))) T = bsCallFormula K r σ S T := by
+  have hM1 : basketM1 (n := 1) (fun _ ↦ 1) (fun _ ↦ S * Real.exp (r * T))
+      = S * Real.exp (r * T) := by
+    simp [basketM1]
+  have hA : Real.exp (-(r * T)) * (S * Real.exp (r * T)) = S := by
+    rw [mul_left_comm, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+  unfold basketMomentMatchFormula
+  rw [basketEffVol_single _ σ T (mul_pos hS (Real.exp_pos _)).ne' hT hσ, hM1, hA,
+    bsCallFormula_eq_bsGarmanCallFormula_standard K r σ S T hS hK]
+
+/-- **A one-asset basket is priced exactly by `bsCallPrice`.** With weight `1`, forward
+`F = S·e^{rT}`, discount factor `e^{−rT}` and self-correlation `1`, the moment-matched price
+is the Black–Scholes call `bsCallPrice K r σ S T`: the matched volatility is `σ`
+(`basketEffVol_single`), `DF·M₁ = S`, and `bsCallPrice` is the Garman form at `DF = e^{−rT}`
+(`bsCallPrice_eq_bsGarmanCallPrice_standard`). -/
+theorem basketMomentMatchPrice_single_eq_bsCallPrice (S K r σ T : ℝ) (hS : 0 < S)
     (hT : 0 < T) (hσ : 0 ≤ σ) :
     basketMomentMatchPrice (n := 1) (fun _ ↦ 1) (fun _ ↦ S * Real.exp (r * T)) (fun _ ↦ σ)
-      (fun _ _ ↦ 1) K (Real.exp (-(r * T))) T = bsCallFormula K r σ S T := by
+      (fun _ _ ↦ 1) K (Real.exp (-(r * T))) T = bsCallPrice K r σ S T := by
   have hM1 : basketM1 (n := 1) (fun _ ↦ 1) (fun _ ↦ S * Real.exp (r * T))
       = S * Real.exp (r * T) := by
     simp [basketM1]
@@ -144,11 +167,11 @@ theorem basketMomentMatchPrice_single_eq_bsCallFormula (S K r σ T : ℝ) (hS : 
     rw [mul_left_comm, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
   unfold basketMomentMatchPrice
   rw [basketEffVol_single _ σ T (mul_pos hS (Real.exp_pos _)).ne' hT hσ, hM1, hA,
-    bsCallFormula_eq_bsVGarman_standard K r σ S T hS hK]
+    bsCallPrice_eq_bsGarmanCallPrice_standard K r σ S T, Real.coe_toNNReal _ hT.le, neg_mul]
 
 /-- **For one asset the moment-matching approximation is exact**: under the Black–Scholes
 lognormal hypothesis, the one-asset moment-matched price equals the discounted expected call
-payoff (`basketMomentMatchPrice_single_eq_bsCallFormula` and
+payoff (`basketMomentMatchPrice_single_eq_bsCallPrice` and
 `integral_bsCall_payoff_eq_bsCallFormula`). -/
 theorem basketMomentMatchPrice_single_eq_integral {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {Q : Measure Ω} [IsProbabilityMeasure Q] {S K r σ T : ℝ} {Z : Ω → ℝ}
@@ -156,7 +179,8 @@ theorem basketMomentMatchPrice_single_eq_integral {Ω : Type*} {mΩ : Measurable
     basketMomentMatchPrice (n := 1) (fun _ ↦ 1) (fun _ ↦ S * Real.exp (r * T)) (fun _ ↦ σ)
         (fun _ _ ↦ 1) K (Real.exp (-(r * T))) T
       = ∫ ω, Real.exp (-r * T) * max (bsTerminal S r σ T (Z ω) - K) 0 ∂Q := by
-  rw [basketMomentMatchPrice_single_eq_bsCallFormula S K r σ T h.S_0_pos h.K_pos h.T_pos h.σ_pos.le,
+  rw [basketMomentMatchPrice_single_eq_bsCallPrice S K r σ T h.S_0_pos h.T_pos h.σ_pos.le,
+    bsCallPrice_eq_formula h.S_0_pos h.K_pos h.σ_pos h.T_pos,
     integral_bsCall_payoff_eq_bsCallFormula h]
 
 /-! ### `M₁` and `M₂` are the basket's moments in the joint lognormal model -/

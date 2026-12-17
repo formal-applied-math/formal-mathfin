@@ -39,6 +39,11 @@ probability:
 * the sign-flip and survival identities of `BivariateNormalCDF.lean` turn the closed events into
   the signs of Stulz's formula.
 
+## Main definitions
+
+* `stulzCallMaxPrice`, `stulzCallMinPrice`: the contract values of the calls on the maximum and
+  the minimum in the two-asset model with drivers of law `bivariateNormalLaw ρ`.
+
 ## Main results
 
 * `integral_esscher_bivariateNormalLaw`: a tilt of the standard bivariate normal law along the
@@ -51,6 +56,8 @@ probability:
 * `BlackScholes.value_callOnMax`, `BlackScholes.value_callOnMin`: the contracts `callOnMax K T`
   and `callOnMin K T` on the two-asset market `BlackScholes.assets₂` are worth `stulzCallMax` and
   `stulzCallMin`.
+* `stulzCallMaxPrice_eq_formula`, `stulzCallMinPrice_eq_formula`: for `ρ ^ 2 ≤ 1`, the same
+  values on the bivariate normal law.
 
 ## References
 
@@ -699,8 +706,8 @@ theorem stulz_call_min_price {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measur
   have hcall {S σ : ℝ} {W : Ω → ℝ} (hS : 0 < S) (hσ : 0 < σ)
       (hW : HasLaw W (gaussianReal 0 1) P) :
       ∫ ω, Real.exp (-(r * T)) * max (bsTerminal S r σ T (W ω) - K) 0 ∂P
-        = bsVGarman S K (Real.exp (-(r * T))) σ T := by
-    rw [← bsCallFormula_eq_bsVGarman_standard K r σ S T hS hK]
+        = bsGarmanCallFormula S K (Real.exp (-(r * T))) σ T := by
+    rw [← bsCallFormula_eq_bsGarmanCallFormula_standard K r σ S T hS hK]
     simpa only [bsCallFormula, neg_mul] using
       bs_call_formula (⟨⟨hS, hσ, hT, hW⟩, hK⟩ : BSCallHyp P S K r σ T W)
   have hA := integrable_bsTerminal hW₁ S1 r σ1 T
@@ -779,3 +786,42 @@ theorem value_callOnMin {P : Measure Ω} [IsProbabilityMeasure P] {W₁ W₂ : �
   simp [Payoff.eval, scenarioAt, assets₂]
 
 end MathFin.Contracts.BlackScholes
+
+namespace MathFin
+
+open MeasureTheory ProbabilityTheory
+open scoped NNReal
+
+/-- The call on the maximum, valued in the two-asset Black–Scholes model with common carry
+equal to the rate and drivers of law `bivariateNormalLaw ρ`. For a correlation parameter
+satisfying `ρ ^ 2 ≤ 1`, both drivers are standard normal. -/
+noncomputable def stulzCallMaxPrice (S₁ S₂ K r σ₁ σ₂ ρ : ℝ) (T : ℝ≥0) : ℝ :=
+  (Contracts.callOnMax K T).value (bivariateNormalLaw ρ) (fun _ _ ↦ Real.exp (-(r * T)))
+    (Contracts.BlackScholes.assets₂ S₁ S₂ r σ₁ σ₂ T Prod.fst Prod.snd)
+
+/-- The call on the minimum in the same two-asset model. -/
+noncomputable def stulzCallMinPrice (S₁ S₂ K r σ₁ σ₂ ρ : ℝ) (T : ℝ≥0) : ℝ :=
+  (Contracts.callOnMin K T).value (bivariateNormalLaw ρ) (fun _ _ ↦ Real.exp (-(r * T)))
+    (Contracts.BlackScholes.assets₂ S₁ S₂ r σ₁ σ₂ T Prod.fst Prod.snd)
+
+/-- Stulz's maximum formula for the contract value at positive inputs and common carry. -/
+theorem stulzCallMaxPrice_eq_formula {S₁ S₂ K r σ₁ σ₂ ρ : ℝ} {T : ℝ≥0} (hρ : ρ ^ 2 ≤ 1)
+    (hS₁ : 0 < S₁) (hS₂ : 0 < S₂) (hK : 0 < K) (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂)
+    (hT : 0 < (T : ℝ)) (hv : 0 < stulzEffVol σ₁ σ₂ ρ) :
+    stulzCallMaxPrice S₁ S₂ K r σ₁ σ₂ ρ T = stulzCallMax S₁ S₂ K r r r σ₁ σ₂ ρ T :=
+  Contracts.BlackScholes.value_callOnMax IsGaussian.hasGaussianLaw_id
+    ⟨measurable_fst.aemeasurable, map_fst_bivariateNormalLaw hρ⟩
+    ⟨measurable_snd.aemeasurable, map_snd_bivariateNormalLaw ρ⟩
+    (covariance_fst_snd_bivariateNormalLaw ρ) hS₁ hS₂ hK hσ₁ hσ₂ hT hv
+
+/-- Stulz's minimum formula for the contract value at positive inputs and common carry. -/
+theorem stulzCallMinPrice_eq_formula {S₁ S₂ K r σ₁ σ₂ ρ : ℝ} {T : ℝ≥0} (hρ : ρ ^ 2 ≤ 1)
+    (hS₁ : 0 < S₁) (hS₂ : 0 < S₂) (hK : 0 < K) (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂)
+    (hT : 0 < (T : ℝ)) (hv : 0 < stulzEffVol σ₁ σ₂ ρ) :
+    stulzCallMinPrice S₁ S₂ K r σ₁ σ₂ ρ T = stulzCallMin S₁ S₂ K r r r σ₁ σ₂ ρ T :=
+  Contracts.BlackScholes.value_callOnMin IsGaussian.hasGaussianLaw_id
+    ⟨measurable_fst.aemeasurable, map_fst_bivariateNormalLaw hρ⟩
+    ⟨measurable_snd.aemeasurable, map_snd_bivariateNormalLaw ρ⟩
+    (covariance_fst_snd_bivariateNormalLaw ρ) hS₁ hS₂ hK hσ₁ hσ₂ hT hv
+
+end MathFin

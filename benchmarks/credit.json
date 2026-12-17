@@ -550,6 +550,27 @@
       }
     },
     {
+      "id": "mf-continuous-cds-par-spread",
+      "name": "Par spread of the continuous Cox CDS",
+      "domain": "mathematical_finance",
+      "description": "In the constant-intensity Cox model with a positive intensity and maturity, the protection payment at default and the maturity value of continuously accrued premiums reinvested at the flat rate have equal present values exactly when the spread equals intensity times loss given default.",
+      "code": {
+        "lean": "import MathFin.Models.Credit.ContinuousPremium\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Cox\nopen scoped NNReal\n\n/-- Reinvested continuous premiums and the protection payment have equal value at the par spread. -/\ntheorem continuous_cds_const_par_spread {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {lam : ℝ} (hlam : 0 < lam) {ξ : Ω → ℝ} (hξmeas : Measurable ξ)\n    (hξlaw : Measure.map ξ Q = expMeasure 1) (c r R : ℝ) {T : ℝ≥0} (hT : 0 < T) :\n    (Contract.pay T (.obs () T)).value Q (fun u _ ↦ Real.exp (-(r * u)))\n        (cdsPremiumAccount (coxDefaultTime (fun _ ↦ lam) ξ) c r) =\n      (cdsProtectionAtDefault T R).value Q (fun u _ ↦ Real.exp (-(r * u)))\n        (defaultIndicator (coxDefaultTime (fun _ ↦ lam) ξ)) ↔ c = lam * (1 - R) :=\n  value_continuousCds_legs_eq_iff_const hlam hξmeas hξlaw c r R hT\n"
+      },
+      "metadata": {
+        "reference": "D. Lando, Credit Risk Modeling: Theory and Applications (2004), §8.1.1",
+        "citations": [
+          {
+            "key": "Lando2004",
+            "loc": "§8.1.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.Contracts.value_continuousCds_legs_eq_iff_const. Fubini and the Cox survival theorem value the premium account, and the first-default cashflow uses the protection-leg theorem. The spread calculation assumes a flat rate, positive horizon, a positive constant intensity and the unit-exponential clock. The terminal premium account represents continuous accrual and reinvestment; the statement is for these two cashflows."
+      }
+    },
+    {
       "id": "mf-cds-protection-leg-expectation",
       "name": "The Cox CDS Protection Leg Is an Expectation Over the Default Time",
       "domain": "mathematical_finance",

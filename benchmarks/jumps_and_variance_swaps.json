@@ -186,10 +186,10 @@
     {
       "id": "mf-merton-put-call-parity",
       "name": "Merton Jump-Diffusion Put-Call Parity",
-      "description": "For S₀, K, σ, T > 0 and a mean jump size k > −1, Merton's two Poisson series satisfy C − P = S₀ − Ke^{-rT}: the identity is between the series mertonCallFormula and mertonPutFormula. The proof reads each series as the expectation of its payoff in the jump-diffusion with Merton's lognormal jumps, so it is the parity of the discounted payoffs, with the forward worth S₀.",
+      "description": "For S₀, K, σ, T > 0 and a mean jump size k > −1, Merton's two Poisson series satisfy C − P = S₀ − Ke^{-rT}: the identity is between the call and put values mertonCallPrice and mertonPutPrice of the one-date Merton market, which at these inputs are the series mertonCallFormula and mertonPutFormula. The proof reads each series as the expectation of its payoff in the jump-diffusion with Merton's lognormal jumps, so it is the parity of the discounted payoffs, with the forward worth S₀.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Jumps.JumpDiffusionMerton\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem merton_put_call_parity_thm {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)\n    (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k) :\n    MathFin.mertonCallFormula S_0 K r σ T k δ Λ\n        - MathFin.mertonPutFormula S_0 K r σ T k δ Λ\n      = S_0 - K * Real.exp (-r * T) :=\n  MathFin.merton_put_call_parity δ Λ hS_0 hK hσ hT hk\n"
+        "lean": "import MathFin.Models.Jumps.MertonPrices\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem merton_put_call_parity_thm {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)\n    (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k) :\n    MathFin.mertonCallPrice S_0 K r σ T k δ Λ\n        - MathFin.mertonPutPrice S_0 K r σ T k δ Λ\n      = S_0 - K * Real.exp (-r * T) := by\n  simpa only [neg_mul] using\n    MathFin.mertonCallPrice_sub_putPrice (r := r) (δ := δ) (Λ := Λ) hS_0 hK hσ hT hk\n"
       },
       "metadata": {
         "chapter": 9,
@@ -201,16 +201,16 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. On the canonical jump-diffusion model with Merton's log-jump law the call and the put are the two series (JumpDiffusionHyp.call_eq_mertonCallFormula, put_eq_mertonPutFormula, each from its own Poisson mixing formula and Gaussian smoothing), the discounted put payoff is the call payoff minus the forward plus the strike (integral_discounted_put_payoff), and the forward is S₀ at the compensator (discounted_terminal_merton). Put–call parity is not an input to the put formula. Lives in MathFin/Models/Jumps/JumpDiffusionMerton.lean. Axioms-clean."
+        "formalization_scope": "The claim compares the two contract values in the canonical one-date Merton market. Full formal proof. On the canonical jump-diffusion model with Merton's log-jump law the call and the put are the two series (JumpDiffusionHyp.call_eq_mertonCallFormula, put_eq_mertonPutFormula, each from its own Poisson mixing formula and Gaussian smoothing), the discounted put payoff is the call payoff minus the forward plus the strike (integral_discounted_put_payoff), and the forward is S₀ at the compensator (discounted_terminal_merton). Put–call parity is not an input to the put formula. Lives in MathFin/Models/Jumps/JumpDiffusionMerton.lean. Axioms-clean."
       }
     },
     {
       "id": "mf-merton-dominance",
       "name": "Merton Jump-Diffusion Dominance: Jump Risk Is Never Free",
-      "description": "C_BS(S₀, σ) ≤ C_Merton(S₀, σ, k, δ, Λ) for every expected jump count Λ, mean jump size k > −1, and jump vol δ: the option value under jump risk dominates the Black-Scholes value at the diffusion vol. The two jump channels are separately priced: conditional vols exceed σ (vega), and the compensated conditional spots are a mean-preserving spread of S₀ (gamma convexity + Jensen via the compensation identity).",
+      "description": "C_BS(S₀, σ) ≤ C_Merton(S₀, σ, k, δ, Λ), between the market values bsCallPrice and mertonCallPrice, for S₀, K, σ, T > 0, every expected jump count Λ, mean jump size k > −1, and jump vol δ: the option value under jump risk dominates the Black-Scholes value at the diffusion vol. The two jump channels are separately priced: conditional vols exceed σ (vega), and the compensated conditional spots are a mean-preserving spread of S₀ (gamma convexity + Jensen via the compensation identity).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Jumps.MertonDominance\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem merton_dominance_thm {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)\n    (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k) :\n    MathFin.bsCallFormula K r σ S_0 T ≤ MathFin.mertonCallFormula S_0 K r σ T k δ Λ :=\n  MathFin.bsCallFormula_le_mertonCallFormula δ Λ hS_0 hK hσ hT hk\n"
+        "lean": "import MathFin.Models.Jumps.MertonPrices\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem merton_dominance_thm {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)\n    (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k) :\n    MathFin.bsCallPrice K r σ S_0 T ≤ MathFin.mertonCallPrice S_0 K r σ T k δ Λ :=\n  MathFin.bsCallPrice_le_mertonCallPrice (δ := δ) (Λ := Λ) hS_0 hK hσ hT hk\n"
       },
       "metadata": {
         "chapter": 9,
@@ -222,7 +222,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in two reductions: (1) per-term vol-monotonicity (strictMonoOn_bsCallFormula_sigma, vega > 0) lowers the jump vol to δ = 0; (2) at δ = 0 the mixture dominates bsCallFormula by the supporting-tangent bound bsCallFormula_spot_tangent_le, from the spot-direction strict convexity strictConvexOn_bsCallFormula_S (gamma > 0, second-derivative test, SpotConvexity.lean — the spot-side counterpart of strictConvexOn_bsCallFormula_K), and the tangent's linear term integrates to zero by the compensation identity integral_mertonSpot. Lives in MathFin/Models/Jumps/MertonDominance.lean. Axioms-clean."
+        "formalization_scope": "The proof compares canonical Black–Scholes and Merton call values on the positive-parameter domain. Full formal proof in two reductions: (1) per-term vol-monotonicity (strictMonoOn_bsCallFormula_sigma, vega > 0) lowers the jump vol to δ = 0; (2) at δ = 0 the mixture dominates bsCallFormula by the supporting-tangent bound bsCallFormula_spot_tangent_le, from the spot-direction strict convexity strictConvexOn_bsCallFormula_S (gamma > 0, second-derivative test, SpotConvexity.lean — the spot-side counterpart of strictConvexOn_bsCallFormula_K), and the tangent's linear term integrates to zero by the compensation identity integral_mertonSpot. Lives in MathFin/Models/Jumps/MertonDominance.lean. Axioms-clean."
       }
     },
     {
@@ -313,10 +313,10 @@
     {
       "id": "mf-merton-delta",
       "name": "Merton Jump-Diffusion Delta",
-      "description": "For the Merton jump-diffusion call price C(S) = ∑ₙ wₙ C_BS(S·cₙ, σₙ) (mertonCallFormula), with Poisson weights wₙ = e^{-Λ}Λⁿ/n!, jump factors cₙ = e^{-kΛ}(1+k)ⁿ and conditional volatilities σₙ = √(σ² + nδ²/T), and K, σ, T > 0, k > −1: at every spot S > 0 the price is differentiable in S with delta ∂C/∂S = ∑ₙ wₙ cₙ Φ(d₁ⁿ) (mertonDelta), d₁ⁿ the Black–Scholes d₁ at spot S·cₙ and volatility σₙ, and 0 < Δ < 1. The upper bound is ∑ₙ wₙcₙ = 1, the compensation identity at S = 1, together with Φ < 1.",
+      "description": "For the Merton call price C, the European call's value mertonCallPrice in the one-date jump-diffusion market with compensated drift and Gaussian log-jumps, which at positive inputs is the series C(S) = ∑ₙ wₙ C_BS(S·cₙ, σₙ) (mertonCallFormula), with Poisson weights wₙ = e^{-Λ}Λⁿ/n!, jump factors cₙ = e^{-kΛ}(1+k)ⁿ and conditional volatilities σₙ = √(σ² + nδ²/T), and K, σ, T > 0, k > −1: at every spot S > 0 the price is differentiable in S with delta ∂C/∂S = ∑ₙ wₙ cₙ Φ(d₁ⁿ) (mertonDelta), d₁ⁿ the Black–Scholes d₁ at spot S·cₙ and volatility σₙ, and 0 < Δ < 1. The upper bound is ∑ₙ wₙcₙ = 1, the compensation identity at S = 1, together with Φ < 1.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Jumps.MertonGreeks\n\nopen scoped NNReal\n\n/-- **The Merton delta.** The Merton call price has spot derivative `∑ₙ wₙ cₙ Φ(d₁ⁿ)`, strictly\nbetween `0` and `1`. -/\ntheorem merton_delta_thm {K r σ T k δ : ℝ} {Λ : ℝ≥0} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)\n    (hk : -1 < k) {S : ℝ} (hS : 0 < S) :\n    HasDerivAt (fun s ↦ MathFin.mertonCallFormula s K r σ T k δ Λ)\n        (MathFin.mertonDelta S K r σ T k δ Λ) S ∧\n      0 < MathFin.mertonDelta S K r σ T k δ Λ ∧ MathFin.mertonDelta S K r σ T k δ Λ < 1 :=\n  ⟨MathFin.hasDerivAt_mertonCallFormula_spot hK hσ hT hk hS, MathFin.mertonDelta_pos hk S,\n    MathFin.mertonDelta_lt_one hk S⟩\n"
+        "lean": "import MathFin.Models.Jumps.MertonPrices\n\nopen scoped NNReal\n\n/-- **The Merton delta.** The Merton call price has spot derivative `∑ₙ wₙ cₙ Φ(d₁ⁿ)`, strictly\nbetween `0` and `1`. -/\ntheorem merton_delta_thm {K r σ T k δ : ℝ} {Λ : ℝ≥0} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)\n    (hk : -1 < k) {S : ℝ} (hS : 0 < S) :\n    HasDerivAt (fun s ↦ MathFin.mertonCallPrice s K r σ T k δ Λ)\n        (MathFin.mertonDelta S K r σ T k δ Λ) S ∧\n      0 < MathFin.mertonDelta S K r σ T k δ Λ ∧ MathFin.mertonDelta S K r σ T k δ Λ < 1 :=\n  ⟨MathFin.hasDerivAt_mertonCallPrice_spot hK hσ hT hk hS, MathFin.mertonDelta_pos hk S,\n    MathFin.mertonDelta_lt_one hk S⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -328,16 +328,16 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: the Poisson series of Black–Scholes prices is differentiated term by term on S > 0 (hasDerivAt_tsum_of_isPreconnected); each term is the Black–Scholes delta (hasDerivAt_bsCallFormula_S) through the chain rule S ↦ S·cₙ, bounded by wₙcₙ, and ∑ₙ wₙcₙ = 1 (hasSum_weights_mul_mertonSpot_one, the Poisson pgf at 1 + k). The bounds are Summable.tsum_pos and Summable.tsum_lt_tsum with Φ ∈ (0, 1) on the no-jump term. Lives in MathFin/Models/Jumps/MertonGreeks.lean. Axioms-clean."
+        "formalization_scope": "The price statement in MertonPrices.lean uses the canonical contract value, which equals the series on the positive-parameter domain. Full formal proof: the Poisson series of Black–Scholes prices is differentiated term by term on S > 0 (hasDerivAt_tsum_of_isPreconnected); each term is the Black–Scholes delta (hasDerivAt_bsCallFormula_S) through the chain rule S ↦ S·cₙ, bounded by wₙcₙ, and ∑ₙ wₙcₙ = 1 (hasSum_weights_mul_mertonSpot_one, the Poisson pgf at 1 + k). The bounds are Summable.tsum_pos and Summable.tsum_lt_tsum with Φ ∈ (0, 1) on the no-jump term. Lives in MathFin/Models/Jumps/MertonGreeks.lean. Axioms-clean."
       }
     },
     {
       "id": "mf-merton-gamma",
       "name": "Merton Jump-Diffusion Gamma",
-      "description": "For the Merton jump-diffusion call price C(S) = ∑ₙ wₙ C_BS(S·cₙ, σₙ) (mertonCallFormula), with Poisson weights wₙ = e^{-Λ}Λⁿ/n!, jump factors cₙ = e^{-kΛ}(1+k)ⁿ and conditional volatilities σₙ = √(σ² + nδ²/T), and K, σ, T > 0, k > −1: at every spot S > 0 the second spot derivative of the price, stated for the price itself as the derivative of deriv C, is ∑ₙ wₙ cₙ ϕ(d₁ⁿ)/(S σₙ √T) (mertonGamma), and it is positive. This entry states the second derivative; the strict convexity of C in S that it implies is the entry mf-merton-call-convex-in-spot.",
+      "description": "For the Merton call price C, the European call's value mertonCallPrice in the one-date jump-diffusion market with compensated drift and Gaussian log-jumps, which at positive inputs is the series C(S) = ∑ₙ wₙ C_BS(S·cₙ, σₙ) (mertonCallFormula), with Poisson weights wₙ = e^{-Λ}Λⁿ/n!, jump factors cₙ = e^{-kΛ}(1+k)ⁿ and conditional volatilities σₙ = √(σ² + nδ²/T), and K, σ, T > 0, k > −1: at every spot S > 0 the second spot derivative of the price, stated for the price itself as the derivative of deriv C, is ∑ₙ wₙ cₙ ϕ(d₁ⁿ)/(S σₙ √T) (mertonGamma), and it is positive. This entry states the second derivative; the strict convexity of C in S that it implies is the entry mf-merton-call-convex-in-spot.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Jumps.MertonGreeks\n\nopen scoped NNReal\n\n/-- **The Merton gamma.** The spot derivative of `∂C/∂S` is `∑ₙ wₙ cₙ ϕ(d₁ⁿ)/(S σₙ √T)`, and it\nis positive. -/\ntheorem merton_gamma_thm {K r σ T k δ : ℝ} {Λ : ℝ≥0} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)\n    (hk : -1 < k) {S : ℝ} (hS : 0 < S) :\n    HasDerivAt (deriv fun s ↦ MathFin.mertonCallFormula s K r σ T k δ Λ)\n        (MathFin.mertonGamma S K r σ T k δ Λ) S ∧\n      0 < MathFin.mertonGamma S K r σ T k δ Λ :=\n  ⟨MathFin.hasDerivAt_deriv_mertonCallFormula_spot hK hσ hT hk hS,\n    MathFin.mertonGamma_pos hσ hT hk hS⟩\n"
+        "lean": "import MathFin.Models.Jumps.MertonPrices\n\nopen scoped NNReal\n\n/-- **The Merton gamma.** The spot derivative of `∂C/∂S` is `∑ₙ wₙ cₙ ϕ(d₁ⁿ)/(S σₙ √T)`, and it\nis positive. -/\ntheorem merton_gamma_thm {K r σ T k δ : ℝ} {Λ : ℝ≥0} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)\n    (hk : -1 < k) {S : ℝ} (hS : 0 < S) :\n    HasDerivAt (deriv fun s ↦ MathFin.mertonCallPrice s K r σ T k δ Λ)\n        (MathFin.mertonGamma S K r σ T k δ Λ) S ∧\n      0 < MathFin.mertonGamma S K r σ T k δ Λ :=\n  ⟨MathFin.hasDerivAt_deriv_mertonCallPrice_spot hK hσ hT hk hS,\n    MathFin.mertonGamma_pos hσ hT hk hS⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -349,16 +349,16 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: the delta series is differentiated term by term on (S/2, ∞), each term being the Black–Scholes gamma formula (hasDerivAt_Phi_bsd1_S) through S ↦ S·cₙ, bounded by wₙcₙ/((S/2)σ√T) since ϕ ≤ 1 and σₙ ≥ σ (hasDerivAt_mertonDelta). The delta series is ∂C/∂S on all of S > 0, so hasDerivAt_deriv_of_eventually states the result for deriv C. Positivity: every term is nonnegative and the no-jump term is positive. Lives in MathFin/Models/Jumps/MertonGreeks.lean. Axioms-clean."
+        "formalization_scope": "The price statement in MertonPrices.lean uses the canonical contract value, which equals the series on the positive-parameter domain. Full formal proof: the delta series is differentiated term by term on (S/2, ∞), each term being the Black–Scholes gamma formula (hasDerivAt_Phi_bsd1_S) through S ↦ S·cₙ, bounded by wₙcₙ/((S/2)σ√T) since ϕ ≤ 1 and σₙ ≥ σ (hasDerivAt_mertonDelta). The delta series is ∂C/∂S on all of S > 0, so hasDerivAt_deriv_of_eventually states the result for deriv C. Positivity: every term is nonnegative and the no-jump term is positive. Lives in MathFin/Models/Jumps/MertonGreeks.lean. Axioms-clean."
       }
     },
     {
       "id": "mf-merton-vega",
       "name": "Merton Jump-Diffusion Vega",
-      "description": "For the Merton jump-diffusion call price C(S) = ∑ₙ wₙ C_BS(S·cₙ, σₙ) (mertonCallFormula), with Poisson weights wₙ = e^{-Λ}Λⁿ/n!, jump factors cₙ = e^{-kΛ}(1+k)ⁿ and conditional volatilities σₙ = √(σ² + nδ²/T), and K, σ, T > 0, k > −1, and S > 0: the price is differentiable in the diffusion volatility σ with vega ∂C/∂σ = ∑ₙ wₙ S cₙ ϕ(d₁ⁿ) √T · σ/σₙ (mertonVega), where σ/σₙ = ∂σₙ/∂σ, and the vega is positive.",
+      "description": "For the Merton call price C, the European call's value mertonCallPrice in the one-date jump-diffusion market with compensated drift and Gaussian log-jumps, which at positive inputs is the series C(S) = ∑ₙ wₙ C_BS(S·cₙ, σₙ) (mertonCallFormula), with Poisson weights wₙ = e^{-Λ}Λⁿ/n!, jump factors cₙ = e^{-kΛ}(1+k)ⁿ and conditional volatilities σₙ = √(σ² + nδ²/T), and K, σ, T > 0, k > −1, and S > 0: the price is differentiable in the diffusion volatility σ with vega ∂C/∂σ = ∑ₙ wₙ S cₙ ϕ(d₁ⁿ) √T · σ/σₙ (mertonVega), where σ/σₙ = ∂σₙ/∂σ, and the vega is positive.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Jumps.MertonGreeks\n\nopen scoped NNReal\n\n/-- **The Merton vega.** The Merton call price has `σ`-derivative `∑ₙ wₙ S cₙ ϕ(d₁ⁿ) √T · σ/σₙ`,\nand it is positive. -/\ntheorem merton_vega_thm {K r σ T k δ : ℝ} {Λ : ℝ≥0} {S : ℝ} (hS : 0 < S) (hK : 0 < K)\n    (hT : 0 < T) (hk : -1 < k) (hσ : 0 < σ) :\n    HasDerivAt (fun s ↦ MathFin.mertonCallFormula S K r s T k δ Λ)\n        (MathFin.mertonVega S K r σ T k δ Λ) σ ∧\n      0 < MathFin.mertonVega S K r σ T k δ Λ :=\n  ⟨MathFin.hasDerivAt_mertonCallFormula_sigma hS hK hT hk hσ,\n    MathFin.mertonVega_pos hS hT hk hσ⟩\n"
+        "lean": "import MathFin.Models.Jumps.MertonPrices\n\nopen scoped NNReal\n\n/-- **The Merton vega.** The Merton call price has `σ`-derivative `∑ₙ wₙ S cₙ ϕ(d₁ⁿ) √T · σ/σₙ`,\nand it is positive. -/\ntheorem merton_vega_thm {K r σ T k δ : ℝ} {Λ : ℝ≥0} {S : ℝ} (hS : 0 < S) (hK : 0 < K)\n    (hT : 0 < T) (hk : -1 < k) (hσ : 0 < σ) :\n    HasDerivAt (fun s ↦ MathFin.mertonCallPrice S K r s T k δ Λ)\n        (MathFin.mertonVega S K r σ T k δ Λ) σ ∧\n      0 < MathFin.mertonVega S K r σ T k δ Λ :=\n  ⟨MathFin.hasDerivAt_mertonCallPrice_sigma hS hK hT hk hσ,\n    MathFin.mertonVega_pos hS hT hk hσ⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -370,16 +370,16 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: each term is the Black–Scholes vega (hasDerivAt_bsCallFormula_sigma) composed with σ ↦ σₙ = √(σ² + nδ²/T), whose derivative is σ/σₙ (hasDerivAt_mertonVol_sigma); on σ > 0 each term's derivative is at most wₙ S cₙ √T, since ϕ ≤ 1 and σ ≤ σₙ, and those sum to S√T, so the series is differentiated term by term. Lives in MathFin/Models/Jumps/MertonGreeks.lean. Axioms-clean."
+        "formalization_scope": "The price statement in MertonPrices.lean uses the canonical contract value, which equals the series on the positive-parameter domain. Full formal proof: each term is the Black–Scholes vega (hasDerivAt_bsCallFormula_sigma) composed with σ ↦ σₙ = √(σ² + nδ²/T), whose derivative is σ/σₙ (hasDerivAt_mertonVol_sigma); on σ > 0 each term's derivative is at most wₙ S cₙ √T, since ϕ ≤ 1 and σ ≤ σₙ, and those sum to S√T, so the series is differentiated term by term. Lives in MathFin/Models/Jumps/MertonGreeks.lean. Axioms-clean."
       }
     },
     {
       "id": "mf-merton-call-convex-in-spot",
       "name": "Merton Call Price Is Increasing and Strictly Convex in the Spot",
-      "description": "For the Merton jump-diffusion call price C(S) = ∑ₙ wₙ C_BS(S·cₙ, σₙ) (mertonCallFormula), with Poisson weights wₙ = e^{-Λ}Λⁿ/n!, jump factors cₙ = e^{-kΛ}(1+k)ⁿ and conditional volatilities σₙ = √(σ² + nδ²/T), and K, T > 0, k > −1, σ > 0: on spots S ∈ (0, ∞) the call price is strictly increasing and strictly convex in S. Both follow from the Greeks: the delta is positive, and it strictly increases because the gamma is positive.",
+      "description": "For the Merton call price C, the European call's value mertonCallPrice in the one-date jump-diffusion market with compensated drift and Gaussian log-jumps, which at positive inputs is the series C(S) = ∑ₙ wₙ C_BS(S·cₙ, σₙ) (mertonCallFormula), with Poisson weights wₙ = e^{-Λ}Λⁿ/n!, jump factors cₙ = e^{-kΛ}(1+k)ⁿ and conditional volatilities σₙ = √(σ² + nδ²/T), and K, T > 0, k > −1, σ > 0: on spots S ∈ (0, ∞) the call price is strictly increasing and strictly convex in S. Both follow from the Greeks: the delta is positive, and it strictly increases because the gamma is positive.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Jumps.MertonGreeks\n\nopen Set\nopen scoped NNReal\n\n/-- **The shape of the Merton call in the spot.** On `(0, ∞)` the price is strictly increasing\nand strictly convex in the spot. -/\ntheorem merton_call_convex_in_spot_thm {K r σ T k δ : ℝ} {Λ : ℝ≥0} (hK : 0 < K) (hσ : 0 < σ)\n    (hT : 0 < T) (hk : -1 < k) :\n    StrictMonoOn (fun s ↦ MathFin.mertonCallFormula s K r σ T k δ Λ) (Ioi 0) ∧\n      StrictConvexOn ℝ (Ioi 0) fun s ↦ MathFin.mertonCallFormula s K r σ T k δ Λ :=\n  ⟨MathFin.mertonCallFormula_strictMonoOn_spot hK hσ hT hk,\n    MathFin.mertonCallFormula_strictConvexOn_spot hK hσ hT hk⟩\n"
+        "lean": "import MathFin.Models.Jumps.MertonPrices\n\nopen Set\nopen scoped NNReal\n\n/-- **The shape of the Merton call in the spot.** On `(0, ∞)` the price is strictly increasing\nand strictly convex in the spot. -/\ntheorem merton_call_convex_in_spot_thm {K r σ T k δ : ℝ} {Λ : ℝ≥0} (hK : 0 < K) (hσ : 0 < σ)\n    (hT : 0 < T) (hk : -1 < k) :\n    StrictMonoOn (fun s ↦ MathFin.mertonCallPrice s K r σ T k δ Λ) (Ioi 0) ∧\n      StrictConvexOn ℝ (Ioi 0) fun s ↦ MathFin.mertonCallPrice s K r σ T k δ Λ :=\n  ⟨MathFin.mertonCallPrice_strictMonoOn_spot hK hσ hT hk,\n    MathFin.mertonCallPrice_strictConvexOn_spot hK hσ hT hk⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -391,16 +391,16 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof from the Greeks: strictMonoOn_of_deriv_pos with the delta (hasDerivAt_mertonCallFormula_spot, mertonDelta_pos) gives the strict increase; the derivative of the price is the delta on all of (0, ∞), and it strictly increases by the same lemma applied to the gamma (hasDerivAt_deriv_mertonCallFormula_spot, mertonGamma_pos), so StrictMonoOn.strictConvexOn_of_deriv gives strict convexity. Lives in MathFin/Models/Jumps/MertonGreeks.lean. Axioms-clean."
+        "formalization_scope": "The price statement in MertonPrices.lean uses the canonical contract value, which equals the series on the positive-parameter domain. Full formal proof from the Greeks: strictMonoOn_of_deriv_pos with the delta (hasDerivAt_mertonCallFormula_spot, mertonDelta_pos) gives the strict increase; the derivative of the price is the delta on all of (0, ∞), and it strictly increases by the same lemma applied to the gamma (hasDerivAt_deriv_mertonCallFormula_spot, mertonGamma_pos), so StrictMonoOn.strictConvexOn_of_deriv gives strict convexity. Lives in MathFin/Models/Jumps/MertonGreeks.lean. Axioms-clean."
       }
     },
     {
       "id": "mf-merton-call-increasing-in-vol",
       "name": "Merton Call Price Is Strictly Increasing in the Diffusion Volatility",
-      "description": "For the Merton jump-diffusion call price C(S) = ∑ₙ wₙ C_BS(S·cₙ, σₙ) (mertonCallFormula), with Poisson weights wₙ = e^{-Λ}Λⁿ/n!, jump factors cₙ = e^{-kΛ}(1+k)ⁿ and conditional volatilities σₙ = √(σ² + nδ²/T), and K, T > 0, k > −1, and S > 0: on σ ∈ (0, ∞) the call price is strictly increasing in the diffusion volatility σ, because the vega is positive. The jump parameters k, δ, Λ are held fixed.",
+      "description": "For the Merton call price C, the European call's value mertonCallPrice in the one-date jump-diffusion market with compensated drift and Gaussian log-jumps, which at positive inputs is the series C(S) = ∑ₙ wₙ C_BS(S·cₙ, σₙ) (mertonCallFormula), with Poisson weights wₙ = e^{-Λ}Λⁿ/n!, jump factors cₙ = e^{-kΛ}(1+k)ⁿ and conditional volatilities σₙ = √(σ² + nδ²/T), and K, T > 0, k > −1, and S > 0: on σ ∈ (0, ∞) the call price is strictly increasing in the diffusion volatility σ, because the vega is positive. The jump parameters k, δ, Λ are held fixed.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Jumps.MertonGreeks\n\nopen Set\nopen scoped NNReal\n\n/-- **The Merton call increases with the diffusion volatility.** On `(0, ∞)` the price is\nstrictly increasing in `σ`. -/\ntheorem merton_call_increasing_in_vol_thm {K r T k δ : ℝ} {Λ : ℝ≥0} {S : ℝ} (hS : 0 < S)\n    (hK : 0 < K) (hT : 0 < T) (hk : -1 < k) :\n    StrictMonoOn (fun s ↦ MathFin.mertonCallFormula S K r s T k δ Λ) (Ioi 0) :=\n  MathFin.mertonCallFormula_strictMonoOn_sigma hS hK hT hk\n"
+        "lean": "import MathFin.Models.Jumps.MertonPrices\n\nopen Set\nopen scoped NNReal\n\n/-- **The Merton call increases with the diffusion volatility.** On `(0, ∞)` the price is\nstrictly increasing in `σ`. -/\ntheorem merton_call_increasing_in_vol_thm {K r T k δ : ℝ} {Λ : ℝ≥0} {S : ℝ} (hS : 0 < S)\n    (hK : 0 < K) (hT : 0 < T) (hk : -1 < k) :\n    StrictMonoOn (fun s ↦ MathFin.mertonCallPrice S K r s T k δ Λ) (Ioi 0) :=\n  MathFin.mertonCallPrice_strictMonoOn_sigma hS hK hT hk\n"
       },
       "metadata": {
         "chapter": 9,
@@ -412,7 +412,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: strictMonoOn_of_deriv_pos with the vega (hasDerivAt_mertonCallFormula_sigma, mertonVega_pos) on σ ∈ (0, ∞). Lives in MathFin/Models/Jumps/MertonGreeks.lean. Axioms-clean."
+        "formalization_scope": "The price statement in MertonPrices.lean uses the canonical contract value, which equals the series on the positive-parameter domain. Full formal proof: strictMonoOn_of_deriv_pos with the vega (hasDerivAt_mertonCallFormula_sigma, mertonVega_pos) on σ ∈ (0, ∞). Lives in MathFin/Models/Jumps/MertonGreeks.lean. Axioms-clean."
       }
     },
     {
@@ -1250,9 +1250,9 @@
       "id": "mf-merton-strike-derivatives",
       "name": "The Strike Derivatives of Merton's Call Price: Merton's Digital Series and Merton's Density Series",
       "domain": "mathematical_finance",
-      "description": "Let C(K) = mertonCallFormula = ∑ₙ wₙ C_BS(S·cₙ, K, σₙ) be Merton's (1976) call price (mf-merton-call-series), with Poisson weights wₙ = e^{−Λ}Λⁿ/n!, jump factors cₙ = e^{−kΛ}(1 + k)ⁿ and volatilities σₙ = √(σ² + nδ²/T). For S, σ, T, K > 0 and k > −1: C is differentiable in the strike at K with ∂C/∂K = −D, where D = mertonDigitalFormula = ∑ₙ wₙ e^{−rT}Φ(d₂ⁿ) is the Poisson mixture of the Black–Scholes cash-or-nothing prices at the spots S·cₙ and volatilities σₙ; D is differentiable at K with ∂D/∂K = −e^{−rT}·mertonTerminalPDF, where mertonTerminalPDF = ∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K) is the Poisson mixture of the lognormal density formula lognormalTerminalPDF of mf-breeden-litzenberger; and ∂C/∂K is differentiable at K with ∂²C/∂K² = e^{−rT}·mertonTerminalPDF. This is Breeden–Litzenberger for Merton's series as a function of the strike. With Gaussian log-jumps N(log(1 + k) − δ²/2, δ²), the two series at maturity τ and expected jump count Λτ are the jump-diffusion's digital price at the compensated drift b = r − σ²/2 − Λk (mf-jump-diffusion-merton-digital) and the density of its price at any drift b, with r = b + σ²/2 + Λk (mf-jump-diffusion-merton-density).",
+      "description": "Let C(K) = mertonCallPrice, Merton's call value in the one-date market, which at positive inputs is mertonCallFormula = ∑ₙ wₙ C_BS(S·cₙ, K, σₙ) be Merton's (1976) call price (mf-merton-call-series), with Poisson weights wₙ = e^{−Λ}Λⁿ/n!, jump factors cₙ = e^{−kΛ}(1 + k)ⁿ and volatilities σₙ = √(σ² + nδ²/T). For S, σ, T, K > 0 and k > −1: C is differentiable in the strike at K with ∂C/∂K = −D, where D = mertonDigitalPrice, the cash digital's value, which at positive inputs is mertonDigitalFormula = ∑ₙ wₙ e^{−rT}Φ(d₂ⁿ) is the Poisson mixture of the Black–Scholes cash-or-nothing prices at the spots S·cₙ and volatilities σₙ; D is differentiable at K with ∂D/∂K = −e^{−rT}·mertonTerminalPDF, where mertonTerminalPDF = ∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K) is the Poisson mixture of the lognormal density formula lognormalTerminalPDF of mf-breeden-litzenberger; and ∂C/∂K is differentiable at K with ∂²C/∂K² = e^{−rT}·mertonTerminalPDF. This is Breeden–Litzenberger for Merton's series as a function of the strike. With Gaussian log-jumps N(log(1 + k) − δ²/2, δ²), the two series at maturity τ and expected jump count Λτ are the jump-diffusion's digital price at the compensated drift b = r − σ²/2 − Λk (mf-jump-diffusion-merton-digital) and the density of its price at any drift b, with r = b + σ²/2 + Λk (mf-jump-diffusion-merton-density).",
       "code": {
-        "lean": "import MathFin.Models.Jumps.MertonStrikeGreeks\n\nopen scoped NNReal\n\n/-- **The strike derivatives of Merton's call price**: `∂C/∂K = −mertonDigitalFormula`,\n`∂D/∂K = −e^{−rT}·mertonTerminalPDF` and `∂²C/∂K² = e^{−rT}·mertonTerminalPDF`. -/\ntheorem merton_strike_derivatives_thm {S K r σ T k δ : ℝ} {Λ : ℝ≥0} (hS : 0 < S) (hσ : 0 < σ)\n    (hT : 0 < T) (hk : -1 < k) (hK : 0 < K) :\n    HasDerivAt (fun x ↦ MathFin.mertonCallFormula S x r σ T k δ Λ)\n        (-MathFin.mertonDigitalFormula S K r σ T k δ Λ) K ∧\n      HasDerivAt (fun x ↦ MathFin.mertonDigitalFormula S x r σ T k δ Λ)\n        (-(Real.exp (-(r * T)) * MathFin.mertonTerminalPDF S r σ T k δ Λ K)) K ∧\n      HasDerivAt (deriv fun x ↦ MathFin.mertonCallFormula S x r σ T k δ Λ)\n        (Real.exp (-(r * T)) * MathFin.mertonTerminalPDF S r σ T k δ Λ K) K :=\n  ⟨MathFin.hasDerivAt_mertonCallFormula_strike hS hσ hT hk hK,\n    MathFin.hasDerivAt_mertonDigitalFormula_strike hS hσ hT hk hK,\n    MathFin.hasDerivAt_deriv_mertonCallFormula_strike hS hσ hT hk hK⟩\n"
+        "lean": "import MathFin.Models.Jumps.MertonPrices\n\nopen scoped NNReal\n\n/-- **The strike derivatives of Merton's call price**: `∂C/∂K = −mertonDigitalPrice`,\n`∂D/∂K = −e^{−rT}·mertonTerminalPDF` and `∂²C/∂K² = e^{−rT}·mertonTerminalPDF`. -/\ntheorem merton_strike_derivatives_thm {S K r σ T k δ : ℝ} {Λ : ℝ≥0} (hS : 0 < S) (hσ : 0 < σ)\n    (hT : 0 < T) (hk : -1 < k) (hK : 0 < K) :\n    HasDerivAt (fun x ↦ MathFin.mertonCallPrice S x r σ T k δ Λ)\n        (-MathFin.mertonDigitalPrice S K r σ T k δ Λ) K ∧\n      HasDerivAt (fun x ↦ MathFin.mertonDigitalPrice S x r σ T k δ Λ)\n        (-(Real.exp (-(r * T)) * MathFin.mertonTerminalPDF S r σ T k δ Λ K)) K ∧\n      HasDerivAt (deriv fun x ↦ MathFin.mertonCallPrice S x r σ T k δ Λ)\n        (Real.exp (-(r * T)) * MathFin.mertonTerminalPDF S r σ T k δ Λ K) K :=\n  ⟨MathFin.hasDerivAt_mertonCallPrice_strike hS hσ hT hk hK,\n    MathFin.hasDerivAt_mertonDigitalPrice_strike hS hσ hT hk hK,\n    MathFin.hasDerivAt_deriv_mertonCallPrice_strike hS hσ hT hk hK⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -1267,7 +1267,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The Poisson series of Black–Scholes prices is differentiated term by term on K > 0 (Mathlib's hasDerivAt_tsum_of_isPreconnected): each term's strike derivative is minus wₙ times a Black–Scholes digital bsCashDigital (hasDerivAt_bsCallFormula_K, mf-bsV-K-deriv), at most wₙe^{−rT} in absolute value, and the Poisson weights sum to one (Mathlib's hasSum_one_poissonMeasure). The digital series mertonDigitalFormula = ∑ₙ wₙ·bsCashDigital is differentiated the same way on (K/2, ∞): each term's strike derivative is minus wₙ times the discounted lognormal density formula (hasDerivAt_bsCashDigital_K, mf-cash-digital-strike), and each term's derivative is at most wₙe^{−rT}/((K/2)σ√T) in absolute value because ϕ ≤ 1 and σₙ ≥ σ (le_mertonVol). The digital series is −∂C/∂K on all of K > 0, so hasDerivAt_deriv_of_eventually gives the second derivative of the price, as for the Merton gamma (mf-merton-gamma). Lives in MathFin/Models/Jumps/MertonStrikeGreeks.lean. Axioms-clean."
+        "formalization_scope": "The price statement in MertonPrices.lean uses the canonical contract value, which equals the series on the positive-parameter domain. Full formal proof. The Poisson series of Black–Scholes prices is differentiated term by term on K > 0 (Mathlib's hasDerivAt_tsum_of_isPreconnected): each term's strike derivative is minus wₙ times a Black–Scholes digital bsCashDigitalFormula (hasDerivAt_bsCallFormula_K, mf-bsV-K-deriv), at most wₙe^{−rT} in absolute value, and the Poisson weights sum to one (Mathlib's hasSum_one_poissonMeasure). The digital series mertonDigitalFormula = ∑ₙ wₙ·bsCashDigitalFormula is differentiated the same way on (K/2, ∞): each term's strike derivative is minus wₙ times the discounted lognormal density formula (hasDerivAt_bsCashDigitalFormula_K, mf-cash-digital-strike), and each term's derivative is at most wₙe^{−rT}/((K/2)σ√T) in absolute value because ϕ ≤ 1 and σₙ ≥ σ (le_mertonVol). The digital series is −∂C/∂K on all of K > 0, so hasDerivAt_deriv_of_eventually gives the second derivative of the price, as for the Merton gamma (mf-merton-gamma). Lives in MathFin/Models/Jumps/MertonStrikeGreeks.lean. Axioms-clean."
       }
     },
     {
@@ -1529,7 +1529,7 @@
       "id": "mf-merton-call-strictly-convex-strike",
       "name": "Merton's Call Series Is Strictly Convex in the Strike",
       "domain": "mathematical_finance",
-      "description": "Let C(K) = mertonCallFormula be Merton's (1976) call price (mf-merton-call-series), for S, σ, T > 0, k > −1, any rate r, jump-size volatility δ and expected jump count Λ. Then K ↦ C(K) is strictly convex on (0, ∞): every butterfly spread with distinct positive strikes has a positive price. The series is the call price of the jump-diffusion over T with Gaussian log-jumps N(log(1 + k) − δ²/2, δ²), the jump rate Λ/T and the compensated drift (mf-jump-diffusion-merton-1976-every-date), which is strictly convex in the strike (mf-jump-diffusion-call-convex-strike). The spot-side statement is mf-merton-call-convex-in-spot.",
+      "description": "Let C(K) = mertonCallPrice be Merton's (1976) call value in the one-date market, equal at positive strikes to mertonCallFormula (mf-merton-call-series), for S, σ, T > 0, k > −1, any rate r, jump-size volatility δ and expected jump count Λ. Then K ↦ C(K) is strictly convex on (0, ∞): every butterfly spread with distinct positive strikes has a positive price. The series is the call price of the jump-diffusion over T with Gaussian log-jumps N(log(1 + k) − δ²/2, δ²), the jump rate Λ/T and the compensated drift (mf-jump-diffusion-merton-1976-every-date), which is strictly convex in the strike (mf-jump-diffusion-call-convex-strike). The spot-side statement is mf-merton-call-convex-in-spot.",
       "metadata": {
         "chapter": 9,
         "reference": "Merton (1976), Option pricing when underlying stock returns are discontinuous, J. Financial Economics 3, 125-144",
@@ -1540,10 +1540,10 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. With τ = T and the jump rate Λ/T the expected jump count is (Λ/T)·T = Λ, and on (0, ∞) the jump-diffusion call price is Merton's series (jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula); the forward is finite because the Gaussian jump law has an exponential moment (integrable_exp_jumpDiffusionIncrementLaw, integrable_exp_gaussianReal). So strictConvexOn_jumpDiffusionCallPrice_strike (mf-jump-diffusion-call-convex-strike) transfers through StrictConvexOn.congr (mertonCallFormula_strictConvexOn_strike). No derivative of the series is taken. Lives in MathFin/Models/Jumps/JumpDiffusionStrikeConvexity.lean. Axioms-clean."
+        "formalization_scope": "The price statement in MertonPrices.lean uses the canonical contract value, which equals the series on the positive-parameter domain. Full formal proof. With τ = T and the jump rate Λ/T the expected jump count is (Λ/T)·T = Λ, and on (0, ∞) the jump-diffusion call price is Merton's series (jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula); the forward is finite because the Gaussian jump law has an exponential moment (integrable_exp_jumpDiffusionIncrementLaw, integrable_exp_gaussianReal). So strictConvexOn_jumpDiffusionCallPrice_strike (mf-jump-diffusion-call-convex-strike) transfers through StrictConvexOn.congr (mertonCallFormula_strictConvexOn_strike). No derivative of the series is taken. Lives in MathFin/Models/Jumps/JumpDiffusionStrikeConvexity.lean. Axioms-clean."
       },
       "code": {
-        "lean": "import MathFin.Models.Jumps.JumpDiffusionStrikeConvexity\n\nopen Set\nopen scoped NNReal\n\n/-- **Merton's call series is strictly convex in the strike.** -/\ntheorem merton_call_strictly_convex_strike_thm {S r σ T k δ : ℝ} (hS : 0 < S) (hσ : 0 < σ)\n    (hT : 0 < T) (hk : -1 < k) (Λ : ℝ≥0) :\n    StrictConvexOn ℝ (Ioi 0) fun K ↦ MathFin.mertonCallFormula S K r σ T k δ Λ :=\n  MathFin.mertonCallFormula_strictConvexOn_strike hS hσ hT hk Λ\n"
+        "lean": "import MathFin.Models.Jumps.MertonPrices\n\nopen Set\nopen scoped NNReal\n\n/-- **Merton's call value is strictly convex in the strike.** -/\ntheorem merton_call_strictly_convex_strike_thm {S r σ T k δ : ℝ} (hS : 0 < S) (hσ : 0 < σ)\n    (hT : 0 < T) (hk : -1 < k) (Λ : ℝ≥0) :\n    StrictConvexOn ℝ (Ioi 0) fun K ↦ MathFin.mertonCallPrice S K r σ T k δ Λ :=\n  MathFin.mertonCallPrice_strictConvexOn_strike (Λ := Λ) hS hσ hT hk\n"
       }
     },
     {

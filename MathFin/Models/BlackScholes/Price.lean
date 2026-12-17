@@ -11,24 +11,28 @@ public import MathFin.Models.BlackScholes.Formula
 /-!
 # Canonical Black–Scholes prices
 
-The European call and put are valued by `Contract.value` on the standard normal
+European vanilla and digital options are valued by `Contract.value` on the standard normal
 sample space. The terminal asset is the spot multiplied by an exponential of
-the Gaussian sample, discounted at the deterministic rate. The discounted payoffs
-are integrable for all real inputs. Negative maturity is treated as zero.
-The zero-maturity and zero-volatility values follow directly from the payoff.
+the Gaussian sample, discounted at the deterministic rate. Negative maturity is treated as zero.
+For the call and put the zero-maturity and zero-volatility formulas follow directly from the payoff.
 
 ## Main definitions
 
 * `bsCallPrice` and `bsPutPrice`: the canonical values of the European call and put.
+* `bsCashDigitalPrice` and `bsAssetDigitalPrice`: European cash- and asset-or-nothing calls.
 
 ## Main results
 
 * `bsCallPrice_eq_formula` and `bsPutPrice_eq_formula`: the closed forms at positive spot, strike,
   volatility and maturity.
+* `bsCashDigitalPrice_eq_formula` and `bsAssetDigitalPrice_eq_formula`: the digital closed forms
+  on the same positive-parameter domain.
 * `bsCallPrice_zero_tau` and `bsPutPrice_zero_tau`: the immediate exercise payoffs.
 * `bsCallPrice_zero_sigma` and `bsPutPrice_zero_sigma`: the discounted forward payoffs.
 * `value_europeanCall_eq_bsCallPrice` and `value_europeanPut_eq_bsPutPrice`: law invariance.
 * `bsCallPrice_sub_bsPutPrice`: canonical put–call parity.
+* `bsCallPrice_discountedStrike`: the rate-zero value at the discounted strike.
+* `bsCallPrice_scale`: common nonnegative scaling of the spot and strike scales the call value.
 
 ## References
 
@@ -70,6 +74,16 @@ noncomputable def bsPutPrice (K r σ S τ : ℝ) : ℝ :=
   (europeanPut K τ.toNNReal).value (gaussianReal 0 1) (fun _ _ ↦ Real.exp (-r * τ.toNNReal))
     (assets S r σ τ.toNNReal id)
 
+/-- The value of a cash-or-nothing digital call in the canonical Black–Scholes model. -/
+noncomputable def bsCashDigitalPrice (K r σ S τ : ℝ) : ℝ :=
+  (digitalCall K τ.toNNReal).value (gaussianReal 0 1) (fun _ _ ↦ Real.exp (-r * τ.toNNReal))
+    (assets S r σ τ.toNNReal id)
+
+/-- The value of an asset-or-nothing digital call in the canonical Black–Scholes model. -/
+noncomputable def bsAssetDigitalPrice (K r σ S τ : ℝ) : ℝ :=
+  (assetOrNothingCall K τ.toNNReal).value (gaussianReal 0 1)
+    (fun _ _ ↦ Real.exp (-r * τ.toNNReal)) (assets S r σ τ.toNNReal id)
+
 /-- The discounted cash flow used to define `bsCallPrice` is integrable. -/
 theorem integrable_bsCallPrice_pathPV (K r σ S τ : ℝ) :
     Integrable (fun z ↦ (europeanCall K τ.toNNReal).pathPV
@@ -104,6 +118,24 @@ theorem bsPutPrice_eq_formula {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ
   rw [bsPutPrice, value_europeanPut h]
   simp [bsPutFormula, hτ.le, neg_mul]
 
+/-- The cash digital value has its usual closed form at positive spot, strike, volatility
+and maturity. -/
+theorem bsCashDigitalPrice_eq_formula {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
+    (hτ : 0 < τ) : bsCashDigitalPrice K r σ S τ = bsCashDigitalFormula K r σ S τ := by
+  have h : BSCallHyp (gaussianReal 0 1) S K r σ τ.toNNReal id :=
+    ⟨⟨hS, hσ, by simpa using hτ, HasLaw.id⟩, hK⟩
+  rw [bsCashDigitalPrice, value_digitalCall h]
+  simp [bsCashDigitalFormula, hτ.le, neg_mul]
+
+/-- The asset digital value has its usual closed form at positive spot, strike, volatility
+and maturity. -/
+theorem bsAssetDigitalPrice_eq_formula {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
+    (hτ : 0 < τ) : bsAssetDigitalPrice K r σ S τ = bsAssetDigitalFormula K r σ S τ := by
+  have h : BSCallHyp (gaussianReal 0 1) S K r σ τ.toNNReal id :=
+    ⟨⟨hS, hσ, by simpa using hτ, HasLaw.id⟩, hK⟩
+  rw [bsAssetDigitalPrice, value_assetOrNothingCall h]
+  simp [bsAssetDigitalFormula, hτ.le]
+
 /-- A call with zero time remaining is worth its payoff. -/
 theorem bsCallPrice_zero_tau (K r σ S : ℝ) : bsCallPrice K r σ S 0 = max (S - K) 0 := by
   simp [bsCallPrice, europeanCall, europeanCallPayoff, Contract.value_pay, Payoff.eval, scenarioAt,
@@ -125,6 +157,47 @@ theorem bsPutPrice_zero_sigma (K r S : ℝ) {τ : ℝ} (hτ : 0 ≤ τ) :
     bsPutPrice K r 0 S τ = Real.exp (-r * τ) * max (K - S * Real.exp (r * τ)) 0 := by
   simp [bsPutPrice, europeanPut, europeanPutPayoff, Contract.value_pay, Payoff.eval, scenarioAt,
     assets, bsTerminal, hτ]
+
+/-- The zero-rate, unit-maturity Black–Scholes call at strike `K` and spot (forward) `S`,
+parametrised by total variance `w = σ²T`. -/
+noncomputable def totalVarianceCall (K S w : ℝ) : ℝ := bsCallPrice K 0 (Real.sqrt w) S 1
+
+/-- The closed form of the unit-maturity call at positive total variance. -/
+theorem totalVarianceCall_eq_formula {K S w : ℝ} (hK : 0 < K) (hS : 0 < S) (hw : 0 < w) :
+    totalVarianceCall K S w = bsCallFormula K 0 (Real.sqrt w) S 1 :=
+  bsCallPrice_eq_formula hS hK (Real.sqrt_pos.2 hw) one_pos
+
+/-- The value at zero total variance is the intrinsic call payoff. -/
+theorem totalVarianceCall_zero (K S : ℝ) :
+    totalVarianceCall K S 0 = max (S - K) 0 := by
+  rw [totalVarianceCall, Real.sqrt_zero, bsCallPrice_zero_sigma _ _ _ zero_le_one]
+  simp
+
+/-- Discounting the terminal stock and strike gives the rate-zero call at the discounted strike. -/
+theorem bsCallPrice_discountedStrike (K r σ S τ : ℝ) :
+    bsCallPrice K r σ S τ = bsCallPrice (Real.exp (-r * τ.toNNReal) * K) 0 σ S τ := by
+  simp only [bsCallPrice, europeanCall, europeanCallPayoff, Contract.value_pay, Payoff.eval,
+    scenarioAt, assets, neg_zero, zero_mul, Real.exp_zero, one_mul]
+  refine integral_congr_ae (.of_forall fun z ↦ ?_)
+  have hAsset : Real.exp (-r * τ.toNNReal) * bsTerminal S r σ τ.toNNReal z =
+      bsTerminal S 0 σ τ.toNNReal z := by
+    unfold bsTerminal
+    rw [mul_left_comm, ← Real.exp_add]
+    congr 2
+    ring
+  simp only [id_eq]
+  rw [mul_max_of_nonneg _ _ (Real.exp_pos _).le, mul_zero, mul_sub, hAsset]
+
+/-- A common nonnegative scale factor on stock and strike scales the entire call cashflow. -/
+theorem bsCallPrice_scale (K r σ S τ a : ℝ) (ha : 0 ≤ a) :
+    bsCallPrice (a * K) r σ (a * S) τ = a * bsCallPrice K r σ S τ := by
+  simp only [bsCallPrice, europeanCall, europeanCallPayoff, Contract.value_pay, Payoff.eval,
+    scenarioAt, assets, ← integral_const_mul]
+  refine integral_congr_ae (.of_forall fun z ↦ ?_)
+  have hAsset : bsTerminal (a * S) r σ τ.toNNReal z = a * bsTerminal S r σ τ.toNNReal z := by
+    simp only [bsTerminal, mul_assoc]
+  simp only [id_eq]
+  rw [hAsset, ← mul_sub, mul_left_comm a, mul_max_of_nonneg _ _ ha, mul_zero]
 
 /-- In the canonical model the call minus the put is the spot minus the discounted strike. -/
 theorem bsCallPrice_sub_bsPutPrice (K r σ S τ : ℝ) :

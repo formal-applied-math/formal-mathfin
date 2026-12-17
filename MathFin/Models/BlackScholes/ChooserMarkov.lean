@@ -179,7 +179,7 @@ theorem integral_chooser_brownian (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r
         rw [integral_const_mul, key]
         exact congrArg _ (integral_congr_ae hmax)
     _ = chooserPrice S_0 K r σ T t := by
-        have := chooser_price_eq_expected_payoff (hyp ht') htT'
+        have := chooser_formula_eq_expected_payoff (hyp ht') htT'
         simp only [hSu ht'] at this
         rw [integral_const_mul] at this
         exact this

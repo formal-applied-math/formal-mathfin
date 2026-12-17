@@ -33,15 +33,16 @@ The clean closed forms come from the magic identity
 * `hasDerivAt_bsd1_K`, `hasDerivAt_bsd2_K`: `∂_K d_i = −1/(K σ √τ)`.
 * `hasDerivAt_bsCallFormula_K`: `∂_K bsCallFormula = −e^{-rτ} · Φ(d₂)`.
 * `hasDerivAt_bsPutFormula_K`: `∂_K bsPutFormula = e^{-rτ} · Φ(-d₂)`.
-* `hasDerivAt_bsCashDigital_K`: the strike derivative of the cash-or-nothing digital
-  `bsCashDigital = e^{-rτ} · Φ(d₂)` is `−e^{-rτ} · ϕ(d₂) / (K σ √τ)`.
+* `hasDerivAt_bsCashDigitalFormula_K`: the strike derivative of the cash-or-nothing digital
+  `bsCashDigitalFormula = e^{-rτ} · Φ(d₂)` is `−e^{-rτ} · ϕ(d₂) / (K σ √τ)`.
 * `hasDerivAt_deriv_bsCallFormula_K`: the formula’s second strike derivative is
   `e^{-rτ} · ϕ(d₂) / (K σ √τ)`. The first strike derivative is minus the digital.
 
 ## References
 
 * [F. Black and M. Scholes, *The pricing of options and corporate liabilities*][BlackScholes1973]
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 26.1; Ch 12.8; Ch 17
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §26.10 for the digital formulas,
+  §12.3 for butterfly spreads.
 
 ## Tags
 
@@ -191,24 +192,33 @@ lemma hasDerivAt_bsPutFormula_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
 derivative of the call price (`hasDerivAt_bsCallFormula_K`), so this is minus the second strike
 derivative of
 the call, and `≤ 0` by the convexity in `K` (`convexOn_bsCallFormula_K`, proved from the payoff). -/
-lemma hasDerivAt_bsCashDigital_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
+lemma hasDerivAt_bsCashDigitalFormula_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :
-    HasDerivAt (fun k ↦ bsCashDigital k r σ S τ)
+    HasDerivAt (fun k ↦ bsCashDigitalFormula k r σ S τ)
       (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) /
         (K * σ * Real.sqrt τ))) K :=
   (((hasDerivAt_Phi (bsd2 S K r σ τ)).comp K (hasDerivAt_bsd2_K S r σ τ hS hσ hτ hK)).const_mul
     (Real.exp (-(r * τ)))).congr_deriv (by ring)
 
+/-- The cash digital's strike sensitivity is minus the discounted terminal density. -/
+theorem hasDerivAt_bsCashDigitalPrice_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
+    {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :
+    HasDerivAt (fun k ↦ bsCashDigitalPrice k r σ S τ)
+      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) /
+        (K * σ * Real.sqrt τ))) K :=
+  (hasDerivAt_bsCashDigitalFormula_K hS hσ hK hτ).congr_of_eventuallyEq <|
+    (eventually_gt_nhds hK).mono fun _ hk ↦ bsCashDigitalPrice_eq_formula hS hk hσ hτ
+
 /-- **Second strike-derivative of the call**: `∂²C/∂K² = e^{-rτ} · ϕ(d₂) / (K σ √τ)`, for the
 formula: `∂_K bsCallFormula` is minus the digital on all of `K > 0`
 (`hasDerivAt_bsCallFormula_K`), and the
-digital's strike derivative is `hasDerivAt_bsCashDigital_K`. -/
+digital's strike derivative is `hasDerivAt_bsCashDigitalFormula_K`. -/
 theorem hasDerivAt_deriv_bsCallFormula_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :
     HasDerivAt (deriv fun k ↦ bsCallFormula k r σ S τ)
       (Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) / (K * σ * Real.sqrt τ)) K :=
   hasDerivAt_deriv_of_eventually
     ((eventually_gt_nhds hK).mono fun _ hk ↦ hasDerivAt_bsCallFormula_K hS hσ hk hτ)
-    ((hasDerivAt_bsCashDigital_K (r := r) hS hσ hK hτ).fun_neg.congr_deriv (neg_neg _))
+    ((hasDerivAt_bsCashDigitalFormula_K (r := r) hS hσ hK hτ).fun_neg.congr_deriv (neg_neg _))
 
 end MathFin

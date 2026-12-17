@@ -37,8 +37,8 @@ yield `q` the asset drifts at `r − q` and the value is `S₀ e^{−qT} · bsCa
   pre-Brownian motion, the forward-start call's value is `S₀ · bsCallFormula α r σ 1 (T − t₁)`.
 * `value_forwardStartCall_div`: the same with a continuous dividend yield `q`: the asset is
   `pathAssets S₀ (r − q) σ B` and the value is `S₀ e^{−qT} · bsCallFormula α (r − q) σ 1 (T − t₁)`
-  (equal to `S₀ e^{−qt₁} · bsVDiv α r q σ 1 (T − t₁)`), Rubinstein's general formula; at `q = 0`
-  it is `value_forwardStartCall`.
+  (equal to `S₀ e^{−qt₁} · bsDivCallFormula α r q σ 1 (T − t₁)`), Rubinstein's general formula;
+  at `q = 0` it is `value_forwardStartCall`.
 * `price_forwardStartCall_constGirsanovMeasure`: in the Black–Scholes market, under the Girsanov
   pricing measure of the market price of risk, the forward-start call has that same price,
   whatever the physical drift.
@@ -210,9 +210,9 @@ theorem value_forwardStartCall {Q : Measure Ω} [IsProbabilityMeasure Q]
 /-- **The forward-start call with a continuous dividend yield** (Rubinstein's general formula).
 On the asset `pathAssets S₀ (r − q) σ B` that drifts at `r − q` (rate `r`, dividend yield `q`),
 discounted at `e^{−rT}`, the value of `forwardStartCall α t₁ T` is
-`S₀ e^{−qT} · bsCallFormula α (r − q) σ 1 (T − t₁) = S₀ e^{−qt₁} · bsVDiv α r q σ 1 (T − t₁)`: the
-discount
-splits as `e^{−qT} e^{−(r−q)T}`, and the rest is `value_forwardStartCall` at the rate `r − q`.
+`S₀ e^{−qT} · bsCallFormula α (r − q) σ 1 (T − t₁) = S₀ e^{−qt₁} · bsDivCallFormula α r q σ 1
+(T − t₁)`: the discount splits as `e^{−qT} e^{−(r−q)T}`, and the rest is `value_forwardStartCall`
+at the rate `r − q`.
 At `q = 0` the right side is the statement of `value_forwardStartCall`. -/
 theorem value_forwardStartCall_div {Q : Measure Ω} [IsProbabilityMeasure Q]
     {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} (hB : IsFilteredPreBrownian B 𝓕 Q)

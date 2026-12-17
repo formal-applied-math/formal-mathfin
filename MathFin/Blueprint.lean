@@ -79,6 +79,7 @@ import MathFin.Models.BlackScholes.PricingMeasureUnique
 import MathFin.Models.BlackScholes.ArbitrageFreePrice
 import MathFin.Models.BlackScholes.PriceGreeks
 import MathFin.Models.BlackScholes.RunningMinimumDrift
+import MathFin.Models.BlackScholes.ContinuousBarrierPrice
 import MathFin.Probability.Brownian.Ito.ItoProductRule
 import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFin.Probability.Gaussian.StandardNormal
@@ -1115,10 +1116,18 @@ attribute [blueprint "def:contract"
 
 attribute [blueprint "def:contract-value"
   (title := "Value of a cashflow claim")
-  (statement := /-- The value of a finite-cashflow claim is the $Q$-expectation of its discounted
-  pathwise present value. Syntactic contracts and arbitrary measurable terminal claims share
-  this evaluator, against a model that makes the assets random variables. -/)]
-  MathFin.Contracts.HasCashflows.value
+  (statement := /-- The value is the $Q$-expectation of the discounted cashflows of the claim
+  selected at each outcome. A constant selection gives the value of a fixed contract or terminal
+  claim, and exercise at a stopping time selects the date and payoff of its single cashflow. -/)]
+  MathFin.Contracts.HasCashflows.valueOf
+
+attribute [blueprint "thm:continuous-down-out-call"
+  (title := "The continuously monitored down-and-out Black–Scholes call")
+  (statement := /-- With no dividends or rebate, $0 < H < S$, $H \le K$, $\sigma > 0$ and $T > 0$,
+  the continuously monitored knock-out call is worth the vanilla call at spot $S$ less
+  $(H/S)^{2r/\sigma^2-1}$ times the call at spot $H^2/S$. Reflection of the drifted Brownian
+  driver prices the barrier-hit leg and in–out parity gives the cashflow value. -/)]
+  MathFin.Contracts.BlackScholes.value_continuousDownOutCall_eq_image
 
 attribute [blueprint "def:market"
   (title := "Market")
@@ -2582,12 +2591,11 @@ attribute [blueprint "thm:vasicek-market"
 
 attribute [blueprint "thm:vasicek-price-solves-pde"
   (title := "The Vasicek market price solves the Vasicek PDE")
-  (statement := /-- In the Vasicek bond market the reference measure is a pricing measure, the
-  market price of a unit payment at $T$ is $u(T, r_0)$ with $u(\tau, r) = A(\tau)e^{-B(\tau)r}$,
-  and $u$ satisfies $-\partial_\tau u + \kappa(\theta - r)\partial_r u +
-  \tfrac12\sigma^2\partial_r^2 u - ru = 0$ at $(T, r_0)$. Feynman--Kac for the family of
-  markets started at every $r_0$ is not proved. -/)]
-  MathFin.Rates.vasicekMarket_price_solves_pde
+  (statement := /-- For $\kappa > 0$, let $u(\tau, r)$ be the value of one unit at maturity
+  $\tau$ in the Vasicek market started at rate $r$. At every positive maturity it satisfies
+  $-\partial_\tau u + \kappa(\theta-r)\partial_r u + \tfrac12\sigma^2\partial_r^2 u - ru = 0$.
+  The derivatives are transported through the affine formula on a neighbourhood. -/)]
+  MathFin.Rates.vasicekBondPrice_solves_pde
 
 attribute [blueprint "thm:immunization-market-price"
   (title := "Immunization for market prices")

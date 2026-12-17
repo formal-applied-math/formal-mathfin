@@ -155,6 +155,13 @@ theorem hasDerivAt_bsCallPrice_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
   (hasDerivAt_bsCallFormula_K hS hσ hK hτ).congr_of_eventuallyEq <|
     (eventually_gt_nhds hK).mono fun _ hPositive ↦ bsCallPrice_eq_formula hS hPositive hσ hτ
 
+/-- Increasing the call strike decreases its price at the rate of the cash digital value. -/
+theorem hasDerivAt_bsCallPrice_K_eq_neg_cashDigitalPrice {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
+    {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :
+    HasDerivAt (fun k ↦ bsCallPrice k r σ S τ) (-bsCashDigitalPrice K r σ S τ) K := by
+  rw [bsCashDigitalPrice_eq_formula hS hK hσ hτ, bsCashDigitalFormula]
+  exact hasDerivAt_bsCallPrice_K hS hσ hK hτ
+
 /-- The strike derivative of the canonical put price. -/
 theorem hasDerivAt_bsPutPrice_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :

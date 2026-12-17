@@ -8,6 +8,7 @@ module
 public import MathFin.Models.BlackScholes.Chooser
 public import MathFin.Models.BlackScholes.PDE
 public import MathFin.Models.BlackScholes.PutGreeks
+public import MathFin.Models.BlackScholes.Price
 public import MathFin.Models.BlackScholes.GaussianSmoothing
 public import MathFin.Models.BlackScholes.GBMLogMoments
 
@@ -42,9 +43,8 @@ re-derived here.
 
 ## Main definitions
 
-* `chooserPrice`: the closed-form chooser price `S_0 K r σ T t_1`, a call of strike `K` and
-  maturity `T` plus a put of strike `K · e^{−r(T − t_1)}` and maturity `t_1`, both priced by
-  Black–Scholes.
+* `chooserPrice` is the sum of the Black–Scholes contract values of the call and the
+  adjusted-strike put. `chooserFormula` gives their closed form.
 
 ## Main results
 
@@ -83,8 +83,22 @@ P_{t_1})`. By PCP at `t_1`, this equals `C_{t_1} + max(0, K · e^{−r(T −
 t_1)} − S_{t_1})`. The first term is the call payoff; the second is the put
 payoff with strike `K · e^{−r(T − t_1)}` and maturity `t_1`. Time-0 prices
 are then `bsCallFormula(K, T)` and `bsPutFormula(K · e^{−r(T−t_1)}, t_1)` respectively. -/
-noncomputable def chooserPrice (S_0 K r σ T t_1 : ℝ) : ℝ :=
+noncomputable def chooserFormula (S_0 K r σ T t_1 : ℝ) : ℝ :=
   bsCallFormula K r σ S_0 T + bsPutFormula (K * Real.exp (-(r * (T - t_1)))) r σ S_0 t_1
+
+/-- The value of the replicating chooser portfolio. The maturities of the call and put and the
+strike adjustment use the same nonnegative dates. -/
+noncomputable def chooserPrice (S K r σ T t : ℝ) : ℝ :=
+  bsCallPrice K r σ S T +
+    bsPutPrice (K * Real.exp (-(r * ((T.toNNReal : ℝ) - t.toNNReal)))) r σ S t
+
+/-- At positive dates the replicating portfolio is given by the chooser closed form. -/
+theorem chooserPrice_eq_formula {S K r σ T t : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hσ : 0 < σ) (hT : 0 < T) (ht : 0 < t) :
+    chooserPrice S K r σ T t = chooserFormula S K r σ T t := by
+  rw [chooserPrice, chooserFormula, Real.coe_toNNReal _ hT.le, Real.coe_toNNReal _ ht.le,
+    bsCallPrice_eq_formula hS hK hσ hT,
+    bsPutPrice_eq_formula hS (mul_pos hK (Real.exp_pos _)) hσ ht]
 
 /-- **Chooser payoff decomposition with the BS-style discounted strike**:
 specialisation of `chooser_via_pcp` to `K_disc = K · e^{−r(T − t_1)}`. -/
@@ -116,20 +130,20 @@ theorem chooser_integral_decomp
         (fun ω ↦ C ω + max 0 (K_disc - S ω)) from funext h_pointwise]
   exact integral_add hint_C hint_put
 
-/-- **Chooser price expanded** via the BS pricing formulas `bsCallFormula` and `bsPutFormula`:
-`chooserPrice = S_0 · Φ(d_1^{call}) − K · e^{−rT} · Φ(d_2^{call}) +
+/-- **Chooser formula expanded** via the BS pricing formulas `bsCallFormula` and `bsPutFormula`:
+`chooserFormula = S_0 · Φ(d_1^{call}) − K · e^{−rT} · Φ(d_2^{call}) +
                 K_disc · e^{−r·t_1} · Φ(−d_2^{put}) − S_0 · Φ(−d_1^{put})`,
 where the `^{call}` parameters use strike `K`, maturity `T`, and the
 `^{put}` parameters use strike `K_disc = K · e^{−r(T − t_1)}`, maturity
 `t_1`. This makes the explicit closed form visible. -/
-theorem chooserPrice_expanded (S_0 K r σ T t_1 : ℝ) :
-    chooserPrice S_0 K r σ T t_1 =
+theorem chooserFormula_expanded (S_0 K r σ T t_1 : ℝ) :
+    chooserFormula S_0 K r σ T t_1 =
       (S_0 * Phi (bsd1 S_0 K r σ T) -
         K * Real.exp (-(r * T)) * Phi (bsd2 S_0 K r σ T)) +
       ((K * Real.exp (-(r * (T - t_1)))) * Real.exp (-(r * t_1)) *
           Phi (-(bsd2 S_0 (K * Real.exp (-(r * (T - t_1)))) r σ t_1)) -
         S_0 * Phi (-(bsd1 S_0 (K * Real.exp (-(r * (T - t_1)))) r σ t_1))) := by
-  unfold chooserPrice bsCallFormula bsPutFormula
+  unfold chooserFormula bsCallFormula bsPutFormula
   ring
 
 /-! ### Pricing the chooser in the Black–Scholes model -/
@@ -220,7 +234,7 @@ chooser-date call and put valued at their Black–Scholes prices
 Put–call parity at `t₁` (`chooserPayoff_decompose_BS`, `bsPutFormula_eq_bsCallFormula`) splits the
 payoff; the
 call leg is `integral_discounted_bsCallFormula_at_date` and the put leg is `bs_put_formula`. -/
-theorem chooser_price_eq_expected_payoff {S_0 K r σ T t_1 : ℝ} {Z : Ω → ℝ}
+theorem chooser_formula_eq_expected_payoff {S_0 K r σ T t_1 : ℝ} {Z : Ω → ℝ}
     (h : BSCallHyp Q S_0 K r σ t_1 Z) (ht : t_1 < T) :
     ∫ ω, Real.exp (-r * t_1) * max (bsCallFormula K r σ (bsTerminal S_0 r σ t_1 (Z ω)) (T - t_1))
         (bsPutFormula K r σ (bsTerminal S_0 r σ t_1 (Z ω)) (T - t_1)) ∂Q
@@ -248,7 +262,21 @@ theorem chooser_price_eq_expected_payoff {S_0 K r σ T t_1 : ℝ} {Z : Ω → �
   simp_rw [hpt]
   rw [integral_add hC
       (integrable_bsPut_payoff h.Z_law S_0 (K * Real.exp (-(r * (T - t_1)))) r σ t_1),
-    integral_discounted_bsCallFormula_at_date h ht, bs_put_formula hput, chooserPrice, bsPutFormula,
-      neg_mul]
+    integral_discounted_bsCallFormula_at_date h ht, bs_put_formula hput,
+    chooserPrice_eq_formula h.S_0_pos h.K_pos h.σ_pos (h.T_pos.trans ht) h.T_pos,
+    chooserFormula, bsPutFormula, neg_mul]
+
+/-- Comparing the call and put values at the chooser date and discounting the larger gives
+the value of the replicating portfolio. The reset spot has the Black–Scholes terminal law. -/
+theorem chooser_price_eq_expected_payoff {S K r σ T t : ℝ} {Z : Ω → ℝ}
+    (h : BSCallHyp Q S K r σ t Z) (ht : t < T) :
+    ∫ ω, Real.exp (-r * t) *
+        max (bsCallPrice K r σ (bsTerminal S r σ t (Z ω)) (T - t))
+          (bsPutPrice K r σ (bsTerminal S r σ t (Z ω)) (T - t)) ∂Q
+      = chooserPrice S K r σ T t := by
+  have hs (ω : Ω) : 0 < bsTerminal S r σ t (Z ω) := mul_pos h.S_0_pos (Real.exp_pos _)
+  simp only [bsCallPrice_eq_formula (hs _) h.K_pos h.σ_pos (sub_pos.mpr ht),
+    bsPutPrice_eq_formula (hs _) h.K_pos h.σ_pos (sub_pos.mpr ht)]
+  exact chooser_formula_eq_expected_payoff h ht
 
 end MathFin

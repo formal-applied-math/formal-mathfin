@@ -65,10 +65,6 @@ namespace MathFin.Contracts.BlackScholes
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
-/-- The Black–Scholes model map along a path is `gbmValue` at the Brownian coordinate. -/
-theorem pathAssets_eq_gbmValue (S_0 r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
-    pathAssets S_0 r σ B () t ω = gbmValue S_0 r σ t (B t ω) := rfl
-
 /-- At positive maturity, Brownian scaling gives the Black–Scholes path's call its
 canonical value. -/
 theorem value_europeanCall_pathAssets {μ : Measure Ω}

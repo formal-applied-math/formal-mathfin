@@ -135,7 +135,8 @@ theorem canonicalOptimalGridRule_payoffs_tendsto {k h : ℝ} (hk : 0 ≤ k) (x :
     brownian_completed_measurable brownianUsual_adapted continuous_brownian
     (by norm_num) hk (Real.exp_pos x).le
   convert! hh using 1
-  simp only [canonicalPrice, Real.toNNReal_coe, brownianUsualAmericanPut]
+  simp only [canonicalPrice_eq_brownianUsualAmericanPut, Real.toNNReal_coe,
+    brownianUsualAmericanPut]
   rfl
 
 end MathFin.BlackScholes.AmericanPut.Stopping

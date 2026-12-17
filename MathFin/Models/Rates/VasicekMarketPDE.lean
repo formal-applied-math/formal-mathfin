@@ -13,20 +13,22 @@ public import MathFin.Models.Rates.AffineTermStructurePDE
 
 The Vasicek bond market (`Models/Rates/VasicekMarket.lean`) and the term-structure PDE
 (`Models/Rates/AffineTermStructurePDE.lean`) share the loadings `vasicekBondA`, `vasicekBondB`:
-the market prices a unit payment at `T` at `A(T) e^{-B(T) r₀}`, and `u(τ, r) = A(τ) e^{-B(τ) r}`
-solves the PDE. Both are stated for the one function `vasicekBondFormula`, and this module puts the
-two facts together: the market price of the unit payment at `T` is `vasicekBondFormula` at
-`(T, r₀)`, and `vasicekBondFormula` satisfies the Vasicek PDE at `(T, r₀)`.
+the market prices a unit payment at `T` at `A(T) e^{-B(T) r₀}`. The function `vasicekBondPrice`
+reads this market value at the supplied maturity and starting short rate. At positive maturities
+the price agrees with the affine expression on a neighbourhood, so its maturity and rate
+derivatives satisfy the same PDE.
 
-The PDE is verified for the function; that the market price solves it is by the identification
-of the price with that function at the single point `(T, r₀)`. Feynman–Kac for the family of
-markets started at every `r₀` is not proved.
+## Main definitions
+
+* `MathFin.Rates.vasicekBondPrice`: the market value of a unit payment at maturity.
 
 ## Main results
 
 * `MathFin.Rates.vasicekMarket_price_solves_pde`: the reference measure prices the Vasicek
   market, the price of a unit payment at `T` is `vasicekBondFormula θ σ κ T r₀`, and that function
   solves the Vasicek PDE at `(T, r₀)`.
+* `MathFin.Rates.vasicekBondPrice_solves_pde`: the PDE for the market value as a function of
+  maturity and the starting short rate.
 
 ## References
 
@@ -41,7 +43,7 @@ Vasicek model, bond price, term-structure PDE, pricing measure, MSC 91G30, JEL E
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory MathFin MathFin.Contracts
+open MeasureTheory ProbabilityTheory MathFin MathFin.Contracts Filter Topology
 open scoped NNReal
 open ItoIntegralL2
 
@@ -65,5 +67,29 @@ theorem vasicekMarket_price_solves_pde (T : ℝ≥0) :
         - r₀ * vasicekBondFormula θ σ κ T r₀ = 0 :=
   ⟨isPricingMeasure_vasicekMarket hB hBm r₀ θ σ hκ T, price_pay_vasicekMarket hB hBm r₀ θ σ hκ T,
     vasicekBondFormula_solves_pde θ σ hκ.ne' T r₀⟩
+
+/-- The Vasicek market value of a unit payment at `τ.toNNReal` when the short rate starts at `r`. -/
+noncomputable def vasicekBondPrice (τ r : ℝ) : ℝ :=
+  (vasicekMarket hB hBm r θ σ hκ τ.toNNReal).price μ (zeroCouponBond τ.toNNReal)
+
+/-- At nonnegative maturities the unit payment's market value has the affine closed form. -/
+theorem vasicekBondPrice_eq_formula {τ : ℝ} (hτ : 0 ≤ τ) (r : ℝ) :
+    vasicekBondPrice hB hBm θ σ hκ τ r = vasicekBondFormula θ σ κ τ r := by
+  simpa only [vasicekBondPrice, Real.coe_toNNReal _ hτ] using
+    price_pay_vasicekMarket hB hBm r θ σ hκ τ.toNNReal
+
+/-- The market value solves the Vasicek PDE at every positive maturity and initial short rate. -/
+theorem vasicekBondPrice_solves_pde {τ : ℝ} (hτ : 0 < τ) :
+    let V := vasicekBondPrice hB hBm θ σ hκ;
+    -deriv (fun t ↦ V t r₀) τ + κ * (θ - r₀) * deriv (V τ) r₀
+      + σ ^ 2 / 2 * deriv (deriv (V τ)) r₀ - r₀ * V τ r₀ = 0 := by
+  dsimp only
+  have hTime : (fun t ↦ vasicekBondPrice hB hBm θ σ hκ t r₀) =ᶠ[𝓝 τ]
+      (fun t ↦ vasicekBondFormula θ σ κ t r₀) :=
+    (eventually_gt_nhds hτ).mono fun _ ht ↦ vasicekBondPrice_eq_formula hB hBm θ σ hκ ht.le r₀
+  have hRate : vasicekBondPrice hB hBm θ σ hκ τ = vasicekBondFormula θ σ κ τ :=
+    funext (vasicekBondPrice_eq_formula hB hBm θ σ hκ hτ.le)
+  rw [hTime.deriv_eq, hRate]
+  exact vasicekBondFormula_solves_pde θ σ hκ.ne' τ r₀
 
 end MathFin.Rates

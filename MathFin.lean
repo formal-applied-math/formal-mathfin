@@ -613,6 +613,7 @@ public import MathFin.Models.ModelFree.VolatilitySwapLognormal
 -- Merton (1976) jump-diffusion: Poisson-mixture price, compensation
 -- identity, parity (consumes Probability.Jumps.PoissonPgf + Call/Put formulas)
 public import MathFin.Models.Jumps.MertonJumpDiffusion
+public import MathFin.Models.Jumps.MertonPrices
 -- Merton dominance (jump risk is never free: vega + gamma/Jensen channels)
 -- and the classic Λ′ = Λ(1+k) display (rate-shift identity)
 public import MathFin.Models.Jumps.MertonDominance
@@ -848,6 +849,7 @@ public import MathFin.Models.Credit.MertonEquityDynamics
 public import MathFin.Models.Credit.MertonSpread
 -- Phase 28: CDS fair spread under time-varying hazard (cash-flow balance)
 public import MathFin.Models.Credit.CDSTimeVarying
+public import MathFin.Models.Credit.ContinuousPremium
 public import MathFin.Models.Credit.Cox
 -- Default-time density of a deterministic hazard curve (law of τ as Lebesgue density)
 public import MathFin.Models.Credit.DefaultDensity
@@ -917,7 +919,9 @@ public import MathFin.Models.Rates.DeterministicMarket
 public import MathFin.Models.Rates.NelsonSiegelSvensson
 public import MathFin.Models.BlackScholes.BlackScholes
 public import MathFin.Models.BlackScholes.BlackScholesExchange
+public import MathFin.Models.BlackScholes.PathAssets
 public import MathFin.Models.BlackScholes.BlackScholesAsian
+public import MathFin.Models.BlackScholes.ContinuousBarrierPrice
 public import MathFin.Models.BlackScholes.BlackScholesSDE
 public import MathFin.Models.BlackScholes.BlackScholesChooser
 public import MathFin.Models.BlackScholes.BlackScholesHedge

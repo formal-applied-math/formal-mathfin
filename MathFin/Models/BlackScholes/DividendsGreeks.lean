@@ -6,6 +6,7 @@ Authors: Raphael Coelho, Yang Ye
 module
 
 public import MathFin.Models.BlackScholes.PDE
+public import MathFin.Models.BlackScholes.Dividends
 public import MathFin.Models.BlackScholes.PutGreeks
 
 /-!
@@ -17,25 +18,28 @@ and derive the Greeks via existing call Greeks at effective drift `r − q`.
 
 ## Main definitions
 
-* `bsVDiv`: the dividend-adjusted call closed form `e^{−qτ} · bsCallFormula K (r − q) σ S τ`.
-* `bsPDiv`: the dividend-adjusted put closed form `e^{−qτ} · bsPutFormula K (r − q) σ S τ`.
+* `bsDivCallFormula`: the dividend-adjusted call closed form
+  `e^{−qτ} · bsCallFormula K (r − q) σ S τ`.
+* `bsDivPutFormula`: the dividend-adjusted put closed form
+  `e^{−qτ} · bsPutFormula K (r − q) σ S τ`.
 
 ## Main results
 
-* `hasDerivAt_bsVDiv_S` — δ_q = e^{-qT} · Φ(d₁').
-* `hasDerivAt_deriv_bsVDiv_S` — γ_q = e^{-qT} · ϕ(d₁') / (S σ √τ), the discount carried through
-  the Black–Scholes gamma at the effective drift `r − q`.
-* `hasDerivAt_bsVDiv_sigma` — vega_q = e^{-qT} · S · ϕ(d₁') · √τ.
-* `bsVDiv_pde` — Hull eq. (19.4) with dividend yield: `Θ + (r−q) S Δ + ½ σ² S² Γ = r V`,
+* `hasDerivAt_bsDivCallFormula_S` — δ_q = e^{-qT} · Φ(d₁').
+* `hasDerivAt_deriv_bsDivCallFormula_S` — γ_q = e^{-qT} · ϕ(d₁') / (S σ √τ), the discount
+  carried through the Black–Scholes gamma at the effective drift `r − q`.
+* `hasDerivAt_bsDivCallFormula_sigma` — vega_q = e^{-qT} · S · ϕ(d₁') · √τ.
+* `bsDivCallFormula_pde` — Hull eq. (19.4) with dividend yield: `Θ + (r−q) S Δ + ½ σ² S² Γ = r V`,
   stated on the Greek formulas.
-* `bsVDiv_psi_nonpos` — the psi formula `−S τ e^{-qτ} Φ(d₁')` of `hasDerivAt_bsVDiv_q` is `≤ 0`
-  for `S, τ ≥ 0`; `antitone_bsVDiv_q` — so, for `K, σ, τ, S > 0`, the call price is
-  non-increasing in the dividend yield.
-* `bsPDiv`, `bsPDiv_eq_bsVDiv` — the dividend-adjusted put and put-call parity with yield `q`
-  (Hull §17.4): `P_q = V_q − S e^{-qτ} + K e^{-rτ}`.
-* `hasDerivAt_bsPDiv_q`, `bsPDiv_psi_nonneg` — put psi `∂_q P_q = S τ e^{-qτ} Φ(−d₁')`, and
-  that formula is `≥ 0` for `S, τ ≥ 0`; `monotone_bsPDiv_q` — so, for `K, σ, τ, S > 0`, the put
-  price is non-decreasing in `q`.
+* `bsDivCallFormula_psi_nonpos` — the psi formula `−S τ e^{-qτ} Φ(d₁')` of
+  `hasDerivAt_bsDivCallFormula_q` is `≤ 0` for `S, τ ≥ 0`; `antitone_bsDivCallFormula_q` — so,
+  for `K, σ, τ, S > 0`, the call price is non-increasing in the dividend yield.
+* `bsDivPutFormula`, `bsDivPutFormula_eq_bsDivCallFormula` — the dividend-adjusted put and
+  put-call parity with yield `q` (Hull §17.4): `P_q = V_q − S e^{-qτ} + K e^{-rτ}`.
+* `hasDerivAt_bsDivPutFormula_q`, `bsDivPutFormula_psi_nonneg` — put psi
+  `∂_q P_q = S τ e^{-qτ} Φ(−d₁')`, and that formula is `≥ 0` for `S, τ ≥ 0`;
+  `monotone_bsDivPutFormula_q` — so, for `K, σ, τ, S > 0`, the put price is non-decreasing
+  in `q`.
 
 ## References
 
@@ -51,43 +55,39 @@ JEL G13
 
 namespace MathFin
 
-open MeasureTheory ProbabilityTheory Real
-
-/-- Dividends-adjusted BS call price. Identity: `V_q = e^{-qT} · bsCallFormula(K, r-q, σ, S, T)`. -/
-noncomputable def bsVDiv (K r q σ : ℝ) (S τ : ℝ) : ℝ :=
-  Real.exp (-(q * τ)) * bsCallFormula K (r - q) σ S τ
+open MeasureTheory ProbabilityTheory Real Filter Topology
 
 /-- **BS-Merton delta**: `∂_S V_q = e^{-qT} · Φ(d₁')` where `d₁' = bsd1 S K (r-q) σ T`. -/
-lemma hasDerivAt_bsVDiv_S {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+lemma hasDerivAt_bsDivCallFormula_S {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (fun s ↦ bsVDiv K r q σ s τ)
+    HasDerivAt (fun s ↦ bsDivCallFormula K r q σ s τ)
       (Real.exp (-(q * τ)) * Phi (bsd1 S K (r - q) σ τ)) S :=
   (hasDerivAt_bsCallFormula_S (r := r - q) hK hσ hS hτ).const_mul (Real.exp (-(q * τ)))
 
 /-- The dividend-adjusted price is the discount `e^{-qτ}` times a Black–Scholes call at the
 effective drift `r − q`, so its `S`-derivative is the discount times the call's
 (`deriv_const_mul_field'`). -/
-private lemma deriv_bsVDiv_S (K r q σ τ : ℝ) :
-    (deriv fun s ↦ bsVDiv K r q σ s τ)
+private lemma deriv_bsDivCallFormula_S (K r q σ τ : ℝ) :
+    (deriv fun s ↦ bsDivCallFormula K r q σ s τ)
       = fun s ↦ Real.exp (-(q * τ)) * deriv (fun s ↦ bsCallFormula K (r - q) σ s τ) s :=
   deriv_const_mul_field' _
 
 /-- **BS-Merton gamma**: `∂²V_q/∂S² = e^{-qτ} · ϕ(d₁') / (S σ √τ)`, for the price itself: the
-discount `e^{-qτ}` rides through the derivative (`deriv_bsVDiv_S`) on the genuine gamma of the
-call at the effective drift `r − q` (`hasDerivAt_deriv_bsCallFormula_S`). -/
-theorem hasDerivAt_deriv_bsVDiv_S {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+discount `e^{-qτ}` rides through the derivative (`deriv_bsDivCallFormula_S`) on the genuine
+gamma of the call at the effective drift `r − q` (`hasDerivAt_deriv_bsCallFormula_S`). -/
+theorem hasDerivAt_deriv_bsDivCallFormula_S {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (deriv fun s ↦ bsVDiv K r q σ s τ)
+    HasDerivAt (deriv fun s ↦ bsDivCallFormula K r q σ s τ)
       (Real.exp (-(q * τ)) * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ)
         / (S * σ * Real.sqrt τ)) S := by
-  rw [deriv_bsVDiv_S]
+  rw [deriv_bsDivCallFormula_S]
   exact ((hasDerivAt_deriv_bsCallFormula_S (r := r - q) hK hσ hS hτ).const_mul _).congr_deriv
     (by unfold bsGamma; ring)
 
 /-- **BS-Merton vega**: `∂_σ V_q = e^{-qT} · S · ϕ(d₁') · √τ`. -/
-lemma hasDerivAt_bsVDiv_sigma {K r q : ℝ} (hK : 0 < K)
+lemma hasDerivAt_bsDivCallFormula_sigma {K r q : ℝ} (hK : 0 < K)
     {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
-    HasDerivAt (fun s ↦ bsVDiv K r q s S τ)
+    HasDerivAt (fun s ↦ bsDivCallFormula K r q s S τ)
       (Real.exp (-(q * τ)) * S * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ)
         * Real.sqrt τ) σ := by
   have h_bs := hasDerivAt_bsCallFormula_sigma (r := r - q) hK hS hσ hτ
@@ -101,9 +101,9 @@ lemma hasDerivAt_bsVDiv_sigma {K r q : ℝ} (hK : 0 < K)
 `V_q = e^{-qT} · bsCallFormula(K, r-q, σ, S, T)`. Chain rule on `r-q` gives
 `∂_r V_q = e^{-qT} · bsCallFormula_rho(K, r-q, σ, S, T) = e^{-qT} · K·τ·e^{-(r-q)τ}·Φ(d₂')`,
 and `e^{-qT} · e^{-(r-q)τ} = e^{-rτ}`. -/
-lemma hasDerivAt_bsVDiv_r {K q σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
+lemma hasDerivAt_bsDivCallFormula_r {K q σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
     {S : ℝ} (hS : 0 < S) (r : ℝ) :
-    HasDerivAt (fun r' ↦ bsVDiv K r' q σ S τ)
+    HasDerivAt (fun r' ↦ bsDivCallFormula K r' q σ S τ)
       (K * τ * Real.exp (-(r * τ)) * Phi (bsd2 S K (r - q) σ τ)) r := by
   -- Chain rule on r' ↦ r' - q.
   have h_sub_q : HasDerivAt (fun r' : ℝ ↦ r' - q) 1 r := by
@@ -111,7 +111,7 @@ lemma hasDerivAt_bsVDiv_r {K q σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0
   have h_bsCallFormula_rho := hasDerivAt_bsCallFormula_r (σ := σ) (τ := τ) hK hσ hτ hS (r - q)
   have h_comp := h_bsCallFormula_rho.comp r h_sub_q
   have h_full := h_comp.const_mul (Real.exp (-(q * τ)))
-  unfold bsVDiv
+  unfold bsDivCallFormula
   convert h_full using 1
   all_goals try rfl
   -- Value: e^{-qτ} · (K·τ·e^{-(r-q)τ}·Φ(d_2) · 1) = K·τ·e^{-rτ}·Φ(d_2)
@@ -130,9 +130,9 @@ lemma hasDerivAt_bsVDiv_r {K q σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0
 
 Combining and using `S · e^{-qτ} · Φ(d₁') − K · e^{-rτ} · Φ(d₂') = V_q`,
 the result collapses to `-S · τ · e^{-qτ} · Φ(d₁')`. -/
-lemma hasDerivAt_bsVDiv_q {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
+lemma hasDerivAt_bsDivCallFormula_q {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
     {S : ℝ} (hS : 0 < S) (q : ℝ) :
-    HasDerivAt (fun q' ↦ bsVDiv K r q' σ S τ)
+    HasDerivAt (fun q' ↦ bsDivCallFormula K r q' σ S τ)
       (-(S * τ * Real.exp (-(q * τ)) * Phi (bsd1 S K (r - q) σ τ))) q := by
   -- Setup: f(q') = e^{-q'τ}, g(q') = bsCallFormula(K, r-q', σ, S, τ). V_q = f·g.
   -- ∂_q' f = -τ · e^{-q'τ}
@@ -153,7 +153,7 @@ lemma hasDerivAt_bsVDiv_q {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0
   -- h_g : HasDerivAt (fun q' ↦ bsCallFormula K (r - q') σ S τ) (K·τ·e^{-(r-q)τ}·Φ(d_2) · -1) q
   -- Product: V_q' = f(q') · g(q'), derivative = f'(q)·g(q) + f(q)·g'(q).
   have h_full := h_f.mul h_g
-  unfold bsVDiv
+  unfold bsDivCallFormula
   convert h_full using 1 <;> try rfl
   simp only [Function.comp_apply]
   unfold bsCallFormula
@@ -162,10 +162,10 @@ lemma hasDerivAt_bsVDiv_q {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0
 /-- **BS-Merton theta** (`∂_τ` form): `∂_τ V_q = -q · V_q + e^{-qτ} · (call_theta_at_drift_{r-q})`.
 
 Product rule on `V_q = e^{-qτ} · bsCallFormula(K, r-q, σ, S, τ)`. -/
-lemma hasDerivAt_bsVDiv_tau {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+lemma hasDerivAt_bsDivCallFormula_tau {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (fun t ↦ bsVDiv K r q σ S t)
-      (-(q * bsVDiv K r q σ S τ) +
+    HasDerivAt (fun t ↦ bsDivCallFormula K r q σ S t)
+      (-(q * bsDivCallFormula K r q σ S τ) +
         Real.exp (-(q * τ)) *
           (σ * S * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ) / (2 * Real.sqrt τ)
             + (r - q) * K * Real.exp (-((r - q) * τ)) * Phi (bsd2 S K (r - q) σ τ))) τ := by
@@ -181,17 +181,18 @@ lemma hasDerivAt_bsVDiv_tau {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
   have h_g := hasDerivAt_bsCallFormula_tau (r := r - q) hK hσ hS hτ
   -- Product
   have h_full := h_f.mul h_g
-  unfold bsVDiv
+  unfold bsDivCallFormula
   convert h_full using 1
   ring
 
 /-- **Black–Scholes–Merton PDE with dividend yield** (Hull eq. 19.4 with `q`): writing
-`Θ = −∂_τ V_q` (calendar theta, `hasDerivAt_bsVDiv_tau`), `Δ = e^{-qτ} Φ(d₁')`
-(`hasDerivAt_bsVDiv_S`) and `Γ = e^{-qτ} ϕ(d₁')/(S σ √τ)` (`hasDerivAt_deriv_bsVDiv_S`), the
-three formulas satisfy `Θ + (r − q) S Δ + ½ σ² S² Γ = r V_q` for `σ, S, τ > 0`. Stated on the
+`Θ = −∂_τ V_q` (calendar theta, `hasDerivAt_bsDivCallFormula_tau`), `Δ = e^{-qτ} Φ(d₁')`
+(`hasDerivAt_bsDivCallFormula_S`) and `Γ = e^{-qτ} ϕ(d₁')/(S σ √τ)`
+(`hasDerivAt_deriv_bsDivCallFormula_S`), the three formulas satisfy
+`Θ + (r − q) S Δ + ½ σ² S² Γ = r V_q` for `σ, S, τ > 0`. Stated on the
 formulas, as `bs_pde_holds` is. -/
-theorem bsVDiv_pde {K r q σ : ℝ} (hσ : 0 < σ) {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    -(-(q * bsVDiv K r q σ S τ) +
+theorem bsDivCallFormula_pde {K r q σ : ℝ} (hσ : 0 < σ) {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    -(-(q * bsDivCallFormula K r q σ S τ) +
         Real.exp (-(q * τ)) *
           (σ * S * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ) / (2 * Real.sqrt τ)
             + (r - q) * K * Real.exp (-((r - q) * τ)) * Phi (bsd2 S K (r - q) σ τ))) +
@@ -199,76 +200,135 @@ theorem bsVDiv_pde {K r q σ : ℝ} (hσ : 0 < σ) {S τ : ℝ} (hS : 0 < S) (h�
       (1 / 2 : ℝ) * σ ^ 2 * S ^ 2 *
         (Real.exp (-(q * τ)) * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ)
           / (S * σ * Real.sqrt τ)) =
-      r * bsVDiv K r q σ S τ := by
+      r * bsDivCallFormula K r q σ S τ := by
   have h_sqrt_ne : Real.sqrt τ ≠ 0 := (Real.sqrt_pos.mpr hτ).ne'
   have hS_ne : S ≠ 0 := hS.ne'
   have hσ_ne : σ ≠ 0 := hσ.ne'
-  rw [bsVDiv, bsCallFormula]
+  rw [bsDivCallFormula, bsCallFormula]
   field_simp
   ring
 
 /-- **BS-Merton psi sign**: the psi formula `∂_q V_q = −S τ e^{-qτ} Φ(d₁')` of
-`hasDerivAt_bsVDiv_q` is `≤ 0` for `S ≥ 0` and `τ ≥ 0`. -/
-theorem bsVDiv_psi_nonpos {S τ : ℝ} (hS : 0 ≤ S) (hτ : 0 ≤ τ) (K r q σ : ℝ) :
+`hasDerivAt_bsDivCallFormula_q` is `≤ 0` for `S ≥ 0` and `τ ≥ 0`. -/
+theorem bsDivCallFormula_psi_nonpos {S τ : ℝ} (hS : 0 ≤ S) (hτ : 0 ≤ τ) (K r q σ : ℝ) :
     -(S * τ * Real.exp (-(q * τ)) * Phi (bsd1 S K (r - q) σ τ)) ≤ 0 := by
   have := Phi_nonneg (bsd1 S K (r - q) σ τ)
   exact neg_nonpos.mpr (by positivity)
 
 /-- **The call is worth no more under a higher dividend yield**: for `K, σ, τ, S > 0`,
 `q ↦ V_q` is antitone (non-increasing; strictness is not stated), by the mean value theorem
-from `hasDerivAt_bsVDiv_q` and the sign `bsVDiv_psi_nonpos`. -/
-theorem antitone_bsVDiv_q {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
+from `hasDerivAt_bsDivCallFormula_q` and the sign `bsDivCallFormula_psi_nonpos`. -/
+theorem antitone_bsDivCallFormula_q {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
     {S : ℝ} (hS : 0 < S) :
-    Antitone fun q ↦ bsVDiv K r q σ S τ :=
-  antitone_of_hasDerivAt_nonpos (fun q ↦ hasDerivAt_bsVDiv_q hK hσ hτ hS q)
-    fun q ↦ bsVDiv_psi_nonpos hS.le hτ.le K r q σ
-
-/-- Dividends-adjusted BS put closed form, defined as `P_q = e^{-qτ} · bsPutFormula(K, r-q, σ, S,
-τ)`,
-which unfolds to `K e^{-rτ} Φ(−d₂') − S e^{-qτ} Φ(−d₁')`. That it is a discounted expected
-payoff is not stated here. -/
-noncomputable def bsPDiv (K r q σ : ℝ) (S τ : ℝ) : ℝ :=
-  Real.exp (-(q * τ)) * bsPutFormula K (r - q) σ S τ
+    Antitone fun q ↦ bsDivCallFormula K r q σ S τ :=
+  antitone_of_hasDerivAt_nonpos (fun q ↦ hasDerivAt_bsDivCallFormula_q hK hσ hτ hS q)
+    fun q ↦ bsDivCallFormula_psi_nonpos hS.le hτ.le K r q σ
 
 /-- **Put-call parity with a continuous dividend yield**:
 `P_q = V_q − S e^{-qτ} + K e^{-rτ}`. -/
-theorem bsPDiv_eq_bsVDiv (K r q σ S τ : ℝ) :
-    bsPDiv K r q σ S τ = bsVDiv K r q σ S τ - S * Real.exp (-(q * τ))
+theorem bsDivPutFormula_eq_bsDivCallFormula (K r q σ S τ : ℝ) :
+    bsDivPutFormula K r q σ S τ = bsDivCallFormula K r q σ S τ - S * Real.exp (-(q * τ))
       + K * Real.exp (-(r * τ)) := by
   have h : Real.exp (-(q * τ)) * Real.exp (-((r - q) * τ)) = Real.exp (-(r * τ)) := by
     rw [← Real.exp_add]; congr 1; ring
-  rw [bsPDiv, bsVDiv, bsPutFormula_eq_bsCallFormula]
+  rw [bsDivPutFormula, bsDivCallFormula, bsPutFormula_eq_bsCallFormula]
   linear_combination K * h
 
-/-- **Put psi**: `∂_q P_q = S τ e^{-qτ} Φ(−d₁')`, via parity and `hasDerivAt_bsVDiv_q`. -/
-lemma hasDerivAt_bsPDiv_q {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
+/-- **Put psi**: `∂_q P_q = S τ e^{-qτ} Φ(−d₁')`, via parity and `hasDerivAt_bsDivCallFormula_q`. -/
+lemma hasDerivAt_bsDivPutFormula_q {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
     {S : ℝ} (hS : 0 < S) (q : ℝ) :
-    HasDerivAt (fun q' ↦ bsPDiv K r q' σ S τ)
+    HasDerivAt (fun q' ↦ bsDivPutFormula K r q' σ S τ)
       (S * τ * Real.exp (-(q * τ)) * Phi (-bsd1 S K (r - q) σ τ)) q := by
-  have h_eq : (fun q' : ℝ ↦ bsPDiv K r q' σ S τ) = fun q' ↦
-      bsVDiv K r q' σ S τ - S * Real.exp (-(q' * τ)) + K * Real.exp (-(r * τ)) :=
-    funext fun q' ↦ bsPDiv_eq_bsVDiv K r q' σ S τ
+  have h_eq : (fun q' : ℝ ↦ bsDivPutFormula K r q' σ S τ) = fun q' ↦
+      bsDivCallFormula K r q' σ S τ - S * Real.exp (-(q' * τ)) + K * Real.exp (-(r * τ)) :=
+    funext fun q' ↦ bsDivPutFormula_eq_bsDivCallFormula K r q' σ S τ
   rw [h_eq]
   have h_neg : HasDerivAt (fun q' : ℝ ↦ -(q' * τ)) (-τ) q := (hasDerivAt_mul_const τ).neg
-  have h := ((hasDerivAt_bsVDiv_q (r := r) hK hσ hτ hS q).sub (h_neg.exp.const_mul S)).add_const
+  have h := ((hasDerivAt_bsDivCallFormula_q (r := r) hK hσ hτ hS q).sub
+      (h_neg.exp.const_mul S)).add_const
     (K * Real.exp (-(r * τ)))
   convert h using 1
   linear_combination S * τ * Real.exp (-(q * τ)) * Phi_add_Phi_neg (bsd1 S K (r - q) σ τ)
 
 /-- **Put psi sign**: the put psi formula `∂_q P_q = S τ e^{-qτ} Φ(−d₁')` of
-`hasDerivAt_bsPDiv_q` is `≥ 0` for `S ≥ 0` and `τ ≥ 0`. -/
-theorem bsPDiv_psi_nonneg {S τ : ℝ} (hS : 0 ≤ S) (hτ : 0 ≤ τ) (K r q σ : ℝ) :
+`hasDerivAt_bsDivPutFormula_q` is `≥ 0` for `S ≥ 0` and `τ ≥ 0`. -/
+theorem bsDivPutFormula_psi_nonneg {S τ : ℝ} (hS : 0 ≤ S) (hτ : 0 ≤ τ) (K r q σ : ℝ) :
     0 ≤ S * τ * Real.exp (-(q * τ)) * Phi (-bsd1 S K (r - q) σ τ) := by
   have := Phi_nonneg (-bsd1 S K (r - q) σ τ)
   positivity
 
 /-- **The put is worth no less under a higher dividend yield**: for `K, σ, τ, S > 0`,
 `q ↦ P_q` is monotone (non-decreasing; strictness is not stated), by the mean value theorem
-from `hasDerivAt_bsPDiv_q` and the sign `bsPDiv_psi_nonneg`. -/
-theorem monotone_bsPDiv_q {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
+from `hasDerivAt_bsDivPutFormula_q` and the sign `bsDivPutFormula_psi_nonneg`. -/
+theorem monotone_bsDivPutFormula_q {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
     {S : ℝ} (hS : 0 < S) :
-    Monotone fun q ↦ bsPDiv K r q σ S τ :=
-  monotone_of_hasDerivAt_nonneg (fun q ↦ hasDerivAt_bsPDiv_q hK hσ hτ hS q)
-    fun q ↦ bsPDiv_psi_nonneg hS.le hτ.le K r q σ
+    Monotone fun q ↦ bsDivPutFormula K r q σ S τ :=
+  monotone_of_hasDerivAt_nonneg (fun q ↦ hasDerivAt_bsDivPutFormula_q hK hσ hτ hS q)
+    fun q ↦ bsDivPutFormula_psi_nonneg hS.le hτ.le K r q σ
+
+/-- The spot derivative of the dividend-adjusted call value. -/
+theorem hasDerivAt_bsDivCallPrice_S {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    HasDerivAt (fun s ↦ bsDivCallPrice K r q σ s τ)
+      (Real.exp (-(q * τ)) * Phi (bsd1 S K (r - q) σ τ)) S :=
+  (hasDerivAt_bsDivCallFormula_S hK hσ hS hτ).congr_of_eventuallyEq <|
+    (eventually_gt_nhds hS).mono fun _ hp ↦ bsDivCallPrice_eq_formula hp hK hσ hτ
+
+/-- The volatility derivative of the dividend-adjusted call value. -/
+theorem hasDerivAt_bsDivCallPrice_sigma {K r q : ℝ} (hK : 0 < K)
+    {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (fun s ↦ bsDivCallPrice K r q s S τ)
+      (Real.exp (-(q * τ)) * S * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ)
+        * Real.sqrt τ) σ :=
+  (hasDerivAt_bsDivCallFormula_sigma hK hS hσ hτ).congr_of_eventuallyEq <|
+    (eventually_gt_nhds hσ).mono fun _ hp ↦ bsDivCallPrice_eq_formula hS hK hp hτ
+
+/-- The rate derivative of the dividend-adjusted call value. -/
+theorem hasDerivAt_bsDivCallPrice_r {K q σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
+    {S : ℝ} (hS : 0 < S) (r : ℝ) :
+    HasDerivAt (fun r' ↦ bsDivCallPrice K r' q σ S τ)
+      (K * τ * Real.exp (-(r * τ)) * Phi (bsd2 S K (r - q) σ τ)) r :=
+  (hasDerivAt_bsDivCallFormula_r hK hσ hτ hS r).congr_of_eventuallyEq <|
+    .of_forall fun _ ↦ bsDivCallPrice_eq_formula hS hK hσ hτ
+
+/-- The dividend yield derivative of the dividend-adjusted call value. -/
+theorem hasDerivAt_bsDivCallPrice_q {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
+    {S : ℝ} (hS : 0 < S) (q : ℝ) :
+    HasDerivAt (fun q' ↦ bsDivCallPrice K r q' σ S τ)
+      (-(S * τ * Real.exp (-(q * τ)) * Phi (bsd1 S K (r - q) σ τ))) q :=
+  (hasDerivAt_bsDivCallFormula_q hK hσ hτ hS q).congr_of_eventuallyEq <|
+    .of_forall fun _ ↦ bsDivCallPrice_eq_formula hS hK hσ hτ
+
+/-- The time to maturity derivative of the dividend-adjusted call value. -/
+theorem hasDerivAt_bsDivCallPrice_tau {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    HasDerivAt (fun t ↦ bsDivCallPrice K r q σ S t)
+      (-(q * bsDivCallPrice K r q σ S τ) +
+        Real.exp (-(q * τ)) *
+          (σ * S * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ) / (2 * Real.sqrt τ)
+            + (r - q) * K * Real.exp (-((r - q) * τ)) * Phi (bsd2 S K (r - q) σ τ))) τ := by
+  rw [bsDivCallPrice_eq_formula hS hK hσ hτ]
+  exact (hasDerivAt_bsDivCallFormula_tau hK hσ hS hτ).congr_of_eventuallyEq <|
+    (eventually_gt_nhds hτ).mono fun _ hp ↦ bsDivCallPrice_eq_formula hS hK hσ hp
+
+/-- The second spot derivative of the dividend-adjusted call value. -/
+theorem hasDerivAt_deriv_bsDivCallPrice_S {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    HasDerivAt (deriv fun s ↦ bsDivCallPrice K r q σ s τ)
+      (Real.exp (-(q * τ)) * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ)
+        / (S * σ * Real.sqrt τ)) S := by
+  refine (hasDerivAt_deriv_bsDivCallFormula_S hK hσ hS hτ).congr_of_eventuallyEq ?_
+  have hEq : (fun s ↦ bsDivCallPrice K r q σ s τ) =ᶠ[𝓝 S]
+      (fun s ↦ bsDivCallFormula K r q σ s τ) :=
+    (eventually_gt_nhds hS).mono fun _ hs ↦ bsDivCallPrice_eq_formula hs hK hσ hτ
+  exact hEq.deriv
+
+/-- The dividend-yield derivative of the dividend-adjusted put value. -/
+theorem hasDerivAt_bsDivPutPrice_q {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
+    {S : ℝ} (hS : 0 < S) (q : ℝ) :
+    HasDerivAt (fun q' ↦ bsDivPutPrice K r q' σ S τ)
+      (S * τ * Real.exp (-(q * τ)) * Phi (-bsd1 S K (r - q) σ τ)) q :=
+  (hasDerivAt_bsDivPutFormula_q hK hσ hτ hS q).congr_of_eventuallyEq <|
+    .of_forall fun _ ↦ bsDivPutPrice_eq_formula hS hK hσ hτ
 
 end MathFin

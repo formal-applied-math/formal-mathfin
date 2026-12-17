@@ -48,19 +48,16 @@ namespace MathFin.BlackScholes.AmericanPut.Stopping
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology ContDiff
 
-/-- The same canonical stopping value, in normalized stock rather than log spot. -/
-noncomputable def canonicalStockPrice (k h S t : ℝ) : ℝ :=
-  brownianUsualAmericanPut 1 k h (Real.sqrt 2) S t.toNNReal
-
 theorem canonicalStockPrice_exp (k h x t : ℝ) :
     canonicalStockPrice k h (Real.exp x) t = canonicalPrice k h x t := rfl
 
 theorem canonicalStockPrice_eq_log (k h t : ℝ) {S : ℝ} (hS : 0 < S) :
     canonicalStockPrice k h S t = canonicalPrice k h (Real.log S) t := by
-  simp only [canonicalPrice,canonicalStockPrice,Real.exp_log hS]
+  simp only [canonicalPrice, Real.exp_log hS]
 
 theorem canonicalStockPrice_convexOn {k h : ℝ} (hk : 0 ≤ k) (t : ℝ) :
     ConvexOn ℝ (Ici 0) (fun S => canonicalStockPrice k h S t) := by
+  simp only [canonicalStockPrice_eq_brownianUsualAmericanPut]
   let μ := completedMeasure gaussianLimit
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   exact value_convexOn_spot (P := μ) (𝓕 := brownianUsualFiltration)

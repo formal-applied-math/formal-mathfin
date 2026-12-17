@@ -33,6 +33,8 @@ continuity of the closed form in the level.
 * `isBrownianReal_girsanovDriver`: the Girsanov driver is a Brownian motion with continuous
   paths under the Girsanov measure.
 * `withDensity_exp_constGirsanovMeasure`: the original measure is the tilt of the Girsanov measure.
+* `integral_on_crossing_add_drift`: the reflected terminal integral for functions vanishing at
+  and above the crossing level.
 * `measure_exists_ge_add_drift`: `P(∃ s ≤ T, β ≤ W_s + ν s)` in closed form.
 * `measure_exists_drift_le`, `measure_exists_drift_lt`: `P(∃ s ≤ T, m s + σ B_s ≤ −b)` and the
   strict version, in closed form.
@@ -100,6 +102,25 @@ theorem withDensity_exp_constGirsanovMeasure (hW : IsPreBrownianReal W μ)
         = 0 := by ring
     rw [this, Real.exp_zero, ENNReal.ofReal_one]
   rw [h1, withDensity_one]
+
+/-- The terminal integral on the crossing event for a drifted Brownian motion. A terminal
+function supported below the barrier is reflected and integrated against a Gaussian with
+opposite drift, with weight `exp (2 * ν * β)`. -/
+theorem integral_on_crossing_add_drift (hB : IsBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+    {T : ℝ≥0} (hT : T ≠ 0) (ν : ℝ) {β : ℝ} (hβ : 0 < β) {f : ℝ → ℝ}
+    (hf : Measurable f) (hzero : ∀ x, β ≤ x → f x = 0) :
+    ∫ ω in {ω | ∃ s : ℝ≥0, s ≤ T ∧ β ≤ W s ω + ν * s}, f (W T ω + ν * T) ∂μ =
+      Real.exp (2 * ν * β) * ∫ z, f (2 * β - z) ∂(gaussianReal (-ν * T) T) := by
+  have h := (isBrownianReal_girsanovDriver hB hWmeas ν T).integral_on_crossing_withDensity_exp
+    (measurable_girsanovDriver hWmeas ν T) hT ν hβ hf hzero
+  rw [withDensity_exp_constGirsanovMeasure hB.toIsPreBrownianReal hWmeas ν T] at h
+  have hset : {ω | ∃ s : ℝ≥0, s ≤ T ∧ β ≤ girsanovDriver W ν T s ω} =
+      {ω | ∃ s : ℝ≥0, s ≤ T ∧ β ≤ W s ω + ν * s} := by
+    ext ω
+    simp only [Set.mem_setOf_eq]
+    exact exists_congr fun s ↦ and_congr_right fun hs ↦ by rw [girsanovDriver, min_eq_left hs]
+  rw [hset] at h
+  simpa only [girsanovDriver, min_self] using h
 
 /-- **The running maximum of a Brownian motion with drift.** For a Brownian motion `W` with
 measurable sections, a drift `ν`, `T > 0` and a level `β > 0`,

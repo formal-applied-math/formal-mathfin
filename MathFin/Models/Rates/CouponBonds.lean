@@ -33,7 +33,7 @@ Extensions of the deterministic-short-rate framework in `ZCB.lean`:
   closed form.
 * `annuityValue_succ_mul_exp_sub`: one period of an annuity's value,
   `A_{m+1}·e^{rΔt} - A = A_m`.
-* `hasDerivAt_neg_log_zcbFormula_T`: `-∂_T log B(t, T) = r` (forward = spot under flat
+* `hasDerivAt_neg_log_zcbPrice_T`: `-∂_T log B(t, T) = r` (forward = spot under flat
   curve).
 * `couponBondPrice_strictAnti`: bond price strictly decreasing in `r`, for
   positive coupons at future times.
@@ -101,13 +101,11 @@ theorem annuityValue_succ_mul_exp_sub (m : ℕ) (A r Δt : ℝ) :
 
 /-- **Forward = spot under a flat curve**: under a constant short rate `r`, the
 instantaneous forward rate `-∂_T log B(t, T)` equals `r` at every horizon. -/
-lemma hasDerivAt_neg_log_zcbFormula_T (r t T : ℝ) :
-    HasDerivAt (fun T' ↦ -Real.log (zcbFormula r t T')) r T := by
-  have h_eq : ∀ T' : ℝ, -Real.log (zcbFormula r t T') = r * (T' - t) := by
+lemma hasDerivAt_neg_log_zcbPrice_T (r t T : ℝ) :
+    HasDerivAt (fun T' ↦ -Real.log (zcbPrice r t T')) r T := by
+  have h_eq : ∀ T' : ℝ, -Real.log (zcbPrice r t T') = r * (T' - t) := by
     intro T'
-    change -Real.log (Real.exp (-(r * (T' - t)))) = r * (T' - t)
-    rw [Real.log_exp]
-    ring
+    rw [zcbPrice_eq_formula, constantRateFactor, Real.log_exp, neg_neg]
   have h_lin : HasDerivAt (fun T' : ℝ ↦ r * (T' - t)) r T := by
     have h := ((hasDerivAt_id T).sub_const t).const_mul r
     simpa using h

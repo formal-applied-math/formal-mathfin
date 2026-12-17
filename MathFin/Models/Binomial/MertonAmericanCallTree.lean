@@ -186,7 +186,7 @@ theorem call_one_period_continuation_ge_forward
   -- LHS simplifies via exp_neg_mul_max_call_payoff:
   rw [exp_neg_mul_max_call_payoff S K r] at h_mul
   -- Goal RHS is the binomialOptionPriceOnePeriod unfolded:
-  unfold binomialOptionPriceOnePeriod
+  rw [binomialOptionPriceOnePeriod_eq_formula]
   rw [← q_def]
   exact h_mul
 
