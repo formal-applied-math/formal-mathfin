@@ -7,7 +7,7 @@ module
 
 public import MathFin.Risk.Gaussian
 public import MathFin.Risk.CoherentAxioms
-public import MathFin.Choice.Portfolio.CovariancePSD
+public import MathFin.Choice.Portfolio.MarkowitzNAsset
 
 /-!
 # The GARCH(1,1) and EWMA variance recursions
@@ -46,7 +46,7 @@ defines the output `σ²ₜ`.
 * `archVar_valueAtRisk`: the same closed form for ARCH(m) one step ahead, the printed lag sum
   in the volatility slot.
 * `garchLogLik_exp_eq_prod`: the exponential of the GARCH log-likelihood is the product of the
-  conditional Gaussian densities `(2πσ²ₖ₊₁)^(−1/2)·exp(−r²ₖ/(2σ²ₖ₊₁))` when the recursion
+  conditional Gaussian densities `(2πσ²ₖ₊₁)^(−1/2)·exp(−r²ₖ₊₁/(2σ²ₖ₊₁))` when the recursion
   output is positive on the window — the maximum-likelihood objective read as a likelihood
   (each day's return conditioned on the returns through the day before).
 * `ewmaCov_dotProduct_eq_ewmaVar`: the portfolio-variance functional of the EWMA covariance
