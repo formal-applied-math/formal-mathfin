@@ -3450,9 +3450,9 @@
     "mf-drift-estimator-differenced-law": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-12-17",
-      "elapsed_s": 2.5,
-      "input_hash": "deb813b180502b3588def39789ccf279ade9e3bd246b2f553dade213b63f0474",
-      "verified_at_commit": "3126280"
+      "elapsed_s": 2.3,
+      "input_hash": "f31be394f84014ff378503ecd2f1d83daa0736f91d0dd15c1dc6b8ef00d787c3",
+      "verified_at_commit": "aa55dea"
     },
     "mf-dupire-local-vol": {
       "benchmark_file": "black_scholes.json",
@@ -3654,8 +3654,8 @@
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-12-17",
       "elapsed_s": 1.7,
-      "input_hash": "05a26943d934c0d6ca88832c84a032216bc14a7b7ca0645ad1606d2fbb05e970",
-      "verified_at_commit": "3126280"
+      "input_hash": "477d8d0360a597eea61201e370aae83778a26dc334740c508a94e156cd24bcca",
+      "verified_at_commit": "aa55dea"
     },
     "mf-ftap-discrete-complete": {
       "benchmark_file": "no_arbitrage.json",
@@ -3752,15 +3752,15 @@
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-17",
       "elapsed_s": 1.7,
-      "input_hash": "61b00d58ad13d21f915a21608b52f0985a9150297fe83ca73a75b403f9110648",
-      "verified_at_commit": "3126280"
+      "input_hash": "491856d252b821c90f6232ba1a256e5c24d419f3de0dd5f5d2b5dd4d5b63e9e3",
+      "verified_at_commit": "aa55dea"
     },
     "mf-garch-riders": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-17",
-      "elapsed_s": 1.8,
-      "input_hash": "0b3748b978208a1c1dde95d1546dd1c03d683247738317e0bc04fd173537da70",
-      "verified_at_commit": "3126280"
+      "elapsed_s": 1.7,
+      "input_hash": "4d45f467c0a0d037744543a055071a1c7b1259ff49ea8ffabc54c244415aaac5",
+      "verified_at_commit": "aa55dea"
     },
     "mf-garman-kohlhagen": {
       "benchmark_file": "black_scholes.json",
@@ -3864,8 +3864,8 @@
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-12-17",
       "elapsed_s": 1.7,
-      "input_hash": "83be24135904a1784dd2b72b8b3c2f00c03a9d59c6ba0c21d8f93d51543e1f81",
-      "verified_at_commit": "3126280"
+      "input_hash": "20ef0a46ab9b6f9c0ef527c1796f3eab914698abe8685f7f0c69eaf9ef39e0a7",
+      "verified_at_commit": "aa55dea"
     },
     "mf-gaussian-pair-any-moments": {
       "benchmark_file": "stochastic_foundations.json",
