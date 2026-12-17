@@ -123,7 +123,7 @@
     {
       "id": "mf-discrete-dividend-forward",
       "name": "Discrete-Dividend Forward",
-      "description": "The dividend-adjusted forward F = (S0 - PV) e^{rT}: at the state prices of forward_price_from_no_arbitrage with the stock constraint reduced by the dividends' present value PV = sum Di e^{-r ti}, the fair forward on the terminal value alone is F = (S0 - PV) e^{rT}; and PV is the deterministic-market price of the dividend schedule fixedFlows at the money-market numeraire e^{rt} (Hull, ch. 5, eq. (5.2)).",
+      "description": "The dividend-adjusted forward F = (S0 - PV) e^{rT}: at the state prices of forward_price_from_no_arbitrage with the stock constraint reduced by the dividends' present value PV = sum Di e^{-r ti} at times 0 <= ti <= T, the fair forward on the terminal value alone is F = (S0 - PV) e^{rT}; and PV is the deterministic-market price of the dividend schedule fixedFlows at the money-market numeraire e^{rt} (Hull, ch. 5, eq. (5.2)).",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFin.Models.BlackScholes.DiscreteDividends\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\nvariable {ι : Type*} {Ω : Type*} {mΩ : MeasurableSpace Ω} {P Q : Measure Ω}\n  [IsProbabilityMeasure Q]\n\n/-- The dividend-adjusted forward: at the state prices of forward_price_from_no_arbitrage with the stock constraint reduced by the dividends' present value, the fair forward is (S₀ - PV) · e^{rT}. -/\ntheorem discrete_dividend_forward (s : Finset ι) (q : ι → ℝ) (S : ι → ℝ) (S₀ r T : ℝ)\n    (D : ℕ → ℝ) (t : ℕ → ℝ) (n : ℕ) (h_bond : ∑ i ∈ s, q i = Real.exp (-r * T))\n    (h_stock : MathFin.statePricePricing s q S\n        + ∑ i ∈ Finset.range n, D i * Real.exp (-r * (t i : ℝ)) = S₀) (F : ℝ) :\n    MathFin.statePricePricing s q (fun i ↦ S i - F) = 0 ↔\n      F = (S₀ - ∑ i ∈ Finset.range n, D i * Real.exp (-r * (t i : ℝ))) * Real.exp (r * T) :=\n  MathFin.forward_price_discreteDividends s q S S₀ r T D t n h_bond h_stock F\n\n/-- The dividends' present value is the price of the dividend schedule fixedFlows (the payFlows of the constant payoffs) in the deterministic bond market at the numéraire e^{rt}. -/\ntheorem dividend_pv (r : ℝ) (τ : ι → ℝ≥0) (t : ℕ → ℝ≥0) (D : ℕ → ℝ) (n : ℕ) :\n    (MathFin.Rates.deterministicMarket P (fun s ↦ Real.exp (r * s)) (fun _s ↦ Real.exp_pos _) τ).price Q\n        (MathFin.Contracts.fixedFlows t D n)\n      = ∑ i ∈ Finset.range n, D i * Real.exp (-r * (t i : ℝ)) :=\n  MathFin.price_fixedFlows_expNumeraire r τ t D n\n"
@@ -147,7 +147,13 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the two statements in the snippet: the dividend-adjusted forward at the assumed state-price constraints (as in forward_price_from_no_arbitrage), and the dividends' present value as the deterministic-market price of the fixedFlows schedule at the money-market numeraire e^{rt}, under a probability measure. Dividends are deterministic and known. The financial reading places the dividend times at or before T (t i <= T); no statement carries it as a hypothesis. The escrowed model, the ex-date strike map and the module's other results live in MathFin/Models/BlackScholes/DiscreteDividends.lean beside this entry; no vanilla option price under the piecewise-lognormal discrete-dividend model (the stock jumping down by the dividend at each ex-date) is defined and no closed form is claimed for it (Healy 2021). Axioms-clean."
+        "formalization_scope": "Full formal proof of the two statements in the snippet: the dividend-adjusted forward at the assumed state-price constraints (as in forward_price_from_no_arbitrage), and the dividends' present value as the deterministic-market price of the fixedFlows schedule at the money-market numeraire e^{rt}, under a probability measure. Dividends are deterministic and known. The financial reading places the dividend times in [0, T] (0 <= t i <= T); no statement carries it as a hypothesis. The escrowed model, the ex-date strike map and the module's other results live in MathFin/Models/BlackScholes/DiscreteDividends.lean beside this entry; no vanilla option price under the piecewise-lognormal discrete-dividend model (the stock jumping down by the dividend at each ex-date) is defined and no closed form is claimed for it (Healy 2021). Axioms-clean.",
+        "provenance": {
+          "source": "mathfin",
+          "upstream": "MathFin/Models/BlackScholes/DiscreteDividends.lean",
+          "note": "The formalization was substantially AI-assisted (2026-12). The three headline identities follow Hull's derivations (the book's eq. (5.2); the slide deck's ch. 15 slide 31 escrowed substitution and ch. 21 slide 16 binomial reading); the strike map composes the library's static-equivalence parities.",
+          "model": "ZCode/GLM-5.3"
+        }
       }
     },
     {
@@ -1744,10 +1750,10 @@
     {
       "id": "mf-call-spread-digital",
       "name": "A Digital Is the Limit of Call Spreads",
-      "description": "Let X be a measurable real random variable with finite mean under a finite measure μ (for instance a terminal price under a pricing measure), and let C(k) = ∫ (X − k)⁺ dμ be the undiscounted call price at strike k. Then the call spread (C(K) − C(K + h))/h, long 1/h calls struck at K and short 1/h struck at K + h, tends to μ{X > K} as h decreases to 0. So minus the right derivative of the call price in the strike is the undiscounted price of the digital paying 1 when X > K. The statement is one one-sided limit for one law: no model or discounting is assumed, and only the right derivative is claimed (the left one, −μ{X ≥ K}, and differentiability exactly off the atoms are mf-call-strike-differentiable-iff-no-atom).",
+      "description": "Let X be a measurable real random variable with finite mean under a finite measure μ (for instance a terminal price under a pricing measure), and let C be the call transform of the law of X, C(k) = ∫ (X − k)⁺ dμ, the undiscounted call price at strike k. Then the call spread (C(K) − C(K + h))/h, long 1/h calls struck at K and short 1/h struck at K + h, tends to μ{X > K} as h decreases to 0. So minus the right derivative of the call price in the strike is the undiscounted price of the digital paying 1 when X > K. The statement is one one-sided limit for one law: no model or discounting is assumed, and only the right derivative is claimed (the left one, −μ{X ≥ K}, and differentiability exactly off the atoms are mf-call-strike-differentiable-iff-no-atom).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.ModelFree.CallSpreadDigital\n\nopen MeasureTheory Filter\nopen scoped Topology\n\n/-- **A digital is a limit of call spreads**: `(C(K) − C(K + h))/h → μ {X > K}` as `h ↓ 0`. -/\ntheorem call_spread_digital_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsFiniteMeasure μ] {X : Ω → ℝ} (hXm : Measurable X) (hX : Integrable X μ) (K : ℝ) :\n    Tendsto (fun h ↦ (∫ ω, max (X ω - K) 0 ∂μ - ∫ ω, max (X ω - (K + h)) 0 ∂μ) / h) (𝓝[>] 0)\n      (𝓝 (μ.real {ω | K < X ω})) :=\n  MathFin.tendsto_call_spread hXm hX K\n"
+        "lean": "import MathFin.Models.ModelFree.CallSpreadDigital\n\nopen MeasureTheory Filter\nopen scoped Topology\n\n/-- **A digital is a limit of call spreads**: `(C(K) − C(K + h))/h → μ {X > K}` as `h ↓ 0`, where\n`C` is the call transform of the law of `X`. -/\ntheorem call_spread_digital_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsFiniteMeasure μ] {X : Ω → ℝ} (hXm : Measurable X) (hX : Integrable X μ) (K : ℝ) :\n    Tendsto (fun h ↦ (MathFin.callTransform (μ.map X) K -\n        MathFin.callTransform (μ.map X) (K + h)) / h) (𝓝[>] 0)\n      (𝓝 (μ.real {ω | K < X ω})) :=\n  MathFin.tendsto_call_spread hXm hX K\n"
       },
       "metadata": {
         "chapter": 14,
@@ -1759,7 +1765,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. For h > 0 the spread payoff ((X − K)⁺ − (X − K − h)⁺)/h has absolute value at most 1, because the call payoff is 1-Lipschitz in the strike (abs_call_payoff_sub_le, from Mathlib's abs_max_sub_max_le_abs); it is also nonnegative (bull_call_spread_payoff_le, mf-bull-call-spread-payoff-le), which the bound does not need. It tends pointwise to the indicator of {X > K}: it equals 1 once h < X − K, and 0 when X ≤ K. Mathlib's tendsto_integral_filter_of_dominated_convergence along 𝓝[>] 0 with the constant bound 1, then integral_indicator_one. Lives in MathFin/Models/ModelFree/CallSpreadDigital.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The spread is stated on the call transform of the law of X, the undiscounted call price function (callTransform_map). For h > 0 the spread payoff ((X − K)⁺ − (X − K − h)⁺)/h has absolute value at most 1, because the call payoff is 1-Lipschitz in the strike (abs_call_payoff_sub_le, from Mathlib's abs_max_sub_max_le_abs); it is also nonnegative (bull_call_spread_payoff_le, mf-bull-call-spread-payoff-le), which the bound does not need. It tends pointwise to the indicator of {X > K}: it equals 1 once h < X − K, and 0 when X ≤ K. Mathlib's tendsto_integral_filter_of_dominated_convergence along 𝓝[>] 0 with the constant bound 1, then integral_indicator_one. Lives in MathFin/Models/ModelFree/CallSpreadDigital.lean. Axioms-clean."
       }
     },
     {
@@ -1786,10 +1792,10 @@
     {
       "id": "mf-call-strike-derivative",
       "name": "The Strike Derivative of a Call Price Is Minus the Digital",
-      "description": "Let X be a measurable real random variable with finite mean under a finite measure μ, let C(k) = ∫ (X − k)⁺ dμ be the undiscounted call price at strike k, and suppose X has no atom at K: μ{X = K} = 0. Then C is differentiable at K and C'(K) = −μ{X > K}: minus the strike derivative of the call price is the undiscounted price of the digital paying 1 when X > K. No model or discounting is assumed. At an atom C is not differentiable: its right derivative is −μ{X > K} (mf-call-spread-digital) and its left one −μ{X ≥ K} (mf-call-strike-differentiable-iff-no-atom).",
+      "description": "Let X be a measurable real random variable with finite mean under a finite measure μ, let C be the call transform of the law of X, C(k) = ∫ (X − k)⁺ dμ, the undiscounted call price at strike k, and suppose X has no atom at K: μ{X = K} = 0. Then C is differentiable at K and C'(K) = −μ{X > K}: minus the strike derivative of the call price is the undiscounted price of the digital paying 1 when X > K. No model or discounting is assumed. At an atom C is not differentiable: its right derivative is −μ{X > K} (mf-call-spread-digital) and its left one −μ{X ≥ K} (mf-call-strike-differentiable-iff-no-atom).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.ModelFree.CallSpreadDigital\n\nopen MeasureTheory\n\n/-- **The strike derivative of the call price is minus the digital**: `C'(K) = −μ {X > K}` where\n`X` has no atom at `K`. -/\ntheorem call_strike_derivative_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsFiniteMeasure μ] {X : Ω → ℝ} (hXm : Measurable X) (hX : Integrable X μ) {K : ℝ}\n    (hK : μ {ω | X ω = K} = 0) :\n    HasDerivAt (fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ) (-μ.real {ω | K < X ω}) K :=\n  MathFin.hasDerivAt_integral_call hXm hX hK\n"
+        "lean": "import MathFin.Models.ModelFree.CallSpreadDigital\n\nopen MeasureTheory\n\n/-- **The strike derivative of the call price is minus the digital**: `C'(K) = −μ {X > K}` where\n`C` is the call transform of the law of `X` and `X` has no atom at `K`. -/\ntheorem call_strike_derivative_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsFiniteMeasure μ] {X : Ω → ℝ} (hXm : Measurable X) (hX : Integrable X μ) {K : ℝ}\n    (hK : μ {ω | X ω = K} = 0) :\n    HasDerivAt (MathFin.callTransform (μ.map X)) (-μ.real {ω | K < X ω}) K :=\n  MathFin.hasDerivAt_integral_call hXm hX hK\n"
       },
       "metadata": {
         "chapter": 14,
@@ -1801,16 +1807,16 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Mathlib's hasDerivAt_integral_of_dominated_loc_of_lip (differentiation under the integral sign). The call payoff k ↦ (X − k)⁺ is 1-Lipschitz in the strike (abs_call_payoff_sub_le, from Mathlib's abs_max_sub_max_le_abs), with the constant bound 1 integrable under the finite measure. Off the atom, so for μ-almost every ω, it is differentiable at K with derivative −1_{X > K}: near K it is X − k when X > K and 0 when X < K. The derivative of the integral is ∫ −1_{X > K} dμ = −μ{X > K} (integral_indicator_one). Lives in MathFin/Models/ModelFree/CallSpreadDigital.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The function in the statement is the call transform of the law of X, the undiscounted call price C(k) = ∫ (X − k)⁺ dμ (callTransform_map). Mathlib's hasDerivAt_integral_of_dominated_loc_of_lip (differentiation under the integral sign). The call payoff k ↦ (X − k)⁺ is 1-Lipschitz in the strike (abs_call_payoff_sub_le, from Mathlib's abs_max_sub_max_le_abs), with the constant bound 1 integrable under the finite measure. Off the atom, so for μ-almost every ω, it is differentiable at K with derivative −1_{X > K}: near K it is X − k when X > K and 0 when X < K. The derivative of the integral is ∫ −1_{X > K} dμ = −μ{X > K} (integral_indicator_one). Lives in MathFin/Models/ModelFree/CallSpreadDigital.lean. Axioms-clean."
       }
     },
     {
       "id": "mf-call-strike-differentiable-iff-no-atom",
       "name": "The Call Price Is Differentiable in the Strike Exactly Where the Law Has No Atom",
       "domain": "mathematical_finance",
-      "description": "Let X be a measurable real random variable with finite mean under a finite measure μ, and let C(k) = ∫ (X − k)⁺ dμ be the undiscounted call price at strike k. As h ↓ 0 the call spread just below the strike, (C(K − h) − C(K))/h, tends to μ{X ≥ K}, so the left strike derivative of C is −μ{X ≥ K}; the right one is −μ{X > K} (mf-call-spread-digital). And C is differentiable at K if and only if μ{X = K} = 0: at an atom the two one-sided derivatives differ by its mass, and the call price has a kink. No model or discounting is assumed.",
+      "description": "Let X be a measurable real random variable with finite mean under a finite measure μ, and let C be the call transform of the law of X, C(k) = ∫ (X − k)⁺ dμ, the undiscounted call price at strike k. As h ↓ 0 the call spread just below the strike, (C(K − h) − C(K))/h, tends to μ{X ≥ K}, so the left strike derivative of C is −μ{X ≥ K}; the right one is −μ{X > K} (mf-call-spread-digital). And C is differentiable at K if and only if μ{X = K} = 0: at an atom the two one-sided derivatives differ by its mass, and the call price has a kink. No model or discounting is assumed.",
       "code": {
-        "lean": "import MathFin.Models.ModelFree.CallSpreadDigital\n\nopen MeasureTheory Filter\nopen scoped Topology\n\n/-- **The call price is differentiable in the strike exactly where the law has no atom**; the call\nspread below the strike tends to `μ {X ≥ K}`. -/\ntheorem call_strike_differentiable_iff_no_atom_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsFiniteMeasure μ] {X : Ω → ℝ} (hXm : Measurable X) (hX : Integrable X μ)\n    (K : ℝ) :\n    Tendsto (fun h ↦ (∫ ω, max (X ω - (K - h)) 0 ∂μ - ∫ ω, max (X ω - K) 0 ∂μ) / h) (𝓝[>] 0)\n        (𝓝 (μ.real {ω | K ≤ X ω})) ∧\n      (DifferentiableAt ℝ (fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ) K ↔ μ {ω | X ω = K} = 0) :=\n  ⟨MathFin.tendsto_call_spread_left hXm hX K, MathFin.differentiableAt_integral_call_iff hXm hX K⟩\n"
+        "lean": "import MathFin.Models.ModelFree.CallSpreadDigital\n\nopen MeasureTheory Filter\nopen scoped Topology\n\n/-- **The call price is differentiable in the strike exactly where the law has no atom**; the call\nspread below the strike, on the call transform of the law, tends to `μ {X ≥ K}`. -/\ntheorem call_strike_differentiable_iff_no_atom_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsFiniteMeasure μ] {X : Ω → ℝ} (hXm : Measurable X) (hX : Integrable X μ)\n    (K : ℝ) :\n    Tendsto (fun h ↦ (MathFin.callTransform (μ.map X) (K - h) -\n        MathFin.callTransform (μ.map X) K) / h) (𝓝[>] 0)\n        (𝓝 (μ.real {ω | K ≤ X ω})) ∧\n      (DifferentiableAt ℝ (fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ) K ↔ μ {ω | X ω = K} = 0) :=\n  ⟨MathFin.tendsto_call_spread_left hXm hX K, MathFin.differentiableAt_integral_call_iff hXm hX K⟩\n"
       },
       "metadata": {
         "chapter": 14,
@@ -1822,7 +1828,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The left spread: dominated convergence, as for mf-call-spread-digital; the spread payoff ((X − K + h)⁺ − (X − K)⁺)/h is at most 1 in absolute value (abs_call_payoff_sub_le, from Mathlib's abs_max_sub_max_le_abs), equal to 1 when X ≥ K and to 0 once h < K − X. Off an atom C is differentiable (hasDerivAt_integral_call, mf-call-strike-derivative). Conversely, if C is differentiable at K its right and left slopes both tend to C'(K) (Mathlib's HasDerivAt.tendsto_slope_zero_right and tendsto_slope_zero_left, the latter composed with h ↦ −h), so tendsto_nhds_unique gives C'(K) = −μ{X > K} = −μ{X ≥ K}; and μ{X ≥ K} = μ{X > K} + μ{X = K} (measureReal_union). Lives in MathFin/Models/ModelFree/CallSpreadDigital.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The spread limit is stated on the call transform of the law of X, the undiscounted call price (callTransform_map); the differentiability iff reads the same function of the strike in its integral form. The left spread: dominated convergence, as for mf-call-spread-digital; the spread payoff ((X − K + h)⁺ − (X − K)⁺)/h is at most 1 in absolute value (abs_call_payoff_sub_le, from Mathlib's abs_max_sub_max_le_abs), equal to 1 when X ≥ K and to 0 once h < K − X. Off an atom C is differentiable (hasDerivAt_integral_call, mf-call-strike-derivative). Conversely, if C is differentiable at K its right and left slopes both tend to C'(K) (Mathlib's HasDerivAt.tendsto_slope_zero_right and tendsto_slope_zero_left, the latter composed with h ↦ −h), so tendsto_nhds_unique gives C'(K) = −μ{X > K} = −μ{X ≥ K}; and μ{X ≥ K} = μ{X > K} + μ{X = K} (measureReal_union). Lives in MathFin/Models/ModelFree/CallSpreadDigital.lean. Axioms-clean."
       }
     },
     {
@@ -2682,6 +2688,48 @@
       }
     },
     {
+      "id": "mf-sabr-fixed-strike-chain-rule-delta",
+      "name": "SABR Fixed-Strike Chain-Rule Delta",
+      "domain": "mathematical_finance",
+      "description": "At positive strike, forward, volatility and maturity, away from the diagonal, the Black call read along Hagan’s fixed-strike volatility smile has derivative Delta_Black + Vega_Black times the forward derivative of the smile. The snippet proves both the formula identity and the derivative of the call price in the rate-zero Black–Scholes market under its Girsanov pricing measure.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SABRChainRuleGreeks\n\nopen MathFin ProbabilityTheory MeasureTheory Filter Topology\nopen scoped NNReal\nopen MathFin.Contracts MathFin.Contracts.BlackScholes\n\ntheorem sabr_fixed_strike_chain_rule_delta_thm {K S α β ρ ν tex : ℝ} (hK : 0 < K)\n    (hS : 0 < S) (hKS : S ≠ K) (hρ1 : |ρ| < 1)\n    (hσ : 0 < sabrImpliedVol K S α β ρ ν tex) (htex : 0 < tex) :\n    HasDerivAt (fun s ↦ bsCallFormula K 0 (sabrImpliedVol K s α β ρ ν tex) s tex)\n      (Phi (bsd1 S K 0 (sabrImpliedVol K S α β ρ ν tex) tex)\n        + S * gaussianPDFReal 0 1 (bsd1 S K 0 (sabrImpliedVol K S α β ρ ν tex) tex)\n          * Real.sqrt tex * deriv (fun s ↦ sabrImpliedVol K s α β ρ ν tex) S) S :=\n  sabrImpliedVol_bsCallFormula_delta_chainRule hK hS hKS hρ1 hσ htex\n\n/-- The same fixed-strike Delta as the derivative of the Black-Scholes market price (rate `0`,\nGirsanov pricing measure of `m / σ_B(K, s)`) of the European call struck at `K`. -/\ntheorem sabr_fixed_strike_market_price_delta_thm {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) {K f α β ρ ν m : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)\n    (hK : 0 < K) (hf : 0 < f) (hKS : f ≠ K) (hρ1 : |ρ| < 1)\n    (hσ : 0 < sabrImpliedVol K f α β ρ ν T) (hT : 0 < (T : ℝ)) :\n    HasDerivAt (fun s ↦ (market μ hWmeas s m 0 (sabrImpliedVol K s α β ρ ν T)).price\n        (constGirsanovMeasure hW hWmeas ((m - 0) / sabrImpliedVol K s α β ρ ν T) H)\n        (europeanCall K T))\n      (Phi (bsd1 f K 0 (sabrImpliedVol K f α β ρ ν T) T)\n        + f * gaussianPDFReal 0 1 (bsd1 f K 0 (sabrImpliedVol K f α β ρ ν T) T) * Real.sqrt T *\n          deriv (fun s ↦ sabrImpliedVol K s α β ρ ν T) f) f :=\n  sabrImpliedVol_marketPrice_delta_chainRule hW hWmeas hTH hK hf hKS hρ1 hσ hT\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hagan, Kumar, Lesniewski & Woodward, \"Managing Smile Risk,\" Wilmott Magazine, September 2002, pp. 84-108, section 3.2, eq. 3.9 (the chain-rule Delta risk) applied to the fixed-strike smile of eqs. 2.17a-c",
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full proof of the fixed-strike chain rule for Hagan et al. equations 2.17a and 3.9. The strike and SABR parameters are fixed as the forward varies. The market version uses Black–Scholes at rate zero with the smile value as volatility and a Girsanov horizon covering maturity.",
+        "citations": [
+          {
+            "key": "HaganKumarLesniewskiWoodward2002"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mf-sabr-fixed-strike-chain-rule-vega",
+      "name": "SABR Fixed-Strike Chain-Rule Vega",
+      "domain": "mathematical_finance",
+      "description": "At positive strike, forward, volatility and maturity, away from the diagonal and with nonzero alpha, the derivative in alpha of the Black call read along Hagan’s smile is Vega_Black times the alpha derivative of the smile. The snippet proves both the formula identity and the derivative of the call price in the rate-zero Black–Scholes market under its Girsanov pricing measure.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SABRChainRuleGreeks\n\nopen MathFin ProbabilityTheory MeasureTheory Filter Topology\nopen scoped NNReal\nopen MathFin.Contracts MathFin.Contracts.BlackScholes\n\ntheorem sabr_fixed_strike_chain_rule_vega_thm {K S α β ρ ν tex : ℝ} (hK : 0 < K) (hS : 0 < S)\n    (hKS : S ≠ K) (hρ1 : |ρ| < 1) (hα : α ≠ 0)\n    (hσ : 0 < sabrImpliedVol K S α β ρ ν tex) (htex : 0 < tex) :\n    HasDerivAt (fun a ↦ bsCallFormula K 0 (sabrImpliedVol K S a β ρ ν tex) S tex)\n      (S * gaussianPDFReal 0 1 (bsd1 S K 0 (sabrImpliedVol K S α β ρ ν tex) tex)\n        * Real.sqrt tex * deriv (fun a ↦ sabrImpliedVol K S a β ρ ν tex) α) α :=\n  sabrImpliedVol_bsCallFormula_vega_chainRule hK hS hKS hρ1 hα hσ htex\n\n/-- The same fixed-strike Vega as the derivative of the Black-Scholes market price (rate `0`,\nGirsanov pricing measure of `m / σ_B(K, S, a)`) of the European call struck at `K`. -/\ntheorem sabr_fixed_strike_market_price_vega_thm {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) {K f α β ρ ν m : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)\n    (hK : 0 < K) (hf : 0 < f) (hKS : f ≠ K) (hρ1 : |ρ| < 1) (hα : α ≠ 0)\n    (hσ : 0 < sabrImpliedVol K f α β ρ ν T) (hT : 0 < (T : ℝ)) :\n    HasDerivAt (fun a ↦ (market μ hWmeas f m 0 (sabrImpliedVol K f a β ρ ν T)).price\n        (constGirsanovMeasure hW hWmeas ((m - 0) / sabrImpliedVol K f a β ρ ν T) H)\n        (europeanCall K T))\n      (f * gaussianPDFReal 0 1 (bsd1 f K 0 (sabrImpliedVol K f α β ρ ν T) T) * Real.sqrt T *\n        deriv (fun a ↦ sabrImpliedVol K f a β ρ ν T) α) α :=\n  sabrImpliedVol_marketPrice_vega_chainRule hW hWmeas hTH hK hf hKS hρ1 hα hσ hT\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hagan, Kumar, Lesniewski & Woodward, \"Managing Smile Risk,\" Wilmott Magazine, September 2002, pp. 84-108, section 3.2, eq. 3.6 (the vega risk) applied to the fixed-strike smile of eqs. 2.17a-c",
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full proof of the alpha chain rule for Hagan et al. equations 2.17a and 3.6. The strike and forward are fixed as alpha varies. The market version uses Black–Scholes at rate zero with the smile value as volatility and a Girsanov horizon covering maturity.",
+        "citations": [
+          {
+            "key": "HaganKumarLesniewskiWoodward2002"
+          }
+        ]
+      }
+    },
+    {
       "id": "mf-black-scholes-market-pricing-measure",
       "name": "The Girsanov Measure of the Market Price of Risk Is a Pricing Measure of the Black-Scholes Market and Prices the European Call at the Black-Scholes Formula",
       "domain": "mathematical_finance",
@@ -3132,6 +3180,35 @@
           "upstream": "https://github.com/formal-applied-math/formal-mathfin/issues/616",
           "note": "Contributed for Huishu Xue with AI-assisted proof development and native Codex peer review; reuses MathFin optimal stopping and pinned Mathlib Hilbert projections.",
           "model": "OpenAI Codex"
+        }
+      }
+    },
+    {
+      "id": "mf-longstaff-schwartz-empirical",
+      "name": "Empirical Longstaff-Schwartz: Convergence of the One-Date Fit",
+      "description": "At one decision date, the fitted continuation value from pairwise-independent paths of the same law converges almost surely in L2 to the population regression. The finite basis is measurable at that date, the basis functions and target are square integrable, and the population Gram matrix is invertible.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Discrete.LongstaffSchwartz.Empirical\n\nopen MeasureTheory ProbabilityTheory Filter Function MathFin MathFin.LongstaffSchwartz\nopen scoped Topology\n\ntheorem longstaff_schwartz_empirical_one_date {Ω Ω' : Type*} [MeasurableSpace Ω]\n    [MeasurableSpace Ω'] {P : Measure Ω} {μ : Measure Ω'} {d : ℕ} {φ : Fin d → Ω → ℝ}\n    {u : Ω → ℝ} {Z : ℕ → Ω' → Ω} {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} (i : ℕ)\n    [IsFiniteMeasure P] (hφ : ∀ j, Measurable[𝓕 i] (φ j) ∧ MemLp (φ j) 2 P)\n    (hu : Measurable u ∧ MemLp u 2 P)\n    [(basisSubmodule P φ fun j ↦ (hφ j).2).HasOrthogonalProjection]\n    (hZlaw : IdentDistrib (Z 0) id μ P) (hid : ∀ k, IdentDistrib (Z k) (Z 0) μ μ)\n    (hindep : Pairwise ((· ⟂ᵢ[μ] ·) on Z)) (hunit : IsUnit ((gramP P φ).det)) :\n    ∀ᵐ ω' ∂μ, Tendsto (fun n ↦ eLpNorm (fitted φ (coefficientsEmp φ u Z n ω') -\n        regression P 𝓕 i (basisSubmodule P φ fun j ↦ (hφ j).2) (hu.2.toLp u)) 2 P)\n      atTop (𝓝 0) :=\n  regressionEmp_eLpNorm_tendsto_ae 𝓕 i hφ hu hZlaw hid hindep hunit\n"
+      },
+      "metadata": {
+        "reference": "Longstaff and Schwartz (2001), Valuing American Options by Simulation: A Simple Least-Squares Approach; empirical least-squares stage. Clement, Lamberton and Protter (2002), An analysis of a least squares regression method for American option pricing.",
+        "citations": [
+          {
+            "key": "LongstaffSchwartz2001"
+          },
+          {
+            "key": "ClementLambertonProtter2002"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full proof of the stated one-date L2 convergence. The library first proves entrywise strong laws for the Gram matrix and cross vector, then convergence of the coefficients by Cramer's rule. The population coefficients solve the normal equations, so the population fit represents the existing L2 projection used by MathFin.LongstaffSchwartz.regression. The setting has a fixed finite basis and a given response at the decision date. Issue 616 tracks the empirical backward recursion over several decision dates.",
+        "provenance": {
+          "source": "contributed",
+          "upstream": "https://github.com/formal-applied-math/formal-mathfin/issues/616",
+          "note": "Contributed for the open empirical step of issue 616 with AI-assisted proof development; reuses the population regression module and the Etemadi strong law in MathFin.MonteCarlo.",
+          "model": "ZCode/GLM-5.3"
         }
       }
     },

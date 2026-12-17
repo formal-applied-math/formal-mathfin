@@ -276,6 +276,10 @@ namespace MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.pairFlipMeasure_map_fst
 
+/-- info: 'MathFin.pairFlipMeasure_eq_markovPathMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.pairFlipMeasure_eq_markovPathMeasure
+
 /-- info: 'MathFin.isPricingMeasure_pairFlipMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.isPricingMeasure_pairFlipMeasure
@@ -1125,6 +1129,14 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 /-- info: 'MathFin.markovPathMeasure_cylinder' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.markovPathMeasure_cylinder
+
+/-- info: 'MathFin.markovPathMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.markovPathMeasure
+
+/-- info: 'MathFin.infinitePi_eq_markovPathMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.infinitePi_eq_markovPathMeasure
 
 -- The Laplace exponent (2026-10-08): the log-return's moment-generating function is the
 -- Gaussian one times the compound-Poisson one (the actuarial MGF at every order), κ(θ)τ is
@@ -3594,6 +3606,26 @@ end MathFin.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.sabrATMVol_marketPrice_vega_chainRule
 
+/-- info: 'MathFin.sabrImpliedVol_bsCallFormula_delta_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_bsCallFormula_delta_chainRule
+
+/-- info: 'MathFin.sabrImpliedVol_bsCallFormula_vega_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_bsCallFormula_vega_chainRule
+
+/-- info: 'MathFin.sabrImpliedVol_marketPrice_delta_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_marketPrice_delta_chainRule
+
+/-- info: 'MathFin.sabrImpliedVol_marketPrice_vega_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_marketPrice_vega_chainRule
+
+/-- info: 'MathFin.sabrImpliedVol_bsCallFormula_price_tendsto_atm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_bsCallFormula_price_tendsto_atm
+
 /-- info: 'MathFin.DeFi.clHistoricalVaR_eq_valueAtRisk_contractValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DeFi.clHistoricalVaR_eq_valueAtRisk_contractValue
@@ -5128,3 +5160,31 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DCF.TrinomialExample.solution_exists
+
+
+/-! ### Empirical Longstaff-Schwartz (2026-12-14) -/
+
+/-- info: 'MathFin.LongstaffSchwartz.gramEmp_crossEmp_tendsto_ae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.gramEmp_crossEmp_tendsto_ae
+
+/-- info: 'MathFin.LongstaffSchwartz.coefficientsEmp_tendsto_ae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.coefficientsEmp_tendsto_ae
+
+/-- info: 'MathFin.LongstaffSchwartz.fitted_coefficientsP_eq_starProjection' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.fitted_coefficientsP_eq_starProjection
+
+/-- info: 'MathFin.LongstaffSchwartz.fittedEmp_eLpNorm_tendsto_ae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.fittedEmp_eLpNorm_tendsto_ae
+
+/-- info: 'MathFin.LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae
