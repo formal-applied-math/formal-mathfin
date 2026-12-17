@@ -79,6 +79,41 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The vanna-volga replication algebra (2026-12-17)
+
+The FX vanna-volga method reprices an instrument by the market cost of a portfolio
+replicating its three volatility Greeks with three liquid strategies: the ATM straddle,
+the risk reversal and the broker butterfly. `MathFin/Markets/FxVannaVolga.lean` lands the
+replication algebra of Bossens–Rayée–Skantzos–Deelstra eqs. (11)–(19) on the quote
+substrate of `MathFin/Markets/FxSmileQuotes.lean`, in the driftless forward model at the
+same flat slice. The three legs are portfolios of Black–Scholes contract values (eq. (14)),
+and the ATM leg is proved to be half the canonical value of the reified `straddle`
+contract. Each leg carries its vega, vanna and volga as a `HasDerivAt` closed form; the
+two structural facts the weight algebra consumes are the vanishing of the ATM leg's volga
+(`d₁ = 0` at the ATM strike) and the vanishing of the risk reversal's vega (the Gaussian
+density is even in the wing argument).
+
+The headline `vvPrice_eq` is the paper's eq. (19): when the smile's ATM pillar sits at
+the flat volatility the ATM smile cost vanishes by construction, and the vanna-volga
+price is the Black–Scholes price plus the two weighted wing costs. On the flat slice
+every cost vanishes. The weight system of eq. (17) — rows vega, vanna, volga, columns
+ATM, RR, BF — kills no nonzero weight vector at unit spot with symmetric wings off the
+ATM (back-substitution: the risk-reversal weight first, then the butterfly, then the
+ATM), so every target Greek triple is matched by exactly one weight vector, and the
+market's own flat-slice `Δ`-strikes satisfy the system's structural hypotheses. The
+vega-weighted blend of eq. (13) collapses to the arithmetic mean of the wing vols on the
+symmetric slice, because the two wing vegas coincide there.
+
+The broker strangle of eq. (11) has a unique solution: repricing the two wing legs at a
+common volatility, the strangle value is strictly increasing (vega positivity), tends to
+`0` at `0⁺` and to `S + K_p` at infinity, so at out-of-the-money wings the market target
+pins exactly one volatility. What is deliberately out of scope: the Itô justification and
+the quadratic-smile Taylor equivalence (the paper's §4.2–§4.3), the attenuation factors
+of eqs. (20)–(21), no-arbitrage content, the premium-included delta convention, the
+strike-solving fixed point of the paper's pseudo-algorithm 1 (the strikes here are held
+at the ATM-volatility `Δ`-strikes), and general-spot invertibility of the Greek matrix
+(at general spot the determinant carries an `S`-dependent factor and can vanish).
+
 ### Stochastic DCF and the finite-horizon FTAP (2026-12-14)
 
 The DCF modules formalize discrete-time valuation before financing and firm income taxes.

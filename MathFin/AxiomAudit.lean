@@ -5101,3 +5101,39 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DCF.TrinomialExample.solution_exists
+
+-- Vanna-volga replication algebra (2026-12-17): the FX vanna-volga legs, the 3x3
+-- weight system and the broker strangle (Markets/FxVannaVolga.lean), wired to the
+-- corpus as `mf-vanna-volga`.
+
+/-- info: 'MathFin.vvPrice_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.vvPrice_eq
+
+/-- info: 'MathFin.vvPrice_eq_of_flat' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.vvPrice_eq_of_flat
+
+/-- info: 'MathFin.vvGreekMatrix_mulVec_eq_zero_iff_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.vvGreekMatrix_mulVec_eq_zero_iff_eq_zero
+
+/-- info: 'MathFin.existsUnique_vvWeights' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.existsUnique_vvWeights
+
+/-- info: 'MathFin.vvFlatStrikesGreek_relations' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.vvFlatStrikesGreek_relations
+
+/-- info: 'MathFin.vvVegaWeightedBlend_eq_half_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.vvVegaWeightedBlend_eq_half_sum
+
+/-- info: 'MathFin.existsUnique_brokerStrangleVol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.existsUnique_brokerStrangleVol
+
+/-- info: 'MathFin.vvAtmValue_eq_value_scale_straddle' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.vvAtmValue_eq_value_scale_straddle
