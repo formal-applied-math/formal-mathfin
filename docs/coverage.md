@@ -590,6 +590,30 @@ lognormal laws only.
 Not proved. Risk budgets other than the equal one; long-only or other inequality constraints in the
 Markowitz characterisation.
 
+### SABR fixed-strike chain-rule Greeks (2026-12-11)
+
+Two `full` entries, `mf-sabr-fixed-strike-chain-rule-delta` and
+`mf-sabr-fixed-strike-chain-rule-vega` (benchmarks/black_scholes.json), module
+`MathFin/Models/ModelFree/SABRChainRuleGreeks.lean` plus the machinery in
+`MathFin/Models/StochVol/SABRImpliedVol.lean`. They close the disclosed gap of
+`mf-sabr-atm-chain-rule-delta` (the map's item: the landed ATM chain rule proved
+`σ_B(f, f)`'s chain rule, not Hagan's genuine fixed-strike one).
+
+Proved: the derivative pair of Hagan's `x(z)` — `hasDerivAt_sabrX` (`x'(z) = 1/√(1-2ρz+z²)`)
+and `hasDerivAt_deriv_sabrX` (`x''(z) = -(z-ρ)/(1-2ρz+z²)^{3/2}`), `|ρ| < 1`, with the sign
+fact `sabrX_ne_zero` (`x(z)` has the sign of `z`) and the log-argument positivity
+`sabrX_arg_pos` at every `z`; the smile's differentiability away from the diagonal
+(`differentiableAt_sabrImpliedVol_F`, `differentiableAt_sabrImpliedVol_alpha`, no hypothesis
+on `ν` or `α` needed for the forward case since `ν/α = 0` makes the `z/x(z)` factor constant);
+the fixed-strike chain rules of Hagan et al., eq. 3.9 (forward sensitivity) and eq. 3.6
+(alpha sensitivity), away from the diagonal. The market statements use a rate-zero Black–Scholes
+market with the smile value as volatility. With the spot fixed, the closed-form values converge
+to the ATM value as the strike approaches the spot
+(`sabrImpliedVol_bsCallFormula_price_tendsto_atm`).
+
+The diagonal statement concerns the values of the call family. The fixed-strike and backbone
+derivatives each use the curve specified in their own statements.
+
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
 One `full` entry, `mf-dupire-local-vol-discounted` (benchmarks/black_scholes.json), module
@@ -1093,10 +1117,11 @@ a `Market` with unit numéraire.
   market's call price at `A` over `A`; it composes with the `thm:market-carr-madan`
   decomposition.
 * `IsNormalizedCallPrice.putRatio_tendsto`: with right derivative `d₀` at `0`,
-  `(C K + K − 1)/K → 1 + d₀` as `K → 0⁺`.
+  `(C K + K − 1)/K → 1 + d₀` as `K → 0⁺`; for a terminal call law, identifying this limit with the atom at zero is a separate step.
 * `IsNormalizedCallPrice.putRatioSq_tendsto`: for `C` differentiable on `(0, b)` with derivative
   `D`, `(C K + K − 1)/K² → c/2` as `K → 0⁺` when `(D t + 1)/t → c` (White eq. 16), by
-  l'Hôpital.
+  l'Hôpital. The density interpretation at zero also requires the right-hand density
+  limit for the terminal law.
 * `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: when `1 + d₀ > 0` and `A > 0`, the strip
   integral over `(a, A]` tends to infinity as `a → 0⁺`.
 
@@ -1270,7 +1295,10 @@ pair exists exactly when `pairCov` lies between the comonotone and countermonoto
 (`pairMass_nonneg_iff`, the two-point-grid instance of the Frechet-Hoeffding sharp bounds,
 recalled as eq. (2) of Tankov, J. Appl. Probab. 48(2) (2011), arXiv:1004.4153); for unequal interior marginals every feasible indicator correlation is strictly below one
 (`rho_lt_one_of_pairMass_nonneg`). With a degenerate marginal the covariance scale is zero. On the step-pair paths `pairFlipMeasure`, each asset's own moves are
-the one-asset coin-flip law (`pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`), each
+the one-asset coin-flip law (`pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`), the joint
+law is the library's generic Markov path measure at `Bool × Bool` with the constant pair
+kernel (`pairFlipMeasure_eq_markovPathMeasure`, the two-asset form of the single-asset
+identification), each
 deflated spot is a pair-filtration martingale (`martingale_pair_discountedSpot1`,
 `martingale_pair_discountedSpot2`), the joint law with CRR marginals prices the two-asset
 market (`isPricingMeasure_pairFlipMeasure`), and an option on the joint moves is priced at the
@@ -3098,7 +3126,7 @@ Four entries added, all `full`: `mf-call-strike-differentiable-iff-no-atom`,
 - The jump-diffusion call. For `S, K > 0` and a finite forward, the call price function is
   differentiable at `K` iff the log-return law has no atom at `log(K/S)`
   (`differentiableAt_jumpDiffusionCallPrice_strike_iff`; the call price is `e^{−rτ}` times the
-  undiscounted call price of `Seʸ`, `jumpDiffusionCallPrice_eq_mul_integral`). Without a Gaussian part the law has an
+  undiscounted call price of `Seʸ`, `jumpDiffusionCallPrice_eq_mul_callTransform`). Without a Gaussian part the law has an
   atom at `bτ` of mass at least `e^{−Λτ}`, the probability of no jump
   (`ofReal_exp_le_jumpDiffusionIncrementLaw_singleton`: given the jumps the law is a point mass,
   Mathlib's `gaussianReal_zero_var`). So with `σ = 0` the call price has a kink at the strike
@@ -6297,6 +6325,30 @@ importing nothing from `Probability/Brownian/`: `LevyQuadraticSums` (UnifPart),
 `LevyExpMartingale` (ExpMartingaleQBrownian), `FiniteVariationLocalMartingale` (ExitTime), and
 the home of `timeMeasure` itself (`Brownian/Ito/IntegralBase.lean`), which `driftPath`
 integrates against.
+
+### Empirical Longstaff-Schwartz regression at one decision date (2026-12-14)
+
+One `full` entry, `mf-longstaff-schwartz-empirical`, in
+`MathFin/Probability/Discrete/LongstaffSchwartz/Empirical.lean`. For a finite basis of
+square-integrable basis functions on the path space and an i.i.d. ensemble of paths drawn
+from the population measure, the sample Gram matrix and cross vector converge entrywise
+almost surely to their population counterparts
+(`LongstaffSchwartz.gramEmp_crossEmp_tendsto_ae`); when the population Gram matrix is
+invertible, the empirical least-squares coefficients converge almost surely to the population
+normal-equation coefficients (`LongstaffSchwartz.coefficientsEmp_tendsto_ae`); the population
+fit is the `L2` projection of the target onto the span of the basis
+(`LongstaffSchwartz.fitted_coefficientsP_eq_starProjection`); and the fitted value built from
+the empirical coefficients converges in `L2` almost surely to the fitted value built from the
+population coefficients, and, when the basis functions are measurable at the decision date,
+to the `LongstaffSchwartz.regression` object the policy recursion consumes
+(`LongstaffSchwartz.fittedEmp_eLpNorm_tendsto_ae`,
+`LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae`; the latter needs the finite-measure
+hypothesis the statement carries).
+The statement is one decision date: the backward coupling of sample errors across dates,
+regression on in-the-money paths only, the joint limit in the basis size, stopping-time or
+payoff convergence and a concrete Markov-state instance are not proved and stay open under
+the `thm:longstaff-schwartz` frontier node. The entry adds one result and one `full` result
+to the corpus.
 
 ## History
 

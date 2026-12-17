@@ -131,6 +131,27 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-16 — corpus 1161, modules 1364 — path laws, empirical regression and strike Greeks
+
+Three readers reviewed the source contributions and their connections to the library.
+The integrated theorems retain Yang Ye's commits and credit. The Markov proof uses
+Mathlib's shared projective limit for i.i.d. draws. The SABR proof concerns the
+printed smile and its rate-zero Black–Scholes value. The empirical result concerns a
+fixed basis at one decision date.
+
+| Lenses | Upgrade executed |
+| --- | --- |
+| Inspired math and elegance | The positivity of Hagan's derivative gives strict monotonicity and both sign facts. |
+| Upstream coherence and zero slop | The empirical normal equations use Mathlib's orthogonal-projection uniqueness. The constant-kernel law serves both coin and paired flips. |
+| Architecture and first principles | The law-level call transform supplies the spread limits and strike derivatives. The jump call still gets its value from the one-date market. |
+| Lean conventions and concept clarity | The positivity criterion uses only integrability of the payoff. The diagonal SABR limit is stated for call values with the spot fixed. |
+
+### Ranked backlog
+
+1. Share the path-law construction and retain the one-date jump pricing route. [done: MarkovPathMeasure.lean and JumpDiffusionDigital.lean]
+2. Formalize the empirical backward recursion across decision dates. [#616]
+3. Carry the remaining parametric prices through the shared pricing functional. [#450]
+
 ## 2026-12-16 — corpus 1158, modules 1363 — jump prices and the upper pricing bound
 
 The panel traced the call, put and digital to the one-date market, with the same increment
