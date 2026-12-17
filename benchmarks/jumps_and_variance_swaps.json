@@ -189,7 +189,7 @@
       "description": "For S₀, K, σ, T > 0 and a mean jump size k > −1, Merton's two Poisson series satisfy C − P = S₀ − Ke^{-rT}: the identity is between the call and put values mertonCallPrice and mertonPutPrice of the one-date Merton market, which at these inputs are the series mertonCallFormula and mertonPutFormula. The proof reads each series as the expectation of its payoff in the jump-diffusion with Merton's lognormal jumps, so it is the parity of the discounted payoffs, with the forward worth S₀.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Jumps.MertonPrices\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem merton_put_call_parity_thm {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)\n    (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k) :\n    MathFin.mertonCallPrice S_0 K r σ T k δ Λ\n        - MathFin.mertonPutPrice S_0 K r σ T k δ Λ\n      = S_0 - K * Real.exp (-r * T) :=\n  by simpa only [neg_mul] using MathFin.mertonCallPrice_sub_putPrice\n    (r := r) (δ := δ) (Λ := Λ) hS_0 hK hσ hT hk\n"
+        "lean": "import MathFin.Models.Jumps.MertonPrices\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem merton_put_call_parity_thm {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)\n    (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k) :\n    MathFin.mertonCallPrice S_0 K r σ T k δ Λ\n        - MathFin.mertonPutPrice S_0 K r σ T k δ Λ\n      = S_0 - K * Real.exp (-r * T) := by\n  simpa only [neg_mul] using\n    MathFin.mertonCallPrice_sub_putPrice (r := r) (δ := δ) (Λ := Λ) hS_0 hK hσ hT hk\n"
       },
       "metadata": {
         "chapter": 9,
