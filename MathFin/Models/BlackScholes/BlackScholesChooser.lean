@@ -20,8 +20,8 @@ path of a pre-Brownian motion, with the discount `D u = e^{−ru}`.
 
 Nothing new is proved about Black–Scholes. Each leg is a discounted European payoff at a single
 date, whose spot there is `bsTerminal` of the standardised Brownian value; `bs_call_formula` and
-`bs_put_formula` price them and `chooserPrice_expanded` identifies the sum with the closed form
-`chooserPrice`.
+`bs_put_formula` price them. `chooserPrice_eq_formula` identifies the value of the sum with the
+closed form `chooserFormula`.
 
 ## Main results
 
@@ -67,12 +67,12 @@ theorem pathAssets_eq_mul_bsTerminal (B : ℝ≥0 → Ω → ℝ) {t₁ T : ℝ�
   congr 2
   ring
 
-/-- **The chooser's Black–Scholes value** is the closed form `chooserPrice`: for a pre-Brownian
-motion `B` under a probability measure `μ`, positive spot, strike and volatility and positive
-dates `t₁`, `T`, the replicating portfolio `chooser K r T t₁` with the discount `e^{−ru}` is
-worth `bsCallFormula K r σ S₀ T + bsPutFormula (K e^{−r(T−t₁)}) r σ S₀ t₁`. No ordering of `t₁` and
-`T` is needed for
-the identity; the contract is a chooser when `t₁ ≤ T`. -/
+/-- **The chooser's Black–Scholes value** equals the canonical portfolio price `chooserPrice`:
+for a pre-Brownian motion `B` under a probability measure `μ`, positive spot, strike and
+volatility and positive dates `t₁`, `T`, the replicating portfolio `chooser K r T t₁` with the
+discount `e^{−ru}` is worth `bsCallFormula K r σ S₀ T + bsPutFormula (K e^{−r(T−t₁)}) r σ S₀ t₁`.
+No ordering of `t₁` and `T` is needed for the identity; the contract is a chooser when
+`t₁ ≤ T`. -/
 theorem value_chooser {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
     (hB : IsPreBrownianReal B μ) {T t₁ : ℝ≥0} (hT : 0 < (T : ℝ)) (ht₁ : 0 < (t₁ : ℝ))
     {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) :
@@ -91,7 +91,8 @@ theorem value_chooser {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 �
     Contract.value_pay]
   simp only [europeanCallPayoff, europeanPutPayoff, Payoff.eval, scenarioAt,
     pathAssets_eq_bsTerminal B hT, pathAssets_eq_bsTerminal B ht₁]
-  rw [bs_call_formula (hyp hT hK), bs_put_formula (hyp ht₁ hKd), chooserPrice_expanded]
+  rw [bs_call_formula (hyp hT hK), bs_put_formula (hyp ht₁ hKd),
+    chooserPrice_eq_formula hS₀ hK hσ hT ht₁, chooserFormula_expanded]
   simp only [neg_mul]
 
 end MathFin.Contracts.BlackScholes

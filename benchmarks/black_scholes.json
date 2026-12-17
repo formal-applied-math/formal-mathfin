@@ -830,7 +830,7 @@
       "description": "Futures option delta: ∂V_B/∂F = e^{-rT} · Φ(d₁). Specialization of BS delta to zero drift, post-multiplied by discount factor.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Forwards.Black76Greeks\n\nopen MathFin\n\ntheorem black76_delta_thm {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)\n    {F T : ℝ} (hF : 0 < F) (hT : 0 < T) :\n    HasDerivAt (fun f => MathFin.blackV K σ r f T)\n      (Real.exp (-(r * T)) * MathFin.Phi (MathFin.bsd1 F K 0 σ T)) F :=\n  MathFin.hasDerivAt_blackV_F hK hσ r hF hT\n"
+        "lean": "import MathFin.Models.Forwards.Black76Greeks\n\nopen MathFin\n\ntheorem black76_delta_thm {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)\n    {F T : ℝ} (hF : 0 < F) (hT : 0 < T) :\n    HasDerivAt (fun f => MathFin.black76CallPrice K σ r f T)\n      (Real.exp (-(r * T)) * MathFin.Phi (MathFin.bsd1 F K 0 σ T)) F :=\n  MathFin.hasDerivAt_black76CallPrice_F hK hσ r hF hT\n"
       },
       "metadata": {
         "chapter": 9,
@@ -843,7 +843,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. bsCallFormula delta at r=0 times outer discount factor e^{-rT}. Lives in MathFin/Models/Forwards/Black76Greeks.lean. Axioms-clean."
+        "formalization_scope": "The derivative of the Black-76 contract value at positive forward, strike, volatility and maturity. The proof uses neighbourhood equality with the closed form."
       }
     },
     {
@@ -852,7 +852,7 @@
       "description": "Futures option gamma: the second F-derivative of the Black-76 price, ∂²V_B/∂F² = e^{-rT}·ϕ(d₁)/(F σ √T).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Forwards.Black76Greeks\n\nopen MathFin ProbabilityTheory\n\ntheorem black76_gamma_thm {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)\n    {F T : ℝ} (hF : 0 < F) (hT : 0 < T) :\n    HasDerivAt (deriv fun f => MathFin.blackV K σ r f T)\n      (Real.exp (-(r * T)) * gaussianPDFReal 0 1 (MathFin.bsd1 F K 0 σ T)\n        / (F * σ * Real.sqrt T)) F :=\n  MathFin.hasDerivAt_deriv_blackV_F hK hσ r hF hT\n"
+        "lean": "import MathFin.Models.Forwards.Black76Greeks\n\nopen MathFin ProbabilityTheory\n\ntheorem black76_gamma_thm {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)\n    {F T : ℝ} (hF : 0 < F) (hT : 0 < T) :\n    HasDerivAt (deriv fun f => MathFin.black76CallPrice K σ r f T)\n      (Real.exp (-(r * T)) * gaussianPDFReal 0 1 (MathFin.bsd1 F K 0 σ T)\n        / (F * σ * Real.sqrt T)) F :=\n  MathFin.hasDerivAt_deriv_black76CallPrice_F hK hσ r hF hT\n"
       },
       "metadata": {
         "chapter": 9,
@@ -865,7 +865,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof, stated for the Black-76 price itself: the discount factor e^{-rT} is F-independent, so the price's F-derivative is e^{-rT} times that of the zero-drift Black-Scholes call (deriv_const_mul_field'), and the second derivative is e^{-rT} times the genuine zero-drift call gamma (hasDerivAt_deriv_bsCallFormula_S). Lives in MathFin/Models/Forwards/Black76Greeks.lean. Axioms-clean."
+        "formalization_scope": "The derivative of the Black-76 contract value at positive forward, strike, volatility and maturity. The proof uses neighbourhood equality with the closed form."
       }
     },
     {
@@ -874,7 +874,7 @@
       "description": "Futures option vega: ∂V_B/∂σ = e^{-rT} · F · ϕ(d₁) · √T.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Forwards.Black76Greeks\n\nopen MathFin ProbabilityTheory\n\ntheorem black76_vega_thm {K : ℝ} (hK : 0 < K) (r : ℝ)\n    {F σ T : ℝ} (hF : 0 < F) (hσ : 0 < σ) (hT : 0 < T) :\n    HasDerivAt (fun s => MathFin.blackV K s r F T)\n      (Real.exp (-(r * T)) * F * gaussianPDFReal 0 1 (MathFin.bsd1 F K 0 σ T)\n        * Real.sqrt T) σ :=\n  MathFin.hasDerivAt_blackV_sigma hK r hF hσ hT\n"
+        "lean": "import MathFin.Models.Forwards.Black76Greeks\n\nopen MathFin ProbabilityTheory\n\ntheorem black76_vega_thm {K : ℝ} (hK : 0 < K) (r : ℝ)\n    {F σ T : ℝ} (hF : 0 < F) (hσ : 0 < σ) (hT : 0 < T) :\n    HasDerivAt (fun s => MathFin.black76CallPrice K s r F T)\n      (Real.exp (-(r * T)) * F * gaussianPDFReal 0 1 (MathFin.bsd1 F K 0 σ T)\n        * Real.sqrt T) σ :=\n  MathFin.hasDerivAt_black76CallPrice_sigma hK r hF hσ hT\n"
       },
       "metadata": {
         "chapter": 9,
@@ -887,7 +887,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. bsCallFormula vega at r=0 times outer discount factor. Lives in MathFin/Models/Forwards/Black76Greeks.lean. Axioms-clean."
+        "formalization_scope": "The derivative of the Black-76 contract value at positive forward, strike, volatility and maturity. The proof uses neighbourhood equality with the closed form."
       }
     },
     {
@@ -952,7 +952,7 @@
       "description": "BS-Merton delta: ∂V_q/∂S = e^{-qT} · Φ(d₁') where d₁' = bsd1 S K (r-q) σ T. Via identity V_q = e^{-qT} · bsCallFormula(K, r-q, σ, S, T).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DividendsGreeks\n\nopen MathFin\n\ntheorem bs_merton_delta_thm {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :\n    HasDerivAt (fun s => MathFin.bsVDiv K r q σ s τ)\n      (Real.exp (-(q * τ)) * MathFin.Phi (MathFin.bsd1 S K (r - q) σ τ)) S :=\n  MathFin.hasDerivAt_bsVDiv_S hK hσ hS hτ\n"
+        "lean": "import MathFin.Models.BlackScholes.DividendsGreeks\n\nopen MathFin\n\ntheorem bs_merton_delta_thm {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :\n    HasDerivAt (fun s => MathFin.bsDivCallPrice K r q σ s τ)\n      (Real.exp (-(q * τ)) * MathFin.Phi (MathFin.bsd1 S K (r - q) σ τ)) S :=\n  MathFin.hasDerivAt_bsDivCallPrice_S hK hσ hS hτ\n"
       },
       "metadata": {
         "chapter": 9,
@@ -965,7 +965,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Direct const_mul of the BS call delta at effective drift r-q. Lives in MathFin/Models/BlackScholes/DividendsGreeks.lean. Axioms-clean."
+        "formalization_scope": "The derivative of the canonical dividend-adjusted call value at positive spot, strike, volatility and maturity. The proof transfers the analytic derivative through neighbourhood equality of the price and its closed form."
       }
     },
     {
@@ -974,7 +974,7 @@
       "description": "BS-Merton gamma: the second S-derivative of the call price with continuous dividend yield q, ∂²V_q/∂S² = e^{-qτ}·ϕ(d₁')/(S σ √τ), with d₁' the d₁ of rate r − q.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DividendsGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem bs_merton_gamma_thm {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :\n    HasDerivAt (deriv fun s => MathFin.bsVDiv K r q σ s τ)\n      (Real.exp (-(q * τ)) * gaussianPDFReal 0 1 (MathFin.bsd1 S K (r - q) σ τ)\n        / (S * σ * Real.sqrt τ)) S :=\n  MathFin.hasDerivAt_deriv_bsVDiv_S hK hσ hS hτ\n"
+        "lean": "import MathFin.Models.BlackScholes.DividendsGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem bs_merton_gamma_thm {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :\n    HasDerivAt (deriv fun s => MathFin.bsDivCallPrice K r q σ s τ)\n      (Real.exp (-(q * τ)) * gaussianPDFReal 0 1 (MathFin.bsd1 S K (r - q) σ τ)\n        / (S * σ * Real.sqrt τ)) S :=\n  MathFin.hasDerivAt_deriv_bsDivCallPrice_S hK hσ hS hτ\n"
       },
       "metadata": {
         "chapter": 9,
@@ -987,7 +987,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof, stated for the dividend-adjusted price itself: the discount e^{-qτ} is S-independent, so the price's S-derivative is e^{-qτ} times that of the call at the effective drift r-q (deriv_const_mul_field'), and the second derivative is e^{-qτ} times the genuine call gamma (hasDerivAt_deriv_bsCallFormula_S). Lives in MathFin/Models/BlackScholes/DividendsGreeks.lean. Axioms-clean."
+        "formalization_scope": "The derivative of the canonical dividend-adjusted call value at positive spot, strike, volatility and maturity. The proof transfers the analytic derivative through neighbourhood equality of the price and its closed form."
       }
     },
     {
@@ -996,7 +996,7 @@
       "description": "BS-Merton vega: ∂V_q/∂σ = e^{-qT} · S · ϕ(d₁') · √T.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DividendsGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem bs_merton_vega_thm {K r q : ℝ} (hK : 0 < K)\n    {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :\n    HasDerivAt (fun s => MathFin.bsVDiv K r q s S τ)\n      (Real.exp (-(q * τ)) * S * gaussianPDFReal 0 1 (MathFin.bsd1 S K (r - q) σ τ)\n        * Real.sqrt τ) σ :=\n  MathFin.hasDerivAt_bsVDiv_sigma hK hS hσ hτ\n"
+        "lean": "import MathFin.Models.BlackScholes.DividendsGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem bs_merton_vega_thm {K r q : ℝ} (hK : 0 < K)\n    {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :\n    HasDerivAt (fun s => MathFin.bsDivCallPrice K r q s S τ)\n      (Real.exp (-(q * τ)) * S * gaussianPDFReal 0 1 (MathFin.bsd1 S K (r - q) σ τ)\n        * Real.sqrt τ) σ :=\n  MathFin.hasDerivAt_bsDivCallPrice_sigma hK hS hσ hτ\n"
       },
       "metadata": {
         "chapter": 9,
@@ -1009,7 +1009,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Direct const_mul of the BS call vega at effective drift r-q. Lives in MathFin/Models/BlackScholes/DividendsGreeks.lean. Axioms-clean."
+        "formalization_scope": "The derivative of the canonical dividend-adjusted call value at positive spot, strike, volatility and maturity. The proof transfers the analytic derivative through neighbourhood equality of the price and its closed form."
       }
     },
     {
@@ -1018,7 +1018,7 @@
       "description": "BS-Merton rho: ∂V_q/∂r = K · τ · e^{-rτ} · Φ(d₂'). Chain rule on r-q applied to existing call rho, then e^{-qT} · e^{-(r-q)T} = e^{-rT}.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DividendsGreeks\n\nopen MathFin\n\ntheorem bs_merton_rho_thm {K q σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)\n    {S : ℝ} (hS : 0 < S) (r : ℝ) :\n    HasDerivAt (fun r' => MathFin.bsVDiv K r' q σ S τ)\n      (K * τ * Real.exp (-(r * τ)) * MathFin.Phi (MathFin.bsd2 S K (r - q) σ τ)) r :=\n  MathFin.hasDerivAt_bsVDiv_r hK hσ hτ hS r\n"
+        "lean": "import MathFin.Models.BlackScholes.DividendsGreeks\n\nopen MathFin\n\ntheorem bs_merton_rho_thm {K q σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)\n    {S : ℝ} (hS : 0 < S) (r : ℝ) :\n    HasDerivAt (fun r' => MathFin.bsDivCallPrice K r' q σ S τ)\n      (K * τ * Real.exp (-(r * τ)) * MathFin.Phi (MathFin.bsd2 S K (r - q) σ τ)) r :=\n  MathFin.hasDerivAt_bsDivCallPrice_r hK hσ hτ hS r\n"
       },
       "metadata": {
         "chapter": 9,
@@ -1031,7 +1031,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via chain rule on r' ↦ r' - q applied to existing call rho, combining e^{-qT} · e^{-(r-q)T} = e^{-rT}. Lives in MathFin/Models/BlackScholes/DividendsGreeks.lean. Axioms-clean."
+        "formalization_scope": "The derivative of the canonical dividend-adjusted call value at positive spot, strike, volatility and maturity. The proof transfers the analytic derivative through neighbourhood equality of the price and its closed form."
       }
     },
     {
@@ -1040,7 +1040,7 @@
       "description": "BS-Merton psi: ∂V_q/∂q = -S · τ · e^{-qτ} · Φ(d₁'). Sensitivity of the option price to the dividend yield, derived via product rule on V_q = e^{-qτ}·bsCallFormula(K, r-q, σ, S, τ).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DividendsGreeks\n\nopen MathFin\n\ntheorem bs_merton_psi_thm {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)\n    {S : ℝ} (hS : 0 < S) (q : ℝ) :\n    HasDerivAt (fun q' => MathFin.bsVDiv K r q' σ S τ)\n      (-(S * τ * Real.exp (-(q * τ)) * MathFin.Phi (MathFin.bsd1 S K (r - q) σ τ))) q :=\n  MathFin.hasDerivAt_bsVDiv_q hK hσ hτ hS q\n"
+        "lean": "import MathFin.Models.BlackScholes.DividendsGreeks\n\nopen MathFin\n\ntheorem bs_merton_psi_thm {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)\n    {S : ℝ} (hS : 0 < S) (q : ℝ) :\n    HasDerivAt (fun q' => MathFin.bsDivCallPrice K r q' σ S τ)\n      (-(S * τ * Real.exp (-(q * τ)) * MathFin.Phi (MathFin.bsd1 S K (r - q) σ τ))) q :=\n  MathFin.hasDerivAt_bsDivCallPrice_q hK hσ hτ hS q\n"
       },
       "metadata": {
         "chapter": 9,
@@ -1053,7 +1053,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via product rule on V_q = e^{-qτ}·bsCallFormula(K, r-q, σ, S, τ). The first-term contribution -τ·V_q and the second-term -K·τ·e^{-rτ}·Φ(d₂') combine via the magic-identity-like cancellation S·e^{-qτ}·Φ(d₁') = K·e^{-rτ}·Φ(d₂') minus itself (the residual Φ(d₂') terms cancel). Lives in MathFin/Models/BlackScholes/DividendsGreeks.lean. Axioms-clean."
+        "formalization_scope": "The derivative of the canonical dividend-adjusted call value at positive spot, strike, volatility and maturity. The proof transfers the analytic derivative through neighbourhood equality of the price and its closed form."
       }
     },
     {
@@ -1062,7 +1062,7 @@
       "description": "BS-Merton theta: ∂V_q/∂τ = -q·V_q + e^{-qτ}·(σ·S·ϕ(d₁')/(2√τ) + (r-q)·K·e^{-(r-q)τ}·Φ(d₂')).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.DividendsGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem bs_merton_theta_thm {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :\n    HasDerivAt (fun t => MathFin.bsVDiv K r q σ S t)\n      (-(q * MathFin.bsVDiv K r q σ S τ) +\n        Real.exp (-(q * τ)) *\n          (σ * S * gaussianPDFReal 0 1 (MathFin.bsd1 S K (r - q) σ τ) / (2 * Real.sqrt τ)\n            + (r - q) * K * Real.exp (-((r - q) * τ)) *\n              MathFin.Phi (MathFin.bsd2 S K (r - q) σ τ))) τ :=\n  MathFin.hasDerivAt_bsVDiv_tau hK hσ hS hτ\n"
+        "lean": "import MathFin.Models.BlackScholes.DividendsGreeks\n\nopen MathFin ProbabilityTheory\n\ntheorem bs_merton_theta_thm {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :\n    HasDerivAt (fun t => MathFin.bsDivCallPrice K r q σ S t)\n      (-(q * MathFin.bsDivCallPrice K r q σ S τ) +\n        Real.exp (-(q * τ)) *\n          (σ * S * gaussianPDFReal 0 1 (MathFin.bsd1 S K (r - q) σ τ) / (2 * Real.sqrt τ)\n            + (r - q) * K * Real.exp (-((r - q) * τ)) *\n              MathFin.Phi (MathFin.bsd2 S K (r - q) σ τ))) τ :=\n  MathFin.hasDerivAt_bsDivCallPrice_tau hK hσ hS hτ\n"
       },
       "metadata": {
         "chapter": 9,
@@ -1075,7 +1075,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via product rule on V_q = e^{-qτ}·bsCallFormula(K, r-q, σ, S, τ) using existing hasDerivAt_bsCallFormula_tau at effective drift r-q. Lives in MathFin/Models/BlackScholes/DividendsGreeks.lean. Axioms-clean."
+        "formalization_scope": "The derivative of the canonical dividend-adjusted call value at positive spot, strike, volatility and maturity. The proof transfers the analytic derivative through neighbourhood equality of the price and its closed form."
       }
     },
     {
@@ -1255,12 +1255,12 @@
       }
     },
     {
-      "id": "mf-black76-rho",
+      "id": "mf-black76-price-rho",
       "name": "Black-76 Rho",
-      "description": "Black-76 rho: ∂_r V_B = -T · V_B. Clean form because the inner bsCallFormula is r-independent (zero drift in futures setup) — only the e^{-rT} discount contributes.",
+      "description": "The rate derivative of the Black-76 futures call value equals its value times minus the nonnegative delivery time. The model holds the futures law fixed and differentiates its deterministic discount.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Forwards.Black76Greeks\n\nopen MathFin\n\ntheorem black76_rho_thm (K σ F T : ℝ) (r : ℝ) :\n    HasDerivAt (fun r' => MathFin.blackV K σ r' F T)\n      (-T * MathFin.blackV K σ r F T) r :=\n  MathFin.hasDerivAt_blackV_r K σ F T r\n"
+        "lean": "import MathFin.Models.Forwards.Black76Greeks\n\nopen MathFin\nopen scoped NNReal\n\ntheorem black76_rho_thm (K σ F T : ℝ) (r : ℝ) :\n    HasDerivAt (fun r' => MathFin.black76CallPrice K σ r' F T)\n      (-(T.toNNReal : ℝ) * MathFin.black76CallPrice K σ r F T) r :=\n  MathFin.hasDerivAt_black76CallPrice_r K σ F T r\n"
       },
       "metadata": {
         "chapter": 9,
@@ -1273,7 +1273,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The inner bsCallFormula(K, 0, σ, F, T) has zero drift so is r-independent. Only the discount factor e^{-rT} contributes, giving the clean -T·V_B form. Lives in MathFin/Models/Forwards/Black76Greeks.lean. Axioms-clean."
+        "formalization_scope": "The maturity is T.toNNReal. The payoff law is independent of the discount rate. The derivative is with respect to that rate for all real inputs."
       }
     },
     {
@@ -1282,7 +1282,7 @@
       "description": "Black-76 theta: ∂_T V_B = -r·V_B + e^{-rT}·σ·F·ϕ(d₁)/(2√T). Product rule on e^{-rT}·bsCallFormula(K, 0, σ, F, T) using BS theta at r=0.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Forwards.Black76Greeks\n\nopen MathFin ProbabilityTheory\n\ntheorem black76_theta_thm {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)\n    {F T : ℝ} (hF : 0 < F) (hT : 0 < T) :\n    HasDerivAt (fun t => MathFin.blackV K σ r F t)\n      (-r * MathFin.blackV K σ r F T +\n        Real.exp (-(r * T)) *\n          (σ * F * gaussianPDFReal 0 1 (MathFin.bsd1 F K 0 σ T) / (2 * Real.sqrt T))) T :=\n  MathFin.hasDerivAt_blackV_T hK hσ r hF hT\n"
+        "lean": "import MathFin.Models.Forwards.Black76Greeks\n\nopen MathFin ProbabilityTheory\n\ntheorem black76_theta_thm {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)\n    {F T : ℝ} (hF : 0 < F) (hT : 0 < T) :\n    HasDerivAt (fun t => MathFin.black76CallPrice K σ r F t)\n      (-r * MathFin.black76CallPrice K σ r F T +\n        Real.exp (-(r * T)) *\n          (σ * F * gaussianPDFReal 0 1 (MathFin.bsd1 F K 0 σ T) / (2 * Real.sqrt T))) T :=\n  MathFin.hasDerivAt_black76CallPrice_T hK hσ r hF hT\n"
       },
       "metadata": {
         "chapter": 9,
@@ -1295,7 +1295,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via product rule on e^{-rT}·bsCallFormula(K, 0, σ, F, T). ∂_T e^{-rT} = -r·e^{-rT}; ∂_T bsCallFormula(·, 0, ·) reduces to σ·F·ϕ(d₁)/(2√T) (the rK·e^{-rT}·Φ(d₂) term vanishes at r=0). Lives in MathFin/Models/Forwards/Black76Greeks.lean. Axioms-clean."
+        "formalization_scope": "The derivative of the Black-76 contract value at positive forward, strike, volatility and maturity. The proof uses neighbourhood equality with the closed form."
       }
     },
     {
@@ -2111,7 +2111,7 @@
       "description": "Black-76 speed: the third F-derivative of the Black-76 price, ∂³V_B/∂F³ = e^{-rT}·(-ϕ(d₁)(d₁ + σ√T)/(F² σ² T)); the discount factor is F-independent, so it rides through as a constant multiplier on the zero-drift BS speed.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Forwards.Black76Greeks\n\nopen MathFin ProbabilityTheory\n\n/-- Black-76 speed: the third futures-price derivative of the Black-76 price, the zero-drift\n    BS speed carried through the discount factor. -/\ntheorem mf_black76_speed {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)\n    {F T : ℝ} (hF : 0 < F) (hT : 0 < T) :\n    HasDerivAt (deriv (deriv fun f => blackV K σ r f T))\n      (Real.exp (-(r * T)) * -(gaussianPDFReal 0 1 (bsd1 F K 0 σ T) *\n        (bsd1 F K 0 σ T + σ * Real.sqrt T) / (F ^ 2 * σ ^ 2 * T))) F :=\n  MathFin.hasDerivAt_deriv_deriv_blackV_F hK hσ r hF hT\n"
+        "lean": "import MathFin.Models.Forwards.Black76Greeks\n\nopen MathFin ProbabilityTheory\n\n/-- Black-76 speed: the third futures-price derivative of the Black-76 price, the zero-drift\n    BS speed carried through the discount factor. -/\ntheorem mf_black76_speed {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)\n    {F T : ℝ} (hF : 0 < F) (hT : 0 < T) :\n    HasDerivAt (deriv (deriv fun f => black76CallPrice K σ r f T))\n      (Real.exp (-(r * T)) * -(gaussianPDFReal 0 1 (bsd1 F K 0 σ T) *\n        (bsd1 F K 0 σ T + σ * Real.sqrt T) / (F ^ 2 * σ ^ 2 * T))) F :=\n  MathFin.hasDerivAt_deriv_deriv_black76CallPrice_F hK hσ r hF hT\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2124,7 +2124,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Models/Forwards/Black76Greeks.lean, stated for the Black-76 price itself. The discount factor is F-independent, so it rides through both derivatives (deriv_const_mul_field') onto the genuine speed of the zero-drift Black-Scholes call (hasDerivAt_deriv_deriv_bsCallFormula_S), matching the shape of the sibling Black-76 greeks: e^{-rT} stays live in both the function and the value, so r is load-bearing. Re-export from MathFin. Axioms-clean."
+        "formalization_scope": "The derivative of the Black-76 contract value at positive forward, strike, volatility and maturity. The proof uses neighbourhood equality with the closed form."
       }
     },
     {

@@ -124,17 +124,17 @@ namespace MathFin.AxiomAudit
 
 /-! ## Garman normal form + consumer-side corollaries -/
 
-/-- info: 'MathFin.bsCallFormula_eq_bsVGarman_standard' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.bsCallFormula_eq_bsGarmanCallFormula_standard' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.bsCallFormula_eq_bsVGarman_standard
+#print axioms MathFin.bsCallFormula_eq_bsGarmanCallFormula_standard
 
-/-- info: 'MathFin.black_futures_price_eq_bsVGarman' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.black_futures_price_eq_bsGarmanCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.black_futures_price_eq_bsVGarman
+#print axioms MathFin.black_futures_price_eq_bsGarmanCallFormula
 
-/-- info: 'MathFin.bs_dividends_price_eq_bsVGarman' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.bs_dividends_price_eq_bsGarmanCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.bs_dividends_price_eq_bsVGarman
+#print axioms MathFin.bs_dividends_price_eq_bsGarmanCallFormula
 
 /-! ## Gaussian MGF + lognormal moments -/
 
@@ -230,9 +230,9 @@ namespace MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.exchange_payoff_eq_ratio
 
-/-- info: 'MathFin.margrabePrice_eq_bsVGarman' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.margrabeFormula_eq_bsGarmanCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.margrabePrice_eq_bsVGarman
+#print axioms MathFin.margrabeFormula_eq_bsGarmanCallFormula
 
 /-- info: 'MathFin.margrabe_parity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

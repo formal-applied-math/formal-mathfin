@@ -28,11 +28,11 @@ Black–Scholes ATM (`K = S`) put value with continuous dividend yield `q`:
 shout-floor price `R(S, τ)/S` in its §3; the `g` in this file is the scaled
 put above, not that one.)
 
-The ATM put is linearly homogeneous on the diagonal — `bsPDiv K r q σ K τ =
-K · P(τ)` (`bsPDiv_diagonal_eq_shoutFloorAtmPut`; the `log(S/K)` term in
+The ATM put is linearly homogeneous on the diagonal — `bsDivPutFormula K r q σ K τ =
+K · P(τ)` (`bsDivPutFormula_diagonal_eq_shoutFloorAtmPut`; the `log(S/K)` term in
 `bsd1`/`bsd2` vanishes there) — so we model `P(τ)` as the `S = K = 1` instance
-of the repo's existing `bsPDiv` (`DividendsGreeks.lean`):
-`shoutFloorAtmPut r q σ τ := bsPDiv 1 r q σ 1 τ`.
+of the repo's existing `bsDivPutFormula` (`DividendsGreeks.lean`):
+`shoutFloorAtmPut r q σ τ := bsDivPutFormula 1 r q σ 1 τ`.
 
 **Scope**: `shoutFloor_g_strictMonoOn` is exactly Lemma 2.1(i), not the paper's Theorem 3.1
 (the shout-floor pricing identity `R(S, τ) = S · P(τ)` for `r ≤ q`), which would need the
@@ -42,8 +42,8 @@ discounted stock; the library's stopping substrate covers only the bounded vanil
 ## Main definitions
 
 * `shoutFloorAtmPut` — the ATM (`K = S = 1`) Black–Scholes put with dividend
-  yield `q`, as a function of `τ` alone: `P(τ)`; `bsPDiv_diagonal_eq_shoutFloorAtmPut`
-  is the diagonal homogeneity `bsPDiv K r q σ K τ = K · P(τ)` that makes `K = 1` WLOG.
+  yield `q`, as a function of `τ` alone: `P(τ)`; `bsDivPutFormula_diagonal_eq_shoutFloorAtmPut`
+  is the diagonal homogeneity `bsDivPutFormula K r q σ K τ = K · P(τ)` that makes `K = 1` WLOG.
 
 ## Main results
 
@@ -56,7 +56,7 @@ discounted stock; the library's stopping substrate covers only the bounded vanil
 * `hasDerivAt_shoutFloor_g` — `g`'s `τ`-derivative follows immediately via
   `shoutFloor_g_eq_bsPutFormula` from the library's own `hasDerivAt_bsPutFormula_tau` (at
   `K = S = 1`, rate `r - q`) — no new differentiation needed, matching the
-  paper's own printed route rather than re-deriving a product rule on `bsPDiv`.
+  paper's own printed route rather than re-deriving a product rule on `bsDivPutFormula`.
 * `shoutFloor_discriminant_pos` — for `r ≤ q`, `σ > 0`, that derivative
   `g'(τ) = σ · ϕ(d₁) / (2√τ) - (r - q) · e^{-(r-q)τ} · Φ(-d₂)` is strictly
   positive: a sum of two nonnegative terms (the first strictly positive).
@@ -83,16 +83,16 @@ open scoped NNReal
 
 /-- The Black–Scholes **ATM** (`K = S = 1`) put value with continuous dividend
 yield `q`, as a function of time-to-maturity `τ`: Dai–Kwok–Wu's `P(τ)`. Taking
-`S = K = 1` is the paper's normalization; `bsPDiv_diagonal_eq_shoutFloorAtmPut`
+`S = K = 1` is the paper's normalization; `bsDivPutFormula_diagonal_eq_shoutFloorAtmPut`
 shows the general diagonal value is `K · P(τ)`. -/
-noncomputable def shoutFloorAtmPut (r q σ τ : ℝ) : ℝ := bsPDiv 1 r q σ 1 τ
+noncomputable def shoutFloorAtmPut (r q σ τ : ℝ) : ℝ := bsDivPutFormula 1 r q σ 1 τ
 
-/-- **Diagonal homogeneity of the dividend-yield put**: `bsPDiv K r q σ K τ = K · P(τ)`
+/-- **Diagonal homogeneity of the dividend-yield put**: `bsDivPutFormula K r q σ K τ = K · P(τ)`
 for `K > 0`. The `log(S/K)` term in `bsd1`/`bsd2` vanishes on the diagonal, so `d₁`, `d₂`
 are those of `shoutFloorAtmPut` and the price scales linearly in the common value. -/
-theorem bsPDiv_diagonal_eq_shoutFloorAtmPut {K : ℝ} (hK : 0 < K) (r q σ τ : ℝ) :
-    bsPDiv K r q σ K τ = K * shoutFloorAtmPut r q σ τ := by
-  unfold shoutFloorAtmPut bsPDiv bsPutFormula bsd2 bsd1
+theorem bsDivPutFormula_diagonal_eq_shoutFloorAtmPut {K : ℝ} (hK : 0 < K) (r q σ τ : ℝ) :
+    bsDivPutFormula K r q σ K τ = K * shoutFloorAtmPut r q σ τ := by
+  unfold shoutFloorAtmPut bsDivPutFormula bsPutFormula bsd2 bsd1
   rw [div_self hK.ne', div_one, Real.log_one]
   ring
 
@@ -101,7 +101,7 @@ ATM put `e^{qτ} P(τ; r, q)` is exactly the ordinary (no-dividend) ATM put at
 the shifted rate `r - q`: `g(τ) = e^{qτ}·P(τ) = bsPutFormula 1 (r - q) σ 1 τ`. -/
 theorem shoutFloor_g_eq_bsPutFormula (r q σ τ : ℝ) :
     Real.exp (q * τ) * shoutFloorAtmPut r q σ τ = bsPutFormula 1 (r - q) σ 1 τ := by
-  unfold shoutFloorAtmPut bsPDiv
+  unfold shoutFloorAtmPut bsDivPutFormula
   rw [← mul_assoc, ← Real.exp_add]
   simp
 

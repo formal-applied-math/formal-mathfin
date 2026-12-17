@@ -40,7 +40,7 @@ example (S_0 K r σ T k δ : ℝ) (Λ : NNReal) (n : ℕ) :
 
 /-- Exchange-option parity: the two exchange options differ by the spread forward. -/
 example (S1 S2 σ T : ℝ) (hS1 : 0 < S1) (hS2 : 0 < S2) (hσ : σ ≠ 0) (hT : 0 < T) :
-    margrabePrice S1 S2 σ T - margrabePrice S2 S1 σ T = S1 - S2 := by
+    margrabeFormula S1 S2 σ T - margrabeFormula S2 S1 σ T = S1 - S2 := by
   grind [pricing]
 
 /-- The binomial up-probability makes the discounted stock fair, in either form. -/

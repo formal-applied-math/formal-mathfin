@@ -5,8 +5,7 @@ Authors: Raphael Coelho, Yang Ye, Huishu Xue
 -/
 module
 
-public import MathFin.Models.Credit.DefaultTime
-public import MathFin.Models.Credit.DefaultDensity
+public import MathFin.Models.Credit.ContinuousPremium
 
 /-!
 # The CDS on a payment grid converges to the continuous legs
@@ -25,8 +24,9 @@ the grid par spread to `Cox.cdsFairSpreadTV`.
 The limit is taken in the numbers the grid contract is worth (`value_cdsBuyer_coxDefaultTime`).
 The grid protection leg also converges to the *contract* that pays at the default time: its values
 tend to the value of `cdsProtectionAtDefault` (`Contract.payAtHit`), which is `Cox.protectionLeg`
-(`tendsto_value_cdsProtectionLeg_coxDefaultTime`). The premium leg has no such contract, since the
-tower has no continuous payment stream.
+(`tendsto_value_cdsProtectionLeg_coxDefaultTime`). The premium leg converges to the value of
+the single maturity payment of the reinvested accrual
+(`tendsto_value_cdsPremiumLeg_coxDefaultTime`).
 
 The core is deterministic: a right-endpoint Riemann–Stieltjes sum of a continuous `g` against a
 continuous density `f` differs from `∫ g f` by at most `ε ∫ |f|` once `g` oscillates by at most
@@ -44,8 +44,8 @@ continuous density `f` differs from `∫ g f` by at most `ε ∫ |f|` once `g` o
 * `exists_cdsLossesGrid_close`, `exists_cdsAnnuityGrid_close` — the ε–δ form: for every `ε` there is
   a mesh bound `δ` under which every grid is within `ε` of the continuous leg.
 * `tendsto_cdsLossesGrid`, `tendsto_cdsAnnuityGrid`, `tendsto_cdsParSpreadGrid`,
-  `tendsto_value_cdsBuyer_coxDefaultTime`, `tendsto_value_cdsProtectionLeg_coxDefaultTime` — the
-  limits along grids whose mesh tends to zero.
+  `tendsto_value_cdsBuyer_coxDefaultTime`, `tendsto_value_cdsProtectionLeg_coxDefaultTime`, and
+  `tendsto_value_cdsPremiumLeg_coxDefaultTime` give the limits in value as the mesh goes to zero.
 
 ## References
 
@@ -358,8 +358,7 @@ continuous positive intensity `h` (`hdiv`: the cumulative hazard diverges), the 
 CDS on the grids `t k` of `[0, T]`, discounted at the flat rate `r` (`D u = e^{−ru}`), is worth
 `(1 − R)·cdsLossesGrid − s·cdsAnnuityGrid` (`value_cdsBuyer_coxDefaultTime`), which tends to
 `Cox.protectionLeg R r h T − Cox.premiumLeg s r h T` as the mesh tends to zero. The limit is a
-statement about the values, `Cox.protectionLeg` and `Cox.premiumLeg`: the first is the value of
-`cdsProtectionAtDefault` (`tendsto_value_cdsProtectionLeg_coxDefaultTime`). -/
+statement about the values of `cdsProtectionAtDefault` and the matured `cdsPremiumAccount`. -/
 theorem tendsto_value_cdsBuyer_coxDefaultTime (hh : Continuous h) (hpos : ∀ s, 0 < h s)
     (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop) {ξ : Ω → ℝ}
     (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ μ = expMeasure 1) (r s R : ℝ) {T : ℝ}
@@ -371,6 +370,23 @@ theorem tendsto_value_cdsBuyer_coxDefaultTime (hh : Continuous h) (hpos : ∀ s,
   simp only [value_cdsBuyer_coxDefaultTime hh hpos hdiv hξmeas hξlaw, protectionLeg, premiumLeg]
   exact ((tendsto_cdsLossesGrid hh hpos r T hgrid hδ).const_mul (1 - R)).sub
     ((tendsto_cdsAnnuityGrid hh r hT hgrid hδ).const_mul s)
+
+/-- The grid premium leg tends to the contract value of the continuously accrued premium
+account. With flat discounting, paying the reinvested balance at maturity has the same
+present value as the continuous premium stream. -/
+theorem tendsto_value_cdsPremiumLeg_coxDefaultTime (hh : Continuous h) (hpos : ∀ s, 0 < h s)
+    (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop) {ξ : Ω → ℝ}
+    (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ μ = expMeasure 1) (r s : ℝ) {T : ℝ≥0}
+    {t : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} {δ : ℕ → ℝ}
+    (hgrid : ∀ k, IsGridOfMesh (t k) (n k) T (δ k)) (hδ : Tendsto δ atTop (𝓝 0)) :
+    Tendsto (fun k ↦ (cdsPremiumLeg (t k) s (n k)).value μ
+      (fun u _ ↦ Real.exp (-(r * u))) (defaultIndicator (coxDefaultTime h ξ))) atTop
+      (𝓝 ((Contract.pay T (.obs () T)).value μ (fun u _ ↦ Real.exp (-(r * u)))
+        (cdsPremiumAccount (coxDefaultTime h ξ) s r))) := by
+  rw [value_cdsPremiumAccount_coxDefaultTime hh hpos hdiv hξmeas hξlaw, premiumLeg]
+  simp only [value_cdsPremiumLeg (measurable_coxDefaultTime hh hpos hξmeas)
+    (measureReal_coxDefaultTime_le hh hpos hdiv hξmeas hξlaw)]
+  exact (tendsto_cdsAnnuityGrid hh r T.coe_nonneg hgrid hδ).const_mul s
 
 /-- **The grid protection leg converges to the protection leg paid at the default time.** Under the
 Cox default time, the values of the grid contracts `cdsProtectionLeg (t k) R (n k)`, each paying

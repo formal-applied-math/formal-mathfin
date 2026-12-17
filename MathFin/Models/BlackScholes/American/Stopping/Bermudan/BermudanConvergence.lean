@@ -145,6 +145,7 @@ noncomputable def canonicalGridPrice (k h x t : ℝ) (n : ℕ) : ℝ :=
 
 theorem canonicalGridPrice_tendsto {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ) :
     Tendsto (canonicalGridPrice k h x t) atTop (𝓝 (canonicalPrice k h x t)) := by
+  rw [canonicalPrice_eq_brownianUsualAmericanPut]
   let μ := completedMeasure gaussianLimit
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   exact gridValue_tendsto_americanValue (P := μ) (𝓕 := brownianUsualFiltration)

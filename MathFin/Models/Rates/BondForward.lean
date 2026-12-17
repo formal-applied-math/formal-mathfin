@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFin.Pricing.NoArbitrageDerivations
+public import MathFin.Pricing.Market
 
 /-!
 # Bond forward price from no-arbitrage
@@ -35,6 +36,7 @@ zero exactly at `X = bondForwardPrice`.
 
 ## Main definitions
 
+* `bondForwardDeliveryPrice` is the ratio of two prices from the finite-state functional.
 * `bondForwardPrice`: the no-arbitrage forward price `X = (P₀ - Σ Df(t)·CF(t)) / Df(t_fe)` of a
   coupon bond, with the coupons paid before the forward expiry `t_fe` discounted out.
 
@@ -65,6 +67,44 @@ noncomputable def bondForwardPrice (s : Finset ι) (Df : ι → ℝ) (CF : ι �
     (P0 Df_fe : ℝ) : ℝ :=
   (P0 - ∑ t ∈ s, Df t * CF t) / Df_fe
 
+/-- The par delivery price in a finite-state market, in units of the zero-coupon bond at
+delivery. `B` is the ex-coupon value of the deliverable bond in each state at that date. -/
+noncomputable def bondForwardDeliveryPrice {Ω : Type*} (states : Finset Ω) (q B : Ω → ℝ) : ℝ :=
+  statePricePricing states q B / statePricePricing states q (fun _ ↦ 1)
+
+/-- The forward has zero value precisely at the par delivery price when the unit payment
+at delivery has nonzero value. This algebra applies to signed weights. In a finite market the
+weights are its nonnegative state prices under the valuation measure. -/
+theorem statePricePricing_bondForward_eq_zero_iff {Ω : Type*} (states : Finset Ω)
+    (q B : Ω → ℝ) (X : ℝ) (h : statePricePricing states q (fun _ ↦ 1) ≠ 0) :
+    statePricePricing states q (fun ω ↦ B ω - X) = 0 ↔
+      X = bondForwardDeliveryPrice states q B :=
+  forward_price_from_no_arbitrage states q B _ _ X h (statePricePricing_one states q).symm rfl
+
+/-- Cash and carry expresses the delivery price using the initial bond price, the intervening
+coupons and the discount factor to delivery. -/
+theorem bondForwardDeliveryPrice_eq_formula {Ω : Type*} (states : Finset Ω) (q B : Ω → ℝ)
+    (s : Finset ι) (Df CF : ι → ℝ) (P0 Df_fe : ℝ)
+    (h_zcb : statePricePricing states q (fun _ ↦ 1) = Df_fe)
+    (h_bond : P0 = (∑ t ∈ s, Df t * CF t) + statePricePricing states q B) :
+    bondForwardDeliveryPrice states q B = bondForwardPrice s Df CF P0 Df_fe := by
+  rw [bondForwardDeliveryPrice, bondForwardPrice, h_zcb, h_bond, add_sub_cancel_left]
+
+open MeasureTheory in
+/-- In a finite market the bond forward with delivery price `X` is worth zero precisely at
+the ratio of the prices of the bond delivered and one unit of currency at the delivery date.
+The asset indexed by `i` is the ex-coupon deliverable bond. -/
+theorem price_bondForward_eq_zero_iff {Ω : Type*} [MeasurableSpace Ω]
+    [Fintype Ω] [MeasurableSingletonClass Ω] (M : Market ι Ω) (Q : Measure Ω)
+    [IsFiniteMeasure Q] (i : ι) (T : NNReal) (X : ℝ)
+    (h : M.price Q (.pay T (.const 1)) ≠ 0) :
+    M.price Q (.pay T (.sub (.obs i T) (.const X))) = 0 ↔
+      X = M.price Q (.pay T (.obs i T)) / M.price Q (.pay T (.const 1)) := by
+  simp only [Market.price_pay_eq_statePricePricing, Contracts.Payoff.eval, Contracts.scenarioAt]
+    at h ⊢
+  exact statePricePricing_bondForward_eq_zero_iff Finset.univ (M.statePrice Q T)
+    (M.asset i T) X h
+
 /-- **Bond forward price from no-arbitrage.** A finite-state market with state
 prices `q` on the states `Ω` at the forward-expiry date `t_fe`: the zero-coupon
 bond to `t_fe` costs `Df_fe = Σ q ω` (`Df_fe ≠ 0`), and the bond, worth `B ω`
@@ -77,8 +117,11 @@ theorem bondForwardPrice_from_no_arbitrage {Ω : Type*} (states : Finset Ω) (q 
     (s : Finset ι) (Df CF : ι → ℝ) (P0 Df_fe X : ℝ) (hDf : Df_fe ≠ 0)
     (h_zcbPrice : ∑ ω ∈ states, q ω = Df_fe)
     (h_bond : P0 = ∑ t ∈ s, Df t * CF t + ∑ ω ∈ states, q ω * B ω) :
-    ∑ ω ∈ states, q ω * (B ω - X) = 0 ↔ X = bondForwardPrice s Df CF P0 Df_fe :=
-  forward_price_from_no_arbitrage states q B Df_fe _ X hDf h_zcbPrice
-    (eq_sub_of_add_eq' h_bond.symm)
+    ∑ ω ∈ states, q ω * (B ω - X) = 0 ↔ X = bondForwardPrice s Df CF P0 Df_fe := by
+  have h_zcb : statePricePricing states q (fun _ ↦ 1) = Df_fe :=
+    (statePricePricing_one states q).trans h_zcbPrice
+  change statePricePricing states q (fun ω ↦ B ω - X) = 0 ↔ _
+  rw [statePricePricing_bondForward_eq_zero_iff states q B X (h_zcb.symm ▸ hDf),
+    bondForwardDeliveryPrice_eq_formula states q B s Df CF P0 Df_fe h_zcb h_bond]
 
 end MathFin

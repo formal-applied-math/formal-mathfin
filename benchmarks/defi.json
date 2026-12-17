@@ -237,9 +237,9 @@
       "id": "mf-uniswap-v3-position-bs-price-bound",
       "name": "Black-Scholes Price Bound for a Uniswap v3 Position",
       "domain": "mathematical_finance",
-      "description": "If the price of X in Y is lognormal under Q (BSCallHyp with rate r, volatility sigma, strike slot ab), the discounted expected value at T of a Uniswap v3 position with liquidity L >= 0 on the square-root price range [a, b] (0 < a <= b), held without fees, is at most x_max * (S_0 - C), where x_max is the position's full X holding and C = S_0 Phi(d1) - ab e^{-rT} Phi(d2) is the Black-Scholes call struck at the geometric-mean price ab = sqrt(p_a p_b). An upper bound only: the expectation of the in-range gap is not computed.",
+      "description": "In the Black–Scholes model the value of the Uniswap v3 terminal liquidity payoff with liquidity L ≥ 0 and square-root range [a,b] is bounded by the value of the covered call with strike ab and the position's full reserve of the underlying. The payoff reads the terminal price and excludes fees and interim rebalancing.",
       "code": {
-        "lean": "import MathFin.Markets.DeFi.UniswapV3CoveredCallPrice\n\nopen MathFin MathFin.DeFi MeasureTheory ProbabilityTheory\n\n/-- The Black–Scholes value of a Uniswap v3 range position is at most that of the covered call\nstruck at the geometric-mean price of the range. -/\ntheorem uniswap_v3_position_bs_price_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {Q : Measure Ω} [IsProbabilityMeasure Q] {S_0 r σ T L a b : ℝ} {Z : Ω → ℝ} (hL : 0 ≤ L)\n    (ha : 0 < a) (hab : a ≤ b) (h : BSCallHyp Q S_0 (a * b) r σ T Z) :\n    ∫ ω, Real.exp (-r * T) * v3PositionValue L a b (Real.sqrt (bsTerminal S_0 r σ T (Z ω))) ∂Q\n      ≤ realReserveX L a b * (S_0 - (S_0 * Phi (bsd1 S_0 (a * b) r σ T)\n          - a * b * Real.exp (-r * T) * Phi (bsd2 S_0 (a * b) r σ T))) :=\n  integral_discounted_v3PositionValue_le hL ha hab h\n"
+        "lean": "import MathFin.Markets.DeFi.UniswapV3CoveredCallPrice\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.DeFi\nopen MathFin.Contracts.BlackScholes\nopen scoped NNReal\n\ntheorem uniswap_v3_position_bs_price_bound {Ω : Type*} [MeasurableSpace Ω]\n    {Q : Measure Ω} [IsProbabilityMeasure Q] {S r σ L a b : ℝ} {T : ℝ≥0} {Z : Ω → ℝ}\n    (hL : 0 ≤ L) (ha : 0 < a) (hab : a ≤ b) (h : BSCallHyp Q S (a * b) r σ T Z) :\n    (Contract.pay T (lpPayoff L a b T)).value Q (fun _ _ ↦ Real.exp (-r * T))\n        (assets S r σ T Z) ≤ realReserveX L a b * (S - bsCallPrice (a * b) r σ S T) :=\n  value_lpPayoff_bs_le hL ha hab h\n"
       },
       "metadata": {
         "reference": "H. Adams, N. Zinsmeister, M. Salem, R. Keefer, D. Robinson, Uniswap v3 Core (2021), §6.4.1 (eqs. 6.29-6.30, position token amounts); F. Black and M. Scholes, The pricing of options and corporate liabilities, J. Political Economy 81 (1973) 637-654",
@@ -254,7 +254,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.integral_discounted_v3PositionValue_le (MathFin/Markets/DeFi/UniswapV3CoveredCallPrice.lean): the pointwise covered-call bound MathFin.DeFi.v3PositionValue_le_coveredCall at s = sqrt(S_T), integral_mono (the position value is measurable and bounded by x_max * ab), then discounted_terminal_eq_S0 (MathFin/Models/BlackScholes/Forward.lean) and bs_call_formula (MathFin/Models/BlackScholes/Call.lean). SCOPE: an upper bound, not the price; the position is held to T with no fees, no rebalancing and Y as the numeraire; the expected in-range gap is not computed."
+        "formalization_scope": "The Black–Scholes contract value integrates a single terminal payment. The inventory mark is bounded by the covered-call payoff at every terminal price, and the option leg on the right is the canonical Black–Scholes call value."
       }
     },
     {

@@ -16,7 +16,7 @@ Two invariances of `bsd1`, `bsd2` and `bsCallFormula` that follow from the formu
   scales the closed form `bsCallFormula` by `c` for every real `c`.
 * Time-volatility scaling: `(r, σ, τ) ↦ (c r, σ√c, τ/c)` fixes `r τ`, `σ² τ` and `σ √τ`, hence
   `d₁`, `d₂` and the closed form `bsCallFormula`. For zero rates and `c = τ` the scaling gives the
-  dependence on `σ² τ` alone; `bsCallFormula_eq_totalVarianceCall`
+  dependence on `σ² τ` alone; `bsCallFormula_of_totalVariance`
   (`Models/ModelFree/CalendarArbitrage.lean`) is the corresponding statement through the
   definition of `totalVarianceCall`, for `σ, τ > 0`, proved there from `bsCallFormula_timeScale`.
 
@@ -93,7 +93,7 @@ theorem bsd2_timeScale {S K r σ τ c : ℝ} (hc : 0 < c) :
 /-- **Time-volatility scaling**: `bsCallFormula K (c r) (σ √c) S (τ / c) = bsCallFormula K r σ S τ`
 for `c > 0`.
 For `r = 0`, `c = τ` and `τ > 0` this gives the dependence of the call on `σ² τ` alone, from
-which `bsCallFormula_eq_totalVarianceCall` (for `σ > 0`) follows together with the definition of
+which `bsCallFormula_of_totalVariance` (for `σ > 0`) follows together with the definition of
 `totalVarianceCall`; here the rate is scaled with it so that `r τ` is fixed too. -/
 theorem bsCallFormula_timeScale {K r σ S τ c : ℝ} (hc : 0 < c) :
     bsCallFormula K (c * r) (σ * Real.sqrt c) S (τ / c) = bsCallFormula K r σ S τ := by

@@ -41,7 +41,7 @@ abstraction `bs_call_formula` takes for any underlying.
 that primitive from a joint two-GBM Gaussian model: under an Esscher tilt `Q` of the model
 measure, a standard-normal driver drives the actual ratio `S¹_T/S²_T` (`Q` is not the
 `S²`-numéraire measure: see that file). The same file proves the price-level statement directly
-under the model measure, `margrabe_exchange_price`: `margrabePrice` is the discounted expected
+under the model measure, `margrabe_exchange_price`: `margrabeFormula` is the discounted expected
 exchange payoff; and under the `S²`-numéraire measure itself
 (`margrabe_exchange_price_numeraire`), by `exchangeOption_numeraire_price` below.
 
@@ -49,7 +49,7 @@ exchange payoff; and under the `S²`-numéraire measure itself
 
 * `margrabeD1`, `margrabeD2`: `d₁ = (log(S¹₀/S²₀) + σ²T/2) / (σ√T)` and `d₂ = d₁ − σ√T`, with
   `σ` the effective volatility of the log-spread.
-* `margrabePrice`: the exchange-option price `S¹₀ · Φ(d₁) − S²₀ · Φ(d₂)`.
+* `margrabeFormula`: the exchange-option price `S¹₀ · Φ(d₁) − S²₀ · Φ(d₂)`.
 
 ## Main results
 
@@ -57,8 +57,8 @@ exchange payoff; and under the `S²`-numéraire measure itself
 * `margrabe_effective_variance`: substituting `σ₁²T, σ₂²T, ρσ₁σ₂T` gives the
   effective variance `(σ₁² + σ₂² − 2ρσ₁σ₂)·T`.
 * `exchange_payoff_eq_ratio`: `max(a − b, 0) = b · max(a/b − 1, 0)` for `b > 0`.
-* `margrabePrice_eq_bsVGarman`: Margrabe price is a `GarmanNormalForm` instance.
-* `margrabePrice_eq_bsCallFormula`: it is the Black–Scholes call formula at strike `S²₀` and rate
+* `margrabeFormula_eq_bsGarmanCallFormula`: Margrabe price is a `GarmanNormalForm` instance.
+* `margrabeFormula_eq_bsCallFormula`: it is the Black–Scholes call formula at strike `S²₀` and rate
 `0`.
 * `margrabe_parity`: `Margrabe(S²,S¹) = Margrabe(S¹,S²) − S¹ + S²` (tagged `@[pricing =]`).
 * `margrabe_price_via_call`: the exchange option is a `bs_call_formula` call
@@ -128,7 +128,7 @@ The exchange-option closed form is the *one* BS-family formula
 `V = A·Φ(d₁) − K·DF·Φ(d₂)` at `A = S¹₀`, `K = S²₀`, `DF = 1` (the
 S²-numeraire / forward measure carries no discounting), and effective vol
 `σ = √(σ₁² + σ₂² − 2ρσ₁σ₂)`. So Margrabe joins Black-Scholes, Black-76,
-BS-Merton, Garman-Kohlhagen, and KMV-Merton as instances of `bsVGarman`. -/
+BS-Merton, Garman-Kohlhagen, and KMV-Merton as instances of `bsGarmanCallFormula`. -/
 
 /-- **Margrabe `d₁`**: `(log(S¹₀/S²₀) + σ²T/2) / (σ√T)`, with `σ` the
 effective volatility of the log-spread. -/
@@ -140,33 +140,44 @@ noncomputable def margrabeD2 (S1 S2 σ T : ℝ) : ℝ :=
   margrabeD1 S1 S2 σ T - σ * Real.sqrt T
 
 /-- **Margrabe exchange-option price**: `S¹₀·Φ(d₁) − S²₀·Φ(d₂)`. -/
-noncomputable def margrabePrice (S1 S2 σ T : ℝ) : ℝ :=
+noncomputable def margrabeFormula (S1 S2 σ T : ℝ) : ℝ :=
   S1 * Phi (margrabeD1 S1 S2 σ T) - S2 * Phi (margrabeD2 S1 S2 σ T)
 
+/-- The exchange option value expressed through the rate-zero call in the second asset's
+numéraire. The volatility argument is the effective spread volatility. -/
+noncomputable def margrabePrice (S1 S2 σ T : ℝ) : ℝ := bsGarmanCallPrice S1 S2 1 σ T
+
 /-- **Margrabe is a Garman-normal-form instance**: the exchange-option price
-equals `bsVGarman` at `A = S¹₀`, `K = S²₀`, `DF = 1`, effective vol `σ`. The
+equals `bsGarmanCallFormula` at `A = S¹₀`, `K = S²₀`, `DF = 1`, effective vol `σ`. The
 second asset plays the role of the discounted strike and `DF = 1` because the
 S²-numeraire measure carries no discounting. So a *multivariate* option is the
 same closed form `V = A·Φ(d₁) − K·DF·Φ(d₂)` as every BS-family price — one
 more consumer of the `GarmanNormalForm` principle. -/
-theorem margrabePrice_eq_bsVGarman (S1 S2 σ T : ℝ) :
-    margrabePrice S1 S2 σ T = bsVGarman S1 S2 1 σ T := by
+theorem margrabeFormula_eq_bsGarmanCallFormula (S1 S2 σ T : ℝ) :
+    margrabeFormula S1 S2 σ T = bsGarmanCallFormula S1 S2 1 σ T := by
   have hd1 : margrabeD1 S1 S2 σ T = gbsd1 S1 S2 1 σ T := by
     unfold margrabeD1 gbsd1; rw [mul_one]
-  unfold margrabePrice bsVGarman margrabeD2 gbsd2
+  unfold margrabeFormula bsGarmanCallFormula margrabeD2 gbsd2
   rw [hd1, mul_one]
 
+/-- The exchange option value has Margrabe's closed form at positive spots, effective volatility
+and maturity. -/
+theorem margrabePrice_eq_formula {S1 S2 σ T : ℝ} (hS1 : 0 < S1) (hS2 : 0 < S2)
+    (hσ : 0 < σ) (hT : 0 < T) : margrabePrice S1 S2 σ T = margrabeFormula S1 S2 σ T := by
+  rw [margrabePrice, bsGarmanCallPrice_eq_formula hS1 hS2 zero_lt_one hσ hT,
+    margrabeFormula_eq_bsGarmanCallFormula]
+
 /-- **Margrabe's price is the Black–Scholes call at zero rate**: the exchange price
-`margrabePrice S¹₀ S²₀ σ T` is the Black–Scholes call formula `bsCallFormula` with spot `S¹₀`,
+`margrabeFormula S¹₀ S²₀ σ T` is the Black–Scholes call formula `bsCallFormula` with spot `S¹₀`,
 strike `S²₀`,
 rate `0` and the effective volatility `σ`: the second asset is the strike, with no discounting. At
 rate `0` the two `d₁` agree and the discount factor is `1`, so no sign condition is needed. -/
-theorem margrabePrice_eq_bsCallFormula (S1 S2 σ T : ℝ) : margrabePrice S1 S2 σ T = bsCallFormula S2
-  0 σ S1 T := by
+theorem margrabeFormula_eq_bsCallFormula (S1 S2 σ T : ℝ) :
+    margrabeFormula S1 S2 σ T = bsCallFormula S2 0 σ S1 T := by
   have hd1 : margrabeD1 S1 S2 σ T = bsd1 S1 S2 0 σ T := by
     rw [margrabeD1, bsd1]
     ring
-  rw [margrabePrice, bsCallFormula, margrabeD2, bsd2, hd1, zero_mul, neg_zero, Real.exp_zero,
+  rw [margrabeFormula, bsCallFormula, margrabeD2, bsd2, hd1, zero_mul, neg_zero, Real.exp_zero,
     mul_one]
 
 /-- **Exchange-option parity** — the analog of put-call parity, in price form (the reverse
@@ -183,7 +194,7 @@ probability machinery, no assumed moments — pure algebra on the closed form. -
 @[pricing =]
 theorem margrabe_parity (S1 S2 σ T : ℝ)
     (hS1 : 0 < S1) (hS2 : 0 < S2) (hσ : σ ≠ 0) (hT : 0 < T) :
-    margrabePrice S2 S1 σ T = margrabePrice S1 S2 σ T - S1 + S2 := by
+    margrabeFormula S2 S1 σ T = margrabeFormula S1 S2 σ T - S1 + S2 := by
   have hσT : σ * Real.sqrt T ≠ 0 := mul_ne_zero hσ (Real.sqrt_pos.mpr hT).ne'
   -- The swapped d₁ and the original d₁ sum to σ√T.
   have hsum : margrabeD1 S2 S1 σ T + margrabeD1 S1 S2 σ T = σ * Real.sqrt T := by
@@ -200,7 +211,7 @@ theorem margrabe_parity (S1 S2 σ T : ℝ)
     unfold margrabeD2; linarith [hsum]
   have hd2 : margrabeD2 S2 S1 σ T = -(margrabeD1 S1 S2 σ T) := by
     unfold margrabeD2; linarith [hsum]
-  unfold margrabePrice
+  unfold margrabeFormula
   rw [hd1, hd2, Phi_neg, Phi_neg]
   ring
 
@@ -231,7 +242,7 @@ private lemma bsd2_ratio_eq_margrabeD2 (S1 S2 σ T : ℝ) :
 Given that the ratio `R = S¹/S²` is risk-neutral lognormal under the
 `S²`-numeraire measure `Q` (`BSCallHyp Q (S¹₀/S²₀) 1 0 σ Z` — strike `1`, zero
 rate, effective vol `σ`), the `S²`-numeraire value of the exchange payoff
-`S²₀ · E_Q[max(R_T − 1, 0)]` equals the Margrabe price `margrabePrice`. This
+`S²₀ · E_Q[max(R_T − 1, 0)]` equals the Margrabe price `margrabeFormula`. This
 is a one-line composition of `bs_call_formula` with the algebra `S²₀·R₀ = S¹₀`
 and the `d`-bridges above — no new probability machinery. -/
 theorem margrabe_price_via_call
@@ -240,11 +251,11 @@ theorem margrabe_price_via_call
     {S1 S2 σ T : ℝ} {Z : Ω → ℝ} (hS2 : 0 < S2)
     (h : BSCallHyp Q (S1 / S2) 1 0 σ T Z) :
     S2 * ∫ ω, max (bsTerminal (S1 / S2) 0 σ T (Z ω) - 1) 0 ∂Q
-      = margrabePrice S1 S2 σ T := by
+      = margrabeFormula S1 S2 σ T := by
   have hbs := bs_call_formula h
   simp only [neg_zero, zero_mul, Real.exp_zero, one_mul, mul_one] at hbs
   rw [hbs, bsd1_ratio_eq_margrabeD1, bsd2_ratio_eq_margrabeD2]
-  unfold margrabePrice
+  unfold margrabeFormula
   field_simp
 
 /-! ## The S²-numéraire valuation is a change-of-numéraire instance

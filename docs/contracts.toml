@@ -433,8 +433,8 @@ name = "FX option (Garman–Kohlhagen)"
 class = "multi-asset"
 pays = "(X_T − K)⁺"
 status = ["U"]
-library = ["MathFin.bsVGarman"]
-have = "`bsVGarman` (formula)"
+library = ["MathFin.bsGarmanCallFormula"]
+have = "`bsGarmanCallFormula` (formula)"
 targets = "Garman–Kohlhagen as a two-currency price; a call in one currency is a put in the other"
 nodes = ["def:fx-forward", "frontier:thm:siegel-paradox"]
 
@@ -569,10 +569,9 @@ name = "Continuous single barrier (eight types, rebate)"
 class = "continuous-path"
 pays = "f(S_T)·1{M_T < B}, …"
 status = ["P"]
-lean = ["MathFin.Contracts.ContinuousDownOutCall"]
-library = ["MathFin.bboB1", "MathFin.ptDownOutCall", "MathFin.Contracts.BlackScholes.value_continuousDownOutCall_eq_image"]
+library = ["MathFin.bboB1", "MathFin.ptDownOutCall", "MathFin.Contracts.ContinuousDownOutCall", "MathFin.Contracts.BlackScholes.value_continuousDownOutCall_eq_image"]
 modules = ["MathFin.Models.BlackScholes.BarrierReflection", "MathFin.Models.BlackScholes.ContinuousBarrierPrice"]
-have = "The no-dividend, zero-rebate down-and-out call with `0 < H < S` and `H ≤ K`, priced by reflection"
+have = "The no-dividend, zero-rebate down-and-out call with `0 < H < S` and `H ≤ K`, written as the cashflow structure `ContinuousDownOutCall` (not in the payoff language) and priced by reflection"
 targets = "Other strike regimes, rebates and the remaining call, put and digital barrier contracts"
 nodes = ["thm:reflection-principle", "thm:continuous-down-out-call", "frontier:thm:barrier-lookback-closed-forms"]
 

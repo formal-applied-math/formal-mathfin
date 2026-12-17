@@ -37,8 +37,8 @@ names = [
   # Black–Scholes and its relatives
   "MathFin.bsCallPrice", "MathFin.bsPutPrice",
   # Keep the closed forms visible while the corpus still depends on them.
-  "MathFin.bsCallFormula", "MathFin.bsPutFormula", "MathFin.bsVDiv", "MathFin.bsVGarman",
-  "MathFin.bsCashDigitalPrice", "MathFin.bsAssetDigitalPrice", "MathFin.margrabePrice",
+  "MathFin.bsCallFormula", "MathFin.bsPutFormula", "MathFin.bsDivCallFormula", "MathFin.bsGarmanCallFormula",
+  "MathFin.bsCashDigitalPrice", "MathFin.bsAssetDigitalPrice", "MathFin.margrabeFormula",
   "MathFin.kirkSpreadPrice", "MathFin.chooserPrice", "MathFin.basketMomentMatchPrice",
   "MathFin.stulzCallMax", "MathFin.stulzCallMin", "MathFin.ptDownOutCall",
   "MathFin.totalVarianceCall", "MathFin.SVI.blackCall",
@@ -116,7 +116,7 @@ members = ["MathFin.bsPutFormula"]
 [[duplicate]]
 concept = "Related Black–Scholes closed forms"
 canonical = "MathFin.bsCallFormula"
-members = ["MathFin.bsPutFormula", "MathFin.bsVDiv", "MathFin.bsVGarman", "MathFin.margrabePrice",
+members = ["MathFin.bsPutFormula", "MathFin.bsDivCallFormula", "MathFin.bsGarmanCallFormula", "MathFin.margrabeFormula",
            "MathFin.totalVarianceCall", "MathFin.SVI.blackCall"]
 
 [[duplicate]]

@@ -107,8 +107,8 @@ start-window out-barrier **call** value (`η = 1` down, `η = −1` up) is
   `bsCallFormula K r σ S T − (H/S)^{2r/σ²−1} · bsCallFormula K r σ (H²/S) T`, for positive `S, K, H,
   σ`.
 * `ptDownOutCall_eq_image_printed`: the same with the ratio and the dividend yield `q` as printed
-  in [HowisonSteinberg2005], `ptDownOutCall S K H (r − q) r σ T = bsVDiv K r q σ S T −
-  (S/H)^{1−2(r−q)/σ²} · bsVDiv K r q σ (H²/S) T`.
+  in [HowisonSteinberg2005], `ptDownOutCall S K H (r − q) r σ T = bsDivCallFormula K r q σ S T −
+  (S/H)^{1−2(r−q)/σ²} · bsDivCallFormula K r q σ (H²/S) T`.
 * `ptDownOutCall_zero_barrier`: at `H = 0` the closed form is the junk value `0`.
 * `ptDownOutCall_scale`: spatial homogeneity, `(S, K, H) ↦ c(S, K, H)` scales it by `c`, at any
   carry (via `bsd1_scale`, `bsd2_scale`).
@@ -262,7 +262,7 @@ theorem ptCA_down_monitored_full_life (S X H b r σ T : ℝ) (hS : 0 < S) (hX : 
     min_eq_left hd1e1, min_eq_left hf1e3, min_eq_left hd2e2, min_eq_left hf2e4]
 
 /-- **Printed shape of the image form, with a dividend yield.** The display of
-[HowisonSteinberg2005], §2: `V(S) − (S/H)^{1−2(r−q)/σ²} · V(H²/S)` with `V = bsVDiv`, the
+[HowisonSteinberg2005], §2: `V(S) − (S/H)^{1−2(r−q)/σ²} · V(H²/S)` with `V = bsDivCallFormula`, the
 Black–Scholes call price at dividend yield `q`; the closed form `ptDownOutCall` carries the cost
 of carry `b = r − q`. The case `q = 0`, with the base reciprocated, is `ptDownOutCall_eq_image`. As
 there, an identity between two closed forms, with `S`, `K`, `H` and `σ` taken positive, and
@@ -270,8 +270,8 @@ a price form only for `σ > 0`, `0 < T`, `0 < S, K, H`, `H ≤ K` and `S > H`. -
 theorem ptDownOutCall_eq_image_printed {K H r q σ S T : ℝ} (hS : 0 < S) (hK : 0 < K)
     (hH : 0 < H) (hσ : 0 < σ) :
     ptDownOutCall S K H (r - q) r σ T
-      = bsVDiv K r q σ S T
-        - (S / H) ^ (1 - 2 * (r - q) / σ ^ 2) * bsVDiv K r q σ (H ^ 2 / S) T := by
+      = bsDivCallFormula K r q σ S T
+        - (S / H) ^ (1 - 2 * (r - q) / σ ^ 2) * bsDivCallFormula K r q σ (H ^ 2 / S) T := by
   have hHS : 0 < H / S := div_pos hH hS
   have hσ2 : σ ^ 2 ≠ 0 := by positivity
   have hmu : 2 * ptMu (r - q) σ = 2 * (r - q) / σ ^ 2 - 1 := by
@@ -298,7 +298,7 @@ theorem ptDownOutCall_eq_image_printed {K H r q σ S T : ℝ} (hS : 0 < S) (hK :
   have hE' : Real.exp ((r - q - r) * T) = Real.exp (-(q * T)) := by congr 1; ring
   rw [hpow]
   symm
-  unfold ptDownOutCall bsVDiv bsCallFormula
+  unfold ptDownOutCall bsDivCallFormula bsCallFormula
   rw [← h0, ← hf1, ← hf2, h1, hE']
   nth_rewrite 1 [hsq]
   simp only [ptD1, ptD2]
@@ -325,7 +325,7 @@ theorem ptDownOutCall_eq_image {K H r σ S T : ℝ} (hS : 0 < S) (hK : 0 < K)
         := by
   have h := ptDownOutCall_eq_image_printed (K := K) (H := H) (r := r) (q := 0) (σ := σ)
     (S := S) (T := T) hS hK hH hσ
-  simp only [sub_zero, bsVDiv, zero_mul, neg_zero, Real.exp_zero, one_mul] at h
+  simp only [sub_zero, bsDivCallFormula, zero_mul, neg_zero, Real.exp_zero, one_mul] at h
   rw [h, show 1 - 2 * r / σ ^ 2 = -(2 * r / σ ^ 2 - 1) by ring, Real.rpow_neg (by positivity),
     ← Real.inv_rpow (by positivity), inv_div]
 

@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Pricing.Value
 public import MathFin.Init
 public import Mathlib.Basic.Real.Basic
 
@@ -76,6 +77,25 @@ principle. -/
 theorem stdDevPremium_ge_mean {β σ : ℝ} (μ : ℝ) (hβ : 0 ≤ β) (hσ : 0 ≤ σ) :
     stdDevPremium β μ σ ≥ μ :=
   le_add_of_nonneg_right (mul_nonneg hβ hσ)
+
+open MeasureTheory in
+/-- Applying the expected-value loading to an actuarial present value gives the value of the
+contract scaled by `1 + θ`, under the same valuation measure and deflator. -/
+theorem expectedValuePremium_eq_value_scale {ι Ω : Type*} [MeasurableSpace Ω]
+    (Q : Measure Ω) (D : NNReal → Ω → ℝ) (X : ι → NNReal → Ω → ℝ) (θ : ℝ)
+    (c : Contracts.Contract ι) :
+    expectedValuePremium θ (c.value Q D X) = (Contracts.Contract.scale (1 + θ) c).value Q D X :=
+  (Contracts.Contract.value_scale Q D X (1 + θ) c).symm
+
+/-- With positive variance loading and variance, scaling a loss by `c > 1` increases the
+variance premium strictly more than proportionally. -/
+theorem variancePremium_lt_of_scale {α v c : ℝ} (hα : 0 < α) (hv : 0 < v) (hc : 1 < c)
+    (μ : ℝ) : c * variancePremium α μ v < variancePremium α (c * μ) (c ^ 2 * v) := by
+  have h : 0 < α * (c * (c - 1)) * v := by
+    exact mul_pos (mul_pos hα (mul_pos (zero_lt_one.trans hc) (sub_pos.2 hc))) hv
+  unfold variancePremium
+  linarith only [h, show α * (c * (c - 1)) * v =
+    (c * μ + α * (c ^ 2 * v)) - c * (μ + α * v) by ring]
 
 /-- All three classical premium principles with nonnegative loadings price at
 or above the pure premium. -/

@@ -184,18 +184,20 @@ theorem bsCallHyp_smile (p : Params) {K : ℝ} (hK : 0 < K) (hw : 0 < variance p
 
 /-- The SVI-smiled call is nonnegative: it is a Black–Scholes price at the smile's volatility. -/
 theorem bsSmile_nonneg (p : Params) {K : ℝ} (hK : 0 < K) (hw : 0 < variance p (Real.log K)) :
-    0 ≤ bsSmile p K :=
-  MathFin.bsCallFormula_nonneg (bsCallHyp_smile p hK hw)
+    0 ≤ bsSmile p K := by
+  rw [bsSmile_eq_formula p hK hw]
+  exact MathFin.bsCallFormula_nonneg (bsCallHyp_smile p hK hw)
 
 /-- The SVI-smiled call is at least the forward payoff `1 − K`. -/
 theorem one_sub_le_bsSmile (p : Params) {K : ℝ} (hK : 0 < K)
     (hw : 0 < variance p (Real.log K)) : 1 - K ≤ bsSmile p K := by
-  simpa [bsSmile] using MathFin.bsCallFormula_ge_forward_lower_bound (bsCallHyp_smile p hK hw)
+  rw [bsSmile_eq_formula p hK hw]
+  simpa using MathFin.bsCallFormula_ge_forward_lower_bound (bsCallHyp_smile p hK hw)
 
 /-- The SVI-smiled call is at most `1`. -/
 theorem bsSmile_le_one (p : Params) {K : ℝ} (hK : 0 < K) (hw : 0 < variance p (Real.log K)) :
     bsSmile p K ≤ 1 :=
-  (blackCall_eq_bsCallFormula p K hK hw).symm.trans_le
+  (blackCall_eq_bsSmile p K hK hw).symm.trans_le
     ((blackCall_le_Phi_dpl p K).trans (MathFin.Phi_le_one _))
 
 /-- **The smiled call at large strikes is the Black form at large log-strikes**: `bsSmile p`
@@ -207,7 +209,7 @@ theorem tendsto_bsSmile_zero_iff_blackForm (p : Params) (hw : ∀ k : ℝ, 0 < v
     have hvar : 0 < variance p (Real.log (Real.exp k)) := by
       rw [Real.log_exp]
       exact hw k
-    rw [bsSmile, ← blackCall_eq_bsCallFormula p _ (Real.exp_pos k) hvar, blackCall, Real.log_exp]
+    rw [← blackCall_eq_bsSmile p _ (Real.exp_pos k) hvar, blackCall, Real.log_exp]
   refine ⟨fun h ↦ by simpa only [Function.comp_def, hexp] using h.comp Real.tendsto_exp_atTop,
     fun h ↦ (h.comp Real.tendsto_log_atTop).congr' ?_⟩
   filter_upwards [eventually_gt_atTop 0] with K hK

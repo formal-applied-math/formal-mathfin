@@ -42,8 +42,8 @@ spot, increasing in vol, decreasing and convex in strike, and increasing in rate
 decreasing in spot and rate and increasing in strike. Convexity in the spot is
 `convexOn_bsCallFormula_S` (`PayoffFlow.lean`), strict convexity `strictConvexOn_bsCallFormula_S`
 (`SpotConvexity.lean`); in the strike `convexOn_bsCallFormula_K` (`StrikeConvexity.lean`); a call is
-non-increasing in the dividend yield (`antitone_bsVDiv_q`, `DividendsGreeks.lean`). Put theta has
-no unconditional sign.
+non-increasing in the dividend yield (`antitone_bsDivCallFormula_q`, `DividendsGreeks.lean`).
+Put theta has no unconditional sign.
 
 ## Main results
 
