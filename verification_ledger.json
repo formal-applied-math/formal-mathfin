@@ -6705,9 +6705,9 @@
     "mf-vanna-volga": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-17",
-      "elapsed_s": 3.6,
-      "input_hash": "bb334929aa0db96b5f621b10905a82b6d5712e080a0ca58f31cbcbe2dbfffee3",
-      "verified_at_commit": "41e0250"
+      "elapsed_s": 3.1,
+      "input_hash": "1fced7a7e09744a2483304becbea5d87479c0a4f9399bff1a5ae85e039e2686d",
+      "verified_at_commit": "99bfbcc"
     },
     "mf-var-sum-capped-call-dual-bound": {
       "benchmark_file": "risk_measures.json",
