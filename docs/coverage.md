@@ -2815,8 +2815,10 @@ split by area. What each bridge proves, by area:
   value under a lognormal price (`mf-cpmm-lp-expected-value-lognormal`); an AMM arbitrage exists iff
   the pool price differs from the oracle (the direction of the profitable trade is a separate lemma) (`mf-cpmm-arbitrage-iff-price-divergence`); historical-simulation VaR of a v3
   concentrated-liquidity position never exceeds its current value and scales linearly with
-  deployed liquidity (`mf-uniswap-v3-concentrated-liquidity-historical-var`; fees, re-ranging and
-  horizon-scaling of the historical scenarios are not modelled); Glosten–Milgrom
+  deployed liquidity. For nonnegative scenario square-root prices and `0 < α ≤ 1`, it equals
+  the loss at their upper empirical `(1 − α)` quantile
+  (`mf-uniswap-v3-concentrated-liquidity-historical-var`). Fees, re-ranging and horizon scaling
+  of the historical scenarios are outside this result. Glosten–Milgrom
   quotes as conditional expectations, and the model's witness (`mf-glosten-milgrom-quote-condexp`,
   `mf-glosten-milgrom-model-witness`); Roll's spread from the autocovariance
   (`mf-roll-spread-autocovariance`). Fees, gas and block timing are not modelled.
