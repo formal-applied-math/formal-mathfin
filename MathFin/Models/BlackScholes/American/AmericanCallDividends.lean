@@ -153,7 +153,7 @@ theorem expectedExercise_exDate_le_expectedExercise_expiry
           ∂ (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) := by
   rcases eq_or_lt_of_le ht₁T with rfl | hlt
   · exact le_rfl
-  set Q := constGirsanovMeasure hW hWmeas ((m - r) / σ) H with hQdef
+  set Q := constGirsanovMeasure hW hWmeas ((m - r) / σ) H
   set M := market μ hWmeas S₀ m r σ with hMdef
   set Δ := ((T : ℝ) - (t₁ : ℝ)) with hΔ
   set b := K + D * Real.exp (r * Δ) with hb
@@ -172,7 +172,6 @@ theorem expectedExercise_exDate_le_expectedExercise_expiry
     intro u ω
     simp [Market.deflated, hMdef, market, pathAssets, Real.exp_neg]
     ring
-  -- the discounted asset is a martingale between `t₁` and `T`
   have hmg := (hpmT.martingale ()).2 t₁ T ht₁T
   simp only [min_self, min_eq_left ht₁T] at hmg
   have hmg' : (Q)[(fun ω => Real.exp (-r * (T : ℝ)) * pathAssets S₀ m σ W () T ω) | M.𝓕 t₁]
@@ -180,7 +179,6 @@ theorem expectedExercise_exDate_le_expectedExercise_expiry
     have h1 := condExp_congr_ae (μ := Q) (m := M.𝓕 t₁) (m₀ := mΩ)
       (Filter.Eventually.of_forall fun ω => hd T ω)
     exact h1.symm.trans (hmg.trans (Filter.Eventually.of_forall fun ω => hd t₁ ω))
-  -- integrability of the asset at both times
   have hintPAT : Integrable (fun ω => pathAssets S₀ m σ W () T ω) Q := by
     have h := hintT.1.const_mul (Real.exp (-r * (T : ℝ)))⁻¹
     rw [(show (fun ω => (Real.exp (-r * (T : ℝ)))⁻¹
@@ -204,7 +202,6 @@ theorem expectedExercise_exDate_le_expectedExercise_expiry
     hle (convexOn_call_payoff_spot b)
     ((continuous_id.sub continuous_const).max continuous_const).lowerSemicontinuous
     hintPAT (hintPAT.sub (integrable_const b)).pos_part
-  -- the martingale identity evaluates the conditional expectation of the asset
   have hsmul := condExp_smul (c := Real.exp (-r * (T : ℝ)))
     (f := fun ω => pathAssets S₀ m σ W () T ω) (m := M.𝓕 t₁) (μ := Q)
   have hae : ∀ᵐ ω ∂Q, max (Real.exp (r * Δ) * pathAssets S₀ m σ W () t₁ ω - b) 0
@@ -232,7 +229,6 @@ theorem expectedExercise_exDate_le_expectedExercise_expiry
           ring)
     rw [hiden] at hJω
     exact hJω
-  -- integrate the Jensen chain
   have hintJ : ∫ ω, max (Real.exp (r * Δ) * pathAssets S₀ m σ W () t₁ ω - b) 0 ∂Q
       ≤ ∫ ω, max (pathAssets S₀ m σ W () T ω - b) 0 ∂Q := by
     refine le_trans (integral_mono_ae
@@ -277,7 +273,6 @@ theorem expectedExercise_exDate_le_expectedExercise_expiry
     · exact ((hintPA1.sub (integrable_const K)).pos_part).const_mul (Real.exp (r * Δ))
     · exact ((hintPA1.const_mul (Real.exp (r * Δ))).sub (integrable_const b)).pos_part
     · exact hpt
-  -- the two legs
   have hleg1 : ∫ ω, M.exerciseValue (dividendCallExercise D K r t₁) t₁ ω ∂Q
       = Real.exp (-r * (t₁ : ℝ)) * ∫ ω, max (pathAssets S₀ m σ W () t₁ ω - K) 0 ∂Q := by
     have hpt1 : ∀ ω, M.exerciseValue (dividendCallExercise D K r t₁) t₁ ω
