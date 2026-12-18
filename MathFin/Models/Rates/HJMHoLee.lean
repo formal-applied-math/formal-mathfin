@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Huishu Xue
 -/
 module
 
@@ -35,11 +35,11 @@ of `integral_discount_eq` are satisfiable together:
   `Models/Rates/HoLeeBondPrice.lean` (`hoLee_integral_discount_eq_shortRate`), which is stated
   through `HoLee.bondRate`, the Wiener representation of the integrated short rate.
 
-**What is not proved.** That an HJM model with constant volatility *is* a Ho–Lee model (the
-short rate `f(t,t)` satisfies the Ho–Lee SDE) and, conversely, any further Ho–Lee quantity beyond
-the bond price at time `0`. The seam is the equality of the two bond prices, not of the two
-models; that `HoLee.bondRate` is `∫₀ᵀ r` for a short-rate process is the modelling step of
-`HoLeeBondPrice.lean`, not re-proved here.
+For this induced curve, `hoLee_bond_affine` gives the bond at any `t ≤ T` on every path.
+Restarting the drift at `t` makes the forward curve over the remaining maturity a Ho–Lee
+curve with initial rate `f(t,t)`. The result concerns the bond defined by integrating that
+curve. It does not identify the bond with a conditional expectation or establish the
+short-rate SDE for an arbitrary initial curve.
 
 ## Main definitions
 
@@ -54,7 +54,8 @@ models; that `HoLee.bondRate` is `∫₀ᵀ r` for a short-rate process is the m
 * `hoLee_drift_condition`: `α(s,u) = σ(s,u) σ*(s,u)`.
 * `hoLee_integral_discount`: `𝔼[D(t)] = exp(−∫₀ᵗ f₀)`.
 * `hoLee_value_fixedFlows`: the coupon bond value.
-* `hoLee_integral_discount_eq_shortRate`: the HJM Ho–Lee bond price is the short-rate one.
+* `hoLee_integral_discount_eq_shortRate`: the initial HJM and short-rate bond prices agree.
+* `hoLee_bond_affine`: the bond at time `t` uses `HoLee.bondA` with drift `s ↦ θ(t+s)`.
 
 ## References
 
@@ -165,7 +166,7 @@ noncomputable def hoLeeFwd {Ω : Type*} (σ : ℝ) (f₀ : ℝ≥0 → ℝ) (B :
 
 private lemma integral_hoLeeDrift (σ : ℝ) (T t : ℝ≥0) :
     ∫ s in Ioc 0 t, σ ^ 2 * ((T : ℝ) - s) ∂timeMeasure = σ ^ 2 * (T * t - t ^ 2 / 2) := by
-  rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := t))
+  rw [ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := t))
     (fun x ↦ σ ^ 2 * ((T : ℝ) - x))]
   have hd (x : ℝ) : HasDerivAt (fun x ↦ σ ^ 2 * ((T : ℝ) * x - x * x / 2))
       (σ ^ 2 * ((T : ℝ) - x)) x :=
@@ -222,7 +223,8 @@ noncomputable def hoLee : HJMModel μ hB hBmeas H where
 
 private lemma integral_hoLeeStarDrift (σ : ℝ) {s t : ℝ≥0} (hst : s ≤ t) :
     ∫ u in Ioc s t, σ ^ 2 * ((u : ℝ) - s) ∂timeMeasure = σ ^ 2 * ((t : ℝ) - s) ^ 2 / 2 := by
-  rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral hst (fun x ↦ σ ^ 2 * (x - s)),
+  rw [ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral hst
+      (fun x ↦ σ ^ 2 * (x - s)),
     intervalIntegral.integral_const_mul,
     intervalIntegral.integral_comp_sub_right (fun x : ℝ ↦ x) (s : ℝ), integral_id]
   simp only [sub_self]
@@ -330,6 +332,47 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
   (hBc : ∀ ω, Continuous fun t ↦ B t ω) (H : ℝ≥0) {θ : ℝ → ℝ} (hθ : Continuous θ) (σ r₀ : ℝ)
 
+private lemma integral_hoLeeCurve {θ : ℝ → ℝ} (hθ : Continuous θ) (σ r₀ T : ℝ) :
+    (∫ x in (0 : ℝ)..T, r₀ + (∫ s in (0 : ℝ)..x, θ s) - σ ^ 2 * x ^ 2 / 2)
+      = integratedMean θ r₀ T - σ ^ 2 * T ^ 3 / 6 := by
+  have hint1 : IntervalIntegrable (fun x : ℝ ↦ r₀ + ∫ s in (0 : ℝ)..x, θ s) volume 0 T :=
+    (continuous_const.add (intervalIntegral.continuous_primitive
+      (fun a b ↦ hθ.intervalIntegrable a b) 0)).intervalIntegrable _ _
+  have hint2 : IntervalIntegrable (fun x : ℝ ↦ σ ^ 2 * x ^ 2 / 2) volume 0 T :=
+    (by fun_prop : Continuous fun x : ℝ ↦ σ ^ 2 * x ^ 2 / 2).intervalIntegrable _ _
+  have h2 : ∫ x in (0 : ℝ)..T, σ ^ 2 * x ^ 2 / 2 = σ ^ 2 * (T : ℝ) ^ 3 / 6 := by
+    rw [intervalIntegral.integral_div, intervalIntegral.integral_const_mul, integral_pow]
+    simp
+    ring
+  rw [intervalIntegral.integral_sub hint1 hint2, h2]
+  rfl
+
+/-- **The Ho–Lee bond at any observation time** on the induced curve. The affine coefficient
+uses the drift clock restarted at `t`, and the rate loading is the remaining maturity. -/
+theorem hoLee_bond_affine {t T : ℝ≥0} (ht : t ≤ T) (ω : Ω) :
+    let M := hoLee hB hBmeas hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)
+    M.bond t T ω = bondA (fun s ↦ θ (t + s)) σ (T - (t : ℝ)) *
+      Real.exp (-((T - (t : ℝ)) * M.shortRate t ω)) := by
+  let r := hoLeeFwd σ (hoLeeCurve θ σ r₀) B t t ω
+  let f := fun u : ℝ ↦ r₀ + (∫ s in (0 : ℝ)..u, θ s) - σ ^ 2 * u ^ 2 / 2 +
+    σ ^ 2 * (t : ℝ) * (u - t / 2) + σ * (B t ω - B 0 ω)
+  have shift (x : ℝ) : f (t + x) =
+      r + (∫ s in (0 : ℝ)..x, θ (t + s)) - σ ^ 2 * x ^ 2 / 2 := by
+    dsimp [f, r, hoLeeFwd, hoLeeCurve]
+    rw [intervalIntegral.integral_comp_add_left, add_zero,
+      ← intervalIntegral.integral_add_adjacent_intervals (hθ.intervalIntegrable 0 t)
+        (hθ.intervalIntegrable t (t + x))]
+    ring
+  have trans := intervalIntegral.integral_comp_add_left (a := 0) (b := (T : ℝ) - t) f (t : ℝ)
+  rw [add_zero, add_sub_cancel] at trans
+  have hc : Continuous (fun s : ℝ ↦ θ (t + s)) := by fun_prop
+  change Real.exp (-∫ u in Ioc t T, f u ∂timeMeasure) = _ * Real.exp (-(((T : ℝ) - t) * r))
+  rw [ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral ht f, ← trans]
+  simp_rw [shift]
+  rw [integral_hoLeeCurve hc, integratedMean_eq hc, bondA, ← Real.exp_add]
+  congr 1
+  ring
+
 /-- **The seam with the short-rate Ho–Lee model.** For the initial curve `hoLeeCurve θ σ r₀` that
 the short-rate model `dr = θ dt + σ dB` induces, the expected HJM discount factor of the Ho–Lee
 HJM model is the short-rate bond price `𝔼[exp(−bondRate)]` of `HoLee.bondPrice_eq`
@@ -340,22 +383,12 @@ theorem hoLee_integral_discount_eq_shortRate {T : ℝ≥0} (hT : T ≤ H) :
     ∫ ω, (hoLee hB hBmeas hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).discount
         T ω ∂μ
       = ∫ ω, Real.exp (-(bondRate hB θ σ r₀ T ω)) ∂μ := by
-  have hint1 : IntervalIntegrable (fun x : ℝ ↦ r₀ + ∫ s in (0 : ℝ)..x, θ s) volume 0 T :=
-    (continuous_const.add (intervalIntegral.continuous_primitive
-      (fun a b ↦ hθ.intervalIntegrable a b) 0)).intervalIntegrable _ _
-  have hint2 : IntervalIntegrable (fun x : ℝ ↦ σ ^ 2 * x ^ 2 / 2) volume 0 T :=
-    (by fun_prop : Continuous fun x : ℝ ↦ σ ^ 2 * x ^ 2 / 2).intervalIntegrable _ _
-  have h2 : ∫ x in (0 : ℝ)..T, σ ^ 2 * x ^ 2 / 2 = σ ^ 2 * (T : ℝ) ^ 3 / 6 := by
-    rw [intervalIntegral.integral_div, intervalIntegral.integral_const_mul, integral_pow]
-    simp
-    ring
   have h1 : ∫ u in Ioc 0 T, hoLeeCurve θ σ r₀ u ∂timeMeasure
       = integratedMean θ r₀ T - σ ^ 2 * (T : ℝ) ^ 3 / 6 := by
     unfold hoLeeCurve
-    rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := T))
+    rw [ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := T))
       (fun x ↦ r₀ + (∫ s in (0 : ℝ)..x, θ s) - σ ^ 2 * x ^ 2 / 2), NNReal.coe_zero,
-      intervalIntegral.integral_sub hint1 hint2, h2]
-    rfl
+      integral_hoLeeCurve hθ]
   rw [hoLee_integral_discount hB hBmeas hBc H σ _ _ hT, bondPrice_eq hB θ σ r₀ T, h1]
   congr 1
   ring

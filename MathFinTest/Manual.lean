@@ -37,12 +37,12 @@ example : crrUpProb 2 (1 / 2) 0 = 1 / 3 := by
 
 /-- Spot `1`, strike `1`: the call pays `1` after an up move and `0` after a down move. -/
 example : binomialOptionPriceOnePeriod 2 (1 / 2) 0 (max (2 - 1) 0) (max (1 / 2 - 1) 0) = 1 / 3 := by
-  norm_num [binomialOptionPriceOnePeriod, crrUpProb]
+  norm_num [binomialOptionPriceOnePeriod_eq_formula, crrUpProb]
 
 /-! ### Exercise 5: a riskless payoff is discounted, with or without no-arbitrage -/
 
 example (u d r c : ℝ) : binomialOptionPriceOnePeriod u d r c c = Real.exp (-r) * c := by
-  unfold binomialOptionPriceOnePeriod
+  rw [binomialOptionPriceOnePeriod_eq_formula]
   ring
 
 /-! ### Exercise 6: what `crrUpProb` returns when the tree is degenerate -/

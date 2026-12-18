@@ -20,7 +20,7 @@ price to lie in the no-arbitrage range; **uniqueness** follows from strict
 monotonicity of the BS call price in `σ`.
 
 Strict monotonicity in `σ` follows from **positive vega**: by
-`hasDerivAt_bsV_sigma`, `∂_σ V = S · ϕ(d_1) · √τ`. For `S > 0, T > 0`, this
+`hasDerivAt_bsCallFormula_sigma`, `∂_σ V = S · ϕ(d_1) · √τ`. For `S > 0, T > 0`, this
 is strictly positive (since `ϕ > 0`). A function with positive derivative
 on an interval is strictly monotone there, hence injective.
 
@@ -28,7 +28,7 @@ As `σ → ∞` the call price tends to the spot. So a price above the Black–S
 price at some `σ₀ > 0` and below the spot has an implied volatility, above `σ₀`.
 This is the existence result `JumpImpliedVol.lean` needs. Existence for every
 price in the no-arbitrage range needs in addition the `σ → 0` limit, which this
-file does not prove: it is `ImpliedVolExistence.lean`'s `tendsto_bsV_sigma_zero`,
+file does not prove: it is `ImpliedVolExistence.lean`'s `tendsto_bsCallFormula_sigma_zero`,
 and with it every price in the range has an implied volatility
 (`exists_impliedVol_of_lt` there).
 
@@ -38,15 +38,15 @@ and with it every price in the range has an implied volatility
 
 ## Main results
 
-* `strictMonoOn_bsV_sigma`: the BS call price `σ ↦ V(K, r, σ, S, T)` is
+* `strictMonoOn_bsCallFormula_sigma`: the BS call price `σ ↦ V(K, r, σ, S, T)` is
   strictly monotone on `(0, ∞)` for `K, S, T > 0`.
 * `implied_volatility_unique`: as a corollary, the implied volatility is
   unique whenever it exists.
 * `bsd1_eq_neg_sub`: `d₁ = −(k / v − v / 2)` with `k = log (K / S) − rT` and `v = σ√T`, the
   log-moneyness form of `d₁`, at any rate.
 * `impliedVol_put_eq_call`: under put-call parity, put and call implied volatilities coincide.
-* `tendsto_bsV_sigma_atTop`: the call price tends to the spot as `σ → ∞`.
-* `exists_impliedVol_gt_of_bsV_lt`: a price strictly between the Black–Scholes
+* `tendsto_bsCallFormula_sigma_atTop`: the call price tends to the spot as `σ → ∞`.
+* `exists_impliedVol_gt_of_bsCallFormula_lt`: a price strictly between the Black–Scholes
   price at `σ₀ > 0` and the spot has a unique positive implied volatility, and it
   exceeds `σ₀`.
 
@@ -71,7 +71,7 @@ open Filter MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal Topology
 
 /-- **Vega is strictly positive** for `S > 0, T > 0` and any `σ > 0`. -/
-lemma bsV_vega_pos {K r : ℝ} (_hK : 0 < K)
+lemma bsCallFormula_vega_pos {K r : ℝ} (_hK : 0 < K)
     {S σ T : ℝ} (hS : 0 < S) (_hσ : 0 < σ) (hT : 0 < T) :
     0 < S * gaussianPDFReal 0 1 (bsd1 S K r σ T) * Real.sqrt T := by
   have h_pdf_pos : 0 < gaussianPDFReal 0 1 (bsd1 S K r σ T) :=
@@ -79,47 +79,48 @@ lemma bsV_vega_pos {K r : ℝ} (_hK : 0 < K)
   positivity
 
 /-- **The BS call price is continuous in `σ`** on `(0, ∞)`: it is differentiable
-there (`hasDerivAt_bsV_sigma`). -/
-theorem bsV_continuousOn_sigma {K r T : ℝ} (hK : 0 < K) (hT : 0 < T)
+there (`hasDerivAt_bsCallFormula_sigma`). -/
+theorem bsCallFormula_continuousOn_sigma {K r T : ℝ} (hK : 0 < K) (hT : 0 < T)
     {S : ℝ} (hS : 0 < S) :
-    ContinuousOn (fun σ ↦ bsV K r σ S T) (Set.Ioi 0) := fun _ hσ ↦
-  (hasDerivAt_bsV_sigma hK hS hσ hT).continuousAt.continuousWithinAt
+    ContinuousOn (fun σ ↦ bsCallFormula K r σ S T) (Set.Ioi 0) := fun _ hσ ↦
+  (hasDerivAt_bsCallFormula_sigma hK hS hσ hT).continuousAt.continuousWithinAt
 
 /-- **The BS call price is strictly monotone in `σ`** on `(0, ∞)`.
 
-A direct consequence of positive vega (`hasDerivAt_bsV_sigma` + `bsV_vega_pos`)
+A direct consequence of positive vega (`hasDerivAt_bsCallFormula_sigma` + `bsCallFormula_vega_pos`)
 and the mean-value theorem (`strictMonoOn_of_deriv_pos`). -/
-theorem strictMonoOn_bsV_sigma {K r T : ℝ} (hK : 0 < K) (hT : 0 < T)
+theorem strictMonoOn_bsCallFormula_sigma {K r T : ℝ} (hK : 0 < K) (hT : 0 < T)
     {S : ℝ} (hS : 0 < S) :
-    StrictMonoOn (fun σ ↦ bsV K r σ S T) (Set.Ioi 0) := by
-  apply strictMonoOn_of_deriv_pos (convex_Ioi 0) (bsV_continuousOn_sigma hK hT hS)
+    StrictMonoOn (fun σ ↦ bsCallFormula K r σ S T) (Set.Ioi 0) := by
+  apply strictMonoOn_of_deriv_pos (convex_Ioi 0) (bsCallFormula_continuousOn_sigma hK hT hS)
   · intro σ hσ_int
     rw [interior_Ioi] at hσ_int
     have hσ_pos : 0 < σ := hσ_int
-    have h_deriv := hasDerivAt_bsV_sigma (r := r) hK hS hσ_pos hT
+    have h_deriv := hasDerivAt_bsCallFormula_sigma (r := r) hK hS hσ_pos hT
     rw [h_deriv.deriv]
-    exact bsV_vega_pos hK hS hσ_pos hT
+    exact bsCallFormula_vega_pos hK hS hσ_pos hT
 
 /-- **Uniqueness of implied volatility.** If two volatilities `σ₁, σ₂ ∈ (0, ∞)`
 give the same BS call price, then `σ₁ = σ₂`. Direct consequence of strict
 monotonicity. -/
 theorem implied_volatility_unique {K r T : ℝ} (hK : 0 < K) (hT : 0 < T)
     {S : ℝ} (hS : 0 < S) {σ₁ σ₂ : ℝ} (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂)
-    (h_eq : bsV K r σ₁ S T = bsV K r σ₂ S T) :
+    (h_eq : bsCallFormula K r σ₁ S T = bsCallFormula K r σ₂ S T) :
     σ₁ = σ₂ := by
-  exact (strictMonoOn_bsV_sigma hK hT hS).injOn hσ₁ hσ₂ h_eq
+  exact (strictMonoOn_bsCallFormula_sigma hK hT hS).injOn hσ₁ hσ₂ h_eq
 
 /-- **Put and call implied volatilities coincide** (Hull §20.1). If market prices `C` and `P`
 satisfy put-call parity `C − P = S − K e^{−rT}`, the call is priced by Black–Scholes at `σ_c`
-and the put at `σ_p`, then `σ_c = σ_p`: by `bsP_eq_bsV` the put price at `σ_p` determines the
+and the put at `σ_p`, then `σ_c = σ_p`: by `bsPutFormula_eq_bsCallFormula` the put price at `σ_p`
+determines the
 call price at `σ_p`, which must be `C`, and implied volatility is unique. -/
 theorem impliedVol_put_eq_call {K r T : ℝ} (hK : 0 < K) (hT : 0 < T)
     {S C P σc σp : ℝ} (hS : 0 < S) (hσc : 0 < σc) (hσp : 0 < σp)
     (h_parity : C - P = S - K * Real.exp (-(r * T)))
-    (hC : bsV K r σc S T = C) (hP : bsP K r σp S T = P) :
+    (hC : bsCallFormula K r σc S T = C) (hP : bsPutFormula K r σp S T = P) :
     σc = σp := by
   refine implied_volatility_unique (r := r) hK hT hS hσc hσp ?_
-  rw [bsP_eq_bsV] at hP
+  rw [bsPutFormula_eq_bsCallFormula] at hP
   linarith
 
 /-! ## Existence above a reference volatility
@@ -179,8 +180,8 @@ lemma tendsto_bsd2_sigma_atTop (S K r : ℝ) {T : ℝ} (hT : 0 < T) :
 
 /-- **The Black–Scholes call tends to the spot as `σ → ∞`**: `S·Φ(d₁) − Ke^{−rT}·Φ(d₂) → S`,
 since `d₁ → ∞` and `d₂ → −∞`. -/
-theorem tendsto_bsV_sigma_atTop (S K r : ℝ) {T : ℝ} (hT : 0 < T) :
-    Tendsto (fun σ ↦ bsV K r σ S T) atTop (𝓝 S) := by
+theorem tendsto_bsCallFormula_sigma_atTop (S K r : ℝ) {T : ℝ} (hT : 0 < T) :
+    Tendsto (fun σ ↦ bsCallFormula K r σ S T) atTop (𝓝 S) := by
   have h := ((tendsto_Phi_atTop.comp (tendsto_bsd1_sigma_atTop S K r hT)).const_mul S).sub
     ((tendsto_Phi_atBot.comp (tendsto_bsd2_sigma_atTop S K r hT)).const_mul
       (K * Real.exp (-(r * T))))
@@ -190,23 +191,24 @@ theorem tendsto_bsV_sigma_atTop (S K r : ℝ) {T : ℝ} (hT : 0 < T) :
 /-- **Implied volatility above a reference volatility.** A price `C` strictly between the
 Black–Scholes price at a volatility `σ₀ > 0` and the spot has an implied volatility `σ > σ₀`,
 and no other positive volatility prices to `C`. -/
-theorem exists_impliedVol_gt_of_bsV_lt {K r T S σ₀ C : ℝ} (hK : 0 < K) (hT : 0 < T)
-    (hS : 0 < S) (hσ₀ : 0 < σ₀) (hlo : bsV K r σ₀ S T < C) (hhi : C < S) :
-    ∃ σ, σ₀ < σ ∧ bsV K r σ S T = C ∧ ∀ σ' > 0, bsV K r σ' S T = C → σ' = σ := by
-  obtain ⟨σ₁, hC, hσ₁⟩ := (((tendsto_bsV_sigma_atTop S K r hT).eventually
+theorem exists_impliedVol_gt_of_bsCallFormula_lt {K r T S σ₀ C : ℝ} (hK : 0 < K) (hT : 0 < T)
+    (hS : 0 < S) (hσ₀ : 0 < σ₀) (hlo : bsCallFormula K r σ₀ S T < C) (hhi : C < S) :
+    ∃ σ, σ₀ < σ ∧ bsCallFormula K r σ S T = C ∧ ∀ σ' > 0, bsCallFormula K r σ' S T = C → σ' = σ :=
+      by
+  obtain ⟨σ₁, hC, hσ₁⟩ := (((tendsto_bsCallFormula_sigma_atTop S K r hT).eventually
     (lt_mem_nhds hhi)).and (eventually_gt_atTop σ₀)).exists
   have hpos : Set.Icc σ₀ σ₁ ⊆ Set.Ioi 0 := fun v hv ↦ hσ₀.trans_le hv.1
-  have hCmem : C ∈ Set.Ioo (bsV K r σ₀ S T) (bsV K r σ₁ S T) := ⟨hlo, hC⟩
+  have hCmem : C ∈ Set.Ioo (bsCallFormula K r σ₀ S T) (bsCallFormula K r σ₁ S T) := ⟨hlo, hC⟩
   obtain ⟨σ, hσ, hσC⟩ := intermediate_value_Ioo hσ₁.le
-    ((bsV_continuousOn_sigma (r := r) hK hT hS).mono hpos) hCmem
+    ((bsCallFormula_continuousOn_sigma (r := r) hK hT hS).mono hpos) hCmem
   exact ⟨σ, hσ.1, hσC, fun σ' hσ' h ↦
     implied_volatility_unique hK hT hS hσ' (hσ₀.trans hσ.1) (h.trans hσC.symm)⟩
 
 /-! ## Newton-Raphson iteration (folded from `NewtonRaphsonIV.lean`)
 
 The Newton iteration `σ_{n+1} = σ_n − f(σ_n)/f'(σ_n)` for root-finding. In
-the BS implied-vol setting, `f(σ) = bsV(σ) − C_obs` and `f'(σ) = vega(σ) > 0`
-(positive by `bsV_vega_pos`), so the iteration is well-defined for `σ > 0`.
+the BS implied-vol setting, `f(σ) = bsCallFormula(σ) − C_obs` and `f'(σ) = vega(σ) > 0`
+(positive by `bsCallFormula_vega_pos`), so the iteration is well-defined for `σ > 0`.
 
 Quadratic convergence requires bounding the residual via Taylor with
 remainder; we record only the fixed-point-at-root and error-decomposition

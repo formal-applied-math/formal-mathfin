@@ -144,7 +144,7 @@ theorem americanPrice_market_europeanPutPayoff (hpaths : ∀ ω, Continuous fun 
     (market μ hWmeas S_0 m r σ).americanPrice (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
         (europeanPutPayoff K) T = brownianAmericanPut K r 0 σ S_0 T := by
   have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
-  rw [Market.americanPrice, ← americanPutValue_eq_brownianAmericanPut
+  rw [Market.americanPrice_eq_stoppingValue, ← americanPutValue_eq_brownianAmericanPut
     (isFilteredPreBrownian_constBthetaPath hWmeas hW ((m - r) / σ) H)
     (fun ω ↦ continuous_constBthetaPath (hpaths ω) _ H) hK hr hS T, americanPutValue]
   exact stoppingValue_congr fun t ht ω ↦

@@ -118,6 +118,21 @@ theorem value_digitalCall {Q : Measure Ω} [IsProbabilityMeasure Q]
   simp only [heq]
   exact MathFin.bs_cash_or_nothing_formula h
 
+/-- The asset-or-nothing call is worth the Black–Scholes asset-digital formula. -/
+theorem value_assetOrNothingCall {Q : Measure Ω} [IsProbabilityMeasure Q]
+    {S_0 K r σ : ℝ} {T : ℝ≥0} {Z : Ω → ℝ} (h : BSCallHyp Q S_0 K r σ T Z) :
+    (assetOrNothingCall K T).value Q (fun _ _ ↦ Real.exp (-r * T)) (assets S_0 r σ T Z)
+      = S_0 * Phi (bsd1 S_0 K r σ T) := by
+  rw [assetOrNothingCall, Contract.value_pay]
+  have heq (ω : Ω) : Payoff.eval (scenarioAt (assets S_0 r σ T Z) ω)
+      ((Payoff.obs () T).mul ((Payoff.const K).indicatorLt (Payoff.obs () T))) =
+        (Set.Ioi K).indicator id (bsTerminal S_0 r σ T (Z ω)) := by
+    let spot := bsTerminal S_0 r σ T (Z ω)
+    change spot * (if K < spot then 1 else 0) = (Set.Ioi K).indicator id spot
+    by_cases hspot : K < spot <;> simp [hspot]
+  simp only [heq]
+  exact MathFin.bs_asset_or_nothing_formula h
+
 /-- The reified European put prices to the Black–Scholes put formula: the value of
 `europeanPut K T` under `BlackScholes.assets` is exactly `bs_put_formula`'s right-hand side. -/
 theorem value_europeanPut {Q : Measure Ω} [IsProbabilityMeasure Q]

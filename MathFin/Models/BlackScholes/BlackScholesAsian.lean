@@ -5,6 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Models.BlackScholes.PathAssets
+
 public import MathFin.Contracts.Instruments.Options
 public import MathFin.Pricing.Value
 public import MathFin.Models.BlackScholes.AsianGeometricN
@@ -54,11 +56,6 @@ open scoped NNReal
 namespace MathFin.Contracts.BlackScholes
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
-
-/-- The Black–Scholes market along a Brownian path as a model map: the single asset is
-`S_u = S₀ exp((r − σ²/2)u + σ B_u)` at every time `u`. -/
-noncomputable def pathAssets (S_0 r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) : Unit → ℝ≥0 → Ω → ℝ :=
-  fun _ u ω ↦ S_0 * Real.exp ((r - σ ^ 2 / 2) * u + σ * B u ω)
 
 /-- **The geometric Asian call's Black–Scholes value** is the call price at the effective spot
 and volatility of `geomAsianN_call_price`. For a pre-Brownian `B` under a probability measure

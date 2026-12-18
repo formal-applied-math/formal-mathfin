@@ -29,7 +29,11 @@ Yuri F. Saporito, *Stochastic Processes*. The stochastic-processes part of the b
 Robert Martin's [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity)
 (Apache-2.0) and the manuscript *Log-convexity of the exercise boundary of an American put option*
 are ported into `MathFin/Models/BlackScholes/American/`, with the module headers naming him as
-author. The result, its statements and its provenance are on
+author. The same repository, at commit `5dabcb0`, with the manuscript *Hypertranscendence of the
+American put exercise boundary*, is the source of the analyticity and hypertranscendence modules
+(`American/{Geometry,Hypertranscendence}/`, `American/Stopping/Smoothness/` and
+`Probability/Analysis/Parabolic/QuantitativeHopf.lean`), pruned to what the headline proof uses.
+The results, their statements and their provenance are on
 [`american-put-boundary.md`](american-put-boundary.md).
 
 His [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI) is ported into

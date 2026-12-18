@@ -263,7 +263,7 @@ lemma crrUpProb_average_discounted (u d r : ℝ) (k : ℕ) (a b : ℝ) :
     crrUpProb u d r * (Real.exp (-r * (k + 1 : ℕ)) * a)
       + (1 - crrUpProb u d r) * (Real.exp (-r * (k + 1 : ℕ)) * b)
       = Real.exp (-r * k) * binomialOptionPriceOnePeriod u d r a b := by
-  unfold binomialOptionPriceOnePeriod
+  rw [binomialOptionPriceOnePeriod_eq_formula]
   have hexp : Real.exp (-r * ((k : ℕ) + 1 : ℕ)) = Real.exp (-r * k) * Real.exp (-r) := by
     rw [← Real.exp_add]
     congr 1

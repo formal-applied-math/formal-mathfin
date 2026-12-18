@@ -33,6 +33,8 @@ bounded velocity at the terminal time. It is the comparison tool behind the rest
   `u ≤ 0` initially and on both lateral edges, then `u ≤ 0` on the whole strip.
 * `parabolic_maximum`: the same conclusion under the weak inequality `u_t ≤ u_xx + D u_x`, with
   compactness derived from the continuity of `b`.
+* `discounted_parabolic_maximum`: the comparison for the weak inequality with a strictly positive
+  discount rate.
 
 ## Tags
 
@@ -66,11 +68,21 @@ derivative is nonnegative. This includes a terminal-time maximum. -/
 theorem deriv_nonneg_at_left_max {f : ℝ → ℝ} {t : ℝ}
     (hd : DifferentiableAt ℝ f t)
     (hm : ∀ᶠ s in 𝓝[<] t, f s ≤ f t) : 0 ≤ deriv f t := by
-  have hs := hd.hasDerivAt.tendsto_slope.mono_left (nhdsLT_le_nhdsNE t)
-  apply ge_of_tendsto hs
-  filter_upwards [hm, self_mem_nhdsWithin] with s hs (hst : s < t)
-  simpa only [slope, vsub_eq_sub, smul_eq_mul, div_eq_inv_mul] using
-    div_nonneg_of_nonpos (sub_nonpos.mpr hs) (sub_nonpos.mpr hst.le)
+  have hmax : IsLocalMaxOn f (Iic t) t := by
+    change ∀ᶠ s in 𝓝[≤] t, f s ≤ f t
+    rw [eventually_nhdsWithin_iff] at hm ⊢
+    filter_upwards [hm] with s hs hst
+    rcases lt_or_eq_of_le hst with h | rfl
+    · exact hs h
+    · exact le_rfl
+  have hleft : (-1 : ℝ) ∈ posTangentConeAt (Iic t) t := by
+    apply mem_posTangentConeAt_of_frequently_mem
+    apply Filter.Eventually.frequently
+    filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε hε
+    change t + ε * (-1) ≤ t
+    linarith [show 0 < ε from hε]
+  simpa using hmax.hasFDerivWithinAt_nonpos
+    hd.hasDerivAt.hasDerivWithinAt.hasFDerivWithinAt hleft
 
 /-- Closed space-time strip with a moving left endpoint and fixed right end. -/
 def movingStrip (b : ℝ → ℝ) (R a T : ℝ) : Set (ℝ × ℝ) :=
@@ -108,15 +120,12 @@ theorem movingStrip_isCompact {b : ℝ → ℝ} {R a T : ℝ}
   rw [← heq]
   exact (isCompact_Icc.prod isCompact_Icc).image_of_continuousOn hF
 
-/-- A strictly subcaloric function cannot have a positive maximum away from
-the initial or lateral boundary. Compactness is supplied separately so this
-lemma can also be reused for other compact space-time geometries. -/
-theorem strict_parabolic_maximum {u D : ℝ → ℝ → ℝ} {b : ℝ → ℝ} {R a T : ℝ}
+private theorem parabolic_maximum_of_pos {u D : ℝ → ℝ → ℝ} {b : ℝ → ℝ} {R a T : ℝ}
     (hQ : IsCompact (movingStrip b R a T))
     (hb : ContinuousOn b (Icc a T))
     (hu : ContinuousOn (fun z : ℝ × ℝ ↦ u z.1 z.2) (movingStrip b R a T))
     (htd : ∀ x t, a < t → t ≤ T → b t < x → x < R → DifferentiableAt ℝ (u x) t)
-    (hpde : ∀ x t, a < t → t ≤ T → b t < x → x < R →
+    (hpde : ∀ x t, a < t → t ≤ T → b t < x → x < R → 0 < u x t →
       deriv (u x) t < deriv (deriv (fun y ↦ u y t)) x + D x t * deriv (fun y ↦ u y t) x)
     (hinitial : ∀ x, b a ≤ x → x ≤ R → u x a ≤ 0)
     (hleft : ∀ t, a ≤ t → t ≤ T → u (b t) t ≤ 0)
@@ -160,9 +169,41 @@ theorem strict_parabolic_maximum {u D : ℝ → ℝ → ℝ} {b : ℝ → ℝ} {
     exact hmax hs
   have hdt := deriv_nonneg_at_left_max (htd w.1 w.2 hat hwT hbx hxR) hmt
   have hdxx := hmspace.deriv_deriv_nonpos hcspace
-  have hineq := hpde w.1 w.2 hat hwT hbx hxR
+  have hineq := hpde w.1 w.2 hat hwT hbx hxR hwpos
   rw [hmspace.deriv_eq_zero, mul_zero, add_zero] at hineq
   linarith
+
+/-- A strictly subcaloric function cannot have a positive maximum away from
+the initial or lateral boundary of a compact moving strip. -/
+theorem strict_parabolic_maximum {u D : ℝ → ℝ → ℝ} {b : ℝ → ℝ} {R a T : ℝ}
+    (hQ : IsCompact (movingStrip b R a T))
+    (hb : ContinuousOn b (Icc a T))
+    (hu : ContinuousOn (fun z : ℝ × ℝ ↦ u z.1 z.2) (movingStrip b R a T))
+    (htd : ∀ x t, a < t → t ≤ T → b t < x → x < R → DifferentiableAt ℝ (u x) t)
+    (hpde : ∀ x t, a < t → t ≤ T → b t < x → x < R →
+      deriv (u x) t < deriv (deriv (fun y ↦ u y t)) x + D x t * deriv (fun y ↦ u y t) x)
+    (hinitial : ∀ x, b a ≤ x → x ≤ R → u x a ≤ 0)
+    (hleft : ∀ t, a ≤ t → t ≤ T → u (b t) t ≤ 0)
+    (hright : ∀ t, a ≤ t → t ≤ T → u R t ≤ 0) :
+    ∀ z ∈ movingStrip b R a T, u z.1 z.2 ≤ 0 :=
+  parabolic_maximum_of_pos hQ hb hu htd
+    (fun x t hat htT hbx hxR _ ↦ hpde x t hat htT hbx hxR) hinitial hleft hright
+
+/-- The positive discount term gives a strict inequality at positive values of a subsolution. -/
+theorem discounted_parabolic_maximum {u D : ℝ → ℝ → ℝ} {b : ℝ → ℝ} {R a T k : ℝ}
+    (hk : 0 < k) (hQ : IsCompact (movingStrip b R a T))
+    (hb : ContinuousOn b (Icc a T))
+    (hu : ContinuousOn (fun z : ℝ × ℝ ↦ u z.1 z.2) (movingStrip b R a T))
+    (htd : ∀ x t, a < t → t ≤ T → b t < x → x < R → DifferentiableAt ℝ (u x) t)
+    (hpde : ∀ x t, a < t → t ≤ T → b t < x → x < R →
+      deriv (u x) t ≤ deriv (deriv (fun y ↦ u y t)) x + D x t * deriv (fun y ↦ u y t) x - k * u x t)
+    (hinitial : ∀ x, b a ≤ x → x ≤ R → u x a ≤ 0)
+    (hleft : ∀ t, a ≤ t → t ≤ T → u (b t) t ≤ 0)
+    (hright : ∀ t, a ≤ t → t ≤ T → u R t ≤ 0) :
+    ∀ z ∈ movingStrip b R a T, u z.1 z.2 ≤ 0 :=
+  parabolic_maximum_of_pos hQ hb hu htd
+    (fun x t hat htT hbx hxR hpos ↦
+      (hpde x t hat htT hbx hxR).trans_lt (sub_lt_self _ (mul_pos hk hpos))) hinitial hleft hright
 
 /-- Weak maximum principle for `u_t <= u_xx + D*u_x` on a continuous
 moving strip. No coefficient bound or boundary derivative is needed here:

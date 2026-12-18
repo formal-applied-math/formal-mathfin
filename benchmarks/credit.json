@@ -550,12 +550,33 @@
       }
     },
     {
+      "id": "mf-continuous-cds-par-spread",
+      "name": "Par spread of the continuous Cox CDS",
+      "domain": "mathematical_finance",
+      "description": "In the constant-intensity Cox model with a positive intensity and maturity, the protection payment at default and the maturity value of continuously accrued premiums reinvested at the flat rate have equal present values exactly when the spread equals intensity times loss given default.",
+      "code": {
+        "lean": "import MathFin.Models.Credit.ContinuousPremium\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Cox\nopen scoped NNReal\n\n/-- Reinvested continuous premiums and the protection payment have equal value at the par spread. -/\ntheorem continuous_cds_const_par_spread {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {lam : ℝ} (hlam : 0 < lam) {ξ : Ω → ℝ} (hξmeas : Measurable ξ)\n    (hξlaw : Measure.map ξ Q = expMeasure 1) (c r R : ℝ) {T : ℝ≥0} (hT : 0 < T) :\n    (Contract.pay T (.obs () T)).value Q (fun u _ ↦ Real.exp (-(r * u)))\n        (cdsPremiumAccount (coxDefaultTime (fun _ ↦ lam) ξ) c r) =\n      (cdsProtectionAtDefault T R).value Q (fun u _ ↦ Real.exp (-(r * u)))\n        (defaultIndicator (coxDefaultTime (fun _ ↦ lam) ξ)) ↔ c = lam * (1 - R) :=\n  value_continuousCds_legs_eq_iff_const hlam hξmeas hξlaw c r R hT\n"
+      },
+      "metadata": {
+        "reference": "D. Lando, Credit Risk Modeling: Theory and Applications (2004), §8.1.1",
+        "citations": [
+          {
+            "key": "Lando2004",
+            "loc": "§8.1.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.Contracts.value_continuousCds_legs_eq_iff_const. Fubini and the Cox survival theorem value the premium account, and the first-default cashflow uses the protection-leg theorem. The spread calculation assumes a flat rate, positive horizon, a positive constant intensity and the unit-exponential clock. The terminal premium account represents continuous accrual and reinvestment; the statement is for these two cashflows."
+      }
+    },
+    {
       "id": "mf-cds-protection-leg-expectation",
       "name": "The Cox CDS Protection Leg Is an Expectation Over the Default Time",
       "domain": "mathematical_finance",
       "description": "For a continuous, strictly positive hazard h with ∫₀ᵗ h → ∞ and the Cox default time τ obtained by inverting a unit-exponential clock through ∫₀ᵗ h, the CDS protection leg (1 − R)∫₀ᵀ e^{−rs} h(s) e^{−∫₀ˢ h} ds equals (1 − R) E[e^{−rτ} 1{τ ≤ T}] for every T ≥ 0, recovery R and flat rate r.",
       "code": {
-        "lean": "import MathFin.Models.Credit.CVA\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\n/-- The CDS protection leg of a deterministic hazard is the discounted expected loss over the\nconstructed Cox default time. -/\ntheorem protectionLeg_eq_expectation {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsFiniteMeasure μ] {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀ s, 0 < h s)\n    (hdiv : Tendsto (cumHazard h) atTop atTop) {ξ : Ω → ℝ} (hξmeas : Measurable ξ)\n    (hξlaw : μ.map ξ = expMeasure 1) (R r : ℝ) {T : ℝ} (hT : 0 ≤ T) :\n    Cox.protectionLeg R r h T =\n      (1 - R) * ∫ ω, (Iic T).indicator (fun s ↦ Real.exp (-(r * s))) (Cox.coxDefaultTime h ξ ω) ∂μ :=\n  MathFin.CVA.protectionLeg_eq_integral_coxDefaultTime hh hpos hdiv hξmeas hξlaw R r hT\n\n"
+        "lean": "import MathFin.Models.Credit.DefaultDensity\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\n/-- The CDS protection leg of a deterministic hazard is the discounted expected loss over the\nconstructed Cox default time. -/\ntheorem protectionLeg_eq_expectation {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsFiniteMeasure μ] {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀ s, 0 < h s)\n    (hdiv : Tendsto (cumHazard h) atTop atTop) {ξ : Ω → ℝ} (hξmeas : Measurable ξ)\n    (hξlaw : μ.map ξ = expMeasure 1) (R r : ℝ) {T : ℝ} (hT : 0 ≤ T) :\n    Cox.protectionLeg R r h T =\n      (1 - R) * ∫ ω, (Iic T).indicator (fun s ↦ Real.exp (-(r * s))) (Cox.coxDefaultTime h ξ ω) ∂μ :=\n  MathFin.DefaultDensity.protectionLeg_eq_integral_coxDefaultTime hh hpos hdiv hξmeas hξlaw R r hT\n\n"
       },
       "metadata": {
         "chapter": 16,
@@ -572,7 +593,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.CVA.protectionLeg_eq_integral_coxDefaultTime (MathFin/Models/Credit/CVA.lean). SCOPE: the default time is constructed (Cox.coxDefaultTime), its CDF is derived (Cox.cox_cdf_timeVarying) and its measurability is proved (Cox.measurable_coxDefaultTime); the expectation is then integrated against the default density (DefaultDensity.integral_indicator_Iic_eq). Deterministic, continuous hazard and flat discount rate only; the premium leg as an expectation, stochastic intensities and the piecewise-constant bootstrapped curve are not covered."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.DefaultDensity.protectionLeg_eq_integral_coxDefaultTime (MathFin/Models/Credit/DefaultDensity.lean). SCOPE: the default time is constructed (Cox.coxDefaultTime), its CDF is derived (Cox.cox_cdf_timeVarying) and its measurability is proved (Cox.measurable_coxDefaultTime); the expectation is then integrated against the default density (DefaultDensity.integral_indicator_Iic_eq). Deterministic, continuous hazard and flat discount rate only; the premium leg as an expectation, stochastic intensities and the piecewise-constant bootstrapped curve are not covered."
       }
     },
     {
@@ -581,7 +602,7 @@
       "domain": "mathematical_finance",
       "description": "For a default time τ whose CDF on [0, ∞) is 1 − exp(−∫₀ᵃ h) (h continuous, h ≥ 0; hypothesized, not constructed), independent of the exposure by a product measure, and exposure Vₛ = m(s) + σ(s)√s Z with one standard normal driver Z (m, σ, D measurable and bounded, σ > 0): CVA = LGD · E[1{τ ≤ T} D(τ) V_τ⁺] = LGD · ∫₀ᵀ D(s) [m(s)Φ(dₛ) + σ(s)√s φ(dₛ)] h(s) e^{−∫₀ˢ h} ds with dₛ = m(s)/(σ(s)√s). Only the marginal laws of Vₛ enter; no exposure dynamics are modelled.",
       "code": {
-        "lean": "import MathFin.Models.Credit.CVA\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\n/-- CVA with a Gaussian exposure profile under independence of exposure and default. -/\ntheorem cva_gaussian_exposure {Ω₁ Ω₂ : Type*} {m₁ : MeasurableSpace Ω₁}\n    {m₂ : MeasurableSpace Ω₂} {ν : Measure Ω₁} {μ : Measure Ω₂} [IsProbabilityMeasure ν]\n    [IsProbabilityMeasure μ] {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)\n    {τ : Ω₂ → ℝ} (hτ : Measurable τ)\n    (hcdf : ∀ a, 0 ≤ a → μ {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a))\n    {D : ℝ → ℝ} (hD : Measurable D) {C : ℝ} (hDb : ∀ s, |D s| ≤ C) {m σ : ℝ → ℝ}\n    (hm : Measurable m) (hσ : Measurable σ) {M S : ℝ} (hmb : ∀ s, |m s| ≤ M)\n    (hσpos : ∀ s, 0 < σ s) (hσb : ∀ s, σ s ≤ S) {Z : Ω₁ → ℝ} (hZm : Measurable Z)\n    (hZ : HasLaw Z (gaussianReal 0 1) ν) (LGD : ℝ) {T : ℝ} (hT : 0 ≤ T) :\n    CVA.cva LGD D (fun s ω ↦ m s + σ s * √s * Z ω) τ T ν μ\n      = LGD * ∫ s in (0:ℝ)..T, D s * (m s * Phi (m s / (σ s * √s))\n          + σ s * √s * gaussianPDFReal 0 1 (m s / (σ s * √s))) * DefaultDensity.defaultDensity h s :=\n  MathFin.CVA.cva_gaussian hh hnn hτ hcdf hD hDb hm hσ hmb hσpos hσb hZm hZ LGD hT\n\n"
+        "lean": "import MathFin.Models.Credit.CVA\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\n/-- CVA with a Gaussian exposure profile under independence of exposure and default. -/\ntheorem cva_gaussian_exposure {Ω₁ Ω₂ : Type*} {m₁ : MeasurableSpace Ω₁}\n    {m₂ : MeasurableSpace Ω₂} {ν : Measure Ω₁} {μ : Measure Ω₂} [IsProbabilityMeasure ν]\n    [IsProbabilityMeasure μ] {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)\n    {τ : Ω₂ → ℝ} (hτ : Measurable τ)\n    (hcdf : ∀ a, 0 ≤ a → μ {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a))\n    {D : ℝ → ℝ} (hD : Measurable D) {C : ℝ} (hDb : ∀ s, |D s| ≤ C) {m σ : ℝ → ℝ}\n    (hm : Measurable m) (hσ : Measurable σ) {M S : ℝ} (hmb : ∀ s, |m s| ≤ M)\n    (hσpos : ∀ s, 0 < σ s) (hσb : ∀ s, σ s ≤ S) {Z : Ω₁ → ℝ} (hZm : Measurable Z)\n    (hZ : HasLaw Z (gaussianReal 0 1) ν) (LGD : ℝ) {T : ℝ} (hT : 0 ≤ T) :\n    CVA.cva LGD D (fun s ω ↦ m s + σ s * √s * Z ω) τ T.toNNReal ν μ\n      = LGD * ∫ s in (0:ℝ)..T, D s * (m s * Phi (m s / (σ s * √s))\n          + σ s * √s * gaussianPDFReal 0 1 (m s / (σ s * √s))) * DefaultDensity.defaultDensity h s :=\n  MathFin.CVA.cva_gaussian hh hnn hτ hcdf hD hDb hm hσ hmb hσpos hσb hZm hZ LGD hT\n\n"
       },
       "metadata": {
         "chapter": 16,
@@ -597,7 +618,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.CVA.cva_gaussian (MathFin/Models/Credit/CVA.lean). SCOPE: the no-wrong-way-risk reduction integral_exposure_eq (Fubini on the product measure and the default density) and the Gaussian expected exposure expectedExposure_gaussian (from the Bachelier call formula). The law of τ enters through a hypothesized CDF; for a constructed default time see mf-cds-protection-leg-expectation. Exposure is one Gaussian driver scaled by √s, so only the marginal laws Vₛ ∼ N(m(s), σ(s)²s) are modelled."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.CVA.cva_gaussian (MathFin/Models/Credit/CVA.lean). The left-hand side is the value of the default-loss claim. The proof uses the no-wrong-way-risk reduction integral_exposure_eq (Fubini on the product measure and the default density) and the Gaussian expected exposure expectedExposure_gaussian (from the Bachelier call formula). The law of τ enters through a hypothesized CDF; for a constructed default time see mf-cds-protection-leg-expectation. Exposure is one Gaussian driver scaled by √s, so only the marginal laws Vₛ ∼ N(m(s), σ(s)²s) are modelled."
       }
     },
     {
@@ -872,7 +893,7 @@
       "domain": "mathematical_finance",
       "description": "DVA is defined as CVA.cva at the bank's own default time τ_B and the exposure −V seen from the bank's side. With τ_B independent of the exposure (a product measure) and of CDF 1 − exp(−∫₀ᵃ h) on [0, ∞) (h continuous, h ≥ 0; hypothesized), D measurable, V jointly measurable, T ≥ 0 and the integrand integrable: DVA = LGD_B · ∫₀ᵀ D(s) · ENE(s) · h(s) e^{−∫₀ˢ h} ds, with ENE(s) = E[(−V_s)⁺] the expected negative exposure.",
       "code": {
-        "lean": "import MathFin.Models.Credit.DVA\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- DVA is the integral of the expected negative exposure against the bank's default density. -/\ntheorem dva_eq_integral_expected_negative_exposure {Ω₁ Ω₂ : Type*} {m₁ : MeasurableSpace Ω₁}\n    {m₂ : MeasurableSpace Ω₂} {ν : Measure Ω₁} {μ : Measure Ω₂} [IsProbabilityMeasure ν]\n    [IsProbabilityMeasure μ] {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)\n    {τBank : Ω₂ → ℝ} (hτ : Measurable τBank)\n    (hcdf : ∀ a, 0 ≤ a → μ {ω | τBank ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a))\n    {D : ℝ → ℝ} (hD : Measurable D) {V : ℝ → Ω₁ → ℝ} (hV : Measurable (Function.uncurry V))\n    (LGDBank : ℝ) {T : ℝ} (hT : 0 ≤ T)\n    (hint : Integrable (fun p : Ω₁ × Ω₂ ↦\n      (Set.Iic T).indicator D (τBank p.2) * max (-V (τBank p.2) p.1) 0) (ν.prod μ)) :\n    CVA.dva LGDBank D V τBank T ν μ\n      = LGDBank * ∫ s in (0:ℝ)..T,\n          D s * CVA.expectedNegativeExposure V ν s * DefaultDensity.defaultDensity h s :=\n  CVA.dva_eq_integral_expectedNegativeExposure hh hnn hτ hcdf hD hV LGDBank hT hint\n"
+        "lean": "import MathFin.Models.Credit.DVA\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- DVA is the integral of the expected negative exposure against the bank's default density. -/\ntheorem dva_eq_integral_expected_negative_exposure {Ω₁ Ω₂ : Type*} {m₁ : MeasurableSpace Ω₁}\n    {m₂ : MeasurableSpace Ω₂} {ν : Measure Ω₁} {μ : Measure Ω₂} [IsProbabilityMeasure ν]\n    [IsProbabilityMeasure μ] {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)\n    {τBank : Ω₂ → ℝ} (hτ : Measurable τBank)\n    (hcdf : ∀ a, 0 ≤ a → μ {ω | τBank ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a))\n    {D : ℝ → ℝ} (hD : Measurable D) {V : ℝ → Ω₁ → ℝ} (hV : Measurable (Function.uncurry V))\n    (LGDBank : ℝ) {T : ℝ} (hT : 0 ≤ T)\n    (hint : Integrable (fun p : Ω₁ × Ω₂ ↦\n      (Set.Iic T).indicator D (τBank p.2) * max (-V (τBank p.2) p.1) 0) (ν.prod μ)) :\n    CVA.dva LGDBank D V τBank T.toNNReal ν μ\n      = LGDBank * ∫ s in (0:ℝ)..T,\n          D s * CVA.expectedNegativeExposure V ν s * DefaultDensity.defaultDensity h s :=\n  CVA.dva_eq_integral_expectedNegativeExposure hh hnn hτ hcdf hD hV LGDBank hT hint\n"
       },
       "metadata": {
         "reference": "J. C. Hull, Options, Futures, and Other Derivatives (bilateral CVA/DVA)",
@@ -959,7 +980,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Merton.creditSpread_defaultableZCB in MathFin/Models/Credit/MertonSpread.lean: the market price of the bond is mertonDebtValue (price_defaultableZCB_eq_mertonDebtValue, from price_defaultableZCB_constGirsanovMeasure and the put-call algebra mertonDebtValue_eq_sub_bsV), the closed form is mertonCreditSpread_eq (the ratio D/(F e^{-rT}) is Phi(d2) + V0 e^{rT} Phi(-d1)/F), and nonnegativity is mertonCreditSpread_nonneg: D = F e^{-rT} - bsP (mertonDebtValue_eq_sub_bsP) with the Black-Scholes put nonnegative (bsP_nonneg_of_pos), and D > 0 since Phi(-d1) > 0. SCOPE: the spread is the continuously compounded yield of the debt in excess of r, defined from the market price; default at the maturity T only, one asset, constant rate and volatility; the closed form is for the market price under the Girsanov measure, whose uniqueness is not claimed."
+        "formalization_scope": "Full formal proof. Merton.creditSpread_defaultableZCB in MathFin/Models/Credit/MertonSpread.lean: the market price of the bond is mertonDebtValue (price_defaultableZCB_eq_mertonDebtValue, from price_defaultableZCB_constGirsanovMeasure and the put-call algebra mertonDebtValue_eq_sub_bsCallFormula), the closed form is mertonCreditSpread_eq (the ratio D/(F e^{-rT}) is Phi(d2) + V0 e^{rT} Phi(-d1)/F), and nonnegativity is mertonCreditSpread_nonneg: D = F e^{-rT} - bsPutFormula (mertonDebtValue_eq_sub_bsPutFormula) with the Black-Scholes put nonnegative (bsPutFormula_nonneg_of_pos), and D > 0 since Phi(-d1) > 0. SCOPE: the spread is the continuously compounded yield of the debt in excess of r, defined from the market price; default at the maturity T only, one asset, constant rate and volatility; the closed form is for the market price under the Girsanov measure, whose uniqueness is not claimed."
       }
     },
     {
@@ -1073,7 +1094,7 @@
       "description": "For a firm following the existing Black-Scholes market asset process with physical drift m and positive constant volatility sigma_V, the call value representing Merton equity satisfies dE = (r E + (m-r) V Phi(d1)) dt + sigma_E(t) E dW under the physical measure. Here sigma_E(t) is equityVolatility, equal to sigma_V V Phi(d1) divided by the strictly positive equity value. The snippet states the genuine predItoIntegral with that explicit coefficient and the actual Girsanov-measure market price as initial capital. Debt face, initial firm value, volatility and maturity are positive; Brownian sections are measurable and paths continuous. For each fixed cutoff T' < T <= H, the identity holds almost surely for all t <= T' simultaneously.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Credit.MertonEquityDynamics\n\nopen MeasureTheory ProbabilityTheory Set MathFin MathFin.Contracts MathFin.Contracts.BlackScholes\n  MathFin.Contracts.Merton MathFin.ItoIntegralL2 MathFin.ItoIntegralLocalised\nopen scoped NNReal\n\ntheorem merton_equity_dynamics {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω)\n    {V₀ F m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hV₀ : 0 < V₀) (hF : 0 < F)\n    (hσ : 0 < σ) (hT : 0 < (T : ℝ)) (T' : ℝ≥0) (hT' : T' < T) :\n    let Q := constGirsanovMeasure hW hWmeas ((m - r) / σ) H\n    let M := market μ hWmeas V₀ m r σ\n    let E := fun (s : ℝ≥0) ω ↦ bsV F r σ (M.asset () s ω) (T - s)\n    let σE := fun (s : ℝ≥0) ω ↦ equityVolatility F r σ (M.asset () s ω) (T - s)\n    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T',\n      E t ω = M.price Q (europeanCall F T) +\n        (∫ s in Ioc 0 t, (r * E s ω + (m - r) * M.asset () s ω *\n          Phi (bsd1 (M.asset () s ω) F r σ (T - s))) ∂timeMeasure) +\n        predItoIntegral (μ := μ) (σ := fun s ω ↦ σE s ω * E s ω) T' hWmeas\n          (equityGain_isStronglyPredictable hWmeas hWcont F r σ V₀ m T) t ω :=\n  Merton.equity_dynamics_physical hW hWmeas hWcont hTH hV₀ hF hσ hT T' hT'\n"
+        "lean": "import MathFin.Models.Credit.MertonEquityDynamics\n\nopen MeasureTheory ProbabilityTheory Set MathFin MathFin.Contracts MathFin.Contracts.BlackScholes\n  MathFin.Contracts.Merton MathFin.ItoIntegralL2 MathFin.ItoIntegralLocalised\nopen scoped NNReal\n\ntheorem merton_equity_dynamics {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω)\n    {V₀ F m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hV₀ : 0 < V₀) (hF : 0 < F)\n    (hσ : 0 < σ) (hT : 0 < (T : ℝ)) (T' : ℝ≥0) (hT' : T' < T) :\n    let Q := constGirsanovMeasure hW hWmeas ((m - r) / σ) H\n    let M := market μ hWmeas V₀ m r σ\n    let E := fun (s : ℝ≥0) ω ↦ bsCallFormula F r σ (M.asset () s ω) (T - s)\n    let σE := fun (s : ℝ≥0) ω ↦ equityVolatility F r σ (M.asset () s ω) (T - s)\n    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T',\n      E t ω = M.price Q (europeanCall F T) +\n        (∫ s in Ioc 0 t, (r * E s ω + (m - r) * M.asset () s ω *\n          Phi (bsd1 (M.asset () s ω) F r σ (T - s))) ∂timeMeasure) +\n        predItoIntegral (μ := μ) (σ := fun s ω ↦ σE s ω * E s ω) T' hWmeas\n          (equityGain_isStronglyPredictable hWmeas hWcont F r σ V₀ m T) t ω :=\n  Merton.equity_dynamics_physical hW hWmeas hWcont hTH hV₀ hF hσ hT T' hT'\n"
       },
       "metadata": {
         "reference": "R. C. Merton (1974), On the pricing of corporate debt; F. Black and M. Scholes (1973), The pricing of options and corporate liabilities; S. E. Shreve, Stochastic Calculus for Finance II, section 4.5.",
@@ -1174,6 +1195,37 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. The identifiability iff is stated for flat hazard curves at any positive tenor and any constant discount rate, a narrowing of Bagaria ch. 16 Theorem 16.5, which states the credit triangle for any deterministic rate curve; the recovery remark and Hull eq. 24.2 (the average hazard read off a quote) are the same product; the snippet also exports the piecewise-constant recursion: cumulative hazard at quoted maturity = running sum of segment hazards, for any hazard equal to lam_i on the open segment between t_i and t_(i+1) (piecewise constant between quoted maturities, so the shared nodes carry no constraint and distinct segments may have distinct rates; the module's hazardSurvival_twoSegments exhibits a genuine two-rate curve satisfying the hypotheses). The module (MathFin/Models/Credit/HazardBootstrap.lean) additionally proves the survival factorisation over segments (through survival_product_eq_exp_sum), the multiplicative segment recursion, and the forward segment default probability; the snippet also exports a distinct admissible mate (0 <= R2 < 1, R2 != R1) for any flat pair with 0 < lam1, R1 < 1, lam1 != lam2, and lam1*(1-R1) <= lam2. Not covered: the repricing bootstrap proper (solving each new segment from a quoted spread through the par-spread balance, which is transcendental in the new segment hazard even at a zero rate), and the payment-convention error of Calculation 16.6. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-recovery-conventions",
+      "name": "Recovery Conventions: the Market-Value Discount Split and the Treasury-Recovery Contract Value",
+      "description": "Given the effective short rate r + lambda*L of fractional recovery of market value, with r and lambda*L interval integrable, exp(-integral (r + lambda*L)) equals exp(-integral r) times the survival at lambda*L. For fractional recovery of treasury, a zero-coupon contract that pays R at maturity on default and one on survival has value D(T)*(R + (1-R)*S(T)) for a measurable default time with survival function S and a deterministic discount curve D.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Credit.Recovery\n\nopen MeasureTheory\nopen scoped NNReal\n\ntheorem rmv_split {r lam L : ℝ → ℝ} (T : ℝ) (hr : IntervalIntegrable r volume 0 T)\n    (hlamL : IntervalIntegrable (fun s ↦ lam s * L s) volume 0 T) :\n    MathFin.hazardSurvival (fun s ↦ r s + lam s * L s) T\n      = Real.exp (-(∫ s in (0:ℝ)..T, r s)) * MathFin.hazardSurvival (fun s ↦ lam s * L s) T :=\n  MathFin.hazardSurvival_lossHazard_split T hr hlamL\n\ntheorem rtv_value {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {τ : Ω → ℝ} {S : ℝ → ℝ} (hτ : Measurable τ)\n    (hS : ∀ u : ℝ≥0, Q.real {ω | τ ω ≤ u} = 1 - S u) (D : ℝ≥0 → ℝ) (T : ℝ≥0) (R : ℝ) :\n    (MathFin.Contracts.treasuryRecoveryBond T R).value Q (fun t _ ↦ D t)\n        (MathFin.Contracts.defaultIndicator τ)\n      = D T * (R + (1 - R) * S T) :=\n  MathFin.Contracts.value_treasuryRecoveryBond hτ hS D T R\n"
+      },
+      "metadata": {
+        "reference": "D. Duffie and K. J. Singleton, Modeling Term Structures of Defaultable Bonds, Review of Financial Studies 12(4) (1999) 687-720; R. A. Jarrow and S. M. Turnbull, Pricing derivatives on financial securities subject to credit risk, J. Finance 50(1) (1995) 53-85; convention definitions and attributions after A. M. Berd, A Guide to Modeling Credit Term Structures, arXiv:0912.4623, sec. 4.2",
+        "citations": [
+          {
+            "key": "DuffieSingleton1999"
+          },
+          {
+            "key": "JarrowTurnbull"
+          },
+          {
+            "key": "Berd2009",
+            "locator": "sec. 4.2"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The snippet exports hazardSurvival_lossHazard_split and value_treasuryRecoveryBond in MathFin/Models/Credit/Recovery.lean. The effective short rate r + lambda*L is a supplied input under the market-value convention. Companion theorems give the flat-rate split, the Cox instance, and the treasury recovery paid at default. For the timing equality, D is nonzero on [0,T], tau+ is the nonnegative part of the default time, and D(tau+)*R*D(T)/D(tau+) reduces to R*D(T) on default by T. A positive curve supports the discount-price interpretation. The convention definitions and attributions follow Berd (2009), sec. 4.2. Axioms-clean.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash",
+          "note": "the proof was authored for this library; the two conventions' definitions and attributions follow the open account in Berd (2009), sec. 4.2, which names each convention's source paper, the closed forms are consequences of those definitions proved in the module rather than transcribed, and the primary papers (Review of Financial Studies 12(4), J. Finance 50(1)) were not reachable in open access"
+        }
       }
     },
     {

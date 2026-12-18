@@ -58,6 +58,8 @@ which law of `X` and which `Q` they read in it.
   and `𝔼_Q[X] = s₀ e^{rτ}`, is a pricing measure up to `τ`.
 * `Market.integral_eq_of_isPricingMeasure_oneDate`: the converse for `τ > 0`: a pricing measure
   makes `X` integrable with mean `s₀ e^{rτ}`.
+* `Market.price_pay_oneDate`: the value of a payment determined by the terminal asset is its
+  discounted expectation.
 * `Market.price_pay_obs_oneDate`: the claim paying the asset at `τ` is worth `𝔼_Q[e^{−rτ} X]`.
 * `Market.price_europeanCall_oneDate`: the call struck at `K` is worth `𝔼_Q[e^{−rτ} (X − K)⁺]`;
   `Market.price_europeanPut_oneDate`: the put is worth `𝔼_Q[e^{−rτ} (K − X)⁺]`.
@@ -193,29 +195,35 @@ theorem isPricingMeasure_oneDate {Q : Measure Ω} [IsProbabilityMeasure Q] (hQP 
   · -- the deflated assets agree up to `τ`: the assets do, and the numéraires are the same
     exact congrArg (· / Real.exp (r * t)) (asset_revealed_eq_asset_oneDate P hX s₀ r τ ht ω).symm
 
+/-- A payment at `τ` determined by the terminal asset has its discounted expectation under
+the selected measure. -/
+theorem price_pay_oneDate (Q : Measure Ω) {a : Payoff Unit} {g : ℝ → ℝ}
+    (ha : ∀ s : Scenario Unit, a.eval s = g (s () τ)) :
+    (oneDate P hX s₀ r τ).price Q (.pay τ a) =
+      ∫ ω, Real.exp (-r * τ) * g (X ω) ∂Q := by
+  rw [price_pay_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩, integral_const_mul]
+  simp only [ha, scenarioAt, asset_oneDate_self]
+
 /-- **The claim paying the asset at `τ`** is worth the discounted expectation `𝔼_Q[e^{−rτ} X]`,
 under any measure `Q`: the market's price is the contract value (`price`), and the asset at `τ` is
 `X`. -/
 theorem price_pay_obs_oneDate (Q : Measure Ω) :
-    (oneDate P hX s₀ r τ).price Q (.pay τ (.obs () τ)) = ∫ ω, Real.exp (-r * τ) * X ω ∂Q := by
-  rw [price_pay_obs_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩, integral_const_mul]
-  simp only [asset_oneDate_self]
+    (oneDate P hX s₀ r τ).price Q (.pay τ (.obs () τ)) = ∫ ω, Real.exp (-r * τ) * X ω ∂Q :=
+  price_pay_oneDate Q (g := id) fun _ ↦ rfl
 
 /-- **The European call in the one-date market** is worth `𝔼_Q[e^{−rτ} (X − K)⁺]` under any
 measure `Q`. -/
 theorem price_europeanCall_oneDate (Q : Measure Ω) (K : ℝ) :
     (oneDate P hX s₀ r τ).price Q (europeanCall K τ)
-      = ∫ ω, Real.exp (-r * τ) * max (X ω - K) 0 ∂Q := by
-  rw [price_europeanCall_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩, integral_const_mul]
-  simp only [asset_oneDate_self]
+      = ∫ ω, Real.exp (-r * τ) * max (X ω - K) 0 ∂Q :=
+  price_pay_oneDate Q (a := europeanCallPayoff K τ) (g := fun x ↦ max (x - K) 0) fun _ ↦ rfl
 
 /-- **The European put in the one-date market** is worth `𝔼_Q[e^{−rτ} (K − X)⁺]` under any
 measure `Q`. -/
 theorem price_europeanPut_oneDate (Q : Measure Ω) (K : ℝ) :
     (oneDate P hX s₀ r τ).price Q (europeanPut K τ)
-      = ∫ ω, Real.exp (-r * τ) * max (K - X ω) 0 ∂Q := by
-  rw [price_europeanPut_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩, integral_const_mul]
-  simp only [asset_oneDate_self]
+      = ∫ ω, Real.exp (-r * τ) * max (K - X ω) 0 ∂Q :=
+  price_pay_oneDate Q (a := europeanPutPayoff K τ) (g := fun x ↦ max (K - x) 0) fun _ ↦ rfl
 
 /-- **A pricing measure of the one-date market has the quoted mean.** For a date `τ > 0`, a
 pricing measure `Q` of the one-date market makes `X` integrable with mean `s₀ e^{rτ}`: the deflated

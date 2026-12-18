@@ -20,7 +20,7 @@ on `ℝ × ℕ × (ℕ → ℝ)` with the product of `N(0, 1)`, `Poisson(Λ)` an
 (`jumpDiffusionMeasure`), the coordinates satisfy them (`jumpDiffusionHyp_canonical`). So the
 `JumpDiffusionHyp` theorems are not vacuous; their remaining hypotheses on the model are
 conditions on `Λ` and `ν`, such as `∫ eˣ dν < ∞` (`integrable_exp_canonical_jump`). With Gaussian
-jumps the same model is Merton's (`JumpDiffusionHyp.call_eq_mertonCallPrice`).
+jumps the same model is Merton's (`JumpDiffusionHyp.call_eq_mertonCallFormula`).
 
 It also shows that the call depends on the model only through `Λ` and the law of the jumps. On
 any probability space satisfying `JumpDiffusionHyp`, the jump sizes are i.i.d., so their sequence
@@ -168,12 +168,13 @@ theorem call_eq_integral_infinitePi (h : JumpDiffusionHyp Q Λ Z N J)
     (hσ : 0 < σ) (hT : 0 < T) (κ : ℝ) :
     ∫ ω, rexp (-r * T)
         * max (jumpDiffusionTerminal S_0 r σ T κ (Z ω) (N ω) (fun i ↦ J i ω) - K) 0 ∂Q
-      = ∫ n, ∫ x, bsV K r σ (S_0 * rexp (-κ + ∑ i ∈ Finset.range n, x i)) T
+      = ∫ n, ∫ x, bsCallFormula K r σ (S_0 * rexp (-κ + ∑ i ∈ Finset.range n, x i)) T
           ∂(Measure.infinitePi fun _ : ℕ ↦ Q.map (J 0)) ∂(poissonMeasure Λ) := by
   rw [h.call_poisson_mixture hJ hS_0 hK hσ hT κ, ← h.map_jumps]
   refine integral_congr_ae (ae_of_all _ fun n ↦ ?_)
-  have hg : Measurable fun x : ℕ → ℝ ↦ bsV K r σ (S_0 * rexp (-κ + ∑ i ∈ Finset.range n, x i)) T :=
-    (measurable_bsV_spot K r σ T).comp (by fun_prop)
+  have hg : Measurable fun x : ℕ → ℝ ↦ bsCallFormula K r σ (S_0 * rexp (-κ + ∑ i ∈ Finset.range n, x
+    i)) T :=
+    (measurable_bsCallFormula_spot K r σ T).comp (by fun_prop)
   exact (integral_map h.aemeasurable_jumps
     hg.aestronglyMeasurable).symm
 

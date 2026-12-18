@@ -8,7 +8,7 @@
       "description": "ZCB pays par at maturity: B(T, T) = exp(0) = 1.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcbFormula_maturity_thm (r T : ℝ) : MathFin.zcbFormula r T T = 1 :=\n  MathFin.zcbFormula_at_maturity r T\n"
+        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcbPrice_maturity_thm (r T : ℝ) : MathFin.zcbPrice r T T = 1 :=\n  MathFin.zcbPrice_at_maturity r T\n"
       },
       "metadata": {
         "chapter": 10,
@@ -30,7 +30,7 @@
       "description": "Under a constant short rate r, the yield-to-maturity of a continuously-compounded ZCB equals r: -log(B(t,T))/(T-t) = r.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcbFormula_yield_thm {r t T : ℝ} (htT : t < T) :\n    -Real.log (MathFin.zcbFormula r t T) / (T - t) = r :=\n  MathFin.zcbFormula_yield_eq_rate htT\n"
+        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcbPrice_yield_thm {r t T : ℝ} (htT : t < T) :\n    -Real.log (MathFin.zcbPrice r t T) / (T - t) = r :=\n  MathFin.zcbPrice_yield_eq_rate htT\n"
       },
       "metadata": {
         "chapter": 10,
@@ -52,7 +52,7 @@
       "description": "ZCB Macaulay duration equals remaining time: -∂_r B(t,T) / B(t,T) = T - t.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcbFormula_duration_thm (t T r : ℝ) :\n    -deriv (fun r' => MathFin.zcbFormula r' t T) r / MathFin.zcbFormula r t T = T - t :=\n  MathFin.zcbFormula_duration_eq_time_to_maturity t T r\n"
+        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcbPrice_duration_thm (t T r : ℝ) :\n    -deriv (fun r' => MathFin.zcbPrice r' t T) r / MathFin.zcbPrice r t T = T - t :=\n  MathFin.zcbPrice_duration_eq_time_to_maturity t T r\n"
       },
       "metadata": {
         "chapter": 10,
@@ -65,7 +65,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: the rate derivative ∂_r B = −(T − t)·B of the price itself (hasDerivAt_zcbFormula_r) substituted into −∂_r B / B. Lives in MathFin/Models/Rates/ZCB.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof: the rate derivative ∂_r B = −(T − t)·B of the price itself (hasDerivAt_zcbPrice_r) substituted into −∂_r B / B. Lives in MathFin/Models/Rates/ZCB.lean. Axioms-clean."
       }
     },
     {
@@ -74,7 +74,7 @@
       "description": "ZCB convexity equals squared remaining time: ∂²_r B(t,T) / B(t,T) = (T - t)².",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcbFormula_convexity_thm (t T r : ℝ) :\n    deriv (deriv fun r' => MathFin.zcbFormula r' t T) r / MathFin.zcbFormula r t T = (T - t)^2 :=\n  MathFin.zcbFormula_convexity_eq_time_to_maturity_sq t T r\n"
+        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcbPrice_convexity_thm (t T r : ℝ) :\n    deriv (deriv fun r' => MathFin.zcbPrice r' t T) r / MathFin.zcbPrice r t T = (T - t)^2 :=\n  MathFin.zcbPrice_convexity_eq_time_to_maturity_sq t T r\n"
       },
       "metadata": {
         "chapter": 10,
@@ -87,7 +87,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: the second rate-derivative of the price itself, ∂²_r B = (T − t)²·B (hasDerivAt_deriv_zcbFormula_r, via hasDerivAt_deriv_of_eventually in Probability/Analysis/DerivOfDeriv.lean), divided by B. Lives in MathFin/Models/Rates/ZCB.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof: the second rate-derivative of the price itself, ∂²_r B = (T − t)²·B (hasDerivAt_deriv_zcbPrice_r, via hasDerivAt_deriv_of_eventually in Probability/Analysis/DerivOfDeriv.lean), divided by B. Lives in MathFin/Models/Rates/ZCB.lean. Axioms-clean."
       }
     },
     {
@@ -214,7 +214,7 @@
       "description": "Under a constant short rate r, the instantaneous forward rate f(t, T) = -∂_T log B(t, T) equals r at every horizon. ZCB compatibility.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.CouponBonds\n\nopen MathFin\n\ntheorem forward_spot_flat_thm (r t T : ℝ) :\n    HasDerivAt (fun T' => -Real.log (MathFin.zcbFormula r t T')) r T :=\n  MathFin.hasDerivAt_neg_log_zcbFormula_T r t T\n"
+        "lean": "import MathFin.Models.Rates.CouponBonds\n\nopen MathFin\n\ntheorem forward_spot_flat_thm (r t T : ℝ) :\n    HasDerivAt (fun T' => -Real.log (MathFin.zcbPrice r t T')) r T :=\n  MathFin.hasDerivAt_neg_log_zcbPrice_T r t T\n"
       },
       "metadata": {
         "chapter": 14,
@@ -604,9 +604,9 @@
       "id": "mf-vasicek-bond-price",
       "name": "Vasicek Zero-Coupon Bond Price (Affine Term Structure)",
       "domain": "mathematical_finance",
-      "description": "The Vasicek zero-coupon bond price P(0,T) = E[exp(-∫₀ᵀ r_s ds)], the expectation taken under the probability measure that carries the Brownian driver (read as the pricing measure; no change of measure is built in this entry. When μ is instead the real-world measure with a constant market price of risk λ, mf-vasicek-girsanov-bond-price shows that the bond price under the constructed Girsanov measure Q_λ is this same formula at the level θ − λσ/κ). The short rate is carried in its Wiener-integral representation; that it solves the Vasicek SDE, and the swap of time integrals behind the integrated rate, are cited, not proved. In that representation the integrated short rate ∫₀ᵀ r_s ds = M(T) + σ∫₀ᵀ g dB is again Gaussian (integrated OU kernel g(u) = (1-e^{-κ(T-u)})/κ), so the bond price is a Gaussian Laplace transform and collapses to the classical AFFINE TERM STRUCTURE P(0,T) = A(T)·exp(-B(T)·r₀) with B(T) = (1-e^{-κT})/κ. The exponential-affine dependence on the initial short rate r₀ is the defining property of an affine term-structure model.",
+      "description": "The value of one unit paid at maturity under the Vasicek stochastic deflator is the affine bond price A(T) exp(−B(T) r₀). The integrated short rate is given by its Wiener representation under the measure carrying the Brownian driver.",
       "code": {
-        "lean": "import MathFin.Models.Rates.VasicekBondPrice\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.WienerIntegralL2\n\n/-- **Vasicek zero-coupon bond price — the affine term structure.**\nThe expectation `P(0,T) = 𝔼[exp(−∫₀ᵀ r_s ds)]` under the measure carrying `B` (read as the pricing measure) of one unit paid\nat `T` under the Vasicek short-rate model separates the initial rate into the\nexponential-affine form `P(0,T) = A(T)·exp(−B(T)·r₀)`, `B(T) = (1−e^{−κT})/κ`.\nRe-exports `MathFin.vasicekBondPrice_affine`. -/\ntheorem vasicek_bond_price_affine\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :\n    ∫ ω, Real.exp (-(vasicekIntegratedRate hB r₀ θ σ hκ T ω)) ∂μ\n      = vasicekBondA θ σ κ (T : ℝ) * Real.exp (-(vasicekBondB κ (T : ℝ) * r₀)) :=\n  MathFin.vasicekBondPrice_affine hB r₀ θ σ hκ T\n"
+        "lean": "import MathFin.Models.Rates.VasicekBondPrice\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\ntheorem vasicek_bond_price_affine\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :\n    (zeroCouponBond T : Contract Unit).value μ\n        (fun t ω ↦ Real.exp (-(vasicekIntegratedRate hB r₀ θ σ hκ t ω))) (fun _ _ _ ↦ 0)\n      = vasicekBondA θ σ κ T * Real.exp (-(vasicekBondB κ T * r₀)) :=\n  value_zeroCouponBond_vasicek hB r₀ θ σ hκ T\n"
       },
       "metadata": {
         "chapter": 12,
@@ -618,7 +618,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFin.Models.Rates.VasicekBondPrice (vasicekBondPrice_affine). The Vasicek zero-coupon bond price P(0,T) = E[exp(-int_0^T r_s ds)] as the Gaussian Laplace transform of the integrated short rate, collapsing to the affine term structure P = A(T)*exp(-B(T)*r0), B(T) = (1-e^{-kappa T})/kappa. The integrated rate int_0^T r_s ds = M(T) + sigma*int_0^T g dB is carried in its Wiener representation (integrated OU kernel g(u) = (1-e^{-kappa(T-u)})/kappa; the deterministic time-order swap is the modelling bridge, cited not proven -- parity with the OU-solution model of mf-vasicek-sde-terminal-gaussian). Its Gaussian law N(M, sigma^2 V) follows from wienerIntegralLp_hasLaw_gaussian + the FTC variance integral int_0^T g^2 = V(T) (vasicekIntegratedKernel_integral_sq, antiderivative u/kappa^2 - 2e^{-kappa(T-u)}/kappa^3 + e^{-2kappa(T-u)}/(2kappa^3)); the bond price exp(-M + sigma^2 V/2) is the Wiener bond-price lemma integral_exp_neg_add_mul_wienerIntegralLp (MathFin/Probability/Brownian/Wiener/WienerIntegralExpMoment.lean) at m = M(T), c = sigma, f = g. Second consumer of the deterministic-integrand Wiener tower in FixedIncome. Axioms-clean: [propext, Classical.choice, Quot.sound]."
+        "formalization_scope": "The finite cashflow value is the Gaussian Laplace transform of the integrated short rate, given in its Wiener representation. The variance is the squared L² norm of the integrated OU kernel. The bond cash flow is discounted under the supplied probability measure. A separate entry builds a Girsanov pricing measure from a physical measure."
       }
     },
     {
@@ -811,10 +811,10 @@
     {
       "id": "mf-fixedincome-swap",
       "name": "Vanilla Interest-Rate Swap: Zero Value iff Par Swap Rate",
-      "description": "Vanilla interest-rate swap: annuity, payer-swap value, par swap rate, and the par identity over the zcbFormula curve.",
+      "description": "Vanilla interest-rate swap: annuity, payer-swap value, par swap rate, and the par identity over the zcbPrice curve.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.InterestRateSwap\n\nopen MathFin\n\n/-- Vanilla interest-rate swap par identity on the zcbFormula curve: with a positive daycount and a nonempty payment schedule, the payer swap is worth zero iff the fixed rate is the par swap rate. -/\ntheorem mf_fixedincome_swap {ι : Type*} (r δ K T0 Tn : ℝ) (T : ι → ℝ) (s : Finset ι)\n    (hδ : 0 < δ) (hs : s.Nonempty) :\n    payerSwapValue (zcbFormula r 0 T0) (zcbFormula r 0 Tn) K (annuity δ (fun i ↦ zcbFormula r 0 (T i)) s) = 0 ↔\n      K = parSwapRate (zcbFormula r 0 T0) (zcbFormula r 0 Tn) (annuity δ (fun i ↦ zcbFormula r 0 (T i)) s) :=\n  MathFin.payerSwapValue_zcbFormula_eq_zero_iff r δ K T0 Tn T s hδ hs\n"
+        "lean": "import MathFin.Models.Rates.InterestRateSwap\n\nopen MathFin\n\n/-- Vanilla interest-rate swap par identity on the zcbPrice curve: with a positive daycount and a nonempty payment schedule, the payer swap is worth zero iff the fixed rate is the par swap rate. -/\ntheorem mf_fixedincome_swap {ι : Type*} (r δ K T0 Tn : ℝ) (T : ι → ℝ) (s : Finset ι)\n    (hδ : 0 < δ) (hs : s.Nonempty) :\n    payerSwapValue (zcbPrice r 0 T0) (zcbPrice r 0 Tn) K (annuity δ (fun i ↦ zcbPrice r 0 (T i)) s) = 0 ↔\n      K = parSwapRate (zcbPrice r 0 T0) (zcbPrice r 0 Tn) (annuity δ (fun i ↦ zcbPrice r 0 (T i)) s) :=\n  MathFin.payerSwapValue_zcbPrice_eq_zero_iff r δ K T0 Tn T s hδ hs\n"
       },
       "metadata": {
         "chapter": 0,
@@ -822,7 +822,7 @@
         "citations": [],
         "difficulty": "small",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Models/Rates/InterestRateSwap.lean (magistral-drafted statement, leanstral proof, human-refined at review). The par identity payerSwapValue = 0 ↔ K = parSwapRate is proved abstractly for any nonzero annuity (payerSwapValue_eq_zero_iff) and instantiated on the zcbFormula curve with positivity discharged by zcbFormula_pos + annuity_pos rather than assumed. Re-export from MathFin. Axioms-clean. Introduces definitions: annuity, payerSwapValue, parSwapRate (new-defs review class).",
+        "formalization_scope": "Full formal proof in MathFin/Models/Rates/InterestRateSwap.lean (magistral-drafted statement, leanstral proof, human-refined at review). The par identity payerSwapValue = 0 ↔ K = parSwapRate is proved abstractly for any nonzero annuity (payerSwapValue_eq_zero_iff) and instantiated on the zcbPrice curve with positivity discharged by zcbPrice_pos + annuity_pos rather than assumed. Re-export from MathFin. Axioms-clean. Introduces definitions: annuity, payerSwapValue, parSwapRate (new-defs review class).",
         "provenance": {
           "statement_source": "magistral-autoform",
           "statement_model": "magistral-medium",
@@ -834,7 +834,7 @@
             "payerSwapValue",
             "parSwapRate"
           ],
-          "refined": "statement generalized at review: abstract A ≠ 0 core + zcbFormula corollary; lint-clean names + docstrings; unused hypotheses and imports removed"
+          "refined": "statement generalized at review: abstract A ≠ 0 core + zcbPrice corollary; lint-clean names + docstrings; unused hypotheses and imports removed"
         }
       }
     },
@@ -844,7 +844,7 @@
       "description": "The simple forward rate implied by two zero-coupon bonds gives the FRA discount-factor value, and the FRA is worth zero exactly at that rate.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.FRA\n\nopen MathFin\n\n/-- The ZCB-implied simple forward rate expands the FRA value to the discount-factor difference, and it is the unique fixed rate giving zero value. -/\ntheorem mf_fixedincome_fra (r δ K T1 T2 : ℝ) (hδ : δ ≠ 0) :\n    fraValue δ (zcbFormula r 0 T2) (fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ) K =\n        zcbFormula r 0 T1 - zcbFormula r 0 T2 - δ * zcbFormula r 0 T2 * K\n      ∧ (fraValue δ (zcbFormula r 0 T2) (fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ) K = 0 ↔\n        K = fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ) :=\n  ⟨MathFin.fraValue_zcbFormula_eq_discount_difference r δ K T1 T2 hδ,\n   MathFin.fraValue_zcbFormula_eq_zero_iff r δ K T1 T2 hδ⟩\n"
+        "lean": "import MathFin.Models.Rates.FRA\n\nopen MathFin\n\n/-- The ZCB-implied simple forward rate expands the FRA value to the discount-factor difference, and it is the unique fixed rate giving zero value. -/\ntheorem mf_fixedincome_fra (r δ K T1 T2 : ℝ) (hδ : δ ≠ 0) :\n    fraValue δ (zcbPrice r 0 T2) (fraForwardRate (zcbPrice r 0 T1) (zcbPrice r 0 T2) δ) K =\n        zcbPrice r 0 T1 - zcbPrice r 0 T2 - δ * zcbPrice r 0 T2 * K\n      ∧ (fraValue δ (zcbPrice r 0 T2) (fraForwardRate (zcbPrice r 0 T1) (zcbPrice r 0 T2) δ) K = 0 ↔\n        K = fraForwardRate (zcbPrice r 0 T1) (zcbPrice r 0 T2) δ) :=\n  ⟨MathFin.fraValue_zcbPrice_eq_discount_difference r δ K T1 T2 hδ,\n   MathFin.fraValue_zcbPrice_eq_zero_iff r δ K T1 T2 hδ⟩\n"
       },
       "metadata": {
         "chapter": 0,
@@ -852,14 +852,14 @@
         "citations": [],
         "difficulty": "small",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Models/Rates/FRA.lean. The generic FRA algebra is instantiated on the existing deterministic zcbFormula curve. The discount-factor denominator is proved nonzero from zcbFormula_pos; only the nonzero accrual period is assumed. The benchmark re-exports both the expanded value identity and the fair-rate zero-value equivalence. Axioms-clean.",
+        "formalization_scope": "Full formal proof in MathFin/Models/Rates/FRA.lean. The generic FRA algebra is instantiated on the existing deterministic zcbPrice curve. The discount-factor denominator is proved nonzero from zcbPrice_pos; only the nonzero accrual period is assumed. The benchmark re-exports both the expanded value identity and the fair-rate zero-value equivalence. Axioms-clean.",
         "provenance": {
           "issue": 67,
           "new_defs": [
             "fraForwardRate",
             "fraValue"
           ],
-          "refined": "structural zcbFormula consumer; no let-bound conclusion and no rfl-backed full entry"
+          "refined": "structural zcbPrice consumer; no let-bound conclusion and no rfl-backed full entry"
         }
       }
     },
@@ -1069,9 +1069,9 @@
       "id": "mf-vasicek-bond-price-pde",
       "name": "Vasicek Bond Price Solves the Vasicek Term-Structure PDE",
       "domain": "mathematical_finance",
-      "description": "For the Vasicek short rate with κ > 0, the bond price E[exp(−∫₀ᵀ r_s ds)] (short rate started at r₀, integrated rate in its Wiener representation, expectation under the measure carrying the Brownian motion) equals the affine form A(T)·exp(−B(T)·r₀), and that affine form satisfies the Vasicek pricing PDE −∂_τu + κ(θ − r)∂_ru + ½σ²∂²_ru − r·u = 0 at (τ, r) = (T, r₀). The PDE is checked on the closed form; it is not derived from the process by Itô's formula.",
+      "description": "For the Vasicek deflator with positive mean reversion, the value of one unit paid at T equals the affine form A(T) exp(−B(T) r₀), and the affine expression satisfies the Vasicek term-structure PDE at (T,r₀).",
       "code": {
-        "lean": "import MathFin.Models.Rates.AffineTermStructurePDE\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin\n\n/-- **The Vasicek bond price solves the Vasicek pricing PDE.** For `κ > 0`, the bond price is\nthe affine form `A(T)·exp(−B(T)·r₀)`, and that form satisfies\n`−∂_τu + κ(θ − r)∂_ru + ½σ²∂²_ru − r·u = 0` at `(T, r₀)`. Re-exports\n`MathFin.vasicekBondPrice_affine` and `MathFin.vasicekBondFormula_solves_pde`. -/\ntheorem vasicek_bond_price_solves_pde\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ)\n    (T : ℝ≥0) :\n    ∫ ω, Real.exp (-(vasicekIntegratedRate hB r₀ θ σ hκ T ω)) ∂μ\n        = vasicekBondA θ σ κ T * Real.exp (-(vasicekBondB κ T * r₀)) ∧\n      -deriv (fun t ↦ vasicekBondA θ σ κ t * Real.exp (-(vasicekBondB κ t * r₀))) T\n        + κ * (θ - r₀)\n          * deriv (fun x ↦ vasicekBondA θ σ κ T * Real.exp (-(vasicekBondB κ T * x))) r₀\n        + σ ^ 2 / 2\n          * deriv (deriv fun x ↦ vasicekBondA θ σ κ T * Real.exp (-(vasicekBondB κ T * x))) r₀\n        - r₀ * (vasicekBondA θ σ κ T * Real.exp (-(vasicekBondB κ T * r₀))) = 0 :=\n  ⟨vasicekBondPrice_affine hB r₀ θ σ hκ T, vasicekBondFormula_solves_pde θ σ hκ.ne' T r₀⟩\n"
+        "lean": "import MathFin.Models.Rates.AffineTermStructurePDE\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- **The Vasicek bond price solves the Vasicek pricing PDE.** For `κ > 0`, the bond price is\nthe affine form `A(T)·exp(−B(T)·r₀)`, and that form satisfies\n`−∂_τu + κ(θ − r)∂_ru + ½σ²∂²_ru − r·u = 0` at `(T, r₀)`. Re-exports\n`MathFin.vasicekBondPrice_affine` and `MathFin.vasicekBondFormula_solves_pde`. -/\ntheorem vasicek_bond_price_solves_pde\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ)\n    (T : ℝ≥0) :\n    (zeroCouponBond T : Contract Unit).value μ\n        (fun t ω ↦ Real.exp (-(vasicekIntegratedRate hB r₀ θ σ hκ t ω))) (fun _ _ _ ↦ 0)\n        = vasicekBondA θ σ κ T * Real.exp (-(vasicekBondB κ T * r₀)) ∧\n      -deriv (fun t ↦ vasicekBondA θ σ κ t * Real.exp (-(vasicekBondB κ t * r₀))) T\n        + κ * (θ - r₀)\n          * deriv (fun x ↦ vasicekBondA θ σ κ T * Real.exp (-(vasicekBondB κ T * x))) r₀\n        + σ ^ 2 / 2\n          * deriv (deriv fun x ↦ vasicekBondA θ σ κ T * Real.exp (-(vasicekBondB κ T * x))) r₀\n        - r₀ * (vasicekBondA θ σ κ T * Real.exp (-(vasicekBondB κ T * r₀))) = 0 :=\n  ⟨value_zeroCouponBond_vasicek hB r₀ θ σ hκ T, vasicekBondFormula_solves_pde θ σ hκ.ne' T r₀⟩\n"
       },
       "metadata": {
         "reference": "O. Vasicek, An Equilibrium Characterization of the Term Structure, Journal of Financial Economics 5 (1977), 177–188; D. Duffie and R. Kan, A Yield-Factor Model of Interest Rates, Mathematical Finance 6(4) (1996), 379–406",
@@ -1085,7 +1085,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.vasicekBondPrice_affine (MathFin/Models/Rates/VasicekBondPrice.lean) and MathFin.vasicekBondFormula_solves_pde (MathFin/Models/Rates/AffineTermStructurePDE.lean), the latter being MathFin.affineBondPrice_solves_pde at (α, β) = (σ², 0) with hasDerivAt_vasicekBondB (B' = 1 − κB), hasDerivAt_vasicekBondV (V' = B²) and hasDerivAt_log_vasicekBondA. SCOPE: the expectation is under the probability measure carrying the Brownian motion, with the integrated rate in its Wiener representation (as in mf-vasicek-bond-price); the PDE is verified for the closed form, which the first conjunct identifies with the expectation at (T, r₀). The PDE is not derived from the process by Itô's formula."
+        "formalization_scope": "The first conjunct values the unit cashflow with the integrated rate in its Wiener representation. The second verifies the PDE for the affine form at the given maturity and rate, including zero maturity of the analytic expression."
       }
     },
     {
@@ -1558,7 +1558,7 @@
       "domain": "mathematical_finance",
       "description": "In a finite-state market with state prices q at the forward-expiry date, where the zero-coupon bond to that date costs Df_fe = Σ q ≠ 0 and a coupon bond worth B in each state at expiry is priced as its pre-expiry coupons plus its expiry value, P₀ = Σ Df(t)·CF(t) + Σ q·B: the forward contract paying B − X at expiry has zero value iff X = (P₀ − Σ Df(t)·CF(t))/Df_fe.",
       "code": {
-        "lean": "import MathFin.Models.Rates.BondForward\n\nopen MathFin\n\n/-- **Bond forward price from no-arbitrage.** -/\ntheorem bond_forward_from_no_arbitrage {Ω ι : Type*} (states : Finset Ω) (q B : Ω → ℝ)\n    (s : Finset ι) (Df CF : ι → ℝ) (P0 Df_fe X : ℝ) (hDf : Df_fe ≠ 0)\n    (h_zcbFormula : ∑ ω ∈ states, q ω = Df_fe)\n    (h_bond : P0 = ∑ t ∈ s, Df t * CF t + ∑ ω ∈ states, q ω * B ω) :\n    ∑ ω ∈ states, q ω * (B ω - X) = 0 ↔ X = bondForwardPrice s Df CF P0 Df_fe :=\n  bondForwardPrice_from_no_arbitrage states q B s Df CF P0 Df_fe X hDf h_zcbFormula h_bond\n"
+        "lean": "import MathFin.Models.Rates.BondForward\n\nopen MathFin\n\n/-- **Bond forward price from no-arbitrage.** -/\ntheorem bond_forward_from_no_arbitrage {Ω ι : Type*} (states : Finset Ω) (q B : Ω → ℝ)\n    (s : Finset ι) (Df CF : ι → ℝ) (P0 Df_fe X : ℝ) (hDf : Df_fe ≠ 0)\n    (h_zcbPrice : ∑ ω ∈ states, q ω = Df_fe)\n    (h_bond : P0 = ∑ t ∈ s, Df t * CF t + ∑ ω ∈ states, q ω * B ω) :\n    ∑ ω ∈ states, q ω * (B ω - X) = 0 ↔ X = bondForwardPrice s Df CF P0 Df_fe :=\n  bondForwardPrice_from_no_arbitrage states q B s Df CF P0 Df_fe X hDf h_zcbPrice h_bond\n"
       },
       "metadata": {
         "chapter": 14,
@@ -1705,10 +1705,10 @@
     {
       "id": "mf-hjm-flat-curve-fixed-flows",
       "name": "Fixed Cash Flows on a Flat Deterministic HJM Forward Curve",
-      "description": "For an HJM model bundle M whose forward curve is flat and deterministic, f(s, u) = r for all s <= u and all outcomes, the stochastic discount factor D(t) = exp(-int_0^t f(s, s) ds) is the deterministic zcbFormula r 0 t = e^{-rt}, and a schedule paying c_i at t_i (fixedFlows t c n), valued with D by Contract.value, is worth sum_i zcbFormula r 0 t_i * c_i = sum_i e^{-r t_i} c_i. Unconditional, but only for the flat deterministic curve, where the HJM drift condition is not involved: the volatility is not constrained and no drift condition is stated or proved. The general case is mf-hjm-fixed-flows, conditional on the bond-pricing hypothesis.",
+      "description": "For an HJM model bundle M whose forward curve is flat and deterministic, f(s, u) = r for all s <= u and all outcomes, the stochastic discount factor D(t) = exp(-int_0^t f(s, s) ds) is the deterministic zcbPrice r 0 t = e^{-rt}, and a schedule paying c_i at t_i (fixedFlows t c n), valued with D by Contract.value, is worth sum_i zcbPrice r 0 t_i * c_i = sum_i e^{-r t_i} c_i. Unconditional, but only for the flat deterministic curve, where the HJM drift condition is not involved: the volatility is not constrained and no drift condition is stated or proved. The general case is mf-hjm-fixed-flows, conditional on the bond-pricing hypothesis.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.HJMBond\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts MathFin.HJM\n\n/-- On a flat deterministic forward curve, fixed cash flows are worth `∑ zcbFormula r 0 tᵢ · cᵢ`. -/\ntheorem value_fixedFlows_hjm_flat' {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}\n    {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0} (M : HJMModel μ hB hBmeas H) {r : ℝ}\n    (hflat : ∀ s u ω, s ≤ u → M.fwd s u ω = r) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0)\n    (c : ℕ → ℝ) (n : ℕ) :\n    (fixedFlows t c n : Contract ι).value μ M.discount X\n      = ∑ i ∈ Finset.range n, zcbFormula r 0 (t i) * c i :=\n  MathFin.Contracts.value_fixedFlows_hjm_flat M hflat X t c n\n"
+        "lean": "import MathFin.Models.Rates.HJMBond\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts MathFin.HJM\n\n/-- On a flat deterministic forward curve, fixed cash flows are worth `∑ zcbPrice r 0 tᵢ · cᵢ`. -/\ntheorem value_fixedFlows_hjm_flat' {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}\n    {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0} (M : HJMModel μ hB hBmeas H) {r : ℝ}\n    (hflat : ∀ s u ω, s ≤ u → M.fwd s u ω = r) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0)\n    (c : ℕ → ℝ) (n : ℕ) :\n    (fixedFlows t c n : Contract ι).value μ M.discount X\n      = ∑ i ∈ Finset.range n, zcbPrice r 0 (t i) * c i :=\n  MathFin.Contracts.value_fixedFlows_hjm_flat M hflat X t c n\n"
       },
       "metadata": {
         "chapter": 12,
@@ -1728,7 +1728,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. value_fixedFlows_hjm_flat in MathFin/Models/Rates/HJMBond.lean: from hflat the integrated short rate is r t (setIntegral_congr_fun and the volume of (0, t]), so the HJM discount factor is zcbFormula r 0 t pointwise, and value_fixedFlows_of_zeroCurve_eq closes it. SCOPE: the curve is flat and deterministic as a hypothesis on every outcome; this is a consistency check of the contract valuation against the zero-coupon bond, not a test of the HJM no-arbitrage drift condition. Not a legal instrument. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. value_fixedFlows_hjm_flat in MathFin/Models/Rates/HJMBond.lean: from hflat the integrated short rate is r t (setIntegral_congr_fun and the volume of (0, t]), so the HJM discount factor is zcbPrice r 0 t pointwise, and value_fixedFlows_of_zeroCurve_eq closes it. SCOPE: the curve is flat and deterministic as a hypothesis on every outcome; this is a consistency check of the contract valuation against the zero-coupon bond, not a test of the HJM no-arbitrage drift condition. Not a legal instrument. Axioms-clean."
       }
     },
     {
@@ -1919,10 +1919,46 @@
       }
     },
     {
+      "id": "mf-hjm-holee-affine-bond",
+      "name": "Ho-Lee affine bond price at an arbitrary observation time in HJM",
+      "domain": "mathematical_finance",
+      "description": "For the Ho-Lee HJM model with continuous drift theta and induced initial curve, the bond defined by integrating the forward curve is, on every path for 0 <= t <= T, bondA(theta(t + .), sigma, T - t) times exp(-(T - t) r_t), where r_t is the HJM short rate. This is a pathwise identity for the explicit curve.",
+      "code": {
+        "lean": "import MathFin.Models.Rates.HJMHoLee\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.HJM\nopen scoped NNReal\n\ntheorem hjm_holee_affine_bond {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (H : ℝ≥0) {θ : ℝ → ℝ} (hθ : Continuous θ) (σ r₀ : ℝ) {t T : ℝ≥0} (ht : t ≤ T) (ω : Ω) :\n    let M := hoLee hB hBmeas hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)\n    M.bond t T ω = HoLee.bondA (fun s ↦ θ (t + s)) σ (T - (t : ℝ)) *\n      Real.exp (-((T - (t : ℝ)) * M.shortRate t ω)) :=\n  hoLee_bond_affine hB hBmeas hBc H hθ σ r₀ ht ω\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Ho and Lee 1986; Heath-Jarrow-Morton 1992, sec. 3; Brigo and Mercurio, Interest Rate Models, sec. 5.2",
+        "citations": [
+          {
+            "key": "HoLee1986",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 5.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The initial curve is r0 + integral_0^u theta(s) ds - sigma^2 u^2 / 2. The affine identity uses the actual HJM bond and diagonal short rate. It requires no conditional pricing hypothesis and makes no claim about conditional expectations or general HJM models.",
+        "provenance": {
+          "source": "model-assisted",
+          "upstream": "MathFin.Models.Rates.HJMHoLee and MathFin.Models.Rates.HoLeeBondPrice",
+          "note": "Developed for Huishu Xue. The proof restarts the forward curve and uses HoLee.integratedMean_eq.",
+          "model": "OpenAI Codex"
+        }
+      }
+    },
+    {
       "id": "mf-hjm-holee-expected-discount",
       "name": "Ho-Lee as an HJM Model: E[D(t)] = exp(-int_0^t f0), Coupon Bond Value and the Short-Rate Seam",
       "domain": "mathematical_finance",
-      "description": "The Ho-Lee forward curve f(t,u) = f0(u) + sigma^2 t (u - t/2) + sigma (B_t - B_0) over a Brownian motion with continuous paths is an HJM model bundle (hoLee, every field discharged, the Ito dynamics through the Ito integral of the constant sigma), it satisfies the HJM drift condition alpha(s,u) = sigma(s,u) sigma*(s,u) and its integrated form, and with no integrability hypothesis E[exp(-int_0^t f(s,s) ds)] = exp(-int_0^t f0) for t <= H and a coupon bond with payment dates t_i <= H is worth sum_i exp(-int_0^{t_i} f0) c_i. For the initial curve f0(u) = r0 + int_0^u theta - sigma^2 u^2/2 that a Ho-Lee short rate induces, the expected HJM discount factor equals the time-0 short-rate bond price E[exp(-bondRate)] of HoLee.bondPrice_eq, where HoLee.bondRate is the Wiener representation of the integrated short rate int_0^T r. That the HJM short rate f(t,t) satisfies the Ho-Lee SDE, and the bond price at times t > 0, are not proved.",
+      "description": "The Ho-Lee forward curve f(t,u) = f0(u) + sigma^2 t (u - t/2) + sigma (B_t - B_0) over a Brownian motion with continuous paths is an HJM model bundle (hoLee, every field discharged, the Ito dynamics through the Ito integral of the constant sigma), it satisfies the HJM drift condition alpha(s,u) = sigma(s,u) sigma*(s,u) and its integrated form, and with no integrability hypothesis E[exp(-int_0^t f(s,s) ds)] = exp(-int_0^t f0) for t <= H and a coupon bond with payment dates t_i <= H is worth sum_i exp(-int_0^{t_i} f0) c_i. For the initial curve f0(u) = r0 + int_0^u theta - sigma^2 u^2/2 that a Ho-Lee short rate induces, the expected HJM discount factor equals the time-0 short-rate bond price E[exp(-bondRate)] of HoLee.bondPrice_eq, where HoLee.bondRate is the Wiener representation of the integrated short rate int_0^T r. This entry concerns time zero. See mf-hjm-holee-affine-bond for the pathwise price at later times.",
       "code": {
         "lean": "import MathFin.Models.Rates.HJMHoLee\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFin MathFin.HJM MathFin.ItoIntegralL2 MathFin.Contracts\n\n/-- Ho-Lee as an HJM model: `𝔼[D(t)] = exp(−∫₀ᵗ f₀)`, with no integrability hypothesis. -/\ntheorem hjm_holee_expected_discount {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω) (H : ℝ≥0)\n    (σ : ℝ) (f₀ : ℝ≥0 → ℝ) (hf₀ : Continuous f₀) {t : ℝ≥0} (htH : t ≤ H) :\n    ∫ ω, (hoLee hB hBmeas hBc H σ f₀ hf₀).discount t ω ∂μ\n      = Real.exp (-∫ u in Ioc 0 t, f₀ u ∂timeMeasure) :=\n  hoLee_integral_discount hB hBmeas hBc H σ f₀ hf₀ htH\n\n/-- A coupon bond in the Ho-Lee HJM model is worth `∑ᵢ exp(−∫₀^{tᵢ} f₀) cᵢ`. -/\ntheorem hjm_holee_coupon_bond {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω) (H : ℝ≥0)\n    (σ : ℝ) (f₀ : ℝ≥0 → ℝ) (hf₀ : Continuous f₀) (X : ι → ℝ≥0 → Ω → ℝ)\n    (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) (htH : ∀ i < n, t i ≤ H) :\n    (fixedFlows t c n : Contract ι).value μ (hoLee hB hBmeas hBc H σ f₀ hf₀).discount X\n      = ∑ i ∈ Finset.range n, Real.exp (-∫ u in Ioc 0 (t i), f₀ u ∂timeMeasure) * c i :=\n  value_fixedFlows_hoLee hB hBmeas hBc H σ f₀ hf₀ X t c n htH\n\n/-- The seam: for the curve a Ho-Lee short rate induces, the HJM bond price at time `0` is the\nshort-rate one, through the Wiener representation `HoLee.bondRate`. -/\ntheorem hjm_holee_short_rate_seam {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω) (H : ℝ≥0)\n    {θ : ℝ → ℝ} (hθ : Continuous θ) (σ r₀ : ℝ) {T : ℝ≥0} (hT : T ≤ H) :\n    ∫ ω, (hoLee hB hBmeas hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).discount\n        T ω ∂μ = ∫ ω, Real.exp (-(HoLee.bondRate hB θ σ r₀ T ω)) ∂μ :=\n  hoLee_integral_discount_eq_shortRate hB hBmeas hBc H hθ σ r₀ hT\n"
       },
@@ -2046,6 +2082,30 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. vasicekMarket_price_solves_pde in MathFin/Models/Rates/VasicekMarketPDE.lean is the conjunction of isPricingMeasure_vasicekMarket, price_pay_vasicekMarket and vasicekBondFormula_solves_pde (affineBondPrice_solves_pde with the Vasicek Riccati loadings). SCOPE: the PDE holds for the explicit function at one point; the market price is identified with that function at (T, r0); no Feynman-Kac for the PDE, and the market is specified under the pricing measure."
+      }
+    },
+    {
+      "id": "mf-vasicek-market-price-pde-positive-maturity",
+      "name": "The Vasicek Bond Market Value Satisfies the PDE at Positive Maturity",
+      "description": "The time-zero value of a unit payment in the Vasicek market satisfies the Vasicek term-structure PDE as a function of positive time to maturity and the starting short rate.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.VasicekMarketPDE\n\nopen MathFin MathFin.Rates MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem vasicek_market_price_pde_positive_maturity {Ω : Type*} [MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ s, Measurable (B s)) (r₀ θ σ : ℝ) {κ τ : ℝ} (hκ : 0 < κ) (hτ : 0 < τ) :\n    let V := vasicekBondPrice hB hBm θ σ hκ;\n    -deriv (fun t ↦ V t r₀) τ + κ * (θ - r₀) * deriv (V τ) r₀\n      + σ ^ 2 / 2 * deriv (deriv (V τ)) r₀ - r₀ * V τ r₀ = 0 :=\n  vasicekBondPrice_solves_pde hB hBm r₀ θ σ hκ hτ\n"
+      },
+      "metadata": {
+        "reference": "O. Vasicek (1977); Brigo and Mercurio, Interest Rate Models, §3.2.3.",
+        "citations": [
+          {
+            "key": "Vasicek1977"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "3.2.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The derivatives are of the market's actual unit-payment value. The proof transports the analytic PDE by neighbourhood equality for positive maturity and by equality as a function of the starting short rate."
       }
     },
     {
@@ -2315,6 +2375,32 @@
         "difficulty": "medium",
         "formalization_status": "full",
         "formalization_scope": "Deterministic kernels in one Wiener direction: the numeraires' logarithms are Wiener integrals exp(m + c*wiener(g)) of L2 kernels g, the rate is a Wiener integral of an L2 kernel stopped at u (scaled by d and shifted by x_0), and the driver is a single pre-Brownian motion. The compensated-Brownian statement needs a continuous bounded kernel h (the library's bounded-kernel Girsanov theorem), is made on the Girsanov horizon [0,T] only, and asserts the finite-dimensional Brownian laws (zero start, Gaussian increments, independent increments), not path continuity. The numeraire normalization E[B_T/A_T] = B_0/A_0 is a hypothesis of the first two statements; the forward-measure instance needs none. Not derived: the drift rule for Ito processes with adapted coefficients, multi-dimensional drivers, and anything past the horizon T. The one-time law hasLaw_forwardMeasure_wienerIntegralLp hypothesizes the prior law of the rate; the one-time statement is not derived from this entry's statements here."
+      }
+    },
+    {
+      "id": "mf-currency-equity-swaps",
+      "name": "Currency and Equity Swaps at Inception",
+      "domain": "mathematical_finance",
+      "description": "In a finite-state market pricing the domestic bond at zcbPrice r_d 0 (T i) and the forward claim on the foreign unit at S * zcbPrice r_f 0 (T i) at dates T 0 through T (n-1), the unweighted strip of forwards paying the spot less the covered-interest-parity forward fxForward S r_d r_f (T i) at each T i is worth zero; and a single-period equity swap receiving N times the index total return against the floating rate set at reset is worth zero when the index claim prices at the supplied nonzero reset level I0, and (1 + dL) * P = 1 at the bond price P.",
+      "code": {
+        "lean": "import MathFin.Models.Forwards.CurrencyEquitySwaps\n\nopen MathFin MeasureTheory\nopen scoped NNReal\n\n/-- Currency and equity swaps at inception: the schedule of covered-interest-parity forwards\nis worth zero in a market pricing both bonds at their curves; the single-period total-return\nequity leg against the par floater is worth zero at reset. -/\ntheorem mf_currency_equity_swaps {Ω : Type*} [MeasurableSpace Ω] [Fintype Ω]\n    [MeasurableSingletonClass Ω] (M : Market Unit Ω) (Q : Measure Ω) [IsFiniteMeasure Q]\n    (S r_d r_f : ℝ) (T : ℕ → ℝ≥0) (n : ℕ)\n    (h_dom : ∀ i ∈ Finset.range n, M.price Q (.pay (T i) (.const 1)) = zcbPrice r_d 0 (T i))\n    (h_for : ∀ i ∈ Finset.range n, M.price Q (.pay (T i) (.obs () (T i))) = S * zcbPrice r_f 0 (T i)) :\n    M.price Q (Contracts.payFlows T\n      (fun i ↦ Contracts.Payoff.sub (Contracts.Payoff.obs () (T i))\n        (Contracts.Payoff.const (fxForward S r_d r_f (T i)))) n) = 0 :=\n  MathFin.market_currencySwapForwards_price_zero M Q S r_d r_f T n h_dom h_for\n\ntheorem mf_currency_equity_swaps_reset {Ω : Type*} [MeasurableSpace Ω]\n    (M : Market Unit Ω) (Q : Measure Ω) (T : ℝ≥0) {I₀ N δL : ℝ}\n    (h_idx : M.price Q (.pay T (.obs () T)) = I₀) (hI₀ : I₀ ≠ 0)\n    (h_rate : (1 + δL) * M.price Q (.pay T (.const 1)) = 1) :\n    M.price Q (.pay T (Contracts.Payoff.sub (Contracts.Payoff.mul (Contracts.Payoff.const (N / I₀))\n      (Contracts.Payoff.obs () T)) (Contracts.Payoff.const ((1 + δL) * N)))) = 0 :=\n  MathFin.market_equitySwap_zero_at_reset M Q T h_idx hI₀ h_rate\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "Fixed-for-fixed currency swap valued by forward rates and as the difference of two bonds (Hull, Options, Futures, and Other Derivatives, ch. 7); equity swap worth zero immediately after a payment (Hull, ch. 34, equity swaps); the two-currency notional-exchange structure (Bagaria, Notes on Fixed Income Derivative Pricing, Def. 7.27)",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 7 (currency swap valuation), ch. 34 (equity swaps)"
+          },
+          {
+            "key": "BagariaFIDP",
+            "locator": "Def. 7.27"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.market_currencySwapForwards_price_zero and MathFin.market_equitySwap_zero_at_reset (MathFin/Models/Forwards/CurrencyEquitySwaps.lean): the forwards schedule by Contract.value_payFlows linearity and market_covered_interest_parity at each payment date, the equity reset by integrability from its two nonzero prices. Other results in the same module: currencySwapValue_eq_zero_iff and currencySwapValue_zcb_eq_zero_iff (the swap worth S * B_f - S * B_d on unit foreign principal and domestic principal at spot is worth zero iff the two domestic values agree; at par coupons on both curves it is worth zero for every spot, currencySwapValue_par_eq_zero), currencySwapForwardRoute_eq_bondRoute (converting each foreign payment at the covered-interest-parity forward for its date and discounting domestically equals discounting on the foreign curve and converting at spot). SCOPE: the value-identity and route-agreement results are algebra on deterministic discount curves (any spot, no state-space assumption), with a coupon schedule carrying the principal at T n, one daycount and one schedule shared by both legs; the forwards-schedule theorem additionally assumes a finite state space whose market prices each bond at its curve value; the equity result is single-period (one reset) and carries no finiteness or determinism restriction; the cross-currency basis is not modeled. The parity-forward strip and the fixed-for-fixed swap have different cashflow schedules. The fixed-leg results value coupons at T 1 through T n and principal at T n. The equity theorem assumes the index claim price equals I0."
       }
     }
   ]

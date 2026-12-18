@@ -9,7 +9,7 @@ public import MathFin.Models.BlackScholes.Digital
 public import MathFin.Models.BlackScholes.Forward
 public import MathFin.Models.BlackScholes.Call
 public import MathFin.Models.BlackScholes.GBMLogMoments
-public import MathFin.Models.BlackScholes.Market
+public import MathFin.Models.BlackScholes.CallSpot
 public import MathFin.Models.BlackScholes.PDE
 public import MathFin.Probability.Gaussian.GaussianCDFDeriv
 public import MathFin.Probability.Gaussian.GaussianMoments
@@ -40,7 +40,7 @@ The two delta estimators of Monte Carlo sensitivity analysis, in the lognormal s
   (`likelihoodRatioDeltaPayoff_mean`).
 * **The market bridge.** `hasDerivAt_marketPrice_S`: the Black–Scholes market's call price
   under the Girsanov pricing measure is differentiable in the initial spot, with derivative
-  `Φ(d₁)` — through `price_europeanCall_eq_bsV` and `hasDerivAt_bsV_S`. This is
+  `Φ(d₁)` — through `price_europeanCall_eq_bsCallFormula` and `hasDerivAt_bsCallFormula_S`. This is
   the derivative both estimators estimate.
 
 The one-step Euler–Maruyama scheme for the GBM
@@ -217,11 +217,11 @@ variable {K T : ℝ}
 
 /-- The discounted expected call payoff as a function of the spot (the integrand of
 `bs_call_formula`'s left-hand side). -/
-private lemma integral_discountedPayoff_eq_bsV {Q : Measure Ω} [IsProbabilityMeasure Q]
+private lemma integral_discountedPayoff_eq_bsCallFormula {Q : Measure Ω} [IsProbabilityMeasure Q]
     {S K r σ T : ℝ} {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) Q) (hS : 0 < S)
     (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
-    ∫ ω, Real.exp (-r * T) * max (bsTerminal S r σ T (Z ω) - K) 0 ∂Q = bsV K r σ S T :=
-  integral_bsCall_payoff_eq_bsV ⟨⟨hS, hσ, hT, hZ⟩, hK⟩
+    ∫ ω, Real.exp (-r * T) * max (bsTerminal S r σ T (Z ω) - K) 0 ∂Q = bsCallFormula K r σ S T :=
+  integral_bsCall_payoff_eq_bsCallFormula ⟨⟨hS, hσ, hT, hZ⟩, hK⟩
 
 omit [IsProbabilityMeasure Q] in
 /-- The exercise-region bound in the delta computations: `σ√T − (−d₂) = d₁`. -/
@@ -462,29 +462,5 @@ theorem likelihoodRatioDeltaPayoff_mean {Q : Measure Ω} [IsProbabilityMeasure Q
   linear_combination (S * (σ * Real.sqrt T) * (σ * Real.sqrt T) * Phi (bsd1 S K r σ T)
       + S * (σ * Real.sqrt T) * gaussianPDFReal 0 1 (bsd1 S K r σ T)) * hXYE
     + (σ * Real.sqrt T) * hMagic
-
-/-! ### The delta of the Black–Scholes market price -/
-
-/-- **The delta of the Black–Scholes market price.** The price of the European call in the
-Black–Scholes market, as a function of the initial spot, is differentiable, and its
-derivative is the Black–Scholes delta `Φ(d₁)` — the pathwise and likelihood-ratio estimators
-of this module estimate exactly this derivative (`pathwiseDelta_deriv`,
-`likelihoodRatioDeltaPayoff_mean`). -/
-theorem hasDerivAt_marketPrice_S {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) {m r : ℝ} {K : ℝ} {T H : ℝ≥0}
-    (hTH : T ≤ H) {S : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :
-    HasDerivAt (fun S' : ℝ ↦ (Contracts.BlackScholes.market μ hWmeas S' m r σ).price
-        (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
-        (Contracts.europeanCall K T))
-      (Phi (bsd1 S K r σ T)) S := by
-  have hEq : (fun S' : ℝ ↦ (Contracts.BlackScholes.market μ hWmeas S' m r σ).price
-        (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
-        (Contracts.europeanCall K T))
-      =ᶠ[nhds S] (fun S' : ℝ ↦ bsV K r σ S' T) := by
-    filter_upwards [(eventually_gt_nhds hS)] with S' hS'
-    exact Contracts.BlackScholes.price_europeanCall_eq_bsV (m := m) (r := r)
-      hW hWmeas hTH hS' hK hσ hT
-  exact (hasDerivAt_bsV_S hK hσ hS hT).congr_of_eventuallyEq hEq
 
 end MathFin

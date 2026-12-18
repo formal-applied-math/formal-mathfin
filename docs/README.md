@@ -20,6 +20,7 @@ library's own vocabulary; the [README](../README.md) gives the main results and 
 |---|---|
 | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | The rules for adding a result: search first, where it lives, headers, the doc standard, the corpus entry, the blueprint link, the gates. |
 | [`onboarding.md`](onboarding.md) | A first contribution, from clone to merged pull request. |
+| [`contributors.md`](contributors.md) | Who contributed what, behind the README's avatar strip. |
 | [`design.md`](design.md) | Principles for definitions and statements: minimal definitions, no financial meaning for junk values, interfaces, applied headline results. |
 | [`architecture.md`](architecture.md) | The layers of the source tree, the direction of imports, and how the library is kept one graph. |
 | [`patterns.md`](patterns.md) | Lean and Mathlib proof patterns, idioms and anti-patterns met in this library. |

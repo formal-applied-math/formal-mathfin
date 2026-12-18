@@ -304,16 +304,17 @@ example : binomialOptionPriceOnePeriod 2 (1 / 2) 0 (max (2 - 1) 0) (max (1 / 2 -
 ```
 
 **5. A riskless payoff.** Show that a claim paying `c` in both states is worth `e^{-r} c`, for any
-`u`, `d` and `r`. *Hint:* `unfold binomialOptionPriceOnePeriod`, then `ring`. Note that the proof
+`u`, `d` and `r`. *Hint:* `rw [binomialOptionPriceOnePeriod_eq_formula]`, then `ring`. The proof
 needs no no-arbitrage hypothesis: `q · c + (1 − q) · c = c` whatever `q` is.
 
 ```lean
 example (u d r c : ℝ) : binomialOptionPriceOnePeriod u d r c c = Real.exp (-r) * c := sorry
 ```
 
-**6. A degenerate tree.** When `u = d` the tree has no risk-neutral probability, yet `crrUpProb`
-is still a real number. Before reading the statement below, work out which number from the
-definition and the convention `x / 0 = 0`; then prove it. *Hint:* `simp [crrUpProb]`.
+**6. A degenerate tree.** When `u = d`, the CRR quotient fails to determine a risk-neutral
+probability. If both moves equal `e^r`, every probability gives the martingale property.
+Use Lean's convention `x / 0 = 0` to compute `crrUpProb` in this case.
+*Hint:* `simp [crrUpProb]`.
 
 ```lean
 example (u r : ℝ) : crrUpProb u u r = 0 := sorry

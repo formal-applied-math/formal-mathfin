@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Models.BlackScholes.PDE
+public import MathFin.Models.BlackScholes.Price
 
 /-!
 # Black–Scholes digital option Greeks
@@ -17,41 +18,38 @@ For the two digital (binary) European options:
 
 We derive their deltas and gammas:
 
-* `hasDerivAt_bsCashDigital_S` — δ_cash = e^{-rτ} ϕ(d₂) / (S σ √τ).
-* `hasDerivAt_bsAssetDigital_S` — δ_asset = Φ(d₁) + ϕ(d₁) / (σ √τ).
-* `hasDerivAt_deriv_bsAssetDigital_S` — γ_asset = -ϕ(d₁) · d₂ / (S σ² τ).
-* `hasDerivAt_deriv_bsCashDigital_S` — γ_cash = -e^{-rτ} ϕ(d₂) · d₁ / (S² σ² τ).
+* `hasDerivAt_bsCashDigitalPrice_S` — δ_cash = e^{-rτ} ϕ(d₂) / (S σ √τ).
+* `hasDerivAt_bsAssetDigitalPrice_S` — δ_asset = Φ(d₁) + ϕ(d₁) / (σ √τ).
+* `hasDerivAt_deriv_bsAssetDigitalPrice_S` — γ_asset = -ϕ(d₁) · d₂ / (S σ² τ).
+* `hasDerivAt_deriv_bsCashDigitalPrice_S` — γ_cash = -e^{-rτ} ϕ(d₂) · d₁ / (S² σ² τ).
 
 (δ_asset is the product rule on `S · Φ(d₁(S))`, with
 `S · ϕ(d₁) · ∂_S d₁ = ϕ(d₁)/(σ√τ)`; γ_asset collapses via `σ√τ − d₁ = -d₂`, and
 γ_cash via `d₂ + σ√τ = d₁`. Each gamma differentiates its delta's formula
-(`hasDerivAt_bsAssetDigital_SS`, `hasDerivAt_bsCashDigital_SS`) before
-`hasDerivAt_deriv_of_eventually` makes it a statement about the price.)
+(`hasDerivAt_bsAssetDigitalFormula_SS`, `hasDerivAt_bsCashDigitalFormula_SS`) before
+`hasDerivAt_deriv_of_eventually` makes it a statement about the formula.) Local equality with
+the formula gives the price derivatives.
 
 The strike derivative of the cash digital, `−e^{-rτ} ϕ(d₂) / (K σ √τ)`, is
-`hasDerivAt_bsCashDigital_K` in `StrikeGreeks.lean`.
-
-## Main definitions
-
-* `bsCashDigital`: the cash-or-nothing call price `e^{−rτ} Φ(d₂)` as a function of `(S, τ)`.
-* `bsAssetDigital`: the asset-or-nothing call price `S Φ(d₁)` as a function of `(S, τ)`.
+`hasDerivAt_bsCashDigitalPrice_K` in `StrikeGreeks.lean`.
 
 ## Main results
 
-* `hasDerivAt_bsCashDigital_S`, `hasDerivAt_bsAssetDigital_S`: the deltas
+* `hasDerivAt_bsCashDigitalPrice_S`, `hasDerivAt_bsAssetDigitalPrice_S`: the deltas
   `e^{−rτ} ϕ(d₂) / (S σ √τ)` and `Φ(d₁) + ϕ(d₁) / (σ √τ)`, for positive `K, σ, S, τ`.
-* `hasDerivAt_deriv_bsCashDigital_S`, `hasDerivAt_deriv_bsAssetDigital_S`: the gammas
+* `hasDerivAt_deriv_bsCashDigitalPrice_S`, `hasDerivAt_deriv_bsAssetDigitalPrice_S`: the gammas
   `−e^{−rτ} ϕ(d₂) d₁ / (S² σ² τ)` and `−ϕ(d₁) d₂ / (S σ² τ)`, as derivatives of the delta.
-* `hasDerivAt_bsCashDigital_sigma`, `hasDerivAt_bsAssetDigital_sigma`: the vegas
+* `hasDerivAt_bsCashDigitalPrice_sigma`, `hasDerivAt_bsAssetDigitalPrice_sigma`: the vegas
   `−e^{−rτ} ϕ(d₂) d₁ / σ` and `−S ϕ(d₁) d₂ / σ`.
-* `hasDerivAt_bsCashDigital_r`, `hasDerivAt_bsAssetDigital_r`: the rhos
+* `hasDerivAt_bsCashDigitalPrice_r`, `hasDerivAt_bsAssetDigitalPrice_r`: the rhos
   `e^{−rτ} (ϕ(d₂) √τ/σ − τ Φ(d₂))` and `S ϕ(d₁) √τ/σ`.
-* `hasDerivAt_bsCashDigital_tau`, `hasDerivAt_bsAssetDigital_tau`: the `τ`-derivatives (thetas
-  in the maturity variable) of the two prices.
+* `hasDerivAt_bsCashDigitalPrice_tau`, `hasDerivAt_bsAssetDigitalPrice_tau`: the derivatives
+  in the maturity variable `τ`.
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 26.1
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §26.10
+  for the cash and asset digital pricing formulas.
 
 ## Tags
 
@@ -63,27 +61,19 @@ JEL G13
 
 namespace MathFin
 
-open MeasureTheory ProbabilityTheory Real
-
-/-- Cash-or-nothing digital call price as a function of `(S, τ)`. -/
-noncomputable def bsCashDigital (K r σ : ℝ) (S τ : ℝ) : ℝ :=
-  Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ)
-
-/-- Asset-or-nothing digital call price as a function of `(S, τ)`. -/
-noncomputable def bsAssetDigital (K r σ : ℝ) (S τ : ℝ) : ℝ :=
-  S * Phi (bsd1 S K r σ τ)
+open Filter Topology ProbabilityTheory Real
 
 /-- **Cash-or-nothing delta**: `∂_S V_cash = e^{-rτ} ϕ(d₂) / (S σ √τ)`.
 
 Direct chain rule on `Φ ∘ d₂(S)`. -/
-lemma hasDerivAt_bsCashDigital_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+lemma hasDerivAt_bsCashDigitalFormula_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (fun s ↦ bsCashDigital K r σ s τ)
+    HasDerivAt (fun s ↦ bsCashDigitalFormula K r σ s τ)
       (Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) / (S * σ * Real.sqrt τ)) S := by
   have h_d2_S := hasDerivAt_bsd2_S (r := r) hK hσ hτ hS
   have h_Phi_d2 := (hasDerivAt_Phi (bsd2 S K r σ τ)).comp S h_d2_S
   have h := h_Phi_d2.const_mul (Real.exp (-(r * τ)))
-  unfold bsCashDigital
+  unfold bsCashDigitalFormula
   convert h using 1 <;> try rfl
   ring
 
@@ -91,9 +81,9 @@ lemma hasDerivAt_bsCashDigital_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
 
 The chain rule gives `Φ(d₁) + S · ϕ(d₁) · ∂_S d₁ = Φ(d₁) + S · ϕ(d₁) · 1/(S σ √τ)
 = Φ(d₁) + ϕ(d₁) / (σ √τ)`. -/
-lemma hasDerivAt_bsAssetDigital_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+lemma hasDerivAt_bsAssetDigitalFormula_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (fun s ↦ bsAssetDigital K r σ s τ)
+    HasDerivAt (fun s ↦ bsAssetDigitalFormula K r σ s τ)
       (Phi (bsd1 S K r σ τ) + gaussianPDFReal 0 1 (bsd1 S K r σ τ) / (σ * Real.sqrt τ)) S := by
   have h_sqrt_pos : 0 < Real.sqrt τ := Real.sqrt_pos.mpr hτ
   have h_sqrt_ne : Real.sqrt τ ≠ 0 := h_sqrt_pos.ne'
@@ -103,19 +93,19 @@ lemma hasDerivAt_bsAssetDigital_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
   have h_Phi_d1 := (hasDerivAt_Phi (bsd1 S K r σ τ)).comp S h_d1_S
   have h_id : HasDerivAt (fun s : ℝ ↦ s) 1 S := hasDerivAt_id S
   have h := h_id.mul h_Phi_d1
-  unfold bsAssetDigital
+  unfold bsAssetDigitalFormula
   convert h using 1 <;> try rfl
   simp only [Function.comp_apply]
   field_simp
 
 /-- **The asset-or-nothing gamma formula**: the S-derivative of the delta
 `δ_asset = Φ(d₁) + ϕ(d₁)/(σ√τ)` is `-ϕ(d₁) · d₂ / (S σ² τ)`. The second derivative of the
-price itself is `hasDerivAt_deriv_bsAssetDigital_S`.
+price itself is `hasDerivAt_deriv_bsAssetDigitalFormula_S`.
 
 Differentiating δ_asset: the Φ-term contributes
 `ϕ(d₁) · ∂_S d₁ = ϕ(d₁)/(Sσ√τ)`, and the ϕ-term contributes
 `-d₁ ϕ(d₁) · ∂_S d₁ / (σ√τ) = -d₁ ϕ(d₁)/(Sσ²τ)`. Sum via `σ√τ − d₁ = -d₂`. -/
-private lemma hasDerivAt_bsAssetDigital_SS {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+private lemma hasDerivAt_bsAssetDigitalFormula_SS {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
     HasDerivAt
       (fun s ↦ Phi (bsd1 s K r σ τ) +
@@ -142,29 +132,29 @@ private lemma hasDerivAt_bsAssetDigital_SS {K r σ : ℝ} (hK : 0 < K) (hσ : 0 
   ring
 
 /-- **Asset-or-nothing gamma**: `∂²V_asset/∂S² = -ϕ(d₁) · d₂ / (S σ² τ)`, for the price
-itself: `δ_asset` is `∂V_asset/∂S` on all of `S > 0` (`hasDerivAt_bsAssetDigital_S`), and its
-derivative is the gamma formula (`hasDerivAt_bsAssetDigital_SS`). -/
-theorem hasDerivAt_deriv_bsAssetDigital_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+itself: `δ_asset` is `∂V_asset/∂S` on all of `S > 0` (`hasDerivAt_bsAssetDigitalFormula_S`), and its
+derivative is the gamma formula (`hasDerivAt_bsAssetDigitalFormula_SS`). -/
+theorem hasDerivAt_deriv_bsAssetDigitalFormula_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (deriv fun s ↦ bsAssetDigital K r σ s τ)
+    HasDerivAt (deriv fun s ↦ bsAssetDigitalFormula K r σ s τ)
       (-(gaussianPDFReal 0 1 (bsd1 S K r σ τ) * bsd2 S K r σ τ / (S * σ ^ 2 * τ))) S :=
   hasDerivAt_deriv_of_eventually
-    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_bsAssetDigital_S hK hσ hs hτ)
-    (hasDerivAt_bsAssetDigital_SS hK hσ hS hτ)
+    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_bsAssetDigitalFormula_S hK hσ hs hτ)
+    (hasDerivAt_bsAssetDigitalFormula_SS hK hσ hS hτ)
 
 /-- **Asset-or-nothing theta**: `∂_τ V_asset = S · ϕ(d₁) · ∂_τ d₁`.
 
 Direct chain rule. The Lean form of `∂_τ d₁` is `((r + σ²/2)τ − log(S/K)) / (2 σ τ √τ)`;
 this equals the textbook clean form `(r + σ²/2)/(σ√τ) − d₁/(2τ)` by algebraic
 identity (left to the consumer). -/
-lemma hasDerivAt_bsAssetDigital_tau (S K r σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
-    HasDerivAt (fun t ↦ bsAssetDigital K r σ S t)
+lemma hasDerivAt_bsAssetDigitalFormula_tau (S K r σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
+    HasDerivAt (fun t ↦ bsAssetDigitalFormula K r σ S t)
       (S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) *
         (((r + σ^2/2) * τ - Real.log (S/K)) / (2 * σ * τ * Real.sqrt τ))) τ := by
   have h_d1_τ := hasDerivAt_bsd1_tau S K r σ hσ hτ
   have h_Phi := (hasDerivAt_Phi (bsd1 S K r σ τ)).comp τ h_d1_τ
   have h := h_Phi.const_mul S
-  unfold bsAssetDigital
+  unfold bsAssetDigitalFormula
   convert h using 1 <;> try rfl
   ring
 
@@ -173,8 +163,8 @@ lemma hasDerivAt_bsAssetDigital_tau (S K r σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (
 Product rule on `V_cash(τ) = e^{-rτ} · Φ(d₂(τ))`:
 * `∂_τ e^{-rτ} = -r · e^{-rτ}`
 * `∂_τ Φ(d₂(τ)) = ϕ(d₂) · ∂_τ d₂`. -/
-lemma hasDerivAt_bsCashDigital_tau (S K r σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
-    HasDerivAt (fun t ↦ bsCashDigital K r σ S t)
+lemma hasDerivAt_bsCashDigitalFormula_tau (S K r σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
+    HasDerivAt (fun t ↦ bsCashDigitalFormula K r σ S t)
       (-r * Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ) +
         Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) *
           (((r + σ^2/2) * τ - Real.log (S/K)) / (2 * σ * τ * Real.sqrt τ)
@@ -187,7 +177,7 @@ lemma hasDerivAt_bsCashDigital_tau (S K r σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (h
   have h_exp : HasDerivAt (fun t : ℝ ↦ Real.exp (-(r * t)))
       (Real.exp (-(r * τ)) * (-r)) τ := h_neg.exp
   have h := h_exp.mul h_Phi
-  unfold bsCashDigital
+  unfold bsCashDigitalFormula
   convert h using 1 <;> try rfl
   simp only [Function.comp_apply]
   ring
@@ -195,13 +185,13 @@ lemma hasDerivAt_bsCashDigital_tau (S K r σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (h
 /-- **Asset-or-nothing vega**: `∂_σ V_asset = -S · ϕ(d₁) · d₂ / σ`.
 
 Chain rule on `Φ ∘ d₁` with `∂_σ d₁ = -d₂/σ` (`hasDerivAt_bsd1_sigma_clean`). -/
-lemma hasDerivAt_bsAssetDigital_sigma (S K r : ℝ) {σ τ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) :
-    HasDerivAt (fun σ' ↦ bsAssetDigital K r σ' S τ)
+lemma hasDerivAt_bsAssetDigitalFormula_sigma (S K r : ℝ) {σ τ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (fun σ' ↦ bsAssetDigitalFormula K r σ' S τ)
       (-(S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) * bsd2 S K r σ τ / σ)) σ := by
   have h_d1_σ := hasDerivAt_bsd1_sigma_clean S K r hσ hτ
   have h_Phi := (hasDerivAt_Phi (bsd1 S K r σ τ)).comp σ h_d1_σ
   have h := h_Phi.const_mul S
-  unfold bsAssetDigital
+  unfold bsAssetDigitalFormula
   convert h using 1 <;> try rfl
   ring
 
@@ -209,8 +199,8 @@ lemma hasDerivAt_bsAssetDigital_sigma (S K r : ℝ) {σ τ : ℝ} (hσ : 0 < σ)
 
 Chain rule on `Φ ∘ d₂`. The Lean form of `∂_σ d₂ = ∂_σ d₁ − √τ` equals `-d₁/σ`
 via `bsd2_eq` plus the identity `bsd2 + σ√τ = bsd1`. -/
-lemma hasDerivAt_bsCashDigital_sigma (S K : ℝ) {r σ τ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) :
-    HasDerivAt (fun σ' ↦ bsCashDigital K r σ' S τ)
+lemma hasDerivAt_bsCashDigitalFormula_sigma (S K : ℝ) {r σ τ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (fun σ' ↦ bsCashDigitalFormula K r σ' S τ)
       (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) *
         bsd1 S K r σ τ / σ)) σ := by
   have h_sqrt_pos : 0 < Real.sqrt τ := Real.sqrt_pos.mpr hτ
@@ -220,7 +210,7 @@ lemma hasDerivAt_bsCashDigital_sigma (S K : ℝ) {r σ τ : ℝ} (hσ : 0 < σ) 
   have h_d2_σ := hasDerivAt_bsd2_sigma S K r hσ hτ
   have h_Phi := (hasDerivAt_Phi (bsd2 S K r σ τ)).comp σ h_d2_σ
   have h := h_Phi.const_mul (Real.exp (-(r * τ)))
-  unfold bsCashDigital
+  unfold bsCashDigitalFormula
   convert h using 1 <;> try rfl
   rw [show bsd1 S K r σ τ = bsd2 S K r σ τ + σ * Real.sqrt τ from by
     rw [bsd2]; ring]
@@ -231,13 +221,13 @@ lemma hasDerivAt_bsCashDigital_sigma (S K : ℝ) {r σ τ : ℝ} (hσ : 0 < σ) 
 /-- **Asset-or-nothing rho**: `∂_r V_asset = S · ϕ(d₁) · √τ / σ`.
 
 Direct chain rule since `∂_r d₁ = √τ/σ` (the difference `d₁ − d₂` is `r`-independent). -/
-lemma hasDerivAt_bsAssetDigital_r (S K σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) (r : ℝ) :
-    HasDerivAt (fun r' ↦ bsAssetDigital K r' σ S τ)
+lemma hasDerivAt_bsAssetDigitalFormula_r (S K σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) (r : ℝ) :
+    HasDerivAt (fun r' ↦ bsAssetDigitalFormula K r' σ S τ)
       (S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) * (Real.sqrt τ / σ)) r := by
   have h_d1_r := hasDerivAt_bsd1_r S K σ τ hσ hτ r
   have h_Phi := (hasDerivAt_Phi (bsd1 S K r σ τ)).comp r h_d1_r
   have h := h_Phi.const_mul S
-  unfold bsAssetDigital
+  unfold bsAssetDigitalFormula
   convert h using 1 <;> try rfl
   ring
 
@@ -246,8 +236,8 @@ lemma hasDerivAt_bsAssetDigital_r (S K σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (hτ 
 Product rule on `V_cash(r) = e^{-rτ} · Φ(d₂(r))`:
 * `∂_r e^{-rτ} = -τ · e^{-rτ}`
 * `∂_r Φ(d₂(r)) = ϕ(d₂) · √τ/σ`. -/
-lemma hasDerivAt_bsCashDigital_r (S K σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) (r : ℝ) :
-    HasDerivAt (fun r' ↦ bsCashDigital K r' σ S τ)
+lemma hasDerivAt_bsCashDigitalFormula_r (S K σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) (r : ℝ) :
+    HasDerivAt (fun r' ↦ bsCashDigitalFormula K r' σ S τ)
       (Real.exp (-(r * τ)) *
         (gaussianPDFReal 0 1 (bsd2 S K r σ τ) * (Real.sqrt τ / σ)
           - τ * Phi (bsd2 S K r σ τ))) r := by
@@ -259,14 +249,14 @@ lemma hasDerivAt_bsCashDigital_r (S K σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (hτ :
   have h_exp : HasDerivAt (fun r' : ℝ ↦ Real.exp (-(r' * τ)))
       (Real.exp (-(r * τ)) * (-τ)) r := h_neg_r.exp
   have h := h_exp.mul h_Phi
-  unfold bsCashDigital
+  unfold bsCashDigitalFormula
   convert h using 1 <;> try rfl
   simp only [Function.comp_apply]
   ring
 
 /-- **The cash-or-nothing gamma formula**: the S-derivative of the delta
 `δ_cash(s) = e^{-rτ} · ϕ(d₂(s)) / (s · σ · √τ)` is `-e^{-rτ} · ϕ(d₂) · d₁ / (S² σ² τ)`. The
-second derivative of the price itself is `hasDerivAt_deriv_bsCashDigital_S`.
+second derivative of the price itself is `hasDerivAt_deriv_bsCashDigitalFormula_S`.
 
 Differentiating δ_cash as a quotient
 `f(s)/g(s)` with `f(s) = e^{-rτ} · ϕ(d₂(s))` and `g(s) = s · σ · √τ`:
@@ -274,7 +264,7 @@ Differentiating δ_cash as a quotient
 * `g'(S) = σ · √τ`
 * `(f/g)'(S) = (f' · g − f · g') / g²`
 * Numerator algebraically collapses via `d₂ + σ√τ = d₁`. -/
-private lemma hasDerivAt_bsCashDigital_SS {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+private lemma hasDerivAt_bsCashDigitalFormula_SS {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
     HasDerivAt
       (fun s ↦ Real.exp (-(r * τ)) *
@@ -309,15 +299,109 @@ private lemma hasDerivAt_bsCashDigital_SS {K r σ : ℝ} (hK : 0 < K) (hσ : 0 <
   ring
 
 /-- **Cash-or-nothing gamma**: `∂²V_cash/∂S² = -e^{-rτ} · ϕ(d₂) · d₁ / (S² σ² τ)`, for the
-price itself: `δ_cash` is `∂V_cash/∂S` on all of `S > 0` (`hasDerivAt_bsCashDigital_S`), and
-its derivative is the gamma formula (`hasDerivAt_bsCashDigital_SS`). -/
-theorem hasDerivAt_deriv_bsCashDigital_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+price itself: `δ_cash` is `∂V_cash/∂S` on all of `S > 0` (`hasDerivAt_bsCashDigitalFormula_S`), and
+its derivative is the gamma formula (`hasDerivAt_bsCashDigitalFormula_SS`). -/
+theorem hasDerivAt_deriv_bsCashDigitalFormula_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (deriv fun s ↦ bsCashDigital K r σ s τ)
+    HasDerivAt (deriv fun s ↦ bsCashDigitalFormula K r σ s τ)
       (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) * bsd1 S K r σ τ /
         (S ^ 2 * σ ^ 2 * τ))) S :=
   hasDerivAt_deriv_of_eventually
-    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_bsCashDigital_S hK hσ hs hτ)
-    (hasDerivAt_bsCashDigital_SS hK hσ hS hτ)
+    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_bsCashDigitalFormula_S hK hσ hs hτ)
+    (hasDerivAt_bsCashDigitalFormula_SS hK hσ hS hτ)
+
+/-- The spot derivative of the canonical cash digital price. -/
+theorem hasDerivAt_bsCashDigitalPrice_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    HasDerivAt (fun s ↦ bsCashDigitalPrice K r σ s τ)
+      (Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) / (S * σ * Real.sqrt τ)) S :=
+  (hasDerivAt_bsCashDigitalFormula_S hK hσ hS hτ).congr_of_eventuallyEq <|
+    (eventually_gt_nhds hS).mono fun _ hs ↦ bsCashDigitalPrice_eq_formula hs hK hσ hτ
+
+/-- The second spot derivative of the canonical cash digital price. -/
+theorem hasDerivAt_deriv_bsCashDigitalPrice_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    HasDerivAt (deriv fun s ↦ bsCashDigitalPrice K r σ s τ)
+      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) * bsd1 S K r σ τ /
+        (S ^ 2 * σ ^ 2 * τ))) S := by
+  refine (hasDerivAt_deriv_bsCashDigitalFormula_S hK hσ hS hτ).congr_of_eventuallyEq ?_
+  have hEq : (fun s ↦ bsCashDigitalPrice K r σ s τ) =ᶠ[𝓝 S]
+      (fun s ↦ bsCashDigitalFormula K r σ s τ) :=
+    (eventually_gt_nhds hS).mono fun _ hs ↦ bsCashDigitalPrice_eq_formula hs hK hσ hτ
+  exact hEq.deriv
+
+/-- The volatility derivative of the canonical cash digital price. -/
+theorem hasDerivAt_bsCashDigitalPrice_sigma {K r S σ τ : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (fun σ' ↦ bsCashDigitalPrice K r σ' S τ)
+      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) *
+        bsd1 S K r σ τ / σ)) σ :=
+  (hasDerivAt_bsCashDigitalFormula_sigma S K hσ hτ).congr_of_eventuallyEq <|
+    (eventually_gt_nhds hσ).mono fun _ hs ↦ bsCashDigitalPrice_eq_formula hS hK hs hτ
+
+/-- The rate derivative of the canonical cash digital price. -/
+theorem hasDerivAt_bsCashDigitalPrice_r {K σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hσ : 0 < σ) (hτ : 0 < τ) (r : ℝ) :
+    HasDerivAt (fun r' ↦ bsCashDigitalPrice K r' σ S τ)
+      (Real.exp (-(r * τ)) *
+        (gaussianPDFReal 0 1 (bsd2 S K r σ τ) * (Real.sqrt τ / σ)
+          - τ * Phi (bsd2 S K r σ τ))) r :=
+  (hasDerivAt_bsCashDigitalFormula_r S K σ hσ hτ r).congr_of_eventuallyEq <|
+    .of_forall fun _ ↦ bsCashDigitalPrice_eq_formula hS hK hσ hτ
+
+/-- The maturity derivative of the canonical cash digital price. -/
+theorem hasDerivAt_bsCashDigitalPrice_tau {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (fun t ↦ bsCashDigitalPrice K r σ S t)
+      (-r * Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ) +
+        Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) *
+          (((r + σ^2/2) * τ - Real.log (S/K)) / (2 * σ * τ * Real.sqrt τ)
+            - σ / (2 * Real.sqrt τ))) τ :=
+  (hasDerivAt_bsCashDigitalFormula_tau S K r σ hσ hτ).congr_of_eventuallyEq <|
+    (eventually_gt_nhds hτ).mono fun _ ht ↦ bsCashDigitalPrice_eq_formula hS hK hσ ht
+
+/-- The spot derivative of the canonical asset digital price. -/
+theorem hasDerivAt_bsAssetDigitalPrice_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    HasDerivAt (fun s ↦ bsAssetDigitalPrice K r σ s τ)
+      (Phi (bsd1 S K r σ τ) + gaussianPDFReal 0 1 (bsd1 S K r σ τ) / (σ * Real.sqrt τ)) S :=
+  (hasDerivAt_bsAssetDigitalFormula_S hK hσ hS hτ).congr_of_eventuallyEq <|
+    (eventually_gt_nhds hS).mono fun _ hs ↦ bsAssetDigitalPrice_eq_formula hs hK hσ hτ
+
+/-- The second spot derivative of the canonical asset digital price. -/
+theorem hasDerivAt_deriv_bsAssetDigitalPrice_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    HasDerivAt (deriv fun s ↦ bsAssetDigitalPrice K r σ s τ)
+      (-(gaussianPDFReal 0 1 (bsd1 S K r σ τ) * bsd2 S K r σ τ / (S * σ ^ 2 * τ))) S := by
+  refine (hasDerivAt_deriv_bsAssetDigitalFormula_S hK hσ hS hτ).congr_of_eventuallyEq ?_
+  have hEq : (fun s ↦ bsAssetDigitalPrice K r σ s τ) =ᶠ[𝓝 S]
+      (fun s ↦ bsAssetDigitalFormula K r σ s τ) :=
+    (eventually_gt_nhds hS).mono fun _ hs ↦ bsAssetDigitalPrice_eq_formula hs hK hσ hτ
+  exact hEq.deriv
+
+/-- The volatility derivative of the canonical asset digital price. -/
+theorem hasDerivAt_bsAssetDigitalPrice_sigma {K r S σ τ : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (fun σ' ↦ bsAssetDigitalPrice K r σ' S τ)
+      (-(S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) * bsd2 S K r σ τ / σ)) σ :=
+  (hasDerivAt_bsAssetDigitalFormula_sigma S K r hσ hτ).congr_of_eventuallyEq <|
+    (eventually_gt_nhds hσ).mono fun _ hs ↦ bsAssetDigitalPrice_eq_formula hS hK hs hτ
+
+/-- The rate derivative of the canonical asset digital price. -/
+theorem hasDerivAt_bsAssetDigitalPrice_r {K σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hσ : 0 < σ) (hτ : 0 < τ) (r : ℝ) :
+    HasDerivAt (fun r' ↦ bsAssetDigitalPrice K r' σ S τ)
+      (S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) * (Real.sqrt τ / σ)) r :=
+  (hasDerivAt_bsAssetDigitalFormula_r S K σ hσ hτ r).congr_of_eventuallyEq <|
+    .of_forall fun _ ↦ bsAssetDigitalPrice_eq_formula hS hK hσ hτ
+
+/-- The maturity derivative of the canonical asset digital price. -/
+theorem hasDerivAt_bsAssetDigitalPrice_tau {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (fun t ↦ bsAssetDigitalPrice K r σ S t)
+      (S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) *
+        (((r + σ^2/2) * τ - Real.log (S/K)) / (2 * σ * τ * Real.sqrt τ))) τ :=
+  (hasDerivAt_bsAssetDigitalFormula_tau S K r σ hσ hτ).congr_of_eventuallyEq <|
+    (eventually_gt_nhds hτ).mono fun _ ht ↦ bsAssetDigitalPrice_eq_formula hS hK hσ ht
 
 end MathFin

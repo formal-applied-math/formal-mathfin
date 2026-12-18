@@ -41,12 +41,16 @@ measures.
   superhedging price of a one-period finite-state market as the supremum of prices over its
   martingale probability vectors.
 
-Not proved: the superhedging duality over strictly positive pricing measures, in several periods,
-or on a general space. The
-fundamental theorems are proved on a finite space, and for one asset on a general space; the
-several-asset Dalang–Morton–Willinger theorem assumes a conditional one-period theorem. The dual
-of choice (marginal utility as a state-price density) is stated for a two-outcome bet and open
-for a finite state space.
+The finite-horizon Dalang–Morton–Willinger theorem
+`noArbitrage_iff_exists_isEMM` covers finite-dimensional prices on a general probability
+space. The conditional one-period selection supplies densities, which the proof pastes backward.
+The DCF theorem `DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies that result to
+one asset's discounted cum-dividend gains. The measure then feeds the conditional valuation
+with continuation at the cutoff.
+
+Superhedging duality here concerns the one-period finite-state setting. The dual of choice
+(marginal utility as a state-price density) is stated for a two-outcome bet and open for a
+finite state space.
 
 ## II. Itô calculus
 
@@ -94,7 +98,7 @@ proved through the heat kernel.
 
 * Root: `heatKernel` and its derivative lemmas
   (`Probability/Gaussian/FeynmanKacHeatEquation.lean`).
-* Where it works: `bsV_satisfies_bs_pde_via_feynmanKac`
+* Where it works: `bsCallFormula_satisfies_bs_pde_via_feynmanKac`
   (`Models/BlackScholes/PDEFromFeynmanKac.lean`), the Black–Scholes price satisfies the
   Black–Scholes PDE by reading it off the Feynman–Kac form; `discountedCallBrownian_heat_equation`
   (`Models/BlackScholes/PDEFromIto.lean`), the PDE in the Brownian coordinate.
@@ -142,7 +146,7 @@ Proved connections:
   portfolio is the numéraire portfolio in the discrete Kelly market
   (`kellyMarket_numeraire_portfolio`, `Choice/Performance/KellyNumeraire.lean`).
 * II and III. The Black–Scholes PDE is derived from the Feynman–Kac form
-  (`bsV_satisfies_bs_pde_via_feynmanKac`).
+  (`bsCallFormula_satisfies_bs_pde_via_feynmanKac`).
 * Discrete and continuous. The binomial price of a call converges to the Black–Scholes price
   (`binomialPrice_call_tendsto_bs`, `Models/Binomial/CRRCharFun.lean`), by characteristic
   functions and Lévy's continuity theorem. Donsker's invariance principle is not formalized.

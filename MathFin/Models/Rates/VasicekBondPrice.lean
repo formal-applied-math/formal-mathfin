@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFin.Pricing.Value
 
 /-!
 # The Vasicek zero-coupon bond price — the affine term structure
@@ -74,6 +75,7 @@ derived. `∫₀ᵀ g(u) dB_u` is the Wiener integral of the *deterministic* int
   (`Probability/Brownian/Wiener/WienerIntegralExpMoment`).
 * `vasicekBondPrice_affine` — the affine form `P(0,T) = vasicekBondFormula θ σ κ T r₀ =
   A(T)·exp(−B(T)·r₀)`.
+* `Contracts.value_zeroCouponBond_vasicek` — the same closed form as a unit cashflow value.
 
 ## References
 
@@ -348,5 +350,14 @@ theorem vasicekBondPrice_affine (hB : IsPreBrownianReal B μ)
     ← Real.exp_add]
   congr 1
   ring
+
+/-- Valuing one unit at maturity with the Vasicek deflator gives the affine bond formula. -/
+theorem Contracts.value_zeroCouponBond_vasicek (hB : IsPreBrownianReal B μ)
+    (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
+    (zeroCouponBond T : Contract Unit).value μ
+        (fun t ω ↦ Real.exp (-(vasicekIntegratedRate hB r₀ θ σ hκ t ω))) (fun _ _ _ ↦ 0)
+      = vasicekBondFormula θ σ κ T r₀ := by
+  simpa only [zeroCouponBond, Contract.value_pay, Payoff.eval, mul_one] using
+    vasicekBondPrice_affine hB r₀ θ σ hκ T
 
 end MathFin

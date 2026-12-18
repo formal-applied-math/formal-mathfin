@@ -37,7 +37,8 @@
 label = "thm:barrier-lookback-closed-forms"
 title = "Barrier and lookback closed forms"
 statement = "In the Black–Scholes model the down-and-out call and the floating-strike lookback call have closed-form prices, obtained from the reflection principle for Brownian motion with drift."
-uses = ["thm:reflection-principle", "thm:bs-call"]
+uses = ["thm:reflection-principle", "thm:bs-call", "thm:continuous-down-out-call"]
+core = ["mf-continuous-down-out-call"]
 area = "valuation/diffusions"
 family = "diffusions"
 
@@ -57,14 +58,6 @@ statement = "The value of a European option in the Merton jump-diffusion model s
 uses = ["thm:ito-levy-formula", "thm:jump-diffusion-mixing"]
 area = "valuation/jumps"
 family = "jumps"
-
-[[node]]
-label = "thm:perpetual-american"
-title = "Perpetual American option"
-statement = "The perpetual American option in the Black–Scholes model has a closed-form value and an optimal exercise boundary at a constant level of the asset price."
-uses = ["thm:snell-envelope", "thm:bs-pde"]
-area = "valuation/american"
-family = "diffusions"
 
 [[node]]
 label = "thm:two-asset-option-formulas"
@@ -113,7 +106,7 @@ label = "thm:hjm-affine-models"
 title = "HJM recovers Ho–Lee and Vasicek"
 statement = "In the Heath–Jarrow–Morton framework, a constant forward-rate volatility gives the Ho–Lee bond prices and an exponentially decaying volatility gives the Vasicek and Hull–White bond prices."
 uses = ["thm:hjm-drift-condition", "thm:affine-term-structure"]
-core = ["mf-hjm-ho-lee-drift", "mf-hjm-vasicek-volatility-drift", "mf-hjm-holee-expected-discount"]
+core = ["mf-hjm-ho-lee-drift", "mf-hjm-vasicek-volatility-drift", "mf-hjm-holee-expected-discount", "mf-hjm-holee-affine-bond"]
 area = "valuation/term"
 family = "term"
 
@@ -222,7 +215,7 @@ area = "market"
 label = "thm:semistatic-ftap"
 title = "Semistatic FTAP with entropy"
 statement = "Open (MF-OP-005): whether a semistatic no-arbitrage criterion is equivalent to the existence of an equivalent martingale measure of finite relative entropy that is calibrated to the observed option prices."
-uses = ["def:calibrated-martingale-measures", "def:semistatic-strategy", "thm:dmw-ftap"]
+uses = ["thm:semistatic-no-arbitrage", "thm:dmw-ftap"]
 area = "valuation/general"
 
 [[node]]
@@ -322,14 +315,6 @@ core = ["bm-reflected-ou-half-normal", "sc-reflected-sde-strong-solution"]
 # ---- the one-trunk hinges (docs/specs/2026-11-07-one-trunk-design.md §5)
 
 [[node]]
-label = "thm:cva-is-price"
-title = "CVA is the price of the default loss"
-statement = "Unilateral CVA is the price, under a pricing measure with a default time independent of the market, of the contract paying the exposure lost at default, and the closed form for a Gaussian exposure is a theorem about that price."
-uses = ["def:pricing-functional", "thm:unilateral-cva"]
-area = "valuation/default"
-family = "default"
-
-[[node]]
 label = "thm:delbaen-representation"
 title = "Delbaen's representation of coherent risk measures"
 statement = """A coherent risk measure on L^∞(Ω, P) with the Fatou property is the supremum of \
@@ -387,21 +372,6 @@ title = "Relaxed controlled diffusions"
 statement = "Relaxed Markov policies π(x, du) on a compact action set, the controlled generator L^π f = ∫_U (b·∇f + ½ tr(a D²f)) π(·, du) with action-dependent covariance a(x, u), and the reward of a policy along its diffusion: the setting of time-inconsistent control."
 uses = ["thm:sde-continuous-solution"]
 area = "choice/dynamic"
-
-[[node]]
-label = "def:calibrated-martingale-measures"
-title = "Calibrated martingale measures of finite entropy"
-statement = "Laws Q of the prices at two dates with prescribed marginals (read from call prices), the martingale condition E_Q[Y | X] = X, and finite relative entropy H(Q | P) against a reference law: the feasible set of entropic calibration."
-uses = ["def:emm", "thm:market-carr-madan"]
-ground = "Mathlib: InformationTheory.klDiv, condExp"
-area = "valuation/general"
-
-[[node]]
-label = "def:semistatic-strategy"
-title = "Semistatic trading strategies"
-statement = "A dynamic position h(X)(Y − X) in the underlying together with a static payoff g(Y) bought at its market price ∫ g dν, and semistatic arbitrage: the strategies of model-independent pricing and robust hedging."
-uses = ["def:emm", "thm:market-carr-madan"]
-area = "valuation/general"
 
 [[node]]
 label = "def:path-signature"
@@ -503,7 +473,7 @@ title = "Complete mixability of uniform laws on convex bodies"
 statement = "Open (MF-OP-016, Wang 2015): whether the uniform law on a bounded convex body of ℝᵈ is n-completely mixable for every n ≥ d + 1."
 uses = ["def:complete-mixability", "thm:frechet-hoeffding"]
 ground = "Mathlib: Measure.map, cond"
-core = ["mf-simplex-complete-mixability", "mf-symmetric-complete-mixability"]
+core = ["mf-simplex-complete-mixability", "mf-symmetric-complete-mixability", "mf-parallelotope-complete-mixability", "mf-triangle-complete-mixability"]
 lean = "MathFinFrontier.uniform_convex_completelyMixable"
 area = "risk/aggregation"
 
@@ -537,7 +507,7 @@ family = "diffusions"
 label = "thm:bs-pricing-measure-unique-general"
 title = "Black–Scholes: the pricing measure is unique for every density"
 statement = "In the Black–Scholes market every pricing measure up to the horizon that has a density with respect to the Girsanov measure of θ = (m − r)/σ, whether or not that density is square-integrable, agrees with the Girsanov measure on the information at the horizon, and so prices the European call at the Black–Scholes price."
-uses = ["thm:bs-arbitrage-free-price", "thm:girsanov-brownian-characterisation"]
+uses = ["thm:bs-pricing-measure-l2", "thm:girsanov-brownian-characterisation"]
 area = "valuation/diffusions"
 family = "diffusions"
 
@@ -600,15 +570,7 @@ label = "thm:longstaff-schwartz"
 title = "Longstaff–Schwartz regression for American options"
 statement = "For a Bermudan option on a Markov state, the Longstaff–Schwartz algorithm, which estimates the continuation value at each exercise date by least-squares regression on a basis of the state along simulated paths and exercises when the payoff exceeds it, converges to the Snell envelope value as the number of paths and the size of the basis grow."
 uses = ["thm:longstaff-schwartz-population", "thm:american-put-optimal-exercise", "thm:monte-carlo-pricing"]
-core = ["mf-longstaff-schwartz-population"]
-area = "valuation/american"
-family = "diffusions"
-
-[[node]]
-label = "thm:american-put-smooth-boundary"
-title = "Smoothness of the American put exercise boundary"
-statement = "For rates k > 0 and 0 ≤ h ≤ k, the canonical American put price with its exercise boundary is a classical solution whose boundary is smooth on (0, ∞) (def:american-put-smooth-solution), and not only the continuous-boundary solution of thm:american-put-free-boundary-solution: the free boundary of a one-dimensional parabolic obstacle problem is smooth away from the initial time (Friedman 1975). The results proved for a classical solution (obstacle comparison, near-expiry behaviour, curvature and strictly negative speed of the boundary) would then hold for the boundary of the canonical price."
-uses = ["thm:american-put-free-boundary-solution", "def:american-put-smooth-solution"]
+core = ["mf-longstaff-schwartz-population", "mf-longstaff-schwartz-empirical"]
 area = "valuation/american"
 family = "diffusions"
 

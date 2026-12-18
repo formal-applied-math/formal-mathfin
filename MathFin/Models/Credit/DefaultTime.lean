@@ -8,7 +8,7 @@ module
 public import MathFin.Contracts.Instruments.Credit
 public import MathFin.Pricing.Value
 public import MathFin.Models.Credit.Cox
-public import MathFin.Models.Credit.CVA
+public import MathFin.Models.Credit.DefaultDensity
 
 /-!
 # The credit default swap priced against a default time
@@ -33,7 +33,8 @@ CDS contract is worth the grid legs of the hazard curve (`value_cdsBuyer_coxDefa
 protection leg paid at `τ` itself is the contract `cdsProtectionAtDefault` (`Contract.payAtHit` on
 the default indicator): its value is `(1 − R)·𝔼[D(τ)·1{τ ≤ T}]` (`value_cdsProtectionAtDefault`),
 which under the Cox default time at a flat rate is `Cox.protectionLeg`
-(`value_cdsProtectionAtDefault_coxDefaultTime`, by `CVA.protectionLeg_eq_integral_coxDefaultTime`).
+(`value_cdsProtectionAtDefault_coxDefaultTime`, by
+`DefaultDensity.protectionLeg_eq_integral_coxDefaultTime`).
 Against the continuous legs: with no discounting the grid losses on any grid from `0` to `T`
 telescope to the default probability `1 − S(T)`, which is `Cox.cdsLosses 0 h T`
 (`cdsLossesGrid_one_eq_cdsLosses`). With discounting the grid legs converge to the continuous ones
@@ -241,6 +242,24 @@ theorem pathPV_cdsProtectionAtDefault (D : ℝ≥0 → ℝ) (τ : Ω → ℝ) (T
     Contract.pathPV_payAtHit_of_eq _ _ _ (hitTime_defaultIndicator τ ω)]
   simp [Payoff.eval, scenarioAt]
 
+/-- A default-loss claim with unit exposure and recovery `R` has the same path value as the
+CDS protection leg paid at default. -/
+theorem pathPV_defaultLoss_unit_eq_cdsProtectionAtDefault (D : ℝ≥0 → ℝ) (τ : Ω → ℝ)
+    (T : ℝ≥0) (R : ℝ) (ω : Ω) :
+    HasCashflows.pathPV D (scenarioAt (defaultIndicator τ) ω)
+        (⟨T, 1 - R, fun x ↦ x (), fun _ _ ↦ 1⟩ : DefaultLossClaim Unit) =
+      (cdsProtectionAtDefault T R).pathPV D (scenarioAt (defaultIndicator τ) ω) := by
+  let c : DefaultLossClaim Unit := ⟨T, 1 - R, fun x ↦ x (), fun _ _ ↦ 1⟩
+  let s := scenarioAt (defaultIndicator τ) ω
+  have ht : (c.signalPath s).hitTime () (Set.Ici 1) = (τ ω).toNNReal :=
+    hitTime_defaultIndicator τ ω
+  have hs : 1 ≤ c.signalPath s () (τ ω).toNNReal := by
+    simp [c, s, DefaultLossClaim.signalPath, scenarioAt, defaultIndicator]
+  change HasCashflows.pathPV D s c = _
+  rw [c.pathPV_of_hit D s ht hs, pathPV_cdsProtectionAtDefault]
+  simp only [c, max_eq_left (zero_le_one : (0 : ℝ) ≤ 1), mul_one, Real.toNNReal_le_iff_le_coe]
+  by_cases h : τ ω ≤ T <;> simp [defaultIndicator, h]
+
 /-- **The protection leg paid at the default time is worth `(1 − R)·𝔼[D(τ)·1{τ ≤ T}]`**, for any
 pricing measure, default time and discount curve (`D` is read at `τ` made nonnegative). It is an
 identity of Bochner integrals with no integrability assumed: when the integrand is not integrable
@@ -362,7 +381,8 @@ theorem value_cdsProtectionAtDefault_coxDefaultTime (hh : Continuous h) (hpos : 
         (defaultIndicator (coxDefaultTime h ξ))
       = protectionLeg R r h T := by
   rw [value_cdsProtectionAtDefault,
-    CVA.protectionLeg_eq_integral_coxDefaultTime hh hpos hdiv hξmeas hξlaw R r T.coe_nonneg]
+    DefaultDensity.protectionLeg_eq_integral_coxDefaultTime hh hpos hdiv
+      hξmeas hξlaw R r T.coe_nonneg]
   congr 1
   refine integral_congr_ae ?_
   filter_upwards [ae_pos_coxDefaultTime hh hpos hdiv hξmeas hξlaw] with ω hω

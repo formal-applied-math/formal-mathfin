@@ -10,6 +10,7 @@ public import MathFin.Choice.Portfolio.Markowitz
 public import MathFin.Choice.Portfolio.MarkowitzNAsset
 public import MathFin.Choice.Portfolio.CAPM
 public import MathFin.Choice.Portfolio.RegressionBeta
+public import MathFin.Probability.Analysis.VarianceRegression
 
 /-!
 # The minimum-variance futures hedge ratio
@@ -127,11 +128,7 @@ Var Y − 2h·Cov + h²·Var X`. -/
 theorem variance_hedged (hY : MemLp Y 2 P) (hX : MemLp X 2 P) (h : ℝ) :
     Var[fun ω ↦ Y ω - h * X ω; P]
       = Var[Y; P] - 2 * h * cov[Y, X; P] + h * h * Var[X; P] := by
-  change Var[(Y : Ω → ℝ) - fun x : Ω ↦ h * X x; P] = _
-  rw [variance_sub hY (hX.const_mul h),
-    show ((fun x : Ω ↦ h * X x) = h • X) from rfl,
-    covariance_smul_right h, variance_smul h X P]
-  ring
+  simpa only [pow_two] using variance_sub_mul hY hX h
 
 /-- **The minimum-variance hedge ratio is the regression slope**: the variance of the hedged
 position `Y − h·X` is least at the hedge ratio `h = beta cov[Y, X] Var X = Cov/Var X`, the
@@ -139,27 +136,14 @@ CAPM beta of the exposure against the hedge instrument. -/
 theorem variance_hedged_min_eq_beta (hY : MemLp Y 2 P) (hX : MemLp X 2 P)
     (hvar : Var[X; P] ≠ 0) (h : ℝ) :
     Var[fun ω ↦ Y ω - beta cov[Y, X; P] Var[X; P] * X ω; P]
-      ≤ Var[fun ω ↦ Y ω - h * X ω; P] := by
-  rw [variance_hedged hY hX (beta cov[Y, X; P] Var[X; P]), variance_hedged hY hX h]
-  have hβ : beta cov[Y, X; P] Var[X; P] = cov[Y, X; P] / Var[X; P] := rfl
-  rw [hβ]
-  have hV : (0 : ℝ) < Var[X; P] :=
-    lt_of_le_of_ne (variance_nonneg X P) (Ne.symm hvar)
-  refine le_trans (le_add_of_nonneg_right
-    (div_nonneg (sq_nonneg (cov[Y, X; P] - h * Var[X; P])) (le_of_lt hV))) ?_
-  field_simp
-  exact le_of_eq (by ring : (Var[Y; P] * Var[X; P] - 2 * cov[Y, X; P] ^ 2
-      + cov[Y, X; P] ^ 2 + (cov[Y, X; P] - Var[X; P] * h) ^ 2)
-    = (Var[X; P] * (Var[Y; P] - 2 * cov[Y, X; P] * h + Var[X; P] * h ^ 2)))
+      ≤ Var[fun ω ↦ Y ω - h * X ω; P] :=
+  variance_sub_mul_regression_le hY hX hvar h
 
 /-- The minimised hedged variance: `Var Y − Cov²/Var X` — the variance of the regression
 residual, which is what the hedge leaves. -/
 theorem variance_hedged_min_eq (hY : MemLp Y 2 P) (hX : MemLp X 2 P) (hvar : Var[X; P] ≠ 0) :
     Var[fun ω ↦ Y ω - beta cov[Y, X; P] Var[X; P] * X ω; P]
-      = Var[Y; P] - cov[Y, X; P] ^ 2 / Var[X; P] := by
-  rw [variance_hedged hY hX (beta cov[Y, X; P] Var[X; P])]
-  unfold beta
-  field_simp
-  ring
+      = Var[Y; P] - cov[Y, X; P] ^ 2 / Var[X; P] :=
+  variance_sub_mul_at_regression hY hX hvar
 
 end MathFin

@@ -6,7 +6,7 @@ Authors: Yang Ye, Raphael Coelho
 module
 
 public import MathFin.Models.BlackScholes.HigherGreeks
-public import MathFin.Models.BlackScholes.MonteCarloGreeks
+public import MathFin.Models.BlackScholes.CallSpot
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.PDE
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
@@ -19,7 +19,8 @@ public import Mathlib.RingTheory.Polynomial.Hermite.Basic
 For every `k`, the `k`-th spot derivative of the Black–Scholes call price is explicit. With
 `w = σ√τ` and `d₁ = d₁(S, K, r, σ, τ)`, the derivatives beyond the delta are
 
-  `∂_S^k V = ϕ(d₁) · P_{k−2}(d₁) / (s w)^{k−1}`  (`iteratedDeriv_add_two_bsV_eq_spotPoly`),
+  `∂_S^k V = ϕ(d₁) · P_{k−2}(d₁) / (s w)^{k−1}`
+  (`iteratedDeriv_add_two_bsCallFormula_eq_spotPoly`),
 
 where `P_j = bsSpotPoly j w` is a polynomial in `d₁` with `P_0 = 1` and
 `P_{j+1} = P_j' − (X + (j+1) w) P_j` (a deformed Hermite recursion; each `P_j` has degree
@@ -39,7 +40,8 @@ derivative of order `k + 1`,
 
   `∂_τ ∂_S^{k+1} V = ½σ²s² ∂_S^{k+3}V + (r + (k+1)σ²) s ∂_S^{k+2}V + k((k+1)σ²/2 + r) ∂_S^{k+1}V`,
 
-and is proved here for every `k` (`hasDerivAt_iteratedDeriv_bsV_pde`); `k = 0` is the delta level
+and is proved here for every `k` (`hasDerivAt_iteratedDeriv_bsCallFormula_pde`); `k = 0` is the
+delta level
 `∂_τ ∂_S V = ½σ²s² ∂_S³V + (r + σ²)s ∂_S²V` and `k = 1` the gamma level. For `k ≥ 1` the
 proof differentiates the closed form in `τ`, through `d₁` and through `w`. The `w`-derivative of
 `P_j` is the polynomial `bsSpotPolyDw j w`, defined by the derivative of the recursion, and
@@ -60,12 +62,13 @@ Lemma A.2 (Corollary A.3 is its expectation form).
 
 ## Main results
 
-* `iteratedDeriv_add_two_bsV_eq_spotPoly`: the closed form of the `k`-th spot derivative, for
+* `iteratedDeriv_add_two_bsCallFormula_eq_spotPoly`: the closed form of the `k`-th spot derivative,
+for
   every `k ≥ 2`.
 * `bsSpotPoly_zero_right`: `P_j = (−1)^j He_j` at `w = 0`.
 * `natDegree_bsSpotPoly_eq`, `coeff_bsSpotPoly_self`: each `P_j` has degree exactly `j`, with
   leading coefficient `(−1)^j`.
-* `hasDerivAt_iteratedDeriv_bsV_pde`: the differentiated PDE at every order, with the spot
+* `hasDerivAt_iteratedDeriv_bsCallFormula_pde`: the differentiated PDE at every order, with the spot
   derivatives as `iteratedDeriv`.
 * `bsSpotPoly_zero`, `bsSpotPoly_one`, `bsSpotPoly_two`: the first three polynomials,
   `P_1 = −(X + w)` and `P_2 = (X + w)(X + 2 w) − 1`.
@@ -437,51 +440,53 @@ private lemma iteratedDeriv_add_two_eq_form {K r σ τ : ℝ} (hK : 0 < K) (hσ 
 Black–Scholes call is the closed form `ϕ(d₁) P_{k−2}(d₁) / (s w)^{k−1}` with `w = σ√τ` and
 `P = bsSpotPoly · w` the ladder polynomials. The first values are the Greeks of
 `HigherGreeks`: `P_1 = −(X + w)` gives the speed, and the first rung is the delta
-`Φ(d₁)` (`hasDerivAt_bsV_S`). -/
-theorem iteratedDeriv_add_two_bsV_eq_spotPoly (k : ℕ) {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+`Φ(d₁)` (`hasDerivAt_bsCallFormula_S`). -/
+theorem iteratedDeriv_add_two_bsCallFormula_eq_spotPoly (k : ℕ) {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 <
+  σ)
     (hτ : 0 < τ) {s : ℝ} (hs : 0 < s) :
-    iteratedDeriv (k + 2) (fun u ↦ bsV K r σ u τ) s
+    iteratedDeriv (k + 2) (fun u ↦ bsCallFormula K r σ u τ) s
       = gaussianPDFReal 0 1 (bsd1 s K r σ τ)
           * (bsSpotPoly k (σ * Real.sqrt τ)).eval (bsd1 s K r σ τ)
           / (s * σ * Real.sqrt τ) ^ (k + 1) :=
-  iteratedDeriv_add_two_eq_form hK hσ hτ (fun _y hy ↦ hasDerivAt_bsV_S (r := r) hK hσ hy hτ) k s hs
+  iteratedDeriv_add_two_eq_form hK hσ hτ (fun _y hy ↦ hasDerivAt_bsCallFormula_S (r := r) hK hσ hy
+    hτ) k s hs
 
 /-! ### The differentiated Black–Scholes PDE -/
 
 /-- The delta-level PDE with the spot derivatives written in their ladder closed forms. -/
-private lemma hasDerivAt_delta_bsV_pde_closed {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+private lemma hasDerivAt_delta_bsCallFormula_pde_closed {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {s τ : ℝ} (hs : 0 < s)
     (hτ : 0 < τ) :
-    HasDerivAt (fun t ↦ deriv (fun u ↦ bsV K r σ u t) s)
+    HasDerivAt (fun t ↦ deriv (fun u ↦ bsCallFormula K r σ u t) s)
       (σ ^ 2 / 2 * s ^ 2 *
           (-(gaussianPDFReal 0 1 (bsd1 s K r σ τ) * (bsd1 s K r σ τ + σ * Real.sqrt τ))
             / (s * σ * Real.sqrt τ) ^ 2)
         + (r + σ ^ 2) * s
           * (gaussianPDFReal 0 1 (bsd1 s K r σ τ) / (s * σ * Real.sqrt τ))) τ := by
-  refine (hasDerivAt_tau_deriv_bsV_S hK hσ hs hτ).congr_deriv ?_
+  refine (hasDerivAt_tau_deriv_bsCallFormula_S hK hσ hs hτ).congr_deriv ?_
   rw [bsd1]
   field_simp
   rw [Real.sq_sqrt hτ.le]
   ring
 
 /-- The delta level of the differentiated PDE, with the spot derivatives `∂_S²V`, `∂_S³V` as
-`iteratedDeriv` of the price: the case `k = 0` of `hasDerivAt_iteratedDeriv_bsV_pde`. -/
-private lemma hasDerivAt_delta_bsV_pde {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s τ : ℝ}
+`iteratedDeriv` of the price: the case `k = 0` of `hasDerivAt_iteratedDeriv_bsCallFormula_pde`. -/
+private lemma hasDerivAt_delta_bsCallFormula_pde {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s τ : ℝ}
     (hs : 0 < s) (hτ : 0 < τ) :
-    HasDerivAt (fun t ↦ deriv (fun u ↦ bsV K r σ u t) s)
-      (σ ^ 2 / 2 * s ^ 2 * iteratedDeriv 3 (fun u ↦ bsV K r σ u τ) s
-        + (r + σ ^ 2) * s * iteratedDeriv 2 (fun u ↦ bsV K r σ u τ) s) τ := by
-  have h3 : iteratedDeriv 3 (fun u ↦ bsV K r σ u τ) s
+    HasDerivAt (fun t ↦ deriv (fun u ↦ bsCallFormula K r σ u t) s)
+      (σ ^ 2 / 2 * s ^ 2 * iteratedDeriv 3 (fun u ↦ bsCallFormula K r σ u τ) s
+        + (r + σ ^ 2) * s * iteratedDeriv 2 (fun u ↦ bsCallFormula K r σ u τ) s) τ := by
+  have h3 : iteratedDeriv 3 (fun u ↦ bsCallFormula K r σ u τ) s
       = gaussianPDFReal 0 1 (bsd1 s K r σ τ)
           * (bsSpotPoly 1 (σ * Real.sqrt τ)).eval (bsd1 s K r σ τ)
           / (s * σ * Real.sqrt τ) ^ 2 :=
-    iteratedDeriv_add_two_bsV_eq_spotPoly 1 hK hσ hτ hs
-  have h2 : iteratedDeriv 2 (fun u ↦ bsV K r σ u τ) s
+    iteratedDeriv_add_two_bsCallFormula_eq_spotPoly 1 hK hσ hτ hs
+  have h2 : iteratedDeriv 2 (fun u ↦ bsCallFormula K r σ u τ) s
       = gaussianPDFReal 0 1 (bsd1 s K r σ τ)
           * (bsSpotPoly 0 (σ * Real.sqrt τ)).eval (bsd1 s K r σ τ)
           / (s * σ * Real.sqrt τ) ^ 1 :=
-    iteratedDeriv_add_two_bsV_eq_spotPoly 0 hK hσ hτ hs
-  refine (hasDerivAt_delta_bsV_pde_closed hK hσ hs hτ).congr_deriv ?_
+    iteratedDeriv_add_two_bsCallFormula_eq_spotPoly 0 hK hσ hτ hs
+  refine (hasDerivAt_delta_bsCallFormula_pde_closed hK hσ hs hτ).congr_deriv ?_
   rw [h3, h2, bsSpotPoly_one, bsSpotPoly_zero]
   simp only [eval_neg, eval_add, eval_X, eval_C, eval_one]
   ring
@@ -556,43 +561,45 @@ maturity, the map `t ↦ ∂_S^{k+1} V(·, t)(s)` solves
   `∂_τ ∂_S^{k+1} V = ½σ²s² ∂_S^{k+3}V + (r + (k+1)σ²) s ∂_S^{k+2}V + k((k+1)σ²/2 + r) ∂_S^{k+1}V`,
 
 with the spot derivatives as `iteratedDeriv` of the price (their closed forms are the ladder,
-`iteratedDeriv_add_two_bsV_eq_spotPoly`). This is the differentiated equation (17) of
+`iteratedDeriv_add_two_bsCallFormula_eq_spotPoly`). This is the differentiated equation (17) of
 Gocsei–Sahel's Appendix A read in the time to maturity `τ` (the source differentiates in calendar
 time `t`, so `∂_τ = −∂_t`): `k = 0` is the delta level (`∂_τ ∂_S V = ½σ²s² ∂_S³V + (r + σ²)s ∂_S²V`)
 and `k = 1` the gamma level. The proof for `k ≥ 1` differentiates the ladder's closed form in `τ`,
 through `d₁` and through `w = σ√τ`, the `w`-derivative of the polynomial `P_{k−1}` being
 `bsSpotPolyDw` (`bsSpotPolyDw_relation`). -/
-theorem hasDerivAt_iteratedDeriv_bsV_pde (k : ℕ) {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s τ : ℝ}
+theorem hasDerivAt_iteratedDeriv_bsCallFormula_pde (k : ℕ) {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s
+  τ : ℝ}
     (hs : 0 < s) (hτ : 0 < τ) :
-    HasDerivAt (fun t ↦ iteratedDeriv (k + 1) (fun u ↦ bsV K r σ u t) s)
-      (σ ^ 2 / 2 * s ^ 2 * iteratedDeriv (k + 3) (fun u ↦ bsV K r σ u τ) s
-        + (r + ((k : ℝ) + 1) * σ ^ 2) * s * iteratedDeriv (k + 2) (fun u ↦ bsV K r σ u τ) s
+    HasDerivAt (fun t ↦ iteratedDeriv (k + 1) (fun u ↦ bsCallFormula K r σ u t) s)
+      (σ ^ 2 / 2 * s ^ 2 * iteratedDeriv (k + 3) (fun u ↦ bsCallFormula K r σ u τ) s
+        + (r + ((k : ℝ) + 1) * σ ^ 2) * s * iteratedDeriv (k + 2) (fun u ↦ bsCallFormula K r σ u τ)
+          s
         + (k : ℝ) * (((k : ℝ) + 1) * σ ^ 2 / 2 + r)
-          * iteratedDeriv (k + 1) (fun u ↦ bsV K r σ u τ) s) τ := by
+          * iteratedDeriv (k + 1) (fun u ↦ bsCallFormula K r σ u τ) s) τ := by
   cases k with
-  | zero => simpa using hasDerivAt_delta_bsV_pde hK hσ hs hτ
+  | zero => simpa using hasDerivAt_delta_bsCallFormula_pde hK hσ hs hτ
   | succ n =>
-    have h4 : iteratedDeriv (n + 1 + 3) (fun u ↦ bsV K r σ u τ) s
+    have h4 : iteratedDeriv (n + 1 + 3) (fun u ↦ bsCallFormula K r σ u τ) s
         = gaussianPDFReal 0 1 (bsd1 s K r σ τ)
             * (bsSpotPoly (n + 2) (σ * Real.sqrt τ)).eval (bsd1 s K r σ τ)
             / (s * σ * Real.sqrt τ) ^ (n + 3) :=
-      iteratedDeriv_add_two_bsV_eq_spotPoly (n + 2) hK hσ hτ hs
-    have h3 : iteratedDeriv (n + 1 + 2) (fun u ↦ bsV K r σ u τ) s
+      iteratedDeriv_add_two_bsCallFormula_eq_spotPoly (n + 2) hK hσ hτ hs
+    have h3 : iteratedDeriv (n + 1 + 2) (fun u ↦ bsCallFormula K r σ u τ) s
         = gaussianPDFReal 0 1 (bsd1 s K r σ τ)
             * (bsSpotPoly (n + 1) (σ * Real.sqrt τ)).eval (bsd1 s K r σ τ)
             / (s * σ * Real.sqrt τ) ^ (n + 2) :=
-      iteratedDeriv_add_two_bsV_eq_spotPoly (n + 1) hK hσ hτ hs
-    have h2 : iteratedDeriv (n + 1 + 1) (fun u ↦ bsV K r σ u τ) s
+      iteratedDeriv_add_two_bsCallFormula_eq_spotPoly (n + 1) hK hσ hτ hs
+    have h2 : iteratedDeriv (n + 1 + 1) (fun u ↦ bsCallFormula K r σ u τ) s
         = gaussianPDFReal 0 1 (bsd1 s K r σ τ)
             * (bsSpotPoly n (σ * Real.sqrt τ)).eval (bsd1 s K r σ τ)
             / (s * σ * Real.sqrt τ) ^ (n + 1) :=
-      iteratedDeriv_add_two_bsV_eq_spotPoly n hK hσ hτ hs
-    have hev : (fun t ↦ iteratedDeriv (n + 1 + 1) (fun u ↦ bsV K r σ u t) s)
+      iteratedDeriv_add_two_bsCallFormula_eq_spotPoly n hK hσ hτ hs
+    have hev : (fun t ↦ iteratedDeriv (n + 1 + 1) (fun u ↦ bsCallFormula K r σ u t) s)
         =ᶠ[𝓝 τ] fun t ↦ gaussianPDFReal 0 1 (bsd1 s K r σ t)
           * (bsSpotPoly n (σ * Real.sqrt t)).eval (bsd1 s K r σ t)
           / (s * σ * Real.sqrt t) ^ (n + 1) :=
       (eventually_gt_nhds hτ).mono fun t ht ↦
-        iteratedDeriv_add_two_bsV_eq_spotPoly n hK hσ ht hs
+        iteratedDeriv_add_two_bsCallFormula_eq_spotPoly n hK hσ ht hs
     refine ((hasDerivAt_ladder_pde_closed (K := K) (r := r) hσ n hs hτ).congr_of_eventuallyEq
       hev).congr_deriv ?_
     rw [h4, h3, h2]
@@ -604,7 +611,8 @@ theorem hasDerivAt_iteratedDeriv_bsV_pde (k : ℕ) {K r σ : ℝ} (hK : 0 < K) (
 /-- **The ladder for the market price**: in the Black–Scholes market of a pre-Brownian motion `W`
 with physical drift `m`, the `k+2`-th spot derivative of the European call's market price — its
 price under the Girsanov pricing measure of `θ = (m − r)/σ`, read as a function of the spot — is
-the same closed form as the ladder for the formula (`iteratedDeriv_add_two_bsV_eq_spotPoly`):
+the same closed form as the ladder for the formula
+(`iteratedDeriv_add_two_bsCallFormula_eq_spotPoly`):
 the price is the Black–Scholes formula at the horizon `T` at every positive spot
 (`price_europeanCall_constGirsanovMeasure`), so the ladder transports to the price verbatim. -/
 theorem iteratedDeriv_add_two_price_eq_spotPoly {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}

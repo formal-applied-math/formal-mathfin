@@ -17,7 +17,7 @@ If `f` lies above the line through `(m, f m)` with slope `c` at almost every val
 `X` has mean `m`, then `f(m) ≤ 𝔼[f(X)]`: the line averages to `f(m)`. For a convex `f` with a
 supporting line at the mean this is Jensen's inequality. It asks for no closed domain, unlike
 Mathlib's `ConvexOn.map_integral_le`, so it applies on `(0, ∞)`, where Black–Scholes prices are
-convex in the spot (`Models/BlackScholes/SpotConvexity.bsV_spot_tangent_le`).
+convex in the spot (`Models/BlackScholes/SpotConvexity.bsCallFormula_spot_tangent_le`).
 
 If the line lies strictly below `f` away from `m` and `X` is not almost surely `m`, the inequality
 is strict: the gap `f(X) − line(X)` is nonnegative and positive with positive probability.

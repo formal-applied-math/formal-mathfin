@@ -62,15 +62,15 @@ the call-on-the-max and call-on-the-min prices are
   algebra, no probability.
 * `stulzCallMax_add_stulzCallMin`: the matching **price-level** identity, for `S¹, S², K > 0`
   and `ρ² ≤ 1`: `C_max + C_min` equals the sum of two *ordinary* one-asset Black-Scholes calls
-  on `S¹` and `S²` (`bsVGarman`, `GarmanNormalForm.lean`). It is the price-level counterpart of
-  the payoff identity, but it is not derived from it: the proof consumes only
+  on `S¹` and `S²` (`bsGarmanCallFormula`, `GarmanNormalForm.lean`). It is the price-level
+  counterpart of the payoff identity, but it is not derived from it: the proof consumes only
   `bivariateNormalCDF_flip_snd` / `bivariateNormalCDF_neg_neg`, the two general bivariate-CDF
   identities of `BivariateNormalCDF.lean`, with no separate probabilistic derivation.
 
 * `stulzD_eq_margrabeD1`: at equal costs of carry, Stulz's ratio argument `d` is Margrabe's
   `d₁` at the spread volatility `v` (`ExchangeOption.lean`).
 * `tendsto_stulzCallMax_zero_strike`: as the strike `K ↓ 0`, with `b₁ = b₂ = r`, the
-  call-on-the-max closed form tends to `S² + margrabePrice S¹ S² v T`, the closed-form price
+  call-on-the-max closed form tends to `S² + margrabeFormula S¹ S² v T`, the closed-form price
   of the better-of-two payoff `max(S¹_T, S²_T) = S²_T + max(S¹_T − S²_T, 0)`. The strike
   terms `y₁, y₂ → ∞` and each `N₂(yᵢ, ·; ρᵢ)` tends to its second margin
   (`tendsto_bivariateNormalCDF_atTop_fst`). This checks `stulzD` and `stulzEffVol` against
@@ -227,7 +227,7 @@ private lemma stulzY2_eq_gbsd1 (S2 K b2 σ2 T r : ℝ) (hS2 : 0 < S2) (hK : 0 < 
   ring
 
 /-- **The price-level parity**: for `S¹, S², K > 0` and `ρ² ≤ 1`, `C_max + C_min` equals the
-sum of two one-asset `bsVGarman` calls on `S¹` and `S²` at strike `K`, discount factor
+sum of two one-asset `bsGarmanCallFormula` calls on `S¹` and `S²` at strike `K`, discount factor
 `e^{−rT}`. The proof pairs each `N₂` term of `C_max` with its counterpart in `C_min` via
 `bivariateNormalCDF_flip_snd` (asset terms) and `bivariateNormalCDF_neg_neg` (the strike term).
 It is the price-level counterpart of `stulz_max_min_payoff_parity`, proved from the N₂
@@ -236,8 +236,8 @@ it does not check `stulzD`, `stulzEffVol`, `stulzRho1` or `stulzRho2`. -/
 theorem stulzCallMax_add_stulzCallMin (S1 S2 K r b1 b2 σ1 σ2 T : ℝ) {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1)
     (hS1 : 0 < S1) (hS2 : 0 < S2) (hK : 0 < K) :
     stulzCallMax S1 S2 K r b1 b2 σ1 σ2 ρ T + stulzCallMin S1 S2 K r b1 b2 σ1 σ2 ρ T =
-      bsVGarman (S1 * Real.exp ((b1 - r) * T)) K (Real.exp (-(r * T))) σ1 T +
-        bsVGarman (S2 * Real.exp ((b2 - r) * T)) K (Real.exp (-(r * T))) σ2 T := by
+      bsGarmanCallFormula (S1 * Real.exp ((b1 - r) * T)) K (Real.exp (-(r * T))) σ1 T +
+        bsGarmanCallFormula (S2 * Real.exp ((b2 - r) * T)) K (Real.exp (-(r * T))) σ2 T := by
   have hρ1sq := stulzRho1_sq_le_one σ1 σ2 ρ hρ
   have hρ2sq := stulzRho2_sq_le_one σ1 σ2 ρ hρ
   -- Abbreviations matching the `let`-bindings inside `stulzCallMax`/`stulzCallMin`.
@@ -261,12 +261,12 @@ theorem stulzCallMax_add_stulzCallMin (S1 S2 K r b1 b2 σ1 σ2 T : ℝ) {ρ : �
     rw [show -(y1 - σ1 * Real.sqrt T) = -y1 + σ1 * Real.sqrt T from by ring,
       show -(y2 - σ2 * Real.sqrt T) = -y2 + σ2 * Real.sqrt T from by ring] at hnn
     linarith
-  -- The `gbsd1` bridge, so `bsVGarman`'s own `d₁` matches `y1`/`y2` exactly.
+  -- The `gbsd1` bridge, so `bsGarmanCallFormula`'s own `d₁` matches `y1`/`y2` exactly.
   have hgbsd1 : gbsd1 (S1 * Real.exp ((b1 - r) * T)) K (Real.exp (-(r * T))) σ1 T = y1 :=
     (stulzY1_eq_gbsd1 S1 K b1 σ1 T r hS1 hK).symm
   have hgbsd2 : gbsd1 (S2 * Real.exp ((b2 - r) * T)) K (Real.exp (-(r * T))) σ2 T = y2 :=
     (stulzY2_eq_gbsd1 S2 K b2 σ2 T r hS2 hK).symm
-  simp only [stulzCallMax, stulzCallMin, bsVGarman, gbsd2, hgbsd1, hgbsd2]
+  simp only [stulzCallMax, stulzCallMin, bsGarmanCallFormula, gbsd2, hgbsd1, hgbsd2]
   linear_combination (S1 * Real.exp ((b1 - r) * T)) * hasset1 +
     (S2 * Real.exp ((b2 - r) * T)) * hasset2 - (K * Real.exp (-(r * T))) * hstrike
 
@@ -302,14 +302,14 @@ lemma tendsto_stulzY2_zero_strike {S2 b2 σ2 T : ℝ} (hS2 : 0 < S2) (hσ2 : 0 <
 open Filter Topology in
 /-- **Stulz's call on the maximum at zero strike is the better-of-two price.** With equal
 costs of carry `b₁ = b₂ = r`, as `K ↓ 0` the closed form `stulzCallMax` tends to
-`S² + margrabePrice S¹ S² v T`, `v = stulzEffVol σ₁ σ₂ ρ`: the closed-form price of
+`S² + margrabeFormula S¹ S² v T`, `v = stulzEffVol σ₁ σ₂ ρ`: the closed-form price of
 `max(S¹_T, S²_T) = S²_T + max(S¹_T − S²_T, 0)` (Margrabe's exchange option plus one unit of
 `S²`). This is a statement about the closed forms; neither is derived here as an expected
 payoff. -/
 theorem tendsto_stulzCallMax_zero_strike {S1 S2 r σ1 σ2 ρ T : ℝ} (hS1 : 0 < S1) (hS2 : 0 < S2)
     (hσ1 : 0 < σ1) (hσ2 : 0 < σ2) (hT : 0 < T) :
     Tendsto (fun K ↦ stulzCallMax S1 S2 K r r r σ1 σ2 ρ T) (𝓝[>] 0)
-      (𝓝 (S2 + margrabePrice S1 S2 (stulzEffVol σ1 σ2 ρ) T)) := by
+      (𝓝 (S2 + margrabeFormula S1 S2 (stulzEffVol σ1 σ2 ρ) T)) := by
   -- the two asset terms: `N₂(yᵢ, ·; ρᵢ)` tends to its second margin as `yᵢ → ∞`
   have h1 : Tendsto (fun K ↦ S1 * bivariateNormalCDF (stulzY1 S1 K r σ1 T)
       (margrabeD1 S1 S2 (stulzEffVol σ1 σ2 ρ) T) (stulzRho1 σ1 σ2 ρ)) (𝓝[>] 0)
@@ -342,10 +342,10 @@ theorem tendsto_stulzCallMax_zero_strike {S1 S2 r σ1 σ2 ρ T : ℝ} (hS1 : 0 <
   -- the limit `S¹Φ(d₁) + S²Φ(−d₁ + v√T)` is `S² + Margrabe`, since `−d₁ + v√T = −d₂`
   have hlim : S1 * Phi (margrabeD1 S1 S2 (stulzEffVol σ1 σ2 ρ) T) +
       S2 * Phi (-margrabeD1 S1 S2 (stulzEffVol σ1 σ2 ρ) T + stulzEffVol σ1 σ2 ρ * Real.sqrt T)
-        - 0 = S2 + margrabePrice S1 S2 (stulzEffVol σ1 σ2 ρ) T := by
+        - 0 = S2 + margrabeFormula S1 S2 (stulzEffVol σ1 σ2 ρ) T := by
     rw [show -margrabeD1 S1 S2 (stulzEffVol σ1 σ2 ρ) T + stulzEffVol σ1 σ2 ρ * Real.sqrt T
         = -margrabeD2 S1 S2 (stulzEffVol σ1 σ2 ρ) T by rw [margrabeD2]; ring, Phi_neg]
-    unfold margrabePrice
+    unfold margrabeFormula
     ring
   rw [← hlim]
   refine ((h1.add h2).sub h3).congr fun K ↦ ?_
@@ -368,7 +368,8 @@ theorem tendsto_stulzCallMax_zero_strike_betterOfTwo {Ω : Type*} {mΩ : Measura
       (𝓝 (∫ ω, Real.exp (-(r * T)) *
         max (bsTerminal S1 r σ1 T (W₁ ω)) (bsTerminal S2 r σ2 T (W₂ ω)) ∂P)) := by
   rw [integral_betterOfTwo hjoint hW₁meas hW₂meas hW₁ hW₂ hcov hS1 hS2 hσ2
-    (Real.sqrt_pos.mpr hv) hT (Real.sq_sqrt hv.le)]
+    (Real.sqrt_pos.mpr hv) hT (Real.sq_sqrt hv.le),
+    margrabePrice_eq_formula hS1 hS2 (Real.sqrt_pos.mpr hv) hT]
   exact tendsto_stulzCallMax_zero_strike hS1 hS2 hσ1 hσ2 hT
 
 end MathFin

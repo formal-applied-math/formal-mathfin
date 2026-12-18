@@ -33,6 +33,7 @@ public import MathFin.Probability.Discrete.SnellDoobDecomposition
 public import MathFin.Probability.Discrete.SnellDuality
 public import MathFin.Probability.Discrete.SnellEnvelope
 public import MathFin.Probability.Discrete.LongstaffSchwartz
+public import MathFin.Probability.Discrete.LongstaffSchwartz.Empirical
 public import MathFin.Probability.Discrete.L2MartingaleConvergence
 public import MathFin.Probability.Brownian.BrownianMarkov
 public import MathFin.Probability.Brownian.BrownianStrongMarkov
@@ -105,7 +106,9 @@ public import MathFin.Probability.Brownian.BrownianMartingale
 public import MathFin.Probability.Brownian.BrownianDoobMaximal
 -- Bayes change-of-measure engine + Black–Scholes EMM via an explicit Girsanov density
 public import MathFin.Probability.Martingales.CondExpCallJensen
+public import MathFin.Probability.Martingales.Coordinates
 public import MathFin.Probability.Martingales.ChangeOfMeasure
+public import MathFin.Probability.Martingales.DensityConditionalExpectation
 public import MathFin.Probability.Brownian.ExpMartingaleQBrownian
 public import MathFin.Probability.Martingales.LevyQuadraticSums
 public import MathFin.Probability.Martingales.LevyExpMartingale
@@ -187,11 +190,13 @@ public import MathFin.Probability.Discrete.DiscreteIto
 public import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
 -- Continuous L²-adapted Itô integral (construction, anchored on Degenne SimpleProcess)
 public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFin.Probability.Brownian.Ito.TimeMeasureIntegral
 -- 𝓕ᴮ_T is the countable supremum of dyadic cylinder σ-algebras (path continuity)
 public import MathFin.Probability.Brownian.BrownianCylinderGeneration
 -- The Itô integral as a continuous linear isometry `Lp 2 trim_T → Lp 2 μ` on `[0,T]`
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFin.Probability.Analysis.LpMulIsometry
+public import MathFin.Probability.Analysis.VarianceRegression
 public import MathFin.Probability.Brownian.Girsanov.PredictableDensityGeneral
 public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 -- BrownianMotion's axiomatic characterisation, instantiated: the integral against M = φ●B is an
@@ -445,6 +450,7 @@ public import MathFin.Pricing.Numeraire
 public import MathFin.Pricing.ForwardMeasure
 public import MathFin.Pricing.NoArbitrageCore
 public import MathFin.Pricing.FTAP.FTAP
+public import MathFin.Pricing.DCF.DeflatedTransversality
 public import MathFin.Pricing.ReplicationPricing
 -- Phase 13 additions:
 public import MathFin.Pricing.StatePrices
@@ -483,6 +489,8 @@ public import MathFin.Pricing.FTAP.ConditionalFibre
 public import MathFin.Pricing.FTAP.ConditionalOnePeriod
 public import MathFin.Pricing.FTAP.DalangMortonWillinger
 public import MathFin.Pricing.FTAP.MarketFTAP
+public import MathFin.Pricing.FTAP.FiniteMarket
+public import MathFin.Pricing.FTAP.Semistatic
 -- Phase 20: first-principles core derivations
 public import MathFin.Pricing.NoArbitrageDerivations
 -- Phase 1 (convex-duality unification): fundamental superhedging bound — every EMM prices a claim
@@ -490,7 +498,23 @@ public import MathFin.Pricing.NoArbitrageDerivations
 -- representation)
 public import MathFin.Pricing.SuperhedgingDuality
 public import MathFin.Pricing.Value
+public import MathFin.Pricing.DCF.Corollaries
+public import MathFin.Pricing.DCF.RiskNeutralValuation
+public import MathFin.Pricing.DCF.DiscountedGains
+public import MathFin.Pricing.DCF.FirmIncomeTax
+public import MathFin.Pricing.DCF.TaxShield
+public import MathFin.Pricing.DCF.TaxedValuation
+public import MathFin.Pricing.DCF.AdjustmentFormulas
+public import MathFin.Pricing.DCF.MarketPricing
+public import MathFin.Pricing.DCF.MartingaleCashFlows
+public import MathFin.Pricing.DCF.ProportionalValue
+public import MathFin.Pricing.DCF.GordonGrowth
+public import MathFin.Pricing.DCF.CashFlowChangeOfMeasure
+public import MathFin.Pricing.DCF.ValuationEquivalence
+public import MathFin.Pricing.DCF.Transversality
+public import MathFin.Pricing.DCF.ConstantCostCounterexample
 public import MathFin.Pricing.Market
+public import MathFin.Pricing.UpperPrice
 public import MathFin.Pricing.MonteCarlo
 public import MathFin.Pricing.BondPrice
 public import MathFin.Pricing.AmericanPrice
@@ -534,9 +558,11 @@ public import MathFin.Models.Rates.HoLeeBondPrice
 public import MathFin.Models.BlackScholes.MonteCarloMarket
 public import MathFin.Models.BlackScholes.MonteCarloPricer
 public import MathFin.Models.BlackScholes.MonteCarloGreeks
+public import MathFin.Models.BlackScholes.MonteCarloVarianceReduction
 -- Phase 45: Variance swap log-payoff and QV-limit form equivalence
 public import MathFin.Models.ModelFree.VarianceSwapEquivalence
 public import MathFin.Models.BlackScholes.Call
+public import MathFin.Models.BlackScholes.CallSpot
 public import MathFin.Models.BlackScholes.Put
 public import MathFin.Models.BlackScholes.PDE
 public import MathFin.Models.BlackScholes.PutGreeks
@@ -544,6 +570,8 @@ public import MathFin.Models.BlackScholes.Digital
 public import MathFin.Models.BlackScholes.DigitalGreeks
 public import MathFin.Models.BlackScholes.Dividends
 public import MathFin.Models.BlackScholes.DividendsGreeks
+-- Discrete dividends: the adjusted forward, the ex-date strike map, the escrowed forward
+public import MathFin.Models.BlackScholes.DiscreteDividends
 public import MathFin.Models.BlackScholes.Forward
 public import MathFin.Models.BlackScholes.ForwardStart
 public import MathFin.Models.BlackScholes.HigherGreeks
@@ -585,6 +613,7 @@ public import MathFin.Models.ModelFree.VolatilitySwapLognormal
 -- Merton (1976) jump-diffusion: Poisson-mixture price, compensation
 -- identity, parity (consumes Probability.Jumps.PoissonPgf + Call/Put formulas)
 public import MathFin.Models.Jumps.MertonJumpDiffusion
+public import MathFin.Models.Jumps.MertonPrices
 -- Merton dominance (jump risk is never free: vega + gamma/Jensen channels)
 -- and the classic Λ′ = Λ(1+k) display (rate-shift identity)
 public import MathFin.Models.Jumps.MertonDominance
@@ -820,6 +849,7 @@ public import MathFin.Models.Credit.MertonEquityDynamics
 public import MathFin.Models.Credit.MertonSpread
 -- Phase 28: CDS fair spread under time-varying hazard (cash-flow balance)
 public import MathFin.Models.Credit.CDSTimeVarying
+public import MathFin.Models.Credit.ContinuousPremium
 public import MathFin.Models.Credit.Cox
 -- Default-time density of a deterministic hazard curve (law of τ as Lebesgue density)
 public import MathFin.Models.Credit.DefaultDensity
@@ -889,7 +919,9 @@ public import MathFin.Models.Rates.DeterministicMarket
 public import MathFin.Models.Rates.NelsonSiegelSvensson
 public import MathFin.Models.BlackScholes.BlackScholes
 public import MathFin.Models.BlackScholes.BlackScholesExchange
+public import MathFin.Models.BlackScholes.PathAssets
 public import MathFin.Models.BlackScholes.BlackScholesAsian
+public import MathFin.Models.BlackScholes.ContinuousBarrierPrice
 public import MathFin.Models.BlackScholes.BlackScholesSDE
 public import MathFin.Models.BlackScholes.BlackScholesChooser
 public import MathFin.Models.BlackScholes.BlackScholesHedge
@@ -903,6 +935,7 @@ public import MathFin.Models.BlackScholes.RunningMinimumDrift
 public import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
 -- The replicating holding in the stock is the delta
 public import MathFin.Models.BlackScholes.BlackScholesStockDelta
+public import MathFin.Models.BlackScholes.ArbitrageFreePrice
 public import MathFin.Models.Binomial.Binomial
 public import MathFin.Models.Binomial.BinomialCompleteMarket
 public import MathFin.Models.Binomial.BinomialLimit
@@ -925,14 +958,21 @@ public import MathFin.Models.Credit.DefaultTimeMesh
 -- The accrual convention on the grid CDS: the risky annuity, CS01, jump to default, and the
 -- first-order mesh bounds for the payment-convention cost
 public import MathFin.Models.Credit.DefaultTimeAccrual
+public import MathFin.Models.Credit.Recovery
 -- Continuous-time American put option exercise-boundary geometry
 public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 public import MathFin.Models.BlackScholes.American.Stopping.Verification.PlanePartial
 public import MathFin.Models.BlackScholes.American.Stopping.Value.AEHorizonValue
+public import MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
 public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.AugmentedValue
 public import MathFin.Models.BlackScholes.American.Stopping.Localization.LocalPriceIto
 -- The American put exercise boundary tends to the strike at expiry
 public import MathFin.Models.BlackScholes.American.Stopping.Regularity.BoundaryExpiryLimit
+-- Exercise-boundary hypertranscendence and the classical solution in the dividend-put market
+public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.MarketStatement
+public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.MarketPriceC1
+public import MathFin.Models.BlackScholes.American.LateMaturity.PhysicalTailConvexity
+public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.CompleteMonotonicity
 -- The Andersen-Lake-Offengenden QD+ fixed-point quadrature integrand's endpoint
 -- limits, and that differentiability of the boundary cannot be weakened to continuity
 public import MathFin.Models.BlackScholes.American.AmericanQDPlusLimits
@@ -993,10 +1033,14 @@ public import MathFin.Models.Forwards.TheoryOfStorage
 -- AR(1) <-> Ornstein-Uhlenbeck parameter inversion for commodity calibration
 public import MathFin.Models.Forwards.AR1OUCalibration
 public import MathFin.Models.Binomial.PathMeasure
+public import MathFin.Models.Binomial.DCFExample
+public import MathFin.Models.Binomial.DCFCashFlows
+public import MathFin.Models.Binomial.DCFTrinomialExample
 public import MathFin.Models.Binomial.MultiPeriodFTAP
 public import MathFin.Models.Jumps.JumpDiffusionThinning
 public import MathFin.Models.Rates.ABCDBlack76
 public import MathFin.Models.BlackScholes.American.AmericanPutEuropeanBound
+public import MathFin.Models.BlackScholes.American.PremiumStrict
 public import MathFin.Models.BlackScholes.American.AmericanMarketPrice
 public import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 public import MathFin.Models.Rates.OUHermiteVasicek
@@ -1012,6 +1056,8 @@ public import MathFin.Models.Rates.CleanPriceAccrued
 public import MathFin.Models.Rates.BondForward
 -- Covered and uncovered interest parity, from no-arbitrage and the Garman–Kohlhagen measure
 public import MathFin.Models.Forwards.FxForwardParity
+-- Currency and equity swaps at inception: the zero-value condition and the two routes
+public import MathFin.Models.Forwards.CurrencyEquitySwaps
 -- Contango, backwardation and basis convergence for the cost-of-carry forward
 public import MathFin.Models.Forwards.ContangoBackwardation
 -- Loan amortization: bullet, equal-principal, and level-payment against annuityValue
@@ -1049,8 +1095,11 @@ public import MathFin.Risk.Coherent
 public import MathFin.Risk.CompleteMixability
 public import MathFin.Risk.CompleteMixability.Average
 public import MathFin.Risk.CompleteMixability.LargeN
+public import MathFin.Risk.CompleteMixability.Parallelotope
 public import MathFin.Risk.CompleteMixability.Pairing
 public import MathFin.Risk.CompleteMixability.QuantileGrid
+public import MathFin.Risk.CompleteMixability.SelfSimilar
+public import MathFin.Risk.CompleteMixability.Triangle
 public import MathFin.Risk.CompleteMixability.UniformPiece
 public import MathFin.Risk.ConvexOrderSums
 -- The positions convention of the ADEH paper is the loss convention at L ↦ ρ(−L)
@@ -1059,6 +1108,7 @@ public import MathFin.Risk.PositionsConvention
 -- separation giving the representing probability measures (risk-side Hahn–Banach)
 public import MathFin.Risk.AcceptanceSet
 public import MathFin.Risk.Superhedging
+public import MathFin.Risk.SuperhedgingOnGrid
 -- Phase 1 (convex-duality unification): worst-case loss — the most conservative coherent risk
 -- measure, concrete instance of the ADEH representation (sup over the entire probability simplex)
 public import MathFin.Risk.WorstCaseRisk
@@ -1066,6 +1116,9 @@ public import MathFin.Risk.WorstCaseRisk
 -- Gaussian closed forms identified as the VaR of the law at z = Φ⁻¹(α)
 public import MathFin.Risk.ValueAtRisk
 public import MathFin.Risk.GaussianValueAtRisk
+-- Variance-forecasting recursions (EWMA, GARCH(1,1)): the deterministic recurrences, their
+-- weight-decay and long-run closed forms, and the Gaussian value-at-risk at the recursion output
+public import MathFin.Risk.VolatilityForecasting.GarchEwma
 -- Expected negative exposure, potential future exposure (the VaR of V⁺) and netting
 -- subadditivity on the CVA expected-exposure substrate; collateralized exposure under a
 -- Brownian-driven process, the collateral the same process a lag earlier

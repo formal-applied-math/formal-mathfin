@@ -114,7 +114,7 @@ noncomputable def cumulativeIntensity (r : ℝ → ℝ) (t : ℝ) : ℝ :=
 
 /-- **The constant-rate factor** `exp(−r (T − t))`: the discount factor of a flat short rate `r`
 over `[t, T]` and the survival probability of a flat hazard `r`, the instance of
-`survivalFromIntensity` at a constant intensity (`survivalFromIntensity_const`). `zcbFormula` and
+`survivalFromIntensity` at a constant intensity (`survivalFromIntensity_const`). `zcbPrice` and
 `survivalProbability` are defined as this function. -/
 noncomputable def constantRateFactor (r t T : ℝ) : ℝ := Real.exp (-(r * (T - t)))
 

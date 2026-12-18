@@ -33,8 +33,6 @@ volatility `σ · B(T − t)`, the library's Vasicek affine coefficient `vasicek
 
 ## Main results
 
-* `setIntegral_timeMeasure_Ioc_eq_intervalIntegral`: a `timeMeasure` integral over `(a, b]` is an
-  interval integral.
 * `timeIntegral_eq_half_sq_iff`: for functions continuous on `[t, ∞)`,
   `∫_t^T a = ½ (∫_t^T s)²` for all `T ≥ t` iff `a(T) = s(T) ∫_t^T s` for all `T ≥ t`.
 * `HJMModel.starDrift_eq_half_sq_iff`: the integrated and the pointwise drift condition of an HJM
@@ -66,26 +64,11 @@ namespace HJM
 
 open ItoIntegralL2
 
-/-- **A `timeMeasure` integral over `(a, b]` is an interval integral.** The case `a = 0` is
-`setIntegral_timeMeasure_Ioc_eq`. -/
-theorem setIntegral_timeMeasure_Ioc_eq_intervalIntegral {a b : ℝ≥0} (hab : a ≤ b) (g : ℝ → ℝ) :
-    ∫ u in Ioc a b, g (u : ℝ) ∂timeMeasure = ∫ x in (a : ℝ)..(b : ℝ), g x := by
-  rw [intervalIntegral.integral_of_le (NNReal.coe_le_coe.2 hab)]
-  have he := measurableEmbedding_nnrealCoe
-  have hpre : ((↑) : ℝ≥0 → ℝ) ⁻¹' Ioc (a : ℝ) (b : ℝ) = Ioc a b := by
-    ext s; simp
-  rw [← hpre, ← he.setIntegral_map, timeMeasure, he.map_comap,
-    Measure.restrict_restrict measurableSet_Ioc]
-  have hsub : Ioc (a : ℝ) (b : ℝ) ⊆ range ((↑) : ℝ≥0 → ℝ) := by
-    rintro x ⟨hx, -⟩
-    exact ⟨⟨x, (a.coe_nonneg.trans hx.le)⟩, rfl⟩
-  rw [inter_eq_left.mpr hsub]
-
 /-- The same for a function on `ℝ≥0`: `∫_{(a,b]} f = ∫_a^b f(max x a)`, the clamp making the
 integrand defined and continuous on all of `ℝ` when `f` is continuous on `[a, ∞)`. -/
 theorem setIntegral_timeMeasure_Ioc_eq_clamp {a b : ℝ≥0} (hab : a ≤ b) (f : ℝ≥0 → ℝ) :
     ∫ u in Ioc a b, f u ∂timeMeasure = ∫ x in (a : ℝ)..(b : ℝ), f (max x a).toNNReal := by
-  rw [← setIntegral_timeMeasure_Ioc_eq_intervalIntegral hab]
+  rw [← ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral hab]
   refine setIntegral_congr_fun measurableSet_Ioc fun u hu ↦ ?_
   simp [max_eq_left (NNReal.coe_le_coe.2 hu.1.le)]
 
@@ -220,7 +203,8 @@ theorem starVol_of_exp_vol {t T : ℝ≥0} (ht : t ≤ T) {ω : Ω} {σ κ : ℝ
     (h : ∀ u ∈ Ioc t T, M.vol t u ω = σ * Real.exp (-(κ * ((u : ℝ) - t)))) :
     M.starVol t T ω = σ * vasicekBondB κ ((T : ℝ) - t) := by
   rw [starVol, setIntegral_congr_fun measurableSet_Ioc h,
-    setIntegral_timeMeasure_Ioc_eq_intervalIntegral ht fun x ↦ σ * Real.exp (-(κ * (x - t)))]
+    ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral ht
+      (fun x ↦ σ * Real.exp (-(κ * (x - t))))]
   have hd (x : ℝ) : HasDerivAt (fun x ↦ -(σ / κ) * Real.exp (-(κ * (x - t))))
       (σ * Real.exp (-(κ * (x - t)))) x := by
     have h1 : HasDerivAt (fun x : ℝ ↦ -(κ * (x - (t : ℝ)))) (-κ) x := by
