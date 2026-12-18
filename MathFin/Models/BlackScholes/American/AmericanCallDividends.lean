@@ -28,7 +28,8 @@ dividend above the threshold can make stopping at the ex-date the better of the 
 
 **Black's approximation** is the maximum of the two European values, and it is a proved lower
 bound: both candidates are stopping rules of the exercise right, so the maximum is at most the
-market's American price (`blackApproximation_le_americanPrice`). Under the threshold the
+market's American price whenever the expected exercise values are bounded above
+(`blackApproximation_le_americanPrice`). Under the threshold the
 maximum collapses to the shifted-strike European value
 (`blackApproximation_eq_expiry_of_dividend_le_threshold`).
 
@@ -52,7 +53,8 @@ claimed here; it needs the continuous-time exercise-boundary analysis.
 * `MathFin.Contracts.BlackScholes.expectedExercise_exDate_le_expectedExercise_expiry`: the
   ex-date threshold.
 * `MathFin.Contracts.BlackScholes.blackApproximation_le_americanPrice`: the maximum of the two
-  European values bounds the American price from below.
+  European values bounds the American price from below, whenever the expected exercise values
+  are bounded above.
 * `MathFin.Contracts.BlackScholes.blackApproximation_eq_expiry_of_dividend_le_threshold`:
   under the threshold the maximum collapses to the shifted-strike value.
 
@@ -64,8 +66,8 @@ claimed here; it needs the continuous-time exercise-boundary analysis.
   when the dividend exceeds the interest forgone on the strike — the slide carries the
   condition in words; the algebraic threshold is derived here, not transcribed), slide 33
   "Black's Approximation" (the maximum of two European prices). The two-leg structure was
-  checked against a second source opened on 2026-12-18 (the Wikipedia article "Black's
-  approximation": European values at maturities `T` and the ex-dividend date, one strike).
+  checked against a second source, the Wikipedia article "Black's
+  approximation": European values at maturities `T` and the ex-dividend date, one strike.
 
 ## Tags
 
@@ -92,8 +94,6 @@ strike is unshifted; after the ex-date (`t > t₁`) the stock has dropped by the
 the dividends retained and reinvested. -/
 noncomputable def dividendCallExercise (D K r : ℝ) (t₁ t : ℝ≥0) : Payoff Unit :=
   europeanCallPayoff (K + if t₁ < t then D * Real.exp (r * ((t : ℝ) - t₁)) else 0) t
-
-variable (hWmeas : ∀ t, Measurable (W t)) (S₀ m r σ : ℝ)
 
 private theorem price_eq_integral_exerciseValue {g : ℝ≥0 → Payoff Unit}
     (M : Market Unit Ω) (Q : Measure Ω) (t : ℝ≥0) :

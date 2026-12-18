@@ -6374,10 +6374,11 @@ call at the shifted strike `K + D · e^{r(T − t₁)}`
 stopping at the ex-date is worth at most waiting to the horizon
 (`expectedExercise_exDate_le_expectedExercise_expiry`, by conditional Jensen for the positive
 part on the deflated-asset martingale); the maximum of the two European values — Black's
-approximation — is at most the American price of the exercise right
-(`blackApproximation_le_americanPrice`), and under the threshold the maximum collapses to the
-shifted-strike value (`blackApproximation_eq_expiry_of_dividend_le_threshold`). Corpus count
-1164 → 1165, all `full`. Not proved: the timing structure (that exercise, if at all, happens
+approximation — is at most the American price of the exercise right whenever the expected
+exercise values are bounded above (`blackApproximation_le_americanPrice`), and under the
+threshold the maximum collapses to the shifted-strike value
+(`blackApproximation_eq_expiry_of_dividend_le_threshold`). Corpus count
+1164 → 1165, one new `full` entry. Not proved: the timing structure (that exercise, if at all, happens
 only just before the ex-date — the continuous-time exercise-boundary analysis), and Black's
 printed escrowed-spot substitution for the first leg, which prices the same forward but a
 different European value than the exact shifted-strike price the lower bound uses.
