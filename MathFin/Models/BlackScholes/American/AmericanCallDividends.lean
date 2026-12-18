@@ -280,4 +280,67 @@ theorem expectedExercise_exDate_le_expectedExercise_expiry
     _ ≤ Real.exp (-r * (T : ℝ)) * ∫ ω, max (pathAssets S₀ m σ W () T ω - b) 0 ∂Q :=
         mul_le_mul_of_nonneg_left hscale hnonneg
 
+/-- **Black's approximation bounds the American price from below.** Both candidate exercises —
+waiting to the horizon (the European call at the strike shifted by the dividend grown at the
+money-market rate) and stopping at the ex-date (the European call at the unshifted strike) —
+are stopping rules of the exercise right, so under the bound on the expected exercise values
+that makes `Market.americanPrice` a price, the maximum of the two European values is at most
+the American price. Black's approximation is this maximum; the true American price is at
+least it. -/
+theorem blackApproximation_le_americanPrice
+    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+    {S₀ m r σ D K : ℝ} {t₁ T H : ℝ≥0} (ht₁T : t₁ < T) (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 < K)
+    (hσ : 0 < σ) (ht₁ : 0 < (t₁ : ℝ)) (hT : 0 < (T : ℝ)) (hD : 0 ≤ D)
+    (hC : ∀ θ : StoppingRule (market μ hWmeas S₀ m r σ).𝓕 T,
+        ∫ ω, (market μ hWmeas S₀ m r σ).exerciseValue
+            (dividendCallExercise D K r t₁) (θ.time ω) ω
+            ∂ (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) ≤ C) :
+    max (bsCallFormula K r σ S₀ t₁)
+        (bsCallFormula (K + D * Real.exp (r * ((T : ℝ) - t₁))) r σ S₀ T)
+      ≤ (market μ hWmeas S₀ m r σ).americanPrice
+          (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+          (dividendCallExercise D K r t₁) T := by
+  have hKC : 0 < K + D * Real.exp (r * ((T : ℝ) - t₁)) := by
+    have hexp := Real.exp_pos (r * ((T : ℝ) - t₁))
+    have hprod : 0 ≤ D * Real.exp (r * ((T : ℝ) - t₁)) := mul_nonneg hD hexp.le
+    linarith
+  have hleg1 := expectedExercise_exDate_eq_bsCallFormula hW hWmeas (D := D) (r := r) (m := m) (ht₁T.le.trans hTH) hS₀ hK hσ ht₁
+  have hlegT := expectedExercise_expiry_eq_bsCallFormula hW hWmeas (D := D) (r := r) (m := m) ht₁T hTH hS₀ hKC hσ hT
+  have h1 : ∫ ω, (market μ hWmeas S₀ m r σ).exerciseValue
+        (dividendCallExercise D K r t₁) t₁ ω ∂ (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+      ≤ (market μ hWmeas S₀ m r σ).americanPrice
+          (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (dividendCallExercise D K r t₁) T := by
+    simpa [StoppingRule.constant] using Market.integral_le_americanPrice hC
+      (StoppingRule.constant _ _ t₁ ht₁T.le)
+  have h2 : ∫ ω, (market μ hWmeas S₀ m r σ).exerciseValue
+        (dividendCallExercise D K r t₁) T ω ∂ (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+      ≤ (market μ hWmeas S₀ m r σ).americanPrice
+          (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (dividendCallExercise D K r t₁) T := by
+    simpa [StoppingRule.constant] using Market.integral_le_americanPrice hC
+      (StoppingRule.constant _ _ T le_rfl)
+  rw [← hleg1, ← hlegT]
+  exact max_le h1 h2
+
+/-- **Under the ex-date threshold, Black's approximation is its first European value.** When the
+dividend does not exceed the interest forgone on the strike, stopping at the ex-date is
+dominated by waiting to the horizon, so the maximum of the two European values collapses to
+the shifted-strike European value at the horizon. -/
+theorem blackApproximation_eq_expiry_of_dividend_le_threshold
+    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+    {S₀ m r σ D K : ℝ} {t₁ T H : ℝ≥0} (ht₁T : t₁ < T) (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 < K)
+    (hσ : 0 < σ) (ht₁ : 0 < (t₁ : ℝ)) (hT : 0 < (T : ℝ)) (hD : 0 ≤ D)
+    (hDthr : D ≤ K * (1 - Real.exp (-r * ((T : ℝ) - t₁)))) :
+    max (bsCallFormula K r σ S₀ t₁)
+        (bsCallFormula (K + D * Real.exp (r * ((T : ℝ) - t₁))) r σ S₀ T)
+      = bsCallFormula (K + D * Real.exp (r * ((T : ℝ) - t₁))) r σ S₀ T := by
+  have hKC : 0 < K + D * Real.exp (r * ((T : ℝ) - t₁)) := by
+    have hexp := Real.exp_pos (r * ((T : ℝ) - t₁))
+    have hprod : 0 ≤ D * Real.exp (r * ((T : ℝ) - t₁)) := mul_nonneg hD hexp.le
+    linarith
+  have hleg1 := expectedExercise_exDate_eq_bsCallFormula hW hWmeas (D := D) (r := r) (m := m) (ht₁T.le.trans hTH) hS₀ hK hσ ht₁
+  have hlegT := expectedExercise_expiry_eq_bsCallFormula hW hWmeas (D := D) (r := r) (m := m) ht₁T hTH hS₀ hKC hσ hT
+  have hthr := expectedExercise_exDate_le_expectedExercise_expiry hW hWmeas (S₀ := S₀) (m := m) ht₁T.le hTH hσ hDthr
+  rw [← hleg1, ← hlegT]
+  exact max_eq_right hthr
+
 end MathFin.Contracts.BlackScholes
