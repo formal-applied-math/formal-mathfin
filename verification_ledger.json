@@ -5022,6 +5022,13 @@
       "input_hash": "aa8b6e242d5f79639d3c0b0094573d64c17fce5322cd22aa333af4d754e56ff7",
       "verified_at_commit": "b6e3558"
     },
+    "mf-libor-payment-martingale": {
+      "benchmark_file": "interest_rates.json",
+      "date": "2026-12-18",
+      "elapsed_s": 10.0,
+      "input_hash": "62489da5f74cda26f7f4e048482fe82176aad8d19ff8354a7ba41cbde08a2f2e",
+      "verified_at_commit": "4d74af1a"
+    },
     "mf-life-annuity-due-constant-force": {
       "benchmark_file": "actuarial.json",
       "date": "2026-12-17",
