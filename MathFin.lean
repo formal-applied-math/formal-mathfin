@@ -1038,6 +1038,7 @@ public import MathFin.Models.Binomial.DCFTrinomialExample
 public import MathFin.Models.Binomial.MultiPeriodFTAP
 public import MathFin.Models.Jumps.JumpDiffusionThinning
 public import MathFin.Models.Rates.ABCDBlack76
+public import MathFin.Models.BlackScholes.American.AmericanCallDividends
 public import MathFin.Models.BlackScholes.American.AmericanPutEuropeanBound
 public import MathFin.Models.BlackScholes.American.PremiumStrict
 public import MathFin.Models.BlackScholes.American.AmericanMarketPrice

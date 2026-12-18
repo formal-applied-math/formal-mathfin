@@ -5175,3 +5175,30 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae
+
+/-! ### The American call with a cash dividend: the ex-date threshold and Black's bound (2026-12-18) -/
+
+/-- info: 'MathFin.Contracts.BlackScholes.expectedExercise_exDate_eq_bsCallFormula' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.expectedExercise_exDate_eq_bsCallFormula
+
+/-- info: 'MathFin.Contracts.BlackScholes.expectedExercise_expiry_eq_bsCallFormula' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.expectedExercise_expiry_eq_bsCallFormula
+
+/-- info: 'MathFin.Contracts.BlackScholes.expectedExercise_exDate_le_expectedExercise_expiry'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.expectedExercise_exDate_le_expectedExercise_expiry
+
+/-- info: 'MathFin.Contracts.BlackScholes.blackApproximation_le_americanPrice' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.blackApproximation_le_americanPrice
+
+/-- info: 'MathFin.Contracts.BlackScholes.blackApproximation_eq_expiry_of_dividend_le_threshold'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.blackApproximation_eq_expiry_of_dividend_le_threshold

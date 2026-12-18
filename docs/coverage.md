@@ -6359,3 +6359,25 @@ were removed from this file on 2026-05-30, when the SymPy and Isabelle backends
 were stripped (the project is Lean-only). They remain in git history. The
 2026-05-29 honesty re-audit — the basis for the current counts above — is also
 recorded in `docs/archive/deep-review-2026-05-29.md`.
+
+### The American call with a cash dividend: the ex-date threshold and Black's bound (2026-12-18)
+
+One `full` entry, `mf-american-call-dividends`, in
+`MathFin/Models/BlackScholes/American/AmericanCallDividends.lean`. In the Black–Scholes market
+under its Girsanov pricing measure, for the exercise right of a call on a stock paying one cash
+dividend `D` at the ex-date `t₁` (`dividendCallExercise`: the plain call payoff at `t ≤ t₁`,
+the call at the strike shifted by `D · e^{r(t − t₁)}` after it, on the cum-dividend wealth), the
+two candidate stopping values are the European call at the unshifted strike and the European
+call at the shifted strike `K + D · e^{r(T − t₁)}`
+(`expectedExercise_exDate_eq_bsCallFormula`, `expectedExercise_expiry_eq_bsCallFormula`); if
+`D ≤ K(1 − e^{−r(T − t₁)})` — the dividend does not exceed the interest forgone on the strike —
+stopping at the ex-date is worth at most waiting to the horizon
+(`expectedExercise_exDate_le_expectedExercise_expiry`, by conditional Jensen for the positive
+part on the deflated-asset martingale); the maximum of the two European values — Black's
+approximation — is at most the American price of the exercise right
+(`blackApproximation_le_americanPrice`), and under the threshold the maximum collapses to the
+shifted-strike value (`blackApproximation_eq_expiry_of_dividend_le_threshold`). Corpus count
+1164 → 1165, all `full`. Not proved: the timing structure (that exercise, if at all, happens
+only just before the ex-date — the continuous-time exercise-boundary analysis), and Black's
+printed escrowed-spot substitution for the first leg, which prices the same forward but a
+different European value than the exact shifted-strike price the lower bound uses.

@@ -95,47 +95,6 @@ noncomputable def dividendCallExercise (D K r : ℝ) (t₁ t : ℝ≥0) : Payoff
 
 variable (hWmeas : ∀ t, Measurable (W t)) (S₀ m r σ : ℝ)
 
-/-- The threshold algebra: when the dividend grown at the money-market rate does not exceed the
-strike's own growth over the remaining life, the ex-date payoff carried to the horizon does not
-exceed the horizon payoff of the shifted-strike call. -/
-private theorem grown_payoff_le_shifted_payoff (K D e w : ℝ) (he : 0 ≤ e)
-    (h : D * e ≤ K * (e - 1)) :
-    e * max (w - K) 0 ≤ max (e * w - (K + D * e)) 0 := by
-  rcases le_or_gt K w with hw | hw
-  · have h1 : 0 ≤ e * w - (K + D * e) := by
-      have hew : e * K ≤ e * w := by
-        have h5 := mul_le_mul_of_nonneg_right hw he
-        rw [mul_comm K e, mul_comm w e] at h5
-        exact h5
-      have h2 : D * e ≤ e * K - K := by
-        rw [mul_sub, mul_comm K e] at h
-        linarith
-      linarith
-    rw [max_eq_left (show 0 ≤ w - K by linarith), max_eq_left h1, mul_sub]
-    have h3 : K * e ≥ K + D * e := by linarith
-    linarith
-  · rw [max_eq_right (show w - K ≤ 0 by linarith), mul_zero]
-    exact le_max_of_le_right le_rfl
-
-/-- The positive part of a shifted argument is convex, the conditional Jensen step of the
-ex-date threshold. -/
-private theorem convexOn_max_sub (b : ℝ) : ConvexOn ℝ Set.univ fun x => max (x - b) 0 :=
-  ⟨convex_univ (𝕜 := ℝ), fun x _ y _ a₁ a₂ ha₁ ha₂ hab => by
-    simp only [smul_eq_mul]
-    have hseg : a₁ * x + a₂ * y - b = a₁ * (x - b) + a₂ * (y - b) := by
-      have hb2 : a₁ * b + a₂ * b = b := by rw [← add_mul, hab, one_mul]
-      linarith
-    rcases le_or_gt (a₁ * (x - b) + a₂ * (y - b)) 0 with hle | hgt
-    · rw [hseg, max_eq_right hle]
-      exact add_nonneg (mul_nonneg ha₁ (le_max_of_le_right le_rfl))
-        (mul_nonneg ha₂ (le_max_of_le_right le_rfl))
-    · rw [hseg, max_eq_left (le_of_lt hgt)]
-      have e1 : a₁ * (x - b) ≤ a₁ * max (x - b) 0 :=
-        mul_le_mul_of_nonneg_left (le_max_of_le_left le_rfl) ha₁
-      have e2 : a₂ * (y - b) ≤ a₂ * max (y - b) 0 :=
-        mul_le_mul_of_nonneg_left (le_max_of_le_left le_rfl) ha₂
-      linarith⟩
-
 private theorem price_eq_integral_exerciseValue {g : ℝ≥0 → Payoff Unit}
     (M : Market Unit Ω) (Q : Measure Ω) (t : ℝ≥0) :
     M.price Q (.pay t (g t)) = ∫ ω, M.exerciseValue g t ω ∂Q := by
@@ -242,7 +201,7 @@ theorem expectedExercise_exDate_le_expectedExercise_expiry
   -- conditional Jensen for the positive part
   have hJ := ConvexOn.map_condExp_le_univ (E := ℝ) (m := M.𝓕 t₁) (mα := mΩ) (μ := Q)
     (f := fun ω => pathAssets S₀ m σ W () T ω) (φ := fun x => max (x - b) 0)
-    hle (convexOn_max_sub b)
+    hle (convexOn_call_payoff_spot b)
     ((continuous_id.sub continuous_const).max continuous_const).lowerSemicontinuous
     hintPAT (hintPAT.sub (integrable_const b)).pos_part
   -- the martingale identity evaluates the conditional expectation of the asset
@@ -292,7 +251,25 @@ theorem expectedExercise_exDate_le_expectedExercise_expiry
       ≤ max (Real.exp (r * Δ) * pathAssets S₀ m σ W () t₁ ω - b) 0 := by
     intro ω
     rw [hb]
-    exact grown_payoff_le_shifted_payoff K D (Real.exp (r * Δ)) _ hepos.le hD'
+    rcases le_or_gt (pathAssets S₀ m σ W () t₁ ω) K with hwk | hwk
+    · rw [max_eq_right (show pathAssets S₀ m σ W () t₁ ω - K ≤ 0 by linarith), mul_zero]
+      exact le_max_of_le_right le_rfl
+    · have h1 : 0 ≤ Real.exp (r * Δ) * pathAssets S₀ m σ W () t₁ ω
+          - (K + D * Real.exp (r * Δ)) := by
+        have hew : K * Real.exp (r * Δ) ≤ Real.exp (r * Δ) * pathAssets S₀ m σ W () t₁ ω := by
+          have h5 := mul_le_mul_of_nonneg_right (le_of_lt hwk) hepos.le
+          rw [mul_comm (pathAssets S₀ m σ W () t₁ ω) (Real.exp (r * Δ))] at h5
+          exact h5
+        have h2 : D * Real.exp (r * Δ) ≤ Real.exp (r * Δ) * K - K := by
+          linear_combination (norm := ring_nf) hD'
+          exact le_refl 0
+        linarith
+      rw [max_eq_left (show 0 ≤ pathAssets S₀ m σ W () t₁ ω - K by linarith),
+        max_eq_left h1, mul_sub]
+      have h3 : K * Real.exp (r * Δ) ≥ K + D * Real.exp (r * Δ) := by
+        rw [mul_comm K (Real.exp (r * Δ))]
+        linarith
+      linarith
   have hptI : Real.exp (r * Δ) * ∫ ω, max (pathAssets S₀ m σ W () t₁ ω - K) 0 ∂Q
       ≤ ∫ ω, max (Real.exp (r * Δ) * pathAssets S₀ m σ W () t₁ ω - b) 0 ∂Q := by
     rw [← integral_const_mul]

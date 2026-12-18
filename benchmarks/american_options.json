@@ -791,6 +791,33 @@
           "note": "The strictness statements are classical (Hull ch. 11 early exercise; Carr-Jarrow-Myneni 1992 for the decomposition context). The formalization was substantially AI-assisted (ZCode/GLM-5.3, 2026-12)."
         }
       }
+    },
+    {
+      "id": "mf-american-call-dividends",
+      "name": "American Call With One Cash Dividend: Ex-Date Threshold and Black's Bound",
+      "description": "In the Black-Scholes market under its Girsanov pricing measure, for the exercise right of a call on a stock paying one cash dividend D at the ex-date t1 (the plain call payoff at t <= t1, the call at the strike shifted by D*e^(r(t-t1)) after the ex-date), the two candidate stopping values are the European call at the unshifted strike and the European call at the shifted strike K + D*e^(r(T-t1)); if D <= K*(1 - e^(-r(T-t1))) stopping at the ex-date is worth at most waiting to the horizon, and the maximum of the two European values - Black's approximation - is at most the American price of the exercise right.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.American.AmericanCallDividends\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem black_approx_call_dividends_thm\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [MeasureTheory.IsProbabilityMeasure μ]\n    {W : ℝ≥0 → Ω → ℝ}\n    (hW : ProbabilityTheory.IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    {S₀ m r σ D K C : ℝ} {t₁ T H : ℝ≥0} (ht₁T : t₁ < T) (hTH : T ≤ H) (hS₀ : 0 < S₀)\n    (hK : 0 < K) (hσ : 0 < σ) (ht₁ : 0 < (t₁ : ℝ)) (hT : 0 < (T : ℝ)) (hD : 0 ≤ D)\n    (hC : ∀ θ : MathFin.StoppingRule (MathFin.Contracts.BlackScholes.market μ hWmeas S₀ m r σ).𝓕 T,\n        ∫ ω, (MathFin.Contracts.BlackScholes.market μ hWmeas S₀ m r σ).exerciseValue\n            (MathFin.Contracts.BlackScholes.dividendCallExercise D K r t₁) (θ.time ω) ω\n            ∂ (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) ≤ C) :\n    max (MathFin.bsCallFormula K r σ S₀ t₁)\n        (MathFin.bsCallFormula (K + D * Real.exp (r * ((T : ℝ) - t₁))) r σ S₀ T)\n      ≤ (MathFin.Contracts.BlackScholes.market μ hWmeas S₀ m r σ).americanPrice\n          (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n          (MathFin.Contracts.BlackScholes.dividendCallExercise D K r t₁) T :=\n  MathFin.Contracts.BlackScholes.blackApproximation_le_americanPrice hW hWmeas ht₁T hTH hS₀ hK\n    hσ ht₁ hT hD hC\n"
+      },
+      "metadata": {
+        "chapter": 15,
+        "reference": "Black's approximation (Hull, OFOD 11th edition, ch. 15 slides 31-33)",
+        "citations": [
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 15 slides 31-33"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full proofs of the statements as stated: the two constant-rule stopping values equal the two Black-Scholes European values (expectedExercise_exDate_eq_bsCallFormula, expectedExercise_expiry_eq_bsCallFormula); the ex-date threshold - if D <= K*(1 - e^(-r(T-t1))) the stop-at-ex-date value is at most the wait-to-horizon value (expectedExercise_exDate_le_expectedExercise_expiry, by conditional Jensen for the positive part on the deflated-asset martingale); the maximum of the two European values is at most Market.americanPrice under the bound hC on the expected exercise values that the American price's definition carries as a hypothesis (the same pattern price_pay_le_americanPrice assumes; no concrete bound C is constructed); and the collapse of the maximum to the shifted-strike value under the threshold. The legs are the exact European prices in the shifted-strike reading on the cum-dividend wealth; Black's printed first leg substitutes the escrowed spot S0 - PV(D) into Black-Scholes, which prices the same forward but a different European value than the exact price the lower bound needs. The timing structure (that exercise, if at all, happens only just before the ex-date) is not claimed. Axioms-clean.",
+        "provenance": {
+          "source": "mathfin",
+          "model": "ZCode/GLM-5.3-flash",
+          "note": "The formalization was substantially AI-assisted."
+        }
+      }
     }
   ]
 }
