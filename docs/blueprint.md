@@ -295,6 +295,7 @@ graph TD
   jumpDiffusionIncompleteness["Incompleteness of jump-diffusion markets"]:::proved
   jumpDiffusionPrice["Jump-diffusion prices under the Esscher pricing measure"]:::proved
   kyleMarketPricingMeasure["The Kyle market is priced by its own measure"]:::proved
+  lmmForwardMartingale["LIBOR market model forward martingale"]:::proved
   localMartingaleIffZeroDrift["A drift plus a local martingale is a local martingale iff the drift vanishes"]:::proved
   logUtilityAcceptance["Acceptance sets from expected utility"]:::proved
   lpPositionPrice["An AMM liquidity position is a contract"]:::proved
@@ -514,7 +515,6 @@ graph TD
     hjmMusiela["HJM Musiela parametrization"]:::frontier
     hjmShortRate["HJM induces a short-rate model"]:::frontier
     jarrowYildirimIndexSde["Jarrow–Yildirim: the index SDE, the real-rate drift shift and the year-on-year caplet"]:::frontier
-    lmmForwardMartingale["LIBOR market model forward martingale"]:::frontier
   end
   subgraph frontier_valuationTrees["⏳ frontier · Valuation · Trees"]
     binomialAmericanHedge["The binomial American value is the cost of its hedge with consumption"]:::frontier
@@ -945,6 +945,7 @@ graph TD
   emm --> kyleMarketPricingMeasure
   market --> kyleMarketPricingMeasure
   pricingMeasure --> kyleMarketPricingMeasure
+  forwardMeasure --> lmmForwardMartingale
   localMartingale --> localMartingaleIffZeroDrift
   finiteVariationLocalMartingale --> localMartingaleIffZeroDrift
   coherentRiskMeasure --> logUtilityAcceptance
@@ -1970,7 +1971,6 @@ graph TD
   expectedShortfallCoherent --> kusuoka
   coherentRiskMeasure --> kusuoka
   brownianMotion --> lawIteratedLogarithm
-  changeOfNumeraire --> lmmForwardMartingale
   changeOfNumeraire --> logOptimalNumeraire
   continuousFtap --> logOptimalNumeraire
   longstaffSchwartzPopulation --> longstaffSchwartz
@@ -2259,6 +2259,7 @@ graph TD
 | `thm:jump-diffusion-incompleteness` Incompleteness of jump-diffusion markets | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-incompleteness%22%20in%3Abody) |
 | `thm:jump-diffusion-price` Jump-diffusion prices under the Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-price%22%20in%3Abody) |
 | `thm:kyle-market-pricing-measure` The Kyle market is priced by its own measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akyle-market-pricing-measure%22%20in%3Abody) |
+| `thm:lmm-forward-martingale` LIBOR market model forward martingale | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Almm-forward-martingale%22%20in%3Abody) |
 | `thm:local-martingale-iff-zero-drift` A drift plus a local martingale is a local martingale iff the drift vanishes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alocal-martingale-iff-zero-drift%22%20in%3Abody) |
 | `thm:log-utility-acceptance` Acceptance sets from expected utility | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alog-utility-acceptance%22%20in%3Abody) |
 | `thm:lp-position-price` An AMM liquidity position is a contract | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alp-position-price%22%20in%3Abody) |
@@ -2423,7 +2424,6 @@ graph TD
 | `thm:kou-jump-diffusion` Kou double-exponential jump-diffusion | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akou-jump-diffusion%22%20in%3Abody) |
 | `thm:kusuoka` Kusuoka representation | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akusuoka%22%20in%3Abody) |
 | `thm:law-iterated-logarithm` Law of the iterated logarithm | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alaw-iterated-logarithm%22%20in%3Abody) |
-| `thm:lmm-forward-martingale` LIBOR market model forward martingale | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Almm-forward-martingale%22%20in%3Abody) |
 | `thm:log-optimal-numeraire` Log-optimal portfolio is the numéraire | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alog-optimal-numeraire%22%20in%3Abody) |
 | `thm:longstaff-schwartz` Longstaff–Schwartz regression for American options | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alongstaff-schwartz%22%20in%3Abody) |
 | `thm:martingale-representation-vector` Vector martingale representation | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amartingale-representation-vector%22%20in%3Abody) |

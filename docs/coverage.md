@@ -6361,3 +6361,47 @@ were removed from this file on 2026-05-30, when the SymPy and Isabelle backends
 were stripped (the project is Lean-only). They remain in git history. The
 2026-05-29 honesty re-audit — the basis for the current counts above — is also
 recorded in `docs/archive/deep-review-2026-05-29.md`.
+
+### Forward LIBOR under the payment-date measure
+
+The `full` entry `mf-libor-payment-martingale` in `benchmarks/interest_rates.json` proves
+the single-period result in [LiborMartingale](../MathFin/Models/Rates/LiborMartingale.lean).
+The two bond prices use the same discount process. Conditional payment discounts are positive
+almost surely before fixing, and the payment discount times the rate is integrable at each
+observation. The rate stays constant after fixing. For a `BondModel` with an adapted fixing
+discount, `condExp_libor_forward` identifies this process with the conditional mean of the
+caplet fixing.
+
+Given an exponential Wiener fixing under the payment measure, `forwardLibor_wiener`
+recovers every earlier observation in the natural filtration by truncating the kernel.
+`BondModel.caplet_wiener` derives the Black formula with the kernel norm as total
+volatility and the initial bond ratio determining the forward.
+`BondModel.libor_consistency` proves the martingale, the forward representation
+and the Black price for the same bond model and payment measure.
+
+`BondModel.adjacent_measure` changes payment measures for payoffs known by the earlier
+payment date. For dates S, T and U, let L and N be the S-to-T and T-to-U forwards
+and let ε be the second accrual. Under the U measure, the conditional mean change
+of L before S is −ε times the conditional covariance of the two future rates divided
+by 1 + ε N at observation. The limit proof derives both
+martingales ending at U from the original discount process and the U-payment
+measure.
+`forwardLibor_adjacent_drift_limit` gives the one-step drift along dates approaching
+observation from the right on a standard Borel space. Under the conditional law,
+`HasLiborDiffusion` requires each rate increment divided by the square root of
+elapsed time to approximate its spot volatility times a unit shock in mean square.
+`HasLiborDiffusion.covariance` derives the covariance rate by Cauchy–Schwarz.
+The shocks may vary with the step.
+
+For two adjacent rates with constant volatilities, `libor_global_paths` constructs
+positive continuous adapted paths under the later payment measure. The later
+forward is a true exponential martingale. The earlier forward uses a correlated
+rotation of two independent Brownian motions and the integral of the bounded
+state-dependent drift. The construction allows correlation at either endpoint.
+
+`libor_diffusion_of_independent` verifies the local mean-square expansions for
+these paths. A Gaussian exponential moment bounds the squared remainder uniformly
+over the possible drift increments. Dividing its expectation by the step gives a
+quantity tending to zero. `libor_global_covariance` derives the conditional covariance
+rate at every fixed date. This is a two-rate construction. Recovering a discount
+process for a full tenor grid is outside this result.
