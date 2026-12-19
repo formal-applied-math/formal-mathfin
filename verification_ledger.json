@@ -2526,9 +2526,9 @@
     "mf-contango-basis-convergence": {
       "benchmark_file": "commodities.json",
       "date": "2026-12-19",
-      "elapsed_s": 3.3,
-      "input_hash": "258b936984d2274879df16c34b5bac53087af64a1bd60531623baae076a86177",
-      "verified_at_commit": "3ef25da"
+      "elapsed_s": 2.7,
+      "input_hash": "edc959af43641add891c6580d060f2cc610028510529934cc2a9e832267a4113",
+      "verified_at_commit": "d0f84d1"
     },
     "mf-continuous-cds-par-spread": {
       "benchmark_file": "credit.json",
