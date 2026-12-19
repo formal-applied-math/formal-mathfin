@@ -97,7 +97,7 @@ curve `L` (the futures price at `t` is `exp(L t)`), mean-reversion speed `a` and
 The correction subtracts half the Vasicek variance `s²(1 − e^{−2at})/(2a)` of the log
 spot at `t`, because the futures price is the mean of `exp`. Junk at `a = 0`, where the
 division is `0` (the value there is `L t`, not the `a → 0` limit `L t − s²·t/2`); every
-statement below carries `a ≠ 0` or `0 < a`. -/
+public theorem below carries `a ≠ 0` or `0 < a`. -/
 noncomputable def calibLevel (L : ℝ → ℝ) (a s t : ℝ) : ℝ :=
   L t - s ^ 2 / (4 * a) * (1 - Real.exp (-(2 * a * t)))
 
