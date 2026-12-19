@@ -33,7 +33,7 @@ strike, so the realised surface carries no calendar spread inversion between the
 ## Main definitions
 
 * `crossingAlpha`, `crossingBeta`: the linear coefficients `α`, `β` of the crossing equation.
-* `crossingQuad`: the quadratic left side of the first squaring,
+* `crossingQuad`: the quadratic side of the first squaring, the right side as the paper prints it,
   `b₁²((k − m₁)² + σ₁²) − b₂²((k − m₂)² + σ₂²) − (α + βk)²`.
 * `crossingQuartic`: the slice-crossing quartic, the first squaring's left side squared minus
   its right side squared.
@@ -177,19 +177,16 @@ theorem variance_le_of_eval_crossingQuartic_ne (p q : Params)
       ((variance_continuous q).sub (variance_continuous p) |>.continuousOn) hmem
     exact hne x hx
 
-/-- **No quartic root plus a dominance witness order the smiles.** For butterfly-free slices
-the total variance is positive at every log-strike (`butterflyFreeFormula_iff`), and the
-total-variance call is strictly increasing there, so the variance order lifts to the
-SVI-smiled call prices at every positive strike. -/
+/-- **No quartic root plus a dominance witness order the smiles.** The total-variance call is
+strictly increasing in total variance on the positive axis, so the variance order lifts to the
+SVI-smiled call prices at every positive strike wherever both slices' total variance is
+positive. -/
 theorem bsSmile_le_of_eval_crossingQuartic_ne (p q : Params)
-    (hb : butterflyFreeFormula.eval p = true) (hbq : butterflyFreeFormula.eval q = true)
     (h : ∀ k, (crossingQuartic p q).eval k ≠ 0) {k₀ : ℝ} (hw : variance p k₀ < variance q k₀)
-    {K : ℝ} (hK : 0 < K) :
+    (hv : ∀ k, 0 < variance p k) (hvq : ∀ k, 0 < variance q k) {K : ℝ} (hK : 0 < K) :
     bsSmile p K ≤ bsSmile q K := by
-  have hvp : ∀ k, 0 < variance p k := ((butterflyFreeFormula_iff p).1 hb).2.2.2.1
-  have hvq : ∀ k, 0 < variance q k := ((butterflyFreeFormula_iff q).1 hbq).2.2.2.1
   rw [bsSmile, bsSmile]
-  exact ((strictMonoOn_totalVarianceCall hK one_pos).le_iff_le (hvp _) (hvq _)).mpr
+  exact ((strictMonoOn_totalVarianceCall hK one_pos).le_iff_le (hv _) (hvq _)).mpr
     (variance_le_of_eval_crossingQuartic_ne p q h hw _)
 
 /-- **Gatheral–Jacquier's slice-crossing quartic in the market form.** Two butterfly-free raw
@@ -211,9 +208,11 @@ theorem exists_market_call_le_of_eval_crossingQuartic_ne (p q : Params)
         ∀ K > 0, M.price Q (europeanCall K 1) ≤ M'.price Q' (europeanCall K 1) := by
   obtain ⟨M, Q, hN, hA, hQ, hP, hC⟩ := exists_market_of_butterflyFreeFormula hb
   obtain ⟨M', Q', hN', hA', hQ', hP', hC'⟩ := exists_market_of_butterflyFreeFormula hbq
+  have hvp : ∀ k, 0 < variance p k := ((butterflyFreeFormula_iff p).1 hb).2.2.2.1
+  have hvq : ∀ k, 0 < variance q k := ((butterflyFreeFormula_iff q).1 hbq).2.2.2.1
   refine ⟨M, M', Q, Q', hN, hN', hA, hA', hQ, hQ', hP, hP', hC, hC', fun K hK ↦ ?_⟩
   rw [hC K hK, hC' K hK]
-  exact bsSmile_le_of_eval_crossingQuartic_ne p q hb hbq h hw hK
+  exact bsSmile_le_of_eval_crossingQuartic_ne p q h hw hvp hvq hK
 
 /-- The crossing quartic has degree at most four: it is built from quadratics by two
 squarings and one multiplication. -/
