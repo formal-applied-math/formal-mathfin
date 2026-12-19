@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye, Raphael Coelho
+Authors: Yang Ye, Raphael Coelho, Code-yD
 -/
 module
 
@@ -70,6 +70,9 @@ market makers, building on the constant-product substrate in
 * `v3PositionValue_at_lower`, `v3PositionValue_at_upper`, `v3PositionValue_nonneg`: the position
   is worth all token X at `s = a`, all token Y at `s = b` (for `a < b`), and is nonnegative for
   `L ≥ 0` and `0 < a ≤ b`.
+* `v3PositionValue_eq_clamped`, `continuous_v3PositionValue`, `monotoneOn_v3PositionValue`:
+  for `0 < a ≤ b`, the value is continuous in the square-root price and, for `L ≥ 0`,
+  nondecreasing on the nonnegative half-line.
 * `v3PositionValue_eq_coveredCall_of_le`, `v3PositionValue_eq_coveredCall_of_lt`,
   `v3PositionValue_le_coveredCall`: with `0 < a ≤ b`, the position's value equals the covered-call
   payoff `x_max·(s² − max (s² − a·b) 0)` for `0 ≤ s ≤ a` and for `s > b`, and is bounded above
@@ -388,6 +391,58 @@ theorem v3PositionValue_nonneg {L a b s : ℝ} (hL : 0 ≤ L) (ha : 0 < a) (hab 
     exact add_nonneg (mul_nonneg hL (by linarith [not_le.mp hsa]))
       (mul_nonneg (sq_nonneg s) (mul_nonneg hL (sub_nonneg.mpr (one_div_le_one_div_of_le hs' hsb))))
   · exact mul_nonneg hL (by linarith)
+
+/-- Evaluate the in-range quadratic at the square-root price clamped to `[a, b]`.
+Below `a`, the correction values the fixed X holding at `s²` instead of `a²`. -/
+theorem v3PositionValue_eq_clamped {L a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (s : ℝ) :
+    v3PositionValue L a b s =
+      let u := max a (min s b)
+      let m := min s a
+      L * (2 * u - a - b⁻¹ * (u * u)) + L * (a⁻¹ - b⁻¹) * (m * m - a ^ 2) := by
+  have hb : 0 < b := ha.trans_le hab
+  unfold v3PositionValue realReserveX realReserveY
+  by_cases hsa : s ≤ a
+  · rw [max_eq_left ((min_le_left _ _).trans hsa), min_eq_left hsa, ite_eq_left hsa]
+    field_simp
+    ring
+  rw [ite_eq_right hsa, min_eq_right (not_le.mp hsa).le]
+  by_cases hsb : s ≤ b
+  · rw [min_eq_left hsb, max_eq_right (not_le.mp hsa).le, ite_eq_left hsb]
+    have hs : 0 < s := ha.trans (not_le.mp hsa)
+    field_simp
+    ring
+  · rw [min_eq_right (not_le.mp hsb).le, max_eq_right hab, ite_eq_right hsb]
+    field_simp
+    ring
+
+/-- A v3 position's value is continuous across both ends of the range. -/
+theorem continuous_v3PositionValue {L a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    Continuous (v3PositionValue L a b) := by
+  rw [funext (v3PositionValue_eq_clamped (L := L) ha hab)]
+  fun_prop
+
+/-- With nonnegative liquidity, the value is nondecreasing in the square-root price on
+`[0, ∞)`. Below the range the X holding is valued at the square of that price. -/
+theorem monotoneOn_v3PositionValue {L a b : ℝ} (hL : 0 ≤ L) (ha : 0 < a) (hab : a ≤ b) :
+    MonotoneOn (v3PositionValue L a b) (Set.Ici 0) := by
+  have hquad (u v : ℝ) (huv : u ≤ v) (hv : v ≤ b) :
+      2 * u - a - b⁻¹ * (u * u) ≤ 2 * v - a - b⁻¹ * (v * v) := by
+    have hb := ha.trans_le hab
+    apply sub_nonneg.mp
+    calc
+      0 ≤ (v - u) * ((b - v) + (b - u)) / b :=
+        div_nonneg (mul_nonneg (sub_nonneg.mpr huv)
+          (add_nonneg (sub_nonneg.mpr hv) (sub_nonneg.mpr (huv.trans hv)))) hb.le
+      _ = _ := by field_simp; ring
+  intro x hx y hy hxy
+  rw [v3PositionValue_eq_clamped ha hab, v3PositionValue_eq_clamped ha hab]
+  have hm : min x a ≤ min y a := min_le_min hxy le_rfl
+  exact add_le_add
+    (mul_le_mul_of_nonneg_left (hquad _ _ (max_le_max le_rfl (min_le_min hxy le_rfl))
+      (max_le hab (min_le_right _ _))) hL)
+    (mul_le_mul_of_nonneg_left
+      (sub_le_sub_right (mul_le_mul hm hm (le_min hx ha.le) (le_min hy ha.le)) _)
+      (mul_nonneg hL (sub_nonneg.mpr (inv_anti₀ ha hab))))
 
 /-- **A v3 position's value is linear in its liquidity.** `realReserveX`/`realReserveY` are
 literally `L` times a function of the price range and current price alone, and the three-way case

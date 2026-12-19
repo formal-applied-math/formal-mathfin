@@ -215,6 +215,7 @@ import MathFinLib.Models.BlackScholes.American.Boundary.Speed.StrictBoundarySpee
 import MathFinLib.Models.BlackScholes.American.Boundary.Speed.StockConclusion
 import MathFinLib.Models.Rates.BermudanClaims
 import MathFinLib.Models.Rates.Caplet
+import MathFinLib.Models.Rates.LiborMartingale
 import MathFinLib.Models.Rates.DeterministicMarket
 import MathFinLib.Models.Rates.VasicekMarket
 import MathFinLib.Models.StochVol.Heston
@@ -2610,6 +2611,16 @@ attribute [blueprint "thm:key-rate-market-price"
   flat curve $y$ with $1 + y \ne 0$ the key-rate partials of a coupon bond sum to the derivative
   in $y$ of the market price of its cash-flow schedule. -/)]
   MathFinLib.Rates.sum_deriv_keyRate_eq_deriv_price
+
+attribute [blueprint "thm:lmm-forward-martingale"
+  (title := "LIBOR market model forward martingale")
+  (statement := /-- The rate $L_t=(P(t,S)/P(t,T)-1)/\delta$ frozen at fixing $S$
+  is a martingale under the payment-date forward measure. The discount factors at
+  fixing and payment are integrable, the payment discount is measurable, and the
+  discount factors up to fixing and at payment are positive. Conditional payment
+  discounts up to fixing are positive almost surely, and each rate multiplied by the
+  payment discount is integrable. Lognormality is not required. -/)]
+  MathFinLib.Contracts.martingale_forwardLibor
 
 attribute [blueprint "thm:black76-caplet"
   (title := "Black's caplet formula, given a lognormal forward rate")

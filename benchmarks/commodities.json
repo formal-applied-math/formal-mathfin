@@ -166,6 +166,32 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof, for the constant-parameter Schwartz-Smith model with kappa > 0, rho^2 <= 1, of: the short-term deviation law (the one-factor Schwartz log-spot law N(chi_0*e^(-kappa*t), vasicekSDEVariance) — the lambda_chi = 0 slice of the risk-neutral two-factor parameterization, the chi forcing being zero); the Gaussian law of ln S_t (mean and total variance, Binkowski et al. 2021 eq. (2) at gamma = 0); the factor covariance rho*sigma_chi*sigma_xi*(1-e^(-kappa*t))/kappa; ln E[S_t] = E[ln S_t] + v_t/2 (their eq. (3)); and the closed form E[S_T] = exp(chi_0*e^(-kappa*T) + xi_0 + nu*T + v_T/2) (schwartzSmithSpotMean, the model's zero-interest-rate futures price reading). Both factors are carried in their Wiener representations against two independent pre-Brownian motions; the correlation rho enters through the shared driver B1. The module additionally proves the joint Gaussianity of the two factors, the logarithm of the spot mean, the long-run intercept limit of ln E[S_T] - nu*T - sigma_xi^2*T/2, the log-spot mean on real time (schwartzSmithLogSpotMean, a function on all of R; its integral identity with the log spot at t >= 0 is schwartzSmithLogSpot_mean), and the Gibson-Schwartz convenience-yield drift reading: the derivative of the log-spot expectation at each t > 0 is nu - kappa*chi_0*e^(-kappa*t). The covariance and the log-spot variance are written through vasicekBondB kappa t = (1-e^(-kappa*t))/kappa (the Vasicek bond-B form), and in VasicekSDEGaussian the kernel lemmas vasicekKernelLp_integral_sq and norm_vasicekKernelLp_sq (the kernel's L^2 norm square) are public. The zero-rate market corollary is proved: schwartzSmithMarket is the one-date market whose reference measure is the log-spot law and whose asset delivers the spot at T; schwartzSmithMarket_isPricingMeasure proves that law a pricing measure (the delivered exp of a Gaussian is integrable and its mean is the initial asset price, by the MGF), schwartzSmithFuturesPrice is defined as that Market.price and listed in trunk.toml prices; schwartzSmithFuturesPrice_eq_spotMean shows it equals the spot mean closed form. Options on futures and the stochastic-convenience-yield Gibson-Schwartz SDE system are out of scope; that E[S_T] is the quoted futures price is the textbook zero-cost-of-carry identification, not proved — what is proved is the market half: the closed form is the Market.price of the spot delivery under the log-spot law as a pricing measure, the numeraire being the unit account (zero rate). The Schwartz-Smith (2000) paper itself was not read; the closed forms are checked against Binkowski et al. (2021). Lives in MathFinLib/Models/Forwards/SchwartzSmith.lean. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-log-price-futures-calibration",
+      "name": "The Time-Dependent-Level Log Price Calibrated to the Futures Curve",
+      "description": "For a C¹ log futures curve L and positive mean-reversion speed, the calibrated Ornstein–Uhlenbeck Wiener representation gives a spot with mean exp(L(T)) under the supplied pre-Brownian probability measure and its T-forward measure at a flat deterministic rate.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Forwards.LogPriceFuturesCalibration\n\nopen MeasureTheory ProbabilityTheory Real MathFinLib\nopen scoped NNReal\n\nvariable {\u03a9 : Type*} {m\u03a9 : MeasurableSpace \u03a9} {\u03bc : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ}\n\n/-- The time-dependent-level log price reprices the futures curve: the expected spot\nand the T-forward-measure mean at the constant bank account e^{ρT} both equal exp(L T). -/\ntheorem log_price_reprices_futures_curve\n    (hB : IsPreBrownianReal B μ) (L : ℝ → ℝ) (hL : ContDiff ℝ 1 L) (a s ρ : ℝ)\n    (ha : 0 < a) (𝕋 : ℝ≥0) :\n    (∫ ω, Real.exp (HullWhite.shortRate hB (levelTheta L a s) a s (L 0) ha 𝕋 ω) ∂μ\n        = Real.exp (L 𝕋)) ∧\n    (∫ ω, Real.exp (HullWhite.shortRate hB (levelTheta L a s) a s (L 0) ha 𝕋 ω)\n        ∂(forwardMeasure μ (fun _ ↦ Real.exp (ρ * (𝕋 : ℝ)))) = Real.exp (L 𝕋)) :=\n  ⟨expectedSpot_eq_futures hB L hL a s ha 𝕋,\n   futures_repriced_by_forwardMeasure hB L hL a s ρ ha 𝕋⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "J. C. Hull, 'Options, Futures, and Other Derivatives' (11th ed., Pearson, 2021), ch. 35 (the mean-reverting process for the log price and the calibration of q(t) to the futures curve), with the companion ch. 35 slides",
+        "citations": [
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 35, slides 'The Process for the Commodity Price' and 'Determining q(t)'"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 35"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The two checked equalities are MathFinLib.expectedSpot_eq_futures and MathFinLib.futures_repriced_by_forwardMeasure. They use the Gaussian law of the specified Wiener representation and the normalization of a deterministic bond numéraire. Hull’s 11th-edition ch. 35 slides 11–14 supply the log-price dynamics and calibration target. The continuous-time ODE and level derivation are separate lemmas. Schwartz’s §I.A is the constant-forcing precedent."
+      }
     }
   ]
 }

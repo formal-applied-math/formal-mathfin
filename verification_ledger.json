@@ -1027,10 +1027,10 @@
     },
     "mf-balancer-invariant": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-17",
-      "elapsed_s": 4.1,
-      "input_hash": "7a109937425dd1f1b393a4d2d2b8615861f4309b7493084b1046b6c7bda31570",
-      "verified_at_commit": "35780cc"
+      "date": "2026-12-18",
+      "elapsed_s": 42.3,
+      "input_hash": "edd54ae10b2399fa384f2dde51e4003c39aff55cc9ddf7a1a7a6a7c27cf5207d",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-barrier-down-out-image-form": {
       "benchmark_file": "exotic_options.json",
@@ -3113,17 +3113,17 @@
     },
     "mf-cpmm-impermanent-loss-nonpositive": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-01",
-      "elapsed_s": 2.7,
-      "input_hash": "85134c6dca4c4744f8c39661ece9548d048ed3f9e1e75096d5ae6e61bf18253b",
-      "verified_at_commit": "5a0ae0b"
+      "date": "2026-12-18",
+      "elapsed_s": 31.1,
+      "input_hash": "ce7d49e58ea35cd38391a49bec51c0d24c9262a8739e513e4fff659e7f0a7c44",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-cpmm-lp-expected-value-lognormal": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-10",
-      "elapsed_s": 1.7,
-      "input_hash": "b2daf73b524b2f53ab8010ba5a174159a2ffdf8599decc3115574dee326a6364",
-      "verified_at_commit": "365854f"
+      "date": "2026-12-18",
+      "elapsed_s": 37.5,
+      "input_hash": "5fbce7edea440161c8cf439320adc72bd50b26ce9bdde444ac06c357ea9e8fc1",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-cramer-lundberg-continuous-time-ruin-bound": {
       "benchmark_file": "actuarial.json",
@@ -3456,10 +3456,10 @@
     },
     "mf-discrete-es-vs-tail-mean": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-16",
-      "elapsed_s": 67.3,
-      "input_hash": "214fc597ca537fa69722786a1de2e663c4bf3dec245db95053dc5b20bc5691d3",
-      "verified_at_commit": "d7c8deb4"
+      "date": "2026-12-17",
+      "elapsed_s": 27.5,
+      "input_hash": "f15a0316c09d75093e8795162c0d6d833914b9774839fe41cd090131f735f4b3",
+      "verified_at_commit": "cb5b7722"
     },
     "mf-discrete-market-ftap-finite": {
       "benchmark_file": "no_arbitrage.json",
@@ -3481,6 +3481,13 @@
       "elapsed_s": 1.6,
       "input_hash": "c81b292a01d7ba37497ee1eb58c3e6d22ebdbf88d96e0544a962ad62b443a9a4",
       "verified_at_commit": "fcf5e81"
+    },
+    "mf-dividend-process-layer": {
+      "benchmark_file": "black_scholes.json",
+      "date": "2026-12-19",
+      "elapsed_s": 7.8,
+      "input_hash": "11ce39992b1ed01ccbdf96a318736b9abbc6d3767412b58b5fd0ee9556ca5c5b",
+      "verified_at_commit": "6d29d3e"
     },
     "mf-dmw-conditional": {
       "benchmark_file": "no_arbitrage.json",
@@ -4069,6 +4076,13 @@
       "elapsed_s": 2.5,
       "input_hash": "da78a50030fa333f92886f88dc0260bf375d5c6db6856eaf53722d2ad85e3133",
       "verified_at_commit": "5a0ae0b"
+    },
+    "mf-gocsei-sahel-proxy": {
+      "benchmark_file": "black_scholes.json",
+      "date": "2026-12-19",
+      "elapsed_s": 3.9,
+      "input_hash": "e304c7900b3babe56059e42c215c41ba0bd2c2b2021a557f2a57ce86ecc900bc",
+      "verified_at_commit": "ae9dbf9"
     },
     "mf-gompertz-cumulative-force": {
       "benchmark_file": "actuarial.json",
@@ -5022,6 +5036,13 @@
       "input_hash": "aa8b6e242d5f79639d3c0b0094573d64c17fce5322cd22aa333af4d754e56ff7",
       "verified_at_commit": "b6e3558"
     },
+    "mf-libor-payment-martingale": {
+      "benchmark_file": "interest_rates.json",
+      "date": "2026-12-18",
+      "elapsed_s": 10.0,
+      "input_hash": "62489da5f74cda26f7f4e048482fe82176aad8d19ff8354a7ba41cbde08a2f2e",
+      "verified_at_commit": "4d74af1a"
+    },
     "mf-life-annuity-due-constant-force": {
       "benchmark_file": "actuarial.json",
       "date": "2026-12-17",
@@ -5064,6 +5085,13 @@
       "input_hash": "4dc437ea0c9cb26a5bf808002681e9d3d0a3238fb3be36627290f2605eb1039e",
       "verified_at_commit": "35780cc"
     },
+    "mf-log-price-futures-calibration": {
+      "benchmark_file": "commodities.json",
+      "date": "2026-12-19",
+      "elapsed_s": 2.8,
+      "input_hash": "4f9050d6b415c5eed976575332ccb68ea805134064ee2f3e524ce64729df3bdc",
+      "verified_at_commit": "dc2fbe0"
+    },
     "mf-lognormal-cov-differential": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-17",
@@ -5101,10 +5129,10 @@
     },
     "mf-lp-position-price": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-17",
-      "elapsed_s": 2.8,
-      "input_hash": "d336d4c3f68822624205eefb1ee5577de36cda1dd43b85133c6654afc2e1f354",
-      "verified_at_commit": "35780cc"
+      "date": "2026-12-18",
+      "elapsed_s": 38.8,
+      "input_hash": "9d304a4c9098f0eccda9f8d3e22b4ca465eba163a45e4348a321283ab9cf0426",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-lsv-coin-toss-posterior-nonflat": {
       "benchmark_file": "black_scholes.json",
@@ -5129,10 +5157,10 @@
     },
     "mf-lvr-constant-product": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-17",
-      "elapsed_s": 1.8,
-      "input_hash": "755da7b55f62efa40454c470b1d56346c309baad1edcc7f837e9c7c90ff8cb0d",
-      "verified_at_commit": "35780cc"
+      "date": "2026-12-18",
+      "elapsed_s": 39.7,
+      "input_hash": "f9708ec4a966900d11e6301cc9402227dc1cd4f058ace0f04506dbe10d4f1411",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-macaulay-modified-discrete": {
       "benchmark_file": "interest_rates.json",
@@ -6732,24 +6760,24 @@
     },
     "mf-uniswap-v3-concentrated-liquidity-historical-var": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-17",
-      "elapsed_s": 3.4,
-      "input_hash": "509cb9e96732450e031996527178b682213e8b8be7138ac2fd8b91f3fa73ecf2",
-      "verified_at_commit": "d177128"
+      "date": "2026-12-18",
+      "elapsed_s": 40.2,
+      "input_hash": "3a9b71bd686e0461ec6baf01bff381d85ab39ca1c4854b3304b321e51b5c3b16",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-uniswap-v3-position-bs-price-bound": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-17",
-      "elapsed_s": 2.1,
-      "input_hash": "c7589a4602045a3cabe563f7a8709be13d61820388fc22a51c4e646c18834a3a",
-      "verified_at_commit": "35780cc"
+      "date": "2026-12-18",
+      "elapsed_s": 35.9,
+      "input_hash": "c44ae439eccaf7c2890876be313934b5e0c8290017f385c4ec16f7cfe1479e10",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-uniswap-v3-position-covered-call": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-01",
-      "elapsed_s": 2.0,
-      "input_hash": "f0ad861b16806a398256aad09c145c8761a4efd7a0144d372e0f80c6ce919b3b",
-      "verified_at_commit": "5a0ae0b"
+      "date": "2026-12-18",
+      "elapsed_s": 31.2,
+      "input_hash": "33cbf22cf2b524a23f9aaacc059a071aa99d0467f709f412115a89c369f71d6a",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-utility-acceptance-not-cone": {
       "benchmark_file": "risk_measures.json",
@@ -7075,10 +7103,10 @@
     },
     "qrm-backtest-exceptions-binomial": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-16",
-      "elapsed_s": 67.2,
-      "input_hash": "3cdc74ca2b0b6f54ddc7a317558e9958ffc4bce19696b78283d3cd2fa02d593e",
-      "verified_at_commit": "d7c8deb4"
+      "date": "2026-12-17",
+      "elapsed_s": 27.5,
+      "input_hash": "a34d1aab32d4966e6fc184a74bceaa66d562851604ee3e3c4cb75360adbc2deb",
+      "verified_at_commit": "cb5b7722"
     },
     "qrm-backtest-exceptions-clustering": {
       "benchmark_file": "quantitative_risk_management.json",
@@ -7243,10 +7271,10 @@
     },
     "qrm-es-splitting-first-fall": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-16",
-      "elapsed_s": 42.2,
-      "input_hash": "4e02e7d7627b3813e709043840f63d7202aa13097a04633e2e75cdea95bd962e",
-      "verified_at_commit": "d7c8deb4"
+      "date": "2026-12-17",
+      "elapsed_s": 26.8,
+      "input_hash": "b174a7cd93baeb0a7545f3befe59f0fbcce8f42f492fb5ffbd9ae16a31a5efa0",
+      "verified_at_commit": "cb5b7722"
     },
     "qrm-es-subadditive": {
       "benchmark_file": "quantitative_risk_management.json",

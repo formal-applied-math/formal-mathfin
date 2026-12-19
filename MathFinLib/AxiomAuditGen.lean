@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1663 MathFinLib constants, 30 upstream). Citations
+corpus (1670 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -733,6 +733,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.map_eq_of_trancheLeg_values_eq
 
+/-- info: 'MathFinLib.Contracts.martingale_forwardLibor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.martingale_forwardLibor
+
 /-- info: 'MathFinLib.Contracts.pathPV_fixedFlows_yieldDiscount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.pathPV_fixedFlows_yieldDiscount
@@ -1092,6 +1096,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.DeFi.clHistoricalVaR_eq_valueAtRisk_contractValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.clHistoricalVaR_eq_valueAtRisk_contractValue
+
+/-- info: 'MathFinLib.DeFi.clHistoricalVaR_eq_value_sub_upperQuantile' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DeFi.clHistoricalVaR_eq_value_sub_upperQuantile
 
 /-- info: 'MathFinLib.DeFi.clHistoricalVaR_le_value' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3785,6 +3793,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.expectedShortfall_two_halves_lt_one_bond
 
+/-- info: 'MathFinLib.expectedSpot_eq_futures' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.expectedSpot_eq_futures
+
 /-- info: 'MathFinLib.expectedUtility_eq_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.expectedUtility_eq_integral
@@ -3872,6 +3884,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.ftap_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ftap_two
+
+/-- info: 'MathFinLib.futures_repriced_by_forwardMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.futures_repriced_by_forwardMeasure
 
 /-- info: 'MathFinLib.fxAtmStrike_delta' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4076,6 +4092,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.gpdCDF_inMDA' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.gpdCDF_inMDA
+
+/-- info: 'MathFinLib.gsDividendSensitivity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.gsDividendSensitivity
 
 /-- info: 'MathFinLib.gsrBondPrice_condExp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5665,6 +5685,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.premium_ge_mean
 
+/-- info: 'MathFinLib.price_cumDividendParity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.price_cumDividendParity
+
 /-- info: 'MathFinLib.price_fixedFlows_expNumeraire' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.price_fixedFlows_expNumeraire
@@ -5984,6 +6008,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.spectralRisk_translation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.spectralRisk_translation
+
+/-- info: 'MathFinLib.spotStrikeProxy_firstOrder' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.spotStrikeProxy_firstOrder
 
 /-- info: 'MathFinLib.sraffaOwnRate_eq_of_no_arbitrage' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

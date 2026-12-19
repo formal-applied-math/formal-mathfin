@@ -114,6 +114,75 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The discrete-dividend process layer (2026-12-20)
+
+One `full` entry in `benchmarks/black_scholes.json`, `mf-dividend-process-layer`, module
+`MathFinLib/Models/BlackScholes/DividendProcess.lean`. No blueprint node (no upstream issue; the
+entry lands through what its proof cites: the parity theorem composes the library parity
+`value_europeanCall_sub_put_of_integral` — blueprint tag `thm:put-call-parity` — with the
+dividend strike maps and the Girsanov pricing measure of `thm:bs-call`).
+
+Proved, over the affine schedule paying cash `α i` and proportional `β i` at each known
+ex-date (the price drops from `S` to `S · (1 − β i) − α i`, White 2012 eq. (18)):
+the recursion and its carried-value closed form
+(`affineDrop`, `affineDrop_carry_eq`); the retention product
+`retentionProd β i = ∏_{j < i} (1 − β j)` with positivity under `β j < 1`; the reinvestment
+growth factor at the flat rate, `R = e^{rΔ} ∏_{j < n} (1 − β j)` (`dividendGrowthFactor`,
+White eq. (24)); the affine-dividend forward from no arbitrage — at the state prices of
+`forward_price_from_no_arbitrage` with the stock constraint
+`statePricePricing s q S / retentionProd β n + ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1) = S₀`
+(the post-drop carried value plus the discounted cash equals the spot), the fair forward is
+`F = e^{rT} retentionProd β n (S₀ − ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1))`
+(`forward_price_affineDividends`, White eq. (26); the ex-date discount uses the retention
+factor up to and including the ex-date), and the same constraint rearranged is the stock
+floor `S₀ ≥ ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1)` (`stockFloor_affineDividends`,
+White eq. (27)), with the pure-cash specialisation `S₀ ≥ ∑ αᵢ e^{−r τᵢ}`
+(`stockFloor_cashDividends`). On the option level, with `C` the terminal deduction whose
+discounted value is the schedule's price: the put-side strike map
+(`cumDividendPut`, equivalent to the plain put at `K + C`; `price_cumDividendPut`,
+`price_cumDividendPut_eq_bsShiftedStrike`); the schedule's price in the Black–Scholes
+market (`price_fixedFlows_blackScholes`); put-call parity with discrete dividends
+`c + D + K e^{−rT} = p + S₀` (`price_cumDividendParity`, Hull ch. 11 eq. (11.10)); the lower
+bounds `c ≥ max (S₀ − D − K e^{−rT}, 0)` and `p ≥ max (D + K e^{−rT} − S₀, 0)`
+(`price_cumDividendCall_ge`, `price_cumDividendPut_ge`, Hull eqs. (11.8), (11.9)); the
+proportional model, the European call's price equals the continuous-yield formula with
+`e^{−qT} = ∏_{i < n} (1 − β i)` (`price_proportionalDivCall_eq_bsDiv`, by the canonical
+continuous-yield value); and the ex-date
+implied-volatility jump — values are continuous across the ex-date (the escrowed map),
+while the escrowed spot is strictly below the pre-ex-date spot, so the implied volatility
+solving the post-ex-date price is strictly larger, and unique
+(`escrowedCallValue_exDate_eq`, `impliedVol_exDate_gt`).
+
+Not proved: no American option under the piecewise-lognormal discrete-dividend model, no
+reinvested-holdings portfolio price (the ladder is an identity on share counts and carried
+cash, the growth factor its multiplicative form), and no variance-swap replication — White's
+eqs. (18) to (28) enter only as the affine recursion, the growth factor and the forward the
+entry states. Repo/borrow rate stays a reparametrisation of the carry slot in
+`bsDivCallFormula`, as the ledger's G-E12 row reads it.
+
+### Gocsei-Sahel spot/strike proxy for one discrete dividend (2026-12-19)
+
+Corpus `mf-gocsei-sahel-proxy`: `MathFinLib/Models/BlackScholes/SpotStrikeProxy.lean`. The
+first-order content of the Gocsei–Sahel spot/strike adjustment (arXiv:1008.3880,
+§§2–3.2 and Proposition A.1): `gsDividendSensitivity` proves the
+Gaussian continuation formula’s derivative in the dividend at zero is `-e^{-rt} Phi(d_1 - sigma t/sqrt T)`
+via the smoothed delta `integral_Phi_bsd1_mul_exp_gaussianReal` (built on
+`integral_Phi_smul_add_gaussianReal`, the smoothing of the normal distribution function
+over a Gaussian); `gsProxyCoef_solve`/`gsProxyCoef_unique` prove the paper's closed-form
+coefficients solve the 2x2 system (delta-matching + the dividend-adjusted parity
+constraint of `gsProxyCoef_parity`) uniquely; `marketPrice_gsProxy` prices the call
+contract at the adjusted spot and strike in the Black-Scholes market (the bridge through
+`price_europeanCall_eq_bsCallFormula`) with dividend-derivative
+`Phi(d_1) a - e^{-rT} Phi(d_2) b`, and `spotStrikeProxy_firstOrder` instantiates it at the
+closed-form coefficients, so the proxy's first-order dividend-sensitivity is the exact
+one; `shiftedLognormal_moments` gives the three moments of the paper's moment-matching
+proxy. Corpus count in `benchmarks/black_scholes.json`: 140 to 141. Not proved: the
+piecewise-lognormal price function and its liquidator truncation (the sensitivity is
+proved on the formula-level smoothing object); second-order coefficients and
+sensitivities of order two or more; the multi-dividend recursion composition; the
+Bos-Vandermark and Bos-Gairat-Shepeleva proxies; the three-moment calibration of
+`(lam, M, sigma')` in closed form (the moments are computed in the forward direction).
+
 ### Stochastic DCF and the finite-horizon FTAP (2026-12-14)
 
 The DCF modules formalize discrete-time valuation before financing and firm income taxes.
@@ -2815,8 +2884,10 @@ split by area. What each bridge proves, by area:
   value under a lognormal price (`mf-cpmm-lp-expected-value-lognormal`); an AMM arbitrage exists iff
   the pool price differs from the oracle (the direction of the profitable trade is a separate lemma) (`mf-cpmm-arbitrage-iff-price-divergence`); historical-simulation VaR of a v3
   concentrated-liquidity position never exceeds its current value and scales linearly with
-  deployed liquidity (`mf-uniswap-v3-concentrated-liquidity-historical-var`; fees, re-ranging and
-  horizon-scaling of the historical scenarios are not modelled); Glosten–Milgrom
+  deployed liquidity. For nonnegative scenario square-root prices and `0 < α ≤ 1`, it equals
+  the loss at their upper empirical `(1 − α)` quantile
+  (`mf-uniswap-v3-concentrated-liquidity-historical-var`). Fees, re-ranging and horizon scaling
+  of the historical scenarios are outside this result. Glosten–Milgrom
   quotes as conditional expectations, and the model's witness (`mf-glosten-milgrom-quote-condexp`,
   `mf-glosten-milgrom-model-witness`); Roll's spread from the autocovariance
   (`mf-roll-spread-autocovariance`). Fees, gas and block timing are not modelled.
@@ -6352,6 +6423,22 @@ payoff convergence and a concrete Markov-state instance are not proved and stay 
 the `thm:longstaff-schwartz` frontier node. The entry adds one result and one `full` result
 to the corpus.
 
+### Repricing a futures curve with a time-dependent log spot level
+
+The entry `mf-log-price-futures-calibration` proves two expectation identities for the model
+in `MathFinLib/Models/Forwards/LogPriceFuturesCalibration.lean`. With a C¹ log futures curve
+`L`, positive mean-reversion speed `a`, and volatility `s`, the spot at `T` has mean
+`exp(L T)` under the supplied pre-Brownian probability measure and under its forward measure
+with the flat-rate bank account `e^{ρt}` (`expectedSpot_eq_futures` and
+`futures_repriced_by_forwardMeasure`).
+
+The calibrated deterministic level is `L t − (s²/(4a))·(1 − e^{−2at})`. Its level ODE and
+the identification with the deterministic part of the Wiener representation are companion
+results. The Gaussian exponential moment cancels the variance adjustment. The forward-measure
+identity uses `forwardMeasure_price`, the bridge at `thm:forward-measure`. The constant-forcing
+model on `thm:schwartz-commodity-futures` gives the precedent. Hull’s Chapter 35 companion
+slides give the log-price dynamics and the calibration target for a deterministic bank account.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
@@ -6359,3 +6446,47 @@ were removed from this file on 2026-05-30, when the SymPy and Isabelle backends
 were stripped (the project is Lean-only). They remain in git history. The
 2026-05-29 honesty re-audit — the basis for the current counts above — is also
 recorded in `docs/archive/deep-review-2026-05-29.md`.
+
+### Forward LIBOR under the payment-date measure
+
+The `full` entry `mf-libor-payment-martingale` in `benchmarks/interest_rates.json` proves
+the single-period result in [LiborMartingale](../MathFinLib/Models/Rates/LiborMartingale.lean).
+The two bond prices use the same discount process. Conditional payment discounts are positive
+almost surely before fixing, and the payment discount times the rate is integrable at each
+observation. The rate stays constant after fixing. For a `BondModel` with an adapted fixing
+discount, `condExp_libor_forward` identifies this process with the conditional mean of the
+caplet fixing.
+
+Given an exponential Wiener fixing under the payment measure, `forwardLibor_wiener`
+recovers every earlier observation in the natural filtration by truncating the kernel.
+`BondModel.caplet_wiener` derives the Black formula with the kernel norm as total
+volatility and the initial bond ratio determining the forward.
+`BondModel.libor_consistency` proves the martingale, the forward representation
+and the Black price for the same bond model and payment measure.
+
+`BondModel.adjacent_measure` changes payment measures for payoffs known by the earlier
+payment date. For dates S, T and U, let L and N be the S-to-T and T-to-U forwards
+and let ε be the second accrual. Under the U measure, the conditional mean change
+of L before S is −ε times the conditional covariance of the two future rates divided
+by 1 + ε N at observation. The limit proof derives both
+martingales ending at U from the original discount process and the U-payment
+measure.
+`forwardLibor_adjacent_drift_limit` gives the one-step drift along dates approaching
+observation from the right on a standard Borel space. Under the conditional law,
+`HasLiborDiffusion` requires each rate increment divided by the square root of
+elapsed time to approximate its spot volatility times a unit shock in mean square.
+`HasLiborDiffusion.covariance` derives the covariance rate by Cauchy–Schwarz.
+The shocks may vary with the step.
+
+For two adjacent rates with constant volatilities, `libor_global_paths` constructs
+positive continuous adapted paths under the later payment measure. The later
+forward is a true exponential martingale. The earlier forward uses a correlated
+rotation of two independent Brownian motions and the integral of the bounded
+state-dependent drift. The construction allows correlation at either endpoint.
+
+`libor_diffusion_of_independent` verifies the local mean-square expansions for
+these paths. A Gaussian exponential moment bounds the squared remainder uniformly
+over the possible drift increments. Dividing its expectation by the step gives a
+quantity tending to zero. `libor_global_covariance` derives the conditional covariance
+rate at every fixed date. The pair is constructed directly from Brownian drivers. Identifying
+it with the bond-implied forward pair and building a full tenor discount process remain open in #65.

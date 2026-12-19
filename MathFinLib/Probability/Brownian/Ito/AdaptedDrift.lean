@@ -43,6 +43,7 @@ filtration for the measurability results.
 * `abs_driftPath_sub_le`: the drift path is Lipschitz in time, with the bound of the rate as
   constant.
 * `continuous_driftPath`: the drift path is continuous.
+* `stronglyAdapted_driftPath`: the pathwise integral is adapted to the rate's filtration.
 * `stronglyMeasurable_driftPath`, `driftPath_isStronglyPredictable`: `A_t` is measurable for the
   Brownian filtration at time `t`, and the drift path is predictable.
 * `tendsto_sum_mul_driftPath_sub`: at each path with a continuous bounded rate and for each `g`
@@ -63,24 +64,31 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open ItoIntegralL2 ItoIntegralBrownian ItoIntegralRiemannBridge QuadraticVariationL2
 open scoped NNReal ENNReal
 
+/-- Integrating a bounded continuous adapted rate along each path gives an adapted drift.
+Each Riemann sum uses only observations up to the integration date. -/
+theorem stronglyAdapted_driftPath {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {𝓕 : Filtration ℝ≥0 mΩ} {b : ℝ≥0 → Ω → ℝ} (hb_adap : StronglyAdapted 𝓕 b)
+    (hb_cont : ∀ ω, Continuous fun s ↦ b s ω) {Cb : ℝ} (hb_bdd : ∀ s ω, |b s ω| ≤ Cb) :
+    StronglyAdapted 𝓕 (driftPath b) := by
+  intro t
+  have hmeas (n : ℕ) : StronglyMeasurable[𝓕 t] fun ω ↦ ∑ k ∈ Finset.range n,
+      b (unifPart t n k) ω * ((unifPart t n (k + 1) : ℝ) - unifPart t n k) :=
+    Finset.stronglyMeasurable_fun_sum _ fun k hk ↦ ((hb_adap _).mono (𝓕.mono
+      (unifPart_le_T (Finset.mem_range.mp hk).le))).mul_const _
+  let : MeasurableSpace Ω := 𝓕 t
+  exact stronglyMeasurable_of_tendsto atTop hmeas (tendsto_pi_nhds.2 fun ω ↦
+    tendsto_riemannSum_setIntegral (hb_cont ω) (fun s ↦ hb_bdd s ω) t)
+
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ} (hBmeas : ∀ t, Measurable (B t))
   {b : ℝ≥0 → Ω → ℝ}
   (hb_adap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (b t))
   (hb_cont : ∀ ω, Continuous fun s ↦ b s ω) {Cb : ℝ} (hb_bdd : ∀ s ω, |b s ω| ≤ Cb)
 
 include hb_adap hb_cont hb_bdd in
-/-- **The drift path is adapted**: `A_t` is the limit of Riemann sums of values `b(tₖ)` with
-`tₖ ≤ t`, each `𝓕_t`-measurable. -/
+/-- The drift path is measurable at each date of the Brownian natural filtration. -/
 theorem stronglyMeasurable_driftPath (t : ℝ≥0) :
-    StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (driftPath b t) := by
-  have hmeas (n : ℕ) : StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)]
-      fun ω ↦ ∑ k ∈ Finset.range n,
-        b (unifPart t n k) ω * ((unifPart t n (k + 1) : ℝ) - unifPart t n k) :=
-    Finset.stronglyMeasurable_fun_sum _ fun k hk ↦ ((hb_adap _).mono ((natFiltration hBmeas).mono
-      (unifPart_le_T (Finset.mem_range.mp hk).le))).mul_const _
-  let : MeasurableSpace Ω := natFiltration hBmeas t
-  exact stronglyMeasurable_of_tendsto atTop hmeas (tendsto_pi_nhds.2 fun ω ↦
-    tendsto_riemannSum_setIntegral (hb_cont ω) (fun s ↦ hb_bdd s ω) t)
+    StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (driftPath b t) :=
+  stronglyAdapted_driftPath hb_adap hb_cont hb_bdd t
 
 include hb_adap hb_cont hb_bdd in
 /-- **The drift path is predictable**: adapted, with continuous paths. -/

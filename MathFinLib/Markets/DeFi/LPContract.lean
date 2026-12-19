@@ -91,27 +91,7 @@ theorem eval_sqrtObs (T : ℝ≥0) (s : Scenario Unit) :
 at the square root of the observed price. -/
 theorem eval_lpPayoff {L a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (T : ℝ≥0) (s : Scenario Unit) :
     (lpPayoff L a b T).eval s = v3PositionValue L a b (Real.sqrt (s () T)) := by
-  have hb : 0 < b := ha.trans_le hab
-  simp only [lpPayoff, Payoff.eval, eval_sqrtObs]
-  generalize Real.sqrt (s () T) = x
-  unfold v3PositionValue realReserveX realReserveY
-  by_cases h1 : x ≤ a
-  · rw [max_eq_left ((min_le_left _ _).trans h1), min_eq_left h1, if_pos h1]
-    field_simp
-    ring
-  · rw [if_neg h1]
-    push_neg at h1
-    rw [min_eq_right h1.le]
-    by_cases h2 : x ≤ b
-    · rw [min_eq_left h2, max_eq_right h1.le, if_pos h2]
-      have hx : x ≠ 0 := (ha.trans h1).ne'
-      field_simp
-      ring
-    · rw [if_neg h2]
-      push_neg at h2
-      rw [min_eq_right h2.le, max_eq_right hab]
-      field_simp
-      ring
+  simp only [lpPayoff, Payoff.eval, eval_sqrtObs, v3PositionValue_eq_clamped ha hab]
 
 /-- The constant-product payoff is the rebalanced reserves `impermanentLossReservesX/Y` of an
 invariant `x₀ y₀` valued at the observed price `P > 0`, the reserves being read at the price

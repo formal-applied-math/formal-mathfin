@@ -572,6 +572,9 @@ public import MathFinLib.Models.BlackScholes.Dividends
 public import MathFinLib.Models.BlackScholes.DividendsGreeks
 -- Discrete dividends: the adjusted forward, the ex-date strike map, the escrowed forward
 public import MathFinLib.Models.BlackScholes.DiscreteDividends
+-- The discrete-dividend process layer: the affine recursion, the reinvestment ladder and
+-- growth factor, the floor, the bounds and parity, the yield equivalence, the ex-date IV jump
+public import MathFinLib.Models.BlackScholes.DividendProcess
 public import MathFinLib.Models.BlackScholes.Forward
 public import MathFinLib.Models.BlackScholes.ForwardStart
 public import MathFinLib.Models.BlackScholes.HigherGreeks
@@ -580,6 +583,9 @@ public import MathFinLib.Models.BlackScholes.VolChainRule
 -- the delta and gamma; the same ladder for the call's market price
 public import MathFinLib.Models.BlackScholes.SpotDerivativeLadder
 public import MathFinLib.Models.BlackScholes.StrikeGreeks
+-- The Gocsei-Sahel spot/strike proxy for a discrete dividend: the first dividend
+-- sensitivity as the smoothed delta, and the first-order proxy theorem
+public import MathFinLib.Models.BlackScholes.SpotStrikeProxy
 -- Local-vol skew of a tilted smile surface via Dupire's ratio; the rule of two
 public import MathFinLib.Models.LocalVol.ForwardSmile
 public import MathFinLib.Models.LocalVol.MarketCallSurface
@@ -942,6 +948,7 @@ public import MathFinLib.Models.Binomial.BinomialLimit
 public import MathFinLib.Models.Binomial.Market
 public import MathFinLib.Models.LocalVol.TimeDependentVol
 public import MathFinLib.Models.Rates.Caplet
+public import MathFinLib.Models.Rates.LiborMartingale
 public import MathFinLib.Models.Rates.BermudanClaims
 public import MathFinLib.Models.Rates.CMSContract
 public import MathFinLib.Models.Rates.CMSAdjustment
@@ -1059,6 +1066,8 @@ public import MathFinLib.Models.Forwards.FxForwardParity
 public import MathFinLib.Models.Forwards.CurrencyEquitySwaps
 -- Contango, backwardation and basis convergence for the cost-of-carry forward
 public import MathFinLib.Models.Forwards.ContangoBackwardation
+-- The time-dependent-level log price calibrated to the futures curve
+public import MathFinLib.Models.Forwards.LogPriceFuturesCalibration
 -- Loan amortization: bullet, equal-principal, and level-payment against annuityValue
 public import MathFinLib.Models.Rates.LoanAmortization
 -- Key-rate partials sum to the parallel-shift derivative; on a flat curve, to dP/dy

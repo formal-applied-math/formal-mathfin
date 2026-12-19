@@ -5469,4 +5469,16 @@
   "latexEnv": "theorem",
   "label": "thm:feynman-kac-heat-eq",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Gaussian/FeynmanKacHeatEquation.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Gaussian/FeynmanKacHeatEquation.lean"},
+ {"uses": ["thm:forward-measure"],
+  "title": "LIBOR market model forward martingale",
+  "text":
+  "The rate $L_t=(P(t,S)/P(t,T)-1)/\\delta$ frozen at fixing $S$\n  is a martingale under the payment-date forward measure. The discount factors at\n  fixing and payment are integrable, the payment discount is measurable, and the\n  discount factors up to fixing and at payment are positive. Conditional payment\n  discounts up to fixing are positive almost surely, and each rate multiplied by the\n  payment discount is integrable. Lognormality is not required.",
+  "name": "MathFinLib.Contracts.martingale_forwardLibor",
+  "module": "MathFinLib.Models.Rates.LiborMartingale",
+  "line": 117,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:lmm-forward-martingale",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/LiborMartingale.lean"}]
