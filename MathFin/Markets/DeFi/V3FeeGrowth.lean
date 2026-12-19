@@ -39,12 +39,10 @@ discounted unit claim.
 * `flipOutside`: the crossing update of a tick's stored value (eq. 6.20).
 * `V3FeeState`: the pool's fee state — current tick, stored outside values, global growth.
 * `V3FeeEvent`, `V3FeeState.step`, `V3FeeState.run`: one event and runs of them.
-* `V3FeeState.visited`: the states a run visits; `V3FeeState.accruals`: the `(tick, amount)`
-  pairs at which it accrues fees.
+* `V3FeeState.accruals`: the `(tick, amount)` pairs at which a run accrues fees.
 * `growthBelow`, `growthAbove`, `growthInsideRec`, `growthTotal`: the fees a record accumulates
   below a tick, at or above a tick, inside a range, and in total.
 * `FarSide`: the invariant — each stored value is the growth away from the current price.
-* `InRangeThroughout`: the current tick stays in a range over a run.
 * `V3FeeState.fresh`: the freshly initialized pool of eq. 6.21.
 
 ## Main results
@@ -52,9 +50,9 @@ discounted unit claim.
 * `feeGrowthInside_eq_outside_sub`: while the current tick is in the range, `f_r` reads off the
   two boundary ticks' stored values and the global growth (eq. 6.19 with 6.17 and 6.18).
 * `uncollectedFees_eq`: under the invariant (`FarSide`, preserved by every run from a fresh
-  pool), `feeGrowthInside` equals the fees accrued at ticks inside the range — whatever
-  crossings brought the pool here — and over a run whose tick stays in the range, the growth
-  of `f_r` is the fees accrued over the run (eq. 6.28 per unit of liquidity).
+  pool), `feeGrowthInside` equals the growth below the upper boundary tick less the growth
+  below the lower one, wherever the current tick is; and over any run, its growth is the fees
+  accrued at ticks in the range over the run (eq. 6.28 per unit of liquidity).
 * `v3PositionValue_merge`, `v3PositionValue_ladder`: adjacent equal-liquidity ranges merge —
   the value over a span is the sum of the per-range pieces, telescoping over a ladder of
   boundaries.
@@ -195,11 +193,6 @@ noncomputable def V3FeeState.run (s : V3FeeState) : List V3FeeEvent → V3FeeSta
   | [] => s
   | e :: t => (s.step e).run t
 
-/-- The states a run visits, start first. -/
-noncomputable def V3FeeState.visited (s : V3FeeState) : List V3FeeEvent → List V3FeeState
-  | [] => [s]
-  | e :: t => s :: (s.step e).visited t
-
 /-- The `(tick, amount)` pairs at which a run accrues fees, in order: the accrual tick is the
 state's current tick before the accrual event. -/
 noncomputable def V3FeeState.accruals (s : V3FeeState) : List V3FeeEvent → List (ℤ × ℝ)
@@ -210,18 +203,6 @@ noncomputable def V3FeeState.accruals (s : V3FeeState) : List V3FeeEvent → Lis
 private theorem V3FeeState.accruals_cons (s : V3FeeState) (e : V3FeeEvent) (t : List V3FeeEvent) :
     s.accruals (e :: t) = s.accruals [e] ++ (s.step e).accruals t := by
   cases e <;> simp [V3FeeState.accruals]
-
-private theorem V3FeeState.visited_start (s : V3FeeState) (evs : List V3FeeEvent) :
-    s ∈ s.visited evs := by
-  cases evs <;> simp [V3FeeState.visited]
-
-private theorem V3FeeState.visited_run (s : V3FeeState) (evs : List V3FeeEvent) :
-    s.run evs ∈ s.visited evs := by
-  cases evs with
-  | nil => simp [V3FeeState.visited, V3FeeState.run]
-  | cons e t =>
-    simp only [V3FeeState.visited, V3FeeState.run, List.mem_cons]
-    exact Or.inr (visited_run (s.step e) t)
 
 /-! ## The fees a run accrues -/
 
@@ -315,33 +296,6 @@ private theorem growthInsideRec_eq (rec : List (ℤ × ℝ)) (l u : ℤ) (hlu : 
         ite_eq_right (by omega : ¬(p.1 < l)), zero_add, zero_add]
       ring
 
-private theorem growthInsideRec_append (a b : List (ℤ × ℝ)) (l u : ℤ) :
-    growthInsideRec (a ++ b) l u = growthInsideRec a l u + growthInsideRec b l u := by
-  induction a with
-  | nil => simp [growthInsideRec]
-  | cons p t ih =>
-    have h1 : growthInsideRec ((p :: t) ++ b) l u =
-        (if l ≤ p.1 ∧ p.1 < u then p.2 else 0) + growthInsideRec (t ++ b) l u := by
-      simp only [List.cons_append]; rfl
-    have h2 : growthInsideRec (p :: t) l u =
-        (if l ≤ p.1 ∧ p.1 < u then p.2 else 0) + growthInsideRec t l u := rfl
-    rw [h1, ih, h2]
-    ring
-
-/-- **An in-range record's inside growth is its total**: when every accrual of `rec` happens at
-ticks in `[l, u)`, all of `rec` is inside the range. -/
-private theorem growthInsideRec_of_inRange (rec : List (ℤ × ℝ)) (l u : ℤ)
-    (h : ∀ p ∈ rec, l ≤ p.1 ∧ p.1 < u) :
-    growthInsideRec rec l u = growthTotal rec := by
-  induction rec with
-  | nil => simp [growthInsideRec, growthTotal]
-  | cons p t ih =>
-    have h1 : growthInsideRec (p :: t) l u =
-        (if l ≤ p.1 ∧ p.1 < u then p.2 else 0) + growthInsideRec t l u := rfl
-    have h2 : growthTotal (p :: t) = p.2 + growthTotal t := rfl
-    rw [h1, ih (fun q hq => h q (List.mem_cons_of_mem _ hq)), h2,
-      ite_eq_left (h p List.mem_cons_self)]
-
 /-! ## The pool invariant -/
 
 /-- **The pool invariant** the crossing update (eq. 6.20) maintains: the global growth equals
@@ -368,11 +322,6 @@ private theorem farSide_fresh (tick : ℤ) : FarSide (V3FeeState.fresh tick) [] 
   · rw [ite_eq_right h]
     simp only [V3FeeState.fresh, growthAbove]
     rfl
-
-/-- **The current tick stays in the half-open range `[il, iu)` throughout a run**: at the
-start and after every event. -/
-def InRangeThroughout (s : V3FeeState) (evs : List V3FeeEvent) (il iu : ℤ) : Prop :=
-  ∀ st ∈ s.visited evs, il ≤ st.tick ∧ st.tick < iu
 
 private theorem farSide_step (s : V3FeeState) (rec : List (ℤ × ℝ)) (e : V3FeeEvent)
     (h : FarSide s rec) :
@@ -457,64 +406,43 @@ private theorem farSide_run (s : V3FeeState) (rec : List (ℤ × ℝ)) (h : FarS
     rw [V3FeeState.run, s.accruals_cons e t, ← List.append_assoc]
     exact farSide_run (s.step e) (rec ++ s.accruals [e]) (farSide_step s rec e h) t
 
-private theorem accruals_inRange (s : V3FeeState) (evs : List V3FeeEvent) (il iu : ℤ)
-    (hin : InRangeThroughout s evs il iu) :
-    ∀ p ∈ s.accruals evs, il ≤ p.1 ∧ p.1 < iu := by
-  cases evs with
-  | nil => simp [V3FeeState.accruals]
-  | cons e t =>
-    intro p hp
-    have hstep_in : InRangeThroughout (s.step e) t il iu := fun st hst =>
-      hin st (List.mem_cons_of_mem _ hst)
-    cases e with
-    | accrue δ =>
-      rcases List.mem_cons.mp (show p ∈ (s.tick, δ) ::
-          (s.step (V3FeeEvent.accrue δ)).accruals t from hp) with rfl | hp'
-      · exact hin s (V3FeeState.visited_start s (V3FeeEvent.accrue δ :: t))
-      · exact accruals_inRange (s.step (V3FeeEvent.accrue δ)) t il iu hstep_in p hp'
-    | crossUp => exact accruals_inRange (s.step V3FeeEvent.crossUp) t il iu hstep_in p hp
-    | crossDown => exact accruals_inRange (s.step V3FeeEvent.crossDown) t il iu hstep_in p hp
-
-/-- **Fee growth inside is the fees accrued in the range** (eq. 6.19 read through the
-invariant): for a pool in the `FarSide` invariant and the current tick inside the range, the
-eq. 6.19 formula equals the fees per unit of liquidity accrued at ticks in the half-open range
-`[il, iu)` — whatever crossings happened to bring the pool here, and whatever other ticks'
-stored values say. -/
-private theorem feeGrowthInside_eq_growthInside (s : V3FeeState) (rec : List (ℤ × ℝ))
-    (h : FarSide s rec) (il iu : ℤ) (hlu : il ≤ iu) (hil : il ≤ s.tick) (hiu : s.tick < iu) :
-    feeGrowthInside s.growth s.outside s.tick il iu = growthInsideRec rec il iu := by
+/-- **Fee growth inside reads off the growth below the two boundary ticks, wherever the
+current tick is** (eq. 6.19 read through the invariant): for a pool in the `FarSide` invariant,
+the eq. 6.19 formula equals the fees accrued below `iu` less the fees accrued below `il` — at
+every position of the current tick, which is what makes the eqs. 6.17 and 6.18 case split
+work. The eq. 6.19 reading inside the range is the special case `il ≤ iu`. -/
+private theorem feeGrowthInside_eq_below_sub (s : V3FeeState) (rec : List (ℤ × ℝ))
+    (h : FarSide s rec) (il iu : ℤ) :
+    feeGrowthInside s.growth s.outside s.tick il iu
+      = growthBelow rec iu - growthBelow rec il := by
   obtain ⟨hg, ho⟩ := h
+  have hab : ∀ i : ℤ, growthAbove rec i = growthTotal rec - growthBelow rec i := fun i => by
+    rw [← growthBelow_above_partition rec i]; ring
   unfold feeGrowthInside feeBelow feeAbove
-  rw [hg, ho il, ho iu, ite_eq_left hil, ite_eq_left hil,
-    ite_eq_right (by omega : ¬(iu ≤ s.tick)), ite_eq_right (by omega : ¬(iu ≤ s.tick)),
-    growthInsideRec_eq rec il iu hlu, ← growthBelow_above_partition rec iu]
-  ring
+  rw [hg, ho il, ho iu, hab il, hab iu]
+  split_ifs <;> ring
 
-/-- **Uncollected fees of an in-range stretch** (eq. 6.28, per unit of liquidity): over a run
-whose current tick stays in `[il, iu)`, the growth of `f_r` between the start and the end is
-exactly the fees accrued over the run — so a position of liquidity `l` collects `l` times it.
-Crossings of ticks inside the range flip stored values (eq. 6.20) but do not disturb the
-accounting. -/
+/-- **Uncollected fees of a stretch** (eq. 6.28, per unit of liquidity): over any run, the
+growth of `f_r` between the start and the end is exactly the fees accrued at ticks in
+`[il, iu)` over the run — so a position of liquidity `l` collects `l` times it. The current
+tick's position does not matter: under the invariant the eq. 6.19 formula is, wherever the
+tick is, the growth below `iu` less the growth below `il`, and crossings inside the range flip
+stored values (eq. 6.20) without disturbing the accounting. -/
 theorem uncollectedFees_eq (s : V3FeeState) (rec : List (ℤ × ℝ)) (h : FarSide s rec)
-    (il iu : ℤ) (hlu : il ≤ iu) (evs : List V3FeeEvent) (hin : InRangeThroughout s evs il iu) :
+    (il iu : ℤ) (hlu : il ≤ iu) (evs : List V3FeeEvent) :
     feeGrowthInside (s.run evs).growth (s.run evs).outside (s.run evs).tick il iu
         - feeGrowthInside s.growth s.outside s.tick il iu
       = growthInsideRec (s.accruals evs) il iu := by
-  have hstart' : il ≤ s.tick ∧ s.tick < iu := hin s (V3FeeState.visited_start s evs)
   have hrun : FarSide (s.run evs) (rec ++ s.accruals evs) := farSide_run s rec h evs
-  have hend' : il ≤ (s.run evs).tick ∧ (s.run evs).tick < iu :=
-    hin (s.run evs) (V3FeeState.visited_run s evs)
-  have hstart := feeGrowthInside_eq_growthInside s rec h il iu hlu hstart'.1 hstart'.2
-  have hend := feeGrowthInside_eq_growthInside (s.run evs) (rec ++ s.accruals evs) hrun il iu
-    hlu hend'.1 hend'.2
-  rw [hend, hstart, growthInsideRec_append rec (s.accruals evs) il iu,
-    growthInsideRec_of_inRange (s.accruals evs) il iu (accruals_inRange s evs il iu hin)]
+  rw [feeGrowthInside_eq_below_sub (s.run evs) (rec ++ s.accruals evs) hrun il iu,
+    feeGrowthInside_eq_below_sub s rec h il iu, growthInsideRec_eq (s.accruals evs) il iu hlu,
+    growthBelow_append rec (s.accruals evs) iu, growthBelow_append rec (s.accruals evs) il]
   ring
 
 /-! ## Adjacent ranges merge: the piecewise structure -/
 
 /-- A position on a degenerate range `[a, a]` is worth `0` at every square-root price. -/
-theorem v3PositionValue_self (L a s : ℝ) : v3PositionValue L a a s = 0 := by
+private theorem v3PositionValue_self (L a s : ℝ) : v3PositionValue L a a s = 0 := by
   unfold v3PositionValue realReserveX realReserveY
   split_ifs <;> ring
 

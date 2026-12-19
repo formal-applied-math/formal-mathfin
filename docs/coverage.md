@@ -6366,8 +6366,9 @@ bookkeeping is correct: over a run of events each accruing at the current tick's
 crossing one adjacent tick, the stored values always equal the fees accrued on the side of
 the tick away from the current price (`FarSide` invariant, `V3FeeState.fresh` starts in it,
 every run preserves it), so the eq. 6.19 formula equals the fees accrued at ticks inside
-the range, and the per-unit-of-liquidity collection of eq. 6.28 holds over any in-range run
-(`uncollectedFees_eq`; the invariant's payoff lemma is internal bookkeeping). The value side composes with
+the range wherever the current tick is, and the per-unit-of-liquidity collection of
+eq. 6.28 holds over any run (`uncollectedFees_eq`; the invariant's payoff lemma is internal
+bookkeeping). The value side composes with
 the priced substrate: adjacent equal-liquidity ranges merge (`v3PositionValue_merge`) and a
 ladder of boundaries telescopes (`v3PositionValue_ladder`), and paying the position
 `lpPayoff L a b T` together with its uncollected fee `f` at `T` is priced additively —
