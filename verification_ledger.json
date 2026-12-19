@@ -3482,6 +3482,13 @@
       "input_hash": "c81b292a01d7ba37497ee1eb58c3e6d22ebdbf88d96e0544a962ad62b443a9a4",
       "verified_at_commit": "fcf5e81"
     },
+    "mf-dividend-process-layer": {
+      "benchmark_file": "black_scholes.json",
+      "date": "2026-12-19",
+      "elapsed_s": 7.8,
+      "input_hash": "11ce39992b1ed01ccbdf96a318736b9abbc6d3767412b58b5fd0ee9556ca5c5b",
+      "verified_at_commit": "6d29d3e"
+    },
     "mf-dmw-conditional": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-01",
