@@ -31,11 +31,11 @@ identities:
   `R = e^{r Δ} · ∏ (1 − β i)`.
 * **The affine forward** (eq. (26)): at the state prices of
   `forward_price_from_no_arbitrage` with the ladder's stock constraint, the fair forward on
-  the terminal value alone is `F = R · (S₀ − ∑ α i · e^{−r τ i} / ∏_{j < i} (1 − β j))`; at
+  the terminal value alone is `F = R · (S₀ − ∑ α i · e^{−r τ i} / ∏_{j ≤ i} (1 − β j))`; at
   `β = 0` this is `DiscreteDividends.lean`'s cash-only forward (Hull, eq. (5.2)).
 * **The stock floor** (eq. (27)): nonnegative state prices and nonnegative terminal prices
   make the spot dominate the ladder-discounted value of the remaining cash dividends,
-  `S₀ ≥ ∑ α i · e^{−r τ i} / ∏_{j < i} (1 − β j)`.
+  `S₀ ≥ ∑ α i · e^{−r τ i} / ∏_{j ≤ i} (1 − β j)`.
 * **Parity and bounds with discrete dividends** (Hull, eqs. (11.8) to (11.10)): the put-side
   ex-date strike map (the call side is `DiscreteDividends.lean`'s), and
   `c + D + K e^{−rT} = p + S₀` with `D` the price of the dividend schedule
@@ -210,14 +210,14 @@ variable {ι : Type*}
 ex-dates carries the ladder's stock constraint: the state price of its terminal value, over
 the retention product, plus the cash dividends carried at the ladder's discount, is the spot,
 
-  `Λ(S) / ∏_{j < n} (1 − β j) + ∑_{i < n} α i · e^{−r τ i} / ∏_{j < i} (1 − β j) = S₀`,
+  `Λ(S) / ∏_{j < n} (1 − β j) + ∑_{i < n} α i · e^{−r τ i} / ∏_{j ≤ i} (1 − β j) = S₀`,
 
 because one share bought today, run through the ladder (shares multiply by `1 / (1 − β i)`,
-the cash `α i` is carried as bonds), delivers `1 / ∏_{j < n} (1 − β j)` shares at `T` plus
-the carried cash. The fair forward on the terminal value alone is then the grown retention
-product times the reduced spot,
+the cash `α i` is carried as bonds on the post-drop share count, White, eq. (23)), delivers
+`1 / ∏_{j < n} (1 − β j)` shares at `T` plus the carried cash. The fair forward on the
+terminal value alone is then the grown retention product times the reduced spot,
 
-  `F = e^{r T} · ∏_{j < n} (1 − β j) · (S₀ − ∑_{i < n} α i · e^{−r τ i} / ∏_{j < i} (1 − β j))`,
+  `F = e^{r T} · ∏_{j < n} (1 − β j) · (S₀ − ∑_{i < n} α i · e^{−r τ i} / ∏_{j ≤ i} (1 − β j))`,
 
 which is `forward_price_from_no_arbitrage` applied at the spot `Λ(S)` reduced by the carried
 dividends. At `β = 0` the constraint and the forward are `DiscreteDividends.lean`'s
@@ -229,21 +229,22 @@ theorem forward_price_affineDividends
     (hβ : ∀ i ∈ Finset.range n, β i < 1)
     (h_bond : ∑ i ∈ s, q i = Real.exp (-(r * T)))
     (h_stock : statePricePricing s q S / retentionProd β n
-        + ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β i = S₀)
+        + ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1) = S₀)
     (F : ℝ) :
     statePricePricing s q (fun i ↦ S i - F) = 0 ↔
       F = Real.exp (r * T) * retentionProd β n
-        * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β i) := by
+        * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i)))
+            / retentionProd β (i + 1)) := by
   have hβn : 0 < retentionProd β n := retentionProd_pos hβ
   have h1 : statePricePricing s q S / retentionProd β n
-      = S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β i := by
+      = S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1) := by
     linarith
   have h2 : statePricePricing s q S
       = retentionProd β n * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i)))
-          / retentionProd β i) := ((div_eq_iff hβn.ne').mp h1).trans (mul_comm _ _)
+          / retentionProd β (i + 1)) := ((div_eq_iff hβn.ne').mp h1).trans (mul_comm _ _)
   have h := forward_price_from_no_arbitrage s q S (Real.exp (-(r * T)))
     (retentionProd β n * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i)))
-      / retentionProd β i)) F (Real.exp_ne_zero _) h_bond h2
+      / retentionProd β (i + 1))) F (Real.exp_ne_zero _) h_bond h2
   rw [h, eq_div_iff (Real.exp_ne_zero (-(r * T)))]
   have hexp : Real.exp (r * T) * Real.exp (-(r * T)) = 1 := by
     rw [Real.exp_neg, mul_inv_cancel₀ (Real.exp_ne_zero (r * T))]
@@ -252,20 +253,21 @@ theorem forward_price_affineDividends
     calc F = F * (Real.exp (r * T) * Real.exp (-(r * T))) := by rw [hexp, mul_one]
       _ = Real.exp (r * T) * (F * Real.exp (-(r * T))) := by ring
       _ = Real.exp (r * T) * (retentionProd β n
-            * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β i)) := by
+            * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1))) := by
             rw [hc]
       _ = Real.exp (r * T) * retentionProd β n
-            * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β i) := by
+            * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1)) := by
             ring
   · intro hc
     calc F * Real.exp (-(r * T))
           = Real.exp (r * T) * (retentionProd β n
-              * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β i))
+              * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1)))
             * Real.exp (-(r * T)) := by rw [hc]; ring
       _ = retentionProd β n
-            * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β i) := by
-            linear_combination hexp * (retentionProd β n
-              * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β i))
+            * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1)) := by
+          rw [mul_assoc, mul_comm (retentionProd β n
+              * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1)))
+            (Real.exp (-(r * T))), ← mul_assoc, hexp, one_mul]
 
 /-- **The stock floor** (White, eq. (27)): the dividend assumption imposes a floor on the
 stock price equal to the ladder-discounted value of the remaining cash dividends. With
@@ -273,14 +275,14 @@ nonnegative state prices and nonnegative terminal prices — the reading of a tr
 under a pricing measure, as produced by `exists_statePrices_of_hasEMM` — the ladder's stock
 constraint forces
 
-  `S₀ ≥ ∑_{i < n} α i · e^{−r τ i} / ∏_{j < i} (1 − β j)`. -/
+  `S₀ ≥ ∑_{i < n} α i · e^{−r τ i} / ∏_{j ≤ i} (1 − β j)`. -/
 theorem stockFloor_affineDividends
     (s : Finset ι) (q : ι → ℝ) (S : ι → ℝ) (S₀ r : ℝ) (α β : ℕ → ℝ) (τ : ℕ → ℝ) (n : ℕ)
     (hβ : ∀ i ∈ Finset.range n, β i < 1)
     (hq : ∀ i ∈ s, 0 ≤ q i) (hS : ∀ i ∈ s, 0 ≤ S i)
     (h_stock : statePricePricing s q S / retentionProd β n
-        + ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β i = S₀) :
-    ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β i ≤ S₀ := by
+        + ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1) = S₀) :
+    ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1) ≤ S₀ := by
   have hβn : 0 < retentionProd β n := retentionProd_pos hβ
   have hΛ : 0 ≤ statePricePricing s q S := by
     simp only [statePricePricing]
