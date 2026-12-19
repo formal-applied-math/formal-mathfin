@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.CMSContract
-public import MathFin.Models.BlackScholes.American.Stopping.Grid.SampledRules
+public import MathFinLib.Models.Rates.CMSContract
+public import MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules
 
 /-!
 # Bermudan swaptions and callable bonds: contracts exercised along a schedule
@@ -85,7 +85,7 @@ interest rate options, MSC 91G30, MSC 60G40, JEL G13
 open MeasureTheory Set
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
 
@@ -523,4 +523,4 @@ theorem callableBond_le_straight (ht : StrictMono fun k : Fin (m + 1) ↦ t k)
 
 end CallableBond
 
-end MathFin.Contracts
+end MathFinLib.Contracts

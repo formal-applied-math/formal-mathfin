@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Contracts.Core
-public import MathFin.Pricing.Value
-public import MathFin.Risk.Credit.TrancheLoss
+public import MathFinLib.Contracts.Core
+public import MathFinLib.Pricing.Value
+public import MathFinLib.Risk.Credit.TrancheLoss
 
 /-!
 # A credit tranche leg, as a contract
@@ -55,7 +55,7 @@ MSC 91G40, JEL G13
 open scoped NNReal
 open MeasureTheory ProbabilityTheory
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 /-- **The tranche loss as a payoff**: with the portfolio loss fraction `L` observed at `T`,
 `((L − a)⁺ − (L − d)⁺)/(d − a)`. -/
@@ -103,4 +103,4 @@ theorem value_trancheLeg_oneFactorPD {Ω : Type*} [MeasurableSpace Ω] (Q : Meas
     ((continuous_tranchePayoff a d).measurable.comp
       (measurable_oneFactorPD π ρ)).aestronglyMeasurable)
 
-end MathFin.Contracts
+end MathFinLib.Contracts

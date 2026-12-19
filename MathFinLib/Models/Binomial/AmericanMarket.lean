@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.American
-public import MathFin.Models.Binomial.Market
-public import MathFin.Pricing.AmericanPrice
-public import MathFin.Probability.Martingales.GridStopping
-public import MathFin.Probability.Discrete.DiscreteStoppingValue
+public import MathFinLib.Models.Binomial.American
+public import MathFinLib.Models.Binomial.Market
+public import MathFinLib.Pricing.AmericanPrice
+public import MathFinLib.Probability.Martingales.GridStopping
+public import MathFinLib.Probability.Discrete.DiscreteStoppingValue
 
 /-!
 # The binomial American price is the market's American price
@@ -55,7 +55,7 @@ MSC 91G20, MSC 60G40, JEL G13
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Contracts.Binomial
+namespace MathFinLib.Contracts.Binomial
 
 variable {u d ρ h : ℝ}
 
@@ -97,4 +97,4 @@ theorem americanPrice_market_europeanPutPayoff (hh : 0 < h) {q : ℝ≥0} (hq : 
           (americanPrice_eq_snellEnvelope hq hqcrr (fun S ↦ max (K - S) 0) S₀ ⌊(T : ℝ) / h⌋₊)
     _ = _ := by simp
 
-end MathFin.Contracts.Binomial
+end MathFinLib.Contracts.Binomial

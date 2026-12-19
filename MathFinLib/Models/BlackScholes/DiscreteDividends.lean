@@ -5,10 +5,10 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Forward
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Models.Rates.DeterministicMarket
-public import MathFin.Pricing.NoArbitrageDerivations
+public import MathFinLib.Models.BlackScholes.Forward
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Models.Rates.DeterministicMarket
+public import MathFinLib.Pricing.NoArbitrageDerivations
 
 /-!
 # Discrete dividends: the adjusted forward, the ex-date strike map, the escrowed model
@@ -44,21 +44,21 @@ theorems' scope.
 
 ## Main definitions
 
-* `MathFin.cumDividendCall C K T`: the European call with strike `K` on the stock — whose
+* `MathFinLib.cumDividendCall C K T`: the European call with strike `K` on the stock — whose
   terminal price at `T` is the ex-dividend price, the twin's terminal less `C` — as a contract
   on the market's asset (the stock's dividend-free twin): at maturity it pays
   `max (S̃_T − C − K) 0`.
 
 ## Main results
 
-* `MathFin.forward_price_dividends_from_no_arbitrage`,
-  `MathFin.forward_price_discreteDividends`: the dividend-adjusted forward, abstract and
+* `MathFinLib.forward_price_dividends_from_no_arbitrage`,
+  `MathFinLib.forward_price_discreteDividends`: the dividend-adjusted forward, abstract and
   closed-form.
-* `MathFin.cumDividendCall_equiv`, `MathFin.price_cumDividendCall`,
-  `MathFin.price_cumDividendCall_eq_bsShiftedStrike`: the strike map, static and priced.
-* `MathFin.price_fixedFlows_expNumeraire`: the dividend schedule's present value as a market
+* `MathFinLib.cumDividendCall_equiv`, `MathFinLib.price_cumDividendCall`,
+  `MathFinLib.price_cumDividendCall_eq_bsShiftedStrike`: the strike map, static and priced.
+* `MathFinLib.price_fixedFlows_expNumeraire`: the dividend schedule's present value as a market
   price.
-* `MathFin.escrowedTerminal_forward_eq_dividendAdjusted`: the escrowed model's forward.
+* `MathFinLib.escrowedTerminal_forward_eq_dividendAdjusted`: the escrowed model's forward.
 
 ## References
 
@@ -80,10 +80,10 @@ cost of carry, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
-open MathFin.Contracts
+open MathFinLib.Contracts
 open scoped NNReal
 
 variable {ι : Type*} {Ω : Type*} [mΩ : MeasurableSpace Ω]
@@ -233,4 +233,4 @@ theorem escrowedTerminal_forward_eq_dividendAdjusted
   rw [price_fixedFlows_expNumeraire r τ t D n]
   exact expected_terminal_eq_forward h
 
-end MathFin
+end MathFinLib

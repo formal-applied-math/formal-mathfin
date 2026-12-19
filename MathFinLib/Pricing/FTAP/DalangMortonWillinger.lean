@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.DensityPasting
-public import MathFin.Pricing.FTAP.NoArbitrageLocal
-public import MathFin.Pricing.FTAP.ConditionalOnePeriod
+public import MathFinLib.Pricing.FTAP.DensityPasting
+public import MathFinLib.Pricing.FTAP.NoArbitrageLocal
+public import MathFinLib.Pricing.FTAP.ConditionalOnePeriod
 
 /-!
 # The Dalang–Morton–Willinger theorem for several assets
@@ -63,7 +63,7 @@ MSC 60G42
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 open scoped ENNReal
@@ -144,4 +144,4 @@ theorem noArbitrage_iff_exists_isEMM [IsProbabilityMeasure P]
   ⟨fun hNA ↦ (exists_isEMM_le_smul_of_noArbitrage hS hNA).imp fun _ h ↦ h.1,
     fun ⟨_, hQ⟩ ↦ hQ.noArbitrage⟩
 
-end MathFin
+end MathFinLib

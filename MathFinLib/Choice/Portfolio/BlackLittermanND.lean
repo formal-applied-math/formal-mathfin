@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.BlackLitterman
-public import MathFin.Choice.Portfolio.ConvexQPKKT
+public import MathFinLib.Choice.Portfolio.BlackLitterman
+public import MathFinLib.Choice.Portfolio.ConvexQPKKT
 public import Mathlib.Logic.Equiv.PartialEquiv
 
 /-!
@@ -104,7 +104,7 @@ investor views, generalized least squares, MSC 91G10, MSC 62F10, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Matrix
 
@@ -261,4 +261,4 @@ theorem IsBLPosteriorMean.blLoss_le {n m : ℕ} {μ_post π : Fin n → ℝ} {Q 
   simp only [Finset.univ_eq_empty, Finset.sum_empty, neg_add_eq_zero]
   exact Eq.symm h
 
-end MathFin
+end MathFinLib

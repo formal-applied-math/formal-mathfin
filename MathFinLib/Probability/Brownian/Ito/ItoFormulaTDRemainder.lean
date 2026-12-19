@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaRemainder
-public import MathFin.Probability.Brownian.Ito.ItoLemma2D
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaRemainder
+public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
 public import Mathlib.Algebra.Order.Chebyshev
 
 /-! # The time-dependent Itô–Taylor remainder vanishes in `L²`
@@ -48,7 +48,7 @@ MSC 60J65
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter QuadraticVariationL2
 open scoped NNReal Topology
@@ -337,4 +337,4 @@ theorem tendsto_ito_remainder_td
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
         field_simp
 
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Dependence.HoeffdingCovariance
-public import MathFin.Probability.Laws.ExpMin
-public import MathFin.Probability.Laws.ExponentialMGF
+public import MathFinLib.Probability.Dependence.HoeffdingCovariance
+public import MathFinLib.Probability.Laws.ExpMin
+public import MathFinLib.Probability.Laws.ExponentialMGF
 
 /-!
 # The Marshall–Olkin common-shock model
@@ -90,7 +90,7 @@ exponential clocks, survival copula, MSC 91G40, MSC 62H05, JEL G33
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -662,4 +662,4 @@ theorem marshallOlkin_firstToDefault_spread_lt (hrate : ∀ i, 0 < rate i)
     marshallOlkin_single_name_spread_snd hrate hT hind ht]
   linarith [hrate 2]
 
-end MathFin
+end MathFinLib

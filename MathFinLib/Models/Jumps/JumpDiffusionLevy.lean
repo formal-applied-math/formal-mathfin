@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionProcess
-public import MathFin.Probability.Jumps.CompoundPoissonLaw
-public import MathFin.Probability.Jumps.CompoundPoissonMoments
-public import MathFin.Probability.Analysis.ConvolutionMoments
-public import MathFin.Probability.Laws.ConvolutionSemigroup
+public import MathFinLib.Models.Jumps.JumpDiffusionProcess
+public import MathFinLib.Probability.Jumps.CompoundPoissonLaw
+public import MathFinLib.Probability.Jumps.CompoundPoissonMoments
+public import MathFinLib.Probability.Analysis.ConvolutionMoments
+public import MathFinLib.Probability.Laws.ConvolutionSemigroup
 
 /-!
 # The jump-diffusion increment law as a Gaussian convolved with a compound-Poisson law
@@ -69,7 +69,7 @@ MSC 60G51, MSC 60E07
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -241,4 +241,4 @@ theorem exists_jumpDiffusionProcess :
   convert hlaw s t hst using 2
   ring
 
-end MathFin
+end MathFinLib

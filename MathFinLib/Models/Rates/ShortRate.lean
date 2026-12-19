@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Value
-public import MathFin.Models.Rates.HullWhiteCalibration
-public import MathFin.Models.Rates.GSRPiecewiseVol
+public import MathFinLib.Pricing.Value
+public import MathFinLib.Models.Rates.HullWhiteCalibration
+public import MathFinLib.Models.Rates.GSRPiecewiseVol
 
 /-!
 # Stochastic discounting, and contracts in the Gaussian short-rate models
@@ -85,7 +85,7 @@ Gaussian short rate, contract valuation, MSC 91G30, MSC 91G20, JEL E43
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -143,4 +143,4 @@ theorem value_fixedFlows_gsr (hB : IsPreBrownianReal B μ) (r₀ θ σ1 σ2 : �
     (fun i hi ↦ gsrBondPrice_eq hB r₀ θ σ1 σ2 hκ Tstar (t i) (ht i hi))
     fun _ _ ↦ (Real.exp_pos _).ne'
 
-end MathFin.Contracts
+end MathFinLib.Contracts

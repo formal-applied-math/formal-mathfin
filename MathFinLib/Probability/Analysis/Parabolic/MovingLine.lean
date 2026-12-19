@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Shift
@@ -40,7 +40,7 @@ moving coordinates, straight line, change of variables, chain rule, drift shift,
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- `V` read in coordinates moving with the line `x = d - c * t`: `V (y + (d - c * t)) t`. -/
 noncomputable def movingLineTransform (V : ℝ → ℝ → ℝ) (c d y t : ℝ) : ℝ :=
@@ -93,4 +93,4 @@ theorem movingLineTransform_equation {V D : ℝ → ℝ → ℝ} {c d y t : ℝ}
     movingLineTransform_deriv2_x, movingLineTransform_deriv_x, heq]
   ring
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionMixing
+public import MathFinLib.Models.Jumps.JumpDiffusionMixing
 public import Mathlib.Probability.Independence.InfinitePi
 
 /-!
@@ -58,7 +58,7 @@ independence hypotheses, MSC 91G20, MSC 60G51, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -180,4 +180,4 @@ theorem call_eq_integral_infinitePi (h : JumpDiffusionHyp Q Λ Z N J)
 
 end JumpDiffusionHyp
 
-end MathFin
+end MathFinLib

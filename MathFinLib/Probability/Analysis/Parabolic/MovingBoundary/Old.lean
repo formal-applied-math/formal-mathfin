@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Estimates
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Kernel
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Uniform
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Mass
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Estimates
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Kernel
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Uniform
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Mass
 
 /-! # Bounds on the earlier part of the heat history
 
@@ -32,7 +32,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data
 open Set Filter MeasureTheory
 noncomputable section
 
@@ -239,4 +239,4 @@ theorem old_bound {D : Data} {Q : ℂ → ℂ} (hm : D.Model Q) {a : ℝ} (ha : 
     exact OldHistory.diff (control hT hw) hd he hr hde
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data

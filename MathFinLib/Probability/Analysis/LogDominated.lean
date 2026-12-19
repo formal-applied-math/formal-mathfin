@@ -5,7 +5,7 @@ Authors: Pavel Gusev
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
@@ -36,7 +36,7 @@ logarithmic growth, growth condition, scale function, asymptotics, MSC 60E15
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology
 
@@ -82,4 +82,4 @@ theorem eventually_pow_le_exp_mul_of_tendsto_div_log
         calc n * Real.log x = δ * (n / δ * Real.log x) := by field_simp
           _ ≤ δ * w x := mul_le_mul_of_nonneg_left h1 hδ.le
 
-end MathFin
+end MathFinLib

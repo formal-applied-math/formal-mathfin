@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.PricePositivity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.PricePositivity
 
 /-! # Full exercise/continuation separation for the financial stopping value
 
@@ -48,7 +48,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -184,4 +184,4 @@ theorem canonicalContinuationRegion_eq {k h : ℝ} (hk : 0 ≤ k) :
   ext z
   exact and_congr_right (fun ht => canonicalPrice_strict_continuation_iff hk z.1 ht)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

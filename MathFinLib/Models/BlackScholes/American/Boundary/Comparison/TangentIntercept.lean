@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.InnerProductSpace.Basic
@@ -44,7 +44,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open Set Filter
 open scoped Topology ContDiff
@@ -142,4 +142,4 @@ theorem curvature_nonneg_of_negative_intercepts {b : ℝ → ℝ}
     hs hsT.le hsd
   exact hcurv T hT hneg
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

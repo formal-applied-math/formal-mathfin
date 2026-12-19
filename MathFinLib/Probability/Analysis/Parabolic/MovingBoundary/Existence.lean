@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Contract
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Picard
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Actual
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Old
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.New
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Contract
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Picard
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Actual
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Old
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.New
 
 /-! # Holomorphic continuation along the positive real ray
 
@@ -40,7 +40,7 @@ MSC 35K10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -141,4 +141,4 @@ theorem extension (hm : D.Model Q) (ha : 0 < a) :
 
 end Data
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

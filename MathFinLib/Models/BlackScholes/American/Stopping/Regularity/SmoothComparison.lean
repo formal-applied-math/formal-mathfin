@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.SmoothPricingComparison
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PricingTests
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.SmoothPricingComparison
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PricingTests
 
 /-! # Local smooth comparison and identification for the canonical stopping price
 
@@ -35,7 +35,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped Topology NNReal
@@ -132,4 +132,4 @@ theorem canonicalPrice_eq_smooth_on_cylinder {k h : ℝ} (hk : 0 ≤ k)
     (fun t ht => (hleft t ht).le) (fun t ht => (hright t ht).le)
   exact fun z hz => le_antisymm (hu z hz) (hl z hz)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

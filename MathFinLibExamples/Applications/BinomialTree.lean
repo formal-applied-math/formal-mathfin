@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
-public import MathFinExamples.Applications.Provenance
+public import MathFinLib
+public import MathFinLibExamples.Applications.Provenance
 
 /-!
 # Using the library: a binomial tree you can trust
@@ -42,16 +42,16 @@ This file checks the first three on a sample tree and the fourth on a separate C
 
 ## What the library supplies
 
-* `MathFin.BinomialNoArb`: the no-arbitrage condition.
-* `MathFin.binomialOptionPriceOnePeriod`, `replicating_portfolio_cost`, `replicating_payoff_up`,
+* `MathFinLib.BinomialNoArb`: the no-arbitrage condition.
+* `MathFinLib.binomialOptionPriceOnePeriod`, `replicating_portfolio_cost`, `replicating_payoff_up`,
   `replicating_payoff_down`, `binomial_replicatingPortfolio_unique`,
   `binomial_replication_cost_eq_price`: the one-period price, its hedge, and their uniqueness.
-* `MathFin.binomialPrice_callPut_parity`: put–call parity on the `n`-step tree, from
+* `MathFinLib.binomialPrice_callPut_parity`: put–call parity on the `n`-step tree, from
   `binomialPrice_add`, `binomialPrice_smul`, `binomialPrice_id` and `binomialPrice_const`.
-* `MathFin.Contracts.Binomial.market`, `isPricingMeasure_coinFlipMeasure`,
+* `MathFinLib.Contracts.Binomial.market`, `isPricingMeasure_coinFlipMeasure`,
   `price_pay_eq_binomialPrice_of_isPricingMeasure`: the tree as a market, its pricing measure, and
   the price every pricing measure gives.
-* `MathFin.binomialNoArb_crr`, `binomialPrice_call_tendsto_bs_closed`: the CRR trees are
+* `MathFinLib.binomialNoArb_crr`, `binomialPrice_call_tendsto_bs_closed`: the CRR trees are
   arbitrage-free when `|r|√T < σ`, and their call prices converge to the Black–Scholes price.
 
 ## What it does not
@@ -64,12 +64,12 @@ number of steps.
 ## Source
 
 The shape of the file follows the capped-call example
-(`MathFinExamples/Applications/CappedCall.lean`). The numbers below are illustrative.
+(`MathFinLibExamples/Applications/CappedCall.lean`). The numbers below are illustrative.
 -/
 
 @[expose] public section
 
-namespace MathFin.Examples.BinomialTree
+namespace MathFinLib.Examples.BinomialTree
 
 open Filter
 open scoped Topology NNReal
@@ -285,4 +285,4 @@ theorem sample_checked :
     fun n ↦ by rw [binomialPrice_callPut_parity sample_noArb]; ring, sampleMarket_checked,
     market_tendsto_bs⟩
 
-end MathFin.Examples.BinomialTree
+end MathFinLib.Examples.BinomialTree

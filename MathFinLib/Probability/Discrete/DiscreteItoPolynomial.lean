@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.DiscreteIto
+public import MathFinLib.Probability.Discrete.DiscreteIto
 
 /-! # Polynomial Itô remainders — item 3 of the Itô-lemma chain
 
@@ -54,7 +54,7 @@ Itô's lemma, polynomial remainder, Taylor expansion, discrete cubing, MSC 60H05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- For `f(x) = x³`, with `f'(x) = 3x²` and `f''(x) = 6x`, the discrete
 Taylor remainder is `(b − a)³`. Pure ring identity. -/
@@ -104,4 +104,4 @@ theorem discrete_cubing_identity (N : ℕ) (X : ℕ → ℝ) :
   rw [e1, e2] at h
   rw [h]; ring
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.StrikeConvexity
-public import MathFin.Pricing.Market
+public import MathFinLib.Models.BlackScholes.StrikeConvexity
+public import MathFinLib.Pricing.Market
 
 /-!
 # Static spread no-arbitrage relations (bull-call, butterfly)
@@ -51,7 +51,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **Bull-call spread payoff non-negativity**: for `K₁ ≤ K₂`,
 `max(S − K₂, 0) ≤ max(S − K₁, 0)`. Antitone face of the call payoff in `K`. -/
@@ -78,4 +78,4 @@ theorem Market.price_butterfly_nonneg {Ω : Type*} {mΩ : MeasurableSpace Ω} (M
 
 end Contracts
 
-end MathFin
+end MathFinLib

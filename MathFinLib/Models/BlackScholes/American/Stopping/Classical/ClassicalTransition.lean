@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.BrownianHeatFlow
-public import MathFin.Models.BlackScholes.American.Stopping.Brownian.Transition
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalContact
+public import MathFinLib.Models.BlackScholes.American.Stopping.Heat.BrownianHeatFlow
+public import MathFinLib.Models.BlackScholes.American.Stopping.Brownian.Transition
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.ClassicalContact
 
 /-! # Waiting in physical time and price coordinates: the supermartingale step
 
@@ -32,7 +32,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -150,4 +150,4 @@ theorem brownianClassicalCandidate_supermartingale {K r q σ S : ℝ} {p : ℝ �
     · rw [← hfreeze i (not_le.mp hiT).le,
         condExp_of_stronglyMeasurable (brownianFiltration.le i) (hadapt i) (hint i)]
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

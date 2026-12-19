@@ -5,11 +5,11 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.GaussianGirsanov
-public import MathFin.Models.Rates.VasicekBondPrice
-public import MathFin.Models.Rates.ShortRate
-public import MathFin.Models.Rates.VasicekSDEGaussian
-public import MathFin.Probability.Brownian.Girsanov.WienerIntegralGirsanov
+public import MathFinLib.Models.BlackScholes.GaussianGirsanov
+public import MathFinLib.Models.Rates.VasicekBondPrice
+public import MathFinLib.Models.Rates.ShortRate
+public import MathFinLib.Models.Rates.VasicekSDEGaussian
+public import MathFinLib.Probability.Brownian.Girsanov.WienerIntegralGirsanov
 public import Mathlib.Algebra.Ring.IsFormallyReal
 
 /-!
@@ -67,7 +67,7 @@ risk-adjusted mean, MSC 91G30, MSC 60H30, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -266,4 +266,4 @@ theorem vasicekShortRate_map_esscherTilt_eq_map_girsanov (hB : IsPreBrownianReal
   (vasicekShortRate_hasLaw_esscherTilt hB r₀ θ σ lam hκ T hT).map_eq.trans
     (vasicekShortRate_hasLaw_girsanov hB r₀ θ σ lam hκ T).map_eq.symm
 
-end MathFin
+end MathFinLib

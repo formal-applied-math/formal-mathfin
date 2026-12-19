@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.Definitions
+public import MathFinLib.Models.StochVol.Heston.Definitions
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.Calculus.MeanValue
 
@@ -49,7 +49,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 
 open Set
 open scoped Topology
@@ -190,4 +190,4 @@ theorem cirDiffusion_holder_sq (p : Parameters) (x y : Real) (hx : 0 ≤ x) (hy 
   simp only [cirDiffusion, ← mul_sub, mul_pow]
   exact mul_le_mul_of_nonneg_left (sqrt_holder_sq x y hx hy) (sq_nonneg p.xi)
 
-end MathFin.Heston
+end MathFinLib.Heston

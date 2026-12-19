@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.SharpLower
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.PositiveSheet
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Put
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.SharpLower
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.PositiveSheet
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Put
 public import Mathlib.Analysis.Calculus.LHopital
 
 /-! # A sharp lower bound for the weighted gap of the actual exercise boundary
@@ -34,9 +34,9 @@ MSC 35R35, MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.BlackScholes.AmericanPut.Stopping
+open MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Geometry Stopping Filter
 open scoped Topology
 noncomputable section
@@ -78,4 +78,4 @@ theorem exists_pos_le_weighted_logGap (hk : 0 < k) (hh : 0 ≤ h) :
   linarith only [mul_le_mul_of_nonneg_left hm hc.le]
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

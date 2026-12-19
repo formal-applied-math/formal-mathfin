@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Init
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Topology.Separation.CompletelyRegular
@@ -57,7 +57,7 @@ normal distribution function, Black–Scholes building block, MSC 60E05, MSC 60E
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -257,4 +257,4 @@ lemma integral_exp_mul_gaussianPDFReal_univ (c : ℝ) :
       integral_const_mul,
       integral_gaussianPDFReal_eq_one c (one_ne_zero : (1 : ℝ≥0) ≠ 0), mul_one]
 
-end MathFin
+end MathFinLib

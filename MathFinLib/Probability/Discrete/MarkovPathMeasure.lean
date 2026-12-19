@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.CategoryTheory.Countable
 public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
@@ -68,7 +68,7 @@ cylinder probabilities, initial distribution, MSC 60J10, MSC 28A25
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Finset Preorder
 open scoped ENNReal
@@ -231,4 +231,4 @@ theorem infinitePi_eq_markovPathMeasure (μ : PMF ι) :
   rw [markovPathMeasure, Kernel.trajMeasure, Measure.infinitePiNat, hinit]
   rfl
 
-end MathFin
+end MathFinLib

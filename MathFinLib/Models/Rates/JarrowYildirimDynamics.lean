@@ -5,9 +5,9 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Pricing.WienerIntegralForwardMeasure
-public import MathFin.Pricing.WienerIntegralNumeraireDrift
-public import MathFin.Models.Rates.Inflation
+public import MathFinLib.Pricing.WienerIntegralForwardMeasure
+public import MathFinLib.Pricing.WienerIntegralNumeraireDrift
+public import MathFinLib.Models.Rates.Inflation
 
 /-!
 # Jarrow–Yildirim: the identification and the real-rate mean shift
@@ -64,8 +64,8 @@ One-time laws only; this is not the SDE statement of Bagaria's eq. (17.9) or Cal
 The mean shift is a statement about the terminal distribution of the real rate at `S`: that the
 rate follows an SDE with the shifted drift `δ = −ρ_{rI}σ_rσ_I` per unit time at every `t`, and
 the Itô product rule on `I·Pʳ(t,T)`, are not claimed. The library's Itô formulae cover one
-Brownian driver (`MathFin.ItoFormulaAdapted`) and a Brownian family on one filtration, with
-bounded spatial derivatives (`MathFin.FilteredIto.CommonIto.ito_formula`) or for a `C²` test
+Brownian driver (`MathFinLib.ItoFormulaAdapted`) and a Brownian family on one filtration, with
+bounded spatial derivatives (`MathFinLib.FilteredIto.CommonIto.ito_formula`) or for a `C²` test
 stopped at an exit time (`ito_formula_localised`), while `I·Pʳ` rides correlated drivers with
 unbounded (linear) tests on the whole horizon.
 
@@ -111,10 +111,10 @@ identification, Hull–White, MSC 91G30, MSC 91G20, JEL E31
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Real
-open MathFin.WienerIntegralL2
+open MathFinLib.WienerIntegralL2
 open scoped NNReal InnerProductSpace
 
-namespace MathFin.Inflation.JarrowYildirim
+namespace MathFinLib.Inflation.JarrowYildirim
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Qn : Measure Ω} [IsProbabilityMeasure Qn]
   {B : ℝ≥0 → Ω → ℝ}
@@ -205,7 +205,7 @@ private theorem one_div_jyRealMeasureAccount (hB : IsPreBrownianReal B Qn) (S : 
 
 /-- **The identification: the index-linked bond is priced on the real curve** (Bagaria ch. 17
 §17.3, Calculation 17.5; this is the `hident` hypothesis of
-`MathFin.Inflation.ZCSwap.forwardIndex_eq` and `breakeven_eq`, discharged by the model's
+`MathFinLib.Inflation.ZCSwap.forwardIndex_eq` and `breakeven_eq`, discharged by the model's
 definition of the index, not derived from dynamics). With the index
 `jyIndexTerminal hB S g I₀ Bn Br = I₀·ε·Bⁿ/Bʳ` and `Qʳ = forwardMeasure Qn
 (jyRealMeasureAccount hB S g)`, the discounted index-linked bond is priced on the real discount
@@ -214,7 +214,7 @@ curve:
   `𝔼^{Qn}[I / Bⁿ] = I₀ · 𝔼^{Qʳ}[1 / Bʳ]`.
 
 `Bⁿ` is the nominal money-market terminal, `Bʳ` the real one; only the positivity of `Bⁿ` is
-assumed, which the proof cancels. The proof is `MathFin.forwardMeasure_price` at the normalized
+assumed, which the proof cancels. The proof is `MathFinLib.forwardMeasure_price` at the normalized
 driver, whose normalisation `𝔼[1/(1/ε)] = 1` is `integral_jyExchangeDensity_eq_one`. See
 `## Scope` for the junk corner at `Bʳ = 0`. -/
 theorem indexLinkedBond_realCurve_price (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
@@ -260,7 +260,7 @@ theorem indexLinkedBond_realCurve_price (hB : IsPreBrownianReal B Qn) (S : ℝ�
   rw [hlhs, hrhs]
 
 /-- **The forward index in the model** (eq. (17.6) without the identification hypothesis):
-`MathFin.Inflation.ZCSwap.forwardIndex_eq` at the model index `jyIndexTerminal`, its `hident`
+`MathFinLib.Inflation.ZCSwap.forwardIndex_eq` at the model index `jyIndexTerminal`, its `hident`
 discharged by `indexLinkedBond_realCurve_price`. `Pn0T` is the nominal bond price
 (`hP`), `Pr0T` the `Qʳ`-mean of `1/Bʳ` (`hPr0T`). -/
 theorem forwardIndex_eq_of_realCurve_price (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
@@ -275,7 +275,7 @@ theorem forwardIndex_eq_of_realCurve_price (hB : IsPreBrownianReal B Qn) (S : �
     hBnmeas hPn0T hP hident
 
 /-- **The breakeven inflation rate in the model** (eq. (17.7) without the identification
-hypothesis): `MathFin.Inflation.ZCSwap.breakeven_eq` at the model index, its `hident`
+hypothesis): `MathFinLib.Inflation.ZCSwap.breakeven_eq` at the model index, its `hident`
 discharged by `indexLinkedBond_realCurve_price`; only the fairness of the quoted swap
 (`hfair`) remains a hypothesis. -/
 theorem breakeven_eq_of_realCurve_price (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
@@ -291,4 +291,4 @@ theorem breakeven_eq_of_realCurve_price (hB : IsPreBrownianReal B Qn) (S : ℝ�
   exact ZCSwap.breakeven_eq Bn Pn0T Pr0T I₀ b T (jyIndexTerminal hB S g I₀ Bn Br) hBnpos
     hBnmeas hPn0T hI0 hP hident hfair
 
-end MathFin.Inflation.JarrowYildirim
+end MathFinLib.Inflation.JarrowYildirim

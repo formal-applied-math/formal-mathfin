@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Girsanov.NovikovCore
-public import MathFin.Probability.Brownian.Girsanov.GirsanovPredictableTheta
-public import MathFin.Probability.Brownian.Ito.ItoIntegralPredictableL2
+public import MathFinLib.Probability.Brownian.Girsanov.NovikovCore
+public import MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralPredictableL2
 
 /-!
 # Novikov's criterion for the Itô integral: `E Z_T = 1`
@@ -65,9 +65,9 @@ MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
@@ -374,4 +374,4 @@ theorem exists_integral_contDoleansExp_eq_one_of_novikov (hB : IsPreBrownianReal
   exact ⟨hL.toLp _, hL.coeFn_toLp,
     integral_contDoleansExp_eq_one_of_novikov hB hBmeas T hpred _ hL.coeFn_toLp hNov⟩
 
-end MathFin
+end MathFinLib

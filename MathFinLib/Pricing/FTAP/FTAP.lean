@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.EquivMartingaleMeasure
-public import MathFin.Probability.Martingales.MartingaleFrozen
-public import MathFin.Probability.Discrete.MartingaleTransform
-public import MathFin.Pricing.NoArbitrageCore
-public import MathFin.Pricing.ReplicationPricing
+public import MathFinLib.Pricing.EquivMartingaleMeasure
+public import MathFinLib.Probability.Martingales.MartingaleFrozen
+public import MathFinLib.Probability.Discrete.MartingaleTransform
+public import MathFinLib.Pricing.NoArbitrageCore
+public import MathFinLib.Pricing.ReplicationPricing
 
 /-!
 # FTAP (Theorem 2.6.7), forward (⇒) direction: EMM ⇒ no arbitrage
@@ -79,7 +79,7 @@ martingale transform, complete market, second FTAP, JEL G13, MSC 91G20, MSC 60G4
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -216,4 +216,4 @@ theorem measure_eq_of_isCompleteMarket {Q₁ Q₂ : Measure Ω} (hc : IsComplete
 
 end IsEMM
 
-end MathFin
+end MathFinLib

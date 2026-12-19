@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Analysis.Bisection
+public import MathFinLib.Probability.Analysis.Bisection
 public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Topology.Order.MonotoneConvergence
 
@@ -72,7 +72,7 @@ implied volatility solver, MSC 65H05, JEL C63
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Set Topology
 
@@ -283,4 +283,4 @@ theorem bisect_threshold_root {f : ℝ → ℝ} {C lo hi σ : ℝ} (hloσ : lo <
   rw [← tendsto_nhds_unique hmids hσlim]
   exact ⟨hr_eq, hmids⟩
 
-end MathFin
+end MathFinLib

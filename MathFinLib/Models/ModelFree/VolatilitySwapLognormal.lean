@@ -5,9 +5,9 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Forward
-public import MathFin.Pricing.ForwardMeasure
-public import MathFin.Models.Jumps.JumpDiffusionVarianceSwap
+public import MathFinLib.Models.BlackScholes.Forward
+public import MathFinLib.Pricing.ForwardMeasure
+public import MathFinLib.Models.Jumps.JumpDiffusionVarianceSwap
 
 /-!
 # Volatility swap fair strike under lognormal realized variance
@@ -83,7 +83,7 @@ volatility swap, variance swap, convexity adjustment, lognormal, MSC 91G20, JEL 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -200,4 +200,4 @@ theorem volSwapValue_forwardMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q :
   rw [← forwardMeasure_price _ hBm hB (integral_one_div_pos hB hint), integral_const_mul,
     integral_volSwapPayoff h Kvol]
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.ModelFree.VarianceSwapFromQV
+public import MathFinLib.Models.ModelFree.VarianceSwapFromQV
 
 /-!
 # Variance-swap equipartition sum from QV (phase 33)
@@ -41,7 +41,7 @@ fair strike, MSC 91G20, MSC 60J65, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -129,4 +129,4 @@ theorem expected_bsLogPrice_equipartition_sum
   push_cast
   field_simp
 
-end MathFin
+end MathFinLib

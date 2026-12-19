@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionMixing
-public import MathFin.Probability.Jumps.PoissonThinning
+public import MathFinLib.Models.Jumps.JumpDiffusionMixing
+public import MathFinLib.Probability.Jumps.PoissonThinning
 
 /-!
 # Thinning the jumps of a jump-diffusion
@@ -37,7 +37,7 @@ independent Poisson counts, MSC 60G55, MSC 60G51, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -83,4 +83,4 @@ theorem jumpCounts_split (h : JumpDiffusionHyp Q Λ Z N J) {A : Set ℝ} (hA : M
 
 end JumpDiffusionHyp
 
-end MathFin
+end MathFinLib

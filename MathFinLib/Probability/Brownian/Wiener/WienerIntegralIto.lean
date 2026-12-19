@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndicator
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndicator
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-!
 # The Wiener integral is the Itô integral of a deterministic integrand
@@ -50,13 +50,13 @@ MSC 60H05, MSC 60J65
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT iocSPT
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT iocSPT
     ae_simpleAssemblyT_iocSPT)
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal InnerProductSpace
 
-namespace MathFin
+namespace MathFinLib
 namespace WienerIntegralIto
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
 
@@ -209,4 +209,4 @@ theorem wienerIntegralLp_eq_itoIntegralCLM (hB : IsPreBrownianReal B μ) (T : �
   rfl
 
 end WienerIntegralIto
-end MathFin
+end MathFinLib

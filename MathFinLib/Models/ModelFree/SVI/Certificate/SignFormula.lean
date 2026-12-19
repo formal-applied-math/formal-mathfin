@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Certificate.ParameterPolynomials
+public import MathFinLib.Models.ModelFree.SVI.Certificate.ParameterPolynomials
 
 /-! # Sign formulas and sign programs
 
@@ -45,7 +45,7 @@ sign formula, decision tree, sign program, semialgebraic condition, SVI, MSC 91G
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 
 /-- A literal finite Boolean combination of parameter-polynomial sign atoms. -/
@@ -125,4 +125,4 @@ def signListProgram : List ParameterRing → SignProgram (List SignType)
   | cons f fs ih => simp [signListProgram, SignProgram.eval_bind, ih, SignProgram.eval]
 
 end SVI
-end MathFin
+end MathFinLib

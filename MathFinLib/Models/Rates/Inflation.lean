@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Numeraire
-public import MathFin.Probability.Brownian.BrownianMartingale
-public import MathFin.Pricing.ForwardMeasure
-public import MathFin.Models.Rates.TimingAdjustment
+public import MathFinLib.Pricing.Numeraire
+public import MathFinLib.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Pricing.ForwardMeasure
+public import MathFinLib.Models.Rates.TimingAdjustment
 
 /-!
 # Inflation is FX: the zero-coupon inflation swap and the YoY convexity
@@ -23,9 +23,10 @@ everything else in the zero-coupon inflation swap is change-of-numéraire bookke
 The year-on-year convexity is the quanto correction transplanted to the nominal/real
 rate pair: with both rates Gaussian, the expectation of the exponential of the two-rate
 deviation is computed by the same ρ-decomposition of a correlated driver into
-independent normals that powers `MathFin.quantoForward_of_gaussian`
-(`MathFin.Models.BlackScholes.QuantoGrounding`), with the standard-normal MGF
-`ProbabilityTheory.integral_exp_mul_stdNormal` (`MathFin.Probability.Brownian.BrownianMartingale`)
+independent normals that powers `MathFinLib.quantoForward_of_gaussian`
+(`MathFinLib.Models.BlackScholes.QuantoGrounding`), with the standard-normal MGF
+`ProbabilityTheory.integral_exp_mul_stdNormal`
+(`MathFinLib.Probability.Brownian.BrownianMartingale`)
 applied twice (`yoyRatioExp_gaussian`).
 Composing with the Hull–White bond-reconstitution deterministics `Dⁱ = −½Bⁱ²Vⁱ`
 collapses the exponent — the real-variance halves cancel, the nominal halves double — to
@@ -34,13 +35,13 @@ as an explicit multiplicative constant. The deterministic `D = −½B²V` is tie
 Hull–White model (`Models/Rates/HullWhiteCalibration`) by `integral_exp_hwD_forwardMeasure`. With
 `V = Var(r_S)` the variance of the Hull–White short rate, the reconstitution factor
 `exp(D − B(r_S − f(0,S)))` has mean `1` under the calibrated `S`-forward measure
-(`MathFin.forwardMeasure` at the Hull–White bank account, `Models/Rates/TimingAdjustment`).
+(`MathFinLib.forwardMeasure` at the Hull–White bank account, `Models/Rates/TimingAdjustment`).
 
 ## Scope
 
 Out of scope, and not claimed: eq. (17.8)'s conditional identity as a named lemma (the
 conditional form's nearest landed anchor is
-`MathFin.changeOfNumeraire_setIntegral_eq`); eq. (17.9)'s SDE-level
+`MathFinLib.changeOfNumeraire_setIntegral_eq`); eq. (17.9)'s SDE-level
 drift-shift derivation `δ = −ρ_{rI}σ_rσ_I`; the two-correlated-Hull–White dynamics (the
 means, variances and covariance of the rate deviations are explicit inputs here); and the
 chapter's numeric tables. The Jarrow–Yildirim identification is a hypothesis (`hident`),
@@ -99,11 +100,11 @@ chapter's postulate verbatim: the index-linked bond, paying `I_T` at `T`, is pri
 curve, `𝔼^{Qⁿ}[I_T/B_T] = I₀·Pʳ(0,T)`.
 
 In `forwardIndex_eq` and `breakeven_eq`, the numéraire measure is the nominal T-forward
-measure `MathFin.forwardMeasure Qⁿ B_T` (the T-bond numéraire against the money market), whose
+measure `MathFinLib.forwardMeasure Qⁿ B_T` (the T-bond numéraire against the money market), whose
 normalising constant is the nominal bond price, tied to the bank account by `hPn0T`:
 `Pⁿ₀T = 𝔼^{Qⁿ}[1/B_T]`. When `1/B_T` is integrable and `Qⁿ` is a probability measure it is a
-probability measure (`MathFin.forwardMeasure_isProbabilityMeasure`). -/
-namespace MathFin.Inflation.ZCSwap
+probability measure (`MathFinLib.forwardMeasure_isProbabilityMeasure`). -/
+namespace MathFinLib.Inflation.ZCSwap
 
 variable {Ω : Type*} [MeasurableSpace Ω] {Qn : Measure Ω}
 
@@ -114,14 +115,15 @@ price `Pⁿ₀T = 𝔼^{Qⁿ}[1/B_T]`) is the real-curve/nominal-curve ratio:
 
   `𝔼^{Q^{n,T}}[I_T] = I₀ · Pʳ(0,T) / Pⁿ(0,T)`.
 
-The proof is `MathFin.forwardMeasure_price` at `X := I_T`, plus field algebra; no integrability
+The proof is `MathFinLib.forwardMeasure_price` at `X := I_T`, plus field algebra; no integrability
 hypothesis is needed. -/
 theorem forwardIndex_eq (BT : Ω → ℝ) (Pn0T Pr0T I0 : ℝ) (IT : Ω → ℝ)
     (hBTpos : ∀ ω, 0 < BT ω) (hBTmeas : Measurable BT) (hPn0T : 0 < Pn0T)
     (hP : Pn0T = ∫ ω, 1 / BT ω ∂Qn) (hident : ∫ ω, IT ω / BT ω ∂Qn = I0 * Pr0T) :
-    ∫ ω, IT ω ∂(MathFin.forwardMeasure Qn BT) = I0 * Pr0T / Pn0T := by
+    ∫ ω, IT ω ∂(MathFinLib.forwardMeasure Qn BT) = I0 * Pr0T / Pn0T := by
   subst hP
-  rw [eq_div_iff hPn0T.ne', mul_comm, MathFin.forwardMeasure_price IT hBTmeas hBTpos hPn0T, hident]
+  rw [eq_div_iff hPn0T.ne', mul_comm, MathFinLib.forwardMeasure_price IT hBTmeas hBTpos hPn0T,
+      hident]
 
 /-- **The breakeven inflation rate (eq. 17.7).** A zero-coupon inflation swap pays
 `I_T/I₀ − (1+b)^T` at `T`; `b` is quoted as the breakeven. Fairness (`hfair`: under the the nominal
@@ -137,14 +139,14 @@ physical-measure expectation of inflation — the chapter's central warning. -/
 theorem breakeven_eq (BT : Ω → ℝ) (Pn0T Pr0T I0 b : ℝ) (T : ℕ) (IT : Ω → ℝ)
     (hBTpos : ∀ ω, 0 < BT ω) (hBTmeas : Measurable BT) (hPn0T : 0 < Pn0T) (hI0 : 0 < I0)
     (hP : Pn0T = ∫ ω, 1 / BT ω ∂Qn) (hident : ∫ ω, IT ω / BT ω ∂Qn = I0 * Pr0T)
-    (hfair : ∫ ω, IT ω ∂(MathFin.forwardMeasure Qn BT)
+    (hfair : ∫ ω, IT ω ∂(MathFinLib.forwardMeasure Qn BT)
       = I0 * (1 + b) ^ T) :
     (1 + b) ^ T = Pr0T / Pn0T := by
   have hf := forwardIndex_eq BT Pn0T Pr0T I0 IT hBTpos hBTmeas hPn0T hP hident
   rw [hfair, mul_div_assoc] at hf
   exact mul_left_cancel₀ hI0.ne' hf
 
-end MathFin.Inflation.ZCSwap
+end MathFinLib.Inflation.ZCSwap
 
 /-! ## The pricing-kernel gap (the breakeven is not the expectation)
 
@@ -156,15 +158,15 @@ inflation with the pricing kernel" (p. 293),
 
 with `M_T` "the discount factor times the density that reweights the paths". At the library's
 forward measure the identity is a numéraire-change algebra statement, stated for any base
-measure: `forwardMeasure_mean_eq_add_kernelGap` lifts `MathFin.forwardMeasure_price` (the
+measure: `forwardMeasure_mean_eq_add_kernelGap` lifts `MathFinLib.forwardMeasure_price` (the
 `thm:forward-measure` route `forwardIndex_eq` takes) by one field-algebra step. The numerator
 is the base-measure covariance of the numéraire reciprocal with the payoff, `Cov^P(M_T, I_T)`
 at the chapter's reading, and the denominator the kernel's mean (`forwardMeasure_mean_eq_add_cov`
 says when the numerator is a covariance). The chapter's eq. (17.8) identity — the index
 cancelling under the tower inside the one T-forward measure — is landed as
-`MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio`
+`MathFinLib.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio`
 from the forward-index martingale hypothesis; its conditional form is not claimed here. -/
-namespace MathFin.Inflation.KernelGap
+namespace MathFinLib.Inflation.KernelGap
 
 variable {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
 
@@ -174,7 +176,7 @@ and any payoff `X`,
 
   `𝔼^{Q^T}[X] = 𝔼^Q[X] + (𝔼^Q[X/B] − 𝔼^Q[1/B]·𝔼^Q[X]) / 𝔼^Q[1/B]`,
 
-where `Q^T` is `MathFin.forwardMeasure Q B`, of density `(1/B)/𝔼^Q[1/B]`. The identity needs no
+where `Q^T` is `MathFinLib.forwardMeasure Q B`, of density `(1/B)/𝔼^Q[1/B]`. The identity needs no
 probability measure and no integrability: the numerator is a difference of integrals, which is the
 covariance `Cov^Q(1/B, X)` of the payoff with the numéraire reciprocal when `Q` is a probability
 measure and `1/B` and `X` are square-integrable (`forwardMeasure_mean_eq_add_cov`). Reading the base
@@ -182,14 +184,14 @@ measure as the physical one and the numéraire reciprocal as the chapter's kerne
 factor times the density — this is the chapter's display. The chapter's reading with `X := I_T/I₀`,
 the zero-coupon swap's floating leg, puts the breakeven factor `Pʳ(0,T)/Pⁿ(0,T)` on the left
 (`ZCSwap.forwardIndex_eq`, under its identification hypothesis); that reading is not a theorem
-here. The proof is `MathFin.forwardMeasure_price` and field algebra. -/
+here. The proof is `MathFinLib.forwardMeasure_price` and field algebra. -/
 theorem forwardMeasure_mean_eq_add_kernelGap {B X : Ω → ℝ}
     (hBmeas : Measurable B) (hB : ∀ ω, 0 < B ω) (hP0 : 0 < ∫ ω, 1 / B ω ∂Q) :
-    ∫ ω, X ω ∂(MathFin.forwardMeasure Q B)
+    ∫ ω, X ω ∂(MathFinLib.forwardMeasure Q B)
       = ∫ ω, X ω ∂Q
         + (∫ ω, X ω / B ω ∂Q - (∫ ω, 1 / B ω ∂Q) * ∫ ω, X ω ∂Q)
           / ∫ ω, 1 / B ω ∂Q := by
-  have hp := MathFin.forwardMeasure_price (Q := Q) X hBmeas hB hP0
+  have hp := MathFinLib.forwardMeasure_price (Q := Q) X hBmeas hB hP0
   have hd : ∫ ω, 1 / B ω ∂Q ≠ 0 := hP0.ne'
   field_simp
   linear_combination hp
@@ -206,14 +208,14 @@ It is `forwardMeasure_mean_eq_add_kernelGap` with its numerator read as Mathlib'
 theorem forwardMeasure_mean_eq_add_cov [IsProbabilityMeasure Q] {B X : Ω → ℝ}
     (hBmeas : Measurable B) (hB : ∀ ω, 0 < B ω) (hP0 : 0 < ∫ ω, 1 / B ω ∂Q)
     (hinv : MemLp (fun ω ↦ 1 / B ω) 2 Q) (hX : MemLp X 2 Q) :
-    ∫ ω, X ω ∂(MathFin.forwardMeasure Q B)
+    ∫ ω, X ω ∂(MathFinLib.forwardMeasure Q B)
       = ∫ ω, X ω ∂Q + cov[fun ω ↦ 1 / B ω, X; Q] / ∫ ω, 1 / B ω ∂Q := by
   have h : ∫ ω, X ω / B ω ∂Q = ∫ ω, 1 / B ω * X ω ∂Q :=
     integral_congr_ae (ae_of_all _ fun ω ↦ by ring)
   rw [forwardMeasure_mean_eq_add_kernelGap hBmeas hB hP0, h]
   exact congrArg (fun c ↦ ∫ ω, X ω ∂Q + c / ∫ ω, 1 / B ω ∂Q) (covariance_eq_sub hinv hX).symm
 
-end MathFin.Inflation.KernelGap
+end MathFinLib.Inflation.KernelGap
 
 /-! ## The YoY Gaussian core (eq. 17.10's expectation layer)
 
@@ -221,9 +223,9 @@ With both rates Gaussian, the year-on-year ratio's convexity is an expectation o
 exponential of a normal. `yoyRatioExp_gaussian` computes it: two rate deviations
 `yⁿ = mⁿ + √Vⁿ·Z₁` and `yʳ = mʳ + √Vʳ·(ρ·Z₁ + √(1−ρ²)·Z₂)` from independent standard
 normals — the ρ-decomposition of the correlated two-rate driver, exactly the shape of
-`MathFin.quantoForward_of_gaussian` — with means `mⁿ, mʳ`, variances `Vⁿ, Vʳ`,
+`MathFinLib.quantoForward_of_gaussian` — with means `mⁿ, mʳ`, variances `Vⁿ, Vʳ`,
 correlation `ρ`, and Hull–White factors `Bⁿ, Bʳ` over `[S, T]`. -/
-namespace MathFin.Inflation.Gaussian
+namespace MathFinLib.Inflation.Gaussian
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
@@ -314,7 +316,7 @@ theorem yoyRatioExp_gaussian_cov (mn mr Vn Vr ρ Bn Br Cov : ℝ)
   congr 1
   ring
 
-end MathFin.Inflation.Gaussian
+end MathFinLib.Inflation.Gaussian
 
 /-! ## The YoY convexity closed form (eq. 17.10)
 
@@ -328,7 +330,7 @@ The reconstitution formula is taken as the integrand of `yoyConvexity_eq`, not d
 is derived from the library's Hull–White model is the role of `Dⁱ` as the normaliser of the
 reconstitution factor under the calibrated `S`-forward measure
 (`integral_exp_hwD_forwardMeasure`). -/
-namespace MathFin.Inflation.Convexity
+namespace MathFinLib.Inflation.Convexity
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
@@ -389,7 +391,7 @@ theorem yoyConvexity_eq (mn mr Vn Vr ρ Bn Br Pn0T Pn0S Pr0T Pr0S Cov : ℝ)
 Hull–White model calibrated to a `C¹` forward curve `f0` (`HullWhite.theta`, short rate started
 at `f(0,0)`, `κ > 0`), let `V = σ²(1 − e^{−2κS})/(2κ)` be the variance of the short rate `r_S`
 (`HullWhite.shortRate_hasLaw_gaussian`). Then for every factor `b`, under the `S`-forward
-measure `Q^S` (`MathFin.forwardMeasure` at the Hull–White bank account),
+measure `Q^S` (`MathFinLib.forwardMeasure` at the Hull–White bank account),
 
   `𝔼^{Q^S}[exp(hwD b V − b·(r_S − f(0, S)))] = 1`.
 
@@ -422,4 +424,4 @@ theorem integral_exp_hwD_forwardMeasure [IsProbabilityMeasure μ] {B : NNReal �
     HullWhite.calibMean f0 hf0 κ σ hκ S, hwD, vasicekBondB]
   ring
 
-end MathFin.Inflation.Convexity
+end MathFinLib.Inflation.Convexity

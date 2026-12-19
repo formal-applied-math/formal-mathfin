@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.Tauberian.Data
+public import MathFinLib.Probability.Fourier.Tauberian.Data
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
@@ -33,7 +33,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -126,4 +126,4 @@ theorem tendsto_edgeWeight_div_sq_atTop :
   have hn := (Real.rpow_pos_of_pos ht0 (3/2 : ℝ)).ne'
   field_simp
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

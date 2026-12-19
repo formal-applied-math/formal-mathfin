@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Contracts.Core
+public import MathFinLib.Contracts.Core
 
 /-!
 # A payoff is measurable, adapted to its observation times, and integrable in a bounded model
@@ -112,7 +112,7 @@ MSC 60G07, JEL G13
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -317,4 +317,4 @@ theorem Contract.integrable_pathPV_of_bounded {Q : Measure Ω} [IsFiniteMeasure 
       exact (ha hc.1).add (hb hc.2)
   | scale r a ha => simpa only [Contract.pathPV_scale] using (ha hc).const_mul r
 
-end MathFin.Contracts
+end MathFinLib.Contracts

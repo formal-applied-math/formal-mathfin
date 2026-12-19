@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
-public import MathFinExamples.Applications.Provenance
+public import MathFinLib
+public import MathFinLibExamples.Applications.Provenance
 
 /-!
 # Using the library: bootstrapping a discount curve and repricing the inputs
@@ -30,9 +30,9 @@ quoted par bonds. A strip of annual par bonds is quoted, one per maturity. This 
 
 ## What the library supplies
 
-* `MathFin.couponBondPricingEq`: a coupon bond's price as the sum of its discounted cash flows.
-* `MathFin.bootstrap_consistency`: the solved discount factor reprices the bond.
-* `MathFin.bootstrap_solve`: the pricing equation determines the new discount factor.
+* `MathFinLib.couponBondPricingEq`: a coupon bond's price as the sum of its discounted cash flows.
+* `MathFinLib.bootstrap_consistency`: the solved discount factor reprices the bond.
+* `MathFinLib.bootstrap_solve`: the pricing equation determines the new discount factor.
 
 ## What it does not
 
@@ -43,12 +43,12 @@ lags, accrued interest and the credit of the issuer are outside the model.
 ## Source
 
 The shape of the file follows the capped-call example
-(`MathFinExamples/Applications/CappedCall.lean`). The coupons below are illustrative.
+(`MathFinLibExamples/Applications/CappedCall.lean`). The coupons below are illustrative.
 -/
 
 @[expose] public section
 
-namespace MathFin.Examples.Bootstrapping
+namespace MathFinLib.Examples.Bootstrapping
 
 /-! ### The strip, as data -/
 
@@ -127,4 +127,4 @@ theorem sample_checked :
   rw [h₀, h₁, h₂]
   norm_num
 
-end MathFin.Examples.Bootstrapping
+end MathFinLib.Examples.Bootstrapping

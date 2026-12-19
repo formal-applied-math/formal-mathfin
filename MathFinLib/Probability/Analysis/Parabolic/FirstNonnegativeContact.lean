@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Normed.Order.Lattice
 public import Mathlib.Topology.Semicontinuity.Basic
 
@@ -27,7 +27,7 @@ first contact, continuous function, first nonnegative point, contact point, MSC 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set Filter
 open scoped Topology
@@ -61,4 +61,4 @@ theorem exists_first_nonnegative_contact {f : ℝ → ℝ} {a m : ℝ} (ham : a 
   have hmem : t ∈ S := ⟨⟨ht.1,ht.2.le.trans hTm⟩,hn⟩
   exact (not_le_of_gt ht.2) (hT.2 hmem)
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.RCLike.Basic
@@ -44,7 +44,7 @@ uniform partition, equipartition, mesh size, Riemann sum grid, time discretisati
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology
 open scoped NNReal
@@ -138,4 +138,4 @@ theorem eventually_abs_sub_unifPart_lt (T : ℝ≥0) {x : ℝ≥0 → ℝ} (hx :
   refine h _ ⟨zero_le, unifPart_le_T hk⟩ _ ⟨zero_le, unifPart_le_T hk.le⟩ ?_
   rwa [NNReal.dist_eq, unifPart_succ_sub, abs_of_nonneg (by positivity)]
 
-end MathFin
+end MathFinLib

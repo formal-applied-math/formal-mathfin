@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Probability.Martingales.DriftPath
-public import MathFin.Probability.Brownian.Ito.DriftRiemannConvergence
+public import MathFinLib.Probability.Martingales.DriftPath
+public import MathFinLib.Probability.Brownian.Ito.DriftRiemannConvergence
 
 /-! # The drift of an Itô process with adapted coefficients
 
@@ -56,7 +56,7 @@ Itô process, drift, Riemann–Stieltjes sum, predictable process, Itô formula,
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace AdaptedDrift
 
 open MeasureTheory ProbabilityTheory Filter Topology
@@ -162,4 +162,4 @@ theorem tendsto_sum_mul_driftPath_sub {ω : Ω} (hb_cont : Continuous fun s ↦ 
 
 end AdaptedDrift
 
-end MathFin
+end MathFinLib

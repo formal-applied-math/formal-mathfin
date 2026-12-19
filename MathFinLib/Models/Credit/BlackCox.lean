@@ -5,10 +5,10 @@ Authors: Raphael Coelho, axknxla
 -/
 module
 
-public import MathFin.Models.BlackScholes.BarrierReflection
-public import MathFin.Models.BlackScholes.RunningMinimumDrift
-public import MathFin.Models.Credit.KMVMerton
-public import MathFin.Probability.Brownian.ExitTime
+public import MathFinLib.Models.BlackScholes.BarrierReflection
+public import MathFinLib.Models.BlackScholes.RunningMinimumDrift
+public import MathFinLib.Models.Credit.KMVMerton
+public import MathFinLib.Probability.Brownian.ExitTime
 
 /-!
 # Black–Cox first-passage default
@@ -25,7 +25,7 @@ with `r = m − γ`, `μ = (r − σ²/2)/σ²`, `d₂ = d₂(V_0, K, r, σ, T)`
 (the `d₂` of the reflected image). The first term is `kmvPD V_0 K r σ T`, the second is the barrier
 reflection factor `barrierReflection V_0 K μ` (`Models/BlackScholes/BarrierReflection.lean`) times
 `Φ(d₂′)`. The formula is the law of the running minimum of a Brownian motion with drift
-(`MathFin.Contracts.BlackScholes.measure_exists_drift_le`), read through the logarithm.
+(`MathFinLib.Contracts.BlackScholes.measure_exists_drift_le`), read through the logarithm.
 
 ## Main definitions
 
@@ -75,7 +75,7 @@ geometric Brownian motion, MSC 91G40, MSC 60J65, JEL G33
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -280,4 +280,4 @@ theorem prob_lt_blackCoxDefaultTime_eq_one_sub_blackCoxPD (hB : IsBrownianReal B
   rw [hcompl, ← measureReal_def, probReal_compl_eq_one_sub₀ hnull, measureReal_def,
     prob_blackCoxDefaultTime_le_eq_blackCoxPD hB hBmeas hT hσ hK hKV]
 
-end MathFin
+end MathFinLib

@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralL2Dense
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessL2Inf
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralL2Dense
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessL2Inf
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess
 
 /-!
 # Horizon consistency of the Itô integral process
@@ -51,18 +51,18 @@ stochastic integral, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
     memLp_uncurry_trimMeasureT trimMeasureT_eq_restrict simpleProcessL2T)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace ItoIntegralProcessL2Infinite
 
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
-open MathFin.FilteredIto.CommonL2 (simpleAssembly)
-open MathFin.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_apply
+open MathFinLib.FilteredIto.CommonL2 (simpleAssembly)
+open MathFinLib.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_apply
     memLp_itoSimpleProcess)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -269,4 +269,4 @@ theorem itoProcessL2Inf_eq_itoProcessCLM (T t : ℝ≥0) (hBmeas : ∀ u, Measur
   exact hLHS.trans hRHS.symm
 
 end ItoIntegralProcessL2Infinite
-end MathFin
+end MathFinLib

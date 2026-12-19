@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.BlackScholesHedge
-public import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
-public import MathFin.Models.BlackScholes.BlackScholesStockHedge
+public import MathFinLib.Models.BlackScholes.BlackScholesHedge
+public import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
+public import MathFinLib.Models.BlackScholes.BlackScholesStockHedge
 
 /-!
 # The holding that replicates the Black–Scholes call in the stock is the delta
@@ -66,14 +66,14 @@ bracket measure, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFin ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2 ItoIntegralLocalised
+open MathFinLib ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2 ItoIntegralLocalised
   ItoIntegralProcessGeneral LpMulIsometry
 open scoped NNReal
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -322,4 +322,4 @@ theorem europeanCall_hedge_in_stock_eq_delta (hB : IsPreBrownianReal B μ)
   exact ⟨ψ, ⟨hψ, ae_eq_hedgeDelta_of_replicates hB hBmeas hBcont hT hS₀ hK hσ ψ hψ⟩,
     fun ψ' h ↦ huniq ψ' h.1⟩
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

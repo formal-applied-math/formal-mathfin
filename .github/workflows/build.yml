@@ -8,13 +8,13 @@ on:
 
 # Build and verify the whole library on the pinned toolchain (lean-toolchain).
 # lean-action installs elan, fetches the Mathlib olean cache, and runs
-# `lake build`; BrownianMotion + MathFin build from source.
+# `lake build`; BrownianMotion + MathFinLib build from source.
 #
-# A green build is *also* the axiom-cleanliness proof: MathFin/AxiomAudit.lean
+# A green build is *also* the axiom-cleanliness proof: MathFinLib/AxiomAudit.lean
 # #guard_msgs-pins every headline theorem to [propext, Classical.choice,
-# Quot.sound] — and the GENERATED MathFin/AxiomAuditGen.lean extends the pin
-# to every constant declared in MathFin/ that a benchmark proof cites
-# (resolved by declaration: tools/verify/mathfin_index.py) — so `lake build`
+# Quot.sound] — and the GENERATED MathFinLib/AxiomAuditGen.lean extends the pin
+# to every constant declared in MathFinLib/ that a benchmark proof cites
+# (resolved by declaration: tools/verify/mathfinlib_index.py) — so `lake build`
 # fails if any of them drifts.
 #
 # PR builds also replay the compiled proofs in changed modules. kernel-replay.yml
@@ -80,25 +80,25 @@ jobs:
         with:
           use-mathlib-cache: "false"
 
-      - name: Replay changed MathFin modules
+      - name: Replay changed MathFinLib modules
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          git diff --no-renames --name-only -z --diff-filter=ACMT "$BASE_SHA" HEAD -- 'MathFin/*.lean' |
+          git diff --no-renames --name-only -z --diff-filter=ACMT "$BASE_SHA" HEAD -- 'MathFinLib/*.lean' |
             lake env bash scripts/kernel-replay.sh
 
-      # The declaration index (MathFinTools/Index.lean): the environment's own account of
-      # every MathFin declaration — statement, docstring, uses, attributes. It is built here
+      # The declaration index (MathFinLibTools/Index.lean): the environment's own account of
+      # every MathFinLib declaration — statement, docstring, uses, attributes. It is built here
       # because the environment is already built; its gates (the ratchet's index metrics)
       # run on it, and the artifact is what `python3 -m tools.verify.find` and the next
       # PR's declaration diff read (docs/specs/2026-11-05-library-practices-design.md §2).
       # The report and the artifact come before the gates, so a red ratchet names its offenders.
       - name: Declaration index
         run: |
-          lake exe mathfin_index decl-index.json 4
-          lake exe mathfin_index frontier-index.json 1 MathFinFrontier
+          lake exe mathfinlib_index decl-index.json 4
+          lake exe mathfinlib_index frontier-index.json 1 MathFinLibFrontier
           python3 -m tools.verify.decl_index report decl-index.json >> "$GITHUB_STEP_SUMMARY"
           python3 -m tools.verify.chain_reach decl-index.json --frontier frontier-index.json \
             >> "$GITHUB_STEP_SUMMARY"
@@ -128,14 +128,23 @@ jobs:
         run: |
           run_id=$(gh run list --workflow build.yml --commit "$BASE_SHA" --status success \
             --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-          if [ -z "$run_id" ]; then
+          mode=--names-on-toolchain-change
+          library=MathFinLib
+          previous="${library%Lib}.lean"
+          if git cat-file -e "$BASE_SHA:$previous" 2>/dev/null && [ -f "$library.lean" ]; then
+            mode=--mathfinlib-migration
+          fi
+          if [ -z "$run_id" ] && [ "$mode" != --mathfinlib-migration ]; then
             run_id=$(gh run list --workflow build.yml --branch main --status success \
               --limit 1 --json databaseId --jq '.[0].databaseId // empty')
             note="(base: main's latest green build, not the PR's base commit)"
           fi
           if [ -n "$run_id" ] && gh run download "$run_id" --name decl-index --dir base-index; then
-            { python3 -m tools.verify.decl_diff base-index/decl-index.json decl-index.json --names-on-toolchain-change
+            { python3 -m tools.verify.decl_diff base-index/decl-index.json decl-index.json "$mode"
               echo "${note:-}"; } >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$mode" = --mathfinlib-migration ]; then
+            echo "::error::The MathFinLib migration requires the declaration index of $BASE_SHA."
+            exit 1
           else
             echo "No declaration index from the base yet; skipping the diff." >> "$GITHUB_STEP_SUMMARY"
           fi

@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.ExitTime
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
-public import MathFin.Probability.Brownian.Ito.ItoIntegralLocalised
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+public import MathFinLib.Probability.Brownian.ExitTime
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocalised
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-! # The Itô integral of an unbounded continuous adapted integrand is a local martingale
 
@@ -63,15 +63,15 @@ null-augmented filtration, MSC 60G44, MSC 60H05, MSC 60G40
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 namespace ItoIntegralLocalised
 
 open MeasureTheory ProbabilityTheory Filter Set
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoIntegralProcessContinuousModification
   ItoLocalMartingale ItoIntegralProcessLocalMartingaleGeneral
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod_continuousOn
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod_continuousOn
     itoContinuousMod_isStronglyPredictable)
 open scoped NNReal ENNReal
 
@@ -174,4 +174,4 @@ theorem exists_continuous_localMartingale_localItoIntegral :
   simp only [X, Set.indicator_of_mem hω, min_eq_left ht.2]
 
 end ItoIntegralLocalised
-end MathFin
+end MathFinLib

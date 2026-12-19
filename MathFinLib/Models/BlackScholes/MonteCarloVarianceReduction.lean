@@ -5,18 +5,18 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Models.BlackScholes.Forward
-public import MathFin.Models.BlackScholes.MonteCarloPricer
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Models.BlackScholes.Forward
+public import MathFinLib.Models.BlackScholes.MonteCarloPricer
 public import Mathlib.Probability.Independence.Integration
 public import Mathlib.Probability.Moments.Covariance
-public import MathFin.Probability.Analysis.VarianceRegression
+public import MathFinLib.Probability.Analysis.VarianceRegression
 
 /-!
 # Monte Carlo variance reduction: control variates and antithetic payoffs
 
 The two classical variance-reduction schemes, stated and proved against the same
-standard-normal ensemble machinery as `MathFin/Models/BlackScholes/MonteCarloPricer.lean`.
+standard-normal ensemble machinery as `MathFinLib/Models/BlackScholes/MonteCarloPricer.lean`.
 The control variate exploits a payoff whose mean is known: a scaled centered draw of
 the control is subtracted from the sampled payoff. The antithetic payoff exploits the
 reflection symmetry of the standard normal: it averages the payoff against its
@@ -58,7 +58,7 @@ statements. For control variates, the common regression variance results in
 `Probability/Analysis/VarianceRegression.lean` apply after removing the constant `β·θ`.
 The ensemble
 theorems hypothesize their draws exactly as
-`MathFin/Models/BlackScholes/MonteCarloPricer.lean` does, with the canonical-ensemble
+`MathFinLib/Models/BlackScholes/MonteCarloPricer.lean` does, with the canonical-ensemble
 instances discharging them. Monotonicity, not convexity, is the hypothesis for the
 antithetic reduction: convexity alone does not force `cov[f∘Z, f∘(−Z)] ≤ 0`.
 
@@ -104,7 +104,7 @@ antithetic reduction: convexity alone does not force `cov[f∘Z, f∘(−Z)] ≤
   discounted terminal's variances are strictly positive;
 * `bsPutFormula_eq_marketPrice_put` — the closed `Φ`-form the estimators converge to is the
   Black-Scholes market's own price of the European put under the constant-Girsanov
-  pricing measure (`MathFin.Market.price` on the trunk).
+  pricing measure (`MathFinLib.Market.price` on the trunk).
 
 ## References
 
@@ -120,9 +120,9 @@ consistency, MSC 65C05, MSC 91G60, JEL C63
 
 @[expose] public section
 
-namespace MathFin.MonteCarlo
+namespace MathFinLib.MonteCarlo
 
-open MeasureTheory ProbabilityTheory Real MathFin Filter Function
+open MeasureTheory ProbabilityTheory Real MathFinLib Filter Function
 open scoped NNReal ENNReal Topology
 
 /-! ### The control-variate adjusted payoff and estimator -/
@@ -970,4 +970,4 @@ theorem bsPutFormula_eq_marketPrice_put {Ω : Type*} [MeasurableSpace Ω] {W : �
 
 end BlackScholes
 
-end MathFin.MonteCarlo
+end MathFinLib.MonteCarlo

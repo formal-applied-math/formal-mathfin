@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.StationaryPutCap
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.StationaryPutCap
 
 /-!
 # A decaying mode of the Black--Scholes pricing operator
@@ -37,7 +37,7 @@ MSC 35K10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Stopping
 
@@ -73,4 +73,4 @@ theorem mode_pricing {k h m a R : ℝ} (he : k+(k-h-1)*m-m^2=0)
   rw [hr]
   linear_combination stationaryPutTail m d z.1 * he
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

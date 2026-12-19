@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.Quantile
+public import MathFinLib.Probability.Laws.Quantile
 
 /-!
 # Copulas
@@ -67,7 +67,7 @@ dependence modelling, MSC 62H05, MSC 91G70, JEL C02
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -336,4 +336,4 @@ theorem not_exists_isCopula_frechetLower {ι : Type*} [Fintype ι]
   rw [hunion, ENNReal.ofReal_le_one] at hle
   norm_num at hle
 
-end MathFin
+end MathFinLib

@@ -5,12 +5,12 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedTD
-public import MathFin.Probability.Brownian.Ito.ItoFormulaTDRemainder
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedDrift
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCrossHorizon
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedTD
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTDRemainder
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedDrift
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCrossHorizon
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-! # The integrated Itô–drift identity for the constructed process (no hypothesized `M`)
 
@@ -100,14 +100,14 @@ random coefficients, MSC 60H05, MSC 60H10
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoFormulaAdapted
 open ItoIntegralProcessContinuousModification
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
     itoContinuousMod_isStronglyPredictable)
 open scoped NNReal ENNReal
 
@@ -436,4 +436,4 @@ theorem itoDrift_expectation_identity_adapted_at_adaptedItoProcess (hB : IsPreBr
   refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
   simp only [hX s hs.2]
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailContinuity
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailContinuity
 
 /-! # The canonical price as a tail solution
 
@@ -30,7 +30,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 
 open Set Filter Stopping Boundary Hyper
 open scoped Topology ContDiff
@@ -84,4 +84,4 @@ theorem canonicalPrice_tailSolution {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
     rw [(weak_smooth_fit hk hh ht).deriv] at hl
     exact hl.mono_left nhdsWithin_le_nhds
 
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

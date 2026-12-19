@@ -5,12 +5,12 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
+public import MathFinLib
 
 /-!
 # The README's Lean, as a downstream project sees it
 
-This file imports only the umbrella `MathFin`, as a project that requires the library does, and
+This file imports only the umbrella `MathFinLib`, as a project that requires the library does, and
 restates the theorem quoted at the top of `README.md` word for word. It stops building if that
 statement changes or the umbrella stops exporting it. `.github/workflows/downstream.yml` compiles
 the same file in a fresh Lake project that requires this repository.
@@ -18,7 +18,7 @@ the same file in a fresh Lake project that requires this repository.
 
 @[expose] public section
 
-open MathFin Filter
+open MathFinLib Filter
 open scoped Topology
 
 /-- The Cox–Ross–Rubinstein call price converges to the Black–Scholes price, as quoted in the

@@ -5,8 +5,8 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.DiscountFactors
-public import MathFin.Pricing.DCF.CostOfCapital
+public import MathFinLib.Pricing.DCF.DiscountFactors
+public import MathFinLib.Pricing.DCF.CostOfCapital
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
@@ -42,7 +42,7 @@ discounted cash flow, conditional expectation, firm valuation, MSC 91G50, JEL G3
 
 open MeasureTheory Filter
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω}
   [IsProbabilityMeasure P] {F : Filtration ℕ m} {CF : ℕ → Ω → ℝ} {g : ℕ → ℝ}
@@ -111,4 +111,4 @@ theorem growthAdjustedCashFlow_martingale
     rw [hsm, hg', discountDenom_succ g (Nat.zero_le i)]
     field_simp [hD, hgz i]
 
-end MathFin.DCF
+end MathFinLib.DCF

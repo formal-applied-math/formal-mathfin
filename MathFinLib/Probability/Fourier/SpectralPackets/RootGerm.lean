@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.Data
-public import MathFin.Probability.Fourier.Tauberian.Subtract
+public import MathFinLib.Probability.Fourier.SpectralPackets.Data
+public import MathFinLib.Probability.Fourier.Tauberian.Subtract
 
 /-!
 # Rotating the square-root edge and removing two explicit Fourier models
@@ -32,7 +32,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter MeasureTheory Set CauchyWindow
 open scoped Topology FourierTransform ContDiff ComplexOrder
 noncomputable section
@@ -117,4 +117,4 @@ theorem root_germ {H : ℂ → ℂ} (hH : AnalyticAt ℂ H 0) (hd : deriv H 0 �
   linear_combination (Complex.sqrt (edgeFreq u)) * ha - (Complex.sqrt (edgeFreq u))^3 * hd'
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

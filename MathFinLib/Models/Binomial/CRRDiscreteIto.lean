@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.CRRConvergence
-public import MathFin.Models.Binomial.DriftLimit
-public import MathFin.Models.Binomial.CRRCharFun
-public import MathFin.Probability.Analysis.ConvolutionMoments
+public import MathFinLib.Models.Binomial.CRRConvergence
+public import MathFinLib.Models.Binomial.DriftLimit
+public import MathFinLib.Models.Binomial.CRRCharFun
+public import MathFinLib.Probability.Analysis.ConvolutionMoments
 public import Mathlib.MeasureTheory.Order.Group.Lattice
 
 /-!
@@ -53,7 +53,7 @@ moment convergence, MSC 91G20, MSC 60F05, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped Topology
@@ -172,4 +172,4 @@ theorem crrRowLaw_moments_tendsto {r σ T : ℝ} (hσ : 0 < σ) (hT : 0 < T) :
       Real.sq_sqrt (div_nonneg hT.le n.cast_nonneg)]
     linear_combination (-(4 * σ ^ 2 * crrProb r σ T n * (1 - crrProb r σ T n))) * hcancel
 
-end MathFin
+end MathFinLib

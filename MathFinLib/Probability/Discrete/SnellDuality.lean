@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.SnellDoobDecomposition
-public import MathFin.Probability.Discrete.DiscreteStoppingValue
+public import MathFinLib.Probability.Discrete.SnellDoobDecomposition
+public import MathFinLib.Probability.Discrete.DiscreteStoppingValue
 public import Mathlib.MeasureTheory.Order.Lattice
 
 /-!
@@ -50,7 +50,7 @@ decomposition, martingale part, perfect foresight, MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Finset
 
@@ -210,4 +210,4 @@ theorem stoppingValue_le_integral_sup (ha : Adapted 𝓕 Z) (hi : ∀ i, Integra
   have h := stoppingValue_le_integral_sup_sub ha hi (martingale_const 𝓕 P 0) rfl N
   simpa using h
 
-end MathFin
+end MathFinLib

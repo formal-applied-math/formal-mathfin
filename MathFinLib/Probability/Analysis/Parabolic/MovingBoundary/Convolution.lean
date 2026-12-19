@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.ConvolutionBase
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.ConvolutionBase
 
 /-! # A convolution bound uniform in the radial scale
 
@@ -31,7 +31,7 @@ convolution bound, weights, heat kernel, MSC 35K10, MSC 35R35, MSC 91G20, JEL G1
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
@@ -163,4 +163,4 @@ theorem radial_convolution : ∃ C : ℝ, 0 < C ∧ ∀ {R : ℝ}, 0 < R →
   ring
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

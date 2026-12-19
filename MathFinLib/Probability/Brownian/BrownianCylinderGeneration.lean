@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-! # Countable generation of the Brownian σ-algebra
 
@@ -64,7 +64,7 @@ path continuity, MSC 60J65, MSC 60G07
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Filter
 open scoped NNReal Topology
@@ -175,4 +175,4 @@ theorem iSup_cylinderFiltration_eq_natFiltration (hBmeas : ∀ t, Measurable (B 
       = (ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas) T :=
   iSup_cylinderSigma_eq_natFiltration hBmeas hBcont T
 
-end MathFin
+end MathFinLib

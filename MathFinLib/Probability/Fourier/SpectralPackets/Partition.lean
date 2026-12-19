@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.Data
+public import MathFinLib.Probability.Fourier.SpectralPackets.Data
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -32,7 +32,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Set Filter
 open scoped Topology ContDiff
 noncomputable section
@@ -124,4 +124,4 @@ theorem packet_partition {ρ δ : ℝ} {N : ℕ} (hρ : 0 < ρ) (hδ : 0 < δ)
       _ = 1 := by rw [hfirst,hlast]; ring
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

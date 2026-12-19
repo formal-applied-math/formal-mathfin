@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaItoProcess
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaItoProcess
 
 /-! # Itô formula for the exponential of Brownian motion — the GBM building block
 
@@ -39,9 +39,9 @@ stock price dynamics, Itô correction, MSC 60H05, MSC 60J65, JEL G13
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM
 open scoped NNReal Topology
@@ -187,4 +187,4 @@ theorem discountedGBM_eq_itoIntegral (hBmeas : ∀ t, Measurable (B t))
       show σ * B 0 ω = (0 - σ ^ 2 / 2) * (0 : ℝ) + σ * B 0 ω by ring, hω]
   simp
 
-end MathFin
+end MathFinLib

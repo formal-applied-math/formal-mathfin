@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.LocalVol.ForwardSmile
-public import MathFin.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Models.LocalVol.ForwardSmile
+public import MathFinLib.Probability.Gaussian.NormalQuantile
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
@@ -39,7 +39,7 @@ nonnegative exactly when the ATM pillar does not exceed the wing midpoint.
 
 The second half is the strike substrate the delta parametrization rests on, on the flat
 (single-volatility) Black slice in the library's `(k, w)` coordinates (log-moneyness `k`,
-total variance `w`, as in `MathFin.Models.LocalVol.ForwardSmile`): the driftless forward
+total variance `w`, as in `MathFinLib.Models.LocalVol.ForwardSmile`): the driftless forward
 delta of the flat call at log-strike `k` is `Φ(d₊)` (BRSD eq. (4); here via the library's
 `hasDerivAt_bsCallFormula_S`), so the `Φ(z)`-delta strike is `k = w/2 − √w·z`, it exists and is
 unique, the `Δ`-call and `Δ`-put strikes are reflections of each other about the ATM
@@ -58,7 +58,7 @@ the vega-weighted approximation eq. (13) are not treated); no-arbitrage content 
 quotes is not addressed; and the strike solving is proved only on the flat slice — on a
 non-flat smile the `Δ`-strike solves `Φ(d₊(k, σ(k)²τ)) = Δ` in `k`, whose existence and
 uniqueness is the smile's no-butterfly-arbitrage property (the Durrleman condition of
-`MathFin/Models/ModelFree/SVI/Certificate/Assembly.lean`), not assumed or proved here. The
+`MathFinLib/Models/ModelFree/SVI/Certificate/Assembly.lean`), not assumed or proved here. The
 premium-included delta convention (BRSD eq. (3)) is not treated; `v` is read in the
 driftless forward delta of BRSD eq. (4).
 
@@ -109,10 +109,10 @@ convexity, ATM strike, delta-neutral straddle, MSC 91G15, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
-open MathFin.ForwardSmile (dpl dmi dpl_eq bsd1_eq_dpl)
+open MathFinLib.ForwardSmile (dpl dmi dpl_eq bsd1_eq_dpl)
 
 /-! ## The quoting conventions in delta space -/
 
@@ -319,5 +319,5 @@ theorem fxDeltaStrike_call_gt_atm {w : ℝ} (hw : 0 < w) {Δ : ℝ}
   unfold fxDeltaStrike
   linarith
 
-end MathFin
+end MathFinLib
 

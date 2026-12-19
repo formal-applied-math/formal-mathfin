@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaGBM
-public import MathFin.Probability.Brownian.Ito.ItoIntegralLocality
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessIsometry
-public import MathFin.Probability.Brownian.Girsanov.SimpleDoleansExponential
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaGBM
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocality
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessIsometry
+public import MathFinLib.Probability.Brownian.Girsanov.SimpleDoleansExponential
 
 /-!
 # The Doléans exponential of a deterministic step integrand is an Itô integral
@@ -86,10 +86,10 @@ telescoping, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonLocality (restrictAfterCLM coeFn_restrictAfterCLM)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonLocality (restrictAfterCLM coeFn_restrictAfterCLM)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM ItoIntegralL2
 open ItoIntegralProcessGeneral
@@ -400,4 +400,4 @@ theorem stepDoleans_sub_one_mem_range (hBmeas : ∀ t, Measurable (B t))
   let ⟨φ, _, hval⟩ := stepDoleans_aux hB hBmeas hBcont T hs h N hsN.le
   ⟨φ, hval⟩
 
-end MathFin
+end MathFinLib

@@ -5,11 +5,11 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.CommonAffineTransform
+public import MathFinLib.Models.StochVol.Heston.CommonAffineTransform
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import MathFin.Models.StochVol.Heston.CharacteristicBranch
-public import MathFin.Pricing.Market
-public import MathFin.Models.StochVol.Heston.LaplaceGenerator
+public import MathFinLib.Models.StochVol.Heston.CharacteristicBranch
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Models.StochVol.Heston.LaplaceGenerator
 public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 
 /-!
@@ -34,15 +34,15 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.Heston.CommonAffineTransform
-open MathFin.FilteredIto
+namespace MathFinLib.Heston.CommonAffineTransform
+open MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.Heston.CommonAffineStopped
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonStopping
-      MathFin.Heston.CommonHestonIto MathFin.Heston.CommonAffine
+open MathFinLib.Heston.CommonAffineStopped
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonStopping
+      MathFinLib.Heston.CommonHestonIto MathFinLib.Heston.CommonAffine
 open scoped NNReal
 
-open MathFin.FilteredIto.CommonHorizon
+open MathFinLib.FilteredIto.CommonHorizon
 
 /-- Restrict both stochastic integrals of a Heston state to a shorter horizon. -/
 theorem IsHestonState.restrict
@@ -80,7 +80,8 @@ theorem IsHestonState.charFun_logSpot
     (hξ : 0 < p.xi) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv : 0 ≤ v₀) (k : ℝ) :
     charFun (μ.map (X T)) k = globalAffineTransform p (Complex.I * k) 0 x₀ v₀ T := by
   have hm : Measurable (X T) :=
-    ((MathFin.FilteredIto.CommonClock.contProcess_of_predictable hS.predX hS.contX).adapted T).mono
+    ((MathFinLib.FilteredIto.CommonClock.contProcess_of_predictable hS.predX
+        hS.contX).adapted T).mono
           (ℱ.le T) le_rfl
   have hf : Continuous (fun x : ℝ ↦ Complex.exp ((k : ℂ) * x * Complex.I)) := by fun_prop
   rw [charFun_apply_real, integral_map hm.aemeasurable hf.aestronglyMeasurable]
@@ -198,4 +199,4 @@ theorem IsHestonState.hasDerivWithinAt_charFun_logAsset
       (hS.restrict hBc hZc hsT).charFun_logSpot hBc hZc hξ hκ hθ hv k
   exact hd.hasDerivWithinAt.congr he (he t ht)
 
-end MathFin.Heston.CommonAffineTransform
+end MathFinLib.Heston.CommonAffineTransform

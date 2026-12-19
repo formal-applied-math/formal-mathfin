@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.GSRBond
-public import MathFin.Models.Rates.HullWhiteBond
-public import MathFin.Models.BlackScholes.Put
-public import MathFin.Models.Rates.TimingAdjustment
+public import MathFinLib.Models.Rates.GSRBond
+public import MathFinLib.Models.Rates.HullWhiteBond
+public import MathFinLib.Models.BlackScholes.Put
+public import MathFinLib.Models.Rates.TimingAdjustment
 
 /-!
 # Jamshidian: the zero-coupon bond put and the caplet in the Gaussian short-rate models
@@ -92,7 +92,7 @@ forward measure, Gaussian short rate, MSC 91G30, MSC 91G20, JEL G13
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -463,4 +463,4 @@ theorem value_bondPut_gsr_self (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measu
 
 end GaussianShortRate
 
-end MathFin.Contracts
+end MathFinLib.Contracts

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.CRRCharFun
-public import MathFin.Models.BlackScholes.Put
+public import MathFinLib.Models.Binomial.CRRCharFun
+public import MathFinLib.Models.BlackScholes.Put
 
 /-!
 # CRR → Black–Scholes call price, in closed form
@@ -45,7 +45,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter
 open scoped Topology
@@ -141,4 +141,4 @@ theorem binomialPrice_call_tendsto_bs_closed {r σ T S₀ K : ℝ}
     ring
   rwa [hkey] at h
 
-end MathFin
+end MathFinLib

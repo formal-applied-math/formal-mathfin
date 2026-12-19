@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Contracts.Core
-public import MathFin.Markets.DeFi.UniswapMechanics
-public import MathFin.Pricing.Market
+public import MathFinLib.Contracts.Core
+public import MathFinLib.Markets.DeFi.UniswapMechanics
+public import MathFinLib.Pricing.Market
 
 /-!
 # Liquidity positions as payoffs
@@ -62,9 +62,9 @@ payoff language, MSC 91G80, JEL G23
 
 open scoped NNReal
 
-namespace MathFin.DeFi
+namespace MathFinLib.DeFi
 
-open MathFin.Contracts MeasureTheory
+open MathFinLib.Contracts MeasureTheory
 
 /-- The square root `√P` of the price observed at `T`, as a payoff. -/
 noncomputable def sqrtObs (T : ℝ≥0) : Payoff Unit := .rpow (.obs () T) (1 / 2)
@@ -241,4 +241,4 @@ theorem price_constantProductPayoff_le_hodl {Ω : Type*} [MeasurableSpace Ω] (M
         mul_le_mul_of_nonneg_left (by linarith) h0.le
       _ = M.deflator T ω * (x₀ * M.asset () T ω + y₀) := mul_one _
 
-end MathFin.DeFi
+end MathFinLib.DeFi

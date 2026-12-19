@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.HasLaw
 
@@ -77,7 +77,7 @@ value-at-risk, Galois connection, MSC 62G30, MSC 60E05, MSC 91G70
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 
@@ -325,4 +325,4 @@ theorem quantile_map_affine [IsProbabilityMeasure μ] {a b : ℝ} (ha : 0 < a) (
     quantile (μ.map fun x ↦ a * x + b) p = a * quantile μ p + b :=
   quantile_map_of_strictMono (fun _ _ hxy ↦ by gcongr) (by fun_prop) hp
 
-end MathFin
+end MathFinLib

@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Markets.DeFi.LPContract
-public import MathFin.Models.BlackScholes.Price
+public import MathFinLib.Markets.DeFi.LPContract
+public import MathFinLib.Models.BlackScholes.Price
 
-public import MathFin.Markets.DeFi.UniswapMechanics
-public import MathFin.Models.BlackScholes.Forward
+public import MathFinLib.Markets.DeFi.UniswapMechanics
+public import MathFinLib.Models.BlackScholes.Forward
 
 /-!
 # A Black–Scholes price bound for a Uniswap v3 position
@@ -48,7 +48,7 @@ MSC 91G20, MSC 91G80, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory DeFi
 open Contracts Contracts.BlackScholes
@@ -126,4 +126,4 @@ theorem value_lpPayoff_bs_le {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
   simpa only [eval_lpPayoff ha hab, scenarioAt, assets, bsCallFormula, neg_mul] using
     integral_discounted_v3PositionValue_le hL ha hab h
 
-end MathFin
+end MathFinLib

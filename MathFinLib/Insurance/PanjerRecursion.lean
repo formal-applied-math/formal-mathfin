@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.CompoundPoissonMoments
+public import MathFinLib.Probability.Jumps.CompoundPoissonMoments
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.Probability.Distributions.Poisson.Basic
@@ -87,7 +87,7 @@ generating function, MSC 91G05, MSC 60E10, JEL G22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open PowerSeries Finset
 
@@ -637,4 +637,4 @@ theorem hasSum_mul_measureReal_compoundSum_poisson [IsProbabilityMeasure μ] {Λ
 
 end Mean
 
-end MathFin
+end MathFinLib

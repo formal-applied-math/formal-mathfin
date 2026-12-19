@@ -5,8 +5,8 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.MarketValue
-public import MathFin.Pricing.Value
+public import MathFinLib.Pricing.DCF.MarketValue
+public import MathFinLib.Pricing.Value
 
 /-!
 # Risk-neutral origin of classical DCF valuation
@@ -36,7 +36,7 @@ risk-neutral valuation, subjective probability, cost of capital, MSC 91G50, JEL 
 
 open MeasureTheory Filter
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω]
   {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
@@ -94,4 +94,4 @@ theorem subjective_valuation_eq_risk_neutral_valuation
     (h.value_measurable t ht) hr hstep hterminal ht
   exact hp.symm.trans (hPQ.ae_le hq)
 
-end MathFin.DCF
+end MathFinLib.DCF

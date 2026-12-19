@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Path
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Path
 
 /-! # The integral equation for normalized velocity
 
@@ -38,7 +38,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -95,4 +95,4 @@ def phi (D : Data) (Q : ℂ → ℂ) (T : ℝ) (U : ℂ → ℂ) (w : ℂ) : ℂ
 end Data
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

@@ -5,11 +5,11 @@ Authors: Raphael Coelho, Pavel Gusev, Huishu Xue
 -/
 module
 
-public import MathFin.Contracts.Instruments.Options
-public import MathFin.Pricing.Value
-public import MathFin.Pricing.EquivMartingaleMeasure
-public import MathFin.Pricing.StatePrices
-public import MathFin.Pricing.Numeraire
+public import MathFinLib.Contracts.Instruments.Options
+public import MathFinLib.Pricing.Value
+public import MathFinLib.Pricing.EquivMartingaleMeasure
+public import MathFinLib.Pricing.StatePrices
+public import MathFinLib.Pricing.Numeraire
 
 /-!
 # The market and its pricing functional
@@ -139,10 +139,10 @@ pricing, law invariance, state prices, MSC 91G20, MSC 60G44, JEL G12, JEL G13
 
 @[expose] public section
 
-open MeasureTheory MathFin.Contracts
+open MeasureTheory MathFinLib.Contracts
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **A market**: a measurable space with a reference measure `P` and a filtration `𝓕`, the
 adapted prices `asset i t` of the traded assets, and a strictly positive adapted numéraire. -/
@@ -595,4 +595,4 @@ theorem price_pay_eq_statePricePricing [Fintype Ω] [MeasurableSingletonClass Ω
 
 end Market
 
-end MathFin
+end MathFinLib

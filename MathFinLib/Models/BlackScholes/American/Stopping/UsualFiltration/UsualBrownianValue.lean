@@ -5,9 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Brownian.CompletedSpace
-public import MathFin.Probability.Brownian.BrownianUsualFiltered
-public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.ClassicalSupermartingale
+public import MathFinLib.Models.BlackScholes.American.Stopping.Brownian.CompletedSpace
+public import MathFinLib.Probability.Brownian.BrownianUsualFiltered
+public import
+  MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.ClassicalSupermartingale
 
 /-!
 # The American value on the completed usual Brownian filtration
@@ -52,11 +53,11 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
-open MathFin.ItoLocalMartingale (nullAugmentation supermartingale_nullAugmentation)
+open MathFinLib.ItoLocalMartingale (nullAugmentation supermartingale_nullAugmentation)
 
 /-- The usual filtration of `brownian`: the completed raw filtration, null-augmented and then
 made right-continuous. -/
@@ -84,7 +85,7 @@ instance brownianUsualFiltration_isComplete :
   apply (nullAugmentation (m0 := completedMeasurableSpace gaussianLimit)
     (completedAmbientFiltration gaussianLimit brownianFiltration)
     (completedMeasure gaussianLimit)).le_rightCont t
-  apply (show MathFin.ItoLocalMartingale.nullsAlg _ (completedMeasure gaussianLimit) ≤
+  apply (show MathFinLib.ItoLocalMartingale.nullsAlg _ (completedMeasure gaussianLimit) ≤
     nullAugmentation (m0 := completedMeasurableSpace gaussianLimit)
       (completedAmbientFiltration gaussianLimit brownianFiltration)
       (completedMeasure gaussianLimit) t from le_sup_right)
@@ -232,4 +233,4 @@ theorem brownianUsual_boundary_conclusions {K r q σ : ℝ}
   rw [he.deriv.deriv_eq,hlog.deriv.deriv_eq]
   exact brownian_boundary_conclusions hp hK hr hσ hτ
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

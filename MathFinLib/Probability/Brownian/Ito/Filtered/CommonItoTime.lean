@@ -5,8 +5,8 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonItoFormula
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonHorizon
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoFormula
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonHorizon
 
 /-!
 # Itô's formula at all times, at random times and for stopped processes
@@ -35,21 +35,21 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonIto
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonL2
-      MathFin.FilteredIto.CommonPredictable MathFin.FilteredIto.CommonIntegral
-  MathFin.FilteredIto.CommonProcess MathFin.FilteredIto.CommonProcessGeneral
-        MathFin.FilteredIto.CommonContinuous
-  MathFin.FilteredIto.CommonLocality MathFin.FilteredIto.CommonStopping
-        MathFin.FilteredIto.CommonRiemann MathFin.FilteredIto.CommonCovariation
-  MathFin.FilteredIto.CommonHorizon
-open MathFin (unifPart)
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
+      MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
+  MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
+        MathFinLib.FilteredIto.CommonContinuous
+  MathFinLib.FilteredIto.CommonLocality MathFinLib.FilteredIto.CommonStopping
+        MathFinLib.FilteredIto.CommonRiemann MathFinLib.FilteredIto.CommonCovariation
+  MathFinLib.FilteredIto.CommonHorizon
+open MathFinLib (unifPart)
 open scoped NNReal ENNReal
 
-local notation "leb" => MathFin.ItoIntegralL2.timeMeasure
+local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 
 /-- Drift primitives of continuous paths are continuous. -/
 lemma continuousOn_primitive {T : ℝ≥0} {g : ℝ≥0 → ℝ} (hg : ContinuousOn g (Set.Icc 0 T)) :
@@ -61,11 +61,11 @@ lemma continuousOn_primitive {T : ℝ≥0} {g : ℝ≥0 → ℝ} (hg : Continuou
     intro x _ y hy hxy
     rw [setIntegral_Ioc_sub hgI hxy hy.2, ← Real.norm_eq_abs]
     have hfin : leb (Set.Ioc x y) < ∞ := by
-      rw [MathFin.ItoIntegralL2.timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top
+      rw [MathFinLib.ItoIntegralL2.timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top
     refine (norm_setIntegral_le_of_norm_le_const (C := C) hfin fun s hs => ?_).trans
       (le_of_eq ?_)
     · exact hC s ⟨zero_le, hs.2.trans hy.2⟩
-    · rw [measureReal_def, MathFin.ItoIntegralL2.timeMeasure_Ioc,
+    · rw [measureReal_def, MathFinLib.ItoIntegralL2.timeMeasure_Ioc,
         ENNReal.toReal_ofReal (sub_nonneg.mpr (NNReal.coe_le_coe.mpr hxy))]
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0 ⟨le_rfl, zero_le⟩)
   rw [Metric.continuousOn_iff]
@@ -175,7 +175,7 @@ theorem ito_formula_all {ι : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq 
               * ∑ m, b i m s ω * b k m s ω) ∂leb
       + ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval (mulKernel T
           (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m)) t ω := by
-  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _ (X := fun t ω ↦ f (fun i ↦ Y i t ω))
+  refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn _ (X := fun t ω ↦ f (fun i ↦ Y i t ω))
     (Y := fun t ω ↦ f y + ∫ s in Set.Ioc 0 t, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
           + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
               * ∑ m, b i m s ω * b k m s ω) ∂leb
@@ -244,4 +244,4 @@ theorem ito_formula_stopped {ι : Type*} [Fintype ι] [DecidableEq ι] [Decidabl
     Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun m _ ↦ e1 i m t ht]
 
 end CommonIto
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Probability.Distributions.Poisson.Basic
@@ -60,7 +60,7 @@ jump measure, MSC 60G55, MSC 60G51
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -285,4 +285,4 @@ theorem memLp_compensated (N : PoissonRandomMeasure P ν) {D : Set (ℝ × E)}
   rw [abs_of_nonneg (sq_nonneg _)]
   rfl
 
-end MathFin
+end MathFinLib

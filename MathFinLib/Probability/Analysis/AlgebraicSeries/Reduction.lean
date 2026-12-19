@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.RingTheory.Spectrum.Prime.Chevalley
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.Basic.Complex.Basic
@@ -43,7 +43,7 @@ MSC 12H05, MSC 13A99, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.AlgebraicSeries
+namespace MathFinLib.AlgebraicSeries
 
 open PrimeSpectrum
 
@@ -116,4 +116,4 @@ theorem eventually_not_isUnit (v γ : ℂ) (u : ℕ → ℂ) (hu : ∀ j, u j ^ 
   rw [map_natCast] at h
   exact h
 
-end MathFin.AlgebraicSeries
+end MathFinLib.AlgebraicSeries

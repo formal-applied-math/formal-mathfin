@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedUnbounded
-public import MathFin.Probability.Brownian.Ito.ItoIntegralLocalisedPredictable
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedUnbounded
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocalisedPredictable
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-! # Itô's formula as an identity of processes
 
@@ -70,7 +70,7 @@ stochastic integral, MSC 60H05, MSC 60G44, MSC 60H10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal ENNReal
@@ -107,7 +107,7 @@ namespace ItoIntegralLocalised
 
 open ItoIntegralL2 ItoIntegralBrownian ItoIntegralProcessContinuousModification
   LocalisationInMeasure
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod_isStronglyPredictable)
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod_isStronglyPredictable)
 
 /-! ### The integral is predictable -/
 
@@ -383,4 +383,4 @@ theorem ito_formula_adapted_unbounded_C2_process {f f' f'' : ℝ → ℝ}
   simpa only [zero_add] using h t ht
 
 end ItoFormulaAdapted
-end MathFin
+end MathFinLib

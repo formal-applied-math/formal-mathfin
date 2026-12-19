@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-!
 # Filtered Brownian motion from future-increment independence
@@ -29,7 +29,7 @@ Brownian motion, independent increments, MSC 60H05
 
 @[expose] public section
 
-namespace MathFin.FilteredIto.CommonNoise
+namespace MathFinLib.FilteredIto.CommonNoise
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
@@ -60,4 +60,4 @@ theorem isFilteredPreBrownian_of_indep_shift
     rw [hA']
     exact hi.measure_inter_preimage_eq_mul ({1} : Set ℝ) S (by simp) hS
 
-end MathFin.FilteredIto.CommonNoise
+end MathFinLib.FilteredIto.CommonNoise

@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.NormalTail
-public import MathFin.Risk.Credit.BernoulliMixture
-public import MathFin.Risk.Credit.VasicekIRB
+public import MathFinLib.Probability.Gaussian.NormalTail
+public import MathFinLib.Risk.Credit.BernoulliMixture
+public import MathFinLib.Risk.Credit.VasicekIRB
 
 /-!
 # The ends of the one-factor family
@@ -68,7 +68,7 @@ MSC 91G40, MSC 60F15, JEL G28, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal
@@ -314,4 +314,4 @@ theorem asrfQuantile_tendsto_pi_one {ρ : ℝ} (hρ1 : ρ < 1) (α : ℝ) :
     Tendsto (fun π : ℝ ↦ asrfQuantile π ρ α) (𝓝[<] 1) (𝓝 1) := by
   simpa only [asrfQuantile_eq_oneFactorPD] using oneFactorPD_tendsto_pi_one hρ1 (-PhiInv α)
 
-end MathFin
+end MathFinLib

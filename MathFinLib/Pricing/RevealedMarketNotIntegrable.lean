@@ -5,7 +5,7 @@ Authors: Pavel Gusev
 -/
 module
 
-public import MathFin.Pricing.RevealedMarket
+public import MathFinLib.Pricing.RevealedMarket
 public import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 public import Mathlib.Probability.Distributions.Bernoulli
 
@@ -54,7 +54,7 @@ fair coin, MSC 91G20, MSC 60G44, JEL G13
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
 /-- **A pricing measure does not make the value integrable.** For every quote `s₀` and rate `r`
 there are a probability measure `P` on `ℝ × Bool`, a measurable value `D` and a measurable time
@@ -124,4 +124,4 @@ theorem exists_isPricingMeasure_revealed_not_integrable (s₀ r : ℝ) :
       ((intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).2 h2)).elim zero_ne_one
         (· Set.left_mem_uIcc)
 
-end MathFin.Market
+end MathFinLib.Market

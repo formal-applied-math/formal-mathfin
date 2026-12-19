@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-! # The drift path of a bounded continuous rate
 
@@ -39,7 +39,7 @@ MSC 28A25
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace AdaptedDrift
 
 open MeasureTheory ProbabilityTheory Filter Topology
@@ -106,4 +106,4 @@ theorem continuous_driftPath (ω : Ω) : Continuous fun t ↦ driftPath b t ω :
 
 end AdaptedDrift
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Adam Benenson
 -/
 module
 
-public import MathFin.Probability.Fourier.SmoothedPutInversion
+public import MathFinLib.Probability.Fourier.SmoothedPutInversion
 
 /-!
 # A Fourier bound for put-price differences

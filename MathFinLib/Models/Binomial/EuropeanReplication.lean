@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.SnellEnvelope
+public import MathFinLib.Models.Binomial.SnellEnvelope
 public import Mathlib.Analysis.Normed.Field.Basic
 
 /-!
@@ -43,7 +43,7 @@ binomial tree, delta hedging, MSC 91G20, MSC 60G42, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- The spot after `k` flips does not see the `n`-th flip, for `k ≤ n`. -/
 lemma spotPath_update_of_le {k n : ℕ} (hkn : k ≤ n) (S₀ u d : ℝ) (ω : ℕ → Bool) (b : Bool) :
@@ -121,4 +121,4 @@ lemma discountedSpot_update_ne {u d r : ℝ} (h : BinomialNoArb u d r) {S₀ : �
   intro heq
   exact h.d_lt_u.ne' (mul_left_cancel₀ hS (mul_left_cancel₀ (Real.exp_pos _).ne' heq))
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Performance.LabelUniqueness
+public import MathFinLib.Choice.Performance.LabelUniqueness
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
@@ -76,7 +76,7 @@ López de Prado, time series validation, MSC 60J65, MSC 62M10, JEL C58
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 variable {ι κ T : Type*} [LinearOrder T]
 
@@ -272,4 +272,4 @@ theorem indep_iSup_of_purged {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianRea
 
 end Brownian
 
-end MathFin
+end MathFinLib

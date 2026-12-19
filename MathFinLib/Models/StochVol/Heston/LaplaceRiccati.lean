@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.Definitions
+public import MathFinLib.Models.StochVol.Heston.Definitions
 
 /-!
 # Laplace Riccati
@@ -37,7 +37,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 
 /-- Quadratic coefficient in the maturity-time Riccati equation. -/
 def laplaceA (p : Parameters) : Real := p.xi ^ 2 / 2
@@ -141,4 +141,4 @@ theorem laplace_energy_bound (p : Parameters) (u z : Complex) (hz : z.re ≤ 0) 
       sq_nonneg (z.im - (laplaceConstant u).im)]
   nlinarith
 
-end MathFin.Heston
+end MathFinLib.Heston

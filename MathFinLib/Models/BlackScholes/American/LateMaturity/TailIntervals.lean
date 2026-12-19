@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailMaximum
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailHopf
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailMaximum
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailHopf
 
 /-!
 # Time intervals below a comparison line
@@ -29,7 +29,7 @@ American put, exercise boundary, late maturity, convexity, MSC 35R35, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 
 open Set Filter Stopping Boundary Boundary.Comparison
 open scoped Topology ContDiff
@@ -165,4 +165,4 @@ theorem tail_below_line_interval
 
 end
 
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

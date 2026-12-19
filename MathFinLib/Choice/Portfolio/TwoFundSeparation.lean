@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Performance.Ratios
+public import MathFinLib.Choice.Performance.Ratios
 
 /-!
 # Capital Market Line and two-fund separation (algebraic)
@@ -51,7 +51,7 @@ Sharpe ratio, MSC 91G10, JEL G11, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -107,4 +107,4 @@ lemma cml_mean_at_stdev (μ_t σ_t r_f σ_p : ℝ) (hσ_t : σ_t ≠ 0) :
   field_simp
   ring
 
-end MathFin
+end MathFinLib

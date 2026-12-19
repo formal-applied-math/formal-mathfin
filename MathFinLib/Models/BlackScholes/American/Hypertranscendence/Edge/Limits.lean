@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.Tauberian.Average
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Put
-public import MathFin.Models.BlackScholes.American.LateMaturity.MixedTail
+public import MathFinLib.Probability.Fourier.Tauberian.Average
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Edge.Put
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.MixedTail
 
 /-!
 # The pointwise sharp tail of the stopping boundary
@@ -39,7 +39,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter MeasureTheory Set
 open scoped Topology FourierTransform ContDiff ComplexOrder
 noncomputable section
@@ -95,4 +95,4 @@ theorem putEdge_pos (hk : 0 < k) (hh : 0 ≤ h) : 0 < putEdge k h := by
   exact hl t ht (zero_lt_one.trans_le ht)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

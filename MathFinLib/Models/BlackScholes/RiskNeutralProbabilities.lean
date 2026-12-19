@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.Call
 
 /-!
 # Probabilistic interpretation of `bsd2`: the exercise-probability identity
@@ -58,7 +58,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -94,4 +94,4 @@ theorem riskNeutralProb_S_T_gt_K
   rw [gaussianReal_Ioi_toReal]
   congr 1; ring
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.SDEStability
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Models.StochVol.Heston.SDEStability
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
 # Strong existence for the CIR equation on every finite horizon
@@ -46,18 +46,19 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 set_option linter.unusedSectionVars false
 
 noncomputable section
-namespace MathFin.Heston
-open MathFin.FilteredIto
+namespace MathFinLib.Heston
+open MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open MathFin MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIntegralProcessGeneral
-open MathFin.ItoIntegralProcessContinuousModification MathFin.ItoFormulaAdapted
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
-open MathFin.AdaptedDrift MathFin.ItoIntegralAgainstMartingale
+open MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
+    MathFinLib.ItoIntegralProcessGeneral
+open MathFinLib.ItoIntegralProcessContinuousModification MathFinLib.ItoFormulaAdapted
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod)
+open MathFinLib.AdaptedDrift MathFinLib.ItoIntegralAgainstMartingale
 
 /-! ## The regularization schedule -/
 
@@ -530,4 +531,4 @@ theorem ae_bounded_of_continuousOn {V : ℝ≥0 → Ω → ℝ}
 
 end Limit
 
-end MathFin.Heston
+end MathFinLib.Heston

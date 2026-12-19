@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonCompensatedClip
-public import MathFin.Probability.Jumps.PoissonCompensatedJumpQV
+public import MathFinLib.Probability.Jumps.PoissonCompensatedClip
+public import MathFinLib.Probability.Jumps.PoissonCompensatedJumpQV
 
 /-!
 # The compensated-Poisson integral as a martingale in time
@@ -53,7 +53,7 @@ variation, Lévy stochastic integral, MSC 60G51, MSC 60H05, MSC 60G55
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal InnerProductSpace
@@ -318,4 +318,4 @@ theorem integral_jumpQV_clipSimple (N : PoissonRandomMeasure P ν) (T : ℝ) (V 
   simp only [← jumpQV_clipSimple]
   exact integral_jumpQV_eq_integral_sq N _
 
-end MathFin
+end MathFinLib

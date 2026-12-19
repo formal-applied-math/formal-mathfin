@@ -5,7 +5,7 @@ Authors: Huishu Xue
 -/
 module
 
-public import MathFin.Probability.Discrete.DiscreteStoppingValue
+public import MathFinLib.Probability.Discrete.DiscreteStoppingValue
 public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
@@ -46,7 +46,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.LongstaffSchwartz
+namespace MathFinLib.LongstaffSchwartz
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped Topology
@@ -112,9 +112,9 @@ noncomputable def valueAux : (n i : ℕ) →
       MemLp.piecewise ((𝓕.le i) s hs).nullMeasurableSet
         ((hZ i).restrict s) ((v.2.2.condExp (by norm_num)).restrict sᶜ)⟩
 
-end MathFin.LongstaffSchwartz
+end MathFinLib.LongstaffSchwartz
 
-namespace MathFin.LongstaffSchwartz
+namespace MathFinLib.LongstaffSchwartz
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped Topology
@@ -215,9 +215,9 @@ theorem regression_condExp {i j : ℕ} (hij : i ≤ j) (K : Submodule ℝ (Lp �
   unfold regression
   rw [hprojection]
 
-end MathFin.LongstaffSchwartz
+end MathFinLib.LongstaffSchwartz
 
-namespace MathFin.LongstaffSchwartz
+namespace MathFinLib.LongstaffSchwartz
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped Topology
@@ -270,4 +270,4 @@ theorem exercise_tendsto {z c : Ω → ℝ} {r q : ℕ → Ω → ℝ}
   simpa using ((hqr.sub (tendsto_const_nhds (x := hc.toLp c))).norm.add
     (hrr.sub (tendsto_const_nhds (x := hc.toLp c))).norm)
 
-end MathFin.LongstaffSchwartz
+end MathFinLib.LongstaffSchwartz

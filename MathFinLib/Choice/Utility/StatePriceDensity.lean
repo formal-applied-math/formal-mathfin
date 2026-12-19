@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Utility.VonNeumannMorgenstern
-public import MathFin.Pricing.FTAP.FTAPMultiState
+public import MathFinLib.Choice.Utility.VonNeumannMorgenstern
+public import MathFinLib.Pricing.FTAP.FTAPMultiState
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -78,7 +78,7 @@ MSC 91G10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Filter Topology
 
@@ -326,4 +326,4 @@ theorem logUtility_statePrices_of_stationary [NeZero N] {p : Fin N → ℝ}
         exact Finset.sum_congr rfl fun ω _ ↦ by ring
     _ = pr k := by rw [h]; linear_combination pr k * hμ1
 
-end MathFin
+end MathFinLib

@@ -5,13 +5,13 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.WeakTime
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.WeakFubini
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Spatial
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Flux
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Endpoints
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.RealMaster
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.YanKernel
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.WeakTime
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.WeakFubini
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.Spatial
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.Flux
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.Endpoints
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.RealMaster
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.YanKernel
 
 /-!
 # The real boundary transform, derived from the stopped value
@@ -44,7 +44,7 @@ MSC 35R35, MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Set Filter MeasureTheory Stopping
 open scoped Topology
 noncomputable section
@@ -158,4 +158,4 @@ theorem canonicalPrice_spatialBalance (hk : 0 < k) (hh : 0 ≤ h) :
   exact le_of_tendsto_of_tendsto hleft hright (eventually_gt_atTop 0 |>.mono hI)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

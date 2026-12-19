@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Contracts.Instruments.Credit
-public import MathFin.Pricing.Value
-public import MathFin.Models.Credit.Cox
-public import MathFin.Models.Credit.DefaultDensity
+public import MathFinLib.Contracts.Instruments.Credit
+public import MathFinLib.Pricing.Value
+public import MathFinLib.Models.Credit.Cox
+public import MathFinLib.Models.Credit.DefaultDensity
 
 /-!
 # The credit default swap priced against a default time
@@ -75,7 +75,7 @@ protection leg, MSC 91G40, JEL G12, JEL G33
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -307,7 +307,7 @@ end AtDefault
 
 section Cox
 
-open MathFin.Cox
+open MathFinLib.Cox
 
 variable {μ : Measure Ω} [IsProbabilityMeasure μ] {h : ℝ → ℝ}
 
@@ -390,4 +390,4 @@ theorem value_cdsProtectionAtDefault_coxDefaultTime (hh : Continuous h) (hpos : 
 
 end Cox
 
-end MathFin.Contracts
+end MathFinLib.Contracts

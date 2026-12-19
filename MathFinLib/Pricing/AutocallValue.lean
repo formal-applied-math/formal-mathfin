@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Value
-public import MathFin.Contracts.Instruments.Autocall
+public import MathFinLib.Pricing.Value
+public import MathFinLib.Contracts.Instruments.Autocall
 
 /-!
 # The value of an autocallable note in every model
@@ -47,7 +47,7 @@ MSC 91G20, JEL G13
 open MeasureTheory
 open scoped NNReal Classical
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -120,4 +120,4 @@ theorem value_autocallUnit_le {Q : Measure Ω} {D : ℝ≥0 → Ω → ℝ} (X :
     (pathPV_autocallUnit_le (scenarioAt X ω) i t hn hc hS hP (hD ω) (hDT ω) ht).trans_eq
       (mul_comm _ _)
 
-end MathFin.Contracts
+end MathFinLib.Contracts

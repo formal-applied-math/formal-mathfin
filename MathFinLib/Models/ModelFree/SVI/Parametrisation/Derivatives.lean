@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Parametrisation.Reduction
+public import MathFinLib.Models.ModelFree.SVI.Parametrisation.Reduction
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -38,7 +38,7 @@ raw SVI, variance slope, variance curvature, log-strike derivative, MSC 91G20, J
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 
 theorem variance_hasDerivAt (p : Params) (hs : 0 < p.sigma) (k : ℝ) :
@@ -75,4 +75,4 @@ theorem deriv_slope (p : Params) (hs : 0 < p.sigma) :
   exact (slope_hasDerivAt p hs k).deriv
 
 end SVI
-end MathFin
+end MathFinLib

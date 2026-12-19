@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.StatePrices
+public import MathFinLib.Pricing.StatePrices
 
 /-!
 # Core quant-finance results derived from no-arbitrage (first principles)
@@ -66,7 +66,7 @@ static no-arbitrage relations, cost of carry, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset
 
@@ -159,4 +159,4 @@ theorem forward_price_eq_spot_div_discount
   · intro F hF
     exact (forward_price_from_no_arbitrage s q S DF S₀ F hDF h_bond h_stock).mp hF
 
-end MathFin
+end MathFinLib

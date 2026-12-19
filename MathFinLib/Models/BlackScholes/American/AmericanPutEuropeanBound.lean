@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.PricingFromBrownian
-public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.UsualBrownianValue
+public import MathFinLib.Models.BlackScholes.PricingFromBrownian
+public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.UsualBrownianValue
 
 /-!
 # The American put dominates the Black–Scholes–Merton European put
@@ -61,7 +61,7 @@ MSC 60G40, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -151,4 +151,4 @@ theorem bsDivPutPrice_le_brownianUsualAmericanPut {K r q σ S : ℝ} (hK : 0 < K
   rw [bsDivPutPrice_eq_formula hS hK hσ (NNReal.coe_pos.mpr hT)]
   exact bsDivPutFormula_le_brownianUsualAmericanPut hK hr hσ hS hT
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -21,7 +21,7 @@ abstraction. The mathematical content (constant-product invariant + swap
 output formula + invariant preservation + arbitrage gain) is adapted
 from their work.
 
-Author of this MathFin Lean 4 adaptation: Raphael Coelho.
+Author of this MathFinLib Lean 4 adaptation: Raphael Coelho.
 Original mathematical framework: Bartoletti-Chiang-Lluch-Lafuente (2022),
 Pusceddu-Bartoletti Lean formalisation (2024).
 Copyright (c) 2026 Raphael Coelho (this adaptation).
@@ -34,8 +34,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Markets.DeFi.ConstantMeanAMM
+public import MathFinLib.Init
+public import MathFinLib.Markets.DeFi.ConstantMeanAMM
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Algebra.EuclideanDomain.Basic
 public import Mathlib.Algebra.EuclideanDomain.Field
@@ -136,7 +136,7 @@ decentralized exchange, marginal price, MSC 91G80, JEL G23
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 namespace DeFi
 
@@ -331,4 +331,4 @@ theorem arbitragePresent_iff {x y P : ℝ} (hx : 0 < x) (hy : 0 < y) (hP : 0 < P
 
 end DeFi
 
-end MathFin
+end MathFinLib

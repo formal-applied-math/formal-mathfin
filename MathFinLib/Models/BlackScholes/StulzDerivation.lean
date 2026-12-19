@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.BlackScholesExchange
-public import MathFin.Models.BlackScholes.GaussianGirsanov
-public import MathFin.Models.BlackScholes.StulzTwoAssetRainbow
-public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
+public import MathFinLib.Models.BlackScholes.BlackScholesExchange
+public import MathFinLib.Models.BlackScholes.GaussianGirsanov
+public import MathFinLib.Models.BlackScholes.StulzTwoAssetRainbow
+public import MathFinLib.Probability.Gaussian.GaussianPairLinearLaw
 
 /-!
 # Stulz's call on the maximum of two assets, derived
@@ -73,7 +73,7 @@ two-asset option, MSC 91G20, MSC 60G15, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal
@@ -744,11 +744,11 @@ theorem stulz_call_min_price {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measur
           hcall hS2 hσ2 hW₂, hmax]
         linarith
 
-end MathFin
+end MathFinLib
 
 /-! ### The rainbow contracts on the two-asset market -/
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -785,9 +785,9 @@ theorem value_callOnMin {P : Measure Ω} [IsProbabilityMeasure P] {W₁ W₂ : �
   refine integral_congr_ae (.of_forall fun ω ↦ ?_)
   simp [Payoff.eval, scenarioAt, assets₂]
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -824,4 +824,4 @@ theorem stulzCallMinPrice_eq_formula {S₁ S₂ K r σ₁ σ₂ ρ : ℝ} {T : �
     ⟨measurable_snd.aemeasurable, map_snd_bivariateNormalLaw ρ⟩
     (covariance_fst_snd_bivariateNormalLaw ρ) hS₁ hS₂ hK hσ₁ hσ₂ hT hv
 
-end MathFin
+end MathFinLib

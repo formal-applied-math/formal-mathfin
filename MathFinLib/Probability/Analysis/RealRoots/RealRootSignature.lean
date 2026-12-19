@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.RealRoots.RealRootTrace
-public import MathFin.Probability.Analysis.RealRoots.RankOneSignature
-public import MathFin.Probability.Analysis.RealRoots.TraceForm
+public import MathFinLib.Probability.Analysis.RealRoots.RealRootTrace
+public import MathFinLib.Probability.Analysis.RealRoots.RankOneSignature
+public import MathFinLib.Probability.Analysis.RealRoots.TraceForm
 
 /-! # A repeated real root contributes one sign
 
@@ -33,7 +33,7 @@ repeated real root, trace form signature, multiplicity, MSC 15A63, MSC 12D10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 open Polynomial
 
 theorem realRootEval_aeval (c : ℝ) (r : ℕ) (hr : 0 < r) (q : ℝ[X]) :
@@ -58,4 +58,4 @@ theorem weightedTraceForm_realRoot_signature (c : ℝ) (r : ℕ) (hr : 0 < r) (q
     (realRootEval c r hr).toLinearMap 1 (by simp) ((r : ℝ)*q.eval c) hQ
   rw [hh, sign_mul, sign_pos (by exact_mod_cast hr), one_mul]
 
-end MathFin
+end MathFinLib

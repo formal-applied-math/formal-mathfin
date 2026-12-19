@@ -5,8 +5,8 @@ Authors: Alfredo Garcia, Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Analysis.ExponentialDiscount
+public import MathFinLib.Init
+public import MathFinLib.Probability.Analysis.ExponentialDiscount
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -70,7 +70,7 @@ short rate, MSC 91G30, MSC 60J60, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- `γ = √(κ² + 2σ²)`. -/
 noncomputable def cirGamma (κ σ : ℝ) : ℝ := Real.sqrt (κ ^ 2 + 2 * σ ^ 2)
@@ -191,4 +191,4 @@ theorem hasDerivAt_neg_log_cirBondPrice (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0
   rw [hfun]
   exact (rate_eq_neg_log_deriv hH).congr_deriv (by ring)
 
-end MathFin
+end MathFinLib

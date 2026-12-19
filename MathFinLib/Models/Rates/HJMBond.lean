@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.ShortRate
-public import MathFin.Models.Rates.HJM
+public import MathFinLib.Models.Rates.ShortRate
+public import MathFinLib.Models.Rates.HJM
 
 /-!
 # Fixed cash flows in the Heath–Jarrow–Morton model
@@ -56,7 +56,7 @@ contract valuation, MSC 91G30, JEL E43
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 open ItoIntegralL2 ItoIntegralCLM HJM
 
@@ -65,11 +65,12 @@ variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabi
 
 /-- **The stochastic discount factor of an HJM model**: `D t = exp(-∫₀ᵗ f(s,s) ds)`, the
 `shortRateDiscount` of the integrated short rate. -/
-noncomputable def _root_.MathFin.HJM.HJMModel.discount (M : HJMModel μ hB hBmeas H) : ℝ≥0 → Ω → ℝ :=
+noncomputable def _root_.MathFinLib.HJM.HJMModel.discount
+    (M : HJMModel μ hB hBmeas H) : ℝ≥0 → Ω → ℝ :=
   shortRateDiscount M.integratedRate
 
 /-- The HJM discount factor is the inverse of the bank account. -/
-theorem _root_.MathFin.HJM.HJMModel.discount_eq_inv_bankAccount (M : HJMModel μ hB hBmeas H)
+theorem _root_.MathFinLib.HJM.HJMModel.discount_eq_inv_bankAccount (M : HJMModel μ hB hBmeas H)
     (t : ℝ≥0) (ω : Ω) :
     M.discount t ω = (M.bankAccount t ω)⁻¹ := by
   rw [HJMModel.discount, shortRateDiscount, HJMModel.bankAccount, Real.exp_neg]
@@ -111,4 +112,4 @@ theorem value_fixedFlows_hjm_flat (M : HJMModel μ hB hBmeas H) {r : ℝ}
   exact value_fixedFlows_of_zeroCurve_eq (P := fun s ↦ zcbPrice r 0 s) X t c n
     (fun i _ ↦ by simp [zeroCurve, hD]) fun i _ ↦ (zcbPrice_pos r 0 (t i)).ne'
 
-end MathFin.Contracts
+end MathFinLib.Contracts

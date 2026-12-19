@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.Vasicek
-public import MathFin.Models.Rates.VasicekSDEGaussian
-public import MathFin.Models.Forwards.SchwartzSmith
+public import MathFinLib.Models.Rates.Vasicek
+public import MathFinLib.Models.Rates.VasicekSDEGaussian
+public import MathFinLib.Models.Forwards.SchwartzSmith
 
 /-!
 # Schwartz one-factor commodity futures
@@ -70,7 +70,7 @@ futures curve, MSC 91G20, MSC 60J60, JEL Q02
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter Topology
 open scoped NNReal
@@ -127,4 +127,4 @@ theorem tendsto_schwartzFuturesPrice_atTop (x₀ θ σ : ℝ) {κ : ℝ} (hκ : 
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   exact (schwartzFuturesPrice_eq_formula x₀ θ σ hκ ht).symm
 
-end MathFin
+end MathFinLib

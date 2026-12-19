@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Solve
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Solve
 
 /-! # Uniform estimates separating old and new history
 
@@ -38,7 +38,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -86,4 +86,4 @@ def oldMajor (R u : ℝ) := (min u 1 + small R) / amp (R+u)
 end Data
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

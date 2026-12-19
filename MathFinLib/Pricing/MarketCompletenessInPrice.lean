@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
-public import MathFin.Pricing.MarketCompleteness
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
+public import MathFinLib.Pricing.MarketCompleteness
 
 /-! # Replication as a holding in the price
 
@@ -84,9 +84,9 @@ discounted price, stochastic integral against price, MSC 91G20, MSC 60H05, JEL G
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 namespace MarketCompletenessInPrice
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM LpMulIsometry
@@ -229,4 +229,4 @@ theorem exists_adapted_price_martingale (T : ℝ≥0) (hBmeas : ∀ t, Measurabl
     pricePathCondExp_ae_eq T hBmeas S₀ σ⟩
 
 end MarketCompletenessInPrice
-end MathFin
+end MathFinLib

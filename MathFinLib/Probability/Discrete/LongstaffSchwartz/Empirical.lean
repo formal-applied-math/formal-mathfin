@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.LongstaffSchwartz.Population
-public import MathFin.Probability.Laws.MonteCarlo
+public import MathFinLib.Probability.Discrete.LongstaffSchwartz.Population
+public import MathFinLib.Probability.Laws.MonteCarlo
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.MeasureTheory.Function.Holder
 public import Mathlib.MeasureTheory.Function.L2Space
@@ -18,7 +18,7 @@ public import Mathlib.Topology.Instances.Matrix
 /-!
 # Empirical Longstaff-Schwartz regression at one decision date
 
-The population regression of `MathFin/Probability/Discrete/LongstaffSchwartz/Population.lean`
+The population regression of `MathFinLib/Probability/Discrete/LongstaffSchwartz/Population.lean`
 projects onto the regression space with exact expectations. The algorithm as run replaces those
 expectations with sample means over simulated paths. This module takes that step: for a finite
 basis of square-integrable basis functions and an i.i.d. ensemble of paths drawn from the
@@ -71,7 +71,7 @@ stopping, MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.LongstaffSchwartz
+namespace MathFinLib.LongstaffSchwartz
 
 open MeasureTheory ProbabilityTheory Filter Function
 open scoped Topology Matrix NNReal ENNReal
@@ -423,4 +423,4 @@ theorem regressionEmp_eLpNorm_tendsto_ae (𝓕 : Filtration ℕ ‹MeasurableSpa
       regression P 𝓕 i (basisSubmodule P φ (fun j ↦ (hφ j).2)) (hu.2.toLp u) ω
   rw [h1]
 
-end MathFin.LongstaffSchwartz
+end MathFinLib.LongstaffSchwartz

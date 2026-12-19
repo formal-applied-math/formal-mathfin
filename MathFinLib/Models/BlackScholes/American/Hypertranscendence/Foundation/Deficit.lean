@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
 
 /-!
 # Conjugating the gap to the perpetual put
@@ -42,7 +42,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Stopping
 
@@ -110,4 +110,4 @@ theorem deficit_pde {k h m d x t : ℝ} (hk : 0 < k) (he : k+(k-h-1)*m-m^2=0)
   unfold P
   linear_combination -E x * hpde + (E x * canonicalPrice k h x t) * he
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

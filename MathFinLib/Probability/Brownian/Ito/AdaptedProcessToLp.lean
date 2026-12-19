@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import BrownianMotion.StochasticIntegral.Predictable
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictable
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
 
 /-!
 # Realizing a bounded adapted continuous process as an Itô-integrand class (the σ-realization)
@@ -23,12 +23,13 @@ For an **every-`ω`-continuous** bounded adapted `σ` this is a short assembly o
 no a.e./everywhere friction, exactly as `DriftProcessPredictable.driftSimpleProcess` handles its
 elementary drift:
 
-* `MathFin.isStronglyPredictable_of_bdd_adapted_cont` — continuous + adapted ⟹ predictable, via
+* `MathFinLib.isStronglyPredictable_of_bdd_adapted_cont` — continuous + adapted ⟹ predictable, via
   Degenne's `StronglyAdapted.isStronglyPredictable_of_leftContinuous` (continuity gives the
   left-continuity it wants);
-* `MathFin.memLp_uncurry_of_bdd_adapted_cont` — predictable + bounded on the *finite* measure
+* `MathFinLib.memLp_uncurry_of_bdd_adapted_cont` — predictable + bounded on the *finite* measure
   `trimMeasureT T` ⟹ `MemLp … 2`;
-* `MathFin.processToLp` — the realization `σ ↦ (its class in E)`, with `processToLp_coeFn` the a.e.
+* `MathFinLib.processToLp` — the realization `σ ↦ (its class in E)`, with `processToLp_coeFn` the
+  a.e.
   identification back to `Function.uncurry σ`.
 
 This unblocks the continuous-adapted Girsanov (brick α4): `∫θdB` and its Doléans density are now
@@ -64,12 +65,12 @@ MSC 60G07
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin
+namespace MathFinLib
 
 open ItoIntegralL2
 
@@ -214,4 +215,4 @@ theorem processToLpPredictable_neg (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B 
   rw [h1, h3, Pi.neg_apply, h2]
   exact h z.1 z.2
 
-end MathFin
+end MathFinLib

@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonHopf
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.DividendProblem
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.TangentGeometry
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonMaximum
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonHopf
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.DividendProblem
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.TangentGeometry
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonMaximum
 
 /-!
 # Geometric assembly of the terminal rectangle
@@ -44,7 +44,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison
 
 open Set Filter
 open scoped Topology ContDiff
@@ -154,4 +154,4 @@ theorem curvature_nonneg_of_tangent_intervals (hp : DividendPutSolution k h p b)
   convert ht hne using 1
   ring
 
-end MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+end MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison

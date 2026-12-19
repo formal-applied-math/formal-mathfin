@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Basic.Real.Basic
@@ -45,7 +45,7 @@ JEL C58
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 variable {ι : Type*} [Fintype ι]
 
@@ -91,4 +91,4 @@ theorem concurrency_sumElim {κ : Type*} [Fintype κ] (t0 t1 : ι → ℝ) (t0' 
   rw [Fintype.sum_sum_type]
   rfl
 
-end MathFin
+end MathFinLib

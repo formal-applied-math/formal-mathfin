@@ -5,8 +5,8 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.Transversality
-public import MathFin.Probability.Discrete.FiniteProductPaths
+public import MathFinLib.Pricing.DCF.Transversality
+public import MathFinLib.Probability.Discrete.FiniteProductPaths
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.Probability.BorelCantelli
 public import Mathlib.Analysis.SpecificLimits.Normed
@@ -61,7 +61,7 @@ discounted cash flow, conditional expectation, firm valuation, MSC 91G50, JEL G3
 open Filter
 open scoped Topology
 
-namespace MathFin.DCF.ConstantCostCounterexample
+namespace MathFinLib.DCF.ConstantCostCounterexample
 
 /-- The positive time-dependent parameter controlling the exceptional-state probabilities. -/
 noncomputable def p (n : ℕ) : ℝ := 2 * (1/2 : ℝ)^n / (15 + (1/2 : ℝ)^n)
@@ -534,4 +534,4 @@ theorem subjective_infinite_DCF :
 
 end PathModel
 
-end MathFin.DCF.ConstantCostCounterexample
+end MathFinLib.DCF.ConstantCostCounterexample

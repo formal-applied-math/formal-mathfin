@@ -6,8 +6,8 @@ Authors: Raphael Coelho
 module
 
 public import BrownianMotion.Gaussian.BrownianMotion
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
-public import MathFin.Probability.Analysis.IndepIsometryKernel
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
+public import MathFinLib.Probability.Analysis.IndepIsometryKernel
 
 /-!
 # The adapted Itô isometry (the increment-independence cornerstone)
@@ -87,7 +87,7 @@ Wiener integral, MSC 60H05, MSC 60J65, MSC 60G44
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace ItoIsometryAdapted
 
 open MeasureTheory ProbabilityTheory
@@ -443,4 +443,4 @@ theorem rect_increment_pairing
     · rw [min_comm (t' : ℝ) t, max_comm (s' : ℝ) s]
 
 end ItoIsometryAdapted
-end MathFin
+end MathFinLib

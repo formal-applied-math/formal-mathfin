@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.EuclideanDomain.Basic
 public import Mathlib.Algebra.EuclideanDomain.Field
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -50,7 +50,7 @@ Chen–Chadam–Jiang–Zheng, MSC 35R35, MSC 91G20, JEL G13
 -/
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 /-- The Black--Scholes normalization `2 r / σ ^ 2` of a rate; applied to the dividend yield
 it gives the normalized dividend `h`. -/
@@ -107,4 +107,4 @@ theorem putPayoff_in_stock_units {E S : ℝ} (hE : 0 < E) (hS : 0 < S) :
   · field_simp
   · ring
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

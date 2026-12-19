@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
-public import MathFinExamples.Applications.Provenance
+public import MathFinLib
+public import MathFinLibExamples.Applications.Provenance
 
 /-!
 # Using the library: put–call parity as a check on quoted prices
@@ -15,7 +15,7 @@ A worked use of the library from outside it, the way a desk checks a pair of quo
 on them. A call and a put on the same underlying, strike and maturity are quoted. This file
 
 1. records the quotes as data, with where they come from and what the check leaves out;
-2. proves, in the library's payoff language (`MathFin.Contracts`), that a call pays a put plus a
+2. proves, in the library's payoff language (`MathFinLib.Contracts`), that a call pays a put plus a
    forward on every path (`europeanCall_equiv_put_add_forward`), so that long the call, short
    the put and short the forward pays nothing in any scenario;
 3. prices the forward in a Black–Scholes market (`value_forward`) and recovers put–call parity
@@ -30,13 +30,13 @@ spot and rate, whatever its volatility, prices both quotes.
 
 ## What the library supplies
 
-* `MathFin.Contracts.europeanCall`, `europeanPut`, `forward`: the three contracts.
-* `MathFin.Contracts.europeanCall_equiv_put_add_forward`: a call pays a put plus a forward,
+* `MathFinLib.Contracts.europeanCall`, `europeanPut`, `forward`: the three contracts.
+* `MathFinLib.Contracts.europeanCall_equiv_put_add_forward`: a call pays a put plus a forward,
   in every scenario.
-* `MathFin.Contracts.value_europeanCall_eq_put_add_forward`: so it is worth the put plus the
+* `MathFinLib.Contracts.value_europeanCall_eq_put_add_forward`: so it is worth the put plus the
   forward, in any model where both are integrable.
-* `MathFin.Contracts.BlackScholes.value_forward`: the forward's Black–Scholes value.
-* The closed forms `MathFin.Contracts.BlackScholes.value_europeanCall` and `value_europeanPut` are
+* `MathFinLib.Contracts.BlackScholes.value_forward`: the forward's Black–Scholes value.
+* The closed forms `MathFinLib.Contracts.BlackScholes.value_europeanCall` and `value_europeanPut` are
   not needed: parity goes through `value_forward`, so the check holds whatever the volatility.
 
 ## What it does not
@@ -50,14 +50,14 @@ look, not a trade.
 
 The shape of the file (the problem as data with an `unmodelled` list, the model admitted by proving
 its hypotheses, one certified statement) follows the capped-call example
-(`MathFinExamples/Applications/CappedCall.lean`). The quotes below are illustrative.
+(`MathFinLibExamples/Applications/CappedCall.lean`). The quotes below are illustrative.
 -/
 
 @[expose] public section
 
-namespace MathFin.Examples.PutCallParity
+namespace MathFinLib.Examples.PutCallParity
 
-open MeasureTheory ProbabilityTheory MathFin.Contracts
+open MeasureTheory ProbabilityTheory MathFinLib.Contracts
 open scoped NNReal
 
 /-! ### The quotes, as data -/
@@ -185,4 +185,4 @@ theorem sample_checked :
   ⟨sample.portfolio_pays_zero, sample_parityGap_neg, fun _ _ h ↦
     sample_parityGap_neg.ne (QuoteSheet.parityGap_eq_zero h)⟩
 
-end MathFin.Examples.PutCallParity
+end MathFinLib.Examples.PutCallParity

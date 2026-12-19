@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.EquivMartingaleMeasure
-public import MathFin.Probability.Martingales.EquivMeasure
-public import MathFin.Pricing.FTAP.FTAP
+public import MathFinLib.Pricing.EquivMartingaleMeasure
+public import MathFinLib.Probability.Martingales.EquivMeasure
+public import MathFinLib.Pricing.FTAP.FTAP
 
 /-!
 # Pasting one-period densities into an equivalent martingale measure
@@ -61,7 +61,7 @@ measures, Dalang–Morton–Willinger, JEL G13, MSC 91G20, MSC 60G42, MSC 60G44
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 open scoped ENNReal
@@ -180,4 +180,4 @@ theorem exists_isEMM_of_onePeriodDensities [IsProbabilityMeasure P]
   exact (exists_isEMM_of_fair_measure hνP hPν hS
     (fun t ht ↦ (hint t ht).mono_measure hνP) fun s hs ↦ hν s (by omega) hs).imp fun _ h ↦ h.1
 
-end MathFin
+end MathFinLib

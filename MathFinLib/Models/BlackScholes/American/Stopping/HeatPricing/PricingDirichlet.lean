@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.HeatPricing.PricingBoundaryCorrection
-public import MathFin.Models.BlackScholes.American.Stopping.HeatPricing.ContinuousPriceEvolution
+public import MathFinLib.Models.BlackScholes.American.Stopping.HeatPricing.PricingBoundaryCorrection
+public import MathFinLib.Models.BlackScholes.American.Stopping.HeatPricing.ContinuousPriceEvolution
 
 /-!
 # Constructed local pricing Dirichlet solution for continuous data
@@ -27,7 +27,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped Topology ContDiff
@@ -113,4 +113,4 @@ theorem exists_pricing_dirichlet_solution {u : ℝ × ℝ → ℝ} (hu : Continu
       ((hCa z hz.1.1 hz.1.2).of_le (WithTop.coe_le_coe.mpr le_top)),
       hUpde z hz.2.1,hCpde z hz.1.1 hz.1.2,add_zero]
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

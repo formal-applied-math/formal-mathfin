@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.BoundaryPhysicalUnits
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailRecovery
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.BoundaryPhysicalUnits
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailRecovery
 
 /-!
 # Physical maturities for all nonnegative yields
@@ -37,7 +37,7 @@ MSC 35R35, MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 open Set Filter Stopping Boundary Boundary.Comparison
 open scoped Topology ContDiff
 noncomputable section
@@ -107,4 +107,4 @@ theorem physical_log_normalization {K r q σ : ℝ}
 variable {K r q σ L : ℝ}
 
 end
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

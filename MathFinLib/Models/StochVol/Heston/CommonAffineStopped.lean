@@ -5,9 +5,9 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonOptional
-public import MathFin.Models.StochVol.Heston.CommonHestonIto
-public import MathFin.Models.StochVol.Heston.CommonAffineTest
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonOptional
+public import MathFinLib.Models.StochVol.Heston.CommonHestonIto
+public import MathFinLib.Models.StochVol.Heston.CommonAffineTest
 
 /-!
 # The stopped affine exponential has constant expectation
@@ -42,22 +42,23 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
-open MathFin.FilteredIto
+namespace MathFinLib.Heston
+open MathFinLib.FilteredIto
 namespace CommonAffineStopped
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
-      MathFin.FilteredIto.CommonIntegral
-  MathFin.FilteredIto.CommonProcessGeneral MathFin.FilteredIto.CommonContinuous
-        MathFin.FilteredIto.CommonStopping
-  MathFin.FilteredIto.CommonCovariation MathFin.FilteredIto.CommonRiemann
-        MathFin.FilteredIto.CommonIto MathFin.Heston.CommonYamada
-  MathFin.FilteredIto.CommonOptional MathFin.Heston.CommonHestonIto MathFin.Heston.CommonAffine
-  MathFin.FilteredIto.CommonClock
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
+      MathFinLib.FilteredIto.CommonIntegral
+  MathFinLib.FilteredIto.CommonProcessGeneral MathFinLib.FilteredIto.CommonContinuous
+        MathFinLib.FilteredIto.CommonStopping
+  MathFinLib.FilteredIto.CommonCovariation MathFinLib.FilteredIto.CommonRiemann
+        MathFinLib.FilteredIto.CommonIto MathFinLib.Heston.CommonYamada
+  MathFinLib.FilteredIto.CommonOptional MathFinLib.Heston.CommonHestonIto
+      MathFinLib.Heston.CommonAffine
+  MathFinLib.FilteredIto.CommonClock
 open scoped NNReal ENNReal
 
-local notation "leb" => MathFin.ItoIntegralL2.timeMeasure
+local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ}
@@ -231,4 +232,4 @@ theorem stopped_affine (hP : IsBrownianFamily ![B, Z] ℱ μ)
     rw [← h, eim]
 
 end CommonAffineStopped
-end MathFin.Heston
+end MathFinLib.Heston

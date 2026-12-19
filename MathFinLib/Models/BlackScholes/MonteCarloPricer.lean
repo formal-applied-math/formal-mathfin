@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.StandardGaussianMGF
-public import MathFin.Probability.Laws.MonteCarlo
-public import MathFin.Models.BlackScholes.Put
-public import MathFin.Models.BlackScholes.PutGreeks
+public import MathFinLib.Probability.Gaussian.StandardGaussianMGF
+public import MathFinLib.Probability.Laws.MonteCarlo
+public import MathFinLib.Models.BlackScholes.Put
+public import MathFinLib.Models.BlackScholes.PutGreeks
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Probability.CentralLimitTheorem
 public import Mathlib.Probability.Independence.InfinitePi
@@ -64,7 +64,7 @@ future layer.
 
 * `payoff`: the discounted European put payoff `e^{−rT} · max(K − S_T(z), 0)` as a function of the
   standard-normal draw `z`.
-* `estimator`: the Monte Carlo estimator, the sample mean (`MathFin.MonteCarlo.sampleMean`, of
+* `estimator`: the Monte Carlo estimator, the sample mean (`MathFinLib.MonteCarlo.sampleMean`, of
   `Probability/Laws/MonteCarlo.lean`) of `n` discounted put payoffs.
 * `mcCallPayoff`: the discounted European call payoff `e^{−rT} · max(S_T(z) − K, 0)`.
 * `mcCallMean`: the Monte Carlo estimator for the call, the sample mean of `n` discounted call
@@ -76,7 +76,7 @@ future layer.
 
 ## Main results
 
-Public API (all in `namespace MathFin.MonteCarlo`):
+Public API (all in `namespace MathFinLib.MonteCarlo`):
 
 * `payoff_le` — the discounted-strike pointwise bound `payoff ≤ e^{-rT}·K`;
 * `integrable_payoff`, `memLp2_payoff` — the strong-law (`L¹`) and CLT (`L²`)
@@ -130,7 +130,7 @@ Canonical ensemble:
 
 The call and put second moments come from the same Gaussian integral of `(K − S_T)²` over their
 respective exercise regions. The strong law and CLT themselves are the payoff- and draw-generic
-`MathFin.MonteCarlo.sampleMean_tendsto_ae`, `sampleMean_clt_library` and `sampleMean_clt`
+`MathFinLib.MonteCarlo.sampleMean_tendsto_ae`, `sampleMean_clt_library` and `sampleMean_clt`
 (`Probability/Laws/MonteCarlo.lean`); this module reads them at the standard normal draw
 (`HasLaw.identDistrib` supplies the identical distribution).
 
@@ -146,13 +146,13 @@ standard normal sample, MSC 91G60, MSC 65C05, JEL C63
 
 @[expose] public section
 
-namespace MathFin.MonteCarlo
+namespace MathFinLib.MonteCarlo
 
-open MeasureTheory ProbabilityTheory Real MathFin Filter Function
+open MeasureTheory ProbabilityTheory Real MathFinLib Filter Function
 open scoped NNReal ENNReal Topology
 
 /-- The discounted European put payoff as a function of the standard-normal draw:
-`H(z) = e^{-rT} · max(K − S_T(z), 0)` with the MathFin terminal map
+`H(z) = e^{-rT} · max(K − S_T(z), 0)` with the MathFinLib terminal map
 `S_T(z) = S₀ · exp((r − σ²/2)T + σ√T·z)`. -/
 noncomputable def payoff (S_0 K r σ T z : ℝ) : ℝ :=
   Real.exp (-r * T) * max (K - bsTerminal S_0 r σ T z) 0
@@ -193,7 +193,7 @@ theorem memLp2_payoff {Z : Ω → ℝ} (h : BSCallHyp μ S_0 K r σ T Z) :
   simpa only [payoff, Pi.sub_apply] using
     ((hK.sub (memLp_two_bsTerminal h.Z_law S_0 r σ T)).pos_part.const_mul (Real.exp (-r * T)))
 
-/-- The mean of one sampled payoff is the Black–Scholes put price: this is MathFin's
+/-- The mean of one sampled payoff is the Black–Scholes put price: this is MathFinLib's
 `bs_put_formula` — the discounted expectation IS the closed form. -/
 theorem mean_eq_bsPut {Z : Ω → ℝ} (h : BSCallHyp μ S_0 K r σ T Z) :
     ∫ ω, payoff S_0 K r σ T (Z ω) ∂μ
@@ -348,7 +348,7 @@ private theorem integral_exercise_payoff_sq {f : ℝ → ℝ} {s : Set ℝ}
   `𝔼[(K − S_T)⁺²] = K²·Φ(−d₂) − 2·K·S₀·e^{μ + ν²/2}·Φ(−d₁)
                     + S₀²·e^{2μ + 2ν²}·Φ(−d₁ − ν)`,
 
-with `μ = (r − σ²/2)T`, `ν = σ√T`, computed from MathFin's completing-the-square
+with `μ = (r − σ²/2)T`, `ν = σ√T`, computed from MathFinLib's completing-the-square
 primitive `integral_exp_mul_gaussianPDFReal_Iic` — the same atom `Put.lean` prices
 with. -/
 theorem secondMoment_payoff (h : BSCallHyp μ S_0 K r σ T Z) :
@@ -423,7 +423,7 @@ The call payoff `C(z) = e^{-rT}·max(S_T(z) − K, 0)` is unbounded.
   (`integrable_bsCall_payoff`, in `Call`).
 * **L² membership** follows from `memLp_two_bsTerminal` and Mathlib's stability under
   subtraction, the positive part, and discounting by a constant.
-* **Price bridge**: MathFin's `bs_call_formula` (the expectation-form call price,
+* **Price bridge**: MathFinLib's `bs_call_formula` (the expectation-form call price,
   the exact sibling of `bs_put_formula` consumed by the put half).
 * **Second moment**: the exercise region is `{z > −d₂}`, so the completing-the-square
   atom is the `Ioi` sibling `integral_exp_mul_gaussianPDFReal_Ioi`, with
@@ -480,7 +480,7 @@ theorem memLp2_mcCallPayoff (h : BSCallHyp μ S_0 K r σ T Z) :
   simpa only [mcCallPayoff, Pi.sub_apply] using
     (((memLp_two_bsTerminal h.Z_law S_0 r σ T).sub hK).pos_part.const_mul (Real.exp (-r * T)))
 
-/-- The mean of one sampled call payoff is the Black–Scholes call price: MathFin's
+/-- The mean of one sampled call payoff is the Black–Scholes call price: MathFinLib's
 `bs_call_formula` — the expectation-form bridge, sibling of the put's. -/
 theorem mean_mcCallPayoff_eq_bsCall (h : BSCallHyp μ S_0 K r σ T Z) :
     ∫ ω, mcCallPayoff S_0 K r σ T (Z ω) ∂μ
@@ -817,4 +817,4 @@ theorem mc_call_clt_canonical (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT :
 
 end Canonical
 
-end MathFin.MonteCarlo
+end MathFinLib.MonteCarlo

@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Core
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Regular
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Pulse
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.AnalyticBase
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Core
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Regular
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Pulse
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.AnalyticBase
 
 /-! # Heat flux as the density of the crossed layers
 
@@ -35,7 +35,7 @@ heat flux, layer density, free boundary, heat kernel, MSC 35R35, MSC 35K10, MSC 
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data
 open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
@@ -123,4 +123,4 @@ theorem jump (he : D.Exterior) (hl : D.Lip) {a b : ℝ} (ha : 0 < a) (hab : a < 
   exact (D.edge_eq_pulse he hl he' (ha.trans ht.1)).symm
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data

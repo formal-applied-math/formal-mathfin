@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Models.BlackScholes.PricingFromBrownian
-public import MathFin.Models.Credit.KMVMertonStructural
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Models.BlackScholes.PricingFromBrownian
+public import MathFinLib.Models.Credit.KMVMertonStructural
 
 /-!
 # Merton's structural model as a market
@@ -30,15 +30,15 @@ of the debt only, so first-passage (Black–Cox) default and coupons are not cov
 
 ## Main definitions
 
-* `MathFin.Contracts.defaultableZCB`: a zero-coupon bond of face `F` on a firm of assets `V`,
+* `MathFinLib.Contracts.defaultableZCB`: a zero-coupon bond of face `F` on a firm of assets `V`,
   paying `min (V_T, F)` at `T`.
 
 ## Main results
 
-* `MathFin.Contracts.Merton.price_defaultableZCB_add_price_europeanCall`: in any market, under a
+* `MathFinLib.Contracts.Merton.price_defaultableZCB_add_price_europeanCall`: in any market, under a
   pricing measure, the debt and the equity of a firm with nonnegative assets sum to the price of
   its assets.
-* `MathFin.Contracts.Merton.merton_market`: in the Black–Scholes market of the firm, the
+* `MathFinLib.Contracts.Merton.merton_market`: in the Black–Scholes market of the firm, the
   Girsanov measure of the market price of risk is a pricing measure; it prices the equity at the
   Black–Scholes call price and the debt at `V₀` less that; and the default probability is
   `kmvPD`. Its conjuncts are named: `price_defaultableZCB_constGirsanovMeasure` (the debt is
@@ -62,9 +62,9 @@ default probability, pricing measure, MSC 91G40, MSC 91G20, JEL G12, JEL G33
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
-open MathFin MathFin.Contracts MathFin.Contracts.BlackScholes
+open MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 /-- The **defaultable zero-coupon bond** of face `F` due at `T` on a firm whose assets are the
 underlying: it pays `min (V_T, F)`, the face value if the assets cover it and the assets
@@ -212,4 +212,4 @@ theorem merton_market {V₀ F m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hV�
 
 end Merton
 
-end MathFin.Contracts
+end MathFinLib.Contracts

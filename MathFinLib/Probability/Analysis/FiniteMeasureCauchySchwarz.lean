@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Algebra.QuadraticDiscriminant
 public import Mathlib.Probability.Moments.Covariance
@@ -54,7 +54,7 @@ L2 bound, MSC 60E15, MSC 28A25
 
 open MeasureTheory ProbabilityTheory
 
-namespace MathFin
+namespace MathFinLib
 
 variable {α : Type*} {m : MeasurableSpace α} {ν : Measure α}
 
@@ -119,4 +119,4 @@ theorem sqrt_variance_add_le (hX : MemLp X 2 P) (hY : MemLp Y 2 P) :
 
 end Covariance
 
-end MathFin
+end MathFinLib

@@ -5,13 +5,13 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
-public import MathFin.Probability.Brownian.Ito.TimeMeasureIntegral
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessL2Inf
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
+public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessL2Inf
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
 
 /-! # The general-integrand Itô integral as an L² martingale on `[0,T]` (B1b)
 
@@ -67,14 +67,14 @@ conditional expectation, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT)
+namespace MathFinLib
 namespace ItoIntegralProcessGeneral
 
 open MeasureTheory ProbabilityTheory
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessL2Infinite
-open MathFin.FilteredIto.CommonProcess (itoSimpleProcessLp)
+open MathFinLib.FilteredIto.CommonProcess (itoSimpleProcessLp)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -205,4 +205,4 @@ theorem itoIntegralProcessGen_l2_continuous (T : ℝ≥0) (hBmeas : ∀ u, Measu
     (hB.isFilteredPreBrownian hBmeas) T hBmeas φ
 
 end ItoIntegralProcessGeneral
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.Bachelier.Bachelier
-public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.Bachelier.Bachelier
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import Mathlib.Probability.BrownianMotion.Basic
 
 /-!
@@ -42,7 +42,7 @@ The two `of_isPreBrownian` constructors are then one-line wrappers.
 ## Why this is a "bridge"
 
 The `Foundations/` BM machinery (`BrownianMotion.Gaussian.BrownianMotion`,
-`MathFin.Probability.Brownian.BrownianMartingale`, etc.) was previously
+`MathFinLib.Probability.Brownian.BrownianMartingale`, etc.) was previously
 **structurally disconnected** from the pricing modules: pricing took
 `Z ~ N(0,1)` as axiom and never invoked the BM construction. This file
 makes the connection explicit — any BM construction (via `IsPreBrownianReal`)
@@ -66,7 +66,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -178,4 +178,4 @@ lemma bachelierTerminal_via_brownian
   have h_sqrt_ne : Real.sqrt T ≠ 0 := h_sqrt_pos.ne'
   field_simp
 
-end MathFin
+end MathFinLib

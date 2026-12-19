@@ -5,8 +5,8 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonItoFormula
-public import MathFin.Probability.Brownian.Ito.Filtered.JointStochasticIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoFormula
+public import MathFinLib.Probability.Brownian.Ito.Filtered.JointStochasticIntegral
 
 /-!
 # Joint Ito Formula
@@ -31,14 +31,14 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
-namespace MathFin.FilteredIto.CommonIto
+namespace MathFinLib.FilteredIto.CommonIto
 open MeasureTheory ProbabilityTheory
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
-      MathFin.FilteredIto.CommonRiemann MathFin.FilteredIto.CommonCovariation
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
+      MathFinLib.FilteredIto.CommonRiemann MathFinLib.FilteredIto.CommonCovariation
 open scoped NNReal ENNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] [DecidableEq J] {B : J → ℝ≥0 → Ω → ℝ}
-local notation "leb" => MathFin.ItoIntegralL2.timeMeasure
+local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 
 /-- Itô's formula for a finite state driven by a Brownian family, written using the stochastic
 integrals on the common filtration. Taking the coordinate type to be `Fin 2` gives the
@@ -57,4 +57,4 @@ theorem ito_formula_stochasticIntegral {ι : Type*} [Fintype ι] [DecidableEq ι
             (goodProcess_pd hY.proc hf i).bdd (φ i m))) ω := by
   simpa only [CommonIntegral.sIntegral_curry] using ito_formula hB hBc hY hf
 
-end MathFin.FilteredIto.CommonIto
+end MathFinLib.FilteredIto.CommonIto

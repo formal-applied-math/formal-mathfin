@@ -5,9 +5,9 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
-public import MathFin.Pricing.Value
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFinLib.Pricing.Value
 
 /-!
 # The Vasicek zero-coupon bond price — the affine term structure
@@ -89,7 +89,7 @@ Wiener integral, Gaussian Laplace transform, MSC 91G30, MSC 60H05, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped NNReal
@@ -360,4 +360,4 @@ theorem Contracts.value_zeroCouponBond_vasicek (hB : IsPreBrownianReal B μ)
   simpa only [zeroCouponBond, Contract.value_pay, Payoff.eval, mul_one] using
     vasicekBondPrice_affine hB r₀ θ σ hκ T
 
-end MathFin
+end MathFinLib

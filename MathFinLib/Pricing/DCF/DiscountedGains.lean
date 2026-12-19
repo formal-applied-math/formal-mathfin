@@ -5,8 +5,8 @@ Authors: Andreas Löffler, Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.DCF.RiskNeutralValuation
-public import MathFin.Pricing.FTAP.DalangMortonWillinger
+public import MathFinLib.Pricing.DCF.RiskNeutralValuation
+public import MathFinLib.Pricing.FTAP.DalangMortonWillinger
 public import Mathlib.Tactic.Ring
 
 /-!
@@ -46,7 +46,7 @@ discounted cash flow, equivalent martingale measure, risk-neutral valuation, MSC
 
 open MeasureTheory Filter
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω]
 
@@ -198,4 +198,4 @@ theorem noArbitrage_discountedGains_iff_exists_riskNeutral {P : Measure Ω} [IsP
   exact ⟨fun ⟨Q, hQ⟩ ↦ ⟨Q, hQ.toIsEquivProbMeasure, (bridge Q hQ.toIsEquivProbMeasure).mp hQ⟩,
     fun ⟨Q, hequiv, h⟩ ↦ ⟨Q, (bridge Q hequiv).mpr h⟩⟩
 
-end MathFin.DCF
+end MathFinLib.DCF

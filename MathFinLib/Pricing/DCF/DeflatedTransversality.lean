@@ -5,7 +5,7 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.ContinuationValue
+public import MathFinLib.Pricing.DCF.ContinuationValue
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Algebra.BigOperators.Intervals
@@ -40,7 +40,7 @@ discounted cash flow, conditional expectation, firm valuation, MSC 91G50, JEL G3
 open MeasureTheory Filter
 open scoped Topology
 
-namespace MathFin
+namespace MathFinLib
 
 variable {Ω : Type*} [m : MeasurableSpace Ω]
 
@@ -116,4 +116,4 @@ theorem riskNeutral_value_unique
   have heq := tendsto_nhds_unique hvl hwl
   exact (mul_right_cancel₀ hb) ((div_eq_div_iff hb hb).mp heq)
 
-end MathFin
+end MathFinLib

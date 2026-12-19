@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.GradientTrace
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ConvexSliceGradient
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.GradientTrace
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ConvexSliceGradient
 
 /-! # Spatial differentiability across the canonical exercise boundary
 
@@ -40,7 +40,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology
@@ -135,4 +135,4 @@ theorem canonicalPrice_gradient_continuousAt {k h x t : ℝ} (hk : 0 < k)
   filter_upwards [continuousAt_snd.preimage_mem_nhds (Ioi_mem_nhds ht)] with z hz
   exact canonicalPrice_spatial_deriv_eq_stock hk hh hhk hz
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

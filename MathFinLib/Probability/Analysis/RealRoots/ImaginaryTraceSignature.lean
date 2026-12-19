@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.RealRoots.TraceForm
-public import MathFin.Probability.Analysis.RealRoots.RankOneSignature
+public import MathFinLib.Probability.Analysis.RealRoots.TraceForm
+public import MathFinLib.Probability.Analysis.RealRoots.RankOneSignature
 
 /-! # A square root of −1 forces zero signature
 
@@ -36,7 +36,7 @@ trace form signature, complex roots, hyperbolic quadratic form, MSC 15A63, MSC 1
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- Multiplication by a square root of -1 is an invertible real-linear map. -/
 noncomputable def imaginaryMulEquiv {A : Type*} [CommRing A] [Algebra ℝ A]
@@ -83,4 +83,4 @@ theorem weightedTraceForm_signature_zero_of_imaginary (f q : Polynomial ℝ)
       _ = _ := by rw [hu]; ring
   rw [he, map_neg, neg_neg]
 
-end MathFin
+end MathFinLib

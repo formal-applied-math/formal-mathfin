@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.ReflectionPrinciple
-public import MathFin.Probability.Gaussian.StandardNormal
-public import MathFin.Probability.Laws.Esscher
+public import MathFinLib.Probability.Brownian.ReflectionPrinciple
+public import MathFinLib.Probability.Gaussian.StandardNormal
+public import MathFinLib.Probability.Laws.Esscher
 
 /-!
 # The running maximum of a Brownian motion with drift
@@ -51,7 +51,7 @@ theorem, Cameron–Martin, MSC 60J65
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -286,4 +286,4 @@ theorem _root_.ProbabilityTheory.IsBrownianReal.withDensity_exp_exists_ge
 
 end Main
 
-end MathFin
+end MathFinLib

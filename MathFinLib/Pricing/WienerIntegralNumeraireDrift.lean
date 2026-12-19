@@ -5,12 +5,12 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.ForwardMeasure
-public import MathFin.Pricing.Numeraire
-public import MathFin.Probability.Brownian.Girsanov.GirsanovAdaptedTheta
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralIto
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFinLib.Pricing.ForwardMeasure
+public import MathFinLib.Pricing.Numeraire
+public import MathFinLib.Probability.Brownian.Girsanov.GirsanovAdaptedTheta
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 
 /-!
 # The change-of-numeraire drift rule, one Wiener direction
@@ -57,7 +57,7 @@ forward measure, covariance rate, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real WienerIntegralL2 WienerIntegralIto ItoIntegralCLM
 open scoped NNReal ENNReal InnerProductSpace
@@ -515,4 +515,4 @@ theorem hasLaw_forwardMeasure_wienerIntegralLp_stopped
   rw [hfm, ← hmean]
   exact hlaw
 
-end MathFin
+end MathFinLib

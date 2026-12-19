@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.MartingaleRepresentation
-public import MathFin.Probability.Brownian.Girsanov.GirsanovPredictableTheta
-public import MathFin.Probability.Brownian.Ito.ItoIntegralLocality
+public import MathFinLib.Probability.Brownian.MartingaleRepresentation
+public import MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocality
 
 /-!
 # Uniqueness of the martingale measure on the Brownian filtration
@@ -32,13 +32,13 @@ so `φψ = 0`, hence `φ = 0` since `ψ ≠ 0`, and `F = 1`.
 
 ## Main results
 
-* `MathFin.exists_rectIntegrand`: the Itô integral of `1_{(s,u]×A}·ψ` is `1_A (X_u − X_s)`.
-* `MathFin.ae_mul_eq_zero_of_orthogonal_increments`: an integrand `φ` whose integral is
+* `MathFinLib.exists_rectIntegrand`: the Itô integral of `1_{(s,u]×A}·ψ` is `1_A (X_u − X_s)`.
+* `MathFinLib.ae_mul_eq_zero_of_orthogonal_increments`: an integrand `φ` whose integral is
   orthogonal to every increment `1_A (X_u − X_s)` satisfies `φψ = 0`.
-* `MathFin.exists_itoIntegral_eq_condExp_sub_one`: the conditional density is `1 + ∫ φ dB`.
-* `MathFin.setIntegral_itoIntegral_mul_increment_eq_zero`: that integral is orthogonal to the
+* `MathFinLib.exists_itoIntegral_eq_condExp_sub_one`: the conditional density is `1 + ∫ φ dB`.
+* `MathFinLib.setIntegral_itoIntegral_mul_increment_eq_zero`: that integral is orthogonal to the
   increments of a martingale under which `Q = D·μ` is a martingale measure.
-* `MathFin.trim_eq_of_martingale_withDensity`: a probability measure with an `L²(μ)` density that
+* `MathFinLib.trim_eq_of_martingale_withDensity`: a probability measure with an `L²(μ)` density that
   makes `X` a martingale equals `μ` on `𝓕_T`.
 
 ## References
@@ -54,12 +54,12 @@ Itô integral, market completeness, MSC 60H05, MSC 60G44, MSC 91G20
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted restrictAfterCLM
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted restrictAfterCLM
   coeFn_restrictAfterCLM)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT predictableRect
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT predictableRect
     setIntegral_eq_zero_of_orthogonal_pred setIntegral_eq_setIntegral_inter_supp)
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open ItoIntegralCLM ItoIntegralL2 ItoIntegralProcessGeneral
@@ -358,4 +358,4 @@ theorem trim_eq_of_martingale_withDensity (hBcont : ∀ ω, Continuous fun s : �
     setIntegral_congr_ae hAm (hF1.mono fun ω h _ ↦ h)]
   simp
 
-end MathFin
+end MathFinLib

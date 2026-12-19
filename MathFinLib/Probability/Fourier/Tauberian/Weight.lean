@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.Tauberian.Data
+public import MathFinLib.Probability.Fourier.Tauberian.Data
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Tactic.Polynomial.Basic
@@ -35,7 +35,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Filter MeasureTheory Set
 open scoped Topology FourierTransform ContDiff
@@ -154,4 +154,4 @@ theorem edge_weighted (hg : Measurable g) (hb : ∀ t, edgeWeight t * ‖g t‖ 
   simp only [A, B, integral_const_mul, sub_add_cancel]
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

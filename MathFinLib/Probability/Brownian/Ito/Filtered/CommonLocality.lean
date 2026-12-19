@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessIsometry
-public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessIsometry
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-!
 # Common Locality
@@ -17,7 +17,7 @@ Locality of the common-filtration Ito integral: `F_a`-linearity
 
 ## Provenance
 
-Derived from MathFin by
+Derived from MathFinLib by
 derive-common-locality.py.
 
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
@@ -48,11 +48,11 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonLocality
 
 open MeasureTheory ProbabilityTheory Filter CommonL2 CommonPredictable CommonIntegral
-open MathFin.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -570,7 +570,7 @@ theorem itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT 
   have hnorm : ‖(condExpL2 ℝ ℝ ((ℱ).le u) X : Lp ℝ 2 μ)‖ = ‖X‖ := by
     have hsq : ‖itoProcessCLM hB T u hBmeas φ‖ ^ 2 = ‖X‖ ^ 2 := by
       rw [itoProcessCLM_norm_sq hB huT hBmeas φ, hband, hX, itoIntegralCLMT_norm hB T φ,
-        MathFin.lp_two_norm_sq φ]
+        MathFinLib.lp_two_norm_sq φ]
     rw [← itoProcessCLM_eq_condExpL2 hB T u hBmeas φ]
     have hs := congrArg Real.sqrt hsq
     rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (norm_nonneg _)] at hs
@@ -601,4 +601,4 @@ theorem itoIntegralCLMT_restrictAfterCLM (T u : ℝ≥0) (huT : u ≤ T)
 end TimeLocality
 
 end CommonLocality
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

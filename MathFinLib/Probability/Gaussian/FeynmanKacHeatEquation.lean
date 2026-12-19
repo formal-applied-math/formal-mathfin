@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -80,7 +80,7 @@ Gaussian convolution, MSC 60H30, MSC 35K10, JEL G13
 open MeasureTheory ProbabilityTheory Filter Real
 open scoped NNReal ENNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace FeynmanKacHeatEquation
 
 /-! ### Heat-kernel PDE on `gaussianPDFReal 0 t y`
@@ -1466,4 +1466,4 @@ theorem hasDerivAt_feynmanU_comp_deriv {h : ℝ → ℝ} (hhc : Continuous h)
   ring
 
 end FeynmanKacHeatEquation
-end MathFin
+end MathFinLib

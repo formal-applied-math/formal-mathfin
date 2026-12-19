@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.Model
-public import MathFin.Models.Binomial.American
-public import MathFin.Models.Binomial.Bermudan
-public import MathFin.Models.Binomial.CRRClosedForm
+public import MathFinLib.Models.Binomial.Model
+public import MathFinLib.Models.Binomial.American
+public import MathFinLib.Models.Binomial.Bermudan
+public import MathFinLib.Models.Binomial.CRRClosedForm
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.Smooth.Flat
 
@@ -89,7 +89,7 @@ American equals European, MSC 91G20, MSC 60G40, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -313,4 +313,4 @@ theorem crr_americanCall_tendsto_bs {r σ T S₀ K : ℝ} (hr : 0 ≤ r) (hσ : 
 
 end CRRLimit
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.MarkovAlmostSure
+public import MathFinLib.Probability.Discrete.MarkovAlmostSure
 
 /-!
 # The ergodic theorem for finite Markov chains, in mean square
@@ -21,9 +21,10 @@ and the squared error tends to `0` almost surely under a bound that is constant.
 
 ## Main results
 
-* `MathFin.FiniteMarkov.tendsto_integral_sq_timeAverage`: the mean-square ergodic theorem,
+* `MathFinLib.FiniteMarkov.tendsto_integral_sq_timeAverage`: the mean-square ergodic theorem,
   `E_i[((1/n) ∑_{k<n} f(X_k) - ∑ⱼ πⱼ f(j))²] → 0`.
-* `MathFin.FiniteMarkov.tendsto_integral_sq_occupation`: the fraction of time spent in the state `j`
+* `MathFinLib.FiniteMarkov.tendsto_integral_sq_occupation`: the fraction of time spent in the
+  state `j`
   converges to `π j` in mean square.
 
 ## Implementation notes
@@ -44,7 +45,7 @@ dominated convergence, MSC 60J10, MSC 37A25
 
 @[expose] public section
 
-namespace MathFin.FiniteMarkov
+namespace MathFinLib.FiniteMarkov
 
 open MeasureTheory Filter Topology
 
@@ -100,4 +101,4 @@ theorem tendsto_integral_sq_occupation (hirr : IsIrreducible (transitionMatrix K
   simpa using
     tendsto_integral_sq_timeAverage K i hirr hπ (fun x ↦ if x = j then (1 : ℝ) else 0)
 
-end MathFin.FiniteMarkov
+end MathFinLib.FiniteMarkov

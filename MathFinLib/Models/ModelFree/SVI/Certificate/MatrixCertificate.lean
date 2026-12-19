@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.RealRoots.HermiteIdentity
-public import MathFin.Models.ModelFree.SVI.Certificate.ClearedSignature
-public import MathFin.Models.ModelFree.SVI.Certificate.PolynomialCertificate
+public import MathFinLib.Probability.Analysis.RealRoots.HermiteIdentity
+public import MathFinLib.Models.ModelFree.SVI.Certificate.ClearedSignature
+public import MathFinLib.Models.ModelFree.SVI.Certificate.PolynomialCertificate
 
 /-! # The determinant certificate
 
@@ -48,7 +48,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Polynomial
 
@@ -89,4 +89,4 @@ theorem svi_matrixCertificate_iff (p : Params) (hs : 0 < p.sigma)
   exact svi_criticalCertificate_iff p hs hb hr hg
 
 end SVI
-end MathFin
+end MathFinLib

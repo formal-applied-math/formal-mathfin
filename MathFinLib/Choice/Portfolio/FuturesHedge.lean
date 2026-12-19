@@ -5,12 +5,12 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Choice.Portfolio.Markowitz
-public import MathFin.Choice.Portfolio.MarkowitzNAsset
-public import MathFin.Choice.Portfolio.CAPM
-public import MathFin.Choice.Portfolio.RegressionBeta
-public import MathFin.Probability.Analysis.VarianceRegression
+public import MathFinLib.Init
+public import MathFinLib.Choice.Portfolio.Markowitz
+public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
+public import MathFinLib.Choice.Portfolio.CAPM
+public import MathFinLib.Choice.Portfolio.RegressionBeta
+public import MathFinLib.Probability.Analysis.VarianceRegression
 
 /-!
 # The minimum-variance futures hedge ratio
@@ -59,7 +59,7 @@ MSC 91G10, MSC 91G20, JEL G11, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Finset Matrix
 
@@ -146,4 +146,4 @@ theorem variance_hedged_min_eq (hY : MemLp Y 2 P) (hX : MemLp X 2 P) (hvar : Var
       = Var[Y; P] - cov[Y, X; P] ^ 2 / Var[X; P] :=
   variance_sub_mul_at_regression hY hX hvar
 
-end MathFin
+end MathFinLib

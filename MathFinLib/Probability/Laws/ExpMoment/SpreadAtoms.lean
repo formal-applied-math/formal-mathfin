@@ -5,7 +5,7 @@ Authors: Pavel Gusev
 -/
 module
 
-public import MathFin.Probability.Laws.ExpMoment.Indices
+public import MathFinLib.Probability.Laws.ExpMoment.Indices
 
 /-!
 # Atoms spread over intervals: what the width does to the two indices
@@ -95,7 +95,7 @@ atomic law, call price decay rate, MSC 60E05, MSC 60E10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal
@@ -563,4 +563,4 @@ theorem tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex
 
 end Spread
 
-end MathFin
+end MathFinLib

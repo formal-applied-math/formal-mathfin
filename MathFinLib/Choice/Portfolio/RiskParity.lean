@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.Markowitz
-public import MathFin.Choice.Portfolio.RiskParityFOC
+public import MathFinLib.Choice.Portfolio.Markowitz
+public import MathFinLib.Choice.Portfolio.RiskParityFOC
 
 /-!
 # Risk parity portfolio (two-asset closed form)
@@ -49,7 +49,7 @@ variance contribution, MSC 91G10, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- Risk-parity weight on asset 1 in the two-asset case. The other asset gets
 the complementary weight `σ₁ / (σ₁ + σ₂)`. -/
@@ -106,4 +106,4 @@ theorem isRiskParity_two_iff {σ₁ σ₂ w₁ w₂ : ℝ} (hσ₁ : 0 < σ₁) 
     fin_cases i <;> fin_cases j
     exacts [rfl, h01, h01.symm, rfl]
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye, Huishu Xue
 -/
 module
 
-public import MathFin.Models.Credit.ContinuousPremium
+public import MathFinLib.Models.Credit.ContinuousPremium
 
 /-!
 # The CDS on a payment grid converges to the continuous legs
@@ -65,7 +65,7 @@ MSC 91G40, JEL G12
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 /-! ### Riemann–Stieltjes sums -/
 
@@ -410,4 +410,4 @@ theorem tendsto_value_cdsProtectionLeg_coxDefaultTime (hh : Continuous h) (hpos 
 
 end Contract
 
-end MathFin.Contracts
+end MathFinLib.Contracts

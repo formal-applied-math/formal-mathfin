@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.QuadraticUpper
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.ContactDifferentiability
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.QuadraticUpper
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.ContactDifferentiability
 
 /-!
 # Maturity increments at the put boundary
@@ -30,7 +30,7 @@ American put, optimal stopping, free boundary, parabolic regularity, MSC 35R35, 
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology
@@ -122,4 +122,4 @@ theorem canonicalPrice_contact_difference_quotient_bound {k h t : ℝ} (hk : 0 <
   convert! hhi using 1
   ring
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

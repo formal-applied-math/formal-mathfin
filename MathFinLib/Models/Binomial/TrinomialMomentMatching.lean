@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.GBMLogMoments
-public import MathFin.Pricing.OneDateMarket
+public import MathFinLib.Models.BlackScholes.GBMLogMoments
+public import MathFinLib.Pricing.OneDateMarket
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Group.Abs
 public import Mathlib.Analysis.Real.Sqrt
@@ -97,7 +97,7 @@ Black–Scholes log-return, MSC 91G60, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -246,7 +246,7 @@ theorem not_exists_nonneg_lattice_scheme {c dx e v2 : ℝ} (hv : v2 < e * (dx - 
 The weights' purpose is to discretize a diffusion's one-step first two moments. The
 Black–Scholes log-return over a step of length `dt` has mean `(r - σ²/2) dt` and variance
 `σ² dt` under the risk-neutral measure (`bsLogReturn_mean`, `bsLogReturn_variance` in
-`MathFin/Models/BlackScholes/GBMLogMoments.lean`). At the classical spacing `dx = √3 σ √dt` the
+`MathFinLib/Models/BlackScholes/GBMLogMoments.lean`). At the classical spacing `dx = √3 σ √dt` the
 variance sits at the top of the validity window `dx² ≤ 4 v2 ≤ 3 dx²`, so
 `trinomialProb_mem_Icc_classical` keeps the weights in `[0, 1]` for every nearest-node
 offset; the two theorems below record that the weights then match the log-return's two
@@ -382,4 +382,4 @@ theorem trinomial_exp_moment_of_isPricingMeasure {v2 e dx : ℝ} (hdx : dx ≠ 0
   rw [← integral_trinomialNodes hdx c fun k ↦ (h k).le]
   exact (Market.integral_eq_of_isPricingMeasure_oneDate hτ hQ).2
 
-end MathFin
+end MathFinLib

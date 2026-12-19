@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Basic.Real.Basic
@@ -77,7 +77,7 @@ MSC 91G30
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- Coupon-bond pricing equation expressed in terms of previously-known ZCB
 prices `B : ι → ℝ` and the new ZCB `B_last`. -/
@@ -176,4 +176,4 @@ theorem parBootstrap_succ_of_coupon_eq (c : ℕ → ℝ) {n : ℕ} (hn : 1 + c n
   field_simp
   ring
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.MertonGreeks
-public import MathFin.Models.ModelFree.BreedenLitzenberger
+public import MathFinLib.Models.Jumps.MertonGreeks
+public import MathFinLib.Models.ModelFree.BreedenLitzenberger
 
 /-!
 # Digital and density formulas from the strike derivatives of Merton's call series
@@ -64,7 +64,7 @@ jump-diffusion, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real Set Filter ProbabilityTheory
 open scoped NNReal Nat
@@ -193,4 +193,4 @@ theorem hasDerivAt_deriv_mertonCallFormula_strike {S : ℝ} (hS : 0 < S) (hσ : 
     ((hasDerivAt_mertonDigitalFormula_strike (r := r) (δ := δ) (Λ := Λ) hS hσ hT hk
       hK).fun_neg.congr_deriv (neg_neg _))
 
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Analysis.StdSimplexMix
-public import MathFin.Probability.Laws.FiniteWeights
+public import MathFinLib.Init
+public import MathFinLib.Probability.Analysis.StdSimplexMix
+public import MathFinLib.Probability.Laws.FiniteWeights
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.FieldSimp
@@ -110,7 +110,7 @@ utility uniqueness, preference axioms, MSC 91B16, MSC 91B06, JEL D81
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Convexity
 
@@ -273,4 +273,4 @@ theorem prefersEU_affine_invariant (u : ι → ℝ) {a b : ℝ} (ha : 0 < a)
     expectedUtility_affine Finset.univ u a b (p := q.weights) q.total_of_fintype,
     add_le_add_iff_right, mul_le_mul_iff_of_pos_left ha]
 
-end MathFin
+end MathFinLib

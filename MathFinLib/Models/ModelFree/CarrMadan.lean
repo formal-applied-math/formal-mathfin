@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Contracts.StaticHedge
+public import MathFinLib.Init
+public import MathFinLib.Contracts.StaticHedge
 public import Mathlib.Algebra.Ring.IsFormallyReal
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
@@ -67,7 +67,7 @@ Taylor remainder, strip of options, JEL G13, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **Second-order Taylor remainder as an integral against `f''`.** For `f` twice
 differentiable on `[[κ, S]]` with continuous `f''`,
@@ -203,9 +203,9 @@ theorem carrMadan_log_spanning {L U κ S : ℝ} (hL : 0 < L)
     (fun t ht ↦ by simpa using hasDerivAt_inv (hpos t ht))
     (((continuousOn_id.pow 2).inv₀ (fun K hK ↦ pow_ne_zero 2 (hpos K hK))).neg)
 
-end MathFin
+end MathFinLib
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 open Set Filter Topology
 
@@ -364,4 +364,4 @@ theorem derivWithin_Ioi_zero (H : StaticHedge) (h : ∀ q ∈ H.calls, 0 < q.1) 
 
 end StaticHedge
 
-end MathFin.Contracts
+end MathFinLib.Contracts

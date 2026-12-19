@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonPgf
-public import MathFin.Probability.Laws.GeneralizedPareto
+public import MathFinLib.Probability.Jumps.PoissonPgf
+public import MathFinLib.Probability.Laws.GeneralizedPareto
 public import Mathlib.Order.CompletePartialOrder
 
 /-!
@@ -63,7 +63,7 @@ MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal Nat
@@ -200,4 +200,4 @@ theorem measureReal_poisson_max_gpd_zero {β : ℝ} (hβ : 0 < β) (hr : 0 < r)
   rw [measureReal_forall_lt_le_of_poisson hN hNm hYm hY hind hNY, cdf_gpdMeasure hβ, gpdCDF,
     sub_sub_cancel, exp_neg_mul_gpdTail_zero hβ (NNReal.coe_pos.2 hr) hx]
 
-end MathFin
+end MathFinLib

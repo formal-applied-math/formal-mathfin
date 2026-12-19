@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Algebra.BigOperators.NatAntidiagonal
@@ -40,7 +40,7 @@ formal power series, coefficients, powers, subring, MSC 12H05, MSC 13A99
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open PowerSeries
 
@@ -127,4 +127,4 @@ theorem coeff_sq_sub_mem (S : Subring ℂ) (h0 : coeff 0 a = 0) (h1 : coeff 1 a 
   have ht := Finset.mem_antidiagonal.mp hij
   exact S.mul_mem (hs _ (by omega)) (hs _ (by omega))
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

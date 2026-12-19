@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.SharpLower
-public import MathFin.Models.BlackScholes.American.Stopping.HeatPricing.PricingDirichlet
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.SharpLower
+public import MathFinLib.Models.BlackScholes.American.Stopping.HeatPricing.PricingDirichlet
 
 /-! # An explicit supersolution at the sharp heat scale
 
@@ -42,7 +42,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 open Stopping Boundary Hyper
 noncomputable section
 
@@ -182,4 +182,4 @@ theorem envelope_pricing {k h a d C : ℝ} (hv : 0 < v) (ht : 0 ≤ t)
   linarith only [hn]
 
 end
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

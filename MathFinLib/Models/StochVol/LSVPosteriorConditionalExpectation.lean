@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.StochVol.LSVLeverage
-public import MathFin.Models.Jumps.JumpDiffusionDigital
+public import MathFinLib.Models.StochVol.LSVLeverage
+public import MathFinLib.Models.Jumps.JumpDiffusionDigital
 
 /-!
 # The coin-toss posterior is a conditional expectation
@@ -74,7 +74,7 @@ Bayes posterior, calibration, MSC 91G20, MSC 60G42, JEL G13
 
 @[expose] public section
 
-namespace MathFin.LSV
+namespace MathFinLib.LSV
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
@@ -319,4 +319,4 @@ theorem cointossPostHi_comp_ae_eq_condExp {F σ_lo σ_hi : ℝ} (hF : 0 < F) (hl
   (Filter.EventuallyEq.of_eq (funext fun p ↦ by simp [cointossM, cointossPostHi])).trans
     (cointossM_comp_ae_eq_condExp (v_lo := 0) (v_hi := 1) hF hlo hhi)
 
-end MathFin.LSV
+end MathFinLib.LSV

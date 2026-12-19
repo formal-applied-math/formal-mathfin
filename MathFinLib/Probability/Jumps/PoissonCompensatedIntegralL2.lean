@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonCompensatedIsometryAdapted
+public import MathFinLib.Probability.Jumps.PoissonCompensatedIsometryAdapted
 
 /-!
 # The Itô–Lévy isometry for simple integrands
@@ -29,7 +29,7 @@ computation, not a definitional identity.
 Design mirrors our continuous Itô `ito_isometry_discrete`; the PRM kernel is from
 `Probability/Jumps/PoissonCompensatedIsometryAdapted` (PRM field shape consulted from
 `cgarryZA/LevyStochCalc`, cited). Christian Garry proves the compensated-Poisson
-isometry in LevyStochCalc v0.1.1. The MathFin calculation below works on a simple time–mark
+isometry in LevyStochCalc v0.1.1. The MathFinLib calculation below works on a simple time–mark
 grid with the library's Poisson random measure.
 
 ## Main results
@@ -51,7 +51,7 @@ simple predictable integrand, Lévy stochastic calculus, MSC 60G51, MSC 60H05, M
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -155,4 +155,4 @@ theorem compensated_simple_isometry (N : PoissonRandomMeasure P ν)
           (∫ ω, (φ j l ω) ^ 2 ∂P) * ((t (j + 1) - t j) * (ν (A l)).toReal) := by
         simp only [hI, Finset.sum_product]
 
-end MathFin
+end MathFinLib

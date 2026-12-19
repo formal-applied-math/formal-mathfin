@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Girsanov.SimpleDoleansExponential
-public import MathFin.Probability.Martingales.EquivMeasure
-public import MathFin.Probability.Martingales.ChangeOfMeasure
-public import MathFin.Probability.Brownian.ExpMartingaleQBrownian
+public import MathFinLib.Probability.Brownian.Girsanov.SimpleDoleansExponential
+public import MathFinLib.Probability.Martingales.EquivMeasure
+public import MathFinLib.Probability.Martingales.ChangeOfMeasure
+public import MathFinLib.Probability.Brownian.ExpMartingaleQBrownian
 
 /-!
 # Simple (piecewise-constant adapted) Girsanov — the increments of `B^θ` under `Q`
@@ -40,11 +40,11 @@ characteristic-function chain re-derived. The two ingredients specific to simple
 
 ## Main results
 
-* `MathFin.simpleGirsanovMeasure_isProbabilityMeasure` — `Q = P.withDensity Z_T` is a probability
+* `MathFinLib.simpleGirsanovMeasure_isProbabilityMeasure` — `Q = P.withDensity Z_T` is a probability
   measure;
-* `MathFin.isExpQMartingale_BthetaSimple` — `B^θ` packaged as exponential-martingale data over
+* `MathFinLib.isExpQMartingale_BthetaSimple` — `B^θ` packaged as exponential-martingale data over
   `[0,T]`;
-* `MathFin.Btheta_simple_isBrownianOn` — under `Q`, `B^θ` starts at `0`, has `N(0,t−s)`
+* `MathFinLib.Btheta_simple_isBrownianOn` — under `Q`, `B^θ` starts at `0`, has `N(0,t−s)`
   increments, and has independent increments on `[0,T]`.
 
 ## Tags
@@ -55,7 +55,7 @@ risk-neutral measure, Brownian motion with drift, simple integrand, MSC 60H30, M
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -440,4 +440,4 @@ theorem Btheta_simple_isBrownianOn (s : ℕ → ℝ≥0) (hs : Monotone s) (hs0 
   exact isBrownianOn_of_expMartingale
     (isExpQMartingale_BthetaSimple (X := X) (𝓕 := 𝓕) s hs hs0 c hc hc_bdd N hNT)
 
-end MathFin
+end MathFinLib

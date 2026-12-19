@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorLocal
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorLocal
 
 /-! # Itô's formula for `f(t, X_t, Y_t)` with unbounded coefficients, as an identity of processes
 
@@ -70,7 +70,7 @@ coefficients, clipping, localisation, identity of processes, MSC 60H05, MSC 60H1
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **A function with jointly continuous partials is jointly continuous**, in three variables:
 `g(t, x, y) = g(0, 0, 0) + ∫₀ᵗ g_t(s, 0, 0) ds + ∫₀ˣ g_x(t, u, 0) du + ∫₀ʸ g_y(t, x, v) dv`, and
@@ -398,4 +398,4 @@ end Unbounded
 
 end ItoFormulaAdapted
 
-end MathFin
+end MathFinLib

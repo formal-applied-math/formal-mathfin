@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.MeasureTheory.Group.IntegralConvolution
 public import Mathlib.Probability.Moments.Variance
 
@@ -38,7 +38,7 @@ MSC 60G50
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -77,4 +77,4 @@ lemma variance_id_conv (hμ : MemLp id 2 μ) (hν : MemLp id 2 ν) :
   rw [Measure.conv, variance_map aemeasurable_id (by fun_prop)]
   exact variance_add_prod (X := id) (Y := id) hμ hν
 
-end MathFin
+end MathFinLib

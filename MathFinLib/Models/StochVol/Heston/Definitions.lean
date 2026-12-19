@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Tactic.FieldSimp
@@ -38,7 +38,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 
 /-- Quadratic vector field for the variance coefficient at characteristic frequency. -/
 def rhsD (b s h z : Complex) : Complex := s / 2 * z ^ 2 - b * z - h / 2
@@ -71,4 +71,4 @@ def modelS (p : Parameters) : Complex := (p.xi : Complex) ^ 2
 /-- Constant variance drift, equal to the mean reversion speed times the long-run level. -/
 def modelA (p : Parameters) : Complex := (p.kappa : Complex) * (p.theta : Complex)
 
-end MathFin.Heston
+end MathFinLib.Heston

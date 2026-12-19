@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.HasLaw
 public import Mathlib.MeasureTheory.Constructions.KolmogorovExtension
 public import Mathlib.MeasureTheory.Group.Convolution
@@ -60,7 +60,7 @@ function, MSC 60G51, MSC 60G07
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped NNReal
@@ -542,4 +542,4 @@ theorem exists_hasIndepIncrements {μ : ℝ≥0 → Measure ℝ} (h : IsConvolut
     exact ⟨(by fun_prop : Measurable fun ω : ℝ≥0 → ℝ ↦ ω t - ω s).aemeasurable,
       map_increment h hP hm (0 : Fin 1)⟩
 
-end MathFin
+end MathFinLib

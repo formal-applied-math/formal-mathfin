@@ -5,13 +5,13 @@ Authors: Adam Benenson
 -/
 module
 
-public import MathFin.Models.Binomial.CRRCalibration
-public import MathFin.Models.Binomial.CRRCharFun
-public import MathFin.Models.Binomial.CRRClosedForm
-public import MathFin.Models.Binomial.CRRDiscreteIto
-public import MathFin.Pricing.Fourier.StrikePutFourier
-public import MathFin.Probability.Fourier.GaussianFrequencyIntegrals
-public import MathFin.Probability.Fourier.SignedRowSpectrum
+public import MathFinLib.Models.Binomial.CRRCalibration
+public import MathFinLib.Models.Binomial.CRRCharFun
+public import MathFinLib.Models.Binomial.CRRClosedForm
+public import MathFinLib.Models.Binomial.CRRDiscreteIto
+public import MathFinLib.Pricing.Fourier.StrikePutFourier
+public import MathFinLib.Probability.Fourier.GaussianFrequencyIntegrals
+public import MathFinLib.Probability.Fourier.SignedRowSpectrum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -51,7 +51,7 @@ Cox–Ross–Rubinstein, European call, Black–Scholes, convergence rate, MSC 9
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -285,4 +285,4 @@ theorem abs_binomialPrice_call_sub_bs_le_inverse_steps
         (mul_le_mul_of_nonneg_left hSpecRate (inv_nonneg.mpr Real.pi_pos.le)) (by positivity)
     _ = _ := by ring
 
-end MathFin
+end MathFinLib

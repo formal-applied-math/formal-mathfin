@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.ZCB
+public import MathFinLib.Models.Rates.ZCB
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 
 /-!
@@ -58,7 +58,7 @@ exponential limit, MSC 91G30, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology
 
@@ -97,4 +97,4 @@ theorem tendsto_one_add_div_pow_inv_zcbPrice (r T : ℝ) :
   rw [zcbPrice_eq_formula, constantRateFactor, sub_zero, ← Real.exp_neg, neg_neg]
   exact Real.tendsto_one_add_div_pow_exp (r * T)
 
-end MathFin
+end MathFinLib

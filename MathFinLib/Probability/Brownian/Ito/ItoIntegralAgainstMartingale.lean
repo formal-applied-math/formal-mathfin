@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralLocality
-public import MathFin.Probability.Brownian.Girsanov.PredictableDensityGeneral
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocality
+public import MathFinLib.Probability.Brownian.Girsanov.PredictableDensityGeneral
 public import Mathlib.CategoryTheory.Countable
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # The Itô integral against an Itô integral, and the chain rule
 
@@ -116,17 +116,17 @@ quadratic variation, Itô isometry, Riemann–Stieltjes sums, MSC 60H05, MSC 60G
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonLocality (measurable_afterFactor smulAdapted coeFn_smulAdapted
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonLocality (measurable_afterFactor smulAdapted coeFn_smulAdapted
   restrictAfterCLM coeFn_restrictAfterCLM ae_fst_ne_zero stepSP coe_stepSP)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyOfMeasure
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyOfMeasure
   coeFn_simpleAssemblyOfMeasure)
-namespace MathFin
+namespace MathFinLib
 namespace ItoIntegralAgainstMartingale
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralL2 ItoIntegralCLM LpMulIsometry
   PredictableDensityGeneral ItoIntegralProcessGeneral
-open MathFin.FilteredIto.CommonL2 (uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero)
+open MathFinLib.FilteredIto.CommonL2 (uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero)
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -602,4 +602,4 @@ theorem norm_sq_increment_eq_bracket (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
         simp only [sqWeight, withDensity_apply _ hset]
 
 end ItoIntegralAgainstMartingale
-end MathFin
+end MathFinLib

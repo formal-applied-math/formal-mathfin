@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Analysis.LpMulIsometry
+public import MathFinLib.Probability.Analysis.LpMulIsometry
 public import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 
 /-!
@@ -34,7 +34,7 @@ indicator, L², continuous linear map, Itô isometry, MSC 46E30
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {s : Set α}
@@ -74,7 +74,7 @@ noncomputable def indicatorLpTwoCLM (hs : MeasurableSet s) : Lp ℝ 2 μ →L[�
 /-- The squared norm of a restricted function is the integral of its square over the set. -/
 theorem indicatorLpTwoCLM_norm_sq (hs : MeasurableSet s) (φ : Lp ℝ 2 μ) :
     ‖indicatorLpTwoCLM hs φ‖ ^ 2 = ∫ z in s, (φ z) ^ 2 ∂μ := by
-  rw [MathFin.lp_two_norm_sq, ← integral_indicator hs]
+  rw [MathFinLib.lp_two_norm_sq, ← integral_indicator hs]
   refine integral_congr_ae ?_
   filter_upwards [((Lp.memLp φ).indicator hs.nullMeasurableSet).coeFn_toLp] with z hz
   rw [show (indicatorLpTwoCLM hs φ : α → ℝ) z
@@ -83,4 +83,4 @@ theorem indicatorLpTwoCLM_norm_sq (hs : MeasurableSet s) (φ : Lp ℝ 2 μ) :
   · rw [Set.indicator_of_mem hzm, Set.indicator_of_mem hzm]
   · rw [Set.indicator_of_notMem hzm, Set.indicator_of_notMem hzm]; norm_num
 
-end MathFin
+end MathFinLib

@@ -5,11 +5,11 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Distributions.Gaussian.Real
-public import MathFin.Probability.Gaussian.FeynmanKacHeatEquation
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Probability.Brownian.SDE.OUSpectral
+public import MathFinLib.Probability.Gaussian.FeynmanKacHeatEquation
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Brownian.SDE.OUSpectral
 
 /-!
 # The OU semigroup: the heat flow in moving coordinates
@@ -84,7 +84,7 @@ JEL E43
 -/
 @[expose] public section
 
-namespace MathFin.OUSemigroup
+namespace MathFinLib.OUSemigroup
 
 open MeasureTheory ProbabilityTheory Polynomial Real FeynmanKacHeatEquation OUSpectral Filter
 open scoped NNReal ENNReal Topology
@@ -478,4 +478,4 @@ theorem ouSemigroup_comp {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : 
   rw [show ouSemigroup f σ κ (t + s) x = ouSemigroup f σ κ (s + t) x by rw [add_comm],
     ← ouSemigroup_comp_aux hfc hf hσ hκ hs ht]
 
-end MathFin.OUSemigroup
+end MathFinLib.OUSemigroup

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Basic.Complex.Basic
 
@@ -31,10 +31,10 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.AlgebraicSeries
+namespace MathFinLib.AlgebraicSeries
 
 /-- The formal Euler derivative `(w d/dw)^i a`, with `n`-th coefficient `nⁱ aₙ`. -/
 noncomputable def eulerJet {m : ℕ} (a : PowerSeries ℂ) (i : Fin m) : PowerSeries ℂ :=
   PowerSeries.mk fun n => (n : ℂ) ^ (i : ℕ) * PowerSeries.coeff n a
 
-end MathFin.AlgebraicSeries
+end MathFinLib.AlgebraicSeries

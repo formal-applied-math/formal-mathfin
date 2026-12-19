@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 public import Mathlib.Probability.Distributions.Exponential
 
@@ -74,7 +74,7 @@ domain of attraction, block maxima, MSC 62G30, MSC 60E05, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real Filter Topology MeasureTheory ProbabilityTheory
 
@@ -253,4 +253,4 @@ theorem tendsto_cdf_expMeasure_pow_gumbel {r : ℝ} (hr : 0 < r) (x : ℝ) :
 theorem cdf_expMeasure_inMDA {r : ℝ} (hr : 0 < r) : InMDA (cdf (expMeasure r)) (gevCDF 0) :=
   ⟨fun _ ↦ r⁻¹, fun n ↦ log n / r, fun _ ↦ inv_pos.2 hr, tendsto_cdf_expMeasure_pow_gumbel hr⟩
 
-end MathFin
+end MathFinLib

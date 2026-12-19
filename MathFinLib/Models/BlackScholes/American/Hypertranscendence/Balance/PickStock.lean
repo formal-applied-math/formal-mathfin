@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Rate
-public import MathFin.Probability.Analysis.ExponentialRemainder
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Rate
+public import MathFinLib.Probability.Analysis.ExponentialRemainder
 
 /-!
 # The regular term in the stock-gap transform
@@ -30,7 +30,7 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open MeasureTheory Set Stopping
 
@@ -106,4 +106,4 @@ theorem pick_stock_correction (hk : 0 < k) (hh : 0 ≤ h) :
     unfold rateTransform
     rw [he, integral_add (Integrable.const_mul hlog _) hi, integral_const_mul]
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

@@ -5,10 +5,10 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.DriftContinuous
-public import MathFin.Probability.Brownian.SDE.SDEPathwise
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.DriftContinuous
+public import MathFinLib.Probability.Brownian.SDE.SDEPathwise
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-!
 # Lipschitz SDE
@@ -38,16 +38,16 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 noncomputable section
-namespace MathFin.FilteredIto
-open MathFin.ItoIntegralL2 (timeMeasure)
+namespace MathFinLib.FilteredIto
+open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open MathFin.SDEExistence MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
-open MathFin.ItoIntegralProcessGeneral
-open MathFin.ItoIntegralProcessContinuousModification
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
+open MathFinLib.SDEExistence MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
+open MathFinLib.ItoIntegralProcessGeneral
+open MathFinLib.ItoIntegralProcessContinuousModification
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
     itoContinuousMod_isStronglyPredictable)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -128,4 +128,4 @@ theorem exists_continuous_lipschitz_sde_on_small_horizon
     change x₀ + driftContinuousMod T hBmeas G t ω + itoContinuousMod T hBmeas H t ω = _
     rw [hdrift t ht, hi]
 
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

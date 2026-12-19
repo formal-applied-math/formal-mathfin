@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Definitions
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Definitions
 public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.Tactic.Ring
 
@@ -41,7 +41,7 @@ MSC 12H05, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 variable {γ v z : ℂ} {u : ℕ → ℂ} {p : ℕ}
 
@@ -121,4 +121,4 @@ theorem oddWeight_top (P : PrimePlace v γ u p) (hp : p.Prime)
   rw [he, polynomialWeight_map, hf]
   exact polynomialWeight_zero _ _
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

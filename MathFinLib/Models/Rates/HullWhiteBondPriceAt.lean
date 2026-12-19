@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.HullWhiteCalibration
-public import MathFin.Models.Rates.VasicekBondPriceAt
+public import MathFinLib.Models.Rates.HullWhiteCalibration
+public import MathFinLib.Models.Rates.VasicekBondPriceAt
 
 /-!
 # The Hull–White bond price at a time `t > 0`
@@ -47,7 +47,7 @@ zero-coupon bond, MSC 91G30, JEL E43
 
 @[expose] public section
 
-namespace MathFin.HullWhite
+namespace MathFinLib.HullWhite
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -159,4 +159,4 @@ lemma shortRate_const (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {κ : ℝ
   rw [shortRate, vasicekDiffusionTerm, deterministic_const _ _ _ _ hκ.ne',
     mul_div_cancel_left₀ _ hκ.ne', vasicekSDEMean_eq_deterministic]
 
-end MathFin.HullWhite
+end MathFinLib.HullWhite

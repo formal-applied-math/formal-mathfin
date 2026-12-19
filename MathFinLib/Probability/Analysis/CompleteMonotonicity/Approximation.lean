@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.CompleteMonotonicity.Mixtures
-public import MathFin.Probability.Analysis.CompleteMonotonicity.TaylorBound
+public import MathFinLib.Probability.Analysis.CompleteMonotonicity.Mixtures
+public import MathFinLib.Probability.Analysis.CompleteMonotonicity.TaylorBound
 
 /-!
 # Approximation by finite positive mixtures
@@ -29,9 +29,9 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.CompleteMonotonicity
+namespace MathFinLib.CompleteMonotonicity
 
-open MathFin.BlackScholes.AmericanPut.Hyper
+open MathFinLib.BlackScholes.AmericanPut.Hyper
 open Set Filter
 open scoped Topology
 noncomputable section
@@ -105,4 +105,4 @@ theorem cm_approximation (hf : CompletelyMonotoneFrom f T) :
 
 end
 
-end MathFin.CompleteMonotonicity
+end MathFinLib.CompleteMonotonicity

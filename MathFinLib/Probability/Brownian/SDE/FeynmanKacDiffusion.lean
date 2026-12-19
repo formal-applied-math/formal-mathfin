@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedTD
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedTD
 
 /-! # Feynman–Kac for a diffusion with variable coefficients
 
@@ -70,13 +70,13 @@ Itô process, verification theorem, MSC 60H30, MSC 35K10, JEL C02
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.ItoFormulaAdapted MathFin.ItoIntegralProcessGeneral
-  MathFin.ItoIntegralAgainstMartingale MathFin.StochasticIntegralCharacterisation
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.ItoFormulaAdapted MathFinLib.ItoIntegralProcessGeneral
+  MathFinLib.ItoIntegralAgainstMartingale MathFinLib.StochasticIntegralCharacterisation
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathFin.FeynmanKacDiffusion
+namespace MathFinLib.FeynmanKacDiffusion
 
 /-- The discount factor `e^{−rt}` is at most `1` for `r, t ≥ 0`, so it keeps a bound. -/
 theorem abs_exp_mul_le {r t y C : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) (hy : |y| ≤ C) :
@@ -177,4 +177,4 @@ theorem expectation_discounted_eq_of_pde (hB : IsPreBrownianReal B μ) (T : ℝ�
   rw [integral_sub hfT (integrable_const _), integral_const] at h0
   simpa [hf, sub_eq_zero] using h0
 
-end MathFin.FeynmanKacDiffusion
+end MathFinLib.FeynmanKacDiffusion

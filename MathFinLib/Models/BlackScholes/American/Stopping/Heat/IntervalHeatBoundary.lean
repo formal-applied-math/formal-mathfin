@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.CoupledHeatBoundary
+public import MathFinLib.Models.BlackScholes.American.Stopping.Heat.CoupledHeatBoundary
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.HeatBoundaryEquation
+public import MathFinLib.Models.BlackScholes.American.Stopping.Heat.HeatBoundaryEquation
 
 /-!
 # Two-sided heat boundary correction on a finite interval
@@ -42,7 +42,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped Topology ContDiff BoundedContinuousFunction
@@ -207,4 +207,4 @@ theorem exists_interval_heat_boundary_solution_continuous {g₀ g₁ : ℝ → �
   · intro t ht
     simpa only [Pi.mul_apply,hone t ht,one_mul] using hright t ht
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

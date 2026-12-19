@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.PickRay
-public import MathFin.Probability.Analysis.CompleteMonotonicity.Shift
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.PickSign
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.PickStock
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.PickRay
+public import MathFinLib.Probability.Analysis.CompleteMonotonicity.Shift
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.PickSign
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.PickStock
 
 /-!
 # The Pick sign obstruction for the put gap
@@ -31,9 +31,9 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
-open MathFin.CompleteMonotonicity
+open MathFinLib.CompleteMonotonicity
 open Set Filter MeasureTheory Stopping
 open scoped Topology
 noncomputable section
@@ -91,4 +91,4 @@ theorem no_lower_pick (hk : 0 < k) (hh : 0 ≤ h) (hphase : PickViolation k h)
 
 end
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

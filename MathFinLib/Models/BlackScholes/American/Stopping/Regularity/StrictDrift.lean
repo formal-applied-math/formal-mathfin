@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Optimality.TestFunctions
+public import MathFinLib.Models.BlackScholes.American.Stopping.Optimality.TestFunctions
 
 /-!
 # Strict signs of stopped generator integrals
@@ -29,7 +29,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -48,13 +48,13 @@ theorem planeDrift_pos {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G)
     {t : ℝ≥0} (ht : 0 < t) (ω : ℝ≥0 → ℝ)
     (hp : ∀ s ≤ t, 0 < planeGenerator G (s, brownian s ω)) :
     0 < planeDrift G t ω := by
-  let ν := MathFin.ItoIntegralL2.timeMeasure.restrict (Ioc 0 t)
+  let ν := MathFinLib.ItoIntegralL2.timeMeasure.restrict (Ioc 0 t)
   have : NeZero ν := ⟨by
     intro hz
     have he := congrArg (fun μ : Measure ℝ≥0 => μ univ) hz
     have ht' : (0 : ℝ) < t := by exact_mod_cast ht
     have he' : ENNReal.ofReal (t : ℝ) = 0 := by
-      simpa [ν,MathFin.ItoIntegralL2.timeMeasure_Ioc] using he
+      simpa [ν,MathFinLib.ItoIntegralL2.timeMeasure_Ioc] using he
     exact (ne_of_gt (ENNReal.ofReal_pos.mpr ht')) he'⟩
   have hc : Continuous (fun s : ℝ≥0 => planeGenerator G (s,brownian s ω)) :=
     (planeGenerator_continuous hG).comp (NNReal.continuous_coe.prodMk (continuous_brownian ω))
@@ -67,13 +67,13 @@ theorem planeDrift_neg {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G)
     {t : ℝ≥0} (ht : 0 < t) (ω : ℝ≥0 → ℝ)
     (hp : ∀ s ≤ t, planeGenerator G (s, brownian s ω) < 0) :
     planeDrift G t ω < 0 := by
-  let ν := MathFin.ItoIntegralL2.timeMeasure.restrict (Ioc 0 t)
+  let ν := MathFinLib.ItoIntegralL2.timeMeasure.restrict (Ioc 0 t)
   have : NeZero ν := ⟨by
     intro hz
     have he := congrArg (fun μ : Measure ℝ≥0 => μ univ) hz
     have ht' : (0 : ℝ) < t := by exact_mod_cast ht
     have he' : ENNReal.ofReal (t : ℝ) = 0 := by
-      simpa [ν,MathFin.ItoIntegralL2.timeMeasure_Ioc] using he
+      simpa [ν,MathFinLib.ItoIntegralL2.timeMeasure_Ioc] using he
     exact (ne_of_gt (ENNReal.ofReal_pos.mpr ht')) he'⟩
   have hc : Continuous (fun s : ℝ≥0 => planeGenerator G (s,brownian s ω)) :=
     (planeGenerator_continuous hG).comp (NNReal.continuous_coe.prodMk (continuous_brownian ω))
@@ -112,4 +112,4 @@ theorem expected_rectangle_drift_neg (k h x : ℝ) {R : ℝ} (hR : 0 < R)
   simp only [Pi.neg_apply,integral_neg] at hh
   exact neg_pos.mp hh
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

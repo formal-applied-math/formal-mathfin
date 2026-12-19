@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.BlackScholesChooser
-public import MathFin.Models.BlackScholes.DeltaHedge
-public import MathFin.Models.BlackScholes.Price
+public import MathFinLib.Models.BlackScholes.BlackScholesChooser
+public import MathFinLib.Models.BlackScholes.DeltaHedge
+public import MathFinLib.Models.BlackScholes.Price
 
 /-!
 # The Black–Scholes delta hedge of the European call contract
@@ -61,7 +61,7 @@ MSC 91G20, MSC 60H05, JEL G13
 open MeasureTheory ProbabilityTheory Real Filter Topology
 open scoped NNReal
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -127,4 +127,4 @@ theorem tendsto_hedge_europeanCall_payoff {B : ℝ≥0 → Ω → ℝ} {S_0 K r 
   rw [bsCallPrice_eq_formula hspot hK hσ (sub_pos.mpr (NNReal.coe_lt_coe.2 ht)),
     pathAssets_eq_gbmValue]
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

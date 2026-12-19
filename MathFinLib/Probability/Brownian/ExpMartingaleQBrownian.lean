@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Dependence.IndepPast
-public import MathFin.Probability.Laws.Esscher
+public import MathFinLib.Probability.Dependence.IndepPast
+public import MathFinLib.Probability.Laws.Esscher
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
@@ -63,17 +63,17 @@ one theorem.
 
 ## Main results
 
-* `MathFin.map_eq_gaussianReal_of_expMartingale` — the marginal law `Q.map Y_t = N(0,t)`.
-* `MathFin.increment_map_eq_gaussianReal_of_expMartingale` — the increment law `N(0,t−s)`.
-* `MathFin.indep_increment_of_expMartingale` — `Y_t − Y_s` is `Q`-independent of `𝓕_s`.
-* `MathFin.hasIndepIncrements_of_expMartingale` — `Y` has independent increments on `[0,T]`.
-* `MathFin.IsExpQMartingale.isGaussianProcess` — `Y` is a Gaussian process on `[0,T]`.
-* `MathFin.isBrownianOn_of_expMartingale` — `IsExpQMartingale Q 𝓕 Y T → IsBrownianOn Q T Y`.
-* `MathFin.IsExpQMartingale.setIntegral_comp_increment` and
-  `MathFin.isExpQMartingale_of_setIntegral_comp_increment` — the converse: Gaussian increments
+* `MathFinLib.map_eq_gaussianReal_of_expMartingale` — the marginal law `Q.map Y_t = N(0,t)`.
+* `MathFinLib.increment_map_eq_gaussianReal_of_expMartingale` — the increment law `N(0,t−s)`.
+* `MathFinLib.indep_increment_of_expMartingale` — `Y_t − Y_s` is `Q`-independent of `𝓕_s`.
+* `MathFinLib.hasIndepIncrements_of_expMartingale` — `Y` has independent increments on `[0,T]`.
+* `MathFinLib.IsExpQMartingale.isGaussianProcess` — `Y` is a Gaussian process on `[0,T]`.
+* `MathFinLib.isBrownianOn_of_expMartingale` — `IsExpQMartingale Q 𝓕 Y T → IsBrownianOn Q T Y`.
+* `MathFinLib.IsExpQMartingale.setIntegral_comp_increment` and
+  `MathFinLib.isExpQMartingale_of_setIntegral_comp_increment` — the converse: Gaussian increments
   independent of the past, stated as set integrals of bounded continuous functions of the increment,
   give back the exponential martingale.
-* `MathFin.IsBrownianOn.congr_modification` — invariance under a modification.
+* `MathFinLib.IsBrownianOn.congr_modification` — invariance under a modification.
 
 ## Tags
 
@@ -83,7 +83,7 @@ Brownian increments, moment generating function, Q-Brownian motion, MSC 60J65, M
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal RealInnerProductSpace BoundedContinuousFunction
@@ -519,4 +519,4 @@ theorem isExpQMartingale_of_setIntegral_comp_increment (hadapted : StronglyAdapt
     _ = ∫ ω, A.indicator (fun ω ↦ Real.exp (a * Y s ω - a ^ 2 * (s : ℝ) / 2)) ω ∂Q := by
         rw [hmgf, mul_one, hf]
 
-end MathFin
+end MathFinLib

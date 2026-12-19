@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionCanonical
-public import MathFin.Probability.Dependence.IndepPast
-public import MathFin.Probability.Jumps.ExpMartingaleIndepIncrements
+public import MathFinLib.Models.Jumps.JumpDiffusionCanonical
+public import MathFinLib.Probability.Dependence.IndepPast
+public import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
 public import Mathlib.Probability.Independence.Process.HasIndepIncrements.Basic
 
 /-!
@@ -87,7 +87,7 @@ MSC 60G51, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -427,4 +427,4 @@ theorem martingale_iff (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν) [IsProbabi
 
 end JumpDiffusionProcess
 
-end MathFin
+end MathFinLib

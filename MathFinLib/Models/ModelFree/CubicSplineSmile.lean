@@ -10,8 +10,8 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.LinearAlgebra.Matrix.Gershgorin
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import MathFin.Models.ModelFree.Knots
-public import MathFin.Models.ModelFree.SVI.Parametrisation.Reduction
+public import MathFinLib.Models.ModelFree.Knots
+public import MathFinLib.Models.ModelFree.SVI.Parametrisation.Reduction
 
 /-!
 # The natural cubic spline over pillars: the moment system and its unique solution
@@ -33,10 +33,10 @@ R. L. Burden & J. D. Faires, *Numerical Analysis*, 9th ed. (2011), Theorem 3.11;
 strict-diagonal-dominance step formalized here is the same nonsingularity argument that
 theorem's proof uses, run on the normalized system.
 The knots themselves — nodes, values, count, strict monotonicity — are carried by the
-shared structure `MathFin.Knots` (`Knots.lean`), which the call-price interpolant
+shared structure `MathFinLib.Knots` (`Knots.lean`), which the call-price interpolant
 (`CallPriceInterpolation.lean`) and its quote predicate consume as well; the
 knot-consuming theorems below are stated over it. Distinct from the parametric SVI smile
-already in the repository (`MathFin.SVI`): this is a pillar-interpolation scheme, not a
+already in the repository (`MathFinLib.SVI`): this is a pillar-interpolation scheme, not a
 functional form.
 
 ## Main definitions
@@ -103,7 +103,7 @@ vol smile, MSC 91G60, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace CubicSpline
 
 /-- The gap `h i = x (i+1) - x i` between consecutive pillars. -/
@@ -498,12 +498,12 @@ theorem exists_unique_natural_spline_moments {n : ℕ} (q : Knots n) (hn : 2 ≤
 /-! ## Connection to the SVI smile -/
 
 /-- **Pillar interpolation of an SVI smile.** If the knot values sample a raw-SVI slice's
-total variance at the nodes (`q.value j = MathFin.SVI.variance p (q.node j)` for every `j`),
+total variance at the nodes (`q.value j = MathFinLib.SVI.variance p (q.node j)` for every `j`),
 the natural-cubic-spline piecewise formula reproduces that sampled total variance exactly at
 both pillars of the piece `[q.node i, q.node (i+1)]`, for any candidate moment sequence `M`
 and any piece whose gap is nonzero (`gap q.node i ≠ 0`). This is the
 pillar-interpolation reading of SVI's parametric smile: distinct from, and does
-not derive, the parametric curve `MathFin.SVI.variance` itself between pillars. -/
+not derive, the parametric curve `MathFinLib.SVI.variance` itself between pillars. -/
 theorem svi_pillar_interpSpline_eq (p : SVI.Params) {n : ℕ} (q : Knots n) (M : ℕ → ℝ)
     (hv : ∀ j, q.value j = SVI.variance p (q.node j)) {i : ℕ} (hgap : gap q.node i ≠ 0) :
     interpSpline q.node q.value M i (q.node i) = SVI.variance p (q.node i) ∧
@@ -514,7 +514,7 @@ theorem svi_pillar_interpSpline_eq (p : SVI.Params) {n : ℕ} (q : Knots n) (M :
 /-- **Unique natural-spline moments for an SVI-sampled smile.** Specializing
 `exists_unique_moments` to the knots whose nodes are the smile's pillar log-strikes: the
 natural cubic spline interpolating samples of a raw-SVI slice's total variance
-`MathFin.SVI.variance p` at strictly increasing nodes has exactly one moment vector, for any
+`MathFinLib.SVI.variance p` at strictly increasing nodes has exactly one moment vector, for any
 knots `q` with `2 ≤ n` and any SVI parameters `p`. -/
 theorem svi_pillar_moments_unique (p : SVI.Params) {n : ℕ} (q : Knots n) (hn : 2 ≤ n) :
     ∃! M : Fin (n - 1) → ℝ,
@@ -523,4 +523,4 @@ theorem svi_pillar_moments_unique (p : SVI.Params) {n : ℕ} (q : Knots n) (hn :
   exists_unique_moments ⟨q.node, fun k ↦ SVI.variance p (q.node k), q.node_mono⟩ hn
 
 end CubicSpline
-end MathFin
+end MathFinLib

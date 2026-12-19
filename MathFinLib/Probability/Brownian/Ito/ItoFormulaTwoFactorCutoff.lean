@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaCutoff
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaCutoff
 
 /-! # The triple cutoff for `f(t, x, y)`
 
@@ -46,7 +46,7 @@ cutoff function, localisation, Itô formula, two-dimensional Itô formula, MSC 6
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 namespace SummitC
 
@@ -316,4 +316,4 @@ lemma fTruncYY3_eq_of (S : SmoothTrunc) {N : ℕ} {s x y : ℝ} (hs : |s| ≤ (N
 
 end SummitC
 
-end MathFin
+end MathFinLib

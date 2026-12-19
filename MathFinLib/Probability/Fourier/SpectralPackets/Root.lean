@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.RootGerm
-public import MathFin.Probability.Fourier.SpectralPackets.RootWave
+public import MathFinLib.Probability.Fourier.SpectralPackets.RootGerm
+public import MathFinLib.Probability.Fourier.SpectralPackets.RootWave
 
 /-!
 # A nonzero localized Fourier coefficient at a square-root edge
@@ -32,7 +32,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter MeasureTheory Set CauchyWindow
 open scoped Topology FourierTransform ContDiff
 noncomputable section
@@ -108,4 +108,4 @@ theorem root_limit {H : ℂ → ℂ} (hH : AnalyticAt ℂ H 0) (hd : deriv H 0 �
   rfl
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

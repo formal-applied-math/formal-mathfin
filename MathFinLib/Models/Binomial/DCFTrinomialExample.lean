@@ -5,8 +5,8 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.MartingaleCashFlows
-public import MathFin.Probability.Discrete.FiniteProductPaths
+public import MathFinLib.Pricing.DCF.MartingaleCashFlows
+public import MathFinLib.Probability.Discrete.FiniteProductPaths
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.Tactic
 
@@ -45,7 +45,7 @@ discounted cash flow, conditional expectation, firm valuation, MSC 91G50, JEL G3
 open MeasureTheory ProbabilityTheory Finset
 open scoped ENNReal
 
-namespace MathFin.DCF.TrinomialExample
+namespace MathFinLib.DCF.TrinomialExample
 
 /-- The three possible moves at each date. -/
 abbrev State := Fin 3
@@ -190,4 +190,4 @@ theorem recombining_cashFlow_martingale {m : ℝ} (hm : 0 < m) (hm1 : m < 1) :
     Martingale (cashFlow (up m) m (down m)) flipFiltration law :=
   cashFlow_martingale _ _ _ (solution_exists m hm hm1).2.2.2.1
 
-end MathFin.DCF.TrinomialExample
+end MathFinLib.DCF.TrinomialExample

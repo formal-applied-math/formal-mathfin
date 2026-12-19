@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
-public import MathFin.Probability.Gaussian.BivariateNormalCDF
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
+public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Tactic.FieldSimp
 
@@ -100,7 +100,7 @@ de-correlation, Markov chain, Brownian motion, MSC 60J10, MSC 91G60, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -445,4 +445,4 @@ theorem willowScaled_crossMoment_eq_integral_mul [IsProbabilityMeasure μ]
   rw [willowScaled_crossMoment hP hq hq2 (fun k ↦ (t k : ℝ)) k (t k).2 ht1 hβ,
     WienerIntegralL2.integral_mul_eval hW, min_eq_left hk]
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.FirstContact
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.FirstContact
 public import Mathlib.MeasureTheory.Order.Group.Lattice
 
 /-!
@@ -45,7 +45,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory Set Filter
 open scoped NNReal Topology
@@ -203,4 +203,4 @@ theorem interiorRule_tendsto_contact (hZ : Adapted 𝓕 Z) (hW : Adapted 𝓕 W)
     exact Eventually.of_forall
         (fun n => (interiorRule_le_contact hZ hW hcZ hcW hterminal n ω).trans_lt hu)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

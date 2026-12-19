@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.FlatHeatKernel
-public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryExtension
+public import MathFinLib.Probability.Analysis.Parabolic.HeatBoundary.FlatHeatKernel
+public import MathFinLib.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryExtension
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-! # Interior smoothing of continuous compact boundary data
@@ -36,7 +36,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped Topology ContDiff Convolution
@@ -112,4 +112,4 @@ theorem compact_heatBoundaryExtension_smooth {g : ℝ → ℝ}
   intro z hz
   exact heatBoundaryExtension_eq_causalBoundaryIntegral g hz z.2
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

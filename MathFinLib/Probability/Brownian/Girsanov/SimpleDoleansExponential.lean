@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Probability.Brownian.BrownianMartingale
 public import Mathlib.MeasureTheory.Order.Group.Lattice
 
 /-!
@@ -21,7 +21,7 @@ freezing against an `𝓕_r`-measurable **random** multiplier `c`.
 
 This file proves that genuinely new estimate:
 
-* `MathFin.condExp_exp_adapted_mul_increment` —
+* `MathFinLib.condExp_exp_adapted_mul_increment` —
   `𝔼[exp(c·(X_t − X_r)) | 𝓕_r] = exp(½ c² (t − r))` a.e., for `c` `𝓕_r`-measurable and
   bounded, `r ≤ t`.
 
@@ -63,7 +63,7 @@ Wald exponential, MSC 60G44, MSC 60H05, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -575,4 +575,4 @@ theorem simpleDoleansExp_isMartingale (s : ℕ → ℝ≥0) (hs : Monotone s) (d
       (fun u ω hu ↦ simpleDoleansExp_frozen (X := X) s hs d n u ω hu)
       (hs (Nat.le_succ n)) (hd n) (hd_bdd n)
 
-end MathFin
+end MathFinLib

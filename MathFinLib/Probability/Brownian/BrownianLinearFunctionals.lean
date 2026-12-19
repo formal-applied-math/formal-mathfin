@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Probability.Brownian.BrownianMartingale
 
 /-! # Gaussian linear functionals of Brownian coordinates
 
@@ -26,7 +26,7 @@ Gaussian process, Brownian motion, covariance, linear functional, MSC 60G15, MSC
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -78,4 +78,4 @@ lemma brownian_var_sum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
   rw [this]
   ring
 
-end MathFin
+end MathFinLib

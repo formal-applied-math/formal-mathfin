@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
-public import MathFin.Models.Rates.ABCDVolatility
-public import MathFin.Models.Forwards.Black76
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
+public import MathFinLib.Models.Rates.ABCDVolatility
+public import MathFinLib.Models.Forwards.Black76
 
 /-!
 # ABCD volatility prices through Black-76 at its root-mean-square
@@ -71,7 +71,7 @@ MSC 91G30, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
@@ -178,4 +178,4 @@ theorem abcdForward_call_eq_black76 (hB : IsPreBrownianReal B μ) {F₀ K : ℝ}
   simp only [hterm] at h
   exact h
 
-end MathFin
+end MathFinLib

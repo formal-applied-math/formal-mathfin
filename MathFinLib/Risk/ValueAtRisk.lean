@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.Quantile
+public import MathFinLib.Probability.Laws.Quantile
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -66,7 +66,7 @@ tail risk, MSC 91G70, MSC 60E05, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -235,4 +235,4 @@ theorem expectedShortfall_const (c : ℝ) (hα : α ∈ Ioo 0 1) :
     fun u hu ↦ valueAtRisk_const (P := P) c ⟨hα.1.trans hu.1, hu.2⟩, setIntegral_const,
     Real.volume_real_Ioo_of_le hα.2.le, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ h1α, one_mul]
 
-end MathFin
+end MathFinLib

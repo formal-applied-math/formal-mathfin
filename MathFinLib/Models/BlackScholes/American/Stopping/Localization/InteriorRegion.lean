@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.CompactLocalization
-public import MathFin.Models.BlackScholes.American.Stopping.Localization.InteriorLocalization
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.CompactLocalization
+public import MathFinLib.Models.BlackScholes.American.Stopping.Localization.InteriorLocalization
 
 /-!
 # Compact regions containing the interior-stopped trajectories
@@ -43,7 +43,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -71,8 +71,8 @@ theorem planeClassicalGap_continuous {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
   change Continuous (fun z : ℝ × ℝ =>
     Real.exp (-r*(s z : ℝ))*(K*p (Real.log (S/K)+(r-q-σ^2/2)*(s z : ℝ)+σ*z.2)
       (σ^2/2*((T : ℝ)-(s z : ℝ)))) -
-    Real.exp (-r*(s z : ℝ))*max (K-MathFin.gbmValue S (r-q) σ (s z) z.2) 0)
-  unfold MathFin.gbmValue
+    Real.exp (-r*(s z : ℝ))*max (K-MathFinLib.gbmValue S (r-q) σ (s z) z.2) 0)
+  unfold MathFinLib.gbmValue
   exact ((show Continuous (fun z => Real.exp (-r*(s z : ℝ))) by fun_prop).mul
     (continuous_const.mul hc)).sub (by fun_prop)
 
@@ -155,4 +155,4 @@ theorem brownianInteriorRule_smooth_extension {p : ℝ → ℝ → ℝ} {b : ℝ
     (ht.trans ((brownianInteriorRule hp T n).le_horizon ω)) ω]
   exact heq.self_of_nhdsSet hz
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

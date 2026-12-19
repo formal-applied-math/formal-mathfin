@@ -5,16 +5,16 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-!
 # Interval integrals on the nonnegative time axis
 
 ## Main results
 
-* `MathFin.ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral`: change variables
+* `MathFinLib.ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral`: change variables
   along the embedding `ℝ≥0 → ℝ` to read a time-measure integral as a real interval integral.
-* `MathFin.ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval`: the zero-anchored version
+* `MathFinLib.ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval`: the zero-anchored version
   for a function on `ℝ≥0`.
 
 ## Tags
@@ -27,7 +27,7 @@ Lebesgue time measure, change of variables, interval integral, MSC 28A25
 open MeasureTheory Set
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace ItoIntegralL2
 
 /-- Change variables along the coercion from `ℝ≥0` to `ℝ` on the time interval `(a, b]`. -/
@@ -58,4 +58,4 @@ theorem timeMeasure_Ioc_eq_interval {g : ℝ≥0 → ℝ} (T : ℝ≥0) :
     setIntegral_timeMeasure_Ioc_eq_intervalIntegral (a := 0) (b := T) zero_le (fun x ↦ g x.toNNReal)
 
 end ItoIntegralProcessGeneral
-end MathFin
+end MathFinLib

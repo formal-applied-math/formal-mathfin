@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.CovariancePSD
+public import MathFinLib.Choice.Portfolio.CovariancePSD
 public import Mathlib.Algebra.Order.Chebyshev
 
 /-!
@@ -66,7 +66,7 @@ positive semidefinite, diversification, MSC 91G10, MSC 62H05, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset Matrix MeasureTheory ProbabilityTheory
 
@@ -184,4 +184,4 @@ theorem neg_inv_le_and_le_one_of_covariance {Ω : Type*} {mΩ : MeasurableSpace 
   rw [star_trivial]
   exact (mul_nonneg_iff_of_pos_left hσ2).1 hpsd
 
-end MathFin
+end MathFinLib

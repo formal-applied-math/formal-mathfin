@@ -5,9 +5,9 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.ModelFree.CallPriceFunction
-public import MathFin.Models.ModelFree.Knots
-public import MathFin.Models.ModelFree.RoperConverse
+public import MathFinLib.Models.ModelFree.CallPriceFunction
+public import MathFinLib.Models.ModelFree.Knots
+public import MathFinLib.Models.ModelFree.RoperConverse
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Order.Monotone.Union
@@ -29,7 +29,7 @@ valuation formula with an additive linear term" — shortened in the Quantitativ
 Floc'h, arXiv:2004.08650: "two embedded non-linear minimizations", "not proven ... converges")
 names the shape of the pieces but does not reproduce the equations that pin them down. None of
 that is enough to transcribe faithfully, so this file does not attempt the `C²` scheme.
-The quoted dataset itself is the shared knot structure `MathFin.Knots` (`Knots.lean`), which
+The quoted dataset itself is the shared knot structure `MathFinLib.Knots` (`Knots.lean`), which
 the cubic spline (`CubicSplineSmile.lean`) consumes as well; the quote predicate and the
 knot-consuming theorems below are stated over it.
 
@@ -101,9 +101,9 @@ butterfly arbitrage, vertical spread arbitrage, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
-open Set Filter Topology MeasureTheory MathFin.Contracts
+open Set Filter Topology MeasureTheory MathFinLib.Contracts
 
 /-- The piecewise-linear interpolant through `n + 1` quoted points `(K 0, C 0), …, (K n, C n)`,
 for `n ≥ 1` (the `n = 0` case returns the junk value `0`, never used by the theorems below).
@@ -524,4 +524,4 @@ theorem exists_market_of_isArbitrageFreeQuotes {n : ℕ} {q : Knots n} (hn : 1 �
   rw [hcall _ hKi, callPriceExtension, ite_eq_left (q.node_mono.monotoneOn (mem_Iic.2 hin)
     (mem_Iic.2 le_rfl) hin), piecewiseLinear_eq_knot hn hq hin]
 
-end MathFin
+end MathFinLib

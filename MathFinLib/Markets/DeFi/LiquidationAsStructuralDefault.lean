@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Markets.DeFi.Aave
-public import MathFin.Markets.DeFi.Dai
-public import MathFin.Models.BlackScholes.Forward
-public import MathFin.Models.Credit.KMVMerton
+public import MathFinLib.Markets.DeFi.Aave
+public import MathFinLib.Markets.DeFi.Dai
+public import MathFinLib.Models.BlackScholes.Forward
+public import MathFinLib.Models.Credit.KMVMerton
 
 /-!
 # Lending-protocol liquidation as Merton structural default
@@ -61,7 +61,7 @@ MSC 91G40, MSC 91G80, JEL G33
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -185,4 +185,4 @@ theorem one_sub_div_le_prob_healthFactorV2_lt_one (hB : 0 < ∑ i ∈ s, B i)
 
 end HealthFactor
 
-end MathFin
+end MathFinLib

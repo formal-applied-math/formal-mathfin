@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.AlgebraJets
-public import MathFin.Probability.Fourier.SpectralPackets.Product
+public import MathFinLib.Probability.Fourier.SpectralPackets.AlgebraJets
+public import MathFinLib.Probability.Fourier.SpectralPackets.Product
 
 /-!
 # Multiplication of represented functions
@@ -35,7 +35,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 open scoped Convolution
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open PowerSeries
 
 variable {T ρ : ℝ} {A : ℂ}
@@ -59,4 +59,4 @@ theorem Represents.product (hρ : 0 < ρ)
     exact ⟨fun n hn hnN => hm.peak n hn (Nat.le_succ_of_le hnN),
       fun n hn hnN => hm.away n hn (Nat.le_succ_of_le hnN)⟩
 
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

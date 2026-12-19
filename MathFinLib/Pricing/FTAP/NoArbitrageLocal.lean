@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.FTAP
+public import MathFinLib.Pricing.FTAP.FTAP
 
 /-!
 # No arbitrage is local: multi-period versus conditional one-period
@@ -56,7 +56,7 @@ Dalang–Morton–Willinger, JEL G13, MSC 91G20, MSC 60G42
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped InnerProductSpace
@@ -294,4 +294,4 @@ theorem noArbitrage_iff_noArbitrageLocal {T : ℕ}
     NoArbitrage 𝓕 P S T ↔ NoArbitrageLocal 𝓕 P S T :=
   ⟨noArbitrageLocal_of_noArbitrage, noArbitrage_of_noArbitrageLocal hS⟩
 
-end MathFin
+end MathFinLib

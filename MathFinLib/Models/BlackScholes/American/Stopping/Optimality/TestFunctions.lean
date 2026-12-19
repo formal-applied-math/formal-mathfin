@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Localization.PlaneDynkin
-public import MathFin.Models.BlackScholes.American.Stopping.Optimality.RectangleMeanValue
+public import MathFinLib.Models.BlackScholes.American.Stopping.Localization.PlaneDynkin
+public import MathFinLib.Models.BlackScholes.American.Stopping.Optimality.RectangleMeanValue
 
 /-! # Smooth test-function inequalities for the canonical continuation price
 
@@ -47,7 +47,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -200,4 +200,4 @@ theorem canonicalPrice_rectangle_lower_test_of_patch {k h : ℝ} (hk : 0 ≤ k)
   rw [canonicalDiscountedPlane_path k h x ((θ.le_horizon ω).trans hδT) ω] at hh
   exact hh
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

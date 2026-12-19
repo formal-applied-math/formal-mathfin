@@ -1,7 +1,7 @@
 """Chain reach: how far each finance theorem's statement is from the trunk, in statements.
 
 The measure of whether the library is one structure (docs/specs/2026-11-08-chain-design.md §4).
-It is computed from the declaration index alone (``lake exe mathfin_index decl-index.json``),
+It is computed from the declaration index alone (``lake exe mathfinlib_index decl-index.json``),
 from what declarations *state* and what definitions are *built from*. Nothing else creates an
 edge: not a module's directory, an import, a docstring, a blueprint tag or a taxonomy entry. So
 moving, renaming or relabelling leaves every number where it was; only a theorem whose
@@ -46,7 +46,7 @@ from pathlib import Path
 
 from . import taxonomy
 
-PRICING_MEASURE = "MathFin.Market.IsPricingMeasure"
+PRICING_MEASURE = "MathFinLib.Market.IsPricingMeasure"
 MAX_CONCEPTS = 15
 _TOKEN = re.compile(r"\.?[A-Za-z_][A-Za-z0-9_'.]*")
 _LIMBS = {"market": "valuation", "valuation": "valuation", "choice": "choice", "risk": "risk"}
@@ -94,7 +94,7 @@ class Reach:
 
 def compute(decls: list[dict], *, guard: bool = True,
             connectors: list[dict] = ()) -> Reach:
-    """The reach of the library; with ``connectors`` (records of the ``MathFinFrontier``
+    """The reach of the library; with ``connectors`` (records of the ``MathFinLibFrontier``
     index), as if those statements were proved: each joins the concepts it mentions."""
     by = {d["name"]: d for d in decls}
     cell = {d["name"]: taxonomy.cell_of(d["module"]) for d in decls}
@@ -120,7 +120,7 @@ def compute(decls: list[dict], *, guard: bool = True,
                 continue
             if t.startswith("."):  # `(e).method`
                 rest = t[1:]
-            elif "." in t and not t.startswith("MathFin"):  # `x.method` on a local `x`
+            elif "." in t and not t.startswith("MathFinLib"):  # `x.method` on a local `x`
                 rest = t.split(".", 1)[1]
             else:
                 continue

@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
-public import MathFin.Probability.Dependence.IndepLimit
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
+public import MathFinLib.Probability.Dependence.IndepLimit
 
 /-!
 # The general-integrand Itô integral as a continuous local martingale
@@ -60,12 +60,12 @@ continuous modification, Itô integral, MSC 60G44, MSC 60G07, MSC 60H05
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace ItoLocalMartingale
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
@@ -135,9 +135,10 @@ namespace ItoIntegralProcessLocalMartingaleGeneral
 
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
 open ItoIntegralProcessContinuousModification ItoLocalMartingale
-open MathFin.FilteredIto.CommonContinuous (approxSeq itoContinuousMod itoContinuousMod_continuousOn
+open MathFinLib.FilteredIto.CommonContinuous (approxSeq itoContinuousMod
+    itoContinuousMod_continuousOn
     itoContinuousMod_tendsto)
-open MathFin.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_isMartingale)
+open MathFinLib.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_isMartingale)
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
@@ -266,4 +267,4 @@ theorem exists_continuous_localMartingale_modification (T : ℝ≥0)
       condExp_itoLocalMod hB T hBmeas hBcont hGnull φ hij⟩ fun ω ↦ (hcont ω).isCadlag
 
 end ItoIntegralProcessLocalMartingaleGeneral
-end MathFin
+end MathFinLib

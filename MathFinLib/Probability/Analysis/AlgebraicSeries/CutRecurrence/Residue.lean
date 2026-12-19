@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Definitions
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Power
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.PrimeWeight
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Definitions
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Power
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.PrimeWeight
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.FieldSimp
 
@@ -44,7 +44,7 @@ MSC 12H05, MSC 13A99, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open PowerSeries
 variable {v γ : ℂ} {u : ℕ → ℂ} {a : PowerSeries ℂ} {p : ℕ}
 
@@ -169,4 +169,4 @@ lemma red_fact_coeff (h : CutRecurrence v γ u a) (hp : p.Prime) (hp3 : 3 ≤ p)
   simpa only [add_zero] using (top.add lo).neg
 
 end PrimePlace
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

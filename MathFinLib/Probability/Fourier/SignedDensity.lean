@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.HalfPlane
-public import MathFin.Probability.Fourier.VerticalShift
-public import MathFin.Probability.Fourier.VerticalFourier
+public import MathFinLib.Probability.Analysis.HalfPlane
+public import MathFinLib.Probability.Fourier.VerticalShift
+public import MathFinLib.Probability.Fourier.VerticalFourier
 
 /-! # A continuous signed Laplace density from a half-plane bound
 
@@ -42,7 +42,7 @@ MSC 44A10, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
@@ -141,4 +141,4 @@ theorem invert (d : HalfPlaneBound G g T ρ) (hu : T < u) (hv : T < v) :
 
 end HalfPlaneBound
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

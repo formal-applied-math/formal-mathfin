@@ -5,7 +5,7 @@ Authors: Alfredo Garcia
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 
@@ -56,7 +56,7 @@ needs `μ.real H ≠ 0` and `cond_buy_low` needs `μ.real Hᶜ ≠ 0`, so their
 hypotheses cannot be jointly satisfied without `0 < θ < 1`.
 
 A model satisfying all of them — so the theorem is not vacuous — is in
-`MathFin.Markets.Microstructure.GlostenMilgromModel`.
+`MathFinLib.Markets.Microstructure.GlostenMilgromModel`.
 
 ## Main definitions
 
@@ -94,7 +94,7 @@ market microstructure, Bayesian updating, MSC 91B26, JEL D82, JEL G14
 
 @[expose] public section
 
-namespace MathFin.Execution
+namespace MathFinLib.Execution
 
 open MeasureTheory ProbabilityTheory
 
@@ -434,4 +434,4 @@ theorem spread_pos_of_model [IsProbabilityMeasure μ] (H B I : Set Ω)
     postSell_eq μ H B hB hH hp0.le hprior hHc0 hhigh hlow]
   exact spread_pos hθ0 hθ1 hp0 hp1 hV
 
-end MathFin.Execution
+end MathFinLib.Execution

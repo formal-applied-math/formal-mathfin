@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -27,7 +27,7 @@ properties at the level of real-valued calculus:
 
 The full Vasicek model including the stochastic part — the SDE closed-form
 `r_t ~ N(r_0 e^{−κt} + θ(1−e^{−κt}), σ²(1−e^{−2κt})/(2κ))` — is *stated* (in the
-`BSCallHyp` terminal-distribution style) in `MathFin/Models/Rates/VasicekSDE.lean`.
+`BSCallHyp` terminal-distribution style) in `MathFinLib/Models/Rates/VasicekSDE.lean`.
 There the variance `σ²(1−e^{−2κt})/(2κ)` is the L² norm that the simple-process
 Itô isometry *would* assign to the deterministic integrand `e^{−κ(t−s)}`; the
 SDE→distribution derivation itself is not yet formalized (it is gated on the
@@ -67,7 +67,7 @@ JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -132,4 +132,4 @@ theorem vasicekDeterministic_at_halfLife (r₀ θ κ : ℝ) (hκ : 0 < κ) :
   rw [h_exp]
   ring
 
-end MathFin
+end MathFinLib

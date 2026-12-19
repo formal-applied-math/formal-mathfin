@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Tau
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.RayDiff
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Tau
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.RayDiff
 
 /-! # Removing the moving square-root singularity from the regular layer
 
@@ -34,7 +34,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data
 
 open Filter Set MeasureTheory
 open scoped Topology
@@ -221,4 +221,4 @@ theorem regular_cont (hl : D.Lip) :
   exact D.translated_eq (p := z) hz
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data

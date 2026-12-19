@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaTD
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleInfinite
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTD
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleInfinite
 
 /-! # The time-dependent Itô formula as a process — Itô's lemma as a semimartingale decomposition
 
@@ -58,9 +58,9 @@ time-dependent function, MSC 60H05, MSC 60G44, MSC 60J65
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT trimMeasureT_eq_restrict)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT trimMeasureT_eq_restrict)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
@@ -188,4 +188,4 @@ theorem ito_formula_td_process
             (f_t s (B s ω) + (1 / 2) * f_xx s (B s ω)) ∂ItoIntegralL2.timeMeasure
   rw [hstoch_lp]; exact hω
 
-end MathFin
+end MathFinLib

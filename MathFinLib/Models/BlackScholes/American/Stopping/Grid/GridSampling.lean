@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Martingales.StoppingRule
-public import MathFin.Pricing.ContinuousMarket
+public import MathFinLib.Probability.Martingales.StoppingRule
+public import MathFinLib.Pricing.ContinuousMarket
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.Order.CompletePartialOrder
@@ -45,7 +45,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory Set Filter
 open scoped NNReal Topology
@@ -175,4 +175,4 @@ theorem expected_stoppedValue_eq_initial {𝓕 : Filtration ℝ≥0 ‹Measurabl
     (fun ω => (hcont ω).neg) (fun t ω => by simpa using hbound t ω) θ
   simpa only [Pi.neg_apply,integral_neg,neg_le_neg_iff] using hh
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

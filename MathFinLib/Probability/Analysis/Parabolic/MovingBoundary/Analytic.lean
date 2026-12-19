@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.AnalyticBase
-public import MathFin.Probability.Analysis.AnalyticParametricIntegral
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.AnalyticBase
+public import MathFinLib.Probability.Analysis.AnalyticParametricIntegral
 
 /-!
 # Analytic continuation in the exterior region
@@ -37,7 +37,7 @@ MSC 35R35, MSC 35K10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 
 open Filter Set MeasureTheory
 open scoped Topology
@@ -186,4 +186,4 @@ theorem exterior_of_negative
 end Data
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

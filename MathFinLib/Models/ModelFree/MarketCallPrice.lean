@@ -5,12 +5,12 @@ Authors: Raphael Coelho, Pavel Gusev
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Pricing.Market
-public import MathFin.Contracts.Instruments.Options
-public import MathFin.Models.BlackScholes.StrikeConvexity
-public import MathFin.Models.ModelFree.CallPriceFunction
-public import MathFin.Probability.Laws.CallTransform
+public import MathFinLib.Init
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Contracts.Instruments.Options
+public import MathFinLib.Models.BlackScholes.StrikeConvexity
+public import MathFinLib.Models.ModelFree.CallPriceFunction
+public import MathFinLib.Probability.Laws.CallTransform
 
 /-!
 # A pricing measure gives a normalised call price function
@@ -45,10 +45,10 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MeasureTheory Filter Topology Set MathFin.Contracts
+open MeasureTheory Filter Topology Set MathFinLib.Contracts
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **The call prices of a positive mean-one variable are a normalised call price function.**
 Convexity is that of the payoff carried through the integral (`convexOn_integral_call`); the
@@ -115,4 +115,4 @@ theorem IsPricingMeasure.isNormalizedCallPrice (hQ : M.IsPricingMeasure T Q)
 
 end Market
 
-end MathFin
+end MathFinLib

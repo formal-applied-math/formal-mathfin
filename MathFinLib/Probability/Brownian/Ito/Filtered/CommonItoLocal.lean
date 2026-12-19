@@ -5,7 +5,7 @@ Authors: Anoop R. Menon, Granville Gu, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonOptional
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonOptional
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-!
@@ -43,17 +43,17 @@ Brownian motion, stochastic integration, localisation, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonIto
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
-      MathFin.FilteredIto.CommonIntegral MathFin.FilteredIto.CommonContinuous
-      MathFin.FilteredIto.CommonCovariation MathFin.FilteredIto.CommonOptional
-      MathFin.FilteredIto.CommonRiemann
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
+      MathFinLib.FilteredIto.CommonIntegral MathFinLib.FilteredIto.CommonContinuous
+      MathFinLib.FilteredIto.CommonCovariation MathFinLib.FilteredIto.CommonOptional
+      MathFinLib.FilteredIto.CommonRiemann
 open scoped NNReal ENNReal
 
-local notation "leb" => MathFin.ItoIntegralL2.timeMeasure
+local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 
 section Generic
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -255,4 +255,4 @@ theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
 end Localised
 
 end CommonIto
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 
 /-!
 # Continuous modification of the general-integrand Itô process (the gate)
@@ -37,15 +37,17 @@ MSC 60G07
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin
-open MathFin.FilteredIto.CommonContinuous (approxSeq itoContinuousMod itoContinuousMod_continuousOn
+namespace MathFinLib
+open MathFinLib.FilteredIto.CommonContinuous (approxSeq itoContinuousMod
+    itoContinuousMod_continuousOn
     itoContinuousMod_tendsto)
-open MathFin.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcessLp memLp_itoSimpleProcess)
+open MathFinLib.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcessLp
+    memLp_itoSimpleProcess)
 namespace ItoIntegralProcessContinuousModification
 
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
@@ -119,4 +121,4 @@ theorem exists_continuous_modification_itoProcess (T : ℝ≥0) (hBmeas : ∀ t,
     itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ⟩
 
 end ItoIntegralProcessContinuousModification
-end MathFin
+end MathFinLib

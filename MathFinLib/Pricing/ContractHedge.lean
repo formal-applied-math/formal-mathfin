@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.MarketCompletenessInPrice
-public import MathFin.Pricing.Market
+public import MathFinLib.Pricing.MarketCompletenessInPrice
+public import MathFinLib.Pricing.Market
 
 /-!
 # The hedge rung: a contract's value is the cost of its hedge
@@ -71,13 +71,13 @@ stochastic integral against price, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory
-open MathFin ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2
+open MathFinLib ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -151,9 +151,9 @@ theorem Contract.exists_unique_hedge_in_price_of_bounded (hB : IsPreBrownianReal
   exact MemLp.of_bound hmeas.aestronglyMeasurable C
     (.of_forall fun ω ↦ (Real.norm_eq_abs _).trans_le (hC ω))
 
-end MathFin.Contracts
+end MathFinLib.Contracts
 
-namespace MathFin
+namespace MathFinLib
 
 variable {ι Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -187,4 +187,4 @@ theorem Market.exists_unique_hedge_in_price {M : Market ι Ω}
   exact Contracts.Contract.exists_unique_hedge_in_price hB hBmeas hBcont T σ hσ hc hD hX hobs
     hdates hL2
 
-end MathFin
+end MathFinLib

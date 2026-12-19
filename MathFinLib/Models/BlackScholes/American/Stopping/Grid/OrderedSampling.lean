@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Grid.GridSampling
+public import MathFinLib.Models.BlackScholes.American.Stopping.Grid.GridSampling
 
 /-!
 # Ordered bounded continuous-time optional sampling
@@ -23,7 +23,7 @@ MSC 60G40, MSC 60G44
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped NNReal Topology
@@ -47,4 +47,4 @@ theorem expected_stoppedValue_le_of_le {P : Measure Ω} [IsFiniteMeasure P] {U :
       exact_mod_cast gridIndex_bounded η ω)
   simpa [stoppedValue,integral_neg] using hh
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

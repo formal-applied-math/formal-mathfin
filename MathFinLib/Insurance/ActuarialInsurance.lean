@@ -5,12 +5,12 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Value
-public import MathFin.Init
+public import MathFinLib.Pricing.Value
+public import MathFinLib.Init
 public import Mathlib.Basic.Real.Basic
 
--- pointers: MathFin/Insurance/Insurance.lean
--- main-module: MathFin/Insurance/ActuarialInsurance.lean
+-- pointers: MathFinLib/Insurance/Insurance.lean
+-- main-module: MathFinLib/Insurance/ActuarialInsurance.lean
 -- benchmark: benchmarks/mathematical_finance.json
 -- benchmark-id: mf-insurance-premium-principles
 -- source-issue: 85
@@ -50,7 +50,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- Expected-value premium principle with loading `θ`: `(1 + θ) · μ`. -/
 def expectedValuePremium (θ μ : ℝ) : ℝ := (1 + θ) * μ
@@ -106,4 +106,4 @@ theorem premium_ge_mean (μ σ2 σ θ α β : ℝ) (hμ : 0 ≤ μ) (hσ2 : 0 �
   ⟨expectedValuePremium_ge_mean hθ hμ, variancePremium_ge_mean μ hα hσ2,
     stdDevPremium_ge_mean μ hβ hσ⟩
 
-end MathFin
+end MathFinLib

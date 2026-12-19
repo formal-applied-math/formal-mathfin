@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Basic.Real.Sign
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -59,7 +59,7 @@ log-growth, MSC 91G10, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -199,4 +199,4 @@ lemma kellyGrowth_deriv_at_kelly {p b : ℝ}
   have h_bp_ne : b + 1 ≠ 0 := h_b1_pos.ne'
   convert h using 1; rw [h_1_add, h_1_sub]; field_simp; ring
 
-end MathFin
+end MathFinLib

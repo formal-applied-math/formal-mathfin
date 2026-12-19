@@ -5,8 +5,8 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonItoLocal
-public import MathFin.Models.StochVol.Heston.LaplaceGenerator
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoLocal
+public import MathFinLib.Models.StochVol.Heston.LaplaceGenerator
 
 /-!
 # Calculus for affine Itô test functions
@@ -33,12 +33,12 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
-open MathFin.FilteredIto
+namespace MathFinLib.Heston
+open MathFinLib.FilteredIto
 namespace CommonAffine
 
 open MeasureTheory Filter Topology Set
-open MathFin.FilteredIto.CommonIto
+open MathFinLib.FilteredIto.CommonIto
 open scoped NNReal ENNReal
 
 /-! ### Generic facts -/
@@ -171,4 +171,4 @@ theorem contDiffOn_globalLaplace (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1)
 end Riccati
 
 end CommonAffine
-end MathFin.Heston
+end MathFinLib.Heston

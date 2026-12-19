@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.Esscher
-public import MathFin.Pricing.ForwardMeasure
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFinLib.Probability.Laws.Esscher
+public import MathFinLib.Pricing.ForwardMeasure
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
 
 /-!
 # The forward measure of a Wiener-represented bank account
@@ -37,7 +37,7 @@ futures versus forward, convexity adjustment, MSC 91G30, MSC 60H05, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open WienerIntegralL2
@@ -114,4 +114,4 @@ theorem hasLaw_forwardMeasure_wienerIntegralLp (hB : IsPreBrownianReal B μ) (S 
   congr 1
   ring
 
-end MathFin
+end MathFinLib

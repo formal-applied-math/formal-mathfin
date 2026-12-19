@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.BrownianFamily
+public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 
 /-!
@@ -39,7 +39,7 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonNoise
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -189,4 +189,4 @@ theorem IsBrownianFamily.covariance_correlated (h : IsBrownianFamily ![B, Z] ℱ
   simpa only [correlatedNoise, one_mul, zero_mul, mul_zero, add_zero, mul_one] using he
 
 end CommonNoise
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

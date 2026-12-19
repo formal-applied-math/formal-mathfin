@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.CommonAffineStopped
+public import MathFinLib.Models.StochVol.Heston.CommonAffineStopped
 
 /-!
 # Common Affine Transform
@@ -35,22 +35,23 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
-open MathFin.FilteredIto
+namespace MathFinLib.Heston
+open MathFinLib.FilteredIto
 namespace CommonAffineTransform
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
-      MathFin.FilteredIto.CommonIntegral
-  MathFin.FilteredIto.CommonProcessGeneral MathFin.FilteredIto.CommonContinuous
-        MathFin.FilteredIto.CommonStopping
-  MathFin.FilteredIto.CommonCovariation MathFin.FilteredIto.CommonRiemann
-        MathFin.FilteredIto.CommonIto MathFin.Heston.CommonYamada
-  MathFin.FilteredIto.CommonOptional MathFin.Heston.CommonHestonIto MathFin.Heston.CommonAffine
-        MathFin.Heston.CommonAffineStopped
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
+      MathFinLib.FilteredIto.CommonIntegral
+  MathFinLib.FilteredIto.CommonProcessGeneral MathFinLib.FilteredIto.CommonContinuous
+        MathFinLib.FilteredIto.CommonStopping
+  MathFinLib.FilteredIto.CommonCovariation MathFinLib.FilteredIto.CommonRiemann
+        MathFinLib.FilteredIto.CommonIto MathFinLib.Heston.CommonYamada
+  MathFinLib.FilteredIto.CommonOptional MathFinLib.Heston.CommonHestonIto
+      MathFinLib.Heston.CommonAffine
+        MathFinLib.Heston.CommonAffineStopped
 open scoped NNReal ENNReal
 
-local notation "leb" => MathFin.ItoIntegralL2.timeMeasure
+local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ}
@@ -81,7 +82,7 @@ theorem exists_isHestonState (hP : IsBrownianFamily ![B, Z] ℱ μ) (T : ℝ≥0
     (hρ : |p.rho| ≤ 1) (x₀ v₀ : ℝ) (hv₀ : 0 ≤ v₀) :
     ∃ X V : ℝ≥0 → Ω → ℝ, IsHestonState hP T p hρ x₀ v₀ X V := by
   obtain ⟨X, V, _Gx, Hv, Hx, hpX, hpV, hcX, hcV, hnn, _hG, hHv, hHx, heqV, heqX⟩ :=
-    MathFin.Heston.CommonState.exists_heston_state hP T hBc hZc p hκ hθ hξ hρ x₀ v₀ hv₀
+    MathFinLib.Heston.CommonState.exists_heston_state hP T hBc hZc p hκ hθ hξ hρ x₀ v₀ hv₀
   exact ⟨X, V, hpX, hpV, hcX, hcV, hnn, Hv, Hx, hHv, hHx, heqV, heqX⟩
 
 variable {hP : IsBrownianFamily ![B, Z] ℱ μ} {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1}
@@ -122,4 +123,4 @@ theorem IsHestonState.eventually_locTime (hS : IsHestonState hP T p hρ x₀ v�
 
 
 end CommonAffineTransform
-end MathFin.Heston
+end MathFinLib.Heston

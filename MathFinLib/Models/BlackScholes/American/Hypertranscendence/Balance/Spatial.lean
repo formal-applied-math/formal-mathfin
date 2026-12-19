@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Data
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakContact
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.Data
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakContact
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-!
@@ -39,7 +39,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Stopping Set MeasureTheory
 
@@ -151,4 +151,4 @@ theorem balance_spatial (hk : 0 < k) (hh : 0 ≤ h) (hl : 1 < l)
   dsimp only [w,b] at htotal
   linarith
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

@@ -5,13 +5,13 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.BrownianMartingale
-public import MathFin.Pricing.Numeraire
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
-public import MathFin.Probability.Laws.Esscher
-public import MathFin.Pricing.ForwardMeasure
-public import MathFin.Pricing.WienerIntegralForwardMeasure
-public import MathFin.Models.Rates.HullWhiteCalibration
+public import MathFinLib.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Pricing.Numeraire
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFinLib.Probability.Laws.Esscher
+public import MathFinLib.Pricing.ForwardMeasure
+public import MathFinLib.Pricing.WienerIntegralForwardMeasure
+public import MathFinLib.Models.Rates.HullWhiteCalibration
 
 /-!
 # The covariance-between-numéraires identity: timing adjustment and futures-forward basis
@@ -100,7 +100,7 @@ forward measure, lognormal covariance, Hull–White, MSC 91G30, MSC 91G20, JEL G
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -309,4 +309,4 @@ theorem forwardMeasure_shortRate_mean_eq_forwardCurve (hB : IsPreBrownianReal B 
 
 end HullWhite
 
-end MathFin
+end MathFinLib

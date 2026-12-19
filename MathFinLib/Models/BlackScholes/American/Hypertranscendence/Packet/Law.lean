@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Lower
-public import MathFin.Probability.Fourier.SpectralPackets.TraceBounds
-public import MathFin.Probability.Fourier.SpectralPackets.StockRep
-public import MathFin.Probability.Fourier.SpectralPackets.Product
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Packet.Lower
+public import MathFinLib.Probability.Fourier.SpectralPackets.TraceBounds
+public import MathFinLib.Probability.Fourier.SpectralPackets.StockRep
+public import MathFinLib.Probability.Fourier.SpectralPackets.Product
 
 /-!
 # Transfer of the local balance to Fourier coefficients
@@ -48,7 +48,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 open scoped Convolution
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory PowerSeries CauchyWindow
 open scoped Topology ContDiff FourierTransform
 noncomputable section
@@ -208,4 +208,4 @@ theorem modes_all (hk:0<k) (hw:Spectrum T (speed k h ^ 2) w)
       exact hinit
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

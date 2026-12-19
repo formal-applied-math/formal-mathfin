@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.MeasureTheory.Function.L2Space
 
 /-! # Multiplication by `f` as an isometry `L²(f²·ν) → L²(ν)`
@@ -65,7 +65,7 @@ multiplication isometry, MSC 60H05, MSC 28A25
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory in
 /-- **The real `L²` norm-square as an integral**: `‖g‖² = ∫ (g a)² ∂ν` for `g : Lp ℝ 2 ν`. The one
@@ -283,4 +283,4 @@ theorem exists_mulLI_eq (hf : Measurable f) (hf0 : ∀ᵐ x ∂ν, f x ≠ 0) (u
   field_simp
 
 end LpMulIsometry
-end MathFin
+end MathFinLib

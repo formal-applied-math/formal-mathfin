@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.ModelFree.LargeStrike.LeeMomentFormula
-public import MathFin.Models.ModelFree.LargeStrike.MarketImpliedVol
+public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentFormula
+public import MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol
 
 /-!
 # Lee's moment formula for a market: the implied variance is capped by the moment index
@@ -40,9 +40,9 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
-open Filter MeasureTheory Real Set MathFin.Contracts
+open Filter MeasureTheory Real Set MathFinLib.Contracts
 open scoped NNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ}
@@ -92,7 +92,7 @@ theorem IsPricingMeasure.eventually_impliedVol_sq_le (hQ : M.IsPricingMeasure T 
     (hint : Integrable (fun ω ↦ M.asset () T ω ^ (1 + p)) Q) {β : ℝ} (hβ : leeSlope p < β) :
     ∀ᶠ K in atTop, I K ^ 2 * T ≤
       β * (Real.log (K / M.price Q (.pay T (.obs () T))) - r * T) :=
-  MathFin.eventually_impliedVol_sq_le hS (NNReal.coe_pos.2 hT) hp hI
+  MathFinLib.eventually_impliedVol_sq_le hS (NNReal.coe_pos.2 hT) hp hI
     ((eventually_gt_atTop 0).mono fun K hK ↦
       hQ.price_europeanCall_le_of_integrable_rpow hN hnn hp hint hK) hβ
 
@@ -122,4 +122,4 @@ theorem IsPricingMeasure.eventually_impliedVol_sq_le_of_lt_sSup (hQ : M.IsPricin
   exact hQ.eventually_impliedVol_sq_le hN hT hnn hS hI hpP.1 hpP.2
     (hball (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith))
 
-end MathFin.Market
+end MathFinLib.Market

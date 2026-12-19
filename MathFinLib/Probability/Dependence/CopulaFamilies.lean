@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Dependence.Copula
+public import MathFinLib.Probability.Dependence.Copula
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.MeasureTheory.Integral.Pi
 
@@ -66,7 +66,7 @@ Archimedean copula, MSC 62H05, MSC 91G70
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 
@@ -478,4 +478,4 @@ theorem tendsto_claytonCopulaFun_zero {u v : ℝ} (hu : 0 < u) (hu1 : u ≤ 1) (
   congr 1
   ring
 
-end MathFin
+end MathFinLib

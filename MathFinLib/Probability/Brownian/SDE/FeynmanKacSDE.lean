@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.SDE.FeynmanKacFamily
-public import MathFin.Probability.Brownian.Ito.Filtered.SDEGlobal
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonClock
-public import MathFin.Probability.Brownian.BrownianMarkov
+public import MathFinLib.Probability.Brownian.SDE.FeynmanKacFamily
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SDEGlobal
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonClock
+public import MathFinLib.Probability.Brownian.BrownianMarkov
 
 /-! # Feynman–Kac for the library's Lipschitz SDE solution
 
@@ -62,20 +62,20 @@ solution, verification theorem, MSC 60H10, MSC 60H30, MSC 35K10
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod)
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonIto
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonCovariation
-  MathFin.FilteredIto.CommonClock
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonCovariation
+  MathFinLib.FilteredIto.CommonClock
 open scoped NNReal ENNReal
 
-local notation "leb" => MathFin.ItoIntegralL2.timeMeasure
+local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -86,10 +86,10 @@ theorem isBrownianFamily_natFiltration (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) :
     IsBrownianFamily (fun _ : Unit ↦ B) (natFiltration hBmeas) μ where
   law _ := hB
-  adapted _ := MathFin.ItoIntegralL2.stronglyAdapted_natFiltration hBmeas
+  adapted _ := MathFinLib.ItoIntegralL2.stronglyAdapted_natFiltration hBmeas
   paths_independent := iIndepFun.of_subsingleton
   future_independent s := by
-    refine indep_of_indep_of_le_right (MathFin.shift_indep_natural hB hBmeas s).symm ?_
+    refine indep_of_indep_of_le_right (MathFinLib.shift_indep_natural hB hBmeas s).symm ?_
     have hg : Measurable (fun (f : ℝ≥0 → ℝ) (_ : Unit) ↦ f) :=
       measurable_pi_iff.2 fun _ ↦ measurable_id
     exact le_of_eq_of_le (MeasurableSpace.comap_comp (f := fun (f : ℝ≥0 → ℝ) (_ : Unit) ↦ f)
@@ -141,7 +141,7 @@ theorem sdeItoProc (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, 
     · change (t : ℝ) = 0 + ∫ s in Set.Ioc 0 t, (1 : ℝ) ∂leb
         + itoFamilyMod (isBrownianFamily_natFiltration hB hBmeas) T (fun _ ↦ 0) t ω
       rw [hsum, h0 t ht, setIntegral_const, smul_eq_mul, mul_one, measureReal_def,
-        MathFin.ItoIntegralL2.timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
+        MathFinLib.ItoIntegralL2.timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
         ENNReal.toReal_ofReal (NNReal.coe_nonneg t)]
       ring
     · change X t ω = x₀ + ∫ s in Set.Ioc 0 t, b (X s ω) ∂leb
@@ -187,4 +187,4 @@ theorem feynman_kac_sde (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : �
   simpa [hst] using h
 
 end CommonIto
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

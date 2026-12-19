@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.GaussianValueAtRisk
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Probability.Brownian.Ito.ItoLemma2D
+public import MathFinLib.Risk.GaussianValueAtRisk
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
 
 /-!
 # The square-root-of-time rule is a theorem about Brownian increments
@@ -47,7 +47,7 @@ Gaussian loss, MSC 91G70, MSC 60J65, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
@@ -93,4 +93,4 @@ theorem valueAtRisk_gbm_loss {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measur
   change √(σ ^ 2 * (h : ℝ)) = _
   rw [Real.sqrt_mul (sq_nonneg σ), Real.sqrt_sq hσ]
 
-end MathFin
+end MathFinLib

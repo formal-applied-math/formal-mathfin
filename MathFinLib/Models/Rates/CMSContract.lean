@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.Caplet
-public import MathFin.Models.Rates.CMS
+public import MathFinLib.Models.Rates.Caplet
+public import MathFinLib.Models.Rates.CMS
 
 /-!
 # CMS contracts, priced under the annuity measure
@@ -64,7 +64,7 @@ MSC 91G30, JEL G12, JEL E43
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -125,7 +125,7 @@ theorem SwapModel.D_pos (h : SwapModel Q 𝓕 D X σ b T n δ) (ω : Ω) : 0 < D
 omit [IsProbabilityMeasure Q] in
 theorem SwapModel.annuity_pos (h : SwapModel Q 𝓕 D X σ b T n δ) (ω : Ω) :
     0 < CMS.annuityRandom δ (swapCurve X b (T 0)) (Finset.Icc 1 n) ω :=
-  MathFin.annuity_pos h.δ_pos (fun i hi ↦ h.bond_pos ω i hi)
+  MathFinLib.annuity_pos h.δ_pos (fun i hi ↦ h.bond_pos ω i hi)
     ⟨1, Finset.mem_Icc.2 ⟨le_rfl, h.n_pos⟩⟩
 
 omit [IsProbabilityMeasure Q] in
@@ -484,4 +484,4 @@ theorem value_payerSwaption_black_forwardSwapRate (h : SwapModel Q 𝓕 D X σ b
   rw [← hF]
   exact value_payerSwaption_black h hQ' hZ hS
 
-end MathFin.Contracts
+end MathFinLib.Contracts

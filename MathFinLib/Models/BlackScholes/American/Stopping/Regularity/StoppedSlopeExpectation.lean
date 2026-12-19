@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PayoffSlope
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ContactTimeBoundary
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PayoffSlope
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ContactTimeBoundary
 
 /-! # Expected payoff slopes along canonical optimal rules
 
@@ -40,7 +40,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -50,7 +50,7 @@ theorem normalized_putReward_eq_logPayoff (k h x : ℝ) (θ : (ℝ≥0 → ℝ) 
     putReward brownian 1 k h (Real.sqrt 2) (Real.exp x) θ ω =
       Real.exp (-k*(θ ω : ℝ))*putPayoff
         (x+((k-h-1)*(θ ω : ℝ)+Real.sqrt 2*brownian (θ ω) ω)) := by
-  unfold putReward MathFin.gbmValue putPayoff
+  unfold putReward MathFinLib.gbmValue putPayoff
   rw [Real.sq_sqrt zero_le_two,show (2 : ℝ)/2 = 1 by norm_num,
     Real.exp_add x]
 
@@ -135,4 +135,4 @@ theorem canonicalContactSlope_integral_tendsto {k h : ℝ} (hk : 0 < k) (hh : 0 
     (integrable_const 1) (canonicalContactSlope_tendsto_ae hk hh hhk hT)
   simpa only [integral_const,probReal_univ,one_smul] using hi
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

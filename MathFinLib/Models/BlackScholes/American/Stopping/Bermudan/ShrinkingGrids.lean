@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.UsualGridMarkov
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.UsualGridMarkov
 
 /-! # Convergence along any positive shrinking exercise mesh
 
@@ -34,7 +34,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -42,7 +42,7 @@ open scoped NNReal Topology
 variable {Ω : Type*} [MeasurableSpace Ω] {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›}
   {T : ℝ≥0} {δ : ℕ → ℝ≥0}
 
-theorem _root_.MathFin.StoppingRule.roundUp_time_tendsto_of_mesh (θ : StoppingRule 𝓕 T)
+theorem _root_.MathFinLib.StoppingRule.roundUp_time_tendsto_of_mesh (θ : StoppingRule 𝓕 T)
     (hδ : ∀ n, 0 < δ n) (hlim : Tendsto δ atTop (𝓝 0)) (ω : Ω) :
     Tendsto (fun n => (θ.roundUp (hδ n)).time ω) atTop (𝓝 (θ.time ω)) := by
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
@@ -118,4 +118,4 @@ theorem gridStep_tendsto_zero : Tendsto gridStep atTop (𝓝 0) := by
     (tendsto_inv_atTop_zero.comp
       (tendsto_atTop_add_const_right atTop (1 : ℝ) tendsto_natCast_atTop_atTop))
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

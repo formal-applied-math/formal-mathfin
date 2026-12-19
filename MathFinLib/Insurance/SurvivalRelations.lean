@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Insurance.SurvivalModel
+public import MathFinLib.Insurance.SurvivalModel
 public import Mathlib.MeasureTheory.Function.Floor
 
 /-!
@@ -62,7 +62,7 @@ life-contingent, MSC 91G05, MSC 62P05, JEL G22
 
 @[expose] public section
 
-namespace MathFin.SurvivalModel
+namespace MathFinLib.SurvivalModel
 
 open MeasureTheory ProbabilityTheory
 
@@ -265,4 +265,4 @@ theorem hasSum_survive_mul_die [IsProbabilityMeasure P] (hX : Measurable X)
     HasSum (fun k : ℕ ↦ survive P X k x * die P X 1 (x + k)) 1 := by
   simpa only [cond_curtate_eq_mul hX hna hx] using hasSum_cond_curtate hX hx
 
-end MathFin.SurvivalModel
+end MathFinLib.SurvivalModel

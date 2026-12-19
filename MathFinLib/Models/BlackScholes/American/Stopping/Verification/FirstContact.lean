@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Martingales.StoppingRule
+public import MathFinLib.Probability.Martingales.StoppingRule
 
 /-!
 # First contact for a nonnegative continuous adapted process
@@ -39,7 +39,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory Set
 open scoped NNReal ENNReal
@@ -127,4 +127,4 @@ theorem firstContactTime_pos_before (hcont : ∀ ω, Continuous (fun t => Z t ω
   have hT := (firstContactTime_mem hcont hterminal ω).1
   exact (not_le.mpr ht) (csInf_le ⟨0,fun _ _ => zero_le⟩ ⟨ht.le.trans hT,he.symm⟩)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

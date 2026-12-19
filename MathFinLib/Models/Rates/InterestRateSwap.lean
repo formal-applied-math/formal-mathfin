@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.ZCB
+public import MathFinLib.Models.Rates.ZCB
 
--- pointers: MathFin/Models/Rates/ZCB.lean
--- main-module: MathFin/Models/Rates/InterestRateSwap.lean
+-- pointers: MathFinLib/Models/Rates/ZCB.lean
+-- main-module: MathFinLib/Models/Rates/InterestRateSwap.lean
 -- benchmark: benchmarks/mathematical_finance.json
 -- benchmark-id: mf-fixedincome-swap
 -- source-issue: 66
@@ -22,7 +22,7 @@ rate, and the par identity — the swap is worth zero iff the fixed rate is the
 par rate. The identity is pure annuity algebra, proved for any nonzero annuity
 and instantiated on the `zcbPrice` curve, where positivity of the discount factors
 is a theorem (`zcbPrice_pos`), not an assumption. The annuity here is the numéraire
-`A` consumed by `blackPayerSwaption` in `MathFin/Models/Forwards/Black76.lean`.
+`A` consumed by `blackPayerSwaption` in `MathFinLib/Models/Forwards/Black76.lean`.
 
 ## Main definitions
 
@@ -51,7 +51,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- Annuity (fixed-leg PV01) of a payment schedule `s` with daycount fraction
 `δ` and discount factors `P`: `A = δ · ∑ i ∈ s, P i`. -/
@@ -91,4 +91,4 @@ theorem payerSwapValue_zcbPrice_eq_zero_iff {ι : Type*} (r δ K T0 Tn : ℝ) (T
   payerSwapValue_eq_zero_iff _ _ _
     (annuity_pos hδ (fun i _ ↦ zcbPrice_pos r 0 (T i)) hs).ne'
 
-end MathFin
+end MathFinLib

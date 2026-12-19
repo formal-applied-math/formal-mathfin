@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-!
 # Common Process
@@ -41,13 +41,13 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonProcess
 
 open MeasureTheory ProbabilityTheory
-open MathFin.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -128,7 +128,7 @@ theorem memLp_truncated_term (V : SimpleProcess ℝ ℱ)
   by_cases ht : p.1 ≤ t
   ·
     rw [min_eq_left ht]
-    exact MathFin.ItoIsometryAdapted.memLp_adapted_mul_increment hB
+    exact MathFinLib.ItoIsometryAdapted.memLp_adapted_mul_increment hB
       (le_min (V.le_of_mem_support_value p hp) ht)
       (CommonL2.adaptedAt_of_measurable (V.measurable_value p))
       (memLp_value hB V p)
@@ -155,4 +155,4 @@ noncomputable def itoSimpleProcessLp (hBmeas : ∀ t, Measurable (B t))
   (memLp_itoSimpleProcess hB hBmeas V t).toLp _
 
 end CommonProcess
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

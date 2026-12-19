@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Probability.Distributions.Cauchy
 

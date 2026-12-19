@@ -5,13 +5,13 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Convex.Continuous
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.MeasureTheory.Measure.Stieltjes
-public import MathFin.Models.ModelFree.MarketCallPrice
-public import MathFin.Pricing.OneDateMarket
+public import MathFinLib.Models.ModelFree.MarketCallPrice
+public import MathFinLib.Pricing.OneDateMarket
 
 /-!
 # Roper's converse: a market for every normalised call price function
@@ -88,7 +88,7 @@ theorem continuousWithinAt_Ici_rightDeriv (hfc : ConvexOn ℝ S f) (hS : IsOpen 
 
 end ConvexOn
 
-namespace MathFin.IsNormalizedCallPrice
+namespace MathFinLib.IsNormalizedCallPrice
 
 variable {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
 include hC
@@ -309,11 +309,11 @@ theorem exists_measure :
       (by fun_prop : Measurable fun x : ℝ ↦ max (x - K) 0).aestronglyMeasurable,
       hC.lintegral_call_of_tail htail hK, ENNReal.toReal_ofReal (hCnn hK)]
 
-end MathFin.IsNormalizedCallPrice
+end MathFinLib.IsNormalizedCallPrice
 
-namespace MathFin
+namespace MathFinLib
 
-open MathFin.Contracts
+open MathFinLib.Contracts
 open scoped NNReal
 
 /-- **Roper's converse.** Every normalised call price function is the call price function of a
@@ -351,4 +351,4 @@ theorem exists_market_of_isNormalizedCallPrice {C : ℝ → ℝ} (hC : IsNormali
     · simp [max_eq_right h, hk.le, h.trans hk.le]
     · simp [max_eq_left h]
 
-end MathFin
+end MathFinLib

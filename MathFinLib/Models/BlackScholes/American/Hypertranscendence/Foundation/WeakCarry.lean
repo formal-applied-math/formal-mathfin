@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Maturity
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.AmericanWaiting
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ContinuationSlice
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Maturity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.AmericanWaiting
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ContinuationSlice
 
 /-!
 # A weak carry bound for every positive maturity
@@ -33,7 +33,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Stopping Boundary MeasureTheory ProbabilityTheory Filter Set
 open scoped NNReal Topology
@@ -104,4 +104,4 @@ theorem weak_carry (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
   change h * S ≤ k
   linarith
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

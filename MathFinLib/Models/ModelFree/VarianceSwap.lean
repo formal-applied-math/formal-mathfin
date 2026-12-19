@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
@@ -65,7 +65,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -160,4 +160,4 @@ theorem varianceSwap_log_contribution {S_0 : ℝ} (hS : 0 < S_0)
   rw [integral_log_forward_div_bsTerminal_eq hS]
   field_simp
 
-end MathFin
+end MathFinLib

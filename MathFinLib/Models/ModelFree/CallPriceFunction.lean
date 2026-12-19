@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Convex.Slope
 public import Mathlib.Topology.Algebra.Ring.Real
 
@@ -66,7 +66,7 @@ theorem ConvexOn.antitoneOn_Ioi_of_le {f : ℝ → ℝ} {a B : ℝ} (hf : Convex
     ring
   linarith [hB _ hz]
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **A normalised call price function** on positive strikes: convex and nonincreasing, between
 the intrinsic value `(1 − K)⁺` and the forward `1`, with limits `1` at strike `0` and `0` at
@@ -118,4 +118,4 @@ theorem IsNormalizedCallPrice.of_eqOn {C C' : ℝ → ℝ} (h : IsNormalizedCall
   tendsto_zero := h.tendsto_zero.congr'
     (by filter_upwards [eventually_gt_atTop 0] with K hK using he hK)
 
-end MathFin
+end MathFinLib

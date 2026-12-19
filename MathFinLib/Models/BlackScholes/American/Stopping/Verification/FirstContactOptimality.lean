@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Grid.OrderedSampling
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.VanishingGap
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.VerificationPrinciple
+public import MathFinLib.Models.BlackScholes.American.Stopping.Grid.OrderedSampling
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.VanishingGap
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.VerificationPrinciple
 
 /-! # Optimal first contact from a bounded supermartingale and nearly optimal rules
 
@@ -31,7 +31,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped NNReal Topology
@@ -96,4 +96,4 @@ theorem firstContact_expectedReward_eq_initial
   rw [← integral_congr_ae hcontact]
   exact expected_firstContact_eq_initial hU hUc hUb hZm hZc hZb hdom τ hbefore θ happrox
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

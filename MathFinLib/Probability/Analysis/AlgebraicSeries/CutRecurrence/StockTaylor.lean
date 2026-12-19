@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.StockSeries
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.StockSeries
 
 /-!
 # Finite coefficient formula for the scaled exponential increment
@@ -30,7 +30,7 @@ power series, formal exponential, coefficient formula, MSC 12H05, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open PowerSeries
 
@@ -56,4 +56,4 @@ theorem coeff_stockSeries_sub_one {a : PowerSeries ℂ} (ha : coeff 0 a = 0)
     have hz := X_pow_dvd_iff.mp (pow_dvd_pow_of_dvd (X_dvd_iff.mpr ha) k) n h
     exact hk (by rw [hz, mul_zero])
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

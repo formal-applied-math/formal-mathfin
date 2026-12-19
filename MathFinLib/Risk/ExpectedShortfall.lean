@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.CallTransform
-public import MathFin.Risk.ValueAtRisk
-public import MathFin.Risk.AcceptanceSet
-public import MathFin.Risk.Coherent
+public import MathFinLib.Probability.Laws.CallTransform
+public import MathFinLib.Risk.ValueAtRisk
+public import MathFinLib.Risk.AcceptanceSet
+public import MathFinLib.Risk.Coherent
 public import Mathlib.Topology.Separation.CompletelyRegular
 public import Mathlib.Order.CompletePartialOrder
 
@@ -85,7 +85,7 @@ coherent risk measure, Basel III, dual representation, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -473,4 +473,4 @@ theorem expectedShortfall_isLUB_representingSet {ι : Type*} [Fintype ι] [Measu
       (expectedShortfall L P α) :=
   coherentRisk_isLUB (expectedShortfall_isCoherentRiskMeasure hα) L
 
-end MathFin
+end MathFinLib

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.CompactHeatFlow
+public import MathFinLib.Probability.Analysis.Parabolic.HeatBoundary.CompactHeatFlow
 
 /-! # The half-line heat boundary kernel
 
@@ -35,10 +35,10 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
-open MathFin.FeynmanKacHeatEquation
+open MathFinLib.FeynmanKacHeatEquation
 open scoped Topology ContDiff
 
 /-- The half-line heat boundary kernel `H(t,x) = x/t * heatKernel t x`. -/
@@ -153,4 +153,4 @@ theorem heatBoundaryKernel_scale {x t : ℝ} (hx : 0 < x) (ht : 0 < t) :
   rw [hs,he]
   field_simp
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

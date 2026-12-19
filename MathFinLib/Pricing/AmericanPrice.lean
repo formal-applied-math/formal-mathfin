@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Market
-public import MathFin.Probability.Martingales.StoppingRule
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Probability.Martingales.StoppingRule
 
 /-!
 # The American price of an exercise right
@@ -58,10 +58,10 @@ pricing measure, MSC 91G20, MSC 60G40, JEL G13
 
 @[expose] public section
 
-open MeasureTheory Set MathFin.Contracts
+open MeasureTheory Set MathFinLib.Contracts
 open scoped NNReal
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -124,4 +124,4 @@ theorem price_europeanPut_le_americanPrice {M : Market Unit Ω} {K : ℝ}
     M.price Q (europeanPut K T) ≤ M.americanPrice Q (europeanPutPayoff K) T :=
   price_pay_le_americanPrice hC
 
-end MathFin.Market
+end MathFinLib.Market

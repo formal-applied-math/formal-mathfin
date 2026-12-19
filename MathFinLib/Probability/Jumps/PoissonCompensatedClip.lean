@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonCompensatedMartingale
+public import MathFinLib.Probability.Jumps.PoissonCompensatedMartingale
 
 /-!
 # Truncating a marked simple integrand to a time slab
@@ -40,7 +40,7 @@ Lévy stochastic integral, MSC 60G51, MSC 60H05, MSC 60G55
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -154,4 +154,4 @@ lemma norm_intAssembly_clipSimple_le (N : PoissonRandomMeasure P ν) (a c : ℝ)
   rw [embFun_clipSimple, mul_pow]
   exact mul_le_of_le_one_left (sq_nonneg _) (indicator_sq_le_one _ _)
 
-end MathFin
+end MathFinLib

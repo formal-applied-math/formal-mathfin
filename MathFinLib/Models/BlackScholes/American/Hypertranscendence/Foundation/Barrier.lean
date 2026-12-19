@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Mode
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Lower
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Maturity
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Mode
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Lower
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Maturity
 
 /-!
 # A time-dependent lower barrier at the heat threshold
@@ -40,9 +40,9 @@ MSC 35K10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.BlackScholes.AmericanPut.Stopping
+open MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter Stopping Boundary Set Asymptotics
 open scoped ContDiff Topology
 
@@ -180,4 +180,4 @@ theorem log_gap_decay (hk : 0 < k) (hh : 0 ≤ h) :
   rw [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
   exact log_gap_bound hk hh ht
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

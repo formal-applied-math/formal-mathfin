@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Certificate.DomainFormula
-public import MathFin.Probability.Analysis.RealRoots.QuadraticRay
-public import MathFin.Models.ModelFree.SVI.SigmaZero.SigmaZeroCertificate
-public import MathFin.Models.ModelFree.SVI.SigmaZero.SigmaZeroConvexity
+public import MathFinLib.Models.ModelFree.SVI.Certificate.DomainFormula
+public import MathFinLib.Probability.Analysis.RealRoots.QuadraticRay
+public import MathFinLib.Models.ModelFree.SVI.SigmaZero.SigmaZeroCertificate
+public import MathFinLib.Models.ModelFree.SVI.SigmaZero.SigmaZeroConvexity
 
 /-! # The sign formula for every nonnegative scale
 
@@ -50,7 +50,7 @@ raw SVI, zero-scale branch, butterfly arbitrage, sign formula, convex call price
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 
 /-- The atom "`f` is zero". -/
@@ -149,4 +149,4 @@ theorem extendedCertificateFormula_iff_bsSmile_convex (p : Params) :
     · exact Or.inl ⟨hp,h⟩
 
 end SVI
-end MathFin
+end MathFinLib

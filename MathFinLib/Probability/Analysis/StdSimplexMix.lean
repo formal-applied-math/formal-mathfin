@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Convex.Combination
 public import Mathlib.Data.Real.Basic
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs

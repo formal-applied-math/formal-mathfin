@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.ModelFree.CarrMadanLaw
-public import MathFin.Models.ModelFree.CarrMadanMarket
+public import MathFinLib.Models.ModelFree.CarrMadanLaw
+public import MathFinLib.Models.ModelFree.CarrMadanMarket
 
 /-!
 # Model-free implied variance: the `1/K²` strip of out-of-the-money options
@@ -47,10 +47,10 @@ JEL G13, MSC 91G20
 
 @[expose] public section
 
-open MeasureTheory Set MathFin.Contracts
+open MeasureTheory Set MathFinLib.Contracts
 open scoped NNReal
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω}
 
@@ -73,7 +73,7 @@ then `log S_T` is `Q`-integrable and
 with `P(K)`, `C(K)` the market's prices of the European put and call at strike `K` and maturity
 `T`. The fair variance of a variance swap, `(2/T)·𝔼_Q[log(F/S_T)]` when the asset has forward
 `𝔼_Q[S_T] = F`, is `(2/T)` times the strip, whatever the model for the asset. It is the Carr–Madan
-decomposition `MathFin.integral_log_eq_strip` for the law of `S_T` under `Q` at `κ = F`. -/
+decomposition `MathFinLib.integral_log_eq_strip` for the law of `S_T` under `Q` at `κ = F`. -/
 theorem IsPricingMeasure.integral_log_eq_strip (hQ : M.IsPricingMeasure T Q)
     (hN : ∀ t x, M.numeraire t x = 1) (hpos : ∀ᵐ x ∂Q, 0 < M.asset () T x) {F : ℝ}
     (hF : ∫ x, M.asset () T x ∂Q = F)
@@ -100,7 +100,7 @@ theorem IsPricingMeasure.integral_log_eq_strip (hQ : M.IsPricingMeasure T Q)
   have hmean : ∫ y, y ∂(Q.map (M.asset () T)) = F := by
     rw [integral_map hm measurable_id'.aestronglyMeasurable]
     exact hF
-  obtain ⟨hlog, h⟩ := MathFin.integral_log_eq_strip (μ := Q.map (M.asset () T)) hFpos
+  obtain ⟨hlog, h⟩ := MathFinLib.integral_log_eq_strip (μ := Q.map (M.asset () T)) hFpos
     ((ae_map_iff hm (measurableSet_lt measurable_const measurable_id)).2 hpos)
     ((integrable_map_measure measurable_id'.aestronglyMeasurable hm).2 hY)
     (hP.congr_fun (fun K _ ↦ (eP K).symm) measurableSet_Ioc)
@@ -119,4 +119,4 @@ theorem IsPricingMeasure.integral_log_eq_strip (hQ : M.IsPricingMeasure T Q)
         simp
     _ = _ := by rw [h]; ring
 
-end MathFin.Market
+end MathFinLib.Market

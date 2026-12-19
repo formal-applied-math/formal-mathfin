@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Probability.Brownian.Ito.ItoLemma
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Probability.Brownian.Ito.ItoLemma
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -52,7 +52,7 @@ normal law, MSC 60J65, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -113,4 +113,4 @@ theorem bsLogReturn_mean_eq_itoDrift (h : BSCallHyp Q S_0 K r σ T Z) {S : ℝ} 
     ∫ ω, bsLogReturn r σ T (Z ω) ∂Q = itoDrift (1 / S) (-1 / S ^ 2) (r * S) (σ * S) * T := by
   rw [bsLogReturn_mean h, itoDrift_log_gbm r σ S hS]
 
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ContinuationSlice
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.BoundarySemicontinuity
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ContinuationSlice
+public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.BoundarySemicontinuity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
 
 /-! # Continuity of the canonical exercise boundary
 
@@ -34,7 +34,7 @@ no downward jumps, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -115,4 +115,4 @@ theorem canonicalLogBoundary_antitoneOn {k h : ℝ} (hk : 0 < k)
   exact Real.log_le_log (canonicalStockBoundary_pos hk hh hhk ht)
     (canonicalStockBoundary_antitone hk.le hst)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

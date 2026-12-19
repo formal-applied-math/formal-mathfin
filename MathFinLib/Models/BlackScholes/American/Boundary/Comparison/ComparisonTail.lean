@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonShape
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonShape
 
 /-!
 # Uniform right-hand control of the comparison difference
@@ -40,7 +40,7 @@ right-hand tail, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison
 
 open Filter
 open scoped Topology
@@ -238,4 +238,4 @@ theorem straightDifference_right_negative {k h c d : ℝ} {p : ℝ → ℝ → �
   straightDifference_right_negative_of_price_bounds hp.rate_pos hp.dividend_nonneg hc hd
     (fun x t ht ↦ (putPayoff_nonneg x).trans (hp.dominates x t ht)) hp.bounded
 
-end MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+end MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison

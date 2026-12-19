@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.ImpliedVolatility
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Probability.Analysis.BisectionStraddle
+public import MathFinLib.Models.BlackScholes.ImpliedVolatility
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Probability.Analysis.BisectionStraddle
 public import Mathlib.Topology.Order.LeftRightNhds
 
 /-!
@@ -84,7 +84,7 @@ root finding, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped NNReal ENNReal Topology
@@ -453,4 +453,4 @@ theorem marketCallPrice_bisect_threshold_root {Ω : Type*} [mΩ : MeasurableSpac
     (bsCallFormula_continuousOn_sigma hK hT hS₀).mono fun _ hv ↦ hσlo.trans_le hv.1
   exact bisect_threshold_root hloσ hσhi hC (hcont.congr hkey)
 
-end MathFin
+end MathFinLib

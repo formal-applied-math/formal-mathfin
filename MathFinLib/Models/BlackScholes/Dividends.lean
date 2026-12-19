@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.GarmanNormalForm
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.GarmanNormalForm
 
 /-!
 # Black-Scholes-Merton call price with continuous dividend yield
@@ -57,7 +57,7 @@ cost of carry, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -186,4 +186,4 @@ theorem quanto_correction_factor (S_0 r_dom ρ σ_S σ_FX T : ℝ) (hS : 0 < S_0
   congr 1
   ring
 
-end MathFin
+end MathFinLib

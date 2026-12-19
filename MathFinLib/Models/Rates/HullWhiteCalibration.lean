@@ -5,18 +5,18 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
-public import MathFin.Probability.Analysis.ExponentialDiscount
-public import MathFin.Models.Rates.VasicekBondPrice
-public import MathFin.Models.Rates.VasicekSDEGaussian
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFinLib.Probability.Analysis.ExponentialDiscount
+public import MathFinLib.Models.Rates.VasicekBondPrice
+public import MathFinLib.Models.Rates.VasicekSDEGaussian
 
 /-!
 # Hull–White short rates: deterministic part, Gaussian law, affine bonds, calibration
 
 The Hull–White model `dr_t = (θ(t) − κ·r_t) dt + σ·dB_t` with `κ > 0` and deterministic
 `θ` (continuity hypotheses stated where the FTC needs them), obtained by generalizing the
-proved Vasicek template of `MathFin/Models/Rates/VasicekBondPrice.lean`.
+proved Vasicek template of `MathFinLib/Models/Rates/VasicekBondPrice.lean`.
 
 Scope, as in that template: the short rate and its time integral are carried in their
 Wiener representations — `shortRate` and `integratedRate` are definitions. That
@@ -114,11 +114,11 @@ Gaussian short rate, affine bond price, MSC 91G30, MSC 60H10, JEL E43
 
 @[expose] public section
 
-namespace MathFin.HullWhite
+namespace MathFinLib.HullWhite
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped NNReal
-open MathFin WienerIntegralL2
+open MathFinLib WienerIntegralL2
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
   {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -701,4 +701,4 @@ theorem reprices_curve (hB : IsPreBrownianReal B μ) (f0 : ℝ → ℝ)
   congr 1
   ring
 
-end MathFin.HullWhite
+end MathFinLib.HullWhite

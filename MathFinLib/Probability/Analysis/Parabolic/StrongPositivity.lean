@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.PositivePropagation
+public import MathFinLib.Probability.Analysis.Parabolic.PositivePropagation
 
 /-!
 # Strict positivity propagates from one point to a later half-line slice
@@ -29,7 +29,7 @@ strong positivity, positivity propagation, parabolic tube, weak comparison, MSC 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set Filter
 open scoped Topology ContDiff
@@ -100,4 +100,4 @@ theorem positive_later_of_positive_point {U D : ℝ → ℝ → ℝ} {β a T M x
   have hfinal : ρ+(d-c*T) = y := by rw [hlineT]; ring
   rwa [hfinal] at htube
 
-end MathFin
+end MathFinLib

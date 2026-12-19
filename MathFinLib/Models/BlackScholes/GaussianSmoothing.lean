@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionMixing
-public import MathFin.Models.BlackScholes.PutGreeks
-public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Models.Jumps.JumpDiffusionMixing
+public import MathFinLib.Models.BlackScholes.PutGreeks
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 
 /-!
 # Gaussian smoothing of the Black–Scholes price
@@ -54,7 +54,7 @@ variance adjustment, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -164,4 +164,4 @@ theorem integral_bsCallFormula_mul_exp_gaussianReal {S K r σ T : ℝ} (hS : 0 <
     (by
     rw [Real.sq_sqrt (by positivity), add_mul, div_mul_cancel₀ _ hT.ne'])
 
-end MathFin
+end MathFinLib

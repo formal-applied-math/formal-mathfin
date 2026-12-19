@@ -5,12 +5,12 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.HullWhiteCalibration
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralFiltration
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndep
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Pricing.OneDateMarket
+public import MathFinLib.Models.Rates.HullWhiteCalibration
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndep
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Pricing.OneDateMarket
 
 /-!
 # The Schwartz–Smith two-factor commodity model
@@ -114,7 +114,7 @@ Gibson-Schwartz, convenience yield, MSC 91G20, MSC 60G15, JEL Q02
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter Topology
 open scoped NNReal InnerProductSpace
@@ -702,4 +702,4 @@ theorem schwartzSmithFuturesPrice_eq_spotMean (κ σ₁ σ₂ x₀ ξ₀ ν ρ :
       = schwartzSmithSpotMean κ σ₁ σ₂ x₀ ξ₀ ν ρ T :=
   schwartzSmithMarket_price_eq_spotMean κ σ₁ σ₂ x₀ ξ₀ ν ρ hκ hρ T
 
-end MathFin
+end MathFinLib

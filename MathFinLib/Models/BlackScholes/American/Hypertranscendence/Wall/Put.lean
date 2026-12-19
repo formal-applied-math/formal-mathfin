@@ -5,13 +5,13 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Inverse
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Layers
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Holder
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Put
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Cusp
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
-public import MathFin.Models.BlackScholes.American.LateMaturity.LateContinuity
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Inverse
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Layers
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Wall.Holder
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Put
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Cusp
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.LateContinuity
 
 /-! # Layer representation for the Brownian exercise boundary
 
@@ -46,9 +46,9 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.BlackScholes.AmericanPut.Stopping
+open MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -112,4 +112,4 @@ theorem market_exists (hk : 0 < k) (hh : 0 ≤ h) : ∃ D, Market D k h := by
   fun_prop
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

@@ -1,7 +1,7 @@
 """The blueprint and the issue tracker stay connected, in both directions.
 
 The blueprint is the map of the whole program (docs/specs/2026-11-05-library-practices-design.md
-§7). Its nodes come from two places: the ``@[blueprint]`` tags in ``MathFin/Blueprint.lean``
+§7). Its nodes come from two places: the ``@[blueprint]`` tags in ``MathFinLib/Blueprint.lean``
 (exported to ``docs/blueprint_nodes.json`` — results with a Lean proof) and
 ``docs/blueprint_frontier.toml`` (frontier results: stated, not yet formalized). The link
 between a node and its issues is stored once, in the issue: a body line
@@ -20,8 +20,8 @@ The invariants, checked by ``check``:
    adds: that node exists only on its branch, so the pull request's own build checks the name;
 3. every frontier node is named by at least one open issue — a frontier result nobody is
    working towards is not on the program, and one whose issues all closed has either been
-   delivered (tag it in ``MathFin/Blueprint.lean`` and delete the frontier entry) or dropped;
-4. every proved MathFin node is named by at least one issue or pull request, open or closed:
+   delivered (tag it in ``MathFinLib/Blueprint.lean`` and delete the frontier entry) or dropped;
+4. every proved MathFinLib node is named by at least one issue or pull request, open or closed:
    its delivery record;
 5. a retired label (``docs/blueprint_retired.toml``: a waypoint folded into a landmark) is named
    by no open issue or pull request, only by closed ones as history; it is never also a
@@ -55,7 +55,7 @@ from pathlib import Path
 
 from . import taxonomy
 
-REPO = "formal-applied-math/formal-mathfin"
+REPO = "formal-applied-math/mathfinlib"
 NODES_JSON = Path("docs/blueprint_nodes.json")
 FRONTIER_TOML = Path("docs/blueprint_frontier.toml")
 RETIRED_TOML = Path("docs/blueprint_retired.toml")
@@ -82,7 +82,7 @@ class Node:
     family: str = ""  # a family key of the same file, or ""
     ground: str = ""  # frontier only: the upstream material a Mathlib-only result builds on
     core: tuple[str, ...] = ()  # frontier only: corpus entries already proving part of it
-    lean: str = ""  # frontier only: the connector's statement in MathFinFrontier/, if stated
+    lean: str = ""  # frontier only: the connector's statement in MathFinLibFrontier/, if stated
 
 
 @dataclass(frozen=True)
@@ -128,7 +128,7 @@ def _lean_status(n: dict) -> str:
     # same classes as tools/blueprint_render.py
     if not n.get("leanOk", True):
         return "partial"
-    if not n.get("module", "").startswith("MathFin"):
+    if not n.get("module", "").startswith("MathFinLib"):
         return "upstream"
     return "proved"
 
@@ -187,13 +187,13 @@ def grows_from_wood(label: str, nodes: dict[str, Node]) -> bool:
     return False
 
 
-CONNECTORS_DIR = Path("MathFinFrontier")
+CONNECTORS_DIR = Path("MathFinLibFrontier")
 _CONNECTOR = re.compile(r"^theorem\s+([^\s:({\[]+)", re.M)
 
 
 def connector_names(root: Path = CONNECTORS_DIR) -> set[str]:
     """The theorems stated in the connector library, by full name (each file's `namespace`
-    lines are not used: connectors are written with their full name, `MathFinFrontier.x`)."""
+    lines are not used: connectors are written with their full name, `MathFinLibFrontier.x`)."""
     return {m.group(1) for p in sorted(root.rglob("*.lean"))
             for m in _CONNECTOR.finditer(p.read_text(encoding="utf-8"))}
 
@@ -209,7 +209,7 @@ def connector_problems(nodes: dict[str, Node], stated: set[str] | None = None) -
             named.setdefault(n.lean, []).append(n.label)
             if n.lean not in stated:
                 out.append(f"frontier node `{n.label}`: `lean` names `{n.lean}`, which is not a "
-                           "theorem of MathFinFrontier/")
+                           "theorem of MathFinLibFrontier/")
     for name in sorted(stated):
         labels = named.get(name, [])
         if len(labels) != 1:
@@ -403,7 +403,7 @@ def check(issues: list[Issue], nodes: dict[str, Node],
         if n.status in ("frontier", "partial") and n.label not in open_named:
             closed = any_named.get(n.label, [])
             why = (f"its issues ({', '.join(f'#{k}' for k in closed)}) are all closed: tag the "
-                   "delivered declaration in MathFin/Blueprint.lean and remove the frontier "
+                   "delivered declaration in MathFinLib/Blueprint.lean and remove the frontier "
                    "entry, or reopen") if closed else "no open issue names it"
             problems.append(Problem(f"{n.status} node `{n.label}`: {why}"))
         if n.status == "proved" and n.label not in any_named:
@@ -427,7 +427,7 @@ def comment_body(issue: Issue, problems: list[Problem]) -> str:
                 f"({', '.join(f'`{n}`' for n in issue.nodes)}).")
     lines = [MARKER,
              "this issue needs a link to the blueprint, the program's map "
-             "([docs/blueprint.md](https://github.com/formal-applied-math/formal-mathfin/blob/main/docs/blueprint.md)).", ""]
+             "([docs/blueprint.md](https://github.com/formal-applied-math/mathfinlib/blob/main/docs/blueprint.md)).", ""]
     lines += [f"- {m}" for m in mine]
     lines += ["", "add a line to the issue body naming the node(s) it advances, e.g.",
               "", "```", "Blueprint: thm:continuous-ftap", "```", "",

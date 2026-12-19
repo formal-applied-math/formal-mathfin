@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 public import Mathlib.MeasureTheory.PiSystem
@@ -29,14 +29,14 @@ independent increments compute; boxes whose windows overlap are not events of th
 
 ## Main definitions
 
-* `MathFin.arrivalCone`: the cone of positive, strictly increasing vectors.
-* `MathFin.IsSeparated`, `MathFin.windowBox`: separated windows and the boxes they cut out.
+* `MathFinLib.arrivalCone`: the cone of positive, strictly increasing vectors.
+* `MathFinLib.IsSeparated`, `MathFinLib.windowBox`: separated windows and the boxes they cut out.
 
 ## Main results
 
-* `MathFin.ext_restrict_arrivalCone`: two finite measures agreeing on every separated window
+* `MathFinLib.ext_restrict_arrivalCone`: two finite measures agreeing on every separated window
   have the same restriction to the cone.
-* `MathFin.ext_of_windowBox`: two probability measures, the second giving the cone mass one,
+* `MathFinLib.ext_of_windowBox`: two probability measures, the second giving the cone mass one,
   that agree on every separated window are equal.
 
 ## References
@@ -50,7 +50,7 @@ arrival times, π-system, Poisson process, uniqueness of measures, MSC 60G55, MS
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Set
 
@@ -250,4 +250,4 @@ theorem ext_of_windowBox {ν₁ ν₂ : Measure (Fin n → ℝ)} [IsProbabilityM
     exact hN₂
   rw [← Measure.restrict_eq_self_of_ae_mem ha₁, ← Measure.restrict_eq_self_of_ae_mem ha₂, hr]
 
-end MathFin
+end MathFinLib

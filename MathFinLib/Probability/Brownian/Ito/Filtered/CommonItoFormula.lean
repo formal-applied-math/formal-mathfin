@@ -6,7 +6,7 @@ Authors: Granville Gu, Anoop R. Menon
 module
 
 public import Mathlib.Order.Interval.Set.Union
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonCovariationL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonCovariationL2
 
 /-!
 # Itô's formula on the common filtration
@@ -65,20 +65,20 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonIto
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonL2
-      MathFin.FilteredIto.CommonPredictable MathFin.FilteredIto.CommonIntegral
-  MathFin.FilteredIto.CommonProcess MathFin.FilteredIto.CommonProcessGeneral
-        MathFin.FilteredIto.CommonContinuous
-  MathFin.FilteredIto.CommonLocality MathFin.FilteredIto.CommonStopping
-        MathFin.FilteredIto.CommonRiemann MathFin.FilteredIto.CommonCovariation
-open MathFin (unifPart)
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
+      MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
+  MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
+        MathFinLib.FilteredIto.CommonContinuous
+  MathFinLib.FilteredIto.CommonLocality MathFinLib.FilteredIto.CommonStopping
+        MathFinLib.FilteredIto.CommonRiemann MathFinLib.FilteredIto.CommonCovariation
+open MathFinLib (unifPart)
 open scoped NNReal ENNReal
 
-local notation "leb" => MathFin.ItoIntegralL2.timeMeasure
+local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
 
@@ -979,7 +979,7 @@ theorem tendsto_rs_family (hB : IsBrownianFamily B ℱ μ)
   · have h2 := tendsto_riemannStieltjes (hB.filtered m) T (hB.filtered m).measurable_eval
       (hBc m) hw.adapted hw.pred hw.bdd hw.cont (φ m)
     refine squeeze_zero (fun n ↦ integral_nonneg fun ω ↦ abs_nonneg _)
-      (fun n ↦ MathFin.integral_abs_le_sqrt_integral_sq (mE m n)) ?_
+      (fun n ↦ MathFinLib.integral_abs_le_sqrt_integral_sq (mE m n)) ?_
     simpa using h2.sqrt
   · refine Eventually.of_forall fun ω ↦ ?_
     simp only [gridIncr_itoFamilyMod]
@@ -1169,4 +1169,4 @@ theorem ito_formula {ι : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq J]
 end Main
 
 end CommonIto
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

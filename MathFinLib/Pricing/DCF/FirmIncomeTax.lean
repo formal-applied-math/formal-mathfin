@@ -5,7 +5,7 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.CostOfCapital
+public import MathFinLib.Pricing.DCF.CostOfCapital
 public import Mathlib.Probability.Process.Adapted
 
 /-!
@@ -41,7 +41,7 @@ discounted cash flow, debt financing, firm income tax, MSC 91G50, JEL G32
 
 open MeasureTheory Filter
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 section FirmIncomeTax
 
@@ -149,4 +149,4 @@ theorem debtCashFlow_add_value {Ω : Type*} (D : ℕ → Ω → ℝ) (r : ℕ �
 
 end DebtFinancing
 
-end MathFin.DCF
+end MathFinLib.DCF

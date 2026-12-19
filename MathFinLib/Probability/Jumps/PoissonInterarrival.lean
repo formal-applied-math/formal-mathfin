@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.Distributions.Poisson.Basic
 
@@ -48,7 +48,7 @@ survival function, MSC 60G55, MSC 60E05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -150,4 +150,4 @@ theorem map_firstArrival_eq_expMeasure [IsProbabilityMeasure μ]
 
 end PoissonInterarrival
 
-end MathFin
+end MathFinLib

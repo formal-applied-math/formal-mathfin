@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Choice.Portfolio.CAPMEquilibrium
-public import MathFin.Pricing.Market
+public import MathFinLib.Init
+public import MathFinLib.Choice.Portfolio.CAPMEquilibrium
+public import MathFinLib.Pricing.Market
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
@@ -44,7 +44,7 @@ loading columns.
   footnote 4; his Theorems I and II are asymptotic). The proof is the finite-dimensional
   duality `(Uᗮ)ᗮ = U` for the span `U` of the price vector and the loading columns in the
   Euclidean space of portfolios on `s`, consumed as a private lemma.
-* `exactFactorNoArbitrage_of_pricingMeasure`: a pricing measure (`MathFin.Market.
+* `exactFactorNoArbitrage_of_pricingMeasure`: a pricing measure (`MathFinLib.Market.
   IsPricingMeasure`) with a deterministic numéraire delivers the condition at the prices of
   the claims paying each asset: the cost of such a portfolio is its discounted expected
   payoff, the factor terms cancel by the zero-exposure condition, and the deflator is the
@@ -57,7 +57,7 @@ loading columns.
   is the payoff of an asset with zero loadings on the set, the risk-free return of the
   market.
 * `factorPremium_eq_marketPremium`: the one-factor case prices exactly as the CAPM
-  equilibrium. With the loading equal to the CAPM beta (`MathFin.beta`) and the market
+  equilibrium. With the loading equal to the CAPM beta (`MathFinLib.beta`) and the market
   portfolio tangent (`CAPM_from_market_equilibrium`), every premia decomposition is
   determined: any pair `lam₀, lam` reproducing the excess returns on `s` has `lam₀ = 0` and
   `lam` the market's expected excess return, so the decomposition takes the security
@@ -81,7 +81,7 @@ security market line, CAPM, MSC 91G15, MSC 91G20, JEL G11, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 open scoped NNReal
@@ -196,7 +196,7 @@ pricing vocabulary: a pricing measure certifies the condition that
 `exists_premia_of_isPricingMeasure` consumes. -/
 theorem exactFactorNoArbitrage_of_pricingMeasure
     {ι κ Ω : Type*} [MeasurableSpace Ω] [Nonempty Ω]
-    {M : MathFin.Market ι Ω} {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q)
+    {M : MathFinLib.Market ι Ω} {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q)
     (f : ℝ≥0 → ℝ) (hN : ∀ τ ω, M.numeraire τ ω = f τ)
     {s : Finset ι} {t : Finset κ} {a : ι → ℝ} {β : ι → κ → ℝ} {F : κ → Ω → ℝ}
     (hR : ∀ i ∈ s, ∀ ω, M.asset i T ω = a i + ∑ k ∈ t, β i k * F k ω) :
@@ -284,7 +284,7 @@ nonzero-loading asset on the set, `factorPremium_eq_marketPremium` pins every pr
 decomposition to `lam₀ = 0` and `lam` the market's excess return. -/
 theorem exists_premia_of_isPricingMeasure
     {ι κ Ω : Type*} [MeasurableSpace Ω] [Nonempty Ω]
-    {M : MathFin.Market ι Ω} {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q)
+    {M : MathFinLib.Market ι Ω} {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q)
     (f : ℝ≥0 → ℝ) (hN : ∀ τ ω, M.numeraire τ ω = f τ)
     {s : Finset ι} {t : Finset κ} {a : ι → ℝ} {β : ι → κ → ℝ} {F : κ → Ω → ℝ}
     (hR : ∀ i ∈ s, ∀ ω, M.asset i T ω = a i + ∑ k ∈ t, β i k * F k ω) :
@@ -309,7 +309,7 @@ theorem lam0_eq_of_zeroLoadingAsset {ι κ : Type*}
 
 open Matrix in
 /-- The one-factor case prices exactly as the CAPM equilibrium: if the single factor's loading
-is the CAPM beta (`MathFin.beta` of the asset's marginal variance in the market portfolio over
+is the CAPM beta (`MathFinLib.beta` of the asset's marginal variance in the market portfolio over
 the market variance `w_M ⬝ᵥ (Sg *ᵥ w_M)`) and the market portfolio satisfies the tangency
 first-order condition, the premia of the arbitrage pricing theory, should they exist (the
 exact-factor no-arbitrage condition supplies them at unit prices,
@@ -342,4 +342,4 @@ theorem factorPremium_eq_marketPremium {ι : Type*} [Fintype ι]
     mul_left_inj' hβ₁] at h2
   exact ⟨h1, h2.symm⟩
 
-end MathFin
+end MathFinLib

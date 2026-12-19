@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.PremiumDilation
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.DilationWeight
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.PremiumDilation
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.DilationWeight
 
 /-!
 # The initial bound for the actual premium under parabolic dilation
@@ -39,7 +39,7 @@ MSC 35K10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -78,4 +78,4 @@ theorem canonicalPremiumDilation_initial_bound {k h ρ : ℝ} (hk : 0 ≤ k)
     rw [hp x hx,hp (ρ*x) (by nlinarith)]
     linarith
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

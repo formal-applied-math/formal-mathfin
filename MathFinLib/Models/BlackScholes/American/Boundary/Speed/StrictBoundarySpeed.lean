@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Speed.IncrementPositivity
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.FlatTail
-public import MathFin.Probability.Analysis.Parabolic.Hopf
+public import MathFinLib.Models.BlackScholes.American.Boundary.Speed.IncrementPositivity
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.FlatTail
+public import MathFinLib.Probability.Analysis.Parabolic.Hopf
 
 /-!
 # Strictly negative boundary speed from the classical pricing contract
@@ -31,7 +31,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open Set
 open scoped Topology ContDiff
@@ -130,4 +130,4 @@ theorem boundary_deriv_neg (hp : DividendPutSolution k h p b) {t : ℝ} (ht : 0 
 
 end DividendPutSolution
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

@@ -5,9 +5,9 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.StochasticIntegralCharacterisation
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.StochasticIntegralCharacterisation
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
 # Predictable versions of stochastic integrals
@@ -31,10 +31,10 @@ stochastic integration, predictable processes, MSC 60H05
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin.StochasticIntegralCharacterisation
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib.StochasticIntegralCharacterisation
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIntegralAgainstMartingale
+open MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM MathFinLib.ItoIntegralAgainstMartingale
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -91,4 +91,4 @@ theorem isStochasticIntegral_itoContinuousMod (hB : IsPreBrownianReal B μ)
     ItoIntegralProcessContinuousModification.itoContinuousMod_modification hB T hBmeas
       hcont φ (min_le_right t T)
 
-end MathFin.StochasticIntegralCharacterisation
+end MathFinLib.StochasticIntegralCharacterisation

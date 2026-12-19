@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.CentralLimitTheorem
 public import Mathlib.Probability.StrongLaw
 
@@ -29,18 +29,19 @@ sampled payoffs `H (Z i)`.
   average, since the pairs are independent and identically distributed.
 
 Nothing here knows about prices: the law of the draws, the payoff and the identification of
-`𝔼[H ∘ Z 0]` with a price are the caller's. `MathFin/Models/BlackScholes/MonteCarloPricer.lean`
+`𝔼[H ∘ Z 0]` with a price are the caller's. `MathFinLib/Models/BlackScholes/MonteCarloPricer.lean`
 reads the standard normal draw and the Black–Scholes payoffs.
 
 ## Main definitions
 
-* `MathFin.MonteCarlo.sampleMean`: the average of `n` sampled payoffs `H (Z i ω)`.
+* `MathFinLib.MonteCarlo.sampleMean`: the average of `n` sampled payoffs `H (Z i ω)`.
 
 ## Main results
 
-* `MathFin.MonteCarlo.sampleMean_tendsto_ae`: almost-sure convergence to `𝔼[H ∘ Z 0]` under
+* `MathFinLib.MonteCarlo.sampleMean_tendsto_ae`: almost-sure convergence to `𝔼[H ∘ Z 0]` under
   pairwise independence.
-* `MathFin.MonteCarlo.sampleMean_clt_library`, `MathFin.MonteCarlo.sampleMean_clt`: the CLT, in
+* `MathFinLib.MonteCarlo.sampleMean_clt_library`, `MathFinLib.MonteCarlo.sampleMean_clt`: the
+  CLT, in
   Mathlib's form and in the desk form `√n · (sampleMean n − 𝔼) ⇒ 𝓝(0, Var)`.
 
 ## References
@@ -55,7 +56,7 @@ simulation pricing, MSC 65C05, MSC 60F15, MSC 60F05, JEL C63
 
 @[expose] public section
 
-namespace MathFin.MonteCarlo
+namespace MathFinLib.MonteCarlo
 
 open MeasureTheory ProbabilityTheory Filter Function
 open scoped Topology
@@ -121,4 +122,4 @@ theorem sampleMean_clt [IsProbabilityMeasure μ] (hH : Measurable H)
   simp only [sampleMean]
   exact key _ _ _ (by positivity)
 
-end MathFin.MonteCarlo
+end MathFinLib.MonteCarlo

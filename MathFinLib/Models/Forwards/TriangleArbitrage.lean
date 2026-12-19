@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.FTAPMultiState
+public import MathFinLib.Pricing.FTAP.FTAPMultiState
 
 /-!
 # Triangle arbitrage: the cross-rate identity from the FTAP
@@ -62,7 +62,7 @@ round trip, MSC 91G20, JEL F31, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- The three **conversion trades** of the currency triangle, as net holdings in
 `(A, B, C)`: row `0` converts one `A` into `S_AB` units of `B`, row `1` one `B` into `S_BC`
@@ -114,4 +114,4 @@ theorem triangleNoArb_solve_third {S_AB S_BC : ℝ} (hab : 0 < S_AB) (hbc : 0 < 
   rw [eq_div_iff hne]
   linear_combination prod_eq_one_of_triangleNoArb h
 
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Models.ModelFree.CarrMadanMarket
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedDriftConstructed
+public import MathFinLib.Init
+public import MathFinLib.Models.ModelFree.CarrMadanMarket
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedDriftConstructed
 public import Mathlib.Analysis.Calculus.BumpFunction.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Support
 
@@ -85,9 +85,9 @@ fair strike, JEL G13, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
-open MeasureTheory Set MathFin.Contracts
+open MeasureTheory Set MathFinLib.Contracts
 
 /-- The gamma swap's replication payoff: `x·log(x/κ) − x + κ` (Jacquier–Slaoui, §2, the
 function `φ = e^{−rT}f` with `f(F_t) = e^{rt}(F_t log(F_t/F₀) − F_t + F₀)`). Its convexity
@@ -143,11 +143,11 @@ theorem gammaSwapPayoff_eq_strip {L U κ S : ℝ} (hL : 0 < L) (hLκ : L ≤ κ)
   rw [hzero, hlogzero, zero_mul, add_zero, zero_add] at h
   exact h
 
-end MathFin
+end MathFinLib
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
-open MeasureTheory Set MathFin.Contracts
+open MeasureTheory Set MathFinLib.Contracts
 open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -336,4 +336,4 @@ theorem IsPricingMeasure.gammaSwapFairStrike_eq_weightedVariance
   rw [hh]
   field_simp [hκ.ne', (show (0 : ℝ) < T from hT).ne']
 
-end MathFin.Market
+end MathFinLib.Market

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Order.Filter.Germ.Basic
 public import Mathlib.Algebra.Module.Projective
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
@@ -45,7 +45,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.FiniteTransfer
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.FiniteTransfer
 open Filter
 noncomputable section
 
@@ -119,4 +119,4 @@ theorem lift_tests (u : ι → ℝ → ℂ) (v : ι → α → ℂ)
   exact ⟨J,hJ,fun i => eventually_top.mp (he i)⟩
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.FiniteTransfer
+end MathFinLib.BlackScholes.AmericanPut.Hyper.FiniteTransfer

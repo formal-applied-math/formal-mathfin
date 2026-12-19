@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonCompensatedIsometryAdapted
+public import MathFinLib.Probability.Jumps.PoissonCompensatedIsometryAdapted
 
 /-!
 # The compensated Poisson random measure is an orthogonal martingale measure
@@ -59,7 +59,7 @@ Lévy process, independent scattering, MSC 60G55, MSC 60G51, MSC 60H05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -476,4 +476,4 @@ theorem integral_bilinear_pairing (N : PoissonRandomMeasure P ν)
     integral_adapted_bilinear_future N hfutms hboxbms hfutsub hboxbsub hfutfin hboxbfin hφ hφint,
     hfutinter]
 
-end MathFin
+end MathFinLib

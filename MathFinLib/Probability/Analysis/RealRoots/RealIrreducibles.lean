@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.RealRoots.QuadraticRootSignature
+public import MathFinLib.Probability.Analysis.RealRoots.QuadraticRootSignature
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-! # Monic irreducible real polynomials
@@ -28,7 +28,7 @@ irreducible real polynomials, fundamental theorem of algebra, linear or quadrati
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 open Polynomial
 
 /-- Every monic irreducible real polynomial is linear or a strictly positive
@@ -67,4 +67,4 @@ theorem monic_real_irreducible_cases (p : ℝ[X]) (hm : p.Monic) (hi : Irreducib
     simp only [map_add, map_pow] at hsC
     linear_combination -X * haC - hsC
 
-end MathFin
+end MathFinLib

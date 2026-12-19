@@ -5,8 +5,8 @@ Authors: Yang Ye, Huishu Xue
 -/
 module
 
-public import MathFin.Models.Credit.DefaultTime
-public import MathFin.Models.Credit.DefaultTimeMesh
+public import MathFinLib.Models.Credit.DefaultTime
+public import MathFinLib.Models.Credit.DefaultTimeMesh
 
 /-!
 # The CDS with the accrual convention, CS01 and jump to default
@@ -85,7 +85,7 @@ par spread, MSC 91G40, JEL G12, JEL G33
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -212,7 +212,7 @@ theorem value_cdsBuyerAccrual_eq_zero_iff (hτ : Measurable τ)
 
 section Cox
 
-open MathFin.Cox
+open MathFinLib.Cox
 
 variable {μ : Measure Ω} [IsProbabilityMeasure μ] {h : ℝ → ℝ}
 
@@ -388,4 +388,4 @@ theorem abs_cdsAccrualGrid_le {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s
 end ConventionCost
 
 
-end MathFin.Contracts
+end MathFinLib.Contracts

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.ValueAtRisk
-public import MathFin.Probability.Analysis.Bisection
+public import MathFinLib.Risk.ValueAtRisk
+public import MathFinLib.Probability.Analysis.Bisection
 
 /-!
 # Value-at-risk by bisection
@@ -41,7 +41,7 @@ root finding, MSC 91G60, MSC 91G70, JEL C63
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Set Filter Topology
 
@@ -73,4 +73,4 @@ theorem tendsto_bisectMid_valueAtRisk (hX : AEMeasurable X P) (hα : α ∈ Ioo 
   tendsto_bisectMid (fun _ _ ↦ (lt_valueAtRisk_iff hX hα).symm)
     (valueAtRisk_mem_Icc_of_bracket hX hα hlo hhi)
 
-end MathFin
+end MathFinLib

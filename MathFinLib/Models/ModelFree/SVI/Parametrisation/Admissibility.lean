@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Parametrisation.Reduction
+public import MathFinLib.Models.ModelFree.SVI.Parametrisation.Reduction
 
 /-! # Positive variance as a polynomial gate
 
@@ -41,7 +41,7 @@ positive variance, raw SVI, polynomial sign gate, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 
 /-- Positivity of a quadratic on the open positive half-line. The strict
@@ -128,4 +128,4 @@ theorem varianceGate_iff (p : Params) (hs : 0 < p.sigma) (hb : 0 ≤ p.b)
   simpa [varianceGate, hb0, hbpos, A] using hq.symm
 
 end SVI
-end MathFin
+end MathFinLib

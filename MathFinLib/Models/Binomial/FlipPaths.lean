@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.FiniteProductPaths
+public import MathFinLib.Probability.Discrete.FiniteProductPaths
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring.RingNF
@@ -52,7 +52,7 @@ conditional expectation on a tree, MSC 91G20, MSC 60G42, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 variable {q : ℝ} {M S : ℕ → (ℕ → Bool) → ℝ}
 
@@ -92,4 +92,4 @@ theorem repr_one_step
     field_simp
     ring
 
-end MathFin
+end MathFinLib

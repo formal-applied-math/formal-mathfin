@@ -5,8 +5,8 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.MarketValue
-public import MathFin.Models.Binomial.PathMeasure
+public import MathFinLib.Pricing.DCF.MarketValue
+public import MathFinLib.Models.Binomial.PathMeasure
 public import Mathlib.Tactic.NormNum
 
 /-!
@@ -40,7 +40,7 @@ discounted cash flow, conditional expectation, firm valuation, MSC 91G50, JEL G3
 open MeasureTheory Filter
 open scoped NNReal
 
-namespace MathFin.DCF.TwoPeriodExample
+namespace MathFinLib.DCF.TwoPeriodExample
 
 /-- The fair coin-flip probability law on infinite Boolean paths. -/
 noncomputable def law : Measure (ℕ → Bool) :=
@@ -131,4 +131,4 @@ theorem value_zero {V : ℕ → (ℕ → Bool) → ℝ}
     Finset.sum_singleton, hd1, hd2, h1, h2]
   norm_num
 
-end MathFin.DCF.TwoPeriodExample
+end MathFinLib.DCF.TwoPeriodExample

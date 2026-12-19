@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.LocalVol.ForwardSmile
-public import MathFin.Probability.Gaussian.NormalTail
+public import MathFinLib.Models.LocalVol.ForwardSmile
+public import MathFinLib.Probability.Gaussian.NormalTail
 
 /-!
 # The tail condition for the Black form
@@ -40,7 +40,7 @@ no-arbitrage, smile, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open ProbabilityTheory ForwardSmile Filter Topology
 
@@ -99,4 +99,4 @@ theorem blackForm_tendsto_zero_iff_dpl_tendsto_atBot (w : ℝ → ℝ) (hw : ∀
       linarith [hmills k]
     simpa [blackForm] using (tendsto_Phi_atBot.comp h).sub hE0
 
-end MathFin
+end MathFinLib

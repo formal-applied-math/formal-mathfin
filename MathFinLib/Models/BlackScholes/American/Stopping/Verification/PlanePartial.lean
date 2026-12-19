@@ -5,7 +5,7 @@ Authors: Robert Martin, Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Analysis.Calculus.ContDiff.Comp
@@ -43,7 +43,7 @@ Fréchet derivative, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open scoped ContDiff
 
@@ -72,4 +72,4 @@ theorem planePartial_hasDeriv_space {G : ℝ × ℝ → ℝ} {t w : ℝ}
   simpa only [Function.comp_def,id_eq,planePartial] using hG.hasFDerivAt.comp_hasDerivAt w
     ((hasDerivAt_const w t).prodMk (hasDerivAt_id w))
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

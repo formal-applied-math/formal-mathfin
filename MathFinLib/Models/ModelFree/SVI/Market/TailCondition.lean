@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.SigmaZero.ExtendedFormula
-public import MathFin.Models.ModelFree.PriceBounds
-public import MathFin.Models.ModelFree.CallPriceFunction
-public import MathFin.Models.ModelFree.BlackFormTail
+public import MathFinLib.Models.ModelFree.SVI.SigmaZero.ExtendedFormula
+public import MathFinLib.Models.ModelFree.PriceBounds
+public import MathFinLib.Models.ModelFree.CallPriceFunction
+public import MathFinLib.Models.ModelFree.BlackFormTail
 
 /-! # The tail condition for raw SVI, and butterfly-freeness
 
@@ -70,7 +70,7 @@ arbitrage-free SVI, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 
 open Filter Topology Set ProbabilityTheory MeasureTheory
@@ -172,10 +172,10 @@ theorem tendsto_dpl_atBot_iff (p : Params) (hb : 0 ≤ p.b)
 
 /-- The SVI-smiled call is at most `Φ(d₊)`. -/
 theorem blackCall_le_Phi_dpl (p : Params) (K : ℝ) :
-    blackCall p K ≤ MathFin.Phi (dpl (Real.log K) (variance p (Real.log K))) := by
+    blackCall p K ≤ MathFinLib.Phi (dpl (Real.log K) (variance p (Real.log K))) := by
   simp only [blackCall, ForwardSmile.blackForm]
   linarith [mul_nonneg (Real.exp_pos (Real.log K)).le
-    (MathFin.Phi_nonneg (dmi (Real.log K) (variance p (Real.log K))))]
+    (MathFinLib.Phi_nonneg (dmi (Real.log K) (variance p (Real.log K))))]
 
 /-- The Black–Scholes hypothesis at the smile's volatility, on the standard normal space. -/
 theorem bsCallHyp_smile (p : Params) {K : ℝ} (hK : 0 < K) (hw : 0 < variance p (Real.log K)) :
@@ -186,19 +186,19 @@ theorem bsCallHyp_smile (p : Params) {K : ℝ} (hK : 0 < K) (hw : 0 < variance p
 theorem bsSmile_nonneg (p : Params) {K : ℝ} (hK : 0 < K) (hw : 0 < variance p (Real.log K)) :
     0 ≤ bsSmile p K := by
   rw [bsSmile_eq_formula p hK hw]
-  exact MathFin.bsCallFormula_nonneg (bsCallHyp_smile p hK hw)
+  exact MathFinLib.bsCallFormula_nonneg (bsCallHyp_smile p hK hw)
 
 /-- The SVI-smiled call is at least the forward payoff `1 − K`. -/
 theorem one_sub_le_bsSmile (p : Params) {K : ℝ} (hK : 0 < K)
     (hw : 0 < variance p (Real.log K)) : 1 - K ≤ bsSmile p K := by
   rw [bsSmile_eq_formula p hK hw]
-  simpa using MathFin.bsCallFormula_ge_forward_lower_bound (bsCallHyp_smile p hK hw)
+  simpa using MathFinLib.bsCallFormula_ge_forward_lower_bound (bsCallHyp_smile p hK hw)
 
 /-- The SVI-smiled call is at most `1`. -/
 theorem bsSmile_le_one (p : Params) {K : ℝ} (hK : 0 < K) (hw : 0 < variance p (Real.log K)) :
     bsSmile p K ≤ 1 :=
   (blackCall_eq_bsSmile p K hK hw).symm.trans_le
-    ((blackCall_le_Phi_dpl p K).trans (MathFin.Phi_le_one _))
+    ((blackCall_le_Phi_dpl p K).trans (MathFinLib.Phi_le_one _))
 
 /-- **The smiled call at large strikes is the Black form at large log-strikes**: `bsSmile p`
 tends to `0` at `∞` iff `blackForm k (w k)` does, `w` the SVI total variance. -/
@@ -291,4 +291,4 @@ theorem butterflyFreeFormula_iff_isNormalizedCallPrice (p : Params) :
     exact ⟨⟨hs, hb, hr, hw, hC.convexOn⟩, ((isNormalizedCallPrice_bsSmile_iff p hb hw).1 hC).2⟩
 
 end SVI
-end MathFin
+end MathFinLib

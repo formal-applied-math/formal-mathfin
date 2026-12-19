@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.AmericanWaiting
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.ContactRule
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalTransition
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.AmericanWaiting
+public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.ContactRule
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.ClassicalTransition
 
 /-! # Supermartingality of the canonical normalized American price
 
@@ -38,11 +38,11 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
-open MathFin.ItoLocalMartingale (nullAugmentation supermartingale_nullAugmentation)
+open MathFinLib.ItoLocalMartingale (nullAugmentation supermartingale_nullAugmentation)
 
 /-- The candidate in the normalized conventions: `Real.exp (-k*(min t T))` times the canonical
 price at the Brownian log-state at remaining time `T-min t T`. -/
@@ -98,4 +98,4 @@ theorem canonicalDiscountedPrice_usual_supermartingale {k h : ℝ} (hk : 0 ≤ k
   exact bounded_continuous_supermartingale_rightCont (supermartingale_nullAugmentation hu)
     (canonicalDiscountedPrice_continuous hk x T) (canonicalDiscountedPrice_bound hk x T)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

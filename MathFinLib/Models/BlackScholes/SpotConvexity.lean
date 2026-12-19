@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Models.BlackScholes.GreekSigns
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.GreekSigns
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.Smooth.Flat
@@ -57,7 +57,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set Real ProbabilityTheory
 
@@ -110,4 +110,4 @@ theorem bsCallFormula_spot_tangent_le {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < 
   · simp
   · exact (bsCallFormula_spot_tangent_lt hK hσ hτ hS₀ hs hne).le
 
-end MathFin
+end MathFinLib

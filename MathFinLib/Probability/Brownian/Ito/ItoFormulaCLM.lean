@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaTD
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTD
 
 /-! # CLM-identified continuous-time Itô formula (L²), time-independent case
 
@@ -36,9 +36,9 @@ Itô formula, Itô lemma, L² Itô formula, Brownian motion, stochastic integral
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM ItoIntegralBrownian
 open scoped NNReal Topology
@@ -108,4 +108,4 @@ theorem ito_formula_L2_bddDeriv_mk {X : ℝ≥0 → Ω → ℝ} (hX : IsPreBrown
     (fun t ↦ IsPreBrownianReal.measurable_mk (h := hX) t)
     (fun ω ↦ IsPreBrownianReal.continuous_mk (h := hX) ω) T hf hf' hf'' hf1 hf2 hf3
 
-end MathFin
+end MathFinLib

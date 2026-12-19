@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
-public import MathFin.Probability.Brownian.WienerExponentialTotality
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
+public import MathFinLib.Probability.Brownian.WienerExponentialTotality
 public import Mathlib.Algebra.Order.Archimedean.Real.Hom
 
 /-!
@@ -80,9 +80,9 @@ market completeness, Doléans exponential, hedging a claim, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open ItoIntegralCLM ItoIntegralL2 ItoIntegralProcessGeneral
@@ -352,4 +352,4 @@ theorem martingale_representation (hBmeas : ∀ t, Measurable (B t))
   filter_upwards [key t ht, key 0 zero_le, hzero] with ω h1 h2 h3
   rw [h1, h2, h3, add_zero]
 
-end MathFin
+end MathFinLib

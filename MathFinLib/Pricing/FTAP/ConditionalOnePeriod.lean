@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.ConditionalFibre
-public import MathFin.Pricing.FTAP.DensityPasting
-public import MathFin.Pricing.FTAP.NoArbitrageLocal
-public import MathFin.Probability.Analysis.CondDistribSub
+public import MathFinLib.Pricing.FTAP.ConditionalFibre
+public import MathFinLib.Pricing.FTAP.DensityPasting
+public import MathFinLib.Pricing.FTAP.NoArbitrageLocal
+public import MathFinLib.Probability.Analysis.CondDistribSub
 
 /-!
 # The conditional one-period fundamental theorem on a general probability space
@@ -56,7 +56,7 @@ measurable selection, regular conditional distribution, JEL G13, MSC 91G20, MSC 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology OnePeriodVector
 
@@ -302,4 +302,4 @@ theorem exists_isOnePeriodDensity {m0 : MeasurableSpace Ω} {𝓕 : Filtration �
     (ν := ν) (X := S (t + 1) - S t) (hS₁.sub (hS₀.mono (𝓕.mono t.le_succ))) hNA
   exact ⟨Z, hZm, hZ01, ae_of_all _ hZpos, fun g hg hgb ↦ by simpa using hZ g hg hgb⟩
 
-end MathFin
+end MathFinLib

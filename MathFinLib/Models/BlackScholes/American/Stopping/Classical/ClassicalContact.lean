@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.FirstContact
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalCandidate
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.FirstContact
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.ClassicalCandidate
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
 
 /-!
 # The first-contact rule of a put envelope
@@ -44,10 +44,10 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory Set
-open MathFin.BlackScholes.AmericanPut.Boundary
+open MathFinLib.BlackScholes.AmericanPut.Boundary
 open scoped NNReal
 
 variable {Ω : Type*} [MeasurableSpace Ω]
@@ -78,14 +78,14 @@ theorem frozenPutReward_adapted (hW : Adapted 𝓕 W) (T : ℝ≥0) :
   intro t
   have hw : @Measurable Ω ℝ (𝓕 t) _ (W (min t T)) :=
     (hW _).mono (𝓕.mono (min_le_left t T)) le_rfl
-  unfold frozenPutReward putReward MathFin.gbmValue
+  unfold frozenPutReward putReward MathFinLib.gbmValue
   dsimp only
   fun_prop
 
 omit [MeasurableSpace Ω] in
 theorem frozenPutReward_continuous (hW : ∀ ω, Continuous (fun t => W t ω)) (T : ℝ≥0) (ω : Ω) :
     Continuous (fun t => frozenPutReward W K r q σ S T t ω) := by
-  unfold frozenPutReward putReward MathFin.gbmValue
+  unfold frozenPutReward putReward MathFinLib.gbmValue
   fun_prop
 
 omit [MeasurableSpace Ω] in
@@ -249,4 +249,4 @@ theorem classical_price_eq_value_of_contact_verification
     (classicalContactRule r q σ hp hadapt hpaths hK hS T)
     (Filter.Eventually.of_forall (classicalContactRule_contact hp hadapt hpaths hK hS T)) hmart
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

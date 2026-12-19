@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.ModelFree.CarrMadan
+public import MathFinLib.Models.ModelFree.CarrMadan
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
@@ -61,7 +61,7 @@ JEL G13, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Set Function
 
@@ -320,4 +320,4 @@ theorem integral_log_eq_strip (hκ : 0 < κ) (hpos : ∀ᵐ y ∂μ, 0 < y)
         rw [integral_sub hFint hsum, integral_add hA hB]
     _ = _ := by rw [hF, integral_putLeg hpos hA, integral_callLeg hκ hpos hB]; ring
 
-end MathFin
+end MathFinLib

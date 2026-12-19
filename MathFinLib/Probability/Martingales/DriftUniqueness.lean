@@ -5,9 +5,9 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Probability.Martingales.DriftPath
-public import MathFin.Probability.Brownian.Ito.TimeMeasureIntegral
-public import MathFin.Probability.Martingales.FiniteVariationLocalMartingale
+public import MathFinLib.Probability.Martingales.DriftPath
+public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
+public import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
 
 /-!
 # A drift plus a continuous local martingale is a local martingale iff the drift vanishes
@@ -63,7 +63,7 @@ Morton, MSC 60G44, MSC 60H05, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace DriftUniqueness
 
 open MeasureTheory ProbabilityTheory Filter Set Topology
@@ -271,4 +271,4 @@ theorem isLocalMartingale_iff_drift_eq_zero_of_horizon [IsProbabilityMeasure P] 
 
 end DriftUniqueness
 
-end MathFin
+end MathFinLib

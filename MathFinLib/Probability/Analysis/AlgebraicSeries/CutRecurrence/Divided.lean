@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Flip
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Odd
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Flip
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Odd
 
 /-!
 # The odd part of the cut recurrence
@@ -35,7 +35,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open PowerSeries
 
@@ -59,4 +59,4 @@ theorem divided_step {v γ : ℂ} {u : ℕ → ℂ} {a : PowerSeries ℂ}
   simp only [div_eq_mul_inv]
   ring
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.IntegralBase
-public import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonLift
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
 
 /-!
 # Locality of the Itô integral for the natural filtration
@@ -16,7 +16,7 @@ public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
 The Itô integral is linear over the `𝓕_a`-measurable random scalars, provided the integrand lives
 on `(a, T]` (`∫₀ᵀ Z·φ dB = Z·∫₀ᵀ φ dB`), and an integrand on one side of a time `u` has an
 integral on that side too. The proofs, for an arbitrary filtration `ℱ` against which `B` is a
-Brownian motion, are in `MathFin.FilteredIto.CommonLocality`, together with the scaling operator
+Brownian motion, are in `MathFinLib.FilteredIto.CommonLocality`, together with the scaling operator
 `smulAdaptedCLM`, the integrand `smulAdapted`, the restriction `restrictAfterCLM` and the
 restarted simple process `afterStepSP`.
 
@@ -50,10 +50,10 @@ time locality, MSC 60H05, MSC 60G07
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-open MathFin.FilteredIto.CommonLocality (smulAdapted restrictAfterCLM)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto.CommonLocality (smulAdapted restrictAfterCLM)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory ItoIntegralCLM ItoIntegralL2 ItoIntegralProcessGeneral
 open scoped NNReal ENNReal
@@ -145,4 +145,4 @@ theorem itoIntegralCLM_restrictAfterCLM (T u : ℝ≥0) (huT : u ≤ T)
   exact FilteredIto.CommonLocality.itoIntegralCLMT_restrictAfterCLM
     (hB.isFilteredPreBrownian hBmeas) T u huT hBmeas φ
 
-end MathFin
+end MathFinLib

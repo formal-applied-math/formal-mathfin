@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.MarketCompletenessInPrice
-public import MathFin.Probability.Discrete.MartingaleTransform
+public import MathFinLib.Pricing.MarketCompletenessInPrice
+public import MathFinLib.Probability.Discrete.MartingaleTransform
 
 /-! # The pricing measure, from a square-integrable density
 
@@ -32,7 +32,7 @@ isometry. So it suffices that it vanish on a dense set, and:
 * on a **single band** `Z·1_{(a,b]}` the integral is `Z·(S_b − S_a)`
   (`itoIntegralAgainst_elementary`, the price's increments being the Itô integral's), whose
   `Q`-mean is zero because `S` is a `Q`-martingale and `Z` is bounded and `𝓕_a`-measurable —
-  this is `MathFin.integral_inner_sub_eq_zero`, needing no stochastic integration at all;
+  this is `MathFinLib.integral_inner_sub_eq_zero`, needing no stochastic integration at all;
 * a **simple process** is the finite sum of its bands (`simpleAssemblyOfMeasure_eq_sum_bands`),
   so the functional vanishes there by linearity;
 * the simple processes are **dense** in `L²(⟨S⟩)`
@@ -91,9 +91,9 @@ MSC 60G44, JEL G13
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyOfMeasure)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyOfMeasure)
+namespace MathFinLib
 namespace PricingMeasureL2Density
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM LpMulIsometry
@@ -299,4 +299,4 @@ theorem exists_density_price_martingale (T : ℝ≥0) (hBmeas : ∀ t, Measurabl
     rw [withDensity_congr_ae h1, withDensity_one]
 
 end PricingMeasureL2Density
-end MathFin
+end MathFinLib

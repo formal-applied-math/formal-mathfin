@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.ValueAtRisk
+public import MathFinLib.Risk.ValueAtRisk
 
 /-!
 # Value-at-risk of a sum under dependence uncertainty: the dual bound
@@ -53,7 +53,7 @@ rearrangement, Fréchet class, MSC 91G70, MSC 60E15, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -147,4 +147,4 @@ theorem valueAtRisk_sum_le_of_capCall [∀ i, IsProbabilityMeasure (μ i)]
       (ae_of_all _ fun _ ↦ (Real.norm_of_nonneg (capCall_nonneg hc)).trans_le (capCall_le_one hc)))
     (fun _ ↦ one_le_sum_capCall hc) hmass
 
-end MathFin
+end MathFinLib

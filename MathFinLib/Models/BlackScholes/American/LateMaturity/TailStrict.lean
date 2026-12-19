@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailIncrement
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailRecovery
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailIncrement
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailRecovery
 
 /-!
 # Strict exercise boundary monotonicity at all positive maturities
@@ -37,7 +37,7 @@ MSC 35K10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 
 open Set Stopping Boundary Hyper
 open scoped Topology ContDiff
@@ -155,4 +155,4 @@ theorem mul_canonicalStockBoundary_lt_rate {k h t : ‚Ñù} (hk : 0 < k) (hh : 0 ‚â
   have hs := canonicalStockBoundary_strictAntiOn_pos hk hh (half_pos ht) ht (half_lt_self ht)
   exact (mul_lt_mul_of_pos_left hs hh').trans_le (weak_carry hk hh (half_pos ht))
 
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

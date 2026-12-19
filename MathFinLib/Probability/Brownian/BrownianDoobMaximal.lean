@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.DoobLpMaximalInequality
-public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Discrete.DoobLpMaximalInequality
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import BrownianMotion.Gaussian.BrownianMotion
 public import BrownianMotion.Auxiliary.Martingale
 
@@ -59,7 +59,7 @@ theorem IsFilteredPreBrownian.eLpNorm_two_eq (hB : IsFilteredPreBrownian B 𝓕 
   have hmem : MemLp (B s) 2 P := (hB.hasLaw_eval s).memLp (memLp_id_gaussianReal 2)
   have hint : ∫ ω, B s ω ^ 2 ∂P = s := by
     have h := (hB.hasLaw_eval s).integral_comp (f := fun x : ℝ ↦ x ^ 2) (by fun_prop)
-    simpa only [Function.comp_def, MathFin.integral_sq_gaussianReal] using h
+    simpa only [Function.comp_def, MathFinLib.integral_sq_gaussianReal] using h
   have hnorm : ∫ ω, ‖B s ω‖ ^ (2 : ℝ) ∂P = s := by
     rw [← hint]
     refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)

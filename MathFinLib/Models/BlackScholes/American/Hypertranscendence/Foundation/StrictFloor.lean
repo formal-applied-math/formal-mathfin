@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Deficit
-public import MathFin.Probability.Analysis.Parabolic.SlantedHopf
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Tangency
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.BoundarySemicontinuity
-public import MathFin.Probability.Analysis.Parabolic.StrongPositivity
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Deficit
+public import MathFinLib.Probability.Analysis.Parabolic.SlantedHopf
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Tangency
+public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.BoundarySemicontinuity
+public import MathFinLib.Probability.Analysis.Parabolic.StrongPositivity
 
 /-! # The perpetual boundary cannot be attained at finite maturity
 
@@ -38,9 +38,9 @@ MSC 35R35, MSC 35K10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.BlackScholes.AmericanPut.Stopping
+open MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Boundary Stopping Set
 variable {k h m d a t : ℝ}
 
@@ -94,4 +94,4 @@ theorem log_floor_strict (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     Real.log (floorBoundary k h) < canonicalLogBoundary k h t :=
   Real.log_lt_log (floor_pos hk h) (stock_floor_strict hk hh ht)
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

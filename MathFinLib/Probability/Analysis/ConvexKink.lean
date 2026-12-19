@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.RingTheory.Flat.TorsionFree
@@ -35,7 +35,7 @@ convexity across a kink, one-sided derivatives, convex pieces, MSC 26A51
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 open Set
 
 /-- If two adjacent secant slopes are both at least `L`, so is the joined secant slope. -/
@@ -93,4 +93,4 @@ theorem convexOn_Ioi_of_convex_pieces {f : ℝ → ℝ} {J dl dr : ℝ}
     exact secant_join_upper hxJ hJy
       (((hL hx hxJ).trans (hjump.trans (hR hJy))).trans hJyz) hJyz
 
-end MathFin
+end MathFinLib

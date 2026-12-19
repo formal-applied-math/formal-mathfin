@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailGauge
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonHopf
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailGauge
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonHopf
 
 /-!
 # Contact comparison for the high-dividend put
@@ -29,7 +29,7 @@ American put, exercise boundary, late maturity, convexity, MSC 35R35, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 
 open Set Filter Boundary
 open Boundary.Comparison (profile_data profile straightDifference straightPrice
@@ -225,4 +225,4 @@ theorem no_contact_of_past_line_below_and_terminal_positive
   no_contact_of_interval_positive hp hA hAT hcontact hline hx₁ hpos
     (fun t ht ↦ hinterval t (hA.trans ht.1))
 
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

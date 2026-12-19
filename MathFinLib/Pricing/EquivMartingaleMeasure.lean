@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Martingales.EquivMeasure
-public import MathFin.Probability.Martingales.MartingaleFrozen
+public import MathFinLib.Probability.Martingales.EquivMeasure
+public import MathFinLib.Probability.Martingales.MartingaleFrozen
 
 /-!
 # Equivalent martingale measures up to a horizon
@@ -49,7 +49,7 @@ finite horizon, MSC 60G44, MSC 60G42, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 
@@ -92,4 +92,4 @@ theorem condExp_eq (h : IsEMM 𝓕 P S T Q) {s t : ι} (hst : s ≤ t) (ht : t �
 
 end IsEMM
 
-end MathFin
+end MathFinLib

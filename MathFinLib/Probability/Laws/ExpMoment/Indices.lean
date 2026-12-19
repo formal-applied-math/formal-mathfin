@@ -5,8 +5,8 @@ Authors: Pavel Gusev, Yang Ye
 -/
 module
 
-public import MathFin.Probability.Analysis.LogDominated
-public import MathFin.Probability.Laws.CallTransform
+public import MathFinLib.Probability.Analysis.LogDominated
+public import MathFinLib.Probability.Laws.CallTransform
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
@@ -104,7 +104,7 @@ mixture of laws, moment explosion, all moments finite, MSC 60E05, MSC 60E10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal NNReal Topology
@@ -704,4 +704,4 @@ theorem mul_exp_le_integral_call_expAtomLaw {K : ℝ}
 
 end Atoms
 
-end MathFin
+end MathFinLib

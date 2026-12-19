@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ODEComparison
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ODEComparison
 public import Mathlib.Analysis.Calculus.Deriv.Inv
-public import MathFin.Probability.Analysis.QuadraticRoots
+public import MathFinLib.Probability.Analysis.QuadraticRoots
 
 /-!
 # Straight-line comparison for the dividend-paying American put
@@ -51,7 +51,7 @@ Chen–Chadam–Jiang–Zheng, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison
 
 open scoped ContDiff
 
@@ -428,4 +428,4 @@ theorem straightPrice_liu_range_dominates {k h c d x t : ℝ}
     1 - Real.exp x ≤ straightPrice k h c d x t :=
   straightPrice_dominates hh (by linarith) hc hd ht hx
 
-end MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+end MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison

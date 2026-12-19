@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.Gaussian
-public import MathFin.Probability.Gaussian.StandardNormal
-public import MathFin.Probability.Gaussian.GaussianPartialMoments
+public import MathFinLib.Risk.Gaussian
+public import MathFinLib.Probability.Gaussian.StandardNormal
+public import MathFinLib.Probability.Gaussian.GaussianPartialMoments
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -68,7 +68,7 @@ stop-loss transform, expected shortfall, MSC 91G70, MSC 90C25, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -226,4 +226,4 @@ lemma gaussianCVaR_eq_VaR_plus_tail_term (μ σ z α : ℝ) :
   unfold gaussianCVaR gaussianVaR
   ring
 
-end MathFin
+end MathFinLib

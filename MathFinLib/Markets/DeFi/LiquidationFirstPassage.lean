@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Markets.DeFi.LiquidationAsStructuralDefault
-public import MathFin.Models.Credit.BlackCox
+public import MathFinLib.Markets.DeFi.LiquidationAsStructuralDefault
+public import MathFinLib.Models.Credit.BlackCox
 
 /-!
 # Liquidation before maturity is Black–Cox first-passage default
@@ -49,7 +49,7 @@ MSC 91G40, MSC 91G80, JEL G33
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -90,4 +90,4 @@ theorem prob_exists_healthFactorV1_lt_one_eq_blackCoxPD (hB : IsBrownianReal B �
   simp_rw [DeFi.Aave.healthFactorV1_lt_one_iff hdebt, ← lt_div_iff₀ hLT]
   exact h
 
-end MathFin
+end MathFinLib

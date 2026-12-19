@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.HJMLogBond
-public import MathFin.Probability.Brownian.Ito.StochasticFubini
-public import MathFin.Probability.Brownian.Ito.ItoIntegralLocality
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
+public import MathFinLib.Models.Rates.HJMLogBond
+public import MathFinLib.Probability.Brownian.Ito.StochasticFubini
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocality
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
 
 /-!
 # The log-bond dynamics of the Heath–Jarrow–Morton model at a fixed time
@@ -66,13 +66,13 @@ JEL E43, MSC 60H05, MSC 91G30
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-open MathFin.FilteredIto.CommonLocality (restrictAfterCLM coeFn_restrictAfterCLM)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto.CommonLocality (restrictAfterCLM coeFn_restrictAfterCLM)
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace HJM
 
 open ItoIntegralL2 ItoIntegralProcessGeneral StochasticFubini
@@ -216,4 +216,4 @@ theorem log_bond_dynamics (ht : t ≤ T) (hT : T ≤ H)
 end HJMModel
 
 end HJM
-end MathFin
+end MathFinLib

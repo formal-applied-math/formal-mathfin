@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndicator
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndicator
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
 
 /-!
 # The geometric-average Asian option: `n` averaging dates, closed-form price
@@ -58,7 +58,7 @@ Wiener integral, lognormal, MSC 91G20, MSC 60J65, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped NNReal
@@ -245,4 +245,4 @@ theorem geomAsianN_call_price (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
   simp_rw [hterm] at hbs
   exact hbs
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.BivariateNormalCDF
-public import MathFin.Probability.Dependence.Sklar
+public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
+public import MathFinLib.Probability.Dependence.Sklar
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -75,7 +75,7 @@ comonotonicity, default correlation, correlation bounds, dependence, MSC 62H05, 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Function
 
@@ -501,4 +501,4 @@ theorem covariance_eq_integral_copulaOf (hX : MemLp X 2 P) (hY : MemLp Y 2 P)
 
 end Copula
 
-end MathFin
+end MathFinLib

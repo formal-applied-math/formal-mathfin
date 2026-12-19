@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
@@ -76,7 +76,7 @@ zero-coupon yield, MSC 91G30, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology
 
@@ -229,4 +229,4 @@ theorem tendsto_nssYield_atTop (β₀ β₁ β₂ β₃ l₁ l₂ : ℝ)
         ((hs2.sub he2).const_mul β₃))
   simpa using h
 
-end MathFin
+end MathFinLib

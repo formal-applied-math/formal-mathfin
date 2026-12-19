@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonCovariation
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonCovariation
 
 /-!
 # Covariation of continuous `L²` kernels
@@ -43,17 +43,17 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonCovariation
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonL2
-      MathFin.FilteredIto.CommonPredictable MathFin.FilteredIto.CommonIntegral
-  MathFin.FilteredIto.CommonProcess MathFin.FilteredIto.CommonProcessGeneral
-        MathFin.FilteredIto.CommonContinuous
-  MathFin.FilteredIto.CommonLocality MathFin.FilteredIto.CommonStopping
-        MathFin.FilteredIto.CommonRiemann
-open MathFin (unifPart)
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
+      MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
+  MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
+        MathFinLib.FilteredIto.CommonContinuous
+  MathFinLib.FilteredIto.CommonLocality MathFinLib.FilteredIto.CommonStopping
+        MathFinLib.FilteredIto.CommonRiemann
+open MathFinLib (unifPart)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -175,7 +175,7 @@ theorem tendsto_truncKernel (T : ℝ≥0) {h : ℝ≥0 → Ω → ℝ} (hh : Con
         exact tendsto_const_nhds.congr' (hev.mono fun k hk => ((hp k).trans hk).symm))
     simpa using key
   have h2 : Tendsto (fun k : ℕ ↦ ‖truncKernel (μ := μ) T hh k - φ‖ ^ 2) atTop (𝓝 0) := by
-    simp_rw [MathFin.lp_two_norm_sq]; exact hint
+    simp_rw [MathFinLib.lp_two_norm_sq]; exact hint
   have h3 := (Real.continuous_sqrt.tendsto 0).comp h2
   simp only [Function.comp_def, Real.sqrt_sq (norm_nonneg _), Real.sqrt_zero] at h3
   exact h3
@@ -202,12 +202,12 @@ lemma sum_integral_incrM_sq_le (hW : IsFilteredPreBrownian W ℱ μ)
       = ∫ p, (band T (unifPart T n j) (unifPart T n (j + 1)) hW.measurable_eval z p) ^ 2
           ∂(trimMeasureT (μ := μ) T ℱ) := by
     intro j hj
-    rw [← MathFin.lp_two_norm_sq, ← itoIntegralCLMT_norm hW T, MathFin.lp_two_norm_sq]
+    rw [← MathFinLib.lp_two_norm_sq, ← itoIntegralCLMT_norm hW T, MathFinLib.lp_two_norm_sq]
     refine integral_congr_ae ?_
     filter_upwards [incrM_ae_eq hW hWc T (Finset.mem_range.mp hj) z] with ω hω
     rw [← hω]
   rw [Finset.sum_congr rfl hterm, ← integral_finsetSum _ fun j _ => (Lp.memLp _).integrable_sq,
-    MathFin.lp_two_norm_sq]
+    MathFinLib.lp_two_norm_sq]
   refine integral_mono_ae (integrable_finsetSum _ fun j _ => (Lp.memLp _).integrable_sq)
     (Lp.memLp z).integrable_sq ?_
   have hall := (Filter.eventually_all_finset (Finset.range n)).mpr fun j _ =>
@@ -651,4 +651,4 @@ theorem tendsto_covariation_cross_L2 {B Z : ℝ≥0 → Ω → ℝ} (hP : IsBrow
   simpa only [sub_zero] using key
 
 end CommonCovariation
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

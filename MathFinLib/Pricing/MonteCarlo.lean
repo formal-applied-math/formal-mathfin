@@ -5,8 +5,8 @@ Authors: Huishu Xue
 -/
 module
 
-public import MathFin.Pricing.Market
-public import MathFin.Probability.Laws.MonteCarlo
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Probability.Laws.MonteCarlo
 
 /-!
 # Monte Carlo estimates the market pricing functional
@@ -26,13 +26,13 @@ included. The CLT uses the true variance, not an estimated standard error.
 
 ## Main definitions
 
-* `MathFin.MonteCarlo.sampleMean`: the existing sample-mean estimator, reused unchanged.
+* `MathFinLib.MonteCarlo.sampleMean`: the existing sample-mean estimator, reused unchanged.
 
 ## Main results
 
-* `MathFin.Market.sampleMean_tendsto_price`: almost-sure convergence to the pricing functional.
-* `MathFin.Market.sampleMean_clt_price`: convergence in distribution of its scaled error.
-* `MathFin.Market.IsPricingMeasure.monteCarlo_european`: both limits for an arbitrary
+* `MathFinLib.Market.sampleMean_tendsto_price`: almost-sure convergence to the pricing functional.
+* `MathFinLib.Market.sampleMean_clt_price`: convergence in distribution of its scaled error.
+* `MathFinLib.Market.IsPricingMeasure.monteCarlo_european`: both limits for an arbitrary
   measurable European payoff, under a pricing measure and the money-market numeraire.
 
 ## References
@@ -49,9 +49,9 @@ MSC 65C05, MSC 60F15, MSC 60F05, JEL C63, JEL G13
 
 open MeasureTheory ProbabilityTheory Filter Function
 open scoped Topology NNReal
-open MathFin.Contracts
+open MathFinLib.Contracts
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
 variable {ι Ω Ωs E C : Type*} [MeasurableSpace Ω] [MeasurableSpace Ωs] [MeasurableSpace E]
   {M : Market ι Ω} {Q : Measure Ω} {μ : Measure Ωs} {Z : ℕ → Ωs → E} {H : E → ℝ}
@@ -128,4 +128,4 @@ theorem IsPricingMeasure.monteCarlo_european {T : ℝ≥0} (hQ : M.IsPricingMeas
   simpa only [hpay] using sampleMean_clt_price (H := fun x ↦ Real.exp (-r * T) * g x)
     (measurable_const.mul hg) hactual hsim hid hindep
 
-end MathFin.Market
+end MathFinLib.Market

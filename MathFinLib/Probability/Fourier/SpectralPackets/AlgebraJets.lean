@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.WindowsData
-public import MathFin.Probability.Fourier.SpectralPackets.SpectrumConv
-public import MathFin.Probability.Fourier.SpectralPackets.SpectrumLap
+public import MathFinLib.Probability.Fourier.SpectralPackets.WindowsData
+public import MathFinLib.Probability.Fourier.SpectralPackets.SpectrumConv
+public import MathFinLib.Probability.Fourier.SpectralPackets.SpectrumLap
 
 /-!
 # Time derivatives of a represented function
@@ -34,7 +34,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory PowerSeries CauchyWindow AlgebraicSeries
 open scoped Topology ContDiff
 noncomputable section
@@ -134,4 +134,4 @@ theorem Represents.jets {f : ℝ → ℂ} {a : PowerSeries ℂ}
   exact hJ _
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

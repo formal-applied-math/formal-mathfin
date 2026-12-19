@@ -5,9 +5,9 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.ItoFormulaTime
-public import MathFin.Models.StochVol.Heston.CIRNegativePart
-public import MathFin.Models.StochVol.Heston.CIRRegularized
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaTime
+public import MathFinLib.Models.StochVol.Heston.CIRNegativePart
+public import MathFinLib.Models.StochVol.Heston.CIRRegularized
 
 /-!
 # Nonnegativity of CIR-type solutions
@@ -42,17 +42,18 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 set_option linter.unusedSectionVars false
 
 noncomputable section
-namespace MathFin.Heston
-open MathFin.FilteredIto
+namespace MathFinLib.Heston
+open MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open MathFin MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIntegralProcessGeneral
-open MathFin.ItoIntegralProcessContinuousModification MathFin.ItoFormulaAdapted
-open MathFin.AdaptedDrift MathFin.ItoIntegralAgainstMartingale
+open MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
+    MathFinLib.ItoIntegralProcessGeneral
+open MathFinLib.ItoIntegralProcessContinuousModification MathFinLib.ItoFormulaAdapted
+open MathFinLib.AdaptedDrift MathFinLib.ItoIntegralAgainstMartingale
 
 /-! ## The bounded test function -/
 
@@ -266,4 +267,4 @@ theorem cir_sqrt_nonneg (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.th
 
 end Nonneg
 
-end MathFin.Heston
+end MathFinLib.Heston

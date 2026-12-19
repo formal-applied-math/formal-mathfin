@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.QuantileConvergence
-public import MathFin.Risk.Credit.BernoulliMixture
-public import MathFin.Risk.ValueAtRisk
+public import MathFinLib.Probability.Laws.QuantileConvergence
+public import MathFinLib.Risk.Credit.BernoulliMixture
+public import MathFinLib.Risk.ValueAtRisk
 
 /-!
 # The Basel IRB formula as the quantile of the large-portfolio loss
@@ -85,7 +85,7 @@ JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 
@@ -238,4 +238,4 @@ theorem tendsto_valueAtRisk_oneFactorLossFraction {F : Ω → ℝ} {ε : ℕ →
       (tendsto_oneFactorLossFraction_ae hε hind hρ F)) hα
     (continuousAt_quantile_oneFactorPD hF hρ hα)
 
-end MathFin
+end MathFinLib

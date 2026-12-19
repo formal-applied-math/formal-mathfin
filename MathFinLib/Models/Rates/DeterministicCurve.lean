@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Value
-public import MathFin.Models.Rates.MacaulayModified
-public import MathFin.Models.Rates.CouponBonds
-public import MathFin.Models.Rates.InterestRateSwap
-public import MathFin.Models.Rates.FRA
+public import MathFinLib.Pricing.Value
+public import MathFinLib.Models.Rates.MacaulayModified
+public import MathFinLib.Models.Rates.CouponBonds
+public import MathFinLib.Models.Rates.InterestRateSwap
+public import MathFinLib.Models.Rates.FRA
 
 /-!
 # Bonds and swaps on a deterministic curve
@@ -67,7 +67,7 @@ deterministic curve, MSC 91G30, JEL E43, JEL G12
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -166,4 +166,4 @@ theorem value_payerSwap_eq_zero_iff {Q : Measure Ω} [IsProbabilityMeasure Q]
   rw [value_payerSwap n X hδ hP]
   exact payerSwapValue_eq_zero_iff _ _ _ hA
 
-end MathFin.Contracts
+end MathFinLib.Contracts

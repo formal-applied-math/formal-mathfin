@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.UnifPart
-public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.UnifPart
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-! # The Riemann–Itô sum
 
@@ -38,7 +38,7 @@ Riemann–Itô sum, left-endpoint sum, uniform partition, stochastic integral, I
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace ItoIntegralRiemannBridge
 
 open MeasureTheory ProbabilityTheory ItoIntegralL2
@@ -93,4 +93,4 @@ lemma memLp_riemannσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω �
   exact mul_le_mul_of_nonneg_right ((hbdd (unifPart T n k) ω).trans (le_abs_self C)) (abs_nonneg _)
 
 end ItoIntegralRiemannBridge
-end MathFin
+end MathFinLib

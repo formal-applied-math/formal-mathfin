@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoDriftIncrementEnergy
-public import MathFin.Probability.Brownian.Ito.ItoDriftMomentBounds
-public import MathFin.Probability.Brownian.Ito.AdaptedDrift
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftIncrementEnergy
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftMomentBounds
+public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
 public import Mathlib.MeasureTheory.Order.Group.Lattice
 
 /-! # The Taylor remainder of the adapted Itô–drift identity (the discrete route, stage 5f)
@@ -34,9 +34,9 @@ MSC 60H10
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin.ItoDriftConditional
+namespace MathFinLib.ItoDriftConditional
 
-open MathFin ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
+open MathFinLib ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
   ItoIntegralProcessGeneral QuadraticVariationL2 ItoIntegralBrownian
   AdaptedDrift
 
@@ -557,4 +557,4 @@ theorem remainderCell_integrable {n : ℕ} (hn : 0 < n) {k : ℕ} (hk : k < n)
 
 end StageFiveF
 
-end MathFin.ItoDriftConditional
+end MathFinLib.ItoDriftConditional

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Synthesis
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Synthesis
 public import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
@@ -35,7 +35,7 @@ analytic continuation, identity theorem, rate transform, exercise boundary, MSC 
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter Set
 open scoped Topology
 noncomputable section
@@ -118,4 +118,4 @@ theorem firstSheet_eq_real (hk : 0 < k) (hh : 0 ≤ h) {source : ℂ → ℂ}
     add_sub_cancel_right]
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

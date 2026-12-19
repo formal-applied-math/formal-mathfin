@@ -5,9 +5,9 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Probability.Gaussian.NormalTail
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Probability.Gaussian.NormalTail
 
 /-!
 # Continuous-monitoring floating-strike lookback option: Haug's closed form
@@ -104,7 +104,7 @@ transcription, Black-Scholes reduction, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real Filter Topology ProbabilityTheory MeasureTheory
 open scoped NNReal
@@ -236,4 +236,4 @@ theorem lookbackFloatingCall_ge_marketPrice
   rw [sub_self, zero_div] at key
   exact key.trans_le (lookbackFloatingCall_ge_bsCallFormula hm hS hr hσ hT)
 
-end MathFin
+end MathFinLib

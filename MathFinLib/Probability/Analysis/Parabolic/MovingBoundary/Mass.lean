@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Estimates
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Velocity
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Flux
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Major
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Estimates
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Velocity
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Flux
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Major
 public import Mathlib.MeasureTheory.Function.JacobianOneDim
 
 /-! # The old layers weighted by the history majorant
@@ -41,7 +41,7 @@ open MeasureTheory Set Filter
 open scoped Topology
 
 noncomputable section
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data
 
 private theorem oldMajor_nn {R u : ℝ} (hR : 0 < R) (hu : 0 ≤ u) : 0 ≤ oldMajor R u :=
   div_nonneg (add_nonneg (le_min hu zero_le_one) (small_pos hR).le)
@@ -189,5 +189,5 @@ theorem old_mass {D : Data} {Q : ℂ → ℂ} (hm : D.Model Q) {a : ℝ} (ha : 0
     change B * (C * shape R) + C * shape R * A ≤ _
     linarith [mul_pos hC hs]
 
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data
 end

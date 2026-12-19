@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Risk.Gaussian
-public import MathFin.Risk.CoherentAxioms
+public import MathFinLib.Risk.Gaussian
+public import MathFinLib.Risk.CoherentAxioms
 
 /-!
 # The GARCH(1,1) and EWMA variance recursions
@@ -65,7 +65,7 @@ exponentially weighted moving average, value-at-risk scaling, MSC 62M10, MSC 91G
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Real Filter
 
@@ -229,4 +229,4 @@ theorem garchForecast_valueAtRisk_tendsto (hX : HasGaussianLaw X P) (hμ : P[X] 
 
 end GarchEwma
 
-end MathFin
+end MathFinLib

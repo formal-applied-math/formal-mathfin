@@ -5,12 +5,12 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Law
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Sheet
-public import MathFin.Probability.Fourier.SpectralPackets.Trace
-public import MathFin.Probability.Fourier.SpectralPackets.Root
-public import MathFin.Probability.Fourier.SpectralPackets.Local
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Initial
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Packet.Law
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Packet.Sheet
+public import MathFinLib.Probability.Fourier.SpectralPackets.Trace
+public import MathFinLib.Probability.Fourier.SpectralPackets.Root
+public import MathFinLib.Probability.Fourier.SpectralPackets.Local
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Packet.Initial
 
 /-!
 # The first Fourier mode and its nonzero amplitude
@@ -41,7 +41,7 @@ MSC 44A10, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory PowerSeries CauchyWindow
 open scoped Topology ContDiff FourierTransform
 noncomputable section
@@ -146,4 +146,4 @@ theorem first_modes (hk : 0<k) (hh : 0≤h)
     ring
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.Tauberian.ModelBounds
+public import MathFinLib.Probability.Fourier.Tauberian.ModelBounds
 public import Mathlib.Analysis.Fourier.FourierTransformDeriv
 public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
@@ -34,7 +34,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Filter MeasureTheory
 open scoped Topology FourierTransform RealInnerProductSpace ContDiff
@@ -104,4 +104,4 @@ theorem edge_smooth {g χ : ℝ → ℂ} (hg : Integrable g) (hc : ContDiff ℝ 
   have htne : (t:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht0.ne'
   field_simp
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

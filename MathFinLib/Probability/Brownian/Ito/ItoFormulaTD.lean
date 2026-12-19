@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.WeightedQuadraticVariation
-public import MathFin.Probability.Brownian.Ito.ItoFormulaTDRemainder
-public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeTD
+public import MathFinLib.Probability.Brownian.WeightedQuadraticVariation
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTDRemainder
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeTD
 
 /-! # Time-dependent Itô formula in `L²` (named-limit + CLM-identified)
 
@@ -64,9 +64,9 @@ Brownian motion, MSC 60H05, MSC 60J65
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter QuadraticVariationL2 ItoIsometryAdapted
   ItoIntegralCLM ItoIntegralBrownian ItoIntegralRiemannBridge ItoIntegralRiemannBridgeTD
@@ -451,4 +451,4 @@ theorem heat_solution_itoIntegral_rep
   simp only [hheat, integral_zero, add_zero] at hω
   exact hω
 
-end MathFin
+end MathFinLib

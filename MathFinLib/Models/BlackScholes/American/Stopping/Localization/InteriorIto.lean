@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Localization.InteriorRegion
+public import MathFinLib.Models.BlackScholes.American.Stopping.Localization.InteriorRegion
 
 /-!
 # An Ito representation valid simultaneously up to interior stopping
@@ -31,7 +31,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -80,7 +80,7 @@ theorem brownianInteriorRule_ito_representation {p : ℝ → ℝ → ℝ} {b : �
     filter_upwards [hIto t] with ω hω ht
     have hpos : 0 < θ.time ω := lt_of_le_of_lt zero_le ht
     have hz : (∫ s in Ioc 0 t, planeGenerator G (s,brownian s ω)
-        ∂MathFin.ItoIntegralL2.timeMeasure) = 0 :=
+        ∂MathFinLib.ItoIntegralL2.timeMeasure) = 0 :=
       setIntegral_eq_zero_of_forall_eq_zero (fun s hs => (hpath ω hpos s (hs.2.trans ht.le)).2)
     rw [hz,add_zero] at hω
     convert! hω using 1
@@ -95,4 +95,4 @@ theorem brownianInteriorRule_ito_representation {p : ℝ → ℝ → ℝ} {b : �
     rw [Set.indicator_of_notMem (show ω ∉ {ω | 0 < θ.time ω} from hpos),hz]
     simp
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

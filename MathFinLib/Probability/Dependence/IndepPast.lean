@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Independence.Process.HasIndepIncrements.Basic
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Probability.Process.Adapted
@@ -24,11 +24,11 @@ process (`Models/Jumps/JumpDiffusionProcess.lean`) both get `HasIndepIncrements`
 
 ## Main results
 
-* `MathFin.iIndepFun_of_indep_past`: sequential independence from a monotone family of
+* `MathFinLib.iIndepFun_of_indep_past`: sequential independence from a monotone family of
   σ-algebras gives joint independence.
-* `MathFin.hasIndepIncrements_of_indep_past`: adapted to a `Filtration`, with each increment
+* `MathFinLib.hasIndepIncrements_of_indep_past`: adapted to a `Filtration`, with each increment
   independent of the past, gives `HasIndepIncrements`.
-* `MathFin.indep_increment_natural`: conversely, independent increments from `0` make each
+* `MathFinLib.indep_increment_natural`: conversely, independent increments from `0` make each
   increment independent of the natural filtration.
 
 ## References
@@ -43,7 +43,7 @@ independent increments, independence of the past, filtration, MSC 60G51
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -206,4 +206,4 @@ theorem indep_increment_natural {ι : Type*} [LinearOrder ι] [OrderBot ι] {X :
     (Monotone.directed_le fun F F' hFF' ↦
       iSup₂_le fun u hu ↦ le_iSup₂_of_le u (Finset.le_iff_subset.1 hFF' hu) le_rfl)).symm
 
-end MathFin
+end MathFinLib

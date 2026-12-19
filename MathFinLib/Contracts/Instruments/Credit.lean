@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Contracts.Instruments.FixedIncome
-public import MathFin.Contracts.Claim
+public import MathFinLib.Contracts.Instruments.FixedIncome
+public import MathFinLib.Contracts.Claim
 
 /-!
 # A credit default swap, as a contract
@@ -59,7 +59,7 @@ JEL G12, JEL G33
 
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 /-- Default-contingent exposure loss. If the signal reaches `[1, ∞)` for the first time by
 maturity, the payment at that time is the loss-given-default multiplier times positive
@@ -136,4 +136,4 @@ theorem pathPV_cdsProtectionLeg (D : ℝ≥0 → ℝ) (σ : Scenario Unit) (t : 
       = ∑ i ∈ Finset.range n, D (t (i + 1)) * ((1 - R) * (σ () (t (i + 1)) - σ () (t i))) := by
   simp [cdsProtectionLeg, pathPV_payFlows, Payoff.eval]
 
-end MathFin.Contracts
+end MathFinLib.Contracts

@@ -5,12 +5,12 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.BivariateNormalCDF
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.HeynenKatTwoAssetBarrier
-public import MathFin.Models.BlackScholes.BarrierReflection
-public import MathFin.Models.BlackScholes.DividendsGreeks
-public import MathFin.Models.BlackScholes.ScalingInvariance
+public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.HeynenKatTwoAssetBarrier
+public import MathFinLib.Models.BlackScholes.BarrierReflection
+public import MathFinLib.Models.BlackScholes.DividendsGreeks
+public import MathFinLib.Models.BlackScholes.ScalingInvariance
 
 /-!
 # Partial-time barrier options (start window, call): Haug's closed form
@@ -132,7 +132,7 @@ knock-out call, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **`ρ = √(t₁/T)`**, the correlation between the barrier-window and full-life log-returns. -/
 noncomputable def ptRho (t1 T : ℝ) : ℝ := Real.sqrt (t1 / T)
@@ -403,4 +403,4 @@ theorem continuousAt_ptDownOutCall_barrier {K b r σ S T : ℝ} {H : ℝ} (hS : 
   exact (continuousAt_const.mul (continuousAt_const.sub ((hE _).mul (hPhi hF1)))).sub
     (continuousAt_const.mul (continuousAt_const.sub ((hE _).mul (hPhi hF2))))
 
-end MathFin
+end MathFinLib

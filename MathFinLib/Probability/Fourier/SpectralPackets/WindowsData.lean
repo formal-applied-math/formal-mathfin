@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.Data
+public import MathFinLib.Probability.Fourier.SpectralPackets.Data
 
 /-! # Laplace representations with prescribed Fourier modes at every positive center
 
@@ -29,7 +29,7 @@ Laplace representation, Fourier mode, power series, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory PowerSeries CauchyWindow
 open scoped Topology ContDiff FourierTransform
 noncomputable section
@@ -43,4 +43,4 @@ def Represents (T ρ : ℝ) (A : ℂ) (f : ℝ → ℂ) (a : PowerSeries ℂ) : 
     ∃ w, Rep T ρ f w ∧ coeff 0 a = 0 ∧ ∀ N, Modes ρ A w a N
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

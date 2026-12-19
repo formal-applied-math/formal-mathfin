@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.SpatialSecondBound
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.ContactDifferentiability
-public import MathFin.Probability.Analysis.Parabolic.QuadraticUpper
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.SpatialSecondBound
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.ContactDifferentiability
+public import MathFinLib.Probability.Analysis.Parabolic.QuadraticUpper
 
 /-!
 # Quadratic growth of the put premium near exercise
@@ -31,7 +31,7 @@ American put, optimal stopping, free boundary, parabolic regularity, MSC 35R35, 
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -106,4 +106,4 @@ theorem canonicalIntrinsicPremium_upper_near_boundary {k h t : ℝ}
   rw [canonicalContinuationRegion_eq_logBoundary hk hh hhk]
   exact ⟨hs0,hy.1⟩
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

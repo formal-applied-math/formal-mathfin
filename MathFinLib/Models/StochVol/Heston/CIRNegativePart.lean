@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.CIRApproximation
+public import MathFinLib.Models.StochVol.Heston.CIRApproximation
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
@@ -39,7 +39,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 open Filter Set
 open scoped Topology
 
@@ -154,4 +154,4 @@ theorem cirNegativePart_drift_nonpos (κ θ x : Real) (hκ : 0 ≤ κ) (hθ : 0 
     · exact mul_nonneg hκ (by linarith)
   · simp [cirNegativePartDeriv, max_eq_right (neg_nonpos.mpr hx)]
 
-end MathFin.Heston
+end MathFinLib.Heston

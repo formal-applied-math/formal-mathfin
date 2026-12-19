@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.SmoothFit
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ConvexDerivativeTrace
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.SmoothFit
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ConvexDerivativeTrace
 
 /-! # Continuation-side gradient trace for the canonical stopping price
 
@@ -43,7 +43,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology ContDiff
@@ -148,4 +148,4 @@ theorem canonicalPrice_gradient_trace {k h t : ℝ} (hk : 0 < k)
     (Real.exp_pos x) hS).hasDerivAt.comp x (Real.hasDerivAt_exp x)
   exact hd.deriv.symm
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

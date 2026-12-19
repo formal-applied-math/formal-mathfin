@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith

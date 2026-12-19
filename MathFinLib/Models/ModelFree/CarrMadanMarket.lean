@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.ModelFree.CarrMadan
-public import MathFin.Pricing.Market
+public import MathFinLib.Models.ModelFree.CarrMadan
+public import MathFinLib.Pricing.Market
 public import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
@@ -45,10 +45,10 @@ JEL G13, MSC 91G20
 
 @[expose] public section
 
-open MeasureTheory Set MathFin.Contracts
+open MeasureTheory Set MathFinLib.Contracts
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 
 namespace Market
 
@@ -148,4 +148,4 @@ theorem IsPricingMeasure.integral_eq_carrMadan (hQ : M.IsPricingMeasure T Q)
 
 end Market
 
-end MathFin
+end MathFinLib

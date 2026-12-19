@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Analysis.Normed.Field.Basic
 public import Mathlib.Basic.Real.Basic
@@ -49,7 +49,7 @@ companion matrix, characteristic polynomial, trace of powers, quotient algebra, 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 open Polynomial
 
 /-- ℓ times the companion matrix of f/ℓ, where ℓ = leadingCoeff f.
@@ -110,4 +110,4 @@ theorem trace_companion_pow_eq_algebraTrace (f : ℝ[X]) (hf : f ≠ 0) (r : ℕ
   rw [← map_pow]
   exact (Algebra.trace_eq_matrix_trace (AdjoinRoot.powerBasis hf).basis _).symm
 
-end MathFin
+end MathFinLib

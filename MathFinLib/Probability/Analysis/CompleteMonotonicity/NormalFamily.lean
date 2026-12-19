@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.CompleteMonotonicity.Mixtures
+public import MathFinLib.Probability.Analysis.CompleteMonotonicity.Mixtures
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
@@ -29,9 +29,9 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.CompleteMonotonicity
+namespace MathFinLib.CompleteMonotonicity
 
-open MathFin.BlackScholes.AmericanPut.Hyper
+open MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter Set Metric
 open scoped Topology
 
@@ -167,4 +167,4 @@ theorem mix_normal (hb : MixtureBound A C) :
       ∀ z ∈ lowerDomain, Tendsto (fun n ↦ mixTransform A n z) L (𝓝 (P z)) :=
   mix_normal_with hb atTop
 
-end MathFin.CompleteMonotonicity
+end MathFinLib.CompleteMonotonicity

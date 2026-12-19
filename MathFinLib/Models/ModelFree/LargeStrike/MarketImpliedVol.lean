@@ -5,13 +5,13 @@ Authors: Pavel Gusev, Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Contracts.Instruments.Options
-public import MathFin.Models.BlackScholes.ImpliedVolExistence
-public import MathFin.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike
-public import MathFin.Pricing.Market
-public import MathFin.Pricing.StockPriceModel
-public import MathFin.Pricing.Parity
-public import MathFin.Probability.Laws.CallTransform
+public import MathFinLib.Contracts.Instruments.Options
+public import MathFinLib.Models.BlackScholes.ImpliedVolExistence
+public import MathFinLib.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Pricing.StockPriceModel
+public import MathFinLib.Pricing.Parity
+public import MathFinLib.Probability.Laws.CallTransform
 
 /-!
 # The implied volatility of a market's calls
@@ -80,9 +80,9 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
-open Filter MeasureTheory ProbabilityTheory Real Set MathFin.Contracts
+open Filter MeasureTheory ProbabilityTheory Real Set MathFinLib.Contracts
 open scoped NNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -172,7 +172,7 @@ theorem IsPricingMeasure.existsUnique_impliedVol (hQ : M.IsPricingMeasure T Q)
   -- existence and uniqueness for every price strictly inside the no-arbitrage bounds
   have key : ∀ {S C : ℝ}, max (S - K * rexp (-(r * T))) 0 < C → C < S →
       ∃! σ, 0 < σ ∧ bsCallFormula K r σ S T = C := fun {S C} hlo hhi ↦ by
-    obtain ⟨σ, hσ, hC, hu⟩ := MathFin.exists_impliedVol_of_lt hK (NNReal.coe_pos.2 hT)
+    obtain ⟨σ, hσ, hC, hu⟩ := MathFinLib.exists_impliedVol_of_lt hK (NNReal.coe_pos.2 hT)
       ((le_max_right _ _).trans_lt (hlo.trans hhi)) ⟨hlo, hhi⟩
     exact ⟨σ, ⟨hσ, hC⟩, fun σ' h ↦ hu σ' h.1 h.2⟩
   refine key (max_lt ?_ ?_) (hQ.price_europeanCall_lt_price_pay_obs hN hnn h0 hK)
@@ -196,7 +196,8 @@ theorem IsPricingMeasure.isLargeStrikeImpliedVol_impliedVol (hQ : M.IsPricingMea
     (hN : M.IsMoneyMarket r) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
     (hT : 0 < T) (hsupp : ∀ K, Q {ω | K < M.asset () T ω} ≠ 0) :
     M.IsLargeStrikeImpliedVol Q r T fun K ↦
-      MathFin.impliedVol K r (M.price Q (.pay T (.obs () T))) T (M.price Q (europeanCall K T)) := by
+      MathFinLib.impliedVol K r (M.price Q (.pay T (.obs () T))) T (M.price Q (europeanCall K
+          T)) := by
   have := hQ.isProb
   -- a level the asset falls below with positive probability
   obtain ⟨n, hn⟩ : ∃ n : ℕ, 0 < Q {ω | M.asset () T ω < n} :=
@@ -211,7 +212,7 @@ theorem IsPricingMeasure.isLargeStrikeImpliedVol_impliedVol (hQ : M.IsPricingMea
       (fun h0 ↦ hn.ne' (measure_mono_null
         (fun ω hω ↦ hω.trans_le ((le_max_left _ _).trans hK)) h0)) (hsupp K))
   dsimp only
-  rw [MathFin.impliedVol_eq_of_existsUnique hσ hC fun σ' h1 h2 ↦ hu σ' ⟨h1, h2⟩]
+  rw [MathFinLib.impliedVol_eq_of_existsUnique hσ hC fun σ' h1 h2 ↦ hu σ' ⟨h1, h2⟩]
   exact ⟨hσ, hC⟩
 
 /-- **An unbounded nonnegative asset has an implied volatility at all large strikes**: the
@@ -229,7 +230,7 @@ level with positive probability, because every call is worth something
 theorem IsStockPriceModel.isLargeStrikeImpliedVol_impliedVol {x₀ : ℝ}
     (h : M.IsStockPriceModel Q r x₀) (hT : 0 < T) :
     M.IsLargeStrikeImpliedVol Q r T fun K ↦
-      MathFin.impliedVol K r (M.price Q (.pay T (.obs () T))) T (M.price Q (europeanCall K T)) :=
+      MathFinLib.impliedVol K r (M.price Q (.pay T (.obs () T))) T (M.price Q (europeanCall K T)) :=
   (h.isPricingMeasure T).isLargeStrikeImpliedVol_impliedVol h.isMoneyMarket
     (.of_forall (h.asset_nonneg T)) hT (h.measure_lt_asset_ne_zero hT)
 
@@ -244,7 +245,7 @@ theorem IsStockPriceModel.exists_isLargeStrikeImpliedVol {x₀ : ℝ}
 implied volatility of the calls at all large strikes. If the call prices are `O(exp (−p · w K))`
 for every `0 < p < ℓ`, and frequently at least a positive multiple of `exp (−p · w K)` for every
 `p > ℓ`, then `limsup I K · √(w K) / log K = 1 / √(2 T ℓ)`. This is the market reading of
-`MathFin.limsup_impliedVol_eq`. `Q` is any measure and `r` any rate: `M.price Q` is a price when
+`MathFinLib.limsup_impliedVol_eq`. `Q` is any measure and `r` any rate: `M.price Q` is a price when
 `Q` is a pricing measure, and `r` is the market's rate when its numéraire is `e^{rt}`; neither is
 used. -/
 theorem limsup_impliedVol_eq {w I : ℝ → ℝ} {ℓ : ℝ}
@@ -256,6 +257,6 @@ theorem limsup_impliedVol_eq {w I : ℝ → ℝ} {ℓ : ℝ}
     (hge : ∀ p > ℓ, ∃ a > 0,
       ∃ᶠ K in atTop, a * rexp (-p * w K) ≤ M.price Q (europeanCall K T)) :
     limsup (fun K ↦ I K * √(w K) / Real.log K) atTop = 1 / √(2 * T * ℓ) :=
-  MathFin.limsup_impliedVol_eq hw (NNReal.coe_pos.2 hT) hS hℓ hI hle hge
+  MathFinLib.limsup_impliedVol_eq hw (NNReal.coe_pos.2 hT) hS hℓ hI hle hge
 
-end MathFin.Market
+end MathFinLib.Market

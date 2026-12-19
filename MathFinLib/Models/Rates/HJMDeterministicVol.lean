@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.HJMDiscountExpectation
+public import MathFinLib.Models.Rates.HJMDiscountExpectation
 
 /-!
 # Deterministic volatility: the regularity hypotheses of the HJM log-bond dynamics hold
@@ -67,12 +67,12 @@ JEL E43, MSC 91G30, MSC 60H05
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace HJM
 
 open ItoIntegralL2 ItoIntegralProcessGeneral StochasticFubini
@@ -360,4 +360,4 @@ theorem value_fixedFlows_hjm_of_detVol (M : HJMModel μ hB hBmeas H)
     M.integral_discount_eq_of_detVol (htH i hi) (hP i hi) (hα i hi) hσ (hσ2 i hi) hS (hcond i hi)
 
 end Contracts
-end MathFin
+end MathFinLib

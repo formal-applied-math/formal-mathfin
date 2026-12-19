@@ -5,14 +5,14 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Credit.MertonMarket
-public import MathFin.Probability.Gaussian.NormalTail
+public import MathFinLib.Models.Credit.MertonMarket
+public import MathFinLib.Probability.Gaussian.NormalTail
 
 /-!
 # Merton's two-equation calibration
 
 Merton's model reads the equity of a firm as a European call on its assets
-(`MathFin.Contracts.Merton.merton_market`: the equity is worth the Black–Scholes call price
+(`MathFinLib.Contracts.Merton.merton_market`: the equity is worth the Black–Scholes call price
 `V₀ Φ(d₁) − F e^{−rT} Φ(d₂)` of face `F`, and the debt is worth the rest). The calibration
 problem runs the map backwards: from the observed equity value `E₀ > 0` and the observed equity
 volatility `σ_E > 0`, recover the firm's value `V₀` and volatility `σ_V`. The equity volatility
@@ -35,21 +35,22 @@ supplies the existence proof and the exact reduction of calibrated pairs to resi
 
 ## Main definitions
 
-* `MathFin.Contracts.Merton.impliedFirmVol σ_E E₀ F r T z`: the total firm volatility implied by the
+* `MathFinLib.Contracts.Merton.impliedFirmVol σ_E E₀ F r T z`: the total firm volatility implied
+  by the
   equity volatility `σ_E` at the firm's `d₂ = z`, `σ_E √T / (1 + (F e^{−rT}/E₀) Φ(z))`.
-* `MathFin.Contracts.Merton.calibrationResidual σ_E E₀ F r T z`: the residual of the two
+* `MathFinLib.Contracts.Merton.calibrationResidual σ_E E₀ F r T z`: the residual of the two
   calibration equations at the firm's `d₂ = z`; a zero is exactly a calibrated pair.
 
 ## Main results
 
-* `MathFin.Contracts.Merton.impliedFirmVol_pos`: the implied firm volatility is positive.
-* `MathFin.Contracts.Merton.calibration_of_residual_eq_zero`: a zero of the residual produces a
+* `MathFinLib.Contracts.Merton.impliedFirmVol_pos`: the implied firm volatility is positive.
+* `MathFinLib.Contracts.Merton.calibration_of_residual_eq_zero`: a zero of the residual produces a
   calibrated pair, `0 < V₀`, `0 < σ_V`, with the equity price and the volatility relation.
-* `MathFin.Contracts.Merton.calibration_curve`: every calibrated pair arises on the curve at its
+* `MathFinLib.Contracts.Merton.calibration_curve`: every calibrated pair arises on the curve at its
   own `z = d₂`: the implied volatility, the firm value, and a zero residual.
-* `MathFin.Contracts.Merton.calibration_exists`: the calibration equations have a solution for
+* `MathFinLib.Contracts.Merton.calibration_exists`: the calibration equations have a solution for
   every `E₀ > 0`, `σ_E > 0`, face `F > 0`, rate `r` and maturity `T > 0`.
-* `MathFin.Contracts.Merton.calibration_exists_market`: the market-level form: the equity priced
+* `MathFinLib.Contracts.Merton.calibration_exists_market`: the market-level form: the equity priced
   by `merton_market`'s pricing measure (`price_europeanCall_constGirsanovMeasure`) is worth the
   given `E₀`, with the volatility relation, for the constructed firm parameters.
 
@@ -74,9 +75,9 @@ Black–Scholes inversion, MSC 91G40, MSC 91G20, JEL G12, JEL G33
 
 open MeasureTheory ProbabilityTheory Real Filter Topology
 open scoped NNReal
-open MathFin MathFin.Contracts MathFin.Contracts.BlackScholes
+open MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes
 
-namespace MathFin.Contracts.Merton
+namespace MathFinLib.Contracts.Merton
 
 /-- The **total firm volatility `σ_V √T` implied by the equity volatility** in Merton's
 two-equation calibration, at the firm's `d₂ = z`: every calibrated pair has `σ_V √T` equal to
@@ -455,4 +456,4 @@ theorem calibration_exists_market {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0
   rw [(merton_market hW hWmeas hTH hV₀ hF hσ hT).2.1]
   exact h1
 
-end MathFin.Contracts.Merton
+end MathFinLib.Contracts.Merton

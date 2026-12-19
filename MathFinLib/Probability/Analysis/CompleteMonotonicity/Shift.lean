@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.CompleteMonotonicity.Mixtures
+public import MathFinLib.Probability.Analysis.CompleteMonotonicity.Mixtures
 
 /-!
 # A Pick extension after a time shift
@@ -28,9 +28,9 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.CompleteMonotonicity
+namespace MathFinLib.CompleteMonotonicity
 
-open MathFin.BlackScholes.AmericanPut.Hyper
+open MathFinLib.BlackScholes.AmericanPut.Hyper
 open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
@@ -139,4 +139,4 @@ theorem pick_shift (hT : 0 ≤ T) (hf : Measurable f)
 
 end
 
-end MathFin.CompleteMonotonicity
+end MathFinLib.CompleteMonotonicity

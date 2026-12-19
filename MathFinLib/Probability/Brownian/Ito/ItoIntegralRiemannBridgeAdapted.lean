@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
-public import MathFin.Probability.Brownian.Ito.AdaptedProcessToLp
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
+public import MathFinLib.Probability.Brownian.Ito.AdaptedProcessToLp
 
 /-! # Riemann ↔ CLM bridge for a bounded **adapted continuous** integrand `θ`
 
@@ -38,11 +38,11 @@ left-endpoint sums, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonLocality (stepSP)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP memLp_uncurry_trimMeasureT
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonLocality (stepSP)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP memLp_uncurry_trimMeasureT
     ae_fst_mem_Ioc_trimMeasureT)
-namespace MathFin
+namespace MathFinLib
 namespace ItoIntegralRiemannBridge
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal
@@ -265,4 +265,4 @@ theorem tendstoInMeasure_riemannσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ�
     (itoIntegralCLM_of_bdd_adapted_cont hB hBmeas hadap hcont hbdd T)
 
 end ItoIntegralRiemannBridge
-end MathFin
+end MathFinLib

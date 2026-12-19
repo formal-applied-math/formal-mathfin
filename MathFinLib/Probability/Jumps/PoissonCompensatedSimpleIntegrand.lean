@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonCompensatedIsometryAdapted
+public import MathFinLib.Probability.Jumps.PoissonCompensatedIsometryAdapted
 
 /-!
 # The marked simple integrand as a vector space
@@ -57,7 +57,7 @@ Poisson integral domain, MSC 60G51, MSC 60H05, MSC 60G55
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -144,4 +144,4 @@ def levySimpleModule (N : PoissonRandomMeasure P ν) :
 @[simp] lemma mem_levySimpleModule {N : PoissonRandomMeasure P ν}
     {V : (ℝ × ℝ × Set E) →₀ (Ω → ℝ)} : V ∈ levySimpleModule N ↔ IsLevySimple N V := Iff.rfl
 
-end MathFin
+end MathFinLib

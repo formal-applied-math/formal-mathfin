@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.Forward
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.Forward
 
 /-!
 # Second moment and variance of the terminal asset price
@@ -43,7 +43,7 @@ risk-neutral moments, MSC 60E05, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -87,4 +87,4 @@ theorem variance_terminal
     rw [mul_pow, h_exp_sq]
   rw [h_sq_exp, Real.exp_add]; ring
 
-end MathFin
+end MathFinLib

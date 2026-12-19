@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.Gaussian
-public import MathFin.Risk.GaussianExpectedShortfall
-public import MathFin.Risk.GaussianValueAtRisk
+public import MathFinLib.Risk.Gaussian
+public import MathFinLib.Risk.GaussianExpectedShortfall
+public import MathFinLib.Risk.GaussianValueAtRisk
 
 /-!
 # Coherence of Gaussian value-at-risk and expected shortfall
@@ -74,7 +74,7 @@ jointly Gaussian losses, translation invariance, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real MeasureTheory Set ProbabilityTheory
 
@@ -233,4 +233,4 @@ theorem expectedShortfall_const_mul_of_hasGaussianLaw (hX : HasGaussianLaw X P)
     variance_const_mul, integral_const_mul, Real.sqrt_mul (sq_nonneg l), Real.sqrt_sq_eq_abs,
     gaussianCVaR_positiveHomogeneity _ _ _ _ hl]
 
-end MathFin
+end MathFinLib

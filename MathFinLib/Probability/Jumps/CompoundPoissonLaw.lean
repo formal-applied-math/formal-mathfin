@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.CompoundPoissonMGF
-public import MathFin.Probability.Jumps.CompoundSum
-public import MathFin.Probability.Jumps.PoissonRandomMeasure
+public import MathFinLib.Probability.Jumps.CompoundPoissonMGF
+public import MathFinLib.Probability.Jumps.CompoundSum
+public import MathFinLib.Probability.Jumps.PoissonRandomMeasure
 public import Mathlib.MeasureTheory.Group.Convolution
 public import Mathlib.Probability.Independence.CharacteristicFunction
 public import Mathlib.Probability.Independence.InfinitePi
@@ -59,7 +59,7 @@ MSC 60G51, MSC 60E07, MSC 91G05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -205,4 +205,4 @@ theorem hasLaw_compoundSum (h : IsCompoundPoisson μ Λ N X) :
 
 end IsCompoundPoisson
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.BernoulliCount
-public import MathFin.Risk.DiscreteVaR
+public import MathFinLib.Probability.Laws.BernoulliCount
+public import MathFinLib.Risk.DiscreteVaR
 
 /-!
 # The backtest: exceptions of a value-at-risk forecast
@@ -59,7 +59,7 @@ diversification, MSC 91G70, MSC 62P05, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Finset Set
 open scoped NNReal ENNReal
@@ -216,7 +216,7 @@ theorem finiteES_two_halves : finiteES jointQ (halfL₁ + halfL₂) (19 / 20) = 
   norm_num
 
 /-- The same fall stated through the library's expected shortfall: at the 95% level the
-split position's expected shortfall (the quantile average `MathFin.expectedShortfall` at the
+split position's expected shortfall (the quantile average `MathFinLib.expectedShortfall` at the
 joint law of the two half-bonds) is `258/5`, strictly below the single bond's `80`
 (`finiteES_one_bond`), in the same window where the value-at-risk of the split position
 exceeds the sum of the halves' (`finiteVaR_counterexample_window`, `Risk/DiscreteVaR.lean`):
@@ -243,4 +243,4 @@ theorem expectedShortfall_two_halves_lt_one_bond :
     ← DiscreteVaR.finiteES_eq_expectedShortfall (α := 19 / 20) (by norm_num)]
   exact finiteES_two_halves_lt_one_bond
 
-end MathFin
+end MathFinLib

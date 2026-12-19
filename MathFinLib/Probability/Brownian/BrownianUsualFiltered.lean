@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import BrownianMotion.Gaussian.BrownianMotion
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 
 /-!
 # A Brownian motion for the usual augmentation of its filtration
@@ -52,15 +52,15 @@ filtered pre-Brownian motion for `𝓕` under a probability `P`, with every path
 one for the null-augmented, right-continuous filtration `(nullAugmentation 𝓕 P).rightCont`.
 
 Each increment `B t − B u` after `u > s` is independent of the null-augmented past at `u`
-(`MathFin.indep_sup_nullsAlg`), which contains the right-continuous past at `s`; the increments
+(`MathFinLib.indep_sup_nullsAlg`), which contains the right-continuous past at `s`; the increments
 converge to `B t − B s` as `u ↓ s` by path continuity, and independence passes to the limit
-(`MathFin.indep_comap_of_tendsto`). -/
+(`MathFinLib.indep_comap_of_tendsto`). -/
 theorem IsFilteredPreBrownian.nullAugmentation_rightCont [IsProbabilityMeasure P]
     (h : IsFilteredPreBrownian B 𝓕 P) (hcont : ∀ ω, Continuous fun t ↦ B t ω) :
-    IsFilteredPreBrownian B (MathFin.ItoLocalMartingale.nullAugmentation 𝓕 P).rightCont P := by
+    IsFilteredPreBrownian B (MathFinLib.ItoLocalMartingale.nullAugmentation 𝓕 P).rightCont P := by
   have hm (t : ℝ≥0) : Measurable (B t) := ((h.stronglyAdapted t).mono (𝓕.le t)).measurable
-  have hle : 𝓕 ≤ (MathFin.ItoLocalMartingale.nullAugmentation 𝓕 P).rightCont :=
-    le_trans le_sup_left (MathFin.ItoLocalMartingale.nullAugmentation 𝓕 P).le_rightCont
+  have hle : 𝓕 ≤ (MathFinLib.ItoLocalMartingale.nullAugmentation 𝓕 P).rightCont :=
+    le_trans le_sup_left (MathFinLib.ItoLocalMartingale.nullAugmentation 𝓕 P).le_rightCont
   refine { toIsPreBrownianReal := h.toIsPreBrownianReal
            stronglyAdapted := fun t ↦ (h.stronglyAdapted t).mono (hle t)
            indep := fun s t hst ↦ ?_ }
@@ -68,14 +68,14 @@ theorem IsFilteredPreBrownian.nullAugmentation_rightCont [IsProbabilityMeasure P
   · rw [sub_self]
     exact indep_of_indep_of_le_left (indep_bot_left _)
       ((measurable_const : Measurable[⊥] (0 : Ω → ℝ)).comap_le)
-  · refine MathFin.indep_comap_of_tendsto (m0 := mΩ) (l := 𝓝[>] s)
+  · refine MathFinLib.indep_comap_of_tendsto (m0 := mΩ) (l := 𝓝[>] s)
       (Y := fun u ω ↦ B t ω - B u ω)
-      ((MathFin.ItoLocalMartingale.nullAugmentation 𝓕 P).rightCont.le s)
+      ((MathFinLib.ItoLocalMartingale.nullAugmentation 𝓕 P).rightCont.le s)
       (fun u ↦ (hm t).sub (hm u)) ((hm t).sub (hm s))
       (fun ω ↦ tendsto_const_nhds.sub (((hcont ω).tendsto s).mono_left nhdsWithin_le_nhds)) ?_
     filter_upwards [Ioo_mem_nhdsGT hlt] with u hu
     refine indep_of_indep_of_le_right
-      (MathFin.indep_sup_nullsAlg (m0 := mΩ) (h.indep u t hu.2.le)) ?_
+      (MathFinLib.indep_sup_nullsAlg (m0 := mΩ) (h.indep u t hu.2.le)) ?_
     rw [Filtration.rightCont_eq]
     exact iInf₂_le u hu.1
 

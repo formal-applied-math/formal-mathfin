@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.PDE
 
 /-!
 # Black–Scholes put Greeks
@@ -40,7 +40,7 @@ put delta, put gamma, put theta, put vega, put rho, option sensitivities, MSC 91
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -151,4 +151,4 @@ lemma hasDerivAt_bsPutFormula_r {K σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ
   have h_phi := Phi_add_Phi_neg (bsd2 S K r σ τ)
   linear_combination -(K * τ * Real.exp (-(r * τ))) * h_phi
 
-end MathFin
+end MathFinLib

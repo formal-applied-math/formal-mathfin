@@ -5,7 +5,7 @@ Authors: Aleksey Salkutsan, Yang Ye
 -/
 module
 
-public import MathFin.Choice.Performance.Ratios
+public import MathFinLib.Choice.Performance.Ratios
 
 /-!
 # Downside performance metrics
@@ -49,7 +49,7 @@ JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open scoped BigOperators
 
@@ -206,4 +206,4 @@ theorem downsideMetrics_bundle {ι : Type*} [Fintype ι]
         maximumDrawdown_scale price c hc.le⟩,
       calmarRatio_scale_invariant annualReturn (maximumDrawdown price) c hc⟩
 
-end MathFin
+end MathFinLib

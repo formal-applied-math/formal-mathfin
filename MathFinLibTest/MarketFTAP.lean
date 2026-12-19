@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-import MathFin
+import MathFinLib
 
 /-! # Joint pricing on a trading grid -/
 
-open MeasureTheory MathFin
+open MeasureTheory MathFinLib
 open scoped NNReal
 
 -- Each asset alone has a strictly positive fair probability in the two-state example.

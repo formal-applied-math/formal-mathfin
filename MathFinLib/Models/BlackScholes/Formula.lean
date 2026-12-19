@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.Call
 
 /-!
 # Black–Scholes closed forms
@@ -36,7 +36,7 @@ Black–Scholes, call formula, put formula, put–call parity, MSC 91G20, JEL G1
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -74,4 +74,4 @@ lemma bsPutFormula_eq_bsCallFormula (K r σ S τ : ℝ) :
   have h_d2 := Phi_add_Phi_neg (bsd2 S K r σ τ)
   linear_combination -S * h_d1 + K * Real.exp (-(r * τ)) * h_d2
 
-end MathFin
+end MathFinLib

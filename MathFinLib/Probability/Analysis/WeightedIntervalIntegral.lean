@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Tactic.FunProp
@@ -32,7 +32,7 @@ interval integral, weighted derivative, monotone function
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Set Filter Complex
 open scoped Topology ComplexOrder ContDiff
@@ -89,4 +89,4 @@ theorem integral_weighted_deriv_of_monotone {f : ℝ → ℝ} {T : ℝ} (hT : 0 
   ring
 
 end
-end MathFin
+end MathFinLib

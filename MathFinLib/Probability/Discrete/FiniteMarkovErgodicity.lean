@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.FiniteMarkovChain
+public import MathFinLib.Probability.Discrete.FiniteMarkovChain
 
 /-!
 # Finite irreducible chains: positivity and recurrence
@@ -20,13 +20,13 @@ with `(Pᵐ) j i > 0` transfers the divergence to the diagonal. No aperiodicity 
 
 ## Main results
 
-* `MathFin.FiniteMarkov.not_summable_pow_diag`: `∑ₙ (Pⁿ) i i = ∞` for an irreducible
+* `MathFinLib.FiniteMarkov.not_summable_pow_diag`: `∑ₙ (Pⁿ) i i = ∞` for an irreducible
   row-stochastic matrix.
-* `MathFin.FiniteMarkov.chainLaw_return_eq_one_of_isIrreducible`: an irreducible finite chain
+* `MathFinLib.FiniteMarkov.chainLaw_return_eq_one_of_isIrreducible`: an irreducible finite chain
   returns to its starting state with probability one.
-* `MathFin.FiniteMarkov.chainLaw_visits_infinitely_often_of_isIrreducible`: and visits it
+* `MathFinLib.FiniteMarkov.chainLaw_visits_infinitely_often_of_isIrreducible`: and visits it
   infinitely often with probability one.
-* `MathFin.FiniteMarkov.IsStationary.weights_pos`: a stationary distribution of an irreducible
+* `MathFinLib.FiniteMarkov.IsStationary.weights_pos`: a stationary distribution of an irreducible
   chain charges every state.
 
 ## References
@@ -41,7 +41,7 @@ Perron–Frobenius, MSC 60J10, MSC 37A25
 
 @[expose] public section
 
-namespace MathFin.FiniteMarkov
+namespace MathFinLib.FiniteMarkov
 
 open Matrix Filter Topology MeasureTheory
 
@@ -104,4 +104,4 @@ lemma IsStationary.weights_pos (hP : P ∈ rowStochastic ℝ S) (hirr : IsIrredu
     linarith [π.total_of_fintype, Finset.sum_nonpos fun i (_ : i ∈ Finset.univ) ↦ h i]
   exact pos_of_isIrreducible hP hirr π.weights_nonneg hπ.sum_mul hi₁ j
 
-end MathFin.FiniteMarkov
+end MathFinLib.FiniteMarkov

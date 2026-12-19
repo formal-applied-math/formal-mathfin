@@ -5,7 +5,7 @@ Authors: axknxla
 -/
 module
 
-public import MathFin.Risk.CompleteMixability
+public import MathFinLib.Risk.CompleteMixability
 public import Mathlib.MeasureTheory.Measure.Prokhorov
 public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 
@@ -56,7 +56,7 @@ risk aggregation, MSC 60E05, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin.SelfSimilarMix
+namespace MathFinLib.SelfSimilarMix
 
 open MeasureTheory Filter Set Topology Finset
 open scoped ENNReal NNReal
@@ -422,4 +422,4 @@ theorem completelyMixable_of_hasScheme [ProperSpace E] [IsProbabilityMeasure μ]
   choose w hw hm hc using hS
   exact completelyMixable (w := w) h hr hB hw hm hc
 
-end MathFin.SelfSimilarMix
+end MathFinLib.SelfSimilarMix

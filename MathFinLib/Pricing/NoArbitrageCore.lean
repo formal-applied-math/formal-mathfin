@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Martingale.Basic
 
 /-!
@@ -37,7 +37,7 @@ equivalent martingale measure, martingale transform, MSC 91G20, MSC 60G42, JEL G
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -75,4 +75,4 @@ theorem martingale_nonneg_terminal_ae_zero
     rw [this, hV0]; simp
   exact ae_zero_of_nonneg_of_integral_zero (hV.integrable T) hVT hVT_int
 
-end MathFin
+end MathFinLib

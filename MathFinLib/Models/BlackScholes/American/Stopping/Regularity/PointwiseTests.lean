@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.StrictDrift
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.StrictDrift
 
 /-! # Pointwise generator tests for the canonical continuation price
 
@@ -37,7 +37,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -173,4 +173,4 @@ theorem canonicalPrice_lower_generator_test {k h x : ℝ} (hk : 0 ≤ k) {T : �
   filter_upwards [htouch,he] with z hz hez
   rwa [hez]
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonTail
-public import MathFin.Probability.Analysis.Parabolic.Maximum
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.GaugeTransform
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonTail
+public import MathFinLib.Probability.Analysis.Parabolic.Maximum
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.GaugeTransform
 
 /-!
 # Maximum principle for the canonical normalized comparison difference
@@ -35,7 +35,7 @@ exercise boundary, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison
 
 open Set Filter
 open scoped Topology ContDiff
@@ -124,4 +124,4 @@ theorem straightDifference_positive_at_earlier_time (hp : ContinuousBoundaryPutS
   have := straightDifference_le_of_initial_le hp hc hd ha le_rfl hinit haT hx
   linarith
 
-end MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+end MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison

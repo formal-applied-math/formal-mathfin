@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.RealRoots.AssociatedTrace
-public import MathFin.Probability.Analysis.RealRoots.RealIrreducibles
-public import MathFin.Probability.Analysis.RealRoots.RealRootSignature
-public import MathFin.Probability.Analysis.RealRoots.TraceSignature
-public import MathFin.Probability.Analysis.RealRoots.QuotientProduct
+public import MathFinLib.Probability.Analysis.RealRoots.AssociatedTrace
+public import MathFinLib.Probability.Analysis.RealRoots.RealIrreducibles
+public import MathFinLib.Probability.Analysis.RealRoots.RealRootSignature
+public import MathFinLib.Probability.Analysis.RealRoots.TraceSignature
+public import MathFinLib.Probability.Analysis.RealRoots.QuotientProduct
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Multiplicative
 
 /-! # Hermite's trace-form identity
@@ -39,7 +39,7 @@ MSC 15A63, MSC 12D10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 open Polynomial
 
 private theorem unit_trace_signature (f q : ℝ[X]) (hf : IsUnit f) :
@@ -115,4 +115,4 @@ theorem hermite_signature (f q : ℝ[X]) (hf : f ≠ 0) :
       ∑ c ∈ f.roots.toFinset, (SignType.sign (q.eval c) : ℤ) := by
   rw [hermite_signature_eq_trace_signature f q hf, weightedTraceForm_signature f q hf]
 
-end MathFin
+end MathFinLib

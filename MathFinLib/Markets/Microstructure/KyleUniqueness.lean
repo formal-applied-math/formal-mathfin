@@ -5,14 +5,15 @@ Authors: Alfredo Garcia
 -/
 module
 
-public import MathFin.Markets.Microstructure.Kyle
-public import MathFin.Markets.Microstructure.KyleBestResponse
-public import MathFin.Probability.Gaussian.NormalRegression
+public import MathFinLib.Markets.Microstructure.Kyle
+public import MathFinLib.Markets.Microstructure.KyleBestResponse
+public import MathFinLib.Probability.Gaussian.NormalRegression
 
 /-!
 # The one-period Gaussian Kyle equilibrium is unique
 
-Kyle (1985) found an affine equilibrium of his one-period model, `MathFin.kyleEquilibrium_exists`.
+Kyle (1985) found an affine equilibrium of his one-period model,
+`MathFinLib.kyleEquilibrium_exists`.
 Monteiro and Tourky (2026) prove that it is the only one among Borel strategies and Borel pricing
 rules. This file proves their uniqueness statement: if `φ` maximises the insider's expected profit
 at every value and `p(φ(V) + U) = E[V | φ(V) + U]` almost surely, then `φ(v) = (σ/τ)(v − m)` at
@@ -68,7 +69,7 @@ conditional expectation, Stein inequality, MSC 91B26, JEL D82, JEL G14
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped NNReal ENNReal
@@ -456,4 +457,4 @@ theorem kyleEquilibrium_iff {Ω : Type*} {mΩ : MeasurableSpace Ω}
     exact integral_congr_ae ((ae_of_ae_map hU.aemeasurable h).mono fun ω hω ↦ by simp only [hω])
   exact ⟨fun v x ↦ by rw [hshift, hshift]; exact hprofit v x, hY.trans heff⟩
 
-end MathFin
+end MathFinLib

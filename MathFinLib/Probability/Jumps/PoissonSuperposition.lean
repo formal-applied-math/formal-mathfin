@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonCounting
+public import MathFinLib.Probability.Jumps.PoissonCounting
 
 /-!
 # Superposition of Poisson streams: merging two arrival-time constructions
@@ -37,7 +37,7 @@ counting process, interarrival times, MSC 60G55, MSC 60E05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -107,4 +107,4 @@ theorem map_add_count_eq_poissonMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω} 
 
 end PoissonSuperposition
 
-end MathFin
+end MathFinLib

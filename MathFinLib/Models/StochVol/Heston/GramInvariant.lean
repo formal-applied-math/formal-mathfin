@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.LaplaceRiccati
+public import MathFinLib.Models.StochVol.Heston.LaplaceRiccati
 public import Mathlib.Analysis.ODE.Gronwall
 public import Mathlib.Analysis.Calculus.Deriv.Star
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -31,7 +31,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 open Set Filter
 open scoped Topology
 
@@ -100,4 +100,4 @@ theorem denominator_ne_zero_of_linear_system (p : Parameters) (u : Complex)
     have hp0 : P t = 0 := Complex.normSq_eq_zero.mp hnorm
     exact hpair t (by simp only [hp0, hzero])
 
-end MathFin.Heston
+end MathFinLib.Heston

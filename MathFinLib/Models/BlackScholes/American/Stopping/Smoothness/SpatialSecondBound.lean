@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Temporal
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Wall.Temporal
 
 /-!
 # A spatial second derivative bound near put exercise
@@ -33,7 +33,7 @@ American put, optimal stopping, free boundary, parabolic regularity, MSC 35R35, 
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology
@@ -98,4 +98,4 @@ theorem canonicalIntrinsicPremium_deriv2_upper_near {k h x t : ℝ}
   exact (canonicalIntrinsicPremium_deriv2_le_bound hk hh (by positivity) hlo.le hhi.le hz).trans
     hbound.le
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

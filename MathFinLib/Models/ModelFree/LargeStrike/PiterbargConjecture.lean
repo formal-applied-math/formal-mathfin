@@ -5,10 +5,10 @@ Authors: Pavel Gusev
 -/
 module
 
-public import MathFin.Models.ModelFree.LargeStrike.MarketImpliedVol
-public import MathFin.Pricing.RevealedMarket
-public import MathFin.Probability.Laws.ExpMoment.SharpRises
-public import MathFin.Probability.Laws.ExpMoment.TriplingScale
+public import MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol
+public import MathFinLib.Pricing.RevealedMarket
+public import MathFinLib.Probability.Laws.ExpMoment.SharpRises
+public import MathFinLib.Probability.Laws.ExpMoment.TriplingScale
 
 /-!
 # Piterbarg's conjecture on implied volatility when all moments are finite
@@ -156,9 +156,9 @@ exponential moment, counterexample, moment formula, MSC 91G20, MSC 60E05, JEL G1
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
-open Filter MeasureTheory ProbabilityTheory Real Set MathFin.Contracts
+open Filter MeasureTheory ProbabilityTheory Real Set MathFinLib.Contracts
 open scoped ENNReal NNReal Topology
 
 namespace Market
@@ -187,14 +187,14 @@ def PiterbargFormula (M : Market Unit Ω) (Q : Measure Ω) (w : ℝ → ℝ) (T 
 positive price. For a scale `w` nondecreasing on `(0, ∞)` with `w K / log K → ∞`,
 `limsup I K · √(w K) / log K ≤ 1 / √(2 T p̂_w)`: a finite tail integral of `ρ` at `q` bounds the
 call prices by a multiple of `exp (−q · w K)` (`integral_call_le_mul_exp`), which is the
-hypothesis of `MathFin.limsup_impliedVol_le_piterbargValue` at the rate `p̂_w`. -/
+hypothesis of `MathFinLib.limsup_impliedVol_le_piterbargValue` at the rate `p̂_w`. -/
 theorem limsup_impliedVol_le_piterbargValue {w I : ℝ → ℝ}
     (hN : M.IsMoneyMarket r) (hmono : MonotoneOn w (Ioi 0))
     (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop) (hT : 0 < T)
     (hS : 0 < M.price Q (.pay T (.obs () T))) (hI : M.IsLargeStrikeImpliedVol Q r T I) :
     limsup (fun K ↦ ENNReal.ofReal (I K * √(w K) / Real.log K)) atTop
       ≤ piterbargValue T (tailExpMomentIndex (Q.map (M.asset () T)) w) := by
-  refine MathFin.limsup_impliedVol_le_piterbargValue (r := r) hw (NNReal.coe_pos.2 hT) hS hI
+  refine MathFinLib.limsup_impliedVol_le_piterbargValue (r := r) hw (NNReal.coe_pos.2 hT) hS hI
     fun p _ hp ↦ ?_
   -- an exponent `q > p` with a finite tail integral
   obtain ⟨q, hq⟩ := lt_iSup_iff.1 hp
@@ -213,7 +213,7 @@ theorem limsup_impliedVol_le_piterbargValue {w I : ℝ → ℝ}
 /-- **The lower half of Gulisashvili's formula.** Under a pricing measure,
 `1 / √(2 T p̂_w) ≤ limsup I K · √(w K) / log K`: for `p > p̂_w` the call prices are at least
 `e^{−rT} exp (−p · w K)` at arbitrarily large strikes (`frequently_exp_le_integral_call`), which
-is the hypothesis of `MathFin.piterbargValue_le_limsup_impliedVol` at the rate `p̂_w`. -/
+is the hypothesis of `MathFinLib.piterbargValue_le_limsup_impliedVol` at the rate `p̂_w`. -/
 theorem piterbargValue_le_limsup_impliedVol {w I : ℝ → ℝ}
     (hN : M.IsMoneyMarket r) (hQ : M.IsPricingMeasure T Q)
     (hmono : MonotoneOn w (Ioi 0)) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)
@@ -227,7 +227,7 @@ theorem piterbargValue_le_limsup_impliedVol {w I : ℝ → ℝ}
   have hint : Integrable (fun x : ℝ ↦ x) (Q.map (M.asset () T)) :=
     (integrable_map_measure measurable_id.aestronglyMeasurable
       (M.measurable_asset () T).aemeasurable).2 (hQ.integrable_asset_of_numeraire_exp hN)
-  refine MathFin.piterbargValue_le_limsup_impliedVol (r := r) hw (NNReal.coe_pos.2 hT) hS hI
+  refine MathFinLib.piterbargValue_le_limsup_impliedVol (r := r) hw (NNReal.coe_pos.2 hT) hS hI
     fun p hp ↦ ⟨rexp (-r * T), exp_pos _,
       (frequently_exp_le_integral_call hmono hint hp).mono fun K hK ↦ ?_⟩
   rw [price_europeanCall_eq_integral_map hN]
@@ -549,4 +549,4 @@ theorem exists_not_piterbargFormula :
     ⟨limsup_impliedVol_of_tailExpMomentIndex_eq hM.isMoneyMarket (hM.isPricingMeasure T) hT
       (hM.price_pay_obs_pos T) (by rw [hlaw, hidx]) hI, hnot I hI⟩⟩
 
-end MathFin
+end MathFinLib

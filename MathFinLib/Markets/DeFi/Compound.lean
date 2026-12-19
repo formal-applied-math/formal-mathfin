@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.PeriodicCompounding
+public import MathFinLib.Models.Rates.PeriodicCompounding
 
 /-!
 # Compound: utilization, affine borrow rate, cToken exchange-rate monotonicity
@@ -63,7 +63,7 @@ MSC 91G80, JEL G23
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology
 
@@ -202,4 +202,4 @@ end Compound
 
 end DeFi
 
-end MathFin
+end MathFinLib

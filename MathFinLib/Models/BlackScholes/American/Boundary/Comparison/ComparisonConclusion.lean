@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonAssembly
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonUnimodality
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonAssembly
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonUnimodality
 
 /-!
 # Weak logarithmic boundary curvature for the classical pricing contract
@@ -35,7 +35,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison
 
 open Set
 open scoped Topology
@@ -56,4 +56,4 @@ theorem stock_curvature_of_strict_speed {k h : ℝ} {p : ℝ → ℝ → ℝ} {b
   stock_curvature_of_comparison_inputs hp hspeed
     (fun _ _ hc hd _ ht => straightDifference_positive_interval hp hc hd.le ht) hE hσ hT
 
-end MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+end MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison

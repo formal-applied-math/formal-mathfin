@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Convex.Slope
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
@@ -26,7 +26,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open Set
 
@@ -61,4 +61,4 @@ theorem strictConvexOn_exp_of_convex_injective {b : ℝ → ℝ} {s : Set ℝ}
     (fun he => hxy (hi hx hy he)) ha hcpos hac
   exact (Real.exp_le_exp.mpr hinner).trans_lt houter
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

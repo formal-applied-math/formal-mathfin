@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Martingales.ChangeOfMeasure
-public import MathFin.Probability.Brownian.BrownianMartingale
-public import MathFin.Probability.Martingales.EquivMeasure
-public import MathFin.Probability.Brownian.ExpMartingaleQBrownian
+public import MathFinLib.Probability.Martingales.ChangeOfMeasure
+public import MathFinLib.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Probability.Martingales.EquivMeasure
+public import MathFinLib.Probability.Brownian.ExpMartingaleQBrownian
 
 /-!
 # Constant-θ distributional Girsanov — the drift-corrected exponential is a Q-martingale
@@ -45,8 +45,8 @@ adapted-integrand Itô formula.
 
 ## Main results
 
-* `MathFin.expBtheta_isQMartingale` — the exponential `Q`-martingale above.
-* `MathFin.Btheta_isBrownianOn` — zero start, `N(0,t−s)` increments and independent
+* `MathFinLib.expBtheta_isQMartingale` — the exponential `Q`-martingale above.
+* `MathFinLib.Btheta_isBrownianOn` — zero start, `N(0,t−s)` increments and independent
   increments of `B^θ` under `Q` on `[0,T]`.
 
 ## Tags
@@ -57,7 +57,7 @@ Bayes rule, risk-neutral measure, MSC 60J65, MSC 60G44, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal RealInnerProductSpace
@@ -294,4 +294,4 @@ theorem Btheta_isBrownianOn
     girsanovMeasure_isProbabilityMeasure (X := X) (𝓕 := 𝓕) θ T
   exact isBrownianOn_of_expMartingale (isExpQMartingale_Btheta (X := X) (𝓕 := 𝓕) θ T)
 
-end MathFin
+end MathFinLib

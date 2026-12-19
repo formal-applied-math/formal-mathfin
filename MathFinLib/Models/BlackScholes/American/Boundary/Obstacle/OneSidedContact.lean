@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.ExerciseGeometry
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.ExerciseGeometry
 public import Mathlib.Analysis.Calculus.DerivativeTest
 
 /-!
@@ -31,7 +31,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open Set Filter
 open scoped Topology
@@ -108,4 +108,4 @@ theorem spatial_test_at_boundary {k h : ℝ} {p : ℝ → ℝ → ℝ} {b F : �
 
 end DividendPutSolution
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

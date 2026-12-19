@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonItoLocal
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoLocal
 
 /-! # Feynman–Kac for a finite state driven by a Brownian family
 
@@ -65,15 +65,15 @@ verification theorem, MSC 60H30, MSC 35K10
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonIto
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
-  MathFin.FilteredIto.CommonCovariation MathFin.FilteredIto.CommonOptional
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
+  MathFinLib.FilteredIto.CommonCovariation MathFinLib.FilteredIto.CommonOptional
 open scoped NNReal ENNReal
 
-local notation "leb" => MathFin.ItoIntegralL2.timeMeasure
+local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 
 section Generator
 
@@ -317,4 +317,4 @@ theorem feynman_kac_family
 end FeynmanKac
 
 end CommonIto
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

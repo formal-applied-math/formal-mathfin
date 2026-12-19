@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailGauge
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonTail
-public import MathFin.Probability.Analysis.Parabolic.Maximum
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailGauge
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonTail
+public import MathFinLib.Probability.Analysis.Parabolic.Maximum
 
 /-!
 # Maximum comparison below the expiry wall
@@ -30,7 +30,7 @@ American put, exercise boundary, late maturity, convexity, MSC 35R35, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 
 open Set Filter Boundary Boundary.Comparison
 open scoped Topology ContDiff
@@ -161,4 +161,4 @@ theorem straightDifference_positive_at_earlier_time (hp : TailSolution k h p b)
   have := straightDifference_le_of_initial_le hp hc hd ha le_rfl hinit haT hx
   linarith
 
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

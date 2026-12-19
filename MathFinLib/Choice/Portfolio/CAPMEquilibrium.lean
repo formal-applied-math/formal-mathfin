@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.CAPM
-public import MathFin.Choice.Portfolio.CovariancePSD
-public import MathFin.Choice.Portfolio.MarkowitzNAsset
+public import MathFinLib.Choice.Portfolio.CAPM
+public import MathFinLib.Choice.Portfolio.CovariancePSD
+public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Matrix.Mul
 
@@ -79,7 +79,7 @@ market portfolio, beta pricing, MSC 91G10, JEL G12, JEL D53
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset Matrix
 
@@ -165,4 +165,4 @@ theorem capm_from_market_equilibrium_covariance {Ω : Type*} {mΩ : MeasurableSp
 
 end Random
 
-end MathFin
+end MathFinLib

@@ -5,10 +5,10 @@ Authors: Raphael Coelho, Pavel Gusev
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.Put
-public import MathFin.Models.BlackScholes.PutGreeks
-public import MathFin.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.Put
+public import MathFinLib.Models.BlackScholes.PutGreeks
+public import MathFinLib.Models.BlackScholes.PDE
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -89,7 +89,7 @@ intrinsic value, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -291,4 +291,4 @@ theorem noArbBox
   · exact max_le (bsPutFormula_nonneg h) (bsPutFormula_ge_intrinsic_no_arb h)
   · exact bsPutFormula_le_K_disc K r σ S_0 T h.S_0_pos.le h.K_pos.le
 
-end MathFin
+end MathFinLib

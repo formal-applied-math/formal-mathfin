@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.StochasticFubini
-public import MathFin.Probability.Analysis.JointVersion
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPathCLM
+public import MathFinLib.Probability.Brownian.Ito.StochasticFubini
+public import MathFinLib.Probability.Analysis.JointVersion
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPathCLM
 
 /-!
 # Stochastic Fubini for the Itô integral process
@@ -72,10 +72,10 @@ MSC 60H05
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace StochasticFubini
 
 section Process
@@ -239,4 +239,4 @@ theorem stochFubini_exists_versions (hB : IsFilteredPreBrownian B ℱ μ) {T : �
 end Process
 
 end StochasticFubini
-end MathFin
+end MathFinLib

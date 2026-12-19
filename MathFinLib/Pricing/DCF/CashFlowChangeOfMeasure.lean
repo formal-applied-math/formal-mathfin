@@ -5,9 +5,9 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.RiskNeutralValuation
-public import MathFin.Pricing.DCF.ProportionalValue
-public import MathFin.Probability.Martingales.EquivMeasure
+public import MathFinLib.Pricing.DCF.RiskNeutralValuation
+public import MathFinLib.Pricing.DCF.ProportionalValue
+public import MathFinLib.Probability.Martingales.EquivMeasure
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
 
@@ -40,7 +40,7 @@ discounted cash flow, conditional expectation, firm valuation, MSC 91G50, JEL G3
 
 open MeasureTheory Filter
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω]
   {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
@@ -110,4 +110,4 @@ theorem riskNeutral_deterministicCashFlowGrowth {T : ℕ}
   rw [hc, hg']
   ring
 
-end MathFin.DCF
+end MathFinLib.DCF

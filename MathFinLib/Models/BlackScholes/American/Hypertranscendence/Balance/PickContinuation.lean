@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
 public import Mathlib.Analysis.Calculus.Taylor
 
 /-!
@@ -37,7 +37,7 @@ analytic continuation, rate transform, Pick function, exercise boundary, MSC 44A
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Set Filter MeasureTheory Stopping
 open scoped Topology
 noncomputable section
@@ -64,4 +64,4 @@ theorem pick_sheet_analytic (hk : 0 < k) (hh : 0 ≤ h)
   exact hw
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

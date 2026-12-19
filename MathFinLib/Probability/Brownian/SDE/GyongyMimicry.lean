@@ -5,16 +5,16 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
-public import MathFin.Probability.Brownian.Ito.AdaptedProcessToLp
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
-public import MathFin.Probability.Brownian.Ito.AdaptedDrift
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCrossHorizon
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedDrift
-public import MathFin.Probability.Gaussian.WeakForwardUniqueness
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.AdaptedProcessToLp
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
+public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCrossHorizon
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedDrift
+public import MathFinLib.Probability.Gaussian.WeakForwardUniqueness
 public import Mathlib.MeasureTheory.Function.FactorsThrough
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
-public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-! # Gyöngy mimicry — the generator-matching core and the weak forward equation
 
@@ -23,7 +23,7 @@ bounded adapted `β, δ` and uniformly nondegenerate diffusion (`δ_t² ≥ λ >
 diffusion with coefficients
 `a(t, x) = 𝔼[β_t | X_t = x]`, `b²(t, x) = 𝔼[δ_t² | X_t = x]` has the same one-time
 marginals as `X`. The existence and uniqueness of the mimicking diffusion `Y` (an SDE with
-merely-measurable coefficients, outside MathFin's Lipschitz/Picard `SDEExistence.lean`) are
+merely-measurable coefficients, outside MathFinLib's Lipschitz/Picard `SDEExistence.lean`) are
 not proved; this module proves the generator-matching part of the argument and states the
 mimicry under a flow-uniqueness hypothesis:
 
@@ -65,7 +65,7 @@ consistency of the CLM integral (`ae_eq_itoProcessCLM_min`,
 
 ## Main results
 
-Public API (all in namespace `MathFin.GyongyMimicry`):
+Public API (all in namespace `MathFinLib.GyongyMimicry`):
 
 * `tower_identity`, `expectation_beta_eq_a`, `expectation_deltaSq_eq_b2` — the
   generator-matching identities;
@@ -73,10 +73,10 @@ Public API (all in namespace `MathFin.GyongyMimicry`):
 * `continuous_f2_of_contDiff2`, `sigmaGen_le`, `measurable_comp_comap`,
   `stronglyMeasurable_test`, `measurable_f2_comp`, `integrable_of_bounded`,
   `generatorIntegrand` — the measure-theory and integrability utilities of the core
-  (`sigmaGen_le` and `stronglyMeasurable_test` are consumed by `MathFin.Dupire`);
+  (`sigmaGen_le` and `stronglyMeasurable_test` are consumed by `MathFinLib.Dupire`);
 * `reindexed`, `stronglyMeasurable_X_hXrel` — the real-time reindexing `t ↦ X_{t⁺}` and
   the adaptedness lemma behind the constructed instance's measurability field
-  (`reindexed` is consumed by `MathFin.Dupire`);
+  (`reindexed` is consumed by `MathFinLib.Dupire`);
 * `ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval` — the `timeMeasure` →
   `intervalIntegral` bridge;
 * `constructedCoeffData`, `constructedGenIntegrandExp` (+ `_coe`), the integrated drift
@@ -84,10 +84,10 @@ Public API (all in namespace `MathFin.GyongyMimicry`):
   forward equation in both forms;
 * `exists_driftCoeff_fn`, `exists_diffCoeffSq_fn`, `marginal_flow_weak_equation_fn_constructed`,
   `gyongy_mimicry_gated` — the coefficient functions and the mimicry statement; its flow
-  uniqueness hypothesis `hgate` is stated for `MathFin.IsWeakForwardFlow`, whose
-  constant-coefficient instance is proved by `MathFin.weakForwardUniqueConst`;
+  uniqueness hypothesis `hgate` is stated for `MathFinLib.IsWeakForwardFlow`, whose
+  constant-coefficient instance is proved by `MathFinLib.weakForwardUniqueConst`;
 * `gyongy_mimicry_const` — `gyongy_mimicry_gated` at constant coefficients, with `hgate`
-  supplied by `MathFin.weakForwardUniqueConst`.
+  supplied by `MathFinLib.weakForwardUniqueConst`.
 
 Supporting lemmas (`integrable_testβ`, `integrable_testδsq`, `hasDerivAt_marginal_flow_core`,
 `constructedGenIntegrandExp_eq`, `exists_coeffFn_comp`, `hitoid_constructed_fn_Ioc`,
@@ -101,7 +101,7 @@ Fokker–Planck, marginal distributions, MSC 60J60, MSC 60H30, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.GyongyMimicry
+namespace MathFinLib.GyongyMimicry
 
 open MeasureTheory Filter Topology
 open scoped Interval
@@ -467,7 +467,7 @@ end Flow
 section Constructed
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin ItoIntegralL2 ItoIntegralProcessGeneral
+open MathFinLib ItoIntegralL2 ItoIntegralProcessGeneral
 open scoped NNReal ENNReal
 
 /-! ### The constructed instance and its `hitoid`
@@ -865,7 +865,7 @@ merely-measurable coefficients and that uniqueness are not proved.
 section Fn
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin ItoIntegralL2 ItoIntegralProcessGeneral
+open MathFinLib ItoIntegralL2 ItoIntegralProcessGeneral
 open scoped NNReal ENNReal
 
 /-- The general Doob–Dynkin factorization step: a
@@ -1177,11 +1177,11 @@ the same initial law, and `hgate` turns the two solutions into equal one-time ma
   with the interval-integrability of that integrand on `[0, s]` (so the interval integral is
   not a junk value) — the expectation characterization of `dY = â(t,Y) dt + b(t,Y) dW`;
 * (iii) `hY0law` — `Y_0` has the same law as `X_0` (`HasLaw` form);
-* (iv) `hgate` — flow uniqueness: two flows solving `MathFin.IsWeakForwardFlow afn bfn T` (the
+* (iv) `hgate` — flow uniqueness: two flows solving `MathFinLib.IsWeakForwardFlow afn bfn T` (the
   weak forward equation of `GyongyMimicry.marginal_flow_weak_equation_fn_constructed` in
   integrated form, every test function of the class, with integrable generator) from the
   same initial law coincide on `(0, ↑T]`. For constant coefficients this is
-  `MathFin.weakForwardUniqueConst`;
+  `MathFinLib.weakForwardUniqueConst`;
 
 then at every `t ∈ (0, ↑T]` and every `C²` test `f`, `∫ f(Y_t) ∂ν = ∫ f(X_{t⁺}) ∂μ` — the
 one-time marginals of `Y` mimic those of the constructed `X`.
@@ -1333,7 +1333,7 @@ theorem gyongy_mimicry_gated
 
 /-- **Thm 9.6's one-time-marginal mimicry at constant coefficients, with no gate hypothesis.**
 `gyongy_mimicry_gated` at `afn ≡ b`, `bfn ≡ v`: its flow-uniqueness hypothesis `hgate` is
-supplied by `MathFin.weakForwardUniqueConst`. The hypotheses are those of
+supplied by `MathFinLib.weakForwardUniqueConst`. The hypotheses are those of
 `gyongy_mimicry_gated` with the coefficient functions replaced by the constants: the
 conditional expectations `driftCoeff`, `diffCoeffSq` of the constructed `X` equal `b`, `v`
 pointwise (`hafnRep`, `hbfnRep`), and `hyflow` is the Y-side forward identity with the
@@ -1381,4 +1381,4 @@ theorem gyongy_mimicry_const
 
 end Fn
 
-end MathFin.GyongyMimicry
+end MathFinLib.GyongyMimicry

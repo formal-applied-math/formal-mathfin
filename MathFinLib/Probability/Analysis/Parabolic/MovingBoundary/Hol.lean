@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Path
-public import MathFin.Probability.Analysis.AnalyticParametricIntegral
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Path
+public import MathFinLib.Probability.Analysis.AnalyticParametricIntegral
 
 /-!
 # Holomorphic integrals and radial transport
@@ -40,7 +40,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory Metric
 open scoped Topology
 noncomputable section
@@ -149,4 +149,4 @@ theorem travel_smooth {ρ T M : ℝ} {V : ℂ → ℂ} {E : Set ℂ} (ho : IsOpe
   exact (differentiableAt_id.mul hI)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

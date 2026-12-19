@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Definitions
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Definitions
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.RingTheory.Ideal.Quotient.Defs
 public import Mathlib.RingTheory.Ideal.Quotient.Basic
@@ -38,7 +38,7 @@ place, residue field, characteristic p, localization, complex conjugation, MSC 1
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 /-- If the prime `p` is not a unit in a ring, a residue field of the ring has characteristic `p`. -/
 theorem exists_charP_hom_of_not_isUnit (R : Type) [CommRing R] {p : ℕ} (hp : p.Prime)
@@ -150,4 +150,4 @@ theorem exists_primePlace (v γ : ℂ) (u : ℕ → ℂ) (hu : ∀ j, u j ^ 2 = 
               hinv := his', hroot := ?_ }⟩
     rw [RingHom.comp_apply, hfx, map_neg, h, neg_neg]
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

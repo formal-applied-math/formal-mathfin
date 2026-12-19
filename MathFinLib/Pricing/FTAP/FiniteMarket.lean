@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Market
-public import MathFin.Pricing.SuperhedgingDuality
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Pricing.SuperhedgingDuality
 
 /-!
 # Finite markets and terminal payoff spans
@@ -43,7 +43,7 @@ finite-state market, completeness, pricing measure, superhedging, MSC 91G20, JEL
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 open scoped NNReal
@@ -132,4 +132,4 @@ theorem Market.IsFiniteComplete.pricingMeasure_eq (hComplete : M.IsFiniteComplet
     ← ENNReal.ofReal_toReal (measure_ne_top Q' {ω})]
   exact congrArg ENNReal.ofReal (congrFun h ω)
 
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.SDE.OUSpectral
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Models.Rates.VasicekSDEGaussian
+public import MathFinLib.Probability.Brownian.SDE.OUSpectral
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Models.Rates.VasicekSDEGaussian
 
 /-!
 # The OU Hermite modes decay at their eigenvalues under the Vasicek law
@@ -49,7 +49,7 @@ MSC 91G30, MSC 60J60, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Polynomial OUSpectral
 open scoped NNReal
@@ -172,4 +172,4 @@ theorem integral_scaledHermite_vasicekShortRate (hB : IsPreBrownianReal B μ) (r
     field_simp
     ring
 
-end MathFin
+end MathFinLib

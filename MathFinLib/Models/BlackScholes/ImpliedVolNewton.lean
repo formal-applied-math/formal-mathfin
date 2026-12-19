@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.ImpliedVolExistence
-public import MathFin.Probability.Analysis.SafeguardedBisection
+public import MathFinLib.Models.BlackScholes.ImpliedVolExistence
+public import MathFinLib.Probability.Analysis.SafeguardedBisection
 
 /-!
 # Bracketed iteration with a Newton proposal for the implied volatility
@@ -70,7 +70,7 @@ implied volatility, Newton method, safeguarded Newton, bisection, bracketing, MS
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Set Topology ProbabilityTheory
 
@@ -180,9 +180,9 @@ theorem impliedVol_safeguardedNewton_market {Ω : Type*} [mΩ : MeasurableSpace 
     {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)
     (hWmeas : ∀ t, Measurable (W t)) (S₀ m r σ K : ℝ) {T H : ℝ≥0} (hTH : T ≤ H)
     (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) {C σ_lo σ_hi : ℝ}
-    (hCprice : (MathFin.Contracts.BlackScholes.market μ hWmeas S₀ m r σ).price
-        (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
-        (MathFin.Contracts.europeanCall K T) = C)
+    (hCprice : (MathFinLib.Contracts.BlackScholes.market μ hWmeas S₀ m r σ).price
+        (MathFinLib.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+        (MathFinLib.Contracts.europeanCall K T) = C)
     (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)
     (h_brkt : bsCallFormula K r σ_lo S₀ (T : ℝ) < C ∧ C ≤ bsCallFormula K r σ_hi S₀ (T : ℝ)) :
     Tendsto (impliedVolNewtonPoint K r S₀ (T : ℝ) C σ_lo σ_hi) atTop (𝓝 σ) ∧
@@ -192,4 +192,4 @@ theorem impliedVol_safeguardedNewton_market {Ω : Type*} [mΩ : MeasurableSpace 
   rw [hσC] at key
   exact ⟨key.2.2.1, key.2.2.2⟩
 
-end MathFin
+end MathFinLib

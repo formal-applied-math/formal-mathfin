@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.LocalVol.Dupire
+public import MathFinLib.Models.LocalVol.Dupire
 
 /-!
 # Dupire's formula on the discounted call surface
@@ -21,7 +21,7 @@ linear drift can hold only if `X_t` is bounded above, so the lognormal model is 
 
 ## Main results
 
-* `MathFin.Dupire.dupire_pointwise_discounted`: the rates form on the discounted surface.
+* `MathFinLib.Dupire.dupire_pointwise_discounted`: the rates form on the discounted surface.
 
 ## References
 
@@ -35,10 +35,10 @@ Dupire formula, local volatility, discounting, interest rates, MSC 91G20, MSC 60
 
 @[expose] public section
 
-namespace MathFin.Dupire
+namespace MathFinLib.Dupire
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFin ItoIntegralL2 ItoIntegralProcessGeneral MathFin.GyongyMimicry
+open MathFinLib ItoIntegralL2 ItoIntegralProcessGeneral MathFinLib.GyongyMimicry
 open scoped NNReal
 
 /-- **Dupire's formula on the discounted call surface.** In the setting of
@@ -110,4 +110,4 @@ theorem dupire_pointwise_discounted
   field_simp
   ring
 
-end MathFin.Dupire
+end MathFinLib.Dupire

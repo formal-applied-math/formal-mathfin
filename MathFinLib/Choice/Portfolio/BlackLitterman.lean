@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Tactic.Positivity.Basic  -- shake: keep (positivity extensions)
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.FieldSimp
@@ -55,7 +55,7 @@ Gaussian conjugate, MSC 91G10, MSC 62F10, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- One-dimensional Black-Litterman posterior mean. -/
 noncomputable def posteriorMean1d (π Q s0sq s1sq : ℝ) : ℝ :=
@@ -100,4 +100,4 @@ theorem blackLitterman_mean_convex_combination
   field_simp
   ring
 
-end MathFin
+end MathFinLib

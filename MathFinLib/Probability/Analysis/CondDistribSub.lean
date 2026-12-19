@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Kernel.CondDistrib
 public import Mathlib.Probability.ConditionalExpectation
 

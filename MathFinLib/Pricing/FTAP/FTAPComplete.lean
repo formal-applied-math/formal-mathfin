@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.FTAPDiscrete
+public import MathFinLib.Pricing.FTAP.FTAPDiscrete
 
 /-!
 # Second FTAP on a finite probability space: complete ⟺ unique equivalent martingale measure
@@ -47,7 +47,7 @@ finite probability space, JEL G13, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 
@@ -125,4 +125,4 @@ theorem ftap_two [Finite Ω] [Nonempty Ω] (hS : StronglyAdapted 𝓕 S) (hP : �
   exact ⟨Q₀, h₀, fun Q hQ ↦ Measure.ext fun A hA ↦
     hQ.measure_eq_of_isCompleteMarket hc h₀ (by rw [hT]; exact hA)⟩
 
-end MathFin
+end MathFinLib

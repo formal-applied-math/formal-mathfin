@@ -5,14 +5,14 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.SimpleProcessPartition
-public import MathFin.Probability.Brownian.Girsanov.GirsanovSimpleDoleansMoments
-public import MathFin.Probability.Brownian.Girsanov.GirsanovSimpleTheta
-public import MathFin.Probability.Martingales.UnifIntegrableL2
-public import MathFin.Probability.Martingales.LocalisationInMeasure
-public import MathFin.Probability.Brownian.Ito.DriftProcessPredictable
-public import MathFin.Probability.Brownian.Ito.DriftProcessModification
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.SimpleProcessPartition
+public import MathFinLib.Probability.Brownian.Girsanov.GirsanovSimpleDoleansMoments
+public import MathFinLib.Probability.Brownian.Girsanov.GirsanovSimpleTheta
+public import MathFinLib.Probability.Martingales.UnifIntegrableL2
+public import MathFinLib.Probability.Martingales.LocalisationInMeasure
+public import MathFinLib.Probability.Brownian.Ito.DriftProcessPredictable
+public import MathFinLib.Probability.Brownian.Ito.DriftProcessModification
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # Bounded **predictable**-θ Girsanov — the increments of `B^θ` under `Q` (Rung 1)
 
@@ -70,15 +70,15 @@ drift-corrected Brownian motion, MSC 60H05, MSC 60J65, MSC 91G20
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
     memLp_prod_of_lp)
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
-open MathFin.FilteredIto.CommonL2 (itoSimple)
+open MathFinLib.FilteredIto.CommonL2 (itoSimple)
 open ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
@@ -1083,4 +1083,4 @@ theorem Btheta_isBrownianOn_predictable_of_bdd (hBmeas : ∀ t, Measurable (B t)
 
 end Assembly
 
-end MathFin
+end MathFinLib

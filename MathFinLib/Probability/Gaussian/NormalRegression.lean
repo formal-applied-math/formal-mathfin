@@ -5,8 +5,8 @@ Authors: Alfredo Garcia
 -/
 module
 
-public import MathFin.Probability.Gaussian.GaussianShift
-public import MathFin.Probability.Gaussian.MonotoneStein
+public import MathFinLib.Probability.Gaussian.GaussianShift
+public import MathFinLib.Probability.Gaussian.MonotoneStein
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 
@@ -59,7 +59,7 @@ inequality, MSC 60E15
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped ENNReal
@@ -405,4 +405,4 @@ theorem IsNormalRegression.integral_mul_nonneg (hreg : IsNormalRegression φ p)
     linarith
   · simp [k, indicator_of_notMem hz, indicator_of_notMem (show z ∉ S N from hz)]
 
-end MathFin
+end MathFinLib

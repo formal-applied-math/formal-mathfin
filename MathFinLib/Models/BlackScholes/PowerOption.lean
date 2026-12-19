@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.Forward
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.Forward
 
 /-!
 # Power options under the BS lognormal hypothesis
@@ -45,7 +45,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -71,4 +71,4 @@ theorem powerForward_price
   congr 2
   ring
 
-end MathFin
+end MathFinLib

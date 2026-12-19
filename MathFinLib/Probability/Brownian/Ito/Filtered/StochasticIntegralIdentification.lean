@@ -5,10 +5,10 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.StochasticIntegralVersion
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonLift
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFin.Probability.Brownian.Ito.StochasticIntegralCharacterisation
+public import MathFinLib.Probability.Brownian.Ito.StochasticIntegralVersion
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.StochasticIntegralCharacterisation
 
 /-!
 # Stochastic Integral Identification
@@ -29,12 +29,12 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin.FilteredIto.CommonLift
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib.FilteredIto.CommonLift
 
 open MeasureTheory ProbabilityTheory
-open MathFin.FilteredIto.CommonNoise MathFin.StochasticIntegralCharacterisation
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.StochasticIntegralCharacterisation
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -62,9 +62,9 @@ theorem lifted_modification_isStochasticIntegral (hB : IsFilteredPreBrownian B �
     IsStochasticIntegral μ
       (fun t ↦ CommonContinuous.itoContinuousMod T hB.measurable_eval
         (lpLift (natural_le hB) T φ) (min t T))
-      (MathFin.ItoIntegralL2.natFiltration hB.measurable_eval)
+      (MathFinLib.ItoIntegralL2.natFiltration hB.measurable_eval)
       (sIntegral T hB.measurable_eval φ hB.toIsPreBrownianReal) (domain T hB.measurable_eval φ) :=
   isStochasticIntegral_of_modification hB.toIsPreBrownianReal
     (fun t ↦ lifted_modification_ae_eq_integrator hB hpath T t φ)
 
-end MathFin.FilteredIto.CommonLift
+end MathFinLib.FilteredIto.CommonLift

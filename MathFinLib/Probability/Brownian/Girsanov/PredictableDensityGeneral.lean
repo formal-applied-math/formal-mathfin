@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Analysis.LpMulIsometry
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictable
+public import MathFinLib.Probability.Analysis.LpMulIsometry
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
 public import Mathlib.Algebra.Ring.IsFormallyReal
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # Simple processes are dense in the bracket-weighted predictable `L²`
 
@@ -65,12 +65,12 @@ stochastic integral construction, predictable rectangles, MSC 60H05, MSC 60G07
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
     simpleAssemblyT_denseRange simpleAssemblyOfMeasure coeFn_simpleAssemblyOfMeasure
     memLp_uncurry_of_isFiniteMeasure predictableRect setIntegral_eq_zero_of_orthogonal_pred
     setIntegral_eq_setIntegral_inter_supp iocSPT uncurry_iocSPT_eq)
-namespace MathFin
+namespace MathFinLib
 namespace PredictableDensityGeneral
 
 open MeasureTheory ProbabilityTheory Filter LpMulIsometry
@@ -241,4 +241,4 @@ theorem simpleAssembly_sqWeight_denseRange (T : ℝ≥0) (hBmeas : ∀ t, Measur
   simpa [this] using hz
 
 end PredictableDensityGeneral
-end MathFin
+end MathFinLib

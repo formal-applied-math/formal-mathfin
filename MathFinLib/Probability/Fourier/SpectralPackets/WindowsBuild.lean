@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.WindowsData
-public import MathFin.Probability.Fourier.SpectralPackets.Test
+public import MathFinLib.Probability.Fourier.SpectralPackets.WindowsData
+public import MathFinLib.Probability.Fourier.SpectralPackets.Test
 public import Mathlib.Analysis.Calculus.BumpFunction.Basic
 public import Mathlib.Analysis.Calculus.BumpFunction.Normed
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
@@ -37,7 +37,7 @@ Fourier window, bump function, normalization, Laplace representation, MSC 44A10,
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory PowerSeries CauchyWindow AlgebraicSeries
 open scoped Topology ContDiff FourierTransform
 noncomputable section
@@ -185,4 +185,4 @@ theorem windows_of_closure (T : ℝ) (hρ : 0 < ρ) (hA : A ≠ 0)
     exact test_parts ((hJ n hn).2.2 k) hf j l (factor ρ A n k)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

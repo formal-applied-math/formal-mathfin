@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.RiskClosedForms
-public import MathFin.Risk.GaussianValueAtRisk
-public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Risk.RiskClosedForms
+public import MathFinLib.Risk.GaussianValueAtRisk
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Topology.UniformSpace.Uniformizable
 
@@ -71,7 +71,7 @@ infinite-mean Pareto, Gaussian VaR subadditivity, Basel III, MSC 91G70, MSC 60E1
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Real
 
@@ -429,4 +429,4 @@ theorem valueAtRisk_add_le_iff_of_hasGaussianLaw {X₁ X₂ : Ω → ℝ}
 
 end Gaussian
 
-end MathFin
+end MathFinLib

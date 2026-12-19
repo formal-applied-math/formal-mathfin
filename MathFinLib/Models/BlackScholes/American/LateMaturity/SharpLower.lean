@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.Dipole
-public import MathFin.Probability.Analysis.ExponentialRemainder
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.Dipole
+public import MathFinLib.Probability.Analysis.ExponentialRemainder
 
 /-! # A quantitative lower bound at the exact exponential and algebraic scales
 
@@ -43,9 +43,9 @@ JEL G13
 
 @[expose] public section
 
-open MathFin.BlackScholes.AmericanPut.Stopping
+open MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 open Stopping Boundary Hyper
 noncomputable section
 
@@ -139,4 +139,4 @@ theorem lowerCoeff_tailScale_le_canonicalLogBoundary_gap {k h t : ℝ}
   exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) (seed_pos v hd).le
 
 end
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

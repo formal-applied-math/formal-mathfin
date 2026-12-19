@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Duality.ConvexDuality
-public import MathFin.Risk.Coherent
+public import MathFinLib.Pricing.Duality.ConvexDuality
+public import MathFinLib.Risk.Coherent
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -17,7 +17,7 @@ its four ADEH axioms, the supremum of expected loss `∑ qᵢ Lᵢ` over a set o
 probability vectors `q`. The geometric content is convex duality: the **acceptance cone**
 `{L | ρ L ≤ 0}` is a closed convex cone, and a rejected loss is separated from it by a representing
 density — the *same* Hahn–Banach separation that gives the FTAP its equivalent martingale measure
-(here via the point-from-cone primitive `MathFin.exists_separating_of_not_mem_cone`). This is the
+(here via the point-from-cone primitive `MathFinLib.exists_separating_of_not_mem_cone`). This is the
 risk-side face of the convex-duality unification.
 
 The representation is stated as `IsLUB` (ρ L is the least upper bound of the expected losses), which
@@ -36,9 +36,10 @@ with respect to `P` in any sense the statement tracks.
 
 ## Main results
 
-* `MathFin.IsCoherentRiskMeasure.acceptance_closed`, `.convex_acceptance`, `.cone`: the acceptance
+* `MathFinLib.IsCoherentRiskMeasure.acceptance_closed`, `.convex_acceptance`, `.cone`: the
+  acceptance
   set `{L | ρ L ≤ 0}` is a closed convex cone.
-* `MathFin.coherentRisk_isLUB` — the representation
+* `MathFinLib.coherentRisk_isLUB` — the representation
 
 ## References
 
@@ -52,7 +53,7 @@ Hahn-Banach separation, representing measures, MSC 91G70, MSC 91G80, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 
@@ -196,4 +197,4 @@ theorem coherentRisk_of_isLUB_probabilityVectors {ι : Type*} [Fintype ι] [Meas
       simp only [mul_add, Finset.sum_add_distrib]]
     exact add_le_add ((hρ X).1 ⟨q, hq, rfl⟩) ((hρ Y).1 ⟨q, hq, rfl⟩)
 
-end MathFin
+end MathFinLib

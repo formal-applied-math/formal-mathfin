@@ -5,10 +5,10 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
-public import MathFin.Probability.Brownian.Ito.ItoProductRule
-public import MathFin.Markets.DeFi.UniswapMechanics
-public import MathFin.Markets.DeFi.LPContract
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
+public import MathFinLib.Probability.Brownian.Ito.ItoProductRule
+public import MathFinLib.Markets.DeFi.UniswapMechanics
+public import MathFinLib.Markets.DeFi.LPContract
 
 /-!
 # Loss-versus-rebalancing for a pool with a smooth value function
@@ -105,7 +105,7 @@ impermanent loss, Itô correction, MSC 91G80, JEL G23
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 namespace DeFi
 
@@ -557,4 +557,4 @@ theorem lvr_constantProduct_eq_sigma_sq_over_eight {σ m L : ℝ} :
 
 end DeFi
 
-end MathFin
+end MathFinLib

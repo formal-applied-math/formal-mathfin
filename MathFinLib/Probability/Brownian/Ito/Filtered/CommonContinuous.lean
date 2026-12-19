@@ -5,10 +5,10 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessLocalMartingale
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessLocalMartingale
 public import BrownianMotion.StochasticIntegral.DoobLp
-public import MathFin.Probability.Martingales.LocalisationInMeasure
+public import MathFinLib.Probability.Martingales.LocalisationInMeasure
 
 /-!
 # Common Continuous
@@ -69,9 +69,9 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonContinuous
 
 open CommonL2 CommonPredictable CommonIntegral CommonProcess CommonProcessGeneral
@@ -357,4 +357,4 @@ theorem ae_forall_eq_of_continuousOn {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ
   (LocalisationInMeasure.ae_forall_eq_of_continuousOn hX hY
     fun t ht ↦ h t ht.2).mono fun ω hω t ht ↦ hω t ⟨zero_le, ht⟩
 
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.ImpliedVolatility
-public import MathFin.Models.Jumps.JumpDiffusionMixing
+public import MathFinLib.Models.BlackScholes.ImpliedVolatility
+public import MathFinLib.Models.Jumps.JumpDiffusionMixing
 
 /-!
 # Jumps lift the implied volatility
@@ -55,7 +55,7 @@ strict inequality, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -184,4 +184,4 @@ theorem impliedVol_gt (h : JumpDiffusionHyp Q Λ Z N J) (hJ : Integrable (fun ω
 
 end JumpDiffusionHyp
 
-end MathFin
+end MathFinLib

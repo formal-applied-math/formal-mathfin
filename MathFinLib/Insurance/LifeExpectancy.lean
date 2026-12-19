@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Insurance.SurvivalRelations
+public import MathFinLib.Insurance.SurvivalRelations
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.Layercake
 
@@ -61,7 +61,7 @@ life-contingent, MSC 91G05, MSC 62P05, JEL G22
 
 @[expose] public section
 
-namespace MathFin.SurvivalModel
+namespace MathFinLib.SurvivalModel
 
 open MeasureTheory ProbabilityTheory
 
@@ -229,4 +229,4 @@ theorem hasSum_survive_curtateExpectation [IsProbabilityMeasure P] (hX : Measura
     exact_mod_cast min_le_left _ _
   · rw [min_eq_left hn]
 
-end MathFin.SurvivalModel
+end MathFinLib.SurvivalModel

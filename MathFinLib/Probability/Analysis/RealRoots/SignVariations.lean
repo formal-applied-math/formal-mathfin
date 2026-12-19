@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Polynomial.RuleOfSigns
 public import Mathlib.Algebra.Ring.IsFormallyReal
 public import Mathlib.Analysis.Matrix.Spectrum
@@ -46,7 +46,7 @@ MSC 12D10, MSC 26C10
 
 set_option maxRecDepth 2000
 
-namespace MathFin
+namespace MathFinLib
 
 /-- For nonzero `x`, `y`, `u`, exactly one of the sign-change tests for `(x, y)` and
 `(-u*x, u*y)` holds. -/
@@ -61,7 +61,7 @@ theorem sign_pair_step {R : Type*} [Ring R] [LinearOrder R] [IsStrictOrderedRing
   cases hxx : SignType.sign x <;> cases hyy : SignType.sign y <;>
     cases huu : SignType.sign u <;> simp_all
 
-end MathFin
+end MathFinLib
 
 namespace Polynomial
 
@@ -126,7 +126,7 @@ theorem signVariations_pair_bound (P : ℝ[X]) :
     rw [signVariations_eq_eraseLead_add_ite hp,
       signVariations_eq_eraseLead_add_ite hpn, eraseLead_comp_neg]
     by_cases hgap : P.natDegree = P.eraseLead.natDegree + 1
-    · have hstep := MathFin.sign_pair_step P.leadingCoeff P.eraseLead.leadingCoeff
+    · have hstep := MathFinLib.sign_pair_step P.leadingCoeff P.eraseLead.leadingCoeff
         ((-1 : ℝ)^P.eraseLead.natDegree) (leadingCoeff_ne_zero.mpr hp)
         (leadingCoeff_ne_zero.mpr he) (pow_ne_zero _ (by norm_num))
       simp only [comp_neg_X_leadingCoeff_eq]
@@ -181,7 +181,7 @@ theorem signVariations_eq_pos_roots (P : ℝ[X]) (hs : P.Splits) :
 
 end Polynomial
 
-namespace MathFin
+namespace MathFinLib
 open Polynomial
 
 /-- Characteristic coefficient sign rule. Its identification with spectral
@@ -199,4 +199,4 @@ theorem signatureTest_eq_root_counts {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
   rw [signVariations_eq_pos_roots _ hs, signVariations_eq_pos_roots _ hs.comp_neg_X]
   simp only [roots_comp_neg_X, Multiset.countP_map, neg_pos, ← Multiset.countP_eq_card_filter]
 
-end MathFin
+end MathFinLib

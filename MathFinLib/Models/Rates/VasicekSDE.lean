@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.Rates.Vasicek
+public import MathFinLib.Models.Rates.Vasicek
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -71,7 +71,7 @@ mean reversion, MSC 91G30, MSC 60H10, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -149,4 +149,4 @@ theorem tendsto_vasicekSDEVariance_atTop (σ : ℝ) {κ : ℝ} (hκ : 0 < κ) :
   unfold vasicekSDEVariance
   simpa using ((he.const_sub 1).const_mul (σ ^ 2)).div_const (2 * κ)
 
-end MathFin
+end MathFinLib

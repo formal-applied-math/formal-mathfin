@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -22,7 +22,7 @@ solves, on `[0, T]`, the integrated weak forward equation with coefficient funct
 `∫ g dρ s = ∫ g dρ 0 + ∫ x in 0..s, (∫ g' · afn x dρ x + ½ ∫ g'' · bfn x dρ x)`,
 
 and the generator integrand is interval-integrable (so the interval integral is not a junk
-value). This is the hypothesis that `MathFin.GyongyMimicry.gyongy_mimicry_gated` states for
+value). This is the hypothesis that `MathFinLib.GyongyMimicry.gyongy_mimicry_gated` states for
 the two flows its flow-uniqueness hypothesis `hgate` compares.
 
 `weakForwardUniqueConst` is the constant-coefficient case (`afn ≡ b`, `bfn ≡ v`): two such
@@ -56,7 +56,7 @@ characteristic function, Grönwall inequality, MSC 60J60, MSC 60E10, MSC 35K10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 
@@ -535,4 +535,4 @@ theorem weakForwardUniqueConst {ρ η : ℝ → Measure ℝ} {b v T : ℝ}
   obtain ⟨hc, hsi⟩ := pairing_cos_sin_eq hρ hη hstart ξ s hsIcc
   rw [charFun_eq_cos_add_sin_mul_I, charFun_eq_cos_add_sin_mul_I, hc, hsi]
 
-end MathFin
+end MathFinLib

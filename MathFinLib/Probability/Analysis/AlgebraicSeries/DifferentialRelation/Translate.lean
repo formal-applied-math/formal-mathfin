@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.DifferentialRelation.JetTransfer
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.DifferentialRelation.JetTransfer
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!
@@ -40,7 +40,7 @@ MSC 12H05, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open MvPolynomial
 
@@ -90,4 +90,4 @@ theorem odeValue_translate (d : ℕ) (c : ℂ) (f : ℝ → ℂ)
       odeValue d (fun x => f x + c) Q t := by
   simp only [odeValue_apply, eval_jetTranslate]
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

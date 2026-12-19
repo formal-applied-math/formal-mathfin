@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.AcceptanceSet
+public import MathFinLib.Risk.AcceptanceSet
 
 /-!
 # Worst-case loss: a concrete coherent risk measure
@@ -23,9 +23,9 @@ the worst case over states equals the worst case over all mixtures of states.
 
 ## Main results
 
-* `MathFin.worstCase_isCoherent` — under a measure charging every state, worst-case loss
+* `MathFinLib.worstCase_isCoherent` — under a measure charging every state, worst-case loss
   satisfies the four ADEH axioms
-* `MathFin.worstCase_isLUB` — its representation is the sup over the probability simplex
+* `MathFinLib.worstCase_isLUB` — its representation is the sup over the probability simplex
 
 ## References
 
@@ -39,7 +39,7 @@ representation over simplex, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 
@@ -103,4 +103,4 @@ theorem worstCase_isLUB (L : ι → ℝ) :
   have h := coherentRisk_isLUB (worstCase_isCoherent (P := Measure.count) fun i ↦ by simp) L
   rwa [representingSet_worstCase, ← Set.range_comp] at h
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.HasLaw
@@ -78,7 +78,7 @@ conditional expectation, independent random variables, MSC 60E05, MSC 28A25, MSC
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -261,4 +261,4 @@ theorem indepFun_prodMk_of_indepFun_prodMk {γ : Type*} {mγ : MeasurableSpace �
     hXYW.map_prod_eq_prod_map_map hX (hY.prodMk hW), hYW.map_prod_eq_prod_map_map hY hW]
   exact map_prod_prod_rotate _ _ _
 
-end MathFin
+end MathFinLib

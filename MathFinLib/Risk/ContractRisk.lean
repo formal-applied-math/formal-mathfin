@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.Binomial
-public import MathFin.Risk.ExpectedShortfall
+public import MathFinLib.Models.Binomial.Binomial
+public import MathFinLib.Risk.ExpectedShortfall
 
 /-!
 # The risk of a contract position
@@ -74,7 +74,7 @@ risk of a derivative book, MSC 91G70, JEL G32
 open MeasureTheory Set
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {α : ℝ}
 
@@ -157,4 +157,4 @@ end Binomial
 
 end Contracts
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Process.Stopping
 
 /-!
@@ -57,7 +57,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Set
 open scoped NNReal
@@ -178,4 +178,4 @@ theorem stoppingValue_congr {Z' : ι → Ω → ℝ} (h : ∀ t ≤ T, ∀ ω, Z
   congr 1
   exact image_congr fun θ _ ↦ integral_congr_ae (ae_of_all _ fun ω ↦ h _ (θ.le_horizon ω) ω)
 
-end MathFin
+end MathFinLib

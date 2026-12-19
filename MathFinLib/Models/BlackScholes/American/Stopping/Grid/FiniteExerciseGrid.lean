@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Grid.GridSampling
-public import MathFin.Models.BlackScholes.American.Stopping.Value.MaturityTruncation
-public import MathFin.Models.BlackScholes.American.Stopping.Grid.SampledRules
+public import MathFinLib.Models.BlackScholes.American.Stopping.Grid.GridSampling
+public import MathFinLib.Models.BlackScholes.American.Stopping.Value.MaturityTruncation
+public import MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules
 
 /-! # Finite exercise grids within the original continuous-time model
 
@@ -49,7 +49,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -85,7 +85,8 @@ def cappedGridFiltration (𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (T
 
 /-- A rule read as a rule for `cappedGridFiltration`, indexed by `gridIndex θ δ` and bounded by
 `⌈T/δ⌉₊`: the first capped grid time at or after `θ.time ω`. -/
-noncomputable def _root_.MathFin.StoppingRule.toGridIndexRule (θ : StoppingRule 𝓕 T) (hδ : 0 < δ) :
+noncomputable def _root_.MathFinLib.StoppingRule.toGridIndexRule (θ : StoppingRule 𝓕 T)
+    (hδ : 0 < δ) :
     StoppingRule (cappedGridFiltration 𝓕 T δ) ⌈T/δ⌉₊ where
   time := gridIndex θ δ
   stopping := isStoppingTime_sampledFiltration (cappedGridTime_mono T δ) θ (i := gridIndex θ δ)
@@ -96,11 +97,11 @@ noncomputable def _root_.MathFin.StoppingRule.toGridIndexRule (θ : StoppingRule
 /-- A rule for `cappedGridFiltration` read back in physical time, stopping at the capped grid
 time `cappedGridTime T δ (η.time ω)`: `StoppingRule.toSampledRule` along the capped grid, which
 ends at the horizon `T`. -/
-noncomputable def _root_.MathFin.StoppingRule.toPhysicalRule
+noncomputable def _root_.MathFinLib.StoppingRule.toPhysicalRule
     (η : StoppingRule (cappedGridFiltration 𝓕 T δ) ⌈T / δ⌉₊) (hδ : 0 < δ) : StoppingRule 𝓕 T :=
   η.toSampledRule.extend (cappedGridTime_ceil T hδ).le
 
-theorem _root_.MathFin.StoppingRule.toPhysicalRule_mem_grid
+theorem _root_.MathFinLib.StoppingRule.toPhysicalRule_mem_grid
     (η : StoppingRule (cappedGridFiltration 𝓕 T δ) ⌈T / δ⌉₊) (hδ : 0 < δ) :
     η.toPhysicalRule hδ ∈ StoppingRule.valuedIn 𝓕 T (exerciseGrid T δ) := fun ω ↦
   Finset.mem_image.mpr ⟨η.time ω,Finset.mem_range.mpr (Nat.lt_succ_of_le (η.le_horizon ω)),rfl⟩
@@ -108,22 +109,23 @@ theorem _root_.MathFin.StoppingRule.toPhysicalRule_mem_grid
 /-- The rule `θ` rounded up to the next multiple of `δ` and capped at maturity, exercising at
 `min ((⌈θ.time ω/δ⌉₊ : ℝ≥0)*δ) T`: the rule sampled on the capped grid and read back in physical
 time. -/
-noncomputable def _root_.MathFin.StoppingRule.roundUp (θ : StoppingRule 𝓕 T)
+noncomputable def _root_.MathFinLib.StoppingRule.roundUp (θ : StoppingRule 𝓕 T)
     (hδ : 0 < δ) : StoppingRule 𝓕 T :=
   (θ.toGridIndexRule hδ).toPhysicalRule hδ
 
-theorem _root_.MathFin.StoppingRule.roundUp_time (θ : StoppingRule 𝓕 T) (hδ : 0 < δ) (ω : Ω) :
+theorem _root_.MathFinLib.StoppingRule.roundUp_time (θ : StoppingRule 𝓕 T) (hδ : 0 < δ) (ω : Ω) :
     (θ.roundUp hδ).time ω = min ((gridIndex θ δ ω : ℝ≥0)*δ) T := rfl
 
-theorem _root_.MathFin.StoppingRule.le_roundUp (θ : StoppingRule 𝓕 T) (hδ : 0 < δ) (ω : Ω) :
+theorem _root_.MathFinLib.StoppingRule.le_roundUp (θ : StoppingRule 𝓕 T) (hδ : 0 < δ) (ω : Ω) :
     θ.time ω ≤ (θ.roundUp hδ).time ω :=
   le_min ((div_le_iff₀ hδ).mp (Nat.le_ceil (θ.time ω/δ))) (θ.le_horizon ω)
 
-theorem _root_.MathFin.StoppingRule.roundUp_mem_grid (θ : StoppingRule 𝓕 T) (hδ : 0 < δ) (ω : Ω) :
+theorem _root_.MathFinLib.StoppingRule.roundUp_mem_grid (θ : StoppingRule 𝓕 T) (hδ : 0 < δ)
+    (ω : Ω) :
     (θ.roundUp hδ).time ω ∈ exerciseGrid T δ :=
   ((θ.toGridIndexRule hδ).toPhysicalRule_mem_grid hδ) ω
 
-theorem _root_.MathFin.StoppingRule.roundUp_time_tendsto (θ : StoppingRule 𝓕 T) (ω : Ω) :
+theorem _root_.MathFinLib.StoppingRule.roundUp_time_tendsto (θ : StoppingRule 𝓕 T) (ω : Ω) :
     Tendsto (fun n => (θ.roundUp (gridStep_pos n)).time ω) atTop (𝓝 (θ.time ω)) := by
   have hh := (gridValue_time_tendsto θ ω).min (tendsto_const_nhds (x := T))
   simpa only [StoppingRule.roundUp_time,min_eq_left (θ.le_horizon ω)] using hh
@@ -148,4 +150,4 @@ theorem expectedReward_roundUp_tendsto {P : Measure Ω} [IsProbabilityMeasure P]
       ((putReward_time_continuous hpaths K r q σ S ω).tendsto (θ.time ω)).comp
         (θ.roundUp_time_tendsto ω))
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

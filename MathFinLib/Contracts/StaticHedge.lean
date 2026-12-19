@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Contracts.Instruments.Options
+public import MathFinLib.Init
+public import MathFinLib.Contracts.Instruments.Options
 
 /-!
 # A static-hedge compiler for piecewise-linear payoffs
@@ -121,7 +121,7 @@ payoff language, MSC 91G20, JEL G13
 
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 /-! ### Call sums -/
 
@@ -681,4 +681,4 @@ theorem staticHedge_cappedCall_normalize {K₁ K₂ : ℝ} (h : K₁ < K₂) (T 
   rw [e]
   simp [StaticHedge.normalize, insertCall, h]
 
-end MathFin.Contracts
+end MathFinLib.Contracts

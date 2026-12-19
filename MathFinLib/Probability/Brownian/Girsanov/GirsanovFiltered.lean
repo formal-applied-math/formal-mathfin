@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Girsanov.GirsanovPredictableTheta
-public import MathFin.Probability.Brownian.ExpMartingaleBrownian
-public import MathFin.Probability.Brownian.BrownianExpMoment
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta
+public import MathFinLib.Probability.Brownian.ExpMartingaleBrownian
+public import MathFinLib.Probability.Brownian.BrownianExpMoment
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # Girsanov's theorem for the filtration: `B^θ` is a `Q`-Brownian motion
 
@@ -42,13 +42,14 @@ frozen drift). Nothing here concerns unbounded `θ` or a Novikov condition.
 
 ## Main results
 
-* `MathFin.ItoIntegralProcessContinuousModification.ae_continuous_driftContinuousMod`: almost
+* `MathFinLib.ItoIntegralProcessContinuousModification.ae_continuous_driftContinuousMod`: almost
   surely the limit drift has continuous paths.
-* `MathFin.aestronglyMeasurable_ZTpred`: `Z_T` is a.e. `𝓕_T`-measurable.
-* `MathFin.isExpQMartingale_BthetaPredictable_all`: `IsExpQMartingale Q 𝓕 B^θ T'` for every `T'`.
-* `MathFin.Btheta_isFilteredPreBrownian_predictable_of_bdd`: for bounded predictable `θ`,
+* `MathFinLib.aestronglyMeasurable_ZTpred`: `Z_T` is a.e. `𝓕_T`-measurable.
+* `MathFinLib.isExpQMartingale_BthetaPredictable_all`: `IsExpQMartingale Q 𝓕 B^θ T'` for every `T'`.
+* `MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd`: for bounded predictable `θ`,
   `B^θ` is an `𝓕`-pre-Brownian motion under `Q`.
-* `MathFin.Btheta_isBrownianReal_predictable_of_bdd`: if `B` has a.s. continuous paths, `B^θ` is a
+* `MathFinLib.Btheta_isBrownianReal_predictable_of_bdd`: if `B` has a.s. continuous paths, `B^θ`
+  is a
   Brownian motion (`IsBrownianReal`) under `Q`.
 
 ## References
@@ -65,15 +66,15 @@ independent increments, continuous paths, MSC 60H05, MSC 60J65, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
 open ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
-open MathFin.FilteredIto.CommonContinuous (approxSeq)
+open MathFinLib.FilteredIto.CommonContinuous (approxSeq)
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
 
@@ -409,4 +410,4 @@ theorem Btheta_isBrownianReal_predictable_of_bdd (hBmeas : ∀ t, Measurable (B 
 
 end Assembly
 
-end MathFin
+end MathFinLib

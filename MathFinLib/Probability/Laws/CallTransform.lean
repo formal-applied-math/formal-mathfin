@@ -5,8 +5,8 @@ Authors: Pavel Gusev, Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Analysis.CallPayoff
+public import MathFinLib.Init
+public import MathFinLib.Probability.Analysis.CallPayoff
 public import Mathlib.MeasureTheory.Group.LIntegral
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
@@ -71,7 +71,7 @@ call price in strike, stop-loss transform, layer cake, tail integral, MSC 60E05,
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter MeasureTheory Set Real
 open scoped ENNReal NNReal Topology
@@ -445,4 +445,4 @@ theorem tendsto_integral_call_atTop (hX : Integrable X μ) :
 
 end Variable
 
-end MathFin
+end MathFinLib

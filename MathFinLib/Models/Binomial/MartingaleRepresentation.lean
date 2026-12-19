@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.PathMeasure
-public import MathFin.Probability.Discrete.MartingaleTransform
+public import MathFinLib.Models.Binomial.PathMeasure
+public import MathFinLib.Probability.Discrete.MartingaleTransform
 
 /-!
 # Binomial martingale representation (completeness of the binomial market)
@@ -67,7 +67,7 @@ martingale transform, second fundamental theorem, MSC 91G20, MSC 60G42, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 open scoped NNReal
@@ -188,4 +188,4 @@ theorem binomial_replication_of_pathAdaptedAt {u d r : ℝ} (h : BinomialNoArb u
   simp only [hN, h0] at this
   exact this
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Huishu Xue
 -/
 module
 
-public import MathFin.Probability.Gaussian.NormalTail
+public import MathFinLib.Probability.Gaussian.NormalTail
 
 /-!
 # A strict normal Mills-ratio inequality
@@ -32,7 +32,7 @@ Mills ratio, truncated normal variance, Gaussian tail, MSC 60E05, MSC 60E15
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped Topology
@@ -94,4 +94,4 @@ theorem gaussianPDFReal_sq_add_mul_Phi_lt (x : ℝ) :
   rw [hid] at h
   linarith
 
-end MathFin
+end MathFinLib

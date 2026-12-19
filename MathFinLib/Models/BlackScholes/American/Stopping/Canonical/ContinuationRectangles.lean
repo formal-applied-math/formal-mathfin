@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.StrictExerciseGeometry
+public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.StrictExerciseGeometry
 
 /-! # Closed backward rectangles inside the canonical continuation region
 
@@ -29,7 +29,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped NNReal Topology
@@ -63,4 +63,4 @@ theorem exists_continuationRectangle {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ≥0}
         abs_neg,abs_of_nonneg s.coe_nonneg]
       exact (hsd.trans hdε).trans_lt (half_lt_self hε)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -62,7 +62,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 open Real Set Filter MeasureTheory intervalIntegral
 
 /-- Parameters for the Yamada smoothing construction. -/
@@ -352,4 +352,4 @@ lemma yamada_phi_even (p : YamadaParams) (x : ℝ) : yamadaPhi p (-x) = yamadaPh
       (intervalIntegral.integral_comp_neg (f := yamadaPhiPrime p) (a := 0) (b := x)).symm
   rw [intervalIntegral.integral_symm (-x) 0, hc, neg_neg]
 
-end MathFin.Heston
+end MathFinLib.Heston

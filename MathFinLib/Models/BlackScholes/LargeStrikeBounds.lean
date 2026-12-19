@@ -5,8 +5,8 @@ Authors: Pavel Gusev
 -/
 module
 
-public import MathFin.Models.BlackScholes.ImpliedVolatility
-public import MathFin.Models.ModelFree.PriceBounds
+public import MathFinLib.Models.BlackScholes.ImpliedVolatility
+public import MathFinLib.Models.ModelFree.PriceBounds
 
 /-!
 # Black–Scholes call prices at large strikes
@@ -51,7 +51,7 @@ log-moneyness, MSC 91G20, MSC 60E15, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open ProbabilityTheory Real Set
 
@@ -116,4 +116,4 @@ theorem mul_gaussianPDFReal_le_bsCallFormula {K r σ S T η : ℝ} (hS : 0 < S) 
     _ ≤ bsCallFormula K r σ S T - bsCallFormula K r ((1 - η) * σ) S T := hmvt
     _ ≤ bsCallFormula K r σ S T := by linarith
 
-end MathFin
+end MathFinLib

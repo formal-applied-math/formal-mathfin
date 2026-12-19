@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Core
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Core
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Tactic.Ring
@@ -33,7 +33,7 @@ heat kernel, kernel estimate, mean value bound, MSC 35K10, MSC 35R35, MSC 91G20,
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Set Filter
 
 private theorem ray_deriv {u : ℝ} (hu : 0 < u) (d : ℝ) :
@@ -84,4 +84,4 @@ theorem ray_cont_pos {d u : ℝ} (hu : 0 < u) :
   filter_upwards [continuousAt_snd.eventually (lt_mem_nhds hu)] with p hp
   exact ray_eq hp p.1
 
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

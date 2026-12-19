@@ -5,8 +5,8 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.CostOfCapital
-public import MathFin.Pricing.DCF.DiscountFactors
+public import MathFinLib.Pricing.DCF.CostOfCapital
+public import MathFinLib.Pricing.DCF.DiscountFactors
 
 /-!
 # DCF valuation with continuation value
@@ -35,7 +35,7 @@ discounted cash flow, firm valuation, cost of capital, MSC 91G50, JEL G32
 
 open MeasureTheory Filter
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {k : ℕ → ℝ} {T t u : ℕ}
@@ -78,4 +78,4 @@ theorem valuationWithContinuation
     rw [Finset.sum_Ioc_succ_top htu, hprev, hpay, discountDenom_succ k htu]
     rw [div_div, mul_comm (1 + k u), add_div, add_assoc]
 
-end MathFin.DCF
+end MathFinLib.DCF

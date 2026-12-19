@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.CIRRiccati
+public import MathFinLib.Models.Rates.CIRRiccati
 public import Mathlib.Algebra.Ring.IsFormallyReal
 
 /-!
@@ -72,10 +72,10 @@ forces `γ > |κ − ρξu|`, hence `D(τ) > 0` for **all** real τ (no per-τ g
 needs no Feller-type condition).
 
 This module proves the generator/PDE identities. The companion
-`MathFin.Models.StochVol.Heston.LogSpotCharacteristic` constructs the state and identifies
+`MathFinLib.Models.StochVol.Heston.LogSpotCharacteristic` constructs the state and identifies
 the characteristic function of terminal log-spot for real frequencies.
 The deterministic real-strip comparison is in
-`MathFin.Models.StochVol.Heston.RiccatiIdentification`.
+`MathFinLib.Models.StochVol.Heston.RiccatiIdentification`.
 
 ## Main definitions
 
@@ -127,7 +127,7 @@ generator PDE, MSC 91G20, MSC 60J60, JEL G13
 
 @[expose] public section
 
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 
 /-! ### The 1D exponential-affine family -/
 
@@ -736,4 +736,4 @@ theorem hestonTransform_terminal (r κ θ ξ ρ u T x v : ℝ) (hγ : hestonGamm
   hestonProfile_terminal u _ _ T x v (by simpa using hestonA_at_zero r κ θ ξ ρ u hγ)
     (by simpa using hestonBv_at_zero κ ξ ρ u)
 
-end MathFin.Heston
+end MathFinLib.Heston

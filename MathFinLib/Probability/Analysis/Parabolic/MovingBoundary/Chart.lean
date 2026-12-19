@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Solve
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Solve
 public import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
@@ -34,7 +34,7 @@ MSC 35R35, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 
 open Set Metric
 
@@ -92,4 +92,4 @@ theorem Data.charts {D : Data} {Q : ℂ → ℂ} (hm : D.Model Q) {a : ℝ} (ha 
       (fun y hy => (hm.entire y).fun_inv (hsub (hi hy)))
       (fun y hy => (hE y (hi hy)).2.trans hEB) (hmemb hu') (hmemb hz)
 
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

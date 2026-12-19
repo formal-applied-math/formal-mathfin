@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.TikhonovPotential
-public import MathFin.Probability.Analysis.MeasurableCluster
+public import MathFinLib.Pricing.FTAP.TikhonovPotential
+public import MathFinLib.Probability.Analysis.MeasurableCluster
 public import Mathlib.Probability.Kernel.MeasurableIntegral
 
 /-!
@@ -50,7 +50,7 @@ point, conditional one-period market, JEL G13, MSC 91G20, MSC 60G42
 
 @[expose] public section
 
-namespace MathFin.OnePeriodVector
+namespace MathFinLib.OnePeriodVector
 
 open MeasureTheory ProbabilityTheory Filter Topology
 
@@ -280,4 +280,4 @@ lemma stronglyMeasurable_uncurry_logistic {g : Ω → ℝ} (hg : Measurable g) {
 
 end Fibre
 
-end MathFin.OnePeriodVector
+end MathFinLib.OnePeriodVector

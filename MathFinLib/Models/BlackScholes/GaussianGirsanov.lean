@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.Forward
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Probability.Laws.Esscher
-public import MathFin.Probability.Martingales.EquivMeasure
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.Forward
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Laws.Esscher
+public import MathFinLib.Probability.Martingales.EquivMeasure
 
 /-!
 # Static Girsanov: the risk-neutral measure as a Gaussian change of measure
@@ -76,7 +76,7 @@ equivalent martingale measure, MSC 91G20, MSC 60H30, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -288,4 +288,4 @@ theorem discounted_physical_terminal_eq_S0 {Ω : Type*} {mΩ : MeasurableSpace �
   rw [integral_congr_ae (Filter.Eventually.of_forall hfun)]
   exact hbs
 
-end MathFin
+end MathFinLib

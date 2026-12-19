@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Certificate.Denominators
-public import MathFin.Probability.Analysis.RealRoots.MatrixSignature
+public import MathFinLib.Models.ModelFree.SVI.Certificate.Denominators
+public import MathFinLib.Probability.Analysis.RealRoots.MatrixSignature
 
 /-! # The signature test survives clearing denominators
 
@@ -39,7 +39,7 @@ Hermite matrix, signature test, cleared denominators, SVI, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Polynomial
 
@@ -80,4 +80,4 @@ theorem certificateMatrix_signature (P : ℝ[X]) (hd : P.natDegree ≤ 10)
   fin_cases i <;> simpa [certificateMatrices] using hh
 
 end SVI
-end MathFin
+end MathFinLib

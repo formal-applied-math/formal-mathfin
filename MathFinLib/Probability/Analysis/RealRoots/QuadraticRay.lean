@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 
 /-! # Nonnegativity of a quadratic on a ray
@@ -32,7 +32,7 @@ quadratic nonnegativity, closed ray, sign conditions, MSC 26C10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- A quadratic nonnegative on `[0, ∞)` has nonnegative leading coefficient. -/
 theorem quadratic_leading_nonneg (u v z : ℝ)
@@ -125,4 +125,4 @@ theorem quadratic_nonneg_ray_iff (a u v z : ℝ) :
     · exact Or.inl ⟨he,by simpa [he] using hv⟩
     · exact Or.inr h
 
-end MathFin
+end MathFinLib

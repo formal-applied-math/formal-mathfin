@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ConvexLowerComparison
-public import MathFin.Models.BlackScholes.American.Boundary.Obstacle.ExpiryBarrier
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ConvexLowerComparison
+public import MathFinLib.Models.BlackScholes.American.Boundary.Obstacle.ExpiryBarrier
 
 /-! # The expiry barrier lies below the canonical price near expiry
 
@@ -32,7 +32,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology
@@ -74,4 +74,4 @@ theorem canonicalPrice_exists_expiryBarrier_window {k h : ℝ} (hk : 0 < k)
   exists_expiryBarrier_window_of_le fun _ hT1 hsmall =>
     expiryBarrier_le_canonicalPrice hk hh hhk hT1 hsmall
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

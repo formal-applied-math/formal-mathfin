@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.ContinuousMarket
-public import MathFin.Pricing.DiscreteMarket
-public import MathFin.Probability.Martingales.Coordinates
-public import MathFin.Pricing.Market
+public import MathFinLib.Pricing.ContinuousMarket
+public import MathFinLib.Pricing.DiscreteMarket
+public import MathFinLib.Probability.Martingales.Coordinates
+public import MathFinLib.Pricing.Market
 
 /-!
 # The fundamental theorem of asset pricing for a market
@@ -59,7 +59,7 @@ Dalang–Morton–Willinger, JEL G13, MSC 91G20
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -90,7 +90,7 @@ variable [Fintype ι]
 /-- A market has no arbitrage on the grid if every bounded predictable portfolio whose
 discounted gain is nonnegative almost surely has zero gain almost surely. -/
 def NoArbitrage (M : Market ι Ω) {t : ℕ → ℝ≥0} (ht : Monotone t) (N : ℕ) : Prop :=
-  _root_.MathFin.NoArbitrage (ContinuousMarket.sampledFiltration M.𝓕 ht) M.P
+  _root_.MathFinLib.NoArbitrage (ContinuousMarket.sampledFiltration M.𝓕 ht) M.P
     (fun n ↦ M.deflatedVector (t n)) N
 
 variable {M : Market ι Ω} {t : ℕ → ℝ≥0} (ht : Monotone t) {N : ℕ}
@@ -126,10 +126,10 @@ private theorem exists_isPricingMeasure_onGrid_of_noArbitrage {P₀ : Measure Ω
     (hP₀ : IsEquivProbMeasure M.P P₀) (hNA : M.NoArbitrage ht N) :
     ∃ Q, (M.onGrid ht N).IsPricingMeasure N Q := by
   have := hP₀.isProb
-  have hNA₀ : _root_.MathFin.NoArbitrage (ContinuousMarket.sampledFiltration M.𝓕 ht)
+  have hNA₀ : _root_.MathFinLib.NoArbitrage (ContinuousMarket.sampledFiltration M.𝓕 ht)
       P₀ (fun n ↦ M.deflatedVector (t n)) N := fun φ hφ hb hg ↦
     hP₀.ac.ae_le (hNA φ hφ hb (hP₀.ac'.ae_le hg))
-  obtain ⟨Q, hQ⟩ := (_root_.MathFin.noArbitrage_iff_exists_isEMM
+  obtain ⟨Q, hQ⟩ := (_root_.MathFinLib.noArbitrage_iff_exists_isEMM
     (fun n _ ↦ stronglyMeasurable_toLp_pi fun i ↦ M.stronglyAdapted_deflated i (t n))).1 hNA₀
   have hQP : IsEquivProbMeasure M.P Q :=
     ⟨hQ.isProb, hQ.ac.trans hP₀.ac, hP₀.ac'.trans hQ.ac'⟩
@@ -158,4 +158,4 @@ theorem noArbitrage_iff_exists_isPricingMeasure_of_finite [Nonempty Ω] [IsFinit
     ⟨hprob, Measure.smul_absolutelyContinuous,
       Measure.absolutelyContinuous_smul (ENNReal.inv_ne_zero.mpr (measure_ne_top _ _))⟩ hNA
 
-end MathFin.Market
+end MathFinLib.Market

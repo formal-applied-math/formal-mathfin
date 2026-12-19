@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Martingales.EquivMeasure
-public import MathFin.Pricing.FTAP.FTAP
-public import MathFin.Probability.Martingales.MartingaleFrozen
-public import MathFin.Probability.Martingales.MartingaleSetIntegral
-public import MathFin.Pricing.NoArbitrageCore
+public import MathFinLib.Probability.Martingales.EquivMeasure
+public import MathFinLib.Pricing.FTAP.FTAP
+public import MathFinLib.Probability.Martingales.MartingaleFrozen
+public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
+public import MathFinLib.Pricing.NoArbitrageCore
 
 /-!
 # Continuous-time market vocabulary: `IsEMM`, simple strategies, no-arbitrage
@@ -39,9 +39,9 @@ instantiates it at `F = ℝ`; a multi-asset model would instantiate at `F = Fin 
   sampled along it; `SimpleStrategy.gains_eq_martingaleTransform` says the gains are the
   martingale transform of the sampled price by it.
 * `IsEMM.sampled` — a continuous-time EMM, sampled along a monotone schedule inside `[0, T]`, is a
-  discrete-time `MathFin.IsEMM`.
+  discrete-time `MathFinLib.IsEMM`.
 * `isEMM_noArbitrageSimple` — the forward theorem: `IsEMM.sampled` along the strategy's schedule,
-  then the discrete forward theorem `MathFin.IsEMM.noArbitrage` (vector-valued, `FTAP.lean`).
+  then the discrete forward theorem `MathFinLib.IsEMM.noArbitrage` (vector-valued, `FTAP.lean`).
 
 ## Scope: meaning-1 (operational) vs. meaning-2 (Delbaen–Schachermayer) FTAP
 
@@ -113,7 +113,7 @@ self-financing, JEL G13, MSC 91G20, MSC 60G44
 
 @[expose] public section
 
-namespace MathFin.ContinuousMarket
+namespace MathFinLib.ContinuousMarket
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal InnerProductSpace
@@ -270,9 +270,9 @@ below `T` it is an equivalent martingale measure, at the horizon `T'`, for the s
 `k ↦ S (t k)` and the sampled filtration `k ↦ 𝓕 (t k)`; for `t : ℕ → ℝ≥0` this is the discrete
 trace of a continuous-time EMM. General Ω; the sampled martingale is built from the
 three consequences of `IsEMM` before the horizon (`martingale_min_iff`). -/
-theorem _root_.MathFin.IsEMM.sampled (h : IsEMM 𝓕 P S T Q) {t : κ → ι} (ht : Monotone t)
+theorem _root_.MathFinLib.IsEMM.sampled (h : IsEMM 𝓕 P S T Q) {t : κ → ι} (ht : Monotone t)
     (T' : κ) (hT' : t T' ≤ T) :
-    MathFin.IsEMM (sampledFiltration 𝓕 ht) P (fun n ↦ S (t n)) T' Q :=
+    MathFinLib.IsEMM (sampledFiltration 𝓕 ht) P (fun n ↦ S (t n)) T' Q :=
   have := h.isProb
   ⟨h.toIsEquivProbMeasure, martingale_min_iff.mpr
     ⟨fun n hn ↦ h.adapted (t := t n) ((ht hn).trans hT'),
@@ -288,7 +288,7 @@ The proof is the discrete forward theorem. A simple strategy `ψ` is a discrete 
 strategy (`toDiscrete`) for the price sampled at its own trading dates (`schedule`, a monotone
 schedule inside `[0, T]`): the sampled price is a discrete EMM (`IsEMM.sampled`) and the gains
 `ψ.gains S` are the martingale transform of the sampled price by the holdings
-(`gains_eq_martingaleTransform`). So `MathFin.IsEMM.noArbitrage` (`FTAP.lean`) applies, and the
+(`gains_eq_martingaleTransform`). So `MathFinLib.IsEMM.noArbitrage` (`FTAP.lean`) applies, and the
 continuous theorem has no argument of its own. -/
 theorem isEMM_noArbitrageSimple {S : ℝ≥0 → Ω → F} {T : ℝ≥0} {Q : Measure Ω}
     (h : IsEMM 𝓕 P S T Q) : NoArbitrageSimple 𝓕 P S T := fun ψ hψT hnonneg ↦ by
@@ -297,4 +297,4 @@ theorem isEMM_noArbitrageSimple {S : ℝ≥0 → Ω → F} {T : ℝ≥0} {Q : Me
     ψ.toDiscrete ψ.toDiscrete_predictable ψ.toDiscrete_bdd hnonneg
   exact measure_mono_null (fun ω hω ↦ ne_of_gt hω) (ae_iff.mp hzero)
 
-end MathFin.ContinuousMarket
+end MathFinLib.ContinuousMarket

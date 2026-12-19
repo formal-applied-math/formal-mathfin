@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.NormalQuantile
-public import MathFin.Probability.Gaussian.BivariateGaussian
+public import MathFinLib.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Gaussian.BivariateGaussian
 public import Mathlib.Probability.Distributions.Gaussian.CharFun
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
 public import Mathlib.Topology.UniformSpace.Uniformizable
@@ -92,7 +92,7 @@ two-asset option, joint distribution function, MSC 60E05, MSC 60G15, JEL C02
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Set
 
@@ -520,11 +520,11 @@ theorem bivariateNormalCDF_neg_neg (a b : ℝ) {r : ℝ} (hr : r ^ 2 ≤ 1) :
     bivariateNormalCDF_comm (-b) (-a) hr] at h2
   linarith
 
-end MathFin
+end MathFinLib
 
 /-! ### The first threshold to `+∞` -/
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 
@@ -622,4 +622,4 @@ theorem covariance_gaussianPair (r : ℝ) (μ σ : Fin 2 → ℝ) :
     covariance_fst_snd_bivariateNormalLaw]
   ring
 
-end MathFin
+end MathFinLib

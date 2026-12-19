@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.CAPMEquilibrium
+public import MathFinLib.Choice.Portfolio.CAPMEquilibrium
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.LinearAlgebra.Matrix.PosDef
@@ -82,7 +82,7 @@ convex programme, MSC 91G10, MSC 90C25, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset Matrix
 
@@ -565,4 +565,4 @@ theorem existsUnique_isRiskParity_budget [Nonempty ι] (hSg : Sg.PosDef) :
 
 end NAsset
 
-end MathFin
+end MathFinLib

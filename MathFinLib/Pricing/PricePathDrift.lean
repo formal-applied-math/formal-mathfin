@@ -5,8 +5,8 @@ Authors: Alfredo Garcia
 -/
 module
 
-public import MathFin.Pricing.MarketCompletenessInPrice
-public import MathFin.Probability.Brownian.Ito.DriftProcessModification
+public import MathFinLib.Pricing.MarketCompletenessInPrice
+public import MathFinLib.Probability.Brownian.Ito.DriftProcessModification
 
 /-! # A price with a drift: `S = S₀ + ∫b ds + (σ●B)`
 
@@ -55,9 +55,9 @@ market price of risk, trading gains, MSC 60H05, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+namespace MathFinLib
 namespace PricePathDrift
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM ItoIntegralAgainstMartingale
@@ -181,4 +181,4 @@ theorem gainsDrift_zero_drift (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
   rw [hω, setIntegral_slice_eq_zero le_rfl h0ω, zero_add]
 
 end PricePathDrift
-end MathFin
+end MathFinLib

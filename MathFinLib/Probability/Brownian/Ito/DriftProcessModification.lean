@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.DriftProcessPredictable
-public import MathFin.Probability.Martingales.DriftPath
-public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.DriftProcessPredictable
+public import MathFinLib.Probability.Martingales.DriftPath
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # The pathwise drift process: convergence and modification (SDE-existence bridge, #19→existence)
 
@@ -45,14 +45,14 @@ MSC 60H05
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
     memLp_uncurry_trimMeasureT memLp_prod_of_lp ae_trimMeasureT_of_ae_prod)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin
-open MathFin.FilteredIto.CommonContinuous (approxSeq)
+namespace MathFinLib
+open MathFinLib.FilteredIto.CommonContinuous (approxSeq)
 namespace ItoIntegralProcessContinuousModification
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
 
@@ -546,4 +546,4 @@ theorem driftContinuousMod_ae_eq_driftPath (T : ℝ≥0) (hBmeas : ∀ t, Measur
   driftContinuousMod_eq_setIntegral T hBmeas g ht
 
 end ItoIntegralProcessContinuousModification
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.StockRep
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.StockTaylor
-public import MathFin.Probability.Analysis.AlgebraicSeries.DifferentialRelation.Transfer
+public import MathFinLib.Probability.Fourier.SpectralPackets.StockRep
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.StockTaylor
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.DifferentialRelation.Transfer
 
 /-!
 # Fourier modes of the exponential density
@@ -33,7 +33,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter MeasureTheory Set PowerSeries CauchyWindow
 open scoped Topology
 noncomputable section
@@ -99,4 +99,4 @@ theorem stockDensity_modes (hρ : 0 < ρ) (hw : Spectrum T ρ w) (h0 : coeff 0 a
     simpa using hl
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

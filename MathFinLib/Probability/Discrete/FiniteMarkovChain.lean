@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.MarkovPathSpace
-public import MathFin.Probability.Analysis.StdSimplexMix
+public import MathFinLib.Probability.Discrete.MarkovPathSpace
+public import MathFinLib.Probability.Analysis.StdSimplexMix
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import Mathlib.NumberTheory.FrobeniusNumber
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -40,32 +40,32 @@ the lazy chain `(I + P) / 2`, which has the same stationary vectors and is primi
 
 ## Main definitions
 
-* `MathFin.FiniteMarkov.IsStationary`: `π`, a point of Mathlib's standard simplex
+* `MathFinLib.FiniteMarkov.IsStationary`: `π`, a point of Mathlib's standard simplex
   `Convexity.StdSimplex ℝ S` (a probability vector), satisfies `π ᵥ* P = π`.
-* `MathFin.FiniteMarkov.IsIrreducible`: every state reaches every state, `0 < (P ^ n) i j` for
+* `MathFinLib.FiniteMarkov.IsIrreducible`: every state reaches every state, `0 < (P ^ n) i j` for
   some `n`; for a chain, `isIrreducible_transitionMatrix_iff` says this is `0 < ℙ_i(X_n = j)` for
   some `n`.
-* `MathFin.FiniteMarkov.IsAperiodic`: the only natural number dividing every return time
+* `MathFinLib.FiniteMarkov.IsAperiodic`: the only natural number dividing every return time
   `n ≥ 1` with `0 < (P ^ n) i i` of a state `i` is `1` (the gcd of the return times is `1`).
-* `MathFin.FiniteMarkov.IsPrimitive`: some positive power of `P` has all entries positive.
-* `MathFin.FiniteMarkov.lazyChain`: the lazy chain `(I + P) / 2`.
+* `MathFinLib.FiniteMarkov.IsPrimitive`: some positive power of `P` has all entries positive.
+* `MathFinLib.FiniteMarkov.lazyChain`: the lazy chain `(I + P) / 2`.
 
 ## Main results
 
-* `MathFin.FiniteMarkov.IsStationary.eq_of_isIrreducible`: for an irreducible stochastic matrix,
+* `MathFinLib.FiniteMarkov.IsStationary.eq_of_isIrreducible`: for an irreducible stochastic matrix,
   two stationary distributions are equal (Saporito Theorem 1.4.25, uniqueness).
-* `MathFin.FiniteMarkov.exists_isStationary_of_isIrreducible`: an irreducible stochastic matrix
+* `MathFinLib.FiniteMarkov.exists_isStationary_of_isIrreducible`: an irreducible stochastic matrix
   on a nonempty finite state space has a stationary distribution.
-* `MathFin.FiniteMarkov.existsUnique_isStationary_of_isIrreducible`: hence exactly one.
-* `MathFin.FiniteMarkov.isPrimitive_of_isIrreducible_of_isAperiodic`: irreducible and aperiodic
+* `MathFinLib.FiniteMarkov.existsUnique_isStationary_of_isIrreducible`: hence exactly one.
+* `MathFinLib.FiniteMarkov.isPrimitive_of_isIrreducible_of_isAperiodic`: irreducible and aperiodic
   imply primitive.
-* `MathFin.FiniteMarkov.exists_isStationary_tendsto_pow_of_isPrimitive`: a primitive stochastic
+* `MathFinLib.FiniteMarkov.exists_isStationary_tendsto_pow_of_isPrimitive`: a primitive stochastic
   matrix has a stationary distribution `π` with `(P ^ n) i j → π j` for all `i j`.
-* `MathFin.FiniteMarkov.tendsto_pow_of_isStationary`: for an irreducible aperiodic stochastic
+* `MathFinLib.FiniteMarkov.tendsto_pow_of_isStationary`: for an irreducible aperiodic stochastic
   matrix and any stationary distribution `π`, `(P ^ n) i j → π j` (Saporito Theorem 1.4.40).
-* `MathFin.FiniteMarkov.isIrreducible_transitionMatrix_iff`,
-  `MathFin.FiniteMarkov.IsStationary.sum_mul_chainLaw` and
-  `MathFin.FiniteMarkov.tendsto_chainLaw_visit`: the same notions and the convergence theorem for
+* `MathFinLib.FiniteMarkov.isIrreducible_transitionMatrix_iff`,
+  `MathFinLib.FiniteMarkov.IsStationary.sum_mul_chainLaw` and
+  `MathFinLib.FiniteMarkov.tendsto_chainLaw_visit`: the same notions and the convergence theorem for
   the chain `chainLaw K i`.
 
 ## Implementation notes
@@ -94,7 +94,7 @@ condition, convergence to equilibrium, stochastic matrix, MSC 60J10
 
 @[expose] public section
 
-namespace MathFin.FiniteMarkov
+namespace MathFinLib.FiniteMarkov
 
 open Matrix Filter Topology
 
@@ -584,4 +584,4 @@ theorem tendsto_chainLaw_visit (hirr : IsIrreducible (transitionMatrix K))
 
 end Chain
 
-end MathFin.FiniteMarkov
+end MathFinLib.FiniteMarkov

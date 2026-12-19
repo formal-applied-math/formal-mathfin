@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Convex.Integral
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Integral.Prod
@@ -37,7 +37,7 @@ identifications.
 
 ## Main results
 
-All declarations live in the namespace `MathFin.MixingJensen`.
+All declarations live in the namespace `MathFinLib.MixingJensen`.
 
 * `integrable_exp_neg_of_nonneg`: under a finite measure, the exponential of the negative of
   a measurable nonnegative random variable is integrable (bounded by 1).
@@ -62,7 +62,7 @@ MSC 60E15, MSC 28A25
 
 @[expose] public section
 
-namespace MathFin.MixingJensen
+namespace MathFinLib.MixingJensen
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -192,4 +192,4 @@ theorem runningIntegral_mean_eq {Ω : Type*} {m : MeasurableSpace Ω} {μ : Meas
   simp only [intervalIntegral.integral_of_le hT] at hmean ⊢
   rw [← hmean]
 
-end MathFin.MixingJensen
+end MathFinLib.MixingJensen

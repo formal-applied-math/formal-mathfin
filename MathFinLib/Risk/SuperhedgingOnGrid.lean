@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.MarketFTAP
-public import MathFin.Pricing.UpperPrice
-public import MathFin.Risk.Superhedging
+public import MathFinLib.Pricing.FTAP.MarketFTAP
+public import MathFinLib.Pricing.UpperPrice
+public import MathFinLib.Risk.Superhedging
 
 /-!
 # Superhedging on a one-period trading grid
@@ -36,7 +36,7 @@ superhedging, pricing measure, finite-state market, trading grid, MSC 91G20, JEL
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter MeasureTheory
 open scoped NNReal Topology
@@ -165,4 +165,4 @@ theorem Market.superPrice_onGrid_eq_superhedgingPrice [Finite Ω]
   simpa only [Market.superPrice, Market.priceRange, Set.inter_univ, Market.pricingMeasures,
     Set.image, Set.mem_ofPred_eq] using h.csSup_eq h.nonempty
 
-end MathFin
+end MathFinLib

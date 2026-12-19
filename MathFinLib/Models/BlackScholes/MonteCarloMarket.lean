@@ -5,9 +5,9 @@ Authors: Huishu Xue
 -/
 module
 
-public import MathFin.Pricing.MonteCarlo
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Models.BlackScholes.MonteCarloPricer
+public import MathFinLib.Pricing.MonteCarlo
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Models.BlackScholes.MonteCarloPricer
 
 /-!
 # Monte Carlo pricing in the physical Black-Scholes market
@@ -48,7 +48,7 @@ Monte Carlo, Black-Scholes, Girsanov, terminal payoff, MSC 91G20, MSC 65C05, JEL
 open MeasureTheory ProbabilityTheory Filter Function
 open scoped NNReal Topology
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω Ωs : Type*} [MeasurableSpace Ω] [MeasurableSpace Ωs]
   {μ : Measure Ω} [IsProbabilityMeasure μ] {W : ℝ≥0 → Ω → ℝ}
@@ -183,4 +183,4 @@ theorem monteCarlo_put_price {ν : Measure Ωs} [IsProbabilityMeasure ν]
   rw [hprice] at h
   simpa only [MonteCarlo.estimator, MonteCarlo.sampleMean, MonteCarlo.payoff] using h
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

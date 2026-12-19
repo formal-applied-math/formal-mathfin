@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.GradientTrace
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.GradientTrace
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
 
 /-! # The canonical price satisfies the continuous-boundary pricing contract
 
@@ -27,7 +27,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -67,4 +67,4 @@ theorem canonicalPrice_continuousBoundaryPutSolution {k h : ℝ}
       exact ⟨ht,hx⟩
     exact canonicalPrice_continuation_pde hk.le hz
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

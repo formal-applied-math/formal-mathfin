@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.SpatialRegularity
-public import MathFin.Models.BlackScholes.American.Boundary.Obstacle.OneSidedContact
-public import MathFin.Models.BlackScholes.American.Boundary.Obstacle.ObstacleComparison
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.SpatialRegularity
+public import MathFinLib.Models.BlackScholes.American.Boundary.Obstacle.OneSidedContact
+public import MathFinLib.Models.BlackScholes.American.Boundary.Obstacle.ObstacleComparison
 
 /-! # Convex spatial subsolutions lie below the canonical stopping price
 
@@ -36,7 +36,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -165,4 +165,4 @@ theorem convex_subsolution_le_canonicalPrice_on_strip {k h T : ℝ} {U : ℝ →
   exact canonicalPrice_no_positive_convex_lower_max hk hh hhk hwt (hUs _ _ hwt hwT hl hr)
     (hconvex _ _ hwt hwT hl hr) hspace htime (sub_pos.mp hpos) (hsub _ _ hwt hwT hl hr)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

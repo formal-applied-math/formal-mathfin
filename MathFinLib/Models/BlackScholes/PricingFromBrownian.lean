@@ -5,14 +5,14 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.BSCallHypFromBrownian
-public import MathFin.Models.BlackScholes.Put
-public import MathFin.Models.BlackScholes.Digital
-public import MathFin.Models.BlackScholes.PowerCall
-public import MathFin.Models.BlackScholes.StockNumeraire
-public import MathFin.Models.BlackScholes.Dividends
-public import MathFin.Models.BlackScholes.DividendsGreeks
-public import MathFin.Models.Credit.KMVMertonStructural
+public import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
+public import MathFinLib.Models.BlackScholes.Put
+public import MathFinLib.Models.BlackScholes.Digital
+public import MathFinLib.Models.BlackScholes.PowerCall
+public import MathFinLib.Models.BlackScholes.StockNumeraire
+public import MathFinLib.Models.BlackScholes.Dividends
+public import MathFinLib.Models.BlackScholes.DividendsGreeks
+public import MathFinLib.Models.Credit.KMVMertonStructural
 
 /-!
 # Pricing entry points from a pre-Brownian motion (phase 31)
@@ -62,7 +62,7 @@ digital option, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -253,4 +253,4 @@ theorem kmvPD_eq_shift_of_physicalDefault {Ω : Type*} {mΩ : MeasurableSpace Ω
   rw [← kmvPD_eq_one_sub_survival_probability_via_brownian μ W hW hV hF hσ hT (r := m)]
   exact kmvPD_eq_shift V_0 F m r σ T hV hF hσ hT
 
-end MathFin
+end MathFinLib

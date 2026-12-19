@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
@@ -33,7 +33,7 @@ contour integral, Cauchy theorem, vertical line, strip, MSC 44A10, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Set Filter MeasureTheory Complex
 open scoped Topology
@@ -87,4 +87,4 @@ theorem vertical_shift {F : ℂ → ℂ} {u v : ℝ} (huv : u ≤ v)
   rw [sub_self, zero_add, sub_eq_zero, smul_eq_mul, smul_eq_mul] at heq
   exact (mul_left_cancel₀ I_ne_zero heq).symm
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

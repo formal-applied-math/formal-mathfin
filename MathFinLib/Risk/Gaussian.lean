@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
@@ -51,7 +51,7 @@ square-root-of-time, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open ProbabilityTheory Real
 
@@ -101,4 +101,4 @@ lemma gaussianVaR_volatility_scaling (μ σ z T : ℝ) :
   unfold gaussianVaR
   ring
 
-end MathFin
+end MathFinLib

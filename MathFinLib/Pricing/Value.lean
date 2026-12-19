@@ -5,9 +5,9 @@ Authors: Raphael Coelho, Huishu Xue
 -/
 module
 
-public import MathFin.Contracts.Claim
-public import MathFin.Contracts.Instruments.FixedIncome
-public import MathFin.Contracts.Adapted
+public import MathFinLib.Contracts.Claim
+public import MathFinLib.Contracts.Instruments.FixedIncome
+public import MathFinLib.Contracts.Adapted
 public import Mathlib.Probability.Martingale.Basic
 
 /-!
@@ -131,7 +131,7 @@ cash flow valuation, MSC 91G20, MSC 60G44, JEL G13
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -559,4 +559,4 @@ theorem value_fixedFlows_of_zeroCurve_eq {Q : Measure Ω} {D : ℝ≥0 → Ω �
     Integrable.of_integral_ne_zero ((hP i hi).trans_ne (hP0 i hi))]
   exact Finset.sum_congr rfl fun i hi ↦ by rw [hP i (Finset.mem_range.1 hi)]
 
-end MathFin.Contracts
+end MathFinLib.Contracts

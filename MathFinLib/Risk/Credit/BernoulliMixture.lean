@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Gaussian.NormalQuantile
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -68,7 +68,7 @@ JEL G32, JEL G33
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
@@ -327,4 +327,4 @@ theorem oneFactor_measureReal_inter_default_sub_mul [Finite ι] {π ρ : ℝ} {F
   simp_rw [oneFactor_default_iff hρ]
   exact measureReal_inter_default_sub_mul hQ hQ01 hU hUind hQU hij
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.TraceBounds
+public import MathFinLib.Probability.Fourier.SpectralPackets.TraceBounds
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Tactic.Monotonicity.Lemmas
@@ -37,7 +37,7 @@ MSC 44A10, MSC 12H05
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory CauchyWindow
 open scoped Topology ContDiff
 noncomputable section
@@ -174,4 +174,4 @@ theorem sheet_trace (hχ : Test s χ) (hw : Continuous w)
     simpa only [scale_phase, windowFourier] using scale_rapid hBr p
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

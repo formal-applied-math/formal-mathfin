@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Utility.VonNeumannMorgenstern
+public import MathFinLib.Choice.Utility.VonNeumannMorgenstern
 public import Mathlib.Algebra.BigOperators.Module
 public import Mathlib.Analysis.Convex.Slope
 
@@ -67,7 +67,7 @@ by parts, risk aversion, MSC 60E15, MSC 91B16, JEL D81
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset
 
@@ -179,4 +179,4 @@ theorem expectedUtility_le_of_secondOrderDominates {n : ℕ} {x p q : ℕ → �
   simp only [expectedUtility]
   linarith
 
-end MathFin
+end MathFinLib

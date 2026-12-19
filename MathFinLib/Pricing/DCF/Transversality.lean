@@ -5,10 +5,10 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.RiskNeutralValuation
-public import MathFin.Pricing.DCF.DeflatedTransversality
-public import MathFin.Probability.Martingales.EquivMeasure
-public import MathFin.Probability.Martingales.DensityConditionalExpectation
+public import MathFinLib.Pricing.DCF.RiskNeutralValuation
+public import MathFinLib.Pricing.DCF.DeflatedTransversality
+public import MathFinLib.Probability.Martingales.EquivMeasure
+public import MathFinLib.Probability.Martingales.DensityConditionalExpectation
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.FieldSimp
@@ -53,7 +53,7 @@ discounted cash flow, conditional expectation, firm valuation, MSC 91G50, JEL G3
 open MeasureTheory Filter
 open scoped Topology
 
-namespace MathFin
+namespace MathFinLib
 
 variable {Ω : Type*} [m : MeasurableSpace Ω] {P Q : Measure Ω}
 
@@ -285,4 +285,4 @@ theorem infinite_deflated_valuation_iff_conditional_transversality
 end DeterministicRates
 
 end DCF
-end MathFin
+end MathFinLib

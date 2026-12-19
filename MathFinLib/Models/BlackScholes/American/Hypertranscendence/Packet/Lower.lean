@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.Data
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.TraceLaw
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Put
-public import MathFin.Probability.Analysis.ComplexSqrt
+public import MathFinLib.Probability.Fourier.SpectralPackets.Data
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.TraceLaw
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Edge.Put
+public import MathFinLib.Probability.Analysis.ComplexSqrt
 
 /-!
 # Continuation from below the rate cut
@@ -42,7 +42,7 @@ MSC 44A10, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Set
 open scoped ComplexOrder
 noncomputable section
@@ -94,4 +94,4 @@ def rhs (k h : ℝ) (n : ℕ) (z : ℂ) : ℂ :=
     remainderTransform k h (negativeRootMagnitude k h) n (lowerRate k h z) z
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

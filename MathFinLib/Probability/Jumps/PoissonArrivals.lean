@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Dependence.IndepPast
-public import MathFin.Probability.Jumps.CompoundPoissonMoments
-public import MathFin.Probability.Laws.ArrivalCone
+public import MathFinLib.Probability.Dependence.IndepPast
+public import MathFinLib.Probability.Jumps.CompoundPoissonMoments
+public import MathFinLib.Probability.Laws.ArrivalCone
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.Process.Filtration
 
@@ -26,7 +26,7 @@ box of separated windows `(aᵢ, bᵢ]` with the probability
 The windows are separated (`bᵢ ≤ aⱼ` for `i < j`), so the event that the arrivals fall in them
 is the event that `N` takes exactly the counts `0, 1, …` at the window endpoints and then jumps
 once more in the last window; independent increments (through their independence of the natural
-filtration, `MathFin.indep_increment_natural`) multiply the Poisson probabilities of the
+filtration, `MathFinLib.indep_increment_natural`) multiply the Poisson probabilities of the
 successive increments.
 
 The hypotheses do not include that jumps have size one: that follows (almost surely) from the
@@ -34,16 +34,17 @@ law of the arrival times, in `PoissonInterarrivalIID.lean`.
 
 ## Main definitions
 
-* `MathFin.IsPoissonProcess`: the counting process with Poisson increments.
-* `MathFin.countArrivalTime`: `S_k = inf {t | N_t ≥ k}`, valued in `[0, ∞]`.
-* `MathFin.arrivalVector`: the vector of the first `n` arrival times.
+* `MathFinLib.IsPoissonProcess`: the counting process with Poisson increments.
+* `MathFinLib.countArrivalTime`: `S_k = inf {t | N_t ≥ k}`, valued in `[0, ∞]`.
+* `MathFinLib.arrivalVector`: the vector of the first `n` arrival times.
 
 ## Main results
 
-* `MathFin.countArrivalTime_le_iff`: `{S_k ≤ t} = {N_t ≥ k}`, by right-continuity.
-* `MathFin.IsPoissonProcess.measure_arrivalVector_windowBox`: the probability that the first
+* `MathFinLib.countArrivalTime_le_iff`: `{S_k ≤ t} = {N_t ≥ k}`, by right-continuity.
+* `MathFinLib.IsPoissonProcess.measure_arrivalVector_windowBox`: the probability that the first
   `n + 1` arrival times fall in a separated box.
-* `MathFin.IsPoissonProcess.isCompoundPoisson`, `MathFin.IsPoissonProcess.integral_compoundSum`:
+* `MathFinLib.IsPoissonProcess.isCompoundPoisson`,
+  `MathFinLib.IsPoissonProcess.integral_compoundSum`:
   at a fixed time `t`, i.i.d. claims independent of the count `N_t` give a compound Poisson sum of
   intensity `λ t`, so `𝔼[∑_{i < N_t} Xᵢ] = λ t 𝔼[X₀]` (Wald's identity along the process).
 
@@ -59,7 +60,7 @@ MSC 60G55, MSC 60G51
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal ENNReal
@@ -508,4 +509,4 @@ theorem IsPoissonProcess.integral_compoundSum (hN : IsPoissonProcess N rate μ) 
 
 end CompoundSum
 
-end MathFin
+end MathFinLib

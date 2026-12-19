@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Martingales.BoundedLocalMartingale
-public import MathFin.Models.BlackScholes.American.Stopping.Localization.BrownianVerification
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
+public import MathFinLib.Models.BlackScholes.American.Stopping.Localization.BrownianVerification
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 
 /-!
 # Bounded stopped-candidate promotion and raw-filtration transfer
@@ -48,7 +48,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal
@@ -56,7 +56,7 @@ open scoped NNReal
 /-- The raw Brownian filtration with the `gaussianLimit`-null measurable sets adjoined at each
 time, via `augFiltration`. -/
 noncomputable def brownianAugFiltration :=
-  MathFin.ItoIntegralProcessLocalMartingaleGeneral.augFiltration (μ := gaussianLimit)
+  MathFinLib.ItoIntegralProcessLocalMartingaleGeneral.augFiltration (μ := gaussianLimit)
       measurable_brownian
 
 theorem brownianFiltration_le_aug : brownianFiltration ≤ brownianAugFiltration :=
@@ -119,4 +119,4 @@ theorem brownian_boundary_curvature_of_localMartingales {K r q σ : ℝ}
   brownian_boundary_curvature_of_martingales hp hK hr hσ hsuper
     (fun T S hS => brownian_stoppedCandidate_martingale_of_local hp hK hr _ (hlocal T S hS)) hτ
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

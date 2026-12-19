@@ -5,12 +5,12 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Adjacent
-public import MathFin.Probability.Analysis.AlgebraicSeries.Fresh
-public import MathFin.Probability.Analysis.AlgebraicSeries.Reduction
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Place
-public import MathFin.Probability.Analysis.AlgebraicSeries.FiniteField
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Existence
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Adjacent
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.Fresh
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.Reduction
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Place
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.FiniteField
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Existence
 
 /-!
 # The normalized formal cut series escapes every finitely generated field
@@ -37,7 +37,7 @@ MSC 12H05, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open PowerSeries Filter AlgebraicSeries
 
 variable {v γ : ℂ} {u : ℕ → ℂ} {a : PowerSeries ℂ}
@@ -62,4 +62,4 @@ theorem CutRecurrence.escapes (h : CutRecurrence v γ u a) (S : Finset ℂ) :
   exact P.adjacent_contradiction h hp (by omega) K hv hg (fun n => hincl (ha n))
     (hN p hp (by omega) _ (by rw [h.root, Nat.cast_succ]; ring))
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Models.BlackScholes.American.Stopping.Value.AmericanValue
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Models.BlackScholes.American.Stopping.Value.AmericanValue
 
 /-!
 # The American put dominates the Black–Scholes market's European put
@@ -25,7 +25,7 @@ superhedging characterization is tracked at `thm:american-put-superhedging-price
 
 ## Main results
 
-* `MathFin.Contracts.BlackScholes.price_europeanPut_le_americanPutValue`: for `σ ≠ 0`, `T ≤ H`,
+* `MathFinLib.Contracts.BlackScholes.price_europeanPut_le_americanPutValue`: for `σ ≠ 0`, `T ≤ H`,
   the price of `europeanPut K T` in `BlackScholes.market` under `constGirsanovMeasure` at horizon
   `H` is at most `americanPutValue` of the process `B^θ`, without dividends, over the rules
   bounded by `T`.
@@ -45,9 +45,9 @@ early exercise, stopping rules, MSC 91G20, MSC 60G40, JEL G13
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
-open MathFin MathFin.BlackScholes.AmericanPut.Stopping ItoIntegralL2
+open MathFinLib MathFinLib.BlackScholes.AmericanPut.Stopping ItoIntegralL2
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω}
   [IsProbabilityMeasure μ]
@@ -75,4 +75,4 @@ theorem price_europeanPut_le_americanPutValue (hW : IsPreBrownianReal W μ)
   simp only [Payoff.eval, scenarioAt, putReward, hω]
   simp only [pathAssets, gbmValue, sub_zero]
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

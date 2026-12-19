@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.LocalizationTimes
-public import MathFin.Models.BlackScholes.American.Stopping.Value.SpotShape
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.LocalizationTimes
+public import MathFinLib.Models.BlackScholes.American.Stopping.Value.SpotShape
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! # Large-spot decay of the canonical stopping supremum
@@ -36,7 +36,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -136,4 +136,4 @@ theorem americanPutValue_spot_decay_uniform (hW : Measurable W.uncurry)
   intro t ht
   exact ⟨value_nonneg hW hK hr hS,(value_mono_horizon hW hK hr hS ht).trans_lt htail⟩
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

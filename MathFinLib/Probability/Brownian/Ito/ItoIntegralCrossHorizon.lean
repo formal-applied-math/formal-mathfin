@@ -5,16 +5,16 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
-public import MathFin.Probability.Brownian.Ito.AdaptedProcessToLp
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
-public import MathFin.Probability.Brownian.Ito.ItoIntegralLocality
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
-public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.AdaptedProcessToLp
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocality
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-! # Cross-horizon consistency of the CLM Itô integral
 
-MathFin constructs the Itô integral per horizon: `itoIntegralCLM` and `itoProcessCLM`
+MathFinLib constructs the Itô integral per horizon: `itoIntegralCLM` and `itoProcessCLM`
 live over `trimMeasureT T`. Each finite horizon is related to the infinite-horizon process
 (`ItoIntegralProcessL2Infinite.itoProcessL2Inf_eq_itoProcessCLM`), but there is no direct
 lemma between two *finite* horizons. A process `M` that represents the CLM integral at
@@ -44,7 +44,7 @@ path-continuous `δ` in the process form:
 
 ## Main results
 
-Public API (all in `namespace MathFin`):
+Public API (all in `namespace MathFinLib`):
 
 * `itoProcessCLM_eq_terminal_of_ge` — the CLM process freezes at its horizon:
   `itoProcessCLM hB T t φ = itoIntegralCLM hB T hBmeas φ` for `t ≥ T`;
@@ -72,9 +72,9 @@ MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology ItoIntegralProcessGeneral
 open ItoIntegralL2 ItoIntegralCLM
@@ -274,4 +274,4 @@ theorem ae_eq_itoProcessCLM_min (hB : IsPreBrownianReal B μ)
 
 end CrossHorizon
 
-end MathFin
+end MathFinLib

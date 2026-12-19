@@ -5,8 +5,8 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CorrelatedNoise
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedNoise
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 
 /-!
 # Correlated Integral
@@ -34,9 +34,9 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto.CommonNoise
+namespace MathFinLib.FilteredIto.CommonNoise
 open MeasureTheory ProbabilityTheory
-open MathFin.FilteredIto.CommonIntegral MathFin.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto.CommonIntegral MathFinLib.FilteredIto.CommonPredictable
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -110,4 +110,4 @@ theorem IsBrownianFamily.itoIntegral_correlated (h : IsBrownianFamily ![B, Z] �
       orthogonalWeight ρ • itoIntegralCLMT h.right T f :=
   h.itoIntegral_rotation ρ (orthogonalWeight ρ) (sq_add_orthogonalWeight_sq hρ) T f
 
-end MathFin.FilteredIto.CommonNoise
+end MathFinLib.FilteredIto.CommonNoise

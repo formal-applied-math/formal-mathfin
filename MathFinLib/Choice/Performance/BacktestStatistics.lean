@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Choice.Performance.Ratios
+public import MathFinLib.Init
+public import MathFinLib.Choice.Performance.Ratios
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -14,7 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 Three performance statistics computed from a finite return sample or wealth path, stated as
 exact deterministic identities over the sample. They live beside the drawdown cluster of
-`MathFin.maximumDrawdown` and relate to the population Sharpe ratio `MathFin.sharpeRatio`.
+`MathFinLib.maximumDrawdown` and relate to the population Sharpe ratio `MathFinLib.sharpeRatio`.
 
 The sample convention here is the *population* standard deviation (the denominator is the
 number of observations `n`), matching the identities below; the unbiased `n - 1` estimator
@@ -48,7 +48,7 @@ of no path (`cagr_junk_of_n_zero`).
 
 * `sampleSharpe_eq_sharpeRatio_sample`: the sample Sharpe ratio equals `√p · sharpeRatio`
   evaluated at the sample's own mean and standard deviation, at a nonempty sample — the
-  bridge to the population Sharpe ratio of `MathFin.Choice.Performance.Ratios`.
+  bridge to the population Sharpe ratio of `MathFinLib.Choice.Performance.Ratios`.
 * `annualizedVol_freq_rescale`: reinterpreting the same sample at a new period frequency
   multiplies the annualized volatility by `√(p' / p)`, at positive frequencies `p` and `p'`.
 * `annualizedVol_scale`: scaling every return by `c ≥ 0` scales the annualized volatility
@@ -83,7 +83,7 @@ performance measurement, MSC 91G10, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- Sample mean of a finite return sample: `(∑ i, r i) / n`. At the empty sample this is
 the junk `0` (`sampleMeanReturn_empty`). -/
@@ -312,4 +312,4 @@ theorem cagr_one_period (p : ℝ) (E_init E_final : ℝ) :
   unfold cagr
   rw [Nat.cast_one, div_one]
 
-end MathFin
+end MathFinLib

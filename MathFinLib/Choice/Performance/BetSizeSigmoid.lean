@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Performance.Ratios
+public import MathFinLib.Choice.Performance.Ratios
 
 /-!
 # Sigmoid bet-sizing function
@@ -47,7 +47,7 @@ JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- The bet-sizing sigmoid `m(x) = x / √(w + x²)`. -/
 noncomputable def betSize (w x : ℝ) : ℝ := x / Real.sqrt (w + x ^ 2)
@@ -130,4 +130,4 @@ theorem betSize_sqrt_mul_zScore {w p : ℝ} (hw : 0 < w) (hp₀ : 0 < p) (hp₁ 
   field_simp
   ring
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.NelsonSiegelSvensson
-public import MathFin.Models.Rates.VasicekBondPrice
+public import MathFinLib.Models.Rates.NelsonSiegelSvensson
+public import MathFinLib.Models.Rates.VasicekBondPrice
 
 /-!
 # The Vasicek yield curve in Nelson–Siegel factors
@@ -60,7 +60,7 @@ MSC 91G30
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
@@ -160,4 +160,4 @@ theorem tendsto_vasicekYield_atTop (hB : IsPreBrownianReal B μ) (r₀ θ σ : �
   filter_upwards [eventually_gt_atTop 0] with T hT0
   exact (vasicekYield_eq_nssSlope hB r₀ θ σ hκ T (NNReal.coe_pos.mpr hT0)).symm
 
-end MathFin
+end MathFinLib

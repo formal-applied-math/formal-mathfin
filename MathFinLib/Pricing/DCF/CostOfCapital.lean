@@ -5,7 +5,7 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 
 public import Mathlib.Probability.Process.Filtration
 
@@ -38,7 +38,7 @@ discounted cash flow, firm valuation, cost of capital, MSC 91G50, JEL G32
 
 open MeasureTheory Filter
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω]
 
@@ -108,4 +108,4 @@ theorem onePeriodValue (h : ValuationInputs P F CF V k T) (ht : t < T) :
     V t =ᵐ[P] fun ω => (P[CF (t + 1) + V (t + 1) | F t]) ω / (1 + k t) :=
   (grossValue_iff_discountedValue (h.gross_ne_zero t ht)).mp (onePeriodGrossValue h ht)
 
-end MathFin.DCF
+end MathFinLib.DCF

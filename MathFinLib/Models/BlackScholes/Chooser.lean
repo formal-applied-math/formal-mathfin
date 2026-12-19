@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.Ring.RingNF
@@ -42,7 +42,7 @@ chooser option, as-you-like-it option, put–call parity, exotic option, MSC 91G
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- Generic chooser-style decomposition: `max C P = C + max 0 (P − C)`. -/
 lemma chooser_payoff_decompose (C P : ℝ) :
@@ -60,4 +60,4 @@ lemma chooser_via_pcp (C P S K_disc : ℝ) (hPCP : C - P = S - K_disc) :
   have : P - C = K_disc - S := by linarith
   rw [this]
 
-end MathFin
+end MathFinLib

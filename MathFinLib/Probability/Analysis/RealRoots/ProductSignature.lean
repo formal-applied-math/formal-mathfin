@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.RealRoots.RankOneSignature
+public import MathFinLib.Probability.Analysis.RealRoots.RankOneSignature
 public import Mathlib.LinearAlgebra.QuadraticForm.Prod
 
 /-! # Signature of an orthogonal product
@@ -34,7 +34,7 @@ quadratic form signature, orthogonal product, sum of squares signature, MSC 15A6
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 open scoped BigOperators
 
 /-- The signature of a weighted sum of squares is the sum of the signs of its weights. -/
@@ -75,4 +75,4 @@ theorem formSignature_prod {V W : Type*} [AddCommGroup V] [Module ℝ V]
     formSignature_eq_of_equivalent hv]
   simp [formSignature_weightedSumSquares, Fintype.sum_sum_type]
 
-end MathFin
+end MathFinLib

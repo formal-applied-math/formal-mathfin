@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.ValueAtRisk
+public import MathFinLib.Risk.ValueAtRisk
 public import Mathlib.Probability.Distributions.Pareto
 
 /-!
@@ -74,7 +74,7 @@ light tail, tail risk, MSC 91G70, MSC 60E05, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter Topology Real
 
@@ -388,4 +388,4 @@ theorem medianShortfall_eq_valueAtRisk [IsProbabilityMeasure P]
 
 end MedianShortfall
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Insurance.Mortality
-public import MathFin.Insurance.SurvivalModel
+public import MathFinLib.Insurance.Mortality
+public import MathFinLib.Insurance.SurvivalModel
 
 /-!
 # The force of mortality of a lifetime
@@ -61,7 +61,7 @@ MSC 91G05, MSC 62P05, JEL G22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory SurvivalModel
 
@@ -162,4 +162,4 @@ theorem forceOfMortality_gompertz {B c : ℝ}
     {u : ℝ} (hu : 0 < u) : forceOfMortality P X u = B * Real.exp (c * u) :=
   forceOfMortality_eq_of_survivalFunction_eq (by fun_prop) hS hu
 
-end MathFin
+end MathFinLib

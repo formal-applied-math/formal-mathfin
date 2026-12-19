@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.StrikeConvexity
-public import MathFin.Models.BlackScholes.Put
-public import MathFin.Probability.Laws.ConvexOrder
+public import MathFinLib.Models.BlackScholes.StrikeConvexity
+public import MathFinLib.Models.BlackScholes.Put
+public import MathFinLib.Probability.Laws.ConvexOrder
 
 /-!
 # Monotonicity and convexity of the Black–Scholes price from the payoff
@@ -61,7 +61,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -215,4 +215,4 @@ theorem monotoneOn_bsPutFormula_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) 
     (integral_mono (integrable_put_bsTerminal a S r σ τ) (integrable_put_bsTerminal b S r σ τ)
       fun z ↦ max_le_max (sub_le_sub_right hab _) le_rfl) (Real.exp_pos _).le
 
-end MathFin
+end MathFinLib

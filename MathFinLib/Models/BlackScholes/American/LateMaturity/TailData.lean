@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ComparisonIntervals
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakCarry
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakContact
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Barrier
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ComparisonIntervals
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakCarry
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakContact
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Barrier
 
 /-! # Data for exercise with dividends above the interest rate
 
@@ -43,7 +43,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 open Set Filter Stopping Boundary Boundary.Comparison
 open scoped Topology ContDiff
 noncomputable section
@@ -120,4 +120,4 @@ theorem price_contDiffAt (hp : TailSolution k h p b) {x t : ℝ} (ht : 0 < t) (h
 end TailSolution
 
 end
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

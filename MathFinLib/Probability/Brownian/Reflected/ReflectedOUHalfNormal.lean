@@ -5,8 +5,8 @@ Authors: Anoop R. Menon, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Reflected.ReflectedOUGaussian
-public import MathFin.Probability.Brownian.Reflected.BrownianDrawup
+public import MathFinLib.Probability.Brownian.Reflected.ReflectedOUGaussian
+public import MathFinLib.Probability.Brownian.Reflected.BrownianDrawup
 
 /-!
 # The reflected Ornstein–Uhlenbeck process has the half-normal law
@@ -25,16 +25,16 @@ principle). Scaling by `e^{-νt}` and `e^{-2νt} τ(t) = G² (1 - e^{-2νt}) / (
 
 ## Main definitions
 
-* `MathFin.ReflectedOU.drive`: the driver `G (B_t - B_0)` of a Brownian motion.
-* `MathFin.ReflectedOU.reflectedOUSolution`: the unique solution of the reflected equation on a
+* `MathFinLib.ReflectedOU.drive`: the driver `G (B_t - B_0)` of a Brownian motion.
+* `MathFinLib.ReflectedOU.reflectedOUSolution`: the unique solution of the reflected equation on a
   horizon, for a continuous driver path.
 
 ## Main results
 
-* `MathFin.ReflectedOU.reflectedOU_hasLaw`: for `ν, G > 0`, any path-by-path solution of the
+* `MathFinLib.ReflectedOU.reflectedOU_hasLaw`: for `ν, G > 0`, any path-by-path solution of the
   reflected equation on `[0, H]` driven by `G (B - B_0)` has, at each `t ≤ H`, the law
   `(gaussianReal 0 v).map abs` of `|N(0, v)|`, `v = G² (1 - e^{-2νt}) / (2ν)`.
-* `MathFin.ReflectedOU.reflectedOUSolution_hasLaw`: the same for `reflectedOUSolution`.
+* `MathFinLib.ReflectedOU.reflectedOUSolution_hasLaw`: the same for `reflectedOUSolution`.
 
 ## Source
 
@@ -70,11 +70,11 @@ integrating factor, MSC 60J60, MSC 60G15, MSC 60H10
 
 noncomputable section
 
-namespace MathFin.ReflectedOU
+namespace MathFinLib.ReflectedOU
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal ENNReal
-open MathFin.Skorokhod MathFin.BrownianReversal
+open MathFinLib.Skorokhod MathFinLib.BrownianReversal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -229,4 +229,4 @@ theorem reflectedOUSolution_hasLaw (hB : IsPreBrownianReal B μ) (hBm : ∀ s, M
       ((gaussianReal 0 (ouVariance ν G t).toNNReal).map abs) μ :=
   reflectedOU_hasLaw hB hBm hBc hν hG htH _ fun _ ↦ reflectedOUSolution_fixed ν _ _
 
-end MathFin.ReflectedOU
+end MathFinLib.ReflectedOU

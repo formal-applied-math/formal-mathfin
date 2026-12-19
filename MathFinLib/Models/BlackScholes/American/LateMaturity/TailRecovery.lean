@@ -5,13 +5,13 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailContract
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailIntervals
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailExcess
-public import MathFin.Probability.Analysis.Parabolic.LineIntervalConvexity
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.StrictFloor
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Put
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.StockConvexity
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailContract
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailIntervals
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailExcess
+public import MathFinLib.Probability.Analysis.Parabolic.LineIntervalConvexity
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.StrictFloor
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Put
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.StockConvexity
 
 /-!
 # A single-observation convexity deadline for the canonical log exercise boundary
@@ -44,7 +44,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 open Set Filter Stopping Boundary Boundary.Comparison
 open scoped Topology ContDiff
 noncomputable section
@@ -106,4 +106,4 @@ theorem canonicalLogBoundary_convexOn_after_chordDeadline (hk : 0 < k) (hkh : k 
     (fun _ _ hc hd ↦ canonicalLogBoundary_below_capped_line_ordConnected hk hkh hc hd) hT hB
 
 end
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

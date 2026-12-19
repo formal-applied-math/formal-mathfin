@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Adam Kiezun
 -/
 module
 
-public import MathFin.Models.Credit.HazardCurve
-public import MathFin.Probability.Analysis.ExponentialDiscount
+public import MathFinLib.Models.Credit.HazardCurve
+public import MathFinLib.Probability.Analysis.ExponentialDiscount
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 
@@ -73,7 +73,7 @@ MSC 91G05, JEL G22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real MeasureTheory intervalIntegral
 
@@ -277,4 +277,4 @@ theorem hasDerivAt_thieleReserve (δ μ prem b : ℝ → ℝ) (g T : ℝ) (hT : 
   field_simp
   ring
 
-end MathFin
+end MathFinLib

@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.ExpectedShortfall
-public import MathFin.Risk.GaussianValueAtRisk
-public import MathFin.Risk.RockafellarUryasev
-public import MathFin.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Risk.ExpectedShortfall
+public import MathFinLib.Risk.GaussianValueAtRisk
+public import MathFinLib.Risk.RockafellarUryasev
+public import MathFinLib.Probability.Gaussian.NormalQuantile
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 
 /-!
@@ -50,7 +50,7 @@ MSC 91G70, MSC 60E05, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
@@ -128,4 +128,4 @@ theorem riskReport_of_hasLaw_gaussianReal {L : Ω → ℝ} {m s : ℝ}
   · rw [setAverage_eq, htail, smul_eq_mul]
     exact expectedShortfall_eq_setIntegral_tail hL.hasGaussianLaw.integrable hF hα
 
-end MathFin
+end MathFinLib

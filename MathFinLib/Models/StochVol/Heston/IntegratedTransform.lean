@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.GlobalRiccati
+public import MathFinLib.Models.StochVol.Heston.GlobalRiccati
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -38,7 +38,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 open MeasureTheory Set
 open scoped Topology
 
@@ -171,4 +171,4 @@ theorem exists_global_integrated_riccati (p : Parameters) (u w : Complex)
     globalLaplaceD_re_nonpos p u w hρ hu hw t ht,
     globalLaplaceC_re_bound p u w hξ hρ hu hw hκ hθ t ht⟩
 
-end MathFin.Heston
+end MathFinLib.Heston

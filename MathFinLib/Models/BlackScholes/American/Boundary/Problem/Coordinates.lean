@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Analysis.InnerProductSpace.Basic
@@ -45,7 +45,7 @@ Chen–Chadam–Jiang–Zheng, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 /-- Dimensionless time remaining. `T` is calendar time, `expiry` is maturity. -/
 noncomputable def normalizedTime (σ expiry T : ℝ) : ℝ :=
@@ -154,4 +154,4 @@ theorem stockBoundary_convexOn {E σ expiry : ℝ} {s : ℝ → ℝ}
   rw [htime]
   simpa only [smul_eq_mul, mul_add, mul_left_comm] using h
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

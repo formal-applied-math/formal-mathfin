@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Analysis.LpMulIsometry
+public import MathFinLib.Init
+public import MathFinLib.Probability.Analysis.LpMulIsometry
 public import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
@@ -70,7 +70,7 @@ L2 space, MSC 60H05
 open MeasureTheory
 open scoped ENNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace StochasticFubini
 
 variable {A S : Type*} {mA : MeasurableSpace A} {mS : MeasurableSpace S}
@@ -232,4 +232,4 @@ theorem aestronglyMeasurable_toLp_kernel {α X : Type*} {mα : MeasurableSpace �
   exact (measurable_toLp_kernel hk hmem).stronglyMeasurable.aestronglyMeasurable
 
 end StochasticFubini
-end MathFin
+end MathFinLib

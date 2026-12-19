@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.QKernel
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Rate
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.QKernel
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Rate
 
 /-!
 # Taylor splitting of the rate transform of the kernel
@@ -38,7 +38,7 @@ MSC 44A10, MSC 35R35
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open MeasureTheory Set Stopping
 
@@ -120,4 +120,4 @@ theorem qKernel_rate_split (hk : 0 < k) (hh : 0 ≤ h) (hz : z.re < speed k h ^ 
   have hq : recurrenceCoeff γ r 1 = 1 := by simp [recurrenceCoeff, weight]
   simp only [integral_const_mul, hq, one_mul, pow_one, one_add_one_eq_two]
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

@@ -5,11 +5,11 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Contracts.Instruments.FixedIncome
-public import MathFin.Models.Forwards.FxForwardParity
-public import MathFin.Models.Rates.InterestRateSwap
-public import MathFin.Models.Rates.ZCB
-public import MathFin.Pricing.Value
+public import MathFinLib.Contracts.Instruments.FixedIncome
+public import MathFinLib.Models.Forwards.FxForwardParity
+public import MathFinLib.Models.Rates.InterestRateSwap
+public import MathFinLib.Models.Rates.ZCB
+public import MathFinLib.Pricing.Value
 
 /-!
 # Currency and equity swaps at inception
@@ -75,7 +75,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 open scoped NNReal
@@ -217,4 +217,4 @@ theorem market_equitySwap_zero_at_reset {Ω : Type*} [MeasurableSpace Ω]
       _ = N := by rw [h_rate, mul_one]
   rw [e1, e2, sub_self]
 
-end MathFin
+end MathFinLib

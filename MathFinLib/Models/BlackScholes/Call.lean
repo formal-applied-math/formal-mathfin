@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.StandardNormal
+public import MathFinLib.Probability.Gaussian.StandardNormal
 
 /-!
 # Black-Scholes European call pricing formula
@@ -104,7 +104,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -363,4 +363,4 @@ theorem bs_call_formula {Ω : Type*} {mΩ : MeasurableSpace Ω}
     _ = 1 * (S_0 * Phi d_1) - K * Real.exp (-r * T) * Phi d_2 := by rw [h_exp_combine]
     _ = S_0 * Phi d_1 - K * Real.exp (-r * T) * Phi d_2 := by rw [one_mul]
 
-end MathFin
+end MathFinLib

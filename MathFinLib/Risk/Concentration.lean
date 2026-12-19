@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Algebra.Order.Chebyshev
 
@@ -47,7 +47,7 @@ portfolio concentration, MSC 91G70, JEL G11, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset
 
@@ -97,4 +97,4 @@ lemma herfindahl_card_inv_le_of_sum_one (s : Finset ι) (w : ι → ℝ)
   rw [inv_le_iff_one_le_mul₀ h_card_pos]
   linarith
 
-end MathFin
+end MathFinLib

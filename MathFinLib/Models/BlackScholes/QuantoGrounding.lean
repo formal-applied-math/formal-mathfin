@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Dividends
-public import MathFin.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Models.BlackScholes.Dividends
+public import MathFinLib.Probability.Brownian.BrownianMartingale
 
 /-!
 # The quanto correction, derived from a joint-Gaussian FX model
@@ -48,7 +48,7 @@ MSC 91G20, JEL G13, JEL F31
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -103,4 +103,4 @@ theorem quantoForward_of_gaussian
       = ((r_dom - σ_S ^ 2 / 2) * T - σ_FX ^ 2 * T / 2)
         + (σ_S - ρ * σ_FX) ^ 2 * T / 2 + σ_FX ^ 2 * (1 - ρ ^ 2) * T / 2 from by ring]
 
-end MathFin
+end MathFinLib

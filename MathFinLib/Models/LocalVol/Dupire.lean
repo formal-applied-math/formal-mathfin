@@ -5,11 +5,11 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.CallTransform
-public import MathFin.Models.ModelFree.CarrMadan
-public import MathFin.Probability.Brownian.SDE.GyongyMimicry
-public import MathFin.Models.ModelFree.CallSpreadDigital
-public import MathFin.Models.ModelFree.MarketCallPrice
+public import MathFinLib.Probability.Laws.CallTransform
+public import MathFinLib.Models.ModelFree.CarrMadan
+public import MathFinLib.Probability.Brownian.SDE.GyongyMimicry
+public import MathFinLib.Models.ModelFree.CallSpreadDigital
+public import MathFinLib.Models.ModelFree.MarketCallPrice
 public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
@@ -25,7 +25,7 @@ not `C²`, so it is outside the test class of the weak forward equation
 the pointwise-density route — the route this module does not take. Instead the strike is
 smeared first: every smooth compactly supported strike density `ψ` yields a legitimate test
 function `f_ψ` (its double primitive) which *is* the static call book
-`∫ ψ(K)(x − K)⁺ dK` (Carr–Madan, `MathFin.carrMadan_spanning`). Fubini then turns
+`∫ ψ(K)(x − K)⁺ dK` (Carr–Madan, `MathFinLib.carrMadan_spanning`). Fubini then turns
 `𝔼[f_ψ(X_T)]` into the pairing `∫ ψ(K) C(T, K) dK` of the *defined* call surface.
 
 ## Proved (complete proofs, standard-three axioms)
@@ -145,14 +145,14 @@ implied volatility surface, MSC 91G20, MSC 60J60, JEL G13
 
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin ItoIntegralL2 ItoIntegralProcessGeneral
+open MathFinLib ItoIntegralL2 ItoIntegralProcessGeneral
 open scoped NNReal Interval
 
 -- the `C^∞` smoothness index of `ContDiff` (Mathlib's `ContDiff`-scoped `∞`, restated locally
 -- because that scope also claims `ω`, the sample-point binder of this file)
 local notation "∞" => ((⊤ : ℕ∞) : WithTop ℕ∞)
 
-namespace MathFin.Dupire
+namespace MathFinLib.Dupire
 
 /-- **The call-price surface** of an `ℝ≥0`-indexed price process `X` under the pricing
 measure `μ` (zero rates): `C(s, K) = 𝔼[(X_{s⁺} − K)⁺]`. A *definition* — never a free
@@ -182,7 +182,7 @@ theorem exists_le_notMem_tsupport {ψ : ℝ → ℝ} (hψc : HasCompactSupport �
 /-- **Carr–Madan spanning on the whole line, for a payoff flat-zero at the left.** If
 `f'' = φ` with `φ` continuous and zero on `(-∞, L]`, and `f L = f' L = 0`, then for *every*
 spot `S`, `f S = ∫ K, φ K · (S − K)⁺ dK` — a static book of calls in density `φ`.
-Engine: `MathFin.carrMadan_spanning` (compact strike range `[min L S, max L S]`, reference
+Engine: `MathFinLib.carrMadan_spanning` (compact strike range `[min L S, max L S]`, reference
 level `κ = L`); the put leg vanishes because `φ = 0` left of `L`, and the call leg's interval
 integral is the whole-line integral because its integrand vanishes off `(L, max L S]`. -/
 theorem span_of_vanish_left {φ f f' : ℝ → ℝ} {L : ℝ} (hφ : Continuous φ)
@@ -310,7 +310,7 @@ left of `supp ψ`) is a test function of the weak forward equation
 (`GyongyMimicry.marginal_flow_weak_equation_fn_constructed`) —
 `f_ψ'' = ψ`, `C²`, bounded `f_ψ'`, `ψ`, `f_ψ''' = ψ'` — *and* it is the payoff of the static
 call book with strike density `ψ`: `f_ψ S = ∫ K, ψ K · (S − K)⁺ dK` for every `S`
-(`span_of_vanish_left`, i.e. `MathFin.carrMadan_spanning`). Its first derivative is the
+(`span_of_vanish_left`, i.e. `MathFinLib.carrMadan_spanning`). Its first derivative is the
 strike-density mass below the spot, `f_ψ' x = ∫_{(-∞, x)} ψ` (the digital book
 `∫ ψ(K) 1{x > K} dK`), which is what the drift term of the forward equation tests against.
 Note `f_ψ` itself is unbounded
@@ -374,7 +374,7 @@ any smooth compactly supported `ψ`,
   `∫ ψ''(K) · C(s, K) dK = 𝔼[ψ(X_{s⁺})]`,
 
 i.e. `∂²_K C(s, ·) = law(X_{s⁺})` *as distributions* — the general-law Breeden–Litzenberger
-identity, with no density hypothesis. (Contrast `MathFin.breedenLitzenberger`, which is the
+identity, with no density hypothesis. (Contrast `MathFinLib.breedenLitzenberger`, which is the
 Black–Scholes closed-form identity only.) Proof: `ψ` is its own Carr–Madan spanning
 (`span_of_vanish_left` with `φ = ψ''`), then Fubini (`integral_payoff_eq_integral_call`). -/
 theorem breedenLitzenberger_weak [IsFiniteMeasure μ] {X : ℝ≥0 → Ω → ℝ} {s : ℝ}
@@ -400,7 +400,7 @@ end BreedenLitzenberger
 
 section Dupire
 
-open MathFin.GyongyMimicry
+open MathFinLib.GyongyMimicry
 
 /-- The constructed process has integrable marginals: `X_s = c + ∫₀ˢ β + M_s`, the drift path is
 bounded by `|Db|·s` (`AdaptedDrift.abs_driftPath_sub_le`) and `M_s` is an `L²(μ)` class. -/
@@ -582,7 +582,7 @@ theorem dupire_weak
 
 end Dupire
 
-end MathFin.Dupire
+end MathFinLib.Dupire
 
 
 /-!
@@ -613,7 +613,7 @@ Non-vacuity: Bachelier (`δ ≡ δ₀ > 0`, `X = c + δ₀B`) satisfies all of t
 ## Proved
 
 * `tendsto_call_spread` — imported from
-  `MathFin.Models.ModelFree.CallSpreadDigital` (they live there; this module consumes them).
+  `MathFinLib.Models.ModelFree.CallSpreadDigital` (they live there; this module consumes them).
 * `strikeDeriv_callSurface_eq_neg_tail` — converse Breeden–Litzenberger, first order:
   `∂_K C(s, K) = −P(X_s > K)` wherever the strike derivative exists.
 * `strikeDeriv2_callSurface_nonneg` — `C_KK ≥ 0` on the window.
@@ -640,7 +640,7 @@ by contradiction on a small strike interval, where `law(X_t)` has positive mass
 `∫ C_KK > 0`.
 -/
 
-namespace MathFin.Dupire
+namespace MathFinLib.Dupire
 
 
 section StrikeDerivatives
@@ -682,9 +682,9 @@ theorem strikeDeriv2_callSurface_nonneg (hXm : Measurable (X (Real.toNNReal s)))
 
 end StrikeDerivatives
 
-end MathFin.Dupire
+end MathFinLib.Dupire
 
-namespace MathFin.Dupire
+namespace MathFinLib.Dupire
 
 section LawDensity
 
@@ -807,13 +807,13 @@ theorem hasDerivAt_integral_mul_callSurface (hXint : ∀ s : ℝ≥0, Integrable
 
 end TimeDerivative
 
-end MathFin.Dupire
+end MathFinLib.Dupire
 
-namespace MathFin.Dupire
+namespace MathFinLib.Dupire
 
 section Pointwise
 
-open Set MathFin.GyongyMimicry
+open Set MathFinLib.GyongyMimicry
 open scoped ENNReal
 
 /-- **On a sub-window (the analytic core of `dupire_ae`).** For `a < p ≤ q < b`, a.e. on
@@ -971,13 +971,13 @@ theorem dupire_ae_window
 
 end Pointwise
 
-end MathFin.Dupire
+end MathFinLib.Dupire
 
-namespace MathFin.Dupire
+namespace MathFinLib.Dupire
 
 section Pointwise
 
-open Set MathFin.GyongyMimicry
+open Set MathFinLib.GyongyMimicry
 
 /-- **`dupire_ae`: the Dupire ratio is a version of `𝔼[δ_t² | X_t]` on the window**
 (Bagaria ch. 9 Thm 9.5 ∘ Thm 9.7, pointwise modulo a null set). For the hypothesized Itô process
@@ -1465,4 +1465,4 @@ theorem isNormalizedCallPrice_callSurface (t : ℝ) {F : ℝ} (hF : 0 < F)
 
 end Market
 
-end MathFin.Dupire
+end MathFinLib.Dupire

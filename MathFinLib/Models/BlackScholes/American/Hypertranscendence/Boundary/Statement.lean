@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.PhysicalHyper
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.PhysicalHyper
 
 /-! # Hypertranscendence of the American put exercise boundary
 
@@ -53,7 +53,7 @@ free boundary, MSC 35R35, MSC 12H05, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Set Filter MvPolynomial Stopping Geometry
 open scoped Topology
@@ -97,4 +97,4 @@ theorem brownianUsualExerciseBoundary_hypertranscendental {K r q σ : ℝ}
     · exact fun t ht => (Complex.reCLM.analyticAt _).comp (hb t ht)
     · exact fun t ht => (Complex.reCLM.analyticAt _).comp (hl t ht)
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

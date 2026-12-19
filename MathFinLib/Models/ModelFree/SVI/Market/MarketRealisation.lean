@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Models.ModelFree.MarketCallPrice
-public import MathFin.Models.ModelFree.RoperConverse
-public import MathFin.Models.ModelFree.SVI.Market.TailCondition
+public import MathFinLib.Init
+public import MathFinLib.Models.ModelFree.MarketCallPrice
+public import MathFinLib.Models.ModelFree.RoperConverse
+public import MathFinLib.Models.ModelFree.SVI.Market.TailCondition
 
 /-!
 # The SVI smile and the market: butterfly-free exactly when realised
@@ -42,10 +42,10 @@ SVI smile, pricing measure, butterfly arbitrage, no static arbitrage, MSC 91G20,
 
 @[expose] public section
 
-open MeasureTheory MathFin.Contracts
+open MeasureTheory MathFinLib.Contracts
 open scoped NNReal
 
-namespace MathFin.SVI
+namespace MathFinLib.SVI
 
 /-- **A market that prices the SVI smile makes the slice butterfly-free.** In a market with unit
 numéraire and a positive asset, priced at `T` by `Q`, if the calls at the strikes `k F`, in units
@@ -93,4 +93,4 @@ theorem durrleman_nonneg_of_isPricingMeasure {Ω : Type*} {mΩ : MeasurableSpace
   (bsSmile_convex_iff p hs hw).1
     ((hQ.isNormalizedCallPrice hN hpos hF).of_eqOn fun j hj ↦ hsmile j hj).convexOn k
 
-end MathFin.SVI
+end MathFinLib.SVI

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.FirstContact
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.FirstContact
 public import Mathlib.MeasureTheory.Order.Group.Lattice
 
 /-!
@@ -38,7 +38,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped NNReal Topology
@@ -135,4 +135,4 @@ theorem rectangleExitRule_boundary (ha : Adapted 𝓕 X) (hc : ∀ ω, Continuou
     apply le_antisymm ht
     exact_mod_cast (show (δ : ℝ) ≤ (τ : ℝ) by linarith)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

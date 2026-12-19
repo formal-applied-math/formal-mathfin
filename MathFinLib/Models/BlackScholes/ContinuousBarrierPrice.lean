@@ -5,12 +5,12 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.BarrierParity
-public import MathFin.Models.BlackScholes.PathAssets
-public import MathFin.Models.BlackScholes.PartialTimeBarrierOption
-public import MathFin.Models.BlackScholes.Price
-public import MathFin.Models.BlackScholes.RunningMinimumDrift
-public import MathFin.Probability.Brownian.ExitTime
+public import MathFinLib.Models.BlackScholes.BarrierParity
+public import MathFinLib.Models.BlackScholes.PathAssets
+public import MathFinLib.Models.BlackScholes.PartialTimeBarrierOption
+public import MathFinLib.Models.BlackScholes.Price
+public import MathFinLib.Models.BlackScholes.RunningMinimumDrift
+public import MathFinLib.Probability.Brownian.ExitTime
 
 /-!
 # A continuously monitored down-and-out call
@@ -40,7 +40,7 @@ barrier option, reflection principle, continuous monitoring, Black–Scholes, MS
 
 @[expose] public section
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -196,4 +196,4 @@ theorem value_continuousDownOutCall_eq_image (hB : IsBrownianReal W Q)
     bsCallPrice_eq_formula hS hK hσ hT',
     bsCallPrice_eq_formula (div_pos (sq_pos_of_pos hH) hS) hK hσ hT']
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.StrikeGreeks
-public import MathFin.Models.BlackScholes.StrikeConvexity
-public import MathFin.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.StrikeGreeks
+public import MathFinLib.Models.BlackScholes.StrikeConvexity
+public import MathFinLib.Models.BlackScholes.Call
 
 /-!
 # Breeden-Litzenberger: implied risk-neutral PDF from option prices
@@ -83,7 +83,7 @@ option-implied PDF, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -178,4 +178,4 @@ theorem lognormalTerminalPDF_change_of_variables
     (mul_pos (mul_pos hK hσ) hsqrtT_pos).ne'
   field_simp
 
-end MathFin
+end MathFinLib

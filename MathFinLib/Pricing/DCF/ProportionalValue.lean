@@ -5,8 +5,8 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.MartingaleCashFlows
-public import MathFin.Pricing.DCF.MarketValue
+public import MathFinLib.Pricing.DCF.MartingaleCashFlows
+public import MathFinLib.Pricing.DCF.MarketValue
 public import Mathlib.Tactic.Ring
 
 /-!
@@ -37,7 +37,7 @@ discounted cash flow, conditional expectation, firm valuation, MSC 91G50, JEL G3
 
 open MeasureTheory Filter
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω}
   [IsProbabilityMeasure P] {F : Filtration ℕ m}
@@ -77,4 +77,4 @@ theorem valuation_proportional_to_cashFlow
   rw [hc s (Finset.mem_Ioc.mp hs).1.le (Finset.mem_Ioc.mp hs).2]
   ring
 
-end MathFin.DCF
+end MathFinLib.DCF

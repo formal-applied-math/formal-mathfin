@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Estimates
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Travel
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Hol
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Estimates
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Travel
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Hol
 
 /-! # One radial domain for local and global continuation
 
@@ -44,7 +44,7 @@ radial domain, holomorphic continuation, weighted bound, MSC 35R35, MSC 91G20, J
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -124,4 +124,4 @@ theorem Candidate.sub_small (hu : Candidate E ρ T M U) (hv : Candidate E ρ T M
   exact travel_small hr hd he hez (hu.cont.sub hv.cont) hb hw
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

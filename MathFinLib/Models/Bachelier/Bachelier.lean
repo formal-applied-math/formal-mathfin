@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.GaussianPartialMoments
+public import MathFinLib.Probability.Gaussian.GaussianPartialMoments
 
 /-!
 # Bachelier model option pricing
@@ -49,7 +49,7 @@ stop-loss transform, MSC 91G20, MSC 60J65, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter
 open scoped NNReal ENNReal Topology
@@ -105,4 +105,4 @@ theorem bachelier_call_formula {Ω : Type*} {mΩ : MeasurableSpace Ω}
   have := gaussian_call_formula hlaw hv K
   simpa only [NNReal.coe_mk, Real.sqrt_sq hc.le, bachelierD] using this
 
-end MathFin
+end MathFinLib

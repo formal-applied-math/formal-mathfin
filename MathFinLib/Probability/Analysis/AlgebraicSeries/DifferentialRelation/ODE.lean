@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.DifferentialRelation.JetTransfer
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.DifferentialRelation.JetTransfer
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Analytic.Polynomial
 public import Mathlib.Analysis.Analytic.Uniqueness
@@ -36,7 +36,7 @@ MSC 12H05, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Filter MvPolynomial
 open scoped Topology
@@ -71,4 +71,4 @@ theorem iteratedDeriv_ofReal (i : ℕ) (v : ℝ → ℝ) (t : ℝ) :
       rw [deriv_zero_of_not_differentiableAt hn,deriv_zero_of_not_differentiableAt hh,
         Complex.ofReal_zero]
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

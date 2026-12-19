@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.CommonAffineTransform
-public import MathFin.Probability.Brownian.SDE.FeynmanKacFamily
+public import MathFinLib.Models.StochVol.Heston.CommonAffineTransform
+public import MathFinLib.Probability.Brownian.SDE.FeynmanKacFamily
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 /-! # Feynman–Kac for the Heston state
@@ -54,13 +54,13 @@ verification theorem, MSC 91G20, MSC 60H30, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
-open MathFin.FilteredIto
+namespace MathFinLib.Heston
+open MathFinLib.FilteredIto
 namespace CommonAffineTransform
 
 open MeasureTheory ProbabilityTheory
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonIto
-  MathFin.Heston.CommonHestonIto
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonIto
+  MathFinLib.Heston.CommonHestonIto
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -116,4 +116,4 @@ theorem IsHestonState.feynman_kac {hP : IsBrownianFamily ![B, Z] ℱ μ} {T : �
   simpa [hst, hestonY0] using h
 
 end CommonAffineTransform
-end MathFin.Heston
+end MathFinLib.Heston

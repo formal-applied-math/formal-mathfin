@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailContract
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.IncrementPositivity
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailContract
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.IncrementPositivity
 
 /-!
 # Strict positivity of time increments on high-yield continuation slices
@@ -44,7 +44,7 @@ MSC 35R35, MSC 35K10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 open Set Filter Stopping Boundary Boundary.Comparison
 open scoped Topology ContDiff
 
@@ -224,4 +224,4 @@ theorem canonicalIncrementGauge_fit_of_same_boundary {k h δ t : ℝ} (hk : 0 < 
   rw [hval]
   simp
 
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

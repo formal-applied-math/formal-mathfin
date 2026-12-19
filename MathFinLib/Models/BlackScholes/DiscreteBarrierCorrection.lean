@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.BarrierParity
-public import MathFin.Models.BlackScholes.DividendsGreeks
-public import MathFin.Models.BlackScholes.PartialTimeBarrierOption
-public import MathFin.Models.BlackScholes.ScalingInvariance
+public import MathFinLib.Models.BlackScholes.BarrierParity
+public import MathFinLib.Models.BlackScholes.DividendsGreeks
+public import MathFinLib.Models.BlackScholes.PartialTimeBarrierOption
+public import MathFinLib.Models.BlackScholes.ScalingInvariance
 
 /-!
 # Broadie–Glasserman–Kou barrier shift for discretely monitored barrier options
@@ -107,7 +107,7 @@ Broadie–Glasserman–Kou, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology
 
@@ -231,4 +231,4 @@ theorem abs_knockIn_sub_bgkKnockIn_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
   rw [this, abs_neg]
   exact hout
 
-end MathFin
+end MathFinLib

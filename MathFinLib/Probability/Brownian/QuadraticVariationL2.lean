@@ -6,9 +6,9 @@ Authors: Raphael Coelho
 module
 
 public import BrownianMotion.Gaussian.BrownianMotion
-public import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Probability.Brownian.UnifPart
+public import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Brownian.UnifPart
 
 /-!
 # The L² quadratic variation of Brownian motion
@@ -44,7 +44,7 @@ squared increments, Itô formula second-order term, MSC 60J65, MSC 60H05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace QuadraticVariationL2
 
 open MeasureTheory ProbabilityTheory ItoIsometryAdapted Filter
@@ -298,4 +298,4 @@ theorem tendstoInMeasure_qv (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) :
   exact Tendsto.congr (fun n ↦ (hconv n).symm) hlim
 
 end QuadraticVariationL2
-end MathFin
+end MathFinLib

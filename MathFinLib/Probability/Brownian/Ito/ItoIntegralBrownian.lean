@@ -6,12 +6,12 @@ Authors: Raphael Coelho
 module
 
 -- `import Mathlib` + `BrownianMotion.*` come transitively through `ItoIntegralCLM`.
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
-public import MathFin.Probability.Brownian.Ito.ItoFormulaSquaredL2
-public import MathFin.Probability.Brownian.Ito.ItoRiemannSum
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaSquaredL2
+public import MathFinLib.Probability.Brownian.Ito.ItoRiemannSum
 public import Mathlib.Algebra.Ring.IsFormallyReal
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
 
 /-!
 # The Itô integral of Brownian motion: `∫₀ᵀ B dB = ½(B_T² − B₀² − T)` via the CLM
@@ -77,17 +77,17 @@ truncation, MSC 60H05, MSC 60J65
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT)
-open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal MathFin.QuadraticVariationL2
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT)
+open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal MathFinLib.QuadraticVariationL2
 open scoped MeasureTheory NNReal ENNReal InnerProductSpace
 
-namespace MathFin
+namespace MathFinLib
 namespace ItoIntegralBrownian
 
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralRiemannBridge
-open MathFin.FilteredIto.CommonL2 (itoSimple itoSimpleLp itoSimple_add itoSimple_apply)
-open MathFin.FilteredIto.CommonLocality (stepSP coe_stepSP itoSimple_stepSP itoSimple_sum)
+open MathFinLib.FilteredIto.CommonL2 (itoSimple itoSimpleLp itoSimple_add itoSimple_apply)
+open MathFinLib.FilteredIto.CommonLocality (stepSP coe_stepSP itoSimple_stepSP itoSimple_sum)
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -447,4 +447,4 @@ theorem itoIntegralCLM_brownian (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
   exact tendsto_nhds_unique h1 h2
 
 end ItoIntegralBrownian
-end MathFin
+end MathFinLib

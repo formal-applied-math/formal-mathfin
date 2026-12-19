@@ -5,13 +5,13 @@ Authors: Alfredo Garcia
 -/
 module
 
-public import MathFin.Markets.Microstructure.GlostenMilgrom
-public import MathFin.Probability.Laws.FiniteWeights
+public import MathFinLib.Markets.Microstructure.GlostenMilgrom
+public import MathFinLib.Probability.Laws.FiniteWeights
 
 /-!
 # A model satisfying the Glosten-Milgrom hypotheses
 
-`MathFin.Execution.spread_pos_of_model` quantifies over a probability space and
+`MathFinLib.Execution.spread_pos_of_model` quantifies over a probability space and
 three events tied together by four equations. If nothing satisfies those
 equations the theorem is vacuously true and says nothing — which is the same
 failure mode the module it belongs to exists to warn about, one level up.
@@ -62,7 +62,7 @@ market maker, MSC 91B26, JEL D82
 
 @[expose] public section
 
-namespace MathFin.Execution
+namespace MathFinLib.Execution
 
 open MeasureTheory ProbabilityTheory
 
@@ -156,4 +156,4 @@ theorem spread_pos_witness {θ p VL VH : ℝ}
     (gmMeasure_high_inter_inf hnn) (gmMeasure_low_inter_inf hnn)
     (gmMeasure_uninformed_high hnn) (gmMeasure_uninformed_low hnn)
 
-end MathFin.Execution
+end MathFinLib.Execution

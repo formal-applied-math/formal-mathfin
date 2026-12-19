@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
 public import Mathlib.Analysis.Asymptotics.Defs
 
 /-!
@@ -48,9 +48,9 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.BlackScholes.AmericanPut.Stopping
+open MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Stopping Boundary Filter Asymptotics
 noncomputable section
 
@@ -143,4 +143,4 @@ theorem tail_gap (hm : 0 < m) (hd : Real.exp d = m/(1+m)) (hx : d ≤ x) :
   linarith only [h₁,h₂,congrArg (fun y => y*(x-d)) hs]
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

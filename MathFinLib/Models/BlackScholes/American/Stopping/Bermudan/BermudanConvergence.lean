@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Grid.FiniteExerciseGrid
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.Price
+public import MathFinLib.Models.BlackScholes.American.Stopping.Grid.FiniteExerciseGrid
+public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.Price
 
 /-! # Finite exercise-grid values converge to the canonical American supremum
 
@@ -43,7 +43,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -151,4 +151,4 @@ theorem canonicalGridPrice_tendsto {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ) :
   exact gridValue_tendsto_americanValue (P := μ) (𝓕 := brownianUsualFiltration)
     brownian_completed_measurable continuous_brownian (by norm_num) hk (Real.exp_pos x).le
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

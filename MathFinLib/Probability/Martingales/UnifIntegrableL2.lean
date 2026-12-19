@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Function.UniformIntegrable
@@ -18,7 +18,7 @@ Mathlib provides the Vitali *consumer* `MeasureTheory.tendsto_Lp_finite_of_tends
 integrability from an `Lᵖ` bound with `p > 1`. This file supplies the `p = 2` case (the truncation
 producer needs no finiteness of `μ` — only the downstream Vitali consumer does):
 
-* `MathFin.unifIntegrable_one_of_sq_integral_le` — a family `f : ι → α → ℝ` with `f i ∈ L²` and a
+* `MathFinLib.unifIntegrable_one_of_sq_integral_le` — a family `f : ι → α → ℝ` with `f i ∈ L²` and a
   **uniform** second-moment bound `∫ (f i)² ≤ M` is `UnifIntegrable f 1 μ`.
 
 The proof is a Chebyshev truncation fed to `MeasureTheory.unifIntegrable_of`: on `{‖f i‖ ≥ C}` one
@@ -51,7 +51,7 @@ L1 convergence, MSC 28A25, MSC 60E15
 open MeasureTheory Filter Topology
 open scoped ENNReal NNReal
 
-namespace MathFin
+namespace MathFinLib
 
 variable {α : Type*} {mα : MeasurableSpace α} {μ : Measure α} {ι : Type*} {f : ι → α → ℝ}
 
@@ -198,4 +198,4 @@ theorem memLp_two_of_subseq_ae_of_sq_bound {f : ℕ → α → ℝ} {g : α → 
     ((liminf_le_liminf (Filter.Eventually.of_forall hsqbnd)).trans (liminf_const _).le)).trans_lt
     ENNReal.ofReal_lt_top
 
-end MathFin
+end MathFinLib

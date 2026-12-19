@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Brownian
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ContinuousContract
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.Brownian
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ContinuousContract
 
 /-!
 # The canonical dividend put as a classical solution
@@ -33,7 +33,7 @@ American put, free boundary, classical solution, MSC 35R35
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Boundary
 open scoped ContDiff
@@ -53,4 +53,4 @@ theorem normalizedExistence : NormalizedExistenceClaim :=
   fun k hk ↦ ⟨canonicalPrice k 0, canonicalLogBoundary k 0,
     canonicalPrice_dividendPutSolution hk le_rfl hk.le⟩
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

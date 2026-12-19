@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Credit.DefaultTime
-public import MathFin.Pricing.Market
-public import MathFin.Models.Bachelier.Bachelier
-public import MathFin.Models.Credit.DefaultDensity
+public import MathFinLib.Models.Credit.DefaultTime
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Models.Bachelier.Bachelier
+public import MathFinLib.Models.Credit.DefaultDensity
 
 /-!
 # CVA under independent exposure (no wrong-way risk)
@@ -21,12 +21,12 @@ integral of Bagaria eq. 16.2 with the discount curve `P(0,·)` replaced by `D·E
 
 `EE(s) = E[V_s⁺]` the expected positive exposure.
 
-Independence uses the same two-factor product-space layout as `MathFin.Cox.cox_mixing_survival`
+Independence uses the same two-factor product-space layout as `MathFinLib.Cox.cox_mixing_survival`
 (`Models/Credit/Cox.lean`), though not its mixing construction: the exposure lives on
 `(Ω₁, ν)`, the default time on `(Ω₂, μ)`, and the pricing measure is `ν.prod μ`, so τ is
 independent of the exposure by the product measure itself, with no mixing against the first
 factor's randomness. The Fubini step reduces the claim to the kernel
-`MathFin.DefaultDensity.integral_indicator_Iic_eq` with discount curve `D · EE`.
+`MathFinLib.DefaultDensity.integral_indicator_Iic_eq` with discount curve `D · EE`.
 
 * `integral_exposure_eq` — the general reduction (joint integrability hypothesized).
 * `expectedExposure_gaussian` — `E[(m + σ√s·Z)⁺] = m·Φ(m/(σ√s)) + σ√s·φ(m/(σ√s))` for
@@ -76,10 +76,10 @@ CDS protection leg, Gaussian exposure, MSC 91G40, JEL G32, JEL G33
 
 @[expose] public section
 
-namespace MathFin.CVA
+namespace MathFinLib.CVA
 
-open MeasureTheory ProbabilityTheory Real MathFin.DefaultDensity
-open MathFin.Contracts
+open MeasureTheory ProbabilityTheory Real MathFinLib.DefaultDensity
+open MathFinLib.Contracts
 open scoped NNReal
 
 variable {Ω₁ Ω₂ : Type*} {m₁ : MeasurableSpace Ω₁} {m₂ : MeasurableSpace Ω₂}
@@ -288,4 +288,4 @@ theorem cva_one_eq_protectionLeg [IsProbabilityMeasure ν] [IsFiniteMeasure μ] 
   simp only [defaultDensity]
   ring
 
-end MathFin.CVA
+end MathFinLib.CVA

@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Performance.Ratios
-public import MathFin.Choice.Utility.MarketMarginalUtility
-public import MathFin.Choice.Utility.StatePriceDensity
-public import MathFin.Pricing.OneDateMarket
+public import MathFinLib.Choice.Performance.Ratios
+public import MathFinLib.Choice.Utility.MarketMarginalUtility
+public import MathFinLib.Choice.Utility.StatePriceDensity
+public import MathFinLib.Pricing.OneDateMarket
 
 /-!
 # The Kelly (growth-optimal) portfolio as numéraire ⟹ the risk-neutral measure
@@ -94,7 +94,7 @@ Kelly criterion, fair odds, MSC 91G10, MSC 91G20, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -285,7 +285,7 @@ theorem kelly_statePrices (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) (k : Fin 2) :
 The bet is the one-date market of the payoff `![b, -1]` (quoted at `0`, no discounting, date `1`);
 the bond is a second asset worth `1` throughout. The numéraire is the money market `e^{0·t} = 1`. -/
 
-open MeasureTheory MathFin.Contracts
+open MeasureTheory MathFinLib.Contracts
 
 /-- The physical law of the bet: the winning state `0` has probability `p`, the losing state `1`
 probability `1 - p`. -/
@@ -479,4 +479,4 @@ theorem kellyMarket_numeraire_portfolio (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) 
   simp only [kellyMarket_asset_one, div_one] at h3
   exact h3
 
-end MathFin
+end MathFinLib

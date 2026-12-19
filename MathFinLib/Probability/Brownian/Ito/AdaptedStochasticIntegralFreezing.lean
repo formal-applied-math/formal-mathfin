@@ -5,12 +5,12 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
-public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
 public import Mathlib.Algebra.Order.Archimedean.Real.Hom
 public import Mathlib.Order.SuccPred.IntervalSucc
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # Freezing an adapted integrand on a partition
 
@@ -59,17 +59,17 @@ MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonLocality (stepSP itoSimple_stepSP)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonLocality (stepSP itoSimple_stepSP)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
     memLp_uncurry_trimMeasureT)
-namespace MathFin
+namespace MathFinLib
 namespace AdaptedStochasticIntegralFreezing
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoIntegralRiemannBridge
   ItoIntegralAgainstMartingale ItoIntegralBrownian ItoIntegralCovariation QuadraticVariationL2
-open MathFin.FilteredIto.CommonL2 (itoSimpleLp memLp_itoSimple)
+open MathFinLib.FilteredIto.CommonL2 (itoSimpleLp memLp_itoSimple)
 open scoped NNReal InnerProductSpace
 
 /-! ### Pythagoras for a finite orthogonal family -/
@@ -230,4 +230,4 @@ theorem tendsto_sum_norm_sq_freezingDefect :
 
 end AdaptedStochasticIntegralFreezing
 
-end MathFin
+end MathFinLib

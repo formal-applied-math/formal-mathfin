@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.DCF.DiscountedGains
-public import MathFin.Pricing.Market
+public import MathFinLib.Pricing.DCF.DiscountedGains
+public import MathFinLib.Pricing.Market
 
 /-!
 # Discounted cash flow and market pricing
@@ -38,7 +38,7 @@ discounted cash flow, risk-neutral valuation, conditional price, MSC 91G50, JEL 
 
 @[expose] public section
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 open MeasureTheory Contracts
 open scoped ENNReal NNReal
@@ -104,4 +104,4 @@ theorem priceAt_eq_of_discountedGains {ι : Type*} {P Q : Measure Ω}
   simp [discountedGains]
   rw [mul_right_comm, inv_mul_cancel₀ hd, one_mul]
 
-end MathFin.DCF
+end MathFinLib.DCF

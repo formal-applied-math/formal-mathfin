@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Pavel Gusev
 -/
 module
 
-public import MathFin.Pricing.RevealedMarket
+public import MathFinLib.Pricing.RevealedMarket
 
 /-!
 # The one-date market
@@ -79,10 +79,10 @@ MSC 91G20, MSC 60G44, JEL G13
 
 @[expose] public section
 
-open MeasureTheory MathFin.Contracts
+open MeasureTheory MathFinLib.Contracts
 open scoped NNReal
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
 /-- **The information of the one-date market**: nothing is known before `τ`, everything from `τ`
 on. It is the information of a value revealed at the deterministic date `τ`
@@ -246,4 +246,4 @@ theorem integral_eq_of_isPricingMeasure_oneDate {Q : Measure Ω} (hτ : 0 < τ)
     rw [price_pay_obs_oneDate, integral_const_mul] at h
     rw [← h, mul_right_comm, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, one_mul]
 
-end MathFin.Market
+end MathFinLib.Market

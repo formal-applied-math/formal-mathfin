@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.OneDateMarket
-public import MathFin.Pricing.UpperPrice
+public import MathFinLib.Pricing.OneDateMarket
+public import MathFinLib.Pricing.UpperPrice
 public import Mathlib.MeasureTheory.Measure.Tilted
 public import Mathlib.Probability.Moments.MGFAnalytic
 
@@ -67,9 +67,9 @@ MSC 91G05, MSC 91G20, JEL G22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory MathFin.Contracts
+open MeasureTheory ProbabilityTheory MathFinLib.Contracts
 open scoped NNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω]
@@ -253,4 +253,4 @@ theorem isPricingMeasure_insuredMarket_tilted_iff_eq [IsProbabilityMeasure P] (h
   rw [isPricingMeasure_insuredMarket_tilted_iff hX hT (interior_subset hh') hXexp]
   exact ⟨fun heq ↦ (esscherPremium_strictMonoOn hnc).injOn hh' hh heq, fun e ↦ by rw [e]⟩
 
-end MathFin
+end MathFinLib

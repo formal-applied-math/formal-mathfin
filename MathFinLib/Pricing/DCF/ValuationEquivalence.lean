@@ -5,8 +5,8 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.CashFlowChangeOfMeasure
-public import MathFin.Pricing.DCF.GordonGrowth
+public import MathFinLib.Pricing.DCF.CashFlowChangeOfMeasure
+public import MathFinLib.Pricing.DCF.GordonGrowth
 
 /-!
 # Equivalence of valuation concepts
@@ -43,7 +43,7 @@ discounted cash flow, conditional expectation, firm valuation, MSC 91G50, JEL G3
 open MeasureTheory Filter
 open scoped Topology
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω]
   {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
@@ -179,4 +179,4 @@ theorem valuation_equivalence_perpetual {a b : ℝ}
     have hn : 0 ≤ (1+a)/(b-a) := div_nonneg ha (sub_pos.mpr hab).le
     linarith
 
-end MathFin.DCF
+end MathFinLib.DCF

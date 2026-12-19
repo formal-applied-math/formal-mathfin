@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Forwards.FxForwardParity
-public import MathFin.Models.Forwards.TheoryOfStorage
+public import MathFinLib.Models.Forwards.FxForwardParity
+public import MathFinLib.Models.Forwards.TheoryOfStorage
 
 /-!
 # Contango, backwardation and basis convergence
@@ -77,7 +77,7 @@ yield, normal market, inverted market, MSC 91G20, JEL G13, JEL Q02
 open scoped Topology
 open Filter
 
-namespace MathFin
+namespace MathFinLib
 
 /-! ### The pointwise sign structure -/
 
@@ -213,4 +213,4 @@ theorem storageForward_continuousYield_iff {ι : Type*} (s : Finset ι) (q S_T :
   rw [storageForward_from_no_arbitrage s q S_T _ S 0 _ F (Real.exp_pos _).ne' h_bond h_carry,
     hcarry]
 
-end MathFin
+end MathFinLib

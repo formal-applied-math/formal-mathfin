@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Certificate.Polynomial
-public import MathFin.Probability.Analysis.RealRoots.CriticalPoints
-public import MathFin.Probability.Analysis.RealRoots.RankOneSignature
-public import MathFin.Models.ModelFree.SVI.Parametrisation.Derivatives
+public import MathFinLib.Models.ModelFree.SVI.Certificate.Polynomial
+public import MathFinLib.Probability.Analysis.RealRoots.CriticalPoints
+public import MathFinLib.Probability.Analysis.RealRoots.RankOneSignature
+public import MathFinLib.Models.ModelFree.SVI.Parametrisation.Derivatives
 
 /-! # Durrleman's condition as a finite critical-point count
 
@@ -56,7 +56,7 @@ Durrleman condition, critical points, Tarski query, SVI butterfly arbitrage, MSC
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 
 /-- Checked analytic/algebraic reduction through the critical-value criterion.
@@ -144,4 +144,4 @@ theorem svi_finite_critical_criterion (p : Params) (hs : 0 < p.sigma)
   exact svi_critical_value_criterion p hs hw hd
 
 end SVI
-end MathFin
+end MathFinLib

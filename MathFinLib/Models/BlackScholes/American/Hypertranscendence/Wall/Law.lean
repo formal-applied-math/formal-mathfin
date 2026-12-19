@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Put
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Exterior
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Lip
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Velocity
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Wall.Put
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Exterior
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Lip
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Velocity
 
 /-! # The heat law from the Brownian stopping identity
 
@@ -35,9 +35,9 @@ MSC 60G40, MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.BlackScholes.AmericanPut.Stopping
+open MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -150,4 +150,4 @@ theorem Market.lip (hd : Market D k h) (hk : 0 < k) (hh : 0 ≤ h) : D.Lip := by
   exact gap_holder hk hh
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

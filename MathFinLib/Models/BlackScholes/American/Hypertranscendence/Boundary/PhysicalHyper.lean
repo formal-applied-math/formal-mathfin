@@ -6,8 +6,8 @@ Authors: Robert Martin
 module
 
 public import Mathlib.Analysis.Analytic.IsolatedZeros
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Brownian
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailUsual
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.Brownian
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailUsual
 
 /-! # Hypertranscendence in physical time and stock units
 
@@ -45,7 +45,7 @@ function, MSC 35R35, MSC 12H05, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter Set MeasureTheory Packet
 open scoped Topology ContDiff
 noncomputable section
@@ -215,4 +215,4 @@ theorem physical_finite_zeros {K r q σ : ℝ} {n : ℕ}
     cases i <;> simp [differentialJet, derivativeJet, iteratedDeriv_ofReal]
   simpa only [heq] using hf
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

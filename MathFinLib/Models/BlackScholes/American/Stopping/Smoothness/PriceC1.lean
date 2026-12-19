@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.TimeDerivativeContinuity
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.PlanePartial
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.TimeDerivativeContinuity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.PlanePartial
 
 /-!
 # Continuous differentiability of the canonical put price
@@ -30,7 +30,7 @@ American put, optimal stopping, free boundary, parabolic regularity, MSC 35R35, 
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -106,4 +106,4 @@ theorem canonicalPrice_contDiffOn_one {k h : ℝ} (hk : 0 < k)
     ContDiffOn ℝ 1 (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2) {z | 0 < z.2} :=
   fun _ hz ↦ (canonicalPrice_contDiffAt_one hk hh hhk hz).contDiffWithinAt
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

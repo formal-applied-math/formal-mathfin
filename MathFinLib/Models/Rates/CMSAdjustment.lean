@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.CMSContract
+public import MathFinLib.Models.Rates.CMSContract
 public import Mathlib.Probability.Moments.Variance
 
 /-!
@@ -69,7 +69,7 @@ numéraire, linear terminal swap rate model, MSC 91G30, JEL G12, JEL E43
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} [IsProbabilityMeasure Q]
   {𝓕 : Filtration ℝ≥0 mΩ} {D : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ} {σ : ι} {b : ℕ → ι}
@@ -253,4 +253,4 @@ theorem SwapModel.cms_adjustment_linear_nonneg (h : SwapModel Q 𝓕 D X σ b T 
   rw [← sub_nonneg, h.cms_adjustment_linear hbp hDpm hDp hbpm hbpp hS hint hlin hS2]
   exact mul_nonneg (div_nonneg (mul_nonneg h.annuity0_pos.le hβ) hP0.le) (variance_nonneg _ _)
 
-end MathFin.Contracts
+end MathFinLib.Contracts

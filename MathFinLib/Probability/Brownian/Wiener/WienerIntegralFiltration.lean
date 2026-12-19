@@ -6,10 +6,10 @@ Authors: Raphael Coelho
 module
 
 public import BrownianMotion.Gaussian.BrownianMotion
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndicator
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
-public import MathFin.Probability.Brownian.BrownianMarkov
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndicator
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFinLib.Probability.Brownian.BrownianMarkov
 
 /-!
 # The Wiener integral given the past
@@ -59,7 +59,7 @@ Gaussian short rate, conditional exponential moment, MSC 60H05, MSC 60G15, MSC 9
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -409,4 +409,4 @@ theorem condExp_exp_wienerIntegralLp (hB : IsPreBrownianReal B μ)
 
 end Closure
 
-end MathFin
+end MathFinLib

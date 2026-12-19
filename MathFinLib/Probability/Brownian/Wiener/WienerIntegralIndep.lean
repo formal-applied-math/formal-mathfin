@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralFiltration
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.MeasureTheory.Function.FactorsThrough
 
@@ -41,7 +41,7 @@ kernel, MSC 60H05, MSC 60G15
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -106,4 +106,4 @@ theorem indepFun_wienerIntegral_of_indepFun (hB₁ : IsPreBrownianReal B₁ μ)
   · rw [← hq₂c]
     exact hp₂e.symm
 
-end MathFin
+end MathFinLib

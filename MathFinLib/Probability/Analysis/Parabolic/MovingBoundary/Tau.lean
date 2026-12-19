@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Core
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Core
 
 /-! # Continuity of the inverse hitting time, including inactive levels
 
@@ -28,7 +28,7 @@ hitting time, inverse function, continuity, free boundary, MSC 35R35, MSC 91G20,
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data
 
 open Filter Set
 open scoped Topology
@@ -50,4 +50,4 @@ theorem tau_continuousAt (D : Data) {y : ℝ} (hy : 0 < y) : ContinuousAt D.τ y
     filter_upwards [eventually_gt_nhds hy, eventually_gt_nhds hF] with x hx hfx
     exact (D.east hx hbp).mpr hfx
 
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data

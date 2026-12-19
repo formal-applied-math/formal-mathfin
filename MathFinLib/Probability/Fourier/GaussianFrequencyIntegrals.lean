@@ -5,7 +5,7 @@ Authors: Adam Benenson
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.Tactic.NormNum
@@ -85,7 +85,7 @@ theorem integral_Ioi_gaussian_div_sq_le {c γ : ℝ} (hc : 0 < c) (hγ : 0 < γ)
 
 end GaussianTailIntegral
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Set
 
@@ -210,4 +210,4 @@ theorem setIntegral_le_centralFrequencyEnvelope {κ D M : ℝ} (hκ : 0 < κ)
       setIntegral_mono_set henv hnonneg (ae_of_all volume fun _ ht ↦ hpos ht)
     _ = _ := integral_Ioi_centralFrequencyEnvelope hκ D M
 
-end MathFin
+end MathFinLib

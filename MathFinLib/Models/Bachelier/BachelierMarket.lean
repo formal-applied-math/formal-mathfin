@@ -5,13 +5,13 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Contracts.Instruments.Options
-public import MathFin.Models.Bachelier.Bachelier
-public import MathFin.Models.BlackScholes.BSCallHypFromBrownian
-public import MathFin.Pricing.MarketCompleteness
-public import MathFin.Probability.Martingales.MartingaleFrozen
-public import MathFin.Probability.Brownian.MartingaleMeasureUniqueness
-public import MathFin.Probability.Brownian.Ito.ItoFormulaTD
+public import MathFinLib.Contracts.Instruments.Options
+public import MathFinLib.Models.Bachelier.Bachelier
+public import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
+public import MathFinLib.Pricing.MarketCompleteness
+public import MathFinLib.Probability.Martingales.MartingaleFrozen
+public import MathFinLib.Probability.Brownian.MartingaleMeasureUniqueness
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTD
 
 /-!
 # The Bachelier market
@@ -42,22 +42,22 @@ formula too. A pricing measure whose density is not square-integrable is not cov
 
 ## Main definitions
 
-* `MathFin.Bachelier.market`: the Bachelier market of a pre-Brownian motion `W`, with spot `S₀`
+* `MathFinLib.Bachelier.market`: the Bachelier market of a pre-Brownian motion `W`, with spot `S₀`
   and volatility `σ`.
 
 ## Main results
 
-* `MathFin.Bachelier.deflator_market`, `deflated_market`: the deflator is `1` and the deflated
+* `MathFinLib.Bachelier.deflator_market`, `deflated_market`: the deflator is `1` and the deflated
   asset is `S₀ + σ W_t`.
-* `MathFin.Bachelier.isPricingMeasure_market`: the reference measure is a pricing measure of the
+* `MathFinLib.Bachelier.isPricingMeasure_market`: the reference measure is a pricing measure of the
   market at every horizon `T`.
-* `MathFin.Bachelier.price_europeanCall`: for `K, σ, T > 0` the market's price (`Market.price`)
+* `MathFinLib.Bachelier.price_europeanCall`: for `K, σ, T > 0` the market's price (`Market.price`)
   of the European call under `μ` is `(S₀ - K) Φ(d) + σ √T ϕ(d)`, `d = (S₀ - K) / (σ √T)`.
-* `MathFin.Bachelier.superReplicationPrice_europeanCall`: for a Brownian motion with continuous
+* `MathFinLib.Bachelier.superReplicationPrice_europeanCall`: for a Brownian motion with continuous
   paths, the superreplication price of the call is that formula.
-* `MathFin.Bachelier.trim_eq_of_isPricingMeasure_withDensity`: a pricing measure with a
+* `MathFinLib.Bachelier.trim_eq_of_isPricingMeasure_withDensity`: a pricing measure with a
   nonnegative density in `L²(μ)` agrees with `μ` on `𝓕_T`.
-* `MathFin.Bachelier.price_europeanCall_of_isPricingMeasure_withDensity`: such a measure prices
+* `MathFinLib.Bachelier.price_europeanCall_of_isPricingMeasure_withDensity`: such a measure prices
   the call at the Bachelier formula.
 
 ## References
@@ -76,13 +76,13 @@ market completeness, uniqueness of the pricing measure, European call, MSC 91G20
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
-open MathFin MathFin.Contracts ItoIntegralL2
+open MathFinLib MathFinLib.Contracts ItoIntegralL2
 
-namespace MathFin.Bachelier
+namespace MathFinLib.Bachelier
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
 
@@ -265,4 +265,4 @@ theorem price_europeanCall_of_isPricingMeasure_withDensity
     ← integral_trim ((natFiltration hWmeas).le T) hFm, ← hprice]
   exact price_europeanCall hW hWmeas hK hσ hT
 
-end MathFin.Bachelier
+end MathFinLib.Bachelier

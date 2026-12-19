@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.Tauberian.Data
-public import MathFin.Probability.Fourier.RateTransform
+public import MathFinLib.Probability.Fourier.Tauberian.Data
+public import MathFinLib.Probability.Fourier.RateTransform
 public import Mathlib.Analysis.Complex.SqrtDeriv
 public import Mathlib.RingTheory.Etale.Weakly
 public import Mathlib.RingTheory.TotallySplit
@@ -36,7 +36,7 @@ MSC 44A10, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter MeasureTheory Set
 open scoped Topology FourierTransform ContDiff
 noncomputable section
@@ -166,4 +166,4 @@ theorem edge_transfer (hm : Measurable g) (hi : Integrable g)
   exact (((hf' y).comp hroot).restrictScalars (𝕜 := ℝ)).contDiffAt.comp y hcd
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

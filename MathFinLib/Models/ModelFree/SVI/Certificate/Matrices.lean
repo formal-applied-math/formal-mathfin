@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.RealRoots.Companion
-public import MathFin.Probability.Analysis.RealRoots.SignVariations
+public import MathFinLib.Probability.Analysis.RealRoots.Companion
+public import MathFinLib.Probability.Analysis.RealRoots.SignVariations
 
 /-! # The certificate matrices
 
@@ -40,7 +40,7 @@ Hermite matrices, root counting certificate, denominator-free, SVI, MSC 91G20, J
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Polynomial
 
@@ -75,4 +75,4 @@ noncomputable def matrixCountFour (P : ℝ[X]) : ℤ :=
     signatureTest (certificateMatrices P 2) - signatureTest (certificateMatrices P 3)
 
 end SVI
-end MathFin
+end MathFinLib

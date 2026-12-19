@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Insurance.Lundberg
-public import MathFin.Probability.Laws.ExponentialMGF
+public import MathFinLib.Init
+public import MathFinLib.Insurance.Lundberg
+public import MathFinLib.Probability.Laws.ExponentialMGF
 public import Mathlib.Probability.Independence.Integration
 
 /-!
@@ -64,7 +64,7 @@ exponential interarrival, collective risk theory, MSC 91G05, MSC 60G50, JEL G22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -135,4 +135,4 @@ theorem cramerLundberg_embedded_ruin_le {T X : ℕ → Ω → ℝ} {lam c R : �
   lundberg_inequality u (fun k ↦ ((hTm k).const_mul c).sub (hXm k)) hindep hident hR
     ((isLundbergAdjustmentCoefficient_iff hlam hc hR (hTm 0) (hXm 0) hpair hT).2 hadj)
 
-end MathFin
+end MathFinLib

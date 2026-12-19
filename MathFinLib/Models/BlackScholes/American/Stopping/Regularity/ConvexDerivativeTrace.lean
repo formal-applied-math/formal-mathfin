@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Convex.Deriv
 
 /-! # Right derivative trace of a convex function
@@ -25,7 +25,7 @@ convex function, right derivative, secant slopes, derivative limit, MSC 35R35, M
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter
 open scoped Topology
@@ -73,4 +73,4 @@ theorem convex_deriv_tendsto_right {f : ℝ → ℝ} {b d : ℝ}
       ring
     rwa [he] at hu
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

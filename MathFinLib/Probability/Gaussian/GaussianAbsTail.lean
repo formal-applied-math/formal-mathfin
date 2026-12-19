@@ -5,7 +5,7 @@ Authors: Anoop R. Menon, Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 
@@ -17,9 +17,9 @@ positive level is twice the Gaussian tail: `P(|Z| ≥ a) = 2 P(Z ≥ a)`, by the
 
 ## Main results
 
-* `MathFin.gaussianReal_map_abs_real_Ici`: `((gaussianReal 0 v).map abs).real (Ici a) =
+* `MathFinLib.gaussianReal_map_abs_real_Ici`: `((gaussianReal 0 v).map abs).real (Ici a) =
   2 * (gaussianReal 0 v).real (Ici a)` for `0 < a`.
-* `MathFin.gaussianReal_map_abs_real_Ici_of_nonpos`: the tail is `1` at a level `a ≤ 0`.
+* `MathFinLib.gaussianReal_map_abs_real_Ici_of_nonpos`: the tail is `1` at a level `a ≤ 0`.
 
 ## Source
 
@@ -37,7 +37,7 @@ half-normal law, Gaussian tail, absolute value, symmetric law, MSC 60E05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
@@ -82,4 +82,4 @@ theorem gaussianReal_map_abs_real_Ici_of_nonpos (v : ℝ≥0) {a : ℝ} (ha : a 
     exact ha.trans (abs_nonneg x)
   rw [hp, probReal_univ]
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Localization.BrownianLocalVerification
+public import
+  MathFinLib.Models.BlackScholes.American.Stopping.Localization.BrownianLocalVerification
 
 /-!
 # Bounded martingale limits and stopping-rule approximation
@@ -30,7 +31,7 @@ conditional expectation, martingale, MSC 60G40, MSC 60G44
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory ProbabilityTheory Set Filter Boundary
 open scoped NNReal Topology
@@ -77,4 +78,4 @@ theorem stoppedCandidate_martingale_of_rule_limit {W : ℝ≥0 → Ω → ℝ}
   exact ((classicalCandidate_continuous hp.toPutEnvelope hpaths T ω).tendsto
     (min t (θ.time ω))).comp (tendsto_const_nhds.min hω)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

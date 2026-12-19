@@ -5,8 +5,8 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.ProportionalValue
-public import MathFin.Pricing.DCF.Transversality
+public import MathFinLib.Pricing.DCF.ProportionalValue
+public import MathFinLib.Pricing.DCF.Transversality
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Tactic
 
@@ -46,7 +46,7 @@ discounted cash flow, conditional expectation, firm valuation, MSC 91G50, JEL G3
 open MeasureTheory Filter
 open scoped Topology
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 /-- A constant gross rate gives a power over an interval starting at any date. -/
 theorem discountDenom_const_add (a : ℝ) (t n : ℕ) :
@@ -191,4 +191,4 @@ theorem gordon_growth_iff_transversality {a b : ℝ}
     (fun _ => hb.ne') hstep (cashFlowValueMultiplier_const_limit a b t ha hb hab)
   simpa only [discountDenom_const_add] using h
 
-end MathFin.DCF
+end MathFinLib.DCF

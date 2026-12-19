@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Models.BlackScholes.PutGreeks
-public import MathFin.Models.BlackScholes.DigitalGreeks
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.PutGreeks
+public import MathFinLib.Models.BlackScholes.DigitalGreeks
 
 /-!
 # Black-Scholes strike derivatives
@@ -52,7 +52,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real ProbabilityTheory
 
@@ -221,4 +221,4 @@ theorem hasDerivAt_deriv_bsCallFormula_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < 
     ((eventually_gt_nhds hK).mono fun _ hk ↦ hasDerivAt_bsCallFormula_K hS hσ hk hτ)
     ((hasDerivAt_bsCashDigitalFormula_K (r := r) hS hσ hK hτ).fun_neg.congr_deriv (neg_neg _))
 
-end MathFin
+end MathFinLib

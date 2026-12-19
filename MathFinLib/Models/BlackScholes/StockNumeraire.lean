@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.Call
 
 /-!
 # Delta as stock-numeraire probability: `Φ(d_1) = Q^(S)(S_T > K)`
@@ -68,7 +68,7 @@ exercise probability, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -207,4 +207,4 @@ theorem stockNumeraire_exercise_probability
     field_simp]
   rw [div_self hS_0.ne', mul_one, h_exp, one_mul]
 
-end MathFin
+end MathFinLib

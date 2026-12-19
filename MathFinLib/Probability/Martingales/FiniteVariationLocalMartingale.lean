@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.ExitTime
-public import MathFin.Probability.Martingales.BoundedLocalMartingale
-public import MathFin.Probability.Martingales.LevyQuadraticSums
-public import MathFin.Probability.Martingales.LocalisationInMeasure
+public import MathFinLib.Probability.Brownian.ExitTime
+public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
+public import MathFinLib.Probability.Martingales.LevyQuadraticSums
+public import MathFinLib.Probability.Martingales.LocalisationInMeasure
 public import BrownianMotion.StochasticIntegral.VariationProcess
 public import Mathlib.Probability.Process.Indistinguishable
 
@@ -76,7 +76,7 @@ quadratic variation, MSC 60G44, MSC 60G48, MSC 60G07
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set Topology
 open scoped NNReal ENNReal
@@ -487,4 +487,4 @@ theorem ae_forall_eq_of_decomposition [IsProbabilityMeasure P] [𝓕.IsComplete 
 
 end Localisation
 
-end MathFin
+end MathFinLib

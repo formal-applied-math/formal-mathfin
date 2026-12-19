@@ -7,8 +7,8 @@ module
 
 public import BrownianMotion.Gaussian.BrownianMotion
 public import BrownianMotion.StochasticIntegral.SimpleProcess
-public import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
-public import MathFin.Probability.Analysis.LpMulIsometry
+public import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
+public import MathFinLib.Probability.Analysis.LpMulIsometry
 public import BrownianMotion.StochasticIntegral.Predictable
 public import Mathlib.RingTheory.PiTensorProduct
 public import Mathlib.RingTheory.WittVector.IsPoly
@@ -72,7 +72,7 @@ theorem coe_finset_sum {κ : Type*} (s : Finset κ) (W : κ → SimpleProcess E 
 
 end ProbabilityTheory.SimpleProcess
 
-namespace MathFin
+namespace MathFinLib
 namespace ItoIntegralL2
 
 open MeasureTheory ProbabilityTheory
@@ -282,4 +282,4 @@ lemma abs_afterFactor_le {a : ℝ≥0} {Z : Ω → ℝ} {C : ℝ} (hZb : ∀ ω,
   · simp
 
 
-end MathFin
+end MathFinLib

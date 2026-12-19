@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Probability.Brownian.MartingaleMeasureUniqueness
-public import MathFin.Probability.Brownian.Ito.ItoFormulaGBM
-public import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
-public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Probability.Brownian.MartingaleMeasureUniqueness
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaGBM
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
 
 /-!
 # Black–Scholes pricing measures with a square-integrable or bounded density
@@ -65,13 +65,13 @@ martingale representation, European call, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
-open MathFin ItoIntegralL2 ItoIntegralProcessContinuousModification
+open MathFinLib ItoIntegralL2 ItoIntegralProcessContinuousModification
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω}
   [IsProbabilityMeasure μ]
@@ -418,4 +418,4 @@ theorem price_europeanCall_of_isPricingMeasure_bdd
 
 end Bounded
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

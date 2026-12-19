@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.PricingMeasureUnique
-public import MathFin.Probability.Brownian.TiltedBrownianMaximum
-public import MathFin.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Models.BlackScholes.PricingMeasureUnique
+public import MathFinLib.Probability.Brownian.TiltedBrownianMaximum
+public import MathFinLib.Probability.Gaussian.NormalQuantile
 
 /-!
 # The running minimum of a Brownian motion with drift
@@ -56,9 +56,9 @@ MSC 60J65, MSC 91G20, JEL G13
 
 open MeasureTheory ProbabilityTheory Real Filter Topology
 open scoped NNReal ENNReal
-open MathFin
+open MathFinLib
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω}
   [IsProbabilityMeasure μ]
@@ -257,4 +257,4 @@ theorem measure_exists_drift_lt (hB : IsBrownianReal W μ) (hWmeas : ∀ t, Meas
     field_simp <;> ring
   rw [e1, e2, e3]
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

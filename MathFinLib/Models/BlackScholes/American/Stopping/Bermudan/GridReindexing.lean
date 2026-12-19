@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.BermudanConvergence
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.BermudanConvergence
 
 /-! # Reindexing capped physical-time exercise grids
 
@@ -33,7 +33,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -50,7 +50,7 @@ theorem rounded_grid_time_eq {T δ t : ℝ≥0} (hδ : 0 < δ) (ht : t ∈ exerc
 
 variable {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {T δ : ℝ≥0}
 
-theorem _root_.MathFin.StoppingRule.toGridIndexRule_time (θ : StoppingRule 𝓕 T)
+theorem _root_.MathFinLib.StoppingRule.toGridIndexRule_time (θ : StoppingRule 𝓕 T)
     (hθ : θ ∈ StoppingRule.valuedIn 𝓕 T (exerciseGrid T δ)) (hδ : 0 < δ) (ω : Ω) :
     cappedGridTime T δ ((θ.toGridIndexRule hδ).time ω) = θ.time ω :=
   rounded_grid_time_eq hδ (hθ ω)
@@ -77,4 +77,4 @@ theorem gridValue_eq_discreteValue (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ)
   · rintro ⟨η,-,rfl⟩
     exact ⟨η.toPhysicalRule hδ,η.toPhysicalRule_mem_grid hδ,rfl⟩
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Moments.Variance
 
@@ -25,7 +25,7 @@ variance, covariance, linear regression, MSC 60E15
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -62,4 +62,4 @@ theorem variance_sub_mul_regression_le (hY : MemLp Y 2 P) (hX : MemLp X 2 P)
   rw [hpoly]
   exact le_add_of_nonneg_right (mul_nonneg (variance_nonneg X P) (sq_nonneg _))
 
-end MathFin
+end MathFinLib

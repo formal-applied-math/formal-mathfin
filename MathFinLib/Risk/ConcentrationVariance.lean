@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.Concentration
-public import MathFin.Choice.Portfolio.MarkowitzNAsset
-public import MathFin.Risk.GaussianRiskMarkowitz
+public import MathFinLib.Risk.Concentration
+public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
+public import MathFinLib.Risk.GaussianRiskMarkowitz
 
 /-!
 # Concentration is diversifiable variance
@@ -49,7 +49,7 @@ Gaussian value-at-risk, MSC 91G10, MSC 91G70, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Matrix
 
@@ -81,4 +81,4 @@ theorem valueAtRisk_portfolio_gaussian_uncorrelated {ι : Type*} [Fintype ι]
       (fun i j hij ↦ hcov i j hij)
       fun i ↦ (covariance_self (hX.eval i).aemeasurable).trans (hvar i)]
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonRandomMeasure
-public import MathFin.Probability.Analysis.IndepIsometryKernel
+public import MathFinLib.Probability.Jumps.PoissonRandomMeasure
+public import MathFinLib.Probability.Analysis.IndepIsometryKernel
 public import Mathlib.Probability.Process.Filtration
 
 /-!
@@ -32,7 +32,7 @@ are the Brownian ones, stated once in `IndepIsometryKernel`.
 
 Design mirrors our continuous `ItoIsometryAdapted`; the PRM object is from
 `Probability/Jumps/PoissonRandomMeasure` (field shape consulted from `cgarryZA/LevyStochCalc`,
-cited). The MathFin calculation concerns adapted coefficients on a box. For the upstream
+cited). The MathFinLib calculation concerns adapted coefficients on a box. For the upstream
 process isometry, see Christian Garry's `itoLevyIsometry` in LevyStochCalc v0.1.1.
 
 ## Main definitions
@@ -63,7 +63,7 @@ adapted jump integrand, MSC 60G51, MSC 60H05, MSC 60G55
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -257,4 +257,4 @@ theorem memLp_adapted_mul_compensated (N : PoissonRandomMeasure P ν) {s t : ℝ
   (adapted_indepFun_compensated N hA hφ).memLp_two_mul hφL2
     (memLp_compensated N (measurableSet_Ioc.prod hA) (referenceIntensity_box_ne_top hAfin))
 
-end MathFin
+end MathFinLib

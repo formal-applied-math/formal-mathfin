@@ -5,11 +5,11 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoDriftIncrementEnergy
-public import MathFin.Probability.Brownian.Ito.ItoDriftWeightedIsometry
-public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
-public import MathFin.Probability.Brownian.Ito.ItoStepSumFourthMoment
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftIncrementEnergy
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftWeightedIsometry
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Probability.Brownian.Ito.ItoStepSumFourthMoment
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess
 
 /-! # The third-moment bound for the true increment (the discrete route, stage 5b)
 
@@ -32,16 +32,16 @@ discrete Itô formula, MSC 60H05, MSC 60E15
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin.ItoDriftConditional
+namespace MathFinLib.ItoDriftConditional
 
-open MathFin ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
+open MathFinLib ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
   ItoIntegralProcessGeneral QuadraticVariationL2 ItoIntegralBrownian
-open MathFin.FilteredIto.CommonProcess (itoSimpleProcess memLp_itoSimpleProcess)
+open MathFinLib.FilteredIto.CommonProcess (itoSimpleProcess memLp_itoSimpleProcess)
 
 section StageFiveB
 
@@ -504,4 +504,4 @@ theorem trueIncr_pow3_le {n : ℕ} (hn : 0 < n) (k : ℕ) (hk : k < n) :
 
 end StageFiveB
 
-end MathFin.ItoDriftConditional
+end MathFinLib.ItoDriftConditional

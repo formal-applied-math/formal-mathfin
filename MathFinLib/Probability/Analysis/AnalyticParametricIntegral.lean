@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Complex.Liouville
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 
@@ -32,7 +32,7 @@ parametric integral, holomorphy, dominated convergence, Cauchy estimate, MSC 44A
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Filter MeasureTheory Metric Set
 open scoped Topology
@@ -92,4 +92,4 @@ theorem analytic_integral_local {U : Set ℂ} {F : ℂ → ℝ → ℂ} {z : ℂ
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F' := D) hwN hmeas hint hmeasD hbound (hb'.div_const _) hdiff).2.differentiableAt
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

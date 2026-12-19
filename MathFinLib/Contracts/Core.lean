@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Process.HittingTime
 
 /-!
@@ -121,7 +121,7 @@ MSC 91G20, JEL G13
 
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι : Type*}
 
@@ -467,4 +467,4 @@ theorem Contract.pathPV_congr {D D' : ℝ≥0 → ℝ} {s s' : Scenario ι} (c :
       rw [pathPV_both, pathPV_both, ha hc.1 hDa hsa, hb hc.2 hDb hsb]
   | scale _ a ha => rw [pathPV_scale, pathPV_scale, ha hc hD hs]
 
-end MathFin.Contracts
+end MathFinLib.Contracts

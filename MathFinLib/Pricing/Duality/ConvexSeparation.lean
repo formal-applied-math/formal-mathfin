@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Duality.ConvexDuality
+public import MathFinLib.Pricing.Duality.ConvexDuality
 public import Mathlib.Analysis.RCLike.Lemmas
 
 /-!
@@ -18,20 +18,21 @@ market misses the simplex (no arbitrage), the separating hyperplane *is* the
 equivalent martingale measure (a strictly-positive pricing functional).
 
 This kernel is **derived** from the cone-separation root
-`exists_pos_separating_of_cone_disjoint_simplex` (`MathFin/Pricing/Duality/ConvexDuality.lean`):
+`exists_pos_separating_of_cone_disjoint_simplex` (`MathFinLib/Pricing/Duality/ConvexDuality.lean`):
 a subspace is a two-sided cone, so the root's one-sided `≤ 0` bound plus neg-closure
 yields the two-sided `= 0` annihilation. It is the subspace case of the convex-duality
 unification.
 
-The underlying separation is the cone root `MathFin.exists_pos_separating_of_cone_disjoint_simplex`
+The underlying separation is the cone root
+`MathFinLib.exists_pos_separating_of_cone_disjoint_simplex`
 (`Pricing/Duality/ConvexDuality.lean`), specialised to the two-sided subspace case.
 
 ## Main results
 
-* `MathFin.exists_pos_dual_of_disjoint_stdSimplex`
-* `MathFin.exists_ne_zero_sum_mul_eq_zero` — a proper subspace of `ι → ℝ` is annihilated by a
+* `MathFinLib.exists_pos_dual_of_disjoint_stdSimplex`
+* `MathFinLib.exists_ne_zero_sum_mul_eq_zero` — a proper subspace of `ι → ℝ` is annihilated by a
   nonzero vector (the second FTAP's dual certificate of incompleteness).
-* `MathFin.exists_pos_add_mul_pos` — strictly positive weights stay strictly positive after a
+* `MathFinLib.exists_pos_add_mul_pos` — strictly positive weights stay strictly positive after a
   small perturbation in any direction.
 
 ## Tags
@@ -42,7 +43,7 @@ standard simplex, MSC 90C25, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 
 /-- **Separating-dual kernel.** A subspace `V` of the finite-dimensional space
@@ -86,4 +87,4 @@ theorem exists_pos_add_mul_pos {ι : Type*} [Finite ι] {p : ι → ℝ} (hp : �
       exact this.eventually_const_lt (hp i)
   exact (h.and self_mem_nhdsWithin).exists.imp fun _ h ↦ ⟨h.2, h.1⟩
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.BivariateNormalCDF
-public import MathFin.Probability.Dependence.HoeffdingCovariance
+public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
+public import MathFinLib.Probability.Dependence.HoeffdingCovariance
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
 
 /-!
@@ -85,7 +85,7 @@ Gaussian threshold model, asset correlation, MSC 91G40, MSC 60J10, JEL G24, JEL 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Matrix MeasureTheory ProbabilityTheory Set
 
@@ -463,4 +463,4 @@ theorem jointMigration_eq_of_mem_Ioo {P : Matrix (Fin m) (Fin m) ℝ}
     bivariateNormalCDF_eq_law, bivariateNormalCDF_eq_law, bivariateNormalCDF_eq_law,
     bivariateNormalCDF_eq_law]
 
-end MathFin
+end MathFinLib

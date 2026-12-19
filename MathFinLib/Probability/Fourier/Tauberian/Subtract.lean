@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.Tauberian.Fourier
-public import MathFin.Probability.Fourier.Tauberian.ModelReal
-public import MathFin.Probability.Fourier.Tauberian.ModelBounds
-public import MathFin.Probability.Fourier.Tauberian.Root
+public import MathFinLib.Probability.Fourier.Tauberian.Fourier
+public import MathFinLib.Probability.Fourier.Tauberian.ModelReal
+public import MathFinLib.Probability.Fourier.Tauberian.ModelBounds
+public import MathFinLib.Probability.Fourier.Tauberian.Root
 
 /-!
 # Two model tails remove the first and third half-powers
@@ -42,7 +42,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter MeasureTheory Set
 open scoped Topology FourierTransform ContDiff ComplexOrder
 noncomputable section
@@ -138,4 +138,4 @@ theorem edge_subtract {g : ℝ → ℂ} {S : ℂ → ℂ} (hi : Integrable g)
     (contDiffAt_const.mul (k₂ _ hy))
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

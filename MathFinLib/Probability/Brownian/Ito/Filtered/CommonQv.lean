@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPairing
-public import MathFin.Probability.Brownian.WeightedQuadraticVariation
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPairing
+public import MathFinLib.Probability.Brownian.WeightedQuadraticVariation
 
 /-!
 # Common Qv
@@ -35,10 +35,10 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto.CommonQv
+namespace MathFinLib.FilteredIto.CommonQv
 open MeasureTheory ProbabilityTheory Filter
-open MathFin MathFin.QuadraticVariationL2
-open MathFin.FilteredIto.CommonNoise
+open MathFinLib MathFinLib.QuadraticVariationL2
+open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal Topology
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -59,7 +59,7 @@ private theorem integral_adapted_mul_centered_sq
   have hχm : Measurable χ := hχ.measurable hBmeas
   have hYm : Measurable (fun ω ↦ (B t₁ ω - B t₀ ω) ^ 2 - ((t₁ : ℝ) - t₀)) := by fun_prop
   have hindep : IndepFun χ (fun ω ↦ (B t₁ ω - B t₀ ω) ^ 2 - ((t₁ : ℝ) - t₀)) μ := by
-    have h := (MathFin.ItoIsometryAdapted.adapted_indepFun_increment hB ht hχ).comp
+    have h := (MathFinLib.ItoIsometryAdapted.adapted_indepFun_increment hB ht hχ).comp
       measurable_id (by fun_prop : Measurable (fun x : ℝ ↦ x ^ 2 - ((t₁ : ℝ) - t₀)))
     simpa [Function.comp_def] using h
   rw [hindep.integral_fun_mul_eq_mul_integral hχm.aestronglyMeasurable hYm.aestronglyMeasurable,
@@ -280,4 +280,4 @@ theorem tendsto_weighted_qv_process
   tendsto_weighted_qv_process_of_ae_continuous hB hBmeas hw_adapt hC0 hw_bdd T
     (Eventually.of_forall fun ω ↦ (hw_cont ω).continuousOn)
 
-end MathFin.FilteredIto.CommonQv
+end MathFinLib.FilteredIto.CommonQv

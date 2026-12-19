@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.SpectrumConv
+public import MathFinLib.Probability.Fourier.SpectralPackets.SpectrumConv
 
 /-!
 # Exponential increments of Laplace representations
@@ -42,7 +42,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 open scoped Convolution
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter MeasureTheory Set
 open scoped Topology ENNReal
 noncomputable section
@@ -219,4 +219,4 @@ theorem stockDensity_rep (hρ : 0 < ρ) (hw : Rep T ρ f w) {s : ℂ}
     rw [stockDensity_tilt, integral_const_mul, stockTerm_tsum_lap hρ hw.toSpectrum ht]
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

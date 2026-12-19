@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.CAPMEquilibrium
-public import MathFin.Choice.Portfolio.Markowitz
-public import MathFin.Choice.Performance.Ratios
+public import MathFinLib.Choice.Portfolio.CAPMEquilibrium
+public import MathFinLib.Choice.Portfolio.Markowitz
+public import MathFinLib.Choice.Performance.Ratios
 public import Mathlib.Algebra.Ring.IsFormallyReal
 
 /-!
@@ -68,7 +68,7 @@ maximum Sharpe portfolio, MSC 91G10, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Matrix
 
@@ -225,4 +225,4 @@ theorem sharpeSqTwo_critical_iff_crossProduct_FOC
         r₂ * (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 0 = 0 := by linarith
     rwa [h2, mul_zero, zero_div] at h
 
-end MathFin
+end MathFinLib

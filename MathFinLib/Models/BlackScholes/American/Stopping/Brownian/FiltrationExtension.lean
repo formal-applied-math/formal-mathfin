@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.LocalizationTimes
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.LocalizationTimes
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -30,7 +30,7 @@ MSC 60G40, MSC 60G44
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -80,4 +80,4 @@ theorem bounded_continuous_supermartingale_rightCont (hU : Supermartingale U �
       (Eventually.of_forall (fun ω => ((hcont ω).tendsto i).comp hlim))
   exact ge_of_tendsto hc (Eventually.of_forall (fun n => hU.setIntegral_le (huj n) (hsu n)))
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

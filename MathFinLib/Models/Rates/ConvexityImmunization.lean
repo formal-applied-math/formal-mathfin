@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Analysis.DerivOfDeriv
+public import MathFinLib.Probability.Analysis.DerivOfDeriv
 public import Mathlib.Analysis.Calculus.DerivativeTest
-public import MathFin.Models.Rates.Immunization
-public import MathFin.Models.Rates.ZCB
+public import MathFinLib.Models.Rates.Immunization
+public import MathFinLib.Models.Rates.ZCB
 
 /-!
 # Second-order bond portfolio immunization
@@ -62,7 +62,7 @@ bond portfolio, rate sensitivity, MSC 91G30, JEL G11, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -164,4 +164,4 @@ theorem bondPortfolio_surplus_isLocalMin {ι κ : Type*} (sA : Finset ι)
   rw [(hasDerivAt_deriv_bondPortfolioSurplus_r sA wA TA sL wL TL t r).deriv]
   exact sub_pos.mpr h_conv
 
-end MathFin
+end MathFinLib

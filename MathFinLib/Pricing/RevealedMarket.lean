@@ -5,9 +5,9 @@ Authors: Pavel Gusev, Yang Ye
 -/
 module
 
-public import MathFin.Pricing.Market
-public import MathFin.Pricing.StockPriceModel
-public import MathFin.Probability.Laws.CallTransform
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Pricing.StockPriceModel
+public import MathFinLib.Probability.Laws.CallTransform
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Probability.ConditionalProbability
@@ -170,10 +170,10 @@ equivalent martingale measure, calls at every maturity, MSC 91G20, MSC 60G44, JE
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory MathFin.Contracts
+open MeasureTheory ProbabilityTheory MathFinLib.Contracts
 open scoped NNReal
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω]
 
@@ -804,4 +804,4 @@ theorem exists_isStockPriceModel_map_asset_eq (ρ : Measure ℝ) [IsProbabilityM
           rw [Real.exp_neg, mul_inv_cancel_left₀ (Real.exp_pos _).ne', max_eq_left hx])).trans
         Measure.map_id)⟩
 
-end MathFin.Market
+end MathFinLib.Market

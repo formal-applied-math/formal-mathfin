@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.Data
+public import MathFinLib.Probability.Fourier.SpectralPackets.Data
 
 /-! # Fourier inversion for polynomially weighted vertical Laplace transforms
 
@@ -41,7 +41,7 @@ Fourier inversion, Laplace transform, vertical line, Schwartz function, MSC 44A1
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory CauchyWindow
 open scoped Topology ContDiff FourierTransform
 noncomputable section
@@ -169,4 +169,4 @@ theorem window_lap (y : ℝ) {w : ℝ → ℂ} (hw : Integrable (exponentialTilt
   rfl
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

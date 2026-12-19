@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.RayLap
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.RayLap
 public import Mathlib.MeasureTheory.Integral.Prod
 
 /-! # Concentration of the time kernel at a layer crossing
@@ -33,7 +33,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
@@ -187,4 +187,4 @@ theorem pulse (D : Data) {a b : ℝ} (ha : 0 < a) (hab : a < b) :
 
 end Data
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

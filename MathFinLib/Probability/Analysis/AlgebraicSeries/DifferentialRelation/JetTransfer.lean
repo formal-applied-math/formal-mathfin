@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.EulerJet
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.EulerJet
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
@@ -53,7 +53,7 @@ MSC 12H05, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Filter MvPolynomial AlgebraicSeries
 open scoped Topology
@@ -207,4 +207,4 @@ theorem jet_transfer (h : LeadingJumpData m d f a r) (hr : r ≠ 0)
   exact hn.elim (fun j => j.coeff_zero Q heq)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

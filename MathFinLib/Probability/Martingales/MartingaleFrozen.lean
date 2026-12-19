@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Martingale.Basic
 
 /-!
@@ -17,7 +17,7 @@ A process `S` that is a martingale only up to a horizon `T` (adapted and integra
 arises so (`martingale_min_iff`). Past the horizon the frozen process is constant, and the
 constant `S T` is `𝓕 T ⊆ 𝓕 s`-measurable, so it is its own conditional expectation.
 
-This is the vocabulary of the horizon-`T` equivalent martingale measure `MathFin.IsEMM`
+This is the vocabulary of the horizon-`T` equivalent martingale measure `MathFinLib.IsEMM`
 (`EquivMartingaleMeasure.lean`), discrete and continuous: the hypothesis there is the
 frozen martingale, and the three consequences read off it (adaptedness, integrability and the
 martingale identity before the horizon) are the forward direction of `martingale_min_iff`. On
@@ -48,7 +48,7 @@ finite horizon martingale, MSC 60G44, MSC 60G48
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 
@@ -141,4 +141,4 @@ theorem martingale_min_of_condExp_succ [IsFiniteMeasure μ] {𝓕 : Filtration �
       condExp_of_stronglyMeasurable (𝓕.le n) (hadapt n hn.le) (hint n hn.le), ← h_mart, sub_self]
   · simp [min_eq_right hn, min_eq_right (hn.trans n.le_succ)]
 
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakCarry
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.PickKernel
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakCarry
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.PickKernel
 
 /-!
 # The first-sheet sign for dividends at most the rate
@@ -33,7 +33,7 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Stopping Set MeasureTheory
 
@@ -145,4 +145,4 @@ theorem pick_below (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k)
   have hv : p < speed k h := (div_lt_iff₀ hA).mpr hphase
   exact ⟨p, hp, hv, pick_first_positive hk hh hhk hp hv (div_mul_cancel₀ _ hA.ne')⟩
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

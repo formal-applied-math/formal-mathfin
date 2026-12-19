@@ -5,12 +5,12 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonInterarrival
-public import MathFin.Probability.Laws.ExpMin
-public import MathFin.Probability.Analysis.ExponentialDiscount
-public import MathFin.Models.Credit.Credit
-public import MathFin.Models.Credit.HazardCurve
-public import MathFin.Models.Credit.CDSTimeVarying
+public import MathFinLib.Probability.Jumps.PoissonInterarrival
+public import MathFinLib.Probability.Laws.ExpMin
+public import MathFinLib.Probability.Analysis.ExponentialDiscount
+public import MathFinLib.Models.Credit.Credit
+public import MathFinLib.Models.Credit.HazardCurve
+public import MathFinLib.Models.Credit.CDSTimeVarying
 public import Mathlib.Topology.UniformSpace.Uniformizable
 
 /-!
@@ -109,9 +109,9 @@ doubly stochastic, MSC 91G40, MSC 60G55, JEL G12
 
 @[expose] public section
 
-namespace MathFin.Cox
+namespace MathFinLib.Cox
 
-open MeasureTheory ProbabilityTheory Real MathFin
+open MeasureTheory ProbabilityTheory Real MathFinLib
 open scoped NNReal ENNReal
 
 /-! ### The counting/first-arrival substrate, in credit variables -/
@@ -178,7 +178,7 @@ theorem protectionLeg_const (r lam R T : ℝ) :
   ring
 
 /-- **Leg balance at constant intensity** — the abstract annuity-factor
-characterization `MathFin.cds_leg_equality` realized at the concrete integral:
+characterization `MathFinLib.cds_leg_equality` realized at the concrete integral:
 the premium leg `c · riskyAnnuity` equals the protection leg
 `(1−R) · lam · riskyAnnuity` iff the spread is `cdsFairSpread lam R = lam(1−R)`. -/
 theorem cdsLegs_balance_const (r lam R T c : ℝ) (hT : 0 < T) :
@@ -634,4 +634,4 @@ theorem cox_mixed_survival {τ : Ω₁ × ℝ → ℝ} {Λ : ℝ → Ω₁ → �
 
 end Mixing
 
-end MathFin.Cox
+end MathFinLib.Cox

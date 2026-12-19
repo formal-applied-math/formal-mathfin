@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.CompleteMonotonicity.Mixtures
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.PickContinuation
+public import MathFinLib.Probability.Analysis.CompleteMonotonicity.Mixtures
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.PickContinuation
 
 /-!
 # Continuation of the put balance transform along a ray
@@ -29,9 +29,9 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
-open MathFin.CompleteMonotonicity
+open MathFinLib.CompleteMonotonicity
 open Set Filter MeasureTheory Stopping
 open scoped Topology
 noncomputable section
@@ -112,4 +112,4 @@ theorem pick_continue (hk : 0 < k) (hh : 0 ≤ h)
 
 end
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

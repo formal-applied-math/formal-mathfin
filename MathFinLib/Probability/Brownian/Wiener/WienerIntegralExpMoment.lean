@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndicator
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndicator
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
 
 /-!
 # Exponential moments of a Wiener integral
@@ -70,7 +70,7 @@ Hull–White model, bond-price lemma, MSC 60H05, MSC 91G30, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal InnerProductSpace
@@ -213,4 +213,4 @@ theorem integral_exp_mul_exp_neg_wienerIntegralLp (hB : IsPreBrownianReal B μ) 
 
 end WienerIntegralL2
 
-end MathFin
+end MathFinLib

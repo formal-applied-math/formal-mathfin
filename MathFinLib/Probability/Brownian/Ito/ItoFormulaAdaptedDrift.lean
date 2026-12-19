@@ -5,12 +5,12 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoDriftIncrementEnergy
-public import MathFin.Probability.Brownian.Ito.ItoDriftWeightedIsometry
-public import MathFin.Probability.Brownian.Ito.ItoDriftGapDecay
-public import MathFin.Probability.Brownian.Ito.ItoDriftBlock
-public import MathFin.Probability.Brownian.Ito.ItoDriftQuadraticCorrections
-public import MathFin.Probability.Brownian.Ito.ItoDriftTaylorRemainder
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftIncrementEnergy
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftWeightedIsometry
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftGapDecay
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftBlock
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftQuadraticCorrections
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftTaylorRemainder
 
 /-! # The integrated Itô–drift identity for adapted coefficients: the discrete route
 
@@ -43,7 +43,7 @@ independent: this file never uses the pathwise formula. What the statement here 
 them is a `B` whose paths are not all continuous; for such a `B` no lemma in the library supplies
 an `M` satisfying the hypotheses.
 
-Route: the per-path discrete Itô formula (`MathFin.discrete_ito_formula`) at the grid
+Route: the per-path discrete Itô formula (`MathFinLib.discrete_ito_formula`) at the grid
 values of `X`, integrated over `Ω`; the first-order martingale terms die exactly
 (`mul_trueIncr_expect_eq_zero`, the martingale property of the adapted Itô integral
 transferred along the a.e. `hD.ae_eq`); the drift block converges by pathwise Riemann–Stieltjes
@@ -75,7 +75,7 @@ block, the two quadratic corrections and the Taylor-remainder convergence.
 
 ## Main results
 
-All public names are in the namespace `MathFin.ItoDriftConditional`.
+All public names are in the namespace `MathFinLib.ItoDriftConditional`.
 
 * `itoDrift_expectation_identity_adapted` — the identity above, conditional on `M` and `X`.
 * Foundations: `IsAdaptedItoDrift`, `memLp_M`, `incrementEnergy` (the increment
@@ -107,9 +107,9 @@ adapted drift, MSC 60H05, MSC 60H10, MSC 60J60
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
 
-namespace MathFin.ItoDriftConditional
+namespace MathFinLib.ItoDriftConditional
 
-open MathFin ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
+open MathFinLib ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
   QuadraticVariationL2 ItoIntegralBrownian
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -118,7 +118,7 @@ section StageFiveD
 
 open MeasureTheory ProbabilityTheory Filter Topology ItoIntegralProcessGeneral
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
-open QuadraticVariationL2 ItoIntegralBrownian AdaptedDrift MathFin
+open QuadraticVariationL2 ItoIntegralBrownian AdaptedDrift MathFinLib
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -141,7 +141,7 @@ with almost every path continuous (`hXcont`), and `f` three times differentiable
 For `B` with continuous paths the constructed Itô process satisfies these hypotheses
 (`itoDrift_expectation_identity_adapted_at_adaptedItoProcess`, see the module docstring).
 
-Route: the per-path discrete Itô formula (`MathFin.discrete_ito_formula`) at the grid
+Route: the per-path discrete Itô formula (`MathFinLib.discrete_ito_formula`) at the grid
 values of `X`, integrated over `Ω`; the first-order martingale terms die exactly
 (`mul_trueIncr_expect_eq_zero` at the `𝓕_{tₖ}`-measurable bounded test `f' ∘ X`); the
 drift block converges to `∫₀ᵀ 𝔼[f'∘X·β]` (`driftBlock_tendsto`); the quadratic block
@@ -766,4 +766,4 @@ theorem itoDrift_expectation_identity_adapted
 
 end StageFiveD
 
-end MathFin.ItoDriftConditional
+end MathFinLib.ItoDriftConditional

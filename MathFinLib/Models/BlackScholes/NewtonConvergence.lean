@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.ImpliedVolatility
+public import MathFinLib.Models.BlackScholes.ImpliedVolatility
 
 /-!
 # Newton–Raphson: local quadratic convergence
@@ -65,7 +65,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology
 
@@ -271,4 +271,4 @@ theorem newtonSeq_tendsto_root
   rw [Real.dist_eq]
   exact newtonSeq_error_le_geometric hroot hm0 hL hd hlip hm hx₀ hbasin n
 
-end MathFin
+end MathFinLib

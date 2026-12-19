@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.ExpMartingaleQBrownian
+public import MathFinLib.Probability.Brownian.ExpMartingaleQBrownian
 public import BrownianMotion.Gaussian.BrownianMotion
 
 /-!
@@ -39,11 +39,11 @@ second-order expansion, not from Itô's formula.
 
 ## Main results
 
-* `MathFin.hasIndepIncrements_of_forall_expMartingale`: `HasIndepIncrements Y Q` on all of `ℝ≥0`
+* `MathFinLib.hasIndepIncrements_of_forall_expMartingale`: `HasIndepIncrements Y Q` on all of `ℝ≥0`
   when the data hold for every horizon.
-* `MathFin.isPreBrownianReal_of_expMartingale`: then `IsPreBrownianReal Y Q`.
-* `MathFin.isFilteredPreBrownian_of_expMartingale`: then `IsFilteredPreBrownian Y 𝓕 Q`.
-* `MathFin.isBrownianReal_of_expMartingale`: with a.s. continuous paths, `IsBrownianReal Y Q`.
+* `MathFinLib.isPreBrownianReal_of_expMartingale`: then `IsPreBrownianReal Y Q`.
+* `MathFinLib.isFilteredPreBrownian_of_expMartingale`: then `IsFilteredPreBrownian Y 𝓕 Q`.
+* `MathFinLib.isBrownianReal_of_expMartingale`: with a.s. continuous paths, `IsBrownianReal Y Q`.
 
 ## Tags
 
@@ -53,7 +53,7 @@ filtered Brownian motion, MSC 60J65, MSC 60G44
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -98,4 +98,4 @@ theorem isBrownianReal_of_expMartingale (h : ∀ T, IsExpQMartingale Q 𝓕 Y T)
   toIsPreBrownianReal := isPreBrownianReal_of_expMartingale h
   cont := hcont
 
-end MathFin
+end MathFinLib

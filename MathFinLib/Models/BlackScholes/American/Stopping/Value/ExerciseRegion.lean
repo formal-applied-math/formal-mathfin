@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Value.SpotShape
+public import MathFinLib.Models.BlackScholes.American.Stopping.Value.SpotShape
 public import Mathlib.Analysis.Convex.Continuous
 
 /-!
@@ -44,7 +44,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory Set
 open scoped NNReal Topology
@@ -180,4 +180,4 @@ theorem threshold_antitone_horizon (hW : Measurable W.uncurry) (hzero : ∀ᵐ �
   intro S hS
   exact le_csSup exerciseSet_bddAbove (exerciseSet_antitone_horizon hW hzero hK hr hTU hS)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.SigmaZero.SigmaZeroDerivatives
-public import MathFin.Probability.Analysis.RealRoots.QuadraticRay
+public import MathFinLib.Models.ModelFree.SVI.SigmaZero.SigmaZeroDerivatives
+public import MathFinLib.Probability.Analysis.RealRoots.QuadraticRay
 
 /-! # The zero-scale certificate
 
@@ -43,7 +43,7 @@ zero-scale SVI, piecewise linear smile, Durrleman condition, butterfly arbitrage
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 
 /-- The quadratic in the variance `w` whose sign is that of `g` on a wing of slope `s` at zero
@@ -163,4 +163,4 @@ theorem sigmaZeroCertificate_iff (p : Params) (hs : p.sigma = 0)
       simpa [hvar] using hh
 
 end SVI
-end MathFin
+end MathFinLib

@@ -5,12 +5,12 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.CallTransform
-public import MathFin.Probability.Analysis.IdentDistribSum
-public import MathFin.Probability.Jumps.CompoundPoissonMGF
-public import MathFin.Probability.Jumps.CompoundSum
-public import MathFin.Risk.ExpectedShortfall
-public import MathFin.Risk.StopLossGap
+public import MathFinLib.Probability.Laws.CallTransform
+public import MathFinLib.Probability.Analysis.IdentDistribSum
+public import MathFinLib.Probability.Jumps.CompoundPoissonMGF
+public import MathFinLib.Probability.Jumps.CompoundSum
+public import MathFinLib.Risk.ExpectedShortfall
+public import MathFinLib.Risk.StopLossGap
 
 /-!
 # Expected shortfall of a compound-Poisson aggregate loss
@@ -63,7 +63,7 @@ Wald bound, Poisson mixture, collective risk model, MSC 91G70, MSC 60G50, JEL G2
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
@@ -165,4 +165,4 @@ theorem isLeast_rockafellarUryasev_compoundPoisson_lattice {h : ℝ} (hh : 0 < h
 
 end Wald
 
-end MathFin
+end MathFinLib

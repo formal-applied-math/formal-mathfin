@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import BrownianMotion.Gaussian.BrownianMotion
-public import MathFin.Probability.Analysis.IndepFreezing
+public import MathFinLib.Probability.Analysis.IndepFreezing
 
 /-!
 # Brownian Markov property at the σ-algebra level
@@ -66,7 +66,7 @@ MSC 60J65, MSC 60J60
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -129,4 +129,4 @@ theorem condExp_shift_eq_integral_gaussianLimit (h : IsPreBrownianReal X P)
     ((Filtration.natural X fun t ↦ (hX t).stronglyMeasurable).le t₀) hY hshift.aemeasurable
     (shift_indep_natural h hX t₀) hg hgi
 
-end MathFin
+end MathFinLib

@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import Mathlib.Geometry.Manifold.SmoothApprox
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.LocalizationTimes
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.LocalizationTimes
 public import Mathlib.Algebra.Order.Star.Real
 
 /-! # Uniformly bounded smooth compact minorants of a continuous payoff
@@ -30,7 +30,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Metric
 open scoped Topology
@@ -116,4 +116,4 @@ theorem exists_smooth_compact_minorant_sequence {f : ℝ → ℝ}
     simpa only [Real.norm_eq_abs] using herr n x hn
   exact tendsto_iff_norm_sub_tendsto_zero.mpr hnorm
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

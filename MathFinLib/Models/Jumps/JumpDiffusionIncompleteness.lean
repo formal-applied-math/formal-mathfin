@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionEsscher
-public import MathFin.Models.Jumps.JumpDiffusionIdentifiability
-public import MathFin.Models.ModelFree.CallSpreadDigital
+public import MathFinLib.Models.Jumps.JumpDiffusionEsscher
+public import MathFinLib.Models.Jumps.JumpDiffusionIdentifiability
+public import MathFinLib.Models.ModelFree.CallSpreadDigital
 
 /-!
 # Incompleteness at one date: two equivalent compensated laws, two call prices
@@ -67,7 +67,7 @@ call price ambiguity, jump risk, MSC 91G20, MSC 91G80, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter Set
 open scoped NNReal ENNReal Topology
@@ -189,4 +189,4 @@ theorem exists_call_esscher_ne_merton {S r b c σ : ℝ} (hS : 0 < S) (hσ : σ 
     exact mem_compl_singleton_iff.1 hx0 ((mul_eq_zero.1 hx').resolve_left hθ0)
   exact hν (Measure.restrict_eq_zero.1 (ae_eq_bot.1 (eventually_false_iff_eq_bot.1 hfalse)))
 
-end MathFin
+end MathFinLib

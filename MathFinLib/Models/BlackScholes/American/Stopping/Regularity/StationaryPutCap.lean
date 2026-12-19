@@ -5,11 +5,11 @@ Authors: Robert Martin, axknxla
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.SmoothPricingComparison
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.SmoothPricingComparison
 public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Topology.Sheaves.Presheaf
 
-public import MathFin.Probability.Analysis.QuadraticRoots
+public import MathFinLib.Probability.Analysis.QuadraticRoots
 
 /-! # A stationary payoff-matching upper barrier
 
@@ -60,7 +60,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -268,4 +268,4 @@ theorem exists_stationaryPutCap_parameters {k h : ℝ} (hk : 0 < k) :
   ⟨perpetualExponent k h, perpetualJoin k h, perpetualExponent_pos hk, perpetualJoin_neg hk,
     exp_perpetualJoin hk, (perpetualExponent_quadratic hk.le).ge⟩
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

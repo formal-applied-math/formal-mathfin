@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-!
 # Common Predictable
@@ -49,9 +49,9 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto.CommonPredictable
+namespace MathFinLib.FilteredIto.CommonPredictable
 open MeasureTheory ProbabilityTheory Filter
-open MathFin
+open MathFinLib
 open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
@@ -508,4 +508,4 @@ theorem ext_rectangleIndicators {E : Type*} [NormedAddCommGroup E] [NormedSpace 
     (h : ∀ f ∈ rectangleIndicators (μ := μ) T ℱ, L₁ f = L₂ f) : L₁ = L₂ :=
   ContinuousLinearMap.ext_on (dense_span_rectangleIndicators T ℱ) fun _ hf ↦ h _ hf
 
-end MathFin.FilteredIto.CommonPredictable
+end MathFinLib.FilteredIto.CommonPredictable

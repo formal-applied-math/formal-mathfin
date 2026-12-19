@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.Comparison
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.SingleCrossing
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.Comparison
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.SingleCrossing
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
 public import Mathlib.Algebra.Ring.IsFormallyReal
 
 /-!
@@ -45,7 +45,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison
 
 /-- The gap `logSlope f z - logSlope g z - 1` between the two logarithmic slopes. -/
 noncomputable def slopeGap (f g : ℝ → ℝ) (z : ℝ) : ℝ :=
@@ -236,4 +236,4 @@ theorem normalizedDifference_initial_superlevel {p : ℝ → ℝ → ℝ} {b : �
     rw [normalizedDifference_initial hp (profile_data hp.rate_pos.le) d hx.le]
   · simp [hx]
 
-end MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+end MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison

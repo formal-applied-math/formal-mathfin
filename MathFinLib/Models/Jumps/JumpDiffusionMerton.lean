@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.GaussianSmoothing
-public import MathFin.Models.Jumps.JumpDiffusionOptionPrices
-public import MathFin.Models.Jumps.MertonJumpDiffusion
+public import MathFinLib.Models.BlackScholes.GaussianSmoothing
+public import MathFinLib.Models.Jumps.JumpDiffusionOptionPrices
+public import MathFinLib.Models.Jumps.MertonJumpDiffusion
 
 /-!
 # Merton's formula from the general jump-diffusion
@@ -66,7 +66,7 @@ option pricing with jumps, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -329,4 +329,4 @@ theorem condExp_put_eq_mertonPutFormula {k δ : ℝ}
 
 end JumpDiffusionProcess
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: axknxla
 -/
 module
 
-public import MathFin.Risk.CompleteMixability.SelfSimilar
-public import MathFin.Risk.CompleteMixability.Parallelotope
+public import MathFinLib.Risk.CompleteMixability.SelfSimilar
+public import MathFinLib.Risk.CompleteMixability.Parallelotope
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 
 /-!
@@ -54,7 +54,7 @@ MSC 60E05, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Set ProbabilityTheory
 open scoped ENNReal
@@ -590,4 +590,4 @@ theorem completelyMixable_triangle {E : Type*} [NormedAddCommGroup E] [NormedSpa
   rw [← himg]
   exact (completelyMixable_of_sum_eq_zero μ b' hb' hn).cond_image_affineEquiv τ
 
-end MathFin
+end MathFinLib

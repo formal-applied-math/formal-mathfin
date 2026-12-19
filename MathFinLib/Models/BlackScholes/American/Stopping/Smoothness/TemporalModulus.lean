@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.TimeIncrement
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.TimeIncrement
 
 
 /-!
@@ -31,7 +31,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped Topology NNReal
@@ -46,4 +46,4 @@ theorem canonicalPrice_antitone_spatial {k h : ℝ} (hk : 0 ≤ k) (t : ℝ) :
     (T := t.toNNReal) brownian_completed_measurable (by norm_num : (0 : ℝ) ≤ 1) hk
     (Real.exp_pos x).le (Real.exp_pos y).le (Real.exp_le_exp.mpr hxy)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

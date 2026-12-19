@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Solve
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Hol
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Velocity
-public import MathFin.Probability.Analysis.HalfPlane
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.ConvolutionBase
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Solve
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Hol
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Velocity
+public import MathFinLib.Probability.Analysis.HalfPlane
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.ConvolutionBase
 
 /-! # Recovering the wall by horizontal integration of its normalized velocity
 
@@ -37,7 +37,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
@@ -193,4 +193,4 @@ theorem Data.half_plane {D : Data} {Q : ℂ → ℂ} (hm : D.Model Q) {T M : ℝ
     (fun _ h => horizontal_deriv hm ht he hx h) hi hf).trans (by simp)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

@@ -5,7 +5,7 @@ Authors: Alfredo Garcia
 -/
 module
 
-public import MathFin.Probability.Gaussian.GaussianCDFDeriv
+public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
@@ -43,7 +43,7 @@ Gaussian smoothing, heat kernel, shifted normal law, differentiation under the i
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped ENNReal NNReal
@@ -188,4 +188,4 @@ lemma integrable_comp_add_gaussianReal (hp : Measurable p) {A C : ℝ}
         · exact abs_add_le x u
     _ = _ := by ring
 
-end MathFin
+end MathFinLib

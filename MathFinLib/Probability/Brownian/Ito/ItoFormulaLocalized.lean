@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaTD
-public import MathFin.Probability.Brownian.BrownianExpMoment
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTD
+public import MathFinLib.Probability.Brownian.BrownianExpMoment
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 public import Mathlib.Tactic.Polynomial.Basic
 
@@ -66,9 +66,9 @@ MSC 60J65
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM QuadraticVariationL2
 open scoped NNReal Topology ENNReal
@@ -1224,4 +1224,4 @@ theorem ito_formula_td_localized
     hdrift_memLp.coeFn_toLp] with ω hk hadd hdc
   rw [hk, hadd, Pi.add_apply, hdc]
 
-end MathFin
+end MathFinLib

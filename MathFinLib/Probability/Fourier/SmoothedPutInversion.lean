@@ -5,7 +5,7 @@ Authors: Adam Benenson
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Fourier.Convolution
 public import Mathlib.Analysis.Fourier.Inversion
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals

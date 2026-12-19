@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.Complex.CauchyIntegral
@@ -30,7 +30,7 @@ Laplace transform, holomorphy, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open MeasureTheory Set Filter
 open scoped Topology
@@ -113,4 +113,4 @@ theorem rate_analytic (hf : Measurable f) (hT : 0 ≤ T) (hB : 0 ≤ B)
     (isOpen_lt Complex.continuous_re continuous_const)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

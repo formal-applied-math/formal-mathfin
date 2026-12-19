@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.TemporalDerivativeBound
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.TemporalDerivativeBound
 
 /-!
 # An increment bound from a derivative bound on the positive set
@@ -32,7 +32,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -81,4 +81,4 @@ theorem increment_le_of_deriv_bound_on_positive {f : ℝ → ℝ} {s t M : ℝ}
   rw [deriv_fun_sub hdy hlin.differentiableAt,hlin.deriv] at hder
   linarith
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

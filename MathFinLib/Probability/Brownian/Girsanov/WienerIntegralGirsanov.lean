@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
-public import MathFin.Probability.Laws.Esscher
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFinLib.Probability.Laws.Esscher
 
 /-!
 # Wiener integrals under the constant-`λ` Girsanov measure
@@ -57,7 +57,7 @@ Doléans density, MSC 60H05, MSC 60G15, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace WienerIntegralL2
 
 open MeasureTheory ProbabilityTheory
@@ -134,4 +134,4 @@ theorem wienerIntegralLp_hasLaw_girsanov (hB : IsPreBrownianReal B μ) (lam : �
 
 end WienerIntegralL2
 
-end MathFin
+end MathFinLib

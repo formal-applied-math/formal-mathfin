@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Credit.Credit
-public import MathFin.Probability.Analysis.ExponentialDiscount
+public import MathFinLib.Models.Credit.Credit
+public import MathFinLib.Probability.Analysis.ExponentialDiscount
 
 /-!
 # Time-varying hazard credit curve
@@ -47,7 +47,7 @@ credit spread term structure, default intensity, MSC 91G40, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real MeasureTheory intervalIntegral
 
@@ -103,4 +103,4 @@ lemma creditSpread_eq_time_avg_hazard {h : ℝ → ℝ} {T : ℝ} (_hT : 0 < T) 
   unfold hazardSurvival survivalFromIntensity cumHazard
   rw [Real.log_exp, neg_neg]
 
-end MathFin
+end MathFinLib

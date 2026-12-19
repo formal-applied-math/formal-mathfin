@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Credit.HazardCurve
-public import MathFin.Models.Credit.Cox
+public import MathFinLib.Models.Credit.HazardCurve
+public import MathFinLib.Models.Credit.Cox
 
 /-!
 # The default-time density of a deterministic hazard curve
@@ -31,7 +31,7 @@ Here `Q = hazardSurvival h` (`Models/Credit/HazardCurve.lean`) and the density i
 
 For a random time `τ` (a.e.-measurable, finite measure space) whose CDF on `[0, ∞)` is
 `P(τ ≤ a) = 1 − Q(a)` — **hypothesized**, the shape of
-`MathFin.Cox.cox_cdf_timeVarying` — with `h` continuous and `≥ 0`:
+`MathFinLib.Cox.cox_cdf_timeVarying` — with `h` continuous and `≥ 0`:
 
 * `map_eq_withDensity` — `Law(τ) = Leb.withDensity (1_{[0,∞)}·f)` (`lawDensity`).
 * `integral_comp_eq` — `E[g(τ)] = ∫_{[0,∞)} f·g` for measurable `g`.
@@ -81,7 +81,7 @@ MSC 91G40, MSC 60E05, JEL G12
 
 @[expose] public section
 
-namespace MathFin.DefaultDensity
+namespace MathFinLib.DefaultDensity
 
 open MeasureTheory Real
 
@@ -130,11 +130,11 @@ theorem integral_defaultDensity {h : ℝ → ℝ} (hh : Continuous h) (a b : ℝ
   ring
 
 /-- **Default probability by `T`**: `∫₀ᵀ f = 1 − Q(T)` (calculus identity; no `τ`). This is
-`MathFin.Cox.defaultDensity_antideriv`, restated through `defaultDensity` and
+`MathFinLib.Cox.defaultDensity_antideriv`, restated through `defaultDensity` and
 `hazardSurvival`. -/
 theorem integral_defaultDensity_zero {h : ℝ → ℝ} (hh : Continuous h) (T : ℝ) :
     ∫ s in (0:ℝ)..T, defaultDensity h s = 1 - hazardSurvival h T :=
-  MathFin.Cox.defaultDensity_antideriv hh T
+  MathFinLib.Cox.defaultDensity_antideriv hh T
 
 /-! ### Measure-theoretic layer: `f` is the Lebesgue density of the law of `τ` -/
 
@@ -181,7 +181,7 @@ whose CDF on `[0, ∞)` is `P(τ ≤ a) = 1 − Q(a)` (`Q = hazardSurvival h`). 
   `Law(τ) = Leb.withDensity (1_{[0,∞)} · ofReal (λ·Q))`.
 
 The CDF hypothesis has exactly the shape of the Cox-construction CDF identity
-`MathFin.Cox.cox_cdf_timeVarying` (`Models/Credit/Cox.lean`); `τ` is hypothesized,
+`MathFinLib.Cox.cox_cdf_timeVarying` (`Models/Credit/Cox.lean`); `τ` is hypothesized,
 not constructed, here. -/
 theorem map_eq_withDensity [IsFiniteMeasure μ] {h : ℝ → ℝ} (hh : Continuous h)
     (hnn : ∀ s, 0 ≤ h s) {τ : Ω → ℝ} (hτ : AEMeasurable τ μ)
@@ -239,7 +239,7 @@ theorem integral_indicator_Iic_eq [IsFiniteMeasure μ] {h : ℝ → ℝ} (hh : C
 
 /-- **Cross-check against Mathlib's exponential law** (constant hazard `λ > 0`): the
 `lawDensity` of the flat curve reproduces `expMeasure λ`, the law that
-`MathFin.PoissonInterarrival.map_firstArrival_eq_expMeasure`
+`MathFinLib.PoissonInterarrival.map_firstArrival_eq_expMeasure`
 (`Probability/Jumps/PoissonInterarrival.lean`) assigns to the first arrival of a rate-`λ` Poisson
 process. Obtained from `map_eq_withDensity` with `τ = id`. -/
 theorem expMeasure_eq_withDensity {r : ℝ} (hr : 0 < r) :
@@ -291,4 +291,4 @@ theorem protectionLeg_eq_integral_coxDefaultTime [IsFiniteMeasure μ] {h : ℝ �
   simp only [defaultDensity]
   ring
 
-end MathFin.DefaultDensity
+end MathFinLib.DefaultDensity

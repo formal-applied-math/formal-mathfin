@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Pricing.Parity
-public import MathFin.Contracts.StaticHedge
+public import MathFinLib.Init
+public import MathFinLib.Pricing.Parity
+public import MathFinLib.Contracts.StaticHedge
 
 /-!
 # Static hedges in every model
@@ -49,7 +49,7 @@ MSC 91G20, JEL G13
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -129,4 +129,4 @@ theorem StaticHedge.value_contract [IsProbabilityMeasure Q]
 
 end Decomposition
 
-end MathFin.Contracts
+end MathFinLib.Contracts

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.StochasticDiscountFactor
-public import MathFin.Pricing.Market
+public import MathFinLib.Choice.Portfolio.StochasticDiscountFactor
+public import MathFinLib.Pricing.Market
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
@@ -68,10 +68,10 @@ security market line, pricing measure, JEL G12, MSC 91G20, MSC 91G10
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory MathFin.Contracts
+open MeasureTheory ProbabilityTheory MathFinLib.Contracts
 open scoped NNReal
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω} (M : Market ι Ω)
 
@@ -190,4 +190,4 @@ theorem IsPricingMeasure.capm_of_affine_sdf [IsProbabilityMeasure M.P]
     (hQ.integral_sdf_mul_grossReturn hN₀ i hci0 hci)
     (hQ.integral_sdf_mul_grossReturn hN₀ j hcj0 hcj) hvar
 
-end MathFin.Market
+end MathFinLib.Market

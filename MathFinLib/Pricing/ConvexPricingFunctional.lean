@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.StatePrices
-public import MathFin.Contracts.Instruments.CallPayoff
+public import MathFinLib.Pricing.StatePrices
+public import MathFinLib.Contracts.Instruments.CallPayoff
 
 /-!
 # Convexity passes through the pricing functional
@@ -51,7 +51,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset
 
@@ -103,4 +103,4 @@ theorem callPrice_finiteState_butterfly_nonneg (s : Finset ι)
   rw [show (1/2 * K₁ + 1/2 * K₃ : ℝ) = (K₁ + K₃) / 2 by ring] at h
   linarith
 
-end MathFin
+end MathFinLib

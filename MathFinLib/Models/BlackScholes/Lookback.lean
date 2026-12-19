@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.PDE
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -40,7 +40,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 
@@ -69,4 +69,4 @@ theorem bsCallFormula_le_lookbackCall {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q
   filter_upwards [hM] with ω hω
   exact mul_le_mul_of_nonneg_left (lookback_payoff_ge_vanilla _ _ K hω) (Real.exp_pos _).le
 
-end MathFin
+end MathFinLib

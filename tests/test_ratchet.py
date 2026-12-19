@@ -1,7 +1,7 @@
 """The ratchet's source metrics may fall and may not rise.
 
 ``ratchet.json`` holds one baseline per debt count (``tools/verify/ratchet.py``). This
-test checks the counts computed from ``MathFin/`` text; the counts computed from the
+test checks the counts computed from ``MathFinLib/`` text; the counts computed from the
 declaration index are checked in ``build.yml`` once the index is built. After an
 improvement, lower the baseline with ``python3 -m tools.verify.ratchet update``.
 """
@@ -30,10 +30,10 @@ def test_check_and_improvements_are_strict() -> None:
 
 
 def test_trunk_table_names_real_declarations() -> None:
-    """Every constant `tools/verify/trunk.toml` names is declared in `MathFin/`, so a rename
+    """Every constant `tools/verify/trunk.toml` names is declared in `MathFinLib/`, so a rename
     cannot silently drop it from the one-trunk counts."""
     from tools.verify import trunk_reach
-    from tools.verify.mathfin_index import declaration_index
+    from tools.verify.mathfinlib_index import declaration_index
 
     table, decls = trunk_reach.load_table(), declaration_index()
     names = [*table["anchors"], *table["prices"], *(d["name"] for d in table["devices"]),

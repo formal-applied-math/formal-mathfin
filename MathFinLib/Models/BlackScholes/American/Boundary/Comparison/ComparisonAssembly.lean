@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.Tangency
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.TangentIntercept
-public import MathFin.Models.BlackScholes.American.Boundary.Obstacle.NearExpiry
-public import MathFin.Models.BlackScholes.American.Boundary.Monotonicity.BoundaryMonotonicity
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.Tangency
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.TangentIntercept
+public import MathFinLib.Models.BlackScholes.American.Boundary.Obstacle.NearExpiry
+public import MathFinLib.Models.BlackScholes.American.Boundary.Monotonicity.BoundaryMonotonicity
 
 /-!
 # Conditional assembly of the straight-line comparison proof
@@ -36,7 +36,7 @@ dividend-paying put, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison
 
 open Set Filter
 open scoped Topology
@@ -77,4 +77,4 @@ theorem stock_curvature_of_comparison_inputs {k h : ℝ}
     (dividend_curvature_of_comparison_inputs hp hinterval _ ht)
   exact (hspeed _ ht).ne
 
-end MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+end MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison

@@ -24,7 +24,7 @@ from pathlib import Path
 
 from .corpus import iter_entries
 from .decl_index import DeclIndex
-from .mathfin_index import cited_constants, declaration_index
+from .mathfinlib_index import cited_constants, declaration_index
 
 TRUNK_TOML = Path(__file__).with_name("trunk.toml")
 

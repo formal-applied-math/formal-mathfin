@@ -5,14 +5,14 @@ Authors: Pavel Gusev
 -/
 module
 
-public import MathFin.Probability.Analysis.LogDominated
+public import MathFinLib.Probability.Analysis.LogDominated
 public import Mathlib.Order.Filter.AtTopBot.Archimedean
 public import Mathlib.Topology.Instances.Int
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Topology.LocallyFinite
 public import Mathlib.Topology.Order.AtTopBotIxx
-public import MathFin.Probability.Laws.ExpMoment.SharpRises
-public import MathFin.Probability.Laws.ExpMoment.SpreadAtoms
+public import MathFinLib.Probability.Laws.ExpMoment.SharpRises
+public import MathFinLib.Probability.Laws.ExpMoment.SpreadAtoms
 
 /-!
 # A law whose two exponential-moment indices differ
@@ -105,7 +105,7 @@ MSC 60E05, MSC 60E10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal NNReal Topology
@@ -589,4 +589,4 @@ theorem tailExpMomentIndex_spreadLaw_zero : tailExpMomentIndex (spreadLaw 0) sca
 
 end TriplingScale
 
-end MathFin
+end MathFinLib

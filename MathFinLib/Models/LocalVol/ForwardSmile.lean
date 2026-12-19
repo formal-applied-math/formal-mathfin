@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.ImpliedVolatility
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Probability.Analysis.DerivOfDeriv
-public import MathFin.Probability.Gaussian.GaussianCDFDeriv
+public import MathFinLib.Models.BlackScholes.ImpliedVolatility
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Probability.Analysis.DerivOfDeriv
+public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Algebra.Ring.IsFormallyReal
 
@@ -64,7 +64,7 @@ coordinates `(k, w)` with total variance `w = σ̃²T`. The key exact identity i
 `w_T/(1 + δ)` with `δ = −k·w_k/w + w_k²·(k²−w−w²/4)/(4w²) + w_kk/2` — the
 Gatheral form of the ratio specialized to this surface — after which the
 ε/k-extraction is elementary calculus on explicit functions. The price is the
-`bsCallFormula` of `MathFin.Models.BlackScholes.PDE`, with `bsd1`/`bsd2` unfolded to the `(k,w)`
+`bsCallFormula` of `MathFinLib.Models.BlackScholes.PDE`, with `bsd1`/`bsd2` unfolded to the `(k,w)`
 form
 (`bsCallSmile_eq`).
 
@@ -119,7 +119,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.ForwardSmile
+namespace MathFinLib.ForwardSmile
 
 open ProbabilityTheory Real
 
@@ -601,7 +601,8 @@ noncomputable def smileN (σ ψ₁ T₀ ε k T : ℝ) : ℝ :=
 `δ = −k·w_k/w + w_k²·(k²−w−w²/4)/(4w²) + w_kk/2`, specialized to this surface (so
 `w_kk/2 = (εψ₁/√(T+T₀))²·T` is spelled out); Dupire's ratio is `w_T/(1 + δ)`
 (`dupireRatio_eq`). `1 + smileDelta` has the algebraic form of Durrleman's function `g`, which
-`MathFin.SVI.durrleman` (`SVI/Parametrisation/Reduction.lean`) defines for the SVI variance: where
+`MathFinLib.SVI.durrleman` (`SVI/Parametrisation/Reduction.lean`) defines for the SVI variance:
+where
 the two have the same total variance, slope and curvature they are equal
 (`SVI.durrleman_eq_one_add_smileDelta`). The SVI development (`SVI/Durrleman/BlackSmile.lean`) uses
 `dpl`, `dmi`, `blackForm` and `exp_mul_pdf_dmi` directly, at `w = SVI.variance p k`. -/
@@ -1108,4 +1109,4 @@ theorem tendsto_dupireRatio_sqrt_slope_nhdsGT_zero {F σ ψ₁ T₀ : ℝ} (hF :
   exact ((tendsto_localSkew_nhds_zero ψ₁ T₀ h₀).mono_left nhdsWithin_le_nhds).congr'
     (eventually_nhdsWithin_of_forall fun T hT ↦ (dupireRatio_sqrt_slope hF hσ hT h₀).symm)
 
-end MathFin.ForwardSmile
+end MathFinLib.ForwardSmile

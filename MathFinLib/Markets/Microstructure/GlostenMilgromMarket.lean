@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Markets.Microstructure.GlostenMilgromCondExp
-public import MathFin.Pricing.DiscreteMarket
+public import MathFinLib.Markets.Microstructure.GlostenMilgromCondExp
+public import MathFinLib.Pricing.DiscreteMarket
 
 /-!
 # A quote process is priced by its own measure
@@ -45,7 +45,7 @@ expectation, MSC 91B26, MSC 60G42, JEL D82
 
 open MeasureTheory
 
-namespace MathFin.Execution
+namespace MathFinLib.Execution
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -60,4 +60,4 @@ theorem isPricingMeasure_toMarket_condExp (P : Measure Ω) [IsProbabilityMeasure
   Contracts.DiscreteMarket.isPricingMeasure_toMarket_of_isEMM
     (.of_martingale (martingale_condExp V 𝓖 P) .rfl .rfl T)
 
-end MathFin.Execution
+end MathFinLib.Execution

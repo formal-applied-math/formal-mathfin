@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Estimates
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Estimates
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Tactic.FieldSimp
@@ -33,7 +33,7 @@ history integral, majorant, weights, heat kernel, MSC 35R35, MSC 35K10, MSC 91G2
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data
 open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
@@ -138,4 +138,4 @@ theorem oldMajor_int {a : ℝ} (ha : 0 < a) : ∃ C : ℝ, 0 < C ∧ ∀ {R : �
         (mul_le_mul_of_nonneg_right (by linarith) (shape_pos hR.le).le)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data

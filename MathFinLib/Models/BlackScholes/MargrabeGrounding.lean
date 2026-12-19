@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.ExchangeOption
-public import MathFin.Models.BlackScholes.GaussianGirsanov
-public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
+public import MathFinLib.Models.BlackScholes.ExchangeOption
+public import MathFinLib.Models.BlackScholes.GaussianGirsanov
+public import MathFinLib.Probability.Gaussian.GaussianPairLinearLaw
 public import Mathlib.Algebra.Ring.IsFormallyReal
 public import Mathlib.Probability.Independence.Integration
 
@@ -79,7 +79,7 @@ effective volatility, ratio of prices, MSC 91G20, MSC 60G15, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -461,4 +461,4 @@ theorem integral_betterOfTwo
     discounted_terminal_eq_S0 (K := 1) ⟨⟨hS2, hσ₂, hT, hW₂⟩, one_pos⟩,
     margrabe_exchange_price hjoint hW₁meas hW₂meas hW₁ hW₂ hcov hS1 hS2 hσeff hT hσeff_sq]
 
-end MathFin
+end MathFinLib

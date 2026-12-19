@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.UsualBrownianValue
-public import MathFin.Pricing.AmericanPrice
-public import MathFin.Probability.Brownian.BrownianMartingale
-public import MathFin.Probability.Martingales.MartingaleFrozen
+public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.UsualBrownianValue
+public import MathFinLib.Pricing.AmericanPrice
+public import MathFinLib.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Probability.Martingales.MartingaleFrozen
 
 /-!
 # The no-arbitrage market for the canonical American dividend put
@@ -40,9 +40,9 @@ American put, total return, dividends, Black–Scholes, pricing measure, MSC 91G
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
-open MeasureTheory ProbabilityTheory MathFin.Contracts
+open MeasureTheory ProbabilityTheory MathFinLib.Contracts
 open scoped NNReal
 
 noncomputable section
@@ -134,4 +134,4 @@ theorem brownianUsualMarketExerciseBoundary_eq (K r q σ : ℝ) (T : ℝ≥0) :
   rfl
 
 end
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

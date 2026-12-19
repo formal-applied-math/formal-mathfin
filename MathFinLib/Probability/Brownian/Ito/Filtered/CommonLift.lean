@@ -5,9 +5,9 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Trim
 
 /-!
@@ -38,12 +38,12 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
+open MathFinLib.ItoIntegralL2 (natFiltration)
 noncomputable section
-namespace MathFin.FilteredIto.CommonLift
+namespace MathFinLib.FilteredIto.CommonLift
 open MeasureTheory ProbabilityTheory
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
-      MathFin.FilteredIto.CommonIntegral
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
+      MathFinLib.FilteredIto.CommonIntegral
 open scoped NNReal ENNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   {ℱ₁ ℱ₂ : Filtration ℝ≥0 mΩ}
@@ -55,7 +55,7 @@ theorem predictable_le (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) : ℱ₁.predictable
   · exact Or.inr ⟨t, A, hle t A hA, rfl⟩
 
 theorem natural_le {B : ℝ≥0 → Ω → ℝ} (hB : IsFilteredPreBrownian B ℱ₂ μ) :
-    ∀ t, MathFin.ItoIntegralL2.natFiltration hB.measurable_eval t ≤ ℱ₂ t := by
+    ∀ t, MathFinLib.ItoIntegralL2.natFiltration hB.measurable_eval t ≤ ℱ₂ t := by
   intro t
   apply iSup₂_le
   intro s hst
@@ -204,4 +204,4 @@ theorem process_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → �
     rfl
   exact congrFun he f
 
-end MathFin.FilteredIto.CommonLift
+end MathFinLib.FilteredIto.CommonLift

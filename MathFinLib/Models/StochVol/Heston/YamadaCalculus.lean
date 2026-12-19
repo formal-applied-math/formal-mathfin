@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.YamadaSmoothing
+public import MathFinLib.Models.StochVol.Heston.YamadaSmoothing
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
@@ -32,7 +32,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 open Real Set Filter MeasureTheory
 open scoped Topology
 
@@ -247,4 +247,4 @@ theorem yamada_phi_approx_bounds (p : YamadaParams) (x : Real) :
     |x| - p.b ≤ yamadaPhi p x ∧ yamadaPhi p x ≤ |x| :=
   ⟨yamada_sub_le_phi p x, yamada_phi_le_abs p x⟩
 
-end MathFin.Heston
+end MathFinLib.Heston

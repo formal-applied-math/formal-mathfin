@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Martingales.EquivMeasure
-public import MathFin.Probability.Martingales.TimeChange
-public import MathFin.Pricing.FTAP.FTAP
-public import MathFin.Pricing.NoArbitrageCore
+public import MathFinLib.Probability.Martingales.EquivMeasure
+public import MathFinLib.Probability.Martingales.TimeChange
+public import MathFinLib.Pricing.FTAP.FTAP
+public import MathFinLib.Pricing.NoArbitrageCore
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
@@ -28,7 +28,7 @@ probability space `(Ω, P)`: no arbitrage ⟺ there is an equivalent martingale 
 
 This is the `d`-asset generalisation of the scalar `Pricing/FTAP/FTAPOnePeriod.lean`, which is
 its `F = ℝ` corollary and has no proofs of its own. The forward direction is
-`MathFin.IsEMM.noArbitrage` (`Pricing/FTAP/FTAP.lean`) at horizon `1`.
+`MathFinLib.IsEMM.noArbitrage` (`Pricing/FTAP/FTAP.lean`) at horizon `1`.
 Because `θ` ranges over the **finite-dimensional** `F`, the equivalent martingale measure
 is **explicit**: the backward direction minimises the smooth convex softplus
 potential `θ ↦ E[log(1 + exp⟪θ,Y⟫)]`. The
@@ -54,7 +54,7 @@ gains-cone closedness).
 ## The one-period EMM of the library
 
 `IsCentringMeasure` here is the library's one notion of an equivalent martingale measure for a
-single trading period; `MathFin.IsEMM` is the one notion for every horizon, and the scalar
+single trading period; `MathFinLib.IsEMM` is the one notion for every horizon, and the scalar
 `OnePeriod.IsEMM` and the finite-state `HasEMMMultiState` are encodings of this one. The
 encodings are proved equivalent to it, and the continuous-time notion restricts to it:
 
@@ -64,7 +64,7 @@ encodings are proved equivalent to it, and the continuous-time notion restricts 
 * the finite-state `HasEMMMultiState` (`Pricing/FTAP/FTAPMultiState.lean`) holds iff this
   notion has a witness on `Ω = Fin N` with the asset returns as an `ℝᴹ`-valued `Y`
   (`hasEMMMultiState_iff_exists_isEMM`);
-* the discrete-time `MathFin.IsEMM` at horizon `1` with trivial `𝓕 0`
+* the discrete-time `MathFinLib.IsEMM` at horizon `1` with trivial `𝓕 0`
   (`Pricing/FTAP/FTAPDiscrete.lean`) is the scalar one for `Y = S 1 − S 0` on a finite space
   (`isEMM_one_iff_onePeriod`), and this one for `Y = S 1 − S 0` on any space
   (`isEMM_one_iff_isCentringMeasure`);
@@ -83,7 +83,7 @@ encodings are proved equivalent to it, and the continuous-time notion restricts 
 
 ## Main results
 
-* `MathFin.OnePeriodVector.ftap_one_period_vector`
+* `MathFinLib.OnePeriodVector.ftap_one_period_vector`
 
 ## References
 
@@ -98,7 +98,7 @@ logistic tilt, Dalang–Morton–Willinger, JEL G13, MSC 91G20, MSC 90C25
 
 @[expose] public section
 
-namespace MathFin.OnePeriodVector
+namespace MathFinLib.OnePeriodVector
 
 open MeasureTheory
 
@@ -128,7 +128,7 @@ for the one-step market iff it is one for the one-period excess return `S 1 − 
 `E_Q[S 1 − S 0] = 0`. The finite-`Ω` scalar form is `isEMM_one_iff_onePeriod`. -/
 theorem isEMM_one_iff_isCentringMeasure {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F}
     (hS : StronglyAdapted 𝓕 S) (h0 : 𝓕 0 = ⊥) {Q : Measure Ω} :
-    MathFin.IsEMM 𝓕 P S 1 Q ↔ IsCentringMeasure P (S 1 - S 0) Q := by
+    MathFinLib.IsEMM 𝓕 P S 1 Q ↔ IsCentringMeasure P (S 1 - S 0) Q := by
   constructor
   · intro hQ
     have := hQ.isProb
@@ -163,7 +163,7 @@ omit [IsProbabilityMeasure P] in
 market is the horizon-`1` market with `𝓕 0 = ⊥`, the `F`-valued price `S 0 = 0`, `S 1 = Y` and the
 constant holding `θ`: `E_Q[Y] = 0` makes `S` a `Q`-martingale up to the horizon
 (`isEMM_one_iff_isCentringMeasure`), the gain is `⟪θ, S 1 − S 0⟫ = ⟪θ, Y⟫`, and
-`MathFin.IsEMM.noArbitrage` does the rest. -/
+`MathFinLib.IsEMM.noArbitrage` does the rest. -/
 theorem noArbitrage_of_isEMM (hY : Measurable Y) {Q : Measure Ω} (hQ : IsCentringMeasure P Y Q) :
     NoArbitrage P Y := by
   have := hQ.isProb
@@ -176,7 +176,7 @@ theorem noArbitrage_of_isEMM (hY : Measurable Y) {Q : Measure Ω} (hQ : IsCentri
   have hS1 : S 1 = Y := funext fun ω ↦ ite_eq_right one_ne_zero
   have hgain : martingaleTransform (fun _ _ ↦ θ) S 1 = fun ω ↦ inner ℝ θ (Y ω) := by
     funext ω; simp [martingaleTransform, hS0, hS1]
-  have hE : MathFin.IsEMM 𝓕 P S 1 Q :=
+  have hE : MathFinLib.IsEMM 𝓕 P S 1 Q :=
     (isEMM_one_iff_isCentringMeasure P (fun n ↦ by
       by_cases hn : n = 0
       · subst hn; rw [hS0]; exact stronglyMeasurable_zero
@@ -712,4 +712,4 @@ theorem ftap_one_period_vector (hY : Measurable Y) :
   ⟨fun hNA ↦ exists_isEMM_of_noArbitrage P Y hY hNA,
    fun ⟨_, hQ⟩ ↦ noArbitrage_of_isEMM P Y hY hQ⟩
 
-end MathFin.OnePeriodVector
+end MathFinLib.OnePeriodVector

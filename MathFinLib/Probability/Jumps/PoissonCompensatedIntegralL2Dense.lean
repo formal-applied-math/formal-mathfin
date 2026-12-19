@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonCompensatedIntegralL2
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Jumps.PoissonCompensatedIntegralL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-!
 # The Itô–Lévy isometry in `L²`-norm form
@@ -32,7 +32,7 @@ Mirrors our continuous `FilteredIto.CommonL2.simpleProcessL2_norm_sq`; consumes 
 (`compensated_simple_isometry`), whose Poisson-random-measure object's field shape is consulted from
 `cgarryZA/LevyStochCalc` (Apache-2.0, cited) — a faithful rendering of Applebaum 2009 Def. 2.3.1.
 Christian Garry proves the compensated-Poisson isometry in LevyStochCalc v0.1.1.
-This file proves the norm form for MathFin's simple integrands. The continuous linear
+This file proves the norm form for MathFinLib's simple integrands. The continuous linear
 extension to their `L²` closure is built in `PoissonCompensatedIntegralOperator`.
 Reference: Applebaum, *Lévy Processes and Stochastic Calculus*, CUP 2009, Thm 4.2.3.
 
@@ -56,7 +56,7 @@ jump integrand, MSC 60G51, MSC 60H05, MSC 60G55
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -197,4 +197,4 @@ theorem compensated_integral_isometry (N : PoissonRandomMeasure P ν)
   rw [compensated_simple_isometry N ht0 hmono hAms hAfin hAdisj hadapt hmemLp,
       simpleIntegrand_sq_integral ht0 hmono hAms hAfin hAdisj hmemLp]
 
-end MathFin
+end MathFinLib

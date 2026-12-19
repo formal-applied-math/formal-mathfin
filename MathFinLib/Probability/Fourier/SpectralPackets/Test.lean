@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.TestLift
-public import MathFin.Probability.Fourier.SpectralPackets.SpectrumLap
-public import MathFin.Probability.Fourier.SpectralPackets.Vertical
+public import MathFinLib.Probability.Fourier.SpectralPackets.TestLift
+public import MathFinLib.Probability.Fourier.SpectralPackets.SpectrumLap
+public import MathFinLib.Probability.Fourier.SpectralPackets.Vertical
 
 /-! # Fourier packets on time germs
 
@@ -47,7 +47,7 @@ Fourier test, Laplace transform, analytic continuation, time germ, MSC 44A10, MS
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 
 open Filter Set MeasureTheory CauchyWindow
 open scoped Topology
@@ -188,4 +188,4 @@ theorem packet_tests (T ρ : ℝ) {χ : ℝ → ℂ}
     exact raw_succ hχ y q l j
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

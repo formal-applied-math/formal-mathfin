@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.ImpliedVolatility
-public import MathFin.Models.BlackScholes.ScalingInvariance
-public import MathFin.Models.ModelFree.SVI.Durrleman.BlackScholesBridge
-public import MathFin.Probability.Martingales.CondExpCallJensen
+public import MathFinLib.Models.BlackScholes.ImpliedVolatility
+public import MathFinLib.Models.BlackScholes.ScalingInvariance
+public import MathFinLib.Models.ModelFree.SVI.Durrleman.BlackScholesBridge
+public import MathFinLib.Probability.Martingales.CondExpCallJensen
 public import Mathlib.Probability.Martingale.Basic
 
 /-!
@@ -70,7 +70,7 @@ implied volatility surface, static arbitrage, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 open MeasureTheory Set
 
 /-! ### Martingale step -/
@@ -180,4 +180,4 @@ theorem bsSmile_calendar_free_iff (p : ℝ → Params)
 
 end SVI
 
-end MathFin
+end MathFinLib

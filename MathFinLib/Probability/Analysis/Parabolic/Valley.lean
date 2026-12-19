@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.SmoothValley
-public import MathFin.Probability.Analysis.Parabolic.OrderedTriples
+public import MathFinLib.Probability.Analysis.Parabolic.SmoothValley
+public import MathFinLib.Probability.Analysis.Parabolic.OrderedTriples
 
 /-!
 # A direct maximum principle for a positive valley
@@ -38,7 +38,7 @@ positive valley, maximum principle, ordered triple, parabolic equation, MSC 35K1
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set Filter
 open scoped Topology ContDiff
@@ -197,4 +197,4 @@ theorem parabolic_smoothValley_nonpos {U D : ℝ → ℝ → ℝ} {b : ℝ → �
   have htermy := mul_nonneg hdy.1.le hty
   linarith
 
-end MathFin
+end MathFinLib

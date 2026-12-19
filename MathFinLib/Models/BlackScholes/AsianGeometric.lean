@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.AsianGeometricN
+public import MathFinLib.Models.BlackScholes.AsianGeometricN
 
 /-!
 # The geometric-average Asian option: the two-date effective variance
@@ -35,7 +35,7 @@ effective variance, MSC 91G20, MSC 60J65, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped NNReal
@@ -62,4 +62,4 @@ theorem asianGeom_driver_hasLaw (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
   rw [hf, hv] at h
   exact h
 
-end MathFin
+end MathFinLib

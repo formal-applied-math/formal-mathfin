@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictable
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
 
 /-!
 # Infinite-horizon Itô integral on `[0,∞)` as a continuous linear isometry
@@ -80,15 +80,15 @@ predictable integrands, MSC 60H05, MSC 60G07
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT trimMeasureT_eq_restrict
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT trimMeasureT_eq_restrict
     predictableRect generateFrom_predictableRect isPiSystem_predictableRect
     setIntegral_eq_zero_of_orthogonal_pred iocSPT trim_singleton_zero_prod_eq_zero)
 open MeasureTheory Filter Topology NNReal ENNReal ProbabilityTheory
 open scoped MeasureTheory NNReal ENNReal InnerProductSpace
 
-namespace MathFin
-open MathFin.FilteredIto.CommonL2 (assembly_isometry itoAssembly itoSimpleLp memLp_uncurry_trim
+namespace MathFinLib
+open MathFinLib.FilteredIto.CommonL2 (assembly_isometry itoAssembly itoSimpleLp memLp_uncurry_trim
     simpleAssembly)
 namespace ItoIntegralL2
 
@@ -351,4 +351,4 @@ lemma itoIntegralL2_simpleAssembly (hBmeas : ∀ t, Measurable (B t))
         (assembly_isometry (hB.isFilteredPreBrownian hBmeas) hBmeas W).le⟩ V
 
 end ItoIntegralL2
-end MathFin
+end MathFinLib

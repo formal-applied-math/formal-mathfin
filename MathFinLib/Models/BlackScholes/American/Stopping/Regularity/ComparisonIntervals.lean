@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ContinuousContract
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonUnimodality
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.Tangency
-public import MathFin.Probability.Analysis.Parabolic.FirstNonnegativeContact
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ContinuousContract
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonUnimodality
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.Tangency
+public import MathFinLib.Probability.Analysis.Parabolic.FirstNonnegativeContact
 
 /-! # The proposed comparison invariant for the canonical stopping price
 
@@ -37,7 +37,7 @@ stopping value, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary Boundary.Comparison
 open scoped Topology
@@ -100,4 +100,4 @@ theorem canonicalLogBoundary_below_line_time_interval {k h c d : ℝ}
   intro t ht
   exact sub_neg.mp (hpast t ht)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

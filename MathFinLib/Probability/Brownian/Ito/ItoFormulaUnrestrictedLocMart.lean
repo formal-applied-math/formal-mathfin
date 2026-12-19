@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
-public import MathFin.Probability.Brownian.Ito.ItoFormulaCutoff
-public import MathFin.Probability.Martingales.BoundedLocalMartingale
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaCutoff
+public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
 
 /-! # Summit C — the unrestricted-`C²` Itô formula as a local martingale
 
@@ -63,7 +63,7 @@ MSC 60H05, MSC 60G44, MSC 60J65
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal Topology
@@ -384,4 +384,4 @@ theorem ito_formula_unrestricted_local (hB : IsPreBrownianReal B μ)
   exact ⟨M, hMcont, hI, exists_martingale_eqOn hloc hMcont
       ((hI 0).mono fun ω h ↦ by simpa using h.symm)⟩
 
-end MathFin
+end MathFinLib

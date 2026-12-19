@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.OptimalStoppedMartingale
+public import MathFinLib.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.OptimalStoppedMartingale
 
 /-! # Martingale and stopped mean-value property at canonical first contact
 
@@ -31,7 +31,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -90,4 +90,4 @@ theorem canonicalPrice_contact_meanValue {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T
   rw [integral_congr_ae hinit] at hh
   simpa only [integral_const,probReal_univ,one_smul] using hh
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

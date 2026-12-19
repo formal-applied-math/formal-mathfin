@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.StochVol.SABRImpliedVol
+public import MathFinLib.Models.StochVol.SABRImpliedVol
 
 /-!
 # The β → 1 and ν → 0 limits of the Le Floc'h–Kennedy SABR building blocks
@@ -76,7 +76,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology
 
@@ -171,4 +171,4 @@ theorem tendsto_sabrFKOmega0_nu_zero {F k α ρ y : ℝ} (hα : α ≠ 0) (hρ :
   rw [e]
   exact h.congr fun ν ↦ rfl
 
-end MathFin
+end MathFinLib

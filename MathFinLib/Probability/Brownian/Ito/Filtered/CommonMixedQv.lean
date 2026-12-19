@@ -5,8 +5,8 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonMixed
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonQv
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonMixed
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonQv
 
 /-!
 # Common Mixed Qv
@@ -38,9 +38,9 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto.CommonNoise
+namespace MathFinLib.FilteredIto.CommonNoise
 open MeasureTheory ProbabilityTheory Filter
-open MathFin MathFin.QuadraticVariationL2
+open MathFinLib MathFinLib.QuadraticVariationL2
 open scoped NNReal ENNReal Topology
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B Z : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -94,7 +94,7 @@ theorem IsBrownianFamily.weighted_crossVariation_L2 (h : IsBrownianFamily ![B, Z
     Tendsto (fun n : ℕ => ∫ ω, weightedCrossSum B Z w T n ω ^ 2 ∂μ) atTop (𝓝 0) := by
   let R := linearNoise (3/5) (4/5) B Z
   have hR : IsFilteredPreBrownian R ℱ μ := h.linear_brownian (3/5) (4/5) (by norm_num)
-  let I := fun ω => ∫ t in Set.Ioc 0 T, w t ω ∂MathFin.ItoIntegralL2.timeMeasure
+  let I := fun ω => ∫ t in Set.Ioc 0 T, w t ω ∂MathFinLib.ItoIntegralL2.timeMeasure
   let eB := fun n ω => weightedSquareSum B w T n ω - I ω
   let eZ := fun n ω => weightedSquareSum Z w T n ω - I ω
   let eR := fun n ω => weightedSquareSum R w T n ω - I ω
@@ -107,7 +107,7 @@ theorem IsBrownianFamily.weighted_crossVariation_L2 (h : IsBrownianFamily ![B, Z
   have hr : Tendsto (fun n : ℕ => ∫ ω, eR n ω ^ 2 ∂μ) atTop (𝓝 0) :=
     CommonQv.tendsto_weighted_qv_process_of_ae_continuous hR hR.measurable_eval hw hC hbdd T hcont
   have hi : MemLp I 2 μ :=
-    MathFin.memLp_pathIntegral_process_of_ae_continuous
+    MathFinLib.memLp_pathIntegral_process_of_ae_continuous
       (fun t => (hw t).mono (ℱ.le t) le_rfl) hC hbdd T hcont
   have hib (n : ℕ) : Integrable (fun ω => eB n ω ^ 2) μ :=
     ((memLp_weightedSquareSum h.left hw hC hbdd T n).sub hi).integrable_sq
@@ -180,15 +180,15 @@ theorem IsBrownianFamily.correlated_crossVariation_L2 (h : IsBrownianFamily ![B,
     {C : ℝ} (hC : 0 ≤ C) (hbdd : ∀ t ω, |w t ω| ≤ C) (T : ℝ≥0)
     (hcont : ∀ᵐ ω ∂μ, ContinuousOn (fun t => w t ω) (Set.Icc 0 T)) :
     Tendsto (fun n : ℕ => ∫ ω, (weightedCrossSum (correlatedNoise ρ B Z) B w T n ω -
-      ρ * ∫ t in Set.Ioc 0 T, w t ω ∂MathFin.ItoIntegralL2.timeMeasure)^2 ∂μ) atTop (𝓝 0) := by
-  let I := fun ω => ∫ t in Set.Ioc 0 T, w t ω ∂MathFin.ItoIntegralL2.timeMeasure
+      ρ * ∫ t in Set.Ioc 0 T, w t ω ∂MathFinLib.ItoIntegralL2.timeMeasure)^2 ∂μ) atTop (𝓝 0) := by
+  let I := fun ω => ∫ t in Set.Ioc 0 T, w t ω ∂MathFinLib.ItoIntegralL2.timeMeasure
   let eB := fun n ω => weightedSquareSum B w T n ω - I ω
   let Q := fun n ω => weightedCrossSum B Z w T n ω
   have hbl : Tendsto (fun n : ℕ => ∫ ω, eB n ω^2 ∂μ) atTop (𝓝 0) :=
     CommonQv.tendsto_weighted_qv_process_of_ae_continuous h.left h.left.measurable_eval hw hC hbdd T
           hcont
   have hcl := h.weighted_crossVariation_L2 hw hC hbdd T hcont
-  have hi : MemLp I 2 μ := MathFin.memLp_pathIntegral_process_of_ae_continuous
+  have hi : MemLp I 2 μ := MathFinLib.memLp_pathIntegral_process_of_ae_continuous
     (fun t => (hw t).mono (ℱ.le t) le_rfl) hC hbdd T hcont
   have hib (n : ℕ) : Integrable (fun ω => (2*ρ^2) * eB n ω^2) μ :=
     (((memLp_weightedSquareSum h.left hw hC hbdd T n).sub hi).integrable_sq).const_mul _
@@ -216,4 +216,4 @@ theorem IsBrownianFamily.correlated_crossVariation_L2 (h : IsBrownianFamily ![B,
       nlinarith [sq_nonneg (ρ * eB n ω - orthogonalWeight ρ * Q n ω)]
     _ = _ := by rw [integral_add (hib n) (hiq n), integral_const_mul, integral_const_mul]
 
-end MathFin.FilteredIto.CommonNoise
+end MathFinLib.FilteredIto.CommonNoise

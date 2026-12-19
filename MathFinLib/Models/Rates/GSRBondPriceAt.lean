@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.GSRPiecewiseVol
-public import MathFin.Models.Rates.VasicekBondPriceAt
-public import MathFin.Pricing.WienerIntegralForwardMeasure
+public import MathFinLib.Models.Rates.GSRPiecewiseVol
+public import MathFinLib.Models.Rates.VasicekBondPriceAt
+public import MathFinLib.Pricing.WienerIntegralForwardMeasure
 
 /-!
 # The GSR bond price at a time `t > 0`
@@ -65,7 +65,7 @@ forward measure, MSC 91G30, MSC 60G15, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -307,4 +307,4 @@ theorem gsrShortRate_hasLaw_forwardMeasure [IsProbabilityMeasure μ] (hB : IsPre
   simp only [one_mul, mul_one] at h
   exact h
 
-end MathFin
+end MathFinLib

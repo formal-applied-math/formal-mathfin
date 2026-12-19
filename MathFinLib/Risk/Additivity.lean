@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.Gaussian
-public import MathFin.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Risk.Gaussian
+public import MathFinLib.Probability.Gaussian.NormalQuantile
 
 /-!
 # Gaussian VaR/CVaR additivity at perfect positive correlation
@@ -34,7 +34,7 @@ MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -66,4 +66,4 @@ lemma gaussianCVaR_additive_at_rho_one {μ₁ μ₂ σ₁ σ₂ z α : ℝ}
   rw [Real.sqrt_sq h_sum_nn]
   ring
 
-end MathFin
+end MathFinLib

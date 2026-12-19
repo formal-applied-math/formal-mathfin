@@ -5,11 +5,11 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Analysis.Bisection
-public import MathFin.Models.Rates.FRA
-public import MathFin.Models.Rates.InterestRateSwap
-public import MathFin.Models.Rates.ZCB
-public import MathFin.Models.Rates.YieldCurve
+public import MathFinLib.Probability.Analysis.Bisection
+public import MathFinLib.Models.Rates.FRA
+public import MathFinLib.Models.Rates.InterestRateSwap
+public import MathFinLib.Models.Rates.ZCB
+public import MathFinLib.Models.Rates.YieldCurve
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
@@ -19,14 +19,14 @@ Every curve starts as instrument quotes and ends as discount factors; the
 algorithm between is **bootstrapping** — solve one instrument at a time for
 its new discount factor, with the already-solved factors held fixed. This
 module connects the curve instruments (`fraValue`, `payerSwapValue` — both
-carry `zero_iff` root conditions in `MathFin`) to a proved bisection
+carry `zero_iff` root conditions in `MathFinLib`) to a proved bisection
 root-finder: each step reprices its instrument to tolerance, and the induction
 `boot` carries that to every step under per-step hypotheses stated at the
 prefix the recursion feeds in.
 
 The module layers:
 
-* **A bisection engine** — imported from `MathFin.Probability.Analysis.Bisection` (not
+* **A bisection engine** — imported from `MathFinLib.Probability.Analysis.Bisection` (not
   duplicated here): the iteration `bisectStep` / `bisect` / `bisectMid` with
   its three facts — the bracket is invariant around the threshold, the error
   is at most half the interval per step, and the estimates converge.
@@ -107,7 +107,7 @@ exchanges — the value is still affine in the bracket but with a slope of unkno
 sign, possibly zero, so no bracketing sign change is guaranteed), and joint
 solves for several new factors at once.
 
-Boundary: `MathFin/Models/Rates/YieldCurve.lean` owns the closed-form
+Boundary: `MathFinLib/Models/Rates/YieldCurve.lean` owns the closed-form
 `bootstrap_solve*` names; this module owns the search-based bootstrap, and the swap layer
 proves that bisection on the swap lands within `(hi − lo)/2^{n+1}` of the closed-form root, for a
 bracket containing it (`swapBootstrap_recovers_couponBondFactor`).
@@ -168,7 +168,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace MathFin.Bootstrapping
+namespace MathFinLib.Bootstrapping
 
 open Filter Topology
 
@@ -709,4 +709,4 @@ theorem fraBootstrap_flatCurve (r δ K T1 T2 lo hi : ℝ) (hδ : δ ≠ 0)
       hthr'.trans (by rw [hσeq])
   exact abs_bisectMid_sub_le hthr hx n
 
-end MathFin.Bootstrapping
+end MathFinLib.Bootstrapping

@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.FiniteMarkovPoisson
-public import MathFin.Probability.Discrete.FiniteMarkovErgodicity
-public import MathFin.Probability.Martingales.BoundedIncrementsLLN
+public import MathFinLib.Probability.Discrete.FiniteMarkovPoisson
+public import MathFinLib.Probability.Discrete.FiniteMarkovErgodicity
+public import MathFinLib.Probability.Martingales.BoundedIncrementsLLN
 public import Mathlib.Probability.Process.Filtration
 
 /-!
@@ -24,19 +24,20 @@ The proof goes through the Poisson equation instead of the excursions between re
 `M_n = ∑_{k<n} (g(X_{k+1}) - (P g)(X_k))` is a martingale of the natural filtration
 (`martingale_poissonMartingale`, from the Markov property at a fixed time, `setIntegral_step`) with
 bounded increments. The strong law for such martingales
-(`MathFin.martingale_ae_tendsto_div`) gives `M_n / n → 0` almost surely, and `g` is bounded.
+(`MathFinLib.martingale_ae_tendsto_div`) gives `M_n / n → 0` almost surely, and `g` is bounded.
 
 ## Main definitions
 
-* `MathFin.FiniteMarkov.poissonMartingale`: the martingale `∑_{k<n} (g(X_{k+1}) - (P g)(X_k))`.
+* `MathFinLib.FiniteMarkov.poissonMartingale`: the martingale `∑_{k<n} (g(X_{k+1}) - (P g)(X_k))`.
 
 ## Main results
 
-* `MathFin.FiniteMarkov.setIntegral_step`: the Markov property in expectation,
+* `MathFinLib.FiniteMarkov.setIntegral_step`: the Markov property in expectation,
   `E[1_A φ(X_{n+1})] = E[1_A (P φ)(X_n)]` for `A` in the history up to `n`.
-* `MathFin.FiniteMarkov.martingale_poissonMartingale`: it is a martingale of the natural filtration.
-* `MathFin.FiniteMarkov.ae_tendsto_timeAverage`: the almost-sure ergodic theorem.
-* `MathFin.FiniteMarkov.finite_chain_ergodicity`: the ergodic package of a finite irreducible
+* `MathFinLib.FiniteMarkov.martingale_poissonMartingale`: it is a martingale of the natural
+  filtration.
+* `MathFinLib.FiniteMarkov.ae_tendsto_timeAverage`: the almost-sure ergodic theorem.
+* `MathFinLib.FiniteMarkov.finite_chain_ergodicity`: the ergodic package of a finite irreducible
   chain (stationary law positive and unique, recurrence, almost-sure ergodic theorem).
 
 ## References
@@ -52,7 +53,7 @@ stationary distribution, MSC 60J10, MSC 37A25, MSC 60F15
 
 @[expose] public section
 
-namespace MathFin.FiniteMarkov
+namespace MathFinLib.FiniteMarkov
 
 open MeasureTheory Filter Topology Finset Matrix Preorder
 
@@ -286,4 +287,4 @@ theorem finite_chain_ergodicity [Nonempty S] (hirr : IsIrreducible (transitionMa
     fun init f ↦ ae_tendsto_timeAverage K init hirr hπ f,
     fun hap ↦ tendsto_chainLaw_visit K hirr hap hπ⟩
 
-end MathFin.FiniteMarkov
+end MathFinLib.FiniteMarkov

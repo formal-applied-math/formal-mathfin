@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.Tauberian.Data
-public import MathFin.Models.BlackScholes.American.LateMaturity.SharpUpper
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.PickBoundary
+public import MathFinLib.Probability.Fourier.Tauberian.Data
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.SharpUpper
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.PickBoundary
 
 /-!
 # The edge hypotheses for the canonical log gap
@@ -38,9 +38,9 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.BlackScholes.AmericanPut.Stopping
+open MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter MeasureTheory Set Geometry Stopping
 open scoped Topology
 
@@ -156,4 +156,4 @@ theorem edge_put_analytic (hk : 0 < k) (hh : 0 ≤ h) (z : ℂ)
     linarith
   · linarith
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

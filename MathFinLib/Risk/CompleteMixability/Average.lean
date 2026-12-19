@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.CompleteMixability
+public import MathFinLib.Risk.CompleteMixability
 
 /-!
 # Symmetrising a coupling
@@ -17,7 +17,7 @@ whose first `N` coordinates have the right *average* law.
 
 ## Main results
 
-* `MathFin.JointlyMixable.of_average_snoc`: an average law `G` in the first `N` coordinates and
+* `MathFinLib.JointlyMixable.of_average_snoc`: an average law `G` in the first `N` coordinates and
   law `E` in the last give a joint mix of `N` copies of `G` and one of `E`.
 
 ## Tags
@@ -27,7 +27,7 @@ complete mixability, exchangeability, symmetrisation, MSC 60E05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
@@ -92,4 +92,4 @@ theorem JointlyMixable.of_average_snoc {ι Ω : Type*} [Fintype ι] [MeasurableS
     have := Equiv.sum_comp ((Equiv.addRight p.2).trans e.symm) fun i ↦ X i p.1
     exact (congrArg (· + Y p.1) this).trans hp
 
-end MathFin
+end MathFinLib

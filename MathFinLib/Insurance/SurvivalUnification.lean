@@ -5,12 +5,12 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Insurance.Mortality
-public import MathFin.Insurance.SurvivalForce
-public import MathFin.Insurance.SurvivalModel
-public import MathFin.Models.Credit.HazardCurve
-public import MathFin.Models.Credit.DefaultDensity
-public import MathFin.Probability.Dependence.MarshallOlkin
+public import MathFinLib.Insurance.Mortality
+public import MathFinLib.Insurance.SurvivalForce
+public import MathFinLib.Insurance.SurvivalModel
+public import MathFinLib.Models.Credit.HazardCurve
+public import MathFinLib.Models.Credit.DefaultDensity
+public import MathFinLib.Probability.Dependence.MarshallOlkin
 
 /-!
 # Actuarial survival ≡ reduced-form credit survival
@@ -86,7 +86,7 @@ life table, MSC 91G40, MSC 91G05, JEL G22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 
@@ -247,4 +247,4 @@ theorem marshallOlkin_firstToDefault_survivalFunction (hrate : ∀ i, 0 < rate i
 
 end MarshallOlkin
 
-end MathFin
+end MathFinLib

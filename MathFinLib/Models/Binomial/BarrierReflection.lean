@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.PathMeasure
-public import MathFin.Models.Binomial.PathReflection
+public import MathFinLib.Models.Binomial.PathMeasure
+public import MathFinLib.Models.Binomial.PathReflection
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 
@@ -56,7 +56,7 @@ MSC 91G20, MSC 60G50, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset
 
@@ -325,4 +325,4 @@ theorem binomial_maximal_distribution (a : ℤ) (ha : 0 < a) :
 
 end Prices
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Probability.Gaussian.GaussianSmallBall
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Gaussian.GaussianSmallBall
 public import BrownianMotion.Gaussian.BrownianMotion
 
 /-!
@@ -49,7 +49,7 @@ Brownian motion, nowhere differentiable, Paley–Wiener–Zygmund, sample path p
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
@@ -258,4 +258,4 @@ theorem _root_.ProbabilityTheory.IsPreBrownianReal.ae_not_differentiableAt
 
 end Probabilistic
 
-end MathFin
+end MathFinLib

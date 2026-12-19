@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryContraction
+public import MathFinLib.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryContraction
 public import Mathlib.Topology.MetricSpace.Contracting
 
 /-! # Solving the coupled boundary-input equations
@@ -34,7 +34,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped Topology BoundedContinuousFunction
@@ -111,4 +111,4 @@ theorem exists_coupled_compact_boundary_inputs {a D L : ℝ} (hL : 0 < L) (hD : 
   · rw [hf₁]
     exact hc₁.sub hcχ.mul_right
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

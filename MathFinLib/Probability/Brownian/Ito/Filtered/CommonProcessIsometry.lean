@@ -5,9 +5,9 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
-public import MathFin.Probability.Analysis.LpIndicator
-public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
+public import MathFinLib.Probability.Analysis.LpIndicator
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 public import Mathlib.Probability.CondVar
 
 /-!
@@ -17,7 +17,7 @@ Time-indexed Ito isometry on a supplied filtration.
 
 ## Provenance
 
-Derived from MathFin
+Derived from MathFinLib
 by derive-common-isometry.py.
 
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
@@ -40,12 +40,12 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonProcessGeneral
 
-open MathFin.ItoIntegralL2 (timeMeasure_Ioc timeMeasure elemIntegrand)
+open MathFinLib.ItoIntegralL2 (timeMeasure_Ioc timeMeasure elemIntegrand)
 open MeasureTheory ProbabilityTheory CommonL2 CommonPredictable CommonIntegral CommonProcess
-open MathFin.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
@@ -154,7 +154,7 @@ private lemma itoSimpleProcessLp_band_isometry {t T : ℝ≥0} (htT : t ≤ T)
   rw [band_integral_uncurry_sq hB htT hBmeas V]
   have hLHS : ‖itoSimpleProcessLp (μ := μ) hB hBmeas V t‖ ^ 2
       = ∫ ω, (itoSimpleProcess hBmeas V t ω) ^ 2 ∂μ := by
-    rw [MathFin.lp_two_norm_sq (itoSimpleProcessLp hB hBmeas V t)]
+    rw [MathFinLib.lp_two_norm_sq (itoSimpleProcessLp hB hBmeas V t)]
     refine integral_congr_ae ?_
     filter_upwards [(memLp_itoSimpleProcess hB hBmeas V t).coeFn_toLp] with ω hω
     rw [show (itoSimpleProcessLp hB hBmeas V t : Ω → ℝ) ω = itoSimpleProcess hBmeas V t ω from hω]
@@ -162,7 +162,7 @@ private lemma itoSimpleProcessLp_band_isometry {t T : ℝ≥0} (htT : t ≤ T)
   refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun q _ ↦ ?_
   congr 1
   push_cast
-  exact MathFin.ItoIntegralProcessGeneral.overlap_truncate_eq_truncate_overlap _ _ _ _ _
+  exact MathFinLib.ItoIntegralProcessGeneral.overlap_truncate_eq_truncate_overlap _ _ _ _ _
 
 theorem itoProcessCLM_norm_sq {t T : ℝ≥0} (htT : t ≤ T) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
@@ -186,4 +186,4 @@ theorem itoProcessCLM_norm_sq {t T : ℝ≥0} (htT : t ≤ T) (hBmeas : ∀ u, M
         = Function.uncurry ⇑V.val z from hz]
 
 end CommonProcessGeneral
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

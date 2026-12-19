@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.UnifPart
+public import MathFinLib.Probability.Brownian.UnifPart
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.Probability.Martingale.Basic
@@ -93,7 +93,7 @@ mean-square convergence, MSC 60G44, MSC 60J65, MSC 60G42
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace LevyQuadraticSums
 
 open MeasureTheory ProbabilityTheory Filter Topology Set Finset
@@ -533,4 +533,4 @@ theorem tendsto_sum_integral_abs_cube
 end Limits
 
 end LevyQuadraticSums
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.ItoFormulaL2
-public import MathFin.Probability.Martingales.LocalisationInMeasure
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaL2
+public import MathFinLib.Probability.Martingales.LocalisationInMeasure
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
 # Itô's formula at every intermediate time, and in expectation form
@@ -38,18 +38,19 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 set_option linter.unusedSectionVars false
 
 noncomputable section
-namespace MathFin.FilteredIto
-open MathFin.ItoIntegralL2 (timeMeasure)
+namespace MathFinLib.FilteredIto
+open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open MathFin MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIntegralProcessGeneral
-open MathFin.ItoIntegralProcessContinuousModification MathFin.ItoFormulaAdapted
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn)
-open MathFin.AdaptedDrift MathFin.ItoIntegralAgainstMartingale
+open MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
+    MathFinLib.ItoIntegralProcessGeneral
+open MathFinLib.ItoIntegralProcessContinuousModification MathFinLib.ItoFormulaAdapted
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn)
+open MathFinLib.AdaptedDrift MathFinLib.ItoIntegralAgainstMartingale
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -355,4 +356,4 @@ theorem ito_formula_L2_integral (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasureT (μ
 
 end Formula
 
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

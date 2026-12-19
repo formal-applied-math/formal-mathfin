@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Put
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.StrictFloor
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Put
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.StrictFloor
 public import Mathlib.Analysis.Calculus.LHopital
 
 
@@ -31,7 +31,7 @@ finite differences, exercise boundary, asymptotics, positivity, MSC 35R35, MSC 9
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 open Filter MeasureTheory Hyper Stopping
 open scoped Topology
 noncomputable section
@@ -40,4 +40,4 @@ noncomputable section
 def tailWeight (ρ t : ℝ) := t * Real.sqrt t * Real.exp (ρ*t)
 
 end
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

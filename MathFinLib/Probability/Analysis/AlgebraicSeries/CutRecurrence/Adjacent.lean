@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Residue
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Divided
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Residue
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Divided
 
 /-!
 # The prime and the next index
@@ -40,7 +40,7 @@ MSC 12H05, MSC 35R35
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open PowerSeries
 variable {v γ : ℂ} {u : ℕ → ℂ} {a : PowerSeries ℂ} {p : ℕ}
 
@@ -128,4 +128,4 @@ theorem adjacent_contradiction (h : CutRecurrence v γ u a) (hp : p.Prime) (hp3 
   rw [he, add_zero] at hr
   exact hr.false_of_one
 end PrimePlace
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

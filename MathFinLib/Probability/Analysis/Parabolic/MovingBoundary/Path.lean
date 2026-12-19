@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Weights
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Weights
 
 /-! # Radial profiles and their integral in maturity
 
@@ -36,7 +36,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -66,4 +66,4 @@ def travel (ρ T : ℝ) (V : ℂ → ℂ) (w : ℂ) : ℂ :=
 def hover (V : ℂ → ℂ) (w : ℂ) (s : ℝ) : ℂ := V w - V ((s:ℂ)*w)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

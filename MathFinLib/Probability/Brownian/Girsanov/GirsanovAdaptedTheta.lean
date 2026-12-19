@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Girsanov.GirsanovPredictableTheta
+public import MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta
 
 /-! # Continuous bounded-adapted-θ Girsanov — the bounded predictable case, read at a continuous `θ`
 
@@ -61,9 +61,9 @@ drift-corrected Brownian motion, Novikov-type bound, MSC 60H05, MSC 60J65, MSC 9
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter NNReal
 open scoped NNReal ENNReal
@@ -165,4 +165,4 @@ theorem Btheta_isBrownianOn_adapted :
 
 end Bridge
 
-end MathFin
+end MathFinLib

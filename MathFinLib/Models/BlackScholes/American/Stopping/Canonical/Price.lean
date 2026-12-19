@@ -5,10 +5,10 @@ Authors: Robert Martin, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.JointPriceContinuity
-public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.SpotDecay
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
+public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.JointPriceContinuity
+public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
+public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.SpotDecay
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
 
 /-! # A canonical stopping-value candidate for the normalized classical price
 
@@ -38,7 +38,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -160,4 +160,4 @@ theorem canonicalPrice_decay_uniform {k h : ℝ} (hk : 0 ≤ k) (T : ℝ)
   simpa only [canonicalPrice_eq_brownianUsualAmericanPut, brownianUsualAmericanPut] using
     hx t.toNNReal (Real.toNNReal_mono ht)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

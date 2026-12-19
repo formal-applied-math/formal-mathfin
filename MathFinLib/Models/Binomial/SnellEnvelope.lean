@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.Model
-public import MathFin.Models.Binomial.FlipPaths
+public import MathFinLib.Models.Binomial.Model
+public import MathFinLib.Models.Binomial.FlipPaths
 public meta import Lean.Meta.Tactic.NormCast
 
 /-!
@@ -95,7 +95,7 @@ early exercise, MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-! ## The path-space Snell envelope
 
@@ -448,4 +448,4 @@ lemma pathAdaptedAt_discounted_bermudanPrice (E : Set ℕ) (u d r : ℝ) (g : �
       = Real.exp (-r * k) * bermudanPrice E u d r g (N - k) (spotPath S₀ u d k ω')
   rw [pathAdaptedAt_spotPath S₀ u d k ω ω' h]
 
-end MathFin
+end MathFinLib

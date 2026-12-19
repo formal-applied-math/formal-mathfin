@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.MarkowitzNAsset
-public import MathFin.Choice.Portfolio.CovariancePSD
-public import MathFin.Choice.Portfolio.CAPM
+public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
+public import MathFinLib.Choice.Portfolio.CovariancePSD
+public import MathFinLib.Choice.Portfolio.CAPM
 
 /-!
 # Single-index covariance structure and its large-`N` limit
@@ -59,7 +59,7 @@ market model, beta, MSC 91G10, MSC 62P05, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology Matrix
 
@@ -186,12 +186,12 @@ theorem variance_singleIndex_portfolio [Fintype ι] (hRM : MemLp RM 2 P)
 provided the market variance is nonzero. -/
 theorem beta_singleIndex (hRM : MemLp RM 2 P) (hε : ∀ i, MemLp (ε i) 2 P)
     (hRMε : ∀ i, cov[RM, ε i; P] = 0) (hvar : Var[RM; P] ≠ 0) (i : ι) :
-    MathFin.beta cov[β i • RM + ε i, RM; P] Var[RM; P] = β i := by
-  unfold MathFin.beta
+    MathFinLib.beta cov[β i • RM + ε i, RM; P] Var[RM; P] = β i := by
+  unfold MathFinLib.beta
   rw [covariance_add_left (hRM.const_smul _) (hε i) hRM, covariance_smul_left,
     covariance_self hRM.aestronglyMeasurable.aemeasurable, covariance_comm (ε i) RM, hRMε,
     add_zero, mul_div_assoc, div_self hvar, mul_one]
 
 end ReturnModel
 
-end MathFin
+end MathFinLib

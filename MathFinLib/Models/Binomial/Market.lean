@@ -5,12 +5,12 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.Binomial
-public import MathFin.Models.Binomial.Girsanov
-public import MathFin.Models.Binomial.MultiPeriodFTAP
-public import MathFin.Pricing.DiscreteMarket
-public import MathFin.Pricing.Market
-public import MathFin.Probability.Martingales.TimeChange
+public import MathFinLib.Models.Binomial.Binomial
+public import MathFinLib.Models.Binomial.Girsanov
+public import MathFinLib.Models.Binomial.MultiPeriodFTAP
+public import MathFinLib.Pricing.DiscreteMarket
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Probability.Martingales.TimeChange
 
 /-!
 # The binomial tree as a market
@@ -80,7 +80,7 @@ JEL G13
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Contracts.Binomial
+namespace MathFinLib.Contracts.Binomial
 
 variable {u d ρ h : ℝ}
 
@@ -263,4 +263,4 @@ theorem exists_isPricingMeasure_iff (hS₀ : 0 < S₀) (hd : 0 < d) (hdu : d < u
   · obtain ⟨q, hq, hqcrr⟩ := hna.exists_nnreal_crrUpProb
     exact ⟨_, isPricingMeasure_coinFlipMeasure hq hna hqcrr S₀ hh.le hp0 hp T⟩
 
-end MathFin.Contracts.Binomial
+end MathFinLib.Contracts.Binomial

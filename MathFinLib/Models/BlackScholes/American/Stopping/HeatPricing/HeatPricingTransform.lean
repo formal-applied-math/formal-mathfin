@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.SmoothPricingComparison
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.GaugeTransform
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.SmoothPricingComparison
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.GaugeTransform
 
 /-! # Fixed-interval heat-to-pricing transformation
 
@@ -34,7 +34,7 @@ heat transform, gauge, drift removal, heat time, pricing equation, MSC 35R35, MS
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped Topology ContDiff
@@ -126,4 +126,4 @@ theorem priceFromHeat_pricingOperator {V : ℝ × ℝ → ℝ} {k h L a x t : �
   rw [ht1,hx2,hx1,pricingGauge_deriv2_space,hgx.deriv,hshift,hshift1]
   ring
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

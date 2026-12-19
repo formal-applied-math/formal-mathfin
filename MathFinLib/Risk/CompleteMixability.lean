@@ -5,8 +5,8 @@ Authors: Raphael Coelho, axknxla
 -/
 module
 
-public import MathFin.Probability.Laws.ConvexOrder
-public import MathFin.Probability.Laws.Quantile
+public import MathFinLib.Probability.Laws.ConvexOrder
+public import MathFinLib.Probability.Laws.Quantile
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.Probability.ConditionalProbability
@@ -43,7 +43,7 @@ mixability, a constant-sum coupling of possibly different laws, which the large-
 
 Whether the uniform law on every convex body of `ℝᵈ` is `n`-mixable for all `n ≥ d + 1` is open
 (MF-OP-016, Wang 2015, Open Problem 5); the simplex result is its boundary case `n = d + 1` for
-simplices, and the frontier statement is `MathFinFrontier.uniform_convex_completelyMixable`.
+simplices, and the frontier statement is `MathFinLibFrontier.uniform_convex_completelyMixable`.
 Products and affine images of complete mixes are complete mixes, which proves the parallelotope
 case for every `n ≥ 2` (`CompleteMixability/Parallelotope.lean`).
 
@@ -88,7 +88,7 @@ uniform distribution, simplex, central symmetry, MSC 60E05, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
@@ -532,4 +532,4 @@ theorem CompletelyMixable.exists_convexOrder_min {n : ℕ} {μ : Measure ℝ}
   obtain ⟨π, hπ, hm, c, hc⟩ := h
   exact ⟨π, hπ, hm, fun π' _ hm' ↦ convexOrder_sum_of_completelyMixable hμ hm hm' hc⟩
 
-end MathFin
+end MathFinLib

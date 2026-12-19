@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Grid.GridSampling
-public import MathFin.Models.BlackScholes.American.Stopping.Value.AmericanValue
+public import MathFinLib.Models.BlackScholes.American.Stopping.Grid.GridSampling
+public import MathFinLib.Models.BlackScholes.American.Stopping.Value.AmericanValue
 
 /-!
 # A bounded continuous-path verification principle for the American value
@@ -40,7 +40,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory Set
 open scoped NNReal
@@ -118,4 +118,4 @@ theorem value_eq_of_contact_martingale
   value_eq_of_attained hW hK hr hS hU hcont hbound hdom θ
     (expectedReward_eq_initial_of_contact_martingale hcont hbound θ hcontact hmart)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

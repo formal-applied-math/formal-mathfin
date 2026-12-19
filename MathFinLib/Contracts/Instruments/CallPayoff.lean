@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Analysis.CallPayoff
+public import MathFinLib.Init
+public import MathFinLib.Probability.Analysis.CallPayoff
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.Ring.RingNF
@@ -47,7 +47,7 @@ replication, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **Capped call as a bull call spread**: for `K₁ ≤ K₂`,
 `min(max(S − K₁, 0), K₂ − K₁) = max(S − K₁, 0) − max(S − K₂, 0)`. -/
@@ -94,4 +94,4 @@ lemma butterfly_payoff_nonneg (S K₁ K₃ : ℝ) :
   -- Multiply by 2 and rearrange.
   linarith
 
-end MathFin
+end MathFinLib

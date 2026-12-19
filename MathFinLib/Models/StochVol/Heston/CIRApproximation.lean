@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.CIRRegularity
+public import MathFinLib.Models.StochVol.Heston.CIRRegularity
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Topology.MetricSpace.Lipschitz
@@ -54,7 +54,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 
 open Set
 open scoped Topology
@@ -224,4 +224,4 @@ theorem cirApproxDiff_lim_sq_le {ε : Real} (hε : 0 ≤ ε) (x y : Real) :
     exact h_sq_le
   linarith
 
-end MathFin.Heston
+end MathFinLib.Heston

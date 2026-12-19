@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 public import BrownianMotion.StochasticIntegral.StochasticIntegral
 public import Mathlib.MeasureTheory.Order.Group.Lattice
 
@@ -92,10 +92,10 @@ uniqueness of stochastic integral, Dynkin monotone class, Itô integral, MSC 60H
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT
     generateFrom_predictableRect)
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Filter Topology
 open scoped NNReal ENNReal
@@ -907,4 +907,4 @@ theorem isStochasticIntegral (hB : IsPreBrownianReal B μ) :
 
 end StochasticIntegralCharacterisation
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -75,7 +75,7 @@ cumulative rate, MSC 91G30, JEL E43, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real MeasureTheory intervalIntegral
 
@@ -172,4 +172,4 @@ theorem hasDerivAt_neg_log_survivalFromIntensity {r : ℝ → ℝ} (hr : Continu
     (intervalIntegral.integral_hasDerivAt_right (hr.intervalIntegrable 0 t)
       (hr.stronglyMeasurableAtFilter _ _) hr.continuousAt)
 
-end MathFin
+end MathFinLib

@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
-public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryExtension
+public import MathFinLib.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryExtension
 
 /-! # Strict finite-time contraction of cross-boundary heat propagation
 
@@ -37,7 +37,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped Topology BoundedContinuousFunction
@@ -171,4 +171,4 @@ theorem crossBoundaryCausal_lipschitz {a D L : ℝ} (hL : 0 < L)
       (crossBoundaryCausal (a := a) χ L) :=
   LipschitzWith.of_dist_le_mul (crossBoundaryCausal_dist hL χ hχ hstop)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

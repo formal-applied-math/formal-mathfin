@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.PositiveBump
-public import MathFin.Probability.Analysis.Parabolic.MovingLine
-public import MathFin.Probability.Analysis.Parabolic.Maximum
+public import MathFinLib.Probability.Analysis.Parabolic.PositiveBump
+public import MathFinLib.Probability.Analysis.Parabolic.MovingLine
+public import MathFinLib.Probability.Analysis.Parabolic.Maximum
 
 /-!
 # Propagation of a positive patch along a straight parabolic tube
@@ -33,7 +33,7 @@ positivity propagation, parabolic tube, weak comparison, positive patch, MSC 35K
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set
 open scoped Topology ContDiff
@@ -142,4 +142,4 @@ theorem positive_straight_tube {U D : ℝ → ℝ → ℝ} {L a T M c d : ℝ}
   · intro t ht
     exact hnonneg L t hL.le le_rfl ht.1 ht.2
 
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdapted
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCrossHorizon
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdapted
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCrossHorizon
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # Riemann sums of a predictable integrand with almost surely continuous paths
 
@@ -52,10 +52,10 @@ MSC 60H05, MSC 60G07
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
-namespace MathFin
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
+namespace MathFinLib
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod)
 namespace ItoIntegralPredictable
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -209,4 +209,4 @@ theorem tendstoInMeasure_riemannσ_of_predictable {w : ℝ≥0 → Ω → ℝ}
   simp only [riemannσ, sub_sub_sub_cancel_right]
 
 end ItoIntegralPredictable
-end MathFin
+end MathFinLib

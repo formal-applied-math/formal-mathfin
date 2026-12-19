@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.LinearAlgebra.Matrix.Notation
 
@@ -71,7 +71,7 @@ diversification, MSC 91G10, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Matrix
 
@@ -186,4 +186,4 @@ lemma minPortfolioVarTwo_perfect_anticorr (σ₁ σ₂ : ℝ) :
   rw [h]
   ring
 
-end MathFin
+end MathFinLib

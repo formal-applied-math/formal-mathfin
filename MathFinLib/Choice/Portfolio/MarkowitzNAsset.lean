@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.Markowitz
+public import MathFinLib.Choice.Portfolio.Markowitz
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Logic.Equiv.PartialEquiv
 
@@ -42,7 +42,7 @@ JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset Matrix
 
@@ -85,4 +85,4 @@ lemma dotProduct_mulVec_const_of_diag (c σ_sq : ℝ) (A : Matrix ι ι ℝ)
   simp only [h_var, sum_const, card_univ, nsmul_eq_mul]
   ring
 
-end MathFin
+end MathFinLib

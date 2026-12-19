@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Credit.CVA
+public import MathFinLib.Models.Credit.CVA
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 
 /-!
@@ -57,9 +57,9 @@ counterparty risk, credit adjustment, MSC 91G40, JEL G32
 
 @[expose] public section
 
-namespace MathFin.CVA
+namespace MathFinLib.CVA
 
-open MeasureTheory Real ProbabilityTheory MathFin.DefaultDensity
+open MeasureTheory Real ProbabilityTheory MathFinLib.DefaultDensity
 open scoped NNReal
 
 variable {Ω₁ Ω₂ : Type*} {m₁ : MeasurableSpace Ω₁} {m₂ : MeasurableSpace Ω₂}
@@ -145,4 +145,4 @@ theorem dva_gaussian [IsProbabilityMeasure ν] [IsProbabilityMeasure μ]
   rw [dva, heq]
   exact cva_gaussian hh hnn hτ hcdf hD hDb hm.neg hσ hmb' hσpos hσb hZm.neg hZ' LGDBank hT
 
-end MathFin.CVA
+end MathFinLib.CVA

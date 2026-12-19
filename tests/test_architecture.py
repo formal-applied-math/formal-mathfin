@@ -19,7 +19,7 @@ the library one graph:
   imports a library module, or a library module imports it.
 * ``test_every_module_is_used``: every module is imported by another library module or by a
   corpus entry. A result that nothing uses and nothing cites is a claim nobody checks.
-* ``test_every_module_reaches_init``: ``MathFin/Init.lean`` holds the library's conventions
+* ``test_every_module_reaches_init``: ``MathFinLib/Init.lean`` holds the library's conventions
   (its attributes, the ``pricing`` grind set), and every module sees it: a module importing no
   library module imports it directly (CSLib's ``Cslib.Init``). An edge to ``Init`` connects a
   module to nothing, so the two tests above do not count it.
@@ -47,7 +47,7 @@ STAGING: dict[str, str] = {}
 
 
 def _all_modules() -> dict[str, list[str]]:
-    """Every library module (aggregators, `Init` and the umbrella `MathFin` included) and its
+    """Every library module (aggregators, `Init` and the umbrella `MathFinLib` included) and its
     library imports."""
     paths = [library.UMBRELLA] + library.modules(aggregators=True)
     return {library.module_name(p): library.library_imports(p.read_text(encoding="utf-8"))
@@ -59,7 +59,7 @@ def _modules() -> dict[str, list[str]]:
     edges to `Init` are dropped."""
     graph = _all_modules()
     return {m: [i for i in imps if i != INIT] for m, imps in graph.items()
-            if m not in library.AGGREGATORS and m not in {INIT, "MathFin"}}
+            if m not in library.AGGREGATORS and m not in {INIT, "MathFinLib"}}
 
 
 def _importers(mods: dict[str, list[str]]) -> dict[str, set[str]]:
@@ -164,13 +164,13 @@ def test_every_module_reaches_init() -> None:
 
     blind = sorted(m for m in mods if m != INIT and not sees_init(m))
     assert not blind, (
-        "these modules do not import `MathFin.Init`, directly or through another library "
+        "these modules do not import `MathFinLib.Init`, directly or through another library "
         "module. A module that imports no library module starts with "
-        "`public import MathFin.Init`:\n  " + "\n  ".join(blind))
+        "`public import MathFinLib.Init`:\n  " + "\n  ".join(blind))
 
 
 def test_notation_is_scoped() -> None:
-    from tools.verify.mathfin_index import strip_comments
+    from tools.verify.mathfinlib_index import strip_comments
 
     glob = sorted(f"{p}:{m.group(0).strip()}" for p in library.modules(aggregators=True)
                   for m in NOTATION_RE.finditer(strip_comments(p.read_text(encoding="utf-8")))

@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.ModelFree.BreedenLitzenberger
+public import MathFinLib.Models.ModelFree.BreedenLitzenberger
 public import Mathlib.Algebra.Ring.IsFormallyReal
 
 /-!
@@ -101,7 +101,7 @@ conditional variance, Dupire calibration, MSC 91G20, MSC 60J60, JEL G13
 
 @[expose] public section
 
-namespace MathFin.LSV
+namespace MathFinLib.LSV
 
 open MeasureTheory ProbabilityTheory Filter Topology
 
@@ -180,7 +180,7 @@ theorem cointoss_endpoint_l0_quarter :
 
 /-- The branch density of the coin-toss example: the Black–Scholes lognormal terminal
 density with spot `F`, zero rate, unit maturity and branch volatility `σ`, evaluated at
-strike `K` — Ex. 11.2's `φ_c(K)` (`MathFin.lognormalTerminalPDF` at `S_0 = F, r = 0,
+strike `K` — Ex. 11.2's `φ_c(K)` (`MathFinLib.lognormalTerminalPDF` at `S_0 = F, r = 0,
 T = 1`; branch means the coin came up `σ = σ_lo` or `σ = σ_hi`). -/
 noncomputable def cointossPhi (F σ K : ℝ) : ℝ :=
   lognormalTerminalPDF F 0 σ 1 K
@@ -521,4 +521,4 @@ forward to the density `cointossPhi F σ_c` on `(0, ∞)` with the library's
 `jumpDiffusionIncrementLaw_zero_map_mul_exp` and applies Mathlib's
 `ae_eq_condExp_of_forall_setIntegral_eq`. -/
 
-end MathFin.LSV
+end MathFinLib.LSV

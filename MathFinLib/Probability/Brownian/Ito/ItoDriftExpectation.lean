@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaItoProcess
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaItoProcess
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 
 /-! # The integrated Itô–drift identity (expectation form of Itô's formula)
 
@@ -57,7 +57,7 @@ Fubini interchange, Itô drift identity, MSC 60H05, MSC 60J60, MSC 60H30
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
@@ -348,4 +348,4 @@ theorem ito_drift_expectation_identity
           expectation_pathIntegral_eq hg_meas (ae_of_all _ hg_cont) hG0 hg_bdd T
   linarith [hmain]
 
-end MathFin
+end MathFinLib

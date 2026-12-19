@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Data
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.Data
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
 public import Mathlib.Analysis.Calculus.FDeriv.Measurable
 public import Mathlib.MeasureTheory.Integral.Prod
@@ -40,7 +40,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Stopping MeasureTheory Set
 
 /-- Integrating the weighted one-dimensional identity over a finite
@@ -149,4 +149,4 @@ theorem weak_fubini {k h T d L : ℝ} (hk : 0 < k) (hT : 0 < T) (hd : d ≤ L) (
       simp_rw [hx]
       rw [integral_sub ((hMi T).const_mul (w T)) (hMi 0), integral_const_mul]
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

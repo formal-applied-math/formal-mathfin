@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Rates.CouponBonds
+public import MathFinLib.Models.Rates.CouponBonds
 
 /-!
 # Loan amortization schedules: bullet, equal-principal and level-payment
@@ -29,7 +29,7 @@ They differ only in how `P_n` is chosen:
 * **Level payment** (mortgage-style): the same payment `A` every period, its
   principal part `P_n = A - I_n` being what is left after interest, so
   `B_n = B_{n-1}·(1 + i) - A`. Priced against `annuityValue`
-  (`MathFin/Models/Rates/CouponBonds.lean`), the present value of `N` payments
+  (`MathFinLib/Models/Rates/CouponBonds.lean`), the present value of `N` payments
   `A` discounted continuously at rate `r` over periods of length `Δt`: if the
   loan's principal is that annuity's value and the period rate is
   `i = e^{rΔt} - 1`, then after `n ≤ N` payments the outstanding balance is
@@ -73,7 +73,7 @@ annuity, MSC 91G30, JEL G21
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- The outstanding balance after `n` periods, given an initial balance `B₀`
 and a principal-payment schedule `P : ℕ → ℝ` (period `k`'s payment is `P k`
@@ -157,4 +157,4 @@ theorem levelPaymentBalance_eq_zero {B0 A r Δt : ℝ} {N : ℕ}
   rw [levelPaymentBalance_eq_annuityValue hB0 le_rfl, Nat.sub_self, annuityValue,
     Finset.sum_range_zero]
 
-end MathFin
+end MathFinLib

@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.TwoSidedLaplace
+public import MathFinLib.Probability.Fourier.TwoSidedLaplace
 public import Mathlib.Analysis.Convolution
-public import MathFin.Probability.Fourier.WindowLimit
-public import MathFin.Probability.Fourier.CauchyWindow.Basic
-public import MathFin.Probability.Analysis.AlgebraicSeries.DifferentialRelation.Window
+public import MathFinLib.Probability.Fourier.WindowLimit
+public import MathFinLib.Probability.Fourier.CauchyWindow.Basic
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.DifferentialRelation.Window
 
 /-!
 # Fourier data at the integer multiples of a decay rate
@@ -49,7 +49,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 open scoped Convolution
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory PowerSeries CauchyWindow
 open scoped Topology ContDiff FourierTransform
 noncomputable section
@@ -105,4 +105,4 @@ def convolutionPower (w : ℝ → ℂ) : ℕ → (ℝ → ℂ)
   | m+2 => ((convolutionPower w (m+1)) ⋆[ContinuousLinearMap.mul ℂ ℂ] w)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

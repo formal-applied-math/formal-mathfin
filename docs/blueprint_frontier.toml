@@ -1,11 +1,11 @@
 # The blueprint's frontier: results on the program, stated, not yet formalized
 # (docs/blueprint.md, "The frontier").
 #
-# A node here has no Lean declaration in `MathFin/` yet, so it cannot be an `@[blueprint]` tag (the
+# A node here has no Lean declaration in `MathFinLib/` yet, so it cannot be an `@[blueprint]` tag (the
 # library is sorry-free). It is linked to its issues by the issues themselves: each one carries a
 # body line `Blueprint: <label>`. `python3 -m tools.verify.blueprint_issues check` keeps both sides
 # connected (every frontier node has an open issue; every open math issue names a node). When the
-# result is delivered, tag the declaration in `MathFin/Blueprint.lean` with the same label and
+# result is delivered, tag the declaration in `MathFinLib/Blueprint.lean` with the same label and
 # delete the entry here.
 #
 # Fields:
@@ -24,7 +24,7 @@
 #   core       optional: corpus entries that already prove part of the node. The node stays on the
 #              frontier, and the map draws it as partly grown. Each entry must exist; the check
 #              flags a `core` entry that is not `full` or `reduced_core`.
-#   lean       optional: the declaration in `MathFinFrontier/` that states the node in Lean, closed
+#   lean       optional: the declaration in `MathFinLibFrontier/` that states the node in Lean, closed
 #              by `sorry`.
 #
 # Every frontier node grows from the proved blueprint: following `uses` (through other frontier
@@ -482,7 +482,7 @@ statement = "Open (MF-OP-016, Wang 2015): whether the uniform law on a bounded c
 uses = ["def:complete-mixability", "thm:frechet-hoeffding"]
 ground = "Mathlib: Measure.map, cond"
 core = ["mf-simplex-complete-mixability", "mf-symmetric-complete-mixability", "mf-parallelotope-complete-mixability", "mf-triangle-complete-mixability"]
-lean = "MathFinFrontier.uniform_convex_completelyMixable"
+lean = "MathFinLibFrontier.uniform_convex_completelyMixable"
 area = "risk/aggregation"
 
 [[node]]

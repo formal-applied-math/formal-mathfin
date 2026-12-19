@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.Caplet
-public import MathFin.Models.Rates.HullWhiteBond
+public import MathFinLib.Models.Rates.Caplet
+public import MathFinLib.Models.Rates.HullWhiteBond
 
 /-!
 # Bond prices at `t > 0` in the Vasicek model
@@ -43,7 +43,7 @@ zero-coupon bond, MSC 91G30, JEL E43
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -68,4 +68,4 @@ theorem bondPrice_vasicek (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable
   filter_upwards [bondPrice_hullWhite hB hBm continuous_const κ σ r₀ hκ htT] with ω h
   rw [h, HullWhite.bondA_const θ σ hκ.ne', HullWhite.shortRate_const]
 
-end MathFin.Contracts
+end MathFinLib.Contracts

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.CompleteMixability
-public import MathFin.Probability.Laws.Quantile
+public import MathFinLib.Risk.CompleteMixability
+public import MathFinLib.Probability.Laws.Quantile
 public import Mathlib.MeasureTheory.Function.Floor
 
 /-!
@@ -22,8 +22,8 @@ This is Lemma 2.2 of Shmalo, with the uniform random bijection replaced by a rot
 
 ## Main results
 
-* `MathFin.hasLaw_quantile_fract`: each grid copy has law `T`.
-* `MathFin.abs_sum_quantile_fract_sub_le`: the sum is within `L` of `k` times the mean.
+* `MathFinLib.hasLaw_quantile_fract`: each grid copy has law `T`.
+* `MathFinLib.abs_sum_quantile_fract_sub_le`: the sum is within `L` of `k` times the mean.
 
 ## References
 
@@ -37,7 +37,7 @@ complete mixability, quantile coupling, stratified sampling, MSC 60E05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -315,4 +315,4 @@ theorem measurable_quantile_param {β : Type*} [MeasurableSpace β] (μ : β →
   exact ((measurable_snd measurableSet_Ioo).inter (measurableSet_le measurable_snd hc)).union
     ((measurable_snd measurableSet_Ioo).compl.inter (MeasurableSet.const _))
 
-end MathFin
+end MathFinLib

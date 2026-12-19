@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 
 /-! # Raw SVI and the rationalised Durrleman condition
@@ -50,7 +50,7 @@ raw SVI, Durrleman condition, rationalization, variance slope, MSC 91G20, JEL G1
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 
 /-- The five parameters `(a, b, ρ, m, σ)` of a raw SVI slice. No sign conditions are built in. -/
@@ -180,4 +180,4 @@ theorem durrleman_nonneg_iff (p : Params) (hs : 0 < p.sigma)
     exact (sign_at_strike p hs t ht (hw _)).mpr (h t ht)
 
 end SVI
-end MathFin
+end MathFinLib

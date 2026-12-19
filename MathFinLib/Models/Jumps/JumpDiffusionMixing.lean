@@ -5,15 +5,15 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.CompoundPoissonMGF
-public import MathFin.Models.BlackScholes.Forward
-public import MathFin.Models.BlackScholes.Put
-public import MathFin.Models.BlackScholes.PutGreeks
-public import MathFin.Models.ModelFree.PriceBounds
-public import MathFin.Models.BlackScholes.SpotConvexity
-public import MathFin.Probability.Analysis.AffineMinorant
-public import MathFin.Probability.Analysis.IndepFreezing
-public import MathFin.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Jumps.CompoundPoissonMGF
+public import MathFinLib.Models.BlackScholes.Forward
+public import MathFinLib.Models.BlackScholes.Put
+public import MathFinLib.Models.BlackScholes.PutGreeks
+public import MathFinLib.Models.ModelFree.PriceBounds
+public import MathFinLib.Models.BlackScholes.SpotConvexity
+public import MathFinLib.Probability.Analysis.AffineMinorant
+public import MathFinLib.Probability.Analysis.IndepFreezing
+public import MathFinLib.Probability.Gaussian.NormalQuantile
 
 /-!
 # Jump-diffusions with an arbitrary jump law
@@ -94,7 +94,7 @@ MSC 91G20, MSC 60G51, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -607,4 +607,4 @@ theorem put_poisson_mixture (h : JumpDiffusionHyp Q Λ Z N J)
 
 end JumpDiffusionHyp
 
-end MathFin
+end MathFinLib

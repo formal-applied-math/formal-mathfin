@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
+public import MathFinLib
 
 /-!
 # Using the library: a Black–Scholes market with every hypothesis discharged
@@ -18,7 +18,7 @@ checked by `norm_num`.
 
 1. The market (`sampleMarket`): spot `100`, physical drift `8%`, rate `5%`, volatility `20%`, the
    information of the Brownian motion, and the money market as numéraire
-   (`MathFin.Contracts.BlackScholes.market`).
+   (`MathFinLib.Contracts.BlackScholes.market`).
 2. The pricing measure (`sampleQ`): the Girsanov measure of the market price of risk
    `(8% − 5%)/20%` at a one-year horizon.
 3. `sampleMarket_checked`: `sampleQ` is a pricing measure of the market up to one year, and under
@@ -27,7 +27,7 @@ checked by `norm_num`.
 
 ## What the library supplies
 
-* `MathFin.Contracts.BlackScholes.market`, `isPricingMeasure_constGirsanovMeasure`,
+* `MathFinLib.Contracts.BlackScholes.market`, `isPricingMeasure_constGirsanovMeasure`,
   `price_europeanCall_constGirsanovMeasure`: the market, its pricing measure, and the call's price
   under it.
 * `ProbabilityTheory.isBrownianReal_brownian`, `measurable_brownian`: the Brownian motion.
@@ -43,7 +43,7 @@ constant drift, rate and volatility, and no dividends or transaction costs.
 ## Source
 
 The shape of the file follows the binomial example
-(`MathFinExamples/Applications/BinomialTree.lean`).
+(`MathFinLibExamples/Applications/BinomialTree.lean`).
 The numbers are illustrative.
 -/
 
@@ -51,9 +51,9 @@ The numbers are illustrative.
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
-open MathFin MathFin.Contracts MathFin.Contracts.BlackScholes
+open MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes
 
-namespace MathFinExamples.BlackScholesMarket
+namespace MathFinLibExamples.BlackScholesMarket
 
 /-- The sample market: spot `100`, physical drift `8%`, rate `5%`, volatility `20%`, driven by the
 canonical Brownian motion. -/
@@ -77,4 +77,4 @@ theorem sampleMarket_checked :
     price_europeanCall_constGirsanovMeasure isBrownianReal_brownian.toIsPreBrownianReal
       measurable_brownian le_rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
 
-end MathFinExamples.BlackScholesMarket
+end MathFinLibExamples.BlackScholesMarket

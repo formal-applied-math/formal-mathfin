@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Identity
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Kernel
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.SharpEdge
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.Identity
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.Kernel
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.SharpEdge
 
 /-!
 # The master identity of the actual put
@@ -32,9 +32,9 @@ MSC 35R35, MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.BlackScholes.AmericanPut.Stopping
+open MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Set Filter MeasureTheory Stopping
 open scoped Topology ComplexOrder
 noncomputable section
@@ -136,4 +136,4 @@ theorem balanceEntire_masterIdentity (hk : 0 < k) (hh : 0 ≤ h) :
   exact balance_rate_real hk hh hl ha haz
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

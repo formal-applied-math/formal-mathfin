@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Girsanov.NovikovIto
-public import MathFin.Probability.Brownian.Girsanov.GirsanovFiltered
+public import MathFinLib.Probability.Brownian.Girsanov.NovikovIto
+public import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
 
 /-!
 # Girsanov's theorem under Novikov's condition
@@ -33,9 +33,9 @@ moment bound on the densities:
 
 ## Main results
 
-* `MathFin.isExpQMartingale_of_novikov`: `IsExpQMartingale Q 𝓕 B^θ T` for the class `φ` of `θ` in
+* `MathFinLib.isExpQMartingale_of_novikov`: `IsExpQMartingale Q 𝓕 B^θ T` for the class `φ` of `θ` in
   `L²(trimMeasureT T)`, with the drift `driftContinuousMod T φ` of the bounded theorems.
-* `MathFin.girsanov_of_novikov`: for a predictable `θ` with almost surely integrable slices
+* `MathFinLib.girsanov_of_novikov`: for a predictable `θ` with almost surely integrable slices
   `θ_·(ω)²` and `E exp(½∫₀ᵀθ² ds) < ∞`, the measure `Q` is a probability measure and `B^θ` is
   Brownian on `[0,T]` under it (`IsBrownianOn`) with every increment independent of the past.
 
@@ -62,9 +62,9 @@ Brownian motion with drift, MSC 60H05, MSC 60G44, MSC 60J65
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
@@ -358,4 +358,4 @@ theorem girsanov_of_novikov (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measu
   exact ⟨hL.toLp _, hφ, hQ, isBrownianOn_of_expMartingale h,
     fun _ _ hst htT ↦ indep_increment_of_expMartingale h hst htT⟩
 
-end MathFin
+end MathFinLib

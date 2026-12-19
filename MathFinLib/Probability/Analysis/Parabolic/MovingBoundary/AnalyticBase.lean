@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Core
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Core
 
 /-!
 # Uniform bounds for the heat kernel away from its pole
@@ -32,7 +32,7 @@ heat kernel, Gaussian bound, continuity, MSC 35K10, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 
 open Filter Set MeasureTheory
 open scoped Topology
@@ -112,4 +112,4 @@ theorem ray_bound {a : ℝ} (ha : 0 < a) :
     _ ≤ _ := by gcongr; norm_num
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

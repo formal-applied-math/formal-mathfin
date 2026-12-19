@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 public import Mathlib.Topology.Algebra.Order.Floor
 public import Mathlib.Topology.MetricSpace.Contracting
 
@@ -20,10 +20,10 @@ that argument from the particular map, so that the Lipschitz SDE and its reflect
 
 ## Main results
 
-* `MathFin.Volterra.setIntegral_pow_Ioc_timeMeasure`: `∫₀ˢ uⁿ du = sⁿ⁺¹ / (n + 1)`.
-* `MathFin.Volterra.volterra_iterate_le`: the band energy of the `n`-th iterate difference is at
+* `MathFinLib.Volterra.setIntegral_pow_Ioc_timeMeasure`: `∫₀ˢ uⁿ du = sⁿ⁺¹ / (n + 1)`.
+* `MathFinLib.Volterra.volterra_iterate_le`: the band energy of the `n`-th iterate difference is at
   most `(K s)ⁿ / n!` times the squared norm of the starting difference.
-* `MathFin.Volterra.existsUnique_fixedPoint_of_volterra`: a self-map of a complete normed group
+* `MathFinLib.Volterra.existsUnique_fixedPoint_of_volterra`: a self-map of a complete normed group
   whose band energies satisfy the Volterra inequality has exactly one fixed point.
 
 ## References
@@ -41,10 +41,10 @@ MSC 60H10
 open MeasureTheory Filter Topology
 open scoped NNReal
 
-namespace MathFin.Volterra
+namespace MathFinLib.Volterra
 
-open MathFin.ItoIntegralL2 (timeMeasure)
-open MathFin.ItoIntegralProcessGeneral (timeMeasure_Ioc_eq_interval)
+open MathFinLib.ItoIntegralL2 (timeMeasure)
+open MathFinLib.ItoIntegralProcessGeneral (timeMeasure_Ioc_eq_interval)
 
 /-- `∫₀ˢ uⁿ du = sⁿ⁺¹/(n+1)` against `timeMeasure` (the Lebesgue measure on `ℝ≥0`). -/
 theorem setIntegral_pow_Ioc_timeMeasure (n : ℕ) (s : ℝ≥0) :
@@ -126,4 +126,4 @@ theorem existsUnique_fixedPoint_of_volterra [CompleteSpace E] (hK : 0 ≤ K)
 
 end Picard
 
-end MathFin.Volterra
+end MathFinLib.Volterra

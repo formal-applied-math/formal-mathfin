@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Models.BlackScholes.Price
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.Price
 
 /-!
 # Lognormal calls in present-value units
@@ -53,7 +53,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -215,4 +215,4 @@ theorem bs_dividends_RHS_eq_bsGarmanCallFormula (S K r q σ T : ℝ) (hS : 0 < S
   rw [← bsd1_eq_gbsd1_dividends S K r q σ T hS hK,
       ← bsd2_eq_gbsd2_dividends S K r q σ T hS hK]
 
-end MathFin
+end MathFinLib

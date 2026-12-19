@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Estimates
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Kernel
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Convolution
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Estimates
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Kernel
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Convolution
 
 /-! # Bounds on the recent part of the history integral
 
@@ -30,7 +30,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Set MeasureTheory
 noncomputable section
 
@@ -192,4 +192,4 @@ theorem new_bound {A : ℝ} (ha : 0 < A) : ∃ C : ℝ, 0 < C ∧ NewBound A C :
         (by ring)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

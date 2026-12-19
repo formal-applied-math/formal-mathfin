@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Core
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Tau
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Jump
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Core
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Tau
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Jump
 public import Mathlib.Analysis.Calculus.Deriv.Inverse
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Tactic.FieldSimp
@@ -37,7 +37,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data
 open MeasureTheory Set Filter
 open scoped Topology
 
@@ -99,4 +99,4 @@ theorem J_nonneg (he : D.Exterior) (hl : D.Lip) {t : ℝ} (ht : 0 < t) :
   have hq := nonneg_of_mul_nonneg_right h (Real.exp_pos _)
   simpa only [div_mul_cancel₀ _ (D.qp ht).ne'] using mul_nonneg hq (D.qp ht).le
 
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data

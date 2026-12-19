@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.InnerProductSpace.Basic
@@ -46,7 +46,7 @@ polynomial barrier, bounded drift, subsolution, propagation barrier, MSC 35K10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set
 open scoped ContDiff
@@ -120,4 +120,4 @@ theorem decayingBump_subsolution {L M η a D x t : ℝ}
     (positiveBump_operator (x := x) hL hD)
   nlinarith
 
-end MathFin
+end MathFinLib

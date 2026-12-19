@@ -5,14 +5,14 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.StochasticIntegralVersion
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
+public import MathFinLib.Probability.Brownian.Ito.StochasticIntegralVersion
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
 
 /-!
 # Joint Stochastic Integral
 
-Process-domain argument adapted from MathFin.StochasticIntegralCharacterisation,
+Process-domain argument adapted from MathFinLib.StochasticIntegralCharacterisation,
 copyright (c) 2026 Raphael Coelho. Released under Apache 2.0 license.
 
 ## Main definitions
@@ -37,12 +37,12 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto.CommonIntegral
+namespace MathFinLib.FilteredIto.CommonIntegral
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
-      MathFin.FilteredIto.CommonLocality
-open MathFin (tendsto_eLpNorm_sub_of_dominated_convergence)
-open MathFin.StochasticIntegralCharacterisation (PredictableL2Version predictableL2Domain
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
+      MathFinLib.FilteredIto.CommonLocality
+open MathFinLib (tendsto_eLpNorm_sub_of_dominated_convergence)
+open MathFinLib.StochasticIntegralCharacterisation (PredictableL2Version predictableL2Domain
       predictableL2Class)
 open scoped NNReal ENNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -177,8 +177,8 @@ theorem sIntegral_bottomBand (hB : IsFilteredPreBrownian B ℱ μ) (i : ℝ≥0)
   have hclass : hv.2.1.toLp _ = hv'.2.1.toLp _ := by
     refine MemLp.toLp_congr _ _ ?_
     filter_upwards [ae_fst_mem_Ioc_trimMeasureT (μ := μ) T ℱ] with z hz
-    rw [MathFin.StochasticIntegralCharacterisation.uncurry_band,
-      MathFin.StochasticIntegralCharacterisation.uncurry_bottomBand_of_ne_zero i
+    rw [MathFinLib.StochasticIntegralCharacterisation.uncurry_band,
+      MathFinLib.StochasticIntegralCharacterisation.uncurry_bottomBand_of_ne_zero i
           X hz.1.ne']
   have hband := sIntegral_band (T := T) (ℱ := ℱ) hB (zero_le : (0 : ℝ≥0) ≤ i) hXm hC
   simp only [sIntegral, integrandLp_eq hv, integrandLp_eq hv'] at hband ⊢
@@ -343,7 +343,7 @@ of the stopped driver, including kernels depending on both drivers. -/
 theorem isStochasticIntegral_stopped (hB : IsFilteredPreBrownian B ℱ μ) :
     IsStochasticIntegral μ (fun t ↦ B (min t T)) ℱ (sIntegral T ℱ hB) (predictableL2Domain μ ℱ
           (trimMeasureT (μ := μ) T ℱ)) :=
-  MathFin.StochasticIntegralCharacterisation.General.isStochasticIntegral_of_predictable_versions
+  MathFinLib.StochasticIntegralCharacterisation.General.isStochasticIntegral_of_predictable_versions
     (generateFrom_predictableRect ℱ)
     (isRiemannStieltjesExtension (T := T) hB)
     (fun _ ⟨V, hV⟩ ↦ ⟨V, hV.1.stronglyMeasurable, hV.2.2⟩)
@@ -370,4 +370,4 @@ theorem sIntegral_curry_ae_eq_continuousMod (hB : IsFilteredPreBrownian B ℱ μ
   rw [sIntegral_curry, ← CommonProcessGeneral.itoProcessCLM_terminal_eq hB T hB.measurable_eval]
   exact hh.symm
 
-end MathFin.FilteredIto.CommonIntegral
+end MathFinLib.FilteredIto.CommonIntegral

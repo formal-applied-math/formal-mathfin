@@ -5,7 +5,7 @@ Authors: Raphael Coelho, axknxla
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import BrownianMotion.StochasticIntegral.LocalMartingale
 public import Mathlib.Probability.Process.HittingTime
 
@@ -69,7 +69,7 @@ MSC 60J65
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal Topology
@@ -338,4 +338,4 @@ theorem martingale_stoppedProcess_of_ae_eq [IsFiniteMeasure μ] {𝓕 : Filtrati
   exact (condExp_congr_ae (hstop j)).trans <|
     ((hM.stoppedProcess_indicator hMc hτ).2 i j hij).trans (hstop i).symm
 
-end MathFin
+end MathFinLib

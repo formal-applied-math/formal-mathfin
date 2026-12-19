@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.Tauberian.Subtract
-public import MathFin.Probability.Fourier.Tauberian.Test
-public import MathFin.Probability.Fourier.Tauberian.Weight
-public import MathFin.Probability.Fourier.Tauberian.Smooth
-public import MathFin.Probability.Fourier.Tauberian.Squeeze
+public import MathFinLib.Probability.Fourier.Tauberian.Subtract
+public import MathFinLib.Probability.Fourier.Tauberian.Test
+public import MathFinLib.Probability.Fourier.Tauberian.Weight
+public import MathFinLib.Probability.Fourier.Tauberian.Smooth
+public import MathFinLib.Probability.Fourier.Tauberian.Squeeze
 
 /-!
 # Recovery of the leading coefficient from local averages
@@ -39,7 +39,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter MeasureTheory Set
 open scoped Topology FourierTransform ContDiff ComplexOrder
 noncomputable section
@@ -153,4 +153,4 @@ theorem edge_tauberian {A : ℂ → ℂ} {ρ : ℝ} {f : ℝ → ℝ}
   simp [RCLike.re_to_complex]
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.ErlangSum
+public import MathFinLib.Probability.Laws.ErlangSum
 public import Mathlib.Probability.Distributions.Poisson.Basic
 
 /-!
@@ -50,7 +50,7 @@ Poisson marginal law, MSC 60G55, MSC 60E05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal Nat
@@ -282,4 +282,4 @@ theorem map_count_eq_poissonMeasure [IsProbabilityMeasure μ]
 
 end PoissonCounting
 
-end MathFin
+end MathFinLib

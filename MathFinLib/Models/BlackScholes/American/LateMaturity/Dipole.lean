@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.StrictFloor
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Barrier
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.StrictFloor
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Barrier
 
 /-! # A heat dipole below the perpetual deficit on the strike half-line
 
@@ -52,7 +52,7 @@ MSC 35K10, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 open Filter Set Stopping Boundary Hyper
 open scoped Topology
 noncomputable section
@@ -308,4 +308,4 @@ theorem moving_dipole {k h m v d t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hm : 0 < 
     add_comm y b] using h
 
 end
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
 
 /-!
 # The Wiener integral of a step indicator is the increment
@@ -39,7 +39,7 @@ step kernel, MSC 60H05, MSC 60J65
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -63,4 +63,4 @@ lemma wienerIntegralLp_stepIndicator (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
   exact LinearMap.extendOfNorm_eq (stepAssembly_denseRange T)
     ⟨1, fun z ↦ by rw [one_mul]; exact (wiener_assembly_isometry hB T z).le⟩ _
 
-end MathFin
+end MathFinLib

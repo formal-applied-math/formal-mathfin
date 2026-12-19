@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Credit.KMVMerton
-public import MathFin.Models.BlackScholes.RiskNeutralProbabilities
+public import MathFinLib.Models.Credit.KMVMerton
+public import MathFinLib.Models.BlackScholes.RiskNeutralProbabilities
 
 /-!
 # KMV-Merton structural model: probabilistic content of `kmvPD`
@@ -48,7 +48,7 @@ distance to default, MSC 91G40, MSC 91G20, JEL G33
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -96,4 +96,4 @@ theorem survival_probability_eq_Phi_distanceToDefault
       Phi (kmvDistanceToDefault V_0 F r σ_V T) := by
   rw [riskNeutralProb_S_T_gt_K h, kmvDistanceToDefault_eq_bsd2 V_0 F r σ_V T hV hF]
 
-end MathFin
+end MathFinLib

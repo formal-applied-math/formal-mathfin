@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Credit.KMVMerton
-public import MathFin.Probability.Analysis.IndepFreezing
-public import MathFin.Risk.Credit.BernoulliMixture
+public import MathFinLib.Models.Credit.KMVMerton
+public import MathFinLib.Probability.Analysis.IndepFreezing
+public import MathFinLib.Risk.Credit.BernoulliMixture
 
 /-!
 # The one-factor credit portfolio is Merton's
@@ -42,7 +42,7 @@ MSC 91G40, JEL G33, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -92,4 +92,4 @@ theorem condDefault_eq_oneFactorPD {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : 
     hε.map_eq, hset, Measure.real, measure_congr Iio_ae_eq_Iic, ← Phi_def]
   rfl
 
-end MathFin
+end MathFinLib

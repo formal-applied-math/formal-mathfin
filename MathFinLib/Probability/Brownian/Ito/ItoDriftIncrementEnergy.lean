@@ -5,16 +5,16 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
-public import MathFin.Probability.Brownian.Ito.AdaptedProcessToLp
-public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
-public import MathFin.Probability.Discrete.DiscreteIto
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessIsometry
-public import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
-public import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
-public import MathFin.Probability.Brownian.QuadraticVariationL2
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Probability.Discrete.MartingaleTransform
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.AdaptedProcessToLp
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
+public import MathFinLib.Probability.Discrete.DiscreteIto
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessIsometry
+public import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
+public import MathFinLib.Probability.Brownian.QuadraticVariationL2
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Discrete.MartingaleTransform
 
 /-! # The increment energy of an adapted Itô integral (the discrete route, stages 2–3)
 
@@ -51,14 +51,14 @@ Itô integral, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin.ItoDriftConditional
+namespace MathFinLib.ItoDriftConditional
 
-open MathFin ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoIntegralRiemannBridge
+open MathFinLib ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoIntegralRiemannBridge
   ItoIsometryAdapted QuadraticVariationL2 ItoIntegralBrownian
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -67,7 +67,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 /-! ### Stage 2 — the bounded *adapted* coefficients (`β`, `δ` random)
 
 (Stage 1, the constant-coefficient identity, is `ito_drift_expectation_identity` in
-`MathFin/Probability/Brownian/Ito/ItoDriftExpectation`.)
+`MathFinLib/Probability/Brownian/Ito/ItoDriftExpectation`.)
 
 The data of the integrated Itô–drift identity for an Itô process with random adapted
 coefficients: a pre-Brownian motion `B` with measurable sections (path continuity of `B` is not
@@ -372,4 +372,4 @@ theorem incrementEnergy {u v : ℝ≥0} (huv : u ≤ v) (hvT : v ≤ T) :
 
 end AdaptedData
 
-end MathFin.ItoDriftConditional
+end MathFinLib.ItoDriftConditional

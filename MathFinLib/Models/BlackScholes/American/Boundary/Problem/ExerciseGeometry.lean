@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.DividendProblem
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.DividendProblem
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-!
@@ -35,7 +35,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution
 
 open Set Filter
 open scoped Topology ContDiff
@@ -130,4 +130,4 @@ theorem price_supersolution_off_boundary (hp : ContinuousBoundaryPutSolution k h
     nlinarith [hp.dividend_le_rate]
   · exact ⟨hp.price_contDiffAt ht hc,(hp.equation x t ht hc).ge⟩
 
-end MathFin.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution
+end MathFinLib.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution

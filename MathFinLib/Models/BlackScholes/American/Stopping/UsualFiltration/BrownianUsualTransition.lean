@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Brownian.Transition
-public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.UsualBrownianValue
+public import MathFinLib.Models.BlackScholes.American.Stopping.Brownian.Transition
+public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.UsualBrownianValue
 
 /-! # Gaussian log-state transitions in the completed usual Brownian filtration
 
@@ -35,11 +35,11 @@ MSC 60J65
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
-open MathFin.ItoLocalMartingale (nullAugmentation supermartingale_nullAugmentation)
+open MathFinLib.ItoLocalMartingale (nullAugmentation supermartingale_nullAugmentation)
 
 /-- The `brownianHeatFlow` of `f` over time `(σ^2*(T-min t T)).toNNReal`, started from the log
 state `logState brownian β σ x (min t T) ω` shifted by `β*(T-min t T)`. -/
@@ -135,4 +135,4 @@ theorem brownianLogState_usual_isGaussianMarkov (β σ x : ℝ) :
   ext ω
   simp only [brownianTerminalValue,min_eq_left hij]
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

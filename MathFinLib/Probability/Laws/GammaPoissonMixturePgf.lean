@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonPgf
+public import MathFinLib.Probability.Jumps.PoissonPgf
 public import Mathlib.Probability.Distributions.Gamma
 public import Mathlib.Probability.Moments.Basic
 
@@ -60,7 +60,7 @@ default count, sector risk factor, MSC 91G40, MSC 60E10, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped NNReal ENNReal
@@ -170,4 +170,4 @@ theorem poissonMeasure_real_compl_singleton_zero (lam : ℝ≥0) :
 
 end GammaPoissonMixturePgf
 
-end MathFin
+end MathFinLib

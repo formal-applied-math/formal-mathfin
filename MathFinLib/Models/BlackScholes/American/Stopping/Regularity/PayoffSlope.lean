@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.Problem
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.Problem
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.InnerProductSpace.Basic
@@ -42,7 +42,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology
@@ -140,4 +140,4 @@ theorem discountedPutSlope_tendsto {b k : ℝ} (hb : b < 0) {t D : ℝ → ℝ}
   simp only [neg_one_mul] at hp
   exact hp.congr' he.symm
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Convex.Deriv
 
 /-! # Joint continuity of the gradient of differentiable convex slices
@@ -28,7 +28,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter
 open scoped Topology
@@ -85,4 +85,4 @@ theorem continuousAt_deriv_convex_slices {f : ℝ → ℝ → ℝ}
     change 0 < z.1 at hz0
     exact ((hc z.2 hzt).deriv_le_slope hz0.le hR.le hzR (hd z.1 z.2 hz0 hzt)).trans_lt hu
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

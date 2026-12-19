@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-! # Differentiation of a continuous compact-data kernel integral
@@ -27,7 +27,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory Metric
 open scoped Topology
@@ -75,4 +75,4 @@ theorem compact_kernelIntegral_hasDeriv {g : ℝ → ℝ} (hg : Continuous g)
     ((hg.integrable_of_hasCompactSupport hc).norm.const_mul C)
     (Eventually.of_forall fun y u hu => (hd u (hKU hu) y).mul_const (g y))).2
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

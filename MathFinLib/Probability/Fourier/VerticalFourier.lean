@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Fourier.Inversion
 
 /-!
@@ -37,7 +37,7 @@ Fourier transform, Fourier inversion, angular frequency, MSC 44A10, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open MeasureTheory
 open scoped FourierTransform
@@ -84,4 +84,4 @@ theorem inverseLine_invert (hg : Integrable g) (hc : ContinuousAt g 0)
     mul_div_cancel_left₀ _ hπ]
   exact h
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

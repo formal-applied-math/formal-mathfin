@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Forwards.Black76
+public import MathFinLib.Models.Forwards.Black76
 
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Models.BlackScholes.HigherGreeks
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.HigherGreeks
 
 /-!
 # Black-76 Greeks
@@ -51,7 +51,7 @@ Black-76 model, futures option, delta, gamma, vega, speed, option sensitivities,
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter Topology
 open scoped NNReal
@@ -208,4 +208,4 @@ theorem hasDerivAt_black76CallPrice_r (K σ F T r : ℝ) :
   simpa only [mul_left_comm (Real.exp (-(r * T.toNNReal))), mul_assoc] using
     hExp.mul_const (bsCallPrice K 0 σ F T)
 
-end MathFin
+end MathFinLib

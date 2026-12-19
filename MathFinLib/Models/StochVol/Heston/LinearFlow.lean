@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.Definitions
+public import MathFinLib.Models.StochVol.Heston.Definitions
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Analysis.Complex.RealDeriv
@@ -58,7 +58,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 
 open ContinuousLinearMap
 
@@ -214,4 +214,4 @@ theorem hasDerivAt_linearSystemQ (a : Real) (b c w : Complex) (t : Real) :
   rw [← h_eq]
   exact h_snd
 
-end MathFin.Heston
+end MathFinLib.Heston

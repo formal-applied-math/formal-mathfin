@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionLevy
-public import MathFin.Probability.Laws.ExponentialMGF
+public import MathFinLib.Models.Jumps.JumpDiffusionLevy
+public import MathFinLib.Probability.Laws.ExponentialMGF
 
 /-!
 # Kou's double-exponential jump-diffusion
@@ -59,7 +59,7 @@ compensator, option pricing with jumps, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -167,4 +167,4 @@ theorem JumpDiffusionProcess.martingale_iff_kou {Ω : Type*} {mΩ : MeasurableSp
   obtain ⟨hint, hval⟩ := integral_exp_kouJumpLaw hp₀ hp₁ h₁ h₂
   rw [h.martingale_iff hint hS_0 r, hval, add_sub_cancel_left]
 
-end MathFin
+end MathFinLib

@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.PickContinuation
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.PickContinuation
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.Complex.ExponentialBounds
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakCarry
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakCarry
 
 
 /-! # The real log gap of the stopping boundary
@@ -34,7 +34,7 @@ MSC 35R35, MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Stopping Filter
 open scoped Topology ContDiff
 noncomputable section
@@ -46,4 +46,4 @@ normalized maturity. -/
 def realLogGap (k h t : ℝ) := canonicalLogBoundary k h t - Real.log (floorBoundary k h)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

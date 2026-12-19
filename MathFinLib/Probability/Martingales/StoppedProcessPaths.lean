@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Process.Stopping
 
 /-!
@@ -34,7 +34,7 @@ MSC 60G07
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 open scoped NNReal
@@ -79,4 +79,4 @@ theorem continuous_stoppedProcess (hcont : ∀ ω, Continuous fun t ↦ X t ω)
     Continuous fun t ↦ stoppedProcess X ρ t ω :=
   (hcont ω).comp (continuous_untopA_min (ρ ω))
 
-end MathFin
+end MathFinLib

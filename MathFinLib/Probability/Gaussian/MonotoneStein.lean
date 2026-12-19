@@ -5,7 +5,7 @@ Authors: Alfredo Garcia
 -/
 module
 
-public import MathFin.Probability.Gaussian.GaussianPartialMoments
+public import MathFinLib.Probability.Gaussian.GaussianPartialMoments
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
 
 /-!
@@ -41,7 +41,7 @@ Stein's lemma, Stein inequality, Gaussian integration by parts, monotone functio
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
@@ -164,4 +164,4 @@ theorem lintegral_deriv_gaussianReal_le_of_monotone {f g : ℝ → ℝ} (hf : Mo
   congr 1 with x
   congr 2; simp; ring
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralIto
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
 
 /-!
 # The Wiener integral of a smooth kernel, by parts
@@ -22,14 +22,14 @@ the path, pathwise to the right-hand side.
 
 ## Main definitions
 
-* `MathFin.WienerByParts.kernelLp`: a continuous kernel as an element of `L²((0, t])`.
+* `MathFinLib.WienerByParts.kernelLp`: a continuous kernel as an element of `L²((0, t])`.
 
 ## Main results
 
-* `MathFin.WienerByParts.tendsto_riemann_byParts`: the deterministic Abel summation, for a
+* `MathFinLib.WienerByParts.tendsto_riemann_byParts`: the deterministic Abel summation, for a
   continuous path `β` and a `C¹` function `g`, the Riemann sums on the uniform partitions tend to
   `g(T) β(T) - g(0) β(0) - ∫₀ᵀ g' β`.
-* `MathFin.WienerByParts.wienerIntegralLp_kernelLp_ae_eq`: the Wiener integral of `g` is almost
+* `MathFinLib.WienerByParts.wienerIntegralLp_kernelLp_ae_eq`: the Wiener integral of `g` is almost
   surely `g(t) B_t - ∫₀ᵗ g'(s) B_s ds`.
 
 ## References
@@ -44,12 +44,12 @@ Wiener integral, integration by parts, Riemann sums, deterministic integrand, MS
 
 @[expose] public section
 
-namespace MathFin.WienerByParts
+namespace MathFinLib.WienerByParts
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (ae_fst_mem_Ioc_trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (ae_fst_mem_Ioc_trimMeasureT)
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge WienerIntegralIto WienerIntegralL2
 
 /-- **Abel summation along the uniform partitions.** For a continuous path `β` and a `C¹` function
@@ -249,4 +249,4 @@ theorem wienerIntegralLp_kernelLp_ae_eq (hB : IsPreBrownianReal B μ)
     rw [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, hemb]
   rw [hc, hω, h0, mul_zero, sub_zero]
 
-end MathFin.WienerByParts
+end MathFinLib.WienerByParts

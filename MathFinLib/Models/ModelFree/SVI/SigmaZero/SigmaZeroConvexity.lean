@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.SigmaZero.SigmaZeroDerivatives
-public import MathFin.Probability.Analysis.ConvexKink
-public import MathFin.Models.ModelFree.SVI.Durrleman.BlackScholesBridge
+public import MathFinLib.Models.ModelFree.SVI.SigmaZero.SigmaZeroDerivatives
+public import MathFinLib.Probability.Analysis.ConvexKink
+public import MathFinLib.Models.ModelFree.SVI.Durrleman.BlackScholesBridge
 
 /-! # Convexity of the call at zero scale
 
@@ -42,7 +42,7 @@ zero-scale SVI, call convexity at kink, one-sided derivative jump, MSC 91G20, JE
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Real ProbabilityTheory Set
 open ForwardSmile (dpl dmi blackForm)
@@ -129,8 +129,8 @@ theorem blackCall_continuousOn (p : Params) (hw : ∀ k : ℝ, 0 < variance p k)
   have hp : Continuous (fun k ↦ dpl k (variance p k)) := by
     simp only [dpl_eq_rootVariance]
     exact (continuous_id.neg.div hr hn).add (hr.div_const 2)
-  have hphi : Continuous MathFin.Phi := continuous_iff_continuousAt.mpr
-    (fun x ↦ (MathFin.hasDerivAt_Phi x).continuousAt)
+  have hphi : Continuous MathFinLib.Phi := continuous_iff_continuousAt.mpr
+    (fun x ↦ (MathFinLib.hasDerivAt_Phi x).continuousAt)
   have hc : Continuous (fun k ↦ blackForm k (variance p k)) := (hphi.comp hp).sub
     (Real.continuous_exp.mul (hphi.comp hm))
   exact hc.comp_continuousOn (Real.continuousOn_log.mono (fun x hx ↦ ne_of_gt hx))
@@ -220,4 +220,4 @@ theorem sigmaZero_bsSmile_convex_iff (p : Params) (hs : p.sigma = 0)
     exact ((sigmaZero_blackCall_convex_iff p hs hb hw).mpr hg).congr he
 
 end SVI
-end MathFin
+end MathFinLib

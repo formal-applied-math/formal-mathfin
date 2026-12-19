@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.Model
+public import MathFinLib.Models.Binomial.Model
 
 /-!
 # Second Fundamental Theorem of Asset Pricing (single-period binomial form)
@@ -46,7 +46,7 @@ risk-neutral probability, replication, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -71,4 +71,4 @@ theorem second_FTAP_single_period {u d r : ℝ} (h : BinomialNoArb u d r) :
     rw [eq_div_iff h_ud_ne]
     exact h_solve
 
-end MathFin
+end MathFinLib

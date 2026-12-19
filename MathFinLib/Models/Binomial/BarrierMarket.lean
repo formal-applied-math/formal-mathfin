@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.Market
-public import MathFin.Models.Binomial.BarrierReflection
-public import MathFin.Contracts.Instruments.Options
+public import MathFinLib.Models.Binomial.Market
+public import MathFinLib.Models.Binomial.BarrierReflection
+public import MathFinLib.Contracts.Instruments.Options
 
 /-!
 # The binomial market prices the up-and-in knock-in by reflection
@@ -50,7 +50,7 @@ MSC 91G20, MSC 60G50, JEL G13
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Contracts.Binomial
+namespace MathFinLib.Contracts.Binomial
 
 variable {n : ℕ} {u ρ h S₀ : ℝ}
 
@@ -156,4 +156,4 @@ theorem price_upAndIn_market (hu : 1 < u) (hS : 0 < S₀) (hh : 0 < h)
   rw [hdefl ω, eval_upAndInPayoff]
   exact congrArg _ (if_congr (hmon ω) (hpay ω) rfl)
 
-end MathFin.Contracts.Binomial
+end MathFinLib.Contracts.Binomial

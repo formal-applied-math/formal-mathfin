@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Ring.IsFormallyReal
 public import Mathlib.RingTheory.Trace.Basic
 public import Mathlib.Analysis.Normed.Field.Basic
@@ -40,7 +40,7 @@ repeated root, nilpotent trace, quotient ring trace, MSC 15A63, MSC 12D10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 open Polynomial
 
 /-- Evaluation at `c` on `ℝ[X]/((X − c)ʳ)`, for `r > 0`. -/
@@ -88,4 +88,4 @@ theorem trace_realRoot_component (c : ℝ) (r : ℕ) (hr : 0 < r)
   rw [hdim, nsmul_eq_mul] at hz
   exact sub_eq_zero.mp hz
 
-end MathFin
+end MathFinLib

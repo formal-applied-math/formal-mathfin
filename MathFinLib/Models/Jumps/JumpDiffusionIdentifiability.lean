@@ -6,9 +6,9 @@ Authors: Raphael Coelho
 module
 
 public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
-public import MathFin.Models.Jumps.JumpDiffusionLevy
-public import MathFin.Models.Jumps.JumpDiffusionProcess
-public import MathFin.Probability.Laws.Esscher
+public import MathFinLib.Models.Jumps.JumpDiffusionLevy
+public import MathFinLib.Models.Jumps.JumpDiffusionProcess
+public import MathFinLib.Probability.Laws.Esscher
 public import Mathlib.Algebra.Ring.IsFormallyReal
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
@@ -59,7 +59,7 @@ drift and variance recovery, MSC 60G51, MSC 91G20, MSC 62F10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped NNReal
@@ -279,4 +279,4 @@ theorem jumpDiffusionIncrementLaw_eq_iff {b₁ b₂ σ₁ σ₂ : ℝ} {Λ₁ Λ
     have hσ' : (σ₁ : ℂ) ^ 2 = σ₂ ^ 2 := by exact_mod_cast hσ
     rw [hσ']
 
-end MathFin
+end MathFinLib

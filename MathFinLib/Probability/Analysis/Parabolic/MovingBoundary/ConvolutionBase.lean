@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Weights
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Weights
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -31,7 +31,7 @@ integrability, weights, improper integral, MSC 35K10, MSC 35R35, MSC 91G20, JEL 
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
@@ -58,4 +58,4 @@ theorem shape_int :
   norm_num [g]
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

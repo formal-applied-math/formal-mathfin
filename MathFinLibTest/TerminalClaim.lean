@@ -5,7 +5,7 @@ Authors: Huishu Xue
 -/
 module
 
-public import MathFin
+public import MathFinLib
 
 /-!
 # Compatibility and generality of terminal-claim pricing
@@ -17,7 +17,7 @@ types, and a measurable payoff supplied directly as a function.
 
 @[expose] public section
 
-open MathFin MathFin.Contracts MeasureTheory ProbabilityTheory Filter
+open MathFinLib MathFinLib.Contracts MeasureTheory ProbabilityTheory Filter
 open scoped NNReal Topology
 
 variable {ι Ω : Type*} [MeasurableSpace Ω] (M : Market ι Ω) (Q : Measure Ω)

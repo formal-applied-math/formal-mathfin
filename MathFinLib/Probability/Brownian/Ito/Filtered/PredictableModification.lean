@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import BrownianMotion.StochasticIntegral.Predictable
 
 /-!
@@ -27,13 +27,14 @@ predictable and equals `Y` on the good paths.
 
 ## Main definitions
 
-* `MathFin.FilteredIto.gridPoint`: the largest grid point of mesh `1 / (n + 1)` strictly below `t`.
+* `MathFinLib.FilteredIto.gridPoint`: the largest grid point of mesh `1 / (n + 1)` strictly below
+  `t`.
 
 ## Main results
 
-* `MathFin.FilteredIto.exists_predictable_modification`: an adapted process with almost surely
+* `MathFinLib.FilteredIto.exists_predictable_modification`: an adapted process with almost surely
   continuous paths on `[0, T]` has a predictable modification, indistinguishable on `[0, T]`.
-* `MathFin.FilteredIto.IsStronglyPredictable.stronglyAdapted`: a predictable process is adapted.
+* `MathFinLib.FilteredIto.IsStronglyPredictable.stronglyAdapted`: a predictable process is adapted.
 
 ## References
 
@@ -50,7 +51,7 @@ predictable process, modification, left-continuous process, adapted process, MSC
 open MeasureTheory Filter Topology Set
 open scoped NNReal
 
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 
 /-- A predictable process is adapted: it is progressively measurable. -/
 theorem IsStronglyPredictable.stronglyAdapted {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -141,4 +142,4 @@ theorem exists_predictable_modification {Y : ℝ≥0 → Ω → ℝ} (hY : Stron
     exact (hω t ⟨zero_le, ht⟩).tendsto.comp
       (tendsto_nhdsWithin_iff.mpr ⟨tendsto_gridPoint t, Eventually.of_forall hmem⟩)
 
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

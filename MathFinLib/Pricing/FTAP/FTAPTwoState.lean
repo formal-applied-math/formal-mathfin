@@ -13,7 +13,7 @@ the paper, restricted to the one-period, one-asset, two-state case for
 concreteness. The general finite-state FTAP — both directions, multiple
 assets — is in `Pricing/FTAP/FTAPMultiState.lean`.
 
-Author of this MathFin Lean 4 adaptation: Raphael Coelho.
+Author of this MathFinLib Lean 4 adaptation: Raphael Coelho.
 Original Lean derivation: Tamás Nagy (SSRN 6336503, 2026).
 Copyright (c) 2026 Raphael Coelho (this adaptation).
 Mathematical content and original Lean code © Tamás Nagy 2026, used here
@@ -22,7 +22,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
@@ -75,7 +75,7 @@ one-period binomial, JEL G13, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **EMM existence in a two-state market**: there exists a strictly
 positive probability `(q_up, q_down)` summing to `1` such that
@@ -166,4 +166,4 @@ theorem emm_of_trivial_market :
     HasEMMTwoState 0 0 :=
   ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, by norm_num⟩
 
-end MathFin
+end MathFinLib

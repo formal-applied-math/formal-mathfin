@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.HeatEnvelope
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.HeatEnvelope
 
 /-! # A global upper estimate at the sharp heat scale
 
@@ -43,9 +43,9 @@ JEL G13
 
 @[expose] public section
 
-open MathFin.BlackScholes.AmericanPut.Stopping
+open MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 open Stopping Boundary Hyper Set
 noncomputable section
 
@@ -207,4 +207,4 @@ theorem canonicalLogBoundary_gap_le_upperCoeff_tailScale (hk : 0 < k) (hh : 0 â‰
   linarith only [h]
 
 end
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

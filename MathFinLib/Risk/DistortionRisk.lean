@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.NormalQuantile
-public import MathFin.Probability.Gaussian.NormalTail
-public import MathFin.Probability.Analysis.ConcaveAddLe
-public import MathFin.Risk.Choquet
-public import MathFin.Risk.Coherent
+public import MathFinLib.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Gaussian.NormalTail
+public import MathFinLib.Probability.Analysis.ConcaveAddLe
+public import MathFinLib.Risk.Choquet
+public import MathFinLib.Risk.Coherent
 public import Mathlib.Analysis.Calculus.Deriv.Inverse
 public import Mathlib.Analysis.Convex.Deriv
 
@@ -71,7 +71,7 @@ measure, subadditivity, MSC 91G70, MSC 28A25, JEL G22, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 
@@ -271,4 +271,4 @@ theorem isCoherentRiskMeasure_distortionRisk_wangTransform [Fintype Ω]
     (hlam : 0 ≤ lam) : IsCoherentRiskMeasure P (distortionRisk (wangTransform lam) P) :=
   isCoherentRiskMeasure_distortionRisk (isConcaveDistortion_wangTransform hlam)
 
-end MathFin
+end MathFinLib

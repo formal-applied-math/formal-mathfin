@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.BlackScholesStockDelta
-public import MathFin.Models.BlackScholes.Price
-public import MathFin.Models.BlackScholes.PricingMeasureUnique
+public import MathFinLib.Models.BlackScholes.BlackScholesStockDelta
+public import MathFinLib.Models.BlackScholes.Price
+public import MathFinLib.Models.BlackScholes.PricingMeasureUnique
 
 /-!
 # The Black–Scholes call price, superreplication, and the delta hedge
@@ -38,10 +38,10 @@ Black–Scholes, arbitrage-free price, superreplication, delta hedge, MSC 91G20,
 
 @[expose] public section
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 open MeasureTheory ProbabilityTheory ItoIntegralAgainstMartingale MarketCompletenessInPrice
-open MathFin.ItoIntegralL2 (natFiltration)
+open MathFinLib.ItoIntegralL2 (natFiltration)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -133,4 +133,4 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
       (K := K) (r := r) hT hS₀ hK hσ).2
     exact ⟨ψ, hψ, ae_eq_hedgeDelta_of_replicates hB hBm hBc hT hS₀ hK hσ ψ hψ, huniq⟩
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

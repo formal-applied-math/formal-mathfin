@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.Data
+public import MathFinLib.Probability.Fourier.SpectralPackets.Data
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.Complex.CauchyIntegral
@@ -38,7 +38,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -144,4 +144,4 @@ theorem Rep.differentiate (hf : Rep T ρ f w) :
   exact ((kernel_derivative (z := t) hf.toSpectrum ht).2.comp_ofReal.congr_of_eventuallyEq he).deriv
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

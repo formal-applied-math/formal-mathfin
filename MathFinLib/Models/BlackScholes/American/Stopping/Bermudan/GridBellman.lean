@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.GridReindexing
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.ContactRule
-public import MathFin.Probability.Discrete.DiscreteStoppingValue
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.GridReindexing
+public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.ContactRule
+public import MathFinLib.Probability.Discrete.DiscreteStoppingValue
 
 /-! # Snell envelope (the Bellman recursion) and attained optimality on physical exercise grids
 
@@ -38,7 +38,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -50,7 +50,7 @@ theorem gridReward_adapted (ha : Adapted 𝓕 W) (K r q σ S : ℝ) (T δ : ℝ�
     Adapted (cappedGridFiltration 𝓕 T δ) (gridReward W K r q σ S T δ) := by
   intro i
   have hw := ha (min ((i : ℝ≥0)*δ) T)
-  unfold gridReward putRewardAt putReward MathFin.gbmValue
+  unfold gridReward putRewardAt putReward MathFinLib.gbmValue
   dsimp only
   fun_prop
 
@@ -139,4 +139,4 @@ theorem canonicalOptimalGridRule_payoffs_tendsto {k h : ℝ} (hk : 0 ≤ k) (x :
     brownianUsualAmericanPut]
   rfl
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

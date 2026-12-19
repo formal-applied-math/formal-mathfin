@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.NoArbitrageDerivations
+public import MathFinLib.Pricing.NoArbitrageDerivations
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -70,7 +70,7 @@ JEL E43, JEL Q02
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-! ### Fisher's exact identity -/
 
@@ -147,4 +147,4 @@ theorem fisherMoneyRate_sraffaOwnRate_one (m S F : ℝ) (hS : S ≠ 0) (hF : F �
   simp only [fisherMoneyRate, sraffaOwnRate, Real.rpow_one, div_one]
   linear_combination h
 
-end MathFin
+end MathFinLib

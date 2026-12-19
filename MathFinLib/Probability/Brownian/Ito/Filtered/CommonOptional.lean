@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonItoTime
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
 public import BrownianMotion.StochasticIntegral.UniformIntegrable
 
 /-!
@@ -42,14 +42,14 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonOptional
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
-      MathFin.FilteredIto.CommonIntegral
-  MathFin.FilteredIto.CommonProcessGeneral MathFin.FilteredIto.CommonContinuous
-        MathFin.FilteredIto.CommonStopping
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
+      MathFinLib.FilteredIto.CommonIntegral
+  MathFinLib.FilteredIto.CommonProcessGeneral MathFinLib.FilteredIto.CommonContinuous
+        MathFinLib.FilteredIto.CommonStopping
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -300,4 +300,4 @@ lemma eventually_exitTime_eq {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ} {ω : Ω
     _ ≤ n := by exact_mod_cast hn
 
 end CommonOptional
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

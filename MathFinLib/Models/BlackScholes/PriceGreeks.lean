@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.HigherGreeks
-public import MathFin.Models.BlackScholes.Price
-public import MathFin.Models.BlackScholes.PutGreeks
-public import MathFin.Models.BlackScholes.PutStrikeConvexity
+public import MathFinLib.Models.BlackScholes.HigherGreeks
+public import MathFinLib.Models.BlackScholes.Price
+public import MathFinLib.Models.BlackScholes.PutGreeks
+public import MathFinLib.Models.BlackScholes.PutStrikeConvexity
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!
@@ -41,7 +41,7 @@ Black–Scholes, canonical price, Greeks, mixed partial derivatives, MSC 91G20, 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology ProbabilityTheory Real
 
@@ -293,4 +293,4 @@ theorem hasDerivAt_deriv_deriv_bsCallPrice_sigma {K r : ℝ} (hK : 0 < K)
     (eventually_gt_nhds hσ).mono fun _ hPositive ↦ bsCallPrice_eq_formula hS hK hPositive hτ
   exact hEq.deriv.deriv
 
-end MathFin
+end MathFinLib

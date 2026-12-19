@@ -5,13 +5,13 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.IntegralBase
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
-public import MathFin.Probability.Analysis.LpIndicator
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFinLib.Probability.Analysis.LpIndicator
 public import Mathlib.Probability.CondVar
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonLift
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessIsometry
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessIsometry
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
 
 /-! # The time-indexed Itô isometry for the general Itô integral (B1b)
 
@@ -46,9 +46,9 @@ MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 namespace ItoIntegralProcessGeneral
 
 open MeasureTheory ProbabilityTheory ItoIntegralL2 ItoIntegralCLM
@@ -131,4 +131,4 @@ theorem clm_band_energy (hBmeas : ∀ t, Measurable (B t)) {T : ℝ≥0}
         ring
 
 end ItoIntegralProcessGeneral
-end MathFin
+end MathFinLib

@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.PickObstruction
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.PickRange
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.PickBoundary
-public import MathFin.Probability.Analysis.CompleteMonotonicity.PickExtension
-public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.PickObstruction
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.PickRange
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.PickBoundary
+public import MathFinLib.Probability.Analysis.CompleteMonotonicity.PickExtension
+public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
 
 /-!
 # Failure of complete monotonicity at low rates
@@ -37,9 +37,9 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
-open MathFin.CompleteMonotonicity
+open MathFinLib.CompleteMonotonicity
 open Stopping Filter
 open scoped Topology ContDiff
 noncomputable section
@@ -116,4 +116,4 @@ theorem brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom
 
 end
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

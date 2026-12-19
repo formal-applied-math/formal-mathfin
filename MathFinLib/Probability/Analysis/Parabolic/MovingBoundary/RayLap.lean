@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Core
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Core
 public import Mathlib.MeasureTheory.Function.JacobianOneDim
 public import Mathlib.Tactic.FunProp
 public import Mathlib.Tactic.Linarith
@@ -38,7 +38,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
@@ -184,4 +184,4 @@ theorem ray_lap {d z : ℝ} (hd : 0 < d) (hz : 0 ≤ z) :
   exact (Real.exp_pos _).ne' (hval.symm.trans (integral_undef hn))
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

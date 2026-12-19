@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.PathMeasure
-public import MathFin.Pricing.FTAP.FTAPComplete
+public import MathFinLib.Models.Binomial.PathMeasure
+public import MathFinLib.Pricing.FTAP.FTAPComplete
 
 /-!
 # Multi-period binomial no-arbitrage through the discrete FTAP
@@ -84,7 +84,7 @@ market completeness, Harrison–Pliska, multi-period binomial, MSC 91G20, MSC 60
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped ENNReal NNReal
@@ -215,7 +215,7 @@ lemma eq_of_ae_eq_of_pos {Ω : Type*} [MeasurableSpace Ω]
 
 /-- **A martingale measure on the paths gives one on the first `T` flips.** If the discounted spot
 frozen at `T` is a `Q`-martingale for the flip filtration, the law of the first `T` flips under `Q`
-is an equivalent martingale measure, in the sense of `MathFin.IsEMM`, for the `T`-period tree,
+is an equivalent martingale measure, in the sense of `MathFinLib.IsEMM`, for the `T`-period tree,
 against any reference measure equivalent to it: the set integrals over the events of `ℱₜ` transport
 along `flips T` (`comap_flips_horizonFiltration`). -/
 theorem isEMM_horizonSpot_map {Q : Measure (ℕ → Bool)} [IsProbabilityMeasure Q]
@@ -240,7 +240,7 @@ theorem isEMM_horizonSpot_map {Q : Measure (ℕ → Bool)} [IsProbabilityMeasure
 
 /-- **An equivalent martingale measure for the `T`-period tree.** Under `BinomialNoArb u d r`,
 the law of the first `T` i.i.d. `Bernoulli(q)` flips with `q = crrUpProb u d r` is an equivalent
-martingale measure, in the sense of `MathFin.IsEMM`, for the discounted spot, against the
+martingale measure, in the sense of `MathFinLib.IsEMM`, for the discounted spot, against the
 real-world law of i.i.d. `Bernoulli(p)` flips, any `0 < p < 1`: the martingale property
 `martingale_discountedSpot` transports along `flips T` (`isEMM_horizonSpot_map`). -/
 theorem isEMM_horizonSpot (h : BinomialNoArb u d r) (S₀ : ℝ) {p q : ℝ≥0} (hp0 : 0 < p)
@@ -547,7 +547,7 @@ theorem IsEMM.eq_horizonMeasure (hS₀ : 0 < S₀) (h : BinomialNoArb u d r)
 
 /-- **The multi-period binomial market has a unique equivalent martingale measure.** Under
 `BinomialNoArb u d r` and `S₀ > 0`, for every real-world law of i.i.d. `Bernoulli(p)` flips,
-`0 < p < 1`, the `T`-period CRR market has exactly one `MathFin.IsEMM`, the i.i.d.
+`0 < p < 1`, the `T`-period CRR market has exactly one `MathFinLib.IsEMM`, the i.i.d.
 `Bernoulli(crrUpProb u d r)` law of the flips: existence is `isEMM_horizonSpot` and uniqueness
 `IsEMM.eq_horizonMeasure`. Uniqueness of the equivalent martingale measure is what the second
 fundamental theorem equates with completeness (`isCompleteMarket_horizonSpot_iff`). -/
@@ -600,4 +600,4 @@ theorem isCompleteMarket_horizonSpot (hS₀ : 0 < S₀) (h : BinomialNoArb u d r
 
 end Complete
 
-end MathFin
+end MathFinLib

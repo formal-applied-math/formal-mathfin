@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.FTAPMultiState
-public import MathFin.Probability.Analysis.StdSimplexMix
+public import MathFinLib.Pricing.FTAP.FTAPMultiState
+public import MathFinLib.Probability.Analysis.StdSimplexMix
 
 /-!
 # The fundamental superhedging bound
@@ -43,12 +43,13 @@ prices from the convex hull of the return–payoff pairs.
 
 ## Main results
 
-* `MathFin.mem_martingaleProbVectors_iff` — the martingale probability vectors are the weight
+* `MathFinLib.mem_martingaleProbVectors_iff` — the martingale probability vectors are the weight
   functions of the standard-simplex points that make every excess return fair
-* `MathFin.emm_le_superReplication` — the fundamental bound, over all martingale probability vectors
-* `MathFin.hasEMMMultiState_iff_exists_pos_mem` — the EMMs are the strictly positive ones
-* `MathFin.martingalePrice_eq_of_replicates` — the law of one price
-* `MathFin.exists_pos_price_le_superReplication` — the bound is non-vacuous under no arbitrage
+* `MathFinLib.emm_le_superReplication` — the fundamental bound, over all martingale probability
+  vectors
+* `MathFinLib.hasEMMMultiState_iff_exists_pos_mem` — the EMMs are the strictly positive ones
+* `MathFinLib.martingalePrice_eq_of_replicates` — the law of one price
+* `MathFinLib.exists_pos_price_le_superReplication` — the bound is non-vacuous under no arbitrage
 
 ## References
 
@@ -63,7 +64,7 @@ fundamental theorem of asset pricing, superhedging price, MSC 91G20, MSC 90C05, 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open scoped Matrix
 
@@ -159,4 +160,4 @@ theorem exists_pos_price_le_superReplication {M N : ℕ} [NeZero N] (z : Fin M �
     (hasEMMMultiState_iff_exists_pos_mem z).mp (hasEMM_multi_of_not_hasArbitrage z hNA)
   exact ⟨q, hq, hpos, fun Y _ _ hsr ↦ emm_le_superReplication z Y hq hsr⟩
 
-end MathFin
+end MathFinLib

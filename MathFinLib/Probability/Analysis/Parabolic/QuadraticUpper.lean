@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 
@@ -31,7 +31,7 @@ American put, optimal stopping, free boundary, parabolic regularity, MSC 35R35, 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set
 
@@ -72,4 +72,4 @@ theorem quadratic_upper_of_deriv2_upper {f : ℝ → ℝ} {b R C : ℝ}
   simp only [hf0,sub_self,zero_pow (by decide : 2 ≠ 0),mul_zero] at he
   linarith
 
-end MathFin
+end MathFinLib

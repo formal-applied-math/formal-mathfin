@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Laws.FiniteWeights
+public import MathFinLib.Init
+public import MathFinLib.Probability.Laws.FiniteWeights
 public import Mathlib.Analysis.Complex.Exponential
 
 /-!
@@ -63,7 +63,7 @@ finite-state market, MSC 91G20, JEL D53, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset
 
@@ -143,4 +143,4 @@ theorem statePricePricing_nonneg
   intros i hi
   exact mul_nonneg (hq i hi) (hX i hi)
 
-end MathFin
+end MathFinLib

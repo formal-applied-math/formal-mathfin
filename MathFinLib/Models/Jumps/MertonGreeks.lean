@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.MertonDominance
-public import MathFin.Probability.Analysis.DerivOfDeriv
-public import MathFin.Probability.Gaussian.NormalQuantile
-public import MathFin.Probability.Gaussian.NormalTail
+public import MathFinLib.Models.Jumps.MertonDominance
+public import MathFinLib.Probability.Analysis.DerivOfDeriv
+public import MathFinLib.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Gaussian.NormalTail
 public import Mathlib.Analysis.Calculus.SmoothSeries
 
 /-!
@@ -61,7 +61,7 @@ Greeks with jumps, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real Set Filter ProbabilityTheory
 open scoped NNReal Nat
@@ -474,4 +474,4 @@ theorem mertonCallFormula_strictMonoOn_sigma {S : ℝ} (hS : 0 < S) (hK : 0 < K)
   rw [(h s hs).deriv]
   exact mertonVega_pos hS hT hk hs
 
-end MathFin
+end MathFinLib

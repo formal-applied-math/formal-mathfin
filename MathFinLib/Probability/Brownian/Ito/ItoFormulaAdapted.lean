@@ -5,12 +5,12 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.AdaptedQuadraticVariation
-public import MathFin.Probability.Brownian.AdaptedRiemannStieltjes
-public import MathFin.Probability.Brownian.Ito.AdaptedDrift
-public import MathFin.Probability.Brownian.Ito.ItoProcessPredictable
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+public import MathFinLib.Probability.Brownian.AdaptedQuadraticVariation
+public import MathFinLib.Probability.Brownian.AdaptedRiemannStieltjes
+public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
+public import MathFinLib.Probability.Brownian.Ito.ItoProcessPredictable
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-! # The Itô process with adapted coefficients, and the convergences behind its Itô formula
 
@@ -66,10 +66,10 @@ stochastic integral, MSC 60H05, MSC 60H10, MSC 60J60
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
     itoContinuousMod_isStronglyPredictable)
 namespace ItoFormulaAdapted
 
@@ -162,4 +162,4 @@ theorem abs_comp_mul_le {g : ℝ → ℝ} {C₁ C : ℝ} (hg : ∀ x, |g x| ≤ 
     (mul_le_mul (hg _) (hbdd s ω) (abs_nonneg _) ((abs_nonneg _).trans (hg 0)))
 
 end ItoFormulaAdapted
-end MathFin
+end MathFinLib

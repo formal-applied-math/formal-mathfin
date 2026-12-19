@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.DilationComparison
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.DilationComparison
 
 /-!
 # An explicit time-derivative bound and the dilation derivative at scale one
@@ -40,7 +40,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -81,4 +81,4 @@ theorem actualTemporalDerivativeBound_nonneg {k h x a T : ℝ} (hh : 0 ≤ h) (h
   exact div_nonneg (add_nonneg (mul_nonneg (mul_nonneg (by positivity) (Real.exp_pos _).le)
     (dilationWeight_pos x).le) (mul_nonneg (abs_nonneg _) (Real.exp_pos _).le)) (by positivity)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

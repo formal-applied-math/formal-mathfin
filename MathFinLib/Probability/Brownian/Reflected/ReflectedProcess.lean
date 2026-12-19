@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Reflected.Skorokhod
-public import MathFin.Probability.Brownian.Ito.Filtered.PredictableModification
+public import MathFinLib.Probability.Brownian.Reflected.Skorokhod
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
 
 /-!
 # Reflected processes: the Skorokhod map on adapted processes
@@ -27,19 +27,20 @@ the map to that setting in three steps.
 
 ## Main definitions
 
-* `MathFin.ReflectedProcess.runMax`: the adapted running negative-part maximum.
-* `MathFin.ReflectedProcess.pathOf`: a path continuous on `[0, T]` as a continuous map on
+* `MathFinLib.ReflectedProcess.runMax`: the adapted running negative-part maximum.
+* `MathFinLib.ReflectedProcess.pathOf`: a path continuous on `[0, T]` as a continuous map on
   `HorizonTime T`.
-* `MathFin.ReflectedProcess.reflectedProc`: `Y + runMax Y`.
+* `MathFinLib.ReflectedProcess.reflectedProc`: `Y + runMax Y`.
 
 ## Main results
 
-* `MathFin.ReflectedProcess.runMax_eq_regulator`: on a path continuous on `[0, T]`, `runMax` is the
+* `MathFinLib.ReflectedProcess.runMax_eq_regulator`: on a path continuous on `[0, T]`, `runMax`
+  is the
   regulator of the Skorokhod problem.
-* `MathFin.ReflectedProcess.stronglyAdapted_reflectedProc`: adaptedness of `reflectedProc Y`.
-* `MathFin.ReflectedProcess.reflectedProc_error`: the Skorokhod map is `2`-Lipschitz in the
+* `MathFinLib.ReflectedProcess.stronglyAdapted_reflectedProc`: adaptedness of `reflectedProc Y`.
+* `MathFinLib.ReflectedProcess.reflectedProc_error`: the Skorokhod map is `2`-Lipschitz in the
   running supremum norm, at the level of `reflectedProc`.
-* `MathFin.ReflectedProcess.exists_predictable_reflection`: a predictable version, with no
+* `MathFinLib.ReflectedProcess.exists_predictable_reflection`: a predictable version, with no
   completeness assumption.
 
 ## References
@@ -59,10 +60,10 @@ MSC 60J65, MSC 60H10
 
 noncomputable section
 
-open MeasureTheory Filter Topology Set MathFin.Skorokhod MathFin.FilteredIto
+open MeasureTheory Filter Topology Set MathFinLib.Skorokhod MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
-namespace MathFin.ReflectedProcess
+namespace MathFinLib.ReflectedProcess
 
 /-- The `p`-th time of the dyadic-like grid `{j / (n + 1)}`, for `p = (n, j)`. -/
 def gridTime (p : ℕ × ℕ) : ℝ≥0 := (p.2 : ℝ≥0) / ((p.1 : ℝ≥0) + 1)
@@ -361,4 +362,4 @@ theorem exists_predictable_reflection {Y : ℝ≥0 → Ω → ℝ} (hY : Strongl
   exists_predictable_modification (stronglyAdapted_reflectedProc hY) T
     (hc.mono fun ω hω ↦ continuousOn_reflectedProc hω)
 
-end MathFin.ReflectedProcess
+end MathFinLib.ReflectedProcess

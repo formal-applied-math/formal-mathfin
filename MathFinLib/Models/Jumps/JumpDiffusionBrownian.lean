@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionOptionPrices
-public import MathFin.Models.BlackScholes.GaussianSmoothing
-public import MathFin.Models.BlackScholes.Put
-public import MathFin.Models.BlackScholes.American.Stopping.Brownian.Model
-public import MathFin.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Models.Jumps.JumpDiffusionOptionPrices
+public import MathFinLib.Models.BlackScholes.GaussianSmoothing
+public import MathFinLib.Models.BlackScholes.Put
+public import MathFinLib.Models.BlackScholes.American.Stopping.Brownian.Model
+public import MathFinLib.Probability.Brownian.BrownianMartingale
 
 /-!
 # Brownian motion with drift is a jump-diffusion without jumps
@@ -72,7 +72,7 @@ MSC 91G20, MSC 60G51
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -163,9 +163,9 @@ theorem jumpDiffusionPutPrice_zero {S K r σ : ℝ} (hS : 0 < S) (hK : 0 < K) (h
       ((id y - (r - σ ^ 2 / 2) * τ) / (σ * Real.sqrt τ))) 0
   rw [bsTerminal, hw, show (r - σ ^ 2 / 2) * (τ : ℝ) + (y - (r - σ ^ 2 / 2) * τ) = y by ring]
 
-end MathFin
+end MathFinLib
 
-namespace MathFin.JumpDiffusionProcess
+namespace MathFinLib.JumpDiffusionProcess
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -190,11 +190,11 @@ theorem isFilteredPreBrownian [IsProbabilityMeasure ν] (h : JumpDiffusionProces
   stronglyAdapted := h.adapted
   indep s t hst := h.indep s t hst
 
-end MathFin.JumpDiffusionProcess
+end MathFinLib.JumpDiffusionProcess
 
 namespace ProbabilityTheory.IsFilteredPreBrownian
 
-open MeasureTheory MathFin Real
+open MeasureTheory MathFinLib Real
 open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
@@ -215,7 +215,7 @@ theorem jumpDiffusionProcess (b σ : ℝ) (ν : Measure ℝ) [IsProbabilityMeasu
   law s t hst := by
     rw [jumpDiffusionIncrementLaw_zero]
     have h := gaussianReal_const_add
-      (gaussianReal_const_mul (MathFin.hasLaw_increment hB.toIsPreBrownianReal hst) σ)
+      (gaussianReal_const_mul (MathFinLib.hasLaw_increment hB.toIsPreBrownianReal hst) σ)
       (b * ((t - s : ℝ≥0) : ℝ))
     rw [mul_zero, zero_add] at h
     refine h.congr (ae_of_all _ fun ω ↦ ?_)
@@ -270,7 +270,7 @@ theorem condExp_put_eq_bsPut {r σ S_0 K : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K) (h
 
 end ProbabilityTheory.IsFilteredPreBrownian
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -284,4 +284,4 @@ theorem jumpDiffusionProcess_brownian (b σ : ℝ) (ν : Measure ℝ) [IsProbabi
   have := BlackScholes.AmericanPut.Stopping.brownian_filtered
   IsFilteredPreBrownian.jumpDiffusionProcess b σ ν
 
-end MathFin
+end MathFinLib

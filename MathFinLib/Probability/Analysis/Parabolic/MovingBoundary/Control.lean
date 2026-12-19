@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Zone
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Zone
 
 /-! # Uniform control of the nonlinear coefficients
 
@@ -43,7 +43,7 @@ MSC 35R35, MSC 35K10, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -146,4 +146,4 @@ theorem control_diff (ht : a ≤ T) (he : Radial E) (hz : E ⊆ zone D.ρ T δ)
 
 end Data.Regime
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

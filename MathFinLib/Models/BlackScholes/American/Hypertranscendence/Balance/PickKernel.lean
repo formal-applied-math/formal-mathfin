@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Kernel
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.Kernel
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.Calculus.MeanValue
 
@@ -30,7 +30,7 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Set
 noncomputable section
@@ -102,4 +102,4 @@ theorem pick_kernel_strict (hg : 1 ≤ g) (hp : 0 < p) (hA : 0 < A) (hpA : p * A
 
 end
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.ImpliedVolatility
-public import MathFin.Models.Forwards.Black76
+public import MathFinLib.Models.BlackScholes.ImpliedVolatility
+public import MathFinLib.Models.Forwards.Black76
 public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
@@ -98,7 +98,7 @@ stochastic volatility, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter MeasureTheory Topology
 
@@ -560,4 +560,4 @@ theorem hasDerivAt_log_sabrBackbone_exp (β : ℝ) {α : ℝ} (hα : 0 < α) (v 
   rw [div_mul_cancel₀ _ (Real.exp_pos v).ne'] at h
   exact h
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.CompactHeatFlow
+public import MathFinLib.Probability.Analysis.Parabolic.HeatBoundary.CompactHeatFlow
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-! # Heat smoothing of continuous, not necessarily differentiable, data
@@ -27,10 +27,10 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
-open MathFin.FeynmanKacHeatEquation
+open MathFinLib.FeynmanKacHeatEquation
 open scoped Topology ContDiff Convolution
 
 theorem compact_continuous_heatFlow_smooth {f : ℝ → ℝ}
@@ -76,4 +76,4 @@ theorem compact_continuous_heatFlow_contDiff {f : ℝ → ℝ}
     ContDiffOn ℝ 2 (fun z : ℝ × ℝ => feynmanU f z.1 z.2) {z | 0 < z.1} :=
   (compact_continuous_heatFlow_smooth hf hc).of_le (WithTop.coe_le_coe.mpr le_top)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.Regular
+public import MathFinLib.Probability.Fourier.SpectralPackets.Regular
 public import Mathlib.Analysis.Calculus.BumpFunction.Basic
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
@@ -34,7 +34,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 
 open Filter Set MeasureTheory CauchyWindow
 open scoped Topology ContDiff
@@ -109,4 +109,4 @@ theorem extend_limit (hp : 0 ≤ p) (hd : 0 < δ)
   simpa only [add_zero] using h₁.add h₂
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

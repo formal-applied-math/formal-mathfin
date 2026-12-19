@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.BrownianHeatFlow
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.ContinuousHeatSmoothing
-public import MathFin.Models.BlackScholes.American.Boundary.Monotonicity.WindowComparison
+public import MathFinLib.Models.BlackScholes.American.Stopping.Heat.BrownianHeatFlow
+public import MathFinLib.Models.BlackScholes.American.Stopping.Heat.ContinuousHeatSmoothing
+public import MathFinLib.Models.BlackScholes.American.Boundary.Monotonicity.WindowComparison
 
 /-!
 # Gaussian evolution of a smooth test payoff stays below the classical price
@@ -38,10 +38,10 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory Boundary
-open MathFin.FeynmanKacHeatEquation
+open MathFinLib.FeynmanKacHeatEquation
 open scoped Topology ContDiff
 
 /-- `Real.exp (-k*(t-a))` times the heat flow `feynmanU f (2*(t-a))`, evaluated at the drifted
@@ -149,4 +149,4 @@ theorem linearPriceEvolution_le_classical {k h a T : ℝ} {p : ℝ → ℝ → �
   · intro x
     simpa only [linearPriceEvolution_initial] using hinit x
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

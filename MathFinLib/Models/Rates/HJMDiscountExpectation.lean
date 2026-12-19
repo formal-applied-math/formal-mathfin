@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.HJMLogBondDynamics
-public import MathFin.Models.Rates.HJMBond
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralIto
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFinLib.Models.Rates.HJMLogBondDynamics
+public import MathFinLib.Models.Rates.HJMBond
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
 
 /-!
 # The expected discount factor in an HJM model with deterministic volatility
@@ -58,12 +58,12 @@ JEL E43, MSC 91G30
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace HJM
 
 open ItoIntegralL2 ItoIntegralProcessGeneral StochasticFubini WienerIntegralL2
@@ -204,4 +204,4 @@ theorem value_fixedFlows_hjm_of_driftCondition (M : HJMModel μ hB hBmeas H)
       (hF i hi) (hdet i hi) (hcond i hi)
 
 end Contracts
-end MathFin
+end MathFinLib

@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.ShortRate
-public import MathFin.Pricing.Market
-public import MathFin.Probability.Brownian.Ito.IntegralBase
-public import MathFin.Models.Rates.HullWhiteBondPriceAt
-public import MathFin.Models.Rates.GSRBondPriceAt
+public import MathFinLib.Models.Rates.ShortRate
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Models.Rates.HullWhiteBondPriceAt
+public import MathFinLib.Models.Rates.GSRBondPriceAt
 
 /-!
 # The market of a short-rate model
@@ -33,15 +33,17 @@ read as prices (`price_fixedFlows_hullWhite`, `price_fixedFlows_gsr`). The Vasic
 
 ## Main definitions
 
-* `MathFin.Market.ofShortRate`: the market of an integrated short rate, with the bank account as
+* `MathFinLib.Market.ofShortRate`: the market of an integrated short rate, with the bank account as
   numéraire and the zero-coupon bonds of given maturities as assets.
 
 ## Main results
 
-* `MathFin.Market.isPricingMeasure_ofShortRate`: `μ` prices the market at every horizon.
-* `MathFin.Market.price_fixedFlows_ofShortRate`: a schedule of fixed cash flows is worth its flows
+* `MathFinLib.Market.isPricingMeasure_ofShortRate`: `μ` prices the market at every horizon.
+* `MathFinLib.Market.price_fixedFlows_ofShortRate`: a schedule of fixed cash flows is worth its
+  flows
   on the zero curve of the integrated rate.
-* `MathFin.Rates.price_fixedFlows_hullWhite`, `MathFin.Rates.price_fixedFlows_gsr`: the coupon bond
+* `MathFinLib.Rates.price_fixedFlows_hullWhite`, `MathFinLib.Rates.price_fixedFlows_gsr`: the
+  coupon bond
   of the Hull–White and two-piece GSR models as a market price.
 
 ## References
@@ -58,11 +60,11 @@ MSC 91G30, JEL E43, JEL G12
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Real MathFin MathFin.Contracts
+open MeasureTheory ProbabilityTheory Real MathFinLib MathFinLib.Contracts
 open scoped NNReal
 open ItoIntegralL2
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
 variable {ι Ω : Type*} [mΩ : MeasurableSpace Ω]
 
@@ -120,9 +122,9 @@ theorem price_fixedFlows_ofShortRate (μ : Measure Ω) [IsProbabilityMeasure μ]
   filter_upwards [hae 0, hae (t i), h0] with ω h₀ h₁ h₂
   simp [Market.deflator, ofShortRate, shortRateDiscount, h₀, h₁, h₂, Real.exp_neg]
 
-end MathFin.Market
+end MathFinLib.Market
 
-namespace MathFin.Rates
+namespace MathFinLib.Rates
 
 variable {ι Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
   [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
@@ -200,4 +202,4 @@ theorem price_fixedFlows_gsr (r₀ θ σ1 σ2 : ℝ) {κ : ℝ} (hκ : 0 < κ) (
     (fun i hi ↦ gsrBondPrice_eq hB r₀ θ σ1 σ2 hκ Tstar (t i) (ht i hi))
     fun _ _ ↦ (Real.exp_pos _).ne'
 
-end MathFin.Rates
+end MathFinLib.Rates

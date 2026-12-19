@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailData
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Kernel
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailData
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.Kernel
 
 /-!
 # A primitive for the late-maturity chord bound
@@ -33,7 +33,7 @@ American put, exercise boundary, late maturity, convexity, MSC 35R35, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 
 open Hyper Set Stopping
 
@@ -136,4 +136,4 @@ theorem capPrimitive_nonneg {k h d z : ℝ} (hk : 0 < k) (hkh : k < h)
 
 end
 
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

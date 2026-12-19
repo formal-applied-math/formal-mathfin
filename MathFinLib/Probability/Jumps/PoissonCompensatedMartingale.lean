@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonCompensatedIntegralOperator
+public import MathFinLib.Probability.Jumps.PoissonCompensatedIntegralOperator
 
 /-!
 # The compensated-Poisson integral has mean zero and conditionally mean-zero increments
@@ -39,7 +39,7 @@ Lévy stochastic integral, MSC 60G51, MSC 60H05, MSC 60G55
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal InnerProductSpace
@@ -137,4 +137,4 @@ theorem integral_itoLevyIntegralL2_eq_zero (N : PoissonRandomMeasure P ν) (H : 
   rw [itoLevyIntegralL2_embCorestrict, hinner]
   exact (integral_congr_ae (memLp_intSum N V).coeFn_toLp).trans (integral_intSum_eq_zero N V)
 
-end MathFin
+end MathFinLib

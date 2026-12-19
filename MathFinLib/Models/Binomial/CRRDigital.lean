@@ -5,10 +5,10 @@ Authors: Adam Benenson
 -/
 module
 
-public import MathFin.Models.Binomial.CRRCharFun
-public import MathFin.Models.BlackScholes.Digital
-import MathFin.Models.BlackScholes.BlackScholes
-import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Models.Binomial.CRRCharFun
+public import MathFinLib.Models.BlackScholes.Digital
+import MathFinLib.Models.BlackScholes.BlackScholes
+import MathFinLib.Probability.Gaussian.GaussianMoments
 import Mathlib.MeasureTheory.Measure.Portmanteau
 
 /-!
@@ -37,7 +37,7 @@ Cox–Ross–Rubinstein, digital option, cash-or-nothing, Portmanteau, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Contracts
 open scoped Topology NNReal
@@ -133,4 +133,4 @@ theorem binomialPrice_cash_or_nothing_tendsto_bs {r σ T S₀ K : ℝ}
     hdiscount, ← hvalue, digitalCall, Contract.value_pay, integral_const_mul]
   congr 1
 
-end MathFin
+end MathFinLib

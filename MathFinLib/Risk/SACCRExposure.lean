@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.CovariancePSD
+public import MathFinLib.Choice.Portfolio.CovariancePSD
 
 /-!
 # Basel SA-CCR: exposure at default and effective notional aggregation
@@ -111,7 +111,7 @@ replacement cost, potential future exposure, MSC 91G40, MSC 91G70, JEL G28, JEL 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real Matrix
 
@@ -318,4 +318,4 @@ theorem effNotionalIR_sq (D₁ D₂ D₃ : ℝ) :
       D₁ ^ 2 + D₂ ^ 2 + D₃ ^ 2 + 7 / 5 * D₁ * D₂ + 7 / 5 * D₂ * D₃ + 3 / 5 * D₁ * D₃ :=
   Real.sq_sqrt (effNotionalIR_radicand_nonneg D₁ D₂ D₃)
 
-end MathFin
+end MathFinLib

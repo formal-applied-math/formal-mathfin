@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
-public import MathFin.Models.Rates.VasicekBondPrice
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFinLib.Models.Rates.VasicekBondPrice
 public import Mathlib.Order.CompletePartialOrder
 
 /-!
@@ -88,7 +88,7 @@ bond price, Wiener integral, MSC 91G30, MSC 60H05, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped NNReal
@@ -301,4 +301,4 @@ theorem gsrIntegratedRate_self_ae (hB : IsPreBrownianReal B μ) (r₀ θ σ : �
   filter_upwards [wienerIntegralLp_smul_ae hB T σ (vasicekIntegratedKernelLp hκ T)] with ω hω
   rw [gsrIntegratedRate, vasicekIntegratedRate, hk, hω]
 
-end MathFin
+end MathFinLib

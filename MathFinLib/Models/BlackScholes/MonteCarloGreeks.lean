@@ -5,15 +5,15 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Digital
-public import MathFin.Models.BlackScholes.Forward
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.GBMLogMoments
-public import MathFin.Models.BlackScholes.CallSpot
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Probability.Gaussian.GaussianCDFDeriv
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Probability.Gaussian.GaussianPartialMoments
+public import MathFinLib.Models.BlackScholes.Digital
+public import MathFinLib.Models.BlackScholes.Forward
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.GBMLogMoments
+public import MathFinLib.Models.BlackScholes.CallSpot
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Gaussian.GaussianPartialMoments
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -90,7 +90,7 @@ geometric Brownian motion, simulation bias, MSC 91G60, MSC 65C05, JEL C63
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter
 open scoped NNReal ENNReal
@@ -463,4 +463,4 @@ theorem likelihoodRatioDeltaPayoff_mean {Q : Measure Ω} [IsProbabilityMeasure Q
       + S * (σ * Real.sqrt T) * gaussianPDFReal 0 1 (bsd1 S K r σ T)) * hXYE
     + (σ * Real.sqrt T) * hMagic
 
-end MathFin
+end MathFinLib

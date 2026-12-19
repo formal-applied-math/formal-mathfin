@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Markets.Microstructure.MarketMakingRiccati
+public import MathFinLib.Markets.Microstructure.MarketMakingRiccati
 public import Mathlib.Algebra.Order.Archimedean.Real.Hom
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
@@ -19,7 +19,7 @@ The multi-asset Avellaneda–Stoikov market-making problem of Bergault, Evangeli
 Vieira (*Closed-form approximations in multi-asset market making*, arXiv:1810.04383) reduces, via
 a quadratic (LQ) approximation of the trade-intensity Hamiltonians, to a **matrix** Riccati
 system (their Proposition 2). Its closed-form solution is the matrix analogue of the scalar
-`a(t) = Â · tanh (Â (T − t))` verified in `MathFin.Markets.Microstructure.MarketMakingRiccati`.
+`a(t) = Â · tanh (Â (T − t))` verified in `MathFinLib.Markets.Microstructure.MarketMakingRiccati`.
 
 We work by **spectral reduction**: for a real symmetric (Hermitian) matrix `Â` with
 eigendecomposition `Â = U · diag(λ) · Uᴴ` (`U = hÂ.eigenvectorUnitary`, `λ = hÂ.eigenvalues`), we
@@ -50,7 +50,8 @@ not as "optimal market making, mechanised".
 We verify, in two layers:
 
 * **§1 Abstract matrix Riccati** — `matrixRiccatiCoeff` solves `a'(t) = a(t)·a(t) − Â·Â` with
-  `a(T) = 0` (matrix-valued `HasDerivAt`, taken under the `L∞` operator norm — MathFin's committed
+  `a(T) = 0` (matrix-valued `HasDerivAt`, taken under the `L∞` operator norm — MathFinLib's
+  committed
   instance; since `n` is finite the space is finite-dimensional, all norms are equivalent, and the
   derivative statement is norm-independent), for every Hermitian `Â`. This is the genuine
   multi-asset matrix `tanh`-Riccati closed form (an identification with `Â·tanh(Â(T−t))` made in
@@ -102,15 +103,17 @@ Hermitian functional calculus, inventory risk, MSC 91G80, MSC 49L20, JEL G14
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real Matrix
 open scoped Matrix.Norms.Operator
 
-/- MathFin commits to the `L∞` operator norm as *the* norm on square matrices (the only matrix norm
+/- MathFinLib commits to the `L∞` operator norm as *the* norm on square matrices (the only matrix
+norm
 the library uses), so downstream consumers — and the benchmark snippets that re-export the results
 below — get `NormedAddCommGroup`/`NormedSpace (Matrix n n ℝ)` without re-opening the scope. Mathlib
-keeps these `scoped` only because three matrix norms compete upstream; MathFin has no such conflict,
+keeps these `scoped` only because three matrix norms compete upstream; MathFinLib has no such
+conflict,
 so promoting them to global instances introduces no diamond. -/
 attribute [instance] Matrix.linftyOpNormedAddCommGroup Matrix.linftyOpNormedSpace
 
@@ -291,4 +294,4 @@ theorem hasDerivAt_mmMatrixValueCoeff
     norm_num
   rw [hLHS, hRHS]
 
-end MathFin
+end MathFinLib

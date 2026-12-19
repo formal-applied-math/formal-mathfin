@@ -5,8 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.BrownianBellman
-public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.BrownianUsualTransition
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.BrownianBellman
+public import
+  MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.BrownianUsualTransition
 
 /-! # The same Gaussian Snell-envelope prices in the raw and usual Brownian filtrations
 
@@ -33,7 +34,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -81,4 +82,4 @@ theorem brownianGridPrice_tendsto_canonical {k h : ℝ} (hk : 0 ≤ k) (x t : �
   canonicalPrice_eq_brownianUsualAmericanPut k h x t ▸
     brownianGridPrice_tendsto_usual zero_le_one hk t.toNNReal x
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

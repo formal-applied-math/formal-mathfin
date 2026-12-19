@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.HigherGreeks
-public import MathFin.Models.BlackScholes.CallSpot
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.HigherGreeks
+public import MathFinLib.Models.BlackScholes.CallSpot
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Models.BlackScholes.PDE
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.RingTheory.Polynomial.Hermite.Basic
@@ -91,7 +91,7 @@ Hermite polynomials, MSC 91G20, MSC 35K10, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter Topology Polynomial
 open scoped NNReal
@@ -629,4 +629,4 @@ theorem iteratedDeriv_add_two_price_eq_spotPoly {Ω : Type*} [MeasurableSpace Ω
   iteratedDeriv_add_two_eq_form hK hσ hT
     (fun _y hy ↦ hasDerivAt_marketPrice_S hW hWmeas hTH hy hK hσ hT) k S₀ hS₀
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.Equicorrelation
-public import MathFin.Choice.Portfolio.MarkowitzNAsset
+public import MathFinLib.Choice.Portfolio.Equicorrelation
+public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
 public import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Analysis.Convex.Mul
 
@@ -85,7 +85,7 @@ index variance, MSC 91G10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset Matrix
 
@@ -352,4 +352,4 @@ theorem realisedCorrelation_equicorrelation (w : n → ℝ) (ρ : ℝ)
   field_simp
   ring
 
-end MathFin
+end MathFinLib

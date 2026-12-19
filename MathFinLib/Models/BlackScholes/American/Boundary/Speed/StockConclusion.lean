@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Speed.StrictBoundarySpeed
+public import MathFinLib.Models.BlackScholes.American.Boundary.Speed.StrictBoundarySpeed
 
 /-!
 # Strict stock-boundary curvature, with no extra speed assumption
@@ -38,7 +38,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 theorem dividend_stock_curvature {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
     (hp : DividendPutSolution k h p b)
@@ -72,4 +72,4 @@ theorem dividend_boundary_conclusions {k h : ℝ} {p : ℝ → ℝ → ℝ} {b :
   ⟨fun _ ht => hp.boundary_deriv_neg ht, Comparison.dividend_log_curvature hp,
     fun _ hτ => dividend_remainingTime_curvature hp hE hσ hτ⟩
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

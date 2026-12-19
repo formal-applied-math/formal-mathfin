@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Probability.Gaussian.StandardGaussianMGF
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Probability.Gaussian.StandardGaussianMGF
 
 /-!
 # Forward and futures pricing under the BS lognormal hypothesis
@@ -63,7 +63,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -187,4 +187,4 @@ lemma sqrt_bsTerminal {S_0 : ℝ} (hS : 0 ≤ S_0) (μ σ T z : ℝ) :
   congr 2
   ring
 
-end MathFin
+end MathFinLib

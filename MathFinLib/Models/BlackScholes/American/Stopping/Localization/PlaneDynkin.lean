@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Localization.ContactMartingale
+public import MathFinLib.Models.BlackScholes.American.Stopping.Localization.ContactMartingale
 
 /-! # Bounded stopping of the compensated plane Itô process
 
@@ -44,7 +44,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -52,7 +52,7 @@ open scoped NNReal Topology
 /-- The time integral `∫ s in Ioc 0 t, planeGenerator G (s, brownian s ω)` of the generator
 along the Brownian path. -/
 noncomputable def planeDrift (G : ℝ × ℝ → ℝ) (t : ℝ≥0) (ω : ℝ≥0 → ℝ) : ℝ :=
-  ∫ s in Ioc 0 t, planeGenerator G (s,brownian s ω) ∂MathFin.ItoIntegralL2.timeMeasure
+  ∫ s in Ioc 0 t, planeGenerator G (s,brownian s ω) ∂MathFinLib.ItoIntegralL2.timeMeasure
 
 /-- The increment of `G` along the Brownian path with its drift subtracted:
 `G (t, brownian t ω) - G (0, brownian 0 ω) - planeDrift G t ω`. -/
@@ -66,7 +66,7 @@ theorem planeGenerator_continuous {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 
 
 theorem planeDrift_continuous {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G)
     (ω : ℝ≥0 → ℝ) : Continuous (fun t => planeDrift G t ω) :=
-  MathFin.continuous_timeMeasure_primitive
+  MathFinLib.continuous_timeMeasure_primitive
     ((planeGenerator_continuous hG).comp (NNReal.continuous_coe.prodMk (continuous_brownian ω)))
 
 theorem planeResidual_continuous {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G)
@@ -77,7 +77,7 @@ theorem planeResidual_continuous {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G
 theorem planeResidual_stronglyAdapted {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) :
     StronglyAdapted brownianFiltration (planeResidual G) := by
   intro t
-  exact MathFin.residual_stronglyMeasurable measurable_brownian continuous_brownian
+  exact MathFinLib.residual_stronglyMeasurable measurable_brownian continuous_brownian
     (f := fun t w => G (t,w)) (f_t := fun t w => planePartial G (1,0) (t,w))
     (f_xx := fun t w => planePartial (planePartial G (0,1)) (0,1) (t,w))
     hG.continuous (planePartial_contDiff hG (1,0)).continuous
@@ -105,15 +105,15 @@ theorem planeResidual_localMartingale {G : ℝ × ℝ → ℝ} (hG : ContDiff �
 theorem planeDrift_norm_le {G : ℝ × ℝ → ℝ} {T t : ℝ≥0} {C : ℝ}
     (hL : ∀ s : ℝ≥0, s ≤ T → ∀ w : ℝ, ‖planeGenerator G (s,w)‖ ≤ C)
     (ht : t ≤ T) (ω : ℝ≥0 → ℝ) : ‖planeDrift G t ω‖ ≤ (t : ℝ)*C := by
-  let ν := MathFin.ItoIntegralL2.timeMeasure.restrict (Ioc 0 t)
+  let ν := MathFinLib.ItoIntegralL2.timeMeasure.restrict (Ioc 0 t)
   have : IsFiniteMeasure ν := ⟨by
-    simp only [ν,Measure.restrict_apply_univ,MathFin.ItoIntegralL2.timeMeasure_Ioc]
+    simp only [ν,Measure.restrict_apply_univ,MathFinLib.ItoIntegralL2.timeMeasure_Ioc]
     exact ENNReal.ofReal_lt_top⟩
   have hh := norm_integral_le_of_norm_le_const (μ := ν)
     (f := fun s => planeGenerator G (s,brownian s ω))
     (by filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs; exact hL s (hs.2.trans ht) _)
   simpa only [planeDrift,ν,Measure.real_def,Measure.restrict_apply_univ,
-    MathFin.ItoIntegralL2.timeMeasure_Ioc,NNReal.coe_zero,sub_zero,
+    MathFinLib.ItoIntegralL2.timeMeasure_Ioc,NNReal.coe_zero,sub_zero,
     ENNReal.toReal_ofReal t.coe_nonneg,mul_comm] using hh
 
 theorem planeResidual_stopped_martingale {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G)
@@ -163,7 +163,7 @@ theorem planeResidual_expected_stopped_zero {G : ℝ × ℝ → ℝ} (hG : ContD
 theorem planeDrift_stronglyAdapted {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) :
     StronglyAdapted brownianFiltration (planeDrift G) := by
   intro t
-  exact MathFin.driftPrimitive_stronglyMeasurable measurable_brownian continuous_brownian
+  exact MathFinLib.driftPrimitive_stronglyMeasurable measurable_brownian continuous_brownian
     (f_t := fun t w => planePartial G (1,0) (t,w))
     (f_xx := fun t w => planePartial (planePartial G (0,1)) (0,1) (t,w))
     (planePartial_contDiff hG (1,0)).continuous
@@ -235,4 +235,4 @@ theorem plane_dynkin_compact {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G)
     (planeGenerator_continuous hG)
   exact plane_dynkin_boundedRule hG θ (fun s _ w => hA (s,w)) (fun s _ w => hC (s,w))
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

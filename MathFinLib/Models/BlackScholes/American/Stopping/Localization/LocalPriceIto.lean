@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.PlaneIto
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.DividendProblem
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.SmoothLocalization
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.PlaneIto
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.DividendProblem
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.SmoothLocalization
 
 /-!
 # Zero-drift smooth Ito localizations of the classical price
@@ -39,7 +39,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped Topology NNReal
@@ -90,13 +90,13 @@ theorem local_price_ito {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       (∀ᶠ z in 𝓝 (t,w), planeGenerator G z = 0) ∧
       ∃ M : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous (fun s => M s ω)) ∧
         IsLocalMartingale M
-            (MathFin.ItoIntegralProcessLocalMartingaleGeneral.augFiltration (μ := P) hmeas) P ∧
+            (MathFinLib.ItoIntegralProcessLocalMartingaleGeneral.augFiltration (μ := P) hmeas) P ∧
         ∀ s : ℝ≥0, (fun ω => G (s,W s ω)-G (0,W 0 ω)) =ᵐ[P]
           (fun ω => M s ω + ∫ u in Set.Ioc 0 s,
-            planeGenerator G (u,W u ω) ∂MathFin.ItoIntegralL2.timeMeasure) := by
+            planeGenerator G (u,W u ω) ∂MathFinLib.ItoIntegralL2.timeMeasure) := by
   obtain ⟨G,hG,hcompact,heq,hzero⟩ :=
       brownianPriceKernel_localization_zero_drift (K := K) hp hσ ht hx
   exact ⟨G,hG,hcompact,heq,hzero,
     plane_ito_localMartingale hW hmeas hpaths hG⟩
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

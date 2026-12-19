@@ -62,9 +62,9 @@ jobs:
           PY
 
       # Same lean-action as build.yml: elan + the Mathlib olean cache + `lake
-      # build`. BrownianMotion, LeanArchitect and MathFin build from source.
-      # A green build is also the axiom-cleanliness proof — MathFin/AxiomAudit
-      # and the generated MathFin/AxiomAuditGen are `#guard_msgs`-pinned, so
+      # build`. BrownianMotion, LeanArchitect and MathFinLib build from source.
+      # A green build is also the axiom-cleanliness proof — MathFinLib/AxiomAudit
+      # and the generated MathFinLib/AxiomAuditGen are `#guard_msgs`-pinned, so
       # any axiom drift at the new pin fails right here.
       # `lint: false` is deliberate. lean-action's auto-config runs `lake lint`
       # whenever the lakefile declares a `lintDriver`, and ours does. The

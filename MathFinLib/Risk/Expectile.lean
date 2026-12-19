@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.CallTransform
-public import MathFin.Risk.Coherent
-public import MathFin.Risk.Elicitability
+public import MathFinLib.Probability.Laws.CallTransform
+public import MathFinLib.Risk.Coherent
+public import MathFinLib.Risk.Elicitability
 
 /-!
 # Expectiles
@@ -91,7 +91,7 @@ elicitability, MSC 91G70, MSC 62F10, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 
@@ -405,4 +405,4 @@ theorem isCoherentRiskMeasure_expectile (hα : α ∈ Ioo 0 1) (hα2 : 1 / 2 ≤
   const_mul _ hX _ hc := expectile_const_mul hX hα hc
   add_le _ _ hX hY := expectile_add_le hX hY hα hα2
 
-end MathFin
+end MathFinLib

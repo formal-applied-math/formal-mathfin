@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Value.ExerciseRegion
+public import MathFinLib.Models.BlackScholes.American.Stopping.Value.ExerciseRegion
 public import BrownianMotion.Gaussian.BrownianMotion
 
 /-!
@@ -49,7 +49,7 @@ stopping value, MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -118,4 +118,4 @@ theorem brownianExerciseBoundary_contact_set {K r q σ : ℝ} (hK : 0 ≤ K) (hr
   exerciseSet_eq_interval measurable_brownian_uncurry
       isBrownianReal_brownian.eval_zero_ae_eq_zero hK hr
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

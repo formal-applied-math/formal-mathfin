@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Girsanov.GirsanovSimpleTheta
+public import MathFinLib.Probability.Brownian.Girsanov.GirsanovSimpleTheta
 
 /-! # Moment bounds for the simple Doléans exponential (the a.e.-subsequence engine feed)
 
@@ -57,7 +57,7 @@ fourth moment, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /- The generic simple-Doléans moment bounds live in their own namespace: their
 `simpleDoleansExp_neg_eq` / `simpleDoleansExp_scaled_eq` / `sq_mul_le_half_add_pow4` are the
@@ -367,4 +367,4 @@ lemma sq_integral_mixedProduct_le {s : ℕ → ℝ≥0} (hs : Monotone s) (hs0 :
 
 end SimpleDoleansMoments
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Pavel Gusev
 -/
 module
 
-public import MathFin.Pricing.Market
+public import MathFinLib.Pricing.Market
 
 /-!
 # A stock under a constant rate
@@ -45,9 +45,9 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
-open MeasureTheory MathFin.Contracts
+open MeasureTheory MathFinLib.Contracts
 open scoped NNReal
 
 namespace Market
@@ -152,4 +152,4 @@ end IsStockPriceModel
 
 end Market
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.Problem
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.Problem
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.InnerProductSpace.Basic
@@ -40,7 +40,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open scoped ContDiff
 
@@ -102,4 +102,4 @@ theorem localizationBarrier_supersolution {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ)
   unfold localizationBarrier
   nlinarith [mul_nonneg (Real.exp_pos ((2+|k-h-1|)*t)).le hpoly]
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

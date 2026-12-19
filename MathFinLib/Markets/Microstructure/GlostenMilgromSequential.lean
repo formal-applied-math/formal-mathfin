@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Markets.Microstructure.GlostenMilgromCondExp
-public import MathFin.Markets.Microstructure.GlostenMilgromMarket
+public import MathFinLib.Markets.Microstructure.GlostenMilgromCondExp
+public import MathFinLib.Markets.Microstructure.GlostenMilgromMarket
 public import Mathlib.Probability.ProductMeasure
 
 /-!
@@ -64,7 +64,7 @@ pricing measure, conditional expectation, MSC 91B26, MSC 60G42, JEL D82, JEL G14
 
 open MeasureTheory ProbabilityTheory MeasurableSpace
 
-namespace MathFin.Execution
+namespace MathFinLib.Execution
 
 /-! ### A general fibre lemma for conditional expectations -/
 
@@ -410,4 +410,4 @@ theorem gmQuote_one_ae_eq_quote {θ p : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hp
   exact h1.trans (condExp_payoff_eq_quote (gmSeqMeasure θ p) measurableSet_gmSeqHigh
     measurableSet_gmFirstBuy VL VH)
 
-end MathFin.Execution
+end MathFinLib.Execution

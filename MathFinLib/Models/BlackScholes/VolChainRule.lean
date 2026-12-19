@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.PDE
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
@@ -14,7 +14,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 When the volatility used to price a call is itself a differentiable function `v` of the spot (or
 forward), or of some other parameter, the derivative of the price is the Black–Scholes delta and
 vega combined with the slope of `v`. This is the chain rule behind the SABR ATM-vol Greeks
-(`MathFin/Models/ModelFree/SABRChainRuleGreeks.lean`); the Greeks it composes are `delta` and
+(`MathFinLib/Models/ModelFree/SABRChainRuleGreeks.lean`); the Greeks it composes are `delta` and
 `vega` of `PDE.lean`.
 
 ## Main results
@@ -41,7 +41,7 @@ volatility curve, chain rule, delta, vega, SABR, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -99,4 +99,4 @@ theorem hasDerivAt_bsCallFormula_param_chainRule {K r S τ : ℝ} (hK : 0 < K) (
       (S * gaussianPDFReal 0 1 (bsd1 S K r (v x) τ) * Real.sqrt τ * deriv v x) x :=
   (hasDerivAt_bsCallFormula_sigma hK hS hσ hτ).comp x hv.hasDerivAt
 
-end MathFin
+end MathFinLib

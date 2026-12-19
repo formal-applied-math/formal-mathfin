@@ -26,9 +26,9 @@ constants — so edges pass *through* untagged intermediates), and emit one JSON
 array that `tools/blueprint_render.py` turns into the mermaid spine of
 `docs/blueprint.md`. The graph is generated ground truth, never hand-drawn.
 
-Run inside the verify container (after `lake build MathFin.Blueprint`):
+Run inside the verify container (after `lake build MathFinLib.Blueprint`):
 
-  `lake exe blueprint_export MathFin.Blueprint`
+  `lake exe blueprint_export MathFinLib.Blueprint`
 -/
 
 public meta section
@@ -36,7 +36,7 @@ public meta section
 open Lean Architect
 
 def main (args : List String) : IO Unit := do
-  let module := ((args.head?).map (·.toName)).getD `MathFin.Blueprint
+  let module := ((args.head?).map (·.toName)).getD `MathFinLib.Blueprint
   runEnvOfImports #[module] {} do
     let contents ← getBlueprintContents module
     let mut out : Array Json := #[]

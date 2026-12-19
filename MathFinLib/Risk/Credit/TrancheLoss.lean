@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.Credit.VasicekIRB
-public import MathFin.Probability.Gaussian.BivariateNormalCDF
+public import MathFinLib.Risk.Credit.VasicekIRB
+public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
 public import Mathlib.MeasureTheory.Order.Group.Lattice
 
 /-!
@@ -71,7 +71,7 @@ JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 
@@ -264,4 +264,4 @@ theorem tendsto_integral_tranchePayoff_oneFactorLossFraction_recovery {Ω : Type
   exact tendsto_integral_tranchePayoff_oneFactorLossFraction hF hε hind hπ hρ0 hρ1
     (div_pos ha hc) (div_lt_div_of_pos_right had hc) ((div_lt_one hc).2 hd)
 
-end MathFin
+end MathFinLib

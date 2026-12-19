@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Distributions.Binomial
 public import Mathlib.Probability.Independence.Basic
 
@@ -44,7 +44,7 @@ MSC 60E05, MSC 62P05, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Finset Set unitInterval
 open scoped ENNReal
@@ -198,4 +198,4 @@ theorem map_bernoulliCount_eq_binomial (he : ∀ i, Measurable (e i))
   rw [Finset.sum_const, nsmul_eq_mul, hcard]
   rw [mul_assoc]
 
-end MathFin
+end MathFinLib

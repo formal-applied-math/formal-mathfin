@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Solve
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Solve
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-! # Holomorphic extension by weighted Picard iteration
@@ -35,7 +35,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Set Filter
 open scoped Topology
 
@@ -116,4 +116,4 @@ theorem picard {E S : Set ℂ} (ho : IsOpen E) (hs : S ⊆ E)
       (geometric_vanish M) (fun _ => norm_nonneg _) fun n =>
         (htrace n hw).trans (mul_le_of_le_one_right (by positivity) (shape_le (norm_nonneg w)))
 
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

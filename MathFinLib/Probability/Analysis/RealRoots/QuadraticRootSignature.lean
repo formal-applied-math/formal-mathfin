@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.RealRoots.NilpotentSquareRoot
-public import MathFin.Probability.Analysis.RealRoots.ImaginaryTraceSignature
+public import MathFinLib.Probability.Analysis.RealRoots.NilpotentSquareRoot
+public import MathFinLib.Probability.Analysis.RealRoots.ImaginaryTraceSignature
 public import Mathlib.Algebra.Order.Ring.Star
 
 /-! # A conjugate pair contributes zero signature
@@ -38,7 +38,7 @@ conjugate pair roots, trace form signature, irreducible quadratic, MSC 15A63, MS
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 open Polynomial
 
 /-- The quadratic `(X − a)² + b²`. -/
@@ -91,4 +91,4 @@ theorem weightedTraceForm_quadratic_signature (a b : ℝ) (hb : b ≠ 0)
   obtain ⟨u, hu⟩ := quadraticRoot_has_imaginary a b hb r hr
   exact weightedTraceForm_signature_zero_of_imaginary _ q u hu
 
-end MathFin
+end MathFinLib

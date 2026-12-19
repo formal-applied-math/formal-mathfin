@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Pricing.Value
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Pricing.Value
 
 /-!
 # Knock-in / knock-out barrier parity (in–out parity)
@@ -63,7 +63,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 
@@ -154,4 +154,4 @@ theorem knockIn_add_knockOut_eq_bsCallFormula {Q : Measure Ω} [IsProbabilityMea
       = bsCallFormula K r σ S_0 T :=
   knockIn_add_knockOut_eq_bsCallFormula_of_nullMeasurableSet h hA.nullMeasurableSet
 
-end MathFin
+end MathFinLib

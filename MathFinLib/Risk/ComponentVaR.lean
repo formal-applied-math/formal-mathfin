@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.MarkowitzNAsset
-public import MathFin.Choice.Portfolio.CovariancePSD
-public import MathFin.Choice.Portfolio.RiskParityFOC
-public import MathFin.Risk.GaussianRiskMarkowitz
+public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
+public import MathFinLib.Choice.Portfolio.CovariancePSD
+public import MathFinLib.Choice.Portfolio.RiskParityFOC
+public import MathFinLib.Risk.GaussianRiskMarkowitz
 
 /-!
 # Component and marginal Value-at-Risk (the Euler allocation)
@@ -66,7 +66,7 @@ MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 section Euler
 
@@ -215,4 +215,4 @@ theorem sum_componentVaR_eq_valueAtRisk_sub
 
 end Gaussian
 
-end MathFin
+end MathFinLib

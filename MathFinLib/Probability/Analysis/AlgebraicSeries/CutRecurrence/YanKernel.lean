@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.QKernel
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.QKernel
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
@@ -34,7 +34,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 noncomputable section
 
 /-- `qKernel 1 (z - 1) f * z = 1 - Complex.exp (-z * f)` for all `z`, `f`. -/
@@ -58,4 +58,4 @@ theorem yan_kernel (z f : ℂ) (hz : z ≠ 0) :
   (eq_div_iff hz).mpr (yan_kernel_mul z f)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

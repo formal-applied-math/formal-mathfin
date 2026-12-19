@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Grid.SampledRules
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.BrownianBellman
+public import MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.BrownianBellman
 
 /-! # Optimal finite-grid exercise after a deterministic waiting time
 
@@ -35,7 +35,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -59,7 +59,7 @@ theorem delayedGridReward_adapted (K r q σ x : ℝ) (u T δ : ℝ≥0) :
     Adapted (delayedGridFiltration u T δ) (delayedGridReward K r q σ x u T δ) := by
   intro i
   have hw := brownian_adapted (delayedGridTime u T δ i)
-  unfold delayedGridReward putReward MathFin.gbmValue
+  unfold delayedGridReward putReward MathFinLib.gbmValue
   dsimp only
   fun_prop
 
@@ -73,7 +73,7 @@ theorem delayedGridReward_eq (K r q σ x : ℝ) (u T δ : ℝ≥0) :
       discountedLogPayoff K r (cappedGridTime T δ i)
         (logState brownian (r-q-σ^2/2) σ x (delayedGridTime u T δ i) ω) := by
   funext i ω
-  unfold delayedGridReward putReward discountedLogPayoff MathFin.gbmValue logState
+  unfold delayedGridReward putReward discountedLogPayoff MathFinLib.gbmValue logState
   dsimp only
   have he : Real.exp (-r*(delayedGridTime u T δ i : ℝ)) =
       Real.exp (-r*(u : ℝ))*Real.exp (-r*(cappedGridTime T δ i : ℝ)) := by
@@ -131,4 +131,4 @@ theorem delayedGridPrice_le_american {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 ≤
         measurable_brownian_uncurry hK hr (Real.exp_pos x).le η.toSampledRule
     _ = _ := congrArg (brownianAmericanPut K r q σ (Real.exp x)) hsT
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

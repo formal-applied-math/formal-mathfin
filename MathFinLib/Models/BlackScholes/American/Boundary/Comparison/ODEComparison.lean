@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.InnerProductSpace.Basic
@@ -32,7 +32,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open scoped ContDiff
 
@@ -104,4 +104,4 @@ theorem ode_nonneg_of_factored_forcing {H : ℝ → ℝ} {a b u v : ℝ}
       exact hanti ⟨le_rfl, hxn⟩ ⟨hxn, le_rfl⟩ hxn
   exact (mul_nonneg_iff_of_pos_left (Real.exp_pos _)).mp hUx
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Contracts.Adapted
-public import MathFin.Pricing.Parity
-public import MathFin.Models.Binomial.PathMeasure
-public import MathFin.Models.Binomial.MartingaleRepresentation
-public import MathFin.Probability.Martingales.TimeChange
+public import MathFinLib.Contracts.Adapted
+public import MathFinLib.Pricing.Parity
+public import MathFinLib.Models.Binomial.PathMeasure
+public import MathFinLib.Models.Binomial.MartingaleRepresentation
+public import MathFinLib.Probability.Martingales.TimeChange
 
 /-!
 # The contracts priced in the binomial model
@@ -24,7 +24,7 @@ value read at every time, so a path-dependent instrument already has the model i
 is discounted at `ρ` per step, and paths are drawn from `coinFlipMeasure q` with
 `q = crrUpProb u d ρ`: i.i.d. flips, up with the risk-neutral probability. Everything about the
 tree itself (the path measure, the spot's measurability and bound, the CRR sequence) lives in
-`MathFin/Binomial/`; this file is only the translation of contracts into it.
+`MathFinLib/Binomial/`; this file is only the translation of contracts into it.
 
 A single cash flow paying `g` of the spot at a maturity `T` that falls on step `N` is worth the
 backward-induction price `binomialPrice u d ρ g N S₀` (`value_pay_eq_binomialPrice`); this is
@@ -94,7 +94,7 @@ MSC 91G20, MSC 60G42, JEL G13
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Contracts.Binomial
+namespace MathFinLib.Contracts.Binomial
 
 /-- The binomial market with step length `h` as a model map: at time `t` the underlying is the
 spot after the `⌊t / h⌋` flips made by then. -/
@@ -239,9 +239,9 @@ theorem pathPV_eq_value_add_gains_of_obs (hna : BinomialNoArb u d ρ) (hS₀ : S
     (integrable_pathPV hq S₀ u d h (discount ρ h) hc)
   exact ⟨H, hH, hrep⟩
 
-end MathFin.Contracts.Binomial
+end MathFinLib.Contracts.Binomial
 
-namespace MathFin
+namespace MathFinLib
 
 open Contracts
 
@@ -265,4 +265,4 @@ lemma binomialPrice_callPut_parity {u d r K : ℝ} (h : BinomialNoArb u d r) (n 
     Binomial.value_forward hq rfl S K hTN h zero_le_one] at this
   rw [this, show -(n : ℝ) * r = -(r * n) by ring]
 
-end MathFin
+end MathFinLib

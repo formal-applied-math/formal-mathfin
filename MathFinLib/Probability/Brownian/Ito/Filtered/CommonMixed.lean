@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CorrelatedIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedIntegral
 
 /-!
 # Common Mixed
@@ -32,9 +32,9 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto.CommonNoise
+namespace MathFinLib.FilteredIto.CommonNoise
 open MeasureTheory ProbabilityTheory
-open MathFin.FilteredIto.CommonPredictable MathFin.FilteredIto.CommonIntegral
+open MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
 open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   {B Z : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -66,7 +66,7 @@ private theorem mixed_rectangle_oriented (h : IsBrownianFamily ![B, Z] ℱ μ)
   · have hχ := ((hf.mono (ℱ.mono hss') le_rfl).mul
       (((h.left_adapted t).measurable.mono (ℱ.mono htle) le_rfl).sub
         ((h.left_adapted s).measurable.mono (ℱ.mono hss') le_rfl))).mul hg
-    have he := MathFin.ItoIsometryAdapted.integral_adapted_mul_increment
+    have he := MathFinLib.ItoIsometryAdapted.integral_adapted_mul_increment
           h.right hst' hχ
     calc
       (∫ ω, (f ω * (B t ω - B s ω)) * (g ω * (Z t' ω - Z s' ω)) ∂μ) =
@@ -79,7 +79,7 @@ private theorem mixed_rectangle_oriented (h : IsBrownianFamily ![B, Z] ℱ μ)
     have hχ := hfg.mul (((h.left_adapted s').measurable).sub
       ((h.left_adapted s).measurable.mono (ℱ.mono hss') le_rfl))
     have hfirst : (∫ ω, f ω * g ω * ((B s' ω - B s ω) * (Z t' ω - Z s' ω)) ∂μ) = 0 := by
-      have he := MathFin.ItoIsometryAdapted.integral_adapted_mul_increment
+      have he := MathFinLib.ItoIsometryAdapted.integral_adapted_mul_increment
             h.right hst' hχ
       calc
         _ = ∫ ω, (f ω * g ω * (B s' ω - B s ω)) * (Z t' ω - Z s' ω) ∂μ := by
@@ -133,13 +133,13 @@ theorem IsBrownianFamily.integral_itoSimple_mul (h : IsBrownianFamily ![B, Z] �
   let b := fun p ω => W.value p ω * (Z p.2 ω - Z p.1 ω)
   have ha : ∀ p ∈ V.value.support, MemLp (a p) 2 μ := by
     intro p hp
-    apply MathFin.ItoIsometryAdapted.memLp_adapted_mul_increment h.left
+    apply MathFinLib.ItoIsometryAdapted.memLp_adapted_mul_increment h.left
           (V.le_of_mem_support_value p hp) (V.measurable_value p)
     exact MemLp.of_bound ((V.measurable_value p).mono (ℱ.le p.1) le_rfl).aestronglyMeasurable
       V.valueBound (Filter.Eventually.of_forall (V.value_le_valueBound p))
   have hb : ∀ p ∈ W.value.support, MemLp (b p) 2 μ := by
     intro p hp
-    apply MathFin.ItoIsometryAdapted.memLp_adapted_mul_increment h.right
+    apply MathFinLib.ItoIsometryAdapted.memLp_adapted_mul_increment h.right
           (W.le_of_mem_support_value p hp) (W.measurable_value p)
     exact MemLp.of_bound ((W.measurable_value p).mono (ℱ.le p.1) le_rfl).aestronglyMeasurable
       W.valueBound (Filter.Eventually.of_forall (W.value_le_valueBound p))
@@ -199,4 +199,4 @@ theorem IsBrownianFamily.inner_itoIntegral (h : IsBrownianFamily ![B, Z] ℱ μ)
     exact congrFun (hv V) g
   exact congrFun he f
 
-end MathFin.FilteredIto.CommonNoise
+end MathFinLib.FilteredIto.CommonNoise

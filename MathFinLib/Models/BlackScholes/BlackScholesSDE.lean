@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.BlackScholesAsian
-public import MathFin.Probability.Brownian.Ito.ItoFormulaGBM
-public import MathFin.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
+public import MathFinLib.Models.BlackScholes.BlackScholesAsian
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaGBM
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
 
 /-!
 # The Black–Scholes contract model solves `dS = rS dt + σS dB`
@@ -53,11 +53,12 @@ MSC 60H10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Set MathFin MathFin.ItoIntegralL2 MathFin.ItoFormulaAdapted
-  MathFin.ItoIntegralLocalised
+open MeasureTheory ProbabilityTheory Set MathFinLib MathFinLib.ItoIntegralL2
+    MathFinLib.ItoFormulaAdapted
+  MathFinLib.ItoIntegralLocalised
 open scoped NNReal
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -157,4 +158,4 @@ theorem pathAssets_solves_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Mea
   have hc' := hc t ht
   linarith [key, hint, hc', e2, e3]
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

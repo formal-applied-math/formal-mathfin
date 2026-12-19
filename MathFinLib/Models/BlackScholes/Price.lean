@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.BlackScholes
-public import MathFin.Models.BlackScholes.Formula
+public import MathFinLib.Models.BlackScholes.BlackScholes
+public import MathFinLib.Models.BlackScholes.Formula
 
 /-!
 # Canonical Black–Scholes prices
@@ -58,7 +58,7 @@ Black–Scholes price, canonical model, law invariance, European options, MSC 91
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Contracts Contracts.BlackScholes
 open scoped NNReal
@@ -272,4 +272,4 @@ theorem value_europeanPut_eq_bsPutPrice {Ω : Type*} [MeasurableSpace Ω] {Q : M
   rw [bsPutPrice, Real.toNNReal_coe]
   exact value_assets_eq_gaussianReal hZ _ (by simp [europeanPut, Contract.FixedDated]) r σ S T
 
-end MathFin
+end MathFinLib

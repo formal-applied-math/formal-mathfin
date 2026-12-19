@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoDriftWeightedIsometry
-public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
-public import MathFin.Probability.Brownian.Ito.AdaptedDrift
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftWeightedIsometry
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
 
 /-! # The quadratic corrections of the adapted Itô–drift identity (the discrete route, stage 5e)
 
@@ -32,9 +32,9 @@ MSC 60H05, MSC 60G44
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin.ItoDriftConditional
+namespace MathFinLib.ItoDriftConditional
 
-open MathFin ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
+open MathFinLib ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
   ItoIntegralProcessGeneral QuadraticVariationL2 ItoIntegralBrownian
   AdaptedDrift
 
@@ -375,4 +375,4 @@ theorem quadCrossSum_tendsto {β : ℝ≥0 → Ω → ℝ} {X : ℝ≥0 → Ω �
 
 end Cross
 
-end MathFin.ItoDriftConditional
+end MathFinLib.ItoDriftConditional

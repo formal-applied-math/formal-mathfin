@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -48,7 +48,7 @@ smooth approximation, positive part, valley detector, smooth minimum, MSC 35K10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- Smooth approximation to `max x 0`: `(x + Real.sqrt (x^2+δ^2))/2`. -/
 noncomputable def smoothPositive (δ x : ℝ) : ℝ :=
@@ -165,4 +165,4 @@ theorem smoothValley_hasDeriv {δ t f' g' j' : ℝ} {f g j : ℝ → ℝ}
     ((smoothPositive_hasDeriv hδ (g t)).comp t hg) using 1
   ring
 
-end MathFin
+end MathFinLib

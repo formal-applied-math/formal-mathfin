@@ -5,7 +5,7 @@ Authors: Anoop R. Menon, Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Topology.Order.Compact
 public import Mathlib.Topology.Order.IntermediateValue
@@ -34,33 +34,34 @@ probability in sight, the facts every reflected process rests on:
 
 ## Main definitions
 
-* `MathFin.Skorokhod.HorizonTime`: the compact time interval `[0, H]`.
-* `MathFin.Skorokhod.regulator`, `MathFin.Skorokhod.regulatorCM`: the running negative-part
+* `MathFinLib.Skorokhod.HorizonTime`: the compact time interval `[0, H]`.
+* `MathFinLib.Skorokhod.regulator`, `MathFinLib.Skorokhod.regulatorCM`: the running negative-part
   maximum, as a function and as a continuous map.
-* `MathFin.Skorokhod.reflection`: the Skorokhod map `Γ f = f + regulator f`.
-* `MathFin.Skorokhod.IsRegulator`: the Skorokhod problem for `f` with regulator `k`.
-* `MathFin.Skorokhod.productReflection`: the map on vector paths, reflecting a chosen set of
+* `MathFinLib.Skorokhod.reflection`: the Skorokhod map `Γ f = f + regulator f`.
+* `MathFinLib.Skorokhod.IsRegulator`: the Skorokhod problem for `f` with regulator `k`.
+* `MathFinLib.Skorokhod.productReflection`: the map on vector paths, reflecting a chosen set of
   coordinates.
 
 ## Main results
 
-* `MathFin.Skorokhod.reflection_nonneg`: `Γ f ≥ 0` and `regulator f ≥ 0`.
-* `MathFin.Skorokhod.regulator_monotone`, `MathFin.Skorokhod.regulator_flat`: the regulator
+* `MathFinLib.Skorokhod.reflection_nonneg`: `Γ f ≥ 0` and `regulator f ≥ 0`.
+* `MathFinLib.Skorokhod.regulator_monotone`, `MathFinLib.Skorokhod.regulator_flat`: the regulator
   increases only where the reflected path is at the floor.
-* `MathFin.Skorokhod.IsRegulator.eq_regulatorCM`, `MathFin.Skorokhod.isRegulator_regulatorCM`,
-  `MathFin.Skorokhod.existsUnique_isRegulator`: the Skorokhod problem has a unique solution.
-* `MathFin.Skorokhod.reflection_error`: `|Γ f t - Γ g t| ≤ 2 δ` when `|f - g| ≤ δ` up to `t`.
-* `MathFin.Skorokhod.reflection_comp`: the reflection at the end of a path read through a change of
+* `MathFinLib.Skorokhod.IsRegulator.eq_regulatorCM`, `MathFinLib.Skorokhod.isRegulator_regulatorCM`,
+  `MathFinLib.Skorokhod.existsUnique_isRegulator`: the Skorokhod problem has a unique solution.
+* `MathFinLib.Skorokhod.reflection_error`: `|Γ f t - Γ g t| ≤ 2 δ` when `|f - g| ≤ δ` up to `t`.
+* `MathFinLib.Skorokhod.reflection_comp`: the reflection at the end of a path read through a
+  change of
   time is the reflection of the original path at its own end.
-* `MathFin.Skorokhod.lipschitzWith_reflection_apply`: `f ↦ Γ f t` is `2`-Lipschitz.
-* `MathFin.Skorokhod.productReflection_lipschitz`: the product map is `2`-Lipschitz in the
+* `MathFinLib.Skorokhod.lipschitzWith_reflection_apply`: `f ↦ Γ f t` is `2`-Lipschitz.
+* `MathFinLib.Skorokhod.productReflection_lipschitz`: the product map is `2`-Lipschitz in the
   supremum norm.
 
 ## Source
 
 The definitions, the running-maximum estimates and the Lipschitz bounds are Anoop R. Menon's, from
 MindFormal (commit `f21542b`, `MindFormal/Tools/Skorokhod.lean`, Apache-2.0). Changes in this port:
-the names live in `MathFin.Skorokhod` and drop the word `floor`; the last-contact lemma
+the names live in `MathFinLib.Skorokhod` and drop the word `floor`; the last-contact lemma
 `exists_last_contact` is his `scalar_last_contact`; the uniqueness of the regulator
 (`IsRegulator.eq_regulatorCM`) is new, proved by the last-contact argument from the explicit
 formula, where MindFormal compares two solutions of the reflected integral equation; the restart at
@@ -84,7 +85,7 @@ MSC 60J65, MSC 60H10
 
 noncomputable section
 
-namespace MathFin.Skorokhod
+namespace MathFinLib.Skorokhod
 
 open Set
 
@@ -433,4 +434,4 @@ theorem productReflection_initial {H : ℝ} {I : Type*} (hH : 0 ≤ H)
   · have he := (reflection_initial hH (pathCoordinate f i) (hf i hi)).2
     simpa [productReflection, hi, pathCoordinate] using he
 
-end MathFin.Skorokhod
+end MathFinLib.Skorokhod

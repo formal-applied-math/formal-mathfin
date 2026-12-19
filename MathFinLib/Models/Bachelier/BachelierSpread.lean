@@ -5,10 +5,10 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Bachelier.Bachelier
-public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
-public import MathFin.Probability.Gaussian.GaussianPartialMoments
-public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Models.Bachelier.Bachelier
+public import MathFinLib.Probability.Gaussian.GaussianPairLinearLaw
+public import MathFinLib.Probability.Gaussian.GaussianPartialMoments
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 
 /-!
 # Bachelier spread options: the difference reduction
@@ -30,7 +30,7 @@ arithmetic Brownian motion `Fᵢ = fᵢ + σᵢ · Zᵢ`, so pricing reduces to 
 Composing the two (`bachelier_spread_call`, `bachelier_spread_put`), the expected spread payoff
 is the Bachelier expression at the effective standard deviation `√(σ₁² + σ₂² − 2ρσ₁σ₂)`: a
 two-asset normal-model problem that is exactly a one-asset one. This is the normal-model
-analogue of the reduction `MathFin/Models/BlackScholes/ExchangeOption.lean` performs for
+analogue of the reduction `MathFinLib/Models/BlackScholes/ExchangeOption.lean` performs for
 lognormal marginals.
 
 **Scope.** The results are expectations of the spread payoff under a measure `Q` carrying
@@ -74,7 +74,7 @@ effective variance, stop-loss transform, MSC 91G20, MSC 60E05, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter
 open scoped NNReal
@@ -220,4 +220,4 @@ theorem bachelierSpreadD_eq_bachelierD (f₁ f₂ K σ₁ σ₂ ρ : ℝ) :
       = bachelierD (f₁ - f₂) K (Real.sqrt (bachelierSpreadVariance σ₁ σ₂ ρ)) 1 := by
   simp [bachelierSpreadD, bachelierD]
 
-end MathFin
+end MathFinLib

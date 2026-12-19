@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Bachelier.Bachelier
-public import MathFin.Probability.Analysis.DerivOfDeriv
+public import MathFinLib.Models.Bachelier.Bachelier
+public import MathFinLib.Probability.Analysis.DerivOfDeriv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
@@ -43,7 +43,7 @@ Bachelier model, Greeks, delta, gamma, vega, theta, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -201,4 +201,4 @@ lemma hasDerivAt_bachelierV_T {K σ : ℝ} (hσ : 0 < σ) {S T : ℝ} (hT : 0 < 
   field_simp
   ring
 
-end MathFin
+end MathFinLib

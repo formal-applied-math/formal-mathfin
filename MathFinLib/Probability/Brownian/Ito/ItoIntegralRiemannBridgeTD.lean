@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
 
 /-! # Riemann ↔ CLM bridge for bounded jointly-continuous time-dependent integrands
 
@@ -34,9 +34,9 @@ MSC 60H05, MSC 60J65
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 namespace ItoIntegralRiemannBridgeTD
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal
@@ -78,4 +78,4 @@ theorem itoIntegralCLM_of_bdd_cont_td (hBmeas : ∀ t, Measurable (B t))
       (fun _ _ ↦ hφ_bdd _ _) T⟩
 
 end ItoIntegralRiemannBridgeTD
-end MathFin
+end MathFinLib

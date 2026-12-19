@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.GammaPoissonMixturePgf
-public import MathFin.Probability.Jumps.CompoundPoissonMGF
+public import MathFinLib.Probability.Laws.GammaPoissonMixturePgf
+public import MathFinLib.Probability.Jumps.CompoundPoissonMGF
 
 /-!
 # The CreditRisk+ sector loss MGF
@@ -50,7 +50,7 @@ actuarial credit risk model, MSC 91G40, MSC 60E10, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -68,4 +68,4 @@ theorem integral_compoundPoisson_mgf_gammaMeasure {Ω : Type*} {mΩ : Measurable
   simp_rw [mgf_range_sum_of_iid t X hindep hident]
   exact GammaPoissonMixturePgf.integral_integral_pow_poissonMeasure_gammaMeasure ha hr hM
 
-end MathFin
+end MathFinLib

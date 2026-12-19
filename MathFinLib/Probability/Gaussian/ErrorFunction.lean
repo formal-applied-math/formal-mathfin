@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.NormalTail
+public import MathFinLib.Probability.Gaussian.NormalTail
 
 /-!
 # The error function `erf`, `erfc` and `erfinv`
@@ -14,27 +14,30 @@ Mathlib has no error function. The library's one object for the Gaussian distrib
 is `Phi` (the CDF of `gaussianReal 0 1`), so the error function is defined through it, by the
 change of scale `erf x = 2 Φ(√2 x) − 1`, and not beside it. The integral formula
 `erf x = (2/√π) ∫₀ˣ e^{-t²} dt` is then a theorem (`erf_eq_integral`), a consequence of the
-derivative of `Φ`. The names live in `MathFin`, as `Phi` does, so they cannot collide with a
+derivative of `Φ`. The names live in `MathFinLib`, as `Phi` does, so they cannot collide with a
 later `Real.erf` of Mathlib.
 
 ## Main definitions
 
-* `MathFin.erf`: the error function, `2 Φ(√2 x) − 1`.
-* `MathFin.erfc`: the complementary error function, `2 Φ(−√2 x) = 2 (1 − Φ(√2 x))`.
-* `MathFin.erfinv`: the inverse error function, `Φ⁻¹((y + 1)/2)/√2`, the inverse of `erf` on
+* `MathFinLib.erf`: the error function, `2 Φ(√2 x) − 1`.
+* `MathFinLib.erfc`: the complementary error function, `2 Φ(−√2 x) = 2 (1 − Φ(√2 x))`.
+* `MathFinLib.erfinv`: the inverse error function, `Φ⁻¹((y + 1)/2)/√2`, the inverse of `erf` on
   `(-1, 1)`.
 
 ## Main results
 
-* `MathFin.Phi_eq_erf`, `MathFin.PhiInv_eq_sqrt_two_mul_erfinv`: `Φ(x) = (1 + erf(x/√2))/2` and
+* `MathFinLib.Phi_eq_erf`, `MathFinLib.PhiInv_eq_sqrt_two_mul_erfinv`: `Φ(x) = (1 + erf(x/√2))/2`
+  and
   `Φ⁻¹(p) = √2 · erfinv(2p − 1)`.
-* `MathFin.erf_zero`, `MathFin.erf_neg`, `MathFin.erf_add_erfc`: `erf 0 = 0`, `erf` is odd,
+* `MathFinLib.erf_zero`, `MathFinLib.erf_neg`, `MathFinLib.erf_add_erfc`: `erf 0 = 0`, `erf` is odd,
   `erf + erfc = 1`.
-* `MathFin.continuous_erf`, `MathFin.strictMono_erf`, `MathFin.erf_mem_Ioo`: `erf` is continuous,
+* `MathFinLib.continuous_erf`, `MathFinLib.strictMono_erf`, `MathFinLib.erf_mem_Ioo`: `erf` is
+  continuous,
   strictly increasing, with values in `(-1, 1)`.
-* `MathFin.tendsto_erf_atTop`, `MathFin.tendsto_erf_atBot`: the limits `±1`.
-* `MathFin.hasDerivAt_erf`: `erf' x = (2/√π) e^{-x²}`; `MathFin.erf_eq_integral` integrates it.
-* `MathFin.erf_erfinv`, `MathFin.erfinv_erf`: the two inverse identities; `erfinv_neg`,
+* `MathFinLib.tendsto_erf_atTop`, `MathFinLib.tendsto_erf_atBot`: the limits `±1`.
+* `MathFinLib.hasDerivAt_erf`: `erf' x = (2/√π) e^{-x²}`; `MathFinLib.erf_eq_integral` integrates
+  it.
+* `MathFinLib.erf_erfinv`, `MathFinLib.erfinv_erf`: the two inverse identities; `erfinv_neg`,
   `strictMonoOn_erfinv`.
 
 ## References
@@ -49,7 +52,7 @@ probit, MSC 33B20, MSC 60E05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology Set
 
@@ -195,4 +198,4 @@ lemma PhiInv_eq_sqrt_two_mul_erfinv (p : ℝ) :
   rw [erfinv, show (2 * p - 1 + 1) / 2 = p by ring,
     mul_div_cancel₀ _ (Real.sqrt_pos.2 two_pos).ne']
 
-end MathFin
+end MathFinLib

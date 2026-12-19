@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Adam Kiezun
 -/
 module
 
-public import MathFin.Probability.Analysis.DerivOfDeriv
+public import MathFinLib.Probability.Analysis.DerivOfDeriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
 
@@ -79,7 +79,7 @@ inventory, JEL G11, MSC 91G80, MSC 49L20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -379,4 +379,4 @@ theorem existsUnique_minimizer_liquidationCost {N : ℕ} (hN : 0 < N) {Δ η c :
     isMinOn_liquidationPath hN hΔ hη hc X₀⟩,
     fun _ hy ↦ eq_liquidationPath_of_isMinOn hN hΔ hη hc X₀ hy.1 hy.2⟩
 
-end MathFin
+end MathFinLib

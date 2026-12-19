@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Core
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Core
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
@@ -37,7 +37,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 
 open Set MeasureTheory Real
 noncomputable section
@@ -133,4 +133,4 @@ theorem Data.layer (D : Data) {«λ'» : ℝ} (hl : 0 < «λ'») {v : ℝ → �
   linarith only [heq]
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

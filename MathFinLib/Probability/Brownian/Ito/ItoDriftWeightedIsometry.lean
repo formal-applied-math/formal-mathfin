@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoDriftIncrementEnergy
-public import MathFin.Probability.Brownian.Ito.ItoDriftExpectation
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftIncrementEnergy
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftExpectation
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess
 
 /-! # The weighted increment isometry of an adapted Itô integral (the discrete route, stage 4)
 
@@ -34,17 +34,17 @@ left-endpoint approximation, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonLocality (stepSP)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonLocality (stepSP)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
 
-namespace MathFin.ItoDriftConditional
+namespace MathFinLib.ItoDriftConditional
 
-open MathFin ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
+open MathFinLib ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
   ItoIntegralProcessGeneral QuadraticVariationL2 ItoIntegralBrownian
-open MathFin.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_add
+open MathFinLib.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_add
     itoSimpleProcess_apply memLp_itoSimpleProcess)
 open scoped ENNReal
 
@@ -429,4 +429,4 @@ theorem quadraticSqSum_tendsto (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Me
       = _
     ring)
 
-end MathFin.ItoDriftConditional
+end MathFinLib.ItoDriftConditional

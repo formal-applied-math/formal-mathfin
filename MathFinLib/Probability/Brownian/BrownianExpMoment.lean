@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Probability.Brownian.BrownianMartingale
 
 /-! # Exponential moments of Brownian marginals
 
@@ -41,7 +41,7 @@ MSC 60J65, MSC 60E10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -153,4 +153,4 @@ lemma integral_exp_abs_eval_le (s : ℝ≥0) (c : ℝ) :
           integral_exp_mul_eval hB s c, integral_exp_mul_eval hB s (-c)]
     _ = 2 * Real.exp (c ^ 2 * (s : ℝ) / 2) := by rw [neg_sq]; ring
 
-end MathFin
+end MathFinLib

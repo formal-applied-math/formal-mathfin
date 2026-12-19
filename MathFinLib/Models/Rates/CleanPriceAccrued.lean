@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Rates.MacaulayModified
+public import MathFinLib.Models.Rates.MacaulayModified
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
@@ -82,7 +82,7 @@ MSC 91G30, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology
 
@@ -170,4 +170,4 @@ theorem tendsto_cleanPrice_coupon_date [DecidableEq ι] (s : Finset ι) (t : ι 
   simpa [cleanPrice, accruedInterest_on_coupon_date] using
     (tendsto_dirtyPrice_coupon_date s t c hy hj htj ht).sub hacc
 
-end MathFin
+end MathFinLib

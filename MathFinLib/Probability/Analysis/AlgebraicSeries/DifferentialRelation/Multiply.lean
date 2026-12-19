@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.DifferentialRelation.ODE
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.DifferentialRelation.ODE
 public import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 public import Mathlib.Algebra.MvPolynomial.Rename
 
@@ -35,7 +35,7 @@ MSC 12H05, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter MvPolynomial
 open scoped Topology
 
@@ -76,4 +76,4 @@ theorem ode_multiply_tail (hne : ∃ j ≤ d, Q j ≠ 0)
     ring
   rw [hval,htrunc,ht,mul_zero]
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

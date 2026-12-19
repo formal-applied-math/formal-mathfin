@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Contracts.Core
+public import MathFinLib.Contracts.Core
 
 /-!
 # Schedules of payments, as contracts
@@ -62,7 +62,7 @@ schedule of payments, fixed cash flows, coupon, annuity, payoff language, MSC 91
 
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι : Type*}
 
@@ -153,4 +153,4 @@ theorem pathPV_fixedFlows (D : ℝ≥0 → ℝ) (s : Scenario ι) (t : ℕ → �
     (fixedFlows t c n : Contract ι).pathPV D s = ∑ i ∈ Finset.range n, D (t i) * c i := by
   simp [fixedFlows, pathPV_payFlows, Payoff.eval]
 
-end MathFin.Contracts
+end MathFinLib.Contracts

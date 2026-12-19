@@ -6,8 +6,8 @@ Authors: Raphael Coelho
 module
 
 -- `import Mathlib` comes transitively through `ItoLemma2D` / `PDEFromFeynmanKac`.
-public import MathFin.Probability.Brownian.Ito.ItoLemma2D
-public import MathFin.Models.BlackScholes.PDEFromFeynmanKac
+public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
+public import MathFinLib.Models.BlackScholes.PDEFromFeynmanKac
 
 /-!
 # The Black–Scholes PDE in the Brownian coordinate
@@ -66,7 +66,7 @@ delta hedging, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open FeynmanKacHeatEquation
 
@@ -152,4 +152,4 @@ theorem discountedCallBrownian_heat_equation {K r σ S₀ T t x : ℝ} (hK : 0 <
   rw [hdt.deriv, hdxx.deriv, deriv_feynmanU_t_eq_half_deriv_deriv hτ hhc hhb]
   ring
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.CompleteMixability.QuantileGrid
-public import MathFin.Risk.CompleteMixability.Average
+public import MathFinLib.Risk.CompleteMixability.QuantileGrid
+public import MathFinLib.Risk.CompleteMixability.Average
 
 /-!
 # Laws with a uniform piece are jointly mixable in many copies
@@ -41,7 +41,7 @@ independent uniform variables and `E`.
 
 ## Main results
 
-* `MathFin.jointlyMixable_of_uniform_piece`: `N` copies of `G` and one of `E`, for all large `N`.
+* `MathFinLib.jointlyMixable_of_uniform_piece`: `N` copies of `G` and one of `E`, for all large `N`.
 
 ## References
 
@@ -55,7 +55,7 @@ complete mixability, joint mixability, uniform law, rotation, MSC 60E05, MSC 91G
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
@@ -757,4 +757,4 @@ theorem jointlyMixable_of_uniform_piece {G E : Measure ℝ} [IsProbabilityMeasur
     rw [hkT, Measure.sub_add_cancel_of_le hle]
   exact jointlyMixable_core hTc hE hH hk hs hG'
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryKernel
+public import MathFinLib.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryKernel
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -37,10 +37,10 @@ heat boundary kernel, smooth extension, flat function, causal kernel, MSC 35R35,
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Polynomial
-open MathFin.FeynmanKacHeatEquation
+open MathFinLib.FeynmanKacHeatEquation
 open scoped Topology ContDiff
 
 /-- The real power `t^p` damped by the smooth glue `expNegInvGlue`, hence zero for `t ≤ 0`. -/
@@ -141,4 +141,4 @@ theorem causalHeatBoundaryKernel_equation (t : ℝ) {x : ℝ} (hx : 0 < x) :
     rw [htime.deriv_eq,hspace.deriv.deriv_eq]
     exact heatBoundaryKernel_equation ht x
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.CanonicalMaster
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.Complex.ExponentialBounds
 
@@ -30,7 +30,7 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Stopping
 
@@ -107,4 +107,4 @@ theorem pick_low_rate_uniform (hk : 0 < k) (hh : 0 ≤ h) (hsmall : k ≤ 1 / 52
     linarith [Real.pi_lt_d4, Real.log_two_gt_d9]
   exact hcertificate.trans_le (pick_range_bound hk hh hsmall (by norm_num))
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

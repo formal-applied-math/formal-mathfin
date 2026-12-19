@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
+public import MathFinLib
 
 /-!
 # Solutions to the exercises in `docs/beginners-manual.md`
@@ -16,7 +16,7 @@ manual's exercises keep working as the library changes. Try them yourself before
 
 @[expose] public section
 
-open MathFin
+open MathFinLib
 
 /-! ### Exercise 1: a tree with no arbitrage -/
 

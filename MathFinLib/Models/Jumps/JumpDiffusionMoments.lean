@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionProcess
+public import MathFinLib.Models.Jumps.JumpDiffusionProcess
 public import Mathlib.Probability.Moments.Tilted
 public import Mathlib.Probability.Moments.MGFAnalytic
 
@@ -60,7 +60,7 @@ jump-diffusion, MSC 60G51, MSC 60E10, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter Topology
 open scoped NNReal
@@ -290,4 +290,4 @@ theorem variance_sq_jumpDiffusionIncrementLaw (b σ : ℝ) (Λ : ℝ≥0) {ν : 
   rw [e4, r3, r1]
   ring
 
-end MathFin
+end MathFinLib

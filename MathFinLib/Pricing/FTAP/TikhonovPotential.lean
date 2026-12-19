@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.FTAPOnePeriodVector
+public import MathFinLib.Pricing.FTAP.FTAPOnePeriodVector
 
 /-!
 # The Tikhonov-regularised softplus potential
@@ -52,7 +52,7 @@ conditional one-period market, JEL G13, MSC 91G20, MSC 90C25
 
 @[expose] public section
 
-namespace MathFin.OnePeriodVector
+namespace MathFinLib.OnePeriodVector
 
 open MeasureTheory Filter Topology
 
@@ -216,4 +216,4 @@ theorem inner_eq_zero_of_inner_ae_eq_zero (hρ : Integrable (fun x : F ↦ x) ρ
   rw [h0, zero_add] at h
   exact (mul_eq_zero.mp h).resolve_left hε.ne'
 
-end MathFin.OnePeriodVector
+end MathFinLib.OnePeriodVector

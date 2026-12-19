@@ -5,9 +5,9 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Models.BlackScholes.Dividends
-public import MathFin.Models.BlackScholes.PutGreeks
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.Dividends
+public import MathFinLib.Models.BlackScholes.PutGreeks
 
 /-!
 # Black-Scholes-Merton (continuous dividends) Greeks
@@ -53,7 +53,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter Topology
 
@@ -331,4 +331,4 @@ theorem hasDerivAt_bsDivPutPrice_q {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
   (hasDerivAt_bsDivPutFormula_q hK hσ hτ hS q).congr_of_eventuallyEq <|
     .of_forall fun _ ↦ bsDivPutPrice_eq_formula hS hK hσ hτ
 
-end MathFin
+end MathFinLib

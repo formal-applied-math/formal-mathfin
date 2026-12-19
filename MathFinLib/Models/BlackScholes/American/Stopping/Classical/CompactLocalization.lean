@@ -6,8 +6,8 @@ Authors: Robert Martin
 module
 
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.CandidatePDE
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.PlaneIto
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.CandidatePDE
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.PlaneIto
 
 /-!
 # Smooth price extensions around compact interior sets
@@ -39,7 +39,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter
 open scoped Topology ContDiff Manifold
@@ -115,4 +115,4 @@ theorem brownianPriceKernel_compact_localization {p : ℝ → ℝ → ℝ} {b : 
     htEq.deriv_eq,hxEq.deriv.deriv_eq]
   exact brownianPriceKernel_heat_equation hp hσ (hCU hzC).1 (hCU hzC).2
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

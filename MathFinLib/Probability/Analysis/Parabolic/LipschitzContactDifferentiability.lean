@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Topology.MetricSpace.Lipschitz
 
@@ -31,7 +31,7 @@ American put, optimal stopping, free boundary, parabolic regularity, MSC 35R35, 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set Filter
 open scoped Topology
@@ -97,4 +97,4 @@ theorem hasFDerivAt_zero_of_flat_lipschitz_contact {U : ℝ → ℝ → ℝ} {b 
   change ‖U z.1 z.2-U (b t) t-0‖ ≤ ε*‖z-(b t,t)‖
   simpa only [hzero0,sub_zero] using hfinal
 
-end MathFin
+end MathFinLib

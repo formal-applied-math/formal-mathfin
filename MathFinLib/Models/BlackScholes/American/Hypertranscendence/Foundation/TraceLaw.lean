@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Continuation
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.QSplit
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Continuation
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.QSplit
 public import Mathlib.Analysis.RCLike.Sqrt
 public import Mathlib.Analysis.Analytic.Uniqueness
 
@@ -46,7 +46,7 @@ MSC 35R35, MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Filter Set
 open scoped Topology
@@ -142,4 +142,4 @@ theorem trace_eq (hk : 0 < k) (hh : 0 ≤ h) (hn : 1 ≤ n) (hm : MasterIdentity
 end RateSheet
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

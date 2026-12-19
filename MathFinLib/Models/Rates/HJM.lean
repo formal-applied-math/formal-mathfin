@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.ZCB
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFinLib.Models.Rates.ZCB
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 
 /-!
 # The Heath–Jarrow–Morton model bundle
@@ -56,12 +56,12 @@ bank account, JEL E43, MSC 91G30
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace HJM
 
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
@@ -156,4 +156,4 @@ theorem bond_of_flat {r : ℝ} {t T : ℝ≥0} (ht : t ≤ T) {ω : Ω}
 end HJMModel
 
 end HJM
-end MathFin
+end MathFinLib

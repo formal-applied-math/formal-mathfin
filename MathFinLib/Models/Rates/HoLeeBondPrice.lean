@@ -5,9 +5,9 @@ Authors: WorldianAI, Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
-public import MathFin.Models.Rates.VasicekZeroMeanReversionLimit
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFinLib.Models.Rates.VasicekZeroMeanReversionLimit
 
 /-!
 # The Ho–Lee zero-coupon bond price
@@ -63,7 +63,7 @@ Wiener integral, Gaussian Laplace transform, MSC 91G30, MSC 60H05, JEL E43
 
 @[expose] public section
 
-namespace MathFin.HoLee
+namespace MathFinLib.HoLee
 
 open MeasureTheory ProbabilityTheory Real Set Filter Topology
 open scoped NNReal
@@ -202,4 +202,4 @@ theorem tendsto_vasicekBondPrice_hoLee (r₀ θ σ T : ℝ) :
     ring
   · ring
 
-end MathFin.HoLee
+end MathFinLib.HoLee

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.RingTheory.PowerSeries.Exp
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Algebra.Algebra.Rat
@@ -45,7 +45,7 @@ MSC 12H05, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open PowerSeries
 
@@ -122,4 +122,4 @@ theorem stockSeries_derivative (ha : coeff 0 a = 0) :
   unfold stockSeries
   rw [derivative_subst (HasSubst.of_constantCoeff_zero' ha), derivative_exp]
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

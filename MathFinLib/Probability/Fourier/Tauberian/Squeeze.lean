@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.Tauberian.Data
+public import MathFinLib.Probability.Fourier.Tauberian.Data
 
 /-!
 # One-sided Tauberian squeeze for the edge signal
@@ -33,7 +33,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -192,4 +192,4 @@ theorem edge_squeeze (hr : 0 < ρ) (hf : AntitoneOn f (Set.Ioi 0)) (hm : Measura
   constructor <;> linarith only [hleft,hright,h₁,h₂,hsmall]
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

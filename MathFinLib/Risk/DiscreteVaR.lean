@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho, Code-yD
 -/
 module
 
-public import MathFin.Probability.Analysis.StdSimplexProd
-public import MathFin.Probability.Laws.FiniteWeights
-public import MathFin.Risk.ValueAtRisk
+public import MathFinLib.Probability.Analysis.StdSimplexProd
+public import MathFinLib.Probability.Laws.FiniteWeights
+public import MathFinLib.Risk.ValueAtRisk
 
 /-!
 # Value-at-risk and expected shortfall at a finite law
@@ -88,7 +88,7 @@ bond portfolio example, conditional tail mean, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin.DiscreteVaR
+namespace MathFinLib.DiscreteVaR
 
 open MeasureTheory Set
 open scoped Interval
@@ -462,4 +462,4 @@ theorem isGreatest_finiteES_one_bond :
   norm_num [oneL] at this ⊢
   linarith
 
-end MathFin.DiscreteVaR
+end MathFinLib.DiscreteVaR

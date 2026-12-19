@@ -5,10 +5,10 @@ Authors: Robert Martin, Adam Kiezun
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Grid.GridSampling
-public import MathFin.Pricing.ContinuousMarket
-public import MathFin.Probability.Martingales.StoppingRule
-public import MathFin.Probability.Discrete.DiscreteStoppingValue
+public import MathFinLib.Models.BlackScholes.American.Stopping.Grid.GridSampling
+public import MathFinLib.Pricing.ContinuousMarket
+public import MathFinLib.Probability.Martingales.StoppingRule
+public import MathFinLib.Probability.Discrete.DiscreteStoppingValue
 
 /-!
 # Discrete rules sampled at finitely many deterministic times
@@ -50,7 +50,7 @@ times, MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -59,7 +59,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- A discrete rule `η` for `ContinuousMarket.sampledFiltration 𝓕 hs` read back in continuous
 time as `ω ↦ s (η.time ω)`, with horizon `s N`. -/
-def _root_.MathFin.StoppingRule.toSampledRule {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›}
+def _root_.MathFinLib.StoppingRule.toSampledRule {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›}
     {s : ℕ → ℝ≥0} {hs : Monotone s} {N : ℕ}
     (η : StoppingRule (ContinuousMarket.sampledFiltration 𝓕 hs) N) : StoppingRule 𝓕 (s N) where
   time := fun ω ↦ s (η.time ω)
@@ -85,9 +85,9 @@ def _root_.MathFin.StoppingRule.toSampledRule {𝓕 : Filtration ℝ≥0 ‹Meas
     · exact @MeasurableSet.empty Ω (𝓕 t)
   le_horizon := fun ω ↦ hs (η.le_horizon ω)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 open scoped NNReal
@@ -202,4 +202,4 @@ theorem exists_mem_valuedIn_range_integral_eq_stoppingValue (he : StrictMono e)
   ⟨_, ((sampledRuleEquiv 𝓕 he heT) (snellRule (P := Q) hZa m)).2,
     (snellRule_attains_value hZa hZi m).trans (stoppingValue_valuedIn_range he heT Q Z).symm⟩
 
-end MathFin
+end MathFinLib

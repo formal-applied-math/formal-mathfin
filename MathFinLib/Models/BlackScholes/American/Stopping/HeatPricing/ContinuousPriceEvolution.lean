@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.LinearPriceComparison
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.Price
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.SmoothPricingComparison
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.LinearPriceComparison
+public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.Price
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.SmoothPricingComparison
 
 /-! # Constructed smooth evolution for continuous initial price data
 
@@ -33,10 +33,10 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
-open MathFin.FeynmanKacHeatEquation
+open MathFinLib.FeynmanKacHeatEquation
 open scoped Topology ContDiff NNReal
 
 theorem linearPriceEvolution_smoothAt {f : ℝ → ℝ} (hf : Continuous f)
@@ -116,4 +116,4 @@ theorem exists_canonicalPrice_initial_solution {k h : ℝ} (hk : 0 ≤ k) (a L R
   obtain ⟨U,hU,hinit,hUs,hPDE⟩ := exists_smooth_initial_solution hg hgc k h a
   exact ⟨U,hU,fun x hx => (hinit x).trans (hge x hx),hUs,hPDE⟩
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

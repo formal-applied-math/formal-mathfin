@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.LogConvexity
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ContinuousContract
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ContinuationSlice
-public import MathFin.Models.BlackScholes.American.Boundary.Speed.StrictBoundarySpeed
-public import MathFin.Models.BlackScholes.American.Boundary.Monotonicity.ConvexStrictMonotonicity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.LogConvexity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ContinuousContract
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ContinuationSlice
+public import MathFinLib.Models.BlackScholes.American.Boundary.Speed.StrictBoundarySpeed
+public import MathFinLib.Models.BlackScholes.American.Boundary.Monotonicity.ConvexStrictMonotonicity
 public import Mathlib.Analysis.Convex.Continuous
 
 /-! # Strict decrease and stock convexity of the canonical exercise boundary
@@ -35,7 +35,7 @@ American put, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Boundary
 
@@ -74,4 +74,4 @@ theorem canonicalStockBoundary_locallyLipschitzOn {k h : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) : LocallyLipschitzOn (Ioi 0) (canonicalStockBoundary k h) :=
   (canonicalStockBoundary_strictConvexOn hk hh hhk).convexOn.locallyLipschitzOn isOpen_Ioi
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

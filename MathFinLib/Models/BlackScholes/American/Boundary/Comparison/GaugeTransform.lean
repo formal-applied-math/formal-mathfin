@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonShape
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonShape
 
 /-!
 # The positive-solution gauge transformation
@@ -41,7 +41,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison
 
 open scoped ContDiff
 
@@ -272,4 +272,4 @@ theorem normalizedDifference_boundary_neg {h : ℝ} {p : ℝ → ℝ → ℝ} {b
     div_nonpos_of_nonpos_of_nonneg hn (hf.pos _).le
   linarith
 
-end MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+end MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.Maximum
+public import MathFinLib.Probability.Analysis.Parabolic.Maximum
 
 /-! # Compact ordered equal-time triples in a moving strip
 
@@ -29,7 +29,7 @@ ordered triples, compact set, moving strip, same-time triples, MSC 35K10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set
 
@@ -64,4 +64,4 @@ theorem sameTimeTriple_mem {b : ℝ → ℝ} {R a T x y z t : ℝ}
   · exact ⟨ha,hT,hb.trans hxy,hyz.trans hR⟩
   · exact ⟨ha,hT,(hb.trans hxy).trans hyz,hR⟩
 
-end MathFin
+end MathFinLib

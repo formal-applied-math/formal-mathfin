@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.CRRCalibration
+public import MathFinLib.Models.Binomial.CRRCalibration
 public import Mathlib.Algebra.Ring.IsFormallyReal
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -46,7 +46,7 @@ binomial convergence, variance limit, MSC 91G20, MSC 60F05, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter
 open scoped Topology
@@ -377,4 +377,4 @@ in `Models/Binomial/DriftLimit.lean` (`crr_drift_limit_n`); the variance limit
 `crr_variance_limit` is above. Together they pin the matched BS log-return
 moments feeding that convergence. -/
 
-end MathFin
+end MathFinLib

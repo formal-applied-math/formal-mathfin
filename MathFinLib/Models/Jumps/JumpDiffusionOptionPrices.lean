@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionProcess
-public import MathFin.Models.Jumps.JumpImpliedVol
-public import MathFin.Pricing.OneDateMarket
-public import MathFin.Pricing.Parity
-public import MathFin.Probability.Analysis.IndepFreezing
+public import MathFinLib.Models.Jumps.JumpDiffusionProcess
+public import MathFinLib.Models.Jumps.JumpImpliedVol
+public import MathFinLib.Pricing.OneDateMarket
+public import MathFinLib.Pricing.Parity
+public import MathFinLib.Probability.Analysis.IndepFreezing
 
 /-!
 # Option prices at intermediate dates in a jump-diffusion
@@ -83,9 +83,9 @@ jump-diffusion, MSC 91G20, MSC 60G51, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory Real MathFin.Contracts
+open MeasureTheory ProbabilityTheory Real MathFinLib.Contracts
 open scoped NNReal
 
 /-- The one-date jump-diffusion market. Its sample space is the line of log returns, its
@@ -332,4 +332,4 @@ theorem condExp_call_impliedVol_gt (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν
 
 end JumpDiffusionProcess
 
-end MathFin
+end MathFinLib

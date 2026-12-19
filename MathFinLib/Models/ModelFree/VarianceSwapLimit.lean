@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.ModelFree.VarianceSwapEquipartition
+public import MathFinLib.Models.ModelFree.VarianceSwapEquipartition
 
 /-!
 # Variance-swap QV limit theorem (phase 34)
@@ -41,7 +41,7 @@ MSC 91G20, MSC 60J65, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter
 
@@ -107,4 +107,4 @@ theorem tendsto_expected_bsLogPrice_equipartition_sum
     fun n ↦ expected_bsLogPrice_equipartition_sum hB S_0 r σ hT n
   exact h_sum.congr (fun n ↦ (h_eq n).symm)
 
-end MathFin
+end MathFinLib

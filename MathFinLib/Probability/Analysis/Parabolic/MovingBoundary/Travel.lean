@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Path
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.ConvolutionBase
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Path
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.ConvolutionBase
 public import Mathlib.Tactic.Ring
 
 /-! # Radial integration and restrictions to shorter segments
@@ -41,7 +41,7 @@ radial integral, weighted bound, holomorphic extension, MSC 35R35, MSC 91G20, JE
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
@@ -185,4 +185,4 @@ theorem travel_est {ρ T M : ℝ} {V : ℂ → ℂ} {E : Set ℂ}
     exact travel_bound hr hm he hc hb hw hs.1.le hs.2.le
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

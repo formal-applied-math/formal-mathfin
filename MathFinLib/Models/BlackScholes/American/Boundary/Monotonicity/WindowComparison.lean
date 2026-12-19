@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Monotonicity.TimeMonotonicity
+public import MathFinLib.Models.BlackScholes.American.Boundary.Monotonicity.TimeMonotonicity
 
 /-!
 # Obstacle comparison from an arbitrary initial time
@@ -37,7 +37,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open Set Filter
 open scoped Topology ContDiff
@@ -186,4 +186,4 @@ theorem DividendPutSolution.obstacle_comparison_unbounded_window
   rw [he] at hbound
   linarith
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

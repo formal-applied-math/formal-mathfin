@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.StockConvexity
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.SpatialRegularity
-public import MathFin.Probability.Analysis.Parabolic.LipschitzContactDifferentiability
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.StockConvexity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.SpatialRegularity
+public import MathFinLib.Probability.Analysis.Parabolic.LipschitzContactDifferentiability
 
 /-!
 # Differentiability at the canonical put boundary
@@ -31,7 +31,7 @@ American put, optimal stopping, free boundary, parabolic regularity, MSC 35R35, 
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology
@@ -157,4 +157,4 @@ theorem canonicalPrice_differentiableAt_time {k h x t : ℝ} (hk : 0 < k)
   (canonicalPrice_joint_differentiableAt hk hh hhk ht).comp t
     (show DifferentiableAt ℝ (fun s : ℝ ↦ (x,s)) t by fun_prop)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

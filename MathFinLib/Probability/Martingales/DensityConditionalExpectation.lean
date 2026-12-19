@@ -5,7 +5,7 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Probability.Martingales.ChangeOfMeasure
+public import MathFinLib.Probability.Martingales.ChangeOfMeasure
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 /-!
@@ -28,7 +28,7 @@ conditional expectation, density, change of measure, MSC 28A25
 open MeasureTheory Filter
 open scoped ENNReal
 
-namespace MathFin
+namespace MathFinLib
 
 variable {Ω : Type*} {m : MeasurableSpace Ω} [m₀ : MeasurableSpace Ω]
   {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
@@ -102,4 +102,4 @@ theorem condExp_pos_of_ae_pos (hm : m ≤ m₀)
   filter_upwards [hnot', condExp_nonneg (hZpos.mono fun _ hz => hz.le)] with ω hn hp
   exact lt_of_le_of_ne hp (Ne.symm (fun he => hn he))
 
-end MathFin
+end MathFinLib

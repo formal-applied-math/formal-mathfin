@@ -5,9 +5,9 @@ Authors: Robert Martin, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.LocalVol.ForwardSmile
-public import MathFin.Probability.Gaussian.GaussianCDFDeriv
-public import MathFin.Models.ModelFree.SVI.Parametrisation.Reduction
+public import MathFinLib.Models.LocalVol.ForwardSmile
+public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
+public import MathFinLib.Models.ModelFree.SVI.Parametrisation.Reduction
 
 /-! # The Black call with an SVI smile
 
@@ -59,7 +59,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Real ProbabilityTheory
 open ForwardSmile (dpl dmi blackForm)
@@ -84,7 +84,7 @@ noncomputable def dmiSlope (p : Params) (k : ℝ) : ℝ :=
 the smile term minus `Φ(d₋)`. -/
 noncomputable def blackDelta (p : Params) (k : ℝ) : ℝ :=
   gaussianPDFReal 0 1 (dmi k (variance p k)) * slope p k / (2*rootVariance p k) -
-    MathFin.Phi (dmi k (variance p k))
+    MathFinLib.Phi (dmi k (variance p k))
 
 /-- Forward-normalized Black call, as a function of positive strike ratio. -/
 noncomputable def blackCall (p : Params) (K : ℝ) : ℝ :=
@@ -131,8 +131,8 @@ theorem blackForm_hasDerivAt (p : Params) (k : ℝ)
     (hv : HasDerivAt (variance p) (slope p k) k)
     (hw : 0 < variance p k) :
     HasDerivAt (fun k ↦ blackForm k (variance p k)) (Real.exp k * blackDelta p k) k := by
-  have hp := (MathFin.hasDerivAt_Phi (dpl k (variance p k))).comp k (dpl_hasDerivAt p k hv hw)
-  have hm := (MathFin.hasDerivAt_Phi (dmi k (variance p k))).comp k (dmi_hasDerivAt p k hv hw)
+  have hp := (MathFinLib.hasDerivAt_Phi (dpl k (variance p k))).comp k (dpl_hasDerivAt p k hv hw)
+  have hm := (MathFinLib.hasDerivAt_Phi (dmi k (variance p k))).comp k (dmi_hasDerivAt p k hv hw)
   have h := hp.sub ((Real.hasDerivAt_exp k).mul hm)
   convert h using 1 <;> try rfl
   rw [← ForwardSmile.exp_mul_pdf_dmi hw]
@@ -150,8 +150,8 @@ theorem blackDelta_hasDerivAt (p : Params) (k : ℝ)
     HasDerivAt (blackDelta p)
       (gaussianPDFReal 0 1 (dmi k (variance p k)) / rootVariance p k * durrleman p k) k := by
   have hm := dmi_hasDerivAt p k hv hw
-  have hp := (MathFin.hasDerivAt_gaussianPDFReal_zero_one (dmi k (variance p k))).comp k hm
-  have hc := (MathFin.hasDerivAt_Phi (dmi k (variance p k))).comp k hm
+  have hp := (MathFinLib.hasDerivAt_gaussianPDFReal_zero_one (dmi k (variance p k))).comp k hm
+  have hc := (MathFinLib.hasDerivAt_Phi (dmi k (variance p k))).comp k hm
   have hr := rootVariance_hasDerivAt p k hv hw
   have hn := ne_of_gt (rootVariance_pos p k hw)
   have h := ((hp.mul hslope).div (hr.const_mul 2)
@@ -178,4 +178,4 @@ theorem durrleman_eq_one_add_smileDelta (p : Params) {σ ψ₁ T₀ ε k T : ℝ
   ring
 
 end SVI
-end MathFin
+end MathFinLib

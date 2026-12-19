@@ -5,8 +5,8 @@ Authors: Robert Martin, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Martingales.MartingaleSetIntegral
-public import MathFin.Probability.Martingales.StoppedProcessPaths
+public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
+public import MathFinLib.Probability.Martingales.StoppedProcessPaths
 public import BrownianMotion.StochasticIntegral.LocalMartingale
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -45,7 +45,7 @@ MSC 60G44, MSC 60G48
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped NNReal Topology
@@ -171,4 +171,4 @@ theorem isLocalMartingale_congr_ae {Y : ℝ≥0 → Ω → ℝ} (hX : IsLocalMar
     fun i j hij ↦ (condExp_congr_ae (ht j).symm).trans ((hmart.2 i j hij).trans (ht i))⟩,
     isStable_isCadlag Y hYc _ (hτ.isStoppingTime n)⟩
 
-end MathFin
+end MathFinLib

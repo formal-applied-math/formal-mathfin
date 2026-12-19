@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
-public import MathFin.Probability.Brownian.Ito.StochasticFubini
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
+public import MathFinLib.Probability.Brownian.Ito.StochasticFubini
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
 
 /-!
 # Stochastic Fubini for the Itô and Wiener integrals
@@ -35,12 +35,12 @@ stochastic Fubini theorem, Itô integral, Wiener integral, MSC 60H05
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace StochasticFubini
 
 section Ito
@@ -92,4 +92,4 @@ theorem stochFubini_wiener (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
 end Wiener
 
 end StochasticFubini
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Adam Kiezun, Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.CAPM
+public import MathFinLib.Choice.Portfolio.CAPM
 public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Moments.Variance
 
@@ -13,20 +13,22 @@ public import Mathlib.Probability.Moments.Variance
 # The CAPM beta is the least-squares slope
 
 For square-integrable `Y` and `X` on a probability space with `Var X ≠ 0`, the affine predictor
-`E Y + β (X - E X)` with `β = Cov(Y, X) / Var X` (the CAPM beta `MathFin.beta` of `Y` against `X`)
+`E Y + β (X - E X)` with `β = Cov(Y, X) / Var X` (the CAPM beta `MathFinLib.beta` of `Y` against
+`X`)
 has the least mean squared error among all affine functions `a + b X` of `X`: the market model is
 the regression of `Y` on `X`. Credibility premiums, the single-index model and the CAPM all read
 this one statement.
 
 ## Main results
 
-* `MathFin.integral_residual_mul_affine`: the residual `Y - (E Y + β (X - E X))` is orthogonal to
+* `MathFinLib.integral_residual_mul_affine`: the residual `Y - (E Y + β (X - E X))` is orthogonal to
   every affine function of `X`.
-* `MathFin.integral_sq_affine_eq_add`: Pythagoras, `E[(Y - (a + b X))²]` is the least-squares error
+* `MathFinLib.integral_sq_affine_eq_add`: Pythagoras, `E[(Y - (a + b X))²]` is the least-squares
+  error
   plus the mean squared distance between the predictors.
-* `MathFin.integral_sq_affine_le`: `E[(Y - (E Y + β (X - E X)))²] ≤ E[(Y - (a + b X))²]` for all
+* `MathFinLib.integral_sq_affine_le`: `E[(Y - (E Y + β (X - E X)))²] ≤ E[(Y - (a + b X))²]` for all
   `a, b`, the corollary.
-* `MathFin.integral_sq_sub_eq_variance_add`: `E[(Z - a)²] = Var Z + (E Z - a)²`.
+* `MathFinLib.integral_sq_sub_eq_variance_add`: `E[(Z - a)²] = Var Z + (E Z - a)²`.
 
 ## References
 
@@ -42,7 +44,7 @@ least squares, regression, beta, best linear predictor, MSC 62P05, MSC 91G10
 
 open MeasureTheory ProbabilityTheory
 
-namespace MathFin
+namespace MathFinLib
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
   {Y X Z : Ω → ℝ}
@@ -146,4 +148,4 @@ theorem integral_sq_affine_le (hY : MemLp Y 2 P) (hX : MemLp X 2 P) (hvar : Var[
   rw [integral_sq_affine_eq_add hY hX hvar a b]
   exact le_add_of_nonneg_right (integral_nonneg fun _ ↦ sq_nonneg _)
 
-end MathFin
+end MathFinLib

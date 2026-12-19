@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
-public import MathFin.Probability.Brownian.Ito.StochasticIntegralCharacterisation
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
+public import MathFinLib.Probability.Brownian.Ito.StochasticIntegralCharacterisation
 
 /-! # Riemann–Stieltjes sums against an Itô integral converge
 
@@ -49,10 +49,10 @@ MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyOfMeasure
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyOfMeasure
   coeFn_simpleAssemblyOfMeasure memLp_uncurry_of_isFiniteMeasure)
-namespace MathFin
+namespace MathFinLib
 namespace AdaptedRiemannStieltjes
 
 open MeasureTheory ProbabilityTheory Filter Topology
@@ -256,4 +256,4 @@ theorem tendstoInMeasure_riemannStieltjes (φ : Lp ℝ 2 (trimMeasureT (μ := μ
 
 end AdaptedRiemannStieltjes
 
-end MathFin
+end MathFinLib

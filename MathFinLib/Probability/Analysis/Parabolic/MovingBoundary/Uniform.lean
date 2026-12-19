@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Solve
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Velocity
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Flux
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Chart
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Solve
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Velocity
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Flux
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Chart
 
 /-! # Uniform wall speed and displacement away from time zero
 
@@ -36,7 +36,7 @@ wall velocity, uniform bound, free boundary, exercise boundary, MSC 35R35, MSC 9
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data
 open Set
 
 variable {D : Data} {Q : ℂ → ℂ}
@@ -106,4 +106,4 @@ theorem displacement (hm : D.Model Q) {a : ℝ} (ha : 0 < a) :
     abs_of_pos (sub_pos.mpr hy.1), abs_of_pos (sub_pos.mpr hτ)] at hdiff
   exact hdiff.trans (mul_le_mul_of_nonneg_right hCB (sub_nonneg.mpr hτ.le))
 
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data

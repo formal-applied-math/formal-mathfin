@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.MarkovPathMeasure
+public import MathFinLib.Probability.Discrete.MarkovPathMeasure
 public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 public import Mathlib.Probability.Process.Stopping
 public import Mathlib.Probability.ProbabilityMassFunction.Monad
@@ -91,7 +91,7 @@ stopping time, Borel–Cantelli lemma, path space, MSC 60J10, MSC 60G40
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Finset Preorder
 open scoped ENNReal
@@ -886,4 +886,4 @@ theorem chainLaw_visits_infinitely_often_eq_one_iff (P : ι → PMF ι) (i : ι)
     exact chainLaw_visits_infinitely_often_eq_one P i
       ((chainLaw_return_eq_one_iff_tsum_eq_top P i).2 hS)
 
-end MathFin
+end MathFinLib

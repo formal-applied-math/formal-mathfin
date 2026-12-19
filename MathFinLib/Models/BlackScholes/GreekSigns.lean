@@ -5,10 +5,10 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Probability.Analysis.DerivOfDeriv
-public import MathFin.Models.BlackScholes.StrikeGreeks
-public import MathFin.Models.BlackScholes.PayoffFlow
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Probability.Analysis.DerivOfDeriv
+public import MathFinLib.Models.BlackScholes.StrikeGreeks
+public import MathFinLib.Models.BlackScholes.PayoffFlow
 
 /-!
 # Black-Scholes Greek sign constraints
@@ -83,7 +83,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -228,4 +228,4 @@ theorem antitone_bsPutFormula_r {K σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ
   antitone_of_deriv_nonpos (fun r ↦ (hasDerivAt_bsPutFormula_r hK hσ hτ hS r).differentiableAt)
     (bsPutFormula_rho_nonpos hK hσ hτ hS)
 
-end MathFin
+end MathFinLib

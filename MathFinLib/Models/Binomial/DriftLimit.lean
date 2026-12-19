@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.CRRConvergence
+public import MathFinLib.Models.Binomial.CRRConvergence
 public import Mathlib.Algebra.Order.Ring.Star
 
 /-!
@@ -46,7 +46,7 @@ MSC 91G20, MSC 60F05, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real Filter
 open scoped Topology
@@ -217,4 +217,4 @@ theorem crr_drift_limit_n {σ T r : ℝ} (hσ : 0 < σ) (hT : 0 < T) :
     -(2 * Real.exp (r * crrStep T n) - Real.exp (σ * Real.sqrt (crrStep T n))
         - Real.exp (-(σ * Real.sqrt (crrStep T n)))) * h_n_step
 
-end MathFin
+end MathFinLib

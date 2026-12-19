@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Durrleman.BlackSmile
+public import MathFinLib.Models.ModelFree.SVI.Durrleman.BlackSmile
 
 /-! # The zero-scale slice and its derivatives
 
@@ -46,7 +46,7 @@ zero-scale SVI, piecewise affine variance, one-sided derivatives, MSC 91G20, JEL
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Real ProbabilityTheory Set
 open ForwardSmile (dpl dmi blackForm)
@@ -144,7 +144,7 @@ theorem sigmaZero_curvature (p : Params) (hs : p.sigma = 0) (k : ℝ) :
 /-- `blackDelta` with the variance slope replaced by the constant slope `s` of a wing. -/
 noncomputable def branchDelta (p : Params) (s k : ℝ) : ℝ :=
   gaussianPDFReal 0 1 (dmi k (variance p k)) * s / (2*rootVariance p k) -
-    MathFin.Phi (dmi k (variance p k))
+    MathFinLib.Phi (dmi k (variance p k))
 
 /-- The log-price chain rule only needs a one-sided variance derivative. -/
 theorem blackForm_hasDerivWithinAt (p : Params) (s k : ℝ) (S : Set ℝ)
@@ -168,8 +168,8 @@ theorem blackForm_hasDerivWithinAt (p : Params) (s k : ℝ) (S : Set ℝ)
     funext x
     simp only [dpl_eq_rootVariance, dmi_eq_rootVariance, Pi.add_apply]
     ring
-  have hp' := (MathFin.hasDerivAt_Phi (dpl k (variance p k))).comp_hasDerivWithinAt k hp
-  have hm' := (MathFin.hasDerivAt_Phi (dmi k (variance p k))).comp_hasDerivWithinAt k hm
+  have hp' := (MathFinLib.hasDerivAt_Phi (dpl k (variance p k))).comp_hasDerivWithinAt k hp
+  have hm' := (MathFinLib.hasDerivAt_Phi (dmi k (variance p k))).comp_hasDerivWithinAt k hm
   have h := hp'.sub ((Real.hasDerivAt_exp k).hasDerivWithinAt.mul hm')
   convert h using 1 <;> try rfl
   rw [← ForwardSmile.exp_mul_pdf_dmi hw]
@@ -191,4 +191,4 @@ theorem sigmaZero_variance_hasDerivWithinAt_right (p : Params) (hs : p.sigma = 0
     (sigmaZero_variance_right p hs p.m le_rfl)
 
 end SVI
-end MathFin
+end MathFinLib

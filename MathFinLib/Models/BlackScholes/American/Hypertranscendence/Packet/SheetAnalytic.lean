@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.SheetData
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.TraceLaw
-public import MathFin.Probability.Analysis.AnalyticParametricIntegral
+public import MathFinLib.Probability.Fourier.SpectralPackets.SheetData
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.TraceLaw
+public import MathFinLib.Probability.Analysis.AnalyticParametricIntegral
 
 /-!
 # Analyticity of the transforms on a lower sheet
@@ -34,7 +34,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 
 open Set MeasureTheory Filter
 open scoped Topology
@@ -115,4 +115,4 @@ theorem sheetM_analytic (hk : 0 < k) (hh : 0 ≤ h) (m : ℕ)
   (partialM_entire hk hh m D hD0 z (mem_univ _)).add
     ((analyticAt_const.mul analyticAt_id).cexp.mul (cauchy_analytic hρ hw hD hz))
 
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.ExtremeValue
-public import MathFin.Probability.Laws.Quantile
+public import MathFinLib.Probability.Laws.ExtremeValue
+public import MathFinLib.Probability.Laws.Quantile
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -70,7 +70,7 @@ tail risk, MSC 62G30, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real Filter Topology MeasureTheory ProbabilityTheory Set
 
@@ -528,4 +528,4 @@ theorem integral_sub_cond_gpdMeasure (hβ : 0 < β) (hξ1 : ξ < 1) {u : ℝ} (h
   simp only [id] at hmap
   rw [← hmap, integral_id_gpdMeasure hβ' hξ1]
 
-end MathFin
+end MathFinLib

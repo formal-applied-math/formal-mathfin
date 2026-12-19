@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Probability.Gaussian.StandardNormal
+public import MathFinLib.Probability.Gaussian.StandardNormal
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 
 /-!
@@ -66,7 +66,7 @@ risk-neutral expectation, standard normal, MSC 60E10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -106,4 +106,4 @@ lemma integral_exp_affine_gaussianPDFReal_univ (α β : ℝ) :
   -- exp(α) · exp(β²/2) = exp(α + β²/2)
   rw [← Real.exp_add]
 
-end MathFin
+end MathFinLib

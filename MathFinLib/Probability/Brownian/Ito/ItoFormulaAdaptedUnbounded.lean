@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedTD
-public import MathFin.Probability.Brownian.Ito.ItoIntegralLocalised
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedTD
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocalised
 
 /-! # Itô's formula along an Itô process with unbounded adapted coefficients
 
@@ -62,7 +62,7 @@ MSC 60H10, MSC 60J60
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace ItoFormulaAdapted
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -176,4 +176,4 @@ theorem ito_formula_adapted_unbounded_C2_le {f f' f'' : ℝ → ℝ}
   simp only [zero_add]
 
 end ItoFormulaAdapted
-end MathFin
+end MathFinLib

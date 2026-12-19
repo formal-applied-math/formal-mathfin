@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -42,7 +42,7 @@ MSC 28A25, JEL G13
 
 open MeasureTheory Set
 
-namespace MathFin
+namespace MathFinLib
 
 /-- For `K ≥ 0`, dividing by `K ^ 2` is multiplying by `K ^ (-2 : ℝ)`. -/
 theorem div_sq_eq_mul_rpow_neg_two (a : ℝ) {K : ℝ} (hK : 0 ≤ K) :
@@ -91,4 +91,4 @@ theorem integral_Ioi_mul_rpow_neg_two_le {f : ℝ → ℝ} {A : ℝ} (hA : 0 < A
         rw [Real.rpow_neg_one]
         field_simp
 
-end MathFin
+end MathFinLib

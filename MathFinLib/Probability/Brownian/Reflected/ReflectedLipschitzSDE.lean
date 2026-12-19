@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Reflected.ReflectedPicard
+public import MathFinLib.Probability.Brownian.Reflected.ReflectedPicard
 
 /-!
 # Strong solutions of a scalar reflected Lipschitz SDE
@@ -28,16 +28,16 @@ horizon follow from the unique fixed point.
 
 ## Main definitions
 
-* `MathFin.ReflectedSDE.IsReflectedSDESolution`: a strong solution of the reflected equation on
+* `MathFinLib.ReflectedSDE.IsReflectedSDESolution`: a strong solution of the reflected equation on
   `[0, T]`.
 
 ## Main results
 
-* `MathFin.ReflectedSDE.IsReflectedSDESolution.indistinguishable`: two solutions agree, together
+* `MathFinLib.ReflectedSDE.IsReflectedSDESolution.indistinguishable`: two solutions agree, together
   with their regulators, at all times `t ≤ T` almost surely.
-* `MathFin.ReflectedSDE.exists_reflected_lipschitz_sde_solution`: for Lipschitz `b`, `σ`, any
+* `MathFinLib.ReflectedSDE.exists_reflected_lipschitz_sde_solution`: for Lipschitz `b`, `σ`, any
   horizon and any `x₀ ≥ 0`, a strong solution exists.
-* `MathFin.ReflectedSDE.exists_continuous_reflected_lipschitz_sde`: it has continuous paths on
+* `MathFinLib.ReflectedSDE.exists_continuous_reflected_lipschitz_sde`: it has continuous paths on
   `[0, T]`, and every solution agrees with it, with its regulator, up to indistinguishability.
 
 ## References
@@ -52,15 +52,15 @@ reflected SDE, Skorokhod problem, strong solution, pathwise uniqueness, MSC 60H1
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 noncomputable section
-namespace MathFin.ReflectedSDE
+namespace MathFinLib.ReflectedSDE
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open MathFin.SDEExistence MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
-open MathFin.ItoIntegralProcessGeneral MathFin.ItoIntegralProcessContinuousModification
-open MathFin.FilteredIto MathFin.ReflectedProcess
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
+open MathFinLib.SDEExistence MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
+open MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessContinuousModification
+open MathFinLib.FilteredIto MathFinLib.ReflectedProcess
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
@@ -260,4 +260,4 @@ theorem exists_continuous_reflected_lipschitz_sde (hx₀ : 0 ≤ x₀) :
 
 end Solutions
 
-end MathFin.ReflectedSDE
+end MathFinLib.ReflectedSDE

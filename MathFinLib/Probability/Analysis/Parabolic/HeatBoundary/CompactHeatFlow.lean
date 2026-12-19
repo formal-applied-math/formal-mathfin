@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Gaussian.FeynmanKacHeatEquation
+public import MathFinLib.Probability.Gaussian.FeynmanKacHeatEquation
 public import Mathlib.Analysis.Calculus.ContDiff.Convolution
 
 /-!
@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Convolution
 
 These are comparison functions, not an assumption that the American price
 itself is smooth across exercise. The compact-support hypothesis gives joint
-smoothness; scaling extends MathFin's kernel-side heat equation to arbitrary
+smoothness; scaling extends MathFinLib's kernel-side heat equation to arbitrary
 compactly supported continuous data.
 
 ## Main results
@@ -34,10 +34,10 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
-open MathFin.FeynmanKacHeatEquation
+open MathFinLib.FeynmanKacHeatEquation
 open scoped Topology ContDiff Convolution
 
 theorem contDiffOn_compact_parameter_integral {H : (ℝ × ℝ) → ℝ → ℝ}
@@ -104,4 +104,4 @@ theorem compact_heatFlow_equation {f : ℝ → ℝ} (hf : Continuous f) (hc : Ha
   rw [deriv_const_mul_field,deriv_const_mul_field',deriv_const_mul_field,heq]
   ring
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

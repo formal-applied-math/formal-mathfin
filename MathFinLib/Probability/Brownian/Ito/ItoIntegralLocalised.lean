@@ -5,13 +5,13 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCrossHorizon
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
-public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
-public import MathFin.Probability.Brownian.Ito.ItoProcessPredictable
-public import MathFin.Probability.Martingales.LocalisationInMeasure
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCrossHorizon
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
+public import MathFinLib.Probability.Brownian.Ito.ItoProcessPredictable
+public import MathFinLib.Probability.Martingales.LocalisationInMeasure
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-! # The Itô integral of an unbounded continuous adapted integrand
 
@@ -99,8 +99,8 @@ Riemann sums, clipping, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-namespace MathFin
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
+namespace MathFinLib
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
     itoContinuousMod_isStronglyPredictable)
 namespace ItoIntegralLocalised
 
@@ -321,4 +321,4 @@ theorem ae_localItoIntegral_eq_itoContinuousMod {C : ℝ} (hbdd : ∀ t ω, |σ 
     fun _ ht ↦ tendstoInMeasure_riemannσ_itoContinuousMod hB T hBmeas hBcont hadap hcont hbdd ht.2
 
 end ItoIntegralLocalised
-end MathFin
+end MathFinLib

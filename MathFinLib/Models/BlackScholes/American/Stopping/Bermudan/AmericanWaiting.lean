@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.DelayedGrid
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.UsualGridMarkov
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.DelayedGrid
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.UsualGridMarkov
 
 /-! # The deterministic waiting inequality for the canonical American value
 
@@ -31,7 +31,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -112,4 +112,4 @@ theorem canonicalPrice_putWaiting {k h : ℝ} (hk : 0 ≤ k) : PutWaiting k h (c
       sub_add_cancel] at he
     exact he
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.ExpectedShortfall
+public import MathFinLib.Risk.ExpectedShortfall
 
 /-!
 # Spectral risk measures
@@ -74,7 +74,7 @@ coherent risk measure, quantile weighting, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 variable {ι : Type*}
 
@@ -252,4 +252,4 @@ theorem isCoherentRiskMeasure_spectralRiskMeasure_sum_esSpectrum [IsProbabilityM
         (e (fun ω ↦ X ω + Y ω) (hX.add hY)).trans_le
           ((h.add_le hX hY).trans_eq (congrArg₂ (· + ·) (e X hX) (e Y hY)).symm) }
 
-end MathFin
+end MathFinLib

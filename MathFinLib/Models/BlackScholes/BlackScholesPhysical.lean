@@ -5,12 +5,12 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.BlackScholes
-public import MathFin.Models.BlackScholes.BlackScholesAsian
-public import MathFin.Models.BlackScholes.BlackScholesChooser
-public import MathFin.Probability.Brownian.Girsanov.GirsanovFiltered
-public import MathFin.Models.BlackScholes.BSCallHypFromBrownian
-public import MathFin.Models.BlackScholes.Price
+public import MathFinLib.Models.BlackScholes.BlackScholes
+public import MathFinLib.Models.BlackScholes.BlackScholesAsian
+public import MathFinLib.Models.BlackScholes.BlackScholesChooser
+public import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
+public import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
+public import MathFinLib.Models.BlackScholes.Price
 
 /-!
 # Contracts priced from the physical Black–Scholes market
@@ -76,9 +76,9 @@ model, contract pricing, MSC 91G20, MSC 60H05, JEL G13
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
-open MathFin ItoIntegralL2 ItoIntegralProcessContinuousModification
+open MathFinLib ItoIntegralL2 ItoIntegralProcessContinuousModification
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω}
   [IsProbabilityMeasure μ]
@@ -265,4 +265,4 @@ theorem value_geomAsianCall_physical {S_0 K m r σ : ℝ} {T H : ℝ≥0} {n : �
     exact hτH j]
   exact value_geomAsianCall hB hn τ hτT hS₀ hK hσ hT hV
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

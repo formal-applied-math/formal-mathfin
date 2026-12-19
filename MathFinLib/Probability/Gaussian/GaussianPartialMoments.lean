@@ -5,10 +5,10 @@ Authors: Raphael Coelho, Yang Ye, Huishu Xue
 -/
 module
 
-public import MathFin.Probability.Gaussian.StandardNormal
-public import MathFin.Probability.Gaussian.GaussianCDFDeriv
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Gaussian.StandardNormal
+public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Gaussian.NormalQuantile
 
 /-!
 # Partial moments of the standard normal
@@ -48,7 +48,7 @@ expected shortfall, MSC 60E05, MSC 91G70, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter
 open scoped NNReal ENNReal Topology
@@ -348,4 +348,4 @@ theorem gaussian_put_formula {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measur
   rw [hfun]
   exact hcall
 
-end MathFin
+end MathFinLib

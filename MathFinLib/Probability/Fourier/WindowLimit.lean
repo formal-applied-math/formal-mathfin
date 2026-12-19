@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
@@ -45,7 +45,7 @@ MSC 12H05, MSC 35R35
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter MeasureTheory Set
 open scoped Topology
 noncomputable section
@@ -156,4 +156,4 @@ theorem window_product_limit {p q M N : ℝ} {f g χ : ℝ → ℂ} {a b : ℂ}
       ((mul_nonneg (rayWeight_pos _ _).le (norm_nonneg _)).trans (hb y))
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.Hopf
-public import MathFin.Probability.Analysis.Parabolic.MovingLine
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonCoefficients
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonTail
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.GaugeTransform
+public import MathFinLib.Probability.Analysis.Parabolic.Hopf
+public import MathFinLib.Probability.Analysis.Parabolic.MovingLine
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonCoefficients
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonTail
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.GaugeTransform
 
 /-!
 # The terminal barrier applied to the actual comparison
@@ -41,7 +41,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison
 
 open Set Filter
 open scoped Topology ContDiff
@@ -172,4 +172,4 @@ theorem lineDifference_no_positive_rectangle (hp : ContinuousBoundaryPutSolution
     hbottom (fun t hat _ => lineDifference_on_line_nonneg hp (ha.le.trans hat)) hright hzero hd
   exact (lt_irrefl 0) hpos
 
-end MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+end MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison

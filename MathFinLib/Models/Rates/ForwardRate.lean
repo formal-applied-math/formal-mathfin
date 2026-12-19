@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Analysis.ExponentialDiscount
+public import MathFinLib.Probability.Analysis.ExponentialDiscount
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
@@ -48,7 +48,7 @@ log-derivative of bond price, MSC 91G30, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **Forward-rate calculus identity** / **forward rate from a non-flat spot
 curve**: `d/dT [T · R(T)] = R(T) + T · R'(T)` when `R` is differentiable at `T`.
@@ -77,4 +77,4 @@ theorem forwardRate_eq_neg_log_discount {R : ℝ → ℝ} {R'_T T : ℝ}
     HasDerivAt (fun t ↦ -(Real.log (Real.exp (-(t * R t))))) (R T + T * R'_T) T :=
   rate_eq_neg_log_deriv (hasDerivAt_T_mul_spotRate hR)
 
-end MathFin
+end MathFinLib

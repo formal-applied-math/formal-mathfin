@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Adam Kiezun
 -/
 module
 
-public import MathFin
+public import MathFinLib
 
 /-!
 # Using the library: a chain-ladder reserve, computed exactly and certified
@@ -23,12 +23,12 @@ accident year. This file
 
 ## What the library supplies
 
-* `MathFin.chainCompleteRat?`: the exact chain-ladder completion of a rational triangle.
-* `MathFin.chainComplete_eq_of_chainCompleteRat?_eq_some`: a value it returns is the real
+* `MathFinLib.chainCompleteRat?`: the exact chain-ladder completion of a rational triangle.
+* `MathFinLib.chainComplete_eq_of_chainCompleteRat?_eq_some`: a value it returns is the real
   completion `chainComplete` of the cast triangle.
-* `MathFin.chainPrediction_eq_of_chainCompleteRat?_eq_some`: on an unobserved cell that value is
+* `MathFinLib.chainPrediction_eq_of_chainCompleteRat?_eq_some`: on an unobserved cell that value is
   the prediction `chainPrediction` by the selected factors. Under Mack's model with these factors
-  the prediction is the conditional expectation of the ultimate (`MathFin.IsMackRow.condExp_eq`).
+  the prediction is the conditional expectation of the ultimate (`MathFinLib.IsMackRow.condExp_eq`).
 
 ## What it does not
 
@@ -39,15 +39,15 @@ outside this file and outside the library.
 ## Source
 
 The shape of the file follows the bootstrapping example
-(`MathFinExamples/Applications/Bootstrapping.lean`); the exact evaluator is Adam Kiezun's (#524).
+(`MathFinLibExamples/Applications/Bootstrapping.lean`); the exact evaluator is Adam Kiezun's (#524).
 The claim amounts below are illustrative.
 -/
 
 @[expose] public section
 
-namespace MathFin.Examples.ChainLadderReserve
+namespace MathFinLib.Examples.ChainLadderReserve
 
-open MathFin
+open MathFinLib
 
 /-- An illustrative triangle of cumulative paid claims at calendar date `3`: `triangle i j` is
 accident year `i` after `j` development years, observed when `i + j ≤ 3`; the other cells are
@@ -95,4 +95,4 @@ theorem reserve :
     triangleℝ, triangle]
   norm_num
 
-end MathFin.Examples.ChainLadderReserve
+end MathFinLib.Examples.ChainLadderReserve

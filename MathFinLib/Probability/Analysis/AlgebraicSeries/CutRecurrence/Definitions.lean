@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
@@ -41,7 +41,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open PowerSeries
 
 /-- A place over a rational prime, on enough of the coefficient ring. -/
@@ -87,4 +87,4 @@ structure CutRecurrence (v γ : ℂ) (u : ℕ → ℂ) (a : PowerSeries ℂ) : P
     coeff n a + ∑ m ∈ Finset.Icc 2 n,
       recurrenceCoeff γ (-v + v * u n) m * coeff n (a ^ m) = 0
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

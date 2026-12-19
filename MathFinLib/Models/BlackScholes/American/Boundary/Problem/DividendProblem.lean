@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
 
 /-!
 # The classical put contract and its zero-dividend case
@@ -59,7 +59,7 @@ Liu range, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open Set
 open scoped ContDiff
@@ -141,4 +141,4 @@ def DividendCurvatureClaim : Prop :=
   ∀ (k h : ℝ) (p : ℝ → ℝ → ℝ) (b : ℝ → ℝ),
     DividendPutSolution k h p b → ∀ t, 0 < t → 0 ≤ deriv (deriv b) t
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

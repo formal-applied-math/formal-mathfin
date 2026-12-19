@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Data
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.YanKernel
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.Data
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.YanKernel
 
 /-!
 # Exponential representation of the balance kernel
@@ -45,9 +45,9 @@ JEL G13
 
 @[expose] public section
 
-open MathFin.BlackScholes.AmericanPut.Stopping
+open MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 noncomputable section
 
 /-- The entire function
@@ -162,4 +162,4 @@ theorem balance_kernel_gap (hk : 0 < k) (h : ℝ) (hl : 1 < l) (x : ℝ) :
   ring
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

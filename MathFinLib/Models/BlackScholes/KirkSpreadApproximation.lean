@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.GarmanNormalForm
-public import MathFin.Models.BlackScholes.ExchangeOption
-public import MathFin.Models.BlackScholes.MargrabeGrounding
+public import MathFinLib.Models.BlackScholes.GarmanNormalForm
+public import MathFinLib.Models.BlackScholes.ExchangeOption
+public import MathFinLib.Models.BlackScholes.MargrabeGrounding
 
 /-!
 # Kirk's approximation for spread options (`K ≠ 0`)
@@ -79,7 +79,7 @@ JEL G13, JEL Q02
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real MeasureTheory ProbabilityTheory
 
@@ -198,4 +198,4 @@ theorem kirkSpreadPrice_zero_eq_expected {Ω : Type*} {mΩ : MeasurableSpace Ω}
     margrabe_exchange_price hjoint hW₁meas hW₂meas hW₁ hW₂ hcov hS1 hS2
       (Real.sqrt_pos.mpr hv) hT (Real.sq_sqrt hv.le)]
 
-end MathFin
+end MathFinLib

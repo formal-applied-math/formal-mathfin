@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoLemma2D
+public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
 public import Mathlib.MeasureTheory.Function.L1Space.Integrable
 
 /-!
@@ -40,7 +40,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory Set
 open scoped NNReal
@@ -50,14 +50,14 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- The put payoff `max (K - gbmValue S (r-q) σ (θ ω) (W (θ ω) ω)) 0` at the stopped stock value,
 discounted by `exp (-r*θ ω)`. -/
 noncomputable def putReward (W : ℝ≥0 → Ω → ℝ) (K r q σ S : ℝ) (θ : Ω → ℝ≥0) (ω : Ω) : ℝ :=
-  Real.exp (-r*(θ ω : ℝ))*max (K-MathFin.gbmValue S (r-q) σ (θ ω) (W (θ ω) ω)) 0
+  Real.exp (-r*(θ ω : ℝ))*max (K-MathFinLib.gbmValue S (r-q) σ (θ ω) (W (θ ω) ω)) 0
 
 theorem putReward_measurable {W : ℝ≥0 → Ω → ℝ} (hW : Measurable W.uncurry)
     (K r q σ S : ℝ) {θ : Ω → ℝ≥0} (hθ : Measurable θ) :
     Measurable (putReward W K r q σ S θ) := by
   have hstopped : Measurable (fun ω => W (θ ω) ω) := hW.comp (hθ.prodMk measurable_id)
   have htime : Measurable (fun ω => (θ ω : ℝ)) := NNReal.continuous_coe.measurable.comp hθ
-  unfold putReward MathFin.gbmValue
+  unfold putReward MathFinLib.gbmValue
   fun_prop
 
 omit [MeasurableSpace Ω] in
@@ -69,15 +69,15 @@ omit [MeasurableSpace Ω] in
 theorem putReward_le_strike (W : ℝ≥0 → Ω → ℝ) {K r q σ S : ℝ}
     (hK : 0 ≤ K) (hr : 0 ≤ r) (hS : 0 ≤ S) (θ : Ω → ℝ≥0) (ω : Ω) :
     putReward W K r q σ S θ ω ≤ K := by
-  have hstock : 0 ≤ MathFin.gbmValue S (r-q) σ (θ ω) (W (θ ω) ω) :=
+  have hstock : 0 ≤ MathFinLib.gbmValue S (r-q) σ (θ ω) (W (θ ω) ω) :=
     mul_nonneg hS (Real.exp_pos _).le
-  have hpay : max (K-MathFin.gbmValue S (r-q) σ (θ ω) (W (θ ω) ω)) 0 ≤ K :=
+  have hpay : max (K-MathFinLib.gbmValue S (r-q) σ (θ ω) (W (θ ω) ω)) 0 ≤ K :=
     max_le (by linarith) hK
   have he : Real.exp (-r*(θ ω : ℝ)) ≤ 1 := Real.exp_le_one_iff.mpr
     (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hr) (θ ω).coe_nonneg)
   unfold putReward
   calc
-    _ ≤ 1*max (K-MathFin.gbmValue S (r-q) σ (θ ω) (W (θ ω) ω)) 0 :=
+    _ ≤ 1*max (K-MathFinLib.gbmValue S (r-q) σ (θ ω) (W (θ ω) ω)) 0 :=
       mul_le_mul_of_nonneg_right he (le_max_right _ _)
     _ ≤ K := by simpa only [one_mul] using hpay
 
@@ -93,6 +93,6 @@ theorem putReward_zero_ae {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hzero : ∀ᵐ ω ∂P, W 0 ω = 0) (K r q σ S : ℝ) :
     putReward W K r q σ S (fun _ => 0) =ᵐ[P] fun _ => max (K-S) 0 := by
   filter_upwards [hzero] with ω hω
-  simp [putReward,MathFin.gbmValue,hω]
+  simp [putReward,MathFinLib.gbmValue,hω]
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

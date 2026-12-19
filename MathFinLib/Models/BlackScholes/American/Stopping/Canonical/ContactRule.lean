@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.StrictExerciseGeometry
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalContact
+public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.StrictExerciseGeometry
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.ClassicalContact
 
 /-! # A first-contact rule constructed from the canonical stopping price
 
@@ -52,7 +52,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -161,4 +161,4 @@ noncomputable def brownianUsualCanonicalContactRule {k h : ℝ} (hk : 0 ≤ k) (
   @canonicalContactRule _ (completedMeasurableSpace gaussianLimit) brownianUsualFiltration
     brownian k h hk brownianUsual_adapted continuous_brownian x T
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

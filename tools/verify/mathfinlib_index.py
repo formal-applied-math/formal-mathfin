@@ -1,17 +1,17 @@
-"""Which MathFin declarations does a benchmark snippet's proof cite?
+"""Which MathFinLib declarations does a benchmark snippet's proof cite?
 
 The axiom-audit generator and the values tests both need this, and a regex for
-``MathFin.…`` is not enough to answer it. A snippet can ``open MathFin`` and
+``MathFinLib.…`` is not enough to answer it. A snippet can ``open MathFinLib`` and
 cite ``isStoppingTime_hittingAfter_of_open`` unqualified, use dot notation on a
 hypothesis (``h.conditional_expectation_formula`` with
-``h : MathFin.BivariateGaussianHyp …``), or cite a theorem that a MathFin file
+``h : MathFinLib.BivariateGaussianHyp …``), or cite a theorem that a MathFinLib file
 declares inside ``namespace ProbabilityTheory`` or ``namespace MeasureTheory``.
 On 2026-09-25 five theorems cited by ``full`` entries escaped the generated
 axiom audit for those reasons.
 
-So this module identifies MathFin constants by where they are declared:
+So this module identifies MathFinLib constants by where they are declared:
 
-* ``declaration_index`` reads every ``MathFin/**/*.lean`` file, tracks
+* ``declaration_index`` reads every ``MathFinLib/**/*.lean`` file, tracks
   ``namespace``/``section``/``end``, and records the fully qualified name of
   each ``theorem``, ``lemma``, ``def``, ``structure`` … it declares;
 * ``cited_constants`` resolves each identifier in a snippet's proof bodies
@@ -160,7 +160,7 @@ def _file_declarations(path: Path) -> list[Decl]:
 
 @lru_cache(maxsize=1)
 def declaration_index() -> dict[str, Decl]:
-    """Every public declaration in ``MathFin/``, by fully qualified name."""
+    """Every public declaration in ``MathFinLib/``, by fully qualified name."""
     index: dict[str, Decl] = {}
     for path in library.modules(aggregators=True):
         for decl in _file_declarations(path):
@@ -223,8 +223,8 @@ def _open_commands(code: str):
     """The text of each `open` command. A command continues onto the following
     lines while they are indented past the `open` keyword, as in
 
-        open MathFin.ItoIntegralL2 MathFin.ItoIntegralProcessL2Infinite
-          MathFin.ItoLocalMartingaleInfinite
+        open MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralProcessL2Infinite
+          MathFinLib.ItoLocalMartingaleInfinite
     """
     lines = code.splitlines()
     i = 0
@@ -288,7 +288,7 @@ def _resolve(ident: str, opened: list[str], index: dict[str, Decl]) -> str | Non
 
 class _Snippet:
     """Name resolution in one snippet: its `open`ed namespaces, and the binders
-    whose type is a MathFin declaration (what dot notation `h.foo` goes through)."""
+    whose type is a MathFinLib declaration (what dot notation `h.foo` goes through)."""
 
     def __init__(self, code: str, index: dict[str, Decl]) -> None:
         self.index = index
@@ -303,7 +303,7 @@ class _Snippet:
                         self.binders[name] = head
 
     def resolve(self, ident: str) -> str | None:
-        """The MathFin constant an identifier cites, if any. Dot notation on a
+        """The MathFinLib constant an identifier cites, if any. Dot notation on a
         named binder, `h.foo.bar` with `h : T …`, cites `T.foo`; the type `T`
         itself is not a citation."""
         head, _, rest = ident.partition(".")
@@ -326,7 +326,7 @@ _ASSIGNED_RE = re.compile(
 
 
 def cited_constants(code: str, index: dict[str, Decl] | None = None) -> set[str]:
-    """Fully qualified MathFin constants that a snippet's proof bodies cite."""
+    """Fully qualified MathFinLib constants that a snippet's proof bodies cite."""
     snippet = _Snippet(code, declaration_index() if index is None else index)
     return {target for is_field, ident in snippet.proof_identifiers()
             if not is_field and (target := snippet.resolve(ident)) is not None}
@@ -340,7 +340,7 @@ def cited_theorems(code: str, index: dict[str, Decl] | None = None) -> set[str]:
 
 
 def assigned_constants(code: str, index: dict[str, Decl] | None = None) -> set[str]:
-    """MathFin constants written directly after a `:=` anywhere in a snippet —
+    """MathFinLib constants written directly after a `:=` anywhere in a snippet —
     the theorems an entry re-exports or feeds in whole."""
     snippet = _Snippet(code, declaration_index() if index is None else index)
     return {target for m in _ASSIGNED_RE.finditer(snippet.code)
@@ -349,12 +349,12 @@ def assigned_constants(code: str, index: dict[str, Decl] | None = None) -> set[s
 
 def unresolved_short_names(code: str, index: dict[str, Decl] | None = None) -> set[str]:
     """Identifiers in a snippet's proof bodies that were not resolved but share a
-    component with the last component of some MathFin theorem.
+    component with the last component of some MathFinLib theorem.
 
     These are where a citation could hide from `cited_constants`: field access
     on a term (`(f x).foo`), dot notation on a local without a written type, or
     a name the textual resolver gets wrong. Most are Mathlib names, or fields of
-    the snippet's own structures, that happen to share a name with a MathFin
+    the snippet's own structures, that happen to share a name with a MathFinLib
     theorem."""
     index = declaration_index() if index is None else index
     short = {name.rsplit(".", 1)[-1] for name, d in index.items() if d.kind in THEOREM_KINDS}

@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Probability.Gaussian.GaussianPartialMoments
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Gaussian.GaussianPartialMoments
 public import Mathlib.MeasureTheory.Measure.LogLikelihoodRatio
 public import Mathlib.Probability.Independence.Integration
 
@@ -84,7 +84,7 @@ open MeasureTheory ProbabilityTheory Real
 
 open scoped ENNReal NNReal
 
-namespace MathFin
+namespace MathFinLib
 
 /-! ## The D-term: KL divergence between variance-ratio Gaussians -/
 
@@ -150,7 +150,7 @@ observations (the delay itself is not proved here).
 The proof writes both laws in `withDensity` form, computes the RN derivative as the
 pdf ratio via `Measure.rnDeriv_withDensity_right` and `Measure.rnDeriv_withDensity`,
 and integrates the resulting quadratic termwise with the second moment
-`MathFin.integral_sq_gaussianReal`. -/
+`MathFinLib.integral_sq_gaussianReal`. -/
 theorem kl_gaussianReal_var_ratio {r v : ℝ≥0} (hv : v ≠ 0) (hr : r ≠ 0) :
     ∫ x, llr (gaussianReal 0 (r * v)) (gaussianReal 0 v) x ∂(gaussianReal 0 (r * v)) =
       ((r : ℝ) - 1 - Real.log (r : ℝ)) / 2 := by
@@ -219,7 +219,7 @@ theorem kl_gaussianReal_var_ratio {r v : ℝ≥0} (hv : v ≠ 0) (hr : r ≠ 0) 
     rw [integral_congr_ae (ae_of_all _ hshape),
       integral_add hint1 (h0.mul_const _),
       integral_const, integral_mul_const, probReal_univ, one_smul]
-  rw [hsplit, MathFin.integral_sq_gaussianReal]
+  rw [hsplit, MathFinLib.integral_sq_gaussianReal]
   push_cast
   field_simp
   ring
@@ -257,7 +257,7 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
 /-- **The realised-variance noise bias is linear in sampling frequency** (Zhang, Mykland and
 Aït-Sahalia 2005). Over `n` increments `ΔX_i` with second moment `E[(ΔX_i)²] = σ²·Δt` (the
-`MathFin.integral_sq_gaussianReal` moment in the Gaussian instance)
+`MathFinLib.integral_sq_gaussianReal` moment in the Gaussian instance)
 observed through mean-zero noise `ε_j` of scale `η` (`E[ε_j] = 0`, `E[ε_j²] = η²`), so that
 the observed price is `Y = X + ε` and the observed increment is
 `ΔY_i = ΔX_i + (ε_{i+1} − ε_i)`, the noisy realised sum has expectation `σ²T + 2nη²`
@@ -485,7 +485,7 @@ theorem sqrtBias_absGaussianSample {v : ℝ≥0} (hv : v ≠ 0) :
   have hmain := sqrtBias_oneSided (μ := gaussianReal 0 v) (Y := fun x : ℝ ↦ x ^ 2)
     (sigma := Real.sqrt (v : ℝ)) (fun _ ↦ sq_nonneg _) hsqrtpos
     (memLp_id_gaussianReal 2).integrable_sq
-    (by rw [MathFin.integral_sq_gaussianReal v]; exact hsqrtsq.symm) hnd
+    (by rw [MathFinLib.integral_sq_gaussianReal v]; exact hsqrtsq.symm) hnd
   rw [show (fun x : ℝ ↦ |x|) = fun x : ℝ ↦ Real.sqrt (x ^ 2) from funext habs]
   exact hmain
 
@@ -569,4 +569,4 @@ theorem drift_se_endpoint_var {T : ℝ} (hT : 0 < T) (mu sigma : ℝ) {B : Ω �
 
 end DriftSE
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
 # Common Predictable Process
@@ -33,11 +33,11 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto.CommonContinuous
+namespace MathFinLib.FilteredIto.CommonContinuous
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonL2
-      MathFin.FilteredIto.CommonPredictable
-open MathFin.FilteredIto.CommonProcess MathFin.FilteredIto.CommonProcessGeneral
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
+      MathFinLib.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
 open scoped NNReal ENNReal
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -67,4 +67,4 @@ theorem itoContinuousMod_isStronglyPredictable (T : ℝ≥0) (hm : ∀ t, Measur
   exact StronglyMeasurable.limUnder (fun n =>
     itoSimpleProcess_isStronglyPredictable hB hm hc ((approxSeq T hm φ).choose n).val)
 
-end MathFin.FilteredIto.CommonContinuous
+end MathFinLib.FilteredIto.CommonContinuous

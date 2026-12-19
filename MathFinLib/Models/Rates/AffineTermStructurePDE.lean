@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.CIRRiccati
-public import MathFin.Models.Rates.VasicekBondPrice
+public import MathFinLib.Models.Rates.CIRRiccati
+public import MathFinLib.Models.Rates.VasicekBondPrice
 
 /-!
 # Affine bond prices solve the term-structure PDE
@@ -67,7 +67,7 @@ bond pricing equation, MSC 91G30, MSC 35K10, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-! ### The Riccati system implies the pricing PDE -/
 
@@ -203,4 +203,4 @@ theorem cirBondB_zero_vol {κ : ℝ} (hκ : κ ≠ 0) (T : ℝ) : cirBondB κ 0 
     rw [cirBondB, hD, hγ, vasicekBondB, Real.exp_neg]
     field_simp
 
-end MathFin
+end MathFinLib

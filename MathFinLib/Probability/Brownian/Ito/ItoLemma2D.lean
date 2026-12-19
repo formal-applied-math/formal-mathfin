@@ -7,7 +7,7 @@ module
 
 -- `import Mathlib` comes transitively through `ItoLemma`; this file's surface
 -- needs only the `Real.exp` chain rule + `Finset` sum lemmas it already pulls.
-public import MathFin.Probability.Brownian.Ito.ItoLemma
+public import MathFinLib.Probability.Brownian.Ito.ItoLemma
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
@@ -69,7 +69,7 @@ discrete Itô formula, MSC 60H05, MSC 60H10, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 
 /-! ## Item 4 — the discrete 2D Itô formula -/
@@ -225,4 +225,4 @@ theorem gbm_solves_sde (S₀ μ σ t x : ℝ) {f_t f_x f_xx : ℝ}
   · unfold itoDrift2D; ring
   · ring
 
-end MathFin
+end MathFinLib

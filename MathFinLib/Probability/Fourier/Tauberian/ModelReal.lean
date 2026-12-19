@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.Tauberian.Data
-public import MathFin.Probability.Analysis.AnalyticParametricIntegral
+public import MathFinLib.Probability.Fourier.Tauberian.Data
+public import MathFinLib.Probability.Analysis.AnalyticParametricIntegral
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -36,7 +36,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Set Filter MeasureTheory
 open scoped Topology
 noncomputable section
@@ -235,4 +235,4 @@ theorem edge_models_real :
   ring
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

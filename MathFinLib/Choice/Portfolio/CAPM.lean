@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.FieldSimp
@@ -47,7 +47,7 @@ JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- CAPM beta: `β = Cov(R, R_M) / Var(R_M)`. Defined algebraically as a ratio. -/
 noncomputable def beta (covRRm varRm : ℝ) : ℝ := covRRm / varRm
@@ -109,4 +109,4 @@ lemma beta_linearity_finset
   intro i _
   rw [mul_div_assoc]
 
-end MathFin
+end MathFinLib

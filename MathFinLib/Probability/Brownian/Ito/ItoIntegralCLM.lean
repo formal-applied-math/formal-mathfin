@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralL2Dense
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralL2Dense
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 
 /-!
 # The horizon-`T` Itô integral is the infinite-horizon one on the band `(0,T]`
@@ -49,19 +49,19 @@ predictable integrands, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
     simpleAssemblyT_denseRange memLp_uncurry_trimMeasureT ae_fst_mem_Ioc_trimMeasureT
     trimMeasureT_eq_restrict trim_singleton_zero_prod_eq_zero simpleProcessL2T
     uncurry_eq_zero_of_lt)
 open MeasureTheory Filter Topology NNReal ENNReal ProbabilityTheory
 open scoped MeasureTheory NNReal ENNReal InnerProductSpace
 
-namespace MathFin
+namespace MathFinLib
 namespace ItoIntegralCLM
 
 open ItoIntegralL2
-open MathFin.FilteredIto.CommonL2 (memLp_uncurry_trim simpleAssembly)
+open MathFinLib.FilteredIto.CommonL2 (memLp_uncurry_trim simpleAssembly)
 
 /-! ### The `Lp` inclusion for `ν ≤ μ` (generic) -/
 
@@ -323,4 +323,4 @@ theorem itoIntegralCLM_norm (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
   FilteredIto.CommonIntegral.itoIntegralCLMT_norm (hB.isFilteredPreBrownian hBmeas) T f
 
 end ItoIntegralCLM
-end MathFin
+end MathFinLib

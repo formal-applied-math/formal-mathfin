@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.FTAPOnePeriodVector
+public import MathFinLib.Pricing.FTAP.FTAPOnePeriodVector
 
 /-!
 # One-period FTAP on a general probability space (scalar)
@@ -24,7 +24,7 @@ the vector no-arbitrage condition at `F = ℝ` (`noArbitrage_iff_vector`: on `�
 product `⟪θ, y⟫` is `θ · y`). So `ftap_one_period` is a corollary of
 `OnePeriodVector.ftap_one_period_vector` at `F = ℝ`, and carries no proof of its own: the
 backward direction (the L¹ tempering and the logistic tilt) and the forward direction
-(`MathFin.IsEMM.noArbitrage`) are proved once, in the vector file. On a finite space
+(`MathFinLib.IsEMM.noArbitrage`) are proved once, in the vector file. On a finite space
 with trivial initial information, the one-step market of `Pricing/FTAP/FTAPDiscrete.lean` is
 this market for `Y = S 1 − S 0` (`isEMM_one_iff_onePeriod`, `noArbitrage_one_iff_onePeriod`).
 
@@ -44,8 +44,8 @@ measurable selection theorem) is not formalised.
 
 ## Main results
 
-* `MathFin.OnePeriod.ftap_one_period`
-* `MathFin.OnePeriod.noArbitrage_iff_vector`
+* `MathFinLib.OnePeriod.ftap_one_period`
+* `MathFinLib.OnePeriod.noArbitrage_iff_vector`
 
 ## References
 
@@ -60,7 +60,7 @@ equivalent martingale measure, JEL G13, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.OnePeriod
+namespace MathFinLib.OnePeriod
 
 open MeasureTheory
 
@@ -100,4 +100,4 @@ theorem ftap_one_period (hY : Measurable Y) :
     NoArbitrage P Y ↔ ∃ Q, IsEMM P Y Q :=
   (noArbitrage_iff_vector P Y).trans (OnePeriodVector.ftap_one_period_vector P Y hY)
 
-end MathFin.OnePeriod
+end MathFinLib.OnePeriod

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.DoobLpMaximalInequality
+public import MathFinLib.Probability.Discrete.DoobLpMaximalInequality
 public import BrownianMotion.StochasticIntegral.UniformIntegrable
 public import BrownianMotion.StochasticIntegral.DoobLp
 public import Mathlib.Algebra.Order.Star.Real
@@ -104,7 +104,7 @@ continuous martingale, Vitali, almost sure convergence, MSC 60G44, MSC 60G42, MS
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped Topology ENNReal NNReal
@@ -598,4 +598,4 @@ theorem lp_continuous_martingale_full
   · exact discreteSample_ae_tendsto_limitProcess hp.le hM hR
   · exact lp_continuous_martingale_tendstoInMeasure hp hM hM_cont hR
 
-end MathFin
+end MathFinLib

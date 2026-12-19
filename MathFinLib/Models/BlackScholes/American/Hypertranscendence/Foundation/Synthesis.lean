@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.TraceLaw
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.TraceLaw
 
 /-! # The first continuation sheet of the master identity
 
@@ -37,7 +37,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 variable {k h : ℝ}
 
 /-- The first sheet: the case `n = 1` in the square-root coordinate `w`, before any contour
@@ -69,4 +69,4 @@ theorem master_firstSheet (hk : 0 < k) (hh : 0 ≤ h) {source : ℂ → ℂ}
   rw [firstSheet,add_sub_cancel_right,hs,sub_sub_cancel]
   exact eq_sub_of_add_eq he.symm
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

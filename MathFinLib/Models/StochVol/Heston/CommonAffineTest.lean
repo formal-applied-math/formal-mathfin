@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.CommonAffineCalc
+public import MathFinLib.Models.StochVol.Heston.CommonAffineCalc
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
 /-!
@@ -40,12 +40,12 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
-open MathFin.FilteredIto
+namespace MathFinLib.Heston
+open MathFinLib.FilteredIto
 namespace CommonAffine
 
 open MeasureTheory Filter Topology Set
-open MathFin.FilteredIto.CommonIto
+open MathFinLib.FilteredIto.CommonIto
 open scoped NNReal ENNReal
 
 section Test
@@ -416,4 +416,4 @@ lemma affTest_eq_of_plateau {y : Fin 3 → ℝ} (hy : InPlateau T δ n y) :
 end AffTest2
 
 end CommonAffine
-end MathFin.Heston
+end MathFinLib.Heston

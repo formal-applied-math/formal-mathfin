@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonArrivals
-public import MathFin.Probability.Laws.ExpPartialSums
+public import MathFinLib.Probability.Jumps.PoissonArrivals
+public import MathFinLib.Probability.Laws.ExpPartialSums
 
 /-!
 # The interarrival times of a Poisson process are i.i.d. exponential
@@ -25,15 +25,15 @@ interarrival vector charges only positive finite values.
 
 ## Main definitions
 
-* `MathFin.interarrival`: `T_k = S_{k+1} − S_k`, the `k`-th interarrival time (`k ≥ 0`, with
+* `MathFinLib.interarrival`: `T_k = S_{k+1} − S_k`, the `k`-th interarrival time (`k ≥ 0`, with
   `S₀ = 0`).
 
 ## Main results
 
-* `MathFin.IsPoissonProcess.map_arrivalVector`: the law of the first `m + 1` arrival times is the
+* `MathFinLib.IsPoissonProcess.map_arrivalVector`: the law of the first `m + 1` arrival times is the
   law of the partial sums of `m + 1` i.i.d. `Exp(λ)` variables.
-* `MathFin.IsPoissonProcess.iIndepFun_interarrival`: the interarrival times are independent.
-* `MathFin.IsPoissonProcess.map_interarrival`: each interarrival time is `Exp(λ)`.
+* `MathFinLib.IsPoissonProcess.iIndepFun_interarrival`: the interarrival times are independent.
+* `MathFinLib.IsPoissonProcess.map_interarrival`: each interarrival time is `Exp(λ)`.
 
 ## References
 
@@ -47,7 +47,7 @@ MSC 60G55, MSC 60G51
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
@@ -140,4 +140,4 @@ theorem IsPoissonProcess.interarrival_iid (hP : IsPoissonProcess N rate μ) (hr 
       ∀ k, μ.map (interarrival N k) = expMeasure (rate : ℝ) :=
   ⟨hP.iIndepFun_interarrival hr, hP.map_interarrival hr⟩
 
-end MathFin
+end MathFinLib

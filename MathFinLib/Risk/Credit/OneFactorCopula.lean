@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.Credit.BernoulliMixture
-public import MathFin.Probability.Dependence.GaussianCopula
+public import MathFinLib.Risk.Credit.BernoulliMixture
+public import MathFinLib.Probability.Dependence.GaussianCopula
 
 /-!
 # The one-factor default model is the one-factor Gaussian copula
@@ -63,7 +63,7 @@ joint default probability, bivariate normal, CDO modelling, MSC 91G40, MSC 62H05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -242,4 +242,4 @@ theorem oneFactor_measureReal_iInter_default_of_thresholds {Ω : Type*} {mΩ : M
   rw [hbox, measureReal_def, stdNormalVec, Measure.pi_pi, ENNReal.toReal_prod]
   exact Finset.prod_congr rfl fun i _ ↦ (Phi_def _).symm
 
-end MathFin
+end MathFinLib

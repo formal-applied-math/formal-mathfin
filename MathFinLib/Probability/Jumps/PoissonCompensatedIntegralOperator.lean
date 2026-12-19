@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonCompensatedSimpleIntegrand
-public import MathFin.Probability.Analysis.ExtendOfNormIsometry
-public import MathFin.Probability.Analysis.LpMulIsometry
-public import MathFin.Probability.Jumps.PoissonCompensatedBilinear
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Jumps.PoissonCompensatedSimpleIntegrand
+public import MathFinLib.Probability.Analysis.ExtendOfNormIsometry
+public import MathFinLib.Probability.Analysis.LpMulIsometry
+public import MathFinLib.Probability.Jumps.PoissonCompensatedBilinear
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-!
 # The compensated-Poisson integral operator on marked simple integrands
@@ -65,7 +65,7 @@ Itô–Lévy integral operator, Lévy stochastic integral, MSC 60G51, MSC 60H05,
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal InnerProductSpace
@@ -460,4 +460,4 @@ theorem itoLevyIntegralL2_norm (N : PoissonRandomMeasure P ν) (H : levyClosure 
   unfold itoLevyIntegralL2
   exact LinearMap.norm_extendOfNorm_eq_of_isometry (embCorestrict_denseRange N) key H
 
-end MathFin
+end MathFinLib

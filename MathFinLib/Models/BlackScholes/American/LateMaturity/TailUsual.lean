@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailStrict
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Identity
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailPhysical
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailStrict
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.Identity
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailPhysical
 
 
 /-!
@@ -37,7 +37,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 open Set Filter Stopping Boundary Boundary.Comparison
 open scoped Topology ContDiff
 noncomputable section
@@ -55,4 +55,4 @@ def physicalStock (K r q σ τ : ℝ) : ℝ :=
   brownianUsualExerciseBoundary K r q σ τ.toNNReal
 
 end
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

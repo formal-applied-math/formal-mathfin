@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.InterestRateSwap
-public import MathFin.Models.ModelFree.CarrMadan
-public import MathFin.Pricing.Numeraire
-public import MathFin.Models.Rates.ConvexitySensitivity
+public import MathFinLib.Models.Rates.InterestRateSwap
+public import MathFinLib.Models.ModelFree.CarrMadan
+public import MathFinLib.Pricing.Numeraire
+public import MathFinLib.Models.Rates.ConvexitySensitivity
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Convex.Integral
 
@@ -19,7 +19,7 @@ A constant-maturity swap leg pays, at the fixing date `T`, the *then-prevailing*
 par swap rate — a nonlinear functional of the curve state, discounted through an
 annuity that is itself random; the gap between its value and today's par rate is
 the **convexity adjustment**. This module formalizes ingredients of that
-adjustment on the swap layer of `MathFin/Models/Rates/InterestRateSwap.lean`
+adjustment on the swap layer of `MathFinLib/Models/Rates/InterestRateSwap.lean`
 (`payerSwapValue` / `parSwapRate` / `annuity`), but not the adjustment itself
 (see the scope note below):
 
@@ -40,7 +40,7 @@ adjustment on the swap layer of `MathFin/Models/Rates/InterestRateSwap.lean`
   with the annuity `A_T` in the numéraire seat against the money market
   `B = 1/D`, `D` the discount factor to the fixing date, random in general
   (`D = e^{−rT}` is the deterministic money market) — an execution of
-  `MathFin.changeOfNumeraire`
+  `MathFinLib.changeOfNumeraire`
   (`Pricing/Numeraire.lean`), alongside the stock and the `T`-bond (the
   forward measure of `Pricing/ForwardMeasure.lean`). `annuityMeasure_price`
   proves `A₀·𝔼^{Qᴬ}[S] = 𝔼^Q[D·S·A_T]` — `Qᴬ`-expectations price
@@ -124,16 +124,16 @@ par swap rate, Carr–Madan replication, MSC 91G30, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.CMS
+namespace MathFinLib.CMS
 
-open MeasureTheory Real MathFin
+open MeasureTheory Real MathFinLib
 
 /-! ### 1. The par-rate functional in the discount factor -/
 
 /-- **The CMS curve rate**: the par swap rate of a curve whose final discount
 factor is `x`, all other discount factors fixed. The floating leg is `P₀ − x`,
 the annuity `δ·(C + x)` with `C` the sum of the remaining discount factors —
-mirroring `MathFin.parSwapRate P₀ x (annuity δ P s)` for the curve `P` updated
+mirroring `MathFinLib.parSwapRate P₀ x (annuity δ P s)` for the curve `P` updated
 at the final payment index (`parSwapRate_update_eq` below). -/
 noncomputable def cmsCurveRate (P0 δ C x : ℝ) : ℝ := (P0 - x) / (δ * (C + x))
 
@@ -306,7 +306,7 @@ private theorem annuityRandom_pos {δ : ℝ} (hδ : 0 < δ) {P : Ω → ι → �
 
 /-- **The annuity measure** `Qᴬ`: the change-of-numéraire measure with the
 annuity `A_T` in the numéraire seat against the money market `B_T = 1/D`, `D` the (random)
-discount factor to the fixing date — an execution of `MathFin.changeOfNumeraire`, alongside the
+discount factor to the fixing date — an execution of `MathFinLib.changeOfNumeraire`, alongside the
 stock and the `T`-bond (the forward measure of `Pricing/ForwardMeasure.lean`).
 Density: `dQᴬ/dQ = A_T·D/A₀`. A deterministic money market `e^{rT}` is `D = e^{−rT}`. -/
 noncomputable def annuityMeasure (Q : Measure Ω) (D : Ω → ℝ) (δ : ℝ) (P : Ω → ι → ℝ)
@@ -489,4 +489,4 @@ theorem convexityNumerator_nonneg {ι : Type*} (s : Finset ι) (t : ι → ℕ) 
       (by linarith [Nat.cast_nonneg (α := ℝ) (t i)])) (hc i hi))
     (pow_nonneg hy.le (t i + 2))
 
-end MathFin.CMS
+end MathFinLib.CMS

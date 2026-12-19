@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaRemainder
-public import MathFin.Probability.Brownian.UnifPart
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaRemainder
+public import MathFinLib.Probability.Brownian.UnifPart
 
 /-! # Itô's formula for `f(t, X_t, Y_t)` along one path: the Taylor argument
 
@@ -58,7 +58,7 @@ discrete Itô formula, MSC 60H05, MSC 60H10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Filter Topology Set
 open scoped NNReal
@@ -490,4 +490,4 @@ theorem ito_formula_3d_of_tendsto (T : ℝ≥0)
   rw [h, hsplitx, hsplity, hhalfxx, hhalfyy]
   ring
 
-end MathFin
+end MathFinLib

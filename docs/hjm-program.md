@@ -2,7 +2,7 @@
 
 Status of one open program: the HJM drift condition, with the bond dynamics derived from a
 stochastic Fubini theorem. The umbrella issue is
-[#138](https://github.com/formal-applied-math/formal-mathfin/issues/138). The program sits in the
+[#138](https://github.com/formal-applied-math/mathfinlib/issues/138). The program sits in the
 term-structure [model family](organization.md#kinds-of-randomness-the-model-families); its
 frontier nodes are in [`blueprint_frontier.toml`](blueprint_frontier.toml)
 (`thm:hjm-log-bond-dynamics`, `thm:hjm-bond-dynamics`, `thm:hjm-drift-condition`,
@@ -151,19 +151,19 @@ once for any continuous linear map, and each integral is an instance.
 
 | issue | content |
 |---|---|
-| [#138](https://github.com/formal-applied-math/formal-mathfin/issues/138) | umbrella |
-| [#142](https://github.com/formal-applied-math/formal-mathfin/issues/142) | Stochastic Fubini, Itô, terminal |
-| [#143](https://github.com/formal-applied-math/formal-mathfin/issues/143) | Stochastic Fubini, Itô, process |
-| [#144](https://github.com/formal-applied-math/formal-mathfin/issues/144) | Stochastic Fubini, Wiener, and the Vasicek refactor |
-| [#145](https://github.com/formal-applied-math/formal-mathfin/issues/145) | Stochastic Fubini, Lévy (also unblocks #132, #133) |
-| [#146](https://github.com/formal-applied-math/formal-mathfin/issues/146), [#147](https://github.com/formal-applied-math/formal-mathfin/issues/147), [#148](https://github.com/formal-applied-math/formal-mathfin/issues/148) | log-bond dynamics: fixed lower limit, moving-boundary term, assembly |
-| [#149](https://github.com/formal-applied-math/formal-mathfin/issues/149), [#150](https://github.com/formal-applied-math/formal-mathfin/issues/150) | bond and discounted-bond dynamics |
-| [#151](https://github.com/formal-applied-math/formal-mathfin/issues/151), [#152](https://github.com/formal-applied-math/formal-mathfin/issues/152), [#153](https://github.com/formal-applied-math/formal-mathfin/issues/153), [#154](https://github.com/formal-applied-math/formal-mathfin/issues/154) | drift condition: integrated, pointwise, converse, equivalence |
-| [#155](https://github.com/formal-applied-math/formal-mathfin/issues/155), [#156](https://github.com/formal-applied-math/formal-mathfin/issues/156), [#157](https://github.com/formal-applied-math/formal-mathfin/issues/157), [#158](https://github.com/formal-applied-math/formal-mathfin/issues/158) | short rate, Ho–Lee, Vasicek and Hull–White, Musiela |
+| [#138](https://github.com/formal-applied-math/mathfinlib/issues/138) | umbrella |
+| [#142](https://github.com/formal-applied-math/mathfinlib/issues/142) | Stochastic Fubini, Itô, terminal |
+| [#143](https://github.com/formal-applied-math/mathfinlib/issues/143) | Stochastic Fubini, Itô, process |
+| [#144](https://github.com/formal-applied-math/mathfinlib/issues/144) | Stochastic Fubini, Wiener, and the Vasicek refactor |
+| [#145](https://github.com/formal-applied-math/mathfinlib/issues/145) | Stochastic Fubini, Lévy (also unblocks #132, #133) |
+| [#146](https://github.com/formal-applied-math/mathfinlib/issues/146), [#147](https://github.com/formal-applied-math/mathfinlib/issues/147), [#148](https://github.com/formal-applied-math/mathfinlib/issues/148) | log-bond dynamics: fixed lower limit, moving-boundary term, assembly |
+| [#149](https://github.com/formal-applied-math/mathfinlib/issues/149), [#150](https://github.com/formal-applied-math/mathfinlib/issues/150) | bond and discounted-bond dynamics |
+| [#151](https://github.com/formal-applied-math/mathfinlib/issues/151), [#152](https://github.com/formal-applied-math/mathfinlib/issues/152), [#153](https://github.com/formal-applied-math/mathfinlib/issues/153), [#154](https://github.com/formal-applied-math/mathfinlib/issues/154) | drift condition: integrated, pointwise, converse, equivalence |
+| [#155](https://github.com/formal-applied-math/mathfinlib/issues/155), [#156](https://github.com/formal-applied-math/mathfinlib/issues/156), [#157](https://github.com/formal-applied-math/mathfinlib/issues/157), [#158](https://github.com/formal-applied-math/mathfinlib/issues/158) | short rate, Ho–Lee, Vasicek and Hull–White, Musiela |
 
 The Itô-jump consumers of the Lévy instance are
-[#132](https://github.com/formal-applied-math/formal-mathfin/issues/132) (the Itô–Lévy formula)
-and [#133](https://github.com/formal-applied-math/formal-mathfin/issues/133) (the Merton PIDE).
+[#132](https://github.com/formal-applied-math/mathfinlib/issues/132) (the Itô–Lévy formula)
+and [#133](https://github.com/formal-applied-math/mathfinlib/issues/133) (the Merton PIDE).
 The model bundle (#139) and the tower-agnostic primitive (#141) are closed.
 
 ## References

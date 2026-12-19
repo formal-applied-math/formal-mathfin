@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Rate
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Rate
 
 /-! # The exercise boundary of the canonical Brownian stopping problem
 
@@ -29,7 +29,7 @@ American put, exercise boundary, perpetual limit, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter Stopping
 open scoped Topology
 
@@ -46,4 +46,4 @@ theorem logGap_tendsto_zero (hk : 0 < k) (hh : 0 ≤ h) :
   simpa [Function.comp_def, logGap, maturityLogBoundary] using
     hr.add_const (Real.log (floorBoundary k h))
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

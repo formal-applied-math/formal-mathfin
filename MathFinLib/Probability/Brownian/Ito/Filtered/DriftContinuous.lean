@@ -5,14 +5,14 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.DriftProcessModification
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.DriftProcessModification
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
 # Drift Continuous
 
-Adapted from MathFin foundation proofs, copyright (c) 2026 Raphael Coelho.
-Apache 2.0; original license is in vendor/LICENSE.mathfin.
+Adapted from MathFinLib foundation proofs, copyright (c) 2026 Raphael Coelho.
+Apache 2.0; original license is in vendor/LICENSE.mathfinlib.
 Changes: drift continuity and a common-null-set integral identity at all times.
 
 ## Main results
@@ -32,16 +32,16 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
     memLp_prod_of_lp)
 noncomputable section
-namespace MathFin.FilteredIto
-open MathFin.ItoIntegralL2 (timeMeasure_Ioc timeMeasure)
-open MeasureTheory ProbabilityTheory Filter Topology MathFin
+namespace MathFinLib.FilteredIto
+open MathFinLib.ItoIntegralL2 (timeMeasure_Ioc timeMeasure)
+open MeasureTheory ProbabilityTheory Filter Topology MathFinLib
 open scoped NNReal ENNReal
-open MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
-open MathFin.ItoIntegralProcessGeneral MathFin.ItoIntegralProcessContinuousModification
-open MathFin.FilteredIto.CommonContinuous (approxSeq)
+open MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
+open MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessContinuousModification
+open MathFinLib.FilteredIto.CommonContinuous (approxSeq)
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
 
@@ -188,4 +188,4 @@ theorem driftContinuousMod_continuousOn (T : ℝ≥0) (hBmeas : ∀ t, Measurabl
       (driftSimpleProcess_continuous hBmeas (V n).val ω).continuousOn
   exact huniform.continuousOn hcont.frequently
 
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

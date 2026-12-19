@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Probability.Brownian.QuadraticVariationL2 -- shake: keep (used via `open`)
-public import MathFin.Probability.Discrete.DiscreteIto
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Brownian.QuadraticVariationL2 -- shake: keep (used via `open`)
+public import MathFinLib.Probability.Discrete.DiscreteIto
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
 
@@ -39,7 +39,7 @@ MSC 60H05, MSC 60J65, MSC 60E15
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter QuadraticVariationL2
 open scoped NNReal Topology
@@ -223,4 +223,4 @@ theorem abs_discreteTaylorRemainder_le_of_abs_sub_le {f f' f'' : ℝ → ℝ}
       = discreteTaylorRemainder f f' f'' x y from by unfold discreteTaylorRemainder; ring] at h
   exact h.trans_eq (by rw [mul_assoc, ← sq, sq_abs])
 
-end MathFin
+end MathFinLib

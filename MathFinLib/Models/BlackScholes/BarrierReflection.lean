@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -38,7 +38,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **`(H/S)^{2μ}`**, written as `exp(2μ·log(H/S))`: the reflection factor of the barrier
 formulas. It agrees with the real power `(H/S)^{2μ}` when `0 < H/S`
@@ -57,4 +57,4 @@ lemma barrierReflection_add_one {S H : ℝ} (μ : ℝ) (h : 0 < H / S) :
   rw [barrierReflection_eq_rpow _ h, barrierReflection_eq_rpow _ h, mul_add, mul_one,
     Real.rpow_add h, Real.rpow_two]
 
-end MathFin
+end MathFinLib

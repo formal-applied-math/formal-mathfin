@@ -5,10 +5,10 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Contracts.Core
-public import MathFin.Pricing.Market
-public import MathFin.Markets.DeFi.ConstantMeanAMM
-public import MathFin.Markets.DeFi.LPContract
+public import MathFinLib.Contracts.Core
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Markets.DeFi.ConstantMeanAMM
+public import MathFinLib.Markets.DeFi.LPContract
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Fin.VecNotation
 
@@ -79,11 +79,11 @@ MSC 91G80, JEL G23
 
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 
 namespace DeFi
 
-open MathFin.Contracts MeasureTheory
+open MathFinLib.Contracts MeasureTheory
 
 /-- **The two-token constant-mean position** with invariant `V` and weight `w` on X, as a
 payoff on the price of X in Y observed at `T`: `V P^w / (w^w (1-w)^(1-w))`, the weighted
@@ -182,4 +182,4 @@ theorem constantMeanPayoff_one_half_eq_constantProductPayoff (V : ℝ) (hV : 0 <
 
 end DeFi
 
-end MathFin
+end MathFinLib

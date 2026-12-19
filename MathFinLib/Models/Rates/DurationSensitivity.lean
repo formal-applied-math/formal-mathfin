@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.MacaulayModified
+public import MathFinLib.Models.Rates.MacaulayModified
 public import Mathlib.Algebra.Ring.IsFormallyReal
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -60,7 +60,7 @@ coupon bond, MSC 91G30, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset
 
@@ -128,4 +128,4 @@ theorem bondPriceDisc_deriv_eq_neg_modified_duration_times_price
   refine ⟨-modifiedNumerator s t c y, hasDerivAt_bondPriceDisc s t c hy, ?_⟩
   rw [neg_div]
 
-end MathFin
+end MathFinLib

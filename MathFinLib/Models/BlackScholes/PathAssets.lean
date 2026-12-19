@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.BSCallHypFromBrownian
-public import MathFin.Probability.Brownian.Ito.ItoLemma2D
+public import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
+public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
 
 /-!
 # The Black–Scholes asset path
@@ -38,7 +38,7 @@ Black–Scholes, geometric Brownian motion, path-dependent claims, MSC 91G20, JE
 
 open scoped NNReal
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*}
 
@@ -63,4 +63,4 @@ theorem pathAssets_nonneg (B : ℝ≥0 → Ω → ℝ) {S_0 : ℝ} (hS₀ : 0 �
     (ω : Ω) : 0 ≤ pathAssets S_0 r σ B () u ω :=
   mul_nonneg hS₀ (Real.exp_pos _).le
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

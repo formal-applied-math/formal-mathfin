@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Maturity
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.TemporalModulus
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ContinuationSlice
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Maturity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.TemporalModulus
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ContinuationSlice
 
 /-!
 # Spatial smooth fit for every nonnegative dividend
@@ -51,7 +51,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Stopping Boundary MeasureTheory ProbabilityTheory Set Filter
 open scoped NNReal Topology
@@ -339,4 +339,4 @@ theorem weak_gradient_bounds (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
   · rw [(weak_deriv_exercise hk hh ht hx).deriv,neg_add_cancel]
   · linarith only [weak_continuation_slope hk hh ht hx]
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

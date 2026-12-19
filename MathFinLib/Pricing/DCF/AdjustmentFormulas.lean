@@ -5,8 +5,8 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.TaxedValuation
-public import MathFin.Pricing.DCF.ValuationEquivalence
+public import MathFinLib.Pricing.DCF.TaxedValuation
+public import MathFinLib.Pricing.DCF.ValuationEquivalence
 
 /-!
 # Miles–Ezzell adjustment under firm income tax
@@ -49,7 +49,7 @@ discounted cash flow, firm income tax, market-value financing, MSC 91G50, JEL G3
 
 open MeasureTheory Filter
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω]
   {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
@@ -347,4 +347,4 @@ theorem modiglianiMiller_adjustment_inconsistent
   exact hf
 
 end Taxed
-end MathFin.DCF
+end MathFinLib.DCF

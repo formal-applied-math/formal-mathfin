@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.ModelFree.LargeStrike.LeeMomentMarket
+public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentMarket
 public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 
 /-!
@@ -43,7 +43,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal NNReal Topology
@@ -191,11 +191,11 @@ theorem integrable_rpow_of_tail {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Mea
           setLIntegral_mono' measurableSet_Ioi fun t ht ↦ hmarkov t (le_of_lt ht)
       _ < ∞ := hint.lintegral_lt_top
 
-end MathFin
+end MathFinLib
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
-open Filter MeasureTheory Real Set MathFin.Contracts
+open Filter MeasureTheory Real Set MathFinLib.Contracts
 open scoped NNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ}
@@ -317,4 +317,4 @@ theorem IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope
     filter_upwards [hev', hx0] with K hK hK0
     exact ((div_lt_iff₀ hK0).1 hK).le
 
-end MathFin.Market
+end MathFinLib.Market

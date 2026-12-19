@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Brownian.FiltrationExtension
+public import MathFinLib.Models.BlackScholes.American.Stopping.Brownian.FiltrationExtension
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Basic
 
@@ -42,7 +42,7 @@ MSC 60G40, MSC 60G44
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -133,4 +133,4 @@ theorem indep_completion {m₁ m₂ : MeasurableSpace Ω} (h₁ : m₁ ≤ mΩ) 
     completedMeasure_apply_of_measurableSet (mΩ := mΩ) P (ha'.inter hb')]
   exact h a b ha hb
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

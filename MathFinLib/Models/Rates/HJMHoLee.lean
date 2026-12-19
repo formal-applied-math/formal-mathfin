@@ -5,9 +5,9 @@ Authors: Raphael Coelho, Huishu Xue
 -/
 module
 
-public import MathFin.Models.Rates.HJMDeterministicVol
-public import MathFin.Models.Rates.HJMDriftCondition
-public import MathFin.Models.Rates.HoLeeBondPrice
+public import MathFinLib.Models.Rates.HJMDeterministicVol
+public import MathFinLib.Models.Rates.HJMDriftCondition
+public import MathFinLib.Models.Rates.HoLeeBondPrice
 
 /-!
 # The Ho–Lee model as an HJM model
@@ -72,14 +72,14 @@ JEL E43, MSC 91G30
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable
   (trimMeasureT timeMeasureT ae_fst_mem_Ioc_trimMeasureT)
-open MathFin.FilteredIto.CommonLocality (restrictAfterCLM coeFn_restrictAfterCLM)
+open MathFinLib.FilteredIto.CommonLocality (restrictAfterCLM coeFn_restrictAfterCLM)
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace HJM
 
 open ItoIntegralL2 ItoIntegralProcessGeneral ItoIntegralCLM WienerIntegralL2 WienerIntegralIto
@@ -314,7 +314,7 @@ end Model
 
 section Seam
 
-open MathFin.HoLee
+open MathFinLib.HoLee
 
 /-- **The initial forward curve induced by a Ho–Lee short rate**: `f₀(u) = r₀ + ∫₀ᵘ θ − σ² u²/2`,
 the curve whose integral `∫₀ᵀ f₀` is the mean `M(T)` of the integrated short rate less the
@@ -422,4 +422,4 @@ theorem value_fixedFlows_hoLee (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → 
     (fun i hi ↦ ae_of_all _ fun ω s hs ↦ hoLee_starDrift_eq hB hBmeas hBc H σ f₀ hf₀ hs.2 ω)
 
 end Contracts
-end MathFin
+end MathFinLib

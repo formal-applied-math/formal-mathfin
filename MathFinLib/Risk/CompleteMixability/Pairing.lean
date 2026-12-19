@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.CompleteMixability
-public import MathFin.Risk.CompleteMixability.QuantileGrid
+public import MathFinLib.Risk.CompleteMixability
+public import MathFinLib.Risk.CompleteMixability.QuantileGrid
 public import Mathlib.MeasureTheory.Group.Convolution
 public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
 
@@ -28,8 +28,8 @@ complete mixability of `F` to that of `F ∗ F`.
 
 ## Main results
 
-* `MathFin.exists_uniform_le_conv_self`: `F ∗ F` dominates `q` times a uniform law.
-* `MathFin.completelyMixable_two_mul_add_one_of_conv`: splitting the pairs.
+* `MathFinLib.exists_uniform_le_conv_self`: `F ∗ F` dominates `q` times a uniform law.
+* `MathFinLib.completelyMixable_two_mul_add_one_of_conv`: splitting the pairs.
 
 ## References
 
@@ -43,7 +43,7 @@ complete mixability, convolution, disintegration, MSC 60E05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter Topology Pointwise
 open scoped ENNReal
@@ -369,4 +369,4 @@ theorem completelyMixable_two_mul_add_one_of_conv {F : Measure ℝ} [IsProbabili
     rw [← hω, Fin.sum_univ_castSucc]
     simp
 
-end MathFin
+end MathFinLib

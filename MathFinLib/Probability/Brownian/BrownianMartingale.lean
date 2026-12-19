@@ -6,8 +6,8 @@ Authors: Raphael Coelho, Yang Ye
 module
 
 public import BrownianMotion.Gaussian.BrownianMotion
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Probability.Jumps.ExpMartingaleIndepIncrements
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
 
 /-!
 # Martingale properties of Brownian motion
@@ -19,7 +19,7 @@ For a filtered pre-Brownian motion `X`, the following are martingales w.r.t. the
 * `t ↦ (X t)² − t`
 * `t ↦ exp(α X_t − α² t / 2)` (Wald exponential), for any `α : ℝ`: the exponential martingale of
   the process `αX`, whose increments are independent of the past with Gaussian exponential
-  moments (`MathFin.martingale_exp_sub_of_indep_increments`,
+  moments (`MathFinLib.martingale_exp_sub_of_indep_increments`,
   `Probability/Jumps/ExpMartingaleIndepIncrements`)
 
 ## Main results
@@ -64,11 +64,11 @@ lemma IsFilteredPreBrownian.congr {Y : ℝ≥0 → Ω → ℝ} (hX : IsFilteredP
     rw [measure_congr (he.inter (Filter.EventuallyEqSet.rfl (s := C))), measure_congr he]
     exact hXi _ _ ⟨B, hB, rfl⟩ hC
 
-/-- The centred case of `MathFin.integral_exp_mul_gaussianReal`: for `α : ℝ` and `v : ℝ≥0`,
+/-- The centred case of `MathFinLib.integral_exp_mul_gaussianReal`: for `α : ℝ` and `v : ℝ≥0`,
 `∫ x, exp(α x) ∂(gaussianReal 0 v) = exp(α² v / 2)`; also consumed by `BrownianExpMoment`. -/
 lemma integral_exp_mul_gaussianReal_zero (α : ℝ) (v : ℝ≥0) :
     ∫ x, Real.exp (α * x) ∂(gaussianReal 0 v) = Real.exp (α ^ 2 * (v : ℝ) / 2) := by
-  rw [MathFin.integral_exp_mul_gaussianReal]
+  rw [MathFinLib.integral_exp_mul_gaussianReal]
   ring_nf
 
 /-- **Standard-normal MGF** via `HasLaw` transfer: `𝔼[exp(a·Z)] = exp(a²/2)` for
@@ -76,7 +76,7 @@ lemma integral_exp_mul_gaussianReal_zero (α : ℝ) (v : ℝ≥0) :
 lemma integral_exp_mul_stdNormal {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P) (a : ℝ) :
     ∫ ω, Real.exp (a * Z ω) ∂P = Real.exp (a ^ 2 / 2) := by
-  simpa using MathFin.integral_exp_mul_of_hasLaw_gaussianReal hZ a
+  simpa using MathFinLib.integral_exp_mul_of_hasLaw_gaussianReal hZ a
 
 /-- **The normalized exponential of a standard normal has mean one**: `𝔼[exp(a·Z − a²/2)] = 1`
 for `Z ~ N(0,1)`, the mean-one density of an Esscher tilt (`integral_exp_mul_stdNormal`). -/
@@ -147,7 +147,7 @@ lemma condExp_comp_increment_eq_const {s t : ℝ≥0} (hst : s ≤ t)
 lemma condExp_increment_eq_zero {s t : ℝ≥0} (hst : s ≤ t) :
     P[fun ω ↦ X t ω - X s ω | (𝓕 s : MeasurableSpace Ω)] =ᵐ[P] fun _ ↦ (0 : ℝ) := by
   have hL : HasLaw (X t - X s) (gaussianReal 0 (t - s)) P :=
-    MathFin.hasLaw_increment hX.toIsPreBrownianReal hst
+    MathFinLib.hasLaw_increment hX.toIsPreBrownianReal hst
   have h : ∫ ω, (X t ω - X s ω) ∂P = 0 := by
     rw [show (fun ω ↦ X t ω - X s ω) = (X t - X s : Ω → ℝ) from rfl, hL.integral_eq,
       integral_id_gaussianReal]
@@ -162,11 +162,11 @@ lemma condExp_increment_sq {s t : ℝ≥0} (hst : s ≤ t) :
     P[fun ω ↦ (X t ω - X s ω) ^ 2 | (𝓕 s : MeasurableSpace Ω)]
       =ᵐ[P] fun _ ↦ (t : ℝ) - s := by
   have hL : HasLaw (X t - X s) (gaussianReal 0 (t - s)) P :=
-    MathFin.hasLaw_increment hX.toIsPreBrownianReal hst
+    MathFinLib.hasLaw_increment hX.toIsPreBrownianReal hst
   have h : ∫ ω, (X t ω - X s ω) ^ 2 ∂P = (t : ℝ) - s := by
     have h_change : ∫ ω, (X t ω - X s ω) ^ 2 ∂P = ∫ x, x ^ 2 ∂(gaussianReal 0 (t - s)) := by
       simpa [Function.comp] using hL.integral_comp (f := fun x : ℝ ↦ x ^ 2) (by fun_prop)
-    rw [h_change, MathFin.integral_sq_gaussianReal]
+    rw [h_change, MathFinLib.integral_sq_gaussianReal]
     exact NNReal.coe_sub hst
   exact condExp_comp_increment_eq_const hst 
     ((((hX.stronglyAdapted t).mono (𝓕.le t)).measurable).sub
@@ -194,7 +194,7 @@ theorem squareSubTime_isMartingale :
   have h_eq_diff : (fun ω ↦ X t ω - X s ω) = (X t - X s : Ω → ℝ) := rfl
   -- HasLaws from `IsPreBrownianReal`.
   have hL_diff : HasLaw (X t - X s) (gaussianReal 0 (t - s)) P :=
-    MathFin.hasLaw_increment hX.toIsPreBrownianReal hst
+    MathFinLib.hasLaw_increment hX.toIsPreBrownianReal hst
   have hL_s : HasLaw (X s) (gaussianReal 0 s) P := hX.hasLaw_eval s
   -- L² membership transferred via HasLaw + `memLp_id_gaussianReal`.
   have h_Bs_memLp : MemLp (X s) 2 P := hL_s.memLp (memLp_id_gaussianReal 2)
@@ -316,12 +316,12 @@ theorem squareSubTime_isMartingale :
 
 /-- **Wald exponential martingale.** For a filtered pre-Brownian motion `X` and `α : ℝ`,
 the process `t ↦ exp(α X_t − α² t / 2)` is a martingale w.r.t. `𝓕`. It is the exponential
-martingale of the process `αX` (`MathFin.martingale_exp_sub_of_indep_increments`): the increment
+martingale of the process `αX` (`MathFinLib.martingale_exp_sub_of_indep_increments`): the increment
 `α(X_t − X_s)` is a function of `X_t − X_s`, so it is independent of `𝓕_s`, and since
 `X_t − X_s ∼ N(0, t − s)` its exponential moment is `e^{α²(t − s)/2}` (the Gaussian MGF). -/
 theorem waldExponential_isMartingale (α : ℝ) :
     Martingale (fun t ω ↦ Real.exp (α * X t ω - α ^ 2 * (t : ℝ) / 2)) 𝓕 P := by
-  refine MathFin.martingale_exp_sub_of_indep_increments (X := fun t ω ↦ α * X t ω)
+  refine MathFinLib.martingale_exp_sub_of_indep_increments (X := fun t ω ↦ α * X t ω)
     (ψ := fun t : ℝ≥0 ↦ α ^ 2 * (t : ℝ) / 2) (fun t ↦ (hX.stronglyAdapted t).const_mul α)
     (fun s t hst ↦ ?_)
     (fun t ↦ (hX.hasLaw_eval t).integrable_fun_comp (integrable_exp_mul_gaussianReal α))
@@ -332,7 +332,7 @@ theorem waldExponential_isMartingale (α : ℝ) :
   · -- the increment is `N(0, t − s)`, whose exponential moment at `α` is `e^{α²(t − s)/2}`
     have hf : AEStronglyMeasurable (fun x : ℝ ↦ Real.exp (α * x)) (gaussianReal 0 (t - s)) := by
       fun_prop
-    have h := (MathFin.hasLaw_increment hX.toIsPreBrownianReal hst).integral_comp hf
+    have h := (MathFinLib.hasLaw_increment hX.toIsPreBrownianReal hst).integral_comp hf
     rw [integral_exp_mul_gaussianReal_zero, NNReal.coe_sub hst] at h
     change ∫ ω, Real.exp (α * X t ω - α * X s ω) ∂P
       = Real.exp (α ^ 2 * (t : ℝ) / 2 - α ^ 2 * (s : ℝ) / 2)
@@ -360,7 +360,7 @@ The result is generic — applies to any adapted continuous process — but live
 here because the canonical application is to Brownian motion paths.
 Corresponds to Saporito Proposition 4.3.6. -/
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -448,4 +448,4 @@ theorem isStoppingTime_hittingAfter_of_open
   isStoppingTime_of_measurableSet_lt_of_isRightContinuous fun i ↦
     measurableSet_hittingAfter_lt_of_open hX_cont hX_adapted hA_open i
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Value.ExerciseRegion
+public import MathFinLib.Models.BlackScholes.American.Stopping.Value.ExerciseRegion
 
 /-! # Almost-sure versus pointwise finite-horizon stopping rules
 
@@ -49,7 +49,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory Set
 open scoped NNReal
@@ -105,12 +105,13 @@ section ToAEBoundedRule
 variable {P : Measure Ω} {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {T : ℝ≥0}
 
 /-- A pointwise bounded rule read as an almost-surely bounded one. -/
-def _root_.MathFin.StoppingRule.toAEBoundedRule (θ : StoppingRule 𝓕 T) : AEBoundedRule P 𝓕 T where
+def _root_.MathFinLib.StoppingRule.toAEBoundedRule (θ : StoppingRule 𝓕 T) : AEBoundedRule P 𝓕 T
+    where
   time := fun ω => θ.time ω
   stopping := θ.stopping
   ae_le_horizon := Filter.Eventually.of_forall (fun ω => WithTop.coe_le_coe.mpr (θ.le_horizon ω))
 
-theorem _root_.MathFin.StoppingRule.toAEBoundedRule_finiteTime (θ : StoppingRule 𝓕 T) :
+theorem _root_.MathFinLib.StoppingRule.toAEBoundedRule_finiteTime (θ : StoppingRule 𝓕 T) :
     (θ.toAEBoundedRule (P := P)).finiteTime = θ.time := by
   funext ω
   simp only [AEBoundedRule.finiteTime,StoppingRule.toAEBoundedRule,WithTop.untopD_coe]
@@ -165,4 +166,4 @@ theorem aeExerciseThreshold_eq (P : Measure Ω) (𝓕 : Filtration ℝ≥0 ‹Me
   unfold aeExerciseThreshold exerciseThreshold exerciseSet
   simp only [aeAmericanPutValue_eq]
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

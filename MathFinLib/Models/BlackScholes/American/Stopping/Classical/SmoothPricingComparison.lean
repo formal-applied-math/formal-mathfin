@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.CompactLocalization
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.CompactLocalization
 
 /-! # Parabolic comparison from smooth pricing tests
 
@@ -38,7 +38,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped Topology ContDiff
@@ -177,4 +177,4 @@ theorem smoothPricingSubsolution_le {k h : ℝ} (hk : 0 ≤ k)
   · rwa [he]
   · rwa [he]
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Rates.VasicekBondPrice
-public import MathFin.Models.Rates.VasicekMarketPriceOfRisk
+public import MathFinLib.Models.Rates.VasicekBondPrice
+public import MathFinLib.Models.Rates.VasicekMarketPriceOfRisk
 
 /-!
 # The Vasicek bond price at vanishing mean reversion
@@ -93,7 +93,7 @@ Taylor cancellation, risk-neutral pricing, MSC 91G30, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real Filter Topology
 
@@ -373,4 +373,4 @@ theorem tendsto_vasicekBondPrice_girsanov_zero_meanReversion (r₀ θ σ lam T :
 
 end Girsanov
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Choice.Performance.DownsideMetrics
+public import MathFinLib.Choice.Performance.DownsideMetrics
 
 /-!
 # Relative drawdown is scale invariant
@@ -13,7 +13,7 @@ public import MathFin.Choice.Performance.DownsideMetrics
 The **relative drawdown** of an equity curve `E` at time `t` is the fraction of the running
 peak lost, `1 − E t / max_{s ≤ t} E s`. The running peak is Mathlib's `partialSups E`.
 
-`MathFin.maximumDrawdown` (`Choice/Performance/DownsideMetrics.lean`) measures the largest
+`MathFinLib.maximumDrawdown` (`Choice/Performance/DownsideMetrics.lean`) measures the largest
 *absolute* decline, and is positively homogeneous: scaling the curve by `c > 0` scales it by
 `c` (`maximumDrawdown_scale`). The relative drawdown is instead *invariant* under
 `E ↦ c E`: a fund ten times the size, run with the same strategy, has the same relative
@@ -50,7 +50,7 @@ relative drawdown, running peak, scale invariance, equity curve, drawdown, MSC 9
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 variable {ι : Type*} [Preorder ι] [LocallyFiniteOrderBot ι]
 
@@ -87,4 +87,4 @@ theorem partialSups_mul_relativeDrawdown_le_maximumDrawdown {n : ℕ} (E : Fin n
   rw [relativeDrawdown, mul_sub, mul_one, mul_div_cancel₀ _ h]
   exact partialSups_sub_le_maximumDrawdown E t
 
-end MathFin
+end MathFinLib

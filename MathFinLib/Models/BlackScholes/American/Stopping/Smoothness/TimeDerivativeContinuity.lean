@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.TemporalTraceBound
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.TemporalTraceBound
 
 /-!
 # Continuity of the put time derivative at contact
@@ -29,7 +29,7 @@ American put, optimal stopping, free boundary, parabolic regularity, MSC 35R35, 
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology
@@ -80,4 +80,4 @@ theorem canonicalPrice_time_deriv_continuousAt_contact {k h t : ℝ} (hk : 0 < k
   change Tendsto _ _ _
   simpa only [canonicalPrice_time_deriv_contact hk hh hhk ht] using hzero
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

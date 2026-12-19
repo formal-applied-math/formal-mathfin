@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -104,7 +104,7 @@ constrained optimization, global optimality, MSC 90C25, JEL C61
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Matrix
 
@@ -355,4 +355,4 @@ theorem feasible_step_preserved_min_one {a : κ → ι → ℝ} {b : κ → ℝ}
     ∀ k, a k ⬝ᵥ (x0 + (min σhat 1) • d) ≤ b k :=
   feasible_step_preserved hfeas0 hub (le_min hσhat_nonneg zero_le_one) (min_le_left _ _)
 
-end MathFin
+end MathFinLib

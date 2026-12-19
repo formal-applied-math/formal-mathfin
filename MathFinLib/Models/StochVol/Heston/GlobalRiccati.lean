@@ -6,8 +6,8 @@ Authors: Granville Gu
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import MathFin.Models.StochVol.Heston.GramInvariant
-public import MathFin.Models.StochVol.Heston.LinearFlow
+public import MathFinLib.Models.StochVol.Heston.GramInvariant
+public import MathFinLib.Models.StochVol.Heston.LinearFlow
 
 /-!
 # Global Riccati
@@ -39,7 +39,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 open Set Filter
 open scoped Topology
 
@@ -172,4 +172,4 @@ theorem globalLaplaceD_energy_bound (p : Parameters) (u w : Complex)
       (globalLaplaceD_re_nonpos p u w hρ hu hw t ht.1)) T ⟨hT, le_rfl⟩
   simpa only [sub_zero] using he
 
-end MathFin.Heston
+end MathFinLib.Heston

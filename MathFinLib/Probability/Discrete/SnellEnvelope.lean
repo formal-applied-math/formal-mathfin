@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Probability.Martingale.Basic
 
@@ -55,7 +55,7 @@ backward recursion, smallest supermartingale, MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter
 
@@ -233,4 +233,4 @@ theorem snellEnvelope_supermartingale (hZ : Adapted 𝓕 Z) (hi : ∀ i, Integra
       condExp_of_stronglyMeasurable (𝓕.le i)
         (((hZ N).mono (𝓕.mono hNi) le_rfl).stronglyMeasurable) (hi N)]
 
-end MathFin
+end MathFinLib

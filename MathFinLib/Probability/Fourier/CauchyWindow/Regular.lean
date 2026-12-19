@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.CauchyWindow.Angular
+public import MathFinLib.Probability.Fourier.CauchyWindow.Angular
 
 /-!
 # Smooth contributions and regularized Cauchy kernels
@@ -37,7 +37,7 @@ Cauchy transform, Fourier transform, boundary value, rapid decay, MSC 44A10, MSC
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.CauchyWindow
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.CauchyWindow
 open Filter Set MeasureTheory Complex
 open scoped FourierTransform Topology ContDiff
 noncomputable section
@@ -215,4 +215,4 @@ theorem localization (T : ℝ) {w χ : ℝ → ℂ} (hm : Measurable w)
     exact h.congr' (Eventually.of_forall fun Y => by ring)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.CauchyWindow
+end MathFinLib.BlackScholes.AmericanPut.Hyper.CauchyWindow

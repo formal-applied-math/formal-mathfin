@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralLocalisedPredictable
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocalisedPredictable
 
 /-!
 # The localised Itô integral is the `L²` Itô integral of a square-integrable integrand
@@ -49,9 +49,9 @@ MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+namespace MathFinLib
 namespace ItoIntegralLocalised
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -217,4 +217,4 @@ theorem ae_predItoIntegral_eq_itoProcessCLM (hB : IsPreBrownianReal B μ)
   exact tendstoInMeasure_ae_unique h4 h3
 
 end ItoIntegralLocalised
-end MathFin
+end MathFinLib

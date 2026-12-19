@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Models.BlackScholes.PutGreeks
-public import MathFin.Models.BlackScholes.StrikeGreeks
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.PutGreeks
+public import MathFinLib.Models.BlackScholes.StrikeGreeks
 
 /-!
 # The put price's second strike-derivative
@@ -40,7 +40,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real ProbabilityTheory
 
@@ -84,4 +84,4 @@ theorem hasDerivAt_deriv_bsPutFormula_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < �
     ((eventually_gt_nhds hK).mono fun _ hk ↦ hasDerivAt_bsPutFormula_K hS hσ hk hτ)
     (hasDerivAt_bsPutFormula_KK hS hσ hK hτ)
 
-end MathFin
+end MathFinLib

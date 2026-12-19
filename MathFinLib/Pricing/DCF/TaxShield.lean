@@ -5,9 +5,9 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.FirmIncomeTax
-public import MathFin.Pricing.DCF.DiscountedGains
-public import MathFin.Pricing.DCF.GordonGrowth
+public import MathFinLib.Pricing.DCF.FirmIncomeTax
+public import MathFinLib.Pricing.DCF.DiscountedGains
+public import MathFinLib.Pricing.DCF.GordonGrowth
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
 
@@ -71,7 +71,7 @@ discounted cash flow, firm income tax, debt financing, MSC 91G50, JEL G32
 open MeasureTheory Filter
 open scoped Topology
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω]
 
@@ -507,7 +507,7 @@ theorem myersTheorem {Q : Measure Ω} [IsProbabilityMeasure Q] {F : Filtration �
 equivalent formulation of debt transversality in Assumption 2.4. -/
 theorem debtPolicyTransversality_iff {Q : Measure Ω} {F : Filtration ℕ m}
     {r : ℕ → ℝ} {D : ℕ → Ω → ℝ} (hr : ∀ i, 1 + r i ≠ 0) :
-    MathFin.RiskNeutralTransversality Q F (fun i _ ↦ discountDenom r 0 i) D ↔
+    MathFinLib.RiskNeutralTransversality Q F (fun i _ ↦ discountDenom r 0 i) D ↔
       ∀ t : ℕ, ∀ᵐ ω ∂Q, Tendsto (fun n =>
         (Q[D (t + n) | F t]) ω / discountDenom r t (t + n)) atTop (𝓝 0) := by
   have hsplit (t n : ℕ) : discountDenom r 0 (t + n) =
@@ -555,7 +555,7 @@ theorem debtPolicyTransversality_iff_valuation {Q : Measure Ω} [IsProbabilityMe
     {F : Filtration ℕ m} {D : ℕ → Ω → ℝ} {r : ℕ → ℝ}
     (hr : ∀ i, 1 + r i ≠ 0) (hD : ∀ i, Integrable (D i) Q)
     (hknown : Adapted F D) :
-    MathFin.RiskNeutralTransversality Q F (fun i _ ↦ discountDenom r 0 i) D ↔
+    MathFinLib.RiskNeutralTransversality Q F (fun i _ ↦ discountDenom r 0 i) D ↔
       ∀ t : ℕ, ∀ᵐ ω ∂Q, Tendsto (fun n => ∑ s ∈ Finset.Ioc t (t + n),
         (Q[debtCashFlow D r s | F t]) ω / discountDenom r t s)
         atTop (𝓝 (D t ω)) := by
@@ -589,7 +589,7 @@ theorem fernandezTheorem_perpetual {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hknown : Measurable[F t] (D t))
     (htax : ∀ i, ∀ᵐ ω ∂Q, firmIncomeTax τ Bu (i + 1) ω -
       firmIncomeTax τ Bl (i + 1) ω = τ₀ * (r i * D i ω))
-    (htrans : MathFin.RiskNeutralTransversality Q F (fun i _ ↦ discountDenom r 0 i) D)
+    (htrans : MathFinLib.RiskNeutralTransversality Q F (fun i _ ↦ discountDenom r 0 i) D)
     (hlimit : ∀ᵐ ω ∂Q, Tendsto (fun n => taxShield Q F τ Bu Bl r t (t + n) ω)
       atTop (𝓝 (L ω))) :
     ∀ᵐ ω ∂Q, Tendsto (fun n => τ₀ * D t ω +
@@ -652,4 +652,4 @@ theorem myersTheorem_perpetual_constantDebt {Q : Measure Ω} [IsProbabilityMeasu
   filter_upwards [hf] with ω hw
   exact hl.congr fun n => (hw n).symm
 
-end MathFin.DCF
+end MathFinLib.DCF

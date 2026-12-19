@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.Price
+public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.Price
 
 /-! # Strict price positivity from the nondegenerate Gaussian terminal law
 
@@ -30,7 +30,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -38,12 +38,12 @@ open scoped NNReal Topology
 theorem gaussian_put_integral_pos {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 ≤ r)
     (hσ : 0 < σ) (hS : 0 < S) {T : ℝ≥0} (hT : 0 < T) :
     0 < ∫ y, Real.exp (-r*(T : ℝ))*
-      max (K-MathFin.gbmValue S (r-q) σ T y) 0 ∂gaussianReal 0 T := by
+      max (K-MathFinLib.gbmValue S (r-q) σ T y) 0 ∂gaussianReal 0 T := by
   let F : ℝ → ℝ := fun y => Real.exp (-r*(T : ℝ))*
-    max (K-MathFin.gbmValue S (r-q) σ T y) 0
+    max (K-MathFinLib.gbmValue S (r-q) σ T y) 0
   let : (gaussianReal 0 T).IsOpenPosMeasure :=
     (gaussianReal_absolutelyContinuous' 0 (ne_of_gt hT)).isOpenPosMeasure
-  have hc : Continuous F := by dsimp [F,MathFin.gbmValue]; fun_prop
+  have hc : Continuous F := by dsimp [F,MathFinLib.gbmValue]; fun_prop
   have hnonneg (y : ℝ) : 0 ≤ F y := mul_nonneg (Real.exp_pos _).le (le_max_right _ _)
   have hb (y : ℝ) : F y ≤ K :=
     putReward_le_strike (fun (_ : ℝ≥0) (w : ℝ) => w) hK.le hr hS.le (fun _ => T) y
@@ -57,7 +57,7 @@ theorem gaussian_put_integral_pos {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 ≤ r)
       dsimp [y]
       rw [mul_div_cancel₀ _ hσ.ne']
     linarith
-  have hstock : MathFin.gbmValue S (r-q) σ T y < K := by
+  have hstock : MathFinLib.gbmValue S (r-q) σ T y < K := by
     have hh := mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr hy) hS
     rw [Real.exp_log (div_pos hK hS),mul_div_cancel₀ _ hS.ne'] at hh
     exact hh
@@ -68,13 +68,13 @@ theorem brownian_put_maturity_reward_pos {K r q σ S : ℝ} (hK : 0 < K) (hr : 0
     (hσ : 0 < σ) (hS : 0 < S) {T : ℝ≥0} (hT : 0 < T) :
     0 < ∫ ω, putReward brownian K r q σ S (fun _ => T) ω ∂gaussianLimit := by
   have hc : Continuous (fun y => Real.exp (-r*(T : ℝ))*
-      max (K-MathFin.gbmValue S (r-q) σ T y) 0) := by
-    unfold MathFin.gbmValue
+      max (K-MathFinLib.gbmValue S (r-q) σ T y) 0) := by
+    unfold MathFinLib.gbmValue
     fun_prop
   have he := (hasLaw_brownian_eval (t := T)).integral_comp hc.aestronglyMeasurable
   simp only [Function.comp_def] at he
   change 0 < ∫ ω, Real.exp (-r*(T : ℝ))*
-    max (K-MathFin.gbmValue S (r-q) σ T (brownian T ω)) 0 ∂gaussianLimit
+    max (K-MathFinLib.gbmValue S (r-q) σ T (brownian T ω)) 0 ∂gaussianLimit
   rw [he]
   exact gaussian_put_integral_pos hK hr hσ hS hT
 
@@ -103,4 +103,4 @@ theorem canonicalPrice_pos {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) {t : ℝ} (ht : 
     (Real.exp_pos x) (Real.toNNReal_pos.mpr ht)).trans_eq
     (canonicalPrice_eq_brownianUsualAmericanPut k h x t).symm
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

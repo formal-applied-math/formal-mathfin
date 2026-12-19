@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.ZCB
+public import MathFinLib.Models.Rates.ZCB
 
 /-!
 # Bond portfolio immunization under a deterministic short rate
@@ -54,7 +54,7 @@ interest rate risk, Redington, MSC 91G30, JEL G11, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -124,4 +124,4 @@ lemma bondPortfolio_immunization_first_order
     rw [h_match]; ring]
   exact h
 
-end MathFin
+end MathFinLib

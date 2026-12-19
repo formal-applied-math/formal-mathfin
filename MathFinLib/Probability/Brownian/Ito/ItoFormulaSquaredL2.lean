@@ -7,8 +7,8 @@ module
 
 -- `import Mathlib` and `BrownianMotion.*` come transitively through
 -- `QuadraticVariationL2`; this file's own surface needs only:
-public import MathFin.Probability.Brownian.Ito.ItoSquaringIdentity
-public import MathFin.Probability.Brownian.QuadraticVariationL2
+public import MathFinLib.Probability.Brownian.Ito.ItoSquaringIdentity
+public import MathFinLib.Probability.Brownian.QuadraticVariationL2
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
 
@@ -64,9 +64,9 @@ MSC 60H05, MSC 60J65
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory Filter MathFin.QuadraticVariationL2
+open MeasureTheory ProbabilityTheory Filter MathFinLib.QuadraticVariationL2
 open scoped NNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
@@ -144,4 +144,4 @@ theorem itoSquared_L2_tendsto_div2 (hB : IsPreBrownianReal B μ)
   have h4 := h.const_mul (1/4 : ℝ)
   simpa using h4
 
-end MathFin
+end MathFinLib

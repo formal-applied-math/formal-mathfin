@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Obstacle.ParabolicTests
+public import MathFinLib.Models.BlackScholes.American.Boundary.Obstacle.ParabolicTests
 
 /-!
 # Comparison with smooth subsolutions across the exercise obstacle
@@ -41,7 +41,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open Set Filter
 open scoped Topology ContDiff
@@ -218,4 +218,4 @@ theorem DividendPutSolution.obstacle_comparison
     (fun x t ht hT hl hr _ => hUj x t ht hT hl hr)
     (fun x t ht hT hl hr _ => hsub x t ht hT hl hr) hinit hleft hright
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

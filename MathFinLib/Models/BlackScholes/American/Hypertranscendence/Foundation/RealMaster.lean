@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.TraceLaw
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.TraceLaw
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.Analysis.Analytic.IsolatedZeros
 
@@ -36,7 +36,7 @@ MSC 35R35, MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Filter Set
 open scoped Topology
@@ -99,4 +99,4 @@ theorem masterIdentity_of_real (hk : 0 < k) (hh : 0 ≤ h)
     exact hreal x hx
   exact ⟨hsrc, fun _ hz => heq hz⟩
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

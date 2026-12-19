@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ComparisonIntervals
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ContinuousContract
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ExpiryWindow
-public import MathFin.Models.BlackScholes.American.Boundary.Obstacle.NearExpiry
-public import MathFin.Probability.Analysis.Parabolic.LineIntervalConvexity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ComparisonIntervals
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ContinuousContract
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ExpiryWindow
+public import MathFinLib.Models.BlackScholes.American.Boundary.Obstacle.NearExpiry
+public import MathFinLib.Probability.Analysis.Parabolic.LineIntervalConvexity
 
 /-! # Convexity of the canonical logarithmic exercise boundary
 
@@ -31,7 +31,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology
@@ -51,4 +51,4 @@ theorem canonicalLogBoundary_convexOn {k h : ℝ} (hk : 0 < k)
   · intro c d hc hd
     exact canonicalLogBoundary_below_line_time_interval hk hh hhk hc hd
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

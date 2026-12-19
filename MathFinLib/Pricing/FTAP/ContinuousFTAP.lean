@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.BrownianMartingale
-public import MathFin.Pricing.ContinuousMarket
+public import MathFinLib.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Pricing.ContinuousMarket
 
 /-!
 # Continuous-time first fundamental theorem of asset pricing (martingale property)
@@ -50,7 +50,7 @@ Black–Scholes, discounted price martingale, geometric Brownian motion, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -104,4 +104,4 @@ theorem discountedGBM_noArbitrageSimple [IsProbabilityMeasure P] (S_0 r σ : ℝ
         (S_0 * Real.exp ((r - σ ^ 2 / 2) * t + σ * X t ω))) T :=
   ContinuousMarket.isEMM_noArbitrageSimple (discountedGBM_isEMM S_0 r σ T)
 
-end MathFin
+end MathFinLib

@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.ShortRateMarket
-public import MathFin.Models.Rates.VasicekBondPriceAt
-public import MathFin.Pricing.Market
-public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Models.Rates.ShortRateMarket
+public import MathFinLib.Models.Rates.VasicekBondPriceAt
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-!
 # The Vasicek bond market
@@ -37,23 +37,24 @@ the asset is `N_t P(t∧T, T) / N_{t∧T}` (`vasicekMarket_asset_ae_eq`).
 
 ## Main definitions
 
-* `MathFin.Rates.vasicekBankAccount`: the bank account `exp ∫₀ᵗ r`, through the `𝓕_t`-measurable
+* `MathFinLib.Rates.vasicekBankAccount`: the bank account `exp ∫₀ᵗ r`, through the `𝓕_t`-measurable
   representative of the integrated rate.
-* `MathFin.Rates.vasicekShortRate`: the short rate `r_t`, through the `𝓕_t`-measurable
+* `MathFinLib.Rates.vasicekShortRate`: the short rate `r_t`, through the `𝓕_t`-measurable
   representative of its diffusion term.
-* `MathFin.Rates.vasicekBondPriceRep`: the bond price `A(T − t) exp(−B(T − t) r_t)`.
-* `MathFin.Rates.vasicekMarket`: the market of the bank account and the zero-coupon bond, the
+* `MathFinLib.Rates.vasicekBondPriceRep`: the bond price `A(T − t) exp(−B(T − t) r_t)`.
+* `MathFinLib.Rates.vasicekMarket`: the market of the bank account and the zero-coupon bond, the
   short-rate market `Market.ofShortRate` at the Vasicek integrated rate.
 
 ## Main results
 
-* `MathFin.Rates.isPricingMeasure_vasicekMarket`: the reference measure prices the market at the
+* `MathFinLib.Rates.isPricingMeasure_vasicekMarket`: the reference measure prices the market at the
   horizon `T` (`Market.isPricingMeasure_ofShortRate`): the deflated bond frozen at `T` is
   `𝔼[exp(−∫₀ᵀ r) | 𝓕_t∧T]`, a Doob martingale.
-* `MathFin.Rates.vasicekMarket_asset_ae_eq`: the closed form of the traded bond, almost surely
+* `MathFinLib.Rates.vasicekMarket_asset_ae_eq`: the closed form of the traded bond, almost surely
   `N_t P(t∧T, T) / N_{t∧T}` (`vasicekBondPrice_condExp`).
-* `MathFin.Rates.price_fixedFlows_vasicek`: a coupon bond in the Vasicek model is a market price.
-* `MathFin.Rates.price_pay_vasicekMarket`: the market price of one unit paid at `T` is the Vasicek
+* `MathFinLib.Rates.price_fixedFlows_vasicek`: a coupon bond in the Vasicek model is a market price.
+* `MathFinLib.Rates.price_pay_vasicekMarket`: the market price of one unit paid at `T` is the
+  Vasicek
   bond price `A(T) exp(−B(T) r₀)`.
 
 ## References
@@ -70,11 +71,11 @@ MSC 91G30, MSC 60H05, JEL E43, JEL G12
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Real MathFin MathFin.Contracts
+open MeasureTheory ProbabilityTheory Real MathFinLib MathFinLib.Contracts
 open scoped NNReal
 open ItoIntegralL2
 
-namespace MathFin.Rates
+namespace MathFinLib.Rates
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
   [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
@@ -208,4 +209,4 @@ theorem price_fixedFlows_vasicek {ι : Type*} (τ : ι → ℝ≥0)
     (fun i _ ↦ vasicekBondPrice_affine hB r₀ θ σ hκ (t i))
     fun _ _ ↦ (mul_pos (Real.exp_pos _) (Real.exp_pos _)).ne'
 
-end MathFin.Rates
+end MathFinLib.Rates

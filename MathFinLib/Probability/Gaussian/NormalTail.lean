@@ -5,9 +5,9 @@ Authors: Raphael Coelho, Pavel Gusev
 -/
 module
 
-public import MathFin.Probability.Gaussian.GaussianCDFDeriv
-public import MathFin.Probability.Gaussian.NormalQuantile
-public import MathFin.Probability.Gaussian.GaussianPartialMoments
+public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
+public import MathFinLib.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Gaussian.GaussianPartialMoments
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -36,7 +36,7 @@ standard normal density, MSC 60E15, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology ProbabilityTheory MeasureTheory
 
@@ -99,4 +99,4 @@ theorem Phi_sub_le {x y : ℝ} (hxy : x ≤ y) : Phi y - Phi x ≤ y - x := by
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.2 hxy)] at h
   exact (le_abs_self _).trans (by simpa using h)
 
-end MathFin
+end MathFinLib

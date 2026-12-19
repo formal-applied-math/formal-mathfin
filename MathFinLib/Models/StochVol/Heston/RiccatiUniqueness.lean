@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston
+public import MathFinLib.Models.StochVol.Heston
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.ODE.Gronwall
 
@@ -31,7 +31,7 @@ Heston model, Riccati equation, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 
 /-- Two complex solutions of the same scalar quadratic equation with the same initial value
 agree on the finite time interval. The linearized difference has bounded coefficient there. -/
@@ -99,4 +99,4 @@ theorem eq_hestonA_of_deriv {r κ θ ξ ρ u T : ℝ} (hξ : ξ ≠ 0) (hu : 0 <
     (fun t _ ↦ (ha t).continuousAt.continuousWithinAt)
     (by simp [h₀, hestonA_at_zero _ _ _ _ _ _ hγ])
 
-end MathFin.Heston
+end MathFinLib.Heston

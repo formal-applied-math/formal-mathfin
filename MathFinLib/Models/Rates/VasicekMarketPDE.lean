@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.VasicekMarket
-public import MathFin.Models.Rates.AffineTermStructurePDE
+public import MathFinLib.Models.Rates.VasicekMarket
+public import MathFinLib.Models.Rates.AffineTermStructurePDE
 
 /-!
 # The Vasicek market price solves the Vasicek pricing PDE
@@ -20,14 +20,14 @@ derivatives satisfy the same PDE.
 
 ## Main definitions
 
-* `MathFin.Rates.vasicekBondPrice`: the market value of a unit payment at maturity.
+* `MathFinLib.Rates.vasicekBondPrice`: the market value of a unit payment at maturity.
 
 ## Main results
 
-* `MathFin.Rates.vasicekMarket_price_solves_pde`: the reference measure prices the Vasicek
+* `MathFinLib.Rates.vasicekMarket_price_solves_pde`: the reference measure prices the Vasicek
   market, the price of a unit payment at `T` is `vasicekBondFormula θ σ κ T r₀`, and that function
   solves the Vasicek PDE at `(T, r₀)`.
-* `MathFin.Rates.vasicekBondPrice_solves_pde`: the PDE for the market value as a function of
+* `MathFinLib.Rates.vasicekBondPrice_solves_pde`: the PDE for the market value as a function of
   maturity and the starting short rate.
 
 ## References
@@ -43,11 +43,11 @@ Vasicek model, bond price, term-structure PDE, pricing measure, MSC 91G30, JEL E
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory MathFin MathFin.Contracts Filter Topology
+open MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts Filter Topology
 open scoped NNReal
 open ItoIntegralL2
 
-namespace MathFin.Rates
+namespace MathFinLib.Rates
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
   [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
@@ -92,4 +92,4 @@ theorem vasicekBondPrice_solves_pde {τ : ℝ} (hτ : 0 < τ) :
   rw [hTime.deriv_eq, hRate]
   exact vasicekBondFormula_solves_pde θ σ hκ.ne' τ r₀
 
-end MathFin.Rates
+end MathFinLib.Rates

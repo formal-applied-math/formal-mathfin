@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Data
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakContact
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.Data
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakContact
 
 /-!
 # Uniform decay of the right-hand trace in the spatial balance
@@ -31,7 +31,7 @@ American put, weighted premium, flux, uniform decay, MSC 35R35, MSC 44A10, MSC 9
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Filter Stopping
 open scoped Topology
@@ -69,4 +69,4 @@ theorem balance_flux {k h l : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hl : 1 < l) :
       rw [show -(l-1)*L = -l*L + L by ring, Real.exp_add]
       ring
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

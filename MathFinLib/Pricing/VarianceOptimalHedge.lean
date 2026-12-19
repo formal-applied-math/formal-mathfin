@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.FTAPDiscrete
+public import MathFinLib.Pricing.FTAP.FTAPDiscrete
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.MeasureTheory.Function.L2Space
 
@@ -62,7 +62,7 @@ MSC 46E30, MSC 15A63, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -314,4 +314,4 @@ theorem integral_sq_residual_eq (hQ : IsEMM 𝓕 P S T Q) (hP : ∀ ω, 0 < P {�
 
 end Hedging
 
-end MathFin
+end MathFinLib

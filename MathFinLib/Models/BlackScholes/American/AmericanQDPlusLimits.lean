@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Probability.Gaussian.NormalTail
-public import MathFin.Models.BlackScholes.Call
+public import MathFinLib.Probability.Gaussian.NormalTail
+public import MathFinLib.Models.BlackScholes.Call
 public import Mathlib.Algebra.Ring.IsFormallyReal
 
 /-! # Endpoint limits of the QD+ fixed-point integrands
@@ -67,7 +67,7 @@ negative rates, MSC 91G60, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Set ProbabilityTheory
 open scoped Topology Real
@@ -444,4 +444,4 @@ theorem not_tendsto_qdfpK12_endpoint_holder {r q σ τ b c : ℝ} (hσ : 0 < σ)
   exact gaussianPDFReal_zero_one_ne_zero_point (div_ne_zero hc hσ.ne')
     (mul_left_cancel₀ hpos heq)
 
-end MathFin
+end MathFinLib

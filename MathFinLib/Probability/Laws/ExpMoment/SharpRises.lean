@@ -5,8 +5,8 @@ Authors: Pavel Gusev
 -/
 module
 
-public import MathFin.Probability.Analysis.LogDominated
-public import MathFin.Probability.Laws.ExpMoment.SpreadAtoms
+public import MathFinLib.Probability.Analysis.LogDominated
+public import MathFinLib.Probability.Laws.ExpMoment.SpreadAtoms
 public import Mathlib.MeasureTheory.Integral.MeanInequalities
 
 /-!
@@ -81,7 +81,7 @@ Hölder inequality, atomic law, absolutely continuous law, counterexample, MSC 6
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal NNReal Topology
@@ -473,4 +473,4 @@ theorem forall_tailExpMomentIndex_eq_expMomentIndex_iff (hmono : MonotoneOn w (I
     exact htail.ne' ((h ρ hρ (hρ0.mono fun _ h ↦ h.le) hmom hsupp).trans hidx)
   · exact tailExpMomentIndex_le_expMomentIndex hmono hw hρ h
 
-end MathFin
+end MathFinLib

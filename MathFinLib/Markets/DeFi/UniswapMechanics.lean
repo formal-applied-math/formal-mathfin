@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Markets.DeFi.ConstantProductAMM
+public import MathFinLib.Markets.DeFi.ConstantProductAMM
 public import Mathlib.Algebra.Ring.IsFormallyReal
 
 /-!
@@ -14,7 +14,7 @@ public import Mathlib.Algebra.Ring.IsFormallyReal
 v3 real-reserves curve
 
 This file extends the constant-product AMM formalization
-(`MathFin/Markets/DeFi/ConstantProductAMM.lean`, adapted from Pusceddu-Bartoletti
+(`MathFinLib/Markets/DeFi/ConstantProductAMM.lean`, adapted from Pusceddu-Bartoletti
 2024) with further closed-form identities from the Uniswap v2/v3 AMM
 designs:
 
@@ -77,7 +77,7 @@ market makers, building on the constant-product substrate in
 * `coveredCall_sub_v3PositionValue`: for `L ≥ 0` and `a < s ≤ b`, the covered-call payoff
   exceeds the position's value by exactly `min (L(s − a)²/a) (L(b − s)²/b)`. The resulting
   Black–Scholes price bound is `integral_discounted_v3PositionValue_le` in
-  `MathFin/Markets/DeFi/UniswapV3CoveredCallPrice.lean`.
+  `MathFinLib/Markets/DeFi/UniswapV3CoveredCallPrice.lean`.
 * `tickPrice_ratio`: `tickPrice (i + 1) / tickPrice i = 1.0001`.
 
 ## References
@@ -94,7 +94,7 @@ covered call, MSC 91G80, JEL G23
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 namespace DeFi
 
@@ -491,4 +491,4 @@ theorem tickPrice_ratio (i : ℤ) :
 
 end DeFi
 
-end MathFin
+end MathFinLib

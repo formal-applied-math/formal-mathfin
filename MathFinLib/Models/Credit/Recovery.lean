@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Credit.HazardCurve
-public import MathFin.Models.Credit.DefaultTime
+public import MathFinLib.Models.Credit.HazardCurve
+public import MathFinLib.Models.Credit.DefaultTime
 
 /-!
 # Recovery conventions: market value and treasury
@@ -34,7 +34,7 @@ recovery's per-path scale `R·D(T)/D(τ⁺)` is the instance that closes it.
 
 ## Main definitions
 
-* `MathFin.Contracts.treasuryRecoveryBond`: the treasury-recovery discount bond as a contract.
+* `MathFinLib.Contracts.treasuryRecoveryBond`: the treasury-recovery discount bond as a contract.
 
 ## Main results
 
@@ -61,7 +61,7 @@ reference uses the published title and DOI. The closed forms here are derived fr
 definitions; Berd's discussion of empirical fit concerns a separate question.
 
 Two relatives of the split are in the library. `thieleFactor_eq_exp_neg_integral`
-(`MathFin/Insurance/Mortality.lean`) is its general form: at two integrable forces the Thiele
+(`MathFinLib/Insurance/Mortality.lean`) is its general form: at two integrable forces the Thiele
 factor `exp(−∫ₜˢ δ)·S(s)/S(t)` equals `exp(−∫ₜˢ(δ + μ))`, which at `t = 0`, with `μ` the
 loss-adjusted hazard, is `hazardSurvival_lossHazard_split`. That theorem sits in a limb that
 imports the models, and a model module does not import a limb, so the credit instance is proved
@@ -75,14 +75,14 @@ defaultable bond, MSC 91G40, JEL G12, JEL G33
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real MeasureTheory intervalIntegral
 
 /-- Given the effective short rate `r + λ·L` of fractional recovery of market value, its
 exponential discount factors as the risk-free discount `exp(−∫ r)` times the survival at
 `λ·L`. This is the zero-anchored credit instance of `thieleFactor_eq_exp_neg_integral`
-(`MathFin/Insurance/Mortality.lean`). -/
+(`MathFinLib/Insurance/Mortality.lean`). -/
 theorem hazardSurvival_lossHazard_split {r lam L : ℝ → ℝ} (T : ℝ)
     (hr : IntervalIntegrable r volume 0 T)
     (hlamL : IntervalIntegrable (fun s ↦ lam s * L s) volume 0 T) :
@@ -107,9 +107,9 @@ theorem hazardSurvival_const_lossHazard (r lam L T : ℝ) :
     rw [intervalIntegral.integral_const]; simp [mul_comm],
     hazardSurvival_eq_const_survival]
 
-end MathFin
+end MathFinLib
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 open MeasureTheory
 open scoped NNReal
@@ -206,7 +206,7 @@ theorem value_treasuryRecoveryAtDefault (hτ : Measurable τ)
 
 section CoxInstance
 
-open MathFin.Cox ProbabilityTheory
+open MathFinLib.Cox ProbabilityTheory
 
 variable {h : ℝ → ℝ}
 
@@ -226,4 +226,4 @@ theorem value_treasuryRecoveryBond_coxDefaultTime (hh : Continuous h) (hpos : �
 
 end CoxInstance
 
-end MathFin.Contracts
+end MathFinLib.Contracts

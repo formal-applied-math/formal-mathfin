@@ -5,8 +5,8 @@ Authors: Adam Kiezun, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.CallTransform
-public import MathFin.Risk.ExpectedShortfall
+public import MathFinLib.Probability.Laws.CallTransform
+public import MathFinLib.Risk.ExpectedShortfall
 
 /-!
 # The stop-loss transform across a gap in the law
@@ -52,7 +52,7 @@ Rockafellar–Uryasev, expected shortfall, MSC 91G05, MSC 91G70, JEL G22, JEL G3
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 
@@ -156,4 +156,4 @@ theorem isLeast_rockafellarUryasev_lattice [IsProbabilityMeasure P]
     have := mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ h - (c - j * h) by linarith) hs.le
     exact le_antisymm (by nlinarith) h2
 
-end MathFin
+end MathFinLib

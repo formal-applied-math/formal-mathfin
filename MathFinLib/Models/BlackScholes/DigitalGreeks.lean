@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Models.BlackScholes.Price
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.Price
 
 /-!
 # Black–Scholes digital option Greeks
@@ -59,7 +59,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology ProbabilityTheory Real
 
@@ -404,4 +404,4 @@ theorem hasDerivAt_bsAssetDigitalPrice_tau {K r σ S τ : ℝ} (hS : 0 < S) (hK 
   (hasDerivAt_bsAssetDigitalFormula_tau S K r σ hσ hτ).congr_of_eventuallyEq <|
     (eventually_gt_nhds hτ).mono fun _ ht ↦ bsAssetDigitalPrice_eq_formula hS hK hσ ht
 
-end MathFin
+end MathFinLib

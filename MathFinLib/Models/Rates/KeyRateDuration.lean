@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Rates.DurationSensitivity
+public import MathFinLib.Models.Rates.DurationSensitivity
 public import Mathlib.Analysis.Calculus.Deriv.Shift
 
 /-!
@@ -77,7 +77,7 @@ spot rate node, MSC 91G30, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open scoped NNReal
 
@@ -375,4 +375,4 @@ end TenorGrid
 
 end TenorGrid
 
-end MathFin
+end MathFinLib

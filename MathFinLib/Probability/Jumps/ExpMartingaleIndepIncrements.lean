@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.Independence.Integration
 public import Mathlib.Probability.Martingale.Basic
@@ -50,7 +50,7 @@ MSC 60G51, MSC 60G44
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -188,4 +188,4 @@ theorem martingale_sub_of_indep_increments {ψ : ι → ℝ} (hX : StronglyAdapt
   simp only [Pi.add_apply]
   ring
 
-end MathFin
+end MathFinLib

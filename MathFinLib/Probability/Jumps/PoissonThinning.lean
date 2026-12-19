@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Jumps.PoissonSuperposition
+public import MathFinLib.Init
+public import MathFinLib.Probability.Jumps.PoissonSuperposition
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Topology.UniformSpace.Uniformizable
@@ -75,7 +75,7 @@ marked Poisson process, MSC 60G55, MSC 60E05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal Nat
@@ -449,4 +449,4 @@ end IidMarks
 
 end PoissonThinning
 
-end MathFin
+end MathFinLib

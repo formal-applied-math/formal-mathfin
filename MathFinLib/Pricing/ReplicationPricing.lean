@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
@@ -51,7 +51,7 @@ initial wealth, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 
@@ -94,4 +94,4 @@ theorem measure_eq_of_replicates {Q₁ Q₂ : Measure Ω} [IsProbabilityMeasure 
   exact (measureReal_eq_of_replicates h₁ (h𝓖 _ hA) (hg₁ G hG).1 (hg₁ G hG).2 hrep).trans
     (measureReal_eq_of_replicates h₂ (h𝓖 _ hA) (hg₂ G hG).1 (hg₂ G hG).2 hrep).symm
 
-end MathFin
+end MathFinLib

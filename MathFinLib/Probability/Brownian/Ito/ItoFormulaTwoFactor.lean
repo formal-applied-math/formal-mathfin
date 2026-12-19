@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorTaylor
-public import MathFin.Probability.Brownian.Ito.ItoProductRule
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorTaylor
+public import MathFinLib.Probability.Brownian.Ito.ItoProductRule
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # Itô's formula for `f(t, X_t, Y_t)` along two Itô processes driven by one Brownian motion
 
@@ -45,7 +45,7 @@ unbounded coefficients, as an identity of processes at every `t ≤ T`, is
 `ito_formula_adapted_two_factor_process` (`ItoFormulaTwoFactorUnbounded`). `d⟨X, Y⟩ = σ τ dt` here
 holds because both martingale parts are integrals against the same `B`. Processes driven by several
 independent Brownian motions on one filtration are the family case,
-`MathFin.FilteredIto.CommonIto.ito_formula` (bounded derivatives) and `ito_formula_localised`
+`MathFinLib.FilteredIto.CommonIto.ito_formula` (bounded derivatives) and `ito_formula_localised`
 (`C²` test functions, stopped at an exit time); there the covariation is `∑ⱼ bⁱʲ bᵏʲ`.
 
 ## Main definitions
@@ -78,11 +78,11 @@ process, stochastic integral, MSC 60H05, MSC 60H10
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
-open MathFin.StochasticIntegralCharacterisation (integrandLp)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod)
+open MathFinLib.StochasticIntegralCharacterisation (integrandLp)
 
 /-! ### Convergence in measure of pairs and of negatives -/
 
@@ -565,4 +565,4 @@ end Against
 
 end ItoFormulaAdapted
 
-end MathFin
+end MathFinLib

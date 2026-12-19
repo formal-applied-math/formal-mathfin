@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.ModelFree.VarianceSwapLimit
-public import MathFin.Models.ModelFree.VarianceSwap
+public import MathFinLib.Models.ModelFree.VarianceSwapLimit
+public import MathFinLib.Models.ModelFree.VarianceSwap
 
 /-!
 # Variance-swap form equivalence (phase 45)
@@ -63,7 +63,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -102,4 +102,4 @@ theorem varianceSwap_log_eq_QV_limit_value
   ⟨varianceSwap_log_contribution hS r σ T hT.ne',
    tendsto_expected_bsLogPrice_equipartition_sum hB S_0 r σ hT.le⟩
 
-end MathFin
+end MathFinLib

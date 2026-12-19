@@ -5,7 +5,7 @@ Authors: Alfredo Garcia
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -52,7 +52,7 @@ informed trading, price impact, best response, envelope theorem, Kyle model, MSC
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Set Filter
 open scoped Topology
@@ -210,4 +210,4 @@ theorem ae_hasDerivAt_signedRootProfit (hF : ∀ x, HasDerivAt F (F' x) x)
 
 end IsBestResponse
 
-end MathFin
+end MathFinLib

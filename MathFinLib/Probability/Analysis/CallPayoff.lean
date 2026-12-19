@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Algebra.Order.Group.MinMax
 public import Mathlib.Basic.Real.Basic
@@ -41,7 +41,7 @@ call payoff, strike convexity, Lipschitz payoff, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set
 
@@ -75,4 +75,4 @@ lemma abs_call_payoff_sub_le (x k₁ k₂ : ℝ) :
     |max (x - k₁) 0 - max (x - k₂) 0| ≤ |k₁ - k₂| :=
   (abs_max_sub_max_le_abs _ _ _).trans_eq (by rw [sub_sub_sub_cancel_left, abs_sub_comm])
 
-end MathFin
+end MathFinLib

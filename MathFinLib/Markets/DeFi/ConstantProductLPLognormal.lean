@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Markets.DeFi.UniswapMechanics
-public import MathFin.Models.BlackScholes.Forward
+public import MathFinLib.Markets.DeFi.UniswapMechanics
+public import MathFinLib.Models.BlackScholes.Forward
 
 /-!
 # The constant-product LP position under a lognormal price
@@ -48,7 +48,7 @@ lognormal price, MSC 91G80, JEL G23, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory DeFi
 
@@ -106,4 +106,4 @@ theorem integral_lpValue_eq_exp_mul_integral_hodlValue {x0 y0 σ T : ℝ} {Z : �
     Real.exp_zero, show (0 / 2 - σ ^ 2 / 8) * T = -(σ ^ 2 * T / 8) by ring]
   ring
 
-end MathFin
+end MathFinLib

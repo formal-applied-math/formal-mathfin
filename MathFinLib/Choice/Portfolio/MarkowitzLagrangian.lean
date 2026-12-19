@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.CAPMEquilibrium
-public import MathFin.Choice.Portfolio.ConvexQPKKT
-public import MathFin.Choice.Portfolio.CovariancePSD
-public import MathFin.Choice.Portfolio.Markowitz
-public import MathFin.Choice.Portfolio.TangentPortfolio
+public import MathFinLib.Choice.Portfolio.CAPMEquilibrium
+public import MathFinLib.Choice.Portfolio.ConvexQPKKT
+public import MathFinLib.Choice.Portfolio.CovariancePSD
+public import MathFinLib.Choice.Portfolio.Markowitz
+public import MathFinLib.Choice.Portfolio.TangentPortfolio
 
 /-!
 # N-asset Markowitz from constrained-variance Lagrangian (first principles)
@@ -124,7 +124,7 @@ minimum variance, constrained optimization, MSC 91G10, MSC 90C25, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset Matrix
 
@@ -407,4 +407,4 @@ theorem dotProduct_mulVec_minVarWeightTwo_le {σ₁ σ₂ ρ : ℝ} (hD : 0 < mi
 
 end TwoAsset
 
-end MathFin
+end MathFinLib

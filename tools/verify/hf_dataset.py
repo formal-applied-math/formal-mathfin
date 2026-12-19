@@ -2,7 +2,7 @@
 
 Vendored (and made count-honest) from the original one-off
 ``build_dataset.py`` that published
-https://huggingface.co/datasets/formal-applied-math/formal-mathfin-theorems —
+https://huggingface.co/datasets/formal-applied-math/mathfinlib-theorems —
 this repo is the single source of truth; CI (`hf-publish.yml`) publishes the
 corpus and library sources from the same checkout. The dataset card's
 counts are COMPUTED here at build time (the originally-published card had
@@ -11,7 +11,7 @@ hand-maintained).
 
 Emits into ``--out DIR``:
 
-* ``formal-mathfin-theorems.jsonl`` — one row per theorem: id, name, domain,
+* ``mathfinlib-theorems.jsonl`` — one row per theorem: id, name, domain,
   formalization_status, description, formalization_scope, lean_code,
   source_file, subjects, cell, family, reference, citations, provenance.
 
@@ -22,11 +22,11 @@ Emits into ``--out DIR``:
   Lean proved. Publish both or neither.
 
   ``subjects`` (2026-11-06) are the JEL/MSC codes of the ``## Tags`` sections of the
-  MathFin modules the snippet imports, from the controlled vocabulary
+  MathFinLib modules the snippet imports, from the controlled vocabulary
   ``docs/subjects.toml`` (``tools/verify/doc_standard.py``).
 
   ``cell`` and ``family`` (2026-11-08) place the entry in the library's organization
-  (``docs/organization.md``): the cell and model family of the MathFin modules the snippet
+  (``docs/organization.md``): the cell and model family of the MathFinLib modules the snippet
   imports, read from ``docs/taxonomy.toml``.
 
   ``reference`` and ``citations`` (2026-11-06): the entry's source as its author wrote it, and
@@ -56,7 +56,7 @@ from pathlib import Path
 from tools.verify import doc_standard, library, taxonomy
 from tools.verify.corpus import iter_entries
 
-DATASET_FILE = "formal-mathfin-theorems.jsonl"
+DATASET_FILE = "mathfinlib-theorems.jsonl"
 
 
 
@@ -68,7 +68,7 @@ def _module_subjects(module: str) -> tuple[str, ...]:
 
 
 def subjects(lean: str | None) -> list[str]:
-    """The subject codes of the MathFin modules a snippet imports directly."""
+    """The subject codes of the MathFinLib modules a snippet imports directly."""
     return sorted({c for m in library.library_imports(lean or "") for c in _module_subjects(m)})
 
 
@@ -87,7 +87,7 @@ def citations(cites: list[dict]) -> list[dict]:
 
 def entry_place(t: dict) -> tuple[str, str | None]:
     """An entry's (cell, family): its `metadata.cell`/`family` when it states them, else the
-    place of the MathFin modules its snippet imports. A snippet citing only Mathlib or
+    place of the MathFinLib modules its snippet imports. A snippet citing only Mathlib or
     BrownianMotion is a probability tool."""
     meta = t.get("metadata") or {}
     code = t.get("code") or {}
@@ -147,11 +147,11 @@ def render_card(rows: list[dict], source_commit: str | None = None) -> str:
     if source_commit:
         source_link = (
             f"[`{source_commit[:12]}`](https://github.com/formal-applied-math/"
-            f"formal-mathfin/tree/{source_commit})"
+            f"mathfinlib/tree/{source_commit})"
         )
         viewer = (
             "https://huggingface.co/datasets/formal-applied-math/"
-            "formal-mathfin-theorems/tree/main/MathFin"
+            "mathfinlib-theorems/tree/main/MathFinLib"
         )
         source_section = f"""
 ## Browse the Lean library
@@ -188,7 +188,7 @@ BrownianMotion package. Each entry includes a theorem's formal statement,
 its proof, subject area, and a "faithfulness tier" indicating alignment
 between the mathematical and formal claims.
 
-Sourced from the [`formal-mathfin`](https://github.com/formal-applied-math/formal-mathfin)
+Sourced from the [`mathfinlib`](https://github.com/formal-applied-math/mathfinlib)
 library, this collection serves as training and evaluation material for
 autoformalization and automated theorem proving focused on quantitative
 finance — a domain underrepresented in existing mathematical benchmarks.
@@ -240,7 +240,7 @@ proves.
 
 Compilation requires Lean {_toolchain()}. The source repository's `lean-toolchain` fixes the Lean
 version and `lake-manifest.json` the Mathlib and BrownianMotion revisions. A snippet that imports
-`MathFin.…` resolves against a GitHub checkout at {source_link}. Run
+`MathFinLib.…` resolves against a GitHub checkout at {source_link}. Run
 `lake exe cache get && lake build` and check the snippet with `lake env lean` from the checkout root.
 The repository also publishes a Docker image that carries the build.
 

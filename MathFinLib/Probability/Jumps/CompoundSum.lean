@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Analysis.IdentDistribSum
-public import MathFin.Probability.Analysis.IndepFreezing
-public import MathFin.Probability.Jumps.PoissonPgf
+public import MathFinLib.Probability.Analysis.IdentDistribSum
+public import MathFinLib.Probability.Analysis.IndepFreezing
+public import MathFinLib.Probability.Jumps.PoissonPgf
 
 /-!
 # The compound sum `∑_{i<N} Xᵢ`
@@ -56,7 +56,7 @@ MSC 60G50, MSC 91G05, JEL G22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -141,4 +141,4 @@ theorem integrable_compoundPoisson [IsProbabilityMeasure μ] {Λ : ℝ≥0}
   have hW := integral_abs_sum_le_of_identDistrib (s := Finset.range n) (fun i _ ↦ hident i) hX
   rwa [Finset.card_range] at hW
 
-end MathFin
+end MathFinLib

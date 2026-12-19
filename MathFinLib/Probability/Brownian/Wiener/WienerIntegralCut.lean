@@ -5,8 +5,8 @@ Authors: Anoop R. Menon, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralFiltration
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
 public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 
 /-!
@@ -20,13 +20,13 @@ process of integrals over varying upper limits is a Gaussian process.
 
 ## Main definitions
 
-* `MathFin.WienerCut.kernelCut`: multiplication of a kernel in `L²((0, T])` by `𝟙_{(0, t]}`.
+* `MathFinLib.WienerCut.kernelCut`: multiplication of a kernel in `L²((0, T])` by `𝟙_{(0, t]}`.
 
 ## Main results
 
-* `MathFin.WienerCut.wienerIntegralLp_kernelCut`: the integral of the cut kernel is the integral
+* `MathFinLib.WienerCut.wienerIntegralLp_kernelCut`: the integral of the cut kernel is the integral
   of the restriction, `∫₀ᵀ 𝟙_{(0,t]} f dB = ∫₀ᵗ f dB`.
-* `MathFin.WienerCut.hasGaussianLaw_wienerIntegralLp`: finitely many Wiener integrals over one
+* `MathFinLib.WienerCut.hasGaussianLaw_wienerIntegralLp`: finitely many Wiener integrals over one
   horizon are jointly Gaussian.
 
 ## Source
@@ -47,7 +47,7 @@ Wiener integral, Gaussian process, deterministic integrand, MSC 60H05, MSC 60G15
 
 @[expose] public section
 
-namespace MathFin.WienerCut
+namespace MathFinLib.WienerCut
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
@@ -205,4 +205,4 @@ theorem hasGaussianLaw_wienerIntegralLp (hB : IsPreBrownianReal B μ) (T : ℝ�
   rw [AEMeasurable.map_map_of_aemeasurable L.measurable.aemeasurable hm]
   exact hh.isGaussian_map
 
-end MathFin.WienerCut
+end MathFinLib.WienerCut

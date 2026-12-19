@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.Data
-public import MathFin.Probability.Fourier.CauchyWindow.Regular
+public import MathFinLib.Probability.Fourier.SpectralPackets.Data
+public import MathFinLib.Probability.Fourier.CauchyWindow.Regular
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Tactic.Monotonicity.Lemmas
@@ -39,7 +39,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory CauchyWindow
 open scoped Topology ContDiff
 noncomputable section
@@ -112,4 +112,4 @@ theorem trace_limit {s : Set ℝ} {χ : ℝ → ℂ} {H : ℝ × ℝ → ℂ} (h
   exact (hI 0 self_mem_Ici).mono Ioi_subset_Ici_self
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

@@ -5,14 +5,14 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Credit.CVA
-public import MathFin.Risk.GaussianValueAtRisk
+public import MathFinLib.Models.Credit.CVA
+public import MathFinLib.Risk.GaussianValueAtRisk
 
 /-!
 # Potential future exposure and netting subadditivity
 
 Two risk measures of the CVA exposure process (`V : ℝ → Ω₁ → ℝ` an exposure process, `ν` its
-measure): PFE, a quantile of the exposure (through `MathFin.valueAtRisk`), and netting
+measure): PFE, a quantile of the exposure (through `MathFinLib.valueAtRisk`), and netting
 subadditivity. The expectations of the exposure that price the adjustments, EE and ENE, are with
 the adjustments they price (`Models/Credit/CVA.lean`, `Models/Credit/DVA.lean`).
 
@@ -54,7 +54,7 @@ CVA exposure, expected exposure, MSC 91G40, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin.CVA
+namespace MathFinLib.CVA
 
 open MeasureTheory Real ProbabilityTheory Set
 open scoped NNReal
@@ -64,14 +64,14 @@ variable {Ω₁ : Type*} {m₁ : MeasurableSpace Ω₁} {ν : Measure Ω₁}
 /-- **Potential future exposure**: the `α`-level value-at-risk of the exposure `V_s⁺` at time
 `s`, `PFE_α(s) = VaR_α(V_s⁺)`. -/
 noncomputable def potentialFutureExposure (V : ℝ → Ω₁ → ℝ) (ν : Measure Ω₁) (s α : ℝ) : ℝ :=
-  MathFin.valueAtRisk (fun ω ↦ max (V s ω) 0) ν α
+  MathFinLib.valueAtRisk (fun ω ↦ max (V s ω) 0) ν α
 
 /-- **PFE is the positive part of the VaR of `V_s`**: `VaR_α(V_s⁺) = max (VaR_α(V_s)) 0`, since
 `x ↦ max x 0` is monotone and continuous (`valueAtRisk_comp`). -/
 theorem potentialFutureExposure_eq_max [IsProbabilityMeasure ν] {V : ℝ → Ω₁ → ℝ} {s α : ℝ}
     (hV : AEMeasurable (V s) ν) (hα : α ∈ Ioo 0 1) :
-    potentialFutureExposure V ν s α = max (MathFin.valueAtRisk (V s) ν α) 0 :=
-  MathFin.valueAtRisk_comp (h := fun x ↦ max x 0) hV (monotone_id.max monotone_const)
+    potentialFutureExposure V ν s α = max (MathFinLib.valueAtRisk (V s) ν α) 0 :=
+  MathFinLib.valueAtRisk_comp (h := fun x ↦ max x 0) hV (monotone_id.max monotone_const)
     (continuous_id.max continuous_const).lowerSemicontinuous hα
 
 /-- **Gaussian PFE**: for `V_s ~ N(m, v)` and `α ∈ (0,1)`,
@@ -81,7 +81,7 @@ theorem potentialFutureExposure_of_hasLaw_gaussianReal {V : ℝ → Ω₁ → �
     potentialFutureExposure V ν s α = max (gaussianVaR m √(v : ℝ) (PhiInv α)) 0 := by
   have := hV.isProbabilityMeasure_iff.2 inferInstance
   rw [potentialFutureExposure_eq_max hV.aemeasurable hα,
-    MathFin.valueAtRisk_of_hasLaw_gaussianReal hV hα]
+    MathFinLib.valueAtRisk_of_hasLaw_gaussianReal hV hα]
 
 /-- **Gaussian PFE in the exposure model of `CVA.cva_gaussian`**: for `Z ~ N(0,1)`, `σ ≥ 0`,
 `α ∈ (0,1)` and `V_s = m + σ√s Z`, `PFE_α(s) = max (m + σ√s Φ⁻¹(α)) 0`. -/
@@ -110,4 +110,4 @@ theorem integral_posPart_finsetSum_le {ι : Type*} (s : Finset ι) {V : ι → �
         fun i ↦ V i ω).trans_eq
     (integral_finsetSum s fun i hi ↦ (hV i hi).pos_part)
 
-end MathFin.CVA
+end MathFinLib.CVA

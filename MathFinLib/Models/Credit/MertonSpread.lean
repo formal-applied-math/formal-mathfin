@@ -5,13 +5,13 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Credit.MertonMarket
-public import MathFin.Models.ModelFree.PriceBounds
+public import MathFinLib.Models.Credit.MertonMarket
+public import MathFinLib.Models.ModelFree.PriceBounds
 
 /-!
 # Merton's credit spread
 
-In Merton's structural model (`MathFin.Models.Credit.MertonMarket`) the creditors of a firm of
+In Merton's structural model (`MathFinLib.Models.Credit.MertonMarket`) the creditors of a firm of
 assets `V₀`, volatility `σ`, with zero-coupon debt of face `F` due at `T`, hold
 `min (V_T, F) = F − (F − V_T)⁺`: the face value less a put on the assets. Its price is the debt
 value `D = F e^{−rT} Φ(d₂) + V₀ Φ(−d₁)`, and the continuously compounded yield of the debt in
@@ -28,18 +28,18 @@ Default is the event at the maturity `T` only; first-passage (Black–Cox) defau
 
 ## Main definitions
 
-* `MathFin.mertonDebtValue`: `F e^{−rT} Φ(d₂) + V₀ Φ(−d₁)`.
-* `MathFin.mertonCreditSpread`: `−(1/T) log (D / (F e^{−rT}))`.
+* `MathFinLib.mertonDebtValue`: `F e^{−rT} Φ(d₂) + V₀ Φ(−d₁)`.
+* `MathFinLib.mertonCreditSpread`: `−(1/T) log (D / (F e^{−rT}))`.
 
 ## Main results
 
-* `MathFin.mertonDebtValue_eq_sub_bsPutFormula`: the debt is the riskless value less the
+* `MathFinLib.mertonDebtValue_eq_sub_bsPutFormula`: the debt is the riskless value less the
 Black–Scholes put.
-* `MathFin.Contracts.Merton.price_defaultableZCB_eq_mertonDebtValue`: the market price of
+* `MathFinLib.Contracts.Merton.price_defaultableZCB_eq_mertonDebtValue`: the market price of
   `defaultableZCB` is `mertonDebtValue`.
-* `MathFin.mertonCreditSpread_eq`: the closed form
+* `MathFinLib.mertonCreditSpread_eq`: the closed form
   `−(1/T) log (Φ(d₂) + (V₀ e^{rT} / F) Φ(−d₁))`.
-* `MathFin.mertonCreditSpread_nonneg`: `0 ≤ s(T)`.
+* `MathFinLib.mertonCreditSpread_nonneg`: `0 ≤ s(T)`.
 
 ## References
 
@@ -57,9 +57,9 @@ MSC 91G40, MSC 91G20, JEL G12, JEL G33
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
-open MathFin.Contracts
+open MathFinLib.Contracts
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **The Merton debt value** `D = F e^{−rT} Φ(d₂) + V₀ Φ(−d₁)` of zero-coupon debt of face `F`
 due at `T` on a firm of assets `V₀` and volatility `σ`, at the rate `r`, with the Black–Scholes
@@ -157,4 +157,4 @@ theorem creditSpread_defaultableZCB {V₀ F m r σ : ℝ} {T H : ℝ≥0} (hTH :
 
 end Contracts.Merton
 
-end MathFin
+end MathFinLib

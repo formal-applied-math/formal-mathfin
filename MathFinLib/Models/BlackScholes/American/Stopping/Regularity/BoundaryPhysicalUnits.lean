@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.PricePhysicalUnits
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.PricePhysicalUnits
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
 
 /-! # Physical-unit identification of the canonical exercise boundary
 
@@ -32,7 +32,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -93,4 +93,4 @@ theorem brownianUsualLogBoundary_normalization {K r q σ : ℝ}
   rw [brownianUsualExerciseBoundary_normalization hK hr hq hqr hσ hτ,
     mul_div_cancel_left₀ _ hK.ne',Real.log_exp]
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

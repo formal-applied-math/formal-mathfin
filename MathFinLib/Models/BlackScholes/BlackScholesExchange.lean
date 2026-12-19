@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Contracts.Instruments.Options
-public import MathFin.Pricing.Value
-public import MathFin.Models.BlackScholes.MargrabeGrounding
+public import MathFinLib.Contracts.Instruments.Options
+public import MathFinLib.Pricing.Value
+public import MathFinLib.Models.BlackScholes.MargrabeGrounding
 
 /-!
 # The exchange option priced in the two-asset Black–Scholes model
@@ -45,7 +45,7 @@ exchange option, Margrabe formula, two-asset model, outperformance option, MSC 9
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -75,4 +75,4 @@ theorem value_exchangeOption {P : Measure Ω} [IsProbabilityMeasure P]
   refine integral_congr_ae (.of_forall fun ω ↦ ?_)
   simp [Payoff.eval, scenarioAt, assets₂]
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

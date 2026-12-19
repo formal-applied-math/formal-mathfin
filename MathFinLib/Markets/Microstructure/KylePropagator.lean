@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Markets.Execution.PropagatorNoManipulation
-public import MathFin.Markets.Microstructure.Kyle
+public import MathFinLib.Markets.Execution.PropagatorNoManipulation
+public import MathFinLib.Markets.Microstructure.Kyle
 
 /-!
 # Kyle's equilibrium slope as a manipulation-free propagator kernel
@@ -40,7 +40,7 @@ JEL G14, MSC 91G80, MSC 91B26
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -74,4 +74,4 @@ theorem kyleEquilibrium_noPriceManipulation {Ω : Type*} {mΩ : MeasurableSpace 
   exact ⟨φ, p, hφm, hpm, hopt, heff, τ / (2 * σ), hlam, hp,
     (Propagator.noPriceManipulation_const_iff _).2 hlam.le⟩
 
-end MathFin
+end MathFinLib

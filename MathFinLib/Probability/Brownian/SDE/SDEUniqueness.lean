@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
-public import MathFin.Probability.Brownian.SDE.SDEExistence
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Probability.Brownian.SDE.SDEExistence
 public import Mathlib.Algebra.Ring.IsFormallyReal
 public import Mathlib.Analysis.ODE.Gronwall
 public import Mathlib.Order.CompletePartialOrder
@@ -26,7 +26,7 @@ integral equations (the initial condition `η` cancels) and taking `L²` norms,
   giving `≤ 2t·Lμ² ∫₀ᵗ g`;
 * the **diffusion** term is controlled by the **Itô isometry** — supplied here as the honest
   hypothesis `hIso` (an equality/inequality that the genuine Itô integral satisfies; in this
-  library it is `MathFin.ItoIntegralProcessGeneral.itoProcessCLM_norm_sq` /
+  library it is `MathFinLib.ItoIntegralProcessGeneral.itoProcessCLM_norm_sq` /
   `variance_itoIntegralCLM`) — and the Lipschitz bound on `σ`, giving `≤ 2Lσ² ∫₀ᵗ g`.
 
 Together `g t ≤ K ∫₀ᵗ g` with `K = 2(t·Lμ² + Lσ²)`, and Grönwall (in the `a = 0` form
@@ -35,7 +35,7 @@ forces `g ≡ 0`, i.e. `Xₜ = Yₜ` a.s. for every `t` of the horizon `[0,T]`.
 
 **Honest scope.** This is the *uniqueness* half only; existence of a strong solution is
 delivered separately (and, at the current toolchain, conditionally in the `L²` space `E`) by
-`MathFin.SDEExistence.picardMap_exists_unique_fixedPoint`. The diffusion operator enters through
+`MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint`. The diffusion operator enters through
 an abstract `Iσ` whose only assumed property is the isometric energy bound `hIso` — a genuine
 theorem about the Itô integral, not the uniqueness conclusion in disguise. For the actual Itô
 integral of `σ ∘ X` that bound is derived (`IsL2SolutionPair.uniqueness_ito`) from the Itô
@@ -69,12 +69,12 @@ Lipschitz coefficients, strong solution, MSC 60H10, MSC 60H05
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory intervalIntegral Set Topology
 open scoped NNReal ENNReal
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **Grönwall, integral form, `a = 0`.** A nonnegative `g`, continuous on `[0,b]`, with
 `g t ≤ K · ∫₀ᵗ g` for every `t ∈ [0,b]`, vanishes on `[0,b]`. The primitive `G t = ∫₀ᵗ g` has
@@ -407,4 +407,4 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
     simp only [sub_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
     exact integrable_zero _ _ _
 
-end MathFin
+end MathFinLib

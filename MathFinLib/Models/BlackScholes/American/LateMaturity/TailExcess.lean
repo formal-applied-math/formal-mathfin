@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailPrimitive
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailPrimitive
 
 /-!
 # The initial excess under the chord cap
@@ -27,7 +27,7 @@ American put, exercise boundary, late maturity, convexity, MSC 35R35, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 
 open Set Boundary Boundary.Comparison
 open scoped ContDiff
@@ -111,4 +111,4 @@ theorem cap_excess_nonneg {k h c d z : ℝ} {f g : ℝ → ℝ}
 
 end
 
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

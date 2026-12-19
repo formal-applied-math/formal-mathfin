@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Data
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.Data
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
-public import MathFin.Probability.Analysis.WeightedIntervalIntegral
+public import MathFinLib.Probability.Analysis.WeightedIntervalIntegral
 
 /-!
 # Temporal integration of the actual premium
@@ -42,7 +42,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Stopping MeasureTheory Set Filter
 open scoped Topology
 
@@ -74,4 +74,4 @@ theorem weak_time_unweighted (hk : 0 < k) (hT : 0 < T) (x : ℝ) :
   simpa only [canonicalIntrinsicPremium, neg_zero, zero_mul, Real.exp_zero, one_mul,
     sub_zero, sub_sub_sub_cancel_right] using weak_time hk hT x 0
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

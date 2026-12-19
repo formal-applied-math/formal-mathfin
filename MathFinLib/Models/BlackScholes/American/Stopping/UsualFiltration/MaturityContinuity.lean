@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Value.MaturityTruncation
-public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.UsualBrownianValue
+public import MathFinLib.Models.BlackScholes.American.Stopping.Value.MaturityTruncation
+public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.UsualBrownianValue
 
 /-! # Maturity continuity of the canonical American stopping supremum
 
@@ -29,7 +29,7 @@ horizon continuity, MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -78,4 +78,4 @@ theorem brownianUsualAmericanPut_continuous_horizon {K r q σ S : ℝ}
   exact americanPutValue_continuous_horizon (P := μ) (𝓕 := brownianUsualFiltration)
     brownian_completed_measurable continuous_brownian hK hr hS
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

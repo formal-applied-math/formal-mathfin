@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.NoArbitrageDerivations
+public import MathFinLib.Pricing.NoArbitrageDerivations
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -94,7 +94,7 @@ commodity forward, MSC 91G20, JEL Q02, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-! ### Canonical-storage spot price and convenience yield -/
 
@@ -191,4 +191,4 @@ theorem kinkPoint_spec (a_ref p_ref Sbar ε : ℝ)
   rw [step1, step2]
   field_simp
 
-end MathFin
+end MathFinLib

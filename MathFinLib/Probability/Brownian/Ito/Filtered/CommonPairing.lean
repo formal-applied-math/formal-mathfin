@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.FilteredBrownian
+public import MathFinLib.Probability.Brownian.Ito.Filtered.FilteredBrownian
 
 /-!
 # Measurability at a filtration time
@@ -36,9 +36,9 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto.CommonPairing
+namespace MathFinLib.FilteredIto.CommonPairing
 open MeasureTheory ProbabilityTheory
-open MathFin.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -67,4 +67,4 @@ include hB
 theorem adaptedAt_eval {s u : ℝ≥0} (hu : u ≤ s) : AdaptedAt ℱ s (B u) :=
   (hB.stronglyAdapted u).measurable.mono (ℱ.mono hu) le_rfl
 
-end MathFin.FilteredIto.CommonPairing
+end MathFinLib.FilteredIto.CommonPairing

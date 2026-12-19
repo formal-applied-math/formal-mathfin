@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionStrikeConvexity
-public import MathFin.Models.Jumps.Market
+public import MathFinLib.Models.Jumps.JumpDiffusionStrikeConvexity
+public import MathFinLib.Models.Jumps.Market
 
 /-!
 # European contract values in Merton's lognormal-jump model
@@ -51,7 +51,7 @@ Merton jump diffusion, compensated drift, lognormal jumps, European options, MSC
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter Set Contracts
 open scoped NNReal Topology
@@ -224,4 +224,4 @@ theorem mertonCallPrice_strictConvexOn_strike (hS : 0 < S) (hσ : 0 < σ) (hT : 
 
 end PriceProperties
 
-end MathFin
+end MathFinLib

@@ -85,14 +85,14 @@ note = "Canonical results whose textbook statements the wider corpus tracks."
 # Headline results to surface under status.main_results. Each: the Lean
 # declaration, its file, and (optionally) the informal statement it tracks.
 [[main_results]]
-declaration = "MathFin.coherentRisk_isLUB"
-file = "MathFin/Risk/AcceptanceSet.lean"
+declaration = "MathFinLib.coherentRisk_isLUB"
+file = "MathFinLib/Risk/AcceptanceSet.lean"
 literature = "Coherent-risk representation on a finite state space (Artzner-Delbaen-Eber-Heath 1999)"
 source = "artzner-delbaen-eber-heath-1999"
 
 [[main_results]]
-declaration = "MathFin.worstCase_isCoherent"
-file = "MathFin/Risk/WorstCaseRisk.lean"
+declaration = "MathFinLib.worstCase_isCoherent"
+file = "MathFinLib/Risk/WorstCaseRisk.lean"
 literature = "Worst-case loss is a coherent risk measure (witness that the axioms are satisfiable)"
 source = "artzner-delbaen-eber-heath-1999"
 
@@ -123,7 +123,7 @@ the weights backward and normalises the total mass once, at the end. The second 
 theorem is the second fundamental theorem on a finite space: when the reference measure gives \
 every state positive mass, every event is observable at the horizon and there is no arbitrage, every bounded \
 claim is replicable if and only if the equivalent martingale measure is unique. The several-asset \
-Dalang–Morton–Willinger theorem is not claimed. The development sits in formal-mathfin, a library \
+Dalang–Morton–Willinger theorem is not claimed. The development sits in mathfinlib, a library \
 of formally verified mathematical finance built on Mathlib and Rémy Degenne's BrownianMotion \
 package."""
 
@@ -165,14 +165,14 @@ author_endorsement = "not-contacted"
 note = "The proofs follow this book's one-asset argument for the first theorem and its proof of the second, with one change in the first: the one-period weights are left unnormalised and the total mass is normalised once, at the end, since a conditional one-period density of mean one can fail to exist."
 
 [[entries.main_results]]
-declaration = "MathFin.noArbitrage_iff_exists_isEMM"
-file = "MathFin/Pricing/FTAP/DalangMortonWillinger.lean"
+declaration = "MathFinLib.noArbitrage_iff_exists_isEMM"
+file = "MathFinLib/Pricing/FTAP/DalangMortonWillinger.lean"
 literature = "Dalang-Morton-Willinger theorem, one risky asset (Dalang, Morton and Willinger 1990)"
 source = "dalang-morton-willinger-1990"
 
 [[entries.main_results]]
-declaration = "MathFin.ftap_two"
-file = "MathFin/Pricing/FTAP/FTAPComplete.lean"
+declaration = "MathFinLib.ftap_two"
+file = "MathFinLib/Pricing/FTAP/FTAPComplete.lean"
 literature = "Second fundamental theorem of asset pricing on a finite space (Harrison and Pliska 1981)"
 source = "harrison-pliska-1981"
 
@@ -194,7 +194,7 @@ integral of an integrand, and that integrand is unique up to a null predictable 
 form of the theorem and the local-martingale form are not claimed in the registered statements. \
 The proof identifies the range of the Itô isometry by the totality of step-integrand Doléans \
 exponentials in the square-integrable variables of the Brownian filtration. The development sits \
-in formal-mathfin, a library of formally verified mathematical finance built on Mathlib and Rémy \
+in mathfinlib, a library of formally verified mathematical finance built on Mathlib and Rémy \
 Degenne's BrownianMotion package."""
 
 [entries.classification]
@@ -224,13 +224,13 @@ author_endorsement = "not-contacted"
 note = "Textbook treatment of the representation of Brownian martingales; the registered statement is its terminal form for one-dimensional Brownian motion."
 
 [[entries.main_results]]
-declaration = "MathFin.exists_itoIntegral_representation"
-file = "MathFin/Probability/Brownian/MartingaleRepresentation.lean"
+declaration = "MathFinLib.exists_itoIntegral_representation"
+file = "MathFinLib/Probability/Brownian/MartingaleRepresentation.lean"
 literature = "Martingale representation theorem for Brownian motion, terminal form (Itô 1951)"
 source = "ito-1951-multiple-wiener-integral"
 
 [[entries.main_results]]
-declaration = "MathFin.ItoIntegralCLM.itoIntegralCLM_norm"
-file = "MathFin/Probability/Brownian/Ito/ItoIntegralCLM.lean"
+declaration = "MathFinLib.ItoIntegralCLM.itoIntegralCLM_norm"
+file = "MathFinLib/Probability/Brownian/Ito/ItoIntegralCLM.lean"
 literature = "Itô isometry on a finite horizon"
 source = "karatzas-shreve-1991"

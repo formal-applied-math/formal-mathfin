@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.Tauberian.Data
+public import MathFinLib.Probability.Fourier.Tauberian.Data
 public import Mathlib.Analysis.Complex.SqrtDeriv
 public import Mathlib.Analysis.Analytic.IsolatedZeros
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
@@ -42,7 +42,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter Set
 open scoped Topology
 noncomputable section
@@ -174,4 +174,4 @@ theorem edge_root_cancel {A : ℂ → ℂ} (hA : AnalyticAt ℂ A 0) :
   ring
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

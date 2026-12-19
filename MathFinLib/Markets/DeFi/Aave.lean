@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.PeriodicCompounding
+public import MathFinLib.Models.Rates.PeriodicCompounding
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -41,7 +41,7 @@ health factor; the liquidity-index recurrence is §3.1 ("aTokens").
   `Hf < 1 ↔ collateral · LT < debt` (whitepaper §5: below `1` the loan "can be liquidated").
   The probability of `Hf < 1` at a horizon, for lognormal collateral, is
   `prob_healthFactorV1_lt_one_eq_kmvPD` in
-  `MathFin/Markets/DeFi/LiquidationAsStructuralDefault.lean`.
+  `MathFinLib/Markets/DeFi/LiquidationAsStructuralDefault.lean`.
 * `liquidityIndexStep`, `liquidityIndex_eq_prod_mul`: the linear recurrence
   `LI_t = (R_t·U_t·ΔT/T_year + 1)·LI_{t-1}`
   and its closed-form (product) solution, matching the whitepaper's
@@ -69,7 +69,7 @@ MSC 91G80, JEL G23
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology
 
@@ -258,4 +258,4 @@ end Aave
 
 end DeFi
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.Call
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
@@ -85,7 +85,7 @@ Black formula, MSC 91G30, JEL G12
 
 open MeasureTheory ProbabilityTheory intervalIntegral
 
-namespace MathFin
+namespace MathFinLib
 
 /-- Volatility damping of a compounded overnight rate on the accrual period `[τ₀, τ₁]`:
 `ψ(t) = min 1 (((τ₁ − t)/(τ₁ − τ₀))^q)`. -/
@@ -295,4 +295,4 @@ theorem backwardCaplet_black_integral {Q : Measure Ω} [IsProbabilityMeasure Q]
 
 end Caplet
 
-end MathFin
+end MathFinLib

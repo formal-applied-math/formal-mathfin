@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Analysis.IndepFreezing
-public import MathFin.Probability.Jumps.CompoundSum
-public import MathFin.Probability.Jumps.PoissonPgf
+public import MathFinLib.Probability.Analysis.IndepFreezing
+public import MathFinLib.Probability.Jumps.CompoundSum
+public import MathFinLib.Probability.Jumps.PoissonPgf
 public import Mathlib.Probability.Moments.Basic
 
 /-!
@@ -56,7 +56,7 @@ Poisson mixture, MSC 91G05, MSC 60E10, JEL G22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -152,4 +152,4 @@ theorem compoundPoisson_mgf_of_indepFun (Λ : ℝ≥0) (t : ℝ) {N : Ω → ℕ
     _ = Real.exp ((Λ : ℝ) * (mgf (X 0) μ t - 1)) :=
         compoundPoisson_mgf Λ t X hindep hident
 
-end MathFin
+end MathFinLib

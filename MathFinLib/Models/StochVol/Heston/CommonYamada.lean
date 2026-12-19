@@ -5,9 +5,9 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonItoTime
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonClock
-public import MathFin.Models.StochVol.Heston.CIRYamada
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonClock
+public import MathFinLib.Models.StochVol.Heston.CIRYamada
 
 /-!
 # Yamada–Watanabe pathwise uniqueness on the common filtration
@@ -29,21 +29,22 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
-open MathFin.FilteredIto
+namespace MathFinLib.Heston
+open MathFinLib.FilteredIto
 namespace CommonYamada
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonL2
-      MathFin.FilteredIto.CommonPredictable MathFin.FilteredIto.CommonIntegral
-  MathFin.FilteredIto.CommonProcess MathFin.FilteredIto.CommonProcessGeneral
-        MathFin.FilteredIto.CommonContinuous
-  MathFin.FilteredIto.CommonLocality MathFin.FilteredIto.CommonStopping
-        MathFin.FilteredIto.CommonRiemann MathFin.FilteredIto.CommonCovariation
-  MathFin.FilteredIto.CommonHorizon MathFin.FilteredIto.CommonIto MathFin.FilteredIto.CommonClock
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
+      MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
+  MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
+        MathFinLib.FilteredIto.CommonContinuous
+  MathFinLib.FilteredIto.CommonLocality MathFinLib.FilteredIto.CommonStopping
+        MathFinLib.FilteredIto.CommonRiemann MathFinLib.FilteredIto.CommonCovariation
+  MathFinLib.FilteredIto.CommonHorizon MathFinLib.FilteredIto.CommonIto
+      MathFinLib.FilteredIto.CommonClock
 open scoped NNReal ENNReal
 
-local notation "leb" => MathFin.ItoIntegralL2.timeMeasure
+local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 
 /-! ### One-dimensional test functions -/
 
@@ -163,7 +164,7 @@ lemma itoContinuousMod_sub_ae (hW : IsFilteredPreBrownian W ℱ μ)
     ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T hW.measurable_eval (φ - ψ) t ω
       = itoContinuousMod T hW.measurable_eval φ t ω - itoContinuousMod T hW.measurable_eval ψ t
             ω := by
-  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _
+  refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn _
     (itoContinuousMod_continuousOn hW T hW.measurable_eval hWc _)
     ?_ fun t ht => ?_
   · filter_upwards [itoContinuousMod_continuousOn hW T hW.measurable_eval hWc φ,
@@ -371,7 +372,7 @@ theorem pathwise_unique_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
   have hdiff' : ∀ᵐ ω ∂μ, ∀ s ≤ T, (b₁ s ω - b₂ s ω) ^ 2 ≤ A * |X₁ s ω - X₂ s ω| + 0 := by
     filter_upwards [hdiff] with ω hω s hs
     rw [add_zero]; exact hω s hs
-  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _ hX₁.cont hX₂.cont fun t htT => ?_
+  refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn _ hX₁.cont hX₂.cont fun t htT => ?_
   have hest : ∀ n : ℕ, ∫ ω, |X₁ t ω - X₂ t ω| ∂μ ≤ (1 + A * t) * (1 / ((n : ℝ) + 1)) := by
     intro n
     have hb : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
@@ -502,4 +503,4 @@ theorem heston_unique_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
   rw [hI]
 
 end CommonYamada
-end MathFin.Heston
+end MathFinLib.Heston

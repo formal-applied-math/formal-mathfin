@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Localization.InteriorIto
+public import MathFinLib.Models.BlackScholes.American.Stopping.Localization.InteriorIto
 
 /-!
 # Martingality of the classical candidate stopped at first contact
@@ -31,7 +31,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -163,4 +163,4 @@ theorem brownian_boundary_curvature_of_supermartingales {K r q σ : ℝ}
   brownian_boundary_curvature_of_martingales hp hK hr hσ hsuper
     (fun T _ hS => brownianClassicalContactRule_martingale hp hK hr hS hσ T) hτ
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

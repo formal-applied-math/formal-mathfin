@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Markets.Execution.AlmgrenChriss
+public import MathFinLib.Init
+public import MathFinLib.Markets.Execution.AlmgrenChriss
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 
@@ -76,7 +76,7 @@ optimal execution, JEL G14, MSC 91G80, MSC 15A63
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 namespace Propagator
 
@@ -369,4 +369,4 @@ theorem not_noRoundTripManipulation_indicator : ¬ NoRoundTripManipulation indic
 
 end Propagator
 
-end MathFin
+end MathFinLib

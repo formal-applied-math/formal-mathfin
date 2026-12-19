@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.PoissonCompensatedMartingale
+public import MathFinLib.Probability.Jumps.PoissonCompensatedMartingale
 
 /-!
 # The realized jump quadratic variation of the compensated-Poisson integral
@@ -47,7 +47,7 @@ compensator, Lévy stochastic integral, MSC 60G51, MSC 60H05, MSC 60G55
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -200,4 +200,4 @@ theorem integral_jumpQV_sub_compensator (N : PoissonRandomMeasure P ν) (V : lev
   rw [integral_sub (integrable_jumpQV N V) hint.integral_prod_left, ← integral_prod _ hint,
     ← integral_jumpQV_eq_prod, sub_self]
 
-end MathFin
+end MathFinLib

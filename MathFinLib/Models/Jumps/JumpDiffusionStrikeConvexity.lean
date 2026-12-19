@@ -5,9 +5,9 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionDigital
-public import MathFin.Models.BlackScholes.Price
-public import MathFin.Models.BlackScholes.StrikeConvexity
+public import MathFinLib.Models.Jumps.JumpDiffusionDigital
+public import MathFinLib.Models.BlackScholes.Price
+public import MathFinLib.Models.BlackScholes.StrikeConvexity
 
 /-!
 # The jump-diffusion call price is strictly convex in the strike
@@ -67,7 +67,7 @@ MSC 91G20, JEL G13
 open MeasureTheory ProbabilityTheory Real Set
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **The jump-diffusion call price is convex in the strike.** For any drift, any `σ` (`σ = 0`
 included), any jump law and a finite forward, `k ↦ C(S, k, τ)` is convex: it is the discount factor
@@ -139,4 +139,4 @@ theorem mertonCallFormula_strictConvexOn_strike {S r σ T k δ : ℝ} (hS : 0 < 
   rw [jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula hS (mem_Ioi.1 hK) hσ hk rfl hT,
     div_mul_cancel₀ Λ hT.ne']
 
-end MathFin
+end MathFinLib

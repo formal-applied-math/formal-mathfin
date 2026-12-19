@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Pricing.Market
-public import MathFin.Probability.Martingales.TimeChange
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Probability.Martingales.TimeChange
 
 /-!
 # The Black–Scholes market with a deterministic volatility clock
@@ -41,16 +41,18 @@ non-constant price of risk in the clock, and the uniqueness of the pricing measu
 
 ## Main definitions
 
-* `MathFin.Contracts.TimeDepVol.market`: the Black–Scholes market of the clock `v`, spot `S₀`, rate
+* `MathFinLib.Contracts.TimeDepVol.market`: the Black–Scholes market of the clock `v`, spot `S₀`,
+  rate
   `r` and price of risk `θ`.
 
 ## Main results
 
-* `MathFin.Contracts.TimeDepVol.deflated_market`: the deflated asset is the Black–Scholes asset
+* `MathFinLib.Contracts.TimeDepVol.deflated_market`: the deflated asset is the Black–Scholes asset
   `S₀ exp((θ − 1/2) u + W_u)` at the clock time `u = v t`.
-* `MathFin.Contracts.TimeDepVol.isPricingMeasure_constGirsanovMeasure`: the Girsanov measure of `θ`
+* `MathFinLib.Contracts.TimeDepVol.isPricingMeasure_constGirsanovMeasure`: the Girsanov measure
+  of `θ`
   at a horizon `H` is a pricing measure of the market at every `T` with `v T ≤ H`.
-* `MathFin.Contracts.TimeDepVol.price_europeanCall_constGirsanovMeasure`: under it the European
+* `MathFinLib.Contracts.TimeDepVol.price_europeanCall_constGirsanovMeasure`: under it the European
   call at `T` is worth `S₀ Φ(d₁) − K e^{−rT} Φ(d₂)` with `d₁, d₂` of the total variance `v(T)`.
 
 ## References
@@ -69,9 +71,9 @@ measure, Girsanov theorem, local volatility, MSC 91G20, MSC 60G44, JEL G13
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
-open MathFin ItoIntegralL2 ItoIntegralProcessContinuousModification
+open MathFinLib ItoIntegralL2 ItoIntegralProcessContinuousModification
 
-namespace MathFin.Contracts.TimeDepVol
+namespace MathFinLib.Contracts.TimeDepVol
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
 
@@ -170,4 +172,4 @@ theorem price_europeanCall_constGirsanovMeasure {K : ℝ} {T H : ℝ≥0} (hTH :
   refine hint.trans (hBS.trans ?_)
   simp
 
-end MathFin.Contracts.TimeDepVol
+end MathFinLib.Contracts.TimeDepVol

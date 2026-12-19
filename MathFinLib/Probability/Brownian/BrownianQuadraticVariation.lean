@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 
 /-!
 # Quadratic variation of Brownian motion (L¹ expectation)
@@ -45,7 +45,7 @@ MSC 60J65, MSC 60H05
 open MeasureTheory ProbabilityTheory Filter
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 
 /-- Hypotheses on a real-indexed process `B : ℝ → Ω → ℝ` that suffice for
 the quadratic-variation identity at expectation (Saporito Theorem 6.1.1).
@@ -85,7 +85,7 @@ theorem integral_sq_increment (hB : BrownianQuadraticVariation μ B)
   have h_map_int : ∫ y : ℝ, y ^ 2 ∂(Measure.map (fun ω ↦ B t ω - B s ω) μ)
       = ∫ ω, (B t ω - B s ω) ^ 2 ∂μ :=
     integral_map h_aem (by fun_prop)
-  rw [← h_map_int, h_map, MathFin.integral_sq_gaussianReal, hv]
+  rw [← h_map_int, h_map, MathFinLib.integral_sq_gaussianReal, hv]
 
 /-- The squared increment is integrable. -/
 theorem integrable_sq_increment (hB : BrownianQuadraticVariation μ B)
@@ -190,7 +190,7 @@ process.** Reparametrising a pre-Brownian (`IsPreBrownianReal`) process
 the result satisfies the `BrownianQuadraticVariation` hypotheses, so the whole
 variance-swap tower can be driven from a single `IsPreBrownianReal` hypothesis
 (plus evaluation-measurability — `IsPreBrownianReal` supplies only a.e.
-measurability). The increment law is `MathFin.hasLaw_increment` (Mathlib's
+measurability). The increment law is `MathFinLib.hasLaw_increment` (Mathlib's
 `IsPreBrownianReal.hasLaw_sub` with its `nndist` variance read as the `ℝ≥0` subtraction) at
 the reparametrised times `t.toNNReal`, `s.toNNReal`. -/
 theorem brownianQuadraticVariation_of_isPreBrownianReal
@@ -206,4 +206,4 @@ theorem brownianQuadraticVariation_of_isPreBrownianReal
     · rw [NNReal.coe_sub hst', Real.coe_toNNReal t ht, Real.coe_toNNReal s hs]
     · exact (hasLaw_increment hB hst').map_eq
 
-end MathFin
+end MathFinLib

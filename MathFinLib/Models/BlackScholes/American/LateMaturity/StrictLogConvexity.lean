@@ -5,8 +5,8 @@ Authors: Robert Martin, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Brownian
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailStrict
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.Brownian
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailStrict
 public import Mathlib.Analysis.Convex.Slope
 
 /-!
@@ -31,7 +31,7 @@ American put, exercise boundary, convexity, analyticity, MSC 35R35, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 
 open Set Stopping Hyper
 open scoped Topology
@@ -90,4 +90,4 @@ theorem canonicalLogBoundary_strictConvexOn_of_convexOn {k h : ℝ} {S : Set ℝ
   have he' : b y - b t = m * (y - t) := (div_eq_iff (sub_pos.mpr hty).ne').mp he
   linarith
 
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

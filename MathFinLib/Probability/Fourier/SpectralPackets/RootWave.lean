@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.Data
-public import MathFin.Probability.Fourier.Tauberian.ModelBounds
+public import MathFinLib.Probability.Fourier.SpectralPackets.Data
+public import MathFinLib.Probability.Fourier.Tauberian.ModelBounds
 public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Tactic.Polynomial.Basic
@@ -42,7 +42,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter MeasureTheory Set CauchyWindow
 open scoped Topology FourierTransform ContDiff
 noncomputable section
@@ -191,4 +191,4 @@ theorem root_center_shift (H : ℂ → ℂ) (χ : ℝ → ℂ) (b y : ℝ) :
   ring_nf
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

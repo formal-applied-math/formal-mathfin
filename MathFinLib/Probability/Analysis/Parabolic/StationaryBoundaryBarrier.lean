@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.Maximum
+public import MathFinLib.Probability.Analysis.Parabolic.Maximum
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
@@ -34,7 +34,7 @@ American put, optimal stopping, free boundary, parabolic regularity, MSC 35R35, 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- The stationary exponential profile with rate `ρ` that vanishes at `β`. -/
 noncomputable def stationaryBoundaryBarrier (ρ β x : ℝ) : ℝ :=
@@ -102,4 +102,4 @@ theorem stationaryBoundaryBarrier_affine_operator_nonpos {ρ β x α k E N : ℝ
   have hkill := mul_nonneg hk hE
   nlinarith
 
-end MathFin
+end MathFinLib

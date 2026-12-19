@@ -5,7 +5,7 @@ Authors: Granville Gu, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonItoTime
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
 
 /-!
 # The clock and the zero kernel in the filtered Itô stack
@@ -37,13 +37,13 @@ Brownian motion, stochastic integration, predictable process, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonClock
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
-  MathFin.FilteredIto.CommonProcessGeneral MathFin.FilteredIto.CommonContinuous
-  MathFin.FilteredIto.CommonCovariation
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
+  MathFinLib.FilteredIto.CommonProcessGeneral MathFinLib.FilteredIto.CommonContinuous
+  MathFinLib.FilteredIto.CommonCovariation
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
@@ -77,7 +77,7 @@ lemma itoContinuousMod_zero_kernel [IsProbabilityMeasure μ] (hW : IsFilteredPre
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (T : ℝ≥0) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T,
       itoContinuousMod T hW.measurable_eval (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) t ω = 0 := by
-  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _ (Y := fun _ _ ↦ (0 : ℝ))
+  refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn _ (Y := fun _ _ ↦ (0 : ℝ))
     (itoContinuousMod_continuousOn hW T hW.measurable_eval hWc _)
     (Eventually.of_forall fun _ => continuousOn_const) fun t ht => ?_
   filter_upwards [itoContinuousMod_modification hW T hW.measurable_eval hWc 0 ht,
@@ -94,4 +94,4 @@ lemma contProcess_comp {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} (hX : ContProc
     exact hg.comp_continuousOn h
 
 end CommonClock
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

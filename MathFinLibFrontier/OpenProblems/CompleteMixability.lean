@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
+public import MathFinLib
 
 /-!
 # Open problem MF-OP-016: complete mixability
@@ -25,11 +25,11 @@ the statement uses no definition the reader has to trust.
 
 * MF-OP-016 (Open Problem 5): the uniform law on a bounded convex body of `ℝᵈ` is `n`-completely
   mixable for every `n ≥ d + 1`. Known for `d ≤ 1`. The library proves four partial cases
-  (`MathFin/Risk/CompleteMixability.lean` and `CompleteMixability/`): simplices for `n` a
-  multiple of `d + 1` (`MathFin.completelyMixable_simplex`), centrally symmetric sets for even
-  `n` (`MathFin.completelyMixable_of_symmetric`), parallelotopes for every `n ≥ 2`
-  (`MathFin.completelyMixable_parallelotope`) and triangles for every `n ≥ 3`
-  (`MathFin.completelyMixable_triangle`).
+  (`MathFinLib/Risk/CompleteMixability.lean` and `CompleteMixability/`): simplices for `n` a
+  multiple of `d + 1` (`MathFinLib.completelyMixable_simplex`), centrally symmetric sets for even
+  `n` (`MathFinLib.completelyMixable_of_symmetric`), parallelotopes for every `n ≥ 2`
+  (`MathFinLib.completelyMixable_parallelotope`) and triangles for every `n ≥ 3`
+  (`MathFinLib.completelyMixable_triangle`).
 
 MF-OP-017 (Open Problem 7, bounded absolutely continuous laws) is solved: its pinned statement is
 `Catedra/MF_OP_017/Challenge.lean`.
@@ -42,7 +42,7 @@ open MeasureTheory ProbabilityTheory Filter
 /-- **MF-OP-016: the uniform law on a convex body is completely mixable** (Wang 2015, Open
 Problem 5). For a bounded convex set `C ⊆ ℝᵈ` with nonempty interior and `n ≥ d + 1`, there is a
 coupling of `n` copies of the uniform law on `C` whose sum is almost surely constant. -/
-theorem MathFinFrontier.uniform_convex_completelyMixable {d : ℕ}
+theorem MathFinLibFrontier.uniform_convex_completelyMixable {d : ℕ}
     {C : Set (EuclideanSpace ℝ (Fin d))} (hC : Convex ℝ C) (hbdd : Bornology.IsBounded C)
     (hint : (interior C).Nonempty) {n : ℕ} (hn : d + 1 ≤ n) :
     ∃ π : Measure (Fin n → EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure π ∧

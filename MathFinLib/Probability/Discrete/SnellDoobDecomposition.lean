@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.SnellEnvelope
-public import MathFin.Probability.Discrete.DoobDecomposition
+public import MathFinLib.Probability.Discrete.SnellEnvelope
+public import MathFinLib.Probability.Discrete.DoobDecomposition
 public import BrownianMotion.StochasticIntegral.OptionalSampling
 
 /-!
@@ -48,7 +48,7 @@ early exercise, supermartingale compensator, MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -187,4 +187,4 @@ theorem condExp_stoppedValue_le_snellEnvelope (ha : Adapted 𝓕 Z) (hi : ∀ i,
   rw [h3] at h2
   linarith
 
-end MathFin
+end MathFinLib

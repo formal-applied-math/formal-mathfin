@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
-public import MathFinExamples.Applications.Provenance
+public import MathFinLib
+public import MathFinLibExamples.Applications.Provenance
 
 /-!
 # Using the library: from a term sheet to a checked price
@@ -16,7 +16,7 @@ use it. A term sheet describes a capped call on an index. This file
 
 1. records the sheet's terms as data, each with the clause it comes from, together with the
    features of the instrument the formal contract leaves out;
-2. writes the contract in the library's payoff language (`MathFin.Contracts`) and proves it pays
+2. writes the contract in the library's payoff language (`MathFinLib.Contracts`) and proves it pays
    what the payoff clause says, in every scenario;
 3. admits a Black–Scholes market through a certificate, the hypothesis `BSCallHyp` that the
    pricing theorems ask for, built from a Brownian motion;
@@ -31,10 +31,10 @@ payoff, not from any property of `Φ`; `BSMarket.call_sub_mem_Icc` states it.
 
 ## What the library supplies
 
-* `MathFin.Contracts.cappedCall`, `cappedCall_payoff_eq`: the contract and its payoff.
-* `MathFin.Contracts.BlackScholes.value_cappedCall`: its Black–Scholes value.
-* `MathFin.BSCallHyp.of_isPreBrownian`: the model certificate, from a pre-Brownian motion.
-* `MathFin.Contracts.Contract.pathPV_const`: a constant discount comes out of a present value.
+* `MathFinLib.Contracts.cappedCall`, `cappedCall_payoff_eq`: the contract and its payoff.
+* `MathFinLib.Contracts.BlackScholes.value_cappedCall`: its Black–Scholes value.
+* `MathFinLib.BSCallHyp.of_isPreBrownian`: the model certificate, from a pre-Brownian motion.
+* `MathFinLib.Contracts.Contract.pathPV_const`: a constant discount comes out of a present value.
 
 ## What it does not
 
@@ -52,9 +52,9 @@ is taken from it. The sheet below is illustrative, not a real instrument.
 
 @[expose] public section
 
-namespace MathFin.Examples.CappedCall
+namespace MathFinLib.Examples.CappedCall
 
-open MeasureTheory ProbabilityTheory MathFin.Contracts
+open MeasureTheory ProbabilityTheory MathFinLib.Contracts
 open scoped NNReal
 
 /-! ### The term sheet, as data -/
@@ -214,4 +214,4 @@ theorem sample_checked [IsProbabilityMeasure Q] (m : BSMarket Q) :
         ∈ Set.Icc 0 (Real.exp (-m.rate * (1 : ℝ≥0)) * (120 - 100)) :=
   ⟨sample.contract_pays, sample.value_contract m, sample.value_mem_Icc m⟩
 
-end MathFin.Examples.CappedCall
+end MathFinLib.Examples.CappedCall

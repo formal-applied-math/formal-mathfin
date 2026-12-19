@@ -5,8 +5,8 @@ Authors: Pavel Gusev
 -/
 module
 
-public import MathFin.Models.BlackScholes.LargeStrikeBounds
-public import MathFin.Probability.Analysis.LogDominated
+public import MathFinLib.Models.BlackScholes.LargeStrikeBounds
+public import MathFinLib.Probability.Analysis.LogDominated
 
 /-!
 # Implied volatility at large strikes when the call price decays faster than every power
@@ -67,7 +67,7 @@ smile wing, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter ProbabilityTheory Real Set
 open scoped ENNReal NNReal Topology
@@ -512,4 +512,4 @@ theorem limsup_impliedVol_eq (hw : Tendsto (fun K ↦ w K / Real.log K) atTop at
     (fun p hp0 hp ↦ hle p (NNReal.coe_pos.2 hp0) (by exact_mod_cast hp))
     (fun p hp ↦ hge p (by exact_mod_cast hp))
 
-end MathFin
+end MathFinLib

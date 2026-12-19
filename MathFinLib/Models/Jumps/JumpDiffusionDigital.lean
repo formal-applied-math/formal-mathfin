@@ -5,13 +5,13 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionDensity
-public import MathFin.Models.Jumps.JumpDiffusionBrownian
-public import MathFin.Models.ModelFree.CallSpreadDigital
-public import MathFin.Models.BlackScholes.StrikeGreeks
-public import MathFin.Models.ModelFree.BreedenLitzenberger
-public import MathFin.Models.Jumps.JumpDiffusionMerton
-public import MathFin.Models.Jumps.MertonStrikeGreeks
+public import MathFinLib.Models.Jumps.JumpDiffusionDensity
+public import MathFinLib.Models.Jumps.JumpDiffusionBrownian
+public import MathFinLib.Models.ModelFree.CallSpreadDigital
+public import MathFinLib.Models.BlackScholes.StrikeGreeks
+public import MathFinLib.Models.ModelFree.BreedenLitzenberger
+public import MathFinLib.Models.Jumps.JumpDiffusionMerton
+public import MathFinLib.Models.Jumps.MertonStrikeGreeks
 
 /-!
 # Digital options in a jump-diffusion, and Breeden–Litzenberger with jumps
@@ -106,9 +106,9 @@ MSC 91G20, MSC 60G51, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory Real Filter Set MathFin.Contracts
+open MeasureTheory ProbabilityTheory Real Filter Set MathFinLib.Contracts
 open scoped NNReal Topology
 
 /-- **The digital price function** of a jump-diffusion: the cash-or-nothing digital paying `1`
@@ -438,4 +438,4 @@ theorem lintegral_mertonTerminalPDF_eq_one (r : ℝ) (ℓ : ℝ≥0) {S σ k δ 
     + ((ℓ / τ : ℝ≥0) : ℝ) * k = r by ring] at hmap
   exact lintegral_eq_one_of_map_eq_withDensity (by fun_prop) hmap
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Contracts.Instruments.FixedIncome
+public import MathFinLib.Contracts.Instruments.FixedIncome
 
 /-!
 # The autocallable note, as a contract
@@ -90,7 +90,7 @@ first-passage decomposition, MSC 91G20, JEL G13
 
 open scoped NNReal Classical
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι : Type*}
 
@@ -369,4 +369,4 @@ theorem pathPV_autocallUnit_le {D : ℝ≥0 → ℝ} (s : Scenario ι) (i : ι) 
       _ ≤ D (t 0) * (1 + (n : ℝ) * c) :=
           mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (mul_nonneg (Nat.cast_nonneg n) hc)) h0
 
-end MathFin.Contracts
+end MathFinLib.Contracts

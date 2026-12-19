@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.Model
-public import MathFin.Models.Binomial.PathMeasure
+public import MathFinLib.Models.Binomial.Model
+public import MathFinLib.Models.Binomial.PathMeasure
 
 /-!
 # American option pricing in the binomial tree
@@ -64,7 +64,7 @@ optimal exercise, Snell envelope, optimal stopping, MSC 91G20, MSC 49L20, MSC 60
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real MeasureTheory
 open scoped NNReal
@@ -106,4 +106,4 @@ theorem americanPrice_eq_snellEnvelope {u d ρ : ℝ} {q : ℝ≥0} (hq : q ≤ 
   rw [hω]
   simp [americanPrice, spotPath]
 
-end MathFin
+end MathFinLib

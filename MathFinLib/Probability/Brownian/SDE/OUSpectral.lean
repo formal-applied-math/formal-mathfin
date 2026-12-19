@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.RingTheory.Polynomial.Hermite.Basic
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.Algebra.Polynomial.Eval.SMul
@@ -82,7 +82,7 @@ mean reversion, Vasicek model, MSC 60J60, MSC 91G30, JEL E43
 
 @[expose] public section
 
-namespace MathFin.OUSpectral
+namespace MathFinLib.OUSpectral
 
 open Polynomial Matrix
 
@@ -383,5 +383,5 @@ theorem swirl_isotropy (θ a b d : ℝ)
   fin_cases i <;> fin_cases j <;>
     simp [ha, hd]
 
-end MathFin.OUSpectral
+end MathFinLib.OUSpectral
 

@@ -10,7 +10,7 @@ name: comparator
 # of them, not only Lean's kernel. The project is built and exported inside a `bwrap` sandbox.
 #
 # The cátedra's open problems use the same check (docs/specs/2026-11-20-catedra-design.md):
-# `comparator/<MF-OP-id>.json` names the pinned statement as the challenge (in `MathFinFrontier/`
+# `comparator/<MF-OP-id>.json` names the pinned statement as the challenge (in `MathFinLibFrontier/`
 # while open, in `Catedra/<ID>/Challenge.lean` once solved) and `Catedra/<ID>/Solution.lean` as the
 # solution. A problem with no solution yet is listed and skipped.
 #
@@ -29,9 +29,9 @@ on:
       - comparator.json
       - comparator/**
       - Catedra/**
-      - MathFinFrontier/**
+      - MathFinLibFrontier/**
       - Palomar/**
-      - MathFin/**
+      - MathFinLib/**
       - lean-toolchain
       - lake-manifest.json
   pull_request:
@@ -41,9 +41,9 @@ on:
       - comparator.json
       - comparator/**
       - Catedra/**
-      - MathFinFrontier/**
+      - MathFinLibFrontier/**
       - Palomar/**
-      - MathFin/**
+      - MathFinLib/**
       - lean-toolchain
       - lake-manifest.json
       - .github/workflows/comparator.yml

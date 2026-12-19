@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.TimeIncrement
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.StockConvexity
-public import MathFin.Probability.Analysis.Parabolic.StationaryBoundaryBarrier
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.TimeIncrement
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.StockConvexity
+public import MathFinLib.Probability.Analysis.Parabolic.StationaryBoundaryBarrier
 
 /-!
 # Put time increments on a moving strip
@@ -31,7 +31,7 @@ American put, optimal stopping, free boundary, parabolic regularity, MSC 35R35, 
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -139,4 +139,4 @@ theorem canonicalTimeIncrement_le_exponential {k h δ a T R β ρ g A M : ℝ}
     exact (hbound (R,t) ⟨ht.1,ht.2,hR t ht,le_rfl⟩).trans
       (hlarge R (hgap.trans (hR a ⟨le_rfl,haT⟩)))
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -5,11 +5,11 @@ Authors: Raphael Coelho, Yang Ye, Pavel Gusev
 -/
 module
 
-public import MathFin.Models.BlackScholes.BlackScholesPhysical
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Pricing.FTAP.MarketFTAP
-public import MathFin.Pricing.Market
-public import MathFin.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Models.BlackScholes.BlackScholesPhysical
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Pricing.FTAP.MarketFTAP
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Probability.Brownian.BrownianMartingale
 
 /-!
 # The Black–Scholes market
@@ -44,29 +44,30 @@ The Black–Scholes market has no arbitrage on any grid of dates inside the Girs
 
 ## Main definitions
 
-* `MathFin.Contracts.BlackScholes.market`: the Black–Scholes market of a pre-Brownian motion `W`,
+* `MathFinLib.Contracts.BlackScholes.market`: the Black–Scholes market of a pre-Brownian motion `W`,
   with spot `S₀`, physical drift `m`, rate `r` and volatility `σ`.
 
 ## Main results
 
-* `MathFin.Contracts.BlackScholes.deflator_market`, `deflated_market`: the deflator is `e^{−rt}`
+* `MathFinLib.Contracts.BlackScholes.deflator_market`, `deflated_market`: the deflator is `e^{−rt}`
   and the deflated asset `S₀ exp((m − r − σ²/2)t + σ W_t)`.
-* `MathFin.Contracts.BlackScholes.isEquivProbMeasure_constGirsanovMeasure`: the Girsanov measure
+* `MathFinLib.Contracts.BlackScholes.isEquivProbMeasure_constGirsanovMeasure`: the Girsanov measure
   of a constant price of risk is equivalent to `μ`.
-* `MathFin.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure`: for `σ ≠ 0` the
+* `MathFinLib.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure`: for `σ ≠ 0` the
   Girsanov measure of `θ = (m − r)/σ` at a horizon `H` is a pricing measure at every `T ≤ H`.
-* `MathFin.Contracts.BlackScholes.integrable_integral_discounted_pathAssets`: under a pricing
+* `MathFinLib.Contracts.BlackScholes.integrable_integral_discounted_pathAssets`: under a pricing
   measure `Q ≪ μ` the discounted asset is integrable with mean `S₀`.
-* `MathFin.Contracts.BlackScholes.noArbitrage_market`: for `σ ≠ 0` the market has no arbitrage on
+* `MathFinLib.Contracts.BlackScholes.noArbitrage_market`: for `σ ≠ 0` the market has no arbitrage on
   any grid of dates up to the horizon `H`.
-* `MathFin.Contracts.BlackScholes.price_market`: a contract's price is its value with the discount
+* `MathFinLib.Contracts.BlackScholes.price_market`: a contract's price is its value with the
+  discount
   `e^{−rt}` on the physical asset.
-* `MathFin.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure`: under that pricing
+* `MathFinLib.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure`: under that pricing
   measure the European call is worth `S₀ Φ(d₁) − K e^{−rT} Φ(d₂)`.
-* `MathFin.Contracts.BlackScholes.price_europeanCall_eq_bsCallFormula`: the same price, as
+* `MathFinLib.Contracts.BlackScholes.price_europeanCall_eq_bsCallFormula`: the same price, as
 `bsCallFormula`, the
   function whose derivatives are the Greeks.
-* `MathFin.Contracts.BlackScholes.price_europeanPut_constGirsanovMeasure`: under the same
+* `MathFinLib.Contracts.BlackScholes.price_europeanPut_constGirsanovMeasure`: under the same
   pricing measure the European put is worth `K e^{−rT} Φ(−d₂) − S₀ Φ(−d₁)`.
 
 ## References
@@ -88,9 +89,9 @@ valuation, European call, MSC 91G20, MSC 60H05, JEL G13
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
-open MathFin ItoIntegralL2 ItoIntegralProcessContinuousModification
+open MathFinLib ItoIntegralL2 ItoIntegralProcessContinuousModification
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
 
@@ -285,4 +286,4 @@ theorem noArbitrage_market (hσ : σ ≠ 0) {t : ℕ → ℝ≥0} (ht : Monotone
   haveI : IsFiniteMeasure (market μ hWmeas S_0 m r σ).P := inferInstanceAs (IsFiniteMeasure μ)
   (isPricingMeasure_constGirsanovMeasure hW hWmeas hσ (le_refl H)).noArbitrage ht hH
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

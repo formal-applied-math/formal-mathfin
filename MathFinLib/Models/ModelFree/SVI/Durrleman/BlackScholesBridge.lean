@@ -5,15 +5,15 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Durrleman.CallConvexity
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Models.BlackScholes.Price
+public import MathFinLib.Models.ModelFree.SVI.Durrleman.CallConvexity
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.Price
 
-/-! # The certificate and MathFin's Black–Scholes price
+/-! # The certificate and MathFinLib's Black–Scholes price
 
 Part of the SVI market bridge (#174).
 
-`bsSmile` is `MathFin.bsCallPrice` with the SVI volatility substituted strike by strike, spot,
+`bsSmile` is `MathFinLib.bsCallPrice` with the SVI volatility substituted strike by strike, spot,
 maturity
 and discount factor normalised to one. `fullCertificateFormula_iff_bsSmile_convex`: the finite
 sign formula holds exactly when `σ > 0`, `b ≥ 0`, `ρ² ≤ 1`, the variance is positive, and that
@@ -21,7 +21,7 @@ price is convex in the strike.
 
 ## Main definitions
 
-* `bsSmile`: `MathFin.bsCallPrice` with the SVI volatility substituted strike by strike, spot,
+* `bsSmile`: `MathFinLib.bsCallPrice` with the SVI volatility substituted strike by strike, spot,
 maturity and
   discount factor normalised to one.
 
@@ -48,21 +48,21 @@ SVI smile, convex call price, butterfly arbitrage, Durrleman condition, MSC 91G2
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Real Set
 open ForwardSmile (dpl dmi blackForm bsd1_eq_dpl)
 
-/-- The SVI-smiled Black–Scholes price in MathFin's existing price API,
+/-- The SVI-smiled Black–Scholes price in MathFinLib's existing price API,
 with spot, maturity and discount factor normalized to one. -/
 noncomputable def bsSmile (p : Params) (K : ℝ) : ℝ :=
-  MathFin.totalVarianceCall K 1 (variance p (Real.log K))
+  MathFinLib.totalVarianceCall K 1 (variance p (Real.log K))
 
 /-- At positive strikes and total variance the canonical smile is the Black–Scholes formula. -/
 theorem bsSmile_eq_formula (p : Params) {K : ℝ} (hK : 0 < K)
     (hw : 0 < variance p (Real.log K)) :
-    bsSmile p K = MathFin.bsCallFormula K 0 (rootVariance p (Real.log K)) 1 1 :=
-  MathFin.totalVarianceCall_eq_formula hK one_pos hw
+    bsSmile p K = MathFinLib.bsCallFormula K 0 (rootVariance p (Real.log K)) 1 1 :=
+  MathFinLib.totalVarianceCall_eq_formula hK one_pos hw
 
 /-- A strike with zero total variance has the intrinsic normalized call value. -/
 theorem bsSmile_eq_intrinsic_of_variance_eq_zero (p : Params) {K : ℝ}
@@ -75,17 +75,17 @@ theorem bsSmile_eq_intrinsic_of_variance_eq_zero (p : Params) {K : ℝ}
 volatility `√w(log K)`, spot `1` and maturity `1`. -/
 theorem blackCall_eq_bsCallFormula (p : Params) (K : ℝ) (hK : 0 < K)
     (hw : 0 < variance p (Real.log K)) :
-    blackCall p K = MathFin.bsCallFormula K 0 (rootVariance p (Real.log K)) 1 1 := by
-  have hd1 : MathFin.bsd1 1 K 0 (rootVariance p (Real.log K)) 1 =
+    blackCall p K = MathFinLib.bsCallFormula K 0 (rootVariance p (Real.log K)) 1 1 := by
+  have hd1 : MathFinLib.bsd1 1 K 0 (rootVariance p (Real.log K)) 1 =
       dpl (Real.log K) (variance p (Real.log K)) := by
     have h := bsd1_eq_dpl (F := 1) (k := Real.log K) one_ne_zero (rootVariance_pos p _ hw) one_pos
     rwa [one_mul, Real.exp_log hK, mul_one, rootVariance_sq p _ hw.le] at h
-  have hd2 : MathFin.bsd2 1 K 0 (rootVariance p (Real.log K)) 1 =
+  have hd2 : MathFinLib.bsd2 1 K 0 (rootVariance p (Real.log K)) 1 =
       dmi (Real.log K) (variance p (Real.log K)) := by
-    rw [MathFin.bsd2, hd1]
+    rw [MathFinLib.bsd2, hd1]
     simp only [Real.sqrt_one, mul_one, dpl_eq_rootVariance, dmi_eq_rootVariance]
     ring
-  simp [blackCall, ForwardSmile.blackForm, MathFin.bsCallFormula, hd1, hd2, Real.exp_log hK]
+  simp [blackCall, ForwardSmile.blackForm, MathFinLib.bsCallFormula, hd1, hd2, Real.exp_log hK]
 
 /-- Where total variance is positive, the analytic Black form is the canonical smiled call. -/
 theorem blackCall_eq_bsSmile (p : Params) (K : ℝ) (hK : 0 < K)
@@ -117,4 +117,4 @@ theorem fullCertificateFormula_iff_bsSmile_convex (p : Params) :
     exact ⟨hs,hb,hr,hw,(bsSmile_convex_iff p hs hw).mp hc⟩
 
 end SVI
-end MathFin
+end MathFinLib

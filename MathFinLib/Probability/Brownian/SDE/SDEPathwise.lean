@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.SDE.SDEExistence
-public import MathFin.Probability.Brownian.Ito.DriftProcessModification
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.SDE.SDEExistence
+public import MathFinLib.Probability.Brownian.Ito.DriftProcessModification
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # The Picard fixed point, sliced into paths (SDE existence, the pathwise bridge)
 
@@ -54,13 +54,13 @@ drift and Itô term, continuous modification, MSC 60H10, MSC 60H05
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
+namespace MathFinLib
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod)
 namespace SDEExistence
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
   ItoIntegralProcessContinuousModification
@@ -130,4 +130,4 @@ theorem sde_pathwise_drift_eq_setIntegral (hB : IsPreBrownianReal B μ) (T : ℝ
   driftContinuousMod_eq_setIntegral T hBmeas _ ht
 
 end SDEExistence
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.SharpUpper
-public import MathFin.Models.BlackScholes.American.LateMaturity.MixedTail
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.SharpUpper
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.MixedTail
 
 /-!
 # A two-sided bound on the gap to the perpetual level
@@ -44,9 +44,9 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.BlackScholes.AmericanPut.Stopping
+open MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 open Stopping Hyper Set
 noncomputable section
 
@@ -73,4 +73,4 @@ theorem canonicalLogBoundary_gap_bounds (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t)
     canonicalLogBoundary_gap_le_upperCoeff_tailScale hk hh ht⟩
 
 end
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

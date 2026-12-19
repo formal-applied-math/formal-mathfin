@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.RealRoots.Companion
+public import MathFinLib.Probability.Analysis.RealRoots.Companion
 
 /-! # The weighted trace form
 
@@ -38,7 +38,7 @@ weighted trace form, Hermite matrix, quotient algebra, MSC 15A63, MSC 12D10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 open Polynomial
 
 /-- The matrix entries are those of the weighted quotient-algebra trace
@@ -81,4 +81,4 @@ theorem hermite_eq_traceForm_matrix (f q : ℝ[X]) (hf : f ≠ 0) :
   exact congrArg _ (congrArg₂ (fun x y ↦ aeval (AdjoinRoot.root f) q * x * y)
     (hb i).symm (hb j).symm)
 
-end MathFin
+end MathFinLib

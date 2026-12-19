@@ -5,7 +5,7 @@ Authors: Adam Benenson
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Taylor
@@ -191,7 +191,7 @@ theorem exp_neg_sub_one_sub_le_sq_div_two {d : ℝ} (hd : 0 ≤ d) :
 
 end Real
 
-namespace MathFin
+namespace MathFinLib
 
 open Complex
 
@@ -413,4 +413,4 @@ theorem norm_signedStepCharFun_sub_matchingGaussian_le (w u : ℝ) (hw : |w| ≤
     (add_le_add hcenter ((norm_add_le _ _).trans (add_le_add hcubic hgauss))).trans_eq
       (by ring)
 
-end MathFin
+end MathFinLib

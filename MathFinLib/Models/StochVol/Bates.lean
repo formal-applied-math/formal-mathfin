@@ -5,8 +5,8 @@ Authors: Huishu Xue
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
-public import MathFin.Probability.Jumps.CompoundPoissonLaw
+public import MathFinLib.Models.StochVol.Heston.LogSpotCharacteristic
+public import MathFinLib.Probability.Jumps.CompoundPoissonLaw
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
@@ -51,7 +51,7 @@ MSC 91G20, MSC 60G51, JEL G13
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 
 namespace Bates
 
@@ -125,7 +125,7 @@ end Bates
 
 namespace Heston.CommonAffineTransform
 
-open MathFin.FilteredIto MathFin.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
 
 /-- The Bates characteristic function at a fixed maturity, derived from an actual Heston
 state and an independent Poisson sum of Gaussian log-jumps, with the exponential compensator.
@@ -157,4 +157,4 @@ theorem IsHestonState.charFun_bates
 
 end Heston.CommonAffineTransform
 
-end MathFin
+end MathFinLib

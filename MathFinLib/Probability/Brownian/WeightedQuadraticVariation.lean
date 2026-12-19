@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.QuadraticVariationL2
-public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.QuadraticVariationL2
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-! # Weighted quadratic variation — `∑ wₜₖ(ΔBₖ)² → ∫₀ᵀ w_s ds` in `L²`
 
@@ -53,7 +53,7 @@ squared Brownian increments, mean-square limit, MSC 60H05, MSC 60J65
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter ItoIsometryAdapted QuadraticVariationL2
 open scoped NNReal ENNReal Topology
@@ -631,4 +631,4 @@ theorem memLp_pathIntegral_process_of_ae_continuous [IsFiniteMeasure μ]
   exact (memLp_pathIntegral_process hv_meas hv_cont hC0 hv_bdd T).ae_eq
     (hv.mono fun ω hω ↦ setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ hω s hs.2)
 
-end MathFin
+end MathFinLib

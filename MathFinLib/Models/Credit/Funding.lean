@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Credit.DefaultTimeMesh
+public import MathFinLib.Models.Credit.DefaultTimeMesh
 
 /-!
 # Deterministic funding and the risky annuity
@@ -51,7 +51,7 @@ funding rate, default intensity, MSC 91G40, JEL G32
 
 @[expose] public section
 
-namespace MathFin.Funding
+namespace MathFinLib.Funding
 
 open Real MeasureTheory intervalIntegral
 
@@ -192,4 +192,4 @@ theorem tendsto_fundedUnitRoll {lam : ℝ → ℝ} (hlam : Continuous lam) (hpos
     (fun k ↦ (fundedUnitRoll_grid_bounds hlam (fun s ↦ (hpos s).le) f (hgrid k)).1)
     (fun k ↦ (fundedUnitRoll_grid_bounds hlam (fun s ↦ (hpos s).le) f (hgrid k)).2)
 
-end MathFin.Funding
+end MathFinLib.Funding

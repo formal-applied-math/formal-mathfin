@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessL2Infinite
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessL2Infinite
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 
 /-!
 # The unbounded-horizon Itô integral as a continuous local martingale on `ℝ≥0`
@@ -55,7 +55,7 @@ null-augmented filtration, MSC 60G44, MSC 60H05
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace ItoLocalMartingaleInfinite
 
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
@@ -229,4 +229,4 @@ theorem exists_continuous_localMartingale_modification_infinite :
     Martingale.IsLocalMartingale hmart (fun ω ↦ (hcont ω).isCadlag)⟩
 
 end ItoLocalMartingaleInfinite
-end MathFin
+end MathFinLib

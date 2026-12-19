@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.FirstContactOptimality
-public import MathFin.Models.BlackScholes.American.Stopping.Optimality.DiscountedSupermartingale
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.FirstContactOptimality
+public import MathFinLib.Models.BlackScholes.American.Stopping.Optimality.DiscountedSupermartingale
 
 /-! # Optimality of first contact for the canonical usual-filtration American price
 
@@ -30,7 +30,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -91,4 +91,4 @@ theorem brownianUsualCanonicalContactRule_optimal {k h : ℝ} (hk : 0 ≤ k) (x 
   rw [hZrule,hI0] at he
   convert! he using 1
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

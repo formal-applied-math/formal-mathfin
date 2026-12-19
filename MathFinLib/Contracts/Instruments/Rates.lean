@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Contracts.Instruments.FixedIncome
+public import MathFinLib.Contracts.Instruments.FixedIncome
 
 /-!
 # Caplets, caps, floorlets and floors, as contracts
@@ -48,7 +48,7 @@ MSC 91G30, JEL G13
 
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι : Type*}
 
@@ -106,4 +106,4 @@ theorem cap_sub_floor_equiv (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ
     rw [Contract.Static.mk_both, Contract.Static.mk_scale, neg_one_smul, ← sub_eq_add_neg]
     exact mk_cap_sub_floor ℓ T δ K n)
 
-end MathFin.Contracts
+end MathFinLib.Contracts

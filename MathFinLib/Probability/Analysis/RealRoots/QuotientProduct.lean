@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.RealRoots.TraceForm
-public import MathFin.Probability.Analysis.RealRoots.ProductSignature
+public import MathFinLib.Probability.Analysis.RealRoots.TraceForm
+public import MathFinLib.Probability.Analysis.RealRoots.ProductSignature
 public import Mathlib.RingTheory.Trace.Basic
 
 /-! # The Chinese remainder theorem for trace forms
@@ -41,7 +41,7 @@ Chinese remainder theorem, coprime polynomials, trace form splitting, MSC 15A63,
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 open Polynomial
 
 @[simp] theorem aeval_pair {A B : Type*} [CommRing A] [CommRing B]
@@ -128,4 +128,4 @@ theorem weightedTraceForm_prod_signature (f g q : ℝ[X]) (hf : f ≠ 0) (hg : g
   rw [formSignature_eq_of_equivalent (weightedTraceForm_prod_equivalent f g q hf hg hc),
     formSignature_prod]
 
-end MathFin
+end MathFinLib

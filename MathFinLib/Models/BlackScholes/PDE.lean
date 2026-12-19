@@ -5,10 +5,10 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Formula
-public import MathFin.Probability.Gaussian.GaussianCDFDeriv
-public import MathFin.Probability.Gaussian.NormalQuantile
-public import MathFin.Probability.Analysis.DerivOfDeriv
+public import MathFinLib.Models.BlackScholes.Formula
+public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
+public import MathFinLib.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Analysis.DerivOfDeriv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
@@ -54,7 +54,7 @@ MSC 91G20, MSC 35K10, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -584,4 +584,4 @@ theorem bs_pde_holds {K T r σ : ℝ} (hσ : 0 < σ)
   field_simp
   ring
 
-end MathFin
+end MathFinLib

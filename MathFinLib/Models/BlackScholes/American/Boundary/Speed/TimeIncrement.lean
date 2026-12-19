@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Monotonicity.BoundaryMonotonicity
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.GaugeTransform
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonCoefficients
+public import MathFinLib.Models.BlackScholes.American.Boundary.Monotonicity.BoundaryMonotonicity
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.GaugeTransform
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonCoefficients
 
 /-!
 # The positive-profile-normalized time increment of the canonical price
@@ -47,7 +47,7 @@ time increment, price monotonicity, stationary profile, discount term, MSC 35R35
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open Set Filter Comparison
 open scoped Topology ContDiff
@@ -208,4 +208,4 @@ theorem incrementDrift_bounded {k h : ℝ} (hk : 0 < k) :
   dsimp [incrementDrift]
   linarith [(hB x).1]
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.PutGreeks
-public import MathFin.Contracts.Instruments.CallPayoff
-public import MathFin.Probability.Laws.CallTransform
+public import MathFinLib.Models.BlackScholes.PutGreeks
+public import MathFinLib.Contracts.Instruments.CallPayoff
+public import MathFinLib.Probability.Laws.CallTransform
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.Smooth.Flat
@@ -95,7 +95,7 @@ theorem StrictConvexOn.smul {𝕜 E β : Type*} [CommSemiring 𝕜] [PartialOrde
           smul_lt_smul_of_pos_left (hf.2 hx hy hxy ha hb hab) hc
       _ = a • c • f x + b • c • f y := by rw [smul_add, smul_comm c, smul_comm c]⟩
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Set Real ProbabilityTheory
 
@@ -182,4 +182,4 @@ theorem convexOn_bsPutFormula_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (h
   simp only [smul_eq_mul]
   nlinarith [show s * S + t * S = S from by linear_combination S * hst]
 
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Path
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.RayDiff
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Regular
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Path
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.RayDiff
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Regular
 
 /-! # A uniform one-sided bound for the wall flux
 
@@ -33,7 +33,7 @@ heat flux, one-sided bound, free boundary, heat kernel, MSC 35R35, MSC 35K10, MS
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Set MeasureTheory
 
 namespace Data
@@ -113,4 +113,4 @@ theorem J_upper {a : ℝ} (ha : 0 < a) :
     (by unfold R; exact le_of_eq (by ring))
 
 end Data
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

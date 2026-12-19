@@ -5,7 +5,7 @@ Authors: Anoop R. Menon, Granville Gu, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.FilteredBrownian
+public import MathFinLib.Probability.Brownian.Ito.Filtered.FilteredBrownian
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 
 /-!
@@ -55,7 +55,7 @@ Brownian motion, independent increments, filtration, MSC 60J65
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto.CommonNoise
+namespace MathFinLib.FilteredIto.CommonNoise
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
@@ -168,4 +168,4 @@ theorem swap (h : IsBrownianFamily ![B, Z] ℱ μ) : IsBrownianFamily ![Z, B] �
 end Pair
 
 end IsBrownianFamily
-end MathFin.FilteredIto.CommonNoise
+end MathFinLib.FilteredIto.CommonNoise

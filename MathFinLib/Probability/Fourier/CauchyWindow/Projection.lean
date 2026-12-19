@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.CauchyWindow.Basic
+public import MathFinLib.Probability.Fourier.CauchyWindow.Basic
 
 /-!
 # The lower Cauchy test as a one-sided Fourier integral
@@ -42,7 +42,7 @@ Cauchy transform, Fourier transform, Schwartz function, boundary value, MSC 44A1
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.CauchyWindow
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.CauchyWindow
 open Filter Set MeasureTheory Complex
 open scoped FourierTransform Topology
 noncomputable section
@@ -270,4 +270,4 @@ theorem error_rapid (χ : SchwartzMap ℝ ℂ) (hm : Measurable g) (hg : Integra
   ring
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.CauchyWindow
+end MathFinLib.BlackScholes.AmericanPut.Hyper.CauchyWindow

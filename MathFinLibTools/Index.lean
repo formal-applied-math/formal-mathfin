@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Raphael Coelho
 -/
 module
--- Exe tooling that loads the built library at run time, like `MathFinTools/Blueprint.lean`. It
--- imports no MathFin module at compile time, so building it compiles only core Lean and Batteries.
+-- Exe tooling that loads the built library at run time, like `MathFinLibTools/Blueprint.lean`. It
+-- imports no MathFinLib module at compile time, so building it compiles only core Lean and Batteries.
 -- Batteries' linter API is `meta`, so the file is a meta section; each import is both plain (its
 -- initializers run in the executable) and `meta` (the meta code may call it), as in `Blueprint.lean`.
 
@@ -15,13 +15,13 @@ public import Batteries.Tactic.Lint.Basic
 public meta import Batteries.Tactic.Lint.Basic
 
 /-!
-# `mathfin_index` — the environment's account of every MathFin declaration
+# `mathfinlib_index` — the environment's account of every MathFinLib declaration
 
-Loads the environment of the umbrella `MathFin` and writes one JSON record per declaration made
-in a `MathFin.*` module (auto-generated and internal declarations excluded): its kind, module and
+Loads the environment of the umbrella `MathFinLib` and writes one JSON record per declaration made
+in a `MathFinLib.*` module (auto-generated and internal declarations excluded): its kind, module and
 line, privacy, docstring, statement (pretty-printed, and the hash of its `Expr`, which does not
 depend on binder names), the library declarations it uses, whether its statement mentions any
-MathFin constant, and its core attributes (`simp`, `instance`).
+MathFinLib constant, and its core attributes (`simp`, `instance`).
 
 `tools/verify/decl_index.py` reads the file; `find`, `decl_diff` and the ratchet's index metrics
 are built on it (`docs/specs/2026-11-05-library-practices-design.md` §2).
@@ -33,11 +33,11 @@ that `a` refers to.
 Run on the runner after `lake build` (the load is the same as `lake lint`'s), or locally with
 the daemon down:
 
-  `lake exe mathfin_index decl-index.json`
-  `lake exe mathfin_index frontier-index.json 1 MathFinFrontier`
+  `lake exe mathfinlib_index decl-index.json`
+  `lake exe mathfinlib_index frontier-index.json 1 MathFinLibFrontier`
 
-The optional third argument is the root module to load and index instead of `MathFin`: the
-connector library `MathFinFrontier` (stated, unproved bridges; never imported by `MathFin`) is
+The optional third argument is the root module to load and index instead of `MathFinLib`: the
+connector library `MathFinLibFrontier` (stated, unproved bridges; never imported by `MathFinLib`) is
 indexed on its own, so its statements can be placed against the library's without entering the
 library's own index.
 -/
@@ -46,11 +46,11 @@ public meta section
 
 open Lean Meta
 
-namespace MathFinTools.Index
+namespace MathFinLibTools.Index
 
 /-- The aggregators restate the library (`#guard_msgs` pins, blueprint tags) and declare
 nothing of their own worth indexing. -/
-def aggregators : List Name := [`MathFin.AxiomAudit, `MathFin.AxiomAuditGen, `MathFin.Blueprint]
+def aggregators : List Name := [`MathFinLib.AxiomAudit, `MathFinLib.AxiomAuditGen, `MathFinLib.Blueprint]
 
 /-- The module that declares `n`, if it is imported. -/
 def moduleOf (env : Environment) (n : Name) : Option Name := do
@@ -59,10 +59,10 @@ def moduleOf (env : Environment) (n : Name) : Option Name := do
 
 /-- Declared in a library module (aggregators included: their auxiliary constants are still
 library constants, only not indexed). The connector library counts as library too, so a
-connector's uses resolve to the MathFin declarations it states things about. -/
+connector's uses resolve to the MathFinLib declarations it states things about. -/
 def inLibrary (env : Environment) (n : Name) : Bool :=
   match moduleOf env n with
-  | some m => (`MathFin).isPrefixOf m || (`MathFinFrontier).isPrefixOf m
+  | some m => (`MathFinLib).isPrefixOf m || (`MathFinLibFrontier).isPrefixOf m
   | none => false
 
 /-- The declaration a reader would name: not compiler-generated, not a constructor or recursor,
@@ -144,22 +144,22 @@ def records (names : Array Name) (isIndexed : Name → Bool) : MetaM (Array Json
     let some ci := env.find? n | return none
     return some (← record env simps isIndexed n ci)
 
-end MathFinTools.Index
+end MathFinLibTools.Index
 
-open MathFinTools.Index in
-/-- `lake exe mathfin_index OUT.json [JOBS] [ROOT]`: pretty-printing the statements is the cost,
+open MathFinLibTools.Index in
+/-- `lake exe mathfinlib_index OUT.json [JOBS] [ROOT]`: pretty-printing the statements is the cost,
 so the declarations are split into `JOBS` slices (default 4) elaborated on separate threads over
-the same, immutable environment. `ROOT` (default `MathFin`) is the module loaded and indexed. -/
+the same, immutable environment. `ROOT` (default `MathFinLib`) is the module loaded and indexed. -/
 unsafe def main (args : List String) : IO UInt32 := do
   let some outPath := args.head?
-    | IO.eprintln "usage: lake exe mathfin_index OUT.json [JOBS] [ROOT]"; return 2
+    | IO.eprintln "usage: lake exe mathfinlib_index OUT.json [JOBS] [ROOT]"; return 2
   let jobs := max 1 ((args[1]?.bind String.toNat?).getD 4)
-  let root := (args[2]?.map String.toName).getD `MathFin
+  let root := (args[2]?.map String.toName).getD `MathFinLib
   initSearchPath (← findSysroot)
   Lean.enableInitializersExecution
   let env ← importModules #[{ module := root }] {} (trustLevel := 1024) (loadExts := true)
   let ctx : Core.Context := {
-    fileName := "<mathfin_index>", fileMap := default, maxHeartbeats := 0,
+    fileName := "<mathfinlib_index>", fileMap := default, maxHeartbeats := 0,
     options := ({} : Options).setBool `pp.universes false }
   let names := indexedNames root env
   let set : NameHashSet := names.foldl (·.insert ·) {}

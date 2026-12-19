@@ -5,19 +5,19 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
+public import MathFinLib
 
 /-!
 # What the library's automation closes
 
 `docs/design.md` §5: a hub definition comes with the automation its users need. Each example
 here is a fact a user should get from one tactic call; it stops building if a tag is dropped or
-an interface lemma goes missing. The grind set `pricing` is registered in `MathFin/Init.lean`.
+an interface lemma goes missing. The grind set `pricing` is registered in `MathFinLib/Init.lean`.
 -/
 
 @[expose] public section
 
-open MathFin
+open MathFinLib
 
 /-! ## `grind [pricing]`: put–call parity and the trees' risk-neutral probabilities -/
 

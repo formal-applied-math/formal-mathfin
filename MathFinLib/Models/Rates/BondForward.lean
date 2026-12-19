@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Pricing.NoArbitrageDerivations
-public import MathFin.Pricing.Market
+public import MathFinLib.Pricing.NoArbitrageDerivations
+public import MathFinLib.Pricing.Market
 
 /-!
 # Bond forward price from no-arbitrage
@@ -28,7 +28,7 @@ Here `s` is the caller-supplied set of coupon dates in `(0, t_fe]`; nothing in
 `Finset ι` itself enforces that range, so passing it correctly is the
 caller's responsibility. The coupon-stripped spot `P₀ - Σ Df(t)·CF(t)` plays
 the role of `S₀` in `forward_price_from_no_arbitrage`
-(`MathFin/Pricing/NoArbitrageDerivations.lean`), and
+(`MathFinLib/Pricing/NoArbitrageDerivations.lean`), and
 `bondForwardPrice_from_no_arbitrage` derives the forward price from it: in a
 finite-state market whose state prices price the bond as its pre-expiry coupons
 plus its value at `t_fe`, the forward contract paying `B(t_fe) - X` is worth
@@ -57,7 +57,7 @@ state prices, MSC 91G30, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 variable {ι : Type*}
 
@@ -124,4 +124,4 @@ theorem bondForwardPrice_from_no_arbitrage {Ω : Type*} (states : Finset Ω) (q 
   rw [statePricePricing_bondForward_eq_zero_iff states q B X (h_zcb.symm ▸ hDf),
     bondForwardDeliveryPrice_eq_formula states q B s Df CF P0 Df_fe h_zcb h_bond]
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Credit.Cox
-public import MathFin.Probability.Analysis.MixingJensen
+public import MathFinLib.Models.Credit.Cox
+public import MathFinLib.Probability.Analysis.MixingJensen
 
 /-!
 # Jensen's inequality for the mixed survival
@@ -76,9 +76,9 @@ convexity, default probability, MSC 91G40, MSC 60G55, JEL G12
 
 @[expose] public section
 
-namespace MathFin.Cox
+namespace MathFinLib.Cox
 
-open MeasureTheory ProbabilityTheory Real MathFin MathFin.MixingJensen
+open MeasureTheory ProbabilityTheory Real MathFinLib MathFinLib.MixingJensen
 open scoped NNReal ENNReal
 
 /-- The survival curve of the mean-intensity hazard is the exponential of the negative mean
@@ -172,4 +172,4 @@ theorem cox_mixedSurvival_ge_meanIntensitySurvival
   rw [max_eq_left hT]
   exact cox_mixingSurvival_ge_meanIntensitySurvival hT hmeas hnn hωint hΛint
 
-end MathFin.Cox
+end MathFinLib.Cox

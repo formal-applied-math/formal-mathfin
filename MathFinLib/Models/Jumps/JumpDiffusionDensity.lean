@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionProcess
-public import MathFin.Probability.Gaussian.StandardNormal
+public import MathFinLib.Models.Jumps.JumpDiffusionProcess
+public import MathFinLib.Probability.Gaussian.StandardNormal
 public import Mathlib.Algebra.Ring.IsFormallyReal
 public import Mathlib.Topology.UniformSpace.Uniformizable
 
@@ -80,7 +80,7 @@ MSC 60G51, MSC 91G20, MSC 60E05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter Set
 open scoped NNReal ENNReal Topology
@@ -370,4 +370,4 @@ lemma lintegral_eq_one_of_map_eq_withDensity {α β : Type*} {mα : MeasurableSp
   rw [← setLIntegral_univ, ← withDensity_apply _ MeasurableSet.univ, ← h,
     Measure.map_apply hg MeasurableSet.univ, preimage_univ, measure_univ]
 
-end MathFin
+end MathFinLib

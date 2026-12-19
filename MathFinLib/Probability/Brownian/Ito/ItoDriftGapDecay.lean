@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoDriftIncrementEnergy
-public import MathFin.Probability.Brownian.Ito.ItoDriftWeightedIsometry
-public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftIncrementEnergy
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftWeightedIsometry
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 
 /-! # The gap decay of the weighted increment isometry (the discrete route, stage 5a)
 
@@ -32,14 +32,14 @@ increment energy, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
 
-namespace MathFin.ItoDriftConditional
+namespace MathFinLib.ItoDriftConditional
 
-open MathFin ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
+open MathFinLib ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
   ItoIntegralProcessGeneral QuadraticVariationL2 ItoIntegralBrownian
 open scoped ENNReal
 
@@ -703,4 +703,4 @@ theorem quadraticSqSum_tendsto' (hB : IsPreBrownianReal B μ)
             - deltaStepLp hBmeas hD.adapted hD.bdd n)).symm
   · exact fun n hn ↦ gapSum_le hB hBmeas hD n hn hwadap hwbdd
 
-end MathFin.ItoDriftConditional
+end MathFinLib.ItoDriftConditional

@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Balance
-public import MathFin.Probability.Fourier.SpectralPackets.Windows
-public import MathFin.Probability.Fourier.SpectralPackets.Stock
-public import MathFin.Probability.Fourier.SignedDensity
-public import MathFin.Probability.Analysis.AlgebraicSeries.DifferentialRelation.Multiply
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Packet.Balance
+public import MathFinLib.Probability.Fourier.SpectralPackets.Windows
+public import MathFinLib.Probability.Fourier.SpectralPackets.Stock
+public import MathFinLib.Probability.Fourier.SignedDensity
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.DifferentialRelation.Multiply
 
 /-!
 # From a signed exponential representation to differential transcendence
@@ -51,7 +51,7 @@ MSC 12H05, MSC 44A10, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter Set MeasureTheory PowerSeries Packet AlgebraicSeries
 open scoped Topology ContDiff
 noncomputable section
@@ -173,4 +173,4 @@ theorem HalfPlaneBound.packet_rep {G:ℂ→ℂ} {g:ℝ→ℝ} {ρ:ℝ}
     simpa only [twoSidedLaplace,he] using (hb.invert hu ht').2.symm
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

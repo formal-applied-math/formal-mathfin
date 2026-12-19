@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.BrownianMartingale
-public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # The pointwise bracket and the conditional second moment
 
@@ -113,15 +113,15 @@ conditional isometry, Brownian increments, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted stepSP itoSimple_stepSP)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted stepSP itoSimple_stepSP)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT
     memLp_uncurry_trimMeasureT memLp_prod_of_lp)
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted
-open MathFin.FilteredIto.CommonL2 (memLp_itoSimple)
+open MathFinLib.FilteredIto.CommonL2 (memLp_itoSimple)
 open ItoIntegralAgainstMartingale LpMulIsometry ItoIntegralBrownian
 open ItoIntegralProcessGeneral
 
@@ -649,4 +649,4 @@ theorem condExp_bandGen_second_moment (hB : IsPreBrownianReal B μ) (T : ℝ≥0
   rw [h0, hb, Pi.zero_apply, sub_zero]
 
 end PointwiseBracket
-end MathFin
+end MathFinLib

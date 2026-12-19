@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import BrownianMotion.Auxiliary.ConvergenceInMeasure
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 
 /-! # The product rule for two Itô processes driven by one Brownian motion
 
@@ -58,7 +58,7 @@ integral, two Itô processes, MSC 60H05, MSC 60H10, MSC 60G44
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace ItoFormulaAdapted
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -444,4 +444,4 @@ theorem ito_product_rule_process_split :
   ring
 
 end ItoFormulaAdapted
-end MathFin
+end MathFinLib

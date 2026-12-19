@@ -5,7 +5,7 @@ Authors: Huishu Xue
 -/
 module
 
-public import MathFin.Probability.Discrete.LongstaffSchwartz.Population
+public import MathFinLib.Probability.Discrete.LongstaffSchwartz.Population
 
 /-!
 # Population Longstaff-Schwartz convergence
@@ -48,7 +48,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.LongstaffSchwartz
+namespace MathFinLib.LongstaffSchwartz
 
 open MeasureTheory ProbabilityTheory Filter
 
@@ -220,9 +220,9 @@ theorem integral_valueAux_le_stoppingValue (N : ℕ) :
     (fun i ↦ (hZ i).integrable (by norm_num))
     (rule P 𝓕 Z ha hZ K N).stopping (rule P 𝓕 Z ha hZ K N).le_horizon
 
-end MathFin.LongstaffSchwartz
+end MathFinLib.LongstaffSchwartz
 
-namespace MathFin.LongstaffSchwartz
+namespace MathFinLib.LongstaffSchwartz
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped Topology
@@ -360,4 +360,4 @@ theorem integral_rule_payoff_tendsto (N : ℕ) :
   rw [hdense]
   exact (condExpL2 ℝ ℝ (𝓕.le j) _).property
 
-end MathFin.LongstaffSchwartz
+end MathFinLib.LongstaffSchwartz

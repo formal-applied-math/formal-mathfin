@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Jumps.CompoundPoissonMGF
-public import MathFin.Probability.Jumps.ExpMartingaleIndepIncrements
+public import MathFinLib.Init
+public import MathFinLib.Probability.Jumps.CompoundPoissonMGF
+public import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
 public import Mathlib.Probability.Martingale.OptionalStopping
 
 /-!
@@ -33,15 +33,15 @@ to this walk in `Insurance/CramerLundberg.lean`.
 
 ## Main definitions
 
-* `MathFin.surplus u Y n`: the surplus `u + ∑_{k<n} Yₖ` after `n` increments.
-* `MathFin.incrementFiltration Y`: the filtration `𝓕ₙ = σ(Y₀, …, Y_{n−1})`.
-* `MathFin.lundbergExp R u Y`: the exponential `n ↦ e^{−R Uₙ}`.
+* `MathFinLib.surplus u Y n`: the surplus `u + ∑_{k<n} Yₖ` after `n` increments.
+* `MathFinLib.incrementFiltration Y`: the filtration `𝓕ₙ = σ(Y₀, …, Y_{n−1})`.
+* `MathFinLib.lundbergExp R u Y`: the exponential `n ↦ e^{−R Uₙ}`.
 
 ## Main results
 
-* `MathFin.lundbergExp_martingale`: `lundbergExp R u Y` is an `incrementFiltration`-martingale
+* `MathFinLib.lundbergExp_martingale`: `lundbergExp R u Y` is an `incrementFiltration`-martingale
   when `𝔼[e^{−R Y₀}] = 1`.
-* `MathFin.lundberg_inequality`: `ℙ(∃ n, Uₙ < 0) ≤ e^{−R u}` for `R > 0` with
+* `MathFinLib.lundberg_inequality`: `ℙ(∃ n, Uₙ < 0) ≤ e^{−R u}` for `R > 0` with
   `𝔼[e^{−R Y₀}] = 1`.
 
 ## References
@@ -57,7 +57,7 @@ martingale, Doob maximal inequality, collective risk theory, MSC 91G05, MSC 60G5
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -190,4 +190,4 @@ theorem lundberg_inequality (u : ℝ) (hY : ∀ k, Measurable (Y k)) (hindep : i
   rw [hunion, hmono.measure_iUnion]
   exact iSup_le hA
 
-end MathFin
+end MathFinLib

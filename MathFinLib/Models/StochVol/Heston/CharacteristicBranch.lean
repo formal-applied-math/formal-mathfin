@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.RiccatiIdentification
-public import MathFin.Models.StochVol.HestonCharacteristic
+public import MathFinLib.Models.StochVol.Heston.RiccatiIdentification
+public import MathFinLib.Models.StochVol.HestonCharacteristic
 public import Mathlib.Analysis.RCLike.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -35,7 +35,7 @@ Heston model, Riccati equation, characteristic function, complex logarithm, MSC 
 
 @[expose] public section
 
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 
 /-- A decaying root in the sector around the positive real axis keeps the principal logarithm
 argument off its cut throughout every nonnegative horizon. -/
@@ -203,4 +203,4 @@ theorem globalAffineTransform_eq_trap_characteristic (p : Parameters) {k T : ℝ
     heC (show T ∈ Set.Icc 0 T from ⟨hT, le_rfl⟩),
     heD (show T ∈ Set.Icc 0 T from ⟨hT, le_rfl⟩), C, D]
 
-end MathFin.Heston
+end MathFinLib.Heston

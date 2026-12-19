@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Probability.Martingales.ChangeOfMeasure
-public import MathFin.Probability.Martingales.EquivMeasure
+public import MathFinLib.Probability.Martingales.ChangeOfMeasure
+public import MathFinLib.Probability.Martingales.EquivMeasure
 
 /-!
 # The change of numéraire
@@ -51,25 +51,26 @@ choosing `B`, `N` and reading off the density.
 
 ## Main results
 
-* `MathFin.numeraireMeasure_rnDeriv` — the density **is** the Radon–Nikodym derivative of
+* `MathFinLib.numeraireMeasure_rnDeriv` — the density **is** the Radon–Nikodym derivative of
   the numéraire measure: `(numeraireMeasure Q BT NT B0 N0).rnDeriv Q =ᵐ[Q]
   numeraireDensity BT NT B0 N0`, for σ-finite `Q` and measurable numéraire terminals.
-* `MathFin.numeraireMeasure_absolutelyContinuous` — `Q^N ≪ Q`, with no hypothesis beyond
+* `MathFinLib.numeraireMeasure_absolutelyContinuous` — `Q^N ≪ Q`, with no hypothesis beyond
   the definition.
-* `MathFin.numeraireMeasure_absolutelyContinuous'` — with measurable, positive numéraires
+* `MathFinLib.numeraireMeasure_absolutelyContinuous'` — with measurable, positive numéraires
   (`B0 > 0`, `N0 > 0`) also `Q ≪ Q^N`, the density being strictly positive at every state.
-* `MathFin.numeraireMeasure_isEquivProbMeasure` — `Q^N` is a probability measure
+* `MathFinLib.numeraireMeasure_isEquivProbMeasure` — `Q^N` is a probability measure
   equivalent to `Q` (`Q^N ≪ Q` and `Q ≪ Q^N`), under the martingale/normalization
   condition `𝔼^Q[N_T/B_T] = N₀/B₀`; `numeraireMeasure_isProbabilityMeasure` is its first
   component.
-* `MathFin.changeOfNumeraire` — price invariance
+* `MathFinLib.changeOfNumeraire` — price invariance
   `N₀·𝔼^{Q^N}[X/N_T] = B₀·𝔼^Q[X/B_T]`.
-* `MathFin.numeraireMeasure_numeraireMeasure`, `MathFin.changeOfNumeraire_numeraireMeasure` — the
+* `MathFinLib.numeraireMeasure_numeraireMeasure`, `MathFinLib.changeOfNumeraire_numeraireMeasure`
+  — the
   measure of one numéraire is the measure of another with density `(N₂_T·N₁₀)/(N₁_T·N₂₀)`, and
   the expectations transport between the two: `N₂₀·𝔼^{Q^{N₂}}[X/N₂_T] = N₁₀·𝔼^{Q^{N₁}}[X/N₁_T]`.
   This is measure transport on the densities; no martingale condition is used, so neither measure
   need be a pricing measure.
-* `MathFin.changeOfNumeraire_setIntegral_eq` — the **dynamic** change of numéraire: if
+* `MathFinLib.changeOfNumeraire_setIntegral_eq` — the **dynamic** change of numéraire: if
   `t ↦ (B₀/N₀)(X_t/B_t)` and `t ↦ (B₀/N₀)(N_t/B_t)` are `Q`-martingales (and the mixed product is
   integrable) then `X/N` has the set-integral martingale property under `Q^N`. Obtained by
   instantiating the Bayes engine `changeOfMeasure_setIntegral_eq` at density process
@@ -89,7 +90,7 @@ forward measure, price invariance, Geman–El Karoui–Rochet, MSC 91G20, MSC 60
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 open scoped ENNReal
@@ -317,4 +318,4 @@ theorem changeOfNumeraire_setIntegral_eq (T : ℝ≥0)
 
 end Dynamic
 
-end MathFin
+end MathFinLib

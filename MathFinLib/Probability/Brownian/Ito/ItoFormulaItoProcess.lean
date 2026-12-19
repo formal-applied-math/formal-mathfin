@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaLocalized
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaLocalized
 
 /-! # Itô formula against a (constant-coefficient) Itô process
 
@@ -45,9 +45,9 @@ stochastic integral, MSC 60H05, MSC 60H10, MSC 60J60
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM
 open scoped NNReal Topology
@@ -263,4 +263,4 @@ theorem ito_formula_itoProcess (hBmeas : ∀ t, Measurable (B t))
           (by rw [abs_of_nonneg (NNReal.coe_nonneg s)]; linarith)]
   ring
 
-end MathFin
+end MathFinLib

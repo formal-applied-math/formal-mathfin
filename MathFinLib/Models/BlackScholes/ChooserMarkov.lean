@@ -5,12 +5,12 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.BlackScholesChooser
-public import MathFin.Models.BlackScholes.BSCallHypFromBrownian
-public import MathFin.Models.BlackScholes.ChooserComposition
-public import MathFin.Models.Jumps.JumpDiffusionBrownian
-public import MathFin.Models.Jumps.JumpDiffusionMixing
-public import MathFin.Probability.Martingales.MartingaleSetIntegral
+public import MathFinLib.Models.BlackScholes.BlackScholesChooser
+public import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
+public import MathFinLib.Models.BlackScholes.ChooserComposition
+public import MathFinLib.Models.Jumps.JumpDiffusionBrownian
+public import MathFinLib.Models.Jumps.JumpDiffusionMixing
+public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
 
 /-!
 # The chooser option on a Brownian filtration: the Markov step derived
@@ -51,7 +51,7 @@ Brownian filtration, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal

@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Durrleman.BlackSmile
-public import MathFin.Models.ModelFree.SVI.Certificate.DomainFormula
+public import MathFinLib.Models.ModelFree.SVI.Durrleman.BlackSmile
+public import MathFinLib.Models.ModelFree.SVI.Certificate.DomainFormula
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.Smooth.Flat
 
@@ -49,7 +49,7 @@ Durrleman condition, call convexity in strike, butterfly arbitrage, SVI smile, M
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Real ProbabilityTheory Set
 open ForwardSmile (dpl dmi blackForm)
@@ -148,4 +148,4 @@ theorem fullCertificateFormula_iff_call_convex (p : Params) :
     exact ⟨hs,hb,hr,hw,(blackCall_convex_iff p hs hw).mp hc⟩
 
 end SVI
-end MathFin
+end MathFinLib

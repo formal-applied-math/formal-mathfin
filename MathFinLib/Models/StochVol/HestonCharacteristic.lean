@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.StochVol.Heston
+public import MathFinLib.Models.StochVol.Heston
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
@@ -90,7 +90,7 @@ generator PDE, MSC 91G20, MSC 60J60, JEL G13
 
 @[expose] public section
 
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 
 /-! ### The trap-form solutions -/
 
@@ -505,4 +505,4 @@ theorem hestonTrapTransform_terminal (r κ θ ξ ρ : ℝ) (u d : ℂ) (T x v : 
     hestonTrapTransform r κ θ ξ ρ u d T T x v = Complex.exp (u * x) := by
   simp [hestonTrapTransform, hestonProfileC, hestonTrapC_zero, hestonTrapD_zero]
 
-end MathFin.Heston
+end MathFinLib.Heston

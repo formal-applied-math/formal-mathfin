@@ -5,11 +5,11 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Dividends
-public import MathFin.Models.BlackScholes.QuantoGrounding
-public import MathFin.Pricing.Numeraire
-public import MathFin.Models.BlackScholes.GaussianGirsanov
-public import MathFin.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Models.BlackScholes.Dividends
+public import MathFinLib.Models.BlackScholes.QuantoGrounding
+public import MathFinLib.Pricing.Numeraire
+public import MathFinLib.Models.BlackScholes.GaussianGirsanov
+public import MathFinLib.Probability.Brownian.BrownianMartingale
 public import Mathlib.Probability.Independence.Integration
 
 /-!
@@ -67,7 +67,7 @@ MSC 91G20, JEL G13, JEL F31
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -298,4 +298,4 @@ theorem quantoOption_eq_integral_numeraireMeasure
   rw [ENNReal.toReal_ofReal (Real.exp_pos _).le, smul_eq_mul]
   ring
 
-end MathFin
+end MathFinLib

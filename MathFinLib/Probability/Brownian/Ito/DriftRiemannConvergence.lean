@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
 
 /-! # Deterministic drift Riemann-convergence (Girsanov α4 brick b-tail)
 
@@ -36,9 +36,9 @@ left-endpoint sums, MSC 60H05, MSC 28A25
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
-open MeasureTheory Filter Topology NNReal ENNReal MathFin.QuadraticVariationL2
+open MeasureTheory Filter Topology NNReal ENNReal MathFinLib.QuadraticVariationL2
 open scoped MeasureTheory NNReal ENNReal
 open ItoIntegralL2 ItoIntegralBrownian ItoIntegralRiemannBridge
 
@@ -169,4 +169,4 @@ theorem tendsto_driftSq_riemannSum {Ω : Type*} {θ : ℝ≥0 → Ω → ℝ}
   rw [abs_of_nonneg (sq_nonneg _), ← sq_abs (θ s ω)]
   exact pow_le_pow_left₀ (abs_nonneg _) (hbdd s ω) 2
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.FTAP
+public import MathFinLib.Pricing.FTAP.FTAP
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 
 /-!
@@ -47,7 +47,7 @@ MSC 91G20, JEL G13
 
 open MeasureTheory InformationTheory
 
-namespace MathFin
+namespace MathFinLib
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -127,4 +127,4 @@ theorem noSemistaticArbitrage_of_calibrated
   exact hQ.1.ac'.ae_le
     ((integral_eq_zero_iff_of_nonneg_ae (hQ.1.ac.ae_le hnonneg) hint).mp hzero)
 
-end MathFin
+end MathFinLib

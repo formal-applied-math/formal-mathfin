@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactor
-public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorCutoff
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactor
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorCutoff
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # The two-factor Itô formula for `f` with unbounded partials
 
@@ -58,8 +58,8 @@ MSC 60H05, MSC 60H10
 
 @[expose] public section
 
-namespace MathFin
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
+namespace MathFinLib
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod)
 
 namespace LocalisationInMeasure
 
@@ -334,4 +334,4 @@ end Local
 
 end ItoFormulaAdapted
 
-end MathFin
+end MathFinLib

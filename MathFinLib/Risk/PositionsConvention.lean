@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.Coherent
+public import MathFinLib.Risk.Coherent
 
 /-!
 # Coherent risk measures of positions are coherent risk measures of losses
@@ -45,7 +45,7 @@ gains and losses, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 
@@ -117,4 +117,4 @@ theorem isCoherentRiskMeasure_neg_iff {ι : Type*} [Finite ι] [MeasurableSpace 
     rw [e]
     exact hs (-X) (-Y)
 
-end MathFin
+end MathFinLib

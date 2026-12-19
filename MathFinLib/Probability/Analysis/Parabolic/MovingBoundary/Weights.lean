@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Core
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Core
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-! # Weights and the complex heat kernel on the open half-plane
@@ -40,7 +40,7 @@ heat kernel, complex heat kernel, weights, half-plane, MSC 35K10, MSC 35R35, MSC
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -80,4 +80,4 @@ theorem fringe_pos {r : ℝ} (hr : 0 < r) : 0 < fringe r :=
 theorem small_pos {r : ℝ} (hr : 0 < r) : 0 < small r := Real.sqrt_pos.2 (lt_min hr one_pos)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

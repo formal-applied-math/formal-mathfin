@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import BrownianMotion.Gaussian.Moment
 public import Mathlib.Probability.BrownianMotion.Basic
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
@@ -51,7 +51,7 @@ MSC 60J65
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -252,4 +252,4 @@ theorem hasLaw_sub_div_of_gaussianReal {Ω : Type*} {mΩ : MeasurableSpace Ω} {
   rw [hparam] at h
   simpa only [div_eq_inv_mul] using h
 
-end MathFin
+end MathFinLib

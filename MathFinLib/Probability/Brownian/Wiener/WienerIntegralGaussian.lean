@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
@@ -75,7 +75,7 @@ characteristic function, MSC 60H05, MSC 60G15, MSC 60J65
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace WienerIntegralL2
 
 open MeasureTheory ProbabilityTheory Finset Complex
@@ -349,4 +349,4 @@ theorem covariance_wienerIntegralLp (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
   exact (inner_eq_integral_mul _ _).symm
 
 end WienerIntegralL2
-end MathFin
+end MathFinLib

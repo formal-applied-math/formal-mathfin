@@ -5,16 +5,16 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
+public import MathFinLib
 
 /-!
 # Examples — a curated tour of five representative results
 
 Five results from different parts of the library: option pricing, portfolio choice, risk
 measures, growth-optimal betting and variance swaps. Each is an `example` that restates a theorem
-proved in `MathFin/` and closes it with that theorem, so the file shows what the statements look
+proved in `MathFinLib/` and closes it with that theorem, so the file shows what the statements look
 like and which hypotheses they carry. It is a first read for a visitor; the worked uses of the
-library are in `MathFinExamples/Applications/`.
+library are in `MathFinLibExamples/Applications/`.
 
 1. **BS call delta** via the magic identity (`BlackScholes.PDE.hasDerivAt_bsCallFormula_S`).
 2. **Markowitz min-variance** via completing-the-square
@@ -29,11 +29,11 @@ library are in `MathFinExamples/Applications/`.
 
 @[expose] public section
 
-namespace MathFin.Examples
+namespace MathFinLib.Examples
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
-open MathFin
+open MathFinLib
 
 /-! ### 1. Black-Scholes call delta `∂_S V = Φ(d₁)` -/
 
@@ -95,4 +95,4 @@ example {S_0 : ℝ} (hS : 0 < S_0) (r σ T : ℝ) (hT : T ≠ 0) :
         ∂(gaussianReal 0 1)) = σ^2 :=
   varianceSwap_log_contribution hS r σ T hT
 
-end MathFin.Examples
+end MathFinLib.Examples

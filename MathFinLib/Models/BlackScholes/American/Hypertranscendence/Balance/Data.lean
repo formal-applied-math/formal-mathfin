@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Maturity
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.StockConvexity
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.TemporalLipschitz
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Maturity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.StockConvexity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.TemporalLipschitz
 
 /-!
 # Testing the actual premium against an exponential weight
@@ -41,7 +41,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Stopping MeasureTheory Set
 noncomputable section
 
@@ -74,4 +74,4 @@ def SpatialBalance (k h : ℝ) : Prop :=
       balanceSource k h l (canonicalLogBoundary k h t)) = 1 / (l*(l-1))
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

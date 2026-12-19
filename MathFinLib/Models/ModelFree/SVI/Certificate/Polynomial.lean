@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Parametrisation.Reduction
+public import MathFinLib.Models.ModelFree.SVI.Parametrisation.Reduction
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.ComputeDegree
 
@@ -41,7 +41,7 @@ Durrleman numerator, SVI numerator polynomial, degree ten polynomial, MSC 91G20,
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Polynomial
 
@@ -83,4 +83,4 @@ theorem coeff_ten (p : Params) :
   ring
 
 end SVI
-end MathFin
+end MathFinLib

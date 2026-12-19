@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.InteriorRegularity
-public import MathFin.Probability.Analysis.Parabolic.Maximum
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.InteriorRegularity
+public import MathFinLib.Probability.Analysis.Parabolic.Maximum
 
 /-! # Canonical-price comparison with locally smooth upper supports
 
@@ -33,7 +33,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -142,4 +142,4 @@ theorem canonicalPrice_le_of_upper_supports {k h : ℝ} (hk : 0 < k)
   exact canonicalPrice_no_positive_supported_max hk
     ⟨hwt,(hobstacle w hw).trans_lt hgap⟩ hF hspace htime (by rwa [he]) hsuper
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

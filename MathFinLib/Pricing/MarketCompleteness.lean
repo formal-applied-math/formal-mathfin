@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.MartingaleRepresentation
-public import MathFin.Pricing.ReplicationPricing
-public import MathFin.Pricing.EquivMartingaleMeasure
-public import MathFin.Pricing.Market
-public import MathFin.Pricing.UpperPrice
+public import MathFinLib.Probability.Brownian.MartingaleRepresentation
+public import MathFinLib.Pricing.ReplicationPricing
+public import MathFinLib.Pricing.EquivMartingaleMeasure
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Pricing.UpperPrice
 
 /-!
 # Market completeness: replication, superreplication, and the pricing measure
@@ -128,9 +128,9 @@ unique pricing measure, Brownian filtration, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open ItoIntegralCLM ItoIntegralL2 ItoIntegralProcessGeneral
@@ -380,4 +380,4 @@ theorem Market.superPrice_eq_superReplicationPrice (hBmeas : ∀ t, Measurable (
     exact (Market.superReplicationPrice_eq_price hB hBmeas hBcont h𝓕 hμ c hc hcT
       hQ.2.1 hQ.2.2).2.symm
 
-end MathFin
+end MathFinLib

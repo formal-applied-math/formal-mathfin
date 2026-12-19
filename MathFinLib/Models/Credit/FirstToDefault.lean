@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.ExpMin
-public import MathFin.Models.Credit.Credit
+public import MathFinLib.Probability.Laws.ExpMin
+public import MathFinLib.Models.Credit.Credit
 
 /-!
 # First-to-default: the basket intensity is the sum of single-name intensities
@@ -61,7 +61,7 @@ independent defaults, MSC 91G40, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -104,4 +104,4 @@ theorem firstToDefault_spread_eq_sum_hazards
   simpa [sub_zero] using
     creditSpread_eq_hazard (h := ∑ i, rates i) (t := 0) (T := t) ht
 
-end MathFin
+end MathFinLib

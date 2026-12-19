@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.SharpEdge
-public import MathFin.Models.BlackScholes.American.LateMaturity.UniformGrid
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.SharpEdge
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.UniformGrid
 
 /-!
 # Integrability of the critically weighted gap
@@ -37,7 +37,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Geometry Stopping MeasureTheory Set
 noncomputable section
 variable {k h t w : ℝ}
@@ -85,4 +85,4 @@ theorem integrableOn_criticalWeight (hk : 0 < k) (hh : 0 ≤ h) :
     exact (critical_bounds hk hh hp).2.2
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.Caplet
-public import MathFin.Models.Rates.Inflation
-public import MathFin.Models.Rates.VasicekBondPrice
+public import MathFinLib.Models.Rates.Caplet
+public import MathFinLib.Models.Rates.Inflation
+public import MathFinLib.Models.Rates.VasicekBondPrice
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
@@ -54,7 +54,8 @@ first used. This module records what follows without the SDE calculus.
   factors). `jyVariance_zero_rate_vols`: `V(0,T) = σ_I²T` when `σ_r = σ_n = 0`.
 * `jyZcCaplet_price`: if the index-linked bond is priced on the real curve and the index is
   lognormal under `Q^T`, the priced caplet payoff `𝔼^{Qn}[(I_T − K)⁺/B_T]` is `Pⁿ(0,T)` times the
-  Black caplet on the curve forward `F` at total variance `V` (by `MathFin.forwardMeasure_price` and
+  Black caplet on the curve forward `F` at total variance `V` (by
+  `MathFinLib.forwardMeasure_price` and
   `black_futures_formula`; the strike convention is in `jyZcCaplet_price`'s docstring).
   `jyForwardIndex_lognormal_eq_curves` puts the lognormal index on `F`.
   `jyZcCaplet_price_deterministic_rates`: for `σ_r = σ_n = 0` it is `Pⁿ(0,T)` times the Black caplet
@@ -63,7 +64,7 @@ first used. This module records what follows without the SDE calculus.
   17.8) from the martingale property of `F(·,T)` to `𝔼^T[I_T/I_S] = 𝔼^T[Pʳ(S,T)/Pⁿ(S,T)]`;
   `jyYoyForward_eq_convexity` evaluates it by `yoyConvexity_eq` as the naive ratio of forwards times
   the convexity factor; `jyYoyPayment_price` is the time-0 value of the payment
-  (`MathFin.forwardMeasure_price`).
+  (`MathFinLib.forwardMeasure_price`).
 
 ## Scope
 
@@ -105,7 +106,7 @@ adjustment, Hull–White, MSC 91G30, MSC 91G20, JEL E31
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathFin.Inflation.JarrowYildirim
+namespace MathFinLib.Inflation.JarrowYildirim
 
 /-! ### The variance integrand -/
 
@@ -238,7 +239,7 @@ theorem jyForwardIndex_lognormal_eq_curves (BT : Ω → ℝ) (Pn0T Pr0T I0 F0 V 
     (hBTpos : ∀ ω, 0 < BT ω) (hBTmeas : Measurable BT) (hPn0T : 0 < Pn0T)
     (hP : Pn0T = ∫ ω, 1 / BT ω ∂Qn)
     (hident : ∫ ω, bsTerminal F0 0 (Real.sqrt V) 1 (Z ω) / BT ω ∂Qn = I0 * Pr0T)
-    (hZ : HasLaw Z (gaussianReal 0 1) (MathFin.forwardMeasure Qn BT)) :
+    (hZ : HasLaw Z (gaussianReal 0 1) (MathFinLib.forwardMeasure Qn BT)) :
     F0 = I0 * Pr0T / Pn0T := by
   have h := ZCSwap.forwardIndex_eq (Qn := Qn) BT Pn0T Pr0T I0
     (fun ω ↦ bsTerminal F0 0 (Real.sqrt V) 1 (Z ω)) hBTpos hBTmeas hPn0T hP hident
@@ -254,7 +255,8 @@ forward.** For `F₀ > 0` (the `Q^T`-mean of the lognormal index law), `V > 0`, 
 measurable: `𝔼^{Qn}[(I_T − K)⁺/B_T] = Pⁿ(0,T)·blackCaplet F K √V 1 1` with
 `F = I₀·Pʳ(0,T)/Pⁿ(0,T)` the curve forward, i.e. `Pⁿ(0,T)·[F Φ(d₁) − K Φ(d₂)]` with
 `d₁ = bsd1 F K 0 √V 1`, `d₂ = bsd2 F K 0 √V 1`. That `Q^T` is a probability measure follows from
-`hZ`. The proof changes numéraire with `MathFin.forwardMeasure_price` (no integrability hypothesis
+`hZ`. The proof changes numéraire with `MathFinLib.forwardMeasure_price` (no integrability
+hypothesis
 and no `IsProbabilityMeasure Qn` is needed) and prices the call under `Q^T` with
 `black_futures_formula`; `jyForwardIndex_lognormal_eq_curves` gives `F₀ = F`. Strike convention: the
 market payoff `N[(I_T/I₀ − 1) − κ]⁺` (notional `N`, `κ` the total, non-annualised strike over
@@ -265,17 +267,17 @@ theorem jyZcCaplet_price (BT : Ω → ℝ)
     (hBTpos : ∀ ω, 0 < BT ω) (hBTmeas : Measurable BT) (hPn0T : 0 < Pn0T)
     (hP : Pn0T = ∫ ω, 1 / BT ω ∂Qn)
     (hident : ∫ ω, bsTerminal F0 0 (Real.sqrt V) 1 (Z ω) / BT ω ∂Qn = I0 * Pr0T)
-    (hZ : HasLaw Z (gaussianReal 0 1) (MathFin.forwardMeasure Qn BT))
+    (hZ : HasLaw Z (gaussianReal 0 1) (MathFinLib.forwardMeasure Qn BT))
     (hF0 : 0 < F0) (hV : 0 < V) (hK : 0 < K) :
     ∫ ω, max (bsTerminal F0 0 (Real.sqrt V) 1 (Z ω) - K) 0 / BT ω ∂Qn
       = Pn0T * blackCaplet (I0 * Pr0T / Pn0T) K (Real.sqrt V) 1 1 := by
   have hF := jyForwardIndex_lognormal_eq_curves BT Pn0T Pr0T I0 F0 V Z hBTpos hBTmeas hPn0T hP
     hident hZ
-  have : IsProbabilityMeasure (MathFin.forwardMeasure Qn BT) :=
+  have : IsProbabilityMeasure (MathFinLib.forwardMeasure Qn BT) :=
     hZ.isProbabilityMeasure_iff.2 inferInstance
-  have hyp : BSCallHyp (MathFin.forwardMeasure Qn BT) F0 K 0 (Real.sqrt V) 1 Z :=
+  have hyp : BSCallHyp (MathFinLib.forwardMeasure Qn BT) F0 K 0 (Real.sqrt V) 1 Z :=
     ⟨⟨hF0, Real.sqrt_pos.2 hV, one_pos, hZ⟩, hK⟩
-  have hprice := MathFin.forwardMeasure_price (Q := Qn)
+  have hprice := MathFinLib.forwardMeasure_price (Q := Qn)
     (fun ω ↦ max (bsTerminal F0 0 (Real.sqrt V) 1 (Z ω) - K) 0) hBTmeas hBTpos (hP ▸ hPn0T)
   rw [← hP] at hprice
   rw [← hprice]
@@ -298,7 +300,7 @@ theorem jyZcCaplet_price_deterministic_rates (BT : Ω → ℝ)
     (hP : Pn0T = ∫ ω, 1 / BT ω ∂Qn)
     (hident : ∫ ω, bsTerminal F0 0
       (Real.sqrt (jyVariance ar an σI 0 0 ρrI ρnI ρnr T)) 1 (Z ω) / BT ω ∂Qn = I0 * Pr0T)
-    (hZ : HasLaw Z (gaussianReal 0 1) (MathFin.forwardMeasure Qn BT))
+    (hZ : HasLaw Z (gaussianReal 0 1) (MathFinLib.forwardMeasure Qn BT))
     (hF0 : 0 < F0) (hK : 0 < K) :
     ∫ ω, max (bsTerminal F0 0
         (Real.sqrt (jyVariance ar an σI 0 0 ρrI ρnI ρnr T)) 1 (Z ω) - K) 0 / BT ω ∂Qn
@@ -411,24 +413,25 @@ at `T` is
 
   `𝔼^{Qn}[(I_T/I_S)/B_T] = Pⁿ(0,T)·(naive ratio of forwards)·exp(−Bʳmʳ + Bⁿmⁿ + Bⁿ²Vⁿ − BʳBⁿ·Cov)`.
 
-It is `MathFin.forwardMeasure_price` composed with `jyYoyForward_eq_convexity`; the junk corner is
+It is `MathFinLib.forwardMeasure_price` composed with `jyYoyForward_eq_convexity`; the junk
+corner is
 that of the latter (`Pʳ(0,S) = 0`). -/
 theorem jyYoyPayment_price {Ω : Type*} {mS m : MeasurableSpace Ω} {Qn : Measure Ω} (BT : Ω → ℝ)
     (hBTpos : ∀ ω, 0 < BT ω) (hBTmeas : Measurable BT) (Pn0T : ℝ)
     (hPn0T : 0 < Pn0T) (hP : Pn0T = ∫ ω, 1 / BT ω ∂Qn)
     (hmS : mS ≤ m)
-    [SigmaFinite ((MathFin.forwardMeasure Qn BT).trim hmS)] (IS IT RS : Ω → ℝ)
+    [SigmaFinite ((MathFinLib.forwardMeasure Qn BT).trim hmS)] (IS IT RS : Ω → ℝ)
     (hIS : StronglyMeasurable[mS] IS) (hISpos : ∀ ω, 0 < IS ω)
-    (hIT : Integrable IT (MathFin.forwardMeasure Qn BT))
-    (hITS : Integrable (fun ω ↦ IT ω / IS ω) (MathFin.forwardMeasure Qn BT))
-    (hmart : (MathFin.forwardMeasure Qn BT)[IT | mS]
-      =ᵐ[MathFin.forwardMeasure Qn BT] fun ω ↦ IS ω * RS ω)
+    (hIT : Integrable IT (MathFinLib.forwardMeasure Qn BT))
+    (hITS : Integrable (fun ω ↦ IT ω / IS ω) (MathFinLib.forwardMeasure Qn BT))
+    (hmart : (MathFinLib.forwardMeasure Qn BT)[IT | mS]
+      =ᵐ[MathFinLib.forwardMeasure Qn BT] fun ω ↦ IS ω * RS ω)
     (mn mr Vn Vr ρ Bn Br Pn0S Pr0T Pr0S Cov : ℝ)
     (hVn : 0 ≤ Vn) (hVr : 0 ≤ Vr) (hρ : ρ ^ 2 ≤ 1) (hCov : Cov = ρ * Real.sqrt (Vn * Vr))
     {Z1 Z2 : Ω → ℝ}
-    (hZ1 : HasLaw Z1 (gaussianReal 0 1) (MathFin.forwardMeasure Qn BT))
-    (hZ2 : HasLaw Z2 (gaussianReal 0 1) (MathFin.forwardMeasure Qn BT))
-    (hindep : IndepFun Z1 Z2 (MathFin.forwardMeasure Qn BT))
+    (hZ1 : HasLaw Z1 (gaussianReal 0 1) (MathFinLib.forwardMeasure Qn BT))
+    (hZ2 : HasLaw Z2 (gaussianReal 0 1) (MathFinLib.forwardMeasure Qn BT))
+    (hindep : IndepFun Z1 Z2 (MathFinLib.forwardMeasure Qn BT))
     (hR : ∀ ω, RS ω = (Pr0T * Pn0S / (Pr0S * Pn0T)) * Real.exp (Convexity.hwD Br Vr
         - Convexity.hwD Bn Vn
         - Br * (mr + Real.sqrt Vr * (ρ * Z1 ω + Real.sqrt (1 - ρ ^ 2) * Z2 ω))
@@ -436,7 +439,7 @@ theorem jyYoyPayment_price {Ω : Type*} {mS m : MeasurableSpace Ω} {Qn : Measur
     ∫ ω, IT ω / IS ω / BT ω ∂Qn
       = Pn0T * ((Pr0T * Pn0S / (Pr0S * Pn0T))
         * Real.exp (-(Br * mr) + Bn * mn + Bn ^ 2 * Vn - Br * Bn * Cov)) := by
-  have hprice := MathFin.forwardMeasure_price (Q := Qn) (fun ω ↦ IT ω / IS ω) hBTmeas hBTpos
+  have hprice := MathFinLib.forwardMeasure_price (Q := Qn) (fun ω ↦ IT ω / IS ω) hBTmeas hBTpos
     (hP ▸ hPn0T)
   rw [← hP] at hprice
   rw [← hprice]
@@ -444,4 +447,4 @@ theorem jyYoyPayment_price {Ω : Type*} {mS m : MeasurableSpace Ω} {Qn : Measur
   exact jyYoyForward_eq_convexity hmS IS IT RS hIS hISpos hIT hITS hmart mn mr Vn Vr ρ Bn Br
     Pn0T Pn0S Pr0T Pr0S Cov hVn hVr hρ hCov hZ1 hZ2 hindep hR
 
-end MathFin.Inflation.JarrowYildirim
+end MathFinLib.Inflation.JarrowYildirim

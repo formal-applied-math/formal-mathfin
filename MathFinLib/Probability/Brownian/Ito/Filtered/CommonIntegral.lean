@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictable
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
 
 /-!
 # Common Integral
@@ -44,9 +44,9 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto.CommonIntegral
+namespace MathFinLib.FilteredIto.CommonIntegral
 open MeasureTheory ProbabilityTheory Filter
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
 open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -136,4 +136,4 @@ theorem itoIntegralCLMT_norm (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
   exact LinearMap.norm_extendOfNorm_eq_of_isometry
     (simpleAssemblyT_denseRange T ℱ) (norm_itoAssemblyT hB T) f
 
-end MathFin.FilteredIto.CommonIntegral
+end MathFinLib.FilteredIto.CommonIntegral

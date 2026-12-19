@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Physical
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Law
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Continuation
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Packet.Physical
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Wall.Law
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Continuation
 
 /-!
 # Hypertranscendence of the optimal exercise boundary
@@ -47,9 +47,9 @@ real analytic, Laplace transform, MSC 35R35, MSC 12H05, MSC 44A10, MSC 91G20, JE
 
 @[expose] public section
 
-open MathFin.BlackScholes.AmericanPut.Stopping
+open MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter Set MeasureTheory PowerSeries Packet
 open scoped Topology ContDiff
 noncomputable section
@@ -125,4 +125,4 @@ theorem maturityBoundaries_analyticOnNhd (hk : 0 < k) (hh : 0 ≤ h) :
     linear_combination -hxg
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

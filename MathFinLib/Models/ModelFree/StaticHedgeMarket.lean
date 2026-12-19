@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Pricing.StaticHedge
-public import MathFin.Models.ModelFree.MarketCallPrice
+public import MathFinLib.Init
+public import MathFinLib.Pricing.StaticHedge
+public import MathFinLib.Models.ModelFree.MarketCallPrice
 
 /-!
 # A piecewise-linear payoff is priced by the smile alone
@@ -52,10 +52,10 @@ payoff, pricing measure, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MeasureTheory MathFin.Contracts
+open MeasureTheory MathFinLib.Contracts
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 
 namespace Market
 
@@ -122,4 +122,4 @@ theorem IsPricingMeasure.exists_isNormalizedCallPrice_price_pay (hQ : M.IsPricin
 
 end Market
 
-end MathFin
+end MathFinLib

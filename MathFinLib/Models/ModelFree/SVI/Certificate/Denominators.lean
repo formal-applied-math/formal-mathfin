@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Certificate.Matrices
+public import MathFinLib.Models.ModelFree.SVI.Certificate.Matrices
 public import Mathlib.Analysis.Normed.Field.Basic
 
 /-! # Clearing the denominators of the Hermite matrix
@@ -35,7 +35,7 @@ Hermite matrix, clearing denominators, SVI, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Polynomial
 
@@ -60,4 +60,4 @@ theorem clearing_factor_pos (f : ℝ[X]) (hf : f.leadingCoeff ≠ 0) :
     0 < f.leadingCoeff^38 := by positivity
 
 end SVI
-end MathFin
+end MathFinLib

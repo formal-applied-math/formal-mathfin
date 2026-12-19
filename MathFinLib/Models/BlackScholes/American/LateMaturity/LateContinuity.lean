@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.BoundaryContinuity
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.AmericanWaiting
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.StrictFloor
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakCarry
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.BoundaryContinuity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.AmericanWaiting
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.StrictFloor
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakCarry
 
 /-! # Continuity of the canonical exercise boundary at positive maturities
 
@@ -34,7 +34,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 open Stopping Hyper Boundary Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology ContDiff
 
@@ -145,4 +145,4 @@ theorem canonicalLogBoundary_continuousAt_pos (hk : 0 < k) (hh : 0 ≤ h) (ht : 
   (canonicalStockBoundary_continuousAt_pos hk hh ht).log
     ((floor_pos hk h).trans (stock_floor_strict hk hh ht)).ne'
 
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

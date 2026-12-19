@@ -1,5 +1,5 @@
 {
-  "title": "formal-mathfin: A Formally Verified Library of Mathematical Finance in Lean 4",
+  "title": "MathFinLib: A Formally Verified Library of Mathematical Finance in Lean 4",
   "upload_type": "software",
   "access_right": "open",
   "license": "Apache-2.0",
@@ -24,7 +24,7 @@
   "related_identifiers": [
     {
       "relation": "isSupplementedBy",
-      "identifier": "https://huggingface.co/datasets/formal-applied-math/formal-mathfin-theorems",
+      "identifier": "https://huggingface.co/datasets/formal-applied-math/mathfinlib-theorems",
       "scheme": "url"
     },
     {

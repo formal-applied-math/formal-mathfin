@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Utility.RiskAversion
+public import MathFinLib.Choice.Utility.RiskAversion
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
@@ -55,7 +55,7 @@ expected utility, MSC 91B16, JEL D81
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -105,4 +105,4 @@ theorem sub_certaintyEquivalent_caraUtility_gaussianReal {a : ℝ} (ha : 0 < a) 
   rw [certaintyEquivalent_caraUtility_gaussianReal ha hX, sub_sub_cancel]
   exact ⟨rfl, by positivity⟩
 
-end MathFin
+end MathFinLib

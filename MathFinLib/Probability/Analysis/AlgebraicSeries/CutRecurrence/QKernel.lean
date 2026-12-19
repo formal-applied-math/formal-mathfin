@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Definitions
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Definitions
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Tactic.Linarith
@@ -49,7 +49,7 @@ power series, entire function, Taylor remainder, majorant, MSC 12H05
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 /-- The exponential kernel `∑_{m ≥ 0} recurrenceCoeff γ r (m + 1) * f ^ (m + 1)`, indexed from
   its linear
@@ -182,4 +182,4 @@ theorem qRem_measurable (γ r : ℂ) (n : ℕ) :
     Measurable (fun f => qRem γ r f n) :=
   (qRem_continuous γ r n).measurable
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

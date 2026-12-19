@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
 
 /-!
@@ -42,7 +42,7 @@ MSC 60G42, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Set
 
@@ -66,4 +66,4 @@ theorem integral_posPart_sub_condExp_le {Ω : Type*} {mΩ : MeasurableSpace Ω} 
           integrable_condExp hJ
     _ = ∫ ω, (X ω - L)⁺ ∂μ := integral_condExp hm
 
-end MathFin
+end MathFinLib

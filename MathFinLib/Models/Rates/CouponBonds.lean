@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.ZCB
+public import MathFinLib.Models.Rates.ZCB
 
 /-!
 # Coupon bonds, annuities, and rate-curve identities
@@ -51,7 +51,7 @@ MSC 91G30, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -134,4 +134,4 @@ lemma couponBondPrice_strictAnti
     Real.exp_lt_exp.mpr h_arg
   exact mul_lt_mul_of_pos_left h_exp_lt (h_pos i hi)
 
-end MathFin
+end MathFinLib

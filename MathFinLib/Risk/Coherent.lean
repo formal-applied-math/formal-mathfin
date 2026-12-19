@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Pricing.FTAP.FTAPMultiState
+public import MathFinLib.Init
+public import MathFinLib.Pricing.FTAP.FTAPMultiState
 public import Mathlib.Analysis.Convex.Continuous
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.RCLike.Lemmas
@@ -64,7 +64,7 @@ positive homogeneity, monotonicity, capital requirement, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 
@@ -147,4 +147,4 @@ end Finite
 
 end IsCoherentRiskMeasure
 
-end MathFin
+end MathFinLib

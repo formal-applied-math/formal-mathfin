@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Solve
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Velocity
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Kernel
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Flux
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Solve
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Velocity
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Kernel
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Flux
 public import Mathlib.MeasureTheory.Function.JacobianOneDim
 
 /-! # The actual velocity solves the radial integral equation on positive real times
@@ -38,7 +38,7 @@ MSC 35R35, MSC 35K10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -193,4 +193,4 @@ theorem phi_actual (hm : D.Model Q) {T : ℝ} (ht : 0 < T) {t : ℝ} (hu : 0 < t
   ring
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall.Data
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall.Data

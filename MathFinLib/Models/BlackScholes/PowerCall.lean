@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.Call
 
 /-!
 # Powered call option closed form (first-principles)
@@ -67,7 +67,7 @@ Black–Scholes, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -163,4 +163,4 @@ lemma bsPowerEffectiveSpot_one (S_0 r σ T : ℝ) :
     push_cast; ring
   rw [h_arg, Real.exp_zero, pow_one, mul_one]
 
-end MathFin
+end MathFinLib

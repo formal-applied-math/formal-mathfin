@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Market
+public import MathFinLib.Pricing.Market
 public import Mathlib.Algebra.Order.GroupWithZero.OrderIso
 public import Mathlib.Order.ConditionallyCompleteLattice.Indexed
 
@@ -46,7 +46,7 @@ pricing measures, upper price, lower price, superhedging, coherent risk, MSC 91G
 
 @[expose] public section
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
 open MeasureTheory Contracts
 open scoped NNReal
@@ -210,4 +210,4 @@ theorem superPrice_convex (hne : (M.pricingMeasures T ∩ A).Nonempty)
   exact add_le_add (mul_le_mul_of_nonneg_left (price_le_superPrice hQ ha) hw)
     (mul_le_mul_of_nonneg_left (price_le_superPrice hQ hb) (sub_nonneg.2 hw₁))
 
-end MathFin.Market
+end MathFinLib.Market

@@ -5,10 +5,10 @@ Authors: Raphael Coelho, Adam Kiezun
 -/
 module
 
-public import MathFin.Contracts.Instruments.FixedIncome
-public import MathFin.Insurance.Insurance
-public import MathFin.Insurance.SurvivalModel
-public import MathFin.Models.Credit.DefaultTime
+public import MathFinLib.Contracts.Instruments.FixedIncome
+public import MathFinLib.Insurance.Insurance
+public import MathFinLib.Insurance.SurvivalModel
+public import MathFinLib.Models.Credit.DefaultTime
 
 /-!
 # The life annuity-due is a contract value
@@ -80,9 +80,9 @@ MSC 91G05, JEL G22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
-open MeasureTheory MathFin.Contracts
+open MeasureTheory MathFinLib.Contracts
 open scoped NNReal
 
 /-- The **survival payoff** `1 - 1{τ ≤ u}` has expectation the survival probability
@@ -305,4 +305,4 @@ theorem reversionary_annuity_eq_value {Ω : Type*} [MeasurableSpace Ω]
   · exact ((hs false (t k)).const_mul (b k)).const_mul (D (t k))
   · exact (((hs true (t k)).inf (hs false (t k))).const_mul (b k)).const_mul (D (t k))
 
-end MathFin
+end MathFinLib

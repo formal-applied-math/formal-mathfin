@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.Data
+public import MathFinLib.Probability.Fourier.SpectralPackets.Data
 public import Mathlib.Analysis.Convolution
 
 /-!
@@ -36,7 +36,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 open scoped Convolution
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -108,4 +108,4 @@ theorem Rep.conv (hρ : 0 < ρ) (hf : Rep T ρ f w) (hg : Rep T ρ g v) :
   exact (integral_convolution (ContinuousLinearMap.mul ℂ ℂ) (hf.int t ht) (hg.int t ht)).symm
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

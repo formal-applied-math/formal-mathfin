@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.Smooth.Flat
@@ -45,7 +45,7 @@ MSC 26A51
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set
 
@@ -224,4 +224,4 @@ theorem convexOn_of_low_intercepts {b : ℝ → ℝ} {l D T : ℝ}
   exact slopes_of_low_secant hb hi (hT.trans hTx) hxy hyz
     (low_intercept_of_one_level hb hl hi hT hD hx (hxy.trans hyz))
 
-end MathFin
+end MathFinLib

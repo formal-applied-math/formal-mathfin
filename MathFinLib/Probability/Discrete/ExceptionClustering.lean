@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Discrete.MarkovPathMeasure
+public import MathFinLib.Init
+public import MathFinLib.Probability.Discrete.MarkovPathMeasure
 
 /-!
 # The clustering test: exceptions of a two-state chain
@@ -56,7 +56,7 @@ MSC 60J10, MSC 62P05, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped ENNReal
@@ -164,4 +164,4 @@ theorem clusterLikelihoodRatio_eq_one_iff {init : PMF Bool} {P : Bool → PMF Bo
       · exact PMF.apply_ne_top init (path 0) hc.1
     refine ENNReal.div_self hne hnt
 
-end MathFin
+end MathFinLib

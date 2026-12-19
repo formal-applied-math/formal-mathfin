@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.American
-public import MathFin.Models.Binomial.SnellEnvelope
+public import MathFinLib.Models.Binomial.American
+public import MathFinLib.Models.Binomial.SnellEnvelope
 
 /-!
 # Bermudan sandwich: European ≤ Bermudan ≤ American
@@ -46,7 +46,7 @@ option price bounds, MSC 91G20, MSC 60G40, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset
 
@@ -97,4 +97,4 @@ theorem binomialPrice_le_bermudanPrice_le_americanPrice {u d r : ℝ}
   ⟨bermudanPrice_mono h g (Set.empty_subset E) n S,
    bermudanPrice_mono h g (Set.subset_univ E) n S⟩
 
-end MathFin
+end MathFinLib

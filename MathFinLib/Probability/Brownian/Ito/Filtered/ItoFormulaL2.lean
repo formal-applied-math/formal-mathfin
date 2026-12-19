@@ -5,17 +5,17 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedTD
-public import MathFin.Probability.Brownian.Ito.Filtered.ContAdaptedDensity
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdapted
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedTD
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ContAdaptedDensity
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdapted
 public import Mathlib.Analysis.Calculus.MeanValue
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-!
 # Itô's formula for predictable `L²` integrands
 
-`MathFin.ItoFormulaAdapted.ito_formula_adapted` is stated for integrands that are bounded,
+`MathFinLib.ItoFormulaAdapted.ito_formula_adapted` is stated for integrands that are bounded,
 adapted and continuous along every path.  Here it is extended, by `L²` approximation
 (`ContAdaptedDensity`) and dominated convergence, to arbitrary predictable integrands
 `β, γ ∈ L²((0,T]×Ω)`: for `X = x₀ + ∫ β ds + ∫ γ dB` and `f ∈ C²` with bounded `f', f''`,
@@ -44,19 +44,20 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT memLp_prod_of_lp)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT memLp_prod_of_lp)
 set_option linter.unusedSectionVars false
 
 noncomputable section
-namespace MathFin.FilteredIto
-open MathFin.ItoIntegralL2 (timeMeasure_Ioc timeMeasure)
+namespace MathFinLib.FilteredIto
+open MathFinLib.ItoIntegralL2 (timeMeasure_Ioc timeMeasure)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open MathFin MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIntegralProcessGeneral
-open MathFin.ItoIntegralProcessContinuousModification MathFin.ItoFormulaAdapted
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
+open MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
+    MathFinLib.ItoIntegralProcessGeneral
+open MathFinLib.ItoIntegralProcessContinuousModification MathFinLib.ItoFormulaAdapted
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
     itoContinuousMod_isStronglyPredictable)
-open MathFin.AdaptedDrift
+open MathFinLib.AdaptedDrift
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -117,7 +118,7 @@ theorem integral_abs_coeFn_le (u : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltr
     exact integral_trim (natFiltration hBmeas).predictable_le_prod hu.norm
   rw [h1]
   refine (integral_abs_mul_le_sqrt_mul_sqrt (Lp.memLp u) (memLp_const 1)).trans ?_
-  rw [← MathFin.lp_two_norm_sq, Real.sqrt_sq (norm_nonneg _)]
+  rw [← MathFinLib.lp_two_norm_sq, Real.sqrt_sq (norm_nonneg _)]
   have h2 : ∫ _z, (1 : ℝ) ^ 2 ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) = T := by
     simp only [one_pow, integral_const, smul_eq_mul, mul_one]
     change (((timeMeasureT T).prod μ).trim (natFiltration hBmeas).predictable_le_prod).real
@@ -236,7 +237,7 @@ theorem memLp_driftContinuousMod_slice (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T
     exact hsl.restrict
   letI : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc 0 t)) :=
     ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
-  have hCS := MathFin.sq_integral_le_measureReal_mul hmemω
+  have hCS := MathFinLib.sq_integral_le_measureReal_mul hmemω
   rw [Measure.restrict_apply_univ, timeMeasure_Ioc,
     ENNReal.toReal_ofReal (by rw [NNReal.coe_zero, sub_zero]; exact t.coe_nonneg),
     NNReal.coe_zero, sub_zero] at hCS
@@ -314,7 +315,7 @@ theorem integral_abs_terminal_sub_le (x₀ : ℝ)
             _ = Real.sqrt T * ‖β - β'‖ := by
                 rw [Real.sqrt_mul T.coe_nonneg, Real.sqrt_sq (norm_nonneg _)]
         · refine (integral_abs_le_sqrt_integral_sq hImem).trans ?_
-          rw [← MathFin.lp_two_norm_sq, Real.sqrt_sq (norm_nonneg _), itoIntegralCLM_norm]
+          rw [← MathFinLib.lp_two_norm_sq, Real.sqrt_sq (norm_nonneg _), itoIntegralCLM_norm]
 
 end Slices
 
@@ -335,7 +336,7 @@ theorem integral_abs_le_sqrt_mul_norm (u : Lp ℝ 2 ν) :
     ∫ x, |u x| ∂ν ≤ Real.sqrt (ν.real Set.univ) * ‖u‖ := by
   have h := integral_abs_mul_le_sqrt_mul_sqrt (Lp.memLp u) (memLp_const (1 : ℝ) (μ := ν))
   simp only [mul_one, one_pow, integral_const, smul_eq_mul] at h
-  rw [← MathFin.lp_two_norm_sq, Real.sqrt_sq (norm_nonneg _)] at h
+  rw [← MathFinLib.lp_two_norm_sq, Real.sqrt_sq (norm_nonneg _)] at h
   linarith [h]
 
 omit [IsFiniteMeasure ν] in
@@ -436,7 +437,7 @@ theorem tendsto_integral_abs_comp_mul_sq_sub {g : ℝ → ℝ} (hg : Continuous 
     rw [zero_mul] at hb
     refine squeeze_zero (fun _ => integral_nonneg fun _ => abs_nonneg _) (fun k => ?_) hb
     have hCS := integral_abs_mul_le_sqrt_mul_sqrt (Lp.memLp (v k - v₀)) (Lp.memLp (v k + v₀))
-    rw [← MathFin.lp_two_norm_sq, ← MathFin.lp_two_norm_sq, Real.sqrt_sq (norm_nonneg _),
+    rw [← MathFinLib.lp_two_norm_sq, ← MathFinLib.lp_two_norm_sq, Real.sqrt_sq (norm_nonneg _),
       Real.sqrt_sq (norm_nonneg _)] at hCS
     refine le_of_eq_of_le ?_ hCS
     refine integral_congr_ae ?_
@@ -521,11 +522,11 @@ theorem tendsto_Lp_comp_mul {g : ℝ → ℝ} (hg : Continuous g) {C : ℝ}
       calc |g (Y k x) - g (Y₀ x)| ≤ |g (Y k x)| + |g (Y₀ x)| := abs_sub _ _
         _ ≤ 2 * C := by linarith [hgC (Y k x), hgC (Y₀ x)]
   have hnv : ‖v k - v₀‖ ^ 2 = ∫ x, (v k x - v₀ x) ^ 2 ∂ν := by
-    rw [MathFin.lp_two_norm_sq]
+    rw [MathFinLib.lp_two_norm_sq]
     refine integral_congr_ae ?_
     filter_upwards [Lp.coeFn_sub (v k) v₀] with x hx
     rw [hx, Pi.sub_apply]
-  rw [MathFin.lp_two_norm_sq, hnv, ← integral_const_mul, ← integral_const_mul, ← integral_add
+  rw [MathFinLib.lp_two_norm_sq, hnv, ← integral_const_mul, ← integral_const_mul, ← integral_add
     (hvk2.const_mul _) (hint2.const_mul _)]
   refine integral_mono_ae ((Lp.memLp (w k - w₀)).integrable_sq)
     ((hvk2.const_mul _).add (hint2.const_mul _)) ?_
@@ -880,7 +881,7 @@ theorem ito_formula_L2 (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasureT (μ := μ) T
         _ ≤ Real.sqrt (∫ ω, (itoIntegralCLM hB T hBmeas (Γk i - Γ) ω) ^ 2 ∂μ) :=
             integral_abs_le_sqrt_integral_sq hm
         _ = ‖Γk i - Γ‖ := by
-            rw [← MathFin.lp_two_norm_sq, Real.sqrt_sq (norm_nonneg _), itoIntegralCLM_norm]
+            rw [← MathFinLib.lp_two_norm_sq, Real.sqrt_sq (norm_nonneg _), itoIntegralCLM_norm]
     have hP3 : ∫ ω, |∫ s in Set.Ioc 0 T, (Fk (s, ω) - F (s, ω)) ∂timeMeasure| ∂μ
         ≤ (∫ z, |f' (Xk i z.1 z.2) * ((sb i).toLp (μ := μ) T) z - f' (X z.1 z.2) * β z|
             ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)))
@@ -962,4 +963,4 @@ theorem ito_formula_L2 (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasureT (μ := μ) T
 
 end General
 
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

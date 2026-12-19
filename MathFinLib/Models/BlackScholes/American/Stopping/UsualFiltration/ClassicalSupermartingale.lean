@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalHeatComparison
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalTransition
-public import MathFin.Models.BlackScholes.American.Stopping.Localization.ContactMartingale
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.ClassicalHeatComparison
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.ClassicalTransition
+public import MathFinLib.Models.BlackScholes.American.Stopping.Localization.ContactMartingale
 
 /-! # Global supermartingality and identification with the American stopping value
 
@@ -34,7 +34,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -95,4 +95,4 @@ theorem brownian_boundary_conclusions {K r q σ : ℝ}
       0 < deriv (deriv (fun s : ℝ => brownianExerciseBoundary K r q σ s.toNNReal)) τ :=
   ⟨brownian_logBoundary_curvature hp hK hr hσ hτ,brownian_boundary_curvature hp hK hr hσ hτ⟩
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Credit.CVA
-public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Models.Credit.CVA
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 
 /-!
 # Collateralized exposure under a Brownian-driven process
@@ -22,7 +22,7 @@ period of risk).
   motion (`IsPreBrownianReal`), `0 < Δ ≤ t` and `σ > 0`, the expected collateralized exposure is
   `E[(V_t - V_{t-Δ})⁺] = σ√Δ · φ(0)`. The level `m` drops out of the increment
   `V_t - V_{t-Δ} = σ (B_t - B_{t-Δ})`, whose law comes from the Brownian finite-dimensional laws
-  (`MathFin.hasLaw_increment`); standardized to `Z ~ N(0,1)` by `hasLaw_sub_div_of_gaussianReal`,
+  (`MathFinLib.hasLaw_increment`); standardized to `Z ~ N(0,1)` by `hasLaw_sub_div_of_gaussianReal`,
   it is `σ√Δ · Z`, and `CVA.expectedExposure_gaussian` at mean `0` gives the answer, the density
   `φ(0)` scaled by the volatility of the increment.
 
@@ -49,7 +49,7 @@ Brownian exposure, CVA, MSC 91G40, MSC 60J65, JEL G32
 
 @[expose] public section
 
-namespace MathFin.CVA
+namespace MathFinLib.CVA
 
 open MeasureTheory Real ProbabilityTheory
 open scoped NNReal
@@ -64,7 +64,7 @@ noncomputable def collateralizedExposure (V : ℝ≥0 → Ω → ℝ) (Δ t : �
 /-- **Collateralized exposure under a Brownian-driven process, in closed form**: for
 `V_t = m + σ B_t` with `B` a pre-Brownian motion, `σ > 0` and `0 < Δ ≤ t`,
 `E[(V_t - V_{t-Δ})⁺] = σ√Δ · φ(0)`; the level `m` drops out. The law of the increment comes from
-`MathFin.hasLaw_increment`. -/
+`MathFinLib.hasLaw_increment`. -/
 theorem collateralizedExposure_brownian_gaussian [IsProbabilityMeasure P] {B : ℝ≥0 → Ω → ℝ}
     (hB : IsPreBrownianReal B P) (m σ : ℝ) (hσ : 0 < σ) {Δ t : ℝ≥0} (hΔpos : 0 < Δ)
     (hΔt : Δ ≤ t) :
@@ -85,4 +85,4 @@ theorem collateralizedExposure_brownian_gaussian [IsProbabilityMeasure P] {B : �
   rw [expectedExposure_gaussian hZ hσ hΔ]
   simp
 
-end MathFin.CVA
+end MathFinLib.CVA

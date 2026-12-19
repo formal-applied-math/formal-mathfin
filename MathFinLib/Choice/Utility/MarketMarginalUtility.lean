@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.MarketSDF
-public import MathFin.Choice.Utility.StatePriceDensity
-public import MathFin.Pricing.FTAP.FiniteMarket
+public import MathFinLib.Choice.Portfolio.MarketSDF
+public import MathFinLib.Choice.Utility.StatePriceDensity
+public import MathFinLib.Pricing.FTAP.FiniteMarket
 
 /-!
 # Marginal utility is the market's stochastic discount factor
@@ -62,10 +62,10 @@ market, log-optimal portfolio, numéraire portfolio, JEL D81, JEL G12, MSC 91B16
 
 @[expose] public section
 
-open MeasureTheory MathFin.Contracts
+open MeasureTheory MathFinLib.Contracts
 open scoped NNReal
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
 variable {N K : ℕ} [NeZero N] {M : Market (Fin K) (Fin N)} {T : ℝ≥0} {Q : Measure (Fin N)}
 
@@ -207,4 +207,4 @@ theorem IsPricingMeasure.integral_div_logOptimal_mul
   rw [integral_const_mul, hQ.integral_sdf_mul_asset hS.numeraire_zero k (hS.asset_zero k),
     inv_mul_eq_div]
 
-end MathFin.Market
+end MathFinLib.Market

@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.ThreePoint
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonMaximum
+public import MathFinLib.Probability.Analysis.Parabolic.ThreePoint
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonMaximum
 
 /-!
 # The comparison difference has one positive interval
@@ -34,7 +34,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison
 
 open Set
 open scoped ContDiff
@@ -105,4 +105,4 @@ theorem straightDifference_positive_interval (hp : ContinuousBoundaryPutSolution
     OrdConnected {x | b t < x ∧ 0 < straightDifference p k h c d x t} :=
   straightDifference_superlevel_interval hp hc hd ht le_rfl
 
-end MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+end MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison

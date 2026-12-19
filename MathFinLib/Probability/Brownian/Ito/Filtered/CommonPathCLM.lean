@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Analysis.JointVersion
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFin.Probability.Martingales.DoobLp
+public import MathFinLib.Init
+public import MathFinLib.Probability.Analysis.JointVersion
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Martingales.DoobLp
 
 /-!
 # The Itô integral as a path-valued continuous linear map
@@ -64,10 +64,10 @@ MSC 60H05, MSC 60G44
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal
 
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonPathCLM
 
 open CommonL2 CommonPredictable CommonIntegral CommonProcess CommonProcessGeneral CommonContinuous
@@ -387,4 +387,4 @@ theorem norm_itoPathCLM_apply_le (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
 end Path
 
 end CommonPathCLM
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

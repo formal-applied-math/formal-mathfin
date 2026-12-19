@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.StochVol.Heston
-public import MathFin.Models.Rates.AffineTermStructurePDE
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.Market
+public import MathFinLib.Models.StochVol.Heston
+public import MathFinLib.Models.Rates.AffineTermStructurePDE
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.Market
 
 /-!
 # The Heston transform at vanishing vol-of-vol
@@ -95,7 +95,7 @@ MSC 91G20, MSC 60J60, JEL G13
 open Filter Topology MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 
 /-- At zero vol-of-vol the Heston root is the mean-reversion speed: `γ = √(κ²) = κ`. -/
 theorem hestonGamma_zero_volOfVol {κ : ℝ} (hκ : 0 < κ) (ρ u : ℝ) :
@@ -403,4 +403,4 @@ theorem tendsto_hestonTransform_smallVolOfVol_marketPrice {Ω : Type*} [mΩ : Me
   rw [hprice]
   exact hlim
 
-end MathFin.Heston
+end MathFinLib.Heston

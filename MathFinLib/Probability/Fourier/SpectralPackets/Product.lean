@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.ProductPair
+public import MathFinLib.Probability.Fourier.SpectralPackets.ProductPair
 
 /-!
 # Fourier modes multiply under convolution
@@ -34,7 +34,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 open scoped Convolution
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory PowerSeries Product
 open scoped Topology ContDiff
 noncomputable section
@@ -100,4 +100,4 @@ theorem Modes.product (hρ : 0 < ρ) (hw : Continuous w) (hv : Continuous v)
     simpa [coeff_mul,ha] using h
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

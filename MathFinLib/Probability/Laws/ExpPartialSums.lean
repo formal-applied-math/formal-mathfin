@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.ArrivalCone
-public import MathFin.Probability.Laws.ExpMin
+public import MathFinLib.Probability.Laws.ArrivalCone
+public import MathFinLib.Probability.Laws.ExpMin
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Topology.Instances.Matrix
@@ -31,16 +31,17 @@ determinant `1`; its inverse `diffs` recovers the variables from the sums.
 
 ## Main definitions
 
-* `MathFin.cumsum`: the partial sums `t ↦ (t₀ + ⋯ + tᵢ)ᵢ` of a vector.
-* `MathFin.diffs`: its inverse, the successive differences.
+* `MathFinLib.cumsum`: the partial sums `t ↦ (t₀ + ⋯ + tᵢ)ᵢ` of a vector.
+* `MathFinLib.diffs`: its inverse, the successive differences.
 
 ## Main results
 
-* `MathFin.pi_expMeasure_cumsum_windowBox`: the probability that the partial sums of `n + 1` i.i.d.
+* `MathFinLib.pi_expMeasure_cumsum_windowBox`: the probability that the partial sums of `n + 1`
+  i.i.d.
   `Exp(r)` variables fall in a separated box.
-* `MathFin.pi_expMeasure_cumsum_mem_arrivalCone`: the partial sums lie in the arrival cone almost
+* `MathFinLib.pi_expMeasure_cumsum_mem_arrivalCone`: the partial sums lie in the arrival cone almost
   surely.
-* `MathFin.map_diffs_map_cumsum`: `diffs` undoes `cumsum` on the level of measures.
+* `MathFinLib.map_diffs_map_cumsum`: `diffs` undoes `cumsum` on the level of measures.
 
 ## References
 
@@ -54,7 +55,7 @@ MSC 60E05, MSC 60G55
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Real
 open scoped ENNReal
@@ -451,4 +452,4 @@ lemma map_diffs_map_cumsum (ρ : Measure (Fin n → ℝ)) : (ρ.map cumsum).map 
   have : (diffs : (Fin n → ℝ) → Fin n → ℝ) ∘ cumsum = id := funext diffs_cumsum
   rw [this, Measure.map_id]
 
-end MathFin
+end MathFinLib

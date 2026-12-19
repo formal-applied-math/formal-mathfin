@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.Call
 
 /-!
 # Black–Scholes digital option pricing formulas
@@ -46,7 +46,7 @@ digital option, binary option, cash-or-nothing, asset-or-nothing, Black–Schole
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -239,4 +239,4 @@ theorem bs_call_eq_asset_minus_K_cash {Ω : Type*} {mΩ : MeasurableSpace Ω}
   rw [bs_call_formula h, bs_asset_or_nothing_formula h, bs_cash_or_nothing_formula h]
   ring
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Obstacle.ObstacleComparison
+public import MathFinLib.Models.BlackScholes.American.Boundary.Obstacle.ObstacleComparison
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 
@@ -45,7 +45,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open Set Filter
 open scoped Topology ContDiff
@@ -261,4 +261,4 @@ theorem exists_expiryBarrier_window {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : �
 
 end DividendPutSolution
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

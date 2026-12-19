@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailData
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailData
 
 /-!
 # The quotient equation for the late-maturity comparison
@@ -28,7 +28,7 @@ American put, exercise boundary, late maturity, convexity, MSC 35R35, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 
 open Boundary Boundary.Comparison
 open scoped ContDiff
@@ -115,4 +115,4 @@ theorem normalizedDifference_shifted_equation {h ε : ℝ}
       (by norm_num))
   exact normalizedDifference_equation hp hf hg ht hx
 
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

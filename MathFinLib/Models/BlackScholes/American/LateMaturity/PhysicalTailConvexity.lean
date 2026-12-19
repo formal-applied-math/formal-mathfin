@@ -5,10 +5,10 @@ Authors: Robert Martin, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailClock
-public import MathFin.Models.BlackScholes.American.LateMaturity.StrictLogConvexity
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailUsual
-public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailClock
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.StrictLogConvexity
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailUsual
+public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
 
 /-!
 # Strict convexity of the put exercise boundary beyond an explicit maturity
@@ -38,7 +38,7 @@ American put, exercise boundary, late maturity, convexity, MSC 35R35, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 
 open Set Stopping Boundary
 
@@ -122,4 +122,4 @@ theorem brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline
 
 end
 
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

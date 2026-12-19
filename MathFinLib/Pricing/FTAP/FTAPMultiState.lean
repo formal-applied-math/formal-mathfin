@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.FTAPTwoState
-public import MathFin.Pricing.Duality.ConvexSeparation
-public import MathFin.Pricing.FTAP.FTAPOnePeriodVector
-public import MathFin.Pricing.StatePrices
+public import MathFinLib.Pricing.FTAP.FTAPTwoState
+public import MathFinLib.Pricing.Duality.ConvexSeparation
+public import MathFinLib.Pricing.FTAP.FTAPOnePeriodVector
+public import MathFinLib.Pricing.StatePrices
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 
@@ -118,7 +118,7 @@ equivalent martingale measure, one-period model, JEL G13, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset MeasureTheory
 
@@ -407,4 +407,4 @@ theorem exists_statePrices_of_hasEMM {N : ℕ} (S : Fin N → ℝ) {DF : ℝ} (S
   · simp only [statePricePricing, mul_assoc, ← Finset.mul_sum, hmean]
     field_simp
 
-end MathFin
+end MathFinLib

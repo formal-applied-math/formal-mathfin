@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.Model
+public import MathFinLib.Models.Binomial.Model
 public import Mathlib.Analysis.Normed.Field.Basic
 
 /-!
@@ -47,7 +47,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **Uniqueness of the single-period binomial replicating portfolio**.
 
@@ -95,4 +95,4 @@ theorem binomial_replication_cost_eq_price {S₀ u d r V_u V_d Δ B : ℝ} (hS�
       ⟨replicating_payoff_up hS₀ h, replicating_payoff_down hS₀ h⟩).symm
   exact replicating_portfolio_cost hS₀ h
 
-end MathFin
+end MathFinLib

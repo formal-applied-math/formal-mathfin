@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.DividendProblem
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.DividendProblem
 
 /-! # A clamped time delay of the price
 
@@ -38,7 +38,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open Set Filter
 open scoped Topology ContDiff
@@ -117,4 +117,4 @@ theorem delayedPrice_equation (hp : DividendPutSolution k h p b) {a x t : ℝ}
 
 end DividendPutSolution
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

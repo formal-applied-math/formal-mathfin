@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
+public import MathFinLib
 
 /-!
 # Using the library: where an example's numbers come from
@@ -16,18 +16,18 @@ example leaves out. `Provenance` is that shared record: each example's sheet ext
 
 ## Main definitions
 
-* `MathFin.Examples.Provenance`: the sources of an example's inputs and the features it does not
+* `MathFinLib.Examples.Provenance`: the sources of an example's inputs and the features it does not
   model.
 
 ## Source
 
 The shape of the file follows the capped-call example
-(`MathFinExamples/Applications/CappedCall.lean`), whose sheet first carried the `unmodelled` list.
+(`MathFinLibExamples/Applications/CappedCall.lean`), whose sheet first carried the `unmodelled` list.
 -/
 
 @[expose] public section
 
-namespace MathFin.Examples
+namespace MathFinLib.Examples
 
 /-- Where an example's inputs come from, and what it does not model. The sources are plain strings
 for most sheets, and structured clauses for a term sheet (`Source`). The `unmodelled` list is part
@@ -38,4 +38,4 @@ structure Provenance (Source : Type) where
   /-- What the example does not model. -/
   unmodelled : List String
 
-end MathFin.Examples
+end MathFinLib.Examples

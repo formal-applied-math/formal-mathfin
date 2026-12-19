@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Brownian.Transition
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.GridBellman
+public import MathFinLib.Models.BlackScholes.American.Stopping.Brownian.Transition
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.GridBellman
 
 /-! # Markov representation of the physical-grid Snell envelope (the Bellman recursion)
 
@@ -52,7 +52,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -149,7 +149,7 @@ theorem gridReward_eq_discountedLogPayoff {Ω : Type*} (W : ℝ≥0 → Ω → �
       fun i ω => discountedLogPayoff K r (cappedGridTime T δ i)
         (logState W (r-q-σ^2/2) σ x (cappedGridTime T δ i) ω) := by
   funext i ω
-  simp only [gridReward,putRewardAt,putReward,MathFin.gbmValue,discountedLogPayoff,
+  simp only [gridReward,putRewardAt,putReward,MathFinLib.gbmValue,discountedLogPayoff,
     logState,cappedGridTime,Real.exp_add,mul_assoc]
 
 /-- Deterministic Gaussian recursion for the canonical capped-grid put value. -/
@@ -238,4 +238,4 @@ theorem americanPutValue_eq_brownianAmericanPut {Ω : Type*} [MeasurableSpace Ω
   rw [← hg] at h1
   simpa only [Real.exp_log hS] using tendsto_nhds_unique h1 h2
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

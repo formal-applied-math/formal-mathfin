@@ -5,7 +5,7 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.TaxShield
+public import MathFinLib.Pricing.DCF.TaxShield
 
 /-!
 # Flow to equity, total cash flow and WACC under firm income tax
@@ -57,7 +57,7 @@ discounted cash flow, firm income tax, cost of capital, firm valuation, MSC 91G5
 
 open MeasureTheory Filter
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 variable {Ω : Type*}
 
@@ -361,4 +361,4 @@ theorem valuationMethods_agree {kE kTCF kWACC : ℕ → ℝ}
 
 end DeterministicDebtRatio
 
-end MathFin.DCF
+end MathFinLib.DCF

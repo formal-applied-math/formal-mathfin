@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.DividendSolution
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
-public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.DividendSolution
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
+public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
 
 /-!
 # The American put boundary and price in the total-return market
@@ -40,7 +40,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Set MvPolynomial MeasureTheory ProbabilityTheory Stopping Boundary
 open scoped NNReal Stopping.TotalReturnMarket
@@ -71,4 +71,4 @@ theorem canonicalMarketPrice_dividendPutSolution {k h : ℝ}
   canonicalPrice_dividendPutSolution hk hh hhk
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

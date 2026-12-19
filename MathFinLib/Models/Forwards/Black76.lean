@@ -5,9 +5,9 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.GarmanNormalForm
-public import MathFin.Models.BlackScholes.ScalingInvariance
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.GarmanNormalForm
+public import MathFinLib.Models.BlackScholes.ScalingInvariance
 
 /-!
 # Black-76 formula for options on futures
@@ -69,7 +69,7 @@ European call on futures, MSC 91G20, JEL G13, JEL Q02
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -270,4 +270,4 @@ theorem caplet_floorlet_parity (F K σ T α : ℝ) :
     blackCaplet F K σ T α - blackFloorlet F K σ T α = α * (F - K) :=
   swaption_payer_receiver_parity α F K σ T
 
-end MathFin
+end MathFinLib

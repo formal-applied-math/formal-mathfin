@@ -5,14 +5,14 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.ForwardStart
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Probability.Brownian.BrownianLinearFunctionals
-public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
-public import MathFin.Probability.Gaussian.StandardGaussianMGF
-public import MathFin.Probability.Gaussian.StandardNormal
-public import MathFin.Probability.Martingales.CondExpCallJensen
+public import MathFinLib.Models.BlackScholes.ForwardStart
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Probability.Brownian.BrownianLinearFunctionals
+public import MathFinLib.Probability.Gaussian.GaussianPairLinearLaw
+public import MathFinLib.Probability.Gaussian.StandardGaussianMGF
+public import MathFinLib.Probability.Gaussian.StandardNormal
+public import MathFinLib.Probability.Martingales.CondExpCallJensen
 
 /-!
 # Discrete arithmetic average-strike Asian option: a conditioning lower bound
@@ -80,7 +80,7 @@ t)`,
 
 The exact first and second moments of the fixings `S_{tᵢ}` (hence of `A` and `S_T − A`) follow
 from `integral_basket_eq_basketM1` and `integral_basket_sq_eq_basketM2` in
-`MathFin.Models.BlackScholes.BasketMomentMatching`; they are not restated here.
+`MathFinLib.Models.BlackScholes.BasketMomentMatching`; they are not restated here.
 
 `condBoundCall_le_integral_max` takes the conditional-mean property as a hypothesis;
 `condBoundCall_le_avgStrike_call` discharges it for the Black–Scholes model with `N` fixings.
@@ -105,7 +105,7 @@ lower bound, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Finset
 open scoped NNReal
@@ -967,4 +967,4 @@ theorem condBoundCall_one_fixing_le {Ω : Type*} {m0 : MeasurableSpace Ω} {P : 
 
 end AsianAverageStrike
 
-end MathFin
+end MathFinLib

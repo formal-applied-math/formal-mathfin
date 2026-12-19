@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.QuadraticVariationL2
+public import MathFinLib.Probability.Brownian.QuadraticVariationL2
 public import Mathlib.Algebra.Order.Chebyshev
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
@@ -54,11 +54,11 @@ MSC 60H05, MSC 60J65, MSC 60G44
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 namespace ItoProcessQV
 
-open MeasureTheory ProbabilityTheory ItoIsometryAdapted MathFin.QuadraticVariationL2 Filter
+open MeasureTheory ProbabilityTheory ItoIsometryAdapted MathFinLib.QuadraticVariationL2 Filter
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -350,4 +350,4 @@ theorem tendsto_qv_ito_process (hB : IsPreBrownianReal B μ)
 
 end ItoProcessQV
 
-end MathFin
+end MathFinLib

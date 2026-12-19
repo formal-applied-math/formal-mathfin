@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Data.Fintype.BigOperators
@@ -66,7 +66,7 @@ MSC 28A25, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset
 open Fin.NatCast
@@ -377,4 +377,4 @@ theorem choquet_mono [Nonempty Ω] (hν : IsSubmodular ν) (h0 : ν ∅ = 0) (hm
 
 end SetFunction
 
-end MathFin
+end MathFinLib

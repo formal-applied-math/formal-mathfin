@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Probability.Jumps.CompoundPoissonMoments
+public import MathFinLib.Probability.Jumps.CompoundPoissonMoments
 public import Mathlib.Probability.Moments.IntegrableExpMul
 
 /-!
@@ -56,7 +56,7 @@ Wald identity, Lundberg moments, MSC 91G05, MSC 62P05, JEL G22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -93,4 +93,4 @@ theorem variance_compoundSum_of_poissonCount
   (IsCompoundPoisson.mk hN hindep hident hNX).variance_compoundSum
     (memLp_of_mem_interior_integrableExpSet hX 2)
 
-end MathFin
+end MathFinLib

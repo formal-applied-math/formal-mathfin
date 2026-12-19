@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Martingales.DoobLp
+public import MathFinLib.Probability.Martingales.DoobLp
 
 /-!
 # Doob's Lᵖ maximal inequality in discrete time

@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.Data
-public import MathFin.Probability.Fourier.CauchyWindow.Angular
+public import MathFinLib.Probability.Fourier.SpectralPackets.Data
+public import MathFinLib.Probability.Fourier.CauchyWindow.Angular
 
 /-!
 # Compact and Cauchy parts of a continued transform
@@ -36,7 +36,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 
 open Set MeasureTheory CauchyWindow
 noncomputable section
@@ -63,4 +63,4 @@ theorem sheetM_cauchy (f w : ℝ → ℂ) (D x e : ℝ) :
   ring
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

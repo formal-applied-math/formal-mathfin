@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.FieldEscape
-public import MathFin.Probability.Analysis.AlgebraicSeries.DifferentialRelation.Multiply
-public import MathFin.Probability.Analysis.AlgebraicSeries.DifferentialRelation.Translate
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.StockSeries
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Obstruction
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.FieldEscape
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.DifferentialRelation.Multiply
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.DifferentialRelation.Translate
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.StockSeries
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Obstruction
 public import Mathlib.Algebra.MvPolynomial.Equiv
 public import Mathlib.RingTheory.Polynomial.Pochhammer
 
@@ -46,7 +46,7 @@ power series, coefficient field, MSC 35R35, MSC 12H05, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter PowerSeries MvPolynomial
 open scoped Topology
 
@@ -131,4 +131,4 @@ theorem CutRecurrence.stock_gap_escapes (h : CutRecurrence v γ u a) {s : ℂ} (
   simpa only [mul_div_cancel_left₀ _ hs, sub_add_cancel] using
     K.add_mem (K.div_mem he hsk) hone
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

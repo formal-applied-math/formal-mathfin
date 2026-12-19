@@ -5,10 +5,10 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Probability.Gaussian.StandardNormal
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.BlackScholes
-public import MathFin.Models.BlackScholes.BarrierReflection
+public import MathFinLib.Probability.Gaussian.StandardNormal
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.BlackScholes
+public import MathFinLib.Models.BlackScholes.BarrierReflection
 
 /-!
 # Binary (digital) barrier options: Rubinstein & Reiner's closed form
@@ -109,7 +109,7 @@ closed-form pricing, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 open scoped NNReal
@@ -247,4 +247,4 @@ theorem value_digitalCall_eq_bboB1 {Ω : Type*} {mΩ : MeasurableSpace Ω}
   rw [Contracts.BlackScholes.value_digitalCall h,
     bboB1_eq_Phi_bsd2 S_0 K r σ T mu h.σ_pos.ne' h.T_pos hmu]
 
-end MathFin
+end MathFinLib

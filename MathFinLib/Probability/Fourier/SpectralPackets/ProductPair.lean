@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.ProductWindow
-public import MathFin.Probability.Fourier.SpectralPackets.Pair
+public import MathFinLib.Probability.Fourier.SpectralPackets.ProductWindow
+public import MathFinLib.Probability.Fourier.SpectralPackets.Pair
 
 /-!
 # The leading coefficient of a localized pair
@@ -39,7 +39,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 open scoped Convolution
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet.Product
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet.Product
 open Filter Set MeasureTheory PowerSeries CauchyWindow
 open scoped Topology ContDiff
 noncomputable section
@@ -132,4 +132,4 @@ theorem pair_contribution (C : Cuts ρ δ N α β) (D : Separated ρ δ N n χ)
     exact le_add_of_nonneg_right (deg_nonneg hp j)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet.Product
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet.Product

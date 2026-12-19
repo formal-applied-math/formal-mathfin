@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.QuadraticVariationL2
-public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Brownian.QuadraticVariationL2
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import Mathlib.Tactic.Polynomial.Basic
-public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-! # The fourth moment of a bounded adapted Brownian sum
 
@@ -47,9 +47,9 @@ MSC 60H05, MSC 60E15, MSC 60J65
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin.ItoDriftConditional
+namespace MathFinLib.ItoDriftConditional
 
-open MathFin ItoIntegralL2 ItoIsometryAdapted QuadraticVariationL2
+open MathFinLib ItoIntegralL2 ItoIsometryAdapted QuadraticVariationL2
 
 /-- Young's pointwise inequality `|a|³|b| ≤ 3a⁴/4 + b⁴/4`: from
 `(a − b)²(2a² + (a+b)²) = 3a⁴ + b⁴ − 4a³b ≥ 0`, evaluated at `(|a|, |b|)`. -/
@@ -458,4 +458,4 @@ theorem stepSum_pow4_le {s : ℕ → ℝ≥0} (hsmono : Monotone s) {φ : ℕ �
       ((memLp_stepSum hB hBmeas hsmono hφm hφbdd (N + 1)).integrable_pow_four)
       (Eventually.of_forall (hnn (N + 1)))).symm).trans_le (ENNReal.ofReal_le_ofReal hreal)
 
-end MathFin.ItoDriftConditional
+end MathFinLib.ItoDriftConditional

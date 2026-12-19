@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.Caplet
-public import MathFin.Models.Rates.HullWhiteBondPriceAt
+public import MathFinLib.Models.Rates.Caplet
+public import MathFinLib.Models.Rates.HullWhiteBondPriceAt
 
 /-!
 # Bond prices at `t > 0` in the Hull–White model
@@ -45,7 +45,7 @@ MSC 91G30, JEL E43, JEL G12
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -69,4 +69,4 @@ theorem bondPrice_hullWhite (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurab
     / Real.exp (-HullWhite.integratedRate hB θ κ σ r₀ hκ t ω) = _
   rw [h, mul_div_cancel_left₀ _ (Real.exp_pos _).ne']
 
-end MathFin.Contracts
+end MathFinLib.Contracts

@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.LinearPriceComparison
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.SmoothMinorants
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.LinearPriceComparison
+public import MathFinLib.Models.BlackScholes.American.Stopping.Heat.SmoothMinorants
 
 /-! # Gaussian comparison for the canonical continuous classical price
 
@@ -31,7 +31,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped Topology NNReal
@@ -65,7 +65,7 @@ theorem linearPriceEvolution_le_classical_of_continuous
 
 /-- A classical solution waits: its price dominates its own Gaussian evolution, by the parabolic
 comparison with the continuous minorants of `fun y ↦ p y a`. -/
-theorem _root_.MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.putWaiting
+theorem _root_.MathFinLib.BlackScholes.AmericanPut.Boundary.DividendPutSolution.putWaiting
     {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
     (hp : DividendPutSolution k h p b) : PutWaiting k h p where
   evolution_le {a t} ha hat x := by
@@ -74,4 +74,4 @@ theorem _root_.MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.put
     exact linearPriceEvolution_le_classical_of_continuous hp ha hf
       (fun y => hp.nonneg y ha) (fun _ => le_rfl) x t ⟨hat,le_rfl⟩
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

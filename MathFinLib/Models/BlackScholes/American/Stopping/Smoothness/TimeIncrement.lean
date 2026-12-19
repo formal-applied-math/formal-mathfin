@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.SpatialRegularity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.SpatialRegularity
 
 /-!
 # Actual-price time increments
@@ -34,7 +34,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -48,4 +48,4 @@ theorem canonicalTimeIncrement_continuous {k h : ℝ} (hk : 0 ≤ k) (δ : ℝ) 
   ((canonicalPrice_continuous hk).comp (show Continuous (fun z : ℝ × ℝ => (z.1,z.2+δ))
     by fun_prop)).sub (canonicalPrice_continuous hk)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

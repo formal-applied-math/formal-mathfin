@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Pavel Gusev
 -/
 module
 
-public import MathFin.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Gaussian.NormalQuantile
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
@@ -61,7 +61,7 @@ Embrechts–McNeil–Straumann, random sign, MSC 62H05, MSC 60E05, MSC 91G70
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
@@ -257,4 +257,4 @@ theorem exists_gaussian_uncorrelated_not_indepFun :
     hasLaw_mul_gaussianReal hZ hV hVZ, covariance_mul_eq_zero hZ hV hVZ, not_indepFun_mul hZ hV,
     not_hasGaussianLaw_prod hZ hV hVZ, not_hasLaw_add_mul_gaussianReal hZ hV⟩
 
-end MathFin
+end MathFinLib

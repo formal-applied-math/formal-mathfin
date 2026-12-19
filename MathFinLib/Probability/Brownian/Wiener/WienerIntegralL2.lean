@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Analysis.ExtendOfNormIsometry
-public import MathFin.Probability.Analysis.LpMulIsometry
-public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Analysis.ExtendOfNormIsometry
+public import MathFinLib.Probability.Analysis.LpMulIsometry
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 
@@ -69,7 +69,7 @@ density of step functions, MSC 60H05, MSC 60J65, MSC 60G15
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace WienerIntegralL2
 
 open MeasureTheory ProbabilityTheory Finset
@@ -443,4 +443,4 @@ theorem wienerIntegralLp_integral_sq (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
       lp_two_norm_sq f]
 
 end WienerIntegralL2
-end MathFin
+end MathFinLib

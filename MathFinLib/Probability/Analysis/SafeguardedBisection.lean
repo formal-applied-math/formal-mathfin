@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Probability.Analysis.BisectionStraddle
+public import MathFinLib.Probability.Analysis.BisectionStraddle
 
 /-!
 # Safeguarded bisection: any proposal point, the enclosure kept
@@ -65,7 +65,7 @@ bisection method, safeguarded Newton, bracketing, root finding, enclosure, MSC 6
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Set Topology
 
@@ -288,4 +288,4 @@ theorem safeguarded_tendsto_root {f : ℝ → ℝ} {C : ℝ} {g : ℝ × ℝ →
     exact tendsto_const_nhds.div_atTop <| (tendsto_pow_atTop_atTop_of_one_lt one_lt_two).comp
       (tendsto_add_atTop_nat 1)
 
-end MathFin
+end MathFinLib

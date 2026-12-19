@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Certificate.Assembly
-public import MathFin.Models.ModelFree.SVI.Parametrisation.Admissibility
+public import MathFinLib.Models.ModelFree.SVI.Certificate.Assembly
+public import MathFinLib.Models.ModelFree.SVI.Parametrisation.Admissibility
 
 /-! # The critical-point certificate, all degrees
 
@@ -39,7 +39,7 @@ critical point certificate, Durrleman condition, raw SVI, butterfly arbitrage, M
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Polynomial
 
@@ -69,4 +69,4 @@ theorem svi_criticalCertificate_iff (p : Params) (hs : 0 < p.sigma)
   simp only [eval_polynomial]
 
 end SVI
-end MathFin
+end MathFinLib

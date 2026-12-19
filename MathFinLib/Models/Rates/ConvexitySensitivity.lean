@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.DurationSensitivity
+public import MathFinLib.Models.Rates.DurationSensitivity
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
@@ -55,7 +55,7 @@ interest rate sensitivity, MSC 91G30, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset
 
@@ -127,4 +127,4 @@ theorem bondPriceDisc_secondDeriv_eq_convexity_times_price
         convexityNumerator s t c y / bondPriceDisc s t c y :=
   ⟨_, hasDerivAt_bondPriceDisc_secondDeriv s t c hy, rfl⟩
 
-end MathFin
+end MathFinLib

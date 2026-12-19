@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -79,7 +79,7 @@ decentralized exchange, MSC 91G80, JEL G23
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 namespace DeFi
 
@@ -248,4 +248,4 @@ theorem spotPrice_pair (x y w₁ w₂ : ℝ) :
 
 end DeFi
 
-end MathFin
+end MathFinLib

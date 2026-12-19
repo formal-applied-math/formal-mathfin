@@ -5,10 +5,10 @@ Authors: Aleksey Salkutsan
 -/
 module
 
-public import MathFin.Models.Rates.ZCB
+public import MathFinLib.Models.Rates.ZCB
 
--- pointers: MathFin/Models/Rates/ZCB.lean
--- main-module: MathFin/Models/Rates/FRA.lean
+-- pointers: MathFinLib/Models/Rates/ZCB.lean
+-- main-module: MathFinLib/Models/Rates/FRA.lean
 -- benchmark: benchmarks/mathematical_finance.json
 -- benchmark-id: mf-fixedincome-fra
 -- source-issue: 67
@@ -50,7 +50,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- Simple forward rate implied by discount factors `P₁`, `P₂` over an accrual
 period of length `δ`. -/
@@ -89,4 +89,4 @@ theorem fraValue_zcbPrice_eq_zero_iff (r δ K T1 T2 : ℝ) (hδ : δ ≠ 0) :
   · intro h
     rw [h, sub_self, mul_zero]
 
-end MathFin
+end MathFinLib

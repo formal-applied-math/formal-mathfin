@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.SmoothComparison
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.StationaryPutCap
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.SmoothComparison
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.StationaryPutCap
 
 /-!
 # A comparison principle on cylinders
@@ -35,7 +35,7 @@ MSC 35R35, MSC 35K10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Stopping Set Filter MeasureTheory ProbabilityTheory
 open scoped Topology NNReal
@@ -144,4 +144,4 @@ theorem smooth_lower_on_cylinder {k h : ℝ} (hk : 0 ≤ k)
   intro z hz
   exact neg_le_neg_iff.mp (hh z hz)
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

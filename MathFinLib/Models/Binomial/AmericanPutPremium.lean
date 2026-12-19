@@ -5,11 +5,11 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.Model
-public import MathFin.Models.Binomial.American
-public import MathFin.Models.Binomial.Bermudan
-public import MathFin.Models.Binomial.Market
-public import MathFin.Models.Binomial.AmericanMarket
+public import MathFinLib.Models.Binomial.Model
+public import MathFinLib.Models.Binomial.American
+public import MathFinLib.Models.Binomial.Bermudan
+public import MathFinLib.Models.Binomial.Market
+public import MathFinLib.Models.Binomial.AmericanMarket
 
 /-!
 # The American put early-exercise premium in the binomial tree
@@ -93,7 +93,7 @@ MSC 91G20, MSC 60G40, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -447,11 +447,11 @@ theorem binomialPrice_lt_americanPrice_put_of_deep_in_the_money
   binomialPrice_lt_americanPrice_put_of_immediate_exercise_gt_continuation h n
     (immediate_exercise_gt_continuation_of_deep_in_the_money h hr hn hS hSK)
 
-end MathFin
+end MathFinLib
 
 /-! ### The premium read in the binomial market -/
 
-namespace MathFin.Contracts.Binomial
+namespace MathFinLib.Contracts.Binomial
 
 open MeasureTheory
 open scoped NNReal
@@ -467,12 +467,12 @@ exercise node (`binomialPrice_lt_americanPrice_put_of_immediate_exercise_gt_cont
 makes the market prices differ strictly. The market is taken at unit step with horizon `N`. -/
 theorem price_europeanPut_lt_americanPrice_of_immediate_exercise_gt_continuation
     {S₀ u d ρ K : ℝ} {q p : ℝ≥0} (hq : q ≤ 1) (hp0 : 0 < p) (hp : p < 1) (hS₀ : 0 < S₀)
-    (hna : MathFin.BinomialNoArb u d ρ) (hqcrr : MathFin.crrUpProb u d ρ = q) (N : ℕ)
+    (hna : MathFinLib.BinomialNoArb u d ρ) (hqcrr : MathFinLib.crrUpProb u d ρ = q) (N : ℕ)
     (hw : ∃ j i : ℕ, j + i + 1 ≤ N ∧
-      MathFin.binomialOptionPriceOnePeriod u d ρ
-        (MathFin.americanPrice u d ρ (fun S' ↦ max (K - S') 0) (N - j - i - 1)
+      MathFinLib.binomialOptionPriceOnePeriod u d ρ
+        (MathFinLib.americanPrice u d ρ (fun S' ↦ max (K - S') 0) (N - j - i - 1)
           (S₀ * u ^ j * d ^ i * u))
-        (MathFin.americanPrice u d ρ (fun S' ↦ max (K - S') 0) (N - j - i - 1)
+        (MathFinLib.americanPrice u d ρ (fun S' ↦ max (K - S') 0) (N - j - i - 1)
           (S₀ * u ^ j * d ^ i * d))
       < max (K - S₀ * u ^ j * d ^ i) 0) :
     (market (coinFlipMeasure p hp.le) S₀ u d ρ zero_le_one).price (coinFlipMeasure q hq)
@@ -490,7 +490,7 @@ theorem price_europeanPut_lt_americanPrice_of_immediate_exercise_gt_continuation
   conv at hA => rw [show ⌊((N : ℝ≥0) : ℝ) / 1⌋₊ = N from by push_cast; simp]
   unfold europeanPut
   rw [hE, hA]
-  exact MathFin.binomialPrice_lt_americanPrice_put_of_immediate_exercise_gt_continuation
+  exact MathFinLib.binomialPrice_lt_americanPrice_put_of_immediate_exercise_gt_continuation
     hna N hw
 
 /-- **In the binomial market, the European put is strictly worth less than the American put
@@ -500,14 +500,14 @@ remaining tree ends in the money (`S₀ * u ^ N ≤ K`) has its immediate-exerci
 strictly: the early-exercise premium of the put, read in the market, is positive. -/
 theorem price_europeanPut_lt_americanPrice_of_deep_in_the_money
     {S₀ u d ρ K : ℝ} {q p : ℝ≥0} (hq : q ≤ 1) (hp0 : 0 < p) (hp : p < 1) (hS₀ : 0 < S₀)
-    (hna : MathFin.BinomialNoArb u d ρ) (hqcrr : MathFin.crrUpProb u d ρ = q) (hρ : 0 < ρ)
+    (hna : MathFinLib.BinomialNoArb u d ρ) (hqcrr : MathFinLib.crrUpProb u d ρ = q) (hρ : 0 < ρ)
     {N : ℕ} (hN : 1 ≤ N) (hSK : S₀ * u ^ N ≤ K) :
     (market (coinFlipMeasure p hp.le) S₀ u d ρ zero_le_one).price (coinFlipMeasure q hq)
         (europeanPut K (N : ℝ≥0))
     < (market (coinFlipMeasure p hp.le) S₀ u d ρ zero_le_one).americanPrice
         (coinFlipMeasure q hq) (europeanPutPayoff K) (N : ℝ≥0) :=
   price_europeanPut_lt_americanPrice_of_immediate_exercise_gt_continuation hq hp0 hp hS₀ hna
-    hqcrr N (MathFin.immediate_exercise_gt_continuation_of_deep_in_the_money hna hρ hN hS₀ hSK)
+    hqcrr N (MathFinLib.immediate_exercise_gt_continuation_of_deep_in_the_money hna hρ hN hS₀ hSK)
 
-end MathFin.Contracts.Binomial
+end MathFinLib.Contracts.Binomial
 

@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Slope
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.InteriorRegularity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.InteriorRegularity
 
 /-! # Excluding an instantaneous interval of continuation
 
@@ -35,7 +35,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped Topology ContDiff NNReal
@@ -211,4 +211,4 @@ theorem canonicalPrice_no_instantaneous_interval {k h c ρ a : ℝ} (hk : 0 < k)
   dsimp [δ]
   linarith
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

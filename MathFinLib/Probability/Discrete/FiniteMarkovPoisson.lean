@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.FiniteMarkovChain
+public import MathFinLib.Probability.Discrete.FiniteMarkovChain
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.LinearAlgebra.Dimension.RankNullity
 
@@ -24,9 +24,9 @@ bounded remainder, which is how the almost-sure ergodic theorem is proved
 
 ## Main results
 
-* `MathFin.FiniteMarkov.eq_of_mulVec_eq_self`: a `P`-harmonic function of an irreducible chain is
+* `MathFinLib.FiniteMarkov.eq_of_mulVec_eq_self`: a `P`-harmonic function of an irreducible chain is
   constant.
-* `MathFin.FiniteMarkov.exists_poisson_solution`: `(I - P) g = f - π f` is solvable.
+* `MathFinLib.FiniteMarkov.exists_poisson_solution`: `(I - P) g = f - π f` is solvable.
 
 ## References
 
@@ -41,7 +41,7 @@ fundamental matrix, MSC 60J10
 
 @[expose] public section
 
-namespace MathFin.FiniteMarkov
+namespace MathFinLib.FiniteMarkov
 
 open Matrix Module
 
@@ -108,4 +108,4 @@ theorem exists_poisson_solution [Nonempty S] (hP : P ∈ rowStochastic ℝ S)
   obtain ⟨g, hg⟩ := hmem
   exact ⟨g, by rw [← hT]; exact hg⟩
 
-end MathFin.FiniteMarkov
+end MathFinLib.FiniteMarkov

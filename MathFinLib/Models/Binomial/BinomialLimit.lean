@@ -5,13 +5,13 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.Binomial
-public import MathFin.Models.BlackScholes.BlackScholes
-public import MathFin.Models.Binomial.CRRClosedForm
-public import MathFin.Models.Binomial.CRRDigital
-public import MathFin.Models.Binomial.CRRFourierUpper
-public import MathFin.Models.Binomial.Market
-public import MathFin.Models.BlackScholes.Price
+public import MathFinLib.Models.Binomial.Binomial
+public import MathFinLib.Models.BlackScholes.BlackScholes
+public import MathFinLib.Models.Binomial.CRRClosedForm
+public import MathFinLib.Models.Binomial.CRRDigital
+public import MathFinLib.Models.Binomial.CRRFourierUpper
+public import MathFinLib.Models.Binomial.Market
+public import MathFinLib.Models.BlackScholes.Price
 
 /-!
 # One contract in two models: the tree's value converges to the Black–Scholes value
@@ -72,7 +72,7 @@ MSC 91G20, JEL G13
 open MeasureTheory Filter
 open scoped NNReal Topology
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -125,9 +125,9 @@ theorem tendsto_binomial_value_digitalCall {Q : Measure Ω} [IsProbabilityMeasur
       exact (Binomial.value_digitalCall _
         (Real.coe_toNNReal _ (crrProb_mem_Icc hna n).1).symm S₀ K (hTN n)).symm
 
-end MathFin.Contracts
+end MathFinLib.Contracts
 
-namespace MathFin.Contracts.Binomial
+namespace MathFinLib.Contracts.Binomial
 
 /-- The `n`-step Cox–Ross–Rubinstein market, with physical law `P` for the flips. -/
 noncomputable def crrMarket (P : Measure (ℕ → Bool)) (S r σ : ℝ) (T : ℝ≥0)
@@ -185,4 +185,4 @@ theorem tendsto_crr_price_europeanCall {P Q : ℕ → Measure (ℕ → Bool)}
       (tendsto_const_div_atTop_nhds_zero_nat
         (K * Real.exp (-(r * T)) * crrFourierCoefficient r σ T / Real.pi))
 
-end MathFin.Contracts.Binomial
+end MathFinLib.Contracts.Binomial

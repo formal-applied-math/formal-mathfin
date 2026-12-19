@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.RealRoots.SignVariations
+public import MathFinLib.Probability.Analysis.RealRoots.SignVariations
 public import Mathlib.LinearAlgebra.QuadraticForm.Signature
 
 /-! # Signature of a symmetric matrix from its characteristic polynomial
@@ -108,7 +108,7 @@ theorem sigNeg_smul_of_pos {V : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDi
     simp
   rw [← sigPos_neg, he, sigPos_smul_of_pos _ c hc, sigPos_neg]
 
-namespace MathFin
+namespace MathFinLib
 open Matrix Polynomial
 
 /-- The signature `sigPos - sigNeg` of the quadratic form of a matrix. -/
@@ -150,4 +150,4 @@ theorem signatureTest_smul_pos {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
   rw [toQuadraticForm'_smul, sigPos_smul_of_pos _ c hc,
     sigNeg_smul_of_pos _ c hc]
 
-end MathFin
+end MathFinLib

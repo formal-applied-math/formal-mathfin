@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.Independence.Basic
 
@@ -50,7 +50,7 @@ sum of exponentials, MSC 60E05, MSC 60G55
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -277,4 +277,4 @@ theorem sum_iidExp_law_gammaMeasure [IsProbabilityMeasure μ] {r : ℝ} (hr : 0 
 
 end ErlangSum
 
-end MathFin
+end MathFinLib

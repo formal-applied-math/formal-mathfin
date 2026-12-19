@@ -5,7 +5,7 @@ Authors: Adam Benenson
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
@@ -150,7 +150,7 @@ theorem integral_Ioi_div_sq_le_of_latticeGaussian {P γ : ℝ} (hP : 0 < P) (hγ
 
 end LatticeGaussianTail
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Set
 
@@ -250,4 +250,4 @@ theorem integral_signedStepCharFun_pow_tail_le (w a V : ℝ) (n : ℕ)
   rw [← hV]
   field_simp [ha.ne', hnR.ne', Real.pi_ne_zero]
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.PDE
 
 /-!
 # Spatial and time-volatility scaling of the Black–Scholes call
@@ -46,7 +46,7 @@ Black–Scholes, scaling, homogeneity, total variance, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- `d₁` is unchanged when spot and strike are scaled together by a nonzero `c`. -/
 theorem bsd1_scale {S K r σ τ c : ℝ} (hc : c ≠ 0) :
@@ -101,4 +101,4 @@ theorem bsCallFormula_timeScale {K r σ S τ c : ℝ} (hc : 0 < c) :
   unfold bsCallFormula
   rw [bsd1_timeScale hc, bsd2_timeScale hc, hexp]
 
-end MathFin
+end MathFinLib

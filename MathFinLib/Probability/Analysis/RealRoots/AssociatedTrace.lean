@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.RealRoots.ProductSignature
-public import MathFin.Probability.Analysis.RealRoots.TraceForm
+public import MathFinLib.Probability.Analysis.RealRoots.ProductSignature
+public import MathFinLib.Probability.Analysis.RealRoots.TraceForm
 public import Mathlib.RingTheory.Trace.Basic
 
 /-! # Weighted trace forms of associated polynomials
@@ -32,7 +32,7 @@ Hermite trace form, associated polynomial, signature, MSC 15A63, MSC 12D10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 open Polynomial
 
 /-- Changing the defining polynomial by a unit preserves the weighted trace
@@ -56,4 +56,4 @@ theorem weightedTraceForm_associated_signature (f g q : ℝ[X])
       formSignature (weightedTraceForm g q).toQuadraticMap :=
   formSignature_eq_of_equivalent (weightedTraceForm_associated_equivalent f g q h)
 
-end MathFin
+end MathFinLib

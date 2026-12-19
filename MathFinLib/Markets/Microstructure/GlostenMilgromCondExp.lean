@@ -5,13 +5,13 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Markets.Microstructure.GlostenMilgrom
+public import MathFinLib.Markets.Microstructure.GlostenMilgrom
 public import Mathlib.Probability.Kernel.Condexp
 
 /-!
 # Glosten–Milgrom quotes as conditional expectations
 
-`MathFin.Markets.Microstructure.GlostenMilgrom` writes the market maker's quotes as integrals
+`MathFinLib.Markets.Microstructure.GlostenMilgrom` writes the market maker's quotes as integrals
 against
 conditioned measures: the ask is `∫ V ∂μ[|B]` on the buy event `B`, the bid `∫ V ∂μ[|Bᶜ]` on the
 sell event. This file identifies the quote process with Mathlib's conditional expectation
@@ -50,7 +50,7 @@ adverse selection, martingale, MSC 91B26, MSC 60G42, JEL D82
 
 @[expose] public section
 
-namespace MathFin.Execution
+namespace MathFinLib.Execution
 
 open MeasureTheory ProbabilityTheory MeasurableSpace
 
@@ -108,4 +108,4 @@ theorem buyProb_mul_postBuy_add_sellProb_mul_postSell {θ p : ℝ} (hb : 1 + p *
     mul_comm (1 - p * (2 * θ - 1)), mul_div_mul_right _ _ hb, mul_div_mul_right _ _ hs]
   ring
 
-end MathFin.Execution
+end MathFinLib.Execution

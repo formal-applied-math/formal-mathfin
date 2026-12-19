@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.SheetData
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.TraceLaw
+public import MathFinLib.Probability.Fourier.SpectralPackets.SheetData
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.TraceLaw
 
 /-!
 # Matching the continued formula to the rate transform
@@ -34,7 +34,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 
 open Set MeasureTheory Filter
 open scoped Topology
@@ -110,4 +110,4 @@ theorem sheetM_eq_rateTransform (hρ : 0 < ρ) (hw : Spectrum T ρ w)
   rw [Ioc_union_Ioi_eq_Ioi hD0.le, htail'] at hsplit
   exact hsplit.symm
 
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Probability.Laws.Quantile
-public import MathFin.Probability.Gaussian.GaussianCDFDeriv
+public import MathFinLib.Probability.Laws.Quantile
+public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
 public import Mathlib.Analysis.Calculus.Deriv.Inverse
 
 /-!
@@ -56,7 +56,7 @@ MSC 60E05, MSC 62G30
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
@@ -203,19 +203,19 @@ lemma tendsto_PhiInv_nhdsLT_one : Tendsto PhiInv (𝓝[<] 1) atTop := by
   filter_upwards [hmem] with p hp
   exact ((lt_PhiInv_iff ⟨(Phi_pos M).trans hp.1, hp.2⟩).2 hp.1).le
 
-end MathFin
+end MathFinLib
 
 namespace Mathlib.Meta.Positivity
 open Lean.Meta Qq
 
 /-- Extension for the `positivity` tactic: the standard normal CDF `Φ` is positive. -/
-@[positivity MathFin.Phi _]
+@[positivity MathFinLib.Phi _]
 meta def evalPhi : PositivityExt where eval {u α} _ pα? e :=
   match pα? with | none => pure .none | some _ => do
   match u, α, e with
-  | 0, ~q(ℝ), ~q(MathFin.Phi $a) =>
+  | 0, ~q(ℝ), ~q(MathFinLib.Phi $a) =>
     assertInstancesCommute
-    pure (.positive q(MathFin.Phi_pos $a))
+    pure (.positive q(MathFinLib.Phi_pos $a))
   | _, _, _ => throwError "not Phi"
 
 end Mathlib.Meta.Positivity

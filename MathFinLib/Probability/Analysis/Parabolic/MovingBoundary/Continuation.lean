@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Existence
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Horizontal
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Existence
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Horizontal
 
 /-! # Analyticity at every positive time and decay on a right half-plane
 
@@ -35,7 +35,7 @@ MSC 35R35, MSC 35K10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -113,4 +113,4 @@ theorem analytic (hm : D.Model Q) :
 
 end Data
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

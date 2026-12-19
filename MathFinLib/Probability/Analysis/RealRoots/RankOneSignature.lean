@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.LinearAlgebra.QuadraticForm.Signature
 public import Mathlib.Analysis.RCLike.Lemmas
 
@@ -38,7 +38,7 @@ rank-one quadratic form, signature of a form, MSC 15A63, MSC 12D10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- The signature `sigPos − sigNeg` of a real quadratic form. -/
 noncomputable def formSignature {V : Type*} [AddCommGroup V] [Module ℝ V]
@@ -118,4 +118,4 @@ theorem formSignature_rankOne {V : Type*} [AddCommGroup V] [Module ℝ V]
     have hp : sigPos Q = 1 := by omega
     simp [formSignature, ← sigPos_neg, hp, hn, ha]
 
-end MathFin
+end MathFinLib

@@ -5,12 +5,12 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Models.ModelFree.CallPriceFunction
-public import MathFin.Models.ModelFree.CarrMadanMarket
+public import MathFinLib.Init
+public import MathFinLib.Models.ModelFree.CallPriceFunction
+public import MathFinLib.Models.ModelFree.CarrMadanMarket
 public import Mathlib.Analysis.Calculus.LHopital
 public import Mathlib.Analysis.Convex.Continuous
-public import MathFin.Probability.Analysis.InverseSquareTail
+public import MathFinLib.Probability.Analysis.InverseSquareTail
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -77,9 +77,9 @@ put-call parity, Carr–Madan, JEL G13, MSC 91G20
 
 open Filter MeasureTheory Set Topology
 open scoped NNReal
-open MathFin.Contracts
+open MathFinLib.Contracts
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **The tail of the strike strip is bounded by `C A / A`** (White eq. (15)). For a normalised
 call price function `C` and `A > 0`, monotonicity in the strike bounds the strip integrand
@@ -434,4 +434,4 @@ theorem IsNormalizedCallPrice.smallStrikeIntegral_diverge {C : ℝ → ℝ}
     linarith [hmono, hval, hsplit, hpos2]
   exact tendsto_atTop_mono' (𝓝[>] (0 : ℝ)) hminor
     (StripTail.tendsto_const_sub_log (by linarith) (c := Real.log m))
-end MathFin
+end MathFinLib

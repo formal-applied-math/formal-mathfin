@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Tactic
 
@@ -31,7 +31,7 @@ quadratic formula, roots, MSC 12D10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- The upper branch `(-β + Real.sqrt (β ^ 2 + 4 * ρ)) / 2` of the quadratic formula for
 `z ^ 2 + β * z - ρ = 0`. -/
@@ -64,4 +64,4 @@ theorem roots_sum_product {β ρ : ℝ} (hρ : 0 ≤ ρ) :
   unfold positiveRoot negativeRoot
   constructor <;> nlinarith
 
-end MathFin
+end MathFinLib

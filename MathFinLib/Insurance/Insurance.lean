@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Adam Kiezun
 -/
 module
 
-public import MathFin.Insurance.Mortality
-public import MathFin.Models.Rates.ZCB
+public import MathFinLib.Insurance.Mortality
+public import MathFinLib.Models.Rates.ZCB
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -73,7 +73,7 @@ actuarial present value, MSC 91G05, JEL G22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset Filter Topology
 
@@ -164,4 +164,4 @@ theorem wholeLife_add_endowment_eq_annuityDue (S : ℕ → ℝ) (hS0 : S 0 = 1) 
   simpa using tendsto_nhds_unique_of_forall hL hR
     (term_add_endowment_eq_annuityDue S hS0 v)
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Grid.OrderedSampling
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.VerificationPrinciple
+public import MathFinLib.Models.BlackScholes.American.Stopping.Grid.OrderedSampling
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.VerificationPrinciple
 
 /-! # A bounded continuous supermartingale stopped at a value-preserving rule
 
@@ -42,7 +42,7 @@ optimal stopping, MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped NNReal Topology
@@ -50,7 +50,7 @@ open scoped NNReal Topology
 variable {Ω : Type*} [MeasurableSpace Ω] {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›}
 
 /-- The two-valued rule stopping at `i` on the event `A ∈ 𝓕 i` and at `j` off it. -/
-noncomputable def _root_.MathFin.StoppingRule.binary {i j : ℝ≥0} (hij : i ≤ j) (A : Set Ω)
+noncomputable def _root_.MathFinLib.StoppingRule.binary {i j : ℝ≥0} (hij : i ≤ j) (A : Set Ω)
     (hA : MeasurableSet[𝓕 i] A) : StoppingRule 𝓕 j := by
   classical
   refine ⟨fun ω => if ω ∈ A then i else j,?_,?_⟩
@@ -146,4 +146,4 @@ theorem expectedReward_eq_initial_iff_stopped_martingale {W : ℝ≥0 → Ω →
       ((integral_congr_ae hcontact).trans h),
     expectedReward_eq_initial_of_contact_martingale hc hb θ hcontact⟩
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

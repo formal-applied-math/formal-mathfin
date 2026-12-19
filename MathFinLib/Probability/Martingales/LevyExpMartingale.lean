@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Martingales.LevyQuadraticSums
-public import MathFin.Probability.Brownian.ExpMartingaleQBrownian
-public import MathFin.Probability.Martingales.MartingaleSetIntegral
+public import MathFinLib.Probability.Martingales.LevyQuadraticSums
+public import MathFinLib.Probability.Brownian.ExpMartingaleQBrownian
+public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
 public import Mathlib.MeasureTheory.Order.Group.Lattice
 
 /-!
@@ -78,7 +78,7 @@ characteristic function, MSC 60G44, MSC 60J65, MSC 60E10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace LevyExpMartingale
 
 open MeasureTheory ProbabilityTheory Filter Topology Set Finset LevyQuadraticSums
@@ -478,4 +478,4 @@ theorem isExpQMartingale (hM : Martingale M 𝓕 P)
     setIntegral_exp_eq (A := fun t _ ↦ (t : ℝ)) isSlowClock_id hM hM2 hK hcont a hst hS
 
 end LevyExpMartingale
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaLocalized
-public import MathFin.Probability.Brownian.ExitTime
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaLocalized
+public import MathFinLib.Probability.Brownian.ExitTime
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 
 /-! # The double cutoff of Summit C, and the capped exit-time localizer
 
@@ -66,7 +66,7 @@ MSC 60H05, MSC 60G44, MSC 60G40
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal Topology
@@ -317,4 +317,4 @@ lemma isLocalizingSequence_sigma (hBmeas : ∀ t, Measurable (B t))
   mono := Filter.Eventually.of_forall fun ω _ _ hNM ↦
     min_le_min (exitTime_monotone hBcont ω hNM) (by exact_mod_cast hNM)
 
-end MathFin
+end MathFinLib

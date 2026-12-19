@@ -5,7 +5,7 @@ Authors: Granville Gu, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.CIRYamada
+public import MathFinLib.Models.StochVol.Heston.CIRYamada
 
 /-!
 # Gronwall's inequality on `(0,T]` and `L²` stability of Itô processes
@@ -38,17 +38,18 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 set_option linter.unusedSectionVars false
 
 noncomputable section
-namespace MathFin.Heston
-open MathFin.FilteredIto MathFin.SDEExistence
+namespace MathFinLib.Heston
+open MathFinLib.FilteredIto MathFinLib.SDEExistence
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open MathFin MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIntegralProcessGeneral
-open MathFin.ItoIntegralProcessContinuousModification MathFin.ItoFormulaAdapted
-open MathFin.AdaptedDrift MathFin.ItoIntegralAgainstMartingale
+open MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
+    MathFinLib.ItoIntegralProcessGeneral
+open MathFinLib.ItoIntegralProcessContinuousModification MathFinLib.ItoFormulaAdapted
+open MathFinLib.AdaptedDrift MathFinLib.ItoIntegralAgainstMartingale
 
 /-! ## Gronwall -/
 
@@ -66,7 +67,7 @@ theorem mul_setIntegral_pow_div_factorial (C : ℝ) (n : ℕ) (t : ℝ≥0) :
   have hfun : (fun s : ℝ≥0 => (C * s) ^ n / (n.factorial : ℝ))
       = fun s : ℝ≥0 => (C ^ n / (n.factorial : ℝ)) * (s : ℝ) ^ n := by
     funext s; rw [mul_pow]; ring
-  rw [hfun, integral_const_mul, MathFin.Volterra.setIntegral_pow_Ioc_timeMeasure,
+  rw [hfun, integral_const_mul, MathFinLib.Volterra.setIntegral_pow_Ioc_timeMeasure,
     Nat.factorial_succ, Nat.cast_mul,
     mul_pow]
   have hf : (n.factorial : ℝ) ≠ 0 := by positivity
@@ -229,4 +230,4 @@ theorem norm_sq_l2ItoProcessLp_sub_le (x₀ : ℝ)
 
 end Stability
 
-end MathFin.Heston
+end MathFinLib.Heston

@@ -5,7 +5,7 @@ Authors: Anoop R. Menon, Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import BrownianMotion.StochasticIntegral.DoobLp
 public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 public import Mathlib.MeasureTheory.Integral.MeanInequalities

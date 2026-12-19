@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Laws.CallTransform
+public import MathFinLib.Init
+public import MathFinLib.Probability.Laws.CallTransform
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.Convex.Continuous
 public import Mathlib.Analysis.Convex.Integral
@@ -59,7 +59,7 @@ aggregation, MSC 60E15, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Set
 
@@ -139,4 +139,4 @@ lemma ae_ge_of_ae_ge (h : ConvexOrder μ ν) {t : ℝ}
 
 end ConvexOrder
 
-end MathFin
+end MathFinLib

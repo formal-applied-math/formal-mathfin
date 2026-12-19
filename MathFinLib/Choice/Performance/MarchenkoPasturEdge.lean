@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.Equicorrelation
+public import MathFinLib.Choice.Portfolio.Equicorrelation
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.Order.Ring.Abs
@@ -100,7 +100,7 @@ MSC 60B20, MSC 91G10, JEL C58, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open scoped Topology
 open Filter
@@ -303,4 +303,4 @@ theorem sum_eigenvalues_equicorrelationMatrix (n : Type*) [Fintype n] [Decidable
       = Fintype.card n :=
   sum_eigenvalues_eq_card _ fun i ↦ by simp [equicorrelationMatrix]
 
-end MathFin
+end MathFinLib

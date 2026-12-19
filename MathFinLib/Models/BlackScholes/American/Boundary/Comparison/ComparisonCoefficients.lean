@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.Comparison
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.Comparison
 
 /-!
 # Bounded coefficients of the normalized comparison equation
@@ -38,7 +38,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison
 
 open scoped ContDiff
 
@@ -154,4 +154,4 @@ theorem normalizedDrift_bounded {β ρ : ℝ} (hρ : 0 < ρ) (α c d : ℝ) :
     have he := mul_le_mul_of_nonneg_left hm' (show 0 ≤ 2 * |c| by positivity)
     linarith [abs_nonneg α]
 
-end MathFin.BlackScholes.AmericanPut.Boundary.Comparison
+end MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison

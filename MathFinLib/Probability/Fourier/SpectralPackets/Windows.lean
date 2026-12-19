@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.WindowsBuild
-public import MathFin.Probability.Fourier.SpectralPackets.Algebra
+public import MathFinLib.Probability.Fourier.SpectralPackets.WindowsBuild
+public import MathFinLib.Probability.Fourier.SpectralPackets.Algebra
 
 /-! # The Fourier windows for an exponentially integrable spectrum
 
@@ -30,11 +30,11 @@ Fourier window, Laplace representation, power series, MSC 44A10, MSC 12H05
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 
 /-- For `0 < ρ` and `A ≠ 0`, some Fourier windows structure has relation `Represents T ρ A`. -/
 theorem windows_exists (T : ℝ) {ρ : ℝ} {A : ℂ} (hρ : 0 < ρ) (hA : A ≠ 0) :
     ∃ W : FourierWindows (-(ρ:ℂ)), W.R = Represents T ρ A :=
   windows_of_closure T hρ hA (Represents.product hρ) Represents.jets
 
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

@@ -5,12 +5,12 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.PutGreeks
-public import MathFin.Models.BlackScholes.American.AmericanPutEuropeanBound
-public import MathFin.Models.BlackScholes.American.Stopping.Value.ExerciseRegion
-public import MathFin.Models.BlackScholes.BlackScholesPhysical
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Models.ModelFree.PriceBounds
+public import MathFinLib.Models.BlackScholes.PutGreeks
+public import MathFinLib.Models.BlackScholes.American.AmericanPutEuropeanBound
+public import MathFinLib.Models.BlackScholes.American.Stopping.Value.ExerciseRegion
+public import MathFinLib.Models.BlackScholes.BlackScholesPhysical
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Models.ModelFree.PriceBounds
 
 /-!
 # The strict American premium over the European put
@@ -53,7 +53,7 @@ threshold spot or above, the threshold spot itself being an exercise spot.
   closed form at every spot strictly below the exercise threshold.
 * `bsPutFormula_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold`: the same on the constructed
   Brownian model's usual filtration.
-* `MathFin.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money`:
+* `MathFinLib.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money`:
   the market price of the European put is strictly below the American tower value on the
   deep-in-the-money strip.
 
@@ -72,7 +72,7 @@ MSC 91G20, MSC 60G40, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory ProbabilityTheory Set Boundary
 open scoped NNReal
@@ -168,14 +168,14 @@ theorem bsPutFormula_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold {K r σ
     brownian_completed_measurable hz hK hr hσ hS hT
     (fun u hu => bsPutFormula_le_brownianUsualAmericanPut hK hr.le hσ hu hT) hregion
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
-open MathFin MathFin.BlackScholes.AmericanPut.Stopping
-open MathFin.ItoIntegralL2 (natFiltration)
+open MathFinLib MathFinLib.BlackScholes.AmericanPut.Stopping
+open MathFinLib.ItoIntegralL2 (natFiltration)
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω}
   [IsProbabilityMeasure μ]
@@ -222,4 +222,4 @@ theorem price_europeanPut_lt_americanPutValue_of_deep_in_the_money
   rw [hprice]
   exact h1.trans_le ((le_max_left _ _).trans h2)
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

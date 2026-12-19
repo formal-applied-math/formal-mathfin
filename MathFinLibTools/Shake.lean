@@ -3,8 +3,8 @@ Copyright (c) 2023 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Sebastian Ullrich
 
-Vendored from Lake's `Lake/CLI/Shake.lean` (Lean v4.35.0) and modified for MathFin by
-Raphael Coelho, 2026: see "MathFin's change" below.
+Vendored from Lake's `Lake/CLI/Shake.lean` (Lean v4.35.0) and modified for MathFinLib by
+Raphael Coelho, 2026: see "MathFinLib's change" below.
 -/
 module
 
@@ -17,7 +17,7 @@ meta import Lean.Parser.Module
 
 /-! # Shake: A Lean import minimizer
 
-## MathFin's change
+## MathFinLib's change
 
 A module that registers a `positivity`, `norm_num`, `inclusion` or `echelon` extension records an
 *extra reverse use* (`recordExtraRevUseOfCurrentModule`): since the use of an extension at a call
@@ -25,11 +25,11 @@ site is not tracked, `lake shake` preserves such a module in every file whose im
 Against `import Mathlib` that keeps every Mathlib leaf that registers one, so a whole-Mathlib file
 is "narrowed" to a block of a dozen unrelated leaves (Euclidean altitudes, the von Mangoldt
 function, multinomials), behind which the imports it uses hide. Here only the selected packages'
-own modules are preserved that way (`MathFin.Init`'s `shake: keep-downstream` included). A file
+own modules are preserved that way (`MathFinLib.Init`'s `shake: keep-downstream` included). A file
 that did rely on an upstream extension (a `positivity` or `norm_num` call that needs it) fails
 the narrowed build and names the module itself.
 
-`lake exe mathfin_shake` takes `lake shake`'s flags (`--fix --add-public --keep-implied
+`lake exe mathfinlib_shake` takes `lake shake`'s flags (`--fix --add-public --keep-implied
 --keep-public --keep-prefix --explain --trace`) and module names. The import-shake workflow runs it.
 
 This command will check the current project (or a specified target module) and all dependencies for
@@ -40,7 +40,7 @@ recorded by `recordExtraModUse` and friends.
 
 open Lean
 
-namespace MathFinTools.Shake
+namespace MathFinLibTools.Shake
 
 /-- The parsed CLI arguments for shake. -/
 public structure Args where
@@ -431,7 +431,7 @@ def visitModule (pkgs : Array Name) (srcSearchPath : SearchPath)
     (i : Nat) (needs : Needs) (headerStx : TSyntax ``Parser.Module.header) (args : Args)
     (addOnly := false) : StateT State IO Unit := do
   let modName := (← get).modNames[i]!
-  -- MathFin's change: an upstream module's extra reverse use (an untracked extension
+  -- MathFinLib's change: an upstream module's extra reverse use (an untracked extension
   -- registration) is not preserved downstream; see the module docstring
   if pkgs.any (·.isPrefixOf modName) && isExtraRevModUse (← get).env i then
     modify fun s => { s with preserve := s.preserve.union (if args.addPublic then .pub else .priv) {i} }
@@ -703,7 +703,7 @@ public def run (args : Args) (srcSearchPath : SearchPath := {}) : IO UInt32 := d
   let s := s.markAllExported
   let mut env ← finalizeImport s (isModule := true) imps {} (leakEnv := true) (loadExts := false)
   if env.header.moduleData.any (!·.isModule) then
-    throw <| .userError "`mathfin_shake` only works with `module`s currently"
+    throw <| .userError "`mathfinlib_shake` only works with `module`s currently"
   -- the one env ext we want to initialize
   let is := indirectModUseExt.toEnvExtension.getState env
   let newState ← indirectModUseExt.addImportedFn is.importedEntries { env := env, opts := {} }
@@ -798,11 +798,11 @@ public def cli (argv : List String) : IO UInt32 := do
     | "--gh-style" => args := { args with githubStyle := true }
     | _ =>
       if a.startsWith "-" then
-        throw <| .userError s!"mathfin_shake: unknown flag {a}"
+        throw <| .userError s!"mathfinlib_shake: unknown flag {a}"
       args := { args with mods := args.mods.push a.toName }
   run args ((⟨"."⟩ : System.FilePath) :: srcPath)
 
-end MathFinTools.Shake
+end MathFinLibTools.Shake
 
 public def main (argv : List String) : IO UInt32 :=
-  MathFinTools.Shake.cli argv
+  MathFinLibTools.Shake.cli argv

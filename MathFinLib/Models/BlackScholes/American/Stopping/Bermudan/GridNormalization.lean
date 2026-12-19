@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.BrownianBellman
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.BrownianBellman
 
 /-! # Exact strike and time rescaling of finite-grid American put prices
 
@@ -32,7 +32,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -119,4 +119,4 @@ theorem brownianGridPrice_normalization {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 <
   · rw [Real.coe_toNNReal _ ha.le]
     ring
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

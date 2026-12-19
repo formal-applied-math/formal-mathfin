@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailRecovery
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailRecovery
 
 /-!
 # An explicit convexity deadline for the put exercise boundary
@@ -33,7 +33,7 @@ American put, exercise boundary, late maturity, convexity, MSC 35R35, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 
 open Set Filter Stopping Boundary Boundary.Comparison
 open scoped Topology ContDiff
@@ -140,4 +140,4 @@ theorem canonicalLogBoundary_convexOn_after_recoveryDeadline (hk : 0 < k) (hh : 
 
 end
 
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

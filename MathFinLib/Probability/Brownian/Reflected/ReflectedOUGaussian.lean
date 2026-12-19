@@ -5,9 +5,9 @@ Authors: Anoop R. Menon, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Reflected.ReflectedOUPath
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralByParts
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralCut
+public import MathFinLib.Probability.Brownian.Reflected.ReflectedOUPath
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralByParts
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralCut
 
 /-!
 # The integrating-factor driver is a time-changed Brownian motion
@@ -23,17 +23,17 @@ inverse clock, `s ↦ M (clock⁻¹ s)` is a Brownian motion.
 
 ## Main definitions
 
-* `MathFin.ReflectedOU.integralProcess`: the pathwise integral process `M`.
-* `MathFin.ReflectedOU.clockBrownian`: `M` read at the inverse clock.
+* `MathFinLib.ReflectedOU.integralProcess`: the pathwise integral process `M`.
+* `MathFinLib.ReflectedOU.clockBrownian`: `M` read at the inverse clock.
 
 ## Main results
 
-* `MathFin.ReflectedOU.integralProcess_ae_eq_wiener`: at each `t ≤ T`, `M_t` is almost surely the
+* `MathFinLib.ReflectedOU.integralProcess_ae_eq_wiener`: at each `t ≤ T`, `M_t` is almost surely the
   Wiener integral over the horizon `T` of the kernel `G e^{ν·} 𝟙_{(0,t]}`.
-* `MathFin.ReflectedOU.isGaussianProcess_integralProcess`,
-  `MathFin.ReflectedOU.integralProcess_covariance`: `M` is a centred Gaussian process with
+* `MathFinLib.ReflectedOU.isGaussianProcess_integralProcess`,
+  `MathFinLib.ReflectedOU.integralProcess_covariance`: `M` is a centred Gaussian process with
   covariance `clock ν G (s ∧ t)`.
-* `MathFin.ReflectedOU.clockBrownian_isBrownian`: `s ↦ M (clock⁻¹ s)` is a Brownian motion.
+* `MathFinLib.ReflectedOU.clockBrownian_isBrownian`: `s ↦ M (clock⁻¹ s)` is a Brownian motion.
 
 ## Source
 
@@ -41,8 +41,8 @@ The integral process, its Gaussianity and covariance, and the clocked Brownian m
 Menon's, from MindFormal (commit `f21542b`, `MindFormal/Tools/ReflectedOU/ExpIntegral.lean`,
 `ProcessLaw.lean`, Apache-2.0). Changes in this port: the identification of the pathwise integral
 with the Wiener integral goes through this library's Riemann-sum bridge
-(`MathFin.WienerByParts.wienerIntegralLp_kernelLp_ae_eq`) and the cut-off kernels of
-`MathFin.WienerCut`, in place of MindFormal's Itô filtration.
+(`MathFinLib.WienerByParts.wienerIntegralLp_kernelLp_ae_eq`) and the cut-off kernels of
+`MathFinLib.WienerCut`, in place of MindFormal's Itô filtration.
 
 ## References
 
@@ -60,11 +60,11 @@ MSC 60J65
 
 noncomputable section
 
-namespace MathFin.ReflectedOU
+namespace MathFinLib.ReflectedOU
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal ENNReal InnerProductSpace
-open MathFin.WienerByParts MathFin.WienerCut WienerIntegralL2
+open MathFinLib.WienerByParts MathFinLib.WienerCut WienerIntegralL2
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -262,4 +262,4 @@ theorem integralProcess_clock {ν G : ℝ} (hν : 0 < ν) (hG : 0 < G) (B : ℝ�
     (ω : Ω) : integralProcess ν G B t ω = clockBrownian hν hG B (clockNN hν G t) ω := by
   simp only [clockBrownian, inverse_clock]
 
-end MathFin.ReflectedOU
+end MathFinLib.ReflectedOU

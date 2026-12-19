@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Obstacle.OneSidedContact
-public import MathFin.Probability.Analysis.Parabolic.Maximum
+public import MathFinLib.Models.BlackScholes.American.Boundary.Obstacle.OneSidedContact
+public import MathFinLib.Probability.Analysis.Parabolic.Maximum
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
@@ -37,7 +37,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open Set Filter
 open scoped Topology ContDiff
@@ -107,4 +107,4 @@ theorem boundary_test_residual_pos {k h : ℝ} {p U : ℝ → ℝ → ℝ} {b : 
 
 end DividendPutSolution
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

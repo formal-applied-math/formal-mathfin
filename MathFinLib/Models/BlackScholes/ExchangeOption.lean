@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.GarmanNormalForm
-public import MathFin.Pricing.Numeraire
+public import MathFinLib.Models.BlackScholes.GarmanNormalForm
+public import MathFinLib.Pricing.Numeraire
 
 /-!
 # Margrabe's exchange option: a two-asset option that is a one-asset BS problem
@@ -37,7 +37,8 @@ The price-level formula (`margrabe_price_via_call`) prices the exchange option
 in the `S²`-numeraire as a vanilla `bs_call_formula` call on the ratio
 `R = S¹/S²`. Its pricing primitive is `BSCallHyp` for the ratio — the same
 abstraction `bs_call_formula` takes for any underlying.
-`MathFin/Models/BlackScholes/MargrabeGrounding.lean` (`margrabe_bsCallHyp_of_gaussian`) constructs
+`MathFinLib/Models/BlackScholes/MargrabeGrounding.lean` (`margrabe_bsCallHyp_of_gaussian`)
+constructs
 that primitive from a joint two-GBM Gaussian model: under an Esscher tilt `Q` of the model
 measure, a standard-normal driver drives the actual ratio `S¹_T/S²_T` (`Q` is not the
 `S²`-numéraire measure: see that file). The same file proves the price-level statement directly
@@ -80,7 +81,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -292,4 +293,4 @@ theorem exchangeOption_numeraire_price
   exact changeOfNumeraire (Q := Q) (X := fun ω ↦ max (S1T ω - S2T ω) 0) (BT := BT) (NT := S2T)
     hS2meas hBTmeas hS2pos hBTpos hB0 hS20
 
-end MathFin
+end MathFinLib

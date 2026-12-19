@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.MultiPeriodFTAP
-public import MathFin.Models.Binomial.Binomial
-public import MathFin.Pricing.ReplicationPricing
+public import MathFinLib.Models.Binomial.MultiPeriodFTAP
+public import MathFinLib.Models.Binomial.Binomial
+public import MathFinLib.Pricing.ReplicationPricing
 
 /-!
 # The capital of the complete market's hedge is the contract's value
@@ -56,7 +56,7 @@ martingale representation, MSC 91G20, MSC 60G42, JEL G13
 
 @[expose] public section
 
-namespace MathFin.Contracts.Binomial
+namespace MathFinLib.Contracts.Binomial
 
 open MeasureTheory
 open scoped NNReal
@@ -109,4 +109,4 @@ theorem exists_hedge_eq_value (hS₀ : 0 < S₀) (hna : BinomialNoArb u d ρ) {p
     exact integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ (hflips ω).symm)
   exact hx ▸ hrep
 
-end MathFin.Contracts.Binomial
+end MathFinLib.Contracts.Binomial

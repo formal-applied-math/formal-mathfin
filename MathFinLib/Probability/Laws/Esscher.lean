@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Init
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import Mathlib.Analysis.Analytic.IsolatedZeros
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.MeasureTheory.Measure.Tilted
@@ -72,7 +72,7 @@ moment generating function, MSC 60E10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter
 open scoped NNReal Topology
@@ -221,4 +221,4 @@ lemma gaussianReal_withDensity_exp (v : ℝ≥0) (θ : ℝ) :
     _ = gaussianReal (0 + θ * v) v := gaussianReal_tilted_const_mul 0 v θ
     _ = gaussianReal (θ * v) v := by rw [zero_add]
 
-end MathFin
+end MathFinLib

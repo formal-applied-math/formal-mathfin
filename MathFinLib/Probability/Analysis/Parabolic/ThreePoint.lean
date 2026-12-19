@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.Valley
+public import MathFinLib.Probability.Analysis.Parabolic.Valley
 
 /-! # Removing smoothing from the three-point maximum principle
 
@@ -26,7 +26,7 @@ three-point maximum principle, positive superlevel sets, smoothing removal, unim
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set
 open scoped ContDiff
@@ -78,4 +78,4 @@ theorem parabolic_three_point_bound {U D : ℝ → ℝ → ℝ} {b : ℝ → ℝ
   have hδeq : 4*δ = gap := by dsimp [δ]; ring
   nlinarith
 
-end MathFin
+end MathFinLib

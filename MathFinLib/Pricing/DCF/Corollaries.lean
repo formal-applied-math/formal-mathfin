@@ -5,7 +5,7 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.MarketValue
+public import MathFinLib.Pricing.DCF.MarketValue
 
 /-!
 # Date-zero DCF valuation
@@ -35,7 +35,7 @@ discounted cash flow, firm valuation, cost of capital, MSC 91G50, JEL G32
 
 open MeasureTheory
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {k : ℕ → ℝ} {T : ℕ}
@@ -61,4 +61,4 @@ theorem valuation_under_subjective_measure_zero_constRate (h : ValuationInputs P
   have hsT : s ≤ T := (Finset.mem_Ioc.mp hs).2
   rw [discountDenom_zero_eq_pow (fun i hi => hconst i (hi.trans_le hsT))]
 
-end MathFin.DCF
+end MathFinLib.DCF

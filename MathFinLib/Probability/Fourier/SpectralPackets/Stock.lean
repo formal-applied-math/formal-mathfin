@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.StockModes
-public import MathFin.Probability.Fourier.SpectralPackets.Product
+public import MathFinLib.Probability.Fourier.SpectralPackets.StockModes
+public import MathFinLib.Probability.Fourier.SpectralPackets.Product
 
 /-!
 # Passing the rate data from a logarithmic gap to its stock gap
@@ -33,7 +33,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter PowerSeries
 noncomputable section
 
@@ -68,4 +68,4 @@ theorem stock_rep (hρ : 0 < ρ) (hw : Rep T ρ f w) (h0 : coeff 0 a = 0)
       (fun m hm => Modes.stockPower hρ hw.toSpectrum h0 hmode m hm N) s⟩
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

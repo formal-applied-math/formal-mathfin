@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Choice.Portfolio.ConvexQPKKT
+public import MathFinLib.Choice.Portfolio.ConvexQPKKT
 
 /-!
 # Cauchy–Schwarz for positive semidefinite forms, and the mean–standard-deviation tradeoff
@@ -21,14 +21,15 @@ the Markowitz mean–variance problem.
 * `pricedReturn_le_of_kkt`: if `x1` satisfies the KKT stationarity, dual-feasibility and
   complementary-slackness conditions of the risk-penalized QP
   `min -μ ⬝ᵥ x + (t₁/2) · x ⬝ᵥ (Sig *ᵥ x)` (with `Sig` PSD and `t₁ ≥ 0`; the KKT machinery is
-  that of `MathFin.Choice.Portfolio.ConvexQPKKT`), then `x1` maximizes the mean–standard-deviation
+  that of `MathFinLib.Choice.Portfolio.ConvexQPKKT`), then `x1` maximizes the
+  mean–standard-deviation
   objective `μ ⬝ᵥ y - t₁·√(x1 ⬝ᵥ (Sig *ᵥ x1)) · √(y ⬝ᵥ (Sig *ᵥ y))` over every feasible `y`.
   Stationarity, rearranged to `μ = t₁ • Sig *ᵥ x1 + ∑ u k • a k`, turns the return gap into
   `t₁ · (Q - X)` plus the complementary-slackness terms (nonpositive at any feasible `y`, by
   `kkt_complementary_term_nonneg`), and Cauchy–Schwarz bounds the bilinear term `Q`.
 
 KKT necessity (that an optimal solution is a KKT point) is not proved; the module certifies
-candidates, as `MathFin.Choice.Portfolio.ConvexQPKKT` does.
+candidates, as `MathFinLib.Choice.Portfolio.ConvexQPKKT` does.
 
 ## Main definitions
 
@@ -58,7 +59,7 @@ KKT conditions, risk aversion, MSC 91G10, MSC 90C25, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Matrix
 
@@ -107,7 +108,7 @@ Stationarity, rearranged to `μ = t₁ • Sig *ᵥ x1 + ∑ u k • a k`, turns
 `t₁ · (Q − X)` plus the complementary-slackness terms (nonpositive at any feasible `y`), and
 Cauchy–Schwarz for the PSD form bounds `Q`. `x1`'s own primal feasibility is not assumed:
 complementary slackness alone forces `u k = 0` at every `k` where `a k ⬝ᵥ x1 > b k`, as for
-`kkt_sufficient` in `MathFin.Choice.Portfolio.ConvexQPKKT`. -/
+`kkt_sufficient` in `MathFinLib.Choice.Portfolio.ConvexQPKKT`. -/
 theorem pricedReturn_le_of_kkt {κ : Type*} [Fintype κ]
     {μ : ι → ℝ} (hpsd : Sig.PosSemidef) {t₁ : ℝ} (ht₁ : 0 ≤ t₁)
     {a : κ → ι → ℝ} {b : κ → ℝ} {x1 : ι → ℝ} {u : κ → ℝ}
@@ -160,4 +161,4 @@ theorem pricedReturn_le_of_kkt {κ : Type*} [Fintype κ]
       = t₁ * (x1 ⬝ᵥ (Sig *ᵥ y)) - t₁ * (x1 ⬝ᵥ (Sig *ᵥ x1)) := by ring
   linarith [hgap, hsumsplit, hcsle, e1, e3]
 
-end MathFin
+end MathFinLib

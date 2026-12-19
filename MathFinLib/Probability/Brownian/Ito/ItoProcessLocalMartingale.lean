@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
-public import MathFin.Probability.Brownian.Ito.ItoIntegralLocalisedLocalMartingale
-public import MathFin.Probability.Martingales.DriftUniqueness
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocalisedLocalMartingale
+public import MathFinLib.Probability.Martingales.DriftUniqueness
 
 /-! # The Itô process is a local martingale iff its drift vanishes
 
@@ -61,7 +61,7 @@ Heath–Jarrow–Morton, MSC 60G44, MSC 60H05, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace ItoFormulaAdapted
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -184,4 +184,4 @@ theorem isLocalMartingale_localItoProcess_iff_ae_prod {X : ℝ≥0 → Ω → �
 
 end ItoFormulaAdapted
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.ProductSum
+public import MathFinLib.Probability.Fourier.SpectralPackets.ProductSum
 
 /-!
 # Keeping nonmatching sums of centers outside a Fourier test
@@ -40,7 +40,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 open scoped Convolution
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet.Product
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet.Product
 open Filter Set MeasureTheory PowerSeries CauchyWindow
 open scoped Topology ContDiff
 noncomputable section
@@ -132,4 +132,4 @@ theorem separated_limit (D : Separated ρ δ N n χ) (C : Cuts ρ δ N α β)
   exact tendsto_const_nhds
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet.Product
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet.Product

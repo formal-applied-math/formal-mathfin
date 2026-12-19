@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.LocalVol.Dupire
-public import MathFin.Models.ModelFree.RoperConverse
+public import MathFinLib.Models.LocalVol.Dupire
+public import MathFinLib.Models.ModelFree.RoperConverse
 
 /-!
 # The call surface of a market
@@ -56,10 +56,10 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MeasureTheory Set MathFin.Contracts
+open MeasureTheory Set MathFinLib.Contracts
 open scoped NNReal ContDiff
 
-namespace MathFin
+namespace MathFinLib
 
 namespace Market
 
@@ -99,7 +99,7 @@ theorem IsPricingMeasure.integral_deriv_deriv_mul_price_europeanCall
 
 section Dupire
 
-open ProbabilityTheory MathFin.GyongyMimicry
+open ProbabilityTheory MathFinLib.GyongyMimicry
 
 /-- **Dupire's formula for the market's call prices (zero rates).** In a market with unit numéraire
 whose asset is, under a probability measure `Q`, the Itô process `c + Y` driven by a Brownian
@@ -150,4 +150,4 @@ theorem exists_market_callSurface_eq {C : ℝ → ℝ} (hC : IsNormalizedCallPri
   exact ⟨M, Q, hN, hnn, hQ, fun K hK ↦
     (hC' K hK).symm.trans (by simpa using Market.price_europeanCall_eq_callSurface (T := 1) hN K)⟩
 
-end MathFin
+end MathFinLib

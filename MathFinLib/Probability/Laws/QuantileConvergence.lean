@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.Quantile
-public import MathFin.Probability.Laws.MonteCarlo
+public import MathFinLib.Probability.Laws.Quantile
+public import MathFinLib.Probability.Laws.MonteCarlo
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Topology.Algebra.Module.Cardinality
 
@@ -68,7 +68,7 @@ strong law of large numbers, large portfolio limit, empirical CDF, MSC 60F15, MS
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 
@@ -348,4 +348,4 @@ theorem tendsto_empiricalCDF_ae [IsProbabilityMeasure P] {ε : ℕ → Ω → �
   filter_upwards [tendstoUniformly_empiricalCDF_ae hε hind] with ω hω x
   exact hω.tendsto_at x
 
-end MathFin
+end MathFinLib

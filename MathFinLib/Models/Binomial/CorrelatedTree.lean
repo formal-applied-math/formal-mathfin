@@ -5,11 +5,11 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.Model
-public import MathFin.Models.Binomial.PathMeasure
-public import MathFin.Models.Binomial.Binomial
-public import MathFin.Pricing.DiscreteMarket
-public import MathFin.Probability.Martingales.TimeChange
+public import MathFinLib.Models.Binomial.Model
+public import MathFinLib.Models.Binomial.PathMeasure
+public import MathFinLib.Models.Binomial.Binomial
+public import MathFinLib.Pricing.DiscreteMarket
+public import MathFinLib.Probability.Martingales.TimeChange
 public import Mathlib.Analysis.Real.Sqrt
 
 /-!
@@ -112,7 +112,7 @@ pricing measure, multi-asset binomial, MSC 91G20, MSC 60G42, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped ENNReal NNReal
@@ -706,7 +706,7 @@ theorem isPricingMeasure_pairFlipMeasure {q1 q2 rho p1 p2 rhoP : ℝ}
 
 /-! ### The price of an option on the joint moves -/
 
-open MathFin.Contracts
+open MathFinLib.Contracts
 
 /-- The joint-move expectation as a finite sum over the `4^N` step-pair patterns, weighted by
 the product of the one-step masses. -/
@@ -837,4 +837,4 @@ theorem price_twoAssetMarket_pay (P : Measure (ℕ → Bool × Bool)) (S₀ u d 
     Fin.isValue, one_ne_zero, reduceIte]
   exact hint
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Adam Benenson, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.Model
+public import MathFinLib.Models.Binomial.Model
 public import Mathlib.Algebra.Order.Floor.Semiring
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -49,7 +49,7 @@ Cox–Ross–Rubinstein, no arbitrage, binomial convergence, MSC 91G20, MSC 60F0
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- CRR step size: `Δt = T / n`. -/
 noncomputable def crrStep (T : ℝ) (n : ℕ) : ℝ := T / n
@@ -312,4 +312,4 @@ theorem crr_calibration {r σ T : ℝ} {n : ℕ} (hσ : 0 < σ) (hT : 0 < T)
   · change V - (2 * a * Real.sqrt ((n : ℝ) * p * (1 - p))) ^ 2 ≤ M ^ 2 * V ^ 2 / (n : ℝ)
     rwa [hvariance]
 
-end MathFin
+end MathFinLib

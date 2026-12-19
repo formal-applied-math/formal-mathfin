@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
-public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 public import Mathlib.Tactic.Polynomial.Basic
 
 /-!
@@ -38,13 +38,13 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonProcess
 
 open MeasureTheory ProbabilityTheory
-open MathFin.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -104,7 +104,7 @@ theorem condExp_adapted_mul_increment (hBmeas : ∀ t, Measurable (B t))
     MemLp.of_bound hφm.aestronglyMeasurable C
       (ae_of_all _ fun ω ↦ (Real.norm_eq_abs _).trans_le (hC ω))
   have hg_int : Integrable (fun ω ↦ φ ω * (B t₁ ω - B t₀ ω)) μ :=
-    (MathFin.ItoIsometryAdapted.memLp_adapted_mul_increment hB ht hφ hφ_L2).integrable
+    (MathFinLib.ItoIsometryAdapted.memLp_adapted_mul_increment hB ht hφ hφ_L2).integrable
       (by norm_num)
   symm
   refine ae_eq_condExp_of_forall_setIntegral_eq hm hg_int
@@ -123,7 +123,7 @@ theorem condExp_adapted_mul_increment (hBmeas : ∀ t, Measurable (B t))
       funext ω; by_cases h : ω ∈ s <;> simp [h]
     simp only [Pi.zero_apply, integral_zero]
     rw [← integral_indicator (hm s hs), heq2]
-    exact (MathFin.ItoIsometryAdapted.integral_adapted_mul_increment hB ht hind_adapt).symm
+    exact (MathFinLib.ItoIsometryAdapted.integral_adapted_mul_increment hB ht hind_adapt).symm
   · exact stronglyMeasurable_const.aestronglyMeasurable
 
 theorem itoSimpleProcess_isMartingale (hBmeas : ∀ t, Measurable (B t))
@@ -164,7 +164,7 @@ theorem itoSimpleProcess_isMartingale (hBmeas : ∀ t, Measurable (B t))
   have hterm_int : ∀ p ∈ V.value.support,
       Integrable (fun ω ↦ V.value p ω
         * (B (max (max p.1 i) (min p.2 j)) ω - B (max p.1 i) ω)) (μ.restrict s) :=
-    fun p hp ↦ ((MathFin.ItoIsometryAdapted.memLp_adapted_mul_increment hB (hle_mM p)
+    fun p hp ↦ ((MathFinLib.ItoIsometryAdapted.memLp_adapted_mul_increment hB (hle_mM p)
       (hadapt p hp) (hVL2 p)).integrable (by norm_num)).integrableOn
   rw [← sub_eq_zero, ← integral_sub (hint i).integrableOn (hint j).integrableOn, hpt,
       integral_neg, neg_eq_zero, integral_finsetSum _ hterm_int]
@@ -184,7 +184,7 @@ theorem itoSimpleProcess_isMartingale (hBmeas : ∀ t, Measurable (B t))
           = fun ω ↦ s.indicator (V.value p) ω
             * (B (max (max p.1 i) (min p.2 j)) ω - B (max p.1 i) ω) from by
         funext ω; by_cases h : ω ∈ s <;> simp [h]]
-  exact MathFin.ItoIsometryAdapted.integral_adapted_mul_increment hB (hle_mM p) hAadapt
+  exact MathFinLib.ItoIsometryAdapted.integral_adapted_mul_increment hB (hle_mM p) hAadapt
 
 theorem itoSimpleProcess_isometry_time (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ ℱ) (t : ℝ≥0) :
@@ -221,7 +221,7 @@ theorem itoSimpleProcess_isometry_time (hBmeas : ∀ t, Measurable (B t))
         · by_cases htq : q.1 ≤ t
           ·
             simp only [ha_def, min_eq_left htp, min_eq_left htq]
-            exact MathFin.ItoIsometryAdapted.rect_increment_pairing hB
+            exact MathFinLib.ItoIsometryAdapted.rect_increment_pairing hB
               (CommonL2.adaptedAt_of_measurable (V.measurable_value p))
               (CommonL2.adaptedAt_of_measurable (V.measurable_value q))
               (fun ω ↦ by rw [← Real.norm_eq_abs]; exact V.value_le_valueBound p ω)
@@ -264,7 +264,7 @@ theorem itoSimpleProcessLp_l2_continuous (hBmeas : ∀ t, Measurable (B t))
     have hVL2 : ∀ p, MemLp (V.value p) 2 μ := fun p ↦ memLp_value hB V p
     have hXL2 : ∀ p, MemLp (fun ω ↦ V.value p ω
         * (B (max (max p.1 s) (min p.2 t)) ω - B (max p.1 s) ω)) 2 μ := fun p ↦
-      MathFin.ItoIsometryAdapted.memLp_adapted_mul_increment hB (le_max_left _ _) (hadapt p)
+      MathFinLib.ItoIsometryAdapted.memLp_adapted_mul_increment hB (le_max_left _ _) (hadapt p)
             (hVL2 p)
     have hintXsq : ∀ p, Integrable (fun ω ↦ (V.value p ω
         * (B (max (max p.1 s) (min p.2 t)) ω - B (max p.1 s) ω)) ^ 2) μ :=
@@ -309,7 +309,7 @@ theorem itoSimpleProcessLp_l2_continuous (hBmeas : ∀ t, Measurable (B t))
               * (B (max (max p.1 s) (min p.2 t)) ω - B (max p.1 s) ω)) ^ 2 ∂μ
               = (∫ ω, (V.value p ω) ^ 2 ∂μ)
                 * (((max (max p.1 s) (min p.2 t) : ℝ≥0) : ℝ) - ((max p.1 s : ℝ≥0) : ℝ)) := by
-            rw [← MathFin.ItoIsometryAdapted.integral_adapted_sq_mul_increment_sq hB
+            rw [← MathFinLib.ItoIsometryAdapted.integral_adapted_sq_mul_increment_sq hB
               (le_max_left _ _) (hadapt p)]
             exact integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ by ring)
           rw [hXsq_eq]
@@ -370,4 +370,4 @@ theorem itoSimpleProcessLp_l2_continuous (hBmeas : ∀ t, Measurable (B t))
     (squeeze_zero (fun t ↦ norm_nonneg _) hbound htendsto)
 
 end CommonProcess
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Rates.VasicekSDEGaussian
-public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Models.Rates.VasicekSDEGaussian
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 
 /-!
 # The mean of a sum of two squared OU fluctuations (the Feller-borderline CIR mean)
@@ -36,7 +36,7 @@ driving Brownian motion of `√V`), which the mean computation does not use.
 
 ## Main results
 
-Public API (all in namespace `MathFin.CIRSquaredOU`):
+Public API (all in namespace `MathFinLib.CIRSquaredOU`):
 
 * `ouProcess`, `ouProcess_integral_sq` — the OU fluctuation and its second moment;
 * `cirTheta`, `cirTheta_borderline`, `cirVariance`, `cirVariance_nonneg`,
@@ -56,11 +56,11 @@ MSC 60J60, MSC 60G15, MSC 91G30
 
 @[expose] public section
 
-namespace MathFin.CIRSquaredOU
+namespace MathFinLib.CIRSquaredOU
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
-open MathFin WienerIntegralL2
+open MathFinLib WienerIntegralL2
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
   {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -141,4 +141,4 @@ theorem cirVariance_mean (hB1 : IsPreBrownianReal B1 μ)
     ouProcess_integral_sq hB1 hk s x10 t, ouProcess_integral_sq hB2 hk s x20 t, cirTheta]
   ring
 
-end MathFin.CIRSquaredOU
+end MathFinLib.CIRSquaredOU

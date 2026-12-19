@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Probability.Laws.StudentT
-public import MathFin.Risk.ExpectedShortfall
+public import MathFinLib.Probability.Laws.StudentT
+public import MathFinLib.Risk.ExpectedShortfall
 
 /-!
 # Value-at-risk and expected shortfall of a Student-t loss
@@ -52,7 +52,7 @@ McNeil-Frey-Embrechts, location-scale loss, MSC 91G70, MSC 60E05, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -148,4 +148,4 @@ theorem quantile_studentT_le_expectedShortfall_closedForm (hν : 1 < ν) (hα : 
   rw [← expectedShortfall_of_hasLaw_studentT_standard hν hT hα, ← valueAtRisk_eq_quantile hT]
   exact valueAtRisk_le_expectedShortfall (hT.integrable (integrable_id_studentT hν)) hα
 
-end MathFin
+end MathFinLib

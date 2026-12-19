@@ -5,10 +5,10 @@ Authors: Granville Gu, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.LipschitzSDE
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonRiemann
+public import MathFinLib.Probability.Brownian.Ito.Filtered.LipschitzSDE
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonRiemann
 
 /-!
 # Arbitrary-horizon Lipschitz SDE solutions
@@ -16,7 +16,8 @@ public import MathFin.Probability.Brownian.Ito.Filtered.CommonRiemann
 The library's arbitrary-horizon Picard theorem supplies a fixed point in predictable
 L². This file realizes that equivalence class as a predictable process with almost surely
 continuous paths satisfying the stochastic integral equation simultaneously for all times
-up to the horizon. The construction uses the band energy of MathFin.SDEExistence. The class of any
+up to the horizon. The construction uses the band energy of MathFinLib.SDEExistence. The class of
+any
 predictable solution of the integral equation is a Picard fixed point, which is unique, so
 solutions are indistinguishable (pathwise uniqueness, with no continuity assumed of the
 competitor).
@@ -51,18 +52,18 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 set_option linter.unusedSectionVars false
 
 noncomputable section
-namespace MathFin.FilteredIto
-open MathFin.ItoIntegralL2 (timeMeasure_Ioc timeMeasure)
+namespace MathFinLib.FilteredIto
+open MathFinLib.ItoIntegralL2 (timeMeasure_Ioc timeMeasure)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open MathFin.SDEExistence MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
-open MathFin.ItoIntegralProcessGeneral
-open MathFin.ItoIntegralProcessContinuousModification
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
+open MathFinLib.SDEExistence MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
+open MathFinLib.ItoIntegralProcessGeneral
+open MathFinLib.ItoIntegralProcessContinuousModification
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
     itoContinuousMod_isStronglyPredictable)
 
 /-! ### Time integrals over `(0,t]` -/
@@ -131,7 +132,7 @@ theorem integral_driftSlice_sq_le
       exact hsl.restrict
     letI : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc 0 s)) :=
       ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
-    have hCS := MathFin.sq_integral_le_measureReal_mul hmemω
+    have hCS := MathFinLib.sq_integral_le_measureReal_mul hmemω
     rw [Measure.restrict_apply_univ, timeMeasure_Ioc,
       ENNReal.toReal_ofReal (by rw [NNReal.coe_zero, sub_zero]; exact s.coe_nonneg),
       NNReal.coe_zero, sub_zero] at hCS
@@ -398,4 +399,4 @@ theorem exists_continuous_lipschitz_sde
   exact ⟨X, H, ⟨h1, h3, h5, h6⟩, h2, fun _ _ hY ↦
     hY.indistinguishable hB T hBmeas hBcont hb hσ ⟨h1, h3, h5, h6⟩⟩
 
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

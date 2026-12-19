@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.SDE.OUSemigroup
-public import MathFin.Models.Rates.VasicekSDEGaussian
+public import MathFinLib.Probability.Brownian.SDE.OUSemigroup
+public import MathFinLib.Models.Rates.VasicekSDEGaussian
 
 /-!
 # The Vasicek short rate carries the OU semigroup
@@ -21,8 +21,8 @@ layer: `ouVar` is `vasicekSDEVariance`, and the centred Vasicek short rate `r_T 
 
 ## Main results
 
-* `MathFin.OUSemigroup.ouVar_eq_vasicekSDEVariance`: `ouVar σ κ t = vasicekSDEVariance σ κ t`.
-* `MathFin.OUSemigroup.integral_vasicekShortRate_eq_ouSemigroup`: for continuous `f`,
+* `MathFinLib.OUSemigroup.ouVar_eq_vasicekSDEVariance`: `ouVar σ κ t = vasicekSDEVariance σ κ t`.
+* `MathFinLib.OUSemigroup.integral_vasicekShortRate_eq_ouSemigroup`: for continuous `f`,
   `𝔼[f(r_T − θ)] = ouSemigroup f σ κ T (r₀ − θ)`.
 
 ## References
@@ -38,7 +38,7 @@ MSC 91G30, MSC 60J60, JEL E43
 
 @[expose] public section
 
-namespace MathFin.OUSemigroup
+namespace MathFinLib.OUSemigroup
 
 open MeasureTheory ProbabilityTheory WienerIntegralL2
 open scoped NNReal
@@ -71,4 +71,4 @@ theorem integral_vasicekShortRate_eq_ouSemigroup (hB : IsPreBrownianReal B μ) (
   rw [hmean, ← ouVar_eq_vasicekSDEVariance] at h
   exact ouSemigroup_eq_expectation_of_hasLaw hfc hσ hκ hT h
 
-end MathFin.OUSemigroup
+end MathFinLib.OUSemigroup

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPathCLM
-public import MathFin.Probability.Brownian.Ito.Filtered.SDEGlobal
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPathCLM
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SDEGlobal
 
 /-!
 # Running-maximum bounds for the drift and the Itô integral
@@ -26,9 +26,10 @@ lets the estimates apply to differences of Picard iterates.
 
 ## Main results
 
-* `MathFin.ReflectedSDE.lintegral_iSup_drift_sq_le`: the drift bound.
-* `MathFin.ReflectedSDE.lintegral_iSup_ito_sq_le`: the Itô bound.
-* `MathFin.ReflectedSDE.driftContinuousMod_sub_ae`, `MathFin.ReflectedSDE.itoContinuousMod_sub_ae`:
+* `MathFinLib.ReflectedSDE.lintegral_iSup_drift_sq_le`: the drift bound.
+* `MathFinLib.ReflectedSDE.lintegral_iSup_ito_sq_le`: the Itô bound.
+* `MathFinLib.ReflectedSDE.driftContinuousMod_sub_ae`,
+  `MathFinLib.ReflectedSDE.itoContinuousMod_sub_ae`:
   linearity of the continuous modifications, for all times at once.
 
 ## References
@@ -44,17 +45,17 @@ MSC 60H10
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT memLp_prod_of_lp)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT memLp_prod_of_lp)
 noncomputable section
-namespace MathFin.ReflectedSDE
-open MathFin.ItoIntegralL2 (timeMeasure_Ioc timeMeasure natFiltration)
+namespace MathFinLib.ReflectedSDE
+open MathFinLib.ItoIntegralL2 (timeMeasure_Ioc timeMeasure natFiltration)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open MathFin.SDEExistence MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
-open MathFin.ItoIntegralProcessGeneral
-open MathFin.ItoIntegralProcessContinuousModification
-open MathFin.FilteredIto
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn)
+open MathFinLib.SDEExistence MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
+open MathFinLib.ItoIntegralProcessGeneral
+open MathFinLib.ItoIntegralProcessContinuousModification
+open MathFinLib.FilteredIto
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
@@ -114,7 +115,7 @@ theorem driftContinuousMod_sq_le_ae {u : ℝ≥0} (hu : u ≤ T) :
     exact hsl.restrict
   letI : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc 0 t)) :=
     ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
-  have hCS := MathFin.sq_integral_le_measureReal_mul (hmem t (ht.trans hu))
+  have hCS := MathFinLib.sq_integral_le_measureReal_mul (hmem t (ht.trans hu))
   rw [Measure.restrict_apply_univ, timeMeasure_Ioc,
     ENNReal.toReal_ofReal (by rw [NNReal.coe_zero, sub_zero]; exact t.coe_nonneg),
     NNReal.coe_zero, sub_zero] at hCS
@@ -236,4 +237,4 @@ theorem itoContinuousMod_sub_ae (φ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (na
 
 end Ito
 
-end MathFin.ReflectedSDE
+end MathFinLib.ReflectedSDE

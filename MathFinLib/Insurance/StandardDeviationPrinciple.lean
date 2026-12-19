@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Insurance.ActuarialInsurance
-public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
-public import MathFin.Risk.GaussianExpectedShortfall
-public import MathFin.Risk.GaussianValueAtRisk
+public import MathFinLib.Insurance.ActuarialInsurance
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Risk.GaussianExpectedShortfall
+public import MathFinLib.Risk.GaussianValueAtRisk
 
 /-!
 # The standard-deviation principle: everything but monotonicity
@@ -69,7 +69,7 @@ coherence axioms, safety loading, MSC 91G70, MSC 91G05, JEL G22, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
@@ -181,4 +181,4 @@ theorem stdDevPrinciple_eq_expectedShortfall_of_hasLaw_gaussianReal {m : ℝ} {v
     stdDevPremium, hX.integral_eq, integral_id_gaussianReal, hX.variance_eq,
     variance_id_gaussianReal, mul_comm]
 
-end MathFin
+end MathFinLib

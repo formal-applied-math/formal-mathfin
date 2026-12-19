@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.PriceC1
-public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.PriceC1
+public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
 
 /-!
 # Continuous differentiability of the American put market price
@@ -31,7 +31,7 @@ American put, optimal stopping, market price, continuous differentiability, MSC 
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal TotalReturnMarket
@@ -45,4 +45,4 @@ theorem canonicalMarketPrice_contDiffOn_one {k h : ℝ}
       M.americanPrice M.P (dividendPutExercisePayoff 1 h) z.2.toNNReal) {z | 0 < z.2} :=
   canonicalPrice_contDiffOn_one hk hh hhk
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

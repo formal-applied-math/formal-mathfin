@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Distributions.Poisson.Basic
 
 /-!
@@ -49,7 +49,7 @@ Merton jump diffusion, MSC 60E10, MSC 60G55
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal Nat
@@ -118,4 +118,4 @@ lemma integrable_natCast_poissonMeasure (r : ℝ≥0) :
 
 end PoissonPgf
 
-end MathFin
+end MathFinLib

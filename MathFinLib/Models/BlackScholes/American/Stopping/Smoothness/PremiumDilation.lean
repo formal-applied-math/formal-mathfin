@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.TemporalModulus
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.TemporalModulus
 public import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 
 /-!
@@ -43,7 +43,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -103,4 +103,4 @@ theorem canonicalPremiumDilation_contDiffAt {k h ρ x t : ℝ} (hk : 0 ≤ k)
     (f := fun z : ℝ × ℝ => (ρ*z.1,ρ^2*z.2)) (x,t) (by fun_prop)).sub
       (canonicalIntrinsicPremium_joint_contDiffAt hk hz)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

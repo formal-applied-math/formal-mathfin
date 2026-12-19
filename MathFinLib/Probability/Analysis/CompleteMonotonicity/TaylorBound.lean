@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.CompleteMonotonicity.Mixtures
+public import MathFinLib.Probability.Analysis.CompleteMonotonicity.Mixtures
 
 /-!
 # Taylor bounds for completely monotone functions
@@ -28,9 +28,9 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.CompleteMonotonicity
+namespace MathFinLib.CompleteMonotonicity
 
-open MathFin.BlackScholes.AmericanPut.Hyper
+open MathFinLib.BlackScholes.AmericanPut.Hyper
 open MeasureTheory Set
 open scoped ContDiff
 
@@ -147,4 +147,4 @@ theorem cm_taylor_bound (hf : CompletelyMonotoneFrom f T) (hR : 0 < R)
   apply sub_le_self
   exact Finset.sum_nonneg fun j _ ↦ mul_nonneg (by positivity) ((hf _ ht.le).2 j)
 
-end MathFin.CompleteMonotonicity
+end MathFinLib.CompleteMonotonicity

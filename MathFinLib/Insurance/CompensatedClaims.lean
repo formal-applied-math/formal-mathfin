@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Insurance.CramerLundberg
-public import MathFin.Models.Jumps.JumpDiffusionLevy
+public import MathFinLib.Insurance.CramerLundberg
+public import MathFinLib.Models.Jumps.JumpDiffusionLevy
 
 /-!
 # The compensated claims process and the Lundberg exponential martingale
@@ -48,7 +48,7 @@ martingale, net profit condition, compound Poisson process, MSC 91G05, MSC 60G44
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -138,4 +138,4 @@ theorem lundbergExp_martingale_process (h : JumpDiffusionProcess P 𝓕 S 0 0 la
   simpa only [sub_zero] using martingale_exp_sub_of_indep_increments (ψ := fun _ ↦ (0 : ℝ)) hX
     hind hint hmean
 
-end MathFin
+end MathFinLib

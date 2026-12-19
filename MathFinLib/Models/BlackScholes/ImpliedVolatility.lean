@@ -5,9 +5,9 @@ Authors: Raphael Coelho, Yang Ye, Pavel Gusev
 -/
 module
 
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Models.BlackScholes.PutGreeks
-public import MathFin.Probability.Gaussian.NormalTail
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.PutGreeks
+public import MathFinLib.Probability.Gaussian.NormalTail
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.Smooth.Flat
 
@@ -65,7 +65,7 @@ Newton step, no-arbitrage price range, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal Topology
@@ -230,4 +230,4 @@ theorem newtonStep_error_via_root
   unfold newtonStep
   ring
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.LocalizationTimes
-public import MathFin.Models.BlackScholes.American.Stopping.Localization.MartingaleLimits
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.LocalizationTimes
+public import MathFinLib.Models.BlackScholes.American.Stopping.Localization.MartingaleLimits
 
 /-!
 # Interior approximation of the constructed Brownian first-contact rule
@@ -38,7 +38,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory ProbabilityTheory Boundary Filter
 open scoped NNReal Topology
@@ -78,4 +78,4 @@ theorem brownian_contact_martingale_of_interior_localMartingales
     (Eventually.of_forall (brownianInteriorRule_tendsto hp hK hS T))
     (fun n => brownian_stoppedCandidate_martingale_of_local hp hK hr _ (hlocal n))
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

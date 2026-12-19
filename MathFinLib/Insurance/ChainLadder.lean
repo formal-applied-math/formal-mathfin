@@ -5,7 +5,7 @@ Authors: Adam Kiezun, Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.DiscreteMarket
+public import MathFinLib.Pricing.DiscreteMarket
 
 /-!
 # The chain ladder and Mack's model
@@ -79,7 +79,7 @@ development result, best estimate, martingale, MSC 91G05, JEL G22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Finset
 
@@ -316,4 +316,4 @@ theorem condExp_chainPrediction_succ_sub [IsProbabilityMeasure P] (h : IsMackRow
 
 end IsMackRow
 
-end MathFin
+end MathFinLib

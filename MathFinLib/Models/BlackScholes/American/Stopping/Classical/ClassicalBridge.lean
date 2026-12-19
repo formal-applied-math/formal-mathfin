@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Brownian.Model
-public import MathFin.Models.BlackScholes.American.Boundary.Speed.StockConclusion
+public import MathFinLib.Models.BlackScholes.American.Stopping.Brownian.Model
+public import MathFinLib.Models.BlackScholes.American.Boundary.Speed.StockConclusion
 
 /-!
 # Identification of the financial threshold reduces to identification of price
@@ -33,7 +33,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory Set Boundary
 open scoped NNReal Topology
@@ -65,9 +65,9 @@ theorem threshold_eq_of_price_identification (hp : DividendPutSolution k h p b)
     rw [← hprice S hSpos,hS.2.2,max_eq_left (sub_nonneg.mpr hS.2.1)]
   · exact (le_of_not_gt hSpos).trans hBpos.le
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory Set Boundary ProbabilityTheory Filter
 open scoped NNReal Topology
@@ -92,4 +92,4 @@ theorem brownian_boundary_curvature_of_price_identification
   rw [heq.deriv.deriv_eq]
   exact dividend_remainingTime_curvature hp hK hσ hτ
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

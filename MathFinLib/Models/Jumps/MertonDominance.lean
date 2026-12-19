@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.MertonJumpDiffusion
-public import MathFin.Models.BlackScholes.SpotConvexity
-public import MathFin.Models.BlackScholes.ImpliedVolatility
-public import MathFin.Probability.Analysis.AffineMinorant
+public import MathFinLib.Models.Jumps.MertonJumpDiffusion
+public import MathFinLib.Models.BlackScholes.SpotConvexity
+public import MathFinLib.Models.BlackScholes.ImpliedVolatility
+public import MathFinLib.Probability.Analysis.AffineMinorant
 
 /-!
 # Merton dominance: jump risk is never free
@@ -55,7 +55,7 @@ convexity of call price, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal Nat
@@ -134,4 +134,4 @@ theorem bsCallFormula_le_mertonCallFormula {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ
   (bsCallFormula_le_mertonCallFormula_delta_zero Λ hS_0 hK hσ hT hk).trans
     (mertonCallFormula_delta_zero_le δ Λ hS_0 hK hσ hT hk)
 
-end MathFin
+end MathFinLib

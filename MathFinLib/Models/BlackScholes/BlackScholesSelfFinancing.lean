@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Huishu Xue
 -/
 module
 
-public import MathFin.Models.BlackScholes.BlackScholesHedge
-public import MathFin.Probability.Brownian.Ito.ItoProductRule
+public import MathFinLib.Models.BlackScholes.BlackScholesHedge
+public import MathFinLib.Probability.Brownian.Ito.ItoProductRule
 
 /-!
 # The self-financing equation of the Black–Scholes delta hedge
@@ -60,11 +60,12 @@ MSC 91G20, MSC 60H05, JEL G13
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFin MathFin.ItoIntegralL2 MathFin.ItoIntegralLocalised MathFin.ItoFormulaAdapted
-  MathFin.AdaptedDrift
+open MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised
+    MathFinLib.ItoFormulaAdapted
+  MathFinLib.AdaptedDrift
 open scoped NNReal
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -269,4 +270,4 @@ theorem europeanCall_selfFinancing {μ : Measure Ω} [IsProbabilityMeasure μ] {
     linear_combination (hedgeValue K r σ S_0 T B t ω) * hexp t
   linarith [e1, e2, hsplit]
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

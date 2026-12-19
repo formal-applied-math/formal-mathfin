@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.ContinuousMarket
-public import MathFin.Probability.Martingales.EquivMeasure
-public import MathFin.Probability.Brownian.Girsanov.GirsanovConstantTheta
-public import MathFin.Probability.Brownian.Girsanov.NovikovGirsanov
+public import MathFinLib.Pricing.ContinuousMarket
+public import MathFinLib.Probability.Martingales.EquivMeasure
+public import MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta
+public import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 
 /-!
 # Continuous-time Girsanov for Black–Scholes — the EMM as an explicit change of measure
@@ -52,9 +52,9 @@ not an artefact: past `T` the discounted price is not a `Q`-martingale, and the 
 
 ## Main results
 
-* `MathFin.bs_discounted_isQMartingale`
-* `MathFin.bs_discounted_isEMM`
-* `MathFin.discounted_isEMM_of_novikov`: the same for a market price of risk `θ` that is
+* `MathFinLib.bs_discounted_isQMartingale`
+* `MathFinLib.bs_discounted_isEMM`
+* `MathFinLib.discounted_isEMM_of_novikov`: the same for a market price of risk `θ` that is
   predictable and not bounded, under Novikov's condition: the Doléans density built from the Itô
   integral of `θ` makes the discounted price a `Q`-martingale.
 
@@ -71,7 +71,7 @@ equivalent martingale measure, Doléans exponential, JEL G13, MSC 91G20, MSC 60G
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -159,8 +159,8 @@ theorem bs_discounted_isEMM
 section Novikov
 
 open Filter Topology
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
   ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
   ItoIntegralLocalised
@@ -206,4 +206,4 @@ theorem discounted_isEMM_of_novikov {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ 
 
 end Novikov
 
-end MathFin
+end MathFinLib

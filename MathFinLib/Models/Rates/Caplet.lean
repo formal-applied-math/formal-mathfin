@@ -5,15 +5,15 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Contracts.Instruments.Rates
-public import MathFin.Models.BlackScholes.Forward
-public import MathFin.Models.BlackScholes.Put
-public import MathFin.Models.Rates.ShortRate
-public import MathFin.Models.Rates.FRA
-public import MathFin.Pricing.ForwardMeasure
-public import MathFin.Models.Forwards.Black76
-public import MathFin.Pricing.Market
-public import MathFin.Pricing.BondPrice
+public import MathFinLib.Contracts.Instruments.Rates
+public import MathFinLib.Models.BlackScholes.Forward
+public import MathFinLib.Models.BlackScholes.Put
+public import MathFinLib.Models.Rates.ShortRate
+public import MathFinLib.Models.Rates.FRA
+public import MathFinLib.Pricing.ForwardMeasure
+public import MathFinLib.Models.Forwards.Black76
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Pricing.BondPrice
 
 /-!
 # Caplets and caps, on the bond prices of a stochastic discount factor
@@ -86,7 +86,7 @@ JEL G13, JEL E43
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -366,4 +366,4 @@ theorem value_caplet_black76_forwardRate (h : BondModel Q 𝓕 D X b ℓ T₀ T�
   rw [← hF]
   exact value_caplet_black76 hQ' hD hDm h.integrable_D hZ hL
 
-end MathFin.Contracts
+end MathFinLib.Contracts

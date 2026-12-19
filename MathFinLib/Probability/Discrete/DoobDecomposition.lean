@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Martingale.Centering
 
 /-!
@@ -53,7 +53,7 @@ Doob decomposition, predictable part, martingale part, compensator, uniqueness, 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -96,4 +96,4 @@ theorem doob_decomposition [SigmaFiniteFiltration μ ℱ]
    fun _ _ hM' hA' hA'0 hA'_int hM'A' n ↦
      doob_decomposition_unique hM' hA' hA'0 hA'_int hM'A' n⟩
 
-end MathFin
+end MathFinLib

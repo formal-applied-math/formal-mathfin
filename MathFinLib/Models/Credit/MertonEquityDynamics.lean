@@ -5,10 +5,10 @@ Authors: Huishu Xue
 -/
 module
 
-public import MathFin.Models.Credit.MertonMarket
-public import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
-public import MathFin.Models.BlackScholes.ImpliedVolExistence
-public import MathFin.Models.BlackScholes.PricingMeasureUnique
+public import MathFinLib.Models.Credit.MertonMarket
+public import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
+public import MathFinLib.Models.BlackScholes.ImpliedVolExistence
+public import MathFinLib.Models.BlackScholes.PricingMeasureUnique
 
 /-!
 # Equity volatility from the dynamics of Merton's equity
@@ -60,11 +60,11 @@ MSC 91G40, MSC 91G20, JEL G12, JEL G33
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFin MathFin.Contracts MathFin.Contracts.BlackScholes MathFin.ItoIntegralL2
-  MathFin.ItoIntegralLocalised MathFin.ItoFormulaAdapted MathFin.AdaptedDrift
+open MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes MathFinLib.ItoIntegralL2
+  MathFinLib.ItoIntegralLocalised MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift
 open scoped NNReal
 
-namespace MathFin.Contracts.Merton
+namespace MathFinLib.Contracts.Merton
 
 /-- The equity's relative diffusion coefficient, normalized by the Black–Scholes call value.
 Its physical-measure interpretation is proved by `equity_dynamics_physical`; the pricing-measure
@@ -427,4 +427,4 @@ theorem equity_dynamics_physical
   rw [hXω t ht, hfpath t ht.2 ω, hzero, hdrift, hcongrω t ht, ← hprice] at hresult
   exact hresult
 
-end MathFin.Contracts.Merton
+end MathFinLib.Contracts.Merton

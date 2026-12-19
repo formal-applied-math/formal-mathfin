@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.MertonJumpDiffusion
+public import MathFinLib.Models.Jumps.MertonJumpDiffusion
 
 /-!
 # The classic Merton display: `Λ′ = Λ(1+k)`
@@ -56,7 +56,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal Nat
@@ -142,4 +142,4 @@ theorem mertonCallFormula_eq_classic_tsum {S_0 K k T : ℝ} (r σ δ : ℝ) (Λ 
     Real.exp_add, mul_pow]
   ring
 
-end MathFin
+end MathFinLib

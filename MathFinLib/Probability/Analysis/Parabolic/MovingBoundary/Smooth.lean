@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Estimates
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Hol
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Kernel
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Estimates
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Hol
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Kernel
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
@@ -38,7 +38,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -211,4 +211,4 @@ theorem Data.old_smooth (D : Data) {T : ℝ} (ht : 0 < T)
     (by fun_prop) hl).const_mul (D.M:ℂ)).sub hI
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

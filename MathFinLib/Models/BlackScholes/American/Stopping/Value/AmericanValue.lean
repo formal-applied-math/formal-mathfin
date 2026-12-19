@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Value.Reward
-public import MathFin.Probability.Martingales.StoppingRule
+public import MathFinLib.Models.BlackScholes.American.Stopping.Value.Reward
+public import MathFinLib.Probability.Martingales.StoppingRule
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -45,7 +45,7 @@ maturity monotonicity, MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory Set
 open scoped NNReal
@@ -128,4 +128,4 @@ theorem european_expectation_le_value (hW : Measurable W.uncurry)
     (∫ ω, putReward W K r q σ S (fun _ => T) ω ∂P) ≤ americanPutValue P 𝓕 W K r q σ S T :=
   expectedReward_le_value hW hK hr hS (StoppingRule.constant 𝓕 T T le_rfl)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

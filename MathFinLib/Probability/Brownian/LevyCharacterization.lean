@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Martingales.BoundedLocalMartingale
-public import MathFin.Probability.Brownian.ExitTime
-public import MathFin.Probability.Brownian.ExpMartingaleBrownian
-public import MathFin.Probability.Martingales.UnifIntegrableL2
-public import MathFin.Probability.Martingales.LevyExpMartingale
+public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
+public import MathFinLib.Probability.Brownian.ExitTime
+public import MathFinLib.Probability.Brownian.ExpMartingaleBrownian
+public import MathFinLib.Probability.Martingales.UnifIntegrableL2
+public import MathFinLib.Probability.Martingales.LevyExpMartingale
 
 /-!
 # Lévy's characterisation of Brownian motion
@@ -88,7 +88,7 @@ exponential martingale, stopping, MSC 60J65, MSC 60G44, MSC 60G40
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace LevyCharacterization
 
 open MeasureTheory ProbabilityTheory Filter Topology Set LevyQuadraticSums LevyExpMartingale
@@ -330,4 +330,4 @@ theorem isBrownianReal_of_localMartingale (hadapt : StronglyAdapted 𝓕 M)
     (.of_forall hcont)
 
 end LevyCharacterization
-end MathFin
+end MathFinLib

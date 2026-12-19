@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.ValueAtRisk
-public import MathFin.Risk.Gaussian
-public import MathFin.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Risk.ValueAtRisk
+public import MathFinLib.Risk.Gaussian
+public import MathFinLib.Probability.Gaussian.NormalQuantile
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 
 /-!
@@ -40,7 +40,7 @@ MSC 91G70, MSC 60E05, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
@@ -62,4 +62,4 @@ theorem valueAtRisk_of_hasGaussianLaw (hX : HasGaussianLaw X P) (hα : α ∈ Io
   rw [valueAtRisk_of_hasLaw_gaussianReal ⟨hX.aemeasurable, hX.map_eq_gaussianReal⟩ hα, gaussianVaR,
     Real.coe_toNNReal _ (variance_nonneg X P)]
 
-end MathFin
+end MathFinLib

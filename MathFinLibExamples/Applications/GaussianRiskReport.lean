@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
-public import MathFinExamples.Applications.Provenance
+public import MathFinLib
+public import MathFinLibExamples.Applications.Provenance
 
 /-!
 # Using the library: a risk report for a Gaussian portfolio
@@ -36,18 +36,18 @@ and it exhibits one such pair, so it is not a statement about an empty class.
 
 ## What the library supplies
 
-* `MathFin.valueAtRisk_of_hasLaw_gaussianReal`, `expectedShortfall_of_hasLaw_gaussianReal`: VaR and
+* `MathFinLib.valueAtRisk_of_hasLaw_gaussianReal`, `expectedShortfall_of_hasLaw_gaussianReal`: VaR and
   ES of a Gaussian loss are the closed forms `gaussianVaR` and `gaussianCVaR` at `Φ⁻¹(α)`.
-* `MathFin.measureReal_valueAtRisk_lt`, `expectedShortfall_eq_setIntegral_tail`: without atoms the
+* `MathFinLib.measureReal_valueAtRisk_lt`, `expectedShortfall_eq_setIntegral_tail`: without atoms the
   tail `{L > VaR_α(L)}` has mass `1 − α`, and ES is the mean of `L` over it, the Acerbi–Tasche
   formula `expectedShortfall_eq_acerbiTasche` with its correction term gone.
-* `MathFin.hasLaw_portfolio_gaussianReal`: a linear combination of a Gaussian vector is Gaussian,
+* `MathFinLib.hasLaw_portfolio_gaussianReal`: a linear combination of a Gaussian vector is Gaussian,
   with the Markowitz variance.
-* `MathFin.gaussianPair`, with `hasGaussianLaw_gaussianPair` and its moments:
+* `MathFinLib.gaussianPair`, with `hasGaussianLaw_gaussianPair` and its moments:
   `(μ₀ + σ₀ X, μ₁ + σ₁ Y)` on the Cholesky pair is a Gaussian pair with any given means,
   volatilities and correlation.
-* `MathFin.gaussianVaR_subadditive`: the closed form of VaR is subadditive in the volatility.
-* `MathFin.expectedShortfall_add_le`: ES is subadditive, for any integrable losses.
+* `MathFinLib.gaussianVaR_subadditive`: the closed form of VaR is subadditive in the volatility.
+* `MathFinLib.expectedShortfall_add_le`: ES is subadditive, for any integrable losses.
 
 ## What it does not
 
@@ -61,12 +61,12 @@ proved here.
 ## Source
 
 The shape of the file follows the capped-call example
-(`MathFinExamples/Applications/CappedCall.lean`). The numbers below are illustrative.
+(`MathFinLibExamples/Applications/CappedCall.lean`). The numbers below are illustrative.
 -/
 
 @[expose] public section
 
-namespace MathFin.Examples.GaussianRiskReport
+namespace MathFinLib.Examples.GaussianRiskReport
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -155,7 +155,7 @@ theorem IsRealization.expectedShortfall_add_le [IsProbabilityMeasure P] (h : b.I
     {α : ℝ} (hα : α ∈ Ioo 0 1) :
     expectedShortfall (fun ω ↦ X 0 ω + X 1 ω) P α ≤
       expectedShortfall (X 0) P α + expectedShortfall (X 1) P α :=
-  MathFin.expectedShortfall_add_le (h.hasLaw 0).hasGaussianLaw.integrable
+  MathFinLib.expectedShortfall_add_le (h.hasLaw 0).hasGaussianLaw.integrable
     (h.hasLaw 1).hasGaussianLaw.integrable hα
 
 /-- **Every book has a realization**: on the Cholesky pair `bivariateNormalLaw ρ`, position `i`
@@ -233,4 +233,4 @@ theorem sample_checked :
   exact ⟨⟨hV₀, hV₁, by linarith, sub_nonneg.2 (h.valueAtRisk_add_le hα)⟩,
     ⟨hE₀, hE₁, by linarith, by linarith⟩, htail, hmean⟩
 
-end MathFin.Examples.GaussianRiskReport
+end MathFinLib.Examples.GaussianRiskReport

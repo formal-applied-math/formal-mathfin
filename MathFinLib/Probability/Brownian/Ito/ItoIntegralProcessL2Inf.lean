@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralL2Dense
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralL2Dense
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
 
 /-!
 # The unbounded-horizon Itô integral as an L² process
@@ -55,12 +55,12 @@ MSC 60H05, MSC 60G44
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace ItoIntegralProcessL2Infinite
 
 open ItoIntegralL2
-open MathFin.FilteredIto.CommonL2 (itoSimple memLp_itoSimple simpleAssembly)
-open MathFin.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_eq_itoSimple
+open MathFinLib.FilteredIto.CommonL2 (itoSimple memLp_itoSimple simpleAssembly)
+open MathFinLib.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_eq_itoSimple
     itoSimpleProcess_isMartingale itoSimpleProcess_zero_time)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -187,4 +187,4 @@ theorem itoProcessL2Inf_zero_time (hBmeas : ∀ u, Measurable (B u))
   exact (Lp.coeFn_zero ℝ 2 μ).symm
 
 end ItoIntegralProcessL2Infinite
-end MathFin
+end MathFinLib

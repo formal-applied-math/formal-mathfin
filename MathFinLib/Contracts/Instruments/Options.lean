@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Contracts.Core
-public import MathFin.Contracts.Claim
-public import MathFin.Contracts.Instruments.CallPayoff
-public import MathFin.Contracts.Instruments.FixedIncome
+public import MathFinLib.Contracts.Core
+public import MathFinLib.Contracts.Claim
+public import MathFinLib.Contracts.Instruments.CallPayoff
+public import MathFinLib.Contracts.Instruments.FixedIncome
 public import Mathlib.Tactic.Module
 
 /-!
@@ -24,7 +24,7 @@ model's file (`Models/BlackScholes/BlackScholes.lean`).
 
 The capped call is *defined* by composition, as a long call at `K₁` and a short call at `K₂`;
 `cappedCall_payoff_eq` is what earns it the name: for `K₁ ≤ K₂` it pays
-`min(max(S − K₁, 0), K₂ − K₁)` (`MathFin.cappedCall_eq_bull_spread`).
+`min(max(S − K₁, 0), K₂ − K₁)` (`MathFinLib.cappedCall_eq_bull_spread`).
 
 The static parities are statically equivalent contracts (`a ≈ b`, `Contract.setoid`): the call is a
 put plus a forward, and an asset-or-nothing call less `K` cash-or-nothing calls; a gap call is an
@@ -108,7 +108,7 @@ exchange option, geometric Asian, barrier option, knock-in, MSC 91G20, JEL G13
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -257,7 +257,7 @@ noncomputable def geomAsianCall (K : ℝ) (T : ℝ≥0) {n : ℕ} (τ : Fin n �
 
 /-- The reified simple chooser option, by static replication. At the chooser date `t₁ ≤ T` the
 holder takes the more valuable of the call and the put, `max (C_{t₁}, P_{t₁})`; put–call parity at
-`t₁` (`MathFin.chooserPayoff_decompose_BS`) writes that as
+`t₁` (`MathFinLib.chooserPayoff_decompose_BS`) writes that as
 `C_{t₁} + max (K e^{−r(T−t₁)} − S_{t₁}, 0)`. The first term is what a call struck at `K` maturing at
 `T` is worth at `t₁`, the second pays at `t₁`, so the chooser is the call at `K, T` together with a
 put maturing at `t₁` struck at `K e^{−r(T−t₁)}`. The payoff language has no node for the conditional
@@ -360,7 +360,7 @@ noncomputable def boxSpread (K₁ K₂ : ℝ) (T : ℝ≥0) : Contract Unit :=
 
 /-- **The capped call really pays the capped payoff.** For `K₁ ≤ K₂`, `cappedCall K₁ K₂ T`,
 the composed long-call/short-call contract, pays exactly `min(max(S − K₁, 0), K₂ − K₁)` along
-any scenario — the identity `MathFin.cappedCall_eq_bull_spread` transported from a pointwise
+any scenario — the identity `MathFinLib.cappedCall_eq_bull_spread` transported from a pointwise
 real equation to the contract's own `pathPV`. This is what earns the definition its name. -/
 theorem cappedCall_payoff_eq {K₁ K₂ : ℝ} (h : K₁ ≤ K₂) {T : ℝ≥0}
     (s : Scenario Unit) :
@@ -369,7 +369,7 @@ theorem cappedCall_payoff_eq {K₁ K₂ : ℝ} (h : K₁ ≤ K₂) {T : ℝ≥0}
   simp only [cappedCall, Contract.pathPV, Contract.cashflows, europeanCall, europeanCallPayoff,
     Payoff.eval, List.map_append, List.map_cons, List.map_nil, List.sum_append,
     List.sum_cons, List.sum_nil, one_mul, add_zero]
-  linarith [MathFin.cappedCall_eq_bull_spread (s () T) K₁ K₂ h]
+  linarith [MathFinLib.cappedCall_eq_bull_spread (s () T) K₁ K₂ h]
 
 /-- **A call is a put plus a forward**, statically: along any scenario and for any discount, the
 call struck at `K` pays what the put struck at `K` and the forward struck at `K` pay together,
@@ -450,4 +450,4 @@ theorem europeanCall_equiv_assetOrNothing_sub_digital (K : ℝ) (T : ℝ≥0) :
   Setoid.trans (Setoid.symm (gapCall_self_equiv K T))
     (gapCall_equiv_assetOrNothing_sub_digital K K T)
 
-end MathFin.Contracts
+end MathFinLib.Contracts

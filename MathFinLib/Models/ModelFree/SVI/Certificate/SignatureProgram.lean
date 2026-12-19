@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Certificate.SignFormula
+public import MathFinLib.Models.ModelFree.SVI.Certificate.SignFormula
 
 /-! # Signatures by sign queries
 
@@ -45,7 +45,7 @@ sign program, matrix signature, characteristic polynomial, Hermite matrices, SVI
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Polynomial
 
@@ -102,4 +102,4 @@ theorem countProgram_eval (p : Params) :
     SignProgram.eval, matrixCountFour]
 
 end SVI
-end MathFin
+end MathFinLib

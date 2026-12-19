@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.HJM
+public import MathFinLib.Models.Rates.HJM
 
 /-!
 # The log-bond identity of the Heath–Jarrow–Morton model
@@ -64,7 +64,7 @@ JEL E43, MSC 91G30
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace HJM
 
 open ItoIntegralL2 ItoIntegralProcessGeneral
@@ -268,4 +268,4 @@ theorem log_bond_eq {t T : ℝ≥0} (ht : t ≤ T) (hT : T ≤ H) {ω : Ω}
 end HJMModel
 
 end HJM
-end MathFin
+end MathFinLib

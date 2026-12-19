@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.PeriodicCompounding
+public import MathFinLib.Models.Rates.PeriodicCompounding
 
 /-!
 # Dai (MakerDAO): liquidation inequality and stability-fee compounding
@@ -37,7 +37,7 @@ parameter entries, not sub-sections of the paper).
   second and `log (1 + fee)` is the continuously compounded per-second rate.
 
 The probability that a vault with lognormal collateral is liquidatable at a horizon is in
-`MathFin/Markets/DeFi/LiquidationAsStructuralDefault.lean` (`prob_isLiquidatable_eq_kmvPD`).
+`MathFinLib/Markets/DeFi/LiquidationAsStructuralDefault.lean` (`prob_isLiquidatable_eq_kmvPD`).
 
 ## References
 
@@ -53,7 +53,7 @@ MSC 91G80, JEL G23
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 namespace DeFi
 
@@ -98,4 +98,4 @@ end Dai
 
 end DeFi
 
-end MathFin
+end MathFinLib

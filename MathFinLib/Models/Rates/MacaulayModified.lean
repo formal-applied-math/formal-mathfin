@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Value
+public import MathFinLib.Pricing.Value
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.Normed.Field.Basic
 
@@ -56,7 +56,7 @@ MSC 91G30, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Finset MeasureTheory Contracts
 open scoped NNReal
@@ -108,4 +108,4 @@ lemma modifiedNumerator_eq_macaulayNumerator_div
   rw [pow_succ]
   field_simp
 
-end MathFin
+end MathFinLib

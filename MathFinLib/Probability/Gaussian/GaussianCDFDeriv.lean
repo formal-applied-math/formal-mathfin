@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.StandardNormal
+public import MathFinLib.Probability.Gaussian.StandardNormal
 
 /-!
 # Derivative of the standard normal CDF: `Φ'(x) = ϕ(x)`
@@ -33,7 +33,7 @@ fundamental theorem of calculus, MSC 60E05, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -144,4 +144,4 @@ theorem hasDerivAt_Phi (x : ℝ) :
       h_pdf_int.integrableOn h_pdf_int.integrableOn]
   exact h_shifted.congr_of_eventuallyEq h_eq_nhds
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Huishu Xue
 -/
 module
 
-public import MathFin.Contracts.Core
+public import MathFinLib.Contracts.Core
 public import Mathlib.MeasureTheory.Constructions.Pi
 
 /-!
@@ -55,7 +55,7 @@ claim, cashflow, terminal payoff, contract semantics, MSC 91G20, JEL G13
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 /-- The finite dated cashflows of a claim along a scenario. This supplies semantics, not
 measurability, integrability, or a pricing measure. -/
@@ -108,4 +108,4 @@ theorem TerminalClaim.measurable_payoff {ι Ω : Type*} [MeasurableSpace Ω]
     Measurable fun ω ↦ c.payoff (fun i ↦ X i c.maturity ω) :=
   c.measurable.comp (measurable_pi_iff.2 fun i ↦ hX i c.maturity)
 
-end MathFin.Contracts
+end MathFinLib.Contracts

@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.IndepFreezing
-public import MathFin.Probability.Gaussian.GaussianMoments
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.BrownianHeatFlow
-public import MathFin.Models.BlackScholes.American.Stopping.Brownian.Model
+public import MathFinLib.Probability.Analysis.IndepFreezing
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Models.BlackScholes.American.Stopping.Heat.BrownianHeatFlow
+public import MathFinLib.Models.BlackScholes.American.Stopping.Brownian.Model
 
 /-! # Conditional transitions of a filtered pre-Brownian motion
 
@@ -37,7 +37,7 @@ MSC 60J65
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -124,4 +124,4 @@ theorem logState_isGaussianMarkov (hW : IsFilteredPreBrownian W 𝓕 P) (β σ x
   rw [heq] at he
   exact he
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
-public import MathFinExamples.Applications.Provenance
+public import MathFinLib
+public import MathFinLibExamples.Applications.Provenance
 
 /-!
 # Using the library: default correlation in a credit portfolio
@@ -39,17 +39,17 @@ exhibits, it holds for every realization of the model, on any probability space:
 
 ## What the library supplies
 
-* `MathFin.oneFactorPD`: the conditional default probability
+* `MathFinLib.oneFactorPD`: the conditional default probability
   `p(f) = Φ((Φ⁻¹(π) − √ρ f)/√(1 − ρ))`.
-* `MathFin.oneFactor_measureReal_default`: each obligor defaults with probability `π`.
-* `MathFin.oneFactor_bernoulliMixture`: the one-factor model is a Bernoulli mixture, with mixing
+* `MathFinLib.oneFactor_measureReal_default`: each obligor defaults with probability `π`.
+* `MathFinLib.oneFactor_bernoulliMixture`: the one-factor model is a Bernoulli mixture, with mixing
   variable `p(F)` and uniforms `Φ(εᵢ)`.
-* `MathFin.oneFactor_measureReal_iInter_default`: so the joint default probabilities are the
+* `MathFinLib.oneFactor_measureReal_iInter_default`: so the joint default probabilities are the
   moments `∫ p(x)^k dN(0,1)(x)` (`measureReal_iInter_default_eq_integral_pow`).
-* `MathFin.oneFactor_measureReal_inter_default_sub_mul`: and the default covariance is
+* `MathFinLib.oneFactor_measureReal_inter_default_sub_mul`: and the default covariance is
   `Var(p(F))` (`measureReal_inter_default_sub_mul`). The correlation and its sign are computed
   here from it, in the shape of `defaultCorrelation_eq` and `defaultCorrelation_nonneg`.
-* `MathFin.stdNormalFactors` and its coordinate lemmas (`Risk/Credit/OneFactorCopula.lean`): the
+* `MathFinLib.stdNormalFactors` and its coordinate lemmas (`Risk/Credit/OneFactorCopula.lean`): the
   realization.
 
 ## What it does not
@@ -63,13 +63,13 @@ The numbers `π = 2%` and `ρ = 0.2` enter the check only through the model and 
 ## Source
 
 The model is McNeil–Frey–Embrechts, *Quantitative Risk Management* (2015), §11.2. The shape of
-the file follows the capped-call example (`MathFinExamples/Applications/CappedCall.lean`). The
+the file follows the capped-call example (`MathFinLibExamples/Applications/CappedCall.lean`). The
 numbers below are illustrative.
 -/
 
 @[expose] public section
 
-namespace MathFin.Examples.CreditCorrelation
+namespace MathFinLib.Examples.CreditCorrelation
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -225,4 +225,4 @@ theorem sample_checked :
       h.defaultCorrelation_pos (by norm_num [sample]) hij,
       h.defaultCorrelation_eq_bivariateNormal hij⟩⟩
 
-end MathFin.Examples.CreditCorrelation
+end MathFinLib.Examples.CreditCorrelation

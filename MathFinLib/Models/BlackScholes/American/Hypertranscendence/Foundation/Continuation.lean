@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AnalyticParametricIntegral
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.QKernel
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Rate
+public import MathFinLib.Probability.Analysis.AnalyticParametricIntegral
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.QKernel
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Rate
 
 /-!
 # Analyticity of the nonlinear transform remainder
@@ -42,7 +42,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -113,4 +113,4 @@ theorem logGapRemainder_at_firstThreshold (hk : 0 < k) (hh : 0 ≤ h) (γ : ℂ)
   nlinarith
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

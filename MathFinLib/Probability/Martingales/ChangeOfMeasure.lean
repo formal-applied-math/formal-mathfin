@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Martingale.Basic
 
 /-!
@@ -26,14 +26,14 @@ and `D_u` `𝓕_u`-measurable,
 The middle equality is the `Z · D` martingale property (`Martingale.setIntegral_eq`).
 
 This is the reusable engine: any concrete change of measure (the Black–Scholes
-Girsanov tilt in `MathFin/Pricing/Girsanov.lean`; and, once the tower gains an
+Girsanov tilt in `MathFinLib/Pricing/Girsanov.lean`; and, once the tower gains an
 adapted-integrand Itô formula, the general Doléans–Dade exponential) is one
 instance — supply `Z`, `D`, and the two martingale facts.
 
 ## Main results
 
-* `MathFin.changeOfMeasure_setIntegral_eq`
-* `MathFin.setIntegral_withDensity_ofReal`: `∫_A h dQ = ∫_A h·Z dμ` for `Q = μ.withDensity Z`,
+* `MathFinLib.changeOfMeasure_setIntegral_eq`
+* `MathFinLib.setIntegral_withDensity_ofReal`: `∫_A h dQ = ∫_A h·Z dμ` for `Q = μ.withDensity Z`,
   nonnegative `Z` that is a.e. strongly measurable.
 
 ## References
@@ -49,7 +49,7 @@ MSC 60G44, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -140,4 +140,4 @@ lemma setIntegral_withDensity_ofReal {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ
   refine setIntegral_congr_ae hA (ae_of_all _ fun ω _ ↦ ?_)
   rw [ENNReal.toReal_ofReal (hZpos ω), smul_eq_mul, mul_comm]
 
-end MathFin
+end MathFinLib

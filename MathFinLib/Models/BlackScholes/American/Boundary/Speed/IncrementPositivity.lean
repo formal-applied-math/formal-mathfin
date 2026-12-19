@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Speed.TimeIncrement
-public import MathFin.Probability.Analysis.Parabolic.StrongPositivity
+public import MathFinLib.Models.BlackScholes.American.Boundary.Speed.TimeIncrement
+public import MathFinLib.Probability.Analysis.Parabolic.StrongPositivity
 
 /-!
 # Strict positivity of canonical price increments
@@ -34,7 +34,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.MonotonePutSolution
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.MonotonePutSolution
 
 open Set Comparison
 open scoped Topology ContDiff
@@ -77,9 +77,9 @@ theorem incrementGauge_pos_on_flat_tail (hp : MonotonePutSolution k h p b)
     exact hp.incrementGauge_nonneg hδ.le (hA.le.trans hs) z
   · exact hp.incrementGauge_pos_above_strike hδ (by norm_num) hA
 
-end MathFin.BlackScholes.AmericanPut.Boundary.MonotonePutSolution
+end MathFinLib.BlackScholes.AmericanPut.Boundary.MonotonePutSolution
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution
 
 open Set Comparison
 open scoped Topology ContDiff
@@ -106,4 +106,4 @@ theorem incrementGauge_fit_of_same_boundary (hp : ContinuousBoundaryPutSolution 
   rw [hval]
   simp
 
-end MathFin.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution
+end MathFinLib.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution

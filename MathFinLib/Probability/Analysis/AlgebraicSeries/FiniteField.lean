@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.EulerJet
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.EulerJet
 public import Mathlib.Algebra.Algebra.Rat
 public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.Algebra.MvPolynomial.Degrees
@@ -53,7 +53,7 @@ finitely generated field, MSC 12H05, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.AlgebraicSeries
+namespace MathFinLib.AlgebraicSeries
 
 open Filter
 
@@ -311,4 +311,4 @@ theorem finite_coeff_field (Q : MvPolynomial (Fin m) ℂ) (a : PowerSeries ℂ)
 
 end
 
-end MathFin.AlgebraicSeries
+end MathFinLib.AlgebraicSeries

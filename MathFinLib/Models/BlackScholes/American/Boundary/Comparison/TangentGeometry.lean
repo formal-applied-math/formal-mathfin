@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Order.CompletePartialOrder
@@ -33,7 +33,7 @@ concave tangent, second derivative, local curvature, tangent line, MSC 35R35, MS
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open Set Filter
 open scoped Topology ContDiff
@@ -62,4 +62,4 @@ theorem eventually_lt_tangent_of_second_deriv_neg {b : ℝ → ℝ} {T : ℝ}
     rw [slope_def_field, div_lt_iff₀ (sub_pos.mpr hgt)] at hsl
     nlinarith
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

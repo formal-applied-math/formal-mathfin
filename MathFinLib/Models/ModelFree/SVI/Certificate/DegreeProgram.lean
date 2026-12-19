@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Certificate.SignFormula
+public import MathFinLib.Models.ModelFree.SVI.Certificate.SignFormula
 
 /-! # Reading the degree by sign queries
 
@@ -37,7 +37,7 @@ sign program, polynomial degree, leading coefficient sign, SVI, MSC 91G20, JEL G
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Polynomial
 
@@ -85,4 +85,4 @@ theorem degreeProgram_eval (p : Params) (n : ℕ) (hn : (polynomial p).natDegree
       simp only [leadingCoeff, hd, hs]
 
 end SVI
-end MathFin
+end MathFinLib

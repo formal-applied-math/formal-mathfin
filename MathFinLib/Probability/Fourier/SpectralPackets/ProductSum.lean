@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.Partition
+public import MathFinLib.Probability.Fourier.SpectralPackets.Partition
 public import Mathlib.Analysis.Convolution
 
 /-!
@@ -43,7 +43,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 open scoped Convolution
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet.Product
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet.Product
 open Filter Set MeasureTheory PowerSeries CauchyWindow
 open scoped Topology ContDiff
 noncomputable section
@@ -167,4 +167,4 @@ theorem collect_limits (C : Cuts ρ δ N α β) (hw : Continuous w) (hv : Contin
   rw [split_wave (tiles N) hw hv (fun _ hi => C.global hi) hc hsplit, Finset.mul_sum]
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet.Product
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet.Product

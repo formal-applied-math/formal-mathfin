@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.DoobLpMaximalInequality
+public import MathFinLib.Probability.Discrete.DoobLpMaximalInequality
 public import BrownianMotion.StochasticIntegral.UniformIntegrable
 public import Mathlib.Probability.Martingale.Convergence
 
@@ -54,7 +54,7 @@ Vitali theorem, MSC 60G42, MSC 60F15
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped NNReal ENNReal Topology
@@ -99,4 +99,4 @@ theorem martingale_ae_tendsto_and_eLpNorm_two_tendsto
     (uniformIntegrable_of_dominated_singleton one_le_two ENNReal.ofNat_ne_top hdom hmeas
       (LpDominator.norm_le_dominator one_lt_two hf hb)).unifIntegrable h_ae⟩
 
-end MathFin
+end MathFinLib

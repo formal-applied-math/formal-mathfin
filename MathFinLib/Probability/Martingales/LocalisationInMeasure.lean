@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Process.Adapted
 
 /-! # Localisation in the sample space
@@ -58,7 +58,7 @@ sample space event, MSC 60G07, MSC 28A25
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace LocalisationInMeasure
 
 open MeasureTheory Filter Topology Set
@@ -290,4 +290,4 @@ theorem tendstoInMeasure_of_tendsto_integral_norm [NormedAddCommGroup E] {g : â„
 end InMeasure
 
 end LocalisationInMeasure
-end MathFin
+end MathFinLib

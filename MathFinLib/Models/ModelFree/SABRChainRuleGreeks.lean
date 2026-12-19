@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.VolChainRule
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Models.StochVol.SABRImpliedVol
+public import MathFinLib.Models.BlackScholes.VolChainRule
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Models.StochVol.SABRImpliedVol
 
 /-!
 # SABR chain-rule Greeks: at-the-money and fixed-strike
@@ -72,7 +72,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Filter Topology
 
@@ -303,4 +303,4 @@ theorem sabrImpliedVol_bsCallFormula_price_tendsto_atm {S α β ρ ν tex : ℝ}
     (tendsto_sabrImpliedVol_atm (f := S) (α := α) (β := β) (ρ := ρ) (ν := ν)
       (tex := tex) hS hα hν hρ)
 
-end MathFin
+end MathFinLib

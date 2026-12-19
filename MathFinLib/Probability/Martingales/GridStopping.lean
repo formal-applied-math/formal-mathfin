@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Martingales.StoppingRule
-public import MathFin.Probability.Martingales.TimeChange
+public import MathFinLib.Probability.Martingales.StoppingRule
+public import MathFinLib.Probability.Martingales.TimeChange
 
 /-!
 # Stopping on a grid
@@ -48,7 +48,7 @@ MSC 60G40, MSC 91G20
 open MeasureTheory Set Filter Topology
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 
 /-- Whole steps of length `h > 0` made by time `x ≥ 0`: at most `n` exactly when `x` is before the
 `(n + 1)`-th date. -/
@@ -129,4 +129,4 @@ theorem stoppingValue_comp_floorDiv (hh : 0 < h) (P : Measure Ω) (Z : ℕ → �
     rw [← σ.floorDiv_mulStep hφ hh ω]
     rfl
 
-end MathFin
+end MathFinLib

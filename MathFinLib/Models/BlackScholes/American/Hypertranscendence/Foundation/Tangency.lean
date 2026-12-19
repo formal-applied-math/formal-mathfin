@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Maturity
-public import MathFin.Probability.Analysis.Parabolic.Hopf
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Maturity
+public import MathFinLib.Probability.Analysis.Parabolic.Hopf
 
 /-! # A linear lower bound on the perpetual deficit contradicts tangency
 
@@ -35,7 +35,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Stopping Boundary Set
 variable {k h m d t c : ℝ}
@@ -63,4 +63,4 @@ theorem no_linear_deficit (hk : 0 < k) (hm : 0 < m)
     mul_sub,mul_left_comm,← Real.exp_add,show m*y + -m*y = 0 by ring,Real.exp_zero,mul_one]
   exact sub_le_sub_left (mul_le_mul_of_nonneg_left hb (Real.exp_pos _).le) _
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

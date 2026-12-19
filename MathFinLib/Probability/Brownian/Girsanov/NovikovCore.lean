@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.MeasureTheory.Integral.MeanInequalities
 public import Mathlib.MeasureTheory.Integral.Lebesgue.DominatedConvergence
 public import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
@@ -76,7 +76,7 @@ Fatou lemma, MSC 60G44, MSC 60H05
 open MeasureTheory Filter Topology
 open scoped ENNReal
 
-namespace MathFin
+namespace MathFinLib
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
@@ -516,4 +516,4 @@ theorem tendsto_setIntegral_mul_of_ae_tendsto {Zn : ℕ → Ω → ℝ} {Z : Ω 
         add_le_add_left (mul_le_mul_of_nonneg_left
           (setIntegral_le_integral hint (ae_of_all _ fun ω ↦ abs_nonneg _)) hC) _
 
-end MathFin
+end MathFinLib

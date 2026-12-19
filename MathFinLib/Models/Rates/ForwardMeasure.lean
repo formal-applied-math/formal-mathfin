@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.ForwardMeasure
-public import MathFin.Models.BlackScholes.Forward
+public import MathFinLib.Pricing.ForwardMeasure
+public import MathFinLib.Models.BlackScholes.Forward
 
 /-!
 # The Black–Scholes forward price under the T-forward measure
@@ -34,7 +34,7 @@ MSC 91G20, MSC 91G30, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -50,4 +50,4 @@ theorem forwardMeasure_bs_expected_terminal {Q : Measure Ω} [IsProbabilityMeasu
       = S_0 * Real.exp (r * T) :=
   forwardMeasure_expected_spot S_0 r T _ (discounted_terminal_eq_S0 h)
 
-end MathFin
+end MathFinLib

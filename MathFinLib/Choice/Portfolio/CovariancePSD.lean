@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.MarkowitzNAsset
+public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
 public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Moments.Variance
 
@@ -48,7 +48,7 @@ quadratic form, MSC 91G10, MSC 62H05, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Finset Matrix
 
@@ -99,4 +99,4 @@ theorem posSemidef_covariance (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2
     (IsHermitian.ext fun i j ↦ by simp only [of_apply, star_trivial]; exact covariance_comm _ _)
     fun v ↦ by rw [star_trivial]; exact dotProduct_mulVec_covariance_nonneg v R hR
 
-end MathFin
+end MathFinLib

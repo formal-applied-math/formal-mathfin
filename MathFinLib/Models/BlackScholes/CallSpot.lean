@@ -6,9 +6,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Models.BlackScholes.PriceGreeks
-public import MathFin.Models.BlackScholes.SpotConvexity
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Models.BlackScholes.PriceGreeks
+public import MathFinLib.Models.BlackScholes.SpotConvexity
 
 /-!
 # The Black–Scholes call as a market price
@@ -41,7 +41,7 @@ Black–Scholes market, European call, delta, gamma, price convexity, MSC 91G20,
 open MeasureTheory ProbabilityTheory Filter
 open scoped NNReal Topology
 
-namespace MathFin
+namespace MathFinLib
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
   (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
@@ -106,4 +106,4 @@ theorem marketPrice_spot_tangent_lt (hTH : T ≤ H) (hK : 0 < K) (hσ : 0 < σ) 
   have eqOn := marketPrice_eqOn_bsCallFormula (m := m) (r := r) hW hWmeas hTH hK hσ hT
   simpa only [← eqOn hS, ← eqOn hs] using bsCallFormula_spot_tangent_lt (r := r) hK hσ hT hS hs hne
 
-end MathFin
+end MathFinLib

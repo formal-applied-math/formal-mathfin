@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -37,7 +37,7 @@ Gaussian distribution, small ball probability, density bound, MSC 60G15
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal Real
@@ -89,4 +89,4 @@ theorem gaussianReal_abs_le_le_inv_sqrt {n : ℕ} (hn : 0 < n) {c : ℝ} (hc : 0
     _ ≤ c / √n * √(2 * π * ((n : ℝ≥0)⁻¹ : ℝ≥0)) :=
         mul_le_mul_of_nonneg_left h1 (by positivity)
 
-end MathFin
+end MathFinLib

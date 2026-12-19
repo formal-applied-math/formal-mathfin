@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # Predictability and `L²` assembly of the drift process (SDE-existence keystone II)
 
@@ -85,14 +85,14 @@ MSC 60H10, MSC 60H05
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
     simpleAssemblyT_denseRange memLp_uncurry_trimMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin
-open MathFin.FilteredIto.CommonContinuous (approxSeq)
+namespace MathFinLib
+open MathFinLib.FilteredIto.CommonContinuous (approxSeq)
 namespace ItoIntegralProcessContinuousModification
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
 
@@ -467,4 +467,4 @@ theorem driftProcessAssembled_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
     (T : ℝ) (fun W ↦ driftSimpleProcessLp_norm_le T hBmeas W) φ
 
 end ItoIntegralProcessContinuousModification
-end MathFin
+end MathFinLib

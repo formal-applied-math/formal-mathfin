@@ -7,10 +7,10 @@ module
 
 -- `import Mathlib` comes transitively through `Models.BlackScholes.PDE` /
 -- `Probability.Gaussian.FeynmanKacHeatEquation`.
-public import MathFin.Probability.Gaussian.FeynmanKacHeatEquation
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.Price
+public import MathFinLib.Probability.Gaussian.FeynmanKacHeatEquation
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.Price
 
 /-!
 # The Black–Scholes PDE, derived from Feynman–Kac
@@ -93,7 +93,7 @@ MSC 91G20, MSC 60H30, MSC 35K10
 
 open MeasureTheory ProbabilityTheory Filter Topology
 
-namespace MathFin
+namespace MathFinLib
 
 open FeynmanKacHeatEquation
 
@@ -310,4 +310,4 @@ theorem bsCallPrice_satisfies_bs_pde_via_feynmanKac {K r σ : ℝ} (hK : 0 < K) 
     hs.congr_of_eventuallyEq heq, hss.congr_of_eventuallyEq heq.deriv,
     by rwa [bsCallPrice_eq_formula hS hK hσ hτ], htheta, hdelta, hgamma⟩
 
-end MathFin
+end MathFinLib

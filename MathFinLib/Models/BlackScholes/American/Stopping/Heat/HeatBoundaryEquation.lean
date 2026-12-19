@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.CompactKernelDerivative
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.PlanePartial
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.HeatBoundarySmoothing
+public import MathFinLib.Models.BlackScholes.American.Stopping.Heat.CompactKernelDerivative
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.PlanePartial
+public import MathFinLib.Models.BlackScholes.American.Stopping.Heat.HeatBoundarySmoothing
 
 /-! # Heat equation for the continuous compact-data boundary integral
 
@@ -34,7 +34,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped Topology ContDiff
@@ -153,4 +153,4 @@ theorem exists_halfLine_heat_boundary_solution {g : ℝ → ℝ}
     compact_heatBoundaryExtension_smooth hg hc,
     fun _ hx t => compact_heatBoundaryExtension_equation hg hc hx t⟩
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

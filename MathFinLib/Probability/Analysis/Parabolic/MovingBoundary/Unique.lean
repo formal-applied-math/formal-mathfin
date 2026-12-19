@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AnalyticParametricIntegral
+public import MathFinLib.Probability.Analysis.AnalyticParametricIntegral
 public import Mathlib.Analysis.Fourier.Inversion
 public import Mathlib.Analysis.Analytic.Uniqueness
 
@@ -32,7 +32,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology FourierTransform
 noncomputable section
@@ -136,4 +136,4 @@ theorem lap_unique (hc : Continuous f) (hz : ∀ t, t ≤ 0 → f t = 0)
   exact Complex.ofReal_eq_zero.mp ((mul_eq_zero.mp heq).resolve_left (Complex.exp_ne_zero _))
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

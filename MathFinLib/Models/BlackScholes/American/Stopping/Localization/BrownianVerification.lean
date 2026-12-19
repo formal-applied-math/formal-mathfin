@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalContact
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalBridge
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.ClassicalContact
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.ClassicalBridge
 
 /-!
 # The remaining stochastic obligations on the constructed Brownian model
@@ -37,7 +37,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal
@@ -85,4 +85,4 @@ theorem brownian_boundary_curvature_of_martingales {K r q σ : ℝ}
     brownian_price_identification_of_martingales hp hK hr hS (hsuper u.toNNReal S hS)
         (hmart u.toNNReal S hS)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

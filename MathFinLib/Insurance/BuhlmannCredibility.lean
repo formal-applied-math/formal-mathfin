@@ -5,9 +5,9 @@ Authors: Adam Kiezun, Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Portfolio.RegressionBeta
-public import MathFin.Choice.Portfolio.SingleIndexModel
-public import MathFin.Probability.Laws.FiniteWeights
+public import MathFinLib.Choice.Portfolio.RegressionBeta
+public import MathFinLib.Choice.Portfolio.SingleIndexModel
+public import MathFinLib.Probability.Laws.FiniteWeights
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 
@@ -24,34 +24,35 @@ hypothetical mean as the "market": the shocks are uncorrelated with it and with 
 
 * the variance of the sample mean is the equal-weight portfolio variance of the single-index model,
   `Var X̄ = a + s²/n` with `a = Var m(Θ)` (`variance_sampleMean`,
-  `MathFin.variance_singleIndex_portfolio`);
+  `MathFinLib.variance_singleIndex_portfolio`);
 * the covariance of the factor with the sample mean is `a` (`covariance_latentMean_sampleMean`);
 * the credibility factor is the regression coefficient (CAPM beta) of the factor on the sample
   mean, `Z = Cov(m, X̄)/Var X̄ = n/(n + κ)` with `κ = s²/a` (`beta_latentMean_sampleMean`);
 * the credibility premium `μ + Z (X̄ - μ)` minimizes the mean squared error of predicting `m(Θ)`
   among affine functions of `X̄` (`buhlmann_mse_le`), by the least-squares property of the beta
-  (`MathFin.integral_sq_affine_le`).
+  (`MathFinLib.integral_sq_affine_le`).
 
 As `n → ∞` the idiosyncratic term `s²/n` diversifies away and `Z → 1`
 (`tendsto_credibilityFactor`).
 
 ## Main definitions
 
-* `MathFin.IsLatentModel`: `p` and each `w θ` are probability weights.
-* `MathFin.mixtureLaw`: the law on `Θ × (Fin n → Ξ)` with weight `p θ * ∏ i, w θ (x i)`.
-* `MathFin.iidKernel`: the kernel `θ ↦ Measure.pi fun _ : Fin n ↦ w θ` of `n` iid draws;
-  `MathFin.mixtureLaw_eq_compProd` shows `mixtureLaw` is the kernel mixture `Π ⊗ₘ iidKernel`.
-* `MathFin.condMean`, `MathFin.condVar`: the mean and variance of `v` under the weights `w θ`.
-* `MathFin.collectiveMean`, `MathFin.varianceHypotheticalMean`,
-  `MathFin.expectedProcessVariance`, `MathFin.credibilityConstant`: `μ`, `a`, `s²`, `κ = s²/a`.
+* `MathFinLib.IsLatentModel`: `p` and each `w θ` are probability weights.
+* `MathFinLib.mixtureLaw`: the law on `Θ × (Fin n → Ξ)` with weight `p θ * ∏ i, w θ (x i)`.
+* `MathFinLib.iidKernel`: the kernel `θ ↦ Measure.pi fun _ : Fin n ↦ w θ` of `n` iid draws;
+  `MathFinLib.mixtureLaw_eq_compProd` shows `mixtureLaw` is the kernel mixture `Π ⊗ₘ iidKernel`.
+* `MathFinLib.condMean`, `MathFinLib.condVar`: the mean and variance of `v` under the weights `w θ`.
+* `MathFinLib.collectiveMean`, `MathFinLib.varianceHypotheticalMean`,
+  `MathFinLib.expectedProcessVariance`, `MathFinLib.credibilityConstant`: `μ`, `a`, `s²`,
+  `κ = s²/a`.
 
 ## Main results
 
-* `MathFin.variance_sampleMean`: `Var X̄ = a + s²/n`.
-* `MathFin.covariance_latentMean_sampleMean`: `Cov(m(Θ), X̄) = a`.
-* `MathFin.beta_latentMean_sampleMean`: `beta Cov(m, X̄) Var X̄ = n/(n + κ)`.
-* `MathFin.buhlmann_mse_le`: `μ + n/(n + κ) (X̄ - μ)` is the best affine predictor of `m(Θ)`.
-* `MathFin.credibilityFactor_mem_Icc` and `MathFin.tendsto_credibilityFactor`: `0 ≤ Z ≤ 1` and
+* `MathFinLib.variance_sampleMean`: `Var X̄ = a + s²/n`.
+* `MathFinLib.covariance_latentMean_sampleMean`: `Cov(m(Θ), X̄) = a`.
+* `MathFinLib.beta_latentMean_sampleMean`: `beta Cov(m, X̄) Var X̄ = n/(n + κ)`.
+* `MathFinLib.buhlmann_mse_le`: `μ + n/(n + κ) (X̄ - μ)` is the best affine predictor of `m(Θ)`.
+* `MathFinLib.credibilityFactor_mem_Icc` and `MathFinLib.tendsto_credibilityFactor`: `0 ≤ Z ≤ 1` and
   `Z → 1`.
 
 ## References
@@ -70,7 +71,7 @@ MSC 62P05, JEL G22
 
 open MeasureTheory ProbabilityTheory Filter Topology
 
-namespace MathFin
+namespace MathFinLib
 
 section Sums
 
@@ -428,4 +429,4 @@ theorem tendsto_credibilityFactor (κ : ℝ) :
     Tendsto (fun n : ℕ ↦ (n : ℝ) / (n + κ)) atTop (𝓝 1) :=
   tendsto_natCast_div_add_atTop κ
 
-end MathFin
+end MathFinLib

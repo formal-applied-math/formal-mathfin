@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.CompoundPoissonLaw
+public import MathFinLib.Probability.Jumps.CompoundPoissonLaw
 
 /-!
 # The mean and variance of a compound-Poisson sum, from `L¹` and `L²` claims
@@ -48,7 +48,7 @@ MSC 60G50, MSC 91G05, JEL G22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -225,4 +225,4 @@ theorem variance_id_compoundPoissonMeasure (Λ : ℝ≥0) (ν : Measure ℝ) [Is
   exact congrArg _ ((hJ 0).integral_comp (f := fun x : ℝ ↦ x ^ 2)
     (by fun_prop : Measurable fun x : ℝ ↦ x ^ 2).aestronglyMeasurable)
 
-end MathFin
+end MathFinLib

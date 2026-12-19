@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Utility.VonNeumannMorgenstern
-public import MathFin.Risk.AcceptanceSet
-public import MathFin.Choice.Performance.Ratios
+public import MathFinLib.Choice.Utility.VonNeumannMorgenstern
+public import MathFinLib.Risk.AcceptanceSet
+public import MathFinLib.Choice.Performance.Ratios
 
 /-!
 # Acceptance sets of an expected-utility agent: convex, not coherent
@@ -79,7 +79,7 @@ risk aversion, MSC 91B16, MSC 91G70, JEL D81
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- A position `X : ι → ℝ` is **acceptable under utility `u` at wealth `W`** if its expected
 utility is at least that of doing nothing: `u(W) ≤ E[u(W + X)]`, the expected utility
@@ -246,4 +246,4 @@ theorem not_exists_isCoherentRiskMeasure_log_acceptance :
   rw [hA _ hpos3, hv, acceptableUnderUtility_log_iff_kellyGrowth] at h3X
   exact absurd h3X (not_le.2 kellyGrowth_half_two_three_quarters_neg)
 
-end MathFin
+end MathFinLib

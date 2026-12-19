@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.StationaryPutCap
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.StationaryPutCap
 
 /-!
 # An exponential weight for parabolic dilation comparisons
@@ -48,7 +48,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -228,4 +228,4 @@ theorem dilationBarrier_supersolution {k h D x t : ℝ} (hk : 0 ≤ k)
   rw [dilationBarrier_pricingOperator]
   exact (dilationBarrier_le_of_nonneg_time hD ht).trans hm
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

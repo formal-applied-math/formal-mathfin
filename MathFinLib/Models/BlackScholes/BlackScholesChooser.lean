@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.BlackScholesAsian
-public import MathFin.Pricing.Parity
-public import MathFin.Models.BlackScholes.ChooserComposition
-public import MathFin.Models.BlackScholes.BSCallHypFromBrownian
+public import MathFinLib.Models.BlackScholes.BlackScholesAsian
+public import MathFinLib.Pricing.Parity
+public import MathFinLib.Models.BlackScholes.ChooserComposition
+public import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
 
 /-!
 # The chooser option priced along the Black–Scholes path
@@ -45,7 +45,7 @@ chooser option, path-dependent option, Black–Scholes model, Brownian path, MSC
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -95,4 +95,4 @@ theorem value_chooser {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 �
     chooserPrice_eq_formula hS₀ hK hσ hT ht₁, chooserFormula_expanded]
   simp only [neg_mul]
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

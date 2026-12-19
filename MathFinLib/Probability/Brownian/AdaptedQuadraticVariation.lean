@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.AdaptedStochasticIntegralFreezing
-public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
-public import MathFin.Probability.Brownian.WeightedQuadraticVariation
-public import MathFin.Probability.Martingales.LocalisationInMeasure
+public import MathFinLib.Probability.Brownian.Ito.AdaptedStochasticIntegralFreezing
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Probability.Brownian.WeightedQuadraticVariation
+public import MathFinLib.Probability.Martingales.LocalisationInMeasure
 
 /-! # Quadratic variation of an Itô process with adapted coefficients
 
@@ -71,9 +71,9 @@ MSC 60G44
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+namespace MathFinLib
 namespace AdaptedQuadraticVariation
 
 open MeasureTheory ProbabilityTheory Filter Topology
@@ -451,4 +451,4 @@ end QV
 
 end AdaptedQuadraticVariation
 
-end MathFin
+end MathFinLib

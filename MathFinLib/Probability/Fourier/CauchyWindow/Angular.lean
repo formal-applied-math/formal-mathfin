@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.TwoSidedLaplace
+public import MathFinLib.Probability.Fourier.TwoSidedLaplace
 
-public import MathFin.Probability.Fourier.CauchyWindow.Projection
+public import MathFinLib.Probability.Fourier.CauchyWindow.Projection
 
 /-!
 # Angular Fourier convention and exponentially exponentialTilt Cauchy integrals
@@ -43,7 +43,7 @@ Cauchy transform, Fourier transform, boundary value, rapid decay, MSC 44A10, MSC
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.CauchyWindow
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.CauchyWindow
 open Filter Set MeasureTheory Complex
 open scoped Topology ContDiff
 noncomputable section
@@ -158,4 +158,4 @@ theorem tilted_localization (T : ℝ) {w χ : ℝ → ℂ} (hm : Measurable w)
     linear_combination (osc Y a * χ a * w a) * h
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.CauchyWindow
+end MathFinLib.BlackScholes.AmericanPut.Hyper.CauchyWindow

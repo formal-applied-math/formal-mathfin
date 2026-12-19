@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.TimeIncrement
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ContinuousContract
-public import MathFin.Models.BlackScholes.American.Boundary.Speed.TimeIncrement
-public import MathFin.Probability.Analysis.Parabolic.StrongPositivity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.TimeIncrement
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ContinuousContract
+public import MathFinLib.Models.BlackScholes.American.Boundary.Speed.TimeIncrement
+public import MathFinLib.Probability.Analysis.Parabolic.StrongPositivity
 
 /-!
 # Normalized actual-price time increments
@@ -41,7 +41,7 @@ MSC 35R35, MSC 35K10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary Boundary.Comparison
 open scoped Topology ContDiff
@@ -62,4 +62,4 @@ theorem canonicalIncrementGauge_nonneg {k h δ : ℝ} (hk : 0 < k)
   div_nonneg (sub_nonneg.mpr (canonicalPrice_monotone_time hk.le x (by linarith)))
     ((profile_data hk.le).pos x).le
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

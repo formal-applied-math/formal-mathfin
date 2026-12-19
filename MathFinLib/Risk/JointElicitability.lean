@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Risk.Elicitability
+public import MathFinLib.Risk.Elicitability
 
 /-!
 # Joint elicitability of (VaR, ES): a Fissler–Ziegel score
@@ -76,7 +76,7 @@ Osband's principle, MSC 91G70, MSC 62F10, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -273,4 +273,4 @@ theorem isElicitable_quantile_lowerExpectedShortfall (hα : α ∈ Ioo 0 1) :
       {μ | IsProbabilityMeasure μ ∧ Integrable id μ ∧ ∀ x, quantile μ α < x → α < cdf μ x} :=
   ⟨_, strictlyElicits_fisslerZiegelExpScore hα⟩
 
-end MathFin
+end MathFinLib

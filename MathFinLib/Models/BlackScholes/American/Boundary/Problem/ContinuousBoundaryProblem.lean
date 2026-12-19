@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.Problem
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.Coordinates
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.Problem
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.Coordinates
 
 /-! # The classical put contract with a continuous exercise boundary
 
@@ -55,7 +55,7 @@ free boundary problem, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open Set Filter
 open scoped Topology ContDiff
@@ -162,4 +162,4 @@ theorem price_contDiffAt (hp : ContinuousBoundaryPutSolution k h p b)
 
 end ContinuousBoundaryPutSolution
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

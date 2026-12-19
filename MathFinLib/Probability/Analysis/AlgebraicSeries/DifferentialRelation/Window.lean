@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.DifferentialRelation.Transfer
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.DifferentialRelation.Transfer
 
 /-!
 # Local Fourier tests for the differential-algebra transfer
@@ -45,7 +45,7 @@ MSC 12H05, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter PowerSeries AlgebraicSeries
 open scoped Topology
 noncomputable section
@@ -153,4 +153,4 @@ def jump (h : W.R f a) (hn : 0 < n) (m d : ℕ) : JumpAt m d f a r n where
 
 end FourierWindows
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

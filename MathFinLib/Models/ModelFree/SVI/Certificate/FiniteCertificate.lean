@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Certificate.DegreeProgram
-public import MathFin.Models.ModelFree.SVI.Certificate.SignatureProgram
-public import MathFin.Models.ModelFree.SVI.Certificate.MatrixCertificate
+public import MathFinLib.Models.ModelFree.SVI.Certificate.DegreeProgram
+public import MathFinLib.Models.ModelFree.SVI.Certificate.SignatureProgram
+public import MathFinLib.Models.ModelFree.SVI.Certificate.MatrixCertificate
 
 /-! # The certificate as a fixed finite program
 
@@ -42,7 +42,7 @@ sign program, Durrleman condition, raw SVI, certificate formula, MSC 91G20, JEL 
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Polynomial
 
@@ -103,4 +103,4 @@ theorem certificateFormula_iff (p : Params) (hs : 0 < p.sigma)
   exact svi_matrixCertificate_iff p hs hb hr hg
 
 end SVI
-end MathFin
+end MathFinLib

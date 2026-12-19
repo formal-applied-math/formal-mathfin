@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.SnellDuality
+public import MathFinLib.Probability.Discrete.SnellDuality
 public import Mathlib.Probability.Martingale.OptionalSampling
 public import Mathlib.Probability.Process.HittingTime
 
@@ -59,7 +59,7 @@ stopping time, Doob decomposition, American option, MSC 60G40, MSC 91G20, JEL G1
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
 
@@ -435,4 +435,4 @@ theorem ae_le_snellLargestTime (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z 
   rw [hspec'.1] at h1
   linarith
 
-end MathFin
+end MathFinLib

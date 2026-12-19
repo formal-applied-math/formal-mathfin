@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -84,7 +84,7 @@ inventory risk, bid-ask spread, MSC 91G80, MSC 49L20, JEL G14
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -200,4 +200,4 @@ theorem mmSkew_linear (A B : ℝ → ℝ) (z c t q : ℝ) :
     (mmQuoteAsk A B z c t q - mmQuoteBid A B z c t q) / 2 = -2 * A t * q - B t := by
   unfold mmQuoteAsk mmQuoteBid expIntensityQuote; ring
 
-end MathFin
+end MathFinLib

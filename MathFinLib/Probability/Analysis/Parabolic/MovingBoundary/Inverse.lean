@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Core
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Core
 
 /-! # Inverting a positive decreasing gap
 
@@ -31,7 +31,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open MeasureTheory Filter Set
 open scoped Topology
 
@@ -79,4 +79,4 @@ theorem inverse_exists {F : ℝ → ℝ} (hp : ∀ {t : ℝ}, 0 < t → 0 < F t)
   · intro y t hy ht
     exact ((hτ y).2.2 t ht).trans (and_iff_right hy)
 
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

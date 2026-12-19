@@ -5,8 +5,8 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
 # Stopped stochastic integrals on the common filtration
@@ -45,14 +45,14 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonStopping
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonL2
-      MathFin.FilteredIto.CommonPredictable MathFin.FilteredIto.CommonIntegral
-  MathFin.FilteredIto.CommonProcessGeneral MathFin.FilteredIto.CommonContinuous
-        MathFin.FilteredIto.CommonLocality
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
+      MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
+  MathFinLib.FilteredIto.CommonProcessGeneral MathFinLib.FilteredIto.CommonContinuous
+        MathFinLib.FilteredIto.CommonLocality
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -447,7 +447,7 @@ lemma coeFn_stepKernel (T : ℝ≥0) (N : ℕ) (hBmeas : ∀ u, Measurable (B u)
       (band T (gridPt T N k) (gridPt T N (k + 1)) hBmeas φ),
       coeFn_band T (gridPt T N k) (gridPt T N (k + 1)) hBmeas φ] with p h1 h2
     rw [h1, h2]
-    simp only [MathFin.afterFactor, gridFactor, bandInd]
+    simp only [MathFinLib.afterFactor, gridFactor, bandInd]
     by_cases ha : gridPt T N k < p.1
     · by_cases hb : gridPt T N (k + 1) < p.1
       · simp only [ha, hb, ite_true]; ring
@@ -587,7 +587,7 @@ theorem tendsto_stepKernel (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
         exact tendsto_const_nhds.congr' (this.mono fun n hn => hn.symm))
     simpa using key
   have hsq : ∀ n : ℕ, ‖stepKernel T (n + 1) hBmeas hτ φ - stopKernel T hτ φ‖ ^ 2
-      = ∫ p, F n p ∂(trimMeasureT (μ := μ) T ℱ) := fun n => MathFin.lp_two_norm_sq _
+      = ∫ p, F n p ∂(trimMeasureT (μ := μ) T ℱ) := fun n => MathFinLib.lp_two_norm_sq _
   have h2 : Tendsto (fun n : ℕ ↦ ‖stepKernel T (n + 1) hBmeas hτ φ - stopKernel T hτ φ‖ ^ 2)
       atTop (𝓝 0) := by
     simp_rw [hsq]; exact hint
@@ -711,7 +711,7 @@ theorem itoContinuousMod_stopKernel (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T hBmeas (stopKernel T hτ φ) t ω
       = itoContinuousMod T hBmeas φ (min t (τ ω)) ω := by
-  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _
+  refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn _
     (X := fun t ω ↦ itoContinuousMod T hBmeas (stopKernel T hτ φ) t ω)
     (Y := fun t ω ↦ itoContinuousMod T hBmeas φ (min t (τ ω)) ω)
     (itoContinuousMod_continuousOn hB T hBmeas hBcont _) ?_ ?_
@@ -734,4 +734,4 @@ theorem itoIntegralCLMT_stopKernel (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B 
   exact itoProcessCLM_stopKernel hB T T le_rfl hBmeas hBcont hτ φ
 
 end CommonStopping
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

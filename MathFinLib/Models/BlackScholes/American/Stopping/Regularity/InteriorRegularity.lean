@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.HeatPricing.PricingDirichlet
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.SmoothComparison
+public import MathFinLib.Models.BlackScholes.American.Stopping.HeatPricing.PricingDirichlet
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.SmoothComparison
 
 /-! # Interior regularity and PDE of the canonical American stopping price
 
@@ -34,7 +34,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped Topology ContDiff
@@ -109,4 +109,4 @@ theorem canonicalPrice_continuation_pde {k h x t : ℝ} (hk : 0 ≤ k)
   dsimp only at hpde
   linarith
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

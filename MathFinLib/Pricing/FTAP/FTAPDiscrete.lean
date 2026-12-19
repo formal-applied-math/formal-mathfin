@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Duality.ConvexSeparation
-public import MathFin.Probability.Discrete.MartingaleTransform
-public import MathFin.Pricing.FTAP.FTAP
-public import MathFin.Pricing.FTAP.FTAPOnePeriod
-public import MathFin.Pricing.NoArbitrageCore
+public import MathFinLib.Pricing.Duality.ConvexSeparation
+public import MathFinLib.Probability.Discrete.MartingaleTransform
+public import MathFinLib.Pricing.FTAP.FTAP
+public import MathFinLib.Pricing.FTAP.FTAPOnePeriod
+public import MathFinLib.Pricing.NoArbitrageCore
 public import Mathlib.Algebra.Order.Archimedean.Real.Hom
 public import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
@@ -29,7 +29,7 @@ The backward direction is the geometric heart of the theorem: the attainable
 gains span a subspace of `Ω → ℝ` that, under no arbitrage, misses the standard
 simplex, so the separating-dual kernel `exists_pos_dual_of_disjoint_stdSimplex`
 (`Pricing/Duality/ConvexSeparation.lean`) produces a strictly-positive pricing
-functional — the EMM. The forward direction is `MathFin.IsEMM.noArbitrage`
+functional — the EMM. The forward direction is `MathFinLib.IsEMM.noArbitrage`
 (`Pricing/FTAP/FTAP.lean`,
 where `IsEMM` and `NoArbitrage` are defined for a general space and `F`-valued price), shared with
 the one-period market.
@@ -66,11 +66,11 @@ and the `d`-asset generalisation are out of scope here.
 
 ## Main results
 
-* `MathFin.ftap_discrete` — the biconditional `NoArbitrage ↔ ∃ Q, IsEMM Q` (`NoArbitrage` in
+* `MathFinLib.ftap_discrete` — the biconditional `NoArbitrage ↔ ∃ Q, IsEMM Q` (`NoArbitrage` in
   `Pricing/FTAP/FTAP.lean`, `IsEMM` in `Pricing/EquivMartingaleMeasure.lean`), for a finite
   `Ω` with `P {ω} > 0` and an adapted price `S`
-* `MathFin.isEMM_one_iff_onePeriod`, `MathFin.noArbitrage_one_iff_onePeriod`
-* `MathFin.IsEMM.increment`
+* `MathFinLib.isEMM_one_iff_onePeriod`, `MathFinLib.noArbitrage_one_iff_onePeriod`
+* `MathFinLib.IsEMM.increment`
 
 ## References
 
@@ -88,7 +88,7 @@ equivalent martingale measure, finite state space, JEL G13, MSC 91G20, MSC 60G42
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -358,7 +358,7 @@ theorem noArbitrage_one_iff_onePeriod (h0 : 𝓕 0 = ⊥) :
     simp only [hgain φ, hθ] at hpos ⊢
     exact hNA θ hpos
 
-end MathFin
+end MathFinLib
 
 /-! ### An EMM up to a horizon, restricted to one period
 
@@ -367,7 +367,7 @@ process-level object on a general Ω. In continuous time it restricts to the dis
 (`IsEMM.sampled`, `ContinuousMarket.lean`), and at any time index to the one-period notion
 (below); these restrictions are one-directional. -/
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -390,4 +390,4 @@ theorem IsEMM.increment {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
   change ∫ ω, (S t ω - S s ω) ∂Q = 0
   rw [integral_sub (h.integrable ht) (h.integrable hs), hmean ht, hmean hs, sub_self]
 
-end MathFin
+end MathFinLib

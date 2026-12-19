@@ -347,7 +347,7 @@ checks that separate fair probabilities do not supply a common measure.
 2. Express the vector martingale condition as coordinatewise martingality under one measure.
    [done: martingale_euclidean_iff]
 3. State the benchmark for finitely many assets and check the joint-arbitrage example.
-   [done: mf-market-ftap and MathFinTest/MarketFTAP.lean]
+   [done: mf-market-ftap and MathFinLibTest/MarketFTAP.lean]
 
 ## 2026-12-15 — corpus 1149, modules 1316 — firm income tax and debt valuation
 
@@ -522,7 +522,7 @@ The panel added three more corrections:
 | Zero slop | No `maxHeartbeats`, `native_decide` or linter suppression in the port. | `QuantitativeHopf.terminal_linear_lower_of_barrier` repeats the first part of `Hopf.terminal_hopf_of_barrier`; make the latter a consequence. [#796] |
 | Architecture | `QuantitativeHopf` carries no model vocabulary. | Split the flat `Hypertranscendence/` folder (165 modules) along its namespaces (`Wall`, `Packet`, Edge, Balance); give `Geometry/` a name that says late maturity; move generic analysis (`HalfPlane`, `VerticalFourier`, `EdgeData`'s Tauberian theorem) out of `Models/`. [#796] |
 | First principles | The headline's hypotheses are four positivity conditions. | Assemble the canonical price into a `DividendPutSolution`, now that analyticity supplies `boundary_smooth`; that settles the conditional track's vacuity. [#796] |
-| Idiomatic register | Sub-namespaces nest under `MathFin.…`; no root pollution. | The `canonical_*` prefix against the library's head-symbol naming; short public names (`band`, `gap`, `wave`, `tilt`, `q`); 46 uses of deprecated `if_pos`/`if_neg`. [#796] |
+| Idiomatic register | Sub-namespaces nest under `MathFinLib.…`; no root pollution. | The `canonical_*` prefix against the library's head-symbol naming; short public names (`band`, `gap`, `wave`, `tilt`, `q`); 46 uses of deprecated `if_pos`/`if_neg`. [#796] |
 | Claim clarity | Conditional modules name their conditions (`Window`). | A roadmap of the proof chain and a glossary of the Wall/Packet/Edge vocabulary. [#796] |
 | Elegance | `Transfer.lean`: a differentially algebraic series has coefficients in a finitely generated field, and the stock series escapes every such field (`EscapesFiniteFields`). | State `LocallyHypertranscendental` in the headline's `Option`-indexed polynomial form, which removes the `optionEquivLeft` bridge in `Statement.lean`. [#796] |
 
@@ -672,7 +672,7 @@ The six terminal modules have substantive benchmark consumers: `CostOfCapital`,
 `Transversality`, `CashFlowChangeOfMeasure`, `ValuationEquivalence`, `GordonGrowth`, and
 `ConstantCostCounterexample`. The seven entries also exercise the three binomial examples.
 The benchmark generator’s exhaustive axiom audit was regenerated for this corpus. Its
-header records 1424 MathFin constants and 30 upstream constants. Generated coverage is not,
+header records 1424 MathFinLib constants and 30 upstream constants. Generated coverage is not,
 by itself, execution of Lean’s axiom checks.
 
 The panel found no duplicate DCF theorem implementation or DCF-specific proof gap in the
@@ -699,7 +699,7 @@ and neither changes the current claims.
 ### Ranked backlog for this integration
 
 1. Consume the six terminal DCF modules in substantive benchmarks. [done: `benchmarks/dcf.json`]
-2. Regenerate the exhaustive axiom audit from the merged benchmark corpus. [done: `MathFin/AxiomAuditGen.lean`]
+2. Regenerate the exhaustive axiom audit from the merged benchmark corpus. [done: `MathFinLib/AxiomAuditGen.lean`]
 3. Ensure DCF module documentation has its required sections/tags and wrap long lines.
    [done: DCF module docs; `tools/verify/doc_standard.py` and ratchet check]
 
@@ -756,7 +756,7 @@ regenerated from the expanded corpus. No ratchet or test baseline was raised.
    [done: DCF/CostOfCapital, RiskNeutralValuation, ValuationEquivalence, Transversality; FTAP/Transversality]
 2. Give all six terminal modules substantive consumers and audit every cited headline result
    (lenses 1, 4 and 8). Elaboration remains subject to the verification record below.
-   [done: benchmarks/dcf.json and generated MathFin/AxiomAuditGen.lean]
+   [done: benchmarks/dcf.json and generated MathFinLib/AxiomAuditGen.lean]
 3. Consolidate the product-path and finite-cutoff proof engines, golf the trinomial step,
    or add a two-period existence witness. These are future design options, not changes
    authorized by this repair's explicit preservation constraint; no upstream issue was filed.
@@ -981,7 +981,7 @@ the explicit bound and its module rather than the removed uniform-continuity pro
 - **5:** compact boundedness constructs a positive derivative constant before quantifying
   over grids. No target error estimate or convergence witness is assumed.
 - **7:** the old raw-hypothesis caller, exact cancellation at `h = -r`, and the empty
-  zero-horizon grid exercise the stated domain in `MathFinTest/CreditGrid.lean`.
+  zero-horizon grid exercise the stated domain in `MathFinLibTest/CreditGrid.lean`.
 
 ### Ranked upgrades and dispositions
 
@@ -990,7 +990,7 @@ the explicit bound and its module rather than the removed uniform-continuity pro
 2. Correct the stale loss-limit benchmark narrative and the locations of the explicit
    estimates. [done: `benchmarks/contracts.json`, `benchmarks/credit.json`, `docs/coverage.md`]
 3. Preserve the zero-horizon and cancellation interfaces at actual callers.
-   [done: `MathFinTest/CreditGrid.lean`]
+   [done: `MathFinLibTest/CreditGrid.lean`]
 4. Move and golf the already-public `hazardSurvival_antitone` helper.
    [retired: its sole consumer remains in `DefaultTimeAccrual`; neither remaining issue
    obligation requires that ownership change or proof rewrite.]
@@ -1145,9 +1145,9 @@ The branch-mode blueprint/issue check passes; label drift is left to merge-time 
 1. General measurable claim representation and common market pricing, advancing #614.
    [done: `Contracts/Claim.lean`, `Pricing/MonteCarlo.lean`]
 2. Stabilize old valuation proof callers and check both claim representations downstream.
-   [done: `Contract.value_eq_integral`, `MathFinTest/TerminalClaim.lean`]
+   [done: `Contract.value_eq_integral`, `MathFinLibTest/TerminalClaim.lean`]
 3. Construct the sampler in an example and correct the two prose scope mismatches.
-   [done: `MathFinTest/TerminalClaim.lean`, `Blueprint.lean`, `MonteCarloMarket.lean`, `docs/coverage.md`]
+   [done: `MathFinLibTest/TerminalClaim.lean`, `Blueprint.lean`, `MonteCarloMarket.lean`, `docs/coverage.md`]
 4. A local nonzero-scalar L2 wrapper solely to share two cancellation calculations.
    [retired: the pinned `MemLp.const_mul` is already consumed; no additional thin wrapper]
 5. Joint-vector pricing and a broader cleanup of the existing Black-Scholes L2 hypotheses.
@@ -1354,7 +1354,7 @@ Nine places said more than their statement, and all were fixed.
 | Zero slop | The new files consume `quantile`, `hasLaw_quantile` and `integral_eq_setIntegral_quantile`, and start no parallel quantile development. | The public uniform-law and carried-by-an-interval lemmas moved out of `UniformPiece`, beside the quantile. [#754] |
 | Architecture | `JointlyMixable.of_average_snoc`: the cyclic-shift symmetrisation, general and isolated in `Average`. | The general probability (kernel as a quantile, the extended quantile, the uniform laws) in `Probability/Laws/`. [#754] |
 | First principles | `QuantileGrid`: a rotated grid replaces Shmalo's random bijection, and the error telescopes cell by cell. | The Riemann-sum bound for monotone functions (now public) through Mathlib's sum–integral comparison. [#754] |
-| Lean conventions | Every new module has Mathlib's docstring layout, with references keyed to the bibliography. | The joint-mix API in its own module, `CompletelyMixable` as joint mixability of one law pinned in `MathFinTest/`. [#754] |
+| Lean conventions | Every new module has Mathlib's docstring layout, with references keyed to the bibliography. | The joint-mix API in its own module, `CompletelyMixable` as joint mixability of one law pinned in `MathFinLibTest/`. [#754] |
 | Claim clarity | The corpus scope names what is not proved: the threshold, Shmalo's bound, the nonzero-absolutely-continuous-part case. | A consumer: the convex-order minimum for large `n`. [#754] |
 | Mathematical elegance | `eventually_completelyMixable_of_absolutelyContinuous`: three lemmas composed in twenty lines. | Shmalo's Theorem 1.1 in full, if the Steinhaus step needs only a nonzero absolutely continuous part. [#754] |
 
@@ -1721,7 +1721,7 @@ Twenty-four places said more than their statement or named something gone; all w
 1. `IsKnots` is gone for Mathlib's `StrictMonoOn x (Set.Iic n)`. The two spline entries are back to
    main's `∀ i < n, x i < x (i + 1)` and convert with `strictMonoOn_Iic_of_lt_succ`.
 2. `formProd` is Mathlib's `QuadraticMap.prod`, and `formSignature_prod` goes through
-   `Equivalent.prod`. `MathFin.sign` is `SignType.sign`.
+   `Equivalent.prod`. `MathFinLib.sign` is `SignType.sign`.
 3. The local-minimum second-derivative test is the local-maximum one by negation.
 4. `BSCallHyp extends LognormalHyp`, and the hand-written conversions are gone. `bs_put_call_parity`,
    `nthMoment_terminal` and `expected_terminal_eq_forward` hold under `LognormalHyp`, for any strike,
@@ -1761,7 +1761,7 @@ Twenty-four places said more than their statement or named something gone; all w
 | Inspired math | `compoundPoissonMeasure_conv`: the semigroup law in one `ext_of_charFun`, the count frozen by Mathlib's `iIndepFun.charFun_map_fun_finsetSum_eq_prod`. | The jump-diffusion mean through `integral_id_compoundPoissonMeasure`, so the law is the one route. [#712] |
 | Upstream coherence | `simpleAssemblyOfMeasure` (`Filtered/CommonPredictable`): the embedding lifted to any finite predictable measure, the horizon one an instance. | The real-root algebra at its generality beside Mathlib's `RuleOfSigns`. [#716] |
 | Zero slop | `isLeast_integral_sup_sub`: the Snell duality as `IsLeast`, the weak half reused. | The `_T` name fragments of the filtered stack. [#714] |
-| Architecture | The parabolic toolkit in `Probability/Analysis/Parabolic/`, importing only `MathFin.Init`. | The natural Itô formulas and the natural SDE as instances of the filtered ones. [#700] |
+| Architecture | The parabolic toolkit in `Probability/Analysis/Parabolic/`, importing only `MathFinLib.Init`. | The natural Itô formulas and the natural SDE as instances of the filtered ones. [#700] |
 | First principles | `bsV_gamma_pos`: a sign of `deriv (deriv fun s ↦ bsV …)`, not of a formula. | Rho, the strike derivative and theta the same way. [#717] |
 | Lean conventions | `InverseSquareTail`: minimal hypotheses, a docstring per lemma. | The time-monotone put solution as one structure, `canonicalPrice` on `ℝ≥0`. [#715] |
 | Claim clarity | `Canonical/ContactRule` and `Price`: what is built, what is not assumed. | The usual-conditions theorem for any filtered Brownian motion, not the canonical one. [#713] |
@@ -1786,7 +1786,7 @@ Twenty-four places said more than their statement or named something gone; all w
    static classes, and one of `pv`, `pvₗ`. [#706]
 10. The caplet as the call payoff on an observed rate. [#718]
 11. `iIndepFun.integrable_exp_mul_sum₀` and the `Matrix.toQuadraticForm'` lemmas are upstream-shaped.
-    [retired: Mathlib declines AI-authored pull requests; they stay in MathFin at Mathlib's shape]
+    [retired: Mathlib declines AI-authored pull requests; they stay in MathFinLib at Mathlib's shape]
 12. `exists_isLundbergAdjustmentCoefficient` through a downward-closed `integrableExpSet` lemma.
     [retired: the interior bookkeeping is ten lines and the lemma would have one use]
 
@@ -2185,11 +2185,11 @@ characteristic-function review.
 
 ### Public name changes after the 4.36 upstream review
 
-| Retired MathFin declaration | Mathlib replacement |
+| Retired MathFinLib declaration | Mathlib replacement |
 | --- | --- |
 | `MeasureTheory.LpDominator.iSup_rpow_of_monotone` | `ENNReal.iSup_rpow_of_nonneg hp g` for a nonnegative exponent, or `ENNReal.iSup_rpow_of_pos hp g` for a positive exponent |
-| `MathFin.tendsto_sin_div_one` | `Real.tendsto_sin_div_nhdsNE_zero` |
-| `MathFin.OnePeriodVector.lipschitzWith_posPart` | `MeasureTheory.Lp.lipschitzWith_pos_part` |
+| `MathFinLib.tendsto_sin_div_one` | `Real.tendsto_sin_div_nhdsNE_zero` |
+| `MathFinLib.OnePeriodVector.lipschitzWith_posPart` | `MeasureTheory.Lp.lipschitzWith_pos_part` |
 
 Three reviewers checked the four callers and their surviving statements. In the Doob proof,
 `1 < p` gives `0 < p` for the power of a supremum. Monotonicity of the running maximum
@@ -2296,7 +2296,7 @@ tagged at its end, and `test_every_review_backlog_item_has_an_outcome` (with
 
 Corpus 919 → 921: the down-and-out image form split out of the BGK entry, as a reduced core, and
 SSVI's tail condition, in full. Five new modules (`IndepPast`, `IdentDistribSum`, `DriftPath`,
-`BarrierReflection`, `SSVI`). The `MathFin/` diff is +3.9k / −2.5k across 127 files, mostly
+`BarrierReflection`, `SSVI`). The `MathFinLib/` diff is +3.9k / −2.5k across 127 files, mostly
 refactors toward one object per idea. All nine `maxHeartbeats` bumps are gone (ratchet 9 → 0).
 
 ### The standing first pass: prose against statement
@@ -2419,7 +2419,7 @@ Dissolved:
 
 ### Evidence
 
-Each workstream finished on a green umbrella build (`MathFin MathFinExamples MathFinTest`) of its
+Each workstream finished on a green umbrella build (`MathFinLib MathFinLibExamples MathFinLibTest`) of its
 own branch. Each tried every item with runner builds before filing it: an item became FILE only
 after about two iterations failed to converge, and its half-done Lean was reverted. The merged
 tree had one more umbrella build and the blueprint export on a runner, then the ledger sweep and
@@ -2507,7 +2507,7 @@ merged tree after the per-PR fixes; adjudicated below.
    mean, not the conclusion. Exemplar: `value_forwardStartCall`, a derivation through
    independence of the increment. Next: `hcond` from the Brownian model (backlog 6).
 6. **Idiomatic register.** Exemplar: `ScalingInvariance`'s hypotheses, `c ≠ 0` or `0 < c`
-   exactly where each is needed. Next: generic names in broad namespaces (`MathFin.expSum`,
+   exactly where each is needed. Next: generic names in broad namespaces (`MathFinLib.expSum`,
    `condBoundCall`, JY's `quad2_nonneg`), the Balancer file's `variable` instances forcing nine
    `omit`s, `Real.one_le_exp` over `exp 0` rewriting (backlog 10).
 7. **Concept clarity.** Exemplar: `mf-balancer-invariant`, description matching snippet clause
@@ -2549,7 +2549,7 @@ convergence on a deterministic curve, and the statement now says futures are not
 10. Register pass: the Asian helpers into their own namespace, `integrable_exp_mul_gaussianPDFReal`
     via `integrable_exp_mul_gaussianReal`, the Balancer `variable` instances, the contango sign
     proofs as `mul_pos_iff_of_pos_right`/`mul_eq_zero_iff_right`, `tendsto_bgkDownBarrier` by
-    `Tendsto` combinators, `absolutelyContinuous_numeraireMeasure` for the converse direction (S). [done: `MathFin.AsianAverageStrike`, `tendsto_bgkDownBarrier`]
+    `Tendsto` combinators, `absolutelyContinuous_numeraireMeasure` for the converse direction (S). [done: `MathFinLib.AsianAverageStrike`, `tendsto_bgkDownBarrier`]
 11. A Balancer landmark with content that joins the tree: a priced statement at the pool's own
     spot price, through `eval_constantMeanPayoff_eq_reserves` and `price_constantMeanPayoff`,
     to carry the `thm:balancer-invariant` tag in place of the unfolding (S). [done: `price_constantMeanPayoff_eq_hodl`]
@@ -2560,7 +2560,7 @@ One read-only review per pull request against CLAUDE.md, all eight "ready after 
 then the four-reviewer lens panel above on the fixed tree. A security pass over every diff: no
 workflow, tool, script, lakefile or pin file touched; no `#eval`, `run_cmd`, `initialize`, IO,
 custom syntax, `unsafe`, `extern` or new axiom in any added Lean or snippet; every added import
-is MathFin or Mathlib; no bidirectional-text or zero-width characters. Ledger rows restored only
+is MathFinLib or Mathlib; no bidirectional-text or zero-width characters. Ledger rows restored only
 where the recorded input hash equals the merged tree's; the rest re-verified on runners. One
 umbrella `lake build` and the blueprint export on a runner, then `build.yml`.
 
@@ -2756,7 +2756,7 @@ lenses 2, 4 and 5; lenses 1, 3, 6, 7 and 8.
 - **The bridge that was there.** Bühlmann credibility is Sharpe's single-index model: the class
   mean is the factor, the shocks are uncorrelated (`covariance_latentMean_shock`), so
   `Var X̄ = a + s²/n` is `variance_singleIndex_portfolio` at equal weights, and the credibility
-  premium is the least-squares predictor with slope `MathFin.beta` (`integral_sq_affine_le`,
+  premium is the least-squares predictor with slope `MathFinLib.beta` (`integral_sq_affine_le`,
   `Choice/Portfolio/RegressionBeta.lean`). The contributed 1340-line sum manipulation is gone; the
   layer edge Insurance → Choice is declared.
 - **General statement, old one an instance.** The stop-loss recursion holds across any gap in the
@@ -2776,7 +2776,7 @@ lenses 2, 4 and 5; lenses 1, 3, 6, 7 and 8.
   `SqrtTerminal` module (into `Forward`), `thieleFactor` as a bare exponential, a forward-measure
   detour around a deterministic discount, about 40 public Almgren–Chriss helpers (the discrete
   optimum is the continuous path sampled at the discrete rate `cosh κ̃Δ = 1 + cΔ²/2η`), and about
-  4000 lines of contributor tests in `MathFinTest/`, which holds the README and manual checks.
+  4000 lines of contributor tests in `MathFinLibTest/`, which holds the README and manual checks.
 - **After the merge: the index ratchets, met by connections.** main's first `build` on the wave
   rose three index counts the branch never computed (they run only there). Each was met by a
   theorem rather than a baseline. Expected shortfall of an arithmetic loss is the least
@@ -2799,7 +2799,7 @@ lenses 2, 4 and 5; lenses 1, 3, 6, 7 and 8.
   (`hestonTransform_terminal_eq_mgf_dirac`). #524's exact rational chain ladder sits in
   `ChainLadder.lean` with a soundness theorem that needs no hypothesis (a returned value is the
   real completion, and on unobserved cells Mack's prediction by the selected factors), and a
-  worked reserve in `MathFinExamples` evaluates a triangle in the kernel and certifies it in `ℝ`.
+  worked reserve in `MathFinLibExamples` evaluates a triangle in the kernel and certifies it in `ℝ`.
 
 ### Lens gradients
 
@@ -3574,7 +3574,7 @@ bundle did not assume integrable. A non-integrable short rate made the discount 
 
 Scope: #439, the library-practices program (`docs/specs/2026-11-05-library-practices-design.md`):
 the declaration index, one ratchet, one host-side library model, one doc standard on every module,
-one bibliography, `MathFin/Init.lean`, the blueprint ↔ issues link, and the debt the index found.
+one bibliography, `MathFinLib/Init.lean`, the blueprint ↔ issues link, and the debt the index found.
 Three read-only reviewers: the lemmas this branch made public (lenses 2, 3, 6), the Lean structure
 it changed (`IsEMM`, the twelve removed duplicates, the `pricing` set, the renames; lenses 1, 4,
 5), and 85 rewritten module docstrings against their statements (lenses 7, 8 and the first pass).
@@ -3799,7 +3799,7 @@ proved; `aeStoppingValue` (a bare `sSup`) gained the junk-value sentence `stoppi
   gets the corpus entry its Vasicek and GSR siblings had.
 - **Snell and FTAP.** The tree's Snell envelope agrees with the general one
   (`snell_ae_eq_snellEnvelope`, now a corpus entry and a bridges row); the Doob decomposition of the
-  envelope moves to `Probability/Discrete/SnellDoobDecomposition` in namespace `MathFin` (it never needed the
+  envelope moves to `Probability/Discrete/SnellDoobDecomposition` in namespace `MathFinLib` (it never needed the
   American put); the `*_bellman` lemma names follow the object they are about (`snellEnvelope`);
   FTAP II's 45-line `by_contra` ladder is two lemmas in `ConvexSeparation` (a nonzero annihilator of a
   proper subspace, on Mathlib's `Submodule.exists_le_ker_of_lt_top`; a positive perturbation); one

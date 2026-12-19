@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.Hopf
-public import MathFin.Probability.Analysis.Parabolic.MovingLine
+public import MathFinLib.Probability.Analysis.Parabolic.Hopf
+public import MathFinLib.Probability.Analysis.Parabolic.MovingLine
 
 /-!
 # Quantitative Hopf estimate at a single contact
@@ -35,7 +35,7 @@ MSC 35K10, MSC 35R35, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Set
 
@@ -89,4 +89,4 @@ theorem slanted_hopf {U : ℝ → ℝ → ℝ} {a T d D : ℝ}
   refine ⟨c, hc', fun y hy => ?_⟩
   simpa only [u, movingLineTransform, one_mul, add_sub_cancel_right, add_comm y d] using h y hy
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.DividendProblem
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalCandidate
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.DividendProblem
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.ClassicalCandidate
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
@@ -40,9 +40,9 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
-open MathFin.BlackScholes.AmericanPut.Boundary
+open MathFinLib.BlackScholes.AmericanPut.Boundary
 open scoped ContDiff NNReal
 
 /-- The discounted classical price `K*p` read in physical time `t` and Brownian coordinate `w`:
@@ -153,4 +153,4 @@ theorem classicalCandidate_eq_kernel {Ω : Type*} (W : ℝ≥0 → Ω → ℝ)
       brownianPriceKernel p K r q σ (Real.log (S/K)) T t (W t outcome) := by
   simp only [classicalCandidate,brownianPriceKernel,classicalLogSpot,min_eq_left ht]
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

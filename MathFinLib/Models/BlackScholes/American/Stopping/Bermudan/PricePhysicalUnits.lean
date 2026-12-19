@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.GridNormalization
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.ShrinkingGrids
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.GridNormalization
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.ShrinkingGrids
 
 /-! # Physical-unit identification of the canonical normalized stopping price
 
@@ -29,7 +29,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -76,4 +76,4 @@ theorem brownianAmericanPut_normalization {K r q σ S : ℝ}
   rw [← brownianUsualAmericanPut_eq_raw_of_pos hK.le hr hS T]
   exact brownianUsualAmericanPut_normalization hK hr hσ hS T
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

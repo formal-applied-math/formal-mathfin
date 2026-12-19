@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Insurance.CramerLundberg
+public import MathFinLib.Insurance.CramerLundberg
 public import Mathlib.Probability.Moments.MGFAnalytic
 
 /-!
@@ -53,7 +53,7 @@ process, net profit condition, MSC 91G05, MSC 60G50, JEL G22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
@@ -181,4 +181,4 @@ theorem exists_isLundbergAdjustmentCoefficient {X : Ω → ℝ} {lam c R₁ : �
     (show (0 : ℝ) ∈ Set.Icc (g δ) (g R₁) from ⟨hgδ.le, by simp only [hg]; linarith⟩)
   exact ⟨R, hδ0.trans_le hR.1, hR.2, hgR⟩
 
-end MathFin
+end MathFinLib

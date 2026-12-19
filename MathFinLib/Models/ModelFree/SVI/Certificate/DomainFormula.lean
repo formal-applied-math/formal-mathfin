@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Certificate.FiniteCertificate
+public import MathFinLib.Models.ModelFree.SVI.Certificate.FiniteCertificate
 
 /-! # The finite sign formula for the smooth domain
 
@@ -44,7 +44,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 
 /-- The atom "`f` is positive". -/
@@ -112,4 +112,4 @@ theorem fullCertificateFormula_iff (p : Params) : fullCertificateFormula.eval p 
     exact ⟨⟨hs,hb,hr,hv⟩,(certificateFormula_iff p hs hb hr hv).mpr hg⟩
 
 end SVI
-end MathFin
+end MathFinLib

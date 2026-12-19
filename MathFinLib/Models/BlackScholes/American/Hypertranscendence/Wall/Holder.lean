@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailStrict
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.PickBoundary
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Temporal
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailStrict
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.PickBoundary
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Wall.Temporal
 
 /-!
 # Local square-root modulus of the log exercise gap
@@ -36,7 +36,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 
 open Set Stopping Geometry
 
@@ -120,4 +120,4 @@ theorem gap_holder (hk : 0 < k) (hh : 0 ≤ h) {a b : ℝ} (ha : 0 < a) (hab : a
   have he : η * ((B s-B t)/2)^2 ≤ M*(t-s) := hlo.trans hhi
   linarith only [he]
 
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

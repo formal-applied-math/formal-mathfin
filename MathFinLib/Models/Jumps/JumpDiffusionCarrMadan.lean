@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionMoments
-public import MathFin.Models.Jumps.Market
-public import MathFin.Models.ModelFree.CarrMadanLaw
+public import MathFinLib.Models.Jumps.JumpDiffusionMoments
+public import MathFinLib.Models.Jumps.Market
+public import MathFinLib.Models.ModelFree.CarrMadanLaw
 
 /-!
 # Carr–Madan replication of the log contract under the jump-diffusion law
@@ -46,9 +46,9 @@ options, JEL G13, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory Set Real MathFin.Contracts
+open MeasureTheory ProbabilityTheory Set Real MathFinLib.Contracts
 open scoped NNReal
 
 /-- **The log contract of a jump-diffusion price as a strip of options.** For `S > 0`, `κ > 0`, a
@@ -140,4 +140,4 @@ theorem integral_log_eq_strip_jumpDiffusion (b σ : ℝ) (Λ : ℝ≥0) {ν : Me
   rw [e0, e1, c2, c3] at h
   linarith
 
-end MathFin
+end MathFinLib

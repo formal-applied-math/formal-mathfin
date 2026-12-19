@@ -5,8 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Brownian.FiltrationExtension
-public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.ClassicalSupermartingale
+public import MathFinLib.Models.BlackScholes.American.Stopping.Brownian.FiltrationExtension
+public import
+  MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.ClassicalSupermartingale
 
 /-! # American values under right-continuous ambient-null augmentation
 
@@ -51,17 +52,17 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
-open MathFin.ItoLocalMartingale (nullAugmentation supermartingale_nullAugmentation)
+open MathFinLib.ItoLocalMartingale (nullAugmentation supermartingale_nullAugmentation)
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The rule `θ` reread in a larger filtration `𝓖 ≥ 𝓕`: the same exercise time, still a
 stopping time and still bounded by `T`. -/
-def _root_.MathFin.StoppingRule.enlargeFiltration {𝓕 𝓖 : Filtration ℝ≥0 ‹MeasurableSpace Ω›}
+def _root_.MathFinLib.StoppingRule.enlargeFiltration {𝓕 𝓖 : Filtration ℝ≥0 ‹MeasurableSpace Ω›}
     {T : ℝ≥0} (θ : StoppingRule 𝓕 T) (hFG : 𝓕 ≤ 𝓖) : StoppingRule 𝓖 T where
   time := θ.time
   stopping := fun t => hFG t _ (θ.stopping t)
@@ -92,7 +93,7 @@ theorem brownianRightAugFiltration_contains_null {s : Set (ℝ≥0 → ℝ)}
     (hs : MeasurableSet s) (hnull : gaussianLimit s = 0) (t : ℝ≥0) :
     MeasurableSet[brownianRightAugFiltration t] s := by
   apply (nullAugmentation brownianFiltration gaussianLimit).le_rightCont t
-  apply (show MathFin.ItoLocalMartingale.nullsAlg _ gaussianLimit ≤
+  apply (show MathFinLib.ItoLocalMartingale.nullsAlg _ gaussianLimit ≤
     nullAugmentation brownianFiltration gaussianLimit t from le_sup_right)
   exact MeasurableSpace.measurableSet_generateFrom ⟨hs,hnull⟩
 
@@ -132,4 +133,4 @@ theorem brownianRightAugAmericanPut_eq_raw {K r q σ S : ℝ}
   · exact americanPutValue_mono_filtration brownianFiltration_le_rightAug
       measurable_brownian_uncurry hK.le hr hS.le
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

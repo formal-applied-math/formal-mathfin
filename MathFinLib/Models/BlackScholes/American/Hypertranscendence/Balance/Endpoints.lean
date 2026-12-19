@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.Data
-public import MathFin.Probability.Analysis.WeightedIntervalIntegral
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.Data
+public import MathFinLib.Probability.Analysis.WeightedIntervalIntegral
 
 /-!
 # Endpoints of the exponentially weighted premium
@@ -35,7 +35,7 @@ American put, weighted premium, Laplace transform, MSC 35R35, MSC 44A10, MSC 91G
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open Filter MeasureTheory Set Stopping
 open scoped Topology
@@ -124,4 +124,4 @@ theorem balance_bound (hk : 0 < k) (hl : 1 < l) (d : ℝ) :
       rw [integral_exp_neg_mul_interval hc]
       exact div_le_div_of_nonneg_right (sub_le_self _ (Real.exp_pos _).le) hc.le
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

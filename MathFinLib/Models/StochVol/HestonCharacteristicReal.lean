@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.StochVol.HestonCharacteristic
+public import MathFinLib.Models.StochVol.HestonCharacteristic
 
 /-!
 # The trap-form Riccati solutions at real `u` are the Möbius closed forms
@@ -38,7 +38,7 @@ MSC 91G20, MSC 60J60, JEL G13
 
 @[expose] public section
 
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 
 /-! ### Real algebra -/
 
@@ -172,4 +172,4 @@ theorem hestonTrapC_ofReal (r κ θ ξ ρ u τ : ℝ) (hξ : ξ ≠ 0) (hu1 : 0 
   push_cast
   ring
 
-end MathFin.Heston
+end MathFinLib.Heston

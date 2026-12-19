@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Probability.Brownian.SDE.OUSemigroup
+public import MathFinLib.Probability.Brownian.SDE.OUSemigroup
 public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
@@ -61,7 +61,7 @@ moment ladder, Vasicek model, mean reversion, MSC 60J60, MSC 91G30, JEL E43
 -/
 @[expose] public section
 
-namespace MathFin.OUSemigroup
+namespace MathFinLib.OUSemigroup
 
 open MeasureTheory ProbabilityTheory Polynomial Real FeynmanKacHeatEquation OUSpectral Filter
 open scoped NNReal ENNReal Topology
@@ -1039,4 +1039,4 @@ theorem ouSemigroup_commute {f f' f'' : ℝ → ℝ} (hf : ∀ y, HasDerivAt f (
   rw [← ouSemigroup_backward_eq hfc hC hσ hκ ht,
     ouSemigroup_deriv_eq_generator hf hf' hf''c hC hC' hC'' hσ hκ ht]
 
-end MathFin.OUSemigroup
+end MathFinLib.OUSemigroup

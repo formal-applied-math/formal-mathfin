@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.DerivativeTest
 public import Mathlib.Topology.Order.Compact
 
@@ -43,7 +43,7 @@ parabolic maximum principle, weak maximum principle, moving strip, local maximum
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set Filter
 open scoped Topology
@@ -259,4 +259,4 @@ theorem parabolic_maximum {u D : ℝ → ℝ → ℝ} {b : ℝ → ℝ} {R a T :
   rw [he] at hvnonpos
   linarith
 
-end MathFin
+end MathFinLib

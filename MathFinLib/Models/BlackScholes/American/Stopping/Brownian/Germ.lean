@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import BrownianMotion.Gaussian.BrownianMotion
-public import MathFin.Init
+public import MathFinLib.Init
 
 /-! # Arbitrarily early downward Brownian excursions
 
@@ -46,7 +46,7 @@ Brownian germ, zero-one law, early excursions, Blumenthal, negative limsup, MSC 
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -228,4 +228,4 @@ theorem brownian_downward_excursions_ae : ∀ᵐ ω ∂gaussianLimit,
   filter_upwards [brownianNegativeGerm_ae] with ω hω
   exact fun μ σ hσ _ hδ => brownian_downward_excursion_of_germ hω μ σ hσ hδ
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

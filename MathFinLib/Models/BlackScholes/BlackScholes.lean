@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Parity
-public import MathFin.Models.BlackScholes.Digital
-public import MathFin.Models.BlackScholes.Put
-public import MathFin.Models.BlackScholes.Forward
-public import MathFin.Models.BlackScholes.PowerCall
+public import MathFinLib.Pricing.Parity
+public import MathFinLib.Models.BlackScholes.Digital
+public import MathFinLib.Models.BlackScholes.Put
+public import MathFinLib.Models.BlackScholes.Forward
+public import MathFinLib.Models.BlackScholes.PowerCall
 
 /-!
 # The contracts priced in the Black–Scholes model
@@ -17,7 +17,7 @@ public import MathFin.Models.BlackScholes.PowerCall
 `Contracts/Instruments/Options.lean` defines the instruments and says what they pay; this file
 prices them in one model. `BlackScholes.assets` is the single-asset Black–Scholes market as a
 model map, and each instrument's `Contract.value` under it is the closed form
-`MathFin/BlackScholes/` already proves. Another model gets its own file of the same shape and its
+`MathFinLib/BlackScholes/` already proves. Another model gets its own file of the same shape and its
 own namespace (`Models/Binomial/Binomial.lean`, `Contracts.Binomial`); the instruments do not
 change.
 
@@ -83,7 +83,7 @@ JEL G13
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -100,7 +100,7 @@ theorem value_europeanCall {Q : Measure Ω} [IsProbabilityMeasure Q]
     (europeanCall K T).value Q (fun _ _ ↦ Real.exp (-r * T)) (assets S_0 r σ T Z)
       = S_0 * Phi (bsd1 S_0 K r σ T) - K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T) := by
   rw [europeanCall, Contract.value_pay]
-  exact MathFin.bs_call_formula h
+  exact MathFinLib.bs_call_formula h
 
 /-- The reified cash-or-nothing digital call prices to the Black–Scholes
 cash-or-nothing formula: the value of `digitalCall K T` under `BlackScholes.assets` is exactly
@@ -116,7 +116,7 @@ theorem value_digitalCall {Q : Measure Ω} [IsProbabilityMeasure Q]
     simp [Payoff.eval, scenarioAt, assets, Set.indicator_apply, Set.mem_Ioi]
     congr 1
   simp only [heq]
-  exact MathFin.bs_cash_or_nothing_formula h
+  exact MathFinLib.bs_cash_or_nothing_formula h
 
 /-- The asset-or-nothing call is worth the Black–Scholes asset-digital formula. -/
 theorem value_assetOrNothingCall {Q : Measure Ω} [IsProbabilityMeasure Q]
@@ -131,7 +131,7 @@ theorem value_assetOrNothingCall {Q : Measure Ω} [IsProbabilityMeasure Q]
     change spot * (if K < spot then 1 else 0) = (Set.Ioi K).indicator id spot
     by_cases hspot : K < spot <;> simp [hspot]
   simp only [heq]
-  exact MathFin.bs_asset_or_nothing_formula h
+  exact MathFinLib.bs_asset_or_nothing_formula h
 
 /-- The reified European put prices to the Black–Scholes put formula: the value of
 `europeanPut K T` under `BlackScholes.assets` is exactly `bs_put_formula`'s right-hand side. -/
@@ -140,7 +140,7 @@ theorem value_europeanPut {Q : Measure Ω} [IsProbabilityMeasure Q]
     (europeanPut K T).value Q (fun _ _ ↦ Real.exp (-r * T)) (assets S_0 r σ T Z)
       = K * Real.exp (-r * T) * Phi (-(bsd2 S_0 K r σ T)) - S_0 * Phi (-(bsd1 S_0 K r σ T)) := by
   rw [europeanPut, europeanPutPayoff, Contract.value_pay]
-  exact MathFin.bs_put_formula h
+  exact MathFinLib.bs_put_formula h
 
 /-- **The forward's Black–Scholes value** is `S₀ − K e^{−rT}`: the discounted terminal price has
 mean `S₀` (`discounted_terminal_eq_S0`), so this is `value_forward_of_integral`. -/
@@ -192,4 +192,4 @@ theorem value_powerCall {Q : Measure Ω} [IsProbabilityMeasure Q]
   refine integral_congr_ae (.of_forall fun ω ↦ ?_)
   simp [Payoff.eval, scenarioAt, assets, bsPowerTerminal]
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

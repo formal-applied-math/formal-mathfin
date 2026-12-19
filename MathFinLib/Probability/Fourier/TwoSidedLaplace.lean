@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -27,7 +27,7 @@ Laplace transform, complex analysis, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 
@@ -39,4 +39,4 @@ noncomputable def exponentialTilt (t : ℝ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
 noncomputable def twoSidedLaplace (f : ℝ → ℂ) (z : ℂ) : ℂ :=
   ∫ t : ℝ, Complex.exp (-z * t) * f t
 
-end MathFin
+end MathFinLib

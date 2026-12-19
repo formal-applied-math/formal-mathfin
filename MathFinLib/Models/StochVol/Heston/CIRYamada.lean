@@ -5,8 +5,8 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.CIRNonneg
-public import MathFin.Models.StochVol.Heston.YamadaCalculus
+public import MathFinLib.Models.StochVol.Heston.CIRNonneg
+public import MathFinLib.Models.StochVol.Heston.YamadaCalculus
 
 /-!
 # The Yamada–Watanabe estimate and pathwise uniqueness for CIR-type equations
@@ -43,17 +43,18 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 set_option linter.unusedSectionVars false
 
 noncomputable section
-namespace MathFin.Heston
-open MathFin.FilteredIto
+namespace MathFinLib.Heston
+open MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open MathFin MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIntegralProcessGeneral
-open MathFin.ItoIntegralProcessContinuousModification MathFin.ItoFormulaAdapted
-open MathFin.AdaptedDrift MathFin.ItoIntegralAgainstMartingale
+open MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
+    MathFinLib.ItoIntegralProcessGeneral
+open MathFinLib.ItoIntegralProcessContinuousModification MathFinLib.ItoFormulaAdapted
+open MathFinLib.AdaptedDrift MathFinLib.ItoIntegralAgainstMartingale
 
 /-! ## Facts about the Yamada function -/
 
@@ -384,4 +385,4 @@ theorem cir_regularized_cauchy (p : Parameters) (hκ : 0 ≤ p.kappa) {ε δ v�
 
 end CIR
 
-end MathFin.Heston
+end MathFinLib.Heston

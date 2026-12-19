@@ -5,12 +5,12 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Credit.Cox
+public import MathFinLib.Models.Credit.Cox
 
 /-!
 # The bootstrapped hazard curve: recovery is not identifiable
 
-The credit triangle (`MathFin.Cox.cdsFairSpreadTV_const`: the flat-curve par spread is
+The credit triangle (`MathFinLib.Cox.cdsFairSpreadTV_const`: the flat-curve par spread is
 `λ · (1 − R)` at any constant discount rate) pins down the product `λ · (1 − R)` and not its two
 factors: two flat curves with `λ₁ · (1 − R₁) = λ₂ · (1 − R₂)` carry the same fair spread
 at every tenor, and conversely. This is why recovery is fixed by convention rather than
@@ -63,7 +63,7 @@ identifiability, piecewise-constant hazard, MSC 91G40, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real Set Finset intervalIntegral MeasureTheory
 
@@ -280,4 +280,4 @@ theorem cdsFairSpreadTV_twoRecoveryPairs_eq {r T : ℝ} (hT : 0 < T) :
   rw [cdsFairSpreadTV_flat_eq_iff hT]
   norm_num
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Value.Reward
-public import MathFin.Probability.Martingales.StoppingRule
+public import MathFinLib.Models.BlackScholes.American.Stopping.Value.Reward
+public import MathFinLib.Probability.Martingales.StoppingRule
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
@@ -37,7 +37,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -45,7 +45,7 @@ open scoped NNReal Topology
 variable {Ω : Type*} [MeasurableSpace Ω] {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›}
 
 /-- The rule `θ` capped at the new horizon `U`, stopping at `min (θ.time ω) U`. -/
-def _root_.MathFin.StoppingRule.truncate {T : ℝ≥0} (θ : StoppingRule 𝓕 T)
+def _root_.MathFinLib.StoppingRule.truncate {T : ℝ≥0} (θ : StoppingRule 𝓕 T)
     (U : ℝ≥0) : StoppingRule 𝓕 U where
   time := fun ω => min (θ.time ω) U
   stopping := by
@@ -78,7 +78,7 @@ omit [MeasurableSpace Ω] in
 theorem putReward_time_continuous {W : ℝ≥0 → Ω → ℝ}
     (hW : ∀ ω, Continuous (fun t => W t ω)) (K r q σ S : ℝ) (ω : Ω) :
     Continuous (fun t => putReward W K r q σ S (fun _ => t) ω) := by
-  unfold putReward MathFin.gbmValue
+  unfold putReward MathFinLib.gbmValue
   fun_prop
 
 theorem expectedReward_truncate_tendsto {P : Measure Ω} [IsProbabilityMeasure P]
@@ -136,4 +136,4 @@ theorem expectedReward_fixed_truncate_tendsto {P : Measure Ω} [IsProbabilityMea
         (tendsto_const_nhds (x := θ.time ω)).min hT
     exact ((putReward_time_continuous hpaths K r q σ S ω).tendsto (θ.time ω)).comp ht
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.VerificationPrinciple
-public import MathFin.Models.BlackScholes.American.Boundary.Problem.Problem
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.VerificationPrinciple
+public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.Problem
 
 /-!
 # The discounted classical-price candidate
@@ -40,10 +40,10 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory Set
-open MathFin.BlackScholes.AmericanPut.Boundary
+open MathFinLib.BlackScholes.AmericanPut.Boundary
 open scoped NNReal
 
 variable {Ω : Type*}
@@ -64,10 +64,10 @@ noncomputable def classicalCandidate (W : ℝ≥0 → Ω → ℝ) (K r q σ S : 
 theorem scaled_classical_payoff (W : ℝ≥0 → Ω → ℝ) {K r q σ S : ℝ}
     (hK : 0 < K) (hS : 0 < S) (t : ℝ≥0) (ω : Ω) :
     K*putPayoff (classicalLogSpot W K r q σ S t ω) =
-      max (K-MathFin.gbmValue S (r-q) σ t (W t ω)) 0 := by
+      max (K-MathFinLib.gbmValue S (r-q) σ t (W t ω)) 0 := by
   have he : K*Real.exp (classicalLogSpot W K r q σ S t ω) =
-      MathFin.gbmValue S (r-q) σ t (W t ω) := by
-    simp only [classicalLogSpot,Real.exp_add,Real.exp_log (div_pos hS hK),MathFin.gbmValue]
+      MathFinLib.gbmValue S (r-q) σ t (W t ω) := by
+    simp only [classicalLogSpot,Real.exp_add,Real.exp_log (div_pos hS hK),MathFinLib.gbmValue]
     field_simp
   unfold putPayoff
   rw [mul_max_of_nonneg _ _ hK.le,mul_zero,mul_sub,mul_one,he]
@@ -168,4 +168,4 @@ theorem classical_price_eq_value_of_verification [MeasurableSpace Ω]
     integral_congr_ae (classicalCandidate_initial hzero K r q σ S p T)]
   simp
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

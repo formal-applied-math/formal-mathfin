@@ -5,7 +5,7 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Pricing.DCF.ContinuationValue
+public import MathFinLib.Pricing.DCF.ContinuationValue
 
 /-!
 # Classical DCF valuation under the subjective probability measure
@@ -35,7 +35,7 @@ discounted cash flow, firm valuation, cost of capital, MSC 91G50, JEL G32
 
 open MeasureTheory Filter
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {k : ℕ → ℝ} {T t u : ℕ}
@@ -52,4 +52,4 @@ theorem valuation_under_subjective_measure (h : ValuationInputs P F CF V k T)
   filter_upwards [hval, hzero] with ω hv hz
   simpa [hz] using hv
 
-end MathFin.DCF
+end MathFinLib.DCF

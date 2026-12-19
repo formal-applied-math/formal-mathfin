@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Utility.VonNeumannMorgenstern
+public import MathFinLib.Choice.Utility.VonNeumannMorgenstern
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -63,7 +63,7 @@ power utility, log utility, expected utility, MSC 91B16, JEL D81
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -159,4 +159,4 @@ family. -/
 theorem relativeRiskAversion_log {x : ℝ} (hx : x ≠ 0) : relativeRiskAversion Real.log x = 1 := by
   rw [relativeRiskAversion, absoluteRiskAversion_log hx, mul_inv_cancel₀ hx]
 
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.SheetAnalytic
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.SheetFubini
-public import MathFin.Probability.Fourier.SpectralPackets.StockRep
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Packet.SheetAnalytic
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Packet.SheetFubini
+public import MathFinLib.Probability.Fourier.SpectralPackets.StockRep
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
@@ -41,7 +41,7 @@ MSC 44A10, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 
 open Set Filter MeasureTheory
 open scoped Topology
@@ -116,4 +116,4 @@ def packetSheet (hk : 0 < k) (hh : 0 ≤ h) (hn : 1 ≤ n)
     exact sheetM_power_eq hk hh hw hD hD0 htail hm hz'
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

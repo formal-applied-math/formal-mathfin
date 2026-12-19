@@ -14,8 +14,8 @@ here with thanks and with the author's kind permission.
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Laws.FiniteWeights
+public import MathFinLib.Init
+public import MathFinLib.Probability.Laws.FiniteWeights
 public import Mathlib.Analysis.Normed.Order.Lattice
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -91,7 +91,7 @@ MSC 91G05, MSC 62P05, JEL G22
 
 @[expose] public section
 
-namespace MathFin.SurvivalModel
+namespace MathFinLib.SurvivalModel
 
 open MeasureTheory ProbabilityTheory
 
@@ -267,4 +267,4 @@ theorem survive_lifeTable (n : ℕ) (l : ℕ → ℝ) (hl0 : 0 < l 0)
     survivalFunction_lifeTable n l hl0 hmono hnonneg ((x.le_add_right k).trans hxk),
     div_div_div_cancel_right₀ hl0.ne']
 
-end MathFin.SurvivalModel
+end MathFinLib.SurvivalModel

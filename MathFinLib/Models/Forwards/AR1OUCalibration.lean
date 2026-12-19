@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.VasicekSDE
-public import MathFin.Models.Rates.Vasicek
-public import MathFin.Models.Rates.VasicekSDEGaussian
+public import MathFinLib.Models.Rates.VasicekSDE
+public import MathFinLib.Models.Rates.Vasicek
+public import MathFinLib.Models.Rates.VasicekSDEGaussian
 
 /-!
 # AR(1) ↔ OU parameter inversion
@@ -72,7 +72,7 @@ MSC 62M10, MSC 91G30, JEL C22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-! ### The `φ ↔ k` dictionary -/
 
@@ -170,4 +170,4 @@ theorem ouSigmaSqFromVar_variance_ouStepResidual (hB : IsPreBrownianReal B μ)
 
 end OneStep
 
-end MathFin
+end MathFinLib

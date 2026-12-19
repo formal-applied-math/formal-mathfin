@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Utility.VonNeumannMorgenstern
-public import MathFin.Pricing.StatePrices
+public import MathFinLib.Choice.Utility.VonNeumannMorgenstern
+public import MathFinLib.Pricing.StatePrices
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Analysis.Convex.Combination
 public import Mathlib.Data.Fintype.Lattice
@@ -93,7 +93,7 @@ Archimedean axiom, finite lotteries, utility uniqueness, MSC 91B16, MSC 91B06, J
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Convexity
 open Convexity.StdSimplex (mix single)
@@ -552,4 +552,4 @@ theorem isVNMPreference_iff_exists_pos_statePricePricing
       simpa only [prefersEU, expectedUtility, statePricePricing, mul_comm] using hz p q
     exact hu.isVNMPreference
 
-end MathFin
+end MathFinLib

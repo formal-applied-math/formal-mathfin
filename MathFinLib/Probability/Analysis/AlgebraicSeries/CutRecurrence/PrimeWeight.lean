@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Definitions
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Definitions
 public import Mathlib.Algebra.CharP.Lemmas
 public import Mathlib.Data.Nat.Prime.Basic
 
@@ -32,7 +32,7 @@ place, residue, Frobenius, characteristic p, MSC 12H05
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 variable {γ v : ℂ} {u : ℕ → ℂ} {p : ℕ}
 
@@ -54,4 +54,4 @@ theorem weight_residue (P : PrimePlace v γ u p) (hp : p.Prime) (hp3 : 3 ≤ p) 
     zero_add, he.neg_one_pow, one_mul, mul_pow_sub_one hp.ne_zero]
   rw [sub_pow_char, one_pow, sub_sub_cancel]
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

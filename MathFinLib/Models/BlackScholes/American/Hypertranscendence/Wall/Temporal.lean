@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.TemporalLipschitz
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakContact
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.TemporalLipschitz
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.WeakContact
 
 /-! # Price increments with unrestricted nonnegative dividends
 
@@ -34,7 +34,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 
 open Set Filter Stopping Boundary
 open scoped Topology ContDiff
@@ -429,4 +429,4 @@ theorem price_temporal {k h a U X R : ℝ}
   exact (hymax hx).trans (by
     dsimp [M]; linarith [le_max_left (actualTemporalDerivativeBound k h y a U) 0])
 
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

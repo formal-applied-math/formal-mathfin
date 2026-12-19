@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 
 /-!
 # Common Process General
@@ -43,13 +43,13 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonProcessGeneral
 
 open MeasureTheory ProbabilityTheory
-open MathFin.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto.CommonNoise
 open CommonL2 CommonPredictable CommonIntegral CommonProcess
 open scoped NNReal ENNReal
 
@@ -267,4 +267,4 @@ theorem itoProcess_martingale (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
         (itoProcess_ae_eq hB T hBmeas φ _).symm)⟩
 
 end CommonProcessGeneral
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

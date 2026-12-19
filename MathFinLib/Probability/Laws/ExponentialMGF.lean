@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Moments.Basic
@@ -24,14 +24,15 @@ Laplace form `𝔼[e^{−a T}] = r / (r + a)` it is `a > −r`.
 
 ## Main results
 
-* `MathFin.mgf_id_expMeasure`: `mgf id (expMeasure r) t = r / (r - t)` for `0 < r`, `t < r`.
+* `MathFinLib.mgf_id_expMeasure`: `mgf id (expMeasure r) t = r / (r - t)` for `0 < r`, `t < r`.
 * `ProbabilityTheory.HasLaw.mgf_expMeasure`: the same for a random variable with law `expMeasure r`.
 * `ProbabilityTheory.HasLaw.mgf_neg_expMeasure`: the Laplace transform
   `𝔼[e^{−a T}] = r / (r + a)` for `a > −r`.
-* `MathFin.hasDerivAt_mgf_id_expMeasure`: its derivative `r / (r − t)²` on `t < r`.
-* `MathFin.integrable_exp_mul_expMeasure`, `MathFin.memLp_id_expMeasure`: `e^{t x}` is integrable
+* `MathFinLib.hasDerivAt_mgf_id_expMeasure`: its derivative `r / (r − t)²` on `t < r`.
+* `MathFinLib.integrable_exp_mul_expMeasure`, `MathFinLib.memLp_id_expMeasure`: `e^{t x}` is
+  integrable
   against `expMeasure r` for `t < r`, so the identity has all moments.
-* `MathFin.integral_id_expMeasure`, `MathFin.variance_id_expMeasure`: the mean `1/r` and the
+* `MathFinLib.integral_id_expMeasure`, `MathFinLib.variance_id_expMeasure`: the mean `1/r` and the
   variance `1/r²` of `expMeasure r`, read off the derivatives of the moment generating function.
 
 ## References
@@ -45,7 +46,7 @@ exponential distribution, Laplace transform, moment generating function, MSC 60E
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
@@ -142,4 +143,4 @@ theorem variance_id_expMeasure {r : ℝ} (hr : 0 < r) : Var[id; expMeasure r] = 
   field_simp
   ring
 
-end MathFin
+end MathFinLib

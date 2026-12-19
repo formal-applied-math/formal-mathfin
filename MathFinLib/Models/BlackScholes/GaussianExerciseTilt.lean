@@ -5,9 +5,9 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Probability.Brownian.BrownianMartingale
-public import MathFin.Probability.Brownian.Ito.Filtered.CorrelatedNoise
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedNoise
 
 /-!
 # Exercise probability under a Gaussian exponential tilt
@@ -45,7 +45,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open FilteredIto.CommonNoise
@@ -188,4 +188,4 @@ theorem gaussianTilt_exercise_probability
   rw [bsd2GaussianTilt]
   ring
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonStopping
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonStopping
 
 /-!
 # Cross-horizon consistency of the Itô integral on the common filtration
@@ -43,15 +43,15 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonHorizon
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonL2
-      MathFin.FilteredIto.CommonPredictable MathFin.FilteredIto.CommonIntegral
-  MathFin.FilteredIto.CommonProcess MathFin.FilteredIto.CommonProcessGeneral
-        MathFin.FilteredIto.CommonContinuous
-  MathFin.FilteredIto.CommonLocality MathFin.FilteredIto.CommonStopping
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
+      MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
+  MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
+        MathFinLib.FilteredIto.CommonContinuous
+  MathFinLib.FilteredIto.CommonLocality MathFinLib.FilteredIto.CommonStopping
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -217,7 +217,7 @@ theorem itoContinuousMod_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, ∀ s ≤ t, itoContinuousMod t hB.measurable_eval (restrictKernel htT φ) s ω
       = itoContinuousMod T hB.measurable_eval φ s ω := by
-  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _
+  refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn _
     (itoContinuousMod_continuousOn hB t hB.measurable_eval hBc _)
     (by
       filter_upwards [itoContinuousMod_continuousOn hB T hB.measurable_eval hBc φ] with ω hω
@@ -233,4 +233,4 @@ theorem itoContinuousMod_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ)
   exact e1.trans e2.symm
 
 end CommonHorizon
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

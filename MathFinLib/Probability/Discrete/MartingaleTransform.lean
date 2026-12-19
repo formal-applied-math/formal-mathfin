@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.Analysis.InnerProductSpace.Basic
@@ -46,7 +46,7 @@ betting system, MSC 60G42, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped InnerProductSpace
@@ -190,4 +190,4 @@ theorem martingaleTransform_isMartingale
     (integrable_martingaleTransform hM hA hA_bdd)
     (martingaleTransform_condExp_increment hM hA hA_bdd)
 
-end MathFin
+end MathFinLib

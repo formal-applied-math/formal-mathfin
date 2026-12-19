@@ -5,9 +5,9 @@ Authors: Huishu Xue
 -/
 module
 
-public import MathFin.Models.Credit.MertonCalibration
-public import MathFin.Models.Credit.MertonEquityDynamics
-public import MathFin.Probability.Gaussian.NormalMillsRatio
+public import MathFinLib.Models.Credit.MertonCalibration
+public import MathFinLib.Models.Credit.MertonEquityDynamics
+public import MathFinLib.Probability.Gaussian.NormalMillsRatio
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
@@ -52,9 +52,9 @@ factor, MSC 91G40, MSC 91G20, JEL G12, JEL G33
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal Topology
-open MathFin MathFin.Contracts MathFin.Contracts.BlackScholes
+open MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes
 
-namespace MathFin.Contracts.Merton
+namespace MathFinLib.Contracts.Merton
 
 variable (σ_E E₀ F r T : ℝ)
 
@@ -275,4 +275,4 @@ theorem calibration_existsUnique_market_equityVolatility {Ω : Type*} [Measurabl
   rw [hpriceq, hvolq] at hcoefficientq
   exact hcoefficientq.symm
 
-end MathFin.Contracts.Merton
+end MathFinLib.Contracts.Merton

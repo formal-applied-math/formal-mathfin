@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Classical.CandidatePDE
+public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.CandidatePDE
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 public import Mathlib.RingTheory.Finiteness.Prod
 
@@ -34,7 +34,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Metric
 open scoped Topology ContDiff
@@ -76,4 +76,4 @@ theorem brownianPriceKernel_localization {p : ℝ → ℝ → ℝ} {b : ℝ → 
       G =ᶠ[𝓝 (t,w)] (fun z => brownianPriceKernel p K r q σ x₀ T z.1 z.2) :=
   exists_compact_localization (brownianPriceKernel_contDiffAt hp hσ ht hx)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

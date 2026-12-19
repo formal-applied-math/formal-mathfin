@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.CompleteMixability.UniformPiece
-public import MathFin.Risk.CompleteMixability.Pairing
+public import MathFinLib.Risk.CompleteMixability.UniformPiece
+public import MathFinLib.Risk.CompleteMixability.Pairing
 
 /-!
 # Absolutely continuous laws on a bounded interval are completely mixable for all large `n`
@@ -23,7 +23,7 @@ bounded interval with a nonzero absolutely continuous part, and gives an explici
 
 ## Main results
 
-* `MathFin.eventually_completelyMixable_of_absolutelyContinuous`.
+* `MathFinLib.eventually_completelyMixable_of_absolutelyContinuous`.
 
 ## References
 
@@ -40,7 +40,7 @@ MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter
 
@@ -73,4 +73,4 @@ theorem eventually_completelyMixable_of_absolutelyContinuous {F : Measure ℝ}
     rwa [show 2 * N0 + 1 + (2 * (j - 1 - N0) + 1) = 2 * j by omega] at h
   · exact hN0 j (by omega)
 
-end MathFin
+end MathFinLib

@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.ContractHedge
-public import MathFin.Models.BlackScholes.BlackScholesContractHedge
-public import MathFin.Models.BlackScholes.BlackScholesSDE
-public import MathFin.Probability.Brownian.Ito.ItoIntegralPredictableL2
+public import MathFinLib.Pricing.ContractHedge
+public import MathFinLib.Models.BlackScholes.BlackScholesContractHedge
+public import MathFinLib.Models.BlackScholes.BlackScholesSDE
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralPredictableL2
 
 /-!
 # In Black–Scholes, a contract on the stock is replicated by a holding in the stock
@@ -68,13 +68,13 @@ contract value, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Set
-open MathFin ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2 ItoIntegralLocalised
+open MathFinLib ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2 ItoIntegralLocalised
 open scoped NNReal
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -269,4 +269,4 @@ theorem europeanCall_hedge_in_stock (hB : IsPreBrownianReal B μ)
     (memLp_two_europeanCall_pathPV hB hBmeas hT hS₀ hK hσ)
   exact ⟨h1, by rwa [value_europeanCall_pathAssets hB hT] at h2⟩
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Probability.Gaussian.BivariateNormalCDF
-public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 public import Mathlib.Probability.Independence.Integration
 
@@ -50,7 +50,7 @@ moment generating function, bivariate normal, MSC 60E05, MSC 60G15, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -221,7 +221,7 @@ lemma integral_exp_sub_mul_of_gaussianPair [IsProbabilityMeasure P] {V Z : Ω �
     refine ⟨hR.aemeasurable, ?_⟩
     rw [hR.map_eq_gaussianReal, hmean, hvar]
   have hnn : 0 ≤ Var[V; P] - c ^ 2 := by rw [← hvar]; exact variance_nonneg _ _
-  have := MathFin.integral_exp_mul_of_hasLaw_gaussianReal hlaw 1
+  have := MathFinLib.integral_exp_mul_of_hasLaw_gaussianReal hlaw 1
   simp only [one_mul, Real.coe_toNNReal _ hnn, one_pow, mul_one] at this
   rw [this]
 
@@ -266,4 +266,4 @@ lemma setIntegral_exp_eq_of_gaussianPair [IsProbabilityMeasure P] {V Z : Ω → 
     (Real.measurable_exp.comp_aemeasurable hRm).aestronglyMeasurable
     (hgm.comp_aemeasurable hZ.aemeasurable).aestronglyMeasurable
 
-end MathFin
+end MathFinLib

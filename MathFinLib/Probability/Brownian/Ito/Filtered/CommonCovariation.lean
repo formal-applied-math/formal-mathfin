@@ -5,9 +5,9 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonRiemann
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonMixedQv
-public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonRiemann
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonMixedQv
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 
 /-!
 # Quadratic covariation of common-filtration stochastic integrals
@@ -47,17 +47,17 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 namespace CommonCovariation
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonL2
-      MathFin.FilteredIto.CommonPredictable MathFin.FilteredIto.CommonIntegral
-  MathFin.FilteredIto.CommonProcess MathFin.FilteredIto.CommonProcessGeneral
-        MathFin.FilteredIto.CommonContinuous
-  MathFin.FilteredIto.CommonLocality MathFin.FilteredIto.CommonStopping
-        MathFin.FilteredIto.CommonRiemann
-open MathFin (unifPart)
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
+      MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
+  MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
+        MathFinLib.FilteredIto.CommonContinuous
+  MathFinLib.FilteredIto.CommonLocality MathFinLib.FilteredIto.CommonStopping
+        MathFinLib.FilteredIto.CommonRiemann
+open MathFinLib (unifPart)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -173,7 +173,7 @@ lemma coeFn_defectKernel (T : ℝ≥0) (n j : ℕ) (hWmeas : ∀ u, Measurable (
         (fun ω ↦ hhb _ ω)
       (band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas (oneKernel (μ := μ) (ℱ := ℱ) T))) p = _
   rw [h1, Pi.sub_apply, h2, h3, h4, h5]
-  simp only [MathFin.afterFactor, bandInd, ← unifPart_eq_gridPt]
+  simp only [MathFinLib.afterFactor, bandInd, ← unifPart_eq_gridPt]
   by_cases ha : unifPart T n j < p.1
   · by_cases hb : unifPart T n (j + 1) < p.1
     · simp only [ha, hb, ite_true]; ring
@@ -221,7 +221,7 @@ lemma norm_defectKernel_sq (T : ℝ≥0) (n j : ℕ) (hWmeas : ∀ u, Measurable
     ‖defectKernel T n j hWmeas h hha C hhb φ‖ ^ 2
       = ∫ p, bandInd (gridPt T n j) (gridPt T n (j + 1)) p.1
           * (h p.1 p.2 - h (unifPart T n j) p.2) ^ 2 ∂(trimMeasureT (μ := μ) T ℱ) := by
-  rw [MathFin.lp_two_norm_sq]
+  rw [MathFinLib.lp_two_norm_sq]
   refine integral_congr_ae ?_
   filter_upwards [coeFn_defectKernel T n j hWmeas h hha C hhb φ, hφ] with p h1 h2
   rw [h1, h2, mul_pow, bandInd_sq (gridPt_mono T n (Nat.le_succ j))]
@@ -240,7 +240,7 @@ theorem tendsto_sum_norm_defectKernel_sq (T : ℝ≥0) (hWmeas : ∀ u, Measurab
     intro n
     simp only [hF]
     rw [integral_finsetSum _ fun j _ => (Lp.memLp _).integrable_sq]
-    exact Finset.sum_congr rfl fun j _ => MathFin.lp_two_norm_sq _
+    exact Finset.sum_congr rfl fun j _ => MathFinLib.lp_two_norm_sq _
   have hcoe : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), ∀ n : ℕ,
       F n p = ∑ j ∈ Finset.range n, bandInd (gridPt T n j) (gridPt T n (j + 1)) p.1
         * (h p.1 p.2 - h (unifPart T n j) p.2) ^ 2 := by
@@ -375,7 +375,8 @@ lemma sum_integral_abs_mul_le (s : Finset ℕ) {X Y : ℕ → Ω → ℝ}
       ≤ √(∑ j ∈ s, ∫ ω, X j ω ^ 2 ∂μ) * √(∑ j ∈ s, ∫ ω, Y j ω ^ 2 ∂μ) := by
   calc ∑ j ∈ s, ∫ ω, |X j ω * Y j ω| ∂μ
       ≤ ∑ j ∈ s, √(∫ ω, X j ω ^ 2 ∂μ) * √(∫ ω, Y j ω ^ 2 ∂μ) :=
-        Finset.sum_le_sum fun j hj => MathFin.integral_abs_mul_le_sqrt_mul_sqrt (hX j hj) (hY j hj)
+        Finset.sum_le_sum fun j hj => MathFinLib.integral_abs_mul_le_sqrt_mul_sqrt (hX j hj)
+            (hY j hj)
     _ ≤ _ := Real.sum_sqrt_mul_sqrt_le _ (fun j => integral_nonneg fun ω => sq_nonneg _)
           (fun j => integral_nonneg fun ω => sq_nonneg _)
 
@@ -462,7 +463,7 @@ theorem tendsto_bilinear_of_freezing {w h₁ h₂ X Y a₁ a₂ : ℕ → ℕ �
           |(X n j ω - h₁ n j ω * a₁ n j ω) * (Y n j ω - h₂ n j ω * a₂ n j ω)|) _
         fun j hj => ((hD₁m n j hj).integrable_mul (hD₂m n j hj)).abs]
       at hmono
-    have c1 := MathFin.integral_abs_le_sqrt_integral_sq (hQm n)
+    have c1 := MathFinLib.integral_abs_le_sqrt_integral_sq (hQm n)
     have c2 := sum_integral_abs_mul_le (μ := μ) (Finset.range n) (hD₁m n) (ha₂m n)
     have c3 := sum_integral_abs_mul_le (μ := μ) (Finset.range n) (ha₁m n) (hD₂m n)
     have c4 := sum_integral_abs_mul_le (μ := μ) (Finset.range n) (hD₁m n) (hD₂m n)
@@ -508,7 +509,7 @@ omit [IsProbabilityMeasure μ] in
 lemma sum_integral_incrW_sq_le (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥0) (n : ℕ) :
     ∑ j ∈ Finset.range n, ∫ ω, (W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω) ^ 2 ∂μ
       ≤ T := by
-  rw [Finset.sum_congr rfl fun j _ => MathFin.ItoIsometryAdapted.integral_increment_sq
+  rw [Finset.sum_congr rfl fun j _ => MathFinLib.ItoIsometryAdapted.integral_increment_sq
         hW.toIsPreBrownianReal (upart_mono T n (Nat.le_succ j)),
     Finset.sum_range_sub (fun j ↦ ((unifPart T n j : ℝ≥0) : ℝ)) n, unifPart_zero, NNReal.coe_zero,
     sub_zero]
@@ -546,7 +547,7 @@ lemma integral_defect_sq (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Co
         - itoContinuousMod T hW.measurable_eval φ (unifPart T n j) ω)
       - h (unifPart T n j) ω * (W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω)) ^ 2 ∂μ
       = ‖defectKernel T n j hW.measurable_eval h hh.adapted C hh.bdd φ‖ ^ 2 := by
-  rw [← itoIntegralCLMT_norm hW T, MathFin.lp_two_norm_sq]
+  rw [← itoIntegralCLMT_norm hW T, MathFinLib.lp_two_norm_sq]
   refine integral_congr_ae ?_
   filter_upwards [itoIntegralCLMT_defectKernel hW hWc T hj h hh.adapted C hh.bdd φ] with ω hω
   rw [hω]
@@ -610,7 +611,7 @@ theorem tendsto_covariation_same (hW : IsFilteredPreBrownian W ℱ μ)
             - itoContinuousMod T hW.measurable_eval φ₂ (unifPart T n j) ω)
         - ∫ s, w s ω * h₁ s ω * h₂ s ω ∂(timeMeasureT T)| ∂μ) atTop (𝓝 0) := by
   have hg := (hw.mul hg₁).mul hg₂
-  have hQraw := MathFin.FilteredIto.CommonQv.tendsto_weighted_qv_process_of_ae_continuous hW
+  have hQraw := MathFinLib.FilteredIto.CommonQv.tendsto_weighted_qv_process_of_ae_continuous hW
         hW.measurable_eval
     (w := fun t ω ↦ w t ω * h₁ t ω * h₂ t ω) (fun s => hg.adapted s) hg.nonneg hg.bdd T hg.cont
   refine tendsto_bilinear_of_freezing (μ := μ)
@@ -647,7 +648,7 @@ theorem tendsto_covariation_same (hW : IsFilteredPreBrownian W ℱ μ)
   · refine hQraw.congr fun n => integral_congr_ae (Eventually.of_forall fun ω => ?_)
     show (∑ k ∈ Finset.range n, (w (unifPart T n k) ω * h₁ (unifPart T n k) ω
           * h₂ (unifPart T n k) ω) * (W (unifPart T n (k + 1)) ω - W (unifPart T n k) ω) ^ 2
-        - ∫ s in Set.Ioc 0 T, w s ω * h₁ s ω * h₂ s ω ∂MathFin.ItoIntegralL2.timeMeasure) ^ 2
+        - ∫ s in Set.Ioc 0 T, w s ω * h₁ s ω * h₂ s ω ∂MathFinLib.ItoIntegralL2.timeMeasure) ^ 2
       = (∑ j ∈ Finset.range n, w (unifPart T n j) ω * h₁ (unifPart T n j) ω
           * h₂ (unifPart T n j) ω * ((W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω)
             * (W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω))
@@ -711,4 +712,4 @@ theorem tendsto_covariation_cross {B Z : ℝ≥0 → Ω → ℝ} (hP : IsBrownia
     exact Finset.sum_congr rfl fun j _ => by ring
 
 end CommonCovariation
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

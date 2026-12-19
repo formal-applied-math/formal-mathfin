@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Pricing.Numeraire
+public import MathFinLib.Pricing.Numeraire
 
 /-!
 # The T-forward measure — the zero-coupon bond as numéraire
@@ -69,7 +69,7 @@ risk-neutral measure, bond as numeraire, MSC 91G30, JEL G13, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped ENNReal
@@ -144,7 +144,7 @@ that pays `1`, worth `𝔼[e^{−Y}]` today). If a payoff `V` satisfies the cova
 
   `𝔼^Q[V] = 𝔼^{Q^T}[V] · e^{c}`.
 
-`MathFin.forwardMeasure_price` plus `hcov`. The Gaussian content enters only through `hcov`:
+`MathFinLib.forwardMeasure_price` plus `hcov`. The Gaussian content enters only through `hcov`:
 `futuresForwardBasis_gaussian` supplies it from two independent drivers and
 `integral_exp_mul_wienerIntegralLp_eq_forwardMeasure` from the Wiener representation of a
 short-rate model. -/
@@ -167,4 +167,4 @@ theorem futuresForwardBasis_of_integral_mul_exp_neg {V Y : Ω → ℝ} (c : ℝ)
 
 end FuturesForward
 
-end MathFin
+end MathFinLib

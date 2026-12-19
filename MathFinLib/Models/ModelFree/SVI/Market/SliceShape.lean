@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Market.TailCondition
-public import MathFin.Models.ModelFree.SVI.Parametrisation.Derivatives
+public import MathFinLib.Models.ModelFree.SVI.Market.TailCondition
+public import MathFinLib.Models.ModelFree.SVI.Parametrisation.Derivatives
 public import Mathlib.Analysis.Convex.Deriv
 
 /-!
@@ -47,7 +47,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 
 open Filter Topology Set
@@ -165,4 +165,4 @@ theorem tendsto_variance_div_abs_atBot (p : Params) (hb : 0 ≤ p.b) :
   rwa [← sub_eq_add_neg] at h
 
 end SVI
-end MathFin
+end MathFinLib

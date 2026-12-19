@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye, Andreas Löffler
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.Independence.InfinitePi
@@ -40,7 +40,7 @@ product measure, filtration, conditional expectation, discrete martingale, MSC 6
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped ENNReal NNReal
@@ -293,4 +293,4 @@ theorem martingale_infinitePi_of_oneStep {M : ℕ → (ℕ → α) → ℝ}
       ((condExp_infinitePi_flipFiltration_succ ν (hM (n + 1))).trans
         (ae_of_all _ (hstep n))).symm
 
-end MathFin
+end MathFinLib

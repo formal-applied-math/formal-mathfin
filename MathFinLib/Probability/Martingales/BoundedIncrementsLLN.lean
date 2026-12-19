@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 public import Mathlib.Analysis.PSeries
@@ -26,9 +26,11 @@ first Borel–Cantelli lemma (`ae_eventually_notMem`) finishes (`martingale_ae_t
 
 ## Main results
 
-* `MathFin.integral_mul_sub_eq_zero`: `E[Z (M_{n+1} - M_n)] = 0` for a bounded `ℱ n`-measurable `Z`.
-* `MathFin.integral_pow_four_le`: `E[M_n⁴] ≤ K n²` for a martingale with increments bounded by `c`.
-* `MathFin.martingale_ae_tendsto_div`: `M n / n → 0` almost surely.
+* `MathFinLib.integral_mul_sub_eq_zero`: `E[Z (M_{n+1} - M_n)] = 0` for a bounded
+  `ℱ n`-measurable `Z`.
+* `MathFinLib.integral_pow_four_le`: `E[M_n⁴] ≤ K n²` for a martingale with increments bounded by
+  `c`.
+* `MathFinLib.martingale_ae_tendsto_div`: `M n / n → 0` almost surely.
 
 ## References
 
@@ -43,7 +45,7 @@ MSC 60G42, MSC 60F15
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Filter Topology
 
@@ -265,4 +267,4 @@ theorem martingale_ae_tendsto_div {M : ℕ → Ω → ℝ} (hM : Martingale M �
   rw [Real.dist_eq, sub_zero]
   exact hn.trans hj
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -93,7 +93,7 @@ MSC 60G50, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 variable {n : ℕ}
 
@@ -593,4 +593,4 @@ lemma firstHit?_isSome_iff (ω : Fin n → Bool) (a : ℤ) :
     exact Bool.false_ne_true h
   · unfold firstHit?; rw [dite_eq_left h_hit]; rfl
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.TwoSidedLaplace
-public import MathFin.Probability.Fourier.WindowLimit
+public import MathFinLib.Probability.Fourier.TwoSidedLaplace
+public import MathFinLib.Probability.Fourier.WindowLimit
 public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.Analysis.RCLike.Sqrt
 public import Mathlib.Analysis.Analytic.Basic
@@ -47,7 +47,7 @@ MSC 44A10, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter MeasureTheory Set
 open scoped Topology FourierTransform
 noncomputable section
@@ -82,4 +82,4 @@ def EdgeBranch (g : ℝ → ℂ) (A : ℂ → ℂ) : Prop :=
   ∀ y : ℝ, y ≠ 0 → ContDiffAt ℝ 2 (𝓕 g) y
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

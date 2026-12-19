@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.BrownianCylinderGeneration
-public import MathFin.Probability.Brownian.Ito.DoleansStepRepresentation
-public import MathFin.Probability.Laws.Esscher
+public import MathFinLib.Probability.Brownian.BrownianCylinderGeneration
+public import MathFinLib.Probability.Brownian.Ito.DoleansStepRepresentation
+public import MathFinLib.Probability.Laws.Esscher
 
 /-!
 # Totality of the Wiener exponentials in `L²(𝓕ᴮ_T)`
@@ -77,7 +77,7 @@ Lévy upward theorem, Laplace transform uniqueness, MSC 60H05, MSC 60J65, MSC 60
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
@@ -455,4 +455,4 @@ theorem eq_zero_of_orthogonal_stepDoleans (hB : IsPreBrownianReal B μ)
       (tendsto_nhds_unique hlim tendsto_const_nhds).symm
   exact Lp.ext_iff.mpr ((hfae.trans hf0ae).trans (Lp.coeFn_zero ℝ 2 μ).symm)
 
-end MathFin
+end MathFinLib

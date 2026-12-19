@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Dependence.Sklar
-public import MathFin.Probability.Gaussian.NormalQuantile
-public import MathFin.Probability.Gaussian.BivariateNormalCDF
+public import MathFinLib.Probability.Dependence.Sklar
+public import MathFinLib.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -70,7 +70,7 @@ latent variable, MSC 62H05, MSC 91G40, JEL G32
 -/
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -303,4 +303,4 @@ theorem gaussianFactorCopula_neg (hρ : ρ ∈ Icc (-1) 1) :
   rw [gaussianFactorCopula_eq_map hρ', gaussianFactorCopula_eq_map hρ, hf,
     ← Measure.map_map (by fun_prop) (by fun_prop), hN]
 
-end MathFin
+end MathFinLib

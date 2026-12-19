@@ -5,12 +5,12 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Chooser
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Models.BlackScholes.PutGreeks
-public import MathFin.Models.BlackScholes.Price
-public import MathFin.Models.BlackScholes.GaussianSmoothing
-public import MathFin.Models.BlackScholes.GBMLogMoments
+public import MathFinLib.Models.BlackScholes.Chooser
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.PutGreeks
+public import MathFinLib.Models.BlackScholes.Price
+public import MathFinLib.Models.BlackScholes.GaussianSmoothing
+public import MathFinLib.Models.BlackScholes.GBMLogMoments
 
 /-!
 # Chooser option as call-plus-put portfolio, priced in Black–Scholes
@@ -71,7 +71,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -279,4 +279,4 @@ theorem chooser_price_eq_expected_payoff {S K r σ T t : ℝ} {Z : Ω → ℝ}
     bsPutPrice_eq_formula (hs _) h.K_pos h.σ_pos (sub_pos.mpr ht)]
   exact chooser_formula_eq_expected_payoff h ht
 
-end MathFin
+end MathFinLib

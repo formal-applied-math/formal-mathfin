@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Dependence.Copula
+public import MathFinLib.Probability.Dependence.Copula
 
 /-!
 # Sklar's theorem
@@ -77,7 +77,7 @@ dependence structure, copula invariance, MSC 62H05, MSC 60E05, MSC 91G70
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 
@@ -554,4 +554,4 @@ theorem exists_isCopula_measureReal_le_eq (hX : AEMeasurable X P) :
 
 end Existence
 
-end MathFin
+end MathFinLib

@@ -10,7 +10,7 @@ public import Lean.Meta.Tactic.Grind.RegisterCommand
 /-!
 # Library conventions
 
-Every MathFin module imports this file: a module that imports no other library module imports
+Every MathFinLib module imports this file: a module that imports no other library module imports
 it directly, and the rest see it through their imports (`tests/test_architecture.py`). It holds
 the library's Lean-level conventions, so a new one reaches every module without a sweep
 (`docs/specs/2026-11-05-library-practices-design.md` §5; CSLib's `Cslib.Init`).
@@ -25,7 +25,7 @@ the automation its users need.
   forms and the risk-neutral probabilities of the trees. Tag a lemma `@[pricing =]` (or with
   any other grind modifier) and close goals with `grind [pricing]`. Kept separate from the
   global `grind` set so that a finance identity never slows an unrelated `grind` call.
-  `MathFinTest/Automation.lean` pins what it closes.
+  `MathFinLibTest/Automation.lean` pins what it closes.
 
 ## References
 

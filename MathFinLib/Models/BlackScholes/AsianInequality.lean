@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.AsianGeometricN
-public import MathFin.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.AsianGeometricN
+public import MathFinLib.Models.BlackScholes.PDE
 
 /-!
 # Geometric vs arithmetic Asian options
@@ -56,7 +56,7 @@ average price option, MSC 91G20, MSC 60E15, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -184,4 +184,4 @@ theorem geomAsianN_bsCallFormula_le_arith (hB : IsPreBrownianReal B μ) (T : ℝ
 
 end PriceBound
 
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.DriftLimit
-public import MathFin.Models.Binomial.Binomial
-public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Models.Binomial.DriftLimit
+public import MathFinLib.Models.Binomial.Binomial
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import Mathlib.Algebra.Order.Archimedean.Real.Hom
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.MeasureTheory.Measure.LevyConvergence
@@ -101,7 +101,7 @@ binomial to Black–Scholes, triangular array, MSC 91G20, MSC 60F05, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Complex
 open scoped Topology
@@ -492,7 +492,7 @@ lemma integral_const_mul_exp_gaussian {r σ T S₀ : ℝ} (hT : 0 < T) :
     ∫ x, S₀ * Real.exp x ∂(gaussianReal ((r - σ ^ 2 / 2) * T) (σ ^ 2 * T).toNNReal)
       = S₀ * Real.exp (r * T) := by
   rw [integral_const_mul]
-  have hmgf := MathFin.integral_exp_mul_gaussianReal 1 ((r - σ ^ 2 / 2) * T)
+  have hmgf := MathFinLib.integral_exp_mul_gaussianReal 1 ((r - σ ^ 2 / 2) * T)
     (σ ^ 2 * T).toNNReal
   simp only [one_mul] at hmgf
   rw [hmgf,
@@ -583,4 +583,4 @@ theorem binomialPrice_call_tendsto_bs {r σ T S₀ K : ℝ} (hσ : 0 < σ) (hT :
 
 end Distributional
 
-end MathFin
+end MathFinLib

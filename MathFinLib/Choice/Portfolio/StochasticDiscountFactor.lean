@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Performance.Ratios
-public import MathFin.Choice.Portfolio.CAPMEquilibrium
-public import MathFin.Choice.Portfolio.CovariancePSD
-public import MathFin.Choice.Utility.StatePriceDensity
-public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Choice.Performance.Ratios
+public import MathFinLib.Choice.Portfolio.CAPMEquilibrium
+public import MathFinLib.Choice.Portfolio.CovariancePSD
+public import MathFinLib.Choice.Utility.StatePriceDensity
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Moments.Variance
 
@@ -34,7 +34,7 @@ the returns.
 
 The moments are those of Mathlib (`ProbabilityTheory.covariance`, `variance`) on a probability
 space. Cauchy–Schwarz for the covariance is `covariance_sq_le_variance_mul`, in
-`MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz`.
+`MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz`.
 
 ## Main results
 
@@ -67,7 +67,7 @@ security market line, beta pricing, Cauchy–Schwarz, JEL G12, JEL D81, MSC 91G1
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 
@@ -234,4 +234,4 @@ theorem integral_marginalUtility_mul_eq {N M : ℕ} [NeZero N] (P : Measure (Fin
 
 end FiniteStates
 
-end MathFin
+end MathFinLib

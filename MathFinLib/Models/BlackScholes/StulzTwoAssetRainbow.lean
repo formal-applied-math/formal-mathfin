@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.GarmanNormalForm
-public import MathFin.Models.BlackScholes.ExchangeOption
-public import MathFin.Models.BlackScholes.MargrabeGrounding
-public import MathFin.Probability.Gaussian.BivariateNormalCDF
+public import MathFinLib.Models.BlackScholes.GarmanNormalForm
+public import MathFinLib.Models.BlackScholes.ExchangeOption
+public import MathFinLib.Models.BlackScholes.MargrabeGrounding
+public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -104,7 +104,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -372,4 +372,4 @@ theorem tendsto_stulzCallMax_zero_strike_betterOfTwo {Ω : Type*} {mΩ : Measura
     margrabePrice_eq_formula hS1 hS2 (Real.sqrt_pos.mpr hv) hT]
   exact tendsto_stulzCallMax_zero_strike hS1 hS2 hσ1 hσ2 hT
 
-end MathFin
+end MathFinLib

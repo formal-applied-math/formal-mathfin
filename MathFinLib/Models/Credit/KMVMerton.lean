@@ -5,9 +5,9 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.GarmanNormalForm
-public import MathFin.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.GarmanNormalForm
+public import MathFinLib.Probability.Gaussian.NormalQuantile
 
 /-!
 # KMV-Merton structural credit (as a Garman-form specialisation)
@@ -59,7 +59,7 @@ MSC 91G40, JEL G33, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -153,4 +153,4 @@ theorem kmvPD_eq_shift (V_0 F m r σ T : ℝ) (hV : 0 < V_0) (hF : 0 < F) (hσ :
   congr 1
   ring
 
-end MathFin
+end MathFinLib

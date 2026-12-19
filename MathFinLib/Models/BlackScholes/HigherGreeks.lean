@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.PDE
 
 /-!
 # Higher-order Black–Scholes Greeks
@@ -82,7 +82,7 @@ sensitivities, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -436,4 +436,4 @@ theorem hasDerivAt_deriv_deriv_bsCallFormula_sigma {K r : ℝ} (hK : 0 < K)
     ((eventually_gt_nhds hσ).mono fun _ hv ↦ hasDerivAt_deriv_bsCallFormula_sigma hK hS hv hτ)
     (hasDerivAt_bsCallFormula_ultima hS hσ hτ)
 
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Robert Martin, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.FiniteBellmanOptimality
-public import MathFin.Probability.Martingales.StoppingRule
+public import MathFinLib.Probability.Discrete.FiniteBellmanOptimality
+public import MathFinLib.Probability.Martingales.StoppingRule
 
 /-! # Snell envelope (the Bellman recursion) and the stopping value over `ℕ`
 
@@ -41,7 +41,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set Filter MeasureTheory ProbabilityTheory
 
@@ -87,4 +87,4 @@ theorem snellEnvelope_optimalStopping {P : Measure Ω} [IsProbabilityMeasure P]
     fun _ hU hdom _ hiN ↦ snellEnvelope_le_supermartingale hU hi (fun j hj _ ↦ hdom j hj) hiN,
     stoppingValue_eq_integral_snellEnvelope ha hi N, snellRule_attains_value ha hi N⟩
 
-end MathFin
+end MathFinLib

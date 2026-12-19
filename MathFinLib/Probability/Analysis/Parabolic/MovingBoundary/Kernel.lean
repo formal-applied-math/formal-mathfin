@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Weights
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Weights
 public import Mathlib.Analysis.Calculus.MeanValue
 
 /-! # Heat kernel on the right half-plane
@@ -37,7 +37,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Set
 noncomputable section
 
@@ -132,4 +132,4 @@ theorem kernel_bounds {B : ℝ} (hB : 0 < B) :
   simpa [kernel] using hdiff 0 (by rw [norm_zero]; positivity)
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

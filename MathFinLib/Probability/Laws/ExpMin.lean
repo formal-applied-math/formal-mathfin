@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.Independence.Basic
 
@@ -39,7 +39,7 @@ independent exponentials, MSC 60E05, MSC 91G40
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Finset
 
@@ -117,4 +117,4 @@ theorem minimum_survival
   rw [Finset.sum_neg_distrib]
   simp [Finset.sum_mul]
 
-end MathFin
+end MathFinLib

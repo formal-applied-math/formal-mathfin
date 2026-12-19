@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessIsometry
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessIsometry
 public import BrownianMotion.StochasticIntegral.Predictable
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-! # Predictability and `L²` assembly of the Itô process (the SDE-existence keystone)
 
@@ -70,13 +70,14 @@ Itô integral, left-continuous adapted, MSC 60H10, MSC 60H05, MSC 60G07
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_isStronglyPredictable)
+namespace MathFinLib
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod
+    itoContinuousMod_isStronglyPredictable)
 namespace ItoIntegralProcessContinuousModification
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
 
@@ -341,4 +342,4 @@ theorem itoProcessAssembled_sub (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   simp only [Pi.sub_apply, hzφ, hzψ]
 
 end ItoIntegralProcessContinuousModification
-end MathFin
+end MathFinLib

@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.CallTransform
-public import MathFin.Risk.Expectile
-public import MathFin.Risk.Spectral
+public import MathFinLib.Probability.Laws.CallTransform
+public import MathFinLib.Risk.Expectile
+public import MathFinLib.Risk.Spectral
 
 /-!
 # Law invariance of risk functionals
@@ -50,7 +50,7 @@ measure, expectile, MSC 91G70, MSC 60E05, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 
@@ -109,4 +109,4 @@ theorem isLawInvariant_expectile (α : ℝ) :
   have : expectileGap α X P = expectileGap α Y P := funext fun e ↦ by rw [key hX, key hY, h]
   simp only [expectile, this]
 
-end MathFin
+end MathFinLib

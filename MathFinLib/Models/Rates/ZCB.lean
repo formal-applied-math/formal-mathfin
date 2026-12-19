@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Analysis.DerivOfDeriv
-public import MathFin.Probability.Analysis.ExponentialDiscount
-public import MathFin.Pricing.Value
+public import MathFinLib.Probability.Analysis.DerivOfDeriv
+public import MathFinLib.Probability.Analysis.ExponentialDiscount
+public import MathFinLib.Pricing.Value
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
@@ -59,7 +59,7 @@ MSC 91G30
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real MeasureTheory Contracts
 open scoped NNReal
@@ -144,20 +144,20 @@ lemma zcbPrice_convexity_eq_time_to_maturity_sq (t T r : ℝ) :
   rw [(hasDerivAt_deriv_zcbPrice_r t T r).deriv]
   field_simp
 
-end MathFin
+end MathFinLib
 
 namespace Mathlib.Meta.Positivity
 open Lean.Meta Qq
 
 /-- Extension for the `positivity` tactic: a zero-coupon bond price `zcbPrice r t T` is positive.
 -/
-@[positivity MathFin.zcbPrice _ _ _]
+@[positivity MathFinLib.zcbPrice _ _ _]
 meta def evalZcbPrice : PositivityExt where eval {u α} _ pα? e :=
   match pα? with | none => pure .none | some _ => do
   match u, α, e with
-  | 0, ~q(ℝ), ~q(MathFin.zcbPrice $r $t $T) =>
+  | 0, ~q(ℝ), ~q(MathFinLib.zcbPrice $r $t $T) =>
     assertInstancesCommute
-    pure (.positive q(MathFin.zcbPrice_pos $r $t $T))
+    pure (.positive q(MathFinLib.zcbPrice_pos $r $t $T))
   | _, _, _ => throwError "not zcbPrice"
 
 end Mathlib.Meta.Positivity

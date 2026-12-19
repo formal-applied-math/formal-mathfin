@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.PathAssets
+public import MathFinLib.Models.BlackScholes.PathAssets
 
-public import MathFin.Contracts.Instruments.Options
-public import MathFin.Pricing.Value
-public import MathFin.Models.BlackScholes.AsianGeometricN
+public import MathFinLib.Contracts.Instruments.Options
+public import MathFinLib.Pricing.Value
+public import MathFinLib.Models.BlackScholes.AsianGeometricN
 
 /-!
 # The geometric Asian call priced along the Black–Scholes path
@@ -21,7 +21,7 @@ Brownian path, `S_u = S₀ exp((r − σ²/2)u + σ B_u)`, for a Brownian motion
 
 Nothing new is proved about the geometric Asian option. The contract's value is the discounted
 expected payoff (`Contract.value_pay`), which is exactly the integral
-`MathFin.geomAsianN_call_price` evaluates once the observation product is rewritten as the
+`MathFinLib.geomAsianN_call_price` evaluates once the observation product is rewritten as the
 geometric mean of the path values.
 
 ## Main definitions
@@ -53,7 +53,7 @@ MSC 91G20, JEL G13
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -81,4 +81,4 @@ theorem value_geomAsianCall {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ
     List.prod_ofFn, Function.comp_def, NNReal.coe_inv, NNReal.coe_natCast]
   rw [Real.finsetProd_rpow _ _ fun i _ ↦ hpos i]
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

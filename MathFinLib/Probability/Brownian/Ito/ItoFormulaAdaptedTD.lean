@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdapted
-public import MathFin.Probability.Brownian.Ito.ItoFormulaCutoff
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCrossHorizon
-public import MathFin.Probability.Martingales.LocalisationInMeasure
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdapted
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaCutoff
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCrossHorizon
+public import MathFinLib.Probability.Martingales.LocalisationInMeasure
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # Itô's formula for `f(t, X_t)` along an Itô process with adapted coefficients
 
@@ -85,11 +85,11 @@ convergence in probability, MSC 60H05, MSC 60H10, MSC 60J60
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFin
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn)
-open MathFin.StochasticIntegralCharacterisation (integrandLp)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+namespace MathFinLib
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn)
+open MathFinLib.StochasticIntegralCharacterisation (integrandLp)
 namespace ItoFormulaAdapted
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -698,4 +698,4 @@ theorem tendstoInMeasure_riemannStieltjes_itoIntegral {f' : ℝ → ℝ} (hf'c :
     exact mul_comm _ _
 
 end ItoFormulaAdapted
-end MathFin
+end MathFinLib

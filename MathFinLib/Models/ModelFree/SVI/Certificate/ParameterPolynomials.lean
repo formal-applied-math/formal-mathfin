@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Certificate.ClearedSignature
-public import MathFin.Models.ModelFree.SVI.Certificate.Polynomial
+public import MathFinLib.Models.ModelFree.SVI.Certificate.ClearedSignature
+public import MathFinLib.Models.ModelFree.SVI.Certificate.Polynomial
 
 /-! # The certificate over the ring of parameter polynomials
 
@@ -55,7 +55,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 open Polynomial
 
@@ -165,4 +165,4 @@ theorem determinantCoefficient_eval (p : Params) (i : Fin 4) (r : ℕ) :
   rw [determinantCoefficient, ← coeff_map, ← Matrix.charpoly_map, universalMatrices_eval]
 
 end SVI
-end MathFin
+end MathFinLib

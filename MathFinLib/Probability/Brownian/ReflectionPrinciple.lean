@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.BrownianMarkov
-public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Brownian.BrownianMarkov
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import BrownianMotion.Gaussian.BrownianMotion
 
 /-!
@@ -64,7 +64,7 @@ reflection principle, running maximum, Brownian motion, first passage, Markov pr
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
@@ -639,8 +639,8 @@ a time `t`, a level `a > 0` and an endpoint `x ≤ a`,
   `P(B_s ≥ a for some s ∈ [0, t], B_t < x) = P(B_t > 2a − x)`.
 
 The paths that touch `a` and end below `x` are the reflections, about `a` at the first passage, of
-the paths that end above `2a − x`. The grid argument of `MathFin.measure_exists_grid_inter_lt_le`
-and `MathFin.measure_lt_add_le` is the one of the reflection principle, with the endpoint
+the paths that end above `2a − x`. The grid argument of `MathFinLib.measure_exists_grid_inter_lt_le`
+and `MathFinLib.measure_lt_add_le` is the one of the reflection principle, with the endpoint
 constraint carried along. -/
 theorem _root_.ProbabilityTheory.IsBrownianReal.reflection_inter_lt
     (hB : IsBrownianReal X P) {t : ℝ≥0} {a x : ℝ} (ha : 0 < a) (hx : x ≤ a) :
@@ -678,4 +678,4 @@ theorem _root_.ProbabilityTheory.IsBrownianReal.reflection_principle
 
 end Main
 
-end MathFin
+end MathFinLib

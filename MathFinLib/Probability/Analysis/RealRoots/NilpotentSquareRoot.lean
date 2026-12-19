@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Tactic.LinearCombination
 
 /-! # Lifting a square root of −1 through a nilpotent
@@ -29,7 +29,7 @@ nilpotent lifting, square root of minus one, Hensel-type lifting, MSC 13A99
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- Lift a square root of -1 through a nilpotent error. Each correction
 squares the error, so the construction terminates after finitely many steps.
@@ -54,4 +54,4 @@ theorem exists_sq_neg_one_of_nilpotent {A : Type*} [CommRing A] [Nontrivial A]
         rw [hz, zero_mul, zero_mul]
       exact ih (n+1) (by omega) y hy
 
-end MathFin
+end MathFinLib

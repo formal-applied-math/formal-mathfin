@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionIncompleteness
-public import MathFin.Pricing.OneDateMarket
-public import MathFin.Pricing.UpperPrice
+public import MathFinLib.Models.Jumps.JumpDiffusionIncompleteness
+public import MathFinLib.Pricing.OneDateMarket
+public import MathFinLib.Pricing.UpperPrice
 
 /-!
 # The jump-diffusion market at one date
@@ -70,9 +70,9 @@ Merton formula, MSC 91G20, MSC 60G51, JEL G13
 
 @[expose] public section
 
-namespace MathFin.JumpDiffusion
+namespace MathFinLib.JumpDiffusion
 
-open MeasureTheory ProbabilityTheory Real MathFin.Contracts
+open MeasureTheory ProbabilityTheory Real MathFinLib.Contracts
 open scoped NNReal ENNReal
 
 variable {b σ r : ℝ} {Λ : ℝ≥0} {ν : Measure ℝ} [IsProbabilityMeasure ν] {S : ℝ} {τ : ℝ≥0}
@@ -249,4 +249,4 @@ theorem not_subsingleton_isPricingMeasure {c : ℝ} (hS : 0 < S) (hσ : σ ≠ 0
   have hQ₂ : Q' ∈ {Q | (market b σ Λ ν S r τ).IsPricingMeasure τ Q} := hQ'
   exact fun h ↦ hne (by rw [h hQ₁ hQ₂])
 
-end MathFin.JumpDiffusion
+end MathFinLib.JumpDiffusion

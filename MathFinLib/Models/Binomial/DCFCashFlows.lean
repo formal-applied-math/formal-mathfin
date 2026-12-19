@@ -5,8 +5,8 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Models.Binomial.PathMeasure
-public import MathFin.Pricing.DCF.CashFlowChangeOfMeasure
+public import MathFinLib.Models.Binomial.PathMeasure
+public import MathFinLib.Pricing.DCF.CashFlowChangeOfMeasure
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 
@@ -50,7 +50,7 @@ discounted cash flow, conditional expectation, firm valuation, MSC 91G50, JEL G3
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.DCF.BinomialCashFlows
+namespace MathFinLib.DCF.BinomialCashFlows
 
 /-- Cash flow after n flips, with initial cash flow c. -/
 noncomputable def cashFlow (c u d : ℝ) : ℕ → (ℕ → Bool) → ℝ :=
@@ -135,4 +135,4 @@ theorem numerical_probability :
     riskNeutralUp (3/5) (13/10) (4/5) (1/20) (1/10) = 1/2 := by
   norm_num [riskNeutralUp, growth]
 
-end MathFin.DCF.BinomialCashFlows
+end MathFinLib.DCF.BinomialCashFlows

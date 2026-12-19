@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.FiniteMarket
-public import MathFin.Risk.AcceptanceSet
-public import MathFin.Risk.Coherent
+public import MathFinLib.Pricing.FTAP.FiniteMarket
+public import MathFinLib.Risk.AcceptanceSet
+public import MathFinLib.Risk.Coherent
 public import Mathlib.Analysis.Convex.Combination
 public import Mathlib.Analysis.Convex.Topology
 
@@ -46,21 +46,22 @@ vectors are precisely its representing set (`representingSet_superhedgingPrice`)
 
 ## Main results
 
-* `MathFin.isCoherentRiskMeasure_superhedgingPrice`: the superhedging price is a coherent risk
+* `MathFinLib.isCoherentRiskMeasure_superhedgingPrice`: the superhedging price is a coherent risk
   measure of the claim, viewed as a loss.
-* `MathFin.representingSet_superhedgingPrice`: the representing set of the superhedging price is
+* `MathFinLib.representingSet_superhedgingPrice`: the representing set of the superhedging price is
   `martingaleProbVectors z`.
-* `MathFin.superhedgingPrice_isLUB`: **superhedging duality**, the superhedging price is the least
+* `MathFinLib.superhedgingPrice_isLUB`: **superhedging duality**, the superhedging price is the
+  least
   upper bound of the prices `∑ qₙ Yₙ` over the martingale probability vectors `q`.
-* `MathFin.le_superhedgingPrice`: the price under every martingale probability vector is a lower
+* `MathFinLib.le_superhedgingPrice`: the price under every martingale probability vector is a lower
   bound of the superhedging price.
-* `MathFin.Market.IsPricingMeasure.price_pay_le_superhedgingPrice`: the joint with `Market`: the
+* `MathFinLib.Market.IsPricingMeasure.price_pay_le_superhedgingPrice`: the joint with `Market`: the
   price of a payment under a pricing measure of a finite-state market is at most the superhedging
   price of its deflated payoff, in the deflated excess returns `Market.excessReturn`
   (`Market.IsPricingMeasure.mem_martingaleProbVectors`).
-* `MathFin.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice`: the equality when the
+* `MathFinLib.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice`: the equality when the
   terminal asset payoffs span all states.
-* `MathFin.martingaleProbVectors_nonempty_of_not_hasArbitrage`: no arbitrage supplies the
+* `MathFinLib.martingaleProbVectors_nonempty_of_not_hasArbitrage`: no arbitrage supplies the
   hypothesis.
 
 ## References
@@ -77,7 +78,7 @@ probability vector, capital requirement, MSC 91G20, MSC 91G70, JEL G13, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 open scoped NNReal Matrix
@@ -348,7 +349,7 @@ theorem isCoherentRiskMeasure_superhedgingPrice [MeasurableSpace Ω]
 
 section MarketBridge
 
-open MathFin.Contracts
+open MathFinLib.Contracts
 
 variable [MeasurableSpace Ω] [MeasurableSingletonClass Ω]
 
@@ -407,4 +408,4 @@ theorem Market.IsPricingMeasure.price_pay_eq_superhedgingPrice
 
 end MarketBridge
 
-end MathFin
+end MathFinLib

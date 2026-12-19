@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Basic.Complex.Basic
@@ -25,7 +25,7 @@ power series, coefficient field, MSC 12H05
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open PowerSeries
 
@@ -34,4 +34,4 @@ open PowerSeries
 def EscapesFiniteFields (a : PowerSeries ℂ) : Prop :=
   ∀ S : Finset ℂ, ∃ j, coeff j a ∉ IntermediateField.adjoin ℚ (S : Set ℂ)
 
-end MathFin
+end MathFinLib

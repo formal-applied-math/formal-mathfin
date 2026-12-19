@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.StationaryPutCap
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.UpperSupportComparison
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.StationaryPutCap
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.UpperSupportComparison
 
 /-! # A strictly positive exercise threshold for the canonical stopping value
 
@@ -46,7 +46,7 @@ American put, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -156,4 +156,4 @@ theorem canonicalContinuationRegion_eq_logBoundary {k h : ℝ} (hk : 0 < k)
   intro ht
   rw [← exp_canonicalLogBoundary hk hh hhk ht.le,Real.exp_lt_exp]
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

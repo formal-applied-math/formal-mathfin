@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import BrownianMotion.Gaussian.BrownianMotion
-public import MathFin.Probability.Gaussian.FeynmanKacHeatEquation
+public import MathFinLib.Probability.Gaussian.FeynmanKacHeatEquation
 
 /-! # Heat evolution as a canonical Brownian expectation, including time zero
 
@@ -41,10 +41,10 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
-open MathFin.FeynmanKacHeatEquation
+open MathFinLib.FeynmanKacHeatEquation
 open scoped NNReal Topology
 
 /-- Heat evolution as a Brownian expectation: the integral of `f (x+B_t)` under
@@ -130,4 +130,4 @@ theorem linearPriceEvolution_eq_kernel {f : ℝ → ℝ} (hf : Continuous f) {k 
   simp only [linearPriceEvolution,brownianHeatFlow_eq_kernel hf (Real.toNNReal_pos.mpr htime),
     Real.coe_toNNReal _ htime.le]
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

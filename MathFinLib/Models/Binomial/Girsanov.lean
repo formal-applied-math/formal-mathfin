@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.Model
-public import MathFin.Models.Binomial.PathMeasure
-public import MathFin.Probability.Martingales.EquivMeasure
+public import MathFinLib.Models.Binomial.Model
+public import MathFinLib.Models.Binomial.PathMeasure
+public import MathFinLib.Probability.Martingales.EquivMeasure
 
 /-!
 # Discrete Girsanov: measure change in the binomial tree
@@ -75,7 +75,7 @@ density process, binomial model, MSC 91G20, MSC 60G42, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped ENNReal NNReal
@@ -272,4 +272,4 @@ theorem martingale_binomialDensity {p : ℝ≥0} (hp0 : 0 < p) (hp : p < 1) (c :
     linear_combination binomialDensity p c n ω *
       binomialRN_expectation_one p c (NNReal.coe_pos.2 hp0).ne' (NNReal.coe_lt_one.2 hp).ne
 
-end MathFin
+end MathFinLib

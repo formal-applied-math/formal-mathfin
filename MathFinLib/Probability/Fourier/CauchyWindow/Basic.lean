@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Tactic.FieldSimp
@@ -43,7 +43,7 @@ Cauchy transform, Fourier transform, Schwartz function, boundary value, MSC 44A1
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.CauchyWindow
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.CauchyWindow
 open Filter Set MeasureTheory Complex
 open scoped FourierTransform Topology
 noncomputable section
@@ -177,4 +177,4 @@ theorem atom_test (χ : SchwartzMap ℝ ℂ) {e : ℝ} (he : 0 < e) (y a : ℝ) 
   simp_rw [hs]
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.CauchyWindow
+end MathFinLib.BlackScholes.AmericanPut.Hyper.CauchyWindow

@@ -5,9 +5,9 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.DividendsGreeks
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.DividendsGreeks
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Models.BlackScholes.PDE
 
 /-!
 # Shout-floor monotonicity: Dai–Kwok–Wu (2004), Lemma 2.1(i)
@@ -76,7 +76,7 @@ dividend yield, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -192,4 +192,4 @@ theorem shoutFloor_g_strictMonoOn {r q σ : ℝ} (hrq : r ≤ q) (hσ : 0 < σ) 
   rw [(hasDerivAt_shoutFloor_g hσ hτ).deriv]
   exact shoutFloor_discriminant_pos hrq hσ hτ
 
-end MathFin
+end MathFinLib

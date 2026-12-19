@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Control
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Smooth
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Control
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Smooth
 
 /-! # A contraction on each radial subdomain
 
@@ -38,7 +38,7 @@ MSC 35R35, MSC 35K10, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -150,4 +150,4 @@ theorem smooth_phi (ht : a ≤ T) (ho : IsOpen E) (he : Radial E)
 
 end Data.Regime
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

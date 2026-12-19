@@ -5,7 +5,7 @@ Authors: axknxla
 -/
 module
 
-public import MathFin.Probability.Brownian.BrownianMarkov
+public import MathFinLib.Probability.Brownian.BrownianMarkov
 public import BrownianMotion.StochasticIntegral.ApproxSeq
 
 /-!
@@ -70,7 +70,7 @@ MSC 60G40
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
@@ -469,4 +469,4 @@ theorem _root_.ProbabilityTheory.IsBrownianReal.strong_markov (hB : IsBrownianRe
         hτ.measurableSpace P :=
   (hB.toIsPreBrownianReal.isFilteredPreBrownian hX).strong_markov hB.cont hτ hfin
 
-end MathFin
+end MathFinLib

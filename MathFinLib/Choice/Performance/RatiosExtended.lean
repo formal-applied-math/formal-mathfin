@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Performance.Ratios
-public import MathFin.Choice.Portfolio.CAPM
+public import MathFinLib.Choice.Performance.Ratios
+public import MathFinLib.Choice.Portfolio.CAPM
 public import Mathlib.Probability.Moments.Variance
 
 /-!
@@ -85,7 +85,7 @@ performance attribution, MSC 91G10, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real MeasureTheory ProbabilityTheory
 
@@ -123,7 +123,7 @@ lemma treynorRatio_scale_invariant {c : ℝ} (hc : c ≠ 0) (μ r_f β : ℝ) :
 
 /-- **Treynor is Sharpe rescaled**: for a nonzero beta and a nonzero volatility `σ`,
 `T = S · σ / β`, with `S = sharpeRatio μ r_f σ`. With `β = Cov(R, R_m) / Var(R_m)`
-(`MathFin.beta`) and `σ = √Var(R)` the factor `σ / β` is `σ_m / ρ`, the market volatility over
+(`MathFinLib.beta`) and `σ = √Var(R)` the factor `σ / β` is `σ_m / ρ`, the market volatility over
 the correlation. -/
 lemma treynorRatio_eq_sharpeRatio_mul {σ β : ℝ} (hσ : σ ≠ 0) (hβ : β ≠ 0) (μ r_f : ℝ) :
     treynorRatio μ r_f β = sharpeRatio μ r_f σ * (σ / β) := by
@@ -131,7 +131,7 @@ lemma treynorRatio_eq_sharpeRatio_mul {σ β : ℝ} (hσ : σ ≠ 0) (hβ : β �
   field_simp
 
 /-- **On the security market line every asset has the market's Treynor ratio**: if Jensen's alpha
-vanishes (`MathFin.jensenAlpha`) and the beta is nonzero, the Treynor ratio of the asset is the
+vanishes (`MathFinLib.jensenAlpha`) and the beta is nonzero, the Treynor ratio of the asset is the
 market risk premium `E[R_m] − r_f`. -/
 lemma treynorRatio_eq_of_jensenAlpha_eq_zero {eR rf β eRm : ℝ}
     (h : jensenAlpha eR rf β eRm = 0) (hβ : β ≠ 0) : treynorRatio eR rf β = eRm - rf := by
@@ -225,4 +225,4 @@ lemma upCapture_smul (up : Finset ι) (p b : ι → ℝ) (c : ℝ) :
     upCapture up (c • p) b = c * upCapture up p b := by
   simp [upCapture, ← Finset.mul_sum, mul_div_assoc]
 
-end MathFin
+end MathFinLib

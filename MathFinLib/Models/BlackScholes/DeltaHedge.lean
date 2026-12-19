@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.PDEFromIto
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
-public import MathFin.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
-public import MathFin.Probability.Gaussian.NormalQuantile
-public import MathFin.Probability.Gaussian.NormalTail
+public import MathFinLib.Models.BlackScholes.PDEFromIto
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
+public import MathFinLib.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Gaussian.NormalTail
 
 /-!
 # The Black–Scholes delta hedge replicates the call
@@ -74,7 +74,7 @@ Black–Scholes PDE, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology Set ItoIntegralL2
 open scoped NNReal
@@ -463,4 +463,4 @@ theorem tendsto_bsCallFormula_gbm_payoff {K r σ S₀ : ℝ} (T : ℝ≥0) (hK :
   · filter_upwards [self_mem_nhdsWithin] with t ht
     exact sub_pos.2 (NNReal.coe_lt_coe.2 ht)
 
-end MathFin
+end MathFinLib

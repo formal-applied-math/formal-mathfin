@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.VasicekBondPrice
-public import MathFin.Models.Rates.VasicekSDEGaussian
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralFiltration
+public import MathFinLib.Models.Rates.VasicekBondPrice
+public import MathFinLib.Models.Rates.VasicekSDEGaussian
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration
 
 /-!
 # The Vasicek bond price at a time `t > 0`
@@ -58,7 +58,7 @@ Markov property, MSC 91G30, MSC 60H05, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -232,4 +232,4 @@ theorem vasicekBondPrice_condExp [IsProbabilityMeasure μ] (hB : IsPreBrownianRe
       - vasicekBondB κ ((T - t : ℝ≥0) : ℝ))) (m := vasicekSDEMean r₀ θ κ t)
     (vasicekIntegratedMean_sub r₀ θ hκ.ne' htT)
 
-end MathFin
+end MathFinLib

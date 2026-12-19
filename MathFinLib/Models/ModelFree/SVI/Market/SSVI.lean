@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Market.TailCondition
-public import MathFin.Models.ModelFree.MarketCallPrice
+public import MathFinLib.Models.ModelFree.SVI.Market.TailCondition
+public import MathFinLib.Models.ModelFree.MarketCallPrice
 
 /-!
 # SSVI slices are raw SVI slices
@@ -51,7 +51,7 @@ SSVI, surface SVI, implied variance, volatility surface, raw SVI, MSC 91G20, JEL
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 namespace SVI
 
 open Filter Topology
@@ -119,4 +119,4 @@ theorem ssvi_tail_of_isPricingMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω}
     ((hQ.isNormalizedCallPrice hN hpos hF).of_eqOn fun j hj ↦ hsmile j hj).tendsto_zero
 
 end SVI
-end MathFin
+end MathFinLib

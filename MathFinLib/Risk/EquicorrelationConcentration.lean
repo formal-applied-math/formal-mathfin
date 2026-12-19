@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.Concentration
-public import MathFin.Choice.Portfolio.MarkowitzNAsset
+public import MathFinLib.Risk.Concentration
+public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
 
 /-!
 # Equicorrelated variance is concentration plus a systematic floor
@@ -56,7 +56,7 @@ MSC 91G10, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Matrix
 
@@ -129,4 +129,4 @@ theorem mul_le_dotProduct_mulVec_equicorrelated (h_var : ∀ i, σ i i = v)
   rw [dotProduct_mulVec_equicorrelated_of_sum_eq_one h_var h_cov h_sum]
   nlinarith [mul_nonneg hv (mul_nonneg (sub_nonneg.2 hρ) (herfindahl_nonneg Finset.univ w))]
 
-end MathFin
+end MathFinLib

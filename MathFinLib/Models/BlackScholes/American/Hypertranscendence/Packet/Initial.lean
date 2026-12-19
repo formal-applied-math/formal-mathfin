@@ -5,10 +5,10 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.Lower
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Edge.Limits
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Balance.PickContinuation
-public import MathFin.Probability.Analysis.ComplexSqrt
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Packet.Lower
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Edge.Limits
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.PickContinuation
+public import MathFinLib.Probability.Analysis.ComplexSqrt
 
 /-!
 # The lower trace through the first square-root edge
@@ -41,7 +41,7 @@ MSC 44A10, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Set Filter
 open scoped Topology ContDiff ComplexOrder
 noncomputable section
@@ -101,4 +101,4 @@ theorem start_smooth (hk : 0 < k) (hh : 0 ≤ h) {x : ℝ}
     (hs.contDiffAt.restrict_scalars ℝ) hc
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

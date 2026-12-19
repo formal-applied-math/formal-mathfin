@@ -5,7 +5,7 @@ Authors: Huishu Xue
 -/
 module
 
-public import MathFin
+public import MathFinLib
 
 /-!
 # CDS grid bound compatibility
@@ -16,10 +16,10 @@ Rate-hazard cancellation and the empty zero-horizon grid retain their original d
 
 @[expose] public section
 
-open MathFin MathFin.Contracts
+open MathFinLib MathFinLib.Contracts
 open scoped NNReal
 
-namespace MathFinTest.CreditGrid
+namespace MathFinLibTest.CreditGrid
 
 private lemma abs_annuity_derivative (h : ℝ → ℝ) (r z : ℝ) :
     |(Real.exp (-(r * z)) * -(r * 1)) * hazardSurvival h z
@@ -61,4 +61,4 @@ example (δ : ℝ) :
   simpa using abs_cdsAnnuityGrid_sub_le (h := fun _ ↦ 0) continuous_const 0 0 δ 0
     le_rfl hgrid (fun z _ ↦ by simp)
 
-end MathFinTest.CreditGrid
+end MathFinLibTest.CreditGrid

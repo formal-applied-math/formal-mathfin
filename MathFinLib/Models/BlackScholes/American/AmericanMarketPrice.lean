@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Pricing.AmericanPrice
-public import MathFin.Probability.Brownian.BrownianMartingale
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.BrownianBellman
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.PricePhysicalUnits
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Pricing.AmericanPrice
+public import MathFinLib.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.BrownianBellman
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.PricePhysicalUnits
 
 /-!
 # The Black–Scholes market's American put
@@ -68,10 +68,11 @@ continuous modification, MSC 91G20, MSC 60G40, JEL G13
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped NNReal
-open MathFin MathFin.BlackScholes.AmericanPut.Stopping MathFin.BlackScholes.AmericanPut.Boundary
+open MathFinLib MathFinLib.BlackScholes.AmericanPut.Stopping
+    MathFinLib.BlackScholes.AmericanPut.Boundary
   ItoIntegralL2 ItoIntegralProcessContinuousModification
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω}
   [IsProbabilityMeasure μ]
@@ -167,4 +168,4 @@ theorem americanPrice_market_europeanPutPayoff_eq_canonicalPrice
     rw [americanPrice_market_europeanPutPayoff hWmeas hW hpaths hσ.ne' hTH hK.le hr hS,
       brownianAmericanPut_normalization hK hr hσ hS T]⟩
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

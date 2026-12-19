@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryKernel
+public import MathFinLib.Probability.Analysis.Parabolic.HeatBoundary.HeatBoundaryKernel
 
 /-! # Continuous half-line boundary extension
 
@@ -37,7 +37,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped Topology
@@ -123,4 +123,4 @@ theorem heatBoundaryExtension_eq_integral (g : ℝ → ℝ) {x : ℝ} (hx : 0 < 
       simp only [mul_zero,smul_eq_mul]
       field_simp
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

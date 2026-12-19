@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.Forward
-public import MathFin.Pricing.Parity
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.Forward
+public import MathFinLib.Pricing.Parity
 
 /-!
 # Black–Scholes put pricing formula
@@ -43,7 +43,7 @@ European put, put–call parity, Black–Scholes put price, risk-neutral pricing
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -217,4 +217,4 @@ theorem bs_put_call_parity {Ω : Type*} {mΩ : MeasurableSpace Ω}
   have e : Real.exp (-r * T) * Real.exp (r * T) = 1 := by rw [← Real.exp_add]; simp
   linear_combination S_0 * e
 
-end MathFin
+end MathFinLib

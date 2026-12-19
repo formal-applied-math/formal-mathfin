@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.LateMaturity.TailData
+public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailData
 
 /-! # Continuity of the exercise boundary up to the high-yield expiry wall
 
@@ -32,7 +32,7 @@ exercise boundary, continuity, dividend yield, expiry, MSC 35R35, MSC 60G40, MSC
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Geometry
+namespace MathFinLib.BlackScholes.AmericanPut.Geometry
 open Set Filter Stopping Boundary
 open scoped Topology
 
@@ -162,4 +162,4 @@ theorem rightBoundary_continuousOn {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
     rw [rightBoundary_eq hs, ← Real.exp_lt_exp, Hyper.weak_exp_boundary hk hh hs]
     exact hsu
 
-end MathFin.BlackScholes.AmericanPut.Geometry
+end MathFinLib.BlackScholes.AmericanPut.Geometry

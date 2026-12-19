@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoProcessQV
+public import MathFinLib.Probability.Brownian.Ito.ItoProcessQV
 
 /-!
 # Variance-swap fair strike is drift-immune: L² realized variance of GBM
@@ -62,9 +62,9 @@ mean-square convergence, MSC 91G20, MSC 60J65, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory MathFin.QuadraticVariationL2 Filter
+open MeasureTheory ProbabilityTheory MathFinLib.QuadraticVariationL2 Filter
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -100,4 +100,4 @@ theorem tendsto_realizedVariance_gbm_L2 (hB : IsPreBrownianReal B μ)
       have hts : (s : ℝ) ≤ (t : ℝ) := NNReal.coe_le_coe.mpr hst
       rw [← mul_sub, abs_mul, abs_of_nonneg (sub_nonneg.mpr hts)])
 
-end MathFin
+end MathFinLib

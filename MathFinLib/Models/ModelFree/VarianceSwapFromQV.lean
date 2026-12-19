@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.BrownianQuadraticVariation
+public import MathFinLib.Probability.Brownian.BrownianQuadraticVariation
 
 /-!
 # Variance-swap log-price increment from Brownian quadratic variation (phase 32)
@@ -57,7 +57,7 @@ MSC 91G20, MSC 60J65, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 
@@ -140,4 +140,4 @@ theorem expected_bsLogPrice_sq_increment
   rw [a_def]
   ring
 
-end MathFin
+end MathFinLib

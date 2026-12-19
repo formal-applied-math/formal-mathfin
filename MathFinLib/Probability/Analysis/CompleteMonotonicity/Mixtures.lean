@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.RateTransform
+public import MathFinLib.Probability.Fourier.RateTransform
 public import Mathlib.Analysis.Calculus.Taylor
 
 /-!
@@ -32,9 +32,9 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.CompleteMonotonicity
+namespace MathFinLib.CompleteMonotonicity
 
-open MathFin.BlackScholes.AmericanPut.Hyper
+open MathFinLib.BlackScholes.AmericanPut.Hyper
 open Set Filter MeasureTheory
 open scoped Topology ContDiff
 noncomputable section
@@ -72,4 +72,4 @@ def HasLowerPick (f : ℝ → ℝ) : Prop :=
 
 end
 
-end MathFin.CompleteMonotonicity
+end MathFinLib.CompleteMonotonicity

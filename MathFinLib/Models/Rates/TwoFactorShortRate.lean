@@ -5,9 +5,9 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.Rates.ShortRate
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndep
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFinLib.Models.Rates.ShortRate
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndep
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
 
 /-!
 # The two-factor Gaussian short rate and its bond price
@@ -97,7 +97,7 @@ MSC 91G30, MSC 60H05, JEL E43
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
-namespace MathFin
+namespace MathFinLib
 
 open WienerIntegralL2
 
@@ -414,4 +414,4 @@ theorem value_fixedFlows_twoFactor {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 end Contracts
 
-end MathFin
+end MathFinLib

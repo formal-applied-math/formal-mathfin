@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.Estimation
+public import MathFinLib.Probability.Laws.Estimation
 public import Mathlib.Analysis.Analytic.Binomial
 
 /-!
@@ -66,7 +66,7 @@ long memory, MSC 62M10, MSC 60G22, JEL C22
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open scoped NNReal
 
@@ -200,4 +200,4 @@ theorem hasLaw_fracDiff_one_driftEstimator {Ω : Type*} {mΩ : MeasurableSpace �
   funext ω
   rw [hsum ω]
 
-end MathFin
+end MathFinLib

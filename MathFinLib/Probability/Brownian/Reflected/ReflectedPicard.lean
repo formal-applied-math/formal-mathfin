@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Reflected.ReflectedProcess
-public import MathFin.Probability.Brownian.Reflected.ReflectedSDEBounds
+public import MathFinLib.Probability.Brownian.Reflected.ReflectedProcess
+public import MathFinLib.Probability.Brownian.Reflected.ReflectedSDEBounds
 
 /-!
 # The Picard map of a reflected Lipschitz SDE
@@ -22,20 +22,21 @@ The reflection is Lipschitz only in the running supremum, so the map contracts i
 `∫_{(0,s]×Ω} Z²` through the running-maximum bounds of `ReflectedSDEBounds` (Doob's inequality for
 the stochastic integral, Cauchy–Schwarz for the drift): with `K = 8 (T L_b² + 4 L_σ²)`,
 `band(ΦX − ΦY)(s) ≤ K ∫₀ˢ band(X − Y)(u) du`.
-The Volterra iteration `MathFin.Volterra.existsUnique_fixedPoint_of_volterra` then gives a
+The Volterra iteration `MathFinLib.Volterra.existsUnique_fixedPoint_of_volterra` then gives a
 unique fixed point on every horizon.
 
 ## Main definitions
 
-* `MathFin.ReflectedSDE.unreflected`: the path `x₀ + ∫₀ᵗ b(Z) ds + ∫₀ᵗ σ(Z) dB`.
-* `MathFin.ReflectedSDE.reflectedPath`: its predictable reflection at zero.
-* `MathFin.ReflectedSDE.reflectedPicardMap`: the Picard map on the predictable `L²` space.
+* `MathFinLib.ReflectedSDE.unreflected`: the path `x₀ + ∫₀ᵗ b(Z) ds + ∫₀ᵗ σ(Z) dB`.
+* `MathFinLib.ReflectedSDE.reflectedPath`: its predictable reflection at zero.
+* `MathFinLib.ReflectedSDE.reflectedPicardMap`: the Picard map on the predictable `L²` space.
 
 ## Main results
 
-* `MathFin.ReflectedSDE.memLp_reflectedPath`: the reflected path is square integrable.
-* `MathFin.ReflectedSDE.bandEnergy_reflectedPicardMap_sub_le`: the Volterra estimate.
-* `MathFin.ReflectedSDE.reflectedPicardMap_exists_unique_fixedPoint`: a unique fixed point on every
+* `MathFinLib.ReflectedSDE.memLp_reflectedPath`: the reflected path is square integrable.
+* `MathFinLib.ReflectedSDE.bandEnergy_reflectedPicardMap_sub_le`: the Volterra estimate.
+* `MathFinLib.ReflectedSDE.reflectedPicardMap_exists_unique_fixedPoint`: a unique fixed point on
+  every
   horizon.
 
 ## References
@@ -51,15 +52,15 @@ reflected SDE, Skorokhod map, Picard iteration, Doob maximal inequality, MSC 60H
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 noncomputable section
-namespace MathFin.ReflectedSDE
+namespace MathFinLib.ReflectedSDE
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open MathFin.SDEExistence MathFin.Volterra MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
-open MathFin.ItoIntegralProcessGeneral MathFin.ItoIntegralProcessContinuousModification
-open MathFin.FilteredIto MathFin.ReflectedProcess
-open MathFin.FilteredIto.CommonContinuous
+open MathFinLib.SDEExistence MathFinLib.Volterra MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
+open MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessContinuousModification
+open MathFinLib.FilteredIto MathFinLib.ReflectedProcess
+open MathFinLib.FilteredIto.CommonContinuous
   (itoContinuousMod itoContinuousMod_isStronglyPredictable itoContinuousMod_continuousOn)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -414,4 +415,4 @@ theorem reflectedPicardMap_exists_unique_fixedPoint :
 
 end Estimates
 
-end MathFin.ReflectedSDE
+end MathFinLib.ReflectedSDE

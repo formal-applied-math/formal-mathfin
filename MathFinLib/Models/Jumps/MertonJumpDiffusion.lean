@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
-public import MathFin.Models.BlackScholes.Put
-public import MathFin.Probability.Jumps.PoissonPgf
-public import MathFin.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.Call
+public import MathFinLib.Models.BlackScholes.Put
+public import MathFinLib.Probability.Jumps.PoissonPgf
+public import MathFinLib.Models.BlackScholes.PDE
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -89,7 +89,7 @@ series of Black–Scholes prices, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal Nat
@@ -340,4 +340,4 @@ theorem mertonTerm_parity (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) (n : ℕ) :
     + K * rexp (-r * T)
       * Phi_add_Phi_neg (bsd2 (mertonSpot S_0 k Λ n) K r (mertonVol σ δ T n) T)
 
-end MathFin
+end MathFinLib

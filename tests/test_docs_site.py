@@ -6,16 +6,16 @@ import json
 from tools.verify import docs_site
 from tools.verify.decl_index import DeclIndex
 
-MODULE = "MathFin.Models.BlackScholes.Call"
+MODULE = "MathFinLib.Models.BlackScholes.Call"
 
 
 def _index(path):
     decls = [
-        {"name": "MathFin.bsCall", "kind": "def", "module": MODULE, "line": 10, "doc": "The call.",
+        {"name": "MathFinLib.bsCall", "kind": "def", "module": MODULE, "line": 10, "doc": "The call.",
          "type": "ℝ → ℝ", "type_hash": "1", "uses": []},
-        {"name": "MathFin.bsCall_pos", "kind": "theorem", "module": MODULE, "line": 20,
-         "doc": "It is *positive*: $C > 0$.", "type": "∀ (x : ℝ), 0 < MathFin.bsCall x",
-         "type_hash": "2", "uses": ["MathFin.bsCall"]},
+        {"name": "MathFinLib.bsCall_pos", "kind": "theorem", "module": MODULE, "line": 20,
+         "doc": "It is *positive*: $C > 0$.", "type": "∀ (x : ℝ), 0 < MathFinLib.bsCall x",
+         "type_hash": "2", "uses": ["MathFinLib.bsCall"]},
     ]
     path.write_text(json.dumps({"toolchain": "test", "decls": decls}), encoding="utf-8")
     return path
@@ -32,11 +32,11 @@ def test_site_builds(tmp_path):
     joints = (out / "joints.html").read_text(encoding="utf-8")
     assert "Markets and bridges" in joints and "not yet priced in a market" in joints  # the fixture prices no market
     mod = (out / f"m/{MODULE}.html").read_text(encoding="utf-8")
-    assert 'id="MathFin.bsCall_pos"' in mod
-    assert 'class="mf" href="../m/MathFin.Models.BlackScholes.Call.html#MathFin.bsCall"' in mod
+    assert 'id="MathFinLib.bsCall_pos"' in mod
+    assert 'class="mf" href="../m/MathFinLib.Models.BlackScholes.Call.html#MathFinLib.bsCall"' in mod
     assert "used by 1" in mod
     llms = (out / "llms.txt").read_text(encoding="utf-8")
-    assert llms.startswith("# MathFin\n\n> ") and "\n## " in llms
+    assert llms.startswith("# MathFinLib\n\n> ") and "\n## " in llms
     for word in ("full", "library_wrapper", "reduced_core", "lean-toolchain", "lake-manifest.json",
                  "formalization_scope", "search.json"):
         assert word in llms, word
@@ -44,14 +44,14 @@ def test_site_builds(tmp_path):
     assert "<h3>Learn</h3>" in idx and "<h3>Build</h3>" in idx and "<h3>Research</h3>" in idx
     assert "docs/glossary.md" in idx  # the nav links the glossary
     rows = json.loads((out / "search.json").read_text(encoding="utf-8"))
-    assert {r["n"] for r in rows} == {"MathFin.bsCall", "MathFin.bsCall_pos"}
+    assert {r["n"] for r in rows} == {"MathFinLib.bsCall", "MathFinLib.bsCall_pos"}
 
 
 def test_statement_links_and_short_names(tmp_path):
     idx = DeclIndex.load(_index(tmp_path / "idx.json"))
     link = docs_site.Linker(idx, "../", dict(idx.decls))
     html = link.statement("∀ [inst : MeasurableSpace Ω] (T : ℝ), MeasureTheory.Integrable "
-                          "(MathFin.bsCall T.toNNReal)")
+                          "(MathFinLib.bsCall T.toNNReal)")
     assert "[MeasurableSpace" in html and "inst :" not in html
     assert '>Integrable</a>' in html and "mathlib4_docs" in html
     assert '>bsCall</a>' in html
@@ -74,7 +74,7 @@ def test_landmarks_toml_has_the_required_keys():
     assert landmarks
     for e in landmarks:
         assert all(e[k].strip() for k in docs_site.LANDMARK_KEYS), e["decl"]
-    assert {"MathFin.ito_formula_unrestricted", "MathFin.bs_delta_hedge_replication"} \
+    assert {"MathFinLib.ito_formula_unrestricted", "MathFinLib.bs_delta_hedge_replication"} \
         <= {e["decl"] for e in landmarks}
 
 
@@ -88,7 +88,7 @@ def test_talk_pages_select_only_what_exists():
 
 def test_talk_with_an_unknown_landmark_fails_loudly(tmp_path):
     (tmp_path / "t.toml").write_text(
-        'slug = "t"\ntitle = "T"\nevent = "E"\nintro = "I"\nlandmarks = ["MathFin.nope"]\n',
+        'slug = "t"\ntitle = "T"\nevent = "E"\nintro = "I"\nlandmarks = ["MathFinLib.nope"]\n',
         encoding="utf-8")
     try:
         docs_site.load_talks(tmp_path)
@@ -99,7 +99,7 @@ def test_talk_with_an_unknown_landmark_fails_loudly(tmp_path):
 
 def test_malformed_landmark_fails_loudly(tmp_path):
     bad = tmp_path / "landmarks.toml"
-    bad.write_text('[[landmark]]\ndecl = "MathFin.x"\ntitle = "X"\nsummary = "s"\n',
+    bad.write_text('[[landmark]]\ndecl = "MathFinLib.x"\ntitle = "X"\nsummary = "s"\n',
                    encoding="utf-8")
     try:
         docs_site.load_landmarks(bad)
@@ -111,7 +111,7 @@ def test_malformed_landmark_fails_loudly(tmp_path):
 
 def test_landmarks_page_shows_statements_and_placeholders(tmp_path):
     landmarks = docs_site.load_landmarks()
-    gone = "MathFin.bs_delta_hedge_replication"          # not in this index: a card, not a crash
+    gone = "MathFinLib.bs_delta_hedge_replication"          # not in this index: a card, not a crash
     present = [e["decl"] for e in landmarks if e["decl"] != gone]
     decls = [{"name": n, "kind": "theorem", "module": MODULE, "line": i + 1, "doc": None,
               "type": f"STATEMENT_{i} (x : ℝ)", "type_hash": str(i), "uses": []}
@@ -152,7 +152,7 @@ def test_tree_map_places_name_real_cells():
     for label, cell in exceptions.items():
         assert cell in taxonomy.cells(), (label, cell)
     # a proved node sits in the cell of its module unless the map says otherwise
-    node = {"s": "proved", "l": "thm:x", "m": "MathFin.Models.BlackScholes.Call"}
+    node = {"s": "proved", "l": "thm:x", "m": "MathFinLib.Models.BlackScholes.Call"}
     assert program_tree.place_node(node, {}) == ("valuation/diffusions", "diffusions")
     assert program_tree.place_node(node, {"thm:x": "probability/laws"})[0] == "probability/laws"
     front = {"s": "frontier", "l": "thm:y", "area": "risk/credit", "family": "default"}

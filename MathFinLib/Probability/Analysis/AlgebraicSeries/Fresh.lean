@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.FieldTheory.PrimitiveElement
 public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
 public import Mathlib.Algebra.MvPolynomial.Funext
@@ -39,7 +39,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.AlgebraicSeries
+namespace MathFinLib.AlgebraicSeries
 
 open IntermediateField MvPolynomial
 
@@ -192,4 +192,4 @@ theorem eventually_fresh_neg_prime (S : Finset ℂ) :
     simpa using hz
   exact Nat.not_le_of_lt hNp (hM ⟨hp, _, heq⟩)
 
-end MathFin.AlgebraicSeries
+end MathFinLib.AlgebraicSeries

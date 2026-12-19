@@ -5,8 +5,8 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.HestonCharacteristic
-public import MathFin.Models.StochVol.Heston.IntegratedTransform
+public import MathFinLib.Models.StochVol.HestonCharacteristic
+public import MathFinLib.Models.StochVol.Heston.IntegratedTransform
 
 /-!
 # Laplace Generator
@@ -30,7 +30,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
+namespace MathFinLib.Heston
 
 theorem hasDerivAt_globalAffineTransform (p : Parameters) (u w : Complex)
     (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) (hu : inClosedLaplaceStrip u) (hw : w.re ≤ 0)
@@ -57,4 +57,4 @@ theorem globalAffineTransform_generator_pde (p : Parameters) (u w : Complex)
     Complex.ofReal_div, Complex.ofReal_ofNat]
   ring
 
-end MathFin.Heston
+end MathFinLib.Heston

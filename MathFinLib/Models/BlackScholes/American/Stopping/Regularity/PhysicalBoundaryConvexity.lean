@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.BoundaryPhysicalUnits
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.StockConvexity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.BoundaryPhysicalUnits
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.StockConvexity
 public import Mathlib.RingTheory.Etale.Weakly
 public import Mathlib.RingTheory.TotallySplit
 
@@ -42,7 +42,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Boundary
 
@@ -109,4 +109,4 @@ theorem brownianUsualLogBoundary_locallyLipschitzOn {K r q σ : ℝ}
       (fun τ : ℝ => Real.log (brownianUsualExerciseBoundary K r q σ τ.toNNReal/K)) :=
   (brownianUsualLogBoundary_convexOn hK hr hq hqr hσ).locallyLipschitzOn isOpen_Ioi
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

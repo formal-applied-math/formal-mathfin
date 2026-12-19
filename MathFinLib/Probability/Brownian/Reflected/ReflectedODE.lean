@@ -5,7 +5,7 @@ Authors: Anoop R. Menon, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Reflected.Skorokhod
+public import MathFinLib.Probability.Brownian.Reflected.Skorokhod
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Topology.Algebra.Order.Floor
 public import Mathlib.Topology.MetricSpace.Contracting
@@ -30,17 +30,17 @@ one input. This is the additive-noise reflected SDE, solved path by path.
 
 ## Main definitions
 
-* `MathFin.Skorokhod.reflectedInput`: the free input `start + ∫ b(x) + w`.
-* `MathFin.Skorokhod.reflectedPicard`: its Skorokhod reflection, the Picard map.
+* `MathFinLib.Skorokhod.reflectedInput`: the free input `start + ∫ b(x) + w`.
+* `MathFinLib.Skorokhod.reflectedPicard`: its Skorokhod reflection, the Picard map.
 
 ## Main results
 
-* `MathFin.Skorokhod.reflectedPicard_integral_bound`: one step is an integral Lipschitz map.
-* `MathFin.Skorokhod.reflectedPicard_iterate_bound`: the factorial estimate for the iterates.
-* `MathFin.Skorokhod.existsUnique_reflectedPicard_fixed`: existence and uniqueness of the
+* `MathFinLib.Skorokhod.reflectedPicard_integral_bound`: one step is an integral Lipschitz map.
+* `MathFinLib.Skorokhod.reflectedPicard_iterate_bound`: the factorial estimate for the iterates.
+* `MathFinLib.Skorokhod.existsUnique_reflectedPicard_fixed`: existence and uniqueness of the
   solution on every finite horizon.
-* `MathFin.Skorokhod.reflectedPicard_initial`: the solution starts at `start`.
-* `MathFin.Skorokhod.existsUnique_scalarPicard_fixed`: the one-coordinate case, `scalarPicard`,
+* `MathFinLib.Skorokhod.reflectedPicard_initial`: the solution starts at `start`.
+* `MathFinLib.Skorokhod.existsUnique_scalarPicard_fixed`: the one-coordinate case, `scalarPicard`,
   the vector Picard map at `I := Unit` read through its coordinate.
 
 ## Source
@@ -66,7 +66,7 @@ MSC 60H10
 
 noncomputable section
 
-namespace MathFin.Skorokhod
+namespace MathFinLib.Skorokhod
 
 open Set MeasureTheory Filter
 open scoped Topology Nat NNReal
@@ -316,4 +316,4 @@ theorem scalarPicard_initial (hH : 0 ≤ H) {b : ℝ → ℝ} (hb : Continuous b
 
 end Scalar
 
-end MathFin.Skorokhod
+end MathFinLib.Skorokhod

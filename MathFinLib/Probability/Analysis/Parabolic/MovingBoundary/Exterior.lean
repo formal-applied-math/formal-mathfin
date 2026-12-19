@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Analytic
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.RayLap
-public import MathFin.Probability.Analysis.Parabolic.MovingBoundary.Unique
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Analytic
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.RayLap
+public import MathFinLib.Probability.Analysis.Parabolic.MovingBoundary.Unique
 public import Mathlib.MeasureTheory.Integral.Prod
 
 /-! # The exterior heat identity from Laplace data
@@ -34,7 +34,7 @@ MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Wall
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Wall
 open Filter Set MeasureTheory
 open scoped Topology
 noncomputable section
@@ -185,4 +185,4 @@ theorem exterior (h : D.Lap) : D.Exterior := by
 
 end Data
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Wall
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Wall

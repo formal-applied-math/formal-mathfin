@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.IncrementComparison
-public import MathFin.Models.BlackScholes.American.Stopping.Smoothness.ContactIncrement
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Wall.Temporal
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.IncrementComparison
+public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.ContactIncrement
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Wall.Temporal
 
 /-!
 # A vanishing bound on the put time derivative
@@ -31,7 +31,7 @@ American put, optimal stopping, free boundary, parabolic regularity, MSC 35R35, 
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
 open scoped Topology ContDiff
@@ -138,4 +138,4 @@ theorem canonicalPrice_time_deriv_linear_near_boundary {k h t : ℝ} (hk : 0 < k
       mul_le_mul_of_nonneg_left (stationaryBoundaryBarrier_le_linear ρ _ x) hC.le
     _ = C*ρ*(x-canonicalLogBoundary k h u) := by ring
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

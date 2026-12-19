@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.HJM
-public import MathFin.Models.Rates.VasicekBondPrice
+public import MathFinLib.Models.Rates.HJM
+public import MathFinLib.Models.Rates.VasicekBondPrice
 
 /-!
 # The deterministic core of the HJM drift condition
@@ -59,7 +59,7 @@ fundamental theorem of calculus, JEL E43, MSC 91G30
 open MeasureTheory ProbabilityTheory Set intervalIntegral
 open scoped NNReal
 
-namespace MathFin
+namespace MathFinLib
 namespace HJM
 
 open ItoIntegralL2
@@ -234,4 +234,4 @@ theorem drift_of_exp_vol {t : ℝ≥0} {ω : Ω} {σ κ : ℝ} (hκ : κ ≠ 0)
 end HJMModel
 
 end HJM
-end MathFin
+end MathFinLib

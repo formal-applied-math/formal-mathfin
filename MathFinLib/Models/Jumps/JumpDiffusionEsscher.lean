@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionMerton
-public import MathFin.Models.Jumps.JumpDiffusionBrownian
-public import MathFin.Probability.Laws.Esscher
+public import MathFinLib.Models.Jumps.JumpDiffusionMerton
+public import MathFinLib.Models.Jumps.JumpDiffusionBrownian
+public import MathFinLib.Probability.Laws.Esscher
 public import Mathlib.Algebra.Ring.IsFormallyReal
 public import Mathlib.Topology.Order.AtTopBotIxx
 
@@ -106,7 +106,7 @@ Laplace exponent, MSC 91G20, MSC 60G51, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -458,4 +458,4 @@ theorem integral_call_tilted_zero_eq_bsCallFormula {S K r b σ : ℝ} (hS : 0 < 
   simpa only [jumpDiffusionCallPrice_eq_integral] using
     jumpDiffusionCallPrice_zero (r := r) hS hK hσ ν hτ
 
-end MathFin
+end MathFinLib

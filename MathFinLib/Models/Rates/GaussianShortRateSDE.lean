@@ -5,12 +5,12 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Rates.AffineTermStructurePDE
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralIto
-public import MathFin.Models.Rates.VasicekMarket
-public import MathFin.Models.Rates.HullWhiteCalibration
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
-public import MathFin.Models.Rates.VasicekBond
+public import MathFinLib.Models.Rates.AffineTermStructurePDE
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
+public import MathFinLib.Models.Rates.VasicekMarket
+public import MathFinLib.Models.Rates.HullWhiteCalibration
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
+public import MathFinLib.Models.Rates.VasicekBond
 
 /-!
 # The Gaussian short-rate and bond-price stochastic differential equations
@@ -51,30 +51,30 @@ along which `vasicekBondPrice_sde` proves the process equation.
 
 ## Main definitions
 
-* `MathFin.Rates.gaussDriver`: the Itô process `X_t = ∫₀ᵗ e^{κu} dB_u` (deterministic diffusion
+* `MathFinLib.Rates.gaussDriver`: the Itô process `X_t = ∫₀ᵗ e^{κu} dB_u` (deterministic diffusion
   `e^{κ·}`, zero drift).
-* `MathFin.Rates.gaussRatePath`: the short-rate path `α(t) + σ·e^{−κt}·X_t`.
-* `MathFin.Rates.expKernelLp`: the driver kernel `u ↦ e^{κ·u}` on `(0, t]` as an `L²` element.
+* `MathFinLib.Rates.gaussRatePath`: the short-rate path `α(t) + σ·e^{−κt}·X_t`.
+* `MathFinLib.Rates.expKernelLp`: the driver kernel `u ↦ e^{κ·u}` on `(0, t]` as an `L²` element.
 
 ## Main results
 
-* `MathFin.Rates.gaussRatePath_solves_sde`: for a continuous forcing `θ` and any `κ`, `σ`,
+* `MathFinLib.Rates.gaussRatePath_solves_sde`: for a continuous forcing `θ` and any `κ`, `σ`,
   almost surely, for all `t ∈ [0, T]` at once,
   `r_t = r₀ + ∫₀ᵗ (θ s − κ·r_s) ds + (∫ σ dB)_t`.
-* `MathFin.Rates.vasicekBondPrice_sde`: almost surely, for all `t ∈ [0, T]` at once,
+* `MathFinLib.Rates.vasicekBondPrice_sde`: almost surely, for all `t ∈ [0, T]` at once,
   `P(t) = P(0) + ∫₀ᵗ P(s)·r_s ds − (∫ vasicekBondB κ (T − ·)·σ·P dB)_t`, for `P(t)` the Vasicek
   affine form at remaining maturity `T − t` along `gaussRatePath` at constant forcing
   `θ ≡ κ·θ_v`, for `κ ≠ 0`.
-* `MathFin.Rates.expKernel_memLp`: the driver kernel `u ↦ e^{κ·u}` is in `L²((0, t])`, bounded
+* `MathFinLib.Rates.expKernel_memLp`: the driver kernel `u ↦ e^{κ·u}` is in `L²((0, t])`, bounded
   by `e^{|κ|t}`.
-* `MathFin.Rates.isStronglyPredictable_bondIntegrand`: the bond-price SDE's diffusion integrand
+* `MathFinLib.Rates.isStronglyPredictable_bondIntegrand`: the bond-price SDE's diffusion integrand
   `−vasicekBondB κ (T − ·)·σ·P` is predictable.
-* `MathFin.Rates.wienerIntegralLp_kernel_eq`: for `0 ≤ κ`, the Vasicek kernel's Wiener integral
+* `MathFinLib.Rates.wienerIntegralLp_kernel_eq`: for `0 ≤ κ`, the Vasicek kernel's Wiener integral
   is `e^{−κt}` times the driver kernel's Wiener integral.
-* `MathFin.Rates.vasicekShortRate_ae_eq_driver`, `MathFin.Rates.shortRate_ae_eq_driver`:
+* `MathFinLib.Rates.vasicekShortRate_ae_eq_driver`, `MathFinLib.Rates.shortRate_ae_eq_driver`:
   for `0 < κ`, at each time `t` the library's Vasicek (respectively Hull–White) short rate is
   almost surely its deterministic part plus `σ·e^{−κt}` times the driver kernel's Wiener integral.
-* `MathFin.Rates.contracts_bondPrice_eq`: for `0 < κ` and each `t ≤ T`, `Contracts.bondPrice` of
+* `MathFinLib.Rates.contracts_bondPrice_eq`: for `0 < κ` and each `t ≤ T`, `Contracts.bondPrice` of
   the Vasicek discount factor equals the affine form `vasicekBondFormula θ σ κ (T − t)` at the
   Wiener-representation short rate.
 * `gaussDriver_ae_eq_wienerIntegralLp` identifies the two integrals at each fixed time.
@@ -98,9 +98,9 @@ Itô formula, MSC 91G30, MSC 60H10, JEL E43
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (ae_fst_mem_Ioc_trimMeasureT)
-namespace MathFin.Rates
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (ae_fst_mem_Ioc_trimMeasureT)
+namespace MathFinLib.Rates
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal
@@ -728,4 +728,4 @@ theorem contracts_bondPrice_eq_gaussRatePath (hB : IsPreBrownianReal B μ)
   rw [hp, hr, gaussRatePath, hd, HullWhite.deterministic_const _ _ _ _ hκ.ne',
     mul_div_cancel_left₀ _ hκ.ne', vasicekSDEMean_eq_deterministic]
 
-end MathFin.Rates
+end MathFinLib.Rates

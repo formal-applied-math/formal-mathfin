@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -58,7 +58,7 @@ forward rate volatility, MSC 91G30, JEL E43
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -147,4 +147,4 @@ theorem abcdVol_sq_integral_zero (a b c d T : ℝ) (hc : c ≠ 0) :
       = abcdIntegratedVarAntideriv a b c d T - abcdIntegratedVarAntideriv a b c d 0 :=
   abcdVol_sq_integral a b c d 0 T hc
 
-end MathFin
+end MathFinLib

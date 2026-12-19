@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.BoundaryContinuity
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.BoundaryPhysicalUnits
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.BoundaryContinuity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.BoundaryPhysicalUnits
 
 /-! # The canonical exercise boundary tends to the strike at expiry
 
@@ -36,7 +36,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Filter Boundary
 open scoped Topology
@@ -60,4 +60,4 @@ theorem tendsto_brownianUsualExerciseBoundary_expiry {K r q σ : ℝ}
   filter_upwards [self_mem_nhdsWithin] with τ hτ
   exact (brownianUsualExerciseBoundary_eq_scaled_canonical hK hr hq hqr hσ hτ).symm
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Insurance.Insurance
-public import MathFin.Insurance.SurvivalRelations
+public import MathFinLib.Insurance.Insurance
+public import MathFinLib.Insurance.SurvivalRelations
 
 /-!
 # The discrete net premium reserve and its recursion
@@ -61,7 +61,7 @@ endowment insurance, life-contingent, MSC 91G05, JEL G22
 
 @[expose] public section
 
-namespace MathFin.SurvivalModel
+namespace MathFinLib.SurvivalModel
 
 open MeasureTheory
 
@@ -186,4 +186,4 @@ theorem netReserve_zero_of_netPremium (P : Measure Ω) (X : Ω → ℝ) (x v : �
   (netReserve_zero_eq_zero_iff P X x v _ b E n).2
     ((net_premium_principle _ _ _ hä).2 rfl)
 
-end MathFin.SurvivalModel
+end MathFinLib.SurvivalModel

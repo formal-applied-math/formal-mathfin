@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Utility.CertaintyEquivalent
-public import MathFin.Risk.Coherent
-public import MathFin.Risk.LawInvariance
-public import MathFin.Risk.UtilityDerivation
+public import MathFinLib.Choice.Utility.CertaintyEquivalent
+public import MathFinLib.Risk.Coherent
+public import MathFinLib.Risk.LawInvariance
+public import MathFinLib.Risk.UtilityDerivation
 public import Mathlib.Analysis.MeanInequalities
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Mathlib.MeasureTheory.Measure.Tilted
@@ -85,7 +85,7 @@ JEL G32, JEL D81
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Real
 
@@ -367,4 +367,4 @@ theorem certaintyEquivalent_caraUtility_eq_neg_entropicRisk (ha : 0 < a)
 
 end CertaintyEquivalent
 
-end MathFin
+end MathFinLib

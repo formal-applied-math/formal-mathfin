@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.LargeStrikeBounds
+public import MathFinLib.Models.BlackScholes.LargeStrikeBounds
 
 /-!
 # Lee's moment formula, the upper bound: the Black–Scholes call at variance `β·log(K/F)`
@@ -51,7 +51,7 @@ moment index, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter ProbabilityTheory Real Set
 open scoped Topology
@@ -265,4 +265,4 @@ theorem eventually_impliedVol_sq_le {S r T p : ℝ} (hS : 0 < S) (hT : 0 < T) (h
         mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hIK.1.le hIlt.le 2) hT.le
     _ = β * x := by rw [Real.sq_sqrt (by positivity)]; field_simp
 
-end MathFin
+end MathFinLib

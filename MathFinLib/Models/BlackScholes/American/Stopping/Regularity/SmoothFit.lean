@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.StoppedSlopeExpectation
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.StoppedSlopeExpectation
 
 /-! # Smooth fit for the canonical American stopping price
 
@@ -32,7 +32,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -97,4 +97,4 @@ theorem canonicalPrice_smooth_fit {k h t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hhk
   exact ((hasDerivWithinAt_iff_tendsto_slope' (by simp : canonicalLogBoundary k h t ∉
     Ioi (canonicalLogBoundary k h t))).mpr hs).Ici_of_Ioi
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

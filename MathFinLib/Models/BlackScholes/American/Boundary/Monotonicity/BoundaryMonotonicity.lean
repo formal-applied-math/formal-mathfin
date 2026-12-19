@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Monotonicity.TimeMonotonicity
+public import MathFinLib.Models.BlackScholes.American.Boundary.Monotonicity.TimeMonotonicity
 
 /-!
 # Boundary monotonicity and speed at a hypothetical concave point
@@ -37,7 +37,7 @@ price monotone in time, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 open Set Filter
 open scoped Topology
@@ -101,4 +101,4 @@ theorem boundary_deriv_neg_of_curvature_neg (hp : DividendPutSolution k h p b)
 
 end DividendPutSolution
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

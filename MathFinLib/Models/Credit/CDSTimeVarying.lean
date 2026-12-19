@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Complex.Exponential
 
 /-!
@@ -58,7 +58,7 @@ survival probability, MSC 91G40, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real Finset
 
@@ -90,4 +90,4 @@ theorem survival_product_eq_exp_sum (n : ℕ) (h Δt : Fin n → ℝ) :
   congr 1
   rw [Finset.sum_neg_distrib]
 
-end MathFin
+end MathFinLib

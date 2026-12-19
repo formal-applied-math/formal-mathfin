@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
-public import MathFinExamples.Applications.Provenance
+public import MathFinLib
+public import MathFinLibExamples.Applications.Provenance
 
 /-!
 # Using the library: a minimum-variance portfolio
@@ -30,14 +30,14 @@ their correlation. This file
 
 ## What the library supplies
 
-* `MathFin.portfolioVarTwo`, `minVarWeightTwo`, `minPortfolioVarTwo`, `minVarDenom`: the variance
+* `MathFinLib.portfolioVarTwo`, `minVarWeightTwo`, `minPortfolioVarTwo`, `minVarDenom`: the variance
   of a two-asset mix, the minimiser, the minimum and the nondegeneracy quantity.
-* `MathFin.portfolioVarTwo_ge_min`, `portfolioVarTwo_at_minVarWeight`: the variance is at least
+* `MathFinLib.portfolioVarTwo_ge_min`, `portfolioVarTwo_at_minVarWeight`: the variance is at least
   `V_min`, with equality at `w*` (both from `portfolioVarTwo_eq_quad`, `D (w − w*)² + V_min`).
-* `MathFin.isConstrainedVarianceCriticalPoint_minVarWeightTwo`: `w*` satisfies the Lagrangian
+* `MathFinLib.isConstrainedVarianceCriticalPoint_minVarWeightTwo`: `w*` satisfies the Lagrangian
   first-order condition under the budget constraint.
-* `MathFin.portfolioVarTwo_eq_variance`: the closed form is the variance of the portfolio return.
-* `MathFin.gaussianPair`, `variance_gaussianPair`, `covariance_gaussianPair`: a pair of returns with
+* `MathFinLib.portfolioVarTwo_eq_variance`: the closed form is the variance of the portfolio return.
+* `MathFinLib.gaussianPair`, `variance_gaussianPair`, `covariance_gaussianPair`: a pair of returns with
   any given volatilities and correlation, on the Cholesky pair.
 
 ## What it does not
@@ -51,12 +51,12 @@ pair is constructed (Gaussian, on `ℝ × ℝ`); nothing in the clause depends o
 ## Source
 
 The shape of the file follows the capped-call example
-(`MathFinExamples/Applications/CappedCall.lean`). The numbers below are illustrative.
+(`MathFinLibExamples/Applications/CappedCall.lean`). The numbers below are illustrative.
 -/
 
 @[expose] public section
 
-namespace MathFin.Examples.MinimumVariance
+namespace MathFinLib.Examples.MinimumVariance
 
 open MeasureTheory ProbabilityTheory
 
@@ -167,4 +167,4 @@ theorem sample_checked :
   · exact (hge w).trans_eq (portfolioVarTwo_eq_variance h₁ h₂ hv₁ hv₂ hc w)
   · exact (portfolioVarTwo_eq_variance h₁ h₂ hv₁ hv₂ hc _).symm.trans hat
 
-end MathFin.Examples.MinimumVariance
+end MathFinLib.Examples.MinimumVariance

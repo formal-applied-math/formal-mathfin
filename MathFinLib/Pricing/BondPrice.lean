@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Market
+public import MathFinLib.Pricing.Market
 
 /-!
 # The zero-coupon bond price
@@ -54,7 +54,7 @@ JEL E43, JEL G12
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -95,11 +95,11 @@ theorem bondPrice_deterministic (Q : Measure Ω) [IsFiniteMeasure Q] (𝓕 : Fil
   funext ω
   simp [bondPrice, condExp_const (𝓕.le t)]
 
-end MathFin.Contracts
+end MathFinLib.Contracts
 
-namespace MathFin.Market
+namespace MathFinLib.Market
 
-open MathFin.Contracts
+open MathFinLib.Contracts
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -116,4 +116,4 @@ theorem priceAt_pay_one_of_numeraire {M : Market ι Ω} {f : ℝ≥0 → ℝ}
   have h0 : f 0 ≠ 0 := (hf 0 ω ▸ M.numeraire_pos 0 ω).ne'
   exact div_div_div_cancel_left' _ _ h0
 
-end MathFin.Market
+end MathFinLib.Market

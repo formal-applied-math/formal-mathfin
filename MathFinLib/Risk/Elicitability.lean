@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.CallTransform
-public import MathFin.Risk.ExpectedShortfall
+public import MathFinLib.Probability.Laws.CallTransform
+public import MathFinLib.Risk.ExpectedShortfall
 
 /-!
 # Elicitability: value-at-risk is elicitable, expected shortfall is not
@@ -84,7 +84,7 @@ forecast comparison, MSC 91G70, MSC 62F10, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
@@ -481,4 +481,4 @@ theorem not_isElicitable_expectedShortfall_integrable (hα : α ∈ Ioo 0 1) :
     ⟨isProbabilityMeasure_esLevelMixture hα,
       (integrable_smul_dirac id _ _).add_measure (integrable_esLevelWitness id).smul_measure_nnreal⟩
 
-end MathFin
+end MathFinLib

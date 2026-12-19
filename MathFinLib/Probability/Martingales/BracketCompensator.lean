@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Martingales.PointwiseBracket
+public import MathFinLib.Probability.Martingales.PointwiseBracket
 
 /-! # The bracket is adapted, and it compensates `M²`
 
@@ -73,9 +73,9 @@ Doob–Meyer, MSC 60G44, MSC 60H05
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT generateFrom_predictableRect)
-namespace MathFin
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT generateFrom_predictableRect)
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralAgainstMartingale
@@ -365,4 +365,4 @@ theorem condExp_sq_sub_bracket (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
   rw [h1, h2, h3]; ring
 
 end BracketCompensator
-end MathFin
+end MathFinLib

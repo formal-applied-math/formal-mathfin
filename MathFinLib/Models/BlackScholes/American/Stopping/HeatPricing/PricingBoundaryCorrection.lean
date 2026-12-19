@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.HeatPricing.HeatPricingTransform
-public import MathFin.Models.BlackScholes.American.Stopping.Heat.IntervalHeatBoundary
+public import MathFinLib.Models.BlackScholes.American.Stopping.HeatPricing.HeatPricingTransform
+public import MathFinLib.Models.BlackScholes.American.Stopping.Heat.IntervalHeatBoundary
 
 /-!
 # Constructed fixed-interval pricing-equation boundary correction
@@ -35,7 +35,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory
 open scoped Topology ContDiff
@@ -105,4 +105,4 @@ theorem exists_interval_pricing_boundary_solution {g₀ g₁ : ℝ → ℝ}
       hpde (z.1-L) (by linarith) (by linarith) (2*(z.2-a))]
     ring
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

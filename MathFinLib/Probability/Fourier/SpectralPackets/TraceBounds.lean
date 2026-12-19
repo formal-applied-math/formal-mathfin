@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.SheetData
-public import MathFin.Probability.Fourier.CauchyWindow.Regular
+public import MathFinLib.Probability.Fourier.SpectralPackets.SheetData
+public import MathFinLib.Probability.Fourier.CauchyWindow.Regular
 
 /-! # Multiplication of a compact window by a locally analytic factor
 
@@ -37,7 +37,7 @@ test function, analytic multiplier, compact support, dominated bound, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory CauchyWindow Metric
 open scoped Topology ContDiff
 noncomputable section
@@ -139,4 +139,4 @@ theorem traceRemainder_bound (hχ : Test s χ) (hp : ∀ x ∈ s, AnalyticAt ℂ
       _ = _ := by ring
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

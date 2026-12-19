@@ -5,9 +5,9 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.DividendsGreeks
-public import MathFin.Models.Jumps.JumpDiffusionMixing
-public import MathFin.Models.Rates.VasicekZeroMeanReversionLimit
+public import MathFinLib.Models.BlackScholes.DividendsGreeks
+public import MathFinLib.Models.Jumps.JumpDiffusionMixing
+public import MathFinLib.Models.Rates.VasicekZeroMeanReversionLimit
 
 /-!
 # The Ju–Zhong quadratic approximation at zero interest rate
@@ -91,7 +91,7 @@ zero interest rate limit, MSC 91G20, MSC 35R35, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology ProbabilityTheory
 
@@ -466,4 +466,4 @@ theorem bawPut_criticalPrice_eq_zero_zero_rate {K q σ T Sstar : ℝ} (hK : 0 < 
   hSstar.eq_or_lt.elim Eq.symm fun h ↦
     absurd heq (bawPut_no_positive_root_zero_rate hK hσ hT hq h)
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionOptionPrices
+public import MathFinLib.Models.Jumps.JumpDiffusionOptionPrices
 
 /-!
 # Scaling a jump-diffusion; its exponential martingales
@@ -62,7 +62,7 @@ compensated jumps, MSC 60G51, MSC 60G44, MSC 91G20
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -208,4 +208,4 @@ theorem condExp_rpow (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν) [IsProbabili
 
 end JumpDiffusionProcess
 
-end MathFin
+end MathFinLib

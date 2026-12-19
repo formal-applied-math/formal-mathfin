@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Interval.Set.Monotone
 
@@ -47,7 +47,7 @@ knots, pillar data, smile interpolation, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 variable {n m : ℕ}
 
@@ -76,4 +76,4 @@ def Knots.restrict (q : Knots n) (hmn : m ≤ n) : Knots m where
 @[simp] theorem Knots.value_restrict (q : Knots n) (hmn : m ≤ n) :
     (q.restrict hmn).value = q.value := rfl
 
-end MathFin
+end MathFinLib

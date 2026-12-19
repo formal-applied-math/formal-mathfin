@@ -5,7 +5,7 @@ Authors: axknxla
 -/
 module
 
-public import MathFin.Risk.CompleteMixability
+public import MathFinLib.Risk.CompleteMixability
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
@@ -54,7 +54,7 @@ MSC 60E05, MSC 91G70, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
@@ -141,4 +141,4 @@ theorem completelyMixable_parallelotope {d : ℕ}
         (PiLp.volume_preserving_toLp (Fin d)).map_eq, hcube] at this
   exact hL.cond_image_affineEquiv f
 
-end MathFin
+end MathFinLib

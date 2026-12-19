@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.FTAPTwoState
-public import MathFin.Pricing.PricingKernel
-public import MathFin.Models.Binomial.ReplicatingUniqueness
+public import MathFinLib.Pricing.FTAP.FTAPTwoState
+public import MathFinLib.Pricing.PricingKernel
+public import MathFinLib.Models.Binomial.ReplicatingUniqueness
 
 /-!
 # The one-period binomial price is the two-state FTAP pricing kernel
@@ -58,7 +58,7 @@ law of one price, two-state market, MSC 91G20, MSC 91G10, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **Excess-return signs from `BinomialNoArb`**: under `d < e^r < u`,
 the up-state excess return `z_u = u − e^r > 0` and the down-state
@@ -124,4 +124,4 @@ theorem binomial_replication_cost_eq_pricingKernel {S₀ u d r V_u V_d Δ B : �
   (binomial_replication_cost_eq_price hS₀ h h_up h_down).trans
     (binomialOptionPriceOnePeriod_eq_pricingKernel h V_u V_d)
 
-end MathFin
+end MathFinLib

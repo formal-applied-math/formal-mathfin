@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.GarmanNormalForm
-public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
+public import MathFinLib.Models.BlackScholes.GarmanNormalForm
+public import MathFinLib.Probability.Gaussian.GaussianPairLinearLaw
 
 /-!
 # Basket option pricing: the moment-matching approximation
@@ -74,7 +74,7 @@ sum of lognormals, MSC 91G20, MSC 91G60, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real Finset MeasureTheory ProbabilityTheory
 
@@ -202,7 +202,7 @@ lemma integral_basketLognormalFactor {W : Ω → ℝ} (hW : HasLaw W (gaussianRe
   have := hW.isProbabilityMeasure
   have hmgf : ∫ ω, Real.exp (σ * Real.sqrt T * W ω) ∂P
       = Real.exp ((σ * Real.sqrt T) ^ 2 / 2) := by
-    simpa using MathFin.integral_exp_mul_of_hasLaw_gaussianReal hW (σ * Real.sqrt T)
+    simpa using MathFinLib.integral_exp_mul_of_hasLaw_gaussianReal hW (σ * Real.sqrt T)
   have hfun : (fun ω ↦ basketLognormalFactor σ T (W ω))
       = fun ω ↦ Real.exp (-(σ ^ 2 * T / 2)) * Real.exp (σ * Real.sqrt T * W ω) := by
     funext ω
@@ -307,4 +307,4 @@ theorem integral_basket_sq_eq_basketM2 {ρ : Fin n → Fin n → ℝ}
 
 end Moments
 
-end MathFin
+end MathFinLib

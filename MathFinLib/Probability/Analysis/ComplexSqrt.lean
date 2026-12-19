@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.RCLike.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Tactic.FunProp
@@ -32,7 +32,7 @@ complex square root, half-plane, boundary trace
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set Filter Complex
 open scoped Topology ComplexOrder ContDiff
@@ -92,4 +92,4 @@ theorem I_mul_sqrt_eq_sqrt_neg_of_im_neg {w : ℂ} (hw : w.im < 0) :
     Complex.exp_add,Complex.exp_pi_div_two_mul_I]
 
 end
-end MathFin
+end MathFinLib

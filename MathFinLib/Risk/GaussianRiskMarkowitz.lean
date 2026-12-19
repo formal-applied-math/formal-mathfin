@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Risk.GaussianValueAtRisk
-public import MathFin.Risk.VaRSuperadditivity
-public import MathFin.Choice.Portfolio.CovariancePSD
-public import MathFin.Choice.Portfolio.Equicorrelation
+public import MathFinLib.Risk.GaussianValueAtRisk
+public import MathFinLib.Risk.VaRSuperadditivity
+public import MathFinLib.Choice.Portfolio.CovariancePSD
+public import MathFinLib.Choice.Portfolio.Equicorrelation
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 /-!
@@ -89,7 +89,7 @@ elliptical distributions, MSC 91G70, MSC 91G10, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Matrix
 open scoped NNReal
@@ -339,4 +339,4 @@ theorem valueAtRisk_equal_weight_equicorrelated [Nonempty ι]
 
 end Portfolio
 
-end MathFin
+end MathFinLib

@@ -5,11 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Parity
-public import MathFin.Pricing.FTAP.FTAPDiscrete
-public import MathFin.Pricing.FTAP.DalangMortonWillinger
-public import MathFin.Pricing.Market
-public import MathFin.Probability.Martingales.TimeChange
+public import MathFinLib.Pricing.Parity
+public import MathFinLib.Pricing.FTAP.FTAPDiscrete
+public import MathFinLib.Pricing.FTAP.DalangMortonWillinger
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Probability.Martingales.TimeChange
 
 /-!
 # The discrete-time market on the trunk
@@ -88,7 +88,7 @@ contract model, Dalang–Morton–Willinger, MSC 91G20, JEL G13
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Contracts.DiscreteMarket
+namespace MathFinLib.Contracts.DiscreteMarket
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -248,7 +248,7 @@ theorem isPricingMeasure_toMarket_iff [IsFiniteMeasure P] :
 /-- **A pricing measure rules out arbitrage** in the discrete market: it agrees on the information
 at the horizon with an equivalent martingale measure (`isPricingMeasure_toMarket_iff`), which does
 (`IsEMM.noArbitrage`). -/
-theorem _root_.MathFin.Market.IsPricingMeasure.noArbitrage_toMarket [IsFiniteMeasure P]
+theorem _root_.MathFinLib.Market.IsPricingMeasure.noArbitrage_toMarket [IsFiniteMeasure P]
     (hQ : (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).IsPricingMeasure T Q) :
     NoArbitrage 𝓕 P S T :=
   (isPricingMeasure_toMarket_iff.1 hQ).elim fun _ h ↦ h.1.noArbitrage
@@ -273,7 +273,7 @@ to the existence of a pricing measure of the discrete market. Only the forward d
 theorem noArbitrage_iff_exists_isPricingMeasure [IsProbabilityMeasure P] :
     NoArbitrage 𝓕 P S T ↔
       ∃ Q, (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).IsPricingMeasure T Q :=
-  ⟨fun hNA ↦ ((MathFin.noArbitrage_iff_exists_isEMM hS).1 hNA).imp
+  ⟨fun hNA ↦ ((MathFinLib.noArbitrage_iff_exists_isEMM hS).1 hNA).imp
     fun _ ↦ isPricingMeasure_toMarket_of_isEMM, fun ⟨_, hQ⟩ ↦ hQ.noArbitrage_toMarket⟩
 
 variable (hS) in
@@ -288,9 +288,9 @@ theorem exists_isPricingMeasure_parity [IsProbabilityMeasure P] (hNA : NoArbitra
       (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).price Q (forward K τ) = S₀ - K ∧
       (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).price Q (europeanCall K τ)
         - (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).price Q (europeanPut K τ) = S₀ - K := by
-  obtain ⟨Q, hQ⟩ := (MathFin.noArbitrage_iff_exists_isEMM hS).1 hNA
+  obtain ⟨Q, hQ⟩ := (MathFinLib.noArbitrage_iff_exists_isEMM hS).1 hNA
   refine ⟨Q, isPricingMeasure_toMarket_of_isEMM hQ, fun K τ ↦ ?_⟩
   simp only [price_toMarket]
   exact ⟨value_forward hQ hS₀ K τ, value_europeanCall_sub_put hQ hS₀ K τ⟩
 
-end MathFin.Contracts.DiscreteMarket
+end MathFinLib.Contracts.DiscreteMarket

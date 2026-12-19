@@ -5,10 +5,10 @@ Authors: axknxla
 -/
 module
 
-public import MathFin.Probability.Brownian.BrownianStrongMarkov
-public import MathFin.Probability.Brownian.ExitTime
-public import MathFin.Probability.Brownian.ReflectionPrinciple
-public import MathFin.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Brownian.BrownianStrongMarkov
+public import MathFinLib.Probability.Brownian.ExitTime
+public import MathFinLib.Probability.Brownian.ReflectionPrinciple
+public import MathFinLib.Probability.Gaussian.NormalQuantile
 
 /-!
 # First-passage times of Brownian motion
@@ -66,7 +66,7 @@ independent increments, MSC 60J65, MSC 60G40
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
@@ -238,4 +238,4 @@ theorem measure_inter_hittingAfter_Ici_add_le (hB : IsBrownianReal X P)
   rw [measure_congr (EventuallyEqSet.rfl.inter hevent), hlaw, Set.inter_comm, mul_comm]
   exact (Indep_iff _ _ P).1 hind _ _ ⟨_, hC, rfl⟩ hA
 
-end MathFin
+end MathFinLib

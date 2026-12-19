@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.StatePrices
-public import MathFin.Pricing.FTAP.FTAPTwoState
-public import MathFin.Pricing.ConvexPricingFunctional
+public import MathFinLib.Pricing.StatePrices
+public import MathFinLib.Pricing.FTAP.FTAPTwoState
+public import MathFinLib.Pricing.ConvexPricingFunctional
 
 /-!
 # Pricing kernel from state prices + FTAP (phase 53)
@@ -76,7 +76,7 @@ two-state market, MSC 91G20, MSC 91G15, JEL G12
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- **Two-state state-price vector**: the discounted Phase-37 EMM weights.
 From `FTAPTwoState`'s backward-FTAP construction (`emm_of_signs`), the
@@ -222,4 +222,4 @@ theorem stateprice_call_butterfly_nonneg
     (statePricesTwoState z_up z_down rT)
     (fun i _ ↦ statePricesTwoState_nonneg z_up z_down rT h_up h_down i) K₁ K₃
 
-end MathFin
+end MathFinLib

@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Jumps.JumpDiffusionMoments
-public import MathFin.Models.ModelFree.VarianceSwap
-public import MathFin.Models.Jumps.JumpDiffusionMerton
-public import MathFin.Models.Jumps.JumpDiffusionBrownian
+public import MathFinLib.Models.Jumps.JumpDiffusionMoments
+public import MathFinLib.Models.ModelFree.VarianceSwap
+public import MathFinLib.Models.Jumps.JumpDiffusionMerton
+public import MathFinLib.Models.Jumps.JumpDiffusionBrownian
 
 /-!
 # Variance swaps with jumps: the log contract against the variance
@@ -151,7 +151,7 @@ theorem Real.exp_le_quadratic_of_nonpos {x : ℝ} (hx : x ≤ 0) : rexp x ≤ 1 
   · exact (Real.exp_lt_quadratic_of_neg hx).le
   · simp
 
-namespace MathFin
+namespace MathFinLib
 
 /-- With jumps `≤ 0` almost surely, `e^J ≤ 1`, so the jump law has a finite exponential moment. -/
 lemma integrable_exp_of_ae_nonpos {ν : Measure ℝ} [IsFiniteMeasure ν] (hJ : ∀ᵐ x ∂ν, x ≤ 0) :
@@ -644,11 +644,11 @@ theorem logContract_lt_realizedVariance_of_martingale (h : JumpDiffusionProcess 
 
 end JumpDiffusionProcess
 
-end MathFin
+end MathFinLib
 
 namespace ProbabilityTheory.IsFilteredPreBrownian
 
-open MeasureTheory MathFin Real
+open MeasureTheory MathFinLib Real
 open scoped NNReal
 
 /-- **Black–Scholes: the log contract against the discretely sampled variance swap.** For a

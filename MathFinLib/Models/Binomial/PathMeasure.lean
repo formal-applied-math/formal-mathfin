@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Binomial.EuropeanReplication
-public import MathFin.Models.Binomial.SnellEnvelope
-public import MathFin.Probability.Discrete.SnellEnvelope
-public import MathFin.Probability.Discrete.MarkovPathMeasure
+public import MathFinLib.Models.Binomial.EuropeanReplication
+public import MathFinLib.Models.Binomial.SnellEnvelope
+public import MathFinLib.Probability.Discrete.SnellEnvelope
+public import MathFinLib.Probability.Discrete.MarkovPathMeasure
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
@@ -88,7 +88,7 @@ binomial filtration, MSC 91G20, MSC 60G42, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped ENNReal NNReal
@@ -438,4 +438,4 @@ theorem snellEnvelope_discounted_bermudanPrice (u d r : ℝ) (g : ℝ → ℝ) (
 
 end Snell
 
-end MathFin
+end MathFinLib

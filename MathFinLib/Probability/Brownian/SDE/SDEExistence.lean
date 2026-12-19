@@ -5,14 +5,14 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.DriftProcessPredictable
-public import MathFin.Probability.Brownian.SDE.VolterraPicard
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
-public import MathFin.Probability.Brownian.Ito.ItoProcessPredictable
+public import MathFinLib.Probability.Brownian.Ito.DriftProcessPredictable
+public import MathFinLib.Probability.Brownian.SDE.VolterraPicard
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
+public import MathFinLib.Probability.Brownian.Ito.ItoProcessPredictable
 public import Mathlib.Topology.Algebra.Order.Floor
 public import Mathlib.Topology.MetricSpace.Contracting
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-! # SDE existence/uniqueness via Picard on `E` (build)
 
@@ -93,16 +93,17 @@ Lipschitz coefficients, existence and uniqueness, MSC 60H10, MSC 60H05
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
     simpleAssemblyT_denseRange memLp_uncurry_trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-namespace MathFin
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_isStronglyPredictable)
+namespace MathFinLib
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod
+    itoContinuousMod_isStronglyPredictable)
 namespace SDEExistence
-open MathFin.Volterra
+open MathFinLib.Volterra
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
   ItoIntegralProcessContinuousModification
 
@@ -652,4 +653,4 @@ theorem picardMap_exists_unique_fixedPoint_any_horizon (hB : IsPreBrownianReal B
     (fun X Y s hsT ↦ bandEnergy_picardMap_sub_le hB T hBmeas hBcont hb hσ η_E X Y hsT)
 
 end SDEExistence
-end MathFin
+end MathFinLib

@@ -5,8 +5,8 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.AdaptedDrift
-public import MathFin.Probability.Brownian.Ito.ItoDriftExpectation
+public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
+public import MathFinLib.Probability.Brownian.Ito.ItoDriftExpectation
 
 /-! # The drift block of the adapted Itô–drift identity (the discrete route, stage 5d)
 
@@ -35,9 +35,9 @@ discrete Itô formula, MSC 60H05, MSC 60H10
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
 
-namespace MathFin.ItoDriftConditional
+namespace MathFinLib.ItoDriftConditional
 
-open MathFin ItoIntegralL2 AdaptedDrift
+open MathFinLib ItoIntegralL2 AdaptedDrift
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -221,4 +221,4 @@ theorem driftBlock_tendsto (hBmeas : ∀ t, Measurable (B t)) {β : ℝ≥0 → 
   rw [← hEq]
   exact hB
 
-end MathFin.ItoDriftConditional
+end MathFinLib.ItoDriftConditional

@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Foundation.Barrier
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.BoundarySemicontinuity
-public import MathFin.Probability.Fourier.RateTransform
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundation.Barrier
+public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.BoundarySemicontinuity
+public import MathFinLib.Probability.Fourier.RateTransform
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.Complex.CauchyIntegral
 
@@ -48,7 +48,7 @@ MSC 35R35, MSC 44A10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open MeasureTheory Set Filter Stopping
 open scoped Topology
 noncomputable section
@@ -83,4 +83,4 @@ theorem logGapPower_rateTransform_analyticOnNhd (hk : 0 < k) (hh : 0 ≤ h) (n :
   exact rate_analytic ((measurable_log_gap hk h).pow_const n) le_rfl hB hb
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

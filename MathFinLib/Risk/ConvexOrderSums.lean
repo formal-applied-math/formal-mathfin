@@ -5,9 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Laws.CallTransform
-public import MathFin.Probability.Laws.ConvexOrder
-public import MathFin.Risk.ExpectedShortfall
+public import MathFinLib.Probability.Laws.CallTransform
+public import MathFinLib.Probability.Laws.ConvexOrder
+public import MathFinLib.Risk.ExpectedShortfall
 public import Mathlib.Probability.HasLaw
 
 /-!
@@ -51,7 +51,7 @@ complete mixability, MSC 60E15, MSC 91G70, JEL G22, JEL G32
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
@@ -190,4 +190,4 @@ theorem exists_not_convexOrder_sum {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : 
 
 end NoMinimum
 
-end MathFin
+end MathFinLib

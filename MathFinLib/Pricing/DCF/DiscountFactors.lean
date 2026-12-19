@@ -5,7 +5,7 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
@@ -37,7 +37,7 @@ discounted cash flow, firm valuation, cost of capital, MSC 91G50, JEL G32
 
 @[expose] public section
 
-namespace MathFin.DCF
+namespace MathFinLib.DCF
 
 /-- The gross returns for periods starting at dates `t, …, s-1`. -/
 noncomputable def discountDenom (k : ℕ → ℝ) (t s : ℕ) : ℝ :=
@@ -68,4 +68,4 @@ theorem discountDenom_zero_eq_pow {k : ℕ → ℝ} {r : ℝ} {s : ℕ}
       Finset.prod_congr rfl fun i hi => by rw [hconst i (Finset.mem_range.mp hi)]
     _ = _ := by simp
 
-end MathFin.DCF
+end MathFinLib.DCF

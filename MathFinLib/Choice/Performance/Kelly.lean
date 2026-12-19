@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Choice.Performance.Ratios
+public import MathFinLib.Choice.Performance.Ratios
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
@@ -69,7 +69,7 @@ optimal bet size, MSC 91G10, MSC 91B16, JEL G11
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real MeasureTheory
 
@@ -188,4 +188,4 @@ lemma kellyFraction_pos_iff (p : ℝ) {b : ℝ} (hb : 0 < b) :
   rw [lt_div_iff₀ hb]
   refine ⟨?_, ?_⟩ <;> intro h <;> linarith
 
-end MathFin
+end MathFinLib

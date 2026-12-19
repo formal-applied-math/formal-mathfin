@@ -5,9 +5,9 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Forward
-public import MathFin.Pricing.Market
-public import MathFin.Pricing.NoArbitrageDerivations
+public import MathFinLib.Models.BlackScholes.Forward
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Pricing.NoArbitrageDerivations
 
 /-!
 # FX forward: covered and uncovered interest parity
@@ -67,7 +67,7 @@ interest rate differential, MSC 91G20, JEL F31, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory
 open scoped NNReal
@@ -151,4 +151,4 @@ theorem market_covered_interest_parity {Ω : Type*} [MeasurableSpace Ω] [Fintyp
   rw [← key]
   simp [statePricePricing, Contracts.Payoff.eval, Contracts.scenarioAt]
 
-end MathFin
+end MathFinLib

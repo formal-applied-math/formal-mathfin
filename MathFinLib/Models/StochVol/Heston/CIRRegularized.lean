@@ -5,10 +5,10 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.CIRRegularity
-public import MathFin.Models.StochVol.Heston.CIRApproximation
-public import MathFin.Probability.Brownian.Ito.Filtered.LipschitzSDE
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Models.StochVol.Heston.CIRRegularity
+public import MathFinLib.Models.StochVol.Heston.CIRApproximation
+public import MathFinLib.Probability.Brownian.Ito.Filtered.LipschitzSDE
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
 # CIRRegularized
@@ -38,15 +38,15 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 noncomputable section
-namespace MathFin.Heston
-open MathFin.FilteredIto
+namespace MathFinLib.Heston
+open MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
-open MathFin.ItoIntegralProcessContinuousModification
-open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
+open MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
+open MathFinLib.ItoIntegralProcessContinuousModification
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod)
 
 /-- CIR volatility with the square-root coefficient regularized at scale ε. -/
 def cirRegularizedDiffusion (p : Parameters) (ε x : Real) : Real :=
@@ -112,4 +112,4 @@ theorem exists_cir_regularized_on_small_horizon
   exact ⟨T, hT, exists_continuous_lipschitz_sde_on_small_horizon hB T hBmeas hBcont
     (lipschitzWith_cirDrift p) (lipschitzWith_cirRegularizedDiffusion p hε) v₀ hsmall⟩
 
-end MathFin.Heston
+end MathFinLib.Heston

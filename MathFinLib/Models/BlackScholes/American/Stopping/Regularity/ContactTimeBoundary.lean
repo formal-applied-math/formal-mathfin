@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Brownian.Germ
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.BoundaryContinuity
-public import MathFin.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
+public import MathFinLib.Models.BlackScholes.American.Stopping.Brownian.Germ
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.BoundaryContinuity
+public import MathFinLib.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
 
 /-! # Optimal contact times tend to zero at the canonical exercise boundary
 
@@ -35,7 +35,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal Topology
@@ -97,4 +97,4 @@ theorem brownianUsualCanonicalContactTime_tendsto_boundary {k h : ℝ} (hk : 0 <
   filter_upwards [hg] with ω hω
   exact brownianUsualCanonicalContactTime_tendsto_of_germ hk hh hhk hT hω
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

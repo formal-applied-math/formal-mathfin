@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.Parabolic.Maximum
+public import MathFinLib.Probability.Analysis.Parabolic.Maximum
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
@@ -44,7 +44,7 @@ Hopf lemma, parabolic barrier, subsolution, backward rectangle, right derivative
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Set Filter
 open scoped Topology ContDiff
@@ -242,4 +242,4 @@ theorem terminal_hopf {u D : ℝ → ℝ → ℝ} {L a T M v : ℝ}
   exact hm.trans_le (right_deriv_ge_of_linear_lower hL hzero hd
     (fun x hx hxL => hlower x ⟨hx.le, hxL⟩))
 
-end MathFin
+end MathFinLib

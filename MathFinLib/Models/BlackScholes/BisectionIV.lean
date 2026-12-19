@@ -5,9 +5,9 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.ImpliedVolatility
-public import MathFin.Probability.Analysis.Bisection
-public import MathFin.Probability.Analysis.BisectionStraddle
+public import MathFinLib.Models.BlackScholes.ImpliedVolatility
+public import MathFinLib.Probability.Analysis.Bisection
+public import MathFinLib.Probability.Analysis.BisectionStraddle
 
 /-!
 # Implied volatility by bisection
@@ -39,7 +39,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology
 
@@ -65,4 +65,4 @@ theorem impliedVol_bisection_converges {K r T S σ_lo σ_hi C_obs : ℝ}
   exact ⟨σ, hσ, rfl, fun σ' hσ'0 h ↦ implied_volatility_unique hK hT hS hσ'0
     (h_lo.trans hσ.1) h, abs_bisectMid_sub_le hC hσ', tendsto_bisectMid hC hσ'⟩
 
-end MathFin
+end MathFinLib

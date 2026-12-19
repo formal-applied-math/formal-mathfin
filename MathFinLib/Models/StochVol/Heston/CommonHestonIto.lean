@@ -5,9 +5,9 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Models.StochVol.Heston.CommonYamada
-public import MathFin.Models.StochVol.Heston.CommonHestonState
-public import MathFin.Probability.Brownian.Ito.Filtered.CorrelatedIntegral
+public import MathFinLib.Models.StochVol.Heston.CommonYamada
+public import MathFinLib.Models.StochVol.Heston.CommonHestonState
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedIntegral
 
 /-!
 # The Heston state as a three-dimensional Itô process
@@ -40,20 +40,21 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 @[expose] public section
 
 noncomputable section
-namespace MathFin.Heston
-open MathFin.FilteredIto
+namespace MathFinLib.Heston
+open MathFinLib.FilteredIto
 namespace CommonHestonIto
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
-      MathFin.FilteredIto.CommonIntegral
-  MathFin.FilteredIto.CommonProcessGeneral MathFin.FilteredIto.CommonContinuous
-        MathFin.FilteredIto.CommonStopping
-  MathFin.FilteredIto.CommonCovariation MathFin.FilteredIto.CommonHorizon
-        MathFin.FilteredIto.CommonIto MathFin.Heston.CommonYamada MathFin.FilteredIto.CommonClock
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
+      MathFinLib.FilteredIto.CommonIntegral
+  MathFinLib.FilteredIto.CommonProcessGeneral MathFinLib.FilteredIto.CommonContinuous
+        MathFinLib.FilteredIto.CommonStopping
+  MathFinLib.FilteredIto.CommonCovariation MathFinLib.FilteredIto.CommonHorizon
+        MathFinLib.FilteredIto.CommonIto MathFinLib.Heston.CommonYamada
+            MathFinLib.FilteredIto.CommonClock
 open scoped NNReal ENNReal
 
-local notation "leb" => MathFin.ItoIntegralL2.timeMeasure
+local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {B Z W : ℝ≥0 → Ω → ℝ}
@@ -76,7 +77,7 @@ theorem itoContinuousMod_smul_ae (hW : IsFilteredPreBrownian W ℱ μ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T hW.measurable_eval (c • φ) t ω
       = c * itoContinuousMod T hW.measurable_eval φ t ω := by
-  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _
+  refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn _
     (itoContinuousMod_continuousOn hW T hW.measurable_eval hWc _)
     ?_ fun t ht => ?_
   · filter_upwards [itoContinuousMod_continuousOn hW T hW.measurable_eval hWc φ] with ω h
@@ -97,7 +98,7 @@ theorem itoContinuousMod_correlated (hP : IsBrownianFamily ![B, Z] ℱ μ)
         + orthogonalWeight ρ * itoContinuousMod T hP.right.measurable_eval φ t ω := by
   have hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ correlatedNoise ρ B Z u ω := fun ω =>
     ((hBc ω).const_mul ρ).add ((hZc ω).const_mul (orthogonalWeight ρ))
-  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _
+  refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn _
     (itoContinuousMod_continuousOn (hP.correlated_brownian hρ) T
       (hP.correlated_brownian hρ).measurable_eval hWc φ) ?_ fun t ht => ?_
   · filter_upwards [itoContinuousMod_continuousOn hP.left T hP.left.measurable_eval hBc φ,
@@ -213,7 +214,7 @@ theorem hestonItoProc (hP : IsBrownianFamily ![B, Z] ℱ μ)
         + itoContinuousMod T hP.right.measurable_eval
           (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) t ω)
       rw [h0B t ht, h0Z t ht, setIntegral_const, smul_eq_mul, mul_one, measureReal_def,
-        MathFin.ItoIntegralL2.timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
+        MathFinLib.ItoIntegralL2.timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
         ENNReal.toReal_ofReal (NNReal.coe_nonneg t)]
       ring
     · show X t ω = x₀ + ∫ s in Set.Ioc 0 t, ((p.r - p.q) - (1 / 2 : ℝ) * V s ω) ∂leb
@@ -228,4 +229,4 @@ theorem hestonItoProc (hP : IsBrownianFamily ![B, Z] ℱ μ)
       ring
 
 end CommonHestonIto
-end MathFin.Heston
+end MathFinLib.Heston

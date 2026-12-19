@@ -5,8 +5,8 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Risk.Credit.TrancheLeg
-public import MathFin.Models.ModelFree.CallSpreadDigital
+public import MathFinLib.Risk.Credit.TrancheLeg
+public import MathFinLib.Models.ModelFree.CallSpreadDigital
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 public import Mathlib.MeasureTheory.Measure.Real
 
@@ -65,7 +65,7 @@ attachment point, detachment point, MSC 91G40, JEL G13
 
 open MeasureTheory Set
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 open scoped NNReal
 
@@ -124,4 +124,4 @@ theorem map_eq_of_trancheLeg_values_eq {Ω : Type*} [MeasurableSpace Ω]
   rw [← compl_Ioi, prob_compl_eq_one_sub measurableSet_Ioi,
     prob_compl_eq_one_sub measurableSet_Ioi, hmap a]
 
-end MathFin.Contracts
+end MathFinLib.Contracts

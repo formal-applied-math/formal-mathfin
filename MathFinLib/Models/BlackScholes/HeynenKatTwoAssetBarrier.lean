@@ -5,9 +5,9 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.BivariateNormalCDF
-public import MathFin.Models.BlackScholes.PutGreeks
-public import MathFin.Models.BlackScholes.BarrierReflection
+public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
+public import MathFinLib.Models.BlackScholes.PutGreeks
+public import MathFinLib.Models.BlackScholes.BarrierReflection
 
 /-!
 # Heynen & Kat two-asset barrier option: the closed form
@@ -89,7 +89,7 @@ cost of carry, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Real
 
@@ -260,4 +260,4 @@ theorem heynenKatA_put_rho_zero_eq_bsPutFormula (phi S1 S2 X H T r b2 σ1 σ2 : 
   simp only [neg_mul, one_mul, mul_one]
   ring
 
-end MathFin
+end MathFinLib

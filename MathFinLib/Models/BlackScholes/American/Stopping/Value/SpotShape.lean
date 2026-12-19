@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Value.AmericanValue
+public import MathFinLib.Models.BlackScholes.American.Stopping.Value.AmericanValue
 
 /-!
 # Spot monotonicity and convexity of the canonical stopping value
@@ -29,7 +29,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory Set
 open scoped NNReal
@@ -98,4 +98,4 @@ theorem value_convexOn_spot (hW : Measurable W.uncurry) (hK : 0 ≤ K) (hr : 0 �
     _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_left (expectedReward_le_value hW hK hr hx θ) ha)
       (mul_le_mul_of_nonneg_left (expectedReward_le_value hW hK hr hy θ) hb)
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping

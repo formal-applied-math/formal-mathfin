@@ -5,9 +5,9 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Probability.Laws.CallTransform
-public import MathFin.Init
-public import MathFin.Probability.Analysis.CallPayoff
+public import MathFinLib.Probability.Laws.CallTransform
+public import MathFinLib.Init
+public import MathFinLib.Probability.Analysis.CallPayoff
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Topology.Separation.CompletelyRegular
 public import Mathlib.Topology.Algebra.Group.Order
@@ -75,7 +75,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Filter Set
 open scoped Topology
@@ -280,4 +280,4 @@ theorem differentiableAt_integral_call_iff {Ω : Type*} {mΩ : MeasurableSpace �
   rw [← hunion] at hsum
   exact (measureReal_eq_zero_iff (measure_ne_top μ _)).1 (by linarith)
 
-end MathFin
+end MathFinLib

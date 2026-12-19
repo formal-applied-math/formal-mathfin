@@ -5,7 +5,7 @@ Authors: Anoop R. Menon, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Reflected.ReflectedODE
+public import MathFinLib.Probability.Brownian.Reflected.ReflectedODE
 
 /-!
 # The reflected Ornstein–Uhlenbeck equation, path by path
@@ -28,19 +28,20 @@ a reflection on the clocked time axis.
 
 ## Main definitions
 
-* `MathFin.ReflectedOU.ouDrift`: the drift `z ↦ −ν z`.
-* `MathFin.ReflectedOU.lift`: the integrating-factor transform of a driver.
-* `MathFin.ReflectedOU.clock`, `MathFin.ReflectedOU.inverseClock`: the quadratic-variation clock of
+* `MathFinLib.ReflectedOU.ouDrift`: the drift `z ↦ −ν z`.
+* `MathFinLib.ReflectedOU.lift`: the integrating-factor transform of a driver.
+* `MathFinLib.ReflectedOU.clock`, `MathFinLib.ReflectedOU.inverseClock`: the quadratic-variation
+  clock of
   the lifted driver and its inverse.
-* `MathFin.ReflectedOU.ouVariance`: `G² (1 − e^{−2νt}) / (2ν)`.
+* `MathFinLib.ReflectedOU.ouVariance`: `G² (1 − e^{−2νt}) / (2ν)`.
 
 ## Main results
 
-* `MathFin.ReflectedOU.scalarPicard_decay_reflection_lift`: the explicit path is a fixed point of
+* `MathFinLib.ReflectedOU.scalarPicard_decay_reflection_lift`: the explicit path is a fixed point of
   the reflected Picard map.
-* `MathFin.ReflectedOU.eq_decay_reflection_lift`: every solution of the reflected equation is
+* `MathFinLib.ReflectedOU.eq_decay_reflection_lift`: every solution of the reflected equation is
   `e^{−νt} Γ(M) t`.
-* `MathFin.ReflectedOU.exp_neg_sq_mul_clock`: `e^{−2νt} τ(t) = G² (1 − e^{−2νt}) / (2ν)`.
+* `MathFinLib.ReflectedOU.exp_neg_sq_mul_clock`: `e^{−2νt} τ(t) = G² (1 − e^{−2νt}) / (2ν)`.
 
 ## Source
 
@@ -66,11 +67,11 @@ MSC 60J60, MSC 60H10
 
 noncomputable section
 
-namespace MathFin.ReflectedOU
+namespace MathFinLib.ReflectedOU
 
 open Set MeasureTheory
 open scoped NNReal
-open MathFin.Skorokhod
+open MathFinLib.Skorokhod
 
 /-! ### The clock and the variance -/
 
@@ -433,4 +434,4 @@ theorem eq_decay_reflection_lift {H : ℝ} (hH : 0 ≤ H) (ν : ℝ≥0)
   ((existsUnique_scalarPicard_fixed hH (ouDrift_lipschitz ν) 0 w).unique hx
     (scalarPicard_decay_reflection_lift hH ν w hw))
 
-end MathFin.ReflectedOU
+end MathFinLib.ReflectedOU

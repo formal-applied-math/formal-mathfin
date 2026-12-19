@@ -5,10 +5,10 @@ Authors: Adam Benenson
 -/
 module
 
-public import MathFin.Probability.Fourier.GaussianFrequencyIntegrals
-public import MathFin.Probability.Fourier.SignedRowTail
-public import MathFin.Probability.Fourier.SignedStepTaylor
-public import MathFin.Probability.Fourier.SmoothedPutInversion
+public import MathFinLib.Probability.Fourier.GaussianFrequencyIntegrals
+public import MathFinLib.Probability.Fourier.SignedRowTail
+public import MathFinLib.Probability.Fourier.SignedStepTaylor
+public import MathFinLib.Probability.Fourier.SmoothedPutInversion
 public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
@@ -44,7 +44,7 @@ characteristic functions, two-point distributions, Gaussian approximation, MSC 6
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory Set
 
@@ -395,4 +395,4 @@ theorem integral_signedRow_spectrum_le
   rw [hUnion]
   linarith only [hCentral, hTail, hRBound, hGBound]
 
-end MathFin
+end MathFinLib

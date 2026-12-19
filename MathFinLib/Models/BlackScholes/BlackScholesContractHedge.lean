@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.ContractHedge
-public import MathFin.Models.BlackScholes.BlackScholesHedge
+public import MathFinLib.Pricing.ContractHedge
+public import MathFinLib.Models.BlackScholes.BlackScholesHedge
 
 /-!
 # The European call under Black–Scholes is replicated by a holding in the price
@@ -53,13 +53,13 @@ martingale representation, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory
-open MathFin ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2
+open MathFinLib ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2
 open scoped NNReal
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω]
 
@@ -141,4 +141,4 @@ theorem europeanCall_hedge_in_price {μ : Measure Ω} [IsProbabilityMeasure μ] 
     (memLp_two_europeanCall_pathPV hB hBmeas hT hS₀ hK hσ)
   rwa [value_europeanCall_pathAssets hB hT] at h
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

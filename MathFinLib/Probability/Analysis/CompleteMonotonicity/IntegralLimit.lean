@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.CompleteMonotonicity.Mixtures
+public import MathFinLib.Probability.Analysis.CompleteMonotonicity.Mixtures
 
 /-!
 # Convergence of positive mixture transforms
@@ -28,9 +28,9 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.CompleteMonotonicity
+namespace MathFinLib.CompleteMonotonicity
 
-open MathFin.BlackScholes.AmericanPut.Hyper
+open MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter Set MeasureTheory
 open scoped Topology
 
@@ -101,4 +101,4 @@ theorem mix_converges (hb : MixtureBound A C)
       (𝓝 (rateTransform 0 (fun t ↦ (g t : ℂ)) z)) :=
   mix_converges_with hb atTop hf hz
 
-end MathFin.CompleteMonotonicity
+end MathFinLib.CompleteMonotonicity

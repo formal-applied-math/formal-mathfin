@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.Tauberian.Data
+public import MathFinLib.Probability.Fourier.Tauberian.Data
 public import Mathlib.Analysis.Fourier.Convolution
 public import Mathlib.Analysis.Calculus.ContDiff.Convolution
 public import Mathlib.Analysis.Calculus.BumpFunction.Normed
@@ -37,7 +37,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 open Filter MeasureTheory Set
 open scoped Topology FourierTransform ContDiff ComplexConjugate Convolution
 noncomputable section
@@ -193,4 +193,4 @@ theorem edge_test {a b ε : ℝ} (hab : a < b) (he : 0 < ε) :
   · exact (((integrable_comp_mul_left_iff K hr.ne').mpr hi).comp_sub_right c).const_mul r
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

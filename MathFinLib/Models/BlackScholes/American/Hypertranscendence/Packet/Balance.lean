@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Hypertranscendence.Packet.First
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Packet.First
 
 /-!
 # Localization of the exact transform identity on every higher band
@@ -41,7 +41,7 @@ MSC 44A10, MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 open Filter Set MeasureTheory PowerSeries CauchyWindow
 open scoped Topology ContDiff FourierTransform
 noncomputable section
@@ -203,4 +203,4 @@ theorem rep_law (hk:0<k) (hh:0≤h) (hw:Rep T (speed k h ^ 2) (logGap k h) w)
   ring
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

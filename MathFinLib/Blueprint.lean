@@ -5,307 +5,307 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-import MathFin.Probability.Discrete.LongstaffSchwartz
+import MathFinLib.Probability.Discrete.LongstaffSchwartz
 
-import MathFin.Probability.Brownian.QuadraticVariationL2
-import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
-import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
-import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
-import MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral
-import MathFin.Probability.Brownian.Ito.Filtered.BrownianFamily
-import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
-import MathFin.Probability.Martingales.BracketCompensator
-import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
-import MathFin.Probability.Discrete.DiscreteIto
-import MathFin.Probability.Brownian.Ito.ItoFormulaSquaredL2
-import MathFin.Probability.Brownian.Ito.ItoFormulaCLM
-import MathFin.Probability.Brownian.Ito.ItoFormulaTD
-import MathFin.Probability.Brownian.Ito.ItoLemma2D
-import MathFin.Probability.Gaussian.FeynmanKacHeatEquation
-import MathFin.Models.BlackScholes.GaussianGirsanov
-import MathFin.Models.BlackScholes.BSCallHypFromBrownian
-import MathFin.Pricing.FTAP.ContinuousFTAP
-import MathFin.Pricing.MarketCompleteness
-import MathFin.Models.ModelFree.CarrMadan
-import MathFin.Models.ModelFree.CarrMadanMarket
-import MathFin.Models.ModelFree.ModelFreeVariance
-import MathFin.Models.ModelFree.LargeStrike.LeeMomentConverse
-import MathFin.Models.BlackScholes.Call
-import MathFin.Models.Jumps.JumpDiffusionLevy
-import MathFin.Insurance.CramerLundbergProcess
-import MathFin.Insurance.CompensatedClaims
-import MathFin.Models.BlackScholes.PDE
-import MathFin.Models.BlackScholes.ImpliedVolExistence
-import MathFin.Models.BlackScholes.ImpliedVolNewton
-import MathFin.Models.Binomial.WillowTree
-import MathFin.Models.BlackScholes.PDEFromIto
-import MathFin.Models.BlackScholes.PDEFromFeynmanKac
-import MathFin.Models.BlackScholes.MargrabeGrounding
-import MathFin.Models.Binomial.MartingaleRepresentation
-import MathFin.Models.Binomial.CRRCharFun
-import MathFin.Models.Binomial.CRRClosedForm
-import MathFin.Models.Binomial.CRRFourierUpper
-import MathFin.Models.Binomial.BinomialLimit
-import MathFin.Models.Jumps.MertonDominance
-import MathFin.Probability.Discrete.MarkovPathMeasure
-import MathFin.Probability.Discrete.FiniteMarkovChain
-import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
-import MathFin.Probability.Martingales.DriftUniqueness
-import MathFin.Probability.Brownian.Ito.ItoProcessLocalMartingale
-import MathFin.Probability.Martingales.FiniteVariationLocalMartingale
-import MathFin.Probability.Brownian.Ito.Filtered.SDEGlobal
-import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
-import MathFin.Models.Forwards.SchwartzOneFactor
-import MathFin.Models.Credit.CVA
-import MathFin.Models.Forwards.FxForwardParity
-import MathFin.Models.Forwards.ContangoBackwardation
-import MathFin.Models.Jumps.JumpDiffusionProcess
-import MathFin.Models.Jumps.JumpDiffusionVarianceSwap
-import MathFin.Pricing.Numeraire
-import MathFin.Probability.Discrete.SnellEnvelope
-import MathFin.Probability.Dependence.MarshallOlkin
-import MathFin.Models.Rates.KeyRateDuration
-import MathFin.Models.BlackScholes.DeltaHedge
-import MathFin.Probability.Brownian.Girsanov.GirsanovFiltered
-import MathFin.Probability.Brownian.Girsanov.NovikovGirsanov
-import MathFin.Pricing.Girsanov
-import MathFin.Probability.Brownian.SDE.SDEExistence
-import MathFin.Probability.Brownian.Ito.StochasticFubini
-import MathFin.Pricing.FTAP.NoArbitrageLocal
-import MathFin.Pricing.FTAP.DensityPasting
-import MathFin.Pricing.FTAP.DalangMortonWillinger
-import MathFin.Models.BlackScholes.BlackScholesPhysical
-import MathFin.Models.BlackScholes.PricingMeasureUnique
-import MathFin.Models.BlackScholes.ArbitrageFreePrice
-import MathFin.Models.BlackScholes.PriceGreeks
-import MathFin.Models.BlackScholes.RunningMinimumDrift
-import MathFin.Models.BlackScholes.ContinuousBarrierPrice
-import MathFin.Probability.Brownian.Ito.ItoProductRule
-import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
-import MathFin.Probability.Gaussian.StandardNormal
-import MathFin.Probability.Laws.MonteCarlo
-import MathFin.Probability.Laws.Quantile
-import MathFin.Models.ModelFree.LargeStrike.PiterbargConjecture
-import MathFin.Probability.Laws.QuantileConvergence
-import MathFin.Probability.Martingales.EquivMeasure
-import MathFin.Pricing.EquivMartingaleMeasure
-import MathFin.Insurance.AggregateClaims
-import MathFin.Probability.Discrete.MartingaleTransform
-import MathFin.Probability.Dependence.GaussianCopula
-import MathFin.Risk.ValueAtRisk
-import MathFin.Risk.Coherent
-import MathFin.Risk.ExpectedShortfall
-import MathFin.Risk.CompoundPoissonCVaR
-import MathFin.Contracts.Core
-import MathFin.Pricing.Value
-import MathFin.Models.Rates.ZCB
-import MathFin.Models.Rates.HJM
-import MathFin.Models.Rates.Immunization
-import MathFin.Models.Rates.AffineTermStructurePDE
-import MathFin.Models.Rates.CIRRiccati
-import MathFin.Models.Rates.CMSAdjustment
-import MathFin.Choice.Portfolio.CovariancePSD
-import MathFin.Choice.Portfolio.MarkowitzNAsset
-import MathFin.Choice.Portfolio.MarkowitzLagrangian
-import MathFin.Choice.Portfolio.RiskParityFOC
-import MathFin.Choice.Portfolio.Markowitz
-import MathFin.Choice.Portfolio.CAPM
-import MathFin.Insurance.BuhlmannCredibility
-import MathFin.Insurance.ChainLadder
-import MathFin.Choice.Utility.StatePriceDensity
-import MathFin.Choice.Utility.CertaintyEquivalent
-import MathFin.Choice.Utility.StochasticDominance
-import MathFin.Choice.Portfolio.StochasticDiscountFactor
-import MathFin.Choice.Portfolio.MarketSDF
-import MathFin.Choice.Utility.MarketMarginalUtility
-import MathFin.Probability.Laws.FiniteWeights
-import MathFin.Choice.Portfolio.TangentPortfolio
-import MathFin.Choice.Performance.Kelly
-import MathFin.Choice.Performance.PurgedCV
-import MathFin.Choice.Performance.Ratios
-import MathFin.Choice.Portfolio.CAPMEquilibrium
-import MathFin.Choice.Portfolio.ArbitragePricingTheory
-import MathFin.Choice.Portfolio.ConvexQPKKT
-import MathFin.Choice.Utility.VonNeumannMorgenstern
-import MathFin.Insurance.AnnuityValue
-import MathFin.Insurance.EsscherPremium
-import MathFin.Insurance.SurvivalModel
-import MathFin.Insurance.SurvivalForce
-import MathFin.Insurance.SurvivalRelations
-import MathFin.Insurance.LifeExpectancy
-import MathFin.Insurance.PolicyReserve
-import MathFin.Insurance.PanjerRecursion
-import MathFin.Markets.DeFi.LPContract
-import MathFin.Markets.DeFi.Compound
-import MathFin.Markets.DeFi.LiquidationAsStructuralDefault
-import MathFin.Markets.DeFi.LiquidationFirstPassage
-import MathFin.Markets.DeFi.ConstantMeanAMM
-import MathFin.Markets.DeFi.ConstantMeanLPContract
-import MathFin.Markets.DeFi.UniswapMechanics
-import MathFin.Markets.Execution.PropagatorNoManipulation
-import MathFin.Markets.Microstructure.GlostenMilgromCondExp
-import MathFin.Markets.Microstructure.GlostenMilgromMarket
-import MathFin.Markets.Microstructure.GlostenMilgromSequential
-import MathFin.Markets.Microstructure.Kyle
-import MathFin.Markets.Microstructure.KyleUniqueness
-import MathFin.Markets.Microstructure.KylePropagator
-import MathFin.Models.Bachelier.Bachelier
-import MathFin.Models.Binomial.American
-import MathFin.Models.Binomial.TrinomialMomentMatching
-import MathFin.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
-import MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
-import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
-import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
-import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.DividendSolution
-import MathFin.Models.BlackScholes.American.Stopping.Smoothness.MarketPriceC1
-import MathFin.Models.BlackScholes.American.LateMaturity.PhysicalTailConvexity
-import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.CompleteMonotonicity
-import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
-import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
-import MathFin.Models.BlackScholes.American.PremiumStrict
-import MathFin.Models.BlackScholes.American.AmericanMarketPrice
-import MathFin.Models.Bachelier.BachelierMarket
-import MathFin.Models.BlackScholes.BlackScholesAsian
-import MathFin.Models.BlackScholes.ForwardStart
-import MathFin.Models.BlackScholes.Market
-import MathFin.Models.ModelFree.CallPriceInterpolation
-import MathFin.Models.Credit.Cox
-import MathFin.Models.Credit.KMVMertonStructural
-import MathFin.Models.Credit.MertonSpread
-import MathFin.Models.Credit.MertonCalibrationUniqueness
-import MathFin.Models.Credit.BlackCox
-import MathFin.Models.Jumps.JumpDiffusionIncompleteness
-import MathFin.Models.Jumps.JumpDiffusionMixing
-import MathFin.Models.Jumps.Market
-import MathFin.Models.LocalVol.Dupire
-import MathFin.Models.LocalVol.MarketCallSurface
-import MathFin.Models.LocalVol.TimeDependentVol
-import MathFin.Models.ModelFree.MarketCallPrice
-import MathFin.Models.ModelFree.RoperConverse
-import MathFin.Models.ModelFree.SVI.Market.MarketRealisation
-import MathFin.Models.ModelFree.SVI.Parametrisation.Reduction
-import MathFin.Models.ModelFree.SVI.Parametrisation.Admissibility
-import MathFin.Models.ModelFree.SVI.Certificate.DomainFormula
-import MathFin.Models.ModelFree.SVI.Durrleman.CallConvexity
-import MathFin.Models.ModelFree.SVI.Durrleman.BlackScholesBridge
-import MathFin.Models.ModelFree.SVI.SigmaZero.ExtendedFormula
-import MathFin.Models.ModelFree.SVI.Market.TailCondition
-import MathFin.Models.ModelFree.SVI.Market.SSVI
-import MathFin.Models.BlackScholes.American.Stopping.Value.AmericanValue
-import MathFin.Models.BlackScholes.American.Stopping.Value.SpotShape
-import MathFin.Models.BlackScholes.American.Stopping.Verification.VerificationPrinciple
-import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.ClassicalSupermartingale
-import MathFin.Models.BlackScholes.American.Stopping.Canonical.Price
-import MathFin.Models.BlackScholes.American.Stopping.HeatPricing.PricingDirichlet
-import MathFin.Models.BlackScholes.American.Stopping.Bermudan.BermudanConvergence
-import MathFin.Models.BlackScholes.American.Stopping.Bermudan.GridBellman
-import MathFin.Models.BlackScholes.American.Stopping.Bermudan.AmericanWaiting
-import MathFin.Models.BlackScholes.American.Stopping.Optimality.DiscountedSupermartingale
-import MathFin.Models.BlackScholes.American.Stopping.Regularity.InteriorRegularity
-import MathFin.Models.BlackScholes.American.Stopping.Regularity.SpatialRegularity
-import MathFin.Models.BlackScholes.American.Stopping.Regularity.BoundaryContinuity
-import MathFin.Models.BlackScholes.American.Stopping.Regularity.ContinuousContract
-import MathFin.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
-import MathFin.Models.BlackScholes.American.Boundary.Obstacle.ObstacleComparison
-import MathFin.Models.BlackScholes.American.Boundary.Obstacle.NearExpiry
-import MathFin.Models.BlackScholes.American.Boundary.Monotonicity.TimeMonotonicity
-import MathFin.Models.BlackScholes.American.Boundary.Monotonicity.BoundaryMonotonicity
-import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonConclusion
-import MathFin.Models.BlackScholes.American.Boundary.Speed.StrictBoundarySpeed
-import MathFin.Models.BlackScholes.American.Boundary.Speed.StockConclusion
-import MathFin.Models.Rates.BermudanClaims
-import MathFin.Models.Rates.Caplet
-import MathFin.Models.Rates.DeterministicMarket
-import MathFin.Models.Rates.VasicekMarket
-import MathFin.Models.StochVol.Heston
-import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
-import MathFin.Models.StochVol.Bates
-import MathFin.Pricing.ContinuousMarket
-import MathFin.Pricing.Duality.ConvexDuality
-import MathFin.Pricing.FTAP.FTAPComplete
-import MathFin.Pricing.FTAP.FTAPDiscrete
-import MathFin.Pricing.FTAP.MarketFTAP
-import MathFin.Pricing.FTAP.Semistatic
-import MathFin.Pricing.DCF.CostOfCapital
-import MathFin.Pricing.DCF.MarketValue
-import MathFin.Pricing.DCF.GordonGrowth
-import MathFin.Probability.Discrete.FiniteProductPaths
-import MathFin.Pricing.DCF.ConstantCostCounterexample
-import MathFin.Models.Binomial.DCFTrinomialExample
-import MathFin.Pricing.DCF.ValuationEquivalence
-import MathFin.Pricing.DCF.DiscountedGains
-import MathFin.Pricing.DCF.MarketPricing
-import MathFin.Pricing.DCF.ContinuationValue
-import MathFin.Pricing.DCF.DeflatedTransversality
-import MathFin.Pricing.DCF.AdjustmentFormulas
-import MathFin.Pricing.ForwardMeasure
-import MathFin.Pricing.Market
-import MathFin.Pricing.MonteCarlo
-import MathFin.Pricing.OneDateMarket
-import MathFin.Pricing.Parity
-import MathFin.Pricing.RevealedMarket
-import MathFin.Pricing.VarianceOptimalHedge
-import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
-import MathFin.Probability.Brownian.LevyCharacterization
-import MathFin.Probability.Brownian.MartingaleRepresentation
-import MathFin.Probability.Brownian.SDE.SDEUniqueness
-import MathFin.Probability.Dependence.Copula
-import MathFin.Probability.Dependence.HoeffdingCovariance
-import MathFin.Insurance.SurvivalUnification
-import MathFin.Probability.Dependence.Sklar
-import MathFin.Probability.Discrete.DoobDecomposition
-import MathFin.Probability.Discrete.DoobLpMaximalInequality
-import MathFin.Probability.Discrete.L2MartingaleConvergence
-import MathFin.Probability.Gaussian.NormalQuantile
-import MathFin.Probability.Gaussian.ErrorFunction
-import MathFin.Probability.Discrete.MarkovAlmostSure
-import MathFin.Probability.Jumps.CompoundPoissonMGF
-import MathFin.Probability.Jumps.PoissonCompensatedProcess
-import MathFin.Probability.Jumps.PoissonInterarrivalIID
-import MathFin.Risk.AcceptanceSet
-import MathFin.Risk.EntropicRisk
-import MathFin.Risk.DistortionRisk
-import MathFin.Risk.LawInvariance
-import MathFin.Risk.ComponentVaR
-import MathFin.Risk.ContractRisk
-import MathFin.Risk.Credit.OneFactorCopula
-import MathFin.Risk.Credit.OneFactorMerton
-import MathFin.Risk.Credit.TrancheLeg
-import MathFin.Risk.Credit.VasicekIRB
-import MathFin.Risk.Elicitability
-import MathFin.Risk.ExposureMeasures
-import MathFin.Risk.GaussianExpectedShortfall
-import MathFin.Pricing.StatePrices
-import MathFin.Risk.GaussianRiskMarkowitz
-import MathFin.Risk.Superhedging
-import MathFin.Risk.SuperhedgingOnGrid
-import MathFin.Risk.UtilityDerivation
-import MathFin.Risk.VaRSuperadditivity
+import MathFinLib.Probability.Brownian.QuadraticVariationL2
+import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
+import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
+import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
+import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
+import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
+import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
+import MathFinLib.Probability.Martingales.BracketCompensator
+import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
+import MathFinLib.Probability.Discrete.DiscreteIto
+import MathFinLib.Probability.Brownian.Ito.ItoFormulaSquaredL2
+import MathFinLib.Probability.Brownian.Ito.ItoFormulaCLM
+import MathFinLib.Probability.Brownian.Ito.ItoFormulaTD
+import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
+import MathFinLib.Probability.Gaussian.FeynmanKacHeatEquation
+import MathFinLib.Models.BlackScholes.GaussianGirsanov
+import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
+import MathFinLib.Pricing.FTAP.ContinuousFTAP
+import MathFinLib.Pricing.MarketCompleteness
+import MathFinLib.Models.ModelFree.CarrMadan
+import MathFinLib.Models.ModelFree.CarrMadanMarket
+import MathFinLib.Models.ModelFree.ModelFreeVariance
+import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentConverse
+import MathFinLib.Models.BlackScholes.Call
+import MathFinLib.Models.Jumps.JumpDiffusionLevy
+import MathFinLib.Insurance.CramerLundbergProcess
+import MathFinLib.Insurance.CompensatedClaims
+import MathFinLib.Models.BlackScholes.PDE
+import MathFinLib.Models.BlackScholes.ImpliedVolExistence
+import MathFinLib.Models.BlackScholes.ImpliedVolNewton
+import MathFinLib.Models.Binomial.WillowTree
+import MathFinLib.Models.BlackScholes.PDEFromIto
+import MathFinLib.Models.BlackScholes.PDEFromFeynmanKac
+import MathFinLib.Models.BlackScholes.MargrabeGrounding
+import MathFinLib.Models.Binomial.MartingaleRepresentation
+import MathFinLib.Models.Binomial.CRRCharFun
+import MathFinLib.Models.Binomial.CRRClosedForm
+import MathFinLib.Models.Binomial.CRRFourierUpper
+import MathFinLib.Models.Binomial.BinomialLimit
+import MathFinLib.Models.Jumps.MertonDominance
+import MathFinLib.Probability.Discrete.MarkovPathMeasure
+import MathFinLib.Probability.Discrete.FiniteMarkovChain
+import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
+import MathFinLib.Probability.Martingales.DriftUniqueness
+import MathFinLib.Probability.Brownian.Ito.ItoProcessLocalMartingale
+import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
+import MathFinLib.Probability.Brownian.Ito.Filtered.SDEGlobal
+import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+import MathFinLib.Models.Forwards.SchwartzOneFactor
+import MathFinLib.Models.Credit.CVA
+import MathFinLib.Models.Forwards.FxForwardParity
+import MathFinLib.Models.Forwards.ContangoBackwardation
+import MathFinLib.Models.Jumps.JumpDiffusionProcess
+import MathFinLib.Models.Jumps.JumpDiffusionVarianceSwap
+import MathFinLib.Pricing.Numeraire
+import MathFinLib.Probability.Discrete.SnellEnvelope
+import MathFinLib.Probability.Dependence.MarshallOlkin
+import MathFinLib.Models.Rates.KeyRateDuration
+import MathFinLib.Models.BlackScholes.DeltaHedge
+import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
+import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
+import MathFinLib.Pricing.Girsanov
+import MathFinLib.Probability.Brownian.SDE.SDEExistence
+import MathFinLib.Probability.Brownian.Ito.StochasticFubini
+import MathFinLib.Pricing.FTAP.NoArbitrageLocal
+import MathFinLib.Pricing.FTAP.DensityPasting
+import MathFinLib.Pricing.FTAP.DalangMortonWillinger
+import MathFinLib.Models.BlackScholes.BlackScholesPhysical
+import MathFinLib.Models.BlackScholes.PricingMeasureUnique
+import MathFinLib.Models.BlackScholes.ArbitrageFreePrice
+import MathFinLib.Models.BlackScholes.PriceGreeks
+import MathFinLib.Models.BlackScholes.RunningMinimumDrift
+import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice
+import MathFinLib.Probability.Brownian.Ito.ItoProductRule
+import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
+import MathFinLib.Probability.Gaussian.StandardNormal
+import MathFinLib.Probability.Laws.MonteCarlo
+import MathFinLib.Probability.Laws.Quantile
+import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
+import MathFinLib.Probability.Laws.QuantileConvergence
+import MathFinLib.Probability.Martingales.EquivMeasure
+import MathFinLib.Pricing.EquivMartingaleMeasure
+import MathFinLib.Insurance.AggregateClaims
+import MathFinLib.Probability.Discrete.MartingaleTransform
+import MathFinLib.Probability.Dependence.GaussianCopula
+import MathFinLib.Risk.ValueAtRisk
+import MathFinLib.Risk.Coherent
+import MathFinLib.Risk.ExpectedShortfall
+import MathFinLib.Risk.CompoundPoissonCVaR
+import MathFinLib.Contracts.Core
+import MathFinLib.Pricing.Value
+import MathFinLib.Models.Rates.ZCB
+import MathFinLib.Models.Rates.HJM
+import MathFinLib.Models.Rates.Immunization
+import MathFinLib.Models.Rates.AffineTermStructurePDE
+import MathFinLib.Models.Rates.CIRRiccati
+import MathFinLib.Models.Rates.CMSAdjustment
+import MathFinLib.Choice.Portfolio.CovariancePSD
+import MathFinLib.Choice.Portfolio.MarkowitzNAsset
+import MathFinLib.Choice.Portfolio.MarkowitzLagrangian
+import MathFinLib.Choice.Portfolio.RiskParityFOC
+import MathFinLib.Choice.Portfolio.Markowitz
+import MathFinLib.Choice.Portfolio.CAPM
+import MathFinLib.Insurance.BuhlmannCredibility
+import MathFinLib.Insurance.ChainLadder
+import MathFinLib.Choice.Utility.StatePriceDensity
+import MathFinLib.Choice.Utility.CertaintyEquivalent
+import MathFinLib.Choice.Utility.StochasticDominance
+import MathFinLib.Choice.Portfolio.StochasticDiscountFactor
+import MathFinLib.Choice.Portfolio.MarketSDF
+import MathFinLib.Choice.Utility.MarketMarginalUtility
+import MathFinLib.Probability.Laws.FiniteWeights
+import MathFinLib.Choice.Portfolio.TangentPortfolio
+import MathFinLib.Choice.Performance.Kelly
+import MathFinLib.Choice.Performance.PurgedCV
+import MathFinLib.Choice.Performance.Ratios
+import MathFinLib.Choice.Portfolio.CAPMEquilibrium
+import MathFinLib.Choice.Portfolio.ArbitragePricingTheory
+import MathFinLib.Choice.Portfolio.ConvexQPKKT
+import MathFinLib.Choice.Utility.VonNeumannMorgenstern
+import MathFinLib.Insurance.AnnuityValue
+import MathFinLib.Insurance.EsscherPremium
+import MathFinLib.Insurance.SurvivalModel
+import MathFinLib.Insurance.SurvivalForce
+import MathFinLib.Insurance.SurvivalRelations
+import MathFinLib.Insurance.LifeExpectancy
+import MathFinLib.Insurance.PolicyReserve
+import MathFinLib.Insurance.PanjerRecursion
+import MathFinLib.Markets.DeFi.LPContract
+import MathFinLib.Markets.DeFi.Compound
+import MathFinLib.Markets.DeFi.LiquidationAsStructuralDefault
+import MathFinLib.Markets.DeFi.LiquidationFirstPassage
+import MathFinLib.Markets.DeFi.ConstantMeanAMM
+import MathFinLib.Markets.DeFi.ConstantMeanLPContract
+import MathFinLib.Markets.DeFi.UniswapMechanics
+import MathFinLib.Markets.Execution.PropagatorNoManipulation
+import MathFinLib.Markets.Microstructure.GlostenMilgromCondExp
+import MathFinLib.Markets.Microstructure.GlostenMilgromMarket
+import MathFinLib.Markets.Microstructure.GlostenMilgromSequential
+import MathFinLib.Markets.Microstructure.Kyle
+import MathFinLib.Markets.Microstructure.KyleUniqueness
+import MathFinLib.Markets.Microstructure.KylePropagator
+import MathFinLib.Models.Bachelier.Bachelier
+import MathFinLib.Models.Binomial.American
+import MathFinLib.Models.Binomial.TrinomialMomentMatching
+import MathFinLib.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
+import MathFinLib.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
+import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
+import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
+import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.DividendSolution
+import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.MarketPriceC1
+import MathFinLib.Models.BlackScholes.American.LateMaturity.PhysicalTailConvexity
+import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.CompleteMonotonicity
+import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
+import MathFinLib.Models.BlackScholes.American.AmericanPutMarketBound
+import MathFinLib.Models.BlackScholes.American.PremiumStrict
+import MathFinLib.Models.BlackScholes.American.AmericanMarketPrice
+import MathFinLib.Models.Bachelier.BachelierMarket
+import MathFinLib.Models.BlackScholes.BlackScholesAsian
+import MathFinLib.Models.BlackScholes.ForwardStart
+import MathFinLib.Models.BlackScholes.Market
+import MathFinLib.Models.ModelFree.CallPriceInterpolation
+import MathFinLib.Models.Credit.Cox
+import MathFinLib.Models.Credit.KMVMertonStructural
+import MathFinLib.Models.Credit.MertonSpread
+import MathFinLib.Models.Credit.MertonCalibrationUniqueness
+import MathFinLib.Models.Credit.BlackCox
+import MathFinLib.Models.Jumps.JumpDiffusionIncompleteness
+import MathFinLib.Models.Jumps.JumpDiffusionMixing
+import MathFinLib.Models.Jumps.Market
+import MathFinLib.Models.LocalVol.Dupire
+import MathFinLib.Models.LocalVol.MarketCallSurface
+import MathFinLib.Models.LocalVol.TimeDependentVol
+import MathFinLib.Models.ModelFree.MarketCallPrice
+import MathFinLib.Models.ModelFree.RoperConverse
+import MathFinLib.Models.ModelFree.SVI.Market.MarketRealisation
+import MathFinLib.Models.ModelFree.SVI.Parametrisation.Reduction
+import MathFinLib.Models.ModelFree.SVI.Parametrisation.Admissibility
+import MathFinLib.Models.ModelFree.SVI.Certificate.DomainFormula
+import MathFinLib.Models.ModelFree.SVI.Durrleman.CallConvexity
+import MathFinLib.Models.ModelFree.SVI.Durrleman.BlackScholesBridge
+import MathFinLib.Models.ModelFree.SVI.SigmaZero.ExtendedFormula
+import MathFinLib.Models.ModelFree.SVI.Market.TailCondition
+import MathFinLib.Models.ModelFree.SVI.Market.SSVI
+import MathFinLib.Models.BlackScholes.American.Stopping.Value.AmericanValue
+import MathFinLib.Models.BlackScholes.American.Stopping.Value.SpotShape
+import MathFinLib.Models.BlackScholes.American.Stopping.Verification.VerificationPrinciple
+import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.ClassicalSupermartingale
+import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.Price
+import MathFinLib.Models.BlackScholes.American.Stopping.HeatPricing.PricingDirichlet
+import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.BermudanConvergence
+import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.GridBellman
+import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.AmericanWaiting
+import MathFinLib.Models.BlackScholes.American.Stopping.Optimality.DiscountedSupermartingale
+import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.InteriorRegularity
+import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.SpatialRegularity
+import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.BoundaryContinuity
+import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ContinuousContract
+import MathFinLib.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
+import MathFinLib.Models.BlackScholes.American.Boundary.Obstacle.ObstacleComparison
+import MathFinLib.Models.BlackScholes.American.Boundary.Obstacle.NearExpiry
+import MathFinLib.Models.BlackScholes.American.Boundary.Monotonicity.TimeMonotonicity
+import MathFinLib.Models.BlackScholes.American.Boundary.Monotonicity.BoundaryMonotonicity
+import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonConclusion
+import MathFinLib.Models.BlackScholes.American.Boundary.Speed.StrictBoundarySpeed
+import MathFinLib.Models.BlackScholes.American.Boundary.Speed.StockConclusion
+import MathFinLib.Models.Rates.BermudanClaims
+import MathFinLib.Models.Rates.Caplet
+import MathFinLib.Models.Rates.DeterministicMarket
+import MathFinLib.Models.Rates.VasicekMarket
+import MathFinLib.Models.StochVol.Heston
+import MathFinLib.Models.StochVol.Heston.LogSpotCharacteristic
+import MathFinLib.Models.StochVol.Bates
+import MathFinLib.Pricing.ContinuousMarket
+import MathFinLib.Pricing.Duality.ConvexDuality
+import MathFinLib.Pricing.FTAP.FTAPComplete
+import MathFinLib.Pricing.FTAP.FTAPDiscrete
+import MathFinLib.Pricing.FTAP.MarketFTAP
+import MathFinLib.Pricing.FTAP.Semistatic
+import MathFinLib.Pricing.DCF.CostOfCapital
+import MathFinLib.Pricing.DCF.MarketValue
+import MathFinLib.Pricing.DCF.GordonGrowth
+import MathFinLib.Probability.Discrete.FiniteProductPaths
+import MathFinLib.Pricing.DCF.ConstantCostCounterexample
+import MathFinLib.Models.Binomial.DCFTrinomialExample
+import MathFinLib.Pricing.DCF.ValuationEquivalence
+import MathFinLib.Pricing.DCF.DiscountedGains
+import MathFinLib.Pricing.DCF.MarketPricing
+import MathFinLib.Pricing.DCF.ContinuationValue
+import MathFinLib.Pricing.DCF.DeflatedTransversality
+import MathFinLib.Pricing.DCF.AdjustmentFormulas
+import MathFinLib.Pricing.ForwardMeasure
+import MathFinLib.Pricing.Market
+import MathFinLib.Pricing.MonteCarlo
+import MathFinLib.Pricing.OneDateMarket
+import MathFinLib.Pricing.Parity
+import MathFinLib.Pricing.RevealedMarket
+import MathFinLib.Pricing.VarianceOptimalHedge
+import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
+import MathFinLib.Probability.Brownian.LevyCharacterization
+import MathFinLib.Probability.Brownian.MartingaleRepresentation
+import MathFinLib.Probability.Brownian.SDE.SDEUniqueness
+import MathFinLib.Probability.Dependence.Copula
+import MathFinLib.Probability.Dependence.HoeffdingCovariance
+import MathFinLib.Insurance.SurvivalUnification
+import MathFinLib.Probability.Dependence.Sklar
+import MathFinLib.Probability.Discrete.DoobDecomposition
+import MathFinLib.Probability.Discrete.DoobLpMaximalInequality
+import MathFinLib.Probability.Discrete.L2MartingaleConvergence
+import MathFinLib.Probability.Gaussian.NormalQuantile
+import MathFinLib.Probability.Gaussian.ErrorFunction
+import MathFinLib.Probability.Discrete.MarkovAlmostSure
+import MathFinLib.Probability.Jumps.CompoundPoissonMGF
+import MathFinLib.Probability.Jumps.PoissonCompensatedProcess
+import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
+import MathFinLib.Risk.AcceptanceSet
+import MathFinLib.Risk.EntropicRisk
+import MathFinLib.Risk.DistortionRisk
+import MathFinLib.Risk.LawInvariance
+import MathFinLib.Risk.ComponentVaR
+import MathFinLib.Risk.ContractRisk
+import MathFinLib.Risk.Credit.OneFactorCopula
+import MathFinLib.Risk.Credit.OneFactorMerton
+import MathFinLib.Risk.Credit.TrancheLeg
+import MathFinLib.Risk.Credit.VasicekIRB
+import MathFinLib.Risk.Elicitability
+import MathFinLib.Risk.ExposureMeasures
+import MathFinLib.Risk.GaussianExpectedShortfall
+import MathFinLib.Pricing.StatePrices
+import MathFinLib.Risk.GaussianRiskMarkowitz
+import MathFinLib.Risk.Superhedging
+import MathFinLib.Risk.SuperhedgingOnGrid
+import MathFinLib.Risk.UtilityDerivation
+import MathFinLib.Risk.VaRSuperadditivity
 import Architect
-import MathFin.Models.Binomial.BarrierReflection
-import MathFin.Models.Binomial.BarrierMarket
-import MathFin.Pricing.AmericanPrice
-import MathFin.Models.Binomial.AmericanMarket
-import MathFin.Models.Binomial.AmericanPutPremium
-import MathFin.Models.Rates.VasicekMarketPDE
-import MathFin.Choice.Performance.KellyNumeraire
-import MathFin.Risk.JointElicitability
-import MathFin.Risk.CompleteMixability
-import MathFin.Risk.CompleteMixability.LargeN
-import MathFin.Risk.ConvexOrderSums
-import MathFin.Models.Binomial.PathMeasure
-import MathFin.Probability.Brownian.BrownianDoobMaximal
-import MathFin.Probability.Discrete.SnellDoobDecomposition
-import MathFin.Models.Credit.HazardCurve
-import MathFin.Probability.Brownian.Ito.StochasticFubiniIto
-import MathFin.Probability.Brownian.Ito.StochasticFubiniProcess
-import MathFin.Models.StochVol.HestonSmallVolOfVol
-import MathFin.Probability.Brownian.ReflectionPrinciple
-import MathFin.Probability.Brownian.FirstPassage
-import MathFin.Probability.Brownian.TiltedBrownianMaximum
-import MathFin.Probability.Brownian.NowhereDifferentiable
-import MathFin.Probability.Brownian.Reflected.ReflectedOUHalfNormal
-import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation
+import MathFinLib.Models.Binomial.BarrierReflection
+import MathFinLib.Models.Binomial.BarrierMarket
+import MathFinLib.Pricing.AmericanPrice
+import MathFinLib.Models.Binomial.AmericanMarket
+import MathFinLib.Models.Binomial.AmericanPutPremium
+import MathFinLib.Models.Rates.VasicekMarketPDE
+import MathFinLib.Choice.Performance.KellyNumeraire
+import MathFinLib.Risk.JointElicitability
+import MathFinLib.Risk.CompleteMixability
+import MathFinLib.Risk.CompleteMixability.LargeN
+import MathFinLib.Risk.ConvexOrderSums
+import MathFinLib.Models.Binomial.PathMeasure
+import MathFinLib.Probability.Brownian.BrownianDoobMaximal
+import MathFinLib.Probability.Discrete.SnellDoobDecomposition
+import MathFinLib.Models.Credit.HazardCurve
+import MathFinLib.Probability.Brownian.Ito.StochasticFubiniIto
+import MathFinLib.Probability.Brownian.Ito.StochasticFubiniProcess
+import MathFinLib.Models.StochVol.HestonSmallVolOfVol
+import MathFinLib.Probability.Brownian.ReflectionPrinciple
+import MathFinLib.Probability.Brownian.FirstPassage
+import MathFinLib.Probability.Brownian.TiltedBrownianMaximum
+import MathFinLib.Probability.Brownian.NowhereDifferentiable
+import MathFinLib.Probability.Brownian.Reflected.ReflectedOUHalfNormal
+import MathFinLib.Choice.Utility.VonNeumannMorgensternRepresentation
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -336,7 +336,7 @@ honest paragraph of what the Lean declaration proves, with the deferrals named.
 
 Regenerate after touching the nodes:
 
-  `lake build MathFin.Blueprint && lake exe blueprint_export MathFin.Blueprint`
+  `lake build MathFinLib.Blueprint && lake exe blueprint_export MathFinLib.Blueprint`
   then `python3 tools/blueprint_render.py` (see that file's header).
 -/
 
@@ -365,13 +365,13 @@ attribute [blueprint "def:finite-stationary-distribution"
   (title := "Stationary distribution of a finite chain")
   (statement := /-- A probability vector is stationary when multiplication by the transition
   matrix on the right fixes its row of weights. -/)]
-  MathFin.FiniteMarkov.IsStationary
+  MathFinLib.FiniteMarkov.IsStationary
 
 attribute [blueprint "def:markov-path-measure"
   (title := "The Markov path measure")
   (statement := /-- The law on infinite paths of a countable-state Markov chain, constructed
   from the initial law and the kernel that applies the transition rule to the last state. -/)]
-  MathFin.markovPathMeasure
+  MathFinLib.markovPathMeasure
 
 attribute [blueprint "thm:markov-path-law"
   (title := "Ionescu–Tulcea theorem: the law of a Markov chain")
@@ -380,13 +380,13 @@ attribute [blueprint "thm:markov-path-law"
   last history coordinate; the finite-path factorization $P(X_0{=}i_0,\dots,X_n{=}i_n) =
   \mathrm{init}(i_0)\prod_k P(i_k,i_{k+1})$ is derived by induction through the comp-product
   recursion of the marginals (Saporito 1.1.2). -/)]
-  MathFin.markovPathMeasure_cylinder
+  MathFinLib.markovPathMeasure_cylinder
 
 attribute [blueprint "thm:finite-chain-visit-convergence"
   (title := "Convergence of finite-chain visit probabilities")
   (statement := /-- For a finite irreducible aperiodic chain with stationary distribution $\pi$,
   the probability of visiting state $j$ at step $n$ from state $i$ tends to $\pi_j$. -/)]
-  MathFin.FiniteMarkov.tendsto_chainLaw_visit
+  MathFinLib.FiniteMarkov.tendsto_chainLaw_visit
 
 attribute [blueprint "thm:perron-frobenius-markov"
   (title := "Ergodicity of a finite irreducible Markov chain")
@@ -396,7 +396,7 @@ attribute [blueprint "thm:perron-frobenius-markov"
   to $\pi f$; and if $P$ is aperiodic the law of $X_n$ converges to $\pi$. The almost-sure
   theorem is proved through the Poisson equation $(I-P)g = f - \pi f$ and a strong law for the
   martingale $\sum_{k<n}(g(X_{k+1}) - Pg(X_k))$, with no excursion theory. -/)]
-  MathFin.FiniteMarkov.finite_chain_ergodicity
+  MathFinLib.FiniteMarkov.finite_chain_ergodicity
 
 attribute [blueprint "def:snell-envelope"
   (title := "Snell envelope")
@@ -404,7 +404,7 @@ attribute [blueprint "def:snell-envelope"
   horizon $N$ and a set $X$ of exercise dates, the backward recursion $U_N = Z_N$,
   $U_i = \max(Z_i, E[U_{i+1} \mid \mathcal F_i])$ at $i \in X$ and $U_i = E[U_{i+1} \mid
   \mathcal F_i]$ otherwise, frozen at $Z_N$ after the horizon. -/)]
-  MathFin.snellEnvelope
+  MathFinLib.snellEnvelope
 
 attribute [blueprint "thm:snell-doob-decomposition"
   (title := "Doob decomposition of the Snell envelope")
@@ -413,7 +413,7 @@ attribute [blueprint "thm:snell-doob-decomposition"
   predictable, $A_0 = 0$, unique up to almost-sure equality (Doob's decomposition). Its
   compensator $A$ is almost surely nonincreasing and does not move on the continuation region:
   at a step $i < N$ where $Z_i < U_i$, $A_{i+1} = A_i$ almost surely. -/)]
-  MathFin.snellEnvelope_doob_decomposition
+  MathFinLib.snellEnvelope_doob_decomposition
 
 attribute [blueprint "thm:snell-optional-sampling"
   (title := "Optional sampling under the Snell envelope")
@@ -422,7 +422,7 @@ attribute [blueprint "thm:snell-optional-sampling"
   where $U$ is the Snell envelope: at any stopping time the envelope dominates the conditional
   expected reward of every later bounded stopping rule. The proof is the optional sampling
   inequality for the supermartingale $U$. -/)]
-  MathFin.condExp_stoppedValue_le_snellEnvelope
+  MathFinLib.condExp_stoppedValue_le_snellEnvelope
 
 attribute [blueprint "thm:snell-envelope"
   (title := "Snell's theorem: the envelope is the value of optimal stopping")
@@ -432,21 +432,21 @@ attribute [blueprint "thm:snell-envelope"
   expectation at $0$ is the supremum of $E[Z_\tau]$ over the stopping times $\tau \le N$,
   attained by the first time the envelope meets the reward. The minimality holds more generally
   for a set of exercise dates (`snellEnvelope_le_supermartingale`). -/)]
-  MathFin.snellEnvelope_optimalStopping
+  MathFinLib.snellEnvelope_optimalStopping
 
 attribute [blueprint "thm:exponential-martingale-independent-increments"
   (title := "Exponential martingale from independent increments")
   (statement := /-- Let $X$ be adapted with integrable $e^{X_t}$. If each increment $X_t-X_s$
   is independent of the past at $s$ and has exponential mean $e^{\psi(t)-\psi(s)}$, then
   $e^{X_t-\psi(t)}$ is a martingale. -/)]
-  MathFin.martingale_exp_sub_of_indep_increments
+  MathFinLib.martingale_exp_sub_of_indep_increments
 
 attribute [blueprint "thm:martingale-transform"
   (title := "Martingale transform")
   (statement := /-- For a martingale $M$ and a bounded predictable $A$ on a finite measure
   space, $(A \cdot M)_n = \sum_{k<n} \langle A_{k+1}, M_{k+1} - M_k \rangle$ is a martingale:
   the discrete stochastic integral, and the gains process of a trading strategy. -/)]
-  MathFin.martingaleTransform_isMartingale
+  MathFinLib.martingaleTransform_isMartingale
 
 attribute [blueprint "thm:doob-decomposition"
   (title := "Doob decomposition")
@@ -455,7 +455,7 @@ attribute [blueprint "thm:doob-decomposition"
   $\mathcal{F}_n$-measurable) with $A_0 = 0$; the decomposition is unique up to almost-sure
   equality. It is Mathlib's `martingalePart` and `predictablePart`, packaged as the textbook
   existence-and-uniqueness statement. -/)]
-  MathFin.doob_decomposition
+  MathFinLib.doob_decomposition
 
 attribute [blueprint "thm:doob-maximal-inequality"
   (title := "Doob's $L^p$ maximal inequality")
@@ -479,7 +479,7 @@ attribute [blueprint "thm:martingale-convergence"
   (statement := /-- A real martingale on a finite measure space with $\sup_n \|f_n\|_{L^2} \le
   R$ converges almost surely and in $L^2$ to its limit process. The $L^2$-bounded case only;
   the $L^1$-bounded theorem by upcrossings is Mathlib's and is not restated. -/)]
-  MathFin.martingale_ae_tendsto_and_eLpNorm_two_tendsto
+  MathFinLib.martingale_ae_tendsto_and_eLpNorm_two_tendsto
 
 -- ===== probability/martingales: Continuous martingales =====
 
@@ -493,7 +493,7 @@ attribute [blueprint "thm:bracket-compensator"
   $(a,b]\times\Omega$, is $\mathcal{B}(\mathbb{R}_{\ge 0})\otimes \mathcal{F}_b$-measurable.
   The bracket is the pathwise integral $\int\varphi^2\,dt$; that it is the limit of the
   realized quadratic variation is the frontier node `thm:bracket-quadratic-variation`. -/)]
-  MathFin.BracketCompensator.condExp_sq_sub_bracket
+  MathFinLib.BracketCompensator.condExp_sq_sub_bracket
 
 attribute [blueprint "thm:finite-variation-local-martingale"
   (title := "A continuous local martingale of finite variation vanishes")
@@ -506,7 +506,7 @@ attribute [blueprint "thm:finite-variation-local-martingale"
   locally bounded variation and needs nothing of the filtration; its companions in the module, the
   almost-sure-variation version and the uniqueness of the semimartingale decomposition
   `ae_forall_eq_of_decomposition`, assume the filtration $P$-complete. -/)]
-  MathFin.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
+  MathFinLib.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
 
 -- ===== probability/brownian: Brownian calculus =====
 
@@ -546,7 +546,7 @@ attribute [blueprint "thm:first-passage-increment"
   $a + b$ is independent of the past and has the law of $\tau_b$. For $u>0$, the reflection
   principle gives $P(\tau_a \le u) = 2\Phi(-a/\sqrt u)$, which tends to one as $u$ grows. The
   strong Markov property restarts the path at $\tau_a$. -/)]
-  MathFin.measure_inter_hittingAfter_Ici_add_le
+  MathFinLib.measure_inter_hittingAfter_Ici_add_le
 
 attribute [blueprint "thm:reflected-ou-half-normal"
   (title := "Reflected Ornstein–Uhlenbeck law at a fixed time")
@@ -560,7 +560,7 @@ attribute [blueprint "thm:reflected-ou-half-normal"
   Brownian path at a fixed time is the maximum of its time-reversed increments, whose law is given
   by the reflection principle. Reflection at the zero floor and additive noise only; this is not
   an instance of a Lipschitz-diffusion reflected SDE theorem. -/)]
-  MathFin.ReflectedOU.reflectedOUSolution_hasLaw
+  MathFinLib.ReflectedOU.reflectedOUSolution_hasLaw
 
 attribute [blueprint "thm:running-minimum-drift"
   (title := "Running minimum of a Brownian motion with drift")
@@ -570,7 +570,7 @@ attribute [blueprint "thm:running-minimum-drift"
   + e^{-2mb/\sigma^2}\,\Phi\big(\tfrac{-b + mT}{\sigma\sqrt T}\big)$. Girsanov removes the
   drift, and the joint law of the running maximum and the endpoint, tilted by the Girsanov density,
   gives the two terms; the strict inequality has the same probability. -/)]
-  MathFin.Contracts.BlackScholes.measure_exists_drift_le
+  MathFinLib.Contracts.BlackScholes.measure_exists_drift_le
 
 attribute [blueprint "thm:brownian-nowhere-differentiable"
   (title := "Brownian paths are nowhere differentiable")
@@ -586,7 +586,7 @@ attribute [blueprint "thm:quadratic-variation"
   (B_{t_{k+1}}-B_{t_k})^2 \to T$ in $L^2$ at rate $2T^2/n$: realized variance accumulates
   linearly in time at unit rate — the root of the "$\sigma^2 \cdot$ time" that pervades
   pricing. -/)]
-  MathFin.QuadraticVariationL2.tendsto_qv
+  MathFinLib.QuadraticVariationL2.tendsto_qv
 
 attribute [blueprint "def:ito-integral-clm"
   (title := "Itô integral and Itô isometry")
@@ -597,14 +597,14 @@ attribute [blueprint "def:ito-integral-clm"
   rectangles) and `LinearMap.extendOfNorm`; on adapted simple integrands the cross terms of
   the isometry vanish by the weak Markov property, which is where Itô departs from Wiener. The
   Wiener integral of a deterministic integrand is the special case. -/)]
-  MathFin.ItoIntegralCovariation.itoIsometry
+  MathFinLib.ItoIntegralCovariation.itoIsometry
 
 attribute [blueprint "def:common-filtration-ito-integral"
   (title := "Itô integral on a common filtration")
   (statement := /-- For a Brownian driver relative to a given filtration, the terminal Itô
   integral extends the elementary increment sums to a continuous linear map from the
   predictable square-integrable kernels on $[0,T]$ to square-integrable random variables. -/)]
-  MathFin.FilteredIto.CommonIntegral.itoIntegralCLMT
+  MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT
 
 attribute [blueprint "thm:ito-formula-c2"
   (title := "Itô's formula")
@@ -616,7 +616,7 @@ attribute [blueprint "thm:ito-formula-c2"
   Itô integral. The textbook $C^2$ scope, as an identity of processes. One real Brownian
   motion and a finite horizon $[0,T]$; the multi-dimensional formula and jumps are not
   covered. -/)]
-  MathFin.ItoFormulaAdapted.ito_formula_adapted_unbounded_process
+  MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process
 
 attribute [blueprint "thm:ito-formula-2d"
   (title := "Two-process Itô formula")
@@ -629,7 +629,7 @@ attribute [blueprint "thm:ito-formula-2d"
   (f_x\sigma + f_y\tau)\,dB\bigr)_t$; the cross term $\sigma\tau$ is derived. One driver, the
   natural filtration; the formula for a finite state driven by a Brownian family on one
   filtration is `ito_formula` and `ito_formula_localised`. -/)]
-  MathFin.ItoFormulaAdapted.ito_formula_adapted_two_factor_process
+  MathFinLib.ItoFormulaAdapted.ito_formula_adapted_two_factor_process
 
 attribute [blueprint "thm:martingale-representation"
   (title := "Martingale representation theorem")
@@ -641,13 +641,13 @@ attribute [blueprint "thm:martingale-representation"
   every $F \in L^2(\mathcal{F}^B_T)$ is $F = E[F] + \int_0^T \varphi\,dB$ for a *unique*
   $\varphi$ (`exists_itoIntegral_representation`): the range of the Itô isometry is closed,
   and Wiener-exponential totality kills the orthogonal remainder. One dimension, $L^2$ only. -/)]
-  MathFin.martingale_representation
+  MathFinLib.martingale_representation
 
 attribute [blueprint "def:continuous-doleans-exponential"
   (title := "Continuous Doléans exponential")
   (statement := /-- For a supplied terminal stochastic integral $W$ and integrand $\theta$,
   the terminal exponential is $\exp(-W-\tfrac12\int_0^T\theta_s^2\,ds)$. -/)]
-  MathFin.contDoleansExp
+  MathFinLib.contDoleansExp
 
 attribute [blueprint "thm:girsanov-brownian-characterisation"
   (title := "Girsanov's theorem")
@@ -658,7 +658,7 @@ attribute [blueprint "thm:girsanov-brownian-characterisation"
   increments independent of $\mathcal{F}_s$. With continuous paths for $B$ it is a Brownian
   motion under $Q$ (`Btheta_isBrownianReal_predictable_of_bdd`). The measure is the
   horizon-$T$ one; unbounded $\theta$ under Novikov's condition is `thm:novikov-girsanov`. -/)]
-  MathFin.Btheta_isFilteredPreBrownian_predictable_of_bdd
+  MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd
 
 attribute [blueprint "thm:novikov-girsanov"
   (title := "Girsanov's theorem under Novikov's condition")
@@ -671,7 +671,7 @@ attribute [blueprint "thm:novikov-girsanov"
   $\mathcal{N}(0,t-s)$ increments, each independent of $\mathcal{F}_s$. The bounded theorem is
   the input, passed to the limit over the truncations of $\theta$. That $t \mapsto Z_t$ is a
   martingale and the path continuity of $B^\theta$ are not stated. -/)]
-  MathFin.girsanov_of_novikov
+  MathFinLib.girsanov_of_novikov
 
 attribute [blueprint "thm:girsanov-continuous-emm"
   (title := "Girsanov EMM from the Itô tower")
@@ -683,7 +683,7 @@ attribute [blueprint "thm:girsanov-continuous-emm"
   equivalent martingale measure is derived from the Itô integral, not the Wald exponential alone.
   The martingale property is the exponential-martingale field of `thm:novikov-girsanov` at
   $a = \sigma$. That $t \mapsto Z_t$ is a martingale is not stated. -/)]
-  MathFin.discounted_isEMM_of_novikov
+  MathFinLib.discounted_isEMM_of_novikov
 
 attribute [blueprint "thm:sde-strong-solution"
   (title := "The Picard map of a Lipschitz SDE has a unique fixed point on every horizon")
@@ -693,7 +693,7 @@ attribute [blueprint "thm:sde-strong-solution"
   with constant $(2(TL_b^2+L_\sigma^2)T)^n/n!$. The fixed point is an $L^2(dt\otimes dP)$
   class; a continuous adapted representative on every horizon, with pathwise uniqueness, is
   `thm:sde-continuous-solution`. -/)]
-  MathFin.SDEExistence.picardMap_exists_unique_fixedPoint_any_horizon
+  MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint_any_horizon
 
 attribute [blueprint "thm:sde-continuous-solution"
   (title := "Continuous strong solutions on every horizon")
@@ -706,7 +706,7 @@ attribute [blueprint "thm:sde-continuous-solution"
   point, hence indistinguishable from $X$ on $[0,T]$ (pathwise uniqueness, with no continuity
   assumed on the competitor). The Brownian motion is the natural filtration's, with continuous
   paths. -/)]
-  MathFin.FilteredIto.exists_continuous_lipschitz_sde
+  MathFinLib.FilteredIto.exists_continuous_lipschitz_sde
 
 attribute [blueprint "thm:ito-integral-martingale"
   (title := "General-integrand Itô process is a martingale")
@@ -717,7 +717,7 @@ attribute [blueprint "thm:ito-integral-martingale"
   guard of the Brownian market is stated: `pricesGainsAtZero_self` is derived through it. Paths
   are not claimed continuous here; the continuous modification is the local-martingale
   statement. -/)]
-  MathFin.ItoIntegralProcessGeneral.itoProcess_isMartingale
+  MathFinLib.ItoIntegralProcessGeneral.itoProcess_isMartingale
 
 attribute [blueprint "thm:stochastic-fubini"
   (title := "Stochastic Fubini theorem for the Itô integral")
@@ -728,7 +728,7 @@ attribute [blueprint "thm:stochastic-fubini"
   continuous linear map out of $L^2$ of a finite measure (`stochFubini_ofCLM`), the Wiener
   integral included (`stochFubini_wiener`). The swap for the integral as a process in $t$ is
   `thm:stochastic-fubini-process`. -/)]
-  MathFin.StochasticFubini.stochFubini_ito
+  MathFinLib.StochasticFubini.stochFubini_ito
 
 attribute [blueprint "thm:stochastic-fubini-process"
   (title := "Stochastic Fubini for the integral process")
@@ -741,7 +741,7 @@ attribute [blueprint "thm:stochastic-fubini-process"
   making the integral path a continuous linear map into $L^2(\Omega; C([0,T]))$
   (Doob's $L^2$ inequality bounds its norm by $2$) and taking a jointly measurable version of
   that $L^2$-valued family (`stochFubini_exists_versions`). -/)]
-  MathFin.StochasticFubini.stochFubini_exists_versions
+  MathFinLib.StochasticFubini.stochFubini_exists_versions
 
 attribute [blueprint "thm:ito-product-rule"
   (title := "Itô's product rule")
@@ -751,7 +751,7 @@ attribute [blueprint "thm:ito-product-rule"
   \int_0^t (Xc + Yb + \sigma\tau)\,ds + \int_0^t (X\tau + Y\sigma)\,dB$: the cross term
   $\int\sigma\tau\,ds$ is derived, by polarisation from the one-process formula. This is Itô's
   formula for $f(x,y) = xy$ only. -/)]
-  MathFin.ItoFormulaAdapted.ito_product_rule_process
+  MathFinLib.ItoFormulaAdapted.ito_product_rule_process
 
 attribute [blueprint "thm:levy-characterization"
   (title := "Lévy's characterization of Brownian motion")
@@ -761,7 +761,7 @@ attribute [blueprint "thm:levy-characterization"
   `isFilteredPreBrownian_of_localMartingale`. The hypothesis is that $M^2 - t$ is a local
   martingale, not that a quadratic variation process $\langle M\rangle$ equals $t$: no
   quadratic variation is constructed for a general continuous local martingale. -/)]
-  MathFin.LevyCharacterization.isBrownianReal_of_localMartingale
+  MathFinLib.LevyCharacterization.isBrownianReal_of_localMartingale
 
 attribute [blueprint "thm:local-martingale-iff-zero-drift"
   (title := "A drift plus a local martingale is a local martingale iff the drift vanishes")
@@ -774,7 +774,7 @@ attribute [blueprint "thm:local-martingale-iff-zero-drift"
   abstract in $M$ and needs the filtration to be $P$-complete; its instance at the library's Itô
   process, on a finite horizon and for the null-augmented Brownian filtration, is
   \texttt{thm:ito-process-local-martingale-iff-zero-drift}. -/)]
-  MathFin.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero
+  MathFinLib.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero
 
 attribute [blueprint "thm:ito-process-local-martingale-iff-zero-drift"
   (title := "An Itô process is a local martingale iff its drift vanishes")
@@ -788,7 +788,7 @@ attribute [blueprint "thm:ito-process-local-martingale-iff-zero-drift"
   \int_0^{t \wedge T} b\,ds + M$ with $M$ the repaired Itô integral, and the proof is the
   uniqueness of the semimartingale decomposition for it. The statement is for a version of the
   process, continuous on every path, on the horizon $[0, T]$ only. -/)]
-  MathFin.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero
+  MathFinLib.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero
 
 attribute [blueprint "thm:sde-pathwise-uniqueness"
   (title := "Pathwise uniqueness for Itô SDEs with Lipschitz coefficients")
@@ -800,13 +800,13 @@ attribute [blueprint "thm:sde-pathwise-uniqueness"
   every $t \in [0, T]$. The Itô isometry on $[0, s]$ gives the diffusion energy bound with
   constant $L_\sigma^2$, and an $L^2$-energy Grönwall argument
   (`IsL2SolutionPair.uniqueness`, for any diffusion operator with such a bound) closes it. -/)]
-  MathFin.IsL2SolutionPair.uniqueness_ito
+  MathFinLib.IsL2SolutionPair.uniqueness_ito
 
 attribute [blueprint "def:brownian-natural-filtration"
   (title := "Natural Brownian filtration")
   (statement := /-- The filtration $\mathcal F^B_t = \sigma(B_u : u \le t)$ generated by a
   process $B$ with measurable coordinates: Mathlib's natural filtration of $B$. -/)]
-  MathFin.ItoIntegralL2.natFiltration
+  MathFinLib.ItoIntegralL2.natFiltration
 
 attribute [blueprint "def:wiener-integral"
   (title := "Wiener integral")
@@ -815,7 +815,7 @@ attribute [blueprint "def:wiener-integral"
   $L^2((0,T]) \to L^2(\mu)$ extending the map that sends the indicator of $(s,t]$,
   $0 \le s \le t \le T$, to the increment $B_t - B_s$. It preserves the norm
   (`wienerIntegralLp_norm`). -/)]
-  MathFin.WienerIntegralL2.wienerIntegralLp
+  MathFinLib.WienerIntegralL2.wienerIntegralLp
 
 -- ===== probability/jumps: Jumps =====
 
@@ -824,7 +824,7 @@ attribute [blueprint "thm:compound-poisson-mgf"
   (statement := /-- For i.i.d. claims $X_i$, the MGF of the $n$-claim sum averaged over $n
   \sim \mathrm{Poisson}(\lambda)$ is $\exp(\lambda(M_X(t) - 1))$. The statement is in this
   mixture form; no claim-count process is constructed. -/)]
-  MathFin.compoundPoisson_mgf
+  MathFinLib.compoundPoisson_mgf
 
 attribute [blueprint "thm:compound-poisson-wald"
   (title := "Wald's identity for a Poisson count")
@@ -832,7 +832,7 @@ attribute [blueprint "thm:compound-poisson-wald"
   integrable summands $X_i$, the random sum has mean
   $\mathbb E[\sum_{i<N} X_i] = \Lambda\,\mathbb E[X_0]$. It is the aggregate-claims mean of the
   Cramér–Lundberg model and the jump part of the jump-diffusion mean. -/)]
-  MathFin.IsCompoundPoisson.integral_compoundSum
+  MathFinLib.IsCompoundPoisson.integral_compoundSum
 
 attribute [blueprint "def:poisson-random-measure"
   (title := "Poisson random measure")
@@ -841,7 +841,7 @@ attribute [blueprint "def:poisson-random-measure"
   intensity is $\mathrm{Poisson}(\hat\nu(B))$, and the counts on all the regions disjoint from
   $D$ are jointly independent of $N(D)$. The jump object of the compensated-Poisson integral and
   of its martingales. -/)]
-  MathFin.PoissonRandomMeasure
+  MathFinLib.PoissonRandomMeasure
 
 attribute [blueprint "thm:compensated-poisson-integral"
   (title := "Compensated-Poisson integral")
@@ -855,14 +855,14 @@ attribute [blueprint "thm:compensated-poisson-integral"
   difference from $\int H^2\,d\hat\nu$ has mean zero (`integral_jumpQV_clipSimple`,
   `integral_jumpQV_sub_compensator`). The quadratic variation is not stated for a general $H$ of
   the closure. -/)]
-  MathFin.martingale_levyIntegralProcess_eLpNorm_le
+  MathFinLib.martingale_levyIntegralProcess_eLpNorm_le
 
 attribute [blueprint "def:poisson-process"
   (title := "Poisson process")
   (statement := /-- A counting process $N$ of rate $\lambda$: measurable counts, $N_0 = 0$,
   nondecreasing right-continuous paths, independent increments in Mathlib's sense, and
   $N_t - N_s \sim \mathrm{Poisson}(\lambda(t-s))$ for $s \le t$. -/)]
-  MathFin.IsPoissonProcess
+  MathFinLib.IsPoissonProcess
 
 attribute [blueprint "thm:poisson-process-wald"
   (title := "Wald's identity along a Poisson process")
@@ -870,7 +870,7 @@ attribute [blueprint "thm:poisson-process-wald"
   $X_i$ independent of the count $N_t$, the sum $\sum_{i < N_t} X_i$ is compound Poisson of
   intensity $\lambda t$, and $E[\sum_{i < N_t} X_i] = \lambda t\, E[X_0]$. Only the count at the
   fixed time $t$ enters; the process-level compound Poisson process is not stated. -/)]
-  MathFin.IsPoissonProcess.integral_compoundSum
+  MathFinLib.IsPoissonProcess.integral_compoundSum
 
 attribute [blueprint "thm:poisson-interarrival-iid"
   (title := "Poisson interarrivals are iid exponential")
@@ -880,7 +880,7 @@ attribute [blueprint "thm:poisson-interarrival-iid"
   are independent and each has the $\mathrm{Exp}(\lambda)$ law. The law of $(S_1, \dots, S_n)$ is
   identified with that of the partial sums of $n$ i.i.d. $\mathrm{Exp}(\lambda)$ variables on
   boxes of separated windows, without the strong Markov property or joint densities. -/)]
-  MathFin.IsPoissonProcess.interarrival_iid
+  MathFinLib.IsPoissonProcess.interarrival_iid
 
 -- ===== probability/gaussian: Gaussian analysis =====
 
@@ -896,13 +896,13 @@ attribute [blueprint "thm:feynman-kac-heat-eq"
   E[f''(B_s)]\,ds$ for $f$ with $f, f', f''$ bounded and $f''$ continuous is
   `expectation_ito`. Only the heat-equation case: variable coefficients, killing and the
   terminal-value form are the frontier node `thm:feynman-kac-variable-coefficient`. -/)]
-  MathFin.FeynmanKacHeatEquation.feynmanU_heat_equation
+  MathFinLib.FeynmanKacHeatEquation.feynmanU_heat_equation
 
 attribute [blueprint "def:standard-normal-cdf"
   (title := "Standard normal distribution function Φ")
   (statement := /-- $\Phi(x) = P(Z \le x)$ for $Z \sim N(0,1)$: the function the closed-form
   prices, Greeks and Gaussian risk figures of the library are written in. -/)]
-  MathFin.Phi
+  MathFinLib.Phi
 
 attribute [blueprint "def:real-erf"
   (title := "The error function erf, erfc and erfinv")
@@ -911,14 +911,14 @@ attribute [blueprint "def:real-erf"
   $\operatorname{erfinv}$ the inverse of $\operatorname{erf}$ on $(-1,1)$: odd, strictly
   increasing, with limits $\pm1$ and derivative $\tfrac{2}{\sqrt\pi}e^{-x^2}$, so that
   $\operatorname{erf}(x) = \tfrac{2}{\sqrt\pi}\int_0^x e^{-t^2}\,dt$. -/)]
-  MathFin.erf
+  MathFinLib.erf
 
 attribute [blueprint "thm:gaussian-quantile"
   (title := "Gaussian quantile function")
   (statement := /-- For $p \in (0,1)$ the $p$-quantile of $N(m, v)$ is $m +
   \sqrt{v}\,\Phi^{-1}(p)$, where $\Phi^{-1}$ is the inverse of $\Phi$ on $(0,1)$
   (`Phi_PhiInv`). -/)]
-  MathFin.quantile_gaussianReal
+  MathFinLib.quantile_gaussianReal
 
 -- ===== probability/laws: Laws =====
 
@@ -927,14 +927,14 @@ attribute [blueprint "def:quantile"
   (statement := /-- The quantile function of a law $\mu$ on $\mathbb{R}$, $q_\mu(p) = \inf\{x
   \mid p \le F_\mu(x)\}$, the generalized inverse of its CDF. Its values are meaningful for $p
   \in (0,1)$. -/)]
-  MathFin.quantile
+  MathFinLib.quantile
 
 attribute [blueprint "thm:quantile-transform"
   (title := "Quantile transform and probability integral transform")
   (statement := /-- For a probability measure $\mu$ on $\mathbb{R}$ the quantile function
   pushes the uniform law on $(0,1)$ to $\mu$. Conversely, if $X$ has law $\mu$ with continuous
   distribution function $F$, then $F(X)$ is uniform on $(0,1)$ (`hasLaw_cdf`). -/)]
-  MathFin.hasLaw_quantile
+  MathFinLib.hasLaw_quantile
 
 attribute [blueprint "def:exp-moment-index"
   (title := "The two exponential-moment indices of a law in a scale")
@@ -950,7 +950,7 @@ attribute [blueprint "def:exp-moment-index"
   law on the nonnegative reals with all moments finite and unbounded support exactly when $w$
   has no sharp rises, Gulisashvili's condition
   (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`). -/)]
-  MathFin.expMomentIndex
+  MathFinLib.expMomentIndex
 
 -- ===== probability/dependence: Dependence =====
 
@@ -962,14 +962,14 @@ attribute [blueprint "thm:marshall-olkin"
   survival function is the credit survival curve of the constant hazard
   $\lambda_0+\lambda_1+\lambda_2$. The default-indicator covariance is
   `covariance_indicator_marshallOlkin`; it is not normalised to a correlation. -/)]
-  MathFin.marshallOlkin_firstToDefault_survivalFunction
+  MathFinLib.marshallOlkin_firstToDefault_survivalFunction
 
 attribute [blueprint "def:gaussian-factor-copula"
   (title := "One-factor Gaussian copula")
   (statement := /-- The copula on $n$ names of the latent vector $X_i = \rho Z_0 +
   \sqrt{1-\rho^2}\,Z_i$ with independent standard normals; it is a copula for $\rho \in
   [-1,1]$ (`isCopula_gaussianFactorCopula`, the tagged declaration). -/)]
-  MathFin.isCopula_gaussianFactorCopula
+  MathFinLib.isCopula_gaussianFactorCopula
 
 attribute [blueprint "def:copula"
   (title := "Copula")
@@ -977,7 +977,7 @@ attribute [blueprint "def:copula"
   of which is uniformly distributed on $(0,1)$ (the measure-first definition); its
   distribution function $u \mapsto C(u)$ is a copula in the sense of McNeil–Frey–Embrechts,
   Definition 7.1. -/)]
-  MathFin.IsCopula
+  MathFinLib.IsCopula
 
 attribute [blueprint "thm:frechet-hoeffding"
   (title := "Fréchet–Hoeffding bounds")
@@ -985,7 +985,7 @@ attribute [blueprint "thm:frechet-hoeffding"
   coordinate $i$ and every $u \in [0,1]^\iota$, so $C \le \min_i u_i$; and $C(u) \ge \sum_i
   u_i - (d-1)$ (`sum_sub_le_measureReal_Iic`). For $d \ge 3$ the lower bound is not itself a
   copula (`not_exists_isCopula_frechetLower`). -/)]
-  MathFin.IsCopula.measureReal_Iic_le
+  MathFinLib.IsCopula.measureReal_Iic_le
 
 attribute [blueprint "thm:sklar"
   (title := "Sklar's theorem")
@@ -996,7 +996,7 @@ attribute [blueprint "thm:sklar"
   margins $\mu_i$, the quantile transform $(q_{\mu_i}(V_i))_i$ of $V \sim C$ has joint
   distribution function $C(F_{\mu_i}(x_i))$ (`measureReal_quantile_le_eq`). Continuous margins
   for the first statement; arbitrary margins are `thm:sklar-general`. -/)]
-  MathFin.measureReal_le_eq_copulaOf
+  MathFinLib.measureReal_le_eq_copulaOf
 
 attribute [blueprint "thm:sklar-general"
   (title := "Sklar's theorem for arbitrary margins")
@@ -1007,7 +1007,7 @@ attribute [blueprint "thm:sklar-general"
   which are uniform (`hasLaw_distributionalTransform`); $X_i = q_i(U_i)$ almost surely. Only
   existence: the copula is not unique when a margin has atoms, and uniqueness is not proved
   there. -/)]
-  MathFin.exists_isCopula_measureReal_le_eq
+  MathFinLib.exists_isCopula_measureReal_le_eq
 
 attribute [blueprint "thm:hoeffding-covariance"
   (title := "Hoeffding's covariance identity")
@@ -1016,7 +1016,7 @@ attribute [blueprint "thm:hoeffding-covariance"
   distribution functions $F_X, F_Y$ are continuous, the joint law $C$ of $(F_X(X), F_Y(Y))$ is a
   copula (Sklar) and $\mathrm{Cov}(X,Y) = \iint \bigl(C(F_X(x), F_Y(y)) -
   F_X(x)F_Y(y)\bigr)\,dx\,dy$, with $C(u, v)$ its distribution function. -/)]
-  MathFin.covariance_eq_integral_copulaOf
+  MathFinLib.covariance_eq_integral_copulaOf
 
 -- ===== probability/analysis: Analysis and convexity =====
 
@@ -1026,7 +1026,7 @@ attribute [blueprint "def:constant-rate-factor"
   factor of a flat short rate and the survival probability of a flat hazard rate. The
   zero-coupon bond formula and the flat-hazard survival probability are defined as it, and the
   survival curve of an intensity is it when the intensity is constant. -/)]
-  MathFin.constantRateFactor
+  MathFinLib.constantRateFactor
 
 attribute [blueprint "thm:cone-separation"
   (title := "Separation theorem for closed convex cones")
@@ -1034,7 +1034,7 @@ attribute [blueprint "thm:cone-separation"
   and $x_0 \notin C$, there is $p$ with $\langle p, v\rangle \le 0$ for all $v \in C$ and
   $\langle p, x_0\rangle > 0$. The engine of the finite-state representation of coherent risk
   measures. Finite dimension only. -/)]
-  MathFin.exists_separating_of_not_mem_cone
+  MathFinLib.exists_separating_of_not_mem_cone
 
 attribute [blueprint "thm:stiemke"
   (title := "Stiemke's lemma")
@@ -1043,7 +1043,7 @@ attribute [blueprint "thm:stiemke"
   $v \in V$. Derived from the separation of a closed convex cone from the simplex. The
   engine of the finite-space fundamental theorem: applied to the gains subspace it yields
   the equivalent martingale measure. -/)]
-  MathFin.exists_pos_dual_of_disjoint_stdSimplex
+  MathFinLib.exists_pos_dual_of_disjoint_stdSimplex
 
 attribute [blueprint "thm:isometry-extension"
   (title := "An isometry on a dense subspace extends to the closure")
@@ -1060,14 +1060,14 @@ attribute [blueprint "def:sharpe-ratio"
   (title := "Sharpe ratio")
   (statement := /-- $(\mu - r_f)/\sigma$, the excess return per unit of volatility, of given
   numbers $\mu$, $r_f$, $\sigma$. -/)]
-  MathFin.sharpeRatio
+  MathFinLib.sharpeRatio
 
 attribute [blueprint "thm:empirical-cdf-strong-law"
   (title := "Strong law for the empirical distribution function")
   (statement := /-- For pairwise independent draws with a common law, almost surely the empirical
   CDF converges to that CDF at every point. No continuity of the law is assumed. The uniform
   convergence is `thm:glivenko-cantelli`. -/)]
-  MathFin.tendsto_empiricalCDF_ae
+  MathFinLib.tendsto_empiricalCDF_ae
 
 attribute [blueprint "thm:glivenko-cantelli"
   (title := "Glivenko–Cantelli theorem")
@@ -1075,7 +1075,7 @@ attribute [blueprint "thm:glivenko-cantelli"
   empirical distribution function converges to the CDF of $\mu$ uniformly on $\mathbb{R}$
   almost surely. Etemadi's strong law at the points of a finite quantile grid, for the half-lines
   $(-\infty, x]$ and $(-\infty, x)$, plus monotonicity. -/)]
-  MathFin.tendstoUniformly_empiricalCDF_ae
+  MathFinLib.tendstoUniformly_empiricalCDF_ae
 
 attribute [blueprint "thm:quantile-convergence-in-distribution"
   (title := "Quantiles under convergence in distribution")
@@ -1084,7 +1084,7 @@ attribute [blueprint "thm:quantile-convergence-in-distribution"
   to the $\alpha$-quantile of the law of $Z$ (portmanteau at atomless points on either side of
   the quantile). The converse direction is not proved, and the large-portfolio limit of
   `Risk/Credit/VasicekIRB.lean` is stated through almost-sure convergence. -/)]
-  MathFin.tendsto_quantile_of_tendstoInDistribution
+  MathFinLib.tendsto_quantile_of_tendstoInDistribution
 
 attribute [blueprint "thm:monte-carlo-consistency"
   (title := "Consistency of the Monte Carlo sample mean")
@@ -1092,7 +1092,7 @@ attribute [blueprint "thm:monte-carlo-consistency"
   measurable space and a measurable payoff $H$ with $H(Z_0)$ integrable, the sample mean
   $\frac1n\sum_{i<n} H(Z_i)$ converges almost surely to $E[H(Z_0)]$ (Etemadi's strong law). That
   the mean is a price, and the central limit theorem for the error, are not part of this node. -/)]
-  MathFin.MonteCarlo.sampleMean_tendsto_ae
+  MathFinLib.MonteCarlo.sampleMean_tendsto_ae
 
 attribute [blueprint "thm:monte-carlo-pricing"
   (title := "Monte Carlo pricing of a measurable European payoff")
@@ -1105,21 +1105,21 @@ attribute [blueprint "thm:monte-carlo-pricing"
   market under its Girsanov pricing measure, and the existing call and put are instances.
   The CLT uses the true variance; no studentized confidence interval
   or discretization-error bound is asserted. -/)]
-  MathFin.Market.IsPricingMeasure.monteCarlo_european
+  MathFinLib.Market.IsPricingMeasure.monteCarlo_european
 
 -- ===== market: Positions and markets =====
 
 attribute [blueprint "def:contract"
   (title := "Contract")
   (statement := /-- A contract says what is paid and when, built from payoffs by combination. -/)]
-  MathFin.Contracts.Contract
+  MathFinLib.Contracts.Contract
 
 attribute [blueprint "def:contract-value"
   (title := "Value of a cashflow claim")
   (statement := /-- The value is the $Q$-expectation of the discounted cashflows of the claim
   selected at each outcome. A constant selection gives the value of a fixed contract or terminal
   claim, and exercise at a stopping time selects the date and payoff of its single cashflow. -/)]
-  MathFin.Contracts.HasCashflows.valueOf
+  MathFinLib.Contracts.HasCashflows.valueOf
 
 attribute [blueprint "thm:continuous-down-out-call"
   (title := "The continuously monitored down-and-out Black–Scholes call")
@@ -1127,14 +1127,14 @@ attribute [blueprint "thm:continuous-down-out-call"
   the continuously monitored knock-out call is worth the vanilla call at spot $S$ less
   $(H/S)^{2r/\sigma^2-1}$ times the call at spot $H^2/S$. Reflection of the drifted Brownian
   driver prices the barrier-hit leg and in–out parity gives the cashflow value. -/)]
-  MathFin.Contracts.BlackScholes.value_continuousDownOutCall_eq_image
+  MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall_eq_image
 
 attribute [blueprint "def:market"
   (title := "Market")
   (statement := /-- A market: a measurable space with a reference measure $P$ and a filtration
   $\mathcal{F}$, the adapted prices of the traded assets, and a strictly positive adapted
   numéraire. -/)]
-  MathFin.Market
+  MathFinLib.Market
 
 attribute [blueprint "def:pricing-measure"
   (title := "Pricing measure")
@@ -1142,7 +1142,7 @@ attribute [blueprint "def:pricing-measure"
   events as $P$ among the events known at $T$ (the restrictions to $\mathcal{F}_T$ are
   mutually absolutely continuous), under which every deflated asset, frozen at $T$, is an
   $\mathcal{F}$-martingale. -/)]
-  MathFin.Market.IsPricingMeasure
+  MathFinLib.Market.IsPricingMeasure
 
 attribute [blueprint "def:stock-price-model"
   (title := "Stock-price model")
@@ -1158,7 +1158,7 @@ attribute [blueprint "def:stock-price-model"
   delivered at any date is worth $x_0$, and at every positive date it exceeds every level with
   positive probability (`Market.IsStockPriceModel.price_pay_obs`,
   `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). -/)]
-  MathFin.Market.IsStockPriceModel
+  MathFinLib.Market.IsStockPriceModel
 
 attribute [blueprint "thm:change-of-numeraire"
   (title := "Change of numéraire")
@@ -1166,7 +1166,7 @@ attribute [blueprint "thm:change-of-numeraire"
   density $N_TB_0/(N_0B_T)$ with respect to $Q$ satisfies $N_0E^{Q^N}[X/N_T] = B_0E^Q[X/B_T]$.
   When $E^Q[N_T/B_T] = N_0/B_0$ and $B_0, N_0 > 0$, $Q^N$ is a probability measure equivalent
   to $Q$ (`numeraireMeasure_isEquivProbMeasure`). A pricing identity at one date; no dynamics. -/)]
-  MathFin.changeOfNumeraire
+  MathFinLib.changeOfNumeraire
 
 attribute [blueprint "thm:one-date-market"
   (title := "The one-date market and its pricing measures")
@@ -1178,7 +1178,7 @@ attribute [blueprint "thm:one-date-market"
   jump-diffusion and insured markets are its instances. Up to $\tau$ it is the market of a value
   revealed at the deterministic date $\tau$, and its pricing measures are that market's
   (`Market.IsPricingMeasure.congr`). -/)]
-  MathFin.Market.isPricingMeasure_oneDate
+  MathFinLib.Market.isPricingMeasure_oneDate
 
 attribute [blueprint "thm:revealed-market"
   (title := "The market of a value revealed at a random time")
@@ -1211,7 +1211,7 @@ attribute [blueprint "thm:revealed-market"
   a stock-price model (`def:stock-price-model`) whose asset starts at its initial price in every
   scenario (`Market.exists_isStockPriceModel_map_asset_eq`): Gulisashvili's standing assumptions,
   where the rate is nonnegative, and his class $PF_\infty$. -/)]
-  MathFin.Market.isPricingMeasure_revealed
+  MathFinLib.Market.isPricingMeasure_revealed
 
 -- ===== valuation/general: Arbitrage pricing =====
 
@@ -1225,13 +1225,13 @@ attribute [blueprint "thm:continuous-ftap"
   The Black–Scholes instance is that the discounted geometric Brownian motion is a martingale
   under the risk-neutral measure (`discountedGBM_isMartingale`, straight from the Wald
   exponential) and so admits no simple arbitrage (`discountedGBM_noArbitrageSimple`). -/)]
-  MathFin.ContinuousMarket.isEMM_noArbitrageSimple
+  MathFinLib.ContinuousMarket.isEMM_noArbitrageSimple
 
 attribute [blueprint "def:emm"
   (title := "Equivalent martingale measure")
   (statement := /-- $Q$ is a probability measure equivalent to $P$ under which the price $S$,
   frozen at the horizon $T$ ($t \mapsto S_{\min(t,T)}$), is a martingale for the filtration. -/)]
-  MathFin.IsEMM
+  MathFinLib.IsEMM
 
 attribute [blueprint "thm:forward-measure"
   (title := "Forward measure")
@@ -1241,7 +1241,7 @@ attribute [blueprint "thm:forward-measure"
   At the constant bank account $e^{rT}$ and $E^Q[e^{-rT}S_T] = S_0$, $E^{Q^T}[S_T] =
   S_0e^{rT}$ (`forwardMeasure_expected_spot`): the forward price is the expected spot under
   the forward measure. -/)]
-  MathFin.forwardMeasure_price
+  MathFinLib.forwardMeasure_price
 
 attribute [blueprint "thm:static-parity"
   (title := "Static parity")
@@ -1252,7 +1252,7 @@ attribute [blueprint "thm:static-parity"
   equivalences: a call is a put plus a forward, and an asset-or-nothing call less $K$
   cash-or-nothing calls; a box spread is $K_2 - K_1$ zero-coupon bonds; a knock-in and a knock-out
   together are the vanilla; a cap less a floor is a schedule of swaplets. -/)]
-  MathFin.Contracts.Contract.value_eq_of_equiv
+  MathFinLib.Contracts.Contract.value_eq_of_equiv
 
 attribute [blueprint "thm:put-call-parity"
   (title := "Put-call parity")
@@ -1261,7 +1261,7 @@ attribute [blueprint "thm:put-call-parity"
   maturity $T$ is $S_0 - KD_T$. In a finite-state market with non-negative state prices $q$
   summing to the discount factor $DF$ and spot $S_0 = \sum_i q_iS_i$, call minus put is $S_0 -
   K\cdot DF$ (`putCall_parity_from_no_arbitrage`). -/)]
-  MathFin.Contracts.value_europeanCall_sub_put_of_martingale
+  MathFinLib.Contracts.value_europeanCall_sub_put_of_martingale
 
 attribute [blueprint "thm:first-ftap"
   (title := "First fundamental theorem on a finite space (Harrison–Pliska)")
@@ -1272,7 +1272,7 @@ attribute [blueprint "thm:first-ftap"
   `ftap_one_period_vector`, an equivalent martingale measure precludes arbitrage on any space
   (`IsEMM.noArbitrage`). The discrete-time theorem for finitely many assets on a general
   probability space is `thm:dmw-multi-asset`. -/)]
-  MathFin.ftap_discrete
+  MathFinLib.ftap_discrete
 
 attribute [blueprint "thm:variance-optimal-hedging"
   (title := "Variance-optimal hedging in a finite-state market")
@@ -1284,7 +1284,7 @@ attribute [blueprint "thm:variance-optimal-hedging"
   orthogonal projection of $X - E_Q[X]$ on the gains, and the hedging error is the variance of $X$
   less $E_Q[g^2]$. One scalar asset; the gains are the span `gainsSubspace` of the one-period
   increment-indicators of the price, each the gain of a predictable strategy. -/)]
-  MathFin.existsUnique_isVarianceOptimal
+  MathFinLib.existsUnique_isVarianceOptimal
 
 attribute [blueprint "thm:bermudan-callable-snell"
   (title := "Callable bonds and Bermudan swaptions by Snell envelope")
@@ -1297,7 +1297,7 @@ attribute [blueprint "thm:bermudan-callable-snell"
   from $T_k$) and a callable bond (the issuer minimises, the Snell problem for the negated cost)
   are instances. The deflator, the bond prices and the exercise values are hypotheses: no
   term-structure model is asserted. -/)]
-  MathFin.Contracts.bermudanValue_eq_integral_snellEnvelope
+  MathFinLib.Contracts.bermudanValue_eq_integral_snellEnvelope
 
 attribute [blueprint "thm:second-ftap"
   (title := "Second fundamental theorem on a finite space")
@@ -1309,7 +1309,7 @@ attribute [blueprint "thm:second-ftap"
   prices the traded Itô gains at zero agrees with $\mu$ on $\mathcal{F}^B_T$
   (`measure_eq_of_pricesGainsAtZero`), gains-neutrality being a hypothesis. The converse
   beyond finite $\Omega$ is the frontier node `thm:second-ftap-converse`. -/)]
-  MathFin.ftap_two
+  MathFinLib.ftap_two
 
 attribute [blueprint "thm:market-ftap"
   (title := "Grid FTAP for a finite reference measure")
@@ -1318,7 +1318,7 @@ attribute [blueprint "thm:market-ftap"
   measure for the sampled market. Normalizing the reference measure preserves null sets.
   A pricing measure of the original market rules out joint arbitrage on any grid within
   its horizon. -/)]
-  MathFin.Market.noArbitrage_iff_exists_isPricingMeasure_of_finite
+  MathFinLib.Market.noArbitrage_iff_exists_isPricingMeasure_of_finite
 
 attribute [blueprint "thm:dmw-ftap"
   (title := "Dalang–Morton–Willinger FTAP on a market trading grid")
@@ -1327,7 +1327,7 @@ attribute [blueprint "thm:dmw-ftap"
   a common pricing measure. Dalang–Morton–Willinger applies to the vector of deflated
   asset prices sampled on the grid. Pricing-measure equivalence is on the information
   at the last grid date. -/)]
-  MathFin.Market.noArbitrage_iff_exists_isPricingMeasure
+  MathFinLib.Market.noArbitrage_iff_exists_isPricingMeasure
 
 attribute [blueprint "thm:dmw-multi-asset"
   (title := "Dalang–Morton–Willinger for several assets")
@@ -1338,35 +1338,35 @@ attribute [blueprint "thm:dmw-multi-asset"
   no arbitrage in each period yields a measurable one-period weight by a measurable selection
   of the minimisers of the fibre potentials of the conditional law of the increment
   (`exists_isOnePeriodDensity`), and the weights paste backward. -/)]
-  MathFin.noArbitrage_iff_exists_isEMM
+  MathFinLib.noArbitrage_iff_exists_isEMM
 
 attribute [blueprint "def:calibrated-martingale-measures"
   (title := "Calibration to a terminal price law")
   (statement := /-- On two dates, a calibrated measure is an equivalent martingale
   measure under which the terminal price has the prescribed law. Finite entropy further
   restricts this set by `klDiv` against the reference probability. -/)]
-  MathFin.calibratedMartingaleMeasures
+  MathFinLib.calibratedMartingaleMeasures
 
 attribute [blueprint "def:semistatic-strategy"
   (title := "Two-date semistatic trading")
   (statement := /-- A bounded predictable stock holding is combined with a measurable
   payoff of the terminal stock, bought for its integral under the prescribed terminal law.
   The static payoff is integrable under that law. -/)]
-  MathFin.SemistaticStrategy.Admissible
+  MathFinLib.SemistaticStrategy.Admissible
 
 attribute [blueprint "thm:semistatic-no-arbitrage"
   (title := "Calibration and the absence of semistatic arbitrage")
   (statement := /-- A calibrated equivalent martingale measure gives expectation zero
   to the gain of an admissible semistatic portfolio. Consequently a semistatic gain that
   is nonnegative almost surely under the reference probability is zero almost surely. -/)]
-  MathFin.noSemistaticArbitrage_of_calibrated
+  MathFinLib.noSemistaticArbitrage_of_calibrated
 
 attribute [blueprint "def:cost-of-capital"
   (title := "Conditional cost of capital")
   (statement := /-- At date $t$, conditional cost of capital is expected next-period payment and ex-payment
   value under the subjective probability measure, divided by the current ex-payment value,
   minus one. The interpretation assumes integrable payoffs and a nonzero current value. -/)]
-  MathFin.DCF.costOfCapital
+  MathFinLib.DCF.costOfCapital
 
 attribute [blueprint "thm:dcf-gains-emm"
   (title := "Discounted gains and the one-period pricing equation")
@@ -1375,7 +1375,7 @@ attribute [blueprint "thm:dcf-gains-emm"
   integrable payments and values, discounted cum-dividend gains form a martingale through
   the horizon exactly when the one-period risk-neutral pricing recursion holds at all
   earlier dates. The gains include every discounted payment through date $t$. -/)]
-  MathFin.DCF.isEMM_discountedGains_iff
+  MathFinLib.DCF.isEMM_discountedGains_iff
 
 attribute [blueprint "thm:dcf-valuation"
   (title := "Finite-horizon discounted cash-flow valuation")
@@ -1384,7 +1384,7 @@ attribute [blueprint "thm:dcf-valuation"
   the integrability and adaptedness assumptions, and a zero terminal ex-payment value,
   the date-$t$ value is the sum of discounted conditional expected payments. The risk-neutral
   formula uses the same iteration with the risk-free rates and its own pricing recursion. -/)]
-  MathFin.DCF.valuation_under_subjective_measure
+  MathFinLib.DCF.valuation_under_subjective_measure
 
 attribute [blueprint "thm:gordon-growth-transversality"
   (title := "Gordon–Shapiro valuation and transversality")
@@ -1393,7 +1393,7 @@ attribute [blueprint "thm:gordon-growth-transversality"
   conditional expected cash-flow growth $a$, where $a < b$, $1+a$ is nonnegative and
   $1+b$ is positive, the value equals $CF_t(1+a)/(b-a)$ exactly when the conditional
   expected continuation discounted by $(1+b)^n$ tends to zero almost surely. -/)]
-  MathFin.DCF.gordon_growth_iff_transversality
+  MathFinLib.DCF.gordon_growth_iff_transversality
 
 attribute [blueprint "thm:valuation-equivalence"
   (title := "Termwise equivalence of subjective and risk-neutral valuation")
@@ -1402,20 +1402,20 @@ attribute [blueprint "thm:valuation-equivalence"
   constant-growth assumptions and conditional transversality imply equality of the
   discounted conditional expected payment under the two measures at each future date.
   The stated integrability and rate assumptions apply to the comparison. -/)]
-  MathFin.DCF.valuation_equivalence_perpetual
+  MathFinLib.DCF.valuation_equivalence_perpetual
 
 attribute [blueprint "thm:product-path-conditioning"
   (title := "Conditional expectation on an independent product path")
   (statement := /-- For independent finite-state coordinates with possibly varying laws, the conditional expectation
   of a payoff known at the next date is the average over the next coordinate with its date-specific
   masses. Specializing to a constant law gives the i.i.d. conditional expectation formula. -/)]
-  MathFin.condExp_infinitePi_varying_flipFiltration_succ
+  MathFinLib.condExp_infinitePi_varying_flipFiltration_succ
 
 attribute [blueprint "def:risk-neutral-transversality"
   (title := "Risk-neutral conditional transversality")
   (statement := /-- Under a fixed probability measure, the conditional expectation of the future deflated value
   tends to zero almost surely at each fixed valuation date. -/)]
-  MathFin.RiskNeutralTransversality
+  MathFinLib.RiskNeutralTransversality
 
 attribute [blueprint "thm:dcf-constant-cost-counterexample"
   (title := "Risk-neutral transversality in the constant-cost example")
@@ -1423,14 +1423,14 @@ attribute [blueprint "thm:dcf-constant-cost-counterexample"
   (statement := /-- The firm process in the constant-cost example satisfies risk-neutral conditional transversality
   under the constructed pricing law and the unit account. The companion subjective continuation
   limit fails even though the two constructed product laws are equivalent. -/)]
-  MathFin.DCF.ConstantCostCounterexample.riskNeutral_transversal
+  MathFinLib.DCF.ConstantCostCounterexample.riskNeutral_transversal
 
 attribute [blueprint "thm:dcf-trinomial-factors"
   (title := "Recombining trinomial cash-flow factors")
   (statement := /-- For each middle factor strictly between zero and one, the explicit upper and lower factors
   are positive and ordered around the middle factor. Their sum with the middle factor is
   three, and their product is the square of the middle factor. -/)]
-  MathFin.DCF.TrinomialExample.solution_exists
+  MathFinLib.DCF.TrinomialExample.solution_exists
 
 attribute [blueprint "thm:dcf-recombining-cash-flow"
   (title := "Martingale cash flows on a recombining trinomial tree")
@@ -1438,7 +1438,7 @@ attribute [blueprint "thm:dcf-recombining-cash-flow"
   (statement := /-- For each middle factor strictly between zero and one, the explicit positive factors in the
   trinomial example give a recombining tree and its cash-flow process is a martingale under
   the uniform product law. The martingale proof uses the shared one-step averaging lemma. -/)]
-  MathFin.DCF.TrinomialExample.recombining_cashFlow_martingale
+  MathFinLib.DCF.TrinomialExample.recombining_cashFlow_martingale
 
 attribute [blueprint "thm:dcf-ftap"
   (title := "Finite-horizon FTAP for discounted cash flow")
@@ -1447,7 +1447,7 @@ attribute [blueprint "thm:dcf-ftap"
   gross rates, no arbitrage for the discounted cum-dividend gains through the given horizon is
   equivalent to the existence of an equivalent probability measure satisfying the one-period
   risk-neutral pricing recursion. This applies Dalang–Morton–Willinger to the discounted gains. -/)]
-  MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral
+  MathFinLib.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral
 
 attribute [blueprint "thm:dcf-finite-continuation"
   (title := "Conditional DCF through a finite cutoff")
@@ -1455,7 +1455,7 @@ attribute [blueprint "thm:dcf-finite-continuation"
   flows through the cutoff plus the discounted conditional ex-payment value at the cutoff.
   The gross rates are deterministic and nonzero, and the inputs satisfy the stated adaptedness
   and integrability conditions. -/)]
-  MathFin.DCF.valuationWithContinuation
+  MathFinLib.DCF.valuationWithContinuation
 
 attribute [blueprint "thm:dcf-ftap-continuation"
   (title := "Discounted cash-flow valuation under a gains martingale measure")
@@ -1464,7 +1464,7 @@ attribute [blueprint "thm:dcf-ftap-continuation"
   date up to the horizon equals the discounted conditional cash flows through a cutoff plus the
   discounted conditional ex-payment value at the cutoff. Payments and values are adapted and
   integrable under that measure, and deterministic gross rates are positive. -/)]
-  MathFin.DCF.valuationWithContinuation_of_isEMM
+  MathFinLib.DCF.valuationWithContinuation_of_isEMM
 
 attribute [blueprint "thm:dcf-ftap-integrable"
   (title := "Finite-horizon DCF under integrable cash flows")
@@ -1473,7 +1473,7 @@ attribute [blueprint "thm:dcf-ftap-integrable"
   probability, and deterministic positive gross rates, no arbitrage of discounted gains is
   equivalent to an equivalent probability of bounded density under which the one-period
   risk-neutral pricing recursion holds. Bounded density preserves integrability. -/)]
-  MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable
+  MathFinLib.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable
 
 attribute [blueprint "thm:dcf-market-price-at"
   (title := "DCF and the conditional market pricing functional")
@@ -1482,7 +1482,7 @@ attribute [blueprint "thm:dcf-market-price-at"
   deflator agree with the DCF inputs at that date. If a contract's present value represents
   payments after $t$ through the cutoff plus the discounted cutoff continuation, its
   conditional market value under the gains martingale measure is the ex-payment DCF value. -/)]
-  MathFin.DCF.priceAt_eq_of_discountedGains
+  MathFinLib.DCF.priceAt_eq_of_discountedGains
 
 attribute [blueprint "thm:dcf-deflated-transversality"
   (uses := ["def:risk-neutral-transversality", "thm:dcf-finite-continuation"])
@@ -1490,7 +1490,7 @@ attribute [blueprint "thm:dcf-deflated-transversality"
   (statement := /-- For a given probability measure, cash-flow process and nonzero deflator, two adapted integrable
   deflated values that satisfy the pricing recursion and have vanishing conditional expected
   deflated continuation agree almost surely at every valuation date. -/)]
-  MathFin.riskNeutral_value_unique
+  MathFinLib.riskNeutral_value_unique
 
 attribute [blueprint "thm:dcf-risk-free-debt-interest"
   (title := "Interest on default-free refinanced debt")
@@ -1500,7 +1500,7 @@ attribute [blueprint "thm:dcf-risk-free-debt-interest"
   are a martingale under the given equivalent probability, interest equals the risk-free
   rate times the previous debt balance almost surely. Payments and debt values are adapted
   and integrable, and the deterministic gross risk-free rates are positive. -/)]
-  MathFin.DCF.debtInterest_eq_of_isEMM
+  MathFinLib.DCF.debtInterest_eq_of_isEMM
 
 attribute [blueprint "thm:dcf-miles-ezzell"
   (title := "The Miles–Ezzell WACC adjustment")
@@ -1512,7 +1512,7 @@ attribute [blueprint "thm:dcf-miles-ezzell"
   unlevered after-tax cash flows and the stated nonvanishing conditions, the unlevered
   cost of capital determines WACC by the Miles–Ezzell adjustment. The Lean declaration
   gives the forward implication. -/)]
-  MathFin.DCF.milesEzzell_from_unlevered
+  MathFinLib.DCF.milesEzzell_from_unlevered
 
 attribute [blueprint "def:state-price-pricing"
   (title := "Pricing by state prices")
@@ -1520,7 +1520,7 @@ attribute [blueprint "def:state-price-pricing"
   states: a claim paying $X_i$ in state $i$ is worth $\sum_i q_i X_i$. On a finite sample space
   the market price of a payment is this functional at the state prices
   $q_\omega = (N_0/N_t)(\omega)\,Q\{\omega\}$ (`Market.price_pay_eq_statePricePricing`). -/)]
-  MathFin.statePricePricing
+  MathFinLib.statePricePricing
 
 -- ===== valuation/trees: Trees =====
 
@@ -1529,7 +1529,7 @@ attribute [blueprint "def:coin-flip-measure"
   (statement := /-- The law of independent Bernoulli$(q)$ coin flips on the path space
   $\{0,1\}^{\mathbb N}$, the infinite product of Bernoulli$(q)$ measures: the probability space
   of the binomial tree. -/)]
-  MathFin.coinFlipMeasure
+  MathFinLib.coinFlipMeasure
 
 attribute [blueprint "thm:coin-flip-markov"
   (title := "The coin-flip law is a Markov chain's path law")
@@ -1537,7 +1537,7 @@ attribute [blueprint "thm:coin-flip-markov"
   Ionescu–Tulcea path law of the Markov chain on $\{0,1\}$ whose initial law and every
   transition row are Bernoulli$(q)$. The equality follows from uniqueness of the projective
   limit and the constant-kernel trajectory construction of the product measure. -/)]
-  MathFin.coinFlipMeasure_eq_markovPathMeasure
+  MathFinLib.coinFlipMeasure_eq_markovPathMeasure
 
 attribute [blueprint "thm:binomial-representation"
   (title := "Martingale representation in the binomial model")
@@ -1548,7 +1548,7 @@ attribute [blueprint "thm:binomial-representation"
   hedge, telescoped. Equivalently, under $0 < d < e^r < u$ and $S_0 \ne 0$, every payoff has a
   predictable strategy whose martingale transform against the discounted spot, added to the
   tree price, is the discounted payoff on every path (`binomialPrice_replication`). -/)]
-  MathFin.binomial_martingale_representation
+  MathFinLib.binomial_martingale_representation
 
 attribute [blueprint "thm:binomial-barrier-reflection"
   (title := "Binomial barrier prices via reflection")
@@ -1562,7 +1562,7 @@ attribute [blueprint "thm:binomial-barrier-reflection"
   $P(\max \ge a) = 2P(S_n > a) + P(S_n = a)$. The prices are expectations under the symmetric
   flip law of a payoff of the walk's position; `thm:binomial-knock-in-market` reads them as the
   binomial market's price of the knock-in contract. -/)]
-  MathFin.binomial_upAndIn_reflection
+  MathFinLib.binomial_upAndIn_reflection
 
 attribute [blueprint "thm:binomial-knock-in-market"
   (title := "The binomial market prices the knock-in by reflection")
@@ -1573,7 +1573,7 @@ attribute [blueprint "thm:binomial-knock-in-market"
   barrier $S_0u^a$ ($a > 0$) watched at the dates $0, h, \dots, nh$, is
   $e^{-\rho n}(E[g(W_n); W_n \ge a] + E[g(2a - W_n); W_n > a])$, $g(j)$ the payoff at the spot
   $S_0u^j$: the reflection formula, as `Market.price` of a contract of the payoff language. -/)]
-  MathFin.Contracts.Binomial.price_upAndIn_market
+  MathFinLib.Contracts.Binomial.price_upAndIn_market
 
 attribute [blueprint "thm:crr-bs-convergence"
   (title := "Cox–Ross–Rubinstein convergence to Black–Scholes")
@@ -1581,14 +1581,14 @@ attribute [blueprint "thm:crr-bs-convergence"
   converges to the Black–Scholes closed form $S_0\Phi(d_1) - Ke^{-rT}\Phi(d_2)$: charFun →
   Lévy continuity → weak convergence, with put–call parity lifting the (bounded) put's
   convergence to the call. -/)]
-  MathFin.binomialPrice_call_tendsto_bs_closed
+  MathFinLib.binomialPrice_call_tendsto_bs_closed
 
 attribute [blueprint "thm:crr-bs-call-rate"
   (title := "An explicit inverse-step error bound for the CRR European call")
   (statement := /-- For positive spot, strike, volatility and maturity and any real interest
   rate, the actual recursive CRR call price differs from its closed Black--Scholes value
   by an explicit constant divided by the step count once the explicit cutoff holds. -/)]
-  MathFin.abs_binomialPrice_call_sub_bs_le_inverse_steps
+  MathFinLib.abs_binomialPrice_call_sub_bs_le_inverse_steps
 
 attribute [blueprint "thm:crr-market-call-limit"
   (title := "The CRR market call price converges to the Black–Scholes price")
@@ -1596,7 +1596,7 @@ attribute [blueprint "thm:crr-market-call-limit"
   measures that price the CRR markets for all sufficiently large step counts, the market prices
   of the European call converge to its canonical Black–Scholes price `bsCallPrice`. The
   interest rate may be any real number. -/)]
-  MathFin.Contracts.Binomial.tendsto_crr_price_europeanCall
+  MathFinLib.Contracts.Binomial.tendsto_crr_price_europeanCall
 
 attribute [blueprint "thm:trinomial-moment-matching"
   (title := "Trinomial lattice step as a pricing measure")
@@ -1609,7 +1609,7 @@ attribute [blueprint "thm:trinomial-moment-matching"
   `E[X] = s_0 e^{r\tau}` (`isPricingMeasure_trinomialLaw`); conversely, for $\tau > 0$, a pricing
   trinomial law has that exponential moment (`trinomial_exp_moment_of_isPricingMeasure`). One step
   only: no multi-period tree and no prices of path-dependent claims are claimed. -/)]
-  MathFin.isPricingMeasure_trinomialLaw
+  MathFinLib.isPricingMeasure_trinomialLaw
 
 attribute [blueprint "thm:willow-tree-brownian-covariance"
   (title := "The willow tree reproduces Brownian covariance")
@@ -1623,7 +1623,7 @@ attribute [blueprint "thm:willow-tree-brownian-covariance"
   (`willowScaled_crossMoment_eq_integral_mul`), with $\beta_k$ tied to the grid. Only these first two moments of the
   chain are matched; the linear program that finds admissible matrices and the prices computed on
   the lattice are not part of the claim. -/)]
-  MathFin.willowScaled_crossMoment_eq_integral_mul
+  MathFinLib.willowScaled_crossMoment_eq_integral_mul
 
 attribute [blueprint "thm:quotes-market-realisation"
   (title := "Arbitrage-free call quotes are the prices of a market")
@@ -1634,14 +1634,14 @@ attribute [blueprint "thm:quotes-market-realisation"
   numéraire, a nonnegative asset of forward one and a pricing measure. The piecewise-linear
   interpolant, continued by $0$ beyond $K_n$, is a normalised call price function, and Roper's
   converse realises it. -/)]
-  MathFin.exists_market_of_isArbitrageFreeQuotes
+  MathFinLib.exists_market_of_isArbitrageFreeQuotes
 
 attribute [blueprint "def:crr-risk-neutral-probability"
   (title := "Risk-neutral probability of the binomial tree")
   (statement := /-- The up-probability $q = (e^r - d)/(u - d)$ of a binomial tree with up and
   down factors $u$ and $d$ and one-period interest rate $r$. Under no arbitrage, $0 < d < e^r < u$,
   it lies in $(0, 1)$ (`crrUpProb_mem_Ioo`). -/)]
-  MathFin.crrUpProb
+  MathFinLib.crrUpProb
 
 -- ===== valuation/diffusions: Black–Scholes and Bachelier =====
 
@@ -1650,7 +1650,7 @@ attribute [blueprint "thm:esscher-tilt"
   (statement := /-- Tilting the physical Gaussian by an exponential density yields an
   equivalent probability measure with shifted mean — static Girsanov, constructed, not
   assumed. -/)]
-  MathFin.hasLaw_esscher_tilt
+  MathFinLib.hasLaw_esscher_tilt
 
 attribute [blueprint "thm:market-completeness"
   (title := "Brownian market: the superreplication price is the market price")
@@ -1664,7 +1664,7 @@ attribute [blueprint "thm:market-completeness"
   $L^2$ integrand (`exists_replicating_strategy`). The traded gain is the integral against $B$
   itself; the integral against a general price is not used here. In the Bachelier market
   `Bachelier.superReplicationPrice_europeanCall` is the instance for the call. -/)]
-  MathFin.Market.superReplicationPrice_eq_price
+  MathFinLib.Market.superReplicationPrice_eq_price
 
 attribute [blueprint "def:gbm"
   (title := "Geometric Brownian motion")
@@ -1673,7 +1673,7 @@ attribute [blueprint "def:gbm"
   function $S(t,x) = S_0 \exp((r - \tfrac12\sigma^2)t + \sigma x)$ at $x = B_u$
   (`pathAssets_eq_gbmValue`). It is the asset of `BlackScholes.market`, with the physical drift
   in the place of $r$. -/)]
-  MathFin.Contracts.BlackScholes.pathAssets
+  MathFinLib.Contracts.BlackScholes.pathAssets
 
 attribute [blueprint "def:bs-call-price"
   (title := "Canonical Black–Scholes call price")
@@ -1683,7 +1683,7 @@ attribute [blueprint "def:bs-call-price"
   discounted forward payoff. Positive spot, strike, volatility and maturity give the
   closed form (`bsCallPrice_eq_formula`). Real maturities in the definition are
   truncated at zero. -/)]
-  MathFin.bsCallPrice
+  MathFinLib.bsCallPrice
 
 attribute [blueprint "thm:bs-call"
   (title := "The Black–Scholes price of a call in the Black–Scholes market")
@@ -1693,7 +1693,7 @@ attribute [blueprint "thm:bs-call"
   $\theta = (m - r)/\sigma$ at any horizon $H \ge T$, whatever the physical drift $m$. The
   computation is the canonical call value (`price_europeanCall_eq_bsCallPrice`)
   evaluated by `bsCallPrice_eq_formula`. -/)]
-  MathFin.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure
+  MathFinLib.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure
 
 attribute [blueprint "thm:forward-start-call"
   (title := "The forward-start call in the Black–Scholes market")
@@ -1708,20 +1708,20 @@ attribute [blueprint "thm:forward-start-call"
   splits
   (`condExp_mul_of_indep`); the frozen leg contributes the martingale mean and the ratio leg is
   the call price on a unit spot (`bsCallFormula`, via `integral_bsCall_payoff_eq_bsCallFormula`). -/)]
-  MathFin.Contracts.BlackScholes.price_forwardStartCall_constGirsanovMeasure
+  MathFinLib.Contracts.BlackScholes.price_forwardStartCall_constGirsanovMeasure
 
 attribute [blueprint "thm:bs-delta"
   (title := "Spot derivative of the Black–Scholes call formula")
   (statement := /-- For positive spot, strike, volatility and maturity, the spot derivative
   of the closed form is $\Phi(d_1)$. The derivative of the canonical call price follows
   from this formula on a neighbourhood of the positive spot. -/)]
-  MathFin.hasDerivAt_bsCallFormula_S
+  MathFinLib.hasDerivAt_bsCallFormula_S
 
 attribute [blueprint "thm:bs-canonical-delta"
   (title := "Spot derivative of the canonical Black–Scholes call price")
   (statement := /-- For positive spot, strike, volatility and maturity, the spot derivative
   of the canonical European call price is $\Phi(d_1)$. -/)]
-  MathFin.hasDerivAt_bsCallPrice_S
+  MathFinLib.hasDerivAt_bsCallPrice_S
 
 attribute [blueprint "thm:implied-vol-existence"
   (title := "Implied volatility for every arbitrage-free price")
@@ -1735,7 +1735,7 @@ attribute [blueprint "thm:implied-vol-existence"
   the price against $C$ the bisection estimates converge to that threshold, which prices the
   option (`bsCallFormula_bisect_threshold_root`). The bracketed iteration with a Newton proposal is the
   separate node `thm:implied-vol-newton`. -/)]
-  MathFin.exists_impliedVol_of_lt
+  MathFinLib.exists_impliedVol_of_lt
 
 attribute [blueprint "thm:implied-vol-newton"
   (title := "Bracketed iteration with a Newton proposal: enclosure and bisection rate")
@@ -1751,7 +1751,7 @@ attribute [blueprint "thm:implied-vol-newton"
   bracket midpoint with the vega as derivative, and it gives the width bound, the iterates'
   convergence and the limit `impliedVol`. The guarantee is that of bisection: the local
   quadratic rate of Newton's method is not derived for the iteration. -/)]
-  MathFin.impliedVol_safeguardedNewton_converges
+  MathFinLib.impliedVol_safeguardedNewton_converges
 
 attribute [blueprint "thm:bs-pde"
   (title := "The Black–Scholes formula solves the Black–Scholes equation")
@@ -1762,7 +1762,7 @@ attribute [blueprint "thm:bs-pde"
   (`bsCallFormula_satisfies_bs_pde_via_feynmanKac`), and the discounted price read along the Brownian
   state solves the backward heat equation (`discountedCallBrownian_heat_equation`); that
   $f(t,B_t)$ is then a local martingale is not proved. -/)]
-  MathFin.bs_pde_holds
+  MathFinLib.bs_pde_holds
 
 attribute [blueprint "thm:margrabe"
   (title := "Margrabe's exchange option formula")
@@ -1770,7 +1770,7 @@ attribute [blueprint "thm:margrabe"
   discounted expected exchange payoff $\mathbb E[e^{-rT}(S^1_T - S^2_T)^+]$ equals Margrabe's
   price: a Black–Scholes call on the ratio at effective volatility $\sqrt{\sigma_1^2 +
   \sigma_2^2 - 2\rho\sigma_1\sigma_2}$, by splitting off an independent residual. -/)]
-  MathFin.margrabe_exchange_price
+  MathFinLib.margrabe_exchange_price
 
 attribute [blueprint "thm:margrabe-numeraire"
   (title := "Margrabe's formula under the $S^2$-numéraire measure")
@@ -1781,7 +1781,7 @@ attribute [blueprint "thm:margrabe-numeraire"
   $S^2_0\,E^{Q^{(2)}}[(S^1_T/S^2_T - 1)^+]$ is Margrabe's price: the change of numéraire carries
   the discounted expected exchange payoff to the ratio call. The Esscher tilt along the spread
   alone is not this measure. -/)]
-  MathFin.margrabe_exchange_price_numeraire
+  MathFinLib.margrabe_exchange_price_numeraire
 
 attribute [blueprint "thm:physical-measure-pricing"
   (title := "Black–Scholes pricing under the physical measure")
@@ -1795,7 +1795,7 @@ attribute [blueprint "thm:physical-measure-pricing"
   one-date Gaussian version: for a standard normal $W$ under $P$ and any shift $c$, the tilt
   $Q = P\,e^{cW - c^2/2}$ makes $W - c$ standard normal, and the call is worth the
   Black–Scholes closed form under $Q$ (`bs_call_formula_of_physical`). -/)]
-  MathFin.Contracts.BlackScholes.value_physical_eq_riskNeutral
+  MathFinLib.Contracts.BlackScholes.value_physical_eq_riskNeutral
 
 attribute [blueprint "thm:black-scholes-market"
   (title := "Black–Scholes is a market")
@@ -1809,7 +1809,7 @@ attribute [blueprint "thm:black-scholes-market"
   spot, strike and volatility. For continuous paths and positive spot and volatility,
   `thm:bs-pricing-measure-l2` gives uniqueness on the information up to $T$ among pricing measures
   with a square-integrable density relative to the Girsanov measure. -/)]
-  MathFin.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure
+  MathFinLib.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure
 
 attribute [blueprint "thm:bs-pricing-measure-l2"
   (title := "Uniqueness of the Black–Scholes pricing measure among square-integrable densities")
@@ -1820,7 +1820,7 @@ attribute [blueprint "thm:bs-pricing-measure-l2"
   Martingale representation gives the conditional density an Itô integrand. That integrand is
   orthogonal to every predictable rectangle weighted by the nonzero stock volatility, so it
   vanishes. -/)]
-  MathFin.Contracts.BlackScholes.trim_eq_of_isPricingMeasure_withDensity
+  MathFinLib.Contracts.BlackScholes.trim_eq_of_isPricingMeasure_withDensity
 
 attribute [blueprint "thm:bs-arbitrage-free-price"
   (title := "The Black–Scholes call price and its stock hedge")
@@ -1831,7 +1831,7 @@ attribute [blueprint "thm:bs-arbitrage-free-price"
   initial capitals of terminal superreplicating holdings in that stock. At this capital the
   unique replicating holding is $\Phi(d_1)$ almost everywhere for the stock bracket measure.
   The holdings are square-integrable for that measure. -/)]
-  MathFin.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge
+  MathFinLib.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge
 
 attribute [blueprint "thm:bs-delta-hedge"
   (title := "Black–Scholes delta hedging")
@@ -1845,7 +1845,7 @@ attribute [blueprint "thm:bs-delta-hedge"
   with $\psi_t = V_t - \Delta_tS_t$ in the bank (`europeanCall_selfFinancing`), as an integral
   identity and not as a trading-strategy structure. The terminal replication and the
   initial market price are joined in `thm:bs-arbitrage-free-price`. -/)]
-  MathFin.bs_delta_hedge_replication
+  MathFinLib.bs_delta_hedge_replication
 
 attribute [blueprint "thm:bachelier-call"
   (title := "Bachelier call price formula")
@@ -1855,7 +1855,7 @@ attribute [blueprint "thm:bachelier-call"
   \sigma\sqrt{T}\,\varphi(d)$, with $d = (S_0 - K)/(\sigma\sqrt{T})$. Zero interest, no drift:
   the pricing measure is the reference measure itself. `bachelier_call_formula` is the
   hypothesis form $E_Q[(S_T - K)^+]$ it rests on. -/)]
-  MathFin.Bachelier.price_europeanCall
+  MathFinLib.Bachelier.price_europeanCall
 
 attribute [blueprint "thm:american-put-optimal-exercise"
   (title := "Optimal exercise of the American put")
@@ -1869,7 +1869,7 @@ attribute [blueprint "thm:american-put-optimal-exercise"
   tends to $0$ (`tendsto_brownianUsualExerciseBoundary_expiry`). Normalised parameters only;
   the early-exercise premium decomposition is not proved, and the perpetual case is
   `thm:perpetual-american`. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal
+  MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal
 
 attribute [blueprint "thm:perpetual-american"
   (title := "Perpetual American option")
@@ -1891,7 +1891,7 @@ attribute [blueprint "thm:perpetual-american"
   $e^{-rt}S_t^{-m}$. Without dividends the value is the limit, as $T \to \infty$, of the American
   put prices of the Black–Scholes market at horizon $T$, each under a pricing measure of that
   horizon (`tendsto_americanPrice_market_brownianPerpetualPut`). -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq
+  MathFinLib.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq
 
 attribute [blueprint "thm:american-put-boundary-convex"
   (title := "Convexity of the American put exercise boundary")
@@ -1903,7 +1903,7 @@ attribute [blueprint "thm:american-put-boundary-convex"
   and Saunders; Ekström) and for $q > r$ it fails; the range $0 < q < r$ was open, and this is
   Robert Martin's proof of it (catalogue MF-OP-006). Convexity in the chord sense only: no second
   derivative of the boundary is asserted. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn
+  MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn
 
 attribute [blueprint "thm:american-put-total-return-market"
   (title := "The American dividend put in the total-return Black–Scholes market")
@@ -1911,7 +1911,7 @@ attribute [blueprint "thm:american-put-total-return-market"
   market whose traded stock reinvests dividends and has risk-neutral drift $r$. At exercise
   date $t$, the put pays $(K-e^{-qt}S^{\mathrm{total}}_t)^+$. Its American market price
   under that measure is the usual-filtration stopping value `brownianUsualAmericanPut`. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualAmericanPut_market
+  MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualAmericanPut_market
 
 attribute [blueprint "thm:american-put-boundary-hypertranscendental"
   (title := "Hypertranscendence of the American put exercise boundary")
@@ -1924,7 +1924,7 @@ attribute [blueprint "thm:american-put-boundary-hypertranscendental"
   satisfies an algebraic differential equation over $\mathbb C(\tau)$ on an open interval. For
   $q = 0$, $2r = \sigma^2$ this is the boundary assertion of Yan's Conjecture 8.2; Robert
   Martin's proof, not yet refereed. -/)]
-  MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualExerciseBoundary_hypertranscendental
+  MathFinLib.BlackScholes.AmericanPut.Hyper.brownianUsualExerciseBoundary_hypertranscendental
 
 attribute [blueprint "thm:american-put-dominates-european"
   (title := "The American put value dominates the Black–Scholes European price")
@@ -1935,7 +1935,7 @@ attribute [blueprint "thm:american-put-dominates-european"
   rule $T$ is admissible and the physical asset is $Q$-almost surely the risk-neutral asset of
   $B^\theta$. The deep-in-the-money strict inequality is \texttt{thm:american-put-premium-strict}.
   The superhedging characterization remains open. -/)]
-  MathFin.Contracts.BlackScholes.price_europeanPut_le_americanPutValue
+  MathFinLib.Contracts.BlackScholes.price_europeanPut_le_americanPutValue
 
 attribute [blueprint "thm:american-put-premium-strict"
   (title := "Strict American put premium in the deep-in-the-money strip")
@@ -1946,7 +1946,7 @@ attribute [blueprint "thm:american-put-premium-strict"
   pre-Brownian with measurable sections and its shifted version is jointly measurable.
   The European price is at most the discounted strike, which is strictly below the
   intrinsic value and therefore below the American put value. -/)]
-  MathFin.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money
+  MathFinLib.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money
 
 attribute [blueprint "thm:bs-american-market"
   (title := "The Black–Scholes market's American put is the canonical American put")
@@ -1960,7 +1960,7 @@ attribute [blueprint "thm:bs-american-market"
   modification of $B^\theta$, so a Brownian motion under $Q$; along it the deflated exercise value
   is the discounted risk-neutral put reward on every path, and the American put value is the same
   over every Brownian motion with continuous paths. -/)]
-  MathFin.Contracts.BlackScholes.americanPrice_market_europeanPutPayoff_eq_canonicalPrice
+  MathFinLib.Contracts.BlackScholes.americanPrice_market_europeanPutPayoff_eq_canonicalPrice
 
 -- The American put tower: the stopping value and its dynamic programming, the classical
 -- free-boundary problem, and the regularity of the price and of the boundary.
@@ -1976,7 +1976,7 @@ attribute [blueprint "def:american-put-value"
   `brownianUsualAmericanPut` (the completed usual filtration). For a jointly measurable $W$, $K,
   r, S \ge 0$ it lies in $[0, K]$, is monotone in the horizon and dominates the expected reward of
   every rule, the European one included. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.americanPutValue
+  MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue
 
 attribute [blueprint "thm:american-put-spot-convexity"
   (title := "Convexity of the American put value in the spot")
@@ -1986,7 +1986,7 @@ attribute [blueprint "thm:american-put-spot-convexity"
   payoff is convex in the spot, and the integral and the supremum over rules preserve convexity.
   The statement concerns the shape of the price in the spot, not the curvature of the exercise
   boundary in time. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.value_convexOn_spot
+  MathFinLib.BlackScholes.AmericanPut.Stopping.value_convexOn_spot
 
 attribute [blueprint "thm:american-put-verification"
   (title := "Verification theorem for the American put value")
@@ -2000,7 +2000,7 @@ attribute [blueprint "thm:american-put-verification"
   contract supplies them in `brownian_price_identification`, and the canonical price in
   `canonicalDiscountedPrice_usual_supermartingale` and
   `brownianUsualCanonicalContactRule_optimal`. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.value_eq_of_contact_martingale
+  MathFinLib.BlackScholes.AmericanPut.Stopping.value_eq_of_contact_martingale
 
 attribute [blueprint "thm:american-put-classical-verification"
   (title := "A classical solution of the free-boundary problem is the American put value")
@@ -2013,7 +2013,7 @@ attribute [blueprint "thm:american-put-classical-verification"
   boundary with $K e^{b(\sigma^2\tau/2)}$ and derives the curvature of the boundary. The theorem
   takes a classical solution as input. The canonical solution in the regime
   $0 \le q \le r$ is `thm:american-put-smooth-boundary`. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.brownian_price_identification
+  MathFinLib.BlackScholes.AmericanPut.Stopping.brownian_price_identification
 
 attribute [blueprint "def:canonical-american-price"
   (title := "The canonical American put price")
@@ -2024,7 +2024,7 @@ attribute [blueprint "def:canonical-american-price"
   the American put of the Black--Scholes market is $K$ times it at the normalised rate
   $2r/\sigma^2$. No PDE or boundary is part of the definition; for $k \ge 0$ the price is jointly
   continuous, between the payoff and $1$, and equal to the payoff at time $0$. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice
+  MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice
 
 attribute [blueprint "thm:pricing-equation-dirichlet"
   (title := "Existence for the local Dirichlet problem of the pricing equation")
@@ -2035,7 +2035,7 @@ attribute [blueprint "thm:pricing-equation-dirichlet"
   (`exists_pricing_dirichlet_solution`). It is built from the heat kernel by the exponential gauge
   that removes the drift and the discount, plus a boundary correction. The solution is not claimed
   to be a price; the library uses it to identify the canonical price locally by comparison. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.exists_pricing_dirichlet_solution
+  MathFinLib.BlackScholes.AmericanPut.Stopping.exists_pricing_dirichlet_solution
 
 attribute [blueprint "thm:bermudan-approximation"
   (title := "Bermudan approximation of the American put value")
@@ -2046,7 +2046,7 @@ attribute [blueprint "thm:bermudan-approximation"
   opportunities are discretised: the process and the filtration are unchanged. No optimal rule and
   no dynamic programming principle is assumed; on the usual Brownian filtration the canonical grid
   price converges to `canonicalPrice` (`canonicalGridPrice_tendsto`). -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.gridValue_tendsto_americanValue
+  MathFinLib.BlackScholes.AmericanPut.Stopping.gridValue_tendsto_americanValue
 
 attribute [blueprint "thm:bermudan-snell-envelope"
   (title := "The Bermudan put value is the Snell envelope of the discounted payoff")
@@ -2056,7 +2056,7 @@ attribute [blueprint "thm:bermudan-snell-envelope"
   over $\lceil T/\delta\rceil$ steps (`gridValue_eq_integral_snellEnvelope`). The Snell
   first-contact rule attains the grid value (`optimalGridRule_attains_value`), and the expected
   payoffs of the optimal grid rules converge to the canonical price as the grid is refined. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.gridValue_eq_integral_snellEnvelope
+  MathFinLib.BlackScholes.AmericanPut.Stopping.gridValue_eq_integral_snellEnvelope
 
 attribute [blueprint "thm:american-put-waiting-inequality"
   (title := "Dynamic programming: the American put value dominates its discounted evolution")
@@ -2067,7 +2067,7 @@ attribute [blueprint "thm:american-put-waiting-inequality"
   strategy. The same holds for `canonicalPrice`, which therefore waits (`PutWaiting`). One
   direction of the dynamic programming principle only, proved from optimal delayed-grid rules by
   dominated convergence, without an optimal continuous rule. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.brownianAmericanPut_wait_integral
+  MathFinLib.BlackScholes.AmericanPut.Stopping.brownianAmericanPut_wait_integral
 
 attribute [blueprint "thm:american-put-discounted-supermartingale"
   (title := "The discounted American put price is a supermartingale")
@@ -2077,7 +2077,7 @@ attribute [blueprint "thm:american-put-discounted-supermartingale"
   (`canonicalDiscountedPrice_usual_supermartingale`). It dominates the discounted payoff, is
   bounded by $1$ and has continuous paths. The proof is the generic supermartingale of a price
   that waits, fed by the dynamic programming inequality; no classical solution is assumed. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.canonicalDiscountedPrice_usual_supermartingale
+  MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalDiscountedPrice_usual_supermartingale
 
 attribute [blueprint "thm:american-put-interior-pde"
   (title := "The American put price solves the pricing equation in the continuation region")
@@ -2087,7 +2087,7 @@ attribute [blueprint "thm:american-put-interior-pde"
   (`canonicalPrice_contDiffOn`). Local Dirichlet solutions are constructed from the continuous
   price data and identified with the price by comparison, so no classical solution and no
   derivative of the price is assumed. Nothing is said at the exercise boundary. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_continuation_pde
+  MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice_continuation_pde
 
 attribute [blueprint "thm:american-put-smooth-fit"
   (title := "Smooth fit for the American put")
@@ -2098,7 +2098,7 @@ attribute [blueprint "thm:american-put-smooth-fit"
   boundary is the one of the payoff (`canonicalPrice_smooth_fit`). The proof compares the price
   quotient from above through the optimal rule and from below through payoff domination. No second
   derivative across the boundary, and no differentiability of the boundary, is asserted. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_differentiableAt_spatial
+  MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice_differentiableAt_spatial
 
 attribute [blueprint "thm:american-put-boundary-continuous"
   (title := "Continuity of the American put exercise boundary")
@@ -2109,7 +2109,7 @@ attribute [blueprint "thm:american-put-boundary-continuous"
   (`canonicalLogBoundary_antitoneOn`). Upper semicontinuity and monotonicity are combined with an
   argument that a slice of the continuation region cannot jump down. No smooth fit or
   differentiability of the boundary is assumed. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.canonicalLogBoundary_continuousOn
+  MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalLogBoundary_continuousOn
 
 attribute [blueprint "thm:american-put-free-boundary-solution"
   (title := "The American put price solves the free-boundary problem")
@@ -2120,7 +2120,7 @@ attribute [blueprint "thm:american-put-free-boundary-solution"
   regularity and the pricing equation in the continuation region, the payoff on the exercise side,
   right smooth fit with its gradient trace, a continuous boundary, and decay in the spot. The
   smooth-boundary contract is proved in `thm:american-put-smooth-boundary`. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_continuousBoundaryPutSolution
+  MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice_continuousBoundaryPutSolution
 
 attribute [blueprint "def:american-put-free-boundary-problem"
   (title := "The free-boundary problem of the American put")
@@ -2134,7 +2134,7 @@ attribute [blueprint "def:american-put-free-boundary-problem"
   predicate and not an existence theorem: `DividendPutSolution` adds a boundary that is smooth on
   $(0,\infty)$, and the stopping value satisfies the continuous-boundary contract
   (`canonicalPrice_continuousBoundaryPutSolution`). -/)]
-  MathFin.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution
+  MathFinLib.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution
 
 attribute [blueprint "def:american-put-smooth-solution"
   (title := "Classical solution of the American put problem with a smooth boundary")
@@ -2143,7 +2143,7 @@ attribute [blueprint "def:american-put-smooth-solution"
   verification, obstacle comparison, near-expiry behaviour, time monotonicity, and the curvature
   and speed of the boundary. The canonical price and its boundary satisfy this contract in
   `thm:american-put-smooth-boundary`. -/)]
-  MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution
+  MathFinLib.BlackScholes.AmericanPut.Boundary.DividendPutSolution
 
 attribute [blueprint "thm:american-put-smooth-boundary"
   (title := "Smoothness of the American put exercise boundary")
@@ -2152,7 +2152,7 @@ attribute [blueprint "thm:american-put-smooth-boundary"
   satisfies the continuous-boundary contract. The analyticity of the canonical logarithmic
   boundary on $(0,\infty)$ supplies its positive-time $C^\infty$ regularity. At $h=0$ this gives
   the canonical witness for `NormalizedExistenceClaim` (`normalizedExistence`). -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_dividendPutSolution
+  MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice_dividendPutSolution
 
 attribute [blueprint "thm:american-put-price-c1"
   (uses := ["thm:american-put-total-return-market", "def:american-put-free-boundary-problem"])
@@ -2161,7 +2161,7 @@ attribute [blueprint "thm:american-put-price-c1"
   market price is continuously differentiable jointly in log spot and time to expiry on $t > 0$.
   The continuation time derivative tends to zero at contact, where the exercise payoff is
   locally constant in maturity. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.canonicalMarketPrice_contDiffOn_one
+  MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalMarketPrice_contDiffOn_one
 
 attribute [blueprint "thm:american-put-late-maturity-convexity"
   (uses := ["thm:american-put-total-return-market"])
@@ -2169,7 +2169,7 @@ attribute [blueprint "thm:american-put-late-maturity-convexity"
   (statement := /-- For $K,r,\sigma>0$ and $q\ge0$, the market exercise boundary and its logarithm
   relative to the strike are strictly convex on the open ray of times to expiry above
   `physicalDeadline r q σ`. The deadline depends on the rate, yield and volatility. -/)]
-  MathFin.BlackScholes.AmericanPut.Geometry.brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline
+  MathFinLib.BlackScholes.AmericanPut.Geometry.brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline
 
 attribute [blueprint "thm:american-put-gap-complete-monotonicity-obstruction"
   (uses := ["thm:american-put-total-return-market"])
@@ -2177,7 +2177,7 @@ attribute [blueprint "thm:american-put-gap-complete-monotonicity-obstruction"
   (statement := /-- In the normalized usual-filtration market with $0<k\le1/529$ and
   $0\le h\le k$, both the stock boundary gap and the log boundary gap above their respective
   perpetual levels fail complete monotonicity on each closed tail starting at $T\ge0$. -/)]
-  MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom
+  MathFinLib.BlackScholes.AmericanPut.Hyper.brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom
 
 attribute [blueprint "thm:american-put-obstacle-comparison"
   (title := "Comparison with subsolutions for a classical solution, across the obstacle")
@@ -2188,7 +2188,7 @@ attribute [blueprint "thm:american-put-obstacle-comparison"
   the whole strip (`DividendPutSolution.obstacle_comparison`). A contact on the exercise boundary
   is handled by a one-sided test-function argument and not by asserting the pricing equation
   there. The classical solution is a hypothesis (`thm:american-put-smooth-boundary`). -/)]
-  MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.obstacle_comparison
+  MathFinLib.BlackScholes.AmericanPut.Boundary.DividendPutSolution.obstacle_comparison
 
 attribute [blueprint "thm:american-put-near-expiry"
   (title := "Near-expiry behaviour of the exercise boundary of a classical solution")
@@ -2200,7 +2200,7 @@ attribute [blueprint "thm:american-put-near-expiry"
   used. This is the classical-contract statement, conditional on a classical solution
   (`thm:american-put-smooth-boundary`); for the stopping value the boundary tends to the strike
   (`thm:american-put-optimal-exercise`). -/)]
-  MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.boundary_ratio_tendsto_atBot
+  MathFinLib.BlackScholes.AmericanPut.Boundary.DividendPutSolution.boundary_ratio_tendsto_atBot
 
 attribute [blueprint "thm:american-put-time-monotonicity"
   (title := "More time to expiry cannot reduce the price of a classical solution")
@@ -2210,7 +2210,7 @@ attribute [blueprint "thm:american-put-time-monotonicity"
   obstacle comparison; time monotonicity is not assumed in the contract. The classical solution is
   a hypothesis. The canonical stopping value and its boundary give an instance in
   `thm:american-put-smooth-boundary`. -/)]
-  MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.price_monotoneOn
+  MathFinLib.BlackScholes.AmericanPut.Boundary.DividendPutSolution.price_monotoneOn
 
 attribute [blueprint "thm:american-put-boundary-monotone"
   (title := "The exercise boundary of a time-monotone solution is monotone")
@@ -2219,7 +2219,7 @@ attribute [blueprint "thm:american-put-boundary-monotone"
   $[0,\infty)$ (`MonotonePutSolution.boundary_antitoneOn`). A `DividendPutSolution` is one
   (`price_monotoneOn`), whence $b'(t) \le 0$ for $t > 0$, and so is the canonical price
   (`canonicalPrice_monotonePutSolution`). The monotone price is a hypothesis of this statement. -/)]
-  MathFin.BlackScholes.AmericanPut.Boundary.MonotonePutSolution.boundary_antitoneOn
+  MathFinLib.BlackScholes.AmericanPut.Boundary.MonotonePutSolution.boundary_antitoneOn
 
 attribute [blueprint "thm:american-put-classical-boundary-convexity"
   (title := "Convexity of the exercise boundary of a classical American put solution")
@@ -2231,7 +2231,7 @@ attribute [blueprint "thm:american-put-classical-boundary-convexity"
   curvature is `thm:american-put-stock-boundary-curvature`. The classical solution is a hypothesis,
   with the canonical instance given in `thm:american-put-smooth-boundary`. The stopping boundary's
   chord convexity is `thm:american-put-boundary-convex`. -/)]
-  MathFin.BlackScholes.AmericanPut.Boundary.Comparison.dividend_log_curvature
+  MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison.dividend_log_curvature
 
 attribute [blueprint "thm:american-put-boundary-speed"
   (title := "Strictly negative speed of the exercise boundary of a classical solution")
@@ -2241,7 +2241,7 @@ attribute [blueprint "thm:american-put-boundary-speed"
   flat tail is excluded by a terminal Hopf barrier on a rectangle with a slanted edge strictly
   inside the continuation region (`boundary_no_flat_tail`). The classical solution is a
   hypothesis (`thm:american-put-smooth-boundary`). -/)]
-  MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.boundary_deriv_neg
+  MathFinLib.BlackScholes.AmericanPut.Boundary.DividendPutSolution.boundary_deriv_neg
 
 attribute [blueprint "thm:american-put-stock-boundary-curvature"
   (title := "Strict convexity of the exercise boundary in stock units for a classical solution")
@@ -2253,7 +2253,7 @@ attribute [blueprint "thm:american-put-stock-boundary-curvature"
   strictly negative speed; no extra speed assumption is made. The classical solution is a
   hypothesis (`thm:american-put-smooth-boundary`); strict logarithmic curvature is not
   asserted. -/)]
-  MathFin.BlackScholes.AmericanPut.Boundary.dividend_stock_curvature
+  MathFinLib.BlackScholes.AmericanPut.Boundary.dividend_stock_curvature
 
 attribute [blueprint "thm:american-price-snell-envelope"
   (title := "The binomial American price is the Snell envelope")
@@ -2261,7 +2261,7 @@ attribute [blueprint "thm:american-price-snell-envelope"
   intrinsic value along the spot path, for Mathlib's conditional expectation on the flip
   filtration with exercise at every date, is almost surely the binomial American price at time
   zero. -/)]
-  MathFin.americanPrice_eq_snellEnvelope
+  MathFinLib.americanPrice_eq_snellEnvelope
 
 attribute [blueprint "def:american-price"
   (title := "The American price of an exercise right")
@@ -2271,7 +2271,7 @@ attribute [blueprint "def:american-price"
   is a pricing measure and the expected exercise values are integrable and bounded above; under
   that bound the European claim paying $g_T$ at $T$ is worth at most it
   (`price_pay_le_americanPrice`). -/)]
-  MathFin.Market.americanPrice
+  MathFinLib.Market.americanPrice
 
 attribute [blueprint "thm:binomial-american-market"
   (title := "The binomial American put is the market's American price")
@@ -2280,7 +2280,7 @@ attribute [blueprint "thm:binomial-american-market"
   stopping rules of the market of the expected deflated exercise value with horizon $T$, is the
   Bellman price of the tree with $\lfloor T/h \rfloor$ steps: stopping on the grid is discrete
   stopping, whose value is the Snell envelope's (Snell's theorem). -/)]
-  MathFin.Contracts.Binomial.americanPrice_market_europeanPutPayoff
+  MathFinLib.Contracts.Binomial.americanPrice_market_europeanPutPayoff
 
 attribute [blueprint "thm:american-put-premium"
   (title := "American put early-exercise premium")
@@ -2295,7 +2295,7 @@ attribute [blueprint "thm:american-put-premium"
   money the closed forms hold: the American price $K - S$ (for $r \ge 0$), the European price
   $K e^{-rN} - S$, and the strict inequality which with them gives the premium
   $K (1 - e^{-rN}) > 0$ (for $r > 0$ and $N \ge 1$). -/)]
-  MathFin.Contracts.Binomial.price_europeanPut_lt_americanPrice_of_immediate_exercise_gt_continuation
+  MathFinLib.Contracts.Binomial.price_europeanPut_lt_americanPrice_of_immediate_exercise_gt_continuation
 
 attribute [blueprint "def:black-scholes-law"
   (title := "Black–Scholes terminal law")
@@ -2304,7 +2304,7 @@ attribute [blueprint "def:black-scholes-law"
   $Z \sim N(0,1)$ under $Q$. The theorems that use it define the terminal price from $Z$ as
   $S_0 \exp((\mu - \sigma^2/2)T + \sigma\sqrt T\,Z)$. The Black–Scholes call hypotheses
   (`BSCallHyp`) are this law with $\mu = r$ and a positive strike $K$. -/)]
-  MathFin.LognormalHyp
+  MathFinLib.LognormalHyp
 
 -- ===== valuation/volatility: Volatility =====
 
@@ -2312,14 +2312,14 @@ attribute [blueprint "def:heston-affine-intercept"
   (title := "Heston affine intercept")
   (statement := /-- The real affine intercept combines the linear drift term $ru\tau$ with
   the logarithmic primitive of the variance coefficient in the Heston Riccati system. -/)]
-  MathFin.Heston.hestonA
+  MathFinLib.Heston.hestonA
 
 attribute [blueprint "def:heston-transform"
   (title := "The explicit Heston transform")
   (statement := /-- For $0 < u < 1$, $\Phi(t, x, v) = \exp(\hat a(T - t) + ux + \hat b(T - t)v)$,
   where $\hat a, \hat b$ are the closed-form (Möbius and logarithmic) solutions of the Heston
   Riccati system from $\hat a(0) = \hat b(0) = 0$: the candidate for $E[e^{u\log S_T}]$. -/)]
-  MathFin.Heston.hestonTransform
+  MathFinLib.Heston.hestonTransform
 
 attribute [blueprint "thm:heston-bs-market-limit"
   (title := "As vol-of-vol vanishes the Heston transform is a Black–Scholes price")
@@ -2329,7 +2329,7 @@ attribute [blueprint "thm:heston-bs-market-limit"
   discounted explicit Heston transform $e^{-rT}\Phi_\xi(0, \log S_0, \sigma^2)$ tends, as the
   vol-of-vol $\xi \to 0$, to the $Q$-price of the claim paying $S_T^u$ at $T$. A limit of the
   Riccati-level transform, not of a Heston process. -/)]
-  MathFin.Heston.tendsto_hestonTransform_smallVolOfVol_marketPrice
+  MathFinLib.Heston.tendsto_hestonTransform_smallVolOfVol_marketPrice
 
 attribute [blueprint "thm:heston-pde"
   (title := "The explicit Heston transform solves the pricing equation")
@@ -2338,7 +2338,7 @@ attribute [blueprint "thm:heston-pde"
   Heston Riccati system satisfies the backward Heston pricing equation $\partial_t\Phi + L\Phi =
   0$, and $\Phi(T,x,v) = e^{ux}$ (`hestonTransform_terminal`). This node verifies the deterministic profile. The companion
   characteristic-function theorem constructs the state and identifies the terminal log-spot law. -/)]
-  MathFin.Heston.hestonTransform_pde
+  MathFinLib.Heston.hestonTransform_pde
 
 attribute [blueprint "thm:heston-cf"
   (title := "Heston log-price characteristic function")
@@ -2347,7 +2347,7 @@ attribute [blueprint "thm:heston-cf"
   deterministic horizon. For nonnegative initial variance and mean-reversion parameters,
   positive volatility of variance and $|\rho| \le 1$, the characteristic function of the terminal
   log-price at each real frequency is the affine transform given by the principal-root little-Heston-trap formula. -/)]
-  MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun_trap
+  MathFinLib.Heston.CommonAffineTransform.exists_hestonState_charFun_trap
 
 attribute [blueprint "thm:bates-terminal-cf"
   (title := "Bates terminal log-price characteristic function")
@@ -2361,7 +2361,7 @@ attribute [blueprint "thm:bates-terminal-cf"
   compensated Gaussian compound-Poisson factor.
   This is a terminal-law result; it does not construct a joint process or prove Fourier
   option pricing. -/)]
-  MathFin.Heston.CommonAffineTransform.IsHestonState.charFun_bates
+  MathFinLib.Heston.CommonAffineTransform.IsHestonState.charFun_bates
 
 attribute [blueprint "thm:dupire-zero-rates"
   (title := "Dupire's formula at zero rates, from the conditional local variance")
@@ -2369,7 +2369,7 @@ attribute [blueprint "thm:dupire-zero-rates"
   continuous version of $E[\delta_t^2 \mid X_t = K]$ on a window of strikes, at every strike
   of the window with $\partial_K^2 C > 0$: $\sigma_{loc}(K)^2 = 2\,\partial_T C / (K^2
   \partial_K^2 C)$. Zero interest rate. -/)]
-  MathFin.Dupire.dupire_pointwise
+  MathFinLib.Dupire.dupire_pointwise
 
 attribute [blueprint "thm:breeden-litzenberger"
   (title := "Breeden–Litzenberger formula")
@@ -2377,7 +2377,7 @@ attribute [blueprint "thm:breeden-litzenberger"
   compactly supported $\psi$, $\int \psi''(K)\,C(s,K)\,dK = E[\psi(X_s)]$, where $C(s,K) =
   E[(X_s - K)^+]$ is the call surface at zero rates: $\partial_K^2 C(s,\cdot)$ is the law of
   $X_s$ as a distribution. The weak form, for an arbitrary law. -/)]
-  MathFin.Dupire.breedenLitzenberger_weak
+  MathFinLib.Dupire.breedenLitzenberger_weak
 
 attribute [blueprint "thm:market-call-surface"
   (title := "Breeden–Litzenberger for a market's call prices")
@@ -2386,7 +2386,7 @@ attribute [blueprint "thm:market-call-surface"
   smooth compactly supported $\psi$, $\int \psi''(K)\,\mathrm{price}(\mathrm{call}_K)\,dK =
   E_Q[\psi(S_T)]$: the second strike derivative of the market's call prices is the $Q$-law of
   $S_T$ as a distribution. -/)]
-  MathFin.Market.IsPricingMeasure.integral_deriv_deriv_mul_price_europeanCall
+  MathFinLib.Market.IsPricingMeasure.integral_deriv_deriv_mul_price_europeanCall
 
 attribute [blueprint "thm:market-dupire"
   (title := "Dupire's formula for a market's call prices, at zero rates")
@@ -2398,7 +2398,7 @@ attribute [blueprint "thm:market-dupire"
   $\sigma_{loc}(K)^2 = 2\,\partial_T C/(K^2\partial_K^2 C)$ wherever $\partial_K^2 C > 0$. The
   derivatives of the price surface are hypotheses; the local-volatility SDE is not
   constructed. -/)]
-  MathFin.Market.dupire_price_europeanCall
+  MathFinLib.Market.dupire_price_europeanCall
 
 attribute [blueprint "thm:time-dependent-vol-market"
   (title := "Black–Scholes with a deterministic volatility clock is a market")
@@ -2410,7 +2410,7 @@ attribute [blueprint "thm:time-dependent-vol-market"
   the Black–Scholes formula of the total variance $v(T)$ at the strike $Ke^{-rT}$ of the
   deflated asset (`price_europeanCall_constGirsanovMeasure`). The asset is defined, not derived
   from an SDE; a general $\sigma(t,S)$ and uniqueness of the pricing measure are not proved. -/)]
-  MathFin.Contracts.TimeDepVol.isPricingMeasure_constGirsanovMeasure
+  MathFinLib.Contracts.TimeDepVol.isPricingMeasure_constGirsanovMeasure
 
 -- ===== valuation/jumps: Jump models =====
 
@@ -2421,7 +2421,7 @@ attribute [blueprint "thm:merton-risk-neutral-drift"
   the discounted price $e^{-rt}S_0e^{X_t}$ is a martingale if and only if $b = r - \sigma^2/2
   - \Lambda(\mathbb{E}[e^J] - 1)$. Merton's log-normal jumps have $\mathbb{E}[e^J] - 1 =
   \kappa$ (`integral_exp_mertonJump`), the compensation $r - \lambda\kappa$. -/)]
-  MathFin.JumpDiffusionProcess.martingale_iff
+  MathFinLib.JumpDiffusionProcess.martingale_iff
 
 attribute [blueprint "thm:variance-swap-jump-bias"
   (title := "Variance swap and the log contract")
@@ -2430,7 +2430,7 @@ attribute [blueprint "thm:variance-swap-jump-bias"
   2\Lambda\,\mathbb{E}[e^J - 1 - J]$ under the jump-diffusion increment law (jump law with
   $\mathbb{E}[e^J] < \infty$ and exponential moments near $0$). Without jumps it is
   $\sigma^2$, the Black–Scholes fair strike. -/)]
-  MathFin.jumpDiffusion_logContract
+  MathFinLib.jumpDiffusion_logContract
 
 attribute [blueprint "thm:jump-diffusion-mixing"
   (title := "Merton's jump-diffusion formula")
@@ -2440,7 +2440,7 @@ attribute [blueprint "thm:jump-diffusion-mixing"
   Merton call price dominates the Black–Scholes price at the diffusion volatility, for every
   intensity, mean jump size $k > -1$ and jump volatility (`bsCallFormula_le_mertonCallFormula`).
   -/)]
-  MathFin.JumpDiffusionHyp.call_eq_integral_bsCallFormula
+  MathFinLib.JumpDiffusionHyp.call_eq_integral_bsCallFormula
 
 attribute [blueprint "thm:jump-diffusion-incompleteness"
   (title := "Incompleteness of jump-diffusion markets")
@@ -2450,7 +2450,7 @@ attribute [blueprint "thm:jump-diffusion-incompleteness"
   Merton law of the log return are both equivalent to the physical law and both compensated,
   and for positive spot there is a positive strike at which the discounted call prices under
   them differ. The conclusion concerns the log-return laws at that date. -/)]
-  MathFin.exists_call_esscher_ne_merton
+  MathFinLib.exists_call_esscher_ne_merton
 
 attribute [blueprint "thm:jump-diffusion-market"
   (title := "The jump-diffusion market at one date")
@@ -2461,7 +2461,7 @@ attribute [blueprint "thm:jump-diffusion-market"
   exponential moments near $\theta$ and at $1 + \theta$) is a pricing measure of it. So is the
   Merton measure's law for $\sigma \ne 0$ and $\tau > 0$, which moves the drift to the compensated
   drift. -/)]
-  MathFin.JumpDiffusion.isPricingMeasure_esscher
+  MathFinLib.JumpDiffusion.isPricingMeasure_esscher
 
 attribute [blueprint "thm:jump-diffusion-price"
   (title := "Jump-diffusion prices under the Esscher pricing measure")
@@ -2469,7 +2469,7 @@ attribute [blueprint "thm:jump-diffusion-price"
   European call of strike $K > 0$ is worth the $\mathrm{Poisson}(\Lambda m(\theta)\tau)$
   mixture of Black--Scholes values over jumps of law $\nu_\theta$. The statement assumes positive
   spot, volatility and maturity and the exponential moments of the Esscher parameter. -/)]
-  MathFin.JumpDiffusion.price_europeanCall_esscher
+  MathFinLib.JumpDiffusion.price_europeanCall_esscher
 
 attribute [blueprint "thm:jump-diffusion-market-incomplete"
   (title := "The jump-diffusion market has two pricing measures")
@@ -2477,7 +2477,7 @@ attribute [blueprint "thm:jump-diffusion-market-incomplete"
   and a physical drift that is not the compensated drift, the Esscher law and the Merton law
   are two pricing measures of the one-date jump-diffusion market at every date $\tau > 0$, and
   at positive spot there is a positive strike with different European call prices. -/)]
-  MathFin.JumpDiffusion.exists_isPricingMeasure_price_call_ne
+  MathFinLib.JumpDiffusion.exists_isPricingMeasure_price_call_ne
 
 attribute [blueprint "def:jump-diffusion-log-return"
   (title := "Jump-diffusion log-return")
@@ -2485,7 +2485,7 @@ attribute [blueprint "def:jump-diffusion-log-return"
   the log-return over a time $\tau$ of a jump diffusion with drift $b$ and volatility $\sigma$:
   $b\tau + \sigma\sqrt\tau\,\omega_1 + \sum_{i < \omega_2} \omega_{3,i}$, a Gaussian part and
   the sum of the first $\omega_2$ jumps. -/)]
-  MathFin.jumpDiffusionLogReturn
+  MathFinLib.jumpDiffusionLogReturn
 
 -- ===== valuation/term: Term structures =====
 
@@ -2495,7 +2495,7 @@ attribute [blueprint "thm:schwartz-commodity-futures"
   = m_T + \sigma\int_0^T e^{-\kappa(T-s)}\,dB_s$ and $\kappa > 0$, the expected terminal spot
   is the closed form $\exp(m_T + v_T/2)$. The modelling bridge from the SDE to that
   representation is cited, not proved here. -/)]
-  MathFin.schwartzFuturesPrice_eq_integral
+  MathFinLib.schwartzFuturesPrice_eq_integral
 
 attribute [blueprint "thm:interest-rate-parity"
   (title := "Covered interest-rate parity")
@@ -2504,7 +2504,7 @@ attribute [blueprint "thm:interest-rate-parity"
   $S_T - F$ at $T$ is worth zero if and only if $F = Se^{(r_d-r_f)T}$. Under the Garman–Kohlhagen
   lognormal law at drift $r_d - r_f$ this $F$ is also the expected terminal spot
   (`covered_eq_uncovered_interest_parity`). -/)]
-  MathFin.market_covered_interest_parity
+  MathFinLib.market_covered_interest_parity
 
 attribute [blueprint "def:fx-forward"
   (title := "The cost-of-carry forward")
@@ -2514,7 +2514,7 @@ attribute [blueprint "def:fx-forward"
   is derived from no-arbitrage (`covered_interest_parity`) and equal to the risk-neutral
   expected terminal (`uncovered_interest_parity`); the commodity cost-of-carry forward with a
   continuous convenience yield $\delta$ is the same formula. -/)]
-  MathFin.fxForward
+  MathFinLib.fxForward
 
 attribute [blueprint "thm:futures-basis-convergence"
   (title := "Contango, backwardation and basis convergence")
@@ -2526,7 +2526,7 @@ attribute [blueprint "thm:futures-basis-convergence"
   basis $S - F(T)$ vanishes at $T = 0$ and tends to $0$ as $T \to 0^+$
   (`fxForward_basis_tendsto_zero`). The curve is the deterministic-rate forward; futures agree
   with it only under deterministic rates (`thm:futures-forward-convexity` is the gap). -/)]
-  MathFin.fxForward_contango_iff
+  MathFinLib.fxForward_contango_iff
 
 attribute [blueprint "thm:key-rate-duration"
   (title := "Key-rate durations")
@@ -2534,14 +2534,14 @@ attribute [blueprint "thm:key-rate-duration"
   curve $k \equiv y$ with $1 + y \ne 0$, the key-rate partial derivatives of the price sum to
   the derivative of the flat-yield price: $\sum_j \partial P/\partial k_j = dP/dy$ (dollar
   durations; divide by $-P$ for durations). -/)]
-  MathFin.sum_deriv_keyRate_eq_deriv_bondPriceDisc
+  MathFinLib.sum_deriv_keyRate_eq_deriv_bondPriceDisc
 
 attribute [blueprint "def:hjm-model"
   (title := "Heath–Jarrow–Morton model")
   (statement := /-- An HJM model on $[0,H]$ over a Brownian motion $B$: forward rates $f(t,T)$
   with drift $\alpha$ and volatility $\sigma$ satisfying $f(t,T) = f(0,T) + \int_0^t
   \alpha(s,T)\,ds + \int_0^t \sigma(s,T)\,dB_s$ almost surely, for $t \le T$ and $t \le H$. -/)]
-  MathFin.HJM.HJMModel
+  MathFinLib.HJM.HJMModel
 
 attribute [blueprint "thm:zero-coupon-bond-price"
   (title := "The zero-coupon bond price is a price")
@@ -2553,13 +2553,13 @@ attribute [blueprint "thm:zero-coupon-bond-price"
   deflator is a discount curve (`value_fixedFlows_deterministic`), and the deterministic bond
   market is a market priced by every probability measure
   (`isPricingMeasure_deterministicMarket`). Stochastic short rates are not covered. -/)]
-  MathFin.Rates.bondPortfolioValue_eq_price
+  MathFinLib.Rates.bondPortfolioValue_eq_price
 
 attribute [blueprint "thm:bond-immunization"
   (title := "Duration and immunization")
   (statement := /-- If the duration-weighted values of an asset and a liability bond portfolio
   agree at the rate $r$, the derivative in $r$ of their net value is zero there. -/)]
-  MathFin.bondPortfolio_immunization_first_order
+  MathFinLib.bondPortfolio_immunization_first_order
 
 attribute [blueprint "thm:vasicek-short-rate-law"
   (title := "The Vasicek short rate is Gaussian")
@@ -2568,14 +2568,14 @@ attribute [blueprint "thm:vasicek-short-rate-law"
   \sigma\int_0^T e^{-\kappa(T-s)}\,dB_s$ has the law $N\big(r_0e^{-\kappa T} + \theta(1 -
   e^{-\kappa T}),\ \sigma^2(1 - e^{-2\kappa T})/(2\kappa)\big)$. That this representation solves
   the Vasicek equation is cited, not proved. -/)]
-  MathFin.vasicekShortRate_hasLaw_gaussian
+  MathFinLib.vasicekShortRate_hasLaw_gaussian
 
 attribute [blueprint "thm:vasicek-bond-pde"
   (title := "The Vasicek bond price solves the term-structure equation")
   (statement := /-- For $\kappa \ne 0$, $u(\tau, r) = A(\tau)e^{-B(\tau)r}$ with the Vasicek
   loadings satisfies $-\partial_\tau u + \kappa(\theta - r)\partial_r u +
   \tfrac12\sigma^2\partial_r^2 u - ru = 0$. -/)]
-  MathFin.vasicekBondFormula_solves_pde
+  MathFinLib.vasicekBondFormula_solves_pde
 
 attribute [blueprint "thm:vasicek-market"
   (title := "The Vasicek bond market")
@@ -2587,7 +2587,7 @@ attribute [blueprint "thm:vasicek-market"
   $A(T)e^{-B(T)r_0}$. The model is specified under the pricing measure (no physical measure), the
   market uses $\mathcal{F}_t$-measurable representatives of the Wiener integrals, and uniqueness
   of the pricing measure is not proved. -/)]
-  MathFin.Rates.isPricingMeasure_vasicekMarket
+  MathFinLib.Rates.isPricingMeasure_vasicekMarket
 
 attribute [blueprint "thm:vasicek-price-solves-pde"
   (title := "The Vasicek market price solves the Vasicek PDE")
@@ -2595,28 +2595,28 @@ attribute [blueprint "thm:vasicek-price-solves-pde"
   $\tau$ in the Vasicek market started at rate $r$. At every positive maturity it satisfies
   $-\partial_\tau u + \kappa(\theta-r)\partial_r u + \tfrac12\sigma^2\partial_r^2 u - ru = 0$.
   The derivatives are transported through the affine formula on a neighbourhood. -/)]
-  MathFin.Rates.vasicekBondPrice_solves_pde
+  MathFinLib.Rates.vasicekBondPrice_solves_pde
 
 attribute [blueprint "thm:immunization-market-price"
   (title := "Immunization for market prices")
   (statement := /-- In a family of markets $M_r$ with numéraire $e^{rt}$, if two zero-coupon
   portfolios have equal duration-weighted values at $r$, the derivative in $r$ of the difference
   of the market prices of their cash-flow schedules is zero. -/)]
-  MathFin.Rates.price_immunization_first_order
+  MathFinLib.Rates.price_immunization_first_order
 
 attribute [blueprint "thm:key-rate-market-price"
   (title := "Key-rate durations for market prices")
   (statement := /-- In a family of markets $M_y$ with numéraire $(1+y)^{\lfloor t\rfloor}$, at a
   flat curve $y$ with $1 + y \ne 0$ the key-rate partials of a coupon bond sum to the derivative
   in $y$ of the market price of its cash-flow schedule. -/)]
-  MathFin.Rates.sum_deriv_keyRate_eq_deriv_price
+  MathFinLib.Rates.sum_deriv_keyRate_eq_deriv_price
 
 attribute [blueprint "thm:black76-caplet"
   (title := "Black's caplet formula, given a lognormal forward rate")
   (statement := /-- If the simple rate $L(T_0,T_1)$ is lognormal under the $T_1$-forward
   measure (a hypothesis, not derived from a rate model), the caplet is worth
   $P(0,T_1)\,\delta\,[F\Phi(d_1) - K\Phi(d_2)]$. -/)]
-  MathFin.Contracts.value_caplet_black76
+  MathFinLib.Contracts.value_caplet_black76
 
 attribute [blueprint "thm:affine-bond-pde"
   (title := "Affine bond prices solve the term-structure equation")
@@ -2627,7 +2627,7 @@ attribute [blueprint "thm:affine-bond-pde"
   \kappa(\theta - r)\partial_r u + \tfrac12(\alpha + \beta r)\partial_r^2 u - ru = 0$ at
   $(\tau, r)$. That the Riccati system characterises the bond price (Duffie--Kan) is not
   proved. -/)]
-  MathFin.affineBondPrice_solves_pde
+  MathFinLib.affineBondPrice_solves_pde
 
 attribute [blueprint "thm:cir-bond-loadings"
   (title := "CIR bond-price loadings")
@@ -2638,7 +2638,7 @@ attribute [blueprint "thm:cir-bond-loadings"
   \tfrac12\sigma^2B(T)^2)\,r_0$ (`hasDerivAt_neg_log_cirBondPrice`). The bond price is the affine
   closed form, checked against its equations; that it is the expectation of $\exp(-\int_0^T r)$
   for the CIR process is not proved. -/)]
-  MathFin.hasDerivAt_cirBond_riccati
+  MathFinLib.hasDerivAt_cirBond_riccati
 
 attribute [blueprint "thm:cir-bond-pde"
   (title := "The CIR bond price solves the CIR term-structure equation")
@@ -2646,7 +2646,7 @@ attribute [blueprint "thm:cir-bond-pde"
   loadings satisfies $-\partial_\tau u + \kappa(\theta - r)\partial_r u +
   \tfrac12\sigma^2r\,\partial_r^2 u - ru = 0$: the affine equation with $(\alpha, \beta) =
   (0, \sigma^2)$, as the Vasicek bond price is the instance $(\sigma^2, 0)$. -/)]
-  MathFin.cirBondPrice_solves_pde
+  MathFinLib.cirBondPrice_solves_pde
 
 attribute [blueprint "thm:cms-convexity-adjustment"
   (title := "CMS convexity adjustment in the linear terminal swap-rate model")
@@ -2657,7 +2657,7 @@ attribute [blueprint "thm:cms-convexity-adjustment"
   terminal swap-rate model, a hypothesis, not derived from a term-structure model) and $S$ is
   square-integrable under the annuity measure, the gap is $\frac{A(0)\beta}{P(0,T_p)}
   \mathrm{Var}^A(S)$, nonnegative for $\beta \ge 0$. -/)]
-  MathFin.Contracts.SwapModel.cms_adjustment_linear
+  MathFinLib.Contracts.SwapModel.cms_adjustment_linear
 
 -- ===== valuation/default: Credit =====
 
@@ -2668,7 +2668,7 @@ attribute [blueprint "thm:cva-is-price"
   the market's assets, the market has the specified deterministic deflator, and the pricing
   law is the product of the exposure and default laws, the price of the integrable deflated
   loss is the product-space CVA. -/)]
-  MathFin.CVA.price_defaultLoss_eq_cva
+  MathFinLib.CVA.price_defaultLoss_eq_cva
 
 attribute [blueprint "thm:unilateral-cva"
   (title := "Credit valuation adjustment")
@@ -2679,7 +2679,7 @@ attribute [blueprint "thm:unilateral-cva"
   D(s)\,[m(s)\Phi(d_s) + \sigma(s)\sqrt s\, \varphi(d_s)]\,h(s)Q(s)\,ds$, $d_s =
   m(s)/(\sigma(s)\sqrt s)$. Only the marginal laws of the exposure enter; no exposure dynamics
   are modelled. -/)]
-  MathFin.CVA.cva_gaussian
+  MathFinLib.CVA.cva_gaussian
 
 attribute [blueprint "def:merton-default-probability"
   (title := "Merton's default probability")
@@ -2687,7 +2687,7 @@ attribute [blueprint "def:merton-default-probability"
   dynamics with volatility $\sigma_V$ ends below its debt face value $F$ at maturity $T$:
   $\mathrm{PD} = \Phi(-d_2)$, with $d_2$ the distance to default, the same $\Phi(-d_2)$ that
   prices the cash-or-nothing put on the firm value. -/)]
-  MathFin.kmvPD
+  MathFinLib.kmvPD
 
 attribute [blueprint "thm:merton-structural-default"
   (title := "Merton's structural model of default")
@@ -2697,7 +2697,7 @@ attribute [blueprint "thm:merton-structural-default"
   value exceeds the debt face value $F$ at maturity; equivalently $1 - \mathrm{PD} =
   \Phi(d_2)$ (`kmv_survival_eq_Phi_d2`). Default at maturity only: first passage (Black–Cox)
   is not covered. -/)]
-  MathFin.kmvPD_eq_one_sub_survival_probability
+  MathFinLib.kmvPD_eq_one_sub_survival_probability
 
 attribute [blueprint "thm:merton-calibration"
   (title := "Unique Merton calibration from equity value and volatility")
@@ -2707,7 +2707,7 @@ attribute [blueprint "thm:merton-calibration"
   initial `equityVolatility` is $\sigma_E$. The rate and physical drift are arbitrary real
   numbers. The coefficient is $\sigma_V V_0\Phi(d_1)/E_0$; the companion equity-dynamics
   theorem derives its physical instantaneous-diffusion interpretation. -/)]
-  MathFin.Contracts.Merton.calibration_existsUnique_market_equityVolatility
+  MathFinLib.Contracts.Merton.calibration_existsUnique_market_equityVolatility
 
 attribute [blueprint "thm:credit-portfolio-is-merton"
   (title := "The one-factor credit portfolio is Merton's")
@@ -2720,14 +2720,14 @@ attribute [blueprint "thm:credit-portfolio-is-merton"
   (`condDefault_eq_oneFactorPD`, an almost-sure identity of the conditional expectation of the
   default indicator given $\sigma(M)$). One name; the loss of a pool or a tranche is not
   covered. -/)]
-  MathFin.condDefault_eq_oneFactorPD
+  MathFinLib.condDefault_eq_oneFactorPD
 
 attribute [blueprint "def:hazard-survival"
   (title := "Survival curve of a hazard rate")
   (statement := /-- The survival probability $S(t) = e^{-\int_0^t h}$ of a deterministic hazard
   rate $h$: the credit curve that discounts the premium and protection legs of a default swap and
   the exposure of a counterparty. -/)]
-  MathFin.hazardSurvival
+  MathFinLib.hazardSurvival
 
 attribute [blueprint "thm:intensity-default-model"
   (title := "Intensity model of default")
@@ -2735,7 +2735,7 @@ attribute [blueprint "thm:intensity-default-model"
   and a unit-exponential random variable $\xi$, the default time $\tau = \Lambda^{-1}(\xi)$
   with $\Lambda(t) = \int_0^t h$ has survival probability $P(\tau > t) = e^{-\Lambda(t)}$. A
   deterministic intensity: a stochastic intensity is not covered. -/)]
-  MathFin.Cox.cox_survival_timeVarying
+  MathFinLib.Cox.cox_survival_timeVarying
 
 attribute [blueprint "thm:merton-credit-spread"
   (title := "Merton's credit spread")
@@ -2745,7 +2745,7 @@ attribute [blueprint "thm:merton-credit-spread"
   $-\frac1T\log\frac{D}{Fe^{-rT}}$ is $-\frac1T\log\bigl(\Phi(d_2) + \frac{V_0e^{rT}}{F}
   \Phi(-d_1)\bigr)$ and nonnegative. Default at maturity only: first passage is not
   covered. -/)]
-  MathFin.Contracts.Merton.creditSpread_defaultableZCB
+  MathFinLib.Contracts.Merton.creditSpread_defaultableZCB
 
 -- ===== valuation/insurance: Life and insurance contracts =====
 
@@ -2753,14 +2753,14 @@ attribute [blueprint "def:survival-function"
   (title := "Survival function")
   (statement := /-- $S_X(t) = P(X > t)$, the probability that the age at death $X$ exceeds
   $t$. -/)]
-  MathFin.SurvivalModel.survivalFunction
+  MathFinLib.SurvivalModel.survivalFunction
 
 attribute [blueprint "def:survival-probability"
   (title := "Survival probability of a life aged x")
   (statement := /-- ${}_tp_x = P(X > x + t \mid X > x)$, the probability that a life alive at age
   $x$ lives $t$ more years: a conditional probability of the age at death $X$. The curtate and
   complete expectations of life are a series and an integral of it. -/)]
-  MathFin.SurvivalModel.survive
+  MathFinLib.SurvivalModel.survive
 
 attribute [blueprint "thm:premium-is-price"
   (title := "The life annuity-due is a contract value")
@@ -2768,7 +2768,7 @@ attribute [blueprint "thm:premium-is-price"
   $\mu$ at the dates $k < n$, the life annuity-due is the value, on the flat-rate discount, of
   the contract paying one at each date $k < n$ while the default indicator $1_{\tau \le k}$ is
   still zero. -/)]
-  MathFin.lifeAnnuityDue_eq_value
+  MathFinLib.lifeAnnuityDue_eq_value
 
 attribute [blueprint "thm:life-insurance-epv"
   (title := "Whole-life insurance and the life annuity-due: A = 1 − d ä")
@@ -2778,7 +2778,7 @@ attribute [blueprint "thm:life-insurance-epv"
   $\sum_{k \ge 0} e^{-r(k+1)}\,(S(k) - S(k+1)) = 1 - d \sum_{k \ge 0} e^{-rk} S(k)$, the right-hand
   series being the life annuity-due. The term form, term insurance plus pure endowment, holds for
   every $r$ (`termInsurance_add_pureEndowment_eq`). -/)]
-  MathFin.wholeLife_epv_eq
+  MathFinLib.wholeLife_epv_eq
 
 attribute [blueprint "thm:thiele-reserve"
   (title := "Thiele's differential equation")
@@ -2787,8 +2787,8 @@ attribute [blueprint "thm:thiele-reserve"
   death benefits less premiums plus the terminal payment (discounted by $e^{-\int \delta}$ times the
   survival factor of the force $\mu$, a probability when $\mu \ge 0$), satisfies
   $V'(t) = (\delta + \mu) V(t) + \pi - \mu b$ for $0 < t < T$. The discrete one-step recursion
-  is a separate theorem, `MathFin.SurvivalModel.netReserve_recursion`. -/)]
-  MathFin.hasDerivAt_thieleReserve
+  is a separate theorem, `MathFinLib.SurvivalModel.netReserve_recursion`. -/)]
+  MathFinLib.hasDerivAt_thieleReserve
 
 attribute [blueprint "thm:survival-model"
   (title := "Survival model and life tables")
@@ -2799,10 +2799,10 @@ attribute [blueprint "thm:survival-model"
   $X$ has no atoms; the complete, curtate and temporary expectations of life are $\int_0^\infty
   {}_tp_x\,dt$, $\sum_{k \ge 1} {}_kp_x$ and $\int_0^n {}_tp_x\,dt$ (given integrability); and the
   force of mortality $\mu = -(\log S)'$ rebuilds the survival function,
-  ${}_tp_x = \exp(-\int_x^{x+t}\mu)$ (this tag is the last, `MathFin.survive_eq_exp_neg_integral_force`;
+  ${}_tp_x = \exp(-\int_x^{x+t}\mu)$ (this tag is the last, `MathFinLib.survive_eq_exp_neg_integral_force`;
   the others are in `Insurance/SurvivalRelations.lean` and `Insurance/LifeExpectancy.lean`). The
   life-table quantities $l_x$, $e_x$ of a general table are not covered. -/)]
-  MathFin.survive_eq_exp_neg_integral_force
+  MathFinLib.survive_eq_exp_neg_integral_force
 
 attribute [blueprint "thm:panjer-recursion"
   (title := "Panjer recursion")
@@ -2813,8 +2813,8 @@ attribute [blueprint "thm:panjer-recursion"
   $P(S = s) = \sum_n P(N = n) f^{*n}(s)$ for every $s$, and for $s \ge 1$
   $P(S = s) = \sum_{j=1}^{s}(a + bj/s)\,f(j)\,P(S = s-j)$. The count and the claims are measurable;
   the case $f(0) > 0$ is not covered, and the Poisson count is the instance proved
-  (`MathFin.measureReal_compoundSum_poisson`); binomial and negative binomial counts are not. -/)]
-  MathFin.measureReal_compoundSum_panjer
+  (`MathFinLib.measureReal_compoundSum_poisson`); binomial and negative binomial counts are not. -/)]
+  MathFinLib.measureReal_compoundSum_panjer
 
 attribute [blueprint "thm:panjer-mean"
   (title := "The mean of Panjer's law is Wald's mean")
@@ -2824,14 +2824,14 @@ attribute [blueprint "thm:panjer-mean"
   $s\,g(s) = \Lambda\sum_{j=1}^{s} j f(j)\,g(s-j)$ summed over $s$ is a Cauchy product, so the
   series is $\Lambda\,\mathbb E[X_0]$, which is $\mathbb E[S]$ by Wald's identity. The mean
   only; the variance is not derived this way. -/)]
-  MathFin.hasSum_mul_measureReal_compoundSum_poisson
+  MathFinLib.hasSum_mul_measureReal_compoundSum_poisson
 
 attribute [blueprint "thm:esscher-premium-is-price"
   (title := "The Esscher premium is a price")
   (statement := /-- In a market with the unit numéraire, the claim paying the asset at $T$ is
   worth, under the Esscher tilt of the reference measure with parameter $h$ (density
   $e^{hX}/E[e^{hX}]$), the Esscher premium $E[Xe^{hX}]/E[e^{hX}]$ of the asset at $T$. -/)]
-  MathFin.esscherPremium_eq_price
+  MathFinLib.esscherPremium_eq_price
 
 attribute [blueprint "thm:insured-market"
   (title := "The insured market and its Esscher pricing measure")
@@ -2840,7 +2840,7 @@ attribute [blueprint "thm:insured-market"
   reference probability measure when $e^{hX}$ and $Xe^{hX}$ are integrable; under it the claim
   paying the loss is worth the Esscher premium. The market is built to quote the loss at that
   premium, with no dynamics before $T$. -/)]
-  MathFin.isPricingMeasure_insuredMarket_tilted
+  MathFinLib.isPricingMeasure_insuredMarket_tilted
 
 -- ===== valuation/mechanisms: Market mechanisms =====
 
@@ -2851,7 +2851,7 @@ attribute [blueprint "thm:impermanent-loss"
   market with a positive price $P_T$ of $X$ in $Y$, under any measure $Q$ for which the deflated
   hold value $D_T(x_0P_T + y_0)$ is integrable, the constant-product position of invariant
   $x_0y_0$ paid at $T$ is worth at most the claim paying the deposit $x_0P_T + y_0$. -/)]
-  MathFin.DeFi.price_constantProductPayoff_le_hodl
+  MathFinLib.DeFi.price_constantProductPayoff_le_hodl
 
 attribute [blueprint "thm:balancer-invariant"
   (title := "Balancer constant-mean AMM")
@@ -2874,14 +2874,14 @@ attribute [blueprint "thm:balancer-invariant"
   (`price_constantMeanPayoff_eq_hodl`, the tagged statement); and at $w = 1/2$ the position is
   the constant-product payoff of invariant $V^2$
   (`constantMeanPayoff_one_half_eq_constantProductPayoff`, for $V > 0$). -/)]
-  MathFin.DeFi.price_constantMeanPayoff_eq_hodl
+  MathFinLib.DeFi.price_constantMeanPayoff_eq_hodl
 
 attribute [blueprint "def:v3-position-value"
   (title := "Value of a concentrated-liquidity position")
   (statement := /-- The value in token $Y$, at square-root price $s$, of a Uniswap v3 position with
   liquidity $L$ on the square-root price range $[a, b]$: only token $X$ below the range, only
   token $Y$ above it, and the real reserves of both inside it. -/)]
-  MathFin.DeFi.v3PositionValue
+  MathFinLib.DeFi.v3PositionValue
 
 attribute [blueprint "thm:uniswap-v3-covered-call"
   (title := "A concentrated-liquidity position is dominated by a covered call")
@@ -2890,7 +2890,7 @@ attribute [blueprint "thm:uniswap-v3-covered-call"
   at $ab$. Under the Black–Scholes model the discounted expected value of the position is
   accordingly at most $x_{max}(S_0 - C)$, where $C$ is the Black–Scholes call struck at the
   geometric-mean price $ab$ (`integral_discounted_v3PositionValue_le`). -/)]
-  MathFin.DeFi.v3PositionValue_le_coveredCall
+  MathFinLib.DeFi.v3PositionValue_le_coveredCall
 
 attribute [blueprint "thm:lp-position-price"
   (title := "An AMM liquidity position is a contract")
@@ -2900,7 +2900,7 @@ attribute [blueprint "thm:lp-position-price"
   payoff of invariant $x_0y_0$ is worth the discounted expectation of the rebalanced reserves
   valued at $P_T$. It is a price in the sense of a pricing measure when $Q$ is one; its closed
   form under Black--Scholes is not stated. -/)]
-  MathFin.DeFi.price_lpPayoff
+  MathFinLib.DeFi.price_lpPayoff
 
 -- ===== valuation/model-free: Model-free =====
 
@@ -2912,7 +2912,7 @@ attribute [blueprint "thm:carr-madan"
   positive-part case split. A pathwise identity; its reading as prices is
   `thm:market-carr-madan`. The unbounded-strike form is not proved. The log payoff
   specializes to the variance-swap $1/K^2$ strip. -/)]
-  MathFin.carrMadan_spanning
+  MathFinLib.carrMadan_spanning
 
 attribute [blueprint "thm:market-carr-madan"
   (title := "Carr–Madan replication in a market")
@@ -2922,7 +2922,7 @@ attribute [blueprint "thm:market-carr-madan"
   - \kappa) + \int_L^\kappa f''(K)\,P(K)\,dK + \int_\kappa^U f''(K)\,C(K)\,dK$, where $P(K)$ and
   $C(K)$ are the market's prices of the European put and call at strike $K$ and maturity $T$.
   Bounded strike range and zero rates only. -/)]
-  MathFin.Market.IsPricingMeasure.integral_eq_carrMadan
+  MathFinLib.Market.IsPricingMeasure.integral_eq_carrMadan
 
 attribute [blueprint "thm:model-free-variance"
   (title := "Model-free implied variance as a $1/K^2$ strip of options")
@@ -2933,7 +2933,7 @@ attribute [blueprint "thm:model-free-variance"
   $E_Q[\log(F/S_T)] = \int_0^F P(K)K^{-2}\,dK + \int_F^\infty C(K)K^{-2}\,dK$, so the fair
   variance $(2/T)E_Q[\log(F/S_T)]$ is the strip, for every model of the asset. Zero rates (unit
   numéraire); the strip is integrable exactly when the log contract has a finite price. -/)]
-  MathFin.Market.IsPricingMeasure.integral_log_eq_strip
+  MathFinLib.Market.IsPricingMeasure.integral_log_eq_strip
 
 attribute [blueprint "thm:carr-lee-moment"
   (title := "Lee's moment formula for implied variance at large strikes")
@@ -2945,7 +2945,7 @@ attribute [blueprint "thm:carr-lee-moment"
   at total variance $\beta x$ give the upper bound; the Chernoff bound
   $\mathrm{BS} \le S\exp(-x(2-\beta)^2/(8\beta))$ and the layer cake formula give the converse.
   The right wing only; $\tilde p = \infty$ is not covered. -/)]
-  MathFin.Market.IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope
+  MathFinLib.Market.IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope
 
 attribute [blueprint "thm:market-call-price-normalized"
   (title := "A pricing measure gives a normalised call price function")
@@ -2956,7 +2956,7 @@ attribute [blueprint "thm:market-call-price-normalized"
   and nonincreasing, between $(1-k)^+$ and $1$, with limits $1$ at $0^+$ and $0$ at infinity.
   This is the forward direction of Roper's theorem; the converse, a market from a call price
   function, is `thm:smile-no-arbitrage`. -/)]
-  MathFin.Market.IsPricingMeasure.isNormalizedCallPrice
+  MathFinLib.Market.IsPricingMeasure.isNormalizedCallPrice
 
 attribute [blueprint "thm:smile-no-arbitrage"
   (title := "Roper's converse: every normalised call price function is a market's")
@@ -2966,7 +2966,7 @@ attribute [blueprint "thm:smile-no-arbitrage"
   measure: the call at every strike $k > 0$ is worth $C(k)$. The law is the Breeden--Litzenberger
   measure $\mu(k, \infty) = -C'_+(k)$, and may carry an atom at $0$, so the asset is nonnegative
   rather than positive. The left wing and calendar spreads are not stated here. -/)]
-  MathFin.exists_market_of_isNormalizedCallPrice
+  MathFinLib.exists_market_of_isNormalizedCallPrice
 
 attribute [blueprint "thm:svi-market-realisation"
   (title := "A butterfly-free SVI slice is a market")
@@ -2974,7 +2974,7 @@ attribute [blueprint "thm:svi-market-realisation"
   SVI-smiled Black call is the call price function at maturity one of a market with unit
   numéraire, a nonnegative asset of forward one and a pricing measure: the formula makes the smile
   a normalised call price function, and Roper's converse realises it. -/)]
-  MathFin.SVI.exists_market_of_butterflyFreeFormula
+  MathFinLib.SVI.exists_market_of_butterflyFreeFormula
 
 -- The SVI tower: the parametrisation, the polynomial-sign certificate, Durrleman's condition and
 -- its Black--Scholes bridge, the zero-scale slice, and the market.
@@ -2986,7 +2986,7 @@ attribute [blueprint "def:raw-svi"
   \sqrt{(k-m)^2 + \sigma^2})$ (`variance`). For $\sigma > 0$ its slope and curvature are the
   explicit first and second derivatives of $w$ in $k$ (`variance_hasDerivAt`,
   `slope_hasDerivAt`). -/)]
-  MathFin.SVI.variance
+  MathFinLib.SVI.variance
 
 attribute [blueprint "def:svi-durrleman-function"
   (title := "Durrleman's function of an SVI slice")
@@ -2994,7 +2994,7 @@ attribute [blueprint "def:svi-durrleman-function"
   curvature, Durrleman's function is $g(k) = (1 - k w'(k)/(2w(k)))^2 - (w'(k)^2/4)(1/w(k) + 1/4) +
   w''(k)/2$ (`durrleman`). For $\sigma > 0$ and positive variance, $g \ge 0$ is exactly the
   convexity of the Black call in strike (`thm:svi-durrleman-call-convexity`). -/)]
-  MathFin.SVI.durrleman
+  MathFinLib.SVI.durrleman
 
 attribute [blueprint "thm:svi-positive-variance"
   (title := "Positivity of the raw SVI total variance")
@@ -3002,7 +3002,7 @@ attribute [blueprint "thm:svi-positive-variance"
   `varianceGate` ($b = 0$ and $0 < a$, or $0 < b$ and ($0 \le a$ or $a^2 < b^2\sigma^2(1 -
   \rho^2)$)) holds if and only if the raw SVI total variance is positive at every log-strike
   (`varianceGate_iff`). The cases $b = 0$ and $\rho = \pm 1$ are included. -/)]
-  MathFin.SVI.varianceGate_iff
+  MathFinLib.SVI.varianceGate_iff
 
 attribute [blueprint "thm:svi-polynomial-sign-certificate"
   (title := "Polynomial-sign certificate for butterfly-free raw SVI")
@@ -3015,7 +3015,7 @@ attribute [blueprint "thm:svi-polynomial-sign-certificate"
   value by four Tarski queries evaluated as signatures of explicit determinant matrices, and a
   finite sign program. Only the smooth case $\sigma > 0$; the zero-scale slice is
   `thm:svi-sigma-zero-certificate`. -/)]
-  MathFin.SVI.fullCertificateFormula_iff
+  MathFinLib.SVI.fullCertificateFormula_iff
 
 attribute [blueprint "thm:svi-durrleman-call-convexity"
   (title := "Durrleman's condition is the convexity of the call in strike")
@@ -3024,7 +3024,7 @@ attribute [blueprint "thm:svi-durrleman-call-convexity"
   strike, is convex on $(0,\infty)$ if and only if Durrleman's function $g(k) \ge 0$ for every $k$
   (`blackCall_convex_iff`). The second strike derivative is a positive Gaussian factor times $g$.
   Spot, maturity and discount factor are normalised to one. -/)]
-  MathFin.SVI.blackCall_convex_iff
+  MathFinLib.SVI.blackCall_convex_iff
 
 attribute [blueprint "thm:svi-sigma-zero-certificate"
   (title := "Convexity of the SVI call including the zero-scale slice")
@@ -3035,7 +3035,7 @@ attribute [blueprint "thm:svi-sigma-zero-certificate"
   $\sigma = 0$ the Black call has a kink at $\log K = m$, with a nonnegative jump of the first
   derivative and no smoothness assumed there, and convexity is equivalent to $g(k) \ge 0$ for $k
   \ne m$. -/)]
-  MathFin.SVI.extendedCertificateFormula_iff_bsSmile_convex
+  MathFinLib.SVI.extendedCertificateFormula_iff_bsSmile_convex
 
 attribute [blueprint "thm:svi-tail-condition"
   (title := "The tail condition for raw SVI and butterfly-free slices")
@@ -3047,7 +3047,7 @@ attribute [blueprint "thm:svi-tail-condition"
   The atom is the large-strike condition of Gatheral and Jacquier: for $b \ge 0$ and positive
   variance, $d_+ \to -\infty$ and the call tends to $0$ exactly when $b(1+\rho) < 2$. The left
   wing needs no atom. -/)]
-  MathFin.SVI.butterflyFreeFormula_iff_isNormalizedCallPrice
+  MathFinLib.SVI.butterflyFreeFormula_iff_isNormalizedCallPrice
 
 attribute [blueprint "thm:ssvi-slice-is-raw-svi"
   (title := "An SSVI slice is a raw SVI slice")
@@ -3057,7 +3057,7 @@ attribute [blueprint "thm:ssvi-slice-is-raw-svi"
   $m = -\rho/\varphi$, $\sigma = \sqrt{1-\rho^2}/\varphi$ (`ssviVariance_eq_variance`), so every
   result for raw SVI slices applies to it. One slice at a time: the surface, the dependence of
   $\varphi$ on $\theta$ and its calendar-spread conditions are not formalised. -/)]
-  MathFin.SVI.ssviVariance_eq_variance
+  MathFinLib.SVI.ssviVariance_eq_variance
 
 attribute [blueprint "thm:implied-vol-large-strike"
   (title := "Gulisashvili's formula: implied volatility at large strikes and the tail index")
@@ -3069,8 +3069,8 @@ attribute [blueprint "thm:implied-vol-large-strike"
   p_w$ the tail index of $\rho$; the identity is in $[0,\infty]$ and includes $\hat p_w = 0$ and
   $\hat p_w = \infty$. This is Gulisashvili's Theorem 4.2, Piterbarg's formula with $\hat p_w$ in
   place of $\tilde p_w$. Its Black--Scholes half, for a call price that decays like $e^{-\ell
-  w(K)}$ at a rate $\ell \in [0,\infty]$, is `MathFin.limsup_impliedVol_eq_piterbargValue`. -/)]
-  MathFin.Market.limsup_impliedVol_eq_piterbargValue
+  w(K)}$ at a rate $\ell \in [0,\infty]$, is `MathFinLib.limsup_impliedVol_eq_piterbargValue`. -/)]
+  MathFinLib.Market.limsup_impliedVol_eq_piterbargValue
 
 attribute [blueprint "thm:piterbarg-criterion"
   (title := "Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises")
@@ -3083,7 +3083,7 @@ attribute [blueprint "thm:piterbarg-criterion"
   (`Market.piterbargFormula_iff`), and under (57) it holds for every pricing measure up to $T$
   with a nonnegative asset at $T$ of positive price (`Market.piterbargFormula_of_hasNoSharpRises`).
   -/)]
-  MathFin.forall_piterbargFormula_iff_hasNoSharpRises
+  MathFinLib.forall_piterbargFormula_iff_hasNoSharpRises
 
 attribute [blueprint "thm:piterbarg-counterexample"
   (title := "A law and a continuous scale for which formula (55) fails")
@@ -3097,7 +3097,7 @@ attribute [blueprint "thm:piterbarg-counterexample"
   not the $1/\sqrt{2T}$ of formula (55). The witness market is a pure-law model (the value
   revealed at one random time, deterministic before), so nothing is claimed for diffusion or
   local-volatility models. -/)]
-  MathFin.exists_not_piterbargFormula
+  MathFinLib.exists_not_piterbargFormula
 
 -- ===== choice/preferences: Preferences =====
 
@@ -3108,7 +3108,7 @@ attribute [blueprint "thm:expected-utility-axioms"
   (1-\alpha)r \succeq \alpha q + (1-\alpha)r$ for every weight $\alpha \in [0,1]$; it also
   satisfies continuity (`prefersEU_continuity`). This is the easy direction of the
   representation theorem `thm:von-neumann-morgenstern`. -/)]
-  MathFin.prefersEU_independence
+  MathFinLib.prefersEU_independence
 
 attribute [blueprint "thm:von-neumann-morgenstern"
   (title := "von Neumann–Morgenstern representation theorem")
@@ -3120,13 +3120,13 @@ attribute [blueprint "thm:von-neumann-morgenstern"
   $\sum_i p_iu_i \ge \sum_i q_iu_i$, and the representing utilities are exactly the $au + b$ with
   $a > 0$. Finitely many outcomes; the proof calibrates against a best and a worst point mass
   (Herstein–Milnor). -/)]
-  MathFin.vnm_representation
+  MathFinLib.vnm_representation
 
 attribute [blueprint "def:expected-utility"
   (title := "Expected utility")
   (statement := /-- The expected utility $E_p[u] = \sum_{i \in s} p_iu_i$ of a lottery $p$
   over a finite support $s$ under the utility $u$. -/)]
-  MathFin.expectedUtility
+  MathFinLib.expectedUtility
 
 attribute [blueprint "thm:utility-state-price-density"
   (title := "Marginal utility is a state-price density")
@@ -3139,7 +3139,7 @@ attribute [blueprint "thm:utility-state-price-density"
   $p_\omega u'(W_\omega)/\mu$ is a state-price vector (the Euler equation). A local maximum on the
   budget set is stationary, and on a finite probability space charging every state the state prices
   give an equivalent martingale measure (`exists_isEMM_of_isLocalMaxOn`). -/)]
-  MathFin.exists_pos_smul_eq_of_stationary
+  MathFinLib.exists_pos_smul_eq_of_stationary
 
 -- ===== choice/portfolio: Portfolio choice =====
 
@@ -3149,7 +3149,7 @@ attribute [blueprint "def:portfolio-variance"
   $N$-asset portfolio with weights $w$ and covariance $\sigma$, written `w ⬝ᵥ (Σ *ᵥ w)`; it
   is the variance of the portfolio return $\sum_i w_i R_i$ when $\sigma$ is the covariance
   matrix of the square-integrable returns $R_i$. -/)]
-  MathFin.dotProduct_mulVec_covariance_eq_variance
+  MathFinLib.dotProduct_mulVec_covariance_eq_variance
 
 attribute [blueprint "thm:buhlmann-credibility"
   (title := "Bühlmann credibility")
@@ -3162,7 +3162,7 @@ attribute [blueprint "thm:buhlmann-credibility"
   $X_i-m(\Theta)$ the shocks, and $\mathrm{Var}\,\bar X=a+s^2/n$ is its equal-weight portfolio
   variance. Finite alphabet and finite parameter set only; companion results show the credibility
   factor lies in $[0,1]$ and $n/(n+\kappa)\to1$. -/)]
-  MathFin.buhlmann_mse_le
+  MathFinLib.buhlmann_mse_le
 
 attribute [blueprint "thm:mack-chain-ladder"
   (title := "Mack's model: the chain-ladder predictions are a martingale")
@@ -3174,7 +3174,7 @@ attribute [blueprint "thm:mack-chain-ladder"
   $m+1$ has conditional mean zero. The chain-ladder completion of a triangle is this prediction
   with the selected factors $\hat f_j$ in place of $f_j$; their unbiasedness and the standard error
   of the reserve are not covered. -/)]
-  MathFin.IsMackRow.isEMM_chainPrediction
+  MathFinLib.IsMackRow.isEMM_chainPrediction
 
 attribute [blueprint "def:chain-ladder-prediction"
   (title := "Chain-ladder prediction")
@@ -3183,7 +3183,7 @@ attribute [blueprint "def:chain-ladder-prediction"
   of a triangle it is the chain-ladder completion of an unobserved cell
   (`chainComplete_eq_chainPrediction`); with the factors of Mack's model it is the conditional
   expectation of the ultimate. -/)]
-  MathFin.chainPrediction
+  MathFinLib.chainPrediction
 
 attribute [blueprint "thm:markowitz-lagrangian"
   (title := "Markowitz mean–variance optimality")
@@ -3196,7 +3196,7 @@ attribute [blueprint "thm:markowitz-lagrangian"
   two assets the closed-form weight $w^*$ minimises the variance when $D = \sigma_1^2 -
   2\rho\sigma_1\sigma_2 + \sigma_2^2 > 0$ (`dotProduct_mulVec_minVarWeightTwo_le`). Sufficiency of
   the first-order condition only; necessity is `thm:markowitz-kkt-necessity`. -/)]
-  MathFin.variance_le_of_lagrangian_FOC
+  MathFinLib.variance_le_of_lagrangian_FOC
 
 attribute [blueprint "thm:markowitz-kkt-necessity"
   (title := "Markowitz first-order conditions are necessary")
@@ -3210,7 +3210,7 @@ attribute [blueprint "thm:markowitz-kkt-necessity"
   conditions characterise the minimum-variance portfolio when $\Sigma$ is positive semidefinite
   (`isMin_iff_lagrangian_FOC`). The constraints are affine, so no constraint qualification is
   needed; long-only constraints are not covered. -/)]
-  MathFin.lagrangian_FOC_of_variance_isMin
+  MathFinLib.lagrangian_FOC_of_variance_isMin
 
 attribute [blueprint "thm:purged-cv-independence"
   (title := "Purged cross-validation: σ-algebra independence")
@@ -3219,20 +3219,20 @@ attribute [blueprint "thm:purged-cv-independence"
   training labels that survive purging against every test span is independent of the
   $\sigma$-algebra generated by all test labels. Test spans may lie on both sides of a training
   span: the increments inside the two groups of spans are jointly Gaussian and uncorrelated. -/)]
-  MathFin.indep_iSup_of_purged
+  MathFinLib.indep_iSup_of_purged
 
 attribute [blueprint "def:risk-contribution"
   (title := "Risk contribution")
   (statement := /-- The contribution $w_i(\Sigma w)_i$ of asset $i$ to the variance $w^\top\Sigma w$
   of a portfolio $w$ with covariance matrix $\Sigma$; the contributions sum to the variance
   (`sum_riskContribution_eq_variance`). -/)]
-  MathFin.riskContribution
+  MathFinLib.riskContribution
 
 attribute [blueprint "thm:risk-parity-foc"
   (title := "The log-barrier first-order condition gives risk parity")
   (statement := /-- If every asset's marginal variance equals $c / w_i$ for one constant $c$
   (the uniform-budget log-barrier first-order condition), all risk contributions are equal. -/)]
-  MathFin.isRiskParity_of_uniform_log_barrier_FOC
+  MathFinLib.isRiskParity_of_uniform_log_barrier_FOC
 
 attribute [blueprint "thm:risk-parity-n-asset"
   (title := "N-asset risk parity exists and is unique")
@@ -3242,7 +3242,7 @@ attribute [blueprint "thm:risk-parity-n-asset"
   \log x_i$ is continuous and coercive in the coordinates $x_i = e^{u_i}$, and a minimiser has
   $x_i(\Sigma x)_i = 1$; uniqueness: $(x-y)^\top\Sigma(x-y) = -\sum (x_i-y_i)^2/(x_iy_i)$ for two
   such solutions. Equal risk budgets only. -/)]
-  MathFin.existsUnique_isRiskParity_budget
+  MathFinLib.existsUnique_isRiskParity_budget
 
 attribute [blueprint "thm:tangent-portfolio-efficient"
   (title := "Tangent portfolio")
@@ -3251,7 +3251,7 @@ attribute [blueprint "thm:tangent-portfolio-efficient"
   tangent portfolio and its return $\sum w_iR_i$ has the least variance among the fully invested
   portfolios with the same expected return. For a positive semidefinite $\Sigma$ in general, with
   $w^\top\Sigma w$ for the variance, this is `isTangentPortfolioN_and_dotProduct_mulVec_le`. -/)]
-  MathFin.isTangentPortfolioN_covariance_and_variance_le
+  MathFinLib.isTangentPortfolioN_covariance_and_variance_le
 
 attribute [blueprint "thm:kkt-sufficiency"
   (title := "Karush–Kuhn–Tucker sufficiency for convex quadratic programs")
@@ -3260,7 +3260,7 @@ attribute [blueprint "thm:kkt-sufficiency"
   \ge 0$ satisfying stationarity, $c + Cx_0 = -\sum_k u_ka_k$, and complementary slackness is
   a global minimiser. Sufficiency only; uniqueness for positive definite $C$ is
   `kkt_point_unique_of_posDef`. -/)]
-  MathFin.kkt_sufficient
+  MathFinLib.kkt_sufficient
 
 attribute [blueprint "thm:sdf-capm-hansen-jagannathan"
   (title := "CAPM from a discount factor affine in the market return")
@@ -3268,7 +3268,7 @@ attribute [blueprint "thm:sdf-capm-hansen-jagannathan"
   riskless return $r_f$ ($E[mR_i] = E[mR_m] = 1$, $r_f E[m] = 1$) and
   $\operatorname{Var}R_m \ne 0$, then $E[R_i] = r_f + \beta_i (E[R_m] - r_f)$ with
   $\beta_i = \operatorname{Cov}(R_i, R_m) / \operatorname{Var} R_m$. -/)]
-  MathFin.capm_of_affine_discountFactor
+  MathFinLib.capm_of_affine_discountFactor
 
 attribute [blueprint "thm:hansen-jagannathan-bound"
   (title := "The Hansen–Jagannathan bound")
@@ -3276,7 +3276,7 @@ attribute [blueprint "thm:hansen-jagannathan-bound"
   $\operatorname{Var} R > 0$ ($E[mR] = 1$) and the riskless return $r_f$ ($r_f E[m] = 1$), then the
   Sharpe ratio of $R$ satisfies $|E[R] - r_f| / \sigma(R) \le \sigma(m) / E[m]$, by
   Cauchy–Schwarz for $\operatorname{Cov}(m, R)$. -/)]
-  MathFin.abs_sharpeRatio_le_of_discountFactor
+  MathFinLib.abs_sharpeRatio_le_of_discountFactor
 
 attribute [blueprint "thm:market-hansen-jagannathan"
   (title := "The Hansen–Jagannathan bound for a market with a pricing measure")
@@ -3287,7 +3287,7 @@ attribute [blueprint "thm:market-hansen-jagannathan"
   $r_f\,E_P[\mathrm{sdf}] = 1$, then $|E_P[R_i] - r_f| / \sigma_P(R_i) \le
   \sigma_P(\mathrm{sdf}) / E_P[\mathrm{sdf}]$. The bound is the one for an abstract discount
   factor, applied to $\mathrm{sdf}$, which prices $R_i$ because $Q$ prices $S_i$. -/)]
-  MathFin.Market.IsPricingMeasure.abs_sharpeRatio_le
+  MathFinLib.Market.IsPricingMeasure.abs_sharpeRatio_le
 
 attribute [blueprint "thm:market-sdf-capm"
   (title := "The security market line for a market with a pricing measure")
@@ -3296,7 +3296,7 @@ attribute [blueprint "thm:market-sdf-capm"
   E_P[\mathrm{sdf}] = 1$ and $\operatorname{Var}_P R_j \ne 0$, then every asset $i$ with a
   deterministic nonzero initial price and square-integrable return has $E_P[R_i] = r_f + \beta_i
   (E_P[R_j] - r_f)$, $\beta_i = \operatorname{Cov}_P(R_i, R_j)/\operatorname{Var}_P R_j$. -/)]
-  MathFin.Market.IsPricingMeasure.capm_of_affine_sdf
+  MathFinLib.Market.IsPricingMeasure.capm_of_affine_sdf
 
 attribute [blueprint "thm:marginal-utility-is-sdf"
   (title := "Marginal utility is the stochastic discount factor of a complete market")
@@ -3308,7 +3308,7 @@ attribute [blueprint "thm:marginal-utility-is-sdf"
   state $\omega$. A local maximum of $\int u(W)\,dP$ on the budget set is stationary
   (`exists_deriv_eq_mul_sdf_of_isLocalMaxOn`). Global optimality and incomplete markets are not
   covered. -/)]
-  MathFin.Market.IsPricingMeasure.exists_deriv_eq_mul_sdf_of_stationary
+  MathFinLib.Market.IsPricingMeasure.exists_deriv_eq_mul_sdf_of_stationary
 
 attribute [blueprint "thm:log-optimal-numeraire-one-period"
   (title := "A stationary log portfolio is the numéraire portfolio, one period")
@@ -3318,14 +3318,14 @@ attribute [blueprint "thm:log-optimal-numeraire-one-period"
   (`integral_div_logOptimal_mul`): prices
   deflated by that wealth are $P$-martingales over the one period. The continuous-time
   statement is `thm:log-optimal-numeraire`. -/)]
-  MathFin.Market.IsPricingMeasure.sdf_eq_div_of_logOptimal
+  MathFinLib.Market.IsPricingMeasure.sdf_eq_div_of_logOptimal
 
 attribute [blueprint "thm:expected-utility-integral"
   (title := "Expected utility is the integral against the lottery")
   (statement := /-- For non-negative weights $p$ on a finite set $s$, the expected utility
   $\sum_{i \in s} p_i u_i$ is $\int u \, d\mu$ for $\mu = \sum_{i \in s} p_i \delta_i$
   (`Measure.ofWeights s p`). -/)]
-  MathFin.expectedUtility_eq_integral
+  MathFinLib.expectedUtility_eq_integral
 -- ===== choice/equilibrium: Equilibrium =====
 
 attribute [blueprint "thm:capm-equilibrium"
@@ -3338,7 +3338,7 @@ attribute [blueprint "thm:capm-equilibrium"
   (\Sigma w_M)_i / w_M^\top \Sigma w_M$: `CAPM_from_market_equilibrium`).
   The tangency condition is the hypothesis: that it follows from market clearing of optimising
   investors is not proved. -/)]
-  MathFin.capm_from_market_equilibrium_covariance
+  MathFinLib.capm_from_market_equilibrium_covariance
 
 attribute [blueprint "thm:apt-pricing"
   (title := "APT exact-factor pricing")
@@ -3357,7 +3357,7 @@ attribute [blueprint "thm:apt-pricing"
   condition, and a zero-loading and a nonzero-loading asset on the set, every premia
   decomposition of the excess returns takes the security market line's form
   (`factorPremium_eq_marketPremium`). -/)]
-  MathFin.exists_premia_of_isPricingMeasure
+  MathFinLib.exists_premia_of_isPricingMeasure
 
 -- ===== choice/dynamic: Dynamic choice =====
 
@@ -3371,7 +3371,7 @@ attribute [blueprint "thm:kelly-criterion"
   form, Kelly's inequality: $f^*$ maximises $g$ among the fractions with positive wealth in both
   states (`kelly_log_le`). The continuous-time case is not proved
   (`thm:log-optimal-numeraire`). -/)]
-  MathFin.kellyGrowth_deriv_at_kelly
+  MathFinLib.kellyGrowth_deriv_at_kelly
 
 attribute [blueprint "thm:kelly-is-log-optimal"
   (title := "The Kelly wealth is the numéraire portfolio of the betting market")
@@ -3382,7 +3382,7 @@ attribute [blueprint "thm:kelly-is-log-optimal"
   `thm:log-optimal-numeraire-one-period` its terminal wealth $W$ satisfies $\mathrm{sdf} = 1/W$
   under the fair-odds pricing measure $q_+ = 1/(b+1)$, $q_- = b/(b+1)$, and
   $E_P[S_k(1)/W] = S_k(0)$ for the bond and the bet (price $0$). The market is complete. -/)]
-  MathFin.kellyMarket_numeraire_portfolio
+  MathFinLib.kellyMarket_numeraire_portfolio
 
 -- ===== choice/trading: Strategic trading =====
 
@@ -3393,7 +3393,7 @@ attribute [blueprint "thm:glosten-milgrom-quote"
   the buy event and the bid $\int V\,d\mu[\cdot\mid B^c]$ on the sell event
   (`condExp_payoff_eq_quote`). In the sequential model these are the dealer's quotes after the
   first order: almost surely the ask if it is a buy and the bid if it is a sell. -/)]
-  MathFin.Execution.gmQuote_one_ae_eq_quote
+  MathFinLib.Execution.gmQuote_one_ae_eq_quote
 
 attribute [blueprint "thm:conditional-expectation-pricing-measure"
   (title := "A conditional-expectation process is priced by its own measure")
@@ -3403,7 +3403,7 @@ attribute [blueprint "thm:conditional-expectation-pricing-measure"
   that process is a $P$-martingale and the equivalent martingale measure $P$ of it is a pricing
   measure. That the Glosten–Milgrom dealer's quotes along a sequence of trades are such
   conditional expectations is not part of this statement. -/)]
-  MathFin.Execution.isPricingMeasure_toMarket_condExp
+  MathFinLib.Execution.isPricingMeasure_toMarket_condExp
 
 attribute [blueprint "thm:glosten-milgrom-pricing-measure"
   (title := "The Glosten–Milgrom quote sequence is a martingale for the dealer's measure")
@@ -3414,7 +3414,7 @@ attribute [blueprint "thm:glosten-milgrom-pricing-measure"
   conditional expectation $\mathbb E_P[V \mid \mathcal G_n]$ of the value given the first $n$
   order directions; hence $P$ is a pricing measure of the discrete market whose asset is
   the quote process. -/)]
-  MathFin.Execution.gmQuote_isPricingMeasure
+  MathFinLib.Execution.gmQuote_isPricingMeasure
 
 attribute [blueprint "thm:kyle-equilibrium"
   (title := "Kyle single-period equilibrium")
@@ -3425,7 +3425,7 @@ attribute [blueprint "thm:kyle-equilibrium"
   orders $x$ at every value $v$, and $p(\varphi(V) + U) = \mathbb E[V \mid \varphi(V) + U]$
   almost surely; the price impact is $\lambda = \tau/(2\sigma)$. That no other equilibrium
   exists is `thm:kyle-equilibrium-unique`. -/)]
-  MathFin.kyleEquilibrium_exists
+  MathFinLib.kyleEquilibrium_exists
 
 attribute [blueprint "thm:kyle-equilibrium-unique"
   (title := "Uniqueness of the Kyle equilibrium")
@@ -3436,7 +3436,7 @@ attribute [blueprint "thm:kyle-equilibrium-unique"
   $p(\varphi(V) + U) = \mathbb E[V \mid \varphi(V) + U]$ almost surely) if and only if
   $\varphi(v) = (\sigma/\tau)(v - m)$ at every $v$ and the price is
   $m + (\tau/(2\sigma))(\varphi(V) + U)$ almost surely (Monteiro–Tourky 2026). -/)]
-  MathFin.kyleEquilibrium_iff
+  MathFinLib.kyleEquilibrium_iff
 
 attribute [blueprint "thm:kyle-market-pricing-measure"
   (title := "The Kyle market is priced by its own measure")
@@ -3449,7 +3449,7 @@ attribute [blueprint "thm:kyle-market-pricing-measure"
   discrete market whose traded asset is the market maker's own price: $P$ prices the market it
   trades. That the equilibrium coefficients $\beta = \sigma_u/\sigma_v$ and
   $\lambda = \sigma_v/(2\sigma_u)$ exist is `thm:kyle-equilibrium`. -/)]
-  MathFin.kyleMarket_isPricingMeasure
+  MathFinLib.kyleMarket_isPricingMeasure
 
 -- ===== risk/measures: Risk measures =====
 
@@ -3460,13 +3460,13 @@ attribute [blueprint "def:pricing-functional" (title := "The pricing functional"
   a contract under it is the expectation of its deflated cash flows. State-price pricing, the
   change of numéraire, the conditional bond price, superreplication and gains-neutral measures are
   instances. -/)]
-  MathFin.Market.price
+  MathFinLib.Market.price
 
 attribute [blueprint "def:market-upper-price" (title := "The upper market price")
   (statement := /-- The upper price of a claim is the supremum of its market values over
   the pricing measures in the specified family. The range of prices is required to be
   nonempty and bounded above for the supremum to give an upper price. -/)]
-  MathFin.Market.superPrice
+  MathFinLib.Market.superPrice
 
 attribute [blueprint "thm:superhedging-coherent"
   (title := "The superhedging price is a coherent risk measure")
@@ -3474,7 +3474,7 @@ attribute [blueprint "thm:superhedging-coherent"
   for a reference measure charging every state, the superhedging price of a claim, read as a
   loss, is monotone, cash-invariant, positively homogeneous and subadditive. The equality with
   the supremum of the martingale prices is `thm:superhedging-duality`. -/)]
-  MathFin.isCoherentRiskMeasure_superhedgingPrice
+  MathFinLib.isCoherentRiskMeasure_superhedgingPrice
 
 attribute [blueprint "thm:superhedging-duality"
   (title := "Superhedging duality, one period and finitely many states")
@@ -3482,7 +3482,7 @@ attribute [blueprint "thm:superhedging-duality"
   the superhedging price of a claim $Y$ is the least upper bound of $\sum_n q_n Y_n$ over the
   martingale probability vectors $q$. The supremum is over all martingale probability vectors,
   which may vanish on states, and whether it is attained is not claimed. -/)]
-  MathFin.superhedgingPrice_isLUB
+  MathFinLib.superhedgingPrice_isLUB
 
 attribute [blueprint "thm:market-grid-superhedging"
   (title := "Superhedging duality on a one-period market grid")
@@ -3493,7 +3493,7 @@ attribute [blueprint "thm:market-grid-superhedging"
   to superhedge a measurable terminal asset payoff is the supremum of its prices under the
   sampled market's pricing measures.
   Both the holdings' payoffs and the claim are expressed in numéraire units. -/)]
-  MathFin.Market.superPrice_onGrid_eq_superhedgingPrice
+  MathFinLib.Market.superPrice_onGrid_eq_superhedgingPrice
 
 attribute [blueprint "thm:finite-complete-superhedging"
   (title := "Superhedging at the unique price in a finite complete market")
@@ -3502,27 +3502,27 @@ attribute [blueprint "thm:finite-complete-superhedging"
   terminal assets spanning the finite state space, a pricing measure's value of a
   single payment equals its buy-and-hold superhedging cost. The payoff span forces all
   martingale probability vectors to coincide. -/)]
-  MathFin.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice
+  MathFinLib.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice
 
 attribute [blueprint "thm:superhedging-price-lower-bound"
   (title := "The superhedging price dominates every martingale price")
   (statement := /-- For every martingale probability vector $q$ and every claim $Y$,
   $\sum_n q_n Y_n$ is at most the superhedging price of $Y$. -/)]
-  MathFin.le_superhedgingPrice
+  MathFinLib.le_superhedgingPrice
 
 attribute [blueprint "def:convex-risk-measure"
   (title := "Convex risk measure")
   (statement := /-- A functional on the integrable losses of $(\Omega, P)$ that is monotone,
   translation invariant, $\rho(X + m) = \rho(X) + m$, and convex. Every coherent risk measure is
   one: `IsCoherentRiskMeasure` extends it. -/)]
-  MathFin.IsConvexRiskMeasure
+  MathFinLib.IsConvexRiskMeasure
 
 attribute [blueprint "def:coherent-risk-measure"
   (title := "Coherent risk measure")
   (statement := /-- The Artzner–Delbaen–Eber–Heath axioms for a functional on the integrable
   losses of $(\Omega, P)$: monotonicity, translation invariance, positive homogeneity and
   subadditivity. -/)]
-  MathFin.IsCoherentRiskMeasure
+  MathFinLib.IsCoherentRiskMeasure
 
 attribute [blueprint "thm:coherent-risk-representation"
   (title := "Robust representation of coherent risk measures on a finite space")
@@ -3530,21 +3530,21 @@ attribute [blueprint "thm:coherent-risk-representation"
   least upper bound of the expected losses $\sum_i q_i L_i$ over its representing set of
   probability vectors. Finite state space only: the representation on $L^\infty(\Omega,P)$ is
   the frontier node `thm:delbaen-representation`. -/)]
-  MathFin.coherentRisk_isLUB
+  MathFinLib.coherentRisk_isLUB
 
 attribute [blueprint "thm:quantile-elicitability"
   (title := "Elicitability of the quantile")
   (statement := /-- For $\alpha \in (0,1)$ the pinball loss strictly elicits the
   $\alpha$-quantile on the laws with finite mean and a unique $\alpha$-quantile: there the
   quantile is the unique minimiser of the expected pinball loss. -/)]
-  MathFin.strictlyElicits_pinballLoss
+  MathFinLib.strictlyElicits_pinballLoss
 
 attribute [blueprint "thm:expected-shortfall-not-elicitable"
   (title := "Expected shortfall is not elicitable")
   (statement := /-- For every $\alpha \in (0,1)$, no scoring function elicits
   $\mathrm{ES}_\alpha$ on a class of laws containing $\delta_0$, the witness law
   `esLevelWitness` and their mixture `esLevelMixture` (Gneiting 2011). -/)]
-  MathFin.not_isElicitable_expectedShortfall
+  MathFinLib.not_isElicitable_expectedShortfall
 
 attribute [blueprint "thm:fissler-ziegel"
   (title := "A strictly consistent score for value at risk and expected shortfall")
@@ -3556,7 +3556,7 @@ attribute [blueprint "thm:fissler-ziegel"
   is $-\mathrm{ES}_{1-\alpha}$ of the negated position
   (`lowerExpectedShortfall_eq_neg_expectedShortfall`). Only this member of the family is proved
   strictly consistent, and the loss-convention pair is not treated. -/)]
-  MathFin.isElicitable_quantile_lowerExpectedShortfall
+  MathFinLib.isElicitable_quantile_lowerExpectedShortfall
 
 attribute [blueprint "thm:log-utility-acceptance"
   (title := "Acceptance sets from expected utility")
@@ -3564,7 +3564,7 @@ attribute [blueprint "thm:log-utility-acceptance"
   log-utility acceptance set: log utility accepts the Kelly bet $X = (1/2, -1/4)$ and rejects
   $3X$, so the acceptance set is not a cone. A two-state bet is acceptable under log utility
   iff its Kelly growth is nonnegative (`acceptableUnderUtility_log_iff_kellyGrowth`). -/)]
-  MathFin.not_exists_isCoherentRiskMeasure_log_acceptance
+  MathFinLib.not_exists_isCoherentRiskMeasure_log_acceptance
 
 attribute [blueprint "thm:entropic-risk-certainty-equivalent"
   (title := "Entropic risk is the certainty equivalent of exponential utility")
@@ -3574,7 +3574,7 @@ attribute [blueprint "thm:entropic-risk-certainty-equivalent"
   The entropic risk measure is a convex risk measure on a finite probability space
   (`isConvexRiskMeasure_entropicRisk`) and is not coherent
   (`not_isCoherentRiskMeasure_entropicRisk`: positive homogeneity fails on a fair coin). -/)]
-  MathFin.acceptableUnderUtility_exp_iff
+  MathFinLib.acceptableUnderUtility_exp_iff
 
 attribute [blueprint "thm:risk-measure-families"
   (title := "Entropic, distortion and expectile risk measures")
@@ -3589,7 +3589,7 @@ attribute [blueprint "thm:risk-measure-families"
   their own declarations and not through this node: the expectile at level $\tau \ge 1/2$ is
   coherent (`isCoherentRiskMeasure_expectile`); the entropic risk measure is convex
   (`thm:entropic-risk-certainty-equivalent`). -/)]
-  MathFin.isCoherentRiskMeasure_distortionRisk_wangTransform
+  MathFinLib.isCoherentRiskMeasure_distortionRisk_wangTransform
 
 attribute [blueprint "thm:expected-utility-risk-aversion"
   (title := "Expected utility and risk aversion")
@@ -3605,7 +3605,7 @@ attribute [blueprint "thm:expected-utility-risk-aversion"
   second-order dominance for nondecreasing concave $u$ (finite grids, one direction); and the
   utility acceptance set is convex on the set where $u$ is concave (log utility on positive wealth),
   while the log-utility acceptance set of a fair coin is not a cone. -/)]
-  MathFin.certaintyEquivalent_caraUtility_gaussianReal
+  MathFinLib.certaintyEquivalent_caraUtility_gaussianReal
 
 -- ===== risk/law-invariant: Value at risk and expected shortfall =====
 
@@ -3614,19 +3614,19 @@ attribute [blueprint "def:law-invariant"
   (statement := /-- A functional $\rho$ of losses on $(\Omega, P)$ such that measurable losses
   with the same law have the same risk. Value-at-risk, expected shortfall, the spectral risk
   measures, expectiles and the entropic risk measure are law invariant. -/)]
-  MathFin.IsLawInvariant
+  MathFinLib.IsLawInvariant
 
 attribute [blueprint "def:value-at-risk"
   (title := "Value-at-risk")
   (statement := /-- $\mathrm{VaR}_\alpha(X) = \inf\{x \mid \alpha \le P(X \le x)\}$, the
   $\alpha$-quantile of the law of the loss $X$. -/)]
-  MathFin.valueAtRisk
+  MathFinLib.valueAtRisk
 
 attribute [blueprint "def:expected-shortfall"
   (title := "Expected shortfall")
   (statement := /-- $\mathrm{ES}_\alpha(X) = (1-\alpha)^{-1}\int_\alpha^1
   \mathrm{VaR}_u(X)\,du$, the average value-at-risk over the levels above $\alpha$. -/)]
-  MathFin.expectedShortfall
+  MathFinLib.expectedShortfall
 
 attribute [blueprint "thm:rockafellar-uryasev"
   (title := "Rockafellar–Uryasev formula")
@@ -3635,7 +3635,7 @@ attribute [blueprint "thm:rockafellar-uryasev"
   assumed. The same minimisation holds for a compound-Poisson loss $L = \sum_{i<N}X_i$ with $N
   \sim \mathrm{Poisson}(\lambda)$ independent of identically distributed integrable claims
   (`isLeast_rockafellarUryasev_compoundPoisson`). -/)]
-  MathFin.isLeast_rockafellarUryasev
+  MathFinLib.isLeast_rockafellarUryasev
 
 attribute [blueprint "def:convex-order"
   (title := "Convex order")
@@ -3643,14 +3643,14 @@ attribute [blueprint "def:convex-order"
   convex $\varphi$ integrable under both laws. Ordered laws have equal means and ordered call and
   put prices, and, when the call or put at $t$ is integrable under both laws, $\mu$ lives in
   every half-line bounded by $t$ that $\nu$ lives in (`ConvexOrder.ae_le_of_ae_le`). -/)]
-  MathFin.ConvexOrder
+  MathFinLib.ConvexOrder
 
 attribute [blueprint "thm:es-convex-order"
   (title := "Expected shortfall respects convex order")
   (statement := /-- If the law of $X$ is below the law of $Y$ in convex order, then
   $\mathrm{ES}_\alpha(X) \le \mathrm{ES}_\alpha(Y)$ for every $\alpha \in (0,1)$: the
   Rockafellar–Uryasev objective of $X$ at $c = \mathrm{VaR}_\alpha(Y)$ is below that of $Y$. -/)]
-  MathFin.expectedShortfall_le_of_convexOrder
+  MathFinLib.expectedShortfall_le_of_convexOrder
 
 attribute [blueprint "def:complete-mixability"
   (title := "Complete mixability")
@@ -3659,7 +3659,7 @@ attribute [blueprint "def:complete-mixability"
   constant give such a coupling, and mixes concatenate. The uniform law on a simplex with $n$
   vertices is $n$-completely mixable through the cyclic shifts of its vertices, and the uniform
   law on a centrally symmetric set is $2k$-completely mixable for every $k \ge 1$. -/)]
-  MathFin.CompletelyMixable
+  MathFinLib.CompletelyMixable
 
 attribute [blueprint "thm:complete-mix-convex-order-minimum"
   (title := "A complete mix is the convex-order minimum of the sum")
@@ -3667,7 +3667,7 @@ attribute [blueprint "thm:complete-mix-convex-order-minimum"
   complete mix's sum is below, in convex order, the sum under every coupling of $n$ copies of
   $\mu$ (`convexOrder_sum_of_completelyMixable`): the constant is the common mean, and Jensen's
   inequality (`ConvexOrder.dirac_integral_le`) compares it with any law of that mean. -/)]
-  MathFin.CompletelyMixable.exists_convexOrder_min
+  MathFinLib.CompletelyMixable.exists_convexOrder_min
 
 attribute [blueprint "thm:bounded-law-complete-mixability"
   (title := "Complete mixability of bounded absolutely continuous laws")
@@ -3677,14 +3677,14 @@ attribute [blueprint "thm:bounded-law-complete-mixability"
   law with a uniform piece, with one extra law, are jointly mixable (`jointlyMixable_of_uniform_piece`,
   a quantile grid, a rotation and half-interval pairs); and splitting $F$ into pairs gives odd
   $n$, whose sums give even $n$. -/)]
-  MathFin.eventually_completelyMixable_of_absolutelyContinuous
+  MathFinLib.eventually_completelyMixable_of_absolutelyContinuous
 
 attribute [blueprint "thm:expected-shortfall-coherent"
   (title := "Expected shortfall is a law-invariant coherent risk measure")
   (statement := /-- For $\alpha \in (0,1)$, expected shortfall is a coherent risk measure on
   the integrable losses (`expectedShortfall_isCoherentRiskMeasure`) and is law invariant. Kusuoka's
   theorem, the converse, is not proved. -/)]
-  MathFin.expectedShortfall_isCoherentRiskMeasure_and_isLawInvariant
+  MathFinLib.expectedShortfall_isCoherentRiskMeasure_and_isLawInvariant
 
 attribute [blueprint "thm:expected-shortfall-dual"
   (title := "Dual representation of expected shortfall")
@@ -3693,7 +3693,7 @@ attribute [blueprint "thm:expected-shortfall-dual"
   On a finite probability space the representing set of $\mathrm{ES}_\alpha$ in the
   Artzner–Delbaen–Eber–Heath representation is exactly the probability vectors $q$ with $q_i
   \le (1-\alpha)^{-1}P\{i\}$ (`representingSet_expectedShortfall`). -/)]
-  MathFin.isGreatest_integral_mul_expectedShortfall
+  MathFinLib.isGreatest_integral_mul_expectedShortfall
 
 attribute [blueprint "thm:hedged-position-risk"
   (title := "Risk of a hedged position")
@@ -3702,14 +3702,14 @@ attribute [blueprint "thm:hedged-position-risk"
   \mathrm{gains}) = 0$ on every path; so under every law $P$ of the coin flips, physical or
   not, the hedged position has zero value-at-risk and zero expected shortfall at every level
   $\alpha \in (0,1)$. -/)]
-  MathFin.Contracts.Binomial.valueAtRisk_hedged_eq_zero
+  MathFinLib.Contracts.Binomial.valueAtRisk_hedged_eq_zero
 
 attribute [blueprint "def:gaussian-value-at-risk"
   (title := "Gaussian value at risk")
   (statement := /-- The formula $\mu + \sigma z$. At the quantile $z = \Phi^{-1}(\alpha)$ of a
   level $\alpha \in (0,1)$ it is the value at risk of a loss $L \sim N(\mu, \sigma^2)$
   (`valueAtRisk_of_hasLaw_gaussianReal`). -/)]
-  MathFin.gaussianVaR
+  MathFinLib.gaussianVaR
 
 attribute [blueprint "def:gaussian-expected-shortfall"
   (title := "Gaussian expected shortfall")
@@ -3717,14 +3717,14 @@ attribute [blueprint "def:gaussian-expected-shortfall"
   normal density. At a level $\alpha \in (0,1)$ and its quantile $z = \Phi^{-1}(\alpha)$ it is
   the expected shortfall of a loss $L \sim N(\mu, \sigma^2)$ with $\sigma > 0$
   (`expectedShortfall_of_hasLaw_gaussianReal`); at $\alpha = 1$ it divides by zero. -/)]
-  MathFin.gaussianCVaR
+  MathFinLib.gaussianCVaR
 
 attribute [blueprint "thm:gaussian-expected-shortfall"
   (title := "Expected shortfall of a Gaussian loss")
   (statement := /-- For a loss $X \sim N(m, v)$ with $v \ne 0$ and a level $\alpha \in (0,1)$,
   the expected shortfall is $\mathrm{ES}_\alpha(X) = m + \sqrt v\,\varphi(\Phi^{-1}(\alpha))
   /(1 - \alpha)$. -/)]
-  MathFin.expectedShortfall_of_hasLaw_gaussianReal
+  MathFinLib.expectedShortfall_of_hasLaw_gaussianReal
 
 -- ===== risk/aggregation: Aggregation =====
 
@@ -3733,7 +3733,7 @@ attribute [blueprint "thm:gaussian-portfolio-var"
   (statement := /-- For a Gaussian vector $X$ and $\alpha \in (0,1)$,
   $\mathrm{VaR}_\alpha(\sum_i w_i X_i) = \sum_i w_i E X_i + \sqrt{w^\top \Sigma
   w}\,\Phi^{-1}(\alpha)$ with $\Sigma$ the covariance matrix of $X$. -/)]
-  MathFin.valueAtRisk_portfolio_gaussian
+  MathFinLib.valueAtRisk_portfolio_gaussian
 
 attribute [blueprint "thm:var-not-subadditive"
   (title := "Value-at-risk is not subadditive")
@@ -3742,7 +3742,7 @@ attribute [blueprint "thm:var-not-subadditive"
   < \alpha \le 1-p$. For independent Pareto losses with $F(x) = 1 - x^{-1/2}$ the inequality
   $\mathrm{VaR}_\alpha(L_1) + \mathrm{VaR}_\alpha(L_2) < \mathrm{VaR}_\alpha(L_1 + L_2)$ holds
   at every level (`valueAtRisk_add_gt_of_paretoHalf`). -/)]
-  MathFin.valueAtRisk_sum_bernoulli_superadditive_iff
+  MathFinLib.valueAtRisk_sum_bernoulli_superadditive_iff
 
 attribute [blueprint "thm:euler-allocation"
   (title := "Euler allocation of Gaussian value at risk")
@@ -3751,7 +3751,7 @@ attribute [blueprint "thm:euler-allocation"
   the multiplier $\Phi^{-1}(\alpha)$ sum to the portfolio VaR in excess of its mean: $\sum_i
   \mathrm{CVaR}_i = \mathrm{VaR}_\alpha(\sum_i w_iX_i) - \sum_i w_iEX_i$. Gaussian losses
   only. -/)]
-  MathFin.sum_componentVaR_eq_valueAtRisk_sub
+  MathFinLib.sum_componentVaR_eq_valueAtRisk_sub
 
 -- ===== risk/credit: Credit portfolio risk =====
 
@@ -3761,7 +3761,7 @@ attribute [blueprint "thm:tranche-leg-price"
   contract on the portfolio loss fraction $L$, is worth on a deterministic discount curve $D$
   the discounted expected tranche loss $D_T\,\mathbb E_Q[\mathrm{tranchePayoff}(L_T)]$. The law
   of the loss fraction is not part of the statement. -/)]
-  MathFin.Contracts.value_trancheLeg
+  MathFinLib.Contracts.value_trancheLeg
 
 attribute [blueprint "thm:large-pool-loss"
   (title := "Large homogeneous pool loss law")
@@ -3775,7 +3775,7 @@ attribute [blueprint "thm:large-pool-loss"
   (`tendsto_integral_tranchePayoff_oneFactorLossFraction`); `value_trancheLeg_oneFactorPD` prices
   the leg. Zero recovery here; convergence of the loss fraction is almost sure, not stated as
   weak convergence of the laws. -/)]
-  MathFin.measureReal_oneFactorPD_le
+  MathFinLib.measureReal_oneFactorPD_le
 
 attribute [blueprint "thm:one-factor-copula-default"
   (title := "One-factor Gaussian copula default")
@@ -3791,14 +3791,14 @@ attribute [blueprint "thm:one-factor-copula-default"
   rating migration is the bivariate normal mass of the product of their buckets, with the two
   migration rows as marginals (`sum_jointMigration_right`). Weak convergence of the loss laws and
   the Heaviside limit at $\rho \to 1$ are not stated. -/)]
-  MathFin.oneFactor_measureReal_iInter_default_of_thresholds
+  MathFinLib.oneFactor_measureReal_iInter_default_of_thresholds
 
 attribute [blueprint "thm:aave-liquidation-kmv"
   (title := "Liquidation of a lending position is Merton default")
   (statement := /-- With lognormal collateral, liquidation threshold $LT > 0$ and debt $B + F
   > 0$, the probability that the single-collateral (v1) health factor is below $1$ at the
   horizon is the Merton–KMV default probability with barrier $(B+F)/LT$. -/)]
-  MathFin.prob_healthFactorV1_lt_one_eq_kmvPD
+  MathFinLib.prob_healthFactorV1_lt_one_eq_kmvPD
 
 attribute [blueprint "thm:aave-health-factor-bound"
   (title := "Aave multi-asset health factor: a liquidation bound")
@@ -3808,7 +3808,7 @@ attribute [blueprint "thm:aave-health-factor-bound"
   probability of any single asset $i$ with barrier $D/LT_i$, and at least $1 - \mathbb
   E[\sum_i LT_i C_i]/D$ (Markov). The ratio of a sum of lognormals has no closed form, so these
   are bounds. A check at $T$ only. -/)]
-  MathFin.prob_healthFactorV2_lt_one_le_kmvPD
+  MathFinLib.prob_healthFactorV2_lt_one_le_kmvPD
 
 attribute [blueprint "thm:kyle-permanent-impact-no-manipulation"
   (title := "Kyle's equilibrium slope, as a constant propagator, admits no price manipulation")
@@ -3819,7 +3819,7 @@ attribute [blueprint "thm:kyle-permanent-impact-no-manipulation"
   `thm:kyle-equilibrium` to `thm:propagator-no-arbitrage`. Reading Kyle's one-period slope as a
   permanent propagator is an interpretation, not a theorem; the multi-period Kyle impact is not
   covered. -/)]
-  MathFin.kyleEquilibrium_noPriceManipulation
+  MathFinLib.kyleEquilibrium_noPriceManipulation
 
 attribute [blueprint "thm:black-cox-default"
   (title := "Black–Cox first-passage default")
@@ -3829,7 +3829,7 @@ attribute [blueprint "thm:black-cox-default"
   the Merton default probability $\Phi(-d_2)$ plus the reflection term
   $(K/V_0)^{2\mu}\,\Phi(d_2')$, with $r = m - \gamma$, $\mu = (r - \sigma^2/2)/\sigma^2$ and $d_2'$
   the $d_2$ of the reflected image $(K, V_0)$. -/)]
-  MathFin.prob_exists_pathAssets_le_eq_blackCoxPD
+  MathFinLib.prob_exists_pathAssets_le_eq_blackCoxPD
 
 attribute [blueprint "thm:liquidation-first-passage"
   (title := "Liquidation before maturity as first passage")
@@ -3838,7 +3838,7 @@ attribute [blueprint "thm:liquidation-first-passage"
   $LT > 0$, debt $B + F > 0$ and a position that starts healthy, the probability that the
   single-collateral (v1) health factor is below $1$ at some time before $T$ is the Black–Cox
   first-passage default probability with barrier $(B + F)/LT$. -/)]
-  MathFin.prob_exists_healthFactorV1_lt_one_eq_blackCoxPD
+  MathFinLib.prob_exists_healthFactorV1_lt_one_eq_blackCoxPD
 
 attribute [blueprint "thm:large-portfolio-limit"
   (title := "Vasicek's large-portfolio limit")
@@ -3848,7 +3848,7 @@ attribute [blueprint "thm:large-portfolio-limit"
   probability is the Gaussian factor copula's value: with $\pi \in (0,1)$ and $0 \le \rho <
   1$, the probability that every name defaults is $C(\pi, \dots, \pi)$
   (`oneFactor_measureReal_iInter_default_eq_gaussianFactorCopula`). -/)]
-  MathFin.tendsto_oneFactorLossFraction_ae
+  MathFinLib.tendsto_oneFactorLossFraction_ae
 
 -- ===== risk/exposure: Exposure =====
 
@@ -3858,7 +3858,7 @@ attribute [blueprint "thm:potential-future-exposure"
   $V_s = m + \sigma\sqrt{s}\,Z$, $\mathrm{PFE}_\alpha(s) = \max(m +
   \sigma\sqrt{s}\,\Phi^{-1}(\alpha), 0)$. Gaussian exposure profile only: no exposure
   dynamics, netting or collateral. -/)]
-  MathFin.CVA.potentialFutureExposure_gaussian
+  MathFinLib.CVA.potentialFutureExposure_gaussian
 
 -- ===== risk/insurance: Collective risk =====
 
@@ -3869,7 +3869,7 @@ attribute [blueprint "thm:cramer-lundberg-claims"
   $S = \sum_{i<N} X_i$ at the fixed date $t$ have mean $\mathbb E[S] = \lambda t\,\mathbb E[X_0]$;
   the companion `variance_compoundSum_of_poissonCount` gives
   $\mathrm{Var}[S] = \lambda t\,\mathbb E[X_0^2]$. -/)]
-  MathFin.integral_compoundSum_of_poissonCount
+  MathFinLib.integral_compoundSum_of_poissonCount
 
 attribute [blueprint "thm:jump-diffusion-law"
   (title := "Compound-Poisson and jump-diffusion law")
@@ -3880,14 +3880,14 @@ attribute [blueprint "thm:jump-diffusion-law"
   The jump-diffusion increment law over a time $\tau$ is the convolution
   $N(b\tau,\sigma^2\tau) * \mathrm{CP}(\Lambda\tau,\nu)$, with characteristic function
   $e^{\tau\psi}$, and these laws form a convolution semigroup in $\tau$. -/)]
-  MathFin.jumpDiffusionIncrementLaw_conv
+  MathFinLib.jumpDiffusionIncrementLaw_conv
 
 attribute [blueprint "thm:compensated-claims-martingale"
   (title := "Compensated claims martingale")
   (statement := /-- If the aggregate claims $S$ form a compound-Poisson process of rate $\lambda$
   and integrable claim law $F$ (independent increments of the compound-Poisson law, adapted to
   $\mathcal F$), then $S_t - \lambda\,\mathbb{E}[X]\,t$ is an $\mathcal F$-martingale. -/)]
-  MathFin.martingale_compensated_claims
+  MathFinLib.martingale_compensated_claims
 
 attribute [blueprint "def:lundberg-adjustment-coefficient"
   (title := "Lundberg adjustment coefficient")
@@ -3895,7 +3895,7 @@ attribute [blueprint "def:lundberg-adjustment-coefficient"
   moment-generating function $M$ of the claim size, an adjustment coefficient is a root $R$ of the
   Cramér–Lundberg equation $\lambda(M(R) - 1) - cR = 0$. $R = 0$ is always a root when
   $M(0) = 1$; the Lundberg bound uses a positive one. -/)]
-  MathFin.IsLundbergAdjustmentCoefficient
+  MathFinLib.IsLundbergAdjustmentCoefficient
 
 attribute [blueprint "thm:lundberg-ruin-bound"
   (title := "Lundberg ruin bound")
@@ -3903,7 +3903,7 @@ attribute [blueprint "thm:lundberg-ruin-bound"
   $N$, an adjustment coefficient $R > 0$ ($\lambda(M(R)-1) = cR$) and the Poisson-arrival
   hypotheses of the embedded walk, the probability that the surplus is negative at some time is at
   most $e^{-Ru}$. -/)]
-  MathFin.cramerLundberg_ruin_le
+  MathFinLib.cramerLundberg_ruin_le
 
 attribute [blueprint "def:brownian-family"
   (title := "Independent Brownian family on a filtration")
@@ -3913,7 +3913,7 @@ attribute [blueprint "def:brownian-family"
   paths, whose increments after any time $s$, all members at once, are independent of
   $\mathcal F_s$. Each member is then a filtered Brownian motion, and the independent pair of the
   correlated-noise and Heston modules is the family on two members. -/)]
-  MathFin.FilteredIto.CommonNoise.IsBrownianFamily
+  MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily
 
 attribute [blueprint "thm:propagator-no-arbitrage"
   (title := "Transient-impact propagator: no price manipulation iff positive semidefinite")
@@ -3923,7 +3923,7 @@ attribute [blueprint "thm:propagator-no-arbitrage"
   instantaneous impact. Hence every finite schedule has nonnegative cost if and only if every
   matrix $(G(|t_i - t_j|))_{ij}$ of distinct times is positive semidefinite. Discrete times only;
   the continuous-time Bochner form is not proved. -/)]
-  MathFin.Propagator.noPriceManipulation_iff_posSemidef
+  MathFinLib.Propagator.noPriceManipulation_iff_posSemidef
 
 attribute [blueprint "thm:longstaff-schwartz-population"
   (title := "Population Longstaff-Schwartz convergence")
@@ -3935,4 +3935,4 @@ attribute [blueprint "thm:longstaff-schwartz-population"
   fitted continuation as regressing its realized stopped payoff.
   Full density in each date's measurable $L^2$ space suffices. Empirical least squares,
   simulated-path convergence, and in-the-money regression remain separate obligations. -/)]
-  MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto_of_mem_closure
+  MathFinLib.LongstaffSchwartz.integral_rule_payoff_tendsto_of_mem_closure

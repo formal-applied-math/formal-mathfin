@@ -5,12 +5,12 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.BSCallHypFromBrownian
-public import MathFin.Models.BlackScholes.BlackScholesChooser
-public import MathFin.Models.BlackScholes.Forward
-public import MathFin.Models.BlackScholes.Market
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Probability.Analysis.IndepFreezing
+public import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
+public import MathFinLib.Models.BlackScholes.BlackScholesChooser
+public import MathFinLib.Models.BlackScholes.Forward
+public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Probability.Analysis.IndepFreezing
 
 /-!
 # The forward-start call in the Black–Scholes market
@@ -64,7 +64,7 @@ Brownian motion, MSC 91G20, JEL G13
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω]
 
@@ -269,4 +269,4 @@ theorem price_forwardStartCall_constGirsanovMeasure {μ : Measure Ω} [IsProbabi
   exact value_forwardStartCall (isFilteredPreBrownian_constBtheta hW hWmeas ((m - r) / σ) H)
     hS₀ hα hσ ht₁ hτ
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

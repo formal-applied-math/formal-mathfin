@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -44,7 +44,7 @@ JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary
 
 /-- Once nonnegative, a function with strictly upward zero crossings stays so. -/
 theorem nonneg_right_of_upward_zeros {J : ℝ → ℝ} (hJ : Differentiable ℝ J)
@@ -212,4 +212,4 @@ theorem subset_pair_of_no_ordered_triple {s : Set ℝ}
       simp [he]
     · exact ⟨0, 0, fun x hx => (hs ⟨x, hx⟩).elim⟩
 
-end MathFin.BlackScholes.AmericanPut.Boundary
+end MathFinLib.BlackScholes.AmericanPut.Boundary

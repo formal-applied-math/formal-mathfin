@@ -5,9 +5,9 @@ Authors: Anoop R. Menon, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Reflected.Skorokhod
-public import MathFin.Probability.Brownian.ReflectionPrinciple
-public import MathFin.Probability.Gaussian.GaussianAbsTail
+public import MathFinLib.Probability.Brownian.Reflected.Skorokhod
+public import MathFinLib.Probability.Brownian.ReflectionPrinciple
+public import MathFinLib.Probability.Gaussian.GaussianAbsTail
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 
 /-!
@@ -24,18 +24,18 @@ its running maximum applies: `P(Γ(B)_T ≥ a) = P(sup_{u ≤ T} B'_u ≥ a) = 2
 
 ## Main definitions
 
-* `MathFin.BrownianReversal.reverse`: the increments before `T` reversed, those after kept.
-* `MathFin.BrownianReversal.samplePath`: a Brownian sample on the compact horizon `[0, T]`.
-* `MathFin.BrownianReversal.reflectedEndpoint`: the terminal value of its Skorokhod reflection.
+* `MathFinLib.BrownianReversal.reverse`: the increments before `T` reversed, those after kept.
+* `MathFinLib.BrownianReversal.samplePath`: a Brownian sample on the compact horizon `[0, T]`.
+* `MathFinLib.BrownianReversal.reflectedEndpoint`: the terminal value of its Skorokhod reflection.
 
 ## Main results
 
-* `MathFin.BrownianReversal.reverse_brownian`: reversing the increments before `T` leaves the
+* `MathFinLib.BrownianReversal.reverse_brownian`: reversing the increments before `T` leaves the
   law of Brownian motion unchanged.
-* `MathFin.BrownianReversal.le_reflectedEndpoint_iff`: pathwise, the endpoint reaches `a` iff the
+* `MathFinLib.BrownianReversal.le_reflectedEndpoint_iff`: pathwise, the endpoint reaches `a` iff the
   reversed path does.
-* `MathFin.BrownianReversal.reflectedEndpoint_tail`: `P(Γ(B)_T ≥ a) = 2 P(B_T ≥ a)` for `a > 0`.
-* `MathFin.BrownianReversal.reflectedEndpoint_hasLaw`: `Γ(B)_T` has the law of `|B_T|`.
+* `MathFinLib.BrownianReversal.reflectedEndpoint_tail`: `P(Γ(B)_T ≥ a) = 2 P(B_T ≥ a)` for `a > 0`.
+* `MathFinLib.BrownianReversal.reflectedEndpoint_hasLaw`: `Γ(B)_T` has the law of `|B_T|`.
 
 ## Source
 
@@ -61,11 +61,11 @@ MSC 60J65
 
 noncomputable section
 
-namespace MathFin.BrownianReversal
+namespace MathFinLib.BrownianReversal
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal ENNReal
-open MathFin.Skorokhod
+open MathFinLib.Skorokhod
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
 
@@ -228,4 +228,4 @@ theorem reflectedEndpoint_hasLaw (hB : IsBrownianReal B μ) (hm : ∀ t, Measura
       exact ha'.trans (reflection_nonneg (samplePath hc T ω) _).2
     rw [hx, probReal_univ]
 
-end MathFin.BrownianReversal
+end MathFinLib.BrownianReversal

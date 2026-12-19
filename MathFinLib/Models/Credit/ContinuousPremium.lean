@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.Credit.DefaultTime
+public import MathFinLib.Models.Credit.DefaultTime
 public import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
@@ -41,7 +41,7 @@ credit default swaps, continuous premium, survival function, MSC 91G40, JEL G13
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -85,7 +85,7 @@ theorem value_cdsPremiumAccount {Q : Measure Ω} [IsProbabilityMeasure Q] {τ : 
   rw [show (fun ω ↦ if s < τ ω then (1 : ℝ) else 0) = {ω | s < τ ω}.indicator 1 from rfl,
     integral_indicator_one (measurableSet_lt measurable_const hτ)]
 
-open MathFin.Cox in
+open MathFinLib.Cox in
 /-- The continuous Cox premium leg is a contract value, realized by the matured premium
 account under the specified valuation law. -/
 theorem value_cdsPremiumAccount_coxDefaultTime {Q : Measure Ω} [IsProbabilityMeasure Q]
@@ -102,7 +102,7 @@ theorem value_cdsPremiumAccount_coxDefaultTime {Q : Measure Ω} [IsProbabilityMe
   rw [measureReal_def, cox_survival_timeVarying hh hpos hdiv hξmeas hξlaw hs.1.le,
     ENNReal.toReal_ofReal (hazardSurvival_pos h s).le]
 
-open MathFin.Cox in
+open MathFinLib.Cox in
 /-- The continuous protection and premium cashflows have equal present value exactly at the par
 spread of the deterministic Cox intensity. -/
 theorem value_continuousCds_legs_eq_iff {Q : Measure Ω} [IsProbabilityMeasure Q]
@@ -118,7 +118,7 @@ theorem value_continuousCds_legs_eq_iff {Q : Measure Ω} [IsProbabilityMeasure Q
     value_cdsProtectionAtDefault_coxDefaultTime hh hpos hdiv hξmeas hξlaw]
   exact cdsFairSpreadTV_balances hh (NNReal.coe_pos.2 hT) c R
 
-open MathFin.Cox in
+open MathFinLib.Cox in
 /-- At a positive constant intensity, the unique spread balancing the two continuous legs is
 the intensity times loss given default. -/
 theorem value_continuousCds_legs_eq_iff_const {Q : Measure Ω} [IsProbabilityMeasure Q]
@@ -135,4 +135,4 @@ theorem value_continuousCds_legs_eq_iff_const {Q : Measure Ω} [IsProbabilityMea
     cdsFairSpreadTV_const r lam R T (NNReal.coe_pos.2 hT)]
   rfl
 
-end MathFin.Contracts
+end MathFinLib.Contracts

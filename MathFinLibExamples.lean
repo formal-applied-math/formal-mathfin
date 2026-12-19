@@ -5,22 +5,22 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinExamples.Applications.BinomialTree
-public import MathFinExamples.Applications.Bootstrapping
-public import MathFinExamples.Applications.ChainLadderReserve
-public import MathFinExamples.Applications.CappedCall
-public import MathFinExamples.Applications.CreditCorrelation
-public import MathFinExamples.Applications.GaussianRiskReport
-public import MathFinExamples.Applications.MinimumVariance
-public import MathFinExamples.Applications.Provenance
-public import MathFinExamples.Applications.PutCallParity
-public import MathFinExamples.Tour
+public import MathFinLibExamples.Applications.BinomialTree
+public import MathFinLibExamples.Applications.Bootstrapping
+public import MathFinLibExamples.Applications.ChainLadderReserve
+public import MathFinLibExamples.Applications.CappedCall
+public import MathFinLibExamples.Applications.CreditCorrelation
+public import MathFinLibExamples.Applications.GaussianRiskReport
+public import MathFinLibExamples.Applications.MinimumVariance
+public import MathFinLibExamples.Applications.Provenance
+public import MathFinLibExamples.Applications.PutCallParity
+public import MathFinLibExamples.Tour
 
 /-!
 # Worked examples
 
 Demonstrations of the library's public API, built by default with `lake build`. Each file imports
-only the umbrella `MathFin`, as a downstream project would. Nothing in `MathFin/` imports them.
+only the umbrella `MathFinLib`, as a downstream project would. Nothing in `MathFinLib/` imports them.
 Each application states what the library supplies and what it does not.
 
 * `Tour`: five representative theorems (Black–Scholes delta, minimum variance, Gaussian VaR,

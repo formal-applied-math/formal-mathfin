@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Init
-public import MathFin.Probability.Gaussian.BivariateGaussian
-public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
-public import MathFin.Pricing.DiscreteMarket
+public import MathFinLib.Init
+public import MathFinLib.Probability.Gaussian.BivariateGaussian
+public import MathFinLib.Probability.Gaussian.GaussianPairLinearLaw
+public import MathFinLib.Pricing.DiscreteMarket
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
@@ -86,7 +86,7 @@ equilibrium, conditional expectation, MSC 91B26, JEL D82, JEL G14
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -602,4 +602,4 @@ theorem kyleModel_prod (p₀ : ℝ) {σ_v σ_u : ℝ} (hσv : 0 < σ_v) (hσu : 
     (by rw [Measure.map_snd_prod, measure_univ, one_smul])
     (indepFun_prod (X := id) (Y := id) measurable_id measurable_id)
 
-end MathFin
+end MathFinLib

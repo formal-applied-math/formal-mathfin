@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.StatePrices
+public import MathFinLib.Pricing.StatePrices
 public import Mathlib.Algebra.CharP.Defs
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Tactic.LinearCombination
@@ -79,7 +79,7 @@ backward induction, one-period pricing, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-! ### Risk-neutral up-probability -/
 
@@ -386,4 +386,4 @@ theorem binomialPrice_id (u d r : ℝ) (h : BinomialNoArb u d r) (n : ℕ) (S : 
         show Real.exp (-r) * (S * Real.exp r) = S * (Real.exp (-r) * Real.exp r) from by ring,
         ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
 
-end MathFin
+end MathFinLib

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.InnerProductSpace.Basic
 
@@ -53,7 +53,7 @@ MSC 91G20, JEL G13
 
 open Topology
 
-namespace MathFin
+namespace MathFinLib
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
   [NormedSpace 𝕜 E]
@@ -77,7 +77,7 @@ theorem hasDerivAt_deriv_param_of_eventually {F : 𝕜 → 𝕜 → E} {g : 𝕜
 /-- **The derivative of a function monotone on an open set is non-negative there.** No
 differentiability is assumed: where `f` is not differentiable, `deriv f x = 0`. The sign of a
 Greek then follows from the monotonicity of the price, which a payoff argument gives without a
-formula (`MathFin/Models/BlackScholes/PayoffFlow.lean`). -/
+formula (`MathFinLib/Models/BlackScholes/PayoffFlow.lean`). -/
 theorem deriv_nonneg_of_monotoneOn {S : Set ℝ} {f : ℝ → ℝ} (hf : MonotoneOn f S) (hS : IsOpen S)
     {x : ℝ} (hx : x ∈ S) : 0 ≤ deriv f x := by
   rw [← derivWithin_of_isOpen hS hx]
@@ -117,4 +117,4 @@ theorem antitoneOn_of_deriv_nonpos_of_differentiableAt {D : Set ℝ} (hD : Conve
     (fun x hx ↦ (hf x (interior_subset hx)).differentiableWithinAt)
     fun x hx ↦ h x (interior_subset hx)
 
-end MathFin
+end MathFinLib

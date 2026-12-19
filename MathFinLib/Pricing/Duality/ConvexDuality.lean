@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.LocallyConvex.Separation
 
@@ -43,10 +43,10 @@ upgrade; the explicit `Set` representation is a historical choice, not a forced 
 
 ## Main results
 
-* `MathFin.exists_pos_separating_of_cone_disjoint_simplex`: for a convex, closed cone `C` in
+* `MathFinLib.exists_pos_separating_of_cone_disjoint_simplex`: for a convex, closed cone `C` in
   `ι → ℝ` (`ι` finite) that contains no point of the standard simplex, there exists `q` with
   every coordinate positive and `∑ q i * v i ≤ 0` for all `v ∈ C`.
-* `MathFin.exists_separating_of_not_mem_cone`: for a convex, closed cone `C` containing `0` and a
+* `MathFinLib.exists_separating_of_not_mem_cone`: for a convex, closed cone `C` containing `0` and a
   point `x₀ ∉ C`, there exists `p` with `∑ p i * v i ≤ 0` on `C` and `0 < ∑ p i * x₀ i`.
 
 ## Tags
@@ -57,7 +57,7 @@ separating hyperplane, MSC 90C25, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 
 /-- A continuous linear functional on `ι → ℝ` equals its `∑ wᵢ · f(eᵢ)` expansion on the
@@ -158,4 +158,4 @@ theorem exists_separating_of_not_mem_cone
       exact Finset.sum_congr rfl fun i _ ↦ by ring
     rw [hsum]; linarith
 
-end MathFin
+end MathFinLib

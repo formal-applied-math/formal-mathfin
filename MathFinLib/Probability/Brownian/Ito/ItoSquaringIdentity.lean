@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.DiscreteIto
+public import MathFinLib.Probability.Discrete.DiscreteIto
 
 /-! # Itô's lemma for `f(x) = x²` — the discrete squaring identity
 
@@ -43,7 +43,7 @@ MSC 60G44
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 /-- For `f(x) = x²`, with `f'(x) = 2x` and `f''(x) = 2`, the discrete Taylor
 remainder vanishes identically — `x ↦ x²` *is* its own second-order Taylor
@@ -92,4 +92,4 @@ theorem discrete_squaring_identity' (N : ℕ) (X : ℕ → ℝ) :
   have := discrete_squaring_identity N X
   linarith
 
-end MathFin
+end MathFinLib

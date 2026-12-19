@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Fourier.SpectralPackets.Data
-public import MathFin.Probability.Analysis.AlgebraicSeries.FiniteTransferGerms
+public import MathFinLib.Probability.Fourier.SpectralPackets.Data
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.FiniteTransferGerms
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Analytic.IsolatedZeros
 public import Mathlib.RingTheory.Etale.Weakly
@@ -41,7 +41,7 @@ linear functional, time germ, analytic continuation, identity theorem, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper.Packet
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper.Packet
 
 open Filter MeasureTheory Set CauchyWindow
 open scoped Topology
@@ -124,4 +124,4 @@ theorem lift {ι : Type*} (f : ι → ℝ → ℂ) (G : ι → ℂ → ℂ)
 end Vertical
 
 end
-end MathFin.BlackScholes.AmericanPut.Hyper.Packet
+end MathFinLib.BlackScholes.AmericanPut.Hyper.Packet

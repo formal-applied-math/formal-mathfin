@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Definitions
-public import MathFin.Probability.Analysis.AlgebraicSeries.CutRecurrence.Power
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Definitions
+public import MathFinLib.Probability.Analysis.AlgebraicSeries.CutRecurrence.Power
 public import Mathlib.Tactic.Ring
 
 /-!
@@ -36,7 +36,7 @@ MSC 35R35, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Hyper
+namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
 open PowerSeries
 
@@ -129,4 +129,4 @@ theorem flip_step {v γ : ℂ} {u : ℕ → ℂ} {a : PowerSeries ℂ}
     coeff_pow_mem_of_bounded_coeff_mem K.toSubring a m (p+1) (fun j _ => ha j)
   exact (Paired.coeff_pair hv hg hz m).mul (Paired.fixed hpow) hz
 
-end MathFin.BlackScholes.AmericanPut.Hyper
+end MathFinLib.BlackScholes.AmericanPut.Hyper

@@ -5,9 +5,9 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.CompleteMonotonicity.Approximation
-public import MathFin.Probability.Analysis.CompleteMonotonicity.NormalFamily
-public import MathFin.Probability.Analysis.CompleteMonotonicity.IntegralLimit
+public import MathFinLib.Probability.Analysis.CompleteMonotonicity.Approximation
+public import MathFinLib.Probability.Analysis.CompleteMonotonicity.NormalFamily
+public import MathFinLib.Probability.Analysis.CompleteMonotonicity.IntegralLimit
 
 /-!
 # A Pick extension from complete monotonicity
@@ -29,9 +29,9 @@ American put, complete monotonicity, Pick function, Laplace transform, MSC 44A10
 
 @[expose] public section
 
-namespace MathFin.CompleteMonotonicity
+namespace MathFinLib.CompleteMonotonicity
 
-open MathFin.BlackScholes.AmericanPut.Hyper
+open MathFinLib.BlackScholes.AmericanPut.Hyper
 open Set Filter MeasureTheory
 open scoped Topology ContDiff
 
@@ -50,4 +50,4 @@ theorem CompletelyMonotoneFrom.lowerPick (hf : CompletelyMonotoneFrom f T) :
   obtain ⟨_,_,hb,hg⟩ := cm_approximation hf
   exact lowerPick_of_approximation hb hg
 
-end MathFin.CompleteMonotonicity
+end MathFinLib.CompleteMonotonicity

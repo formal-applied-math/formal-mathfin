@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.Value
-public import MathFin.Contracts.Instruments.Options
+public import MathFinLib.Pricing.Value
+public import MathFinLib.Contracts.Instruments.Options
 
 /-!
 # The forward, put–call parity and the static parities in every model
@@ -81,7 +81,7 @@ MSC 91G20, JEL G13
 open MeasureTheory
 open scoped NNReal
 
-namespace MathFin.Contracts
+namespace MathFinLib.Contracts
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} {D : ℝ≥0 → ℝ}
   {X : Unit → ℝ≥0 → Ω → ℝ} {S₀ K : ℝ} {T : ℝ≥0}
@@ -250,4 +250,4 @@ theorem value_europeanCall_sub_put_of_martingale [IsProbabilityMeasure Q]
   value_europeanCall_sub_put_of_integral (hM.integrable T)
     (integral_discounted_of_martingale hM hD₀ hX₀ T)
 
-end MathFin.Contracts
+end MathFinLib.Contracts

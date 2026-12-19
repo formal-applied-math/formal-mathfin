@@ -5,10 +5,10 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.SDEGlobal
-public import MathFin.Probability.Brownian.Ito.StochasticIntegralCharacterisation
-public import MathFin.Probability.Brownian.Ito.AdaptedProcessToLp
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SDEGlobal
+public import MathFinLib.Probability.Brownian.Ito.StochasticIntegralCharacterisation
+public import MathFinLib.Probability.Brownian.Ito.AdaptedProcessToLp
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
 # Density of bounded continuous adapted processes in the predictable `L²` space
@@ -43,17 +43,17 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
     memLp_uncurry_trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
 set_option linter.unusedSectionVars false
 
 noncomputable section
-namespace MathFin.FilteredIto
+namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open MathFin MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
-open MathFin.ItoIntegralProcessContinuousModification
-open MathFin.FilteredIto.CommonContinuous (approxSeq)
+open MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
+open MathFinLib.ItoIntegralProcessContinuousModification
+open MathFinLib.FilteredIto.CommonContinuous (approxSeq)
 
 /-! ### The ramp -/
 
@@ -258,7 +258,7 @@ theorem tendsto_rampCAB_toLp (V : TBoundedSP T (natFiltration hBmeas)) :
   have hcoeV : ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)
       =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry ⇑V.val :=
     (memLp_uncurry_trimMeasureT T (natFiltration hBmeas) V.val).coeFn_toLp
-  have key := MathFin.tendsto_eLpNorm_sub_of_dominated_convergence
+  have key := MathFinLib.tendsto_eLpNorm_sub_of_dominated_convergence
     (p := 2) (ν := trimMeasureT (μ := μ) T (natFiltration hBmeas)) (by norm_num)
     (F := fun n => ⇑((rampCAB hBmeas V.val n).toLp (μ := μ) T))
     (f := ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)) (fun _ => bnd)
@@ -314,4 +314,4 @@ theorem exists_seq_contAdaptedBdd_tendsto (φ : Lp ℝ 2 (trimMeasureT (μ := μ
   exact tendsto_one_div_add_atTop_nhds_zero_nat
 
 end Density
-end MathFin.FilteredIto
+end MathFinLib.FilteredIto

@@ -5,13 +5,13 @@ Authors: axknxla
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.AmericanMarketPrice
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
-public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ContinuationSlice
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.FirstContact
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.ContactRule
-public import MathFin.Models.BlackScholes.American.Stopping.Bermudan.PricePhysicalUnits
-public import MathFin.Probability.Brownian.BrownianMartingale
+public import MathFinLib.Models.BlackScholes.American.AmericanMarketPrice
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
+public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ContinuationSlice
+public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.FirstContact
+public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.ContactRule
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.PricePhysicalUnits
+public import MathFinLib.Probability.Brownian.BrownianMartingale
 public import BrownianMotion.StochasticIntegral.OptionalSampling
 
 /-!
@@ -94,7 +94,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
@@ -219,9 +219,9 @@ theorem firstContactBound_le_canonicalPrice (hk : 0 < k) {x : ℝ} (hx : perpetu
       have hst : s < t := lt_of_le_of_ne hs.2 fun he ↦ by rw [he] at hsd; linarith
       have := firstContactTime_pos_before hZc hZnn hZT ω hst
       simp [Z, hsd] at this
-    have hgbm : MathFin.gbmValue (Real.exp x) (k - h) (Real.sqrt 2) t (brownian t ω) =
+    have hgbm : MathFinLib.gbmValue (Real.exp x) (k - h) (Real.sqrt 2) t (brownian t ω) =
         Real.exp (X t ω) := by
-      simp only [MathFin.gbmValue, X, hs2, ← Real.exp_add]
+      simp only [MathFinLib.gbmValue, X, hs2, ← Real.exp_add]
       congr 1
       ring
     have hR : putReward brownian 1 k h (Real.sqrt 2) (Real.exp x) θ.time ω =
@@ -407,7 +407,7 @@ theorem perpetualPutValue_eq_iSup (hW : Measurable W.uncurry) (hK : 0 ≤ K) (hr
               (tendsto_natCast_atTop_atTop.const_mul_atTop_of_neg (neg_lt_zero.2 hr))).mul_const K
           refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0
             (fun n ↦ mul_nonneg (Real.exp_pos _).le (le_max_right _ _)) (fun n ↦ ?_)
-          have hg : 0 ≤ MathFin.gbmValue S (r - q) σ (n : ℝ≥0) (W n ω) :=
+          have hg : 0 ≤ MathFinLib.gbmValue S (r - q) σ (n : ℝ≥0) (W n ω) :=
             mul_nonneg hS (Real.exp_pos _).le
           exact mul_le_mul_of_nonneg_left (max_le (by push_cast at hg ⊢; linarith) hK)
             (Real.exp_pos _).le
@@ -530,7 +530,7 @@ exponential at `τ ∧ n` gives `E[e^{−r (τ ∧ n)} (S_{τ ∧ n} / S*)^{−m
 theorem brownianPerpetualPut_attained {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q)
     (hσ : 0 < σ) (hS : 0 < S) :
     let m := perpetualExponent (normalizedRate r σ) (normalizedRate q σ)
-    let τ := hittingAfter (fun (t : ℝ≥0) ω ↦ MathFin.gbmValue S (r - q) σ t (brownian t ω))
+    let τ := hittingAfter (fun (t : ℝ≥0) ω ↦ MathFinLib.gbmValue S (r - q) σ t (brownian t ω))
       (Iic (K * (m / (1 + m)))) 0
     IsStoppingTime brownianUsualFiltration τ ∧
       ∫ ω, putRewardTop brownian K r q σ S τ ω ∂completedMeasure gaussianLimit =
@@ -546,22 +546,22 @@ theorem brownianPerpetualPut_attained {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < 
   have hSs : 0 < Sstar := by positivity
   have hSK : Sstar < K :=
     mul_lt_of_lt_one_right hK ((div_lt_one (by positivity)).2 (by linarith))
-  let P : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ := fun t ω ↦ MathFin.gbmValue S (r - q) σ t (brownian t ω)
+  let P : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ := fun t ω ↦ MathFinLib.gbmValue S (r - q) σ t (brownian t ω)
   have hPc (ω : ℝ≥0 → ℝ) : Continuous fun t ↦ P t ω := by
     have := continuous_brownian ω
-    simp only [P, MathFin.gbmValue]
+    simp only [P, MathFinLib.gbmValue]
     fun_prop
   have hPad : Adapted brownianUsualFiltration P := fun t ↦ by
     have hB := brownianUsual_adapted t
-    have hf : Continuous fun b : ℝ ↦ MathFin.gbmValue S (r - q) σ t b := by
-      unfold MathFin.gbmValue; fun_prop
+    have hf : Continuous fun b : ℝ ↦ MathFinLib.gbmValue S (r - q) σ t b := by
+      unfold MathFinLib.gbmValue; fun_prop
     exact hf.measurable.comp hB
   have hτ : IsStoppingTime brownianUsualFiltration τ :=
     isStoppingTime_hittingAfter_of_isClosed hPad hPc isClosed_Iic
   refine ⟨hτ, ?_⟩
   have h0 : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
   have hP0 (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) : P 0 ω = S := by
-    simp [P, MathFin.gbmValue, hω]
+    simp [P, MathFinLib.gbmValue, hω]
   rw [hV]
   by_cases hle : S ≤ Sstar
   · -- the spot is in the exercise region: `τ = 0` and the reward is the payoff
@@ -572,8 +572,8 @@ theorem brownianPerpetualPut_attained {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < 
           ⟨0, ⟨le_rfl, le_rfl⟩, by simpa [hP0 ω hω] using hle⟩) (le_hittingAfter ω)
       simp only [putRewardTop, hτ0, WithTop.coe_ne_top, ↓reduceIte,
         WithTop.untopA_eq_untop WithTop.coe_ne_top, WithTop.untop_coe, putReward]
-      rw [show MathFin.gbmValue S (r - q) σ ((0 : ℝ≥0) : ℝ) (brownian 0 ω) = S by
-        simp [MathFin.gbmValue, hω]]
+      rw [show MathFinLib.gbmValue S (r - q) σ ((0 : ℝ≥0) : ℝ) (brownian 0 ω) = S by
+        simp [MathFinLib.gbmValue, hω]]
       simp [max_eq_left (by linarith : (0 : ℝ) ≤ K - S)]
     rw [integral_congr_ae hrew, integral_const]
     simp [hle]
@@ -591,7 +591,7 @@ theorem brownianPerpetualPut_attained {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < 
       fun_prop
     have hlogP (t : ℝ≥0) (ω : ℝ≥0 → ℝ) : Real.log (P t ω) =
         Real.log S + (r - q - σ ^ 2 / 2) * t + σ * brownian t ω := by
-      simp only [P, MathFin.gbmValue]
+      simp only [P, MathFinLib.gbmValue]
       rw [Real.log_mul hS.ne' (Real.exp_pos _).ne', Real.log_exp]
       ring
     have hquad : normalizedRate r σ + (normalizedRate r σ - normalizedRate q σ - 1) * m - m ^ 2 =
@@ -796,14 +796,14 @@ theorem brownianPerpetualPut_ode {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < r) (h
   have hS0' : S ≠ 0 := hS0.ne'
   linear_combination (norm := (field_simp; ring)) (-(σ ^ 2 / 2) * F S) * hquad
 
-end MathFin.BlackScholes.AmericanPut.Stopping
+end MathFinLib.BlackScholes.AmericanPut.Stopping
 
 /-! ### The perpetual put as a price of the Black–Scholes market -/
 
-namespace MathFin.Contracts.BlackScholes
+namespace MathFinLib.Contracts.BlackScholes
 
-open Filter MeasureTheory ProbabilityTheory MathFin.BlackScholes.AmericanPut.Stopping
-  MathFin.BlackScholes.AmericanPut.Boundary
+open Filter MeasureTheory ProbabilityTheory MathFinLib.BlackScholes.AmericanPut.Stopping
+  MathFinLib.BlackScholes.AmericanPut.Boundary
 open scoped NNReal Topology
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω}
@@ -834,4 +834,4 @@ theorem tendsto_americanPrice_market_brownianPerpetualPut
     hr.le hS).2]
   rfl
 
-end MathFin.Contracts.BlackScholes
+end MathFinLib.Contracts.BlackScholes

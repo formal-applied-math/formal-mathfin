@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonConclusion
+public import MathFinLib.Models.BlackScholes.American.Boundary.Comparison.ComparisonConclusion
 
 /-!
 # Zero speed would force a permanently flat boundary
@@ -26,7 +26,7 @@ flat boundary, zero speed, boundary derivative, log curvature, MSC 35R35, MSC 91
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution
+namespace MathFinLib.BlackScholes.AmericanPut.Boundary.DividendPutSolution
 
 open Set
 open scoped Topology ContDiff
@@ -64,4 +64,4 @@ theorem boundary_flat_tail_of_zero_speed (hp : DividendPutSolution k h p b)
   rw [hzero s hs.1.le,eq_div_iff (ne_of_gt (sub_pos.mpr hlt))] at hder
   linarith
 
-end MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution
+end MathFinLib.BlackScholes.AmericanPut.Boundary.DividendPutSolution

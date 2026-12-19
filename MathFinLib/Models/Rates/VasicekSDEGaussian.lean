@@ -5,9 +5,9 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
-public import MathFin.Probability.Analysis.LpMulIsometry
-public import MathFin.Models.Rates.VasicekSDE
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
+public import MathFinLib.Probability.Analysis.LpMulIsometry
+public import MathFinLib.Models.Rates.VasicekSDE
 
 /-!
 # Vasicek terminal distribution of the Ornstein–Uhlenbeck solution (Itô→pricing bridge)
@@ -60,7 +60,7 @@ Itô integral of deterministic integrand, MSC 60H10, MSC 91G30, MSC 60G15
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped NNReal
@@ -188,4 +188,4 @@ theorem vasicekShortRate_hasLaw_gaussian (hB : IsPreBrownianReal B μ)
     unfold vasicekSDEVariance
     ring
 
-end MathFin
+end MathFinLib
