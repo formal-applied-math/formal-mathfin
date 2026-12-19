@@ -117,7 +117,7 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 ### The SVI slice-crossing quartic (2026-12-20)
 
 `mf-svi-crossing-quartic` (module `MathFin/Models/ModelFree/SVI/Market/SliceCrossing.lean`)
-formalises Gatheral–Jacquier's crossing reduction (Quantitative Finance 14(1) (2014), §3.3,
+formalises Gatheral–Jacquier's crossing reduction (Quantitative Finance 14(1) (2014), §3.4,
 Lemma 3.3). With the paper's coefficients `crossingAlpha` and `crossingBeta`, leaving
 `√((k − m₁)² + σ₁²)` on one side and squaring the slice equality twice shows that every
 log-strike where the two raw SVI total variances agree is a real root of the explicit quartic
