@@ -6765,6 +6765,13 @@
       "input_hash": "a04df4f5aca28f29723040df915c65ed531ddc037077ca6c10979a0b0ef2f953",
       "verified_at_commit": "fcf5e81"
     },
+    "mf-v3-fee-growth": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-19",
+      "elapsed_s": 3.1,
+      "input_hash": "8275cdd2e5b03a24110e867a029b625b784bbc0743314f55539cb460eed25129",
+      "verified_at_commit": "08efd9e"
+    },
     "mf-var-sum-capped-call-dual-bound": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-10",
