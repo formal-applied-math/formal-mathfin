@@ -112,3 +112,22 @@ def test_pin_bump_report_compares_public_names(tmp_path: Path, capsys) -> None:
     assert "1 added, 1 removed" in report
     assert "- Added `MathFinLib.new`" in report and "- Removed `MathFinLib.old`" in report
     assert "helper" not in report and "MathFinLib.same" not in report
+
+
+def test_migration_diff_checks_public_types_and_modules(tmp_path: Path) -> None:
+    before = "MathFinLib".removesuffix("Lib")
+    old = _rec(f"{before}.s", typ=f"{before}.f x → True")
+    old["module"] = f"{before}.Foundations.X"
+    base = _index(tmp_path, [old], "base.json")
+    new = _rec("MathFinLib.s", typ="MathFinLib.f x →\n  True")
+    head = _index(tmp_path, [new], "head.json")
+    assert decl_diff.mathfinlib_migration(base, head) == []
+
+    moved = _rec("MathFinLib.s", typ="MathFinLib.f x → False")
+    moved["module"] = "MathFinLib.Foundations.Y"
+    head = _index(tmp_path, [moved, _rec("MathFinLib.added")], "head.json")
+    assert decl_diff.mathfinlib_migration(base, head) == [
+        "extra MathFinLib.added",
+        "changed module or kind for MathFinLib.s",
+        "changed type for MathFinLib.s",
+    ]

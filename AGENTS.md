@@ -18,7 +18,7 @@ which carries the same summary with current counts.
 and BrownianMotion revisions. To depend on the library, add a `[[require]]` entry named `MathFinLib`
 with `git = "https://github.com/formal-applied-math/mathfinlib"` and `rev` set to a release tag,
 then `lake update`, `lake exe cache get`, `lake build`, and `import MathFinLib`. The README section
-"Using the library in a project" has the exact lines.
+"Building and using" has the exact lines.
 
 **Finding a theorem.**
 

@@ -14,7 +14,7 @@ Version 3 uses one name for the package, import root and Lean namespace.
 | `mathfin.toml`, `mathfin-verify`, `MATHFIN_*` | `mathfinlib.toml`, `mathfinlib-verify`, `MATHFINLIB_*` |
 | `lake exe mathfin_index`, `lake exe mathfin_shake` | `lake exe mathfinlib_index`, `lake exe mathfinlib_shake` |
 
-Use the Lake requirement in the [README](../README.md#using-the-library-in-a-project) and run
+Use the Lake requirement in the [README](../README.md#building-and-using) and run
 `lake update`, `lake exe cache get`, and `lake build` after migrating imports and qualified names.
 The repository's `python3 -m tools.verify.migrate_mathfinlib rewrite` command updates references
 on a branch that already has the new layout. Run its `stray` command to locate remaining names.
