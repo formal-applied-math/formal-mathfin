@@ -114,6 +114,34 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The cost-of-carry remainders (2026-12-19)
+
+`mf-cost-of-carry-remainders` (`MathFin/Models/Forwards/ContangoBackwardation.lean`, extending
+the contango/backwardation module) states, on the deterministic closed form `fxForward S r δ T`
+= `S·e^{(r−δ)T}` of `FxForwardParity.lean`, the three statements Hull keeps beside the forward
+formula. `consumptionForwardBound` and `consumptionForwardBound_additive` are the
+consumption-asset bounds of Hull ch. 5 eqs. 5.11–5.12: in a finite-state market whose
+zero-value forward strike `F` prices a stored commodity whose holding claim — the terminal
+spot shrunk by a continuous storage proportion `u`, or less the delivery-date amount `U e^{rT}`
+of a present-value cost — is worth at most the spot, `F ≤ fxForward S₀ r (−u) T = S₀e^{(r+u)T}`
+and `F ≤ fxForward (S₀+U) r 0 T = (S₀+U)e^{rT}`; equality would need the full pricing
+hypothesis, which `storageForward_from_no_arbitrage` pins. `expectedSpot_eq_carryForward`,
+`expectedSpot_lt_fxForward_iff`, `fxForward_lt_expectedSpot_iff` and
+`expectedSpot_eq_fxForward_iff` are Hull eq. 5.20: an asset whose expected terminal spot is
+`S₀e^{kT}` satisfies `fxForward S₀ r (r−k) T = E[S_T]`, and the no-income forward sits below,
+above or at the expected spot exactly as `k` is above, below or at `r` (positive, negative or
+zero systematic risk). `hedgeNetReceived_eq_lockedIn_add_basis` and
+`hedgeNetPaid_eq_lockedIn_add_basis` are Hull ch. 3's hedge decomposition: a short hedger's
+net receipt and a long hedger's net payment equal the locked-in forward plus the basis
+`fxForwardBasis S r δ τ = S − F(τ)` at the remaining maturity, over the second-maturity object
+`fxForward S_t r δ (T−t)`. Corpus counts: 1164 → 1165 entries (1115 → 1116 full). Not proved:
+the derivation of the expected return `k` from a model (it enters as the hypothesis
+`E[S_T] = S₀e^{kT}`), the futures–forward convexity adjustment, and Hull eq. 5.20's exponential
+printed form itself — the identity is derived from the hypothesis by algebra, and the slide's
+case table is the source-checked form, the eq. 5.11–5.12 relation signs being equation images
+in the slide text runs (direction corroborated by MIT OCW 15.433 Class 23's short-sale
+discussion).
+
 ### Stochastic DCF and the finite-horizon FTAP (2026-12-14)
 
 The DCF modules formalize discrete-time valuation before financing and firm income taxes.

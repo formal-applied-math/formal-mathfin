@@ -4007,6 +4007,46 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.fxForward_basis_tendsto_zero
 
+/-! ### The cost-of-carry remainders (2026-12-19)
+
+The statements Hull keeps beside the forward formula, on the same `fxForward S r δ T`:
+the consumption-asset bound `F ≤ S₀e^{(r+u)T}` and its present-value form
+`F ≤ (S₀+U)e^{rT}`, the expected-spot identity `fxForward S₀ r (r−k) T = E[S_T]` with the
+three systematic-risk cases of Hull eq. 5.20, and the hedge decomposition `net = F₁ + b`
+over the second-maturity forward `fxForward S₁ r δ (T − t₁)`. -/
+
+/-- info: 'MathFin.consumptionForwardBound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.consumptionForwardBound
+
+/-- info: 'MathFin.consumptionForwardBound_additive' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.consumptionForwardBound_additive
+
+/-- info: 'MathFin.expectedSpot_eq_carryForward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.expectedSpot_eq_carryForward
+
+/-- info: 'MathFin.expectedSpot_lt_fxForward_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.expectedSpot_lt_fxForward_iff
+
+/-- info: 'MathFin.fxForward_lt_expectedSpot_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.fxForward_lt_expectedSpot_iff
+
+/-- info: 'MathFin.expectedSpot_eq_fxForward_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.expectedSpot_eq_fxForward_iff
+
+/-- info: 'MathFin.hedgeNetReceived_eq_lockedIn_add_basis' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hedgeNetReceived_eq_lockedIn_add_basis
+
+/-- info: 'MathFin.hedgeNetPaid_eq_lockedIn_add_basis' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hedgeNetPaid_eq_lockedIn_add_basis
+
 /-! ### Constant-mean AMM: the Balancer invariant and spot price (2026-11-23) -/
 
 /-- info: 'MathFin.DeFi.swap_preserves_constantMean' depends on axioms: [propext, Classical.choice, Quot.sound] -/
