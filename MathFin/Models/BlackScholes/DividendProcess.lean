@@ -267,10 +267,11 @@ theorem forward_price_affineDividends
                 / retentionProd β (i + 1)))
             * Real.exp (-(r * T)) := by rw [hc]; ring
       _ = retentionProd β n
-            * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1)) := by
+            * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i)))
+              / retentionProd β (i + 1)) := by
           rw [mul_assoc, mul_comm (retentionProd β n
-              * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1)))
-            (Real.exp (-(r * T))), ← mul_assoc, hexp, one_mul]
+              * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i)))
+                / retentionProd β (i + 1))) (Real.exp (-(r * T))), ← mul_assoc, hexp, one_mul]
 
 /-- **The stock floor** (White, eq. (27)): the dividend assumption imposes a floor on the
 stock price equal to the ladder-discounted value of the remaining cash dividends. With
