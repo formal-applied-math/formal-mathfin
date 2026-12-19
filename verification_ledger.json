@@ -5067,9 +5067,9 @@
     "mf-log-price-futures-calibration": {
       "benchmark_file": "commodities.json",
       "date": "2026-12-19",
-      "elapsed_s": 6.2,
-      "input_hash": "c8eabc4717d167d5c13c1421762356a8542e2fb8a08829137e8837da1210b85d",
-      "verified_at_commit": "6e53369"
+      "elapsed_s": 2.8,
+      "input_hash": "4f9050d6b415c5eed976575332ccb68ea805134064ee2f3e524ce64729df3bdc",
+      "verified_at_commit": "dc2fbe0"
     },
     "mf-lognormal-cov-differential": {
       "benchmark_file": "volatility_smile.json",
