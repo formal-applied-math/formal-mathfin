@@ -25,13 +25,15 @@ steps, both proved here with zero rates, for maturities `t > 0`.
 2. **Black–Scholes step.** With zero rates the Black–Scholes call depends on volatility and
    maturity only through the total variance `w = σ²T` (for `σ, T > 0`; `totalVarianceCall` is
    the call at unit maturity and volatility `√w`), and for strike and spot `K, S > 0` it is
-   strictly increasing in `w > 0` (positive vega, `strictMonoOn_bsV_sigma`). So call prices are
+   strictly increasing in `w > 0` (positive vega, `strictMonoOn_bsCallFormula_sigma`). So call
+   prices are
    non-decreasing in maturity at every strike iff total variance is non-decreasing in maturity
    at every log-moneyness.
 
 ## Main definitions
 
-* `totalVarianceCall`: the zero-rate, unit-maturity Black–Scholes call `bsV K 0 (√w) S 1` at
+* `totalVarianceCall`: the zero-rate, unit-maturity Black–Scholes call `bsCallPrice K 0 (√w) S 1`
+at
   strike `K` and spot (forward) `S`, parametrised by total variance `w = σ²T`.
 
 ## Main results
@@ -39,7 +41,7 @@ steps, both proved here with zero rates, for maturities `t > 0`.
 * `integral_posPart_sub_mono_of_martingale`: `s ≤ t → E[(X_s − L)⁺] ≤ E[(X_t − L)⁺]`.
 * `deriv_integral_posPart_sub_nonneg`: the maturity derivative of that call value is
   nonnegative (`∂_T C ≥ 0`, as a `deriv`).
-* `bsV_eq_totalVarianceCall`: the zero-rate Black–Scholes call is a function of `σ²T`.
+* `bsCallPrice_eq_totalVarianceCall`: the zero-rate call value is a function of `σ²T`.
 * `strictMonoOn_totalVarianceCall`: it is strictly increasing in total variance.
 * `calendar_free_iff`: call prices non-decreasing in maturity on `t > 0` at every strike ⟺
   `t ↦ w(k, t)` non-decreasing on `t > 0` at every `k` (the price form of Lemma 2.1).
@@ -96,27 +98,31 @@ theorem deriv_integral_posPart_sub_nonneg {Ω : Type*} {mΩ : MeasurableSpace Ω
 
 /-! ### Black–Scholes step -/
 
-/-- The zero-rate, unit-maturity Black–Scholes call at strike `K` and spot (forward) `S`,
-parametrised by total variance `w = σ²T`. -/
-noncomputable def totalVarianceCall (K S w : ℝ) : ℝ := bsV K 0 (Real.sqrt w) S 1
-
 /-- With zero rates the Black–Scholes call depends on `σ` and `T` only through the total
 variance `σ²T`, for `σ > 0` and `T > 0`. -/
-theorem bsV_eq_totalVarianceCall {K S σ T : ℝ} (hσ : 0 < σ) (hT : 0 < T) :
-    bsV K 0 σ S T = totalVarianceCall K S (σ ^ 2 * T) := by
+theorem bsCallFormula_of_totalVariance {K S σ T : ℝ} (hσ : 0 < σ) (hT : 0 < T) :
+    bsCallFormula K 0 σ S T = bsCallFormula K 0 (Real.sqrt (σ ^ 2 * T)) S 1 := by
   have hs : Real.sqrt (σ ^ 2 * T) = σ * Real.sqrt T := by
     rw [Real.sqrt_mul (sq_nonneg σ), Real.sqrt_sq hσ.le]
-  have h := bsV_timeScale (K := K) (r := 0) (σ := σ) (S := S) (τ := T) hT
+  have h := bsCallFormula_timeScale (K := K) (r := 0) (σ := σ) (S := S) (τ := T) hT
   rw [mul_zero, div_self hT.ne'] at h
-  rw [totalVarianceCall, hs]
+  rw [hs]
   exact h.symm
+
+/-- The zero-rate value of a call is determined by total variance at positive inputs. -/
+theorem bsCallPrice_eq_totalVarianceCall {K S σ T : ℝ} (hK : 0 < K) (hS : 0 < S)
+    (hσ : 0 < σ) (hT : 0 < T) :
+    bsCallPrice K 0 σ S T = totalVarianceCall K S (σ ^ 2 * T) := by
+  rw [bsCallPrice_eq_formula hS hK hσ hT, totalVarianceCall_eq_formula hK hS (by positivity)]
+  exact bsCallFormula_of_totalVariance hσ hT
 
 /-- The total-variance call is strictly increasing in total variance on `(0, ∞)`, for strike
 and spot `K, S > 0`. -/
 theorem strictMonoOn_totalVarianceCall {K S : ℝ} (hK : 0 < K) (hS : 0 < S) :
     StrictMonoOn (totalVarianceCall K S) (Ioi 0) := by
   intro a ha b hb hab
-  exact strictMonoOn_bsV_sigma hK one_pos hS (Real.sqrt_pos.mpr ha) (Real.sqrt_pos.mpr hb)
+  rw [totalVarianceCall_eq_formula hK hS ha, totalVarianceCall_eq_formula hK hS hb]
+  exact strictMonoOn_bsCallFormula_sigma hK one_pos hS (Real.sqrt_pos.mpr ha) (Real.sqrt_pos.mpr hb)
     (Real.sqrt_lt_sqrt (le_of_lt ha) hab)
 
 /-- **Gatheral–Jacquier 2014, Lemma 2.1 (price form).** Let `w(k, t) > 0` be a total-variance
@@ -170,7 +176,7 @@ theorem bsSmile_calendar_free_iff (p : ℝ → Params)
     (∀ K, 0 < K → MonotoneOn (fun t ↦ bsSmile (p t) K) (Ioi 0)) ↔
       ∀ k, MonotoneOn (fun t ↦ variance (p t) k) (Ioi 0) := by
   have := calendar_free_iff one_pos (fun k t ↦ variance (p t) k) fun k t ht ↦ hw t ht k
-  simpa only [div_one, totalVarianceCall, bsSmile, rootVariance] using this
+  simpa only [div_one, bsSmile] using this
 
 end SVI
 

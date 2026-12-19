@@ -72,13 +72,13 @@ equation is `equity_dynamics_constGirsanovMeasure`. The financial
 interpretation requires positive firm value, debt face, asset volatility and remaining maturity;
 the definition is total outside that domain. -/
 noncomputable def equityVolatility (F r σ V τ : ℝ) : ℝ :=
-  σ * V * Phi (bsd1 V F r σ τ) / bsV F r σ V τ
+  σ * V * Phi (bsd1 V F r σ τ) / bsCallFormula F r σ V τ
 
 /-- The equity value is strictly positive before maturity for positive firm value, debt face
 and asset volatility. -/
 theorem equityValue_pos {F r σ V τ : ℝ} (hF : 0 < F) (hσ : 0 < σ) (hV : 0 < V)
-    (hτ : 0 < τ) : 0 < bsV F r σ V τ :=
-  (le_max_right _ _).trans_lt (bsV_gt_intrinsic hF hτ hV hσ)
+    (hτ : 0 < τ) : 0 < bsCallFormula F r σ V τ :=
+  (le_max_right _ _).trans_lt (bsCallFormula_gt_intrinsic hF hτ hV hσ)
 
 /-- The relative equity diffusion is positive in the financial domain. -/
 theorem equityVolatility_pos {F r σ V τ : ℝ} (hF : 0 < F) (hσ : 0 < σ) (hV : 0 < V)
@@ -89,7 +89,7 @@ theorem equityVolatility_pos {F r σ V τ : ℝ} (hF : 0 < F) (hσ : 0 < σ) (hV
 is the one in the proved dynamics `equity_dynamics_constGirsanovMeasure`. -/
 theorem equityVolatility_mul_value {F r σ V τ : ℝ} (hF : 0 < F) (hσ : 0 < σ)
     (hV : 0 < V) (hτ : 0 < τ) :
-    equityVolatility F r σ V τ * bsV F r σ V τ = σ * V * Phi (bsd1 V F r σ τ) :=
+    equityVolatility F r σ V τ * bsCallFormula F r σ V τ = σ * V * Phi (bsd1 V F r σ τ) :=
   div_mul_cancel₀ _ (equityValue_pos hF hσ hV hτ).ne'
 
 variable {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω}
@@ -100,28 +100,19 @@ theorem equityGain_isStronglyPredictable (hWmeas : ∀ t, Measurable (W t))
     (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω) (F r σ V₀ m T : ℝ) :
     IsStronglyPredictable (natFiltration hWmeas) fun (s : ℝ≥0) ω ↦
       equityVolatility F r σ ((market μ hWmeas V₀ m r σ).asset () s ω) (T - s) *
-        bsV F r σ ((market μ hWmeas V₀ m r σ).asset () s ω) (T - s) := by
+        bsCallFormula F r σ ((market μ hWmeas V₀ m r σ).asset () s ω) (T - s) := by
   refine isStronglyPredictable_comp_path hWmeas hWcont
     (h := fun s x ↦ equityVolatility F r σ (gbmValue V₀ m σ s x) (T - s) *
-      bsV F r σ (gbmValue V₀ m σ s x) (T - s)) ?_
+      bsCallFormula F r σ (gbmValue V₀ m σ s x) (T - s)) ?_
   have hPhi := continuous_Phi.measurable
-  unfold equityVolatility bsV bsd2 bsd1 gbmValue
+  unfold equityVolatility bsCallFormula bsd2 bsd1 gbmValue
   fun_prop
-
-private theorem market_asset_eq_girsanovDriver (hWmeas : ∀ t, Measurable (W t))
-    {V₀ m r σ : ℝ} (hσ : σ ≠ 0) {H s : ℝ≥0} (hs : s ≤ H) (ω : Ω) :
-    (market μ hWmeas V₀ m r σ).asset () s ω =
-      pathAssets V₀ r σ (girsanovDriver W ((m - r) / σ) H) () s ω := by
-  simp only [market, pathAssets, girsanovDriver, min_eq_left hs]
-  congr 2
-  field_simp [hσ]
-  ring
 
 omit [MeasurableSpace Ω] in
 private theorem continuousOn_equity_data (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω)
     {F r σ V₀ m T : ℝ} (hF : 0 < F) (hσ : 0 < σ) (hV₀ : 0 < V₀)
     {T' : ℝ≥0} (hT' : (T' : ℝ) < T) (ω : Ω) :
-    ContinuousOn (fun s : ℝ≥0 ↦ bsV F r σ (pathAssets V₀ m σ W () s ω) (T - s))
+    ContinuousOn (fun s : ℝ≥0 ↦ bsCallFormula F r σ (pathAssets V₀ m σ W () s ω) (T - s))
         (Icc 0 T') ∧
       ContinuousOn (fun s : ℝ≥0 ↦ Phi (bsd1 (pathAssets V₀ m σ W () s ω) F r σ (T - s)))
         (Icc 0 T') := by
@@ -152,7 +143,7 @@ theorem equityVolatility_mul_market_price {V₀ F m r σ : ℝ} {T H : ℝ≥0}
         (market μ hWmeas V₀ m r σ).price
           (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (europeanCall F T)
       = σ * V₀ * Phi (bsd1 V₀ F r σ T) := by
-  rw [price_europeanCall_eq_bsV hW hWmeas hTH hV₀ hF hσ hT]
+  rw [price_europeanCall_eq_bsCallFormula hW hWmeas hTH hV₀ hF hσ hT]
   exact equityVolatility_mul_value hF hσ hV₀ hT
 
 /-- At time zero the call-value process on the actual market asset is almost surely the
@@ -160,12 +151,12 @@ market's equity price under its Girsanov pricing measure. -/
 theorem equity_initial_eq_market_price {V₀ F m r σ : ℝ} {T H : ℝ≥0}
     (hTH : T ≤ H) (hV₀ : 0 < V₀) (hF : 0 < F) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :
     ∀ᵐ ω ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H),
-      bsV F r σ ((market μ hWmeas V₀ m r σ).asset () 0 ω) (T - (0 : ℝ≥0)) =
+      bsCallFormula F r σ ((market μ hWmeas V₀ m r σ).asset () 0 ω) (T - (0 : ℝ≥0)) =
         (market μ hWmeas V₀ m r σ).price
           (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (europeanCall F T) := by
   filter_upwards [ae_asset_zero_eq hW hWmeas (S_0 := V₀) (m := m) (r := r) (σ := σ)
     (withDensity_absolutelyContinuous _ _)] with ω hω
-  rw [hω, price_europeanCall_eq_bsV hW hWmeas hTH hV₀ hF hσ hT]
+  rw [hω, price_europeanCall_eq_bsCallFormula hW hWmeas hTH hV₀ hF hσ hT]
   simp
 
 /-- **The actual Merton equity's risk-neutral dynamics.** The call value on the market's asset
@@ -181,7 +172,7 @@ theorem equity_dynamics_constGirsanovMeasure
     let Q := constGirsanovMeasure hW hWmeas ((m - r) / σ) H
     let _ : IsProbabilityMeasure Q := constGirsanovMeasure_isProbabilityMeasure hW hWmeas _ H
     let M := market μ hWmeas V₀ m r σ
-    let E := fun (s : ℝ≥0) ω ↦ bsV F r σ (M.asset () s ω) (T - s)
+    let E := fun (s : ℝ≥0) ω ↦ bsCallFormula F r σ (M.asset () s ω) (T - s)
     let σE := fun (s : ℝ≥0) ω ↦ equityVolatility F r σ (M.asset () s ω) (T - s)
     ∀ᵐ ω ∂Q, ∀ t ∈ Icc (0 : ℝ≥0) T',
       E t ω = M.price Q (europeanCall F T) + (∫ s in Ioc 0 t, r * E s ω ∂timeMeasure) +
@@ -193,7 +184,7 @@ theorem equity_dynamics_constGirsanovMeasure
   let Q := constGirsanovMeasure hW hWmeas ((m - r) / σ) H
   let B := girsanovDriver W ((m - r) / σ) H
   let M := market μ hWmeas V₀ m r σ
-  let E := fun (s : ℝ≥0) ω ↦ bsV F r σ (M.asset () s ω) (T - s)
+  let E := fun (s : ℝ≥0) ω ↦ bsCallFormula F r σ (M.asset () s ω) (T - s)
   let σE := fun (s : ℝ≥0) ω ↦ equityVolatility F r σ (M.asset () s ω) (T - s)
   have hQ : IsProbabilityMeasure Q := constGirsanovMeasure_isProbabilityMeasure hW hWmeas _ H
   have hB : IsPreBrownianReal B Q := isPreBrownianReal_girsanovDriver hW hWmeas _ H
@@ -242,9 +233,9 @@ theorem equity_dynamics_constGirsanovMeasure
     (.of_forall fun ω ↦ (cG ω).congr fun s hs ↦ (hgain s hs.2 ω).symm)
     (.of_forall fun ω s hs ↦ hgain s hs.2 ω)
   have hself := europeanCall_selfFinancing (r := r) hB hBmeas hBcont hT hV₀ hF hσ T' hT'
-  rw [value_europeanCall_pathAssets hB hT hV₀ hF hσ] at hself
-  have hprice : M.price Q (europeanCall F T) = bsV F r σ V₀ T :=
-    price_europeanCall_eq_bsV hW hWmeas hTH hV₀ hF hσ hT
+  rw [value_europeanCall_pathAssets hB hT] at hself
+  have hprice : M.price Q (europeanCall F T) = bsCallPrice F r σ V₀ T :=
+    price_europeanCall_eq_bsCallPrice hW hWmeas hTH hσ.ne' hT
   filter_upwards [hself, hcongr] with ω hselfω hcongrω t ht
   have hsub : Icc (0 : ℝ≥0) t ⊆ Icc 0 T' := Icc_subset_Icc_right ht.2
   have cDS : ContinuousOn (fun s : ℝ≥0 ↦
@@ -286,7 +277,7 @@ theorem equity_dynamics_physical
     (hσ : 0 < σ) (hT : 0 < (T : ℝ)) (T' : ℝ≥0) (hT' : T' < T) :
     let Q := constGirsanovMeasure hW hWmeas ((m - r) / σ) H
     let M := market μ hWmeas V₀ m r σ
-    let E := fun (s : ℝ≥0) ω ↦ bsV F r σ (M.asset () s ω) (T - s)
+    let E := fun (s : ℝ≥0) ω ↦ bsCallFormula F r σ (M.asset () s ω) (T - s)
     let σE := fun (s : ℝ≥0) ω ↦ equityVolatility F r σ (M.asset () s ω) (T - s)
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T',
       E t ω = M.price Q (europeanCall F T) +
@@ -296,7 +287,7 @@ theorem equity_dynamics_physical
           (equityGain_isStronglyPredictable hWmeas hWcont F r σ V₀ m T) t ω := by
   let Q := constGirsanovMeasure hW hWmeas ((m - r) / σ) H
   let M := market μ hWmeas V₀ m r σ
-  let E := fun (s : ℝ≥0) ω ↦ bsV F r σ (M.asset () s ω) (T - s)
+  let E := fun (s : ℝ≥0) ω ↦ bsCallFormula F r σ (M.asset () s ω) (T - s)
   let σE := fun (s : ℝ≥0) ω ↦ equityVolatility F r σ (M.asset () s ω) (T - s)
   let β := (m - r) / σ
   let ψ := timeCap (T' : ℝ) (T : ℝ)
@@ -320,7 +311,7 @@ theorem equity_dynamics_physical
     (hasDerivAt_discountedCallBrownian_x hF hσ hV₀ (hψT t) x).const_mul (Real.exp (r * ψ t))
   have hf_xx (t x : ℝ) : HasDerivAt (fun y ↦ f_x t y) (f_xx t x) x :=
     (hasDerivAt_deltaHedgeIntegrand_x hF hσ hV₀ (hψT t) x).const_mul (Real.exp (r * ψ t))
-  have hfvalue (t x : ℝ) : f t x = bsV F r σ (gbmValue V₀ r σ (ψ t) x) (T - ψ t) := by
+  have hfvalue (t x : ℝ) : f t x = bsCallFormula F r σ (gbmValue V₀ r σ (ψ t) x) (T - ψ t) := by
     dsimp [f, discountedCallBrownian]
     rw [← mul_assoc, ← Real.exp_add]
     simp
@@ -404,9 +395,9 @@ theorem equity_dynamics_physical
       filter_upwards [hX] with ω hω s hs
       change f_x s (X s ω) * 1 = σE s ω * E s ω
       rw [hω s hs, mul_one, hfxpath s hs.2 ω, hnorm s hs.2 ω])
-  have hprice : M.price Q (europeanCall F T) = bsV F r σ V₀ T :=
-    price_europeanCall_eq_bsV hW hWmeas hTH hV₀ hF hσ hT
-  have hzero : f 0 0 = bsV F r σ V₀ T := by
+  have hprice : M.price Q (europeanCall F T) = bsCallFormula F r σ V₀ T :=
+    price_europeanCall_eq_bsCallFormula hW hWmeas hTH hV₀ hF hσ hT
+  have hzero : f 0 0 = bsCallFormula F r σ V₀ T := by
     rw [hfvalue, hψid 0 T'.coe_nonneg]
     simp [gbmValue]
   change ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T',

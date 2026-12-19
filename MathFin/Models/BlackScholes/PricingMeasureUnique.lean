@@ -148,6 +148,17 @@ lemma deflated_market_eq_girsanovDriver (hσ : σ ≠ 0) {H u : ℝ≥0} (hu : u
   field_simp
   ring
 
+omit [IsProbabilityMeasure μ] in
+/-- Up to the Girsanov horizon, the physical stock agrees pointwise with the
+risk-neutral stock driven by the shifted Brownian motion. -/
+theorem market_asset_eq_girsanovDriver (hσ : σ ≠ 0) {H t : ℝ≥0} (ht : t ≤ H) (ω : Ω) :
+    (market μ hWmeas S_0 m r σ).asset () t ω =
+      pathAssets S_0 r σ (girsanovDriver W ((m - r) / σ) H) () t ω := by
+  simp only [market, pathAssets, girsanovDriver, min_eq_left ht]
+  congr 2
+  field_simp [hσ]
+  ring
+
 include hW in
 /-- **Uniqueness of the pricing measure with a square-integrable density.** A pricing measure `Q`
 of the Black–Scholes market up to `T ≤ H` whose density with respect to the Girsanov measure
@@ -218,22 +229,18 @@ theorem trim_eq_of_isPricingMeasure_withDensity
   exact hgen _ hfil.symm
 
 include hW in
-/-- **Every pricing measure with a square-integrable density prices the European call at the
-Black–Scholes formula.** A pricing measure `Q` of the Black–Scholes market up to `T ≤ H` whose
-density with respect to the Girsanov measure `Q*` of `θ = (m − r)/σ` is a nonnegative
-`D ∈ L²(Q*)` prices the call at `S₀ Φ(d₁) − K e^{−rT} Φ(d₂)`: it agrees with `Q*` on `𝓕_T`
-(`trim_eq_of_isPricingMeasure_withDensity`), and the discounted call payoff is `𝓕_T`-measurable,
-so its `Q`-integral is its `Q*`-integral (`price_europeanCall_constGirsanovMeasure`). -/
-theorem price_europeanCall_of_isPricingMeasure_withDensity
+/-- A pricing measure with a square-integrable density relative to the Girsanov measure
+gives the same Black–Scholes call price. The discounted payoff is measurable at maturity,
+where the two measures agree. -/
+theorem price_europeanCall_eq_bsCallPrice_of_isPricingMeasure_withDensity
     (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
-    (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) {Q : Measure Ω}
+    (hS₀ : 0 < S_0) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) {Q : Measure Ω}
     (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q)
     (D : Lp ℝ 2 (constGirsanovMeasure hW hWmeas ((m - r) / σ) H))
     (hD : ∀ᵐ ω ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H), 0 ≤ D ω)
     (hQD : Q = (constGirsanovMeasure hW hWmeas ((m - r) / σ) H).withDensity
       fun ω ↦ ENNReal.ofReal (D ω)) :
-    (market μ hWmeas S_0 m r σ).price Q (europeanCall K T)
-      = S_0 * Phi (bsd1 S_0 K r σ T) - K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T) := by
+    (market μ hWmeas S_0 m r σ).price Q (europeanCall K T) = bsCallPrice K r σ S_0 T := by
   have htrim : Q.trim ((natFiltration hWmeas).le T)
       = (constGirsanovMeasure hW hWmeas ((m - r) / σ) H).trim ((natFiltration hWmeas).le T) :=
     trim_eq_of_isPricingMeasure_withDensity hW hWmeas hWcont hS₀ hσ hTH hQ D hD hQD
@@ -248,7 +255,23 @@ theorem price_europeanCall_of_isPricingMeasure_withDensity
     (by fun_prop : Continuous F).comp_stronglyMeasurable (stronglyAdapted_natFiltration hWmeas T)
   rw [hprice, integral_trim ((natFiltration hWmeas).le T) hFm, htrim,
     ← integral_trim ((natFiltration hWmeas).le T) hFm, ← hprice]
-  exact price_europeanCall_constGirsanovMeasure hW hWmeas hTH hS₀ hK hσ hT
+  exact price_europeanCall_eq_bsCallPrice hW hWmeas hTH hσ.ne' hT
+
+include hW in
+/-- With positive spot, strike, volatility and maturity, a pricing measure whose density
+relative to the Girsanov measure is square-integrable gives the closed-form call price. -/
+theorem price_europeanCall_of_isPricingMeasure_withDensity
+    (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
+    (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) {Q : Measure Ω}
+    (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q)
+    (D : Lp ℝ 2 (constGirsanovMeasure hW hWmeas ((m - r) / σ) H))
+    (hD : ∀ᵐ ω ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H), 0 ≤ D ω)
+    (hQD : Q = (constGirsanovMeasure hW hWmeas ((m - r) / σ) H).withDensity
+      fun ω ↦ ENNReal.ofReal (D ω)) :
+    (market μ hWmeas S_0 m r σ).price Q (europeanCall K T)
+      = S_0 * Phi (bsd1 S_0 K r σ T) - K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T) := by
+  rw [price_europeanCall_eq_bsCallPrice_of_isPricingMeasure_withDensity hW hWmeas hWcont hTH
+    hS₀ hσ hT hQ D hD hQD, bsCallPrice_eq_formula hS₀ hK hσ hT, bsCallFormula, neg_mul]
 
 /-! ### Bounded densities against the physical measure -/
 

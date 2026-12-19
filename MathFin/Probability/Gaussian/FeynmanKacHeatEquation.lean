@@ -1357,7 +1357,8 @@ theorem hasDerivAt_feynmanU_comp {h : ℝ → ℝ} (hhc : Continuous h) (hh : �
 *values*). Pointwise on the kernel: `K·((z−x)²−t)/(2t²) = ½·K·((z−x)²−t)/t²`. Combined with
 `hasDerivAt_feynmanU_t` (`∂_t u = ∫ h·K·((z−x)²−t)/(2t²)`) and `hasDerivAt_feynmanU_xx`
 (`∂_xx u = ∫ h·K·((z−x)²−t)/t²`) this is the heat equation for `u = feynmanU h`. Consumed by the
-Black–Scholes-PDE keystone `bsV_satisfies_bs_pde_via_feynmanKac` (`sc-bs-pde-feynman-kac`). -/
+Black–Scholes-PDE keystone `bsCallFormula_satisfies_bs_pde_via_feynmanKac`
+(`sc-bs-pde-feynman-kac`). -/
 theorem feynmanU_heat_equation {t : ℝ} (ht : 0 < t) (h : ℝ → ℝ) (x : ℝ) :
     (∫ z, h z * (heatKernel t (z - x) * ((z - x) ^ 2 - t) / (2 * t ^ 2)) ∂volume)
       = (1 / 2) * ∫ z, h z * (heatKernel t (z - x) * ((z - x) ^ 2 - t) / t ^ 2) ∂volume := by

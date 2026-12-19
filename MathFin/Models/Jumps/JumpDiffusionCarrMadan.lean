@@ -16,8 +16,8 @@ The log contract `log S_τ` of a jump-diffusion price `S_τ = Se^Y`, with `Y` of
 over `τ` (`jumpDiffusionIncrementLaw`), is replicated by cash, a forward and a strip of options over
 all strikes: `integral_log_eq_strip` applied to the law of the price. The options' prices are those
 of the jump-diffusion market (`JumpDiffusion.market`) under the reference law, the jump-diffusion
-put and call price functions (`jumpDiffusionPutPrice_eq_price_market`,
-`jumpDiffusionCallPrice_eq_price_market`), whose expected payoffs are `e^{rτ}` times the prices, and
+put and call price functions (`jumpDiffusionPutPrice` and `jumpDiffusionCallPrice`),
+whose expected payoffs are `e^{rτ}` times the prices, and
 the left side is the mean log-return `(b + Λ𝔼[J])τ` of `JumpDiffusionMoments.lean`. With jumps the
 strip does not reproduce the variance `σ²τ`: the variance swap's jump bias of
 `JumpDiffusionVarianceSwap.lean` is the difference.
@@ -61,7 +61,7 @@ so `integral_log_eq_strip` applies, its strips being integrable because the log 
   − e^{rτ} ∫_{(0, κ]} K⁻² P(S, K) dK − e^{rτ} ∫_{(κ, ∞)} K⁻² C(S, K) dK`,
 
 with `P(S, K)` and `C(S, K)` the market's prices of the put and the call under the reference law
-(`jumpDiffusionPutPrice_eq_price_market`, `jumpDiffusionCallPrice_eq_price_market`). The mean
+(`jumpDiffusionPutPrice` and `jumpDiffusionCallPrice`). The mean
 log-return is `(b + Λ𝔼[J])τ` (`integral_id_jumpDiffusionIncrementLaw`), the mean price
 `S·e^{(b + σ²/2 + Λ(𝔼[e^J] − 1))τ}` (`integral_exp_jumpDiffusionIncrementLaw`), and the expected
 payoffs of the puts and calls are the prices times `e^{rτ}`. -/
@@ -77,7 +77,7 @@ theorem integral_log_eq_strip_jumpDiffusion (b σ : ℝ) (Λ : ℝ≥0) {ν : Me
             (JumpDiffusion.market b σ Λ ν S r τ).price (jumpDiffusionIncrementLaw b σ Λ ν τ)
               (europeanCall K τ) := by
   have hf : Measurable fun y : ℝ ↦ S * rexp y := by fun_prop
-  haveI : IsProbabilityMeasure ((jumpDiffusionIncrementLaw b σ Λ ν τ).map fun y ↦ S * rexp y) :=
+  have : IsProbabilityMeasure ((jumpDiffusionIncrementLaw b σ Λ ν τ).map fun y ↦ S * rexp y) :=
     ⟨by rw [Measure.map_apply hf MeasurableSet.univ, preimage_univ, measure_univ]⟩
   have hY : Integrable (fun y : ℝ ↦ y) (jumpDiffusionIncrementLaw b σ Λ ν τ) :=
     integrable_of_mem_interior_integrableExpSet

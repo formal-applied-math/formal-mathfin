@@ -46,29 +46,29 @@ namespace MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.bs_call_formula
 
-/-- info: 'MathFin.bsP_eq_bsV' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.bsPutFormula_eq_bsCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.bsP_eq_bsV
+#print axioms MathFin.bsPutFormula_eq_bsCallFormula
 
-/-- info: 'MathFin.hasDerivAt_bsV_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.hasDerivAt_bsCallFormula_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.hasDerivAt_bsV_S
+#print axioms MathFin.hasDerivAt_bsCallFormula_S
 
-/-- info: 'MathFin.hasDerivAt_tau_deriv_deriv_bsV_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.hasDerivAt_tau_deriv_deriv_bsCallFormula_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.hasDerivAt_tau_deriv_deriv_bsV_S
+#print axioms MathFin.hasDerivAt_tau_deriv_deriv_bsCallFormula_S
 
-/-- info: 'MathFin.hasDerivAt_sigma_deriv_deriv_bsV_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.hasDerivAt_sigma_deriv_deriv_bsCallFormula_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.hasDerivAt_sigma_deriv_deriv_bsV_S
+#print axioms MathFin.hasDerivAt_sigma_deriv_deriv_bsCallFormula_S
 
-/-- info: 'MathFin.hasDerivAt_tau_deriv_bsV_sigma' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.hasDerivAt_tau_deriv_bsCallFormula_sigma' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.hasDerivAt_tau_deriv_bsV_sigma
+#print axioms MathFin.hasDerivAt_tau_deriv_bsCallFormula_sigma
 
-/-- info: 'MathFin.hasDerivAt_deriv_deriv_bsV_sigma' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.hasDerivAt_deriv_deriv_bsCallFormula_sigma' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.hasDerivAt_deriv_deriv_bsV_sigma
+#print axioms MathFin.hasDerivAt_deriv_deriv_bsCallFormula_sigma
 
 /-- info: 'MathFin.bs_pde_holds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -118,23 +118,23 @@ namespace MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.FeynmanKacHeatEquation.feynmanU_heat_equation
 
-/-- info: 'MathFin.bsV_satisfies_bs_pde_via_feynmanKac' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.bsCallFormula_satisfies_bs_pde_via_feynmanKac' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.bsV_satisfies_bs_pde_via_feynmanKac
+#print axioms MathFin.bsCallFormula_satisfies_bs_pde_via_feynmanKac
 
 /-! ## Garman normal form + consumer-side corollaries -/
 
-/-- info: 'MathFin.bsV_eq_bsVGarman_standard' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.bsCallFormula_eq_bsGarmanCallFormula_standard' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.bsV_eq_bsVGarman_standard
+#print axioms MathFin.bsCallFormula_eq_bsGarmanCallFormula_standard
 
-/-- info: 'MathFin.black_futures_price_eq_bsVGarman' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.black_futures_price_eq_bsGarmanCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.black_futures_price_eq_bsVGarman
+#print axioms MathFin.black_futures_price_eq_bsGarmanCallFormula
 
-/-- info: 'MathFin.bs_dividends_price_eq_bsVGarman' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.bs_dividends_price_eq_bsGarmanCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.bs_dividends_price_eq_bsVGarman
+#print axioms MathFin.bs_dividends_price_eq_bsGarmanCallFormula
 
 /-! ## Gaussian MGF + lognormal moments -/
 
@@ -230,9 +230,9 @@ namespace MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.exchange_payoff_eq_ratio
 
-/-- info: 'MathFin.margrabePrice_eq_bsVGarman' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.margrabeFormula_eq_bsGarmanCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.margrabePrice_eq_bsVGarman
+#print axioms MathFin.margrabeFormula_eq_bsGarmanCallFormula
 
 /-- info: 'MathFin.margrabe_parity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -275,6 +275,10 @@ namespace MathFin.AxiomAudit
 /-- info: 'MathFin.pairFlipMeasure_map_fst' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.pairFlipMeasure_map_fst
+
+/-- info: 'MathFin.pairFlipMeasure_eq_markovPathMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.pairFlipMeasure_eq_markovPathMeasure
 
 /-- info: 'MathFin.isPricingMeasure_pairFlipMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -573,6 +577,11 @@ namespace MathFin.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.abs_binomialPrice_call_sub_bs_le_inverse_steps
 
+/-- info: 'MathFin.Contracts.Binomial.tendsto_crr_price_europeanCall' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Binomial.tendsto_crr_price_europeanCall
+
 /-- info: 'MathFin.trinomialProb_unique' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.trinomialProb_unique
@@ -818,17 +827,17 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 -- Λ′ = Λ(1+k) textbook display (rate-shift identity), and Saporito 1.1.2
 -- derived from the pin's Ionescu–Tulcea trajectory kernels
 
-/-- info: 'MathFin.convexOn_bsV_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.convexOn_bsCallFormula_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.convexOn_bsV_S
+#print axioms MathFin.convexOn_bsCallFormula_S
 
-/-- info: 'MathFin.bsV_le_mertonCallPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.bsCallFormula_le_mertonCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.bsV_le_mertonCallPrice
+#print axioms MathFin.bsCallFormula_le_mertonCallFormula
 
-/-- info: 'MathFin.mertonCallPrice_eq_classic_tsum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.mertonCallFormula_eq_classic_tsum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.mertonCallPrice_eq_classic_tsum
+#print axioms MathFin.mertonCallFormula_eq_classic_tsum
 
 -- Merton's model derived (2026-10-07): the jump-diffusion terminal price
 -- (Gaussian diffusion, Poisson jump count, i.i.d. lognormal jumps) prices to
@@ -839,9 +848,9 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.integral_comp_prodMk_of_indepFun
 
-/-- info: 'MathFin.JumpDiffusionHyp.put_eq_mertonPutPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.JumpDiffusionHyp.put_eq_mertonPutFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.JumpDiffusionHyp.put_eq_mertonPutPrice
+#print axioms MathFin.JumpDiffusionHyp.put_eq_mertonPutFormula
 
 /-- info: 'MathFin.JumpDiffusionHyp.discounted_terminal_merton' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -856,25 +865,25 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 -- through deriv, vega), the compensation identity bounding the delta below
 -- one, and the shape of the price the signs imply
 
-/-- info: 'MathFin.hasDerivAt_mertonCallPrice_spot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.hasDerivAt_mertonCallFormula_spot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.hasDerivAt_mertonCallPrice_spot
+#print axioms MathFin.hasDerivAt_mertonCallFormula_spot
 
 /-- info: 'MathFin.mertonDelta_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.mertonDelta_lt_one
 
-/-- info: 'MathFin.hasDerivAt_deriv_mertonCallPrice_spot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.hasDerivAt_deriv_mertonCallFormula_spot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.hasDerivAt_deriv_mertonCallPrice_spot
+#print axioms MathFin.hasDerivAt_deriv_mertonCallFormula_spot
 
-/-- info: 'MathFin.hasDerivAt_mertonCallPrice_sigma' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.hasDerivAt_mertonCallFormula_sigma' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.hasDerivAt_mertonCallPrice_sigma
+#print axioms MathFin.hasDerivAt_mertonCallFormula_sigma
 
-/-- info: 'MathFin.mertonCallPrice_strictConvexOn_spot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.mertonCallFormula_strictConvexOn_spot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.mertonCallPrice_strictConvexOn_spot
+#print axioms MathFin.mertonCallFormula_strictConvexOn_spot
 
 -- Jump-diffusions with an arbitrary jump law (2026-10-07): the mixing formula
 -- (the call is the Black–Scholes price averaged over an independent jump
@@ -887,9 +896,9 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.integral_comp_of_hasLaw_of_countable
 
-/-- info: 'MathFin.jumpDiffusion_call_eq_integral_bsV' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.jumpDiffusion_call_eq_integral_bsCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.jumpDiffusion_call_eq_integral_bsV
+#print axioms MathFin.jumpDiffusion_call_eq_integral_bsCallFormula
 
 /-- info: 'MathFin.JumpDiffusionHyp.discounted_terminal_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -899,9 +908,9 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.JumpDiffusionHyp.call_poisson_mixture
 
-/-- info: 'MathFin.bsV_le_jumpDiffusion_call' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.bsCallFormula_le_jumpDiffusion_call' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.bsV_le_jumpDiffusion_call
+#print axioms MathFin.bsCallFormula_le_jumpDiffusion_call
 
 /-- info: 'MathFin.indepFun_prodMk_of_indepFun_prodMk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -921,24 +930,24 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.lt_integral_of_affine_lt
 
-/-- info: 'MathFin.strictConvexOn_bsV_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.strictConvexOn_bsCallFormula_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.strictConvexOn_bsV_S
+#print axioms MathFin.strictConvexOn_bsCallFormula_S
 
-/-- info: 'MathFin.tendsto_bsV_sigma_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.tendsto_bsCallFormula_sigma_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.tendsto_bsV_sigma_atTop
+#print axioms MathFin.tendsto_bsCallFormula_sigma_atTop
 
-/-- info: 'MathFin.exists_impliedVol_gt_of_bsV_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.exists_impliedVol_gt_of_bsCallFormula_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.exists_impliedVol_gt_of_bsV_lt
+#print axioms MathFin.exists_impliedVol_gt_of_bsCallFormula_lt
 
 
 /-! ## 2026-11-26: implied volatility for every arbitrage-free price (issue #317) -/
 
-/-- info: 'MathFin.tendsto_bsV_sigma_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.tendsto_bsCallFormula_sigma_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.tendsto_bsV_sigma_zero
+#print axioms MathFin.tendsto_bsCallFormula_sigma_zero
 
 /-- info: 'MathFin.exists_impliedVol_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -948,9 +957,9 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.impliedVol_safeguardedNewton_converges
 
-/-- info: 'MathFin.bsV_safeguarded_tendsto_root' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.bsCallFormula_safeguarded_tendsto_root' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.bsV_safeguarded_tendsto_root
+#print axioms MathFin.bsCallFormula_safeguarded_tendsto_root
 
 /-- info: 'MathFin.impliedVol_defining_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -960,21 +969,21 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.bisect_tendsto_root
 
-/-- info: 'MathFin.bsV_bisect_threshold_root' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.bsCallFormula_bisect_threshold_root' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.bsV_bisect_threshold_root
+#print axioms MathFin.bsCallFormula_bisect_threshold_root
 
 /-- info: 'MathFin.impliedVol_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.impliedVol_eq_zero_iff
 
-/-- info: 'MathFin.bsV_lt_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.bsCallFormula_lt_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.bsV_lt_S
+#print axioms MathFin.bsCallFormula_lt_S
 
-/-- info: 'MathFin.bsV_gt_intrinsic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.bsCallFormula_gt_intrinsic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.bsV_gt_intrinsic
+#print axioms MathFin.bsCallFormula_gt_intrinsic
 
 /-- info: 'MathFin.impliedVol_eq_zero_iff_not_mem_Ioo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -996,9 +1005,9 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.marketCallPrice_bisect_threshold_root
 
-/-- info: 'MathFin.bsV_lt_jumpDiffusion_call' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.bsCallFormula_lt_jumpDiffusion_call' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.bsV_lt_jumpDiffusion_call
+#print axioms MathFin.bsCallFormula_lt_jumpDiffusion_call
 
 /-- info: 'MathFin.jumpDiffusion_impliedVol_gt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1081,21 +1090,21 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 -- Gaussian smoothing of the Black–Scholes price; Merton's 1976 series from the
 -- general jump-diffusion, and at every date before maturity of the price process (2026-10-08)
 
-/-- info: 'MathFin.integral_bsV_mul_exp_gaussianReal_of_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.integral_bsCallFormula_mul_exp_gaussianReal_of_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.integral_bsV_mul_exp_gaussianReal_of_sq
+#print axioms MathFin.integral_bsCallFormula_mul_exp_gaussianReal_of_sq
 
-/-- info: 'MathFin.JumpDiffusionHyp.call_eq_mertonCallPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.JumpDiffusionHyp.call_eq_mertonCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.JumpDiffusionHyp.call_eq_mertonCallPrice
+#print axioms MathFin.JumpDiffusionHyp.call_eq_mertonCallFormula
 
-/-- info: 'MathFin.JumpDiffusionProcess.condExp_call_eq_mertonCallPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.JumpDiffusionProcess.condExp_call_eq_mertonCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.JumpDiffusionProcess.condExp_call_eq_mertonCallPrice
+#print axioms MathFin.JumpDiffusionProcess.condExp_call_eq_mertonCallFormula
 
-/-- info: 'MathFin.JumpDiffusionProcess.condExp_put_eq_mertonPutPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.JumpDiffusionProcess.condExp_put_eq_mertonPutFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.JumpDiffusionProcess.condExp_put_eq_mertonPutPrice
+#print axioms MathFin.JumpDiffusionProcess.condExp_put_eq_mertonPutFormula
 
 -- Coherence bridges (2026-10-08): Brownian motion with drift is a jump-diffusion
 -- without jumps (witnessed on the constructed Brownian motion), so the process
@@ -1109,9 +1118,9 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ProbabilityTheory.IsFilteredPreBrownian.martingale_discounted_iff
 
-/-- info: 'ProbabilityTheory.IsFilteredPreBrownian.condExp_call_eq_bsV' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ProbabilityTheory.IsFilteredPreBrownian.condExp_call_eq_bsCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ProbabilityTheory.IsFilteredPreBrownian.condExp_call_eq_bsV
+#print axioms ProbabilityTheory.IsFilteredPreBrownian.condExp_call_eq_bsCallFormula
 
 /-- info: 'ProbabilityTheory.IsFilteredPreBrownian.condExp_put_eq_bsPut' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1120,6 +1129,14 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 /-- info: 'MathFin.markovPathMeasure_cylinder' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.markovPathMeasure_cylinder
+
+/-- info: 'MathFin.markovPathMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.markovPathMeasure
+
+/-- info: 'MathFin.infinitePi_eq_markovPathMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.infinitePi_eq_markovPathMeasure
 
 -- The Laplace exponent (2026-10-08): the log-return's moment-generating function is the
 -- Gaussian one times the compound-Poisson one (the actuarial MGF at every order), κ(θ)τ is
@@ -1163,13 +1180,13 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.integral_call_tilted_eq_merton
 
-/-- info: 'MathFin.integral_call_tilted_eq_mertonCallPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.integral_call_tilted_eq_mertonCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.integral_call_tilted_eq_mertonCallPrice
+#print axioms MathFin.integral_call_tilted_eq_mertonCallFormula
 
-/-- info: 'MathFin.integral_call_tilted_zero_eq_bsV' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.integral_call_tilted_zero_eq_bsCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.integral_call_tilted_zero_eq_bsV
+#print axioms MathFin.integral_call_tilted_zero_eq_bsCallFormula
 
 -- Incompleteness at one date (2026-10-08): call spreads tend to the digital, so call prices at
 -- every strike determine the law; the law at one date determines the drift, σ² and the Lévy
@@ -1225,13 +1242,13 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 -- Gaussian log-jumps they are the digital price (at the compensated drift) and the density of the
 -- price (at every drift), read off the uniqueness of derivatives
 
-/-- info: 'MathFin.hasDerivAt_deriv_mertonCallPrice_strike' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.hasDerivAt_deriv_mertonCallFormula_strike' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.hasDerivAt_deriv_mertonCallPrice_strike
+#print axioms MathFin.hasDerivAt_deriv_mertonCallFormula_strike
 
-/-- info: 'MathFin.jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalPrice
+#print axioms MathFin.jumpDiffusionDigitalPrice_gaussian_eq_mertonDigitalFormula
 
 /-- info: 'MathFin.jumpDiffusionDensity_gaussian_div_eq_mertonTerminalPDF' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1276,9 +1293,9 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.convexOn_integral_call
 
-/-- info: 'MathFin.convexOn_bsV_K' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.convexOn_bsCallFormula_K' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.convexOn_bsV_K
+#print axioms MathFin.convexOn_bsCallFormula_K
 
 /-- info: 'MathFin.lognormalTerminalPDF_nonneg_via_strike_convexity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1296,13 +1313,13 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.strictConvexOn_jumpDiffusionCallPrice_strike
 
-/-- info: 'MathFin.strictConvexOn_bsV_K' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.strictConvexOn_bsCallFormula_K' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.strictConvexOn_bsV_K
+#print axioms MathFin.strictConvexOn_bsCallFormula_K
 
-/-- info: 'MathFin.mertonCallPrice_strictConvexOn_strike' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.mertonCallFormula_strictConvexOn_strike' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.mertonCallPrice_strictConvexOn_strike
+#print axioms MathFin.mertonCallFormula_strictConvexOn_strike
 
 -- Variance swaps with jumps (2026-10-08): under any law of Y with E|Y| < ∞, and S > 0, the log
 -- contract's expected payoff is rτ − E[Y] when the forward is the mean; the first two cumulants per unit time of the jump-diffusion log-return,
@@ -2398,6 +2415,29 @@ model. -/
 
 /-! ## American put option exercise-boundary geometry -/
 
+/-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualAmericanPut_market' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualAmericanPut_market
+
+/-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_dividendPutSolution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_dividendPutSolution
+
+/-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.canonicalMarketPrice_contDiffOn_one'
+    depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.BlackScholes.AmericanPut.Stopping.canonicalMarketPrice_contDiffOn_one
+
+/-- info: 'MathFin.BlackScholes.AmericanPut.Geometry.brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline'
+    depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.BlackScholes.AmericanPut.Geometry.brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline
+
+/-- info: 'MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom'
+    depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom
+
 /-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn
@@ -2405,6 +2445,10 @@ model. -/
 /-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn
+
+/-- info: 'MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualExerciseBoundary_hypertranscendental' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualExerciseBoundary_hypertranscendental
 
 /-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.aeAmericanPutValue_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2414,17 +2458,17 @@ model. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.BlackScholes.AmericanPut.Stopping.aeExerciseThreshold_eq
 
-/-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.bsP_lt_intrinsic_of_deep_in_the_money' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.bsPutFormula_lt_intrinsic_of_deep_in_the_money' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.BlackScholes.AmericanPut.Stopping.bsP_lt_intrinsic_of_deep_in_the_money
+#print axioms MathFin.BlackScholes.AmericanPut.Stopping.bsPutFormula_lt_intrinsic_of_deep_in_the_money
 
-/-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.bsP_lt_americanPutValue_of_lt_exerciseThreshold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.bsPutFormula_lt_americanPutValue_of_lt_exerciseThreshold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.BlackScholes.AmericanPut.Stopping.bsP_lt_americanPutValue_of_lt_exerciseThreshold
+#print axioms MathFin.BlackScholes.AmericanPut.Stopping.bsPutFormula_lt_americanPutValue_of_lt_exerciseThreshold
 
-/-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.bsP_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.BlackScholes.AmericanPut.Stopping.bsPutFormula_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.BlackScholes.AmericanPut.Stopping.bsP_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold
+#print axioms MathFin.BlackScholes.AmericanPut.Stopping.bsPutFormula_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold
 
 /-! ### The price with a drift (2026-09-29)
 
@@ -2679,6 +2723,11 @@ bounded-coefficient process class. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.CVA.cva_gaussian
 
+/-- info: 'MathFin.CVA.price_defaultLoss_eq_cva' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.CVA.price_defaultLoss_eq_cva
+
 /-- info: 'MathFin.numeraireMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.numeraireMeasure
@@ -2797,6 +2846,16 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.Contracts.HasCashflows.value
 
+/-- info: 'MathFin.Contracts.HasCashflows.valueOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.HasCashflows.valueOf
+
+/-- info: 'MathFin.Contracts.BlackScholes.value_continuousDownOutCall_eq_image' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.BlackScholes.value_continuousDownOutCall_eq_image
+
 /-- info: 'MathFin.Market.IsPricingMeasure.monteCarlo_european' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.Market.IsPricingMeasure.monteCarlo_european
@@ -2817,9 +2876,9 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.Market.price
 
-/-- info: 'MathFin.zcbFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.zcbPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.zcbFormula
+#print axioms MathFin.zcbPrice
 
 /-- info: 'MathFin.BinomialNoArb' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -3001,17 +3060,17 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.BlackScholes.AmericanPut.Stopping.tendsto_brownianUsualExerciseBoundary_expiry
 
-/-- info: 'MathFin.JumpDiffusionHyp.call_eq_integral_bsV' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.JumpDiffusionHyp.call_eq_integral_bsCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.JumpDiffusionHyp.call_eq_integral_bsV
+#print axioms MathFin.JumpDiffusionHyp.call_eq_integral_bsCallFormula
 
 /-- info: 'MathFin.Contracts.value_caplet_black76' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.Contracts.value_caplet_black76
 
-/-- info: 'MathFin.Contracts.pathPV_fixedFlows_zcbFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.Contracts.pathPV_fixedFlows_zcbPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.Contracts.pathPV_fixedFlows_zcbFormula
+#print axioms MathFin.Contracts.pathPV_fixedFlows_zcbPrice
 
 /-- info: 'MathFin.binomialPrice_replication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -3255,9 +3314,32 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Contracts.BlackScholes.trim_eq_of_isPricingMeasure_withDensity
 
+/-- info: 'MathFin.Contracts.BlackScholes.price_europeanCall_zero' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.price_europeanCall_zero
+
+/-- info: 'MathFin.hasDerivAt_deriv_marketPrice_S' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hasDerivAt_deriv_marketPrice_S
+
 /-- info: 'MathFin.Contracts.BlackScholes.price_europeanCall_of_isPricingMeasure_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Contracts.BlackScholes.price_europeanCall_of_isPricingMeasure_withDensity
+
+/-- info: 'MathFin.bsCallPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.bsCallPrice
+
+/-- info: 'MathFin.hasDerivAt_bsCallPrice_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hasDerivAt_bsCallPrice_S
+
+/-- info: 'MathFin.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge
 
 /-- info: 'MathFin.exists_rectIntegrand' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3514,17 +3596,17 @@ end MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.CubicSpline.exists_unique_natural_spline_moments
 
-/-- info: 'MathFin.sabrATMVol_bsV_delta_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.sabrATMVol_bsCallFormula_delta_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.sabrATMVol_bsV_delta_chainRule
+#print axioms MathFin.sabrATMVol_bsCallFormula_delta_chainRule
 
-/-- info: 'MathFin.sabrATMVol_bsV_vega_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.sabrATMVol_bsCallFormula_vega_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.sabrATMVol_bsV_vega_chainRule
+#print axioms MathFin.sabrATMVol_bsCallFormula_vega_chainRule
 
-/-- info: 'MathFin.Contracts.BlackScholes.price_europeanCall_eq_bsV' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.Contracts.BlackScholes.price_europeanCall_eq_bsCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.Contracts.BlackScholes.price_europeanCall_eq_bsV
+#print axioms MathFin.Contracts.BlackScholes.price_europeanCall_eq_bsCallFormula
 
 /-- info: 'MathFin.sabrATMVol_marketPrice_delta_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3533,6 +3615,26 @@ end MathFin.AxiomAudit
 /-- info: 'MathFin.sabrATMVol_marketPrice_vega_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.sabrATMVol_marketPrice_vega_chainRule
+
+/-- info: 'MathFin.sabrImpliedVol_bsCallFormula_delta_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_bsCallFormula_delta_chainRule
+
+/-- info: 'MathFin.sabrImpliedVol_bsCallFormula_vega_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_bsCallFormula_vega_chainRule
+
+/-- info: 'MathFin.sabrImpliedVol_marketPrice_delta_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_marketPrice_delta_chainRule
+
+/-- info: 'MathFin.sabrImpliedVol_marketPrice_vega_chainRule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_marketPrice_vega_chainRule
+
+/-- info: 'MathFin.sabrImpliedVol_bsCallFormula_price_tendsto_atm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.sabrImpliedVol_bsCallFormula_price_tendsto_atm
 
 /-- info: 'MathFin.DeFi.clHistoricalVaR_eq_valueAtRisk_contractValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3546,7 +3648,31 @@ end MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.SVI.exists_market_of_butterflyFreeFormula
 
-/-! ### The market FTAP on a general space -/
+/-! ### The market FTAP and finite-grid superhedging -/
+
+/-- info: 'MathFin.Market.superhedgingPrice_isLUB_price_onGrid' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.superhedgingPrice_isLUB_price_onGrid
+
+/-- info: 'MathFin.Market.superPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.superPrice
+
+/-- info: 'MathFin.Market.superPrice_onGrid_eq_superhedgingPrice' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.superPrice_onGrid_eq_superhedgingPrice
+
+/-- info: 'MathFin.Market.superPrice_eq_superReplicationPrice' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.superPrice_eq_superReplicationPrice
+
+/-- info: 'MathFin.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice
 
 /-- info: 'MathFin.Market.noArbitrage_iff_exists_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -3625,6 +3751,10 @@ end MathFin.AxiomAudit
 /-- info: 'MathFin.Rates.vasicekMarket_price_solves_pde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Rates.vasicekMarket_price_solves_pde
+
+/-- info: 'MathFin.Rates.vasicekBondPrice_solves_pde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Rates.vasicekBondPrice_solves_pde
 
 /-- info: 'MathFin.Rates.price_immunization_first_order' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4102,10 +4232,10 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.MonteCarlo.bs_antithetic_variance_le
 
-/-- info: 'MathFin.MonteCarlo.bsP_eq_marketPrice_put' depends on axioms:
+/-- info: 'MathFin.MonteCarlo.bsPutFormula_eq_marketPrice_put' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.MonteCarlo.bsP_eq_marketPrice_put
+#print axioms MathFin.MonteCarlo.bsPutFormula_eq_marketPrice_put
 
 /-! ### Hazard curve: recovery is not identifiable, the piecewise-constant bootstrap (2026-12-01) -/
 
@@ -4286,7 +4416,7 @@ Classical.choice, Quot.sound] -/
 /-! ### Currency and equity swaps at inception (2026-12-02)
 
 The fixed-for-fixed currency swap value `S·B_f − S·B_d` on unit foreign principal and domestic
-principal at spot: the zero-value iff (`currencySwapValue_eq_zero_iff`, its `zcbFormula` instance), the
+principal at spot: the zero-value iff (`currencySwapValue_eq_zero_iff`, its `zcbPrice` instance), the
 par-coupons corollary (`currencySwapValue_par_eq_zero`), the forward-route/bond-route agreement
 on the covered-interest-parity forwards (`currencySwapForwardRoute_eq_bondRoute`), the market
 schedule of parity forwards worth zero by `market_covered_interest_parity` at each date, and
@@ -4878,6 +5008,22 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto
 
+/-! ### Calibrated semistatic trading -/
+
+/-- info: 'MathFin.calibratedMartingaleMeasures' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.calibratedMartingaleMeasures
+
+/-- info: 'MathFin.SemistaticStrategy.Admissible' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.SemistaticStrategy.Admissible
+
+/-- info: 'MathFin.noSemistaticArbitrage_of_calibrated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.noSemistaticArbitrage_of_calibrated
+
 /-! ### Finite-horizon DCF FTAP and deflated transversality -/
 
 /-- info: 'MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral' depends on axioms:
@@ -4939,6 +5085,24 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DCF.costOfCapital
 
+/-- info: 'MathFin.DCF.debtInterest_eq_of_isEMM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.DCF.debtInterest_eq_of_isEMM
+
+/-- info: 'MathFin.DCF.milesEzzell_from_unlevered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.DCF.milesEzzell_from_unlevered
+
+/-- info: 'MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable
+
+/-- info: 'MathFin.DCF.priceAt_eq_of_discountedGains' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.priceAt_eq_of_discountedGains
+
 /-- info: 'MathFin.DCF.isEMM_discountedGains_iff' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4983,3 +5147,31 @@ Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DCF.TrinomialExample.solution_exists
+
+
+/-! ### Empirical Longstaff-Schwartz (2026-12-14) -/
+
+/-- info: 'MathFin.LongstaffSchwartz.gramEmp_crossEmp_tendsto_ae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.gramEmp_crossEmp_tendsto_ae
+
+/-- info: 'MathFin.LongstaffSchwartz.coefficientsEmp_tendsto_ae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.coefficientsEmp_tendsto_ae
+
+/-- info: 'MathFin.LongstaffSchwartz.fitted_coefficientsP_eq_starProjection' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.fitted_coefficientsP_eq_starProjection
+
+/-- info: 'MathFin.LongstaffSchwartz.fittedEmp_eLpNorm_tendsto_ae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.fittedEmp_eLpNorm_tendsto_ae
+
+/-- info: 'MathFin.LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae

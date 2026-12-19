@@ -45,6 +45,7 @@ import MathFin.Models.Binomial.MartingaleRepresentation
 import MathFin.Models.Binomial.CRRCharFun
 import MathFin.Models.Binomial.CRRClosedForm
 import MathFin.Models.Binomial.CRRFourierUpper
+import MathFin.Models.Binomial.BinomialLimit
 import MathFin.Models.Jumps.MertonDominance
 import MathFin.Probability.Discrete.MarkovPathMeasure
 import MathFin.Probability.Discrete.FiniteMarkovChain
@@ -75,7 +76,10 @@ import MathFin.Pricing.FTAP.DensityPasting
 import MathFin.Pricing.FTAP.DalangMortonWillinger
 import MathFin.Models.BlackScholes.BlackScholesPhysical
 import MathFin.Models.BlackScholes.PricingMeasureUnique
+import MathFin.Models.BlackScholes.ArbitrageFreePrice
+import MathFin.Models.BlackScholes.PriceGreeks
 import MathFin.Models.BlackScholes.RunningMinimumDrift
+import MathFin.Models.BlackScholes.ContinuousBarrierPrice
 import MathFin.Probability.Brownian.Ito.ItoProductRule
 import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFin.Probability.Gaussian.StandardNormal
@@ -151,6 +155,12 @@ import MathFin.Models.Binomial.TrinomialMomentMatching
 import MathFin.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
 import MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
 import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
+import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
+import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.DividendSolution
+import MathFin.Models.BlackScholes.American.Stopping.Smoothness.MarketPriceC1
+import MathFin.Models.BlackScholes.American.LateMaturity.PhysicalTailConvexity
+import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.CompleteMonotonicity
+import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
 import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFin.Models.BlackScholes.American.PremiumStrict
 import MathFin.Models.BlackScholes.American.AmericanMarketPrice
@@ -215,6 +225,7 @@ import MathFin.Pricing.Duality.ConvexDuality
 import MathFin.Pricing.FTAP.FTAPComplete
 import MathFin.Pricing.FTAP.FTAPDiscrete
 import MathFin.Pricing.FTAP.MarketFTAP
+import MathFin.Pricing.FTAP.Semistatic
 import MathFin.Pricing.DCF.CostOfCapital
 import MathFin.Pricing.DCF.MarketValue
 import MathFin.Pricing.DCF.GordonGrowth
@@ -223,8 +234,10 @@ import MathFin.Pricing.DCF.ConstantCostCounterexample
 import MathFin.Models.Binomial.DCFTrinomialExample
 import MathFin.Pricing.DCF.ValuationEquivalence
 import MathFin.Pricing.DCF.DiscountedGains
+import MathFin.Pricing.DCF.MarketPricing
 import MathFin.Pricing.DCF.ContinuationValue
 import MathFin.Pricing.DCF.DeflatedTransversality
+import MathFin.Pricing.DCF.AdjustmentFormulas
 import MathFin.Pricing.ForwardMeasure
 import MathFin.Pricing.Market
 import MathFin.Pricing.MonteCarlo
@@ -265,6 +278,7 @@ import MathFin.Risk.GaussianExpectedShortfall
 import MathFin.Pricing.StatePrices
 import MathFin.Risk.GaussianRiskMarkowitz
 import MathFin.Risk.Superhedging
+import MathFin.Risk.SuperhedgingOnGrid
 import MathFin.Risk.UtilityDerivation
 import MathFin.Risk.VaRSuperadditivity
 import Architect
@@ -352,6 +366,12 @@ attribute [blueprint "def:finite-stationary-distribution"
   (statement := /-- A probability vector is stationary when multiplication by the transition
   matrix on the right fixes its row of weights. -/)]
   MathFin.FiniteMarkov.IsStationary
+
+attribute [blueprint "def:markov-path-measure"
+  (title := "The Markov path measure")
+  (statement := /-- The law on infinite paths of a countable-state Markov chain, constructed
+  from the initial law and the kernel that applies the transition rule to the last state. -/)]
+  MathFin.markovPathMeasure
 
 attribute [blueprint "thm:markov-path-law"
   (title := "Ionescu–Tulcea theorem: the law of a Markov chain")
@@ -1096,10 +1116,18 @@ attribute [blueprint "def:contract"
 
 attribute [blueprint "def:contract-value"
   (title := "Value of a cashflow claim")
-  (statement := /-- The value of a finite-cashflow claim is the $Q$-expectation of its discounted
-  pathwise present value. Syntactic contracts and arbitrary measurable terminal claims share
-  this evaluator, against a model that makes the assets random variables. -/)]
-  MathFin.Contracts.HasCashflows.value
+  (statement := /-- The value is the $Q$-expectation of the discounted cashflows of the claim
+  selected at each outcome. A constant selection gives the value of a fixed contract or terminal
+  claim, and exercise at a stopping time selects the date and payoff of its single cashflow. -/)]
+  MathFin.Contracts.HasCashflows.valueOf
+
+attribute [blueprint "thm:continuous-down-out-call"
+  (title := "The continuously monitored down-and-out Black–Scholes call")
+  (statement := /-- With no dividends or rebate, $0 < H < S$, $H \le K$, $\sigma > 0$ and $T > 0$,
+  the continuously monitored knock-out call is worth the vanilla call at spot $S$ less
+  $(H/S)^{2r/\sigma^2-1}$ times the call at spot $H^2/S$. Reflection of the drifted Brownian
+  driver prices the barrier-hit leg and in–out parity gives the cashflow value. -/)]
+  MathFin.Contracts.BlackScholes.value_continuousDownOutCall_eq_image
 
 attribute [blueprint "def:market"
   (title := "Market")
@@ -1242,8 +1270,8 @@ attribute [blueprint "thm:first-ftap"
   and only if there is an equivalent martingale measure (Harrison–Pliska). Finite $\Omega$
   only: one period with a finite-dimensional vector price on an arbitrary probability space is
   `ftap_one_period_vector`, an equivalent martingale measure precludes arbitrage on any space
-  (`IsEMM.noArbitrage`), and the general discrete-time theorem for one asset is
-  `thm:dmw-ftap`. -/)]
+  (`IsEMM.noArbitrage`). The discrete-time theorem for finitely many assets on a general
+  probability space is `thm:dmw-multi-asset`. -/)]
   MathFin.ftap_discrete
 
 attribute [blueprint "thm:variance-optimal-hedging"
@@ -1284,24 +1312,21 @@ attribute [blueprint "thm:second-ftap"
   MathFin.ftap_two
 
 attribute [blueprint "thm:market-ftap"
-  (title := "The fundamental theorem of asset pricing for a market")
-  (statement := /-- A one-asset market on a finite sample space whose reference measure charges
-  every state has no arbitrage when trading at the dates of a grid (no bounded predictable
-  strategy on the deflated price sampled along the grid is an arbitrage) if and only if the
-  market traded on the grid has a pricing measure. A pricing measure of the market itself up to a
-  horizon rules out arbitrage on every grid inside the horizon, on any space. On a general
-  probability space, for one asset, the equivalence is `thm:dmw-ftap`. -/)]
+  (title := "Grid FTAP for a finite reference measure")
+  (statement := /-- With finitely many assets and a finite reference measure charging every
+  state, joint no arbitrage on a fixed grid is equivalent to the existence of one pricing
+  measure for the sampled market. Normalizing the reference measure preserves null sets.
+  A pricing measure of the original market rules out joint arbitrage on any grid within
+  its horizon. -/)]
   MathFin.Market.noArbitrage_iff_exists_isPricingMeasure_of_finite
 
 attribute [blueprint "thm:dmw-ftap"
-  (title := "Dalang–Morton–Willinger FTAP for one asset on a general space")
-  (statement := /-- For one asset on a general probability space, no integrability, no
-  finiteness of the space and no measurable-selection hypothesis: a one-asset market has no
-  arbitrage when trading at the dates of a grid if and only if the market traded on the grid
-  has a pricing measure. The bare process version is that an adapted real price has no
-  arbitrage up to a finite horizon if and only if it has an equivalent martingale measure
-  (`noArbitrage_iff_exists_isEMM` at `F = ℝ`), built by backward induction with unnormalised
-  one-period weights; several assets are `thm:dmw-multi-asset`. -/)]
+  (title := "Dalang–Morton–Willinger FTAP on a market trading grid")
+  (statement := /-- On a general probability space a market with finitely many assets has
+  no arbitrage from joint trading on a fixed grid exactly when its sampled market admits
+  a common pricing measure. Dalang–Morton–Willinger applies to the vector of deflated
+  asset prices sampled on the grid. Pricing-measure equivalence is on the information
+  at the last grid date. -/)]
   MathFin.Market.noArbitrage_iff_exists_isPricingMeasure
 
 attribute [blueprint "thm:dmw-multi-asset"
@@ -1314,6 +1339,27 @@ attribute [blueprint "thm:dmw-multi-asset"
   of the minimisers of the fibre potentials of the conditional law of the increment
   (`exists_isOnePeriodDensity`), and the weights paste backward. -/)]
   MathFin.noArbitrage_iff_exists_isEMM
+
+attribute [blueprint "def:calibrated-martingale-measures"
+  (title := "Calibration to a terminal price law")
+  (statement := /-- On two dates, a calibrated measure is an equivalent martingale
+  measure under which the terminal price has the prescribed law. Finite entropy further
+  restricts this set by `klDiv` against the reference probability. -/)]
+  MathFin.calibratedMartingaleMeasures
+
+attribute [blueprint "def:semistatic-strategy"
+  (title := "Two-date semistatic trading")
+  (statement := /-- A bounded predictable stock holding is combined with a measurable
+  payoff of the terminal stock, bought for its integral under the prescribed terminal law.
+  The static payoff is integrable under that law. -/)]
+  MathFin.SemistaticStrategy.Admissible
+
+attribute [blueprint "thm:semistatic-no-arbitrage"
+  (title := "Calibration and the absence of semistatic arbitrage")
+  (statement := /-- A calibrated equivalent martingale measure gives expectation zero
+  to the gain of an admissible semistatic portfolio. Consequently a semistatic gain that
+  is nonnegative almost surely under the reference probability is zero almost surely. -/)]
+  MathFin.noSemistaticArbitrage_of_calibrated
 
 attribute [blueprint "def:cost-of-capital"
   (title := "Conditional cost of capital")
@@ -1420,6 +1466,24 @@ attribute [blueprint "thm:dcf-ftap-continuation"
   integrable under that measure, and deterministic gross rates are positive. -/)]
   MathFin.DCF.valuationWithContinuation_of_isEMM
 
+attribute [blueprint "thm:dcf-ftap-integrable"
+  (title := "Finite-horizon DCF under integrable cash flows")
+  (uses := ["thm:dcf-gains-emm", "thm:dmw-multi-asset"])
+  (statement := /-- For adapted payments and ex-payment values integrable under the reference
+  probability, and deterministic positive gross rates, no arbitrage of discounted gains is
+  equivalent to an equivalent probability of bounded density under which the one-period
+  risk-neutral pricing recursion holds. Bounded density preserves integrability. -/)]
+  MathFin.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable
+
+attribute [blueprint "thm:dcf-market-price-at"
+  (title := "DCF and the conditional market pricing functional")
+  (uses := ["thm:dcf-ftap-continuation", "def:pricing-functional"])
+  (statement := /-- At a date $t$ up to the cutoff, suppose the market filtration and
+  deflator agree with the DCF inputs at that date. If a contract's present value represents
+  payments after $t$ through the cutoff plus the discounted cutoff continuation, its
+  conditional market value under the gains martingale measure is the ex-payment DCF value. -/)]
+  MathFin.DCF.priceAt_eq_of_discountedGains
+
 attribute [blueprint "thm:dcf-deflated-transversality"
   (uses := ["def:risk-neutral-transversality", "thm:dcf-finite-continuation"])
   (title := "Fixed-measure DCF uniqueness under transversality")
@@ -1427,6 +1491,28 @@ attribute [blueprint "thm:dcf-deflated-transversality"
   deflated values that satisfy the pricing recursion and have vanishing conditional expected
   deflated continuation agree almost surely at every valuation date. -/)]
   MathFin.riskNeutral_value_unique
+
+attribute [blueprint "thm:dcf-risk-free-debt-interest"
+  (title := "Interest on default-free refinanced debt")
+  (uses := ["thm:dcf-gains-emm"])
+  (statement := /-- Suppose the debt cash flow plus the new debt value equals the previous
+  debt balance plus interest known at the borrowing date. If the discounted debt gains
+  are a martingale under the given equivalent probability, interest equals the risk-free
+  rate times the previous debt balance almost surely. Payments and debt values are adapted
+  and integrable, and the deterministic gross risk-free rates are positive. -/)]
+  MathFin.DCF.debtInterest_eq_of_isEMM
+
+attribute [blueprint "thm:dcf-miles-ezzell"
+  (title := "The Miles–Ezzell WACC adjustment")
+  (uses := ["thm:dcf-finite-continuation", "def:cost-of-capital"])
+  (statement := /-- In the finite default-free model with equal pretax operating cash flows,
+  a constant income-tax rate and deductible interest, suppose both firm values satisfy
+  their pricing recursions under one equivalent probability and have zero terminal values.
+  Under deterministic market-value debt ratios, deterministic conditional growth of
+  unlevered after-tax cash flows and the stated nonvanishing conditions, the unlevered
+  cost of capital determines WACC by the Miles–Ezzell adjustment. The Lean declaration
+  gives the forward implication. -/)]
+  MathFin.DCF.milesEzzell_from_unlevered
 
 attribute [blueprint "def:state-price-pricing"
   (title := "Pricing by state prices")
@@ -1449,9 +1535,8 @@ attribute [blueprint "thm:coin-flip-markov"
   (title := "The coin-flip law is a Markov chain's path law")
   (statement := /-- The infinite product of Bernoulli$(q)$ measures on $\{0,1\}^{\mathbb N}$ is the
   Ionescu–Tulcea path law of the Markov chain on $\{0,1\}$ whose initial law and every
-  transition row are Bernoulli$(q)$: both give each cylinder $\{X_0 = x_0, \dots, X_n = x_n\}$
-  the probability $\prod_k \mathrm{Bernoulli}(q)(x_k)$, and the cylinders form a $\pi$-system
-  generating the product $\sigma$-algebra. -/)]
+  transition row are Bernoulli$(q)$. The equality follows from uniqueness of the projective
+  limit and the constant-kernel trajectory construction of the product measure. -/)]
   MathFin.coinFlipMeasure_eq_markovPathMeasure
 
 attribute [blueprint "thm:binomial-representation"
@@ -1504,6 +1589,14 @@ attribute [blueprint "thm:crr-bs-call-rate"
   rate, the actual recursive CRR call price differs from its closed Black--Scholes value
   by an explicit constant divided by the step count once the explicit cutoff holds. -/)]
   MathFin.abs_binomialPrice_call_sub_bs_le_inverse_steps
+
+attribute [blueprint "thm:crr-market-call-limit"
+  (title := "The CRR market call price converges to the Black–Scholes price")
+  (statement := /-- For positive spot, strike, volatility and maturity, under any sequence of
+  measures that price the CRR markets for all sufficiently large step counts, the market prices
+  of the European call converge to its canonical Black–Scholes price `bsCallPrice`. The
+  interest rate may be any real number. -/)]
+  MathFin.Contracts.Binomial.tendsto_crr_price_europeanCall
 
 attribute [blueprint "thm:trinomial-moment-matching"
   (title := "Trinomial lattice step as a pricing measure")
@@ -1582,14 +1675,24 @@ attribute [blueprint "def:gbm"
   in the place of $r$. -/)]
   MathFin.Contracts.BlackScholes.pathAssets
 
+attribute [blueprint "def:bs-call-price"
+  (title := "Canonical Black–Scholes call price")
+  (statement := /-- The value of the European call on a standard normal sample $Z$ is
+  $e^{-r\tau} E[(S\exp((r-\sigma^2/2)\tau+\sigma\sqrt{\tau} Z)-K)^+]$ for
+  $\tau\ge 0$. At zero maturity it is $(S-K)^+$ and at zero volatility it is the
+  discounted forward payoff. Positive spot, strike, volatility and maturity give the
+  closed form (`bsCallPrice_eq_formula`). Real maturities in the definition are
+  truncated at zero. -/)]
+  MathFin.bsCallPrice
+
 attribute [blueprint "thm:bs-call"
   (title := "The Black–Scholes price of a call in the Black–Scholes market")
   (statement := /-- In the Black–Scholes market of a pre-Brownian motion $W$ with $S_0, K, \sigma,
   T > 0$, the European call struck at $K$ with maturity $T$ is worth $S_0\Phi(d_1) -
   Ke^{-rT}\Phi(d_2)$ under the Girsanov pricing measure of the market price of risk
   $\theta = (m - r)/\sigma$ at any horizon $H \ge T$, whatever the physical drift $m$. The
-  computation is the lognormal expectation $e^{-rT}E_Q[(S_T - K)^+]$ (`bs_call_formula`);
-  the uniqueness of the pricing measure is `thm:bs-arbitrage-free-price`. -/)]
+  computation is the canonical call value (`price_europeanCall_eq_bsCallPrice`)
+  evaluated by `bsCallPrice_eq_formula`. -/)]
   MathFin.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure
 
 attribute [blueprint "thm:forward-start-call"
@@ -1597,22 +1700,28 @@ attribute [blueprint "thm:forward-start-call"
   (statement := /-- In the Black–Scholes market of a pre-Brownian motion $W$ with $S_0, \alpha,
   \sigma > 0$ and a reset date $0 < t_1 < T$, the call whose strike is set at $t_1$ as the
   multiple $\alpha$ of the then-observed price, paying $(S_T - \alpha S_{t_1})^+$ at $T$, is
-  worth $S_0 \cdot bsV(\alpha, r, \sigma, 1, T - t_1)$ under the Girsanov pricing measure of the
+  worth $S_0 \cdot bsCallFormula(\alpha, r, \sigma, 1, T - t_1)$ under the Girsanov pricing measure of the
   market price of risk $\theta = (m - r)/\sigma$, whatever the physical drift $m$, at any
   horizon $H \ge T$: Rubinstein's
   factorization, at zero dividend yield. The ratio $S_T/S_{t_1}$ is a function of the Brownian
   increment $B_T - B_{t_1}$, independent of $\mathcal{F}_{t_1}$, so the expectation of the product
   splits
   (`condExp_mul_of_indep`); the frozen leg contributes the martingale mean and the ratio leg is
-  the call price on a unit spot (`bsV`, via `integral_bsCall_payoff_eq_bsV`). -/)]
+  the call price on a unit spot (`bsCallFormula`, via `integral_bsCall_payoff_eq_bsCallFormula`). -/)]
   MathFin.Contracts.BlackScholes.price_forwardStartCall_constGirsanovMeasure
 
 attribute [blueprint "thm:bs-delta"
-  (title := "Black–Scholes Greeks")
-  (statement := /-- $\partial V/\partial S = \Phi(d_1)$ — delta, the hedge ratio;
-  representative of the five Greeks ($\delta, \gamma, \text{vega}, \theta, \rho$), each a real
-  `HasDerivAt` derivation through `bs_identity`. -/)]
-  MathFin.hasDerivAt_bsV_S
+  (title := "Spot derivative of the Black–Scholes call formula")
+  (statement := /-- For positive spot, strike, volatility and maturity, the spot derivative
+  of the closed form is $\Phi(d_1)$. The derivative of the canonical call price follows
+  from this formula on a neighbourhood of the positive spot. -/)]
+  MathFin.hasDerivAt_bsCallFormula_S
+
+attribute [blueprint "thm:bs-canonical-delta"
+  (title := "Spot derivative of the canonical Black–Scholes call price")
+  (statement := /-- For positive spot, strike, volatility and maturity, the spot derivative
+  of the canonical European call price is $\Phi(d_1)$. -/)]
+  MathFin.hasDerivAt_bsCallPrice_S
 
 attribute [blueprint "thm:implied-vol-existence"
   (title := "Implied volatility for every arbitrage-free price")
@@ -1621,10 +1730,10 @@ attribute [blueprint "thm:implied-vol-existence"
   $V(K, r, \sigma, S, T) = C$ (`exists_impliedVol_of_lt`, packaged as the function
   `impliedVol` with its defining equation `impliedVol_defining_eq`). What removes the
   reference-volatility hypothesis of the earlier existence result is the
-  $\sigma \to 0^+$ limit $V \to (S - Ke^{-rT})^+$ (`tendsto_bsV_sigma_zero`). Companion
+  $\sigma \to 0^+$ limit $V \to (S - Ke^{-rT})^+$ (`tendsto_bsCallFormula_sigma_zero`). Companion
   result, a separate theorem not part of the tagged statement: at an interior threshold of
   the price against $C$ the bisection estimates converge to that threshold, which prices the
-  option (`bsV_bisect_threshold_root`). The bracketed iteration with a Newton proposal is the
+  option (`bsCallFormula_bisect_threshold_root`). The bracketed iteration with a Newton proposal is the
   separate node `thm:implied-vol-newton`. -/)]
   MathFin.exists_impliedVol_of_lt
 
@@ -1637,7 +1746,7 @@ attribute [blueprint "thm:implied-vol-newton"
   step keeps every bracket inside $[\sigma_{lo}, \sigma_{hi}]$ and around the unique positive
   volatility pricing to $C$, at least halves the bracket at every step, and has iterates
   converging to that volatility, within $(\sigma_{hi} - \sigma_{lo})/2^n$ after $n$ steps. This
-  holds for any proposal (`bsV_safeguarded_tendsto_root`, which also gives the per-step halving);
+  holds for any proposal (`bsCallFormula_safeguarded_tendsto_root`, which also gives the per-step halving);
   the tagged statement is the case where the proposal is the Newton step of $V - C$ from the
   bracket midpoint with the vega as derivative, and it gives the width bound, the iterates'
   convergence and the limit `impliedVol`. The guarantee is that of bisection: the local
@@ -1648,9 +1757,9 @@ attribute [blueprint "thm:bs-pde"
   (title := "The Black–Scholes formula solves the Black–Scholes equation")
   (statement := /-- The closed-form price satisfies $\theta + rS\delta +
   \tfrac12\sigma^2S^2\gamma - rV = 0$, verified through the Greeks and `bs_identity`. It is a
-  statement about the closed form `bsV`, not about the price of a contract under a model. The
+  statement about the closed form `bsCallFormula`, not about the price of a contract under a model. The
   same equation is derived independently of Itô from the heat-kernel representation
-  (`bsV_satisfies_bs_pde_via_feynmanKac`), and the discounted price read along the Brownian
+  (`bsCallFormula_satisfies_bs_pde_via_feynmanKac`), and the discounted price read along the Brownian
   state solves the backward heat equation (`discountedCallBrownian_heat_equation`); that
   $f(t,B_t)$ is then a local martingale is not proved. -/)]
   MathFin.bs_pde_holds
@@ -1695,39 +1804,47 @@ attribute [blueprint "thm:black-scholes-market"
   and for $\sigma \ne 0$ the Girsanov measure of the constant market price of risk
   $\theta = (m-r)/\sigma$ at a horizon $H$ is a pricing measure of it at every horizon $T \le
   H$: mutually absolutely continuous with the physical measure on the information up to $T$,
-  with the deflated asset a martingale. Under it the
-  European call is worth $S_0\Phi(d_1) - Ke^{-rT}\Phi(d_2)$ whatever the physical drift
-  (`price_europeanCall_constGirsanovMeasure`). Among the pricing measures it is the only one
-  with a density square-integrable under it, as `thm:bs-arbitrage-free-price` proves; a pricing
-  measure with a density not square-integrable under the Girsanov measure is not covered. -/)]
+  with the deflated asset a martingale. At positive maturity the European call has the canonical
+  value (`price_europeanCall_eq_bsCallPrice`), which evaluates to the closed form at positive
+  spot, strike and volatility. For continuous paths and positive spot and volatility,
+  `thm:bs-pricing-measure-l2` gives uniqueness on the information up to $T$ among pricing measures
+  with a square-integrable density relative to the Girsanov measure. -/)]
   MathFin.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure
 
-attribute [blueprint "thm:bs-arbitrage-free-price"
+attribute [blueprint "thm:bs-pricing-measure-l2"
   (title := "Uniqueness of the Black–Scholes pricing measure among square-integrable densities")
   (statement := /-- In the Black–Scholes market of a continuous Brownian motion $W$ with $S_0,
   \sigma > 0$, let $Q^*$ be the Girsanov measure of the market price of risk $\theta =
   (m-r)/\sigma$ at a horizon $H \ge T$. Every pricing measure $Q$ up to $T$ of the form $Q =
-  D\cdot Q^*$ with $D \ge 0$ square-integrable under $Q^*$ agrees with $Q^*$ on
-  $\mathcal F_T$ (`trim_eq_of_isPricingMeasure_withDensity`), hence prices the European call at
-  $S_0\Phi(d_1) - Ke^{-rT}\Phi(d_2)$. The proof is the martingale representation of the
-  conditional density against the Brownian motion $W_u + \theta\min(u,H)$ of $Q^*$: the
-  discounted asset is the Itô integral of $\sigma\tilde S$, so the integrand of the density is
-  orthogonal to every predictable rectangle weighted by $\tilde S$ and vanishes. A pricing
-  measure whose density is only in $L^2(\mu)$ is not covered, and the price is not shown to be
-  the superreplication price or the initial capital of the delta hedge. -/)]
-  MathFin.Contracts.BlackScholes.price_europeanCall_of_isPricingMeasure_withDensity
+  D\cdot Q^*$ with $D \ge 0$ square-integrable under $Q^*$ agrees with $Q^*$ on $\mathcal F_T$.
+  Martingale representation gives the conditional density an Itô integrand. That integrand is
+  orthogonal to every predictable rectangle weighted by the nonzero stock volatility, so it
+  vanishes. -/)]
+  MathFin.Contracts.BlackScholes.trim_eq_of_isPricingMeasure_withDensity
+
+attribute [blueprint "thm:bs-arbitrage-free-price"
+  (title := "The Black–Scholes call price and its stock hedge")
+  (statement := /-- For $S_0,K,\sigma,T>0$ the Black–Scholes call price under any pricing measure
+  with a square-integrable density relative to the Girsanov measure $Q^*$ is its canonical
+  value. Under $Q^*$ the discounted market stock agrees almost surely at each $t\le T$
+  with the Itô price of volatility $\sigma\tilde S$. The same value is the infimum of the
+  initial capitals of terminal superreplicating holdings in that stock. At this capital the
+  unique replicating holding is $\Phi(d_1)$ almost everywhere for the stock bracket measure.
+  The holdings are square-integrable for that measure. -/)]
+  MathFin.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge
 
 attribute [blueprint "thm:bs-delta-hedge"
   (title := "Black–Scholes delta hedging")
-  (statement := /-- With $C(t,S) = $ `bsV` the call price and $S_t$ geometric Brownian motion,
+  (statement := /-- With $C(t,S) = $ `bsCallFormula` the call price and $S_t$ geometric Brownian motion,
   for every $T' < T$, almost surely and for all $t \le T'$ at once, $e^{-rt}C(t,S_t) =
   C(0,S_0) + \int_0^t \Phi(d_1)\,\sigma e^{-rs}S_s\,dB_s$: the discounted value is the initial
   price plus the gains of holding $\Delta = \Phi(d_1)$ shares. The price tends to the payoff
-  as $t \to T^-$ (`tendsto_bsV_gbm_payoff`); the identity itself is stated on $[0,T']$, and
+  as $t \to T^-$ (`tendsto_bsCallFormula_gbm_payoff`); the identity itself is stated on $[0,T']$, and
   the hedge is not packaged as a trading-strategy structure. Along the path the hedge
   satisfies the self-financing equation $V_t = V_0 + \int_0^t \Delta\,dS + \int_0^t r\psi\,ds$
   with $\psi_t = V_t - \Delta_tS_t$ in the bank (`europeanCall_selfFinancing`), as an integral
-  identity and not as a trading-strategy structure. -/)]
+  identity and not as a trading-strategy structure. The terminal replication and the
+  initial market price are joined in `thm:bs-arbitrage-free-price`. -/)]
   MathFin.bs_delta_hedge_replication
 
 attribute [blueprint "thm:bachelier-call"
@@ -1758,7 +1875,7 @@ attribute [blueprint "thm:perpetual-american"
   (title := "Perpetual American option")
   (uses := ["def:american-put-value", "def:canonical-american-price", "def:brownian-motion"])
   (statement := /-- On Wiener space, for strike $K > 0$, interest rate $r > 0$, dividend yield
-  $0 \le q \le r$ and volatility $\sigma > 0$, the perpetual American put value, the supremum over
+  $0 \le q$ and volatility $\sigma > 0$, the perpetual American put value, the supremum over
   all stopping times $\tau$, finite or not, of $E[e^{-r\tau}(K - S_\tau)^+]$
   (`brownianPerpetualPut`), is $K - S$ for $0 < S \le S^*$ and $(K - S^*)(S/S^*)^{-m}$ for $S > S^*$.
   Here $m$ is the positive root of $m^2 + (h + 1 - k)m - k = 0$ with $k = 2r/\sigma^2$,
@@ -1773,8 +1890,7 @@ attribute [blueprint "thm:perpetual-american"
   first time the price reaches $S^*$, through optional sampling of the Wald exponential
   $e^{-rt}S_t^{-m}$. Without dividends the value is the limit, as $T \to \infty$, of the American
   put prices of the Black–Scholes market at horizon $T$, each under a pricing measure of that
-  horizon (`tendsto_americanPrice_market_brownianPerpetualPut`). Dividend yields $q > r$ are not
-  covered. -/)]
+  horizon (`tendsto_americanPrice_market_brownianPerpetualPut`). -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq
 
 attribute [blueprint "thm:american-put-boundary-convex"
@@ -1788,6 +1904,27 @@ attribute [blueprint "thm:american-put-boundary-convex"
   Robert Martin's proof of it (catalogue MF-OP-006). Convexity in the chord sense only: no second
   derivative of the boundary is asserted. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn
+
+attribute [blueprint "thm:american-put-total-return-market"
+  (title := "The American dividend put in the total-return Black–Scholes market")
+  (statement := /-- In the usual Brownian filtration the completed Wiener measure prices the
+  market whose traded stock reinvests dividends and has risk-neutral drift $r$. At exercise
+  date $t$, the put pays $(K-e^{-qt}S^{\mathrm{total}}_t)^+$. Its American market price
+  under that measure is the usual-filtration stopping value `brownianUsualAmericanPut`. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualAmericanPut_market
+
+attribute [blueprint "thm:american-put-boundary-hypertranscendental"
+  (title := "Hypertranscendence of the American put exercise boundary")
+  (statement := /-- For strike $K > 0$, interest rate $r > 0$, volatility $\sigma > 0$ and
+  dividend yield $q \ge 0$, the exercise boundary $B$ of the American put on Wiener space
+  (`brownianUsualExerciseBoundary`, time $\tau$ measured to expiry) lies in $(0, K)$ on
+  $(0,\infty)$, and $B$ and $\log(B/K)$ are real analytic there. For $f$ either of them and any
+  nonzero complex polynomial $P$, the function $\tau \mapsto P(\tau, f(\tau), f'(\tau), \dots,
+  f^{(n)}(\tau))$ has finitely many zeros on each compact subset of $(0,\infty)$, so neither
+  satisfies an algebraic differential equation over $\mathbb C(\tau)$ on an open interval. For
+  $q = 0$, $2r = \sigma^2$ this is the boundary assertion of Yan's Conjecture 8.2; Robert
+  Martin's proof, not yet refereed. -/)]
+  MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualExerciseBoundary_hypertranscendental
 
 attribute [blueprint "thm:american-put-dominates-european"
   (title := "The American put value dominates the Black–Scholes European price")
@@ -1873,9 +2010,9 @@ attribute [blueprint "thm:american-put-classical-verification"
   constructed Brownian model over its raw natural filtration at horizon $T$ is $K\,p(\log(S/K),
   \sigma^2T/2)$ (`brownian_price_identification`). The discounted candidate is a supermartingale
   because the price waits, and a martingale up to first contact; the same file identifies the
-  boundary with $K e^{b(\sigma^2\tau/2)}$ and derives the curvature of the boundary. Existence of
-  such a solution is not proved here (the frontier node
-  `thm:american-put-smooth-boundary`); the statement is conditional on it. -/)]
+  boundary with $K e^{b(\sigma^2\tau/2)}$ and derives the curvature of the boundary. The theorem
+  takes a classical solution as input. The canonical solution in the regime
+  $0 \le q \le r$ is `thm:american-put-smooth-boundary`. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.brownian_price_identification
 
 attribute [blueprint "def:canonical-american-price"
@@ -1982,9 +2119,7 @@ attribute [blueprint "thm:american-put-free-boundary-solution"
   (`canonicalPrice_continuousBoundaryPutSolution`), namely the payoff envelope, $C^\infty$
   regularity and the pricing equation in the continuation region, the payoff on the exercise side,
   right smooth fit with its gradient trace, a continuous boundary, and decay in the spot. The
-  boundary is continuous, not claimed smooth: the contract with a smooth boundary
-  (`DividendPutSolution`) is not delivered (the frontier node
-  `thm:american-put-smooth-boundary`). -/)]
+  smooth-boundary contract is proved in `thm:american-put-smooth-boundary`. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_continuousBoundaryPutSolution
 
 attribute [blueprint "def:american-put-free-boundary-problem"
@@ -2006,9 +2141,43 @@ attribute [blueprint "def:american-put-smooth-solution"
   (statement := /-- A `ContinuousBoundaryPutSolution` $(p, b)$ whose boundary is $C^\infty$ on
   $(0,\infty)$ (`DividendPutSolution`). It is the hypothesis of the classical-solution statements:
   verification, obstacle comparison, near-expiry behaviour, time monotonicity, and the curvature
-  and speed of the boundary. That the canonical price with its boundary is one is the frontier
-  node `thm:american-put-smooth-boundary`. -/)]
+  and speed of the boundary. The canonical price and its boundary satisfy this contract in
+  `thm:american-put-smooth-boundary`. -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution
+
+attribute [blueprint "thm:american-put-smooth-boundary"
+  (title := "Smoothness of the American put exercise boundary")
+  (statement := /-- For normalized rates $k > 0$ and $0 \le h \le k$, the canonical price and its
+  logarithmic exercise boundary satisfy `DividendPutSolution`. The stopping value already
+  satisfies the continuous-boundary contract. The analyticity of the canonical logarithmic
+  boundary on $(0,\infty)$ supplies its positive-time $C^\infty$ regularity. At $h=0$ this gives
+  the canonical witness for `NormalizedExistenceClaim` (`normalizedExistence`). -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_dividendPutSolution
+
+attribute [blueprint "thm:american-put-price-c1"
+  (uses := ["thm:american-put-total-return-market", "def:american-put-free-boundary-problem"])
+  (title := "The canonical American put market price is jointly C¹ at positive maturities")
+  (statement := /-- For normalized rates $k > 0$ and $0 \le h \le k$, the canonical American put
+  market price is continuously differentiable jointly in log spot and time to expiry on $t > 0$.
+  The continuation time derivative tends to zero at contact, where the exercise payoff is
+  locally constant in maturity. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.canonicalMarketPrice_contDiffOn_one
+
+attribute [blueprint "thm:american-put-late-maturity-convexity"
+  (uses := ["thm:american-put-total-return-market"])
+  (title := "Strict convexity of the American put boundary beyond an explicit maturity")
+  (statement := /-- For $K,r,\sigma>0$ and $q\ge0$, the market exercise boundary and its logarithm
+  relative to the strike are strictly convex on the open ray of times to expiry above
+  `physicalDeadline r q σ`. The deadline depends on the rate, yield and volatility. -/)]
+  MathFin.BlackScholes.AmericanPut.Geometry.brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline
+
+attribute [blueprint "thm:american-put-gap-complete-monotonicity-obstruction"
+  (uses := ["thm:american-put-total-return-market"])
+  (title := "A Pick obstruction for the American put boundary gaps")
+  (statement := /-- In the normalized usual-filtration market with $0<k\le1/529$ and
+  $0\le h\le k$, both the stock boundary gap and the log boundary gap above their respective
+  perpetual levels fail complete monotonicity on each closed tail starting at $T\ge0$. -/)]
+  MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom
 
 attribute [blueprint "thm:american-put-obstacle-comparison"
   (title := "Comparison with subsolutions for a classical solution, across the obstacle")
@@ -2039,7 +2208,7 @@ attribute [blueprint "thm:american-put-time-monotonicity"
   \mapsto p(x, t)$ is nondecreasing on $[0,\infty)$ (`DividendPutSolution.price_monotoneOn`). The
   price is compared with its delay minus a small quadratic localisation supersolution by the local
   obstacle comparison; time monotonicity is not assumed in the contract. The classical solution is
-  a hypothesis; that the stopping value is one is the frontier node
+  a hypothesis. The canonical stopping value and its boundary give an instance in
   `thm:american-put-smooth-boundary`. -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.price_monotoneOn
 
@@ -2059,9 +2228,9 @@ attribute [blueprint "thm:american-put-classical-boundary-convexity"
   $b''(t) \ge 0$ for every $t > 0$ (`dividend_log_curvature`). The proof compares the price with
   explicit straight-line profile solutions of the pricing equation and uses a three-point maximum
   principle for the sign pattern of the difference. Weak curvature only; the strict stock
-  curvature is `thm:american-put-stock-boundary-curvature`. The classical solution, whose
-  existence is not proved here (`thm:american-put-smooth-boundary`), is a hypothesis; the
-  unconditional chord convexity of the stopping boundary is `thm:american-put-boundary-convex`. -/)]
+  curvature is `thm:american-put-stock-boundary-curvature`. The classical solution is a hypothesis,
+  with the canonical instance given in `thm:american-put-smooth-boundary`. The stopping boundary's
+  chord convexity is `thm:american-put-boundary-convex`. -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.Comparison.dividend_log_curvature
 
 attribute [blueprint "thm:american-put-boundary-speed"
@@ -2269,8 +2438,9 @@ attribute [blueprint "thm:jump-diffusion-mixing"
   Gaussian driver and of the i.i.d. jump sizes, the discounted expected call payoff is the
   Black–Scholes price averaged over the jump part $-\kappa + \sum_{i<N} J_i$. Consequently the
   Merton call price dominates the Black–Scholes price at the diffusion volatility, for every
-  intensity, mean jump size $k > -1$ and jump volatility (`bsV_le_mertonCallPrice`). -/)]
-  MathFin.JumpDiffusionHyp.call_eq_integral_bsV
+  intensity, mean jump size $k > -1$ and jump volatility (`bsCallFormula_le_mertonCallFormula`).
+  -/)]
+  MathFin.JumpDiffusionHyp.call_eq_integral_bsCallFormula
 
 attribute [blueprint "thm:jump-diffusion-incompleteness"
   (title := "Incompleteness of jump-diffusion markets")
@@ -2278,8 +2448,8 @@ attribute [blueprint "thm:jump-diffusion-incompleteness"
   $\nu$ not the point mass at $0$) and exponential moments of the jump law, if the physical
   drift is not the compensated drift, then at every date $\tau > 0$ the Esscher law and the
   Merton law of the log return are both equivalent to the physical law and both compensated,
-  and for every spot there is a strike at which the discounted call prices under them differ.
-  One date: the statement is about laws of the log return, not about the processes. -/)]
+  and for positive spot there is a positive strike at which the discounted call prices under
+  them differ. The conclusion concerns the log-return laws at that date. -/)]
   MathFin.exists_call_esscher_ne_merton
 
 attribute [blueprint "thm:jump-diffusion-market"
@@ -2289,16 +2459,16 @@ attribute [blueprint "thm:jump-diffusion-market"
   market, and the Esscher law of an Esscher parameter $\theta$ (the physical law tilted by
   $e^{\theta y}$, with $\kappa(1 + \theta) - \kappa(\theta) = r$, for a jump law with
   exponential moments near $\theta$ and at $1 + \theta$) is a pricing measure of it. So is the
-  Merton measure's law, which moves the drift to the compensated drift when $\sigma \ne 0$.
-  One date: the process between $0$ and $\tau$ is not modelled. -/)]
+  Merton measure's law for $\sigma \ne 0$ and $\tau > 0$, which moves the drift to the compensated
+  drift. -/)]
   MathFin.JumpDiffusion.isPricingMeasure_esscher
 
 attribute [blueprint "thm:jump-diffusion-price"
   (title := "Jump-diffusion prices under the Esscher pricing measure")
   (statement := /-- In the one-date jump-diffusion market, under the Esscher pricing measure the
-  European call of strike $K > 0$ is worth Merton's formula for the tilted characteristics: the
-  $\mathrm{Poisson}(\Lambda m(\theta)\tau)$ mixture of Black--Scholes prices over jumps of law
-  $\nu_\theta$, for $\sigma > 0$ and the exponential moments of the Esscher parameter. -/)]
+  European call of strike $K > 0$ is worth the $\mathrm{Poisson}(\Lambda m(\theta)\tau)$
+  mixture of Black--Scholes values over jumps of law $\nu_\theta$. The statement assumes positive
+  spot, volatility and maturity and the exponential moments of the Esscher parameter. -/)]
   MathFin.JumpDiffusion.price_europeanCall_esscher
 
 attribute [blueprint "thm:jump-diffusion-market-incomplete"
@@ -2306,8 +2476,7 @@ attribute [blueprint "thm:jump-diffusion-market-incomplete"
   (statement := /-- For $\sigma \ne 0$, nontrivial jumps, exponential moments of the jump law
   and a physical drift that is not the compensated drift, the Esscher law and the Merton law
   are two pricing measures of the one-date jump-diffusion market at every date $\tau > 0$, and
-  for every spot some strike gives the European call different prices under them: the price is
-  not unique. -/)]
+  at positive spot there is a positive strike with different European call prices. -/)]
   MathFin.JumpDiffusion.exists_isPricingMeasure_price_call_ne
 
 attribute [blueprint "def:jump-diffusion-log-return"
@@ -2422,12 +2591,11 @@ attribute [blueprint "thm:vasicek-market"
 
 attribute [blueprint "thm:vasicek-price-solves-pde"
   (title := "The Vasicek market price solves the Vasicek PDE")
-  (statement := /-- In the Vasicek bond market the reference measure is a pricing measure, the
-  market price of a unit payment at $T$ is $u(T, r_0)$ with $u(\tau, r) = A(\tau)e^{-B(\tau)r}$,
-  and $u$ satisfies $-\partial_\tau u + \kappa(\theta - r)\partial_r u +
-  \tfrac12\sigma^2\partial_r^2 u - ru = 0$ at $(T, r_0)$. Feynman--Kac for the family of
-  markets started at every $r_0$ is not proved. -/)]
-  MathFin.Rates.vasicekMarket_price_solves_pde
+  (statement := /-- For $\kappa > 0$, let $u(\tau, r)$ be the value of one unit at maturity
+  $\tau$ in the Vasicek market started at rate $r$. At every positive maturity it satisfies
+  $-\partial_\tau u + \kappa(\theta-r)\partial_r u + \tfrac12\sigma^2\partial_r^2 u - ru = 0$.
+  The derivatives are transported through the affine formula on a neighbourhood. -/)]
+  MathFin.Rates.vasicekBondPrice_solves_pde
 
 attribute [blueprint "thm:immunization-market-price"
   (title := "Immunization for market prices")
@@ -2493,11 +2661,21 @@ attribute [blueprint "thm:cms-convexity-adjustment"
 
 -- ===== valuation/default: Credit =====
 
+attribute [blueprint "thm:cva-is-price"
+  (title := "CVA is the price of the default loss")
+  (statement := /-- A default-loss claim pays loss given default times positive exposure at
+  the first default by maturity. When the claim reads the default indicator and exposure from
+  the market's assets, the market has the specified deterministic deflator, and the pricing
+  law is the product of the exposure and default laws, the price of the integrable deflated
+  loss is the product-space CVA. -/)]
+  MathFin.CVA.price_defaultLoss_eq_cva
+
 attribute [blueprint "thm:unilateral-cva"
   (title := "Credit valuation adjustment")
   (statement := /-- With exposure $V_s = m(s) + \sigma(s)\sqrt s\,Z$, $Z \sim N(0,1)$,
   independent of a default time with continuous hazard $h \ge 0$ (no wrong-way risk), and $D$,
-  $m$, $\sigma$ measurable and bounded with $\sigma > 0$: $\mathrm{CVA} = \mathrm{LGD}\int_0^T
+  $m$, $\sigma$ measurable and bounded with $\sigma > 0$, the default-loss claim has value
+  $\mathrm{CVA} = \mathrm{LGD}\int_0^T
   D(s)\,[m(s)\Phi(d_s) + \sigma(s)\sqrt s\, \varphi(d_s)]\,h(s)Q(s)\,ds$, $d_s =
   m(s)/(\sigma(s)\sqrt s)$. Only the marginal laws of the exposure enter; no exposure dynamics
   are modelled. -/)]
@@ -3284,6 +3462,12 @@ attribute [blueprint "def:pricing-functional" (title := "The pricing functional"
   instances. -/)]
   MathFin.Market.price
 
+attribute [blueprint "def:market-upper-price" (title := "The upper market price")
+  (statement := /-- The upper price of a claim is the supremum of its market values over
+  the pricing measures in the specified family. The range of prices is required to be
+  nonempty and bounded above for the supremum to give an upper price. -/)]
+  MathFin.Market.superPrice
+
 attribute [blueprint "thm:superhedging-coherent"
   (title := "The superhedging price is a coherent risk measure")
   (statement := /-- In the one-period finite-state market with a martingale probability vector, and
@@ -3299,6 +3483,26 @@ attribute [blueprint "thm:superhedging-duality"
   martingale probability vectors $q$. The supremum is over all martingale probability vectors,
   which may vanish on states, and whether it is attained is not claimed. -/)]
   MathFin.superhedgingPrice_isLUB
+
+attribute [blueprint "thm:market-grid-superhedging"
+  (title := "Superhedging duality on a one-period market grid")
+  (uses := ["thm:dmw-ftap", "thm:superhedging-duality"])
+  (statement := /-- In a finite-state market with finitely many assets, trivial information
+  at the first of two trading dates, deterministic initial prices in numéraire units, a
+  full-support reference probability and no joint arbitrage, the infimum of initial capital
+  to superhedge a measurable terminal asset payoff is the supremum of its prices under the
+  sampled market's pricing measures.
+  Both the holdings' payoffs and the claim are expressed in numéraire units. -/)]
+  MathFin.Market.superPrice_onGrid_eq_superhedgingPrice
+
+attribute [blueprint "thm:finite-complete-superhedging"
+  (title := "Superhedging at the unique price in a finite complete market")
+  (uses := ["thm:superhedging-duality"])
+  (statement := /-- With deterministic initial prices and numéraire, full support and
+  terminal assets spanning the finite state space, a pricing measure's value of a
+  single payment equals its buy-and-hold superhedging cost. The payoff span forces all
+  martingale probability vectors to coincide. -/)]
+  MathFin.Market.IsPricingMeasure.price_pay_eq_superhedgingPrice
 
 attribute [blueprint "thm:superhedging-price-lower-bound"
   (title := "The superhedging price dominates every martingale price")

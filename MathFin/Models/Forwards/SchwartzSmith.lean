@@ -682,12 +682,9 @@ private theorem schwartzSmithMarket_price_eq_spotMean (κ σ₁ σ₂ x₀ ξ₀
     integral_exp_schwartzSmithLaw κ σ₁ σ₂ x₀ ξ₀ ν ρ hκ hρ T
 
 /-- **The Schwartz–Smith futures price**: the zero-rate `Market.price` of the spot delivered
-at `T` — defined as the functional application, the model's zero-interest-rate futures-price
-reading. The one-factor module names the closed form `schwartzFuturesPrice` and discloses the
-$\mathbb{E}^Q[S_T]$ identification as the textbook reading; here the market half of the
-reading is proved: `schwartzSmithFuturesPrice_eq_spotMean` shows this price is the spot mean
-closed form, under a pricing measure — the log-spot law, proved a pricing measure of the
-Schwartz–Smith market (`schwartzSmithMarket_isPricingMeasure`). -/
+at `T`. The log-spot law is a pricing measure of this market
+(`schwartzSmithMarket_isPricingMeasure`), and `schwartzSmithFuturesPrice_eq_spotMean` gives
+the closed form. -/
 noncomputable def schwartzSmithFuturesPrice (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (T : ℝ≥0) : ℝ :=
   (schwartzSmithMarket κ σ₁ σ₂ x₀ ξ₀ ν ρ T).price
     (gaussianReal (schwartzSmithLogSpotMean κ x₀ ξ₀ ν (T : ℝ))

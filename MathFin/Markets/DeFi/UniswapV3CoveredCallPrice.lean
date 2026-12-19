@@ -5,6 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Markets.DeFi.LPContract
+public import MathFin.Models.BlackScholes.Price
+
 public import MathFin.Markets.DeFi.UniswapMechanics
 public import MathFin.Models.BlackScholes.Forward
 
@@ -48,6 +51,8 @@ MSC 91G20, MSC 91G80, JEL G13
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory DeFi
+open Contracts Contracts.BlackScholes
+open scoped NNReal
 
 /-- The value of a v3 position is a measurable function of the square-root price. -/
 theorem measurable_v3PositionValue (L a b : ℝ) : Measurable (v3PositionValue L a b) := by
@@ -109,5 +114,16 @@ theorem integral_discounted_v3PositionValue_le {Ω : Type*} {mΩ : MeasurableSpa
     _ = realReserveX L a b * (S_0 - (S_0 * Phi (bsd1 S_0 (a * b) r σ T)
           - a * b * Real.exp (-r * T) * Phi (bsd2 S_0 (a * b) r σ T))) := by
         rw [integral_const_mul, integral_sub h1 h2, discounted_terminal_eq_S0 h, bs_call_formula h]
+
+/-- The value of the terminal liquidity claim is bounded by that of the covered call in the
+Black–Scholes model. The option on the right is the canonical call at strike `a * b`. -/
+theorem value_lpPayoff_bs_le {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
+    [IsProbabilityMeasure Q] {S r σ L a b : ℝ} {T : ℝ≥0} {Z : Ω → ℝ}
+    (hL : 0 ≤ L) (ha : 0 < a) (hab : a ≤ b) (h : BSCallHyp Q S (a * b) r σ T Z) :
+    (Contract.pay T (lpPayoff L a b T)).value Q (fun _ _ ↦ Real.exp (-r * T))
+        (assets S r σ T Z) ≤ realReserveX L a b * (S - bsCallPrice (a * b) r σ S T) := by
+  rw [Contract.value_pay, bsCallPrice_eq_formula h.S_0_pos h.K_pos h.σ_pos h.T_pos]
+  simpa only [eval_lpPayoff ha hab, scenarioAt, assets, bsCallFormula, neg_mul] using
+    integral_discounted_v3PositionValue_le hL ha hab h
 
 end MathFin

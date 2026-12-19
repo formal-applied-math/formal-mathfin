@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Contracts.Instruments.FixedIncome
+public import MathFin.Contracts.Claim
 
 /-!
 # A credit default swap, as a contract
@@ -35,9 +36,14 @@ protection leg is the discretisation of `cdsProtectionAtDefault`
 (`Models/Credit/DefaultTimeMesh.lean` proves the limit). There is no continuous premium
 stream in the tower, so the premium leg exists only on the grid.
 
+A default-loss claim also observes exposure at default itself. Its cashflow amount is the
+loss-given-default multiplier times the positive exposure at the hit. It pays only if the
+infimum of the hit dates is attained by maturity.
+
 ## Main definitions
 
 * `cdsProtectionAtDefault`, `cdsPremiumLeg`, `cdsProtectionLeg`, `cdsBuyer`.
+* `DefaultLossClaim`: default-contingent payment of positive exposure at the first hit.
 
 ## Main results
 
@@ -54,6 +60,41 @@ JEL G12, JEL G33
 open scoped NNReal
 
 namespace MathFin.Contracts
+
+/-- Default-contingent exposure loss. If the signal reaches `[1, ∞)` for the first time by
+maturity, the payment at that time is the loss-given-default multiplier times positive
+exposure. Both the signal and exposure read the observations at the payment time. -/
+structure DefaultLossClaim (ι : Type*) where
+  /-- The last date at which the claim pays. -/
+  maturity : ℝ≥0
+  /-- The fraction of positive exposure lost at default. -/
+  lossGivenDefault : ℝ
+  /-- The default signal read from the contemporaneous observations. -/
+  signal : (ι → ℝ) → ℝ
+  /-- The exposure read from the contemporaneous observations and payment time. -/
+  exposure : ℝ≥0 → (ι → ℝ) → ℝ
+
+/-- The one-dimensional scenario that records the claim's default signal. -/
+def DefaultLossClaim.signalPath {ι : Type*} (c : DefaultLossClaim ι) (s : Scenario ι) :
+    Scenario Unit :=
+  fun _ t ↦ c.signal (fun i ↦ s i t)
+
+noncomputable instance {ι : Type*} : HasCashflows ι (DefaultLossClaim ι) where
+  cashflows c s :=
+    WithTop.recTopCoe (C := fun _ ↦ List (ℝ≥0 × ℝ)) []
+      (fun t ↦ if t ≤ c.maturity ∧ 1 ≤ c.signalPath s () t then
+        [(t, c.lossGivenDefault * max (c.exposure t (fun i ↦ s i t)) 0)] else [])
+      ((c.signalPath s).hitTime () (Set.Ici 1))
+
+/-- At a finite hit, the claim's path value is the discounted positive exposure if the hit is
+by maturity, and zero if it is later. -/
+theorem DefaultLossClaim.pathPV_of_hit {ι : Type*} (c : DefaultLossClaim ι)
+    (D : ℝ≥0 → ℝ) (s : Scenario ι) {t : ℝ≥0}
+    (ht : (c.signalPath s).hitTime () (Set.Ici 1) = t) (hs : 1 ≤ c.signalPath s () t) :
+    HasCashflows.pathPV D s c = if t ≤ c.maturity then
+      D t * (c.lossGivenDefault * max (c.exposure t (fun i ↦ s i t)) 0) else 0 := by
+  simp only [HasCashflows.pathPV, HasCashflows.cashflows, ht]
+  by_cases h : t ≤ c.maturity <;> simp [WithTop.recTopCoe, h, hs]
 
 /-- The **protection leg paid at the default time**: `(1 − R)·N_T` is paid at the first time the
 default indicator `N` reaches `1`, that is at `τ`, and nothing if the name never defaults.

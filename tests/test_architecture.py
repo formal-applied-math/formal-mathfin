@@ -136,7 +136,7 @@ def test_every_module_is_connected() -> None:
     assert not islands, (
         "these modules import no library module and no library module imports them. Build "
         "the bridge: a proved lemma tying the module's objects to the library's (one normal "
-        "law, `valueAtRisk`, `bsV`, the numéraire, the bond lemma, ...), placed so that one "
+        "law, `valueAtRisk`, `bsCallFormula`, the numéraire, the bond lemma, ...), placed so that one "
         "module imports the other:\n  " + "\n  ".join(islands)
     )
 

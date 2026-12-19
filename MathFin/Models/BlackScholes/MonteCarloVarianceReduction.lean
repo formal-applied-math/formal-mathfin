@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFin.Models.BlackScholes.Market
+public import MathFin.Models.BlackScholes.Forward
 public import MathFin.Models.BlackScholes.MonteCarloPricer
 public import Mathlib.Probability.Independence.Integration
 public import Mathlib.Probability.Moments.Covariance
@@ -26,7 +27,7 @@ reflection in the draw.
   `h`, has the same mean as `f`. Its sample mean over a pairwise-independent
   standard-normal ensemble converges almost surely to `𝔼[f ∘ Z 0]`
   (`cv_consistency`, `cv_consistency_iid`); the Black–Scholes put sampled with the
-  discounted terminal as control therefore converges to `bsP` itself
+  discounted terminal as control therefore converges to `bsPutFormula` itself
   (`bs_cv_consistency`). The per-draw variance of the adjusted payoff, a statement
   about a single draw with no independence hypothesis, is the quadratic
   `Var[f∘Z] − 2β·cov[f∘Z, h∘Z] + β²·Var[h∘Z]` (`cv_variance`), minimized at the
@@ -47,7 +48,7 @@ reflection in the draw.
   (`antitone_payoff`, private), which discharges the monotone hypothesis for the put:
   its antithetic variance is at most half the crude variance with no hypotheses
   beyond the Black–Scholes instance itself (`bs_antithetic_variance_le`), and its
-  antithetic estimator converges to `bsP`
+  antithetic estimator converges to `bsPutFormula`
   (`bs_antithetic_consistency`, `bs_antithetic_consistency_canonical`).
 
 Each variance theorem concerns one draw or one pair. At equal evaluation cost, the
@@ -78,7 +79,7 @@ antithetic reduction: convexity alone does not force `cov[f∘Z, f∘(−Z)] ≤
 * `identDistrib_comp_gaussian` — a measurable function of the draw is identically
   distributed across the ensemble;
 * `bs_cv_consistency`, `bs_cv_consistency_canonical` — the put sampled with the
-  discounted terminal as control converges to `bsP K r σ S₀ T`;
+  discounted terminal as control converges to `bsPutFormula K r σ S₀ T`;
 * `bs_cv_variance_hypotheses` — every hypothesis of the variance theorems holds
   for the put-terminal pair;
 * `cv_variance` — the per-draw variance `Var[f∘Z] − 2β·cov[f∘Z, h∘Z] + β²·Var[h∘Z]`;
@@ -101,7 +102,7 @@ antithetic reduction: convexity alone does not force `cov[f∘Z, f∘(−Z)] ≤
   `bs_antithetic_variance_le` — the Black–Scholes put instances;
 * `bs_payoff_variance_pos`, `bs_terminal_variance_pos` — the put payoff's and the
   discounted terminal's variances are strictly positive;
-* `bsP_eq_marketPrice_put` — the closed `Φ`-form the estimators converge to is the
+* `bsPutFormula_eq_marketPrice_put` — the closed `Φ`-form the estimators converge to is the
   Black-Scholes market's own price of the European put under the constant-Girsanov
   pricing measure (`MathFin.Market.price` on the trunk).
 
@@ -671,8 +672,8 @@ private lemma antitone_payoff (r : ℝ) {S_0 K σ T : ℝ} (hS_0 : 0 ≤ S_0) (h
 
 /-- **The control-variate estimator for the put converges to the put price**: with
 the discounted terminal as control (`𝔼[e^{−rT}·S_T] = S₀`, the discounted forward,
-by `integral_discountedTerminal_eq`), the adjusted sample mean converges almost
-surely to `bsP K r σ S₀ T`. This is `cv_consistency_iid` itself: the payoff part
+by `discounted_terminal_eq_S0`), the adjusted sample mean converges almost
+surely to `bsPutFormula K r σ S₀ T`. This is `cv_consistency_iid` itself: the payoff part
 is `consistency_iid`, the control contributes its known mean and subtracts out. -/
 theorem bs_cv_consistency (h : BSCallHyp μ S_0 K r σ T (Z 0))
     (hlaw : ∀ i : ℕ, HasLaw (Z i) (gaussianReal 0 1) μ)
@@ -680,17 +681,17 @@ theorem bs_cv_consistency (h : BSCallHyp μ S_0 K r σ T (Z 0))
     ∀ᵐ ω ∂μ, Tendsto
       (fun n ↦ cvEstimator β S_0 (payoff S_0 K r σ T)
         (fun z ↦ Real.exp (-r * T) * bsTerminal S_0 r σ T z) Z n ω)
-      atTop (𝓝 (bsP K r σ S_0 T)) := by
+      atTop (𝓝 (bsPutFormula K r σ S_0 T)) := by
   have hpayoffmeas : Measurable (payoff S_0 K r σ T) := by
     unfold payoff bsTerminal
     fun_prop
-  have hmean : ∫ ω, payoff S_0 K r σ T (Z 0 ω) ∂μ = bsP K r σ S_0 T := by
-    simpa only [bsP, neg_mul] using mean_eq_bsPut (Z := Z 0) h
+  have hmean : ∫ ω, payoff S_0 K r σ T (Z 0 ω) ∂μ = bsPutFormula K r σ S_0 T := by
+    simpa only [bsPutFormula, neg_mul] using mean_eq_bsPut (Z := Z 0) h
   have hcons := cv_consistency_iid (f := payoff S_0 K r σ T)
     (h := fun z ↦ Real.exp (-r * T) * bsTerminal S_0 r σ T z) (θ := S_0) (β := β)
     hpayoffmeas measurable_discountedTerminal hlaw hindep
     (integrable_payoff h) (integrable_discountedTerminal h)
-    (integral_discountedTerminal_eq h)
+    (by simpa only [neg_mul] using discounted_terminal_eq_S0 h)
   filter_upwards [hcons] with ω hω
   rwa [hmean] at hω
 
@@ -702,14 +703,14 @@ theorem bs_antithetic_consistency (h : BSCallHyp μ S_0 K r σ T (Z 0))
     (hindep : iIndepFun Z μ) :
     ∀ᵐ ω ∂μ, Tendsto
       (fun n ↦ antitheticEstimator (payoff S_0 K r σ T) Z n ω) atTop
-      (𝓝 (bsP K r σ S_0 T)) := by
+      (𝓝 (bsPutFormula K r σ S_0 T)) := by
   have hpayoffmeas : Measurable (payoff S_0 K r σ T) := by
     unfold payoff bsTerminal
     fun_prop
   have hcons := antithetic_consistency hpayoffmeas hlaw
     (fun i j hij ↦ hindep.indepFun hij) (integrable_payoff h)
-  have hmean : ∫ ω, payoff S_0 K r σ T (Z 0 ω) ∂μ = bsP K r σ S_0 T := by
-    simpa only [bsP, neg_mul] using mean_eq_bsPut (Z := Z 0) h
+  have hmean : ∫ ω, payoff S_0 K r σ T (Z 0 ω) ∂μ = bsPutFormula K r σ S_0 T := by
+    simpa only [bsPutFormula, neg_mul] using mean_eq_bsPut (Z := Z 0) h
   filter_upwards [hcons] with ω hω
   rw [← hmean]
   exact hω
@@ -733,7 +734,7 @@ theorem bs_cv_consistency_canonical (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
     ∀ᵐ ω ∂canonicalEnsemble, Tendsto
       (fun n ↦ cvEstimator β S_0 (payoff S_0 K r σ T)
         (fun z ↦ Real.exp (-r * T) * bsTerminal S_0 r σ T z) (fun i ω ↦ ω i) n ω)
-      atTop (𝓝 (bsP K r σ S_0 T)) :=
+      atTop (𝓝 (bsPutFormula K r σ S_0 T)) :=
   bs_cv_consistency ⟨⟨hS_0, hσ, hT, hasLaw_canonical 0⟩, hK⟩ hasLaw_canonical
     iIndepFun_canonical β
 
@@ -742,7 +743,7 @@ theorem bs_antithetic_consistency_canonical (hS_0 : 0 < S_0) (hK : 0 < K) (hσ :
     (hT : 0 < T) :
     ∀ᵐ ω ∂canonicalEnsemble, Tendsto
       (fun n ↦ antitheticEstimator (payoff S_0 K r σ T) (fun i ω ↦ ω i) n ω) atTop
-      (𝓝 (bsP K r σ S_0 T)) :=
+      (𝓝 (bsPutFormula K r σ S_0 T)) :=
   bs_antithetic_consistency ⟨⟨hS_0, hσ, hT, hasLaw_canonical 0⟩, hK⟩ hasLaw_canonical
     iIndepFun_canonical
 
@@ -954,7 +955,7 @@ variance-reduced estimators converge to is the Black-Scholes market's price of t
 European put contract under the constant-Girsanov pricing measure — the pricing
 functional itself, evaluated at the put
 (`Contracts.BlackScholes.price_europeanPut_constGirsanovMeasure`). -/
-theorem bsP_eq_marketPrice_put {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
+theorem bsPutFormula_eq_marketPrice_put {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
     {μ : Measure Ω} [IsProbabilityMeasure μ]
     (hW : ProbabilityTheory.IsPreBrownianReal W μ) (hWmeas : ∀ t : ℝ≥0, Measurable (W t))
     {S_0 m r σ K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hS_0 : 0 < S_0) (hK : 0 < K)
@@ -962,10 +963,10 @@ theorem bsP_eq_marketPrice_put {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0 �
     (Contracts.BlackScholes.market μ hWmeas S_0 m r σ).price
         (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
         (Contracts.europeanPut K T)
-      = bsP K r σ S_0 T := by
+      = bsPutFormula K r σ S_0 T := by
   rw [Contracts.BlackScholes.price_europeanPut_constGirsanovMeasure hW hWmeas hTH
     hS_0 hK hσ hT]
-  simp [bsP, neg_mul]
+  simp [bsPutFormula, neg_mul]
 
 end BlackScholes
 

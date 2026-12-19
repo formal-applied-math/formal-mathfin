@@ -45,6 +45,7 @@ theorem canonicalPrice_monotone_time {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) :
   let μ := completedMeasure gaussianLimit
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   intro s t hst
+  rw [canonicalPrice_eq_brownianUsualAmericanPut, canonicalPrice_eq_brownianUsualAmericanPut]
   exact value_mono_horizon (P := μ) (𝓕 := brownianUsualFiltration)
     brownian_completed_measurable (by norm_num) hk (Real.exp_pos x).le
     (Real.toNNReal_mono hst)

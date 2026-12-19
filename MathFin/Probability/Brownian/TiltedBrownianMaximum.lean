@@ -31,6 +31,10 @@ theorem for the whole time line lives, in `Models/BlackScholes`.
 ## Main results
 
 * `ProbabilityTheory.IsBrownianReal.withDensity_exp_exists_ge`: the probability above.
+* `BrownianReflection.integral_on_crossing`: reflection for terminal functions supported below
+  the barrier.
+* `ProbabilityTheory.IsBrownianReal.integral_on_crossing_withDensity_exp`: the reflected integral
+  under a constant-drift tilt.
 
 ## References
 
@@ -140,11 +144,70 @@ lemma BrownianReflection.map_restrict_exists_eq (hB : IsBrownianReal Y Q)
           BrownianReflection.measure_exists_inter_le_eq hB hT hβ hab.le
       _ = gaussianReal 0 T (Set.Ici (2 * β - a)) := measure_congr Ioi_ae_eq_Ici
 
+/-- On the crossing event the integral of a terminal function supported below the barrier
+is the Gaussian integral of the reflected function. -/
+theorem BrownianReflection.integral_on_crossing (hB : IsBrownianReal Y Q)
+    (hm : ∀ t, Measurable (Y t)) {T : ℝ≥0} (hT : T ≠ 0) {β : ℝ} (hβ : 0 < β)
+    {f : ℝ → ℝ} (hf : Measurable f) (hzero : ∀ x, β ≤ x → f x = 0) :
+    ∫ ω in {ω | ∃ s : ℝ≥0, s ≤ T ∧ β ≤ Y s ω}, f (Y T ω) ∂Q =
+      ∫ z, f (2 * β - z) ∂(gaussianReal 0 T) := by
+  let C : Set Ω := {ω | ∃ s : ℝ≥0, s ≤ T ∧ β ≤ Y s ω}
+  have reflectMeasurable : Measurable fun z : ℝ ↦ 2 * β - z := by fun_prop
+  calc
+    ∫ ω in C, f (Y T ω) ∂Q = ∫ x in Set.Iio β, f x ∂((Q.restrict C).map (Y T)) := by
+      rw [setIntegral_map measurableSet_Iio hf.aestronglyMeasurable (hm T).aemeasurable]
+      symm
+      exact setIntegral_eq_integral_of_forall_compl_eq_zero fun ω hω ↦ hzero _ (le_of_not_gt hω)
+    _ = ∫ x, f x ∂(((gaussianReal 0 T).restrict (Set.Ioi β)).map (fun z ↦ 2 * β - z)) := by
+      rw [map_restrict_exists_eq hB hm hT hβ]
+    _ = ∫ z in Set.Ioi β, f (2 * β - z) ∂(gaussianReal 0 T) :=
+      integral_map reflectMeasurable.aemeasurable hf.aestronglyMeasurable
+    _ = ∫ z, f (2 * β - z) ∂(gaussianReal 0 T) :=
+      setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz ↦
+        hzero _ (by have : z ≤ β := le_of_not_gt hz; linarith)
+
 end Tilted
 
 section Main
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} {Y : ℝ≥0 → Ω → ℝ}
+
+/-- Reflecting an integral on the crossing event reverses the exponential tilt and multiplies
+it by `exp (2 * ν * β)`. The terminal function vanishes at and above the barrier. -/
+theorem _root_.ProbabilityTheory.IsBrownianReal.integral_on_crossing_withDensity_exp
+    (hB : IsBrownianReal Y Q) (hm : ∀ t, Measurable (Y t)) {T : ℝ≥0} (hT : T ≠ 0)
+    (ν : ℝ) {β : ℝ} (hβ : 0 < β) {f : ℝ → ℝ} (hf : Measurable f)
+    (hzero : ∀ x, β ≤ x → f x = 0) :
+    ∫ ω in {ω | ∃ s : ℝ≥0, s ≤ T ∧ β ≤ Y s ω}, f (Y T ω)
+        ∂(Q.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (ν * Y T ω - ν ^ 2 * T / 2))) =
+      Real.exp (2 * ν * β) * ∫ z, f (2 * β - z) ∂(gaussianReal (-ν * T) T) := by
+  have : IsProbabilityMeasure Q := (hB.hasLaw_eval 0).isProbabilityMeasure
+  let weight (x : ℝ) := Real.exp (ν * x - ν ^ 2 * T / 2)
+  let reversedWeight (z : ℝ) := Real.exp (-ν * z - (-ν) ^ 2 * T / 2)
+  have hweight : Measurable weight := by dsimp [weight]; fun_prop
+  have hrev : Measurable reversedWeight := by dsimp [reversedWeight]; fun_prop
+  have hterminalWeight : Measurable fun ω ↦ (weight (Y T ω)).toNNReal :=
+    (hweight.comp (hm T)).real_toNNReal
+  have hweightNonneg (x : ℝ) : 0 ≤ weight x := (Real.exp_pos _).le
+  have hrevNonneg (x : ℝ) : 0 ≤ reversedWeight x := (Real.exp_pos _).le
+  have hFactor (z : ℝ) : weight (2 * β - z) = Real.exp (2 * ν * β) * reversedWeight z := by
+    dsimp [weight, reversedWeight]
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  change ∫ ω in {ω | ∃ s : ℝ≥0, s ≤ T ∧ β ≤ Y s ω}, f (Y T ω)
+      ∂(Q.withDensity fun ω ↦ ((weight (Y T ω)).toNNReal : ℝ≥0∞)) = _
+  rw [restrict_withDensity',
+    integral_withDensity_eq_integral_smul hterminalWeight (fun ω ↦ f (Y T ω))]
+  simp only [NNReal.smul_def, smul_eq_mul, Real.coe_toNNReal _ (hweightNonneg _)]
+  have hreflected := BrownianReflection.integral_on_crossing hB hm hT hβ (hweight.mul hf)
+    (fun x hx ↦ by rw [Pi.mul_apply, hzero x hx, mul_zero])
+  simp only [Pi.mul_apply] at hreflected
+  rw [hreflected, ← gaussianReal_withDensity_exp T (-ν)]
+  change _ = Real.exp (2 * ν * β) * ∫ z, f (2 * β - z)
+    ∂((gaussianReal 0 T).withDensity fun z ↦ (reversedWeight z).toNNReal)
+  rw [integral_withDensity_eq_integral_smul hrev.real_toNNReal, ← integral_const_mul]
+  simp only [NNReal.smul_def, smul_eq_mul, Real.coe_toNNReal _ (hrevNonneg _), hFactor, mul_assoc]
 
 /-- **The running maximum of a Brownian motion with drift.** Let `Y` be a Brownian motion under
 `Q` with measurable sections, `T > 0`, `β > 0`, and `Q̃ = Q.withDensity (exp(ν Y_T − ν² T / 2))`

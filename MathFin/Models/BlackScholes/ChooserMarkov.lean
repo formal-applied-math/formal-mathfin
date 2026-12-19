@@ -16,9 +16,10 @@ public import MathFin.Probability.Martingales.MartingaleSetIntegral
 # The chooser option on a Brownian filtration: the Markov step derived
 
 `chooser_price_eq_expected_payoff` (`ChooserComposition.lean`) prices the chooser from the
-chooser-date values `C_t = bsV K r σ S_t (T − t)` and `P_t = bsP K r σ S_t (T − t)`, *taking*
+chooser-date values `C_t = bsCallFormula K r σ S_t (T − t)` and `P_t = bsPutFormula K r σ S_t (T −
+t)`, *taking*
 those to be the values of the call and the put at `t`. On a filtered Brownian motion that step is
-a theorem: `IsFilteredPreBrownian.condExp_call_eq_bsV` and `condExp_put_eq_bsPut` (the
+a theorem: `IsFilteredPreBrownian.condExp_call_eq_bsCallFormula` and `condExp_put_eq_bsPut` (the
 jump-diffusion at rate `0`, `JumpDiffusionProcess.condExp_comp`) say that given `𝓕_t` the
 discounted call and put payoffs at `T` are worth `C_t` and `P_t`.
 
@@ -59,15 +60,18 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbability
   {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
 
 /-- **The chooser option on a Brownian filtration.** Let `B` be a filtered Brownian motion,
-`S_u = S₀e^{(r − σ²/2)u + σB_u}`, `0 < t < T`, and let `C_t = bsV K r σ S_t (T − t)`,
-`P_t = bsP K r σ S_t (T − t)` be the Black–Scholes call and put prices at `t`. The holder who
+`S_u = S₀e^{(r − σ²/2)u + σB_u}`, `0 < t < T`, and let `C_t = bsCallFormula K r σ S_t (T − t)`,
+`P_t = bsPutFormula K r σ S_t (T − t)` be the Black–Scholes call and put prices at `t`. The holder
+who
 chooses at `t` takes the call when `P_t ≤ C_t` and the put otherwise, so is paid
 `(S_T − K)⁺` on `{P_t ≤ C_t}` and `(K − S_T)⁺` off it. The discounted expected payoff is
 
-  `𝔼[e^{−rT}·payoff] = chooserPrice S₀ K r σ T t = bsV K r σ S₀ T + bsP (K e^{−r(T−t)}) r σ S₀ t`.
+  `𝔼[e^{−rT}·payoff] = chooserPrice S₀ K r σ T t = bsCallFormula K r σ S₀ T + bsPutFormula (K
+  e^{−r(T−t)}) r σ S₀ t`.
 
 The prices `C_t`, `P_t` are not assumed to be the conditional values of the call and the put:
-they are, given `𝓕_t` (`IsFilteredPreBrownian.condExp_call_eq_bsV`, `condExp_put_eq_bsPut`), and
+they are, given `𝓕_t` (`IsFilteredPreBrownian.condExp_call_eq_bsCallFormula`,
+`condExp_put_eq_bsPut`), and
 the tower property for the `𝓕_t`-measurable choice
 (`integral_indicator_add_indicator_compl_condExp`) reduces the payoff to
 `e^{−rt}max(C_t, P_t)`, whose mean is `chooser_price_eq_expected_payoff`. -/
@@ -75,8 +79,8 @@ theorem integral_chooser_brownian (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r
     (hS : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
     {t T : ℝ≥0} (ht : 0 < t) (htT : t < T) :
     ∫ ω, rexp (-r * T) *
-        (if bsP K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t)
-            ≤ bsV K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t) then
+        (if bsPutFormula K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t)
+            ≤ bsCallFormula K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t) then
           max (S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω) - K) 0
         else max (K - S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω)) 0) ∂P
       = chooserPrice S_0 K r σ T t := by
@@ -86,15 +90,17 @@ theorem integral_chooser_brownian (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r
   have hτ : ((T - t : ℝ≥0) : ℝ) = (T : ℝ) - t := NNReal.coe_sub htT.le
   -- the conditional values of the call and the put at `t`
   haveI := hB
-  have hcall := IsFilteredPreBrownian.condExp_call_eq_bsV (P := P) (𝓕 := 𝓕) (B := B) (r := r)
+  have hcall := IsFilteredPreBrownian.condExp_call_eq_bsCallFormula (P := P) (𝓕 := 𝓕) (B := B) (r :=
+    r)
     hS hK hσ htT
   have hput := IsFilteredPreBrownian.condExp_put_eq_bsPut (P := P) (𝓕 := 𝓕) (B := B) (r := r)
     hS hK hσ htT
   rw [hτ] at hcall hput
   replace hput : P[fun ω ↦ rexp (-r * ((T : ℝ) - t)) *
         max (K - S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω)) 0 | 𝓕 t]
-      =ᵐ[P] fun ω ↦ bsP K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) ((T : ℝ) - t) :=
-    hput.trans (ae_of_all _ fun ω ↦ by simp only [bsP, neg_mul])
+      =ᵐ[P] fun ω ↦ bsPutFormula K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) ((T : ℝ) - t)
+        :=
+    hput.trans (ae_of_all _ fun ω ↦ by simp only [bsPutFormula, neg_mul])
   -- the spot at a positive date is `bsTerminal` of the standardised Brownian value
   have hyp {u : ℝ≥0} (hu : 0 < (u : ℝ)) :
       BSCallHyp P S_0 K r σ u (fun ω ↦ B u ω / Real.sqrt u) := by
@@ -115,14 +121,15 @@ theorem integral_chooser_brownian (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r
   have hSt : Measurable[𝓕 t] fun ω ↦ S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω) :=
     (Real.measurable_exp.comp (((hB.stronglyAdapted t).measurable.const_mul σ).const_add
       ((r - σ ^ 2 / 2) * t))).const_mul S_0
-  have hAset : MeasurableSet {x : ℝ | bsP K r σ x ((T : ℝ) - t) ≤ bsV K r σ x ((T : ℝ) - t)} :=
-    measurableSet_le (measurable_bsP_spot K r σ _) (measurable_bsV_spot K r σ _)
+  have hAset : MeasurableSet {x : ℝ | bsPutFormula K r σ x ((T : ℝ) - t) ≤ bsCallFormula K r σ x ((T
+    : ℝ) - t)} :=
+    measurableSet_le (measurable_bsPutFormula_spot K r σ _) (measurable_bsCallFormula_spot K r σ _)
   obtain ⟨A, hAdef⟩ : ∃ A : Set Ω, A = (fun ω ↦ S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) ⁻¹'
-      {x : ℝ | bsP K r σ x ((T : ℝ) - t) ≤ bsV K r σ x ((T : ℝ) - t)} := ⟨_, rfl⟩
+      {x : ℝ | bsPutFormula K r σ x ((T : ℝ) - t) ≤ bsCallFormula K r σ x ((T : ℝ) - t)} := ⟨_, rfl⟩
   have hA : MeasurableSet[𝓕 t] A := hAdef ▸ hSt hAset
   have hmem (ω : Ω) : ω ∈ A ↔
-      bsP K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) ((T : ℝ) - t)
-        ≤ bsV K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) ((T : ℝ) - t) := by
+      bsPutFormula K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) ((T : ℝ) - t)
+        ≤ bsCallFormula K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) ((T : ℝ) - t) := by
     rw [hAdef]
     exact Iff.rfl
   haveI : IsFiniteMeasure (P.trim (𝓕.le t)) := isFiniteMeasure_trim _
@@ -133,8 +140,8 @@ theorem integral_chooser_brownian (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r
     ring
   -- pay the call on `A` and the put off it, discounted to `t`
   have hpt (ω : Ω) : rexp (-r * T) *
-      (if bsP K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t)
-          ≤ bsV K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t) then
+      (if bsPutFormula K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t)
+          ≤ bsCallFormula K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t) then
         max (S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω) - K) 0
       else max (K - S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω)) 0)
       = rexp (-r * t) * (A.indicator (fun ω ↦ rexp (-r * ((T : ℝ) - t)) *
@@ -153,8 +160,8 @@ theorem integral_chooser_brownian (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r
         max (S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω) - K) 0 | 𝓕 t]) ω
       + Aᶜ.indicator (P[fun ω ↦ rexp (-r * ((T : ℝ) - t)) *
         max (K - S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω)) 0 | 𝓕 t]) ω
-      = max (bsV K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) ((T : ℝ) - t))
-          (bsP K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) ((T : ℝ) - t)) := by
+      = max (bsCallFormula K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) ((T : ℝ) - t))
+          (bsPutFormula K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) ((T : ℝ) - t)) := by
     filter_upwards [hcall, hput] with ω h₁ h₂
     by_cases h : ω ∈ A
     · rw [Set.indicator_of_mem h, Set.indicator_of_notMem (by simp [h]), h₁, add_zero,
@@ -166,13 +173,13 @@ theorem integral_chooser_brownian (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r
         + Aᶜ.indicator (fun ω ↦ rexp (-r * ((T : ℝ) - t)) *
           max (K - S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω)) 0) ω) ∂P :=
         integral_congr_ae (ae_of_all _ hpt)
-    _ = rexp (-r * t) * ∫ ω, max (bsV K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω))
-          ((T : ℝ) - t)) (bsP K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω))
+    _ = rexp (-r * t) * ∫ ω, max (bsCallFormula K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω))
+          ((T : ℝ) - t)) (bsPutFormula K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω))
           ((T : ℝ) - t)) ∂P := by
         rw [integral_const_mul, key]
         exact congrArg _ (integral_congr_ae hmax)
     _ = chooserPrice S_0 K r σ T t := by
-        have := chooser_price_eq_expected_payoff (hyp ht') htT'
+        have := chooser_formula_eq_expected_payoff (hyp ht') htT'
         simp only [hSu ht'] at this
         rw [integral_const_mul] at this
         exact this
@@ -185,8 +192,8 @@ at `t` that replicate it, on the geometric Brownian path `pathAssets S₀ r σ B
 theorem integral_chooser_brownian_eq_value (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r σ : ℝ}
     (hS : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) {t T : ℝ≥0} (ht : 0 < t) (htT : t < T) :
     ∫ ω, rexp (-r * T) *
-        (if bsP K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t)
-            ≤ bsV K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t) then
+        (if bsPutFormula K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t)
+            ≤ bsCallFormula K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t) then
           max (S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω) - K) 0
         else max (K - S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω)) 0) ∂P
       = (Contracts.chooser K r T t).value P (fun u _ ↦ rexp (-r * u))

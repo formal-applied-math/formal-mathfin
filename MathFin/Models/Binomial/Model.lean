@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFin.Pricing.StatePrices
 public import Mathlib.Algebra.CharP.Defs
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Tactic.LinearCombination
@@ -41,7 +41,8 @@ The bridge to Black-Scholes (CRR convergence) is proved in
 
 * `crrUpProb`: the risk-neutral up-probability `q = (e^r − d) / (u − d)`.
 * `BinomialNoArb`: the no-arbitrage condition `0 < d < e^r < u`.
-* `binomialOptionPriceOnePeriod`: the one-period price `e^{−r} (q · V_u + (1 − q) · V_d)`.
+* `binomialOptionPriceOnePeriod`: price under the two Arrow–Debreu weights `e^{−r} q` and
+  `e^{−r} (1 − q)`.
 * `bermudanPrice`: the tree price by backward induction with early exercise at the steps in a
   set `E`.
 * `binomialPrice`: the European tree price, `bermudanPrice` with no exercise dates.
@@ -50,6 +51,7 @@ The bridge to Black-Scholes (CRR convergence) is proved in
 
 * `crrUpProb_mem_Ioo`: under `BinomialNoArb`, `crrUpProb u d r ∈ (0, 1)`.
 * `crrUpProb_mul_up_add`: under `BinomialNoArb`, `q · u + (1 − q) · d = e^r`.
+* `binomialOptionPriceOnePeriod_eq_formula`: the weighted-return formula for the one-period price.
 * `replicating_portfolio_cost`: for `S₀ > 0` and `BinomialNoArb`, the portfolio with `Δ` shares
   and bond holding `B` that matches `V_u`, `V_d` costs `binomialOptionPriceOnePeriod u d r V_u V_d`;
   `replicating_payoff_up` and `replicating_payoff_down` give its payoffs in the two states.
@@ -136,11 +138,19 @@ lemma one_sub_crrUpProb {u d r : ℝ} (h : BinomialNoArb u d r) :
 
 /-! ### Single-period option pricing -/
 
-/-- Single-period European option price via the risk-neutral expectation:
-`V_0 = e^{-r}(q · V_u + (1-q) · V_d)`. -/
+/-- One-period European valuation at the state prices for the up and down moves.
+Under `BinomialNoArb` these are the discounted risk-neutral probabilities. -/
 noncomputable def binomialOptionPriceOnePeriod (u d r V_u V_d : ℝ) : ℝ :=
-  Real.exp (-r) *
-    (crrUpProb u d r * V_u + (1 - crrUpProb u d r) * V_d)
+  statePricePricing Finset.univ
+    (fun up : Bool ↦ Real.exp (-r) * (if up then crrUpProb u d r else 1 - crrUpProb u d r))
+    (fun up ↦ if up then V_u else V_d)
+
+/-- The two-state price is the discounted risk-neutral average of the two payoffs. -/
+theorem binomialOptionPriceOnePeriod_eq_formula (u d r V_u V_d : ℝ) :
+    binomialOptionPriceOnePeriod u d r V_u V_d =
+      Real.exp (-r) * (crrUpProb u d r * V_u + (1 - crrUpProb u d r) * V_d) := by
+  rw [binomialOptionPriceOnePeriod, statePricePricing_eq_riskNeutral, Fintype.sum_bool]
+  simp
 
 /-- Monotonicity of the one-period continuation: if `V_u ≤ V_u'` and
 `V_d ≤ V_d'`, then the one-period prices satisfy the same ordering. -/
@@ -150,7 +160,7 @@ lemma binomialOptionPriceOnePeriod_mono {u d r V_u V_u' V_d V_d' : ℝ}
       ≤ binomialOptionPriceOnePeriod u d r V_u' V_d' := by
   have hp := crrUpProb_mem_Ioo h
   have : 0 ≤ 1 - crrUpProb u d r := by linarith [hp.2]
-  unfold binomialOptionPriceOnePeriod
+  rw [binomialOptionPriceOnePeriod_eq_formula, binomialOptionPriceOnePeriod_eq_formula]
   gcongr
   exact hp.1.le
 
@@ -172,7 +182,8 @@ theorem replicating_portfolio_cost {S_0 u d r V_u V_d : ℝ}
   have h_ud_ne : u - d ≠ 0 := h_ud.ne'
   have hS_0_ne : S_0 ≠ 0 := hS_0.ne'
   have h_exp_id := exp_neg_mul_exp r
-  unfold binomialOptionPriceOnePeriod crrUpProb
+  rw [binomialOptionPriceOnePeriod_eq_formula]
+  unfold crrUpProb
   simp only
   field_simp
   linear_combination -(V_u - V_d) * h_exp_id
@@ -188,11 +199,9 @@ theorem replicating_payoff_up {S_0 u d r V_u V_d : ℝ}
   have h_ud_ne : u - d ≠ 0 := h_ud.ne'
   have hS_0_ne : S_0 ≠ 0 := hS_0.ne'
   have h_exp_ne : Real.exp r ≠ 0 := (Real.exp_pos r).ne'
-  have h_exp_inv : Real.exp (-r) * Real.exp r = 1 := by
-    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
   simp only
   field_simp
-  linear_combination (u * V_d - d * V_u) * h_exp_inv
+  linear_combination (u * V_d - d * V_u) * exp_neg_mul_exp r
 
 /-- **Replication payoff: down state.** The replicating portfolio pays `V_d`
 when the asset goes down. -/
@@ -205,11 +214,9 @@ theorem replicating_payoff_down {S_0 u d r V_u V_d : ℝ}
   have h_ud_ne : u - d ≠ 0 := h_ud.ne'
   have hS_0_ne : S_0 ≠ 0 := hS_0.ne'
   have h_exp_ne : Real.exp r ≠ 0 := (Real.exp_pos r).ne'
-  have h_exp_inv : Real.exp (-r) * Real.exp r = 1 := by
-    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
   simp only
   field_simp
-  linear_combination (u * V_d - d * V_u) * h_exp_inv
+  linear_combination (u * V_d - d * V_u) * exp_neg_mul_exp r
 
 /-! ### Multi-period (N-step) backward-induction pricing -/
 
@@ -301,8 +308,8 @@ lemma binomialPrice_succ (u d r : ℝ) (g : ℝ → ℝ) (n : ℕ) (S : ℝ) :
     binomialPrice u d r g (n + 1) S =
       Real.exp (-r) *
         (crrUpProb u d r * binomialPrice u d r g n (S * u) +
-         (1 - crrUpProb u d r) * binomialPrice u d r g n (S * d)) :=
-  binomialPrice_succ_eq_onePeriod u d r g n S
+         (1 - crrUpProb u d r) * binomialPrice u d r g n (S * d)) := by
+  rw [binomialPrice_succ_eq_onePeriod, binomialOptionPriceOnePeriod_eq_formula]
 
 /-- **Linearity of the binomial price** in the payoff function. -/
 lemma binomialPrice_add (u d r : ℝ) (g h : ℝ → ℝ) (n : ℕ) (S : ℝ) :

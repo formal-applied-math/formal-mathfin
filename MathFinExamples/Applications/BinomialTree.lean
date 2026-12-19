@@ -233,7 +233,7 @@ theorem sampleMarket_checked :
       sample_noArb one_pos (T := 1) (N := 1) (by norm_num)
       (a := Contracts.europeanCallPayoff sample.strike 1)
       (g := fun S ↦ max (S - sample.strike) 0) (fun _ ↦ rfl) hQ]
-  exact (binomialPrice_succ _ _ _ _ 0 _).trans rfl
+  exact binomialPrice_succ_eq_onePeriod _ _ _ _ 0 _
 
 /-! ### The trees of a market, and their limit -/
 

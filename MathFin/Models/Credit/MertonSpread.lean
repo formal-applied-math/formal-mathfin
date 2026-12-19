@@ -22,7 +22,7 @@ The debt value is the price of `defaultableZCB` under the pricing measure of the
 market of the firm (`price_defaultableZCB_eq_mertonDebtValue`), so the spread is read off the
 market's price of the bond. It is `Φ(d₂) + (V₀ e^{rT} / F) Φ(−d₁)` inside the log
 (`mertonCreditSpread_eq`), and nonnegative (`mertonCreditSpread_nonneg`): the risky debt yields at
-least the risk-free rate, because it is the riskless value less the put `bsP`.
+least the risk-free rate, because it is the riskless value less the put `bsPutFormula`.
 
 Default is the event at the maturity `T` only; first-passage (Black–Cox) default is not covered.
 
@@ -33,7 +33,8 @@ Default is the event at the maturity `T` only; first-passage (Black–Cox) defau
 
 ## Main results
 
-* `MathFin.mertonDebtValue_eq_sub_bsP`: the debt is the riskless value less the Black–Scholes put.
+* `MathFin.mertonDebtValue_eq_sub_bsPutFormula`: the debt is the riskless value less the
+Black–Scholes put.
 * `MathFin.Contracts.Merton.price_defaultableZCB_eq_mertonDebtValue`: the market price of
   `defaultableZCB` is `mertonDebtValue`.
 * `MathFin.mertonCreditSpread_eq`: the closed form
@@ -72,18 +73,19 @@ compounded yield of the debt in excess of `r`, the log of the ratio of the riskl
 noncomputable def mertonCreditSpread (V₀ F r σ T : ℝ) : ℝ :=
   -(1 / T) * log (mertonDebtValue V₀ F r σ T / (F * exp (-r * T)))
 
-/-- **Debt is the riskless value less a put**: `D = F e^{−rT} − P`, with `P = bsP` the
+/-- **Debt is the riskless value less a put**: `D = F e^{−rT} − P`, with `P = bsPutFormula` the
 Black–Scholes put on the firm's assets struck at the face value. -/
-theorem mertonDebtValue_eq_sub_bsP (V₀ F r σ T : ℝ) :
-    mertonDebtValue V₀ F r σ T = F * exp (-r * T) - bsP F r σ V₀ T := by
-  simp only [mertonDebtValue, bsP, neg_mul]
+theorem mertonDebtValue_eq_sub_bsPutFormula (V₀ F r σ T : ℝ) :
+    mertonDebtValue V₀ F r σ T = F * exp (-r * T) - bsPutFormula F r σ V₀ T := by
+  simp only [mertonDebtValue, bsPutFormula, neg_mul]
   linear_combination (F * exp (-(r * T))) * Phi_add_Phi_neg (bsd2 V₀ F r σ T)
 
-/-- **Debt is the firm less the equity**: `D = V₀ − C`, with `C = bsV` the Black–Scholes call on
+/-- **Debt is the firm less the equity**: `D = V₀ − C`, with `C = bsCallFormula` the Black–Scholes
+call on
 the firm's assets struck at the face value (the balance-sheet identity). -/
-theorem mertonDebtValue_eq_sub_bsV (V₀ F r σ T : ℝ) :
-    mertonDebtValue V₀ F r σ T = V₀ - bsV F r σ V₀ T := by
-  simp only [mertonDebtValue, bsV, neg_mul, Phi_neg]
+theorem mertonDebtValue_eq_sub_bsCallFormula (V₀ F r σ T : ℝ) :
+    mertonDebtValue V₀ F r σ T = V₀ - bsCallFormula F r σ V₀ T := by
+  simp only [mertonDebtValue, bsCallFormula, neg_mul, Phi_neg]
   ring
 
 /-- The debt value is positive. -/
@@ -95,8 +97,8 @@ theorem mertonDebtValue_pos {V₀ F : ℝ} (hV₀ : 0 < V₀) (hF : 0 < F) (r σ
 /-- The debt is worth at most the riskless value `F e^{−rT}`: the put is nonnegative. -/
 theorem mertonDebtValue_le {V₀ F : ℝ} (hV₀ : 0 < V₀) (hF : 0 < F) {σ T : ℝ} (hσ : 0 < σ)
     (hT : 0 < T) (r : ℝ) : mertonDebtValue V₀ F r σ T ≤ F * exp (-r * T) := by
-  rw [mertonDebtValue_eq_sub_bsP]
-  linarith [bsP_nonneg_of_pos (r := r) hV₀ hF hσ hT]
+  rw [mertonDebtValue_eq_sub_bsPutFormula]
+  linarith [bsPutFormula_nonneg_of_pos (r := r) hV₀ hF hσ hT]
 
 /-- **The Merton credit spread, in closed form**:
 `s(T) = −(1/T) log (Φ(d₂) + (V₀ e^{rT} / F) Φ(−d₁))`. -/
@@ -132,8 +134,8 @@ theorem price_defaultableZCB_eq_mertonDebtValue {V₀ F m r σ : ℝ} {T H : ℝ
         (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (defaultableZCB F T)
       = mertonDebtValue V₀ F r σ T := by
   rw [price_defaultableZCB_constGirsanovMeasure hW hWmeas hTH hV₀ hF hσ hT,
-    mertonDebtValue_eq_sub_bsV]
-  simp only [bsV, neg_mul]
+    mertonDebtValue_eq_sub_bsCallFormula]
+  simp only [bsCallFormula, neg_mul]
 
 include hW in
 /-- **The credit spread of the market's defaultable bond**: with `D` the market price of

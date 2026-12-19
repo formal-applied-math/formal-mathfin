@@ -199,7 +199,7 @@ As for any price, the financial interpretation requires a pricing measure and in
 theorem price_terminalClaim (M : Market ι Ω) (Q : Measure Ω) (c : TerminalClaim ι) :
     M.price Q c = ∫ ω, M.deflator c.maturity ω *
       c.payoff (fun i ↦ M.asset i c.maturity ω) ∂Q := by
-  simp only [price, HasCashflows.value, TerminalClaim.pathPV_eq, scenarioAt]
+  simp only [price, HasCashflows.value, HasCashflows.valueOf, TerminalClaim.pathPV_eq, scenarioAt]
 
 theorem deflator_pos (M : Market ι Ω) (t : ℝ≥0) (ω : Ω) : 0 < M.deflator t ω :=
   div_pos (M.numeraire_pos 0 ω) (M.numeraire_pos t ω)

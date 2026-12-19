@@ -55,6 +55,140 @@
       }
     },
     {
+      "id": "mf-american-put-boundary-hypertranscendental",
+      "name": "Hypertranscendence of the American Put Option Exercise Boundary",
+      "description": "For positive strike K, risk-free interest rate r and volatility sigma, and constant dividend yield q >= 0, the continuous-time American put option exercise boundary B(tau), defined from the American put price in the usual-filtration Black–Scholes market, lies strictly between 0 and K for tau > 0; B and log(B/K) are real analytic on (0, infinity); and for f either of them, every nonzero complex polynomial P in tau and f, f', ..., f^(n) has P(tau, f(tau), ..., f^(n)(tau)) = 0 at only finitely many points of each compact subset of (0, infinity). Hence, by clearing denominators (a corollary not stated separately in Lean), neither B nor log(B/K) satisfies an algebraic differential equation over C(tau) on any open interval of positive maturities. For q = 0 and 2r = sigma^2 this is the exercise-boundary assertion of Yan's Conjecture 8.2. The result is new and not yet refereed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.MarketStatement\n\nopen Set MvPolynomial\nopen MathFin.BlackScholes.AmericanPut.Stopping MathFin.BlackScholes.AmericanPut.Hyper\n\ntheorem american_put_boundary_hypertranscendental {K r q σ : ℝ}\n    (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q) (hσ : 0 < σ) :\n    (∀ τ : ℝ, 0 < τ → 0 < brownianUsualMarketExerciseBoundary K r q σ τ.toNNReal ∧\n      brownianUsualMarketExerciseBoundary K r q σ τ.toNNReal < K) ∧\n    ∀ f : ℝ → ℝ, (f = (fun τ : ℝ => brownianUsualMarketExerciseBoundary K r q σ τ.toNNReal) ∨\n        f = fun τ : ℝ => Real.log (brownianUsualMarketExerciseBoundary K r q σ τ.toNNReal / K)) →\n      AnalyticOnNhd ℝ f (Ioi 0) ∧\n      ∀ (n : ℕ) (P : MvPolynomial (Option (Fin (n + 1))) ℂ), P ≠ 0 →\n        ∀ S : Set ℝ, IsCompact S → S ⊆ Ioi 0 →\n          {t ∈ S | eval (derivativeJet n f t) P = 0}.Finite :=\n  brownianUsualMarketExerciseBoundary_hypertranscendental hK hr hq hσ\n"
+      },
+      "metadata": {
+        "alignment_source": "Robert Martin, AmericanPutConvexity, https://github.com/robertmartin8/AmericanPutConvexity/tree/5dabcb0a3c4988d05079d1fe40fc4634218ac69e",
+        "reference": "Robert Martin, Hypertranscendence of the American put exercise boundary; source development https://github.com/robertmartin8/AmericanPutConvexity/tree/5dabcb0a3c4988d05079d1fe40fc4634218ac69e. Charlie Yan, The American Put Boundary as a Fixed Point of Inverse First Passage, SSRN 7435319, Conjecture 8.2.",
+        "citations": [
+          {
+            "key": "MartinAmericanPutHypertranscendence"
+          },
+          {
+            "key": "YanInverseFirstPassage",
+            "locator": "Conjecture 8.2, exercise-boundary assertion"
+          },
+          {
+            "key": "Hedenmalm2006",
+            "locator": "late-time asymptotic context"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The American market price is identified with the concrete stopping value, so its exercise boundary is brownianUsualExerciseBoundary, not from an assumed free-boundary solution, integral equation or analyticity hypothesis. The proof derives time-increment estimates for the price, analyticity of the boundary with a holomorphic extension to a right half-plane, and a Laplace representation of the gap on a tail with a continuous density above the first spectral threshold, then localizes the inverse transform at multiples of the first spectral threshold and rules out a polynomial relation on the resulting formal series by reduction modulo large primes. The finite-zero statement is the formal content; the absence of an algebraic differential equation over C(tau) follows by clearing denominators and is not separately stated. Polynomials have complex coefficients and the variables are time and the derivatives of order 0 to n. Only positive time-to-expiry is covered. No claim is made about other notions of closed form (integral equations, series).",
+        "provenance": {
+          "source": "american-put-convexity",
+          "revision": "5dabcb0a3c4988d05079d1fe40fc4634218ac69e",
+          "note": "Ported from Robert Martin's Apache-2.0 AmericanPutConvexity development (Lean 4.32) to this library's pins (Lean 4.36), with the imports moved onto the library's existing American put stopping development. The proof and formalization were substantially AI-assisted.",
+          "model": "Source proof and formalization: 6.3 Astra and Fable 5.2. Port to this library's pins: Claude (Anthropic)."
+        }
+      }
+    },
+    {
+      "id": "mf-american-put-canonical-classical-solution",
+      "name": "The Canonical American Put Is a Classical Solution",
+      "description": "For normalized rates k > 0 and 0 ≤ h ≤ k, the canonical American put market price and its logarithmic exercise boundary satisfy the classical dividend-put contract. The boundary is continuous at expiry and smooth at positive times.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.MarketStatement\n\nopen scoped NNReal MathFin.BlackScholes.AmericanPut.Stopping.TotalReturnMarket\nopen MathFin.BlackScholes.AmericanPut.Boundary MathFin.BlackScholes.AmericanPut.Stopping\nopen MathFin.BlackScholes.AmericanPut.Hyper MeasureTheory ProbabilityTheory\n\nnoncomputable section\n\ntheorem american_put_canonical_classical_solution {k h : ℝ}\n    (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) :\n    DividendPutSolution k h (fun x t ↦\n      let M := brownianUsualTotalReturnMarket (Real.exp x) k (Real.sqrt 2)\n      M.americanPrice M.P (dividendPutExercisePayoff 1 h) t.toNNReal)\n      (canonicalLogBoundary k h) :=\n  canonicalMarketPrice_dividendPutSolution hk hh hhk\n\nend\n"
+      },
+      "metadata": {
+        "reference": "Robert Martin, Hypertranscendence of the American put exercise boundary (positive-time analyticity); MathFin issue #796 (classical-solution connection).",
+        "citations": [
+          {
+            "key": "MartinAmericanPutHypertranscendence",
+            "locator": "boundary analyticity"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The canonical market price equals the stopping price on the completed usual Brownian filtration in normalized log coordinates. The library proves the continuous-boundary contract, including continuity at expiry, the pricing equation in the continuation region, and right smooth fit. Positive-time analyticity of the log boundary supplies the remaining smoothness field of DividendPutSolution. In physical parameters the rate restriction corresponds to 0 ≤ q ≤ r. This entry states the classical solution for the canonical price and boundary."
+      }
+    },
+    {
+      "id": "mf-american-put-canonical-market-price-c1",
+      "name": "Joint Continuous Differentiability of the Canonical American Put Price",
+      "description": "For normalized rates k > 0 and 0 ≤ h ≤ k, the canonical American put market price is jointly continuously differentiable in log spot and time to expiry on positive maturities, including the exercise boundary.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.American.Stopping.Smoothness.MarketPriceC1\n\nopen MeasureTheory ProbabilityTheory MathFin.BlackScholes.AmericanPut.Stopping\nopen scoped NNReal MathFin.BlackScholes.AmericanPut.Stopping.TotalReturnMarket\n\ntheorem american_put_canonical_market_price_c1 {k h : ℝ}\n    (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) :\n    ContDiffOn ℝ 1 (fun z : ℝ × ℝ ↦\n      let M := brownianUsualTotalReturnMarket (Real.exp z.1) k (Real.sqrt 2)\n      M.americanPrice M.P (dividendPutExercisePayoff 1 h) z.2.toNNReal) {z | 0 < z.2} :=\n  canonicalMarketPrice_contDiffOn_one hk hh hhk\n"
+      },
+      "metadata": {
+        "reference": "Robert Martin, American Put Convexity, pinned Lean source at 5dabcb0, theorem canonicalPrice_contDiffOn_one in Stopping/ActualPriceC1.lean.",
+        "citations": [
+          {
+            "key": "MartinAmericanPutLeanFollowups",
+            "locator": "Stopping/ActualPriceC1.lean, canonicalPrice_contDiffOn_one"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Joint C¹ regularity of the strike-one, volatility-sqrt-two American put price in the explicit usual Brownian filtration, at strictly positive maturities. The stopping-price theorem transfers to Market.americanPrice through the price identity for the dividend-reinvesting stock.",
+        "provenance": {
+          "source": "american-put-convexity",
+          "revision": "5dabcb0a3c4988d05079d1fe40fc4634218ac69e",
+          "note": "Robert Martin's stopping-price proof, integrated through MathFin's parabolic comparison, smooth fit, and market price theorems."
+        }
+      }
+    },
+    {
+      "id": "mf-american-put-boundary-late-strict-convexity",
+      "name": "Strict Convexity of the American Put Exercise Boundary after an Explicit Deadline",
+      "description": "For positive strike K, rate r and volatility sigma and every nonnegative dividend yield q, the American put market exercise boundary and its logarithm relative to the strike are strictly convex in time to expiry on the open ray beyond the explicit sufficient deadline physicalDeadline r q sigma.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.American.LateMaturity.PhysicalTailConvexity\n\nopen Set MathFin.BlackScholes.AmericanPut.Geometry MathFin.BlackScholes.AmericanPut.Stopping\nopen scoped NNReal\n\ntheorem american_put_boundary_strictly_convex_after_deadline {K r q σ : ℝ}\n    (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q) (hσ : 0 < σ) :\n    StrictConvexOn ℝ (Ioi (physicalDeadline r q σ))\n      (fun τ : ℝ ↦ Real.log (brownianUsualMarketExerciseBoundary K r q σ τ.toNNReal / K)) ∧\n    StrictConvexOn ℝ (Ioi (physicalDeadline r q σ))\n      (fun τ : ℝ ↦ brownianUsualMarketExerciseBoundary K r q σ τ.toNNReal) :=\n  brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline hK hr hq hσ\n"
+      },
+      "metadata": {
+        "reference": "Robert Martin, American Put Convexity, pinned Lean source at 5dabcb0, Geometry/TailUsual.lean, physical_strict_recovery.",
+        "citations": [
+          {
+            "key": "MartinAmericanPutLeanFollowups",
+            "locator": "Geometry/TailUsual.lean, physical_strict_recovery"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The result concerns the canonical usual-filtration market and its actual exercise threshold. The proof gives strict chord inequalities after the sufficient deadline. The deadline is zero in the range q ≤ r.",
+        "provenance": {
+          "source": "american-put-convexity",
+          "revision": "5dabcb0a3c4988d05079d1fe40fc4634218ac69e",
+          "note": "Robert Martin’s original result, integrated with MathFin’s existing market and stopping-boundary definitions."
+        }
+      }
+    },
+    {
+      "id": "mf-american-put-boundary-gap-complete-monotonicity-obstruction",
+      "name": "A Pick Obstruction to Complete Monotonicity of the American Put Boundary Gaps",
+      "description": "With normalized rates 0 < k ≤ 1/529 and 0 ≤ h ≤ k, the canonical American put market exercise boundary and its logarithm, after subtracting their respective perpetual levels, both fail complete monotonicity on every tail starting at T ≥ 0.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.CompleteMonotonicity\n\nopen MathFin.CompleteMonotonicity MathFin.BlackScholes.AmericanPut.Stopping\nopen MathFin.BlackScholes.AmericanPut.Hyper\nopen scoped NNReal\n\ntheorem american_put_boundary_gap_not_completely_monotone {k h T : ℝ}\n    (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) (hsmall : k ≤ 1 / 529) (hT : 0 ≤ T) :\n    (¬ CompletelyMonotoneFrom (fun t : ℝ ↦\n      Real.log (brownianUsualMarketExerciseBoundary 1 k h (Real.sqrt 2) t.toNNReal) -\n        Real.log (floorBoundary k h)) T) ∧\n    (¬ CompletelyMonotoneFrom (fun t : ℝ ↦\n      brownianUsualMarketExerciseBoundary 1 k h (Real.sqrt 2) t.toNNReal - floorBoundary k h) T) :=\n  brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom hk hh hhk hsmall hT\n"
+      },
+      "metadata": {
+        "reference": "Robert Martin, American Put Convexity, pinned Lean source at 5dabcb0, Hyper/PickBoundary.lean, canonical_not_cm_low_rate.",
+        "citations": [
+          {
+            "key": "MartinAmericanPutLeanFollowups",
+            "locator": "Hyper/PickBoundary.lean, canonical_not_cm_low_rate"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The price model has strike one and volatility sqrt(2), with the given normalized rate and dividend yield. Complete monotonicity requires smoothness and the alternating derivative inequalities at all times in the closed tail. The sign of the analytic continuation of the gap transform excludes such a tail for either gap.",
+        "provenance": {
+          "source": "american-put-convexity",
+          "revision": "5dabcb0a3c4988d05079d1fe40fc4634218ac69e",
+          "note": "Robert Martin’s original result, integrated with MathFin’s existing market and stopping-boundary definitions."
+        }
+      }
+    },
+    {
       "id": "mf-ju-zhong-raw-eq-stable",
       "name": "Ju-Zhong Approximation: Limit-Stable Form Equals the Direct Form for r != 0",
       "description": "For every nonzero volatility sigma, time-to-expiry T, and risk-free rate r, two Lean transcriptions of the Ju-Zhong (1999) modified quadratic-approximation price agree: the direct form juValueRaw (computing alpha/h = (2r/sigma^2)/(1 - e^{-rT}) directly, which is 0/0 at r = 0 on paper) equals the limit-stable form juValue (using rho, the extension of alpha/h by its limit 2/(sigma^2 T) at r = 0), identically in the critical price S* and the spot S. This is an identity between these two Lean transcriptions of the printed formulas; it is not tied to an American option price or to QuantLib's code (Lean has no NaN: x/0 = 0), and it says nothing at r = 0.",
@@ -381,7 +515,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.americanCallPrice_eq_binomialPrice (MathFin/Models/Binomial/MertonAmericanCallTree.lean): the case E = univ of bermudanCallPrice_eq_binomialPrice, proved by the Snell minimality of bermudanPrice E against the European price process (a martingale above the payoff, by induction from call_one_period_continuation_dominates_intrinsic), and bermudanPrice_mono for the exercise sets empty subset E (Models/Binomial/Bermudan). SCOPE: the discrete tree, no dividends, r ≥ 0, K ≥ 0. The continuous-time American = European statement is not part of this entry (mf-merton-1973-no-early-exercise proves the strict dominance bsV > S₀ − K only)."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.americanCallPrice_eq_binomialPrice (MathFin/Models/Binomial/MertonAmericanCallTree.lean): the case E = univ of bermudanCallPrice_eq_binomialPrice, proved by the Snell minimality of bermudanPrice E against the European price process (a martingale above the payoff, by induction from call_one_period_continuation_dominates_intrinsic), and bermudanPrice_mono for the exercise sets empty subset E (Models/Binomial/Bermudan). SCOPE: the discrete tree, no dividends, r ≥ 0, K ≥ 0. The continuous-time American = European statement is not part of this entry (mf-merton-1973-no-early-exercise proves the strict dominance bsCallFormula > S₀ − K only)."
       }
     },
     {
@@ -482,9 +616,9 @@
       "id": "mf-american-put-ge-bsm-european-put",
       "name": "American Put Dominates the Black–Scholes–Merton European Put",
       "domain": "mathematical_finance",
-      "description": "For S, K, σ, T > 0, r ≥ 0 and any dividend yield q, the continuous-time American put value (the supremum, over stopping rules bounded by T, of the expected discounted payoff e^{−rτ}(K − S_τ)⁺ for the geometric Brownian motion S of drift r − q driven by a jointly measurable pre-Brownian motion, any filtration) is at least the closed-form Black–Scholes–Merton European put e^{−qT}(K e^{−(r−q)T}Φ(−d₂) − SΦ(−d₁)); in particular for the constructed Brownian model on its completed usual filtration, the setting of the exercise-boundary entries. Exercise at maturity is an admissible rule and its expected payoff is computed in closed form. A strictly positive early-exercise premium is not proved.",
+      "description": "With positive spot, strike, volatility and maturity and a nonnegative rate, the American put stopping value is at least the canonical dividend-adjusted European put value. The result applies to a jointly measurable pre-Brownian driver with any filtration and to the constructed Brownian motion on its completed usual filtration.",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.American.AmericanPutEuropeanBound\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.BlackScholes.AmericanPut.Stopping\n\n/-- **The American put dominates the Black–Scholes–Merton European put**, for any jointly\nmeasurable pre-Brownian motion `W` and any filtration. Re-export of\n`MathFin.BlackScholes.AmericanPut.Stopping.bsPDiv_le_americanPutValue`. -/\ntheorem american_put_ge_bsm_european_put {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {W : ℝ≥0 → Ω → ℝ}\n    (hW : IsPreBrownianReal W P) (hWm : Measurable W.uncurry) {K r q σ S : ℝ}\n    (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) (hS : 0 < S) {T : ℝ≥0} (hT : 0 < T) :\n    bsPDiv K r q σ S T ≤ americanPutValue P 𝓕 W K r q σ S T :=\n  bsPDiv_le_americanPutValue hW hWm hK hr hσ hS hT\n\n/-- The same bound for the constructed Brownian model on its completed usual filtration.\nRe-export of `MathFin.BlackScholes.AmericanPut.Stopping.bsPDiv_le_brownianUsualAmericanPut`. -/\ntheorem american_put_ge_bsm_european_put_usual {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 ≤ r)\n    (hσ : 0 < σ) (hS : 0 < S) {T : ℝ≥0} (hT : 0 < T) :\n    bsPDiv K r q σ S T ≤ brownianUsualAmericanPut K r q σ S T :=\n  bsPDiv_le_brownianUsualAmericanPut hK hr hσ hS hT\n"
+        "lean": "import MathFin.Models.BlackScholes.American.AmericanPutEuropeanBound\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.BlackScholes.AmericanPut.Stopping\n\n/-- **The American put dominates the Black–Scholes–Merton European put**, for any jointly\nmeasurable pre-Brownian motion `W` and any filtration. Re-export of\n`MathFin.BlackScholes.AmericanPut.Stopping.bsDivPutPrice_le_americanPutValue`. -/\ntheorem american_put_ge_bsm_european_put {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {W : ℝ≥0 → Ω → ℝ}\n    (hW : IsPreBrownianReal W P) (hWm : Measurable W.uncurry) {K r q σ S : ℝ}\n    (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) (hS : 0 < S) {T : ℝ≥0} (hT : 0 < T) :\n    bsDivPutPrice K r q σ S T ≤ americanPutValue P 𝓕 W K r q σ S T :=\n  bsDivPutPrice_le_americanPutValue hW hWm hK hr hσ hS hT\n\n/-- The same bound for the constructed Brownian model on its completed usual filtration.\nRe-export of `MathFin.BlackScholes.AmericanPut.Stopping.bsDivPutPrice_le_brownianUsualAmericanPut`. -/\ntheorem american_put_ge_bsm_european_put_usual {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 ≤ r)\n    (hσ : 0 < σ) (hS : 0 < S) {T : ℝ≥0} (hT : 0 < T) :\n    bsDivPutPrice K r q σ S T ≤ brownianUsualAmericanPut K r q σ S T :=\n  bsDivPutPrice_le_brownianUsualAmericanPut hK hr hσ hS hT\n"
       },
       "metadata": {
         "chapter": 9,
@@ -500,7 +634,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.BlackScholes.AmericanPut.Stopping.bsPDiv_le_americanPutValue and bsPDiv_le_brownianUsualAmericanPut (MathFin/Models/BlackScholes/American/AmericanPutEuropeanBound.lean). The maturity reward is computed by MathFin.bs_dividends_put_formula_via_brownian (MathFin/Models/BlackScholes/PricingFromBrownian.lean): bs_put_formula at rate r − q under BSCallHyp.of_isPreBrownian, times e^{−qT}. The value dominates it because the deterministic rule T is admissible (european_expectation_le_value). SCOPE: a lower bound only; no strict early-exercise premium, no optimal rule. Hypotheses: W pre-Brownian and jointly measurable, r ≥ 0 (used to bound the reward by K), S, K, σ, T > 0."
+        "formalization_scope": "Exercise at maturity is a bounded stopping rule. Its expectation is the canonical dividend-adjusted put value. The proof applies for all dividend yields and transfers to the constructed Brownian motion by completion of the measure."
       }
     },
     {
@@ -601,9 +735,9 @@
       "id": "mf-perpetual-american-put",
       "name": "The Perpetual American Put in Closed Form",
       "domain": "mathematical_finance",
-      "description": "On Wiener space, for strike K > 0, interest rate r > 0, dividend yield 0 ≤ q ≤ r and volatility σ > 0, the perpetual American put value V(S), the supremum over all stopping times τ (finite or not, τ = ∞ earning nothing) of E[e^{−rτ}(K − S_τ)⁺], equals K − S for 0 < S ≤ S* and (K − S*)(S/S*)^(−m) for S > S*. Here m is the positive root of m² + (h + 1 − k)m − k = 0 with k = 2r/σ², h = 2q/σ², and S* = K m/(1 + m) is the exercise boundary: above it V is strictly above the payoff. V satisfies smooth pasting, V'(S*) = −1, and above S* it is smooth and solves the stationary Black–Scholes equation ½σ²S²V'' + (r − q)SV' − rV = 0. The first time τ* the price is at or below S* is a stopping time with E[e^{−rτ*}(K − S_τ*)⁺; τ* < ∞] = V(S): it is an optimal exercise time. Without dividends (q = 0), for any Brownian motion W with continuous paths, V(S₀) is the limit as T → ∞ of the American put price of the Black–Scholes market at horizon T (Market.americanPrice), taken under the Girsanov measure of horizon T, which is a pricing measure of the market up to T. Dividend yields q > r are not covered.",
+      "description": "On Wiener space, for strike K > 0, interest rate r > 0, dividend yield 0 ≤ q and volatility σ > 0, the perpetual American put value V(S), the supremum over all stopping times τ (finite or not, τ = ∞ earning nothing) of E[e^{−rτ}(K − S_τ)⁺], equals K − S for 0 < S ≤ S* and (K − S*)(S/S*)^(−m) for S > S*. Here m is the positive root of m² + (h + 1 − k)m − k = 0 with k = 2r/σ², h = 2q/σ², and S* = K m/(1 + m) is the exercise boundary: above it V is strictly above the payoff. V satisfies smooth pasting, V'(S*) = −1, and above S* it is smooth and solves the stationary Black–Scholes equation ½σ²S²V'' + (r − q)SV' − rV = 0. The first time τ* the price is at or below S* is a stopping time with E[e^{−rτ*}(K − S_τ*)⁺; τ* < ∞] = V(S): it is an optimal exercise time. Without dividends (q = 0), for any Brownian motion W with continuous paths, V(S₀) is the limit as T → ∞ of the American put price of the Black–Scholes market at horizon T (Market.americanPrice), taken under the Girsanov measure of horizon T, which is a pricing measure of the market up to T.",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut\n\nopen MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal Topology\nopen MathFin.BlackScholes.AmericanPut.Stopping MathFin.Contracts MathFin.Contracts.BlackScholes\n\n/-- **The perpetual American put.** On Wiener space, for `K > 0`, `r > 0`, `0 ≤ q ≤ r` and\n`σ > 0`, let `V = brownianPerpetualPut K r q σ`, the supremum over all stopping times (finite or\nnot) of the expected discounted put payoff. With `m` the positive root of\n`m² + (h + 1 − k) m − k = 0`, `k = 2r/σ²`, `h = 2q/σ²`, and `S* = K m / (1 + m)`:\n`V S` is `K − S` for `0 < S ≤ S*` and `(K − S*) (S / S*)^{−m}` above; `V` is strictly above the\npayoff above `S*`; `V' (S*) = −1` (smooth pasting); and above `S*`, `V` is smooth and\n`½ σ² S² V'' + (r − q) S V' − r V = 0`. The first time the price falls to `S*` is a stopping time\nat which the expected discounted payoff is `V S`: it is an optimal exercise time. Without\ndividends, `V S₀` is the limit as `T → ∞` of the American put prices of the Black–Scholes market\n(`Market.americanPrice`) at horizon `T`, each under a pricing measure of that horizon. -/\ntheorem perpetual_american_put_thm {K r q σ : ℝ} (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q)\n    (hqr : q ≤ r) (hσ : 0 < σ) :\n    let k := 2 * r / σ ^ 2\n    let h := 2 * q / σ ^ 2\n    let m := (k - h - 1 + Real.sqrt ((k - h - 1) ^ 2 + 4 * k)) / 2\n    let Sstar := K * (m / (1 + m))\n    let V := brownianPerpetualPut K r q σ\n    (∀ S, 0 < S → V S = if S ≤ Sstar then K - S else (K - Sstar) * (S / Sstar) ^ (-m)) ∧\n    (∀ S, Sstar < S → max (K - S) 0 < V S) ∧\n    HasDerivAt V (-1) Sstar ∧\n    (∀ S, Sstar < S → ContDiffAt ℝ ⊤ V S ∧\n      σ ^ 2 / 2 * S ^ 2 * deriv (deriv V) S + (r - q) * S * deriv V S - r * V S = 0) ∧\n    (∀ S, 0 < S →\n      let τ := hittingAfter (fun (t : ℝ≥0) ω ↦ MathFin.gbmValue S (r - q) σ t (brownian t ω))\n        (Set.Iic Sstar) 0\n      IsStoppingTime brownianUsualFiltration τ ∧\n        ∫ ω, putRewardTop brownian K r q σ S τ ω ∂completedMeasure gaussianLimit = V S) ∧\n    (q = 0 → ∀ {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n      {W : ℝ≥0 → Ω → ℝ} (hWmeas : ∀ t, Measurable (W t)) (hW : IsPreBrownianReal W μ),\n      (∀ ω, Continuous fun t ↦ W t ω) → ∀ m S_0 : ℝ, 0 < S_0 →\n        (∀ T : ℝ≥0, (market μ hWmeas S_0 m r σ).IsPricingMeasure T\n          (constGirsanovMeasure hW hWmeas ((m - r) / σ) T)) ∧\n        Tendsto (fun T : ℝ≥0 ↦ (market μ hWmeas S_0 m r σ).americanPrice\n            (constGirsanovMeasure hW hWmeas ((m - r) / σ) T) (europeanPutPayoff K) T)\n          atTop (𝓝 (V S_0))) :=\n  ⟨fun _ hS ↦ brownianPerpetualPut_eq hK hr hq hqr hσ hS,\n    fun _ hS ↦ payoff_lt_brownianPerpetualPut hK hr hq hqr hσ hS,\n    brownianPerpetualPut_hasDerivAt_boundary hK hr hq hqr hσ,\n    fun _ hS ↦ ⟨brownianPerpetualPut_contDiffAt hK hr hq hqr hσ hS,\n      brownianPerpetualPut_ode hK hr hq hqr hσ hS⟩,\n    fun _ hS ↦ brownianPerpetualPut_attained hK hr hq hqr hσ hS,\n    by rintro rfl _ _ _ _ _ hWmeas hW hpaths _ _ hS\n       exact tendsto_americanPrice_market_brownianPerpetualPut hWmeas hW hpaths hσ hK hr hS⟩\n"
+        "lean": "import MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut\n\nopen MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal Topology\nopen MathFin.BlackScholes.AmericanPut.Stopping MathFin.Contracts MathFin.Contracts.BlackScholes\n\n/-- **The perpetual American put.** On Wiener space, for `K > 0`, `r > 0`, `0 ≤ q` and\n`σ > 0`, let `V = brownianPerpetualPut K r q σ`, the supremum over all stopping times (finite or\nnot) of the expected discounted put payoff. With `m` the positive root of\n`m² + (h + 1 − k) m − k = 0`, `k = 2r/σ²`, `h = 2q/σ²`, and `S* = K m / (1 + m)`:\n`V S` is `K − S` for `0 < S ≤ S*` and `(K − S*) (S / S*)^{−m}` above; `V` is strictly above the\npayoff above `S*`; `V' (S*) = −1` (smooth pasting); and above `S*`, `V` is smooth and\n`½ σ² S² V'' + (r − q) S V' − r V = 0`. The first time the price falls to `S*` is a stopping time\nat which the expected discounted payoff is `V S`: it is an optimal exercise time. Without\ndividends, `V S₀` is the limit as `T → ∞` of the American put prices of the Black–Scholes market\n(`Market.americanPrice`) at horizon `T`, each under a pricing measure of that horizon. -/\ntheorem perpetual_american_put_thm {K r q σ : ℝ} (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q)\n    (hσ : 0 < σ) :\n    let k := 2 * r / σ ^ 2\n    let h := 2 * q / σ ^ 2\n    let m := (-(h + 1 - k) + Real.sqrt ((h + 1 - k) ^ 2 + 4 * k)) / 2\n    let Sstar := K * (m / (1 + m))\n    let V := brownianPerpetualPut K r q σ\n    (∀ S, 0 < S → V S = if S ≤ Sstar then K - S else (K - Sstar) * (S / Sstar) ^ (-m)) ∧\n    (∀ S, Sstar < S → max (K - S) 0 < V S) ∧\n    HasDerivAt V (-1) Sstar ∧\n    (∀ S, Sstar < S → ContDiffAt ℝ ⊤ V S ∧\n      σ ^ 2 / 2 * S ^ 2 * deriv (deriv V) S + (r - q) * S * deriv V S - r * V S = 0) ∧\n    (∀ S, 0 < S →\n      let τ := hittingAfter (fun (t : ℝ≥0) ω ↦ MathFin.gbmValue S (r - q) σ t (brownian t ω))\n        (Set.Iic Sstar) 0\n      IsStoppingTime brownianUsualFiltration τ ∧\n        ∫ ω, putRewardTop brownian K r q σ S τ ω ∂completedMeasure gaussianLimit = V S) ∧\n    (q = 0 → ∀ {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n      {W : ℝ≥0 → Ω → ℝ} (hWmeas : ∀ t, Measurable (W t)) (hW : IsPreBrownianReal W μ),\n      (∀ ω, Continuous fun t ↦ W t ω) → ∀ m S_0 : ℝ, 0 < S_0 →\n        (∀ T : ℝ≥0, (market μ hWmeas S_0 m r σ).IsPricingMeasure T\n          (constGirsanovMeasure hW hWmeas ((m - r) / σ) T)) ∧\n        Tendsto (fun T : ℝ≥0 ↦ (market μ hWmeas S_0 m r σ).americanPrice\n            (constGirsanovMeasure hW hWmeas ((m - r) / σ) T) (europeanPutPayoff K) T)\n          atTop (𝓝 (V S_0))) :=\n  ⟨fun _ hS ↦ brownianPerpetualPut_eq hK hr hq hσ hS,\n    fun _ hS ↦ payoff_lt_brownianPerpetualPut hK hr hq hσ hS,\n    brownianPerpetualPut_hasDerivAt_boundary hK hr hq hσ,\n    fun _ hS ↦ ⟨brownianPerpetualPut_contDiffAt hK hr hq hσ hS,\n      brownianPerpetualPut_ode hK hr hq hσ hS⟩,\n    fun _ hS ↦ brownianPerpetualPut_attained hK hr hq hσ hS,\n    by rintro rfl _ _ _ _ _ hWmeas hW hpaths _ _ hS\n       exact tendsto_americanPrice_market_brownianPerpetualPut hWmeas hW hpaths hσ hK hr hS⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -618,7 +752,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean. The value: brownianPerpetualPut is perpetualPutValue, the supremum over all stopping times of the usual Brownian filtration (WithTop-valued, the reward 0 on τ = ∞) of E[putRewardTop]; perpetualPutValue_eq_iSup shows it equals the supremum over horizons of americanPutValue (a bounded rule is a stopping time; the reward at τ ∧ n tends to the reward at τ by dominated convergence, the discount killing it on τ = ∞). Closed form (brownianPerpetualPut_eq, from canonicalPerpetualPrice_eq in normalized units): upper bound, the finite-horizon canonical value lies below the stationary cap at every horizon (canonicalPrice_le_stationaryPutCap), with m the positive root (perpetualExponent_quadratic) and exp d = m/(1+m) (exp_perpetualJoin); lower bound, at or below the exercise level immediate exercise (canonicalPrice_bounds), above it the first time the log-price reaches d capped at the horizon (firstContactRule) earns at least (1 − e^d)(e^{−m(x−d)} − e^{−kT}) (firstContactBound_le_canonicalPrice), by optional sampling at a bounded stopping time (BrownianMotion's stoppedValue_ae_eq_condExp_of_le_const') of the Wald exponential martingale (waldExponential_isMartingale), which is e^{mx} e^{−kt − mX_t}; the horizon then goes to infinity. Exercise boundary: above S* the value is strictly above the payoff (payoff_lt_brownianPerpetualPut). Free-boundary conditions: smooth pasting V'(S*) = −1 (brownianPerpetualPut_hasDerivAt_boundary, from stationaryPutCap_hasDerivAt_join) and smoothness and the stationary equation above S* (brownianPerpetualPut_contDiffAt, brownianPerpetualPut_ode, the normalized form being stationaryPutCap_ode); value matching is the continuity of the closed form at S*. Physical units through brownianUsualAmericanPut_normalization. SCOPE: 0 ≤ q ≤ r (inherited from the cap bound); r > 0, σ > 0, K > 0; the closed form is for S > 0. The ODE is derived from the closed form, not used to characterise the value (no uniqueness for the free-boundary problem is proved). Optimal exercise: the first hitting time τ* of (0, S*] by the stock price (hittingAfter, a stopping time of the usual filtration by isStoppingTime_hittingAfter_of_isClosed) attains the value, E[putRewardTop at τ*] = V(S) (brownianPerpetualPut_attained), by optional sampling of the Wald exponential at τ* ∧ n and dominated convergence; the path is at S* at a finite τ* (hittingAfter_mem_of_isClosed and the intermediate value theorem). Market price: for q = 0, tendsto_americanPrice_market_brownianPerpetualPut shows that the Black–Scholes market's American put price at horizon T under the Girsanov pricing measure of horizon T (americanPrice_market_europeanPutPayoff_eq_canonicalPrice) tends to V(S₀) as T → ∞; the pricing measure changes with the horizon, and no single measure pricing the perpetual claim on an infinite horizon is constructed.",
+        "formalization_scope": "Full formal proof in MathFin/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean. The value: brownianPerpetualPut is perpetualPutValue, the supremum over all stopping times of the usual Brownian filtration (WithTop-valued, the reward 0 on τ = ∞) of E[putRewardTop]; perpetualPutValue_eq_iSup shows it equals the supremum over horizons of americanPutValue (a bounded rule is a stopping time; the reward at τ ∧ n tends to the reward at τ by dominated convergence, the discount killing it on τ = ∞). Closed form (brownianPerpetualPut_eq, from canonicalPerpetualPrice_eq in normalized units): upper bound, the finite-horizon canonical value lies below the stationary cap at every horizon (canonicalPrice_le_stationaryPutCap), with m the positive root (perpetualExponent_quadratic) and exp d = m/(1+m) (exp_perpetualJoin); lower bound, at or below the exercise level immediate exercise (canonicalPrice_bounds), above it the first time the log-price reaches d capped at the horizon (firstContactRule) earns at least (1 − e^d)(e^{−m(x−d)} − e^{−kT}) (firstContactBound_le_canonicalPrice), by optional sampling at a bounded stopping time (BrownianMotion's stoppedValue_ae_eq_condExp_of_le_const') of the Wald exponential martingale (waldExponential_isMartingale), which is e^{mx} e^{−kt − mX_t}; the horizon then goes to infinity. Exercise boundary: above S* the value is strictly above the payoff (payoff_lt_brownianPerpetualPut). Free-boundary conditions: smooth pasting V'(S*) = −1 (brownianPerpetualPut_hasDerivAt_boundary, from stationaryPutCap_hasDerivAt_join) and smoothness and the stationary equation above S* (brownianPerpetualPut_contDiffAt, brownianPerpetualPut_ode, the normalized form being stationaryPutCap_ode); value matching is the continuity of the closed form at S*. Physical units through brownianUsualAmericanPut_normalization. SCOPE: 0 ≤ q in the stated perpetual valuation theorem; r > 0, σ > 0, K > 0; the closed form is for S > 0. The ODE is derived from the closed form, not used to characterise the value (no uniqueness for the free-boundary problem is proved). Optimal exercise: the first hitting time τ* of (0, S*] by the stock price (hittingAfter, a stopping time of the usual filtration by isStoppingTime_hittingAfter_of_isClosed) attains the value, E[putRewardTop at τ*] = V(S) (brownianPerpetualPut_attained), by optional sampling of the Wald exponential at τ* ∧ n and dominated convergence; the path is at S* at a finite τ* (hittingAfter_mem_of_isClosed and the intermediate value theorem). Market price: for q = 0, tendsto_americanPrice_market_brownianPerpetualPut shows that the Black–Scholes market's American put price at horizon T under the Girsanov pricing measure of horizon T (americanPrice_market_europeanPutPayoff_eq_canonicalPrice) tends to V(S₀) as T → ∞; the pricing measure changes with the horizon, and no single measure pricing the perpetual claim on an infinite horizon is constructed.",
         "provenance": {
           "model": "claude-opus-5-5",
           "note": "Drafted by Claude (Opus 5.5) under the contributor's direction. The lower bound follows the hitting-time route sketched on issue #26; the upper bound uses the existing stationary cap."

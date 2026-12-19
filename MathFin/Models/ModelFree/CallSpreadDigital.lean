@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -23,36 +23,40 @@ payoff is antitone in the strike, `bull_call_spread_payoff_le`), and its absolut
 it tends to the digital payoff `1_{X > K}`. So in any model, minus the right strike derivative of
 the call price is the price of the event `X > K`, and the call prices at every strike determine
 the law of the underlying. This is the first-order form of Breeden and Litzenberger (1978), for any
-law with a finite mean, not only the lognormal one.
+law with a finite mean, not only the lognormal one. The undiscounted call price is the call
+transform of the law of the underlying, `callTransform (μ.map X)` of
+`Probability/Laws/CallTransform.lean`, and the statements below are in terms of it.
 
 * `tendsto_call_spread`: `(C(K) − C(K + h))/h → μ {X > K}` as `h ↓ 0`, where
-  `C(k) = ∫ (X − k)⁺ dμ`, for a measurable, integrable `X` under a finite measure `μ` (dominated
-  convergence).
+  `C = callTransform (μ.map X)`, for a measurable, integrable `X` under a finite measure `μ`
+  (dominated convergence).
 * `measure_eq_of_integral_call_eq`: two probability laws of a log-return, each with `∫ eʸ < ∞`,
   that give the same undiscounted call price `∫ (Seʸ − K)⁺` at every strike `K > 0` (for one
   `S > 0`) are equal. The digital at the strike `Seᵃ` is the tail `P(Y > a)`.
-* `hasDerivAt_integral_call`: where `X` has no atom at `K`, the call price is differentiable at
-  `K` and `C'(K) = −μ {X > K}` (Mathlib's `hasDerivAt_integral_of_dominated_loc_of_lip`).
+* `hasDerivAt_integral_call`: where `X` has no atom at `K`, the call transform of its law is
+  differentiable at `K` and `C'(K) = −μ {X > K}` (Mathlib's
+  `hasDerivAt_integral_of_dominated_loc_of_lip`).
 * `tendsto_call_spread_left`: the spread just below the strike, `(C(K − h) − C(K))/h`, tends to
   `μ {X ≥ K}`. So the left strike derivative is `−μ {X ≥ K}` and the right one `−μ {X > K}`.
 * `differentiableAt_integral_call_iff`: the call price is differentiable at `K` iff `X` has no atom
   at `K`. At an atom the two one-sided derivatives differ by its mass, and the call price has a
   kink.
 
-In Black–Scholes the strike derivative is `−e^{−rτ}Φ(d₂)` (`hasDerivAt_bsV_K`), from the closed
+In Black–Scholes the strike derivative is `−e^{−rτ}Φ(d₂)` (`hasDerivAt_bsCallFormula_K`), from the
+closed
 form. The digital price `e^{−rτ}Φ(d₂)` follows from it through `hasDerivAt_integral_call`
 (`jumpDiffusionDigitalPrice_zero`), the same value that `bs_cash_or_nothing_formula` computes as a
 Gaussian integral. The second-order form, the lognormal density as the second strike derivative of
-`bsV`, is in `Models/ModelFree/BreedenLitzenberger.lean`.
+`bsCallFormula`, is in `Models/ModelFree/BreedenLitzenberger.lean`.
 
 ## Main results
 
 * `tendsto_call_spread`: for a measurable integrable `X` under a finite measure, the bull-call
-  spread `(C(K) − C(K + h))/h` tends to `μ {K < X}` as `h ↓ 0`.
+  spread `(C(K) − C(K + h))/h` tends to `μ {K < X}` as `h ↓ 0`, where `C = callTransform (μ.map X)`.
 * `measureReal_lt_eq_of_call_spreads_eq`: equal call spreads above a strike give equal tail masses.
 * `tendsto_call_spread_left`: the spread `(C(K − h) − C(K))/h` tends to `μ {K ≤ X}` as `h ↓ 0`.
-* `hasDerivAt_integral_call`: if `μ {X = K} = 0`, the call price `k ↦ ∫ (X − k)⁺` has derivative
-  `−μ {K < X}` at `K`.
+* `hasDerivAt_integral_call`: if `μ {X = K} = 0`, the call transform of the law of `X` has
+  derivative `−μ {K < X}` at `K`.
 * `differentiableAt_integral_call_iff`: the call price is differentiable at `K` iff
   `μ {X = K} = 0`.
 * `measure_eq_of_integral_call_eq`: two probability laws of a log-return, each with `∫ eʸ < ∞`,
@@ -77,15 +81,16 @@ open MeasureTheory Filter Set
 open scoped Topology
 
 /-- **A digital is a limit of call spreads.** For a measurable, integrable `X` under a finite
-measure `μ`, the bull-call spread `(C(K) − C(K + h))/h`, where `C(k) = ∫ (X − k)⁺ dμ`, tends to
-`μ {X > K}` as `h ↓ 0`: minus the right strike derivative of the undiscounted call price is the
-price of the event `X > K`. The spread payoff is at most `1` in absolute value (the call payoff is
-`1`-Lipschitz in the strike) and tends to `1_{X > K}` pointwise, so dominated convergence
-applies. -/
+measure `μ`, the bull-call spread `(C(K) − C(K + h))/h`, where `C = callTransform (μ.map X)` is
+the undiscounted call price function of `X`, tends to `μ {X > K}` as `h ↓ 0`: minus the right
+strike derivative of the undiscounted call price is the price of the event `X > K`. The spread
+payoff is at most `1` in absolute value (the call payoff is `1`-Lipschitz in the strike) and tends
+to `1_{X > K}` pointwise, so dominated convergence applies. -/
 theorem tendsto_call_spread {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsFiniteMeasure μ] {X : Ω → ℝ} (hXm : Measurable X) (hX : Integrable X μ) (K : ℝ) :
-    Tendsto (fun h ↦ (∫ ω, max (X ω - K) 0 ∂μ - ∫ ω, max (X ω - (K + h)) 0 ∂μ) / h) (𝓝[>] 0)
+    Tendsto (fun h ↦ (callTransform (μ.map X) K - callTransform (μ.map X) (K + h)) / h) (𝓝[>] 0)
       (𝓝 (μ.real {ω | K < X ω})) := by
+  simp only [callTransform_map hXm.aemeasurable]
   have hcall (k : ℝ) : Integrable (fun ω ↦ max (X ω - k) 0) μ :=
     integrable_call hX k
   have hspread : (fun h ↦ (∫ ω, max (X ω - K) 0 ∂μ - ∫ ω, max (X ω - (K + h)) 0 ∂μ) / h)
@@ -128,11 +133,14 @@ theorem measureReal_lt_eq_of_call_spreads_eq {Ω : Type*} [MeasurableSpace Ω]
       (∫ ω, max (X ω - K) 0 ∂μ) - (∫ ω, max (X ω - d) 0 ∂μ) =
         (∫ ω, max (X ω - K) 0 ∂ν) - (∫ ω, max (X ω - d) 0 ∂ν)) :
     μ.real {ω | K < X ω} = ν.real {ω | K < X ω} := by
+  have h' : ∀ d > K, callTransform (μ.map X) K - callTransform (μ.map X) d
+      = callTransform (ν.map X) K - callTransform (ν.map X) d := fun d hd ↦
+    by simpa only [callTransform_map hXm.aemeasurable] using h d hd
   refine tendsto_nhds_unique (tendsto_call_spread hXm hμ K)
     ((tendsto_call_spread hXm hν K).congr' ?_)
   filter_upwards [self_mem_nhdsWithin] with δ hδ
   have hpos : 0 < δ := hδ
-  exact congrArg (· / δ) (h (K + δ) (by linarith)).symm
+  exact congrArg (· / δ) (h' (K + δ) (by linarith)).symm
 
 /-- **Call prices at every strike determine the law** (Breeden–Litzenberger, first order). Two
 probability laws of a log-return, each with `∫ eʸ < ∞`, that give the same undiscounted call
@@ -162,13 +170,14 @@ theorem measure_eq_of_integral_call_eq {μ μ' : Measure ℝ} [IsProbabilityMeas
 
 /-- **The call spread below the strike tends to the digital at or above it.** For a measurable,
 integrable `X` under a finite measure `μ`, `(C(K − h) − C(K))/h → μ {X ≥ K}` as `h ↓ 0`, where
-`C(k) = ∫ (X − k)⁺ dμ`: minus the left strike derivative of the call price is the price of the
-event `X ≥ K`. As in `tendsto_call_spread`, the spread payoff is at most `1` in absolute value; it
-is `1` when `X ≥ K` and `0` once `h < K − X`. -/
+`C = callTransform (μ.map X)`: minus the left strike derivative of the call price is the price of
+the event `X ≥ K`. As in `tendsto_call_spread`, the spread payoff is at most `1` in absolute
+value; it is `1` when `X ≥ K` and `0` once `h < K − X`. -/
 theorem tendsto_call_spread_left {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsFiniteMeasure μ] {X : Ω → ℝ} (hXm : Measurable X) (hX : Integrable X μ) (K : ℝ) :
-    Tendsto (fun h ↦ (∫ ω, max (X ω - (K - h)) 0 ∂μ - ∫ ω, max (X ω - K) 0 ∂μ) / h) (𝓝[>] 0)
+    Tendsto (fun h ↦ (callTransform (μ.map X) (K - h) - callTransform (μ.map X) K) / h) (𝓝[>] 0)
       (𝓝 (μ.real {ω | K ≤ X ω})) := by
+  simp only [callTransform_map hXm.aemeasurable]
   have hcall (k : ℝ) : Integrable (fun ω ↦ max (X ω - k) 0) μ :=
     integrable_call hX k
   have hspread : (fun h ↦ (∫ ω, max (X ω - (K - h)) 0 ∂μ - ∫ ω, max (X ω - K) 0 ∂μ) / h)
@@ -203,14 +212,16 @@ theorem tendsto_call_spread_left {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : M
         max_eq_right (by linarith [hh.2, not_le.1 hω]), sub_self, zero_div]
 
 /-- **The strike derivative of the call price is minus the digital.** For a measurable, integrable
-`X` under a finite measure `μ` with no atom at `K` (`μ {X = K} = 0`), the undiscounted call price
-`C(k) = ∫ (X − k)⁺ dμ` is differentiable at `K` and `C'(K) = −μ {X > K}`. The call payoff is
-`1`-Lipschitz in the strike and, off the atom, differentiable at `K` with derivative `−1_{X > K}`,
-so Mathlib's `hasDerivAt_integral_of_dominated_loc_of_lip` applies. -/
+`X` under a finite measure `μ` with no atom at `K` (`μ {X = K} = 0`), the call transform of the law
+of `X`, `C(k) = ∫ (X − k)⁺ dμ`, is differentiable at `K` and `C'(K) = −μ {X > K}`. The call payoff
+is `1`-Lipschitz in the strike and, off the atom, differentiable at `K` with derivative
+`−1_{X > K}`, so Mathlib's `hasDerivAt_integral_of_dominated_loc_of_lip` applies. -/
 theorem hasDerivAt_integral_call {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsFiniteMeasure μ] {X : Ω → ℝ} (hXm : Measurable X) (hX : Integrable X μ) {K : ℝ}
     (hK : μ {ω | X ω = K} = 0) :
-    HasDerivAt (fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ) (-μ.real {ω | K < X ω}) K := by
+    HasDerivAt (callTransform (μ.map X)) (-μ.real {ω | K < X ω}) K := by
+  rw [show callTransform (μ.map X) = fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ from
+    funext fun k ↦ callTransform_map hXm.aemeasurable k]
   have hset : MeasurableSet {ω | K < X ω} := measurableSet_lt measurable_const hXm
   have hae : ∀ᵐ ω ∂μ, X ω ≠ K := ae_iff.2 (by simpa using hK)
   rw [← integral_indicator_one hset, ← integral_neg]
@@ -245,6 +256,8 @@ Conversely the right slopes tend to `−μ {X > K}` (`tendsto_call_spread`) and 
 theorem differentiableAt_integral_call_iff {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsFiniteMeasure μ] {X : Ω → ℝ} (hXm : Measurable X) (hX : Integrable X μ) (K : ℝ) :
     DifferentiableAt ℝ (fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ) K ↔ μ {ω | X ω = K} = 0 := by
+  rw [show (fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ) = callTransform (μ.map X) from
+    funext fun k ↦ (callTransform_map hXm.aemeasurable k).symm]
   refine ⟨fun hd ↦ ?_, fun hK ↦ (hasDerivAt_integral_call hXm hX hK).differentiableAt⟩
   have h := hd.hasDerivAt
   have hneg : Tendsto (fun t : ℝ ↦ -t) (𝓝[>] 0) (𝓝[<] 0) := by

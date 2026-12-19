@@ -116,7 +116,8 @@ theorem kirk_variance_sub_weighted {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : 
 effective variance collapses to exactly the Margrabe effective variance
 `σ₁² + σ₂² − 2ρσ₁σ₂` — the one point where the spread-option payoff
 `max(S¹ − S² − K, 0)` is the *exact* exchange-option payoff. The price-level collapse to
-`margrabePrice` is `kirkSpreadPrice_zero_eq_margrabe`. -/
+`margrabeFormula` is `kirkSpreadFormula_zero_eq_margrabeFormula`. The corresponding proxy
+value is identified by `kirkSpreadPrice_zero_eq_margrabe`. -/
 theorem kirkEffectiveVariance_zero_eq_margrabe (S2 σ1 σ2 ρ : ℝ) (hS2 : S2 ≠ 0) :
     kirkEffectiveVariance S2 0 σ1 σ2 ρ = σ1 ^ 2 + σ2 ^ 2 - 2 * ρ * σ1 * σ2 := by
   unfold kirkEffectiveVariance kirkWeight
@@ -136,23 +137,46 @@ already present-value spot quantities, so no further discounting applies),
 and effective volatility `√(kirkEffectiveVariance S²₀ (K·e^{-rT}) σ₁ σ₂ ρ)`.
 Documented as an **approximation**: this is Kirk's (1995) heuristic, not the
 exact discounted expected payoff of `max(S¹_T − S²_T − K, 0)`. -/
-noncomputable def kirkSpreadPrice (S1 S2 K r σ1 σ2 ρ T : ℝ) : ℝ :=
-  bsVGarman S1 (S2 + kirkDiscountedStrike K r T) 1
+noncomputable def kirkSpreadFormula (S1 S2 K r σ1 σ2 ρ T : ℝ) : ℝ :=
+  bsGarmanCallFormula S1 (S2 + kirkDiscountedStrike K r T) 1
     (Real.sqrt (kirkEffectiveVariance S2 (kirkDiscountedStrike K r T) σ1 σ2 ρ)) T
+
+/-- The value of Kirk's lognormal proxy for the spread claim. The cash strike is discounted
+at the contract's maturity before combining it with the second asset. -/
+noncomputable def kirkSpreadPrice (S1 S2 K r σ1 σ2 ρ T : ℝ) : ℝ :=
+  let cashStrike := kirkDiscountedStrike K r T.toNNReal
+  bsGarmanCallPrice S1 (S2 + cashStrike) 1
+    (Real.sqrt (kirkEffectiveVariance S2 cashStrike σ1 σ2 ρ)) T
+
+/-- Kirk's proxy value has its analytic formula when the spot, effective strike, effective
+volatility and maturity are positive. -/
+theorem kirkSpreadPrice_eq_formula {S1 S2 K r σ1 σ2 ρ T : ℝ} (hS : 0 < S1)
+    (hK : 0 < S2 + kirkDiscountedStrike K r T)
+    (hV : 0 < kirkEffectiveVariance S2 (kirkDiscountedStrike K r T) σ1 σ2 ρ) (hT : 0 < T) :
+    kirkSpreadPrice S1 S2 K r σ1 σ2 ρ T = kirkSpreadFormula S1 S2 K r σ1 σ2 ρ T := by
+  rw [kirkSpreadPrice, Real.coe_toNNReal _ hT.le, kirkSpreadFormula,
+    bsGarmanCallPrice_eq_formula hS hK zero_lt_one (Real.sqrt_pos.mpr hV) hT]
 
 /-- **Kirk's price collapses to the Margrabe price at `K = 0`, for every `r`** (and `S²₀ ≠ 0`): the
 discounted cash strike `kirkDiscountedStrike 0 r T` is `0` regardless of `r` (nothing to
 discount), so the pseudo-asset is `S²₀` itself, the effective variance is Margrabe's
-(`kirkEffectiveVariance_zero_eq_margrabe`), and `kirkSpreadPrice` is `margrabePrice` at the
+(`kirkEffectiveVariance_zero_eq_margrabe`), and `kirkSpreadFormula` is `margrabeFormula` at the
 Margrabe volatility `√(σ₁² + σ₂² − 2ρσ₁σ₂)` — the point where the spread payoff
 `max(S¹ − S² − K, 0)` is the exchange-option payoff. -/
+theorem kirkSpreadFormula_zero_eq_margrabeFormula (S1 r σ1 σ2 ρ T : ℝ) {S2 : ℝ} (hS2 : S2 ≠ 0) :
+    kirkSpreadFormula S1 S2 0 r σ1 σ2 ρ T =
+      margrabeFormula S1 S2 (Real.sqrt (σ1 ^ 2 + σ2 ^ 2 - 2 * ρ * σ1 * σ2)) T := by
+  rw [← kirkEffectiveVariance_zero_eq_margrabe S2 σ1 σ2 ρ hS2]
+  unfold kirkSpreadFormula kirkDiscountedStrike
+  rw [zero_mul, add_zero]
+  exact (margrabeFormula_eq_bsGarmanCallFormula S1 S2 _ T).symm
+
+/-- At zero cash strike the Kirk proxy is the exchange-option value. -/
 theorem kirkSpreadPrice_zero_eq_margrabe (S1 r σ1 σ2 ρ T : ℝ) {S2 : ℝ} (hS2 : S2 ≠ 0) :
     kirkSpreadPrice S1 S2 0 r σ1 σ2 ρ T =
       margrabePrice S1 S2 (Real.sqrt (σ1 ^ 2 + σ2 ^ 2 - 2 * ρ * σ1 * σ2)) T := by
   rw [← kirkEffectiveVariance_zero_eq_margrabe S2 σ1 σ2 ρ hS2]
-  unfold kirkSpreadPrice kirkDiscountedStrike
-  rw [zero_mul, add_zero]
-  exact (margrabePrice_eq_bsVGarman S1 S2 _ T).symm
+  simp only [kirkSpreadPrice, kirkDiscountedStrike, zero_mul, add_zero, margrabePrice]
 
 /-- **At zero strike Kirk's price is the expected spread payoff.** For two Black–Scholes
 terminals driven by a jointly Gaussian pair of standard normals with covariance `ρ`, and a

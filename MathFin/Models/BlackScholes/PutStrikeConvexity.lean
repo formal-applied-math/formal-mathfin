@@ -15,17 +15,17 @@ public import MathFin.Models.BlackScholes.StrikeGreeks
 
 The put price's second `K`-derivative matches the call's:
 
-  `∂²_K bsP = e^{-rτ} · ϕ(d₂) / (K σ √τ)`,
+  `∂²_K bsPutFormula = e^{-rτ} · ϕ(d₂) / (K σ √τ)`,
 
-since `bsP(K) − bsV(K) = K · e^{-rτ} − S` is linear in `K`. A clean expression
+since `bsPutFormula(K) − bsCallFormula(K) = K · e^{-rτ} − S` is linear in `K`. A clean expression
 of put-call symmetry at the strike-convexity level.
 
 ## Main results
 
-* `hasDerivAt_bsP_KK`: the K-derivative of `e^{-rτ} · Φ(−d₂)` is
+* `hasDerivAt_bsPutFormula_KK`: the K-derivative of `e^{-rτ} · Φ(−d₂)` is
   `e^{-rτ} · ϕ(d₂) / (K σ √τ)` (PDF evenness `gaussianPDFReal_zero_one_neg` now lives
   in `Probability.Gaussian.StandardNormal`).
-* `hasDerivAt_deriv_bsP_K`: `∂²_K bsP = e^{-rτ} · ϕ(d₂) / (K σ √τ)`, for the price
+* `hasDerivAt_deriv_bsPutFormula_K`: `∂²_K bsPutFormula = e^{-rτ} · ϕ(d₂) / (K σ √τ)`, for the price
   itself.
 
 ## References
@@ -45,11 +45,11 @@ namespace MathFin
 open Real ProbabilityTheory
 
 /-- **The put's second strike-derivative formula**: the K-derivative of
-`∂_K bsP = e^{-rτ} · Φ(−d₂)` (from `Models.BlackScholes.StrikeGreeks`) is
+`∂_K bsPutFormula = e^{-rτ} · Φ(−d₂)` (from `Models.BlackScholes.StrikeGreeks`) is
 `e^{-rτ} · ϕ(d₂) / (K σ √τ)`,
-the call's value (`hasDerivAt_deriv_bsV_K`). The second derivative of the put price itself is
-`hasDerivAt_deriv_bsP_K`. -/
-private lemma hasDerivAt_bsP_KK {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
+the same as for the call formula (`hasDerivAt_deriv_bsCallFormula_K`). The second derivative
+of the put formula is `hasDerivAt_deriv_bsPutFormula_K`. -/
+private lemma hasDerivAt_bsPutFormula_KK {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :
     HasDerivAt (fun k ↦ Real.exp (-(r * τ)) * Phi (-bsd2 S k r σ τ))
       (Real.exp (-(r * τ)) *
@@ -73,14 +73,15 @@ private lemma hasDerivAt_bsP_KK {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
   field_simp
 
 /-- **Second strike-derivative of the put**: `∂²P/∂K² = e^{-rτ} · ϕ(d₂) / (K σ √τ)`, for the
-price itself: `∂_K bsP = e^{-rτ} Φ(−d₂)` on all of `K > 0` (`hasDerivAt_bsP_K`), and its
-derivative is the formula of `hasDerivAt_bsP_KK`. -/
-theorem hasDerivAt_deriv_bsP_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
+formula: `∂_K bsPutFormula = e^{-rτ} Φ(−d₂)` on all of `K > 0` (`hasDerivAt_bsPutFormula_K`),
+and its
+derivative is the formula of `hasDerivAt_bsPutFormula_KK`. -/
+theorem hasDerivAt_deriv_bsPutFormula_K {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
     {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :
-    HasDerivAt (deriv fun k ↦ bsP k r σ S τ)
+    HasDerivAt (deriv fun k ↦ bsPutFormula k r σ S τ)
       (Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) / (K * σ * Real.sqrt τ)) K :=
   hasDerivAt_deriv_of_eventually
-    ((eventually_gt_nhds hK).mono fun _ hk ↦ hasDerivAt_bsP_K hS hσ hk hτ)
-    (hasDerivAt_bsP_KK hS hσ hK hτ)
+    ((eventually_gt_nhds hK).mono fun _ hk ↦ hasDerivAt_bsPutFormula_K hS hσ hk hτ)
+    (hasDerivAt_bsPutFormula_KK hS hσ hK hτ)
 
 end MathFin

@@ -9,6 +9,7 @@ public import MathFin.Probability.Brownian.MartingaleRepresentation
 public import MathFin.Pricing.ReplicationPricing
 public import MathFin.Pricing.EquivMartingaleMeasure
 public import MathFin.Pricing.Market
+public import MathFin.Pricing.UpperPrice
 
 /-!
 # Market completeness: replication, superreplication, and the pricing measure
@@ -76,12 +77,9 @@ Delbaen–Schachermayer boundary: reaching it is additive (a new characterisatio
 not a rewrite of what is here.
 
 `superReplication_eq_emm_price` is the **continuous-time** superreplication duality: the least
-initial wealth from which some Itô-integrable strategy dominates `H` equals `𝔼_μ[H]`. It does
-**not** close the finite-state gap recorded in `Pricing/SuperhedgingDuality`, whose
-one-period matrix model proves only the bound `EMM price ≤ superreplication cost`, its reverse
-direction needing a Farkas/closedness fact unavailable at this pin. The two equalities hold for
-structurally different reasons — separation there, martingale representation here — and neither
-implies the other.
+initial wealth from which some Itô-integrable strategy dominates `H` equals `𝔼_μ[H]` by
+martingale representation. The one-period finite-state duality in `Risk/Superhedging` uses
+convex separation of the return–payoff hull.
 
 ## Main definitions
 
@@ -113,6 +111,8 @@ implies the other.
 * `Market.superReplicationPrice_eq_price` — in such a market, the superreplication price of a
   contract whose deflated present value is in `L²` and known at `T` is its price `Market.price`
   under every such measure, which is a pricing measure.
+* `Market.superPrice_eq_superReplicationPrice` — the upper price over those gains-neutral
+  pricing measures is the superreplication price.
 
 ## References
 
@@ -359,5 +359,25 @@ theorem Market.superReplicationPrice_eq_price (hBmeas : ∀ t, Measurable (B t))
     Market.price_contract]
   simp only [Contract.value_eq_integral]
   exact integral_congr_ae (hQ.ae_le hc.coeFn_toLp)
+
+/-- The upper price over the gains-neutral pricing measures is the Brownian superreplication
+price. The reference pricing measure belongs to the family. -/
+theorem Market.superPrice_eq_superReplicationPrice (hBmeas : ∀ t, Measurable (B t))
+    (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) {ι : Type*} {M : Market ι Ω} {T : ℝ≥0}
+    (h𝓕 : M.𝓕 T = ItoIntegralL2.natFiltration hBmeas T) (hμ : M.IsPricingMeasure T μ)
+    (c : Contract ι)
+    (hc : MemLp (fun ω ↦ c.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)) 2 μ)
+    (hcT : AEStronglyMeasurable[ItoIntegralL2.natFiltration hBmeas T]
+      (fun ω ↦ c.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)) μ) :
+    M.superPrice T c {Q | Q ≪ μ ∧ PricesGainsAtZero hB T hBmeas Q} =
+      superReplicationPrice hB T hBmeas
+        (fun ω ↦ c.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)) := by
+  refine Market.superPrice_eq_of_price_eq
+    (A := {Q : Measure Ω | Q ≪ μ ∧ PricesGainsAtZero hB T hBmeas Q}) ?_ ?_
+  · exact ⟨μ, hμ, Measure.AbsolutelyContinuous.rfl, pricesGainsAtZero_self hB T hBmeas⟩
+  · intro Q hQ
+    have hprob := hQ.1.isProb
+    exact (Market.superReplicationPrice_eq_price hB hBmeas hBcont h𝓕 hμ c hc hcT
+      hQ.2.1 hQ.2.2).2.symm
 
 end MathFin

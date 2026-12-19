@@ -18,8 +18,8 @@ strike-derivative of the European call price:
 
   `f_{S_T}(K) = e^{rT} · ∂²_K C(K)`.
 
-Specialising to the BS model: `∂²_K bsV = e^{-rT} · ϕ(d_2)/(K σ √T)`
-(`hasDerivAt_deriv_bsV_K` in `StrikeGreeks.lean`), so
+Specialising to the BS model: `∂²_K bsCallFormula = e^{-rT} · ϕ(d_2)/(K σ √T)`
+(`hasDerivAt_deriv_bsCallFormula_K` in `StrikeGreeks.lean`), so
 
   `f_{S_T}(K) = ϕ(d_2(K)) / (K σ √T)`,
 
@@ -43,14 +43,14 @@ infinitesimal manifestation of a convexity chain:
 2. Risk-neutral expectation preserves convexity: integration against a positive
    measure does, for any law with a finite mean (`convexOn_integral_call`; the
    finite-state form is `callPrice_finiteState_convexOn_K`).
-3. So the call **price** `K ↦ bsV K r σ S T` is convex in `K`.
-4. So `∂²_K bsV ≥ 0`.
-5. By Breeden-Litzenberger, `∂²_K bsV = e^{-rT} · f_{S_T}(K)`, so
+3. So the call **price** `K ↦ bsCallFormula K r σ S T` is convex in `K`.
+4. So `∂²_K bsCallFormula ≥ 0`.
+5. By Breeden-Litzenberger, `∂²_K bsCallFormula = e^{-rT} · f_{S_T}(K)`, so
    `f_{S_T}(K) ≥ 0`.
 
 Every step is formal. Step 3 is step 2 for the standard normal law, the
 Black–Scholes price being the discounted expected payoff (`bs_call_formula`,
-`convexOn_bsV_K`); it does not use the sign of the closed form. The
+`convexOn_bsCallFormula_K`); it does not use the sign of the closed form. The
 positivity of the standard normal law still enters, as `ϕ ≥ 0` inside
 `bs_call_formula` (Mathlib's `integral_gaussianReal_eq_integral_smul`), and that
 is also the fact `lognormalTerminalPDF_nonneg` uses. So the two proofs of the
@@ -65,7 +65,7 @@ the formula, and `lognormalTerminalPDF_nonneg_via_strike_convexity`, steps
 
 ## Main results
 
-* `breedenLitzenberger`: `∂²_K bsV(K) = e^{-rT} · lognormalTerminalPDF(K)`.
+* `breedenLitzenberger`: `∂²_K bsCallFormula(K) = e^{-rT} · lognormalTerminalPDF(K)`.
 * `lognormalTerminalPDF_nonneg`: `0 ≤ lognormalTerminalPDF`, directly.
 * `lognormalTerminalPDF_nonneg_via_strike_convexity`: the same, from the strike
   convexity of the price.
@@ -94,13 +94,14 @@ noncomputable def lognormalTerminalPDF (S_0 r σ T K : ℝ) : ℝ :=
 
 /-- **Breeden-Litzenberger formula** under the Black-Scholes model: the second
 strike-derivative of the call price is the discounted lognormal density,
-`∂²C/∂K² = e^{-rT} · lognormalTerminalPDF(K)`. This is `hasDerivAt_deriv_bsV_K` with the value
+`∂²C/∂K² = e^{-rT} · lognormalTerminalPDF(K)`. This is `hasDerivAt_deriv_bsCallFormula_K` with the
+value
 read as a density, since `lognormalTerminalPDF` unfolds to `ϕ(d₂) / (K σ √T)`. -/
 theorem breedenLitzenberger {S_0 r σ : ℝ} (hS : 0 < S_0) (hσ : 0 < σ)
     {K T : ℝ} (hK : 0 < K) (hT : 0 < T) :
-    HasDerivAt (deriv fun k ↦ bsV k r σ S_0 T)
+    HasDerivAt (deriv fun k ↦ bsCallFormula k r σ S_0 T)
       (Real.exp (-(r * T)) * lognormalTerminalPDF S_0 r σ T K) K :=
-  (hasDerivAt_deriv_bsV_K hS hσ hK hT).congr_deriv (mul_div_assoc _ _ _)
+  (hasDerivAt_deriv_bsCallFormula_K hS hσ hK hT).congr_deriv (mul_div_assoc _ _ _)
 
 /-- **Implied PDF non-negativity**, directly: `ϕ ≥ 0` and `K σ √T > 0`. The route through the
 strike convexity of the price is `lognormalTerminalPDF_nonneg_via_strike_convexity`. That
@@ -120,25 +121,25 @@ theorem lognormalTerminalPDF_nonneg
 
 The proof of `lognormalTerminalPDF_nonneg` above uses direct positivity of the
 gaussian PDF (one-line). This section records the **structural derivation**
-through `convexOn_bsV_K`, exhibiting PDF non-negativity as the
+through `convexOn_bsCallFormula_K`, exhibiting PDF non-negativity as the
 infinitesimal face of the K-convexity principle: convexity makes
-`0 ≤ ∂²_K bsV` (`deriv_deriv_nonneg_of_convexOn`), and Breeden-Litzenberger
-identifies `∂²_K bsV` with `e^{-rT} · PDF(K)`. -/
+`0 ≤ ∂²_K bsCallFormula` (`deriv_deriv_nonneg_of_convexOn`), and Breeden-Litzenberger
+identifies `∂²_K bsCallFormula` with `e^{-rT} · PDF(K)`. -/
 
 /-- **PDF non-negativity as a corollary of strike convexity**, the sign of the density derived
 from the convexity of the payoff.
 
 The derivation chain made explicit:
 
-1. `convexOn_bsV_K`: the BS call *price* is convex in K on `(0, ∞)`.
-2. `deriv_deriv_nonneg_of_convexOn`: so `0 ≤ ∂²_K bsV` there, since its strike
+1. `convexOn_bsCallFormula_K`: the BS call *price* is convex in K on `(0, ∞)`.
+2. `deriv_deriv_nonneg_of_convexOn`: so `0 ≤ ∂²_K bsCallFormula` there, since its strike
    derivative is monotone (`ConvexOn.monotoneOn_deriv`).
-3. `breedenLitzenberger`: `∂²_K bsV = e^{-rT} · PDF`.
+3. `breedenLitzenberger`: `∂²_K bsCallFormula = e^{-rT} · PDF`.
 4. So `0 ≤ e^{-rT} · PDF`. Dividing by positive `e^{-rT}` gives the result.
 
 The complementary `lognormalTerminalPDF_nonneg` proof above is shorter
 (direct gaussian-PDF positivity); this proof takes the sign from
-`bsV`-convexity. `convexOn_bsV_K` comes from the convexity of the
+`bsCallFormula`-convexity. `convexOn_bsCallFormula_K` comes from the convexity of the
 payoff integrated against the standard normal law (`convexOn_integral_call`,
 `bs_call_formula`), not from the sign of the closed form. The positivity of that
 law still enters: `bs_call_formula` evaluates the Gaussian integral through
@@ -148,8 +149,8 @@ their root; this one explains the sign rather than reading it off the formula. -
 theorem lognormalTerminalPDF_nonneg_via_strike_convexity
     {S_0 r σ T K : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
     0 ≤ lognormalTerminalPDF S_0 r σ T K := by
-  have h := deriv_deriv_nonneg_of_convexOn (convexOn_bsV_K (r := r) hS₀ hσ hT) isOpen_Ioi
-    (fun _ hk ↦ (hasDerivAt_bsV_K hS₀ hσ hk hT).differentiableAt) (Set.mem_Ioi.mpr hK)
+  have h := deriv_deriv_nonneg_of_convexOn (convexOn_bsCallFormula_K (r := r) hS₀ hσ hT) isOpen_Ioi
+    (fun _ hk ↦ (hasDerivAt_bsCallFormula_K hS₀ hσ hk hT).differentiableAt) (Set.mem_Ioi.mpr hK)
   rw [(breedenLitzenberger hS₀ hσ hK hT).deriv] at h
   exact (mul_nonneg_iff_of_pos_left (Real.exp_pos _)).mp h
 

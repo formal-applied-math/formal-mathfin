@@ -78,6 +78,7 @@ theorem brownianUsualAmericanPut_eq_raw_of_pos {K r q σ S : ℝ}
 theorem brownianGridPrice_tendsto_canonical {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ) :
     Tendsto (fun n => brownianGridPrice 1 k h (Real.sqrt 2) t.toNNReal (gridStep n) x)
       atTop (𝓝 (canonicalPrice k h x t)) :=
-  brownianGridPrice_tendsto_usual (by norm_num) hk t.toNNReal x
+  canonicalPrice_eq_brownianUsualAmericanPut k h x t ▸
+    brownianGridPrice_tendsto_usual zero_le_one hk t.toNNReal x
 
 end MathFin.BlackScholes.AmericanPut.Stopping

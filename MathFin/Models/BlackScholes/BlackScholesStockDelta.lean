@@ -14,7 +14,8 @@ public import MathFin.Models.BlackScholes.BlackScholesStockHedge
 
 `europeanCall_hedge_in_stock` (`BlackScholesStockHedge`) gives a unique holding `ψ` in the
 discounted stock, in the `L²` integral against `stockVol`, whose terminal wealth is the call's
-discounted payoff at initial wealth `bsV`. `europeanCall_deltaHedge` (`BlackScholesHedge`) gives
+discounted payoff at initial wealth `bsCallPrice`. `europeanCall_deltaHedge` (`BlackScholesHedge`)
+gives
 the delta hedge in the localised integral `predItoIntegral`, up to every `T' < T`. This file joins
 the two: `ψ` is the delta `Φ(d₁(S_t, T − t))` (`hedgeDelta`), almost everywhere for the bracket
 measure of the stock.
@@ -32,7 +33,8 @@ The route is the one the integrals dictate.
   (`tendsto_hedge_europeanCall_payoff`), and the `L²` Itô process is `L²`-continuous in time with
   value the terminal integral at `T` (`itoIntegralProcessGen_l2_continuous`,
   `itoProcessCLM_terminal_eq`). Almost sure and in-measure limits agree
-  (`tendstoInMeasure_ae_unique`), so the payoff is `bsV` plus the terminal integral of the delta
+  (`tendstoInMeasure_ae_unique`), so the payoff is `bsCallPrice` plus the terminal integral of the
+  delta
   hedge integrand (`europeanCall_payoff_eq_value_add_itoIntegral`).
 * A holding `ψ` with the same terminal wealth has `ψ φ` and the class of the delta hedge
   integrand equal, by injectivity of the Itô isometry, hence `ψ = Δ` wherever
@@ -45,7 +47,8 @@ The route is the one the integrals dictate.
 ## Main results
 
 * `BlackScholes.europeanCall_payoff_eq_value_add_itoIntegral`: the discounted payoff of the call is
-  `bsV` plus the `L²` Itô integral over `[0, T]` of the delta hedge integrand, almost surely.
+  `bsCallPrice` plus the `L²` Itô integral over `[0, T]` of the delta hedge integrand, almost
+  surely.
 * `BlackScholes.europeanCall_hedge_in_stock_eq_delta`: the replicating holding in the stock exists,
   is unique, and is the delta `Φ(d₁(S_t, T − t))` almost everywhere for the bracket measure.
 
@@ -146,7 +149,8 @@ theorem continuousOn_deltaHedgeIntegrand (hBcont : ∀ ω, Continuous fun s : �
 /-! ### The delta hedge identity in the `L²` Itô process -/
 
 /-- **The delta hedge in the `L²` Itô process.** For `T' < T`, almost surely the discounted call
-price at `T'` is `bsV K r σ S₀ T` plus the value at `T'` of the `L²` Itô process, at horizon `T`,
+price at `T'` is `bsCallPrice K r σ S₀ T` plus the value at `T'` of the `L²` Itô process, at horizon
+`T`,
 of the class of the delta hedge integrand. This is `europeanCall_deltaHedge` at `t = T'`, with the
 localised integral `predItoIntegral` replaced by the `L²` one
 (`ae_predItoIntegral_eq_itoProcessCLM`, then the horizon `T'` to `T` by
@@ -155,8 +159,8 @@ theorem europeanCall_deltaHedge_eq_itoProcessCLM (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) {T : ℝ≥0}
     (hT : 0 < (T : ℝ)) {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) {T' : ℝ≥0}
     (hT' : T' < T) :
-    (fun ω ↦ Real.exp (-(r * T')) * bsV K r σ (pathAssets S_0 r σ B () T' ω) (T - T'))
-      =ᵐ[μ] fun ω ↦ bsV K r σ S_0 T
+    (fun ω ↦ Real.exp (-(r * T')) * bsCallPrice K r σ (pathAssets S_0 r σ B () T' ω) (T - T'))
+      =ᵐ[μ] fun ω ↦ bsCallPrice K r σ S_0 T
         + (itoProcessCLM hB T T' hBmeas
             (deltaHedgeLp hB hBmeas hBcont T K r σ S_0 T) : Ω → ℝ) ω := by
   have hpred := deltaHedgeIntegrand_isStronglyPredictable hBmeas hBcont K r σ S_0 (T : ℝ)
@@ -178,13 +182,14 @@ theorem europeanCall_deltaHedge_eq_itoProcessCLM (hB : IsPreBrownianReal B μ)
         (deltaHedgeLp hB hBmeas hBcont T K r σ S_0 T) : Ω → ℝ) ω := by
     rw [← hLp]
     exact h2
-  rw [h1 T' ⟨zero_le, le_rfl⟩, value_europeanCall_pathAssets hB hT hS₀ hK hσ, h3]
+  rw [h1 T' ⟨zero_le, le_rfl⟩, value_europeanCall_pathAssets hB hT, h3]
 
 /-! ### The payoff is the value plus the terminal integral of the delta hedge -/
 
 /-- **The call's discounted payoff is its price plus the `L²` Itô integral of the delta hedge.**
 Almost surely, the discounted payoff of `europeanCall K T` on the Black–Scholes stock is
-`bsV K r σ S₀ T + ∫₀ᵀ Δ σ S̃ dB`, the integral being the terminal `L²` Itô integral of the class of
+`bsCallPrice K r σ S₀ T + ∫₀ᵀ Δ σ S̃ dB`, the integral being the terminal `L²` Itô integral of the
+class of
 the delta hedge integrand `σ e^{−rs} S_s Φ(d₁(S_s, T − s))`. At `T' < T` this is
 `europeanCall_deltaHedge_eq_itoProcessCLM`; the passage `T' → T` combines the almost sure limit
 `tendsto_hedge_europeanCall_payoff` with the `L²`-continuity of the Itô process in time, the limits
@@ -194,15 +199,16 @@ theorem europeanCall_payoff_eq_value_add_itoIntegral (hB : IsPreBrownianReal B �
     (hT : 0 < (T : ℝ)) {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) :
     (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
         (scenarioAt (pathAssets S_0 r σ B) ω))
-      =ᵐ[μ] fun ω ↦ bsV K r σ S_0 T
+      =ᵐ[μ] fun ω ↦ bsCallPrice K r σ S_0 T
         + (itoIntegralCLM hB T hBmeas
             (deltaHedgeLp hB hBmeas hBcont T K r σ S_0 T) : Ω → ℝ) ω := by
   obtain ⟨u, -, hu, hlim⟩ := exists_seq_strictMono_tendsto' (NNReal.coe_pos.1 hT)
   have hlim' : Tendsto u atTop (𝓝[<] T) :=
     tendsto_nhdsWithin_iff.2 ⟨hlim, Eventually.of_forall fun n ↦ (hu n).2⟩
   -- the discounted call prices, less the price, are the `L²` Itô processes of the delta hedge
-  have h1 (n : ℕ) : (fun ω ↦ Real.exp (-(r * u n)) * bsV K r σ (pathAssets S_0 r σ B () (u n) ω)
-        (T - u n) - bsV K r σ S_0 T)
+  have h1 (n : ℕ) : (fun ω ↦ Real.exp (-(r * u n)) * bsCallPrice K r σ (pathAssets S_0 r σ B () (u
+    n) ω)
+        (T - u n) - bsCallPrice K r σ S_0 T)
       =ᵐ[μ] ⇑(itoProcessCLM hB T (u n) hBmeas
         (deltaHedgeLp hB hBmeas hBcont T K r σ S_0 T)) := by
     filter_upwards [europeanCall_deltaHedge_eq_itoProcessCLM hB hBmeas hBcont hT hS₀ hK hσ
@@ -211,9 +217,10 @@ theorem europeanCall_payoff_eq_value_add_itoIntegral (hB : IsPreBrownianReal B �
     ring
   -- they converge almost surely to the payoff less the price ...
   have hae : TendstoInMeasure μ (fun n ω ↦ Real.exp (-(r * u n))
-        * bsV K r σ (pathAssets S_0 r σ B () (u n) ω) (T - u n) - bsV K r σ S_0 T) atTop
+        * bsCallPrice K r σ (pathAssets S_0 r σ B () (u n) ω) (T - u n) - bsCallPrice K r σ S_0 T)
+          atTop
       fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
-        (scenarioAt (pathAssets S_0 r σ B) ω) - bsV K r σ S_0 T :=
+        (scenarioAt (pathAssets S_0 r σ B) ω) - bsCallPrice K r σ S_0 T :=
     tendstoInMeasure_of_tendsto_ae
       (fun n ↦ (Lp.aestronglyMeasurable (itoProcessCLM hB T (u n) hBmeas
         (deltaHedgeLp hB hBmeas hBcont T K r σ S_0 T))).congr (h1 n).symm)
@@ -235,7 +242,8 @@ theorem europeanCall_payoff_eq_value_add_itoIntegral (hB : IsPreBrownianReal B �
 /-! ### The holding is the delta -/
 
 /-- **A holding with the call's terminal wealth is the delta.** If `ψ` replicates the discounted
-payoff of `europeanCall K T` at initial wealth `bsV` in the price `S₀ + (stockVol●B)`, then `ψ` is
+payoff of `europeanCall K T` at initial wealth `bsCallPrice` in the price `S₀ + (stockVol●B)`, then
+`ψ` is
 almost everywhere, for the bracket measure of `stockVol`, the delta process
 `Φ(d₁(S_t, T − t))`. The holding times the volatility `φ = σ S̃` and the class of the delta hedge
 integrand have the same terminal integral, hence are equal (the Itô isometry is injective); and
@@ -246,7 +254,7 @@ theorem ae_eq_hedgeDelta_of_replicates (hB : IsPreBrownianReal B μ)
     (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)))
     (hψ : (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
           (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
-        fun ω ↦ bsV K r σ S_0 T
+        fun ω ↦ bsCallPrice K r σ S_0 T
           + (itoIntegralAgainstCLM hB T hBmeas (stockVol hB hBmeas hBcont T S_0 σ) ψ :
               Ω → ℝ) ω) :
     ⇑ψ =ᵐ[bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)]
@@ -293,7 +301,7 @@ theorem ae_eq_hedgeDelta_of_replicates (hB : IsPreBrownianReal B μ)
 /-- **In Black–Scholes the call is replicated by the delta, held in the stock.** Let `B` be a
 Brownian motion with continuous paths, `T > 0`, and `S₀, K, σ > 0`. There is a unique holding `ψ`
 in the price `S₀ + (stockVol●B)` — the discounted stock — such that the discounted payoff of
-`europeanCall K T` is `bsV K r σ S₀ T + ∫₀ᵀ ψ dS̃` almost surely, and it is the delta:
+`europeanCall K T` is `bsCallPrice K r σ S₀ T + ∫₀ᵀ ψ dS̃` almost surely, and it is the delta:
 `ψ_t = Φ(d₁(S_t, T − t))` for the bracket measure of the stock, that is almost everywhere on
 `(0, T] × Ω` for the predictable measure weighted by `(σ S̃)²`.
 
@@ -305,7 +313,7 @@ theorem europeanCall_hedge_in_stock_eq_delta (hB : IsPreBrownianReal B μ)
     ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)),
       (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
           (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
-        (fun ω ↦ bsV K r σ S_0 T
+        (fun ω ↦ bsCallPrice K r σ S_0 T
           + (itoIntegralAgainstCLM hB T hBmeas (stockVol hB hBmeas hBcont T S_0 σ) ψ :
               Ω → ℝ) ω) ∧
       ⇑ψ =ᵐ[bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)]

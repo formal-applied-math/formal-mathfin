@@ -9,6 +9,8 @@ public import MathFin.Models.BlackScholes.American.Stopping.Classical.SmoothPric
 public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Topology.Sheaves.Presheaf
 
+public import MathFin.Probability.Analysis.QuadraticRoots
+
 /-! # A stationary payoff-matching upper barrier
 
 The cap is a supersolution. Its exponential branch is tangent to the payoff at `d` and is an
@@ -40,7 +42,7 @@ upper support even at the join. With `m` the positive root of `m² + (h + 1 − 
   differentiable at the join with slope `−e^d`, that of the intrinsic value (smooth pasting).
 * `stationaryPutCap_ode`: above the join the cap solves `u'' + (k − h − 1) u' − k u = 0` when
   `k + (k-h-1) m - m² = 0`.
-* `stationaryPutCap_upper_support`: under `0 ≤ k`, `0 ≤ h ≤ k`, `m > 0`, `d < 0`,
+* `stationaryPutCap_upper_support`: under `0 ≤ k`, `0 ≤ h`, `m > 0`, `d < 0`,
   `exp d = m/(1+m)` and `0 ≤ k + (k-h-1) m - m²`, for every `z` and `ε ≥ 0` there is a function
   `C²` at `z` that equals the cap plus `ε` at `z`, dominates it nearby, and has nonnegative
   pricing operator at `z`.
@@ -166,7 +168,7 @@ theorem pricingOperator_add_constant (F : ℝ × ℝ → ℝ) (k h ε : ℝ) (z 
   ring
 
 theorem stationaryPutCap_upper_support {k h m d : ℝ} (hk : 0 ≤ k)
-    (hh : 0 ≤ h) (hhk : h ≤ k) (hm : 0 < m) (hd0 : d < 0)
+    (hh : 0 ≤ h) (hm : 0 < m) (hd0 : d < 0)
     (hd : Real.exp d = m / (1 + m)) (hmQ : 0 ≤ k + (k - h - 1) * m - m ^ 2)
     {ε : ℝ} (hε : 0 ≤ ε) (z : ℝ × ℝ) :
     ∃ F : ℝ × ℝ → ℝ, ContDiffAt ℝ 2 F z ∧ F z = stationaryPutCap m d z.1+ε ∧
@@ -178,9 +180,12 @@ theorem stationaryPutCap_upper_support {k h m d : ℝ} (hk : 0 ≤ k)
     · filter_upwards [(isOpen_lt continuous_fst continuous_const).mem_nhds hx] with w hw
       simp only [stationaryPutCap,ite_eq_left (show w.1 ≤ d from hw.le),le_refl]
     · rw [pricingOperator_add_constant,intrinsic_pricingOperator]
-      have he : Real.exp z.1 ≤ 1 := Real.exp_le_one_iff.mpr (hx.trans hd0).le
-      have hhx := mul_le_mul_of_nonneg_left he hh
-      nlinarith [mul_nonneg hk hε]
+      have hjoin : h * (m / (1 + m)) ≤ k - m := by
+        rw [← mul_div_assoc, div_le_iff₀ (by positivity : 0 < 1 + m)]
+        nlinarith only [hmQ]
+      have hspot := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hx.le) hh
+      rw [hd] at hspot
+      linarith [mul_nonneg hk hε]
   · refine ⟨fun w => stationaryPutTail m d w.1+ε,?_,?_,?_,?_⟩
     · unfold stationaryPutTail
       fun_prop
@@ -232,24 +237,20 @@ theorem stationaryPutCap_ode {m d k h : ℝ} (hq : k + (k - h - 1) * m - m ^ 2 =
 
 /-- The positive root `m` of `m² + (h + 1 − k) m − k = 0`. -/
 noncomputable def perpetualExponent (k h : ℝ) : ℝ :=
-  (k - h - 1 + Real.sqrt ((k - h - 1) ^ 2 + 4 * k)) / 2
+  positiveRoot (h + 1 - k) k
 
 /-- The join `d = log (m / (1 + m))` of the stationary cap for the root `m`. -/
 noncomputable def perpetualJoin (k h : ℝ) : ℝ :=
   Real.log (perpetualExponent k h / (1 + perpetualExponent k h))
 
-theorem perpetualExponent_pos {k h : ℝ} (hk : 0 < k) : 0 < perpetualExponent k h := by
-  unfold perpetualExponent
-  have : |k - h - 1| < Real.sqrt ((k - h - 1) ^ 2 + 4 * k) := by
-    rw [← Real.sqrt_sq_eq_abs]
-    exact Real.sqrt_lt_sqrt (sq_nonneg _) (by linarith)
-  linarith [neg_abs_le (k - h - 1)]
+theorem perpetualExponent_pos {k h : ℝ} (hk : 0 < k) : 0 < perpetualExponent k h :=
+  (roots_signs (β := h + 1 - k) hk).1
 
 theorem perpetualExponent_quadratic {k h : ℝ} (hk : 0 ≤ k) :
     k + (k - h - 1) * perpetualExponent k h - perpetualExponent k h ^ 2 = 0 := by
+  have hroot := (roots_equations (β := h + 1 - k) hk).1
   unfold perpetualExponent
-  linear_combination (-1 / 4 : ℝ) *
-    Real.sq_sqrt (show 0 ≤ (k - h - 1) ^ 2 + 4 * k by positivity)
+  nlinarith only [hroot]
 
 theorem exp_perpetualJoin {k h : ℝ} (hk : 0 < k) :
     Real.exp (perpetualJoin k h) = perpetualExponent k h / (1 + perpetualExponent k h) :=

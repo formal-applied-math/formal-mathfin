@@ -220,6 +220,46 @@
         "formalization_status": "full",
         "formalization_scope": "For a probability measure Q equivalent to P, deterministic positive gross risk-free rates and adapted integrable payments and values, the discounted gains process admits the given equivalent martingale measure up to the horizon exactly when the one-period risk-neutral pricing recursion holds almost surely under Q. The second statement applies Dalang–Morton–Willinger to the single discounted cum-dividend gains process. Boundedness gives integrability under the measure chosen by the theorem. The result is finite-horizon. Fixed-measure infinite-horizon transversality and completeness are separate results."
       }
+    },
+    {
+      "id": "mf-dcf-miles-ezzell-adjustment",
+      "name": "Miles–Ezzell adjustment under firm income tax, forward direction",
+      "description": "In the default-free finite-horizon model with deterministic market-value debt ratios, common risk-neutral valuation, zero terminal firm values, and deterministic conditional growth of unlevered after-tax cash flows, deterministic unlevered capital costs imply deterministic WACC with the Miles–Ezzell adjustment. The reverse implication and the general debt-payoff case are not proved by this entry.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.DCF.AdjustmentFormulas\n\nopen MeasureTheory MathFin MathFin.DCF\nnamespace DCFBenchmark\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]\n  {F : Filtration ℕ m} {τ : ℝ → ℝ} {τ₀ : ℝ}\n  {Bu Bl Xu Xl D Vu Vl : ℕ → Ω → ℝ} {r l g k : ℕ → ℝ} {T : ℕ}\n\ntheorem benchmark_milesEzzell\n    (h : MarketValueFinancingInputs P Q F τ τ₀ Bu Bl Xu Xl D Vu Vl r l g T)\n    (hu : ValuationInputs P F (firmCashFlowAfterTax τ Bu Xu) Vu k T) :\n    DeterministicCostOfCapital P F (firmCashFlowAfterTax τ Bu Xu) Vl\n      (fun i => (1+k i)*(1-τ₀*r i*l i/(1+r i))-1) T :=\n  MathFin.DCF.milesEzzell_from_unlevered h hu\n\nend DCFBenchmark\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, Theorem 2.13",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "Theorem 2.13, p. 114"
+          }
+        ],
+        "formalization_status": "reduced_core",
+        "formalization_scope": "Finite-horizon forward direction for default-free debt, with nonzero gross factors and firm values where required, deterministic debt ratios and conditional growth of the unlevered after-tax cash flows, and zero terminal firm values. The library separately proves the converse in this same model."
+      }
+    },
+    {
+      "id": "mf-dcf-conditional-market-price",
+      "name": "Discounted cash-flow continuation and conditional market price",
+      "domain": "mathematical_finance",
+      "description": "Under an equivalent martingale measure of discounted gains, the ex-payment DCF value is the conditional market pricing functional for a contract representing the discounted future payments through a cutoff and its discounted continuation, with the market filtration and deflator matching the DCF inputs at the valuation date.",
+      "code": {
+        "lean": "import MathFin.Pricing.DCF.MarketPricing\n\nopen MeasureTheory MathFin MathFin.Contracts MathFin.DCF\nopen scoped NNReal\n\ntheorem dcf_conditional_market_price {ι Ω : Type*} {m : MeasurableSpace Ω}\n    {P Q : Measure Ω} {F : Filtration ℕ m} {M : Market ι Ω}\n    {CF V : ℕ → Ω → ℝ} {r : ℕ → ℝ} {T t u : ℕ} (htu : t ≤ u) (hu : u ≤ T)\n    (hQ : IsEMM F P (discountedGains r CF V) T Q) (hr : ∀ i < T, 0 < 1 + r i)\n    (hCF : ∀ i ≤ t, Integrable (CF i) Q) (hknown : ∀ i ≤ t, Measurable[F i] (CF i))\n    (hF : M.𝓕 t = F t) (hD : ∀ ω, M.deflator t ω = (discountDenom r 0 t)⁻¹)\n    (c : Contract ι)\n    (hPV : (fun ω ↦ c.pathPV (fun s ↦ M.deflator s ω) (scenarioAt M.asset ω)) =\n      discountedGains r CF V u - discountedPayments r CF t) :\n    M.priceAt Q t c =ᵐ[Q] V t :=\n  priceAt_eq_of_discountedGains htu hu hQ hr hCF hknown hF hD c hPV\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, Chapter 1, for the finite continuation formula",
+        "citations": [
+          {
+            "key": "KruschwitzLoeffler2027",
+            "locator": "Chapter 1"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "MathFin compatibility theorem for the existing conditional pricing functional and a DCF gains martingale. The pathwise representation hypothesis identifies the contract's present value with the discounted gains at the cutoff less the accumulated discounted payments through the valuation date. The conclusion is almost sure under the given measure."
+      }
     }
   ]
 }

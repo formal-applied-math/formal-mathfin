@@ -155,7 +155,7 @@ modules = [
 subjects = ["MSC 91G15", "MSC 91G20", "JEL G10"]
 landmarks = [
   "MathFin.Market", "MathFin.Market.IsPricingMeasure", "MathFin.Contracts.Contract",
-  "MathFin.Contracts.HasCashflows.value", "MathFin.changeOfNumeraire",
+  "MathFin.Contracts.HasCashflows.valueOf", "MathFin.changeOfNumeraire",
   "MathFin.IsEMM", "MathFin.ftap_discrete", "MathFin.ftap_two",
   "MathFin.Market.noArbitrage_iff_exists_isPricingMeasure",
   "MathFin.ContinuousMarket.isEMM_noArbitrageSimple",
@@ -203,7 +203,8 @@ modules = [
 subjects = ["MSC 91G20", "JEL G13"]
 landmarks = [
   "MathFin.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure", "MathFin.bs_pde_holds",
-  "MathFin.hasDerivAt_bsV_S",
+  "MathFin.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge",
+  "MathFin.hasDerivAt_bsCallPrice_S",
   "MathFin.bs_delta_hedge_replication", "MathFin.Market.superReplicationPrice_eq_price",
   "MathFin.margrabe_exchange_price", "MathFin.Bachelier.price_europeanCall",
   "MathFin.Contracts.BlackScholes.value_physical_eq_riskNeutral",
@@ -272,7 +273,7 @@ blurb = "Merton and general jump diffusions, the Esscher measure, variance swaps
 modules = ["MathFin.Models.Jumps"]
 subjects = ["MSC 91G20", "MSC 60G51"]
 landmarks = [
-  "MathFin.JumpDiffusionHyp.call_eq_integral_bsV", "MathFin.JumpDiffusionProcess.martingale_iff",
+  "MathFin.JumpDiffusionHyp.call_eq_integral_bsCallFormula", "MathFin.JumpDiffusionProcess.martingale_iff",
   "MathFin.exists_call_esscher_ne_merton", "MathFin.jumpDiffusion_logContract",
 ]
 

@@ -66,6 +66,8 @@ with this as the witness.
 * `pricePath_sub` — its increments are the Itô integral's, which is why `∫ψ dS := ∫ψ dM`.
 * `exists_replicating_strategy_in_price` — every square-integrable `𝓕ᴮ_T`-claim is the
   terminal wealth of a **unique** holding in the price.
+* `superReplicationPrice_eq_sInf_in_price` — the superreplication cost is the infimum over
+  initial capitals for holdings in the price.
 * `pricePathCondExp`, `pricePathCondExp_ae_eq`, `pricePathCondExp_isMartingale`, and
   `exists_adapted_price_martingale` — the adapted version, and the witness it provides.
 
@@ -158,6 +160,31 @@ theorem exists_replicating_strategy_in_price (hBmeas : ∀ t, Measurable (B t))
     rw [← norm_itoIntegralAgainstCLM (hB := hB) T hBmeas σ (ψ' - ψ), map_sub, hsame, sub_self,
       norm_zero]
   exact sub_eq_zero.mp (norm_eq_zero.mp hnorm)
+
+/-- When the volatility is nonzero almost everywhere, holdings in the price generate the same
+terminal gains as the integrands against `B`. The superreplication cost is therefore the
+infimum over initial capitals for holdings in this price. -/
+theorem superReplicationPrice_eq_sInf_in_price (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
+    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hσ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (σ : ℝ≥0 × Ω → ℝ) z ≠ 0)
+    (H : Ω → ℝ) :
+    superReplicationPrice hB T hBmeas H =
+      sInf {x | ∃ ψ : Lp ℝ 2 (bracketMeasure T hBmeas σ),
+        H ≤ᵐ[μ] fun ω ↦ x + itoIntegralAgainstCLM hB T hBmeas σ ψ ω} := by
+  unfold superReplicationPrice
+  congr 1
+  ext x
+  constructor
+  · rintro ⟨φ, hφ⟩
+    obtain ⟨ψ, hψ⟩ : ∃ ψ : Lp ℝ 2 (bracketMeasure T hBmeas σ),
+        mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas))
+          (Lp.stronglyMeasurable σ).measurable ψ = φ :=
+      exists_mulLI_eq (Lp.stronglyMeasurable σ).measurable hσ φ
+    exact ⟨ψ, by simpa only [itoIntegralAgainstCLM_apply, hψ] using hφ⟩
+  · rintro ⟨ψ, hψ⟩
+    exact ⟨mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas))
+      (Lp.stronglyMeasurable σ).measurable ψ,
+      by simpa only [itoIntegralAgainstCLM_apply] using hψ⟩
 
 /-! ### An adapted martingale version of the price -/
 

@@ -22,6 +22,7 @@ anchors = [
   "MathFin.NoArbitrage",
   "MathFin.IsCompleteMarket",
   "MathFin.Contracts.HasCashflows.value",
+  "MathFin.Contracts.HasCashflows.valueOf",
   "MathFin.numeraireMeasure",
   "MathFin.statePricePricing",
   "MathFin.superReplicationPrice",
@@ -32,24 +33,33 @@ anchors = [
 # Definitions that claim to be the price, value or premium of a claim. Each is re-founded
 # through the functional (defined as a price, its closed form a theorem) or reaches it.
 names = [
+  "MathFin.Market.superPrice", "MathFin.Market.lowerPrice",
   # Black–Scholes and its relatives
-  "MathFin.bsV", "MathFin.bsP", "MathFin.bsVDiv", "MathFin.bsVGarman",
-  "MathFin.bsCashDigital", "MathFin.bsAssetDigital", "MathFin.margrabePrice",
+  "MathFin.bsCallPrice", "MathFin.bsPutPrice",
+  # Keep the closed forms visible while the corpus still depends on them.
+  "MathFin.bsCallFormula", "MathFin.bsPutFormula", "MathFin.bsDivCallFormula", "MathFin.bsGarmanCallFormula",
+  "MathFin.bsCashDigitalPrice", "MathFin.bsAssetDigitalPrice", "MathFin.margrabeFormula",
   "MathFin.kirkSpreadPrice", "MathFin.chooserPrice", "MathFin.basketMomentMatchPrice",
   "MathFin.stulzCallMax", "MathFin.stulzCallMin", "MathFin.ptDownOutCall",
+  "MathFin.bsDivCallPrice", "MathFin.bsDivPutPrice", "MathFin.bsGarmanCallPrice",
+  "MathFin.black76CallPrice", "MathFin.margrabePrice", "MathFin.stulzCallMaxPrice",
+  "MathFin.stulzCallMinPrice",
   "MathFin.totalVarianceCall", "MathFin.SVI.blackCall",
   # jumps
   "MathFin.jumpDiffusionCallPrice", "MathFin.jumpDiffusionPutPrice",
-  "MathFin.jumpDiffusionDigitalPrice", "MathFin.mertonCallPrice", "MathFin.mertonPutPrice",
+  "MathFin.jumpDiffusionDigitalPrice", "MathFin.mertonCallFormula", "MathFin.mertonPutFormula",
+  "MathFin.mertonDigitalFormula", "MathFin.mertonCallPrice", "MathFin.mertonPutPrice",
   "MathFin.mertonDigitalPrice",
   # lattices and early exercise
   "MathFin.binomialPrice", "MathFin.binomialOptionPriceOnePeriod", "MathFin.americanPrice",
-  "MathFin.bermudanPrice", "MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice",
-  # rates, credit, forwards (`zcbFormula` is a formula on real dates, so it stays off the trunk until the
-  # rates limb is re-founded; its tie is `Rates.priceAt_pay_eq_zcbFormula`)
-  "MathFin.zcbFormula", "MathFin.bondPriceDisc", "MathFin.bondPriceKeyRate", "MathFin.vasicekBondFormula",
+  "MathFin.bermudanPrice", "MathFin.Market.americanPrice",
+  "MathFin.BlackScholes.AmericanPut.Stopping.canonicalStockPrice",
+  "MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice",
+  # rates, credit, forwards
+  "MathFin.zcbPrice", "MathFin.bondPriceDisc", "MathFin.bondPriceKeyRate", "MathFin.vasicekBondFormula",
+  "MathFin.Rates.vasicekBondPrice",
   "MathFin.cleanPrice",
-  "MathFin.dirtyPrice", "MathFin.bondForwardPrice",
+  "MathFin.dirtyPrice", "MathFin.bondForwardPrice", "MathFin.bondForwardDeliveryPrice",
   "MathFin.schwartzFuturesPrice", "MathFin.schwartzSmithFuturesPrice",
   "MathFin.CVA.cva", "MathFin.Cox.premiumLeg",
   # insurance
@@ -88,7 +98,7 @@ instance = "MathFin.Contracts.bondPrice_deflator_eq_priceAt"
 [[duplicate]]
 concept = "bond price"
 canonical = "MathFin.Contracts.bondPrice"
-members = ["MathFin.zcbFormula", "MathFin.bondPriceDisc", "MathFin.bondPriceKeyRate",
+members = ["MathFin.zcbPrice", "MathFin.bondPriceDisc", "MathFin.bondPriceKeyRate",
            "MathFin.vasicekBondFormula"]
 
 [[duplicate]]
@@ -98,12 +108,73 @@ members = ["MathFin.survivalProbability", "MathFin.hazardSurvival",
            "MathFin.survivalFromIntensity", "MathFin.survivalFromForce"]
 
 [[duplicate]]
-concept = "Black–Scholes call"
-canonical = "MathFin.bsV"
-members = ["MathFin.bsP", "MathFin.bsVDiv", "MathFin.bsVGarman", "MathFin.margrabePrice",
+concept = "Black–Scholes call price and formula"
+canonical = "MathFin.bsCallPrice"
+members = ["MathFin.bsCallFormula"]
+
+[[duplicate]]
+concept = "Black–Scholes put price and formula"
+canonical = "MathFin.bsPutPrice"
+members = ["MathFin.bsPutFormula"]
+
+[[duplicate]]
+concept = "Related Black–Scholes closed forms"
+canonical = "MathFin.bsCallFormula"
+members = ["MathFin.bsPutFormula", "MathFin.bsDivCallFormula", "MathFin.bsGarmanCallFormula", "MathFin.margrabeFormula",
            "MathFin.totalVarianceCall", "MathFin.SVI.blackCall"]
 
 [[duplicate]]
 concept = "Merton jump-diffusion call"
 canonical = "MathFin.jumpDiffusionCallPrice"
-members = ["MathFin.mertonCallPrice"]
+members = ["MathFin.mertonCallFormula"]
+
+# Each market value below has its closed form as a theorem on the stated domain.
+[[duplicate]]
+concept = "Merton call price and formula"
+canonical = "MathFin.mertonCallPrice"
+members = ["MathFin.mertonCallFormula"]
+
+[[duplicate]]
+concept = "Merton put price and formula"
+canonical = "MathFin.mertonPutPrice"
+members = ["MathFin.mertonPutFormula"]
+
+[[duplicate]]
+concept = "Merton digital price and formula"
+canonical = "MathFin.mertonDigitalPrice"
+members = ["MathFin.mertonDigitalFormula"]
+
+[[duplicate]]
+concept = "Dividend-adjusted Black–Scholes call price and formula"
+canonical = "MathFin.bsDivCallPrice"
+members = ["MathFin.bsDivCallFormula"]
+
+[[duplicate]]
+concept = "Dividend-adjusted Black–Scholes put price and formula"
+canonical = "MathFin.bsDivPutPrice"
+members = ["MathFin.bsDivPutFormula"]
+
+[[duplicate]]
+concept = "Garman–Kohlhagen call price and formula"
+canonical = "MathFin.bsGarmanCallPrice"
+members = ["MathFin.bsGarmanCallFormula"]
+
+[[duplicate]]
+concept = "Black-76 call price and formula"
+canonical = "MathFin.black76CallPrice"
+members = ["MathFin.black76CallFormula"]
+
+[[duplicate]]
+concept = "Margrabe exchange price and formula"
+canonical = "MathFin.margrabePrice"
+members = ["MathFin.margrabeFormula"]
+
+[[duplicate]]
+concept = "Stulz call on the maximum price and formula"
+canonical = "MathFin.stulzCallMaxPrice"
+members = ["MathFin.stulzCallMax"]
+
+[[duplicate]]
+concept = "Stulz call on the minimum price and formula"
+canonical = "MathFin.stulzCallMinPrice"
+members = ["MathFin.stulzCallMin"]
