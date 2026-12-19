@@ -80,8 +80,21 @@ jobs:
         with:
           use-mathlib-cache: "false"
 
-      - name: Replay changed MathFinLib modules
+      - name: Detect the MathFinLib package migration
         if: github.event_name == 'pull_request'
+        id: migration
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          library=MathFinLib
+          if git cat-file -e "$BASE_SHA:${library%Lib}.lean" 2>/dev/null && [ -f "$library.lean" ]; then
+            echo "renamed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The package migration changes every module's path. Its pin-file change
+      # already triggers kernel-replay.yml, which replays all modules in six shards.
+      - name: Replay changed MathFinLib modules
+        if: github.event_name == 'pull_request' && steps.migration.outputs.renamed != 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -125,13 +138,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PACKAGE_MIGRATION: ${{ steps.migration.outputs.renamed }}
         run: |
           run_id=$(gh run list --workflow build.yml --commit "$BASE_SHA" --status success \
             --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           mode=--names-on-toolchain-change
-          library=MathFinLib
-          previous="${library%Lib}.lean"
-          if git cat-file -e "$BASE_SHA:$previous" 2>/dev/null && [ -f "$library.lean" ]; then
+          if [ "$PACKAGE_MIGRATION" = true ]; then
             mode=--mathfinlib-migration
           fi
           if [ -z "$run_id" ] && [ "$mode" != --mathfinlib-migration ]; then
