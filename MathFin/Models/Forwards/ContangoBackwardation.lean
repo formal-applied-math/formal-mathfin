@@ -41,7 +41,8 @@ induces, for `S > 0`:
   proportion and present-value forms).
 * **Futures prices and expected future spot prices** (Hull eq. 5.20): an asset whose expected
   return is `k` — expected terminal spot `S₀e^{kT}` — has `fxForward S₀ r (r − k) T = E[S_T]`,
-  so the forward is below, above or equal to the expected spot exactly as `k` is above, below
+  so the no-income forward sits below, above or at the expected spot exactly as `k` is above,
+  below or at `r` (positive, negative or zero systematic risk).
   or equal to `r` (positive, negative or zero systematic risk).
 * **The hedge basis**: a named basis `fxForwardBasis S r δ τ = S − F(τ)` at remaining
   maturity `τ`, and the decomposition of a hedger's net receipt or payment into the
@@ -97,7 +98,7 @@ The other results state facts about the existing `fxForward`.
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 3; ch. 5
   (eqs. 5.11–5.12, 5.19–5.20); ch. 18; ch. 35 §35.7
 * [J. C. Hull, *Options, Futures, and Other Derivatives, 11th edition, lecture
-  slides*][HullOFOD11eSlides], ch. 3 slides 5–7, ch. 5 slides 22–24: the printed forms above
+  slides*][HullOFOD11eSlides], ch. 3 slides 5–7, ch. 5 slides 22–25: the printed forms above
   are read from these text runs (the slide equations are images; the case table and the hedge
   identities are text)
 * [R. Gallati, *Class 23: Commodities*][GallatiOCW15433Commodities], MIT OCW 15.433
