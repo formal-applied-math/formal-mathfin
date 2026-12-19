@@ -136,7 +136,9 @@ through a secondary source's transcription). Every migration carries the same lo
 per-state value schedule over the credit states at `T` is not modelled — one trigger, one
 severity. At `H = T` with `a = 1` the quantile reduces to
 the default-loss quantile `valueAtRisk_oneFactorPD` of `Risk/Credit/VasicekIRB.lean`. Corpus
-counts: 1146 → 1147 entries, 1098 → 1099 proved in full. Axiom-clean.
+delta from this section's entry: +1 entry, +1 `full` (the corpus's absolute counts move with
+every merge of main and are read from README at HEAD, so they are not pinned here).
+Axiom-clean.
 
 ### Stochastic DCF and the finite-horizon FTAP (2026-12-14)
 
