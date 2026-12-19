@@ -63,7 +63,7 @@ jobs:
 
           from huggingface_hub import CommitOperationAdd, CommitOperationDelete, HfApi
 
-          from tools.verify.migrate_mathfinlib import MOVES
+          from tools.verify.migrate_mathfinlib import LEGACY_HUB_FILES, MOVES
 
           api = HfApi(token=os.environ["HF_TOKEN"])
           repo_id = "formal-applied-math/mathfinlib-theorems"
@@ -75,14 +75,17 @@ jobs:
           operations = [CommitOperationAdd(path_in_repo=name, path_or_fileobj=path)
                         for name, path in files.items()]
           legacy_root = next(old for old, new in MOVES.items() if new == "MathFinLib")
+          superseded_files = LEGACY_HUB_FILES | {f"{legacy_root}.lean"}
           operations.extend(
               CommitOperationDelete(path_in_repo=name, is_folder=False)
               for name in remote_files
               if name not in files and (
-                  name == f"{legacy_root}.lean"
-                  or (name.startswith(("MathFinLib/", f"{legacy_root}/")) and name.endswith(".lean"))
+                  name in superseded_files
+                  or (name.startswith("MathFinLib/") and name.endswith(".lean"))
               )
           )
+          if any(name.startswith(f"{legacy_root}/") for name in remote_files):
+              operations.append(CommitOperationDelete(path_in_repo=legacy_root, is_folder=True))
           commit = api.create_commit(
               repo_id=repo_id,
               repo_type="dataset",

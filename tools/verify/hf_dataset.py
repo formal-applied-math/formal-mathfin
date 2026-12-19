@@ -142,6 +142,11 @@ def render_card(rows: list[dict], source_commit: str | None = None) -> str:
     reduced = counts.get("reduced_core", 0)
     total = len(rows)
     ready = full + wrap
+    size_category = "other"
+    if total < 1000:
+        size_category = "n<1K"
+    elif total < 10_000:
+        size_category = "1K<n<10K"
     source_link = "the source revision used for the dataset"
     source_section = ""
     if source_commit:
@@ -172,15 +177,15 @@ tags:
   - formal-verification
   - mathematical-finance
   - quantitative-finance
-pretty_name: Formally Verified Mathematical Finance (Lean 4)
+pretty_name: MathFinLib (Lean 4 Theorem Corpus)
 size_categories:
-  - n<1K
+  - {size_category}
 configs:
   - config_name: default
     data_files: {DATASET_FILE}
 ---
 
-# Formally Verified Mathematical Finance (Lean 4)
+# MathFinLib theorem corpus
 
 This dataset comprises {total} machine-checked theorems in mathematical
 finance, formalized using Lean 4 atop Mathlib and Rémy Degenne's

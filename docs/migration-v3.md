@@ -24,7 +24,10 @@ Existing clones can update the central repository remote with
 `git remote set-url origin https://github.com/formal-applied-math/mathfinlib.git`.
 Maintainers using the semantic ledger merge driver can install its renamed key with the commands
 in [ledger_merge.py](../tools/verify/ledger_merge.py). The verification Compose project defaults to
-`mathfinlib`, so start it with the new tag and rebuild caches in that project.
+`mathfinlib`. Pull the new image before starting the project.
+
+Hugging Face's default configuration reads `mathfinlib-theorems.jsonl`. The dataset's earlier
+revisions still contain their original Lean sources and theorem tables.
 
 The [docs site](https://formal-applied-math.github.io/mathfinlib/) uses the new project path.
 GitHub redirects repository URLs and Git remotes. Project Pages use their own URL rules, so update

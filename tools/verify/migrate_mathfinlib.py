@@ -28,6 +28,9 @@ MOVES = {
     "mathfin.toml": "mathfinlib.toml",
     "tools/verify/mathfin_index.py": "tools/verify/mathfinlib_index.py",
 }
+# These Hub files were replaced by the source-pinned dataset export.
+LEGACY_HUB_FILES = {"formal-mathfin-theorems.jsonl", "build_dataset.py"}
+
 HISTORICAL_DIRS = ("docs/archive/", "docs/plans/", "docs/specs/", "docs/releases/")
 PRESERVED_FILES = {
     "docs/migration-v3.md",

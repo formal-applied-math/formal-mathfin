@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import tomllib
@@ -490,7 +491,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("cmd", choices=["check", "comment", "labels"])
     ap.add_argument("number", nargs="?", type=int, help="issue number (comment; labels)")
     ap.add_argument("--issues", help="issues JSON instead of fetching with gh")
-    ap.add_argument("--repo", default=REPO)
+    ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", REPO))
     ap.add_argument("--apply", action="store_true", help="labels: write them (else dry run)")
     ap.add_argument("--branch", action="store_true",
                     help="check: a branch's tree, so label drift is reported, not a failure "

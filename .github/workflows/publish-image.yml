@@ -64,6 +64,10 @@ jobs:
           context: .
           file: docker/Dockerfile.verify
           push: true
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.title=MathFinLib verification
           tags: |
             ghcr.io/formal-applied-math/mathfinlib-verify:latest
             ghcr.io/formal-applied-math/mathfinlib-verify:${{ github.sha }}
