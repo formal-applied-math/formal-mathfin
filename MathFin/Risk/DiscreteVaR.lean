@@ -41,6 +41,7 @@ For an integrable loss and `α ∈ (0, 1)`, the dual representation of ES over b
 
 * `finiteVaR`: value-at-risk at a finite law, `inf {x | α ≤ ∑_{L i ≤ x} qᵢ}`, for a loss `L` and
   a bundled probability vector `q`.
+* `finiteUpperQuantile`: the upper quantile at level `β`, `sup {x | 1 - β ≤ ∑_{x ≤ L i} qᵢ}`.
 * `finiteES`: expected shortfall at a finite law, `(1 − α)⁻¹ ∫_α^1 finiteVaR q L u du`.
 * `Measure.ofWeights univ q.weights`: the law `∑ᵢ qᵢ • δᵢ` of a probability vector
   (`Probability/Laws/FiniteWeights`), a probability measure.
@@ -55,6 +56,8 @@ For an integrable loss and `α ∈ (0, 1)`, the dual representation of ES over b
   agree with the general definitions at the law `∑ i, q i • δ_i`.
 * `finiteVaR_eq_value_min`: for `α ∈ (0, 1]`, VaR at a finite law is attained at a loss value.
 * `finiteVaR_comp`: for `α ∈ (0, 1]`, VaR commutes with nondecreasing transformations.
+* `finiteVaR_neg`, `finiteVaR_comp_antitone`: a nonincreasing transformation takes the upper
+  quantile at `1 - α` to VaR at `α ∈ (0, 1]`.
 * `finiteVaR_le_of_forall_le`: a uniform cap on every outcome's loss caps VaR the same way.
 * `finiteVaR_const_mul`: positive homogeneity,
   `finiteVaR q (fun i ↦ c * L i) α = c * finiteVaR q L α` for `c ≥ 0`, inherited from
@@ -104,6 +107,12 @@ only range used in this file. Outside that range the set can be empty or all of 
 returns the junk value `0`. -/
 noncomputable def finiteVaR (q : StdSimplex ℝ ι) (L : ι → ℝ) (α : ℝ) : ℝ :=
   sInf {x | α ≤ ∑ i with L i ≤ x, q.weights i}
+
+/-- **Upper quantile at a finite law**: for `β ∈ [0, 1)`, the greatest threshold `x` at which
+the `q`-mass of `{i | x ≤ L i}` is at least `1 - β`. At `β = 0` this is the smallest loss with
+positive mass. -/
+noncomputable def finiteUpperQuantile (q : StdSimplex ℝ ι) (L : ι → ℝ) (β : ℝ) : ℝ :=
+  sSup {x | 1 - β ≤ ∑ i with x ≤ L i, q.weights i}
 
 /-- **ES at a finite law**: the quantile average, `(1 - α)⁻¹` times the oriented interval integral
 `∫ u in α..1` of the quantile function `u ↦ finiteVaR q L u`. For `α ∈ (0, 1)` this is the
@@ -218,6 +227,22 @@ theorem finiteVaR_comp {f : ℝ → ℝ} (hf : Monotone f) (hα0 : 0 < α) (hα1
       h.trans (hmass fun i hi ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hmax i hi⟩)
     refine hx.not_ge ((hf (Finset.min'_le _ _ ?_)).trans (Finset.mem_filter.mp hj).2)
     exact Finset.mem_filter.mpr ⟨Finset.mem_image_of_mem L (Finset.mem_univ j), hjmass⟩
+
+/-- Negating a loss exchanges its lower and upper quantiles at complementary levels. -/
+theorem finiteVaR_neg :
+    finiteVaR q (-L) α = -finiteUpperQuantile q L (1 - α) := by
+  rw [finiteVaR, finiteUpperQuantile, sub_sub_cancel, ← Real.sInf_neg]
+  congr 1
+  ext x
+  simp only [Set.mem_neg, Set.mem_ofPred_eq, Pi.neg_apply, neg_le]
+
+/-- For a finite law, VaR of a nonincreasing transformation is the transformation of the
+upper quantile at the complementary level. This includes level `1` and requires no continuity. -/
+theorem finiteVaR_comp_antitone {g : ℝ → ℝ} (hg : Antitone g) (hα0 : 0 < α) (hα1 : α ≤ 1) :
+    finiteVaR q (g ∘ L) α = g (finiteUpperQuantile q L (1 - α)) := by
+  simpa only [Function.comp_def, Pi.neg_apply, finiteVaR_neg, neg_neg] using
+    (finiteVaR_comp (q := q) (L := -L) (f := fun x ↦ g (-x))
+      (fun _ _ h ↦ hg (neg_le_neg h)) hα0 hα1)
 
 /-- **Upper bound from a uniform cap.** If every outcome's loss is at most `c`, VaR at any level
 `α ∈ (0, 1]` is at most `c` too: VaR is attained at a loss value (`finiteVaR_eq_value_min`), and
