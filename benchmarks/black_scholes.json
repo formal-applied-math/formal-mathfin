@@ -3337,6 +3337,31 @@
         "formalization_status": "full",
         "formalization_scope": "The exercise theorem is a static tilt of two independent Gaussian coordinates. The statement does not identify that weight with the terminal payoff of a bond. The rate theorem assumes the Wiener representation, derives the discount expectation, and prices coupon cash flows through Contract.value. The affine factorization and zero-correlation product split are companion theorems in the rates module."
       }
+    },
+    {
+      "id": "mf-gocsei-sahel-proxy",
+      "name": "Gocsei-Sahel Spot/Strike Proxy for a Discrete Dividend, First Order",
+      "description": "For S, K, sigma, T, t > 0 with t < T, the one-dividend recursion step of the Gocsei-Sahel construction, the discounted Gaussian smoothing e^{-rt} * int BS(S e^u - C) dN((r - sigma^2/2) t, sigma^2 t) of the call at the shifted spot, has derivative in the dividend C at zero -e^{-rt} Phi(d_1 - sigma t / sqrt T) (gsDividendSensitivity). The evaluation rests on the smoothed delta integral_Phi_bsd1_mul_exp_gaussianReal: int Phi(d_1(S e^x)) dN(m, v) = Phi((log(S/K) + m + (r + sigma^2/2) tau)/sqrt(sigma^2 tau + v)), the un-weighted twin of the call smoothing, built on int Phi(mu + s x) dN(m, v) = Phi((mu + s m)/sqrt(1 + s^2 v)) (integral_Phi_smul_add_gaussianReal). The first-order spot and strike coefficients gsProxyCoefA, gsProxyCoefB (the paper's closed forms) solve the 2x2 system Phi(d_1) a - e^{-rT} Phi(d_2) b = -e^{-rt} Phi(d(t)), a - e^{-rT} b = -e^{-rt}, uniquely (gsProxyCoef_solve, gsProxyCoef_unique), the second equation being the dividend-adjusted put-call parity constraint (gsProxyCoef_parity); and the call contract at the adjusted spot S0 + aC and strike K + bC, priced in the Black-Scholes market under the Girsanov pricing measure, has dividend-derivative Phi(d_1) a - e^{-rT} Phi(d_2) b, which under the delta-matching equation is the dividend sensitivity (marketPrice_gsProxy, spotStrikeProxy_firstOrder). The shifted lognormal of the paper's moment-matching review has the moments lam + M, lam^2 + 2 lam M + M^2 e^v, lam^3 + 3 lam^2 M + 3 lam M^2 e^v + M^3 e^{3v} at v = sigma'^2 t (shiftedLognormal_moments).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.SpotStrikeProxy\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\n\n/-- The Gocsei-Sahel spot/strike proxy, first order: the market price of the\n    call at the adjusted spot and strike has dividend-derivative at zero equal\n    to the first dividend sensitivity -e^{-rt} Phi(d_1 - sigma t / sqrt T). -/\ntheorem gs_spot_strike_proxy_firstOrder {T H : ℝ≥0} (hTH : T ≤ H)\n    {S K r σ t : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ))\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [MeasureTheory.IsProbabilityMeasure μ] {W : ℝ≥0 → Ω → ℝ}\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    {m : ℝ} :\n    HasDerivAt (fun C : ℝ ↦ MathFin.Contracts.BlackScholes.market μ hWmeas\n          (S + MathFin.gsProxyCoefA S K r σ T t * C) m r σ |>.price\n        (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas\n          ((m - r) / σ) H)\n        (MathFin.Contracts.europeanCall\n          (K + MathFin.gsProxyCoefB S K r σ T t * C) T))\n      (-Real.exp (-(r * t)) * MathFin.Phi (MathFin.gsD S K r σ T t)) 0 :=\n  MathFin.spotStrikeProxy_firstOrder hTH hS hK hσ hT hW hWmeas\n\n/-- The first dividend sensitivity: the recursion step's derivative in the\n    dividend at zero. -/\ntheorem gs_dividend_sensitivity_thm {S K r σ T t : ℝ} (hS : 0 < S) (hK : 0 < K)\n    (hσ : 0 < σ) (hT : 0 < T) (ht : 0 < t) (hSt : t < T) :\n    HasDerivAt (fun C : ℝ ↦ Real.exp (-r * t) * ∫ u,\n        MathFin.bsCallFormula K r σ (S * Real.exp u - C) (T - t)\n        ∂(gaussianReal ((r - σ ^ 2 / 2) * t)\n          ⟨σ ^ 2 * t, by positivity⟩))\n      (-(Real.exp (-r * t) * MathFin.Phi (MathFin.gsD S K r σ T t))) 0 :=\n  MathFin.gsDividendSensitivity hS hK hσ hT ht hSt\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Gocsei-Sahel spot/strike proxy (Gocsei & Sahel 2010, arXiv:1008.3880, sections 2-3.2, Proposition A.1, eq. (13); the equity-dividend area, cf. Hull's lecture slides, ch. 21 slide 16, Binomial Tree for Stock Paying Known Dividends)",
+        "citations": [
+          {
+            "key": "GocseiSahel2010"
+          },
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 21 slide 16"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the first-order content. Disclosed narrowings: (i) the derivative is proved on the formula-level smoothing object (the discounted Gaussian smoothing of the closed form at the shifted spot); the piecewise-lognormal price function itself and its liquidator truncation are not modeled, so the statement says the recursion step's derivative, not the model price's. (ii) First order only: the second-order coefficients and sensitivities of order two or more (the paper's section 3.2 continuation and Proposition A.1 for k >= 2) are out of scope. (iii) One dividend date: the recursion is proved for one dividend date t; the multi-dividend composition is not stated. (iv) The Bos-Vandermark and Bos-Gairat-Shepeleva proxies of the paper's review are not stated. The shifted-lognormal moments are the forward (moment-computation) direction; the three-moment calibration of (lam, M, sigma') is not solved in closed form."
+      }
     }
   ]
 }

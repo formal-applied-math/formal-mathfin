@@ -161,6 +161,29 @@ eqs. (18) to (28) enter only as the affine recursion, the growth factor and the 
 entry states. Repo/borrow rate stays a reparametrisation of the carry slot in
 `bsDivCallFormula`, as the ledger's G-E12 row reads it.
 
+### Gocsei-Sahel spot/strike proxy for one discrete dividend (2026-12-19)
+
+Corpus `mf-gocsei-sahel-proxy`: `MathFin/Models/BlackScholes/SpotStrikeProxy.lean`. The
+first-order content of the Gocsei-Sahel spot/strike adjustment (arXiv:1008.3880,
+sections 2-3.2, Proposition A.1, eq. (13)): `gsDividendSensitivity` proves the
+recursion step's derivative in the dividend at zero is `-e^{-rt} Phi(d_1 - sigma t/sqrt T)`
+via the smoothed delta `integral_Phi_bsd1_mul_exp_gaussianReal` (built on
+`integral_Phi_smul_add_gaussianReal`, the smoothing of the normal distribution function
+over a Gaussian); `gsProxyCoef_solve`/`gsProxyCoef_unique` prove the paper's closed-form
+coefficients solve the 2x2 system (delta-matching + the dividend-adjusted parity
+constraint of `gsProxyCoef_parity`) uniquely; `marketPrice_gsProxy` prices the call
+contract at the adjusted spot and strike in the Black-Scholes market (the bridge through
+`price_europeanCall_eq_bsCallFormula`) with dividend-derivative
+`Phi(d_1) a - e^{-rT} Phi(d_2) b`, and `spotStrikeProxy_firstOrder` instantiates it at the
+closed-form coefficients, so the proxy's first-order dividend-sensitivity is the exact
+one; `shiftedLognormal_moments` gives the three moments of the paper's moment-matching
+proxy. Corpus count in `benchmarks/black_scholes.json`: 140 to 141. Not proved: the
+piecewise-lognormal price function and its liquidator truncation (the sensitivity is
+proved on the formula-level smoothing object); second-order coefficients and
+sensitivities of order two or more; the multi-dividend recursion composition; the
+Bos-Vandermark and Bos-Gairat-Shepeleva proxies; the three-moment calibration of
+`(lam, M, sigma')` in closed form (the moments are computed in the forward direction).
+
 ### Stochastic DCF and the finite-horizon FTAP (2026-12-14)
 
 The DCF modules formalize discrete-time valuation before financing and firm income taxes.

@@ -78,6 +78,14 @@ namespace MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.expected_terminal_eq_forward
 
+/-- info: 'MathFin.gsDividendSensitivity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.gsDividendSensitivity
+
+/-- info: 'MathFin.spotStrikeProxy_firstOrder' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.spotStrikeProxy_firstOrder
+
 /-! ## Monte Carlo Greeks and the Euler step -/
 
 /-- info: 'MathFin.pathwiseDeltaPayoff_mean' depends on axioms: [propext, Classical.choice, Quot.sound] -/

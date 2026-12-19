@@ -583,6 +583,9 @@ public import MathFin.Models.BlackScholes.VolChainRule
 -- the delta and gamma; the same ladder for the call's market price
 public import MathFin.Models.BlackScholes.SpotDerivativeLadder
 public import MathFin.Models.BlackScholes.StrikeGreeks
+-- The Gocsei-Sahel spot/strike proxy for a discrete dividend: the first dividend
+-- sensitivity as the smoothed delta, and the first-order proxy theorem
+public import MathFin.Models.BlackScholes.SpotStrikeProxy
 -- Local-vol skew of a tilted smile surface via Dupire's ratio; the rule of two
 public import MathFin.Models.LocalVol.ForwardSmile
 public import MathFin.Models.LocalVol.MarketCallSurface
