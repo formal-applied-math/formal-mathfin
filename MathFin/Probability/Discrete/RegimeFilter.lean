@@ -661,23 +661,19 @@ theorem regimePosterior_eq_cylinderMass_applies {init : PMF Bool} {P : Bool → 
   exact Finset.sum_pos' (fun h (_ : h ∈ Finset.univ) ↦ le_of_lt (hpos h))
     ⟨fun _ ↦ true, by simp, hpos (fun _ ↦ true)⟩
 
-/-- The half masses: the uniform point masses of a two-state law. -/
-lemma sum_inv_two_bool : ∑ _b : Bool, ((2 : ℝ≥0∞))⁻¹ = 1 := by
-  rw [Fintype.sum_bool, ← two_mul, ENNReal.mul_inv_cancel (by norm_num)
-    (by norm_num)]
-
 /-- The equal masses: the uniform point masses of an `N`-state law. -/
 lemma sum_card_inv {α : Type*} [Fintype α] [Nonempty α] :
     ∑ _a : α, ((Fintype.card α : ℝ≥0∞))⁻¹ = 1 := by
   rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, ENNReal.mul_inv_cancel
     (by exact_mod_cast (Fintype.card_pos (α := α)).ne') (ENNReal.natCast_ne_top _)]
 
-/-- The uniform two-state law. -/
-noncomputable def halfPMF : PMF Bool := PMF.ofFintype (fun _ ↦ ((2 : ℝ≥0∞))⁻¹) sum_inv_two_bool
-
-/-- The uniform law on a nonempty finite observation space. -/
-noncomputable def halfPMFβ (γ : Type*) [Fintype γ] [Nonempty γ] : PMF γ :=
+/-- The equal-mass law on a nonempty finite observation space: every point carries
+mass `1 / Fintype.card`. -/
+noncomputable def equalMassPMF (γ : Type*) [Fintype γ] [Nonempty γ] : PMF γ :=
   PMF.ofFintype (fun _ ↦ ((Fintype.card γ : ℝ≥0∞))⁻¹) sum_card_inv
+
+/-- The uniform two-state law: the equal-mass law on `Bool`. -/
+noncomputable def halfPMF : PMF Bool := equalMassPMF Bool
 
 /-- The uniform instance: the uniform prior, the constant uniform transition
 (`constTransition`), and the uniform observation channel satisfy every hypothesis on every
@@ -686,15 +682,16 @@ theorem regimeFilter_uniformInstance {γ : Type*} [MeasurableSpace γ]
     [MeasurableSingletonClass γ] [Fintype γ] [Nonempty γ] (y : ℕ → γ) (n : ℕ) :
     0 < ∑ h : Fin (n + 1) → Bool,
       (regimeObsPathMeasure halfPMF (constTransition halfPMF)
-        (fun _ ↦ halfPMFβ γ) (pathCylinder (pairPath h y) n)).toReal
+        (fun _ ↦ equalMassPMF γ) (pathCylinder (pairPath h y) n)).toReal
       ∧ 0 < (constTransition halfPMF false true).toReal
           + (constTransition halfPMF true false).toReal := by
   refine ⟨regimePosterior_eq_cylinderMass_applies (init := halfPMF)
-    (P := constTransition halfPMF) (L := fun _ ↦ halfPMFβ γ)
+    (P := constTransition halfPMF) (L := fun _ ↦ equalMassPMF γ)
     (fun _ ↦ ENNReal.inv_ne_zero.mpr (by norm_num : ((2 : ℝ≥0∞)) ≠ ∞))
     (fun _ _ ↦ ENNReal.inv_ne_zero.mpr (by norm_num : ((2 : ℝ≥0∞)) ≠ ∞))
     (fun _ _ ↦ ENNReal.inv_ne_zero.mpr (ENNReal.natCast_ne_top (Fintype.card γ))) y n, ?_⟩
-  simp only [constTransition, halfPMF, PMF.ofFintype_apply, ENNReal.toReal_inv]
+  simp only [constTransition, halfPMF, equalMassPMF, PMF.ofFintype_apply,
+    ENNReal.toReal_inv]
   norm_num
 
 end MathFin
