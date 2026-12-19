@@ -552,9 +552,10 @@ omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
 /-- The stationary prior implied by the switching probabilities: with `a` the
 true-to-false switching probability and `b` the false-to-true one, the prior that charges
 `true` with `b/(a+b)` and `false` with `a/(a+b)`. The value is junk where `a + b = 0` — both
-switching probabilities zero, where no prior charging both regimes is stationary — and the
-theorems about it carry the positivity that rules this out. Started here, the filter opens
-without bias toward either regime (Bagaria ch. 21 §21.3). -/
+switching probabilities zero, so the formula degenerates to `0/0`, which is not a prior
+(the chain itself never mixes; every prior is then a fixed point of the predict step) — and
+the theorems about it carry the positivity that rules this out. Started here, the filter
+opens without bias toward either regime (Bagaria ch. 21 §21.3). -/
 noncomputable def regimeStationaryPrior (P : Bool → PMF Bool) : Bool → ℝ :=
   fun s ↦ if s then (P false true).toReal / ((P false true).toReal + (P true false).toReal)
           else (P true false).toReal / ((P false true).toReal + (P true false).toReal)
@@ -631,9 +632,10 @@ theorem regimeStationaryPrior_isFixedPoint (P : Bool → PMF Bool)
 
 /-! ### Satisfiability -/
 
-/-- Every hypothesis of the filter theorems is satisfiable: if the prior charges both
-regimes, both channels charge every observation, and the transition law charges every move,
-then the evidence for any observation sequence is positive. -/
+/-- Under full support the evidence is positive: if the prior charges both regimes, both
+channels charge every observation, and the transition law charges every move, then the total
+cylinder mass of any observation sequence is positive. Satisfiability of the hypotheses
+themselves is witnessed by `regimeFilter_uniformInstance` below. -/
 theorem regimePosterior_eq_cylinderMass_applies {init : PMF Bool} {P : Bool → PMF Bool}
     {L : Bool → PMF β} (hinit : ∀ s : Bool, init s ≠ 0) (hP : ∀ i j : Bool, P i j ≠ 0)
     (hL : ∀ s : Bool, ∀ b : β, (L s) b ≠ 0) (y : ℕ → β) (n : ℕ) :
@@ -664,7 +666,7 @@ lemma sum_inv_two_bool : ∑ _b : Bool, ((2 : ℝ≥0∞))⁻¹ = 1 := by
   rw [Fintype.sum_bool, ← two_mul, ENNReal.mul_inv_cancel (by norm_num)
     (by norm_num)]
 
-/-- The half masses: the uniform point masses of an `N`-state law. -/
+/-- The equal masses: the uniform point masses of an `N`-state law. -/
 lemma sum_card_inv {α : Type*} [Fintype α] [Nonempty α] :
     ∑ _a : α, ((Fintype.card α : ℝ≥0∞))⁻¹ = 1 := by
   rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, ENNReal.mul_inv_cancel
