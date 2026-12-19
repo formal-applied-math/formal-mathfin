@@ -206,10 +206,12 @@ theorem exists_market_call_le_of_eval_crossingQuartic_ne (p q : Params)
         (∀ ω, 0 ≤ M.asset () 1 ω) ∧ (∀ ω, 0 ≤ M'.asset () 1 ω) ∧
         M.IsPricingMeasure 1 Q ∧ M'.IsPricingMeasure 1 Q' ∧
         M.price Q (.pay 1 (.obs () 1)) = 1 ∧ M'.price Q' (.pay 1 (.obs () 1)) = 1 ∧
+        (∀ k > 0, M.price Q (europeanCall k 1) = bsSmile p k) ∧
+        (∀ k > 0, M'.price Q' (europeanCall k 1) = bsSmile q k) ∧
         ∀ K > 0, M.price Q (europeanCall K 1) ≤ M'.price Q' (europeanCall K 1) := by
   obtain ⟨M, Q, hN, hA, hQ, hP, hC⟩ := exists_market_of_butterflyFreeFormula hb
   obtain ⟨M', Q', hN', hA', hQ', hP', hC'⟩ := exists_market_of_butterflyFreeFormula hbq
-  refine ⟨M, M', Q, Q', hN, hN', hA, hA', hQ, hQ', hP, hP', fun K hK ↦ ?_⟩
+  refine ⟨M, M', Q, Q', hN, hN', hA, hA', hQ, hQ', hP, hP', hC, hC', fun K hK ↦ ?_⟩
   rw [hC K hK, hC' K hK]
   exact bsSmile_le_of_eval_crossingQuartic_ne p q hb hbq h hw hK
 
