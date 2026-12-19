@@ -135,8 +135,8 @@ whose call prices at maturity one are ordered at every positive strike
 `SVI.exists_market_of_butterflyFreeFormula` and the strict monotonicity of the total-variance
 call.
 
-Not proved: the no-real-root condition is sufficient, not necessary (a quartic root can be
-spurious, the paper's Remark 3.1; the squared equations are not reversed); the theorem assumes
+Not proved: that the no-root condition is necessary (a quartic root can be spurious, the
+paper's Remark 3.1; the squared equations are not reversed); the theorem assumes
 butterfly-freeness of both slices rather than deriving it; the polynomial-sign engine that
 decides the no-root condition on concrete parameters is not wired in. Corpus counts: 1164
 results before, 1165 after; `volatility_smile.json` 33 theorems before, 34 after, all still
