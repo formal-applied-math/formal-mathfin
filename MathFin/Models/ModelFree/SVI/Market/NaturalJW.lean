@@ -34,11 +34,11 @@ skew and the two wing slopes and the minimum variance of (3.5): `jw_v_eq_varianc
 `jw_psi_eq_slope` name the at-the-money content, and `jw_psi_eq_deriv` reads the skew off the
 slice derivative. The butterfly fix of Section 5.1 (`jwFix`, the call wing `p + 2ψ` and the
 minimum variance `v·4pc/(p + c)²`) maps to raw SVI at `rawOfJWFix`; the mapped slice is exactly
-the SSVI slice with at-the-money variance `vt` (`variance_rawOfJWFix`), it satisfies the
+the SSVI slice with at-the-money total variance `vt·t` (`variance_rawOfJWFix`), it satisfies the
 positive-variance gate outright (`varianceGate_rawOfJWFix`), and reading its SVI-JW parameters
 back returns the fixed set (`jwOfRaw_rawOfJWFix`). With smile convexity and the right-wing slope
-bound `√(vt)·(pt + 2ψt) < 2`, which is `b(1 + ρ) < 2` translated, the fixed slice is realized as
-a market too (`exists_market_of_jwFix`).
+bound `√(vt·t)·(pt + 2ψt) < 2`, which is `b(1 + ρ) < 2` translated, the fixed slice is
+realized as a market too (`exists_market_of_jwFix`).
 
 The general inverse of (3.5) is not proved: Lemma 3.2 of the source needs `m ≠ 0` and sign
 branches that are not field identities; what is proved in that direction is the round trip at
@@ -64,8 +64,10 @@ the fixed set, which is the case the fix needs.
 * `exists_market_of_naturalVarianceGate`: an admissible natural slice is realized as a market.
 * `jw_v_eq_variance_zero`, `jw_psi_eq_slope`, `jw_psi_eq_deriv`: the SVI-JW at-the-money
   variance and skew.
-* `variance_rawOfJWFix`, `varianceGate_rawOfJWFix`, `jwOfRaw_rawOfJWFix`: the fix is the SSVI
-  slice at `vt`, admissible, and round-trips through `jwOfRaw`.
+* `naturalVarianceGate_iff`: the natural gate, in its equivalent strict-polynomial form.
+* `variance_rawOfJWFix`, `varianceGate_rawOfJWFix`, `jwOfRaw_rawOfJWFix`,
+  `jwFix_min_variance`: the fix is the SSVI slice at `vt·t`, admissible, and round-trips
+  through `jwOfRaw`.
 * `exists_market_of_jwFix`: a butterfly-fixed SVI-JW set satisfying the remaining smile
   conditions is realized as a market.
 
@@ -98,7 +100,7 @@ structure NatParams where
   mu : ℝ
   /-- The correlation `ρ`. -/
   rho : ℝ
-  /-- The at-the-money total variance `ω`. -/
+  /-- The variance scale `ω` (the at-the-money total variance when `∆ = µ = 0`). -/
   omega : ℝ
   /-- The skew scale `ζ`. -/
   zeta : ℝ
@@ -438,8 +440,8 @@ private theorem rawOfNatural_ssviParams (θ φ ρ : ℝ) :
   · ring
   · rfl
 
-/-- The raw slice the fixed SVI-JW set parametrises: the SSVI slice with at-the-money variance
-`vt`, skew scale `2(pt + ψt)/√vt` and correlation `ψt/(pt + ψt)`, in natural form
+/-- The raw slice the fixed SVI-JW set parametrises: the SSVI slice with at-the-money total
+variance `vt·t`, skew scale `2(pt + ψt)/√(vt·t)` and correlation `ψt/(pt + ψt)`, in natural form
 (`rawOfNatural` at `(∆, µ) = (0, 0)`, which is `ssviParams`). Junk at `vt ≤ 0` and
 `pt + ψt = 0`. -/
 noncomputable def rawOfJWFix (χ : JWParams) (t : ℝ) : Params :=
@@ -454,10 +456,11 @@ private theorem rawOfJWFix_eq_ssviParams {χ : JWParams} (t : ℝ) :
         (χ.psi / (χ.p + χ.psi)) := by
   simp only [rawOfJWFix, rawOfNatural_ssviParams]
 
-/-- **The fixed SVI-JW set parametrises exactly the SSVI slice** at at-the-money variance
-`vt`: for `vt > 0`, `pt + ψt > 0` and `ψt² < (pt + ψt)²`, the raw slice `rawOfJWFix χ t` has
-the total variance `ssviVariance (vt) (2(pt + ψt)/√vt) (ψt/(pt + ψt))` at every log-moneyness,
-by the map identity at `(∆, µ) = (0, 0)`. -/
+/-- **The fixed SVI-JW set parametrises exactly the SSVI slice** at at-the-money total
+variance `vt·t`: for `vt > 0`, `pt + ψt > 0` and `ψt² < (pt + ψt)²`, the raw slice
+`rawOfJWFix χ t` has the total variance
+`ssviVariance (vt·t) (2(pt + ψt)/√(vt·t)) (ψt/(pt + ψt))` at every log-moneyness, by the map
+identity at `(∆, µ) = (0, 0)`. -/
 theorem variance_rawOfJWFix {χ : JWParams} (t : ℝ) (ht : 0 < t) (hv : 0 < χ.v)
     (hb : 0 < χ.p + χ.psi) (hρ : χ.psi ^ 2 < (χ.p + χ.psi) ^ 2) (k : ℝ) :
     variance (rawOfJWFix χ t) k =
@@ -603,8 +606,8 @@ theorem jwOfRaw_rawOfJWFix {χ : JWParams} (t : ℝ) (ht : 0 < t) (hv : 0 < χ.v
 
 /-- **A butterfly-fixed SVI-JW set satisfying the remaining smile conditions is realized as a
 market.** For `t > 0`, `vt > 0`, `pt + ψt > 0`, `ψt² < (pt + ψt)²`, smile convexity in the
-strike, and the right-wing slope bound `√(vt)·(pt + 2ψt) < 2` — which is `b(1 + ρ) < 2` at
-`b = √(vt)(pt + ψt)` and `ρ = ψt/(pt + ψt)` — there is a market with unit numéraire, a
+strike, and the right-wing slope bound `√(vt·t)·(pt + 2ψt) < 2` — which is `b(1 + ρ) < 2` at
+`b = √(vt·t)(pt + ψt)` and `ρ = ψt/(pt + ψt)` — there is a market with unit numéraire, a
 nonnegative asset of forward one at maturity one and a pricing measure, whose call at every
 strike `k > 0` is worth the fixed slice's smile `bsSmile (rawOfJWFix χ t) k`. The slice's
 positive variance is free (`varianceGate_rawOfJWFix`); convexity and the wing bound are the

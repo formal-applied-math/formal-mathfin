@@ -6368,11 +6368,11 @@ natural slice with a convex smile and the wing bound is realised as a market
 (`MathFin.SVI.JWParams`, `MathFin.SVI.jwOfRaw`) carry the at-the-money total variance
 (`MathFin.SVI.jw_v_eq_variance_zero`) and skew (`MathFin.SVI.jw_psi_eq_slope`,
 `MathFin.SVI.jw_psi_eq_deriv`). The Section 5.1 butterfly fix (`MathFin.SVI.jwFix`,
-`MathFin.SVI.rawOfJWFix`) lands on exactly the SSVI slice at at-the-money variance `vt`
-(`MathFin.SVI.variance_rawOfJWFix`), satisfies the polynomial gate automatically
+`MathFin.SVI.rawOfJWFix`) lands on exactly the SSVI slice at at-the-money total variance
+`vt·t` (`MathFin.SVI.variance_rawOfJWFix`), satisfies the polynomial gate automatically
 (`MathFin.SVI.varianceGate_rawOfJWFix`), reads back through the SVI-JW map
 (`MathFin.SVI.jwOfRaw_rawOfJWFix`, `MathFin.SVI.jwFix_min_variance`), and is realised as a
-market under the translated wing bound `sqrt(vt)(pt + 2 psi t) < 2`
+market under the translated wing bound `sqrt(vt t)(pt + 2 psi t) < 2`
 (`MathFin.SVI.exists_market_of_jwFix`). The paper's general Lemma 3.2 inverse from raw to
 natural parameters (sign branches, `m != 0`) and the skew-scaling heuristic are not proved.
 The entry adds one result and one `full` result to the corpus.
