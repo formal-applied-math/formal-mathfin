@@ -43,16 +43,15 @@ induces, for `S > 0`:
   return is `k` — expected terminal spot `S₀e^{kT}` — has `fxForward S₀ r (r − k) T = E[S_T]`,
   so the no-income forward sits below, above or at the expected spot exactly as `k` is above,
   below or at `r` (positive, negative or zero systematic risk).
-  or equal to `r` (positive, negative or zero systematic risk).
 * **The hedge basis**: a named basis `fxForwardBasis S r δ τ = S − F(τ)` at remaining
   maturity `τ`, and the decomposition of a hedger's net receipt or payment into the
   locked-in forward plus the basis at unwind (Hull ch. 3): `S₁ + (F₁ − F(t₁, T)) =
   F₁ + b(T − t₁)`, where `F(t₁, T)` is the second-maturity object `fxForward S₁ r δ (T − t₁)`.
 
-No hypothesis beyond `0 < S` (and `0 < T` for the pointwise sign facts, since `F(0) = S`
-regardless of the rates): everything is `Real.exp` monotonicity. The bound and the
-expected-spot theorems carry their market hypotheses explicitly (state prices, the holding
-inequality, the expected return).
+The forward-curve facts need no hypothesis beyond `0 < S` (and `0 < T` for the pointwise
+sign facts, since `F(0) = S` regardless of the rates): everything is `Real.exp`
+monotonicity. The bound and the expected-spot theorems carry their market hypotheses
+explicitly (state prices, the holding inequality, the expected return).
 
 ## Main definitions
 
