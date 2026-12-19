@@ -291,8 +291,9 @@ theorem consumptionForwardBound {ι : Type*} (s : Finset ι) (q S : ι → ℝ)
   rw [fxForward, show (r - -u) * T = (r + u) * T from by ring, hexp2, ← div_eq_mul_inv]
   exact (le_div_iff₀ hpos).mpr hkey
 
-/-- **The consumption-asset bound, storage cost at present value** (Hull eq. 5.12's
-alternative form): with the storage cost carried as its present value `U` — the delivery-date
+/-- **The consumption-asset bound, storage cost at present value** (Hull eq. 5.12, the
+alternative to eq. 5.11's proportion form): with the storage cost carried as its present
+value `U` — the delivery-date
 amount is `U e^{rT}` — the same one-sided holding hypothesis gives
 `F ≤ (S₀ + U) e^{rT} = fxForward (S₀ + U) r 0 T`. -/
 theorem consumptionForwardBound_additive {ι : Type*} (s : Finset ι) (q S : ι → ℝ)
