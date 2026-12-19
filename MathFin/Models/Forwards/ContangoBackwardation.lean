@@ -405,9 +405,8 @@ short at inception the forward `F₁ = fxForward S₀ r δ T` for maturity `T`; 
 asset at the spot `S₁` and buy back the then-forward `F(t₁, T) = fxForward S₁ r δ (T − t₁)`,
 the second-maturity object. The net receipt `S₁ + (F₁ − F(t₁, T))` is `F₁` plus the basis
 `b(T − t₁) = S₁ − F(t₁, T)`; at `t₁ = T` the remaining maturity is zero and the basis
-vanishes (the spot-minus-forward fact `fxForward_basis_zero` states, one unfolding away) and
-the
-receipt is the locked-in forward itself. -/
+vanishes (the spot-minus-forward fact `fxForward_basis_zero` states, one unfolding away),
+so the receipt is the locked-in forward itself. -/
 theorem hedgeNetReceived_eq_lockedIn_add_basis (S₁ S₀ r δ t₁ T : ℝ) :
     S₁ + (fxForward S₀ r δ T - fxForward S₁ r δ (T - t₁))
       = fxForward S₀ r δ T + fxForwardBasis S₁ r δ (T - t₁) := by
