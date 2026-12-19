@@ -16,6 +16,13 @@ Version 3 uses one name for the package, import root and Lean namespace.
 
 Use the Lake requirement in the [README](../README.md#building-and-using) and run
 `lake update`, `lake exe cache get`, and `lake build` after migrating imports and qualified names.
+
+This GNU `sed` command updates imports and qualified names in a downstream Lean file.
+
+```sh
+sed -i 's/\<MathFin\>/MathFinLib/g' MyProof.lean
+```
+
 The repository's `python3 -m tools.verify.migrate_mathfinlib rewrite` command updates references
 on a branch that already has the new layout. Run its `stray` command to locate remaining names.
 References to the old release can still use its tag and its original Lake package.

@@ -201,7 +201,6 @@ graph TD
   longstaffSchwartzPopulation["Population Longstaff-Schwartz convergence"]:::proved
   lundbergRuinBound["Lundberg ruin bound"]:::proved
   mackChainLadder["Mack's model: the chain-ladder predictions are a martingale"]:::proved
-  margrabe["Margrabe's exchange option formula"]:::proved
   markovPathLaw["Ionescu–Tulcea theorem: the law of a Markov chain"]:::proved
   markowitzKktNecessity["Markowitz first-order conditions are necessary"]:::proved
   markowitzLagrangian["Markowitz mean–variance optimality"]:::proved
@@ -300,7 +299,7 @@ graph TD
   logUtilityAcceptance["Acceptance sets from expected utility"]:::proved
   lpPositionPrice["An AMM liquidity position is a contract"]:::proved
   marginalUtilityIsSdf["Marginal utility is the stochastic discount factor of a complete market"]:::proved
-  margrabeNumeraire["Margrabe's formula under the $S^2$-numéraire measure"]:::proved
+  margrabe["Margrabe's exchange option formula"]:::proved
   marketCallPriceNormalized["A pricing measure gives a normalised call price function"]:::proved
   marketCallSurface["Breeden–Litzenberger for a market's call prices"]:::proved
   marketCarrMadan["Carr–Madan replication in a market"]:::proved
@@ -358,6 +357,7 @@ graph TD
   keyRateMarketPrice["Key-rate durations for market prices"]:::proved
   kyleEquilibrium["Kyle single-period equilibrium"]:::proved
   logOptimalNumeraireOnePeriod["A stationary log portfolio is the numéraire portfolio, one period"]:::proved
+  margrabeNumeraire["Margrabe's formula under the $S^2$-numéraire measure"]:::proved
   marketCompleteness["Brownian market: the superreplication price is the market price"]:::proved
   marketDupire["Dupire's formula for a market's call prices, at zero rates"]:::proved
   marketGridSuperhedging["Superhedging duality on a one-period market grid"]:::proved
@@ -635,9 +635,6 @@ graph TD
   exponentialMartingaleIndependentIncrements --> lundbergRuinBound
   chainLadderPrediction --> mackChainLadder
   emm --> mackChainLadder
-  blackScholesLaw --> margrabe
-  standardNormalCdf --> margrabe
-  esscherTilt --> margrabe
   markovPathMeasure --> markovPathLaw
   portfolioVariance --> markowitzKktNecessity
   portfolioVariance --> markowitzLagrangian
@@ -797,6 +794,7 @@ graph TD
   contractValue --> bsCanonicalDelta
   standardNormalCdf --> bsCanonicalDelta
   bsDelta --> bsCanonicalDelta
+  blackScholesLaw --> carrLeeMoment
   contract --> carrLeeMoment
   contractValue --> carrLeeMoment
   market --> carrLeeMoment
@@ -961,9 +959,12 @@ graph TD
   pricingFunctional --> marginalUtilityIsSdf
   pricingMeasure --> marginalUtilityIsSdf
   utilityStatePriceDensity --> marginalUtilityIsSdf
-  standardNormalCdf --> margrabeNumeraire
-  changeOfNumeraire --> margrabeNumeraire
-  margrabe --> margrabeNumeraire
+  blackScholesLaw --> margrabe
+  bsCallPrice --> margrabe
+  contract --> margrabe
+  contractValue --> margrabe
+  standardNormalCdf --> margrabe
+  esscherTilt --> margrabe
   contract --> marketCallPriceNormalized
   contractValue --> marketCallPriceNormalized
   market --> marketCallPriceNormalized
@@ -1261,6 +1262,9 @@ graph TD
   market --> logOptimalNumeraireOnePeriod
   pricingMeasure --> logOptimalNumeraireOnePeriod
   marginalUtilityIsSdf --> logOptimalNumeraireOnePeriod
+  bsCallPrice --> margrabeNumeraire
+  changeOfNumeraire --> margrabeNumeraire
+  margrabe --> margrabeNumeraire
   brownianMotion --> marketCompleteness
   brownianNaturalFiltration --> marketCompleteness
   commonFiltrationItoIntegral --> marketCompleteness
@@ -1357,6 +1361,10 @@ graph TD
   brownianMotion --> stochasticFubini
   brownianNaturalFiltration --> stochasticFubini
   itoIntegralClm --> stochasticFubini
+  blackScholesLaw --> sviSigmaZeroCertificate
+  bsCallPrice --> sviSigmaZeroCertificate
+  contract --> sviSigmaZeroCertificate
+  contractValue --> sviSigmaZeroCertificate
   rawSvi --> sviSigmaZeroCertificate
   standardNormalCdf --> sviSigmaZeroCertificate
   sviDurrlemanFunction --> sviSigmaZeroCertificate
@@ -1540,6 +1548,7 @@ graph TD
   girsanovBrownianCharacterisation --> mertonCalibration
   mertonStructuralDefault --> mertonCalibration
   physicalMeasurePricing --> mertonCalibration
+  blackScholesLaw --> mertonCreditSpread
   brownianMotion --> mertonCreditSpread
   brownianNaturalFiltration --> mertonCreditSpread
   commonFiltrationItoIntegral --> mertonCreditSpread
@@ -1560,6 +1569,9 @@ graph TD
   pricingMeasure --> smileNoArbitrage
   oneDateMarket --> smileNoArbitrage
   blackScholesLaw --> sviTailCondition
+  bsCallPrice --> sviTailCondition
+  contract --> sviTailCondition
+  contractValue --> sviTailCondition
   rawSvi --> sviTailCondition
   standardNormalCdf --> sviTailCondition
   sviSigmaZeroCertificate --> sviTailCondition
@@ -1689,12 +1701,12 @@ graph TD
   pricingFunctional --> quotesMarketRealisation
   pricingMeasure --> quotesMarketRealisation
   smileNoArbitrage --> quotesMarketRealisation
+  bsCallPrice --> sviMarketRealisation
   contract --> sviMarketRealisation
   market --> sviMarketRealisation
   pricingFunctional --> sviMarketRealisation
   pricingMeasure --> sviMarketRealisation
   rawSvi --> sviMarketRealisation
-  standardNormalCdf --> sviMarketRealisation
   smileNoArbitrage --> sviMarketRealisation
   sviTailCondition --> sviMarketRealisation
   americanPrice --> americanPutBoundaryContinuous
@@ -2165,7 +2177,6 @@ graph TD
 | `thm:longstaff-schwartz-population` Population Longstaff-Schwartz convergence | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alongstaff-schwartz-population%22%20in%3Abody) |
 | `thm:lundberg-ruin-bound` Lundberg ruin bound | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alundberg-ruin-bound%22%20in%3Abody) |
 | `thm:mack-chain-ladder` Mack's model: the chain-ladder predictions are a martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amack-chain-ladder%22%20in%3Abody) |
-| `thm:margrabe` Margrabe's exchange option formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amargrabe%22%20in%3Abody) |
 | `thm:markov-path-law` Ionescu–Tulcea theorem: the law of a Markov chain | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkov-path-law%22%20in%3Abody) |
 | `thm:markowitz-kkt-necessity` Markowitz first-order conditions are necessary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkowitz-kkt-necessity%22%20in%3Abody) |
 | `thm:markowitz-lagrangian` Markowitz mean–variance optimality | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkowitz-lagrangian%22%20in%3Abody) |
@@ -2264,7 +2275,7 @@ graph TD
 | `thm:log-utility-acceptance` Acceptance sets from expected utility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alog-utility-acceptance%22%20in%3Abody) |
 | `thm:lp-position-price` An AMM liquidity position is a contract | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alp-position-price%22%20in%3Abody) |
 | `thm:marginal-utility-is-sdf` Marginal utility is the stochastic discount factor of a complete market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarginal-utility-is-sdf%22%20in%3Abody) |
-| `thm:margrabe-numeraire` Margrabe's formula under the $S^2$-numéraire measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amargrabe-numeraire%22%20in%3Abody) |
+| `thm:margrabe` Margrabe's exchange option formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amargrabe%22%20in%3Abody) |
 | `thm:market-call-price-normalized` A pricing measure gives a normalised call price function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-call-price-normalized%22%20in%3Abody) |
 | `thm:market-call-surface` Breeden–Litzenberger for a market's call prices | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-call-surface%22%20in%3Abody) |
 | `thm:market-carr-madan` Carr–Madan replication in a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-carr-madan%22%20in%3Abody) |
@@ -2322,6 +2333,7 @@ graph TD
 | `thm:key-rate-market-price` Key-rate durations for market prices | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akey-rate-market-price%22%20in%3Abody) |
 | `thm:kyle-equilibrium` Kyle single-period equilibrium | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akyle-equilibrium%22%20in%3Abody) |
 | `thm:log-optimal-numeraire-one-period` A stationary log portfolio is the numéraire portfolio, one period | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alog-optimal-numeraire-one-period%22%20in%3Abody) |
+| `thm:margrabe-numeraire` Margrabe's formula under the $S^2$-numéraire measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amargrabe-numeraire%22%20in%3Abody) |
 | `thm:market-completeness` Brownian market: the superreplication price is the market price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-completeness%22%20in%3Abody) |
 | `thm:market-dupire` Dupire's formula for a market's call prices, at zero rates | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-dupire%22%20in%3Abody) |
 | `thm:market-grid-superhedging` Superhedging duality on a one-period market grid | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-grid-superhedging%22%20in%3Abody) |
