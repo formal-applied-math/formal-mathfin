@@ -59,6 +59,8 @@ inequality, the expected return).
   continuous yield `δ` is worth.
 * `fxForwardBasis`: the spot-minus-forward basis `S − fxForward S r δ τ` at remaining
   maturity `τ`.
+* `ExpectedReturnHyp`: the bundle saying `μ` is a probability measure under which the
+  expected terminal spot is `S₀ e^{kT}`, the hypothesis of the expected-spot facts.
 
 The other results state facts about the existing `fxForward`.
 
@@ -326,62 +328,70 @@ theorem consumptionForwardBound_additive {ι : Type*} (s : Finset ι) (q S : ι 
 
 /-! ### Futures prices and expected future spot prices -/
 
+/-- The expected-return hypothesis of the futures-versus-expected-spot facts: `μ` is a
+probability measure under which the asset's expected terminal spot is `S₀ e^{kT}` — the
+continuously compounded expected return `k` of Hull eq. 5.20. -/
+structure ExpectedReturnHyp {Ω : Type*} [mΩ : MeasurableSpace Ω] (μ : Measure Ω)
+    (S₀ k T : ℝ) (S_T : Ω → ℝ) : Prop where
+  prob : IsProbabilityMeasure μ
+  expected : ∫ ω, S_T ω ∂μ = S₀ * Real.exp (k * T)
+
 /-- **The expected spot is the carry-adjusted forward** (Hull eq. 5.20): an asset whose
 expected return is `k` — its expected terminal spot is `S₀ e^{kT}` — has
 `fxForward S₀ r (r − k) T = E[S_T]`: reading the risk-premium-adjusted carry `r − k` into the
 yield slot prices the expected spot. At `k = r` (zero systematic risk) the carry vanishes and
 this is the risk-neutral reading of `uncovered_interest_parity`. -/
-theorem expectedSpot_eq_carryForward {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {S₀ k r T : ℝ} {S_T : Ω → ℝ}
-    (hE : ∫ ω, S_T ω ∂μ = S₀ * Real.exp (k * T)) :
+theorem expectedSpot_eq_carryForward {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {μ : Measure Ω} {S₀ k r T : ℝ} {S_T : Ω → ℝ}
+    (h : ExpectedReturnHyp μ S₀ k T S_T) :
     fxForward S₀ r (r - k) T = ∫ ω, S_T ω ∂μ := by
-  rw [hE, fxForward, show (r - (r - k)) * T = k * T from by ring]
+  rw [h.expected, fxForward, show (r - (r - k)) * T = k * T from by ring]
 
 /-- **Negative systematic risk: the forward is above the expected spot** (Hull eq. 5.20's
 `k < r` case): an asset whose expected return `k` is below the financing rate has its
 expected terminal spot below the no-income forward. -/
-theorem expectedSpot_lt_fxForward_iff {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {S₀ k r T : ℝ} {S_T : Ω → ℝ}
-    (hS₀ : 0 < S₀) (hT : 0 < T) (hE : ∫ ω, S_T ω ∂μ = S₀ * Real.exp (k * T)) :
+theorem expectedSpot_lt_fxForward_iff {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {μ : Measure Ω} {S₀ k r T : ℝ} {S_T : Ω → ℝ}
+    (hS₀ : 0 < S₀) (hT : 0 < T) (h : ExpectedReturnHyp μ S₀ k T S_T) :
     (∫ ω, S_T ω ∂μ < fxForward S₀ r 0 T) ↔ k < r := by
   constructor
-  · intro h
-    rw [hE, fxForward, sub_zero] at h
-    exact lt_of_mul_lt_mul_right (Real.exp_lt_exp.mp (lt_of_mul_lt_mul_left h hS₀.le)) hT.le
-  · intro h
-    rw [hE, fxForward, sub_zero]
-    exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_right h hT)) hS₀
+  · intro hlt
+    rw [h.expected, fxForward, sub_zero] at hlt
+    exact lt_of_mul_lt_mul_right (Real.exp_lt_exp.mp (lt_of_mul_lt_mul_left hlt hS₀.le)) hT.le
+  · intro hk
+    rw [h.expected, fxForward, sub_zero]
+    exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_right hk hT)) hS₀
 
 /-- **Positive systematic risk: the forward is below the expected spot** (Hull eq. 5.20's
 `r < k` case): an asset whose expected return `k` exceeds the financing rate — the
 stock-index case of Hull's table — has its expected terminal spot above the no-income
 forward; this is normal backwardation under the physical measure, the statement
 `ContangoBackwardation`'s forward-versus-spot facts do not make. -/
-theorem fxForward_lt_expectedSpot_iff {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {S₀ k r T : ℝ} {S_T : Ω → ℝ}
-    (hS₀ : 0 < S₀) (hT : 0 < T) (hE : ∫ ω, S_T ω ∂μ = S₀ * Real.exp (k * T)) :
+theorem fxForward_lt_expectedSpot_iff {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {μ : Measure Ω} {S₀ k r T : ℝ} {S_T : Ω → ℝ}
+    (hS₀ : 0 < S₀) (hT : 0 < T) (h : ExpectedReturnHyp μ S₀ k T S_T) :
     (fxForward S₀ r 0 T < ∫ ω, S_T ω ∂μ) ↔ r < k := by
   constructor
-  · intro h
-    rw [hE, fxForward, sub_zero] at h
-    exact lt_of_mul_lt_mul_right (Real.exp_lt_exp.mp (lt_of_mul_lt_mul_left h hS₀.le)) hT.le
-  · intro h
-    rw [hE, fxForward, sub_zero]
-    exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_right h hT)) hS₀
+  · intro hlt
+    rw [h.expected, fxForward, sub_zero] at hlt
+    exact lt_of_mul_lt_mul_right (Real.exp_lt_exp.mp (lt_of_mul_lt_mul_left hlt hS₀.le)) hT.le
+  · intro hk
+    rw [h.expected, fxForward, sub_zero]
+    exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_right hk hT)) hS₀
 
 /-- **Zero systematic risk: the forward meets the expected spot** (Hull eq. 5.20's `k = r`
 case; the reading of Hull ch. 35 §35.7, where an underlying with zero systematic risk is
 priced by discounting its real-world expectation at the risk-free rate). -/
-theorem expectedSpot_eq_fxForward_iff {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {S₀ k r T : ℝ} {S_T : Ω → ℝ}
-    (hS₀ : 0 < S₀) (hT : 0 < T) (hE : ∫ ω, S_T ω ∂μ = S₀ * Real.exp (k * T)) :
+theorem expectedSpot_eq_fxForward_iff {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {μ : Measure Ω} {S₀ k r T : ℝ} {S_T : Ω → ℝ}
+    (hS₀ : 0 < S₀) (hT : 0 < T) (h : ExpectedReturnHyp μ S₀ k T S_T) :
     (∫ ω, S_T ω ∂μ = fxForward S₀ r 0 T) ↔ k = r := by
   constructor
-  · intro h
-    rw [hE, fxForward, sub_zero] at h
-    exact mul_right_cancel₀ hT.ne' (Real.exp_injective (mul_left_cancel₀ hS₀.ne' h))
-  · intro h
-    rw [hE, fxForward, sub_zero, h]
+  · intro heq
+    rw [h.expected, fxForward, sub_zero] at heq
+    exact mul_right_cancel₀ hT.ne' (Real.exp_injective (mul_left_cancel₀ hS₀.ne' heq))
+  · intro hk
+    rw [h.expected, fxForward, sub_zero, hk]
 
 /-! ### The hedge basis -/
 
