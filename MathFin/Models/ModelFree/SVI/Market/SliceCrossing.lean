@@ -28,7 +28,7 @@ variance is above the first's at one log-strike, it is above at every log-strike
 butterfly-free slices — the slices the market realisation realises — the order lifts to the
 smiled call prices and to the realised markets: there are markets with unit numéraire and
 forward one realising the two slices whose call prices at maturity one are ordered at every positive
-strike, so the realised surface carries no calendar spread inversion between the two maturities.
+strike, so the realised surface carries no calendar spread inversion between the two slices.
 
 ## Main definitions
 
@@ -212,10 +212,6 @@ theorem exists_market_call_le_of_eval_crossingQuartic_ne (p q : Params)
   refine ⟨M, M', Q, Q', hN, hN', hA, hA', hQ, hQ', hP, hP', fun K hK ↦ ?_⟩
   rw [hC K hK, hC' K hK]
   exact bsSmile_le_of_eval_crossingQuartic_ne p q hb hbq h hw hK
-
-theorem natDegree_crossingQuad_le (p q : Params) : (crossingQuad p q).natDegree ≤ 2 := by
-  unfold crossingQuad crossingAlpha crossingBeta
-  compute_degree
 
 /-- The crossing quartic has degree at most four: it is built from quadratics by two
 squarings and one multiplication. -/

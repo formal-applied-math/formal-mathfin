@@ -130,7 +130,7 @@ fixes it everywhere (`variance_le_of_eval_crossingQuartic_ne`, by the intermedia
 theorem). For butterfly-free slices — the slices the market realisation realises — the order
 lifts to the SVI-smiled call prices (`bsSmile_le_of_eval_crossingQuartic_ne`) and to the
 realised markets: the two slices are realised by markets with unit numéraire and forward one
-whose call prices at maturity one are ordered at every strike
+whose call prices at maturity one are ordered at every positive strike
 (`exists_market_call_le_of_eval_crossingQuartic_ne`), through
 `SVI.exists_market_of_butterflyFreeFormula` and the strict monotonicity of the total-variance
 call.
