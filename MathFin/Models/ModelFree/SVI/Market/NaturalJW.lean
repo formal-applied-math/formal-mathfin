@@ -65,6 +65,7 @@ the fixed set, which is the case the fix needs.
 * `jw_v_eq_variance_zero`, `jw_psi_eq_slope`, `jw_psi_eq_deriv`: the SVI-JW at-the-money
   variance and skew.
 * `naturalVarianceGate_iff`: the natural gate, in its equivalent strict-polynomial form.
+* `ssviVariance_min`: the minimum total variance of an SSVI slice is `θ(1 − ρ²)`.
 * `variance_rawOfJWFix`, `varianceGate_rawOfJWFix`, `jwOfRaw_rawOfJWFix`,
   `jwFix_min_variance`: the fix is the SSVI slice at `vt·t`, admissible, and round-trips
   through `jwOfRaw`.
