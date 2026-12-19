@@ -1059,6 +1059,8 @@ public import MathFin.Models.Forwards.FxForwardParity
 public import MathFin.Models.Forwards.CurrencyEquitySwaps
 -- Contango, backwardation and basis convergence for the cost-of-carry forward
 public import MathFin.Models.Forwards.ContangoBackwardation
+-- The time-dependent-level log price calibrated to the futures curve
+public import MathFin.Models.Forwards.LogPriceFuturesCalibration
 -- Loan amortization: bullet, equal-principal, and level-payment against annuityValue
 public import MathFin.Models.Rates.LoanAmortization
 -- Key-rate partials sum to the parallel-shift derivative; on a flat curve, to dP/dy
