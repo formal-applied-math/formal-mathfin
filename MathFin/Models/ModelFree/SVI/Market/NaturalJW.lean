@@ -65,7 +65,7 @@ the fixed set, which is the case the fix needs.
 * `jw_v_eq_variance_zero`, `jw_psi_eq_slope`, `jw_psi_eq_deriv`: the SVI-JW at-the-money
   variance and skew.
 * `naturalVarianceGate_iff`: the natural gate, in its equivalent strict-polynomial form.
-* `ssviVariance_min`: the minimum total variance of an SSVI slice is `θ(1 − ρ²)`.
+* `ssviVariance_min`: the total variance of an SSVI slice is at least `θ(1 − ρ²)`.
 * `variance_rawOfJWFix`, `varianceGate_rawOfJWFix`, `jwOfRaw_rawOfJWFix`,
   `jwFix_min_variance`: the fix is the SSVI slice at `vt·t`, admissible, and round-trips
   through `jwOfRaw`.
@@ -228,6 +228,14 @@ def naturalVarianceGate (χ : NatParams) : Prop :=
       (χ.delta + χ.omega / 2 * (1 - χ.rho ^ 2)) ^ 2 <
         (χ.omega / 2 * (1 - χ.rho ^ 2)) ^ 2))
 
+/-- Each disjunct of the gate pins the sign of `ω`, so the public translation lemmas need no
+separate `0 ≤ ω` hypothesis. -/
+private theorem omega_nonneg_of_naturalVarianceGate {χ : NatParams}
+    (hg : naturalVarianceGate χ) : 0 ≤ χ.omega := by
+  rcases hg with ⟨hω, -⟩ | ⟨hω, -⟩
+  · exact le_of_eq hω.symm
+  · exact le_of_lt hω
+
 private theorem naturalVarianceGate_iff_varianceGate {χ : NatParams} (hρ : χ.rho ^ 2 < 1)
     (hζ : 0 < χ.zeta) :
     naturalVarianceGate χ ↔ varianceGate (rawOfNatural χ) := by
@@ -291,15 +299,16 @@ theorem naturalVarianceGate_iff {χ : NatParams} (hζ : 0 < χ.zeta) (hρ : χ.r
     (sub_nonneg.2 (le_of_lt hρ))]
   exact hconv
 
-/-- The polynomial gate translates to natural variables: for `ζ > 0`, `ρ² < 1` and `ω ≥ 0`,
-`varianceGate` at `rawOfNatural χ` is `naturalVarianceGate χ`. -/
-theorem varianceGate_rawOfNatural {χ : NatParams} (hζ : 0 < χ.zeta) (hρ : χ.rho ^ 2 < 1)
-    (hω : 0 ≤ χ.omega) :
+/-- The polynomial gate translates to natural variables: for `ζ > 0` and `ρ² < 1`,
+`varianceGate` at `rawOfNatural χ` is `naturalVarianceGate χ` (whose disjuncts pin `ω ≥ 0`
+themselves). -/
+theorem varianceGate_rawOfNatural {χ : NatParams} (hζ : 0 < χ.zeta) (hρ : χ.rho ^ 2 < 1) :
     varianceGate (rawOfNatural χ) ↔ naturalVarianceGate χ := by
   constructor
   · intro h
     exact (naturalVarianceGate_iff_varianceGate hρ hζ).2 h
   · intro h
+    have hω := omega_nonneg_of_naturalVarianceGate h
     refine (varianceGate_iff (rawOfNatural χ)
       (div_pos (Real.sqrt_pos.mpr (sub_pos.2 hρ)) hζ)
       (div_nonneg (mul_nonneg hω hζ.le) (by norm_num))
@@ -320,7 +329,7 @@ private theorem tail_rawOfNatural (χ : NatParams) :
 admissibility conditions: the natural-variable gate, smile convexity in the strike, and the
 right-wing slope bound `ωζ(1 + ρ)/2 < 2`, which is `b(1 + ρ) < 2` at `b = ωζ/2`. -/
 theorem butterflyFreeFormula_rawOfNatural {χ : NatParams} (hζ : 0 < χ.zeta)
-    (hρ : χ.rho ^ 2 < 1) (hω : 0 ≤ χ.omega) :
+    (hρ : χ.rho ^ 2 < 1) :
     butterflyFreeFormula.eval (rawOfNatural χ) = true ↔
       naturalVarianceGate χ ∧ ConvexOn ℝ (Ioi 0) (bsSmile (rawOfNatural χ)) ∧
         χ.omega * χ.zeta * (1 + χ.rho) / 2 < 2 := by
@@ -331,6 +340,7 @@ theorem butterflyFreeFormula_rawOfNatural {χ : NatParams} (hζ : 0 < χ.zeta)
       ((varianceGate_iff _
         (div_pos (Real.sqrt_pos.mpr (sub_pos.2 hρ)) hζ) hb hr).2 hw), hc, htail⟩
   · rintro ⟨hg, hc, htail⟩
+    have hω := omega_nonneg_of_naturalVarianceGate hg
     refine ⟨⟨div_nonneg (Real.sqrt_nonneg _) hζ.le,
       div_nonneg (mul_nonneg hω hζ.le) (by norm_num),
       sub_nonneg.2 (le_of_lt hρ), fun k ↦ ?_, hc⟩, htail⟩
@@ -338,14 +348,14 @@ theorem butterflyFreeFormula_rawOfNatural {χ : NatParams} (hζ : 0 < χ.zeta)
     exact (naturalVarianceGate_iff hζ hρ hω).1 hg k
 
 /-- **A natural SVI slice satisfying its admissibility conditions is realized as a market.**
-If the natural parameters satisfy `ζ > 0`, `ρ² < 1`, `ω ≥ 0`, the natural-variable gate, the
-smile is convex in the strike, and the right-wing slope bound `ωζ(1 + ρ)/2 < 2` holds, then
-there is a market with unit numéraire, a nonnegative asset of forward one at maturity one and
+If the natural parameters satisfy `ζ > 0` and `ρ² < 1`, the natural-variable gate, the smile
+is convex in the strike, and the right-wing slope bound `ωζ(1 + ρ)/2 < 2` holds, then there is
+a market with unit numéraire, a nonnegative asset of forward one at maturity one and
 a pricing measure, whose call at every strike `k > 0` is worth the mapped slice's smile
 `bsSmile (rawOfNatural χ) k`: the translated conditions make `butterflyFreeFormula` hold, and
 `exists_market_of_butterflyFreeFormula` realizes the slice. -/
 theorem exists_market_of_naturalVarianceGate {χ : NatParams} (hζ : 0 < χ.zeta)
-    (hρ : χ.rho ^ 2 < 1) (hω : 0 ≤ χ.omega) (hg : naturalVarianceGate χ)
+    (hρ : χ.rho ^ 2 < 1) (hg : naturalVarianceGate χ)
     (hc : ConvexOn ℝ (Ioi 0) (bsSmile (rawOfNatural χ)))
     (htail : χ.omega * χ.zeta * (1 + χ.rho) / 2 < 2) :
     ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧
@@ -353,7 +363,7 @@ theorem exists_market_of_naturalVarianceGate {χ : NatParams} (hζ : 0 < χ.zeta
       M.price Q (.pay 1 (.obs () 1)) = 1 ∧
       ∀ k > 0, M.price Q (europeanCall k 1) = bsSmile (rawOfNatural χ) k := by
     refine exists_market_of_butterflyFreeFormula ?_
-    exact (butterflyFreeFormula_rawOfNatural hζ hρ hω).2 ⟨hg, hc, htail⟩
+    exact (butterflyFreeFormula_rawOfNatural hζ hρ).2 ⟨hg, hc, htail⟩
 
 /-! ### The SVI Jump-Wings parametrisation -/
 
@@ -504,7 +514,7 @@ private theorem slope_zero_ssviParams {θ φ ρ : ℝ} (hφ : 0 < φ) (hρ : ρ 
   field_simp [ne_of_gt hφ]
   ring
 
-/-- **The minimum total variance of an SSVI slice is `θ(1 − ρ²)`**: the wing terms of
+/-- **The minimum total variance of an SSVI slice is at least `θ(1 − ρ²)`**: the wing terms of
 `variance_ge` sum to half of it, so the slice never dips below `θ(1 − ρ²)`. -/
 theorem ssviVariance_min {θ φ ρ : ℝ} (hθ : 0 ≤ θ) (hφ : 0 < φ) (hρ : ρ ^ 2 ≤ 1) (k : ℝ) :
     θ * (1 - ρ ^ 2) ≤ ssviVariance θ φ ρ k := by
