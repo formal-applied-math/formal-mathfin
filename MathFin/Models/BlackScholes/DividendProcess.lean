@@ -9,6 +9,7 @@ public import MathFin.Models.BlackScholes.DiscreteDividends
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.ImpliedVolatility
 public import MathFin.Models.BlackScholes.Dividends
+public import MathFin.Models.BlackScholes.ScalingInvariance
 public import MathFin.Contracts.Instruments.FixedIncome
 public import MathFin.Pricing.NoArbitrageDerivations
 
@@ -299,5 +300,315 @@ theorem stockFloor_cashDividends
   have h := stockFloor_affineDividends s q S S₀ r α (fun _ ↦ 0) τ n (fun i _ ↦ by norm_num)
     hq hS (by simpa [retentionProd] using h_stock)
   simpa [retentionProd] using h
+
+/-! ### The put-side ex-date strike map -/
+
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
+  {μ : Measure Ω} [IsProbabilityMeasure μ]
+
+/-- The European put with strike `K` on the **stock**, written on the market's asset: the
+stock's dividend-free twin at the same spot (the stock position with each dividend `D i` paid
+at times `0 ≤ t i ≤ T` retained and reinvested at the rate `r`), with the same terminal
+deduction `C` as `cumDividendCall`. The payoff is `max (K − (S̃_T − C)) 0`, so it is the
+twin's put at the shifted strike `K + C` — the put side of `DiscreteDividends.lean`'s strike
+map. -/
+noncomputable def cumDividendPut (C K : ℝ) (T : ℝ≥0) : Contract Unit :=
+  .pay T (((Payoff.obs () T).sub (.const C)).put K)
+
+/-- **The ex-date strike map, put side**: a terminal deduction `C` is equivalent to a strike
+increase of `C`. The put on the stock is statically equivalent to the put on the twin at the
+shifted strike `K + C`: along every scenario the two payoffs are `max (K − (S̃_T − C)) 0` and
+`max (K + C − S̃_T) 0`, and the two strike expressions agree. -/
+theorem cumDividendPut_equiv (C K : ℝ) (T : ℝ≥0) :
+    cumDividendPut C K T ≈ europeanPut (K + C) T := fun D s ↦ by
+  unfold cumDividendPut europeanPut europeanPutPayoff
+  rw [Contract.pathPV_pay, Contract.pathPV_pay]
+  change D T * Max.max (K - (s () T - C)) 0 = D T * Max.max (K + C - s () T) 0
+  rw [show K - (s () T - C) = K + C - s () T from by ring]
+
+/-- **One price for the mapped pair, put side**: statically equivalent contracts have one
+price (`Market.price_eq_of_equiv`). -/
+theorem price_cumDividendPut (M : Market Unit Ω) (Q : Measure Ω) (C K : ℝ) (T : ℝ≥0) :
+    M.price Q (cumDividendPut C K T) = M.price Q (europeanPut (K + C) T) :=
+  Market.price_eq_of_equiv M Q (cumDividendPut_equiv C K T)
+
+variable (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t)) {S₀ m r σ : ℝ}
+
+/-- **The strike map, evaluated, put side**: in the Black–Scholes market with the cum-dividend
+wealth as its asset, under the Girsanov pricing measure of `θ = (m − r)/σ`, the put on the
+stock is worth the Black–Scholes put formula at the shifted strike `K + C`, by
+`price_europeanPut_constGirsanovMeasure`. -/
+theorem price_cumDividendPut_eq_bsShiftedStrike
+    {K C : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 < K + C) (hσ : 0 < σ)
+    (hT : 0 < (T : ℝ)) :
+    (BlackScholes.market μ hWmeas S₀ m r σ).price
+        (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+        (cumDividendPut C K T)
+      = (K + C) * Real.exp (-(r * T)) * Phi (-(bsd2 S₀ (K + C) r σ T))
+        - S₀ * Phi (-(bsd1 S₀ (K + C) r σ T)) := by
+  rw [price_cumDividendPut,
+    BlackScholes.price_europeanPut_constGirsanovMeasure hW hWmeas hTH hS₀ hK hσ hT, neg_mul]
+
+/-! ### Parity and bounds with discrete dividends -/
+
+omit [IsProbabilityMeasure μ] in
+/-- **The dividend schedule's price in the Black–Scholes market**: the `fixedFlows` of the
+constant payoffs `D i` at the deterministic dates `t i` is worth
+`∑ i D i · e^{−r · t i}` under every probability measure, by `pathPV_fixedFlows` — the
+Black–Scholes market's deflator is the discount `e^{−rt}` (`price_market`). -/
+theorem price_fixedFlows_blackScholes {Q : Measure Ω} [IsProbabilityMeasure Q]
+    (r : ℝ) (t : ℕ → ℝ≥0) (D : ℕ → ℝ) (n : ℕ) :
+    (BlackScholes.market μ hWmeas S₀ m r σ).price Q (fixedFlows t D n)
+      = ∑ i ∈ Finset.range n, D i * Real.exp (-(r * (t i : ℝ))) := by
+  rw [BlackScholes.price_market, value_fixedFlows_deterministic]
+  exact Finset.sum_congr rfl fun i _ ↦ by ring
+
+/-- **Put–call parity with discrete dividends** (Hull, eq. (11.10)): with `D` the price of
+the dividend schedule `fixedFlows t D n` — the dividends' present value at the flat rate
+`r` — the call and the put on the stock satisfy
+
+  `c + D + K e^{−rT} = p + S₀`.
+
+The proof is `value_europeanCall_sub_put_of_integral` at the shifted strike `K + C` on the
+market's asset: `DiscreteDividends.lean`'s strike map prices the call side, this module's
+`price_cumDividendPut` the put side, and the deduction's discount `C · e^{−rT}` is exactly
+the schedule's price (`hC`). The reading places the ex-dates in `[0, T]`; the statement
+carries no date hypothesis. -/
+theorem price_cumDividendParity
+    {K C : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hσ : σ ≠ 0)
+    (t : ℕ → ℝ≥0) (D : ℕ → ℝ) (n : ℕ)
+    (hC : C = ∑ i ∈ Finset.range n, D i * Real.exp (r * (T - (t i : ℝ)))) :
+    (BlackScholes.market μ hWmeas S₀ m r σ).price
+        (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (cumDividendCall C K T)
+      + (BlackScholes.market μ hWmeas S₀ m r σ).price
+          (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (fixedFlows t D n)
+      + K * Real.exp (-(r * T))
+      = (BlackScholes.market μ hWmeas S₀ m r σ).price
+          (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (cumDividendPut C K T)
+        + S₀ := by
+  have hQ := BlackScholes.constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
+  obtain ⟨hint, hmean⟩ := BlackScholes.integrable_integral_discounted_pathAssets hW hWmeas
+    (BlackScholes.isPricingMeasure_constGirsanovMeasure hW hWmeas (S_0 := S₀) (m := m)
+      (r := r) hσ hTH)
+    (BlackScholes.isEquivProbMeasure_constGirsanovMeasure hW hWmeas ((m - r) / σ) H).ac
+  have hpar := Contracts.value_europeanCall_sub_put_of_integral
+    (K := K + C) (T := T) (S₀ := S₀)
+    (D := fun t ↦ Real.exp (-r * t)) (X := BlackScholes.pathAssets S₀ m σ W) hint hmean
+  rw [← BlackScholes.price_market μ hWmeas S₀ m r σ
+      (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (europeanCall (K + C) T),
+    ← BlackScholes.price_market μ hWmeas S₀ m r σ
+      (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (europeanPut (K + C) T)] at hpar
+  rw [price_cumDividendCall, price_cumDividendPut,
+    price_fixedFlows_blackScholes hWmeas r t D n]
+  rw [neg_mul] at hpar
+  have hCI : C * Real.exp (-(r * T))
+      = ∑ i ∈ Finset.range n, D i * Real.exp (-(r * (t i : ℝ))) := by
+    have hexp2 : ∀ i : ℕ, Real.exp (r * ((T : ℝ) - (t i : ℝ))) * Real.exp (-(r * T))
+        = Real.exp (-(r * (t i : ℝ))) := by
+      intro i
+      rw [← Real.exp_add]
+      congr 1
+      ring
+    rw [hC, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [mul_assoc, hexp2 i]
+  have hKC : (K + C) * Real.exp (-(r * T))
+      = K * Real.exp (-(r * T)) + C * Real.exp (-(r * T)) := by ring
+  linarith
+
+omit [IsProbabilityMeasure μ] in
+/-- A contract paying a nonnegative payoff at one date has a nonnegative price: the price is
+the integral of the deflated payoff, and the Black–Scholes market's deflator is positive. -/
+private theorem price_pay_nonneg {Q : Measure Ω} [IsProbabilityMeasure Q]
+    (t : ℝ≥0) (f : Payoff Unit) (hf : ∀ s : Scenario Unit, 0 ≤ f.eval s) :
+    0 ≤ (BlackScholes.market μ hWmeas S₀ m r σ).price Q (.pay t f) := by
+  rw [BlackScholes.price_market, Contract.value_pay]
+  exact integral_nonneg fun ω ↦ mul_nonneg (Real.exp_nonneg _) (hf _)
+
+omit [IsProbabilityMeasure μ] in
+/-- **The terminal deduction's discount is the schedule's price**:
+`C · e^{−rT} = ∑ D i · e^{−r t i}` — the compounding of the deduction at `r` undoes the
+discount exactly. -/
+private theorem cumDeduction_eq_pv {C : ℝ} {T : ℝ≥0}
+    (t : ℕ → ℝ≥0) (D : ℕ → ℝ) (n : ℕ)
+    (hC : C = ∑ i ∈ Finset.range n, D i * Real.exp (r * (T - (t i : ℝ)))) :
+    C * Real.exp (-(r * T))
+      = ∑ i ∈ Finset.range n, D i * Real.exp (-(r * (t i : ℝ))) := by
+  have hexp2 : ∀ i : ℕ, Real.exp (r * ((T : ℝ) - (t i : ℝ))) * Real.exp (-(r * T))
+      = Real.exp (-(r * (t i : ℝ))) := by
+    intro i
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  rw [hC, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun i _ ↦ by rw [mul_assoc, hexp2 i]
+
+/-- **The call's lower bound with discrete dividends** (Hull, eq. (11.8)): the call is at
+least the parity value with the dividend schedule's price, `c ≥ S₀ − D − K e^{−rT}`, and at
+least zero — together `c ≥ max (S₀ − D − K e^{−rT}, 0)`. -/
+theorem price_cumDividendCall_ge
+    {K C : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hσ : σ ≠ 0)
+    (t : ℕ → ℝ≥0) (D : ℕ → ℝ) (n : ℕ)
+    (hC : C = ∑ i ∈ Finset.range n, D i * Real.exp (r * (T - (t i : ℝ)))) :
+    (BlackScholes.market μ hWmeas S₀ m r σ).price
+        (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (cumDividendCall C K T)
+      ≥ max (S₀ - (BlackScholes.market μ hWmeas S₀ m r σ).price
+          (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (fixedFlows t D n)
+        - K * Real.exp (-(r * T))) 0 := by
+  have hpar := price_cumDividendParity hW hWmeas (K := K) (m := m) (S₀ := S₀) hTH hσ t D n hC
+  have : IsProbabilityMeasure (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) :=
+    BlackScholes.constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
+  have hp : 0 ≤ (BlackScholes.market μ hWmeas S₀ m r σ).price
+      (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (cumDividendPut C K T) :=
+    price_pay_nonneg hWmeas T (((Payoff.obs () T).sub (.const C)).put K)
+      (fun s ↦ by simp only [Payoff.eval]; exact le_max_right _ _)
+  have hc : 0 ≤ (BlackScholes.market μ hWmeas S₀ m r σ).price
+      (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (cumDividendCall C K T) :=
+    price_pay_nonneg hWmeas T (((Payoff.obs () T).sub (.const C)).call K)
+      (fun s ↦ by simp only [Payoff.eval]; exact le_max_right _ _)
+  have hCI := cumDeduction_eq_pv t D n hC
+  have hKC : (K + C) * Real.exp (-(r * T))
+      = K * Real.exp (-(r * T)) + C * Real.exp (-(r * T)) := by ring
+  exact max_le_iff.2 ⟨by linarith, by linarith⟩
+
+/-- **The put's lower bound with discrete dividends** (Hull, eq. (11.9)): symmetrically,
+`p ≥ D + K e^{−rT} − S₀` and `p ≥ 0`. -/
+theorem price_cumDividendPut_ge
+    {K C : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hσ : σ ≠ 0)
+    (t : ℕ → ℝ≥0) (D : ℕ → ℝ) (n : ℕ)
+    (hC : C = ∑ i ∈ Finset.range n, D i * Real.exp (r * (T - (t i : ℝ)))) :
+    (BlackScholes.market μ hWmeas S₀ m r σ).price
+        (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (cumDividendPut C K T)
+      ≥ max ((BlackScholes.market μ hWmeas S₀ m r σ).price
+          (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (fixedFlows t D n)
+        + K * Real.exp (-(r * T)) - S₀) 0 := by
+  have hpar := price_cumDividendParity hW hWmeas (K := K) (m := m) (S₀ := S₀) hTH hσ t D n hC
+  have : IsProbabilityMeasure (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) :=
+    BlackScholes.constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
+  have hc : 0 ≤ (BlackScholes.market μ hWmeas S₀ m r σ).price
+      (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (cumDividendCall C K T) :=
+    price_pay_nonneg hWmeas T (((Payoff.obs () T).sub (.const C)).call K)
+      (fun s ↦ by simp only [Payoff.eval]; exact le_max_right _ _)
+  have hp : 0 ≤ (BlackScholes.market μ hWmeas S₀ m r σ).price
+      (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (cumDividendPut C K T) :=
+    price_pay_nonneg hWmeas T (((Payoff.obs () T).sub (.const C)).put K)
+      (fun s ↦ by simp only [Payoff.eval]; exact le_max_right _ _)
+  have hCI := cumDeduction_eq_pv t D n hC
+  have hKC : (K + C) * Real.exp (-(r * T))
+      = K * Real.exp (-(r * T)) + C * Real.exp (-(r * T)) := by ring
+  exact max_le_iff.2 ⟨by linarith, by linarith⟩
+
+/-! ### Proportional dividends are a continuous yield for Europeans -/
+
+/-- **Proportional discrete dividends equal a continuous yield for Europeans.** In the
+proportional model the price drops by the factor `1 − β i` at each ex-date `i` (the affine
+model at `α = 0`), so the terminal price is the no-dividend terminal scaled by the retention
+product `a = ∏_{i < n} (1 − β i)`. The European call's expected discounted payoff is then the
+continuous-yield formula exactly: with `e^{−qT} = a`,
+
+  `∫ e^{−rT} · (a · S̃_T − K)⁺ = e^{−qT} · V(K, r − q, σ, S₀, T) = bsDivCallFormula K r q σ S₀ T`,
+
+by the payoff identity `(a x − K)⁺ = a · (x − K / a)⁺` at `a > 0` and `bs_call_formula` at
+the strike `K / a`; the `d`-terms agree because `log a = −qT`
+(`bsCallFormula_scale`, `bsd1`, `bsd2`). The rates read `β i < 1`, which makes `a > 0` —
+that is what the divisions need. -/
+theorem price_proportionalDivCall_eq_bsDiv
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} [IsProbabilityMeasure Q]
+    {S₀ K r q σ T : ℝ} {Z : Ω → ℝ} {n : ℕ} (β : ℕ → ℝ)
+    (hL : LognormalHyp Q S₀ r σ T Z) (hK : 0 < K) (hβ : ∀ i ∈ Finset.range n, β i < 1)
+    (hq : Real.exp (-(q * T)) = ∏ i ∈ Finset.range n, (1 - β i)) :
+    ∫ ω, Real.exp (-(r * T))
+        * max ((∏ i ∈ Finset.range n, (1 - β i)) * bsTerminal S₀ r σ T (Z ω) - K) 0 ∂Q
+      = bsDivCallFormula K r q σ S₀ T := by
+  set a := ∏ i ∈ Finset.range n, (1 - β i) with ha_def
+  have ha : 0 < a := by
+    rw [ha_def]
+    exact Finset.prod_pos fun i hi ↦ by have := hβ i hi; linarith
+  have hpay : ∀ ω : Ω, max (a * bsTerminal S₀ r σ T (Z ω) - K) 0
+      = a * max (bsTerminal S₀ r σ T (Z ω) - K / a) 0 := by
+    intro ω
+    rw [mul_max_of_nonneg _ _ ha.le, mul_zero,
+      show a * (bsTerminal S₀ r σ T (Z ω) - K / a) = a * bsTerminal S₀ r σ T (Z ω) - K from by
+        rw [mul_sub, mul_comm a (K / a), div_mul_cancel₀ _ ha.ne']]
+  have hpay2 : ∀ ω : Ω, Real.exp (-(r * T))
+        * max (a * bsTerminal S₀ r σ T (Z ω) - K) 0
+      = a * (Real.exp (-(r * T)) * max (bsTerminal S₀ r σ T (Z ω) - K / a) 0) := by
+    intro ω
+    rw [hpay ω]
+    ring
+  rw [integral_congr_ae (ae_of_all _ hpay2), integral_const_mul, ← neg_mul,
+    integral_bsCall_payoff_eq_bsCallFormula ⟨hL, div_pos hK ha⟩]
+  have hd1 : bsd1 (a * S₀) K r σ T = bsd1 S₀ K (r - q) σ T := by
+    rw [bsd1, bsd1, ← hq, Real.log_div (mul_ne_zero (Real.exp_ne_zero _) hL.S_0_pos.ne')
+      hK.ne', Real.log_mul (Real.exp_ne_zero _) hL.S_0_pos.ne', Real.log_exp,
+      Real.log_div hL.S_0_pos.ne' hK.ne']
+    congr 1
+    ring
+  have hd2 : bsd2 (a * S₀) K r σ T = bsd2 S₀ K (r - q) σ T := by
+    rw [bsd2, bsd2, hd1]
+  have hexp2 : K * Real.exp (-(r * T))
+      = Real.exp (-(q * T)) * (K * Real.exp (-((r - q) * T))) := by
+    have h3 : a * Real.exp (-((r - q) * T)) = Real.exp (-(r * T)) := by
+      rw [← hq, ← Real.exp_add]
+      congr 1
+      ring
+    rw [hq, mul_comm K (Real.exp (-((r - q) * T))), ← mul_assoc, h3, mul_comm]
+  rw [← bsCallFormula_scale (c := a),
+    show a * (K / a) = K from by rw [mul_comm, div_mul_cancel₀ _ ha.ne'],
+    bsCallFormula, hd1, hd2, ← hq, hexp2, bsDivCallFormula, bsCallFormula]
+  ring
+
+/-! ### The escrowed value and the ex-date implied-volatility jump -/
+
+/-- **The escrowed substitution** (Hull, ch. 15, "Dividends"): price the European call as if
+the spot were reduced by the dividends' present value `I`, at the same volatility and rate.
+Exact for the forward (`escrowedTerminal_forward_eq_dividendAdjusted`); it is a substitution
+model for the price, not the discrete-dividend model's value — the piecewise-lognormal model
+has no closed form (Healy 2021). The value is meaningful as a price when `S > I`; at `S ≤ I`
+the reduced spot leaves the Black–Scholes formula's domain of interpretation. -/
+noncomputable def escrowedCallValue (I K r σ : ℝ) (S T : ℝ) : ℝ :=
+  bsCallFormula K r σ (S - I) T
+
+/-- **Value continuity across an ex-date.** The escrowed value does not see which side of an
+ex-date the dividend `d` stands on: with `d` still to come its present value joins the
+deduction `I`; once paid, the spot `S` drops by `d` instead — and the value is the same.
+This is the static form of the statement that option values are continuous across the
+ex-date while the spot jumps. -/
+theorem escrowedCallValue_exDate_eq (d I K r σ T S : ℝ) :
+    escrowedCallValue (d + I) K r σ S T = escrowedCallValue I K r σ (S - d) T := by
+  rw [escrowedCallValue, escrowedCallValue, show S - (d + I) = (S - d) - I from by ring]
+
+/-- **The call price is strictly monotone in the spot** on `(0, ∞)` for `K, σ, T > 0`: the
+delta `∂_S V = Φ(d₁)` is strictly positive (`hasDerivAt_bsCallFormula_S`, `Phi_pos`). -/
+private lemma strictMonoOn_bsCallFormula_S {K r σ T : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
+    StrictMonoOn (fun S ↦ bsCallFormula K r σ S T) (Set.Ioi 0) := by
+  apply strictMonoOn_of_deriv_pos (convex_Ioi 0)
+    (fun S hS ↦ (hasDerivAt_bsCallFormula_S hK hσ hS hT).continuousAt.continuousWithinAt)
+  intro S hS
+  rw [interior_Ioi] at hS
+  have h_deriv := hasDerivAt_bsCallFormula_S (r := r) hK hσ hS hT
+  rw [h_deriv.deriv]
+  exact Phi_pos _
+
+/-- **The implied-volatility jump at an ex-date.** Marking one option value
+`V = bsCallFormula K r σ S T` — the value the model gives at the cum-dividend spot `S`, so
+`σ` is the implied volatility there — at the post-ex-date spot `S − d`: the value is one
+number, but the spot has dropped by the dividend `d`, and the volatility that reproduces the
+same value at the reduced spot strictly exceeds `σ`, whenever that value stays below the
+reduced spot. That bound is the no-arbitrage range at the reduced spot: above it,
+`bsCallFormula` at the reduced spot never reaches the value for any positive volatility, and
+no implied volatility exists. The strict inequality is
+`strictMonoOn_bsCallFormula_S` plus `exists_impliedVol_gt_of_bsCallFormula_lt`. -/
+theorem impliedVol_exDate_gt {K r σ d T S : ℝ} (hK : 0 < K) (hT : 0 < T) (hS : 0 < S)
+    (hσ : 0 < σ) (hd : 0 < d) (hSd : 0 < S - d)
+    (hV : bsCallFormula K r σ S T < S - d) :
+    bsCallFormula K r σ (S - d) T < bsCallFormula K r σ S T ∧
+      ∃ σ', σ < σ' ∧ bsCallFormula K r σ' (S - d) T = bsCallFormula K r σ S T ∧
+        ∀ σ'' > 0, bsCallFormula K r σ'' (S - d) T = bsCallFormula K r σ S T → σ'' = σ' := by
+  refine ⟨strictMonoOn_bsCallFormula_S hK hσ hT (Set.mem_Ioi.2 hSd)
+    (Set.mem_Ioi.2 hS) (by linarith), ?_⟩
+  obtain ⟨σ', h1, h2, h3⟩ := exists_impliedVol_gt_of_bsCallFormula_lt hK hT hSd hσ
+    (strictMonoOn_bsCallFormula_S hK hσ hT (Set.mem_Ioi.2 hSd) (Set.mem_Ioi.2 hS)
+      (by linarith)) hV
+  exact ⟨σ', h1, h2, h3⟩
 
 end MathFin
