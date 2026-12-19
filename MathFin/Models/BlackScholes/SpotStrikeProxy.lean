@@ -224,8 +224,7 @@ reviewed): with the unit-mean lognormal factor `e^X`, `X ∼ N(−v/2, v)` — t
 `λ + M·exp(−σ'²t/2 + σ'W_t)` at `v = σ'²t` — the moments of `λ + M e^X` are `λ + M`,
 `λ² + 2λM + M²e^v` and `λ³ + 3λ²M + 3λM²e^v + M³e^{3v}`. The three parameters `λ, M, σ'`
 are calibrated so that these match the first three moments of the dividend-paying stock;
-the matching needs those stock moments, which the piecewise-lognormal model does not give
-in closed form. -/
+the calibration itself is not stated in closed form here. -/
 theorem shiftedLognormal_moments (lam M : ℝ) (v : ℝ≥0) :
     ∫ x, lam + M * rexp x ∂(gaussianReal (-v / 2) v) = lam + M
     ∧ ∫ x, (lam + M * rexp x) ^ 2 ∂(gaussianReal (-v / 2) v)
