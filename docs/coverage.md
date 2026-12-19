@@ -114,6 +114,52 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The discrete-dividend process layer (2026-12-20)
+
+One `full` entry in `benchmarks/black_scholes.json`, `mf-dividend-process-layer`, module
+`MathFin/Models/BlackScholes/DividendProcess.lean`. No blueprint node (no upstream issue; the
+entry lands through what its proof cites: the parity theorem composes the library parity
+`value_europeanCall_sub_put_of_integral` — blueprint tag `thm:put-call-parity` — with the
+dividend strike maps and the Girsanov pricing measure of `thm:bs-call`). Corpus counts:
+`benchmarks/black_scholes.json` 140 → 141 entries (139 full); library total 1164 → 1165
+theorems (1135 delivery-ready).
+
+Proved, over the affine schedule paying cash `α i` and proportional `β i` at each known
+ex-date (the price drops from `S` to `S · (1 − β i) − α i`, White 2012 eq. (18)):
+the recursion and its carried-value closed form
+(`affineDrop`, `affineDrop_carry_eq`); the retention product
+`retentionProd β i = ∏_{j < i} (1 − β j)` with positivity under `β j < 1`; the reinvestment
+growth factor at the flat rate, `R = e^{rΔ} ∏_{j < n} (1 − β j)` (`dividendGrowthFactor`,
+White eq. (24)); the affine-dividend forward from no arbitrage — at the state prices of
+`forward_price_from_no_arbitrage` with the stock constraint `S₀ = retentionProd β n · S₀ +
+∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1)`, the fair forward is
+`F = e^{rT} retentionProd β n (S₀ − ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1))`
+(`forward_price_affineDividends`, White eq. (26); the ex-date discount uses the retention
+factor up to and including the ex-date), and the same constraint rearranged is the stock
+floor `S₀ ≥ ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1)` (`stockFloor_affineDividends`,
+White eq. (27)), with the pure-cash specialisation `S₀ ≥ ∑ αᵢ e^{−r τᵢ}`
+(`stockFloor_cashDividends`). On the option level, with `C` the terminal deduction whose
+discounted value is the schedule's price: the put-side strike map
+(`cumDividendPut`, equivalent to the plain put at `K + C`; `price_cumDividendPut`,
+`price_cumDividendPut_eq_bsShiftedStrike`); the schedule's price in the Black–Scholes
+market (`price_fixedFlows_blackScholes`); put-call parity with discrete dividends
+`c + D + K e^{−rT} = p + S₀` (`price_cumDividendParity`, Hull ch. 11 eq. (11.10)); the lower
+bounds `c ≥ max (S₀ − D − K e^{−rT}, 0)` and `p ≥ max (D + K e^{−rT} − S₀, 0)`
+(`price_cumDividendCall_ge`, `price_cumDividendPut_ge`, Hull eqs. (11.8), (11.9)); the
+proportional model's European prices equal the continuous-yield formula with
+`e^{−qT} = ∏_{i < n} (1 − β i)` (`price_proportionalDivCall_eq_bsDiv`); and the ex-date
+implied-volatility jump — values are continuous across the ex-date (the escrowed map),
+while the escrowed spot is strictly below the pre-ex-date spot, so the implied volatility
+solving the post-ex-date price is strictly larger, and unique
+(`escrowedCallValue_exDate_eq`, `impliedVol_exDate_gt`).
+
+Not proved: no American option under the piecewise-lognormal discrete-dividend model, no
+reinvested-holdings portfolio price (the ladder is an identity on share counts and carried
+cash, the growth factor its multiplicative form), and no variance-swap replication — White's
+eqs. (18) to (28) enter only as the affine recursion, the growth factor and the forward the
+entry states. Repo/borrow rate stays a reparametrisation of the carry slot in
+`bsDivCallFormula`, as the ledger's G-E12 row reads it.
+
 ### Stochastic DCF and the finite-horizon FTAP (2026-12-14)
 
 The DCF modules formalize discrete-time valuation before financing and firm income taxes.

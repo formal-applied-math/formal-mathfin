@@ -572,6 +572,9 @@ public import MathFin.Models.BlackScholes.Dividends
 public import MathFin.Models.BlackScholes.DividendsGreeks
 -- Discrete dividends: the adjusted forward, the ex-date strike map, the escrowed forward
 public import MathFin.Models.BlackScholes.DiscreteDividends
+-- The discrete-dividend process layer: the affine recursion, the reinvestment ladder and
+-- growth factor, the floor, the bounds and parity, the yield equivalence, the ex-date IV jump
+public import MathFin.Models.BlackScholes.DividendProcess
 public import MathFin.Models.BlackScholes.Forward
 public import MathFin.Models.BlackScholes.ForwardStart
 public import MathFin.Models.BlackScholes.HigherGreeks

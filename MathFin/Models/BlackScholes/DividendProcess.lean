@@ -367,7 +367,38 @@ theorem price_fixedFlows_blackScholes {Q : Measure Ω} [IsProbabilityMeasure Q]
     (BlackScholes.market μ hWmeas S₀ m r σ).price Q (fixedFlows t D n)
       = ∑ i ∈ Finset.range n, D i * Real.exp (-(r * (t i : ℝ))) := by
   rw [BlackScholes.price_market, value_fixedFlows_deterministic]
-  exact Finset.sum_congr rfl fun i _ ↦ by ring
+  exact Finset.sum_congr rfl fun i _ ↦
+    (congrArg (fun e : ℝ ↦ Real.exp e * D i) (neg_mul r ↑(t i))).trans
+      (mul_comm (Real.exp (-(r * (t i : ℝ)))) (D i))
+
+omit [IsProbabilityMeasure μ] in
+/-- A contract paying a nonnegative payoff at one date has a nonnegative price: the price is
+the integral of the deflated payoff, and the Black–Scholes market's deflator is positive. -/
+private theorem price_pay_nonneg {Q : Measure Ω}
+    (t : ℝ≥0) (f : Payoff Unit) (hf : ∀ s : Scenario Unit, 0 ≤ f.eval s) :
+    0 ≤ (BlackScholes.market μ hWmeas S₀ m r σ).price Q (.pay t f) := by
+  rw [BlackScholes.price_market, Contract.value_pay]
+  exact integral_nonneg fun ω ↦ mul_nonneg (Real.exp_nonneg _) (hf _)
+
+omit [IsProbabilityMeasure μ] in
+/-- **The terminal deduction's discount is the schedule's price**: `C · e^{−rT}` equals the
+Black–Scholes market's price of the dividend schedule `fixedFlows t D n` — the compounding
+of the deduction at `r` undoes the discount exactly (`price_fixedFlows_blackScholes` and
+`Real.exp_add`). -/
+private theorem cumDeduction_eq_pv {Q : Measure Ω} [IsProbabilityMeasure Q] {C : ℝ}
+    {T : ℝ≥0} (t : ℕ → ℝ≥0) (D : ℕ → ℝ) (n : ℕ)
+    (hC : C = ∑ i ∈ Finset.range n, D i * Real.exp (r * (T - (t i : ℝ)))) :
+    C * Real.exp (-(r * T))
+      = (BlackScholes.market μ hWmeas S₀ m r σ).price Q (fixedFlows t D n) := by
+  rw [price_fixedFlows_blackScholes hWmeas r t D n]
+  have hexp2 : ∀ i : ℕ, Real.exp (r * ((T : ℝ) - (t i : ℝ))) * Real.exp (-(r * T))
+      = Real.exp (-(r * (t i : ℝ))) := by
+    intro i
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  rw [hC, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun i _ ↦ by rw [mul_assoc, hexp2 i]
 
 /-- **Put–call parity with discrete dividends** (Hull, eq. (11.10)): with `D` the price of
 the dividend schedule `fixedFlows t D n` — the dividends' present value at the flat rate
@@ -404,49 +435,15 @@ theorem price_cumDividendParity
       (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (europeanCall (K + C) T),
     ← BlackScholes.price_market μ hWmeas S₀ m r σ
       (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (europeanPut (K + C) T)] at hpar
-  rw [price_cumDividendCall, price_cumDividendPut,
-    price_fixedFlows_blackScholes hWmeas r t D n]
+  rw [price_cumDividendCall, price_cumDividendPut]
   rw [neg_mul] at hpar
   have hCI : C * Real.exp (-(r * T))
-      = ∑ i ∈ Finset.range n, D i * Real.exp (-(r * (t i : ℝ))) := by
-    have hexp2 : ∀ i : ℕ, Real.exp (r * ((T : ℝ) - (t i : ℝ))) * Real.exp (-(r * T))
-        = Real.exp (-(r * (t i : ℝ))) := by
-      intro i
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    rw [hC, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun i _ ↦ by rw [mul_assoc, hexp2 i]
+      = (BlackScholes.market μ hWmeas S₀ m r σ).price
+          (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (fixedFlows t D n) :=
+    cumDeduction_eq_pv hWmeas t D n hC
   have hKC : (K + C) * Real.exp (-(r * T))
       = K * Real.exp (-(r * T)) + C * Real.exp (-(r * T)) := by ring
   linarith
-
-omit [IsProbabilityMeasure μ] in
-/-- A contract paying a nonnegative payoff at one date has a nonnegative price: the price is
-the integral of the deflated payoff, and the Black–Scholes market's deflator is positive. -/
-private theorem price_pay_nonneg {Q : Measure Ω} [IsProbabilityMeasure Q]
-    (t : ℝ≥0) (f : Payoff Unit) (hf : ∀ s : Scenario Unit, 0 ≤ f.eval s) :
-    0 ≤ (BlackScholes.market μ hWmeas S₀ m r σ).price Q (.pay t f) := by
-  rw [BlackScholes.price_market, Contract.value_pay]
-  exact integral_nonneg fun ω ↦ mul_nonneg (Real.exp_nonneg _) (hf _)
-
-omit [IsProbabilityMeasure μ] in
-/-- **The terminal deduction's discount is the schedule's price**:
-`C · e^{−rT} = ∑ D i · e^{−r t i}` — the compounding of the deduction at `r` undoes the
-discount exactly. -/
-private theorem cumDeduction_eq_pv {C : ℝ} {T : ℝ≥0}
-    (t : ℕ → ℝ≥0) (D : ℕ → ℝ) (n : ℕ)
-    (hC : C = ∑ i ∈ Finset.range n, D i * Real.exp (r * (T - (t i : ℝ)))) :
-    C * Real.exp (-(r * T))
-      = ∑ i ∈ Finset.range n, D i * Real.exp (-(r * (t i : ℝ))) := by
-  have hexp2 : ∀ i : ℕ, Real.exp (r * ((T : ℝ) - (t i : ℝ))) * Real.exp (-(r * T))
-      = Real.exp (-(r * (t i : ℝ))) := by
-    intro i
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  rw [hC, Finset.sum_mul]
-  exact Finset.sum_congr rfl fun i _ ↦ by rw [mul_assoc, hexp2 i]
 
 /-- **The call's lower bound with discrete dividends** (Hull, eq. (11.8)): the call is at
 least the parity value with the dividend schedule's price, `c ≥ S₀ − D − K e^{−rT}`, and at
@@ -471,7 +468,10 @@ theorem price_cumDividendCall_ge
       (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (cumDividendCall C K T) :=
     price_pay_nonneg hWmeas T (((Payoff.obs () T).sub (.const C)).call K)
       (fun s ↦ by simp only [Payoff.eval]; exact le_max_right _ _)
-  have hCI := cumDeduction_eq_pv t D n hC
+  have hCI : C * Real.exp (-(r * T))
+      = (BlackScholes.market μ hWmeas S₀ m r σ).price
+          (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (fixedFlows t D n) :=
+    cumDeduction_eq_pv hWmeas t D n hC
   have hKC : (K + C) * Real.exp (-(r * T))
       = K * Real.exp (-(r * T)) + C * Real.exp (-(r * T)) := by ring
   exact max_le_iff.2 ⟨by linarith, by linarith⟩
@@ -498,7 +498,10 @@ theorem price_cumDividendPut_ge
       (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (cumDividendPut C K T) :=
     price_pay_nonneg hWmeas T (((Payoff.obs () T).sub (.const C)).put K)
       (fun s ↦ by simp only [Payoff.eval]; exact le_max_right _ _)
-  have hCI := cumDeduction_eq_pv t D n hC
+  have hCI : C * Real.exp (-(r * T))
+      = (BlackScholes.market μ hWmeas S₀ m r σ).price
+          (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (fixedFlows t D n) :=
+    cumDeduction_eq_pv hWmeas t D n hC
   have hKC : (K + C) * Real.exp (-(r * T))
       = K * Real.exp (-(r * T)) + C * Real.exp (-(r * T)) := by ring
   exact max_le_iff.2 ⟨by linarith, by linarith⟩

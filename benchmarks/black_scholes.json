@@ -157,6 +157,46 @@
       }
     },
     {
+      "id": "mf-dividend-process-layer",
+      "name": "Discrete-Dividend Process Layer",
+      "description": "The affine dividend process with cash amount α_i and proportional amount β_i at each known ex-date (the price drops from the pre-ex-date level S to S(1−β_i) − α_i, White eq. (18)): the carried-value identity summing the recursion in closed form, the reinvestment ladder's growth factor R(t,T) = e^{rT} ∏_{i<n}(1−β_i) (eq. (24)), the affine-dividend forward and stock floor at state prices (eqs. (26), (27)), the bounds and put-call parity of the cum-dividend options (Hull eqs. (11.8)–(11.10)), the proportional-model equivalence to a continuous yield for Europeans (e^{−qT} = ∏(1−β_i)), and the ex-date implied-volatility jump with continuous values.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.DividendProcess\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {W : ℝ≥0 → Ω → ℝ}\n  {μ : Measure Ω} [IsProbabilityMeasure μ]\n\n/-- Put-call parity with discrete dividends (Hull, eq. (11.10)): the cum-dividend call, the\ndividend schedule's price and the discounted strike together equal the cum-dividend put plus\nthe spot. -/\ntheorem dividend_parity\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t)) (S₀ m r σ : ℝ)\n    {K C : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hσ : σ ≠ 0)\n    (t : ℕ → ℝ≥0) (D : ℕ → ℝ) (n : ℕ)\n    (hC : C = ∑ i ∈ Finset.range n, D i * Real.exp (r * (T - (t i : ℝ)))) :\n    (BlackScholes.market μ hWmeas S₀ m r σ).price\n        (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (cumDividendCall C K T)\n      + (BlackScholes.market μ hWmeas S₀ m r σ).price\n          (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (fixedFlows t D n)\n      + K * Real.exp (-(r * T))\n      = (BlackScholes.market μ hWmeas S₀ m r σ).price\n          (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (cumDividendPut C K T)\n        + S₀ :=\n  MathFin.price_cumDividendParity hW hWmeas hTH hσ t D n hC\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Discrete-dividend process layer (Hull ch. 11, eqs. (11.8)–(11.11); White 2012, eqs. (18)–(28))",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 11, eqs. (11.8)–(11.11)"
+          },
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 11, slides 19–20"
+          },
+          {
+            "key": "White2012EquityVarianceSwaps",
+            "locator": "sec. 2, eqs. (18)–(28)"
+          },
+          {
+            "key": "Healy2021CashDividends",
+            "locator": "sec. 2"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the snippet's parity statement and, in the module, of every item the description names: the affine recursion and its carried-value identity, the growth factor, the affine-dividend forward and stock floor at the state prices of forward_price_from_no_arbitrage (with the dividends discounted to TODAY by the retention factor at the ex-date, White's R(t, τ_j)), the two lower bounds, the proportional-model yield equivalence at the bsDivCallFormula reparametrisation, and the ex-date implied-volatility jump (values continuous, the ex-date vol strictly higher at the escrowed map, unique). Dividends are deterministic and known. The parity snippet prices the cum-dividend call and put through the Black-Scholes market's Girsanov pricing measure with C the terminal-deduction form of the schedule (compounded at r to T; its discounted value is the schedule's price). No statement prices an American option under the piecewise-lognormal model and no reinvested-holdings portfolio price is defined (the ladder is an identity on share counts and carried cash, the growth factor its multiplicative form). Axioms-clean.",
+        "provenance": {
+          "source": "mathfin",
+          "upstream": "MathFin/Models/BlackScholes/DividendProcess.lean",
+          "note": "The formalization was substantially AI-assisted (2026-12). The identities follow Hull's ch. 11 derivations (the bounds and parity composed from the library's parity theorem through the dividend strike maps) and White's OpenGamma equations for the process layer.",
+          "model": "ZCode/GLM-5.3"
+        }
+      }
+    },
+    {
       "id": "mf-vega",
       "name": "BS Vega (Sensitivity to Volatility)",
       "description": "Vega = dV/dσ = S phi(d_1) sqrt(τ). For K, S, σ, τ > 0 the Black-Scholes call price has derivative with respect to volatility equal to S * pdf(d_1) * sqrt(τ). Its positivity is not part of this entry's statement.",

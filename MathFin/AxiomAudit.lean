@@ -5175,3 +5175,45 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae
+
+/-! ### The discrete-dividend process layer (2026-12-20) -/
+
+/-- info: 'MathFin.affineDrop_carry_eq' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.affineDrop_carry_eq
+
+/-- info: 'MathFin.forward_price_affineDividends' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.forward_price_affineDividends
+
+/-- info: 'MathFin.stockFloor_affineDividends' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.stockFloor_affineDividends
+
+/-- info: 'MathFin.price_cumDividendParity' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.price_cumDividendParity
+
+/-- info: 'MathFin.price_cumDividendCall_ge' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.price_cumDividendCall_ge
+
+/-- info: 'MathFin.price_cumDividendPut_ge' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.price_cumDividendPut_ge
+
+/-- info: 'MathFin.price_proportionalDivCall_eq_bsDiv' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.price_proportionalDivCall_eq_bsDiv
+
+/-- info: 'MathFin.impliedVol_exDate_gt' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.impliedVol_exDate_gt
