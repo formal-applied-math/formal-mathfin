@@ -253,15 +253,18 @@ theorem forward_price_affineDividends
     calc F = F * (Real.exp (r * T) * Real.exp (-(r * T))) := by rw [hexp, mul_one]
       _ = Real.exp (r * T) * (F * Real.exp (-(r * T))) := by ring
       _ = Real.exp (r * T) * (retentionProd β n
-            * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1))) := by
+            * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i)))
+              / retentionProd β (i + 1))) := by
             rw [hc]
       _ = Real.exp (r * T) * retentionProd β n
-            * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1)) := by
+            * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i)))
+              / retentionProd β (i + 1)) := by
             ring
   · intro hc
     calc F * Real.exp (-(r * T))
           = Real.exp (r * T) * (retentionProd β n
-              * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1)))
+              * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i)))
+                / retentionProd β (i + 1)))
             * Real.exp (-(r * T)) := by rw [hc]; ring
       _ = retentionProd β n
             * (S₀ - ∑ i ∈ Finset.range n, α i * Real.exp (-(r * (τ i))) / retentionProd β (i + 1)) := by
