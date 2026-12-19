@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye, Raphael Coelho
+Authors: Yang Ye, Raphael Coelho, Code-yD
 -/
 module
 
@@ -23,16 +23,10 @@ concentrated-liquidity LP position (`MathFin.DeFi.v3PositionValue`,
 This file does **not** model fees, re-ranging, or multi-day return compounding: a genuine
 "99%/10-day" VaR additionally needs a horizon-scaling convention applied to the `n` historical
 scenarios themselves (e.g. overlapping 10-day log-return windows), which is a modeling choice made
-upstream of this file on the scenario data, not a theorem about the risk measure. What is
-formalized is the historical-simulation *risk measure applied to the position's deterministic value
-function*, reusing the general finite-law VaR machinery of `MathFin.DiscreteVaR`
-(`Risk/DiscreteVaR.lean`) rather than re-deriving quantile mechanics, together with the
-already-proved Uniswap v3 virtual-reserve curve
-(`MathFin/Markets/DeFi/UniswapMechanics.lean`). The two
-theorems below rest only on the position's value being nonnegative and linear in liquidity — true
-of any such value function, not special to the concentrated-liquidity range shape — so they do not
-yet use the v3 curve's own monotonicity in price. A genuine "VaR is the full revaluation at the
-empirical price quantile" result is future work, not claimed here.
+upstream of this file on the scenario data. For nonnegative liquidity and `0 < a ≤ b`, the
+position value is nondecreasing in the nonnegative square-root price. Loss therefore reverses
+the order of prices. By `MathFin.DiscreteVaR.finiteVaR_comp_antitone`, the lower loss quantile
+at `α` is the loss at the upper empirical square-root price quantile at `1 - α`.
 
 ## Main definitions
 
@@ -43,6 +37,9 @@ empirical price quantile" result is future work, not claimed here.
 
 ## Main results
 
+* `clHistoricalVaR_eq_value_sub_upperQuantile`: for `0 < α ≤ 1`, nonnegative scenario
+  square-root prices, `L ≥ 0` and `0 < a ≤ b`, historical VaR is today's value minus the value
+  at the upper empirical `(1 - α)` quantile of those prices.
 * `clHistoricalVaR_const_mul`: historical VaR scales with liquidity restricted to `c ≥ 0` (positive
   homogeneity, the sign restriction VaR itself needs) — scaling the liquidity deployed to a range by
   a nonnegative factor (holding the range and the historical scenarios fixed) scales its
@@ -97,6 +94,26 @@ noncomputable def historicalScenarioLoss (L a b s0 : ℝ) {n : ℕ} (scenarios :
 noncomputable def clHistoricalVaR (L a b s0 : ℝ) {n : ℕ} [NeZero n] (scenarios : Fin n → ℝ)
     (α : ℝ) : ℝ :=
   finiteVaR (uniformWeights n) (historicalScenarioLoss L a b s0 scenarios) α
+
+/-- **Historical VaR by revaluation at one price.** The upper empirical quantile at `1 - α`
+is the largest square-root price with at least an `α` fraction of scenarios at or above it.
+At `α = 1` this selects the lowest scenario price. -/
+theorem clHistoricalVaR_eq_value_sub_upperQuantile {n : ℕ} [NeZero n] {L a b : ℝ}
+    (hL : 0 ≤ L) (ha : 0 < a) (hab : a ≤ b) (s0 : ℝ) (scenarios : Fin n → ℝ)
+    (hs : ∀ i, 0 ≤ scenarios i) {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) :
+    clHistoricalVaR L a b s0 scenarios α =
+      v3PositionValue L a b s0 -
+        v3PositionValue L a b (finiteUpperQuantile (uniformWeights n) scenarios (1 - α)) := by
+  have hq : 0 ≤ finiteUpperQuantile (uniformWeights n) scenarios (1 - α) := by
+    have h := finiteVaR_le_of_forall_le (q := uniformWeights n) (L := -scenarios) (c := 0)
+      hα0 hα1 (fun i ↦ neg_nonpos.mpr (hs i))
+    rwa [finiteVaR_neg, neg_nonpos] at h
+  -- Extend the loss to all real inputs without changing any scenario or the quantile.
+  have hg : Antitone (fun s ↦ v3PositionValue L a b s0 - v3PositionValue L a b (max s 0)) :=
+    fun _ _ h ↦ sub_le_sub_left (monotoneOn_v3PositionValue hL ha hab
+      (le_max_right _ _) (le_max_right _ _) (max_le_max h le_rfl)) _
+  simpa only [Function.comp_def, fun i ↦ max_eq_left (hs i), max_eq_left hq] using!
+    (finiteVaR_comp_antitone (q := uniformWeights n) (L := scenarios) hg hα0 hα1)
 
 /-- **Historical VaR scales with deployed liquidity.** Holding the range `[a, b]`, the mark `s0`
 and the historical scenarios fixed, scaling the liquidity `L` by a nonnegative factor `c` scales the

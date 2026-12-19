@@ -1027,10 +1027,10 @@
     },
     "mf-balancer-invariant": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-17",
-      "elapsed_s": 4.1,
-      "input_hash": "7a109937425dd1f1b393a4d2d2b8615861f4309b7493084b1046b6c7bda31570",
-      "verified_at_commit": "35780cc"
+      "date": "2026-12-18",
+      "elapsed_s": 42.3,
+      "input_hash": "edd54ae10b2399fa384f2dde51e4003c39aff55cc9ddf7a1a7a6a7c27cf5207d",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-barrier-down-out-image-form": {
       "benchmark_file": "exotic_options.json",
@@ -3113,17 +3113,17 @@
     },
     "mf-cpmm-impermanent-loss-nonpositive": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-01",
-      "elapsed_s": 2.7,
-      "input_hash": "85134c6dca4c4744f8c39661ece9548d048ed3f9e1e75096d5ae6e61bf18253b",
-      "verified_at_commit": "5a0ae0b"
+      "date": "2026-12-18",
+      "elapsed_s": 31.1,
+      "input_hash": "ce7d49e58ea35cd38391a49bec51c0d24c9262a8739e513e4fff659e7f0a7c44",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-cpmm-lp-expected-value-lognormal": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-10",
-      "elapsed_s": 1.7,
-      "input_hash": "b2daf73b524b2f53ab8010ba5a174159a2ffdf8599decc3115574dee326a6364",
-      "verified_at_commit": "365854f"
+      "date": "2026-12-18",
+      "elapsed_s": 37.5,
+      "input_hash": "5fbce7edea440161c8cf439320adc72bd50b26ce9bdde444ac06c357ea9e8fc1",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-cramer-lundberg-continuous-time-ruin-bound": {
       "benchmark_file": "actuarial.json",
@@ -5101,10 +5101,10 @@
     },
     "mf-lp-position-price": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-17",
-      "elapsed_s": 2.8,
-      "input_hash": "d336d4c3f68822624205eefb1ee5577de36cda1dd43b85133c6654afc2e1f354",
-      "verified_at_commit": "35780cc"
+      "date": "2026-12-18",
+      "elapsed_s": 38.8,
+      "input_hash": "9d304a4c9098f0eccda9f8d3e22b4ca465eba163a45e4348a321283ab9cf0426",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-lsv-coin-toss-posterior-nonflat": {
       "benchmark_file": "black_scholes.json",
@@ -5129,10 +5129,10 @@
     },
     "mf-lvr-constant-product": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-17",
-      "elapsed_s": 1.8,
-      "input_hash": "755da7b55f62efa40454c470b1d56346c309baad1edcc7f837e9c7c90ff8cb0d",
-      "verified_at_commit": "35780cc"
+      "date": "2026-12-18",
+      "elapsed_s": 39.7,
+      "input_hash": "f9708ec4a966900d11e6301cc9402227dc1cd4f058ace0f04506dbe10d4f1411",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-macaulay-modified-discrete": {
       "benchmark_file": "interest_rates.json",
@@ -6732,24 +6732,24 @@
     },
     "mf-uniswap-v3-concentrated-liquidity-historical-var": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-17",
-      "elapsed_s": 25.6,
-      "input_hash": "85dd1b12051d36007d333b6de40d3dce7a418d07a6e27f02b3b9ac550f300016",
-      "verified_at_commit": "cb5b7722"
+      "date": "2026-12-18",
+      "elapsed_s": 40.2,
+      "input_hash": "3a9b71bd686e0461ec6baf01bff381d85ab39ca1c4854b3304b321e51b5c3b16",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-uniswap-v3-position-bs-price-bound": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-17",
-      "elapsed_s": 2.1,
-      "input_hash": "c7589a4602045a3cabe563f7a8709be13d61820388fc22a51c4e646c18834a3a",
-      "verified_at_commit": "35780cc"
+      "date": "2026-12-18",
+      "elapsed_s": 35.9,
+      "input_hash": "c44ae439eccaf7c2890876be313934b5e0c8290017f385c4ec16f7cfe1479e10",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-uniswap-v3-position-covered-call": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-01",
-      "elapsed_s": 2.0,
-      "input_hash": "f0ad861b16806a398256aad09c145c8761a4efd7a0144d372e0f80c6ce919b3b",
-      "verified_at_commit": "5a0ae0b"
+      "date": "2026-12-18",
+      "elapsed_s": 31.2,
+      "input_hash": "33cbf22cf2b524a23f9aaacc059a071aa99d0467f709f412115a89c369f71d6a",
+      "verified_at_commit": "a92fe66a"
     },
     "mf-utility-acceptance-not-cone": {
       "benchmark_file": "risk_measures.json",
