@@ -29,9 +29,9 @@ and `Λ` the expected number of jumps to maturity:
   adjustment: jumps must not change the expected return.
 * `mertonVol σ δ T n = √(σ² + n δ²/T)` — total conditional variance
   `σ²T + nδ²` spread over `[0, T]`.
-* `mertonCallPrice = ∫ n, mertonCallTerm n ∂(poissonMeasure Λ)` — the price
+* `mertonCallFormula = ∫ n, mertonCallTerm n ∂(poissonMeasure Λ)` — the price
   *is defined as the expectation over the jump count*; the textbook series
-  `∑ₙ e^{−Λ}Λⁿ/n! · C_BS(n)` is then a theorem (`mertonCallPrice_eq_tsum`),
+  `∑ₙ e^{−Λ}Λⁿ/n! · C_BS(n)` is then a theorem (`mertonCallFormula_eq_tsum`),
   not a definition.
 
 The classic display weights terms by the adjusted intensity `Λ' = Λ(1+k)`
@@ -44,7 +44,7 @@ conditional spot into the weight — term-by-term the same series.
 * `mertonVol`: the conditional volatility given `n` jumps, `√(σ² + nδ²/T)`.
 * `mertonCallTerm`, `mertonPutTerm`: the `n`-jump conditional Black–Scholes call and put values at
   the conditional spot and volatility.
-* `mertonCallPrice`, `mertonPutPrice`: the Merton (1976) call and put prices, the expectation of the
+* `mertonCallFormula`, `mertonPutFormula`: the Merton (1976) call and put series, expressed as
   conditional values over the Poisson jump count.
 
 ## Main results
@@ -54,7 +54,7 @@ conditional spot into the weight — term-by-term the same series.
   `bs_put_formula` instantiated on the canonical Gaussian space
   `(ℝ, gaussianReal 0 1)` at the jump-adjusted parameters. This grounds the
   mixture as an honest iterated expectation
-  (`mertonCallPrice_eq_iterated_expectation`).
+  (`mertonCallFormula_eq_iterated_expectation`).
 * `integrable_mertonCallTerm` / `integrable_mertonPutTerm` — the mixture is
   well-defined: conditional values are sandwiched in `[0, spot_n]` (resp.
   `[0, Ke^{−rT}]`) and the weighted spots form a convergent exponential
@@ -150,20 +150,20 @@ noncomputable def mertonPutTerm (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) (n : �
 
 /-- **Merton (1976) jump-diffusion call price**: the expectation, over the
 Poisson jump count, of the conditional Black–Scholes call value. -/
-noncomputable def mertonCallPrice (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) : ℝ :=
+noncomputable def mertonCallFormula (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) : ℝ :=
   ∫ n, mertonCallTerm S_0 K r σ T k δ Λ n ∂(poissonMeasure Λ)
 
 /-- **Merton (1976) jump-diffusion put price**. -/
-noncomputable def mertonPutPrice (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) : ℝ :=
+noncomputable def mertonPutFormula (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) : ℝ :=
   ∫ n, mertonPutTerm S_0 K r σ T k δ Λ n ∂(poissonMeasure Λ)
 
-/-- Each conditional value *is* the Black–Scholes price function `bsV` at the
+/-- Each conditional value *is* the Black–Scholes price function `bsCallFormula` at the
 jump-adjusted spot and volatility: the Merton mixture averages genuine BS
 prices. The bridge consumed by `MertonDominance` and `MertonClassicDisplay`. -/
-theorem mertonCallTerm_eq_bsV (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) (n : ℕ) :
+theorem mertonCallTerm_eq_bsCallFormula (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) (n : ℕ) :
     mertonCallTerm S_0 K r σ T k δ Λ n
-      = bsV K r (mertonVol σ δ T n) (mertonSpot S_0 k Λ n) T := by
-  unfold mertonCallTerm bsV
+      = bsCallFormula K r (mertonVol σ δ T n) (mertonSpot S_0 k Λ n) T := by
+  unfold mertonCallTerm bsCallFormula
   simp only [neg_mul]
 
 /-! ### Each term is an honest discounted expected payoff -/
@@ -285,21 +285,21 @@ compensation identity -/
 /-- **The Merton series.** The price expands to the textbook Poisson-weighted
 sum of conditional Black–Scholes values — no hypotheses needed: the integral
 over `poissonMeasure` *is* the weighted series for real-valued integrands. -/
-theorem mertonCallPrice_eq_tsum (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) :
-    mertonCallPrice S_0 K r σ T k δ Λ
+theorem mertonCallFormula_eq_tsum (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) :
+    mertonCallFormula S_0 K r σ T k δ Λ
       = ∑' n : ℕ, rexp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n !
           * mertonCallTerm S_0 K r σ T k δ Λ n := by
-  unfold mertonCallPrice
+  unfold mertonCallFormula
   rw [integral_poissonMeasure]
   simp_rw [smul_eq_mul]
 
 /-- **The Merton price as an iterated expectation**: outer expectation over
 the Poisson jump count, inner discounted expected payoff under the
 conditional lognormal — the honest mixture-pricing form. -/
-theorem mertonCallPrice_eq_iterated_expectation {S_0 K r σ T k : ℝ}
+theorem mertonCallFormula_eq_iterated_expectation {S_0 K r σ T k : ℝ}
     (δ : ℝ) (Λ : ℝ≥0)
     (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k) :
-    mertonCallPrice S_0 K r σ T k δ Λ
+    mertonCallFormula S_0 K r σ T k δ Λ
       = ∫ n, (∫ z, rexp (-r * T) *
           max (bsTerminal (mertonSpot S_0 k Λ n) r (mertonVol σ δ T n) T z - K) 0
           ∂(gaussianReal 0 1)) ∂(poissonMeasure Λ) :=
@@ -327,7 +327,8 @@ theorem integral_mertonSpot (S_0 k : ℝ) (Λ : ℝ≥0) :
     Real.exp_zero, mul_one]
 
 /-- **Term-wise put–call parity** for the conditional values, in price form (the put as a
-function of the call, as `bsP_eq_bsV`): pure `Φ(x) + Φ(−x) = 1` algebra, no hypotheses. -/
+function of the call, as `bsPutFormula_eq_bsCallFormula`): pure `Φ(x) + Φ(−x) = 1` algebra, no
+hypotheses. -/
 @[pricing =]
 theorem mertonTerm_parity (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) (n : ℕ) :
     mertonPutTerm S_0 K r σ T k δ Λ n

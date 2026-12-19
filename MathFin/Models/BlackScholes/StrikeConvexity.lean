@@ -31,11 +31,11 @@ resolution:
 3. **Finite-state price level**, `K ↦ Σ q_i · max(S_i − K, 0)`. Convex
    because non-negative linear combinations of convex functions are convex
    (`ConvexPricingFunctional.callPrice_finiteState_convexOn_K`).
-4. **Continuous BS price level**, `K ↦ bsV K r σ S τ`. Convex on `(0, ∞)`
+4. **Continuous BS price level**, `K ↦ bsCallFormula K r σ S τ`. Convex on `(0, ∞)`
    for `S, σ, τ > 0`, as scale 2 for the standard normal law, the
    Black–Scholes price being the discounted expected payoff
-   (`integral_bsCall_payoff_eq_bsV`). Strictly convex: the jump-diffusion
-   without jumps, `strictConvexOn_bsV_K` in
+   (`integral_bsCall_payoff_eq_bsCallFormula`). Strictly convex: the jump-diffusion
+   without jumps, `strictConvexOn_bsCallFormula_K` in
    `JumpDiffusionStrikeConvexity.lean`.
 
 The scales are one principle realised at different levels of integration:
@@ -54,7 +54,7 @@ finitely supported measure.
   is non-negative at the price level.
 * **Breeden-Litzenberger PDF positivity**
   (`lognormalTerminalPDF_nonneg_via_strike_convexity`) — the infinitesimal
-  manifestation of price-level convexity, from `convexOn_bsV_K` below via
+  manifestation of price-level convexity, from `convexOn_bsCallFormula_K` below via
   `deriv_deriv_nonneg_of_convexOn`. That convexity comes from the payoff through
   integration (`convexOn_integral_call`), not from the sign of the closed form, so
   this derives the sign of the density from the convexity of the payoff and the
@@ -67,7 +67,7 @@ finitely supported measure.
   constant is strictly convex.
 * `strictConvexOn_integral_call`: it is strictly convex on a convex set of
   strikes `s` when `μ {k₁ < X < k₂} ≠ 0` for all `k₁ < k₂` in `s`.
-* `convexOn_bsV_K`: `K ↦ bsV K r σ S τ` is convex on `(0, ∞)`
+* `convexOn_bsCallFormula_K`: `K ↦ bsCallFormula K r σ S τ` is convex on `(0, ∞)`
   (continuous BS price level).
 
 ## References
@@ -143,39 +143,41 @@ theorem strictConvexOn_integral_call {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ
 /-! ## The continuous-price face
 
 The Black–Scholes price is the discounted call payoff integrated against the
-standard normal law (`integral_bsCall_payoff_eq_bsV`), so it inherits the
+standard normal law (`integral_bsCall_payoff_eq_bsCallFormula`), so it inherits the
 convexity of the payoff through `convexOn_integral_call`. The second strike
-derivative `e^{-rτ} · ϕ(d_2) / (K σ √τ)` (`hasDerivAt_deriv_bsV_K`) is then
+derivative `e^{-rτ} · ϕ(d_2) / (K σ √τ)` (`hasDerivAt_deriv_bsCallFormula_K`) is then
 nonnegative as a consequence (`lognormalTerminalPDF_nonneg_via_strike_convexity`),
-and also by its sign (`bsV_partial_KK_nonneg`). Both routes use the positivity of
+and also by its sign (`bsCallFormula_partial_KK_nonneg`). Both routes use the positivity of
 the standard normal density: this one inside `bs_call_formula`. -/
 
 /-- **BS call price is convex in the strike on `(0, ∞)`** — the continuous-
 price face of the K-convexity principle.
 
 The Black–Scholes price is the discounted expected call payoff under the standard normal law
-(`integral_bsCall_payoff_eq_bsV`), so this is `convexOn_integral_call` for that law. The sign of
+(`integral_bsCall_payoff_eq_bsCallFormula`), so this is `convexOn_integral_call` for that law. The
+sign of
 the second strike derivative is not used. -/
-theorem convexOn_bsV_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
-    ConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun K ↦ bsV K r σ S τ) :=
+theorem convexOn_bsCallFormula_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+    ConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun K ↦ bsCallFormula K r σ S τ) :=
   (((convexOn_integral_call (integrable_bsTerminal_gaussianReal S r σ τ)).subset
       (subset_univ _) (convex_Ioi 0)).smul (Real.exp_pos (-r * τ)).le).congr fun K hK ↦ by
     simp only [smul_eq_mul]
     rw [← integral_const_mul]
-    exact integral_bsCall_payoff_eq_bsV (Q := gaussianReal 0 1) (Z := id)
+    exact integral_bsCall_payoff_eq_bsCallFormula (Q := gaussianReal 0 1) (Z := id)
       ⟨⟨hS, hσ, hτ, HasLaw.id⟩, mem_Ioi.1 hK⟩
 
 /-- **Put price is convex in the strike on `(0, ∞)`** — free from the call's
-strike-convexity: `bsP = bsV + (K·e^{-rτ} − S)` differs from `bsV` by an affine
+strike-convexity: `bsPutFormula = bsCallFormula + (K·e^{-rτ} − S)` differs from `bsCallFormula` by
+an affine
 function of `K`, and convexity is preserved by adding an affine function. The
 second-derivative apparatus of `PutStrikeConvexity` is not needed. -/
-theorem convexOn_bsP_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
-    ConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun K ↦ bsP K r σ S τ) := by
-  have h_eq : (fun K ↦ bsP K r σ S τ)
-      = (fun K ↦ bsV K r σ S τ) + (fun K ↦ K * Real.exp (-(r * τ)) - S) := by
-    funext K; simp only [Pi.add_apply]; rw [bsP_eq_bsV K r σ S τ]; ring
+theorem convexOn_bsPutFormula_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+    ConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun K ↦ bsPutFormula K r σ S τ) := by
+  have h_eq : (fun K ↦ bsPutFormula K r σ S τ)
+      = (fun K ↦ bsCallFormula K r σ S τ) + (fun K ↦ K * Real.exp (-(r * τ)) - S) := by
+    funext K; simp only [Pi.add_apply]; rw [bsPutFormula_eq_bsCallFormula K r σ S τ]; ring
   rw [h_eq]
-  refine (convexOn_bsV_K hS hσ hτ).add ⟨convex_Ioi 0, fun K₁ _ K₂ _ s t _ _ hst ↦ ?_⟩
+  refine (convexOn_bsCallFormula_K hS hσ hτ).add ⟨convex_Ioi 0, fun K₁ _ K₂ _ s t _ _ hst ↦ ?_⟩
   dsimp only
   simp only [smul_eq_mul]
   nlinarith [show s * S + t * S = S from by linear_combination S * hst]

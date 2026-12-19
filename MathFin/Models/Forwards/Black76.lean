@@ -31,6 +31,9 @@ direct algebraic specialization.
 
 ## Main definitions
 
+* `black76CallPrice`: the futures call value under a zero-drift forward and separately
+  discounted cashflows.
+* `black76CallFormula`: the analytic Black-76 expression.
 * `blackPayerSwaption`: `A · [F Φ(d₁) − K Φ(d₂)]` with `d_i = bsd_i F K 0 σ T`.
 * `blackReceiverSwaption`: `A · [K Φ(−d₂) − F Φ(−d₁)]`.
 * `blackCaplet`: `α · [F Φ(d₁) − K Φ(d₂)]`, the accrual-scaled Black-76 call on the forward
@@ -41,11 +44,13 @@ direct algebraic specialization.
 
 * `black_futures_formula`: under `BSCallHyp Q F K 0 σ T Z`, the discounted expected futures-call
   payoff is `e^{−rT}(F Φ(d₁) − K Φ(d₂))`.
-* `black_futures_price_eq_bsVGarman`: that price is an instance of `bsVGarman`.
+* `black_futures_eq_black76CallPrice`: that expected payoff equals the canonical call value.
+* `black_futures_price_eq_bsGarmanCallFormula`: that price is an instance of `bsGarmanCallFormula`.
 * `black_futures_formula_atm`: at `K = F` it equals `e^{−rT} F (2Φ(σ√T/2) − 1)`.
 * `swaption_payer_receiver_parity`: `blackPayerSwaption − blackReceiverSwaption = A (F − K)`.
 * `caplet_floorlet_parity`: `blackCaplet − blackFloorlet = α (F − K)`.
-* `blackPayerSwaption_eq_bsVGarman`: for `A > 0`, the payer swaption is `bsVGarman (F·A) K A σ T`.
+* `blackPayerSwaption_eq_bsGarmanCallFormula`: for `A > 0`, the payer swaption is
+  `bsGarmanCallFormula (F·A) K A σ T`.
 * `blackCaplet_sqrt_variance`: the caplet at total variance `σ²T` and maturity `1` is the caplet at
   `σ` and `T`.
 * `blackCaplet_eq_blackPayerSwaption`, `blackFloorlet_eq_blackReceiverSwaption`: the caplet and
@@ -67,6 +72,29 @@ European call on futures, MSC 91G20, JEL G13, JEL Q02
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Real
+open scoped NNReal
+
+/-- Black-76 futures call price as a function of `(F, σ, T)` plus discount rate `r`.
+Specialization of `bsCallFormula` to zero drift, times an external discount `e^{-rT}`. -/
+noncomputable def black76CallFormula (K σ : ℝ) (r F T : ℝ) : ℝ :=
+  Real.exp (-(r * T)) * bsCallFormula K 0 σ F T
+
+/-- A futures call valued in present-value units, with discount independent of the drift. -/
+noncomputable def black76CallPrice (K σ r F T : ℝ) : ℝ :=
+  let DF := Real.exp (-(r * T.toNNReal))
+  bsGarmanCallPrice (F * DF) K DF σ T
+
+/-- The futures call is the separately discounted value of a rate-zero call on the forward. -/
+theorem black76CallPrice_eq_discounted_call (K σ r F T : ℝ) :
+    black76CallPrice K σ r F T = Real.exp (-(r * T.toNNReal)) * bsCallPrice K 0 σ F T :=
+  bsGarmanCallPrice_eq_scaled_forward F K _ σ T (Real.exp_pos _).le
+
+/-- The futures call has its Black-76 formula at positive forward, strike, volatility and
+maturity. -/
+theorem black76CallPrice_eq_formula {K σ r F T : ℝ} (hF : 0 < F) (hK : 0 < K)
+    (hσ : 0 < σ) (hT : 0 < T) : black76CallPrice K σ r F T = black76CallFormula K σ r F T := by
+  rw [black76CallPrice_eq_discounted_call, bsCallPrice_eq_formula hF hK hσ hT,
+    Real.coe_toNNReal _ hT.le, black76CallFormula]
 
 /-- **Black-76 formula** for European call options on futures.
 
@@ -96,20 +124,30 @@ theorem black_futures_formula {Ω : Type*} {mΩ : MeasurableSpace Ω}
   --        = F * Phi (bsd1 F K 0 σ T) - K * Phi (bsd2 F K 0 σ T)
   rw [h_bs]
 
+/-- The discounted lognormal futures-call payoff has the canonical Black-76 value. -/
+theorem black_futures_eq_black76CallPrice {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {Q : Measure Ω} [IsProbabilityMeasure Q] {F K σ T : ℝ} {Z : Ω → ℝ}
+    (h : BSCallHyp Q F K 0 σ T Z) (r : ℝ) :
+    ∫ ω, Real.exp (-r * T) * max (bsTerminal F 0 σ T (Z ω) - K) 0 ∂Q
+      = black76CallPrice K σ r F T := by
+  rw [black76CallPrice_eq_formula h.S_0_pos h.K_pos h.σ_pos h.T_pos, black76CallFormula,
+    black_futures_formula h r]
+  simp only [bsCallFormula, neg_zero, zero_mul, Real.exp_zero, mul_one, neg_mul]
+
 /-- **Black-76 price is a Garman-normal-form instance**: the discounted
-expected futures-call payoff equals `bsVGarman` at `A = F · e^{−rT}`,
+expected futures-call payoff equals `bsGarmanCallFormula` at `A = F · e^{−rT}`,
 `DF = e^{−rT}` — the forward numéraire. Routes `black_futures_formula`
-through `Models/BlackScholes/GarmanNormalForm`'s `black76_RHS_eq_bsVGarman`, making
+through `Models/BlackScholes/GarmanNormalForm`'s `black76_RHS_eq_bsGarmanCallFormula`, making
 the "Black-76 is the same formula as standard BS" unification load-bearing
 from the consumer side. -/
-theorem black_futures_price_eq_bsVGarman {Ω : Type*} {mΩ : MeasurableSpace Ω}
+theorem black_futures_price_eq_bsGarmanCallFormula {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     {F K σ T : ℝ} {Z : Ω → ℝ}
     (h : BSCallHyp Q F K 0 σ T Z) (r : ℝ) :
     ∫ ω, Real.exp (-r * T) * max (bsTerminal F 0 σ T (Z ω) - K) 0 ∂Q
-      = bsVGarman (F * Real.exp (-(r * T))) K (Real.exp (-(r * T))) σ T := by
+      = bsGarmanCallFormula (F * Real.exp (-(r * T))) K (Real.exp (-(r * T))) σ T := by
   rw [black_futures_formula h r, neg_mul]
-  exact black76_RHS_eq_bsVGarman F K r σ T h.S_0_pos h.K_pos
+  exact black76_RHS_eq_bsGarmanCallFormula F K r σ T h.S_0_pos h.K_pos
 
 /-- **The at-the-money Black-76 call**: at strike `K = F`, `d₁ = σ√T/2 = −d₂`, so the
 discounted expected futures-call payoff is `e^{−rT} · F · (2Φ(σ√T/2) − 1)`. Derived from
@@ -156,19 +194,19 @@ theorem swaption_payer_receiver_parity (A F K σ T : ℝ) :
   linear_combination A * F * h_d1 - A * K * h_d2
 
 /-- **The payer swaption is a Garman normal form**: `blackPayerSwaption A F K σ T
-= bsVGarman (F·A) K A σ T`, the annuity `A` in the discount-factor slot and
+= bsGarmanCallFormula (F·A) K A σ T`, the annuity `A` in the discount-factor slot and
 `F·A` the asset. Makes explicit that `GarmanNormalForm`'s docstring earmark for
 the swaption is a genuine instance (`A_annuity·F` asset, `A_annuity` discount),
 so the payer/receiver parity above is the Garman-level parity in disguise. -/
-theorem blackPayerSwaption_eq_bsVGarman (A F K σ T : ℝ) (hA : 0 < A) :
-    blackPayerSwaption A F K σ T = bsVGarman (F * A) K A σ T := by
+theorem blackPayerSwaption_eq_bsGarmanCallFormula (A F K σ T : ℝ) (hA : 0 < A) :
+    blackPayerSwaption A F K σ T = bsGarmanCallFormula (F * A) K A σ T := by
   have hd1 : bsd1 F K 0 σ T = gbsd1 (F * A) K A σ T := by
     unfold bsd1 gbsd1
     rw [mul_div_mul_right F K hA.ne']
     ring_nf
   have hd2 : bsd2 F K 0 σ T = gbsd2 (F * A) K A σ T := by
     unfold bsd2 gbsd2; rw [hd1]
-  unfold blackPayerSwaption bsVGarman
+  unfold blackPayerSwaption bsGarmanCallFormula
   rw [hd1, hd2]; ring
 
 /-! ## Black-76 caplet and floorlet
@@ -208,7 +246,8 @@ theorem blackFloorlet_eq_blackReceiverSwaption (F K σ T α : ℝ) :
 At maturity `1`, the Black caplet at total variance `σ²T` is the Black caplet at volatility `σ` and
 maturity `T` (`σ > 0`, `T > 0`): `√(σ²T) = σ√T`, and `bsd1`, `bsd2` depend on `(σ, T)` only through
 `σ√T` and `σ²T`. A general Black-76 fact (`σ` and `T` enter only through `σ√T`); the same step for
-the call is `bsV_timeScale` (with `bsV_eq_totalVarianceCall`). This is an identity of the total
+the call is `bsCallFormula_timeScale` (with `bsCallFormula_of_totalVariance`). This is an
+identity of the total
 function `blackCaplet`: it has a financial meaning only for `F, K > 0`
 (`log(F/K)` is junk otherwise). `σ > 0` excludes `σ ≤ 0` (for `σ < 0`, `√(σ²T) = |σ|√T ≠ σ√T`; at
 `σ = 0` both sides are junk `x/0`), and `T > 0` excludes the corner `T = 0`, where both sides are

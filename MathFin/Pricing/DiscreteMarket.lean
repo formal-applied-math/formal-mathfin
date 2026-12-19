@@ -14,6 +14,10 @@ public import MathFin.Probability.Martingales.TimeChange
 /-!
 # The discrete-time market on the trunk
 
+The indexed constructor `toMarket` uses the floor filtration and holds each deflated price
+constant between integer dates and after the horizon. The numéraire is one. The scalar
+applications below use the `Unit` asset index and `discreteAssets` for the contract valuation.
+
 A model for the instruments of `Contracts/Instruments/Options.lean`, its fundamental theorems of
 asset pricing read on the trunk's `Market`, and the seam between the contracts layer and the
 multi-period FTAP. A one-asset discrete-time market on a general filtered probability space, a price
@@ -123,7 +127,7 @@ any maturity, is worth `S₀ - K` (the price is in numeraire units, `D ≡ 1`), 
 at `S₀`. This is `value_forward_of_martingale`. -/
 theorem value_forward (hQ : IsEMM 𝓕 P S T Q) (hS₀ : ∀ ω, S 0 ω = S₀) (K : ℝ) (τ : ℝ≥0) :
     (forward K τ).value Q (fun _ _ ↦ 1) (discreteAssets S T) = S₀ - K := by
-  haveI := hQ.isProb
+  have := hQ.isProb
   have := value_forward_of_martingale (K := K) (T := τ) (𝓕 := floorFiltration 𝓕)
     (martingale_discreteAssets hQ) rfl
     (fun ω ↦ congrFun (discreteAssets_zero T hS₀) ω)
@@ -135,7 +139,7 @@ theorem value_europeanCall_sub_put (hQ : IsEMM 𝓕 P S T Q) (hS₀ : ∀ ω, S 
     (τ : ℝ≥0) :
     (europeanCall K τ).value Q (fun _ _ ↦ 1) (discreteAssets S T)
       - (europeanPut K τ).value Q (fun _ _ ↦ 1) (discreteAssets S T) = S₀ - K := by
-  haveI := hQ.isProb
+  have := hQ.isProb
   have := value_europeanCall_sub_put_of_martingale (K := K) (T := τ) (𝓕 := floorFiltration 𝓕)
     (martingale_discreteAssets hQ) rfl
     (fun ω ↦ congrFun (discreteAssets_zero T hS₀) ω)
@@ -160,52 +164,68 @@ noncomputable def ofTimeChange {ι : Type*} (P : Measure Ω) (𝓕 : Filtration 
   asset_adapted i t := hS i (φ t)
   numeraire_adapted _ := stronglyMeasurable_const
 
-/-- **The discrete market as a `Market`**: the price frozen at the horizon (`discreteAssets`), the
-floor filtration, and the unit numéraire, since the price is already quoted in numéraire units. The
-price need only be adapted up to the horizon. It is `ofTimeChange` along the step count `⌊t⌋₊`. -/
-noncomputable def toMarket (P : Measure Ω) (𝓕 : Filtration ℕ mΩ) (S : ℕ → Ω → ℝ) (T : ℕ)
-    (hS : ∀ n ≤ T, StronglyMeasurable[𝓕 n] (S n)) : Market Unit Ω :=
-  ofTimeChange P 𝓕 (Nat.floor_mono (R := ℝ≥0)) (fun _ n ↦ S (min n T)) (fun _ ↦ 1)
-    (fun _ ↦ one_pos) fun _ n ↦ (hS (min n T) (min_le_right _ _)).mono (𝓕.mono (min_le_left _ _))
+variable {ι : Type*}
 
-variable {hS : ∀ n ≤ T, StronglyMeasurable[𝓕 n] (S n)}
+/-- The discrete prices, in numéraire units, frozen at the horizon and held between dates.
+The step filtration is read along `⌊t⌋₊` using `ofTimeChange`. -/
+noncomputable def toMarket (P : Measure Ω) (𝓕 : Filtration ℕ mΩ) (X : ι → ℕ → Ω → ℝ)
+    (T : ℕ) (hX : ∀ i n, n ≤ T → StronglyMeasurable[𝓕 n] (X i n)) : Market ι Ω :=
+  ofTimeChange P 𝓕 (Nat.floor_mono (R := ℝ≥0)) (fun i n ↦ X i (min n T)) (fun _ ↦ 1)
+    (fun _ ↦ one_pos) fun i n ↦
+      (hX i (min n T) (min_le_right _ _)).mono (𝓕.mono (min_le_left _ _))
 
-theorem deflator_toMarket : (toMarket P 𝓕 S T hS).deflator = fun _ _ ↦ 1 := by
+variable {X : ι → ℕ → Ω → ℝ} {hX : ∀ i n, n ≤ T → StronglyMeasurable[𝓕 n] (X i n)}
+
+theorem deflator_toMarket : (toMarket P 𝓕 X T hX).deflator = fun _ _ ↦ 1 := by
   funext t ω
   simp [Market.deflator, toMarket, ofTimeChange]
 
-/-- The price in the discrete market is the contract value with the unit discount `D ≡ 1`. -/
-theorem price_toMarket (c : Contract Unit) :
-    (toMarket P 𝓕 S T hS).price Q c = c.value Q (fun _ _ ↦ 1) (discreteAssets S T) := by
-  show c.value Q (toMarket P 𝓕 S T hS).deflator (discreteAssets S T) = _
-  rw [deflator_toMarket]
-
-/-- The deflated asset of the discrete market, frozen at the horizon, is the floor extension of
-`n ↦ S (min n T)`. -/
-theorem deflated_toMarket_min (u : Unit) :
-    (fun t ↦ (toMarket P 𝓕 S T hS).deflated u (min t T)) = fun t ω ↦ S (min ⌊t⌋₊ T) ω := by
+/-- The deflated asset is the floor extension of its discrete price frozen at the horizon. -/
+theorem deflated_toMarket_min (i : ι) :
+    (fun t ↦ (toMarket P 𝓕 X T hX).deflated i (min t T)) =
+      fun t ω ↦ X i (min ⌊t⌋₊ T) ω := by
   funext t ω
   have hfl : ⌊min t (T : ℝ≥0)⌋₊ = min ⌊t⌋₊ T := by
     rw [Nat.floor_mono.map_min, Nat.floor_natCast]
-  simp [Market.deflated, toMarket, ofTimeChange, discreteAssets, hfl, min_assoc]
+  simp [Market.deflated, toMarket, ofTimeChange, hfl]
 
-/-- **An equivalent martingale measure is a pricing measure of the discrete market**: the floor
-extension of the frozen price is a martingale for the floor filtration (`Martingale.indexComap`). -/
-theorem isPricingMeasure_toMarket_of_isEMM (hQ : IsEMM 𝓕 P S T Q) :
-    (toMarket P 𝓕 S T hS).IsPricingMeasure T Q :=
-  .of_isEquivProbMeasure hQ.toIsEquivProbMeasure fun u ↦ by
+/-- Under an equivalent probability, pricing the discrete market is equivalent to each
+discrete price being a martingale up to the horizon. -/
+theorem isPricingMeasure_toMarket_iff_of_isEquivProbMeasure (hQP : IsEquivProbMeasure P Q) :
+    (toMarket P 𝓕 X T hX).IsPricingMeasure T Q ↔
+      ∀ i, Martingale (fun n ↦ X i (min n T)) 𝓕 Q := by
+  constructor
+  · intro hQ i
+    have hM := hQ.martingale i
+    rw [deflated_toMarket_min] at hM
+    exact Martingale.of_indexComap (f := fun n ↦ X i (min n T)) (Nat.floor_mono (R := ℝ≥0))
+      Nat.mono_cast Nat.floor_natCast hM
+  · intro hQ
+    refine .of_isEquivProbMeasure hQP fun i ↦ ?_
     rw [deflated_toMarket_min]
-    exact hQ.martingale.indexComap (Nat.floor_mono (R := ℝ≥0))
+    exact (hQ i).indexComap (Nat.floor_mono (R := ℝ≥0))
 
-/-- **A pricing measure of the discrete market that is equivalent to `P` everywhere is an
-equivalent martingale measure**: the frozen price is read back from its floor extension at the
-integer dates (`Martingale.of_indexComap`, with the right inverse `Nat.cast`). -/
-theorem isEMM_of_isPricingMeasure_toMarket (hQ : (toMarket P 𝓕 S T hS).IsPricingMeasure T Q)
-    (hQP : IsEquivProbMeasure P Q) : IsEMM 𝓕 P S T Q := by
-  have hM := hQ.martingale ()
-  rw [deflated_toMarket_min] at hM
-  exact ⟨hQP, Martingale.of_indexComap (f := fun n ↦ S (min n T)) (Nat.floor_mono (R := ℝ≥0))
-    Nat.mono_cast Nat.floor_natCast hM⟩
+variable {hS : ∀ n ≤ T, StronglyMeasurable[𝓕 n] (S n)}
+
+/-- The price in the discrete market is the contract value with the unit discount `D ≡ 1`. -/
+theorem price_toMarket (c : Contract Unit) :
+    (toMarket P 𝓕 (fun _ ↦ S) T (fun _ ↦ hS)).price Q c =
+      c.value Q (fun _ _ ↦ 1) (discreteAssets S T) := by
+  change c.value Q (toMarket P 𝓕 (fun _ ↦ S) T (fun _ ↦ hS)).deflator (discreteAssets S T) = _
+  rw [deflator_toMarket]
+
+/-- An equivalent martingale measure of the scalar price is a pricing measure of its market. -/
+theorem isPricingMeasure_toMarket_of_isEMM (hQ : IsEMM 𝓕 P S T Q) :
+    (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).IsPricingMeasure T Q :=
+  (isPricingMeasure_toMarket_iff_of_isEquivProbMeasure hQ.toIsEquivProbMeasure).2
+    fun _ ↦ hQ.martingale
+
+/-- A pricing measure for the scalar discrete market that is equivalent to `P` everywhere
+is an equivalent martingale measure of the scalar process. -/
+theorem isEMM_of_isPricingMeasure_toMarket
+    (hQ : (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).IsPricingMeasure T Q)
+    (hQP : IsEquivProbMeasure P Q) : IsEMM 𝓕 P S T Q :=
+  ⟨hQP, (isPricingMeasure_toMarket_iff_of_isEquivProbMeasure hQP).1 hQ ()⟩
 
 /-- **The pricing measures of the discrete market are the measures that agree with an equivalent
 martingale measure on the information at the horizon.** A pricing measure is equivalent to `P` on
@@ -214,12 +234,14 @@ martingale measure on the information at the horizon.** A pricing measure is equ
 is a pricing measure, and so is every measure agreeing with a pricing measure on `𝓕 T`
 (`Market.IsPricingMeasure.of_trim_eq`). -/
 theorem isPricingMeasure_toMarket_iff [IsFiniteMeasure P] :
-    (toMarket P 𝓕 S T hS).IsPricingMeasure T Q ↔
+    (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).IsPricingMeasure T Q ↔
       ∃ Q', IsEMM 𝓕 P S T Q' ∧
-        Q'.trim ((toMarket P 𝓕 S T hS).𝓕.le T) = Q.trim ((toMarket P 𝓕 S T hS).𝓕.le T) := by
+        Q'.trim ((toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).𝓕.le T) =
+          Q.trim ((toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).𝓕.le T) := by
   refine ⟨fun hQ ↦ ?_, fun ⟨Q', hQ', htrim⟩ ↦ (isPricingMeasure_toMarket_of_isEMM hQ').of_trim_eq
     htrim⟩
-  have : IsFiniteMeasure (toMarket P 𝓕 S T hS).P := inferInstanceAs (IsFiniteMeasure P)
+  have : IsFiniteMeasure (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).P :=
+    inferInstanceAs (IsFiniteMeasure P)
   obtain ⟨Q', hQP, hQ', htrim⟩ := hQ.exists_isEquivProbMeasure
   exact ⟨Q', isEMM_of_isPricingMeasure_toMarket hQ' hQP, htrim⟩
 
@@ -227,7 +249,8 @@ theorem isPricingMeasure_toMarket_iff [IsFiniteMeasure P] :
 at the horizon with an equivalent martingale measure (`isPricingMeasure_toMarket_iff`), which does
 (`IsEMM.noArbitrage`). -/
 theorem _root_.MathFin.Market.IsPricingMeasure.noArbitrage_toMarket [IsFiniteMeasure P]
-    (hQ : (toMarket P 𝓕 S T hS).IsPricingMeasure T Q) : NoArbitrage 𝓕 P S T :=
+    (hQ : (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).IsPricingMeasure T Q) :
+    NoArbitrage 𝓕 P S T :=
   (isPricingMeasure_toMarket_iff.1 hQ).elim fun _ h ↦ h.1.noArbitrage
 
 /-- **The fundamental theorem of asset pricing on the trunk, finite sample space**
@@ -237,7 +260,8 @@ every state has no arbitrage iff it has a pricing measure. This is `ftap_discret
 theorem noArbitrage_iff_exists_isPricingMeasure_of_finite [Finite Ω] [Nonempty Ω]
     [MeasurableSingletonClass Ω] [IsFiniteMeasure P] (hSa : StronglyAdapted 𝓕 S)
     (hP : ∀ ω, 0 < P {ω}) :
-    NoArbitrage 𝓕 P S T ↔ ∃ Q, (toMarket P 𝓕 S T fun n _ ↦ hSa n).IsPricingMeasure T Q :=
+    NoArbitrage 𝓕 P S T ↔
+      ∃ Q, (toMarket P 𝓕 (fun _ : Unit ↦ S) T fun _ n _ ↦ hSa n).IsPricingMeasure T Q :=
   ⟨fun hNA ↦ ((ftap_discrete 𝓕 P S T hSa hP).1 hNA).imp fun _ ↦ isPricingMeasure_toMarket_of_isEMM,
     fun ⟨_, hQ⟩ ↦ hQ.noArbitrage_toMarket⟩
 
@@ -247,7 +271,8 @@ asset): for an adapted one-asset price on a general probability space, no arbitr
 to the existence of a pricing measure of the discrete market. Only the forward direction is deep
 (`exists_isEMM_le_smul_of_noArbitrage` at `F = ℝ`). -/
 theorem noArbitrage_iff_exists_isPricingMeasure [IsProbabilityMeasure P] :
-    NoArbitrage 𝓕 P S T ↔ ∃ Q, (toMarket P 𝓕 S T hS).IsPricingMeasure T Q :=
+    NoArbitrage 𝓕 P S T ↔
+      ∃ Q, (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).IsPricingMeasure T Q :=
   ⟨fun hNA ↦ ((MathFin.noArbitrage_iff_exists_isEMM hS).1 hNA).imp
     fun _ ↦ isPricingMeasure_toMarket_of_isEMM, fun ⟨_, hQ⟩ ↦ hQ.noArbitrage_toMarket⟩
 
@@ -258,10 +283,11 @@ which, for every strike and maturity, the forward's price is `S₀ - K` and the 
 put's is `S₀ - K`. -/
 theorem exists_isPricingMeasure_parity [IsProbabilityMeasure P] (hNA : NoArbitrage 𝓕 P S T)
     (hS₀ : ∀ ω, S 0 ω = S₀) :
-    ∃ Q, (toMarket P 𝓕 S T hS).IsPricingMeasure T Q ∧ ∀ (K : ℝ) (τ : ℝ≥0),
-      (toMarket P 𝓕 S T hS).price Q (forward K τ) = S₀ - K ∧
-      (toMarket P 𝓕 S T hS).price Q (europeanCall K τ)
-        - (toMarket P 𝓕 S T hS).price Q (europeanPut K τ) = S₀ - K := by
+    ∃ Q, (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).IsPricingMeasure T Q ∧
+      ∀ (K : ℝ) (τ : ℝ≥0),
+      (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).price Q (forward K τ) = S₀ - K ∧
+      (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).price Q (europeanCall K τ)
+        - (toMarket P 𝓕 (fun _ : Unit ↦ S) T (fun _ ↦ hS)).price Q (europeanPut K τ) = S₀ - K := by
   obtain ⟨Q, hQ⟩ := (MathFin.noArbitrage_iff_exists_isEMM hS).1 hNA
   refine ⟨Q, isPricingMeasure_toMarket_of_isEMM hQ, fun K τ ↦ ?_⟩
   simp only [price_toMarket]

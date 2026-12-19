@@ -13,17 +13,21 @@ public import MathFin.Probability.Analysis.SafeguardedBisection
 
 `NewtonConvergence.lean` is local: it assumes a start inside a basin around the root. For the
 implied volatility the other tool is a bracket: `0 < σ_lo < σ_hi` with
-`bsV σ_lo < C ≤ bsV σ_hi`. Every iteration that splits the bracket at a proposed point and keeps
+`bsCallFormula σ_lo < C ≤ bsCallFormula σ_hi`. Every iteration that splits the bracket at a proposed
+point and keeps
 the half that still straddles `C` (`splitStep`), with a proposal outside the open bracket replaced
 by the midpoint and one bisection step per iteration (`safeguardedStep`), keeps the enclosure.
-`bsV_safeguarded_tendsto_root` states this for the Black–Scholes price and an arbitrary proposal
+`bsCallFormula_safeguarded_tendsto_root` states this for the Black–Scholes price and an arbitrary
+proposal
 `g : ℝ × ℝ → ℝ`: every bracket contains the unique positive root `σ`, every step at least halves
 the bracket, the width after `n` steps is at most `(σ_hi − σ_lo)/2ⁿ`, the estimate `safeguardedMid`
 is within half the current width of `σ` (an a posteriori bound), and the iterates converge to `σ`.
 
-The Newton case takes as proposal the Newton step of `bsV − C` from the bracket midpoint, with the
-derivative the Black–Scholes vega `bsVega` (`PDE.lean`). `hasDerivAt_bsV_sub_bsVega`
-(from `hasDerivAt_bsV_sigma`) justifies that the proposal is the Newton step with the actual
+The Newton case takes as proposal the Newton step of `bsCallFormula − C` from the bracket midpoint,
+with the
+derivative the Black–Scholes vega `bsVega` (`PDE.lean`). `hasDerivAt_bsCallFormula_sub_bsVega`
+(from `hasDerivAt_bsCallFormula_sigma`) justifies that the proposal is the Newton step with the
+actual
 vega; the convergence guarantee does not use it. The Newton case is a corollary of the general
 statement: `impliedVol_safeguardedNewton_converges` identifies the limit as `impliedVol`.
 Nothing is stated about the speed of Newton's method itself: the local quadratic rate of
@@ -42,9 +46,11 @@ weaker than bisection's.
 
 ## Main results
 
-* `bsV_safeguarded_tendsto_root`: for any proposal, enclosure of the unique positive implied
+* `bsCallFormula_safeguarded_tendsto_root`: for any proposal, enclosure of the unique positive
+implied
   volatility, per-step halving, a posteriori and a priori bounds, convergence.
-* `hasDerivAt_bsV_sub_bsVega`: `bsVega` is the derivative of `bsV − C`, so `newtonProposal` is the
+* `hasDerivAt_bsCallFormula_sub_bsVega`: `bsVega` is the derivative of `bsCallFormula − C`, so
+`newtonProposal` is the
   Newton step with the actual vega (not used by the convergence proofs).
 * `impliedVol_safeguardedNewton_converges`: the Newton case, with limit `impliedVol`, on the
   bracket alone (no hypothesis on `C` beyond the bracket).
@@ -74,61 +80,66 @@ noncomputable def newtonProposal (f f' : ℝ → ℝ) (C : ℝ) (I : ℝ × ℝ)
   newtonStep (fun x ↦ f x - C) f' ((I.1 + I.2) / 2)
 
 /-- The Black–Scholes price minus the level `C` has derivative `bsVega` in the volatility, so
-the Newton step of `bsV − C` uses the actual derivative. The convergence statements below hold for
+the Newton step of `bsCallFormula − C` uses the actual derivative. The convergence statements below
+hold for
 every proposal and do not use this lemma. -/
-lemma hasDerivAt_bsV_sub_bsVega {K r T S σ : ℝ} (hK : 0 < K) (hT : 0 < T) (hS : 0 < S)
+lemma hasDerivAt_bsCallFormula_sub_bsVega {K r T S σ : ℝ} (hK : 0 < K) (hT : 0 < T) (hS : 0 < S)
     (hσ : 0 < σ) (C : ℝ) :
-    HasDerivAt (fun v ↦ bsV K r v S T - C) (bsVega K r S T σ) σ :=
-  (hasDerivAt_bsV_sigma hK hS hσ hT).sub_const C
+    HasDerivAt (fun v ↦ bsCallFormula K r v S T - C) (bsVega K r S T σ) σ :=
+  (hasDerivAt_bsCallFormula_sigma hK hS hσ hT).sub_const C
 
 /-- The `n`-th bracket of the safeguarded iteration with the vega Newton proposal for
-`bsV K r σ S T = C` on `[a, b]`. -/
+`bsCallFormula K r σ S T = C` on `[a, b]`. -/
 noncomputable def impliedVolNewtonBracket (K r S T C a b : ℝ) (n : ℕ) : ℝ × ℝ :=
-  safeguardedBracket (fun v ↦ bsV K r v S T) C
-    (newtonProposal (fun v ↦ bsV K r v S T) (bsVega K r S T) C) a b n
+  safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C
+    (newtonProposal (fun v ↦ bsCallFormula K r v S T) (bsVega K r S T) C) a b n
 
 /-- The `n`-th iterate of the safeguarded iteration with the vega Newton proposal for
-`bsV K r σ S T = C` on `[a, b]`: the Newton step from the midpoint of the `n`-th bracket when it
+`bsCallFormula K r σ S T = C` on `[a, b]`: the Newton step from the midpoint of the `n`-th bracket
+when it
 lies strictly inside, the midpoint otherwise. -/
 noncomputable def impliedVolNewtonPoint (K r S T C a b : ℝ) (n : ℕ) : ℝ :=
-  safeguardedPoint (fun v ↦ bsV K r v S T) C
-    (newtonProposal (fun v ↦ bsV K r v S T) (bsVega K r S T) C) a b n
+  safeguardedPoint (fun v ↦ bsCallFormula K r v S T) C
+    (newtonProposal (fun v ↦ bsCallFormula K r v S T) (bsVega K r S T) C) a b n
 
 /-- **The bracketed iteration converges to the implied volatility, for any proposal.** For
-`K, S, T > 0`, a bracket `0 < σ_lo < σ_hi` with `bsV σ_lo < C ≤ bsV σ_hi` and any proposal
+`K, S, T > 0`, a bracket `0 < σ_lo < σ_hi` with `bsCallFormula σ_lo < C ≤ bsCallFormula σ_hi` and
+any proposal
 `g : ℝ × ℝ → ℝ`, there is a positive volatility `σ ∈ [σ_lo, σ_hi]` pricing to `C`, the only
 positive one. Every bracket of the safeguarded iteration lies in `[σ_lo, σ_hi]` and contains `σ`,
 every iterate lies in its bracket, every step at least halves the bracket, the width after `n`
 steps is at most `(σ_hi − σ_lo)/2ⁿ`, the estimate `safeguardedMid` is within half the current
 width of `σ`, and the iterates converge to `σ`, within `(σ_hi − σ_lo)/2ⁿ` after `n` steps. -/
-theorem bsV_safeguarded_tendsto_root {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K) (hT : 0 < T)
+theorem bsCallFormula_safeguarded_tendsto_root {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K) (hT : 0 < T)
     (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)
-    (h_brkt : bsV K r σ_lo S T < C ∧ C ≤ bsV K r σ_hi S T) (g : ℝ × ℝ → ℝ) :
-    ∃ σ ∈ Icc σ_lo σ_hi, bsV K r σ S T = C ∧ (∀ σ' > 0, bsV K r σ' S T = C → σ' = σ) ∧
-      (∀ n, (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1 ∈ Icc σ_lo σ_hi ∧
-        (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 ∈ Icc σ_lo σ_hi ∧
-        (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1 ≤ σ ∧
-        σ ≤ (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 ∧
-        safeguardedPoint (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n ∈
-          Icc (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1
-            (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2) ∧
-      (∀ n, (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi (n + 1)).2 -
-          (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi (n + 1)).1 ≤
-        ((safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 -
-          (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1) / 2) ∧
-      (∀ n, (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 -
-          (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1 ≤
+    (h_brkt : bsCallFormula K r σ_lo S T < C ∧ C ≤ bsCallFormula K r σ_hi S T) (g : ℝ × ℝ → ℝ) :
+    ∃ σ ∈ Icc σ_lo σ_hi, bsCallFormula K r σ S T = C ∧ (∀ σ' > 0, bsCallFormula K r σ' S T = C → σ'
+      = σ) ∧
+      (∀ n, (safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n).1 ∈ Icc σ_lo σ_hi
+        ∧
+        (safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n).2 ∈ Icc σ_lo σ_hi ∧
+        (safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n).1 ≤ σ ∧
+        σ ≤ (safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n).2 ∧
+        safeguardedPoint (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n ∈
+          Icc (safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n).1
+            (safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n).2) ∧
+      (∀ n, (safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi (n + 1)).2 -
+          (safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi (n + 1)).1 ≤
+        ((safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n).2 -
+          (safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n).1) / 2) ∧
+      (∀ n, (safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n).2 -
+          (safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n).1 ≤
         (σ_hi - σ_lo) / 2 ^ n) ∧
-      (∀ n, |safeguardedMid (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n - σ| ≤
-        ((safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 -
-          (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1) / 2) ∧
-      Tendsto (safeguardedPoint (fun v ↦ bsV K r v S T) C g σ_lo σ_hi) atTop (𝓝 σ) ∧
-      ∀ n, |safeguardedPoint (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n - σ| ≤
+      (∀ n, |safeguardedMid (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n - σ| ≤
+        ((safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n).2 -
+          (safeguardedBracket (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n).1) / 2) ∧
+      Tendsto (safeguardedPoint (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi) atTop (𝓝 σ) ∧
+      ∀ n, |safeguardedPoint (fun v ↦ bsCallFormula K r v S T) C g σ_lo σ_hi n - σ| ≤
         (σ_hi - σ_lo) / 2 ^ n := by
   have hpos : Icc σ_lo σ_hi ⊆ Ioi 0 := fun v hv ↦ h_lo.trans_le hv.1
   have hab := h_lo_hi.le
   obtain ⟨σ, hσ, hfσ, -, -, hpt, -, hLR, hrate, -⟩ := safeguarded_tendsto_root
-    (g := g) hab h_brkt.1 h_brkt.2 ((bsV_continuousOn_sigma hK hT hS).mono hpos)
+    (g := g) hab h_brkt.1 h_brkt.2 ((bsCallFormula_continuousOn_sigma hK hT hS).mono hpos)
   have hσpos : 0 < σ := h_lo.trans_le hσ.1
   refine ⟨σ, hσ, hfσ,
     fun σ' hσ' h ↦ implied_volatility_unique hK hT hS hσ' hσpos (h.trans hfσ.symm),
@@ -139,13 +150,14 @@ theorem bsV_safeguarded_tendsto_root {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K) 
     fun n ↦ abs_safeguardedMid_sub_le (hLR n), hpt, hrate⟩
 
 /-- **The Newton case: convergence to `impliedVol`.** For `K, S, T > 0` and a bracket
-`0 < σ_lo < σ_hi` with `bsV σ_lo < C ≤ bsV σ_hi`, the safeguarded iteration with the vega Newton
+`0 < σ_lo < σ_hi` with `bsCallFormula σ_lo < C ≤ bsCallFormula σ_hi`, the safeguarded iteration with
+the vega Newton
 proposal has every bracket in `[σ_lo, σ_hi]` containing `impliedVol K r S T C`, width at most
 `(σ_hi − σ_lo)/2ⁿ` after `n` steps, and iterates converging to `impliedVol`, within
 `(σ_hi − σ_lo)/2ⁿ` after `n` steps. -/
 theorem impliedVol_safeguardedNewton_converges {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K)
     (hT : 0 < T) (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)
-    (h_brkt : bsV K r σ_lo S T < C ∧ C ≤ bsV K r σ_hi S T) :
+    (h_brkt : bsCallFormula K r σ_lo S T < C ∧ C ≤ bsCallFormula K r σ_hi S T) :
     (∀ n, (impliedVolNewtonBracket K r S T C σ_lo σ_hi n).1 ≤ impliedVol K r S T C ∧
         impliedVol K r S T C ≤ (impliedVolNewtonBracket K r S T C σ_lo σ_hi n).2) ∧
       (∀ n, (impliedVolNewtonBracket K r S T C σ_lo σ_hi n).2 -
@@ -153,8 +165,9 @@ theorem impliedVol_safeguardedNewton_converges {K r T S σ_lo σ_hi C : ℝ} (hK
       Tendsto (impliedVolNewtonPoint K r S T C σ_lo σ_hi) atTop (𝓝 (impliedVol K r S T C)) ∧
       ∀ n, |impliedVolNewtonPoint K r S T C σ_lo σ_hi n - impliedVol K r S T C| ≤
         (σ_hi - σ_lo) / 2 ^ n := by
-  obtain ⟨σ, hσ, hfσ, huniq, hmem, -, hwid, -, ht, hrate⟩ := bsV_safeguarded_tendsto_root hK hT hS
-    h_lo h_lo_hi h_brkt (newtonProposal (fun v ↦ bsV K r v S T) (bsVega K r S T) C)
+  obtain ⟨σ, hσ, hfσ, huniq, hmem, -, hwid, -, ht, hrate⟩ := bsCallFormula_safeguarded_tendsto_root
+    hK hT hS
+    h_lo h_lo_hi h_brkt (newtonProposal (fun v ↦ bsCallFormula K r v S T) (bsVega K r S T) C)
   rw [impliedVol_eq_of_existsUnique (h_lo.trans_le hσ.1) hfσ huniq]
   exact ⟨fun n ↦ ⟨(hmem n).2.2.1, (hmem n).2.2.2.1⟩, hwid, ht, hrate⟩
 
@@ -171,7 +184,7 @@ theorem impliedVol_safeguardedNewton_market {Ω : Type*} [mΩ : MeasurableSpace 
         (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
         (MathFin.Contracts.europeanCall K T) = C)
     (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)
-    (h_brkt : bsV K r σ_lo S₀ (T : ℝ) < C ∧ C ≤ bsV K r σ_hi S₀ (T : ℝ)) :
+    (h_brkt : bsCallFormula K r σ_lo S₀ (T : ℝ) < C ∧ C ≤ bsCallFormula K r σ_hi S₀ (T : ℝ)) :
     Tendsto (impliedVolNewtonPoint K r S₀ (T : ℝ) C σ_lo σ_hi) atTop (𝓝 σ) ∧
       ∀ n, |impliedVolNewtonPoint K r S₀ (T : ℝ) C σ_lo σ_hi n - σ| ≤ (σ_hi - σ_lo) / 2 ^ n := by
   have hσC := impliedVol_eq_model_vol hW hWmeas S₀ m r σ K hTH hS₀ hK hσ hT hCprice

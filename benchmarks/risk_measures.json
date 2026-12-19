@@ -1145,19 +1145,16 @@
         "lean": "import MathFin.Risk.Superhedging\n\nopen MathFin\n\n/-- **Superhedging duality.** The superhedging price is the least upper bound of the prices under\nthe martingale probability vectors. -/\ntheorem superhedging_duality_thm {M N : ℕ} (z : Fin M → Fin N → ℝ)\n    (hz : (martingaleProbVectors z).Nonempty) (Y : Fin N → ℝ) :\n    IsLUB ((fun q ↦ ∑ n, q n * Y n) '' martingaleProbVectors z) (superhedgingPrice z Y) :=\n  superhedgingPrice_isLUB hz Y\n"
       },
       "metadata": {
-        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed. (2016), Sections 1.3 and 7.1; P. Artzner, F. Delbaen, J.-M. Eber and D. Heath, Coherent measures of risk, Mathematical Finance 9(3) (1999), 203–228",
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed. (2016), Section 1.3",
         "citations": [
           {
             "key": "FollmerSchied",
             "locator": "Section 1.3"
-          },
-          {
-            "key": "ArtznerDelbaenEberHeath1999"
           }
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. superhedgingPrice_isLUB in MathFin/Risk/Superhedging.lean. Proof: the superhedging price is a coherent risk measure (isCoherentRiskMeasure_superhedgingPrice, for counting measure on the states), so the finite-state Artzner–Delbaen–Eber–Heath representation coherentRisk_isLUB expresses it as the least upper bound over its representing set; representingSet_superhedgingPrice shows that set is martingaleProbVectors z (a representing vector prices the gain of every portfolio, which that portfolio and its negative superreplicate at capital 0, at both ≤ 0 and ≥ 0). No Minkowski–Weyl theorem is needed. Hypothesis: a martingale probability vector exists (implied by no arbitrage, martingaleProbVectors_nonempty_of_not_hasArbitrage). The supremum is over martingale probability vectors, which may vanish on states, not only equivalent martingale measures; whether the supremum is attained is not claimed. Axioms-clean."
+        "formalization_scope": "Full formal proof. superhedgingPrice_isLUB in MathFin/Risk/Superhedging.lean. Weak duality bounds every martingale expectation by the superhedging cost. For the reverse inequality, separation of a point above the martingale prices from the compact convex hull of the return–payoff pairs constructs a superhedge at that capital. A martingale probability vector must exist. The supremum runs over all such vectors, including vectors with zero weights."
       }
     },
     {
@@ -1355,7 +1352,7 @@
       "description": "Let E be a finite-dimensional real vector space with a Haar measure (for instance ℝᵈ with Lebesgue measure), and let C be a measurable set in E of finite positive measure, symmetric about a point c (x ∈ C implies 2c − x ∈ C), and let k ≥ 1. Then there are 2k random vectors, each uniformly distributed on C, whose sum is almost surely constant. Convexity is not needed. For closed centrally symmetric convex bodies (parallelograms, discs, ellipsoids, boxes) this proves the case of the open problem MF-OP-016 (Wang 2015) for every even n ≥ d + 1; odd n, such as three copies of the uniform law on a parallelogram, is not covered.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Risk.CompleteMixability\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFin\n\ntheorem symmetric_completelyMixable_thm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]\n    [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure]\n    {C : Set E} (hC : MeasurableSet C) (h0 : μ C ≠ 0) (htop : μ C ≠ ⊤) (c : E)\n    (hsymm : ∀ x ∈ C, 2 • c - x ∈ C) {k : ℕ} (hk : 1 ≤ k) :\n    ∃ π : Measure (Fin (k * 2) → E), IsProbabilityMeasure π ∧\n      (∀ i, π.map (fun x ↦ x i) = μ[|C]) ∧ ∃ s, ∀ᵐ x ∂π, ∑ i, x i = s :=\n  completelyMixable_of_symmetric μ hC h0 htop c hsymm hk\n"
+        "lean": "import MathFin.Risk.CompleteMixability\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFin\n\ntheorem symmetric_completelyMixable_thm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]\n    [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure]\n    {C : Set E} (_hC : MeasurableSet C) (h0 : μ C ≠ 0) (htop : μ C ≠ ⊤) (c : E)\n    (hsymm : ∀ x ∈ C, 2 • c - x ∈ C) {k : ℕ} (hk : 1 ≤ k) :\n    ∃ π : Measure (Fin (k * 2) → E), IsProbabilityMeasure π ∧\n      (∀ i, π.map (fun x ↦ x i) = μ[|C]) ∧ ∃ s, ∀ᵐ x ∂π, ∑ i, x i = s :=\n  completelyMixable_of_symmetric μ h0 htop c hsymm hk\n"
       },
       "metadata": {
         "chapter": 8,
@@ -1368,6 +1365,56 @@
         "difficulty": "elementary",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. The point reflection x ↦ 2c − x is an affine bijection mapping C onto itself, so it preserves Lebesgue measure and the uniform law on C; X and 2c − X form a 2-mix with sum 2c, and k independent copies side by side give a 2k-mix. Odd numbers of copies are not covered. Lives in MathFin/Risk/CompleteMixability.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-parallelotope-complete-mixability",
+      "name": "The Uniform Law on a Parallelotope Is Completely Mixable",
+      "description": "Let P be a parallelotope in ℝᵈ, the image of the unit cube [0, 1]ᵈ under an affine bijection (for d = 2, any non-degenerate parallelogram), and let n ≥ 2. Then there are n random vectors, each uniformly distributed on P, whose sum is almost surely constant. For d ≥ 1 this proves the parallelotope case of the open problem MF-OP-016 (Wang 2015, Open Problem 5), for every n ≥ 2 and not only n ≥ d + 1; the problem itself, for every convex body, is not resolved (open cases include, e.g., a triangle with n not a multiple of 3 and a general convex body at n = d + 1).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Risk.CompleteMixability.Parallelotope\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFin\n\n/-- The uniform law on a parallelotope of `ℝᵈ` (the image of the unit cube under an affine\nbijection) is `n`-completely mixable for every `n ≥ 2`. -/\ntheorem parallelotope_completelyMixable_thm {d : ℕ}\n    (f : EuclideanSpace ℝ (Fin d) ≃ᵃ[ℝ] EuclideanSpace ℝ (Fin d)) {n : ℕ} (hn : 2 ≤ n) :\n    ∃ π : Measure (Fin n → EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure π ∧\n      (∀ i, π.map (fun x ↦ x i) = volume[|f '' {x | ∀ j, x j ∈ Icc (0 : ℝ) 1}]) ∧\n      ∃ c, ∀ᵐ x ∂π, ∑ i, x i = c :=\n  completelyMixable_parallelotope f hn\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "Wang, Current open questions in complete mixability (2015), §2.5, Open Problem 5",
+        "citations": [
+          {
+            "key": "Wang2015CompleteMixability"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Risk/CompleteMixability/Parallelotope.lean (completelyMixable_parallelotope). Two operations keep complete mixability: products (CompletelyMixable.pi: independent complete mixes of the coordinates, read side by side) and affine images (JointlyMixable.map_affineMap: the images of a constant-sum coupling add up to f.linear c + n • f 0). The uniform law on a box ∏ [aⱼ, bⱼ] is the product of the uniform laws on its sides (cond_pi_univ_pi), each n-completely mixable for n ≥ 2 (completelyMixable_uniformIcc), so it is n-completely mixable (completelyMixable_uniform_box). The uniform law on the cube of Fin d → ℝ is carried to EuclideanSpace ℝ (Fin d) by the volume-preserving toLp, and an affine bijection carries a uniform law to the uniform law on the image, since it scales the Haar measure by a constant (map_affineEquiv_cond_addHaar, used through CompletelyMixable.cond_image_affineEquiv). The statement is the frontier statement of MF-OP-016 with C a parallelotope, for every n ≥ 2 (which, for d ≥ 1, includes every n ≥ d + 1). Other convex bodies are not covered. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-5",
+          "note": "Drafted by Claude (Opus 5.5) under the contributor's direction; the product argument is elementary and may be known, but Wang (2015, §2.5) does not record it."
+        }
+      }
+    },
+    {
+      "id": "mf-triangle-complete-mixability",
+      "name": "The Uniform Law on a Triangle Is Completely Mixable",
+      "description": "Let T be a triangle in a plane E (the convex hull of three affinely independent points; for instance a non-degenerate triangle of ℝ² with Lebesgue measure), and let n ≥ 3. Then there are n random vectors, each uniformly distributed on T, whose sum is almost surely constant. This proves the triangle case of the open problem MF-OP-016 (Wang 2015, Open Problem 5) for every n ≥ d + 1 = 3; the simplex result covered only n a multiple of 3. The problem itself, for every convex body, is not resolved.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Risk.CompleteMixability.Triangle\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFin\n\n/-- The uniform law on a triangle, the convex hull of three affinely independent points of a\nplane, is `n`-completely mixable for every `n ≥ 3`. -/\ntheorem triangle_completelyMixable_thm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (μ : Measure E)\n    [μ.IsAddHaarMeasure] (b : AffineBasis (Fin 3) ℝ E) {n : ℕ} (hn : 3 ≤ n) :\n    ∃ π : Measure (Fin n → E), IsProbabilityMeasure π ∧\n      (∀ i, π.map (fun x ↦ x i) = μ[|convexHull ℝ (range b)]) ∧\n      ∃ c, ∀ᵐ x ∂π, ∑ i, x i = c :=\n  completelyMixable_triangle μ b hn\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "Wang, Current open questions in complete mixability (2015), §2.5, Open Problem 5",
+        "citations": [
+          {
+            "key": "Wang2015CompleteMixability"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Risk/CompleteMixability/Triangle.lean (completelyMixable_triangle), on the general self-similar construction of MathFin/Risk/CompleteMixability/SelfSimilar.lean. A triangle is the convex hull of an affine basis b : AffineBasis (Fin 3) ℝ E of a finite-dimensional E with any Haar measure μ, so E is a plane; the conclusion is the frontier statement of MF-OP-016 with C that triangle, for every n ≥ 3. n = 3 is the simplex case (completelyMixable_simplex) and n ≥ 6 follows by concatenation (CompletelyMixable.add), so the new cases are n = 4 and n = 5. After a translation the centroid is 0, and the uniform law is self-similar (TriangleMix.isSelfSimilar): the average of its images under the three corner homotheties of ratio 1/2 and the middle one of ratio -1/2, which tile the triangle up to null edges. Iterated once this gives sixteen cells of ratio 1/4. SelfSimilarMix.completelyMixable_of_hasScheme: if for every sign pattern σ there are weights on the cell choices, each coordinate uniform on the cells, under which the signed cell centres cancel, then the iterated placements are couplings with uniform marginals whose sum shrinks by the ratio each round; they live on a compact set, a subsequence converges (Prokhorov), the marginals pass to the limit and the portmanteau theorem gives sum 0. The weights are integer tables for the canonical patterns (pluses first), n + 1 of them for n points, checked by the kernel with decide +kernel in integer coordinates (TriangleMix.TableOK, TriangleMix.hasScheme_of_tableOK, TriangleMix.completelyMixable_of_tables); every pattern is a relabelling of a canonical one (SelfSimilarMix.exists_canon_comp_equiv). Other convex bodies are not covered. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-5",
+          "note": "Drafted by Claude (Opus 5.5) under the contributor's direction, with the mixing tables found by linear programming. Grunspan (zenodo.24974129, unrefereed, 2026-12-08) attributes the triangle case to his unpublished manuscript; this proof is independent of it."
+        }
       }
     },
     {
@@ -1416,6 +1463,46 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Under π the sum has law δ_c, and c is the common mean n∫x dμ of the sum under every coupling; Jensen's inequality, in the form δ_{mean} ≤cx ν (ConvexOrder.dirac_integral_le), gives the comparison. Lives in MathFin/Risk/CompleteMixability.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-market-grid-superhedging-duality",
+      "name": "Superhedging duality on a one-period market trading grid",
+      "description": "On a two-date grid in a finite-state market with finitely many assets, trivial initial information, full support and joint no arbitrage, the infimum of superhedging capital for a measurable terminal asset payoff is the supremum of its prices under the sampled market's pricing measures. Values are in numéraire units.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Risk.SuperhedgingOnGrid\n\nopen MeasureTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\ntheorem market_grid_superhedging_duality {ι Ω : Type*} [Fintype ι] [Fintype Ω]\n    [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n    (M : Market ι Ω) [IsProbabilityMeasure M.P] {t : ℕ → ℝ≥0} (ht : Monotone t)\n    (h₀ : M.𝓕 (t 0) = ⊥) (hP : ∀ ω, M.P {ω} ≠ 0) (hNA : M.NoArbitrage ht 1)\n    {pr : ι → ℝ} (hpr : ∀ i ω, M.deflated i (t 0) ω = pr i)\n    (c : TerminalClaim ι) (hc : c.maturity = 1) :\n    IsLUB {v | ∃ Q, (M.onGrid ht 1).IsPricingMeasure 1 Q ∧ (M.onGrid ht 1).price Q c = v}\n      (superhedgingPrice ((M.onGrid ht 1).excessReturn 1 pr)\n        fun ω ↦ c.payoff fun i ↦ (M.onGrid ht 1).asset i 1 ω) :=\n  Market.superhedgingPrice_isLUB_price_onGrid M ht h₀ hP hNA hpr c hc\n"
+      },
+      "metadata": {
+        "reference": "Föllmer and Schied, Stochastic Finance, §1.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§1.3"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "The one-period theorem on a fixed two-date grid, with finite state and asset types. The grid FTAP supplies a strictly positive probability vector. Convex mixtures with it approximate every fair vector, and strict positivity gives equivalent pricing measures on the sampled market. The dual quantity is a supremum."
+      }
+    },
+    {
+      "id": "mf-market-upper-price-on-grid",
+      "name": "The market upper price on a one-period grid",
+      "description": "In a finite-state market with finitely many assets, trivial information at the first of two trading dates, deterministic initial deflated prices, a full-support reference probability and no arbitrage on the grid, the upper market price of a measurable terminal asset claim equals its finite-state superhedging cost. Both values are in numéraire units.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Risk.SuperhedgingOnGrid\n\nopen MeasureTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\ntheorem market_upper_price_on_grid {ι Ω : Type*} [Fintype ι] [Fintype Ω]\n    [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n    (M : Market ι Ω) [IsProbabilityMeasure M.P] {t : ℕ → ℝ≥0} (ht : Monotone t)\n    (h₀ : M.𝓕 (t 0) = ⊥) (hP : ∀ ω, M.P {ω} ≠ 0) (hNA : M.NoArbitrage ht 1)\n    {pr : ι → ℝ} (hpr : ∀ i ω, M.deflated i (t 0) ω = pr i)\n    (c : TerminalClaim ι) (hc : c.maturity = 1) :\n    (M.onGrid ht 1).superPrice 1 c =\n      superhedgingPrice ((M.onGrid ht 1).excessReturn 1 pr)\n        (fun ω ↦ c.payoff fun i ↦ (M.onGrid ht 1).asset i 1 ω) :=\n  Market.superPrice_onGrid_eq_superhedgingPrice M ht h₀ hP hNA hpr c hc\n"
+      },
+      "metadata": {
+        "reference": "Föllmer and Schied, Stochastic Finance, §1.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§1.3"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of Market.superPrice_onGrid_eq_superhedgingPrice. The market's upper price is a supremum over equivalent pricing measures of the sampled market. The existing one-period duality identifies it with the superhedging cost by approximating nonnegative martingale weights with strictly positive weights."
       }
     }
   ]

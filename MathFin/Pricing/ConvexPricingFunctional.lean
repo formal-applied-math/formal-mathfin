@@ -24,7 +24,8 @@ payoff to price. Neither fact about prices is separate from this one.
 The same principle under an arbitrary law is `convexOn_integral_call`
 (`Models/BlackScholes/StrikeConvexity.lean`), Mathlib's `integral_convexOn_of_integrand_ae`
 applied to the call payoff, of which the finite-state statements here are the finitely supported
-case; its infinitesimal face is `∂²_K bsV ≥ 0` (`bsV_partial_KK_nonneg`) and the non-negativity of
+case; its infinitesimal face is `∂²_K bsCallFormula ≥ 0` (`bsCallFormula_partial_KK_nonneg`) and the
+non-negativity of
 the implied density (`Models/ModelFree/BreedenLitzenberger.lean`).
 
 ## Main results

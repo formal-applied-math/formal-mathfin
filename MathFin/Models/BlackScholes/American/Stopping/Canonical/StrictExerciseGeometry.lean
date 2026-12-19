@@ -122,7 +122,7 @@ theorem canonicalStockBoundary_lt_one {k h : ℝ} (hk : 0 ≤ k) {t : ℝ} (ht :
   let μ := completedMeasure gaussianLimit
   have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
   have hp : 0 < brownianUsualAmericanPut 1 k h (Real.sqrt 2) 1 t.toNNReal := by
-    simpa [canonicalPrice] using canonicalPrice_pos (h := h) hk 0 ht
+    simpa [canonicalPrice_eq_brownianUsualAmericanPut] using canonicalPrice_pos (h := h) hk 0 ht
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   exact threshold_lt_strike_of_price_pos (P := μ) (𝓕 := brownianUsualFiltration)
     brownian_completed_measurable hz (by norm_num) hk hp
@@ -132,8 +132,10 @@ theorem canonicalPrice_contact_iff {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) {t : ℝ
   let μ := completedMeasure gaussianLimit
   have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
   have hp (S : ℝ) (hS : 0 < S) : 0 < brownianUsualAmericanPut 1 k h (Real.sqrt 2) S t.toNNReal := by
-    simpa [canonicalPrice, Real.exp_log hS] using canonicalPrice_pos (h := h) hk (Real.log S) ht
+    simpa [canonicalPrice_eq_brownianUsualAmericanPut, Real.exp_log hS] using
+      canonicalPrice_pos (h := h) hk (Real.log S) ht
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
+  rw [canonicalPrice_eq_brownianUsualAmericanPut]
   exact value_contact_iff_le_threshold (P := μ) (𝓕 := brownianUsualFiltration)
     brownian_completed_measurable hz (by norm_num) hk hp (Real.exp_pos x).le
 

@@ -12,9 +12,9 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1125 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1080 are proved in
-full, 19 restate a lemma from Mathlib or BrownianMotion, and 26 are
+The [corpus](docs/glossary.md#corpus) records 1164 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1115 are proved in
+full, 19 restate a lemma from Mathlib or BrownianMotion, and 30 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and
@@ -49,8 +49,11 @@ the Lean statements of selected results below and describes the scope of each.
   SDE's Picard map.
 - **No arbitrage.** The fundamental theorems of asset pricing on a finite space, and for one real
   asset on any probability space (Dalang–Morton–Willinger).
-- **Black–Scholes.** The PDE from Feynman–Kac, the delta hedge, and the call value as the value of
-  a contract.
+- **Black–Scholes.** The PDE from Feynman–Kac and a canonical call value. With positive spot,
+  strike, volatility and maturity, this is the market price under pricing measures with a
+  square-integrable density relative to the Girsanov measure. Among holdings square-integrable
+  for the discounted stock’s bracket measure, it equals the terminal superreplication cost and
+  funds the terminal delta hedge.
 - **Contracts.** The compiler turns piecewise-linear expressions in one terminal price into a
   bond, a forward and calls. Their path values agree whenever the terminal price is nonnegative.
   Under a pricing measure with a deterministic numéraire, the prices of those instruments give
@@ -79,7 +82,7 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Twenty-six of the results prove less than the theorem they are named after.
+- **Reduced cores.** Thirty of the results prove less than the theorem they are named after.
   One assumes a structure whose fields include the textbook conclusion, six rest on a named
   hypothesis that is not proved, and eighteen prove a special case or part of the theorem. The
   kinds overlap and are not exhaustive (several entries are narrow re-exports of one identity
@@ -141,7 +144,7 @@ To depend on it, add to your `lakefile.toml`, with a `lean-toolchain` matching t
 [[require]]
 name = "MathFin"
 git = "https://github.com/formal-applied-math/formal-mathfin"
-rev = "v2.1.0"
+rev = "v2.2.0"
 ```
 
 and `import MathFin`. [`scripts/reproduce.sh`](scripts/reproduce.sh) reproduces a release's claims
@@ -149,58 +152,28 @@ from its tag; [`docs/README.md`](docs/README.md) indexes the rest of the documen
 
 ## Contributors
 
-Raphael Coelho maintains the library, with contributions from:
+<p>
+  <a href="https://github.com/raphaelrrcoelho"><img src="https://github.com/raphaelrrcoelho.png?size=88" width="44" height="44" alt="Raphael Coelho (maintainer)" title="Raphael Coelho (maintainer)"></a>
+  <a href="https://github.com/Code-yD"><img src="https://github.com/Code-yD.png?size=88" width="44" height="44" alt="Code-yD" title="Code-yD"></a>
+  <a href="https://github.com/andreasloe"><img src="https://github.com/andreasloe.png?size=88" width="44" height="44" alt="Andreas Löffler" title="Andreas Löffler"></a>
+  <a href="https://github.com/IvyXRobotics"><img src="https://github.com/IvyXRobotics.png?size=88" width="44" height="44" alt="Huishu Xue" title="Huishu Xue"></a>
+  <a href="https://github.com/GgMacroFinance-dotcom"><img src="https://github.com/GgMacroFinance-dotcom.png?size=88" width="44" height="44" alt="Granville Gu" title="Granville Gu"></a>
+  <a href="https://github.com/BboyGT"><img src="https://github.com/BboyGT.png?size=88" width="44" height="44" alt="Godstime Aburu" title="Godstime Aburu"></a>
+  <a href="https://github.com/abenenson"><img src="https://github.com/abenenson.png?size=88" width="44" height="44" alt="Adam Benenson" title="Adam Benenson"></a>
+  <a href="https://github.com/oxarbitrage"><img src="https://github.com/oxarbitrage.png?size=88" width="44" height="44" alt="Alfredo Garcia" title="Alfredo Garcia"></a>
+  <a href="https://github.com/ProfitChef"><img src="https://github.com/ProfitChef.png?size=88" width="44" height="44" alt="Pavel Gusev" title="Pavel Gusev"></a>
+  <a href="https://github.com/robertmartin8"><img src="https://github.com/robertmartin8.png?size=88" width="44" height="44" alt="Robert Martin" title="Robert Martin"></a>
+  <a href="https://github.com/anoopmenon9"><img src="https://github.com/anoopmenon9.png?size=88" width="44" height="44" alt="Anoop R. Menon" title="Anoop R. Menon"></a>
+  <a href="https://github.com/kernelpanic888"><img src="https://github.com/kernelpanic888.png?size=88" width="44" height="44" alt="Aleksey Salkutsan" title="Aleksey Salkutsan"></a>
+  <a href="https://github.com/mertunsall"><img src="https://github.com/mertunsall.png?size=88" width="44" height="44" alt="Mert Unsal" title="Mert Unsal"></a>
+  <a href="https://github.com/WorldianAI"><img src="https://github.com/WorldianAI.png?size=88" width="44" height="44" alt="WorldianAI" title="WorldianAI"></a>
+  <a href="https://github.com/leafyoung"><img src="https://github.com/leafyoung.png?size=88" width="44" height="44" alt="Yang Ye" title="Yang Ye"></a>
+  <a href="https://github.com/akiezun"><img src="https://github.com/akiezun.png?size=88" width="44" height="44" alt="Adam Kiezun" title="Adam Kiezun"></a>
+  <a href="https://github.com/axknxla"><img src="https://github.com/axknxla.png?size=88" width="44" height="44" alt="axknxla" title="axknxla"></a>
+</p>
 
-- [Huishu Xue](https://github.com/IvyXRobotics): general European Monte Carlo pricing and measurable terminal claims.
-- [Granville Gu](https://github.com/GgMacroFinance-dotcom): the Heston characteristic function and its stochastic integration foundations.
-- [Godstime Aburu](https://github.com/BboyGT): the issue-label taxonomy.
-- [Adam Benenson](https://github.com/abenenson): the CRR cash-or-nothing call price limit and the European call error bound.
-- [Alfredo Garcia](https://github.com/oxarbitrage): Glosten–Milgrom adverse selection, a drift term
-  in the Itô-process price, the CIR bond loadings, and the Lean proof of Monteiro and Tourky's
-  theorem that the one-period Kyle equilibrium is unique.
-- [Pavel Gusev](https://github.com/ProfitChef): implied volatility at large strikes and Piterbarg's
-  conjecture in the form of Gulisashvili's formula (55) (Gulisashvili's Theorem 4.2, the criterion
-  by sharp rises of the scale and a counterexample), and the market of a value revealed at a random time
-  ([preprint](https://doi.org/10.5281/zenodo.24967704)).
-- [Robert Martin](https://github.com/robertmartin8): log-convexity of the American put exercise
-  boundary, and the SVI polynomial-sign certificate, ported from his
-  [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity) and
-  [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI).
-- [Anoop R. Menon](https://github.com/anoopmenon9): Doob's Lᵖ maximal inequality for
-  right-continuous submartingales, ported from his
-  [MindFormal](https://github.com/anoopmenon9/mindformal).
-- [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
-  performance metrics.
-- [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
-- [WorldianAI](https://github.com/WorldianAI): the Ho–Lee bond price, the security policy and the
-  pin-bump policy.
-- [Huishu Xue](https://github.com/IvyXRobotics): CDS grid bounds and convergence, population
-  Longstaff–Schwartz convergence, Merton calibration and equity dynamics, and the compensated
-  Bates characteristic function.
-- [Yang Ye](https://github.com/leafyoung), much of whose work mirrors QuantLib's pricing engines
-  in Lean and proves the limits and special cases the code handles by hand: the integrated
-  Itô–drift identity, Hull–White calibration, a Monte Carlo pricer, Cox credit, CMS rates and
-  curve bootstrapping; the bivariate normal CDF, the Schwartz futures price, CVA, inflation, the
-  LHP tranche loss, calendar arbitrage, joint elicitability, CreditMetrics, SA-CCR, two-asset
-  options and DeFi lending and AMM mechanics; trinomial and willow lattices, arbitrage-free
-  interpolation of call quotes, natural cubic splines, FX smile quotes, SABR chain-rule Greeks,
-  the continuous lookback and the shout floor, Marchenko–Pastur edges and historical VaR for
-  concentrated liquidity; the Bachelier spread call, the Nelson–Siegel–Svensson decay limit, the
-  backward-looking caplet, the lognormal volatility swap, the Jarrow–Yildirim inflation caplet and
-  year-on-year forward, the average-strike Asian conditioning bound, the Heston transform at
-  maturity and the Broadie–Glasserman–Kou barrier shift for discrete monitoring; the forward-start
-  call, the strict American put premium, contango and basis convergence, the Balancer
-  constant-mean pool, the numéraire density as a Radon–Nikodym derivative and the Ho–Lee limit of
-  Vasicek.
-- [Adam Kiezun](https://github.com/akiezun): whole-life insurance on the survival function, the
-  life table, two-life annuities, Thiele's reserve equation, Bühlmann credibility, sampled stopping
-  rules, CDS recovery timing, the stop-loss recursion, discrete Almgren–Chriss liquidation, and
-  the chain ladder with its exact rational evaluation.
-- [axknxla](https://github.com/axknxla): hitting times of closed sets by continuous paths, the
-  Black–Cox default time as a stopping time with its law, and the strong Markov property of
-  Brownian motion with a first application to its first-passage times.
-
-Each module's header names its authors.
+Raphael Coelho maintains the library. What each contributor did is in the
+[contribution notes](docs/contributors.md).
 
 ## Citation and acknowledgements
 

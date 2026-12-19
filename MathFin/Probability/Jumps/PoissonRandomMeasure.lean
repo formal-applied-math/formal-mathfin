@@ -32,7 +32,7 @@ index shift (`(n+1)·pmf(n+1) = r·pmf(n)`), with no exp-series differentiation.
 The `PoissonRandomMeasure` structure's field shape is consulted from
 `cgarryZA/LevyStochCalc` (Apache-2.0), itself a faithful rendering of Applebaum Def. 2.3.1;
 the isometry developed on top (see `PoissonCompensatedIsometryAdapted` / `…IntegralL2`) is our
-own — LevyStochCalc states that isometry as its cited axiom #6, we prove it. References:
+own. LevyStochCalc v0.1.1 also proves the process isometry (`itoLevyIsometry`). References:
 Applebaum, *Lévy Processes and Stochastic Calculus*, CUP 2009, Def. 2.3.1 / Thm 4.2.3.
 
 ## Main definitions

@@ -167,7 +167,8 @@ theorem exists_call_esscher_ne_merton {S r b c σ : ℝ} (hS : 0 < S) (hσ : σ 
     refine measure_eq_of_integral_call_eq hS (integrable_exp_jumpDiffusionIncrementLaw _ _ _ hE1 τ)
       (integrable_exp_jumpDiffusionIncrementLaw _ _ _ h1 τ) fun K hK ↦ ?_
     have h := hall K hK
-    rw [jumpDiffusionIncrementLaw_tilted b σ Λ hθν τ, jumpDiffusionCallPrice, integral_const_mul,
+    rw [jumpDiffusionIncrementLaw_tilted b σ Λ hθν τ, jumpDiffusionCallPrice_eq_integral,
+      integral_const_mul,
       integral_const_mul] at h
     exact mul_left_cancel₀ (Real.exp_pos _).ne' h
   -- so the Lévy measures agree off `0`: `e^{θx}·Λν = Λν` there

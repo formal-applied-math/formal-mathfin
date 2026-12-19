@@ -10,7 +10,7 @@ public import MathFin.Models.BlackScholes.Call
 /-!
 # Probabilistic interpretation of `bsd2`: the exercise-probability identity
 
-The BS formula `bsV = S · Φ(d_1) − K · e^{−rT} · Φ(d_2)` has two `Φ` values.
+The BS formula `bsCallFormula = S · Φ(d_1) − K · e^{−rT} · Φ(d_2)` has two `Φ` values.
 Each has a probabilistic meaning under the risk-neutral measure `Q`:
 
 * `Φ(d_2) = Q(S_T > K)` — the risk-neutral exercise probability.

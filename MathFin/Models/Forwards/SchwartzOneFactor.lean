@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
 public import MathFin.Models.Rates.Vasicek
 public import MathFin.Models.Rates.VasicekSDEGaussian
+public import MathFin.Models.Forwards.SchwartzSmith
 
 /-!
 # Schwartz one-factor commodity futures
@@ -26,10 +27,11 @@ function at `1`:
 
   `F(0,T) = exp(m_T + v_T / 2)`.
 
-In the Lean, `E` is the expectation under an arbitrary probability measure `μ` carrying the
-Brownian motion: `μ` is *read* as the pricing measure, and that the futures price is
-`E^Q[S_T]` is the textbook identification, not proved here. `schwartzFuturesPrice` is the
-closed form, defined; `schwartzFuturesPrice_eq_integral` proves it equals `E[S_T]`.
+The one-date market is the zero-rate Schwartz–Smith market with constant equilibrium
+level `θ`, initial deviation `x₀ - θ` and no stochastic equilibrium factor. Its price of
+spot delivery is `schwartzFuturesPrice`. Under a probability measure carrying a Brownian
+motion, `schwartzFuturesPrice_eq_integral` identifies this price with the expected spot
+in the one-factor Wiener representation.
 
 As `T → ∞` (for `κ > 0`) the closed form flattens to `exp(θ + σ² / (4κ))`, independent of
 the current spot.
@@ -40,13 +42,13 @@ quoted futures curve) is out of scope.
 
 ## Main definitions
 
-* `schwartzFuturesPrice`: the Schwartz one-factor futures price, defined as the closed form
-  `exp(m_T + v_T / 2)` from the initial log spot `x₀`, long-run log level `θ`, speed `κ`,
-  volatility `σ` and maturity `T`.
+* `schwartzFuturesPrice`: the zero-rate price of spot delivery at `T`, through
+  `schwartzSmithFuturesPrice` with a constant equilibrium level.
 
 ## Main results
 
-* `schwartzFuturesPrice_eq_integral` — it equals `E[S_T]` for the log spot in its
+* `schwartzFuturesPrice_eq_formula`: the closed form `exp(m_T + v_T / 2)` for `T ≥ 0` and `κ > 0`.
+* `schwartzFuturesPrice_eq_integral` — the price equals `E[S_T]` for the log spot in its
   Wiener representation (the SDE bridge is cited, not proven).
 * `tendsto_schwartzFuturesPrice_atTop` — for `κ > 0`, the long-maturity flattening limit
   `exp(θ + σ²/(4κ))`.
@@ -54,7 +56,9 @@ quoted futures curve) is out of scope.
 ## References
 
 * [E. S. Schwartz, *The Stochastic Behavior of Commodity Prices: Implications for Valuation
-  and Hedging*][Schwartz1997].
+  and Hedging*][Schwartz1997], §I.A, equations (4)–(7).
+* [E. S. Schwartz and J. E. Smith, *Short-Term Variations and Long-Term Dynamics in Commodity
+  Prices*][SchwartzSmith2000], §3.1, equations (8)–(9).
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull] (the time-dependent `q(t)`
   extension).
 
@@ -72,12 +76,21 @@ open MeasureTheory ProbabilityTheory Real Filter Topology
 open scoped NNReal
 open WienerIntegralL2
 
-/-- **Schwartz one-factor futures price** with initial log spot `x₀`, long-run
-log level `θ`, mean-reversion speed `κ`, volatility `σ` and maturity `T`, defined as the
-closed form `exp(m_T + v_T / 2)`; `schwartzFuturesPrice_eq_integral` proves it is the mean
-`E[S_T]` of the terminal spot (for `κ > 0`, the log spot in its Wiener representation). -/
+/-- The zero-rate value of spot delivery with initial log spot `x₀` and constant
+equilibrium level `θ`. The maturity is `T.toNNReal`. -/
 noncomputable def schwartzFuturesPrice (x₀ θ κ σ T : ℝ) : ℝ :=
-  Real.exp (vasicekSDEMean x₀ θ κ T + vasicekSDEVariance σ κ T / 2)
+  schwartzSmithFuturesPrice κ σ 0 (x₀ - θ) θ 0 0 T.toNNReal
+
+/-- A constant equilibrium level reduces the Schwartz–Smith spot mean to the
+one-factor Gaussian exponential moment. -/
+theorem schwartzFuturesPrice_eq_formula (x₀ θ σ : ℝ) {κ T : ℝ} (hκ : 0 < κ) (hT : 0 ≤ T) :
+    schwartzFuturesPrice x₀ θ κ σ T =
+      Real.exp (vasicekSDEMean x₀ θ κ T + vasicekSDEVariance σ κ T / 2) := by
+  rw [schwartzFuturesPrice, schwartzSmithFuturesPrice_eq_spotMean _ _ _ _ _ _ _ hκ (by norm_num)]
+  simp only [schwartzSmithSpotMean, schwartzSmithTotalVariance, Real.coe_toNNReal _ hT,
+    zero_mul, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero, vasicekSDEMean]
+  congr 1
+  ring
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
   {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -96,7 +109,8 @@ theorem schwartzFuturesPrice_eq_integral (hB : IsPreBrownianReal B μ)
   have h := integral_exp_mul_of_hasLaw_gaussianReal
     (vasicekShortRate_hasLaw_gaussian hB x₀ θ σ hκ T) 1
   simp only [one_mul, mul_one, one_pow] at h
-  rw [h, schwartzFuturesPrice, Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ hκ T.coe_nonneg)]
+  rw [h, schwartzFuturesPrice_eq_formula x₀ θ σ hκ T.coe_nonneg,
+    Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ hκ T.coe_nonneg)]
 
 /-- **Long-maturity flattening**: as `T → ∞` the Schwartz futures price tends
 to `exp(θ + σ² / (4κ))`, independent of the initial spot. -/
@@ -109,6 +123,8 @@ theorem tendsto_schwartzFuturesPrice_atTop (x₀ θ σ : ℝ) {κ : ℝ} (hκ : 
   have hv := tendsto_vasicekSDEVariance_atTop σ hκ
   have hlim : θ + σ ^ 2 / (2 * κ) / 2 = θ + σ ^ 2 / (4 * κ) := by ring
   rw [← hlim]
-  exact Real.continuous_exp.tendsto _ |>.comp (hm.add (hv.div_const 2))
+  refine (Real.continuous_exp.tendsto _ |>.comp (hm.add (hv.div_const 2))).congr' ?_
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+  exact (schwartzFuturesPrice_eq_formula x₀ θ σ hκ ht).symm
 
 end MathFin

@@ -72,9 +72,9 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 noncomputable def hedgeDelta (K r σ S_0 T : ℝ) (B : ℝ≥0 → Ω → ℝ) (s : ℝ≥0) (ω : Ω) : ℝ :=
   Phi (bsd1 (pathAssets S_0 r σ B () s ω) K r σ (T - s))
 
-/-- The call value `C(s, S_s) = bsV K r σ S_s (T − s)` along the Black–Scholes path. -/
+/-- The call value `C(s, S_s) = bsCallFormula K r σ S_s (T − s)` along the Black–Scholes path. -/
 noncomputable def hedgeValue (K r σ S_0 T : ℝ) (B : ℝ≥0 → Ω → ℝ) (s : ℝ≥0) (ω : Ω) : ℝ :=
-  bsV K r σ (pathAssets S_0 r σ B () s ω) (T - s)
+  bsCallFormula K r σ (pathAssets S_0 r σ B () s ω) (T - s)
 
 /-- The bank position `ψ_s = C(s, S_s) − Δ_s S_s` of the delta hedge. -/
 noncomputable def hedgeBank (K r σ S_0 T : ℝ) (B : ℝ≥0 → Ω → ℝ) (s : ℝ≥0) (ω : Ω) : ℝ :=
@@ -164,7 +164,7 @@ theorem europeanCall_selfFinancing {μ : Measure Ω} [IsProbabilityMeasure μ] {
   have hecont : Continuous fun s : ℝ≥0 ↦ Real.exp (r * s) := by fun_prop
   -- the discounted value as an Itô process
   obtain ⟨X', hX'⟩ : ∃ X' : ℝ≥0 → Ω → ℝ, X' = localItoProcess (μ := μ) T' hBmeas hHa hHc
-      (bsV K r σ S_0 T) (fun _ _ ↦ (0 : ℝ)) := ⟨_, rfl⟩
+      (bsCallFormula K r σ S_0 T) (fun _ _ ↦ (0 : ℝ)) := ⟨_, rfl⟩
   have hXc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X' t ω) (Icc 0 T') := by
     subst hX'
     exact ae_continuousOn_localItoProcess hB T' hBmeas hBcont hHa hHc (b := fun _ _ ↦ (0 : ℝ))
@@ -179,7 +179,7 @@ theorem europeanCall_selfFinancing {μ : Measure Ω} [IsProbabilityMeasure μ] {
       X' t ω = Real.exp (-(r * t)) * hedgeValue K r σ S_0 T B t ω := by
     subst hX'
     filter_upwards [hrep, hcongr, hLI] with ω h1 h2 h3 t ht
-    have h1' : Real.exp (-(r * t)) * hedgeValue K r σ S_0 T B t ω = bsV K r σ S_0 T
+    have h1' : Real.exp (-(r * t)) * hedgeValue K r σ S_0 T B t ω = bsCallFormula K r σ S_0 T
         + predItoIntegral (μ := μ) T' hBmeas
           (deltaHedgeIntegrand_isStronglyPredictable hBmeas hBcont K r σ S_0 T) t ω := h1 t ht
     have hd : driftPath (fun (_ : ℝ≥0) (_ : Ω) ↦ (0 : ℝ)) t ω = 0 := by simp [driftPath]
@@ -202,14 +202,14 @@ theorem europeanCall_selfFinancing {μ : Measure Ω} [IsProbabilityMeasure μ] {
     ring
   have hf_xx (t x : ℝ) : HasDerivAt (fun _ : ℝ ↦ Real.exp (r * t)) 0 x := hasDerivAt_const x _
   have hIto : ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T',
-      Real.exp (r * t) * X' t ω = Real.exp (r * 0) * bsV K r σ S_0 T
+      Real.exp (r * t) * X' t ω = Real.exp (r * 0) * bsCallFormula K r σ S_0 T
         + ∫ s in Ioc 0 t, (r * Real.exp (r * s) * X' s ω + Real.exp (r * s) * 0
             + 1 / 2 * (0 * H' s ω ^ 2)) ∂timeMeasure
         + predItoIntegral (μ := μ) T' hBmeas hpE t ω := by
     subst hX'
     have h := ito_formula_adapted_unbounded_process hB T' hBmeas hBcont hHa hHc
       (b := fun _ _ ↦ (0 : ℝ)) (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const)
-      (bsV K r σ S_0 T) (f := fun t x ↦ Real.exp (r * t) * x)
+      (bsCallFormula K r σ S_0 T) (f := fun t x ↦ Real.exp (r * t) * x)
       (f_t := fun t x ↦ r * Real.exp (r * t) * x) (f_x := fun t _ ↦ Real.exp (r * t))
       (f_xx := fun _ _ ↦ 0) hf_t hf_x hf_xx hct hcx continuous_const
     filter_upwards [h] with ω hω t ht
@@ -230,7 +230,7 @@ theorem europeanCall_selfFinancing {μ : Measure Ω} [IsProbabilityMeasure μ] {
         = Real.exp (r * s) * H' s ω / σ := by
     rw [← hHeq ω s hs]
     exact delta_mul_stock K r σ S_0 T hσ.ne' s (B s ω)
-  rw [value_europeanCall_pathAssets hB hT hS₀ hK hσ]
+  rw [value_europeanCall_pathAssets hB hT, bsCallPrice_eq_formula hS₀ hK hσ hT]
   filter_upwards [hXc, hXeq, hIto, hPG] with ω hc hX hI hP t ht
   have hsub : Icc (0 : ℝ≥0) t ⊆ Icc 0 T' := Icc_subset_Icc_right ht.2
   have cDS : ContinuousOn (fun s : ℝ≥0 ↦ hedgeDelta K r σ S_0 T B s ω

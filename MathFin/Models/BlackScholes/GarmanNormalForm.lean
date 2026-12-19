@@ -7,70 +7,42 @@ module
 
 public import MathFin.Models.BlackScholes.Call
 public import MathFin.Models.BlackScholes.PDE
+public import MathFin.Models.BlackScholes.Price
 
 /-!
-# The Garman normal form: every BS-family closed form is one formula
+# Lognormal calls in present-value units
 
-Every European-call closed form in the library has the shape
+A vanilla call with present-value underlying `A` and strike discount factor `DF` is
+the rate-zero call at spot `A` and strike `K · DF`. For positive spot, strike, discount
+factor, volatility and maturity, its value is
 
-  `V = A · Φ(d_1) − K · DF · Φ(d_2)`,
-  `d_1 = log(A / (K · DF)) / (σ · √T) + σ · √T / 2`,
-  `d_2 = d_1 − σ · √T`,
+  `A · Φ(d₁) − K · DF · Φ(d₂)`,
+  `d₁ = log(A / (K · DF)) / (σ · √T) + σ · √T / 2`,
+  `d₂ = d₁ − σ · √T`.
 
-where `A` is the **present value of receiving one unit of the asset at
-maturity** under the chosen numéraire and `DF` is the **discount factor for
-cash received at maturity**.
-
-Specialisations:
-
-| Variant | `A` | `DF` | What changes |
-|---|---|---|---|
-| Standard BS (`bsV` in `PDE.lean`) | `S` | `e^{−rτ}` | (baseline) |
-| Black-76 (`black_futures_formula`) | `F · e^{−rT}` | `e^{−rT}` | underlying is the *forward* |
-| BS-Merton dividends | `S · e^{−qT}` | `e^{−rT}` | continuous dividend yield `q` |
-| Garman-Kohlhagen FX | `S · e^{−r_f T}` | `e^{−r_d T}` | foreign-rate-discounted asset |
-| KMV-Merton credit | `V` (firm) | `e^{−rT}` | strike = face debt; `d_2` = distance to default |
-| Swaption (Black model) | `A_annuity · F` | `A_annuity` | annuity numéraire |
-| Quanto-adjusted | drift-shifted | `e^{−r_dom T}` | correlation adjustment in drift |
-| Margrabe exchange (`margrabePrice_eq_bsVGarman`) | `S¹₀` | `1` | 2nd asset is the strike |
-
-In the Margrabe row `σ` is the effective volatility `√(σ₁²+σ₂²−2ρσ₁σ₂)`, and there is no
-discounting: the second asset is the numéraire.
-
-This is the **change-of-numéraire** principle in elementary form: BS pricing
-is a single computation, parameterised by what the underlying and the
-discount factor mean.
-
-## Why this is structural, not cosmetic
-
-This file is **load-bearing**: we prove the BS closed form `bsV` and the
-Black-76 / BS-Merton closed-form right-hand sides are *equal* (as real
-numbers) to `bsVGarman` at the appropriate `(A, DF)`. Each existing
-specialisation file becomes a one-line corollary instead of a separate
-chain-rule + integral derivation.
-
-This is what was missing in the previously-shipped `KMVMerton.lean`,
-`Quanto.lean`, `Swaption.lean`: those files redefined the same formula in
-new variable names. The honest content is "the formula is parameterised
-by `(A, DF)`", which is exactly what this file says.
+Standard Black–Scholes uses `A = S` and `DF = e^{−rT}`. Black–76 uses the discounted
+forward `A = F · e^{−rT}`. With continuous dividend yield `q`, `A = S · e^{−qT}`.
+The corresponding models identify their discounted payoffs with these normalized call values.
 
 ## Main definitions
 
 * `gbsd1`, `gbsd2`: `d₁ = (log(A/(K·DF)) + σ²T/2) / (σ√T)` and `d₂ = d₁ − σ√T`.
-* `bsVGarman`: the Garman-normalised call price `A · Φ(d₁) − K · DF · Φ(d₂)`, where `A` is the
-  present value of one unit of the asset at maturity and `DF` the discount factor for cash at
-  maturity.
+* `bsGarmanCallPrice`: the rate-zero contract value at spot `A` and strike `K · DF`.
+* `bsGarmanCallFormula`: the analytic expression `A · Φ(d₁) − K · DF · Φ(d₂)`.
 
 ## Main results
 
 * `bsd1_eq_gbsd1_standard`, `bsd2_eq_gbsd2_standard`: standard BS d_1/d_2
   match the Garman form at `DF = e^{−rτ}`.
-* `bsV_eq_bsVGarman_standard`: **`bsV` is `bsVGarman`** at the standard BS
-  parameters. This is the load-bearing instance.
-* `black76_RHS_eq_bsVGarman`: the closed-form RHS of `black_futures_formula`
-  equals `bsVGarman` at `A = F · e^{−rT}`, `DF = e^{−rT}`.
-* `bs_dividends_RHS_eq_bsVGarman`: the closed-form RHS of
-  `bs_dividends_call_formula` equals `bsVGarman` at `A = S · e^{−qT}`,
+* `bsCallFormula_eq_bsGarmanCallFormula_standard`: the standard Black–Scholes formula is a
+  specialization of the Garman form.
+* `bsGarmanCallPrice_eq_formula`: the Garman-normalised contract value equals its closed form
+  on the positive-parameter domain.
+* `bsCallPrice_eq_bsGarmanCallPrice_standard`: standard Black–Scholes as a Garman value.
+* `black76_RHS_eq_bsGarmanCallFormula`: the closed-form RHS of `black_futures_formula`
+  equals `bsGarmanCallFormula` at `A = F · e^{−rT}`, `DF = e^{−rT}`.
+* `bs_dividends_RHS_eq_bsGarmanCallFormula`: the closed-form RHS of
+  `bs_dividends_call_formula` equals `bsGarmanCallFormula` at `A = S · e^{−qT}`,
   `DF = e^{−rT}`.
 
 ## Tags
@@ -96,8 +68,11 @@ noncomputable def gbsd2 (A K DF σ T : ℝ) : ℝ :=
   gbsd1 A K DF σ T - σ * Real.sqrt T
 
 /-- **Garman-normalised BS call price**: `V = A · Φ(d_1) − K · DF · Φ(d_2)`. -/
-noncomputable def bsVGarman (A K DF σ T : ℝ) : ℝ :=
+noncomputable def bsGarmanCallFormula (A K DF σ T : ℝ) : ℝ :=
   A * Phi (gbsd1 A K DF σ T) - K * DF * Phi (gbsd2 A K DF σ T)
+
+/-- The value of a call in present-value units, with a discount factor `DF` on its strike. -/
+noncomputable def bsGarmanCallPrice (A K DF σ T : ℝ) : ℝ := bsCallPrice (K * DF) 0 σ A T
 
 /-! ### Standard BS is a Garman instance -/
 
@@ -125,15 +100,34 @@ lemma bsd2_eq_gbsd2_standard (S K r σ τ : ℝ) (hS : 0 < S) (hK : 0 < K) :
   unfold bsd2 gbsd2
   rw [bsd1_eq_gbsd1_standard S K r σ τ hS hK]
 
-/-- **`bsV` is a Garman instance**: the standard BS call price equals
-`bsVGarman S K (e^{−rτ}) σ τ`. This is the load-bearing fact that makes
+/-- **`bsCallFormula` is a Garman instance**: the standard BS call price equals
+`bsGarmanCallFormula S K (e^{−rτ}) σ τ`. This is the load-bearing fact that makes
 the Garman form the actual structural object underlying BS pricing — not
 just a cosmetic rename. -/
-theorem bsV_eq_bsVGarman_standard (K r σ S τ : ℝ) (hS : 0 < S) (hK : 0 < K) :
-    bsV K r σ S τ = bsVGarman S K (Real.exp (-(r * τ))) σ τ := by
-  unfold bsV bsVGarman
+theorem bsCallFormula_eq_bsGarmanCallFormula_standard (K r σ S τ : ℝ) (hS : 0 < S) (hK : 0 < K) :
+    bsCallFormula K r σ S τ = bsGarmanCallFormula S K (Real.exp (-(r * τ))) σ τ := by
+  unfold bsCallFormula bsGarmanCallFormula
   rw [bsd1_eq_gbsd1_standard S K r σ τ hS hK]
   rw [bsd2_eq_gbsd2_standard S K r σ τ hS hK]
+
+/-- The present-value call is the Garman closed form for positive inputs. -/
+theorem bsGarmanCallPrice_eq_formula {A K DF σ T : ℝ} (hA : 0 < A) (hK : 0 < K)
+    (hDF : 0 < DF) (hσ : 0 < σ) (hT : 0 < T) :
+    bsGarmanCallPrice A K DF σ T = bsGarmanCallFormula A K DF σ T := by
+  have hStrike := mul_pos hK hDF
+  rw [bsGarmanCallPrice, bsCallPrice_eq_formula hA hStrike hσ hT,
+    bsCallFormula_eq_bsGarmanCallFormula_standard (K * DF) 0 σ A T hA hStrike]
+  simp only [neg_zero, zero_mul, Real.exp_zero, bsGarmanCallFormula, gbsd2, gbsd1, mul_one]
+
+/-- The standard Black–Scholes call is a Garman value with the flat-rate discount factor. -/
+theorem bsCallPrice_eq_bsGarmanCallPrice_standard (K r σ S τ : ℝ) :
+    bsCallPrice K r σ S τ = bsGarmanCallPrice S K (Real.exp (-r * τ.toNNReal)) σ τ := by
+  rw [bsCallPrice_discountedStrike, bsGarmanCallPrice, mul_comm K]
+
+/-- A common nonnegative factor on the forward and strike is a scale factor on the call. -/
+theorem bsGarmanCallPrice_eq_scaled_forward (A K DF σ τ : ℝ) (hDF : 0 ≤ DF) :
+    bsGarmanCallPrice (A * DF) K DF σ τ = DF * bsCallPrice K 0 σ A τ := by
+  rw [bsGarmanCallPrice, mul_comm K DF, mul_comm A DF, bsCallPrice_scale K 0 σ A τ DF hDF]
 
 /-! ### Black-76 is a Garman instance -/
 
@@ -164,15 +158,15 @@ lemma bsd2_eq_gbsd2_black76 (F K r σ T : ℝ) (hF : 0 < F) (hK : 0 < K) :
   rw [bsd1_eq_gbsd1_black76 F K r σ T hF hK]
 
 /-- **Black-76 closed form is a Garman instance**: the explicit RHS of
-`black_futures_formula` equals `bsVGarman` at `A = F · e^{−rT}`, `DF = e^{−rT}`.
+`black_futures_formula` equals `bsGarmanCallFormula` at `A = F · e^{−rT}`, `DF = e^{−rT}`.
 
 So the Black-76 closed form is *not* a separate pricing theorem — it is the
 same formula as standard BS, viewed through a different (forward) numéraire. -/
-theorem black76_RHS_eq_bsVGarman (F K r σ T : ℝ) (hF : 0 < F) (hK : 0 < K) :
+theorem black76_RHS_eq_bsGarmanCallFormula (F K r σ T : ℝ) (hF : 0 < F) (hK : 0 < K) :
     Real.exp (-(r * T)) *
         (F * Phi (bsd1 F K 0 σ T) - K * Phi (bsd2 F K 0 σ T)) =
-      bsVGarman (F * Real.exp (-(r * T))) K (Real.exp (-(r * T))) σ T := by
-  unfold bsVGarman
+      bsGarmanCallFormula (F * Real.exp (-(r * T))) K (Real.exp (-(r * T))) σ T := by
+  unfold bsGarmanCallFormula
   rw [← bsd1_eq_gbsd1_black76 F K r σ T hF hK,
       ← bsd2_eq_gbsd2_black76 F K r σ T hF hK]
   ring
@@ -211,13 +205,13 @@ lemma bsd2_eq_gbsd2_dividends (S K r q σ T : ℝ) (hS : 0 < S) (hK : 0 < K) :
   rw [bsd1_eq_gbsd1_dividends S K r q σ T hS hK]
 
 /-- **BS-Merton dividend formula is a Garman instance**: the explicit RHS
-of `bs_dividends_call_formula` equals `bsVGarman` at `A = S · e^{−qT}`,
+of `bs_dividends_call_formula` equals `bsGarmanCallFormula` at `A = S · e^{−qT}`,
 `DF = e^{−rT}`. -/
-theorem bs_dividends_RHS_eq_bsVGarman (S K r q σ T : ℝ) (hS : 0 < S) (hK : 0 < K) :
+theorem bs_dividends_RHS_eq_bsGarmanCallFormula (S K r q σ T : ℝ) (hS : 0 < S) (hK : 0 < K) :
     S * Real.exp (-(q * T)) * Phi (bsd1 S K (r - q) σ T) -
         K * Real.exp (-(r * T)) * Phi (bsd2 S K (r - q) σ T) =
-      bsVGarman (S * Real.exp (-(q * T))) K (Real.exp (-(r * T))) σ T := by
-  unfold bsVGarman
+      bsGarmanCallFormula (S * Real.exp (-(q * T))) K (Real.exp (-(r * T))) σ T := by
+  unfold bsGarmanCallFormula
   rw [← bsd1_eq_gbsd1_dividends S K r q σ T hS hK,
       ← bsd2_eq_gbsd2_dividends S K r q σ T hS hK]
 

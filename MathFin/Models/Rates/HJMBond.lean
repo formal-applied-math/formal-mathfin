@@ -25,7 +25,7 @@ A schedule of fixed cash flows sees the model only through the zero curve `𝔼[
   `∑ P(0, tᵢ) cᵢ`. That hypothesis is what the HJM drift condition delivers (the discounted bonds
   are martingales); it is *not* proved here and is an explicit hypothesis of the statement.
 * `value_fixedFlows_hjm_flat`: unconditionally, for a deterministic flat forward curve
-  `f(s,u) = r` (`s ≤ u`), the schedule is worth `∑ zcbFormula r 0 tᵢ · cᵢ`.
+  `f(s,u) = r` (`s ≤ u`), the schedule is worth `∑ zcbPrice r 0 tᵢ · cᵢ`.
 
 ## Main definitions
 
@@ -36,7 +36,7 @@ A schedule of fixed cash flows sees the model only through the zero curve `𝔼[
 * `HJMModel.discount_eq_inv_bankAccount`: `discount t ω = (bankAccount t ω)⁻¹`.
 * `value_fixedFlows_hjm`: fixed flows are worth `∑ P(0,tᵢ) cᵢ` given `𝔼[D tᵢ] = P(0,tᵢ)`.
 * `value_fixedFlows_hjm_flat`: on a flat deterministic curve, they are worth
-  `∑ zcbFormula r 0 tᵢ cᵢ`.
+  `∑ zcbPrice r 0 tᵢ cᵢ`.
 
 ## References
 
@@ -92,23 +92,23 @@ theorem value_fixedFlows_hjm (M : HJMModel μ hB hBmeas H) (X : ι → ℝ≥0 �
   exact h.ne'
 
 /-- **Fixed cash flows on a flat deterministic HJM curve.** If `f(s,u) = r` for all `s ≤ u` and
-outcomes, the discount factor is the deterministic `zcbFormula r 0 t = exp(-r t)` and a schedule
+outcomes, the discount factor is the deterministic `zcbPrice r 0 t = exp(-r t)` and a schedule
 paying
-`cᵢ` at `tᵢ` is worth `∑ zcbFormula r 0 tᵢ · cᵢ`. Unconditional. -/
+`cᵢ` at `tᵢ` is worth `∑ zcbPrice r 0 tᵢ · cᵢ`. Unconditional. -/
 theorem value_fixedFlows_hjm_flat (M : HJMModel μ hB hBmeas H) {r : ℝ}
     (hflat : ∀ s u ω, s ≤ u → M.fwd s u ω = r) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0)
     (c : ℕ → ℝ) (n : ℕ) :
     (fixedFlows t c n : Contract ι).value μ M.discount X
-      = ∑ i ∈ Finset.range n, zcbFormula r 0 (t i) * c i := by
-  have hD (s : ℝ≥0) (ω : Ω) : M.discount s ω = zcbFormula r 0 s := by
+      = ∑ i ∈ Finset.range n, zcbPrice r 0 (t i) * c i := by
+  have hD (s : ℝ≥0) (ω : Ω) : M.discount s ω = zcbPrice r 0 s := by
     have hint : M.integratedRate s ω = r * (s : ℝ) := by
       rw [HJMModel.integratedRate,
         setIntegral_congr_fun measurableSet_Ioc (f := fun u ↦ M.shortRate u ω) (g := fun _ ↦ r)
           (fun u _ ↦ hflat u u ω le_rfl), setIntegral_const, Measure.real_def, timeMeasure_Ioc,
         ENNReal.toReal_ofReal (by simp), smul_eq_mul, mul_comm] <;> simp
-    rw [HJM.HJMModel.discount, shortRateDiscount, hint, zcbFormula, constantRateFactor]
+    rw [HJM.HJMModel.discount, shortRateDiscount, hint, zcbPrice_eq_formula, constantRateFactor]
     simp
-  exact value_fixedFlows_of_zeroCurve_eq (P := fun s ↦ zcbFormula r 0 s) X t c n
-    (fun i _ ↦ by simp [zeroCurve, hD]) fun i _ ↦ (zcbFormula_pos r 0 (t i)).ne'
+  exact value_fixedFlows_of_zeroCurve_eq (P := fun s ↦ zcbPrice r 0 s) X t c n
+    (fun i _ ↦ by simp [zeroCurve, hD]) fun i _ ↦ (zcbPrice_pos r 0 (t i)).ne'
 
 end MathFin.Contracts

@@ -9,6 +9,7 @@ public import MathFin.Init
 public import Mathlib.CategoryTheory.Countable
 public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Probability.ProductMeasure
 
 /-!
 # The path distribution of a Markov chain (Saporito Theorem 1.1.2)
@@ -49,6 +50,8 @@ the canonical Mathlib carrier for discrete laws.
 * `markovPathMeasure_cylinder` — **Theorem 1.1.2**: cylinder probabilities
   factor as `init(path 0) · ∏_{k<n} P(path k)(path (k+1))`, derived from
   the construction.
+* `infinitePi_eq_markovPathMeasure` — an i.i.d. sequence has the Markov path law with
+  the common marginal as its initial law and as every transition row.
 
 `Models/Binomial/PathMeasure.lean` uses the chain with `Bernoulli(q)` initial and transition laws as
 the law of i.i.d. coin flips, and writes the CRR binomial price as an expectation over its paths.
@@ -215,5 +218,17 @@ theorem markovPathMeasure_cylinder (init : PMF ι) (P : ι → PMF ι)
   | zero => simpa using markovPathMeasure_cylinder_zero init P path
   | succ n ih =>
       rw [markovPathMeasure_cylinder_succ, ih, Finset.prod_range_succ, mul_assoc]
+
+/-- The product law of i.i.d. draws is the Markov path law of the constant kernel.
+Mathlib's product and trajectory constructions have the same initial law and kernels. -/
+theorem infinitePi_eq_markovPathMeasure (μ : PMF ι) :
+    Measure.infinitePi (fun _ : ℕ ↦ μ.toMeasure) = markovPathMeasure μ fun _ ↦ μ := by
+  rw [(Measure.isProjectiveLimit_infinitePi (fun _ : ℕ ↦ μ.toMeasure)).unique
+    (Measure.isProjectiveLimit_infinitePiNat (fun _ : ℕ ↦ μ.toMeasure))]
+  have hinit : μ.toMeasure.map (MeasurableEquiv.piUnique (fun _ : Iic (0 : ℕ) ↦ ι)).symm =
+      Measure.pi (fun _ : Iic (0 : ℕ) ↦ μ.toMeasure) :=
+    (measurePreserving_piUnique (fun _ : Iic (0 : ℕ) ↦ μ.toMeasure)).symm.map_eq
+  rw [markovPathMeasure, Kernel.trajMeasure, Measure.infinitePiNat, hinit]
+  rfl
 
 end MathFin

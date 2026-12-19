@@ -30,6 +30,7 @@ is load-bearing.
 ## Main definitions
 
 * `HasCashflows.value`: the common cashflow valuation for contracts and terminal claims.
+* `HasCashflows.valueOf`: valuation when the claim is selected at each outcome.
 * `scenarioAt` — the scenario read off a model `X` at a single outcome `ω`.
 * `Contract.value` — the pricing integral `∫ ω, c.pathPV (D · ω) (scenarioAt X ω) ∂Q` under a
   deflator `D`.
@@ -137,12 +138,18 @@ variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 /-- The scenario read off a model at a single outcome. -/
 def scenarioAt (X : ι → ℝ≥0 → Ω → ℝ) (ω : Ω) : Scenario ι := fun i t ↦ X i t ω
 
+/-- Expected discounted cash flows when a rule selects the claim at each outcome. The rule and
+the market must supply the measurability and integrability needed for pricing. -/
+noncomputable def HasCashflows.valueOf {C : Type*} [HasCashflows ι C]
+    (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ) (X : ι → ℝ≥0 → Ω → ℝ) (select : Ω → C) : ℝ :=
+  ∫ ω, HasCashflows.pathPV (fun t ↦ D t ω) (scenarioAt X ω) (select ω) ∂Q
+
 /-- The value of a finite-cashflow claim under a measure, deflator and asset model. The
 Bochner integral is total; financial pricing requires a pricing measure and integrable
 present value. Both syntactic contracts and measurable terminal claims use this interpreter. -/
 noncomputable def HasCashflows.value {C : Type*} [HasCashflows ι C]
     (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ) (X : ι → ℝ≥0 → Ω → ℝ) (c : C) : ℝ :=
-  ∫ ω, HasCashflows.pathPV (fun t ↦ D t ω) (scenarioAt X ω) c ∂Q
+  HasCashflows.valueOf Q D X fun _ ↦ c
 
 /-- The value of a `Contract` under a measure `Q` and a **deflator** `D : ℝ≥0 → Ω → ℝ`: the
 `Q`-expectation of its present value along each outcome `ω`, each cash flow at `t` multiplied by

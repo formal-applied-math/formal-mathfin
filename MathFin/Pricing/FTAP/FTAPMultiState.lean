@@ -149,14 +149,14 @@ return matrix `z` is the `ℝᴹ`-valued random vector `multiStateReturn z`, a p
 `⟪θ, multiStateReturn z i⟫`. `P`-a.e. statements are statements about every state. -/
 
 /-- The excess-return matrix read as a random vector on the state space: in state `i`, the
-`M` assets' excess returns as a point of `ℝᴹ = EuclideanSpace ℝ (Fin M)`. -/
-def multiStateReturn {N M : ℕ} (z : Fin M → Fin N → ℝ) (i : Fin N) :
-    EuclideanSpace ℝ (Fin M) :=
+assets' excess returns as a point of Euclidean space indexed by the assets. -/
+def multiStateReturn {ι Ω : Type*} (z : ι → Ω → ℝ) (i : Ω) :
+    EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun k ↦ z k i
 
 /-- A portfolio's payoff in state `i` is its inner product with the return vector. -/
-lemma inner_multiStateReturn {N M : ℕ} (z : Fin M → Fin N → ℝ)
-    (θ : EuclideanSpace ℝ (Fin M)) (i : Fin N) :
+lemma inner_multiStateReturn {ι Ω : Type*} [Fintype ι] (z : ι → Ω → ℝ)
+    (θ : EuclideanSpace ℝ ι) (i : Ω) :
     inner ℝ θ (multiStateReturn z i) = ∑ k, θ k * z k i := by
   rw [EuclideanSpace.inner_eq_star_dotProduct]
   simp only [multiStateReturn, WithLp.ofLp_toLp, dotProduct, Pi.star_apply, star_trivial]
@@ -185,10 +185,11 @@ theorem hasArbitrageMultiState_iff_not_noArbitrage {N M : ℕ} (z : Fin M → Fi
 
 /-- **A probability on the states with prescribed singleton masses.** A strictly positive vector
 `q` summing to `1` is the vector of masses `Q.real {i} = q i` of a probability `Q` on `Fin N`. -/
-lemma exists_isProbabilityMeasure_real_singleton {N : ℕ} {q : Fin N → ℝ} (hq : ∀ i, 0 < q i)
+lemma exists_isProbabilityMeasure_real_singleton {Ω : Type*} [Fintype Ω]
+    [MeasurableSpace Ω] [MeasurableSingletonClass Ω] {q : Ω → ℝ} (hq : ∀ i, 0 < q i)
     (hsum : ∑ i, q i = 1) :
-    ∃ Q : Measure (Fin N), IsProbabilityMeasure Q ∧ ∀ i, Q.real {i} = q i := by
-  let p : PMF (Fin N) := PMF.ofFintype (fun i ↦ ENNReal.ofReal (q i)) <| by
+    ∃ Q : Measure Ω, IsProbabilityMeasure Q ∧ ∀ i, Q.real {i} = q i := by
+  let p : PMF Ω := PMF.ofFintype (fun i ↦ ENNReal.ofReal (q i)) <| by
     rw [← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ (hq i).le, hsum, ENNReal.ofReal_one]
   refine ⟨p.toMeasure, inferInstance, fun i ↦ ?_⟩
   rw [measureReal_def, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton i)]
@@ -198,12 +199,13 @@ lemma exists_isProbabilityMeasure_real_singleton {N : ℕ} {q : Fin N → ℝ} (
 singleton masses `q i` for a strictly positive `q` pricing every asset's excess return at zero,
 then `Q` is equivalent to any `P` charging every state and centres the return vector
 `multiStateReturn z`. The vector-to-measure direction of `isEMMVector_real_singleton`. -/
-theorem isCentringMeasure_of_real_singleton {N M : ℕ} (z : Fin M → Fin N → ℝ)
-    (P : Measure (Fin N)) (hP : ∀ i, P {i} ≠ 0)
-    {Q : Measure (Fin N)} [IsProbabilityMeasure Q] {q : Fin N → ℝ} (hQ : ∀ i, Q.real {i} = q i)
+theorem isCentringMeasure_of_real_singleton {ι Ω : Type*} [Fintype ι] [Fintype Ω]
+    [MeasurableSpace Ω] [MeasurableSingletonClass Ω] (z : ι → Ω → ℝ)
+    (P : Measure Ω) (hP : ∀ i, P {i} ≠ 0)
+    {Q : Measure Ω} [IsProbabilityMeasure Q] {q : Ω → ℝ} (hQ : ∀ i, Q.real {i} = q i)
     (hq : ∀ i, 0 < q i) (hfair : ∀ k, ∑ i, q i * z k i = 0) :
     OnePeriodVector.IsCentringMeasure P (multiStateReturn z) Q := by
-  have hQ0 (i : Fin N) : Q {i} ≠ 0 :=
+  have hQ0 (i : Ω) : Q {i} ≠ 0 :=
     fun h ↦ (hq i).ne' (by simpa [measureReal_def, h] using (hQ i).symm)
   refine ⟨⟨inferInstance, ?_, ?_⟩, Integrable.of_finite, ?_⟩
   · exact Measure.ae_le_iff_absolutelyContinuous.mp fun s hs ↦
@@ -363,8 +365,9 @@ theorem isEMMVector_real_singleton {N M : ℕ} (z : Fin M → Fin N → ℝ)
 masses of a centring measure `Q ~ P` of the return vector: `Q` is the probability on `Fin N` with
 masses `q i` (`exists_isProbabilityMeasure_real_singleton`), equivalent to any `P` charging every
 state. -/
-theorem exists_isCentringMeasure_real_singleton {N M : ℕ} (z : Fin M → Fin N → ℝ)
-    (P : Measure (Fin N)) (hP : ∀ i, P {i} ≠ 0) {q : Fin N → ℝ}
+theorem exists_isCentringMeasure_real_singleton {ι Ω : Type*} [Fintype ι] [Fintype Ω]
+    [MeasurableSpace Ω] [MeasurableSingletonClass Ω] (z : ι → Ω → ℝ)
+    (P : Measure Ω) (hP : ∀ i, P {i} ≠ 0) {q : Ω → ℝ}
     (hq : ∀ i, 0 < q i) (hsum : ∑ i, q i = 1) (hfair : ∀ k, ∑ i, q i * z k i = 0) :
     ∃ Q, OnePeriodVector.IsCentringMeasure P (multiStateReturn z) Q ∧ ∀ i, Q.real {i} = q i := by
   obtain ⟨Q, hQprob, hQ⟩ := exists_isProbabilityMeasure_real_singleton hq hsum

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Pavel Gusev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Pavel Gusev
+Authors: Pavel Gusev, Yang Ye
 -/
 module
 
@@ -350,7 +350,7 @@ theorem lintegral_tail_lt_top_of_integral_call_le [IsFiniteMeasure ρ]
       (volume.restrict (Ioi 0)) :=
     (ENNReal.measurable_ofReal.comp measurable_exp).comp_aemeasurable
       ((aemeasurable_restrict_of_monotoneOn measurableSet_Ioi hmono).const_mul q)
-  rw [lintegral_lintegral_Ioo ρ hmeas, ← Ioc_union_Ioi_eq_Ioi hK₀.le]
+  rw [lintegral_lintegral_Ioo_eq_lintegral_mul_measure_Ioi ρ hmeas, ← Ioc_union_Ioi_eq_Ioi hK₀.le]
   refine (lintegral_union_le _ _ _).trans_lt (ENNReal.add_lt_top.2 ⟨?_, ?_⟩)
   · -- below `K₀` the integrand is bounded
     calc ∫⁻ y in Ioc 0 K₀, ENNReal.ofReal (rexp (q * w y)) * ρ (Ioi y)

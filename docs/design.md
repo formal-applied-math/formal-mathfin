@@ -2,7 +2,7 @@
 
 [`architecture.md`](architecture.md) says where a result belongs, and [`patterns.md`](patterns.md)
 how to prove it. This page is about the step in between: choosing the definitions and the shape of
-the statement. The kernel checks that a proof is correct. It cannot check that `bsV` is the
+the statement. The kernel checks that a proof is correct. It cannot check that `bsCallFormula` is the
 Black–Scholes price, or that a theorem called a pricing formula prices anything. That
 correspondence is a design question, and these principles are how we answer it.
 

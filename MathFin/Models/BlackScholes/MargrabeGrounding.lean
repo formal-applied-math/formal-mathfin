@@ -54,7 +54,7 @@ Gaussian pair being independent, `HasGaussianLaw.indepFun_of_covariance_eq_zero`
   terminal of the ratio at the spread volatility.
 * `margrabe_bsCallHyp_of_gaussian` — the Esscher tilt `Q` and the driver `W − c`, with
   `BSCallHyp` for the ratio and the pathwise identity for the actual ratio.
-* `margrabe_price_of_gaussian` — `S²₀·𝔼_Q[max(S¹_T/S²_T − 1, 0)] = margrabePrice`.
+* `margrabe_price_of_gaussian` — `S²₀·𝔼_Q[max(S¹_T/S²_T − 1, 0)] = margrabeFormula`.
 * `margrabe_exchange_price` — Margrabe's formula is the discounted expected exchange payoff
   under the model measure `P`.
 * `margrabe_exchange_price_numeraire` — Margrabe's formula under the `S²`-numéraire measure:
@@ -214,7 +214,7 @@ theorem margrabe_bsCallHyp_of_gaussian
 /-- **The ratio call under the tilted measure is the Margrabe price.** With the Esscher tilt
 `Q` and shift `c` of `margrabe_bsCallHyp_of_gaussian`, the `S²₀`-scaled call on the actual
 ratio of the two Black–Scholes terminals, struck at `1`, has value
-`S²₀·𝔼_Q[max(S¹_T/S²_T − 1, 0)] = margrabePrice S¹₀ S²₀ σ_eff T`
+`S²₀·𝔼_Q[max(S¹_T/S²_T − 1, 0)] = margrabeFormula S¹₀ S²₀ σ_eff T`
 (`margrabe_price_via_call`). `Q` is not the `S²`-numéraire measure (module docstring,
 **Scope**); the expected exchange payoff under `P` is `margrabe_exchange_price`, and under the
 `S²`-numéraire measure `margrabe_exchange_price_numeraire`. -/
@@ -231,7 +231,7 @@ theorem margrabe_price_of_gaussian
       Q = P.withDensity (fun ω ↦
         ENNReal.ofReal (Real.exp (c * ((σ₁ * W₁ ω - σ₂ * W₂ ω) / σeff) - c ^ 2 / 2))) ∧
       S2 * ∫ ω, max (bsTerminal S1 r σ₁ T (W₁ ω) / bsTerminal S2 r σ₂ T (W₂ ω) - 1) 0 ∂Q
-        = margrabePrice S1 S2 σeff T := by
+        = margrabeFormula S1 S2 σeff T := by
   obtain ⟨Q, hQ, Z, hQeq, hbs, hratio⟩ :=
     margrabe_bsCallHyp_of_gaussian (r := r) hjoint hW₁meas hW₂meas hW₁ hW₂ hcov
       hS1 hS2 hσeff hT hσeff_sq hc
@@ -381,7 +381,7 @@ theorem margrabe_exchange_price
           (Continuous.aestronglyMeasurable (by fun_prop))
           (Continuous.aestronglyMeasurable (by unfold bsTerminal; fun_prop))
     _ = margrabePrice S1 S2 σeff T := by
-        rw [hfV, hgW, one_mul]
+        rw [hfV, hgW, one_mul, margrabePrice_eq_formula hS1 hS2 hσeff hT]
         exact margrabe_price_via_call hS2 hbs
 
 /-- **Margrabe's formula under the `S²`-numéraire measure.** In the model of

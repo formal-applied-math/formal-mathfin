@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
+public import MathFin.Models.BlackScholes.Formula
 public import MathFin.Probability.Gaussian.GaussianCDFDeriv
 public import MathFin.Probability.Gaussian.NormalQuantile
 public import MathFin.Probability.Analysis.DerivOfDeriv
@@ -30,11 +30,9 @@ The proof leverages:
 
 ## Main definitions
 
-* `bsV`: the Black–Scholes call price as a function of the spot `S` and the time to maturity `τ`,
-  `V(S, τ) = S · Φ(d₁) − K · e^{−rτ} · Φ(d₂)`.
 * `bsGamma`, `bsVega`: the closed forms `ϕ(d₁) / (S σ √τ)` and `S ϕ(d₁) √τ` of the gamma and the
   vega, the derivatives of the price in the spot (twice) and in the volatility
-  (`hasDerivAt_deriv_bsV_S`, `hasDerivAt_bsV_sigma`).
+  (`hasDerivAt_deriv_bsCallFormula_S`, `hasDerivAt_bsCallFormula_sigma`).
 
 ## Main results
 
@@ -334,28 +332,16 @@ lemma hasDerivAt_bsd2_r (S K σ τ : ℝ) (hσ : 0 < σ) (hτ : 0 < τ)
 
 /-! ### Partial derivatives of the Black–Scholes call price `V` -/
 
-/-- The Black–Scholes call price as a function of `(S, τ)` with `τ = T − t`:
-`V(S, τ) = S · Φ(d₁) − K · e^{-rτ} · Φ(d₂)`. -/
-noncomputable def bsV (K r σ : ℝ) (S τ : ℝ) : ℝ :=
-  S * Phi (bsd1 S K r σ τ) - K * Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ)
-
-/-- The Black–Scholes call price is the discounted expected call payoff: `bs_call_formula`,
-stated for `bsV`. -/
-lemma integral_bsCall_payoff_eq_bsV {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}
-    [IsProbabilityMeasure Q] {S_0 K r σ T : ℝ} {Z : Ω → ℝ} (h : BSCallHyp Q S_0 K r σ T Z) :
-    ∫ ω, rexp (-r * T) * max (bsTerminal S_0 r σ T (Z ω) - K) 0 ∂Q = bsV K r σ S_0 T := by
-  rw [bs_call_formula h, bsV, neg_mul]
-
 /-- The Black–Scholes call price is measurable in the spot. -/
-lemma measurable_bsV_spot (K r σ T : ℝ) : Measurable fun S ↦ bsV K r σ S T := by
+lemma measurable_bsCallFormula_spot (K r σ T : ℝ) : Measurable fun S ↦ bsCallFormula K r σ S T := by
   have := continuous_Phi.measurable
-  unfold bsV bsd2 bsd1
+  unfold bsCallFormula bsd2 bsd1
   fun_prop
 
 /-- **Delta**: `∂_S V = Φ(d₁)` — the magic identity makes everything else cancel. -/
-lemma hasDerivAt_bsV_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+lemma hasDerivAt_bsCallFormula_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (fun s ↦ bsV K r σ s τ) (Phi (bsd1 S K r σ τ)) S := by
+    HasDerivAt (fun s ↦ bsCallFormula K r σ s τ) (Phi (bsd1 S K r σ τ)) S := by
   have h_sqrt_τ_pos : 0 < Real.sqrt τ := Real.sqrt_pos.mpr hτ
   have h_sqrt_τ_ne : Real.sqrt τ ≠ 0 := h_sqrt_τ_pos.ne'
   have hσ_ne : σ ≠ 0 := hσ.ne'
@@ -373,7 +359,7 @@ lemma hasDerivAt_bsV_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
   have h_V := h_S_Phi_d1.sub h_K_exp_Phi_d2
   have h_fun_eq : (fun s : ℝ ↦ s * Phi (bsd1 s K r σ τ) -
       K * Real.exp (-(r * τ)) * Phi (bsd2 s K r σ τ))
-        = (fun s : ℝ ↦ bsV K r σ s τ) := by
+        = (fun s : ℝ ↦ bsCallFormula K r σ s τ) := by
     funext s; rfl
   rw [← h_fun_eq]
   convert h_V using 1 <;> try rfl
@@ -385,7 +371,7 @@ lemma hasDerivAt_bsV_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
 
 /-- **The gamma formula**: the S-derivative of the delta `Φ(d₁(S))` is
 `ϕ(d₁) / (S σ √τ)`, by the chain rule. This differentiates the delta's formula; the second
-derivative of the price itself is `hasDerivAt_deriv_bsV_S`. -/
+derivative of the price itself is `hasDerivAt_deriv_bsCallFormula_S`. -/
 lemma hasDerivAt_Phi_bsd1_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
     HasDerivAt (fun s ↦ Phi (bsd1 s K r σ τ))
@@ -395,27 +381,28 @@ lemma hasDerivAt_Phi_bsd1_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
   exact h.congr_deriv (mul_one_div _ _)
 
 /-- The Black–Scholes **gamma** `ϕ(d₁) / (S σ √T)`: the closed form of the second derivative of the
-call price in the spot (`hasDerivAt_deriv_bsV_S`). -/
+call price in the spot (`hasDerivAt_deriv_bsCallFormula_S`). -/
 noncomputable def bsGamma (K r S T v : ℝ) : ℝ :=
   gaussianPDFReal 0 1 (bsd1 S K r v T) / (S * v * Real.sqrt T)
 
 /-- **Gamma**: `∂²V/∂S² = ϕ(d₁) / (S σ √τ)`, for the call price itself. The delta `Φ(d₁)` is
-`∂V/∂S` on all of `S > 0` (`hasDerivAt_bsV_S`), so near `S` the derivative of the price is the
+`∂V/∂S` on all of `S > 0` (`hasDerivAt_bsCallFormula_S`), so near `S` the derivative of the price is
+the
 delta formula, whose own derivative is the gamma formula (`hasDerivAt_Phi_bsd1_S`). -/
-theorem hasDerivAt_deriv_bsV_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+theorem hasDerivAt_deriv_bsCallFormula_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (deriv fun s ↦ bsV K r σ s τ) (bsGamma K r S τ σ) S :=
+    HasDerivAt (deriv fun s ↦ bsCallFormula K r σ s τ) (bsGamma K r S τ σ) S :=
   hasDerivAt_deriv_of_eventually
-    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_bsV_S hK hσ hs hτ)
+    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_bsCallFormula_S hK hσ hs hτ)
     (hasDerivAt_Phi_bsd1_S hK hσ hS hτ)
 
 /-- **Theta (without τ → t sign flip)**: `∂_τ V = σ S ϕ(d₁) / (2 √τ) + r K e^{-rτ} Φ(d₂)`.
 The combination of product/chain rules + the magic identity (`K e^{-rτ} ϕ(d₂) = S ϕ(d₁)`)
 collapses the `pdf(d₂) ∂_τ d₂` term into `−S ϕ(d₁) ∂_τ d₂`, leaving
 `S ϕ(d₁) (∂_τ d₁ − ∂_τ d₂) = S ϕ(d₁) · σ/(2√τ)`. -/
-lemma hasDerivAt_bsV_tau {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+lemma hasDerivAt_bsCallFormula_tau {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (fun t ↦ bsV K r σ S t)
+    HasDerivAt (fun t ↦ bsCallFormula K r σ S t)
       (σ * S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) / (2 * Real.sqrt τ)
         + r * K * Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ)) τ := by
   have h_sqrt_pos : 0 < Real.sqrt τ := Real.sqrt_pos.mpr hτ
@@ -447,7 +434,7 @@ lemma hasDerivAt_bsV_tau {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
   have h_fun_eq : (fun t : ℝ ↦
       S * (Phi ∘ fun t' ↦ bsd1 S K r σ t') t -
         (fun y ↦ K * Real.exp (-(r * y)) * (Phi ∘ fun t' ↦ bsd2 S K r σ t') y) t)
-        = (fun t : ℝ ↦ bsV K r σ S t) := by
+        = (fun t : ℝ ↦ bsCallFormula K r σ S t) := by
     funext t; rfl
   rw [← h_fun_eq]
   convert h_V using 1
@@ -459,36 +446,37 @@ lemma hasDerivAt_bsV_tau {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     (σ ^ 2 * τ - 2 * τ * r + 2 * Real.log (S / K)) * h_bs
 
 /-- **Theta**: `∂_t V = -∂_τ V` via the chain rule on `τ = T − t`. -/
-lemma hasDerivAt_bsV_t {K T r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+lemma hasDerivAt_bsCallFormula_t {K T r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S t : ℝ} (hS : 0 < S) (ht_T : t < T) :
-    HasDerivAt (fun t' ↦ bsV K r σ S (T - t'))
+    HasDerivAt (fun t' ↦ bsCallFormula K r σ S (T - t'))
       (-(σ * S * gaussianPDFReal 0 1 (bsd1 S K r σ (T - t)) / (2 * Real.sqrt (T - t))
         + r * K * Real.exp (-(r * (T - t))) * Phi (bsd2 S K r σ (T - t)))) t := by
   have hτ : 0 < T - t := sub_pos.mpr ht_T
   have h_τ_deriv : HasDerivAt (fun t' : ℝ ↦ T - t') (-1) t := by
     have := (hasDerivAt_id t).const_sub T
     simpa using this
-  have h_V_τ := hasDerivAt_bsV_tau (r := r) hK hσ hS hτ
+  have h_V_τ := hasDerivAt_bsCallFormula_tau (r := r) hK hσ hS hτ
   have h_comp := h_V_τ.comp t h_τ_deriv
   convert h_comp using 1 <;> try rfl
   ring
 
 /-- **Theta in maturity form**: at a fixed calendar date `t`, `∂_T V(S, T − t) = ∂_τ V`, the
-negative of the calendar theta `hasDerivAt_bsV_t` (`∂_t V = −∂_τ V`). Theta stated as `∂/∂τ`
+negative of the calendar theta `hasDerivAt_bsCallFormula_t` (`∂_t V = −∂_τ V`). Theta stated as
+`∂/∂τ`
 or as `∂/∂T` is therefore the same number; theta stated as `∂/∂t` has the opposite sign. -/
-lemma hasDerivAt_bsV_maturity {K t r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+lemma hasDerivAt_bsCallFormula_maturity {K t r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S T : ℝ} (hS : 0 < S) (ht_T : t < T) :
-    HasDerivAt (fun T' ↦ bsV K r σ S (T' - t))
+    HasDerivAt (fun T' ↦ bsCallFormula K r σ S (T' - t))
       (σ * S * gaussianPDFReal 0 1 (bsd1 S K r σ (T - t)) / (2 * Real.sqrt (T - t))
         + r * K * Real.exp (-(r * (T - t))) * Phi (bsd2 S K r σ (T - t))) T := by
-  have h := (hasDerivAt_bsV_tau (r := r) hK hσ hS (sub_pos.mpr ht_T)).comp T
+  have h := (hasDerivAt_bsCallFormula_tau (r := r) hK hσ hS (sub_pos.mpr ht_T)).comp T
     ((hasDerivAt_id T).sub_const t)
   rwa [mul_one] at h
 
 /-! ### Vega and Rho -/
 
 /-- The Black–Scholes **vega** `S · ϕ(d₁) · √T` as a function of the volatility: the closed form of
-the derivative of the call price in the volatility (`hasDerivAt_bsV_sigma`). -/
+the derivative of the call price in the volatility (`hasDerivAt_bsCallFormula_sigma`). -/
 noncomputable def bsVega (K r S T v : ℝ) : ℝ :=
   S * gaussianPDFReal 0 1 (bsd1 S K r v T) * Real.sqrt T
 
@@ -498,9 +486,9 @@ The product/chain rules yield `S · pdf(d₁) · ∂_σ d₁ − K e^{-rτ} · p
 Since `d₂ = d₁ − σ√τ`, we have `∂_σ d₂ = ∂_σ d₁ − √τ`. After substitution the
 `∂_σ d₁` terms collapse via the magic identity `S · ϕ(d₁) = K e^{-rτ} · ϕ(d₂)`,
 leaving `K e^{-rτ} · ϕ(d₂) · √τ = S · ϕ(d₁) · √τ`. -/
-lemma hasDerivAt_bsV_sigma {K r : ℝ} (hK : 0 < K)
+lemma hasDerivAt_bsCallFormula_sigma {K r : ℝ} (hK : 0 < K)
     {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
-    HasDerivAt (fun s ↦ bsV K r s S τ) (bsVega K r S τ σ) σ := by
+    HasDerivAt (fun s ↦ bsCallFormula K r s S τ) (bsVega K r S τ σ) σ := by
   unfold bsVega
   have h_sqrt_pos : 0 < Real.sqrt τ := Real.sqrt_pos.mpr hτ
   have h_sqrt_ne : Real.sqrt τ ≠ 0 := h_sqrt_pos.ne'
@@ -519,7 +507,7 @@ lemma hasDerivAt_bsV_sigma {K r : ℝ} (hK : 0 < K)
   have h_fun_eq : (fun s : ℝ ↦
       S * (Phi ∘ fun s' ↦ bsd1 S K r s' τ) s -
         K * Real.exp (-(r * τ)) * (Phi ∘ fun s' ↦ bsd2 S K r s' τ) s)
-        = (fun s : ℝ ↦ bsV K r s S τ) := by funext s; rfl
+        = (fun s : ℝ ↦ bsCallFormula K r s S τ) := by funext s; rfl
   rw [← h_fun_eq]
   convert h_V using 1
   have h_bs := bs_identity (r := r) hS hK hσ hτ
@@ -534,9 +522,9 @@ lemma hasDerivAt_bsV_sigma {K r : ℝ} (hK : 0 < K)
 Again the magic identity collapses the `∂_r d₁`, `∂_r d₂` chain-rule contributions,
 because `∂_r d₁ = ∂_r d₂ = √τ/σ` (the difference `d₁ − d₂` is `r`-independent).
 The remaining surviving term comes from `∂_r [exp(-rτ)] = −τ · exp(-rτ)`. -/
-lemma hasDerivAt_bsV_r {K σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
+lemma hasDerivAt_bsCallFormula_r {K σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
     {S : ℝ} (hS : 0 < S) (r : ℝ) :
-    HasDerivAt (fun r' ↦ bsV K r' σ S τ)
+    HasDerivAt (fun r' ↦ bsCallFormula K r' σ S τ)
       (K * τ * Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ)) r := by
   have h_sqrt_pos : 0 < Real.sqrt τ := Real.sqrt_pos.mpr hτ
   have h_sqrt_ne : Real.sqrt τ ≠ 0 := h_sqrt_pos.ne'
@@ -566,7 +554,7 @@ lemma hasDerivAt_bsV_r {K σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ
   have h_fun_eq : (fun r' : ℝ ↦
       S * (Phi ∘ fun r'' ↦ bsd1 S K r'' σ τ) r' -
         (fun r'' ↦ K * Real.exp (-(r'' * τ)) * (Phi ∘ fun r''' ↦ bsd2 S K r''' σ τ) r'') r')
-        = (fun r' : ℝ ↦ bsV K r' σ S τ) := by funext r'; rfl
+        = (fun r' : ℝ ↦ bsCallFormula K r' σ S τ) := by funext r'; rfl
   rw [← h_fun_eq]
   convert h_V using 1
   have h_bs := bs_identity (r := r) hS hK hσ hτ
@@ -586,13 +574,13 @@ theorem bs_pde_holds {K T r σ : ℝ} (hσ : 0 < σ)
     (1 / 2 : ℝ) * σ ^ 2 * S ^ 2 *
       (gaussianPDFReal 0 1 (bsd1 S K r σ (T - t)) / (S * σ * Real.sqrt (T - t))) +
     r * S * Phi (bsd1 S K r σ (T - t)) -
-    r * bsV K r σ S (T - t) = 0 := by
+    r * bsCallFormula K r σ S (T - t) = 0 := by
   have hτ : 0 < T - t := sub_pos.mpr ht_T
   have h_sqrt_pos : 0 < Real.sqrt (T - t) := Real.sqrt_pos.mpr hτ
   have hS_ne : S ≠ 0 := hS.ne'
   have hσ_ne : σ ≠ 0 := hσ.ne'
   have h_sqrt_ne : Real.sqrt (T - t) ≠ 0 := h_sqrt_pos.ne'
-  rw [bsV]
+  rw [bsCallFormula]
   field_simp
   ring
 

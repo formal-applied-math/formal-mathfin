@@ -29,7 +29,7 @@ from the source equations; `φ = 1` is a call, `φ = −1` a put.
 * `juRoot`, `juLambda`: `√((N − 1)² + 4ρ)` and `q_QD = (−(N − 1) + φ√((N − 1)² + 4ρ))/2`, with
   `φ = 1` for a call and `φ = −1` for a put.
 * `juVE`: the European price `φ (S e^{−qT} Φ(φd₁) − K e^{−rT} Φ(φd₂))`; `juVE_one` and
-  `juVE_neg_one` identify it with `bsVDiv` and `bsPDiv`.
+  `juVE_neg_one` identify it with `bsDivCallFormula` and `bsDivPutFormula`.
 * `juHA`: `hA = φ (S* − K) − V_E(S*)`.
 * `juValueRaw`: the pre-fix Ju–Zhong price on the continuation region, with `α/h` computed
   directly; its coefficients are `juRootRaw`, `juLambdaRaw`, `juLambdaPrime`, `juVEhRaw`,
@@ -50,13 +50,13 @@ from the source equations; `φ = 1` is a call, `φ = −1` a put.
   post-fix value at `r = 0`. The critical price and both nonvanishing conditions are
   hypotheses.
 * `put_intrinsic_le_parityBound` — the pointwise half of the put exit: under `DR ≥ 1`,
-  `DR ≥ DQ`, `0 < S ≤ K`, `K − S ≤ K·DR − S·DQ ≤ bsPDiv`.
+  `DR ≥ DQ`, `0 < S ≤ K`, `K − S ≤ K·DR − S·DQ ≤ bsDivPutFormula`.
 * `bawPut_no_positive_root_zero_rate`, `bawPut_criticalPrice_eq_zero_zero_rate` — at `r = 0`
   with `q ≥ 0` the BAW put critical-price equation (as transcribed here) has no root `S > 0`:
   any `S* ≥ 0` solving it is `S* = 0`. This excludes a positive root of the `r = 0` equation;
   it does not assert that `S* = 0` solves it, and it does not show that the limit of the
   critical prices of the `r > 0` problems is such a root (that limit is not studied).
-* `juVE_one`, `juVE_neg_one` — the European leg is `bsVDiv` / `bsPDiv`.
+* `juVE_one`, `juVE_neg_one` — the European leg is `bsDivCallFormula` / `bsDivPutFormula`.
 
 ## Scoped out
 
@@ -139,8 +139,8 @@ noncomputable def juFwd (q T r Sk : ℝ) : ℝ :=
   Sk * Real.exp (-(q * T)) / Real.exp (-(r * T))
 
 /-- The European price `V_E(S) = φ·(S·DQ·Φ(φd₁) − K·DR·Φ(φd₂))`, `d₁ = bsd1 S K (r − q) σ T`
-(QuantLib's `blackFormula(…)·DR`). `juVE_one` and `juVE_neg_one` identify it with `bsVDiv`
-and `bsPDiv`. -/
+(QuantLib's `blackFormula(…)·DR`). `juVE_one` and `juVE_neg_one` identify it with `bsDivCallFormula`
+and `bsDivPutFormula`. -/
 noncomputable def juVE (φ K q σ T r S : ℝ) : ℝ :=
   φ * (S * Real.exp (-(q * T)) * Phi (φ * bsd1 S K (r - q) σ T)
     - K * Real.exp (-(r * T)) * Phi (φ * bsd2 S K (r - q) σ T))
@@ -379,18 +379,18 @@ theorem tendsto_juValueRaw_zero_rate {φ K q σ T S S₀ : ℝ} {Sk : ℝ → �
 
 /-! ### `V_E` is the Black–Scholes–Merton price -/
 
-/-- The call (`φ = 1`) European price is `bsVDiv`. -/
-lemma juVE_one (K q σ T r S : ℝ) : juVE 1 K q σ T r S = bsVDiv K r q σ S T := by
+/-- The call (`φ = 1`) European price is `bsDivCallFormula`. -/
+lemma juVE_one (K q σ T r S : ℝ) : juVE 1 K q σ T r S = bsDivCallFormula K r q σ S T := by
   have hd : Real.exp (-(q * T)) * Real.exp (-((r - q) * T)) = Real.exp (-(r * T)) := by
     rw [← Real.exp_add]; ring_nf
-  rw [juVE, bsVDiv, bsV, ← hd]
+  rw [juVE, bsDivCallFormula, bsCallFormula, ← hd]
   ring_nf
 
-/-- The put (`φ = −1`) European price is `bsPDiv`. -/
-lemma juVE_neg_one (K q σ T r S : ℝ) : juVE (-1) K q σ T r S = bsPDiv K r q σ S T := by
+/-- The put (`φ = −1`) European price is `bsDivPutFormula`. -/
+lemma juVE_neg_one (K q σ T r S : ℝ) : juVE (-1) K q σ T r S = bsDivPutFormula K r q σ S T := by
   have hd : Real.exp (-(q * T)) * Real.exp (-((r - q) * T)) = Real.exp (-(r * T)) := by
     rw [← Real.exp_add]; ring_nf
-  rw [juVE, bsPDiv, bsP, ← hd]
+  rw [juVE, bsDivPutFormula, bsPutFormula, ← hd]
   simp only [neg_one_mul]
   ring
 
@@ -398,18 +398,19 @@ lemma juVE_neg_one (K q σ T r S : ℝ) : juVE (-1) K q σ T r S = bsPDiv K r q 
 
 /-- **The pointwise half of the put "no early exercise" exit.** If `DR = e^{−rT} ≥ 1` and
 `DR ≥ DQ = e^{−qT}`, then for `0 < S ≤ K` the intrinsic value is below the parity bound
-`K·DR − S·DQ`, which is below the European put `bsPDiv`. This is the inequality behind
+`K·DR − S·DQ`, which is below the European put `bsDivPutFormula`. This is the inequality behind
 QuantLib's comment in `juquadraticengine.cpp` that holding is worth at least `K·DR − S·DQ`;
 the optional-stopping half (American = European) is not formalized. -/
 theorem put_intrinsic_le_parityBound {K r q σ S T : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)
     (hS : 0 < S) (hSK : S ≤ K) (hDR : 1 ≤ Real.exp (-(r * T)))
     (hDRQ : Real.exp (-(q * T)) ≤ Real.exp (-(r * T))) :
     K - S ≤ K * Real.exp (-(r * T)) - S * Real.exp (-(q * T)) ∧
-      K * Real.exp (-(r * T)) - S * Real.exp (-(q * T)) ≤ bsPDiv K r q σ S T := by
+      K * Real.exp (-(r * T)) - S * Real.exp (-(q * T)) ≤ bsDivPutFormula K r q σ S T := by
   refine ⟨?_, ?_⟩
   · rcases le_or_gt (Real.exp (-(q * T))) 1 with h | h <;> nlinarith
-  · have := mul_nonneg (Real.exp_pos (-(q * T))).le (bsV_nonneg_of_pos hS hK hσ hT (r := r - q))
-    rw [bsPDiv_eq_bsVDiv, bsVDiv]
+  · have := mul_nonneg (Real.exp_pos (-(q * T))).le (bsCallFormula_nonneg_of_pos hS hK hσ hT (r := r
+    - q))
+    rw [bsDivPutFormula_eq_bsDivCallFormula, bsDivCallFormula]
     linarith
 
 /-- At `r = 0` the put's `q_QD` (`φ = −1`) is negative, whatever `q`. -/
@@ -431,13 +432,13 @@ a nonnegative call give `p(S) ≥ K − S·e^{−qT} ≥ K − S`); its right si
 establish that `S = 0` itself solves the equation or that `hA = 0` there. -/
 theorem bawPut_no_positive_root_zero_rate {K q σ T S : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     (hT : 0 < T) (hq : 0 ≤ q) (hS : 0 < S) :
-    K - S - bsPDiv K 0 q σ S T ≠
+    K - S - bsDivPutFormula K 0 q σ S T ≠
       -S * (1 - Real.exp (-(q * T)) * Phi (-bsd1 S K (0 - q) σ T)) / juLambda (-1) q σ T 0 := by
   have hDQ : Real.exp (-(q * T)) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
-  have hlhs : K - S - bsPDiv K 0 q σ S T ≤ 0 := by
+  have hlhs : K - S - bsDivPutFormula K 0 q σ S T ≤ 0 := by
     have := mul_nonneg (Real.exp_pos (-(q * T))).le
-      (bsV_nonneg_of_pos hS hK hσ hT (r := 0 - q))
-    rw [bsPDiv_eq_bsVDiv, bsVDiv]
+      (bsCallFormula_nonneg_of_pos hS hK hσ hT (r := 0 - q))
+    rw [bsDivPutFormula_eq_bsDivCallFormula, bsDivCallFormula]
     simp only [zero_mul, neg_zero, Real.exp_zero, mul_one]
     nlinarith
   have hΦ : 0 < Phi (bsd1 S K (0 - q) σ T) := by positivity
@@ -458,7 +459,7 @@ problems is such a root is not proved, so this does not by itself refute the hyp
 `0 < S*₀` of `tendsto_juValueRaw_zero_rate` for such puts. -/
 theorem bawPut_criticalPrice_eq_zero_zero_rate {K q σ T Sstar : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     (hT : 0 < T) (hq : 0 ≤ q) (hSstar : 0 ≤ Sstar)
-    (heq : K - Sstar - bsPDiv K 0 q σ Sstar T =
+    (heq : K - Sstar - bsDivPutFormula K 0 q σ Sstar T =
       -Sstar * (1 - Real.exp (-(q * T)) * Phi (-bsd1 Sstar K (0 - q) σ T)) /
         juLambda (-1) q σ T 0) :
     Sstar = 0 :=

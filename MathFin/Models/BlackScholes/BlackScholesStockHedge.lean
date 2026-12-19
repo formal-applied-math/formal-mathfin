@@ -30,7 +30,7 @@ Brownian motion with volatility `σ S̃`, so its price in the sense of `pricePat
   `[0, T]` and whose discounted cash flows are square-integrable, a unique holding in this price
   — the discounted stock — has terminal wealth the contract's discounted cash flow, at initial
   wealth `Contract.value`.
-* `europeanCall_hedge_in_stock`: the call, at initial wealth the Black–Scholes price `bsV`.
+* `europeanCall_hedge_in_stock`: the call, at initial wealth the Black–Scholes price `bsCallPrice`.
 
 ## Scope
 
@@ -244,7 +244,8 @@ theorem exists_unique_hedge_in_stock (hB : IsPreBrownianReal B μ)
     (measurable_pathAssets_natFiltration hBmeas S_0 r σ) hobs hdates hL2
 
 /-- **The Black–Scholes call is replicated by a unique holding in the stock, at the Black–Scholes
-price.** The discounted payoff of `europeanCall K T` on the stock is `bsV K r σ S₀ T + ∫₀ᵀ ψ dS̃`
+price.** The discounted payoff of `europeanCall K T` on the stock is `bsCallPrice K r σ S₀ T + ∫₀ᵀ ψ
+dS̃`
 almost surely for a unique holding `ψ` in the price `S₀ + (stockVol●B)`, which is the discounted
 stock at every `t ≤ T`. That `ψ` is the delta `Φ(d₁)` is `europeanCall_hedge_in_stock_eq_delta`. -/
 theorem europeanCall_hedge_in_stock (hB : IsPreBrownianReal B μ)
@@ -256,7 +257,7 @@ theorem europeanCall_hedge_in_stock (hB : IsPreBrownianReal B μ)
     ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)),
       (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
           (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
-        fun ω ↦ bsV K r σ S_0 T
+        fun ω ↦ bsCallPrice K r σ S_0 T
           + (itoIntegralAgainstCLM hB T hBmeas (stockVol hB hBmeas hBcont T S_0 σ) ψ :
               Ω → ℝ) ω := by
   have hfix : (europeanCall K T).FixedDated := by simp [europeanCall, Contract.FixedDated]
@@ -266,6 +267,6 @@ theorem europeanCall_hedge_in_stock (hB : IsPreBrownianReal B μ)
     simp [europeanCall, Contract.dates]
   obtain ⟨h1, h2⟩ := exists_unique_hedge_in_stock hB hBmeas hBcont T hS₀ hσ.ne' hfix hobs hdates
     (memLp_two_europeanCall_pathPV hB hBmeas hT hS₀ hK hσ)
-  exact ⟨h1, by rwa [value_europeanCall_pathAssets hB hT hS₀ hK hσ] at h2⟩
+  exact ⟨h1, by rwa [value_europeanCall_pathAssets hB hT] at h2⟩
 
 end MathFin.Contracts.BlackScholes

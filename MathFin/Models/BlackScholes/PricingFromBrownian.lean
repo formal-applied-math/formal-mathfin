@@ -27,7 +27,7 @@ package).
 Each corollary composes an existing pricing formula with `BSCallHyp.of_isPreBrownian` (or
 `BachelierHyp.of_isPreBrownian`): the scaled `Z := W T.toNNReal / √T` discharges the
 marginal-Gaussian hypothesis. All but the dividend put are term-mode one-liners; the dividend
-put also folds the discount `e^{−rT} = e^{−qT}·e^{−(r−q)T}` into the closed form `bsPDiv`.
+put also folds the discount `e^{−rT} = e^{−qT}·e^{−(r−q)T}` into the closed form `bsDivPutFormula`.
 
 ## Why this matters
 
@@ -43,7 +43,7 @@ the time-`T` marginal is used: nothing here concerns the price process before `T
 * `bs_put_call_parity_via_brownian`: put-call parity from BM.
 * `bachelier_call_formula_via_brownian`: Bachelier call price formula from BM.
 * `bs_dividends_put_formula_via_brownian`: the Black–Scholes–Merton put with a continuous
-  dividend yield `q`, as the closed form `bsPDiv`, from BM. Consumed by
+  dividend yield `q`, as the closed form `bsDivPutFormula`, from BM. Consumed by
   `Models/BlackScholes/American/AmericanPutEuropeanBound`, which bounds the American put value below
   by it.
 * `kmvPD_eq_shift_of_physicalDefault`: the Vasicek probability shift from the default event
@@ -188,7 +188,7 @@ theorem bs_dividends_call_formula_via_brownian
 motion.** With the stock drifting at `r − q` under `Q` and discounting at `r`, the discounted
 expected put payoff is the closed form
 
-  `bsPDiv K r q σ S_0 T = e^{−qT}·(K·e^{−(r−q)T}·Φ(−d₂) − S_0·Φ(−d₁))`,
+  `bsDivPutFormula K r q σ S_0 T = e^{−qT}·(K·e^{−(r−q)T}·Φ(−d₂) − S_0·Φ(−d₁))`,
 
 `d₁, d₂` taken at rate `r − q`. It is `bs_put_formula` at rate `r − q`, multiplied by
 `e^{−qT}`: `e^{−rT} = e^{−qT}·e^{−(r−q)T}`. -/
@@ -200,8 +200,8 @@ theorem bs_dividends_put_formula_via_brownian
     (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
     ∫ ω, Real.exp (-r * T) *
         max (K - bsTerminal S_0 (r - q) σ T (W T.toNNReal ω / Real.sqrt T)) 0 ∂Q
-      = bsPDiv K r q σ S_0 T := by
-  rw [bsPDiv, bsP, ← neg_mul (r - q),
+      = bsDivPutFormula K r q σ S_0 T := by
+  rw [bsDivPutFormula, bsPutFormula, ← neg_mul (r - q),
     ← bs_put_formula (BSCallHyp.of_isPreBrownian (r := r - q) Q W hW hS_0 hK hσ hT),
     ← integral_const_mul]
   refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)

@@ -30,7 +30,7 @@
     {
       "id": "mf-crr-one-step-martingale",
       "name": "CRR One-Step Risk-Neutral Martingale Identity",
-      "description": "Under CRR parameterization (u_n = e^{σ √Δt}, d_n = e^{-σ √Δt}, Δt = T/n), the risk-neutral up-probability p_n = (e^{rΔt} - d_n)/(u_n - d_n) satisfies p_n · u_n + (1 - p_n) · d_n = e^{rΔt}. The discrete-time discounted asset is a Q-martingale at each step. Exact algebraic identity, not asymptotic.",
+      "description": "When the CRR down multiplier is strictly less than the up multiplier, the up and down multipliers weighted by the CRR up probability p and 1 − p sum to the risk-free growth factor exp(r Δt).",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFin.Models.Binomial.CRRConvergence\n\nopen MathFin\n\n/-- CRR one-step risk-neutral martingale identity. -/\ntheorem crr_one_step_martingale_identity {σ T r : ℝ} {n : ℕ}\n    (h_du : crrDown σ T n < crrUp σ T n) :\n    crrProb r σ T n * crrUp σ T n + (1 - crrProb r σ T n) * crrDown σ T n\n      = Real.exp (crrPerStepRate r T n) :=\n  MathFin.crrUpProb_mul_up_add_of_lt (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n) h_du\n"
@@ -50,7 +50,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Pure algebraic identity following from the definitions of crrUp, crrDown, crrPerStepRate, crrProb. Lives in MathFin/Models/Binomial/CRRConvergence.lean. Axioms-clean."
+        "formalization_scope": "The algebraic one-step return identity, by specializing MathFin.crrUpProb_mul_up_add_of_lt from MathFin/Models/Binomial/Model.lean. The statement assumes the ordering of the step multipliers."
       }
     },
     {
@@ -161,6 +161,31 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the headline CRR→BS convergence. Chain: binomialPrice_eq_integral_convPow identifies the binomial price with a discounted expectation against the n-fold convolution row law; the bounded put payoff passes to the limit under weak convergence (the distributional CLT of mf-crr-gaussian-limit); binomial put-call parity (binomialPrice_callPut_parity) lifts the limit to the unbounded call — no uniform-integrability/Vitali machinery needed; exp_neg_mul_integral_put_gaussian_eq instantiates bs_put_formula on the limiting Gaussian N((r−σ²/2)T, σ²T) through the standardisation Z = (· − (r−σ²/2)T)/(σ√T), and Phi_neg lands the literal closed form. Lives in MathFin/Models/Binomial/CRRCharFun.lean + MathFin/Models/Binomial/CRRClosedForm.lean. Axioms-clean. \n\n2026-08-20 correction: the hypothesis was previously `∀ n, BinomialNoArb …`, quantified over every n including n = 0. That is UNSATISFIABLE — at n = 0, crrStep T 0 = T/0 = 0, so u = d = 1 and BinomialNoArb 1 1 0 demands Real.exp 0 < 1 — which made the theorem vacuously true and its content empty, though the proof never exploited that. The hypothesis is now restricted to 0 < n, which is all the limit consumes (the proof already worked eventually-in-n; only the 0 ≤ p ≤ 1 bound needed n = 0, and that survives via crrProb_zero). MathFin.binomialNoArb_crr proves the restricted hypothesis holds whenever |r|·√T < σ."
+      }
+    },
+    {
+      "id": "mf-crr-market-call-limit",
+      "name": "The CRR Market Call Price Converges to the Black–Scholes Price",
+      "domain": "mathematical_finance",
+      "description": "For positive spot, strike, volatility and maturity and any real interest rate, the CRR market prices of a European call converge to its canonical Black–Scholes price under any sequence of measures that price the CRR markets for all sufficiently large step counts.",
+      "code": {
+        "lean": "import MathFin.Models.Binomial.BinomialLimit\n\nopen MathFin MathFin.Contracts MathFin.Contracts.Binomial Filter MeasureTheory\nopen scoped NNReal Topology\n\n/-- Market call prices in sufficiently fine CRR trees converge to the canonical BS call price. -/\ntheorem crr_market_call_price_tendsto_black_scholes {P Q : ℕ → Measure (ℕ → Bool)}\n    {r σ S K : ℝ} {T : ℝ≥0} (hσ : 0 < σ) (hT : 0 < (T : ℝ))\n    (hS : 0 < S) (hK : 0 < K)\n    (hQ : ∀ᶠ n in atTop, (crrMarket (P n) S r σ T n).IsPricingMeasure T (Q n)) :\n    Tendsto (fun n ↦ (crrMarket (P n) S r σ T n).price (Q n) (europeanCall K T))\n      atTop (𝓝 (bsCallPrice K r σ S T)) :=\n  tendsto_crr_price_europeanCall hσ hT hS hK hQ\n"
+      },
+      "metadata": {
+        "chapter": 21,
+        "reference": "Cox–Ross–Rubinstein call-price convergence, in the market interface",
+        "citations": [
+          {
+            "key": "CoxRossRubinstein1979"
+          },
+          {
+            "key": "Hull",
+            "locator": "21.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.Contracts.Binomial.tendsto_crr_price_europeanCall. The binomial-market theorem identifies every sufficiently fine tree market price with the recursive price. The explicit inverse-step Fourier bound then gives convergence to the canonical Black–Scholes contract value. The sequence of pricing measures is hypothesized. The library separately proves existence beyond the cutoff for every full-support i.i.d. physical flip law."
       }
     },
     {

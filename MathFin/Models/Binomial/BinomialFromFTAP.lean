@@ -12,8 +12,9 @@ public import MathFin.Models.Binomial.ReplicatingUniqueness
 /-!
 # The one-period binomial price is the two-state FTAP pricing kernel
 
-`Models/Binomial/Model.lean` defines the one-period price `binomialOptionPriceOnePeriod` directly as
-`e^{−r}·(q·V_u + (1−q)·V_d)` with `q = crrUpProb u d r = (e^r − d)/(u − d)`, and checks it
+`Models/Binomial/Model.lean` evaluates the two payoffs at the discounted CRR state prices.
+`binomialOptionPriceOnePeriod_eq_formula` gives the expression `e^{−r}·(q·V_u + (1−q)·V_d)`
+with `q = crrUpProb u d r = (e^r − d)/(u − d)`, and the model checks it
 against the replicating portfolio. `Pricing/FTAP/FTAPTwoState.lean` builds, from the sign data of
 a two-state excess-return market `(z_up, z_down)`, the backward-FTAP martingale weights
 `emmWeightUp = −z_down/(z_up − z_down)` and `emmWeightDown = z_up/(z_up − z_down)` (after Nagy,
@@ -29,8 +30,8 @@ portfolio (`Models.Binomial.ReplicatingUniqueness`) this gives the law of one pr
 readings: every replicating portfolio costs the FTAP state-price value of the claim
 (`binomial_replication_cost_eq_pricingKernel`).
 
-Scope: one period, two states; the definition of `binomialOptionPriceOnePeriod` is unchanged,
-and what is proved is that it agrees with the kernel built from the FTAP weights.
+For a single period and two states, `binomialOptionPriceOnePeriod` agrees with the pricing
+kernel built from the FTAP weights.
 
 ## Main results
 
@@ -108,7 +109,7 @@ theorem binomialOptionPriceOnePeriod_eq_pricingKernel {u d r : ℝ} (h : Binomia
       pricingKernelTwoState (u - Real.exp r) (d - Real.exp r) r V_u V_d := by
   simp only [pricingKernelTwoState, statePricePricing, statePricesTwoState,
     Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-    binomial_q_eq_emm, binomial_emmWeightDown_eq h, binomialOptionPriceOnePeriod]
+    binomial_q_eq_emm, binomial_emmWeightDown_eq h, binomialOptionPriceOnePeriod_eq_formula]
   ring
 
 /-- **Law of one price, FTAP form.** Under `BinomialNoArb` and `S₀ > 0`, every portfolio
