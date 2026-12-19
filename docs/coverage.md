@@ -114,6 +114,34 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The SVI slice-crossing quartic (2026-12-20)
+
+`mf-svi-crossing-quartic` (module `MathFin/Models/ModelFree/SVI/Market/SliceCrossing.lean`)
+formalises Gatheral–Jacquier's crossing reduction (Quantitative Finance 14(1) (2014), §3.3,
+Lemma 3.3). With the paper's coefficients `crossingAlpha` and `crossingBeta`, leaving
+`√((k − m₁)² + σ₁²)` on one side and squaring the slice equality twice shows that every
+log-strike where the two raw SVI total variances agree is a real root of the explicit quartic
+`crossingQuartic` (`eval_crossingQuartic_of_variance_eq`). The quartic has degree at most four
+(`natDegree_crossingQuartic_le`), so two slices whose quartic is not the zero polynomial cross
+in at most four points (`crossing_ncard_le_four`, bounded through
+`Polynomial.ncard_rootSet_le`). When the quartic has no real root the slices never meet, the
+continuous variance difference keeps one sign, and a dominance witness at a single log-strike
+fixes it everywhere (`variance_le_of_eval_crossingQuartic_ne`, by the intermediate value
+theorem). For butterfly-free slices — the slices the market realisation realises — the order
+lifts to the SVI-smiled call prices (`bsSmile_le_of_eval_crossingQuartic_ne`) and to the
+realised markets: the two slices are realised by markets with unit numéraire and forward one
+whose call prices at maturity one are ordered at every strike
+(`exists_market_call_le_of_eval_crossingQuartic_ne`), through
+`SVI.exists_market_of_butterflyFreeFormula` and the strict monotonicity of the total-variance
+call.
+
+Not proved: the no-real-root condition is sufficient, not necessary (a quartic root can be
+spurious, the paper's Remark 3.1; the squared equations are not reversed); the theorem assumes
+butterfly-freeness of both slices rather than deriving it; the polynomial-sign engine that
+decides the no-root condition on concrete parameters is not wired in. Corpus counts: 1164
+results before, 1165 after; `volatility_smile.json` 33 theorems before, 34 after, all still
+proved in full except one earlier reduced core.
+
 ### Stochastic DCF and the finite-horizon FTAP (2026-12-14)
 
 The DCF modules formalize discrete-time valuation before financing and firm income taxes.

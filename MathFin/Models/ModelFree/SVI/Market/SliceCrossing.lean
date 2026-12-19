@@ -8,6 +8,7 @@ module
 public import MathFin.Init
 public import MathFin.Models.ModelFree.CalendarArbitrage
 public import MathFin.Models.ModelFree.SVI.Market.MarketRealisation
+public import MathFin.Models.ModelFree.SVI.SigmaZero.SigmaZeroConvexity
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Tactic.ComputeDegree
 public import Mathlib.Topology.Order.IntermediateValue
@@ -154,16 +155,6 @@ theorem eval_crossingQuartic_of_variance_eq (p q : Params) {k : ℝ}
   rw [eval_crossingQuartic, eval_crossingQuad, ← hAdef, hW2]
   ring
 
-/-- The raw SVI variance is continuous in the log-strike. -/
-private theorem continuous_variance (p : Params) : Continuous (variance p) := by
-  unfold variance
-  refine Continuous.add continuous_const ?_
-  refine Continuous.mul continuous_const ?_
-  refine Continuous.add ?_ (Continuous.sqrt ?_)
-  · exact Continuous.mul continuous_const (Continuous.sub continuous_id continuous_const)
-  · exact Continuous.add (Continuous.pow (Continuous.sub continuous_id continuous_const) 2)
-      continuous_const
-
 /-- **No quartic root and one dominance witness order the slices everywhere.** If the crossing
 quartic has no real root the slices never meet, so their continuous variance difference keeps
 one sign; a dominance witness at one log-strike fixes the sign (Gatheral–Jacquier 2014,
@@ -180,10 +171,10 @@ theorem variance_le_of_eval_crossingQuartic_ne (p q : Params)
       (variance q k₀ - variance p k₀) := ⟨by linarith, by linarith⟩
   rcases le_total k k₀ with hle | hle
   · obtain ⟨x, -, hx⟩ := intermediate_value_Icc hle
-      (((continuous_variance q).sub (continuous_variance p)).continuousOn) hmem
+      ((variance_continuous q).sub (variance_continuous p) |>.continuousOn) hmem
     exact hne x hx
   · obtain ⟨x, -, hx⟩ := intermediate_value_Icc' hle
-      (((continuous_variance q).sub (continuous_variance p)).continuousOn) hmem
+      ((variance_continuous q).sub (variance_continuous p) |>.continuousOn) hmem
     exact hne x hx
 
 /-- **No quartic root plus a dominance witness order the smiles.** For butterfly-free slices

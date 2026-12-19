@@ -3648,6 +3648,31 @@ end MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.SVI.exists_market_of_butterflyFreeFormula
 
+/-- info: 'MathFin.SVI.eval_crossingQuartic_of_variance_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.SVI.eval_crossingQuartic_of_variance_eq
+
+/-- info: 'MathFin.SVI.crossing_ncard_le_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.SVI.crossing_ncard_le_four
+
+/-- info: 'MathFin.SVI.variance_le_of_eval_crossingQuartic_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.SVI.variance_le_of_eval_crossingQuartic_ne
+
+/-- info: 'MathFin.SVI.bsSmile_le_of_eval_crossingQuartic_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.SVI.bsSmile_le_of_eval_crossingQuartic_ne
+
+/-- info: 'MathFin.SVI.exists_market_call_le_of_eval_crossingQuartic_ne' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.SVI.exists_market_call_le_of_eval_crossingQuartic_ne
+
+/-- info: 'MathFin.SVI.natDegree_crossingQuartic_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.SVI.natDegree_crossingQuartic_le
+
 /-! ### The market FTAP and finite-grid superhedging -/
 
 /-- info: 'MathFin.Market.superhedgingPrice_isLUB_price_onGrid' depends on axioms:
