@@ -51,10 +51,10 @@ discounted unit claim.
 
 * `feeGrowthInside_eq_outside_sub`: while the current tick is in the range, `f_r` reads off the
   two boundary ticks' stored values and the global growth (eq. 6.19 with 6.17 and 6.18).
-* `feeGrowthInside_eq_growthInside`: under the invariant, `feeGrowthInside` equals the fees
-  accrued at ticks inside the range — whatever crossings brought the pool here.
-* `uncollectedFees_eq`: over a run whose tick stays in the range, the growth of `f_r` is the
-  fees accrued over the run (eq. 6.28 per unit of liquidity).
+* `uncollectedFees_eq`: under the invariant (`FarSide`, preserved by every run from a fresh
+  pool), `feeGrowthInside` equals the fees accrued at ticks inside the range — whatever
+  crossings brought the pool here — and over a run whose tick stays in the range, the growth
+  of `f_r` is the fees accrued over the run (eq. 6.28 per unit of liquidity).
 * `v3PositionValue_merge`, `v3PositionValue_ladder`: adjacent equal-liquidity ranges merge —
   the value over a span is the sum of the per-range pieces, telescoping over a ladder of
   boundaries.
@@ -109,8 +109,7 @@ lower tick is its stored value and the above value of the upper tick is its stor
   `f_r = f_g − f_o(il) − f_o(iu)`,
 
 in which no tick's stored value enters except the two boundary ones — and under the pool
-invariant of this file (`FarSide`), exactly the fees accrued at ticks inside the range
-(`feeGrowthInside_eq_growthInside`). -/
+invariant of this file (`FarSide`), exactly the fees accrued at ticks inside the range. -/
 theorem feeGrowthInside_eq_outside_sub (fg : ℝ) (fo : ℤ → ℝ) (ic il iu : ℤ) (hil : il ≤ ic)
     (hiu : ic < iu) :
     feeGrowthInside fg fo ic il iu = fg - fo il - fo iu := by
@@ -481,7 +480,7 @@ invariant): for a pool in the `FarSide` invariant and the current tick inside th
 eq. 6.19 formula equals the fees per unit of liquidity accrued at ticks in the half-open range
 `[il, iu)` — whatever crossings happened to bring the pool here, and whatever other ticks'
 stored values say. -/
-theorem feeGrowthInside_eq_growthInside (s : V3FeeState) (rec : List (ℤ × ℝ))
+private theorem feeGrowthInside_eq_growthInside (s : V3FeeState) (rec : List (ℤ × ℝ))
     (h : FarSide s rec) (il iu : ℤ) (hlu : il ≤ iu) (hil : il ≤ s.tick) (hiu : s.tick < iu) :
     feeGrowthInside s.growth s.outside s.tick il iu = growthInsideRec rec il iu := by
   obtain ⟨hg, ho⟩ := h
@@ -559,15 +558,6 @@ theorem v3PositionValue_merge {L a b c s : ℝ} (ha : 0 < a) (hab : a ≤ b) (hb
     simp only [realReserveY]
     ring
 
-private theorem chain_le (t : ℕ → ℝ) : ∀ n : ℕ, (∀ k, k < n → t k ≤ t (k + 1)) → t 0 ≤ t n := by
-  intro n
-  induction n with
-  | zero => exact fun _ => le_rfl
-  | succ m ih =>
-    exact fun hmono =>
-      le_trans (ih fun k hk => hmono k (Nat.lt_succ_of_lt hk))
-        (hmono m (Nat.lt_succ_self m))
-
 /-- **A ladder of adjacent equal-liquidity ranges is one range**: for boundaries
 `t 0 ≤ t 1 ≤ … ≤ t n`, the sum of the per-range position values of liquidity `L` equals the
 single position value over the whole span `[t 0, t n]` — the value over a price span is the
@@ -580,8 +570,16 @@ theorem v3PositionValue_ladder (L : ℝ) (t : ℕ → ℝ) (s : ℝ) (n : ℕ) (
   | zero => simp [v3PositionValue_self]
   | succ m ih =>
     rw [Finset.sum_range_succ, ih (fun k hk => hmono k (Nat.lt_succ_of_lt hk))]
+    have hchain : ∀ n : ℕ, (∀ k, k < n → t k ≤ t (k + 1)) → t 0 ≤ t n := by
+      intro n
+      induction n with
+      | zero => exact fun _ => le_rfl
+      | succ m ih =>
+        exact fun hmono =>
+          le_trans (ih fun k hk => hmono k (Nat.lt_succ_of_lt hk))
+            (hmono m (Nat.lt_succ_self m))
     exact v3PositionValue_merge (L := L) (a := t 0) (b := t m) (c := t (m + 1)) (s := s) ht0
-      (chain_le t m fun k hk => hmono k (Nat.lt_succ_of_lt hk))
+      (hchain m fun k hk => hmono k (Nat.lt_succ_of_lt hk))
       (hmono m (Nat.lt_succ_self m))
 
 /-! ## The priced fee claim -/
