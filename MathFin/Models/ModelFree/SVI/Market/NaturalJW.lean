@@ -514,8 +514,8 @@ private theorem slope_zero_ssviParams {θ φ ρ : ℝ} (hφ : 0 < φ) (hρ : ρ 
   field_simp [ne_of_gt hφ]
   ring
 
-/-- **The minimum total variance of an SSVI slice is at least `θ(1 − ρ²)`**: the wing terms of
-`variance_ge` sum to half of it, so the slice never dips below `θ(1 − ρ²)`. -/
+/-- **The minimum total variance of an SSVI slice is at least `θ(1 − ρ²)`**: each wing term
+of `variance_ge` is half of it, so the slice never dips below `θ(1 − ρ²)`. -/
 theorem ssviVariance_min {θ φ ρ : ℝ} (hθ : 0 ≤ θ) (hφ : 0 < φ) (hρ : ρ ^ 2 ≤ 1) (k : ℝ) :
     θ * (1 - ρ ^ 2) ≤ ssviVariance θ φ ρ k := by
   have hmul : Real.sqrt (1 - ρ ^ 2) * Real.sqrt (1 - ρ ^ 2) = 1 - ρ ^ 2 :=
