@@ -92,7 +92,7 @@ forward and an approximation in general.
 
 ## References
 
-* [R. White, *Equity Variance Swaps with Dividends*][White2012EquityVarianceSwaps], eqs. (18),
+* [R. White, *Equity Variance Swap with Dividends*][White2012EquityVarianceSwaps], eqs. (18),
   (20), (24), (26), (27) (the affine recursion, the ladder, the growth factor, the forward,
   the floor; following Buehler 2010 and Bermúdez 2006).
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 11, eqs. (11.8) to

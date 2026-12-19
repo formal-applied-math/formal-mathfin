@@ -131,8 +131,9 @@ the recursion and its carried-value closed form
 `retentionProd β i = ∏_{j < i} (1 − β j)` with positivity under `β j < 1`; the reinvestment
 growth factor at the flat rate, `R = e^{rΔ} ∏_{j < n} (1 − β j)` (`dividendGrowthFactor`,
 White eq. (24)); the affine-dividend forward from no arbitrage — at the state prices of
-`forward_price_from_no_arbitrage` with the stock constraint `S₀ = retentionProd β n · S₀ +
-∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1)`, the fair forward is
+`forward_price_from_no_arbitrage` with the stock constraint
+`statePricePricing s q S / retentionProd β n + ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1) = S₀`
+(the post-drop carried value plus the discounted cash equals the spot), the fair forward is
 `F = e^{rT} retentionProd β n (S₀ − ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1))`
 (`forward_price_affineDividends`, White eq. (26); the ex-date discount uses the retention
 factor up to and including the ex-date), and the same constraint rearranged is the stock
@@ -146,7 +147,7 @@ market (`price_fixedFlows_blackScholes`); put-call parity with discrete dividend
 `c + D + K e^{−rT} = p + S₀` (`price_cumDividendParity`, Hull ch. 11 eq. (11.10)); the lower
 bounds `c ≥ max (S₀ − D − K e^{−rT}, 0)` and `p ≥ max (D + K e^{−rT} − S₀, 0)`
 (`price_cumDividendCall_ge`, `price_cumDividendPut_ge`, Hull eqs. (11.8), (11.9)); the
-proportional model's European prices equal the continuous-yield formula with
+proportional model, the European call's price equals the continuous-yield formula with
 `e^{−qT} = ∏_{i < n} (1 − β i)` (`price_proportionalDivCall_eq_bsDiv`); and the ex-date
 implied-volatility jump — values are continuous across the ex-date (the escrowed map),
 while the escrowed spot is strictly below the pre-ex-date spot, so the implied volatility
