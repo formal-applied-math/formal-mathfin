@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Huishu Xue. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Huishu Xue
+Authors: Huishu Xue, Raphael Coelho
 -/
 module
 
@@ -344,7 +344,7 @@ open ProbabilityTheory Filter Topology
 
 open scoped InnerProductSpace
 
-/-- A local lognormal diffusion expansion conditional on today's information.
+/-- A conditional mean-square expansion for a pair of increments.
 The normalized increments approach the spot volatilities times unit shocks
 in mean square. The shocks can change with the step size. -/
 def HasLiborDiffusion (K : Measure Ω) (x y : ℕ → Ω → ℝ) (a b : ℝ)
@@ -741,14 +741,8 @@ private lemma libor_adapted {β : ℝ≥0 → Ω → ℝ} {C : ℝ} (hB : Strong
     (ha : StronglyAdapted 𝓕 β) (hc : ∀ ω, Continuous fun s ↦ β s ω)
     (hb : ∀ s ω, |β s ω| ≤ C) (a σ : ℝ) : StronglyAdapted 𝓕 (liborExpPath B β a σ) := by
   intro t
-  have hm : StronglyMeasurable[𝓕 t] (driftPath β t) := by
-    have hh (n : ℕ) : StronglyMeasurable[𝓕 t] fun ω ↦ ∑ k ∈ Finset.range n,
-        β (unifPart t n k) ω * ((unifPart t n (k+1) : ℝ) - unifPart t n k) :=
-      Finset.stronglyMeasurable_fun_sum _ fun k hk ↦ ((ha _).mono (𝓕.mono
-        (unifPart_le_T (Finset.mem_range.mp hk).le))).mul_const _
-    let : MeasurableSpace Ω := 𝓕 t
-    exact stronglyMeasurable_of_tendsto atTop hh (tendsto_pi_nhds.2 fun ω ↦
-      tendsto_riemannSum_setIntegral (hc ω) (fun s ↦ hb s ω) t)
+  have hm : StronglyMeasurable[𝓕 t] (driftPath β t) :=
+    AdaptedDrift.stronglyAdapted_driftPath ha hc hb t
   exact (measurable_const.mul ((measurable_const.mul (hB t).measurable).add
     hm.measurable).exp).stronglyMeasurable
 

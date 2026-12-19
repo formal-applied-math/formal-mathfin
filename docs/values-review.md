@@ -131,6 +131,31 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-19 — corpus 1168, modules 1372 — dividends, forward LIBOR, and historical VaR
+
+Three independent source reviewers read the six contributions from Yang Ye, Huishu Xue and
+Code-yD. The integration keeps their commits and original attributions. The maintainer
+consolidated the shared valuation and probability steps and checked the corpus prose.
+
+- **First principles and Mathlib reuse.** The LIBOR martingale under the payment measure
+  reduces its set integrals to the same difference of discounted payments. The new
+  `AdaptedDrift.stronglyAdapted_driftPath` puts the Riemann-sum argument on the supplied
+  filtration, with the Brownian natural-filtration theorem as a specialization.
+- **Architecture and elegance.** The proportional-dividend forward and spot conditions
+  use state-price pricing. The proportional-dividend call uses its scaled terminal law
+  and `bs_dividends_call_eq_bsDivCallPrice` for the continuous-yield value.
+- **Concept clarity and register.** A decreasing loss transform reverses the finite empirical
+  quantile, with the upper quantile at the complementary level. The Uniswap specialization
+  uses its existing clamped contract payoff, including ties and level one.
+- **Scope and provenance.** The corpus statements cover dividend parity, the first derivatives
+  of the spot-and-strike proxy and its Gaussian continuation formula, and two expectation
+  identities for a calibrated futures curve. Hull supplies the log-price dynamics and the
+  calibration target. The continuous-time level and drift are the library’s derivation.
+
+The next LIBOR step is to identify the two constructed Brownian rate paths with a single bond
+model, then extend the construction along a tenor. The next dividend step is the first
+sensitivity of the liquidator continuation using the canonical call value at signed spots.
+
 ## 2026-12-16 — corpus 1163, modules 1366 — shared valuation for trees, exercise, digitals, barriers and bonds
 
 ### Upgrades executed

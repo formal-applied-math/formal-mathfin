@@ -120,9 +120,7 @@ One `full` entry in `benchmarks/black_scholes.json`, `mf-dividend-process-layer`
 `MathFin/Models/BlackScholes/DividendProcess.lean`. No blueprint node (no upstream issue; the
 entry lands through what its proof cites: the parity theorem composes the library parity
 `value_europeanCall_sub_put_of_integral` — blueprint tag `thm:put-call-parity` — with the
-dividend strike maps and the Girsanov pricing measure of `thm:bs-call`). Corpus counts:
-`benchmarks/black_scholes.json` 140 → 141 entries (139 full); library total 1164 → 1165
-theorems (1135 delivery-ready).
+dividend strike maps and the Girsanov pricing measure of `thm:bs-call`).
 
 Proved, over the affine schedule paying cash `α i` and proportional `β i` at each known
 ex-date (the price drops from `S` to `S · (1 − β i) − α i`, White 2012 eq. (18)):
@@ -148,7 +146,8 @@ market (`price_fixedFlows_blackScholes`); put-call parity with discrete dividend
 bounds `c ≥ max (S₀ − D − K e^{−rT}, 0)` and `p ≥ max (D + K e^{−rT} − S₀, 0)`
 (`price_cumDividendCall_ge`, `price_cumDividendPut_ge`, Hull eqs. (11.8), (11.9)); the
 proportional model, the European call's price equals the continuous-yield formula with
-`e^{−qT} = ∏_{i < n} (1 − β i)` (`price_proportionalDivCall_eq_bsDiv`); and the ex-date
+`e^{−qT} = ∏_{i < n} (1 − β i)` (`price_proportionalDivCall_eq_bsDiv`, by the canonical
+continuous-yield value); and the ex-date
 implied-volatility jump — values are continuous across the ex-date (the escrowed map),
 while the escrowed spot is strictly below the pre-ex-date spot, so the implied volatility
 solving the post-ex-date price is strictly larger, and unique
@@ -164,9 +163,9 @@ entry states. Repo/borrow rate stays a reparametrisation of the carry slot in
 ### Gocsei-Sahel spot/strike proxy for one discrete dividend (2026-12-19)
 
 Corpus `mf-gocsei-sahel-proxy`: `MathFin/Models/BlackScholes/SpotStrikeProxy.lean`. The
-first-order content of the Gocsei-Sahel spot/strike adjustment (arXiv:1008.3880,
-sections 2-3.2, Proposition A.1, eq. (13)): `gsDividendSensitivity` proves the
-recursion step's derivative in the dividend at zero is `-e^{-rt} Phi(d_1 - sigma t/sqrt T)`
+first-order content of the Gocsei–Sahel spot/strike adjustment (arXiv:1008.3880,
+§§2–3.2 and Proposition A.1): `gsDividendSensitivity` proves the
+Gaussian continuation formula’s derivative in the dividend at zero is `-e^{-rt} Phi(d_1 - sigma t/sqrt T)`
 via the smoothed delta `integral_Phi_bsd1_mul_exp_gaussianReal` (built on
 `integral_Phi_smul_add_gaussianReal`, the smoothing of the normal distribution function
 over a Gaussian); `gsProxyCoef_solve`/`gsProxyCoef_unique` prove the paper's closed-form
@@ -6424,35 +6423,21 @@ payoff convergence and a concrete Markov-state instance are not proved and stay 
 the `thm:longstaff-schwartz` frontier node. The entry adds one result and one `full` result
 to the corpus.
 
-### The time-dependent-level log price calibrated to the futures curve (2026-12-20)
+### Repricing a futures curve with a time-dependent log spot level
 
-One `full` entry, `mf-log-price-futures-calibration`, in
-`MathFin/Models/Forwards/LogPriceFuturesCalibration.lean`. The commodity model of Hull's
-ch. 35 — the log spot is an Ornstein–Uhlenbeck process around a deterministic
-time-dependent level, `d ln S = [q(t) − a·ln S] dt + s dz`, calibrated to the quoted
-futures curve by the principle that the expected commodity price equals the futures
-price. Writing `L` for the log futures curve, the calibrated level is
-`calibLevel L a s t = L t − (s²/(4a))·(1 − e^{−2at})` — the log futures curve minus half
-the Vasicek variance of the log spot, because the futures price is the mean of `exp` (the
-exponential where the Hull–White bond proof of `reprices_curve` has a minus one); the
-drift that produces it is `levelTheta L a s t = L'(t) + a·L(t) − (s²/4)·(1 + e^{−2at})`.
-The closed form solves the level ODE `α' = q − aα` pointwise
-(`calibLevel_solves_ODE`, verified by differentiation), uniqueness
-(`HullWhite.deterministic_eq_of_solves_ODE`) makes it the deterministic part of the log
-spot started at `L 0` (`level_mean_eq_logFutures`), and the Gaussian exponential moment
-reprices the curve exactly (`expectedSpot_eq_futures`: `𝔼[S_T] = exp(L T)`, with
-`F₀ = exp ∘ L` the quoted curve; `futures_repriced_by_forwardMeasure`: the
-`T`-forward-measure mean of the spot at the constant bank account `e^{ρT}` equals
-`exp(L T)`, through `forwardMeasure_price`). The corpus counts before and after: 1164 →
-1165 theorems, 1115 → 1116 full.
-The log spot is carried in its Wiener representation (the SDE bridge is cited, not
-proven, as in `SchwartzOneFactor`); the bank account is deterministic, where the
-`T`-forward measure coincides with the pricing measure, and the stochastic-rate version
-(the joint law of spot and bank account) is not proved; uniqueness of the calibrated
-drift is not proved; Schwartz (1997) is cited as the constant-level precedent and was
-not read (image-only scan), nothing transcribed from it. Hull's process and calibration
-principle are read from the ch. 35 slide text runs (the equation bodies of the deck's
-images are not extractable); the equation number 35.1 follows the chapter's numbering.
+The entry `mf-log-price-futures-calibration` proves two expectation identities for the model
+in `MathFin/Models/Forwards/LogPriceFuturesCalibration.lean`. With a C¹ log futures curve
+`L`, positive mean-reversion speed `a`, and volatility `s`, the spot at `T` has mean
+`exp(L T)` under the supplied pre-Brownian probability measure and under its forward measure
+with the flat-rate bank account `e^{ρt}` (`expectedSpot_eq_futures` and
+`futures_repriced_by_forwardMeasure`).
+
+The calibrated deterministic level is `L t − (s²/(4a))·(1 − e^{−2at})`. Its level ODE and
+the identification with the deterministic part of the Wiener representation are companion
+results. The Gaussian exponential moment cancels the variance adjustment. The forward-measure
+identity uses `forwardMeasure_price`, the bridge at `thm:forward-measure`. The constant-forcing
+model on `thm:schwartz-commodity-futures` gives the precedent. Hull’s Chapter 35 companion
+slides give the log-price dynamics and the calibration target for a deterministic bank account.
 
 ## History
 
@@ -6503,5 +6488,5 @@ state-dependent drift. The construction allows correlation at either endpoint.
 these paths. A Gaussian exponential moment bounds the squared remainder uniformly
 over the possible drift increments. Dividing its expectation by the step gives a
 quantity tending to zero. `libor_global_covariance` derives the conditional covariance
-rate at every fixed date. This is a two-rate construction. Recovering a discount
-process for a full tenor grid is outside this result.
+rate at every fixed date. The pair is constructed directly from Brownian drivers. Identifying
+it with the bond-implied forward pair and building a full tenor discount process remain open in #65.

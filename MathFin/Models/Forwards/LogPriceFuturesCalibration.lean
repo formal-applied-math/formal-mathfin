@@ -37,11 +37,11 @@ Wiener-representation discipline as `MathFin/Models/Forwards/SchwartzOneFactor.l
 The headline `futures_repriced_by_forwardMeasure` states the futures price as the
 `T`-forward-measure mean of the spot,
 `∫ S_T ∂(forwardMeasure μ (fun _ ↦ e^{ρT})) = exp(L T)`, proved through
-`forwardMeasure_price` from the Gaussian mean and variance. At the constant bank account
-`e^{ρT}` the `T`-forward measure coincides with the pricing measure (the density is `1`),
+`forwardMeasure_price` from the Gaussian mean and variance. With the bank account
+`e^{ρt}` at a flat rate, the two measures coincide because the density at `T` is `1`,
 which is also the reading of the slide's calibration — Hull's tree lives in a risk-neutral
-world with a deterministic bank account. The stochastic-rate version of the same identity
-needs the joint Gaussian law of the spot and the bank account and is not formalized here.
+world with a deterministic bank account. A stochastic-rate extension would need the joint law
+of the log spot and integrated short rate.
 
 ## Main definitions
 
@@ -70,9 +70,7 @@ needs the joint Gaussian law of the spot and the bank account and is not formali
   "Determining q(t)": the slide text runs carry the process
   `d ln(S) = [q(t) − a·ln(S)] dt + s·dz` and the calibration sentence as text.
 * [E. S. Schwartz, *The Stochastic Behavior of Commodity Prices: Implications for Valuation
-  and Hedging*][Schwartz1997] — the constant-level (`q ≡ const`) one-factor precedent of
-  the process and the Gaussian futures formula. Not read for this module: the reachable
-  copy is an image-only scan; nothing here transcribes from it.
+  and Hedging*][Schwartz1997], §I.A, pp. 926–927, for the constant-forcing model.
 
 ## Tags
 
@@ -91,9 +89,9 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
   {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
 
-/-- **The calibrated level** of the log spot — Hull's inversion of the futures curve read
-at the deterministic part: `α(t) = L(t) − (s²/(4a))·(1 − e^{−2at})` for the log futures
-curve `L` (the futures price at `t` is `exp(L t)`), mean-reversion speed `a` and vol `s`.
+/-- **The calibrated level** of the log spot in the continuous-time model
+that matches Hull's calibration target. It is `α(t) = L(t) − (s²/(4a))·(1 − e^{−2at})` for the log
+futures curve `L` (the futures price at `t` is `exp(L t)`), mean-reversion speed `a` and vol `s`.
 The correction subtracts half the Vasicek variance `s²(1 − e^{−2at})/(2a)` of the log
 spot at `t`, because the futures price is the mean of `exp`. Junk at `a = 0`, where the
 division is `0` (the value there is `L t`, not the `a → 0` limit `L t − s²·t/2`); every

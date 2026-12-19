@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -222,8 +222,7 @@ terminal value alone is then the grown retention product times the reduced spot,
 which is `forward_price_from_no_arbitrage` applied at the spot `Λ(S)` reduced by the carried
 dividends. At `β = 0` the constraint and the forward are `DiscreteDividends.lean`'s
 cash-only forms (Hull, eq. (5.2)). The financial reading places the ex-dates in `[0, T]` and
-the rates below one; the statement carries neither as a hypothesis, but the divisions need
-the retention products to be nonzero. -/
+the rates below one. The bound `β i < 1` ensures positive retention products. -/
 theorem forward_price_affineDividends
     (s : Finset ι) (q : ι → ℝ) (S : ι → ℝ) (S₀ r T : ℝ) (α β : ℕ → ℝ) (τ : ℕ → ℝ) (n : ℕ)
     (hβ : ∀ i ∈ Finset.range n, β i < 1)
@@ -508,63 +507,26 @@ theorem price_cumDividendPut_ge
 
 /-! ### Proportional dividends are a continuous yield for Europeans -/
 
-/-- **Proportional discrete dividends equal a continuous yield for Europeans.** In the
-proportional model the price drops by the factor `1 − β i` at each ex-date `i` (the affine
-model at `α = 0`), so the terminal price is the no-dividend terminal scaled by the retention
-product `a = ∏_{i < n} (1 − β i)`. The European call's expected discounted payoff is then the
-continuous-yield formula exactly: with `e^{−qT} = a`,
-
-  `∫ e^{−rT} · (a · S̃_T − K)⁺ = e^{−qT} · V(K, r − q, σ, S₀, T) = bsDivCallFormula K r q σ S₀ T`,
-
-by the payoff identity `(a x − K)⁺ = a · (x − K / a)⁺` at `a > 0` and `bs_call_formula` at
-the strike `K / a`; the `d`-terms agree because `log a = −qT`
-(`bsCallFormula_scale`, `bsd1`, `bsd2`). The rates read `β i < 1`, which makes `a > 0` —
-that is what the divisions need. -/
+/-- For the European call, the terminal retention product in the proportional-dividend
+model gives the call value with continuous yield `q` whenever that product is `e^{−qT}`.
+The retention scales the terminal spot to the lognormal terminal at carry `r − q`. -/
 theorem price_proportionalDivCall_eq_bsDiv
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} [IsProbabilityMeasure Q]
     {S₀ K r q σ T : ℝ} {Z : Ω → ℝ} {n : ℕ} (β : ℕ → ℝ)
-    (hL : LognormalHyp Q S₀ r σ T Z) (hK : 0 < K) (hβ : ∀ i ∈ Finset.range n, β i < 1)
+    (hL : LognormalHyp Q S₀ r σ T Z) (hK : 0 < K)
     (hq : Real.exp (-(q * T)) = ∏ i ∈ Finset.range n, (1 - β i)) :
     ∫ ω, Real.exp (-(r * T))
         * max ((∏ i ∈ Finset.range n, (1 - β i)) * bsTerminal S₀ r σ T (Z ω) - K) 0 ∂Q
-      = bsDivCallFormula K r q σ S₀ T := by
-  set a := ∏ i ∈ Finset.range n, (1 - β i) with ha_def
-  have ha : 0 < a := by
-    rw [ha_def]
-    exact Finset.prod_pos fun i hi ↦ by have := hβ i hi; linarith
-  have hpay : ∀ ω : Ω, max (a * bsTerminal S₀ r σ T (Z ω) - K) 0
-      = a * max (bsTerminal S₀ r σ T (Z ω) - K / a) 0 := by
-    intro ω
-    rw [mul_max_of_nonneg _ _ ha.le, mul_zero,
-      show a * (bsTerminal S₀ r σ T (Z ω) - K / a) = a * bsTerminal S₀ r σ T (Z ω) - K from by
-        rw [mul_sub, mul_comm a (K / a), div_mul_cancel₀ _ ha.ne']]
-  have hpay2 : ∀ ω : Ω, Real.exp (-(r * T))
-        * max (a * bsTerminal S₀ r σ T (Z ω) - K) 0
-      = a * (Real.exp (-(r * T)) * max (bsTerminal S₀ r σ T (Z ω) - K / a) 0) := by
-    intro ω
-    rw [hpay ω]
+      = bsDivCallPrice K r q σ S₀ T := by
+  have hterminal (z : ℝ) : (∏ i ∈ Finset.range n, (1 - β i)) * bsTerminal S₀ r σ T z =
+      bsTerminal S₀ (r - q) σ T z := by
+    simp only [← hq, bsTerminal]
+    rw [mul_left_comm, ← Real.exp_add]
+    congr 2
     ring
-  rw [integral_congr_ae (ae_of_all _ hpay2), integral_const_mul, ← neg_mul,
-    integral_bsCall_payoff_eq_bsCallFormula ⟨hL, div_pos hK ha⟩]
-  have hd1 : bsd1 (a * S₀) K r σ T = bsd1 S₀ K (r - q) σ T := by
-    rw [bsd1, bsd1, ← hq, Real.log_div (mul_ne_zero (Real.exp_ne_zero _) hL.S_0_pos.ne')
-      hK.ne', Real.log_mul (Real.exp_ne_zero _) hL.S_0_pos.ne', Real.log_exp,
-      Real.log_div hL.S_0_pos.ne' hK.ne']
-    congr 1
-    ring
-  have hd2 : bsd2 (a * S₀) K r σ T = bsd2 S₀ K (r - q) σ T := by
-    rw [bsd2, bsd2, hd1]
-  have hexp2 : K * Real.exp (-(r * T))
-      = Real.exp (-(q * T)) * (K * Real.exp (-((r - q) * T))) := by
-    have h3 : a * Real.exp (-((r - q) * T)) = Real.exp (-(r * T)) := by
-      rw [← hq, ← Real.exp_add]
-      congr 1
-      ring
-    rw [hq, mul_comm K (Real.exp (-((r - q) * T))), ← mul_assoc, h3, mul_comm]
-  rw [← bsCallFormula_scale (c := a),
-    show a * (K / a) = K from by rw [mul_comm, div_mul_cancel₀ _ ha.ne'],
-    bsCallFormula, hd1, hd2, ← hq, hexp2, bsDivCallFormula, bsCallFormula]
-  ring
+  have h : BSCallHyp Q S₀ K (r - q) σ T Z :=
+    ⟨⟨hL.S_0_pos, hL.σ_pos, hL.T_pos, hL.Z_law⟩, hK⟩
+  simpa only [hterminal, neg_mul] using bs_dividends_call_eq_bsDivCallPrice h
 
 /-! ### The escrowed value and the ex-date implied-volatility jump -/
 
