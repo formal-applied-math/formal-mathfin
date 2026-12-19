@@ -87,19 +87,6 @@ open scoped ENNReal
 
 variable {β : Type*} [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β]
 
-/-- A probability mass function's masses sum to one, as a finite sum. -/
-private lemma pmf_sum_finset {α : Type*} [Fintype α] (p : PMF α) : ∑ a, p a = 1 := by
-  simpa [tsum_fintype] using PMF.tsum_coe p
-
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- A row of a transition law sums to one: the mass of staying plus the mass of leaving. -/
-private lemma pmfRow_sum (P : Bool → PMF Bool) (t : Bool) :
-    (P t true).toReal + (P t false).toReal = 1 := by
-  have h := pmf_sum_finset (P t)
-  rw [Fintype.sum_bool] at h
-  rw [← ENNReal.toReal_add (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _), h]
-  norm_num
-
 /-! ### The joint (regime, observation) chain -/
 
 /-- The joint (regime, observation) chain's initial law: the point mass of a pair `(s, b)` is
@@ -108,9 +95,10 @@ noncomputable def regimeObsJoint (init : PMF Bool) (L : Bool → PMF β) : PMF (
   PMF.ofFintype (fun q ↦ init q.1 * (L q.1) q.2) (by
     rw [Fintype.sum_prod_type]
     have key : ∀ s : Bool, ∑ b : β, init s * (L s) b = init s := fun s ↦ by
-      rw [← Finset.mul_sum, pmf_sum_finset, mul_one]
+      rw [← Finset.mul_sum, show (∑ b : β, (L s) b = 1) from
+        by simpa [tsum_fintype] using PMF.tsum_coe (L s), mul_one]
     rw [Finset.sum_congr rfl fun s (_ : s ∈ Finset.univ) ↦ key s]
-    exact pmf_sum_finset init)
+    exact (by simpa [tsum_fintype] using PMF.tsum_coe init))
 
 /-- The joint chain's one-step law from a (regime, observation) pair: the regime moves by the
 chain's transition `P`, then the observation is drawn from the *new* regime's channel `L`. -/
@@ -119,9 +107,10 @@ noncomputable def regimeObsKernel (P : Bool → PMF Bool) (L : Bool → PMF β) 
   fun t ↦ PMF.ofFintype (fun q ↦ (P t.1) q.1 * (L q.1) q.2) (by
     rw [Fintype.sum_prod_type]
     have key : ∀ s : Bool, ∑ b : β, (P t.1) s * (L s) b = (P t.1) s := fun s ↦ by
-      rw [← Finset.mul_sum, pmf_sum_finset, mul_one]
+      rw [← Finset.mul_sum, show (∑ b : β, (L s) b = 1) from
+        by simpa [tsum_fintype] using PMF.tsum_coe (L s), mul_one]
     rw [Finset.sum_congr rfl fun s (_ : s ∈ Finset.univ) ↦ key s]
-    exact pmf_sum_finset (P t.1))
+    exact (by simpa [tsum_fintype] using PMF.tsum_coe (P t.1)))
 
 /-- The law of the joint (regime, observation) process on trajectories: the Markov path
 measure of the joint chain. Its cylinder probabilities are the filter's weights
@@ -253,7 +242,7 @@ private lemma sumFinSnoc_last {m : ℕ} (g : (Fin (m + 1) → Bool) → ℝ) (t 
   simp
 
 /-- Partition a sum over histories by their last state. -/
-private lemma sum_univ_partition_last {m : ℕ} (g : (Fin (m + 1) → Bool) → ℝ) :
+lemma sum_univ_partition_last {m : ℕ} (g : (Fin (m + 1) → Bool) → ℝ) :
     ∑ h : Fin (m + 1) → Bool, g h
       = ∑ t : Bool, ∑ h ∈ Finset.univ.filter (fun h ↦ h (Fin.last m) = t), g h := by
   calc ∑ h : Fin (m + 1) → Bool, g h
@@ -438,11 +427,6 @@ private lemma regimePosterior_eq_weights_div (init : PMF Bool) (P : Bool → PMF
         regimeWeights_succ]
       field_simp
 
-/-- A nonzero probability-mass value has a positive real shadow. -/
-private lemma pmf_val_toReal_pos {a : ℝ≥0∞} (hne : a ≠ 0) (htop : a ≠ ∞) :
-    0 < a.toReal :=
-  ENNReal.toReal_pos_iff.mpr ⟨lt_of_le_of_ne zero_le (Ne.symm hne), Ne.lt_top htop⟩
-
 omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
 /-- The recursion's unnormalized weights are positive at every level: with a prior that
 charges both regimes, a transition law that charges every move, and channels that charge
@@ -456,18 +440,25 @@ private lemma regimeWeights_pos {init : PMF Bool} {P : Bool → PMF Bool} {L : B
   | zero =>
       intro t
       rw [regimeWeights_zero]
-      exact mul_pos (pmf_val_toReal_pos (hinit t) (PMF.apply_ne_top _ _))
-        (pmf_val_toReal_pos (hL t _) (PMF.apply_ne_top _ _))
+      exact mul_pos
+        (ENNReal.toReal_pos_iff.mpr
+          ⟨lt_of_le_of_ne zero_le (Ne.symm (hinit t)), Ne.lt_top (PMF.apply_ne_top _ _)⟩)
+        (ENNReal.toReal_pos_iff.mpr
+          ⟨lt_of_le_of_ne zero_le (Ne.symm (hL t _)), Ne.lt_top (PMF.apply_ne_top _ _)⟩)
   | succ j ih =>
       intro t
       rw [regimeWeights_succ]
       exact mul_pos
         (Finset.sum_pos'
-          (fun u (_ : u ∈ Finset.univ) ↦ le_of_lt (mul_pos (ih u) (pmf_val_toReal_pos (hP u t)
-            (PMF.apply_ne_top _ _))))
+          (fun u (_ : u ∈ Finset.univ) ↦ le_of_lt (mul_pos (ih u)
+            (ENNReal.toReal_pos_iff.mpr
+              ⟨lt_of_le_of_ne zero_le (Ne.symm (hP u t)), Ne.lt_top (PMF.apply_ne_top _ _)⟩)))
           ⟨default, Finset.mem_univ default, mul_pos (ih default)
-            (pmf_val_toReal_pos (hP default t) (PMF.apply_ne_top _ _))⟩)
-        (pmf_val_toReal_pos (hL t _) (PMF.apply_ne_top _ _))
+            (ENNReal.toReal_pos_iff.mpr
+              ⟨lt_of_le_of_ne zero_le (Ne.symm (hP default t)),
+                Ne.lt_top (PMF.apply_ne_top _ _)⟩)⟩)
+        (ENNReal.toReal_pos_iff.mpr
+          ⟨lt_of_le_of_ne zero_le (Ne.symm (hL t _)), Ne.lt_top (PMF.apply_ne_top _ _)⟩)
 
 omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
 private lemma regimeWeights_sum_pos {init : PMF Bool} {P : Bool → PMF Bool} {L : Bool → PMF β}
@@ -602,8 +593,18 @@ opens without bias toward either regime. -/
 theorem regimeStationaryPrior_isFixedPoint (P : Bool → PMF Bool)
     (hab : 0 < (P false true).toReal + (P true false).toReal) :
     filterPredict P (regimeStationaryPrior P) = regimeStationaryPrior P := by
-  have h1 := pmfRow_sum P false
-  have h2 := pmfRow_sum P true
+  have h1 : (P false true).toReal + (P false false).toReal = 1 := by
+    have h : ∑ a : Bool, (P false) a = 1 := by
+      simpa [tsum_fintype] using PMF.tsum_coe (P false)
+    rw [Fintype.sum_bool] at h
+    rw [← ENNReal.toReal_add (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _), h]
+    norm_num
+  have h2 : (P true true).toReal + (P true false).toReal = 1 := by
+    have h : ∑ a : Bool, (P true) a = 1 := by
+      simpa [tsum_fintype] using PMF.tsum_coe (P true)
+    rw [Fintype.sum_bool] at h
+    rw [← ENNReal.toReal_add (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _), h]
+    norm_num
   have hne : (P false true).toReal + (P true false).toReal ≠ 0 := ne_of_gt hab
   have hvT : regimeStationaryPrior P true
       = (P false true).toReal / ((P false true).toReal + (P true false).toReal) := by

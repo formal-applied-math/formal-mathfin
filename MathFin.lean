@@ -45,6 +45,7 @@ public import MathFin.Probability.Brownian.TiltedBrownianMaximum
 -- kernels (Saporito 1.1.2)
 public import MathFin.Probability.Discrete.MarkovPathMeasure
 public import MathFin.Probability.Discrete.ExceptionClustering
+public import MathFin.Probability.Discrete.RegimeFilter
 public import MathFin.Probability.Discrete.FiniteMarkovChain
 public import MathFin.Probability.Discrete.MarkovPathSpace
 public import MathFin.Probability.Discrete.FiniteMarkovErgodicity

@@ -5175,3 +5175,25 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae
+
+/-! ### The regime filter (2026-12-19) -/
+
+/-- info: 'MathFin.regimeWeights_eq_cylinderMass' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.regimeWeights_eq_cylinderMass
+
+/-- info: 'MathFin.regimePosterior_eq_cylinderMass' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.regimePosterior_eq_cylinderMass
+
+/-- info: 'MathFin.regimePosterior_eq_cylinderMass_applies' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.regimePosterior_eq_cylinderMass_applies
+
+/-- info: 'MathFin.regimeFilter_uniformInstance' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.regimeFilter_uniformInstance

@@ -306,6 +306,7 @@ import MathFin.Probability.Brownian.TiltedBrownianMaximum
 import MathFin.Probability.Brownian.NowhereDifferentiable
 import MathFin.Probability.Brownian.Reflected.ReflectedOUHalfNormal
 import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation
+import MathFin.Probability.Discrete.RegimeFilter
 
 /-!
 # The blueprint: a map of the field's landmarks

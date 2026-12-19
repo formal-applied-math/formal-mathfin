@@ -114,6 +114,25 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The two-state regime filter is the joint chain's posterior (2026-12-19)
+
+Entry `mf-regime-filter`; module `MathFin/Probability/Discrete/RegimeFilter.lean`. The
+module formalizes the regime filter of Bagaria ch. 21 §21.3: the predict–update recursion
+(`filterPredict`, `filterUpdate`, `regimePosterior`) is proved equal to the posterior of
+the joint (regime, observation) Markov chain built on the library's path law —
+`regimeWeights_eq_cylinderMass` and, normalized, `regimePosterior_eq_cylinderMass` — the
+bridge running through `markovPathMeasure_cylinder` (the tagged `thm:markov-path-law`) applied
+to the joint chain constructed by point masses (`regimeObsJoint`, `regimeObsPathMeasure`).
+Under full-support prior, transition and channel hypotheses the filter is a probability
+distribution over the regimes: `regimePosterior_nonneg`, `regimePosterior_sum_eq_one`,
+`regimePosterior_mem_Icc`; the stationary prior implied by the switching probabilities
+(`regimeStationaryPrior`) is proved a fixed point of the predict step
+(`regimeStationaryPrior_isFixedPoint`), and `regimeFilter_uniformInstance` witnesses that
+every hypothesis is satisfiable. Not proved: the delay approximation `ln(1/α)/D` of
+eq. (21.2) — its Kullback–Leibler rate for Gaussian channels is
+`MathFin.kl_gaussianReal_var_ratio`, which the module cites rather than restates. Corpus
+counts: 1164 → 1165 (this entry).
+
 ### Stochastic DCF and the finite-horizon FTAP (2026-12-14)
 
 The DCF modules formalize discrete-time valuation before financing and firm income taxes.
