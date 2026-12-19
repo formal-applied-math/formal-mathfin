@@ -3308,14 +3308,14 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Gocsei-Sahel spot/strike proxy (Gocsei & Sahel 2010, arXiv:1008.3880, sections 2-3.2, Proposition A.1, eq. (13); the equity-dividend area, cf. Hull ch. 21, Binomial Tree for Stock Paying Known Dividends)",
+        "reference": "Gocsei-Sahel spot/strike proxy (Gocsei & Sahel 2010, arXiv:1008.3880, sections 2-3.2, Proposition A.1, eq. (13); the equity-dividend area, cf. Hull's lecture slides, ch. 21 slide 16, Binomial Tree for Stock Paying Known Dividends)",
         "citations": [
           {
             "key": "GocseiSahel2010"
           },
           {
-            "key": "Hull",
-            "locator": "ch. 21"
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 21 slide 16"
           }
         ],
         "difficulty": "intermediate",

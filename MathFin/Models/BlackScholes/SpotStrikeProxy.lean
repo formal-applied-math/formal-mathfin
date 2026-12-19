@@ -78,8 +78,9 @@ or more are out of scope.
   for pricing vanillas*][GocseiSahel2010], §2-3.2 (the proxy and the 2×2 system, eqs.
   (4)-(10)), Proposition A.1 and eq. (13) (the recursion step and the smoothing of the
   sensitivities).
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 21, "Binomial Tree for
-  Stock Paying Known Dividends" (the dividend-adjusted tree, contrast).
+* [J. C. Hull, *Options, Futures, and Other Derivatives 11th edition, lecture
+  slides*][HullOFOD11eSlides], ch. 21 slide 16, "Binomial Tree for Stock Paying Known
+  Dividends" (the dividend-adjusted tree, contrast).
 
 ## Tags
 
