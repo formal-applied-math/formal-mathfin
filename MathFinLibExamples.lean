@@ -20,7 +20,8 @@ public import MathFinLibExamples.Tour
 # Worked examples
 
 Demonstrations of the library's public API, built by default with `lake build`. Each file imports
-only the umbrella `MathFinLib`, as a downstream project would. Nothing in `MathFinLib/` imports them.
+only the umbrella `MathFinLib`, as a downstream project would. Nothing in `MathFinLib/`
+imports them.
 Each application states what the library supplies and what it does not.
 
 * `Tour`: five representative theorems (Black–Scholes delta, minimum variance, Gaussian VaR,

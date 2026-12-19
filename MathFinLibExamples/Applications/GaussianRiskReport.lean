@@ -36,10 +36,10 @@ and it exhibits one such pair, so it is not a statement about an empty class.
 
 ## What the library supplies
 
-* `MathFinLib.valueAtRisk_of_hasLaw_gaussianReal`, `expectedShortfall_of_hasLaw_gaussianReal`: VaR and
-  ES of a Gaussian loss are the closed forms `gaussianVaR` and `gaussianCVaR` at `Φ⁻¹(α)`.
-* `MathFinLib.measureReal_valueAtRisk_lt`, `expectedShortfall_eq_setIntegral_tail`: without atoms the
-  tail `{L > VaR_α(L)}` has mass `1 − α`, and ES is the mean of `L` over it, the Acerbi–Tasche
+* `MathFinLib.valueAtRisk_of_hasLaw_gaussianReal`, `expectedShortfall_of_hasLaw_gaussianReal`: the VaR
+  and ES of a Gaussian loss are the closed forms `gaussianVaR` and `gaussianCVaR` at `Φ⁻¹(α)`.
+* `MathFinLib.measureReal_valueAtRisk_lt`, `expectedShortfall_eq_setIntegral_tail`: without atoms
+  the tail `{L > VaR_α(L)}` has mass `1 − α`, and ES is the mean of `L` over it, the Acerbi–Tasche
   formula `expectedShortfall_eq_acerbiTasche` with its correction term gone.
 * `MathFinLib.hasLaw_portfolio_gaussianReal`: a linear combination of a Gaussian vector is Gaussian,
   with the Markowitz variance.

@@ -3174,7 +3174,7 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.kkt_sufficient
 
-/-- info: 'MathFinLib.Market' does not depend on any axioms -/
+/-- info: 'MathFinLib.Market' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market
 

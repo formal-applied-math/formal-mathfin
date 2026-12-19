@@ -37,8 +37,8 @@ their correlation. This file
 * `MathFinLib.isConstrainedVarianceCriticalPoint_minVarWeightTwo`: `w*` satisfies the Lagrangian
   first-order condition under the budget constraint.
 * `MathFinLib.portfolioVarTwo_eq_variance`: the closed form is the variance of the portfolio return.
-* `MathFinLib.gaussianPair`, `variance_gaussianPair`, `covariance_gaussianPair`: a pair of returns with
-  any given volatilities and correlation, on the Cholesky pair.
+* `MathFinLib.gaussianPair`, `variance_gaussianPair`, `covariance_gaussianPair`: a pair of returns
+  with any given volatilities and correlation, on the Cholesky pair.
 
 ## What it does not
 

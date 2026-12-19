@@ -22,7 +22,8 @@ example leaves out. `Provenance` is that shared record: each example's sheet ext
 ## Source
 
 The shape of the file follows the capped-call example
-(`MathFinLibExamples/Applications/CappedCall.lean`), whose sheet first carried the `unmodelled` list.
+(`MathFinLibExamples/Applications/CappedCall.lean`), whose sheet first carried the
+`unmodelled` list.
 -/
 
 @[expose] public section
