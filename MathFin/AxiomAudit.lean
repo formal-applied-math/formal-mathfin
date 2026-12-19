@@ -5233,3 +5233,15 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.impliedVol_exDate_gt
+
+/-! ### Log price calibrated to the futures curve (2026-12-20) -/
+
+/-- info: 'MathFin.expectedSpot_eq_futures' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.expectedSpot_eq_futures
+
+/-- info: 'MathFin.futures_repriced_by_forwardMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.futures_repriced_by_forwardMeasure

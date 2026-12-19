@@ -6424,6 +6424,36 @@ payoff convergence and a concrete Markov-state instance are not proved and stay 
 the `thm:longstaff-schwartz` frontier node. The entry adds one result and one `full` result
 to the corpus.
 
+### The time-dependent-level log price calibrated to the futures curve (2026-12-20)
+
+One `full` entry, `mf-log-price-futures-calibration`, in
+`MathFin/Models/Forwards/LogPriceFuturesCalibration.lean`. The commodity model of Hull's
+ch. 35 — the log spot is an Ornstein–Uhlenbeck process around a deterministic
+time-dependent level, `d ln S = [q(t) − a·ln S] dt + s dz`, calibrated to the quoted
+futures curve by the principle that the expected commodity price equals the futures
+price. Writing `L` for the log futures curve, the calibrated level is
+`calibLevel L a s t = L t − (s²/(4a))·(1 − e^{−2at})` — the log futures curve minus half
+the Vasicek variance of the log spot, because the futures price is the mean of `exp` (the
+exponential where the Hull–White bond proof of `reprices_curve` has a minus one); the
+drift that produces it is `levelTheta L a s t = L'(t) + a·L(t) − (s²/4)·(1 + e^{−2at})`.
+The closed form solves the level ODE `α' = q − aα` pointwise
+(`calibLevel_solves_ODE`, verified by differentiation), uniqueness
+(`HullWhite.deterministic_eq_of_solves_ODE`) makes it the deterministic part of the log
+spot started at `L 0` (`level_mean_eq_logFutures`), and the Gaussian exponential moment
+reprices the curve exactly (`expectedSpot_eq_futures`: `𝔼[S_T] = exp(L T)`, with
+`F₀ = exp ∘ L` the quoted curve; `futures_repriced_by_forwardMeasure`: the
+`T`-forward-measure mean of the spot at the constant bank account `e^{ρT}` equals
+`exp(L T)`, through `forwardMeasure_price`). The corpus counts before and after: 1164 →
+1165 theorems, 1115 → 1116 full.
+The log spot is carried in its Wiener representation (the SDE bridge is cited, not
+proven, as in `SchwartzOneFactor`); the bank account is deterministic, where the
+`T`-forward measure coincides with the pricing measure, and the stochastic-rate version
+(the joint law of spot and bank account) is not proved; uniqueness of the calibrated
+drift is not proved; Schwartz (1997) is cited as the constant-level precedent and was
+not read (image-only scan), nothing transcribed from it. Hull's process and calibration
+principle are read from the ch. 35 slide text runs (the equation bodies of the deck's
+images are not extractable); the equation number 35.1 follows the chapter's numbering.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
