@@ -4070,6 +4070,13 @@
       "input_hash": "da78a50030fa333f92886f88dc0260bf375d5c6db6856eaf53722d2ad85e3133",
       "verified_at_commit": "5a0ae0b"
     },
+    "mf-gocsei-sahel-proxy": {
+      "benchmark_file": "black_scholes.json",
+      "date": "2026-12-19",
+      "elapsed_s": 3.9,
+      "input_hash": "babcebb950dfb1b1425ac993d04bcb69011ea7d66c511b3aa1dd2cf6d31b5c6e",
+      "verified_at_commit": "455a48f"
+    },
     "mf-gompertz-cumulative-force": {
       "benchmark_file": "actuarial.json",
       "date": "2026-12-05",
