@@ -6352,6 +6352,31 @@ payoff convergence and a concrete Markov-state instance are not proved and stay 
 the `thm:longstaff-schwartz` frontier node. The entry adds one result and one `full` result
 to the corpus.
 
+### Natural SVI and SVI-JW reparametrisations (2026-12-20)
+
+One `full` entry, `mf-svi-jw-reparametrisation`, in
+`MathFin/Models/ModelFree/SVI/Market/NaturalJW.lean`. The natural SVI slice of
+Gatheral-Jacquier (3.2) is the raw SVI slice under the explicit map of Lemma 3.1 (3.3)
+(`MathFin.SVI.variance_rawOfNatural`), the two maps invert each other on the stated domains
+(`MathFin.SVI.naturalOfRaw_rawOfNatural`, `MathFin.SVI.rawOfNatural_naturalOfRaw`), the
+positive-variance gate translates to the natural parameters
+(`MathFin.SVI.naturalVarianceGate_iff`, `MathFin.SVI.varianceGate_rawOfNatural`), and a gated
+natural slice with a convex smile and the wing bound is realised as a market
+(`MathFin.SVI.exists_market_of_naturalVarianceGate`), through the butterfly-free sign formula
+(`MathFin.SVI.butterflyFreeFormula_rawOfNatural`) and the market realisation node
+(`MathFin.SVI.exists_market_of_butterflyFreeFormula`). The SVI-JW parameters
+(`MathFin.SVI.JWParams`, `MathFin.SVI.jwOfRaw`) carry the at-the-money total variance
+(`MathFin.SVI.jw_v_eq_variance_zero`) and skew (`MathFin.SVI.jw_psi_eq_slope`,
+`MathFin.SVI.jw_psi_eq_deriv`). The Section 5.1 butterfly fix (`MathFin.SVI.jwFix`,
+`MathFin.SVI.rawOfJWFix`) lands on exactly the SSVI slice at at-the-money variance `vt`
+(`MathFin.SVI.variance_rawOfJWFix`), satisfies the polynomial gate automatically
+(`MathFin.SVI.varianceGate_rawOfJWFix`), reads back through the SVI-JW map
+(`MathFin.SVI.jwOfRaw_rawOfJWFix`, `MathFin.SVI.jwFix_min_variance`), and is realised as a
+market under the translated wing bound `sqrt(vt)(pt + 2 psi t) < 2`
+(`MathFin.SVI.exists_market_of_jwFix`). The paper's general Lemma 3.2 inverse from raw to
+natural parameters (sign branches, `m != 0`) and the skew-scaling heuristic are not proved.
+The entry adds one result and one `full` result to the corpus.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records

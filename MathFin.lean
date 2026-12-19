@@ -995,6 +995,8 @@ public import MathFin.Models.ModelFree.SVI.Certificate.FiniteCertificate
 public import MathFin.Probability.Analysis.RealRoots.HermiteIdentity
 public import MathFin.Probability.Analysis.RealRoots.ImaginaryTraceSignature
 public import MathFin.Models.ModelFree.SVI.Market.MarketRealisation
+-- Natural SVI and SVI-JW reparametrisations (Gatheral-Jacquier Section 3) and the butterfly fix
+public import MathFin.Models.ModelFree.SVI.Market.NaturalJW
 public import MathFin.Models.ModelFree.SVI.Certificate.Matrices
 public import MathFin.Models.ModelFree.SVI.Certificate.MatrixCertificate
 public import MathFin.Probability.Analysis.RealRoots.MatrixSignature

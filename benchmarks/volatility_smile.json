@@ -545,6 +545,28 @@
         }
       }
     },
+{
+    "id": "mf-svi-jw-reparametrisation",
+    "name": "Natural SVI and SVI-JW Are Raw SVI Under Explicit Parameter Maps, With the Butterfly Fix Realised as a Market",
+    "domain": "mathematical_finance",
+    "description": "The natural SVI slice of Gatheral-Jacquier (3.2) is the raw SVI slice under the explicit parameter map of Lemma 3.1 (3.3), and the SVI-JW parameters (3.5) restate a raw slice's at-the-money variance, skew and wing slopes. For natural parameters with zeta > 0, rho^2 < 1 and omega >= 0, the mapped slice's total variance is the printed natural formula at every log-strike (variance_rawOfNatural), the Lemma 3.1 maps invert each other on the stated domains (naturalOfRaw_rawOfNatural, rawOfNatural_naturalOfRaw), the polynomial positive-variance gate translates to the natural parameters (naturalVarianceGate_iff), and a gated natural slice with a convex smile and the wing bound omega*zeta*(1+rho)/2 < 2 is realised as a market with unit numeraire, a nonnegative asset of forward one and a pricing measure whose calls at every positive strike are the mapped slice's smile (exists_market_of_naturalVarianceGate), through the butterfly-free sign formula and the market realisation node exists_market_of_butterflyFreeFormula. The SVI-JW map jwOfRaw reads off the at-the-money total variance (vt = w(0)/t, jw_v_eq_variance_zero) and the at-the-money skew (psi = w'(0)/(2 sqrt w(0)), jw_psi_eq_slope, jw_psi_eq_deriv). The Section 5.1 butterfly fix (call wing c' = p + 2 psi, minimum variance vt*4*p*c'/(p + c')^2) lands on exactly the SSVI slice with theta = vt, phi = 2(p + psi)/sqrt(vt), rho = psi/(p + psi) (variance_rawOfJWFix), satisfies the positive-variance gate automatically (varianceGate_rawOfJWFix: the fixed slice has a = vt(1 - rho^2)/2 > 0), reads back through the SVI-JW map to the fixed set (jwOfRaw_rawOfJWFix, jwFix_min_variance), and with a convex smile and the translated wing bound sqrt(vt)*(p + 2 psi) < 2 is realised as a market (exists_market_of_jwFix).",
+    "code": {
+      "lean": "import MathFin.Models.ModelFree.SVI.Market.NaturalJW\n\nopen MathFin MathFin.SVI MathFin.Contracts MeasureTheory Set\n\n/-- **A natural SVI slice satisfying its conditions is realised as a market.** Re-export of\n    `MathFin.SVI.exists_market_of_naturalVarianceGate`. -/\ntheorem svi_natural_slice_market {χ : NatParams} (hζ : 0 < χ.zeta) (hρ : χ.rho ^ 2 < 1)\n    (hω : 0 ≤ χ.omega) (hg : naturalVarianceGate χ)\n    (hc : ConvexOn ℝ (Ioi 0) (bsSmile (rawOfNatural χ)))\n    (htail : χ.omega * χ.zeta * (1 + χ.rho) / 2 < 2) :\n    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧\n      (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧\n      M.price Q (.pay 1 (.obs () 1)) = 1 ∧\n      ∀ k > 0, M.price Q (europeanCall k 1) = bsSmile (rawOfNatural χ) k :=\n  exists_market_of_naturalVarianceGate hζ hρ hω hg hc htail"
+    },
+    "metadata": {
+      "chapter": 9,
+      "reference": "Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces (2014), Section 3.2 and 3.3 (the natural slice, the Lemma 3.1 maps and the SVI-JW parameters) and Section 5.1 for the butterfly fix.",
+      "citations": [
+        {
+          "key": "GatheralJacquier2014",
+          "locator": "Sections 3.2, 3.3 and 5.1"
+        }
+      ],
+      "difficulty": "intermediate",
+      "formalization_status": "full",
+      "formalization_scope": "Full formal proof. Natural SVI (3.2), the Lemma 3.1 maps (3.3)/(3.4), the SVI-JW parameters (3.5) in their derivative form, and the Section 5.1 butterfly fix, in MathFin/Models/ModelFree/SVI/Market/NaturalJW.lean. SCOPE. (1) The paper's general inverse Lemma 3.2 from raw to natural parameters is not formalised: it needs sign branches and an m != 0 condition; only the fixed-slice inverse (the butterfly-fix round trip) is. (2) The printed skew form (1/sqrt w)(b/2)(-m/sqrt(m^2+sigma^2) + rho) is stated in the equivalent derivative form; the two agree by jw_psi_eq_slope. (3) One slice and one expiry parameter t: no surface, and the market realisations are at maturity one with unit numeraire, the setting of the bridge node exists_market_of_butterflyFreeFormula. (4) The natural gate is the translated polynomial gate of the raw library, and the butterfly fix does not remove smile convexity or the wing bound: both stay hypotheses of the market realisations. (5) The skew-scaling heuristic of the scan row is an expansion with no stated error and is not formalised."
+    }
+  },
     {
       "id": "mf-implied-vol-exists-unique",
       "name": "The Implied Volatility of a Market's Call Exists and Is Unique",
