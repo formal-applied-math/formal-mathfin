@@ -118,7 +118,7 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 Corpus `mf-gocsei-sahel-proxy`: `MathFin/Models/BlackScholes/SpotStrikeProxy.lean`. The
 first-order content of the Gocsei-Sahel spot/strike adjustment (arXiv:1008.3880,
-sections 2.1-3.2, Proposition A.1, eq. (13)): `gsDividendSensitivity` proves the
+sections 2-3.2, Proposition A.1, eq. (13)): `gsDividendSensitivity` proves the
 recursion step's derivative in the dividend at zero is `-e^{-rt} Phi(d_1 - sigma t/sqrt T)`
 via the smoothed delta `integral_Phi_bsd1_mul_exp_gaussianReal` (built on
 `integral_Phi_smul_add_gaussianReal`, the smoothing of the normal distribution function
@@ -126,7 +126,7 @@ over a Gaussian); `gsProxyCoef_solve`/`gsProxyCoef_unique` prove the paper's clo
 coefficients solve the 2x2 system (delta-matching + the dividend-adjusted parity
 constraint of `gsProxyCoef_parity`) uniquely; `marketPrice_gsProxy` prices the call
 contract at the adjusted spot and strike in the Black-Scholes market (the bridge through
-`price_europeanCall_constGirsanovMeasure`) with dividend-derivative
+`price_europeanCall_eq_bsCallFormula`) with dividend-derivative
 `Phi(d_1) a - e^{-rT} Phi(d_2) b`, and `spotStrikeProxy_firstOrder` instantiates it at the
 closed-form coefficients, so the proxy's first-order dividend-sensitivity is the exact
 one; `shiftedLognormal_moments` gives the three moments of the paper's moment-matching

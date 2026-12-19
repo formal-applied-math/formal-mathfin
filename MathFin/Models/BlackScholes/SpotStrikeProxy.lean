@@ -75,9 +75,11 @@ or more are out of scope.
 ## References
 
 * [A. Gocsei, F. Sahel, *Analysis of the sensitivity to discrete dividends: A new approach
-  for pricing vanillas*][GocseiSahel2010], §2.1-3.2 (the proxy and the 2×2 system, eqs.
+  for pricing vanillas*][GocseiSahel2010], §2-3.2 (the proxy and the 2×2 system, eqs.
   (4)-(10)), Proposition A.1 and eq. (13) (the recursion step and the smoothing of the
   sensitivities).
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 21, "Binomial Tree for
+  Stock Paying Known Dividends" (the dividend-adjusted tree, contrast).
 
 ## Tags
 
@@ -117,7 +119,7 @@ noncomputable def gsProxyCoefB (S K r σ T t : ℝ) : ℝ :=
 
 /-- The denominator `Φ(d₁) − Φ(d₂)` is positive for positive volatility and maturity:
 `d₁ − d₂ = σ√T > 0` and `Φ` is strictly increasing. -/
-theorem gsPhiDenom_pos {σ τ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) (S K r : ℝ) :
+private theorem gsPhiDenom_pos {σ τ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) (S K r : ℝ) :
     0 < Phi (bsd1 S K r σ τ) - Phi (bsd2 S K r σ τ) := by
   have hd : bsd2 S K r σ τ < bsd1 S K r σ τ := by
     unfold bsd2
@@ -160,7 +162,8 @@ theorem gsProxyCoef_solve {S K r σ T t : ℝ} (hσ : 0 < σ) (hT : 0 < T) :
 
 /-- **The 2×2 system has a unique solution**: two pairs satisfying the delta-matching and
 parity equations of `gsProxyCoef_solve` agree. The system matrix's determinant is
-`e^{−rT}(Φ(d₁) − Φ(d₂))`, nonzero by `gsPhiDenom_pos`. -/
+`−e^{−rT}(Φ(d₁) − Φ(d₂))`, nonzero since `gsPhiDenom_pos` makes the second factor
+positive. -/
 theorem gsProxyCoef_unique {S K r σ T t : ℝ} (hσ : 0 < σ) (hT : 0 < T)
     {a b a' b' : ℝ}
     (h1 : Phi (bsd1 S K r σ T) * a - rexp (-r * T) * Phi (bsd2 S K r σ T) * b
@@ -355,25 +358,21 @@ theorem integral_Phi_smul_add_gaussianReal (μ s m : ℝ) (v : ℝ≥0) :
       = Phi ((μ + s * m) / Real.sqrt (1 + s ^ 2 * v)) := by
   set Tw : ℝ≥0 := ⟨1 + s ^ 2 * (v : ℝ), by positivity⟩ with hTwdef
   set ν : Measure ℝ := gaussianReal m v
-  -- the product space, with the `N(m, v)` coordinate first and the standard normal second
   have hY : HasLaw (fun ω : ℝ × ℝ ↦ ω.2) (gaussianReal 0 1) (ν.prod (gaussianReal 0 1)) :=
     measurePreserving_snd.hasLaw
   have hX : HasLaw (fun ω : ℝ × ℝ ↦ ω.1) ν (ν.prod (gaussianReal 0 1)) :=
     measurePreserving_fst.hasLaw
-  -- the linear form `ω ↦ -s·ω.1 + ω.2` is `N(-s·m, 1 + s²v)`
   have hlin := (indepFun_prod (μ := ν) (ν := gaussianReal 0 1)
       (X := fun z : ℝ ↦ -s * z) (Y := fun z : ℝ ↦ z)
       (by fun_prop : Measurable fun z : ℝ ↦ -s * z) measurable_id).hasLaw_fun_add
       (gaussianReal_const_mul hX (-s)) hY
   rw [gaussianReal_conv_gaussianReal] at hlin
-  -- `hlin`'s law: N(-s·m + 0, ((-s)²)·v + 1) over the product ν ×ᵖ N(0,1)
   have hlaw : gaussianReal (-s * m + 0) (NNReal.mk ((-s) ^ 2) (sq_nonneg (-s)) * v + 1)
       = gaussianReal (-s * m) Tw := by
     rw [add_zero, hTwdef]
     exact congrArg _ (NNReal.eq
       (by ring : ((-s) ^ 2 * (v : ℝ)) + 1 = 1 + s ^ 2 * (v : ℝ)))
   rw [hlaw] at hlin
-  -- the half-plane as the preimage of `Iic μ` under the linear form
   have hset : {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1}
       = (fun ω : ℝ × ℝ ↦ -s * ω.1 + ω.2) ⁻¹' (Set.Iic μ) := by
     ext ω
@@ -384,7 +383,6 @@ theorem integral_Phi_smul_add_gaussianReal (μ s m : ℝ) (v : ℝ≥0) :
         ((fun ω : ℝ × ℝ ↦ -s * ω.1 + ω.2) ⁻¹' (Set.Iic μ))
       = gaussianReal (-s * m) Tw (Set.Iic μ) :=
     hlin.measure_eq measurableSet_Iic
-  -- the slices over the first coordinate are the `Φ`-tails
   have hslice : ∀ a : ℝ, (gaussianReal 0 1) (Prod.mk a ⁻¹' {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1})
       = ENNReal.ofReal (Phi (μ + s * a)) := by
     intro a
@@ -475,7 +473,7 @@ theorem integral_Phi_bsd1_mul_exp_gaussianReal {S K r σ τ : ℝ} (hS : 0 < S) 
   field_simp
   ring
 
-/-! ### The first dividend sensitivity -/
+/-! ### Domination bounds for the difference quotients -/
 
 /-- `Φ` is bounded in absolute value by `1`. -/
 private lemma abs_Phi_le_one (x : ℝ) : |Phi x| ≤ 1 :=
@@ -537,7 +535,6 @@ theorem gsDividendSensitivity {S K r σ T t : ℝ} (hS : 0 < S) (hK : 0 < K)
     set τ : ℝ := T - t with hτdef
     have hτ : 0 < τ := by rw [hτdef]; linarith
     have hSexp : ∀ u : ℝ, 0 < S * rexp u := fun u ↦ mul_pos hS (Real.exp_pos u)
-    -- measurability and integrability of the integrand families
     have hmeasF : ∀ C : ℝ, Measurable
         (fun u : ℝ ↦ bsCallFormula K r σ (S * rexp u - C) τ) := by
       intro C
@@ -585,7 +582,6 @@ theorem gsDividendSensitivity {S K r σ T t : ℝ} (hS : 0 < S) (hK : 0 < K)
         exact hb u
     have hintF0 : Integrable (fun u : ℝ ↦ bsCallFormula K r σ (S * rexp u) τ)
         (gaussianReal m v) := hintF 0 |>.congr (Filter.Eventually.of_forall fun u ↦ by simp)
-    -- the pointwise `C`-derivative at `C = 0`: the smoothed delta
     have hpt : ∀ u : ℝ, HasDerivAt
         (fun C : ℝ ↦ bsCallFormula K r σ (S * rexp u - C) τ)
         (-(Phi (bsd1 (S * rexp u) K r σ τ))) 0 := by
@@ -606,7 +602,6 @@ theorem gsDividendSensitivity {S K r σ T t : ℝ} (hS : 0 < S) (hK : 0 < K)
       rw [show Phi (bsd1 (S * rexp u) K r σ τ) * (-1 : ℝ)
           = -(Phi (bsd1 (S * rexp u) K r σ τ)) from by ring] at hcomp
       exact hcomp
-    -- the limit evaluates to `Φ` of the shifted quotient (`gsD`)
     have hinner : ∫ u, Phi (bsd1 (S * rexp u) K r σ τ) ∂(gaussianReal m v)
         = Phi (gsD S K r σ T t) := by
       rw [integral_Phi_bsd1_mul_exp_gaussianReal hS hK hσ hτ m v, gsD, bsd1]
@@ -621,7 +616,6 @@ theorem gsDividendSensitivity {S K r σ T t : ℝ} (hS : 0 < S) (hK : 0 < K)
       rw [hsT]
       field_simp [hσ.ne', hsTne]
       ring
-    -- the global dominator: `3 + (2K/S)·e^{−rτ}·e^{−u}`, integrable under the Gaussian
     have hbound : ∀ C : ℝ, C ≠ 0 → ∀ u : ℝ,
         ‖(bsCallFormula K r σ (S * rexp u - C) τ - bsCallFormula K r σ (S * rexp u) τ) / C‖
         ≤ 3 + (2 * K / S) * rexp (-(r * τ)) * rexp (-u) := by
@@ -713,7 +707,6 @@ theorem gsDividendSensitivity {S K r σ T t : ℝ} (hS : 0 < S) (hK : 0 < K)
         have hb2 : (1 : ℝ) ≤ 3 + (2 * K / S) * rexp (-(r * τ)) * rexp (-u) := by
           linarith [show (0 : ℝ) ≤ (2 * K / S) * rexp (-(r * τ)) * rexp (-u) from by positivity]
         exact (div_le_one hCabs).2 h1' |>.trans hb2
-    -- dominated convergence on the difference quotients along `𝓝[≠] 0`
     have hmeasQ : ∀ C : ℝ, Measurable (fun u : ℝ ↦
         (bsCallFormula K r σ (S * rexp u - C) τ - bsCallFormula K r σ (S * rexp u) τ) / C) := by
       intro C
@@ -745,7 +738,6 @@ theorem gsDividendSensitivity {S K r σ T t : ℝ} (hS : 0 < S) (hK : 0 < K)
         refine hlim.congr' ?_
         filter_upwards with C
         simp [slope, sub_zero, inv_mul_eq_div]
-    -- assemble: the slope of the smoothing converges to the discounted shifted delta
     have hint : HasDerivAt
         (fun C : ℝ ↦ ∫ u, bsCallFormula K r σ (S * rexp u - C) τ ∂(gaussianReal m v))
         (-(Phi (gsD S K r σ T t))) 0 := by
@@ -792,7 +784,6 @@ private lemma hasDerivAt_bsCallFormula_proxyCurve {S K r σ τ : ℝ} (hS : 0 < 
     filter_upwards with c
     simp only [Pi.add_apply]
   have hK0 : K + b * 0 ≠ 0 := by rw [mul_zero, add_zero]; exact hK.ne'
-  -- the log-quotient along the curve and its derivative
   have hlog : HasDerivAt (fun c : ℝ ↦ Real.log ((S + a * c) / (K + b * c)))
       (a / S - b / K) 0 := by
     have hquot : HasDerivAt (fun c : ℝ ↦ (S + a * c) / (K + b * c))
@@ -810,7 +801,6 @@ private lemma hasDerivAt_bsCallFormula_proxyCurve {S K r σ τ : ℝ} (hS : 0 < 
     rw [show ((S / K)⁻¹ * ((a * K - S * b) / (K ^ 2)) : ℝ) = a / S - b / K from by
       field_simp] at hcomp
     exact hcomp
-  -- `d₁` along the curve, and `d₂` = it minus the volatility term
   have hd1 : HasDerivAt
       (fun c : ℝ ↦ bsd1 (S + a * c) (K + b * c) r σ τ)
       ((a / S - b / K) / (σ * Real.sqrt τ)) 0 := by
@@ -847,14 +837,12 @@ private lemma hasDerivAt_bsCallFormula_proxyCurve {S K r σ τ : ℝ} (hS : 0 < 
   have hprice := hnum.mul hPhi1 |>.sub ((hden.mul hPhi2).const_mul (Real.exp (-(r * τ))))
   simp only [show S + a * 0 = S from by ring,
     show K + b * 0 = K from by ring] at hprice
-  -- the function matches the closed form along the curve
   have hfunEq : (fun c : ℝ ↦ (S + a * c) * Phi (bsd1 (S + a * c) (K + b * c) r σ τ)
       - Real.exp (-(r * τ)) * ((K + b * c) * Phi (bsd2 (S + a * c) (K + b * c) r σ τ)))
       = (fun c : ℝ ↦ bsCallFormula (K + b * c) r σ (S + a * c) τ) := by
     funext c
     unfold bsCallFormula
     ring
-  -- the derivative value collapses to the canonical form via the magic identity
   have hval : Phi (bsd1 S K r σ τ) * a - rexp (-(r * τ)) * Phi (bsd2 S K r σ τ) * b
       = a * Phi (bsd1 S K r σ τ)
           + S * (gaussianPDFReal 0 1 (bsd1 S K r σ τ)
