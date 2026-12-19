@@ -114,7 +114,7 @@ noncomputable def levelTheta (L : ℝ → ℝ) (a s : ℝ) (t : ℝ) : ℝ :=
 private lemma levelTheta_continuous (L : ℝ → ℝ) (hL : ContDiff ℝ 1 L) (a s : ℝ) :
     Continuous (levelTheta L a s) := by
   obtain ⟨_, hdd⟩ := contDiff_one_iff_deriv.mp hL
-  exact ((hdd.add (hL.continuous.const_mul a))).sub
+  exact (hdd.add (hL.continuous.const_mul a)).sub
     (by fun_prop : Continuous fun t : ℝ ↦ s ^ 2 / 4 * (1 + Real.exp (-(2 * a * t))))
 
 /-- **The calibrated level solves the level ODE** (verified by differentiation): with `L`
@@ -182,33 +182,23 @@ theorem expectedSpot_eq_futures (hB : IsPreBrownianReal B μ) (L : ℝ → ℝ)
 /-- **The futures price is the `T`-forward-measure mean of the spot** (the headline): at
 the constant bank account `e^{ρT}` the calibrated model reprices the log futures curve in
 the forward-measure form, `∫ S_T ∂(forwardMeasure μ (fun _ ↦ e^{ρT})) = exp(L T)`.
-Route: `forwardMeasure_price` (`P(0,T)·𝔼^{Q^T}[S_T] = 𝔼[S_T/B_T]`) with the bank account
-deterministic, plus the Gaussian moment of `expectedSpot_eq_futures`. For a deterministic
-bank account the `T`-forward measure coincides with the pricing measure (its density is
-`1`), so this is `expectedSpot_eq_futures` in the numéraire form; the stochastic-rate
-version of the identity needs the joint law of the spot and the bank account and is not
-formalized here. -/
+Route: `forwardMeasure_expected_spot` (the constant-bank-account instance of the
+bond-numéraire change of measure, through `forwardMeasure_price`) plus the Gaussian
+moment of `expectedSpot_eq_futures`. For a deterministic bank account the `T`-forward
+measure coincides with the pricing measure (its density is `1`), so this is
+`expectedSpot_eq_futures` in the numéraire form; the stochastic-rate version of the
+identity needs the joint law of the spot and the bank account and is not formalized
+here. -/
 theorem futures_repriced_by_forwardMeasure (hB : IsPreBrownianReal B μ) (L : ℝ → ℝ)
     (hL : ContDiff ℝ 1 L) (a s ρ : ℝ) (ha : 0 < a) (𝕋 : ℝ≥0) :
     ∫ ω, Real.exp (HullWhite.shortRate hB (levelTheta L a s) a s (L 0) ha 𝕋 ω)
         ∂(forwardMeasure μ (fun _ ↦ Real.exp (ρ * (𝕋 : ℝ))))
       = Real.exp (L 𝕋) := by
   have hM := expectedSpot_eq_futures hB L hL a s ha 𝕋
-  have hP0 : 0 < ∫ ω, 1 / Real.exp (ρ * (𝕋 : ℝ)) ∂μ := by
-    simp only [integral_const, probReal_univ, one_smul]
-    positivity
-  have hp := forwardMeasure_price (B := fun _ ↦ Real.exp (ρ * (𝕋 : ℝ)))
+  have h := forwardMeasure_expected_spot (Q := μ)
+    (S_0 := Real.exp (L 𝕋) * Real.exp (-(ρ * (𝕋 : ℝ)))) (r := ρ) (T := (𝕋 : ℝ))
     (fun ω ↦ Real.exp (HullWhite.shortRate hB (levelTheta L a s) a s (L 0) ha 𝕋 ω))
-    measurable_const (fun _ ↦ Real.exp_pos _) hP0
-  simp only [integral_const, probReal_univ, one_smul] at hp
-  have hdiv : (fun ω : Ω ↦ Real.exp (HullWhite.shortRate hB (levelTheta L a s) a s
-        (L 0) ha 𝕋 ω) / Real.exp (ρ * (𝕋 : ℝ)))
-      = fun ω ↦ 1 / Real.exp (ρ * (𝕋 : ℝ)) *
-        Real.exp (HullWhite.shortRate hB (levelTheta L a s) a s (L 0) ha 𝕋 ω) := by
-    funext ω
-    rw [div_eq_mul_inv, one_div]
-    ring
-  rw [hdiv, integral_const_mul, hM] at hp
-  exact mul_left_cancel₀ (one_div_ne_zero (Real.exp_ne_zero _)) hp
+    (by rw [integral_const_mul, hM, mul_comm])
+  rwa [mul_assoc, Real.exp_neg, inv_mul_cancel₀ (Real.exp_ne_zero _), mul_one] at h
 
 end MathFin
