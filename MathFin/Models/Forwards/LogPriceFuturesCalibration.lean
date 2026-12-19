@@ -12,7 +12,8 @@ public import MathFin.Pricing.ForwardMeasure
 # The time-dependent-level log price calibrated to the futures curve
 
 The commodity model of Hull's energy-and-commodities chapter: the log spot price is an
-Ornstein–Uhlenbeck process around a deterministic, time-dependent level `q(t)`,
+Ornstein–Uhlenbeck process around a deterministic, time-dependent drift forcing `q(t)`
+(the reversion level is `q(t) / a`),
 
   `d ln S = [q(t) − a·ln S] dt + s dz`,
 
@@ -103,7 +104,8 @@ noncomputable def calibLevel (L : ℝ → ℝ) (a s t : ℝ) : ℝ :=
 /-- **The calibrated drift** `q(t)` — the ODE forcing whose particular solution is the
 calibrated level: `q(t) = L'(t) + a·L(t) − (s²/4)·(1 + e^{−2at})`. The convexity term has
 the sign opposite to the Hull–White short-rate drift `theta f0 κ σ`: repricing the bond
-curve pushes the mean *up*, repricing the futures curve pulls the level *down*. -/
+curve pushes the mean *up*, repricing the futures curve pulls the level *down*. Defined
+with `deriv` (total, junk off-curve); every theorem below binds `hL : ContDiff ℝ 1 L`. -/
 noncomputable def levelTheta (L : ℝ → ℝ) (a s : ℝ) (t : ℝ) : ℝ :=
   deriv L t + a * L t - s ^ 2 / 4 * (1 + Real.exp (-(2 * a * t)))
 
