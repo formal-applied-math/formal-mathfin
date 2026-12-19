@@ -6569,6 +6569,13 @@
       "input_hash": "b1aaddc01a0d4cafd4af9b69195a23b2a90482ae731b3fd3790349d652be99da",
       "verified_at_commit": "35780cc"
     },
+    "mf-svi-jw-reparametrisation": {
+      "benchmark_file": "volatility_smile.json",
+      "date": "2026-12-19",
+      "elapsed_s": 4.1,
+      "input_hash": "a428a394f1ab3f3d7b43410db123ee02e0b26c3e157974408ba695e2d04c2a8e",
+      "verified_at_commit": "637da79"
+    },
     "mf-svi-slice-shape": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-17",
