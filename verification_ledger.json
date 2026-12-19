@@ -6565,9 +6565,9 @@
     "mf-svi-crossing-quartic": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-19",
-      "elapsed_s": 4.3,
-      "input_hash": "e372f15feb858228b9a05f47b3547574279ba0c85d3503506334bbbf0598447f",
-      "verified_at_commit": "e14ff26"
+      "elapsed_s": 3.8,
+      "input_hash": "5d53044e67e565a00ce2ec8435e09810e2aec35f9a00a5f49d1b8e7a64e3e805",
+      "verified_at_commit": "1242472"
     },
     "mf-svi-durrleman-sign-formula": {
       "benchmark_file": "volatility_smile.json",
