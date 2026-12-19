@@ -416,7 +416,8 @@ private theorem v3PositionValue_self (L a s : ℝ) : v3PositionValue L a a s = 0
 
 /-- **Adjacent equal-liquidity ranges merge**: a position of liquidity `L` over `[a, b]` next
 to one of the same liquidity over `[b, c]` is worth, at every square-root price `s`, exactly
-the single position of liquidity `L` over `[a, c]`. The liquidity is a step function of price,
+the single position of liquidity `L` over `[a, c]`. The lower boundary is positive, as a
+position's range is (`0 < a`, matching `eval_lpPayoff`). The liquidity is a step function of price,
 constant on ranges and jumping at range boundaries by the net position sizes; over a span
 covered by equal-liquidity steps, the value is the sum of the per-range pieces, and the pieces
 telescope into one. -/
@@ -455,7 +456,7 @@ theorem v3PositionValue_merge {L a b c s : ℝ} (ha : 0 < a) (hab : a ≤ b) (hb
     ring
 
 /-- **A ladder of adjacent equal-liquidity ranges is one range**: for boundaries
-`t 0 ≤ t 1 ≤ … ≤ t n`, the sum of the per-range position values of liquidity `L` equals the
+`0 < t 0 ≤ t 1 ≤ … ≤ t n`, the sum of the per-range position values of liquidity `L` equals the
 single position value over the whole span `[t 0, t n]` — the value over a price span is the
 sum of its per-range pieces, telescoping over the lattice. -/
 theorem v3PositionValue_ladder (L : ℝ) (t : ℕ → ℝ) (s : ℝ) (n : ℕ) (ht0 : 0 < t 0)
