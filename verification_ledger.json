@@ -4074,8 +4074,8 @@
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-19",
       "elapsed_s": 3.9,
-      "input_hash": "babcebb950dfb1b1425ac993d04bcb69011ea7d66c511b3aa1dd2cf6d31b5c6e",
-      "verified_at_commit": "455a48f"
+      "input_hash": "e304c7900b3babe56059e42c215c41ba0bd2c2b2021a557f2a57ce86ecc900bc",
+      "verified_at_commit": "ae9dbf9"
     },
     "mf-gompertz-cumulative-force": {
       "benchmark_file": "actuarial.json",
