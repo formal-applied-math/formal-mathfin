@@ -1288,6 +1288,8 @@ public import MathFin.Markets.DeFi.LiquidationAsStructuralDefault
 public import MathFin.Markets.DeFi.LiquidationFirstPassage
 public import MathFin.Markets.DeFi.UniswapV3CoveredCallPrice
 public import MathFin.Markets.DeFi.LPContract
+-- DeFi/AMM group: Uniswap v3 fee growth — tick-crossing bookkeeping and the priced fee claim
+public import MathFin.Markets.DeFi.V3FeeGrowth
 public import MathFin.Markets.Microstructure.GlostenMilgromCondExp
 public import MathFin.Markets.Microstructure.GlostenMilgromMarket
 public import MathFin.Markets.Microstructure.GlostenMilgromSequential
