@@ -357,11 +357,11 @@
         "lean": "import MathFin.Markets.DeFi.V3FeeGrowth\n\nopen MathFin MathFin.Contracts MathFin.DeFi MeasureTheory\nopen scoped NNReal\n\n/-- Paying a concentrated-liquidity position and its uncollected fee together at `T` is\npriced additively: the pair's price is the position's price (the discounted\n`v3PositionValue` integral, by `price_lpPayoff`) plus `f` times the discounted unit claim. -/\ntheorem v3_fee_claim_price {Ω : Type*} [MeasurableSpace Ω] (M : Market Unit Ω) (Q : Measure Ω)\n    (T : ℝ≥0) (hS : ∀ ω, 0 < M.asset () T ω) (L a b f : ℝ) (ha : 0 < a) (hab : a ≤ b)\n    (hv : Integrable (fun ω ↦ M.deflator T ω *\n      v3PositionValue L a b (Real.sqrt (M.asset () T ω))) Q)\n    (hD : Integrable (M.deflator T) Q) :\n    M.price Q (Contract.both (.pay T (lpPayoff L a b T)) (.pay T (Payoff.const f)))\n      = M.price Q (.pay T (lpPayoff L a b T)) + f * ∫ ω, M.deflator T ω ∂Q := by\n  rw [price_lpPayoff_add_feeClaim M Q T L a b f ha hab hv hD,\n    (price_lpPayoff M Q T hS).1 L a b ha hab]\n"
       },
       "metadata": {
-        "reference": "H. Adams, N. Zinsmeister, M. Salem, R. Keefer, D. Robinson, Uniswap v3 Core (2021), §6.3 (eqs. 6.17-6.21), §6.4 (eq. 6.28)",
+        "reference": "H. Adams, N. Zinsmeister, M. Salem, R. Keefer, D. Robinson, Uniswap v3 Core (2021), §6.3 (eqs. 6.17-6.21), §6.4.1 (eq. 6.28)",
         "citations": [
           {
             "key": "AdamsEtAl2021",
-            "locator": "§6.3 (eqs. 6.17-6.21), §6.4 (eq. 6.28)"
+            "locator": "§6.3 (eqs. 6.17-6.21), §6.4.1 (eq. 6.28)"
           }
         ],
         "difficulty": "intermediate",

@@ -6361,8 +6361,7 @@ and the whitepaper's equations read the position's uncollected fees off two stor
 and the current tick. The module proves the printed reading (eqs. 6.17-6.19:
 `feeAbove`, `feeBelow`, `feeGrowthInside`, and the in-range identity
 `feeGrowthInside_eq_outside_sub` — no tick outside the two boundary ticks enters), the
-crossing flip (eq. 6.20: `flipOutside`, with `feeGrowthFlip_preserves`), and that the
-bookkeeping is correct: over a run of events each accruing at the current tick's cell or
+crossing flip (eq. 6.20: `flipOutside`), and that the bookkeeping is correct: over a run of events each accruing at the current tick's cell or
 crossing one adjacent tick, the stored values always equal the fees accrued on the side of
 the tick away from the current price (`FarSide` invariant, `V3FeeState.fresh` starts in it,
 every run preserves it), so the eq. 6.19 formula equals the fees accrued at ticks inside

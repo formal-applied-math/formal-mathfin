@@ -29,8 +29,8 @@ tick away from the current price.
 The position's value side connects through the priced substrate: the uncollected fee of eq. 6.28,
 `f_u = l·(f_r(t₁) − f_r(t₀))`, is a deterministic amount of the token, and paying it at `T`
 alongside the concentrated-liquidity position `lpPayoff` prices additively — the position leg is
-the discounted `v3PositionValue` integral of `price_lpPayoff`, the fee leg is `f_u` times the
-discounted unit claim.
+the discounted `v3PositionValue` integral (as in the library's `price_lpPayoff`), the fee leg is
+`f_u` times the discounted unit claim.
 
 ## Main definitions
 
@@ -57,13 +57,13 @@ discounted unit claim.
   the value over a span is the sum of the per-range pieces, telescoping over a ladder of
   boundaries.
 * `price_lpPayoff_add_feeClaim`: paying the position and its uncollected fee at `T` is worth the
-  position's price plus the fee times the discounted unit claim, by `price_lpPayoff` and
+  position's price plus the fee times the discounted unit claim, by `eval_lpPayoff` and
   additivity of the price.
 
 ## References
 
 * [H. Adams et al., *Uniswap v3 Core*][AdamsEtAl2021], §6.3 (eq. 6.17–6.21), §6.3.1 (eq. 6.26),
-  §6.4 (eq. 6.28)
+  §6.4.1 (eq. 6.28)
 
 ## Tags
 
@@ -101,7 +101,7 @@ noncomputable def feeGrowthInside (fg : ℝ) (fo : ℤ → ℝ) (ic il iu : ℤ)
   fg - feeBelow fg fo ic il - feeAbove fg fo ic iu
 
 /-- **In range, the growth inside reads off the boundary ticks' stored values** (eq. 6.19 with
-6.17 and 6.18): while the current tick `ic` is in the range `[il, iu]`, the below value of the
+6.17 and 6.18): while the current tick `ic` is in the range `[il, iu)`, the below value of the
 lower tick is its stored value and the above value of the upper tick is its stored value, so
 
   `f_r = f_g − f_o(il) − f_o(iu)`,
@@ -124,38 +124,6 @@ theorem feeGrowthInside_eq_outside_sub (fg : ℝ) (fo : ℤ → ℝ) (ic il iu :
 stored value `f_o(i)` is replaced by the global fee growth less itself. -/
 noncomputable def flipOutside (fg : ℝ) (fo : ℤ → ℝ) (i : ℤ) : ℤ → ℝ :=
   fun j => if j = i then fg - fo j else fo j
-
-/-- **Crossing a tick does not change the fee growth above or below it** — the reason eq. 6.20
-is the right update. With the current tick passing tick `i` (from `ic` to `ic'`, one on each
-side, no fees accrued in between), the above and below growth at `i` computed from the flipped
-stored value at the new current tick equal those computed from the old state. -/
-private theorem feeGrowthFlip_preserves (fg : ℝ) (fo : ℤ → ℝ) (ic ic' i : ℤ)
-    (h : ic = i - 1 ∧ ic' = i ∨ ic = i ∧ ic' = i - 1) :
-    feeAbove fg (flipOutside fg fo i) ic' i = feeAbove fg fo ic i
-      ∧ feeBelow fg (flipOutside fg fo i) ic' i = feeBelow fg fo ic i := by
-  rcases h with ⟨hic, hic'⟩ | ⟨hic, hic'⟩
-  · have h1 : feeAbove fg (flipOutside fg fo i) i i = fg - (fg - fo i) := by
-      simp only [feeAbove, flipOutside, ite_eq_left (le_refl (i : ℤ)), ite_eq_left trivial]
-    have h2 : feeAbove fg fo (i - 1) i = fo i := by
-      simp only [feeAbove, ite_eq_right (by omega : ¬(i - 1 ≥ i))]
-    have h3 : feeBelow fg (flipOutside fg fo i) i i = fg - fo i := by
-      simp only [feeBelow, flipOutside, ite_eq_left (le_refl (i : ℤ)), ite_eq_left trivial]
-    have h4 : feeBelow fg fo (i - 1) i = fg - fo i := by
-      simp only [feeBelow, ite_eq_right (by omega : ¬(i - 1 ≥ i))]
-    rw [hic, hic']
-    exact ⟨by rw [h1, h2]; ring, by rw [h3, h4]⟩
-  · have h1 : feeAbove fg (flipOutside fg fo i) (i - 1) i = fg - fo i := by
-      simp only [feeAbove, flipOutside, ite_eq_right (by omega : ¬(i - 1 ≥ i)),
-        ite_eq_left trivial]
-    have h2 : feeAbove fg fo i i = fg - fo i := by
-      simp only [feeAbove, ite_eq_left (le_refl (i : ℤ))]
-    have h3 : feeBelow fg (flipOutside fg fo i) (i - 1) i = fg - (fg - fo i) := by
-      simp only [feeBelow, flipOutside, ite_eq_right (by omega : ¬(i - 1 ≥ i)),
-        ite_eq_left trivial]
-    have h4 : feeBelow fg fo i i = fo i := by
-      simp only [feeBelow, ite_eq_left (le_refl (i : ℤ))]
-    rw [hic, hic']
-    exact ⟨by rw [h1, h2], by rw [h3, h4]; ring⟩
 
 /-! ## The pool state and its runs -/
 
@@ -518,8 +486,8 @@ the position's price plus `f` times the discounted unit claim. The uncollected f
 `f_u = l·(f_r(t₁) − f_r(t₀))` of eq. 6.28 — the per-unit-of-liquidity growth of `f_r` scaled by
 the position's liquidity — is a deterministic amount of the token, so its claim pays the same
 amount in every scenario. The identity holds under any measure `Q`, with both legs' deflated
-present values integrable; the position's leg is the discounted `v3PositionValue` integral by
-`price_lpPayoff`. -/
+present values integrable; the position's leg is the discounted `v3PositionValue` integral, by
+`eval_lpPayoff` as in the library's `price_lpPayoff`. -/
 theorem price_lpPayoff_add_feeClaim {Ω : Type*} [MeasurableSpace Ω] (M : Market Unit Ω)
     (Q : Measure Ω) (T : ℝ≥0) (L a b f : ℝ) (ha : 0 < a)
     (hab : a ≤ b)
