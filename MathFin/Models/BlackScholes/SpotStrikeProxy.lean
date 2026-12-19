@@ -91,6 +91,8 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
+open scoped Topology
+open Filter
 
 /-! ### The shifted `d` and the first-order coefficients -/
 
@@ -131,10 +133,10 @@ dividend-derivative equals the first dividend sensitivity — and the parity equ
 `a − e^{−rT}b = −e^{−rt}` — the derivative of the dividend-adjusted put-call parity. -/
 theorem gsProxyCoef_solve {S K r σ T t : ℝ} (hσ : 0 < σ) (hT : 0 < T) :
     Phi (bsd1 S K r σ T) * gsProxyCoefA S K r σ T t
-        - rexp (-r * T) * Phi (bsd2 S K r σ T) * gsProxyCoefB S K r σ T t
-      = -rexp (-r * t) * Phi (gsD S K r σ T t)
-    ∧ gsProxyCoefA S K r σ T t - rexp (-r * T) * gsProxyCoefB S K r σ T t
-      = -rexp (-r * t) := by
+        - rexp (-(r * T)) * Phi (bsd2 S K r σ T) * gsProxyCoefB S K r σ T t
+      = -rexp (-(r * t)) * Phi (gsD S K r σ T t)
+    ∧ gsProxyCoefA S K r σ T t - rexp (-(r * T)) * gsProxyCoefB S K r σ T t
+      = -rexp (-(r * t)) := by
   have hq2 : rexp (-(r * T)) * rexp (r * (T - t)) = rexp (-(r * t)) := by
     rw [← Real.exp_add]
     have hz : -(r * T) + (r * (T - t)) = -(r * t) := by ring
@@ -364,18 +366,19 @@ theorem integral_Phi_smul_add_gaussianReal (μ s m : ℝ) (v : ℝ≥0) :
       (by fun_prop : Measurable fun z : ℝ ↦ -s * z) measurable_id).hasLaw_fun_add
       (gaussianReal_const_mul hX (-s)) hY
   rw [gaussianReal_conv_gaussianReal] at hlin
-  -- `hlin : HasLaw (fun ω ↦ -s·ω.1 + ω.2) (gaussianReal (-s·m + 0) (⟨((-s)²)⟩ * v + 1)) (ν ×ᵖ N(0,1))`
+  -- `hlin`'s law: N(-s·m + 0, ((-s)²)·v + 1) over the product ν ×ᵖ N(0,1)
   have hlaw : gaussianReal (-s * m + 0) (NNReal.mk ((-s) ^ 2) (sq_nonneg (-s)) * v + 1)
       = gaussianReal (-s * m) Tw := by
     rw [add_zero, hTwdef]
     exact congrArg _ (NNReal.eq
-      (by show ((-s) ^ 2 * (v : ℝ)) + 1 = 1 + s ^ 2 * (v : ℝ); ring))
+      (by ring : ((-s) ^ 2 * (v : ℝ)) + 1 = 1 + s ^ 2 * (v : ℝ)))
   rw [hlaw] at hlin
   -- the half-plane as the preimage of `Iic μ` under the linear form
   have hset : {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1}
       = (fun ω : ℝ × ℝ ↦ -s * ω.1 + ω.2) ⁻¹' (Set.Iic μ) := by
     ext ω
-    simp
+    simp only [Set.mem_ofPred_eq, neg_mul, Set.mem_preimage, Set.mem_Iic,
+      neg_add_le_iff_le_add]
     constructor <;> intro h <;> linarith
   have hlawmeas : (ν.prod (gaussianReal 0 1))
         ((fun ω : ℝ × ℝ ↦ -s * ω.1 + ω.2) ⁻¹' (Set.Iic μ))
@@ -505,223 +508,434 @@ private lemma abs_bsCallFormula_le {K r σ τ s : ℝ} (hK : 0 < K) :
         + |K * rexp (-(r * τ)) * Phi (bsd2 s K r σ τ)| := by rw [abs_neg]
     _ ≤ |s| + K * rexp (-(r * τ)) := by linarith
 
-/-- The closed-form call is 1-Lipschitz in the spot on the positive spot axis: the price is the
-discounted expected call payoff, and the payoff is Lipschitz in the spot with constant the
-growth factor, whose Gaussian mean is exactly the discount. -/
-private lemma abs_sub_bsCallFormula_le {K r σ τ s s₀ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
-    (hs : 0 < s) (hs₀ : 0 < s₀) :
-    |bsCallFormula K r σ s τ - bsCallFormula K r σ s₀ τ| ≤ |s - s₀| := by
-  have hint : Integrable
-      (fun z : ℝ ↦ |s - s₀| * rexp ((σ * Real.sqrt τ) * z - σ ^ 2 / 2 * τ))
-      (gaussianReal 0 1) := by
-    have hfeq : (fun z : ℝ ↦ |s - s₀| * rexp ((σ * Real.sqrt τ) * z - σ ^ 2 / 2 * τ))
-        = fun z : ℝ ↦ (|s - s₀| * rexp (-(σ ^ 2 / 2 * τ))) * rexp ((σ * Real.sqrt τ) * z) := by
-      funext z
-      rw [show (σ * Real.sqrt τ) * z - σ ^ 2 / 2 * τ
-        = (σ * Real.sqrt τ) * z + -(σ ^ 2 / 2 * τ) from by ring, Real.exp_add]
-      ring
-    rw [hfeq]
-    exact (integrable_exp_mul_gaussianReal (σ * Real.sqrt τ)).const_mul _
-  have hbound : ∀ z : ℝ,
-      |rexp (-r * τ) * (max (bsTerminal s r σ τ z - K) 0
-        - max (bsTerminal s₀ r σ τ z - K) 0)|
-      ≤ |s - s₀| * rexp ((σ * Real.sqrt τ) * z - σ ^ 2 / 2 * τ) := by
-    intro z
-    have hab : bsTerminal s r σ τ z - bsTerminal s₀ r σ τ z
-        = (s - s₀) * rexp ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z) := by
-      unfold bsTerminal
-      rw [Real.exp_add, ← sub_mul]
-    calc |rexp (-r * τ) * (max (bsTerminal s r σ τ z - K) 0
-          - max (bsTerminal s₀ r σ τ z - K) 0)|
-        = rexp (-r * τ) * |max (bsTerminal s r σ τ z - K) 0
-            - max (bsTerminal s₀ r σ τ z - K) 0| := by
-          rw [abs_mul, abs_of_pos (Real.exp_pos _)]
-      _ ≤ rexp (-r * τ) * |bsTerminal s r σ τ z - bsTerminal s₀ r σ τ z| := by
-          have hmx := abs_max_sub_max_le_abs (bsTerminal s r σ τ z - K)
-            (bsTerminal s₀ r σ τ z - K) 0
-          rw [show ((bsTerminal s r σ τ z - K) - (bsTerminal s₀ r σ τ z - K))
-              = bsTerminal s r σ τ z - bsTerminal s₀ r σ τ z from by ring] at hmx
-          exact mul_le_mul_of_nonneg_left hmx (le_of_lt (Real.exp_pos _))
-      _ = |s - s₀| * rexp ((σ * Real.sqrt τ) * z - σ ^ 2 / 2 * τ) := by
-          rw [hab, abs_mul, abs_of_nonneg (Real.exp_pos _).le,
-            mul_comm (rexp (-r * τ)) (|s - s₀| * rexp ((r - σ ^ 2 / 2) * τ
-              + σ * Real.sqrt τ * z)),
-            mul_assoc |s - s₀| (rexp ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z))
-              (rexp (-r * τ)),
-            ← Real.exp_add ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z) (-r * τ),
-            show ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z) + (-r * τ)
-              = σ * Real.sqrt τ * z - σ ^ 2 / 2 * τ from by ring]
-  have hintp : ∀ w : ℝ, 0 < w → Integrable
-      (fun z : ℝ ↦ rexp (-r * τ) * max (bsTerminal w r σ τ z - K) 0) (gaussianReal 0 1) := by
-    intro w hw
-    have hmax : ∀ z : ℝ, max (bsTerminal w r σ τ z - K) 0 ≤ |bsTerminal w r σ τ z - K| :=
-      fun z ↦ max_le (le_abs_self _) (abs_nonneg _)
-    have habss : ∀ z : ℝ, |bsTerminal w r σ τ z - K| ≤ |bsTerminal w r σ τ z| + K := by
-      intro z
-      have h := abs_add_le (bsTerminal w r σ τ z) (-(K))
-      rw [abs_neg, abs_of_nonneg hK.le, ← sub_eq_add_neg] at h
-      exact h
-    have h3 : ∀ z : ℝ, |bsTerminal w r σ τ z| = |w| * rexp ((r - σ ^ 2 / 2) * τ
-        + σ * Real.sqrt τ * z) := by
-      intro z
-      unfold bsTerminal
-      rw [abs_mul, abs_of_pos (Real.exp_pos _)]
-    have hbound2 : ∀ z : ℝ, |rexp (-r * τ) * max (bsTerminal w r σ τ z - K) 0|
-        ≤ (|w| * rexp ((r - σ ^ 2 / 2) * τ - r * τ)) * rexp (σ * Real.sqrt τ * z)
-          + K * rexp (-r * τ) := by
-      intro z
-      calc |rexp (-r * τ) * max (bsTerminal w r σ τ z - K) 0|
-          = rexp (-r * τ) * |max (bsTerminal w r σ τ z - K) 0| := by
-            rw [abs_mul, abs_of_pos (Real.exp_pos _)]
-        _ ≤ rexp (-r * τ) * |bsTerminal w r σ τ z - K| :=
-            mul_le_mul_of_nonneg_left
-              (by
-                rw [abs_of_nonneg
-                  (by positivity : (0 : ℝ) ≤ max (bsTerminal w r σ τ z - K) 0)]
-                exact hmax z)
-              (le_of_lt (Real.exp_pos _))
-        _ ≤ rexp (-r * τ) * (|bsTerminal w r σ τ z| + K) :=
-            mul_le_mul_of_nonneg_left (habss z) (le_of_lt (Real.exp_pos _))
-        _ = (|w| * rexp ((r - σ ^ 2 / 2) * τ - r * τ)) * rexp (σ * Real.sqrt τ * z)
-            + K * rexp (-r * τ) := by
-            have hfuse : rexp (-r * τ) * rexp ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z)
-                = rexp ((r - σ ^ 2 / 2) * τ - r * τ + σ * Real.sqrt τ * z) := by
-              rw [← Real.exp_add]
-              exact congrArg rexp (by ring)
-            rw [mul_add, h3,
-              ← mul_assoc (rexp (-r * τ)) |w|
-                (rexp ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z)),
-              mul_comm (rexp (-r * τ)) |w|,
-              mul_assoc |w| (rexp (-r * τ))
-                (rexp ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z)),
-              hfuse,
-              Real.exp_add ((r - σ ^ 2 / 2) * τ - r * τ) (σ * Real.sqrt τ * z),
-              ← mul_assoc |w| (rexp ((r - σ ^ 2 / 2) * τ - r * τ))
-                (rexp (σ * Real.sqrt τ * z)),
-              mul_comm (rexp (-r * τ)) K]
-    refine Integrable.mono
-      (Integrable.congr
-        (((integrable_exp_mul_gaussianReal (σ * Real.sqrt τ)).const_mul
-          (|w| * rexp ((r - σ ^ 2 / 2) * τ - r * τ))).add
-          (integrable_const (K * rexp (-r * τ))))
-        (Filter.Eventually.of_forall fun z ↦ rfl)) (by unfold bsTerminal; fun_prop)
-      (Filter.Eventually.of_forall fun z ↦ ?_)
-    simp only [Pi.add_apply, Real.norm_eq_abs]
-    rw [abs_of_nonneg (by positivity : (0 : ℝ) ≤
-      (|w| * rexp ((r - σ ^ 2 / 2) * τ - r * τ)) * rexp (σ * Real.sqrt τ * z)
-        + K * rexp (-r * τ))]
-    exact hbound2 z
-  have hintabs : Integrable
-      (fun z : ℝ ↦ |rexp (-r * τ) * (max (bsTerminal s r σ τ z - K) 0
-        - max (bsTerminal s₀ r σ τ z - K) 0)|) (gaussianReal 0 1) :=
-    Integrable.mono hint (by unfold bsTerminal; fun_prop)
-      (Filter.Eventually.of_forall fun z ↦ by simpa using hbound z)
-  have hintabsω : Integrable
-      (fun ω : ℝ ↦ |rexp (-r * τ) * (max (bsTerminal s r σ τ ω - K) 0
-        - max (bsTerminal s₀ r σ τ ω - K) 0)|) (gaussianReal 0 1) := hintabs
-  have hintω : Integrable
-      (fun ω : ℝ ↦ |s - s₀| * rexp ((σ * Real.sqrt τ) * ω - σ ^ 2 / 2 * τ))
-      (gaussianReal 0 1) := hint
-  have hint1 : Integrable
-      (fun ω : ℝ ↦ rexp (-r * τ) * max (bsTerminal s r σ τ ω - K) 0)
-      (gaussianReal 0 1) := hintp s hs
-  have hint0 : Integrable
-      (fun ω : ℝ ↦ rexp (-r * τ) * max (bsTerminal s₀ r σ τ ω - K) 0)
-      (gaussianReal 0 1) := hintp s₀ hs₀
-  have hrep := integral_bsCall_payoff_eq_bsCallFormula (Q := gaussianReal 0 1) (S_0 := s)
-    (K := K) (r := r) (σ := σ) (T := τ) (Z := fun z ↦ z) ⟨⟨hs, hσ, hτ, HasLaw.id⟩, hK⟩
-  have hrep₀ := integral_bsCall_payoff_eq_bsCallFormula (Q := gaussianReal 0 1) (S_0 := s₀)
-    (K := K) (r := r) (σ := σ) (T := τ) (Z := fun z ↦ z) ⟨⟨hs₀, hσ, hτ, HasLaw.id⟩, hK⟩
-  calc |bsCallFormula K r σ s τ - bsCallFormula K r σ s₀ τ|
-      = |∫ (ω : ℝ), rexp (-r * τ) * max (bsTerminal s r σ τ ω - K) 0
-          ∂(gaussianReal 0 1) - ∫ (ω : ℝ), rexp (-r * τ) * max (bsTerminal s₀ r σ τ ω - K) 0
-          ∂(gaussianReal 0 1)| := by
-        rw [← hrep, ← hrep₀]
-    _ = |∫ (ω : ℝ), rexp (-r * τ) * (max (bsTerminal s r σ τ ω - K) 0
-          - max (bsTerminal s₀ r σ τ ω - K) 0) ∂(gaussianReal 0 1)| := by
-        rw [← integral_sub hint1 hint0]
-        congr 1
-        exact integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ by ring)
-    _ ≤ ∫ (ω : ℝ), |rexp (-r * τ) * (max (bsTerminal s r σ τ ω - K) 0
-          - max (bsTerminal s₀ r σ τ ω - K) 0)| ∂(gaussianReal 0 1) :=
-        abs_integral_le_integral_abs
-    _ ≤ ∫ (ω : ℝ), |s - s₀| * rexp ((σ * Real.sqrt τ) * ω - σ ^ 2 / 2 * τ)
-          ∂(gaussianReal 0 1) := integral_mono hintabsω hintω hbound
-    _ = |s - s₀| := by
-        have hbeq : ∀ w : ℝ, rexp ((σ * Real.sqrt τ) * w - σ ^ 2 / 2 * τ)
-            = rexp (-(σ ^ 2 / 2 * τ)) * rexp ((σ * Real.sqrt τ) * w) := by
-          intro w
-          rw [show (σ * Real.sqrt τ) * w - σ ^ 2 / 2 * τ
-            = (σ * Real.sqrt τ) * w + -(σ ^ 2 / 2 * τ) from by ring, Real.exp_add]
-          ring
-        rw [integral_const_mul,
-          integral_congr_ae
-            (f := fun w : ℝ ↦ rexp ((σ * Real.sqrt τ) * w - σ ^ 2 / 2 * τ))
-            (g := fun w : ℝ ↦ rexp (-(σ ^ 2 / 2 * τ)) * rexp ((σ * Real.sqrt τ) * w))
-            (Filter.Eventually.of_forall fun w ↦ by
-              show rexp ((σ * Real.sqrt τ) * w - σ ^ 2 / 2 * τ)
-                = rexp (-(σ ^ 2 / 2 * τ)) * rexp ((σ * Real.sqrt τ) * w)
-              rw [hbeq w]),
-          integral_const_mul,
-          integral_exp_mul_gaussianReal (σ * Real.sqrt τ) 0 1]
-        simp only [NNReal.coe_one, zero_mul, zero_add, one_mul]
-        rw [← Real.exp_add,
-          show (-(σ ^ 2 / 2 * τ)) + (σ * Real.sqrt τ) ^ 2 / 2 = 0 from by
-            rw [mul_pow, Real.sq_sqrt (le_of_lt hτ)]; ring,
-          Real.exp_zero, mul_one]
+/-! ### The first dividend sensitivity -/
 
-/-- Gaussian tail bound by exponential tilting (Markov on `e^{λz}`): for `l > 0`,
-`Φ(−x) ≤ exp(l²/2 − l·x)`. -/
-private lemma Phi_neg_le_exp_tilt (l x : ℝ) (hl : 0 < l) :
-    Phi (-x) ≤ rexp (l ^ 2 / 2 - l * x) := by
-  have hint2 : Integrable (fun z : ℝ ↦ rexp (l * z) * gaussianPDFReal 0 1 z) volume := by
-    have hfeq : (fun z : ℝ ↦ rexp (l * z) * gaussianPDFReal 0 1 z)
-        = fun z : ℝ ↦ rexp (l ^ 2 / 2) * gaussianPDFReal l 1 z := by
-      funext z
-      rw [exp_mul_gaussianPDFReal_zero_one]
-    rw [hfeq]
-    exact (integrable_gaussianPDFReal l 1).const_mul _
-  have hfeq : (fun z : ℝ ↦ rexp (l * (z - x)) * gaussianPDFReal 0 1 z)
-      = fun z : ℝ ↦ rexp (-(l * x)) * (rexp (l * z) * gaussianPDFReal 0 1 z) := by
-    funext z
-    rw [mul_sub, Real.exp_sub, div_eq_inv_mul, ← Real.exp_neg (l * x), mul_assoc]
-  have hint : Integrable (fun z : ℝ ↦ rexp (l * (z - x)) * gaussianPDFReal 0 1 z) volume := by
-    rw [hfeq]
-    exact hint2.const_mul _
-  have hfull : ∫ z, rexp (l * (z - x)) * gaussianPDFReal 0 1 z
-      = rexp (l ^ 2 / 2 - l * x) := by
-    rw [hfeq, integral_const_mul (rexp (-(l * x))), integral_exp_mul_gaussianPDFReal_univ l,
-      ← Real.exp_add,
-      show -(l * x) + l ^ 2 / 2 = l ^ 2 / 2 - l * x from by ring]
-  have hstep1 : ∫ z in Set.Ioi x, gaussianPDFReal 0 1 z
-      ≤ ∫ z in Set.Ioi x, rexp (l * (z - x)) * gaussianPDFReal 0 1 z := by
-    refine setIntegral_mono_on (integrable_gaussianPDFReal 0 1).integrableOn hint.integrableOn
-      measurableSet_Ioi fun z hz ↦ ?_
-    have h1 : (1 : ℝ) ≤ rexp (l * (z - x)) := by
-      rw [← Real.exp_zero, Real.exp_le_exp]
-      exact mul_nonneg hl.le (sub_nonneg.mpr (le_of_lt hz))
-    have h2 := mul_le_mul_of_nonneg_right h1 (gaussianPDFReal_nonneg 0 1 z)
-    rwa [one_mul] at h2
-  have hstep2 : ∫ z in Set.Ioi x, rexp (l * (z - x)) * gaussianPDFReal 0 1 z
-      ≤ ∫ z, rexp (l * (z - x)) * gaussianPDFReal 0 1 z := by
-    have hind : ∫ z, (Set.Ioi x).indicator
-          (fun z ↦ rexp (l * (z - x)) * gaussianPDFReal 0 1 z) z
-        = ∫ z in Set.Ioi x, rexp (l * (z - x)) * gaussianPDFReal 0 1 z := by
-      rw [← setIntegral_univ, setIntegral_indicator measurableSet_Ioi, Set.univ_inter]
-    rw [← hind]
-    have hp : ∀ z : ℝ, (Set.Ioi x).indicator
-        (fun z ↦ rexp (l * (z - x)) * gaussianPDFReal 0 1 z) z
-        ≤ rexp (l * (z - x)) * gaussianPDFReal 0 1 z := by
-      intro z
-      by_cases hz : z ∈ Set.Ioi x
-      · rw [Set.indicator_of_mem hz]
-      · rw [Set.indicator_of_notMem hz]
-        exact mul_nonneg (le_of_lt (Real.exp_pos _)) (gaussianPDFReal_nonneg _ _ _)
-    exact integral_mono (hint.indicator measurableSet_Ioi) hint hp
-  rw [← gaussianReal_Ioi_toReal, ← setIntegral_gaussianPDFReal_eq_toReal measurableSet_Ioi 0]
-  calc ∫ z in Set.Ioi x, gaussianPDFReal 0 1 z
-      ≤ ∫ z in Set.Ioi x, rexp (l * (z - x)) * gaussianPDFReal 0 1 z := hstep1
-    _ ≤ ∫ z, rexp (l * (z - x)) * gaussianPDFReal 0 1 z := hstep2
-    _ = rexp (l ^ 2 / 2 - l * x) := hfull
+/-- **The first dividend sensitivity**: the recursion step of the Gocsei-Sahel
+construction — the discounted Gaussian smoothing of the closed-form call at the
+dividend-shifted spot, `C ↦ e^{-rt} · 𝔼[BS(S e^G − C)]` for the pre-dividend log factor
+`G ∼ N((r − σ²/2)t, σ²t)` — has `C`-derivative at `C = 0` equal to
+`−e^{-rt} Φ(d₁ − σt/√T)` (the paper's eq. (9) right-hand side, with the paper's shifted
+quotient `d(t) = d₁ − σt/√T`). The derivative passes under the integral by dominated
+convergence on the difference quotients: a quotient is dominated by
+`3 + (2K/S)·e^{−rτ}·e^{−u}` — by the mean value theorem where the shifted spot stays
+positive (the delta is at most `1` there), by the raw formula bound `|spot| + K·e^{−rτ}`
+where it does not — and converges pointwise to the smoothed delta
+(`integral_Phi_bsd1_mul_exp_gaussianReal` evaluates the limit). -/
+theorem gsDividendSensitivity {S K r σ T t : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hσ : 0 < σ) (hT : 0 < T) (ht : 0 < t) (htT : t < T) :
+    HasDerivAt
+      (fun C : ℝ ↦ rexp (-r * t) * ∫ u, bsCallFormula K r σ (S * rexp u - C) (T - t)
+        ∂(gaussianReal ((r - σ ^ 2 / 2) * t) ⟨σ ^ 2 * t, by positivity⟩))
+      (-(rexp (-r * t) * Phi (gsD S K r σ T t))) 0 := by
+  have hmain : ∀ v : ℝ≥0, (v : ℝ) = σ ^ 2 * t →
+      HasDerivAt
+        (fun C : ℝ ↦ rexp (-r * t) * ∫ u, bsCallFormula K r σ (S * rexp u - C) (T - t)
+          ∂(gaussianReal ((r - σ ^ 2 / 2) * t) v))
+        (-(rexp (-r * t) * Phi (gsD S K r σ T t))) 0 := by
+    intro v hveq
+    set m : ℝ := (r - σ ^ 2 / 2) * t with hmdef
+    set τ : ℝ := T - t with hτdef
+    have hτ : 0 < τ := by rw [hτdef]; linarith
+    have hSexp : ∀ u : ℝ, 0 < S * rexp u := fun u ↦ mul_pos hS (Real.exp_pos u)
+    -- measurability and integrability of the integrand families
+    have hmeasF : ∀ C : ℝ, Measurable
+        (fun u : ℝ ↦ bsCallFormula K r σ (S * rexp u - C) τ) := by
+      intro C
+      have hspot : Measurable (fun u : ℝ ↦ S * rexp u - C) := by fun_prop
+      have hd1 : Measurable (fun u : ℝ ↦ bsd1 (S * rexp u - C) K r σ τ) := by
+        simp only [bsd1]
+        exact ((Real.measurable_log.comp
+          (by fun_prop : Measurable fun u : ℝ ↦ (S * rexp u - C) / K)).add
+          measurable_const).div_const (σ * Real.sqrt τ)
+      have hd2 : Measurable (fun u : ℝ ↦ bsd2 (S * rexp u - C) K r σ τ) := by
+        simp only [bsd2, bsd1]
+        exact hd1.sub_const (σ * Real.sqrt τ)
+      have hPhi : Measurable (fun w : ℝ ↦ Phi w) := continuous_Phi.measurable
+      unfold bsCallFormula
+      exact (hspot.mul (hPhi.comp hd1)).sub
+        (measurable_const.mul (hPhi.comp hd2))
+    have hintF : ∀ C : ℝ, Integrable
+        (fun u : ℝ ↦ bsCallFormula K r σ (S * rexp u - C) τ) (gaussianReal m v) := by
+      intro C
+      have hb : ∀ u : ℝ,
+          |bsCallFormula K r σ (S * rexp u - C) τ| ≤ S * rexp u + |C| + K * rexp (-(r * τ)) := by
+        intro u
+        have h1 := abs_bsCallFormula_le (K := K) (r := r) (σ := σ) (τ := τ)
+          (s := S * rexp u - C) hK
+        have h2 : |S * rexp u - C| ≤ S * rexp u + |C| := by
+          calc |S * rexp u - C| = |S * rexp u + (-C)| := by rw [sub_eq_add_neg]
+            _ ≤ |S * rexp u| + |-C| := abs_add_le _ _
+            _ = S * rexp u + |C| := by rw [abs_of_pos (hSexp u), abs_neg]
+        linarith
+      have hmeasA : AEStronglyMeasurable
+          (fun u : ℝ ↦ bsCallFormula K r σ (S * rexp u - C) τ) (gaussianReal m v) :=
+        (hmeasF C).stronglyMeasurable.aestronglyMeasurable
+      refine Integrable.mono
+        (g := fun u : ℝ ↦ S * rexp u + |C| + K * rexp (-(r * τ))) ?_ hmeasA
+        (Filter.Eventually.of_forall fun u ↦ ?_)
+      · have hexp : Integrable (fun u : ℝ ↦ rexp u) (gaussianReal m v) :=
+          (integrable_exp_mul_gaussianReal (μ := m) (v := v) (1 : ℝ)).congr
+            (Filter.Eventually.of_forall fun u ↦ by simp)
+        have hcon := (hexp.const_mul (S : ℝ)).add
+          (integrable_const (|C| + K * rexp (-(r * τ))))
+        refine hcon.congr ?_
+        exact Filter.Eventually.of_forall fun u ↦ by simp only [Pi.add_apply]; ring
+      · rw [Real.norm_eq_abs, Real.norm_eq_abs,
+        abs_of_nonneg (by positivity : (0 : ℝ) ≤ S * rexp u + |C| + K * rexp (-(r * τ)))]
+        exact hb u
+    have hintF0 : Integrable (fun u : ℝ ↦ bsCallFormula K r σ (S * rexp u) τ)
+        (gaussianReal m v) := hintF 0 |>.congr (Filter.Eventually.of_forall fun u ↦ by simp)
+    -- the pointwise `C`-derivative at `C = 0`: the smoothed delta
+    have hpt : ∀ u : ℝ, HasDerivAt
+        (fun C : ℝ ↦ bsCallFormula K r σ (S * rexp u - C) τ)
+        (-(Phi (bsd1 (S * rexp u) K r σ τ))) 0 := by
+      intro u
+      have hlin : HasDerivAt (fun C : ℝ ↦ S * rexp u - C) (-1) 0 := by
+        have h0 := ((hasDerivAt_id (0 : ℝ)).neg).add_const (S * rexp u)
+        refine h0.congr_of_eventuallyEq ?_
+        filter_upwards with C
+        simp only [Pi.neg_apply, id_eq]
+        ring
+      have hBS : HasDerivAt
+          (fun s : ℝ ↦ bsCallFormula K r σ s τ)
+          (Phi (bsd1 (S * rexp u) K r σ τ)) (S * rexp u) :=
+        hasDerivAt_bsCallFormula_S hK hσ (hSexp u) hτ
+      rw [show (S * rexp u : ℝ) = S * rexp u - 0 from by rw [sub_zero]] at hBS
+      have hcomp := hBS.comp 0 hlin
+      rw [sub_zero] at hcomp
+      rw [show Phi (bsd1 (S * rexp u) K r σ τ) * (-1 : ℝ)
+          = -(Phi (bsd1 (S * rexp u) K r σ τ)) from by ring] at hcomp
+      exact hcomp
+    -- the limit evaluates to `Φ` of the shifted quotient (`gsD`)
+    have hinner : ∫ u, Phi (bsd1 (S * rexp u) K r σ τ) ∂(gaussianReal m v)
+        = Phi (gsD S K r σ T t) := by
+      rw [integral_Phi_bsd1_mul_exp_gaussianReal hS hK hσ hτ m v, gsD, bsd1]
+      refine congrArg Phi ?_
+      rw [hmdef, hτdef, hveq]
+      have hsTne : Real.sqrt T ≠ 0 := (Real.sqrt_pos.mpr hT).ne'
+      have hsT : Real.sqrt (σ ^ 2 * (T - t) + σ ^ 2 * t) = σ * Real.sqrt T := by
+        rw [show σ ^ 2 * (T - t) + σ ^ 2 * t = σ ^ 2 * T from by ring,
+          show σ ^ 2 * T = (σ * Real.sqrt T) ^ 2 from by
+            rw [mul_pow, Real.sq_sqrt hT.le],
+          Real.sqrt_sq (by positivity : (0 : ℝ) ≤ σ * Real.sqrt T)]
+      rw [hsT]
+      field_simp [hσ.ne', hsTne]
+      ring
+    -- the global dominator: `3 + (2K/S)·e^{−rτ}·e^{−u}`, integrable under the Gaussian
+    have hbound : ∀ C : ℝ, C ≠ 0 → ∀ u : ℝ,
+        ‖(bsCallFormula K r σ (S * rexp u - C) τ - bsCallFormula K r σ (S * rexp u) τ) / C‖
+        ≤ 3 + (2 * K / S) * rexp (-(r * τ)) * rexp (-u) := by
+      intro C hC u
+      rw [Real.norm_eq_abs, abs_div]
+      by_cases hgood : S * rexp u ≤ |C|
+      · -- outside the spot's positivity window: the raw formula bound over `|C| ≥ S e^u`
+        have hx := abs_bsCallFormula_le (K := K) (r := r) (σ := σ) (τ := τ)
+          (s := S * rexp u - C) hK
+        have hy := abs_bsCallFormula_le (K := K) (r := r) (σ := σ) (τ := τ)
+          (s := S * rexp u) hK
+        have hy' : |bsCallFormula K r σ (S * rexp u) τ| ≤ S * rexp u + K * rexp (-(r * τ)) := by
+          rw [abs_of_pos (hSexp u)] at hy
+          exact hy
+        have h2 : |S * rexp u - C| ≤ S * rexp u + |C| := by
+          calc |S * rexp u - C| = |S * rexp u + (-C)| := by rw [sub_eq_add_neg]
+            _ ≤ |S * rexp u| + |-C| := abs_add_le _ _
+            _ = S * rexp u + |C| := by rw [abs_of_pos (hSexp u), abs_neg]
+        have hx' : |bsCallFormula K r σ (S * rexp u - C) τ|
+            ≤ S * rexp u + |C| + K * rexp (-(r * τ)) := by
+          calc |bsCallFormula K r σ (S * rexp u - C) τ|
+              ≤ |S * rexp u - C| + K * rexp (-(r * τ)) := hx
+            _ = K * rexp (-(r * τ)) + |S * rexp u - C| := by ring
+            _ ≤ K * rexp (-(r * τ)) + (S * rexp u + |C|) := add_le_add_right h2 _
+            _ = S * rexp u + |C| + K * rexp (-(r * τ)) := by ring
+        have htri : |bsCallFormula K r σ (S * rexp u - C) τ
+            - bsCallFormula K r σ (S * rexp u) τ|
+            ≤ S * rexp u + |C| + K * rexp (-(r * τ))
+              + (S * rexp u + K * rexp (-(r * τ))) := by
+          calc |bsCallFormula K r σ (S * rexp u - C) τ - bsCallFormula K r σ (S * rexp u) τ|
+              = |bsCallFormula K r σ (S * rexp u - C) τ
+                + (-bsCallFormula K r σ (S * rexp u) τ)| := by rw [sub_eq_add_neg]
+            _ ≤ |bsCallFormula K r σ (S * rexp u - C) τ|
+                + |-(bsCallFormula K r σ (S * rexp u) τ)| := abs_add_le _ _
+            _ = |bsCallFormula K r σ (S * rexp u - C) τ|
+                + |bsCallFormula K r σ (S * rexp u) τ| := by rw [abs_neg]
+            _ ≤ S * rexp u + |C| + K * rexp (-(r * τ))
+              + (S * rexp u + K * rexp (-(r * τ))) := add_le_add hx' hy'
+        have hkey : 2 * K * rexp (-(r * τ))
+            ≤ (2 * K / S) * rexp (-(r * τ)) * rexp (-u) * |C| := by
+          have h1 : rexp (-u) * (S * rexp u) ≤ rexp (-u) * |C| :=
+            mul_le_mul_of_nonneg_left hgood (le_of_lt (Real.exp_pos (-u)))
+          have h3 : rexp u * rexp (-u) = 1 := by
+            rw [← Real.exp_add, show u + (-u : ℝ) = 0 from by ring, Real.exp_zero]
+          have h2 : rexp (-u) * (S * rexp u) = S := by
+            rw [show rexp (-u) * (S * rexp u) = S * (rexp u * rexp (-u)) from by ring, h3,
+              mul_one]
+          have h4 : ((2 * K / S) * rexp (-(r * τ))) * S = 2 * K * rexp (-(r * τ)) := by
+            field_simp
+          have h5 := mul_le_mul_of_nonneg_left h1
+            (by positivity : (0 : ℝ) ≤ (2 * K / S) * rexp (-(r * τ)))
+          have h6 : ((2 * K / S) * rexp (-(r * τ))) * (rexp (-u) * |C|)
+              = (2 * K / S) * rexp (-(r * τ)) * rexp (-u) * |C| := by ring
+          rw [h2, h4, h6] at h5
+          exact h5
+        have hCabs : 0 < |C| := abs_pos.mpr hC
+        rw [div_le_iff₀ hCabs]
+        have h7 : S * rexp u + |C| + K * rexp (-(r * τ))
+              + (S * rexp u + K * rexp (-(r * τ)))
+            ≤ 3 * |C| + 2 * K * rexp (-(r * τ)) := by linarith
+        calc |bsCallFormula K r σ (S * rexp u - C) τ - bsCallFormula K r σ (S * rexp u) τ|
+            ≤ S * rexp u + |C| + K * rexp (-(r * τ))
+              + (S * rexp u + K * rexp (-(r * τ))) := htri
+          _ ≤ 3 * |C| + (2 * K / S) * rexp (-(r * τ)) * rexp (-u) * |C| := by linarith
+          _ = (3 + (2 * K / S) * rexp (-(r * τ)) * rexp (-u)) * |C| := by ring
+      · -- the shifted spot stays positive on the segment: the delta is at most `1`
+        have hltC : |C| < S * rexp u := lt_of_not_ge hgood
+        have hCabs : 0 < |C| := abs_pos.mpr hC
+        set f : ℝ → ℝ := fun s' : ℝ ↦ bsCallFormula K r σ s' τ with hfdef
+        have hdiff : ∀ x ∈ {x : ℝ | 0 < x}, DifferentiableAt ℝ f x := fun x hx ↦
+          (hasDerivAt_bsCallFormula_S hK hσ hx hτ).differentiableAt
+        have hdb : ∀ x ∈ {x : ℝ | 0 < x}, ‖deriv f x‖ ≤ (1 : ℝ) := by
+          intro x hx
+          rw [(hasDerivAt_bsCallFormula_S hK hσ hx hτ).deriv, Real.norm_eq_abs]
+          exact abs_Phi_le_one _
+        have hconv : Convex ℝ {x : ℝ | 0 < x} := convex_Ioi 0
+        have hm : (S * rexp u : ℝ) ∈ {x : ℝ | 0 < x} := by
+          exact Set.mem_Ioi.mpr (hSexp u)
+        have hyy : (S * rexp u - C : ℝ) ∈ {x : ℝ | 0 < x} := by
+          have hlt := abs_lt.mp hltC
+          exact Set.mem_Ioi.mpr (by linarith)
+        have hmv := Convex.norm_image_sub_le_of_norm_deriv_le hdiff hdb hconv hm hyy
+        rw [Real.norm_eq_abs, Real.norm_eq_abs, hfdef] at hmv
+        simp only at hmv
+        have hc : |(S * rexp u - C) - S * rexp u| = |C| := by
+          rw [show (S * rexp u - C) - S * rexp u = (-C : ℝ) from by ring, abs_neg]
+        have h1' : |bsCallFormula K r σ (S * rexp u - C) τ
+            - bsCallFormula K r σ (S * rexp u) τ| ≤ |C| := by linarith [hmv, hc]
+        have hb2 : (1 : ℝ) ≤ 3 + (2 * K / S) * rexp (-(r * τ)) * rexp (-u) := by
+          linarith [show (0 : ℝ) ≤ (2 * K / S) * rexp (-(r * τ)) * rexp (-u) from by positivity]
+        exact (div_le_one hCabs).2 h1' |>.trans hb2
+    -- dominated convergence on the difference quotients along `𝓝[≠] 0`
+    have hmeasQ : ∀ C : ℝ, Measurable (fun u : ℝ ↦
+        (bsCallFormula K r σ (S * rexp u - C) τ - bsCallFormula K r σ (S * rexp u) τ) / C) := by
+      intro C
+      have h0 : (fun u : ℝ ↦ bsCallFormula K r σ (S * rexp u - 0) τ)
+          = (fun u : ℝ ↦ bsCallFormula K r σ (S * rexp u) τ) := by
+        funext u; rw [sub_zero]
+      have hm0 := hmeasF 0
+      rw [h0] at hm0
+      exact ((hmeasF C).sub hm0).div_const C
+    have hdct : Tendsto (fun C : ℝ ↦ ∫ u,
+        (bsCallFormula K r σ (S * rexp u - C) τ - bsCallFormula K r σ (S * rexp u) τ) / C
+        ∂(gaussianReal m v)) (𝓝[≠] 0)
+        (𝓝 (∫ u, -(Phi (bsd1 (S * rexp u) K r σ τ)) ∂(gaussianReal m v))) := by
+      refine tendsto_integral_filter_of_dominated_convergence
+        (fun u : ℝ ↦ 3 + (2 * K / S) * rexp (-(r * τ)) * rexp (-u)) ?_ ?_ ?_ ?_
+      · exact Filter.Eventually.of_forall fun C ↦ (hmeasQ C).stronglyMeasurable.aestronglyMeasurable
+      · exact Filter.Eventually.of_forall fun C ↦ Filter.Eventually.of_forall fun u ↦ by
+          rcases eq_or_ne C 0 with rfl | hC
+          · simp only [Real.norm_eq_abs, sub_zero, div_zero, abs_zero]
+            positivity
+          · simpa only [Real.norm_eq_abs] using hbound C hC u
+      · refine Integrable.add (integrable_const (3 : ℝ)) ?_
+        exact (integrable_exp_mul_gaussianReal (μ := m) (v := v) (-1 : ℝ)).const_mul
+          ((2 * K / S) * rexp (-(r * τ))) |>.congr (Filter.Eventually.of_forall fun u ↦ by
+            simp)
+      · filter_upwards with u
+        have hlim := hpt u
+        rw [hasDerivAt_iff_tendsto_slope] at hlim
+        refine hlim.congr' ?_
+        filter_upwards with C
+        simp [slope, sub_zero, inv_mul_eq_div]
+    -- assemble: the slope of the smoothing converges to the discounted shifted delta
+    have hint : HasDerivAt
+        (fun C : ℝ ↦ ∫ u, bsCallFormula K r σ (S * rexp u - C) τ ∂(gaussianReal m v))
+        (-(Phi (gsD S K r σ T t))) 0 := by
+      rw [hasDerivAt_iff_tendsto_slope]
+      rw [integral_neg, hinner] at hdct
+      refine hdct.congr' (Filter.Eventually.of_forall fun C ↦ ?_)
+      rcases eq_or_ne C 0 with rfl | hC
+      · simp only [slope, sub_self, inv_zero, div_zero, integral_zero]
+        simp [sub_self]
+      · simp only [slope, sub_zero, smul_eq_mul, inv_mul_eq_div]
+        field_simp
+        rw [← integral_const_mul]
+        simp only [mul_div_cancel₀ _ hC]
+        rw [integral_sub (hintF C) hintF0]
+        rfl
+    have hfin := hint.const_mul (rexp (-r * t))
+    rw [show rexp (-r * t) * -(Phi (gsD S K r σ T t))
+        = -(rexp (-r * t) * Phi (gsD S K r σ T t)) from by ring] at hfin
+    exact hfin
+  exact hmain ⟨σ ^ 2 * t, by positivity⟩ rfl
+
+/-! ### The market price of the proxy contract -/
+
+/-- The `C`-derivative of the closed-form call along the proxy curve
+`C ↦ BS(K + bC, S + aC)` at `C = 0`: `Φ(d₁)·a − e^{-rτ}·Φ(d₂)·b`. Along the curve both
+`d₁` and `d₂` move at the same rate `ρ = (a/S − b/K)/(σ√τ)`, and the `ρ`-terms
+`S·φ(d₁) − K·e^{-rτ}·φ(d₂)` cancel against the magic identity (`bs_identity`). -/
+private lemma hasDerivAt_bsCallFormula_proxyCurve {S K r σ τ : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hσ : 0 < σ) (hτ : 0 < τ) (a b : ℝ) :
+    HasDerivAt
+      (fun c : ℝ ↦ bsCallFormula (K + b * c) r σ (S + a * c) τ)
+      (Phi (bsd1 S K r σ τ) * a - rexp (-(r * τ)) * Phi (bsd2 S K r σ τ) * b) 0 := by
+  have hid : HasDerivAt (fun c : ℝ ↦ c) 1 0 := hasDerivAt_id 0
+  have hnum : HasDerivAt (fun c : ℝ ↦ S + a * c) a 0 := by
+    have h0 := (hasDerivAt_const 0 S).add (hid.const_mul a)
+    rw [zero_add, mul_one] at h0
+    refine h0.congr_of_eventuallyEq ?_
+    filter_upwards with c
+    simp only [Pi.add_apply]
+  have hden : HasDerivAt (fun c : ℝ ↦ K + b * c) b 0 := by
+    have h0 := (hasDerivAt_const 0 K).add (hid.const_mul b)
+    rw [zero_add, mul_one] at h0
+    refine h0.congr_of_eventuallyEq ?_
+    filter_upwards with c
+    simp only [Pi.add_apply]
+  have hK0 : K + b * 0 ≠ 0 := by rw [mul_zero, add_zero]; exact hK.ne'
+  -- the log-quotient along the curve and its derivative
+  have hlog : HasDerivAt (fun c : ℝ ↦ Real.log ((S + a * c) / (K + b * c)))
+      (a / S - b / K) 0 := by
+    have hquot : HasDerivAt (fun c : ℝ ↦ (S + a * c) / (K + b * c))
+        ((a * K - S * b) / (K ^ 2)) 0 := by
+      have h0 := hnum.div hden hK0
+      simp only [mul_zero, add_zero] at h0
+      refine h0.congr_of_eventuallyEq ?_
+      filter_upwards with c
+      simp only [Pi.div_apply]
+    have hzero : (S + a * 0) / (K + b * 0) ≠ 0 := by
+      rw [mul_zero, add_zero, mul_zero, add_zero]
+      exact div_ne_zero hS.ne' hK.ne'
+    have hcomp := (Real.hasDerivAt_log hzero).comp 0 hquot
+    simp only [mul_zero, add_zero] at hcomp
+    rw [show ((S / K)⁻¹ * ((a * K - S * b) / (K ^ 2)) : ℝ) = a / S - b / K from by
+      field_simp] at hcomp
+    exact hcomp
+  -- `d₁` along the curve, and `d₂` = it minus the volatility term
+  have hd1 : HasDerivAt
+      (fun c : ℝ ↦ bsd1 (S + a * c) (K + b * c) r σ τ)
+      ((a / S - b / K) / (σ * Real.sqrt τ)) 0 := by
+    have hlogdiv : HasDerivAt
+        (fun c : ℝ ↦ (Real.log ((S + a * c) / (K + b * c)) + (r + σ ^ 2 / 2) * τ)
+          / (σ * Real.sqrt τ)) ((a / S - b / K) / (σ * Real.sqrt τ)) 0 :=
+      (hlog.add_const ((r + σ ^ 2 / 2) * τ)).div_const (σ * Real.sqrt τ)
+    have hfunEq : (fun c : ℝ ↦ (Real.log ((S + a * c) / (K + b * c))
+          + (r + σ ^ 2 / 2) * τ) / (σ * Real.sqrt τ))
+        = (fun c : ℝ ↦ bsd1 (S + a * c) (K + b * c) r σ τ) := by
+      funext c; rfl
+    exact hlogdiv
+  have hd2 : HasDerivAt
+      (fun c : ℝ ↦ bsd2 (S + a * c) (K + b * c) r σ τ)
+      ((a / S - b / K) / (σ * Real.sqrt τ)) 0 := by
+    have hsub : HasDerivAt
+        (fun c : ℝ ↦ bsd1 (S + a * c) (K + b * c) r σ τ - σ * Real.sqrt τ)
+        ((a / S - b / K) / (σ * Real.sqrt τ)) 0 := hd1.sub_const (σ * Real.sqrt τ)
+    have hfunEq : (fun c : ℝ ↦ bsd1 (S + a * c) (K + b * c) r σ τ - σ * Real.sqrt τ)
+        = (fun c : ℝ ↦ bsd2 (S + a * c) (K + b * c) r σ τ) := by
+      funext c; rw [bsd2]
+    rw [hfunEq] at hsub
+    exact hsub
+  have hPhi1 := (hasDerivAt_Phi (bsd1 (S + a * 0) (K + b * 0) r σ τ)).comp 0 hd1
+  rw [show bsd1 (S + a * 0) (K + b * 0) r σ τ = bsd1 S K r σ τ from by simp] at hPhi1
+  have hPhi1 : HasDerivAt (fun c : ℝ ↦ Phi (bsd1 (S + a * c) (K + b * c) r σ τ))
+      (gaussianPDFReal 0 1 (bsd1 S K r σ τ)
+        * ((a / S - b / K) / (σ * Real.sqrt τ))) 0 := hPhi1
+  have hPhi2 := (hasDerivAt_Phi (bsd2 (S + a * 0) (K + b * 0) r σ τ)).comp 0 hd2
+  rw [show bsd2 (S + a * 0) (K + b * 0) r σ τ = bsd2 S K r σ τ from by simp] at hPhi2
+  have hPhi2 : HasDerivAt (fun c : ℝ ↦ Phi (bsd2 (S + a * c) (K + b * c) r σ τ))
+      (gaussianPDFReal 0 1 (bsd2 S K r σ τ)
+        * ((a / S - b / K) / (σ * Real.sqrt τ))) 0 := hPhi2
+  have hprice := hnum.mul hPhi1 |>.sub ((hden.mul hPhi2).const_mul (Real.exp (-(r * τ))))
+  simp only [show S + a * 0 = S from by ring,
+    show K + b * 0 = K from by ring] at hprice
+  -- the function matches the closed form along the curve
+  have hfunEq : (fun c : ℝ ↦ (S + a * c) * Phi (bsd1 (S + a * c) (K + b * c) r σ τ)
+      - Real.exp (-(r * τ)) * ((K + b * c) * Phi (bsd2 (S + a * c) (K + b * c) r σ τ)))
+      = (fun c : ℝ ↦ bsCallFormula (K + b * c) r σ (S + a * c) τ) := by
+    funext c
+    unfold bsCallFormula
+    ring
+  -- the derivative value collapses to the canonical form via the magic identity
+  have hval : Phi (bsd1 S K r σ τ) * a - rexp (-(r * τ)) * Phi (bsd2 S K r σ τ) * b
+      = a * Phi (bsd1 S K r σ τ)
+          + S * (gaussianPDFReal 0 1 (bsd1 S K r σ τ)
+            * ((a / S - b / K) / (σ * Real.sqrt τ)))
+        - rexp (-(r * τ)) * (b * Phi (bsd2 S K r σ τ)
+          + K * (gaussianPDFReal 0 1 (bsd2 S K r σ τ)
+            * ((a / S - b / K) / (σ * Real.sqrt τ)))) := by
+    linear_combination -(((a / S - b / K) / (σ * Real.sqrt τ))
+      * (bs_identity (r := r) hS hK hσ hτ))
+  rw [← hval] at hprice
+  refine hprice.congr_of_eventuallyEq (Filter.Eventually.of_forall fun c ↦ ?_)
+  simp only [Pi.mul_apply, Pi.sub_apply]
+  exact congrFun hfunEq.symm c
+
+/-- **The market price of the proxy contract**: in the Black-Scholes market with initial
+spot `S + aC`, the call contract at strike `K + bC` has `C`-derivative at zero
+`Φ(d₁)·a − e^{-rT}·Φ(d₂)·b` — the chain rule through the formula bridge
+`price_europeanCall_eq_bsCallFormula` (positive on a neighborhood of `C = 0`). -/
+theorem marketPrice_gsProxy {T H : ℝ≥0} (hTH : T ≤ H) {S K r σ : ℝ} (hS : 0 < S)
+    (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) (a b : ℝ)
+    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+    {m : ℝ} :
+    HasDerivAt
+      (fun C : ℝ ↦ MathFin.Contracts.BlackScholes.market μ hWmeas (S + a * C) m r σ |>.price
+        (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+        (MathFin.Contracts.europeanCall (K + b * C) T))
+      (Phi (bsd1 S K r σ T) * a - rexp (-(r * T)) * Phi (bsd2 S K r σ T) * b) 0 := by
+  have hpt : HasDerivAt
+      (fun c : ℝ ↦ bsCallFormula (K + b * c) r σ (S + a * c) T)
+      (Phi (bsd1 S K r σ T) * a - rexp (-(r * T)) * Phi (bsd2 S K r σ T) * b) 0 :=
+    hasDerivAt_bsCallFormula_proxyCurve hS hK hσ hT a b
+  refine hpt.congr_of_eventuallyEq ?_
+  have hmem : {C : ℝ | 0 < S + a * C ∧ 0 < K + b * C} ∈ 𝓝 (0 : ℝ) := by
+    have h1 : ((fun C : ℝ ↦ S + a * C) ⁻¹' {y : ℝ | 0 < y}) ∈ 𝓝 (0 : ℝ) := by
+      refine ContinuousAt.preimage_mem_nhds
+        (by fun_prop : ContinuousAt (fun C : ℝ ↦ S + a * C) 0) ?_
+      rw [show S + a * 0 = S from by ring]
+      exact IsOpen.mem_nhds isOpen_Ioi hS
+    have h2 : ((fun C : ℝ ↦ K + b * C) ⁻¹' {y : ℝ | 0 < y}) ∈ 𝓝 (0 : ℝ) := by
+      refine ContinuousAt.preimage_mem_nhds
+        (by fun_prop : ContinuousAt (fun C : ℝ ↦ K + b * C) 0) ?_
+      rw [show K + b * 0 = K from by ring]
+      exact IsOpen.mem_nhds isOpen_Ioi hK
+    have heq : ((fun C : ℝ ↦ S + a * C) ⁻¹' {y : ℝ | 0 < y})
+        ∩ ((fun C : ℝ ↦ K + b * C) ⁻¹' {y : ℝ | 0 < y})
+        = {C : ℝ | 0 < S + a * C ∧ 0 < K + b * C} := by
+      ext C
+      simp [Set.mem_inter_iff]
+    rw [← heq]
+    exact inter_mem h1 h2
+  filter_upwards [hmem] with C hC
+  have hC' : 0 < S + a * C ∧ 0 < K + b * C := hC
+  exact MathFin.Contracts.BlackScholes.price_europeanCall_eq_bsCallFormula hW hWmeas hTH
+    hC'.1 hC'.2 hσ hT
+
+/-- **The proxy's first-order dividend sensitivity**: at the closed-form coefficients
+`a = gsProxyCoefA`, `b = gsProxyCoefB`, the delta-matching equation of the 2×2 system
+turns the market-price derivative into the dividend sensitivity itself — the paper's
+first-order statement. -/
+theorem spotStrikeProxy_firstOrder {T H : ℝ≥0} (hTH : T ≤ H) {S K r σ t : ℝ} (hS : 0 < S)
+    (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ))
+    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+    {m : ℝ} :
+    HasDerivAt
+      (fun C : ℝ ↦ MathFin.Contracts.BlackScholes.market μ hWmeas
+        (S + gsProxyCoefA S K r σ T t * C) m r σ |>.price
+        (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+        (MathFin.Contracts.europeanCall (K + gsProxyCoefB S K r σ T t * C) T))
+      (-rexp (-(r * t)) * Phi (gsD S K r σ T t)) 0 := by
+  have hmp : HasDerivAt
+      (fun C : ℝ ↦ MathFin.Contracts.BlackScholes.market μ hWmeas
+        (S + gsProxyCoefA S K r σ T t * C) m r σ |>.price
+        (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+        (MathFin.Contracts.europeanCall (K + gsProxyCoefB S K r σ T t * C) T))
+      (Phi (bsd1 S K r σ T) * gsProxyCoefA S K r σ T t
+        - rexp (-(r * T)) * Phi (bsd2 S K r σ T) * gsProxyCoefB S K r σ T t) 0 :=
+    marketPrice_gsProxy hTH hS hK hσ hT (gsProxyCoefA S K r σ T t)
+      (gsProxyCoefB S K r σ T t) hW hWmeas
+  rw [(gsProxyCoef_solve hσ hT).1] at hmp
+  exact hmp
 
 end MathFin
