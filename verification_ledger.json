@@ -3086,9 +3086,9 @@
     "mf-cost-of-carry-remainders": {
       "benchmark_file": "commodities.json",
       "date": "2026-12-19",
-      "elapsed_s": 2.1,
-      "input_hash": "affdf43a0c886a35e1dcf4a7903f2d355ac86e357693133fa5a13c52f4a98e98",
-      "verified_at_commit": "3ef25da"
+      "elapsed_s": 4.2,
+      "input_hash": "ab70caffc2c0435b3b18676c0e4405ec5cc0651f78ef0253c3f6c97870d69125",
+      "verified_at_commit": "8e9f0a7"
     },
     "mf-coupon-bond-strict-anti": {
       "benchmark_file": "interest_rates.json",
