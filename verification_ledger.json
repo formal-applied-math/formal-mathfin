@@ -6026,9 +6026,9 @@
     "mf-regime-filter": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-19",
-      "elapsed_s": 2.7,
-      "input_hash": "ea8e4e4e90b9fe943b05f52a8d6a371c69e061b426832bbee024285595c58c61",
-      "verified_at_commit": "c0fc644"
+      "elapsed_s": 3.2,
+      "input_hash": "0129dce2b94dccaf3e454ac4b18dd95513fdf57968b0882b3fee08e4971399b6",
+      "verified_at_commit": "1c5c36e"
     },
     "mf-relative-drawdown-scale-invariant": {
       "benchmark_file": "portfolio_and_performance.json",
