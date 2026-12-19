@@ -90,7 +90,7 @@ shifted lognormal, moment matching, put-call parity, MSC 91G20, JEL G13
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Real
-open scoped NNReal
+open scoped NNReal ENNReal
 
 /-! ### The shifted `d` and the first-order coefficients -/
 
@@ -320,5 +320,408 @@ theorem shiftedLognormal_moments (lam M : ℝ) (v : ℝ≥0) :
             integral_add h2c h3c, integral_const_mul, integral_const_mul, integral_const_mul,
             hE0, hE2, hE3]
           ring
+
+
+/-! ### Smoothing of `Φ` over a Gaussian -/
+
+/-- The left-tail mass of a real Gaussian as `Φ` of the standardized endpoint: for a nonzero
+variance `T`, `N(c, T)((-∞, b]) = Φ((b - c)/√T)`. -/
+private lemma gaussianReal_Iic_eq_ofReal_Phi {T : ℝ≥0} (hT : T ≠ 0) (c b : ℝ) :
+    gaussianReal c T (Set.Iic b) = ENNReal.ofReal (Phi ((b - c) / Real.sqrt T)) := by
+  have hcompl : (Set.Ioi b)ᶜ = Set.Iic b := by
+    ext z
+    simp only [Set.mem_compl_iff, Set.mem_Ioi, Set.mem_Iic, not_lt]
+  have hA : gaussianReal c T (Set.Iic b) = 1 - gaussianReal c T (Set.Ioi b) := by
+    rw [← hcompl, prob_compl_eq_one_sub measurableSet_Ioi]
+  have hB : gaussianReal c T (Set.Ioi b) = ENNReal.ofReal (Phi ((c - b) / Real.sqrt T)) :=
+    gaussianReal_Ioi_eq_ofReal_Phi hT c b
+  have hflip : 1 - ENNReal.ofReal (Phi ((c - b) / Real.sqrt T))
+      = ENNReal.ofReal (Phi ((b - c) / Real.sqrt T)) := by
+    have hneg : -((c - b) / Real.sqrt T) = (b - c) / Real.sqrt T := by ring
+    have hof : ENNReal.ofReal (1 - Phi ((c - b) / Real.sqrt T))
+        = 1 - ENNReal.ofReal (Phi ((c - b) / Real.sqrt T)) := by
+      rw [ENNReal.ofReal_sub 1 (Phi_nonneg _), ENNReal.ofReal_one]
+    rw [← hof, ← Phi_neg ((c - b) / Real.sqrt T), hneg]
+  rw [hA, hB, hflip]
+
+/-- **Smoothing of the normal distribution function over a Gaussian**: for `X ∼ N(m, v)`,
+`𝔼[Φ(μ + s·X)] = Φ((μ + s·m)/√(1 + s²v))`. In log space this is the composition of two
+Gaussian laws — the step the dividend recursion performs at every integration, the
+lognormal Chapman-Kolmogorov convolution behind the paper's eq. (14). -/
+theorem integral_Phi_smul_add_gaussianReal (μ s m : ℝ) (v : ℝ≥0) :
+    ∫ x, Phi (μ + s * x) ∂(gaussianReal m v)
+      = Phi ((μ + s * m) / Real.sqrt (1 + s ^ 2 * v)) := by
+  set Tw : ℝ≥0 := ⟨1 + s ^ 2 * (v : ℝ), by positivity⟩ with hTwdef
+  set ν : Measure ℝ := gaussianReal m v
+  -- the product space, with the `N(m, v)` coordinate first and the standard normal second
+  have hY : HasLaw (fun ω : ℝ × ℝ ↦ ω.2) (gaussianReal 0 1) (ν.prod (gaussianReal 0 1)) :=
+    measurePreserving_snd.hasLaw
+  have hX : HasLaw (fun ω : ℝ × ℝ ↦ ω.1) ν (ν.prod (gaussianReal 0 1)) :=
+    measurePreserving_fst.hasLaw
+  -- the linear form `ω ↦ -s·ω.1 + ω.2` is `N(-s·m, 1 + s²v)`
+  have hlin := (indepFun_prod (μ := ν) (ν := gaussianReal 0 1)
+      (X := fun z : ℝ ↦ -s * z) (Y := fun z : ℝ ↦ z)
+      (by fun_prop : Measurable fun z : ℝ ↦ -s * z) measurable_id).hasLaw_fun_add
+      (gaussianReal_const_mul hX (-s)) hY
+  rw [gaussianReal_conv_gaussianReal] at hlin
+  -- `hlin : HasLaw (fun ω ↦ -s·ω.1 + ω.2) (gaussianReal (-s·m + 0) (⟨((-s)²)⟩ * v + 1)) (ν ×ᵖ N(0,1))`
+  have hlaw : gaussianReal (-s * m + 0) (NNReal.mk ((-s) ^ 2) (sq_nonneg (-s)) * v + 1)
+      = gaussianReal (-s * m) Tw := by
+    rw [add_zero, hTwdef]
+    exact congrArg _ (NNReal.eq
+      (by show ((-s) ^ 2 * (v : ℝ)) + 1 = 1 + s ^ 2 * (v : ℝ); ring))
+  rw [hlaw] at hlin
+  -- the half-plane as the preimage of `Iic μ` under the linear form
+  have hset : {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1}
+      = (fun ω : ℝ × ℝ ↦ -s * ω.1 + ω.2) ⁻¹' (Set.Iic μ) := by
+    ext ω
+    simp
+    constructor <;> intro h <;> linarith
+  have hlawmeas : (ν.prod (gaussianReal 0 1))
+        ((fun ω : ℝ × ℝ ↦ -s * ω.1 + ω.2) ⁻¹' (Set.Iic μ))
+      = gaussianReal (-s * m) Tw (Set.Iic μ) :=
+    hlin.measure_eq measurableSet_Iic
+  -- the slices over the first coordinate are the `Φ`-tails
+  have hslice : ∀ a : ℝ, (gaussianReal 0 1) (Prod.mk a ⁻¹' {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1})
+      = ENNReal.ofReal (Phi (μ + s * a)) := by
+    intro a
+    have hs : Prod.mk a ⁻¹' {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1} = Set.Iic (μ + s * a) := by
+      ext y
+      simp
+    rw [hs, gaussianReal_Iic_eq_ofReal_Phi one_ne_zero 0 (μ + s * a)]
+    simp
+  have hmeasH : MeasurableSet {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1} := by
+    have hfun : {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1}
+        = (fun ω : ℝ × ℝ ↦ ω.2 + -s * ω.1) ⁻¹' (Set.Iic μ) := by
+      ext ω
+      simp
+    rw [hfun]
+    exact measurableSet_preimage (by fun_prop) measurableSet_Iic
+  have hTcoe : ((Tw : ℝ)) = 1 + s ^ 2 * (v : ℝ) := by rw [hTwdef]; rfl
+  have hTwne : Tw ≠ 0 := by
+    intro h
+    have hcoe : ((Tw : ℝ)) = ((0 : ℝ≥0) : ℝ) := by rw [h]
+    rw [NNReal.coe_zero, hTcoe] at hcoe
+    exact absurd hcoe (by linarith [mul_nonneg (sq_nonneg s) (NNReal.coe_nonneg v)])
+  have hpoint : ∀ x : ℝ,
+      ((gaussianReal 0 1) (Prod.mk x ⁻¹' {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1})).toReal
+        = Phi (μ + s * x) := by
+    intro x
+    rw [hslice, ENNReal.toReal_ofReal (Phi_nonneg _)]
+  have hmeasF : AEMeasurable
+      (fun x : ℝ ↦ (gaussianReal 0 1) (Prod.mk x ⁻¹' {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1})) ν := by
+    have hfeq : (fun x : ℝ ↦ (gaussianReal 0 1) (Prod.mk x ⁻¹' {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1}))
+        = fun x : ℝ ↦ ENNReal.ofReal (Phi (μ + s * x)) := funext hslice
+    rw [hfeq]
+    exact (((continuous_Phi.measurable.comp
+      (by fun_prop : Measurable fun x : ℝ ↦ μ + s * x))).ennreal_ofReal).aemeasurable
+  have htopF : ∀ᵐ x ∂ν,
+      (fun x : ℝ ↦ (gaussianReal 0 1) (Prod.mk x ⁻¹' {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1})) x < ∞ := by
+    filter_upwards with x
+    rw [hslice]
+    exact ENNReal.ofReal_lt_top
+  calc ∫ x, Phi (μ + s * x) ∂ν
+      = ∫ x, ((gaussianReal 0 1) (Prod.mk x ⁻¹' {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1})).toReal ∂ν :=
+        integral_congr_ae (Filter.Eventually.of_forall fun x ↦ (hpoint x).symm)
+    _ = (∫⁻ x, (gaussianReal 0 1) (Prod.mk x ⁻¹' {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1}) ∂ν).toReal :=
+        integral_toReal hmeasF htopF
+    _ = ((ν.prod (gaussianReal 0 1)) {ω : ℝ × ℝ | ω.2 ≤ μ + s * ω.1}).toReal := by
+        rw [Measure.prod_apply hmeasH]
+    _ = Phi ((μ + s * m) / Real.sqrt (1 + s ^ 2 * v)) := by
+        rw [hset, hlawmeas, gaussianReal_Iic_eq_ofReal_Phi hTwne (-s * m) μ,
+          ENNReal.toReal_ofReal (Phi_nonneg _), hTcoe]
+        congr 1
+        ring
+
+/-- **The smoothed delta**: for `G ∼ N(m, v)`, the spot derivative `Φ(d₁)` averaged over the
+lognormal factor `e^G` is `Φ` of the shifted quotient
+`(log(S/K) + m + (r + σ²/2)·τ)/√(σ²τ + v)` — the un-weighted twin of the spot derivative of
+`integral_bsCallFormula_mul_exp_gaussianReal`, built on
+`integral_Phi_smul_add_gaussianReal`. -/
+theorem integral_Phi_bsd1_mul_exp_gaussianReal {S K r σ τ : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hσ : 0 < σ) (hτ : 0 < τ) (m : ℝ) (v : ℝ≥0) :
+    ∫ x, Phi (bsd1 (S * rexp x) K r σ τ) ∂(gaussianReal m v)
+      = Phi ((Real.log (S / K) + m + (r + σ ^ 2 / 2) * τ) / Real.sqrt (σ ^ 2 * τ + v)) := by
+  have hστ : 0 < σ * Real.sqrt τ := mul_pos hσ (Real.sqrt_pos.2 hτ)
+  have hkey : ∀ x : ℝ, Phi (bsd1 (S * rexp x) K r σ τ)
+      = Phi ((Real.log (S / K) + (r + σ ^ 2 / 2) * τ) / (σ * Real.sqrt τ)
+        + (1 / (σ * Real.sqrt τ)) * x) := by
+    intro x
+    have hlog : Real.log (S * rexp x / K) = Real.log (S / K) + x := by
+      rw [Real.log_div (by positivity) hK.ne', Real.log_mul hS.ne' (Real.exp_ne_zero x),
+        Real.log_exp]
+      linarith [Real.log_div hS.ne' hK.ne']
+    unfold bsd1
+    rw [hlog]
+    congr 1
+    ring
+  rw [integral_congr_ae (Filter.Eventually.of_forall hkey),
+    integral_Phi_smul_add_gaussianReal]
+  have hsq : Real.sqrt (σ ^ 2 * τ) = σ * Real.sqrt τ := by
+    rw [show σ ^ 2 * τ = (σ * Real.sqrt τ) ^ 2 from by
+      rw [mul_pow, Real.sq_sqrt hτ.le], Real.sqrt_sq (by positivity)]
+  congr 1
+  have hsq2 : (σ * Real.sqrt τ) ^ 2 = σ ^ 2 * τ := by
+    rw [mul_pow, Real.sq_sqrt hτ.le]
+  rw [show (1 + (1 / (σ * Real.sqrt τ)) ^ 2 * (v : ℝ) : ℝ)
+      = (σ ^ 2 * τ + (v : ℝ)) / (σ ^ 2 * τ) from by
+    field_simp [hsq2]
+    rw [Real.sq_sqrt hτ.le]
+    ring,
+    Real.sqrt_div (by positivity : (0 : ℝ) ≤ σ ^ 2 * τ + (v : ℝ)), hsq]
+  field_simp
+  ring
+
+/-! ### The first dividend sensitivity -/
+
+/-- `Φ` is bounded in absolute value by `1`. -/
+private lemma abs_Phi_le_one (x : ℝ) : |Phi x| ≤ 1 :=
+  abs_le.2 ⟨by linarith [Phi_nonneg x, Phi_le_one x], Phi_le_one x⟩
+
+/-- The closed-form call is bounded by `|spot| + K·e^{−rτ}` for every spot, positive or not:
+both `Φ`-factors are in `[0, 1]`. -/
+private lemma abs_bsCallFormula_le {K r σ τ s : ℝ} (hK : 0 < K) :
+    |bsCallFormula K r σ s τ| ≤ |s| + K * rexp (-(r * τ)) := by
+  have hPhi : ∀ x : ℝ, |Phi x| ≤ 1 := abs_Phi_le_one
+  have hke : 0 < K * rexp (-(r * τ)) := by positivity
+  have h1 : |s * Phi (bsd1 s K r σ τ)| ≤ |s| := by
+    rw [abs_mul]
+    calc |s| * |Phi (bsd1 s K r σ τ)| ≤ |s| * 1 :=
+          mul_le_mul_of_nonneg_left (hPhi _) (abs_nonneg s)
+      _ = |s| := mul_one |s|
+  have h2 : |K * rexp (-(r * τ)) * Phi (bsd2 s K r σ τ)| ≤ K * rexp (-(r * τ)) := by
+    rw [abs_mul, abs_of_pos hke]
+    calc K * rexp (-(r * τ)) * |Phi (bsd2 s K r σ τ)|
+          ≤ K * rexp (-(r * τ)) * 1 :=
+            mul_le_mul_of_nonneg_left (hPhi _) (le_of_lt hke)
+      _ = K * rexp (-(r * τ)) := mul_one _
+  unfold bsCallFormula
+  rw [sub_eq_add_neg]
+  calc |s * Phi (bsd1 s K r σ τ)
+        + -(K * rexp (-(r * τ)) * Phi (bsd2 s K r σ τ))|
+      ≤ |s * Phi (bsd1 s K r σ τ)|
+        + |-(K * rexp (-(r * τ)) * Phi (bsd2 s K r σ τ))| := abs_add_le _ _
+    _ = |s * Phi (bsd1 s K r σ τ)|
+        + |K * rexp (-(r * τ)) * Phi (bsd2 s K r σ τ)| := by rw [abs_neg]
+    _ ≤ |s| + K * rexp (-(r * τ)) := by linarith
+
+/-- The closed-form call is 1-Lipschitz in the spot on the positive spot axis: the price is the
+discounted expected call payoff, and the payoff is Lipschitz in the spot with constant the
+growth factor, whose Gaussian mean is exactly the discount. -/
+private lemma abs_sub_bsCallFormula_le {K r σ τ s s₀ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
+    (hs : 0 < s) (hs₀ : 0 < s₀) :
+    |bsCallFormula K r σ s τ - bsCallFormula K r σ s₀ τ| ≤ |s - s₀| := by
+  have hint : Integrable
+      (fun z : ℝ ↦ |s - s₀| * rexp ((σ * Real.sqrt τ) * z - σ ^ 2 / 2 * τ))
+      (gaussianReal 0 1) := by
+    have hfeq : (fun z : ℝ ↦ |s - s₀| * rexp ((σ * Real.sqrt τ) * z - σ ^ 2 / 2 * τ))
+        = fun z : ℝ ↦ (|s - s₀| * rexp (-(σ ^ 2 / 2 * τ))) * rexp ((σ * Real.sqrt τ) * z) := by
+      funext z
+      rw [show (σ * Real.sqrt τ) * z - σ ^ 2 / 2 * τ
+        = (σ * Real.sqrt τ) * z + -(σ ^ 2 / 2 * τ) from by ring, Real.exp_add]
+      ring
+    rw [hfeq]
+    exact (integrable_exp_mul_gaussianReal (σ * Real.sqrt τ)).const_mul _
+  have hbound : ∀ z : ℝ,
+      |rexp (-r * τ) * (max (bsTerminal s r σ τ z - K) 0
+        - max (bsTerminal s₀ r σ τ z - K) 0)|
+      ≤ |s - s₀| * rexp ((σ * Real.sqrt τ) * z - σ ^ 2 / 2 * τ) := by
+    intro z
+    have hab : bsTerminal s r σ τ z - bsTerminal s₀ r σ τ z
+        = (s - s₀) * rexp ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z) := by
+      unfold bsTerminal
+      rw [Real.exp_add, ← sub_mul]
+    calc |rexp (-r * τ) * (max (bsTerminal s r σ τ z - K) 0
+          - max (bsTerminal s₀ r σ τ z - K) 0)|
+        = rexp (-r * τ) * |max (bsTerminal s r σ τ z - K) 0
+            - max (bsTerminal s₀ r σ τ z - K) 0| := by
+          rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+      _ ≤ rexp (-r * τ) * |bsTerminal s r σ τ z - bsTerminal s₀ r σ τ z| := by
+          have hmx := abs_max_sub_max_le_abs (bsTerminal s r σ τ z - K)
+            (bsTerminal s₀ r σ τ z - K) 0
+          rw [show ((bsTerminal s r σ τ z - K) - (bsTerminal s₀ r σ τ z - K))
+              = bsTerminal s r σ τ z - bsTerminal s₀ r σ τ z from by ring] at hmx
+          exact mul_le_mul_of_nonneg_left hmx (le_of_lt (Real.exp_pos _))
+      _ = |s - s₀| * rexp ((σ * Real.sqrt τ) * z - σ ^ 2 / 2 * τ) := by
+          rw [hab, abs_mul, abs_of_nonneg (Real.exp_pos _).le,
+            mul_comm (rexp (-r * τ)) (|s - s₀| * rexp ((r - σ ^ 2 / 2) * τ
+              + σ * Real.sqrt τ * z)),
+            mul_assoc |s - s₀| (rexp ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z))
+              (rexp (-r * τ)),
+            ← Real.exp_add ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z) (-r * τ),
+            show ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z) + (-r * τ)
+              = σ * Real.sqrt τ * z - σ ^ 2 / 2 * τ from by ring]
+  have hintp : ∀ w : ℝ, 0 < w → Integrable
+      (fun z : ℝ ↦ rexp (-r * τ) * max (bsTerminal w r σ τ z - K) 0) (gaussianReal 0 1) := by
+    intro w hw
+    have hmax : ∀ z : ℝ, max (bsTerminal w r σ τ z - K) 0 ≤ |bsTerminal w r σ τ z - K| :=
+      fun z ↦ max_le (le_abs_self _) (abs_nonneg _)
+    have habss : ∀ z : ℝ, |bsTerminal w r σ τ z - K| ≤ |bsTerminal w r σ τ z| + K := by
+      intro z
+      have h := abs_add_le (bsTerminal w r σ τ z) (-(K))
+      rw [abs_neg, abs_of_nonneg hK.le, ← sub_eq_add_neg] at h
+      exact h
+    have h3 : ∀ z : ℝ, |bsTerminal w r σ τ z| = |w| * rexp ((r - σ ^ 2 / 2) * τ
+        + σ * Real.sqrt τ * z) := by
+      intro z
+      unfold bsTerminal
+      rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+    have hbound2 : ∀ z : ℝ, |rexp (-r * τ) * max (bsTerminal w r σ τ z - K) 0|
+        ≤ (|w| * rexp ((r - σ ^ 2 / 2) * τ - r * τ)) * rexp (σ * Real.sqrt τ * z)
+          + K * rexp (-r * τ) := by
+      intro z
+      calc |rexp (-r * τ) * max (bsTerminal w r σ τ z - K) 0|
+          = rexp (-r * τ) * |max (bsTerminal w r σ τ z - K) 0| := by
+            rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+        _ ≤ rexp (-r * τ) * |bsTerminal w r σ τ z - K| :=
+            mul_le_mul_of_nonneg_left
+              (by
+                rw [abs_of_nonneg
+                  (by positivity : (0 : ℝ) ≤ max (bsTerminal w r σ τ z - K) 0)]
+                exact hmax z)
+              (le_of_lt (Real.exp_pos _))
+        _ ≤ rexp (-r * τ) * (|bsTerminal w r σ τ z| + K) :=
+            mul_le_mul_of_nonneg_left (habss z) (le_of_lt (Real.exp_pos _))
+        _ = (|w| * rexp ((r - σ ^ 2 / 2) * τ - r * τ)) * rexp (σ * Real.sqrt τ * z)
+            + K * rexp (-r * τ) := by
+            have hfuse : rexp (-r * τ) * rexp ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z)
+                = rexp ((r - σ ^ 2 / 2) * τ - r * τ + σ * Real.sqrt τ * z) := by
+              rw [← Real.exp_add]
+              exact congrArg rexp (by ring)
+            rw [mul_add, h3,
+              ← mul_assoc (rexp (-r * τ)) |w|
+                (rexp ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z)),
+              mul_comm (rexp (-r * τ)) |w|,
+              mul_assoc |w| (rexp (-r * τ))
+                (rexp ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z)),
+              hfuse,
+              Real.exp_add ((r - σ ^ 2 / 2) * τ - r * τ) (σ * Real.sqrt τ * z),
+              ← mul_assoc |w| (rexp ((r - σ ^ 2 / 2) * τ - r * τ))
+                (rexp (σ * Real.sqrt τ * z)),
+              mul_comm (rexp (-r * τ)) K]
+    refine Integrable.mono
+      (Integrable.congr
+        (((integrable_exp_mul_gaussianReal (σ * Real.sqrt τ)).const_mul
+          (|w| * rexp ((r - σ ^ 2 / 2) * τ - r * τ))).add
+          (integrable_const (K * rexp (-r * τ))))
+        (Filter.Eventually.of_forall fun z ↦ rfl)) (by unfold bsTerminal; fun_prop)
+      (Filter.Eventually.of_forall fun z ↦ ?_)
+    simp only [Pi.add_apply, Real.norm_eq_abs]
+    rw [abs_of_nonneg (by positivity : (0 : ℝ) ≤
+      (|w| * rexp ((r - σ ^ 2 / 2) * τ - r * τ)) * rexp (σ * Real.sqrt τ * z)
+        + K * rexp (-r * τ))]
+    exact hbound2 z
+  have hintabs : Integrable
+      (fun z : ℝ ↦ |rexp (-r * τ) * (max (bsTerminal s r σ τ z - K) 0
+        - max (bsTerminal s₀ r σ τ z - K) 0)|) (gaussianReal 0 1) :=
+    Integrable.mono hint (by unfold bsTerminal; fun_prop)
+      (Filter.Eventually.of_forall fun z ↦ by simpa using hbound z)
+  have hintabsω : Integrable
+      (fun ω : ℝ ↦ |rexp (-r * τ) * (max (bsTerminal s r σ τ ω - K) 0
+        - max (bsTerminal s₀ r σ τ ω - K) 0)|) (gaussianReal 0 1) := hintabs
+  have hintω : Integrable
+      (fun ω : ℝ ↦ |s - s₀| * rexp ((σ * Real.sqrt τ) * ω - σ ^ 2 / 2 * τ))
+      (gaussianReal 0 1) := hint
+  have hint1 : Integrable
+      (fun ω : ℝ ↦ rexp (-r * τ) * max (bsTerminal s r σ τ ω - K) 0)
+      (gaussianReal 0 1) := hintp s hs
+  have hint0 : Integrable
+      (fun ω : ℝ ↦ rexp (-r * τ) * max (bsTerminal s₀ r σ τ ω - K) 0)
+      (gaussianReal 0 1) := hintp s₀ hs₀
+  have hrep := integral_bsCall_payoff_eq_bsCallFormula (Q := gaussianReal 0 1) (S_0 := s)
+    (K := K) (r := r) (σ := σ) (T := τ) (Z := fun z ↦ z) ⟨⟨hs, hσ, hτ, HasLaw.id⟩, hK⟩
+  have hrep₀ := integral_bsCall_payoff_eq_bsCallFormula (Q := gaussianReal 0 1) (S_0 := s₀)
+    (K := K) (r := r) (σ := σ) (T := τ) (Z := fun z ↦ z) ⟨⟨hs₀, hσ, hτ, HasLaw.id⟩, hK⟩
+  calc |bsCallFormula K r σ s τ - bsCallFormula K r σ s₀ τ|
+      = |∫ (ω : ℝ), rexp (-r * τ) * max (bsTerminal s r σ τ ω - K) 0
+          ∂(gaussianReal 0 1) - ∫ (ω : ℝ), rexp (-r * τ) * max (bsTerminal s₀ r σ τ ω - K) 0
+          ∂(gaussianReal 0 1)| := by
+        rw [← hrep, ← hrep₀]
+    _ = |∫ (ω : ℝ), rexp (-r * τ) * (max (bsTerminal s r σ τ ω - K) 0
+          - max (bsTerminal s₀ r σ τ ω - K) 0) ∂(gaussianReal 0 1)| := by
+        rw [← integral_sub hint1 hint0]
+        congr 1
+        exact integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ by ring)
+    _ ≤ ∫ (ω : ℝ), |rexp (-r * τ) * (max (bsTerminal s r σ τ ω - K) 0
+          - max (bsTerminal s₀ r σ τ ω - K) 0)| ∂(gaussianReal 0 1) :=
+        abs_integral_le_integral_abs
+    _ ≤ ∫ (ω : ℝ), |s - s₀| * rexp ((σ * Real.sqrt τ) * ω - σ ^ 2 / 2 * τ)
+          ∂(gaussianReal 0 1) := integral_mono hintabsω hintω hbound
+    _ = |s - s₀| := by
+        have hbeq : ∀ w : ℝ, rexp ((σ * Real.sqrt τ) * w - σ ^ 2 / 2 * τ)
+            = rexp (-(σ ^ 2 / 2 * τ)) * rexp ((σ * Real.sqrt τ) * w) := by
+          intro w
+          rw [show (σ * Real.sqrt τ) * w - σ ^ 2 / 2 * τ
+            = (σ * Real.sqrt τ) * w + -(σ ^ 2 / 2 * τ) from by ring, Real.exp_add]
+          ring
+        rw [integral_const_mul,
+          integral_congr_ae
+            (f := fun w : ℝ ↦ rexp ((σ * Real.sqrt τ) * w - σ ^ 2 / 2 * τ))
+            (g := fun w : ℝ ↦ rexp (-(σ ^ 2 / 2 * τ)) * rexp ((σ * Real.sqrt τ) * w))
+            (Filter.Eventually.of_forall fun w ↦ by
+              show rexp ((σ * Real.sqrt τ) * w - σ ^ 2 / 2 * τ)
+                = rexp (-(σ ^ 2 / 2 * τ)) * rexp ((σ * Real.sqrt τ) * w)
+              rw [hbeq w]),
+          integral_const_mul,
+          integral_exp_mul_gaussianReal (σ * Real.sqrt τ) 0 1]
+        simp only [NNReal.coe_one, zero_mul, zero_add, one_mul]
+        rw [← Real.exp_add,
+          show (-(σ ^ 2 / 2 * τ)) + (σ * Real.sqrt τ) ^ 2 / 2 = 0 from by
+            rw [mul_pow, Real.sq_sqrt (le_of_lt hτ)]; ring,
+          Real.exp_zero, mul_one]
+
+/-- Gaussian tail bound by exponential tilting (Markov on `e^{λz}`): for `l > 0`,
+`Φ(−x) ≤ exp(l²/2 − l·x)`. -/
+private lemma Phi_neg_le_exp_tilt (l x : ℝ) (hl : 0 < l) :
+    Phi (-x) ≤ rexp (l ^ 2 / 2 - l * x) := by
+  have hint2 : Integrable (fun z : ℝ ↦ rexp (l * z) * gaussianPDFReal 0 1 z) volume := by
+    have hfeq : (fun z : ℝ ↦ rexp (l * z) * gaussianPDFReal 0 1 z)
+        = fun z : ℝ ↦ rexp (l ^ 2 / 2) * gaussianPDFReal l 1 z := by
+      funext z
+      rw [exp_mul_gaussianPDFReal_zero_one]
+    rw [hfeq]
+    exact (integrable_gaussianPDFReal l 1).const_mul _
+  have hfeq : (fun z : ℝ ↦ rexp (l * (z - x)) * gaussianPDFReal 0 1 z)
+      = fun z : ℝ ↦ rexp (-(l * x)) * (rexp (l * z) * gaussianPDFReal 0 1 z) := by
+    funext z
+    rw [mul_sub, Real.exp_sub, div_eq_inv_mul, ← Real.exp_neg (l * x), mul_assoc]
+  have hint : Integrable (fun z : ℝ ↦ rexp (l * (z - x)) * gaussianPDFReal 0 1 z) volume := by
+    rw [hfeq]
+    exact hint2.const_mul _
+  have hfull : ∫ z, rexp (l * (z - x)) * gaussianPDFReal 0 1 z
+      = rexp (l ^ 2 / 2 - l * x) := by
+    rw [hfeq, integral_const_mul (rexp (-(l * x))), integral_exp_mul_gaussianPDFReal_univ l,
+      ← Real.exp_add,
+      show -(l * x) + l ^ 2 / 2 = l ^ 2 / 2 - l * x from by ring]
+  have hstep1 : ∫ z in Set.Ioi x, gaussianPDFReal 0 1 z
+      ≤ ∫ z in Set.Ioi x, rexp (l * (z - x)) * gaussianPDFReal 0 1 z := by
+    refine setIntegral_mono_on (integrable_gaussianPDFReal 0 1).integrableOn hint.integrableOn
+      measurableSet_Ioi fun z hz ↦ ?_
+    have h1 : (1 : ℝ) ≤ rexp (l * (z - x)) := by
+      rw [← Real.exp_zero, Real.exp_le_exp]
+      exact mul_nonneg hl.le (sub_nonneg.mpr (le_of_lt hz))
+    have h2 := mul_le_mul_of_nonneg_right h1 (gaussianPDFReal_nonneg 0 1 z)
+    rwa [one_mul] at h2
+  have hstep2 : ∫ z in Set.Ioi x, rexp (l * (z - x)) * gaussianPDFReal 0 1 z
+      ≤ ∫ z, rexp (l * (z - x)) * gaussianPDFReal 0 1 z := by
+    have hind : ∫ z, (Set.Ioi x).indicator
+          (fun z ↦ rexp (l * (z - x)) * gaussianPDFReal 0 1 z) z
+        = ∫ z in Set.Ioi x, rexp (l * (z - x)) * gaussianPDFReal 0 1 z := by
+      rw [← setIntegral_univ, setIntegral_indicator measurableSet_Ioi, Set.univ_inter]
+    rw [← hind]
+    have hp : ∀ z : ℝ, (Set.Ioi x).indicator
+        (fun z ↦ rexp (l * (z - x)) * gaussianPDFReal 0 1 z) z
+        ≤ rexp (l * (z - x)) * gaussianPDFReal 0 1 z := by
+      intro z
+      by_cases hz : z ∈ Set.Ioi x
+      · rw [Set.indicator_of_mem hz]
+      · rw [Set.indicator_of_notMem hz]
+        exact mul_nonneg (le_of_lt (Real.exp_pos _)) (gaussianPDFReal_nonneg _ _ _)
+    exact integral_mono (hint.indicator measurableSet_Ioi) hint hp
+  rw [← gaussianReal_Ioi_toReal, ← setIntegral_gaussianPDFReal_eq_toReal measurableSet_Ioi 0]
+  calc ∫ z in Set.Ioi x, gaussianPDFReal 0 1 z
+      ≤ ∫ z in Set.Ioi x, rexp (l * (z - x)) * gaussianPDFReal 0 1 z := hstep1
+    _ ≤ ∫ z, rexp (l * (z - x)) * gaussianPDFReal 0 1 z := hstep2
+    _ = rexp (l ^ 2 / 2 - l * x) := hfull
 
 end MathFin
