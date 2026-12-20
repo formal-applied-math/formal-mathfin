@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1719 MathFinLib constants, 30 upstream). Citations
+corpus (1720 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -5780,6 +5780,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.oneFactor_measureReal_inter_default_sub_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.oneFactor_measureReal_inter_default_sub_mul
+
+/-- info: 'MathFinLib.oneFactor_measureReal_lossFraction_eq_choose_integral_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.oneFactor_measureReal_lossFraction_eq_choose_integral_pow
 
 /-- info: 'MathFinLib.one_sub_div_le_prob_healthFactorV2_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
