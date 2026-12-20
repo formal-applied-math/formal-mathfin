@@ -26,7 +26,9 @@ density of cash and elementary gains in the `L¹` space of the law being tested.
 ## References
 
 * [J. Jacod and M. Yor, *Étude des solutions extrémales et représentation intégrale des
-  solutions pour certains problèmes de martingales*][JacodYor1977]
+  solutions pour certains problèmes de martingales*][JacodYor1977], Theorem (1.5) for the
+  link between extremality and representation. Here completeness is tested by the density
+  of cash and elementary gains in L¹.
 * [R. G. Douglas, *On extremal measures and subspace density*][Douglas1964]
 
 ## Tags

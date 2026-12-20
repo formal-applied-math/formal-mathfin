@@ -34,6 +34,8 @@ processes.
 
 * [F. Delbaen and W. Schachermayer, *A general version of the fundamental theorem of asset
   pricing*][DelbaenSchachermayer1994]
+* [Y. M. Kabanov, *On the FTAP of Kreps–Delbaen–Schachermayer*][Kabanov1997],
+  Theorem 1.2 and Lemma 3.2 for the admissible-process setting and the switching argument.
 * [C. Cuchiero and J. Teichmann, *A convergence result for the Emery topology and a variant of
   the proof of the fundamental theorem of asset pricing*][CuchieroTeichmann2015], Sections 2–3
 

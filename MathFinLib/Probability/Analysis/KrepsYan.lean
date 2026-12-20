@@ -48,6 +48,12 @@ positivity almost everywhere. All inequalities between payoffs are modulo null s
 
 * [D. M. Kreps, *Arbitrage and equilibrium in economies with infinitely many
   commodities*][Kreps1981]
+* [J.-A. Yan, *Caractérisation d'une classe d'ensembles convexes de L¹ ou H¹*][Yan1980],
+  Theorem 2 for the separation argument.
+* [C. Stricker, *Arbitrage et lois de martingale*][Stricker1990], §III for the market application.
+* [C. Cuchiero and J. Teichmann, *A convergence result for the Emery topology and a variant
+  of the proof of the fundamental theorem of asset pricing*][CuchieroTeichmann2015],
+  Appendix C.1 for weak-star separation.
 * [W. Schachermayer, *Introduction to the Mathematics of Financial Markets*][Schachermayer2000],
   Section 4
 
