@@ -24,6 +24,51 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Remaining reduced cores
+
+Each row names the conclusion that is still missing. Related proofs in the library can
+supply some of the ingredients. They do not change the scope of the checked entry.
+
+| Corpus entry | What a complete proof still needs |
+|---|---|
+| `bm-thm-5.3.5` | Derive the Brownian law of the iterated logarithm from Brownian hypotheses. The current structure assumes the limsup. |
+| `gir-thm-9.1.7` | Prove the density process is a martingale under Novikov's condition (#40). Unit mass at the horizon and the shifted driver's law are available. |
+| `mc-thm-1.4.25` | Existence and uniqueness of the invariant probability for a countable irreducible positive recurrent chain. The current proof uses finiteness. |
+| `mc-thm-1.4.32` | Almost-sure ergodic convergence for the countable positive recurrent chain. The entry gives mean-square convergence on a finite space. |
+| `mc-thm-1.4.40` | Aperiodic convergence on a countable space without the uniform contraction supplied by a finite positive matrix power. |
+| `mf-dcf-gordon-shapiro` | Justify the continuation limit under the cited assumptions. The current valuation formula uses transversality under P. The divergence proof concerns sums of payments. |
+| `mf-dcf-theorem-2-3-perpetual` | Establish the termwise identity under the draft's hypotheses or identify an additional necessary assumption. The current proof uses the P limit. |
+| `mf-dcf-miles-ezzell-adjustment` | Extend both directions of the finite default-free calculation to the intended debt payoffs. |
+| `mf-american-put-premium-strict` | Prove strictness beyond the deep-in-the-money strip and derive the early-exercise premium integral. |
+| `mf-heynen-kat-independent-bs-factor` | Derive the barrier factor as a survival probability and factor the two-asset contract expectation under independence. |
+| `mf-partial-time-barrier-down-add-up` | Price the shorter monitoring window from its path event. The endpoint reduction and the algebraic sum are available. |
+| `mf-binary-barrier-inout-parity` | Derive the reflected digital legs from their path events. The vanilla leg already has a contract value. |
+| `mf-continuous-lookback-floating-strike` | Integrate the available running-minimum tail and identify the discounted floating-strike payoff with the formula, including the zero-carry limit. |
+| `mf-barrier-down-out-image-form` | Extend the continuous valuation from the zero-dividend case with 0 < H < S and H ≤ K to the dividend-paying model. |
+| `mf-bgk-discrete-barrier-shift` | Compare the shift with actual discrete monitoring, deriving the correction constant and the error rate. |
+| `mf-jarrow-yildirim-yoy-forward-convexity` | Derive the two-date payment's convexity inputs and the bond ratio under the same filtration and pricing measure (#605). |
+| `mf-on-backward-caplet-black` | Derive the damped compounded-rate law and its forward-measure martingale property, then value the payment. |
+| `mf-gamma-swap-replication` | Remove the compact band and justify the unbounded strike integral and nonzero-rate discounting. |
+| `mf-cramer-lundberg-embedded-ruin-bound` | Construct the Poisson process for the waiting times. The continuous-time entry already identifies the ruin event given a compatible claim count. |
+| `mf-implied-vol-safeguarded-newton` | Establish when the safeguard accepts Newton steps and prove the local rate for the actual iteration. The global bracket bound is geometric. |
+| `mf-piecewise-linear-arbitrage-free-interpolation` | Give Kahalé's smooth Black–Scholes interpolation. The linear interpolant preserves the shape constraints and has a separate market realization under endpoint conditions. |
+
+## How the pricing inventory is checked
+
+The [inventory](../tools/verify/trunk.toml) records claim values, alternate representations,
+and the role of other definitions such as spot processes and quoted inputs. The compiled
+index identifies public definitions using the price, value, premium and quote vocabulary.
+A new matching name requires a classification. A separate representation must have a
+theorem whose **statement** mentions both it and its target, and a path to a pricing
+primitive independent of that representation. A cycle alone cannot meet this test.
+For a specialization such as mortality's use of survival from intensity, the inventory
+records the intermediate definition and the check verifies the dependency.
+
+Run `python3 -m tools.verify.trunk_reach decl-index.json --list` on the current build.
+These checks establish dependencies and statement occurrences. Reading the theorem is
+still necessary to check the meaning of the connection, the model and its hypotheses.
+Definitions outside the naming pattern still need review.
+
 ## The Black–Scholes call in the pricing and hedging tower
 
 `bsCallPrice` is the value of the European call on the standard normal sample space.
@@ -209,16 +254,20 @@ the second FTAP under its own completeness hypotheses. The DCF counterexample sh
 alone does not eliminate the continuation term.
 
 The corpus locates Theorem 1.1 on p. 35 of the [authors' June 2026
-draft](https://wacc.info/pdfs/S-DCF.pdf). It records the convergent-growth branch of Theorem 2.2
-(p. 59) with explicit transversality and the constant-cost perpetual specialization of
-Theorem 2.3 (p. 60) as reduced cores. The finite zero-terminal-value version of termwise
-equivalence and the constant-cost counterexample have their own statements.
+draft](https://wacc.info/pdfs/S-DCF.pdf). Theorem 2.2 (p. 59) has two branches.
+Below the cost of capital, the Gordon–Shapiro formula is equivalent to a vanishing
+conditional continuation term under P. At or above the cost of capital, the discounted
+conditional payment sums diverge to positive infinity on positive current cash flow
+and vanish on zero current cash flow. This is a statement about the sums.
+Theorem 2.3 (p. 60) has a perpetual termwise version for deterministic time-varying
+growth and costs. Both valuation arguments use subjective transversality. The draft's
+Assumption 1.4 (p. 42) concerns a different limit under Q. Equivalence of the measures
+transfers null sets but does not by itself transfer conditional expectations or discounting.
 
-The firm-income-tax extension records `mf-dcf-miles-ezzell-adjustment`, a reduced core of
-Theorem 2.13 covering the default-free finite-horizon forward direction, under deterministic market-value debt ratios, deterministic
-conditional growth of unlevered after-tax cash flows, the given pricing recursions and the
-stated nonvanishing conditions. `DCF.milesEzzell_from_unlevered` derives deterministic WACC
-from deterministic unlevered capital costs. The reverse direction is a separate library theorem.
+The Miles–Ezzell entry covers both directions of Theorem 2.13 for finite default-free
+debt under deterministic debt ratios, conditional growth, the stated pricing recursions
+and nonvanishing conditions. `DCF.milesEzzell_from_unlevered` derives the deterministic
+weighted average cost of capital, and `DCF.milesEzzell_from_wacc` gives the inverse adjustment.
 
 ### The perpetual American put in closed form (2026-12-13)
 
@@ -1076,13 +1125,14 @@ average-hazard comparison on a non-flat curve.
 
 ### The OU semigroup (2026-12-01)
 
-One `reduced_core` entry, `mf-ou-semigroup` (`MathFinLib/Probability/Brownian/SDE/OUSemigroup.lean`,
-`OUSemigroupGenerator.lean`). The semigroup `P_t f(x)` of the Ornstein–Uhlenbeck equation
+One `full` entry, `mf-ou-semigroup` (`MathFinLib/Probability/Brownian/SDE/OUSemigroup.lean`,
+`OUSemigroupGenerator.lean`, `OUDynkin.lean`). The semigroup `P_t f(x)` of the Ornstein–Uhlenbeck equation
 `dX = −κX dt + σ dW` is defined as the heat flow `feynmanU` at variance `σ²(1 − e^{−2κt})/(2κ)`
 centred at `e^{−κt}·x`; it equals `𝔼[f(X)]` for any `X` carrying that Gaussian law
 (`ouSemigroup_eq_expectation_of_hasLaw`). No OU process is constructed: the join to a process is
-the Vasicek short rate at a fixed time (below). For a bounded continuous `f` it
-composes, `P_{t+s} f = P_s (P_t f)` (`ouSemigroup_comp`, proposition 3.5), and at `t > 0` it is
+the Vasicek short rate at a fixed time (below). For a bounded measurable `f` and all nonnegative times it
+composes, `P_{t+s} f = P_s (P_t f)` (`ouSemigroup_comp`, proposition 3.5). For bounded continuous
+`f` and `t > 0` it is
 differentiable in `t` and `x` and solves the backward equation
 `∂_t P_t f = −κx·∂_x P_t f + (σ²/2)·∂²_x P_t f` (`ouSemigroup_backward_eq`, the heat equation
 `feynmanU_heat_equation` in moving coordinates; proposition 3.6). For `f ∈ C²_b`,
@@ -1095,8 +1145,15 @@ a bounded derivative, and the generator on monomials, `L xⁿ = −nκ·xⁿ + (
 `vasicekSDEVariance`
 (`ouVar_eq_vasicekSDEVariance`), and for the Vasicek short rate `r_T`,
 `𝔼[f(r_T − θ)] = ouSemigroup f σ κ T (r₀ − θ)` for continuous `f`
-(`integral_vasicekShortRate_eq_ouSemigroup`). Not proved: the generator as the limit
-`(P_t f − f)/t → Lf`, Dynkin's formula, the moments beyond the second, and the `L²(π)` theory.
+(`integral_vasicekShortRate_eq_ouSemigroup`).
+
+For [Bagaria's Proposition 3.6](https://www.sarthakbagaria.com/notes/derivativepricing/generator/),
+if the difference quotients of a bounded continuous function tend uniformly to `g`,
+the contraction bound gives uniform convergence of the quotients of `P_t f` to `P_t g`.
+Evaluating at a point identifies the time derivative. For `C²_b` functions a separate
+Gaussian argument proves the pointwise limit at zero and Dynkin's formula in expectation
+for fixed times. The drift term can grow linearly, so this last result asserts no uniform
+convergence or stopping-time formula.
 
 ### The CDS on its grid: the accrual convention, CS01 and jump to default (2026-12-01)
 
@@ -2383,8 +2440,10 @@ Issue #362. Corpus 713 → 711 (`mf-merton-from-general-jump-law` and `mf-merton
   `eventually_le_dpl`, `blackCall_le_Phi_blackPlus` to `blackCall_le_Phi_dpl`
   (`mf-svi-butterfly-free-sign-formula` restates the changed names).
   Durrleman's function is `1 + smileDelta` for SVI (`SVI.durrleman_eq_one_add_smileDelta`).
-- `BarrierParity.discountedValue` equals `Contract.value` of the one-payment contract
-  (`discountedValue_eq_contract_value`); the barrier prices are not routed through contracts (#367).
+- `discountedValue` now values a one-payment contract. The knock-in and knock-out
+  values use it on complementary events. `discountedValue_eq_integral` recovers the
+  integral, with the usual expectation interpretation for integrable payoffs under a
+  probability measure.
 - `sc-bs-pde-feynman-kac` also concludes that the three Greeks are the closed-form ones: `Vτ`, `VS`
   and `VSS` equal the heat-kernel expressions of `PDE.lean` (by `HasDerivAt.unique`).
 
@@ -2735,8 +2794,9 @@ split by area. What each bridge proves, by area:
   hypothesis (`mf-contract-cms-caplet-annuity-measure`, `mf-contract-cms-forward-swap-rate`,
   `mf-contract-cms-swaplet-adjustment`, `mf-contract-cms-swaplet-adjustment-nonneg`,
   `mf-contract-cms-jensen-gap`, `mf-contract-payer-swaption-annuity-call`,
-  `mf-contract-payer-swaption-black`; payment at the fixing date only); the OU Hermite modes decay at rate `nκ`, for `n ≤ 2` only
-  (`mf-ou-hermite-modes-decay`, `reduced_core`).
+  `mf-contract-payer-swaption-black`; payment at the fixing date only); the OU Hermite modes decay at rate `nκ`
+  for every natural degree under the Vasicek transition law at stationary scale
+  (`mf-ou-hermite-modes-decay`).
 - **Commodities** (`commodities.json`). The storage forward with convenience yield and the
   Sraffa own rate derived from `forward_price_from_no_arbitrage`
   (`mf-storage-forward-convenience-yield`, `mf-storage-forward-kink-invariant`,
@@ -2789,7 +2849,8 @@ split by area. What each bridge proves, by area:
   exchange payoff under the two-GBM model (`mf-margrabe-exchange-expected-payoff`), and the
   better-of-two option as the second asset plus Margrabe (`mf-better-of-two-closed-form`, #57), which makes
   Kirk at zero strike exact (`mf-kirk-zero-strike-margrabe`) and gives Stulz's call-on-max its
-  better-of-two limit (`mf-stulz-call-max-zero-strike`, `reduced_core`), and Stulz's call on the maximum
+  better-of-two value and right limit at zero strike under equal carries and positive spread variance
+  (`mf-stulz-call-max-zero-strike`), and Stulz's call on the maximum
   for every strike `K > 0` as the discounted expected payoff (`mf-stulz-call-max-expected-payoff`);
   Margrabe under the `S²`-numéraire measure (`mf-margrabe-numeraire-measure`); the geometric Asian price below the arithmetic expected payoff
   (`mf-asian-geom-price-le-arith`); barrier in–out parity at the Black–Scholes price
@@ -2822,20 +2883,18 @@ split by area. What each bridge proves, by area:
   Brownian driver for `0 < H < S`, `H ≤ K`, positive volatility and maturity, and zero dividends
   and rebate. The BGK entry supplies a limit of the shifted formula. The value of `β`, the rate
   of convergence and accuracy against a discretely monitored price remain open in that entry.
-  (`mf-continuous-lookback-floating-strike`, `reduced_core`). For the discrete arithmetic
-  average-strike Asian call, the Gaussian positive part of a single-crossing exponential sum,
-  the Jensen conditioning lower bound for an integrable payoff given the conditional-mean
-  property, the one-fixing case as the forward-start call at the Black–Scholes price, and the
-  same bound under Black–Scholes with `N` fixings, the conditional mean, crossing and root derived
-  (`mf-asian-avgstrike-expsum-gaussian-positive-part`,
-  `mf-asian-avgstrike-conditioning-lower-bound`, `mf-asian-avgstrike-one-fixing-market-price`,
-  `mf-asian-avgstrike-bs-conditioning-bound`, all `reduced_core`: the last derives the
-  conditional mean, the single crossing and the root for `N` fixings under Brownian motion, so
-  the bound needs no conditional-mean hypothesis there; the closeness of the bound to the price
-  is not proved).
+  For the discrete arithmetic average-strike Asian call, the signed exponential sum
+  has a Gaussian positive-part formula under a separating slope and a root. The
+  Black–Scholes specialization derives these and the conditional mean. The price
+  exceeds or equals the conditioning bound and the gap is at most half the discounted
+  mean absolute regression error. With one fixing the bound equals the forward-start
+  market price at the given spot. The entries are `mf-asian-avgstrike-expsum-gaussian-positive-part`,
+  `mf-asian-avgstrike-conditioning-lower-bound`, `mf-asian-avgstrike-one-fixing-market-price`
+  and `mf-asian-avgstrike-bs-conditioning-bound`. The conditional-variance estimate
+  remains open in #606.
 - **Structural** (`black_scholes.json`, `binomial.json`). The American put is at least the
-  Black–Scholes(–Merton) put (`mf-american-put-ge-bsm-european-put`; the early-exercise premium's
-  positivity is not proved); its value is unchanged by null-set horizon changes
+  Black–Scholes(–Merton) put (`mf-american-put-ge-bsm-european-put`; strictness is proved on a
+  deep-in-the-money strip); its value is unchanged by null-set horizon changes
   (`mf-american-put-ae-horizon-invariance`); Monte Carlo on Mathlib's infinite product
   (`mf-monte-carlo-put-call-consistency`, `mf-monte-carlo-call-clt-variance`, and the draw-generic
   `mf-monte-carlo-sample-mean-consistency`); the rule of two for
@@ -5987,9 +6046,9 @@ distribution of the finite-pool loss and its weak convergence to the Vasicek law
 tranche part of #97 is not what the contributor PR #741 proves (that is the uniqueness of the loss
 law from the strip); the two are independent.
 
-`Models/Rates/CIRRiccati.lean`: `cirBondPrice = exp(A − B r₀)` and the forward curve
+`Models/Rates/CIRRiccati.lean`: `cirBondFormula = exp(A − B r₀)` and the forward curve
 `f(0, T) = −∂_T log P(0, T) = κθ B(T) + (1 − κB(T) − ½σ²B(T)²) r₀` for `σ ≠ 0`
-(`hasDerivAt_neg_log_cirBondPrice`), by `rate_eq_neg_log_deriv`. The derivation of the loadings
+(`hasDerivAt_neg_log_cirBondFormula`), by `rate_eq_neg_log_deriv`. The derivation of the loadings
 through the linear equation for `u` is not carried out: `B = (2/σ²)·u'/u` needs `σ ≠ 0`, while
 `hasDerivAt_cirBondB` holds at `σ = 0`, and a proof of the same Riccati equations through `u`
 would restate statements the library already proves.
@@ -6481,6 +6540,13 @@ positive discounts and integrable weighted payoffs.
 real-rate drift adjustment under the nominal measure on the finite horizon, given the
 real-measure short-rate equation and its integrability. A common-filtration level
 forward-index SDE with the combined variance identity remains in #605.
+
+`JYDrivers.zcCaplet_eq_curves` identifies the factors in the zero-coupon caplet
+formula with the two unit-payment contract values. The real discount uses the
+exchange tilt. Positivity of both bonds follows from the Gaussian moments. This
+completes `mf-jarrow-yildirim-zc-inflation-caplet` without assuming the forward
+or the terminal law of the index.
+
 ### Contract prices and analytic formulas
 
 The canonical Black–Scholes call and put value the same contracts used for parity, bounds,

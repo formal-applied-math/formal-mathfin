@@ -92,6 +92,7 @@ public import MathFinLib.Probability.Jumps.PoissonCompensatedProcess
 -- QV of an Itô process: drift contributes nothing (Saporito 7.4.5)
 public import MathFinLib.Probability.Brownian.Ito.ItoProcessQV
 public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Gaussian.PolynomialStein
 public import MathFinLib.Probability.Gaussian.GaussianSmallBall
 public import MathFinLib.Probability.Gaussian.BivariateGaussian
 public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
@@ -384,10 +385,12 @@ public import MathFinLib.Probability.Martingales.EquivMeasure
 public import MathFinLib.Probability.Martingales.TimeChange
 -- OU generator on polynomials: the Hermite spectral layer of the OU/Vasicek family
 public import MathFinLib.Probability.Brownian.SDE.OUSpectral
+public import MathFinLib.Probability.Brownian.SDE.OUHermite
 -- OU semigroup: the heat flow in moving coordinates
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroup
 -- its derivatives, the backward equation and the generator on the payoff
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroupGenerator
+public import MathFinLib.Probability.Brownian.SDE.OUDynkin
 -- the Skorokhod map and the reflected ODE with a continuous driver
 public import MathFinLib.Probability.Brownian.Reflected.Skorokhod
 public import MathFinLib.Probability.Brownian.Reflected.ReflectedODE
@@ -426,6 +429,7 @@ public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniIto
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniProcess
 
 -- Contracts
+public import MathFinLib.Contracts.Instruments.Asian
 public import MathFinLib.Contracts.Instruments.CallPayoff
 -- Contracts tower: a reified payoff language, model-agnostic until priced
 -- (Bilokon, "The Contract Is Not the Model", 9 August 2026)
@@ -594,6 +598,7 @@ public import MathFinLib.Models.LocalVol.SVIComparison
 public import MathFinLib.Models.LocalVol.MarketCallSurface
 public import MathFinLib.Models.BlackScholes.PutStrikeConvexity
 public import MathFinLib.Models.BlackScholes.AsianInequality
+public import MathFinLib.Models.BlackScholes.AsianMarket
 public import MathFinLib.Models.BlackScholes.AsianArithmeticAverageStrike
 -- Geometric-average Asian: two-date log-driver is Gaussian with the covariance-sum variance
 public import MathFinLib.Models.BlackScholes.AsianGeometric
@@ -909,6 +914,7 @@ public import MathFinLib.Models.Rates.JarrowYildirim
 public import MathFinLib.Models.Rates.JarrowYildirimDynamics
 public import MathFinLib.Models.Rates.JarrowYildirimDrift
 public import MathFinLib.Models.Rates.JarrowYildirimVariance
+public import MathFinLib.Models.Rates.JarrowYildirimCurves
 -- ABCD instantaneous volatility: closed-form integrated variance over a window
 public import MathFinLib.Models.Rates.ABCDVolatility
 -- GSR (Gaussian short rate): two-piece piecewise-constant-volatility bond price

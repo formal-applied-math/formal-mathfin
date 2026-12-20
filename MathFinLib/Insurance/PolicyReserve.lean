@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Insurance.Insurance
+public import MathFinLib.Insurance.AnnuityValue
 public import MathFinLib.Insurance.SurvivalRelations
 
 /-!
@@ -43,6 +43,9 @@ cash flows after `k`. It satisfies
 
 ## Main results
 
+* `netPremiumAnnuity_eq_value`: the premium stream as a life annuity due.
+* `netBenefitValue_eq_value`: the protection payments and endowment under the conditional law
+  of a life aged `x`.
 * `netReserve_recursion`: `(ₖV + πₖ)(1 + i) = q_{x+k} bₖ + p_{x+k} ₖ₊₁V`.
 * `netReserve_self`: `ₙV = E`.
 * `netReserve_zero_of_netPremium`: `₀V = 0` for the net premium `A / ä`.
@@ -185,5 +188,70 @@ theorem netReserve_zero_of_netPremium (P : Measure Ω) (X : Ω → ℝ) (x v : �
       (fun _ ↦ netBenefitValue P X x v b E n / netPremiumAnnuity P X x v n) E n 0 = 0 :=
   (netReserve_zero_eq_zero_iff P X x v _ b E n).2
     ((net_premium_principle _ _ _ hä).2 rfl)
+
+
+open ProbabilityTheory Contracts
+open scoped NNReal
+
+/-- Conditional on the insured being alive at issue, the future lifetime has
+survival curve `t ↦ survive P X t x` when the conditioning event has positive
+probability. The measure identity itself also holds on a null event. -/
+theorem survivalFunction_futureLifetime (P : Measure Ω) (X : Ω → ℝ) (x t : ℝ) :
+    survivalFunction (P[|alive X x]) (futureLifetime X x) t = survive P X t x := by
+  have ha : alive (futureLifetime X x) t = alive X (x + t) := by
+    ext ω
+    change t < X ω - x ↔ x + t < X ω
+    rw [lt_sub_iff_add_lt, add_comm]
+  rw [survivalFunction, ha, survive]
+
+/-- A unit premium paid in advance while the insured is alive is the annuity-due
+contract under the conditional law of the remaining lifetime. -/
+theorem netPremiumAnnuity_eq_value [IsProbabilityMeasure P] (hX : Measurable X)
+    {x : ℝ} (hx : P (alive X x) ≠ 0) (v : ℝ) (D : ℝ≥0 → ℝ) (hD : ∀ k : ℕ, D k = v ^ k)
+    (n : ℕ) :
+    netPremiumAnnuity P X x v n =
+      (lifeAnnuityFlows n).value (P[|alive X x]) (fun t _ ↦ D t)
+        (defaultIndicator (futureLifetime X x)) := by
+  have : IsProbabilityMeasure (P[|alive X x]) := cond_isProbabilityMeasure hx
+  have hτ : Measurable (futureLifetime X x) := hX.sub_const x
+  simp only [netPremiumAnnuity, value_lifeAnnuityFlows _ hτ, survivalFunction_futureLifetime, hD]
+
+/-- The actuarial benefit value at issue is the value of the yearly death benefits
+and the pure endowment under the conditional law given survival to age `x`.
+The deterministic discount curve need only agree at the annual dates. -/
+theorem netBenefitValue_eq_value [IsProbabilityMeasure P] (hX : Measurable X)
+    {x : ℝ} (hx : P (alive X x) ≠ 0) (v : ℝ) (D : ℝ≥0 → ℝ) (hD : ∀ k : ℕ, D k = v ^ k)
+    (b : ℕ → ℝ) (E : ℝ) (n : ℕ) :
+    netBenefitValue P X x v b E n =
+      (Contract.both
+        (payFlows (fun i ↦ ((i + 1 : ℕ) : ℝ≥0))
+          (fun i ↦ .mul (.const (b i)) (.sub (.obs () ((i + 1 : ℕ) : ℝ≥0)) (.obs () i))) n)
+        (.scale E (pureEndowment n))).value (P[|alive X x]) (fun t _ ↦ D t)
+        (defaultIndicator (futureLifetime X x)) := by
+  let Q := P[|alive X x]
+  let τ := futureLifetime X x
+  have hτ : Measurable τ := hX.sub_const x
+  have : IsProbabilityMeasure Q := cond_isProbabilityMeasure hx
+  have hS : ∀ u : ℝ≥0, Q.real {ω | τ ω ≤ u} = 1 - survive P X u x := fun u ↦ by
+    rw [real_le_eq_one_sub_survivalFunction hτ]
+    exact congrArg (1 - ·) (survivalFunction_futureLifetime P X x u)
+  simp only [netBenefitValue, Contract.value_eq_integral, Contract.pathPV_both, pathPV_payFlows,
+    Contract.pathPV_scale, pureEndowment, Contract.pathPV_pay, Payoff.eval, scenarioAt]
+  have hi (i : ℕ) := ((integrable_sub_defaultIndicator (Q := Q) hτ ((i + 1 : ℕ) : ℝ≥0) i).const_mul
+    (b i)).const_mul (D ((i + 1 : ℕ) : ℝ≥0))
+  rw [integral_add (integrable_finsetSum _ fun i _ ↦ hi i)
+      (((integrable_one_sub_defaultIndicator (Q := Q) hτ n).const_mul (D n)).const_mul E),
+    integral_finsetSum _ fun i _ ↦ hi i, integral_const_mul, integral_const_mul,
+    integral_one_sub_defaultIndicator Q hτ, hD, NNReal.coe_natCast, survivalFunction_futureLifetime]
+  congr 1
+  · refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [integral_const_mul, integral_const_mul, integral_sub (integrable_defaultIndicator hτ _)
+      (integrable_defaultIndicator hτ _),
+      integral_defaultIndicator (S := fun t ↦ survive P X t x) hτ hS,
+      integral_defaultIndicator (S := fun t ↦ survive P X t x) hτ hS,
+      hD, NNReal.coe_natCast, NNReal.coe_natCast,
+      Nat.cast_add, Nat.cast_one, survive_add_eq_mul hX x k.cast_nonneg zero_le_one, die]
+    ring
+  · ring
 
 end MathFinLib.SurvivalModel

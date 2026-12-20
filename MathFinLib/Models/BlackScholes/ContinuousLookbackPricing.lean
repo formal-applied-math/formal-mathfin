@@ -27,7 +27,7 @@ contributed 2006 by Warren Chou), which prices both the call (`η = 1`, strike f
 running minimum) and the put (`η = -1`, strike floats at the running maximum) from one formula.
 The engine's own zero-carry handling (`|λ| < 1e-7`, upstream commit `060d87ef3`, "Price
 continuous lookbacks when the carry is zero") is the true removable-singularity limit this file
-does not transcribe — see the Scope section below and `lookbackFloatingPrice`'s own docstring.
+does not transcribe — see the Scope section below and `lookbackFloatingFormula`'s own docstring.
 With cost of carry `b = r − q`, `a₁ = bsd1 S m b σ T`, `a₂ = bsd2 S m b σ T`
 (`Models/BlackScholes/Call.lean`), the price is
 
@@ -42,18 +42,16 @@ running extremum per option type (`A(η) + C(η)` when the strike is on the extr
 `B(η)` otherwise, QuantLib's `calculate()`) rather than the single formula transcribed here — and
 the partial-time variants need the bivariate normal CDF's
 correlated-window machinery (as in `PartialTimeBarrierOption.lean`). Neither is built in this
-file. **This is also a transcription, not a derivation**: that the formula equals the discounted
-expected lookback payoff needs the joint law of a drifted Brownian motion and its running
-extremum (the reflection principle) — specifically, a closed form for that law linking it to
-this file's `Φ`/power-function expression. `Lookback.lean` proves the static payoff bound
-`max(S−K,0) ≤ max(M−K,0)` and its discounted-expectation form `bsCallFormula_le_lookbackCall` (valid
-for
-*any* a.s.-dominating `M`, with `M`'s law unused); neither links to a closed form for the running
-extremum's law, which is the piece this file's transcription route sidesteps.
+file. The floating-strike formula is a transcription. For a floating call the
+expected payoff can be obtained from the spot mean and the law of the running minimum.
+`RunningMinimumDrift.lean` provides the strict tail probability
+`measure_exists_drift_lt`. Integrating that tail and identifying the result with
+`lookbackFloatingFormula` is open. The payoff dominance theorem in `Lookback.lean`
+uses only an almost surely dominating variable.
 
 ## Main definitions
 
-* `lookbackFloatingPrice`: the transcribed closed form (`η = 1` call, `η = -1` put),
+* `lookbackFloatingFormula`: the transcribed closed form (`η = 1` call, `η = -1` put),
   cost-of-carry parametrization; a definition, not a proved price.
 * `lookbackTiltGap k d`: the one term of the closed form with a removable singularity at
   zero carry, written in the standardized pair `k = 2b√T/σ`, `d` the price's own `a₁`
@@ -69,7 +67,7 @@ extremum's law, which is the piece this file's transcription route sidesteps.
 r`), a
   nonzero rate `r ≠ 0` (the closed form divides by the carry) and `0 < m`, `0 < S`, the
   transcribed floating-strike call closed form is at least the vanilla Black–Scholes call struck
-  at the running minimum: `bsCallFormula m r σ S T ≤ lookbackFloatingPrice 1 S m r 0 σ T`. This is
+  at the running minimum: `bsCallFormula m r σ S T ≤ lookbackFloatingFormula 1 S m r 0 σ T`. This is
   proved
   directly from the transcribed closed form (not via any payoff-dominance argument), by isolating
   the one term that could break the bound —
@@ -114,7 +112,7 @@ transcribed from QuantLib's `AnalyticContinuousFloatingLookbackEngine::A`. `η =
 (`m` the running minimum), `η = -1` the put (`m` the running maximum). Defined for every `b`; at
 `b = 0` the `σ²/(2b)` factor is `0` by Lean's convention (a different value from the true
 removable-singularity limit, which this file does not compute). -/
-noncomputable def lookbackFloatingPrice (η S m r q σ T : ℝ) : ℝ :=
+noncomputable def lookbackFloatingFormula (η S m r q σ T : ℝ) : ℝ :=
   η * (S * Real.exp (-q * T) * Phi (η * bsd1 S m (r - q) σ T) -
     m * Real.exp (-r * T) * Phi (η * bsd2 S m (r - q) σ T) +
     S * Real.exp (-r * T) * (σ ^ 2 / (2 * (r - q))) *
@@ -125,7 +123,7 @@ noncomputable def lookbackFloatingPrice (η S m r q σ T : ℝ) : ℝ :=
 /-! ### The tilt-gap: isolating the one term that needs a sign argument -/
 
 /-- **The exponential-tilt gap** `h(k, d) = e^{k²/2 − kd}·Φ(k − d) − Φ(−d)`. This is the
-carry term of `lookbackFloatingPrice` up to the positive factor `e^{bT}` (the price's bracket
+carry term of `lookbackFloatingFormula` up to the positive factor `e^{bT}` (the price's bracket
 is `e^{bT} · h` in these coordinates), rewritten with `k` the dimensionless carry `2r√T/σ` and
 `d` the price's own `a₁` (`bsd1 S m b σ T`, the cost-of-carry `d1`, at the reduction's `q = 0`);
 `h(0, d) = 0`, and the headline reduction needs only that `h(k, d)` has the same sign as `k`. -/
@@ -179,7 +177,7 @@ running minimum**, with no dividend (`q = 0`, so `b = r`) and a nonzero rate: th
 form, not through the payoff. -/
 theorem lookbackFloatingCall_ge_bsCallFormula {S m r σ T : ℝ} (hm : 0 < m) (hS : 0 < S) (hr : r ≠ 0)
     (hσ : 0 < σ) (hT : 0 < T) :
-    bsCallFormula m r σ S T ≤ lookbackFloatingPrice 1 S m r 0 σ T := by
+    bsCallFormula m r σ S T ≤ lookbackFloatingFormula 1 S m r 0 σ T := by
   obtain ⟨t, ht, rfl⟩ : ∃ t, 0 < t ∧ T = t ^ 2 :=
     ⟨Real.sqrt T, Real.sqrt_pos.mpr hT, (Real.sq_sqrt hT.le).symm⟩
   set a1 : ℝ := bsd1 S m r σ (t ^ 2) with ha1_def
@@ -197,10 +195,10 @@ theorem lookbackFloatingCall_ge_bsCallFormula {S m r σ T : ℝ} (hm : 0 < m) (h
     rw [hk_def]
     field_simp
     ring
-  have hcarry : (lookbackFloatingPrice 1 S m r 0 σ (t ^ 2)) - bsCallFormula m r σ S (t ^ 2) =
+  have hcarry : (lookbackFloatingFormula 1 S m r 0 σ (t ^ 2)) - bsCallFormula m r σ S (t ^ 2) =
       S * (σ ^ 2 / (2 * r)) * lookbackTiltGap k a1 := by
     have hexpne : Real.exp (r * t ^ 2) ≠ 0 := (Real.exp_pos _).ne'
-    simp only [lookbackFloatingPrice, bsCallFormula, sub_zero, Real.exp_zero, mul_one, neg_zero,
+    simp only [lookbackFloatingFormula, bsCallFormula, sub_zero, Real.exp_zero, mul_one, neg_zero,
       zero_mul,
       one_mul, Real.sqrt_sq ht.le, neg_mul, Real.exp_neg, ← hk_def, ← ha1_def, lookbackTiltGap]
     rw [show (-a1 + k : ℝ) = k - a1 from by ring, hpow]
@@ -230,7 +228,7 @@ theorem lookbackFloatingCall_ge_marketPrice
     (Contracts.BlackScholes.market μ hWmeas S r r σ).price
         (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas 0 H)
         (Contracts.europeanCall m T)
-      ≤ lookbackFloatingPrice 1 S m r 0 σ (T : ℝ) := by
+      ≤ lookbackFloatingFormula 1 S m r 0 σ (T : ℝ) := by
   have key := Contracts.BlackScholes.price_europeanCall_eq_bsCallFormula
     (S_0 := S) (m := r) (r := r) (σ := σ) (K := m) hW hWmeas hTH hS hm hσ hT
   rw [sub_self, zero_div] at key

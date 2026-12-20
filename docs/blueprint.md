@@ -252,6 +252,7 @@ graph TD
   americanPutTotalReturnMarket["The American dividend put in the total-return Black–Scholes market"]:::proved
   americanPutWaitingInequality["Dynamic programming: the American put value dominates its discounted evolution"]:::proved
   aptPricing["APT exact-factor pricing"]:::proved
+  asianPriceBounds["Arithmetic average-strike call under Black–Scholes"]:::proved
   bachelierCall["Bachelier call price formula"]:::proved
   balancerInvariant["Balancer constant-mean AMM"]:::proved
   binomialAmericanMarket["The binomial American put is the market's American price"]:::proved
@@ -379,6 +380,7 @@ graph TD
   americanPutClassicalVerification["A classical solution of the free-boundary problem is the American put value"]:::proved
   americanPutOptimalExercise["Optimal exercise of the American put"]:::proved
   americanPutPremiumStrict["Strict American put premium in the deep-in-the-money strip"]:::proved
+  asianOneFixing["One fixing gives the forward-start price"]:::proved
   batesTerminalCf["Bates terminal log-price characteristic function"]:::proved
   blackCoxDefault["Black–Cox first-passage default"]:::proved
   bsAmericanMarket["The Black–Scholes market's American put is the canonical American put"]:::proved
@@ -480,7 +482,7 @@ graph TD
     stefanUniqueness["Stefan uniqueness with accumulating jumps"]:::frontier
   end
   subgraph frontier_valuationDiffusions["⏳ frontier · Valuation · Black–Scholes and Bachelier"]
-    asianConditioningBound["Asian average-strike call: the conditioning bound and its gap"]:::frontier
+    asianConditioningBound["Conditional variance of the average-strike payoff difference"]:::frontier
     barrierLookbackClosedForms["Barrier and lookback closed forms"]:::frontier
     bsPricingMeasureUniqueGeneral["Black–Scholes: the pricing measure is unique for every density"]:::frontier
     discreteHedgeExpectedShortfall["Expected shortfall of a discretely rebalanced delta hedge"]:::frontier
@@ -747,6 +749,16 @@ graph TD
   market --> aptPricing
   pricingFunctional --> aptPricing
   pricingMeasure --> aptPricing
+  brownianMotion --> asianPriceBounds
+  brownianNaturalFiltration --> asianPriceBounds
+  contract --> asianPriceBounds
+  contractValue --> asianPriceBounds
+  gbm --> asianPriceBounds
+  market --> asianPriceBounds
+  pricingFunctional --> asianPriceBounds
+  pricingMeasure --> asianPriceBounds
+  standardNormalCdf --> asianPriceBounds
+  exponentialMartingaleIndependentIncrements --> asianPriceBounds
   brownianMotion --> bachelierCall
   brownianNaturalFiltration --> bachelierCall
   contract --> bachelierCall
@@ -1424,6 +1436,17 @@ graph TD
   girsanovBrownianCharacterisation --> americanPutPremiumStrict
   physicalMeasurePricing --> americanPutPremiumStrict
   staticParity --> americanPutPremiumStrict
+  blackScholesLaw --> asianOneFixing
+  brownianMotion --> asianOneFixing
+  brownianNaturalFiltration --> asianOneFixing
+  contract --> asianOneFixing
+  contractValue --> asianOneFixing
+  gbm --> asianOneFixing
+  market --> asianOneFixing
+  pricingFunctional --> asianOneFixing
+  standardNormalCdf --> asianOneFixing
+  asianPriceBounds --> asianOneFixing
+  forwardStartCall --> asianOneFixing
   brownianFamily --> batesTerminalCf
   brownianMotion --> batesTerminalCf
   commonFiltrationItoIntegral --> batesTerminalCf
@@ -1932,8 +1955,7 @@ graph TD
   vasicekBondPde --> affineTermStructure
   americanPutDominatesEuropean --> americanPutSuperhedgingPrice
   marketCompleteness --> americanPutSuperhedgingPrice
-  forwardStartCall --> asianConditioningBound
-  gbm --> asianConditioningBound
+  asianPriceBounds --> asianConditioningBound
   reflectionPrinciple --> barrierLookbackClosedForms
   bsCall --> barrierLookbackClosedForms
   continuousDownOutCall --> barrierLookbackClosedForms
@@ -2239,6 +2261,7 @@ graph TD
 | `thm:american-put-total-return-market` The American dividend put in the total-return Black–Scholes market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-total-return-market%22%20in%3Abody) |
 | `thm:american-put-waiting-inequality` Dynamic programming: the American put value dominates its discounted evolution | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-waiting-inequality%22%20in%3Abody) |
 | `thm:apt-pricing` APT exact-factor pricing | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aapt-pricing%22%20in%3Abody) |
+| `thm:asian-price-bounds` Arithmetic average-strike call under Black–Scholes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-price-bounds%22%20in%3Abody) |
 | `thm:bachelier-call` Bachelier call price formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abachelier-call%22%20in%3Abody) |
 | `thm:balancer-invariant` Balancer constant-mean AMM | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abalancer-invariant%22%20in%3Abody) |
 | `thm:binomial-american-market` The binomial American put is the market's American price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-american-market%22%20in%3Abody) |
@@ -2366,6 +2389,7 @@ graph TD
 | `thm:american-put-classical-verification` A classical solution of the free-boundary problem is the American put value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-classical-verification%22%20in%3Abody) |
 | `thm:american-put-optimal-exercise` Optimal exercise of the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-optimal-exercise%22%20in%3Abody) |
 | `thm:american-put-premium-strict` Strict American put premium in the deep-in-the-money strip | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-premium-strict%22%20in%3Abody) |
+| `thm:asian-one-fixing` One fixing gives the forward-start price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-one-fixing%22%20in%3Abody) |
 | `thm:bates-terminal-cf` Bates terminal log-price characteristic function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abates-terminal-cf%22%20in%3Abody) |
 | `thm:black-cox-default` Black–Cox first-passage default | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-cox-default%22%20in%3Abody) |
 | `thm:bs-american-market` The Black–Scholes market's American put is the canonical American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-american-market%22%20in%3Abody) |
@@ -2419,7 +2443,7 @@ graph TD
 | `def:zakai-equation` The Zakai equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Azakai-equation%22%20in%3Abody) |
 | `thm:affine-term-structure` Affine term structure | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aaffine-term-structure%22%20in%3Abody) |
 | `thm:american-put-superhedging-price` The American put value is the superhedging price | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-superhedging-price%22%20in%3Abody) |
-| `thm:asian-conditioning-bound` Asian average-strike call: the conditioning bound and its gap | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-conditioning-bound%22%20in%3Abody) |
+| `thm:asian-conditioning-bound` Conditional variance of the average-strike payoff difference | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-conditioning-bound%22%20in%3Abody) |
 | `thm:barrier-lookback-closed-forms` Barrier and lookback closed forms | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abarrier-lookback-closed-forms%22%20in%3Abody) |
 | `thm:bates-cf` Bates European call pricing | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abates-cf%22%20in%3Abody) |
 | `thm:binomial-american-hedge` The binomial American value is the cost of its hedge with consumption | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-american-hedge%22%20in%3Abody) |

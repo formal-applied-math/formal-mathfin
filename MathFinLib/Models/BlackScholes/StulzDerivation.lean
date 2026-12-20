@@ -46,6 +46,9 @@ probability:
 
 ## Main results
 
+* `stulzCallMaxPrice_zero_strike`: the second spot plus the Margrabe exchange value.
+* `tendsto_stulzCallMaxPrice_zero_strike`: the positive-strike contract prices converge to
+  the value of the zero-strike contract.
 * `integral_esscher_bivariateNormalLaw`: a tilt of the standard bivariate normal law along the
   first coordinate is a shift of the law by `(c, ρc)`.
 * `integral_stulz_payoff`: the discounted payoff `e^{−rT}(max(a, b) − K)⁺` integrated against
@@ -205,8 +208,8 @@ theorem map_bivariateNormalLaw_linear {ρ ρ' a₁ b₁ a₂ b₂ : ℝ} (hρ : 
   rw [h₂, Real.toNNReal_one] at hlaw₂
   have hpair : HasGaussianLaw
       (fun p : ℝ × ℝ ↦ (a₁ * p.1 + b₁ * p.2, a₂ * p.1 + b₂ * p.2)) (bivariateNormalLaw ρ) := by
-    simpa only [ContinuousLinearMap.prod_apply, ContinuousLinearMap.add_apply,
-      ContinuousLinearMap.smul_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+    simpa only [ContinuousLinearMap.prod_apply, add_apply,
+      smul_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
       smul_eq_mul] using
       hUV.map_fun
         ((a₁ • ContinuousLinearMap.fst ℝ ℝ ℝ + b₁ • ContinuousLinearMap.snd ℝ ℝ ℝ).prod
@@ -285,7 +288,7 @@ lemma bsTerminal_le_shift_iff {S1 S2 r σ1 σ2 ρ T v : ℝ} (hS1 : 0 < S1) (hS2
   have hvT : v ^ 2 * T = (σ1 ^ 2 + σ2 ^ 2 - 2 * ρ * σ1 * σ2) * T := by rw [hv2]
   have e1 : ((-σ1 / v) * u + (σ2 / v) * w) * (v * Real.sqrt T)
       = Real.sqrt T * (-σ1 * u + σ2 * w) := by
-    field_simp <;> ring
+    field_simp
   rw [bsTerminal_eq_exp hS2, bsTerminal_eq_exp hS1, Real.exp_le_exp, le_div_iff₀ hvs, e1,
     Real.log_div hS1.ne' hS2.ne']
   constructor <;> intro h <;> linarith [h11, h12, hvT]
@@ -309,7 +312,7 @@ lemma bsTerminal_ge_shift_iff {S1 S2 r σ1 σ2 ρ T v : ℝ} (hS1 : 0 < S1) (hS2
   have hvT : v ^ 2 * T = (σ1 ^ 2 + σ2 ^ 2 - 2 * ρ * σ1 * σ2) * T := by rw [hv2]
   have e1 : ((σ1 / v) * u + (-σ2 / v) * w) * (v * Real.sqrt T)
       = Real.sqrt T * (σ1 * u - σ2 * w) := by
-    field_simp <;> ring
+    field_simp; ring
   rw [bsTerminal_eq_exp hS1, bsTerminal_eq_exp hS2, Real.exp_le_exp, ← neg_div,
     le_div_iff₀ hvs, e1, Real.log_div hS1.ne' hS2.ne']
   constructor <;> intro h <;> linarith [h11, h12, hvT]
@@ -396,7 +399,7 @@ theorem integral_stulz_first_ge {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 �
           (-σ1 / v) * q.1 + (σ2 / v) * q.2
             ≤ (Real.log (S1 / S2) + v ^ 2 / 2 * T) / (v * Real.sqrt T)} := by
     ext q
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     rw [le_bsTerminal_shift_iff hS1 hK hσ1 hT q.1,
       bsTerminal_le_shift_iff hS1 hS2 hT hv hv2 q.1 q.2]
     constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, h2⟩
@@ -428,7 +431,7 @@ theorem integral_stulz_first_le {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 �
           (σ1 / v) * q.1 + (-σ2 / v) * q.2
             ≤ -((Real.log (S1 / S2) + v ^ 2 / 2 * T) / (v * Real.sqrt T))} := by
     ext q
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     rw [le_bsTerminal_shift_iff hS1 hK hσ1 hT q.1,
       bsTerminal_ge_shift_iff hS1 hS2 hT hv hv2 q.1 q.2]
     constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, h2⟩
@@ -449,7 +452,7 @@ theorem integral_stulz_first_strike {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 K r σ1 
       {p : ℝ × ℝ | K ≤ bsTerminal S1 r σ1 T p.1}}
       = {q : ℝ × ℝ | (-1) * q.1 + 0 * q.2 ≤ stulzY1 S1 K r σ1 T} := by
     ext q
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     rw [le_bsTerminal_shift_iff hS1 hK hσ1 hT q.1]
     constructor <;> intro h <;> linarith
   rw [hset]
@@ -473,7 +476,7 @@ lemma real_strike_fst {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S K r σ T : ℝ} (hS : 0
   ext p
   have h := le_bsTerminal_shift_iff (r := r) hS hK hσ hT (p.1 - σ * Real.sqrt T)
   rw [sub_add_cancel] at h
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   rw [h]
   constructor <;> intro h <;> linarith
 
@@ -596,7 +599,7 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
     rw [← integral_stulz_first_strike hρ hS2 hK hσ2 hT (r := r),
       ← integral_swap_bivariateNormalLaw hρ]
     refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
-    simp only [Set.indicator_apply, Set.mem_setOf_eq, Prod.fst_swap, Prod.snd_swap]
+    simp only [Set.indicator_apply, Set.mem_ofPred_eq, Prod.snd_swap]
   have t3 : ∫ p, {p : ℝ × ℝ | K ≤ bsTerminal S2 r σ2 T p.2 ∧
         bsTerminal S2 r σ2 T p.2 ≤ bsTerminal S1 r σ1 T p.1}.indicator
       (fun p ↦ Real.exp (-(r * T)) * bsTerminal S2 r σ2 T p.2) p ∂bivariateNormalLaw ρ
@@ -606,7 +609,7 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
     rw [← integral_stulz_first_le hρ hS2 hS1 hK hσ2 hT hv hv2' (r := r),
       ← integral_swap_bivariateNormalLaw hρ]
     refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
-    simp only [Set.indicator_apply, Set.mem_setOf_eq, Prod.fst_swap, Prod.snd_swap]
+    simp only [Set.indicator_apply, Set.mem_ofPred_eq, Prod.fst_swap, Prod.snd_swap]
   have p1 := real_strike_fst hρ hS1 hK hσ1 hT (r := r)
   have p2 : (bivariateNormalLaw ρ).real {p : ℝ × ℝ | K ≤ bsTerminal S2 r σ2 T p.2}
       = Phi (stulzY1 S2 K r σ2 T - σ2 * Real.sqrt T) := by
@@ -627,7 +630,7 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
     have h1 := le_bsTerminal_shift_iff (r := r) hS1 hK hσ1 hT (p.1 - σ1 * Real.sqrt T)
     have h2 := le_bsTerminal_shift_iff (r := r) hS2 hK hσ2 hT (p.2 - σ2 * Real.sqrt T)
     rw [sub_add_cancel] at h1 h2
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     rw [h1, h2]
     constructor <;> rintro ⟨h, h'⟩ <;> exact ⟨by linarith, by linarith⟩
   rw [t1, t2, t3, p1, p2, p12]
@@ -823,5 +826,41 @@ theorem stulzCallMinPrice_eq_formula {S₁ S₂ K r σ₁ σ₂ ρ : ℝ} {T : �
     ⟨measurable_fst.aemeasurable, map_fst_bivariateNormalLaw hρ⟩
     ⟨measurable_snd.aemeasurable, map_snd_bivariateNormalLaw ρ⟩
     (covariance_fst_snd_bivariateNormalLaw ρ) hS₁ hS₂ hK hσ₁ hσ₂ hT hv
+
+open Filter Topology
+
+/-- At strike zero the maximum is a better-of-two claim. Positive terminal spots
+make the positive part redundant, so Margrabe prices the exchange component. -/
+theorem stulzCallMaxPrice_zero_strike {S₁ S₂ σ₁ σ₂ ρ : ℝ} (r : ℝ) {T : ℝ≥0}
+    (hρ : ρ ^ 2 ≤ 1) (hS₁ : 0 < S₁) (hS₂ : 0 < S₂) (hσ₂ : 0 < σ₂)
+    (hT : 0 < (T : ℝ)) (hv : 0 < σ₁ ^ 2 + σ₂ ^ 2 - 2 * ρ * σ₁ * σ₂) :
+    stulzCallMaxPrice S₁ S₂ 0 r σ₁ σ₂ ρ T =
+      S₂ + margrabePrice S₁ S₂ (stulzEffVol σ₁ σ₂ ρ) T := by
+  rw [stulzCallMaxPrice, Contracts.callOnMax, Contracts.Contract.value_pay]
+  refine Eq.trans ?_ (integral_betterOfTwo (r := r) (P := bivariateNormalLaw ρ)
+    (W₁ := Prod.fst) (W₂ := Prod.snd) IsGaussian.hasGaussianLaw_id
+    measurable_fst measurable_snd
+    ⟨measurable_fst.aemeasurable, map_fst_bivariateNormalLaw hρ⟩
+    ⟨measurable_snd.aemeasurable, map_snd_bivariateNormalLaw ρ⟩
+    (covariance_fst_snd_bivariateNormalLaw ρ) hS₁ hS₂ hσ₂
+    (Real.sqrt_pos.mpr hv) hT (Real.sq_sqrt hv.le))
+  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+  simp only [Contracts.Payoff.eval, Contracts.scenarioAt, Contracts.BlackScholes.assets₂,
+    Matrix.cons_val_zero, Matrix.cons_val_one, sub_zero]
+  simp [bsTerminal, max_eq_left (le_max_of_le_left (mul_pos hS₁ (Real.exp_pos _)).le)]
+
+/-- Right continuity of the actual contract price at zero strike. The formula is
+used only on the punctured half-line, where the strike is positive. -/
+theorem tendsto_stulzCallMaxPrice_zero_strike {S₁ S₂ σ₁ σ₂ ρ : ℝ} (r : ℝ) {T : ℝ≥0}
+    (hρ : ρ ^ 2 ≤ 1) (hS₁ : 0 < S₁) (hS₂ : 0 < S₂) (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂)
+    (hT : 0 < (T : ℝ)) (hv : 0 < σ₁ ^ 2 + σ₂ ^ 2 - 2 * ρ * σ₁ * σ₂) :
+    Tendsto (fun K ↦ stulzCallMaxPrice S₁ S₂ K r σ₁ σ₂ ρ T) (𝓝[>] 0)
+      (𝓝 (stulzCallMaxPrice S₁ S₂ 0 r σ₁ σ₂ ρ T)) := by
+  have hvol : 0 < stulzEffVol σ₁ σ₂ ρ := Real.sqrt_pos.mpr hv
+  rw [stulzCallMaxPrice_zero_strike r hρ hS₁ hS₂ hσ₂ hT hv,
+    margrabePrice_eq_formula hS₁ hS₂ hvol hT]
+  refine (tendsto_stulzCallMax_zero_strike (ρ := ρ) (r := r) hS₁ hS₂ hσ₁ hσ₂ hT).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with K hK
+  exact (stulzCallMaxPrice_eq_formula hρ hS₁ hS₂ hK hσ₁ hσ₂ hT hvol).symm
 
 end MathFinLib

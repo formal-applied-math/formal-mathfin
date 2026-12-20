@@ -210,25 +210,12 @@ theorem abs_knockIn_sub_bgkKnockIn_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {Q : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure Q]
     {S K r σ T : ℝ} {Z : Ω → ℝ} (h : BSCallHyp Q S K r σ T Z) {A : Set Ω}
     (hA : MeasurableSet A) {β : ℝ} {m : ℕ} {H ε : ℝ}
-    (hout : |(Contracts.Contract.pay 0 (Contracts.Payoff.obs () 0)).value Q
-        (fun _ _ ↦ Real.exp (-r * T))
-        (fun _ _ ↦ Aᶜ.indicator (fun ω ↦ max (bsTerminal S r σ T (Z ω) - K) 0))
-        - bgkDownOutCall β m K H r σ S T| ≤ ε) :
-    |(Contracts.Contract.pay 0 (Contracts.Payoff.obs () 0)).value Q
-        (fun _ _ ↦ Real.exp (-r * T))
-        (fun _ _ ↦ A.indicator (fun ω ↦ max (bsTerminal S r σ T (Z ω) - K) 0))
-        - bgkKnockIn β m K H r σ S T| ≤ ε := by
-  rw [← discountedValue_eq_contract_value] at hout ⊢
-  have hp := knockIn_add_knockOut_eq_bsCallFormula h hA
-  unfold knockInValue knockOutValue at hp
-  have : discountedValue (Real.exp (-r * T)) Q
-        (A.indicator fun ω ↦ max (bsTerminal S r σ T (Z ω) - K) 0) - bgkKnockIn β m K H r σ S T
-      = -(discountedValue (Real.exp (-r * T)) Q
-        (Aᶜ.indicator fun ω ↦ max (bsTerminal S r σ T (Z ω) - K) 0)
-        - bgkDownOutCall β m K H r σ S T) := by
-    unfold bgkKnockIn
-    linarith
-  rw [this, abs_neg]
-  exact hout
+    (hout : |knockOutValue (Real.exp (-r * T)) Q A
+        (fun ω ↦ max (bsTerminal S r σ T (Z ω) - K) 0) - bgkDownOutCall β m K H r σ S T| ≤ ε) :
+    |knockInValue (Real.exp (-r * T)) Q A (fun ω ↦ max (bsTerminal S r σ T (Z ω) - K) 0)
+      - bgkKnockIn β m K H r σ S T| ≤ ε := by
+  rw [bgkKnockIn, ← knockIn_add_knockOut_eq_bsCallFormula h hA]
+  rwa [sub_sub_eq_add_sub, add_sub_add_left_eq_sub, abs_sub_comm]
+
 
 end MathFinLib

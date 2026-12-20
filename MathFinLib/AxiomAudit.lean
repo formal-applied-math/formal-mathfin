@@ -1998,20 +1998,20 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.gaussianTilt_exercise_probability
 
-/-- info: 'MathFinLib.twoFactorBondPrice_eq' depends on axioms: [propext, Classical.choice,
+/-- info: 'MathFinLib.integral_exp_neg_twoFactorIntegratedRate' depends on axioms: [propext, Classical.choice,
 Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.twoFactorBondPrice_eq
+#print axioms MathFinLib.integral_exp_neg_twoFactorIntegratedRate
 
-/-- info: 'MathFinLib.twoFactorBondPrice_affine' depends on axioms: [propext, Classical.choice,
+/-- info: 'MathFinLib.twoFactorBondFormula_affine' depends on axioms: [propext, Classical.choice,
 Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.twoFactorBondPrice_affine
+#print axioms MathFinLib.twoFactorBondFormula_affine
 
-/-- info: 'MathFinLib.twoFactorBondPrice_independent' depends on axioms: [propext,
+/-- info: 'MathFinLib.twoFactorBondFormula_independent' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.twoFactorBondPrice_independent
+#print axioms MathFinLib.twoFactorBondFormula_independent
 
 /-- info: 'MathFinLib.Contracts.twoFactorZeroCurve_eq' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
@@ -4881,18 +4881,18 @@ Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasDerivAt_cirBond_riccati
 
-/-- info: 'MathFinLib.cirBondPrice_solves_pde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.cirBondFormula_solves_pde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.cirBondPrice_solves_pde
+#print axioms MathFinLib.cirBondFormula_solves_pde
 
 /-- info: 'MathFinLib.affineBondPrice_solves_pde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.affineBondPrice_solves_pde
 
-/-- info: 'MathFinLib.hasDerivAt_neg_log_cirBondPrice' depends on axioms: [propext, Classical.choice,
+/-- info: 'MathFinLib.hasDerivAt_neg_log_cirBondFormula' depends on axioms: [propext, Classical.choice,
 Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.hasDerivAt_neg_log_cirBondPrice
+#print axioms MathFinLib.hasDerivAt_neg_log_cirBondFormula
 
 /-- info: 'MathFinLib.Contracts.SwapModel.cms_adjustment_linear' depends on axioms: [propext, Classical.choice,
 Quot.sound] -/
@@ -5297,3 +5297,13 @@ Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.futures_repriced_by_forwardMeasure
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.averageStrike_price_bounds' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.averageStrike_price_bounds
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.averageStrike_price_one_fixing' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.averageStrike_price_one_fixing

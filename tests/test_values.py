@@ -568,6 +568,10 @@ ESCAPED_2026_09_25 = (
 # (entry id, identifier) pairs the resolver cannot resolve, each checked by hand
 # not to be a MathFinLib citation.
 UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
+    ("mf-asian-avgstrike-conditioning-lower-bound", "Fin.castSucc"):
+        "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
+    ("mf-asian-avgstrike-bs-conditioning-bound", "Fin.castSucc"):
+        "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
     ("pp-thm-3.3.10", ".sub"): "Mathlib's `Measurable.sub`, by dot notation on a term",
     ("mart-thm-2.6.7", "MeasureTheory.Martingale.integrable"): "Mathlib's `Martingale.integrable`, cited by full name",
     ("dist-exp-memoryless", "congr"): "the `congr 1` tactic, not `IsFilteredPreBrownian.congr`",
@@ -656,3 +660,12 @@ def test_module_docstrings_follow_the_doc_standard() -> None:
     assert not problems, (
         "module docstrings off the doc standard (docs/specs/2026-11-05-library-practices-design.md"
         " §4; `python3 -m tools.verify.doc_standard`):\n  " + "\n  ".join(problems))
+
+
+def test_remaining_reduced_cores_match_the_corpus() -> None:
+    coverage = (REPO_ROOT / "docs/coverage.md").read_text(encoding="utf-8")
+    table = coverage.split("## Remaining reduced cores\n", 1)[1].split("\n## ", 1)[0]
+    names = re.findall(r"^\| `([^`]+)` \|", table, re.MULTILINE)
+    expected = [entry["id"] for _, entry in iter_entries()
+                if entry["metadata"]["formalization_status"] == "reduced_core"]
+    assert sorted(names) == sorted(expected)

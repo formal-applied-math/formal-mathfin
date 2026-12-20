@@ -1,13 +1,13 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
 public import MathFinLib.Contracts.Instruments.FixedIncome
 public import MathFinLib.Models.Forwards.FxForwardParity
-public import MathFinLib.Models.Rates.InterestRateSwap
+public import MathFinLib.Models.Rates.DeterministicCurve
 public import MathFinLib.Models.Rates.ZCB
 public import MathFinLib.Pricing.Value
 
@@ -48,6 +48,8 @@ the par-floater identity (`market_equitySwap_zero_at_reset`).
 
 ## Main results
 
+* `value_fixedLeg_with_principal`: the fixed coupons and principal have value
+  `swapFixedLegValue` on the leg's deterministic curve.
 * `currencySwapValue_eq_zero_iff`, `currencySwapValue_zcb_eq_zero_iff`: the swap is worth zero
   exactly when the domestic fixed leg equals the domestic value of the foreign fixed leg.
 * `currencySwapValue_par_eq_zero`: at par coupons on both curves the swap is worth zero, for
@@ -85,6 +87,17 @@ on unit principal: coupons `κδ` at the accrual ends `T 1, …, T n` (`T (i + 1
 convention of `DeterministicCurve.fixedLeg`), and the principal at `T n`. -/
 noncomputable def swapFixedLegValue (κ δ : ℝ) (P : ℝ≥0 → ℝ) (T : ℕ → ℝ≥0) (n : ℕ) : ℝ :=
   κ * annuity δ (fun i ↦ P (T (i + 1))) (Finset.range n) + P (T n)
+
+/-- On either deterministic currency curve the fixed leg including principal
+is the value of the coupon schedule together with a unit redemption bond. -/
+theorem value_fixedLeg_with_principal {ι Ω : Type*} [MeasurableSpace Ω]
+    {Q : Measure Ω} [IsProbabilityMeasure Q] (X : ι → ℝ≥0 → Ω → ℝ)
+    (κ δ : ℝ) (P : ℝ≥0 → ℝ) (T : ℕ → ℝ≥0) (n : ℕ) :
+    (Contracts.Contract.both (Contracts.fixedLeg T δ n κ) (Contracts.zeroCouponBond (T n))).value
+      Q (fun t _ ↦ P t) X = swapFixedLegValue κ δ P T n :=
+  Contracts.Contract.value_eq_of_pathPV_eq X fun _ ↦ by
+    rw [Contracts.Contract.pathPV_both, Contracts.pathPV_fixedLeg, Contracts.pathPV_zeroCouponBond,
+      swapFixedLegValue]
 
 /-- The **domestic value of a fixed-for-fixed currency swap** at spot `S` (domestic per unit of
 foreign): receive the foreign fixed leg at rate `κ_f` on unit foreign principal and pay the

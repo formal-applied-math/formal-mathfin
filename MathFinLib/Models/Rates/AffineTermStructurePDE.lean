@@ -28,7 +28,7 @@ Two models are instances:
 
 * **Cox–Ingersoll–Ross**, `(α, β) = (0, σ²)`: the closed-form loadings `cirBondA`, `cirBondB`
   of `Models/Rates/CIRRiccati.lean` solve their Riccati equations there, so `exp(A − B·r)`
-  solves the CIR pricing PDE (`cirBondPrice_solves_pde`). That this closed form equals the
+  solves the CIR pricing PDE (`cirBondFormula_solves_pde`). That this closed form equals the
   expectation `𝔼[exp(−∫₀ᵀ r_s ds)]` (Feynman–Kac for the CIR process) is not proved.
 * **Vasicek**, `(α, β) = (σ², 0)`: the rate loading `vasicekBondB` solves `B' = 1 − κB`
   (`hasDerivAt_vasicekBondB`), the variance `vasicekBondV` has derivative `B²`
@@ -44,7 +44,7 @@ At zero volatility the two models coincide, and so do their rate loadings:
 ## Main results
 
 * `affineBondPrice_solves_pde` — the Riccati system implies the term-structure PDE.
-* `cirBondPrice_solves_pde` — the CIR closed form solves the CIR PDE, for `σ ≠ 0`.
+* `cirBondFormula_solves_pde` — the CIR closed form solves the CIR PDE, for `σ ≠ 0`.
 * `hasDerivAt_vasicekBondB`, `hasDerivAt_vasicekBondV`, `hasDerivAt_log_vasicekBondA` — the
   Vasicek loadings solve their Riccati equations, for `κ ≠ 0`.
 * `vasicekBondFormula_solves_pde` — the Vasicek affine price solves the Vasicek PDE, for `κ ≠ 0`.
@@ -103,7 +103,7 @@ theorem affineBondPrice_solves_pde {κ θ α β : ℝ} {A B : ℝ → ℝ} {τ :
 `cirBondA`, `cirBondB` make `u(τ, r) = exp(A(τ) − B(τ)·r)` a solution of
 `−∂_τ u + κ(θ − r)·∂_r u + ½σ² r·∂²_r u − r·u = 0` (the affine PDE with `(α, β) = (0, σ²)`).
 That `u` is the bond price `𝔼[exp(−∫₀ᵀ r_s ds)]` of the CIR process is not proved. -/
-theorem cirBondPrice_solves_pde (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (τ r : ℝ) :
+theorem cirBondFormula_solves_pde (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (τ r : ℝ) :
     -deriv (fun t ↦ Real.exp (cirBondA κ θ σ t - cirBondB κ σ t * r)) τ
       + κ * (θ - r) * deriv (fun x ↦ Real.exp (cirBondA κ θ σ τ - cirBondB κ σ τ * x)) r
       + σ ^ 2 * r / 2 * deriv (deriv fun x ↦ Real.exp (cirBondA κ θ σ τ - cirBondB κ σ τ * x)) r

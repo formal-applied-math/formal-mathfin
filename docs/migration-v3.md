@@ -41,3 +41,25 @@ GitHub redirects repository URLs and Git remotes. Project Pages use their own UR
 bookmarks and published links that used the old site path. The concept DOI
 [10.5281/zenodo.20477781](https://doi.org/10.5281/zenodo.20477781) continues to identify the library.
 The theorem corpus IDs and blueprint labels carry forward.
+
+## Pricing and probability changes after v3.0.0
+
+All names below are relative to `MathFinLib`. The value of a contract and a real
+function intended to calculate it have distinct names.
+
+| Earlier API | Current API |
+|---|---|
+| `cirBondPrice`, `cirBondPrice_solves_pde`, `hasDerivAt_neg_log_cirBondPrice` | Replace `cirBondPrice` with `cirBondFormula` in each name. The Riccati equation and PDE identify a candidate. |
+| `lookbackFloatingPrice` | `lookbackFloatingFormula` |
+| `twoFactorBondPrice`, `twoFactorBondPrice_affine`, `twoFactorBondPrice_independent` | Replace `twoFactorBondPrice` with `twoFactorBondFormula` in each name. |
+| `twoFactorBondPrice_eq` | `integral_exp_neg_twoFactorIntegratedRate` for the Gaussian integral. Use `Contracts.twoFactorBondPrice_eq_formula` for the unit-payment valuation. |
+| `vanillaValue` | `discountedValue` |
+| `discountedValue_eq_contract_value` | The contract value is now the definition. Use `discountedValue_eq_integral` for the old integral expression. |
+| `escrowedCallValue` unfolded to `bsCallFormula` | The definition uses `bsCallPrice`. Apply `escrowedCallValue_eq_formula` for positive reduced spot, strike, volatility and maturity. |
+| `ouSemigroup_comp` | Pass measurability and nonnegative times. For former inputs use `hc.measurable`, `ht.le` and `hs.le`. |
+| `integrable_bdd_mul_shift` and `abs_ouSemigroup_le` | Supply measurability with `hc.measurable` if the payoff is continuous. |
+| `integral_scaledHermite_vasicekShortRate … hn` with `hn : n ≤ 2` | Pass the degree `n` directly. All natural degrees are supported. |
+
+The Gaussian lemmas `integral_add_div_gaussianReal`, `integral_add_sq_gaussianReal`
+and `integrable_add_sq_gaussianReal` keep their names. For a direct import use
+`MathFinLib.Probability.Gaussian.PolynomialStein`.

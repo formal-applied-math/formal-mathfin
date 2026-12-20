@@ -131,6 +131,50 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-20 — corpus 1173, modules 1382 — contract values and the limits of the formulas
+
+Three independent readers checked the mathematics, the organization of the proofs and
+the sources and credit. The review changed both the proofs and the scope reported here.
+
+- **First principles and reuse.** Yang Ye's Gaussian regression supplies set integrals
+  for the Asian payoff. Equality of the means cancels the linear part of the positive
+  part, leaving half the mean absolute error. The market proof uses the pricing measure
+  for integrability. The one-fixing equality is with the forward-start value at the
+  actual spot. In HJM, fixed payments stay within the horizon of the hypotheses.
+- **Architecture and elegance.** Barrier parity uses a single payment valuation.
+  Yang Ye's two-factor Gaussian calculation now evaluates a unit-payment contract.
+  Huishu Xue's inflation driver construction supplies the terminal index and account
+  laws. Valuing the two bonds under their respective measures gives the curve form of
+  the caplet. An annuity due and yearly death benefits use the same conditional law,
+  including atoms at payment dates.
+- **Mathematical scope.** The all-degree OU result uses Yang Ye's generator identity,
+  polynomial Gaussian integration by parts and the Vasicek transition. The proof works
+  even at zero time. The OU composition argument now needs only bounded measurable
+  payoffs. The contraction transports a uniform generator limit through a second
+  transition. The separate smooth-payoff result uses linear growth to justify the
+  pointwise limit and deterministic-time Dynkin formula. The zero-strike Stulz contract and the limit of the positive-strike
+  formula are separate statements. The CIR and floating lookback expressions carry
+  formula names while their valuation identities are outstanding.
+- **Credit and language.** The new arguments extend Andreas Löffler's DCF development.
+  The review caught the change of measure in the continuation condition. The divergence
+  of the discounted sums and the deterministic time-varying termwise theorem strengthen
+  the entries. Both remain reduced against the draft. Its Assumption 1.4 is under Q.
+  The corpus now lists 1133 full results, 19 library wrappers and 21 reduced cores.
+
+The compiled inventory covers 62 claim values, 27 representations and 25 groups of
+related encodings. The audit checks occurrences in statements and detects ungrounded
+cycles. New tests cover proof-only links, missing endpoints and price names embedded
+in longer names. The inventory still needs human judgment about the hypotheses.
+
+### Next work in order
+
+1. **Asian pricing (#606).** Derive a usable conditional-variance estimate for the
+   multiple-fixing gap from the same regression.
+2. **Stochastic calculus (#40).** Coordinate with the contributor working on the
+   density process. The missing step is the conditional identity between two dates.
+3. **Inflation (#605).** Connect the forward-index dynamics to the joint path
+   construction and derive the two-date convexity inputs in the same model.
+
 ## 2026-12-19 — corpus 1168, modules 1372 — dividends, forward LIBOR, and historical VaR
 
 Three independent source reviewers read the six contributions from Yang Ye, Huishu Xue and

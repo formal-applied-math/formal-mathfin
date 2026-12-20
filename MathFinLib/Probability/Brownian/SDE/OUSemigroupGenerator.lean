@@ -195,7 +195,7 @@ private theorem hasDerivAt_feynmanU_x_bdd {t : ℝ} (ht : 0 < t) {h : ℝ → �
     (p₀ := x) (r := 1) hhc (by norm_num)
     (fun _ ↦ continuous_heatKernel_shift)
     (((continuous_id.sub continuous_const).div_const t).mul continuous_heatKernel_shift)
-    (integrable_bdd_mul_shift hhc hh ht)
+    (integrable_bdd_mul_shift hhc.measurable hh ht)
     ((((integrable_sq_shift (x := x) h2t).add
         (((integrable_heatKernel h2t).comp_sub_right x).const_mul 2)).const_mul C).const_mul
       (Real.sqrt 2 * Real.exp (1 / (2 * t)) / t))
@@ -490,7 +490,7 @@ theorem hasDerivAt_ouSemigroup_t {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ
     (p₀ := t) (r := t / 2)
     (fun s ↦ continuous_heatKernel_shift (x := Real.exp (-(κ * s)) * x))
     (by fun_prop)
-    (integrable_bdd_mul_shift hfc hf hvt)
+    (integrable_bdd_mul_shift hfc.measurable hf hvt)
     (((((((integrable_sq_shift (x := w₀) h3v0).const_mul A1).add
         (((integrable_heatKernel h3v0).comp_sub_right w₀).const_mul E)).const_mul C).const_mul
       (Real.sqrt 3 * (Real.sqrt 2 * Real.exp (d ^ 2 / (3 * v₀)))))))
@@ -729,10 +729,10 @@ theorem ouSemigroup_tendsto_zero {f f' : ℝ → ℝ} (hf : ∀ y, HasDerivAt f 
       hfc.comp (continuous_const.add continuous_id)
     have hIm : Integrable (fun u ↦ f (Real.exp (-(κ * t)) * x + u)
         * heatKernel (ouVar σ κ t) u) volume :=
-      (integrable_bdd_mul_shift (x := 0) hcm (fun u ↦ hC _) hv).congr
+      (integrable_bdd_mul_shift (x := 0) hcm.measurable (fun u ↦ hC _) hv).congr
         (Filter.Eventually.of_forall fun u ↦ by simp only [sub_zero])
     have hIa : Integrable (fun u ↦ f (x + u) * heatKernel (ouVar σ κ t) u) volume :=
-      (integrable_bdd_mul_shift (x := 0) hcx (fun u ↦ hC _) hv).congr
+      (integrable_bdd_mul_shift (x := 0) hcx.measurable (fun u ↦ hC _) hv).congr
         (Filter.Eventually.of_forall fun u ↦ by simp only [sub_zero])
     have hId : Integrable (fun u ↦ (f (Real.exp (-(κ * t)) * x + u) - f (x + u))
         * heatKernel (ouVar σ κ t) u) volume :=
@@ -836,9 +836,9 @@ private lemma stein_shift {g g' : ℝ → ℝ} (hg : ∀ y, HasDerivAt g (g' y) 
   have hI1 : Integrable (fun y ↦ g y * (-((y - m) / v) * heatKernel v (y - m))) volume :=
     hId.neg.congr (Filter.Eventually.of_forall fun y ↦ by simp only [Pi.neg_apply]; ring)
   have hI2 : Integrable (fun y ↦ g' y * heatKernel v (y - m)) volume :=
-    integrable_bdd_mul_shift hg'c hCg' hv
+    integrable_bdd_mul_shift hg'c.measurable hCg' hv
   have hI3 : Integrable (fun y ↦ g y * heatKernel v (y - m)) volume :=
-    integrable_bdd_mul_shift hgc hCg hv
+    integrable_bdd_mul_shift hgc.measurable hCg hv
   have h : (∫ y, g y * (-((y - m) / v) * heatKernel v (y - m)) ∂volume)
       = -(∫ y, g' y * heatKernel v (y - m) ∂volume) :=
     integral_mul_deriv_eq_deriv_mul_of_integrable (u := g) (u' := g')
@@ -953,10 +953,10 @@ theorem ouSemigroup_deriv_eq_generator {f f' f'' : ℝ → ℝ} (hf : ∀ y, Has
       (Filter.Eventually.of_forall fun y ↦ by field_simp [hv.ne'])
   have hI1 : Integrable (fun y ↦ f' y
       * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x)) volume :=
-    integrable_bdd_mul_shift (x := Real.exp (-(κ * t)) * x) hf'c hC' hv
+    integrable_bdd_mul_shift (x := Real.exp (-(κ * t)) * x) hf'c.measurable hC' hv
   have hI2 : Integrable (fun y ↦ f'' y
       * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x)) volume :=
-    integrable_bdd_mul_shift (x := Real.exp (-(κ * t)) * x) hf''c hC'' hv
+    integrable_bdd_mul_shift (x := Real.exp (-(κ * t)) * x) hf''c.measurable hC'' hv
   have hfy : (∫ y, f' y * y * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x) ∂volume)
       = (∫ y, f' y * (y - Real.exp (-(κ * t)) * x)
         * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x) ∂volume)

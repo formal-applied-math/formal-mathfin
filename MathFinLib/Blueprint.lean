@@ -166,6 +166,7 @@ import MathFinLib.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFinLib.Models.BlackScholes.American.PremiumStrict
 import MathFinLib.Models.BlackScholes.American.AmericanMarketPrice
 import MathFinLib.Models.Bachelier.BachelierMarket
+import MathFinLib.Models.BlackScholes.AsianMarket
 import MathFinLib.Models.BlackScholes.BlackScholesAsian
 import MathFinLib.Models.BlackScholes.ForwardStart
 import MathFinLib.Models.BlackScholes.Market
@@ -1712,6 +1713,25 @@ attribute [blueprint "thm:forward-start-call"
   the call price on a unit spot (`bsCallFormula`, via `integral_bsCall_payoff_eq_bsCallFormula`). -/)]
   MathFinLib.Contracts.BlackScholes.price_forwardStartCall_constGirsanovMeasure
 
+attribute [blueprint "thm:asian-price-bounds"
+  (title := "Arithmetic average-strike call under Black–Scholes")
+  (uses := ["def:gbm"])
+  (statement := /-- In the Black–Scholes market at drift $r$ with positive spot and volatility,
+  let $X = S_T - A$ for the arithmetic mean $A$ on a finite fixing schedule up to $T$ with at
+  least one fixing before maturity. For the standardized Brownian contrast $Z$ with these same
+  weights, the signed exponential regression $g(Z)$ crosses zero once as a function of $Z$.
+  The discounted expectation of $g(Z)^+$ in closed form is a lower bound on the contract price.
+  Twice the gap is at most $e^{-rT} \, E|X - g(Z)|$. -/)]
+  MathFinLib.Contracts.BlackScholes.averageStrike_price_bounds
+
+attribute [blueprint "thm:asian-one-fixing"
+  (title := "One fixing gives the forward-start price")
+  (uses := ["thm:forward-start-call", "thm:asian-price-bounds"])
+  (statement := /-- With one fixing at $0 < t < T$, the conditioning bound equals the
+  Black–Scholes market price of the contract paying $(S_T - S_t)^+$, at drift $r$ with
+  positive spot and volatility. -/)]
+  MathFinLib.Contracts.BlackScholes.averageStrike_price_one_fixing
+
 attribute [blueprint "thm:bs-delta"
   (title := "Spot derivative of the Black–Scholes call formula")
   (statement := /-- For positive spot, strike, volatility and maturity, the spot derivative
@@ -2663,7 +2683,7 @@ attribute [blueprint "thm:cir-bond-loadings"
   $P(0,T) = \exp(A(T) - B(T)r_0)$ solve the Riccati system $B' = 1 - \kappa B - \tfrac12\sigma^2B^2$,
   $A' = -\kappa\theta B$, for $\sigma \ne 0$. They give the instantaneous forward rate
   $f(0,T) = -\partial_T\log P(0,T) = \kappa\theta B(T) + (1 - \kappa B(T) -
-  \tfrac12\sigma^2B(T)^2)\,r_0$ (`hasDerivAt_neg_log_cirBondPrice`). The bond price is the affine
+  \tfrac12\sigma^2B(T)^2)\,r_0$ (`hasDerivAt_neg_log_cirBondFormula`). The bond price is the affine
   closed form, checked against its equations; that it is the expectation of $\exp(-\int_0^T r)$
   for the CIR process is not proved. -/)]
   MathFinLib.hasDerivAt_cirBond_riccati
@@ -2674,7 +2694,7 @@ attribute [blueprint "thm:cir-bond-pde"
   loadings satisfies $-\partial_\tau u + \kappa(\theta - r)\partial_r u +
   \tfrac12\sigma^2r\,\partial_r^2 u - ru = 0$: the affine equation with $(\alpha, \beta) =
   (0, \sigma^2)$, as the Vasicek bond price is the instance $(\sigma^2, 0)$. -/)]
-  MathFinLib.cirBondPrice_solves_pde
+  MathFinLib.cirBondFormula_solves_pde
 
 attribute [blueprint "thm:cms-convexity-adjustment"
   (title := "CMS convexity adjustment in the linear terminal swap-rate model")

@@ -21,7 +21,7 @@ Record shape (one per declaration)::
     {"name": "MathFinLib.foo", "kind": "theorem", "module": "MathFinLib.Foundations.Foo",
      "line": 42, "private": false, "doc": "…" | null, "type": "∀ …",
      "type_hash": "1234…", "type_uses_mathfin": true,
-     "uses": ["MathFinLib.bar", …], "attrs": ["simp", …]}
+     "type_uses": ["MathFinLib.bar", …], "uses": ["MathFinLib.bar", …], "attrs": ["simp", …]}
 """
 
 from __future__ import annotations
@@ -48,6 +48,8 @@ class IndexedDecl:
     type_uses_mathfin: bool
     uses: tuple[str, ...]
     attrs: tuple[str, ...]
+    # Older indexes did not distinguish a statement from its proof.
+    type_uses: tuple[str, ...] | None = None
 
     @property
     def path(self) -> str:
@@ -85,6 +87,7 @@ class DeclIndex:
                 name=r["name"], kind=r["kind"], module=r["module"], line=r.get("line", 0),
                 private=r.get("private", False), doc=r.get("doc"), type=r.get("type", ""),
                 type_hash=str(r["type_hash"]), type_uses_mathfin=r.get("type_uses_mathfin", True),
+                type_uses=tuple(r["type_uses"]) if "type_uses" in r else None,
                 uses=tuple(r.get("uses", ())), attrs=tuple(r.get("attrs", ())),
             )
             idx.decls[d.name] = d

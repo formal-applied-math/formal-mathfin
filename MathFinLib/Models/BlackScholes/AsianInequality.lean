@@ -135,25 +135,29 @@ open scoped NNReal
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
 
+omit [IsProbabilityMeasure μ] in
+/-- Integrability of an individual fixing, including the initial date. -/
+lemma integrable_gbm_fixing (hB : IsPreBrownianReal B μ) (t : ℝ≥0) (S₀ r σ : ℝ) :
+    Integrable (fun ω ↦ S₀ * Real.exp ((r - σ ^ 2 / 2) * (t : ℝ) + σ * B t ω)) μ := by
+  have h : Integrable (fun ω ↦ Real.exp (σ * B t ω)) μ := by
+    rw [show (fun ω ↦ Real.exp (σ * B t ω)) = (fun x ↦ Real.exp (σ * x)) ∘ B t
+      from rfl]
+    refine Integrable.comp_aemeasurable ?_ (hB.aemeasurable _)
+    rw [(hB.hasLaw_eval t).map_eq]
+    exact integrable_exp_mul_gaussianReal σ
+  refine (h.const_mul (S₀ * Real.exp ((r - σ ^ 2 / 2) * (t : ℝ)))).congr
+    (ae_of_all _ fun ω ↦ ?_)
+  simp only [Real.exp_add]
+  ring
+
 /-- The arithmetic-average Asian call payoff of a Black–Scholes GBM sampled at dates `τ` is
 integrable: it is the positive part of a finite sum of lognormals minus a constant. -/
 lemma integrable_arithAsian_payoff (hB : IsPreBrownianReal B μ) {n : ℕ} (τ : Fin n → ℝ≥0)
     (S₀ K r σ : ℝ) :
     Integrable (fun ω ↦ max ((∑ i, S₀ * Real.exp ((r - σ ^ 2 / 2) * (τ i : ℝ) + σ * B (τ i) ω))
       / n - K) 0) μ := by
-  have hS (i : Fin n) : Integrable
-      (fun ω ↦ S₀ * Real.exp ((r - σ ^ 2 / 2) * (τ i : ℝ) + σ * B (τ i) ω)) μ := by
-    have h : Integrable (fun ω ↦ Real.exp (σ * B (τ i) ω)) μ := by
-      rw [show (fun ω ↦ Real.exp (σ * B (τ i) ω)) = (fun x ↦ Real.exp (σ * x)) ∘ B (τ i)
-        from rfl]
-      refine Integrable.comp_aemeasurable ?_ (hB.aemeasurable _)
-      rw [(hB.hasLaw_eval (τ i)).map_eq]
-      exact integrable_exp_mul_gaussianReal σ
-    refine (h.const_mul (S₀ * Real.exp ((r - σ ^ 2 / 2) * (τ i : ℝ)))).congr
-      (ae_of_all _ fun ω ↦ ?_)
-    simp only [Real.exp_add]
-    ring
-  exact (((integrable_finsetSum _ fun i _ ↦ hS i).div_const _).sub'
+  have hi := integrable_finsetSum Finset.univ fun i _ ↦ integrable_gbm_fixing hB (τ i) S₀ r σ
+  exact ((hi.div_const _).sub'
     (integrable_const K)).pos_part
 
 /-- **The geometric-Asian closed form bounds the arithmetic Asian call from below.** For a
