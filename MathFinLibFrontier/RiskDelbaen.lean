@@ -62,20 +62,18 @@ example :
       (∀ᵐ u ∂P, Tendsto (fun n ↦ X n u) atTop (nhds (Y u))) →
       ρ Y ≤ liminf (fun n ↦ ρ (X n)) atTop) := by
   dsimp only
+  have evaluate {p : Unit → Prop} (h : ∀ᵐ u ∂(Measure.dirac ()), p u) : p () := by
+    simpa only [ae_dirac_eq, eventually_pure] using h
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro X Y h
-    simpa only [ae_dirac_eq, eventually_pure] using h
+    exact evaluate h
   · intro X m
-    have hadd := (Lp.coeFn_add X (Lp.const ∞ (Measure.dirac ()) m))
-    have hconst := (Lp.coeFn_const (p := ∞) (μ := Measure.dirac ()) (c := m))
-    simp only [ae_dirac_eq, eventually_pure, Pi.add_apply, Function.const_apply] at hadd hconst
+    have hadd := evaluate (Lp.coeFn_add X (Lp.const ∞ (Measure.dirac ()) m))
+    have hconst := evaluate (Lp.coeFn_const (p := ∞) (μ := Measure.dirac ()) (c := m))
     exact hadd.trans (congrArg (X () + ·) hconst)
   · intro X c _
-    simpa only [ae_dirac_eq, eventually_pure, Pi.smul_apply, smul_eq_mul] using Lp.coeFn_smul c X
+    exact evaluate (Lp.coeFn_smul c X)
   · intro X Y
-    have h := Lp.coeFn_add X Y
-    simp only [ae_dirac_eq, eventually_pure, Pi.add_apply] at h
-    exact h.le
+    exact (evaluate (Lp.coeFn_add X Y)).le
   · intro X Y _ h
-    simp only [ae_dirac_eq, eventually_pure] at h
-    exact h.liminf_eq.ge
+    exact (evaluate h).liminf_eq.ge
