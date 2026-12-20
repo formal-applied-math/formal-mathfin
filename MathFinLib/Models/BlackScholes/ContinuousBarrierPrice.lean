@@ -15,16 +15,23 @@ public import MathFinLib.Probability.Brownian.ExitTime
 /-!
 # A continuously monitored down-and-out call
 
-For a lower barrier `H` below the initial spot `S` and at most the strike `K`,
-reflection of the drifted log spot gives the value of the knock-in leg. Its
+Take a lower barrier `H` below the initial spot `S` and at most the strike `K`. With no
+dividends, reflection of the drifted log spot gives the value of the knock-in leg. Its
 image is a vanilla call at spot `H ^ 2 / S`, weighted by `(H / S) ^ (2*r/σ^2 - 1)`.
 In–out parity then gives the whole-life knock-out contract value.
+
+With continuous dividend yield `q`, the stock path has carry `r − q`. Holding the
+path fixed and discounting its maturity payment at `r` multiplies the value at
+carry by `exp(−qT)`. This gives the dividend-adjusted formula with the same
+monitoring event. Neither calculation approximates discrete monitoring.
 
 ## Main results
 
 * `knockInValue_gbm_eq_image`: the down-and-in leg is the reflected vanilla call.
 * `value_continuousDownOutCall`: the cashflow value equals the down-and-out closed form.
 * `value_continuousDownOutCall_eq_image`: the price is a difference of canonical call values.
+* `value_continuousDownOutCall_of_carry`: separates asset carry from the discount rate.
+* `value_continuousDownOutCall_dividends_eq_image`: the two vanilla terms use dividend yields.
 
 ## References
 
@@ -32,6 +39,12 @@ In–out parity then gives the whole-life knock-out contract value.
   constant barrier and zero rebate.
 * [M. Rubinstein and E. Reiner, *Breaking Down the Barriers*][ReinerRubinstein1991].
 * [S. E. Shreve, *Stochastic Calculus for Finance II*][ShreveSCFII], §7.2, Theorem 7.2.1.
+* [S. Howison and M. Steinberg, *A matched asymptotic expansions approach to continuity
+  corrections for discretely sampled options. Part 1: barrier options*][HowisonSteinberg2005],
+  §2, continuous benchmark.
+* [E. G. Haug, *The Complete Guide to Option Pricing Formulas*][Haug2007], 2nd ed., ch. 4,
+  for the formula `ptDownOutCall` in Yang Ye's partial-time barrier development.
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 26.
 
 ## Tags
 
@@ -196,5 +209,44 @@ theorem value_continuousDownOutCall_eq_image (hB : IsBrownianReal W Q)
   rw [value_continuousDownOutCall hB hW hH hHS hHK hσ hT, ptDownOutCall_eq_image hS hK hH hσ,
     bsCallPrice_eq_formula hS hK hσ hT',
     bsCallPrice_eq_formula (div_pos (sq_pos_of_pos hH) hS) hK hσ hT']
+
+/-- Under the valuation measure the asset has carry `b`, while the payment is discounted
+at `r`. Because this contract pays once at maturity, replacing the discount rate multiplies
+the value by a single deterministic factor. The barrier event is unchanged. -/
+theorem value_continuousDownOutCall_of_carry (hB : IsBrownianReal W Q)
+    (hW : ∀ t, Measurable (W t)) {S K H b r σ : ℝ} {T : ℝ≥0}
+    (hH : 0 < H) (hHS : H < S) (hHK : H ≤ K) (hσ : 0 < σ) (hT : 0 < T) :
+    HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S b σ W)
+        (ContinuousDownOutCall.mk K H T) = ptDownOutCall S K H b r σ T := by
+  have he : Real.exp (-r * T) = Real.exp ((b - r) * T) * Real.exp (-b * T) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  calc
+    _ = Real.exp ((b - r) * T) *
+        HasCashflows.value Q (fun t _ ↦ Real.exp (-b * t)) (pathAssets S b σ W)
+          (ContinuousDownOutCall.mk K H T) := by
+      simp only [HasCashflows.value, HasCashflows.valueOf, ContinuousDownOutCall.pathPV_eq,
+        ← integral_const_mul, he, mul_assoc]
+    _ = _ := by
+      rw [value_continuousDownOutCall hB hW hH hHS hHK hσ hT]
+      simp only [ptDownOutCall, sub_self, zero_mul, Real.exp_zero, he]
+      ring
+
+/-- Howison and Steinberg's image formula for continuous dividend yield `q`.
+Both vanilla terms are values of calls. The lower barrier is at or below the strike. -/
+theorem value_continuousDownOutCall_dividends_eq_image (hB : IsBrownianReal W Q)
+    (hW : ∀ t, Measurable (W t)) {S K H r q σ : ℝ} {T : ℝ≥0}
+    (hH : 0 < H) (hHS : H < S) (hHK : H ≤ K) (hσ : 0 < σ) (hT : 0 < T) :
+    HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S (r - q) σ W)
+        (ContinuousDownOutCall.mk K H T) =
+      bsDivCallPrice K r q σ S T -
+        (S / H) ^ (1 - 2 * (r - q) / σ ^ 2) * bsDivCallPrice K r q σ (H ^ 2 / S) T := by
+  have hS := hH.trans hHS
+  have hK := hH.trans_le hHK
+  have hT' : 0 < (T : ℝ) := NNReal.coe_pos.mpr hT
+  rw [value_continuousDownOutCall_of_carry hB hW hH hHS hHK hσ hT,
+    ptDownOutCall_eq_image_printed hS hK hH hσ, bsDivCallPrice_eq_formula hS hK hσ hT',
+    bsDivCallPrice_eq_formula (div_pos (sq_pos_of_pos hH) hS) hK hσ hT']
 
 end MathFinLib.Contracts.BlackScholes

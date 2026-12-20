@@ -41,26 +41,20 @@ and the four knock-out prices are `A(1,-1)` (down-out call), `A(1,1)` (up-out ca
   `e₁, …, e₄` of the bivariate normal CDFs. `d₁, d₂` are the Black–Scholes arguments of asset 1
   against the strike `X`, and `d₃, d₄, e₃, e₄` carry the barrier-reflection shifts.
 * `heynenKatA`: Heynen and Kat's knock-out value `A(η, φ)` of an option on asset 1 knocked out
-  when asset 2 crosses the barrier `H`, as a closed-form definition. That it is a discounted
-  expected payoff is not proved.
+  when asset 2 crosses the barrier `H`, as a closed-form definition.
+  `HeynenKatValuation` derives its value for independent drivers.
 
 ## Main results
 
 * `heynenKatA_rho_zero`, the module's structural result: for independent assets (`ρ = 0`) every
   `N₂` factors (`bivariateNormalCDF_zero`), and the knock-out value is the one-asset
   Black–Scholes value of the option on `S¹` (cost-of-carry form) times the barrier factor
-  `Φ(φe₁) − e^{2μ(b₂,σ₂)log(H/S₂)/σ₂²} Φ(φe₃)` of `S²`. That factor is the single-asset
-  reflection-principle formula for the probability that `S²` does not cross `H`; the
-  probabilistic reading is not proved here, and the comparison with the one-asset formula
-  (which checks `e₁`, `e₃` and the reflection exponent) is by inspection — that formula is not
-  in the library.
-* `heynenKatA_call_rho_zero_eq_bsCallFormula`, `heynenKatA_put_rho_zero_eq_bsPutFormula`: at `ρ = 0`
-and
-  `b₁ = r` (asset 1 pays no dividend), that one-asset factor is the library's Black–Scholes
+  `Φ(φe₁) − e^{2μ(b₂,σ₂)log(H/S₂)/σ₂²} Φ(φe₃)` of `S²`. The reflection proof of the second factor is
+  `prob_avoid_gbm_eq_heynenKatFactor` in `HeynenKatValuation`.
+* `heynenKatA_call_rho_zero_eq_bsCallFormula`, `heynenKatA_put_rho_zero_eq_bsPutFormula`: at
+  `ρ = 0` and `b₁ = r` (asset 1 pays no dividend), the first factor is the Black–Scholes
   call `bsCallFormula` (put `bsPutFormula`), since `hkD1`, `hkD2` are then `bsd1`, `bsd2`. So the
-  independent
-  knock-out value is `bsCallFormula · (barrier factor)`; the barrier factor is still a
-  transcription.
+  independent call value is `bsCallFormula · (barrier factor)`.
 * `heynenKat_downOut_add_upOut`: for a fixed option type `η` (`η² = 1`) and `ρ² ≤ 1`, the
   down-out and up-out values sum to a closed form with no `N₂` left: each pair
   `N₂(ηdᵢ, φeᵢ; −ηφρ)`, `φ = ±1`, collapses via `bivariateNormalCDF_flip_snd` to `Φ(ηdᵢ)`.
@@ -68,14 +62,10 @@ and
   checks only that `φ` enters as `(φeᵢ, −ηφρ)`; and the sum has no payoff meaning, since the two
   formulas apply to the disjoint regimes `S₂ > H` and `S₂ < H`.
 
-**Scope.** This module transcribes the closed form and proves the two identities above; it does
-not derive the formula as a discounted expected payoff. That needs the joint law of one GBM and
-the running extremum of a correlated second one, which the library does not have (the discrete
-reflection principle is `Models/Binomial/BarrierReflection.lean`). Knock-in values are not stated:
-they
-follow from in–out parity (`knockIn_add_knockOut_eq_vanilla`,
-`Models/BlackScholes/BarrierParity.lean`)
-once `heynenKatA` is identified with a discounted expected payoff, which this module does not do.
+The independent-asset pricing theorem `knockOutValue_eq_heynenKatA` uses
+`heynenKatA_rho_zero` with both carries free. For correlated drivers the joint law of the
+terminal payoff and the running extremum remains to be derived. The sum over the two
+barrier directions above does not determine that law.
 
 ## References
 
@@ -157,7 +147,7 @@ noncomputable def heynenKatA (eta phi S1 S2 X H T r b1 b2 σ1 σ2 ρ : ℝ) : �
 vanish, and the knock-out value is the one-asset Black–Scholes value of the option on `S¹`
 (cost-of-carry form) times the barrier factor `Φ(φe₁) − e^{2μ₂ log(H/S₂)/σ₂²} Φ(φe₃)` of `S²`,
 the single-asset reflection-principle formula for the probability that `S²` does not cross `H`
-(that probabilistic reading is not proved here). -/
+(see `HeynenKatValuation`). -/
 theorem heynenKatA_rho_zero (eta phi S1 S2 X H T r b1 b2 σ1 σ2 : ℝ) :
     heynenKatA eta phi S1 S2 X H T r b1 b2 σ1 σ2 0 =
       (eta * S1 * Real.exp ((b1 - r) * T) * Phi (eta * hkD1 S1 X b1 σ1 T) -
@@ -233,8 +223,7 @@ lemma hkD2_eq_bsd2 (S X r σ T : ℝ) : hkD2 S X r σ T = bsd2 S X r σ T := by
 /-- **Independent assets, call: Black–Scholes call times barrier factor.** At `ρ = 0` and
 `b₁ = r`, the Heynen–Kat knock-out call value is the Black–Scholes call `bsCallFormula X r σ₁ S₁ T`
 on asset 1 times the closed-form barrier factor `Φ(φe₁) − e^{2μ₂ log(H/S₂)/σ₂²}Φ(φe₃)` of
-asset 2 (`heynenKatA_rho_zero` with `hkD1_eq_bsd1`, `hkD2_eq_bsd2`). Neither side is shown to
-be a discounted expected payoff. -/
+asset 2 (`heynenKatA_rho_zero` with `hkD1_eq_bsd1`, `hkD2_eq_bsd2`). -/
 theorem heynenKatA_call_rho_zero_eq_bsCallFormula (phi S1 S2 X H T r b2 σ1 σ2 : ℝ) :
     heynenKatA 1 phi S1 S2 X H T r r b2 σ1 σ2 0 =
       bsCallFormula X r σ1 S1 T *
@@ -247,8 +236,7 @@ theorem heynenKatA_call_rho_zero_eq_bsCallFormula (phi S1 S2 X H T r b2 σ1 σ2 
 
 /-- **Independent assets, put: Black–Scholes put times barrier factor.** At `ρ = 0` and
 `b₁ = r`, the Heynen–Kat knock-out put value is the Black–Scholes put `bsPutFormula X r σ₁ S₁ T` on
-asset 1 times the same barrier factor of asset 2. Neither side is shown to be a discounted
-expected payoff. -/
+asset 1 times the same barrier factor of asset 2. -/
 theorem heynenKatA_put_rho_zero_eq_bsPutFormula (phi S1 S2 X H T r b2 σ1 σ2 : ℝ) :
     heynenKatA (-1) phi S1 S2 X H T r r b2 σ1 σ2 0 =
       bsPutFormula X r σ1 S1 T *

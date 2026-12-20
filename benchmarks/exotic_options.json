@@ -407,23 +407,27 @@
     },
     {
       "id": "mf-heynen-kat-independent-bs-factor",
-      "name": "Heynen–Kat Two-Asset Barrier at Zero Correlation",
+      "name": "Heynen–Kat Two-Asset Barrier with Independent Drivers",
       "domain": "mathematical_finance",
-      "description": "Reduced core: proves that the transcribed Heynen–Kat closed form for a call on asset 1 knocked out by asset 2, at correlation 0 and cost of carry b₁ = r, equals the Black–Scholes call bsCallFormula on asset 1 times the closed-form barrier factor Φ(φe₁) − e^{2μ₂log(H/S₂)/σ₂²}Φ(φe₃) of asset 2. The Heynen–Kat formula is not derived as a discounted expected payoff, and the barrier factor's reflection-principle reading is not proved.",
+      "description": "A call or put on the first lognormal asset is knocked out if the second reaches an upper or lower barrier through maturity. When the first terminal normal driver is independent of the entire second Brownian driver, the discounted expectation equals the Heynen–Kat expression at ρ = 0. The barrier factor is the probability of no hit. Both assets may have constant carries different from the discount rate.",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.HeynenKatTwoAssetBarrier\n\nopen MathFinLib\n\n/-- **Heynen–Kat at ρ = 0: Black–Scholes call times barrier factor.** Re-exports\n`MathFinLib.heynenKatA_call_rho_zero_eq_bsCallFormula`. -/\ntheorem heynen_kat_independent_call (phi S1 S2 X H T r b2 σ1 σ2 : ℝ) :\n    heynenKatA 1 phi S1 S2 X H T r r b2 σ1 σ2 0 =\n      bsCallFormula X r σ1 S1 T *\n        (Phi (phi * hkE1 H S2 b2 σ1 σ2 0 T) -\n          Real.exp (2 * hkMu b2 σ2 * Real.log (H / S2) / σ2 ^ 2) *\n            Phi (phi * hkE3 H S2 b2 σ1 σ2 0 T)) :=\n  by\n  have e : 2 * (hkMu b2 σ2 / σ2 ^ 2) * Real.log (H / S2) =\n      2 * hkMu b2 σ2 * Real.log (H / S2) / σ2 ^ 2 := by ring\n  rw [MathFinLib.heynenKatA_call_rho_zero_eq_bsCallFormula, barrierReflection, e]\n"
+        "lean": "import MathFinLib.Models.BlackScholes.HeynenKatValuation\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\ntheorem heynen_kat_independent {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {Z : Ω → ℝ} {W : ℝ≥0 → Ω → ℝ} {S₁ S₂ K H b₁ b₂ σ₁ σ₂ η φ : ℝ}\n    {T : ℝ≥0} (r : ℝ) (h : BSCallHyp Q S₁ K b₁ σ₁ T Z) (hB : IsBrownianReal W Q)\n    (hm : ∀ t, Measurable (W t)) (hi : IndepFun Z (fun ω t ↦ W t ω) Q)\n    (hη : η = 1 ∨ η = -1) (hφ : φ = 1 ∨ φ = -1) (hS : 0 < S₂) (hH : 0 < H)\n    (ha : 0 < φ * Real.log (H / S₂)) (hσ : 0 < σ₂) :\n    knockOutValue (Real.exp (-r * T)) Q\n        {ω | ∃ t ≤ T, φ * H ≤ φ * gbmValue S₂ b₂ σ₂ t (W t ω)}\n        (fun ω ↦ max (η * (bsTerminal S₁ b₁ σ₁ T (Z ω) - K)) 0) =\n      heynenKatA η φ S₁ S₂ K H T r b₁ b₂ σ₁ σ₂ 0 :=\n  knockOutValue_eq_heynenKatA r h hB hm hi hη hφ hS hH ha hσ\n\n/-- The original formula identity when the first carry is the interest rate. -/\ntheorem heynen_kat_independent_call (phi S1 S2 X H T r b2 σ1 σ2 : ℝ) :\n    heynenKatA 1 phi S1 S2 X H T r r b2 σ1 σ2 0 =\n      bsCallFormula X r σ1 S1 T *\n        (Phi (phi * hkE1 H S2 b2 σ1 σ2 0 T) -\n          Real.exp (2 * hkMu b2 σ2 * Real.log (H / S2) / σ2 ^ 2) *\n            Phi (phi * hkE3 H S2 b2 σ1 σ2 0 T)) :=\n  by\n  have e : 2 * (hkMu b2 σ2 / σ2 ^ 2) * Real.log (H / S2) =\n      2 * hkMu b2 σ2 * Real.log (H / S2) / σ2 ^ 2 := by ring\n  rw [MathFinLib.heynenKatA_call_rho_zero_eq_bsCallFormula, barrierReflection, e]\n"
       },
       "metadata": {
         "chapter": 14,
-        "reference": "R. Heynen and H. Kat, Crossing barriers, Risk 7(6) (1994) 46–51",
+        "reference": "Heynen and Kat, Crossing barriers, Risk 7(6) (1994), 46–51, in the cost-of-carry notation of Haug (2007), ch. 4.",
         "citations": [
           {
             "key": "HeynenKat1994a"
+          },
+          {
+            "key": "Haug2007",
+            "locator": "ch. 4"
           }
         ],
-        "difficulty": "intermediate",
-        "formalization_status": "reduced_core",
-        "formalization_scope": "Reduced core. Re-export of MathFinLib.heynenKatA_call_rho_zero_eq_bsCallFormula (MathFinLib/Models/BlackScholes/HeynenKatTwoAssetBarrier.lean): heynenKatA_rho_zero plus hkD1 = bsd1, hkD2 = bsd2 at b₁ = r. SCOPE: an identity between closed forms at ρ = 0 and b₁ = r. NOT PROVED: that heynenKatA is the discounted expected knock-out payoff (needs the joint law of one GBM and the running extremum of a second), and the probabilistic reading of the barrier factor."
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "MathFinLib/Models/BlackScholes/HeynenKatValuation.lean evaluates knockOutValue for positive spots, strike, volatilities and maturity. The sign η selects call (+1) or put (−1). The sign φ selects an upper barrier above spot (+1) or a positive lower barrier below spot (−1). Touching knocks out. A rational-time characterization of hitting on continuous paths gives independence of the payoff from the hit event up to null sets. Reflection evaluates its probability. The result requires independence of drivers, stronger than mere zero covariance outside the jointly Gaussian model. Nonzero correlation is open."
       }
     },
     {
@@ -624,7 +628,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "reduced_core",
-        "formalization_scope": "Reduced core. These are identities between the closed forms. The distinct theorem value_continuousDownOutCall values the full-monitoring contract with zero dividend yield, positive volatility and maturity, 0 < H < S and H ≤ K. The shorter-window valuation and other price regimes remain open."
+        "formalization_scope": "Reduced core. These are identities between the closed forms. The distinct theorem value_continuousDownOutCall_of_carry values the full-monitoring contract with constant carry, positive volatility and maturity, 0 < H < S and H ≤ K. The shorter-window valuation and other price regimes remain open."
       }
     },
     {
@@ -649,7 +653,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "reduced_core",
-        "formalization_scope": "Reduced core. Re-export of MathFinLib.bboDownIn_add_DownOut and MathFinLib.bboUpIn_add_UpOut (MathFinLib/Models/BlackScholes/BinaryBarrierOption.lean), plus MathFinLib.bboB1_eq_Phi_bsd2 and MathFinLib.value_digitalCall_eq_bboB1. The Rubinstein–Reiner 16-branch closed form is transcribed, not derived: what is proved is the in–out identity branch-by-branch across all sixteen (barrier type, call/put, strike-vs-barrier) cases — the closed-form counterpart of knockIn_add_knockOut_eq_vanilla, not derived from it — and, call side only, that under BSCallHyp at the risk-neutral drift μ = (r − σ²/2)/σ² the Black–Scholes value of the digital call contract Contracts.digitalCall equals e^{−rT}·B₁ (through Contracts.BlackScholes.value_digitalCall). The knock-in/knock-out terms are not proved to be prices; the barrier density is not proved. Main's precedent for transcribed barriers proving no more than this is reduced_core (Heynen–Kat, Stulz). Axioms-clean."
+        "formalization_scope": "Reduced core. Re-export of MathFinLib.bboDownIn_add_DownOut and MathFinLib.bboUpIn_add_UpOut (MathFinLib/Models/BlackScholes/BinaryBarrierOption.lean), plus MathFinLib.bboB1_eq_Phi_bsd2 and MathFinLib.value_digitalCall_eq_bboB1. The Rubinstein–Reiner 16-branch closed form is transcribed, not derived: what is proved is the in–out identity branch-by-branch across all sixteen (barrier type, call/put, strike-vs-barrier) cases — the closed-form counterpart of knockIn_add_knockOut_eq_vanilla, not derived from it — and, call side only, that under BSCallHyp at the risk-neutral drift μ = (r − σ²/2)/σ² the Black–Scholes value of the digital call contract Contracts.digitalCall equals e^{−rT}·B₁ (through Contracts.BlackScholes.value_digitalCall). The knock-in/knock-out terms are not proved to be prices; the barrier density is not proved."
       }
     },
     {
@@ -707,17 +711,17 @@
       "id": "mf-barrier-down-out-image-form",
       "name": "Image Form and Scaling of the Down-and-Out Call Closed Form",
       "domain": "mathematical_finance",
-      "description": "The transcribed full-life down-and-out formula has an image representation both at zero dividend yield and at general carry. The corpus also checks the stated spot/strike/barrier scaling and time scaling of the analytic formulas. The dividend-paying contract valuation is not derived here.",
+      "description": "For a continuously monitored Black–Scholes call with no rebate, positive volatility and maturity, 0 < H < S, H ≤ K and constant dividend yield q, the down-and-out value equals the vanilla call value at S less (S/H)^(1−2(r−q)/σ²) times the vanilla value at H²/S. The asset has carry r−q and the payment is discounted at r. The entry also proves spatial scaling of the barrier formula and spatial and time scaling of the vanilla formula.",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.DiscreteBarrierCorrection\n\nopen MathFinLib\n\ntheorem ptDownOutCall_image_form_example {K H r σ S T : ℝ} (hS : 0 < S) (hK : 0 < K) (hH : 0 < H)\n    (hσ : 0 < σ) :\n    ptDownOutCall S K H r r σ T =\n      bsCallFormula K r σ S T - (H / S) ^ (2 * r / σ ^ 2 - 1) * bsCallFormula K r σ (H ^ 2 / S) T :=\n  ptDownOutCall_eq_image hS hK hH hσ\n\ntheorem ptDownOutCall_image_form_printed_example {K H r q σ S T : ℝ} (hS : 0 < S) (hK : 0 < K)\n    (hH : 0 < H) (hσ : 0 < σ) :\n    ptDownOutCall S K H (r - q) r σ T =\n      bsDivCallFormula K r q σ S T\n        - (S / H) ^ (1 - 2 * (r - q) / σ ^ 2) * bsDivCallFormula K r q σ (H ^ 2 / S) T :=\n  ptDownOutCall_eq_image_printed hS hK hH hσ\n\ntheorem ptDownOutCall_spatial_scaling_example {K H b r σ S T c : ℝ} :\n    ptDownOutCall (c * S) (c * K) (c * H) b r σ T = c * ptDownOutCall S K H b r σ T :=\n  ptDownOutCall_scale\n\ntheorem bsCallFormula_spatial_scaling_example {K r σ S τ c : ℝ} :\n    bsCallFormula (c * K) r σ (c * S) τ = c * bsCallFormula K r σ S τ :=\n  bsCallFormula_scale\n\ntheorem bsCallFormula_time_scaling_example {K r σ S τ c : ℝ} (hc : 0 < c) :\n    bsCallFormula K (c * r) (σ * Real.sqrt c) S (τ / c) = bsCallFormula K r σ S τ :=\n  bsCallFormula_timeScale hc\n"
+        "lean": "import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\ntheorem down_out_call_dividend_image {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}\n    {W : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal W Q) (hm : ∀ t, Measurable (W t))\n    {S K H r q σ : ℝ} {T : ℝ≥0} (hH : 0 < H) (hHS : H < S) (hHK : H ≤ K)\n    (hσ : 0 < σ) (hT : 0 < T) :\n    HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S (r - q) σ W)\n        (ContinuousDownOutCall.mk K H T) =\n      bsDivCallPrice K r q σ S T -\n        (S / H) ^ (1 - 2 * (r - q) / σ ^ 2) * bsDivCallPrice K r q σ (H ^ 2 / S) T :=\n  value_continuousDownOutCall_dividends_eq_image hB hm hH hHS hHK hσ hT\n\ntheorem ptDownOutCall_image_form_example {K H r σ S T : ℝ} (hS : 0 < S) (hK : 0 < K) (hH : 0 < H)\n    (hσ : 0 < σ) :\n    ptDownOutCall S K H r r σ T =\n      bsCallFormula K r σ S T - (H / S) ^ (2 * r / σ ^ 2 - 1) * bsCallFormula K r σ (H ^ 2 / S) T :=\n  ptDownOutCall_eq_image hS hK hH hσ\n\ntheorem ptDownOutCall_image_form_printed_example {K H r q σ S T : ℝ} (hS : 0 < S) (hK : 0 < K)\n    (hH : 0 < H) (hσ : 0 < σ) :\n    ptDownOutCall S K H (r - q) r σ T =\n      bsDivCallFormula K r q σ S T\n        - (S / H) ^ (1 - 2 * (r - q) / σ ^ 2) * bsDivCallFormula K r q σ (H ^ 2 / S) T :=\n  ptDownOutCall_eq_image_printed hS hK hH hσ\n\ntheorem ptDownOutCall_spatial_scaling_example {K H b r σ S T c : ℝ} :\n    ptDownOutCall (c * S) (c * K) (c * H) b r σ T = c * ptDownOutCall S K H b r σ T :=\n  ptDownOutCall_scale\n\ntheorem bsCallFormula_spatial_scaling_example {K r σ S τ c : ℝ} :\n    bsCallFormula (c * K) r σ (c * S) τ = c * bsCallFormula K r σ S τ :=\n  bsCallFormula_scale\n\ntheorem bsCallFormula_time_scaling_example {K r σ S τ c : ℝ} (hc : 0 < c) :\n    bsCallFormula K (c * r) (σ * Real.sqrt c) S (τ / c) = bsCallFormula K r σ S τ :=\n  bsCallFormula_timeScale hc\n"
       },
       "metadata": {
         "chapter": 14,
-        "reference": "M. Broadie, P. Glasserman and S. Kou, A continuity correction for discrete barrier options, Mathematical Finance 7(4) (1997) 325–349, as restated in S. Howison and M. Steinberg, A matched asymptotic expansions approach to continuity corrections for discretely sampled options. Part 1: barrier options, working paper (2005), §1, whose §2 prints the image form (an unnumbered display, restated as eq. (7) in §3.7, with a dividend yield q; q = 0 is ptDownOutCall_eq_image, general q is ptDownOutCall_eq_image_printed); closed form transcribed as in E. G. Haug, The Complete Guide to Option Pricing Formulas (2nd ed., 2007), ch. 4, after E. Reiner and M. Rubinstein, Breaking down the barriers, Risk 4(8) (1991) 28–35; J. C. Hull, Options, Futures, and Other Derivatives (10th ed., Pearson, 2018), ch. 26",
+        "reference": "Howison and Steinberg, A matched asymptotic expansions approach to continuity corrections for discretely sampled options. Part 1: barrier options (5 April 2005), §2 and §3.7, eq. (7), continuous benchmark with dividend yield q. For the full-monitoring expression see Reiner and Rubinstein (1991), Haug (2007), ch. 4 and Hull (2018), ch. 26.",
         "citations": [
           {
             "key": "HowisonSteinberg2005",
-            "locator": "sec. 1, 2, 3.7"
+            "locator": "§2 and §3.7, eq. (7)"
           },
           {
             "key": "Haug2007",
@@ -732,8 +736,8 @@
           }
         ],
         "difficulty": "intermediate",
-        "formalization_status": "reduced_core",
-        "formalization_scope": "Reduced core. This entry proves equalities for the closed form and its vanilla factors. The full-monitoring, zero-dividend contract value is proved separately by value_continuousDownOutCall for positive volatility and maturity, 0 < H < S and H ≤ K. The dividend and other barrier regimes remain outside that valuation theorem."
+        "formalization_status": "full",
+        "formalization_scope": "MathFinLib/Models/BlackScholes/ContinuousBarrierPrice.lean values the cashflows along a Brownian stock path. Reflection at the effective carry gives the whole-life barrier value. A change of the deterministic discount at maturity preserves the hit event. Both image terms are dividend-adjusted call values in the regime 0 < H < S, H ≤ K, σ > 0 and T > 0. Scaling outside the financial domain is an identity of expressions only. No shorter monitoring window, discrete correction or H > K branch is asserted."
       }
     },
     {
