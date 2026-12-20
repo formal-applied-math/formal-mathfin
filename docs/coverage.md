@@ -232,8 +232,10 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ### Attainable correlations: the correlation triple, Kendall's tau, and the lognormal bounds (2026-12-09)
 
-One `full` entry, `mf-rank-correlation-attainable` (`benchmarks/quantitative_risk_management.json`), three modules:
-`MathFinLib/Choice/Portfolio/CorrelationTriple.lean`,
+One `full` entry, `mf-rank-correlation-attainable` (`benchmarks/quantitative_risk_management.json`), four modules:
+`MathFinLib/Probability/Dependence/CorrelationTriple.lean` (the matrix statement, with the
+returns application beside the portfolio machinery in
+`MathFinLib/Choice/Portfolio/CorrelationTriple.lean`),
 `MathFinLib/Probability/Dependence/KendallTau.lean` and
 `MathFinLib/Probability/Dependence/LognormalCorrelation.lean` (Bagaria ch. 18, Thm 18.2, eqs.
 18.3 and 18.4, Calculation 18.7; Embrechts-McNeil-Straumann (2002), sections 4.1, 5

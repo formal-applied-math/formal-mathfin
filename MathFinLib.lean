@@ -182,6 +182,7 @@ public import MathFinLib.Probability.Dependence.GaussianCopula
 public import MathFinLib.Probability.Dependence.HoeffdingCovariance
 public import MathFinLib.Probability.Dependence.MarshallOlkin
 public import MathFinLib.Probability.Dependence.CorrelationFallacies
+public import MathFinLib.Probability.Dependence.CorrelationTriple
 public import MathFinLib.Probability.Dependence.LognormalCorrelation
 public import MathFinLib.Probability.Dependence.KendallTau
 public import MathFinLib.Probability.Laws.ExtremeValue
