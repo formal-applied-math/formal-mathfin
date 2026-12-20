@@ -267,9 +267,14 @@ private theorem reserveValue_supermartingale {P Q : Measure State}
     have hcond := condExp_mono (m := information n) Integrable.of_finite Integrable.of_finite hmono
     rwa [condExp_of_stronglyMeasurable (information.le n) (hD n) Integrable.of_finite] at hcond
   have hstocks := martingale_euclidean_iff.1 hQ.martingale
-  convert (((hstocks 0).add (hstocks 1)).supermartingale.add hfees) using 1
-  funext n ω
-  simp [reserveValue, D, sub_eq_add_neg]
+  let S₀ (n : ℕ) (ω : State) := samplePrices (min n 2) ω 0
+  let S₁ (n : ℕ) (ω : State) := samplePrices (min n 2) ω 1
+  have hvalue : (fun n ↦ reserveValue (min n 2)) = S₀ + S₁ + D := by
+    funext n ω
+    exact sub_eq_add_neg _ _
+  rw [hvalue]
+  exact (((show Martingale S₀ information Q from hstocks 0).add
+    (show Martingale S₁ information Q from hstocks 1)).supermartingale.add hfees)
 
 /-- The reserve has a bounded predictable financing strategy and adapted increasing
 consumption, with the reserve's stated value at every date and in every state. -/

@@ -35,14 +35,17 @@ namespace MathFinLibExamples.PayerSwap
 open MathFinLib MathFinLib.Contracts MeasureTheory
 open scoped NNReal
 
-private noncomputable def bank (t : ℝ≥0) : ℝ :=
+/-- The bank account accrues each forward rate over its year. -/
+noncomputable def bank (t : ℝ≥0) : ℝ :=
   if t < 1 then 1 else if t < 2 then 21 / 20 else 231 / 200
 
-private theorem bank_pos (t : ℝ≥0) : 0 < bank t := by
+/-- The account value is strictly positive at every date. -/
+theorem bank_pos (t : ℝ≥0) : 0 < bank t := by
   unfold bank
   split_ifs <;> norm_num
 
-private noncomputable def curve (t : ℝ≥0) : ℝ := bank 0 / bank t
+/-- The issue-date discount curve from the bank account. -/
+noncomputable def curve (t : ℝ≥0) : ℝ := bank 0 / bank t
 
 /-- The deterministic swap market has one outcome. -/
 noncomputable def Q : Measure Unit := Measure.dirac ()
@@ -89,7 +92,8 @@ theorem yearOne_values :
     market.exDividendPriceAt Q 1 swap = (fun _ ↦ (1 / 42 : ℝ)) ∧
       market.cumDividendPriceAt Q 1 swap =ᵐ[Q] 0 := by
   have hEx : market.exDividendPriceAt Q 1 swap = fun _ ↦ (1 / 42 : ℝ) := by
-    rw [Market.exDividendPriceAt, remainingAtOne, condExp_const (market.𝓕.le 1)]
+    unfold Market.exDividendPriceAt
+    rw [remainingAtOne, condExp_const (market.𝓕.le 1)]
     funext ω
     norm_num [deflator_eq, curve, bank]
   refine ⟨hEx, ?_⟩

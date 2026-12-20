@@ -16,14 +16,15 @@ three quarters. At the down node of date one, exercise pays three immediately an
 is worth nine fifths. At the up node, waiting is worth three tenths and exercise pays zero.
 
 `marketPrice_and_leastHedgingCapital` checks the price against the `Market` API and identifies
-`39 / 50` as the least initial capital of a consuming hedge. `bermudan_put_hedge` checks
+`39 / 50` as the least initial capital of a consuming hedge. `maturityOnly_price` gives
+`27 / 50` when exercise is confined to maturity. `bermudan_put_hedge` checks
 the schedule allowing exercise at date one or two. It gives a hedge at the same price and
 shows that the gains portfolio pays the exercise reward at the first permitted contact.
 
 ## What the library supplies
 
 * `americanPrice_isLeast_exerciseSuperhedge` and `americanPrice_market_europeanPutPayoff`.
-* `bermudanPrice_hedgeWithConsumption` and the one-period Bellman equations.
+* `bermudanPrice_hedgeWithConsumption`, `snellContactOn_spec` and the one-period Bellman equations.
 
 ## Source
 
@@ -68,19 +69,29 @@ private theorem sample_upProbability_real : crrUpProb (3 / 2) (1 / 2) rate = 3 /
 
 /-- The two stock nodes give strict continuation and strict exercise, respectively. -/
 theorem exercise_comparison :
-    payoff 9 < binomialOptionPriceOnePeriod (3 / 2) (1 / 2) rate (payoff (27 / 2)) (payoff (9 / 2)) ∧
-    binomialOptionPriceOnePeriod (3 / 2) (1 / 2) rate (payoff (9 / 2)) (payoff (3 / 2)) < payoff 3 := by
+    payoff 9 <
+      binomialOptionPriceOnePeriod (3 / 2) (1 / 2) rate (payoff (27 / 2)) (payoff (9 / 2)) ∧
+    binomialOptionPriceOnePeriod (3 / 2) (1 / 2) rate (payoff (9 / 2)) (payoff (3 / 2)) <
+      payoff 3 := by
   norm_num [payoff, binomialOptionPriceOnePeriod_eq_formula, discount_rate,
     sample_upProbability_real, max_def]
 
 private theorem american_treePrice : americanPrice (3 / 2) (1 / 2) rate payoff 2 6 = 39 / 50 := by
-  norm_num [americanPrice_succ, binomialOptionPriceOnePeriod_eq_formula, discount_rate,
+  rw [americanPrice_succ _ _ _ _ 1, americanPrice_succ _ _ _ _ 0, americanPrice_succ _ _ _ _ 0]
+  norm_num [binomialOptionPriceOnePeriod_eq_formula, discount_rate,
     sample_upProbability_real, payoff, max_def]
 
 private theorem bermudan_treePrice :
     bermudanPrice ({1} : Set ℕ) (3 / 2) (1 / 2) rate payoff 2 6 = 39 / 50 := by
   rw [bermudanPrice_succ_of_notMem (by norm_num : (1 : ℕ) + 1 ∉ ({1} : Set ℕ))]
   simp only [bermudanPrice_succ_of_mem (by norm_num : (0 : ℕ) + 1 ∈ ({1} : Set ℕ))]
+  norm_num [binomialOptionPriceOnePeriod_eq_formula, discount_rate, sample_upProbability_real,
+    payoff, max_def]
+
+/-- Exercise confined to maturity gives a binomial price of `27 / 50`. -/
+theorem maturityOnly_price : binomialPrice (3 / 2) (1 / 2) rate payoff 2 6 = 27 / 50 := by
+  rw [binomialPrice_succ_eq_onePeriod _ _ _ _ 1,
+    binomialPrice_succ_eq_onePeriod _ _ _ _ 0, binomialPrice_succ_eq_onePeriod _ _ _ _ 0]
   norm_num [binomialOptionPriceOnePeriod_eq_formula, discount_rate, sample_upProbability_real,
     payoff, max_def]
 
@@ -112,12 +123,19 @@ theorem bermudan_put_hedge :
     ∃ φ C, IsExerciseSuperhedge flipFiltration (discountedSpot 6 (3 / 2) (1 / 2) rate)
       E Z 2 (39 / 50) φ C ∧
       ∀ ω, let τ := snellContactOn law flipFiltration E Z 2 ω
-        (∀ n ≤ τ, C n ω = 0) ∧
+        (τ = 1 ∨ τ = 2) ∧ (∀ n ≤ τ, C n ω = 0) ∧
         39 / 50 + martingaleTransform φ (discountedSpot 6 (3 / 2) (1 / 2) rate) τ ω = Z τ ω := by
   intro E Z
   obtain ⟨φ, C, hH, -, hτ⟩ := bermudanPrice_hedgeWithConsumption sample_noArbitrage
     (by norm_num : (6 : ℝ) ≠ 0) (by norm_num) sample_upProbability payoff ({1} : Set ℕ) 2
-  exact ⟨φ, C, by simpa only [bermudan_treePrice] using hH,
-    fun ω ↦ by simpa only [law, bermudan_treePrice] using hτ ω⟩
+  refine ⟨φ, C, by simpa only [bermudan_treePrice] using hH, fun ω ↦ ?_⟩
+  let τ := snellContactOn law flipFiltration E Z 2 ω
+  change (τ = 1 ∨ τ = 2) ∧ _
+  have heligible : τ ∈ E ∨ τ = 2 := (snellContactOn_spec (P := law) (𝓕 := flipFiltration)
+    (E := E) (Z := Z) 2 ω).1
+  have hdate : τ = 1 ∨ τ = 2 := by
+    simp only [E, Set.mem_setOf_eq, Set.mem_singleton_iff] at heligible
+    omega
+  exact ⟨hdate, by simpa only [law, bermudan_treePrice] using hτ ω⟩
 
 end MathFinLibExamples.AmericanPutHedge

@@ -87,7 +87,8 @@ private theorem binomialSnell_initial {u d r : ℝ} {q : ℝ≥0} (hq₀ : 0 < q
     snellEnvelope (coinFlipMeasure q hq₁.le) flipFiltration {n | N - n ∈ E}
       (binomialExerciseReward S₀ u d r g) N 0 = fun _ ↦ bermudanPrice E u d r g N S₀ := by
   have hZ : Adapted flipFiltration (binomialExerciseReward S₀ u d r g) := fun n ↦
-    (stronglyMeasurable_flipFiltration_iff.2 (binomialExerciseReward_pathAdaptedAt S₀ u d r g n)).measurable
+    (stronglyMeasurable_flipFiltration_iff.2
+      (binomialExerciseReward_pathAdaptedAt S₀ u d r g n)).measurable
   funext ω
   refine PathAdaptedAt.eq_of_ae_eq hq₀ hq₁ (stronglyMeasurable_flipFiltration_iff.1
     (snellEnvelope_stronglyAdapted hZ N 0)) (fun _ _ _ ↦ rfl) ?_ ω
@@ -128,7 +129,8 @@ theorem bermudanPrice_hedgeWithConsumption {u d r S₀ : ℝ} (h : BinomialNoArb
   intro Q Z dates U v
   obtain ⟨hq₀, hq₁⟩ := riskNeutralProb_strict h hqcrr
   have hZ (n : ℕ) : PathAdaptedAt n (Z n) := binomialExerciseReward_pathAdaptedAt S₀ u d r g n
-  have hZa : Adapted flipFiltration Z := fun n ↦ (stronglyMeasurable_flipFiltration_iff.2 (hZ n)).measurable
+  have hZa : Adapted flipFiltration Z :=
+    fun n ↦ (stronglyMeasurable_flipFiltration_iff.2 (hZ n)).measurable
   have hZi (n : ℕ) : Integrable (Z n) Q := (hZ n).integrable Q
   have hU := snellEnvelope_stronglyAdapted (P := Q) (X := dates) hZa N
   have hUi (n : ℕ) : Integrable (U n) Q := snellEnvelope_integrable hZi N n
@@ -172,8 +174,8 @@ theorem bermudanPrice_hedgeWithConsumption {u d r S₀ : ℝ} (h : BinomialNoArb
     · rw [sub_nonneg, show U n ω = max (Z n ω) (Q[U (n + 1) | flipFiltration n] ω) from
         congrFun (snellEnvelope_succ_of_mem (P := Q) (𝓕 := flipFiltration) (Z := Z) hn hd) ω]
       exact le_max_right _ _
-    · rw [show U n = Q[U (n + 1) | flipFiltration n] from snellEnvelope_succ_of_notMem hn hd,
-        sub_self]
+    · exact sub_nonneg.mpr (congrFun
+        (snellEnvelope_succ_of_notMem (P := Q) (𝓕 := flipFiltration) (Z := Z) hn hd) ω).ge
   have hdom (n : ℕ) (hn : n ≤ N) (hd : n ∈ dates ∨ n = N) (ω : ℕ → Bool) :
       Z n ω ≤ v + martingaleTransform φ (discountedSpot S₀ u d r) n ω - C n ω := by
     rw [hvalue]
@@ -215,6 +217,13 @@ theorem bermudanPrice_isLeast_exerciseSuperhedge {u d r S₀ : ℝ} (h : Binomia
     (binomialSnell_initial hq₀ hq₁ hqcrr S₀ g E N)
 
 namespace Contracts.Binomial
+
+/-- At a grid date, the market's discounted exercise payoff is the put reward of the tree. -/
+theorem exerciseValue_europeanPutPayoff_at_gridDate {u d r h : ℝ} (hh : 0 ≤ h)
+    (P : Measure (ℕ → Bool)) (S₀ K : ℝ) {t : ℝ≥0} {n : ℕ} (ht : (t : ℝ) / h = n) :
+    (market P S₀ u d r hh).exerciseValue (europeanPutPayoff K) t =
+      binomialExerciseReward S₀ u d r (fun S ↦ max (K - S) 0) n := by
+  simp only [exerciseValue_market_europeanPutPayoff, ht, Nat.floor_natCast, binomialExerciseReward]
 
 /-- The American put price in the binomial market is the cost of the least grid hedge
 that covers the discounted put at every exercise date. -/

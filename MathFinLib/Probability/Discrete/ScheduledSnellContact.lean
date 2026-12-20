@@ -71,8 +71,10 @@ theorem snellContactOn_stopping (hZ : Adapted 𝓕 Z) (N : ℕ) :
   refine Adapted.isStoppingTime_hittingBtwn ?_ (measurableSet_singleton 0)
   intro n
   by_cases hn : n ∈ E ∨ n = N
-  · simpa only [ite_eq_left hn] using ((snellEnvelope_stronglyAdapted (P := P) (X := E) hZ N n).measurable.sub
-      ((hZ (min n N)).mono (𝓕.mono (min_le_left _ _)) le_rfl))
+  · simp only [ite_eq_left hn]
+    change Measurable[𝓕 n] (snellEnvelope P 𝓕 E Z N n - Z (min n N))
+    exact (snellEnvelope_stronglyAdapted hZ N n).measurable.sub
+      ((hZ (min n N)).mono (𝓕.mono (min_le_left _ _)) le_rfl)
   · simpa only [ite_eq_right hn] using (measurable_const : Measurable[𝓕 n] (fun _ : Ω ↦ (1 : ℝ)))
 
 /-- At first contact the exercise date is eligible and the value equals its payoff. -/
@@ -101,9 +103,12 @@ theorem snellContactOn_before (N i : ℕ) (ω : Ω)
   · unfold snellContactOn at hi
     have hn := notMem_of_lt_hittingBtwn (s := ({0} : Set ℝ)) hi (Nat.zero_le i)
     have hne : snellEnvelope P 𝓕 E Z N i ω ≠ Z i ω := by
-      simpa only [ite_eq_left (Or.inl hE), mem_singleton_iff, min_eq_left hiN.le, sub_eq_zero] using hn
-    have hlt := lt_of_le_of_ne (by simpa only [min_eq_left hiN.le] using
-      snellEnvelope_dominates (P := P) (𝓕 := 𝓕) (Z := Z) (Or.inl hE) ω) hne.symm
+      simpa only [ite_eq_left (Or.inl hE), mem_singleton_iff, min_eq_left hiN.le, sub_eq_zero]
+        using hn
+    have hdom : Z i ω ≤ snellEnvelope P 𝓕 E Z N i ω := by
+      simpa only [min_eq_left hiN.le] using
+        snellEnvelope_dominates (P := P) (𝓕 := 𝓕) (Z := Z) (N := N) (Or.inl hE) ω
+    have hlt := lt_of_le_of_ne hdom hne.symm
     have hrec := congrFun (snellEnvelope_succ_of_mem (P := P) (𝓕 := 𝓕) (Z := Z) hiN hE) ω
     rw [hrec] at hlt
     exact (hrec.trans (max_eq_right ((lt_max_iff.mp hlt).resolve_left (lt_irrefl _)).le)).symm

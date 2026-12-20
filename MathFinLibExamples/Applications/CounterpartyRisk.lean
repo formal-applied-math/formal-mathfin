@@ -45,7 +45,8 @@ open scoped NNReal
 
 namespace MathFinLibExamples.CounterpartyRisk
 
-private def half : Icc (0 : ℝ) 1 := ⟨1 / 2, by norm_num, by norm_num⟩
+/-- The probability of the high exposure state. -/
+def half : Icc (0 : ℝ) 1 := ⟨1 / 2, by norm_num, by norm_num⟩
 
 /-- The two exposure states have equal mass under the pricing law. -/
 noncomputable def sampleQ : Measure Bool := bernoulliMeasure true false half
@@ -84,7 +85,8 @@ private theorem sample_eq_of_ae {f g : Bool → ℝ} (h : f =ᵐ[sampleQ] g) : f
   rw [measureReal_def, hn] at hpos
   norm_num at hpos
 
-private def revealedStock (b : Bool) : ℝ := if b then 8 else 2
+/-- The stock value observed on date 1 in each state. -/
+def revealedStock (b : Bool) : ℝ := if b then 8 else 2
 
 /-- The stock is quoted at 5 until its value is revealed at time 1. -/
 noncomputable def sampleMarket : Market Unit Bool :=

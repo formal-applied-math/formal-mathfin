@@ -36,7 +36,8 @@ namespace MathFinLibExamples.PolicyReserve
 open MathFinLib MathFinLib.Contracts MathFinLib.SurvivalModel MeasureTheory ProbabilityTheory Set
 open scoped NNReal
 
-private def half : Icc (0 : ℝ) 1 := ⟨1 / 2, by norm_num, by norm_num⟩
+/-- The second-year death probability. -/
+def half : Icc (0 : ℝ) 1 := ⟨1 / 2, by norm_num, by norm_num⟩
 
 /-- The mortality law assigns probability one half to each state. -/
 noncomputable def Q : Measure Bool := bernoulliMeasure true false half
@@ -48,7 +49,8 @@ instance : IsProbabilityMeasure Q := by
 /-- Death occurs at the end of year two on one outcome and after maturity on the other. -/
 def lifetime (died : Bool) : ℝ := if died then 2 else 3
 
-private def deathBenefit (died : Bool) : ℝ := if died then 100 else 0
+/-- The realized death benefit in each outcome. -/
+def deathBenefit (died : Bool) : ℝ := if died then 100 else 0
 
 /-- The traded mortality claim realizes the death benefit at year two. -/
 noncomputable def market : Market Unit Bool :=
@@ -69,7 +71,8 @@ private theorem deflator_eq (t : ℝ≥0) (ω : Bool) : market.deflator t ω = 1
 private theorem benefit_asset (ω : Bool) : market.asset () 2 ω = deathBenefit ω :=
   Market.asset_oneDate_self Q Measurable.of_discrete 50 0 2 ω
 
-private def payoff (k : ℕ) : Payoff Unit :=
+/-- Payments at issue and renewal are premiums. The last date pays the benefit. -/
+def payoff (k : ℕ) : Payoff Unit :=
   if k < 2 then .const (-25) else .obs () 2
 
 /-- Benefits less premiums, as viewed from the insurer's liabilities. -/
@@ -105,7 +108,8 @@ private theorem yearOne_filtration : market.𝓕 1 = ⊥ :=
 
 /-- The remaining benefit is worth 50 just after the date-1 premium. -/
 theorem afterPremium : market.exDividendPriceAt Q 1 policy = fun _ ↦ 50 := by
-  rw [Market.exDividendPriceAt, yearOne_remaining, yearOne_filtration, condExp_bot, benefit_mean]
+  unfold Market.exDividendPriceAt
+  rw [yearOne_remaining, yearOne_filtration, condExp_bot, benefit_mean]
   funext ω
   norm_num [deflator_eq]
 
