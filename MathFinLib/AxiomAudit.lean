@@ -1813,6 +1813,11 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.existsUnique_isVarianceOptimal
 
+/-- info: 'MathFinLib.attainableClaim_characterization' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.attainableClaim_characterization
+
 -- Bermudan swaptions and callable bonds (`Models/Rates/BermudanClaims.lean`): an exercise claim is
 -- worth the expected Snell envelope of its discounted reward.
 /-- info: 'MathFinLib.Contracts.bermudanValue_eq_integral_snellEnvelope' depends on

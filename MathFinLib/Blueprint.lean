@@ -299,6 +299,7 @@ import Architect
 import MathFinLib.Models.Binomial.BarrierReflection
 import MathFinLib.Models.Binomial.BarrierMarket
 import MathFinLib.Pricing.AmericanPrice
+import MathFinLib.Pricing.AttainableClaims
 import MathFinLib.Models.Binomial.AmericanMarket
 import MathFinLib.Models.Binomial.AmericanPutPremium
 import MathFinLib.Models.Rates.VasicekMarketPDE
@@ -1330,6 +1331,18 @@ attribute [blueprint "thm:variance-optimal-hedging"
   less $E_Q[g^2]$. One scalar asset; the gains are the span `gainsSubspace` of the one-period
   increment-indicators of the price, each the gain of a predictable strategy. -/)]
   MathFinLib.existsUnique_isVarianceOptimal
+
+attribute [blueprint "thm:attainable-claim"
+  (title := "Attainability of a claim in a finite-state market")
+  (statement := /-- Let discounted prices in a real Hilbert space be adapted through a finite
+  horizon on a nonempty finite state space. Assume that the reference law charges each state
+  and that there is no arbitrage. A discounted claim is a constant initial capital plus the
+  terminal gain of bounded predictable trading iff every equivalent martingale measure gives
+  the claim the same expectation. Equivalently, the variance-optimal hedge can achieve zero
+  squared residual under each equivalent martingale measure, or the infimum and supremum of
+  those expectations coincide. The price criterion specializes Tehranchi's
+  Theorem 1.1 to finite states and allows constant initial capital. -/)]
+  MathFinLib.attainableClaim_characterization
 
 attribute [blueprint "thm:bermudan-callable-snell"
   (title := "Callable bonds and Bermudan swaptions by Snell envelope")

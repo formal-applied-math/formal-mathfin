@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLibExamples.Applications.Attainability
 public import MathFinLibExamples.Applications.BinomialTree
 public import MathFinLibExamples.Applications.Bootstrapping
 public import MathFinLibExamples.Applications.ChainLadderReserve
@@ -26,6 +27,8 @@ Each application states what the library supplies and what it does not.
 
 * `Tour`: five representative theorems (Black–Scholes delta, minimum variance, Gaussian VaR,
   Kelly, variance swap) restated in a few lines each.
+* `Applications.Attainability`: the prices of a call on a three-state stock, and replication after
+  a straddle is listed.
 * `Applications.BinomialTree`: a binomial tree checked for no-arbitrage, hedge, put–call parity
   and the Cox–Ross–Rubinstein limit.
 * `Applications.BlackScholesMarket`: a concrete Black–Scholes market on Brownian motion, its

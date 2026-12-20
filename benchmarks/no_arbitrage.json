@@ -276,6 +276,28 @@
       }
     },
     {
+      "id": "mf-finite-attainable-claim",
+      "name": "Attainability of a Claim in a Finite-State Market",
+      "description": "In an arbitrage-free finite-state, finite-horizon discounted market with full support and real Hilbert-space prices, a claim can be reproduced from cash and bounded predictable trading gains exactly when all equivalent martingale measures give it the same expected value, when a variance-optimal hedge can achieve zero mean squared residual under each such measure, and when the lower and upper equivalent-martingale-measure prices agree. Tehranchi's arbitrary-state result is not formalized here.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.AttainableClaims\n\nopen MathFinLib MeasureTheory\n\n/-- On a finite state space, discounted replication, price unanimity across EMMs, zero\nquadratic hedging error and equality of the lower and upper EMM prices are equivalent. -/\ntheorem finite_attainable_claim {Ω F : Type*} [Finite Ω] [Nonempty Ω]\n    {mΩ : MeasurableSpace Ω} [MeasurableSingletonClass Ω] [NormedAddCommGroup F]\n    [InnerProductSpace ℝ F] [CompleteSpace F]\n    {𝓕 : Filtration ℕ mΩ} {P : Measure Ω} {S : ℕ → Ω → F} {T : ℕ}\n    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) (hP : ∀ ω, 0 < P {ω})\n    (hNA : NoArbitrage 𝓕 P S T) (X : Ω → ℝ) :\n    (IsAttainableClaim 𝓕 S T X ↔\n      ∀ Q₁ Q₂, IsEMM 𝓕 P S T Q₁ → IsEMM 𝓕 P S T Q₂ →\n        (∫ ω, X ω ∂Q₁) = ∫ ω, X ω ∂Q₂) ∧\n    (IsAttainableClaim 𝓕 S T X ↔\n      ∀ Q, IsEMM 𝓕 P S T Q →\n        ∃ c : ℝ, ∃ g : Ω → ℝ, IsVarianceOptimal Q (tradedGainsSubmodule 𝓕 S T) X c g ∧\n          ∫ ω, (X ω - (c + g ω)) ^ 2 ∂Q = 0) ∧\n    (IsAttainableClaim 𝓕 S T X ↔ sInf (emmPriceRange 𝓕 P S T X) = sSup (emmPriceRange 𝓕 P S T X)) :=\n  attainableClaim_characterization hS hP hNA X\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "M. R. Tehranchi, Characterizing attainable claims: a new proof, Journal of Applied Probability 47 (2010), 1013–1022, Theorem 1.1",
+        "citations": [
+          {
+            "key": "Tehranchi2010",
+            "locator": "Theorem 1.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "reduced_core",
+        "formalization_scope": "The finite-state restriction of the price-invariance characterization in Tehranchi's Theorem 1.1. The Lean statement permits constant initial capital, requires full support of the reference law, and uses the actual bounded predictable trading gains of the library's martingale transform for real Hilbert-space prices. It also establishes the zero-quadratic-error and price-range endpoint criteria. It does not cover general state spaces with unbounded claims and integrability under only some equivalent martingale measures."
+      }
+    },
+    {
       "id": "mf-ftap-one-period-general",
       "name": "General-Ω One-Period FTAP (Föllmer–Schied)",
       "description": "On an arbitrary probability space, a single scalar discounted excess return Y ∈ L⁰ admits no arbitrage ⟺ there is an equivalent martingale measure Q ~ P under which Y is integrable with E_Q[Y] = 0. The Föllmer–Schied / one-period Dalang–Morton–Willinger theorem — the measure-theoretic step beyond finite Ω — obtained as the F = ℝ case of the d-asset theorem (backward via a bounded-density reduction to L¹ and an explicit logistic tilt; no Hahn–Banach, no Kreps–Yan).",
