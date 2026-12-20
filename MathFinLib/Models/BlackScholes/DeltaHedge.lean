@@ -274,20 +274,20 @@ of the delta hedge:
 
   `e^{−rt} · C(t, S_t) = C(0, S₀) + ∫₀ᵗ Δ(s, S_s) · σ e^{−rs} S_s dB_s`,
 
-with `C(t, S) = bsCallFormula K r σ S (T − t)`, `Δ(s, S) = Φ(d₁(S, T − s))`, and the integral the
+with `C(t, S) = bsCallPrice K r σ S (T − t)`, `Δ(s, S) = Φ(d₁(S, T − s))`, and the integral the
 Itô
 integral `predItoIntegral` of the predictable integrand `deltaHedgeIntegrand`. The integrand is
 the delta times the diffusion coefficient `σ e^{−rs} S_s` of the discounted stock, so the
 right side is the initial price plus the gains from holding `Δ(s, S_s)` shares of the stock.
 No bound on `T' < T` beyond strictness: the horizon cannot reach `T` since the delta is not
 continuous there. -/
-theorem bs_delta_hedge_replication {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+theorem bsCallPrice_delta_hedge_replication {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {K r σ S₀ T : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hS₀ : 0 < S₀) (T' : ℝ≥0) (hT' : (T' : ℝ) < T) :
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T',
-      Real.exp (-(r * t)) * bsCallFormula K r σ (gbmValue S₀ r σ t (B t ω)) (T - t) =
-        bsCallFormula K r σ S₀ T + predItoIntegral (μ := μ) T' hBmeas
+      Real.exp (-(r * t)) * bsCallPrice K r σ (gbmValue S₀ r σ t (B t ω)) (T - t) =
+        bsCallPrice K r σ S₀ T + predItoIntegral (μ := μ) T' hBmeas
           (deltaHedgeIntegrand_isStronglyPredictable hBmeas hBcont K r σ S₀ T) t ω := by
   set ψ := timeCap (T' : ℝ) T with hψdef
   have hψ : ContDiff ℝ 1 ψ := contDiff_timeCap 1
@@ -365,15 +365,33 @@ theorem bs_delta_hedge_replication {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ :
   filter_upwards [hIto, hX, hcongr] with ω h1 hXω hc t ht
   have htT : (t : ℝ) ≤ T' := NNReal.coe_le_coe.2 ht.2
   have e2 : f (t : ℝ) (Xp t ω) =
-      Real.exp (-(r * t)) * bsCallFormula K r σ (gbmValue S₀ r σ t (B t ω)) (T - t) := by
+      Real.exp (-(r * t)) * bsCallPrice K r σ (gbmValue S₀ r σ t (B t ω)) (T - t) := by
     rw [hXs ω hXω t ht]
     simp only [hf, discountedCallBrownian, hψid _ htT]
-  have e3 : f 0 0 = bsCallFormula K r σ S₀ T := by
+  have e3 : f 0 0 = bsCallPrice K r σ S₀ T := by
     simp [hf, discountedCallBrownian, hψid 0 (NNReal.coe_nonneg T'), gbmValue]
   have key := h1 t ht
   have hz' := hz t ht.2 (fun s ↦ Xp s ω)
   have hc' := hc t ht
   linarith [key, hz', hc', e2, e3]
+
+open ItoFormulaAdapted ItoIntegralLocalised in
+/-- The pre-maturity delta-hedge identity written in the analytic Black–Scholes formula. -/
+theorem bs_delta_hedge_replication {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
+    {K r σ S₀ T : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hS₀ : 0 < S₀) (T' : ℝ≥0) (hT' : (T' : ℝ) < T) :
+    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T',
+      Real.exp (-(r * t)) * bsCallFormula K r σ (gbmValue S₀ r σ t (B t ω)) (T - t) =
+        bsCallFormula K r σ S₀ T + predItoIntegral (μ := μ) T' hBmeas
+          (deltaHedgeIntegrand_isStronglyPredictable hBmeas hBcont K r σ S₀ T) t ω := by
+  filter_upwards [bsCallPrice_delta_hedge_replication hB hBmeas hBcont hK hσ hS₀ T' hT']
+    with ω h t ht
+  have htime : (t : ℝ) < T := (NNReal.coe_le_coe.2 ht.2).trans_lt hT'
+  have hT : 0 < T := (NNReal.coe_nonneg T').trans_lt hT'
+  have hS : 0 < gbmValue S₀ r σ t (B t ω) := mul_pos hS₀ (Real.exp_pos _)
+  simpa only [bsCallPrice_eq_formula hS hK hσ (sub_pos.mpr htime),
+    bsCallPrice_eq_formula hS₀ hK hσ hT] using h t ht
 
 /-! ### Convergence to the payoff at maturity -/
 

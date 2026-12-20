@@ -31,6 +31,8 @@ For the call and put the zero-maturity and zero-volatility formulas follow direc
 * `bsCallPrice_zero_sigma` and `bsPutPrice_zero_sigma`: the discounted forward payoffs.
 * `value_europeanCall_eq_bsCallPrice` and `value_europeanPut_eq_bsPutPrice`: law invariance.
 * `bsCallPrice_sub_bsPutPrice`: canonical put–call parity.
+* `bsPutPrice_le_discounted_strike`: upper bound on the canonical put.
+* `bsCallPut_boxSpread`: the present value of the two-strike box spread.
 * `bsCallPrice_discountedStrike`: the rate-zero value at the discounted strike.
 * `bsCallPrice_scale`: common nonnegative scaling of the spot and strike scales the call value.
 
@@ -220,6 +222,19 @@ theorem bsCallPrice_le_spot (K r σ S τ : ℝ) (hS : 0 ≤ S) (hK : 0 ≤ K) :
       exact mul_le_mul_of_nonneg_left
         (max_le (sub_le_self _ hK) (mul_nonneg hS (Real.exp_pos _).le)) (Real.exp_pos _).le
     _ = S := integral_discounted_bsTerminal HasLaw.id S r σ (NNReal.coe_nonneg _)
+
+/-- A European put at nonnegative spot and strike is worth at most the discounted strike. -/
+theorem bsPutPrice_le_discounted_strike (K r σ S τ : ℝ) (hS : 0 ≤ S) (hK : 0 ≤ K) :
+    bsPutPrice K r σ S τ ≤ K * Real.exp (-r * τ.toNNReal) := by
+  linarith [bsCallPrice_le_spot K r σ S τ hS hK, bsCallPrice_sub_bsPutPrice K r σ S τ]
+
+/-- The two-strike box spread has the present value of its fixed strike difference. -/
+theorem bsCallPut_boxSpread (K₁ K₂ r σ S τ : ℝ) :
+    (bsCallPrice K₁ r σ S τ - bsPutPrice K₁ r σ S τ) -
+      (bsCallPrice K₂ r σ S τ - bsPutPrice K₂ r σ S τ) =
+        (K₂ - K₁) * Real.exp (-r * τ.toNNReal) := by
+  rw [bsCallPrice_sub_bsPutPrice, bsCallPrice_sub_bsPutPrice]
+  ring
 
 /-- The canonical call price is at least the spot minus the discounted strike. -/
 theorem bsCallPrice_ge_forward_lower_bound (K r σ S τ : ℝ) :

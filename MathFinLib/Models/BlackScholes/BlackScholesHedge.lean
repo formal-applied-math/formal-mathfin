@@ -92,13 +92,9 @@ theorem europeanCall_deltaHedge {μ : Measure Ω} [IsProbabilityMeasure μ] {B :
         = (europeanCall K T).value μ (fun u _ ↦ Real.exp (-r * u)) (pathAssets S_0 r σ B)
           + ItoIntegralLocalised.predItoIntegral (μ := μ) T' hBmeas
             (deltaHedgeIntegrand_isStronglyPredictable hBmeas hBcont K r σ S_0 (T : ℝ)) t ω := by
-  filter_upwards [bs_delta_hedge_replication hB hBmeas hBcont hK hσ hS₀ T'
-    (NNReal.coe_lt_coe.2 hT')] with ω h t ht
-  have hspot : 0 < pathAssets S_0 r σ B () t ω := mul_pos hS₀ (Real.exp_pos _)
-  have htime : 0 < (T : ℝ) - t := sub_pos.mpr (NNReal.coe_lt_coe.2 (ht.2.trans_lt hT'))
-  rw [value_europeanCall_pathAssets hB hT, bsCallPrice_eq_formula hS₀ hK hσ hT,
-    bsCallPrice_eq_formula hspot hK hσ htime]
-  exact h t ht
+  rw [value_europeanCall_pathAssets hB hT]
+  exact bsCallPrice_delta_hedge_replication hB hBmeas hBcont hK hσ hS₀ T'
+    (NNReal.coe_lt_coe.2 hT')
 
 /-- **The hedge pays the contract.** Along a path `B · ω` continuous at `T`, the discounted call
 price `e^{−rt} bsCallPrice K r σ S_t (T − t)` tends, as `t → T⁻`, to the discounted payoff of

@@ -31,10 +31,10 @@
     {
       "id": "mf-bs-call-tends-to-spot-high-vol",
       "name": "High-Volatility Limit of the Black–Scholes Call Formula",
-      "description": "For positive maturity and arbitrary real spot, strike and rate, the Black–Scholes call formula tends to the spot as volatility tends to positive infinity.",
+      "description": "For positive Black–Scholes spot, strike and maturity the canonical call price tends to the spot as volatility tends to infinity, at any fixed real interest rate.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.ImpliedVolatility\n\nopen Filter Topology\n\n/-- **The Black–Scholes call tends to the spot as `σ → ∞`.** -/\ntheorem bs_call_tends_to_spot_high_vol_thm (S K r : ℝ) {T : ℝ} (hT : 0 < T) :\n    Tendsto (fun σ ↦ MathFinLib.bsCallFormula K r σ S T) atTop (𝓝 S) :=\n  MathFinLib.tendsto_bsCallFormula_sigma_atTop S K r hT\n"
+        "lean": "import MathFinLib.Models.BlackScholes.ImpliedVolatility\n\nopen MathFinLib Filter Topology\n\ntheorem bs_call_tends_to_spot_high_vol_thm {S K r T : ℝ} (hS : 0 < S) (hK : 0 < K) (hT : 0 < T) :\n    Tendsto (fun σ ↦ bsCallPrice K r σ S T) atTop (𝓝 S) :=\n  tendsto_bsCallPrice_sigma_atTop hS hK hT\n"
       },
       "metadata": {
         "chapter": 9,
@@ -49,7 +49,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. For σ ≠ 0, d₁ = (log(S/K) + rT)/√T · σ⁻¹ + √T/2 · σ (bsd1_eq_inv_add, from the same identity at the maturity s², where √(s²) = s), so d₁ → ∞ and d₂ = d₁ − σ√T → −∞ (tendsto_bsd1_sigma_atTop, tendsto_bsd2_sigma_atTop). Φ → 1 at ∞ and Φ → 0 at −∞ (tendsto_Phi_atTop, tendsto_Phi_atBot, Probability/Gaussian/NormalTail.lean). Lives in MathFinLib/Models/BlackScholes/ImpliedVolatility.lean. Axioms-clean."
+        "formalization_scope": "The canonical price agrees with the closed form throughout the positive-volatility tail, where the closed-form limit follows from the standard normal CDF limits."
       }
     },
     {
@@ -103,7 +103,7 @@
       "description": "For K, S, T > 0, any rate r, and a volatility bracket 0 < σ_lo < σ_hi whose Black-Scholes call prices straddle the market price, bsCallFormula(σ_lo) < C_obs < bsCallFormula(σ_hi): there is an implied volatility σ ∈ (σ_lo, σ_hi), it is the only positive σ with bsCallFormula(σ) = C_obs, and the bisection estimates converge to it. After n halvings (n = 0, 1, …; n = 0 is the midpoint of [σ_lo, σ_hi]) the estimate is within (σ_hi − σ_lo)/2^(n+1) of σ. The bisection iteration is a noncomputable definition over ℝ in the library, not an assumed sequence; floating-point error and stopping rules are not modelled.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.BisectionIV\n\nopen Filter Topology\nopen MathFinLib\n\ntheorem impliedVol_bisection_converges_thm {K r T S σ_lo σ_hi C_obs : ℝ}\n    (hK : 0 < K) (hT : 0 < T) (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)\n    (h_brkt : bsCallFormula K r σ_lo S T < C_obs ∧ C_obs < bsCallFormula K r σ_hi S T) :\n    ∃ σ ∈ Set.Ioo σ_lo σ_hi, bsCallFormula K r σ S T = C_obs ∧\n      (∀ σ' > 0, bsCallFormula K r σ' S T = C_obs → σ' = σ) ∧\n      (∀ n, |bisectMid (fun v ↦ bsCallFormula K r v S T) C_obs σ_lo σ_hi n - σ| ≤\n        (σ_hi - σ_lo) / 2 ^ (n + 1)) ∧\n      Tendsto (bisectMid (fun v ↦ bsCallFormula K r v S T) C_obs σ_lo σ_hi) atTop (𝓝 σ) :=\n  MathFinLib.impliedVol_bisection_converges hK hT hS h_lo h_lo_hi h_brkt\n"
+        "lean": "import MathFinLib.Models.BlackScholes.BisectionIV\n\nopen Filter Topology\nopen MathFinLib\n\ntheorem impliedVol_bisection_converges_thm {K r T S σ_lo σ_hi C_obs : ℝ}\n    (hK : 0 < K) (hT : 0 < T) (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)\n    (h_brkt : bsCallPrice K r σ_lo S T < C_obs ∧ C_obs < bsCallPrice K r σ_hi S T) :\n    ∃ σ ∈ Set.Ioo σ_lo σ_hi, bsCallPrice K r σ S T = C_obs ∧\n      (∀ σ' > 0, bsCallPrice K r σ' S T = C_obs → σ' = σ) ∧\n      (∀ n, |bisectMid (fun v ↦ bsCallPrice K r v S T) C_obs σ_lo σ_hi n - σ| ≤\n        (σ_hi - σ_lo) / 2 ^ (n + 1)) ∧\n      Tendsto (bisectMid (fun v ↦ bsCallPrice K r v S T) C_obs σ_lo σ_hi) atTop (𝓝 σ) :=\n  MathFinLib.impliedVol_bisection_price_converges hK hT hS h_lo h_lo_hi h_brkt\n"
       },
       "metadata": {
         "chapter": 14,
@@ -123,7 +123,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The bisection iteration is defined, not assumed (Probability/Analysis/Bisection.lean): bisectStep (evaluate at the midpoint, keep the half that straddles the target), bisect (its n-fold iterate) and bisectMid (the midpoint of the n-th bracket, counted from n = 0). The generic convergence theorem assumes only that σ ∈ [lo, hi] is the threshold of f against C on the bracket (f x < C ↔ x < σ for x ∈ [lo, hi]); the limit point enters only through that hypothesis, which needs neither continuity nor strictness, and in general the threshold need not solve f σ = C. Under it a step maps the trap [lo, σ] × [σ, hi] into itself, so by Set.MapsTo.iterate every bracket contains σ; each step halves the width; hence |bisectMid n − σ| ≤ (hi − lo)/2^(n+1) → 0. For the BS call price, bsCallFormula_continuousOn_sigma and the intermediate value theorem put σ strictly inside the bracket; strictMonoOn_bsCallFormula_sigma makes σ the threshold, and implied_volatility_unique makes it the only positive implied volatility. Axioms-clean. LIMITS: exact real arithmetic, so no floating-point error analysis and no stopping rule. The textbook bisection theorem for a merely continuous f with a sign change (convergence to some root, no monotonicity) is `mf-bisection-straddle` (`bisect_tendsto_root`)."
+        "formalization_scope": "Full formal proof. The bisection iteration is defined, not assumed (Probability/Analysis/Bisection.lean): bisectStep (evaluate at the midpoint, keep the half that straddles the target), bisect (its n-fold iterate) and bisectMid (the midpoint of the n-th bracket, counted from n = 0). The generic convergence theorem assumes only that σ ∈ [lo, hi] is the threshold of f against C on the bracket (f x < C ↔ x < σ for x ∈ [lo, hi]); the limit point enters only through that hypothesis, which needs neither continuity nor strictness, and in general the threshold need not solve f σ = C. Under it a step maps the trap [lo, σ] × [σ, hi] into itself, so by Set.MapsTo.iterate every bracket contains σ; each step halves the width; hence |bisectMid n − σ| ≤ (hi − lo)/2^(n+1) → 0. For the BS call price, bsCallPrice_continuousOn_sigma and the intermediate value theorem put σ strictly inside the bracket; strictMonoOn_bsCallPrice_sigma makes σ the threshold, and implied_volatility_unique makes it the only positive implied volatility. Axioms-clean. LIMITS: exact real arithmetic, so no floating-point error analysis and no stopping rule. The textbook bisection theorem for a merely continuous f with a sign change (convergence to some root, no monotonicity) is `mf-bisection-straddle` (`bisect_tendsto_root`)."
       }
     },
     {

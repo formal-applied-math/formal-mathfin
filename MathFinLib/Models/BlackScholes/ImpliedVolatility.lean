@@ -6,6 +6,7 @@ Authors: Raphael Coelho, Yang Ye, Pavel Gusev
 module
 
 public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.Price
 public import MathFinLib.Models.BlackScholes.PutGreeks
 public import MathFinLib.Probability.Gaussian.NormalTail
 public import Mathlib.RingTheory.Flat.TorsionFree
@@ -229,5 +230,11 @@ theorem newtonStep_error_via_root
     newtonStep f f' σ - σ_star = (σ - σ_star) - f σ / f' σ := by
   unfold newtonStep
   ring
+
+/-- The canonical call price tends to the spot as volatility tends to infinity. -/
+theorem tendsto_bsCallPrice_sigma_atTop {S K r T : ℝ} (hS : 0 < S) (hK : 0 < K) (hT : 0 < T) :
+    Tendsto (fun σ ↦ bsCallPrice K r σ S T) atTop (𝓝 S) :=
+  (tendsto_bsCallFormula_sigma_atTop S K r hT).congr'
+    ((eventually_gt_atTop (0 : ℝ)).mono fun _ hσ ↦ (bsCallPrice_eq_formula hS hK hσ hT).symm)
 
 end MathFinLib

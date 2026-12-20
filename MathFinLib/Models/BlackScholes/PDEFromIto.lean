@@ -8,6 +8,7 @@ module
 -- `import Mathlib` comes transitively through `ItoLemma2D` / `PDEFromFeynmanKac`.
 public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
 public import MathFinLib.Models.BlackScholes.PDEFromFeynmanKac
+public import MathFinLib.Models.BlackScholes.Price
 
 /-!
 # The Black–Scholes PDE in the Brownian coordinate
@@ -16,7 +17,7 @@ Write the stock with drift `r` in its Brownian coordinate, `S = gbmValue S₀ r 
 S₀·exp((r − σ²/2)t + σx)`, where `x` stands for the value `B_t` of the driving Brownian motion,
 and consider the discounted Black–Scholes call value
 
-  `f(t, x) = e^{−rt} · bsCallFormula K r σ (gbmValue S₀ r σ t x) (T − t)`
+  `f(t, x) = e^{−rt} · bsCallPrice K r σ (gbmValue S₀ r σ t x) (T − t)`
   (`discountedCallBrownian`).
 
 For a function of `(t, B_t)` the time-dependent Itô formula
@@ -41,12 +42,12 @@ time slot of `u` and `∂_x` only its space slot, so the heat equation `∂_τ u
 Not proved here: the stochastic-integral statement itself, that `f(t, B_t)` is a local
 martingale on `[0, T)`. Applying the localized Itô formula to `f` needs exponential growth
 bounds on `f` and its partials up to third order, uniformly in time, and a localization away
-from `t = T`, where `bsCallFormula` is not differentiable in `τ`.
+from `t = T`, where the call price can lose differentiability.
 
 ## Main definitions
 
 * `discountedCallBrownian`: the discounted Black–Scholes call value in the Brownian coordinate,
-  `f(t, x) = e^{−rt} · bsCallFormula K r σ (S₀·exp((r − σ²/2)t + σx)) (T − t)`.
+  `f(t, x) = e^{−rt} · bsCallPrice K r σ (S₀·exp((r − σ²/2)t + σx)) (T − t)`.
 
 ## Main results
 
@@ -71,9 +72,17 @@ namespace MathFinLib
 open FeynmanKacHeatEquation
 
 /-- The discounted Black–Scholes call value in the Brownian coordinate:
-`f(t, x) = e^{−rt} · bsCallFormula K r σ (S₀·exp((r − σ²/2)t + σx)) (T − t)`. -/
+`f(t, x) = e^{−rt} · bsCallPrice K r σ (S₀·exp((r − σ²/2)t + σx)) (T − t)`. -/
 noncomputable def discountedCallBrownian (K r σ S₀ T t x : ℝ) : ℝ :=
-  Real.exp (-(r * t)) * bsCallFormula K r σ (gbmValue S₀ r σ t x) (T - t)
+  Real.exp (-(r * t)) * bsCallPrice K r σ (gbmValue S₀ r σ t x) (T - t)
+
+/-- Before maturity the canonical discounted call is given by the Black–Scholes formula. -/
+theorem discountedCallBrownian_eq_formula {K r σ S₀ T t : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    (hS₀ : 0 < S₀) (ht : t < T) (x : ℝ) :
+    discountedCallBrownian K r σ S₀ T t x =
+      Real.exp (-(r * t)) * bsCallFormula K r σ (gbmValue S₀ r σ t x) (T - t) := by
+  rw [discountedCallBrownian,
+    bsCallPrice_eq_formula (mul_pos hS₀ (Real.exp_pos _)) hK hσ (sub_pos.mpr ht)]
 
 /-- **The discounted call is a heat flow in the Brownian coordinate.** For `K, σ, S₀ > 0` and
 `t < T`, `f(t, x) = e^{−rT} · u(σ²(T − t), log S₀ + (r − σ²/2)T + σx)` with
@@ -86,7 +95,7 @@ theorem discountedCallBrownian_eq_heatFlow {K r σ S₀ T t : ℝ} (hK : 0 < K) 
     discountedCallBrownian K r σ S₀ T t x =
       Real.exp (-(r * T)) * feynmanU (fun ξ ↦ max (Real.exp ξ - K) 0) (σ ^ 2 * (T - t))
         (Real.log S₀ + (r - σ ^ 2 / 2) * T + σ * x) := by
-  rw [discountedCallBrownian,
+  rw [discountedCallBrownian_eq_formula hK hσ hS₀ ht,
     bsCallFormula_eq_discount_feynmanU (show 0 < gbmValue S₀ r σ t x from mul_pos hS₀ (Real.exp_pos
       _))
       hK hσ (sub_pos.mpr ht),
@@ -103,12 +112,13 @@ theorem hasDerivAt_discountedCallBrownian_x {K r σ S₀ T t : ℝ} (hK : 0 < K)
       (σ * (Real.exp (-(r * t)) * gbmValue S₀ r σ t x) *
         Phi (bsd1 (gbmValue S₀ r σ t x) K r σ (T - t))) x := by
   have hG : 0 < gbmValue S₀ r σ t x := mul_pos hS₀ (Real.exp_pos _)
-  exact (((hasDerivAt_bsCallFormula_S (r := r) hK hσ hG (sub_pos.mpr ht)).comp x
+  refine ((((hasDerivAt_bsCallFormula_S (r := r) hK hσ hG (sub_pos.mpr ht)).comp x
     (hasDerivAt_gbmValue_space S₀ r σ t x)).const_mul (Real.exp (-(r * t)))).congr_deriv
-      (by ring)
+      (by ring)).congr_of_eventuallyEq ?_
+  exact Filter.Eventually.of_forall (discountedCallBrownian_eq_formula hK hσ hS₀ ht)
 
 /-- **The Black–Scholes PDE in the Brownian coordinate.** For `K, σ, S₀ > 0` and `t < T`, the
-discounted call value `f(t, x) = e^{−rt}·bsCallFormula K r σ (S₀e^{(r−σ²/2)t+σx}) (T − t)` is
+discounted call value `f(t, x) = e^{−rt}·bsCallPrice K r σ (S₀e^{(r−σ²/2)t+σx}) (T − t)` is
 differentiable in `t`, its `x`-derivative is differentiable in `x`, and
 
   `∂_t f + ½ ∂_xx f = 0`,

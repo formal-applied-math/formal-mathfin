@@ -5,7 +5,7 @@ Authors: Robert Martin, Raphael Coelho
 -/
 module
 
-public import MathFinLib.Models.LocalVol.ForwardSmile
+public import MathFinLib.Models.BlackScholes.NormalizedCall
 public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
 public import MathFinLib.Models.ModelFree.SVI.Parametrisation.Reduction
 

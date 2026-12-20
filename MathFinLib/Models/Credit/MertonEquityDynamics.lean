@@ -312,8 +312,8 @@ theorem equity_dynamics_physical
   have hf_xx (t x : ℝ) : HasDerivAt (fun y ↦ f_x t y) (f_xx t x) x :=
     (hasDerivAt_deltaHedgeIntegrand_x hF hσ hV₀ (hψT t) x).const_mul (Real.exp (r * ψ t))
   have hfvalue (t x : ℝ) : f t x = bsCallFormula F r σ (gbmValue V₀ r σ (ψ t) x) (T - ψ t) := by
-    dsimp [f, discountedCallBrownian]
-    rw [← mul_assoc, ← Real.exp_add]
+    dsimp [f]
+    rw [discountedCallBrownian_eq_formula hF hσ hV₀ (hψT t), ← mul_assoc, ← Real.exp_add]
     simp
   have cS : Continuous fun p : ℝ × ℝ ↦ gbmValue V₀ r σ (ψ p.1) p.2 := by
     unfold gbmValue

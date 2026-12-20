@@ -51,7 +51,6 @@ SVI smile, convex call price, butterfly arbitrage, Durrleman condition, MSC 91G2
 namespace MathFinLib
 namespace SVI
 open Real Set
-open ForwardSmile (dpl dmi blackForm bsd1_eq_dpl)
 
 /-- The SVI-smiled Black–Scholes price in MathFinLib's existing price API,
 with spot, maturity and discount factor normalized to one. -/
@@ -69,28 +68,21 @@ theorem bsSmile_eq_intrinsic_of_variance_eq_zero (p : Params) {K : ℝ}
     (hw : variance p (Real.log K) = 0) : bsSmile p K = max (1 - K) 0 := by
   rw [bsSmile, hw, totalVarianceCall_zero]
 
+/-- Where total variance is positive, the analytic Black form is the canonical smiled call. -/
+theorem blackCall_eq_bsSmile (p : Params) (K : ℝ) (hK : 0 < K)
+    (hw : 0 < variance p (Real.log K)) : blackCall p K = bsSmile p K :=
+  have h := ForwardSmile.totalVarianceCall_eq_blackForm (k := Real.log K) one_pos hw
+  rw [one_mul, Real.exp_log hK, one_mul] at h
+  exact h.symm
+
 /-- **The forward-normalised Black call is the Black–Scholes call at the SVI volatility**: for
 `K > 0` and positive variance at `log K`, `blackCall p K` is `bsCallFormula` at strike `K`, rate
 `0`,
 volatility `√w(log K)`, spot `1` and maturity `1`. -/
 theorem blackCall_eq_bsCallFormula (p : Params) (K : ℝ) (hK : 0 < K)
     (hw : 0 < variance p (Real.log K)) :
-    blackCall p K = MathFinLib.bsCallFormula K 0 (rootVariance p (Real.log K)) 1 1 := by
-  have hd1 : MathFinLib.bsd1 1 K 0 (rootVariance p (Real.log K)) 1 =
-      dpl (Real.log K) (variance p (Real.log K)) := by
-    have h := bsd1_eq_dpl (F := 1) (k := Real.log K) one_ne_zero (rootVariance_pos p _ hw) one_pos
-    rwa [one_mul, Real.exp_log hK, mul_one, rootVariance_sq p _ hw.le] at h
-  have hd2 : MathFinLib.bsd2 1 K 0 (rootVariance p (Real.log K)) 1 =
-      dmi (Real.log K) (variance p (Real.log K)) := by
-    rw [MathFinLib.bsd2, hd1]
-    simp only [Real.sqrt_one, mul_one, dpl_eq_rootVariance, dmi_eq_rootVariance]
-    ring
-  simp [blackCall, ForwardSmile.blackForm, MathFinLib.bsCallFormula, hd1, hd2, Real.exp_log hK]
-
-/-- Where total variance is positive, the analytic Black form is the canonical smiled call. -/
-theorem blackCall_eq_bsSmile (p : Params) (K : ℝ) (hK : 0 < K)
-    (hw : 0 < variance p (Real.log K)) : blackCall p K = bsSmile p K :=
-  (blackCall_eq_bsCallFormula p K hK hw).trans (bsSmile_eq_formula p hK hw).symm
+    blackCall p K = MathFinLib.bsCallFormula K 0 (rootVariance p (Real.log K)) 1 1 :=
+  (blackCall_eq_bsSmile p K hK hw).trans (bsSmile_eq_formula p hK hw)
 
 /-- The certificate applies to the existing Black–Scholes function with SVI
 volatility substituted strike by strike, not a constant-volatility derivative. -/

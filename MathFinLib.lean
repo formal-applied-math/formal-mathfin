@@ -565,6 +565,7 @@ public import MathFinLib.Models.BlackScholes.Call
 public import MathFinLib.Models.BlackScholes.CallSpot
 public import MathFinLib.Models.BlackScholes.Put
 public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.NormalizedCall
 public import MathFinLib.Models.BlackScholes.PutGreeks
 public import MathFinLib.Models.BlackScholes.Digital
 public import MathFinLib.Models.BlackScholes.DigitalGreeks
