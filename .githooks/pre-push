@@ -22,15 +22,15 @@ done
 
 command -v python3 >/dev/null 2>&1 || exit 0
 
-if ! python3 -m tools.verify.ledger status >/tmp/mathfin-prepush.$$ 2>&1; then
+if ! python3 -m tools.verify.ledger status >/tmp/mathfinlib-prepush.$$ 2>&1; then
     echo "pre-push: BLOCKED — the verification ledger does not describe this tree." >&2
-    tail -12 /tmp/mathfin-prepush.$$ >&2
+    tail -12 /tmp/mathfinlib-prepush.$$ >&2
     echo "" >&2
     echo "  stale rows  -> python3 -m tools.verify.ledger verify   (daemon up)" >&2
     echo "  missing rows-> usually a merge dropped them; same command re-adds" >&2
     echo "  deliberate  -> git push --no-verify" >&2
-    rm -f /tmp/mathfin-prepush.$$
+    rm -f /tmp/mathfinlib-prepush.$$
     exit 1
 fi
-rm -f /tmp/mathfin-prepush.$$
+rm -f /tmp/mathfinlib-prepush.$$
 exit 0

@@ -131,6 +131,449 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-20 — corpus 1173, modules 1387 — portfolio choice and risk
+
+Three independent readers examined the mathematical hypotheses, the organization of
+proofs, and the literature and attribution. The review changed several statements in
+the corpus. The count and the status of the entries are unchanged.
+
+- **Mathematical quality and first principles.** The loss at a perfect hedge is
+  constant. Expected shortfall bounds the mean for every integrable loss, and equality
+  forces constancy even for a law with atoms. Together with strictness of the two-asset
+  variance bound this gives uniqueness without a Gaussian assumption. A derivative of
+  standard deviation at zero would be unjustified. The tests exercise both a singular
+  Gaussian portfolio below the median and opposite positions in a fair coin.
+- **Reuse and architecture.** The fixed-mean Gaussian risk proof uses the covariance
+  form of the Markowitz first-order condition. With varying mean, Yang Ye’s
+  `pricedReturn_le_of_kkt` supplies the comparison at a calibrated risk penalty. His
+  component VaR and single-index calculations now meet the library’s variance
+  contributions and covariance beta. The two routes from an affine discount factor
+  and from squared Sharpe stationarity use the same CAPM theorem. The discount-factor
+  result permits arbitrary weights. In the scalar Gaussian model with a noisy view,
+  the Black–Litterman posterior mean is the conditional expectation and minimizes
+  the mixed-estimation loss. The variance identity remains algebraic.
+- **Proof economy and idiom.** The scalar and market Kelly proofs share the same
+  state wealths and derivative. The deflated bet price follows from the market result.
+  For a fixed fraction over independent repetitions, the log of the product is
+  evaluated only with positive multipliers. `IsMinOn` and `HasFDerivAt` express the
+  optimization and the risk gradient using Mathlib’s APIs.
+- **Clarity and elegance.** The standard normal expected shortfall coefficient is
+  positive at every interior level. Its density formula explains why the restriction
+  to levels above the median belongs to the VaR comparison. Hofert, Frey and McNeil’s
+  Exercise 8.6 concerns elliptical VaR. The Gaussian ES extension uses the formula
+  in the hint to Exercise 8.17. The capital market line now distinguishes a signed
+  multiple of volatility from the standard deviation of an actual return.
+  The upper comparison in Tadese and Drapeau (2020), Proposition 3.1, follows by
+  comparing call payoffs at two strikes. Neither ordering of the expectile and
+  the quantile is assumed.
+
+### Next work in order
+
+1. **Portfolio risk.** Realize arbitrary positive semidefinite covariances in the
+   Gaussian risk report. Exercise the singular case alongside the portfolio
+   first-order conditions. [#602]
+2. **Dynamic choice.** Move from one-period numéraire pricing to the continuous-time
+   deflated-price statement. Fixed-fraction repetition leaves this question open. [#45]
+3. **Risk representation.** The stress densities for expected shortfall provide a
+   concrete example for the general Fatou-continuous representation problem. [#478]
+
+## 2026-12-20 — corpus 1173, modules 1386 — events on a whole path
+
+Three independent readers reviewed first principles, mathematical organization, sources
+and attribution. They checked the independence hypotheses, barrier signs, positive
+domains and what happens on exceptional paths. Three more entries now have a derivation
+from the model. The corpus has 1136 full proofs, 19 wrappers and 18 reduced cores.
+
+- **First principles and clarity.** For Poisson arrivals, positivity of every waiting
+  time almost surely rules out the spurious zero from converting an infinite arrival
+  time to a real number. One event of probability one suffices for all dates. It also
+  makes ruin measurable in the completion. The positive adjustment root is a hypothesis.
+  The separate existence theorem needs net profit, a finite MGF near a positive test
+  point and a crossing of the adjustment equation there.
+- **Reuse and proof structure.** The proof pairs the two independent sequences using
+  Mathlib's finite product laws. Independence at each individual index would be too weak.
+  Arrival times only use the count path's information, a fact that applies to any random
+  element independent of that path. Insurance uses it for the whole claim sequence.
+  Both continuous-time arguments now point to the embedded walk in the blueprint.
+- **Mathematical quality and elegance.** The barrier calculation fixes the stock path
+  at its carry. Changing the discount of a single payment then gives the dividend case
+  by the same reflection proof. Both vanilla terms in the image formula are contract
+  values. The strike restriction and the distinction between discrete and continuous
+  monitoring remain explicit.
+- **Idiom and scope.** Yang Ye transcribed the Heynen–Kat formula. Raphael Coelho's
+  factorization at zero correlation now has a path valuation under independence.
+  The earlier rational-time description of hitting a closed set handles touches of the
+  barrier between observation dates. One sign change gives both barrier directions.
+  The hypothesis is independence of the terminal normal driver from the second path.
+  Zero covariance in isolation would not suffice.
+
+### Next work in order
+
+1. **Barrier valuation.** The independent case of #767 is proved. The remaining
+   two-asset frontier needs the joint law of a terminal value and a running extremum
+   for correlated drivers. The valuation work belongs with the existing path model. [#767]
+2. **Asian pricing.** Use the Gaussian regression to control the multiple-fixing
+   error by conditional variance. Keep the estimate with its pricing application. [#606]
+3. **Inflation.** Derive the two-date payment law and its convexity correction under
+   the forward measure in the Jarrow–Yildirim model. [#605]
+
+## 2026-12-20 — corpus 1173, modules 1382 — contract values and the limits of the formulas
+
+Three independent readers checked the mathematics, the organization of the proofs and
+the sources and credit. The review changed both the proofs and the scope reported here.
+
+- **First principles and reuse.** Yang Ye's Gaussian regression supplies set integrals
+  for the Asian payoff. Equality of the means cancels the linear part of the positive
+  part, leaving half the mean absolute error. The market proof uses the pricing measure
+  for integrability. The one-fixing equality is with the forward-start value at the
+  actual spot. In HJM, fixed payments stay within the horizon of the hypotheses.
+- **Architecture and elegance.** Barrier parity uses a single payment valuation.
+  Yang Ye's two-factor Gaussian calculation now evaluates a unit-payment contract.
+  Huishu Xue's inflation driver construction supplies the terminal index and account
+  laws. Valuing the two bonds under their respective measures gives the curve form of
+  the caplet. An annuity due and yearly death benefits use the same conditional law,
+  including atoms at payment dates.
+- **Mathematical scope.** The all-degree OU result uses Yang Ye's generator identity,
+  polynomial Gaussian integration by parts and the Vasicek transition. The proof works
+  even at zero time. The OU composition argument now needs only bounded measurable
+  payoffs. The contraction transports a uniform generator limit through a second
+  transition. The separate smooth-payoff result uses linear growth to justify the
+  pointwise limit and deterministic-time Dynkin formula. The zero-strike Stulz contract and the limit of the positive-strike
+  formula are separate statements. The CIR and floating lookback expressions carry
+  formula names while their valuation identities are outstanding.
+- **Credit and language.** The new arguments extend Andreas Löffler's DCF development.
+  The review caught the change of measure in the continuation condition. The divergence
+  of the discounted sums and the deterministic time-varying termwise theorem strengthen
+  the entries. Both remain reduced against the draft. Its Assumption 1.4 is under Q.
+  The corpus now lists 1133 full results, 19 library wrappers and 21 reduced cores.
+
+The compiled inventory covers 62 claim values, 27 representations and 25 groups of
+related encodings. The audit checks occurrences in statements and detects ungrounded
+cycles. New tests cover proof-only links, missing endpoints and price names embedded
+in longer names. The inventory still needs human judgment about the hypotheses.
+
+### Next work in order
+
+1. **Asian pricing (#606).** Derive a usable conditional-variance estimate for the
+   multiple-fixing gap from the same regression.
+2. **Stochastic calculus (#40).** Coordinate with the contributor working on the
+   density process. The missing step is the conditional identity between two dates.
+3. **Inflation (#605).** Connect the forward-index dynamics to the joint path
+   construction and derive the two-date convexity inputs in the same model.
+
+## 2026-12-19 — corpus 1168, modules 1372 — dividends, forward LIBOR, and historical VaR
+
+Three independent source reviewers read the six contributions from Yang Ye, Huishu Xue and
+Code-yD. The integration keeps their commits and original attributions. The maintainer
+consolidated the shared valuation and probability steps and checked the corpus prose.
+
+- **First principles and Mathlib reuse.** The LIBOR martingale under the payment measure
+  reduces its set integrals to the same difference of discounted payments. The new
+  `AdaptedDrift.stronglyAdapted_driftPath` puts the Riemann-sum argument on the supplied
+  filtration, with the Brownian natural-filtration theorem as a specialization.
+- **Architecture and elegance.** The proportional-dividend forward and spot conditions
+  use state-price pricing. The proportional-dividend call uses its scaled terminal law
+  and `bs_dividends_call_eq_bsDivCallPrice` for the continuous-yield value.
+- **Concept clarity and register.** A decreasing loss transform reverses the finite empirical
+  quantile, with the upper quantile at the complementary level. The Uniswap specialization
+  uses its existing clamped contract payoff, including ties and level one.
+- **Scope and provenance.** The corpus statements cover dividend parity, the first derivatives
+  of the spot-and-strike proxy and its Gaussian continuation formula, and two expectation
+  identities for a calibrated futures curve. Hull supplies the log-price dynamics and the
+  calibration target. The continuous-time level and drift are the library’s derivation.
+
+The next LIBOR step is to identify the two constructed Brownian rate paths with a single bond
+model, then extend the construction along a tenor. The next dividend step is the first
+sensitivity of the liquidator continuation using the canonical call value at signed spots.
+
+## 2026-12-16 — corpus 1163, modules 1366 — shared valuation for trees, exercise, digitals, barriers and bonds
+
+### Upgrades executed
+
+- The Arrow–Debreu map supplies the CRR step. The one-step formula and finite-tree
+  induction retain their original hypotheses and conclusions.
+- A stopping rule selects an actual single cashflow. The normalized American put
+  uses this price in stock and log stock, and Martin's exercise geometry transfers
+  through equality with the Brownian stopping problem.
+- Reflection prices the whole-life down-and-out contract with a lower barrier at
+  or below the strike. The digital Greeks and positive-maturity Vasicek PDE
+  differentiate the corresponding contract or market values.
+
+### Lens gradients
+
+1. Inspired math. The barrier price uses an identity of reflected terminal laws.
+   Reuse the same integration against the maximum or minimum for the lookback [#54].
+2. Mathlib and BrownianMotion. The hitting-event proof uses closed-set first
+   passage, almost-sure continuity and a null-measurable integral. [done: ContinuousBarrierPrice]
+3. Zero slop. Both digitals reuse their Gaussian closed forms and the local
+   equality calculus used for vanilla Greeks. [done: DigitalGreeks]
+4. Architecture. The same cashflow evaluator handles a fixed claim and exercise
+   selected by a stopping rule. Continue the migration of the other price families [#450].
+5. First principles. The flat-rate zero-coupon bond is a ratio of unit-cashflow
+   values. Signed dates and the original discount formula follow by exponential
+   subtraction. [done: ZCB]
+6. Idiomatic register. A terminal law is transported with the integral-map API,
+   and the PDE uses eventual equality only for its maturity derivative. [done: VasicekMarketPDE]
+7. Concept clarity. The full barrier benchmark states its strike branch and
+   monitoring schedule. Hull is cited for the digital prices and the Greek
+   derivatives are proved from those formulas. [done: continuous-down-out-call and DigitalGreeks]
+8. Elegance. Constant equilibrium specializes the two-factor Schwartz market to
+   the original one-factor delivery price. [done: SchwartzOneFactor]
+
+## 2026-12-16 — corpus 1161, modules 1364 — path laws, empirical regression and strike Greeks
+
+Three readers reviewed the source contributions and their connections to the library.
+The integrated theorems retain Yang Ye's commits and credit. The Markov proof uses
+Mathlib's shared projective limit for i.i.d. draws. The SABR proof concerns the
+printed smile and its rate-zero Black–Scholes value. The empirical result concerns a
+fixed basis at one decision date.
+
+| Lenses | Upgrade executed |
+| --- | --- |
+| Inspired math and elegance | The positivity of Hagan's derivative gives strict monotonicity and both sign facts. |
+| Upstream coherence and zero slop | The empirical normal equations use Mathlib's orthogonal-projection uniqueness. The constant-kernel law serves both coin and paired flips. |
+| Architecture and first principles | The law-level call transform supplies the spread limits and strike derivatives. The jump call still gets its value from the one-date market. |
+| Lean conventions and concept clarity | The positivity criterion uses only integrability of the payoff. The diagonal SABR limit is stated for call values with the spot fixed. |
+
+### Ranked backlog
+
+1. Share the path-law construction and retain the one-date jump pricing route. [done: MarkovPathMeasure.lean and JumpDiffusionDigital.lean]
+2. Formalize the empirical backward recursion across decision dates. [#616]
+3. Carry the remaining parametric prices through the shared pricing functional. [#450]
+
+## 2026-12-16 — corpus 1158, modules 1363 — jump prices and the upper pricing bound
+
+The panel traced the call, put and digital to the one-date market, with the same increment
+law and payoff for arbitrary model parameters. The compensated-law theorem supplies the
+pricing measure for that reference-law specialization. The analytic Merton series and its
+put and digital counterparts retain their original domains. The general Esscher result is
+the Poisson mixture under the tilted jump law.
+
+| Lenses | Upgrade executed |
+| --- | --- |
+| Inspired math and elegance | Separating a point above martingale prices from the finite return–payoff hull gives a superhedge. An upper-expectation theorem then supplies finite-state coherence. |
+| Upstream coherence and zero slop | The new proofs use Mathlib's compact convex hull, strict separation and order isomorphisms. A single one-date payment lemma evaluates three payoff specializations. |
+| Architecture and first principles | The upper and lower prices use the shared market price. The finite grid, insured loss and Esscher call use it with proved bounds. The Brownian result uses the dominated gains-neutral family. |
+| Lean conventions and concept clarity | Price-range bounds and integrability are explicit. The series definitions now end in `Formula`, and the jump incompleteness statements specify positive spot and strike. |
+
+This work builds on Raphael Coelho's one-date jump market and Pavel Gusev's connection of the
+one-date market to the revealed-market framework. The formula renames retain the original
+theorems, histories and literature references.
+
+### Ranked backlog
+
+1. Value the jump options in the one-date market and retain the Gaussian-jump series as formulas. [done: JumpDiffusionOptionPrices.lean and JumpDiffusionDigital.lean]
+2. Connect the upper price to the superhedging proofs and derive finite-state coherence from duality. [done: UpperPrice.lean and Superhedging.lean, #599]
+
+## 2026-12-16 — corpus 1157, modules 1362 — default loss, tree prices and simulation
+
+Three reviewers read the mathematics, upstream reuse, architecture and provenance. The claim
+pass checked that CVA uses a product pricing law and an integrable loss for its price interpretation.
+The CRR limit assumes pricing measures for sufficiently fine trees, with existence proved for
+full-support i.i.d. physical flip laws. The one-step CRR corpus entry states the weighted-return
+identity.
+
+| Lenses | Upgrade executed |
+| --- | --- |
+| Inspired math and elegance | Adam Benenson's Fourier estimate controls the price under each pricing measure and gives the limit at the canonical Black–Scholes call price. |
+| Upstream coherence and zero slop | Call and put second moments use one Gaussian integral. The Monte Carlo proofs reuse Mathlib's positive part in `L²` and the library's discounted-forward identity. |
+| Architecture and first principles | Pricing uses the same cashflow interpreter for the default loss and for European calls. Payment requires an attained default by maturity. At unit exposure the loss has the path value of the existing CDS protection leg. |
+| Lean conventions and concept clarity | The hazard CDF at zero supplies almost-sure nonnegativity. The credit atlas identifies the observed-exposure theorem and records the remaining conditional-exposure construction. |
+
+Yang Ye's CVA and simulation modules retain their original attribution. The unchanged Cox
+protection-leg proof by Raphael Coelho now sits with the other default-density evaluations.
+
+### Ranked backlog
+
+1. Price the default-contingent loss and connect its Gaussian evaluation to the contract value. [done: CVA.lean, #462]
+2. Share the Monte Carlo moment and discounted-forward arguments. [done: MonteCarloPricer.lean, #320]
+3. Connect upper prices over pricing measures to the existing superhedging results. [#599]
+
+## 2026-12-16 — corpus 1156 — Black–Scholes prices on the contract and hedging towers
+
+Three independent read-only reviewers checked the mathematics, the library boundaries and the
+provenance. They separated the inputs of the closed-form theorem from the market and uniqueness
+hypotheses. They also checked that stock agreement is almost sure at each fixed date and that
+uniqueness ranges over every stock holding in the stated bracket-`L²` class.
+
+- **Mathematical quality and first principles.** The same capital appears under the pricing
+  measure, in the infimum over stock holdings, and in the terminal delta hedge. At zero maturity
+  and zero volatility the values come directly from the discounted payoff.
+- **Reuse, architecture and idiom.** Multiplication by nonzero stock volatility and the Itô
+  chain rule transport the attainable gains. Contract law invariance, payoff congruence and
+  measurability supply the market bridge. The canonical put uses the same contract parity as
+  the market put. The formula module has no dependency on valuation or PDE calculus.
+- **Proof clarity and scope.** The headline uses the existing pure replication uniqueness and
+  the separate delta identification. Price-level derivatives use equality in a neighbourhood.
+  The retained formula entries include the real-parameter box spread, the high-volatility
+  formula limit on arbitrary real spots, and formula-based numerical schemes.
+- **Credit.** Raphael Coelho authored the moved formula blocks and the canonical-price pilot.
+  Yang Ye's market spot-sensitivity contribution remains in `CallSpot.lean`, and the charm
+  entry credits Mert Unsal's original Lean derivation. Black and Scholes and Shreve are cited
+  for the mathematical results underlying the library's joined statement.
+
+Of the 78 existing snippets citing the old call or put formula names, 50 now state a canonical
+price explicitly. The base declaration index counted 38 of those entries as outside the pricing
+functional. The updated proof dependencies of all 38 reach `Contracts.HasCashflows.value`.
+For the 50 entries, declaration heads grew from 24,741 to 25,323 characters after
+normalizing whitespace and removing comments. The corresponding proof bodies added 114 lines
+and removed 56. The migrated statements preserve their original conclusions under the original
+hypotheses, and the few stronger statements follow from the same or weaker hypotheses.
+
+### Ranked backlog
+
+1. Use the existing contract interpretation at the join between the actual market payoff and the
+   stock integral. [done: ArbitrageFreePrice.lean]
+2. Give the put a canonical market price through the shared contract parity identity.
+   [done: Market.lean]
+3. Move the local derivative transfers onto the canonical price, including the higher Greeks,
+   and keep the formula domains explicit. [done: PriceGreeks.lean]
+
+## 2026-12-16 — corpus 1155, modules 1358 — late-maturity convexity and the Pick obstruction
+
+The reviewers traced the remaining results in #796 to Robert Martin's pinned Lean
+development. The late-maturity certificate shares the right-tail bound with the classical
+put comparison. The canonical boundary's analyticity excludes affine segments once the
+secant argument gives convexity. The Pick proof places positive-mixture approximation in
+the analysis layer and uses the existing rate transform and canonical balance equation.
+Both statements use the actual market exercise boundary with explicit financial hypotheses.
+
+### Ranked backlog
+
+1. State the sufficient convexity deadline in physical units and transport both chord
+   inequalities to the market boundary. [done: PhysicalTailConvexity.lean]
+2. Trace the low-rate obstruction from the transform sign to the two normalized market gaps.
+   [done: Boundary/CompleteMonotonicity.lean]
+3. Name the retained late-maturity declarations for their price or boundary expression.
+   [done: LateMaturity/]
+4. Use the same secant comparison for the classical and late-maturity proofs, and the same
+   exponential remainder bound for the log and stock gap estimates.
+   [done: LineIntervalConvexity.lean and ExponentialRemainder.lean]
+5. Reuse analyticity of the frequency-to-rate map in both continuation arguments.
+   [done: `pickRate_analyticAt`]
+
+## 2026-12-15 — corpus 1150, modules 1328 — joint regularity of the American put price
+
+Three read-only reviewers traced the remaining proofs in #796 to Martin's pinned Lean
+development. The price-regularity proof combines spatial smooth fit, a quadratic contact
+increment, and a vanishing continuation trace for the time derivative. The discounted
+comparison shares the moving-strip maximum argument and the endpoint derivative uses
+Mathlib's local-maximum theorem on a tangent direction. The public statement uses the
+canonical market price with the original stopping-price proof credited to Robert Martin.
+
+### Ranked backlog
+
+1. Connect Martin's joint `C¹` result to the normalized American put market price.
+   [done: `canonicalMarketPrice_contDiffOn_one`]
+2. Port the high-dividend late-maturity convexity certificate and use the canonical
+   boundary theorem to exclude affine segments. [#796]
+3. Connect the Pick obstruction for the canonical gaps to the shared Laplace and
+   resolvent transforms. [#796]
+
+## 2026-12-15 — corpus 1149, modules 1315 — grid pricing and finite superhedging
+
+The grid FTAP provides a full-support pricing vector. Mixtures with it approach
+the boundary of the fair weights and preserve the asset pricing equations.
+The one-period centring theorem interprets each positive vector as a market
+pricing measure. A terminal payoff span forces those weights to coincide in
+the complete case.
+
+### Ranked backlog
+
+1. Place finite-market completeness and excess returns in Pricing so the
+   superhedging and utility results share them. [done: FiniteMarket.lean]
+2. State the pricing and hedging equality for arbitrary finite asset and state
+   types. [done: Market.superhedgingPrice_isLUB_price_onGrid]
+3. Identify the buy-and-hold superhedging cost with the common market price
+   when terminal assets span the states. [done: price_pay_eq_superhedgingPrice]
+
+## 2026-12-15 — corpus 1148, modules 1313 — joint pricing on a fixed grid
+
+Three independent read-only reviewers traced the grid theorem to the sampled deflated
+vector and the terminal information of the original filtration. The coordinate theorem
+uses Mathlib's projection, conditional-expectation, and integrability lemmas. Unit-index
+markets still use the same constructor and cash-flow interpreter. The two-asset test
+checks that separate fair probabilities do not supply a common measure.
+
+### Ranked backlog
+
+1. Generalize the existing discrete market constructor and migrate the scalar callers.
+   [done: DiscreteMarket.toMarket and Market.onGrid]
+2. Express the vector martingale condition as coordinatewise martingality under one measure.
+   [done: martingale_euclidean_iff]
+3. State the benchmark for finitely many assets and check the joint-arbitrage example.
+   [done: mf-market-ftap and MathFinLibTest/MarketFTAP.lean]
+
+## 2026-12-15 — corpus 1149, modules 1316 — firm income tax and debt valuation
+
+Three read-only reviewers compared Andreas Löffler's proofs with the June author
+draft and the existing DCF tower. The debt-interest derivation is the model's
+first-principles link to FTAP. It uses known full repayment and the existing
+gains martingale theorem to recover the interest rule. The finite-cutoff
+Fernández identity keeps the terminal debt balance visible. This explains the
+debt-policy limit in the perpetual result separately from firm transversality.
+
+### Ranked backlog
+
+1. Scope the Miles–Ezzell corpus claim to the forward default-free case and repair
+   the draft's equation locators and bibliography. [done: DCF contribution integration]
+2. Trace the debt-interest theorem and the Miles–Ezzell result into the DCF blueprint.
+   [done: thm:dcf-risk-free-debt-interest and thm:dcf-miles-ezzell]
+3. Apply the existing risk-neutral transversality predicate to debt and use the
+   interval-product identity for discount normalization. [done: TaxShield.lean]
+4. Use the shared finite iteration directly for the three cash-flow and value pairs.
+   [done: TaxedValuation.lean]
+
+## 2026-12-15 — corpus 1148, modules 1313 — the Black–Scholes call's spot dependence
+
+The actual market price gives the date-zero payoff and, at positive maturity
+within the Girsanov horizon, its established delta and gamma. The strict
+convexity corpus statement expresses both convexity and the tangent bound
+directly on the market price.
+Yang Ye's delta theorem retains its attribution in the new owner module.
+
+### Ranked backlog
+
+1. Put the market delta beside the spot price properties and narrow the
+   derivative-ladder import. [done: CallSpot.lean and SpotDerivativeLadder.lean]
+2. State spot convexity and the strict tangent on the priced call.
+   [done: mf-bs-call-strictly-convex-in-spot]
+3. Complete the link from terminal replication to the Black–Scholes market price. [#452]
+
+## 2026-12-15 — corpus 1148, modules 1313 — integrable DCF and conditional market pricing
+
+Dalang–Morton–Willinger's bounded-density measure preserves reference-law
+integrability of the payments and values. The conditional market price uses
+the contract's remaining payments and its cutoff continuation. This separates
+the gain paid before the valuation date from the ex-payment value using the
+existing conditional-expectation functional.
+
+### Ranked backlog
+
+1. Use the bounded-density witness with integrable cash flows and values.
+   [done: noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable]
+2. Reuse the discounted-payments integrability argument in the gains bridge
+   and the conditional market-price equality. [done: integrable_discountedPayments]
+3. Connect finite-cutoff DCF to the contract it represents in the market.
+   [done: priceAt_eq_of_discountedGains]
+
+## 2026-12-15 — corpus 1149, modules 1313 — calibrated semistatic trading
+
+The stock leg reuses the traded-gains theorem. The terminal law prices the
+static leg by the pushforward integral. The research note gives a bounded
+countable example whose unique equivalent calibrated martingale measure
+has infinite relative entropy. A read-only mathematical review confirmed
+the row transition probabilities, calibration constraints and entropy sum.
+
+### Ranked backlog
+
+1. Use the existing martingale transform and pricing measure notion.
+   [done: Semistatic.lean]
+2. Test the forward implication in the corpus and record the entropy obstruction.
+   [done: mf-calibrated-semistatic-no-arbitrage and semistatic-entropy-obstruction.md]
+3. Characterize finite-entropy feasibility by a trading criterion. [#330]
+
+
 ## 2026-12-14 — corpus 1148, modules 1312 — American put hypertranscendence integration
 
 Three read-only reviewers traced Robert Martin's proof to the existing Brownian stopping
@@ -234,7 +677,7 @@ The panel added three more corrections:
 | Zero slop | No `maxHeartbeats`, `native_decide` or linter suppression in the port. | `QuantitativeHopf.terminal_linear_lower_of_barrier` repeats the first part of `Hopf.terminal_hopf_of_barrier`; make the latter a consequence. [#796] |
 | Architecture | `QuantitativeHopf` carries no model vocabulary. | Split the flat `Hypertranscendence/` folder (165 modules) along its namespaces (`Wall`, `Packet`, Edge, Balance); give `Geometry/` a name that says late maturity; move generic analysis (`HalfPlane`, `VerticalFourier`, `EdgeData`'s Tauberian theorem) out of `Models/`. [#796] |
 | First principles | The headline's hypotheses are four positivity conditions. | Assemble the canonical price into a `DividendPutSolution`, now that analyticity supplies `boundary_smooth`; that settles the conditional track's vacuity. [#796] |
-| Idiomatic register | Sub-namespaces nest under `MathFin.…`; no root pollution. | The `canonical_*` prefix against the library's head-symbol naming; short public names (`band`, `gap`, `wave`, `tilt`, `q`); 46 uses of deprecated `if_pos`/`if_neg`. [#796] |
+| Idiomatic register | Sub-namespaces nest under `MathFinLib.…`; no root pollution. | The `canonical_*` prefix against the library's head-symbol naming; short public names (`band`, `gap`, `wave`, `tilt`, `q`); 46 uses of deprecated `if_pos`/`if_neg`. [#796] |
 | Claim clarity | Conditional modules name their conditions (`Window`). | A roadmap of the proof chain and a glossary of the Wall/Packet/Edge vocabulary. [#796] |
 | Elegance | `Transfer.lean`: a differentially algebraic series has coefficients in a finitely generated field, and the stock series escapes every such field (`EscapesFiniteFields`). | State `LocallyHypertranscendental` in the headline's `Option`-indexed polynomial form, which removes the `optionEquivLeft` bridge in `Statement.lean`. [#796] |
 
@@ -384,7 +827,7 @@ The six terminal modules have substantive benchmark consumers: `CostOfCapital`,
 `Transversality`, `CashFlowChangeOfMeasure`, `ValuationEquivalence`, `GordonGrowth`, and
 `ConstantCostCounterexample`. The seven entries also exercise the three binomial examples.
 The benchmark generator’s exhaustive axiom audit was regenerated for this corpus. Its
-header records 1424 MathFin constants and 30 upstream constants. Generated coverage is not,
+header records 1424 MathFinLib constants and 30 upstream constants. Generated coverage is not,
 by itself, execution of Lean’s axiom checks.
 
 The panel found no duplicate DCF theorem implementation or DCF-specific proof gap in the
@@ -411,7 +854,7 @@ and neither changes the current claims.
 ### Ranked backlog for this integration
 
 1. Consume the six terminal DCF modules in substantive benchmarks. [done: `benchmarks/dcf.json`]
-2. Regenerate the exhaustive axiom audit from the merged benchmark corpus. [done: `MathFin/AxiomAuditGen.lean`]
+2. Regenerate the exhaustive axiom audit from the merged benchmark corpus. [done: `MathFinLib/AxiomAuditGen.lean`]
 3. Ensure DCF module documentation has its required sections/tags and wrap long lines.
    [done: DCF module docs; `tools/verify/doc_standard.py` and ratchet check]
 
@@ -468,7 +911,7 @@ regenerated from the expanded corpus. No ratchet or test baseline was raised.
    [done: DCF/CostOfCapital, RiskNeutralValuation, ValuationEquivalence, Transversality; FTAP/Transversality]
 2. Give all six terminal modules substantive consumers and audit every cited headline result
    (lenses 1, 4 and 8). Elaboration remains subject to the verification record below.
-   [done: benchmarks/dcf.json and generated MathFin/AxiomAuditGen.lean]
+   [done: benchmarks/dcf.json and generated MathFinLib/AxiomAuditGen.lean]
 3. Consolidate the product-path and finite-cutoff proof engines, golf the trinomial step,
    or add a two-period existence witness. These are future design options, not changes
    authorized by this repair's explicit preservation constraint; no upstream issue was filed.
@@ -693,7 +1136,7 @@ the explicit bound and its module rather than the removed uniform-continuity pro
 - **5:** compact boundedness constructs a positive derivative constant before quantifying
   over grids. No target error estimate or convergence witness is assumed.
 - **7:** the old raw-hypothesis caller, exact cancellation at `h = -r`, and the empty
-  zero-horizon grid exercise the stated domain in `MathFinTest/CreditGrid.lean`.
+  zero-horizon grid exercise the stated domain in `MathFinLibTest/CreditGrid.lean`.
 
 ### Ranked upgrades and dispositions
 
@@ -702,7 +1145,7 @@ the explicit bound and its module rather than the removed uniform-continuity pro
 2. Correct the stale loss-limit benchmark narrative and the locations of the explicit
    estimates. [done: `benchmarks/contracts.json`, `benchmarks/credit.json`, `docs/coverage.md`]
 3. Preserve the zero-horizon and cancellation interfaces at actual callers.
-   [done: `MathFinTest/CreditGrid.lean`]
+   [done: `MathFinLibTest/CreditGrid.lean`]
 4. Move and golf the already-public `hazardSurvival_antitone` helper.
    [retired: its sole consumer remains in `DefaultTimeAccrual`; neither remaining issue
    obligation requires that ownership change or proof rewrite.]
@@ -857,9 +1300,9 @@ The branch-mode blueprint/issue check passes; label drift is left to merge-time 
 1. General measurable claim representation and common market pricing, advancing #614.
    [done: `Contracts/Claim.lean`, `Pricing/MonteCarlo.lean`]
 2. Stabilize old valuation proof callers and check both claim representations downstream.
-   [done: `Contract.value_eq_integral`, `MathFinTest/TerminalClaim.lean`]
+   [done: `Contract.value_eq_integral`, `MathFinLibTest/TerminalClaim.lean`]
 3. Construct the sampler in an example and correct the two prose scope mismatches.
-   [done: `MathFinTest/TerminalClaim.lean`, `Blueprint.lean`, `MonteCarloMarket.lean`, `docs/coverage.md`]
+   [done: `MathFinLibTest/TerminalClaim.lean`, `Blueprint.lean`, `MonteCarloMarket.lean`, `docs/coverage.md`]
 4. A local nonzero-scalar L2 wrapper solely to share two cancellation calculations.
    [retired: the pinned `MemLp.const_mul` is already consumed; no additional thin wrapper]
 5. Joint-vector pricing and a broader cleanup of the existing Black-Scholes L2 hypotheses.
@@ -1066,7 +1509,7 @@ Nine places said more than their statement, and all were fixed.
 | Zero slop | The new files consume `quantile`, `hasLaw_quantile` and `integral_eq_setIntegral_quantile`, and start no parallel quantile development. | The public uniform-law and carried-by-an-interval lemmas moved out of `UniformPiece`, beside the quantile. [#754] |
 | Architecture | `JointlyMixable.of_average_snoc`: the cyclic-shift symmetrisation, general and isolated in `Average`. | The general probability (kernel as a quantile, the extended quantile, the uniform laws) in `Probability/Laws/`. [#754] |
 | First principles | `QuantileGrid`: a rotated grid replaces Shmalo's random bijection, and the error telescopes cell by cell. | The Riemann-sum bound for monotone functions (now public) through Mathlib's sum–integral comparison. [#754] |
-| Lean conventions | Every new module has Mathlib's docstring layout, with references keyed to the bibliography. | The joint-mix API in its own module, `CompletelyMixable` as joint mixability of one law pinned in `MathFinTest/`. [#754] |
+| Lean conventions | Every new module has Mathlib's docstring layout, with references keyed to the bibliography. | The joint-mix API in its own module, `CompletelyMixable` as joint mixability of one law pinned in `MathFinLibTest/`. [#754] |
 | Claim clarity | The corpus scope names what is not proved: the threshold, Shmalo's bound, the nonzero-absolutely-continuous-part case. | A consumer: the convex-order minimum for large `n`. [#754] |
 | Mathematical elegance | `eventually_completelyMixable_of_absolutelyContinuous`: three lemmas composed in twenty lines. | Shmalo's Theorem 1.1 in full, if the Steinhaus step needs only a nonzero absolutely continuous part. [#754] |
 
@@ -1433,7 +1876,7 @@ Twenty-four places said more than their statement or named something gone; all w
 1. `IsKnots` is gone for Mathlib's `StrictMonoOn x (Set.Iic n)`. The two spline entries are back to
    main's `∀ i < n, x i < x (i + 1)` and convert with `strictMonoOn_Iic_of_lt_succ`.
 2. `formProd` is Mathlib's `QuadraticMap.prod`, and `formSignature_prod` goes through
-   `Equivalent.prod`. `MathFin.sign` is `SignType.sign`.
+   `Equivalent.prod`. `MathFinLib.sign` is `SignType.sign`.
 3. The local-minimum second-derivative test is the local-maximum one by negation.
 4. `BSCallHyp extends LognormalHyp`, and the hand-written conversions are gone. `bs_put_call_parity`,
    `nthMoment_terminal` and `expected_terminal_eq_forward` hold under `LognormalHyp`, for any strike,
@@ -1473,7 +1916,7 @@ Twenty-four places said more than their statement or named something gone; all w
 | Inspired math | `compoundPoissonMeasure_conv`: the semigroup law in one `ext_of_charFun`, the count frozen by Mathlib's `iIndepFun.charFun_map_fun_finsetSum_eq_prod`. | The jump-diffusion mean through `integral_id_compoundPoissonMeasure`, so the law is the one route. [#712] |
 | Upstream coherence | `simpleAssemblyOfMeasure` (`Filtered/CommonPredictable`): the embedding lifted to any finite predictable measure, the horizon one an instance. | The real-root algebra at its generality beside Mathlib's `RuleOfSigns`. [#716] |
 | Zero slop | `isLeast_integral_sup_sub`: the Snell duality as `IsLeast`, the weak half reused. | The `_T` name fragments of the filtered stack. [#714] |
-| Architecture | The parabolic toolkit in `Probability/Analysis/Parabolic/`, importing only `MathFin.Init`. | The natural Itô formulas and the natural SDE as instances of the filtered ones. [#700] |
+| Architecture | The parabolic toolkit in `Probability/Analysis/Parabolic/`, importing only `MathFinLib.Init`. | The natural Itô formulas and the natural SDE as instances of the filtered ones. [#700] |
 | First principles | `bsV_gamma_pos`: a sign of `deriv (deriv fun s ↦ bsV …)`, not of a formula. | Rho, the strike derivative and theta the same way. [#717] |
 | Lean conventions | `InverseSquareTail`: minimal hypotheses, a docstring per lemma. | The time-monotone put solution as one structure, `canonicalPrice` on `ℝ≥0`. [#715] |
 | Claim clarity | `Canonical/ContactRule` and `Price`: what is built, what is not assumed. | The usual-conditions theorem for any filtered Brownian motion, not the canonical one. [#713] |
@@ -1498,7 +1941,7 @@ Twenty-four places said more than their statement or named something gone; all w
    static classes, and one of `pv`, `pvₗ`. [#706]
 10. The caplet as the call payoff on an observed rate. [#718]
 11. `iIndepFun.integrable_exp_mul_sum₀` and the `Matrix.toQuadraticForm'` lemmas are upstream-shaped.
-    [retired: Mathlib declines AI-authored pull requests; they stay in MathFin at Mathlib's shape]
+    [retired: Mathlib declines AI-authored pull requests; they stay in MathFinLib at Mathlib's shape]
 12. `exists_isLundbergAdjustmentCoefficient` through a downward-closed `integrableExpSet` lemma.
     [retired: the interior bookkeeping is ten lines and the lemma would have one use]
 
@@ -1897,11 +2340,11 @@ characteristic-function review.
 
 ### Public name changes after the 4.36 upstream review
 
-| Retired MathFin declaration | Mathlib replacement |
+| Retired MathFinLib declaration | Mathlib replacement |
 | --- | --- |
 | `MeasureTheory.LpDominator.iSup_rpow_of_monotone` | `ENNReal.iSup_rpow_of_nonneg hp g` for a nonnegative exponent, or `ENNReal.iSup_rpow_of_pos hp g` for a positive exponent |
-| `MathFin.tendsto_sin_div_one` | `Real.tendsto_sin_div_nhdsNE_zero` |
-| `MathFin.OnePeriodVector.lipschitzWith_posPart` | `MeasureTheory.Lp.lipschitzWith_pos_part` |
+| `MathFinLib.tendsto_sin_div_one` | `Real.tendsto_sin_div_nhdsNE_zero` |
+| `MathFinLib.OnePeriodVector.lipschitzWith_posPart` | `MeasureTheory.Lp.lipschitzWith_pos_part` |
 
 Three reviewers checked the four callers and their surviving statements. In the Doob proof,
 `1 < p` gives `0 < p` for the power of a supremum. Monotonicity of the running maximum
@@ -2008,7 +2451,7 @@ tagged at its end, and `test_every_review_backlog_item_has_an_outcome` (with
 
 Corpus 919 → 921: the down-and-out image form split out of the BGK entry, as a reduced core, and
 SSVI's tail condition, in full. Five new modules (`IndepPast`, `IdentDistribSum`, `DriftPath`,
-`BarrierReflection`, `SSVI`). The `MathFin/` diff is +3.9k / −2.5k across 127 files, mostly
+`BarrierReflection`, `SSVI`). The `MathFinLib/` diff is +3.9k / −2.5k across 127 files, mostly
 refactors toward one object per idea. All nine `maxHeartbeats` bumps are gone (ratchet 9 → 0).
 
 ### The standing first pass: prose against statement
@@ -2131,7 +2574,7 @@ Dissolved:
 
 ### Evidence
 
-Each workstream finished on a green umbrella build (`MathFin MathFinExamples MathFinTest`) of its
+Each workstream finished on a green umbrella build (`MathFinLib MathFinLibExamples MathFinLibTest`) of its
 own branch. Each tried every item with runner builds before filing it: an item became FILE only
 after about two iterations failed to converge, and its half-done Lean was reverted. The merged
 tree had one more umbrella build and the blueprint export on a runner, then the ledger sweep and
@@ -2219,7 +2662,7 @@ merged tree after the per-PR fixes; adjudicated below.
    mean, not the conclusion. Exemplar: `value_forwardStartCall`, a derivation through
    independence of the increment. Next: `hcond` from the Brownian model (backlog 6).
 6. **Idiomatic register.** Exemplar: `ScalingInvariance`'s hypotheses, `c ≠ 0` or `0 < c`
-   exactly where each is needed. Next: generic names in broad namespaces (`MathFin.expSum`,
+   exactly where each is needed. Next: generic names in broad namespaces (`MathFinLib.expSum`,
    `condBoundCall`, JY's `quad2_nonneg`), the Balancer file's `variable` instances forcing nine
    `omit`s, `Real.one_le_exp` over `exp 0` rewriting (backlog 10).
 7. **Concept clarity.** Exemplar: `mf-balancer-invariant`, description matching snippet clause
@@ -2261,7 +2704,7 @@ convergence on a deterministic curve, and the statement now says futures are not
 10. Register pass: the Asian helpers into their own namespace, `integrable_exp_mul_gaussianPDFReal`
     via `integrable_exp_mul_gaussianReal`, the Balancer `variable` instances, the contango sign
     proofs as `mul_pos_iff_of_pos_right`/`mul_eq_zero_iff_right`, `tendsto_bgkDownBarrier` by
-    `Tendsto` combinators, `absolutelyContinuous_numeraireMeasure` for the converse direction (S). [done: `MathFin.AsianAverageStrike`, `tendsto_bgkDownBarrier`]
+    `Tendsto` combinators, `absolutelyContinuous_numeraireMeasure` for the converse direction (S). [done: `MathFinLib.AsianAverageStrike`, `tendsto_bgkDownBarrier`]
 11. A Balancer landmark with content that joins the tree: a priced statement at the pool's own
     spot price, through `eval_constantMeanPayoff_eq_reserves` and `price_constantMeanPayoff`,
     to carry the `thm:balancer-invariant` tag in place of the unfolding (S). [done: `price_constantMeanPayoff_eq_hodl`]
@@ -2272,7 +2715,7 @@ One read-only review per pull request against CLAUDE.md, all eight "ready after 
 then the four-reviewer lens panel above on the fixed tree. A security pass over every diff: no
 workflow, tool, script, lakefile or pin file touched; no `#eval`, `run_cmd`, `initialize`, IO,
 custom syntax, `unsafe`, `extern` or new axiom in any added Lean or snippet; every added import
-is MathFin or Mathlib; no bidirectional-text or zero-width characters. Ledger rows restored only
+is MathFinLib or Mathlib; no bidirectional-text or zero-width characters. Ledger rows restored only
 where the recorded input hash equals the merged tree's; the rest re-verified on runners. One
 umbrella `lake build` and the blueprint export on a runner, then `build.yml`.
 
@@ -2468,7 +2911,7 @@ lenses 2, 4 and 5; lenses 1, 3, 6, 7 and 8.
 - **The bridge that was there.** Bühlmann credibility is Sharpe's single-index model: the class
   mean is the factor, the shocks are uncorrelated (`covariance_latentMean_shock`), so
   `Var X̄ = a + s²/n` is `variance_singleIndex_portfolio` at equal weights, and the credibility
-  premium is the least-squares predictor with slope `MathFin.beta` (`integral_sq_affine_le`,
+  premium is the least-squares predictor with slope `MathFinLib.beta` (`integral_sq_affine_le`,
   `Choice/Portfolio/RegressionBeta.lean`). The contributed 1340-line sum manipulation is gone; the
   layer edge Insurance → Choice is declared.
 - **General statement, old one an instance.** The stop-loss recursion holds across any gap in the
@@ -2488,7 +2931,7 @@ lenses 2, 4 and 5; lenses 1, 3, 6, 7 and 8.
   `SqrtTerminal` module (into `Forward`), `thieleFactor` as a bare exponential, a forward-measure
   detour around a deterministic discount, about 40 public Almgren–Chriss helpers (the discrete
   optimum is the continuous path sampled at the discrete rate `cosh κ̃Δ = 1 + cΔ²/2η`), and about
-  4000 lines of contributor tests in `MathFinTest/`, which holds the README and manual checks.
+  4000 lines of contributor tests in `MathFinLibTest/`, which holds the README and manual checks.
 - **After the merge: the index ratchets, met by connections.** main's first `build` on the wave
   rose three index counts the branch never computed (they run only there). Each was met by a
   theorem rather than a baseline. Expected shortfall of an arithmetic loss is the least
@@ -2511,7 +2954,7 @@ lenses 2, 4 and 5; lenses 1, 3, 6, 7 and 8.
   (`hestonTransform_terminal_eq_mgf_dirac`). #524's exact rational chain ladder sits in
   `ChainLadder.lean` with a soundness theorem that needs no hypothesis (a returned value is the
   real completion, and on unobserved cells Mack's prediction by the selected factors), and a
-  worked reserve in `MathFinExamples` evaluates a triangle in the kernel and certifies it in `ℝ`.
+  worked reserve in `MathFinLibExamples` evaluates a triangle in the kernel and certifies it in `ℝ`.
 
 ### Lens gradients
 
@@ -3286,7 +3729,7 @@ bundle did not assume integrable. A non-integrable short rate made the discount 
 
 Scope: #439, the library-practices program (`docs/specs/2026-11-05-library-practices-design.md`):
 the declaration index, one ratchet, one host-side library model, one doc standard on every module,
-one bibliography, `MathFin/Init.lean`, the blueprint ↔ issues link, and the debt the index found.
+one bibliography, `MathFinLib/Init.lean`, the blueprint ↔ issues link, and the debt the index found.
 Three read-only reviewers: the lemmas this branch made public (lenses 2, 3, 6), the Lean structure
 it changed (`IsEMM`, the twelve removed duplicates, the `pricing` set, the renames; lenses 1, 4,
 5), and 85 rewritten module docstrings against their statements (lenses 7, 8 and the first pass).
@@ -3511,7 +3954,7 @@ proved; `aeStoppingValue` (a bare `sSup`) gained the junk-value sentence `stoppi
   gets the corpus entry its Vasicek and GSR siblings had.
 - **Snell and FTAP.** The tree's Snell envelope agrees with the general one
   (`snell_ae_eq_snellEnvelope`, now a corpus entry and a bridges row); the Doob decomposition of the
-  envelope moves to `Probability/Discrete/SnellDoobDecomposition` in namespace `MathFin` (it never needed the
+  envelope moves to `Probability/Discrete/SnellDoobDecomposition` in namespace `MathFinLib` (it never needed the
   American put); the `*_bellman` lemma names follow the object they are about (`snellEnvelope`);
   FTAP II's 45-line `by_contra` ladder is two lemmas in `ConvexSeparation` (a nonzero annihilator of a
   proper subspace, on Mathlib's `Submodule.exists_le_ker_of_lt_top`; a positive perturbation); one
@@ -3607,3 +4050,40 @@ hypothesis-difference sentence repeated in six places.
 2. #429's flow identification through one complex ODE (lens 8 above). [#613]
 3. One reflection factor `(H/S)^{2μ}` for the binary, partial-time and Heynen–Kat barriers. [done: `barrierReflection` (`BarrierReflection.lean`)]
 4. #423's two squeeze scaffolds as one lemma ("`|f κ − L| ≤ C|κ|` near 0⁺ gives the limit"). [done: `tendsto_nhdsGT_zero_of_abs_sub_le`]
+
+## 2026-12-19 — Rates, SVI and pricing coherence — corpus 1173, modules 1379
+
+Three read-only reviewers compared the contribution histories, Lean statements,
+module boundaries and literature with the combined tree. The maintainer
+integration adopted the findings below.
+
+- Scope and concept clarity. The Jarrow–Yildirim integration derives prices from
+  the pathwise index at the two fixings, and identifies the common-filtration
+  level and forward dynamics as the remaining part of #605. The SVI corpus
+  states the admissibility assumptions for the fixed slice and its single
+  normalized maturity. The Delbaen connector states the representation
+  direction and checks the risk axioms on a one-state probability space (#478).
+- Coherence and architecture. The Brownian-coordinate hedge, implied-volatility
+  inversion, Asian lower bound and jump mixtures use the canonical vanilla
+  values. The normalized Black formula sits below both the tilted Dupire smile
+  and SVI. Their variance-density comparison lives where both are available.
+- Reuse and first principles. The rates changes use the existing Hull–White bond
+  formula, conditional Bayes theorem and short-rate deflator. The Gaussian
+  inflation options read the underlying through the European call contract.
+  The tenor-grid formulas use the same grid as the existing duration results.
+- Register and economy. The generic strict-monotone bisection argument serves
+  the analytic and contract price. Put bounds and box parity follow from
+  the canonical put–call parity. The SVI natural variance gate reuses the
+  same equivalence in both orientations.
+- Authorship and sources. Yang Ye's SVI reparametrizations, fixed-slice results
+  and market realizations retain their original commits and file credit. The
+  three rates contributions retain Huishu Xue's history and use Andreas
+  Löffler's existing Bayes work. The four Delbaen attempts retain their
+  automation records. The integration adds the one-state witness and
+  reconciles the statements, citations, and module placement.
+
+The contract atlas records the continuous CDS, structural credit spread,
+Black-76, Stulz and LP valuation links. Closed forms remain available with
+explicit links to the regimes where they are contract values. The pricing
+audit tracks those links and the present values. Premium loadings and terminal
+payoffs have their own mathematical roles.

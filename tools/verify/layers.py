@@ -40,9 +40,9 @@ EDGES: dict[tuple[str, str], str] = {
 # Towers: a family of modules too large for one folder is sorted into role folders, and the order
 # below says which folder may import which. An import inside a tower points to the same folder or
 # an earlier one in the tower's list (`folder_against_order`; `tests/test_architecture.py`).
-_AM = "MathFin.Models.BlackScholes.American"
+_AM = "MathFinLib.Models.BlackScholes.American"
 FOLDER_ORDERS: dict[str, tuple[tuple[str, ...], str]] = {
-    "MathFin.Models.ModelFree.SVI": (
+    "MathFinLib.Models.ModelFree.SVI": (
         ("Parametrisation", "Certificate", "Durrleman", "SigmaZero", "Market"),
         "the parametrisation feeds the polynomial-sign certificate; the Durrleman condition and its "
         "Black-Scholes bridge use the certificate's domain formula; the sigma = 0 slice and the "
@@ -77,7 +77,7 @@ FOLDER_ORDERS: dict[str, tuple[tuple[str, ...], str]] = {
 # entry is the chain's stage caption, one sentence on why the stages run that way; the check
 # verifies caption coverage and that each dependency precedes its consumer
 # (`tests/test_architecture.py`). Cross-folder direction still follows `FOLDER_ORDERS`.
-_SVI = "MathFin.Models.ModelFree.SVI"
+_SVI = "MathFinLib.Models.ModelFree.SVI"
 _ST = f"{_AM}.Stopping"
 _BD = f"{_AM}.Boundary"
 STAGE_CAPTIONS: dict[str, str] = {
@@ -183,7 +183,7 @@ def folder_against_order(graph: dict[str, Iterable[str]]) -> list[tuple[str, str
 
 def layer(module: str) -> str | None:
     parts = module.split(".")
-    return parts[1] if len(parts) > 2 and parts[0] == "MathFin" and parts[1] in LAYERS else None
+    return parts[1] if len(parts) > 2 and parts[0] == "MathFinLib" and parts[1] in LAYERS else None
 
 
 def allowed(src: str, dst: str) -> bool:

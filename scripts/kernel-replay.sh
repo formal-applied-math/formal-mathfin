@@ -6,8 +6,8 @@ modules=()
 index=0
 while IFS= read -r -d '' path; do
   case "$path" in
-    MathFin/Examples.lean|MathFin/AxiomAudit*.lean|MathFin/Blueprint.lean) continue ;;
-    MathFin/*.lean) ;;
+    MathFinLib/Examples.lean|MathFinLib/AxiomAudit*.lean|MathFinLib/Blueprint.lean) continue ;;
+    MathFinLib/*.lean) ;;
     *) continue ;;
   esac
   index=$((index + 1))
@@ -25,7 +25,7 @@ for module in "${modules[@]}"; do
   index=$((index + 1))
   echo "::group::$module ($index/$total)"
   start=$SECONDS
-  if output=$(MATHFIN_REPLAY_MODULE="$module" timeout --kill-after=10s 3m \
+  if output=$(MATHFINLIB_REPLAY_MODULE="$module" timeout --kill-after=10s 3m \
       lean scripts/replay-module.lean < /dev/null) && [[ "$output" == "Kernel accepted $module" ]]; then
     echo "$module ok in $((SECONDS - start))s"
   else

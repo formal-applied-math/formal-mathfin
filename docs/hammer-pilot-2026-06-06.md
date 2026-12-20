@@ -137,7 +137,7 @@ Hammer @ `c997b8dc` (main, targets Lean v4.30.0 **stable**) on our
 pins `set_library_suggestions sineQuaNonSelector.intersperse currentFile`
 (local symbolic selection); no goal context left the machine.
 
-15 goals extracted verbatim from MathFin proof sites (PilotA algebra/
+15 goals extracted verbatim from MathFinLib proof sites (PilotA algebra/
 inequalities, PilotB measure-theory premise lookups, PilotC stretch).
 A and B were run; C was skipped as decision-irrelevant after A+B.
 
