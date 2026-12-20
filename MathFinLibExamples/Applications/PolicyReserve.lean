@@ -31,13 +31,13 @@ the actual cashflow contract. The figures and the mortality model are illustrati
 
 @[expose] public section
 
-namespace MathFinLibExamples.PolicyReserve
+namespace MathFinLib.Examples.PolicyReserve
 
 open MathFinLib MathFinLib.Contracts MathFinLib.SurvivalModel MeasureTheory ProbabilityTheory Set
 open scoped NNReal
 
 /-- The second-year death probability. -/
-def half : Icc (0 : ℝ) 1 := ⟨1 / 2, by norm_num, by norm_num⟩
+noncomputable def half : Icc (0 : ℝ) 1 := ⟨1 / 2, by norm_num, by norm_num⟩
 
 /-- The mortality law assigns probability one half to each state. -/
 noncomputable def Q : Measure Bool := bernoulliMeasure true false half
@@ -84,9 +84,10 @@ theorem issueValue : market.price Q policy = 0 := by
   change (∫ ω, (payFlows (fun k ↦ k) payoff 3).pathPV
     (fun t ↦ market.deflator t ω) (scenarioAt market.asset ω) ∂Q) = 0
   simp only [pathPV_payFlows, Finset.sum_range_succ, Finset.sum_range_zero]
-  simp only [scenarioAt, deflator_eq, one_mul]
-  norm_num [payoff, Payoff.eval, benefit_asset]
-  rw [integral_add (integrable_const _) Integrable.of_finite, benefit_mean]
+  simp only [deflator_eq, one_mul]
+  norm_num [payoff, Payoff.eval]
+  rw [integral_add (integrable_const _) Integrable.of_finite]
+  simp only [scenarioAt, benefit_asset, benefit_mean]
   norm_num
 
 private theorem yearOne_remaining : market.remainingPV 1 policy = deathBenefit := by
@@ -128,12 +129,15 @@ private theorem alive_two_mass : Q.real (alive lifetime 2) = 1 / 2 := by
 
 private theorem secondYearSurvival : survive Q lifetime 1 1 = 1 / 2 := by
   rw [survive_eq_survivalFunction_div Measurable.of_discrete 1 zero_le_one]
-  norm_num [survivalFunction, alive_one, ← measureReal_def, probReal_univ, alive_two_mass]
+  change Q.real (alive lifetime (1 + 1)) / Q.real (alive lifetime 1) = 1 / 2
+  rw [show (1 : ℝ) + 1 = 2 by norm_num, alive_two_mass, alive_one, probReal_univ, div_one]
 
 private theorem actuarialReserveOne :
     netReserve Q lifetime 0 1 (fun _ ↦ 100) (fun _ ↦ 25) 0 2 1 = 25 := by
   have h1 : Q (alive lifetime (0 + ((1 : ℕ) : ℝ))) ≠ 0 := by
-    norm_num [alive_one, measure_univ]
+    change Q (alive lifetime 1) ≠ 0
+    rw [alive_one, measure_univ]
+    exact one_ne_zero
   have h2 : Q (alive lifetime (0 + ((2 : ℕ) : ℝ))) ≠ 0 := by
     norm_num only [Nat.cast_ofNat, zero_add]
     intro hz
@@ -157,4 +161,4 @@ theorem beforePremium :
   rw [hω, afterPremium, yearOne_payment, actuarialReserveOne]
   norm_num [Pi.add_apply]
 
-end MathFinLibExamples.PolicyReserve
+end MathFinLib.Examples.PolicyReserve

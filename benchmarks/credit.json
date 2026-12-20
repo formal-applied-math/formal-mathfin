@@ -1270,49 +1270,49 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The book is finite and each trade has integrable deflated remaining cashflows. The identity holds almost surely under the valuation law and uses the market deflator."
+        "formalization_scope": "A finite book with integrable deflated remaining trade cashflows. The equation holds Q-almost surely. The market interpretation takes Q to price the trades and to have sigma-finite restrictions to the valuation-date information."
       }
     },
     {
       "id": "mf-net-book-expected-exposure",
       "name": "Netting Expected Exposure Across Cashflow Contracts",
-      "description": "Expected exposure of the signed sum of ex-dividend marks is at most the sum of the individual expected exposures under the scenario law.",
+      "description": "For integrable marks at one date, the expected positive part of the net mark is bounded by the sum of the individual expected positive parts under the scenario law.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Risk.ContractExposure\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.CVA MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nvariable {ι Ω C κ : Type*} {mΩ : MeasurableSpace Ω} [HasCashflows ι C]\n  {M : Market ι Ω} {Q ν : Measure Ω}\n\ntheorem net_book_expected_exposure (book : Finset κ) (trade : κ → C)\n    (t : ℝ≥0) (hint : ∀ i ∈ book, Integrable (M.exDividendPriceAt Q t (trade i)) ν) :\n    CVA.expectedExposure (fun s ↦ M.netExDividendValue Q book trade s.toNNReal) ν t ≤\n      ∑ i ∈ book, CVA.expectedExposure\n        (fun s ↦ M.exDividendPriceAt Q s.toNNReal (trade i)) ν t :=\n  Market.expectedExposure_netExDividendValue_le book trade t hint\n"
       },
       "metadata": {
-        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., ch. 24",
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., §§9.1 and 24.7.",
         "citations": [
           {
             "key": "Hull",
-            "locator": "ch. 24"
+            "locator": "§§9.1 and 24.7"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "A finite book with a common market, valuation date and valuation law. The scenario law can differ from the valuation law and must integrate each undiscounted trade mark."
+        "formalization_scope": "The inequality concerns the selected versions of the marks. For version independence, use integrable deflated remaining payments and a scenario law absolutely continuous with respect to the finite valuation law on the information available at the valuation date."
       }
     },
     {
       "id": "mf-net-book-pfe-fixed-collateral",
       "name": "Potential Future Exposure of a Book with Fixed Collateral",
-      "description": "For a finite book and a confidence level strictly between zero and one, PFE after a fixed collateral offset is the positive part of the book mark’s quantile less the collateral.",
+      "description": "For an interior confidence level, the PFE of the selected clean mark after a fixed collateral offset equals the positive part of the difference between its scenario-law quantile and the collateral.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Risk.ContractExposure\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.CVA MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nvariable {ι Ω C κ : Type*} {mΩ : MeasurableSpace Ω} [HasCashflows ι C]\n  {M : Market ι Ω} {Q ν : Measure Ω}\n\ntheorem net_book_pfe_fixed_collateral [IsProbabilityMeasure ν]\n    (book : Finset κ) (trade : κ → C) (t : ℝ≥0) (margin : ℝ) {α : ℝ} (hα : α ∈ Ioo 0 1) :\n    CVA.potentialFutureExposure\n      (fun s ω ↦ M.netExDividendValue Q book trade s.toNNReal ω - margin) ν t α =\n      max (valueAtRisk (M.netExDividendValue Q book trade t) ν α - margin) 0 :=\n  Market.potentialFutureExposure_netExDividendValue_sub_const book trade t margin hα\n"
       },
       "metadata": {
-        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., ch. 24",
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., §24.7.",
         "citations": [
           {
             "key": "Hull",
-            "locator": "ch. 24"
+            "locator": "§24.7"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "One valuation date and a deterministic signed collateral balance in date-of-valuation units. The quantile uses the chosen scenario probability law."
+        "formalization_scope": "One date and a deterministic signed collateral balance in date-t units. The identity concerns the selected representative. The separate version-independence result uses integrable remaining deflated payments and absolute continuity on the valuation-date information."
       }
     },
     {
@@ -1324,11 +1324,11 @@
         "lean": "import MathFinLib.Risk.ContractExposure\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.CVA MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nvariable {ι Ω C κ : Type*} {mΩ : MeasurableSpace Ω} [HasCashflows ι C]\n  {M : Market ι Ω} {Q ν : Measure Ω}\n\ntheorem net_book_lagged_collateral_integrability (book : Finset κ) (trade : κ → C)\n    (Δ t : ℝ≥0) (hint : ∀ i ∈ book, Integrable (M.remainingPV t (trade i)) Q)\n    (hm : Integrable (fun ω ↦ M.deflator t ω * M.netExDividendValue Q book trade (t - Δ) ω) Q) :\n    Integrable (fun ω ↦ M.deflator t ω *\n      CVA.collateralizedExposure (M.netExDividendValue Q book trade) Δ t ω) Q :=\n  Market.integrable_deflator_mul_collateralizedExposure book trade Δ t hint hm\n"
       },
       "metadata": {
-        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., ch. 24",
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., §§9.1 and 24.7.",
         "citations": [
           {
             "key": "Hull",
-            "locator": "ch. 24"
+            "locator": "§§9.1 and 24.7"
           }
         ],
         "difficulty": "advanced",
@@ -1345,20 +1345,20 @@
         "lean": "import MathFinLib.Models.Credit.JointCVA\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.CVA MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n\ntheorem joint_cva_default_grid {D V : ℝ≥0 → Ω → ℝ} {τ : Ω → ℝ≥0}\n    {T : ℝ≥0} (LGD : ℝ) (grid : Finset ℝ≥0) (hτ : Measurable τ)\n    (hT : ∀ t ∈ grid, t ≤ T) (hgrid : ∀ᵐ ω ∂Q, τ ω ≤ T → τ ω ∈ grid)\n    (hint : ∀ t ∈ grid, Integrable (fun ω ↦ D t ω * max (V t ω) 0) Q) :\n    valueOfDefaultLoss Q D V τ T LGD =\n      LGD * ∑ t ∈ grid, ∫ ω in {v | τ v = t}, D t ω * max (V t ω) 0 ∂Q :=\n  CVA.valueOfDefaultLoss_eq_grid LGD grid hτ hT hgrid hint\n"
       },
       "metadata": {
-        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., ch. 24; A. Pallavicini, D. Perini and D. Brigo, Funding Valuation Adjustment, §3.3",
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., §§9.1 and 24.7. A. Pallavicini, D. Perini and D. Brigo, Funding Valuation Adjustment, §3.3, equation (4) for valuation at default.",
         "citations": [
           {
             "key": "Hull",
-            "locator": "ch. 24"
+            "locator": "§§9.1 and 24.7"
           },
           {
             "key": "PallaviciniPeriniBrigo2011",
-            "locator": "§3.3, equations (4) and (5)"
+            "locator": "§3.3, equation (4) for valuation at default"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "A finite set of exact default dates through maturity, containing all defaults by maturity almost surely. Each date’s deflated positive exposure is integrable."
+        "formalization_scope": "A finite set of exact default dates through maturity, containing all defaults by maturity almost surely. Each date’s deflated positive exposure is integrable. The grid includes maturity. Equation (4) of Pallavicini, Perini and Brigo uses a strict pre-maturity cutoff."
       }
     },
     {
@@ -1370,40 +1370,36 @@
         "lean": "import MathFinLib.Models.Credit.JointCVA\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.CVA MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n\ntheorem joint_cva_grid_covariance [IsProbabilityMeasure Q]\n    {D V : ℝ≥0 → Ω → ℝ} {τ : Ω → ℝ≥0} {T : ℝ≥0} (LGD : ℝ)\n    (grid : Finset ℝ≥0) (hτ : Measurable τ)\n    (hT : ∀ t ∈ grid, t ≤ T) (hgrid : ∀ᵐ ω ∂Q, τ ω ≤ T → τ ω ∈ grid)\n    (hL : ∀ t ∈ grid, MemLp (fun ω ↦ D t ω * max (V t ω) 0) 2 Q) :\n    valueOfDefaultLoss Q D V τ T LGD = LGD * ∑ t ∈ grid,\n      ((∫ ω, D t ω * max (V t ω) 0 ∂Q) * Q.real {ω | τ ω = t} +\n        cov[fun ω ↦ D t ω * max (V t ω) 0, {ω | τ ω = t}.indicator 1; Q]) :=\n  CVA.valueOfDefaultLoss_eq_grid_add_covariance LGD grid hτ hT hgrid hL\n"
       },
       "metadata": {
-        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., ch. 24; A. Pallavicini, D. Perini and D. Brigo, Funding Valuation Adjustment, §3.3",
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., §§9.1 and 24.7. A. Pallavicini, D. Perini and D. Brigo, Funding Valuation Adjustment, §3.3, equation (4) for valuation at default.",
         "citations": [
           {
             "key": "Hull",
-            "locator": "ch. 24"
+            "locator": "§§9.1 and 24.7"
           },
           {
             "key": "PallaviciniPeriniBrigo2011",
-            "locator": "§3.3, equations (4) and (5)"
+            "locator": "§3.3, equation (4) for valuation at default"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The formula takes the positive part at the actual default date on a common space with a probability law. It allows a stochastic deflator and includes dependence between that deflator and default in the covariance."
+        "formalization_scope": "The formula takes the positive part at the actual default date on a common space with a probability law. It allows a stochastic deflator and includes dependence between that deflator and default in the covariance. The grid includes maturity. Equation (4) of Pallavicini, Perini and Brigo uses a strict pre-maturity cutoff. The library derives the covariance decomposition from the exact default-date valuation."
       }
     },
     {
       "id": "mf-joint-cva-cds-par-spread-covariance",
       "name": "One-Period CDS Par Spread and Exposure Dependence",
-      "description": "With defaults by maturity all occurring on the last date of a single accrual period, the marginal CVA estimate is the CDS par spread times the risky annuity times expected exposure at that date. The exact CVA adds a covariance correction.",
+      "description": "On one accrual period starting at zero, with deterministic discounting, a matched survival curve, nonzero risky annuity and all defaults through maturity at the final date, the marginal CVA estimate is CDS par spread times risky annuity times expected exposure. The exact CVA adds a covariance correction for square-integrable discounted positive exposure.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.Credit.JointCVA\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.CVA MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n\ntheorem joint_cva_cds_par_spread_covariance [IsProbabilityMeasure Q]\n    {D : ℝ≥0 → ℝ} {V : ℝ≥0 → Ω → ℝ} {τ : Ω → ℝ≥0} {T : ℝ≥0} {S : ℝ → ℝ}\n    (dates : ℕ → ℝ≥0) (hzero : dates 0 = 0) (hlast : dates 1 = T) (hT : 0 < T)\n    (R : ℝ) (hτ : Measurable τ) (hgrid : ∀ᵐ ω ∂Q, τ ω ≤ T → τ ω = T)\n    (hS : ∀ u : ℝ≥0, Q.real {ω | (τ ω : ℝ) ≤ u} = 1 - S u)\n    (hA : cdsAnnuityGrid D S dates 1 ≠ 0)\n    (hL : MemLp (fun ω ↦ D T * max (V T ω) 0) 2 Q) :\n    valueOfDefaultLoss Q (fun t _ ↦ D t) V τ T (1 - R) =\n      (cdsParSpreadGrid D S dates R 1 * cdsAnnuityGrid D S dates 1) *\n        expectedExposure (fun s ↦ V s.toNNReal) Q T +\n      (1 - R) * cov[fun ω ↦ D T * max (V T ω) 0, {ω | τ ω = T}.indicator 1; Q] :=\n  CVA.valueOfDefaultLoss_eq_cdsParSpread_add_covariance dates hzero hlast hT R hτ hgrid hS hA hL\n"
       },
       "metadata": {
-        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., ch. 24; J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., ch. 25",
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., §§9.1, 24.7 and 25.2.",
         "citations": [
           {
             "key": "Hull",
-            "locator": "ch. 24"
-          },
-          {
-            "key": "Hull",
-            "locator": "ch. 25"
+            "locator": "§§9.1, 24.7 and 25.2"
           }
         ],
         "difficulty": "advanced",
@@ -1420,11 +1416,11 @@
         "lean": "import MathFinLib.Models.Credit.JointCVA\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.CVA MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nvariable {Ω₁ Ω₂ : Type*} {m₁ : MeasurableSpace Ω₁} {m₂ : MeasurableSpace Ω₂}\n  {ν : Measure Ω₁} {μ : Measure Ω₂}\n\ntheorem joint_cva_independent_density_specialization [IsProbabilityMeasure ν] [IsProbabilityMeasure μ]\n    {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)\n    {τ : Ω₂ → ℝ} (hτ : Measurable τ)\n    (hcdf : ∀ a, 0 ≤ a → μ {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a))\n    {D : ℝ → ℝ} (hD : Measurable D) {V : ℝ → Ω₁ → ℝ}\n    (hV : Measurable (Function.uncurry V)) (T : ℝ≥0) (LGD : ℝ)\n    (hint : Integrable\n      (fun p : Ω₁ × Ω₂ ↦ (Iic (T : ℝ)).indicator D (τ p.2) * max (V (τ p.2) p.1) 0)\n      (ν.prod μ)) :\n    valueOfDefaultLoss (ν.prod μ) (fun t _ ↦ D t) (fun t p ↦ V t p.1)\n      (fun p ↦ (τ p.2).toNNReal) T LGD =\n      LGD * ∫ s in (0 : ℝ)..(T : ℝ), D s * expectedExposure V ν s *\n        DefaultDensity.defaultDensity h s :=\n  CVA.valueOfDefaultLoss_prod_eq_density hh hnn hτ hcdf hD hV T LGD hint\n"
       },
       "metadata": {
-        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., ch. 24",
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., §§9.1 and 24.7.",
         "citations": [
           {
             "key": "Hull",
-            "locator": "ch. 24"
+            "locator": "§§9.1 and 24.7"
           }
         ],
         "difficulty": "advanced",
@@ -1445,12 +1441,58 @@
         "citations": [
           {
             "key": "PallaviciniPeriniBrigo2011",
-            "locator": "§3.3, equations (4) and (5)"
+            "locator": "§3.3, equations (4)–(5) for valuation and first-default signs"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Finite exact default grid. Close-out follows settlement of the date’s payments and credits signed cash collateral in full against the clean mark. Simultaneous defaults contribute zero, and the deflated collateral and remaining cashflows must be integrable."
+        "formalization_scope": "Both legs include the maturity date on a finite grid. Close-out uses the clean mark after same-date payments and offsets signed collateral in full. Simultaneous defaults contribute zero. The deflated collateral and trade remainders must be integrable. A pricing interpretation also requires the chosen law to price the market. In Pallavicini, Perini and Brigo, equation (4) uses a strict pre-maturity cutoff and (5) treats a broader collateral-loss model."
+      }
+    },
+    {
+      "id": "mf-net-book-exposure-version-invariance",
+      "name": "Exposure of a Cashflow Book under Valuation-Date Absolute Continuity",
+      "description": "A date-measurable mark whose deflated set integrals match those of the remaining cashflows produces the same EE and PFE as the clean book when the scenario law is absolutely continuous with respect to the finite valuation law on date-t information.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ContractExposure\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.CVA MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nvariable {ι Ω C κ : Type*} {mΩ : MeasurableSpace Ω} [HasCashflows ι C]\n  {M : Market ι Ω} {Q ν : Measure Ω}\n\ntheorem net_book_exposure_version_invariance [IsFiniteMeasure Q]\n    [IsProbabilityMeasure ν] (book : Finset κ) (trade : κ → C) (t : ℝ≥0) {W : Ω → ℝ}\n    (hAC : ν.trim (M.𝓕.le t) ≪ Q.trim (M.𝓕.le t))\n    (hRemaining : ∀ i ∈ book, Integrable (M.remainingPV t (trade i)) Q)\n    (hW : Measurable[M.𝓕 t] W) (hScenario : Integrable W ν)\n    (hDeflated : Integrable (fun ω ↦ M.deflator t ω * W ω) Q)\n    (hSets : ∀ A : Set Ω, MeasurableSet[M.𝓕 t] A →\n      (∫ ω in A, M.deflator t ω * W ω ∂Q) =\n        ∫ ω in A, ∑ i ∈ book, M.remainingPV t (trade i) ω ∂Q)\n    (margin α : ℝ) :\n    Integrable (fun ω ↦ M.netExDividendValue Q book trade t ω - margin) ν ∧\n      CVA.expectedExposure\n        (fun s ω ↦ M.netExDividendValue Q book trade s.toNNReal ω - margin) ν t =\n        CVA.expectedExposure (fun _ ω ↦ W ω - margin) ν t ∧\n      CVA.potentialFutureExposure\n        (fun s ω ↦ M.netExDividendValue Q book trade s.toNNReal ω - margin) ν t α =\n        CVA.potentialFutureExposure (fun _ ω ↦ W ω - margin) ν t α :=\n  Market.exposureMeasures_netExDividendValue_eq_of_setIntegral_eq book trade t hAC hRemaining hW hScenario hDeflated hSets margin α\n"
+      },
+      "metadata": {
+        "citations": [
+          {
+            "key": "ShreveSCFI",
+            "locator": "Theorem 2.4.8"
+          },
+          {
+            "key": "Hull",
+            "locator": "§§9.1 and 24.7"
+          }
+        ],
+        "reference": "Shreve I, Theorem 2.4.8 and Hull, §§9.1 and 24.7",
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The finite book has integrable deflated remainders. The candidate date-t mark is integrable under the scenario probability law and its deflated version is integrable under the valuation law. A fixed signed collateral offset is included. The theorem compares versions under the same scenario law."
+      }
+    },
+    {
+      "id": "mf-net-book-unilateral-when-bank-survives",
+      "name": "Unilateral Close-Out when the Bank Survives the Horizon",
+      "description": "If the bank survives through maturity, the signed first-to-default adjustment for a netted book equals the negative of the unilateral counterparty loss on the same ex-dividend mark and collateral.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.CounterpartyRisk\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.CVA MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nvariable {ι Ω C κ : Type*} {mΩ : MeasurableSpace Ω} [HasCashflows ι C]\n  {M : Market ι Ω} {Q ν : Measure Ω}\n\ntheorem net_book_unilateral_when_bank_survives\n    (book : Finset κ) (trade : κ → C) (margin : ℝ≥0 → Ω → ℝ)\n    {τBank τCP : Ω → ℝ≥0} {T : ℝ≥0} (LGDBank LGDCP : ℝ)\n    (hBank : ∀ᵐ ω ∂Q, T < τBank ω) :\n    M.counterpartyCloseout Q book trade margin τBank τCP T LGDBank LGDCP =\n      -CVA.valueOfDefaultLoss Q M.deflator (M.netExDividendValue Q book trade - margin) τCP T\n        LGDCP :=\n  Market.counterpartyCloseout_eq_neg_unilateral_of_no_bank_default book trade margin LGDBank LGDCP hBank\n"
+      },
+      "metadata": {
+        "citations": [
+          {
+            "key": "PallaviciniPeriniBrigo2011",
+            "locator": "§§1.2 and 3.3, equations (4)–(5)"
+          }
+        ],
+        "reference": "Pallavicini, Perini and Brigo, §3.3, equations (4)–(5)",
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Same-space default processes and an inclusive horizon. The formula uses offset of signed cash collateral against the clean mark. Pricing interpretation requires an applicable pricing law and integrable deflated losses as usual."
       }
     }
   ]

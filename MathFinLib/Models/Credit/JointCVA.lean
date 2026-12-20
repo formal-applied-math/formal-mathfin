@@ -39,10 +39,11 @@ independence of the undiscounted exposure and default does not suffice for facto
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 24.
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §§9.1, 24.7 and 25.2.
 * [A. Pallavicini, D. Perini and D. Brigo, *Funding Valuation Adjustment: a consistent framework
   including CVA, DVA, collateral, netting rules and re-hypothecation*][PallaviciniPeriniBrigo2011],
-  §1.2 and §3.3. The grid covariance decomposition uses expectation on exact date events.
+  §1.2 and §3.3, equation (4), for deflating the close-out at default. This module includes
+  default at maturity and derives its covariance decomposition from the exact date-event sum.
 
 ## Tags
 

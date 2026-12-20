@@ -30,7 +30,7 @@ and use a single discounting curve and one unit of notional.
 
 @[expose] public section
 
-namespace MathFinLibExamples.PayerSwap
+namespace MathFinLib.Examples.PayerSwap
 
 open MathFinLib MathFinLib.Contracts MeasureTheory
 open scoped NNReal
@@ -114,4 +114,4 @@ theorem checked :
   ⟨Rates.isPricingMeasure_deterministicMarket Q bank bank_pos (fun _ ↦ 2) 2,
     swapAtPar, yearOne_values⟩
 
-end MathFinLibExamples.PayerSwap
+end MathFinLib.Examples.PayerSwap

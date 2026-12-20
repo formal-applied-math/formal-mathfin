@@ -8,7 +8,7 @@ module
 public import MathFinLib
 
 /-!
-# A two-state counterparty book and its CDS hedge
+# CVA and CDS prices in a two-state book
 
 An asset starts at 5 and reveals its value, 8 or 2 with equal probability, on date 1. The
 market has zero interest and the asset stays at its revealed value. The fair-coin measure
@@ -18,24 +18,25 @@ that coupon, giving a mark of 4 or −2. The date-1 expected exposure is 2 and i
 
 A counterparty defaults on date 1 in one state and survives beyond date 1 in the other, with
 recovery one half. The same marginal default distribution gives the same one-period CDS par
-spread in both couplings. It gives a date-1 CVA of 1 when default coincides with the positive
-mark and 0 when default coincides with the negative mark. With an independent default draw
+spread in both couplings. The time-zero CVA through date 1 is 1 when default coincides with
+the positive mark and 0 when default coincides with the negative mark. With an independent default draw
 the same book has a CVA of 1/2. With two default clocks, collateral
 of 2 held in the high state and 1 posted in the low state, the first-to-default adjustment is
 −1/4, consisting of a CVA charge of 1/2 and an own-default benefit of 1/4.
 
 The revealed market, the cashflow constructors, the PFE rule and the CDS leg balance come
 from the public library. The two states, cashflows, collateral and default couplings are
-illustrative specifications. The adjustment uses the clean mark and offset of collateral
-at close-out, with zero funding costs in the example.
+illustrative specifications. The adjustment uses the clean mark and full offset of collateral
+at close-out, with an inclusive date-1 horizon and zero interest and funding costs.
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 24 on netting, collateral
-  and wrong-way risk, and ch. 25 on credit derivatives.
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §§9.1, 24.7 and 25.2 for
+  adjustments, derivative credit risk and CDS valuation.
 * [A. Pallavicini, D. Perini and D. Brigo, *Funding Valuation Adjustment: a consistent framework
   including CVA, DVA, collateral, netting rules and re-hypothecation*][PallaviciniPeriniBrigo2011],
-  §3.3.
+  §3.3, equations (4)–(5), for discounting at default and the signs of the first-default losses.
+  Equation (4) uses a strict pre-maturity cutoff, and (5) covers a broader close-out framework.
 -/
 
 @[expose] public section
@@ -43,10 +44,10 @@ at close-out, with zero funding costs in the example.
 open MathFinLib MathFinLib.Contracts MeasureTheory ProbabilityTheory Set
 open scoped NNReal
 
-namespace MathFinLibExamples.CounterpartyRisk
+namespace MathFinLib.Examples.CounterpartyRisk
 
 /-- The probability of the high exposure state. -/
-def half : Icc (0 : ℝ) 1 := ⟨1 / 2, by norm_num, by norm_num⟩
+noncomputable def half : Icc (0 : ℝ) 1 := ⟨1 / 2, by norm_num, by norm_num⟩
 
 /-- The two exposure states have equal mass under the pricing law. -/
 noncomputable def sampleQ : Measure Bool := bernoulliMeasure true false half
@@ -209,6 +210,52 @@ theorem potentialFutureExposure_withCollateral :
   rw [h, markVaR]
   norm_num
 
+/-- At issue the book has value 11. After one unit of collateral, its EE and
+interior-level PFE are both 10 under any scenario probability law. The information is
+trivial at issue, so absolute continuity on that information holds even for stressed laws. -/
+theorem exposureAtIssue_all_scenario_laws (ν : Measure Bool) [IsProbabilityMeasure ν]
+    {α : ℝ} (hα : α ∈ Ioo 0 1) :
+    CVA.expectedExposure (fun t b ↦ sampleMark t.toNNReal b - 1) ν 0 = 10 ∧
+      CVA.potentialFutureExposure (fun t b ↦ sampleMark t.toNNReal b - 1) ν 0 α = 10 := by
+  have hF : sampleMarket.𝓕 0 = ⊥ := Market.dateFiltration_of_lt (zero_lt_one : (0 : ℝ≥0) < 1)
+  have hSets (A : Set Bool) (hA : MeasurableSet[sampleMarket.𝓕 0] A) :
+      A = univ ∨ A = ∅ := by
+    rw [hF] at hA
+    rcases MeasurableSpace.measurableSet_bot_iff.mp hA with h | h
+    · exact Or.inr h
+    · exact Or.inl h
+  have hAC : ν.trim (sampleMarket.𝓕.le 0) ≪ sampleQ.trim (sampleMarket.𝓕.le 0) := by
+    refine Measure.AbsolutelyContinuous.mk fun A hA hn ↦ ?_
+    rcases hSets A hA with rfl | rfl
+    · rw [trim_measurableSet_eq (sampleMarket.𝓕.le 0) hA, measure_univ] at hn
+      exact (one_ne_zero hn).elim
+    · simp
+  have hr : (fun b ↦ ∑ i : Fin 3, sampleMarket.remainingPV 0 (sampleTrades i) b) =
+      fun b ↦ revealedStock b + 6 := by
+    funext b
+    rw [Fin.sum_univ_three]
+    norm_num [sampleTrades, Market.remainingPV, HasCashflows.remainingPV, Contract.pathPV_pay,
+      Payoff.eval, scenarioAt, sampleDeflator, sampleAssetTwo] <;> ring
+  have hMoments (A : Set Bool) (hA : MeasurableSet[sampleMarket.𝓕 0] A) :
+      (∫ b in A, sampleMarket.deflator 0 b * 11 ∂sampleQ) =
+        ∫ b in A, ∑ i : Fin 3, sampleMarket.remainingPV 0 (sampleTrades i) b ∂sampleQ := by
+    rcases hSets A hA with rfl | rfl
+    · simp only [setIntegral_univ, sampleDeflator, one_mul]
+      rw [hr, sampleIntegral, sampleIntegral]
+      norm_num [revealedStock]
+    · simp
+  have h := Market.exposureMeasures_netExDividendValue_eq_of_setIntegral_eq
+    (M := sampleMarket) (ν := ν) Finset.univ sampleTrades 0 hAC
+    (fun _ _ ↦ Integrable.of_finite) (W := fun _ ↦ 11) measurable_const (integrable_const 11)
+    Integrable.of_finite hMoments 1 α
+  constructor
+  · rw [h.2.1, CVA.expectedExposure]
+    norm_num
+  · rw [h.2.2, CVA.potentialFutureExposure]
+    have he : (fun _ : Bool ↦ max ((11 : ℝ) - 1) 0) = fun _ ↦ 10 := by norm_num
+    rw [he]
+    exact valueAtRisk_const 10 hα
+
 /-- The counterparty defaults at 1 in the chosen state and survives past maturity otherwise. -/
 def defaultAt (state b : Bool) : ℝ≥0 := if b = state then 1 else 3
 
@@ -324,12 +371,8 @@ def sampleMargin (t : ℝ≥0) (b : Bool) : ℝ := if 1 ≤ t then (if b then 2 
 /-- With counterparty default in the high state and bank default in the low state,
 the first-to-default adjustment after offset of collateral is −1/4. -/
 theorem bilateral_afterCollateral :
-    CVA.valueOfDefaultLoss sampleQ sampleMarket.deflator (sampleMargin - sampleMark)
-        (fun b ↦ if defaultAt false b < defaultAt true b then defaultAt false b else 1 + 1)
-        1 (1 / 2) -
-      CVA.valueOfDefaultLoss sampleQ sampleMarket.deflator (sampleMark - sampleMargin)
-        (fun b ↦ if defaultAt true b < defaultAt false b then defaultAt true b else 1 + 1)
-        1 (1 / 2) = -1 / 4 := by
+    sampleMarket.counterpartyCloseout sampleQ Finset.univ sampleTrades sampleMargin
+      (defaultAt false) (defaultAt true) 1 (1 / 2) (1 / 2) = -1 / 4 := by
   rw [Market.counterpartyCloseout_eq_grid (M := sampleMarket) Finset.univ sampleTrades sampleMargin
     (τBank := defaultAt false) (τCP := defaultAt true) (T := 1) (1 / 2) (1 / 2) {1}
     Measurable.of_discrete Measurable.of_discrete
@@ -349,4 +392,16 @@ theorem bilateral_afterCollateral :
       fun b ↦ if b then 4 else -2 := afterCouponMark
   norm_num [sampleDeflator, sampleMargin, hmark, indicator]
 
-end MathFinLibExamples.CounterpartyRisk
+/-- With bank default after the horizon and zero collateral, the signed adjustment
+is the charge of 1 for the high-exposure counterparty default. -/
+theorem unilateral_when_bank_survives :
+    sampleMarket.counterpartyCloseout sampleQ Finset.univ sampleTrades 0
+      (fun _ ↦ 2) (defaultAt true) 1 (1 / 2) (1 / 2) = -1 := by
+  rw [Market.counterpartyCloseout_eq_neg_unilateral_of_no_bank_default _ _ _ _ _
+    (ae_of_all _ fun _ ↦ by norm_num), sub_zero]
+  change -CVA.valueOfDefaultLoss sampleQ sampleMarket.deflator sampleMark
+    (defaultAt true) 1 (1 / 2) = -1
+  rw [sampleDefaultValue]
+  norm_num
+
+end MathFinLib.Examples.CounterpartyRisk

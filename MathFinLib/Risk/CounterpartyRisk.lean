@@ -19,21 +19,29 @@ the bank. Both default times and the exposure are on the market's own outcome sp
 The first default terminates the book. In this convention only strictly earlier defaults
 trigger an adjustment, and defaults after the horizon or simultaneous defaults contribute
 zero. Date-`t` payments are treated as settled before a date-`t` close-out. The collateral
-input is the balance available at close-out. The identity models offset of that balance
-against the clean value and does not model replacement close-out, collateral recovery,
-rehypothecation or funding.
+input is the balance available at close-out. The model uses a clean mark, full offset of
+signed collateral and an inclusive maturity date. Market interpretation uses a pricing law
+through the trade dates, with sigma-finite valuation-date restrictions and integrable
+deflated remaining payments.
+
+## Main definitions
+
+* `Market.counterpartyCloseout`: the bank's signed adjustment for both default times.
 
 ## Main results
 
 * `Market.counterpartyCloseout_eq_grid`: the signed first-to-default adjustment (DVA less
   CVA) is a difference of finite sums over date and first-default events. Integrability
   follows from the deflated remaining payments and the deflated collateral at each grid date.
+* `Market.counterpartyCloseout_eq_neg_unilateral_of_no_bank_default`: if the bank survives
+  through the horizon, the adjustment is the negative of the counterparty loss value.
 
 ## References
 
 * [A. Pallavicini, D. Perini and D. Brigo, *Funding Valuation Adjustment: a consistent framework
   including CVA, DVA, collateral, netting rules and re-hypothecation*][PallaviciniPeriniBrigo2011],
-  §3.3, equations (4) and (5), for close-out and first-to-default signs.
+  §3.3, equations (4) and (5), for valuation at default and the first-to-default signs. Equation
+  (4) uses a strict pre-maturity cutoff, and (5) uses a broader close-out and collateral model.
 
 ## Tags
 
@@ -50,6 +58,17 @@ open scoped NNReal
 
 variable {ι Ω C κ : Type*} {mΩ : MeasurableSpace Ω} [HasCashflows ι C]
   {M : Market ι Ω} {Q : Measure Ω}
+
+/-- The own-default benefit less the counterparty default loss, using the clean value
+of the netted book after collateral. A first default at or before `T` is included. The
+time `T + 1` suppresses the losing clock, and simultaneous defaults suppress both legs. -/
+noncomputable def counterpartyCloseout (M : Market ι Ω) (Q : Measure Ω)
+    (book : Finset κ) (trade : κ → C) (margin : ℝ≥0 → Ω → ℝ)
+    (τBank τCP : Ω → ℝ≥0) (T : ℝ≥0) (LGDBank LGDCP : ℝ) : ℝ :=
+  CVA.valueOfDefaultLoss Q M.deflator (margin - M.netExDividendValue Q book trade)
+      (fun ω ↦ if τBank ω < τCP ω then τBank ω else T + 1) T LGDBank -
+    CVA.valueOfDefaultLoss Q M.deflator (M.netExDividendValue Q book trade - margin)
+      (fun ω ↦ if τCP ω < τBank ω then τCP ω else T + 1) T LGDCP
 
 private theorem valueOfDefaultLoss_first_eq_grid
     {D V : ℝ≥0 → Ω → ℝ} {τ τOther : Ω → ℝ≥0} {T : ℝ≥0} (LGD : ℝ)
@@ -71,13 +90,14 @@ private theorem valueOfDefaultLoss_first_eq_grid
     rw [hset]
   · filter_upwards [hgrid] with ω hω
     by_cases hs : τ ω < τOther ω
-    · simpa only [if_pos hs] using hω
-    · simp only [if_neg hs, hlate.not_ge, false_implies]
+    · simpa only [ite_eq_left hs] using hω
+    · simp only [ite_eq_right hs, hlate.not_ge, false_implies]
 
 /-- DVA less CVA for a finite book of actual cashflow contracts, with signed collateral
 and both default times on the same space. A grid event uses the corresponding first
 default at the actual date. Deflated collateral and remaining payments are integrable
-at each grid date. For market pricing, `Q` prices the clean trades through their horizon. -/
+at each grid date. For market pricing, `Q` prices the clean trades through their horizon
+and its restriction to the valuation information is sigma-finite at each grid date. -/
 theorem counterpartyCloseout_eq_grid
     (book : Finset κ) (trade : κ → C) (margin : ℝ≥0 → Ω → ℝ)
     {τBank τCP : Ω → ℝ≥0} {T : ℝ≥0} (LGDBank LGDCP : ℝ)
@@ -87,10 +107,7 @@ theorem counterpartyCloseout_eq_grid
     (hgridCP : ∀ᵐ ω ∂Q, τCP ω ≤ T → τCP ω ∈ grid)
     (hint : ∀ t ∈ grid, ∀ i ∈ book, Integrable (M.remainingPV t (trade i)) Q)
     (hm : ∀ t ∈ grid, Integrable (fun ω ↦ M.deflator t ω * margin t ω) Q) :
-    CVA.valueOfDefaultLoss Q M.deflator (margin - M.netExDividendValue Q book trade)
-        (fun ω ↦ if τBank ω < τCP ω then τBank ω else T + 1) T LGDBank -
-      CVA.valueOfDefaultLoss Q M.deflator (M.netExDividendValue Q book trade - margin)
-        (fun ω ↦ if τCP ω < τBank ω then τCP ω else T + 1) T LGDCP =
+    M.counterpartyCloseout Q book trade margin τBank τCP T LGDBank LGDCP =
       LGDBank * (∑ t ∈ grid, ∫ ω in {v | τBank v = t ∧ τBank v < τCP v},
         M.deflator t ω * max (margin t ω - M.netExDividendValue Q book trade t ω) 0 ∂Q) -
       LGDCP * (∑ t ∈ grid, ∫ ω in {v | τCP v = t ∧ τCP v < τBank v},
@@ -104,8 +121,65 @@ theorem counterpartyCloseout_eq_grid
       M.deflator t ω * M.netExDividendValue Q book trade t ω) 0 =
       M.deflator t ω * max (margin t ω - M.netExDividendValue Q book trade t ω) 0
     rw [← mul_sub, mul_max_of_nonneg _ _ (M.deflator_pos t ω).le, mul_zero]
-  rw [valueOfDefaultLoss_first_eq_grid LGDBank grid hBank hCP hT hgridBank hiBank,
-    valueOfDefaultLoss_first_eq_grid LGDCP grid hCP hBank hT hgridCP
-      (fun t ht ↦ integrable_deflator_mul_positiveResidual book trade t (hint t ht) (hm t ht))]
+  have hiCP (t : ℝ≥0) (ht : t ∈ grid) :
+      Integrable (fun ω ↦ M.deflator t ω *
+        max ((M.netExDividendValue Q book trade - margin) t ω) 0) Q :=
+    integrable_deflator_mul_positiveResidual book trade t (hint t ht) (hm t ht)
+  rw [counterpartyCloseout,
+    valueOfDefaultLoss_first_eq_grid LGDBank grid hBank hCP hT hgridBank hiBank,
+    valueOfDefaultLoss_first_eq_grid LGDCP grid hCP hBank hT hgridCP hiCP]
+  simp only [Pi.sub_apply]
+
+/-- If the bank survives through maturity, its own-default leg vanishes and the signed
+adjustment is the negative of the unilateral counterparty default-loss value.
+This identity applies to the same clean mark and signed collateral on both sides. -/
+theorem counterpartyCloseout_eq_neg_unilateral_of_no_bank_default
+    (book : Finset κ) (trade : κ → C) (margin : ℝ≥0 → Ω → ℝ)
+    {τBank τCP : Ω → ℝ≥0} {T : ℝ≥0} (LGDBank LGDCP : ℝ)
+    (hBank : ∀ᵐ ω ∂Q, T < τBank ω) :
+    M.counterpartyCloseout Q book trade margin τBank τCP T LGDBank LGDCP =
+      -CVA.valueOfDefaultLoss Q M.deflator (M.netExDividendValue Q book trade - margin) τCP T
+        LGDCP := by
+  let mark := M.netExDividendValue Q book trade
+  let bank := fun ω ↦ if τBank ω < τCP ω then τBank ω else T + 1
+  let cp := fun ω ↦ if τCP ω < τBank ω then τCP ω else T + 1
+  have hlate : T < T + 1 := lt_add_of_pos_right T zero_lt_one
+  have hb : CVA.valueOfDefaultLoss Q M.deflator (margin - mark) bank T LGDBank = 0 := by
+    rw [CVA.valueOfDefaultLoss_eq_integral]
+    suffices h :
+        (∫ ω, {v | bank v ≤ T}.indicator
+          (fun v ↦ M.deflator (bank v) v * max ((margin - mark) (bank v) v) 0) ω ∂Q) = 0 by
+      rw [h, mul_zero]
+    rw [← integral_zero Ω ℝ]
+    refine integral_congr_ae ?_
+    filter_upwards [hBank] with ω hω
+    have hn : ¬ bank ω ≤ T := by
+      unfold bank
+      split_ifs
+      · exact hω.not_ge
+      · exact hlate.not_ge
+    exact indicator_of_notMem hn _
+  have hc : CVA.valueOfDefaultLoss Q M.deflator (mark - margin) cp T LGDCP =
+      CVA.valueOfDefaultLoss Q M.deflator (mark - margin) τCP T LGDCP := by
+    rw [CVA.valueOfDefaultLoss_eq_integral, CVA.valueOfDefaultLoss_eq_integral]
+    congr 1
+    refine integral_congr_ae ?_
+    filter_upwards [hBank] with ω hω
+    by_cases hd : τCP ω ≤ T
+    · have heq : cp ω = τCP ω := ite_eq_left (hd.trans_lt hω)
+      have hm : ω ∈ {v | cp v ≤ T} := by
+        change cp ω ≤ T
+        rwa [heq]
+      have hn : ω ∈ {v | τCP v ≤ T} := hd
+      simp only [indicator_of_mem hm, indicator_of_mem hn, heq]
+    · have hno : ¬ cp ω ≤ T := by
+        unfold cp
+        split_ifs
+        · exact hd
+        · exact hlate.not_ge
+      rw [indicator_of_notMem hno, indicator_of_notMem hd]
+  change CVA.valueOfDefaultLoss Q M.deflator (margin - mark) bank T LGDBank -
+    CVA.valueOfDefaultLoss Q M.deflator (mark - margin) cp T LGDCP = _
+  rw [hb, hc, zero_sub]
 
 end MathFinLib.Market
