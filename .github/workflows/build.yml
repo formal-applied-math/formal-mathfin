@@ -129,6 +129,7 @@ jobs:
         run: |
           python3 -m tools.verify.ratchet check --index decl-index.json
           python3 -m tools.verify.decl_index check decl-index.json
+          python3 -m tools.verify.decl_index check-frontier frontier-index.json
 
       # Physlib's check_golf + pr_summary as one diff: added / removed / renamed
       # declarations and changed statements, against the index of the PR's base commit

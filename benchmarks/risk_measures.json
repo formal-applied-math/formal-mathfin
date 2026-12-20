@@ -271,18 +271,23 @@
     {
       "id": "mf-joint-stdev-triangle",
       "name": "Joint Standard-Deviation Triangle Inequality",
-      "description": "√(σ₁² + 2·ρ·σ₁·σ₂ + σ₂²) ≤ σ₁ + σ₂ whenever σ₁, σ₂ ≥ 0 and ρ ≤ 1 — in particular for every correlation |ρ| ≤ 1. The substantive inequality behind gaussian subadditivity.",
+      "description": "For σ₁, σ₂ ≥ 0 and ρ ≤ 1, the expression s = √(σ₁² + 2ρσ₁σ₂ + σ₂²) satisfies s ≤ σ₁ + σ₂. The Gaussian expected shortfall formula at (μ₁+μ₂,s) is at most the sum of its values at (μ₁,σ₁) and (μ₂,σ₂) for a common quantile input and α < 1.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.CoherentAxioms\n\nopen MathFinLib\n\ntheorem joint_stdev_triangle_thm {σ₁ σ₂ ρ : ℝ}\n    (h₁ : 0 ≤ σ₁) (h₂ : 0 ≤ σ₂) (hρ : ρ ≤ 1) :\n    Real.sqrt (σ₁ ^ 2 + 2 * ρ * σ₁ * σ₂ + σ₂ ^ 2) ≤ σ₁ + σ₂ :=\n  MathFinLib.joint_stdev_le h₁ h₂ hρ\n"
+        "lean": "import MathFinLib.Risk.CoherentAxioms\n\nopen MathFinLib\n\ntheorem joint_stdev_triangle_thm {σ₁ σ₂ ρ : ℝ}\n    (h₁ : 0 ≤ σ₁) (h₂ : 0 ≤ σ₂) (hρ : ρ ≤ 1) :\n    Real.sqrt (σ₁ ^ 2 + 2 * ρ * σ₁ * σ₂ + σ₂ ^ 2) ≤ σ₁ + σ₂ :=\n  MathFinLib.joint_stdev_le h₁ h₂ hρ\n\ntheorem gaussianCVaR_subadditive_thm {μ₁ μ₂ σ₁ σ₂ ρ z α : ℝ}\n    (h₁ : 0 ≤ σ₁) (h₂ : 0 ≤ σ₂) (hρ : ρ ≤ 1) (hα : α < 1) :\n    gaussianCVaR (μ₁ + μ₂)\n        (Real.sqrt (σ₁ ^ 2 + 2 * ρ * σ₁ * σ₂ + σ₂ ^ 2)) z α ≤\n      gaussianCVaR μ₁ σ₁ z α + gaussianCVaR μ₂ σ₂ z α :=\n  MathFinLib.gaussianCVaR_subadditive h₁ h₂ hρ hα\n"
       },
       "metadata": {
         "chapter": 13,
-        "reference": "Joint-gaussian stdev triangle inequality (used for VaR/CVaR subadditivity)",
-        "citations": [],
+        "reference": "Standard deviation bound and subadditivity of the normal ES formula (QRM Exercise Book, Ex. 8.17, hint)",
+        "citations": [
+          {
+            "key": "QRMExerciseBook",
+            "locator": "Ex. 8.17 (hint)"
+          }
+        ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via nlinarith on (σ₁+σ₂)² - (σ₁²+2ρσ₁σ₂+σ₂²) = 2(1-ρ)σ₁σ₂ ≥ 0, then Real.sqrt monotonicity. Lives in MathFinLib/Risk/CoherentAxioms.lean. Axioms-clean."
+        "formalization_scope": "These are inequalities for scalar formulas. The standard deviation interpretation requires a valid correlation. For expected shortfall take 0 < α < 1 and z = Φ⁻¹(α). The random-variable result for jointly Gaussian losses is gaussianCVaR_sd_add_le."
       }
     },
     {
@@ -716,7 +721,7 @@
       "domain": "mathematical_finance",
       "description": "The Arrow–Pratt absolute risk aversion A(x) = −u″(x)/u′(x) and relative risk aversion R(x) = x A(x), defined through deriv, are unchanged by the affine rescaling u ↦ cu + b (c ≠ 0). The exponential utility −exp(−ax) (a ≠ 0) has A ≡ a; the power utility x^(1−γ)/(1−γ) (γ ≠ 1) has A(x) = γ/x and R(x) = γ for x > 0; the logarithm has R(x) = 1 for x ≠ 0. Only the implications family ⇒ constant coefficient are proved, not the converses.",
       "code": {
-        "lean": "import MathFinLib.Choice.Utility.RiskAversion\n\nopen MathFinLib\n\n/-- CARA: the utility `−exp (−a x)` has constant absolute risk aversion `a`. -/\ntheorem cara_absolute_risk_aversion_thm {a : ℝ} (ha : a ≠ 0) (x : ℝ) :\n    absoluteRiskAversion (fun y ↦ -Real.exp (-a * y)) x = a :=\n  absoluteRiskAversion_caraUtility ha x\n\n/-- CRRA: the utility `x^(1−γ) / (1−γ)` has constant relative risk aversion `γ` on positive\nwealth. -/\ntheorem crra_relative_risk_aversion_thm {γ : ℝ} (hγ : γ ≠ 1) {x : ℝ} (hx : 0 < x) :\n    relativeRiskAversion (fun y ↦ y ^ (1 - γ) / (1 - γ)) x = γ :=\n  relativeRiskAversion_crraUtility hγ hx\n\n/-- Log utility has relative risk aversion `1`. -/\ntheorem log_relative_risk_aversion_thm {x : ℝ} (hx : x ≠ 0) :\n    relativeRiskAversion Real.log x = 1 :=\n  relativeRiskAversion_log hx\n\n/-- The Arrow–Pratt coefficient is unchanged by an affine rescaling of the utility. -/\ntheorem absolute_risk_aversion_affine_thm (u : ℝ → ℝ) {c : ℝ} (hc : c ≠ 0) (b x : ℝ) :\n    absoluteRiskAversion (fun y ↦ c * u y + b) x = absoluteRiskAversion u x :=\n  absoluteRiskAversion_affine u hc b x\n"
+        "lean": "import MathFinLib.Choice.Utility.RiskAversion\n\nopen MathFinLib\n\n/-- CARA: the utility `−exp (−a x)` has constant absolute risk aversion `a`. -/\ntheorem cara_absolute_risk_aversion_thm {a : ℝ} (ha : a ≠ 0) (x : ℝ) :\n    absoluteRiskAversion (fun y ↦ -Real.exp (-a * y)) x = a :=\n  absoluteRiskAversion_caraUtility ha x\n\n/-- CRRA: the utility `x^(1−γ) / (1−γ)` has constant relative risk aversion `γ` on positive\nwealth. -/\ntheorem crra_relative_risk_aversion_thm {γ : ℝ} (hγ : γ ≠ 1) {x : ℝ} (hx : 0 < x) :\n    relativeRiskAversion (fun y ↦ y ^ (1 - γ) / (1 - γ)) x = γ :=\n  relativeRiskAversion_crraUtility hγ hx\n\n/-- Log utility has relative risk aversion `1`. -/\ntheorem log_relative_risk_aversion_thm {x : ℝ} (hx : x ≠ 0) :\n    relativeRiskAversion Real.log x = 1 :=\n  relativeRiskAversion_log hx\n\n/-- The Arrow–Pratt coefficient is unchanged by an affine rescaling of the utility. -/\ntheorem absolute_risk_aversion_affine_thm (u : ℝ → ℝ) {c : ℝ} (hc : c ≠ 0) (b x : ℝ) :\n    absoluteRiskAversion (fun y ↦ c * u y + b) x = absoluteRiskAversion u x :=\n  absoluteRiskAversion_affine u hc b x\n\ntheorem crra_absolute_risk_aversion_thm {γ : ℝ} (hγ : γ ≠ 1) {x : ℝ} (hx : 0 < x) :\n    absoluteRiskAversion (fun y ↦ y ^ (1 - γ) / (1 - γ)) x = γ / x :=\n  absoluteRiskAversion_crraUtility hγ hx\n\ntheorem relative_risk_aversion_affine_thm (u : ℝ → ℝ) {c : ℝ} (hc : c ≠ 0) (b x : ℝ) :\n    relativeRiskAversion (fun y ↦ c * u y + b) x = relativeRiskAversion u x :=\n  relativeRiskAversion_affine u hc b x\n"
       },
       "metadata": {
         "reference": "J. W. Pratt, Risk aversion in the small and in the large, Econometrica 32(1–2) (1964), 122–136; K. J. Arrow, Aspects of the Theory of Risk-Bearing (1965)",
@@ -730,7 +735,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.absoluteRiskAversion_caraUtility, MathFinLib.relativeRiskAversion_crraUtility, MathFinLib.relativeRiskAversion_log and MathFinLib.absoluteRiskAversion_affine (MathFinLib/Choice/Utility/RiskAversion.lean). The coefficients are defined by deriv, so where u′ vanishes the quotient is Lean's x / 0 = 0; the theorems hold on the domain of each family, where u′ > 0. SCOPE: the implications CARA ⇒ constant A and CRRA ⇒ constant R; the converse (constant A forces an affine image of the exponential utility) is not proved."
+        "formalization_scope": "The CARA, CRRA, log and affine-rescaling formulas in MathFinLib.Choice.Utility.RiskAversion assume the domains stated above. The library uses the totalized real logarithm, so the identity at negative wealth is formal only. The converse characterizations of utilities by their coefficients are outside the statement."
       }
     },
     {

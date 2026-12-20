@@ -67,3 +67,60 @@ def test_the_ratchet_reads_reach_as_debt(tmp_path) -> None:
     m = ratchet.reach_metrics(p)
     assert m["chain_beyond_r3_permille"] == 333               # eu_pos of three theorems
     assert m["families_without_socket"] == len(taxonomy.families()) - 1
+
+
+def test_compiled_references_distinguish_variances_and_recover_notation(tmp_path) -> None:
+    """The CLI and the website must read the same statement, including an empty one."""
+    import json
+
+    from tools.verify.decl_index import DeclIndex
+
+    svi = "MathFinLib.SVI.variance"
+    lib = _lib() + [
+        _d(svi, BS, "def", "ℝ → ℝ"),
+        _d("MathFinLib.portfolioVariance", CHOICE,
+           type_="ProbabilityTheory.variance X μ = 0", uses=(svi,)),
+        _d("MathFinLib.option", BS, type_="⟪x, w⟫ = 0", uses=("MathFinLib.bsCall",)),
+    ]
+    for d in lib:
+        d.update(type_hash="1", type_uses=[])
+    lib[-1]["type_uses"] = ["MathFinLib.bsCall"]
+    p = tmp_path / "decl-index.json"
+    p.write_text(json.dumps({"decls": lib}), encoding="utf-8")
+
+    for decls in [cr.load(p), cr.records(DeclIndex.load(p))]:
+        r = cr.compute(decls)
+        assert r.mentioned(decls[-2]) == set()
+        assert r.mentioned(decls[-1]) == {"MathFinLib.bsCall"}
+
+
+def test_ratchet_guards_both_graphs_without_rebaselining_the_old_one(tmp_path) -> None:
+    import json
+
+    import pytest
+
+    from tools.verify import ratchet
+
+    lib = _lib()
+    for d in lib:
+        d["type_uses"] = []
+    p = tmp_path / "decl-index.json"
+    p.write_text(json.dumps({"decls": lib}), encoding="utf-8")
+    m = ratchet.reach_metrics(p)
+    assert m["chain_beyond_r3_indexed_permille"] == 1000
+    assert m["chain_beyond_r3_permille"] == 333
+
+    del lib[-1]["type_uses"]
+    p.write_text(json.dumps({"decls": lib}), encoding="utf-8")
+    with pytest.raises(ValueError, match="incomplete statement dependencies"):
+        ratchet.reach_metrics(p)
+
+
+def test_missing_compiled_graph_cannot_skip_the_ratchet(monkeypatch) -> None:
+    import pytest
+    from tools.verify import ratchet
+
+    monkeypatch.setattr(ratchet, "source_metrics", lambda: {})
+    monkeypatch.setattr(ratchet, "index_metrics", lambda _: {"chain_beyond_r3_permille": 250})
+    with pytest.raises(ValueError, match="type_uses"):
+        ratchet.current("legacy.json")

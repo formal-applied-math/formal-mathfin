@@ -12,30 +12,16 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 /-!
 # Multi-period Kelly criterion and Kelly fraction bounds
 
-The single-period Kelly fraction (`kellyFraction`, `kellyGrowth`) and its
-first-order optimality live in `Choice/Performance/Ratios.lean`; this file adds the
-multi-period / horizon-myopia / fraction-bound extensions.
+The `n`-period law is the product of the two-point laws `kellyReturnMeasure p b f`.
+Each coordinate contributes `kellyGrowth p b f` to the expected sum of log wealth
+multipliers. When the winning and losing multipliers are positive, this sum is
+almost surely the log of compounded wealth.
 
-The `n`-period model is taken seriously rather than asserted: one period's
-wealth multiplier is the two-point law `kellyReturnMeasure p b f` (multiplier
-`1 + f·b` with probability `p`, `1 - f` with probability `1 - p`), `n` iid
-periods are its `n`-fold product measure `Measure.pi`, and the expected
-log-wealth of the compounded product — `E[log(R₁⋯R_n)] = E[∑ log Rᵢ]` — is
-*computed* coordinate-by-coordinate to equal `n · kellyGrowth p b f`:
-
-  `∫ (∑ i, log Rᵢ) ∂(Π ν) = n · (p·log(1 + f·b) + (1 - p)·log(1 - f))`.
-
-Maximizing this over `f` is the same single-period problem at every horizon,
-so the multi-period Kelly fraction equals the single-period one — Kelly is
-myopic.
-
-Additionally:
-
-* **`kellyFraction < 1`**: the Kelly fraction is always strictly less than 1 for
-  proper probabilities `p < 1` and positive payoffs `b > 0` (no all-in bet
-  except in the degenerate `p = 1` case).
-* **`kellyFraction = 0 iff break-even`**: `f* = 0` iff `p(b+1) = 1`.
-* **`kellyFraction > 0 iff favorable bet`**: `f* > 0` iff `p(b+1) > 1`.
+The single-period objective and its first-order condition live in
+`Choice/Performance/Ratios.lean`. The inequality `kellyGrowth_prod_n_periods_le`
+in `Choice/Performance/KellyNumeraire.lean` uses the product law and shows that
+the single-period Kelly fraction maximizes growth among fixed fractions repeated
+at every period.
 
 ## Main definitions
 
@@ -50,10 +36,11 @@ Additionally:
   is `n · kellyGrowth p b f` — linearity of expectation over the actual
   product model, via the measure-preserving coordinate evaluations of
   `Measure.pi`.
+* `kellyGrowth_prod_n_periods`: the expected log of the compounded wealth multiplier
+  has the same value when both one-period wealth multipliers are positive.
 * `kelly_n_periods_deriv_at_kelly`: first-order optimality for `n · kellyGrowth`
   vanishes at the single-period `kellyFraction p b`.
-* `kellyFraction_lt_one`, `kellyFraction_eq_zero_iff`, `kellyFraction_pos_iff`:
-  bounds and sign analysis of the Kelly fraction.
+* `kellyFraction_eq_zero_iff`, `kellyFraction_pos_iff`: sign analysis of the Kelly fraction.
 
 ## References
 
@@ -85,7 +72,7 @@ lemma kellyReturnMeasure_isProbability {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1)
   constructor
   have hq : (0 : ℝ) ≤ 1 - p := by linarith
   unfold kellyReturnMeasure
-  rw [Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+  rw [add_apply, smul_apply, smul_apply,
     Measure.dirac_apply_of_mem (Set.mem_univ _),
     Measure.dirac_apply_of_mem (Set.mem_univ _), smul_eq_mul, smul_eq_mul,
     mul_one, mul_one, ← ENNReal.ofReal_add hp hq,
@@ -111,13 +98,9 @@ lemma integral_log_kellyReturnMeasure {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1)
     ENNReal.toReal_ofReal hp, ENNReal.toReal_ofReal hq]
   simp [kellyGrowth, smul_eq_mul]
 
-/-- **Multi-period Kelly log-growth linearity**: over `n` iid periods, each
-period's wealth multiplier distributed as `kellyReturnMeasure p b f`, the
-expected total log-growth `E[log(R₁⋯R_n)] = E[∑ i, log Rᵢ]` equals
-`n · kellyGrowth p b f`. This is linearity of expectation over the actual
-`n`-period product model: each coordinate evaluation of `Measure.pi` is
-measure-preserving onto the one-period law, whose log-expectation is
-`kellyGrowth p b f`. -/
+/-- Over `n` iid periods, the expected sum of the log wealth multipliers is
+`n · kellyGrowth p b f`. Each coordinate evaluation of `Measure.pi` has the
+same one-period law. -/
 theorem kellyGrowth_n_periods (n : ℕ) {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1)
     (b f : ℝ) :
     ∫ R : Fin n → ℝ, ∑ i, Real.log (R i)
@@ -153,9 +136,26 @@ theorem kellyGrowth_n_periods (n : ℕ) {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1)
   simp_rw [hi]
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
-/-- **Multi-period Kelly first-order condition**: the optimal fraction is
-independent of the horizon `n` — maximizing `n · kellyGrowth` is the same
-single-period problem, so Kelly is myopic. -/
+/-- For positive multipliers, the expected log of compounded wealth is `n` times one-period
+growth. The marginal law makes every coordinate positive almost surely. -/
+theorem kellyGrowth_prod_n_periods (n : ℕ) {p b f : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1)
+    (hwin : 0 < 1 + f * b) (hlose : 0 < 1 - f) :
+    ∫ R : Fin n → ℝ, Real.log (∏ i, R i)
+        ∂(Measure.pi fun _ : Fin n ↦ kellyReturnMeasure p b f)
+      = (n : ℝ) * kellyGrowth p b f := by
+  have := kellyReturnMeasure_isProbability hp hp1 b f
+  have hpos : ∀ᵐ x ∂(kellyReturnMeasure p b f), 0 < x := by
+    rw [kellyReturnMeasure, ae_add_measure_iff]
+    exact ⟨Measure.ae_smul_measure (by simpa [ae_dirac_eq] using hwin) _,
+      Measure.ae_smul_measure (by simpa [ae_dirac_eq] using hlose) _⟩
+  rw [← kellyGrowth_n_periods n hp hp1 b f]
+  refine integral_congr_ae ?_
+  filter_upwards [ae_all_iff.2 fun i ↦
+    (measurePreserving_eval (fun _ : Fin n ↦ kellyReturnMeasure p b f) i).quasiMeasurePreserving.ae
+      hpos] with R hR
+  exact Real.log_prod fun i _ ↦ (hR i).ne'
+
+/-- The first-order condition for `n · kellyGrowth` holds at the one-period Kelly fraction. -/
 lemma kelly_n_periods_deriv_at_kelly (n : ℕ) {p b : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) :
     HasDerivAt (fun f ↦ (n : ℝ) * kellyGrowth p b f) 0 (kellyFraction p b) := by
@@ -163,29 +163,19 @@ lemma kelly_n_periods_deriv_at_kelly (n : ℕ) {p b : ℝ}
   have h_mul := h.const_mul (n : ℝ)
   simpa using h_mul
 
-/-- **Kelly fraction < 1** for proper probabilities and positive payoff. -/
-lemma kellyFraction_lt_one {p b : ℝ} (hp : p < 1) (hb : 0 < b) :
-    kellyFraction p b < 1 := by
-  unfold kellyFraction
-  rw [div_lt_one hb]
-  nlinarith
-
 /-- **Kelly fraction = 0 iff break-even bet** (`p · (b + 1) = 1`). -/
 lemma kellyFraction_eq_zero_iff (p : ℝ) {b : ℝ} (hb : b ≠ 0) :
     kellyFraction p b = 0 ↔ p * (b + 1) = 1 := by
-  unfold kellyFraction
-  rw [div_eq_zero_iff]
-  refine ⟨?_, ?_⟩
-  · rintro (h | h)
-    · linarith
-    · exact absurd h hb
-  · intro h; left; linarith
+  rw [← kellyGOPWealth_win (p := p) hb]
+  constructor
+  · intro hf
+    simp [hf]
+  · intro h
+    exact (mul_eq_zero.mp (by linarith only [h])).resolve_right hb
 
 /-- **Kelly fraction > 0 iff favorable bet** (`p · (b + 1) > 1`). -/
 lemma kellyFraction_pos_iff (p : ℝ) {b : ℝ} (hb : 0 < b) :
     0 < kellyFraction p b ↔ 1 < p * (b + 1) := by
-  unfold kellyFraction
-  rw [lt_div_iff₀ hb]
-  refine ⟨?_, ?_⟩ <;> intro h <;> linarith
+  rw [← kellyGOPWealth_win (p := p) hb.ne', lt_add_iff_pos_right, mul_pos_iff_of_pos_right hb]
 
 end MathFinLib

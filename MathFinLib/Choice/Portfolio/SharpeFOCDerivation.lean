@@ -8,17 +8,17 @@ module
 public import MathFinLib.Choice.Portfolio.CAPMEquilibrium
 public import MathFinLib.Choice.Portfolio.Markowitz
 public import MathFinLib.Choice.Performance.Ratios
+public import MathFinLib.Choice.Portfolio.TangentPortfolio
 public import Mathlib.Algebra.Ring.IsFormallyReal
 
 /-!
-# Markowitz cross-product FOC derived from Sharpe-ratio maximization
+# Sharpe stationarity and the two-asset CAPM
 
-The pre-existing `tangentTwo_satisfies_FOC` in `Choice.Portfolio.TangentPortfolio`
-verifies that the closed-form weight `tangentWeightTwo` satisfies the
-cross-product FOC `r₂ · (Σw)₁ = r₁ · (Σw)₂` by direct algebra (`ring`). It
-does **not derive** that FOC from a maximization problem.
+`tangentTwo_satisfies_FOC` verifies the cross-product condition
+`r₂ · (Σw)₁ = r₁ · (Σw)₂` at the closed-form tangent weight. Here the derivative
+of the squared Sharpe ratio gives the condition at a stationary weight.
 
-This file closes that gap. It
+The calculation proceeds as follows.
 
 1. defines the two-asset Sharpe-ratio-squared
    `Sh²(w) = E(w)² / V(w)` where `E(w) = w r₁ + (1 − w) r₂`,
@@ -30,12 +30,6 @@ This file closes that gap. It
    `2 E E' V − E² V' = 2 E · (r₁ · (Σw)₂ − r₂ · (Σw)₁)`;
 4. concludes that the critical points of `Sh²` (where `E ≠ 0`, `V ≠ 0`)
    are precisely the points where the cross-product FOC holds.
-
-## Why this is "first principles"
-
-The existing infrastructure stops at "the closed form satisfies the FOC".
-This file derives the FOC itself from a maximization problem — closing the
-loop between the optimization-theoretic and algebraic perspectives.
 
 ## Main definitions
 
@@ -54,6 +48,8 @@ loop between the optimization-theoretic and algebraic perspectives.
   factors through `r₁ (Σw)₂ − r₂ (Σw)₁`.
 * `sharpeSqTwo_critical_iff_crossProduct_FOC`: critical-point
   characterisation (`E ≠ 0, V ≠ 0` regime).
+* `capm_covariance_of_sharpeSqTwo_critical`: if the two-asset market weights give a stationary
+  squared Sharpe ratio, the CAPM relation holds for the component returns and their portfolio.
 
 ## References
 
@@ -81,14 +77,16 @@ noncomputable def expectedReturnTwo (w r₁ r₂ : ℝ) : ℝ := w * r₁ + (1 -
 lemma covTwo_mulVec_zero (σ₁ σ₂ ρ w : ℝ) :
     (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 0 =
       w * σ₁ ^ 2 + (1 - w) * ρ * σ₁ * σ₂ := by
-  simp [covTwo, mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+  simp [covTwo, mulVec, dotProduct, Fin.sum_univ_two]
+  ring
 
 /-- Marginal variance of asset 2 at `covTwo` and the weights `(w, 1 − w)`:
 `(Σw)₂ = w ρ σ₁ σ₂ + (1−w) σ₂²`. -/
 lemma covTwo_mulVec_one (σ₁ σ₂ ρ w : ℝ) :
     (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 1 =
       w * ρ * σ₁ * σ₂ + (1 - w) * σ₂ ^ 2 := by
-  simp [covTwo, mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+  simp [covTwo, mulVec, dotProduct, Fin.sum_univ_two]
+  ring
 
 /-- Two-asset Sharpe-ratio squared as a function of weight `w`. -/
 noncomputable def sharpeSqTwo (w r₁ r₂ σ₁ σ₂ ρ : ℝ) : ℝ :=
@@ -201,9 +199,7 @@ theorem sharpeSqTwo_deriv_numerator_factored (w r₁ r₂ σ₁ σ₂ ρ : ℝ) 
 Sharpe-ratio squared has a critical point at `w` (i.e., `HasDerivAt Sh² 0 w`)
 *if and only if* the cross-product FOC `r₂ (Σw)₁ = r₁ (Σw)₂` holds.
 
-This is the first-principles derivation: the FOC arises as the
-critical-point condition of a real maximization problem, not as a stated
-algebraic identity. -/
+The derivative is zero exactly when its cross-product factor vanishes. -/
 theorem sharpeSqTwo_critical_iff_crossProduct_FOC
     (w r₁ r₂ σ₁ σ₂ ρ : ℝ) (hV : portfolioVarTwo σ₁ σ₂ ρ w ≠ 0)
     (hE : expectedReturnTwo w r₁ r₂ ≠ 0) :
@@ -224,5 +220,48 @@ theorem sharpeSqTwo_critical_iff_crossProduct_FOC
   · have h2 : r₁ * (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 1 -
         r₂ * (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) 0 = 0 := by linarith
     rwa [h2, mul_zero, zero_div] at h
+
+/-- Stationarity of the squared two-asset Sharpe ratio gives the library's tangency predicate
+at the fully invested weights, provided their expected excess return and variance are nonzero. -/
+theorem sharpeSqTwo_critical_iff_isTangentPortfolioN
+    (w r₁ r₂ σ₁ σ₂ ρ : ℝ) (hV : portfolioVarTwo σ₁ σ₂ ρ w ≠ 0)
+    (hE : expectedReturnTwo w r₁ r₂ ≠ 0) :
+    HasDerivAt (fun x ↦ sharpeSqTwo x r₁ r₂ σ₁ σ₂ ρ) 0 w ↔
+      IsTangentPortfolioN ![r₁, r₂] (covTwo σ₁ σ₂ ρ) ![w, 1 - w] := by
+  rw [sharpeSqTwo_critical_iff_crossProduct_FOC w r₁ r₂ σ₁ σ₂ ρ hV hE]
+  refine ⟨fun h j k ↦ ?_, fun h ↦ h 0 1⟩
+  fin_cases j <;> fin_cases k <;> first | rfl | exact h | exact h.symm
+
+open MeasureTheory ProbabilityTheory
+
+/-- **CAPM from a stationary two-asset market.** For square-integrable returns with covariance
+matrix `covTwo σ₁ σ₂ ρ`, a fully invested market portfolio of nonzero variance and nonzero
+expected excess return satisfies the CAPM beta relation if its squared Sharpe ratio is
+stationary in the weight on asset `0`. The derivative gives the tangency hypothesis of
+`capm_from_market_equilibrium_covariance`. -/
+theorem capm_covariance_of_sharpeSqTwo_critical {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] (R : Fin 2 → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)
+    (rf w σ₁ σ₂ ρ : ℝ)
+    (hCov : covTwo σ₁ σ₂ ρ = Matrix.of (fun j k ↦ cov[R j, R k; P]))
+    (hV : portfolioVarTwo σ₁ σ₂ ρ w ≠ 0) (i : Fin 2) :
+    let u : Fin 2 → ℝ := ![w, 1 - w]
+    let excess : Fin 2 → ℝ := fun j ↦ (∫ ω, R j ω ∂P) - rf
+    expectedReturnTwo w (excess 0) (excess 1) ≠ 0 →
+    HasDerivAt (fun x ↦ sharpeSqTwo x (excess 0) (excess 1) σ₁ σ₂ ρ) 0 w →
+    excess i = beta cov[R i, ∑ k, u k • R k; P] Var[∑ k, u k • R k; P] * (u ⬝ᵥ excess) := by
+  intro u excess hE hcrit
+  have hTang : IsTangentPortfolioN ![excess 0, excess 1] (covTwo σ₁ σ₂ ρ) u :=
+    (sharpeSqTwo_critical_iff_isTangentPortfolioN w _ _ σ₁ σ₂ ρ hV hE).mp hcrit
+  have hEx : ![excess 0, excess 1] = excess := by
+    funext j
+    fin_cases j <;> rfl
+  rw [hEx] at hTang
+  have hVar : Var[∑ k, u k • R k; P] ≠ 0 := by
+    rw [← dotProduct_mulVec_covariance_eq_variance u R hR, ← hCov]
+    simpa only [portfolioVarTwo_eq_dotProduct] using hV
+  refine capm_from_market_equilibrium_covariance R hR u excess i hVar fun j k ↦ ?_
+  rw [← mulVec_covariance_eq_covariance R hR u j, ← mulVec_covariance_eq_covariance R hR u k,
+    ← hCov]
+  exact hTang j k
 
 end MathFinLib

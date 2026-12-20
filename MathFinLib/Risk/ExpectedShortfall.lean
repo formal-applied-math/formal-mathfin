@@ -59,6 +59,8 @@ Acerbi and Tasche (`expectedShortfall_eq_acerbiTasche`).
 * `expectedShortfall_isCoherentRiskMeasure`: ES is a coherent risk measure.
 * `expectedShortfall_eq_acerbiTasche`: the Acerbi–Tasche formula.
 * `expectedShortfall_eq_setIntegral_tail`: without atoms, ES is the mean of the `α`-tail.
+* `integral_le_expectedShortfall`, `expectedShortfall_eq_integral_iff`: ES dominates the mean
+  with equality exactly for almost surely constant losses.
 * `isGreatest_integral_mul_expectedShortfall`: the dual representation of ES.
 * `representingSet_expectedShortfall`: on a finite probability space the ADEH representing set of
   ES is exactly the probability vectors `q` with `qᵢ ≤ (1 − α)⁻¹ P{i}`, the densities bounded by
@@ -277,6 +279,54 @@ theorem integral_mul_le_expectedShortfall (hX : Integrable X P) (hα : α ∈ Io
           integral_const_mul, hDint, mul_one, rockafellarUryasev]
     _ = expectedShortfall X P α := rockafellarUryasev_valueAtRisk hX hα
 
+/-- Expected shortfall dominates the mean loss. The physical law itself is admissible
+in the dual representation. -/
+theorem integral_le_expectedShortfall (hX : Integrable X P) (hα : α ∈ Ioo 0 1) :
+    P[X] ≤ expectedShortfall X P α := by
+  have hc : 1 ≤ (1 - α)⁻¹ := ((one_lt_inv₀ (sub_pos.2 hα.2)).2 (sub_lt_self _ hα.1)).le
+  simpa only [one_mul] using integral_mul_le_expectedShortfall hX hα
+    (D := fun _ ↦ 1) aestronglyMeasurable_const (ae_of_all _ fun _ ↦ zero_le_one)
+    (ae_of_all _ fun _ ↦ hc) (by simp)
+
+/-- At any interior level, expected shortfall equals the mean exactly for an almost surely
+constant loss. At the quantile `q`, the pointwise Rockafellar–Uryasev bound is strict away
+from `q`, even when the law has atoms. -/
+theorem expectedShortfall_eq_integral_iff (hX : Integrable X P) (hα : α ∈ Ioo 0 1) :
+    expectedShortfall X P α = P[X] ↔ X =ᵐ[P] fun _ ↦ P[X] := by
+  constructor
+  · intro heq
+    let q := valueAtRisk X P α
+    let c := (1 - α)⁻¹
+    have hc : 1 < c := (one_lt_inv₀ (sub_pos.2 hα.2)).2 (sub_lt_self _ hα.1)
+    let gap := fun ω ↦ q + c * max (X ω - q) 0 - X ω
+    have hgap : Integrable gap P :=
+      ((integrable_const q).add ((integrable_call hX q).const_mul c)).sub hX
+    have hnonneg (ω) : 0 ≤ gap ω := by
+      have h := le_mul_of_one_le_left (le_max_right (X ω - q) 0) hc.le
+      exact sub_nonneg.2 (sub_le_iff_le_add'.1 ((le_max_left _ _).trans h))
+    have hzero : ∫ ω, gap ω ∂P = 0 := by
+      dsimp only [gap]
+      have hi : Integrable (fun ω ↦ q + c * max (X ω - q) 0) P :=
+        (integrable_const q).add ((integrable_call hX q).const_mul c)
+      rw [integral_sub hi hX,
+        integral_add (integrable_const q) ((integrable_call hX q).const_mul c),
+        integral_const_mul, integral_const, probReal_univ, one_smul, sub_eq_zero]
+      exact (rockafellarUryasev_valueAtRisk hX hα).trans heq
+    have hconst : X =ᵐ[P] fun _ ↦ q := by
+      filter_upwards [(integral_eq_zero_iff_of_nonneg hnonneg hgap).1 hzero] with ω hω
+      change q + c * max (X ω - q) 0 - X ω = 0 at hω
+      rcases le_or_gt (X ω) q with h | h
+      · rw [max_eq_right (sub_nonpos.2 h), mul_zero, add_zero] at hω
+        exact (sub_eq_zero.1 hω).symm
+      · rw [max_eq_left (sub_nonneg.2 h.le)] at hω
+        linarith [lt_mul_of_one_lt_left (sub_pos.2 h) hc]
+    have hq : P[X] = q := by rw [integral_congr_ae hconst]; simp
+    rwa [hq]
+  · intro h
+    have hi : Integrable (fun _ : Ω ↦ P[X]) P := integrable_const _
+    exact (le_antisymm (expectedShortfall_mono hX hi h.le hα)
+      (expectedShortfall_mono hi hX h.symm.le hα)).trans (expectedShortfall_const _ hα)
+
 /-- **The ES-maximizing stress density** is a function of the loss: `(1 − α)⁻¹` on the tail
 `{X > q}`, the fraction `β ∈ [0, 1]` of it on the atom `{X = q}` that completes the tail mass to
 `1 − α`, and `0` below, where `q = VaR_α(X)`. It makes the pointwise bound of
@@ -419,7 +469,7 @@ theorem representingSet_expectedShortfall {ι : Type*} [Fintype ι] [MeasurableS
     have hint : ∫ ω, max ((Pi.single i 1 : ι → ℝ) ω - 0) 0 ∂P = P.real {i} := by
       have : (fun ω ↦ max ((Pi.single i 1 : ι → ℝ) ω - 0) 0) = Pi.single i 1 := by
         ext ω
-        by_cases h : ω = i <;> simp [Pi.single_apply, h]
+        by_cases h : ω = i <;> simp [h]
       rw [this, integral_fintype (μ := P) Integrable.of_finite]
       simp [Pi.single_apply]
     have hZ : expectedShortfall

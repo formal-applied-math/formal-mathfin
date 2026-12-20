@@ -1534,29 +1534,32 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Location–scale principle: VaR_α(⟨w, X⟩) = mean + √(wᵀΣw)·Φ⁻¹(α). Lives in MathFinLib/Risk/GaussianRiskMarkowitz.lean. Axioms-clean."
+        "formalization_scope": "The stated Gaussian specialization of Exercise 8.6 follows from the location–scale formula in GaussianRiskMarkowitz.lean. The exercise allows elliptical factors. The general location–scale lemmas require the common standardized law and a positive quantile as inputs."
       }
     },
     {
       "id": "qrm-es-optimal-is-markowitz",
       "name": "ES-Optimal Gaussian Portfolios Are Markowitz Portfolios",
-      "description": "For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes ES_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance over S.",
+      "description": "For a Gaussian random vector X, α ∈ (0, 1) and a set S of weights with a common expected portfolio loss, w₀ in S minimizes ES_α(∑ wᵢXᵢ) over S exactly when it minimizes portfolio variance there. On the fully invested fixed-mean set this is equivalent to the Markowitz first-order condition that each asset’s covariance with the portfolio is affine in its mean loss.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.GaussianRiskMarkowitz\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology Matrix\nopen scoped NNReal ENNReal\nopen MathFinLib\n\ntheorem isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec_thm {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ι → Ω → ℝ} {α : ℝ} (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo (1 / 2) 1) {S : Set (ι → ℝ)} {c : ℝ} (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c) {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :\n    IsMinOn (fun w ↦ expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔ IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ :=\n  MathFinLib.isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec hX hα hS hw₀\n\n"
+        "lean": "import MathFinLib.Risk.PortfolioOptimization\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology Matrix\nopen scoped NNReal ENNReal\nopen MathFinLib\n\ntheorem isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec_thm {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ι → Ω → ℝ} {α : ℝ} (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo 0 1) {S : Set (ι → ℝ)} {c : ℝ} (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c) {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :\n    IsMinOn (fun w ↦ expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔ IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ :=\n  MathFinLib.isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec hX hα hS hw₀\n\ntheorem isMinOn_expectedShortfall_iff_lagrangian_FOC_thm\n    {ι Ω : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {X : ι → Ω → ℝ} {α m : ℝ} {w : ι → ℝ}\n    (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo 0 1)\n    (hw₁ : ∑ i, w i = 1) (hwm : ∑ i, w i * P[X i] = m) :\n    IsMinOn (fun v ↦ expectedShortfall (fun ω ↦ ∑ i, v i * X i ω) P α)\n        {v | (∑ i, v i) = 1 ∧ (∑ i, v i * P[X i]) = m} w ↔\n      ∃ l₁ l₂ : ℝ, ∀ i, cov[X i, ∑ j, w j • X j; P] = l₁ + l₂ * P[X i] :=\n  MathFinLib.isMinOn_expectedShortfall_iff_lagrangian_FOC hX hα hw₁ hwm\n"
       },
       "metadata": {
         "chapter": 8,
-        "reference": "QRM Exercise Book Ex. 8.6",
+        "reference": "Gaussian ES analogue of QRM Exercise Book Ex. 8.6 (VaR), using the normal ES formula in the hint to Ex. 8.17 and Markowitz (1952)",
         "citations": [
           {
             "key": "QRMExerciseBook",
-            "locator": "Ex. 8.6"
+            "locator": "Ex. 8.6 (VaR) and Ex. 8.17 (hint)"
+          },
+          {
+            "key": "Markowitz1952"
           }
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Location–scale principle for ES. Lives in MathFinLib/Risk/GaussianRiskMarkowitz.lean. Axioms-clean."
+        "formalization_scope": "Exercise 8.6 concerns VaR for elliptical factors. This ES analogue proves the result for jointly Gaussian factors using the strictly positive normal ES coefficient at every interior level. The fully invested case applies the Markowitz stationarity theorem to their covariance matrix."
       }
     },
     {

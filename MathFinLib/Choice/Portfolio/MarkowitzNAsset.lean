@@ -32,7 +32,7 @@ to the textbook double sum
 
 ## References
 
-* [K. Bodie and Marcus, *Investments*][BodieKaneMarcus], Ch 7; Ch 7.2; Ch 7.3; Ch 7.4
+* [Z. Bodie, A. Kane and A. J. Marcus, *Investments*][BodieKaneMarcus], Ch 7; Ch 7.2; Ch 7.3; Ch 7.4
 
 ## Tags
 

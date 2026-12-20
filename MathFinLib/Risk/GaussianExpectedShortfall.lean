@@ -33,6 +33,8 @@ supplies its meaning.
   `X ~ N(m, σ²)` with `σ > 0`.
 * `expectedShortfall_of_hasGaussianLaw`: the same for any Gaussian `X` (degenerate included), in
   terms of `E X` and `Var X`.
+* `expectedShortfall_le_iff_of_hasGaussianLaw`: among equal-mean Gaussian losses, expected
+  shortfall at every interior level gives the same ordering as variance.
 * `riskReport_of_hasLaw_gaussianReal`: the report for `L ~ N(m, s²)`: VaR and ES in closed form
   at `z = Φ⁻¹(α)`, the tail `{L > VaR_α(L)}` of mass `1 − α`, and ES as the average of `L` over it.
 
@@ -97,14 +99,36 @@ theorem expectedShortfall_of_hasGaussianLaw (hX : HasGaussianLaw X P) (hα : α 
     expectedShortfall X P α = gaussianCVaR P[X] √Var[X; P] (PhiInv α) α := by
   have := hX.isProbabilityMeasure
   rcases (variance_nonneg X P).eq_or_lt with hv | hv
-  · have h0 : X =ᵐ[P] fun _ ↦ P[X] := (evariance_eq_zero_iff hX.aemeasurable).1
-      (by rw [← hX.memLp_two.ofReal_variance_eq, ← hv, ENNReal.ofReal_zero])
-    have hc := expectedShortfall_const (P := P) P[X] hα
-    rw [← hv, Real.sqrt_zero, gaussianCVaR, zero_mul, add_zero, ← hc]
-    exact le_antisymm (expectedShortfall_mono hX.integrable (integrable_const _) h0.le hα)
-      (expectedShortfall_mono (integrable_const _) hX.integrable h0.symm.le hα)
+  · rw [← hv, Real.sqrt_zero, gaussianCVaR, zero_mul, add_zero]
+    exact (expectedShortfall_eq_integral_iff hX.integrable hα).2
+      (ae_eq_integral_of_variance_eq_zero hX.memLp_two hv.symm)
   · rw [expectedShortfall_of_hasLaw_gaussianReal (Real.toNNReal_pos.2 hv).ne'
       ⟨hX.aemeasurable, hX.map_eq_gaussianReal⟩ hα, Real.coe_toNNReal _ (variance_nonneg X P)]
+
+/-- The standard normal expected shortfall is the upper-tail density ratio. -/
+lemma expectedShortfall_id_gaussianReal (hα : α ∈ Ioo 0 1) :
+    expectedShortfall id (gaussianReal 0 1) α = gaussianPDFReal 0 1 (PhiInv α) / (1 - α) := by
+  rw [expectedShortfall_of_hasLaw_gaussianReal one_ne_zero
+    ⟨measurable_id.aemeasurable, Measure.map_id⟩ hα]
+  norm_num only [NNReal.coe_one, Real.sqrt_one, gaussianCVaR_standard]
+
+/-- The standard normal expected shortfall is positive at every interior level. -/
+lemma zero_lt_expectedShortfall_id_gaussianReal (hα : α ∈ Ioo 0 1) :
+    0 < expectedShortfall id (gaussianReal 0 1) α := by
+  rw [expectedShortfall_id_gaussianReal hα]
+  exact div_pos (gaussianPDFReal_pos 0 1 _ one_ne_zero) (sub_pos.2 hα.2)
+
+omit [IsProbabilityMeasure P] in
+/-- For two Gaussian losses with the same mean, expected shortfall at any interior level
+orders the losses exactly as variance does. The two marginal laws suffice. -/
+theorem expectedShortfall_le_iff_of_hasGaussianLaw {Y : Ω → ℝ}
+    (hX : HasGaussianLaw X P) (hY : HasGaussianLaw Y P) (hmean : P[X] = P[Y])
+    (hα : α ∈ Ioo 0 1) :
+    expectedShortfall X P α ≤ expectedShortfall Y P α ↔ Var[X; P] ≤ Var[Y; P] := by
+  rw [expectedShortfall_of_hasGaussianLaw hX hα, expectedShortfall_of_hasGaussianLaw hY hα,
+    hmean, gaussianCVaR, gaussianCVaR, add_le_add_iff_left, ← expectedShortfall_id_gaussianReal hα,
+    mul_le_mul_iff_left₀ (zero_lt_expectedShortfall_id_gaussianReal hα),
+    Real.sqrt_le_sqrt_iff (variance_nonneg Y P)]
 
 /-- **The risk report for one Gaussian loss** `L ~ N(m, s²)` with `s > 0`, at a level `α ∈ (0, 1)`:
 - `VaR_α(L) = m + s z` and `ES_α(L) = m + s ϕ(z)/(1 − α)`, at `z = Φ⁻¹(α)`;

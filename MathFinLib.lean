@@ -1185,6 +1185,7 @@ public import MathFinLib.Risk.SACCRExposure
 public import MathFinLib.Risk.ConcentrationVariance
 public import MathFinLib.Risk.ContractRisk
 public import MathFinLib.Risk.GaussianRiskMarkowitz
+public import MathFinLib.Risk.PortfolioOptimization
 public import MathFinLib.Risk.EquicorrelationConcentration
 public import MathFinLib.Risk.SquareRootOfTime
 -- Component VaR (the Euler decomposition of portfolio VaR) and the single-index covariance

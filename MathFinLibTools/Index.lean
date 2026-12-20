@@ -165,6 +165,11 @@ unsafe def main (args : List String) : IO UInt32 := do
     options := ({} : Options).setBool `pp.universes false }
   let names := indexedNames root env
   let set : NameHashSet := names.foldl (·.insert ·) {}
+  -- A frontier statement refers to the library it imports. Resolve those names
+  -- in the same environment without exporting their records a second time.
+  let set := if root == `MathFinLibFrontier then
+    (indexedNames `MathFinLib env).foldl (·.insert ·) set
+  else set
   let size := (names.size + jobs - 1) / jobs
   let tasks ← (List.range jobs).toArray.mapM fun j =>
     IO.asTask (prio := .dedicated) do
