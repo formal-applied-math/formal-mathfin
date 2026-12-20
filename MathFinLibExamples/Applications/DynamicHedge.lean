@@ -27,6 +27,10 @@ law through the martingale-transform identity. `contingentCall_buyAndHoldPrice` 
 cost of hedging with fixed holdings. An equal mixture of the all-up and all-down states
 certifies the buy-and-hold cost of one half.
 
+The same market admits a reserve that pays a debit when the first asset moves up.
+`reserveValue_has_consumption_hedge` applies optional decomposition to its discounted value,
+using supermartingality under every equivalent martingale measure.
+
 ## What the library supplies
 
 * `martingale_min_of_condExp_succ` and `martingale_euclidean_iff` for the pricing law.
@@ -34,6 +38,7 @@ certifies the buy-and-hold cost of one half.
 * `IsEMM.integral_martingaleTransform` for the zero price of the hedge's trading gains.
 * `Convexity.StdSimplex.weights_mix_apply` and `superhedgingPrice_isLUB` for the
   fixed-portfolio price certificate.
+* `exists_optionalDecomposition` for the reserve with withdrawals.
 
 ## Source
 
@@ -221,5 +226,68 @@ theorem contingentCall_buyAndHoldPrice :
     rw [Fintype.sum_prod_type, Fintype.sum_bool]
     simp only [p, Convexity.StdSimplex.weights_mix_apply]
     norm_num [Fin.sum_univ_succ, Finsupp.single_apply, contingentCall]
+
+/-- The cumulative debit of one half on the up branch at date one. -/
+noncomputable def reserveDebit (n : ℕ) (ω : State) : ℝ :=
+  if n = 0 then 0 else if ω.1 then 1 / 2 else 0
+
+/-- The reserve holds the value of the two assets less the cumulative debit. -/
+noncomputable def reserveValue (n : ℕ) (ω : State) : ℝ :=
+  samplePrices n ω 0 + samplePrices n ω 1 - reserveDebit n ω
+
+private theorem reserveDebit_monotone (ω : State) : Monotone fun n ↦ reserveDebit n ω := by
+  intro i j hij
+  by_cases hi : i = 0
+  · by_cases hj : j = 0 <;> cases h : ω.1 <;> norm_num [reserveDebit, hi, hj, h]
+  · have hj : j ≠ 0 := by omega
+    simp [reserveDebit, hi, hj]
+
+private theorem neg_reserveDebit_adapted (n : ℕ) :
+    StronglyMeasurable[information n] (fun ω ↦ -reserveDebit n ω) := by
+  let f (ω : State) := -reserveDebit n ω
+  have hf : StronglyMeasurable[information n] (f ∘ observed n) := by
+    change StronglyMeasurable[MeasurableSpace.comap (observed n) _] _
+    exact ((measurable_of_finite f).comp (comap_measurable (observed n))).stronglyMeasurable
+  have heq : f ∘ observed n = f := by
+    funext ω
+    by_cases h₀ : n = 0 <;> by_cases h₁ : n = 1 <;> simp [f, reserveDebit, observed, h₀, h₁]
+  rwa [heq] at hf
+
+private theorem reserveValue_supermartingale {P Q : Measure State}
+    (hQ : IsEMM information P samplePrices 2 Q) :
+    Supermartingale (fun n ↦ reserveValue (min n 2)) information Q := by
+  have := hQ.isProb
+  let D (n : ℕ) (ω : State) := -reserveDebit (min n 2) ω
+  have hD : StronglyAdapted information D := fun n ↦
+    (neg_reserveDebit_adapted (min n 2)).mono (information.mono (min_le_left _ _))
+  have hfees : Supermartingale D information Q := by
+    refine supermartingale_nat hD (fun _ ↦ Integrable.of_finite) fun n ↦ ?_
+    have hmono : D (n + 1) ≤ᵐ[Q] D n := ae_of_all _ fun ω ↦
+      neg_le_neg (reserveDebit_monotone ω (min_le_min_right 2 n.le_succ))
+    have hcond := condExp_mono (m := information n) Integrable.of_finite Integrable.of_finite hmono
+    rwa [condExp_of_stronglyMeasurable (information.le n) (hD n) Integrable.of_finite] at hcond
+  have hstocks := martingale_euclidean_iff.1 hQ.martingale
+  convert (((hstocks 0).add (hstocks 1)).supermartingale.add hfees) using 1
+  funext n ω
+  simp [reserveValue, D, sub_eq_add_neg]
+
+/-- The reserve has a bounded predictable financing strategy and adapted increasing
+consumption, with the reserve's stated value at every date and in every state. -/
+theorem reserveValue_has_consumption_hedge :
+    ∃ (φ : ℕ → State → EuclideanSpace ℝ (Fin 2)) (C : ℕ → State → ℝ),
+      (∀ n < 2, StronglyMeasurable[information n] (φ (n + 1))) ∧
+      (∃ K : ℝ, ∀ n ≤ 2, ∀ ω, ‖φ n ω‖ ≤ K) ∧
+      (∀ n ≤ 2, StronglyMeasurable[information n] (C n)) ∧ C 0 = 0 ∧
+      (∀ n < 2, C n ≤ C (n + 1)) ∧
+      ∀ n ≤ 2, reserveValue n = fun ω ↦
+        reserveValue 0 ω + martingaleTransform φ samplePrices n ω - C n ω := by
+  have hprob := sampleLaw_isProbabilityMeasure (a := 1 / 3) (by norm_num) (by norm_num)
+  have hP (ω : State) : 0 < sampleLaw (1 / 3) {ω} := by
+    rw [sampleLaw, Measure.ofWeights_singleton, ENNReal.ofReal_pos]
+    unfold weights
+    split_ifs <;> norm_num
+  have hQ : IsEMM information (sampleLaw (1 / 3)) samplePrices 2 (sampleLaw (1 / 3)) :=
+    ⟨⟨hprob, .rfl, .rfl⟩, sampleLaw_martingale (by norm_num) (by norm_num)⟩
+  exact exists_optionalDecomposition hP hQ (fun _ hQ' ↦ reserveValue_supermartingale hQ')
 
 end MathFinLibExamples.DynamicHedge

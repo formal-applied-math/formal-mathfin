@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLibExamples.Applications.AmericanPutHedge
 public import MathFinLibExamples.Applications.Attainability
 public import MathFinLibExamples.Applications.BinomialTree
 public import MathFinLibExamples.Applications.BlackScholesMarket
@@ -35,6 +36,8 @@ Each application states what the library supplies and what it does not.
 
 * `Tour`: five representative theorems (Black–Scholes delta, minimum variance, Gaussian VaR,
   Kelly, variance swap) restated in a few lines each.
+* `Applications.AmericanPutHedge`: least hedging capital for a two-step put with early exercise
+  and the value of restricting the exercise dates.
 * `Applications.Attainability`: the prices of a call on a three-state stock, and replication after
   a straddle is listed.
 * `Applications.BinomialTree`: a binomial tree checked for no-arbitrage, hedge, put–call parity

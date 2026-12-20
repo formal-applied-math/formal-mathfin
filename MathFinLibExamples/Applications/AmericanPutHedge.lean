@@ -1,0 +1,123 @@
+/-
+Copyright (c) 2026 Raphael Coelho. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Raphael Coelho
+-/
+module
+
+public import MathFinLib
+
+/-!
+# An American put hedge in a two-step tree
+
+The stock starts at six, moves by factors three halves and one half, and the cash account
+grows by five quarters per step. The put strike is six. The risk-neutral up probability is
+three quarters. At the down node of date one, exercise pays three immediately and waiting
+is worth nine fifths. At the up node, waiting is worth three tenths and exercise pays zero.
+
+`marketPrice_and_leastHedgingCapital` checks the price against the `Market` API and identifies
+`39 / 50` as the least initial capital of a consuming hedge. `bermudan_put_hedge` checks
+the schedule allowing exercise at date one or two. It gives a hedge at the same price and
+shows that the gains portfolio pays the exercise reward at the first permitted contact.
+
+## What the library supplies
+
+* `americanPrice_isLeast_exerciseSuperhedge` and `americanPrice_market_europeanPutPayoff`.
+* `bermudanPrice_hedgeWithConsumption` and the one-period Bellman equations.
+
+## Source
+
+The two-step market and strike are illustrative. The American hedge follows Shreve,
+*Stochastic Calculus for Finance I*, Theorems 4.4.2–4.4.4 and (4.4.14)–(4.4.15).
+-/
+
+@[expose] public section
+
+namespace MathFinLibExamples.AmericanPutHedge
+
+open MathFinLib MathFinLib.Contracts MeasureTheory
+open scoped NNReal
+
+/-- The per-step log growth rate of the cash account. -/
+noncomputable def rate : ℝ := Real.log (5 / 4)
+
+/-- The strike-six put's exercise payoff. -/
+noncomputable def payoff (S : ℝ) : ℝ := max (6 - S) 0
+
+/-- The risk-neutral law of the two-step model, represented on flip paths. -/
+noncomputable def law : Measure (ℕ → Bool) := coinFlipMeasure (3 / 4) (by norm_num)
+
+/-- The tree is interpreted as a market whose prices move at integer dates. -/
+noncomputable def sampleMarket : Market Unit (ℕ → Bool) :=
+  Binomial.market law 6 (3 / 2) (1 / 2) rate (h := 1) zero_le_one
+
+private theorem exp_rate : Real.exp rate = 5 / 4 := Real.exp_log (by norm_num)
+
+private theorem discount_rate : Real.exp (-rate) = 4 / 5 := by
+  rw [Real.exp_neg, exp_rate]
+  norm_num
+
+private theorem sample_noArbitrage : BinomialNoArb (3 / 2) (1 / 2) rate := by
+  constructor <;> norm_num [exp_rate]
+
+private theorem sample_upProbability : crrUpProb (3 / 2) (1 / 2) rate = (3 / 4 : ℝ≥0) := by
+  norm_num [crrUpProb, exp_rate]
+
+private theorem sample_upProbability_real : crrUpProb (3 / 2) (1 / 2) rate = 3 / 4 := by
+  exact_mod_cast sample_upProbability
+
+/-- The two stock nodes give strict continuation and strict exercise, respectively. -/
+theorem exercise_comparison :
+    payoff 9 < binomialOptionPriceOnePeriod (3 / 2) (1 / 2) rate (payoff (27 / 2)) (payoff (9 / 2)) ∧
+    binomialOptionPriceOnePeriod (3 / 2) (1 / 2) rate (payoff (9 / 2)) (payoff (3 / 2)) < payoff 3 := by
+  norm_num [payoff, binomialOptionPriceOnePeriod_eq_formula, discount_rate,
+    sample_upProbability_real, max_def]
+
+private theorem american_treePrice : americanPrice (3 / 2) (1 / 2) rate payoff 2 6 = 39 / 50 := by
+  norm_num [americanPrice_succ, binomialOptionPriceOnePeriod_eq_formula, discount_rate,
+    sample_upProbability_real, payoff, max_def]
+
+private theorem bermudan_treePrice :
+    bermudanPrice ({1} : Set ℕ) (3 / 2) (1 / 2) rate payoff 2 6 = 39 / 50 := by
+  rw [bermudanPrice_succ_of_notMem (by norm_num : (1 : ℕ) + 1 ∉ ({1} : Set ℕ))]
+  simp only [bermudanPrice_succ_of_mem (by norm_num : (0 : ℕ) + 1 ∈ ({1} : Set ℕ))]
+  norm_num [binomialOptionPriceOnePeriod_eq_formula, discount_rate, sample_upProbability_real,
+    payoff, max_def]
+
+private theorem two_steps : ⌊((2 : ℝ≥0) : ℝ) / 1⌋₊ = 2 := by
+  norm_num
+
+/-- The two-step American put has market value `39 / 50`, and this is the smallest
+initial capital that covers exercise at every date with trading and consumption. -/
+theorem marketPrice_and_leastHedgingCapital :
+    sampleMarket.americanPrice law (europeanPutPayoff 6) 2 = 39 / 50 ∧
+    IsLeast {x | ∃ φ C, IsExerciseSuperhedge flipFiltration
+      (discountedSpot 6 (3 / 2) (1 / 2) rate) Set.univ
+      (binomialExerciseReward 6 (3 / 2) (1 / 2) rate payoff) 2 x φ C} (39 / 50) := by
+  have hp : sampleMarket.americanPrice law (europeanPutPayoff 6) 2 = 39 / 50 := by
+    rw [sampleMarket, law, Binomial.americanPrice_market_europeanPutPayoff
+      (by norm_num : (0 : ℝ) < 1) (by norm_num) sample_upProbability, two_steps]
+    exact american_treePrice
+  refine ⟨hp, ?_⟩
+  rw [← hp]
+  simpa only [sampleMarket, law, two_steps] using
+    Binomial.americanPrice_isLeast_exerciseSuperhedge (by norm_num : (0 : ℝ) < 1)
+      sample_noArbitrage (by norm_num : (6 : ℝ) ≠ 0) (by norm_num) sample_upProbability law 6 2
+
+/-- A Bermudan put hedge with date one and maturity as the exercise dates. At contact it
+pays the exercise reward and has made zero withdrawals through that date. -/
+theorem bermudan_put_hedge :
+    let E : Set ℕ := {n | 2 - n ∈ ({1} : Set ℕ)}
+    let Z := binomialExerciseReward 6 (3 / 2) (1 / 2) rate payoff
+    ∃ φ C, IsExerciseSuperhedge flipFiltration (discountedSpot 6 (3 / 2) (1 / 2) rate)
+      E Z 2 (39 / 50) φ C ∧
+      ∀ ω, let τ := snellContactOn law flipFiltration E Z 2 ω
+        (∀ n ≤ τ, C n ω = 0) ∧
+        39 / 50 + martingaleTransform φ (discountedSpot 6 (3 / 2) (1 / 2) rate) τ ω = Z τ ω := by
+  intro E Z
+  obtain ⟨φ, C, hH, -, hτ⟩ := bermudanPrice_hedgeWithConsumption sample_noArbitrage
+    (by norm_num : (6 : ℝ) ≠ 0) (by norm_num) sample_upProbability payoff ({1} : Set ℕ) 2
+  exact ⟨φ, C, by simpa only [bermudan_treePrice] using hH,
+    fun ω ↦ by simpa only [law, bermudan_treePrice] using hτ ω⟩
+
+end MathFinLibExamples.AmericanPutHedge

@@ -32,6 +32,7 @@ public import MathFinLib.Probability.Discrete.SnellAttainment
 public import MathFinLib.Probability.Discrete.SnellDoobDecomposition
 public import MathFinLib.Probability.Discrete.SnellDuality
 public import MathFinLib.Probability.Discrete.SnellEnvelope
+public import MathFinLib.Probability.Discrete.ScheduledSnellContact
 public import MathFinLib.Probability.Discrete.LongstaffSchwartz
 public import MathFinLib.Probability.Discrete.LongstaffSchwartz.Empirical
 public import MathFinLib.Probability.Discrete.L2MartingaleConvergence
@@ -601,6 +602,7 @@ public import MathFinLib.Pricing.UpperPrice
 public import MathFinLib.Pricing.MonteCarlo
 public import MathFinLib.Pricing.BondPrice
 public import MathFinLib.Pricing.AmericanPrice
+public import MathFinLib.Pricing.ExerciseSuperhedge
 public import MathFinLib.Pricing.OneDateMarket
 public import MathFinLib.Pricing.StockPriceModel
 public import MathFinLib.Pricing.RevealedMarket
@@ -848,6 +850,7 @@ public import MathFinLib.Models.Forwards.SchwartzSmith
 public import MathFinLib.Models.Binomial.Model
 public import MathFinLib.Models.Binomial.American
 public import MathFinLib.Models.Binomial.AmericanMarket
+public import MathFinLib.Models.Binomial.AmericanHedge
 public import MathFinLib.Models.Binomial.AmericanPutPremium
 public import MathFinLib.Models.Binomial.CRRConvergence
 public import MathFinLib.Models.Binomial.DriftLimit
