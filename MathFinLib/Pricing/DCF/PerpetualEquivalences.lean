@@ -41,10 +41,12 @@ variable {Ω : Type*} [m : MeasurableSpace Ω] {P Q : Measure Ω}
   [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
   {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {g k r : ℕ → ℝ}
 
+/-- Transversality of values under measure `M` at rates `d`, at every valuation date. -/
 def TV (M : Measure Ω) (F : Filtration ℕ m) (V : ℕ → Ω → ℝ) (d : ℕ → ℝ) : Prop :=
   ∀ t, ∀ᵐ w ∂M, Tendsto (fun n =>
     (M[V (t+n) | F t]) w / discountDenom d t (t+n)) atTop (𝓝 0)
 
+/-- The two valuation rules give the same price at `t` for the payment at `s`. -/
 def SamePayment (P Q : Measure Ω) (F : Filtration ℕ m) (CF : ℕ → Ω → ℝ)
     (k r : ℕ → ℝ) (t s : ℕ) : Prop :=
   (fun w => (P[CF s | F t]) w / discountDenom k t s) =ᵐ[Q]

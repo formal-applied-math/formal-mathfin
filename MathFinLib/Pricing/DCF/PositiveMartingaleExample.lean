@@ -39,6 +39,7 @@ open scoped Topology
 namespace MathFinLib.DCF.PositiveDCFExample
 noncomputable section
 
+/-- Probability under P of a high exit in the next period when the excess value is `h`. -/
 noncomputable def p (h : ℝ) : ℝ := 1 / (6 + 8 * h)
 
 theorem weights (h : ℝ) (hh : 0 < h) :
@@ -85,9 +86,13 @@ theorem limits (c h : ℝ) :
 
 /-- (m,b) means exit at date m+1, with true denoting High. -/
 abbrev Path := ℕ × Bool
+/-- One-period survival probability under P (`false`) or Q (`true`). -/
 def r (q : Bool) : ℝ := if q then 1/4 else 1/2
+/-- Probability of a high exit at `t + 1`, conditional on survival through `t`. -/
 def hi (q : Bool) (t : ℕ) : ℝ := if q then 1/4 else p (4^t)
+/-- Probability of a low exit at `t + 1`, conditional on survival through `t`. -/
 def lo (q : Bool) (t : ℕ) : ℝ := if q then 1/2 else 1/2 - p (4^t)
+/-- Probability of an exit path, including survival up to the exit period. -/
 def mass (q : Bool) (w : Path) : ℝ :=
   r q ^ w.1 * (if w.2 then hi q w.1 else lo q w.1)
 
@@ -157,9 +162,12 @@ theorem step (q : Bool) (t : ℕ) (f : Path → ℝ) (a : ℝ)
   intro n
   exact (he n).symm
 
+/-- Strictly positive cash flow at date `t`, constant after exit. -/
 def C (t : ℕ) (w : Path) : ℝ :=
   if t ≤ w.1 then 1 else if w.2 then 2 + 2 * 4 ^ w.1 else 1/2
+/-- Excess of firm value over the current cash flow. It vanishes at exit. -/
 def H (t : ℕ) (w : Path) : ℝ := if t ≤ w.1 then 4 ^ t else 0
+/-- Ex-dividend firm value at date `t`. -/
 def V (t : ℕ) (w : Path) : ℝ := C t w + H t w
 
 theorem positive (t : ℕ) (w : Path) : 0 < C t w ∧ 0 < V t w := by
@@ -177,7 +185,9 @@ theorem adapted (t : ℕ) (w v : Path) (h : observed t w = observed t v) :
   · simp [C, V, H, hw, hv]
   · subst v; exact ⟨rfl,rfl⟩
 
+/-- Linear combination of the cash flow and the excess value at date `t`. -/
 def payoff (a b : ℝ) (t : ℕ) (w : Path) : ℝ := a * C t w + b * H t w
+/-- Coefficient of the current excess value in the expected payoff `n` periods ahead. -/
 def coeff (q : Bool) (a b : ℝ) (n : ℕ) : ℝ :=
   if q then a * n / 2 + b else b * 2 ^ n
 
@@ -248,6 +258,7 @@ theorem first_payment (w : Path) :
   rw [hp, hq]
   norm_num [coeff,C,H]
 
+/-- Conditional expected firm value `n` periods ahead discounted to `t` at rate one. -/
 def discounted (q : Bool) (t : ℕ) (w : Path) (n : ℕ) : ℝ :=
   E q t (V (t+n)) w / 2^n
 
