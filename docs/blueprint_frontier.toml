@@ -196,13 +196,6 @@ uses = ["thm:martingale-representation"]
 area = "probability/brownian"
 
 [[node]]
-label = "thm:second-ftap-converse"
-title = "Second FTAP: uniqueness implies completeness"
-statement = "If a discrete-time market has a unique equivalent martingale measure, then it is complete, so that the market is complete if and only if the measure is unique."
-uses = ["thm:market-completeness", "thm:second-ftap"]
-area = "market"
-
-[[node]]
 label = "thm:semistatic-ftap"
 title = "Semistatic FTAP with entropy"
 statement = "Open (MF-OP-005): whether a semistatic no-arbitrage criterion is equivalent to the existence of an equivalent martingale measure of finite relative entropy that is calibrated to the observed option prices."
@@ -327,15 +320,16 @@ family = "diffusions"
 [[node]]
 label = "thm:semimartingale-integral"
 title = "The stochastic integral against a semimartingale"
-statement = "For a continuous semimartingale X = M + A and a locally bounded predictable integrand H, the integral ∫H dX exists, is the limit in probability of its Riemann sums and is a semimartingale; the library's stochastic integral is Brownian only (def:ito-integral-clm), and this node is the gap that keeps the general fundamental theorems out of reach."
+statement = "For a continuous semimartingale X = M + A and a locally bounded predictable integrand H, the integral ∫H dX exists, is the limit in probability of its Riemann sums and is a semimartingale; the admissible limits in thm:continuous-nflvr use localized gains and do not supply this stochastic integral."
 uses = ["def:ito-integral-clm", "thm:levy-characterization"]
 area = "probability/martingales"
 
 [[node]]
 label = "thm:delbaen-schachermayer"
 title = "Delbaen–Schachermayer: no free lunch with vanishing risk"
-statement = "For a locally bounded semimartingale price process, no free lunch with vanishing risk holds if and only if there is an equivalent local martingale measure; the library proves only that an equivalent martingale measure excludes simple arbitrage (thm:continuous-ftap)."
-uses = ["thm:continuous-ftap", "thm:semimartingale-integral", "thm:dmw-multi-asset"]
+statement = "For a locally bounded semimartingale price process, possibly with jumps, no free lunch with vanishing risk for admissible stochastic integrals holds if and only if there is an equivalent local martingale measure. The continuous-path theorem for limits of localized gains is thm:continuous-nflvr."
+uses = ["thm:continuous-nflvr", "thm:semimartingale-integral", "thm:dmw-multi-asset"]
+core = ["mf-continuous-nflvr", "mf-market-continuous-ftap"]
 area = "market"
 
 # The objects the catalogued open problems need before they can be stated in Lean
@@ -492,14 +486,6 @@ title = "Conditional variance of the average-strike payoff difference"
 statement = "For the Black–Scholes discrete average-strike call write X = S_T − A and condition on the standardized Brownian contrast Z. Bound the price gap by the discounted square root of E[Var(X | Z)] and express that variance using conditional lognormal second moments."
 uses = ["thm:asian-price-bounds"]
 core = ["mf-asian-avgstrike-expsum-gaussian-positive-part", "mf-asian-avgstrike-conditioning-lower-bound", "mf-asian-avgstrike-one-fixing-market-price", "mf-asian-avgstrike-bs-conditioning-bound"]
-area = "valuation/diffusions"
-family = "diffusions"
-
-[[node]]
-label = "thm:bs-pricing-measure-unique-general"
-title = "Black–Scholes: the pricing measure is unique for every density"
-statement = "In the Black–Scholes market every pricing measure up to the horizon that has a density with respect to the Girsanov measure of θ = (m − r)/σ, whether or not that density is square-integrable, agrees with the Girsanov measure on the information at the horizon, and so prices the European call at the Black–Scholes price."
-uses = ["thm:bs-pricing-measure-l2", "thm:girsanov-brownian-characterisation"]
 area = "valuation/diffusions"
 family = "diffusions"
 

@@ -115,6 +115,7 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
 * `Market.priceₗ`: the price as a linear map on the classes of contracts up to static equivalence
   with integrable deflated present value.
 * `Market.price_eq_of_map_observation_eq`: law invariance of the price.
+* `Market.deflator_mul_priceAt` recovers the conditional value of the deflated cash flows.
 * `Market.integral_deflator_mul_priceAt`: the deflated price at `t` averages to the price.
 * `Market.price_pay_withNumeraire`: the price is invariant under the change of numéraire.
 * `Market.price_pay_eq_statePricePricing`: on a finite sample space the price of a payment is
@@ -525,16 +526,26 @@ noncomputable def priceAt (M : Market ι Ω) (Q : Measure Ω) (t : ℝ≥0) (c :
   fun ω ↦ Q[fun ω' ↦ c.pathPV (fun s ↦ M.deflator s ω') (scenarioAt M.asset ω') | M.𝓕 t] ω
     / M.deflator t ω
 
+/-- A conditional contract price is observable at the pricing date. -/
+lemma measurable_priceAt (M : Market ι Ω) (Q : Measure Ω) (t : ℝ≥0) (c : Contract ι) :
+    Measurable[M.𝓕 t] (M.priceAt Q t c) :=
+  stronglyMeasurable_condExp.measurable.div (M.stronglyMeasurable_deflator t).measurable
+
+/-- Deflating a date-`t` contract value recovers the conditional expectation
+of its deflated cash flows, pointwise for the chosen version. -/
+theorem deflator_mul_priceAt (M : Market ι Ω) (Q : Measure Ω) (t : ℝ≥0)
+    (c : Contract ι) (ω : Ω) :
+    M.deflator t ω * M.priceAt Q t c ω =
+      Q[fun ω' ↦ c.pathPV (fun s ↦ M.deflator s ω') (scenarioAt M.asset ω') | M.𝓕 t] ω := by
+  rw [priceAt]
+  field_simp [(M.deflator_pos t ω).ne']
+
 /-- **The deflated price at `t` averages to the price**:
 `𝔼_Q[(N 0 / N t) · price_t c] = price c`, by the tower property (`integral_condExp`). -/
 theorem integral_deflator_mul_priceAt (M : Market ι Ω) (Q : Measure Ω) [IsFiniteMeasure Q]
     (t : ℝ≥0) (c : Contract ι) :
     ∫ ω, M.deflator t ω * M.priceAt Q t c ω ∂Q = M.price Q c := by
-  have h (ω : Ω) : M.deflator t ω * M.priceAt Q t c ω
-      = Q[fun ω' ↦ c.pathPV (fun s ↦ M.deflator s ω') (scenarioAt M.asset ω') | M.𝓕 t] ω := by
-    rw [priceAt]
-    field_simp [(M.deflator_pos t ω).ne']
-  simp_rw [h]
+  simp_rw [M.deflator_mul_priceAt]
   exact integral_condExp (M.𝓕.le t)
 
 /-! ### Change of numéraire -/

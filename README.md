@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1173 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1136 are proved in
+The [corpus](docs/glossary.md#corpus) records 1210 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1173 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 18 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -47,13 +47,21 @@ the Lean statements of selected results below and describes the scope of each.
   two Itô processes on one Brownian motion with continuous adapted coefficients; Lévy's characterization; Girsanov's theorem for
   bounded θ; martingale representation; for Lipschitz coefficients, a unique fixed point of the
   SDE's Picard map.
-- **No arbitrage.** The fundamental theorems of asset pricing on a finite space, and for one real
-  asset on any probability space (Dalang–Morton–Willinger).
-- **Black–Scholes.** The PDE from Feynman–Kac and a canonical call value. With positive spot,
-  strike, volatility and maturity, this is the market price under pricing measures with a
-  square-integrable density relative to the Girsanov measure. Among holdings square-integrable
-  for the discounted stock’s bracket measure, it equals the terminal superreplication cost and
-  funds the terminal delta hedge.
+- **No arbitrage.** Both [fundamental theorems of asset pricing](docs/ftap.md) for finitely
+  many assets and trading dates on a general probability space. For continuous paths, no free
+  lunch with vanishing risk for limits of localized gains is equivalent to the existence of an
+  equivalent local martingale law. A measurable claim bounded below has a finite superhedge
+  under this condition exactly when it is integrable under every such law. The least cost is
+  the supremum of these expectations. Under this condition, uniqueness on terminal
+  information is equivalent to bounded replication of every bounded terminal claim.
+  In the natural filtration of one Brownian motion, a separate theorem characterizes
+  replication by price integrals. The minimum root-mean-square hedging error gives
+  the sharp bound on price changes per unit of L² change in the pricing density.
+- **Black–Scholes.** The PDE from Feynman–Kac and a unique pricing law on terminal information.
+  For positive spot, strike, volatility and maturity, all pricing measures give the canonical
+  call and put values. The call price equals the terminal superreplication cost for holdings
+  square-integrable under the stock's bracket measure and funds the terminal delta hedge.
+  An admissible trading gain plus that price tracks the discounted call value through expiry.
 - **Contracts.** The compiler turns piecewise-linear expressions in one terminal price into a
   bond, a forward and calls. Their path values agree whenever the terminal price is nonnegative.
   Under a pricing measure with a deterministic numéraire, the prices of those instruments give
@@ -85,10 +93,14 @@ the Lean statements of selected results below and describes the scope of each.
 - **Reduced cores.** Eighteen of the results prove less than the theorem they are named after.
   The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
   and assumptions for every one, including the Brownian iterated-logarithm projection.
-- **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon;
-  that t ↦ Z_t is a martingale is not stated. In the Brownian market only completeness ⇒ uniqueness of the pricing
-  measure is proved, and the hedge of a general claim is not identified with a formula
+- **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon.
+  The martingale property of the density process is still open in that generality.
+  A formula for the integrand of a general Brownian claim remains open
   (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
+  The continuous-path pricing theorems use limits of localized gains. Identifying them
+  with admissible semimartingale integrals and handling jumps remain open
+  ([#503](https://github.com/formal-applied-math/mathfinlib/issues/503),
+  [#505](https://github.com/formal-applied-math/mathfinlib/issues/505)).
   Itô's formula covers a finite state driven by a finite Brownian family on one filtration, for
   tests with bounded derivatives; a C² test with no bound is handled stopped at exit times from
   balls, with the martingale part not identified.
