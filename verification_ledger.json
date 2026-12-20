@@ -3328,12 +3328,26 @@
       "input_hash": "ec99799db25b8ac16e324209283ebbc2e23537ae49ab1eab804b44bc49bf1984",
       "verified_at_commit": "4d47722"
     },
+    "mf-dcf-adjusted-continuation": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-20",
+      "elapsed_s": 2.5,
+      "input_hash": "2de0d539b1f8782319cf8a00a8b1f2da7db778b7634a34e369814754d1de7ee1",
+      "verified_at_commit": "924d79d"
+    },
     "mf-dcf-binomial-proportional-value": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-19",
       "elapsed_s": 2.0,
       "input_hash": "67df15166e29610a1d286a44edb006702b5f7b8d6df4d0da2b4a79e117b14d56",
       "verified_at_commit": "4d47722"
+    },
+    "mf-dcf-bounded-price-dividend": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-20",
+      "elapsed_s": 5.0,
+      "input_hash": "92b7257deb0547f43bb1dbaf04604ac8fefc14bb080236fbe22ad5605df7a5ff",
+      "verified_at_commit": "924d79d"
     },
     "mf-dcf-conditional-market-price": {
       "benchmark_file": "dcf.json",
@@ -3377,12 +3391,54 @@
       "input_hash": "4173c87ff2661b1247a3db3ca72052945c4ee0646875683a7e3b66a3ee7cbbe2",
       "verified_at_commit": "9c0ca240"
     },
+    "mf-dcf-market-value-debt-uniqueness": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-20",
+      "elapsed_s": 2.6,
+      "input_hash": "1f66dfc5cdf011fe3a558ff48250ead174dceddb46e3651fd27b25152b92d297",
+      "verified_at_commit": "924d79d"
+    },
     "mf-dcf-miles-ezzell-adjustment": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-20",
       "elapsed_s": 2.0,
       "input_hash": "47a15cc3a59c0193bb1b81a4fee47212393db6a33ea6f3d8d1df73ee0c65bc3f",
       "verified_at_commit": "9c0ca240"
+    },
+    "mf-dcf-miles-ezzell-constant-value-exists": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-20",
+      "elapsed_s": 2.6,
+      "input_hash": "f2015a52175d07d5ddc364ff71b469313e496847c03e0a2f6876ead7a8c609d9",
+      "verified_at_commit": "924d79d"
+    },
+    "mf-dcf-miles-ezzell-perpetual-from-unlevered": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-20",
+      "elapsed_s": 2.6,
+      "input_hash": "4baaced5e02e69b1dee77875586a49d0beffd22b1f14d03733ec55ecc5479215",
+      "verified_at_commit": "924d79d"
+    },
+    "mf-dcf-miles-ezzell-residual-identity": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-20",
+      "elapsed_s": 2.6,
+      "input_hash": "16ab894dc21cb0d609a5e50e09053294fe316e0528a2bd19081a5555779cab15",
+      "verified_at_commit": "924d79d"
+    },
+    "mf-dcf-perpetual-equivalences": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-20",
+      "elapsed_s": 2.6,
+      "input_hash": "81460cb95fc8a626502d89ad2942174078f6f372c88b93febdcd3fdd594a1103",
+      "verified_at_commit": "924d79d"
+    },
+    "mf-dcf-positive-martingale-limits": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-20",
+      "elapsed_s": 2.5,
+      "input_hash": "9503a6686c7482c259b67a3ca0c98d27da59352584a6bd9db618f7e062c23dd8",
+      "verified_at_commit": "924d79d"
     },
     "mf-dcf-theorem-1-1": {
       "benchmark_file": "dcf.json",
@@ -3418,6 +3474,13 @@
       "elapsed_s": 2.1,
       "input_hash": "954124927510c619c37203c00de3eee1c2b384064b6be45e797d9b45e05b3e0c",
       "verified_at_commit": "4d47722"
+    },
+    "mf-dcf-valuation-eq-iff-conditional-transversality": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-20",
+      "elapsed_s": 2.4,
+      "input_hash": "cb33e81a5961886bac3f79f5282a00ad2980f477baf5ddef1aef7ea80074ebd1",
+      "verified_at_commit": "924d79d"
     },
     "mf-deferred-mortality-probability": {
       "benchmark_file": "actuarial.json",
