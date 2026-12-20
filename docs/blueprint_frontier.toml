@@ -309,8 +309,8 @@ core = ["bm-reflected-ou-half-normal", "sc-reflected-sde-strong-solution"]
 label = "thm:delbaen-representation"
 title = "Delbaen's representation of coherent risk measures"
 statement = """A coherent risk measure on L^∞(Ω, P) with the Fatou property is the supremum of \
-E_Q[X] over a set of probability measures Q ≪ P (Delbaen 2002). The library proves the finite \
-state space case (thm:coherent-risk-representation) and the dual form of expected shortfall \
+E_Q[X] over a set of probability measures Q ≪ P (Delbaen 2002). The library proves the analogous finite-state \
+dual representation (thm:coherent-risk-representation) and the dual form of expected shortfall \
 on any probability space."""
 uses = ["thm:coherent-risk-representation", "thm:expected-shortfall-dual"]
 lean = "MathFinLibFrontier.delbaen_representation"

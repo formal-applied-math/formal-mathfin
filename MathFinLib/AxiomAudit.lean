@@ -3680,6 +3680,30 @@ end MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SVI.exists_market_of_butterflyFreeFormula
 
+/-- info: 'MathFinLib.SVI.exists_market_of_naturalVarianceGate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.exists_market_of_naturalVarianceGate
+
+/-- info: 'MathFinLib.SVI.exists_market_of_jwFix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.exists_market_of_jwFix
+
+/-- info: 'MathFinLib.SVI.naturalOfRaw_rawOfNatural' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.naturalOfRaw_rawOfNatural
+
+/-- info: 'MathFinLib.SVI.rawOfNatural_naturalOfRaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.rawOfNatural_naturalOfRaw
+
+/-- info: 'MathFinLib.SVI.variance_rawOfJWFix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.variance_rawOfJWFix
+
+/-- info: 'MathFinLib.SVI.jwOfRaw_rawOfJWFix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.jwOfRaw_rawOfJWFix
+
 /-! ### The market FTAP and finite-grid superhedging -/
 
 /-- info: 'MathFinLib.Market.superhedgingPrice_isLUB_price_onGrid' depends on axioms:

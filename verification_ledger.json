@@ -6403,10 +6403,10 @@
     },
     "mf-ssvi-tail-condition": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-19",
-      "elapsed_s": 2.9,
-      "input_hash": "c7131aef456977c04b6aed8a453fab3443be9e4ec76b9b951dcdbd86b6c3f698",
-      "verified_at_commit": "4d47722"
+      "date": "2026-12-20",
+      "elapsed_s": 2.8,
+      "input_hash": "8151fe6bc3e8c611fbabd2b8dfef2208fc6c46b6e4e4e4d9bcd41cf6cf40c3b2",
+      "verified_at_commit": "e64f60c"
     },
     "mf-state-price-pricing-linear": {
       "benchmark_file": "no_arbitrage.json",
@@ -6596,6 +6596,13 @@
       "elapsed_s": 2.6,
       "input_hash": "62596527cab626fc8c517e7d7686e18f1323be084efd4c0e5250d5cca85798a2",
       "verified_at_commit": "4d47722"
+    },
+    "mf-svi-jw-reparametrisation": {
+      "benchmark_file": "volatility_smile.json",
+      "date": "2026-12-20",
+      "elapsed_s": 4.1,
+      "input_hash": "6ae375940a856c409d5b582bb88f8edb1bebe06dbc1d98361950d00004b2a35e",
+      "verified_at_commit": "e64f60c"
     },
     "mf-svi-slice-shape": {
       "benchmark_file": "volatility_smile.json",

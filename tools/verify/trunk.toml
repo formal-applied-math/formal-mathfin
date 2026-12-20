@@ -193,3 +193,8 @@ members = ["MathFinLib.Cox.premiumLeg"]
 concept = "SVI call price and normalized Black formula"
 canonical = "MathFinLib.SVI.bsSmile"
 members = ["MathFinLib.SVI.blackCall"]
+
+[[duplicate]]
+concept = "Expected-value loading as a scaled contract value"
+canonical = "MathFinLib.Contracts.Contract.value"
+members = ["MathFinLib.expectedValuePremium"]
