@@ -13,14 +13,16 @@ public import MathFinLib
 A finite-dimensional state is driven by a finite Brownian family, from a time-zero measurable
 random state. Its drift and diffusion rates are continuous and adapted. The payoff test has
 bounded first and second derivatives and uniformly continuous Hessian. If its Itô drift
-vanishes and trading stops within each payoff exposure's energy budget, the stopped payoff is
+vanishes and the stopping time respects each exposure's energy budget, the stopped payoff is
 integrable and has the same expected value as its integrable initial value.
 
 The inputs are the model's Brownian family, adapted rates, initial state, payoff and stopping
 rule. The energy scales refer to the actual payoff-weighted diffusion rates. The result applies
-on the finite horizon and allows unbounded coefficients. The same construction gives
-a hedge for any spatial `C²` payoff with vanishing Itô drift. On almost every path,
-all sufficiently large spatial cutoffs give the hedge throughout the horizon.
+on the finite horizon and allows unbounded coefficients. For any spatial `C²` payoff with
+vanishing Itô drift, the change in payoff is the sum of Brownian integrals of its cutoff
+gradient exposures. On almost every path, all sufficiently large spatial cutoffs give
+the same sum throughout the horizon. A trading interpretation would require a market
+in which those exposures can be realized by a self-financing portfolio.
 -/
 
 @[expose] public section
@@ -93,9 +95,9 @@ theorem expectedPayoff_beforeEnergyStop (hB : IsBrownianFamily B ℱ μ)
   exact Finset.sum_eq_zero fun j _ ↦ hMean i j
 
 /-- When a spatial `C²` payoff has vanishing Itô drift, its change since inception is
-replicated by the cutoff delta exposures. Almost every state path admits a cutoff radius
-above which these hedges agree simultaneously at every time up to the horizon. -/
-theorem payoffChange_eq_cutoffGains (hB : IsBrownianFamily B ℱ μ)
+the sum of the Brownian integrals of its cutoff gradient exposures. Almost every path
+admits a cutoff radius above which the sums agree at all times up to the horizon. -/
+theorem payoffChange_eq_cutoffIntegrals (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))
     (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)
     (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)

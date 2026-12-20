@@ -65,8 +65,8 @@ Each application states what the library supplies and what it does not.
   a stopped payoff with a random initial state.
 * `Applications.GaussianRiskReport`: VaR, expected shortfall and the diversification benefit of a
   two-position Gaussian book.
-* `Applications.LocalItoEnergy`: expected payoff for a random initial state when trading stops
-  within a budget for the integrated squared exposures.
+* `Applications.LocalItoEnergy`: expected payoff under a budget for integrated squared exposures
+  and a stochastic integral representation when the Itô drift vanishes.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.
 * `Applications.PayerSwap`: a par payer swap valued just before and after settling its first
   coupon.

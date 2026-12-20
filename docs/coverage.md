@@ -780,9 +780,11 @@ one filtration with the joint future increments independent of the past; it repl
 state `Y` driven by the family, `ito_formula` (`CommonItoFormula.lean`): for a test function with
 bounded first and second derivatives and uniformly continuous Hessian, `f(Y_T)` is `f(y)` plus the
 integral of `∑ᵢ ∂ᵢf aⁱ + ½ ∑ᵢₖ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`, plus `∑ᵢⱼ ∫ ∂ᵢf bⁱʲ dBⱼ`; the same at a random
-time and for the stopped process (`CommonItoTime.lean`). `ito_formula_localised` removes the
-bound: for any `C²` function, started inside the `ℓ¹`-ball of radius `n`, at the exit time of the
-ball, the formula holds with a martingale part that is integrable with mean zero.
+time and for the stopped process (`CommonItoTime.lean`). For spatial `C²` functions,
+`ito_formula_localised` gives an integrable mean-zero remainder at the infimum of
+rational times when the state's `ℓ¹` norm is at least `n`, with default `T`. The stop is
+zero if the state starts on or outside the boundary. It can miss an isolated touch at
+an irrational time.
 
 The subsequent [local Brownian integrals](#local-brownian-integrals) construction gives
 the full-horizon identity for spatial C² functions and continuous adapted coefficients,
