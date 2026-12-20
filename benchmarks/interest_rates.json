@@ -2252,6 +2252,37 @@
       }
     },
     {
+      "id": "mf-jy-gaussian-yoy-caplet",
+      "name": "Year-on-Year Inflation Caplet for Two Gaussian Account Fixings",
+      "domain": "mathematical_finance",
+      "description": "The nominally discounted positive part of the gross inflation index ratio minus a positive strike has the Black price for two exchange-rate index fixings. The nominal and real log accounts and exchange shocks are affine Wiener integrals on one payment horizon. Earlier kernels stop at fixing. The starting index and log-ratio variance must be positive. The forward includes the covariance adjustment from the nominal discount. This is a Gaussian terminal model.",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.JarrowYildirimVariance\n\nopen MathFinLib MathFinLib.Inflation.JarrowYildirim MeasureTheory ProbabilityTheory\nopen scoped NNReal InnerProductSpace\n\n/-- A gross-ratio call on two Gaussian index fixings with payment at T. -/\ntheorem jy_gaussian_yoy_caplet {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B Q)\n    (T : ℝ≥0) (S : Set.Icc (0 : ℝ≥0) T)\n    (g n r G N R : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))\n    (I u v m b K : ℝ) (hI : 0 < I) (hK : 0 < K) :\n    let g₁ := stoppedKernel S T g\n    let n₁ := stoppedKernel S T n\n    let r₁ := stoppedKernel S T r\n    let A := jyAccount hB T m N\n    let X := jyIndexTerminal hB T g₁ I (jyAccount hB T u n₁) (jyAccount hB T v r₁)\n    let Y := jyIndexTerminal hB T G I A (jyAccount hB T b R)\n    let f := G + N - R - (g₁ + n₁ - r₁)\n    let a := m - b - ⟪G, G⟫_ℝ / 2 - (u - v - ⟪g₁, g₁⟫_ℝ / 2)\n    0 < ‖f‖ → (∫ ω, max (Y ω / X ω - K) 0 / A ω ∂Q) =\n      Real.exp (-m + ‖N‖ ^ 2 / 2) *\n        blackCaplet (Real.exp (a - ⟪f, N⟫_ℝ + ‖f‖ ^ 2 / 2)) K ‖f‖ 1 1 := by\n  intro g₁ n₁ r₁ A X Y f a hf\n  exact jyYoyCaplet_price hB T g₁ n₁ r₁ G N R I u v m b K hI hK hf\n"
+      },
+      "metadata": {
+        "reference": "Jarrow and Yildirim (2003), pp. 337-358, and Brigo and Mercurio (2006), section 15.3.",
+        "citations": [
+          {
+            "key": "JarrowYildirim2003",
+            "locator": "pp. 337-358"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "§15.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full proof for the stated Gaussian kernel model. jyYoyCaplet_price combines jyIndexTerminal at both dates and derives the standardized law under the nominal payment measure. The gross strike is one plus the net strike. HasJYLoadings.forwardLaw separately derives the one-date log-index shock variance jyVariance given six integrated covariances. No construction of the correlated three-process SDE or all-times drift theorem is claimed.",
+        "provenance": {
+          "source": "model-assisted",
+          "upstream": "MathFinLib.Models.Rates.JarrowYildirimDynamics and MathFinLib.Pricing.WienerIntegralNumeraireDrift",
+          "note": "Developed for Huishu Xue. Uses the payment measure to derive the log-ratio law.",
+          "model": "OpenAI Codex"
+        }
+      }
+    },
+    {
       "id": "mf-jy-inflation-identification",
       "name": "Jarrow-Yildirim Identification and the Real-Rate Mean Shift rho_rI*sigma_r*sigma_I*S at One Horizon",
       "domain": "mathematical_finance",

@@ -4379,6 +4379,18 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Inflation.JarrowYildirim.indexLinkedBond_realCurve_price
 
+/-- info: 'MathFinLib.Inflation.JarrowYildirim.HasJYLoadings.forwardLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Inflation.JarrowYildirim.HasJYLoadings.forwardLaw
+
+/-- info: 'MathFinLib.Inflation.JarrowYildirim.jyIndexTilt_eq_forwardMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Inflation.JarrowYildirim.jyIndexTilt_eq_forwardMeasure
+
+/-- info: 'MathFinLib.Inflation.JarrowYildirim.jyRealRate_drift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Inflation.JarrowYildirim.jyRealRate_drift
+
 /-! ## The backtest: the binomial count of exceptions and their independence; the futures hedge ratio -/
 
 /-- info: 'MathFinLib.probability_of_exception' depends on axioms: [propext, Classical.choice, Quot.sound] -/

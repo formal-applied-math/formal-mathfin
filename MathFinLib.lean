@@ -905,6 +905,8 @@ public import MathFinLib.Models.Rates.OvernightCompounding
 public import MathFinLib.Models.Rates.JarrowYildirim
 -- Jarrow-Yildirim: the identification and the real-rate drift shift (eq. 17.9)
 public import MathFinLib.Models.Rates.JarrowYildirimDynamics
+public import MathFinLib.Models.Rates.JarrowYildirimDrift
+public import MathFinLib.Models.Rates.JarrowYildirimVariance
 -- ABCD instantaneous volatility: closed-form integrated variance over a window
 public import MathFinLib.Models.Rates.ABCDVolatility
 -- GSR (Gaussian short rate): two-piece piecewise-constant-volatility bond price

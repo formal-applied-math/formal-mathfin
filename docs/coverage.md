@@ -6456,6 +6456,24 @@ The constant-volatility Ho–Lee case is in
 [HJMHoLee](../MathFinLib/Models/Rates/HJMHoLee.lean).
 Construction for an arbitrary initial curve is a separate problem.
 
+### Gaussian inflation ratios and caplets
+
+Huishu Xue's [Jarrow–Yildirim development](../MathFinLib/Models/Rates/JarrowYildirimVariance.lean)
+prices the positive part of the gross index ratio minus a positive strike. The difference
+between the two log-index loadings gives the Gaussian variance. Tilting by the nominal
+payment discount shifts its mean by the covariance with the log account.
+The corpus entry `mf-jy-gaussian-yoy-caplet` records this Gaussian-kernel price.
+
+`JYDrivers` links the accumulated nominal and real accounts and the index path to the
+Gaussian representation at each fixing. The construction from three independent
+Brownian drivers uses a positive-semidefinite correlation matrix, including singular
+matrices. `jyForward_condExp` gives the conditional index and bond-ratio identity for
+positive discounts and integrable weighted payoffs.
+[JarrowYildirimDrift](../MathFinLib/Models/Rates/JarrowYildirimDrift.lean) derives the
+real-rate drift adjustment under the nominal measure on the finite horizon, given the
+real-measure short-rate equation and its integrability. A common-filtration level
+forward-index SDE with the combined variance identity remains in #605.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
