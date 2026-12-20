@@ -48,16 +48,16 @@ sign it does not belong yet. That is a conversation with the maintainer, not a m
 The next rungs, each carried by an open issue; the blueprint's
 [frontier](glossary.md#frontier) states them as results.
 
-* **The spine's open seams.** The multi-dimensional martingale representation ([#180](https://github.com/formal-applied-math/formal-mathfin/issues/180)), the
-  converse of the second fundamental theorem in continuous time ([#181](https://github.com/formal-applied-math/formal-mathfin/issues/181)), Clark–Ocone ([#182](https://github.com/formal-applied-math/formal-mathfin/issues/182)),
-  and the bridges between the Wiener and Itô integrals ([#366](https://github.com/formal-applied-math/formal-mathfin/issues/366), partly blocked on Doob–Meyer
+* **The spine's open seams.** The multi-dimensional martingale representation ([#180](https://github.com/formal-applied-math/mathfinlib/issues/180)), the
+  converse of the second fundamental theorem in continuous time ([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)), Clark–Ocone ([#182](https://github.com/formal-applied-math/mathfinlib/issues/182)),
+  and the bridges between the Wiener and Itô integrals ([#366](https://github.com/formal-applied-math/mathfinlib/issues/366), partly blocked on Doob–Meyer
   upstream).
 * **Interest rates.** The CMS convexity adjustment under the payment-date forward measure
-  ([#303](https://github.com/formal-applied-math/formal-mathfin/issues/303)), then the Heath–Jarrow–Morton drift condition through the stochastic Fubini theorems
-  ([#138](https://github.com/formal-applied-math/formal-mathfin/issues/138), [#142](https://github.com/formal-applied-math/formal-mathfin/issues/142)–[#145](https://github.com/formal-applied-math/formal-mathfin/issues/145); [`hjm-program.md`](hjm-program.md)).
-* **Jumps.** A jump-diffusion with jumps, built from the compound Poisson law ([#305](https://github.com/formal-applied-math/formal-mathfin/issues/305)), then the
-  Itô–Lévy formula ([#132](https://github.com/formal-applied-math/formal-mathfin/issues/132)) and the pricing PIDE ([#133](https://github.com/formal-applied-math/formal-mathfin/issues/133)).
-* **Every price through the pricing functional** ([#450](https://github.com/formal-applied-math/formal-mathfin/issues/450)): the model families priced as markets.
+  ([#303](https://github.com/formal-applied-math/mathfinlib/issues/303)), then the Heath–Jarrow–Morton drift condition through the stochastic Fubini theorems
+  ([#138](https://github.com/formal-applied-math/mathfinlib/issues/138), [#142](https://github.com/formal-applied-math/mathfinlib/issues/142)–[#145](https://github.com/formal-applied-math/mathfinlib/issues/145); [`hjm-program.md`](hjm-program.md)).
+* **Jumps.** A jump-diffusion with jumps, built from the compound Poisson law ([#305](https://github.com/formal-applied-math/mathfinlib/issues/305)), then the
+  Itô–Lévy formula ([#132](https://github.com/formal-applied-math/mathfinlib/issues/132)) and the pricing PIDE ([#133](https://github.com/formal-applied-math/mathfinlib/issues/133)).
+* **Every price through the pricing functional** ([#450](https://github.com/formal-applied-math/mathfinlib/issues/450)): the model families priced as markets.
 
 ## What the literature says (2026-11-26)
 

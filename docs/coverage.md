@@ -39,7 +39,7 @@ class is square-integrable for the discounted stock's bracket measure. The Itô 
 and discounted market asset agree almost surely at each date up to maturity. In this
 holding class the canonical price funds the unique terminal replicating holding, which
 equals the delta almost everywhere for the bracket measure. See
-[`ArbitrageFreePrice.lean`](../MathFin/Models/BlackScholes/ArbitrageFreePrice.lean).
+[`ArbitrageFreePrice.lean`](../MathFinLib/Models/BlackScholes/ArbitrageFreePrice.lean).
 
 ## Cashflow prices for trees, barriers and bonds
 
@@ -88,7 +88,7 @@ The CLT uses the true variance; no studentized interval or time-discretization b
 
 To supply a payoff directly, construct `TerminalClaim.onAsset i T g hg`, where `hg` proves
 `Measurable g`. Apply `hQ.monteCarlo_european` with the money-market hypothesis, payoff L2,
-terminal simulation law and independence. The [checked API examples](../MathFinTest/TerminalClaim.lean)
+terminal simulation law and independence. The [checked API examples](../MathFinLibTest/TerminalClaim.lean)
 include a sine payoff and a call estimator on the library's canonical normal sequence space.
 
 ## Heston characteristic function
@@ -117,7 +117,7 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 ### The discrete-dividend process layer (2026-12-20)
 
 One `full` entry in `benchmarks/black_scholes.json`, `mf-dividend-process-layer`, module
-`MathFin/Models/BlackScholes/DividendProcess.lean`. No blueprint node (no upstream issue; the
+`MathFinLib/Models/BlackScholes/DividendProcess.lean`. No blueprint node (no upstream issue; the
 entry lands through what its proof cites: the parity theorem composes the library parity
 `value_europeanCall_sub_put_of_integral` — blueprint tag `thm:put-call-parity` — with the
 dividend strike maps and the Girsanov pricing measure of `thm:bs-call`).
@@ -162,7 +162,7 @@ entry states. Repo/borrow rate stays a reparametrisation of the carry slot in
 
 ### Gocsei-Sahel spot/strike proxy for one discrete dividend (2026-12-19)
 
-Corpus `mf-gocsei-sahel-proxy`: `MathFin/Models/BlackScholes/SpotStrikeProxy.lean`. The
+Corpus `mf-gocsei-sahel-proxy`: `MathFinLib/Models/BlackScholes/SpotStrikeProxy.lean`. The
 first-order content of the Gocsei–Sahel spot/strike adjustment (arXiv:1008.3880,
 §§2–3.2 and Proposition A.1): `gsDividendSensitivity` proves the
 Gaussian continuation formula’s derivative in the dividend at zero is `-e^{-rt} Phi(d_1 - sigma t/sqrt T)`
@@ -243,7 +243,7 @@ exercise time. Without dividends the value is a market price in the limit: the A
 price of the Black–Scholes market at horizon `T`, under the Girsanov pricing measure of that
 horizon, tends to `V(S₀)` as `T → ∞` (`tendsto_americanPrice_market_brownianPerpetualPut`); no
 single pricing measure on the infinite horizon is constructed. See
-[`PerpetualPut.lean`](../MathFin/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean).
+[`PerpetualPut.lean`](../MathFinLib/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean).
 
 ### The uniform law on a triangle is completely mixable (2026-12-13)
 
@@ -261,8 +261,8 @@ midpoint homotheties (`TriangleMix.isSelfSimilar`), and integer tables on the si
 cells, `n + 1` for `n` points, are checked by the kernel (`decide +kernel`). Reported unrefereed
 results on the same problem (Grunspan: convex quadrilaterals; Boulden: centrally symmetric
 bodies) are recorded in the MF-OP-016 record, not checked here. See
-[`SelfSimilar.lean`](../MathFin/Risk/CompleteMixability/SelfSimilar.lean) and
-[`Triangle.lean`](../MathFin/Risk/CompleteMixability/Triangle.lean).
+[`SelfSimilar.lean`](../MathFinLib/Risk/CompleteMixability/SelfSimilar.lean) and
+[`Triangle.lean`](../MathFinLib/Risk/CompleteMixability/Triangle.lean).
 
 ### The uniform law on a parallelotope is completely mixable (2026-12-12)
 
@@ -277,13 +277,13 @@ proves the parallelotope case of MF-OP-016, odd `n` included. The result for a g
 `JointlyMixable.map_affineMap` replaces the real-line `JointlyMixable.map_affine`, and
 `measurePreserving_cond_of_image_eq` replaces `measurePreserving_of_preimage_eq`; the symmetric
 case no longer asks for `C` to be measurable. See
-[`Parallelotope.lean`](../MathFin/Risk/CompleteMixability/Parallelotope.lean).
+[`Parallelotope.lean`](../MathFinLib/Risk/CompleteMixability/Parallelotope.lean).
 
 ### Strict American premium over the European put (2026-12-11)
 
 The `reduced_core` entry `mf-american-put-premium-strict` in `benchmarks/american_options.json`
 exports the priced inequality below. The companion results are in
-`MathFin/Models/BlackScholes/American/PremiumStrict.lean`.
+`MathFinLib/Models/BlackScholes/American/PremiumStrict.lean`.
 
 Proved:
 - `bsPutFormula_lt_intrinsic_of_deep_in_the_money`: the closed-form European put is strictly below its
@@ -297,7 +297,7 @@ Proved:
   `bsPutFormula_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold` on the constructed Brownian model's
   usual filtration. In the normalization `K = 1`, `q = 0`, `σ = √2`,
   `canonicalStockBoundary_pos` gives a nonempty exercise region.
-- `MathFin.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money`:
+- `MathFinLib.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money`:
   the market price of the European put equals `bsPutFormula` at the Girsanov pricing measure
   (`price_europeanPut_constGirsanovMeasure`) and is strictly below the tower value on the
   deep-in-the-money strip.
@@ -349,7 +349,7 @@ than this theorem requires.
 ### Sample Sharpe ratio and CAGR identities (2026-12-11)
 
 The `full` entry `mf-sample-sharpe-cagr-annualized-vol` exports two deterministic identities
-from `MathFin/Choice/Performance/BacktestStatistics.lean`. For a nonempty return sample, its
+from `MathFinLib/Choice/Performance/BacktestStatistics.lean`. For a nonempty return sample, its
 sample Sharpe statistic equals `√p · sharpeRatio` evaluated at the sample mean and standard
 deviation with divisor `n`. For positive initial and final wealth, the CAGR expression equals
 `exp((p/n) · (ln E_final − ln E_init)) − 1`. An annual rate uses positive frequency and an
@@ -363,7 +363,7 @@ zero final wealth gives a total-loss rate of `−1`.
 ### Bates terminal characteristic function (2026-12-10)
 
 Entry `mf-bates-characteristic-function`, module
-[`Bates.lean`](../MathFin/Models/StochVol/Bates.lean), advances #137 and `thm:bates-terminal-cf`.
+[`Bates.lean`](../MathFinLib/Models/StochVol/Bates.lean), advances #137 and `thm:bates-terminal-cf`.
 For an actual Heston state at a fixed deterministic maturity, an independent Poisson sum
 of Gaussian log-jumps with its exponential compensator subtracted has characteristic
 function equal to the Heston trap formula times the compensated jump factor. The count is
@@ -385,12 +385,12 @@ European call price and the closed-form Black–Scholes price is bounded by `C/n
 from an explicit no-arbitrage cutoff. The constant is uniform in positive spot.
 The proof uses the existing CRR characteristic function, new finite-step drift and
 variance estimates, Fourier inversion of the put payoff, and put–call parity.
-See [`CRRFourierUpper.lean`](../MathFin/Models/Binomial/CRRFourierUpper.lean).
+See [`CRRFourierUpper.lean`](../MathFinLib/Models/Binomial/CRRFourierUpper.lean).
 
 ### The discrete-dividend forward, the ex-date strike map, the escrowed forward (2026-12-11)
 
 One `full` entry in `benchmarks/black_scholes.json`, `mf-discrete-dividend-forward`, module
-`MathFin/Models/BlackScholes/DiscreteDividends.lean`. The theorem carries no blueprint node (no
+`MathFinLib/Models/BlackScholes/DiscreteDividends.lean`. The theorem carries no blueprint node (no
 upstream issue; the entry lands through what its proof cites). Proved: the dividend-adjusted forward from no arbitrage — at the state prices of
 `forward_price_from_no_arbitrage` with the stock constraint reduced by the dividends' present
 value `I`, the fair forward on the terminal value is `F = (S₀ − I)/DF`
@@ -412,7 +412,7 @@ with jumps at dividend dates is outside the scope of this calculation.
 
 One `full` entry in `benchmarks/quantitative_risk_management.json`,
 `mf-garch-ewma-recursion`, module
-`MathFin/Risk/VolatilityForecasting/GarchEwma.lean`. The EWMA recursion specializes
+`MathFinLib/Risk/VolatilityForecasting/GarchEwma.lean`. The EWMA recursion specializes
 GARCH(1,1) at zero intercept. The multi-step forecast `garchForecast` replaces an unknown
 squared return with the current forecast. The benchmark exports the two closed forms
 for Gaussian value-at-risk, including the EWMA weight-decay identity in the volatility
@@ -430,7 +430,7 @@ for changing volatility).
 ### Scalar reflected Lipschitz SDEs (2026-12-10)
 
 One `full` entry in `benchmarks/stochastic_calculus.json`, `sc-reflected-sde-strong-solution`,
-module `MathFin/Probability/Brownian/Reflected/ReflectedLipschitzSDE.lean`
+module `MathFinLib/Probability/Brownian/Reflected/ReflectedLipschitzSDE.lean`
 (`exists_continuous_reflected_lipschitz_sde`). It advances #702. Proved: for Lipschitz `b`, `σ`,
 a Brownian motion with continuous paths on its natural filtration, any horizon `T` and any
 `x₀ ≥ 0`, the equation `dX = b(X)dt + σ(X)dB + dL` reflected at zero has a strong solution
@@ -449,7 +449,7 @@ one process on all of `ℝ≥0`, arbitrary filtrations, non-Lipschitz coefficien
 
 Two `full` entries in `benchmarks/stochastic_calculus.json`. They advance #312 and #186.
 
-`sc-sde-strong-solution-any-horizon`, module `MathFin/Probability/Brownian/Ito/Filtered/SDEGlobal.lean`
+`sc-sde-strong-solution-any-horizon`, module `MathFinLib/Probability/Brownian/Ito/Filtered/SDEGlobal.lean`
 (`exists_continuous_lipschitz_sde`). Proved: for Lipschitz `b`, `σ`, a Brownian motion with
 continuous paths on its natural filtration, any horizon `T` and any `x₀`, there is a predictable,
 square-integrable `X` with almost surely continuous paths on `[0,T]` and an integrand `H = σ(X)`
@@ -460,7 +460,7 @@ continuity assumed) is a fixed point of the Picard map, so any two are indisting
 Gu's `exists_lipschitz_sde_solution`; the uniqueness is new. Not proved: one process on all of
 `ℝ≥0` (the solutions are per horizon), arbitrary filtrations, local-Lipschitz coefficients.
 
-`sc-ito-process-bundled-martingale`, module `MathFin/Probability/Brownian/Ito/ItoIntegralProcessGeneral.lean`
+`sc-ito-process-bundled-martingale`, module `MathFinLib/Probability/Brownian/Ito/ItoIntegralProcessGeneral.lean`
 (`itoProcess_isMartingale`, transported from `CommonProcessGeneral.itoProcess_martingale`). Proved:
 for a general predictable `L²` integrand `φ`, the Itô integral process, with an `𝓕ᴮ_t`-measurable
 representative of its `L²` class at each time, is a `Martingale` in Mathlib's sense for the natural
@@ -472,7 +472,7 @@ exhibited with its three hypotheses inhabited. Not proved: path continuity of th
 ### The Girsanov measure of a predictable market price of risk is an EMM (2026-12-10)
 
 `gir-emm-predictable-novikov` (benchmarks/girsanov_finance.json), `full`: `discounted_isEMM_of_novikov`
-(`MathFin/Pricing/Girsanov.lean`) advances #40 and delivers the blueprint node
+(`MathFinLib/Pricing/Girsanov.lean`) advances #40 and delivers the blueprint node
 `thm:girsanov-continuous-emm`. For a market price of risk `θ` predictable for the natural filtration
 of a Brownian motion with Novikov's condition at `T`, `Q = Z_T·μ` (the Doléans density of the Itô
 integral of `θ`) is equivalent to `μ` and the discounted price `S_0·exp(σB^θ_t − ½σ²t)` is a
@@ -486,7 +486,7 @@ price is the exponential of the drift-corrected process, not the solution of an 
 
 `sc-thm-9.1.8` (benchmarks/stochastic_calculus.json) moves from `reduced_core` to `full`: the
 structure specification whose conclusion was a field is replaced by `girsanov_of_novikov`
-(`MathFin/Probability/Brownian/Girsanov/NovikovGirsanov.lean`). It advances #311 and delivers the
+(`MathFinLib/Probability/Brownian/Girsanov/NovikovGirsanov.lean`). It advances #311 and delivers the
 blueprint node `thm:novikov-girsanov`.
 
 Proved: for a pre-Brownian `B` with measurable coordinates and a predictable `θ` for its natural
@@ -510,7 +510,7 @@ not instances of this one.
 ### The compensated-Poisson integral: mean zero and realized jump variation (2026-12-10)
 
 Three `full` entries (benchmarks/stochastic_calculus.json), modules
-`MathFin/Probability/Jumps/PoissonCompensatedMartingale.lean`, `PoissonCompensatedJumpQV.lean` and
+`MathFinLib/Probability/Jumps/PoissonCompensatedMartingale.lean`, `PoissonCompensatedJumpQV.lean` and
 `PoissonCompensatedProcess.lean`.
 They advance #125 and #126 (node `thm:compensated-poisson-integral`).
 
@@ -545,7 +545,7 @@ martingale (only its mean), and any pathwise statement.
 ### The Brownian family and Itô's formula for a finite state driven by it (2026-12-10)
 
 One new `full` entry, `sc-ito-family-localised` (benchmarks/stochastic_calculus.json), module
-`MathFin/Probability/Brownian/Ito/Filtered/CommonItoLocal.lean` (`ito_formula_localised`); one
+`MathFinLib/Probability/Brownian/Ito/Filtered/CommonItoLocal.lean` (`ito_formula_localised`); one
 rescoped `full` entry, `sc-ito-two-state-two-drivers` (`ito_formula_stochasticIntegral`); and
 `sc-thm-7.5.2`, `reduced_core → full` (#48), whose proof is unchanged. `def:brownian-family` and
 `thm:ito-formula-2d` are tagged on the blueprint.
@@ -571,7 +571,7 @@ family; their statements did not change.
 ### Dalang–Morton–Willinger for several assets (2026-12-10)
 
 One `full` entry, `mf-dmw-several-assets` (benchmarks/no_arbitrage.json; it replaces the
-`reduced_core` entry `mf-dmw-conditional`), module `MathFin/Pricing/FTAP/DalangMortonWillinger.lean`
+`reduced_core` entry `mf-dmw-conditional`), module `MathFinLib/Pricing/FTAP/DalangMortonWillinger.lean`
 (`noArbitrage_iff_exists_isEMM`, `exists_isEMM_le_smul_of_noArbitrage`). It advances #313; the blueprint
 node is `thm:dmw-multi-asset`.
 
@@ -593,31 +593,31 @@ can fail to exist.
 Seven `full` entries in `benchmarks/risk_measures.json`, advancing #74, #75, #76, #79, #80, #81 and
 #295 (the nodes `thm:expected-utility-risk-aversion` and `thm:risk-measure-families` are tagged).
 
-- `mf-expectile-coherent` (`MathFin/Risk/Expectile.lean`, `isCoherentRiskMeasure_expectile`):
+- `mf-expectile-coherent` (`MathFinLib/Risk/Expectile.lean`, `isCoherentRiskMeasure_expectile`):
   for `α ∈ [1/2, 1)` the expectile is monotone, cash invariant, positively homogeneous and
   subadditive on the integrable losses of a probability space, an instance of
   `IsCoherentRiskMeasure`; the first-order condition and uniqueness were already proved.
-- `mf-entropic-risk-gaussian-dual` (`MathFin/Risk/EntropicRisk.lean`): `ρ_γ(X) = m + γv/2` for
+- `mf-entropic-risk-gaussian-dual` (`MathFinLib/Risk/EntropicRisk.lean`): `ρ_γ(X) = m + γv/2` for
   `X ~ N(m, v)` (`−m + γv/2` for a position), and the Gibbs dual representation
   `ρ_γ(X) = max_Q (E_Q[X] − γ⁻¹ H(Q | P))` with Mathlib's `klDiv`, attained at the Esscher tilt.
   Convexity and cash invariance were already proved (`isConvexRiskMeasure_entropicRisk`).
-- `mf-certainty-equivalent-cara-gaussian` (`MathFin/Choice/Utility/CertaintyEquivalent.lean`):
+- `mf-certainty-equivalent-cara-gaussian` (`MathFinLib/Choice/Utility/CertaintyEquivalent.lean`):
   `CE = m − av/2` for CARA utility and Gaussian wealth, the nonnegative premium `av/2`, and the
   bridge `CE = −ρ_a(−X)` to the entropic risk.
-- `mf-arrow-pratt-risk-aversion` (`MathFin/Choice/Utility/RiskAversion.lean`): `A ≡ a` for CARA,
+- `mf-arrow-pratt-risk-aversion` (`MathFinLib/Choice/Utility/RiskAversion.lean`): `A ≡ a` for CARA,
   `R ≡ γ` for CRRA on positive wealth, `R ≡ 1` for log, and invariance under `u ↦ cu + b`.
 - `mf-stochastic-dominance-expected-utility`
-  (`MathFin/Choice/Utility/StochasticDominance.lean`): first-order dominance gives the
+  (`MathFinLib/Choice/Utility/StochasticDominance.lean`): first-order dominance gives the
   expected-utility ordering for nondecreasing `u`, second-order dominance for nondecreasing
   concave `u`, on finite grids with equal total mass.
-- `mf-distortion-risk-wang` (`MathFin/Risk/Choquet.lean`, `MathFin/Risk/DistortionRisk.lean`): on
+- `mf-distortion-risk-wang` (`MathFinLib/Risk/Choquet.lean`, `MathFinLib/Risk/DistortionRisk.lean`): on
   a finite probability space the Choquet integral of a submodular set function is the largest
   pairing with the core of the capacity (`isGreatest_choquet`, the greedy algorithm) and hence
   subadditive; `ρ_g(X) = ∫ X d(g ∘ P)` is a coherent risk measure for every increasing concave `g`
   with `g 0 = 0`, `g 1 = 1` (`isCoherentRiskMeasure_distortionRisk`); the Wang transform
   `g_λ(u) = Φ(Φ⁻¹(u) + λ)` is such a `g` for `λ ≥ 0`, so the Wang risk measure of a finite loss is
   coherent (`isCoherentRiskMeasure_distortionRisk_wangTransform`).
-- `mf-component-var-gradient` (`MathFin/Risk/ComponentVaR.lean`, `hasFDerivAt_portfolioVaRN`): the
+- `mf-component-var-gradient` (`MathFinLib/Risk/ComponentVaR.lean`, `hasFDerivAt_portfolioVaRN`): the
   marginal VaRs are the Fréchet gradient of `y ↦ α √(y'Σy)`.
 
 `mf-utility-acceptance-not-cone` is restated on positive wealth: `acceptableUnderUtility_convex`
@@ -663,8 +663,8 @@ Markowitz characterisation.
 
 Two `full` entries, `mf-sabr-fixed-strike-chain-rule-delta` and
 `mf-sabr-fixed-strike-chain-rule-vega` (benchmarks/black_scholes.json), module
-`MathFin/Models/ModelFree/SABRChainRuleGreeks.lean` plus the machinery in
-`MathFin/Models/StochVol/SABRImpliedVol.lean`. They close the disclosed gap of
+`MathFinLib/Models/ModelFree/SABRChainRuleGreeks.lean` plus the machinery in
+`MathFinLib/Models/StochVol/SABRImpliedVol.lean`. They close the disclosed gap of
 `mf-sabr-atm-chain-rule-delta` (the map's item: the landed ATM chain rule proved
 `σ_B(f, f)`'s chain rule, not Hagan's genuine fixed-strike one).
 
@@ -686,7 +686,7 @@ derivatives each use the curve specified in their own statements.
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
 One `full` entry, `mf-dupire-local-vol-discounted` (benchmarks/black_scholes.json), module
-`MathFin/Models/LocalVol/DupireDiscounted.lean` (`dupire_pointwise_discounted`). It advances #101.
+`MathFinLib/Models/LocalVol/DupireDiscounted.lean` (`dupire_pointwise_discounted`). It advances #101.
 
 Proved: with `C̃(s, K) = e^{-rs} 𝔼[(X_s − K)⁺]` and the actual derivatives of `C̃`,
 `σloc(K)² = (∂_T C̃ + r K ∂_K C̃) / (½ K² ∂²_K C̃)` at every strike of the window with
@@ -702,7 +702,7 @@ Not proved: the general Dupire theorem. The class has bounded drift rate and dif
 ### Complete mixability of bounded absolutely continuous laws for all large n (2026-12-09)
 
 One `full` entry, `mf-bounded-law-complete-mixability` (benchmarks/risk_measures.json), modules
-`MathFin/Risk/CompleteMixability/` (`QuantileGrid`, `Average`, `Pairing`, `UniformPiece`,
+`MathFinLib/Risk/CompleteMixability/` (`QuantileGrid`, `Average`, `Pairing`, `UniformPiece`,
 `LargeN`). It solves MF-OP-017.
 
 Proved (`eventually_completelyMixable_of_absolutelyContinuous`): an absolutely continuous
@@ -733,7 +733,7 @@ out only absolutely continuous counterexamples.
 
 Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivatives of the Black-Scholes call
 price and the differentiated Black-Scholes PDE, Gocsei-Sahel Appendix A, eq. (17)). Module
-`MathFin/Models/BlackScholes/SpotDerivativeLadder.lean`. Proved: the closed-form ladder for
+`MathFinLib/Models/BlackScholes/SpotDerivativeLadder.lean`. Proved: the closed-form ladder for
 every k >= 2 spot derivative (`iteratedDeriv_add_two_bsCallFormula_eq_spotPoly`:
 `phi(d1) P_{k-2}(d1) / (s sigma sqrt tau)^(k-1)` with `bsSpotPoly j w` a polynomial in `R[X]`
 defined by the recursion `P_0 = 1`, `P_{j+1} = P_j' - (X + (j+1) w) P_j`), the same ladder for
@@ -757,12 +757,12 @@ form).
 
 One `full` entry in `benchmarks/interest_rates.json`.
 
-- **`mf-numeraire-drift-wiener`** (`MathFin.numeraireMeasure_wienerExp_eq_withDensity`,
-  `MathFin.numeraireMeasure_wiener_isBrownianOn`,
-  `MathFin.hasLaw_numeraireMeasure_wienerIntegralLp`,
-  `MathFin.integral_numeraireMeasure_wienerIntegralLp`,
-  `MathFin.hasLaw_forwardMeasure_wienerIntegralLp_stopped`,
-  `MathFin/Pricing/WienerIntegralNumeraireDrift.lean`): the change-of-numeraire drift rule of
+- **`mf-numeraire-drift-wiener`** (`MathFinLib.numeraireMeasure_wienerExp_eq_withDensity`,
+  `MathFinLib.numeraireMeasure_wiener_isBrownianOn`,
+  `MathFinLib.hasLaw_numeraireMeasure_wienerIntegralLp`,
+  `MathFinLib.integral_numeraireMeasure_wienerIntegralLp`,
+  `MathFinLib.hasLaw_forwardMeasure_wienerIntegralLp_stopped`,
+  `MathFinLib/Pricing/WienerIntegralNumeraireDrift.lean`): the change-of-numeraire drift rule of
   Bagaria ch. 6 (Theorem 6.8, eq. 6.13), in the one-Wiener-direction deterministic-kernel form.
   (i) Under the numeraire normalization `E[B_T/A_T] = B_0/A_0`, the numeraire measure of two
   Wiener-represented numeraires `exp(m_A + c_A ∫g_A dB)`, `exp(m_B + c_B ∫g_B dB)` equals the
@@ -794,8 +794,8 @@ One `full` entry in `benchmarks/interest_rates.json`.
 ### Schwartz–Smith two-factor commodity model (2026-12-06)
 
 `mf-schwartz-smith-two-factor` (benchmarks/commodities.json), module
-`MathFin/Models/Forwards/SchwartzSmith.lean`, with the independence of Wiener integrals against
-independent motions in `MathFin/Probability/Brownian/Wiener/WienerIntegralIndep.lean`. One `full`
+`MathFinLib/Models/Forwards/SchwartzSmith.lean`, with the independence of Wiener integrals against
+independent motions in `MathFinLib/Probability/Brownian/Wiener/WienerIntegralIndep.lean`. One `full`
 entry. For the constant-parameter Schwartz–Smith model (the λ_χ = 0 slice of the risk-neutral
 two-factor parameterization: the χ forcing is zero; κ > 0, ρ² ≤ 1, two independent
 pre-Brownian motions, the short-term deviation `schwartzSmithChi` carried as
@@ -826,7 +826,7 @@ checked against Binkowski et al. (2021).
 ### The ends of the one-factor family and the risk-neutral probability shift (2026-12-06)
 
 One `full` entry in `benchmarks/credit.json`
-(`mf-one-factor-ends-pd-shift`), the module `MathFin/Risk/Credit/OneFactorEnds.lean` (twelve
+(`mf-one-factor-ends-pd-shift`), the module `MathFinLib/Risk/Credit/OneFactorEnds.lean` (twelve
 pointwise limit theorems, all axiom-clean over `propext`, `Classical.choice`, `Quot.sound`) and
 the probability shift, which lives with `kmvPD` in `Models/Credit/KMVMerton.lean` (and its event
 form in `Models/BlackScholes/PricingFromBrownian.lean`). The entry's snippet conjoins all
@@ -864,7 +864,7 @@ One `full` entry, `bm-reflected-ou-half-normal` (`benchmarks/brownian_motion.jso
 path-by-path solution on `[0, H]` of `x = Γ(−ν ∫ x + G (B − B₀))`, the Skorokhod map `Γ` at the
 zero floor, started at `0`, has at each `t ≤ H` the law `(gaussianReal 0 v).map abs` of
 `|N(0, v)|`, `v = G² (1 − e^{−2νt}) / (2ν)`
-(`MathFin.ReflectedOU.reflectedOUSolution_hasLaw`, `reflectedOU_hasLaw` for any pathwise
+(`MathFinLib.ReflectedOU.reflectedOUSolution_hasLaw`, `reflectedOU_hasLaw` for any pathwise
 solution). The pieces are new objects of the library: the Skorokhod map with the running-maximum
 regulator, its uniqueness and its `2`-Lipschitz bound in the supremum norm (`Reflected/Skorokhod`);
 the reflected Picard map and its unique fixed point (`Reflected/ReflectedODE`); the Wiener integral
@@ -886,7 +886,7 @@ indexed by any second-countable linear order: up to a time `T`
 (`MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le`) and over all times
 (`MeasureTheory.Submartingale.lintegral_iSup_rpow_le`), both as lower integrals with no
 integrability hypothesis. The proof is Anoop R. Menon's, from MindFormal, ported in
-`MathFin/Probability/Martingales/DoobLp.lean`. Its martingale forms are the two statements
+`MathFinLib/Probability/Martingales/DoobLp.lean`. Its martingale forms are the two statements
 BrownianMotion's `StochasticIntegral/DoobLp` leaves `sorry`
 (`MeasureTheory.Martingale.lintegral_iSup_le_enorm_rpow_le`,
 `MeasureTheory.Martingale.lintegral_iSup_enorm_rpow_le`). The discrete inequality
@@ -899,7 +899,7 @@ paths is a hypothesis. Axiom-clean.
 
 ### Martingale duality of the Snell envelope (2026-12-02)
 
-One `full` entry, `mf-snell-duality` (`MathFin/Probability/Discrete/SnellDuality.lean`). Weak
+One `full` entry, `mf-snell-duality` (`MathFinLib/Probability/Discrete/SnellDuality.lean`). Weak
 duality (`stoppingValue_le_integral_sup_sub`): for an adapted integrable reward `Z` with horizon
 `N`, every martingale `M` of the same filtration with `M 0 = 0` bounds the stopping value by
 `E[max_{k≤N} (Z_k − M_k)]`. The proof uses the optional-stopping expectation `∫ M_τ = 0`
@@ -916,11 +916,11 @@ martingale (Calculation 19.6 of the source) and any continuous-time form.
 
 ### The survival model, the net premium reserve recursion and Panjer's recursion (2026-12-10)
 
-Fourteen `full` entries, in `MathFin/Insurance/`. The survival model is one object:
+Fourteen `full` entries, in `MathFinLib/Insurance/`. The survival model is one object:
 `SurvivalModel.lean` (the lifetime and its conditional survival `survive`),
 `SurvivalRelations.lean`, `LifeExpectancy.lean` and `SurvivalForce.lean` (the force of mortality
 `−(log S)'` of the lifetime, joined to the deterministic calculus of `Mortality.lean`). They deliver
-the blueprint node `thm:survival-model`, tagged on `MathFin.survive_eq_exp_neg_integral_force`;
+the blueprint node `thm:survival-model`, tagged on `MathFinLib.survive_eq_exp_neg_integral_force`;
 the statements follow Yosuke Ito's AFP entry `Survival_Model` and the proofs are written from the
 mathematics (`docs/sources.md`).
 
@@ -943,12 +943,12 @@ mathematics (`docs/sources.md`).
   recursion for the compound mass function `∑ₙ pₙ f^{*n}(s)` of a claim count in the `(a,b,0)` class
   by generating functions in `PowerSeries`, and its Poisson case.
 * `mf-panjer-aggregate-loss-law`, `mf-compound-poisson-aggregate-law` (same module), node
-  `thm:panjer-recursion`, tagged on `MathFin.measureReal_compoundSum_panjer`: the compound mass
+  `thm:panjer-recursion`, tagged on `MathFinLib.measureReal_compoundSum_panjer`: the compound mass
   function is the law of the library's `compoundSum` for every `s` (`measureReal_compoundSum_eq`: the
   count conditioned on, and the law of `n` independent claims as the coefficient of `Xˢ` in `Fⁿ`),
   so Panjer's recursion holds for the law of the aggregate loss, and for `IsCompoundPoisson`.
 * `mf-compound-poisson-mean-of-mass-function` (same module), node `thm:panjer-mean`, tagged on
-  `MathFin.hasSum_mul_measureReal_compoundSum_poisson`: in the compound Poisson model with integrable
+  `MathFinLib.hasSum_mul_measureReal_compoundSum_poisson`: in the compound Poisson model with integrable
   claims in `ℕ` of no size `0`, `𝔼[∑_{i<N} Xᵢ] = ∑ₛ s P(∑_{i<N} Xᵢ = s)`. The compound Poisson recursion
   `s g(s) = Λ ∑_{j=1}^{s} j f(j) g(s − j)` summed over `s` is a Cauchy product, so the series is
   `Λ 𝔼[X₀]` (`hasSum_mul_of_recursion`); Wald's identity (`IsCompoundPoisson.integral_compoundSum`,
@@ -962,9 +962,9 @@ measurable claims in `ℕ` almost surely. The curtate results assume a lifetime 
 
 ### The aggregate claims' mean and variance (2026-12-02)
 
-One `full` entry, `mf-aggregate-claims` (`MathFin/Insurance/AggregateClaims.lean`). It delivers
+One `full` entry, `mf-aggregate-claims` (`MathFinLib/Insurance/AggregateClaims.lean`). It delivers
 the blueprint node `thm:cramer-lundberg-claims`, tagged on
-`MathFin.integral_compoundSum_of_poissonCount`. For a Poisson(`λ·t`) claim count `N` independent
+`MathFinLib.integral_compoundSum_of_poissonCount`. For a Poisson(`λ·t`) claim count `N` independent
 of i.i.d. claim sizes whose moment generating function is finite near `0`, the aggregate claims
 `∑_{i<N} Xᵢ` have mean `λt·𝔼[X₀]` (`integral_compoundSum_of_poissonCount`) and variance
 `λt·𝔼[X₀²]` (`variance_compoundSum_of_poissonCount`). Both are read off the compound-Poisson
@@ -977,7 +977,7 @@ the one-time marginal law only); it is the frontier node `thm:compensated-claims
 
 ### Jarrow–Yildirim: the identification and the real-rate drift shift (2026-12-02)
 
-One `full` entry, `mf-jy-inflation-identification` (`MathFin/Models/Rates/JarrowYildirimDynamics.lean`).
+One `full` entry, `mf-jy-inflation-identification` (`MathFinLib/Models/Rates/JarrowYildirimDynamics.lean`).
 Both statements are one-time laws at a horizon `S` on one pre-Brownian motion, not the SDE
 statements of eq. (17.9).
 
@@ -1001,17 +1001,17 @@ frontier node `thm:jarrow-yildirim-index-sde`, whose `core` lists the entry.
 
 ### The pricing-kernel gap (2026-12-02)
 
-One `full` entry, `mf-inflation-two-measures` (`MathFin/Models/Rates/Inflation.lean`), the
+One `full` entry, `mf-inflation-two-measures` (`MathFinLib/Models/Rates/Inflation.lean`), the
 library-measure form of Bagaria ch. 17's remark after eq. 17.7 (p. 293). For any base measure
 `Q`, a positive measurable numéraire terminal `B` with `0 < 𝔼^Q[1/B]` and any payoff `X`,
 `forwardMeasure_mean_eq_add_kernelGap` proves
 `𝔼^{Q^T}[X] = 𝔼^Q[X] + (𝔼^Q[X/B] − 𝔼^Q[1/B]·𝔼^Q[X]) / 𝔼^Q[1/B]`, where `Q^T` is
-`MathFin.forwardMeasure Q B`, of density `(1/B)/𝔼[1/B]`. The proof is
-`MathFin.forwardMeasure_price` and field algebra, with no integrability hypothesis. The numerator
+`MathFinLib.forwardMeasure Q B`, of density `(1/B)/𝔼[1/B]`. The proof is
+`MathFinLib.forwardMeasure_price` and field algebra, with no integrability hypothesis. The numerator
 is the covariance `Cov^Q(1/B, X)` only when `Q` is a probability measure and `1/B` and `X` are
 square-integrable, which `forwardMeasure_mean_eq_add_cov` states (entry
 `mf-inflation-kernel-gap-covariance`); the identity itself carries no covariance. Not proved here: the chapter's
-eq. 17.8 (its unconditional form is `MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio`;
+eq. 17.8 (its unconditional form is `MathFinLib.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio`;
 the conditional form is open). The chapter folds two numéraire changes into one kernel; the
 library states the identity per change of numéraire.
 
@@ -1019,7 +1019,7 @@ library states the identity per change of numéraire.
 
 One `full` entry in `benchmarks/interest_rates.json` (`mf-currency-equity-swaps`).
 
-- **`mf-currency-equity-swaps`** (MathFin/Models/Forwards/CurrencyEquitySwaps.lean): the entry's
+- **`mf-currency-equity-swaps`** (MathFinLib/Models/Forwards/CurrencyEquitySwaps.lean): the entry's
   theorems are `market_currencySwapForwards_price_zero` — in a finite-state market pricing the
   domestic bond at `zcbPrice r_d 0 (T i)` and the forward claim on the foreign unit at
   `S · zcbPrice r_f 0 (T i)` on `T 0, …, T (n − 1)`, the unweighted strip of forwards paying
@@ -1045,7 +1045,7 @@ One `full` entry in `benchmarks/interest_rates.json` (`mf-currency-equity-swaps`
 
 ### CRR cash-or-nothing call convergence (2026-12-01)
 
-One `full` entry, `mf-crr-bs-digital-convergence` (`MathFin/Models/Binomial/CRRDigital.lean`),
+One `full` entry, `mf-crr-bs-digital-convergence` (`MathFinLib/Models/Binomial/CRRDigital.lean`),
 contributed by Adam Benenson. The CRR price of a unit cash-or-nothing call with strict exercise
 `S_T > K` tends to `e^{−rT} Φ(d₂)`. The spot, strike, volatility and maturity are positive, and
 every tree with at least one step is assumed arbitrage-free; that holds for every `n > 0` when
@@ -1056,7 +1056,7 @@ Black–Scholes cash-or-nothing formula identifies the discounted limit.
 
 ### Recovery non-identifiability and the piecewise-constant hazard curve (2026-12-01)
 
-One `full` entry, `mf-hazard-curve-bootstrap` (`MathFin/Models/Credit/HazardBootstrap.lean`). Two
+One `full` entry, `mf-hazard-curve-bootstrap` (`MathFinLib/Models/Credit/HazardBootstrap.lean`). Two
 flat hazard curves carry the same CDS fair spread at tenor `T > 0` iff
 `lam1 * (1 - R1) = lam2 * (1 - R2)` (`cdsFairSpreadTV_flat_eq_iff`, a corollary of the credit
 triangle `Cox.cdsFairSpreadTV_const`), and an admissible flat pair (`0 < lam1`, `R1 < 1`) with
@@ -1076,7 +1076,7 @@ average-hazard comparison on a non-flat curve.
 
 ### The OU semigroup (2026-12-01)
 
-One `reduced_core` entry, `mf-ou-semigroup` (`MathFin/Probability/Brownian/SDE/OUSemigroup.lean`,
+One `reduced_core` entry, `mf-ou-semigroup` (`MathFinLib/Probability/Brownian/SDE/OUSemigroup.lean`,
 `OUSemigroupGenerator.lean`). The semigroup `P_t f(x)` of the Ornstein–Uhlenbeck equation
 `dX = −κX dt + σ dW` is defined as the heat flow `feynmanU` at variance `σ²(1 − e^{−2κt})/(2κ)`
 centred at `e^{−κt}·x`; it equals `𝔼[f(X)]` for any `X` carrying that Gaussian law
@@ -1091,7 +1091,7 @@ differentiable in `t` and `x` and solves the backward equation
 two moments and their differential equations, `P_t f(x) → f(x)` as `t → 0⁺` for `f` bounded with
 a bounded derivative, and the generator on monomials, `L xⁿ = −nκ·xⁿ + (σ²/2)·n(n−1)·xⁿ⁻²`
 (`eval_ouGen_X_pow`). The bridge to the Vasicek model is the `full` entry
-`mf-vasicek-ou-semigroup` (`MathFin/Models/Rates/VasicekOUSemigroup.lean`): `ouVar` is
+`mf-vasicek-ou-semigroup` (`MathFinLib/Models/Rates/VasicekOUSemigroup.lean`): `ouVar` is
 `vasicekSDEVariance`
 (`ouVar_eq_vasicekSDEVariance`), and for the Vasicek short rate `r_T`,
 `𝔼[f(r_T − θ)] = ouSemigroup f σ κ T (r₀ − θ)` for continuous `f`
@@ -1100,7 +1100,7 @@ a bounded derivative, and the generator on monomials, `L xⁿ = −nκ·xⁿ + (
 
 ### The CDS on its grid: the accrual convention, CS01 and jump to default (2026-12-01)
 
-One `full` entry, `mf-cds-grid-accrual-cs01` (`MathFin/Models/Credit/DefaultTimeAccrual.lean`):
+One `full` entry, `mf-cds-grid-accrual-cs01` (`MathFinLib/Models/Credit/DefaultTimeAccrual.lean`):
 the half-period accrual convention of Bagaria ch. 16, Calc. 16.3 on the CDS payment grid. The
 snippet conjoins five results. The accrual leg `cdsAccrualLeg` pays `s · (tᵢ₊₁ − tᵢ)/2` times the
 default indicator's jump over each period and is worth `s · cdsAccrualGrid`
@@ -1156,7 +1156,7 @@ including Hull's worked example, are outside these statements.
 
 ### The quanto option on the quanto forward (2026-11-29)
 
-One `full` entry, `mf-quanto-option` (`MathFin/Models/BlackScholes/QuantoOption.lean`), next to the
+One `full` entry, `mf-quanto-option` (`MathFinLib/Models/BlackScholes/QuantoOption.lean`), next to the
 quanto-forward grounding. The quanto call pays `max(S_T − K, 0)` of a foreign asset in domestic
 currency; its price is defined as the FX-density-weighted discounted expectation of the payoff
 in the joint-Gaussian model of `quantoForward_of_gaussian`, and `quantoOption_of_gaussian` proves
@@ -1175,7 +1175,7 @@ foreign, which fixes the sign of the adjustment.
 
 ### Strike-strip tail bounds (2026-11-29)
 
-One `full` entry, `mf-strike-strip-tail-bounds` (`MathFin/Models/ModelFree/StrikeStripTail.lean`):
+One `full` entry, `mf-strike-strip-tail-bounds` (`MathFinLib/Models/ModelFree/StrikeStripTail.lean`):
 five theorems about the variance strip's `1/K²` weight, stated on `IsNormalizedCallPrice` and on
 a `Market` with unit numéraire.
 
@@ -1201,8 +1201,8 @@ strike zero, and `c/2` half its density there, when `C` prices a law; White's eq
 
 ### Jensen's inequality for the mixed survival (2026-11-28)
 
-One `full` entry, `mf-mixed-hazard-jensen` (`MathFin/Models/Credit/MixedHazardJensen.lean`, with
-the measure theory in `MathFin/Probability/Analysis/MixingJensen.lean`). Under a probability
+One `full` entry, `mf-mixed-hazard-jensen` (`MathFinLib/Models/Credit/MixedHazardJensen.lean`, with
+the measure theory in `MathFinLib/Probability/Analysis/MixingJensen.lean`). Under a probability
 mixing law and a horizon `T ≥ 0`, for a random hazard rate `h` with nonnegative sections, jointly
 measurable in `(s, ω)`, with paths interval-integrable on `[0, T]` almost surely and integrated
 intensity integrable in the mean, `cox_mixingSurvival_ge_meanIntensitySurvival` proves that the
@@ -1216,7 +1216,7 @@ Cox default time. Not proved: an unconditional strict inequality, and any bound 
 
 ### Loss-versus-rebalancing for a constant-product pool (2026-11-27)
 
-One `full` entry, `mf-lvr-constant-product` (`MathFin/Markets/DeFi/LossVersusRebalancing.lean`),
+One `full` entry, `mf-lvr-constant-product` (`MathFinLib/Markets/DeFi/LossVersusRebalancing.lean`),
 the loss-versus-rebalancing decomposition of Milionis, Moallemi, Roughgarden and Zhang (2022).
 For a pool value function `V` with `V''` continuous on `(0, ∞)` and a price `P_t = exp X_t` with
 `X` a `localItoProcess` (adapted continuous coefficients), the pool value is, almost surely at
@@ -1239,7 +1239,7 @@ with `impermanentLoss`.
 ### Higher-order Greeks: color, zomma, veta, ultima (2026-11-26)
 
 Four `full` entries in `benchmarks/black_scholes.json`, stated for the Black–Scholes call price
-`bsCallFormula K r σ S τ` with `K, σ, S, τ > 0`, in `MathFin/Models/BlackScholes/HigherGreeks.lean`.
+`bsCallFormula K r σ S τ` with `K, σ, S, τ > 0`, in `MathFinLib/Models/BlackScholes/HigherGreeks.lean`.
 
 - **`mf-higher-greeks-color`**: the τ-decay of gamma, `∂/∂τ (∂²V/∂S²) =
   −ϕ(d₁)(1 + (2rτ − d₂σ√τ)·d₁/(σ√τ))/(2Sτσ√τ)` (`hasDerivAt_tau_deriv_deriv_bsCallFormula_S`): one quotient
@@ -1262,7 +1262,7 @@ are in `PutGreeks.lean` and `DividendsGreeks.lean`), and the σ-sensitivities of
 
 One `full` entry in `benchmarks/portfolio_and_performance.json`.
 
-- **`mf-apt-pricing`** (MathFin/Choice/Portfolio/ArbitragePricingTheory.lean): the exact-factor
+- **`mf-apt-pricing`** (MathFinLib/Choice/Portfolio/ArbitragePricingTheory.lean): the exact-factor
   no-arbitrage condition `ExactFactorNoArbitrage` and the premia decomposition (the
   exact-factor relation of Ross 1976, introduction, eqs. (2)-(5), footnote 4; his Theorems I and
   II are asymptotic)
@@ -1282,7 +1282,7 @@ One `full` entry in `benchmarks/portfolio_and_performance.json`.
 
 One `full` entry in `benchmarks/portfolio_and_performance.json`.
 
-- **`mf-implied-correlation-dispersion`** (MathFin/Choice/Portfolio/Dispersion.lean): the
+- **`mf-implied-correlation-dispersion`** (MathFinLib/Choice/Portfolio/Dispersion.lean): the
   dispersion identities of an index over its components, read off the equicorrelation quadratic
   form `w ⬝ᵥ (Σ *ᵥ w)` (`def:portfolio-variance`). Proved: the equicorrelated index variance
   `(1 − ρ)·∑ wᵢ²σᵢ² + ρ·(∑ wᵢσᵢ)²` (`indexVar_equicorrelation`), the implied correlation
@@ -1325,7 +1325,7 @@ a convex average.
 One `reduced_core` entry in `benchmarks/jumps_and_variance_swaps.json` (85 entries in that file). The complete strike range and nonzero-rate formula in the source are outside this entry. The
 finite-band proof includes both static replication and the Itô floating-leg identity.
 
-- **`mf-gamma-swap-replication`** (MathFin/Models/ModelFree/GammaSwap.lean): the gamma swap
+- **`mf-gamma-swap-replication`** (MathFinLib/Models/ModelFree/GammaSwap.lean): the gamma swap
   (Jacquier–Slaoui arXiv:1004.0125, section 2) runs on the payoff
   `phi(x) = x log(x/kappa) - x + kappa`, whose convexity `phi'' = 1/K` is the gamma swap's
   strip weight — where the log payoff's Carr–Madan weight is `-1/K^2` (the variance swap's
@@ -1354,7 +1354,7 @@ finite-band proof includes both static replication and the Itô floating-leg ide
 ### Two-asset binomial tree with correlated moves (2026-11-29)
 
 Entry `mf-correlated-asset-trees` (benchmarks/binomial.json), module
-`MathFin/Models/Binomial/CorrelatedTree.lean`. The two-asset correlated tree, with the
+`MathFinLib/Models/Binomial/CorrelatedTree.lean`. The two-asset correlated tree, with the
 correlation carried by the joint one-step probabilities, is closed at `full`. The correlated
 Bernoulli pair `pairMass q1 q2 rho` has the stated algebraic row and column sums for any real parameters
 (`pairMass_marginal_row`, `pairMass_marginal_col`, `pairMass_sum`); for a free joint up mass the
@@ -1389,7 +1389,7 @@ The integral factorization holds separately for interval-integrable signed inten
 ### The Gaussian short rate solves its SDE, and the bond price satisfies the bond-price SDE (2026-11-30)
 
 Entry `mf-gaussian-short-rate-sde` (`benchmarks/interest_rates.json`), module
-`MathFin/Models/Rates/GaussianShortRateSDE.lean`. The Itô-process form of the Gaussian short
+`MathFinLib/Models/Rates/GaussianShortRateSDE.lean`. The Itô-process form of the Gaussian short
 rate, `Rates.gaussRatePath` (the deterministic part `HullWhite.deterministic` plus `σ·e^{−κt}`
 times the driver integral `∫₀ᵗ e^{κu} dB_u` of `Rates.gaussDriver`), solves its SDE as an
 identity of processes (`Rates.gaussRatePath_solves_sde`: drift `θ(t) − κ·r`, diffusion `σ`, by
@@ -1419,7 +1419,7 @@ time-dependent `θ(t)` (it needs the `θ`-dependent level coefficient) and the C
 ### Ho–Lee as an HJM model, and the HJM integrability hypotheses derived (2026-12-07)
 
 Entry `mf-hjm-holee-expected-discount` (`benchmarks/interest_rates.json`), modules
-`MathFin/Models/Rates/HJMDeterministicVol.lean` and `MathFin/Models/Rates/HJMHoLee.lean`; the
+`MathFinLib/Models/Rates/HJMDeterministicVol.lean` and `MathFinLib/Models/Rates/HJMHoLee.lean`; the
 third snippet of `mf-hjm-expected-discount` cites the first. `HJMModel.integral_discount_eq_of_detVol`
 derives the three integrability hypotheses of `integral_discount_eq` from a deterministic volatility
 `vol s u ω = σ s u` that is square integrable on `(0,t]²`, plus the joint measurability of the
@@ -1439,7 +1439,7 @@ that the HJM short rate `f(t,t)` is the Ho–Lee short rate (an equality of bond
 processes); random volatility; Vasicek and general affine HJM models.
 
 For the same induced initial curve, `mf-hjm-holee-affine-bond` proves the pathwise price
-at every `t ≤ T`. In [HJMHoLee.lean](../MathFin/Models/Rates/HJMHoLee.lean),
+at every `t ≤ T`. In [HJMHoLee.lean](../MathFinLib/Models/Rates/HJMHoLee.lean),
 `HJM.hoLee_bond_affine` gives `P(t,T) = HoLee.bondA (s ↦ θ(t+s)) σ (T−t) · exp(−(T−t) r_t)`.
 Here `r_t = f(t,t)` and the bond is defined by the integral of the forward curve.
 A conditional expectation representation is outside the scope of this identity.
@@ -1451,34 +1451,34 @@ independent losses with continuous marginal CDFs. Each day uses its own VaR thre
 `valueAtRisk_exceptionCount_binomial` derives the daily exceedance probability and transports
 independence to these indicators before applying the count law. The tail
 probability of the count test is not derived. `qrm-backtest-exceptions-clustering`
-(`MathFin/Probability/Discrete/ExceptionClustering.lean`) states independence of exceptions at
+(`MathFinLib/Probability/Discrete/ExceptionClustering.lean`) states independence of exceptions at
 the level of cylinder probabilities of the two-state path law: the independence benchmark
-`MathFin.constTransition` factors per day, two chains agree on all cylinders exactly when their
-transition laws agree (`MathFin.markovPathMeasure_cylinders_eq_iff`, on
-`MathFin.markovPathMeasure_cylinder`), and the cluster likelihood ratio
-(`MathFin.clusterLikelihoodRatio_eq_prod`, `MathFin.clusterLikelihoodRatio_eq_one_iff`) is
+`MathFinLib.constTransition` factors per day, two chains agree on all cylinders exactly when their
+transition laws agree (`MathFinLib.markovPathMeasure_cylinders_eq_iff`, on
+`MathFinLib.markovPathMeasure_cylinder`), and the cluster likelihood ratio
+(`MathFinLib.clusterLikelihoodRatio_eq_prod`, `MathFinLib.clusterLikelihoodRatio_eq_one_iff`) is
 identically 1 precisely when both transition rows equal the specified benchmark law,
 assuming full support of the initial and benchmark laws; the chi-square law of the test statistic
-is not derived. `qrm-es-splitting-first-fall` (in `MathFin/Risk/Backtest.lean`) proves the
+is not derived. `qrm-es-splitting-first-fall` (in `MathFinLib/Risk/Backtest.lean`) proves the
 fall of expected shortfall at the two-half-bond split at the 95% level:
-`MathFin.finiteES_two_halves = 258/5 < 80 = finiteES oneQ oneL`
-(`MathFin.finiteES_two_halves_lt_one_bond`), the window where value-at-risk's subadditivity
-already fails (`MathFin.DiscreteVaR.finiteVaR_subadditivity_fails`); the general-alpha window
+`MathFinLib.finiteES_two_halves = 258/5 < 80 = finiteES oneQ oneL`
+(`MathFinLib.finiteES_two_halves_lt_one_bond`), the window where value-at-risk's subadditivity
+already fails (`MathFinLib.DiscreteVaR.finiteVaR_subadditivity_fails`); the general-alpha window
 and the monotone fall in the number of names are not derived. Corpus 935 to 939 entries (895 full, from 891).
 All four axiom-clean.
 
 ### The minimum-variance futures hedge ratio (2026-12-02)
 
 One `full` entry, `mf-futures-hedge-min-var` (`benchmarks/portfolio_and_performance.json`),
-in `MathFin/Choice/Portfolio/FuturesHedge.lean`. The hedged position `(1, -h)` under `covTwo`
-has the quadratic form `w ⬝ᵥ (covTwo *ᵥ w)` quadratic in the hedge ratio (`MathFin.dotProduct_mulVec_covTwo_hedged`); the weight
-`h* = rho*sigma1/sigma2` minimises it (`MathFin.dotProduct_mulVec_covTwo_hedge_min`) at
-`sigma1^2 (1 - rho^2)` (`MathFin.dotProduct_mulVec_covTwo_hedge_min_eq`), and `h*` is the beta of the
-spot change against the futures change (`MathFin.hedgeWeight_eq_beta`, on `MathFin.beta`). In
-the probability shape the quadratic is `Var[Y - h X]` (`MathFin.variance_hedged`), minimised
+in `MathFinLib/Choice/Portfolio/FuturesHedge.lean`. The hedged position `(1, -h)` under `covTwo`
+has the quadratic form `w ⬝ᵥ (covTwo *ᵥ w)` quadratic in the hedge ratio (`MathFinLib.dotProduct_mulVec_covTwo_hedged`); the weight
+`h* = rho*sigma1/sigma2` minimises it (`MathFinLib.dotProduct_mulVec_covTwo_hedge_min`) at
+`sigma1^2 (1 - rho^2)` (`MathFinLib.dotProduct_mulVec_covTwo_hedge_min_eq`), and `h*` is the beta of the
+spot change against the futures change (`MathFinLib.hedgeWeight_eq_beta`, on `MathFinLib.beta`). In
+the probability shape the quadratic is `Var[Y - h X]` (`MathFinLib.variance_hedged`), minimised
 at the regression slope `beta cov[Y, X] Var[X]`
-(`MathFin.variance_hedged_min_eq_beta`), with minimum `Var Y - Cov^2/Var X`
-(`MathFin.variance_hedged_min_eq`). This is a different family from the budget-constrained
+(`MathFinLib.variance_hedged_min_eq_beta`), with minimum `Var Y - Cov^2/Var X`
+(`MathFinLib.variance_hedged_min_eq`). This is a different family from the budget-constrained
 two-asset minimum of `mf-markowitz-min-var-value` (the spot weight is pinned at 1 and the
 futures weight is free). The daily-settlement refinement and tailing the hedge are not
 derived. Axiom-clean.
@@ -1486,7 +1486,7 @@ derived. Axiom-clean.
 ### Kyle single-period equilibrium (2026-11-25)
 
 Entry `mf-kyle-equilibrium` (benchmarks/market_microstructure.json), module
-`MathFin/Markets/Microstructure/Kyle.lean`.
+`MathFinLib/Markets/Microstructure/Kyle.lean`.
 
 Proved: in the one-period Kyle model (KyleModel: Gaussian value v ~ N(p0, sigma_v^2), independent
 Gaussian noise u ~ N(0, sigma_u^2)), the linear demand x = beta*(v - p0) and linear pricing p = p0 +
@@ -1518,8 +1518,8 @@ Corpus example pins: existence in the expected-profit form with efficiency at th
 (kyleEquilibriumCoefficients_of_profit, through kyleModel_prod). The other results above, including
 kyleEquilibriumCoefficients, kyleProfit_integral, kyleMaxCoefficients, existsKyleEquilibrium,
 kyleMarketEfficiency, measurable_kyleFlow and kyleMarket_isPricingMeasure, are module-only results;
-every public theorem and lemma of the module is axiom-pinned in MathFin/AxiomAudit.lean or
-MathFin/AxiomAuditGen.lean.
+every public theorem and lemma of the module is axiom-pinned in MathFinLib/AxiomAudit.lean or
+MathFinLib/AxiomAuditGen.lean.
 
 Uniqueness among all Borel demands is the entry `mf-kyle-equilibrium-unique`, below; it covers
 pricing rules that are not linear or not anchored at p0. Not proved: the multi-period and
@@ -1531,7 +1531,7 @@ Blueprint node thm:kyle-equilibrium is delivered by kyleEquilibrium_exists (its 
 ### Uniqueness of the Kyle equilibrium (2026-12-07)
 
 One `full` entry, `mf-kyle-equilibrium-unique` (benchmarks/market_microstructure.json), module
-`MathFin/Markets/Microstructure/KyleUniqueness.lean`, contributed by Alfredo Garcia (#740). It
+`MathFinLib/Markets/Microstructure/KyleUniqueness.lean`, contributed by Alfredo Garcia (#740). It
 solves MF-OP-008.
 
 Proved (`kyleEquilibrium_unique`): for independent `V ~ N(m, τ²)` and `U ~ N(0, σ²)` with
@@ -1640,11 +1640,11 @@ below every exponential keep the tail index of the atoms; on the tripling scale 
 nondecreasing and nonnegative on `(0, ∞)`, dominates the logarithm and has sharp rises now
 carries a law with a density that separates the two indices, so the refuting law of the
 criterion has a density. `expAtomLaw` and `expSpreadLaw` are instances of one mixture,
-`expMixtureLaw`; `MathFin.rademacher` is Mathlib's `bernoulliMeasure`; and the existence theorem
+`expMixtureLaw`; `MathFinLib.rademacher` is Mathlib's `bernoulliMeasure`; and the existence theorem
 of the revealed market, now `Market.exists_isStockPriceModel_map_asset_eq`, is a term over lemmas
 for the start and the sign of the revealed asset.
 
-- **`mf-implied-vol-exists-unique`** (MathFin/Models/ModelFree/LargeStrike/MarketImpliedVol.lean): the
+- **`mf-implied-vol-exists-unique`** (MathFinLib/Models/ModelFree/LargeStrike/MarketImpliedVol.lean): the
   market reading of `exists_impliedVol_of_lt` (`ImpliedVolExistence.lean`, #653), by which every
   call price strictly inside the no-arbitrage bounds `((S − Ke^{−rT})⁺, S)` is the Black–Scholes
   price at exactly one `σ > 0`. The market reading
@@ -1652,17 +1652,17 @@ for the start and the sign of the revealed asset.
   pricing measure for which the asset at `T` is nonnegative almost surely, the call struck at a
   level `K > 0` that the asset at `T` falls below and rises above with positive probability has
   exactly one implied volatility, with the price of the asset delivered at `T` as spot.
-- **`mf-implied-vol-large-strike-limsup`** (MathFin/Models/ModelFree/LargeStrike/ImpliedVolLargeStrike.lean,
+- **`mf-implied-vol-large-strike-limsup`** (MathFinLib/Models/ModelFree/LargeStrike/ImpliedVolLargeStrike.lean,
   MarketImpliedVol.lean): if the call price is `O(exp(−p·w(K)))` for every finite `0 < p < ℓ` and
   frequently at least a positive multiple of `exp(−p·w(K))` for every finite `p > ℓ`, then
   `limsup I(K)·√w(K)/log K = 1/√(2Tℓ)`, for a rate `ℓ ∈ [0, ∞]` and in `[0, ∞]`
   (`limsup_impliedVol_eq_piterbargValue`); for `0 < ℓ < ∞` it is an identity between real numbers
   (`limsup_impliedVol_eq`; `Market.limsup_impliedVol_eq` for the calls of a market). It rests on
   two bounds on the Black–Scholes call at large strikes
-  (MathFin/Models/BlackScholes/LargeStrikeBounds.lean) and the Chernoff bound
+  (MathFinLib/Models/BlackScholes/LargeStrikeBounds.lean) and the Chernoff bound
   `Φ(−x) ≤ exp(−x²/2)` (`Phi_neg_le_exp`).
-- **`mf-implied-vol-limsup-tail-index`** (MathFin/Probability/Laws/ExpMoment/Indices.lean,
-  CallTransform.lean, MathFin/Models/ModelFree/LargeStrike/PiterbargConjecture.lean; blueprint node
+- **`mf-implied-vol-limsup-tail-index`** (MathFinLib/Probability/Laws/ExpMoment/Indices.lean,
+  CallTransform.lean, MathFinLib/Models/ModelFree/LargeStrike/PiterbargConjecture.lean; blueprint node
   `thm:implied-vol-large-strike`): Gulisashvili's Lemma 4.1 and Theorem 4.2. The tail index is
   the rate at which the call price decays in the scale `w` (`integral_call_le_mul_exp`,
   `frequently_exp_le_integral_call`), and in a market with the money-market numéraire and a
@@ -1671,7 +1671,7 @@ for the start and the sign of the revealed asset.
   previous entry at the rate `ℓ = p̂_w`. The lower bound on the calls replaces the paper's
   integration by parts by a cut of the strikes at the levels of the call price, which asks no
   regularity of `w`.
-- **`mf-exp-moment-indices-agree-iff-no-sharp-rises`** (MathFin/Probability/Laws/ExpMoment/SharpRises.lean,
+- **`mf-exp-moment-indices-agree-iff-no-sharp-rises`** (MathFinLib/Probability/Laws/ExpMoment/SharpRises.lean,
   Indices.lean; blueprint node `def:exp-moment-index`): for `w` nondecreasing and
   nonnegative on `(0, ∞)` with `w(x)/log x → ∞`, `p̂_w = p̃_w` for every probability law on the
   nonnegative reals with all moments finite and unbounded support (the laws of an asset price at
@@ -1685,7 +1685,7 @@ for the start and the sign of the revealed asset.
   atom there adds `exp(p·w(0))` times its mass to the exponential moment and nothing to the tail
   integral. The condition holds for the scale `w(x) = x` (`hasNoSharpRises_id`).
 - **`mf-piterbarg-formula-iff-indices-agree`**, **`mf-piterbarg-formula-iff-no-sharp-rises`**
-  (MathFin/Models/ModelFree/LargeStrike/PiterbargConjecture.lean; blueprint node `thm:piterbarg-criterion`):
+  (MathFinLib/Models/ModelFree/LargeStrike/PiterbargConjecture.lean; blueprint node `thm:piterbarg-criterion`):
   in a market, formula (55) holds if and only if `p̃_w = p̂_w` (`Market.piterbargFormula_iff`),
   and it fails when `p̃_w < p̂_w` under any measure (`Market.not_piterbargFormula_of_lt`). For
   `w` nondecreasing and nonnegative on `(0, ∞)` with `w(K)/log K → ∞`, it holds in every market
@@ -1702,7 +1702,7 @@ for the start and the sign of the revealed asset.
   asset delivered at `T` (`Market.piterbargFormula_of_hasNoSharpRises`), for instance in the
   scale `w(x) = x` of exponential tails (`Market.piterbargFormula_id`).
 - **`mf-tripling-scale-exp-moment-indices`**, **`mf-piterbarg-counterexample-limsup`**,
-  **`mf-piterbarg-formula-counterexample`** (MathFin/Probability/Laws/ExpMoment/TriplingScale.lean,
+  **`mf-piterbarg-formula-counterexample`** (MathFinLib/Probability/Laws/ExpMoment/TriplingScale.lean,
   PiterbargConjecture.lean; blueprint node `thm:piterbarg-counterexample`): the tripling scale,
   `u·3^⌊u⌋` with each jump replaced by a steep ramp, is continuous and strictly increasing and
   violates (57); for the law with mass proportional to `exp(−w(n))` at `n = 1, 2, 3, …`,
@@ -1718,7 +1718,7 @@ for the start and the sign of the revealed asset.
   asset starts at its initial price in every scenario and has that law at `T`, and in which an
   implied volatility exists at large strikes; the statement asserts that they exist, and that
   the scale violates (57).
-- **`mf-tripling-scale-spread-laws`** (MathFin/Probability/Laws/ExpMoment/SpreadAtoms.lean,
+- **`mf-tripling-scale-spread-laws`** (MathFinLib/Probability/Laws/ExpMoment/SpreadAtoms.lean,
   TriplingScale.lean): the gap between the indices does not need atoms. `expSpreadLaw w x δ`
   spreads the mass `exp(−w(x_n))` of each atom of `expAtomLaw w x` uniformly over the interval
   `(x_n, x_n + δ_n]`, which gives a law with a density
@@ -1745,7 +1745,7 @@ for the start and the sign of the revealed asset.
   `TriplingScale.tailExpMomentIndex_spreadLaw`): `3` at `c = 2`, where the intervals are
   `(n, n + exp(−2·w(n))]`, and `1` over the half cells, `c = 0`.
 - **`mf-revealed-value-market`** (`benchmarks/no_arbitrage.json`;
-  MathFin/Pricing/RevealedMarket.lean; blueprint node `thm:revealed-market`): the market of a
+  MathFinLib/Pricing/RevealedMarket.lean; blueprint node `thm:revealed-market`): the market of a
   value revealed at a random time. The asset is `e^{rt}·D` from a time `θ` on and is quoted at
   `e^{rt}·s₀` before; an event is known at `t` when it contains `{t < θ}` or misses it. A
   measure for which `D` is integrable prices it up to every horizon if and only if it is a
@@ -1778,7 +1778,7 @@ for the start and the sign of the revealed asset.
   measure up to a horizon reads only the reference measure, the information and the deflated
   assets up to it.
 - **`mf-revealed-value-market-integrability`** (`benchmarks/no_arbitrage.json`;
-  MathFin/Pricing/RevealedMarket.lean, RevealedMarketNotIntegrable.lean): the pricing measures of
+  MathFinLib/Pricing/RevealedMarket.lean, RevealedMarketNotIntegrable.lean): the pricing measures of
   the revealed market with no integrability hypothesis on the value. A measure prices the market
   up to `T` if and only if it is a probability measure with the same null events as the
   reference measure among the events known at `T`, `D` is integrable on `{θ ≤ T}` and
@@ -1831,8 +1831,8 @@ Not covered, and not to be said:
   scale.
 - Scales other than the identity that satisfy (57), such as the powers `w(x) = x^γ`.
 
-The curated `MathFin/AxiomAudit.lean` pins the forty-three headline declarations. The general
-price formulas under the money-market numéraire moved to `MathFin/Pricing/Market.lean`
+The curated `MathFinLib/AxiomAudit.lean` pins the forty-three headline declarations. The general
+price formulas under the money-market numéraire moved to `MathFinLib/Pricing/Market.lean`
 (`Market.price_pay_of_numeraire_exp` and its instances), with the one-date lemmas derived from
 them, and `bsCallFormula_le_S` is now derived from the sharper `bsCallFormula_le_mul_Phi_bsd1` in `PriceBounds.lean`.
 The edits to those modules, to `ImpliedVolatility.lean` and to `NormalTail.lean` restaled the
@@ -1852,7 +1852,7 @@ entries, 29 reduced cores).
 One `full` entry in `benchmarks/credit.json`, `mf-recovery-conventions`, exports the
 exponential factorization and the maturity-paid treasury contract value.
 
-- In [`Recovery.lean`](../MathFin/Models/Credit/Recovery.lean), given the Duffie–Singleton
+- In [`Recovery.lean`](../MathFinLib/Models/Credit/Recovery.lean), given the Duffie–Singleton
   effective short rate `r + λ·L`, its discount factors into the risk-free discount
   `exp(−∫ r)` and survival at `λ·L` (`hazardSurvival_lossHazard_split`). The module also
   gives the flat-rate case (`hazardSurvival_const_lossHazard`). For fractional recovery of
@@ -1869,7 +1869,7 @@ exponential factorization and the maturity-paid treasury contract value.
   (`value_treasuryRecoveryAtDefault`). The scale `D(T)/D(τ⁺)` is the default-free forward bond
   price that `bondPrice_deterministic` gives as a ratio `D T / D t`. For a
   constant payment the at-default-versus-maturity gap is `ρ·E[(D(τ) − D(T))·1{τ ≤ T}]`
-  (`value_scale_cdsProtectionAtDefault_sub_pay`, `MathFin/Models/Credit/DefaultTime.lean`); the
+  (`value_scale_cdsProtectionAtDefault_sub_pay`, `MathFinLib/Models/Credit/DefaultTime.lean`); the
   treasury recovery's per-path scale is the instance that closes it. Cited:
   Duffie & Singleton (1999), Jarrow & Turnbull (1995); the definitions and attributions follow
   the open account in Berd (2009) §4.2, which names each convention's source paper. Section 4.2 is
@@ -1877,13 +1877,13 @@ exponential factorization and the maturity-paid treasury contract value.
   bonds trade at substantial discounts, recovery of treasury is called wholly unsuitable for
   valuing credit-risky instruments, and recovery of par is advocated instead) concerns market
   adequacy, which this entry does not formalize. Not proved: stochastic rates, intensity or recovery (the closed forms are the
-  deterministic ones); the `1 − R` loss payment at default of the recovery-of-par convention is the existing `Cox.protectionLeg`, the CDS protection leg; that convention is not restated. The split's general form is `thieleFactor_eq_exp_neg_integral` (`MathFin/Insurance/Mortality.lean`), of which `hazardSurvival_lossHazard_split` is the zero-anchored credit instance; a model module does not import a limb, so it is proved in the credit module, and `Funding.fundedDiscount_eq` is its constant-rate form.
+  deterministic ones); the `1 − R` loss payment at default of the recovery-of-par convention is the existing `Cox.protectionLeg`, the CDS protection leg; that convention is not restated. The split's general form is `thieleFactor_eq_exp_neg_integral` (`MathFinLib/Insurance/Mortality.lean`), of which `hazardSurvival_lossHazard_split` is the zero-anchored credit instance; a model module does not import a limb, so it is proved in the credit module, and `Funding.fundedDiscount_eq` is its constant-rate form.
   Axioms-clean, `full`.
 
 ### Monte Carlo variance reduction: control variates and antithetic payoffs (2026-11-30)
 
 One `full` entry in `benchmarks/black_scholes.json` (`mf-mc-variance-reduction`), delivered by
-`MathFin/Models/BlackScholes/MonteCarloVarianceReduction.lean`, a sibling of
+`MathFinLib/Models/BlackScholes/MonteCarloVarianceReduction.lean`, a sibling of
 `MonteCarloPricer.lean` on the same standard-normal ensemble machinery. What is proved:
 
 - **Control variates.** The adjusted payoff `cvAdjustedPayoff β θ f h z = f z − β·h z + β·θ`
@@ -1937,7 +1937,7 @@ module); no importance sampling, stratified sampling, moment matching or quasi-M
 One `full` entry in `benchmarks/black_scholes.json`. It adds one entry to
 the corpus.
 
-- **`mf-mc-greeks-euler-step`** (MathFin/Models/BlackScholes/MonteCarloGreeks.lean): in the
+- **`mf-mc-greeks-euler-step`** (MathFinLib/Models/BlackScholes/MonteCarloGreeks.lean): in the
   lognormal setting `BSCallHyp`, the two delta estimators of Monte Carlo sensitivity analysis
   have mean equal to the Black–Scholes delta `Φ(d₁)`. The pathwise estimator
   `e^{-rT}·1{S_T>K}·S_T/S₀` (`pathwiseDeltaPayoff_mean`) has mean given by the asset-or-nothing price; the likelihood-ratio estimator
@@ -1945,7 +1945,7 @@ the corpus.
   has mean computed through the exp-weighted truncated first moment of the standard normal
   (`integral_exp_mul_gaussianPDFReal_id_Ioi`, module-internal) over the centered truncated
   first moment of the normal (`integral_sub_id_mul_gaussianPDFReal_Ioi`, public in
-  `MathFin/Probability/Gaussian/GaussianPartialMoments.lean` beside its zero-mean sibling)
+  `MathFinLib/Probability/Gaussian/GaussianPartialMoments.lean` beside its zero-mean sibling)
   to `Φ(d₁)`
   plus the residual `(S₀ϕ(d₁) − Ke^{-rT}ϕ(d₂))/(S₀σ√T)`, which vanishes by the Black–Scholes density identity
   `bs_identity`. The pathwise-delta derivative `pathwiseDelta_deriv` states the
@@ -1974,7 +1974,7 @@ the corpus.
 One `full` entry in `benchmarks/interest_rates.json`. It adds one
 entry to the corpus.
 
-- **`mf-holee-bond-price`** (MathFin/Models/Rates/HoLeeBondPrice.lean): the zero-coupon bond price
+- **`mf-holee-bond-price`** (MathFinLib/Models/Rates/HoLeeBondPrice.lean): the zero-coupon bond price
   `P(0,T) = 𝔼[exp(−∫₀ᵀ r_s ds)]` of the Ho–Lee short rate `dr = θ(t) dt + σ dB` (continuous `θ`,
   no mean reversion, the `κ = 0` case that `HullWhiteCalibration` excludes), equal to
   `A(T)·exp(−T·r₀)` with the linear loading `B(T) = T` and
@@ -2000,11 +2000,11 @@ entry to the corpus.
   constant-drift Ho–Lee price as `κ → 0⁺`. A limit of the closed forms, not of random variables;
   at level `0` the limit is the driftless price instead (`tendsto_vasicekBondPrice_brownianBondPrice`),
   so the level, not the limit, carries the drift. The two added theorems carry curated
-  `#print axioms` guards in `MathFin/AxiomAudit.lean`.
+  `#print axioms` guards in `MathFinLib/AxiomAudit.lean`.
 
 ### The numéraire density is the Radon–Nikodym derivative (2026-11-23)
 
-Three additive lemmas on `MathFin/Pricing/Numeraire.lean`. No corpus entry: the issue asks for
+Three additive lemmas on `MathFinLib/Pricing/Numeraire.lean`. No corpus entry: the issue asks for
 the lemmas, and `mf-change-of-numeraire` already covers the node. It adds no
 corpus entry.
 
@@ -2018,7 +2018,7 @@ corpus entry.
   (the library's `absolutelyContinuous_withDensity_ofReal`, which wraps Mathlib's
   `withDensity_absolutelyContinuous'`).
 
-The `## Honest scope` note of `MathFin/Pricing/ForwardMeasure.lean` now cites the stochastic-rate
+The `## Honest scope` note of `MathFinLib/Pricing/ForwardMeasure.lean` now cites the stochastic-rate
 instance, the Hull–White `S`-forward measure of `Models/Rates/TimingAdjustment`
 (`HullWhite.shortRate_hasLaw_forwardMeasure`,
 `HullWhite.forwardMeasure_shortRate_mean_eq_forwardCurve`). Not delivered here: a change of
@@ -2029,7 +2029,7 @@ numéraire between two numéraire measures; the lemmas are named for that reuse.
 One `full` entry in `benchmarks/commodities.json`. It adds one
 entry to the corpus.
 
-- **`mf-contango-basis-convergence`** (MathFin/Models/Forwards/ContangoBackwardation.lean): the
+- **`mf-contango-basis-convergence`** (MathFinLib/Models/Forwards/ContangoBackwardation.lean): the
   qualitative market structure of the cost-of-carry forward
   `fxForward S r δ T = S·e^{(r−δ)T}` — the covered-parity forward of `FxForwardParity.lean`
   read with the commodity convenience yield `δ` in the foreign-rate slot (the curve is derived,
@@ -2058,7 +2058,7 @@ entry to the corpus.
 One `full` entry in `benchmarks/binomial.json`. It adds one
 entry to the corpus.
 
-- **`mf-american-put-premium`** (MathFin/Models/Binomial/AmericanPutPremium.lean): the American
+- **`mf-american-put-premium`** (MathFinLib/Models/Binomial/AmericanPutPremium.lean): the American
   put is strictly worth more than the European put of the same strike and expiry in the binomial
   model whenever immediate exercise is strictly optimal at some node of positive probability.
   Proved: the market-level statement
@@ -2086,7 +2086,7 @@ entry to the corpus.
 One `full` entry in `benchmarks/exotic_options.json`, delivering the frontier node
 `thm:forward-start-call`. It adds one entry to the corpus.
 
-- **`mf-forward-start-call`** (MathFin/Models/BlackScholes/ForwardStart.lean): the forward-start
+- **`mf-forward-start-call`** (MathFinLib/Models/BlackScholes/ForwardStart.lean): the forward-start
   call — strike set at a reset date `t₁` as the multiple `α` of the observed price, payoff
   `max (S_T − α S_{t₁}) 0` — has price `S₀ · bsCallFormula α r σ 1 (T − t₁)` in the library's Black–Scholes
   market under the Girsanov pricing measure (`price_forwardStartCall_constGirsanovMeasure`),
@@ -2109,7 +2109,7 @@ One `full` entry in `benchmarks/exotic_options.json`, delivering the frontier no
 
 One `full` entry in `benchmarks/defi.json`. It adds one entry to the corpus.
 
-- **`mf-balancer-invariant`** (MathFin/Markets/DeFi/ConstantMeanAMM.lean): the constant-mean
+- **`mf-balancer-invariant`** (MathFinLib/Markets/DeFi/ConstantMeanAMM.lean): the constant-mean
   (weighted-product) invariant `V = ∏ k, B k ^ w k` of a Balancer pool with reserves
   `B k > 0` and weights `w k > 0`. Proved: a trade of `Δ` of token `i` in for the whitepaper's
   Out-Given-In out-amount of token `j` out preserves the weighted product of the reserves
@@ -2133,7 +2133,7 @@ One `full` entry in `benchmarks/defi.json`. It adds one entry to the corpus.
   constant-value-share theorem, In-Given-Out, In-Given-Price and liquidity provision are
   not formalized. Axioms-clean, `full`.
 
-  **Delivered 2026-11-25 (bridge; the node closes)**: `MathFin/Markets/DeFi/ConstantMeanLPContract.lean`
+  **Delivered 2026-11-25 (bridge; the node closes)**: `MathFinLib/Markets/DeFi/ConstantMeanLPContract.lean`
   reprices the two-token position through the payoff language, the way `LPContract.lean`
   reprices the constant-product and concentrated-liquidity positions. Proved: the position of
   invariant `V` and weight `w` on X, marked at the price `P` of X in Y, is worth
@@ -2179,7 +2179,7 @@ reduced cores to the corpus.
 One `full` entry in `benchmarks/portfolio_and_performance.json`. Corpus 805 → 806 on the merged
 tree (767 full before, 768 after; 785 → 786 delivery-ready).
 
-- **`mf-marchenko-pastur-edges`** (MathFin/Choice/Performance/MarchenkoPasturEdge.lean): the support
+- **`mf-marchenko-pastur-edges`** (MathFinLib/Choice/Performance/MarchenkoPasturEdge.lean): the support
   endpoints `λ₊ = σ²(1+√c)²`, `λ₋ = σ²(1−√c)²` of the Marchenko-Pastur law for the sample
   covariance of an `N × T` i.i.d. matrix with entry variance `σ²`, aspect ratio `c = N/T` —
   the closed forms only. Proved: the width `λ₊ − λ₋ = 4σ²√c` (`mpUpperEdge_sub_mpLowerEdge`),
@@ -2215,7 +2215,7 @@ tree (767 full before, 768 after; 785 → 786 delivery-ready).
 One `full` entry in `benchmarks/binomial.json`. Corpus 781 → 782 (746 full before, 747 after;
 764 → 765 delivery-ready).
 
-- **`mf-trinomial-moment-matching`** (MathFin/Models/Binomial/TrinomialMomentMatching.lean): one step
+- **`mf-trinomial-moment-matching`** (MathFinLib/Models/Binomial/TrinomialMomentMatching.lean): one step
   of a recombining trinomial lattice sends a node `x_k` to `x_k - dx`, `x_k`, `x_k + dx`;
   matching mass, mean `x_k + e` and variance `v2` gives a 3×3 linear system, solved uniquely
   for `dx ≠ 0` (`trinomialProb_sum`/`_mean`/`_secondMoment`, `trinomialProb_unique`), the
@@ -2246,7 +2246,7 @@ entry, 747 after; 764 → 765 delivery-ready). At authoring time origin/main's R
 lagged at 779/744; upstream v1.10.0 has since brought it to 781/746, which this entry
 takes to 782/747.
 
-- **`mf-willow-tree-moment-marginal-constraints`** (MathFin/Models/Binomial/WillowTree.lean):
+- **`mf-willow-tree-moment-marginal-constraints`** (MathFinLib/Models/Binomial/WillowTree.lean):
   Curran's willow tree prices against a Brownian motion with a time-inhomogeneous
   Markov chain on a fixed node set with a fixed discrete marginal — the lattice has a
   constant node count per step and widens like `sqrt(t)` only through the scaling
@@ -2281,8 +2281,8 @@ takes to 782/747.
 
 One `full` entry in `benchmarks/black_scholes.json`. Corpus 779 → 780.
 
-- **`mf-cubic-spline-moments-unique`** (`MathFin.CubicSpline.exists_unique_moments`,
-  `MathFin/Models/ModelFree/CubicSplineSmile.lean`): a natural cubic spline interpolating
+- **`mf-cubic-spline-moments-unique`** (`MathFinLib.CubicSpline.exists_unique_moments`,
+  `MathFinLib/Models/ModelFree/CubicSplineSmile.lean`): a natural cubic spline interpolating
   pillar values `y 0, …, y n` at strictly increasing pillars `x 0 < ⋯ < x n` (e.g. an
   FX/equity vol smile sampled at pillar deltas) has, by the textbook derivation (not
   formalized: the system is defined as Stoer–Bulirsch state it), a tridiagonal linear
@@ -2296,7 +2296,7 @@ One `full` entry in `benchmarks/black_scholes.json`. Corpus 779 → 780.
   standard piecewise-cubic formula matches the pillar values exactly at both ends of each
   piece for *any* candidate moment sequence, and `svi_pillar_interpSpline_eq`/
   `svi_pillar_moments_unique` connect the scheme to the repository's parametric SVI smile
-  (`MathFin.SVI`): pillar values sampled from an SVI slice's total variance
+  (`MathFinLib.SVI`): pillar values sampled from an SVI slice's total variance
   interpolate exactly at the pillars, and the moment system for those SVI-sampled pillars
   also has exactly one solution.
   Reference: the nonsingularity step is formalized on the normalized moment system of
@@ -2324,7 +2324,7 @@ Three `full` entries in `benchmarks/black_scholes.json`. Corpus 754 → 757.
   (the printed closed forms; that they equal the integrals `∫_F^k x^(-β) dx` and `∫_k^F dx/D(x)`
   is not proved). Neither entry covers the full Le Floc'h-Kennedy expansion (the `ω₀` correction terms, `D(F)`, `D(k)`) or its
   approximation quality against the true SABR implied volatility.
-- **`mf-heston-small-vol-of-vol-blackscholes-limit`** (`MathFin.Heston.tendsto_hestonProfile_smallVolOfVol_blackScholes`):
+- **`mf-heston-small-vol-of-vol-blackscholes-limit`** (`MathFinLib.Heston.tendsto_hestonProfile_smallVolOfVol_blackScholes`):
   the Heston transform's Riccati closed forms (`hestonA`, `hestonBv`) carry a `2κθ/ξ²`
   prefactor that is `∞ · 0` at vol-of-vol `ξ = 0`; the transform tends to the Black-Scholes real
   moment generating function with total variance `vasicekIntegratedMean v θ κ (T - t)`, for
@@ -2341,11 +2341,11 @@ five entries, all `full`, in `benchmarks/american_put_boundary.json` (since 2026
 
 | Benchmark ID | Mathematical conclusion | Lean declaration |
 |---|---|---|
-| `mf-ju-zhong-raw-eq-stable` | Two Lean transcriptions of the Ju–Zhong quadratic-approximation price, the direct form and the limit-stable form, agree identically for every nonzero risk-free rate `r`; not tied to an American price. | `MathFin.juValueRaw_eq_juValue` |
-| `mf-ju-zhong-zero-rate-limit` | For any `Sk` tending to `S₀ > 0` as `r → 0+`, and two nonvanishing side conditions, the direct form along `Sk` tends to the limit-stable form as `r → 0+`. | `MathFin.tendsto_juValueRaw_zero_rate` |
-| `mf-american-put-boundary-expiry-limit` | For `0 < r`, `0 ≤ q ≤ r`, the American put exercise boundary tends to the strike `K` as time-to-expiry tends to `0`. | `MathFin.BlackScholes.AmericanPut.Stopping.tendsto_brownianUsualExerciseBoundary_expiry` |
-| `mf-qdplus-k12-endpoint-differentiable` | The QD+ fixed-point integrand `K12`, over an abstract boundary function `B`, has an explicit one-sided limit at its collocation endpoint when `B` is differentiable there. | `MathFin.tendsto_qdfpK12_endpoint` |
-| `mf-qdplus-k12-endpoint-differentiability-tight` | The same endpoint limit takes a different value for a continuous but only Hölder-1/2 boundary, showing the differentiability hypothesis cannot be weakened to continuity. | `MathFin.tendsto_qdfpK12_endpoint_holder`, `MathFin.not_tendsto_qdfpK12_endpoint_holder` |
+| `mf-ju-zhong-raw-eq-stable` | Two Lean transcriptions of the Ju–Zhong quadratic-approximation price, the direct form and the limit-stable form, agree identically for every nonzero risk-free rate `r`; not tied to an American price. | `MathFinLib.juValueRaw_eq_juValue` |
+| `mf-ju-zhong-zero-rate-limit` | For any `Sk` tending to `S₀ > 0` as `r → 0+`, and two nonvanishing side conditions, the direct form along `Sk` tends to the limit-stable form as `r → 0+`. | `MathFinLib.tendsto_juValueRaw_zero_rate` |
+| `mf-american-put-boundary-expiry-limit` | For `0 < r`, `0 ≤ q ≤ r`, the American put exercise boundary tends to the strike `K` as time-to-expiry tends to `0`. | `MathFinLib.BlackScholes.AmericanPut.Stopping.tendsto_brownianUsualExerciseBoundary_expiry` |
+| `mf-qdplus-k12-endpoint-differentiable` | The QD+ fixed-point integrand `K12`, over an abstract boundary function `B`, has an explicit one-sided limit at its collocation endpoint when `B` is differentiable there. | `MathFinLib.tendsto_qdfpK12_endpoint` |
+| `mf-qdplus-k12-endpoint-differentiability-tight` | The same endpoint limit takes a different value for a continuous but only Hölder-1/2 boundary, showing the differentiability hypothesis cannot be weakened to continuity. | `MathFinLib.tendsto_qdfpK12_endpoint_holder`, `MathFinLib.not_tendsto_qdfpK12_endpoint_holder` |
 
 Ju–Zhong (1999)'s quadratic approximation (in Li's restatement, MPRA 15018) motivates the first two
 entries; Healy's restatement of Andersen–Lake–Offengenden's fixed-point equations (arXiv:2109.15157
@@ -2471,7 +2471,7 @@ and `mf-contract-capped-call-value`. Their statements are otherwise unchanged.
 ### The library applied: six worked examples (2026-10-28)
 
 Two entries added, `qrm-es-tail-mean` and `qrm-one-factor-default-covariance` (both `full`).
-Corpus 662 → 664. Six worked applications in `MathFinExamples/Applications/` (#334–#339), each
+Corpus 662 → 664. Six worked applications in `MathFinLibExamples/Applications/` (#334–#339), each
 ending in one `sample_checked` statement that the default build checks. They are not corpus
 entries:
 - put–call parity as a check on quoted prices;
@@ -2605,11 +2605,11 @@ states VaR and ES of `μ + σT` through the library's `valueAtRisk` and `expecte
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `qrm-student-t-density` | For ν > 0, the Student-t law built as Lebesgue measure with density k_ν/∫k_ν, k_ν(x) = (1 + x²/ν)^(-(ν+1)/2), has density Γ((ν+1)/2)/(√(νπ)Γ(ν/2))·(1 + x²/ν)^(-(ν+1)/2). | `MathFin/Probability/Laws/StudentT.lean`, `ProbabilityTheory.studentTPDFReal_eq` | `full` |
-| `qrm-student-t-cauchy` | The Student-t law with ν = 1 is Mathlib's standard Cauchy law: studentT 1 = cauchyMeasure 0 1. | `MathFin/Probability/Laws/StudentT.lean`, `ProbabilityTheory.studentT_one` | `full` |
-| `qrm-student-t-var` | For T ~ t_ν, σ ≥ 0 and α ∈ (0, 1): VaR_α(μ + σT) = μ + σ·t_ν⁻¹(α), with t_ν⁻¹(α) the quantile of the law. | `MathFin/Risk/StudentTValueAtRisk.lean`, `MathFin.valueAtRisk_of_hasLaw_studentT` | `full` |
-| `qrm-student-t-es` | For T ~ t_ν, ν > 1, σ ≥ 0 and α ∈ (0, 1): ES_α(μ + σT) = μ + σ·g_ν(q)/(1 − α)·(ν + q²)/(ν − 1) at q = t_ν⁻¹(α). | `MathFin/Risk/StudentTValueAtRisk.lean`, `MathFin.expectedShortfall_of_hasLaw_studentT` | `full` |
-| `qrm-student-t-var-le-es` | For T ~ t_ν, ν > 1 and α ∈ (0, 1): VaR_α(μ + σT) ≤ ES_α(μ + σT), the general VaR ≤ ES at the law. | `MathFin/Risk/StudentTValueAtRisk.lean`, `MathFin.valueAtRisk_le_expectedShortfall_of_hasLaw_studentT` | `full` |
+| `qrm-student-t-density` | For ν > 0, the Student-t law built as Lebesgue measure with density k_ν/∫k_ν, k_ν(x) = (1 + x²/ν)^(-(ν+1)/2), has density Γ((ν+1)/2)/(√(νπ)Γ(ν/2))·(1 + x²/ν)^(-(ν+1)/2). | `MathFinLib/Probability/Laws/StudentT.lean`, `ProbabilityTheory.studentTPDFReal_eq` | `full` |
+| `qrm-student-t-cauchy` | The Student-t law with ν = 1 is Mathlib's standard Cauchy law: studentT 1 = cauchyMeasure 0 1. | `MathFinLib/Probability/Laws/StudentT.lean`, `ProbabilityTheory.studentT_one` | `full` |
+| `qrm-student-t-var` | For T ~ t_ν, σ ≥ 0 and α ∈ (0, 1): VaR_α(μ + σT) = μ + σ·t_ν⁻¹(α), with t_ν⁻¹(α) the quantile of the law. | `MathFinLib/Risk/StudentTValueAtRisk.lean`, `MathFinLib.valueAtRisk_of_hasLaw_studentT` | `full` |
+| `qrm-student-t-es` | For T ~ t_ν, ν > 1, σ ≥ 0 and α ∈ (0, 1): ES_α(μ + σT) = μ + σ·g_ν(q)/(1 − α)·(ν + q²)/(ν − 1) at q = t_ν⁻¹(α). | `MathFinLib/Risk/StudentTValueAtRisk.lean`, `MathFinLib.expectedShortfall_of_hasLaw_studentT` | `full` |
+| `qrm-student-t-var-le-es` | For T ~ t_ν, ν > 1 and α ∈ (0, 1): VaR_α(μ + σT) ≤ ES_α(μ + σT), the general VaR ≤ ES at the law. | `MathFinLib/Risk/StudentTValueAtRisk.lean`, `MathFinLib.valueAtRisk_le_expectedShortfall_of_hasLaw_studentT` | `full` |
 
 What is not covered:
 - `t_ν⁻¹(α)` is the generic `quantile` of the law; no closed form for it is given.
@@ -3836,15 +3836,15 @@ New benchmark file `benchmarks/svi_certificate.json`, three entries, all `full` 
 `benchmarks/volatility_smile.json`, which gathers the smile cell). Corpus 442 → 445.
 The development is Robert Martin's
 [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI), ported to
-`MathFin/Models/ModelFree/SVI/` (42 modules) with statements unchanged; it answers #174. (Since
+`MathFinLib/Models/ModelFree/SVI/` (42 modules) with statements unchanged; it answers #174. (Since
 2026-12-05 the tower sits in role folders `Parametrisation/`, `Durrleman/`, `Certificate/`, `Market/`,
-and its general real-root algebra in `MathFin/Probability/Analysis/RealRoots/`.)
+and its general real-root algebra in `MathFinLib/Probability/Analysis/RealRoots/`.)
 
 | Benchmark ID | Mathematical conclusion | Lean declaration |
 |---|---|---|
-| `mf-svi-durrleman-sign-formula` | For `σ > 0`: a fixed finite Boolean combination of signs of polynomials in `(a, b, ρ, m, σ)` holds exactly when `b ≥ 0`, `ρ² ≤ 1`, the variance is positive everywhere and Durrleman's `g ≥ 0` everywhere. | `MathFin.SVI.fullCertificateFormula_iff` |
-| `mf-svi-call-convex-iff-durrleman` | For `σ > 0` and positive variance: the Black–Scholes call with the SVI volatility substituted strike by strike is convex in strike iff `g ≥ 0` everywhere. | `MathFin.SVI.bsSmile_convex_iff` |
-| `mf-svi-strike-convexity-sign-formula` | For `σ ≥ 0`: a fixed finite sign formula holds exactly when `b ≥ 0`, `ρ² ≤ 1`, the variance is positive everywhere and that call is convex in strike. | `MathFin.SVI.extendedCertificateFormula_iff_bsSmile_convex` |
+| `mf-svi-durrleman-sign-formula` | For `σ > 0`: a fixed finite Boolean combination of signs of polynomials in `(a, b, ρ, m, σ)` holds exactly when `b ≥ 0`, `ρ² ≤ 1`, the variance is positive everywhere and Durrleman's `g ≥ 0` everywhere. | `MathFinLib.SVI.fullCertificateFormula_iff` |
+| `mf-svi-call-convex-iff-durrleman` | For `σ > 0` and positive variance: the Black–Scholes call with the SVI volatility substituted strike by strike is convex in strike iff `g ≥ 0` everywhere. | `MathFinLib.SVI.bsSmile_convex_iff` |
+| `mf-svi-strike-convexity-sign-formula` | For `σ ≥ 0`: a fixed finite sign formula holds exactly when `b ≥ 0`, `ρ² ≤ 1`, the variance is positive everywhere and that call is convex in strike. | `MathFinLib.SVI.extendedCertificateFormula_iff_bsSmile_convex` |
 
 The route: rationalise `g` to a polynomial of degree at most ten on `(0, ∞)`; nonnegativity there
 is two endpoint signs and no positive critical point with a negative value; four Tarski queries
@@ -3959,78 +3959,78 @@ What is not covered:
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `qrm-quantile-transform` | For every probability measure μ on ℝ, its quantile function (the generalized inverse p ↦ inf{x | p ≤ F(x)} of the CDF) has law μ under the uniform law on (0, 1). | `MathFin/Probability/Laws/Quantile.lean`, `MathFin.hasLaw_quantile` | `full` |
-| `qrm-quantile-galois` | For p ∈ (0, 1) and any measure μ on ℝ, quantile μ p ≤ x ↔ p ≤ F_μ(x): the generalized inverse of the CDF is its lower adjoint, with no continuity or strict-monotonicity assumption. | `MathFin/Probability/Laws/Quantile.lean`, `MathFin.quantile_le_iff` | `full` |
-| `qrm-probability-integral-transform` | If X has law μ and the CDF F of μ is continuous, then F(X) is uniformly distributed on (0, 1). | `MathFin/Probability/Laws/Quantile.lean`, `MathFin.hasLaw_cdf` | `full` |
-| `qrm-quantile-equivariance` | For a probability measure μ, a monotone lower-semicontinuous h (e.g. continuous increasing) and p ∈ (0, 1): the p-quantile of the image law μ∘h⁻¹ is h(quantile μ p). | `MathFin/Probability/Laws/Quantile.lean`, `MathFin.quantile_map` | `full` |
-| `qrm-gaussian-quantile` | For p ∈ (0, 1), the p-quantile of N(m, v) is m + √v · Φ⁻¹(p), where Φ⁻¹ is the standard normal quantile function. | `MathFin/Probability/Gaussian/NormalQuantile.lean`, `MathFin.quantile_gaussianReal` | `full` |
-| `qrm-error-function` | The error function erf(x) = 2Φ(√2 x) − 1, defined through the standard normal CDF, equals (2/√π)∫₀ˣ e^{-t²} dt; erf + erfc = 1; erfinv is a two-sided inverse of erf on (−1, 1). Also proved in the module: erf odd, strictly increasing, continuous, limits ±1, derivative (2/√π)e^{-x²}. | `MathFin/Probability/Gaussian/ErrorFunction.lean`, `MathFin.erf_eq_integral` | `full` |
-| `qrm-var-comonotone-additive` | For a loss factor Z and monotone lower-semicontinuous f, g, VaR_α(f(Z) + g(Z)) = VaR_α(f(Z)) + VaR_α(g(Z)) for every α ∈ (0, 1) (comonotone additivity in its common-factor form). | `MathFin/Risk/ValueAtRisk.lean`, `MathFin.valueAtRisk_add_of_comonotone` | `full` |
-| `qrm-var-additive-linear-dependence` | For an a.e.-measurable loss X, α ∈ (0, 1), a ≥ 0 and b ∈ ℝ: VaR_α(X + (aX + b)) = VaR_α(X) + VaR_α(aX + b). | `MathFin/Risk/ValueAtRisk.lean`, `MathFin.valueAtRisk_add_affine` | `full` |
-| `qrm-gaussian-var-is-var` | For a loss X ~ N(m, v) and α ∈ (0, 1), VaR_α(X) = gaussianVaR m √v (Φ⁻¹(α)) = m + √v·Φ⁻¹(α): the library's quantile-parametrized Gaussian closed form is the value-at-risk of the law. | `MathFin/Risk/GaussianValueAtRisk.lean`, `MathFin.valueAtRisk_of_hasLaw_gaussianReal` | `full` |
-| `qrm-rockafellar-uryasev` | For an integrable loss X and α ∈ (0, 1), expected shortfall ES_α(X) = (1−α)⁻¹∫_α^1 VaR_u(X) du is the least value of c ↦ c + (1−α)⁻¹E[(X − c)⁺], and that value is attained (the minimizer c = VaR_α(X) is `rockafellarUryasev_valueAtRisk`). No continuity of the law is assumed. | `MathFin/Risk/ExpectedShortfall.lean`, `MathFin.isLeast_rockafellarUryasev` | `full` |
-| `mf-compound-poisson-cvar` | For an aggregate loss L = ∑_{i<N} Xᵢ with claim count N ~ Poisson(λ) independent of identically distributed integrable claim sizes Xᵢ on a probability space: L is integrable; for α ∈ (0, 1), ES_α(L) is the least value of c ↦ c + (1−α)⁻¹E[(L − c)⁺] and equals VaR_α(L) + (1−α)⁻¹E[(L − VaR_α(L))⁺]; and E[(L − c)⁺] = ∫ n, E[(∑_{i<n} Xᵢ − c)⁺] d Poisson(λ) (the mixture over the claim count). | `MathFin/Risk/CompoundPoissonCVaR.lean`, `MathFin.integrable_compoundPoisson` | `full` |
-| `qrm-es-subadditive` | For integrable losses X, Y on one probability space and α ∈ (0, 1): ES_α(X + Y) ≤ ES_α(X) + ES_α(Y). | `MathFin/Risk/ExpectedShortfall.lean`, `MathFin.expectedShortfall_add_le` | `full` |
-| `qrm-es-coherent` | For α ∈ (0, 1), X ↦ ES_α(X) satisfies the four coherence axioms (monotonicity, translation invariance, positive homogeneity, subadditivity) on the integrable losses of any probability space. | `MathFin/Risk/ExpectedShortfall.lean`, `MathFin.expectedShortfall_isCoherentRiskMeasure` | `full` |
-| `qrm-es-acerbi-tasche` | For an integrable loss X, α ∈ (0, 1) and q = VaR_α(X): ES_α(X) = (1−α)⁻¹(E[X·1{X > q}] + q·(1 − α − P(X > q))), the correction term accounting for an atom at q. | `MathFin/Risk/ExpectedShortfall.lean`, `MathFin.expectedShortfall_eq_acerbiTasche` | `full` |
-| `qrm-es-tail-mean` | For an integrable loss X whose law has a continuous CDF and α ∈ (0, 1), with q = VaR_α(X): the tail {X > q} has probability exactly 1 − α, and ES_α(X) = (1−α)⁻¹ E[X·1{X > q}], the mean of X over that tail. The Acerbi–Tasche correction term vanishes. | `MathFin/Risk/ExpectedShortfall.lean`, `MathFin.expectedShortfall_eq_setIntegral_tail` | `full` |
-| `qrm-es-dual-representation` | For an integrable loss X and α ∈ (0, 1), ES_α(X) is the greatest value of E[D·X] over densities D with 0 ≤ D ≤ (1−α)⁻¹ a.s. and E[D] = 1; the maximum is attained. | `MathFin/Risk/ExpectedShortfall.lean`, `MathFin.isGreatest_integral_mul_expectedShortfall` | `full` |
-| `qrm-es-monotone-level` | For an integrable loss X and 0 < α ≤ β < 1, ES_α(X) ≤ ES_β(X). | `MathFin/Risk/ExpectedShortfall.lean`, `MathFin.expectedShortfall_mono_level` | `full` |
-| `qrm-es-adeh-representation` | On a finite probability space, ES_α is a coherent risk measure of losses (IsCoherentRiskMeasure), so ES_α(L) is the least upper bound of the expected losses ∑ qᵢ Lᵢ over its representing probability vectors, those q with ∑ qᵢ Zᵢ ≤ 0 on every loss Z with ES_α(Z) ≤ 0. That this representing set is the set of probability vectors with qᵢ ≤ (1 − α)⁻¹ P{i} is the separate entry `mf-expected-shortfall-representing-set`. | `MathFin/Risk/ExpectedShortfall.lean`, `MathFin.expectedShortfall_isLUB_representingSet` | `full` |
-| `qrm-gaussian-es` | For a loss X ~ N(m, v) with v > 0 and α ∈ (0, 1): ES_α(X) = gaussianCVaR m √v (Φ⁻¹(α)) α = m + √v·ϕ(Φ⁻¹(α))/(1 − α). | `MathFin/Risk/GaussianExpectedShortfall.lean`, `MathFin.expectedShortfall_of_hasLaw_gaussianReal` | `full` |
-| `qrm-var-bisection` | For any loss X, α ∈ (0, 1) and a bracket with P(X ≤ lo) < α ≤ P(X ≤ hi), bisection on x ↦ P(X ≤ x) against α converges to VaR_α(X) (with error at most (hi − lo)/2^(n+1) after n steps, abs_bisectMid_sub_valueAtRisk_le). | `MathFin/Risk/ValueAtRiskBisection.lean`, `MathFin.tendsto_bisectMid_valueAtRisk` | `full` |
-| `qrm-var-superadditive-bernoulli` | For d independent Bernoulli(p) losses Y₁,…,Y_d (values in {0,1}, p ∈ (0,1)) and α ∈ (0, 1): ∑ VaR_α(Yᵢ) < VaR_α(∑ Yᵢ) if and only if (1 − p)^d < α ≤ 1 − p. So VaR is superadditive for such losses whenever d ≥ 2 and α lies in that range. | `MathFin/Risk/VaRSuperadditivity.lean`, `MathFin.valueAtRisk_sum_bernoulli_superadditive_iff` | `full` |
-| `qrm-var-superadditive-pareto` | For independent L₁, L₂ with Pareto law F(x) = 1 − x^(−1/2) on [1, ∞) and every α ∈ (0, 1): VaR_α(L₁) + VaR_α(L₂) < VaR_α(L₁ + L₂). | `MathFin/Risk/VaRSuperadditivity.lean`, `MathFin.valueAtRisk_add_gt_of_paretoHalf` | `full` |
-| `qrm-var-gaussian-subadditive-iff` | For a jointly Gaussian pair (X₁, X₂) whose covariance is strictly below √Var X₁·√Var X₂ and α ∈ (0, 1): VaR_α(X₁ + X₂) ≤ VaR_α(X₁) + VaR_α(X₂) if and only if α ≥ 1/2. | `MathFin/Risk/VaRSuperadditivity.lean`, `MathFin.valueAtRisk_add_le_iff_of_hasGaussianLaw` | `full` |
-| `qrm-es-exponential` | For X ~ Exp(r) (r > 0) and α ∈ (0, 1): ES_α(X) = (1 − log(1 − α))/r (the VaR is `valueAtRisk_of_hasLaw_expMeasure`: −log(1 − α)/r). | `MathFin/Risk/RiskClosedForms.lean`, `MathFin.expectedShortfall_of_hasLaw_expMeasure` | `full` |
-| `qrm-es-var-ratio-exponential` | For X ~ Exp(r), ES_α(X)/VaR_α(X) → 1 as α → 1⁻ (light tail). | `MathFin/Risk/RiskClosedForms.lean`, `MathFin.tendsto_expectedShortfall_div_valueAtRisk_expMeasure` | `full` |
-| `qrm-es-lomax` | For X with Lomax law F(x) = 1 − (κ/(κ + x))^θ, θ > 1, κ > 0 and α ∈ (0, 1): ES_α(X) = κ(θ/(θ − 1)·(1 − α)^(−1/θ) − 1). | `MathFin/Risk/RiskClosedForms.lean`, `MathFin.expectedShortfall_of_hasLaw_lomaxMeasure` | `full` |
-| `qrm-es-var-ratio-pareto` | For X with Lomax law (θ > 1, κ > 0), ES_α(X)/VaR_α(X) → θ/(θ − 1) as α → 1⁻: the heavy tail is visible in the shortfall-to-quantile ratio. | `MathFin/Risk/RiskClosedForms.lean`, `MathFin.tendsto_expectedShortfall_div_valueAtRisk_lomaxMeasure` | `full` |
-| `qrm-median-shortfall` | For a loss with continuous CDF and α ∈ (0, 1), the median of the conditional law of X given X > VaR_α(X) equals VaR_{(1+α)/2}(X). | `MathFin/Risk/RiskClosedForms.lean`, `MathFin.medianShortfall_eq_valueAtRisk` | `full` |
-| `qrm-var-elicitable` | For α ∈ (0, 1), the pinball loss (𝟙{y ≤ x} − α)(x − y) strictly elicits the α-quantile on the probability measures with finite mean whose α-quantile is unique (CDF > α right after it): the quantile is the unique minimizer of the expected score. | `MathFin/Risk/Elicitability.lean`, `MathFin.strictlyElicits_pinballLoss` | `full` |
-| `qrm-es-not-elicitable` | For every α ∈ (0, 1), no scoring function with finite expected score under every law in the class elicits ES_α on the probability measures with finite mean: δ₀ and ((1+α)/2)δ₋₁ + ((1−α)/2)δ₁ both have ES_α = 0 while their mixture (1−α)δ₀ + α·(second law) has ES_α = α/2, so the level set is not convex. | `MathFin/Risk/Elicitability.lean`, `MathFin.not_isElicitable_expectedShortfall_integrable` | `full` |
-| `qrm-frechet-lower-not-copula` | For an index type with at least three elements, no copula (probability measure on ℝ^ι with uniform coordinates) has distribution function u ↦ max(∑ uᵢ − (d − 1), 0) on [0, 1]^ι. | `MathFin/Probability/Dependence/Copula.lean`, `MathFin.not_exists_isCopula_frechetLower` | `full` |
-| `qrm-frechet-hoeffding-lower` | For every copula C on ℝ^ι and u ∈ [0, 1]^ι: ∑ uᵢ − (d − 1) ≤ C(U ≤ u). | `MathFin/Probability/Dependence/Copula.lean`, `MathFin.IsCopula.sum_sub_le_measureReal_Iic` | `full` |
-| `qrm-sklar-existence-copula` | For a random vector X whose marginal CDFs are continuous, the joint law of the probability-integral transforms (F₁(X₁), …, F_d(X_d)) is a copula (probability measure with uniform coordinates). | `MathFin/Probability/Dependence/Sklar.lean`, `MathFin.isCopula_copulaOf` | `full` |
-| `qrm-sklar-representation` | For a random vector X with continuous marginal CDFs F_i: P(X ≤ x) = C(F₁(x₁), …, F_d(x_d)) for all x, where C is the copula of X (continuous-margins case of Sklar's theorem). | `MathFin/Probability/Dependence/Sklar.lean`, `MathFin.measureReal_le_eq_copulaOf` | `full` |
-| `qrm-sklar-general-existence` | For any random vector X on a probability space, with arbitrary marginal CDFs F_i (atoms allowed), there is a copula C (a probability measure on the cube with uniform coordinates) such that P(X ≤ x) = C(F₁(x₁), …, F_d(x_d)) for all x. Existence only: uniqueness holds for continuous margins (qrm-sklar-uniqueness) and is not proved for general margins. | `MathFin/Probability/Dependence/Sklar.lean`, `MathFin.exists_isCopula_measureReal_le_eq` | `full` |
-| `qrm-sklar-uniqueness` | For a random vector X with continuous marginal CDFs, any copula C with P(X ≤ x) = C(F₁(x₁), …, F_d(x_d)) for all x equals the copula of X. | `MathFin/Probability/Dependence/Sklar.lean`, `MathFin.eq_copulaOf_of_measureReal_le` | `full` |
-| `qrm-copula-invariance` | For a random vector X and strictly increasing T₁, …, T_d, the joint law of the probability-integral transforms of (T₁(X₁), …, T_d(X_d)) (copulaOf, a copula when the margins are continuous) equals that of X. | `MathFin/Probability/Dependence/Sklar.lean`, `MathFin.copulaOf_comp_strictMono` | `full` |
-| `qrm-fgm-copula` | The function uv + θuv(1 − u)(1 − v) is the distribution function on [0, 1]² of some bivariate copula if and only if |θ| ≤ 1. | `MathFin/Probability/Dependence/CopulaFamilies.lean`, `MathFin.exists_isCopula_fgm_iff` | `full` |
-| `qrm-fgm-spearman` | For |θ| ≤ 1, Spearman's rho (12E[U₀U₁] − 3) of the FGM copula is θ/3, so the family only reaches rank correlations in [−1/3, 1/3]. | `MathFin/Probability/Dependence/CopulaFamilies.lean`, `MathFin.spearmanRho_fgmCopula` | `full` |
-| `qrm-clayton-tail-dependence` | For θ > 0 the Clayton copula function C_θ(u, u) = (2u^(−θ) − 1)^(−1/θ) satisfies C_θ(u, u)/u → 2^(−1/θ) as u → 0⁺ (lower tail dependence coefficient), proved at the level of the copula function. | `MathFin/Probability/Dependence/CopulaFamilies.lean`, `MathFin.tendsto_claytonCopulaFun_diag_div` | `full` |
-| `qrm-hoeffding-covariance` | For square-integrable X, Y: cov(X, Y) = ∫∫ (P(X ≤ s, Y ≤ t) − P(X ≤ s)P(Y ≤ t)) ds dt. | `MathFin/Probability/Dependence/HoeffdingCovariance.lean`, `MathFin.covariance_eq_integral_cdf` | `full` |
-| `qrm-covariance-ordering` | For two square-integrable pairs with the same marginal laws whose joint distribution functions are pointwise ordered, their covariances are ordered the same way. | `MathFin/Probability/Dependence/HoeffdingCovariance.lean`, `MathFin.covariance_le_covariance_of_cdf_le` | `full` |
-| `qrm-default-correlation-bound` | For events A, B: cov(1_A, 1_B) ≤ min(P(A), P(B)) − P(A)P(B) (the comonotone Fréchet bound for default indicators). | `MathFin/Probability/Dependence/HoeffdingCovariance.lean`, `MathFin.covariance_indicator_one_le` | `full` |
-| `qrm-marshall-olkin-survival` | For independent exponential T₁, T₂, T₃ with rates λ₁, λ₂, λ₃ and Xⱼ = min(Tⱼ, T₃): P(X₁ > s, X₂ > t) = exp(−λ₁s − λ₂t − λ₃ max(s, t)) for s, t ≥ 0. | `MathFin/Probability/Dependence/MarshallOlkin.lean`, `MathFin.marshallOlkin_survival` | `full` |
-| `qrm-marshall-olkin-ftd` | In the Marshall–Olkin model with all three rates positive, the first-to-default spread −log P(min(X₁, X₂) > t)/t (equal to λ₁ + λ₂ + λ₃, `marshallOlkin_firstToDefault_spread`) is strictly below the sum of the single-name spreads (λ₁ + λ₃) + (λ₂ + λ₃). | `MathFin/Probability/Dependence/MarshallOlkin.lean`, `MathFin.marshallOlkin_firstToDefault_spread_lt` | `full` |
-| `qrm-correlation-fallacy` | There exist random variables Z, Y, both N(0, 1), with cov(Z, Y) = 0 that are not independent, not jointly Gaussian, and whose sum is not Gaussian (Y = V·Z with an independent random sign V). | `MathFin/Probability/Dependence/CorrelationFallacies.lean`, `MathFin.exists_gaussian_uncorrelated_not_indepFun` | `full` |
-| `qrm-evt-poisson-approximation` | For a nonnegative F, thresholds uₙ and h > 0: F(uₙ)ⁿ → h if and only if n(1 − F(uₙ)) → −log h. | `MathFin/Probability/Laws/ExtremeValue.lean`, `MathFin.tendsto_pow_iff_tendsto_nat_mul_tail` | `full` |
-| `qrm-gev-max-stable` | For every shape ξ, x and n ≥ 1: H_ξ(cₙx + dₙ)ⁿ = H_ξ(x) with the explicit normalizations gevNormScale ξ n and gevNormLoc ξ n. | `MathFin/Probability/Laws/ExtremeValue.lean`, `MathFin.gevCDF_max_stable` | `full` |
-| `qrm-exponential-gumbel-mda` | For r > 0 the exponential CDF lies in MDA(H₀) (witnessed by cₙ = 1/r, dₙ = log n/r): F(x/r + log n/r)ⁿ → exp(−e^(−x)). | `MathFin/Probability/Laws/ExtremeValue.lean`, `MathFin.cdf_expMeasure_inMDA` | `full` |
-| `qrm-gpd-mda` | For β > 0 and every ξ ∈ ℝ, the generalized Pareto distribution function G_{ξ,β} lies in MDA(H_ξ). | `MathFin/Probability/Laws/GeneralizedPareto.lean`, `MathFin.gpdCDF_inMDA` | `full` |
-| `qrm-gpd-mean-excess` | For the GPD law with ξ < 1, β > 0 and a threshold u ≥ 0 in the support: E[X − u | X > u] = (β + ξu)/(1 − ξ), linear in u. | `MathFin/Probability/Laws/GeneralizedPareto.lean`, `MathFin.integral_sub_cond_gpdMeasure` | `full` |
-| `qrm-poisson-gpd-gev` | For N ~ Poisson(λ) independent of iid GPD(ξ, β) losses Yᵢ (ξ ≠ 0), and x ≥ 0: P(max_{i<N} Yᵢ ≤ x) = H_ξ((x − μ)/σ) with σ = βλ^ξ, μ = β(λ^ξ − 1)/ξ. | `MathFin/Probability/Jumps/PoissonMaxima.lean`, `MathFin.measureReal_poisson_max_gpd` | `full` |
-| `qrm-quantile-convergence` | If Xₙ → Y almost surely and the α-quantile of Y is unique (F_Y(x) > α for every x above it), then the α-quantiles of the laws of Xₙ converge to the α-quantile of the law of Y. | `MathFin/Probability/Laws/QuantileConvergence.lean`, `MathFin.tendsto_quantile_of_tendsto_ae` | `full` |
-| `qrm-glivenko-cantelli` | For pairwise independent, identically distributed real random variables with law μ (atoms allowed), almost surely the empirical distribution function converges to the CDF of μ uniformly on ℝ. | `MathFin/Probability/Laws/QuantileConvergence.lean`, `MathFin.tendstoUniformly_empiricalCDF_ae` | `full` |
-| `qrm-quantile-convergence-in-distribution` | If Xₙ converges in distribution to Z and the quantile function of the law of Z is continuous at α ∈ (0, 1), then the α-quantiles of the laws of Xₙ converge to the α-quantile of the law of Z. The converse direction is not proved. | `MathFin/Probability/Laws/QuantileConvergence.lean`, `MathFin.tendsto_quantile_of_tendstoInDistribution` | `full` |
-| `qrm-bernoulli-mixture-moments` | For defaults Yᵢ = 1{Uᵢ ≤ Q} with Q ∈ [0, 1], Uᵢ iid uniform and independent of Q: the probability that every obligor in a set s defaults is E[Q^|s|]. | `MathFin/Risk/Credit/BernoulliMixture.lean`, `MathFin.measureReal_iInter_default_eq_integral_pow` | `full` |
-| `qrm-default-correlation` | In the exchangeable Bernoulli mixture, the default correlation of two distinct obligors equals Var(Q)/(E[Q](1 − E[Q])) (hence is nonnegative, defaultCorrelation_nonneg). | `MathFin/Risk/Credit/BernoulliMixture.lean`, `MathFin.defaultCorrelation_eq` | `full` |
-| `qrm-one-factor-default-covariance` | In the one-factor Gaussian threshold model (F and ε₁, …, εₙ independent standard normals, asset correlation ρ < 1, default when √ρ F + √(1 − ρ) εᵢ ≤ Φ⁻¹(π)), two distinct obligors satisfy P(Dᵢ ∩ Dⱼ) − P(Dᵢ)P(Dⱼ) = Var(p(F)), with p(f) = Φ((Φ⁻¹(π) − √ρ f)/√(1 − ρ)) the default probability given the factor. | `MathFin/Risk/Credit/BernoulliMixture.lean`, `MathFin.oneFactor_measureReal_inter_default_sub_mul` | `full` |
-| `qrm-one-factor-pd` | For independent N(0, 1) factor F and idiosyncratic ε, π ∈ (0, 1) and ρ ∈ [0, 1]: P(√ρ F + √(1 − ρ) ε ≤ Φ⁻¹(π)) = π. | `MathFin/Risk/Credit/BernoulliMixture.lean`, `MathFin.oneFactor_measureReal_default` | `full` |
-| `qrm-large-portfolio-lln` | In the one-factor Gaussian threshold model with pairwise independent N(0, 1) idiosyncratic terms (any factor F, any π, ρ < 1), the default fraction of the first m obligors converges almost surely to p(F) = Φ((Φ⁻¹(π) − √ρ F)/√(1 − ρ)). | `MathFin/Risk/Credit/VasicekIRB.lean`, `MathFin.tendsto_oneFactorLossFraction_ae` | `full` |
-| `qrm-basel-irb-formula` | In the one-factor Gaussian threshold model (standard normal factor, pairwise independent standard normal idiosyncratic terms, α ∈ (0, 1), ρ < 1), VaR_α of the default fraction of the first m obligors converges as m → ∞ to Φ((Φ⁻¹(π) + √ρ·Φ⁻¹(α))/√(1 − ρ)) (asrfQuantile), the worst-case default rate at the core of the Basel IRB formula. Loss given default, expected-loss subtraction and the maturity adjustment are not modelled. | `MathFin/Risk/Credit/VasicekIRB.lean`, `MathFin.tendsto_valueAtRisk_oneFactorLossFraction` | `full` |
-| `qrm-equicorrelation-psd` | For d ≥ 2, the matrix with ones on the diagonal and ρ off it is positive semidefinite if and only if −1/(d − 1) ≤ ρ ≤ 1. | `MathFin/Choice/Portfolio/Equicorrelation.lean`, `MathFin.posSemidef_equicorrelationMatrix_iff` | `full` |
-| `qrm-var-optimal-is-markowitz` | For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes VaR_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance wᵀΣw over S. | `MathFin/Risk/GaussianRiskMarkowitz.lean`, `MathFin.isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec` | `full` |
-| `qrm-es-optimal-is-markowitz` | For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes ES_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance over S. | `MathFin/Risk/GaussianRiskMarkowitz.lean`, `MathFin.isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec` | `full` |
-| `qrm-var-subadditive-gaussian-portfolios` | For a Gaussian random vector X, α ∈ [1/2, 1) and weight vectors w, w': VaR_α(⟨w, X⟩ + ⟨w', X⟩) ≤ VaR_α(⟨w, X⟩) + VaR_α(⟨w', X⟩). | `MathFin/Risk/GaussianRiskMarkowitz.lean`, `MathFin.valueAtRisk_portfolio_add_le` | `full` |
-| `qrm-systematic-floor` | For a covariance kernel with variance v ≥ 0 and common covariance ρv (ρ ≤ 1) and fully invested weights, the portfolio variance is at least ρv (the identity Var(w) = v((1 − ρ)·HHI(w) + ρ) is `dotProduct_mulVec_equicorrelated_of_sum_eq_one`). | `MathFin/Risk/EquicorrelationConcentration.lean`, `MathFin.mul_le_dotProduct_mulVec_equicorrelated` | `full` |
-| `qrm-square-root-of-time` | For a geometric Brownian motion S_t = S₀exp((μ − σ²/2)t + σB_t) driven by a pre-Brownian motion and σ ≥ 0: the h-period log-loss −log(S_{t+h}/S_t) has VaR_α = −(μ − σ²/2)h + σ√h·Φ⁻¹(α), so the volatility term scales with √h. | `MathFin/Risk/SquareRootOfTime.lean`, `MathFin.valueAtRisk_gbm_loss` | `full` |
-| `qrm-expectile-exists-unique` | For an integrable loss Y and α ∈ (0, 1) there is exactly one e with α·E[(Y − e)⁺] = (1 − α)·E[(e − Y)⁺] (the α-expectile). | `MathFin/Risk/Expectile.lean`, `MathFin.existsUnique_expectileGap_eq_zero` | `full` |
-| `qrm-expectile-monotone` | For an integrable loss Y and 0 < α ≤ β < 1, the α-expectile is at most the β-expectile. | `MathFin/Risk/Expectile.lean`, `MathFin.expectile_mono` | `full` |
-| `qrm-covariance-cauchy-schwarz` | For square-integrable X, Y on a probability space: cov(X, Y) ≤ √Var X · √Var Y. | `MathFin/Probability/Analysis/FiniteMeasureCauchySchwarz.lean`, `MathFin.covariance_le_sqrt_mul_sqrt` | `full` |
-| `qrm-sd-principle-subadditive` | For k ≥ 0 and square-integrable X, Y: E[X + Y] + k·sd(X + Y) ≤ (E[X] + k·sd(X)) + (E[Y] + k·sd(Y)). | `MathFin/Insurance/StandardDeviationPrinciple.lean`, `MathFin.stdDevPrinciple_add_le` | `full` |
-| `qrm-sd-principle-not-monotone` | For k ≥ 0 and a loss B ≤ 0 equal to −1 with probability q > 0 and 0 otherwise, if q(1 + k²) < k² then E[B] + k·sd(B) > 0 = the principle's value at the zero loss, although B ≤ 0. | `MathFin/Insurance/StandardDeviationPrinciple.lean`, `MathFin.stdDevPrinciple_not_monotone` | `full` |
+| `qrm-quantile-transform` | For every probability measure μ on ℝ, its quantile function (the generalized inverse p ↦ inf{x | p ≤ F(x)} of the CDF) has law μ under the uniform law on (0, 1). | `MathFinLib/Probability/Laws/Quantile.lean`, `MathFinLib.hasLaw_quantile` | `full` |
+| `qrm-quantile-galois` | For p ∈ (0, 1) and any measure μ on ℝ, quantile μ p ≤ x ↔ p ≤ F_μ(x): the generalized inverse of the CDF is its lower adjoint, with no continuity or strict-monotonicity assumption. | `MathFinLib/Probability/Laws/Quantile.lean`, `MathFinLib.quantile_le_iff` | `full` |
+| `qrm-probability-integral-transform` | If X has law μ and the CDF F of μ is continuous, then F(X) is uniformly distributed on (0, 1). | `MathFinLib/Probability/Laws/Quantile.lean`, `MathFinLib.hasLaw_cdf` | `full` |
+| `qrm-quantile-equivariance` | For a probability measure μ, a monotone lower-semicontinuous h (e.g. continuous increasing) and p ∈ (0, 1): the p-quantile of the image law μ∘h⁻¹ is h(quantile μ p). | `MathFinLib/Probability/Laws/Quantile.lean`, `MathFinLib.quantile_map` | `full` |
+| `qrm-gaussian-quantile` | For p ∈ (0, 1), the p-quantile of N(m, v) is m + √v · Φ⁻¹(p), where Φ⁻¹ is the standard normal quantile function. | `MathFinLib/Probability/Gaussian/NormalQuantile.lean`, `MathFinLib.quantile_gaussianReal` | `full` |
+| `qrm-error-function` | The error function erf(x) = 2Φ(√2 x) − 1, defined through the standard normal CDF, equals (2/√π)∫₀ˣ e^{-t²} dt; erf + erfc = 1; erfinv is a two-sided inverse of erf on (−1, 1). Also proved in the module: erf odd, strictly increasing, continuous, limits ±1, derivative (2/√π)e^{-x²}. | `MathFinLib/Probability/Gaussian/ErrorFunction.lean`, `MathFinLib.erf_eq_integral` | `full` |
+| `qrm-var-comonotone-additive` | For a loss factor Z and monotone lower-semicontinuous f, g, VaR_α(f(Z) + g(Z)) = VaR_α(f(Z)) + VaR_α(g(Z)) for every α ∈ (0, 1) (comonotone additivity in its common-factor form). | `MathFinLib/Risk/ValueAtRisk.lean`, `MathFinLib.valueAtRisk_add_of_comonotone` | `full` |
+| `qrm-var-additive-linear-dependence` | For an a.e.-measurable loss X, α ∈ (0, 1), a ≥ 0 and b ∈ ℝ: VaR_α(X + (aX + b)) = VaR_α(X) + VaR_α(aX + b). | `MathFinLib/Risk/ValueAtRisk.lean`, `MathFinLib.valueAtRisk_add_affine` | `full` |
+| `qrm-gaussian-var-is-var` | For a loss X ~ N(m, v) and α ∈ (0, 1), VaR_α(X) = gaussianVaR m √v (Φ⁻¹(α)) = m + √v·Φ⁻¹(α): the library's quantile-parametrized Gaussian closed form is the value-at-risk of the law. | `MathFinLib/Risk/GaussianValueAtRisk.lean`, `MathFinLib.valueAtRisk_of_hasLaw_gaussianReal` | `full` |
+| `qrm-rockafellar-uryasev` | For an integrable loss X and α ∈ (0, 1), expected shortfall ES_α(X) = (1−α)⁻¹∫_α^1 VaR_u(X) du is the least value of c ↦ c + (1−α)⁻¹E[(X − c)⁺], and that value is attained (the minimizer c = VaR_α(X) is `rockafellarUryasev_valueAtRisk`). No continuity of the law is assumed. | `MathFinLib/Risk/ExpectedShortfall.lean`, `MathFinLib.isLeast_rockafellarUryasev` | `full` |
+| `mf-compound-poisson-cvar` | For an aggregate loss L = ∑_{i<N} Xᵢ with claim count N ~ Poisson(λ) independent of identically distributed integrable claim sizes Xᵢ on a probability space: L is integrable; for α ∈ (0, 1), ES_α(L) is the least value of c ↦ c + (1−α)⁻¹E[(L − c)⁺] and equals VaR_α(L) + (1−α)⁻¹E[(L − VaR_α(L))⁺]; and E[(L − c)⁺] = ∫ n, E[(∑_{i<n} Xᵢ − c)⁺] d Poisson(λ) (the mixture over the claim count). | `MathFinLib/Risk/CompoundPoissonCVaR.lean`, `MathFinLib.integrable_compoundPoisson` | `full` |
+| `qrm-es-subadditive` | For integrable losses X, Y on one probability space and α ∈ (0, 1): ES_α(X + Y) ≤ ES_α(X) + ES_α(Y). | `MathFinLib/Risk/ExpectedShortfall.lean`, `MathFinLib.expectedShortfall_add_le` | `full` |
+| `qrm-es-coherent` | For α ∈ (0, 1), X ↦ ES_α(X) satisfies the four coherence axioms (monotonicity, translation invariance, positive homogeneity, subadditivity) on the integrable losses of any probability space. | `MathFinLib/Risk/ExpectedShortfall.lean`, `MathFinLib.expectedShortfall_isCoherentRiskMeasure` | `full` |
+| `qrm-es-acerbi-tasche` | For an integrable loss X, α ∈ (0, 1) and q = VaR_α(X): ES_α(X) = (1−α)⁻¹(E[X·1{X > q}] + q·(1 − α − P(X > q))), the correction term accounting for an atom at q. | `MathFinLib/Risk/ExpectedShortfall.lean`, `MathFinLib.expectedShortfall_eq_acerbiTasche` | `full` |
+| `qrm-es-tail-mean` | For an integrable loss X whose law has a continuous CDF and α ∈ (0, 1), with q = VaR_α(X): the tail {X > q} has probability exactly 1 − α, and ES_α(X) = (1−α)⁻¹ E[X·1{X > q}], the mean of X over that tail. The Acerbi–Tasche correction term vanishes. | `MathFinLib/Risk/ExpectedShortfall.lean`, `MathFinLib.expectedShortfall_eq_setIntegral_tail` | `full` |
+| `qrm-es-dual-representation` | For an integrable loss X and α ∈ (0, 1), ES_α(X) is the greatest value of E[D·X] over densities D with 0 ≤ D ≤ (1−α)⁻¹ a.s. and E[D] = 1; the maximum is attained. | `MathFinLib/Risk/ExpectedShortfall.lean`, `MathFinLib.isGreatest_integral_mul_expectedShortfall` | `full` |
+| `qrm-es-monotone-level` | For an integrable loss X and 0 < α ≤ β < 1, ES_α(X) ≤ ES_β(X). | `MathFinLib/Risk/ExpectedShortfall.lean`, `MathFinLib.expectedShortfall_mono_level` | `full` |
+| `qrm-es-adeh-representation` | On a finite probability space, ES_α is a coherent risk measure of losses (IsCoherentRiskMeasure), so ES_α(L) is the least upper bound of the expected losses ∑ qᵢ Lᵢ over its representing probability vectors, those q with ∑ qᵢ Zᵢ ≤ 0 on every loss Z with ES_α(Z) ≤ 0. That this representing set is the set of probability vectors with qᵢ ≤ (1 − α)⁻¹ P{i} is the separate entry `mf-expected-shortfall-representing-set`. | `MathFinLib/Risk/ExpectedShortfall.lean`, `MathFinLib.expectedShortfall_isLUB_representingSet` | `full` |
+| `qrm-gaussian-es` | For a loss X ~ N(m, v) with v > 0 and α ∈ (0, 1): ES_α(X) = gaussianCVaR m √v (Φ⁻¹(α)) α = m + √v·ϕ(Φ⁻¹(α))/(1 − α). | `MathFinLib/Risk/GaussianExpectedShortfall.lean`, `MathFinLib.expectedShortfall_of_hasLaw_gaussianReal` | `full` |
+| `qrm-var-bisection` | For any loss X, α ∈ (0, 1) and a bracket with P(X ≤ lo) < α ≤ P(X ≤ hi), bisection on x ↦ P(X ≤ x) against α converges to VaR_α(X) (with error at most (hi − lo)/2^(n+1) after n steps, abs_bisectMid_sub_valueAtRisk_le). | `MathFinLib/Risk/ValueAtRiskBisection.lean`, `MathFinLib.tendsto_bisectMid_valueAtRisk` | `full` |
+| `qrm-var-superadditive-bernoulli` | For d independent Bernoulli(p) losses Y₁,…,Y_d (values in {0,1}, p ∈ (0,1)) and α ∈ (0, 1): ∑ VaR_α(Yᵢ) < VaR_α(∑ Yᵢ) if and only if (1 − p)^d < α ≤ 1 − p. So VaR is superadditive for such losses whenever d ≥ 2 and α lies in that range. | `MathFinLib/Risk/VaRSuperadditivity.lean`, `MathFinLib.valueAtRisk_sum_bernoulli_superadditive_iff` | `full` |
+| `qrm-var-superadditive-pareto` | For independent L₁, L₂ with Pareto law F(x) = 1 − x^(−1/2) on [1, ∞) and every α ∈ (0, 1): VaR_α(L₁) + VaR_α(L₂) < VaR_α(L₁ + L₂). | `MathFinLib/Risk/VaRSuperadditivity.lean`, `MathFinLib.valueAtRisk_add_gt_of_paretoHalf` | `full` |
+| `qrm-var-gaussian-subadditive-iff` | For a jointly Gaussian pair (X₁, X₂) whose covariance is strictly below √Var X₁·√Var X₂ and α ∈ (0, 1): VaR_α(X₁ + X₂) ≤ VaR_α(X₁) + VaR_α(X₂) if and only if α ≥ 1/2. | `MathFinLib/Risk/VaRSuperadditivity.lean`, `MathFinLib.valueAtRisk_add_le_iff_of_hasGaussianLaw` | `full` |
+| `qrm-es-exponential` | For X ~ Exp(r) (r > 0) and α ∈ (0, 1): ES_α(X) = (1 − log(1 − α))/r (the VaR is `valueAtRisk_of_hasLaw_expMeasure`: −log(1 − α)/r). | `MathFinLib/Risk/RiskClosedForms.lean`, `MathFinLib.expectedShortfall_of_hasLaw_expMeasure` | `full` |
+| `qrm-es-var-ratio-exponential` | For X ~ Exp(r), ES_α(X)/VaR_α(X) → 1 as α → 1⁻ (light tail). | `MathFinLib/Risk/RiskClosedForms.lean`, `MathFinLib.tendsto_expectedShortfall_div_valueAtRisk_expMeasure` | `full` |
+| `qrm-es-lomax` | For X with Lomax law F(x) = 1 − (κ/(κ + x))^θ, θ > 1, κ > 0 and α ∈ (0, 1): ES_α(X) = κ(θ/(θ − 1)·(1 − α)^(−1/θ) − 1). | `MathFinLib/Risk/RiskClosedForms.lean`, `MathFinLib.expectedShortfall_of_hasLaw_lomaxMeasure` | `full` |
+| `qrm-es-var-ratio-pareto` | For X with Lomax law (θ > 1, κ > 0), ES_α(X)/VaR_α(X) → θ/(θ − 1) as α → 1⁻: the heavy tail is visible in the shortfall-to-quantile ratio. | `MathFinLib/Risk/RiskClosedForms.lean`, `MathFinLib.tendsto_expectedShortfall_div_valueAtRisk_lomaxMeasure` | `full` |
+| `qrm-median-shortfall` | For a loss with continuous CDF and α ∈ (0, 1), the median of the conditional law of X given X > VaR_α(X) equals VaR_{(1+α)/2}(X). | `MathFinLib/Risk/RiskClosedForms.lean`, `MathFinLib.medianShortfall_eq_valueAtRisk` | `full` |
+| `qrm-var-elicitable` | For α ∈ (0, 1), the pinball loss (𝟙{y ≤ x} − α)(x − y) strictly elicits the α-quantile on the probability measures with finite mean whose α-quantile is unique (CDF > α right after it): the quantile is the unique minimizer of the expected score. | `MathFinLib/Risk/Elicitability.lean`, `MathFinLib.strictlyElicits_pinballLoss` | `full` |
+| `qrm-es-not-elicitable` | For every α ∈ (0, 1), no scoring function with finite expected score under every law in the class elicits ES_α on the probability measures with finite mean: δ₀ and ((1+α)/2)δ₋₁ + ((1−α)/2)δ₁ both have ES_α = 0 while their mixture (1−α)δ₀ + α·(second law) has ES_α = α/2, so the level set is not convex. | `MathFinLib/Risk/Elicitability.lean`, `MathFinLib.not_isElicitable_expectedShortfall_integrable` | `full` |
+| `qrm-frechet-lower-not-copula` | For an index type with at least three elements, no copula (probability measure on ℝ^ι with uniform coordinates) has distribution function u ↦ max(∑ uᵢ − (d − 1), 0) on [0, 1]^ι. | `MathFinLib/Probability/Dependence/Copula.lean`, `MathFinLib.not_exists_isCopula_frechetLower` | `full` |
+| `qrm-frechet-hoeffding-lower` | For every copula C on ℝ^ι and u ∈ [0, 1]^ι: ∑ uᵢ − (d − 1) ≤ C(U ≤ u). | `MathFinLib/Probability/Dependence/Copula.lean`, `MathFinLib.IsCopula.sum_sub_le_measureReal_Iic` | `full` |
+| `qrm-sklar-existence-copula` | For a random vector X whose marginal CDFs are continuous, the joint law of the probability-integral transforms (F₁(X₁), …, F_d(X_d)) is a copula (probability measure with uniform coordinates). | `MathFinLib/Probability/Dependence/Sklar.lean`, `MathFinLib.isCopula_copulaOf` | `full` |
+| `qrm-sklar-representation` | For a random vector X with continuous marginal CDFs F_i: P(X ≤ x) = C(F₁(x₁), …, F_d(x_d)) for all x, where C is the copula of X (continuous-margins case of Sklar's theorem). | `MathFinLib/Probability/Dependence/Sklar.lean`, `MathFinLib.measureReal_le_eq_copulaOf` | `full` |
+| `qrm-sklar-general-existence` | For any random vector X on a probability space, with arbitrary marginal CDFs F_i (atoms allowed), there is a copula C (a probability measure on the cube with uniform coordinates) such that P(X ≤ x) = C(F₁(x₁), …, F_d(x_d)) for all x. Existence only: uniqueness holds for continuous margins (qrm-sklar-uniqueness) and is not proved for general margins. | `MathFinLib/Probability/Dependence/Sklar.lean`, `MathFinLib.exists_isCopula_measureReal_le_eq` | `full` |
+| `qrm-sklar-uniqueness` | For a random vector X with continuous marginal CDFs, any copula C with P(X ≤ x) = C(F₁(x₁), …, F_d(x_d)) for all x equals the copula of X. | `MathFinLib/Probability/Dependence/Sklar.lean`, `MathFinLib.eq_copulaOf_of_measureReal_le` | `full` |
+| `qrm-copula-invariance` | For a random vector X and strictly increasing T₁, …, T_d, the joint law of the probability-integral transforms of (T₁(X₁), …, T_d(X_d)) (copulaOf, a copula when the margins are continuous) equals that of X. | `MathFinLib/Probability/Dependence/Sklar.lean`, `MathFinLib.copulaOf_comp_strictMono` | `full` |
+| `qrm-fgm-copula` | The function uv + θuv(1 − u)(1 − v) is the distribution function on [0, 1]² of some bivariate copula if and only if |θ| ≤ 1. | `MathFinLib/Probability/Dependence/CopulaFamilies.lean`, `MathFinLib.exists_isCopula_fgm_iff` | `full` |
+| `qrm-fgm-spearman` | For |θ| ≤ 1, Spearman's rho (12E[U₀U₁] − 3) of the FGM copula is θ/3, so the family only reaches rank correlations in [−1/3, 1/3]. | `MathFinLib/Probability/Dependence/CopulaFamilies.lean`, `MathFinLib.spearmanRho_fgmCopula` | `full` |
+| `qrm-clayton-tail-dependence` | For θ > 0 the Clayton copula function C_θ(u, u) = (2u^(−θ) − 1)^(−1/θ) satisfies C_θ(u, u)/u → 2^(−1/θ) as u → 0⁺ (lower tail dependence coefficient), proved at the level of the copula function. | `MathFinLib/Probability/Dependence/CopulaFamilies.lean`, `MathFinLib.tendsto_claytonCopulaFun_diag_div` | `full` |
+| `qrm-hoeffding-covariance` | For square-integrable X, Y: cov(X, Y) = ∫∫ (P(X ≤ s, Y ≤ t) − P(X ≤ s)P(Y ≤ t)) ds dt. | `MathFinLib/Probability/Dependence/HoeffdingCovariance.lean`, `MathFinLib.covariance_eq_integral_cdf` | `full` |
+| `qrm-covariance-ordering` | For two square-integrable pairs with the same marginal laws whose joint distribution functions are pointwise ordered, their covariances are ordered the same way. | `MathFinLib/Probability/Dependence/HoeffdingCovariance.lean`, `MathFinLib.covariance_le_covariance_of_cdf_le` | `full` |
+| `qrm-default-correlation-bound` | For events A, B: cov(1_A, 1_B) ≤ min(P(A), P(B)) − P(A)P(B) (the comonotone Fréchet bound for default indicators). | `MathFinLib/Probability/Dependence/HoeffdingCovariance.lean`, `MathFinLib.covariance_indicator_one_le` | `full` |
+| `qrm-marshall-olkin-survival` | For independent exponential T₁, T₂, T₃ with rates λ₁, λ₂, λ₃ and Xⱼ = min(Tⱼ, T₃): P(X₁ > s, X₂ > t) = exp(−λ₁s − λ₂t − λ₃ max(s, t)) for s, t ≥ 0. | `MathFinLib/Probability/Dependence/MarshallOlkin.lean`, `MathFinLib.marshallOlkin_survival` | `full` |
+| `qrm-marshall-olkin-ftd` | In the Marshall–Olkin model with all three rates positive, the first-to-default spread −log P(min(X₁, X₂) > t)/t (equal to λ₁ + λ₂ + λ₃, `marshallOlkin_firstToDefault_spread`) is strictly below the sum of the single-name spreads (λ₁ + λ₃) + (λ₂ + λ₃). | `MathFinLib/Probability/Dependence/MarshallOlkin.lean`, `MathFinLib.marshallOlkin_firstToDefault_spread_lt` | `full` |
+| `qrm-correlation-fallacy` | There exist random variables Z, Y, both N(0, 1), with cov(Z, Y) = 0 that are not independent, not jointly Gaussian, and whose sum is not Gaussian (Y = V·Z with an independent random sign V). | `MathFinLib/Probability/Dependence/CorrelationFallacies.lean`, `MathFinLib.exists_gaussian_uncorrelated_not_indepFun` | `full` |
+| `qrm-evt-poisson-approximation` | For a nonnegative F, thresholds uₙ and h > 0: F(uₙ)ⁿ → h if and only if n(1 − F(uₙ)) → −log h. | `MathFinLib/Probability/Laws/ExtremeValue.lean`, `MathFinLib.tendsto_pow_iff_tendsto_nat_mul_tail` | `full` |
+| `qrm-gev-max-stable` | For every shape ξ, x and n ≥ 1: H_ξ(cₙx + dₙ)ⁿ = H_ξ(x) with the explicit normalizations gevNormScale ξ n and gevNormLoc ξ n. | `MathFinLib/Probability/Laws/ExtremeValue.lean`, `MathFinLib.gevCDF_max_stable` | `full` |
+| `qrm-exponential-gumbel-mda` | For r > 0 the exponential CDF lies in MDA(H₀) (witnessed by cₙ = 1/r, dₙ = log n/r): F(x/r + log n/r)ⁿ → exp(−e^(−x)). | `MathFinLib/Probability/Laws/ExtremeValue.lean`, `MathFinLib.cdf_expMeasure_inMDA` | `full` |
+| `qrm-gpd-mda` | For β > 0 and every ξ ∈ ℝ, the generalized Pareto distribution function G_{ξ,β} lies in MDA(H_ξ). | `MathFinLib/Probability/Laws/GeneralizedPareto.lean`, `MathFinLib.gpdCDF_inMDA` | `full` |
+| `qrm-gpd-mean-excess` | For the GPD law with ξ < 1, β > 0 and a threshold u ≥ 0 in the support: E[X − u | X > u] = (β + ξu)/(1 − ξ), linear in u. | `MathFinLib/Probability/Laws/GeneralizedPareto.lean`, `MathFinLib.integral_sub_cond_gpdMeasure` | `full` |
+| `qrm-poisson-gpd-gev` | For N ~ Poisson(λ) independent of iid GPD(ξ, β) losses Yᵢ (ξ ≠ 0), and x ≥ 0: P(max_{i<N} Yᵢ ≤ x) = H_ξ((x − μ)/σ) with σ = βλ^ξ, μ = β(λ^ξ − 1)/ξ. | `MathFinLib/Probability/Jumps/PoissonMaxima.lean`, `MathFinLib.measureReal_poisson_max_gpd` | `full` |
+| `qrm-quantile-convergence` | If Xₙ → Y almost surely and the α-quantile of Y is unique (F_Y(x) > α for every x above it), then the α-quantiles of the laws of Xₙ converge to the α-quantile of the law of Y. | `MathFinLib/Probability/Laws/QuantileConvergence.lean`, `MathFinLib.tendsto_quantile_of_tendsto_ae` | `full` |
+| `qrm-glivenko-cantelli` | For pairwise independent, identically distributed real random variables with law μ (atoms allowed), almost surely the empirical distribution function converges to the CDF of μ uniformly on ℝ. | `MathFinLib/Probability/Laws/QuantileConvergence.lean`, `MathFinLib.tendstoUniformly_empiricalCDF_ae` | `full` |
+| `qrm-quantile-convergence-in-distribution` | If Xₙ converges in distribution to Z and the quantile function of the law of Z is continuous at α ∈ (0, 1), then the α-quantiles of the laws of Xₙ converge to the α-quantile of the law of Z. The converse direction is not proved. | `MathFinLib/Probability/Laws/QuantileConvergence.lean`, `MathFinLib.tendsto_quantile_of_tendstoInDistribution` | `full` |
+| `qrm-bernoulli-mixture-moments` | For defaults Yᵢ = 1{Uᵢ ≤ Q} with Q ∈ [0, 1], Uᵢ iid uniform and independent of Q: the probability that every obligor in a set s defaults is E[Q^|s|]. | `MathFinLib/Risk/Credit/BernoulliMixture.lean`, `MathFinLib.measureReal_iInter_default_eq_integral_pow` | `full` |
+| `qrm-default-correlation` | In the exchangeable Bernoulli mixture, the default correlation of two distinct obligors equals Var(Q)/(E[Q](1 − E[Q])) (hence is nonnegative, defaultCorrelation_nonneg). | `MathFinLib/Risk/Credit/BernoulliMixture.lean`, `MathFinLib.defaultCorrelation_eq` | `full` |
+| `qrm-one-factor-default-covariance` | In the one-factor Gaussian threshold model (F and ε₁, …, εₙ independent standard normals, asset correlation ρ < 1, default when √ρ F + √(1 − ρ) εᵢ ≤ Φ⁻¹(π)), two distinct obligors satisfy P(Dᵢ ∩ Dⱼ) − P(Dᵢ)P(Dⱼ) = Var(p(F)), with p(f) = Φ((Φ⁻¹(π) − √ρ f)/√(1 − ρ)) the default probability given the factor. | `MathFinLib/Risk/Credit/BernoulliMixture.lean`, `MathFinLib.oneFactor_measureReal_inter_default_sub_mul` | `full` |
+| `qrm-one-factor-pd` | For independent N(0, 1) factor F and idiosyncratic ε, π ∈ (0, 1) and ρ ∈ [0, 1]: P(√ρ F + √(1 − ρ) ε ≤ Φ⁻¹(π)) = π. | `MathFinLib/Risk/Credit/BernoulliMixture.lean`, `MathFinLib.oneFactor_measureReal_default` | `full` |
+| `qrm-large-portfolio-lln` | In the one-factor Gaussian threshold model with pairwise independent N(0, 1) idiosyncratic terms (any factor F, any π, ρ < 1), the default fraction of the first m obligors converges almost surely to p(F) = Φ((Φ⁻¹(π) − √ρ F)/√(1 − ρ)). | `MathFinLib/Risk/Credit/VasicekIRB.lean`, `MathFinLib.tendsto_oneFactorLossFraction_ae` | `full` |
+| `qrm-basel-irb-formula` | In the one-factor Gaussian threshold model (standard normal factor, pairwise independent standard normal idiosyncratic terms, α ∈ (0, 1), ρ < 1), VaR_α of the default fraction of the first m obligors converges as m → ∞ to Φ((Φ⁻¹(π) + √ρ·Φ⁻¹(α))/√(1 − ρ)) (asrfQuantile), the worst-case default rate at the core of the Basel IRB formula. Loss given default, expected-loss subtraction and the maturity adjustment are not modelled. | `MathFinLib/Risk/Credit/VasicekIRB.lean`, `MathFinLib.tendsto_valueAtRisk_oneFactorLossFraction` | `full` |
+| `qrm-equicorrelation-psd` | For d ≥ 2, the matrix with ones on the diagonal and ρ off it is positive semidefinite if and only if −1/(d − 1) ≤ ρ ≤ 1. | `MathFinLib/Choice/Portfolio/Equicorrelation.lean`, `MathFinLib.posSemidef_equicorrelationMatrix_iff` | `full` |
+| `qrm-var-optimal-is-markowitz` | For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes VaR_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance wᵀΣw over S. | `MathFinLib/Risk/GaussianRiskMarkowitz.lean`, `MathFinLib.isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec` | `full` |
+| `qrm-es-optimal-is-markowitz` | For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes ES_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance over S. | `MathFinLib/Risk/GaussianRiskMarkowitz.lean`, `MathFinLib.isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec` | `full` |
+| `qrm-var-subadditive-gaussian-portfolios` | For a Gaussian random vector X, α ∈ [1/2, 1) and weight vectors w, w': VaR_α(⟨w, X⟩ + ⟨w', X⟩) ≤ VaR_α(⟨w, X⟩) + VaR_α(⟨w', X⟩). | `MathFinLib/Risk/GaussianRiskMarkowitz.lean`, `MathFinLib.valueAtRisk_portfolio_add_le` | `full` |
+| `qrm-systematic-floor` | For a covariance kernel with variance v ≥ 0 and common covariance ρv (ρ ≤ 1) and fully invested weights, the portfolio variance is at least ρv (the identity Var(w) = v((1 − ρ)·HHI(w) + ρ) is `dotProduct_mulVec_equicorrelated_of_sum_eq_one`). | `MathFinLib/Risk/EquicorrelationConcentration.lean`, `MathFinLib.mul_le_dotProduct_mulVec_equicorrelated` | `full` |
+| `qrm-square-root-of-time` | For a geometric Brownian motion S_t = S₀exp((μ − σ²/2)t + σB_t) driven by a pre-Brownian motion and σ ≥ 0: the h-period log-loss −log(S_{t+h}/S_t) has VaR_α = −(μ − σ²/2)h + σ√h·Φ⁻¹(α), so the volatility term scales with √h. | `MathFinLib/Risk/SquareRootOfTime.lean`, `MathFinLib.valueAtRisk_gbm_loss` | `full` |
+| `qrm-expectile-exists-unique` | For an integrable loss Y and α ∈ (0, 1) there is exactly one e with α·E[(Y − e)⁺] = (1 − α)·E[(e − Y)⁺] (the α-expectile). | `MathFinLib/Risk/Expectile.lean`, `MathFinLib.existsUnique_expectileGap_eq_zero` | `full` |
+| `qrm-expectile-monotone` | For an integrable loss Y and 0 < α ≤ β < 1, the α-expectile is at most the β-expectile. | `MathFinLib/Risk/Expectile.lean`, `MathFinLib.expectile_mono` | `full` |
+| `qrm-covariance-cauchy-schwarz` | For square-integrable X, Y on a probability space: cov(X, Y) ≤ √Var X · √Var Y. | `MathFinLib/Probability/Analysis/FiniteMeasureCauchySchwarz.lean`, `MathFinLib.covariance_le_sqrt_mul_sqrt` | `full` |
+| `qrm-sd-principle-subadditive` | For k ≥ 0 and square-integrable X, Y: E[X + Y] + k·sd(X + Y) ≤ (E[X] + k·sd(X)) + (E[Y] + k·sd(Y)). | `MathFinLib/Insurance/StandardDeviationPrinciple.lean`, `MathFinLib.stdDevPrinciple_add_le` | `full` |
+| `qrm-sd-principle-not-monotone` | For k ≥ 0 and a loss B ≤ 0 equal to −1 with probability q > 0 and 0 otherwise, if q(1 + k²) < k² then E[B] + k·sd(B) > 0 = the principle's value at the zero loss, although B ≤ 0. | `MathFinLib/Insurance/StandardDeviationPrinciple.lean`, `MathFinLib.stdDevPrinciple_not_monotone` | `full` |
 
 Verification:
 - The default `lake build` passed, including the curated `AxiomAudit.lean`, which gained 17
@@ -4079,7 +4079,7 @@ nor a pricing-measure statement is claimed.
 
 No statement or proof changed. The 18 `library_wrapper` entries re-export a Mathlib or
 BrownianMotion theorem and count as delivered, but both axiom audits skipped names declared
-outside `MathFin/`. BrownianMotion has `sorry`s at the pin (314f04a, and the same eight below
+outside `MathFinLib/`. BrownianMotion has `sorry`s at the pin (314f04a, and the same eight below
 at 0d5b6eb, the 2026-10-02 bump), and two wrapper
 snippets import modules that contain one. `cm-thm-4.3.7` imports LocalMartingale, whose import
 closure has six sorried declarations: `isStable_submartingale` (LocalMartingale),
@@ -4091,7 +4091,7 @@ other wrapper snippets reach no sorried BrownianMotion module. Importing a modul
 does not make a theorem depend on it; `#print axioms` settles that.
 
 The 29 upstream constants that wrapper proofs cite are now listed in `UPSTREAM_CITATIONS`
-(`tools/verify/axiom_audit_gen.py`) and pinned in `MathFin/AxiomAuditGen.lean`. In build.yml
+(`tools/verify/axiom_audit_gen.py`) and pinned in `MathFinLib/AxiomAuditGen.lean`. In build.yml
 run 36151826318, 24 matched the standard three axioms and five reported fewer. None depends on
 `sorryAx`:
 
@@ -4264,7 +4264,7 @@ passed 52/52 in the verify container. The change restaled 94 ledger rows, and
 The new entry below carries `formalization_status: full`. The bisection
 iteration is a (noncomputable) definition in the library, not an assumed
 sequence, and the entry proves an explicit rate, not only a limit. The generic
-method lives in `MathFin/Probability/Analysis/Bisection.lean`. Its convergence theorem
+method lives in `MathFinLib/Probability/Analysis/Bisection.lean`. Its convergence theorem
 takes the limit point as an input, in the form bisection uses: `σ ∈ [lo, hi]` is
 the threshold of `f` against the target, `f x < C ↔ x < σ` on the bracket. It
 assumes neither continuity nor strictness. A strictly increasing `f` with
@@ -4276,7 +4276,7 @@ volatility.
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `mf-impliedvol-bisection` | For `K, S, T > 0`, any `r`, and a bracket `0 < σ_lo < σ_hi` with `bsCallFormula(σ_lo) < C_obs < bsCallFormula(σ_hi)`: an implied volatility `σ ∈ (σ_lo, σ_hi)` exists and is the only positive one; after `n` halvings (`n = 0` is the midpoint of `[σ_lo, σ_hi]`) the bisection estimate is within `(σ_hi − σ_lo)/2ⁿ⁺¹` of `σ`, and the estimates converge to `σ` | `MathFin/Models/BlackScholes/BisectionIV.lean`, `MathFin.impliedVol_bisection_converges` (generic core: `MathFin/Probability/Analysis/Bisection.lean`) | `full` |
+| `mf-impliedvol-bisection` | For `K, S, T > 0`, any `r`, and a bracket `0 < σ_lo < σ_hi` with `bsCallFormula(σ_lo) < C_obs < bsCallFormula(σ_hi)`: an implied volatility `σ ∈ (σ_lo, σ_hi)` exists and is the only positive one; after `n` halvings (`n = 0` is the midpoint of `[σ_lo, σ_hi]`) the bisection estimate is within `(σ_hi − σ_lo)/2ⁿ⁺¹` of `σ`, and the estimates converge to `σ` | `MathFinLib/Models/BlackScholes/BisectionIV.lean`, `MathFinLib.impliedVol_bisection_converges` (generic core: `MathFinLib/Probability/Analysis/Bisection.lean`) | `full` |
 
 `mf-impliedvol-bracket`'s description used to call its lemma "the
 bisection-method correctness statement". The lemma proves only that the bracket
@@ -4304,8 +4304,8 @@ for the model, proof, and source provenance.
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `mf-american-put-log-boundary-convex` | `log(B(τ)/K)` is convex in positive time-to-expiry | `MathFin/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean`, `MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn` | `full` |
-| `mf-american-put-stock-boundary-strict-convex` | `B(τ)` is strictly convex in positive time-to-expiry | Same module, `MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn` | `full` |
+| `mf-american-put-log-boundary-convex` | `log(B(τ)/K)` is convex in positive time-to-expiry | `MathFinLib/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean`, `MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn` | `full` |
+| `mf-american-put-stock-boundary-strict-convex` | `B(τ)` is strictly convex in positive time-to-expiry | Same module, `MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn` | `full` |
 
 The native default `lake build` passed, including `AxiomAuditGen.lean` and
 the curated audit. Both new benchmark statements passed native verification;
@@ -4325,8 +4325,8 @@ boundary as the two convexity entries above. See
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `mf-american-put-boundary-hypertranscendental` | `0 < B(τ) < K`; `B` and `log(B/K)` are real analytic on `(0, ∞)`; a nonzero complex polynomial in `τ` and the derivatives of orders `0..n` of either has finitely many zeros on each compact subset of `(0, ∞)` | `MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean`, `MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualMarketExerciseBoundary_hypertranscendental` | `full` |
-| `mf-american-put-canonical-classical-solution` | The canonical market price and logarithmic boundary satisfy `DividendPutSolution` for `k > 0` and `0 ≤ h ≤ k` | `MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean`, `MathFin.BlackScholes.AmericanPut.Hyper.canonicalMarketPrice_dividendPutSolution` | `full` |
+| `mf-american-put-boundary-hypertranscendental` | `0 < B(τ) < K`; `B` and `log(B/K)` are real analytic on `(0, ∞)`; a nonzero complex polynomial in `τ` and the derivatives of orders `0..n` of either has finitely many zeros on each compact subset of `(0, ∞)` | `MathFinLib/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean`, `MathFinLib.BlackScholes.AmericanPut.Hyper.brownianUsualMarketExerciseBoundary_hypertranscendental` | `full` |
+| `mf-american-put-canonical-classical-solution` | The canonical market price and logarithmic boundary satisfy `DividendPutSolution` for `k > 0` and `0 ≤ h ≤ k` | `MathFinLib/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean`, `MathFinLib.BlackScholes.AmericanPut.Hyper.canonicalMarketPrice_dividendPutSolution` | `full` |
 
 The default `lake build` passed, including `AxiomAuditGen.lean`, which pins the
 headline to `[propext, Classical.choice, Quot.sound]`, and `lake lint` passed. The
@@ -4353,8 +4353,8 @@ results in the pinned `AmericanPutConvexity` proof development.
 
 Three new entries carry `formalization_status: full`, closing issue #317's first
 two acceptance criteria. (1) **The `σ → 0⁺` limit** (`mf-bsV-sigma-zero-limit`,
-`MathFin/Models/BlackScholes/ImpliedVolExistence.lean`,
-`MathFin.tendsto_bsCallFormula_sigma_zero`): for `S, K, T > 0` the call price tends to
+`MathFinLib/Models/BlackScholes/ImpliedVolExistence.lean`,
+`MathFinLib.tendsto_bsCallFormula_sigma_zero`): for `S, K, T > 0` the call price tends to
 `max(S − K·e^{−rT}, 0)` as `σ → 0⁺`, by three cases on the forward offset
 `log(S/K) + rT` — positive (both `Φ` terms tend to 1), negative (both tend to
 0), zero (both tend to `1/2`, and the price vanishes with the forward). This is
@@ -4364,7 +4364,7 @@ the sentence to themselves and point here. `BisectionIV.lean`'s
 `impliedVol_bisection_converges` already converged the estimates on a straddled
 bracket through strict monotonicity; the threshold form adds the endpoint case
 `σ = σ_hi` and the root equation at the named threshold. (2) **Existence on the whole range** (`mf-implied-vol-existence`,
-`MathFin.exists_impliedVol_of_lt`, the function `MathFin.impliedVol` with its
+`MathFinLib.exists_impliedVol_of_lt`, the function `MathFinLib.impliedVol` with its
 defining equation `impliedVol_defining_eq` and the junk disclosure
 `impliedVol_eq_zero_iff`, sharpened to `impliedVol_eq_zero_iff_not_mem_Ioo`): every price in `((S − K·e^{−rT})⁺, S)` has a unique
 positive implied volatility. The limit supplies a volatility pricing below `C`;
@@ -4374,7 +4374,7 @@ positive volatility prices to `C`: the strict lower bound `bsCallFormula_gt_intr
 the strict upper bound `bsCallFormula_lt_S` make `impliedVol` the junk `0` exactly outside
 the range for `S, K, T > 0`. (3) **The straddle form of bisection**
 (`mf-bisection-straddle`; generic engine in
-`MathFin/Probability/Analysis/BisectionStraddle.lean`): a step preserves the
+`MathFinLib/Probability/Analysis/BisectionStraddle.lean`): a step preserves the
 straddle `{I | f I.1 < C ∧ C ≤ f I.2}`, and with `f` continuous on the bracket
 the nested endpoints converge to a root `f r = C` at rate `(b − a)/2ⁿ⁺¹`, no
 monotonicity (`bisect_tendsto_root`) — the textbook theorem the 2026-09-18
@@ -4392,13 +4392,13 @@ generic bracket lemma moved to a follow-up issue (#661), delivered in the sectio
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `mf-bsV-sigma-zero-limit` | `bsCallFormula K r σ S T → max(S − K·e^{−rT}, 0)` as `σ → 0⁺` (`S, K, T > 0`) | `MathFin/Models/BlackScholes/ImpliedVolExistence.lean`, `MathFin.tendsto_bsCallFormula_sigma_zero` | `full` |
-| `mf-implied-vol-existence` | `C ∈ ((S − K·e^{−rT})⁺, S)` admits a unique positive implied volatility, realized by `impliedVol` | Same module, `MathFin.exists_impliedVol_of_lt` (existence and uniqueness) the market corollary `MathFin.impliedVol_eq_model_vol` and `MathFin.impliedVol_eq_zero_iff_not_mem_Ioo` (zero exactly outside the range), all pinned by the snippet; `impliedVol_defining_eq` module-only | `full` |
-| `mf-bisection-straddle` | continuity plus an initial straddle converge bisection to a root at rate `(b−a)/2ⁿ⁺¹` (pinned: `bisect_tendsto_root`); at a Black–Scholes interior threshold the limit prices the option (pinned: `marketCallPrice_bisect_threshold_root`, the market specialization) | `MathFin/Probability/Analysis/BisectionStraddle.lean`, `MathFin.bisect_tendsto_root`; specialization in `ImpliedVolExistence.lean`, `MathFin.marketCallPrice_bisect_threshold_root` (pinned); `MathFin.bsCallFormula_bisect_threshold_root` (module-only) | `full` |
+| `mf-bsV-sigma-zero-limit` | `bsCallFormula K r σ S T → max(S − K·e^{−rT}, 0)` as `σ → 0⁺` (`S, K, T > 0`) | `MathFinLib/Models/BlackScholes/ImpliedVolExistence.lean`, `MathFinLib.tendsto_bsCallFormula_sigma_zero` | `full` |
+| `mf-implied-vol-existence` | `C ∈ ((S − K·e^{−rT})⁺, S)` admits a unique positive implied volatility, realized by `impliedVol` | Same module, `MathFinLib.exists_impliedVol_of_lt` (existence and uniqueness) the market corollary `MathFinLib.impliedVol_eq_model_vol` and `MathFinLib.impliedVol_eq_zero_iff_not_mem_Ioo` (zero exactly outside the range), all pinned by the snippet; `impliedVol_defining_eq` module-only | `full` |
+| `mf-bisection-straddle` | continuity plus an initial straddle converge bisection to a root at rate `(b−a)/2ⁿ⁺¹` (pinned: `bisect_tendsto_root`); at a Black–Scholes interior threshold the limit prices the option (pinned: `marketCallPrice_bisect_threshold_root`, the market specialization) | `MathFinLib/Probability/Analysis/BisectionStraddle.lean`, `MathFinLib.bisect_tendsto_root`; specialization in `ImpliedVolExistence.lean`, `MathFinLib.marketCallPrice_bisect_threshold_root` (pinned); `MathFinLib.bsCallFormula_bisect_threshold_root` (module-only) | `full` |
 
 The blueprint node
 `thm:implied-vol-existence` is delivered (frontier entry removed,
-`MathFin.exists_impliedVol_of_lt` tagged). `lake build` and `lake lint` pass;
+`MathFinLib.exists_impliedVol_of_lt` tagged). `lake build` and `lake lint` pass;
 the ledger rows come from the hosted sweep on the branch.
 
 ### Bracketed iteration with a Newton proposal; the generic bracket lemma moved and renamed (2026-11-29)
@@ -4407,14 +4407,14 @@ One new entry, `mf-implied-vol-safeguarded-newton` ("Bracketed Iteration with a 
 Enclosure and Bisection Rate"), with `formalization_status: reduced_core`. The iteration splits a
 straddling volatility bracket at a proposed point (`splitStep`), replaces a proposal outside the
 open bracket by the midpoint, then takes one bisection step. Proved for an arbitrary proposal
-`g : ℝ × ℝ → ℝ` (`MathFin.bsCallFormula_safeguarded_tendsto_root`,
-`MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, on the generic
-`MathFin/Probability/Analysis/SafeguardedBisection.lean`): every bracket stays in `[σ_lo, σ_hi]`
+`g : ℝ × ℝ → ℝ` (`MathFinLib.bsCallFormula_safeguarded_tendsto_root`,
+`MathFinLib/Models/BlackScholes/ImpliedVolNewton.lean`, on the generic
+`MathFinLib/Probability/Analysis/SafeguardedBisection.lean`): every bracket stays in `[σ_lo, σ_hi]`
 and contains the unique positive volatility `σ` pricing to `C`, every step at least halves the
 bracket, the width after `n` steps is at most `(σ_hi − σ_lo)/2ⁿ`, the midpoint estimate is within
 half the current width of `σ` (an a posteriori bound, `abs_safeguardedMid_sub_le`), and the iterates
 converge to `σ`, within `(σ_hi − σ_lo)/2ⁿ` after `n` steps. The Newton case is a corollary
-(`MathFin.impliedVol_safeguardedNewton_converges`, giving the width bound, the convergence of the
+(`MathFinLib.impliedVol_safeguardedNewton_converges`, giving the width bound, the convergence of the
 iterates and the limit `impliedVol` from the bracket alone): the proposal is the Newton step of
 `bsCallFormula − C` from the bracket midpoint with the vega as derivative. `hasDerivAt_bsCallFormula_sub_bsVega`
 justifies that the proposal is the Newton step with the actual vega; the convergence guarantee does
@@ -4430,20 +4430,20 @@ local quadratic rate of Newton's method for the iteration (`newtonStep_quadratic
 only quadratic-rate statement), so the entry is `reduced_core`: what is proved is the bisection
 rate and the enclosure. The rename: `impliedVol_bracket_exists` is now
 `existsUnique_root_Ioo_of_strictMonoOn` (generic in `f`, with neutral binders `a b c`, in
-`MathFin/Probability/Analysis/BisectionStraddle.lean` next to `exists_root_of_nested_straddle`);
+`MathFinLib/Probability/Analysis/BisectionStraddle.lean` next to `exists_root_of_nested_straddle`);
 its corpus entry `mf-impliedvol-bracket` is retitled "Unique Root in a Bracket for a Continuous
 Strictly Increasing Function" and moves with it, and no alias is left. The blueprint node
 `thm:implied-vol-newton` ("Bracketed iteration with a Newton proposal: enclosure and bisection
-rate") is delivered (frontier entry removed, `MathFin.impliedVol_safeguardedNewton_converges`
+rate") is delivered (frontier entry removed, `MathFinLib.impliedVol_safeguardedNewton_converges`
 tagged).
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `mf-implied-vol-safeguarded-newton` | enclosure, per-step halving and convergence to the unique positive implied volatility for the bracketed iteration, for any proposal (pinned: `bsCallFormula_safeguarded_tendsto_root`) and for the vega Newton proposal with limit `impliedVol` (pinned: `impliedVol_safeguardedNewton_converges`) | `MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, `MathFin.bsCallFormula_safeguarded_tendsto_root` and `MathFin.impliedVol_safeguardedNewton_converges`; the snippet also pins `hasDerivAt_bsCallFormula_sub_bsVega`, and a market-price corollary (`impliedVol_safeguardedNewton_market_thm`, through `MathFin.impliedVol_eq_model_vol`, which needs no range hypothesis on the price) | `reduced_core` |
+| `mf-implied-vol-safeguarded-newton` | enclosure, per-step halving and convergence to the unique positive implied volatility for the bracketed iteration, for any proposal (pinned: `bsCallFormula_safeguarded_tendsto_root`) and for the vega Newton proposal with limit `impliedVol` (pinned: `impliedVol_safeguardedNewton_converges`) | `MathFinLib/Models/BlackScholes/ImpliedVolNewton.lean`, `MathFinLib.bsCallFormula_safeguarded_tendsto_root` and `MathFinLib.impliedVol_safeguardedNewton_converges`; the snippet also pins `hasDerivAt_bsCallFormula_sub_bsVega`, and a market-price corollary (`impliedVol_safeguardedNewton_market_thm`, through `MathFinLib.impliedVol_eq_model_vol`, which needs no range hypothesis on the price) | `reduced_core` |
 
 > **Live status (2026-09-18):** corpus
 > **373**, **342 full + 18 wrappers = 360/373 delivery-ready**, 13 reduced cores, 0 placeholders.
-> Ledger 373 fresh / 0 stale / 0 missing; `lake build MathFin` and `lake lint` green, `pytest`
+> Ledger 373 fresh / 0 stale / 0 missing; `lake build MathFinLib` and `lake lint` green, `pytest`
 > 59/59, `AxiomAuditGen` at 333 guards (243 curated). **Implied volatility by bisection** (above)
 > is the newest round; the **American put exercise-boundary geometry** and the **Glosten–Milgrom
 > spread** below precede it; the bracket
@@ -4451,7 +4451,7 @@ tagged).
 > **Itô chain rule**, and its coherence pass follow.
 >
 > **2026-09-01 — adverse selection alone sets the spread (369 → 370).** A new section
-> `MathFin/Execution/` opens with Glosten–Milgrom (1985). `Execution.spread_pos_of_model` proves
+> `MathFinLib/Execution/` opens with Glosten–Milgrom (1985). `Execution.spread_pos_of_model` proves
 > `∫ V ∂μ[|buy] > ∫ V ∂μ[|sell]` from the trader mix — the informed event independent of the
 > value, an informed trader buying exactly when the value is high, an uninformed trader tossing a
 > coin. Corpus entry `mf-glosten-milgrom-spread-positive`.
@@ -4491,7 +4491,7 @@ tagged).
 >
 > **The hypotheses are satisfiable, and that is a theorem.** A conjunction of measure-theoretic
 > constraints proves nothing if no model meets it — the same failure this round is about, one
-> level up. `MathFin/Markets/Microstructure/GlostenMilgromModel.lean` exhibits a six-point space (value high or
+> level up. `MathFinLib/Markets/Microstructure/GlostenMilgromModel.lean` exhibits a six-point space (value high or
 > low × informed or not × the uninformed trader's coin) discharging every hypothesis, symbolically
 > in `θ` and `p`, so `spread_pos_witness` states the conclusion with no measure-theoretic
 > hypothesis in front of it.
@@ -4577,8 +4577,8 @@ tagged).
 > both identity steps in the proof were already established eventually-in-`n`,
 > and the only place needing `n = 0` was the `0 ≤ p ≤ 1` bound, which survives
 > the degenerate step on its own (`crrProb_zero`). Restricting a hypothesis is
-> not by itself evidence it can be met, so `MathFin.binomialNoArb_crr`
-> (`MathFin/Models/Binomial/CRRConvergence.lean`) proves it can: whenever
+> not by itself evidence it can be met, so `MathFinLib.binomialNoArb_crr`
+> (`MathFinLib/Models/Binomial/CRRConvergence.lean`) proves it can: whenever
 > `|r|·√T < σ`, every step with `n ≥ 1` is arbitrage-free, since
 > `√(T/n) ≤ √T` bounds all of them at once. Both restrictions are necessary —
 > `n = 0` is degenerate, and for a fixed `n` a large enough `|r|` pushes
@@ -4599,7 +4599,7 @@ tagged).
 > auditor in Mathlib alone.
 >
 > **2026-08-17 — the contracts tower: a reified payoff language, closed to Black–Scholes (358 →
-> 367).** Five new modules under `MathFin/Contracts/`, nine entries `mf-contract-*`. `Core.lean`
+> 367).** Five new modules under `MathFinLib/Contracts/`, nine entries `mf-contract-*`. `Core.lean`
 > reifies a payoff as data — `Payoff ι` / `Contract ι` inductives over a **typed** underlying
 > index `ι` (`ι = Unit` for the single-asset instances below), not the inline lambda every other
 > payoff in the library is written as. `Adapted.lean` proves the reification pays for itself:
@@ -4711,7 +4711,7 @@ tagged).
 > waits for a stable pin. *(2026-10-02: both have moved. The summed identity landed as
 > `itoIntegralAgainst_simpleProcess`, and the integral is now an instance of
 > `IsStochasticIntegral`, `sc-ito-is-stochastic-integral` above
-> ([#196](https://github.com/formal-applied-math/formal-mathfin/issues/196)).)*
+> ([#196](https://github.com/formal-applied-math/mathfinlib/issues/196)).)*
 >
 > **Superseded status (2026-08-07):** corpus
 > **353**, **322 full + 18 wrappers = 340/353 delivery-ready**, 13 reduced cores, 0 placeholders.
@@ -4719,10 +4719,10 @@ tagged).
 > failure. The round covered martingale representation + market completeness, then the localized Itô
 > formula naming its integrand, then the description-semantics fix below; the last two entries are
 > the downside-performance-metrics work of
-> [#173](https://github.com/formal-applied-math/formal-mathfin/pull/173) and the von Neumann–Morgenstern
-> lotteries of [#178](https://github.com/formal-applied-math/formal-mathfin/pull/178).
+> [#173](https://github.com/formal-applied-math/mathfinlib/pull/173) and the von Neumann–Morgenstern
+> lotteries of [#178](https://github.com/formal-applied-math/mathfinlib/pull/178).
 > `itoIntegralCLM` was already a `LinearIsometry` from the predictable `L²(dt⊗dμ)` integrands into
-> `L²(μ)`. `MathFin/Probability/Brownian/MartingaleRepresentation.lean` identifies its image exactly:
+> `L²(μ)`. `MathFinLib/Probability/Brownian/MartingaleRepresentation.lean` identifies its image exactly:
 > `itoIntegralCLM_surjective_onto_centered` says the Itô integrals together with the constants
 > exhaust `lpMeas ℝ ℝ 𝓕ᴮ_T 2 μ`, and `itoIsometryEquiv` bundles the isometry as an equivalence onto
 > the centered part. The route is orthogonal decomposition against the (closed, because isometric)
@@ -4737,7 +4737,7 @@ tagged).
 > structure whose conclusion was a bundled field read off by projection, and it now re-exports
 > `martingale_representation`, the process form the entry states.
 > Three new entries. `gir-mrt-range-surjective` is the submodule form above.
-> `gir-market-completeness` (`MathFin/Pricing/MarketCompleteness.lean`,
+> `gir-market-completeness` (`MathFinLib/Pricing/MarketCompleteness.lean`,
 > `exists_replicating_strategy`) is the finance reading: every `L²` `𝓕ᴮ_T`-claim is the terminal
 > wealth `𝔼_μ[H] + ∫₀ᵀ φ dB` of a strategy, with a *unique* hedge. `gir-pricing-measure-unique`
 > (`measure_eq_of_pricesGainsAtZero`) is uniqueness of the pricing measure on the Brownian
@@ -4758,7 +4758,7 @@ tagged).
 > needs the Jacod–Yor extreme-point characterisation and is out of scope.
 > The companion `superReplication_eq_emm_price` is the continuous-time superreplication duality, and
 > its "EMM price" is `𝔼_μ[H]`. It does **not** close
-> [#39](https://github.com/formal-applied-math/formal-mathfin/issues/39): `Pricing/SuperhedgingDuality`
+> [#39](https://github.com/formal-applied-math/mathfinlib/issues/39): `Pricing/SuperhedgingDuality`
 > is a finite-state one-period matrix model whose Farkas gate is untouched. The two equalities hold
 > for structurally different reasons, separation there and martingale representation here, and
 > neither implies the other. The hedging strategy class is the Itô-integrable predictable integrands,
@@ -4767,7 +4767,7 @@ tagged).
 > apart from a scope paragraph. All four entries axioms-clean.
 >
 > **The localized Itô formula now names its integrand**
-> ([#183](https://github.com/formal-applied-math/formal-mathfin/issues/183), closed 2026-08-07; no corpus
+> ([#183](https://github.com/formal-applied-math/mathfinlib/issues/183), closed 2026-08-07; no corpus
 > entries added, five strengthened). The chain
 > `ito_formula_td_L2_bddDeriv → cutoff_bddDeriv → ito_formula_td_localized → ito_formula_itoProcess →
 > ito_formula_gbm`/`ito_formula_expBrownian → discountedGBM_eq_itoIntegral` was a run of bare
@@ -4863,7 +4863,7 @@ tagged).
 > `V = 0 ↔ K = F`. The generic discount-factor algebra is stated once and instantiated on the
 > existing `zcbPrice` curve; `P(0,T₂) ≠ 0` is *derived* from `zcbPrice_pos` rather than assumed, leaving
 > `δ ≠ 0` as the only hypothesis — the natural-generality discipline applied without prompting.
-> The proof structurally consumes `MathFin.zcbPrice`; it does not encode the conclusion in a `let`
+> The proof structurally consumes `MathFinLib.zcbPrice`; it does not encode the conclusion in a `let`
 > binding or close a benchmark with `rfl`.
 >
 > **Prior (2026-07-31, gain-to-pain + upside capture — closes #161, #162):** corpus
@@ -4896,7 +4896,7 @@ tagged).
 > the pricing files had only ever written inline, now named so the three barrier values
 > (`knockInValue` / `knockOutValue` / `vanillaValue`) are thin specialisations and parity reads as
 > an identity about *values*. Axioms-clean. Provenance: the target the autoform pipeline repeatedly
-> failed to draft (depth-gate, then a hallucinated `MathFin.zcbPrice`); authored by hand as the
+> failed to draft (depth-gate, then a hallucinated `MathFinLib.zcbPrice`); authored by hand as the
 > bottleneck-locating control.
 >
 > **Prior (2026-07-18, second refined autoform PR — loaded premium principles):** corpus
@@ -4953,7 +4953,7 @@ tagged).
 >
 > **Upstream update.** Christian Garry proves the compensated-Poisson process isometry in
 > [LevyStochCalc v0.1.1](https://github.com/cgarryZA/LevyStochCalc/blob/v0.1.1/LevyStochCalc/Poisson/Compensated.lean#L207-L238).
-> The package states its result for the càdlàg integral process. The MathFin CLM above uses
+> The package states its result for the càdlàg integral process. The MathFinLib CLM above uses
 > the `L²` closure of the library's marked simple integrands.
 >
 > **Prior (2026-07-16, multi-asset matrix Riccati):** the two matrix-Riccati `full` entries
@@ -5504,14 +5504,14 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 
 > **Values-gates round (2026-06-06, evening).** The honesty conventions this
 > file documents became *mechanically enforced*: `tests/test_values.py` adds
-> (1) a forbidden-text scan over `MathFin/` sources (no
+> (1) a forbidden-text scan over `MathFinLib/` sources (no
 > sorry/admit/native_decide/polyrith/`?`-suggestion tactics/hammer/loogle/
 > leansearch outside comments), (2) a **definitional-`rfl` tripwire** — no
 > `full` entry may cite a theorem whose proof is bare `rfl`/`unfold; rfl`
 > (the reduced_core pattern in disguise), (3) blueprint-spine ⊆ curated
 > audit, (4) byte-freshness of the new GENERATED exhaustive audit
-> `MathFin/AxiomAuditGen.lean`, which `#guard_msgs`-pins every
-> proof-position MathFin constant cited by the corpus (222 names vs the
+> `MathFinLib/AxiomAuditGen.lean`, which `#guard_msgs`-pins every
+> proof-position MathFinLib constant cited by the corpus (222 names vs the
 > curated file's headliners). CI (`build.yml`) now runs pytest + `ledger
 > status` before the Lean build, so these gates and ledger freshness are
 > push-enforced, not session discipline. First-run catches: the tripwire
@@ -5608,7 +5608,7 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > cores** (corpus 269 → 270).
 
 > **Duplication + status audit (2026-06-03).** A five-reviewer sweep of all 216
-> then-`full` entries asked two questions: does any MathFin module re-derive
+> then-`full` entries asked two questions: does any MathFinLib module re-derive
 > content already in pinned Mathlib / Degenne's BrownianMotion package, and is
 > any `full` really a wrapper? The foundations tower came back clean — the
 > package at pin `fa590b1` has **no** sorry-free L²-adapted stochastic integral
@@ -5766,9 +5766,9 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > continuous-time first FTAP). The stale `mf-crr-prob-half` scope sentence
 > claiming the distributional convergence "is upstream-gated on
 > triangular-array CLT" (false since 2026-05-30) was corrected to point at
-> the new entries. In the same pass, all 157 stale `lean/MathFin/<X>.lean`
+> the new entries. In the same pass, all 157 stale `lean/MathFinLib/<X>.lean`
 > prose path references (the pre-reorg flat layout) were remapped to the real
-> `MathFin/<Section>/<X>.lean` paths, using each entry's own compiled imports
+> `MathFinLib/<Section>/<X>.lean` paths, using each entry's own compiled imports
 > as the authoritative mapping (the old combined files that were *split* in
 > the reorg — e.g. `StrikeConvexityAndRiskAdditivity.lean` — map to different
 > targets per entry, which a global rename table would have gotten wrong);
@@ -5857,15 +5857,15 @@ The line below is the pre-re-audit historical record (kept for provenance):
 ### A continuous local martingale of finite variation vanishes; an Itô process is a local martingale iff its drift vanishes (2026-12-06)
 
 Two `full` entries in `stochastic_calculus.json`. `sc-finite-variation-local-martingale`:
-`MathFin.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation`
-(`MathFin/Probability/Martingales/FiniteVariationLocalMartingale.lean`) says an adapted continuous
+`MathFinLib.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation`
+(`MathFinLib/Probability/Martingales/FiniteVariationLocalMartingale.lean`) says an adapted continuous
 local martingale with `M 0 = 0` and every path of locally bounded variation is almost surely zero at
 all times at once. The same module proves the version with almost surely locally bounded variation
 (it needs a `P`-complete filtration) and the uniqueness of the semimartingale decomposition
 (`ae_forall_eq_of_decomposition`), together with `isLocalMartingale_sub`, the difference of local
 martingales. `sc-local-martingale-iff-zero-drift`:
-`MathFin.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero`
-(`MathFin/Probability/Martingales/DriftUniqueness.lean`) says `X - X₀` is a local martingale iff the
+`MathFinLib.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero`
+(`MathFinLib/Probability/Martingales/DriftUniqueness.lean`) says `X - X₀` is a local martingale iff the
 rate `a` vanishes on `(0, ∞)` almost surely, for `X = X₀ + ∫₀ᵗ a ds + M` with `M` an adapted
 continuous local martingale from `0` and `a` with almost surely continuous paths, on a `P`-complete
 filtration. The entry is abstract in `M` and the rate's vanishing is pathwise; its instance at the
@@ -5875,8 +5875,8 @@ library's Itô process is the next section. Blueprint: `thm:finite-variation-loc
 ### The Itô process is a local martingale iff its drift vanishes (2026-12-07)
 
 One `full` entry in `stochastic_calculus.json`, `sc-ito-process-local-martingale-iff-zero-drift`:
-`MathFin.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero`
-(`MathFin/Probability/Brownian/Ito/ItoProcessLocalMartingale.lean`) says, for the library's Itô
+`MathFinLib.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero`
+(`MathFinLib/Probability/Brownian/Ito/ItoProcessLocalMartingale.lean`) says, for the library's Itô
 process `localItoProcess = x₀ + ∫ b ds + ∫ σ dB` (continuous adapted coefficients, no bound), that
 any process `X` adapted to the null-augmented Brownian filtration, continuous on every path, frozen
 at the horizon `T` and almost surely equal to it on `[0, T]` has `X - X₀` a local martingale iff
@@ -5911,8 +5911,8 @@ at zero correlation are companion results in the module.
 ### Feynman–Kac for a diffusion with variable coefficients (2026-12-10)
 
 One `full` entry in `stochastic_calculus.json`, `sc-feynman-kac-variable-coefficient`:
-`MathFin.FeynmanKacDiffusion.expectation_discounted_eq_of_pde`
-(`MathFin/Probability/Brownian/SDE/FeynmanKacDiffusion.lean`) says that for the Itô process
+`MathFinLib.FeynmanKacDiffusion.expectation_discounted_eq_of_pde`
+(`MathFinLib/Probability/Brownian/SDE/FeynmanKacDiffusion.lean`) says that for the Itô process
 `X = x₀ + ∫ b ds + ∫ σ dB` whose coefficients are the feedback of the state, `b_s = b(s, X_s)`,
 `σ_s = σ(s, X_s)`, and `u ∈ C^{1,2}` with `u`, `u_t`, `u_x`, `u_xx` bounded and continuous solving
 `u_t + b u_x + ½ σ² u_xx − r u = 0` on `t ≥ 0` (`r ≥ 0`), `𝔼[e^{−rT} u(T, X_T)] = u(0, x₀)`. The proof
@@ -5934,8 +5934,8 @@ this entry as its `core`. Issue #24.
 ### Feynman–Kac for a Brownian family, the library's SDE solution and the Heston state (2026-12-10)
 
 Three `full` entries in `stochastic_calculus.json`, after `sc-feynman-kac-variable-coefficient`.
-`sc-feynman-kac-brownian-family`: `MathFin.FilteredIto.CommonIto.feynman_kac_family`
-(`MathFin/Probability/Brownian/SDE/FeynmanKacFamily.lean`) says that for an `ItoProc` `Y` on a finite
+`sc-feynman-kac-brownian-family`: `MathFinLib.FilteredIto.CommonIto.feynman_kac_family`
+(`MathFinLib/Probability/Brownian/SDE/FeynmanKacFamily.lean`) says that for an `ItoProc` `Y` on a finite
 state space `ι` driven by a Brownian family, whose coefficients are the feedback of the state
 (`aⁱ = bⁱ(Y)`, `bⁱʲ = σⁱʲ(Y)`), with a clock coordinate `c` (`Y_c(t) = t`) and a set `S` the state
 does not leave on `[0, T]`, a `C²` function `u` bounded on `S` with `Σᵢ bⁱ ∂ᵢu + ½ Σᵢₖ (Σⱼ σⁱʲσᵏʲ)
@@ -6008,10 +6008,10 @@ Hull–White form of the adjustment is not proved.
 ### Snell envelope: optimal stopping, conditional attainment, largest optimal time (2026-12-10)
 
 Three `full` entries in `stochastic_foundations.json`. `mf-snell-optimal-stopping` re-exports
-`MathFin.snellEnvelope_optimalStopping` (the envelope is a supermartingale, the least dominating
+`MathFinLib.snellEnvelope_optimalStopping` (the envelope is a supermartingale, the least dominating
 one, `stoppingValue = 𝔼[U_0]`, attained at first contact; blueprint `thm:snell-envelope`).
 `mf-snell-conditional-attainment` re-exports `exists_condExp_stoppedValue_eq_snellEnvelope`
-(`MathFin/Probability/Discrete/SnellAttainment.lean`): at a stopping time `σ ≤ N` the first contact
+(`MathFinLib/Probability/Discrete/SnellAttainment.lean`): at a stopping time `σ ≤ N` the first contact
 `snellContactAfter` after `σ` is a stopping time with `𝔼[Z_τ | 𝓕_σ] = U_σ` a.s., so `U_σ` is the
 maximum of the conditional expected rewards over stopping times in `[σ, N]`; the proof is the Doob
 decomposition `U = M + A`, with `A` flat on the continuation region and optional sampling for `M`.
@@ -6039,7 +6039,7 @@ and the entries say so.
 ### Callable bonds and Bermudan swaptions as exercise claims (2026-12-10)
 
 Three `full` entries in `contracts.json`. `mf-exercise-claim-snell`
-(`MathFin/Models/Rates/BermudanClaims.lean`): for contracts `c k` exercised at dates `e k`, the
+(`MathFinLib/Models/Rates/BermudanClaims.lean`): for contracts `c k` exercised at dates `e k`, the
 stopping value over the rules on the schedule is the expectation at `0` of the Snell envelope of the
 discounted reward (`bermudanValue_eq_integral_snellEnvelope`), attained, and at least every
 European `Contract.value`. `mf-bermudan-swaption-snell`: the instance with the payer swaption
@@ -6053,8 +6053,8 @@ lattice (Hull-White, Ho-Lee) supplying the filtration, the holder's value as a t
 ### Variance-optimal hedging in a finite-state market (2026-12-10)
 
 One `full` entry in `no_arbitrage.json`, `mf-variance-optimal-hedge`:
-`MathFin.existsUnique_isVarianceOptimal` and `MathFin.isVarianceOptimal_iff`
-(`MathFin/Pricing/VarianceOptimalHedge.lean`) say that in a discrete market on a finite sample space
+`MathFinLib.existsUnique_isVarianceOptimal` and `MathFinLib.isVarianceOptimal_iff`
+(`MathFinLib/Pricing/VarianceOptimalHedge.lean`) say that in a discrete market on a finite sample space
 with full-support `P` and an equivalent martingale measure `Q`, every claim `X` has a unique pair
 `(c, g)` of initial capital and attainable gain (`gainsSubspace`) minimising `𝔼_Q[(X - c - g)²]`,
 and that a pair is optimal iff `g` is a gain, `c = 𝔼_Q[X]` and `X - c - g` is `Q`-orthogonal to
@@ -6105,7 +6105,7 @@ Two `full` entries; issues #103 and #105.
 - **Model-free implied variance** (`jumps_and_variance_swaps.json`,
   `mf-model-free-variance-strip`; #103).
   `Market.IsPricingMeasure.integral_log_eq_strip`
-  (`MathFin/Models/ModelFree/ModelFreeVariance.lean`): in a unit-numéraire market, with a positive
+  (`MathFinLib/Models/ModelFree/ModelFreeVariance.lean`): in a unit-numéraire market, with a positive
   asset of forward `F = E_Q[S_T]` and the `1/K²` strip of its put and call prices integrable,
   `log S_T` is integrable and `E_Q[log(F/S_T)] = ∫₀^F P/K² + ∫_F^∞ C/K²`. The pathwise identity
   `log s = log F + (s−F)/F − ∫₀^F (K−s)⁺/K² − ∫_F^∞ (s−K)⁺/K²` (`log_eq_strip`, on
@@ -6117,7 +6117,7 @@ Two `full` entries; issues #103 and #105.
   derived from it.
 - **Raw SVI slice** (`volatility_smile.json`, `mf-svi-slice-shape`; #105).
   `SVI.variance_nonneg_iff`, `SVI.convexOn_variance`, `SVI.tendsto_variance_div_abs_atTop`,
-  `SVI.tendsto_variance_div_abs_atBot` (`MathFin/Models/ModelFree/SVI/Market/SliceShape.lean`): for
+  `SVI.tendsto_variance_div_abs_atBot` (`MathFinLib/Models/ModelFree/SVI/Market/SliceShape.lean`): for
   `b ≥ 0`, `σ > 0`, `ρ² < 1` the variance is nonnegative everywhere iff
   `a + bσ√(1−ρ²) ≥ 0` (the minimum, attained), it is convex, and `w(k)/|k|` tends to `b(1+ρ)` at
   `+∞` and `b(1−ρ)` at `−∞` (the issue text has the two slopes swapped). The blueprint node
@@ -6126,7 +6126,7 @@ Two `full` entries; issues #103 and #105.
   tower and #318).
 - **Lee's moment formula** (`volatility_smile.json`, `mf-lee-moment-formula`; #17).
   `Market.IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope`
-  (`MathFin/Models/ModelFree/LargeStrike/LeeMomentConverse.lean`): in a market with the
+  (`MathFinLib/Models/ModelFree/LargeStrike/LeeMomentConverse.lean`): in a market with the
   money-market numéraire, a pricing measure `Q`, a nonnegative asset of price `S₀ > 0` and the
   implied volatility `I` of its calls at large strikes, if the moment set
   `{p > 0 : E_Q[S_T^{1+p}] < ∞}` is nonempty and bounded above with supremum `p̃`, then
@@ -6210,19 +6210,19 @@ Three entries added, all `full`: `mf-jump-diffusion-realized-variance-fluctuatio
 ### Margrabe under the S²-numéraire measure, the chooser's Markov step, Stulz for every strike (2026-12-10)
 
 Four `full` entries in `exotic_options.json`. `mf-margrabe-numeraire-measure`:
-`MathFin.margrabe_exchange_price_numeraire` (`Models/BlackScholes/MargrabeGrounding.lean`) says that
+`MathFinLib.margrabe_exchange_price_numeraire` (`Models/BlackScholes/MargrabeGrounding.lean`) says that
 in the two-GBM model the measure `numeraireMeasure P e^{rT} S²_T 1 S²₀` is an equivalent probability
 measure and `S²₀·𝔼[max(S¹_T/S²_T − 1, 0)]` under it is Margrabe's price. For this,
 `exchangeOption_numeraire_price` was generalised from the bank account `B ≡ 1` to a reference
 numéraire `B` (`S²₀·𝔼^{Q^(S²)}[max(S¹/S²−1,0)] = B₀·𝔼^Q[max(S¹−S²,0)/B_T]`); the entry
-`mf-exchange-numeraire` restates it. `mf-chooser-brownian-markov`: `MathFin.integral_chooser_brownian`
+`mf-exchange-numeraire` restates it. `mf-chooser-brownian-markov`: `MathFinLib.integral_chooser_brownian`
 (`Models/BlackScholes/ChooserMarkov.lean`) writes the chooser as the call payoff on `{P_t ≤ C_t}` and
 the put payoff off it, on a filtered Brownian motion, and proves its discounted mean is
 `chooserPrice`. The conditional values of call and put given `𝓕_t` come from
 `condExp_call_eq_bsCallFormula`/`condExp_put_eq_bsPut`; the `𝓕_t`-measurable choice is handled by the new tower
 lemma `integral_indicator_add_indicator_compl_condExp` (`Probability/Martingales/MartingaleSetIntegral.lean`).
 `mf-chooser-price-bs`, which assumes that step, keeps its statement. `mf-stulz-call-max-expected-payoff`:
-`MathFin.stulz_call_max_price` (`Models/BlackScholes/StulzDerivation.lean`) proves
+`MathFinLib.stulz_call_max_price` (`Models/BlackScholes/StulzDerivation.lean`) proves
 `𝔼[e^{−rT}(max(S¹_T, S²_T) − K)⁺] = stulzCallMax S¹₀ S²₀ K r r r σ₁ σ₂ ρ T` for `K > 0`, from the Esscher shift of the
 standard bivariate normal law (`integral_esscher_bivariateNormalLaw`) and quadrants of unit-variance linear forms
 (`real_quadrant_bivariateNormalLaw`). Blueprint: `thm:margrabe-numeraire` tagged and removed from the frontier;
@@ -6232,7 +6232,7 @@ Not here: equal costs of carry `b = r` only, spread volatility `> 0` (at `ρ = 1
 
 ### Transient-impact propagator (2026-12-10)
 
-`mf-propagator-no-manipulation` (`MathFin/Markets/Execution/PropagatorNoManipulation.lean`): for
+`mf-propagator-no-manipulation` (`MathFinLib/Markets/Execution/PropagatorNoManipulation.lean`): for
 linear transient impact with decay kernel `G` and finitely many distinct trading times, the cost of
 a schedule above the unaffected price (each trade executed at the impact of the earlier trades plus
 half its own instantaneous impact `G 0 · xᵢ / 2`) equals `½ x ⬝ᵥ Γ x`, `Γᵢⱼ = G |tᵢ - tⱼ|`
@@ -6288,9 +6288,9 @@ density of `τ`, and bond and equity values priced on `τ`.
 ### Poisson interarrival times are iid exponential (2026-12-10)
 
 `pp-prop-3.3.6` moves from `reduced_core` to `full`. It was the first-arrival form on a structure that
-carried the first arrival time as a field. It is now `MathFin.IsPoissonProcess.interarrival_iid`
-(`MathFin/Probability/Jumps/PoissonInterarrivalIID.lean`): for `IsPoissonProcess N rate μ`, the
-library's one Poisson-process object (`MathFin/Probability/Jumps/PoissonArrivals.lean`: `N 0 = 0`,
+carried the first arrival time as a field. It is now `MathFinLib.IsPoissonProcess.interarrival_iid`
+(`MathFinLib/Probability/Jumps/PoissonInterarrivalIID.lean`): for `IsPoissonProcess N rate μ`, the
+library's one Poisson-process object (`MathFinLib/Probability/Jumps/PoissonArrivals.lean`: `N 0 = 0`,
 nondecreasing right-continuous integer paths, Mathlib's `HasIndepIncrements`, and
 `N t - N s ~ Poisson(rate (t - s))`), and `0 < rate`, the interarrival times
 `T_k = S_{k+1} - S_k` of the arrival times `S_k = inf {t | N_t >= k}` are independent and each
@@ -6327,7 +6327,7 @@ deterministic entries: the means are given numbers, the tangency condition of th
 hypothesis, long-only constraints are not covered.
 
 `thm:propagator-no-arbitrage` joins `thm:kyle-equilibrium` through the new bridge
-`kyleEquilibrium_noPriceManipulation` (`MathFin/Markets/Microstructure/KylePropagator.lean`,
+`kyleEquilibrium_noPriceManipulation` (`MathFinLib/Markets/Microstructure/KylePropagator.lean`,
 node `thm:kyle-permanent-impact-no-manipulation`, entry `mf-kyle-permanent-impact-no-manipulation`).
 The constant propagator `G ≡ c` is manipulation-free iff `c ≥ 0` (`noPriceManipulation_const_iff`),
 and the one-period Kyle equilibrium has `p y = m + λ y` with `λ = τ/(2σ) > 0`. Kyle's
@@ -6339,7 +6339,7 @@ price in a market with that numéraire that the exchange rate is an instance of,
 ### One knot structure for the spline, the interpolant and the quotes (2026-12-11)
 
 Refactor, no corpus growth (the four affected snippets restate the same claims; no other
-benchmark file is touched). New module `MathFin/Models/ModelFree/Knots.lean`: `MathFin.Knots n`
+benchmark file is touched). New module `MathFinLib/Models/ModelFree/Knots.lean`: `MathFinLib.Knots n`
 carries the nodes, the values carried at them and `StrictMonoOn node (Set.Iic n)`, with the
 count as its type parameter; `Knots.restrict` keeps the node and value functions while
 shrinking the monotonicity.
@@ -6368,7 +6368,7 @@ shrinking the monotonicity.
 ### Population Longstaff-Schwartz convergence (2026-12-10)
 
 One `full` entry, `mf-longstaff-schwartz-population`, in
-`MathFin/Probability/Discrete/LongstaffSchwartz.lean`. On a filtered probability space,
+`MathFinLib/Probability/Discrete/LongstaffSchwartz.lean`. On a filtered probability space,
 for adapted square-integrable discounted rewards and a fixed finite horizon, nested
 finite-dimensional all-path regression spaces measurable at each decision date yield stopping
 rules whose expected payoffs converge to the existing `stoppingValue`, provided their closed
@@ -6402,7 +6402,7 @@ integrates against.
 ### Empirical Longstaff-Schwartz regression at one decision date (2026-12-14)
 
 One `full` entry, `mf-longstaff-schwartz-empirical`, in
-`MathFin/Probability/Discrete/LongstaffSchwartz/Empirical.lean`. For a finite basis of
+`MathFinLib/Probability/Discrete/LongstaffSchwartz/Empirical.lean`. For a finite basis of
 square-integrable basis functions on the path space and an i.i.d. ensemble of paths drawn
 from the population measure, the sample Gram matrix and cross vector converge entrywise
 almost surely to their population counterparts
@@ -6426,7 +6426,7 @@ to the corpus.
 ### Repricing a futures curve with a time-dependent log spot level
 
 The entry `mf-log-price-futures-calibration` proves two expectation identities for the model
-in `MathFin/Models/Forwards/LogPriceFuturesCalibration.lean`. With a C¹ log futures curve
+in `MathFinLib/Models/Forwards/LogPriceFuturesCalibration.lean`. With a C¹ log futures curve
 `L`, positive mean-reversion speed `a`, and volatility `s`, the spot at `T` has mean
 `exp(L T)` under the supplied pre-Brownian probability measure and under its forward measure
 with the flat-rate bank account `e^{ρt}` (`expectedSpot_eq_futures` and
@@ -6450,7 +6450,7 @@ recorded in `docs/archive/deep-review-2026-05-29.md`.
 ### Forward LIBOR under the payment-date measure
 
 The `full` entry `mf-libor-payment-martingale` in `benchmarks/interest_rates.json` proves
-the single-period result in [LiborMartingale](../MathFin/Models/Rates/LiborMartingale.lean).
+the single-period result in [LiborMartingale](../MathFinLib/Models/Rates/LiborMartingale.lean).
 The two bond prices use the same discount process. Conditional payment discounts are positive
 almost surely before fixing, and the payment discount times the rate is integrable at each
 observation. The rate stays constant after fixing. For a `BondModel` with an adapted fixing

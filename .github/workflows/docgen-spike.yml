@@ -34,7 +34,7 @@ jobs:
           reservoir = false
 
           [[require]]
-          name = "MathFin"
+          name = "MathFinLib"
           path = "../"
 
           [[require]]
@@ -54,7 +54,7 @@ jobs:
         working-directory: docbuild
         run: |
           start=$(date +%s)
-          lake build MathFin:docs
+          lake build MathFinLib:docs
           echo "doc-gen4 took $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
           du -sh .lake/build/doc | tee -a "$GITHUB_STEP_SUMMARY"
 

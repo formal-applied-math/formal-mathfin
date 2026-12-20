@@ -8,7 +8,7 @@ library's own vocabulary; the [README](../README.md) gives the main results and 
 | Document | What it is |
 |---|---|
 | [`beginners-manual.md`](beginners-manual.md) | Lean 4 and the library for mathematicians who have not used Lean: reading a file and a statement, finding a theorem, checked exercises. |
-| [`../MathFinExamples/`](../MathFinExamples) | Worked examples: a tour of headline results, and applications from a capped call to a chain-ladder reserve, each saying what the library supplies and what it does not. |
+| [`../MathFinLibExamples/`](../MathFinLibExamples) | Worked examples: a tour of headline results, and applications from a capped call to a chain-ladder reserve, each saying what the library supplies and what it does not. |
 | [`organization.md`](organization.md) | How the library organizes mathematical finance: one object, three questions, the model families, the tools. |
 | [`mathematical-architecture.md`](mathematical-architecture.md) | The four methods the library's results are proved with, and the seams between them. |
 | [`glossary.md`](glossary.md) | The words the library uses in a sense of its own. |

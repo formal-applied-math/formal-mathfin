@@ -5,34 +5,34 @@ cite or depend on the library. Part two is for an agent that changes the reposit
 
 ## Using the library
 
-MathFin is a Lean 4 library of formally verified mathematical finance, built on Mathlib and the
-BrownianMotion package. `MathFin/` contains no `sorry` (the comparator file `Challenge.lean` and the
-open-problem statements in `MathFinFrontier/` are deliberate exceptions, and `MathFin/` imports
+MathFinLib is a Lean 4 library of formally verified mathematical finance, built on Mathlib and the
+BrownianMotion package. `MathFinLib/` contains no `sorry` (the comparator file `Challenge.lean` and the
+open-problem statements in `MathFinLibFrontier/` are deliberate exceptions, and `MathFinLib/` imports
 neither), and every theorem the corpus cites is pinned by the build to `propext`,
 `Classical.choice` and `Quot.sound`. The site
-(<https://formal-applied-math.github.io/formal-mathfin/>) is generated from the library's
-declaration index and publishes [`llms.txt`](https://formal-applied-math.github.io/formal-mathfin/llms.txt),
+(<https://formal-applied-math.github.io/mathfinlib/>) is generated from the library's
+declaration index and publishes [`llms.txt`](https://formal-applied-math.github.io/mathfinlib/llms.txt),
 which carries the same summary with current counts.
 
 **Pins and dependency.** `lean-toolchain` fixes the Lean version and `lake-manifest.json` the Mathlib
-and BrownianMotion revisions. To depend on the library, add a `[[require]]` entry named `MathFin`
-with `git = "https://github.com/formal-applied-math/formal-mathfin"` and `rev` set to a release tag,
-then `lake update`, `lake exe cache get`, `lake build`, and `import MathFin`. The README section
-"Using the library in a project" has the exact lines.
+and BrownianMotion revisions. To depend on the library, add a `[[require]]` entry named `MathFinLib`
+with `git = "https://github.com/formal-applied-math/mathfinlib"` and `rev` set to a release tag,
+then `lake update`, `lake exe cache get`, `lake build`, and `import MathFinLib`. The README section
+"Building and using" has the exact lines.
 
 **Finding a theorem.**
 
 - The site search matches names, statements and docstrings; `search.json` at the site root is the same
   data.
 - `python3 -m tools.verify.find <words>` searches the declaration index (`decl-index.json`, produced
-  by `lake exe mathfin_index`, and the `decl-index` artifact of the latest `build` run on `main`);
+  by `lake exe mathfinlib_index`, and the `decl-index` artifact of the latest `build` run on `main`);
   `--mentions <name>` and `--used-by <declaration>` follow the dependency graph.
-- `grep -rn` over `MathFin/` works, and the module docstrings (`## Main results`) name each file's
+- `grep -rn` over `MathFinLib/` works, and the module docstrings (`## Main results`) name each file's
   theorems.
 
 **Checking a statement.** The statement is the claim, not the prose around it. Read it in the Lean
 source or on the module page, check it with `#check`, and run `#print axioms <name>` in a file that
-imports `MathFin`; for a theorem the corpus cites the result lists only the three standard
+imports `MathFinLib`; for a theorem the corpus cites the result lists only the three standard
 axioms. BrownianMotion has `sorry`s of its own, so a theorem that depends on one of them shows
 `sorryAx`.
 
@@ -52,10 +52,10 @@ defined in `docs/glossary.md`.
 The full rules for agents that change this repository are in [`CLAUDE.md`](CLAUDE.md); read it first.
 Five of them matter most.
 
-1. Search before building: the declaration index, then `MathFin/`, then BrownianMotion, then Mathlib. Extend or instantiate what exists; never write a parallel object.
+1. Search before building: the declaration index, then `MathFinLib/`, then BrownianMotion, then Mathlib. Extend or instantiate what exists; never write a parallel object.
 2. Claims never outrun the Lean: every docstring, corpus `description` and doc paragraph says no more than the statement proves.
 3. The gates in `tests/` (router, ledger, values, architecture, ratchet, doc standard) must pass; they are run by CI before the Lean build.
-4. The verification ledger records what each corpus entry last verified under; after any `MathFin/` or benchmark edit, run `python3 -m tools.verify.ledger status`.
+4. The verification ledger records what each corpus entry last verified under; after any `MathFinLib/` or benchmark edit, run `python3 -m tools.verify.ledger status`.
 5. Take no hard-to-reverse action (pushing, merging, deleting, force operations, spending shared compute) without the maintainer's say-so.
 
 Lean runs are memory-heavy: one Lean-loaded process at a time, and Docker images are built by CI,

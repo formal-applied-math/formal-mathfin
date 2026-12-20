@@ -8,10 +8,10 @@ X" rule, instead of an exemption list per rule.
 
 Two families of metrics, one file:
 
-* **source** metrics, computed from ``MathFin/`` text on the host, checked by
+* **source** metrics, computed from ``MathFinLib/`` text on the host, checked by
   ``tests/test_ratchet.py`` in the Python gates step;
 * **index** metrics, computed from the declaration index (``decl_index.py``), checked
-  in ``build.yml`` after ``lake exe mathfin_index`` builds it.
+  in ``build.yml`` after ``lake exe mathfinlib_index`` builds it.
 
     python3 -m tools.verify.ratchet check [--index decl-index.json]
     python3 -m tools.verify.ratchet update [--index decl-index.json]
@@ -26,7 +26,7 @@ import re
 from pathlib import Path
 
 from . import doc_standard, layers, library, trunk_reach
-from .mathfin_index import strip_comments
+from .mathfinlib_index import strip_comments
 
 RATCHET_FILE = Path("ratchet.json")
 LONG_FILE_LINES = 1500  # Mathlib's `linter.style.longFile` default

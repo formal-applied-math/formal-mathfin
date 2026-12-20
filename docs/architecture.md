@@ -52,7 +52,7 @@ Each corpus entry declares `full`, `library_wrapper` or `reduced_core` (see the
 ## The structural-principle modules
 
 
-Every path in this table exists under `MathFin/`.
+Every path in this table exists under `MathFinLib/`.
 
 | Principle module | The fact | Where it's load-bearing |
 |---|---|---|
@@ -101,7 +101,7 @@ historical audit that first listed them is [`bridges.md`](bridges.md).
 
 ## Naming and organisation
 
-- Files are organised by layer and topic under `MathFin/<Layer>/…/`. One
+- Files are organised by layer and topic under `MathFinLib/<Layer>/…/`. One
   theorem per file when the theorem is non-trivial; helper lemmas in the
   same file as `private`.
 - Below the layer, directory names are user-facing: `Models/BlackScholes/`,

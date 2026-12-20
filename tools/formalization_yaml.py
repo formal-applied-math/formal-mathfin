@@ -303,7 +303,7 @@ def build_doc(root: str) -> dict:
     # v0.4 / Palomar mandate `description` (the public registry abstract) and
     # `responsible_maintainers`. Both are editorial — the side-car owns them.
     project = {
-        "name": proj.get("name", "formal-mathfin"),
+        "name": proj.get("name", "mathfinlib"),
         "description": " ".join(proj.get("description", "").split()),
         "authors": proj.get("authors", []),
         "license": proj.get("license", "Apache-2.0"),
@@ -367,7 +367,7 @@ def build_doc(root: str) -> dict:
                         "spend_usd": "subscription-based",
                         "hardware": "local machine",
                     },
-                    "prompting_notes": "author edits MathFin/<Section>/*.lean directly",
+                    "prompting_notes": "author edits MathFinLib/<Section>/*.lean directly",
                 },
                 {
                     "method": "agent",
@@ -380,7 +380,7 @@ def build_doc(root: str) -> dict:
                                    "those open as DRAFT PRs (labeled scout-proof, attributed to "
                                    "the tactic, refactored before merge, never silently merged). "
                                    f"On {prover_pass} it opens a ready-for-review PR on "
-                                   "formal-mathfin that a human reviews (8-lens values panel) and "
+                                   "mathfinlib that a human reviews (8-lens values panel) and "
                                    "merges"),
                     "cost": {
                         "wall_time": "token-paced CI runs",
@@ -424,7 +424,7 @@ def build_doc(root: str) -> dict:
             "notes": "the review is an upgrade engine (ranked backlog), not a pass/fail gate",
         },
         "alignment": {
-            "namespace": "MathFin",
+            "namespace": "MathFinLib",
             "statements": alignment_statements,
         },
         "acknowledgements": meta.get("acknowledgements", ""),
