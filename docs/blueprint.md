@@ -82,7 +82,7 @@ graph TD
   expectedUtility["Expected utility"]:::proved
   finiteStationaryDistribution["Stationary distribution of a finite chain"]:::proved
   fxForward["The cost-of-carry forward"]:::proved
-  gaussianExpectedShortfall["Gaussian expected shortfall"]:::proved
+  node_def_gaussianExpectedShortfall["Gaussian expected shortfall"]:::proved
   gaussianValueAtRisk["Gaussian value at risk"]:::proved
   gbm["Geometric Brownian motion"]:::proved
   hazardSurvival["Survival curve of a hazard rate"]:::proved
@@ -102,7 +102,7 @@ graph TD
   riskNeutralTransversality["Risk-neutral conditional transversality"]:::proved
   semistaticStrategy["Two-date semistatic trading"]:::proved
   sharpeRatio["Sharpe ratio"]:::proved
-  snellEnvelope["Snell envelope"]:::proved
+  node_def_snellEnvelope["Snell envelope"]:::proved
   standardNormalCdf["Standard normal distribution function Φ"]:::proved
   statePricePricing["Pricing by state prices"]:::proved
   survivalFunction["Survival function"]:::proved
@@ -231,7 +231,7 @@ graph TD
   sdePathwiseUniqueness["Pathwise uniqueness for Itô SDEs with Lipschitz coefficients"]:::proved
   singleIndexVarianceByBeta["Single-index variance decomposition by portfolio beta"]:::proved
   snellDoobDecomposition["Doob decomposition of the Snell envelope"]:::proved
-  snellEnvelope["Snell's theorem: the envelope is the value of optimal stopping"]:::proved
+  node_thm_snellEnvelope["Snell's theorem: the envelope is the value of optimal stopping"]:::proved
   snellOptionalSampling["Optional sampling under the Snell envelope"]:::proved
   ssviSliceIsRawSvi["An SSVI slice is a raw SVI slice"]:::proved
   staticParity["Static parity"]:::proved
@@ -410,7 +410,7 @@ graph TD
   dividendDownOutCall["Barrier reflection with a continuous dividend yield"]:::proved
   expectedShortfallPerfectHedge["A perfect hedge uniquely minimizes expected shortfall"]:::proved
   fisslerZiegel["A strictly consistent score for value at risk and expected shortfall"]:::proved
-  gaussianExpectedShortfall["Expected shortfall of a Gaussian loss"]:::proved
+  node_thm_gaussianExpectedShortfall["Expected shortfall of a Gaussian loss"]:::proved
   glostenMilgromQuote["Glosten–Milgrom bid and ask quotes"]:::proved
   hestonBsMarketLimit["As vol-of-vol vanishes the Heston transform is a Black–Scholes price"]:::proved
   heynenKatIndependent["Heynen–Kat two-asset options with independent drivers"]:::proved
@@ -584,7 +584,7 @@ graph TD
   brownianMotion --> wienerIntegral
   coinFlipMeasure --> americanPriceSnellEnvelope
   crrRiskNeutralProbability --> americanPriceSnellEnvelope
-  snellEnvelope --> americanPriceSnellEnvelope
+  node_def_snellEnvelope --> americanPriceSnellEnvelope
   statePricePricing --> americanPriceSnellEnvelope
   productPathConditioning --> americanPriceSnellEnvelope
   americanPutFreeBoundaryProblem --> americanPutBoundaryMonotone
@@ -592,8 +592,8 @@ graph TD
   americanPutValue --> americanPutVerification
   americanPutValue --> bermudanApproximation
   contract --> bermudanCallableSnell
-  snellEnvelope --> bermudanCallableSnell
-  snellEnvelope --> bermudanSnellEnvelope
+  node_def_snellEnvelope --> bermudanCallableSnell
+  node_def_snellEnvelope --> bermudanSnellEnvelope
   coinFlipMeasure --> binomialBarrierReflection
   coinFlipMeasure --> binomialRepresentation
   productPathConditioning --> binomialRepresentation
@@ -672,7 +672,7 @@ graph TD
   contract --> lifeInsuranceEpv
   contractValue --> lifeInsuranceEpv
   survivalFunction --> lifeInsuranceEpv
-  snellEnvelope --> longstaffSchwartzPopulation
+  node_def_snellEnvelope --> longstaffSchwartzPopulation
   chainLadderPrediction --> mackChainLadder
   emm --> mackChainLadder
   markovPathMeasure --> markovPathLaw
@@ -706,10 +706,10 @@ graph TD
   brownianMotion --> sdePathwiseUniqueness
   brownianNaturalFiltration --> sdePathwiseUniqueness
   portfolioVariance --> singleIndexVarianceByBeta
-  snellEnvelope --> snellDoobDecomposition
+  node_def_snellEnvelope --> snellDoobDecomposition
   doobDecomposition --> snellDoobDecomposition
-  snellEnvelope --> snellEnvelope
-  snellEnvelope --> snellOptionalSampling
+  node_def_snellEnvelope --> node_thm_snellEnvelope
+  node_def_snellEnvelope --> snellOptionalSampling
   rawSvi --> ssviSliceIsRawSvi
   contract --> staticParity
   contractValue --> staticParity
@@ -782,7 +782,7 @@ graph TD
   exponentialMartingaleIndependentIncrements --> americanPutTotalReturnMarket
   americanPutValue --> americanPutWaitingInequality
   brownianMotion --> americanPutWaitingInequality
-  snellEnvelope --> americanPutWaitingInequality
+  node_def_snellEnvelope --> americanPutWaitingInequality
   bermudanApproximation --> americanPutWaitingInequality
   bermudanSnellEnvelope --> americanPutWaitingInequality
   contract --> aptPricing
@@ -817,10 +817,10 @@ graph TD
   contractValue --> binomialAmericanMarket
   crrRiskNeutralProbability --> binomialAmericanMarket
   market --> binomialAmericanMarket
-  snellEnvelope --> binomialAmericanMarket
+  node_def_snellEnvelope --> binomialAmericanMarket
   statePricePricing --> binomialAmericanMarket
   americanPriceSnellEnvelope --> binomialAmericanMarket
-  snellEnvelope --> binomialAmericanMarket
+  node_thm_snellEnvelope --> binomialAmericanMarket
   coinFlipMeasure --> binomialKnockInMarket
   contract --> binomialKnockInMarket
   contractValue --> binomialKnockInMarket
@@ -1167,7 +1167,7 @@ graph TD
   canonicalAmericanPrice --> americanPutDiscountedSupermartingale
   market --> americanPutDiscountedSupermartingale
   pricingMeasure --> americanPutDiscountedSupermartingale
-  snellEnvelope --> americanPutDiscountedSupermartingale
+  node_def_snellEnvelope --> americanPutDiscountedSupermartingale
   americanPutSpotConvexity --> americanPutDiscountedSupermartingale
   americanPutTotalReturnMarket --> americanPutDiscountedSupermartingale
   americanPutWaitingInequality --> americanPutDiscountedSupermartingale
@@ -1483,7 +1483,7 @@ graph TD
   canonicalAmericanPrice --> americanPutOptimalExercise
   market --> americanPutOptimalExercise
   pricingMeasure --> americanPutOptimalExercise
-  snellEnvelope --> americanPutOptimalExercise
+  node_def_snellEnvelope --> americanPutOptimalExercise
   americanPutDiscountedSupermartingale --> americanPutOptimalExercise
   americanPutSpotConvexity --> americanPutOptimalExercise
   americanPutTotalReturnMarket --> americanPutOptimalExercise
@@ -1540,7 +1540,7 @@ graph TD
   gbm --> bsAmericanMarket
   market --> bsAmericanMarket
   pricingMeasure --> bsAmericanMarket
-  snellEnvelope --> bsAmericanMarket
+  node_def_snellEnvelope --> bsAmericanMarket
   americanPutTotalReturnMarket --> bsAmericanMarket
   bermudanApproximation --> bsAmericanMarket
   bermudanSnellEnvelope --> bsAmericanMarket
@@ -1597,12 +1597,12 @@ graph TD
   valueAtRisk --> fisslerZiegel
   quantileElicitability --> fisslerZiegel
   quantileTransform --> fisslerZiegel
-  expectedShortfall --> gaussianExpectedShortfall
-  gaussianExpectedShortfall --> gaussianExpectedShortfall
-  gaussianValueAtRisk --> gaussianExpectedShortfall
-  quantile --> gaussianExpectedShortfall
-  standardNormalCdf --> gaussianExpectedShortfall
-  rockafellarUryasev --> gaussianExpectedShortfall
+  expectedShortfall --> node_thm_gaussianExpectedShortfall
+  node_def_gaussianExpectedShortfall --> node_thm_gaussianExpectedShortfall
+  gaussianValueAtRisk --> node_thm_gaussianExpectedShortfall
+  quantile --> node_thm_gaussianExpectedShortfall
+  standardNormalCdf --> node_thm_gaussianExpectedShortfall
+  rockafellarUryasev --> node_thm_gaussianExpectedShortfall
   market --> glostenMilgromQuote
   pricingMeasure --> glostenMilgromQuote
   glostenMilgromPricingMeasure --> glostenMilgromQuote
@@ -1739,7 +1739,7 @@ graph TD
   localMartingale --> americanPutInteriorPde
   market --> americanPutInteriorPde
   pricingMeasure --> americanPutInteriorPde
-  snellEnvelope --> americanPutInteriorPde
+  node_def_snellEnvelope --> americanPutInteriorPde
   americanPutDiscountedSupermartingale --> americanPutInteriorPde
   americanPutOptimalExercise --> americanPutInteriorPde
   americanPutSpotConvexity --> americanPutInteriorPde
@@ -1759,7 +1759,7 @@ graph TD
   localMartingale --> americanPutSmoothFit
   market --> americanPutSmoothFit
   pricingMeasure --> americanPutSmoothFit
-  snellEnvelope --> americanPutSmoothFit
+  node_def_snellEnvelope --> americanPutSmoothFit
   americanPutDiscountedSupermartingale --> americanPutSmoothFit
   americanPutOptimalExercise --> americanPutSmoothFit
   americanPutSpotConvexity --> americanPutSmoothFit
@@ -1797,23 +1797,23 @@ graph TD
   physicalMeasurePricing --> bsArbitrageFreePrice
   equicorrelationMatrix --> equicorrelatedGaussianEsMinimum
   expectedShortfall --> equicorrelatedGaussianEsMinimum
-  gaussianExpectedShortfall --> equicorrelatedGaussianEsMinimum
+  node_def_gaussianExpectedShortfall --> equicorrelatedGaussianEsMinimum
   portfolioVariance --> equicorrelatedGaussianEsMinimum
   quantile --> equicorrelatedGaussianEsMinimum
   valueAtRisk --> equicorrelatedGaussianEsMinimum
-  gaussianExpectedShortfall --> equicorrelatedGaussianEsMinimum
+  node_thm_gaussianExpectedShortfall --> equicorrelatedGaussianEsMinimum
   quantileTransform --> equicorrelatedGaussianEsMinimum
   expectedShortfall --> gaussianExpectedShortfallHedge
-  gaussianExpectedShortfall --> gaussianExpectedShortfallHedge
+  node_def_gaussianExpectedShortfall --> gaussianExpectedShortfallHedge
   quantile --> gaussianExpectedShortfallHedge
   expectedShortfallMeanEquality --> gaussianExpectedShortfallHedge
-  gaussianExpectedShortfall --> gaussianExpectedShortfallHedge
+  node_thm_gaussianExpectedShortfall --> gaussianExpectedShortfallHedge
   expectedShortfall --> gaussianMarkowitzEs
-  gaussianExpectedShortfall --> gaussianMarkowitzEs
+  node_def_gaussianExpectedShortfall --> gaussianMarkowitzEs
   portfolioVariance --> gaussianMarkowitzEs
   quantile --> gaussianMarkowitzEs
   valueAtRisk --> gaussianMarkowitzEs
-  gaussianExpectedShortfall --> gaussianMarkowitzEs
+  node_thm_gaussianExpectedShortfall --> gaussianMarkowitzEs
   markowitzKktNecessity --> gaussianMarkowitzEs
   markowitzLagrangian --> gaussianMarkowitzEs
   quantileTransform --> gaussianMarkowitzEs
@@ -1846,7 +1846,7 @@ graph TD
   localMartingale --> perpetualAmerican
   market --> perpetualAmerican
   pricingMeasure --> perpetualAmerican
-  snellEnvelope --> perpetualAmerican
+  node_def_snellEnvelope --> perpetualAmerican
   americanPutDiscountedSupermartingale --> perpetualAmerican
   americanPutOptimalExercise --> perpetualAmerican
   americanPutSpotConvexity --> perpetualAmerican
@@ -1880,7 +1880,7 @@ graph TD
   localMartingale --> americanPutBoundaryContinuous
   market --> americanPutBoundaryContinuous
   pricingMeasure --> americanPutBoundaryContinuous
-  snellEnvelope --> americanPutBoundaryContinuous
+  node_def_snellEnvelope --> americanPutBoundaryContinuous
   americanPutDiscountedSupermartingale --> americanPutBoundaryContinuous
   americanPutInteriorPde --> americanPutBoundaryContinuous
   americanPutOptimalExercise --> americanPutBoundaryContinuous
@@ -1901,7 +1901,7 @@ graph TD
   localMartingale --> americanPutGapCompleteMonotonicityObstruction
   market --> americanPutGapCompleteMonotonicityObstruction
   pricingMeasure --> americanPutGapCompleteMonotonicityObstruction
-  snellEnvelope --> americanPutGapCompleteMonotonicityObstruction
+  node_def_snellEnvelope --> americanPutGapCompleteMonotonicityObstruction
   americanPutDiscountedSupermartingale --> americanPutGapCompleteMonotonicityObstruction
   americanPutInteriorPde --> americanPutGapCompleteMonotonicityObstruction
   americanPutOptimalExercise --> americanPutGapCompleteMonotonicityObstruction
@@ -1929,7 +1929,7 @@ graph TD
   localMartingale --> americanPutFreeBoundarySolution
   market --> americanPutFreeBoundarySolution
   pricingMeasure --> americanPutFreeBoundarySolution
-  snellEnvelope --> americanPutFreeBoundarySolution
+  node_def_snellEnvelope --> americanPutFreeBoundarySolution
   americanPutBoundaryContinuous --> americanPutFreeBoundarySolution
   americanPutDiscountedSupermartingale --> americanPutFreeBoundarySolution
   americanPutInteriorPde --> americanPutFreeBoundarySolution
@@ -1952,7 +1952,7 @@ graph TD
   localMartingale --> americanPutBoundaryConvex
   market --> americanPutBoundaryConvex
   pricingMeasure --> americanPutBoundaryConvex
-  snellEnvelope --> americanPutBoundaryConvex
+  node_def_snellEnvelope --> americanPutBoundaryConvex
   americanPutBoundaryContinuous --> americanPutBoundaryConvex
   americanPutBoundaryMonotone --> americanPutBoundaryConvex
   americanPutDiscountedSupermartingale --> americanPutBoundaryConvex
@@ -1976,7 +1976,7 @@ graph TD
   localMartingale --> americanPutBoundaryHypertranscendental
   market --> americanPutBoundaryHypertranscendental
   pricingMeasure --> americanPutBoundaryHypertranscendental
-  snellEnvelope --> americanPutBoundaryHypertranscendental
+  node_def_snellEnvelope --> americanPutBoundaryHypertranscendental
   americanPutBoundaryContinuous --> americanPutBoundaryHypertranscendental
   americanPutBoundaryMonotone --> americanPutBoundaryHypertranscendental
   americanPutDiscountedSupermartingale --> americanPutBoundaryHypertranscendental
@@ -2001,7 +2001,7 @@ graph TD
   localMartingale --> americanPutLateMaturityConvexity
   market --> americanPutLateMaturityConvexity
   pricingMeasure --> americanPutLateMaturityConvexity
-  snellEnvelope --> americanPutLateMaturityConvexity
+  node_def_snellEnvelope --> americanPutLateMaturityConvexity
   americanPutBoundaryContinuous --> americanPutLateMaturityConvexity
   americanPutBoundaryMonotone --> americanPutLateMaturityConvexity
   americanPutDiscountedSupermartingale --> americanPutLateMaturityConvexity
@@ -2026,7 +2026,7 @@ graph TD
   localMartingale --> americanPutPriceC1
   market --> americanPutPriceC1
   pricingMeasure --> americanPutPriceC1
-  snellEnvelope --> americanPutPriceC1
+  node_def_snellEnvelope --> americanPutPriceC1
   americanPutBoundaryContinuous --> americanPutPriceC1
   americanPutBoundaryMonotone --> americanPutPriceC1
   americanPutDiscountedSupermartingale --> americanPutPriceC1
@@ -2053,7 +2053,7 @@ graph TD
   localMartingale --> americanPutSmoothBoundary
   market --> americanPutSmoothBoundary
   pricingMeasure --> americanPutSmoothBoundary
-  snellEnvelope --> americanPutSmoothBoundary
+  node_def_snellEnvelope --> americanPutSmoothBoundary
   americanPutBoundaryContinuous --> americanPutSmoothBoundary
   americanPutBoundaryMonotone --> americanPutSmoothBoundary
   americanPutDiscountedSupermartingale --> americanPutSmoothBoundary
@@ -2158,7 +2158,7 @@ graph TD
   sdeContinuousSolution --> reflectedSdeSolution
   brownianFamily --> reflectedSdeSolution
   nondominatedModel --> robustAmericanIrregularDuality
-  snellEnvelope --> robustAmericanIrregularDuality
+  node_def_snellEnvelope --> robustAmericanIrregularDuality
   nondominatedModel --> robustBinomialDuality
   coinFlipMeasure --> robustBinomialDuality
   stochasticVolterraEquation --> roughHestonPathwiseUniqueness

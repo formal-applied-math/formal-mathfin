@@ -48,6 +48,29 @@ def mermaid_id(label: str) -> str:
     return parts[0] + "".join(p.capitalize() for p in parts[1:] if p)
 
 
+def graph_ids(labels: list[str]) -> dict[str, str]:
+    """Keep the short ID unless two labels would become the same Mermaid node."""
+    groups: dict[str, list[str]] = {}
+    for label in labels:
+        groups.setdefault(mermaid_id(label), []).append(label)
+    if len(set(labels)) != len(labels):
+        raise ValueError("Duplicate blueprint label")
+    ids = {}
+    for stem, group in groups.items():
+        if len(group) == 1:
+            ids[group[0]] = stem
+            continue
+        # A short ID cannot contain underscores. Use the label kind for readability
+        # and distinguish punctuation collisions even within one kind.
+        counts: dict[str, int] = {}
+        for label in sorted(group):
+            kind = mermaid_id(label.partition(":")[0])
+            counts[kind] = counts.get(kind, 0) + 1
+            suffix = "" if counts[kind] == 1 else f"_{counts[kind]}"
+            ids[label] = f"node_{kind}_{stem}{suffix}"
+    return ids
+
+
 def topo_order(nodes: list[dict]) -> list[dict]:
     """Kahn topological sort (deps first), label-sorted within a layer —
     stable output for clean git diffs."""
@@ -83,18 +106,18 @@ def node_class(n: dict) -> str:
 
 def render(nodes: list[dict], frontier: list) -> str:
     lines = ["```mermaid", "graph TD"]
+    ids = graph_ids([n["label"] for n in nodes] + [f.label for f in frontier])
     ordered = topo_order(nodes)
-    ids = {n["label"]: mermaid_id(n["label"]) for n in nodes}
     for n in ordered:
         title = n.get("title") or n["label"]
         lines.append(f'  {ids[n["label"]]}["{title}"]:::{node_class(n)}')
     by_area: dict[str, list] = {}
     titles = {k: taxonomy.label(k) for k in taxonomy.cells()}
     for f in frontier:
-        ids[f.label] = mermaid_id(f.label)
         by_area.setdefault(f.area or "other", []).append(f)
+    areas = graph_ids(list(by_area))
     for area in sorted(by_area):
-        lines.append(f'  subgraph frontier_{mermaid_id(area)}["⏳ frontier · {titles.get(area, area)}"]')
+        lines.append(f'  subgraph frontier_{areas[area]}["⏳ frontier · {titles.get(area, area)}"]')
         for f in sorted(by_area[area], key=lambda f: f.label):
             lines.append(f'    {ids[f.label]}["{f.title}"]:::frontier')
         lines.append("  end")
