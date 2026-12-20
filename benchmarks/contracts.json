@@ -2505,6 +2505,132 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Market.price_butterfly_nonneg in MathFinLib/Models/ModelFree/Spreads.lean: Contracts.pathPV_butterfly_nonneg bounds the butterfly's present value below by 0 on every path under a discount nonnegative at T (butterfly_payoff_nonneg, the midpoint convexity of the call payoff in the strike), and the market deflator is positive (Market.deflator_pos), so integral_nonneg applies. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-deflated-gains-martingale",
+      "name": "Deflated Gains of Dated Cashflow Claims",
+      "description": "Under a conditional valuation law with sigma-finite filtration, the deflated ex-dividend value plus cumulative deflated payments is a martingale when total deflated payments are integrable and cumulative payments are adapted and integrable.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DynamicValue\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory\nopen scoped NNReal BigOperators\n\nvariable {ι Ω C : Type*} {m : MeasurableSpace Ω} [HasCashflows ι C]\n  {M : Market ι Ω} {Q : Measure Ω} {c : C}\nvariable [SigmaFiniteFiltration Q M.𝓕]\n\ntheorem deflated_gains_martingale (h : M.CashflowValueInputs Q c) :\n    Martingale (M.deflatedGains Q c) M.𝓕 Q :=\n  Market.deflatedGains_martingale h\n"
+      },
+      "metadata": {
+        "reference": "S. E. Shreve, Stochastic Calculus for Finance I, Theorem 2.4.8 (cashflow valuation)",
+        "citations": [
+          {
+            "key": "ShreveSCFI",
+            "locator": "Theorem 2.4.8, ex-dividend term of (2.4.18)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite dated payment lists may vary by scenario. The price uses the deflator of an adapted positive numéraire. The formal claim concerns the indicated conditional valuation measure and imposes the analytical assumptions stated in CashflowValueInputs."
+      }
+    },
+    {
+      "id": "mf-ex-dividend-cutoff-recursion",
+      "name": "Conditional Ex-Dividend Valuation Through a Cutoff",
+      "description": "With integrable total deflated payments and adapted, integrable cumulative payments, the deflated ex-dividend value at an earlier date equals the conditional expectation of deflated payments in the intervening left-open, right-closed interval and the deflated ex-dividend continuation.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DynamicValue\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory\nopen scoped NNReal BigOperators\n\nvariable {ι Ω C : Type*} {m : MeasurableSpace Ω} [HasCashflows ι C]\n  {M : Market ι Ω} {Q : Measure Ω} {c : C}\nvariable [SigmaFiniteFiltration Q M.𝓕]\n\ntheorem ex_dividend_cutoff_recursion (h : M.CashflowValueInputs Q c) {s t : ℝ≥0} (hst : s ≤ t) :\n    (fun ω ↦ M.deflator s ω * M.exDividendPriceAt Q s c ω) =ᵐ[Q]\n      Q[M.intervalPV s t c + (fun ω ↦ M.deflator t ω * M.exDividendPriceAt Q t c ω) | M.𝓕 s] :=\n  Market.exDividendPriceAt_recursion h hst\n"
+      },
+      "metadata": {
+        "reference": "S. E. Shreve, Stochastic Calculus for Finance I, Theorem 2.4.8 (cashflow valuation)",
+        "citations": [
+          {
+            "key": "ShreveSCFI",
+            "locator": "Theorem 2.4.8, ex-dividend term of (2.4.18)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The recursion is proved for fixed dates under a measure with sigma-finite filtration. A payment on the earlier date is already paid. The cutoff's own payment is included in the expectation."
+      }
+    },
+    {
+      "id": "mf-conditional-whole-claim-price",
+      "name": "Whole-Contract Conditional Price and Ex-Dividend Value",
+      "description": "For a contract with integrable total deflated payments and adapted integrable cumulative payments, its whole-contract conditional price equals the sum of ex-dividend value and payments through the valuation date, expressed in units of that date.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DynamicValue\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory\nopen scoped NNReal BigOperators\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω}\nvariable {M : Market ι Ω} {Q : Measure Ω} [SigmaFiniteFiltration Q M.𝓕]\n\ntheorem conditional_whole_claim_price {c' : Contract ι}\n    (h : M.CashflowValueInputs Q c') (t : ℝ≥0) :\n    M.priceAt Q t c' =ᵐ[Q] M.exDividendPriceAt Q t c' +\n      fun ω ↦ M.paidPV t c' ω / M.deflator t ω :=\n  Market.priceAt_eq_exDividendPriceAt_add_paid h t\n"
+      },
+      "metadata": {
+        "reference": "S. E. Shreve, Stochastic Calculus for Finance I, Theorem 2.4.8 (cashflow valuation)",
+        "citations": [
+          {
+            "key": "ShreveSCFI",
+            "locator": "Theorem 2.4.8"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The identity specializes the whole-contract Market.priceAt functional under an analytic conditional valuation law with sigma-finite filtration. It includes every paid cashflow."
+      }
+    },
+    {
+      "id": "mf-cum-dividend-price",
+      "name": "Current Payment and Cum-Dividend Value",
+      "description": "At a date on which the payment is measurable and the currently due and remaining deflated payments are integrable, the cum-dividend price equals the ex-dividend price plus the current payment.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DynamicValue\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory\nopen scoped NNReal BigOperators\n\nvariable {ι Ω C : Type*} {m : MeasurableSpace Ω} [HasCashflows ι C]\n  {M : Market ι Ω} {Q : Measure Ω} {c : C}\nvariable [SigmaFiniteFiltration Q M.𝓕]\n\ntheorem cum_dividend_price (t : ℝ≥0)\n    (hknown : Measurable[M.𝓕 t] (M.paymentAt t c))\n    (hcurrent : Integrable (fun ω ↦ M.deflator t ω * M.paymentAt t c ω) Q)\n    (hremaining : Integrable (M.remainingPV t c) Q) :\n    M.cumDividendPriceAt Q t c =ᵐ[Q] M.exDividendPriceAt Q t c + M.paymentAt t c :=\n  Market.cumDividendPriceAt_eq_exDividendPriceAt_add_payment t hknown hcurrent hremaining\n"
+      },
+      "metadata": {
+        "reference": "S. E. Shreve, Stochastic Calculus for Finance I, Theorem 2.4.8 (cashflow valuation)",
+        "citations": [
+          {
+            "key": "ShreveSCFI",
+            "locator": "Theorem 2.4.8, (2.4.18)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "This is the payment-date convention of Theorem 2.4.8, equation (2.4.18). The conditional valuation measure has a sigma-finite filtration. A payment before the valuation date is excluded."
+      }
+    },
+    {
+      "id": "mf-ex-dividend-stopping-recursion",
+      "name": "Ex-Dividend Valuation Between Stopping Times",
+      "description": "In a finite conditional valuation measure, the deflated ex-dividend price at a finite-grid stopping time equals the conditional expectation of the deflated intervening payments and deflated continuation at a later bounded, countably valued stopping time.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DynamicValueStopping\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory\nopen scoped NNReal BigOperators\n\nvariable {ι Ω C : Type*} {m : MeasurableSpace Ω} [HasCashflows ι C]\n  {M : Market ι Ω} {Q : Measure Ω} [IsFiniteMeasure Q] {c : C}\n\ntheorem ex_dividend_stopping_recursion (h : M.CashflowValueInputs Q c)\n    {σ τ : Ω → WithTop ℝ≥0} (hσ : IsStoppingTime M.𝓕 σ) (hτ : IsStoppingTime M.𝓕 τ)\n    (hστ : σ ≤ τ) {T : ℝ≥0} (hτT : ∀ ω, τ ω ≤ T)\n    {grid : Finset ℝ≥0} (hgrid : ∀ ω, σ ω ∈ WithTop.some '' (grid : Set ℝ≥0))\n    (hτ_countable : (Set.range τ).Countable) :\n    stoppedValue (fun t ω ↦ M.deflator t ω * M.exDividendPriceAt Q t c ω) σ\n      =ᵐ[Q] Q[fun ω ↦ M.intervalPV (σ ω).untopA (τ ω).untopA c ω +\n        stoppedValue (fun t v ↦ M.deflator t v * M.exDividendPriceAt Q t c v) τ ω |\n        hσ.measurableSpace] :=\n  Market.exDividendPriceAt_stopping_recursion h hσ hτ hστ hτT hgrid hτ_countable\n"
+      },
+      "metadata": {
+        "reference": "S. E. Shreve, Stochastic Calculus for Finance I, §4.3 (optional sampling)",
+        "citations": [
+          {
+            "key": "ShreveSCFI",
+            "locator": "§4.3, Theorems 4.3.2–4.3.3 (finite discrete model)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The starting time has finite range, the later time is bounded and countably valued, and the deflated gains inputs provide integrability and adaptedness. The starting date is excluded and the later date is included in intervening payments."
+      }
+    },
+    {
+      "id": "mf-numeraire-invariance-of-dated-schedule",
+      "name": "Numéraire Invariance of an Ex-Dividend Schedule",
+      "description": "A finite schedule with adapted payments has the same ex-dividend price under a change of positive numéraire with deterministic initial values, a martingale density through the payment horizon, and integrable deflated payments under the two measures.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DynamicValueNumeraire\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory\nopen scoped NNReal BigOperators\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n  {Q : Measure Ω} [IsProbabilityMeasure Q]\n\ntheorem numeraire_invariance_of_dated_schedule\n    {N : ℝ≥0 → Ω → ℝ} (hN : ∀ t ω, 0 < N t ω) (hNa : StronglyAdapted M.𝓕 N)\n    {b₀ n₀ : ℝ} (hb₀ : 0 < b₀) (hn₀ : 0 < n₀)\n    (hB₀ : ∀ ω, M.numeraire 0 ω = b₀) (hN₀ : ∀ ω, N 0 ω = n₀)\n    {T : ℝ≥0}\n    (hZ : Martingale (fun t ω ↦ N (min t T) ω * b₀ / (n₀ * M.numeraire (min t T) ω)) M.𝓕 Q)\n    (dates : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : ℕ)\n    (hdates : ∀ i < n, dates i ≤ T)\n    (hobs : ∀ i < n, ∀ p ∈ (a i).obsList, p.2 ≤ dates i)\n    (hBint : ∀ i < n, Integrable\n      (fun ω ↦ M.deflator (dates i) ω * (a i).eval (scenarioAt M.asset ω)) Q)\n    (hNint : ∀ i < n, Integrable\n      (fun ω ↦ (M.withNumeraire N hN hNa).deflator (dates i) ω * (a i).eval (scenarioAt M.asset ω))\n      (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀))\n    (s : ℝ≥0) :\n    (M.withNumeraire N hN hNa).exDividendPriceAt\n      (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀) s (payFlows dates a n)\n      =ᵐ[Q] M.exDividendPriceAt Q s (payFlows dates a n) :=\n  Market.exDividendPriceAt_payFlows_withNumeraire hN hNa hb₀ hn₀ hB₀ hN₀ hZ dates a n\n    hdates hobs hBint hNint s\n"
+      },
+      "metadata": {
+        "reference": "H. Geman, N. El Karoui, and J.-C. Rochet, Changes of numéraire, changes of probability measure and option pricing, Journal of Applied Probability 32 (1995), Theorem 1 and Corollary 2",
+        "citations": [
+          {
+            "key": "GemanElKarouiRochet1995",
+            "locator": "Theorem 1 and Corollary 2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The statement is price invariance for fixed-date schedules under the library's terminal numéraire measure, with explicit integrability of each deflated payment. The density is a martingale when frozen at the common horizon."
+      }
     }
   ]
 }

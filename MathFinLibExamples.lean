@@ -11,6 +11,7 @@ public import MathFinLibExamples.Applications.Bootstrapping
 public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.CreditCorrelation
+public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.GaussianRiskReport
 public import MathFinLibExamples.Applications.MinimumVariance
 public import MathFinLibExamples.Applications.Provenance
@@ -40,6 +41,8 @@ Each application states what the library supplies and what it does not.
   certified against the real chain ladder.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
   Gaussian threshold pool.
+* `Applications.DividendStream`: a two-year coupon bond valued on the coupon date and after
+  maturity.
 * `Applications.GaussianRiskReport`: VaR, expected shortfall and the diversification benefit of a
   two-position Gaussian book.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.

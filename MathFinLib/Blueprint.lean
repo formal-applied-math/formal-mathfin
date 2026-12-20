@@ -233,6 +233,9 @@ import MathFinLib.Models.StochVol.Heston.LogSpotCharacteristic
 import MathFinLib.Models.StochVol.Bates
 import MathFinLib.Pricing.ContinuousMarket
 import MathFinLib.Pricing.Duality.ConvexDuality
+import MathFinLib.Pricing.DynamicValue
+import MathFinLib.Pricing.DynamicValueNumeraire
+import MathFinLib.Pricing.DynamicValueStopping
 import MathFinLib.Pricing.FTAP.FTAPComplete
 import MathFinLib.Pricing.FTAP.FTAPDiscrete
 import MathFinLib.Pricing.FTAP.MarketFTAP
@@ -245,6 +248,7 @@ import MathFinLib.Pricing.DCF.ConstantCostCounterexample
 import MathFinLib.Models.Binomial.DCFTrinomialExample
 import MathFinLib.Pricing.DCF.ValuationEquivalence
 import MathFinLib.Pricing.DCF.DiscountedGains
+import MathFinLib.Pricing.DCF.DynamicValue
 import MathFinLib.Pricing.DCF.MarketPricing
 import MathFinLib.Pricing.DCF.ContinuationValue
 import MathFinLib.Pricing.DCF.DeflatedTransversality
@@ -1541,6 +1545,72 @@ attribute [blueprint "thm:dcf-market-price-at"
   payments after $t$ through the cutoff plus the discounted cutoff continuation, its
   conditional market value under the gains martingale measure is the ex-payment DCF value. -/)]
   MathFinLib.DCF.priceAt_eq_of_discountedGains
+
+attribute [blueprint "def:ex-dividend-price"
+  (title := "Ex-dividend price of a dated claim")
+  (uses := ["def:contract-value", "def:pricing-functional"])
+  (statement := /-- For integrable remaining cashflows, take the expectation of deflated payments
+  due strictly after the date, conditional on information then available, and divide by
+  the current deflator. The claim is interpreted
+  through its finite list of dated payments on each scenario. -/)]
+  MathFinLib.Market.exDividendPriceAt
+
+attribute [blueprint "thm:cashflow-deflated-gains"
+  (title := "Deflated gains of a dated claim")
+  (uses := ["def:ex-dividend-price"])
+  (statement := /-- Suppose total deflated payments are integrable, cumulative deflated
+  payments are adapted and integrable, and the valuation measure is sigma-finite on each
+  information set. The deflated ex-dividend price plus cumulative deflated payments
+  is a martingale. -/)]
+  MathFinLib.Market.deflatedGains_martingale
+
+attribute [blueprint "thm:cashflow-cutoff-recursion"
+  (title := "Cutoff valuation of a dated claim")
+  (uses := ["thm:cashflow-deflated-gains"])
+  (statement := /-- The deflated ex-dividend value at an earlier date equals the
+  conditional expectation of the deflated payments after that date through the
+  cutoff and the deflated continuation at the cutoff. The analytical assumptions
+  are those of the deflated gains martingale. -/)]
+  MathFinLib.Market.exDividendPriceAt_recursion
+
+attribute [blueprint "thm:cashflow-price-at-decomposition"
+  (title := "Conditional price of the whole cashflow claim")
+  (uses := ["def:ex-dividend-price", "def:pricing-functional"])
+  (statement := /-- With adapted and integrable cumulative deflated payments and an
+  integrable total, the conditional market price of the original contract equals
+  its ex-dividend price plus all payments through the valuation date, re-expressed
+  at that date. -/)]
+  MathFinLib.Market.priceAt_eq_exDividendPriceAt_add_paid
+
+attribute [blueprint "thm:cashflow-stopping-cutoff-recursion"
+  (title := "Dated cashflow valuation through a stopping time")
+  (uses := ["thm:cashflow-cutoff-recursion"])
+  (statement := /-- Under a finite conditional valuation measure and the deflated gains
+  hypotheses, consider an earlier finite-grid stopping time and a later bounded
+  countably valued stopping time. The deflated ex-dividend value at the earlier
+  stopping time is the conditional expectation of the deflated payments over the
+  intervening interval and deflated continuation at its end. -/)]
+  MathFinLib.Market.exDividendPriceAt_stopping_recursion
+
+attribute [blueprint "thm:cashflow-ex-dividend-numeraire"
+  (title := "Change of numéraire for an ex-dividend schedule")
+  (uses := ["def:ex-dividend-price", "thm:change-of-numeraire"])
+  (statement := /-- For a deterministic-date schedule through a finite cutoff with adapted
+  payments integrable after deflating under their corresponding laws, the ex-dividend
+  price is unchanged by switching to another positive adapted numéraire with
+  deterministic initial value and a martingale density on the cutoff horizon. -/)]
+  MathFinLib.Market.exDividendPriceAt_payFlows_withNumeraire
+
+attribute [blueprint "thm:dcf-schedule-ex-dividend"
+  (title := "DCF of an actual cutoff payment schedule")
+  (uses := ["def:ex-dividend-price", "thm:dcf-market-price-at"])
+  (statement := /-- Under an equivalent martingale measure of the DCF discounted gains,
+  consider a market with matching deflators on the integer grid through the cutoff and
+  matching information at the valuation date. A schedule realizing the DCF payments,
+  with a payoff realizing the continuation at the cutoff, has ex-dividend price equal
+  to the DCF ex-payment value at any earlier valuation date, with integrable adapted
+  cumulative payments as specified in the DCF theorem. -/)]
+  MathFinLib.DCF.exDividendPriceAt_payFlows_withContinuation
 
 attribute [blueprint "thm:dcf-deflated-transversality"
   (uses := ["def:risk-neutral-transversality", "thm:dcf-finite-continuation"])

@@ -51,6 +51,23 @@ supply some of the ingredients. They do not change the scope of the checked entr
 | `mf-implied-vol-safeguarded-newton` | Establish when the safeguard accepts Newton steps and prove the local rate for the actual iteration. The global bracket bound is geometric. |
 | `mf-piecewise-linear-arbitrage-free-interpolation` | Give Kahalé's smooth Black–Scholes interpolation. The linear interpolant preserves the shape constraints and has a separate market realization under endpoint conditions. |
 
+## Valuing a stream of payments
+
+`Market.exDividendPriceAt` keeps the payments strictly after the valuation date.
+`Market.cumDividendPriceAt` includes the payment due that day. `Market.priceAt`
+values the entire original contract, including past payments carried to the valuation
+date. In [the two-year coupon example](../MathFinLibExamples/Applications/DividendStream.lean)
+these amounts at maturity are 0, 105 and 110.25. The difference of 5.25 is the first
+coupon carried forward at 5 percent.
+
+The martingale theorem requires integrable total deflated payments and an adapted,
+integrable cumulative deflated payment process. The recursion between stopping times
+requires a finite grid for the first date and a countably valued, bounded second date.
+Numéraire invariance uses a martingale density and an adapted schedule with the deflated
+payments integrable under each law. The DCF theorem prices a schedule that realizes
+the cashflows and cutoff continuation, assuming the filtration at valuation and the
+deflators through cutoff match.
+
 ## Portfolio choice and equilibrium
 
 There are two routes to the covariance CAPM relation. For two assets, stationarity of

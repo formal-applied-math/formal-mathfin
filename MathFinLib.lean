@@ -471,6 +471,10 @@ public import MathFinLib.Pricing.Duality.ConvexDuality
 public import MathFinLib.Pricing.MarketCompleteness
 public import MathFinLib.Pricing.MarketCompletenessInPrice
 public import MathFinLib.Pricing.ContractHedge
+public import MathFinLib.Pricing.DynamicValue
+public import MathFinLib.Pricing.DynamicValueStopping
+public import MathFinLib.Pricing.DynamicValueNumeraire
+public import MathFinLib.Pricing.DCF.DynamicValue
 -- The price with a drift, S = S₀ + ∫b ds + (σ●B), and the integral against it
 public import MathFinLib.Pricing.PricePathDrift
 public import MathFinLib.Pricing.PricingMeasureL2Density
