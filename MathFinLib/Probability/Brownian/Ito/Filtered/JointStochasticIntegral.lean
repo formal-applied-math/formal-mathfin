@@ -367,7 +367,7 @@ theorem sIntegral_curry_ae_eq_continuousMod (hB : IsFilteredPreBrownian B ℱ μ
     sIntegral T ℱ hB (Function.curry (⇑φ)) =ᵐ[μ]
       CommonContinuous.itoContinuousMod T hB.measurable_eval φ T := by
   have hh := CommonContinuous.itoContinuousMod_modification hB T hB.measurable_eval hc φ (le_refl T)
-  rw [sIntegral_curry, ← CommonProcessGeneral.itoProcessCLM_terminal_eq hB T hB.measurable_eval]
+  rw [sIntegral_curry, ← CommonProcessGeneral.itoProcessCLM_terminal_eq hB T]
   exact hh.symm
 
 end MathFinLib.FilteredIto.CommonIntegral

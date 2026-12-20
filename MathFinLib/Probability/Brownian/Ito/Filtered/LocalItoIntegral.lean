@@ -39,7 +39,8 @@ process with almost surely continuous paths.
 
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
   §3.2.D
-* [Revuz and Yor, *Continuous Martingales and Brownian Motion*][RevuzYor], Proposition IV.2.13
+* [Revuz and Yor, *Continuous Martingales and Brownian Motion*][RevuzYor], third edition,
+  Propositions IV.2.5 and IV.2.7
 
 ## Tags
 
@@ -339,13 +340,13 @@ theorem martingale_stoppedLocalItoMod_of_le_energyStop (hB : IsFilteredPreBrowni
   let φ := energyKernel (μ := μ) hσ n
   let ψ := stopKernel T hτ φ
   have hMart := martingale_min_of_martingale
-    (CommonProcessGeneral.itoProcess_martingale hB T hB.measurable_eval ψ) T
+    (CommonProcessGeneral.itoProcess_martingale hB T ψ) T
   refine hMart.congr_ae (IsStronglyProgressive.stronglyAdapted_stoppedProcess
     (localItoMod_isStronglyPredictable hB hBc hσ).isStronglyProgressive hτ.isStoppingTime)
     fun t ↦ ?_
   let r := min t T
   have hr : r ≤ T := min_le_right _ _
-  filter_upwards [CommonProcessGeneral.itoProcess_ae_eq hB T hB.measurable_eval ψ r,
+  filter_upwards [CommonProcessGeneral.itoProcess_ae_eq hB T ψ r,
     itoContinuousMod_modification hB T hB.measurable_eval hBc ψ hr,
     itoContinuousMod_stopKernel hB T hB.measurable_eval hBc hτ φ,
     localItoMod_eq_energyMod hB hBc hσ] with ω hRep hVer hStop hLoc

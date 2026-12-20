@@ -763,7 +763,7 @@ lemma itoContinuousMod_zero_ae (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, itoContinuousMod T hW.measurable_eval φ 0 ω = 0 := by
   have h1 := itoContinuousMod_modification hW T hW.measurable_eval hWc φ (zero_le : (0 : ℝ≥0) ≤ T)
-  rw [CommonProcessGeneral.itoProcessCLM_zero_time hW T hW.measurable_eval φ] at h1
+  rw [CommonProcessGeneral.itoProcessCLM_zero_time hW T φ] at h1
   filter_upwards [h1, Lp.coeFn_zero (E := ℝ) (p := 2) (μ := μ)] with ω e1 e2
   rw [e1, e2, Pi.zero_apply]
 

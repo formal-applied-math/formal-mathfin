@@ -206,7 +206,7 @@ theorem itoContinuousMod_optional (hB : IsFilteredPreBrownian B ℱ μ)
       ∫ ω, itoContinuousMod T hB.measurable_eval φ (σ ω) ω ∂μ = 0 := by
   obtain ⟨ψ, _, he⟩ := exists_integrand_optional hB hBc φ hσ hσT
   exact ⟨((Lp.memLp _).integrable one_le_two).congr he,
-    (integral_congr_ae he).symm.trans (integral_itoIntegralCLMT hB T hB.measurable_eval ψ)⟩
+    (integral_congr_ae he).symm.trans (integral_itoIntegralCLMT hB T ψ)⟩
 
 /-! ### Rational-grid exit times -/
 

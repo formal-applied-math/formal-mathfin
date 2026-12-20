@@ -257,20 +257,18 @@ theorem integral_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → 
 theorem process_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → Ω → ℝ}
     (hB₁ : IsFilteredPreBrownian B ℱ₁ μ) (hB₂ : IsFilteredPreBrownian B ℱ₂ μ) (T t : ℝ≥0)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
-    CommonProcessGeneral.itoProcessCLM hB₂ T t hB₂.measurable_eval (lpLift hle T f) =
-      CommonProcessGeneral.itoProcessCLM hB₁ T t hB₁.measurable_eval f := by
-  have he : (fun g => CommonProcessGeneral.itoProcessCLM hB₂ T t hB₂.measurable_eval (lpLift hle
-        T g)) =
-      (fun g => CommonProcessGeneral.itoProcessCLM hB₁ T t hB₁.measurable_eval g) := by
+    CommonProcessGeneral.itoProcessCLM hB₂ T t (lpLift hle T f) =
+      CommonProcessGeneral.itoProcessCLM hB₁ T t f := by
+  have he : (fun g => CommonProcessGeneral.itoProcessCLM hB₂ T t (lpLift hle T g)) =
+      (fun g => CommonProcessGeneral.itoProcessCLM hB₁ T t g) := by
     apply (simpleAssemblyT_denseRange (μ := μ) T ℱ₁).equalizer
-      ((CommonProcessGeneral.itoProcessCLM hB₂ T t hB₂.measurable_eval).continuous.comp
-            (lpLiftLI hle
-            T).continuous)
-      (CommonProcessGeneral.itoProcessCLM hB₁ T t hB₁.measurable_eval).continuous
+      ((CommonProcessGeneral.itoProcessCLM hB₂ T t).continuous.comp
+            (lpLiftLI hle T).continuous)
+      (CommonProcessGeneral.itoProcessCLM hB₁ T t).continuous
     funext V
-    change CommonProcessGeneral.itoProcessCLM hB₂ T t hB₂.measurable_eval
+    change CommonProcessGeneral.itoProcessCLM hB₂ T t
       (lpLift hle T (simpleAssemblyT T ℱ₁ V)) =
-        CommonProcessGeneral.itoProcessCLM hB₁ T t hB₁.measurable_eval (simpleAssemblyT T ℱ₁ V)
+        CommonProcessGeneral.itoProcessCLM hB₁ T t (simpleAssemblyT T ℱ₁ V)
     rw [lpLift_simpleAssembly, CommonProcessGeneral.itoProcessCLM_simpleAssemblyT,
       CommonProcessGeneral.itoProcessCLM_simpleAssemblyT]
     rfl
