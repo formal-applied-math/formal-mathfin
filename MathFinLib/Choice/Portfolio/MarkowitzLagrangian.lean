@@ -77,6 +77,8 @@ that polynomial in `t` (no derivative statement is proved).
   `kkt_sufficient_of_eq` (`Choice/Portfolio/ConvexQPKKT.lean`) for the QP `min ½ wᵀΣw`.
 * `lagrangian_FOC_of_variance_isMin`: necessity for square-integrable random returns, from
   `lagrangian_FOC_of_isMin` through `dotProduct_mulVec_covariance_eq_variance`.
+* `isMinOn_variance_iff_lagrangian_FOC`: the corresponding characterization of a
+  minimum-variance portfolio by its covariance with the assets.
 * `isTangentPortfolioN_covariance_and_variance_le`: the tangent-portfolio theorem for random
   returns, from `variance_le_of_lagrangian_FOC`.
 * `posSemidef_covariance`, `variance_le_of_lagrangian_FOC`: the same for the covariance
@@ -93,6 +95,10 @@ that polynomial in `t` (no derivative statement is proved).
   weight each asset's marginal variance `(Σw)ᵢ` equals `V_min` (for `D ≠ 0`), so
   (`isConstrainedVarianceCriticalPoint_minVarWeightTwo`) that weight satisfies the budget-only
   Lagrangian FOC with multiplier `V_min`.
+* `isMinOn_variance_two_asset_and_eq_minPortfolioVarTwo`: the two-asset weight minimizes the
+  actual portfolio variance and attains the closed-form value for `D > 0`.
+* `variance_two_asset_min_eq_zero_of_perfect_anticorr`: with positive volatilities and
+  perfect anticorrelation the actual portfolio variance at that weight vanishes.
 
 ## What is *not* in this file
 
@@ -110,7 +116,7 @@ for N assets with budget and target-return constraints (the standard textbook se
 
 ## References
 
-* [K. Bodie and Marcus, *Investments*][BodieKaneMarcus], ch. 7
+* [Z. Bodie, A. Kane and A. J. Marcus, *Investments*][BodieKaneMarcus], ch. 7
 * [Boyd and Vandenberghe, *Convex Optimization*][BoydVandenberghe2004], §5.5.3
 * [H. Markowitz, *Portfolio selection*][Markowitz1952]
 * [Sharpe, *Capital asset prices*][Sharpe1964]
@@ -296,6 +302,19 @@ theorem lagrangian_FOC_of_variance_isMin {Ω : Type*} {mΩ : MeasurableSpace Ω}
         dotProduct_mulVec_covariance_eq_variance v R hR]
       exact hmin v hv₁ hvμ
 
+/-- With prescribed integral on a finite measure space, a fully invested portfolio of
+square-integrable returns minimizes variance exactly when its covariance with each asset is
+affine in that asset's integral. On a probability space these integrals are expected returns. -/
+theorem isMinOn_variance_iff_lagrangian_FOC {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsFiniteMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)
+    {w : ι → ℝ} {m : ℝ} (hw₁ : ∑ i, w i = 1) (hwμ : w ⬝ᵥ (fun i ↦ P[R i]) = m) :
+    IsMinOn (fun v ↦ Var[∑ i, v i • R i; P])
+        {v | (∑ i, v i) = 1 ∧ v ⬝ᵥ (fun i ↦ P[R i]) = m} w ↔
+      ∃ l₁ l₂ : ℝ, ∀ i, cov[R i, ∑ j, w j • R j; P] = l₁ + l₂ * P[R i] := by
+  simp only [isMinOn_iff, Set.mem_ofPred_eq, and_imp, ← mulVec_covariance_eq_covariance R hR w]
+  exact ⟨lagrangian_FOC_of_variance_isMin R hR hw₁ hwμ,
+    fun ⟨_, _, h⟩ _ hv₁ hvμ ↦ variance_le_of_lagrangian_FOC R hR hw₁ hwμ h hv₁ hvμ⟩
+
 /-- **The tangent portfolio is mean–variance efficient.** If `Σw = λ(μ − r_f)` and `∑ wᵢ = 1`,
 then `w` is a tangent portfolio, and it has the least variance among the portfolios with the same
 budget and expected return: the tangency condition is the Lagrangian condition with multipliers
@@ -360,9 +379,9 @@ theorem portfolioVarTwo_eq_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {P :
   rw [portfolioVarTwo_eq_dotProduct, hcovTwo]
   exact h
 
-/-- **The minimum-variance mix equalises marginal variances.** At the two-asset
-minimum-variance weight `w* = minVarWeightTwo`, each asset's marginal variance `(Σw*)ᵢ` —
-its covariance with the portfolio — equals the minimum variance `V_min`. -/
+/-- At the closed-form stationary weight, both entries of `Σw` equal the value
+of the quadratic form. This is a minimum when the denominator is positive.
+For an actual covariance matrix the entries are asset–portfolio covariances. -/
 theorem covTwo_mulVec_minVarWeightTwo {σ₁ σ₂ ρ : ℝ} (hD : minVarDenom σ₁ σ₂ ρ ≠ 0)
     (i : Fin 2) :
     (covTwo σ₁ σ₂ ρ *ᵥ ![minVarWeightTwo σ₁ σ₂ ρ, 1 - minVarWeightTwo σ₁ σ₂ ρ]) i =
@@ -382,6 +401,24 @@ theorem covTwo_mulVec_minVarWeightTwo {σ₁ σ₂ ρ : ℝ} (hD : minVarDenom �
       cons_val', cons_val_fin_one, cons_val_one, Fin.sum_univ_two, cons_val_zero]
     refine mul_right_cancel₀ hD ?_
     linear_combination (ρ * σ₁ * σ₂ - σ₂ ^ 2) * hw + σ₂ ^ 2 * hDdef - hV
+
+/-- For actual two-asset returns, both asset covariances with the minimum-variance
+portfolio equal the variance of the portfolio itself. -/
+theorem covariance_minVarWeightTwo_eq_variance
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P]
+    (R : Fin 2 → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P) {σ₁ σ₂ ρ : ℝ}
+    (hCov : covTwo σ₁ σ₂ ρ = Matrix.of (fun i j ↦ cov[R i, R j; P]))
+    (hD : minVarDenom σ₁ σ₂ ρ ≠ 0) (i : Fin 2) :
+    let u := minVarWeightTwo σ₁ σ₂ ρ
+    let L := ∑ j, ![u, 1 - u] j • R j
+    cov[R i, L; P] = Var[L; P] := by
+  intro u L
+  unfold L
+  rw [← mulVec_covariance_eq_covariance R hR, ← dotProduct_mulVec_covariance_eq_variance _ R hR,
+    ← hCov]
+  simp only [dotProduct, Fin.sum_univ_two, covTwo_mulVec_minVarWeightTwo hD,
+    Matrix.cons_val_zero, Matrix.cons_val_one, u]
+  ring
 
 /-- **The two-asset minimum-variance weight satisfies the Lagrangian FOC** with budget
 multiplier `V_min` (and no return constraint, `μ = 0`), so it is a critical point of the
@@ -405,6 +442,35 @@ theorem dotProduct_mulVec_minVarWeightTwo_le {σ₁ σ₂ ρ : ℝ} (hD : 0 < mi
     portfolioVarTwo_at_minVarWeight hD.ne']
   exact portfolioVarTwo_ge_min hD w
 
+/-- The Markowitz closed-form weight minimizes the variance of the actual two-asset return
+over all fully invested portfolios when the denominator is positive. It attains
+`minPortfolioVarTwo`. -/
+theorem isMinOn_variance_two_asset_and_eq_minPortfolioVarTwo
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P]
+    {R₁ R₂ : Ω → ℝ} (h₁ : MemLp R₁ 2 P) (h₂ : MemLp R₂ 2 P)
+    {σ₁ σ₂ ρ : ℝ} (hv₁ : Var[R₁; P] = σ₁ ^ 2) (hv₂ : Var[R₂; P] = σ₂ ^ 2)
+    (hc : cov[R₁, R₂; P] = ρ * σ₁ * σ₂) (hD : 0 < minVarDenom σ₁ σ₂ ρ) :
+    let V := fun w : ℝ ↦ Var[w • R₁ + (1 - w) • R₂; P]
+    let w₀ := minVarWeightTwo σ₁ σ₂ ρ
+    IsMinOn V Set.univ w₀ ∧ V w₀ = minPortfolioVarTwo σ₁ σ₂ ρ := by
+  dsimp only
+  simp_rw [← portfolioVarTwo_eq_variance h₁ h₂ hv₁ hv₂ hc]
+  exact ⟨isMinOn_iff.2 fun w _ ↦ (portfolioVarTwo_at_minVarWeight hD.ne').le.trans
+    (portfolioVarTwo_ge_min hD w), portfolioVarTwo_at_minVarWeight hD.ne'⟩
+
+/-- With positive volatilities and perfect anticorrelation, the fully invested
+minimum-variance combination of two square-integrable returns has variance zero. -/
+theorem variance_two_asset_min_eq_zero_of_perfect_anticorr
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P]
+    {R₁ R₂ : Ω → ℝ} (h₁ : MemLp R₁ 2 P) (h₂ : MemLp R₂ 2 P)
+    {σ₁ σ₂ : ℝ} (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂)
+    (hv₁ : Var[R₁; P] = σ₁ ^ 2) (hv₂ : Var[R₂; P] = σ₂ ^ 2)
+    (hc : cov[R₁, R₂; P] = (-1) * σ₁ * σ₂) :
+    let w₀ := minVarWeightTwo σ₁ σ₂ (-1)
+    Var[w₀ • R₁ + (1 - w₀) • R₂; P] = 0 := by
+  have hD := minVarDenom_pos_of_perfect_anticorr hσ₁ hσ₂
+  exact (isMinOn_variance_two_asset_and_eq_minPortfolioVarTwo h₁ h₂ hv₁ hv₂ hc hD).2.trans
+    (minPortfolioVarTwo_perfect_anticorr σ₁ σ₂)
 end TwoAsset
 
 end MathFinLib

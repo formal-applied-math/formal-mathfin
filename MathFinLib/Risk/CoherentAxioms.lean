@@ -65,6 +65,8 @@ correlation a pair actually has.
 * [P. Artzner et al., *Coherent measures of risk*][ArtznerDelbaenEberHeath1999]
 * [A. J. McNeil, R. Frey and P. Embrechts, *Quantitative Risk Management: Concepts, Techniques and
   Tools*][McNeilFreyEmbrechts], Ch 2.3
+* [M. Hofert, R. Frey and A. J. McNeil, *The Quantitative Risk Management Exercise
+  Book*][QRMExerciseBook], Exercise 8.17, hint (Gaussian expected shortfall formula)
 
 ## Tags
 

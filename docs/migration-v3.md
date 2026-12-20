@@ -63,3 +63,11 @@ function intended to calculate it have distinct names.
 The Gaussian lemmas `integral_add_div_gaussianReal`, `integral_add_sq_gaussianReal`
 and `integrable_add_sq_gaussianReal` keep their names. For a direct import use
 `MathFinLib.Probability.Gaussian.PolynomialStein`.
+
+## Gaussian portfolio risk after v3.0.0
+
+`expectedShortfall_portfolio_le_iff` and
+`isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec` now take
+`α ∈ Set.Ioo 0 1`. A caller with `hα : α ∈ Set.Ioo (1 / 2) 1` can pass
+`⟨by linarith [hα.1], hα.2⟩`. The corresponding value-at-risk equivalences
+still require a level strictly above the median.

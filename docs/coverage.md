@@ -50,6 +50,68 @@ supply some of the ingredients. They do not change the scope of the checked entr
 | `mf-implied-vol-safeguarded-newton` | Establish when the safeguard accepts Newton steps and prove the local rate for the actual iteration. The global bracket bound is geometric. |
 | `mf-piecewise-linear-arbitrage-free-interpolation` | Give Kahalé's smooth Black–Scholes interpolation. The linear interpolant preserves the shape constraints and has a separate market realization under endpoint conditions. |
 
+## Portfolio choice and equilibrium
+
+There are two routes to the covariance CAPM relation. For two assets, stationarity of
+squared Sharpe with nonzero variance and expected excess return implies tangency
+(`capm_covariance_of_sharpeSqTwo_critical`). For a finite portfolio, an affine discount
+factor pricing each asset and the riskless return gives the same cross-products
+(`capm_from_market_equilibrium_of_discountFactor`). Both proofs use
+`capm_from_market_equilibrium_covariance` and require nonzero market variance.
+The discount-factor proof allows arbitrary weights. Its weighted sum of premia equals
+the excess return of the market portfolio in expectation for fully invested weights.
+Neither proof derives market clearing. In a single-index model the variance splits into
+a systematic term using the portfolio's covariance beta and a residual term using
+the individual shock variances. Pairwise zero covariances suffice for this split.
+
+The capital market line construction takes one given fund of positive variance and cash.
+For every target volatility there is exactly one nonnegative fund weight giving the
+specified volatility and the line's mean. The weight may exceed one. The theorem
+makes no efficiency claim about the fund.
+
+For one asset and a direct view, `condExp_eq_posteriorMean1d` identifies the conditional
+mean given the noisy view by Gaussian regression. The prior and the centered noise
+are jointly Gaussian and uncorrelated, with positive variances. The resulting
+conditional mean minimizes the Theil–Goldberger loss almost surely by the matrix
+result (`isMinOn_blLoss_condExp`). The posterior variance formula is taken as given.
+For several views the normal equation remains the starting hypothesis.
+
+## Portfolio risk and the cost of a hedge
+
+For any integrable loss and any level strictly between zero and one, expected shortfall
+is at least the mean. Equality holds exactly for an almost surely constant loss.
+At the quantile, the integrand in the Rockafellar–Uryasev bound exceeds the loss
+on either side of the quantile. If their expectations agree, both strict inequalities
+must occur on null sets. The argument allows atoms.
+
+For two perfectly anticorrelated losses with positive standard deviations and equal
+means, this identifies the minimum-variance weight as the unique minimizer of expected
+shortfall. The proof in [PortfolioOptimization](../MathFinLib/Risk/PortfolioOptimization.lean)
+works without a Gaussian law. The Gaussian comparison with arbitrary covariance fixes
+the portfolio mean and allows singular covariance. It applies to expected shortfall
+at all interior levels and to value at risk above the median. With a varying mean, the
+KKT result is a sufficient condition with a calibrated penalty. Matching a positive
+risk coefficient to the penalty times standard deviation requires positive portfolio
+volatility.
+
+For any integrable loss and a level from one half up to but excluding one, the expectile
+lies between the mean and expected shortfall. The stronger result
+`expectile_sub_integral_le_expectedShortfall` proves the upper bound in Tadese and
+Drapeau (2020), Proposition 3.1, with the mean subtracted. The expectile exceeds
+the mean by at most `(2α − 1) / α` times the excess of expected shortfall over the
+mean. The proof compares call payoffs at the expectile and the quantile, allowing
+either ordering of the two strikes.
+
+The step-spectrum result uses a different argument. A convex combination of expected
+shortfalls inherits their coherence.
+
+The growth-optimal portfolio of the two-state Kelly market prices the bond and the
+bet through its reciprocal wealth. The sign of the stake depends on the physical and
+pricing probabilities of a win. Across independent repetitions, the optimality result
+compares fixed fractions with positive wealth in both states. It makes no comparison
+against adaptive strategies. For exponential utility and Gaussian wealth, the exact
+risk premium is the Arrow–Pratt coefficient times half the variance.
+
 ## Ruin at claim times and in continuous time
 
 The [Poisson application](../MathFinLib/Insurance/PoissonRuin.lean) takes a Poisson
@@ -2752,14 +2814,12 @@ error bound against the model's implied volatility (issue #100's `O(T²)` statem
 
 One entry added, `mf-mean-variance-kkt-mean-sd-tradeoff` (`full`).
 
-`Choice/Portfolio/PosSemidefCauchySchwarz.lean` states the tradeoff form of the Markowitz mean–variance
-problem (`pricedReturn_le_of_kkt`): a KKT point `x1` (stationarity, dual feasibility,
-complementary slackness) of `min −μ ⬝ᵥ x + (t₁/2) · x ⬝ᵥ (Sig *ᵥ x)` with `Sig` PSD and `t₁ ≥ 0`
-maximizes the mean–standard-deviation objective `μ ⬝ᵥ y − t₁·√(x1 ⬝ᵥ (Sig *ᵥ x1))·√(y ⬝ᵥ (Sig *ᵥ y))`
-over the whole feasible set. The cross term is bounded by Cauchy–Schwarz for the semi-inner
-product `u ⬝ᵥ (Sig *ᵥ v)` (`posSemidef_cauchySchwarz`, a completed-square proof). As in
-`ConvexQPKKT`'s sufficiency, `x1`'s own feasibility is not assumed (complementary slackness alone
-forces `u k = 0` where `x1` violates the constraint). KKT necessity is not claimed.
+`pricedReturn_le_of_kkt` compares a candidate `x1` with every feasible competitor `y`.
+The candidate satisfies stationarity, dual feasibility and complementary slackness for
+`min −μ ⬝ᵥ x + (t₁/2) · x ⬝ᵥ (Sig *ᵥ x)` with `Sig` PSD and `t₁ ≥ 0`. Its
+mean–standard-deviation objective `μ ⬝ᵥ y − t₁·√(x1 ⬝ᵥ (Sig *ᵥ x1))·√(y ⬝ᵥ (Sig *ᵥ y))`
+is at least as large at `x1` as at any feasible `y`. Feasibility of `x1` makes it a
+global maximizer. `posSemidef_cauchySchwarz` bounds the covariance cross term.
 
 ### Every module connected: the coherence pass (2026-10-21)
 
@@ -4092,7 +4152,7 @@ What is not covered:
 | `qrm-basel-irb-formula` | In the one-factor Gaussian threshold model (standard normal factor, pairwise independent standard normal idiosyncratic terms, α ∈ (0, 1), ρ < 1), VaR_α of the default fraction of the first m obligors converges as m → ∞ to Φ((Φ⁻¹(π) + √ρ·Φ⁻¹(α))/√(1 − ρ)) (asrfQuantile), the worst-case default rate at the core of the Basel IRB formula. Loss given default, expected-loss subtraction and the maturity adjustment are not modelled. | `MathFinLib/Risk/Credit/VasicekIRB.lean`, `MathFinLib.tendsto_valueAtRisk_oneFactorLossFraction` | `full` |
 | `qrm-equicorrelation-psd` | For d ≥ 2, the matrix with ones on the diagonal and ρ off it is positive semidefinite if and only if −1/(d − 1) ≤ ρ ≤ 1. | `MathFinLib/Choice/Portfolio/Equicorrelation.lean`, `MathFinLib.posSemidef_equicorrelationMatrix_iff` | `full` |
 | `qrm-var-optimal-is-markowitz` | For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes VaR_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance wᵀΣw over S. | `MathFinLib/Risk/GaussianRiskMarkowitz.lean`, `MathFinLib.isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec` | `full` |
-| `qrm-es-optimal-is-markowitz` | For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes ES_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance over S. | `MathFinLib/Risk/GaussianRiskMarkowitz.lean`, `MathFinLib.isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec` | `full` |
+| `qrm-es-optimal-is-markowitz` | For Gaussian factors and α ∈ (0, 1), expected shortfall and variance have the same minimizers on a common-mean set. For fully invested portfolios with a prescribed mean, optimality is equivalent to the portfolio's covariance with each asset being affine in that asset's mean loss. | `MathFinLib.isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec`, `MathFinLib.isMinOn_expectedShortfall_iff_lagrangian_FOC` | `full` |
 | `qrm-var-subadditive-gaussian-portfolios` | For a Gaussian random vector X, α ∈ [1/2, 1) and weight vectors w, w': VaR_α(⟨w, X⟩ + ⟨w', X⟩) ≤ VaR_α(⟨w, X⟩) + VaR_α(⟨w', X⟩). | `MathFinLib/Risk/GaussianRiskMarkowitz.lean`, `MathFinLib.valueAtRisk_portfolio_add_le` | `full` |
 | `qrm-systematic-floor` | For a covariance kernel with variance v ≥ 0 and common covariance ρv (ρ ≤ 1) and fully invested weights, the portfolio variance is at least ρv (the identity Var(w) = v((1 − ρ)·HHI(w) + ρ) is `dotProduct_mulVec_equicorrelated_of_sum_eq_one`). | `MathFinLib/Risk/EquicorrelationConcentration.lean`, `MathFinLib.mul_le_dotProduct_mulVec_equicorrelated` | `full` |
 | `qrm-square-root-of-time` | For a geometric Brownian motion S_t = S₀exp((μ − σ²/2)t + σB_t) driven by a pre-Brownian motion and σ ≥ 0: the h-period log-loss −log(S_{t+h}/S_t) has VaR_α = −(μ − σ²/2)h + σ√h·Φ⁻¹(α), so the volatility term scales with √h. | `MathFinLib/Risk/SquareRootOfTime.lean`, `MathFinLib.valueAtRisk_gbm_loss` | `full` |

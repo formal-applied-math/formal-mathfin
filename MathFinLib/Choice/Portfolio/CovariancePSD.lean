@@ -30,6 +30,8 @@ IS a variance* — that is why covariance matrices are PSD.
 
 * `dotProduct_mulVec_covariance_eq_variance`: the Markowitz quadratic form with the
   genuine covariance matrix equals the variance of the portfolio return.
+* `variance_equal_weights_of_uncorrelated`: equally weighted pairwise uncorrelated returns
+  of common variance have portfolio variance equal to that variance divided by the asset count.
 * `mulVec_covariance_eq_covariance`: the marginal variance `(Σw)ᵢ` is the covariance
   `cov(Rᵢ, ∑ wₖ Rₖ)` of the asset with the portfolio return.
 * `dotProduct_mulVec_covariance_nonneg`: the capstone non-negativity.
@@ -37,7 +39,7 @@ IS a variance* — that is why covariance matrices are PSD.
 
 ## References
 
-* [K. Bodie and Marcus, *Investments*][BodieKaneMarcus], Ch 7
+* [Z. Bodie, A. Kane and A. J. Marcus, *Investments*][BodieKaneMarcus], Ch 7
 * [H. Markowitz, *Portfolio selection*][Markowitz1952]
 
 ## Tags
@@ -71,6 +73,18 @@ theorem dotProduct_mulVec_covariance_eq_variance (w : ι → ℝ) (R : ι → Ω
   refine sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ ?_
   rw [covariance_smul_left, covariance_smul_right, of_apply]
   ring
+
+/-- With pairwise uncorrelated assets of common variance, the equally weighted portfolio
+has variance `v / n`. -/
+theorem variance_equal_weights_of_uncorrelated [Nonempty ι] (R : ι → Ω → ℝ)
+    (hR : ∀ i, MemLp (R i) 2 μ) {v : ℝ} (hvar : ∀ i, Var[R i; μ] = v)
+    (hcov : ∀ i j, i ≠ j → cov[R i, R j; μ] = 0) :
+    Var[∑ i, (Fintype.card ι : ℝ)⁻¹ • R i; μ] = v / Fintype.card ι := by
+  rw [← dotProduct_mulVec_covariance_eq_variance (fun _ ↦ (Fintype.card ι : ℝ)⁻¹) R hR,
+    dotProduct_mulVec_const_of_diag _ v (Matrix.of fun i j ↦ cov[R i, R j; μ]) hcov
+      (fun i ↦ (covariance_self (hR i).aestronglyMeasurable.aemeasurable).trans (hvar i))]
+  have hd : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
+  field_simp
 
 /-- The marginal variance `(Σ w)_i` of the market portfolio `∑ w_k R_k` is the covariance
 `Cov(R_i, R_m)`, when `Σ` is the covariance matrix of the returns. -/

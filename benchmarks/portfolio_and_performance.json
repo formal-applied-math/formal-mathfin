@@ -71,10 +71,10 @@
     {
       "id": "mf-markowitz-perfect-hedge",
       "name": "Two-Asset Markowitz Perfect Hedge",
-      "description": "When ρ = -1 (perfectly anti-correlated), the minimum portfolio variance is exactly zero.",
+      "description": "For two square-integrable returns with positive standard deviations and correlation −1, the fully invested Markowitz combination has zero variance. The closed-form expression for the minimum also evaluates to zero at ρ = −1 as an algebraic identity.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Portfolio.Markowitz\n\nopen MathFinLib\n\ntheorem markowitz_perfect_hedge_thm (σ₁ σ₂ : ℝ) :\n    MathFinLib.minPortfolioVarTwo σ₁ σ₂ (-1) = 0 :=\n  MathFinLib.minPortfolioVarTwo_perfect_anticorr σ₁ σ₂\n"
+        "lean": "import MathFinLib.Choice.Portfolio.MarkowitzLagrangian\n\nopen MathFinLib\n\ntheorem markowitz_perfect_hedge_thm (σ₁ σ₂ : ℝ) :\n    MathFinLib.minPortfolioVarTwo σ₁ σ₂ (-1) = 0 :=\n  MathFinLib.minPortfolioVarTwo_perfect_anticorr σ₁ σ₂\n\nopen MeasureTheory ProbabilityTheory\n\ntheorem perfect_hedge_variance_thm {Ω : Type*} [MeasurableSpace Ω]\n    {P : Measure Ω} [IsProbabilityMeasure P] {Y Z : Ω → ℝ}\n    (hY : MemLp Y 2 P) (hZ : MemLp Z 2 P) {s t : ℝ} (hs : 0 < s) (ht : 0 < t)\n    (h₁ : Var[Y; P] = s ^ 2) (h₂ : Var[Z; P] = t ^ 2) (hc : cov[Y, Z; P] = (-1) * s * t) :\n    let u := minVarWeightTwo s t (-1)\n    Var[u • Y + (1 - u) • Z; P] = 0 :=\n  variance_two_asset_min_eq_zero_of_perfect_anticorr hY hZ hs ht h₁ h₂ hc\n"
       },
       "metadata": {
         "chapter": 11,
@@ -87,7 +87,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The numerator (1 - ρ²) vanishes at ρ = -1. Lives in MathFinLib/Choice/Portfolio/Markowitz.lean. Axioms-clean."
+        "formalization_scope": "The first identity evaluates the closed form. The second proves the actual return variance is zero at the minimum-variance weight under positive volatilities and the stated covariance. Neither requires Gaussian returns."
       }
     },
     {
@@ -325,7 +325,7 @@
     {
       "id": "mf-sharpe-sqrtT-scaling",
       "name": "Sharpe Ratio √T Time-Aggregation Scaling",
-      "description": "Under iid time aggregation L_T ~ N(T·μ, T·σ²), the Sharpe ratio scales as √T: S_T = √T · S_1. Standard quant rule for annualizing.",
+      "description": "When the mean and risk-free benchmark scale by T > 0 and the nonzero volatility input scales by √T, the Sharpe ratio scales by √T. Sums of independent identically distributed returns with finite positive variance and an additive risk-free benchmark have these moment scalings.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Performance.Ratios\n\nopen MathFinLib Real\n\ntheorem sharpe_sqrtT_thm {μ r_f σ T : ℝ} (hT : 0 < T) (hσ : σ ≠ 0) :\n    MathFinLib.sharpeRatio (T * μ) (T * r_f) (σ * Real.sqrt T) =\n      Real.sqrt T * MathFinLib.sharpeRatio μ r_f σ :=\n  MathFinLib.sharpeRatio_scaleT hT hσ\n"
@@ -345,7 +345,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via T = √T·√T rewrite + field_simp. Lives in MathFinLib/Choice/Performance/Ratios.lean. Axioms-clean."
+        "formalization_scope": "Re-exports MathFinLib.sharpeRatio_scaleT from MathFinLib/Choice/Performance/Ratios.lean. The statement assumes T > 0 and σ ≠ 0 and proves an algebraic scaling identity for a mean and benchmark multiplied by T and a volatility multiplied by √T. Sums of iid returns with finite variance give these moment scalings, with a benchmark added across periods."
       }
     },
     {
@@ -369,7 +369,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via HasDerivAt.log composition + field_simp on the polynomial identity at f*. Lives in MathFinLib/Choice/Performance/Ratios.lean. Axioms-clean."
+        "formalization_scope": "Re-exports MathFinLib.kellyGrowth_deriv_at_kelly from MathFinLib/Choice/Performance/Ratios.lean. The derivative formula comes from the chain rule applied to each state's log wealth. The two identities for the Kelly wealth make the weighted derivative vanish at the Kelly fraction. The hypotheses are 0 < p < 1 and b > 0."
       }
     },
     {
@@ -400,7 +400,7 @@
     {
       "id": "mf-cml-sharpe-invariant",
       "name": "Sharpe Invariance Along the CML",
-      "description": "Every (mean, stdev) pair on the Capital Market Line has the same Sharpe ratio as the tangent portfolio. Algebraic content of two-fund separation.",
+      "description": "A positive allocation to a fund with positive volatility, combined with cash, preserves the fund’s Sharpe ratio. The identity for the signed coordinate α·σ_t holds for any nonzero α and σ_t. Pure cash is excluded.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.TwoFundSeparation\n\nopen MathFinLib\n\ntheorem cml_sharpe_invariant_thm (μ_t σ_t r_f α : ℝ)\n    (hα : α ≠ 0) (hσ_t : σ_t ≠ 0) :\n    MathFinLib.sharpeRatio (MathFinLib.cmlMean μ_t r_f α) r_f\n        (MathFinLib.cmlStdev σ_t α) =\n      MathFinLib.sharpeRatio μ_t r_f σ_t :=\n  MathFinLib.cml_sharpeRatio_invariant μ_t σ_t r_f α hα hσ_t\n"
@@ -424,11 +424,11 @@
     },
     {
       "id": "mf-cml-decomposition-unique",
-      "name": "CML Decomposition Uniqueness",
-      "description": "Given a target portfolio standard deviation σ_p, the tangent-fund weight on the CML is uniquely α = σ_p/σ_t: that weight attains σ_p (recovery), and any weight attaining σ_p equals it (uniqueness).",
+      "name": "Capital market line and the unique nonnegative fund weight",
+      "description": "For a square-integrable fund return with positive variance and a constant risk-free rate, each nonnegative target volatility is attained at a unique nonnegative fund weight. The mean equals the risk-free rate plus the target volatility times the fund’s Sharpe ratio. The signed scaling equation also has a unique algebraic solution for any nonzero volatility input.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Portfolio.TwoFundSeparation\n\nopen MathFinLib\n\n/-- **CML decomposition with unique weight** (two-fund separation): the\n    tangent-fund weight `α = σ_p / σ_t` attains the target standard deviation,\n    AND any weight attaining it equals `σ_p / σ_t` — existence and uniqueness\n    of the decomposition weight. Re-exports\n    `MathFinLib.cml_weight_recovers_stdev` + `MathFinLib.cml_weight_unique`. -/\ntheorem cml_decomposition_unique_weight (σ_t σ_p : ℝ) (hσ_t : σ_t ≠ 0) :\n    MathFinLib.cmlStdev σ_t (σ_p / σ_t) = σ_p ∧\n    ∀ α, MathFinLib.cmlStdev σ_t α = σ_p → α = σ_p / σ_t :=\n  ⟨MathFinLib.cml_weight_recovers_stdev σ_t σ_p hσ_t,\n   fun α h => MathFinLib.cml_weight_unique σ_t α σ_p hσ_t h⟩"
+        "lean": "import MathFinLib.Choice.Portfolio.TwoFundSeparation\n\nopen MathFinLib\n\n/-- The signed equation cmlStdev σ_t α = σ_p has a unique solution. -/\ntheorem cml_decomposition_unique_weight (σ_t σ_p : ℝ) (hσ_t : σ_t ≠ 0) :\n    MathFinLib.cmlStdev σ_t (σ_p / σ_t) = σ_p ∧\n    ∀ α, MathFinLib.cmlStdev σ_t α = σ_p → α = σ_p / σ_t :=\n  ⟨MathFinLib.cml_weight_recovers_stdev σ_t σ_p hσ_t,\n   fun α h => MathFinLib.cml_weight_unique σ_t α σ_p hσ_t h⟩\n\nopen MeasureTheory ProbabilityTheory\n\ntheorem existsUnique_cml_mix_thm {Ω : Type*} [MeasurableSpace Ω]\n    {P : Measure Ω} [IsProbabilityMeasure P] {R : Ω → ℝ}\n    (hR : MemLp R 2 P) (hVar : 0 < Var[R; P]) (rf : ℝ) {σ : ℝ} (hσ : 0 ≤ σ) :\n    let mix (α : ℝ) (ω : Ω) := α * R ω + (1 - α) * rf\n    ∃! α : ℝ, 0 ≤ α ∧ √(Var[mix α; P]) = σ ∧\n      (∫ ω, mix α ω ∂P) = rf + σ * sharpeRatio (∫ ω, R ω ∂P) rf (√(Var[R; P])) :=\n  MathFinLib.existsUnique_cml_mix hR hVar rf hσ\n"
       },
       "metadata": {
         "chapter": 12,
@@ -440,7 +440,7 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via field_simp. Lives in MathFinLib/Choice/Portfolio/TwoFundSeparation.lean. Axioms-clean."
+        "formalization_scope": "The signed coordinate cmlStdev σ_t α is α·σ_t. The actual standard deviation is |α|·σ_t, so existsUnique_cml_mix restricts the weight to be nonnegative. Borrowing is allowed. The fund is given and no efficiency claim is made."
       }
     },
     {
@@ -650,7 +650,7 @@
     {
       "id": "mf-kelly-n-periods-linearity",
       "name": "Multi-Period Kelly Log-Growth Linearity",
-      "description": "E[log(R_1...R_n)] = n*kellyGrowth(p, b, f) over n iid Kelly periods: expected total log-growth under the n-fold product of the two-point wealth-multiplier law equals n times the per-period expected log-growth. Linearity of expectation over the actual multi-period model.",
+      "description": "Over n independent bets with the same two-point wealth-multiplier law, the expected sum of log multipliers equals n times the one-period Kelly growth. This identity uses Lean’s real logarithm. Interpreting the sum as the logarithm of compounded wealth requires positive multipliers.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Performance.Kelly\n\nopen MathFinLib MeasureTheory\n\ntheorem kelly_n_periods_linearity_thm (n : ℕ) {p : ℝ}\n    (hp : 0 ≤ p) (hp1 : p ≤ 1) (b f : ℝ) :\n    ∫ R : Fin n → ℝ, ∑ i, Real.log (R i)\n        ∂(Measure.pi fun _ : Fin n => MathFinLib.kellyReturnMeasure p b f)\n      = (n : ℝ) * MathFinLib.kellyGrowth p b f :=\n  MathFinLib.kellyGrowth_n_periods n hp hp1 b f\n"
@@ -668,13 +668,13 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal derivation (reduced_core -> full, 2026-06-06, repairing the definitional-rfl demotion of the same morning): the n-period iid model is now actual measure theory — one period's wealth multiplier is the two-point law kellyReturnMeasure p b f (win 1+f*b w.p. p, lose to 1-f w.p. 1-p), n periods are its n-fold product Measure.pi, and E[sum_i log R_i] = n * kellyGrowth p b f is COMPUTED via linearity of expectation: integral_finsetSum + the measure-preserving coordinate evaluations of the product measure (measurePreserving_eval) + the one-period evaluation integral_log_kellyReturnMeasure. The compounded-wealth reading is log(prod R_i) = sum log R_i. Lives in MathFinLib/Choice/Performance/Kelly.lean. Axioms-clean."
+        "formalization_scope": "Re-exports MathFinLib.kellyGrowth_n_periods from MathFinLib/Choice/Performance/Kelly.lean. The statement integrates a sum of log multipliers against the n-fold product of the two-point law kellyReturnMeasure. Each coordinate evaluation has the one-period law, so linearity of expectation gives n times the one-period growth. The same module proves the literal log-of-product formula in kellyGrowth_prod_n_periods when both one-period multipliers are positive."
       }
     },
     {
       "id": "mf-kelly-n-periods-foc",
       "name": "Multi-Period Kelly First-Order Optimality",
-      "description": "For every horizon of n periods, the first-order condition for the expected log-growth n·g(f) holds at the one-period Kelly fraction f*: the derivative in f vanishes there, so the horizon does not move the critical point (Kelly is myopic). That f* maximizes the growth is not part of this entry's statement.",
+      "description": "For 0 < p < 1, b > 0 and every natural n, the derivative of the scaled log-growth objective n·g(f) vanishes at the one-period Kelly fraction. At n = 0 the objective is constant.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Performance.Kelly\n\nopen MathFinLib\n\ntheorem kelly_n_periods_foc_thm (n : ℕ) {p b : ℝ}\n    (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) :\n    HasDerivAt (fun f => (n : ℝ) * MathFinLib.kellyGrowth p b f) 0\n      (MathFinLib.kellyFraction p b) :=\n  MathFinLib.kelly_n_periods_deriv_at_kelly n hp hp1 hb\n"
@@ -692,7 +692,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via const_mul on single-period first-order condition. Lives in MathFinLib/Choice/Performance/Kelly.lean. Axioms-clean."
+        "formalization_scope": "Re-exports MathFinLib.kelly_n_periods_deriv_at_kelly from MathFinLib/Choice/Performance/Kelly.lean. Multiplying the one-period objective by n preserves its vanishing derivative at the Kelly fraction. The fixed-fraction maximum of expected log compounded wealth is proved in kellyGrowth_prod_n_periods_le."
       }
     },
     {
@@ -713,7 +713,7 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via div_lt_one + nlinarith. Lives in MathFinLib/Choice/Performance/Kelly.lean. Axioms-clean."
+        "formalization_scope": "Re-exports MathFinLib.kellyFraction_lt_one from MathFinLib/Choice/Performance/Ratios.lean. With p < 1 and b > 0, the losing wealth (1 − p)(b + 1)/b is positive, so the Kelly fraction is less than one."
       }
     },
     {
@@ -734,7 +734,7 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via div_eq_zero_iff + linarith. Lives in MathFinLib/Choice/Performance/Kelly.lean. Axioms-clean."
+        "formalization_scope": "Re-exports MathFinLib.kellyFraction_eq_zero_iff from MathFinLib/Choice/Performance/Kelly.lean. The winning wealth is 1 + f*·b = p(b + 1). Since b is nonzero, the winning wealth equals one exactly when the Kelly fraction is zero."
       }
     },
     {
@@ -755,7 +755,7 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via lt_div_iff + linarith. Lives in MathFinLib/Choice/Performance/Kelly.lean. Axioms-clean."
+        "formalization_scope": "Re-exports MathFinLib.kellyFraction_pos_iff from MathFinLib/Choice/Performance/Kelly.lean. The winning wealth is 1 + f*·b = p(b + 1), so with b > 0 the winning wealth exceeds one exactly when the Kelly fraction is positive."
       }
     },
     {
@@ -782,10 +782,10 @@
     {
       "id": "mf-black-litterman-1d-mean",
       "name": "Black-Litterman 1D Posterior Mean (Precision-Weighted)",
-      "description": "Posterior mean in the 1D Black-Litterman update equals (s₁²π + s₀²Q)/(s₀²+s₁²), the precision-weighted combination of prior π and view Q.",
+      "description": "For a jointly Gaussian prior X and centered uncorrelated noise ε with positive variances s₀² and s₁², the conditional mean of X given Q = X + ε equals the scalar Black–Litterman posterior mean almost surely. With π = E[X], the formula (s₁²π + s₀²Q)/(s₀²+s₁²) equals (π/s₀² + Q/s₁²)/(1/s₀² + 1/s₁²).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Portfolio.BlackLitterman\n\nopen MathFinLib\n\ntheorem blackLitterman_mean_eq_precision_weighted_thm\n    (π Q s0sq s1sq : ℝ) (h₀ : 0 < s0sq) (h₁ : 0 < s1sq) :\n    MathFinLib.posteriorMean1d π Q s0sq s1sq =\n      (π / s0sq + Q / s1sq) / (1 / s0sq + 1 / s1sq) :=\n  MathFinLib.blackLitterman_mean_eq_precision_weighted π Q s0sq s1sq h₀ h₁\n"
+        "lean": "import MathFinLib.Choice.Portfolio.BlackLitterman\n\nopen MathFinLib\n\ntheorem blackLitterman_mean_eq_precision_weighted_thm\n    (π Q s0sq s1sq : ℝ) (h₀ : 0 < s0sq) (h₁ : 0 < s1sq) :\n    MathFinLib.posteriorMean1d π Q s0sq s1sq =\n      (π / s0sq + Q / s1sq) / (1 / s0sq + 1 / s1sq) :=\n  MathFinLib.blackLitterman_mean_eq_precision_weighted π Q s0sq s1sq h₀ h₁\n\nopen MeasureTheory ProbabilityTheory\n\ntheorem condExp_eq_posteriorMean1d_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {X ε : Ω → ℝ}\n    (h : HasGaussianLaw (fun ω ↦ (X ω, ε ω)) P) (hX : Measurable X) (hε : Measurable ε)\n    (hm : P[ε] = 0) (hc : cov[X, ε; P] = 0) (hx : 0 < Var[X; P]) (he : 0 < Var[ε; P]) :\n    P[X | MeasurableSpace.comap (X + ε) inferInstance] =ᵐ[P]\n      fun ω ↦ posteriorMean1d P[X] (X ω + ε ω) Var[X; P] Var[ε; P] :=\n  MathFinLib.condExp_eq_posteriorMean1d h hX hε hm hc hx he\n"
       },
       "metadata": {
         "chapter": 10,
@@ -797,13 +797,13 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "One direct view with positive prior and noise variances. Bivariate Gaussian regression gives the conditional mean and blackLitterman_mean_eq_precision_weighted identifies its precision form. The separate isMinOn_blLoss_condExp proves optimality for the mixed-estimation loss."
       }
     },
     {
       "id": "mf-black-litterman-1d-variance",
-      "name": "Black-Litterman 1D Posterior Variance (Harmonic Mean)",
-      "description": "Posterior variance s₀²s₁²/(s₀²+s₁²) = 1/(1/s₀² + 1/s₁²): precision (1/variance) is additive in independent gaussian updates.",
+      "name": "Black–Litterman 1D posterior variance as the inverse sum of precisions",
+      "description": "For positive prior variance s₀² and view-noise variance s₁², the scalar posterior variance s₀²s₁²/(s₀²+s₁²) equals 1/(1/s₀² + 1/s₁²).",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.BlackLitterman\n\nopen Real\nopen MathFinLib\n\ntheorem blackLitterman_var_eq_inv_sum_precision_thm\n    (s0sq s1sq : ℝ) (h₀ : 0 < s0sq) (h₁ : 0 < s1sq) :\n    MathFinLib.posteriorVariance1d s0sq s1sq = 1 / (1 / s0sq + 1 / s1sq) :=\n  MathFinLib.blackLitterman_var_eq_inv_sum_precision s0sq s1sq h₀ h₁\n"
@@ -818,7 +818,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "The algebraic identity blackLitterman_var_eq_inv_sum_precision in MathFinLib.Choice.Portfolio.BlackLitterman takes the scalar posterior formula as given. Deriving the formula by Gaussian conditioning is outside its scope."
       }
     },
     {
@@ -897,10 +897,10 @@
     {
       "id": "mf-kelly-numeraire-emm",
       "name": "Kelly Numéraire Deflator Makes the Bet Fair (Discrete, Two-Outcome)",
-      "description": "In the two-outcome bet (win probability 0 < p < 1, odds b > 0), deflate the physical probabilities by the growth-optimal (Kelly) terminal wealth W*₊ = 1 + f*·b, W*₋ = 1 − f*, where f* = (p·b − (1 − p))/b is the Kelly fraction. The deflated weights q₊ = p/W*₊ and q₋ = (1 − p)/W*₋ give the bet zero expected return: q₊·b + q₋·(−1) = 0. This is the martingale half of the discrete numéraire-portfolio ⟹ EMM identity; the closed forms q₊ = 1/(b+1), q₋ = b/(b+1), their independence of p, and their summing to 1 (which makes q a probability) are not part of this entry's statement.",
+      "description": "For a binary bet with win probability 0 < p < 1 and odds b > 0, let f* = (p·b − (1 − p))/b. The deflated weights q₊ = p/(1 + f*·b) and q₋ = (1 − p)/(1 − f*) give the bet zero expected excess return, q₊·b − q₋ = 0. This entry checks the bet alone. The state-price result also prices the bond.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Performance.KellyNumeraire\n\nopen MathFinLib\n\n/-- **Deflating by the Kelly (growth-optimal) wealth makes the bet fair.** In the\ntwo-outcome market (bet at fraction `f` pays odds `b` with physical\nprobability `p`), deflate the physical measure by the growth-optimal terminal wealth\n`W*₊ = 1 + f*·b`, `W*₋ = 1 - f*` at the Kelly fraction `f* = kellyFraction p b`. The\nresulting probabilities `q₊ = p/W*₊`, `q₋ = (1-p)/W*₋` give the bet zero\nexpected excess return, `q₊·b + q₋·(-1) = 0`: the martingale half of the discrete\nnuméraire-portfolio ⟹ EMM identity (that `q₊ + q₋ = 1` is not stated here). Re-exports\n`MathFinLib.kellyNumeraire_isRiskNeutral`. -/\ntheorem kelly_numeraire_isRiskNeutral {p b : ℝ} (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) :\n    p / (1 + kellyFraction p b * b) * b\n      + (1 - p) / (1 - kellyFraction p b) * (-1) = 0 :=\n  MathFinLib.kellyNumeraire_isRiskNeutral hp hp1 hb\n"
+        "lean": "import MathFinLib.Choice.Performance.KellyNumeraire\n\nopen MathFinLib\n\n/-- The deflated bet has price zero. The pricing law for the two-asset market is\nestablished separately in `MathFinLib.kellyFairLaw_isPricingMeasure`. -/\ntheorem kelly_numeraire_isRiskNeutral {p b : ℝ} (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) :\n    p / (1 + kellyFraction p b * b) * b\n      + (1 - p) / (1 - kellyFraction p b) * (-1) = 0 :=\n  MathFinLib.kellyNumeraire_isRiskNeutral hp hp1 hb\n"
       },
       "metadata": {
         "chapter": 10,
@@ -912,7 +912,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.kellyNumeraire_isRiskNeutral (MathFinLib/Choice/Performance/KellyNumeraire.lean): the growth-optimal (Kelly) portfolio, used as numéraire, deflates the physical measure into the EMM. Consumes the Kelly fraction kellyFraction and its first-order optimality (kellyGrowth_deriv_at_kelly): 1 + f*·b = p·(b+1), so the GOP-deflated win-probability p/W*₊ = 1/(b+1) is p-independent — the fair-odds risk-neutral probability. HONEST SCOPE: the discrete, two-outcome market — the fully elementary shadow of the continuous Long/Platen benchmark theorem (deflated prices are P-martingales, EMM density ∝ 1/N*), which needs a state-price-density / market model absent from the Itô tower. No axioms beyond Mathlib defaults."
+        "formalization_scope": "Re-exports MathFinLib.kellyNumeraire_isRiskNeutral from MathFinLib/Choice/Performance/KellyNumeraire.lean. The bet-price identity of kellyMarket_numeraire_portfolio gives zero physical expectation of the bet payoff divided by the Kelly wealth. Expanding that expectation over the winning and losing states gives the stated identity. The benchmark concerns the bet-price row of the two-state, one-period result."
       }
     },
     {
@@ -943,7 +943,7 @@
     {
       "id": "mf-kelly-state-price-density",
       "name": "The Kelly Deflated Probabilities Are the State Prices of the Kelly Market",
-      "description": "In the two-state Kelly market (asset 0 the unit bond, price 1, payoff 1; asset 1 the bet, price 0, payoff b if the bet wins and −1 if it loses; 0 < p < 1, b > 0), the vector (p/W*₊, (1−p)/W*₋) of physical probabilities deflated by the Kelly-portfolio wealths W*₊ = 1 + f*b, W*₋ = 1 − f* prices both assets: Σ_ω q_ω A k ω = price_k for k = 0, 1 (so q₊ + q₋ = 1 and q₊·b − q₋ = 0). It is the logarithmic-utility instance of the marginal-utility state-price density, with the Kelly first-order condition (kellyNumeraire_isRiskNeutral) as the stationarity input; optimality of f* itself is not re-proved here.",
+      "description": "In the two-state market with win probability 0 < p < 1 and odds b > 0, let f* be the Kelly fraction. The state prices p/(1 + f*·b) and (1 − p)/(1 − f*) value the unit bond at one and the bet paying (b, −1) at zero.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Performance.KellyNumeraire\n\nopen MathFinLib\n\ntheorem kelly_statePrices_thm {p b : ℝ} (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) (k : Fin 2) :\n    statePricePricing Finset.univ\n      ![p / (1 + kellyFraction p b * b), (1 - p) / (1 - kellyFraction p b)]\n      (kellyPayoff b k) = kellyPrice k :=\n  MathFinLib.kelly_statePrices hp hp1 hb k\n"
@@ -961,13 +961,13 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. MathFinLib.kelly_statePrices in MathFinLib/Choice/Performance/KellyNumeraire.lean applies logUtility_statePrices_of_stationary (StatePriceDensity.lean; for u = log the density is w₀·p/W) to the Kelly market (kellyPayoff, kellyPrice) at the portfolio (1, f*); stationarity along the bet direction is kellyNumeraire_isRiskNeutral, positivity of the wealths is kellyGOPWealth_win/lose. HONEST SCOPE: the stationarity hypothesis is the Kelly first-order condition itself, so the bet row of the conclusion is the already proved kellyNumeraire_isRiskNeutral; what the general theorem adds is the bond row (q₊ + q₋ = 1, derived rather than computed) and the identification of the deflated probabilities as the marginal-utility state-price density. Two states, one bond and one bet only. Axioms-clean."
+        "formalization_scope": "Re-exports MathFinLib.kelly_statePrices from MathFinLib/Choice/Performance/KellyNumeraire.lean. The proof applies logUtility_statePrices_of_stationary at the portfolio (1, f*) in the two-state payoff matrix. The stationarity input is kelly_foc, which obtains stationarity in every budget-neutral direction from the one-variable derivative. The resulting state prices value the unit bond at one and the bet at zero."
       }
     },
     {
       "id": "mf-kelly-is-log-optimal",
       "name": "The Kelly Wealth Is the Numéraire Portfolio of the Betting Market",
-      "description": "In the two-state market of a unit bond and a bet of odds b > 0 won with probability 0 < p < 1 (the library's Market structure, with the fair-odds pricing measure q₊ = 1/(b+1), q₋ = b/(b+1)), let W be the terminal wealth of one unit in the bond plus the Kelly fraction f* on the bet. Then the stochastic discount factor of the pricing measure is 1/W in each state, and E_P[S_k(1)/W] = S_k(0) for the bond (value 1) and the bet (price 0). The stationarity of the Kelly portfolio for the expected log-wealth is derived from the Kelly first-order condition; that it maximises the expected log-wealth is not part of the statement.",
+      "description": "A unit bond and a zero-cost bet paying (b, −1) form a two-state market with odds b > 0 and win probability 0 < p < 1. Write W for the terminal wealth of one unit in the bond plus the Kelly fraction on the bet. The fair-odds pricing measure with weights (1/(b+1), b/(b+1)) has stochastic discount factor 1/W in each state. Each asset satisfies E_P[S_k(1)/W] = S_k(0).",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Performance.KellyNumeraire\n\nopen MathFinLib\n\n/-- **The Kelly wealth is the numéraire portfolio of the betting market.** In the Kelly market\n(a bond and a bet of odds `b` won with probability `p`), with `W` the terminal wealth of one unit\nin the bond and the Kelly fraction on the bet, the stochastic discount factor of the fair-odds\npricing measure is `1 / W`, and `E_P[S_k(1) / W] = S_k(0)` for the bond and the bet. Re-exports\n`MathFinLib.kellyMarket_numeraire_portfolio`. -/\ntheorem kelly_market_numeraire_portfolio {p b : ℝ} (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) :\n    (∀ ω, (kellyMarket p b).sdf (kellyFairLaw b) 1 ω =\n        1 / portfolioPayoff (kellyPayoff b) ![1, kellyFraction p b] ω) ∧\n      ∀ k, ∫ ω, kellyPayoff b k ω / portfolioPayoff (kellyPayoff b) ![1, kellyFraction p b] ω\n        ∂(kellyLaw p) = kellyPrice k :=\n  MathFinLib.kellyMarket_numeraire_portfolio hp hp1 hb\n"
@@ -985,7 +985,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the first-order, one-period statement. Re-export of MathFinLib.kellyMarket_numeraire_portfolio (MathFinLib/Choice/Performance/KellyNumeraire.lean): the Kelly market is a Market (Fin 2) (Fin 2) built on the one-date market of the bet plus a unit bond; the Kelly portfolio satisfies the log first-order condition (kelly_foc, from kellyGrowth_deriv_at_kelly), and Market.IsPricingMeasure.sdf_eq_div_of_logOptimal / integral_div_logOptimal_mul give sdf = 1/W and the deflated prices. HONEST SCOPE: first-order stationarity only (global optimality of the Kelly fraction is not proved); one period; two states. No axioms beyond Mathlib defaults."
+        "formalization_scope": "Re-exports MathFinLib.kellyMarket_numeraire_portfolio from MathFinLib/Choice/Performance/KellyNumeraire.lean. Kelly's inequality gives a local maximum of expected log wealth on the budget set and Market.foc_of_isLocalMaxOn_log gives stationarity. The finite complete market theorems then identify the fair-odds stochastic discount factor with 1/W and value both assets by expectation deflated by W. The benchmark states these two pricing identities for the one-period, two-state market."
       }
     },
     {
@@ -1061,8 +1061,8 @@
     },
     {
       "id": "mf-capm-equilibrium-from-discount-factor",
-      "name": "CAPM Equilibrium from Discount-Factor Pricing of a Market Portfolio",
-      "description": "For finitely many square-integrable returns R_k (k ∈ s), a market portfolio R_m = Σ w_k R_k, and a discount factor m = a − b·R_m that prices every R_k (E[m R_k] = 1) and the riskless return (r_f E[m] = 1), with w'Σw ≠ 0 for the covariance matrix Σ of the returns: E[R_i] − r_f = β_i · Σ_k w_k (E[R_k] − r_f), β_i = (Σw)_i / (w'Σw). This is CAPM_from_market_equilibrium with its tangent-portfolio cross-product hypothesis derived from the discount factor (the excess returns are r_f·b times the marginal variances) rather than assumed.",
+      "name": "Covariance CAPM relation from an affine discount factor",
+      "description": "Let R_m = Σ_k w_k R_k for finitely many square-integrable returns with covariance matrix Σ, with wᵀΣw ≠ 0. If m = a − b R_m prices each asset and the riskless return, so E[m R_k] = 1 and r_f E[m] = 1, then E[R_i] − r_f = β_i Σ_k w_k (E[R_k] − r_f), where β_i = (Σw)_i/(wᵀΣw). The weights are arbitrary.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.StochasticDiscountFactor\n\nopen MeasureTheory ProbabilityTheory Matrix MathFinLib\n\ntheorem capm_equilibrium_from_discount_factor {Ω ι : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] (R : ι → Ω → ℝ)\n    (hR : ∀ i, MemLp (R i) 2 μ) (w : ι → ℝ) {m : Ω → ℝ} {a b rf : ℝ}\n    (hm : ∀ ω, m ω = a - b * (∑ k, w k • R k) ω)\n    (hrf : rf * ∫ ω, m ω ∂μ = 1) (hprice : ∀ i, ∫ ω, m ω * R i ω ∂μ = 1) (i : ι)\n    (hvar : w ⬝ᵥ ((Matrix.of fun j k ↦ cov[R j, R k; μ]) *ᵥ w) ≠ 0) :\n    (∫ ω, R i ω ∂μ) - rf =\n      beta (((Matrix.of fun j k ↦ cov[R j, R k; μ]) *ᵥ w) i)\n          (w ⬝ᵥ ((Matrix.of fun j k ↦ cov[R j, R k; μ]) *ᵥ w)) *\n        (w ⬝ᵥ fun k ↦ (∫ ω, R k ω ∂μ) - rf) :=\n  MathFinLib.capm_from_market_equilibrium_of_discountFactor R hR w hm hrf hprice i hvar\n"
@@ -1081,7 +1081,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. MathFinLib.capm_from_market_equilibrium_of_discountFactor in MathFinLib/Choice/Portfolio/StochasticDiscountFactor.lean: integral_sub_eq_of_affine_discountFactor gives E[R_k] − r_f = r_f b Cov(R_k, R_m) for every asset, Cov(R_k, R_m) = (Σw)_k (mulVec_covariance_eq_covariance, Mathlib covariance_sum_right'), hence the cross-product condition μ_k (Σw)_j = μ_j (Σw)_k, and CAPM_from_market_equilibrium (MathFinLib/Choice/Portfolio/CAPMEquilibrium.lean) concludes. The nonvanishing of the market variance is a hypothesis. No axioms beyond Mathlib defaults."
+        "formalization_scope": "MathFinLib.capm_from_market_equilibrium_of_discountFactor uses integral_sub_eq_of_affine_discountFactor to derive E[R_k] − r_f = r_f b Cov(R_k, R_m) for every asset. This yields the tangency cross-product hypothesis of capm_from_market_equilibrium_covariance. Cov(R_k, R_m) is (Σw)_k and Var[R_m] is wᵀΣw. Nonzero market variance is assumed. The factor premium is the weighted sum of the individual premia. It equals E[R_m] − r_f when the weights sum to one."
       }
     },
     {
@@ -1270,11 +1270,11 @@
     },
     {
       "id": "mf-markowitz-gmv-equal-marginal-variance",
-      "name": "Two-Asset Minimum-Variance Portfolio Equalises Marginal Variances",
+      "name": "Asset–portfolio covariances at the two-asset minimum",
       "domain": "mathematical_finance",
-      "description": "At the two-asset minimum-variance weight w* = (σ₂² − ρσ₁σ₂)/D, with D = σ₁² − 2ρσ₁σ₂ + σ₂² ≠ 0, each asset's marginal variance (Σw*)ᵢ, its covariance with the portfolio, equals the minimum variance V_min = σ₁²σ₂²(1 − ρ²)/D. So w* satisfies the budget-only Lagrangian first-order condition with multiplier V_min.",
+      "description": "For two square-integrable returns with covariance matrix Σ = covTwo σ₁ σ₂ ρ and D = σ₁² − 2ρσ₁σ₂ + σ₂² ≠ 0, let u = (σ₂² − ρσ₁σ₂)/D. At weights w = (u, 1−u), each asset’s covariance with the portfolio equals the portfolio variance. The matrix calculation gives (Σw)ᵢ = σ₁²σ₂²(1−ρ²)/D.",
       "code": {
-        "lean": "import MathFinLib.Choice.Portfolio.MarkowitzLagrangian\n\nopen Matrix MathFinLib\n\n/-- **The minimum-variance mix equalises marginal variances at `V_min`.** -/\ntheorem markowitz_gmv_equal_marginal_variance_thm {σ₁ σ₂ ρ : ℝ}\n    (hD : minVarDenom σ₁ σ₂ ρ ≠ 0) (i : Fin 2) :\n    (covTwo σ₁ σ₂ ρ *ᵥ ![minVarWeightTwo σ₁ σ₂ ρ, 1 - minVarWeightTwo σ₁ σ₂ ρ]) i =\n      minPortfolioVarTwo σ₁ σ₂ ρ :=\n  MathFinLib.covTwo_mulVec_minVarWeightTwo hD i\n"
+        "lean": "import MathFinLib.Choice.Portfolio.MarkowitzLagrangian\n\nopen Matrix MathFinLib\n\n/-- Both coordinates of the matrix product coincide at the stationary weight. -/\ntheorem markowitz_gmv_equal_marginal_variance_thm {σ₁ σ₂ ρ : ℝ}\n    (hD : minVarDenom σ₁ σ₂ ρ ≠ 0) (i : Fin 2) :\n    (covTwo σ₁ σ₂ ρ *ᵥ ![minVarWeightTwo σ₁ σ₂ ρ, 1 - minVarWeightTwo σ₁ σ₂ ρ]) i =\n      minPortfolioVarTwo σ₁ σ₂ ρ :=\n  MathFinLib.covTwo_mulVec_minVarWeightTwo hD i\n\nopen MeasureTheory ProbabilityTheory\n\ntheorem covariance_minVarWeightTwo_eq_variance_thm\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P]\n    (R : Fin 2 → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P) {σ₁ σ₂ ρ : ℝ}\n    (hCov : covTwo σ₁ σ₂ ρ = Matrix.of (fun i j ↦ cov[R i, R j; P]))\n    (hD : minVarDenom σ₁ σ₂ ρ ≠ 0) (i : Fin 2) :\n    let u := minVarWeightTwo σ₁ σ₂ ρ\n    let L := ∑ j, ![u, 1 - u] j • R j\n    cov[R i, L; P] = Var[L; P] :=\n  MathFinLib.covariance_minVarWeightTwo_eq_variance R hR hCov hD i\n"
       },
       "metadata": {
         "chapter": 11,
@@ -1287,7 +1287,7 @@
         ],
         "difficulty": "introductory",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.covTwo_mulVec_minVarWeightTwo (MathFinLib/Choice/Portfolio/MarkowitzLagrangian.lean), on the covariance matrix covTwo (MathFinLib/Choice/Portfolio/Markowitz.lean). SCOPE: an algebraic identity for D ≠ 0; that w* minimises the variance is the separate result portfolioVarTwo_ge_min (D > 0). The corollary isConstrainedVarianceCriticalPoint_minVarWeightTwo (critical point under the budget constraint) is not part of this entry's statement."
+        "formalization_scope": "The algebraic identity covTwo_mulVec_minVarWeightTwo assumes only a nonzero denominator. The stochastic identity covariance_minVarWeightTwo_eq_variance requires the covariance matrix of actual returns. The minimum for positive D is proved separately by isMinOn_variance_two_asset_and_eq_minPortfolioVarTwo."
       }
     },
     {
@@ -1425,7 +1425,7 @@
         ],
         "difficulty": "introductory",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.betSize_sqrt_mul_zScore (MathFinLib/Choice/Performance/BetSizeSigmoid.lean), with kellyFraction from MathFinLib/Choice/Performance/Ratios.lean: w + w z² = w/(4p(1 − p)), so √w·z/√(w + w z²) = 2p − 1. SCOPE: even-money odds only; the identity is algebraic and says nothing about the optimality of the sigmoid size; the Gaussian size 2Φ(z) − 1 is not treated."
+        "formalization_scope": "Re-exports MathFinLib.betSize_sqrt_mul_zScore from MathFinLib/Choice/Performance/BetSizeSigmoid.lean. The denominator simplifies because w + w·z² = w/(4p(1 − p)), giving the even-money Kelly fraction 2p − 1. The separate result kellyEvenMoney_pricesBet_iff_betSize characterizes this same stake by the zero price of the even-money bet under the wealth-deflated weights."
       }
     },
     {
@@ -1555,8 +1555,8 @@
     },
     {
       "id": "mf-mean-variance-kkt-mean-sd-tradeoff",
-      "name": "A Mean–Variance KKT Point Maximizes the Mean–Standard-Deviation Objective",
-      "description": "Let Σ be positive semidefinite, t₁ ≥ 0, and let x₁ satisfy the KKT stationarity, dual-feasibility and complementary-slackness conditions of the risk-penalized problem min −μ·x + (t₁/2)·x'Σx subject to linear constraints a_k·x ≤ b_k. Then for every feasible y, μ·y − t₁√(x₁'Σx₁)·√(y'Σy) ≤ μ·x₁ − t₁·x₁'Σx₁: x₁ maximizes the mean–standard-deviation objective at the price of risk t₁√(x₁'Σx₁). KKT necessity is not proved.",
+      "name": "A Feasible Mean–Variance KKT Point Maximizes the Mean–Standard-Deviation Objective",
+      "description": "Let Σ be positive semidefinite, t₁ ≥ 0, and let x₁ satisfy the KKT stationarity, dual-feasibility and complementary-slackness conditions of the risk-penalized problem min −μ·x + (t₁/2)·x'Σx subject to linear constraints a_k·x ≤ b_k. Then for every feasible y, μ·y − t₁√(x₁'Σx₁)·√(y'Σy) ≤ μ·x₁ − t₁·x₁'Σx₁. If x₁ is feasible it maximizes the mean–standard-deviation objective at price t₁√(x₁'Σx₁).",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.PosSemidefCauchySchwarz\n\nopen Matrix MathFinLib\n\ntheorem mean_variance_kkt_mean_sd_tradeoff {ι κ : Type*} [Fintype ι] [Fintype κ]\n    {μ : ι → ℝ} {Sig : Matrix ι ι ℝ} (hpsd : Sig.PosSemidef) {t₁ : ℝ} (ht₁ : 0 ≤ t₁)\n    {a : κ → ι → ℝ} {b : κ → ℝ} {x1 : ι → ℝ} {u : κ → ℝ}\n    (hu_nonneg : ∀ k, 0 ≤ u k)\n    (hstat : -μ + t₁ • Sig *ᵥ x1 = -∑ k, u k • a k)\n    (hcs : ∀ k, u k * (a k ⬝ᵥ x1 - b k) = 0)\n    {y : ι → ℝ} (hfeasy : ∀ k, a k ⬝ᵥ y ≤ b k) :\n    μ ⬝ᵥ y - t₁ * Real.sqrt (x1 ⬝ᵥ (Sig *ᵥ x1)) * Real.sqrt (y ⬝ᵥ (Sig *ᵥ y)) ≤\n      μ ⬝ᵥ x1 - t₁ * Real.sqrt (x1 ⬝ᵥ (Sig *ᵥ x1)) * Real.sqrt (x1 ⬝ᵥ (Sig *ᵥ x1)) :=\n  pricedReturn_le_of_kkt hpsd ht₁ hu_nonneg hstat hcs hfeasy\n"
@@ -1574,7 +1574,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.pricedReturn_le_of_kkt (MathFinLib/Choice/Portfolio/PosSemidefCauchySchwarz.lean), with pricedReturn unfolded in the statement. Stationarity turns the return gap into t₁(x₁'Σy − x₁'Σx₁) plus complementary-slackness terms, nonpositive at feasible y (kkt_complementary_term_nonneg, MathFinLib/Choice/Portfolio/ConvexQPKKT.lean); the cross term is bounded by Cauchy–Schwarz for the PSD form (posSemidef_cauchySchwarz). The right side's charge is t₁√(x₁'Σx₁)² = t₁·x₁'Σx₁. x₁'s own feasibility is not assumed. SCOPE: sufficiency only; KKT necessity is not proved."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.pricedReturn_le_of_kkt (MathFinLib/Choice/Portfolio/PosSemidefCauchySchwarz.lean), with pricedReturn unfolded in the statement. Stationarity turns the return gap into t₁(x₁'Σy − x₁'Σx₁) plus complementary-slackness terms, nonpositive at feasible y (kkt_complementary_term_nonneg, MathFinLib/Choice/Portfolio/ConvexQPKKT.lean); the cross term is bounded by Cauchy–Schwarz for the PSD form (posSemidef_cauchySchwarz). The right side's charge is t₁√(x₁'Σx₁)² = t₁·x₁'Σx₁. The comparison holds against every feasible y. Feasibility of x₁ makes it a global maximizer."
       }
     },
     {

@@ -107,8 +107,11 @@ import MathFinLib.Models.Rates.AffineTermStructurePDE
 import MathFinLib.Models.Rates.CIRRiccati
 import MathFinLib.Models.Rates.CMSAdjustment
 import MathFinLib.Choice.Portfolio.CovariancePSD
+import MathFinLib.Choice.Portfolio.Dispersion
+import MathFinLib.Choice.Portfolio.Equicorrelation
 import MathFinLib.Choice.Portfolio.MarkowitzNAsset
 import MathFinLib.Choice.Portfolio.MarkowitzLagrangian
+import MathFinLib.Choice.Portfolio.RiskParity
 import MathFinLib.Choice.Portfolio.RiskParityFOC
 import MathFinLib.Choice.Portfolio.Markowitz
 import MathFinLib.Choice.Portfolio.CAPM
@@ -126,6 +129,10 @@ import MathFinLib.Choice.Performance.Kelly
 import MathFinLib.Choice.Performance.PurgedCV
 import MathFinLib.Choice.Performance.Ratios
 import MathFinLib.Choice.Portfolio.CAPMEquilibrium
+import MathFinLib.Choice.Portfolio.BlackLittermanND
+import MathFinLib.Choice.Portfolio.SharpeFOCDerivation
+import MathFinLib.Choice.Portfolio.SingleIndexModel
+import MathFinLib.Choice.Portfolio.TwoFundSeparation
 import MathFinLib.Choice.Portfolio.ArbitragePricingTheory
 import MathFinLib.Choice.Portfolio.ConvexQPKKT
 import MathFinLib.Choice.Utility.VonNeumannMorgenstern
@@ -277,8 +284,11 @@ import MathFinLib.Risk.Credit.OneFactorMerton
 import MathFinLib.Risk.Credit.TrancheLeg
 import MathFinLib.Risk.Credit.VasicekIRB
 import MathFinLib.Risk.Elicitability
+import MathFinLib.Risk.Expectile
+import MathFinLib.Risk.Spectral
 import MathFinLib.Risk.ExposureMeasures
 import MathFinLib.Risk.GaussianExpectedShortfall
+import MathFinLib.Risk.PortfolioOptimization
 import MathFinLib.Pricing.StatePrices
 import MathFinLib.Risk.GaussianRiskMarkowitz
 import MathFinLib.Risk.Superhedging
@@ -3231,6 +3241,32 @@ attribute [blueprint "def:portfolio-variance"
   matrix of the square-integrable returns $R_i$. -/)]
   MathFinLib.dotProduct_mulVec_covariance_eq_variance
 
+attribute [blueprint "thm:uncorrelated-portfolio-diversification"
+  (title := "Diversification of uncorrelated returns")
+  (statement := /-- For $d \ge 1$ square-integrable returns of common variance $v$ with zero
+  pairwise covariances, the equally weighted portfolio has variance $v/d$. -/)]
+  MathFinLib.variance_equal_weights_of_uncorrelated
+
+attribute [blueprint "def:equicorrelation-matrix"
+  (title := "Equicorrelation matrix")
+  (statement := /-- The finite matrix $C_\rho$ has unit diagonal and every off-diagonal entry
+  equal to $\rho$. -/)]
+  MathFinLib.equicorrelationMatrix
+
+attribute [blueprint "thm:equicorrelation-psd"
+  (title := "Admissible equicorrelation")
+  (statement := /-- For $d \ge 2$, the $d \times d$ equicorrelation matrix is positive
+  semidefinite exactly when $-1/(d-1) \le \rho \le 1$. -/)]
+  MathFinLib.posSemidef_equicorrelationMatrix_iff
+
+attribute [blueprint "thm:equicorrelated-flat-index-variance"
+  (title := "Variance of an equally weighted equicorrelated index")
+  (statement := /-- With covariance kernel $\Sigma_{ij}=\sigma_i\sigma_j(C_\rho)_{ij}$, the
+  equally weighted index of $d$ assets has variance
+  $((1-\rho)\sum_i \sigma_i^2+\rho(\sum_i\sigma_i)^2)/d^2$. Both sides are zero if $d=0$,
+  using Lean's convention for division by zero. -/)]
+  MathFinLib.indexVar_equicorrelation_flat_weights
+
 attribute [blueprint "thm:buhlmann-credibility"
   (title := "Bühlmann credibility")
   (statement := /-- In the finite latent mixture, with observations $X_1,\dots,X_n$ iid given a latent
@@ -3324,6 +3360,14 @@ attribute [blueprint "thm:risk-parity-n-asset"
   such solutions. Equal risk budgets only. -/)]
   MathFinLib.existsUnique_isRiskParity_budget
 
+attribute [blueprint "thm:two-asset-risk-parity"
+  (title := "Risk parity for two assets")
+  (statement := /-- For a two-asset covariance kernel with volatility parameters $\sigma_1$,
+  $\sigma_2$ and correlation parameter $\rho$, the weights
+  $(\sigma_2/(\sigma_1+\sigma_2),\sigma_1/(\sigma_1+\sigma_2))$ have equal variance
+  contributions whenever $\sigma_1+\sigma_2\ne0$. -/)]
+  MathFinLib.isRiskParity_riskParityWeightTwo
+
 attribute [blueprint "thm:tangent-portfolio-efficient"
   (title := "Tangent portfolio")
   (statement := /-- For square-integrable returns $R_i$ with covariance matrix $\Sigma_{ij} =
@@ -3341,6 +3385,34 @@ attribute [blueprint "thm:kkt-sufficiency"
   a global minimiser. Sufficiency only; uniqueness for positive definite $C$ is
   `kkt_point_unique_of_posDef`. -/)]
   MathFinLib.kkt_sufficient
+
+attribute [blueprint "thm:cml-risk-free-mix"
+  (title := "A unique risky and risk-free blend at each Capital Market Line volatility")
+  (statement := /-- For a square-integrable fund return $R$ with $\sigma_R = \sqrt{\mathrm{Var}(R)} > 0$
+  and a constant risk-free rate $r_f$, every $\sigma \ge 0$ is attained by a unique nonnegative fund
+  weight in $\alpha R + (1-\alpha)r_f$ at mean $r_f + \sigma (E[R] - r_f)/\sigma_R$. The companion
+  identity `cml_weight_unique` gives $\alpha = \sigma/\sigma_R$ from the standard deviation
+  formula for the blend. -/)]
+  MathFinLib.existsUnique_cml_mix
+
+attribute [blueprint "thm:black-litterman-scalar-mixed-estimation"
+  (title := "Gaussian conditioning and mixed estimation for a single view")
+  (statement := /-- Let $X$ and $\epsilon$ be jointly Gaussian and uncorrelated, with
+  positive variances $s_0^2,s_1^2$ and $E[\epsilon]=0$. For the view $Q=X+\epsilon$ the
+  conditional mean $E[X\mid Q]$ almost surely minimizes
+  $\tfrac12((y-E[X])^2/s_0^2+(y-Q)^2/s_1^2)$ over $y\in\mathbb R$. Gaussian regression
+  gives the scalar Black–Litterman mean. It solves the normal equation, so the matrix
+  mixed-estimation theorem gives optimality. -/)]
+  MathFinLib.isMinOn_blLoss_condExp
+
+attribute [blueprint "thm:capm-from-sharpe-stationarity"
+  (title := "CAPM from stationary squared Sharpe in a two-asset market")
+  (statement := /-- For two square-integrable asset returns with the two-asset covariance matrix,
+  suppose the market weights $(w,1-w)$ have nonzero variance and expected excess return. If the
+  squared Sharpe ratio has derivative zero in $w$, each asset's expected excess return equals
+  its covariance beta against the market times the market's expected excess return. The derivative
+  condition implies tangency, which gives the covariance CAPM relation. -/)]
+  MathFinLib.capm_covariance_of_sharpeSqTwo_critical
 
 attribute [blueprint "thm:sdf-capm-hansen-jagannathan"
   (title := "CAPM from a discount factor affine in the market return")
@@ -3420,6 +3492,16 @@ attribute [blueprint "thm:capm-equilibrium"
   investors is not proved. -/)]
   MathFinLib.capm_from_market_equilibrium_covariance
 
+attribute [blueprint "thm:single-index-variance-by-beta"
+  (title := "Single-index variance decomposition by portfolio beta")
+  (statement := /-- In a single-index model $R_i = b_iR_M + \epsilon_i$ with square-integrable
+  returns and shocks, let the shocks be uncorrelated with the market and with one another, and
+  let $\mathrm{Var}(R_M) \ne 0$. Then for $R_p = \sum_i w_i R_i$,
+  $\mathrm{Var}(R_p) = \beta(R_p,R_M)^2\mathrm{Var}(R_M) + \sum_i w_i^2\mathrm{Var}(\epsilon_i)$,
+  where $\beta(R_p,R_M)=\mathrm{Cov}(R_p,R_M)/\mathrm{Var}(R_M)$. The proof evaluates the
+  portfolio beta from `beta_covariance_finset` and `beta_singleIndex`. -/)]
+  MathFinLib.variance_singleIndex_portfolio_eq_beta
+
 attribute [blueprint "thm:apt-pricing"
   (title := "APT exact-factor pricing")
   (statement := /-- In a market with $K$ factors whose assets $i$ pay $a_i + \sum_k
@@ -3452,6 +3534,32 @@ attribute [blueprint "thm:kelly-criterion"
   states (`kelly_log_le`). The continuous-time case is not proved
   (`thm:log-optimal-numeraire`). -/)]
   MathFinLib.kellyGrowth_deriv_at_kelly
+
+attribute [blueprint "thm:kelly-fixed-fraction-horizon"
+  (title := "The Kelly fraction maximizes log growth across iid repetitions")
+  (statement := /-- Repeat a fixed fraction $f$ over $n$ iid bets with win probability
+  $p\in(0,1)$ and odds $b>0$. When both one-period multipliers are positive, the
+  expected log of compounded wealth is $n$ times the one-bet objective. Among
+  these fixed fractions the one-period Kelly fraction maximizes the expected log
+  of compounded wealth for every finite horizon. -/)]
+  MathFinLib.kellyGrowth_prod_n_periods_le
+
+attribute [blueprint "thm:kelly-position-pricing-probability"
+  (title := "The physical and pricing probabilities determine the Kelly position")
+  (statement := /-- In the two-state Kelly market with $p\in(0,1)$ and $b>0$, let
+  $Q$ be a pricing measure up to date one. The Kelly fraction is positive exactly
+  when the physical probability of a win exceeds its $Q$ probability and is zero
+  exactly when the two agree. The bond and bet span the states, so every pricing
+  measure is the fair-odds law. -/)]
+  MathFinLib.kellyMarket_position_of_isPricingMeasure
+
+attribute [blueprint "thm:kelly-even-money-sigmoid-pricing"
+  (title := "The sigmoid Kelly stake makes the even-money bet fair")
+  (statement := /-- With even-money odds and $0<p<1$, consider a stake $f$ with
+  $1+f>0$ and $1-f>0$. The weights $p/(1+f)$ and $(1-p)/(1-f)$ price the bet at zero
+  exactly when $f=m_w(\sqrt w\,z)$, where $w>0$, $m_w(x)=x/\sqrt{w+x^2}$ and
+  $z=(p-1/2)/\sqrt{p(1-p)}$. -/)]
+  MathFinLib.kellyEvenMoney_pricesBet_iff_betSize
 
 attribute [blueprint "thm:kelly-is-log-optimal"
   (title := "The Kelly wealth is the numéraire portfolio of the betting market")
@@ -3671,23 +3779,17 @@ attribute [blueprint "thm:risk-measure-families"
   (`thm:entropic-risk-certainty-equivalent`). -/)]
   MathFinLib.isCoherentRiskMeasure_distortionRisk_wangTransform
 
-attribute [blueprint "thm:expected-utility-risk-aversion"
-  (title := "Expected utility and risk aversion")
-  (uses := ["def:expected-utility", "thm:entropic-risk-certainty-equivalent"])
-  (statement := /-- For CARA utility $u(x) = -e^{-ax}$ with $a > 0$ and Gaussian wealth $X \sim
-  N(m, v)$, the certainty equivalent solving $u(\mathrm{CE}) = E[u(X)]$ is $m - av/2$, so the
-  risk premium $m - \mathrm{CE} = av/2$ is nonnegative. Proved beside it, in their own
-  declarations and not through this node: without the Gaussian assumption the certainty
-  equivalent is minus the entropic risk of the loss $-X$; the Arrow--Pratt coefficient $A = -u''/u'$
-  is constant $a$ for CARA, the relative one $R = xA$ is constant $\gamma$ for CRRA on positive
-  wealth and $1$ for log utility, both unchanged by $u \mapsto cu + b$. First-order dominance of one
-  finite lottery over another gives the expected-utility ordering for nondecreasing $u$,
-  second-order dominance for nondecreasing concave $u$ (finite grids, one direction); and the
-  utility acceptance set is convex on the set where $u$ is concave (log utility on positive wealth),
-  while the log-utility acceptance set of a fair coin is not a cone. -/)]
-  MathFinLib.certaintyEquivalent_caraUtility_gaussianReal
-
 -- ===== risk/law-invariant: Value at risk and expected shortfall =====
+
+attribute [blueprint "thm:expected-utility-risk-aversion"
+  (title := "Arrow–Pratt risk aversion gives the Gaussian CARA risk premium")
+  (uses := ["def:expected-utility", "thm:entropic-risk-certainty-equivalent"])
+  (statement := /-- For CARA utility $u(x)=-e^{-ax}$ with $a>0$ and Gaussian
+  wealth $X$, the risk premium $E[X]-\mathrm{CE}_u(X)$ is exactly
+  $A_u(E[X])\operatorname{Var}(X)/2$, where $A_u=-u''/u'$ is absolute
+  Arrow–Pratt risk aversion. Here $A_u=a$ and the certainty equivalent of
+  $N(m,v)$ is $m-av/2$. -/)]
+  MathFinLib.sub_certaintyEquivalent_caraUtility_eq_riskAversion_mul_variance
 
 attribute [blueprint "def:law-invariant"
   (title := "Law-invariant risk functional")
@@ -3766,6 +3868,25 @@ attribute [blueprint "thm:expected-shortfall-coherent"
   theorem, the converse, is not proved. -/)]
   MathFinLib.expectedShortfall_isCoherentRiskMeasure_and_isLawInvariant
 
+attribute [blueprint "thm:expectile-mean-shortfall"
+  (title := "Upper expectiles lie between the mean and expected shortfall")
+  (statement := /-- For every integrable loss $Y$ and $1/2 \le \alpha < 1$,
+  $E[Y]\le e_\alpha(Y)\le \mathrm{ES}_\alpha(Y)$. The lower bound follows from
+  monotonicity in the level. The stronger upper bound of Tadese and Drapeau,
+  $\alpha(e_\alpha(Y)-E[Y])\le (2\alpha-1)(\mathrm{ES}_\alpha(Y)-E[Y])$,
+  compares the expected call payoff at the expectile with that at the quantile.
+  Raising the strike lowers the payoff, and lowering it increases the payoff by
+  at most the change in strike. -/)]
+  MathFinLib.integral_le_expectile_le_expectedShortfall
+
+attribute [blueprint "thm:spectral-step-coherence"
+  (title := "Coherence of finite mixtures of expected-shortfall spectra")
+  (statement := /-- For $w_k\ge0$ with $\sum_k w_k=1$ and $0<\alpha_k<1$, the
+  spectral risk measure with spectrum
+  $\sum_k w_k(1-\alpha_k)^{-1}\mathbf 1_{(\alpha_k,1)}$ is coherent on integrable
+  losses. Its quantile integral is a finite mixture of expected shortfalls. -/)]
+  MathFinLib.isCoherentRiskMeasure_spectralRiskMeasure_sum_esSpectrum
+
 attribute [blueprint "thm:expected-shortfall-dual"
   (title := "Dual representation of expected shortfall")
   (statement := /-- For an integrable loss $X$ and $\alpha \in (0,1)$, $\mathrm{ES}_\alpha(X)$
@@ -3815,6 +3936,68 @@ attribute [blueprint "thm:gaussian-portfolio-var"
   w}\,\Phi^{-1}(\alpha)$ with $\Sigma$ the covariance matrix of $X$. -/)]
   MathFinLib.valueAtRisk_portfolio_gaussian
 
+attribute [blueprint "thm:expected-shortfall-mean-equality"
+  (title := "Expected shortfall equals the mean only for a constant loss")
+  (statement := /-- If $L$ is integrable and $0<\alpha<1$, then
+  $E[L]\le\mathrm{ES}_\alpha(L)$, with equality exactly when $L=E[L]$ almost surely.
+  The constant density gives the lower bound. At the quantile, the pointwise
+  Rockafellar–Uryasev bound is strict away from that quantile. -/)]
+  MathFinLib.expectedShortfall_eq_integral_iff
+
+attribute [blueprint "thm:expected-shortfall-perfect-hedge"
+  (title := "A perfect hedge uniquely minimizes expected shortfall")
+  (statement := /-- Let two square-integrable losses have equal means, positive standard
+  deviations $\sigma_1,\sigma_2$ and correlation $-1$. For $0<\alpha<1$, the expected
+  shortfall of $wY+(1-w)Z$ is minimal over $w\in\mathbb R$ exactly at the
+  minimum-variance weight $\sigma_2/(\sigma_1+\sigma_2)$. The portfolio loss is then
+  constant almost surely. No Gaussian assumption is needed. -/)]
+  MathFinLib.isMinOn_expectedShortfall_iff_of_perfect_anticorr
+
+attribute [blueprint "thm:gaussian-markowitz-es"
+  (title := "Markowitz conditions for Gaussian portfolio expected shortfall")
+  (statement := /-- For jointly Gaussian losses $X_i$, at every $\alpha \in (0,1)$,
+  a fully invested portfolio $L_w=\sum_i w_iX_i$ of fixed mean minimizes expected
+  shortfall on the set with that budget and mean if and only if
+  $\operatorname{Cov}(X_i,L_w)=\lambda_1+\lambda_2 E[X_i]$ for every asset and some
+  $\lambda_1,\lambda_2$. The separate VaR result
+  `isMinOn_valueAtRisk_iff_lagrangian_FOC` holds for $\alpha \in (1/2,1)$. -/)]
+  MathFinLib.isMinOn_expectedShortfall_iff_lagrangian_FOC
+
+attribute [blueprint "thm:gaussian-risk-kkt-sufficiency"
+  (title := "Mean–variance KKT conditions for Gaussian risk")
+  (statement := /-- For jointly Gaussian losses $X_i$, let $w$ satisfy stationarity,
+  dual feasibility and complementary slackness for the quadratic objective
+  $\sum_i w_i E[X_i]+(t/2) w^\top\Sigma w$, $t\ge0$, on a set of linear inequalities.
+  If $t\sqrt{w^\top\Sigma w}$ equals the standard normal expected shortfall at
+  $\alpha\in(0,1)$, the expected shortfall of $w$ is at most that of every feasible
+  portfolio. Feasibility of $w$ makes it a global minimizer. The separate theorem
+  `valueAtRisk_portfolio_le_of_kkt` uses the normal quantile at $\alpha \in (1/2,1)$. -/)]
+  MathFinLib.expectedShortfall_portfolio_le_of_kkt
+
+attribute [blueprint "thm:equicorrelated-systematic-floor"
+  (title := "Systematic variance floor under equicorrelation")
+  (statement := /-- For a kernel with common variance $v\ge0$ and common pairwise
+  covariance $\rho v$ with $\rho\le1$, the quadratic form $w^\top\Sigma w$ is at least
+  $\rho v$ whenever $\sum_i w_i=1$. The exact difference
+  $v(1-\rho)\sum_i w_i^2$ follows from `dotProduct_mulVec_equicorrelated_of_sum_eq_one`. -/)]
+  MathFinLib.mul_le_dotProduct_mulVec_equicorrelated
+
+attribute [blueprint "thm:equicorrelated-gaussian-es-minimum"
+  (title := "Equal weights minimize expected shortfall under equicorrelation")
+  (statement := /-- For a nonempty set of jointly Gaussian losses of common mean, common
+  variance $v$ and common pairwise covariance $\rho v$ with $\rho\le1$, the equal-weight
+  portfolio minimizes expected shortfall among fully invested portfolios at every
+  $\alpha\in(0,1)$. -/)]
+  MathFinLib.isMinOn_expectedShortfall_equal_weight_equicorrelated
+
+attribute [blueprint "thm:gaussian-expected-shortfall-hedge"
+  (title := "The Gaussian expected-shortfall hedge ratio")
+  (statement := /-- If the exposure $Y$ and the hedge instrument $Z$ are jointly Gaussian
+  with $E[Z]=0$ and $\operatorname{Var}(Z)\ne0$, then the regression hedge ratio
+  $\operatorname{Cov}(Y,Z)/\operatorname{Var}(Z)$ minimizes expected shortfall of $Y-hZ$
+  over all $h\in\mathbb R$ at each $\alpha\in(0,1)$. -/)]
+  MathFinLib.isMinOn_expectedShortfall_hedged_beta
+
 attribute [blueprint "thm:var-not-subadditive"
   (title := "Value-at-risk is not subadditive")
   (statement := /-- For $d$ independent Bernoulli($p$) losses $Y_i$ and $\alpha \in (0,1)$,
@@ -3832,6 +4015,20 @@ attribute [blueprint "thm:euler-allocation"
   \mathrm{CVaR}_i = \mathrm{VaR}_\alpha(\sum_i w_iX_i) - \sum_i w_iEX_i$. Gaussian losses
   only. -/)]
   MathFinLib.sum_componentVaR_eq_valueAtRisk_sub
+
+attribute [blueprint "thm:gaussian-portfolio-var-gradient"
+  (title := "The gradient of Gaussian portfolio value at risk")
+  (statement := /-- For jointly Gaussian losses $X_i$, a portfolio $w$ of positive variance
+  and $\alpha\in(0,1)$, portfolio VaR is Fréchet differentiable in its weights. The $i$th
+  component of its gradient is $E[X_i]+\Phi^{-1}(\alpha)(\Sigma w)_i/\sqrt{w^\top\Sigma w}$. -/)]
+  MathFinLib.hasFDerivAt_valueAtRisk_portfolio_gaussian
+
+attribute [blueprint "thm:variance-var-risk-parity"
+  (title := "Variance risk parity and centered component value at risk")
+  (statement := /-- At positive portfolio variance and a nonzero quantile multiplier, the
+  centered component VaRs are equal if and only if the variance contributions $w_i(\Sigma w)_i$
+  are equal. -/)]
+  MathFinLib.isRiskParity_iff_componentVaR_eq
 
 -- ===== risk/credit: Credit portfolio risk =====
 

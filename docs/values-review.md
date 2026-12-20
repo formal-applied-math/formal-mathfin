@@ -131,6 +131,52 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-20 — corpus 1173, modules 1387 — portfolio choice and risk
+
+Three independent readers examined the mathematical hypotheses, the organization of
+proofs, and the literature and attribution. The review changed several statements in
+the corpus. The count and the status of the entries are unchanged.
+
+- **Mathematical quality and first principles.** The loss at a perfect hedge is
+  constant. Expected shortfall bounds the mean for every integrable loss, and equality
+  forces constancy even for a law with atoms. Together with strictness of the two-asset
+  variance bound this gives uniqueness without a Gaussian assumption. A derivative of
+  standard deviation at zero would be unjustified. The tests exercise both a singular
+  Gaussian portfolio below the median and opposite positions in a fair coin.
+- **Reuse and architecture.** The fixed-mean Gaussian risk proof uses the covariance
+  form of the Markowitz first-order condition. With varying mean, Yang Ye’s
+  `pricedReturn_le_of_kkt` supplies the comparison at a calibrated risk penalty. His
+  component VaR and single-index calculations now meet the library’s variance
+  contributions and covariance beta. The two routes from an affine discount factor
+  and from squared Sharpe stationarity use the same CAPM theorem. The discount-factor
+  result permits arbitrary weights. In the scalar Gaussian model with a noisy view,
+  the Black–Litterman posterior mean is the conditional expectation and minimizes
+  the mixed-estimation loss. The variance identity remains algebraic.
+- **Proof economy and idiom.** The scalar and market Kelly proofs share the same
+  state wealths and derivative. The deflated bet price follows from the market result.
+  For a fixed fraction over independent repetitions, the log of the product is
+  evaluated only with positive multipliers. `IsMinOn` and `HasFDerivAt` express the
+  optimization and the risk gradient using Mathlib’s APIs.
+- **Clarity and elegance.** The standard normal expected shortfall coefficient is
+  positive at every interior level. Its density formula explains why the restriction
+  to levels above the median belongs to the VaR comparison. Hofert, Frey and McNeil’s
+  Exercise 8.6 concerns elliptical VaR. The Gaussian ES extension uses the formula
+  in the hint to Exercise 8.17. The capital market line now distinguishes a signed
+  multiple of volatility from the standard deviation of an actual return.
+  The upper comparison in Tadese and Drapeau (2020), Proposition 3.1, follows by
+  comparing call payoffs at two strikes. Neither ordering of the expectile and
+  the quantile is assumed.
+
+### Next work in order
+
+1. **Portfolio risk.** Realize arbitrary positive semidefinite covariances in the
+   Gaussian risk report. Exercise the singular case alongside the portfolio
+   first-order conditions. [#602]
+2. **Dynamic choice.** Move from one-period numéraire pricing to the continuous-time
+   deflated-price statement. Fixed-fraction repetition leaves this question open. [#45]
+3. **Risk representation.** The stress densities for expected shortfall provide a
+   concrete example for the general Fatou-continuous representation problem. [#478]
+
 ## 2026-12-20 — corpus 1173, modules 1386 — events on a whole path
 
 Three independent readers reviewed first principles, mathematical organization, sources
