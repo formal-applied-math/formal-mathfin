@@ -100,6 +100,7 @@ import MathFinLib.Contracts.Core
 import MathFinLib.Pricing.Value
 import MathFinLib.Models.Rates.ZCB
 import MathFinLib.Models.Rates.HJM
+import MathFinLib.Models.Rates.HJMExponential
 import MathFinLib.Models.Rates.Immunization
 import MathFinLib.Models.Rates.AffineTermStructurePDE
 import MathFinLib.Models.Rates.CIRRiccati
@@ -2537,12 +2538,28 @@ attribute [blueprint "thm:key-rate-duration"
   durations; divide by $-P$ for durations). -/)]
   MathFinLib.sum_deriv_keyRate_eq_deriv_bondPriceDisc
 
+attribute [blueprint "thm:key-rate-grid-interpolation"
+  (title := "Interpolation between key-rate tenors")
+  (uses := ["thm:key-rate-duration"])
+  (statement := /-- On a strictly increasing tenor grid the curve interpolates consecutive key
+  rates affinely, with weight $(u-\tau_m)/(\tau_{m+1}-\tau_m)$ at date $u$. -/)]
+  MathFinLib.TenorGrid.piecewiseLinear_rate_between
+
 attribute [blueprint "def:hjm-model"
   (title := "Heath–Jarrow–Morton model")
   (statement := /-- An HJM model on $[0,H]$ over a Brownian motion $B$: forward rates $f(t,T)$
   with drift $\alpha$ and volatility $\sigma$ satisfying $f(t,T) = f(0,T) + \int_0^t
   \alpha(s,T)\,ds + \int_0^t \sigma(s,T)\,dB_s$ almost surely, for $t \le T$ and $t \le H$. -/)]
   MathFinLib.HJM.HJMModel
+
+attribute [blueprint "thm:hjm-affine-models"
+  (title := "HJM with exponential volatility gives the Hull–White bond")
+  (uses := ["def:hjm-model", "thm:zero-coupon-bond-price"])
+  (statement := /-- In an HJM model with exponential volatility, the integrated drift condition
+  and a compatible initial curve, the bond has the Hull–White exponential-affine form
+  almost surely at each observation in the model horizon. The deterministic forcing is
+  continuous and the forward curve at that observation is jointly measurable. -/)]
+  MathFinLib.HJM.HJMModel.HasExponentialVol.bond_affine
 
 attribute [blueprint "thm:zero-coupon-bond-price"
   (title := "The zero-coupon bond price is a price")

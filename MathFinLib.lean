@@ -134,6 +134,7 @@ public import MathFinLib.Probability.Martingales.DoobLp
 public import MathFinLib.Probability.Discrete.DoobLpMaximalInequality
 public import MathFinLib.Probability.Analysis.ExtendOfNormIsometry
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
 -- Wiener integral of a step indicator is the increment (∫𝟙_{(s,t]} dB = B_t − B_s)
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndicator
@@ -906,6 +907,8 @@ public import MathFinLib.Models.Rates.OvernightCompounding
 public import MathFinLib.Models.Rates.JarrowYildirim
 -- Jarrow-Yildirim: the identification and the real-rate drift shift (eq. 17.9)
 public import MathFinLib.Models.Rates.JarrowYildirimDynamics
+public import MathFinLib.Models.Rates.JarrowYildirimDrift
+public import MathFinLib.Models.Rates.JarrowYildirimVariance
 -- ABCD instantaneous volatility: closed-form integrated variance over a window
 public import MathFinLib.Models.Rates.ABCDVolatility
 -- GSR (Gaussian short rate): two-piece piecewise-constant-volatility bond price
@@ -1080,6 +1083,7 @@ public import MathFinLib.Models.Rates.HJM
 public import MathFinLib.Models.Rates.HJMBond
 -- The deterministic core of the HJM drift condition: integrated vs pointwise, Ho–Lee, Vasicek
 public import MathFinLib.Models.Rates.HJMDriftCondition
+public import MathFinLib.Models.Rates.HJMExponential
 -- The log-bond identity of the HJM model, pathwise: the short rate from the moving boundary
 public import MathFinLib.Models.Rates.HJMLogBond
 -- The log-bond dynamics at a fixed time: the stochastic bracket is the Itô integral of sigma*
