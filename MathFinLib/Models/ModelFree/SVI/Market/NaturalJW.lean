@@ -75,7 +75,7 @@ branches. This file proves the inverse at the butterfly-fixed parameters used in
 
 * [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014],
   §3.2, §3.3, §5.1
-* [Roper, *Arbitrage free implied volatility surfaces*][Roper2010], Theorem 2.1 and its converse
+* [Roper, *Arbitrage free implied volatility surfaces*][Roper2010], Theorem 2.1(a)(ii)
 
 ## Tags
 
@@ -408,8 +408,8 @@ theorem jw_psi_eq_slope (q : Params) (t : ℝ) (hw : 0 < variance q 0) :
   exact div_mul_cancel₀ _
     (ne_of_gt (mul_pos (by norm_num : (0:ℝ) < 2) (Real.sqrt_pos.mpr hw)))
 
-/-- The SVI-JW skew read off the slice derivative: for `σ > 0`, `ψt` is the derivative of the
-total variance at the money over `2√w(0)`, by `deriv_variance`. -/
+/-- The SVI-JW formula for `ψt` uses the slice derivative when `σ > 0`. Its normalized-skew
+interpretation uses positive at-the-money variance `w(0)`. -/
 theorem jw_psi_eq_deriv (q : Params) (hs : 0 < q.sigma) (t : ℝ) :
     (jwOfRaw q t).psi = deriv (variance q) 0 / (2 * Real.sqrt (variance q 0)) := by
   simp only [jwOfRaw]
@@ -453,8 +453,8 @@ private theorem rawOfNatural_ssviParams (θ φ ρ : ℝ) :
 
 /-- The raw slice the fixed SVI-JW set parametrises: the SSVI slice with at-the-money total
 variance `vt·t`, skew scale `2(pt + ψt)/√(vt·t)` and correlation `ψt/(pt + ψt)`, in natural form
-(`rawOfNatural` at `(∆, µ) = (0, 0)`, which is `ssviParams`). Junk at `vt ≤ 0` and
-`pt + ψt = 0`. -/
+(`rawOfNatural` at `(∆, µ) = (0, 0)`, which is `ssviParams`). The financial domain
+has `t > 0`, `vt > 0` and a positive `pt + ψt`. -/
 noncomputable def rawOfJWFix (χ : JWParams) (t : ℝ) : Params :=
   rawOfNatural
     { delta := 0, mu := 0, rho := χ.psi / (χ.p + χ.psi), omega := χ.v * t,
@@ -468,7 +468,7 @@ private theorem rawOfJWFix_eq_ssviParams {χ : JWParams} (t : ℝ) :
   simp only [rawOfJWFix, rawOfNatural_ssviParams]
 
 /-- **The fixed SVI-JW set parametrises exactly the SSVI slice** at at-the-money total
-variance `vt·t`: for `vt > 0`, `pt + ψt > 0` and `ψt² < (pt + ψt)²`, the raw slice
+variance `vt·t`: for `t > 0`, `vt > 0`, `pt + ψt > 0` and `ψt² < (pt + ψt)²`, the raw slice
 `rawOfJWFix χ t` has the total variance
 `ssviVariance (vt·t) (2(pt + ψt)/√(vt·t)) (ψt/(pt + ψt))` at every log-moneyness, by the map
 identity at `(∆, µ) = (0, 0)`. -/
@@ -514,7 +514,8 @@ private theorem slope_zero_ssviParams {θ φ ρ : ℝ} (hφ : 0 < φ) (hρ : ρ 
   field_simp [ne_of_gt hφ]
   ring
 
-/-- **The butterfly fix produces an admissible slice**: for `vt > 0`, `pt + ψt > 0` and
+/-- **The fixed slice has positive total variance**: for `t > 0`, `vt > 0`,
+`pt + ψt > 0` and
 `ψt² < (pt + ψt)²`, the mapped raw parameters satisfy the polynomial positive-variance gate
 `varianceGate` outright, so the fixed slice has positive total variance at every log-strike
 (`varianceGate_iff`). -/
