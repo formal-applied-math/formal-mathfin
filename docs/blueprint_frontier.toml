@@ -153,14 +153,6 @@ area = "valuation/term"
 family = "term"
 
 [[node]]
-label = "thm:lmm-forward-martingale"
-title = "LIBOR market model forward martingale"
-statement = "In the LIBOR market model, the forward LIBOR rate for an accrual period is a martingale under the forward measure of its own payment date."
-uses = ["thm:change-of-numeraire"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
 label = "thm:bracket-quadratic-variation"
 title = "Bracket is the quadratic variation of an Itô integral"
 statement = "For an Itô integral M = ∫φ dB, the bracket ∫φ² dt is the limit in probability of the realized quadratic variation of M along partitions with vanishing mesh, and M² − ⟨M⟩ is a martingale in the bundled sense."

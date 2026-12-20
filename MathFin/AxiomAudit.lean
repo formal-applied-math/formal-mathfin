@@ -78,6 +78,14 @@ namespace MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.expected_terminal_eq_forward
 
+/-- info: 'MathFin.gsDividendSensitivity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.gsDividendSensitivity
+
+/-- info: 'MathFin.spotStrikeProxy_firstOrder' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.spotStrikeProxy_firstOrder
+
 /-! ## Monte Carlo Greeks and the Euler step -/
 
 /-- info: 'MathFin.pathwiseDeltaPayoff_mean' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -2892,6 +2900,14 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.HJM.HJMModel
 
+/-- info: 'MathFin.Contracts.martingale_forwardLibor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.martingale_forwardLibor
+
+/-- info: 'MathFin.Contracts.BondModel.condExp_libor_forward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.BondModel.condExp_libor_forward
+
 /-- info: 'MathFin.gaussianFactorCopula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.gaussianFactorCopula
@@ -5175,3 +5191,57 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae
+
+/-! ### The discrete-dividend process layer (2026-12-20) -/
+
+/-- info: 'MathFin.affineDrop_carry_eq' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.affineDrop_carry_eq
+
+/-- info: 'MathFin.forward_price_affineDividends' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.forward_price_affineDividends
+
+/-- info: 'MathFin.stockFloor_affineDividends' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.stockFloor_affineDividends
+
+/-- info: 'MathFin.price_cumDividendParity' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.price_cumDividendParity
+
+/-- info: 'MathFin.price_cumDividendCall_ge' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.price_cumDividendCall_ge
+
+/-- info: 'MathFin.price_cumDividendPut_ge' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.price_cumDividendPut_ge
+
+/-- info: 'MathFin.price_proportionalDivCall_eq_bsDiv' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.price_proportionalDivCall_eq_bsDiv
+
+/-- info: 'MathFin.impliedVol_exDate_gt' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.impliedVol_exDate_gt
+
+/-! ### Log price calibrated to the futures curve (2026-12-20) -/
+
+/-- info: 'MathFin.expectedSpot_eq_futures' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.expectedSpot_eq_futures
+
+/-- info: 'MathFin.futures_repriced_by_forwardMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.futures_repriced_by_forwardMeasure
