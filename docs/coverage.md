@@ -5984,35 +5984,31 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 ### Black-Scholes calculus remainders: the dividend-put Greeks, the forward's PDE, the call's spot and maturity limits, the futures carry factor (2026-11-30)
 
 Entry `mf-bs-calculus-remainders` (`benchmarks/black_scholes.json`). Modules:
-`MathFin/Models/BlackScholes/DividendsGreeks.lean` (the dividend-put Greeks by differentiating
-parity), `MathFin/Models/BlackScholes/PDE.lean` (`forward_pde_holds`), the new
-`MathFin/Models/BlackScholes/PriceLimits.lean` (`tendsto_bsV_S_atTop`, `tendsto_bsV_S_zero`,
-`tendsto_bsV_tau_atTop`), and `MathFin/Models/Forwards/Black76Greeks.lean`
-(`blackV_eq_bsVDiv`, `hasDerivAt_blackV_spot`). Proved: the dividend-put delta
-`-e^{-q*tau} Phi(-d1')`, gamma `e^{-q*tau} phi(d1')/(S sigma sqrt tau)` (the call gamma, the
-parity correction being linear in S), vega `e^{-q*tau} S phi(d1') sqrt tau`, rho
-`-tau K e^{-r*tau} Phi(-d2')`, theta (d/dtau form) `e^{-q*tau} sigma S phi(d1')/(2 sqrt tau) +
-q S e^{-q*tau} Phi(-d1') - r K e^{-r*tau} Phi(-d2')`; the forward contract's value
-`S - K e^{-r(T-t)}` satisfies the Black-Scholes PDE (gamma 0, delta 1) - `forward_pde_holds`,
-stated unconditionally because the identity is affine; the call tends to its forward-adjusted
-intrinsic `S - K e^{-r*tau}` as `S -> inf` (the deep-in-the-money rate from the Mills bound
-transported by `bs_identity`, the same kind of transport as in the Black-form tail
-condition), to `0` as
-`S -> 0+`, and to `S` as `tau -> inf` for `r > 0`; the Black-76 futures call at the
-cost-of-carry forward prices as the dividend-adjusted spot call (`blackV_eq_bsVDiv`), and the
-futures call's spot sensitivity is `e^{(r-q)*T}` times its futures delta
-(`hasDerivAt_blackV_spot`). The corpus counts went 1125 -> 1126; the new entry is one more
-`full` entry, stated on the contract tower for the limit conjunct. Not proved: the
-calendar-theta form of the dividend-put theta (only its negative relation to the d/dtau form
-is noted), the put column of the printed spot-limit table, and the strict (non-limiting)
-versions of the deep-option tail bounds. The sigma -> infinity limit that the same printed
-discussion poses is on the tree as `tendsto_bsV_sigma_atTop`
-(`MathFin/Models/BlackScholes/ImpliedVolatility.lean`); the sigma -> 0 companion is
-`tendsto_bsV_sigma_zero` (`MathFin/Models/BlackScholes/ImpliedVolExistence.lean`).
-
-The line below is the pre-re-audit historical record (kept for provenance):
-**235 / 251 delivery-ready** (211 full + 24 library wrappers), 16 reduced cores, 0 placeholders.
-
+`MathFinLib/Models/BlackScholes/DividendsGreeks.lean` (the dividend-put Greeks by differentiating
+parity), `MathFinLib/Models/BlackScholes/PDE.lean` (`forward_pde_holds`), the new
+`MathFinLib/Models/BlackScholes/PriceLimits.lean` (`tendsto_bsCallFormula_S_atTop`,
+`tendsto_bsCallFormula_S_zero`, `tendsto_bsCallFormula_tau_atTop`), and
+`MathFinLib/Models/Forwards/Black76Greeks.lean` (`black76CallFormula_eq_bsDivCallFormula`,
+`hasDerivAt_black76CallFormula_spot`). Proved: the dividend-put delta `-e^{-q*tau} Phi(-d1')`,
+gamma `e^{-q*tau} phi(d1')/(S sigma sqrt tau)` (the call gamma, the parity correction being linear
+in S), vega `e^{-q*tau} S phi(d1') sqrt tau`, rho `-tau K e^{-r*tau} Phi(-d2')`, theta (d/dtau form)
+`e^{-q*tau} sigma S phi(d1')/(2 sqrt tau) + q S e^{-q*tau} Phi(-d1') - r K e^{-r*tau} Phi(-d2')`;
+the forward contract's value `S - K e^{-r(T-t)}` satisfies the Black-Scholes PDE (gamma 0, delta 1)
+- `forward_pde_holds`, stated unconditionally because the identity is affine; the call tends to its
+forward-adjusted intrinsic `S - K e^{-r*tau}` as `S -> inf` (the deep-in-the-money rate from the
+Mills bound transported by `bs_identity`, the same kind of transport as in the Black-form tail
+condition), to `0` as `S -> 0+`, and to `S` as `tau -> inf` for `r > 0`; the Black-76 futures call
+at the cost-of-carry forward prices as the dividend-adjusted spot call
+(`black76CallFormula_eq_bsDivCallFormula`), and the futures call's spot sensitivity is
+`e^{(r-q)*T}` times its futures delta (`hasDerivAt_black76CallFormula_spot`). The corpus counts
+went 142 -> 143 in the Black-Scholes benchmark file on the restructured tree; the entry is one more
+`full` entry, stated on the pricing trunk's call price for the limit conjunct. Not proved: the
+calendar-theta form of the dividend-put theta (only its negative relation to the d/dtau form is
+noted), the put column of the printed spot-limit table, and the strict (non-limiting) versions of
+the deep-option tail bounds. The sigma -> infinity limit that the same printed discussion poses is
+on the tree as `tendsto_bsCallFormula_sigma_atTop`
+(`MathFinLib/Models/BlackScholes/ImpliedVolatility.lean`); the sigma -> 0 companion is
+`tendsto_bsCallFormula_sigma_zero` (`MathFinLib/Models/BlackScholes/ImpliedVolExistence.lean`).
 ### A continuous local martingale of finite variation vanishes; an Itô process is a local martingale iff its drift vanishes (2026-12-06)
 
 Two `full` entries in `stochastic_calculus.json`. `sc-finite-variation-local-martingale`:

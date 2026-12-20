@@ -40,10 +40,13 @@ The proof leverages:
 * `hasDerivAt_bsd1_S`, `hasDerivAt_bsd1_tau`, `hasDerivAt_bsd1_sigma_clean` — chain-rule pieces
   for d₁,
 * `bs_pde_holds` — the BS price satisfies the BS PDE.
+* `forward_pde_holds` — the forward contract's value `S − K e^{−r(T−t)}` satisfies the same PDE
+  (gamma `0`, delta `1`), the differential equation's affine solution.
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 19.3; 19.5
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 19.3; 19.5; ch. 15 (the
+  differential equation and its forward-contract solution; the price formulas)
 * [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], 4.5
 
 ## Tags
@@ -583,5 +586,34 @@ theorem bs_pde_holds {K T r σ : ℝ} (hσ : 0 < σ)
   rw [bsCallFormula]
   field_simp
   ring
+
+/-- **The forward contract's value solves the Black–Scholes PDE**: `f(S, t) = S − K e^{−r(T−t)}`,
+the differential equation's solution for the boundary condition `f = S − K` at `t = T`, satisfies
+`∂_t f + (1/2) σ² S² ∂²_S f + r S ∂_S f − r f = 0` — the gamma is `0` and the delta `1`, so the
+identity is affine, and it holds wherever the derivatives do, with no hypothesis on the
+parameters. The contract tower computes the forward's value as this function at `t = 0`
+(`value_forward`, in `MathFinLib/Models/BlackScholes/BlackScholes.lean`). -/
+theorem forward_pde_holds {K T r σ S t : ℝ} :
+    HasDerivAt (fun t' ↦ S - K * Real.exp (-(r * (T - t'))))
+      (-(r * K * Real.exp (-(r * (T - t))))) t ∧
+    HasDerivAt (fun s ↦ s - K * Real.exp (-(r * (T - t)))) 1 S ∧
+    HasDerivAt (deriv fun s ↦ s - K * Real.exp (-(r * (T - t)))) 0 S ∧
+    -(r * K * Real.exp (-(r * (T - t)))) + (1 / 2 : ℝ) * σ ^ 2 * S ^ 2 * 0 + r * S * 1
+      - r * (S - K * Real.exp (-(r * (T - t)))) = 0 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have h_Tt : HasDerivAt (fun t' : ℝ ↦ T - t') (-1) t := by
+      have := (hasDerivAt_id t).const_sub T
+      simpa using this
+    have h_exp := (h_Tt.const_mul r).neg.exp
+    have hterm := (hasDerivAt_const t S).sub (h_exp.const_mul K)
+    convert hterm using 1
+    simp only [Pi.neg_apply]
+    ring
+  · exact (hasDerivAt_id S).sub_const (K * Real.exp (-(r * (T - t))))
+  · exact hasDerivAt_deriv_of_eventually
+      (Filter.Eventually.of_forall fun y ↦
+        (hasDerivAt_id y).sub_const (K * Real.exp (-(r * (T - t)))))
+      (hasDerivAt_const S 1)
+  · ring
 
 end MathFinLib

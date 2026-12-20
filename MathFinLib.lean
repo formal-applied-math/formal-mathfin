@@ -613,6 +613,9 @@ public import MathFinLib.Models.BlackScholes.ImpliedVolExistence
 -- Bracketed iteration with a Newton proposal for the implied volatility: the proposal kept
 -- inside a straddling bracket, with the enclosure, the halving and the convergence of bisection
 public import MathFinLib.Models.BlackScholes.ImpliedVolNewton
+-- The spot and maturity limits of the call closed form: deep in the money, deep out of the
+-- money, and the perpetual limit, completing the volatility limits above
+public import MathFinLib.Models.BlackScholes.PriceLimits
 -- SABR (Hagan-Kumar-Lesniewski-Woodward 2002) lognormal implied-vol asymptotic
 -- approximation: eq. 2.17 -> eq. 2.18 as K -> f, backbone law, ATM Black-76 price
 public import MathFinLib.Models.StochVol.SABRImpliedVol

@@ -5,17 +5,19 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.PDE
-public import MathFin.Probability.Gaussian.NormalTail
+public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Probability.Gaussian.NormalTail
 
 /-!
 # Limiting values of the Black–Scholes call price
 
-The spot and maturity limits of the call closed form `bsV`, completing the `σ → ∞` limit
-`tendsto_bsV_sigma_atTop` of `MathFin/Models/BlackScholes/ImpliedVolatility.lean`: as the spot
-`S → ∞` the call tends to its forward-adjusted intrinsic value `S − K e^{−rτ}`; as `S → 0⁺` it
-tends to `0`; and as the maturity `τ → ∞` with `r > 0` it tends to the spot `S`. Each limit
-composes the tails of the standard normal distribution function with the `d₁`, `d₂` arguments.
+The spot and maturity limits of the call closed form `bsCallFormula`, completing the
+volatility limits `tendsto_bsCallFormula_sigma_atTop` of
+`MathFinLib/Models/BlackScholes/ImpliedVolatility.lean` and `tendsto_bsCallFormula_sigma_zero`
+of `MathFinLib/Models/BlackScholes/ImpliedVolExistence.lean`: as the spot `S → ∞` the call tends
+to its forward-adjusted intrinsic value `S − K e^{−rτ}`; as
+`S → 0⁺` it tends to `0`; and as the maturity `τ → ∞` with `r > 0` it tends to the spot `S`. Each
+limit composes the tails of the standard normal distribution function with the `d₁`, `d₂` arguments.
 The deep-in-the-money rate comes from the Mills bound `-x Φ(x) ≤ φ(x)` transported by the
 Black–Scholes identity `S φ(d₁) = K e^{−rτ} φ(d₂)`, the same kind of transport as in the
 Black-form tail condition (`blackForm_tendsto_zero_iff_dpl_tendsto_atBot`), which carries the
@@ -23,9 +25,9 @@ bound by `eᵏ φ(d₋) = φ(d₊)`.
 
 ## Main results
 
-* `tendsto_bsV_S_atTop` — `bsV K r σ S τ − (S − K e^{−rτ}) → 0` as `S → ∞`.
-* `tendsto_bsV_S_zero` — `bsV K r σ S τ → 0` as `S → 0⁺`.
-* `tendsto_bsV_tau_atTop` — `bsV K r σ S τ → S` as `τ → ∞`, for `r > 0`.
+* `tendsto_bsCallFormula_S_atTop` — `bsCallFormula K r σ S τ − (S − K e^{−rτ}) → 0` as `S → ∞`.
+* `tendsto_bsCallFormula_S_zero` — `bsCallFormula K r σ S τ → 0` as `S → 0⁺`.
+* `tendsto_bsCallFormula_tau_atTop` — `bsCallFormula K r σ S τ → S` as `τ → ∞`, for `r > 0`.
 
 ## References
 
@@ -43,7 +45,7 @@ standard normal tail, MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 
 open Filter Topology ProbabilityTheory MeasureTheory Real
 
@@ -139,17 +141,17 @@ private lemma tendsto_bsd_S_atBot {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
 /-- **Deep in the money**: the call tends to its forward-adjusted intrinsic value
 `S − K e^{−rτ}` as the spot tends to `+∞`. The rate on the out-of-the-money leg is the Mills
 bound transported by the Black–Scholes identity `S φ(d₁) = K e^{−rτ} φ(d₂)`. -/
-theorem tendsto_bsV_S_atTop {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+theorem tendsto_bsCallFormula_S_atTop {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {τ : ℝ} (hτ : 0 < τ) :
-    Tendsto (fun S : ℝ ↦ bsV K r σ S τ - (S - K * Real.exp (-(r * τ)))) atTop (𝓝 0) := by
+    Tendsto (fun S : ℝ ↦ bsCallFormula K r σ S τ - (S - K * Real.exp (-(r * τ)))) atTop (𝓝 0) := by
   have hd := tendsto_bsd_S_atTop (K := K) (r := r) (σ := σ) hK hσ hτ
   have hd1 := hd.1
   have hd2 := hd.2
-  have hdcmp : (fun S : ℝ ↦ bsV K r σ S τ - (S - K * Real.exp (-(r * τ))))
+  have hdcmp : (fun S : ℝ ↦ bsCallFormula K r σ S τ - (S - K * Real.exp (-(r * τ))))
       = fun S ↦ -(S * Phi (-bsd1 S K r σ τ))
         + K * Real.exp (-(r * τ)) * Phi (-bsd2 S K r σ τ) := by
     funext S
-    rw [bsV, Phi_neg, Phi_neg]
+    rw [bsCallFormula, Phi_neg, Phi_neg]
     ring
   rw [hdcmp]
   have hbound : ∀ᶠ S in atTop,
@@ -194,12 +196,12 @@ theorem tendsto_bsV_S_atTop {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
   exact hfinal
 
 /-- **Deep out of the money**: the call tends to `0` as the spot tends to `0⁺`. -/
-theorem tendsto_bsV_S_zero {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
-    {τ : ℝ} (hτ : 0 < τ) : Tendsto (fun S : ℝ ↦ bsV K r σ S τ) (𝓝[>] 0) (𝓝 0) := by
+theorem tendsto_bsCallFormula_S_zero {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {τ : ℝ} (hτ : 0 < τ) : Tendsto (fun S : ℝ ↦ bsCallFormula K r σ S τ) (𝓝[>] 0) (𝓝 0) := by
   have hd := tendsto_bsd_S_atBot (K := K) (r := r) (σ := σ) hK hσ hτ
   have hd1 := hd.1
   have hd2 := hd.2
-  have hfun : (fun S : ℝ ↦ bsV K r σ S τ)
+  have hfun : (fun S : ℝ ↦ bsCallFormula K r σ S τ)
       = fun S ↦ S * Phi (bsd1 S K r σ τ) - K * Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ) :=
     funext fun S ↦ rfl
   have hterm1 : Tendsto (fun S : ℝ ↦ S * Phi (bsd1 S K r σ τ)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
@@ -212,8 +214,8 @@ theorem tendsto_bsV_S_zero {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
 
 /-- **The perpetual limit**: as the maturity tends to `+∞` with `r > 0`, the call tends to the
 spot `S`: the discount `K e^{−rτ}` dies and `Φ(d₁)` tends to `1`. -/
-theorem tendsto_bsV_tau_atTop {K σ : ℝ} (hK : 0 < K) {r : ℝ} (hr : 0 < r) (hσ : 0 < σ)
-    (S : ℝ) : Tendsto (fun τ : ℝ ↦ bsV K r σ S τ) atTop (𝓝 S) := by
+theorem tendsto_bsCallFormula_tau_atTop {K σ : ℝ} (hK : 0 < K) {r : ℝ} (hr : 0 < r) (hσ : 0 < σ)
+    (S : ℝ) : Tendsto (fun τ : ℝ ↦ bsCallFormula K r σ S τ) atTop (𝓝 S) := by
   have ha : 0 < r + σ ^ 2 / 2 := by positivity
   have hd1 : Tendsto (fun τ : ℝ ↦ bsd1 S K r σ τ) atTop atTop := by
     have hlb : ∀ᶠ τ in atTop,
@@ -252,10 +254,10 @@ theorem tendsto_bsV_tau_atTop {K σ : ℝ} (hK : 0 < K) {r : ℝ} (hr : 0 < r) (
       (Eventually.of_forall fun τ ↦ by
         simpa [mul_one] using mul_le_mul_of_nonneg_left (Phi_le_one _)
           (mul_nonneg hK.le (Real.exp_pos _).le))
-  have hfun : (fun τ : ℝ ↦ bsV K r σ S τ)
+  have hfun : (fun τ : ℝ ↦ bsCallFormula K r σ S τ)
       = fun τ ↦ S * Phi (bsd1 S K r σ τ) - K * Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ) :=
     funext fun τ ↦ rfl
   rw [hfun]
   simpa using hPhi.sub hterm
 
-end MathFin
+end MathFinLib
