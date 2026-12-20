@@ -29,6 +29,7 @@ unattainable triple such as $(2, 2, 2)$.
 
 * [Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], Calculation 18.7
 * [Embrechts, McNeil and Straumann (2002)][EmbrechtsMcNeilStraumann2002]
+* [R. B. Nelsen, *An Introduction to Copulas*][Nelsen2006], §5.1
 
 ## Tags
 

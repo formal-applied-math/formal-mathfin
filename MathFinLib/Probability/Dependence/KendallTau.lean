@@ -17,8 +17,9 @@ it depends only on the copula: for a random pair with continuous margins it is i
 strictly increasing transformations of each coordinate (Bagaria, §18.2, the remark "Correlation
 is not invariant"; Kendall's tau is the fix). The formula is the copula form of Kendall's tau of
 Nelsen's *An Introduction to Copulas* §5.1; the measure form `4∫∫ C(u, v) dC(u, v) − 1` was
-verified against two open secondary sources, the preprint Lu (2024, §3.1) and the Sarmanov
-survey of Blier-Wong (2026, §2).
+verified against two open secondary sources, the preprint Lu (2024), whose introduction states
+the integral representation, and Blier-Wong (2026), §2.3, which carries the general tau
+integral form.
 
 For every copula the tau lies in `[−1, 1]` (`neg_one_le_kendallTau`,
 `IsCopula.kendallTau_le_one`): the distribution function is at most `min(u₀, u₁)`, whose average
@@ -29,8 +30,8 @@ three fundamental copulas attain the ends and the middle: `1` for the comonotoni
 (`kendallTau_independenceCopula`). For the Farlie–Gumbel–Morgenstern family the tau is linear:
 `kendallTau (fgmCopula θ) = 2 * θ / 9` (`kendallTau_fgmCopula`), so the family reaches only
 `[−2/9, 2/9]` in tau, mirroring the `[−1/3, 1/3]` range of `spearmanRho_fgmCopula`; the value
-was checked against the open secondary sources above, which give `|τ| ≤ 2/9` with `τ` linear in
-`θ` (Blier-Wong (2026), §2).
+was checked against the open secondary sources above; the `|τ| ≤ 2/9` bound with `τ` linear in
+`θ` is stated in Blier-Wong (2026), §1.
 
 ## Main definitions
 
@@ -48,8 +49,9 @@ was checked against the open secondary sources above, which give `|τ| ≤ 2/9` 
 * [R. B. Nelsen, *An Introduction to Copulas*][Nelsen2006], §5.1
 * [Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], §18.2
 * [Y. Lu, *Kendall's tau and Spearman's rho for normal location-scale and skew-normal scale
-  mixture copulas*][Lu2024Kendall], §3.1
-* [C. Blier-Wong, *Stochastic representation of Sarmanov copulas*][BlierWong2026Sarmanov], §2
+  mixture copulas*][Lu2024Kendall], introduction
+* [C. Blier-Wong, *Stochastic representation of Sarmanov copulas*][BlierWong2026Sarmanov], §1, §2.3
+* [Embrechts, McNeil and Straumann (2002)][EmbrechtsMcNeilStraumann2002], §4.1, §5 (Example 5), §6.1
 
 ## Tags
 
