@@ -24,8 +24,9 @@ growth nor a sign restriction on payments is needed.
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
-  Problem 1.8.
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
+  Problems 1.8 and 1.10 (zero cash flows and nonuniqueness without transversality).
+  The result here compares two solutions for the same signed cash flows.
 
 ## Tags
 

@@ -29,7 +29,7 @@ uses Q-transversality. All conditions concern every valuation date.
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
   Theorems 2.2 and 2.3 (background).
 * [J. Laitenberger and A. Löffler, *The structure of the distributions of cash flows and
   discount rates in multiperiod valuation problems*][LaitenbergerLoeffler2006],

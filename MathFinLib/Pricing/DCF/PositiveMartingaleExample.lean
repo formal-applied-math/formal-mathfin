@@ -32,7 +32,7 @@ invoke Mathlib's general conditional expectation operator.
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
   Chapter 1 (background for this extension).
 
 ## Tags

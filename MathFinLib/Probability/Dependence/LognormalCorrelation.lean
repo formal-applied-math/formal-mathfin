@@ -21,7 +21,7 @@ $$\frac{e^{-\sigma_1\sigma_2} - 1}{\sqrt{(e^{\sigma_1^2} - 1)(e^{\sigma_2^2} - 1
 \mathrm{Corr}(X, Y) \le
 \frac{e^{\sigma_1\sigma_2} - 1}{\sqrt{(e^{\sigma_1^2} - 1)(e^{\sigma_2^2} - 1)}},$$
 
-and for $r^2 \le 1$ and nonzero $\sigma_1, \sigma_2$, the Gaussian coupling of parameter $r$ realizes
+and for $r^2 \le 1$ and nonzero $\sigma_1, \sigma_2$, the Gaussian coupling with parameter $r$ gives
 (`corr_lognormal_gaussianCoupling`, eq. (18.4))
 
 $$\mathrm{Corr}(X, Y) =
@@ -32,8 +32,8 @@ parameter $r$. It can differ from $r$, though the formula gives zero at $r = 0$.
 
 The marginals fix the means and variances. Only $E[XY]$ varies among the moments used
 to compute the correlation. The correlation increases with this cross moment. Its extremes over
-couplings with given margins are attained by the diagonal coupling $(Z, Z)$ and the anti-diagonal coupling
-$(Z, -Z)$: the joint distribution function of any coupling is squeezed between the $\min$ and
+couplings with given margins are attained by the diagonal coupling $(Z, Z)$ and the
+anti-diagonal coupling $(Z, -Z)$. Every joint distribution function lies between the $\min$ and
 $\max(\cdot + \cdot - 1, 0)$ forms of the two, and covariance is monotone in the joint
 distribution function (`covariance_le_covariance_of_cdf_le`, the covariance shape of the
 Fréchet–Hoeffding bounds). Under the diagonal coupling the product is $e^{(\sigma_1+\sigma_2)Z}$

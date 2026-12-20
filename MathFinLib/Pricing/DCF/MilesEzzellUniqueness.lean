@@ -22,8 +22,8 @@ uniqueness theorem applies to these payments and factors.
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
-  Problem 1.8 and Theorem 2.13 (infinite-life extension).
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
+  Problems 1.8 and 1.10 and Theorem 2.13 (background for the infinite-life extension).
 
 ## Tags
 

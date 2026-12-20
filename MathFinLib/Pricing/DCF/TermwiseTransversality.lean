@@ -22,7 +22,7 @@ CF the unlevered cash flows, k the WACC and r the tax-adjusted rate.
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
   Chapter 1 (background for this extension).
 
 ## Tags

@@ -34,7 +34,7 @@ For a negative coefficient the value may vanish at a valuation date.
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
   Theorem 2.13 (finite-horizon background for this example).
 
 ## Tags

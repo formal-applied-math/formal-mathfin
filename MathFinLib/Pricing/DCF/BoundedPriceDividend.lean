@@ -28,7 +28,7 @@ rates, change of measure or limit assumption enters the estimate.
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
   Chapter 1 (background for this extension).
 * [J. Laitenberger and A. Löffler, *The structure of the distributions of cash flows and
   discount rates in multiperiod valuation problems*][LaitenbergerLoeffler2006],

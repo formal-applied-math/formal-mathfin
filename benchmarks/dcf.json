@@ -272,11 +272,11 @@
         "lean": "import MathFinLib.Pricing.DCF.DCFValueUniqueness\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {M : Measure Ω} [IsProbabilityMeasure M]\n  {F : Filtration ℕ m} {CF V W : ℕ → Ω → ℝ} {k : ℕ → ℝ}\n\ntheorem dcf_valuation_eq_iff_conditional_transversality\n    (hCF : ∀ i, Integrable (CF (i+1)) M)\n    (hV : ∀ i, Integrable (V i) M) (hW : ∀ i, Integrable (W i) M)\n    (hknownV : ∀ i, Measurable[F i] (V i))\n    (hknownW : ∀ i, Measurable[F i] (W i))\n    (hgross : ∀ i, 1+k i ≠ 0)\n    (hstepV : ∀ i, (1+k i) • V i =ᵐ[M] M[CF (i+1) + V (i+1) | F i])\n    (hstepW : ∀ i, (1+k i) • W i =ᵐ[M] M[CF (i+1) + W (i+1) | F i])\n    (htvW : ∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>\n      (M[W (t+n) | F t]) ω / discountDenom k t (t+n)) atTop (𝓝 0)) :\n    (∀ t, V t =ᵐ[M] W t) ↔\n      (∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>\n        (M[V (t+n) | F t]) ω / discountDenom k t (t+n)) atTop (𝓝 0)) := by\n  exact MathFinLib.DCF.valuation_eq_iff_conditional_transversality hCF hV hW hknownV hknownW hgross hstepV hstepW htvW\n"
       },
       "metadata": {
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, Problem 1.8",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Problems 1.8 and 1.10",
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
-            "locator": "Problem 1.8"
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "Problems 1.8 and 1.10"
           }
         ],
         "formalization_status": "full",
@@ -292,10 +292,10 @@
         "lean": "import MathFinLib.Pricing.DCF.MilesEzzellDeterministicExample\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF MathFinLib.DCF.MilesEzzellDeterministicExample\nopen scoped Topology\n\ntheorem dcf_adjusted_continuation (c : ℝ) (t : ℕ) :\n    Tendsto (fun n : ℕ => value c (t+n)/(23/20:ℝ)^n) atTop\n      (𝓝 (c*(23/20:ℝ)^t)) := by\n  exact MathFinLib.DCF.MilesEzzellDeterministicExample.adjusted_continuation c t\n"
       },
       "metadata": {
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, Theorem 2.13",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Theorem 2.13 (background)",
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
+            "key": "KruschwitzLoefflerDCFDraft2026",
             "locator": "Theorem 2.13"
           }
         ],
@@ -312,10 +312,10 @@
         "lean": "import MathFinLib.Pricing.DCF.MilesEzzellExistence\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {M : Measure Ω} [IsProbabilityMeasure M]\n  {F : Filtration ℕ m} {CF : ℕ → Ω → ℝ} {g k A : ℕ → ℝ}\n\ntheorem dcf_milesEzzell_constant_value_exists\n    {τ : ℝ → ℝ} {Bu Xu : ℕ → Ω → ℝ} {gQ r τ₀ l : ℝ}\n    (hCF : ∀ i, Integrable (firmCashFlowAfterTax τ Bu Xu i) M)\n    (hknown : ∀ i, Measurable[F i] (firmCashFlowAfterTax τ Bu Xu i))\n    (hg : ∀ i, M[firmCashFlowAfterTax τ Bu Xu (i+1) | F i] =ᵐ[M]\n      (1+gQ) • firmCashFlowAfterTax τ Bu Xu i)\n    (hg0 : 0 ≤ 1+gQ) (hb : 0 < 1+(r-τ₀*r*l)) (hgb : gQ < r-τ₀*r*l) :\n    (∀ i, Integrable ((((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu i)) M) ∧\n    (∀ i, Measurable[F i] ((((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu i))) ∧\n    (∀ i, (1+(r-τ₀*r*l)) • (((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu i) =ᵐ[M]\n      M[firmCashFlowAfterTax τ Bu Xu (i+1) + (((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu (i+1)) | F i]) ∧\n    (∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>\n      (M[(((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu (t+n)) | F t]) ω /\n        discountDenom (fun _ => r-τ₀*r*l) t (t+n)) atTop (𝓝 0)) := by\n  exact MathFinLib.DCF.milesEzzell_constant_value_exists hCF hknown hg hg0 hb hgb\n"
       },
       "metadata": {
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, Theorem 2.13",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Theorem 2.13 (background)",
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
+            "key": "KruschwitzLoefflerDCFDraft2026",
             "locator": "Theorem 2.13"
           }
         ],
@@ -332,10 +332,10 @@
         "lean": "import MathFinLib.Pricing.DCF.MilesEzzellResidual\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]\n  {F : Filtration ℕ m} {CF W : ℕ → Ω → ℝ} {H : Ω → ℝ}\n  {t : ℕ} {a b k B : ℝ}\n\ntheorem dcf_milesEzzell_residual_identity\n    {τ : ℝ → ℝ} {Bu Xu : ℕ → Ω → ℝ} {r τ₀ l : ℝ}\n    (hequiv : MathFinLib.IsEquivProbMeasure P Q)\n    (hk : 1+k ≠ 0) (hr : 1+r ≠ 0)\n    (hWne : ∀ᵐ ω ∂P, W t ω ≠ 0)\n    (hCP : Integrable (firmCashFlowAfterTax τ Bu Xu (t+1)) P)\n    (hCQ : Integrable (firmCashFlowAfterTax τ Bu Xu (t+1)) Q)\n    (hHP : Integrable H P) (hHQ : Integrable H Q)\n    (hdec : W (t+1) =ᵐ[Q] B • firmCashFlowAfterTax τ Bu Xu (t+1) + H)\n    (hc : Q[firmCashFlowAfterTax τ Bu Xu (t+1) | F t] =ᵐ[Q]\n      ((1+r)/(1+k)) • P[firmCashFlowAfterTax τ Bu Xu (t+1) | F t])\n    (hw : (1+(r-τ₀*r*l)) • W t =ᵐ[Q]\n      Q[firmCashFlowAfterTax τ Bu Xu (t+1) + W (t+1) | F t]) :\n    waccCostOfCapital P F τ Bu Xu W t =ᵐ[P] fun ω =>\n      (1+k)*(1+(r-τ₀*r*l))/(1+r)-1 +\n        ((P[H | F t]) ω - ((1+k)/(1+r)) * (Q[H | F t]) ω) / W t ω := by\n  exact MathFinLib.DCF.milesEzzell_residual_identity hequiv hk hr hWne hCP hCQ hHP hHQ hdec hc hw\n"
       },
       "metadata": {
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, Theorems 2.3 and 2.13",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Theorems 2.3 and 2.13 (background)",
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
+            "key": "KruschwitzLoefflerDCFDraft2026",
             "locator": "Theorems 2.3 and 2.13"
           }
         ],
@@ -352,10 +352,10 @@
         "lean": "import MathFinLib.Pricing.DCF.PerpetualAdjustmentProof\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]\n  {F : Filtration ℕ m} {CF V W : ℕ → Ω → ℝ} {g k a b A B : ℕ → ℝ}\nvariable {τ : ℝ → ℝ} {τ₀ : ℝ} {Bu Bl Xu Xl D Vu Vl : ℕ → Ω → ℝ}\n  {r l : ℕ → ℝ}\n\ntheorem dcf_milesEzzell_perpetual_from_unlevered\n    (hequiv : MathFinLib.IsEquivProbMeasure P Q)\n    (hrate : ∀ z, τ z = τ₀)\n    (hbase : ∀ i ω, Bl (i+1) ω = Bu (i+1) ω - debtInterest D r (i+1) ω)\n    (hpre : ∀ i ω, Xu (i+1) ω = Xl (i+1) ω)\n    (hu : ∀ T, ValuationInputs P F (firmCashFlowAfterTax τ Bu Xu) Vu k T)\n    (huQ : ∀ T, ValuationInputs Q F (firmCashFlowAfterTax τ Bu Xu) Vu r T)\n    (hlQ : ∀ T, ValuationInputs Q F (firmCashFlowAfterTax τ Bl Xl) Vl r T)\n    (hP : ∀ i, Integrable (firmCashFlowAfterTax τ Bu Xu i) P)\n    (hQ : ∀ i, Integrable (firmCashFlowAfterTax τ Bu Xu i) Q)\n    (hknown : ∀ i, Measurable[F i] (firmCashFlowAfterTax τ Bu Xu i))\n    (hD : ∀ i, Integrable (D i) Q)\n    (hDknown : ∀ i, Measurable[F i] (D i))\n    (hratio : ∀ i, debtRatio D Vl i =ᵐ[Q] fun _ => l i)\n    (hg : ∀ i, P[firmCashFlowAfterTax τ Bu Xu (i+1) | F i] =ᵐ[P]\n      (1+g i) • firmCashFlowAfterTax τ Bu Xu i)\n    (hposg : ∀ i, 0 ≤ 1+g i) (hposk : ∀ i, 0 < 1+k i)\n    (hadj : ∀ i, 1+(r i-τ₀*r i*l i) ≠ 0)\n    (hLA : ∀ i, Tendsto (fun n => cashFlowValueMultiplier g k i (i+n)) atTop (𝓝 (A i)))\n    (hLB : ∀ i, Tendsto (fun n => cashFlowValueMultiplier\n      (fun j => (1+r j)*(1+g j)/(1+k j)-1)\n      (fun j => r j-τ₀*r j*l j) i (i+n)) atTop (𝓝 (B i)))\n    (htu : ∀ i, ∀ᵐ ω ∂P, Tendsto (fun n =>\n      (P[Vu (i+n) | F i]) ω / discountDenom k i (i+n)) atTop (𝓝 0))\n    (htl : ∀ i, ∀ᵐ ω ∂Q, Tendsto (fun n =>\n      (Q[Vl (i+n) | F i]) ω /\n        discountDenom (fun j => r j-τ₀*r j*l j) i (i+n)) atTop (𝓝 0)) :\n    ∀ i, waccCostOfCapital P F τ Bu Xu Vl i =ᵐ[P]\n      fun _ => (1+k i)*(1-τ₀*r i*l i/(1+r i))-1 := by\n  exact MathFinLib.DCF.milesEzzell_perpetual_from_unlevered hequiv hrate hbase hpre hu huQ hlQ hP hQ hknown hD hDknown hratio hg hposg hposk hadj hLA hLB htu htl\n"
       },
       "metadata": {
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, Theorem 2.13",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Theorem 2.13 (background)",
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
+            "key": "KruschwitzLoefflerDCFDraft2026",
             "locator": "Theorem 2.13"
           }
         ],
@@ -373,10 +373,10 @@
         "lean": "import MathFinLib.Pricing.DCF.MilesEzzellUniqueness\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {M : Measure Ω} [IsProbabilityMeasure M] {F : Filtration ℕ m}\n  {V W : ℕ → Ω → ℝ}\n\ntheorem dcf_milesEzzell_values_eq_iff_adjusted_transversality\n    {τ : ℝ → ℝ} {τ₀ : ℝ} {Bu Xu : ℕ → Ω → ℝ} {r l : ℕ → ℝ}\n    (hCF : ∀ i, Integrable (firmCashFlowAfterTax τ Bu Xu (i+1)) M)\n    (hV : ∀ i, Integrable (V i) M) (hW : ∀ i, Integrable (W i) M)\n    (hknownV : ∀ i, Measurable[F i] (V i))\n    (hknownW : ∀ i, Measurable[F i] (W i))\n    (hgross : ∀ i, 1+(r i-τ₀*r i*l i) ≠ 0)\n    (hstepV : ∀ i, (1+(r i-τ₀*r i*l i)) • V i =ᵐ[M]\n      M[firmCashFlowAfterTax τ Bu Xu (i+1) + V (i+1) | F i])\n    (hstepW : ∀ i, (1+(r i-τ₀*r i*l i)) • W i =ᵐ[M]\n      M[firmCashFlowAfterTax τ Bu Xu (i+1) + W (i+1) | F i])\n    (htvW : ∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>\n      (M[W (t+n) | F t]) ω /\n        discountDenom (fun j => r j-τ₀*r j*l j) t (t+n)) atTop (𝓝 0)) :\n    (∀ t, V t =ᵐ[M] W t) ↔\n      (∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>\n        (M[V (t+n) | F t]) ω /\n          discountDenom (fun j => r j-τ₀*r j*l j) t (t+n)) atTop (𝓝 0)) := by\n  exact MathFinLib.DCF.milesEzzell_values_eq_iff_adjusted_transversality hCF hV hW hknownV hknownW hgross hstepV hstepW htvW\n"
       },
       "metadata": {
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, Theorem 2.13",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Theorem 2.13 (background)",
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
+            "key": "KruschwitzLoefflerDCFDraft2026",
             "locator": "Theorem 2.13"
           }
         ],
@@ -393,10 +393,10 @@
         "lean": "import MathFinLib.Pricing.DCF.BoundedPriceDividend\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {M : Measure Ω} [IsProbabilityMeasure M] {F : Filtration ℕ m}\n  {CF V : ℕ → Ω → ℝ} {k : ℕ → ℝ} {A : ℝ} {t : ℕ}\n\ntheorem dcf_bounded_price_dividend\n  (ha : 0 < A)\n  (hc : ∀ i, Integrable (CF (i+1)) M)\n  (hv : ∀ i, Integrable (V i) M)\n  (ht : Measurable[F t] (V t))\n  (hn : ∀ i, 0 ≤ᵐ[M] V i)\n  (hb : ∀ i, V (i+1) ≤ᵐ[M] A • CF (i+1))\n  (hk : ∀ i, 0 < 1 + k i)\n  (hp : ∀ i, (1+k i) • V i =ᵐ[M] M[CF (i+1) + V (i+1) | F i]) :\n    ∀ᵐ w ∂M, Tendsto (fun n =>\n      (M[V (t+n) | F t]) w / discountDenom k t (t+n)) atTop (𝓝 0) := by\n  exact MathFinLib.DCF.BoundedRatio.transversality ha hc hv ht hn hb hk hp\n"
       },
       "metadata": {
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, Chapter 1",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Chapter 1",
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
+            "key": "KruschwitzLoefflerDCFDraft2026",
             "locator": "Chapter 1"
           }
         ],
@@ -433,10 +433,10 @@
         "lean": "import MathFinLib.Pricing.DCF.PositiveMartingaleExample\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\nopen MathFinLib.DCF.PositiveDCFExample\n\ntheorem dcf_positive_martingale_limits :\n    (∀ t w, Tendsto (discounted true t w) atTop (𝓝 0)) ∧\n    (∀ w, ¬ Tendsto (discounted false 0 w) atTop (𝓝 0)) := by\n  exact MathFinLib.DCF.PositiveDCFExample.counterexample\n"
       },
       "metadata": {
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, Chapter 1",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Chapter 1",
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
+            "key": "KruschwitzLoefflerDCFDraft2026",
             "locator": "Chapter 1"
           }
         ],

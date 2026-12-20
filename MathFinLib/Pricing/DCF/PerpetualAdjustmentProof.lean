@@ -29,7 +29,7 @@ continuation limits for the source and target value processes.
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
   Theorems 2.3 and 2.13.
 
 ## Tags
