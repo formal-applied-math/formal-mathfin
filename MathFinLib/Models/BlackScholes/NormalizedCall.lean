@@ -48,6 +48,7 @@ lemma bsd1_eq_neg_sub (S K r : ℝ) {σ T : ℝ} (hσ : σ ≠ 0) (hT : 0 < T) :
   have hs : √T ≠ 0 := (Real.sqrt_pos.2 hT).ne'
   rw [bsd1, hlog]
   field_simp
+  rw [Real.sq_sqrt hT.le]
   ring
 
 end MathFinLib

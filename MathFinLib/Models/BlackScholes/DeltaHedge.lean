@@ -385,7 +385,7 @@ theorem bs_delta_hedge_replication {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ :
       Real.exp (-(r * t)) * bsCallFormula K r σ (gbmValue S₀ r σ t (B t ω)) (T - t) =
         bsCallFormula K r σ S₀ T + predItoIntegral (μ := μ) T' hBmeas
           (deltaHedgeIntegrand_isStronglyPredictable hBmeas hBcont K r σ S₀ T) t ω := by
-  filter_upwards [bsCallPrice_delta_hedge_replication hB hBmeas hBcont hK hσ hS₀ T' hT']
+  filter_upwards [bsCallPrice_delta_hedge_replication (r := r) hB hBmeas hBcont hK hσ hS₀ T' hT']
     with ω h t ht
   have htime : (t : ℝ) < T := (NNReal.coe_le_coe.2 ht.2).trans_lt hT'
   have hT : 0 < T := (NNReal.coe_nonneg T').trans_lt hT'
