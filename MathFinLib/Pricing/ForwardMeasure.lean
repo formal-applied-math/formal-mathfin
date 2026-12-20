@@ -85,6 +85,15 @@ Bochner junk value `0` and this is not a price measure. -/
 noncomputable def forwardMeasure (Q : Measure Ω) (B : Ω → ℝ) : Measure Ω :=
   numeraireMeasure Q B (fun _ ↦ (1 : ℝ)) 1 (∫ ω, 1 / B ω ∂Q)
 
+/-- The forward measure has the terminal discount factor divided by its expectation as density. -/
+theorem forwardMeasure_eq_withDensity (Q : Measure Ω) (B : Ω → ℝ) :
+    forwardMeasure Q B = Q.withDensity
+      (fun ω ↦ ENNReal.ofReal ((1 / B ω) / (∫ v, 1 / B v ∂Q))) := by
+  unfold forwardMeasure numeraireMeasure
+  congr 1
+  funext ω
+  simp only [numeraireDensity, mul_one, div_div, mul_comm]
+
 /-- The integral `P(0, T) = 𝔼[1/B_T]` of a positive integrable discount factor is positive. -/
 lemma integral_one_div_pos {Q : Measure Ω} [IsProbabilityMeasure Q] {B : Ω → ℝ}
     (hB : ∀ ω, 0 < B ω) (hint : Integrable (fun ω ↦ 1 / B ω) Q) :

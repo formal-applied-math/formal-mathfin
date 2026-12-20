@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Models.BlackScholes.AsianGeometricN
+public import MathFinLib.Models.BlackScholes.Price
 public import MathFinLib.Models.BlackScholes.PDE
 
 /-!
@@ -181,6 +182,20 @@ theorem geomAsianN_bsCallFormula_le_arith (hB : IsPreBrownianReal B μ) (T : ℝ
         ((integrable_arithAsian_payoff hB τ S₀ K r σ).const_mul _)
         (ae_of_all _ fun ω ↦ mul_le_mul_of_nonneg_left
           (asian_payoff_geom_le_arith_n _ (fun i ↦ by positivity) hn K) (Real.exp_pos _).le)
+
+/-- The lower bound on the arithmetic Asian call written in the canonical vanilla price. -/
+theorem geomAsianN_bsCallPrice_le_arith (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
+    {n : ℕ} (hn : 0 < n) (τ : Fin n → ℝ≥0) (hτT : ∀ i, τ i ≤ T)
+    (S₀ K r σ Tmat : ℝ) (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hTmat : 0 < Tmat)
+    (hV : 0 < geomAsianVar τ) :
+    bsCallPrice K r (geomAsianEffVol σ Tmat τ) (geomAsianEffSpot S₀ r σ Tmat τ) Tmat ≤
+      ∫ ω, Real.exp (-r * Tmat) *
+        max ((∑ i, S₀ * Real.exp ((r - σ ^ 2 / 2) * (τ i : ℝ) + σ * B (τ i) ω)) / n - K) 0
+        ∂μ := by
+  have hS : 0 < geomAsianEffSpot S₀ r σ Tmat τ := mul_pos hS₀ (Real.exp_pos _)
+  have hvol : 0 < geomAsianEffVol σ Tmat τ := mul_pos hσ (Real.sqrt_pos.2 (div_pos hV hTmat))
+  rw [bsCallPrice_eq_formula hS hK hvol hTmat]
+  exact geomAsianN_bsCallFormula_le_arith hB T hn τ hτT S₀ K r σ Tmat hS₀ hK hσ hTmat hV
 
 end PriceBound
 

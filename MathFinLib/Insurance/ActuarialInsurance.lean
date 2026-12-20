@@ -40,6 +40,10 @@ standard deviation of `X`.
 * `variancePremium_ge_mean`: for `0 ≤ α` and `0 ≤ σ²`, the variance premium is at least `μ`.
 * `stdDevPremium_ge_mean`: for `0 ≤ β` and `0 ≤ σ`, the standard-deviation premium is at least `μ`.
 
+## References
+
+* [Kaas, Goovaerts, Dhaene and Denuit, *Modern Actuarial Risk Theory*][KaasEtAl2008], §5.3.
+
 ## Tags
 
 premium principle, expected value principle, variance principle, standard deviation principle,

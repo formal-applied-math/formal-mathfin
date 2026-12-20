@@ -144,6 +144,7 @@ favor of Mathlib equivalents). Phase 30 (Bridge A,
 
 | # | Name | File | Status |
 |---|------|------|--------|
+| HJM.157 | `HasExponentialVol.shortRate_sde`, `bond_eq_hullWhite`, `bond_eq_vasicek_discount` | [HJMExponential](../MathFinLib/Models/Rates/HJMExponential.lean) | Exponential HJM volatility and compatible initial data give a Hull–White short-rate modification and conditional bond price. Constant forcing recovers `vasicekBondPrice_affine` at the observed rate. [Hypotheses](coverage.md#exponential-hjm-volatility-and-affine-bonds-issue-157) |
 | A | `BSCallHyp.of_isPreBrownian` | `Models/BlackScholes/BSCallHypFromBrownian.lean` | NEW (phase 30) |
 | A.2 | `BachelierHyp.of_isPreBrownian` | (same file) | NEW (phase 30) |
 | — | Core scaling lemma `scaled_isPreBrownian_eval_law` | (same file) | NEW (phase 30) |

@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Models.LocalVol.ForwardSmile
+public import MathFinLib.Models.BlackScholes.NormalizedCall
 public import MathFinLib.Probability.Gaussian.NormalTail
 
 /-!

@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Jumps.CompoundPoissonMGF
 public import MathFinLib.Models.BlackScholes.Forward
+public import MathFinLib.Models.BlackScholes.Price
 public import MathFinLib.Models.BlackScholes.Put
 public import MathFinLib.Models.BlackScholes.PutGreeks
 public import MathFinLib.Models.ModelFree.PriceBounds
@@ -297,6 +298,34 @@ theorem jumpDiffusion_put_eq_integral_bsPutFormula {S_0 K r σ T : ℝ} {Z Y : �
     (integrable_jumpDiffusion_put_payoff (S_0 := S_0) (K := K) (r := r) (σ := σ) (T := T)
       hZ hYZ hexp)
     fun _ hS ↦ integral_bsPut_payoff_eq_bsPutFormula ⟨⟨hS, hσ, hT, hZ⟩, hK⟩
+
+/-- The jump-diffusion call integrates the canonical vanilla value at the jump-adjusted spot. -/
+theorem jumpDiffusion_call_eq_integral_bsCallPrice {S_0 K r σ T : ℝ} {Z Y : Ω → ℝ}
+    (hZ : HasLaw Z (gaussianReal 0 1) Q) (hY : AEMeasurable Y Q) (hYZ : IndepFun Y Z Q)
+    (hexp : Integrable (fun ω ↦ rexp (Y ω)) Q) (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
+    (hT : 0 < T) :
+    ∫ ω, rexp (-r * T)
+        * max (S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * Real.sqrt T * Z ω + Y ω) - K) 0 ∂Q
+      = ∫ ω, bsCallPrice K r σ (S_0 * rexp (Y ω)) T ∂Q := by
+  calc
+    _ = ∫ ω, bsCallFormula K r σ (S_0 * rexp (Y ω)) T ∂Q :=
+      jumpDiffusion_call_eq_integral_bsCallFormula hZ hY hYZ hexp hS_0 hK hσ hT
+    _ = _ := integral_congr_ae (ae_of_all _ fun ω ↦
+      (bsCallPrice_eq_formula (mul_pos hS_0 (Real.exp_pos _)) hK hσ hT).symm)
+
+/-- The jump-diffusion put integrates the canonical vanilla value at the jump-adjusted spot. -/
+theorem jumpDiffusion_put_eq_integral_bsPutPrice {S_0 K r σ T : ℝ} {Z Y : Ω → ℝ}
+    (hZ : HasLaw Z (gaussianReal 0 1) Q) (hY : AEMeasurable Y Q) (hYZ : IndepFun Y Z Q)
+    (hexp : Integrable (fun ω ↦ rexp (Y ω)) Q) (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
+    (hT : 0 < T) :
+    ∫ ω, rexp (-r * T)
+        * max (K - S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * Real.sqrt T * Z ω + Y ω)) 0 ∂Q
+      = ∫ ω, bsPutPrice K r σ (S_0 * rexp (Y ω)) T ∂Q := by
+  calc
+    _ = ∫ ω, bsPutFormula K r σ (S_0 * rexp (Y ω)) T ∂Q :=
+      jumpDiffusion_put_eq_integral_bsPutFormula hZ hY hYZ hexp hS_0 hK hσ hT
+    _ = _ := integral_congr_ae (ae_of_all _ fun ω ↦
+      (bsPutPrice_eq_formula (mul_pos hS_0 (Real.exp_pos _)) hK hσ hT).symm)
 
 /-- **The discounted terminal price** of a jump-diffusion with an independent jump part `Y` has
 mean `S₀ · 𝔼[e^Y]`: the discounted diffusion factor has mean `S₀`
@@ -604,6 +633,24 @@ theorem put_poisson_mixture (h : JumpDiffusionHyp Q Λ Z N J)
   simp_rw [jumpDiffusionTerminal_eq]
   exact integrable_jumpDiffusion_put_payoff h.Z_law (h.indepFun_jumpPart κ)
     (h.integrable_exp_jumpPart hJ κ)
+
+/-- The two call-price mixtures over the compound jump and the Poisson count.
+Each conditional vanilla option uses the canonical Black–Scholes value. -/
+theorem call_price_mixtures (h : JumpDiffusionHyp Q Λ Z N J)
+    (hJ : Integrable (fun ω ↦ rexp (J 0 ω)) Q) {S_0 K r σ T : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K)
+    (hσ : 0 < σ) (hT : 0 < T) (κ : ℝ) :
+    (∫ ω, rexp (-r * T)
+        * max (jumpDiffusionTerminal S_0 r σ T κ (Z ω) (N ω) (fun i ↦ J i ω) - K) 0 ∂Q
+      = ∫ ω, bsCallPrice K r σ (S_0 * rexp (-κ + compoundSum N J ω)) T ∂Q) ∧
+    (∫ ω, rexp (-r * T)
+        * max (jumpDiffusionTerminal S_0 r σ T κ (Z ω) (N ω) (fun i ↦ J i ω) - K) 0 ∂Q
+      = ∫ n, ∫ ω, bsCallPrice K r σ (S_0 * rexp (-κ + ∑ i ∈ Finset.range n, J i ω)) T ∂Q
+          ∂(poissonMeasure Λ)) := by
+  have he (y : ℝ) : bsCallPrice K r σ (S_0 * rexp y) T = bsCallFormula K r σ (S_0 * rexp y) T :=
+    bsCallPrice_eq_formula (mul_pos hS_0 (Real.exp_pos _)) hK hσ hT
+  constructor
+  · simpa only [he] using h.call_eq_integral_bsCallFormula hJ hS_0 hK hσ hT κ
+  · simpa only [he] using h.call_poisson_mixture hJ hS_0 hK hσ hT κ
 
 end JumpDiffusionHyp
 

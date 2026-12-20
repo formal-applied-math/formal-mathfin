@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFinLib.Models.LocalVol.ForwardSmile
+public import MathFinLib.Models.BlackScholes.NormalizedCall
 public import MathFinLib.Probability.Gaussian.NormalQuantile
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
@@ -39,7 +39,7 @@ nonnegative exactly when the ATM pillar does not exceed the wing midpoint.
 
 The second half is the strike substrate the delta parametrization rests on, on the flat
 (single-volatility) Black slice in the library's `(k, w)` coordinates (log-moneyness `k`,
-total variance `w`, as in `MathFinLib.Models.LocalVol.ForwardSmile`): the driftless forward
+total variance `w`, as in `MathFinLib.Models.BlackScholes.NormalizedCall`): the driftless forward
 delta of the flat call at log-strike `k` is `Φ(d₊)` (BRSD eq. (4); here via the library's
 `hasDerivAt_bsCallFormula_S`), so the `Φ(z)`-delta strike is `k = w/2 − √w·z`, it exists and is
 unique, the `Δ`-call and `Δ`-put strikes are reflections of each other about the ATM

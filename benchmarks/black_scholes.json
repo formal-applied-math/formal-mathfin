@@ -1382,11 +1382,11 @@
     },
     {
       "id": "mf-bsP-le-K-disc",
-      "name": "Black–Scholes Put Formula Upper Bound",
-      "description": "For nonnegative spot and strike the analytic put formula on real parameters is bounded above by K exp(−rτ). The statement uses the real formula and its discount for every real τ.",
+      "name": "Black–Scholes Put Price Upper Bound",
+      "description": "For nonnegative spot and strike the canonical Black–Scholes put is bounded by the strike discounted to time zero. The canonical maturity is the nonnegative part of the supplied horizon.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.ModelFree.PriceBounds\n\nopen MathFinLib\n\ntheorem bsPutFormula_le_K_disc_thm (K r σ S τ : ℝ) (hS : 0 ≤ S) (hK : 0 ≤ K) :\n    MathFinLib.bsPutFormula K r σ S τ ≤ K * Real.exp (-(r * τ)) :=\n  MathFinLib.bsPutFormula_le_K_disc K r σ S τ hS hK\n"
+        "lean": "import MathFinLib.Models.BlackScholes.Price\n\nopen MathFinLib\n\ntheorem bsPutPrice_le_discounted_strike_thm (K r σ S τ : ℝ) (hS : 0 ≤ S) (hK : 0 ≤ K) :\n    bsPutPrice K r σ S τ ≤ K * Real.exp (-r * τ.toNNReal) :=\n  bsPutPrice_le_discounted_strike K r σ S τ hS hK\n"
       },
       "metadata": {
         "chapter": 9,
@@ -1402,32 +1402,32 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof from K·e^{-rτ}·Φ(-d₂) ≤ K·e^{-rτ} and S·Φ(-d₁) ≥ 0. Lives in MathFinLib/Models/ModelFree/PriceBounds.lean. Axioms-clean."
+        "formalization_scope": "The bound follows from canonical put–call parity and the call's upper bound by the spot. It applies at zero volatility and maturity as well."
       }
     },
     {
       "id": "mf-box-spread-identity",
-      "name": "Box Spread Identity for the Black–Scholes Closed Forms",
-      "description": "For real inputs, the Black–Scholes call and put formulas satisfy the algebraic box spread identity C(K₁)−C(K₂)+P(K₂)−P(K₁)=(K₂−K₁) exp(−rτ).",
+      "name": "Box Spread Identity for the Canonical Black–Scholes Prices",
+      "description": "The canonical Black–Scholes call and put prices at two strikes give the discounted strike difference. The discount uses the nonnegative part of the horizon.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.ModelFree.PriceBounds\n\nopen MathFinLib\n\ntheorem box_spread_thm (K₁ K₂ r σ S τ : ℝ) :\n    (MathFinLib.bsCallFormula K₁ r σ S τ - MathFinLib.bsPutFormula K₁ r σ S τ) -\n      (MathFinLib.bsCallFormula K₂ r σ S τ - MathFinLib.bsPutFormula K₂ r σ S τ) =\n      (K₂ - K₁) * Real.exp (-(r * τ)) :=\n  MathFinLib.box_spread_identity K₁ K₂ r σ S τ\n"
+        "lean": "import MathFinLib.Models.BlackScholes.Price\n\nopen MathFinLib\n\ntheorem box_spread_thm (K₁ K₂ r σ S τ : ℝ) :\n    (bsCallPrice K₁ r σ S τ - bsPutPrice K₁ r σ S τ) -\n      (bsCallPrice K₂ r σ S τ - bsPutPrice K₂ r σ S τ) =\n        (K₂ - K₁) * Real.exp (-r * τ.toNNReal) :=\n  bsCallPut_boxSpread K₁ K₂ r σ S τ\n"
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Box spread pricing (Hull 11th ed., §12.3; Cohen 1985)",
+        "reference": "Box spread pricing (Hull 11th ed., §12.3; Billingsley and Chance 1985)",
         "citations": [
           {
             "key": "Hull",
             "locator": "§12.3"
           },
           {
-            "key": "Cohen1985"
+            "key": "BillingsleyChance1985"
           }
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via two applications of put-call parity + linarith. Lives in MathFinLib/Models/ModelFree/PriceBounds.lean. Axioms-clean."
+        "formalization_scope": "Two applications of canonical put–call parity price the box spread. The payoff-level result is Contracts.value_boxSpread, which applies to any measure, deflator and asset process."
       }
     },
     {
@@ -2361,7 +2361,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.discountedCallBrownian_heat_equation and MathFinLib.hasDerivAt_discountedCallBrownian_x (MathFinLib/Models/BlackScholes/PDEFromIto.lean). The discounted price equals e^{−rT}·feynmanU(ξ ↦ (e^ξ − K)⁺)(σ²(T − t), log S₀ + (r − σ²/2)T + σx) (bsCallFormula_eq_discount_feynmanU); ∂_t moves only the time slot and ∂_x only the space slot, so the heat equation on deriv values (deriv_feynmanU_t_eq_half_deriv_deriv) gives the result. The delta identity is hasDerivAt_bsCallFormula_S composed with ∂_x gbmValue. SCOPE: the pointwise PDE for t < T; the Itô-integral representation of f(t, B_t), which needs growth bounds up to third order and a localization away from T, is not proved."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.discountedCallBrownian_heat_equation and MathFinLib.hasDerivAt_discountedCallBrownian_x (MathFinLib/Models/BlackScholes/PDEFromIto.lean). The discounted price equals e^{−rT}·feynmanU(ξ ↦ (e^ξ − K)⁺)(σ²(T − t), log S₀ + (r − σ²/2)T + σx) (discountedCallBrownian_eq_heatFlow); ∂_t moves only the time slot and ∂_x only the space slot, so the heat equation on deriv values (deriv_feynmanU_t_eq_half_deriv_deriv) gives the result. The delta identity is hasDerivAt_bsCallPrice_S composed with ∂_x gbmValue. SCOPE: the pointwise PDE for t < T; the Itô-integral representation of f(t, B_t), which needs growth bounds up to third order and a localization away from T, is not proved."
       }
     },
     {
@@ -2637,10 +2637,10 @@
     {
       "id": "mf-bs-delta-hedge-replication",
       "name": "Black-Scholes Delta Hedge Replicates the Call (Discounted Identity on [0, T'])",
-      "description": "Let B be a Brownian motion with continuous paths (pre-Brownian under a probability measure, every path continuous), S_t = S_0 exp((r - sigma^2/2) t + sigma B_t) the risk-neutral stock, K, sigma, S_0 > 0, and T' < T. Writing C(t, S) = bsCallFormula K r sigma S (T - t) for the Black-Scholes call price, almost surely and for all t in [0, T'] at once, e^{-rt} C(t, S_t) = C(0, S_0) + I_t, where I is the library's predictable Ito integral predItoIntegral on [0, T'] of the predictable integrand sigma e^{-rs} S_s Phi(d_1(S_s, T - s)), the delta Phi(d_1) of the call times the diffusion coefficient of the discounted stock. So the discounted call value is the initial price plus the gains from holding the delta of shares. The identity is on [0, T'] for T' strictly below T (the delta is discontinuous at maturity); the behaviour at T is the separate statement mf-bs-call-value-tends-to-payoff. Not proved: the identity up to t = T, that the hedge is an admissible self-financing strategy as a structure, or that I equals the integral of the delta against the discounted stock as a semimartingale integrator.",
+      "description": "Let B be a Brownian motion with continuous paths (pre-Brownian under a probability measure, every path continuous), S_t = S_0 exp((r - sigma^2/2) t + sigma B_t) the risk-neutral stock, K, sigma, S_0 > 0, and T' < T. Writing C(t, S) = bsCallPrice K r sigma S (T - t) for the Black-Scholes call price, almost surely and for all t in [0, T'] at once, e^{-rt} C(t, S_t) = C(0, S_0) + I_t, where I is the library's predictable Ito integral predItoIntegral on [0, T'] of the predictable integrand sigma e^{-rs} S_s Phi(d_1(S_s, T - s)), the delta Phi(d_1) of the call times the diffusion coefficient of the discounted stock. So the discounted call value is the initial price plus the gains from holding the delta of shares. The identity is on [0, T'] for T' strictly below T (the delta is discontinuous at maturity); the behaviour at T is the separate statement mf-bs-call-value-tends-to-payoff. Not proved: the identity up to t = T, that the hedge is an admissible self-financing strategy as a structure, or that I equals the integral of the delta against the discounted stock as a semimartingale integrator.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.DeltaHedge\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n\n/-- The discounted call value along the risk-neutral stock is the initial price plus the gains of\nthe delta hedge, on `[0, T']` for every `T' < T`. -/\ntheorem bs_delta_hedge_replication' {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    {K r σ S₀ T : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hS₀ : 0 < S₀) (T' : ℝ≥0) (hT' : (T' : ℝ) < T) :\n    ∀ᵐ ω ∂μ, ∀ t ∈ Set.Icc (0 : ℝ≥0) T',\n      Real.exp (-(r * t)) * bsCallFormula K r σ (gbmValue S₀ r σ t (B t ω)) (T - t) =\n        bsCallFormula K r σ S₀ T + predItoIntegral (μ := μ) T' hBmeas\n          (deltaHedgeIntegrand_isStronglyPredictable hBmeas hBcont K r σ S₀ T) t ω :=\n  MathFinLib.bs_delta_hedge_replication hB hBmeas hBcont hK hσ hS₀ T' hT'\n"
+        "lean": "import MathFinLib.Models.BlackScholes.DeltaHedge\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n\n/-- The discounted call value along the risk-neutral stock is the initial price plus the gains of\nthe delta hedge, on `[0, T']` for every `T' < T`. -/\ntheorem bs_delta_hedge_replication' {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    {K r σ S₀ T : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hS₀ : 0 < S₀) (T' : ℝ≥0) (hT' : (T' : ℝ) < T) :\n    ∀ᵐ ω ∂μ, ∀ t ∈ Set.Icc (0 : ℝ≥0) T',\n      Real.exp (-(r * t)) * bsCallPrice K r σ (gbmValue S₀ r σ t (B t ω)) (T - t) =\n        bsCallPrice K r σ S₀ T + predItoIntegral (μ := μ) T' hBmeas\n          (deltaHedgeIntegrand_isStronglyPredictable hBmeas hBcont K r σ S₀ T) t ω :=\n  MathFinLib.bsCallPrice_delta_hedge_replication hB hBmeas hBcont hK hσ hS₀ T' hT'\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2656,7 +2656,7 @@
         ],
         "difficulty": "research",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. bs_delta_hedge_replication in MathFinLib/Models/BlackScholes/DeltaHedge.lean applies Ito's formula as an identity of processes (ItoFormulaAdapted.ito_formula_adapted_unbounded_process) to the discounted call value in the Brownian coordinate f(t, x) = e^{-rt} C(t, S(t, x)) of Models/BlackScholes/PDEFromIto: its drift f_t + (1/2) f_xx vanishes by the Black-Scholes PDE (discountedCallBrownian_heat_equation) and its x-derivative is the hedge integrand (hasDerivAt_discountedCallBrownian_x). The call price is singular at t = T while the formula needs partials continuous on all of R x R, so f is composed with a smooth time cap equal to the identity up to T' and below T everywhere, and the identity is read at t <= T'. SCOPE: the integral is the library's predItoIntegral (horizon T') of the predictable integrand deltaHedgeIntegrand, a stochastic integral against the Brownian motion B, not against the stock; the integrand is the delta times the diffusion coefficient sigma e^{-rs} S_s of the discounted stock, which is why the right side is the hedge's gains from trade, but that reading (integral against the discounted stock as a semimartingale) is not a statement in the library. There is no strategy structure and no admissibility or self-financing predicate; the hedge is the integrand. The horizon T' is strictly below T. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. bsCallPrice_delta_hedge_replication in MathFinLib/Models/BlackScholes/DeltaHedge.lean applies Ito's formula as an identity of processes (ItoFormulaAdapted.ito_formula_adapted_unbounded_process) to the discounted call value in the Brownian coordinate f(t, x) = e^{-rt} C(t, S(t, x)) of Models/BlackScholes/PDEFromIto: its drift f_t + (1/2) f_xx vanishes by the Black-Scholes PDE (discountedCallBrownian_heat_equation) and its x-derivative is the hedge integrand (hasDerivAt_discountedCallBrownian_x). The call price is singular at t = T while the formula needs partials continuous on all of R x R, so f is composed with a smooth time cap equal to the identity up to T' and below T everywhere, and the identity is read at t <= T'. SCOPE: the integral is the library's predItoIntegral (horizon T') of the predictable integrand deltaHedgeIntegrand, a stochastic integral against the Brownian motion B, not against the stock; the integrand is the delta times the diffusion coefficient sigma e^{-rs} S_s of the discounted stock, which is why the right side is the hedge's gains from trade, but that reading (integral against the discounted stock as a semimartingale) is not a statement in the library. There is no strategy structure and no admissibility or self-financing predicate; the hedge is the integrand. The horizon T' is strictly below T. Axioms-clean. The call values are canonical Gaussian contract values. The corresponding path-market contract statement is mf-bs-call-contract-hedge."
       }
     },
     {

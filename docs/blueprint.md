@@ -293,6 +293,7 @@ graph TD
   itoProcessLocalMartingaleIffZeroDrift["An Itô process is a local martingale iff its drift vanishes"]:::proved
   jumpDiffusionIncompleteness["Incompleteness of jump-diffusion markets"]:::proved
   jumpDiffusionPrice["Jump-diffusion prices under the Esscher pricing measure"]:::proved
+  keyRateGridInterpolation["Interpolation between key-rate tenors"]:::proved
   kyleMarketPricingMeasure["The Kyle market is priced by its own measure"]:::proved
   lmmForwardMartingale["LIBOR market model forward martingale"]:::proved
   localMartingaleIffZeroDrift["A drift plus a local martingale is a local martingale iff the drift vanishes"]:::proved
@@ -351,6 +352,7 @@ graph TD
   glostenMilgromPricingMeasure["The Glosten–Milgrom quote sequence is a martingale for the dealer's measure"]:::proved
   hedgedPositionRisk["Risk of a hedged position"]:::proved
   hestonCf["Heston log-price characteristic function"]:::proved
+  hjmAffineModels["HJM with exponential volatility gives the Hull–White bond"]:::proved
   hoeffdingCovariance["Hoeffding's covariance identity"]:::proved
   impermanentLoss["Impermanent loss"]:::proved
   itoFormulaC2["Itô's formula"]:::proved
@@ -508,13 +510,12 @@ graph TD
   end
   subgraph frontier_valuationTerm["⏳ frontier · Valuation · Interest rates"]
     affineTermStructure["Affine term structure"]:::frontier
-    hjmAffineModels["HJM recovers Ho–Lee and Vasicek"]:::frontier
     hjmBondDynamics["HJM bond-price dynamics"]:::frontier
     hjmDriftCondition["HJM drift condition"]:::frontier
     hjmLogBondDynamics["HJM log-bond dynamics"]:::frontier
     hjmMusiela["HJM Musiela parametrization"]:::frontier
     hjmShortRate["HJM induces a short-rate model"]:::frontier
-    jarrowYildirimIndexSde["Jarrow–Yildirim: the index SDE, the real-rate drift shift and the year-on-year caplet"]:::frontier
+    jarrowYildirimIndexSde["Jarrow–Yildirim level-index and forward-index dynamics on a common filtration"]:::frontier
   end
   subgraph frontier_valuationTrees["⏳ frontier · Valuation · Trees"]
     binomialAmericanHedge["The binomial American value is the cost of its hedge with consumption"]:::frontier
@@ -940,6 +941,7 @@ graph TD
   pricingFunctional --> jumpDiffusionPrice
   standardNormalCdf --> jumpDiffusionPrice
   compoundPoissonMgf --> jumpDiffusionPrice
+  keyRateDuration --> keyRateGridInterpolation
   emm --> kyleMarketPricingMeasure
   market --> kyleMarketPricingMeasure
   pricingMeasure --> kyleMarketPricingMeasure
@@ -1235,6 +1237,13 @@ graph TD
   itoIntegralClm --> hestonCf
   isometryExtension --> hestonCf
   sdeStrongSolution --> hestonCf
+  brownianMotion --> hjmAffineModels
+  brownianNaturalFiltration --> hjmAffineModels
+  commonFiltrationItoIntegral --> hjmAffineModels
+  hjmModel --> hjmAffineModels
+  wienerIntegral --> hjmAffineModels
+  isometryExtension --> hjmAffineModels
+  zeroCouponBondPrice --> hjmAffineModels
   copula --> hoeffdingCovariance
   quantile --> hoeffdingCovariance
   quantileTransform --> hoeffdingCovariance
@@ -1447,7 +1456,10 @@ graph TD
   blackScholesLaw --> bsDeltaHedge
   brownianMotion --> bsDeltaHedge
   brownianNaturalFiltration --> bsDeltaHedge
+  bsCallPrice --> bsDeltaHedge
   commonFiltrationItoIntegral --> bsDeltaHedge
+  contract --> bsDeltaHedge
+  contractValue --> bsDeltaHedge
   standardNormalCdf --> bsDeltaHedge
   bsDelta --> bsDeltaHedge
   feynmanKacHeatEq --> bsDeltaHedge
@@ -1646,9 +1658,10 @@ graph TD
   pricingMeasure --> bsArbitrageFreePrice
   standardNormalCdf --> bsArbitrageFreePrice
   blackScholesMarket --> bsArbitrageFreePrice
-  bsDeltaHedge --> bsArbitrageFreePrice
+  bsDelta --> bsArbitrageFreePrice
   bsPricingMeasureL2 --> bsArbitrageFreePrice
   exponentialMartingaleIndependentIncrements --> bsArbitrageFreePrice
+  feynmanKacHeatEq --> bsArbitrageFreePrice
   girsanovBrownianCharacterisation --> bsArbitrageFreePrice
   isometryExtension --> bsArbitrageFreePrice
   itoFormulaC2 --> bsArbitrageFreePrice
@@ -1959,8 +1972,6 @@ graph TD
   bsPde --> finiteDifferenceScheme
   bsCall --> finiteDifferenceScheme
   affineTermStructure --> futuresForwardConvexity
-  hjmDriftCondition --> hjmAffineModels
-  affineTermStructure --> hjmAffineModels
   hjmLogBondDynamics --> hjmBondDynamics
   itoFormulaC2 --> hjmBondDynamics
   hjmModel --> hjmBondDynamics
@@ -2269,6 +2280,7 @@ graph TD
 | `thm:ito-process-local-martingale-iff-zero-drift` An Itô process is a local martingale iff its drift vanishes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-process-local-martingale-iff-zero-drift%22%20in%3Abody) |
 | `thm:jump-diffusion-incompleteness` Incompleteness of jump-diffusion markets | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-diffusion-incompleteness%22%20in%3Abody) |
 | `thm:jump-diffusion-price` Jump-diffusion prices under the Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-diffusion-price%22%20in%3Abody) |
+| `thm:key-rate-grid-interpolation` Interpolation between key-rate tenors | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akey-rate-grid-interpolation%22%20in%3Abody) |
 | `thm:kyle-market-pricing-measure` The Kyle market is priced by its own measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akyle-market-pricing-measure%22%20in%3Abody) |
 | `thm:lmm-forward-martingale` LIBOR market model forward martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Almm-forward-martingale%22%20in%3Abody) |
 | `thm:local-martingale-iff-zero-drift` A drift plus a local martingale is a local martingale iff the drift vanishes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alocal-martingale-iff-zero-drift%22%20in%3Abody) |
@@ -2327,6 +2339,7 @@ graph TD
 | `thm:glosten-milgrom-pricing-measure` The Glosten–Milgrom quote sequence is a martingale for the dealer's measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aglosten-milgrom-pricing-measure%22%20in%3Abody) |
 | `thm:hedged-position-risk` Risk of a hedged position | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahedged-position-risk%22%20in%3Abody) |
 | `thm:heston-cf` Heston log-price characteristic function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aheston-cf%22%20in%3Abody) |
+| `thm:hjm-affine-models` HJM with exponential volatility gives the Hull–White bond | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-affine-models%22%20in%3Abody) |
 | `thm:hoeffding-covariance` Hoeffding's covariance identity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahoeffding-covariance%22%20in%3Abody) |
 | `thm:impermanent-loss` Impermanent loss | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aimpermanent-loss%22%20in%3Abody) |
 | `thm:ito-formula-c2` Itô's formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-c2%22%20in%3Abody) |
@@ -2424,7 +2437,6 @@ graph TD
 | `thm:feynman-kac-variable-coefficient` Variable-coefficient Feynman–Kac | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afeynman-kac-variable-coefficient%22%20in%3Abody) |
 | `thm:finite-difference-scheme` Finite-difference schemes for the Black–Scholes equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-difference-scheme%22%20in%3Abody) |
 | `thm:futures-forward-convexity` Futures–forward convexity adjustment | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afutures-forward-convexity%22%20in%3Abody) |
-| `thm:hjm-affine-models` HJM recovers Ho–Lee and Vasicek | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-affine-models%22%20in%3Abody) |
 | `thm:hjm-bond-dynamics` HJM bond-price dynamics | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-bond-dynamics%22%20in%3Abody) |
 | `thm:hjm-drift-condition` HJM drift condition | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-drift-condition%22%20in%3Abody) |
 | `thm:hjm-log-bond-dynamics` HJM log-bond dynamics | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-log-bond-dynamics%22%20in%3Abody) |
@@ -2432,7 +2444,7 @@ graph TD
 | `thm:hjm-short-rate` HJM induces a short-rate model | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-short-rate%22%20in%3Abody) |
 | `thm:ito-integral-horizon-free` The Itô integral of a continuous integrand on every horizon at once | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-integral-horizon-free%22%20in%3Abody) |
 | `thm:ito-levy-formula` Itô–Lévy change of variables | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-levy-formula%22%20in%3Abody) |
-| `thm:jarrow-yildirim-index-sde` Jarrow–Yildirim: the index SDE, the real-rate drift shift and the year-on-year caplet | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajarrow-yildirim-index-sde%22%20in%3Abody) |
+| `thm:jarrow-yildirim-index-sde` Jarrow–Yildirim level-index and forward-index dynamics on a common filtration | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajarrow-yildirim-index-sde%22%20in%3Abody) |
 | `thm:kou-jump-diffusion` Kou double-exponential jump-diffusion | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akou-jump-diffusion%22%20in%3Abody) |
 | `thm:kusuoka` Kusuoka representation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akusuoka%22%20in%3Abody) |
 | `thm:law-iterated-logarithm` Law of the iterated logarithm | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alaw-iterated-logarithm%22%20in%3Abody) |

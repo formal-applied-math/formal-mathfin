@@ -134,6 +134,7 @@ public import MathFinLib.Probability.Martingales.DoobLp
 public import MathFinLib.Probability.Discrete.DoobLpMaximalInequality
 public import MathFinLib.Probability.Analysis.ExtendOfNormIsometry
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
 -- Wiener integral of a step indicator is the increment (∫𝟙_{(s,t]} dB = B_t − B_s)
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndicator
@@ -565,6 +566,7 @@ public import MathFinLib.Models.BlackScholes.Call
 public import MathFinLib.Models.BlackScholes.CallSpot
 public import MathFinLib.Models.BlackScholes.Put
 public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.NormalizedCall
 public import MathFinLib.Models.BlackScholes.PutGreeks
 public import MathFinLib.Models.BlackScholes.Digital
 public import MathFinLib.Models.BlackScholes.DigitalGreeks
@@ -588,6 +590,7 @@ public import MathFinLib.Models.BlackScholes.StrikeGreeks
 public import MathFinLib.Models.BlackScholes.SpotStrikeProxy
 -- Local-vol skew of a tilted smile surface via Dupire's ratio; the rule of two
 public import MathFinLib.Models.LocalVol.ForwardSmile
+public import MathFinLib.Models.LocalVol.SVIComparison
 public import MathFinLib.Models.LocalVol.MarketCallSurface
 public import MathFinLib.Models.BlackScholes.PutStrikeConvexity
 public import MathFinLib.Models.BlackScholes.AsianInequality
@@ -904,6 +907,8 @@ public import MathFinLib.Models.Rates.OvernightCompounding
 public import MathFinLib.Models.Rates.JarrowYildirim
 -- Jarrow-Yildirim: the identification and the real-rate drift shift (eq. 17.9)
 public import MathFinLib.Models.Rates.JarrowYildirimDynamics
+public import MathFinLib.Models.Rates.JarrowYildirimDrift
+public import MathFinLib.Models.Rates.JarrowYildirimVariance
 -- ABCD instantaneous volatility: closed-form integrated variance over a window
 public import MathFinLib.Models.Rates.ABCDVolatility
 -- GSR (Gaussian short rate): two-piece piecewise-constant-volatility bond price
@@ -1002,6 +1007,7 @@ public import MathFinLib.Models.ModelFree.SVI.Certificate.FiniteCertificate
 public import MathFinLib.Probability.Analysis.RealRoots.HermiteIdentity
 public import MathFinLib.Probability.Analysis.RealRoots.ImaginaryTraceSignature
 public import MathFinLib.Models.ModelFree.SVI.Market.MarketRealisation
+public import MathFinLib.Models.ModelFree.SVI.Market.NaturalJW
 public import MathFinLib.Models.ModelFree.SVI.Certificate.Matrices
 public import MathFinLib.Models.ModelFree.SVI.Certificate.MatrixCertificate
 public import MathFinLib.Probability.Analysis.RealRoots.MatrixSignature
@@ -1078,6 +1084,7 @@ public import MathFinLib.Models.Rates.HJM
 public import MathFinLib.Models.Rates.HJMBond
 -- The deterministic core of the HJM drift condition: integrated vs pointwise, Ho–Lee, Vasicek
 public import MathFinLib.Models.Rates.HJMDriftCondition
+public import MathFinLib.Models.Rates.HJMExponential
 -- The log-bond identity of the HJM model, pathwise: the short rate from the moving boundary
 public import MathFinLib.Models.Rates.HJMLogBond
 -- The log-bond dynamics at a fixed time: the stochastic bracket is the Itô integral of sigma*

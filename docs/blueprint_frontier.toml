@@ -102,15 +102,6 @@ area = "valuation/forwards"
 family = "term"
 
 [[node]]
-label = "thm:hjm-affine-models"
-title = "HJM recovers Ho–Lee and Vasicek"
-statement = "In the Heath–Jarrow–Morton framework, a constant forward-rate volatility gives the Ho–Lee bond prices and an exponentially decaying volatility gives the Vasicek and Hull–White bond prices."
-uses = ["thm:hjm-drift-condition", "thm:affine-term-structure"]
-core = ["mf-hjm-ho-lee-drift", "mf-hjm-vasicek-volatility-drift", "mf-hjm-holee-expected-discount", "mf-hjm-holee-affine-bond"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
 label = "thm:hjm-bond-dynamics"
 title = "HJM bond-price dynamics"
 statement = "Under the HJM forward-rate dynamics with volatility σ and drift α, the bond price satisfies dP/P = (r − α* + ½σ*²)dt − σ*dW, and the discounted bond has the analogous dynamics, where α* and σ* are the integrals of α and σ over the maturity."
@@ -318,8 +309,8 @@ core = ["bm-reflected-ou-half-normal", "sc-reflected-sde-strong-solution"]
 label = "thm:delbaen-representation"
 title = "Delbaen's representation of coherent risk measures"
 statement = """A coherent risk measure on L^∞(Ω, P) with the Fatou property is the supremum of \
-E_Q[X] over a set of probability measures Q ≪ P (Delbaen 2002). The library proves the finite \
-state space case (thm:coherent-risk-representation) and the dual form of expected shortfall \
+E_Q[X] over a set of probability measures Q ≪ P (Delbaen 2002). The library proves the analogous finite-state \
+dual representation (thm:coherent-risk-representation) and the dual form of expected shortfall \
 on any probability space."""
 uses = ["thm:coherent-risk-representation", "thm:expected-shortfall-dual"]
 lean = "MathFinLibFrontier.delbaen_representation"
@@ -488,10 +479,10 @@ area = "risk/aggregation"
 
 [[node]]
 label = "thm:jarrow-yildirim-index-sde"
-title = "Jarrow–Yildirim: the index SDE, the real-rate drift shift and the year-on-year caplet"
-statement = "In the Jarrow–Yildirim model, with Hull–White nominal and real short rates and a lognormal price index driven by correlated Brownian motions, the real rate's SDE carries the drift −ρ_{rI}σ_rσ_I under the nominal measure at every time (its one-horizon law is proved), the forward index I·Pʳ/Pⁿ is a martingale under the nominal forward measure with log-variance V(0,T) = ∫₀ᵀ of the correlated quadratic form, and the zero-coupon and year-on-year caplets have their exact prices."
+title = "Jarrow–Yildirim level-index and forward-index dynamics on a common filtration"
+statement = "Derive the level-index Itô equation and the forward-index dynamics of I·Pʳ/Pⁿ on the model's common filtration. The library already derives the real-rate drift shift on the finite horizon under the exchange tilt, the integrated variance from Gaussian kernels, and the zero-coupon and year-on-year caplet values under the specified drivers."
 uses = ["thm:girsanov-brownian-characterisation", "thm:black76-caplet", "thm:zero-coupon-bond-price"]
-core = ["mf-jy-inflation-identification"]
+core = ["mf-jy-inflation-identification", "mf-jy-gaussian-yoy-caplet"]
 area = "valuation/term"
 family = "term"
 

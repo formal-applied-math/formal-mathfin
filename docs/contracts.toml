@@ -169,8 +169,8 @@ class = "linear"
 pays = "S_T − F at T"
 status = ["W"]
 lean = ["MathFinLib.Contracts.forward"]
-library = ["MathFinLib.Contracts.value_forward_of_martingale", "MathFinLib.storageForward_from_no_arbitrage", "MathFinLib.schwartzFuturesPrice_eq_integral"]
-have = "`value_forward_of_martingale`, `storageForward_from_no_arbitrage`, `schwartzFuturesPrice_eq_integral`"
+library = ["MathFinLib.Contracts.value_forward_of_martingale", "MathFinLib.storageForward_from_no_arbitrage", "MathFinLib.schwartzFuturesPrice_eq_integral", "MathFinLib.price_bondForward_eq_zero_iff", "MathFinLib.bondForwardDeliveryPrice_eq_formula"]
+have = "Forward value under the martingale law, storage carry, Schwartz futures and bond-forward cash-and-carry"
 targets = "F = S₀e^{(r−q)T} as a market theorem with the carry leg; the Schwartz forward curve"
 nodes = ["thm:put-call-parity", "thm:schwartz-commodity-futures"]
 
@@ -371,9 +371,9 @@ name = "Option on a futures (Black-76)"
 class = "european"
 pays = "(F_T − K)⁺"
 status = ["U"]
-library = ["MathFinLib.black_futures_formula"]
-have = "`black_futures_formula`"
-targets = "Black-76 as a price in a futures market"
+library = ["MathFinLib.Contracts.europeanCall", "MathFinLib.black76CallPrice", "MathFinLib.black_futures_eq_black76CallPrice"]
+have = "`black_futures_eq_black76CallPrice` identifies the discounted lognormal futures-call payoff with the canonical contract value"
+targets = "A dynamic futures market whose pricing measure gives the required terminal law"
 nodes = ["thm:black76-caplet"]
 
 [[contract]]
@@ -421,9 +421,9 @@ class = "multi-asset"
 pays = "(max(S¹, S²) − K)⁺, (min(S¹, S²) − K)⁺"
 status = ["W"]
 lean = ["MathFinLib.Contracts.callOnMax", "MathFinLib.Contracts.callOnMin"]
-library = ["MathFinLib.Contracts.BlackScholes.value_callOnMax", "MathFinLib.Contracts.BlackScholes.value_callOnMin", "MathFinLib.stulzCallMax"]
-have = "`value_callOnMax`, `value_callOnMin` (Stulz, derived on the two-asset Black–Scholes market)"
-targets = "Stulz as `Market.price`; max(S¹,S²) = S² + (S¹ − S²)⁺ (parity)"
+library = ["MathFinLib.Contracts.BlackScholes.value_callOnMax", "MathFinLib.Contracts.BlackScholes.value_callOnMin", "MathFinLib.stulzCallMaxPrice", "MathFinLib.stulzCallMinPrice"]
+have = "Stulz values under the jointly Gaussian two-asset model, with canonical prices `stulzCallMaxPrice` and `stulzCallMinPrice`"
+targets = "The joint law from the traded two-asset market and the max-claim parity"
 nodes = ["frontier:thm:two-asset-option-formulas"]
 
 [[contract]]
@@ -433,9 +433,9 @@ name = "FX option (Garman–Kohlhagen)"
 class = "multi-asset"
 pays = "(X_T − K)⁺"
 status = ["U"]
-library = ["MathFinLib.bsGarmanCallFormula"]
-have = "`bsGarmanCallFormula` (formula)"
-targets = "Garman–Kohlhagen as a two-currency price; a call in one currency is a put in the other"
+library = ["MathFinLib.Contracts.europeanCall", "MathFinLib.bsGarmanCallPrice", "MathFinLib.bsGarmanCallPrice_eq_formula"]
+have = "The Garman normal form values the canonical call at the prepaid-forward spot and discounted strike"
+targets = "The Garman–Kohlhagen value in a two-currency traded market and the change-of-currency parity"
 nodes = ["def:fx-forward", "frontier:thm:siegel-paradox"]
 
 [[contract]]
@@ -961,10 +961,10 @@ class = "credit"
 pays = "(V_T − D)⁺; min(V_T, D)"
 status = ["W"]
 lean = ["MathFinLib.Contracts.defaultableZCB"]
-library = ["MathFinLib.Contracts.Merton.price_defaultableZCB_add_price_europeanCall", "MathFinLib.kmvPD"]
+library = ["MathFinLib.Contracts.Merton.price_defaultableZCB_add_price_europeanCall", "MathFinLib.Contracts.Merton.creditSpread_defaultableZCB", "MathFinLib.kmvPD"]
 modules = ["MathFinLib.Models.Credit.MertonCalibration"]
-have = "`price_defaultableZCB_add_price_europeanCall`, `kmvPD`, `MertonCalibration`"
-targets = "the Merton credit spread"
+have = "Debt–equity parity, the yield spread of the priced defaultable zero-coupon bond, and the separate KMV calibration"
+targets = "—"
 nodes = ["thm:merton-structural-default", "thm:merton-credit-spread"]
 
 [[contract]]
@@ -987,9 +987,9 @@ class = "credit"
 pays = "premium leg vs (1 − R) at τ"
 status = ["W"]
 lean = ["MathFinLib.Contracts.cdsBuyer", "MathFinLib.Contracts.cdsPremiumLeg", "MathFinLib.Contracts.cdsProtectionLeg", "MathFinLib.Contracts.cdsProtectionAtDefault", "MathFinLib.Contracts.cdsBuyerAccrual", "MathFinLib.Contracts.cdsPremiumLegAccrual", "MathFinLib.Contracts.cdsAccrualLeg"]
-library = ["MathFinLib.Contracts.value_cdsBuyer_coxDefaultTime", "MathFinLib.Contracts.value_cdsBuyerAccrual_eq_zero_iff", "MathFinLib.Contracts.hasDerivAt_value_cdsBuyerAccrual", "MathFinLib.cdsFairSpread"]
-have = "`value_cdsBuyer_coxDefaultTime`, `value_cdsBuyerAccrual_eq_zero_iff`, `hasDerivAt_value_cdsBuyerAccrual` (CS01), `cdsFairSpread`"
-targets = "the contract's par spread is λ(1 − R) at a constant hazard with continuous premium (today `cdsFairSpread` is defined as that formula, M1); the CDS–bond basis as a parity"
+library = ["MathFinLib.Contracts.value_cdsBuyer_coxDefaultTime", "MathFinLib.Contracts.value_cdsBuyerAccrual_eq_zero_iff", "MathFinLib.Contracts.hasDerivAt_value_cdsBuyerAccrual", "MathFinLib.Contracts.value_cdsPremiumAccount_coxDefaultTime", "MathFinLib.Contracts.value_continuousCds_legs_eq_iff_const"]
+have = "Scheduled premium and accrual values, CS01, and the constant-hazard spread λ(1 − R) for the continuous premium account with reinvestment"
+targets = "The CDS–bond basis as a parity"
 nodes = ["thm:intensity-default-model"]
 
 [[contract]]
@@ -1205,9 +1205,9 @@ class = "mechanisms"
 pays = "`lpPayoff L a b T`"
 status = ["W"]
 lean = ["MathFinLib.DeFi.lpPayoff"]
-library = ["MathFinLib.DeFi.price_lpPayoff", "MathFinLib.DeFi.coveredCall_sub_v3PositionValue"]
-have = "`price_lpPayoff`, `coveredCall_sub_v3PositionValue`"
-targets = "the position as a covered call (parity)"
+library = ["MathFinLib.DeFi.price_lpPayoff", "MathFinLib.DeFi.coveredCall_sub_v3PositionValue", "MathFinLib.value_lpPayoff_bs_le"]
+have = "The terminal LP payoff is bounded by the covered-call payoff, and the bound lifts to their Black–Scholes values"
+targets = "—"
 nodes = ["thm:uniswap-v3-covered-call", "def:v3-position-value"]
 
 [[contract]]

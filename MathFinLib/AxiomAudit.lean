@@ -2908,6 +2908,22 @@ bounded-coefficient process class. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BondModel.condExp_libor_forward
 
+/-- info: 'MathFinLib.HJM.HJMModel.HasExponentialVol.shortRate_sde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.HasExponentialVol.shortRate_sde
+
+/-- info: 'MathFinLib.HJM.HJMModel.HasExponentialVol.bond_eq_hullWhite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.HasExponentialVol.bond_eq_hullWhite
+
+/-- info: 'MathFinLib.HJM.HJMModel.HasExponentialVol.bond_affine' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.HasExponentialVol.bond_affine
+
+/-- info: 'MathFinLib.TenorGrid.piecewiseLinear_rate_between' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.TenorGrid.piecewiseLinear_rate_between
+
 /-- info: 'MathFinLib.gaussianFactorCopula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.gaussianFactorCopula
@@ -3664,6 +3680,30 @@ end MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SVI.exists_market_of_butterflyFreeFormula
 
+/-- info: 'MathFinLib.SVI.exists_market_of_naturalVarianceGate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.exists_market_of_naturalVarianceGate
+
+/-- info: 'MathFinLib.SVI.exists_market_of_jwFix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.exists_market_of_jwFix
+
+/-- info: 'MathFinLib.SVI.naturalOfRaw_rawOfNatural' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.naturalOfRaw_rawOfNatural
+
+/-- info: 'MathFinLib.SVI.rawOfNatural_naturalOfRaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.rawOfNatural_naturalOfRaw
+
+/-- info: 'MathFinLib.SVI.variance_rawOfJWFix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.variance_rawOfJWFix
+
+/-- info: 'MathFinLib.SVI.jwOfRaw_rawOfJWFix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.jwOfRaw_rawOfJWFix
+
 /-! ### The market FTAP and finite-grid superhedging -/
 
 /-- info: 'MathFinLib.Market.superhedgingPrice_isLUB_price_onGrid' depends on axioms:
@@ -4370,6 +4410,18 @@ Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.Inflation.JarrowYildirim.indexLinkedBond_realCurve_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Inflation.JarrowYildirim.indexLinkedBond_realCurve_price
+
+/-- info: 'MathFinLib.Inflation.JarrowYildirim.HasJYLoadings.forwardLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Inflation.JarrowYildirim.HasJYLoadings.forwardLaw
+
+/-- info: 'MathFinLib.Inflation.JarrowYildirim.jyIndexTilt_eq_forwardMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Inflation.JarrowYildirim.jyIndexTilt_eq_forwardMeasure
+
+/-- info: 'MathFinLib.Inflation.JarrowYildirim.jyRealRate_drift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Inflation.JarrowYildirim.jyRealRate_drift
 
 /-! ## The backtest: the binomial count of exceptions and their independence; the futures hedge ratio -/
 

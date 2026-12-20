@@ -6,7 +6,7 @@ Authors: Yang Ye, Raphael Coelho
 module
 
 public import MathFinLib.Models.BlackScholes.ImpliedVolatility
-public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.NormalizedCall
 public import MathFinLib.Probability.Analysis.DerivOfDeriv
 public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
 public import Mathlib.Algebra.Order.Star.Real
@@ -27,7 +27,7 @@ first-order-in-ε readings extract the skew slope:
 
   `σ_BS(ε, k, T) = σ + ε·ψ₁·k/√(T+T₀)`   (`smileSurface`; `σ > 0`, `T+T₀ > 0`)
 
-and the call prices on it are the `bsCallFormula` composites (`bsCallSmile`). Dupire's
+and the call prices on it are the canonical `bsCallPrice` values (`bsCallSmile`). Dupire's
 zero-rates ratio
 
   `R(ε, k, T) = 2·∂_T C / (K²·∂²_K C)`  (in `k`-form: `K²·∂²_K C = C_kk − C_k`)
@@ -73,9 +73,7 @@ form
 * `smileSurface`: the ε-tilted smile `σ_BS(ε, k, T) = σ + ε ψ₁ k / √(T + T₀)` in
   log-moneyness `k = log(K/F)` at zero rates.
 * `totalVar`: the total variance `smileSurface² · T` along the surface.
-* `dpl`, `dmi`: `d₊ = (−k + w/2)/√w` and `d₋ = (−k − w/2)/√w` in `(k, w)` coordinates.
-* `blackForm`: the forward-normalised zero-rate call `Φ(d₊) − e^k Φ(d₋)`.
-* `bsCallSmile`: the call price `bsCallFormula` at strike `F e^k`, spot `F`, volatility
+* `bsCallSmile`: the call price `bsCallPrice` at strike `F e^k`, spot `F`, volatility
 `smileSurface` and
   maturity `T`.
 * `dupireRatio`: Dupire's zero-rate ratio `R = 2 C_T / (C_kk − C_k)` of `bsCallSmile`, taken as
@@ -88,7 +86,6 @@ form
 
 * `bsCallSmile_eq`: for `F, T > 0` and a positive surface value, `bsCallSmile` equals
   `F · blackForm k (totalVar …)`.
-* `exp_mul_pdf_dmi`: for `w > 0`, `e^k ϕ(d₋) = ϕ(d₊)`.
 * `dupireRatio_eq`: for `F, T, T + T₀ > 0` and a positive surface value, in `(k, w)` coordinates
   `dupireRatio = smileN / (1 + smileDelta)`.
 * `dupireRatio_k_slope`: for `F, σ, T, T₀ > 0`, the ε-derivative at `0` of the ATM `k`-slope of
@@ -153,30 +150,11 @@ theorem smileSurface_atm (σ ψ₁ T₀ ε T : ℝ) : smileSurface σ ψ₁ T₀
 /-- Total implied variance along the surface: `w = σ_BS²·T`. -/
 noncomputable def totalVar (σ ψ₁ T₀ ε k T : ℝ) : ℝ := smileSurface σ ψ₁ T₀ ε k T ^ 2 * T
 
-/-- The upper standardized normal argument in `(k, w)` coordinates:
-`d₊ = (−k + w/2)/√w` (this is `bsd1 F (F·e^k) 0 σ̃ T` at `w = σ̃²T`). -/
-noncomputable def dpl (k w : ℝ) : ℝ := (-k + w / 2) / Real.sqrt w
-
-/-- The lower standardized normal argument: `d₋ = (−k − w/2)/√w`. -/
-noncomputable def dmi (k w : ℝ) : ℝ := (-k - w / 2) / Real.sqrt w
-
-/-- `d₊ = −k/√w + √w/2`: the form in which `d₊` is written when `w` is a squared root variance
-(for `w ≤ 0` both sides are `0`, as `√w = 0`). -/
-theorem dpl_eq (k w : ℝ) : dpl k w = -k / Real.sqrt w + Real.sqrt w / 2 := by
-  rw [dpl, add_div, div_right_comm, Real.div_sqrt]
-
-/-- `d₋ = −k/√w − √w/2`, as `dpl_eq`. -/
-theorem dmi_eq (k w : ℝ) : dmi k w = -k / Real.sqrt w - Real.sqrt w / 2 := by
-  rw [dmi, sub_div, div_right_comm, Real.div_sqrt]
-
-/-- The Black-76 call normalized by the forward: `c(k,w) = Φ(d₊) − e^k·Φ(d₋)`,
-the zero-rates `bsCallFormula` in `(k, w)` coordinates. -/
-noncomputable def blackForm (k w : ℝ) : ℝ := Phi (dpl k w) - Real.exp k * Phi (dmi k w)
-
 /-- **The call price on the tilted surface**: the zero-rates
-`bsCallFormula` at strike `K = F·e^k`, spot `S = F`, vol `σ_BS(ε,k,T)`, maturity `T`. -/
+`bsCallPrice` at strike `K = F·e^k`, spot `S = F`, vol `σ_BS(ε,k,T)`, maturity `T`.
+At zero maturity or volatility it uses the canonical exercise payoff. -/
 noncomputable def bsCallSmile (F σ ψ₁ T₀ ε k T : ℝ) : ℝ :=
-  bsCallFormula (F * Real.exp k) 0 (smileSurface σ ψ₁ T₀ ε k T) F T
+  bsCallPrice (F * Real.exp k) 0 (smileSurface σ ψ₁ T₀ ε k T) F T
 
 /-- **Dupire's zero-rates ratio in k-form** (the ratio as a
 definition — its derivation from a local-vol model is not developed here):
@@ -189,66 +167,11 @@ noncomputable def dupireRatio (F σ ψ₁ T₀ ε k T : ℝ) : ℝ :=
 
 /-! ## The `(k, w)` unfolding and the variance chains -/
 
-/-- **The r=0, K=F·e^k magic identity**: `e^k·ϕ(d₋) = ϕ(d₊)` in `(k,w)`
-coordinates — the k-form of the `bs_identity` at zero rates. It is
-what makes every density term in the Dupire ratio collapse. -/
-theorem exp_mul_pdf_dmi {k w : ℝ} (hw : 0 < w) :
-    Real.exp k * gaussianPDFReal 0 1 (dmi k w) = gaussianPDFReal 0 1 (dpl k w) := by
-  have hsq : dpl k w ^ 2 - dmi k w ^ 2 = -(2 * k) := by
-    have hnum : (-k + w / 2) ^ 2 - (-k - w / 2) ^ 2 = -(2 * k) * w := by ring
-    have h1 : dpl k w ^ 2 = (-k + w / 2) ^ 2 / w := by
-      unfold dpl
-      rw [show ((-k + w / 2) / Real.sqrt w) ^ 2 = (-k + w / 2) ^ 2 / Real.sqrt w ^ 2 from by
-          ring, Real.sq_sqrt hw.le]
-    have h2 : dmi k w ^ 2 = (-k - w / 2) ^ 2 / w := by
-      unfold dmi
-      rw [show ((-k - w / 2) / Real.sqrt w) ^ 2 = (-k - w / 2) ^ 2 / Real.sqrt w ^ 2 from by
-          ring, Real.sq_sqrt hw.le]
-    rw [h1, h2, ← sub_div, hnum]
-    field_simp [hw.ne']
-  unfold gaussianPDFReal
-  simp only [NNReal.coe_one, mul_one, sub_zero]
-  rw [← mul_assoc, mul_comm (Real.exp k) (Real.sqrt (2 * π))⁻¹, mul_assoc,
-    ← Real.exp_add,
-    show k + -(dmi k w) ^ 2 / 2 = -(dpl k w) ^ 2 / 2 from by linarith [hsq]]
-
-/-- **`d₁` in `(k, w)` coordinates**: at zero rates and strike `K = F·e^k`, `bsd1` is the upper
-standardized normal argument `d₊(k, σ²T)` (the case `r = 0` of `bsd1_eq_neg_sub`). -/
-theorem bsd1_eq_dpl {F k σ T : ℝ} (hF : F ≠ 0) (hσ : 0 < σ) (hT : 0 < T) :
-    bsd1 F (F * Real.exp k) 0 σ T = dpl k (σ ^ 2 * T) := by
-  have hv : 0 < σ * Real.sqrt T := mul_pos hσ (Real.sqrt_pos.2 hT)
-  rw [bsd1_eq_neg_sub F (F * Real.exp k) 0 hσ.ne' hT, mul_div_cancel_left₀ _ hF, Real.log_exp,
-    dpl, show σ ^ 2 * T = (σ * Real.sqrt T) ^ 2 by rw [mul_pow, Real.sq_sqrt hT.le],
-    Real.sqrt_sq hv.le]
-  field_simp
-  ring
-
-/-- **The `(k, w)` unfolding**: at zero rates with `K = F·e^k`, the `bsCallFormula`
-composite on the tilted surface is the forward-normalized Black form at the
-total variance `w = σ_BS²·T`. -/
+/-- The tilted surface call in forward-normalized coordinates for positive volatility and time. -/
 theorem bsCallSmile_eq {F σ ψ₁ T₀ ε k T : ℝ} (hF : 0 < F) (hT : 0 < T)
     (hst : 0 < smileSurface σ ψ₁ T₀ ε k T) :
-    bsCallSmile F σ ψ₁ T₀ ε k T = F * blackForm k (totalVar σ ψ₁ T₀ ε k T) := by
-  have hne : smileSurface σ ψ₁ T₀ ε k T * Real.sqrt T ≠ 0 :=
-    mul_ne_zero hst.ne' (Real.sqrt_pos.mpr hT).ne'
-  have hsplit : Real.sqrt (smileSurface σ ψ₁ T₀ ε k T ^ 2 * T)
-      = smileSurface σ ψ₁ T₀ ε k T * Real.sqrt T := by
-    rw [Real.sqrt_mul (sq_nonneg _) T, Real.sqrt_sq hst.le]
-  have hbsd1 : bsd1 F (F * Real.exp k) 0 (smileSurface σ ψ₁ T₀ ε k T) T
-      = dpl k (totalVar σ ψ₁ T₀ ε k T) := bsd1_eq_dpl hF.ne' hst hT
-  have hbsd2 : bsd2 F (F * Real.exp k) 0 (smileSurface σ ψ₁ T₀ ε k T) T
-      = dmi k (totalVar σ ψ₁ T₀ ε k T) := by
-    unfold bsd2
-    rw [hbsd1]
-    unfold dmi dpl totalVar
-    rw [hsplit]
-    field_simp [hne]
-    rw [Real.sq_sqrt hT.le]
-    ring
-  unfold bsCallSmile bsCallFormula blackForm
-  rw [hbsd1, hbsd2]
-  norm_num [Real.exp_neg, Real.exp_zero]
-  ring
+    bsCallSmile F σ ψ₁ T₀ ε k T = F * blackForm k (totalVar σ ψ₁ T₀ ε k T) :=
+  bsCallPrice_eq_blackForm hF hst hT
 
 /-- `∂_k σ_BS = ε·ψ₁/√(T+T₀)` — the surface is affine in `k`. -/
 private theorem hasDerivAt_smileSurface_k {σ ψ₁ T₀ ε T x : ℝ} :

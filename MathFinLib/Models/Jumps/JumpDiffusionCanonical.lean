@@ -178,6 +178,18 @@ theorem call_eq_integral_infinitePi (h : JumpDiffusionHyp Q Λ Z N J)
   exact (integral_map h.aemeasurable_jumps
     hg.aestronglyMeasurable).symm
 
+/-- The mixture against the Poisson count and product jump law, in canonical call values. -/
+theorem call_eq_integral_infinitePi_bsCallPrice (h : JumpDiffusionHyp Q Λ Z N J)
+    (hJ : Integrable (fun ω ↦ rexp (J 0 ω)) Q) {S_0 K r σ T : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K)
+    (hσ : 0 < σ) (hT : 0 < T) (κ : ℝ) :
+    ∫ ω, rexp (-r * T)
+        * max (jumpDiffusionTerminal S_0 r σ T κ (Z ω) (N ω) (fun i ↦ J i ω) - K) 0 ∂Q
+      = ∫ n, ∫ x, bsCallPrice K r σ (S_0 * rexp (-κ + ∑ i ∈ Finset.range n, x i)) T
+          ∂(Measure.infinitePi fun _ : ℕ ↦ Q.map (J 0)) ∂(poissonMeasure Λ) := by
+  have he (y : ℝ) : bsCallPrice K r σ (S_0 * rexp y) T = bsCallFormula K r σ (S_0 * rexp y) T :=
+    bsCallPrice_eq_formula (mul_pos hS_0 (Real.exp_pos _)) hK hσ hT
+  simpa only [he] using h.call_eq_integral_infinitePi hJ hS_0 hK hσ hT κ
+
 end JumpDiffusionHyp
 
 end MathFinLib

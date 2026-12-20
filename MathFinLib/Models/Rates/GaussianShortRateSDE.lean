@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye, Raphael Coelho
+Authors: Yang Ye, Raphael Coelho, Huishu Xue
 -/
 module
 
@@ -136,7 +136,7 @@ noncomputable def gaussRatePath (θ : ℝ → ℝ) (κ σ r₀ : ℝ) (μ : Meas
 /-! ### The short-rate SDE -/
 
 /-- The deterministic part of the Gaussian rate is continuous for continuous forcing. -/
-private lemma continuous_deterministic (θ : ℝ → ℝ) (hθ : Continuous θ) (κ r₀ : ℝ) :
+lemma continuous_deterministic (θ : ℝ → ℝ) (hθ : Continuous θ) (κ r₀ : ℝ) :
     Continuous (HullWhite.deterministic θ κ r₀) := by
   have hfc : Continuous (fun s : ℝ ↦ Real.exp (κ * s) * θ s) := by fun_prop
   have hprim : Continuous (fun x : ℝ ↦ ∫ s in (0 : ℝ)..x, Real.exp (κ * s) * θ s) :=
