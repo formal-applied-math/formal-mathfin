@@ -377,6 +377,12 @@ protected. Unclear attribution goes to the maintainer. Warnings on added Lean li
 return to the author. The feedback distinguishes a failed full signature with a
 working application from a failed economic use without disclosing the private proof.
 
+Inside the author workspace, `python3 CLIENT --records` also checks source debt,
+benchmark citations, forbidden text and the module doc standard where the base
+provides those tests. The client runs the original Python code in isolated mode
+on the edited files. It reports independent failures together and uses no Lean
+requests. A passing preview leaves the full independent verification unchanged.
+
 For a frozen cohort of one to three live research jobs, enable `research.challenge`
 and set explicit attribution before freezing. After each final review the challenger
 must use the assembled theorem directly in a new public-import proof. When every

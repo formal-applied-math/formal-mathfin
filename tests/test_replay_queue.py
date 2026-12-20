@@ -1078,6 +1078,38 @@ def test_compiler_client_detects_lost_history_without_starting_lean(tmp_path):
         assert not (src / ".requests").exists()
 
 
+def test_records_reports_multiple_failures_using_only_the_base_tests(tmp_path):
+    import os
+    import subprocess
+    import sys
+
+    client = tmp_path / "compiler"
+    base = client / "original"
+    src = tmp_path / "src"
+    for folder in (base, src):
+        (folder / "tests").mkdir(parents=True)
+    for file in ("lean.py", "records.py"):
+        shutil.copyfile(author.HERE / file, client / file)
+    (base / "gate.py").write_text("from pathlib import Path\ndef edited(): return Path('claim').read_text()\n")
+    for f, test, problem in [
+        ("test_values.py", "test_benchmark_citations_resolve", "ambiguous citation"),
+        ("test_ratchet.py", "test_source_metrics_do_not_rise", "unused input"),
+    ]:
+        (base / "tests" / f).write_text(
+            f"from gate import edited\ndef {test}():\n    assert edited() == 'ok', '{problem}'\n")
+        (src / "tests" / f).write_text("raise RuntimeError('candidate tests ran')\n")
+    (src / "gate.py").write_text("raise RuntimeError('candidate tools ran')\n")
+    for claim, code in (("broken", 1), ("ok", 0)):
+        (src / "claim").write_text(claim)
+        result = subprocess.run([sys.executable, "-B", str(client / "lean.py"), "--records"],
+                                cwd=src, env=dict(os.environ, PYTHONPATH=str(src)),
+                                text=True, capture_output=True)
+        assert result.returncode == code and not result.stderr
+        for problem in ("ambiguous citation", "unused input"):
+            assert (problem in result.stdout) == bool(code)
+        assert not (src / ".requests").exists()
+
+
 def test_reach_advice_only_names_real_related_results_in_scope():
     from types import SimpleNamespace
 

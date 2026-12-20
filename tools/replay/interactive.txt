@@ -8,7 +8,11 @@ rewrite files from displayed text. Use a small patch or read the actual file in 
 assert a unique insertion point and write the edited string. Compare with the original
 using diff -u piped to head. Preserve unrelated records and their order. If you damage a
 file, copy its original and reapply only the intended edit. Run python3 CLIENT --records
-before finishing to check shared files for missing records without a compiler request.
+before finishing. This also runs the base's source ratchet, benchmark citation resolver,
+forbidden-text and module docstring tests when present. No compiler request is spent.
+Resolve all reported problems together and run the check again after any repair. If a
+benchmark citation is ambiguous, use a fully qualified name or a typed binder. Keep
+the actual proof of the use. Do not add exceptions, silence warnings or change tests.
 
 Use python3 -m tools.verify.find --index CONTEXT/decl-index.json, trace existing consumers
 in the library, then search CONTEXT/BrownianMotion and CONTEXT/mathlib. Those exact pinned

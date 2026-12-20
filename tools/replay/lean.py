@@ -1,20 +1,57 @@
 """One blocking compiler request from inside the author's restricted workspace."""
 from pathlib import Path
 import json
+import runpy
 import secrets
+import subprocess
 import sys
 import time
 
 
+def source_checks(original: Path) -> int:
+    """Use the pinned tests and tools, reading the author's current sources as data."""
+    if not sys.flags.isolated or not original.is_dir():
+        sys.exit("Run --records in the author workspace.")
+    sys.path.insert(0, str(original.resolve()))
+    failed = False
+    checks = {
+        "test_ratchet.py": ("test_source_metrics_do_not_rise",),
+        "test_values.py": ("test_benchmark_citations_resolve",
+                           "test_mathfin_sources_free_of_forbidden_text",
+                           "test_module_docstrings_follow_the_doc_standard"),
+    }
+    for filename, names in checks.items():
+        path = original / "tests" / filename
+        suite = runpy.run_path(str(path)) if path.is_file() else {}
+        for name in names:
+            if name not in suite:
+                print(f"Unavailable on this base: {name}")
+                continue
+            try:
+                suite[name]()
+            except AssertionError as e:
+                failed = True
+                print(f"{name} failed\n{str(e)[:2200]}")
+    if failed:
+        print("Repair the source or example. Do not edit tests, allowlists or thresholds.")
+    return int(failed)
+
+
 def main(target: str) -> int:
     original = Path(__file__).parent / "original"
+    if target == "--source-checks":
+        return source_checks(original)
     if original.is_dir():
         from records import diagnostics
         messages = diagnostics(original, Path.cwd())
         for message in messages:
             print(message, flush=True)
         if target == "--records":
-            return int(bool(messages))
+            # Collect independent failures in the same turn. Never run a candidate's
+            # Python tests or import its tools. The supervisor repeats all gates later.
+            result = subprocess.run([sys.executable, "-I", "-B", __file__, "--source-checks"],
+                                    timeout=120)
+            return int(bool(messages) or result.returncode != 0)
     path = Path(target)
     parts = path.with_suffix("").parts
     if (not path.is_file() or path.suffix != ".lean" or not parts[0].startswith("MathFin")
