@@ -17,11 +17,13 @@ f(t,B_t) − f(0,B_0) − ∫₀ᵗ (f_t + ½ f_xx)(s,B_s) ds is a continuous lo
 augmented Brownian filtration. For an Itô process built from one Brownian motion, with \
 continuous adapted coefficients and no bounds on them or on f, the full change-of-variables \
 formula holds almost surely at every t ≤ T at once."""
-scope = """The formula for an Itô process is proved on a finite horizon [0,T], for a process built \
-from a single Brownian motion with a deterministic starting point. Itô's formula for a \
-continuous semimartingale not built from B is not proved, and neither is a quadratic-variation \
-process for a general continuous local martingale."""
+scope = """The one-driver formula above uses a deterministic start. The finite-family formula \
+allows a random initial state on a common filtration. It requires square-integrable diffusion \
+kernels and bounded derivatives for the all-times version. Stopping at an exit time removes \
+the derivative bounds. These formulae concern Brownian-driven processes."""
 also = [
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_all_from",
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from",
   "MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process",
   "MathFinLib.ItoFormulaAdapted.exists_localMartingale_ito_formula",
 ]

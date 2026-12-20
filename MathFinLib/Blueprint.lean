@@ -12,6 +12,7 @@ import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
 import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
 import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
 import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
+import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
 import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
 import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
 import MathFinLib.Probability.Martingales.BracketCompensator
@@ -624,10 +625,11 @@ attribute [blueprint "def:ito-integral-clm"
   MathFinLib.ItoIntegralCovariation.itoIsometry
 
 attribute [blueprint "def:common-filtration-ito-integral"
-  (title := "Itô integral on a common filtration")
-  (statement := /-- For a Brownian driver relative to a given filtration, the terminal Itô
-  integral extends the elementary increment sums to a continuous linear map from the
-  predictable square-integrable kernels on $[0,T]$ to square-integrable random variables. -/)]
+  (title := "Filtered Brownian Itô integral")
+  (statement := /-- For a Brownian motion on a supplied filtration, extend the increment-sum
+  map by density to an isometry on the predictable square-integrable kernels on $[0,\infty)$.
+  The terminal integral on $[0,T]$ is this isometry after extension by zero off $(0,T]$.
+  The natural Brownian filtration gives the corresponding scalar instance. -/)]
   MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT
 
 attribute [blueprint "thm:ito-formula-c2"
@@ -4384,6 +4386,16 @@ attribute [blueprint "def:brownian-family"
   $\mathcal F_s$. Each member is then a filtered Brownian motion, and the independent pair of the
   correlated-noise and Heston modules is the family on two members. -/)]
   MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily
+
+attribute [blueprint "thm:ito-formula-family-random-start"
+  (title := "Itô's formula from a random start on a Brownian family")
+  (uses := ["def:common-filtration-ito-integral", "def:brownian-family"])
+  (statement := /-- A continuous finite-dimensional Itô process with a random initial
+  state and predictable square-integrable diffusion kernels satisfies the bounded-derivative
+  $C^2$ change-of-variables formula almost surely for all times on a finite horizon. The
+  Brownian drivers share a filtration, and the covariance correction sums the diffusion
+  coefficient products over the driver index. -/)]
+  MathFinLib.FilteredIto.CommonIto.ito_formula_all_from
 
 attribute [blueprint "thm:propagator-no-arbitrage"
   (title := "Transient-impact propagator: no price manipulation iff positive semidefinite")

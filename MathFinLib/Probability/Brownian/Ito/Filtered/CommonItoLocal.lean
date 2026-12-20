@@ -11,17 +11,18 @@ public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 /-!
 # Itô's formula for a finite state, without a bound on the test function
 
-`ito_formula` holds for a test function with bounded first and second derivatives.  A general
+`ito_formula_from` holds for a test function with bounded first and second derivatives.  A general
 `C²` function `f` is brought into that class by localisation: a bump function `χ` equal to `1`
-on a ball makes `χ f` compactly supported, hence a test function (`itoTest_of_hasCompactSupport`),
-and the state is stopped at its exit time `τₙ` from the ball, `CommonOptional.exitTime`.  Up to
-`τₙ` the cutoff and `f` have the same derivatives, so Itô's formula for `χ f` at the optional time
-`τₙ` is the formula for `f`, with a stochastic term that is integrable with mean zero
+on a ball makes `χ f` compactly supported, hence a test function (`itoTest_of_hasCompactSupport`).
+The state is stopped at the rational-grid exit time `τₙ` from the ball for its `ℓ¹` norm. On paths
+starting inside the ball the derivatives agree up to `τₙ`. On paths starting at or outside
+the boundary the stopping time is zero. The stochastic term is integrable with mean zero
 (`itoContinuousMod_optional`).
 
 ## Main results
 
 * `itoTest_of_hasCompactSupport`
+* `ito_formula_localised_from`
 * `ito_formula_localised`
 
 ## Source
@@ -156,18 +157,17 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] [DecidableEq J] {B : J → ℝ≥0 → Ω → ℝ}
 
 /-- **Itô's formula for a `C²` function, localised.** For a finite state driven by a Brownian
-family, with initial point in the `ℓ¹`-ball of radius `n`, and a `C²` function `f` with no
-bound on its derivatives, let `τ` be the exit time of the state from that ball. Almost surely
-`f(Y_τ)` is `f(y)` plus the time integral of the Itô drift (with the `½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`
+family and a `C²` function `f`, let `τ` be the exit time from the `ℓ¹`-ball of radius `n`.
+The exit time is zero on paths that start at or outside the boundary. Almost surely
+`f(Y_τ)` is `f(y(ω))` plus the time integral of the Itô drift (with the `½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`
 correction) over `(0, τ]`, plus a random variable that is integrable with mean zero. -/
-theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem ito_formula_localised_from {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
-    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
+    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) {n : ℕ}
-    (hn : ∑ i, |y i| < n) :
+    (hY : ItoProcFrom hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (n : ℕ) :
     ∃ M : Ω → ℝ, Integrable M μ ∧ ∫ ω, M ω ∂μ = 0 ∧
-      ∀ᵐ ω ∂μ, f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω) ω) = f y
+      ∀ᵐ ω ∂μ, f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω) ω) = f (fun i ↦ y i ω)
         + ∫ s in Set.Ioc 0 (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω),
             (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
               + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
@@ -184,17 +184,14 @@ theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hfRd : ContDiff ℝ 2 fR := bump.contDiff.mul hf
   have hfRc : HasCompactSupport fR := bump.hasCompactSupport.mul_right
   obtain ⟨C₁, C₂, hT⟩ := itoTest_of_hasCompactSupport hfRd hfRc
-  have hIto := ito_formula_random_time hB hBc hY hT hσT
-  -- the state starts at `y`
-  have hY0 : ∀ᵐ ω ∂μ, ∀ i, Y i 0 ω = y i := by
-    filter_upwards [hY.eq, ae_all_iff.mpr fun i ↦ itoFamilyMod_zero_ae hB hBc T (φ i)]
-      with ω h1 h2 i
-    rw [h1 i 0 (zero_le : (0 : ℝ≥0) ≤ T), h2 i, Set.Ioc_self, Measure.restrict_empty,
-      integral_zero_measure]
-    ring
-  -- the state stays in the ball up to `σ`
-  have hbd : ∀ᵐ ω ∂μ, ∀ s : ℝ≥0, s ≤ σ ω → ∑ i, |Y i s ω| ≤ n := by
-    filter_upwards [ae_all_iff.mpr fun i ↦ (hY.proc i).cont, hY0] with ω hc h0 s hs
+  have hIto := ito_formula_random_time_from hB hBc hY hT hσT
+  have hY0 := ae_all_iff.mpr (hY.initial_ae hBc)
+  have hM0 := ae_all_iff.mpr fun i : ι ↦ ae_all_iff.mpr fun m : J ↦
+    itoContinuousMod_zero_ae (hB.filtered m) T (hBc m)
+      (mulKernel T (goodProcess_pd hY.proc hT i).pred (goodProcess_pd hY.proc hT i).bdd (φ i m))
+  have hbd : ∀ᵐ ω ∂μ, (∑ i, |y i ω|) < n →
+      ∀ s : ℝ≥0, s ≤ σ ω → ∑ i, |Y i s ω| ≤ n := by
+    filter_upwards [ae_all_iff.mpr fun i ↦ (hY.proc i).cont, hY0] with ω hc h0 hn s hs
     refine le_of_le_exitTime (g := g) (ω := ω) ?_ ?_ hs
     · exact continuousOn_finsetSum _ fun i _ ↦ continuous_abs.comp_continuousOn (hc i)
     · simpa only [hg, h0] using hn
@@ -225,32 +222,59 @@ theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
     refine Finset.sum_eq_zero fun i _ ↦ ?_
     rw [integral_finsetSum _ fun m _ ↦ (hopt i m).1]
     exact Finset.sum_eq_zero fun m _ ↦ (hopt i m).2
-  · filter_upwards [hIto, hbd, hY0] with ω h1 hbω h0
-    have hfy : fR y = f y := by
-      have hy : ∑ i, |y i| ≤ n := hn.le
-      have hmem : y ∈ Metric.closedBall (0 : ι → ℝ) (n + 1) := by
-        rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (by positivity)]
-        intro l
-        rw [Real.norm_eq_abs]
-        have := Finset.single_le_sum (f := fun l ↦ |y l|) (fun l _ ↦ abs_nonneg _)
-          (Finset.mem_univ l)
-        linarith
-      simp only [hfR, bump.one_of_mem_closedBall hmem, one_mul]
-    have hfY : fR (fun i ↦ Y i (σ ω) ω) = f (fun i ↦ Y i (σ ω) ω) := by
-      have hmem : (fun i ↦ Y i (σ ω) ω) ∈ Metric.closedBall (0 : ι → ℝ) (n + 1) := by
-        rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (by positivity)]
-        intro l
-        rw [Real.norm_eq_abs]
-        have := Finset.single_le_sum (f := fun l ↦ |Y l (σ ω) ω|) (fun l _ ↦ abs_nonneg _)
-          (Finset.mem_univ l)
-        have := hbω (σ ω) le_rfl
-        linarith
-      simp only [hfR, bump.one_of_mem_closedBall hmem, one_mul]
-    rw [← hfY, h1, hfy]
-    refine congrArg₂ (· + ·) (congrArg (f y + ·) ?_) rfl
-    refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
-    obtain ⟨hd1, hd2⟩ := hder (fun l ↦ Y l s ω) (hbω s hs.2)
-    simp only [hd1, hd2]
+  · filter_upwards [hIto, hbd, hY0, hM0] with ω h1 hBounds h0 hm0
+    by_cases hn : (∑ i, |y i ω|) < n
+    · have hbω := hBounds hn
+      have hfy : fR (fun i ↦ y i ω) = f (fun i ↦ y i ω) := by
+        have hmem : (fun i ↦ y i ω) ∈ Metric.closedBall (0 : ι → ℝ) (n + 1) := by
+          rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (by positivity)]
+          intro l
+          rw [Real.norm_eq_abs]
+          have := Finset.single_le_sum (f := fun i ↦ |y i ω|) (fun i _ ↦ abs_nonneg _)
+            (Finset.mem_univ l)
+          linarith
+        simp only [hfR, bump.one_of_mem_closedBall hmem, one_mul]
+      have hfY : fR (fun i ↦ Y i (σ ω) ω) = f (fun i ↦ Y i (σ ω) ω) := by
+        have hmem : (fun i ↦ Y i (σ ω) ω) ∈ Metric.closedBall (0 : ι → ℝ) (n + 1) := by
+          rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (by positivity)]
+          intro l
+          rw [Real.norm_eq_abs]
+          have := Finset.single_le_sum (f := fun l ↦ |Y l (σ ω) ω|) (fun l _ ↦ abs_nonneg _)
+            (Finset.mem_univ l)
+          have := hbω (σ ω) le_rfl
+          linarith
+        simp only [hfR, bump.one_of_mem_closedBall hmem, one_mul]
+      rw [← hfY, h1, hfy]
+      refine congrArg₂ (· + ·) (congrArg (f (fun i ↦ y i ω) + ·) ?_) rfl
+      refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
+      obtain ⟨hd1, hd2⟩ := hder (fun l ↦ Y l s ω) (hbω s hs.2)
+      simp only [hd1, hd2]
+    · have hrat : (0 : ℝ≥0) ∈ ratTimes := ⟨0, by simp⟩
+      have hs0 : σ ω = 0 := le_antisymm
+        (exitTime_le_of_mem (g := g) (ω := ω) hrat zero_le
+          (by simpa only [hg, h0] using le_of_not_gt hn)) zero_le
+      rw [hs0, Set.Ioc_self, Measure.restrict_empty, integral_zero_measure]
+      simp only [h0, hm0, Finset.sum_const_zero, add_zero]
+
+/-- **Itô's formula for a `C²` function, localised.** For a finite state driven by a Brownian
+family, with initial point in the `ℓ¹`-ball of radius `n`, and a `C²` function `f` with no
+bound on its derivatives, let `τ` be the exit time of the state from that ball. Almost surely
+`f(Y_τ)` is `f(y)` plus the time integral of the Itô drift (with the `½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`
+correction) over `(0, τ]`, plus a random variable that is integrable with mean zero. -/
+theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
+    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
+    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
+    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) {n : ℕ}
+    (hn : ∑ i, |y i| < n) :
+    ∃ M : Ω → ℝ, Integrable M μ ∧ ∫ ω, M ω ∂μ = 0 ∧
+      ∀ᵐ ω ∂μ, f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω) ω) = f y
+        + ∫ s in Set.Ioc 0 (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω),
+            (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
+              + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
+                * ∑ m, b i m s ω * b k m s ω) ∂leb + M ω := by
+  clear hn
+  exact ito_formula_localised_from hB hBc hY.toFrom hf n
 
 end Localised
 

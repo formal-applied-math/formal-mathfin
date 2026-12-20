@@ -9,7 +9,11 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessMartinga
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 
 /-!
-# Common Process General
+# The filtered Itô integral process
+
+At time `t` the `L²` Itô process is the conditional expectation of the
+full-horizon integral given `ℱ t`. Finite-horizon integrands enter through
+extension by zero on the time band.
 
 ## Provenance
 
@@ -20,6 +24,7 @@ Common-filtration extension for Heston, 2026-10-18.
 ## Main definitions
 
 * `itoProcessLM`
+* `itoProcessL2Inf`
 * `itoProcessCLM`
 * `itoProcess`: an adapted representative of the Itô integral process
 
@@ -97,18 +102,45 @@ noncomputable def itoProcessLM (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)
     congr 1
     exact itoSimpleProcess_smul hBmeas c V.val t
 
-/-- Continuous linear evaluation of the Itô integral in the supplied filtration. -/
-noncomputable def itoProcessCLM (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)) :
+omit [IsProbabilityMeasure μ] in
+theorem condExp_itoSimple_eq (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+    (V : SimpleProcess ℝ ℱ) (hVT : ∀ p ∈ V.value.support, p.2 ≤ T) :
+    μ[itoSimple hBmeas V | ℱ t]
+      =ᵐ[μ] fun ω ↦ itoSimpleProcess hBmeas V t ω := by
+  have hT'eq : itoSimpleProcess hBmeas V (max t T) = itoSimple hBmeas V :=
+    itoSimpleProcess_eq_itoSimple hBmeas V fun p hp ↦ (hVT p hp).trans (le_max_right t T)
+  simpa only [hT'eq] using (itoSimpleProcess_isMartingale hB hBmeas V).2 t (max t T)
+        (le_max_left t T)
+
+/-- The full-horizon Itô integral process is the conditional expectation of the terminal
+integral given the supplied filtration at time `t`. -/
+noncomputable def itoProcessL2Inf (t : ℝ≥0) :
+    Lp ℝ 2 ((ItoIntegralL2.timeMeasure.prod μ).trim ℱ.predictable_le_prod) →L[ℝ] Lp ℝ 2 μ :=
+  ((lpMeas ℝ ℝ (ℱ t) 2 μ).subtypeL.comp (condExpL2 ℝ ℝ (ℱ.le t))).comp
+    (CommonIntegral.itoIntegralL2 hB)
+
+/-- Continuous linear evaluation of the Itô integral of a finite-horizon integrand. -/
+noncomputable def itoProcessCLM (T t : ℝ≥0) (_hBmeas : ∀ u, Measurable (B u)) :
     Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) →L[ℝ] Lp ℝ 2 μ :=
-  (itoProcessLM hB T t hBmeas).extendOfNorm (simpleAssemblyT (μ := μ) T ℱ)
+  (itoProcessL2Inf hB t).comp (CommonIntegral.bandExtend T ℱ).toContinuousLinearMap
+
+theorem itoProcessCLM_eq_condExpL2 (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    itoProcessCLM hB T t hBmeas φ
+      = (condExpL2 ℝ ℝ (ℱ.le t)
+          (itoIntegralCLMT hB T φ) : Lp ℝ 2 μ) := rfl
 
 theorem itoProcessCLM_simpleAssemblyT (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (V : TBoundedSP T ℱ) :
     itoProcessCLM hB T t hBmeas (simpleAssemblyT (μ := μ) T ℱ V)
       = itoSimpleProcessLp hB hBmeas V.val t := by
-  rw [itoProcessCLM, LinearMap.extendOfNorm_eq (simpleAssemblyT_denseRange (μ := μ) T ℱ)
-    ⟨1, fun W ↦ by rw [one_mul]; exact itoSimpleProcessLp_norm_le hB T t hBmeas W.val W.property⟩]
-  rfl
+  rw [itoProcessCLM_eq_condExpL2, itoIntegralCLMT_simpleAssembly]
+  refine Lp.ext ?_
+  simp only [itoSimpleProcessLp, itoSimpleLp]
+  filter_upwards [(memLp_itoSimpleProcess hB hBmeas V.val t).coeFn_toLp,
+    (memLp_itoSimple hB hBmeas V.val).condExpL2_ae_eq_condExp (𝕜 := ℝ) (ℱ.le t),
+    condExp_itoSimple_eq hB T t hBmeas V.val V.property] with ω hω1 hω2 hω3
+  rw [hω1, ← hω3, hω2]
 
 @[simp] theorem itoProcessCLM_zero_time (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
@@ -120,37 +152,6 @@ theorem itoProcessCLM_simpleAssemblyT (T t : ℝ≥0) (hBmeas : ∀ u, Measurabl
   refine Lp.ext (((memLp_itoSimpleProcess hB hBmeas V.val 0).coeFn_toLp).trans ?_)
   rw [itoSimpleProcess_zero_time]
   exact (Lp.coeFn_zero ℝ 2 μ).symm
-
-omit [IsProbabilityMeasure μ] in
-theorem condExp_itoSimple_eq (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (V : SimpleProcess ℝ ℱ) (hVT : ∀ p ∈ V.value.support, p.2 ≤ T) :
-    μ[itoSimple hBmeas V | ℱ t]
-      =ᵐ[μ] fun ω ↦ itoSimpleProcess hBmeas V t ω := by
-  have hT'eq : itoSimpleProcess hBmeas V (max t T) = itoSimple hBmeas V :=
-    itoSimpleProcess_eq_itoSimple hBmeas V fun p hp ↦ (hVT p hp).trans (le_max_right t T)
-  simpa only [hT'eq] using (itoSimpleProcess_isMartingale hB hBmeas V).2 t (max t T)
-        (le_max_left t T)
-
-theorem itoProcessCLM_eq_condExpL2 (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    itoProcessCLM hB T t hBmeas φ
-      = (condExpL2 ℝ ℝ (ℱ.le t)
-          (itoIntegralCLMT hB T φ) : Lp ℝ 2 μ) := by
-  have hcont_R : Continuous fun ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) ↦
-      (condExpL2 ℝ ℝ (ℱ.le t)
-        (itoIntegralCLMT hB T ψ) : Lp ℝ 2 μ) :=
-    (continuous_subtype_val.comp (condExpL2 ℝ ℝ (ℱ.le t)).continuous).comp
-      (itoIntegralCLMT hB T).continuous
-  refine congrFun (DenseRange.equalizer (simpleAssemblyT_denseRange (μ := μ) T ℱ)
-    (itoProcessCLM hB T t hBmeas).continuous hcont_R (funext fun V ↦ ?_)) φ
-  simp only [Function.comp_apply]
-  rw [itoProcessCLM_simpleAssemblyT, itoIntegralCLMT_simpleAssembly]
-  refine Lp.ext ?_
-  simp only [itoSimpleProcessLp, itoSimpleLp]
-  filter_upwards [(memLp_itoSimpleProcess hB hBmeas V.val t).coeFn_toLp,
-    (memLp_itoSimple hB hBmeas V.val).condExpL2_ae_eq_condExp (𝕜 := ℝ) (ℱ.le t),
-    condExp_itoSimple_eq hB T t hBmeas V.val V.property] with ω hω1 hω2 hω3
-  rw [hω1, ← hω3, hω2]
 
 theorem itoProcessCLM_aeStronglyMeasurable (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :

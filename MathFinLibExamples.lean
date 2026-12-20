@@ -9,12 +9,14 @@ public import MathFinLibExamples.Applications.Attainability
 public import MathFinLibExamples.Applications.BinomialTree
 public import MathFinLibExamples.Applications.BlackScholesMarket
 public import MathFinLibExamples.Applications.Bootstrapping
+public import MathFinLibExamples.Applications.BrownianBarrier
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DynamicHedge
+public import MathFinLibExamples.Applications.FilteredItoGains
 public import MathFinLibExamples.Applications.GaussianRiskReport
 public import MathFinLibExamples.Applications.MinimumVariance
 public import MathFinLibExamples.Applications.PayerSwap
@@ -40,6 +42,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.BlackScholesMarket`: a concrete Black–Scholes market on Brownian motion, its
   pricing measure and the price of a call.
 * `Applications.Bootstrapping`: a discount curve solved from par bonds, repricing every input.
+* `Applications.BrownianBarrier`: a crossing probability from a local martingale and the
+  probability of a digital event under a change of measure.
 * `Applications.CappedCall`: a term sheet written in the payoff language and priced in a
   Black–Scholes market, with static bounds.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
@@ -52,6 +56,8 @@ Each application states what the library supplies and what it does not.
   maturity.
 * `Applications.DynamicHedge`: the least cost of hedging a call contingent on the first move in a
   two-period market with six terminal states.
+* `Applications.FilteredItoGains`: a tracking error and a gain barrier under more information, and
+  a stopped payoff with a random initial state.
 * `Applications.GaussianRiskReport`: VaR, expected shortfall and the diversification benefit of a
   two-position Gaussian book.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.

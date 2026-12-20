@@ -1845,6 +1845,182 @@
         "formalization_status": "full",
         "formalization_scope": "The driver satisfies BrownianMotion’s IsFilteredPreBrownian on the supplied filtration and has continuous paths. The L² kernel in this comparison is predictable in the natural filtration."
       }
+    },
+    {
+      "id": "sc-ito-filtered-finite-band-isometry",
+      "name": "Filtered Itô integral on a finite time band",
+      "domain": "stochastic_calculus",
+      "description": "If a real Brownian driver is Brownian in the supplied filtration, the terminal Itô integral of a predictable square-integrable kernel on [0,T] equals the full-horizon integral of its extension by zero and preserves its L² norm.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto\nopen CommonPredictable CommonIntegral\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ ℱ' : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n\ntheorem benchmark_filtered_finite_band (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)\n    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :\n    itoIntegralCLMT hB T f = itoIntegralL2 hB (bandExtend T ℱ f) ∧\n      ‖itoIntegralCLMT hB T f‖ = ‖f‖ :=\n  ⟨itoIntegralCLMT_apply hB T f, itoIntegralCLMT_norm hB T f⟩\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "KaratzasShreve1991",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "A real filtered pre-Brownian motion and a predictable L² kernel on (0,T], with the time origin a null set. The construction uses one full-horizon extension of the elementary integral and the band isometry."
+      }
+    },
+    {
+      "id": "sc-ito-filtered-full-horizon-lift",
+      "name": "Full-horizon Itô integral under filtration enlargement",
+      "domain": "stochastic_calculus",
+      "description": "When a driver is Brownian in each of two nested filtrations, lifting a full-horizon predictable L² kernel from the smaller to the larger filtration preserves its terminal Itô integral.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto\nopen CommonNoise CommonPredictable CommonIntegral CommonLift CommonContinuous\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ ℱ' : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n\ntheorem benchmark_filtered_full_horizon_lift (hle : ∀ t, ℱ t ≤ ℱ' t) {B : ℝ≥0 → Ω → ℝ}\n    (hB₁ : IsFilteredPreBrownian B ℱ μ) (hB₂ : IsFilteredPreBrownian B ℱ' μ)\n    (f : Lp ℝ 2 ((timeMeasure.prod μ).trim ℱ.predictable_le_prod)) :\n    itoIntegralL2 hB₂ (lpLiftOfMeasureLI hle timeMeasure f) = itoIntegralL2 hB₁ f :=\n  integralL2_commutes hle hB₁ hB₂ f\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "KaratzasShreve1991",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One real driver, with the filtered Brownian property required for both filtrations. Equality is in L² of the same measure. The inclusion preserves the existing kernel representative up to almost-everywhere equality."
+      }
+    },
+    {
+      "id": "sc-ito-filtered-continuous-path-lift",
+      "name": "Continuous Brownian Itô integral under filtration enlargement",
+      "domain": "stochastic_calculus",
+      "description": "For a continuous driver that is Brownian in two nested filtrations, the continuous Itô integral paths of a predictable L² kernel and its lift agree at all times on [0,T] almost surely.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto\nopen CommonNoise CommonPredictable CommonIntegral CommonLift CommonContinuous\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ ℱ' : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n\ntheorem benchmark_filtered_continuous_path_lift (hle : ∀ t, ℱ t ≤ ℱ' t) {B : ℝ≥0 → Ω → ℝ}\n    (hB₁ : IsFilteredPreBrownian B ℱ μ) (hB₂ : IsFilteredPreBrownian B ℱ' μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (T : ℝ≥0)\n    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T,\n      CommonContinuous.itoContinuousMod T hB₂.measurable_eval (lpLift hle T f) t ω =\n        CommonContinuous.itoContinuousMod T hB₁.measurable_eval f t ω :=\n  continuousMod_commutes hle hB₁ hB₂ hBc T f\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "KaratzasShreve1991",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One real driver with continuous paths and Brownian increments for both filtrations. A single full-probability event works for every time in the finite horizon."
+      }
+    },
+    {
+      "id": "sc-ito-brownian-family-kernel-energy",
+      "name": "Itô isometry for a sum of gains against a finite Brownian family",
+      "domain": "stochastic_calculus",
+      "description": "The squared L² norm of the sum of terminal Itô integrals against a finite Brownian family is the sum of the squared predictable L² norms of the component kernels.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.CommonMixed\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto\nopen CommonNoise CommonIntegral CommonPredictable\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ ℱ' : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n\ntheorem benchmark_brownian_family_kernel_energy {J : Type*} [Fintype J]\n    {W : J → ℝ≥0 → Ω → ℝ} (h : IsBrownianFamily W ℱ μ) (T : ℝ≥0)\n    (f : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :\n    ‖∑ j, itoIntegralCLMT (h.filtered j) T (f j)‖ ^ 2 = ∑ j, ‖f j‖ ^ 2 :=\n  h.norm_sum_itoIntegralCLMT_sq T f\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "KaratzasShreve1991",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The Brownian drivers have independent paths and their joint future is independent of the common filtration at every starting time. The kernels may depend on that entire filtration. The conclusion is an energy identity using orthogonality of the stochastic integrals."
+      }
+    },
+    {
+      "id": "sc-brownian-family-independent-initial-enlargement",
+      "name": "Initial enlargement of a Brownian family",
+      "domain": "stochastic_calculus",
+      "description": "Adjoining a σ-algebra independent of the σ-algebra generated by all times of the original filtration preserves a Brownian family on the enlarged filtration.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto\nopen CommonNoise\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ ℱ' : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n\ntheorem benchmark_brownian_family_initial_enlargement {J : Type*} {W : J → ℝ≥0 → Ω → ℝ} (h : IsBrownianFamily W ℱ μ)\n    {m₀ : MeasurableSpace Ω} (hm₀ : m₀ ≤ mΩ) (hIndep : Indep m₀ (⨆ t, ℱ t) μ) :\n    IsBrownianFamily W (ℱ ⊔ Filtration.const ℝ≥0 m₀ hm₀) μ :=\n  h.sup_const hm₀ hIndep\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "KaratzasShreve1991",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§2.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The independence requirement involves the entire original filtration. The Brownian family retains its joint independence of the future increments from every past σ-algebra after enlargement."
+      }
+    },
+    {
+      "id": "sc-ito-formula-random-start-family-all",
+      "name": "Finite-state Itô formula from a random start at all times",
+      "domain": "stochastic_calculus",
+      "description": "For a continuous finite state started from a random initial value and driven by a finite Brownian family, the C² Itô change-of-variables formula holds almost surely for all times on the finite horizon, for tests with bounded first and second derivatives and uniformly continuous Hessian.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto\nopen CommonNoise CommonPredictable CommonCovariation CommonRiemann CommonIto CommonContinuous\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nlocal notation \"leb\" => timeMeasure\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ ℱ' : Filtration ℝ≥0 mΩ}\nvariable {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}\n\ntheorem benchmark_brownian_family_random_start_all {ι : Type*} [Fintype ι] [DecidableEq ι]\n    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)\n    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}\n    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}\n    (hY : ItoProcFrom hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, f (fun i ↦ Y i t ω) = f (fun i ↦ y i ω)\n      + ∫ s in Set.Ioc 0 t, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω\n          + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)\n              * ∑ m, b i m s ω * b k m s ω) ∂leb\n      + ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval (mulKernel T\n          (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m)) t ω :=\n  ito_formula_all_from hB hBc hY hf\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "KaratzasShreve1991",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The diffusion coefficients are continuous almost surely and represented by predictable L² kernels. The random initial value agrees almost surely with the adapted time-zero state. The stochastic term is the sum of the continuous Brownian integral processes, and the drift correction uses the summed diffusion coefficient products."
+      }
+    },
+    {
+      "id": "sc-ito-formula-random-start-family-exit",
+      "name": "Stopped C² Itô formula from a random start",
+      "domain": "stochastic_calculus",
+      "description": "For a continuous finite state driven by a finite Brownian family with a possibly random initial state, the value of a C² test at the rational-grid exit time equals its initial value plus the time-integrated Itô drift and an integrable mean-zero random variable. The test need not have bounded derivatives and the initial state can start outside the ball.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoLocal\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto\nopen CommonNoise CommonPredictable CommonIto CommonOptional\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nlocal notation \"leb\" => timeMeasure\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ ℱ' : Filtration ℝ≥0 mΩ}\nvariable {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}\n\ntheorem benchmark_brownian_family_random_start_exit {ι : Type*} [Fintype ι] [DecidableEq ι]\n    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)\n    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}\n    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}\n    (hY : ItoProcFrom hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (n : ℕ) :\n    ∃ M : Ω → ℝ, Integrable M μ ∧ ∫ ω, M ω ∂μ = 0 ∧\n      ∀ᵐ ω ∂μ, f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω) ω) = f (fun i ↦ y i ω)\n        + ∫ s in Set.Ioc 0 (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω),\n            (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω\n              + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)\n                * ∑ m, b i m s ω * b k m s ω) ∂leb + M ω :=\n  ito_formula_localised_from hB hBc hY hf n\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "KaratzasShreve1991",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The horizon is finite and the diffusion kernels lie in the predictable L² space. The localizing time is the exit time for the ℓ¹ norm, and it is zero for paths starting at or outside the boundary. The mean-zero term is constructed via optional stopping of the integrals for a compactly supported cutoff of the test."
+      }
+    },
+    {
+      "id": "sc-ito-random-start-decomposition-lift",
+      "name": "Itô decomposition under filtration enlargement",
+      "domain": "stochastic_calculus",
+      "description": "An Itô decomposition of a continuous finite state with random initial data and predictable L² diffusion kernels remains valid after enlargement of the filtration if the driving family is Brownian in both filtrations.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto\nopen CommonNoise CommonPredictable CommonCovariation CommonRiemann CommonIto CommonContinuous\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nlocal notation \"leb\" => timeMeasure\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ ℱ' : Filtration ℝ≥0 mΩ}\nvariable {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}\n\ntheorem benchmark_brownian_family_decomposition_lift {ι : Type*} [Countable ι]\n    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ}\n    {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}\n    {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}\n    (hY : ItoProcFrom hB T Y y a b φ) (hle : ∀ t, ℱ t ≤ ℱ' t)\n    (hB' : IsBrownianFamily B ℱ' μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) :\n    ItoProcFrom hB' T Y y a b (fun i j ↦ CommonLift.lpLift hle T (φ i j)) :=\n  hY.lift hle hB' hBc\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "KaratzasShreve1991",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The driving family, state, initial values, drift and diffusion representatives remain the same. The corresponding predictable L² kernels are mapped by the filtration inclusion."
+      }
     }
   ]
 }
