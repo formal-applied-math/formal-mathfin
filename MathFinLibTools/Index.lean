@@ -35,8 +35,10 @@ the daemon down:
 
   `lake exe mathfinlib_index decl-index.json`
   `lake exe mathfinlib_index frontier-index.json 1 MathFinLibFrontier`
+  `lake exe mathfinlib_index examples-index.json 1 MathFinLibExamples`
 
-The optional third argument is the root module to load and index instead of `MathFinLib`: the
+The optional third argument selects the root. The examples index records which public declarations
+are used by worked applications, so downstream usage can be checked against the taxonomy. The
 connector library `MathFinLibFrontier` (stated, unproved bridges; never imported by `MathFinLib`) is
 indexed on its own, so its statements can be placed against the library's without entering the
 library's own index.
@@ -62,7 +64,8 @@ library constants, only not indexed). The connector library counts as library to
 connector's uses resolve to the MathFinLib declarations it states things about. -/
 def inLibrary (env : Environment) (n : Name) : Bool :=
   match moduleOf env n with
-  | some m => (`MathFinLib).isPrefixOf m || (`MathFinLibFrontier).isPrefixOf m
+  | some m => (`MathFinLib).isPrefixOf m || (`MathFinLibFrontier).isPrefixOf m ||
+      (`MathFinLibExamples).isPrefixOf m
   | none => false
 
 /-- The declaration a reader would name: not compiler-generated, not a constructor or recursor,
@@ -165,9 +168,8 @@ unsafe def main (args : List String) : IO UInt32 := do
     options := ({} : Options).setBool `pp.universes false }
   let names := indexedNames root env
   let set : NameHashSet := names.foldl (·.insert ·) {}
-  -- A frontier statement refers to the library it imports. Resolve those names
-  -- in the same environment without exporting their records a second time.
-  let set := if root == `MathFinLibFrontier then
+  -- Resolve uses of library declarations in a client without re-exporting their records.
+  let set := if root == `MathFinLibFrontier || root == `MathFinLibExamples then
     (indexedNames `MathFinLib env).foldl (·.insert ·) set
   else set
   let size := (names.size + jobs - 1) / jobs

@@ -40,6 +40,8 @@ from .blueprint_issues import issues_url
 from .program_tree import tree_data
 from .corpus import iter_entries
 from .decl_index import DeclIndex, IndexedDecl
+from .downstream import proofs_by_theorem
+from .landmarks import LANDMARK_KEYS as LANDMARK_KEYS, LANDMARKS, load_landmarks
 
 REPO_URL = "https://github.com/formal-applied-math/mathfinlib"
 SITE_URL = "https://formal-applied-math.github.io/mathfinlib/"
@@ -55,7 +57,6 @@ SKIP_KINDS = frozenset({"constructor", "recursor", "quot"})
 ASSETS = Path(__file__).with_name("site_assets")
 BLUEPRINT_NODES = Path("docs/blueprint_nodes.json")
 FRONTIER = Path("docs/blueprint_frontier.toml")
-LANDMARKS = Path("docs/landmarks.toml")
 TALKS = Path("docs/talks")
 PROBLEMS = Path("docs/research-problems/problems.json")
 
@@ -265,6 +266,7 @@ class Site:
     entries: dict[str, list[tuple[str, dict]]]   # module → corpus entries formalized in it
     all_entries: list[tuple[str, dict]]
     subjects: dict[str, str]
+    examples: dict[str, list[IndexedDecl]] = field(default_factory=dict)
 
     @classmethod
     def load(cls, index_path: str | Path) -> "Site":
@@ -564,6 +566,17 @@ imports omitted). Hover for a module's title, click to open it.</p>{g}
                                         encoding="utf-8")
 
 
+def worked_examples(site: Site, name: str) -> str:
+    """Link to the first public proof using the result in each application."""
+    proofs = site.examples.get(name, [])
+    if not proofs:
+        return ""
+    links = ", ".join(
+        f'<a href="{REPO_URL}/blob/main/{esc(d.path)}#L{d.line}">{esc(d.module.split(".")[-1])}</a>'
+        for d in proofs)
+    return f'<div class="meta"><strong>Worked examples</strong> {links}</div>'
+
+
 def decl_html(site: Site, d: IndexedDecl, link: Linker) -> str:
     src = f"{REPO_URL}/blob/main/{library.module_path(d.module)}#L{d.line}"
     users = sorted(u for u in site.idx.used_by.get(d.name, ())
@@ -581,7 +594,7 @@ def decl_html(site: Site, d: IndexedDecl, link: Linker) -> str:
             f'<span class="kind k-{d.kind}">{d.kind}</span>'
             f'<span class="dname"><span class="ns">{esc(ns)}.</span>{esc(last)}</span>{attrs}'
             f'<a class="src" href="{src}">source</a></div>'
-            f'<pre class="stmt-pre">{link.statement(d.type)}</pre>{doc}{used}</article>')
+            f'<pre class="stmt-pre">{link.statement(d.type)}</pre>{doc}{used}{worked_examples(site, d.name)}</article>')
 
 
 def build_module(site: Site, out: Path, m: str, link: Linker) -> None:
@@ -866,9 +879,6 @@ years against the five before. Generated {esc(lit["generated"])}; {"; ".join(esc
 <div class="t-founding">{"".join(cards)}</div>"""
 
 
-LANDMARK_KEYS = ("decl", "title", "summary", "scope")
-
-
 LIMB_TITLES = {"valuation": "Valuation", "choice": "Choice", "risk": "Risk"}
 
 
@@ -951,28 +961,6 @@ A frontier bridge is stated but not yet proved.</p>
                                           "join two limbs."), encoding="utf-8")
 
 
-def load_landmarks(path: Path = LANDMARKS) -> list[dict]:
-    """The curated landmark list; a malformed entry is an error, never a silently dropped card."""
-    if not path.exists():
-        return []
-    entries = tomllib.loads(path.read_text(encoding="utf-8")).get("landmark", [])
-    seen: set[str] = set()
-    for i, e in enumerate(entries):
-        where = f"{path} landmark #{i + 1} ({e.get('decl', '?')})"
-        for k in LANDMARK_KEYS:
-            if not isinstance(e.get(k), str) or not e[k].strip():
-                raise ValueError(f"{where}: missing or empty string key `{k}`")
-        also = e.get("also", [])
-        if not isinstance(also, list) or not all(isinstance(a, str) and a for a in also):
-            raise ValueError(f"{where}: `also` must be a list of declaration names")
-        if extra := set(e) - set(LANDMARK_KEYS) - {"also"}:
-            raise ValueError(f"{where}: unknown keys {sorted(extra)}")
-        if e["decl"] in seen:
-            raise ValueError(f"{where}: duplicate decl")
-        seen.add(e["decl"])
-    return entries
-
-
 def landmark_path(idx: DeclIndex, decl: str, anchors: dict[str, str]) -> list[tuple[str, str]]:
     """The anchor declarations `decl` builds on, transitively through the uses recorded in the
     index, as (name, titles of the anchors it uses directly) from the nearest to the foundations.
@@ -1040,7 +1028,7 @@ def landmark_card(site: Site, link: Linker, e: dict, anchors: dict[str, str]) ->
     return (f'<section class="landmark" id="{aid}"><h2>{esc(e["title"])}</h2>'
             f'<p class="lm-summary">{esc(e["summary"])}</p>'
             f'<p class="lm-scope"><strong>Not proved.</strong> {esc(e["scope"])}</p>'
-            f'<h3>The Lean statement</h3>{stmts}{chain}</section>')
+            f'{worked_examples(site, d.name)}<h3>The Lean statement</h3>{stmts}{chain}</section>')
 
 
 def build_landmarks(site: Site, out: Path, landmarks: list[dict], nodes_json: list[dict],
@@ -1397,8 +1385,10 @@ and `metadata.formalization_scope` for what it proves and what it leaves out. Th
 
 
 def build(index_path: str | Path, out: str | Path, issues_path: str | Path | None = None,
-          frontier_index: str | Path | None = None) -> int:
+          frontier_index: str | Path | None = None, examples_index: str | Path | None = None) -> int:
     site = Site.load(index_path)
+    if examples_index:
+        site.examples = proofs_by_theorem(site.idx, DeclIndex.load(examples_index))
     out = Path(out)
     if out.exists():
         shutil.rmtree(out)
@@ -1457,8 +1447,9 @@ def main() -> int:
                     "(gh api …/issues --jq '.[] | {number,title,state,body,labels,is_pr}')")
     ap.add_argument("--frontier", help="the connector library's index (frontier-index.json); "
                     "its theorems are drawn as phantoms on the tree")
+    ap.add_argument("--examples", help="index of worked applications from the same build")
     args = ap.parse_args()
-    n = build(args.index, args.out, args.issues, args.frontier)
+    n = build(args.index, args.out, args.issues, args.frontier, args.examples)
     print(f"docs site: {n} module pages in {args.out}/")
     return 0
 

@@ -128,5 +128,17 @@ says what the docstring claims. Where the definition has a boundary (the endpoin
 Glosten–Milgrom's prior, `u = d` in the binomial tree), a small counterexample at the boundary
 shows the hypothesis is load-bearing.
 
-These applications live in `MathFinLibExamples/`, built with the library, so they break when the
-theorem changes. Not every README main result has one yet.
+Every foundational result needs a worked use in
+[`MathFinLibExamples/Applications/`](../MathFinLibExamples/Applications). Start from
+`public import MathFinLib`. Prove a further claim in a named public theorem. For example, after
+computing the range of possible prices for a call, [Attainability](../MathFinLibExamples/Applications/Attainability.lean)
+uses the gap between the endpoints to rule out replication. It then gives the actual hedge
+when a quoted straddle is available. State where the inputs came from and what remains
+outside the model. Put signature checks in `MathFinLibTest/`.
+
+The build traces the public theorems each application calls, including calls made by its
+local helpers. It checks that every area with modules in [the taxonomy](taxonomy.toml) has
+a worked proof and that each [headline theorem](landmarks.toml) has its own use. The site
+links to the proofs. The fresh-project workflow also compiles the clients against the
+package as a dependency. Reviewers check that the result does real work, that the hypotheses
+hold in the example and that a reader need not recreate a library object.

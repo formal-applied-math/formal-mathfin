@@ -43,6 +43,14 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
    once seen; the writeup neither obscures a beautiful idea nor dresses up
    a trivial one.
 
+### Public use across all eight lenses
+
+Trace each foundational result to a named theorem in a worked application. Check what a user
+can derive after importing only `MathFinLib`, which definitions they can reuse and what extra
+hypotheses they need. Record any missing mathematical step or use of a second representation.
+Read the proof and the stated scope even if the compiled check already finds a client in that
+area. An unrelated call, a copied statement or an API test does not demonstrate the result.
+
 ## Protocol
 
 - **When**: at the close of any session that adds or changes proof content;

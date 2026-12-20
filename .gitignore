@@ -10,6 +10,7 @@ __pycache__/
 .lake
 decl-index.json
 frontier-index.json
+examples-index.json
 lean/.lake/
 lean/build/
 *.olean

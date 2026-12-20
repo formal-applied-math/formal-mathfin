@@ -303,8 +303,27 @@ the README's Lean, the manual's exercises) are separate default-target
 `lean_lib`s that import only the umbrella `MathFinLib`; nothing in `MathFinLib/`
 imports them. They are bind-mounted in both compose services alongside
 `Palomar/` and `Catedra/`, and `.github/workflows/downstream.yml`
-builds `MathFinLibTest/Readme.lean` weekly in a fresh project that `require`s
-the repo.
+builds every client weekly in a fresh project that `require`s the same revision.
+
+For each foundational result, include a named public proof in
+`MathFinLibExamples/Applications/` that uses it to answer a second question.
+Give the source of inputs, explain the financial or mathematical conclusion
+and state the limits. Reuse the public definitions and import the umbrella.
+The optional local `Provenance` record carries metadata only. Keep signature
+checks and restatements in `MathFinLibTest/`. Include each file in its
+aggregate module. Review the dependency from the client to the new result
+even when another example already covers its area. To check locally after a build, run
+
+```bash
+lake exe mathfinlib_index decl-index.json
+lake exe mathfinlib_index examples-index.json 1 MathFinLibExamples
+python3 -m tools.verify.downstream check decl-index.json examples-index.json
+```
+
+The compiled check requires a public theorem call from every worked application
+and coverage of every area with modules in `docs/taxonomy.toml`. Each headline
+theorem in `docs/landmarks.toml` needs its own use in a worked proof. Reviewers
+judge whether the application actually needs the new result.
 
 Docker notes:
 - `docker/Dockerfile.verify` installs Lean (via elan), prebuilds the

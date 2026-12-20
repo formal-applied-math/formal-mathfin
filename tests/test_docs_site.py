@@ -159,3 +159,21 @@ def test_tree_map_places_name_real_cells():
     assert program_tree.place_node(front, {}) == ("risk/credit", "default")
     parts = program_tree.crown_order(taxonomy.parts())
     assert [p["key"] for p in parts if p["kind"] == "limb"] == ["choice", "valuation", "risk"]
+
+
+def test_worked_proof_link_on_both_theorem_and_landmark(tmp_path):
+    path = tmp_path / "idx.json"
+    _index(path)
+    site = docs_site.Site.load(path)
+    name = "MathFinLib.bsCall_pos"
+    d = site.idx.decls[name]
+    client = docs_site.IndexedDecl(
+        name="covered", kind="theorem", module="MathFinLibExamples.Applications.Call", line=17,
+        private=False, doc=None, type="A", type_hash="3", type_uses_mathfin=True, uses=(name,),
+        type_uses=(), attrs=())
+    site.examples = docs_site.proofs_by_theorem(site.idx, DeclIndex("test", {"covered": client}))
+    link = docs_site.Linker(site.idx, "", site.idx.decls)
+    entry = {"decl": name, "title": "Value", "summary": "Positive", "scope": "Finite"}
+    for html in (docs_site.decl_html(site, d, link), docs_site.landmark_card(site, link, entry, {})):
+        assert "Worked examples" in html
+        assert "MathFinLibExamples/Applications/Call.lean#L17" in html

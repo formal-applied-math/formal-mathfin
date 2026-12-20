@@ -7,9 +7,10 @@ module
 
 public import MathFinLibExamples.Applications.Attainability
 public import MathFinLibExamples.Applications.BinomialTree
+public import MathFinLibExamples.Applications.BlackScholesMarket
 public import MathFinLibExamples.Applications.Bootstrapping
-public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.CappedCall
+public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.GaussianRiskReport
