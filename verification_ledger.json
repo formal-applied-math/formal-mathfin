@@ -1581,9 +1581,9 @@
     "mf-bs-calculus-remainders": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-20",
-      "elapsed_s": 2.4,
-      "input_hash": "8c8d4daf0012fa8a7c8d10d64d8b4e753fc6328b58720aea1d7e945e7ddf7a46",
-      "verified_at_commit": "f475415"
+      "elapsed_s": 2.3,
+      "input_hash": "cad1de067c10a2455e7e2bb5ad42645ddacb2efc96f98e7fa3fbfbe43f90b529",
+      "verified_at_commit": "fea86f1"
     },
     "mf-bs-call-arbitrage-free-price": {
       "benchmark_file": "black_scholes.json",
