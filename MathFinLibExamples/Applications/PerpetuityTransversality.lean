@@ -116,7 +116,8 @@ theorem discountedGains_priced (b : ℝ) (hb : 0 ≤ b) (T : ℕ) :
     IsEMM information P (discountedGains (fun _ ↦ 0) payout (firm b)) T Q := by
   have hEquiv : IsEquivProbMeasure P Q :=
     ⟨inferInstance, poisson_ac 1 (by norm_num), ac⟩
-  refine (isEMM_discountedGains_iff (r := fun _ ↦ 0) hEquiv (fun _ _ ↦ by norm_num)
+  refine (isEMM_discountedGains_iff (CF := payout) (V := firm b) (r := fun _ ↦ 0)
+    hEquiv (fun _ _ ↦ by norm_num)
     (fun _ _ ↦ integrable_const _) (fun _ _ ↦ integrable_const _)
     (fun _ _ ↦ measurable_const) (fun _ _ ↦ measurable_const)).2 fun n _ ↦ ?_
   simpa only [add_zero, one_smul] using (geometric_inputs Q hb).step n
@@ -136,8 +137,9 @@ private theorem geometric_ui : UnifIntegrable (firm 0) 1 P := by
     unifIntegrable_const le_rfl ENNReal.one_ne_top (memLp_const 1)
   refine hu.ae_mono (fun _ ↦ (integrable_const _).aestronglyMeasurable)
     (fun n ↦ ae_of_all _ fun _ ↦ ?_)
+  apply eNorm_le_iff_norm_le.mpr
   change ‖(1 / 2 : ℝ) ^ n + 0‖ ≤ ‖(1 : ℝ)‖
-  rw [add_zero, Real.norm_of_nonneg (by positivity), Real.norm_one]
+  rw [add_zero, Real.norm_of_nonneg (by positivity), norm_one]
   exact pow_le_one₀ (by norm_num) (by norm_num)
 
 /-- The value of all future payments under the subjective law is the geometric

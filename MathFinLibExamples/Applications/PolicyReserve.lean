@@ -136,7 +136,8 @@ private theorem secondYearSurvival : survive Q lifetime 1 1 = 1 / 2 := by
 private theorem actuarialReserveOne :
     netReserve Q lifetime 0 1 (fun _ ↦ 100) (fun _ ↦ 25) 0 2 1 = 25 := by
   have h1 : Q (alive lifetime (0 + ((1 : ℕ) : ℝ))) ≠ 0 := by
-    simp only [Nat.cast_one, zero_add, alive_one, measure_univ, one_ne_zero]
+    rw [Nat.cast_one, zero_add, alive_one, measure_univ]
+    exact one_ne_zero
   have h2 : Q (alive lifetime (0 + ((2 : ℕ) : ℝ))) ≠ 0 := by
     norm_num only [Nat.cast_ofNat, zero_add]
     intro hz

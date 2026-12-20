@@ -235,7 +235,8 @@ theorem exposureAtIssue_all_scenario_laws (ν : Measure Bool) [IsProbabilityMeas
     funext b
     rw [Fin.sum_univ_three]
     norm_num [sampleTrades, Market.remainingPV, HasCashflows.remainingPV, Contract.pathPV_pay,
-      Payoff.eval, scenarioAt, sampleDeflator, sampleAssetTwo] <;> ring
+      Payoff.eval, scenarioAt, sampleDeflator, sampleAssetTwo]
+    ring
   have hMoments (A : Set Bool) (hA : MeasurableSet[sampleMarket.𝓕 0] A) :
       (∫ b in A, sampleMarket.deflator 0 b * 11 ∂sampleQ) =
         ∫ b in A, ∑ i : Fin 3, sampleMarket.remainingPV 0 (sampleTrades i) b ∂sampleQ := by
@@ -374,7 +375,8 @@ theorem independent_cva_afterCoupon :
   norm_num
 
 /-- The signed collateral available from date 1 on is 2 received or 1 posted. -/
-noncomputable def sampleMargin (t : ℝ≥0) (b : Bool) : ℝ := if 1 ≤ t then (if b then 2 else -1) else 0
+noncomputable def sampleMargin (t : ℝ≥0) (b : Bool) : ℝ :=
+  if 1 ≤ t then (if b then 2 else -1) else 0
 
 /-- With counterparty default in the high state and bank default in the low state,
 the first-to-default adjustment after offset of collateral is −1/4. -/
