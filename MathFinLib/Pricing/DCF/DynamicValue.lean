@@ -16,8 +16,9 @@ claim in the market. With dates on the integer grid, the paid part of the schedu
 is exactly the cumulative discounted DCF payments. If the cutoff continuation is
 paid at the cutoff, the ex-dividend value at an earlier date is the DCF ex-payment
 value under an equivalent martingale measure of the DCF discounted gains. Interpreting
-that value as a price in the market requires the same law to price the traded assets
-through the cutoff.
+that value as a market price requires the same law to price the traded assets through
+the cutoff. Each amount must be known when paid, including the continuation at the
+cutoff. The analytic identity only matches the filtrations at the valuation date.
 
 ## Main results
 
@@ -67,7 +68,10 @@ theorem paidPV_payFlows_nat (htu : t ≤ u)
 the cutoff. It pays `a i` at each integer date through `u` and the continuation at `u`.
 The DCF cashflow and continuation processes are realized by the stated payoffs.
 This identifies the conditional valuation under `Q`. The market pricing interpretation
-requires `M.IsPricingMeasure u Q` as well. -/
+requires `M.IsPricingMeasure u Q` and observable, integrable deflated payments. One
+sufficient observability condition is that every observation in `a i` dates from at
+most `i` and every observation in `b` dates from at most `u`, as for
+`Market.CashflowValueInputs.payFlows`. -/
 theorem exDividendPriceAt_payFlows_withContinuation {P Q : Measure Ω} {F : Filtration ℕ m}
     {T : ℕ} (htu : t < u) (hu : u ≤ T)
     (hQ : IsEMM F P (discountedGains r CF V) T Q)

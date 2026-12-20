@@ -282,7 +282,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The contract uses actual payment and continuation payoff expressions, with matching deterministic DCF deflators through the cutoff and matching information on the valuation date. The conditional valuation has a market pricing interpretation when the same law also prices the traded assets through the cutoff."
+        "formalization_scope": "The contract uses actual payment and continuation payoff expressions, with matching deterministic DCF deflators through the cutoff and matching information on the valuation date. For a market interpretation, the same law must price the traded assets through the cutoff and each deflated amount must be integrable and known by its due date, including the continuation. Matching information only at valuation does not establish payment-date observability."
       }
     },
     {

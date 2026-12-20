@@ -1908,8 +1908,8 @@ attribute [blueprint "thm:dcf-schedule-ex-dividend"
   matching information at the valuation date. A schedule realizing the DCF payments,
   with continuation paid at the cutoff, has conditional ex-dividend value equal to
   the DCF ex-payment value if payments through the valuation date are integrable
-  and adapted. For the market price interpretation the same law must also price the
-  traded assets through the cutoff. -/)]
+  and adapted. The market interpretation requires a law pricing the traded assets and
+  integrable deflated payments known by their due dates, including the continuation. -/)]
   MathFinLib.DCF.exDividendPriceAt_payFlows_withContinuation
 
 attribute [blueprint "thm:dcf-deflated-transversality"

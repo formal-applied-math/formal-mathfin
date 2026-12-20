@@ -109,7 +109,10 @@ Numéraire invariance uses a martingale density and an adapted schedule with the
 payments integrable under each law. The DCF theorem evaluates a schedule of cashflows and
 a continuation payoff under a martingale law for the DCF discounted gains. The filtration
 at valuation and the deflators through the cutoff must match. To read the result as a
-market price, the same law must price the traded assets through the cutoff.
+market price, the same law must price the traded assets through the cutoff, and the
+deflated payments must be integrable and known by their due dates. The continuation
+must be known at the cutoff. Matching the filtrations only at valuation leaves these
+payment-date conditions to be checked separately.
 
 ## Infinite cashflow streams
 
