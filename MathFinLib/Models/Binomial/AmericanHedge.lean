@@ -76,7 +76,7 @@ private theorem exists_binomial_holding_bound {φ : ℕ → (ℕ → Bool) → �
   have hnode := hK (Set.mem_range_self (f := vals) (⟨n, Nat.lt_succ_of_le hn⟩, flips N ω))
   have hsame : φ n (padFlips N (flips N ω)) = φ n ω := by
     cases n with
-    | zero => rw [hφ₀]
+    | zero => simp [hφ₀]
     | succ n =>
       refine stronglyMeasurable_flipFiltration_iff.1 (hφ n hn) _ _ fun k hk ↦ ?_
       simp [padFlips, flips, hk.trans_le (Nat.le_of_succ_le hn)]
@@ -96,10 +96,15 @@ theorem snellEnvelope_binomialExerciseReward_zero {u d r : ℝ} {q : ℝ≥0} (h
   have hZ : Adapted flipFiltration (binomialExerciseReward S₀ u d r g) := fun n ↦
     (stronglyMeasurable_flipFiltration_iff.2
       (binomialExerciseReward_pathAdaptedAt S₀ u d r g n)).measurable
+  have hv : PathAdaptedAt 0 (fun _ : ℕ → Bool ↦ bermudanPrice E u d r g N S₀) :=
+    fun _ _ _ ↦ rfl
   funext ω
   refine PathAdaptedAt.eq_of_ae_eq hq₀ hq₁ (stronglyMeasurable_flipFiltration_iff.1
-    (snellEnvelope_stronglyAdapted hZ N 0)) (fun _ _ _ ↦ rfl) ?_ ω
-  simpa [binomialExerciseReward, spotPath] using
+    (snellEnvelope_stronglyAdapted hZ N 0)) hv ?_ ω
+  change snellEnvelope (coinFlipMeasure q hq₁.le) flipFiltration {n | N - n ∈ E}
+    (fun n ω ↦ Real.exp (-r * n) * g (spotPath S₀ u d n ω)) N 0 =ᵐ[coinFlipMeasure q hq₁.le]
+    fun _ ↦ bermudanPrice E u d r g N S₀
+  simpa [spotPath] using
     snellEnvelope_discounted_bermudanPrice (E := E) hq₁.le u d r g S₀ hqcrr (Nat.zero_le N)
 
 /-- Each nonempty event determined by finitely many flips has positive risk-neutral mass
@@ -135,6 +140,7 @@ theorem isCompleteMarket_discountedSpot_flipFiltration {u d r S₀ : ℝ} (h : B
   have hgain : martingaleTransform φ (discountedSpot S₀ u d r) N ω =
       martingaleTransform ψ (discountedSpot S₀ u d r) N ω :=
     Finset.sum_congr rfl fun i _ ↦ by rw [hφ i]
+  change Y ω = (∫ ω', Y ω' ∂Q) + martingaleTransform φ (discountedSpot S₀ u d r) N ω
   rw [hgain]
   exact hrep ω
 
@@ -195,7 +201,8 @@ theorem exerciseValue_europeanPutPayoff_at_gridDate {u d r h : ℝ} (hh : 0 ≤ 
     (P : Measure (ℕ → Bool)) (S₀ K : ℝ) {t : ℝ≥0} {n : ℕ} (ht : (t : ℝ) / h = n) :
     (market P S₀ u d r hh).exerciseValue (europeanPutPayoff K) t =
       binomialExerciseReward S₀ u d r (fun S ↦ max (K - S) 0) n := by
-  simp only [exerciseValue_market_europeanPutPayoff, ht, Nat.floor_natCast, binomialExerciseReward]
+  simp only [exerciseValue_market_europeanPutPayoff, ht, Nat.floor_natCast]
+  rfl
 
 /-- The American put price in the binomial market is the cost of the least grid hedge
 that covers the discounted put at every exercise date. -/
@@ -207,7 +214,7 @@ theorem americanPrice_isLeast_exerciseSuperhedge {u d r S₀ h : ℝ} (hh : 0 < 
       ⌊(T : ℝ) / h⌋₊ x φ C}
       ((market P S₀ u d r hh.le).americanPrice (coinFlipMeasure q hq) (europeanPutPayoff K) T) := by
   rw [americanPrice_market_europeanPutPayoff hh hq hqcrr P S₀ K T]
-  simpa only [Set.mem_univ, Set.setOf_true, americanPrice] using
+  simpa only [Set.mem_univ, Set.ofPred_true, americanPrice] using
     bermudanPrice_isLeast_exerciseSuperhedge hna hS₀ hq hqcrr
       (fun S ↦ max (K - S) 0) Set.univ ⌊(T : ℝ) / h⌋₊
 
