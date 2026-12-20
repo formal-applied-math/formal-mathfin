@@ -76,10 +76,11 @@ theorem expectedPayoff_beforeEnergyStop (hB : IsBrownianFamily B ℱ μ)
     exact (hMart i j).integrable T
   have hMean (i : ι) (j : J) : ∫ ω, I i j ω ∂μ = 0 := by
     have hZero : M i j 0 =ᵐ[μ] 0 := by
-      simpa only [M, stoppedProcess, untopA_min_zero] using
-        localItoMod_zero_ae (hB.filtered j) (hBc j) (hW i j)
+      filter_upwards [localItoMod_zero_ae (hB.filtered j) (hBc j) (hW i j)] with ω hω
+      simpa only [M, stoppedProcess, untopA_min_zero] using hω
     rw [← hAt i j, ← integral_condExp (ℱ.le 0),
-      integral_congr_ae (((hMart i j).condExp_ae_eq (zero_le (a := T))).trans hZero), integral_zero]
+      integral_congr_ae (((hMart i j).condExp_ae_eq (zero_le (a := T))).trans hZero)]
+    simp only [Pi.zero_apply, integral_zero]
   have hPay : payoff =ᵐ[μ] fun ω ↦ f (fun l ↦ y l ω) + ∑ i, ∑ j, I i j ω := by
     filter_upwards [hIto] with ω hω
     change f (fun l ↦ Y l (τ ω) ω) = _
@@ -87,12 +88,13 @@ theorem expectedPayoff_beforeEnergyStop (hB : IsBrownianFamily B ℱ μ)
       (fun s hs ↦ hZero s (hs.2.trans (hτT ω)) ω), integral_zero, add_zero]
   have hSum : Integrable (fun ω ↦ ∑ i, ∑ j, I i j ω) μ :=
     integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hInt i j
+  have hSumMean : ∫ ω, (∑ i, ∑ j, I i j ω) ∂μ = 0 := by
+    rw [integral_finsetSum _ (fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hInt i j)]
+    refine Finset.sum_eq_zero fun i _ ↦ ?_
+    rw [integral_finsetSum _ (fun j _ ↦ hInt i j)]
+    exact Finset.sum_eq_zero fun j _ ↦ hMean i j
   refine ⟨(hInit.add hSum).congr hPay.symm, ?_⟩
-  rw [integral_congr_ae hPay, integral_add hInit hSum, add_right_eq_self,
-    integral_finsetSum _ (fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hInt i j)]
-  refine Finset.sum_eq_zero fun i _ ↦ ?_
-  rw [integral_finsetSum _ (fun j _ ↦ hInt i j)]
-  exact Finset.sum_eq_zero fun j _ ↦ hMean i j
+  rw [integral_congr_ae hPay, integral_add hInit hSum, hSumMean, add_zero]
 
 /-- When a spatial `C²` payoff has vanishing Itô drift, its change since inception is
 the sum of the Brownian integrals of its cutoff gradient exposures. Almost every path
