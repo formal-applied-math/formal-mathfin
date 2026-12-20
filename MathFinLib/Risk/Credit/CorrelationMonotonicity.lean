@@ -194,7 +194,7 @@ private lemma tranchePayoff_zero_eq (K L : ℝ) (hL0 : 0 ≤ L) :
 
 /-- The base-tranche expected loss is `(π − SL)/K`: the pointwise identity
 `tranchePayoff_zero_eq`, linearity of the integral, the mean `integral_oneFactorPD` and the
-stop-loss closed form. -/
+stop-loss expectation. -/
 private lemma integral_tranchePayoff_base_eq {π ρ K : ℝ} (hπ : π ∈ Ioo 0 1) (hK : K ∈ Ioo 0 1)
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
     ∫ f, tranchePayoff 0 K (oneFactorPD π ρ f) ∂gaussianReal 0 1 =
