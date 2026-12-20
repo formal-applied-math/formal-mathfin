@@ -2795,6 +2795,71 @@ bounded-coefficient process class. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.CVA.price_defaultLoss_eq_cva
 
+/-- info: 'MathFinLib.Market.netExDividendValue' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.netExDividendValue
+
+/-- info: 'MathFinLib.Market.deflator_mul_netExDividendValue_ae_eq_condExp' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.deflator_mul_netExDividendValue_ae_eq_condExp
+
+/-- info: 'MathFinLib.Market.expectedExposure_netExDividendValue_le' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.expectedExposure_netExDividendValue_le
+
+/-- info: 'MathFinLib.Market.potentialFutureExposure_netExDividendValue_sub_const' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.potentialFutureExposure_netExDividendValue_sub_const
+
+/-- info: 'MathFinLib.Market.integrable_deflator_mul_collateralizedExposure' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.integrable_deflator_mul_collateralizedExposure
+
+/-- info: 'MathFinLib.CVA.valueOfDefaultLoss_eq_integral' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CVA.valueOfDefaultLoss_eq_integral
+
+/-- info: 'MathFinLib.CVA.valueOfDefaultLoss_eq_grid' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CVA.valueOfDefaultLoss_eq_grid
+
+/-- info: 'MathFinLib.CVA.valueOfDefaultLoss_eq_grid_add_covariance' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CVA.valueOfDefaultLoss_eq_grid_add_covariance
+
+/-- info: 'MathFinLib.CVA.valueOfDefaultLoss_eq_cdsParSpread_add_covariance' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CVA.valueOfDefaultLoss_eq_cdsParSpread_add_covariance
+
+/-- info: 'MathFinLib.CVA.valueOfDefaultLoss_prod' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CVA.valueOfDefaultLoss_prod
+
+/-- info: 'MathFinLib.CVA.valueOfDefaultLoss_neg_prod' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CVA.valueOfDefaultLoss_neg_prod
+
+/-- info: 'MathFinLib.CVA.valueOfDefaultLoss_prod_eq_density' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CVA.valueOfDefaultLoss_prod_eq_density
+
+/-- info: 'MathFinLib.Market.counterpartyCloseout_eq_grid' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.counterpartyCloseout_eq_grid
+
 /-- info: 'MathFinLib.numeraireMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.numeraireMeasure

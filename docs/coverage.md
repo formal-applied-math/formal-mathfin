@@ -108,6 +108,21 @@ conditional mean minimizes the Theil–Goldberger loss almost surely by the matr
 result (`isMinOn_blLoss_condExp`). The posterior variance formula is taken as given.
 For several views the normal equation remains the starting hypothesis.
 
+## Counterparty loss on a netting set
+
+The clean mark adds each trade’s ex-dividend price after that date’s payments settle.
+The signed collateral balance offsets the aggregate mark before taking the positive
+part. The bilateral adjustment uses DVA less CVA, includes the maturity date and assigns
+zero loss to simultaneous defaults. On a finite default grid the dependence correction
+at each date is the covariance of the default indicator and the discounted exposure.
+A stochastic deflator stays inside that covariance.
+
+In the [two-state book](../MathFinLibExamples/Applications/CounterpartyRisk.lean), the
+same default law and fair single-period CDS spread are compatible with CVA of 0, 1/2 or
+1. The middle value comes from independence. Moving default to the state where the
+counterparty owes money raises CVA to 1. This example fixes the cashflows, recovery
+and discounting across the three calculations.
+
 ## Portfolio risk and the cost of a hedge
 
 For any integrable loss and any level strictly between zero and one, expected shortfall

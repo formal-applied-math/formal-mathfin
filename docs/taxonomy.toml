@@ -468,13 +468,17 @@ landmarks = [
 [[cell]]
 key = "risk/exposure"
 title = "Exposure"
-blurb = "counterparty exposure profiles and their regulatory measures"
+blurb = "exposure from cashflow books, netting, collateral, counterparty loss and regulatory exposure"
 modules = [
   "MathFinLib.Risk.ExposureMeasures", "MathFinLib.Risk.SACCRExposure",
   "MathFinLib.Risk.CollateralizedExposureBrownian",
+  "MathFinLib.Risk.ContractExposure", "MathFinLib.Risk.CounterpartyRisk",
 ]
 subjects = ["MSC 91G40", "JEL G28"]
-landmarks = ["MathFinLib.CVA.potentialFutureExposure_gaussian"]
+landmarks = [
+  "MathFinLib.CVA.potentialFutureExposure_gaussian",
+  "MathFinLib.Market.counterpartyCloseout_eq_grid",
+]
 
 [[cell]]
 key = "risk/insurance"
@@ -538,7 +542,8 @@ title = "Default"
 blurb = "structural and intensity models of default, credit portfolios"
 hue = "--fam-default"
 modules = ["MathFinLib.Models.Credit", "MathFinLib.Risk.Credit", "MathFinLib.Risk.ExposureMeasures",
-  "MathFinLib.Risk.SACCRExposure", "MathFinLib.Risk.CollateralizedExposureBrownian"]
+  "MathFinLib.Risk.SACCRExposure", "MathFinLib.Risk.CollateralizedExposureBrownian",
+  "MathFinLib.Risk.ContractExposure", "MathFinLib.Risk.CounterpartyRisk"]
 
 [[family]]
 key = "insurance"

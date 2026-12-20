@@ -97,6 +97,7 @@ import MathFinLib.Risk.ValueAtRisk
 import MathFinLib.Risk.Coherent
 import MathFinLib.Risk.ExpectedShortfall
 import MathFinLib.Risk.CompoundPoissonCVaR
+import MathFinLib.Risk.ContractExposure
 import MathFinLib.Contracts.Core
 import MathFinLib.Pricing.Value
 import MathFinLib.Models.Rates.ZCB
@@ -314,10 +315,12 @@ import MathFinLib.Risk.JointElicitability
 import MathFinLib.Risk.CompleteMixability
 import MathFinLib.Risk.CompleteMixability.LargeN
 import MathFinLib.Risk.ConvexOrderSums
+import MathFinLib.Risk.CounterpartyRisk
 import MathFinLib.Models.Binomial.PathMeasure
 import MathFinLib.Probability.Brownian.BrownianDoobMaximal
 import MathFinLib.Probability.Discrete.SnellDoobDecomposition
 import MathFinLib.Models.Credit.HazardCurve
+import MathFinLib.Models.Credit.JointCVA
 import MathFinLib.Probability.Brownian.Ito.StochasticFubiniIto
 import MathFinLib.Probability.Brownian.Ito.StochasticFubiniProcess
 import MathFinLib.Models.StochVol.HestonSmallVolOfVol
@@ -2844,6 +2847,55 @@ attribute [blueprint "thm:cva-is-price"
   law is the product of the exposure and default laws, the price of the integrable deflated
   loss is the product-space CVA. -/)]
   MathFinLib.CVA.price_defaultLoss_eq_cva
+
+attribute [blueprint "def:net-ex-dividend-value"
+  (title := "Ex-dividend mark of a finite netting set")
+  (uses := ["def:ex-dividend-price"])
+  (statement := /-- Sum the clean ex-dividend prices of a finite book of signed cashflow claims
+  under one valuation law. The positive part of the aggregate signed mark is the exposure.
+  The deflated aggregate mark is the conditional value of the aggregate deflated remaining
+  payments when the individual deflated remainders are integrable. -/)]
+  MathFinLib.Market.netExDividendValue
+
+attribute [blueprint "thm:joint-cva-grid"
+  (title := "Default-loss valuation on exact default dates")
+  (uses := ["def:contract-value", "thm:cva-is-price"])
+  (statement := /-- On a common outcome space for market exposure and default, the default-loss
+  claim pays at the first default by maturity, using the deflator and positive exposure on
+  that date. If all defaults by maturity lie on a finite set, its value is loss given default
+  times the sum of the integrals of the discounted positive exposures on their respective
+  exact-date default events. The datewise discounted exposures must be integrable. -/)]
+  MathFinLib.CVA.valueOfDefaultLoss_eq_grid
+
+attribute [blueprint "thm:wrong-way-grid-cva"
+  (title := "Wrong-way risk correction on a default grid")
+  (uses := ["thm:joint-cva-grid"])
+  (statement := /-- Under a probability law and square integrability of the datewise deflated
+  positive exposures, each date term is its mean deflated exposure times its default mass
+  plus the covariance of the deflated exposure and that date's default indicator. With a
+  stochastic deflator the covariance includes any dependence of the deflator on default. -/)]
+  MathFinLib.CVA.valueOfDefaultLoss_eq_grid_add_covariance
+
+attribute [blueprint "thm:cds-spread-exposure-correction"
+  (title := "One-period CDS spread and the dependence correction")
+  (uses := ["thm:wrong-way-grid-cva"])
+  (statement := /-- On one accrual period starting at zero, suppose all defaults through
+  maturity occur at its end date. For deterministic discounting and nonzero risky annuity,
+  the CDS par spread times risky annuity times expected exposure is the marginal CVA estimate.
+  The exact value adds loss given default times the covariance of deflated positive exposure
+  and the end-date default indicator. -/)]
+  MathFinLib.CVA.valueOfDefaultLoss_eq_cdsParSpread_add_covariance
+
+attribute [blueprint "thm:netted-first-to-default-closeout"
+  (title := "First-to-default CVA and DVA from a cashflow book")
+  (uses := ["def:net-ex-dividend-value", "thm:joint-cva-grid"])
+  (statement := /-- The net collateral residual is the clean ex-dividend book value less signed
+  collateral. At the counterparty's strict first default, the positive part of this residual
+  contributes CVA; at the bank's strict first default the opposite sign contributes DVA.
+  On a finite exact default grid, the signed adjustment is the difference of the two discounted
+  loss sums on their first-default events. The deflated collateral and each trade's deflated
+  remainder are integrable on each grid date. Simultaneous defaults give zero adjustment. -/)]
+  MathFinLib.Market.counterpartyCloseout_eq_grid
 
 attribute [blueprint "thm:unilateral-cva"
   (title := "Credit valuation adjustment")

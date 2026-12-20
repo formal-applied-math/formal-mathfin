@@ -11,11 +11,14 @@ public import MathFinLibExamples.Applications.BlackScholesMarket
 public import MathFinLibExamples.Applications.Bootstrapping
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.ChainLadderReserve
+public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DynamicHedge
 public import MathFinLibExamples.Applications.GaussianRiskReport
 public import MathFinLibExamples.Applications.MinimumVariance
+public import MathFinLibExamples.Applications.PayerSwap
+public import MathFinLibExamples.Applications.PolicyReserve
 public import MathFinLibExamples.Applications.Provenance
 public import MathFinLibExamples.Applications.PutCallParity
 public import MathFinLibExamples.Tour
@@ -41,6 +44,8 @@ Each application states what the library supplies and what it does not.
   Black–Scholes market, with static bounds.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
   certified against the real chain ladder.
+* `Applications.CounterpartyRisk`: the effect of coupling default and exposure at the same CDS
+  spread, and the effect of collateral on a netting set.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
   Gaussian threshold pool.
 * `Applications.DividendStream`: a two-year coupon bond valued on the coupon date and after
@@ -50,6 +55,10 @@ Each application states what the library supplies and what it does not.
 * `Applications.GaussianRiskReport`: VaR, expected shortfall and the diversification benefit of a
   two-position Gaussian book.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.
+* `Applications.PayerSwap`: a par payer swap valued just before and after settling its first
+  coupon.
+* `Applications.PolicyReserve`: the prospective reserve before and after a premium on a two-year
+  term insurance policy.
 * `Applications.Provenance`: the shared record of where an example's inputs come from and what it
   does not model.
 * `Applications.PutCallParity`: put–call parity as a check on a pair of quoted prices.

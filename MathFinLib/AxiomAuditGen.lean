@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1731 MathFinLib constants, 30 upstream). Citations
+corpus (1740 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -324,6 +324,22 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.CVA.potentialFutureExposure_of_hasLaw_gaussianReal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.CVA.potentialFutureExposure_of_hasLaw_gaussianReal
+
+/-- info: 'MathFinLib.CVA.valueOfDefaultLoss_eq_cdsParSpread_add_covariance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CVA.valueOfDefaultLoss_eq_cdsParSpread_add_covariance
+
+/-- info: 'MathFinLib.CVA.valueOfDefaultLoss_eq_grid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CVA.valueOfDefaultLoss_eq_grid
+
+/-- info: 'MathFinLib.CVA.valueOfDefaultLoss_eq_grid_add_covariance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CVA.valueOfDefaultLoss_eq_grid_add_covariance
+
+/-- info: 'MathFinLib.CVA.valueOfDefaultLoss_prod_eq_density' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CVA.valueOfDefaultLoss_prod_eq_density
 
 /-- info: 'MathFinLib.CompletelyMixable.mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2121,6 +2137,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.absolutelyContinuous_trim_revealedSpace_iff
 
+/-- info: 'MathFinLib.Market.counterpartyCloseout_eq_grid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.counterpartyCloseout_eq_grid
+
 /-- info: 'MathFinLib.Market.cumDividendPriceAt_eq_exDividendPriceAt_add_payment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.cumDividendPriceAt_eq_exDividendPriceAt_add_payment
@@ -2128,6 +2148,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Market.deflatedGains_martingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.deflatedGains_martingale
+
+/-- info: 'MathFinLib.Market.deflator_mul_netExDividendValue_ae_eq_condExp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.deflator_mul_netExDividendValue_ae_eq_condExp
 
 /-- info: 'MathFinLib.Market.exDividendPriceAt_payFlows_withNumeraire' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2149,6 +2173,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.exists_isStockPriceModel_map_asset_eq
 
+/-- info: 'MathFinLib.Market.expectedExposure_netExDividendValue_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.expectedExposure_netExDividendValue_le
+
 /-- info: 'MathFinLib.Market.forall_isPricingMeasure_revealed_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.forall_isPricingMeasure_revealed_iff
@@ -2156,6 +2184,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Market.forall_isPricingMeasure_revealed_iff_of_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.forall_isPricingMeasure_revealed_iff_of_nonneg
+
+/-- info: 'MathFinLib.Market.integrable_deflator_mul_collateralizedExposure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.integrable_deflator_mul_collateralizedExposure
 
 /-- info: 'MathFinLib.Market.integrable_of_isPricingMeasure_revealed_of_negPart' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2200,6 +2232,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Market.piterbargFormula_of_hasNoSharpRises' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.piterbargFormula_of_hasNoSharpRises
+
+/-- info: 'MathFinLib.Market.potentialFutureExposure_netExDividendValue_sub_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.potentialFutureExposure_netExDividendValue_sub_const
 
 /-- info: 'MathFinLib.Market.priceAt_eq_exDividendPriceAt_add_paid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

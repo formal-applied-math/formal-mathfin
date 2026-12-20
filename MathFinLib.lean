@@ -883,6 +883,7 @@ public import MathFinLib.Models.Credit.MixedHazardJensen
 -- CVA under exposure independent of default (Fubini reduction; Gaussian expected exposure in
 -- closed form)
 public import MathFinLib.Models.Credit.CVA
+public import MathFinLib.Models.Credit.JointCVA
 -- DVA from CVA: negate the exposure, swap in the bank's own default time; DVA as the integral
 -- of the expected negative exposure
 public import MathFinLib.Models.Credit.DVA
@@ -1193,6 +1194,8 @@ public import MathFinLib.Risk.SACCRExposure
 -- Bridges (certified cross-domain unifications)
 public import MathFinLib.Risk.ConcentrationVariance
 public import MathFinLib.Risk.ContractRisk
+public import MathFinLib.Risk.ContractExposure
+public import MathFinLib.Risk.CounterpartyRisk
 public import MathFinLib.Risk.GaussianRiskMarkowitz
 public import MathFinLib.Risk.PortfolioOptimization
 public import MathFinLib.Risk.EquicorrelationConcentration
