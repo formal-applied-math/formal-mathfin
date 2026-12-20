@@ -11,6 +11,7 @@ public import MathFinLibExamples.Applications.BinomialTree
 public import MathFinLibExamples.Applications.BlackScholesMarket
 public import MathFinLibExamples.Applications.Bootstrapping
 public import MathFinLibExamples.Applications.BrownianBarrier
+public import MathFinLibExamples.Applications.BrownianDigital
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.CounterpartyRisk
@@ -40,15 +41,17 @@ Each application states what the library supplies and what it does not.
   Kelly, variance swap) restated in a few lines each.
 * `Applications.AmericanPutHedge`: least hedging capital for a two-step put with early exercise
   and the value of restricting the exercise dates.
-* `Applications.Attainability`: the prices of a call on a three-state stock, and replication after
-  a straddle is listed.
+* `Applications.Attainability`: prices a call on a three-state stock and recovers replication of
+  every terminal claim after a straddle is listed.
 * `Applications.BinomialTree`: a binomial tree checked for no-arbitrage, hedge, put–call parity
   and the Cox–Ross–Rubinstein limit.
-* `Applications.BlackScholesMarket`: a concrete Black–Scholes market on Brownian motion, its
-  pricing measure and the price of a call.
+* `Applications.BlackScholesMarket`: proves call price agreement across pricing laws, absence of
+  free lunches with vanishing risk, and bounded digital replication in a Brownian market.
 * `Applications.Bootstrapping`: a discount curve solved from par bonds, repricing every input.
 * `Applications.BrownianBarrier`: a crossing probability from a local martingale and the
   probability of a digital event under a change of measure.
+* `Applications.BrownianDigital`: prices a one-year digital at one half in a Bachelier market and
+  obtains a replicating holding from agreement of valuation laws.
 * `Applications.CappedCall`: a term sheet written in the payoff language and priced in a
   Black–Scholes market, with static bounds.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and

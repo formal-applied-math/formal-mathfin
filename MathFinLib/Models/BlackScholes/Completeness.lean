@@ -46,6 +46,9 @@ of zero.
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991]
 * [J. M. Harrison and S. R. Pliska, *Martingales and stochastic integrals in the theory of
   continuous trading*][HarrisonPliska1981]
+* [F. Delbaen and W. Schachermayer, *A general version of the fundamental theorem of
+  asset pricing*][DelbaenSchachermayer1994], for the NFLVR criterion. Here the gains
+  are limits of localized trades in a continuous model on a compact time interval.
 
 ## Tags
 
