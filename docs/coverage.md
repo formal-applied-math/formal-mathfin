@@ -5554,9 +5554,7 @@ The substrate is the correlation monotonicity of the bivariate normal CDF itself
 (`MathFinLib.hasDerivAt_bivariateNormalCDF_corr`), so `N₂(a, b; ·)` is strictly increasing on
 `(−1, 1)` (`MathFinLib.strictMonoOn_bivariateNormalCDF_corr`). The proof runs through the
 one-dimensional conditional representation of `N₂`, differentiation under that integral, and
-one integration by parts on the half-line; the scan ledger's tractability judgment (Slepian's
-inequality for the bivariate normal, not on the tree) is routed around — no comparison theorem
-is needed. The credit-side proofs chain-rule through `ρ ↦ √(1 − ρ)` on the landed LHP closed
+one integration by parts on the half-line; the proof routes through Plackett's identity [Plackett1954] and uses no comparison theorem, so the Slepian-type inequality for the bivariate normal that treatments of this monotonicity usually reach for is not needed. The credit-side proofs chain-rule through `ρ ↦ √(1 − ρ)` on the landed LHP closed
 forms (`MathFinLib.integral_posPart_oneFactorPD_sub`, `MathFinLib.integral_tranchePayoff_oneFactorPD`)
 and read the sign off the monotone rays of the conditional density
 `y ↦ ϕ(y)·ϕ((Φ⁻¹(π) − √(1 − ρ)·y)/√ρ)`, which peaks at `y = √(1 − ρ)·Φ⁻¹(π)`: thresholds

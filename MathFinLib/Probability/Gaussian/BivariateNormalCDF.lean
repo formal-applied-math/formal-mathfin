@@ -85,6 +85,8 @@ than `ℝ × ℝ`; the identification of `bivariateNormalLaw r` with it is not s
 ## References
 
 * [P. Billingsley, *Probability and Measure*][Billingsley1995], §29
+* [R. L. Plackett, "A reduction formula for normal multivariate probabilities"][Plackett1954],
+  *Ann. Math. Statist.* 25(3) (1954), Plackett's identity
 
 ## Tags
 
@@ -567,23 +569,6 @@ dominated-derivative lemma) and integrating the resulting density kernel by part
 half-line gives Plackett's identity: the derivative in `r` is the product
 `ϕ(b)·ϕ((a − r·b)/√(1 − r²))/√(1 − r²)`, strictly positive for `r ^ 2 < 1`. So `N₂(a, b; ·)` is
 strictly increasing on `(-1, 1)`. -/
-
-/-- The signed density bridge for the standard Gaussian measure: integrating against
-`gaussianReal 0 1` is integrating against `volume` with the density `ϕ` multiplying the
-integrand. -/
-lemma gaussianReal_integral_eq_volume_mul_pdf {F : ℝ → ℝ} :
-    ∫ y, F y ∂(gaussianReal 0 1) = ∫ y, gaussianPDFReal 0 1 y * F y := by
-  have hpdf : Measurable (gaussianPDF 0 1) :=
-    (measurable_gaussianPDFReal 0 1).ennreal_ofReal
-  have htop : ∀ᵐ y : ℝ ∂volume, gaussianPDF 0 1 y < ⊤ :=
-    Filter.Eventually.of_forall fun y ↦ by
-      rw [gaussianPDF_def]
-      exact ENNReal.ofReal_lt_top
-  rw [gaussianReal_of_var_ne_zero 0 one_ne_zero,
-    integral_withDensity_eq_integral_toReal_smul hpdf htop F]
-  exact integral_congr_ae (ae_of_all _ fun y ↦ by
-    change (ENNReal.ofReal (gaussianPDFReal 0 1 y)).toReal • F y = gaussianPDFReal 0 1 y * F y
-    rw [ENNReal.toReal_ofReal (gaussianPDFReal_nonneg 0 1 y), smul_eq_mul])
 
 /-- **The one-dimensional conditional representation.** For `r ^ 2 < 1`, the bivariate normal
 CDF integrates the conditional CDF of the first margin against the law of the second:
@@ -1147,7 +1132,7 @@ theorem hasDerivAt_bivariateNormalCDF_corr (a b : ℝ) {r : ℝ} (hr : r ^ 2 < 1
       (Filter.Eventually.of_forall fun y ↦ ?_)
     simp only [Pi.add_apply, id_eq]
     ring
-  have hint : ∫ y, gaussianPDFReal 0 1 y * F' r y ∂volume
+  have hint : ∫ y, gaussianPDFReal 0 1 y • F' r y ∂volume
       = ∫ y in Set.Iic b, gaussianPDFReal 0 1 y
           * (gaussianPDFReal 0 1 ((a - r * y) / Real.sqrt (1 - r ^ 2))
               * ((r * a - y) / (Real.sqrt (1 - r ^ 2)) ^ 3)) := by
@@ -1155,13 +1140,13 @@ theorem hasDerivAt_bivariateNormalCDF_corr (a b : ℝ) {r : ℝ} (hr : r ^ 2 < 1
     refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
     simp only [hF'def]
     by_cases hy : y ≤ b
-    · rw [ite_eq_left hy, Set.indicator_of_mem (Set.mem_Iic.2 hy)]
-    · rw [ite_eq_right hy, Set.indicator_of_notMem (notMem_Iic.2 (not_le.1 hy)), mul_zero]
+    · rw [ite_eq_left hy, Set.indicator_of_mem (Set.mem_Iic.2 hy), smul_eq_mul]
+    · rw [ite_eq_right hy, Set.indicator_of_notMem (notMem_Iic.2 (not_le.1 hy)), smul_zero]
   obtain ⟨_, hd⟩ := hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (Metric.ball_mem_nhds r hδ) hF_meas hF_int hF'_meas hbound hboundint
     (ae_of_all _ hdiff)
   rw [← integral_condDeriv_Iic a b hr, ← hint,
-    ← gaussianReal_integral_eq_volume_mul_pdf]
+    ← integral_gaussianReal_eq_integral_smul (μ := 0) (v := 1) one_ne_zero]
   exact hd.congr_of_eventuallyEq
     (Filter.eventually_of_mem (Metric.ball_mem_nhds r hδ) fun r'' hm ↦
       bivariateNormalCDF_eq_condIntegral a b (hsqin r'' hm))
