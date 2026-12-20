@@ -54,11 +54,11 @@ Vasicek short rate).
   the expectation form `P_t f(x) = 𝔼[f(X)]` for any `X` with the OU terminal law. The mass of
   the shifted kernel is `FeynmanKacHeatEquation.integral_heatKernel_shift_eq_one`.
 * `ouVar_pos`: the terminal variance is positive for `σ ≠ 0`, `0 < κ`, `0 < t`.
-* `abs_ouSemigroup_le`: `|P_t f| ≤ C` when `f` is continuous with `|f| ≤ C`, at `t > 0`;
-  `integrable_bdd_mul_shift`: a continuous bounded payoff times the shifted kernel is
+* `abs_ouSemigroup_le`: `|P_t f| ≤ C` when `f` is measurable with `|f| ≤ C`, at `t > 0`;
+  `integrable_bdd_mul_shift`: a measurable bounded payoff times the shifted kernel is
   integrable.
 * `ouSemigroup_comp`: the semigroup law `P_{t+s} f = P_s (P_t f)` (proposition 3.5), for
-  bounded continuous `f` and `s, t > 0`.
+  bounded measurable `f` and `s, t ≥ 0`.
 * `eval_ouGen_X_pow`: `L(xⁿ) = -nκ·xⁿ + (σ²/2)·n(n-1)·xⁿ⁻²` for every `n` (calculation 14.4).
 * `ouSemigroup_id_eq`, `ouSemigroup_sq_eq`: the first two moments.
 
@@ -177,21 +177,21 @@ theorem integral_gaussianReal_shift_eq_ouSemigroup (f : ℝ → ℝ) (hfc : Cont
 
 /-! ### The contraction -/
 
-/-- A continuous bounded payoff times the shifted heat kernel is integrable (`v > 0`).
+/-- A measurable bounded payoff times the shifted heat kernel is integrable (`v > 0`).
 Public because both files of the semigroup need it: the contraction below, the slice
 integrability of the composition proof, and the derivative integrals of
 `OUSemigroupGenerator.lean`. -/
-theorem integrable_bdd_mul_shift {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ}
+theorem integrable_bdd_mul_shift {f : ℝ → ℝ} (hfc : Measurable f) {C : ℝ}
     (hf : ∀ z, |f z| ≤ C) {v x : ℝ} (hv : 0 < v) :
     Integrable (fun z ↦ f z * heatKernel v (z - x)) volume :=
   ((integrable_heatKernel hv).comp_sub_right x).bdd_mul hfc.aestronglyMeasurable
     (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact hf z)
 
 /-- **The contraction.** The semigroup is a contraction on the sup norm: if `f` is
-continuous with `|f| ≤ C` everywhere, then `|P_t f(x)| ≤ C` at every `t > 0` — averaging
+measurable with `|f| ≤ C` everywhere, then `|P_t f(x)| ≤ C` at every `t > 0` — averaging
 against the (positive, mass-one) Gaussian
 kernel cannot overshoot the bound. -/
-theorem abs_ouSemigroup_le {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf : ∀ y, |f y| ≤ C)
+theorem abs_ouSemigroup_le {f : ℝ → ℝ} (hfc : Measurable f) {C : ℝ} (hf : ∀ y, |f y| ≤ C)
     {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
     |ouSemigroup f σ κ t x| ≤ C := by
   have hpos : 0 < ouVar σ κ t := ouVar_pos hσ hκ ht
@@ -366,7 +366,7 @@ private lemma heatKernel_convolution_smul {a b β w m : ℝ} (ha : 0 < a) (hb : 
 second step of length `s` (variance `ouVar σ κ s`), the first increment — variance
 `ouVar σ κ t` — is scaled by `e^{-κs}` in its mean and `e^{-2κs}` in its variance:
 `ouVar_add` books the variances and the scaled convolution does the integration. -/
-private theorem ouSemigroup_comp_aux {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : ∀ y, |f y| ≤ C)
+private theorem ouSemigroup_comp_aux {f : ℝ → ℝ} {C : ℝ} (hfc : Measurable f) (hf : ∀ y, |f y| ≤ C)
     {σ κ t s x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) (hs : 0 < s) :
     ouSemigroup (fun z ↦ ouSemigroup f σ κ s z) σ κ t x = ouSemigroup f σ κ (t + s) x := by
   set vs := ouVar σ κ s with hvsdef
@@ -408,7 +408,7 @@ private theorem ouSemigroup_comp_aux {f : ℝ → ℝ} {C : ℝ} (hfc : Continuo
   have hc2 : Continuous fun p : ℝ × ℝ ↦ p.1 - Real.exp (-(κ * t)) * x := by fun_prop
   have h1 := ((continuous_heatKernel vs).comp hc1).aestronglyMeasurable (μ := volume.prod volume)
   have h2 := ((continuous_heatKernel vt).comp hc2).aestronglyMeasurable (μ := volume.prod volume)
-  have h3 := (hfc.comp (continuous_snd (X := ℝ) (Y := ℝ))).aestronglyMeasurable
+  have h3 := (hfc.comp (measurable_snd : Measurable (Prod.snd : ℝ × ℝ → ℝ))).aestronglyMeasurable
     (μ := volume.prod volume)
   have hmeas : AEStronglyMeasurable
       (fun p : ℝ × ℝ ↦ f p.2 * (heatKernel vs (p.2 - βs * p.1)
@@ -470,11 +470,15 @@ private theorem ouSemigroup_comp_aux {f : ℝ → ℝ} {C : ℝ} (hfc : Continuo
   rw [← hvar, ← hmean, integral_const_mul, ← heatKernel_convolution_smul hvs hvt hβs]
 
 /-- **The semigroup law** (proposition 3.5): `P_{t+s} f(x) = P_s (P_t f)(x)` for bounded
-continuous `f` and `s, t > 0`. This is the source's `P_{t+s} = P_s P_t`, the Chapman–Kolmogorov
+measurable `f` and `s, t ≥ 0`. This is the source's `P_{t+s} = P_s P_t`, the Chapman–Kolmogorov
 identity of the OU kernel; no process appears in the statement. -/
-theorem ouSemigroup_comp {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : ∀ y, |f y| ≤ C)
-    {σ κ t s x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) (hs : 0 < s) :
+theorem ouSemigroup_comp {f : ℝ → ℝ} {C : ℝ} (hfc : Measurable f) (hf : ∀ y, |f y| ≤ C)
+    {σ κ t s x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 ≤ t) (hs : 0 ≤ s) :
     ouSemigroup f σ κ (t + s) x = ouSemigroup (fun z ↦ ouSemigroup f σ κ t z) σ κ s x := by
+  rcases ht.eq_or_lt with rfl | ht
+  · simp only [zero_add, ouSemigroup_zero]
+  rcases hs.eq_or_lt with rfl | hs
+  · simp only [add_zero, ouSemigroup_zero]
   rw [show ouSemigroup f σ κ (t + s) x = ouSemigroup f σ κ (s + t) x by rw [add_comm],
     ← ouSemigroup_comp_aux hfc hf hσ hκ hs ht]
 

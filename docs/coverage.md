@@ -36,7 +36,6 @@ supply some of the ingredients. They do not change the scope of the checked entr
 | `mc-thm-1.4.25` | Existence and uniqueness of the invariant probability for a countable irreducible positive recurrent chain. The current proof uses finiteness. |
 | `mc-thm-1.4.32` | Almost-sure ergodic convergence for the countable positive recurrent chain. The entry gives mean-square convergence on a finite space. |
 | `mc-thm-1.4.40` | Aperiodic convergence on a countable space without the uniform contraction supplied by a finite positive matrix power. |
-| `mf-ou-semigroup` | Identify the generator by its limit at zero and derive Dynkin's formula in expectation on a stated class of test functions. |
 | `mf-dcf-gordon-shapiro` | Justify the continuation limit under the cited assumptions. The current valuation formula uses transversality under P. The divergence proof concerns sums of payments. |
 | `mf-dcf-theorem-2-3-perpetual` | Establish the termwise identity under the draft's hypotheses or identify an additional necessary assumption. The current proof uses the P limit. |
 | `mf-dcf-miles-ezzell-adjustment` | Extend both directions of the finite default-free calculation to the intended debt payoffs. |
@@ -50,7 +49,7 @@ supply some of the ingredients. They do not change the scope of the checked entr
 | `mf-jarrow-yildirim-yoy-forward-convexity` | Derive the two-date payment's convexity inputs and the bond ratio under the same filtration and pricing measure (#605). |
 | `mf-on-backward-caplet-black` | Derive the damped compounded-rate law and its forward-measure martingale property, then value the payment. |
 | `mf-gamma-swap-replication` | Remove the compact band and justify the unbounded strike integral and nonzero-rate discounting. |
-| `mf-cramer-lundberg-embedded-ruin-bound` | Construct the Poisson claim process and relate continuous-time ruin to ruin at a claim instant. |
+| `mf-cramer-lundberg-embedded-ruin-bound` | Construct the Poisson process for the waiting times. The continuous-time entry already identifies the ruin event given a compatible claim count. |
 | `mf-implied-vol-safeguarded-newton` | Establish when the safeguard accepts Newton steps and prove the local rate for the actual iteration. The global bracket bound is geometric. |
 | `mf-piecewise-linear-arbitrage-free-interpolation` | Give Kahalé's smooth Black–Scholes interpolation. The linear interpolant preserves the shape constraints and has a separate market realization under endpoint conditions. |
 
@@ -1126,13 +1125,14 @@ average-hazard comparison on a non-flat curve.
 
 ### The OU semigroup (2026-12-01)
 
-One `reduced_core` entry, `mf-ou-semigroup` (`MathFinLib/Probability/Brownian/SDE/OUSemigroup.lean`,
-`OUSemigroupGenerator.lean`). The semigroup `P_t f(x)` of the Ornstein–Uhlenbeck equation
+One `full` entry, `mf-ou-semigroup` (`MathFinLib/Probability/Brownian/SDE/OUSemigroup.lean`,
+`OUSemigroupGenerator.lean`, `OUDynkin.lean`). The semigroup `P_t f(x)` of the Ornstein–Uhlenbeck equation
 `dX = −κX dt + σ dW` is defined as the heat flow `feynmanU` at variance `σ²(1 − e^{−2κt})/(2κ)`
 centred at `e^{−κt}·x`; it equals `𝔼[f(X)]` for any `X` carrying that Gaussian law
 (`ouSemigroup_eq_expectation_of_hasLaw`). No OU process is constructed: the join to a process is
-the Vasicek short rate at a fixed time (below). For a bounded continuous `f` it
-composes, `P_{t+s} f = P_s (P_t f)` (`ouSemigroup_comp`, proposition 3.5), and at `t > 0` it is
+the Vasicek short rate at a fixed time (below). For a bounded measurable `f` and all nonnegative times it
+composes, `P_{t+s} f = P_s (P_t f)` (`ouSemigroup_comp`, proposition 3.5). For bounded continuous
+`f` and `t > 0` it is
 differentiable in `t` and `x` and solves the backward equation
 `∂_t P_t f = −κx·∂_x P_t f + (σ²/2)·∂²_x P_t f` (`ouSemigroup_backward_eq`, the heat equation
 `feynmanU_heat_equation` in moving coordinates; proposition 3.6). For `f ∈ C²_b`,
@@ -1145,8 +1145,15 @@ a bounded derivative, and the generator on monomials, `L xⁿ = −nκ·xⁿ + (
 `vasicekSDEVariance`
 (`ouVar_eq_vasicekSDEVariance`), and for the Vasicek short rate `r_T`,
 `𝔼[f(r_T − θ)] = ouSemigroup f σ κ T (r₀ − θ)` for continuous `f`
-(`integral_vasicekShortRate_eq_ouSemigroup`). Not proved: the generator as the limit
-`(P_t f − f)/t → Lf`, Dynkin's formula, the moments beyond the second, and the `L²(π)` theory.
+(`integral_vasicekShortRate_eq_ouSemigroup`).
+
+For [Bagaria's Proposition 3.6](https://www.sarthakbagaria.com/notes/derivativepricing/generator/),
+if the difference quotients of a bounded continuous function tend uniformly to `g`,
+the contraction bound gives uniform convergence of the quotients of `P_t f` to `P_t g`.
+Evaluating at a point identifies the time derivative. For `C²_b` functions a separate
+Gaussian argument proves the pointwise limit at zero and Dynkin's formula in expectation
+for fixed times. The drift term can grow linearly, so this last result asserts no uniform
+convergence or stopping-time formula.
 
 ### The CDS on its grid: the accrual convention, CS01 and jump to default (2026-12-01)
 

@@ -131,7 +131,7 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
-## 2026-12-20 — corpus 1173, modules 1381 — contract values and the limits of the formulas
+## 2026-12-20 — corpus 1173, modules 1382 — contract values and the limits of the formulas
 
 Three independent readers checked the mathematics, the organization of the proofs and
 the sources and credit. The review changed both the proofs and the scope reported here.
@@ -149,14 +149,17 @@ the sources and credit. The review changed both the proofs and the scope reporte
   including atoms at payment dates.
 - **Mathematical scope.** The all-degree OU result uses Yang Ye's generator identity,
   polynomial Gaussian integration by parts and the Vasicek transition. The proof works
-  even at zero time. The zero-strike Stulz contract and the limit of the positive-strike
+  even at zero time. The OU composition argument now needs only bounded measurable
+  payoffs. The contraction transports a uniform generator limit through a second
+  transition. The separate smooth-payoff result uses linear growth to justify the
+  pointwise limit and deterministic-time Dynkin formula. The zero-strike Stulz contract and the limit of the positive-strike
   formula are separate statements. The CIR and floating lookback expressions carry
   formula names while their valuation identities are outstanding.
 - **Credit and language.** The new arguments extend Andreas Löffler's DCF development.
   The review caught the change of measure in the continuation condition. The divergence
   of the discounted sums and the deterministic time-varying termwise theorem strengthen
   the entries. Both remain reduced against the draft. Its Assumption 1.4 is under Q.
-  The corpus now lists 1132 full results, 19 library wrappers and 22 reduced cores.
+  The corpus now lists 1133 full results, 19 library wrappers and 21 reduced cores.
 
 The compiled inventory covers 62 claim values, 27 representations and 25 groups of
 related encodings. The audit checks occurrences in statements and detects ungrounded
