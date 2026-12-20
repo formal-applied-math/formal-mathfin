@@ -9,6 +9,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoFormula
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonHorizon
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
 public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-!
 # Itô's formula at all times, at random times and for stopped processes
