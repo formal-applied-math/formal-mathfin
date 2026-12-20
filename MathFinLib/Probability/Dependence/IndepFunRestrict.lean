@@ -6,7 +6,6 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Probability.Gaussian.NormalQuantile
-public import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Independence of a function family survives reindexing
@@ -14,7 +13,7 @@ public import Mathlib.Algebra.Order.Star.Real
 Independence of a function from a family survives dropping coordinates from the family's
 index: if `F` is independent of an `ℕ`-indexed family `ε`, it stays independent of the family
 seen on its first `m` indices only. Mathlib's reindexing lemma `iIndepFun.precomp` covers
-families of functions; this module carries the two-block statement (`F ⟂ᵢ ε`) that form,
+families of functions; this module carries the two-block form (`F ⟂ᵢ ε`) of that statement,
 with the measurable-representative bridging it needs.
 
 ## Main results

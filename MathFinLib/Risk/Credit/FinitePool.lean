@@ -31,7 +31,11 @@ about a portfolio of any fixed size `m`:
 Both statements rest on the Bernoulli-mixture representation of the model
 (`oneFactor_bernoulliMixture`). The variance decomposition also uses the moment formula for
 joint default probabilities (`measureReal_iInter_default_eq_integral_pow`); the general-mixture
-arguments behind the two statements are proved inside their proofs, as in-proof facts.
+arguments behind the two statements are proved inside their proofs, as in-proof facts. The
+counting core is the generalization, to a random mixing probability, of the library's binomial
+count law `map_bernoulliCount_eq_binomial` (`Probability/Laws/BernoulliCount.lean`): at a
+constant mixing probability — here the `ρ = 0` collapse, where `p` is constant — the mixture
+is exactly that law.
 
 ## Main results
 

@@ -1273,11 +1273,13 @@ the granularity limit `Var[L_m] → Var[p(F)]` as `m → ∞`
 (`oneFactor_bernoulliMixture`) and the joint-default moment formula
 (`measureReal_iInter_default_eq_integral_pow`). No constraint on `π` is needed: the statements
 are about the model's threshold, whatever `π` encodes. Not proved: the Vasicek (2002) large-pool
-limiting density itself (that is the substrate's `tendsto_oneFactorLossFraction_ae` route), the
-third and higher moments of `L_m`, and percentiles of the finite-pool law (van der Burgt's
-§4). The printed equations of Vasicek (2002) were not consulted; the mixture form was
-verified against the van der Burgt preprint (2026) — his eq. (4) prints it as the pre-limit
-expression under the `lim`, the closed form being the large-pool limit — and his eq. (9).
+limiting law itself in its CDF form (the substrate's `measureReal_oneFactorPD_le`, fed by the
+almost-sure limit `tendsto_oneFactorLossFraction_ae`), the third and higher moments of `L_m`,
+and percentiles of the finite-pool law (van der Burgt's §3.2). The printed equations of Vasicek
+(2002) were not consulted; the mixture form was verified against the van der Burgt preprint
+(2026) — his eq. (4) prints it as the pre-limit expression under the `lim`, the closed form
+being the large-pool limit — and his eq. (9).
+
 ### Merton calibration: unique recovery and derived equity volatility (2026-12-10)
 
 Two `full` entries extend the existing Merton market and calibration reduction.
