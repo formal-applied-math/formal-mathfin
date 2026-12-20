@@ -1002,6 +1002,7 @@ public import MathFinLib.Models.ModelFree.SVI.Certificate.FiniteCertificate
 public import MathFinLib.Probability.Analysis.RealRoots.HermiteIdentity
 public import MathFinLib.Probability.Analysis.RealRoots.ImaginaryTraceSignature
 public import MathFinLib.Models.ModelFree.SVI.Market.MarketRealisation
+public import MathFinLib.Models.ModelFree.SVI.Market.NaturalJW
 public import MathFinLib.Models.ModelFree.SVI.Certificate.Matrices
 public import MathFinLib.Models.ModelFree.SVI.Certificate.MatrixCertificate
 public import MathFinLib.Probability.Analysis.RealRoots.MatrixSignature

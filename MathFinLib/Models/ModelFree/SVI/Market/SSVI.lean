@@ -1,11 +1,12 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
 public import MathFinLib.Models.ModelFree.SVI.Market.TailCondition
+public import MathFinLib.Models.ModelFree.SVI.Market.SliceShape
 public import MathFinLib.Models.ModelFree.MarketCallPrice
 
 /-!
@@ -35,6 +36,7 @@ formalised.
 
 * `ssviVariance_eq_variance`: for `φ > 0` and `ρ² ≤ 1`, `variance (ssviParams θ φ ρ) k` is
   `ssviVariance θ φ ρ k`.
+* `ssviVariance_min`: the total variance of an SSVI slice is at least `θ(1 − ρ²)`.
 * `tendsto_bsSmile_ssviParams_zero_iff`: for `θ ≥ 0`, `φ > 0`, `ρ² ≤ 1` and positive variance,
   the SSVI-smiled call tends to `0` at large strikes iff `θ φ (1 + ρ) < 4`.
 * `ssvi_tail_of_isPricingMeasure`: a pricing measure whose normalised calls are the SSVI-smiled
@@ -88,6 +90,27 @@ theorem ssviVariance_eq_variance {θ φ ρ : ℝ} (hφ : 0 < φ) (hρ : ρ ^ 2 �
   simp only [variance, ssviParams, ssviVariance]
   rw [hrad, Real.sqrt_mul (sq_nonneg φ), Real.sqrt_sq hφ.le]
   linear_combination (θ / 2 * ρ) * hρφ
+
+/-- The total variance of an SSVI slice is at least `θ(1 − ρ²)`. The intercept and the lower
+bound on the square-root contribution each give half of this bound in `variance_ge`. -/
+theorem ssviVariance_min {θ φ ρ : ℝ} (hθ : 0 ≤ θ) (hφ : 0 < φ) (hρ : ρ ^ 2 ≤ 1) (k : ℝ) :
+    θ * (1 - ρ ^ 2) ≤ ssviVariance θ φ ρ k := by
+  have hmul : Real.sqrt (1 - ρ ^ 2) * Real.sqrt (1 - ρ ^ 2) = 1 - ρ ^ 2 :=
+    Real.mul_self_sqrt (sub_nonneg.2 hρ)
+  have hnumL : θ * (1 - ρ ^ 2) / 2 + θ * φ / 2 * (Real.sqrt (1 - ρ ^ 2) / φ) *
+      Real.sqrt (1 - ρ ^ 2) = θ * (1 - ρ ^ 2) := by
+    rw [mul_assoc (θ * φ / 2) (Real.sqrt (1 - ρ ^ 2) / φ) (Real.sqrt (1 - ρ ^ 2)),
+      div_mul_eq_mul_div (a := Real.sqrt (1 - ρ ^ 2)) (b := φ) (c := Real.sqrt (1 - ρ ^ 2)),
+      hmul]
+    field_simp [ne_of_gt hφ]
+    ring
+  have hmin := variance_ge (ssviParams θ φ ρ)
+    (div_nonneg (mul_nonneg hθ hφ.le) (by norm_num))
+    (div_nonneg (Real.sqrt_nonneg _) hφ.le) hρ k
+  rw [ssviVariance_eq_variance hφ hρ] at hmin
+  simp only [ssviParams] at hmin
+  rw [← mul_assoc (θ * φ / 2) (Real.sqrt (1 - ρ ^ 2) / φ) (Real.sqrt (1 - ρ ^ 2)), hnumL] at hmin
+  exact hmin
 
 /-- **The SSVI tail condition**: for `θ ≥ 0`, `φ > 0`, `ρ² ≤ 1` and positive variance everywhere,
 the SSVI-smiled call tends to `0` at large strikes iff `θ φ (1 + ρ) < 4`. The instance of

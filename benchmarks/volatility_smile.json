@@ -546,6 +546,32 @@
       }
     },
     {
+      "id": "mf-svi-jw-reparametrisation",
+      "name": "Market Realization for Natural SVI and the SVI-JW Butterfly Fix",
+      "domain": "mathematical_finance",
+      "description": "A natural SVI slice with positive skew scale, correlation square below one, an admissible variance, a convex call smile, and right-wing slope below two has a market realization. The SVI-JW butterfly fix gives a second market realization when expiry and at-the-money variance are positive, the fixed parameters have an admissible scale and correlation, and the resulting call smile satisfies convexity and the strict right-wing bound. Each market has unit numéraire, a nonnegative terminal asset of forward one, and call prices at maturity one equal to the specified smile for all positive strikes.",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SVI.Market.NaturalJW\n\nopen MathFinLib MathFinLib.SVI MathFinLib.Contracts MeasureTheory Set\n\n/-- **A natural SVI slice satisfying its conditions is realised as a market.** Re-export of\n    `MathFinLib.SVI.exists_market_of_naturalVarianceGate`. -/\ntheorem svi_natural_slice_market {χ : NatParams} (hζ : 0 < χ.zeta) (hρ : χ.rho ^ 2 < 1)\n    (hg : naturalVarianceGate χ)\n    (hc : ConvexOn ℝ (Ioi 0) (bsSmile (rawOfNatural χ)))\n    (htail : χ.omega * χ.zeta * (1 + χ.rho) / 2 < 2) :\n    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧\n      (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧\n      M.price Q (.pay 1 (.obs () 1)) = 1 ∧\n      ∀ k > 0, M.price Q (europeanCall k 1) = bsSmile (rawOfNatural χ) k :=\n  exists_market_of_naturalVarianceGate hζ hρ hg hc htail\n\n/-- A fixed SVI-JW slice satisfying the remaining smile conditions is realized as a market. -/\ntheorem svi_jw_fixed_slice_market {χ : JWParams} (t : ℝ) (ht : 0 < t) (hv : 0 < χ.v)\n    (hb : 0 < χ.p + χ.psi) (hρ : χ.psi ^ 2 < (χ.p + χ.psi) ^ 2)\n    (hc : ConvexOn ℝ (Ioi 0) (bsSmile (rawOfJWFix χ t)))\n    (htail : Real.sqrt (χ.v * t) * (χ.p + 2 * χ.psi) < 2) :\n    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ u ω, M.numeraire u ω = 1) ∧\n      (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧\n      M.price Q (.pay 1 (.obs () 1)) = 1 ∧\n      ∀ k > 0, M.price Q (europeanCall k 1) = bsSmile (rawOfJWFix χ t) k :=\n  exists_market_of_jwFix t ht hv hb hρ hc htail\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces (2014), §§3.2, 3.3, 5.1; Roper, Arbitrage free implied volatility surfaces (2010), Theorem 2.1 and its converse.",
+        "citations": [
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "§§3.2, 3.3, 5.1"
+          },
+          {
+            "key": "Roper2010",
+            "locator": "Theorem 2.1 and its converse"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Re-exports exists_market_of_naturalVarianceGate and exists_market_of_jwFix from MathFinLib/Models/ModelFree/SVI/Market/NaturalJW.lean. Both apply the canonical raw-SVI market realization to one slice. The butterfly fix gives positive total variance from its parameter bounds. Convexity and the right-wing bound remain explicit hypotheses. The Lean library also proves the natural/raw parameter round trip and the SVI-JW round trip at the fixed slice. General inversion of SVI-JW parameters and cross-maturity constraints are outside the entry."
+      }
+    },
+    {
       "id": "mf-implied-vol-exists-unique",
       "name": "The Implied Volatility of a Market's Call Exists and Is Unique",
       "description": "In a market with one asset and the money-market numéraire e^{rt}, let Q be a pricing measure up to T > 0 under which the asset at T is nonnegative almost surely. At every strike K > 0 that the asset at T falls below and rises above with positive Q-probability, exactly one volatility σ > 0 makes the Black–Scholes price, with the Q-price of the asset delivered at T as spot, equal to the Q-price of the call struck at K and paid at T. The asset may vanish with positive probability. The Black–Scholes statement it rests on, existence and uniqueness for every price in the open no-arbitrage range, is mf-implied-vol-existence.",

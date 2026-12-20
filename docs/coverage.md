@@ -6439,6 +6439,20 @@ identity uses `forwardMeasure_price`, the bridge at `thm:forward-measure`. The c
 model on `thm:schwartz-commodity-futures` gives the precedent. Hull’s Chapter 35 companion
 slides give the log-price dynamics and the calibration target for a deterministic bank account.
 
+### Natural SVI and the SVI-JW butterfly fix
+
+The `full` entry `mf-svi-jw-reparametrisation` contains two market realizations from
+[NaturalJW](../MathFinLib/Models/ModelFree/SVI/Market/NaturalJW.lean).
+The natural slice uses the raw parameters of Gatheral and Jacquier’s Lemma 3.1. The entry
+assumes the natural positive-variance gate, strike convexity and a right-wing slope below two.
+The SVI-JW slice uses the fix in §5.1. Its positive variance follows from the parameter bounds
+and `ssviVariance_min`. The market realization also assumes strike convexity and
+`√(vt · t) · (pt + 2ψt) < 2`. Both results reuse the raw-SVI bridge at
+`thm:svi-market-realisation` and value calls at maturity one in units of the forward.
+
+The Lean module also establishes both directions of the natural/raw map and the SVI-JW round
+trip at the fixed slice. The general SVI-JW-to-raw inverse in Lemma 3.2 remains open.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
