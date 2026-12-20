@@ -4598,6 +4598,26 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.Binomial.americanPrice_market_europeanPutPayoff
 
+/-- info: 'MathFinLib.IsExerciseSuperhedge.initialSnellValue_le' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsExerciseSuperhedge.initialSnellValue_le
+
+/-- info: 'MathFinLib.bermudanPrice_hedgeWithConsumption' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.bermudanPrice_hedgeWithConsumption
+
+/-- info: 'MathFinLib.bermudanPrice_isLeast_exerciseSuperhedge' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.bermudanPrice_isLeast_exerciseSuperhedge
+
+/-- info: 'MathFinLib.Contracts.Binomial.americanPrice_isLeast_exerciseSuperhedge' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.Binomial.americanPrice_isLeast_exerciseSuperhedge
+
 /-- info: 'MathFinLib.Contracts.Binomial.price_upAndIn_market' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.Binomial.price_upAndIn_market

@@ -164,6 +164,7 @@ import MathFinLib.Markets.Microstructure.KyleUniqueness
 import MathFinLib.Markets.Microstructure.KylePropagator
 import MathFinLib.Models.Bachelier.Bachelier
 import MathFinLib.Models.Binomial.American
+import MathFinLib.Models.Binomial.AmericanHedge
 import MathFinLib.Models.Binomial.TrinomialMomentMatching
 import MathFinLib.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
 import MathFinLib.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
@@ -2721,6 +2722,25 @@ attribute [blueprint "thm:binomial-american-market"
   Bellman price of the tree with $\lfloor T/h \rfloor$ steps: stopping on the grid is discrete
   stopping, whose value is the Snell envelope's (Snell's theorem). -/)]
   MathFinLib.Contracts.Binomial.americanPrice_market_europeanPutPayoff
+
+attribute [blueprint "thm:binomial-american-hedge"
+  (title := "The binomial exercise hedge with predictable consumption")
+  (uses := ["thm:binomial-american-market", "thm:snell-doob-decomposition",
+    "thm:binomial-representation"])
+  (statement := /-- In a binomial market with no arbitrage and a nonzero initial spot,
+  the American or Bermudan tree value finances a bounded predictable holding, with
+  predictable cumulative consumption. The hedge has the Snell value through maturity.
+  At the first eligible contact, the gross wealth pays the reward and cumulative
+  consumption is zero through that date. -/)]
+  MathFinLib.bermudanPrice_hedgeWithConsumption
+
+attribute [blueprint "thm:binomial-exercise-least-hedging-capital"
+  (title := "The binomial exercise value is the least hedging capital")
+  (uses := ["thm:binomial-american-hedge"])
+  (statement := /-- Among bounded predictable trading strategies with increasing
+  predictable consumption and wealth covering every eligible exercise payoff, the
+  smallest initial capital is the Bermudan price of the binomial tree. -/)]
+  MathFinLib.bermudanPrice_isLeast_exerciseSuperhedge
 
 attribute [blueprint "thm:american-put-premium"
   (title := "American put early-exercise premium")

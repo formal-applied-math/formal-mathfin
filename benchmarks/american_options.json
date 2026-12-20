@@ -791,6 +791,52 @@
           "note": "The strictness statements are classical (Hull ch. 11 early exercise; Carr-Jarrow-Myneni 1992 for the decomposition context). The formalization was substantially AI-assisted (ZCode/GLM-5.3, 2026-12)."
         }
       }
+    },
+    {
+      "id": "mf-binomial-american-hedge-cost",
+      "name": "The American Binomial Put Price Is the Least Hedge Cost",
+      "domain": "mathematical_finance",
+      "description": "In the binomial market under no arbitrage and with nonzero initial spot, the risk-neutral American put price is the least grid-hedging capital. The hedge trades predictably with bounded holdings and predictable cumulative consumption.",
+      "code": {
+        "lean": "import MathFinLib.Models.Binomial.AmericanHedge\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory\nopen scoped NNReal\n\n/-- The American put's price in the binomial market is the least grid hedging capital. -/\ntheorem american_binomial_market_hedge_cost {u d r S₀ h : ℝ} (hh : 0 < h)\n    (hna : BinomialNoArb u d r) (hS₀ : S₀ ≠ 0) {q : ℝ≥0} (hq : q ≤ 1)\n    (hqcrr : crrUpProb u d r = q) (P : Measure (ℕ → Bool)) (K : ℝ) (T : ℝ≥0) :\n    IsLeast {x | ∃ φ C, IsExerciseSuperhedge flipFiltration (discountedSpot S₀ u d r)\n      Set.univ (binomialExerciseReward S₀ u d r (fun S ↦ max (K - S) 0))\n      ⌊(T : ℝ) / h⌋₊ x φ C}\n      ((Binomial.market P S₀ u d r hh.le).americanPrice (coinFlipMeasure q hq)\n        (europeanPutPayoff K) T) :=\n  Binomial.americanPrice_isLeast_exerciseSuperhedge hh hna hS₀ hq hqcrr P K T\n"
+      },
+      "metadata": {
+        "reference": "S. E. Shreve, Stochastic Calculus for Finance I: The Binomial Asset Pricing Model, Theorems 4.4.2–4.4.4 and equations (4.4.14)–(4.4.15)",
+        "citations": [
+          {
+            "key": "ShreveSCFI",
+            "locator": "Theorems 4.4.2–4.4.4; (4.4.14)–(4.4.15)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The American put on the continuous-time floor extension of a finite binomial grid. Coverage of the discounted reward is required at each grid date. The result compares the infimum with an attained least capital."
+      }
+    },
+    {
+      "id": "mf-binomial-bermudan-hedge-consumption",
+      "name": "The Bermudan Binomial Hedge With Consumption",
+      "domain": "mathematical_finance",
+      "description": "For a finite binomial horizon and prescribed exercise steps, the Bermudan price finances a bounded predictable hedge whose discounted wealth equals the Snell envelope. Consumption is zero through the first permitted contact, where the gains portfolio covers the exercise reward exactly.",
+      "code": {
+        "lean": "import MathFinLib.Models.Binomial.AmericanHedge\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory\nopen scoped NNReal\n\n/-- The Bermudan binomial hedge funds the discounted envelope and pays the reward exactly\nat first permitted contact. -/\ntheorem bermudan_binomial_hedge_with_consumption {u d r S₀ : ℝ} (h : BinomialNoArb u d r)\n    (hS₀ : S₀ ≠ 0) {q : ℝ≥0} (hq : q ≤ 1) (hqcrr : crrUpProb u d r = q)\n    (g : ℝ → ℝ) (E : Set ℕ) (N : ℕ) :\n    let Q := coinFlipMeasure q hq\n    let Z := binomialExerciseReward S₀ u d r g\n    let dates : Set ℕ := {n | N - n ∈ E}\n    let U := snellEnvelope Q flipFiltration dates Z N\n    let v := bermudanPrice E u d r g N S₀\n    ∃ (φ : ℕ → (ℕ → Bool) → ℝ) (C : ℕ → (ℕ → Bool) → ℝ),\n      IsExerciseSuperhedge flipFiltration (discountedSpot S₀ u d r) dates Z N v φ C ∧\n      (∀ n ≤ N, ∀ ω, v + martingaleTransform φ (discountedSpot S₀ u d r) n ω - C n ω = U n ω) ∧\n      ∀ ω, let τ := snellContactOn Q flipFiltration dates Z N ω\n        (∀ n ≤ τ, C n ω = 0) ∧\n        v + martingaleTransform φ (discountedSpot S₀ u d r) τ ω = Z τ ω :=\n  bermudanPrice_hedgeWithConsumption h hS₀ hq hqcrr g E N\n"
+      },
+      "metadata": {
+        "reference": "S. E. Shreve, Stochastic Calculus for Finance I: The Binomial Asset Pricing Model, Theorems 4.4.2–4.4.4 and equations (4.4.14)–(4.4.15); H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., §7.3",
+        "citations": [
+          {
+            "key": "ShreveSCFI",
+            "locator": "Theorems 4.4.2–4.4.4 for exercise at every date"
+          },
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The scheduled extension of the American binomial argument, keeping every trading date. The exercise set is indexed by remaining steps and maturity is always eligible. The portfolio and consumption identities hold pointwise on flip paths."
+      }
     }
   ]
 }

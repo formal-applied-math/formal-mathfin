@@ -520,14 +520,6 @@ uses = ["def:ito-integral-clm", "thm:ito-formula-c2"]
 area = "probability/brownian"
 
 [[node]]
-label = "thm:binomial-american-hedge"
-title = "The binomial American value is the cost of its hedge with consumption"
-statement = "In the binomial tree under no arbitrage, the American value is the least initial capital of a self-financing strategy with consumption whose discounted value dominates the discounted exercise payoff at every date: the martingale part of the Snell envelope is the gains of a predictable holding, the compensator is the consumption, and the hedge is exact up to the first contact time."
-uses = ["thm:binomial-american-market", "thm:snell-doob-decomposition", "thm:binomial-representation"]
-area = "valuation/trees"
-family = "trees"
-
-[[node]]
 label = "thm:weak-forward-flow-gaussian"
 title = "A constant-coefficient weak forward flow is the initial law convolved with a Gaussian"
 statement = "A flow of probability measures solving the integrated weak forward equation with constant drift b and constant variance v ≥ 0, on [0, T] and tested against functions with bounded first three derivatives, is the initial law convolved with N(bs, vs) at every time s, so that two such flows with the same initial law coincide."
