@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1727 MathFinLib constants, 30 upstream). Citations
+corpus (1731 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2221,6 +2221,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.statePrice_nonneg
 
+/-- info: 'MathFinLib.Market.superPrice_onGrid_eq_dynamicSuperhedgingPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.superPrice_onGrid_eq_dynamicSuperhedgingPrice
+
 /-- info: 'MathFinLib.Market.superPrice_onGrid_eq_superhedgingPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.superPrice_onGrid_eq_superhedgingPrice
@@ -3701,6 +3705,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.downsideMetrics_bundle
 
+/-- info: 'MathFinLib.dynamicSuperhedgingPrice_isLUB_emmPriceRange' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.dynamicSuperhedgingPrice_isLUB_emmPriceRange
+
 /-- info: 'MathFinLib.effNotionalIR_eq_sqrt_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.effNotionalIR_eq_sqrt_variance
@@ -3817,6 +3825,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_correlation_of_sq_sum_eq
 
+/-- info: 'MathFinLib.exists_dynamicSuperhedge_at_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_dynamicSuperhedge_at_price
+
 /-- info: 'MathFinLib.exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises
@@ -3884,6 +3896,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.exists_not_piterbargFormula_of_not_hasNoSharpRises' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_not_piterbargFormula_of_not_hasNoSharpRises
+
+/-- info: 'MathFinLib.exists_optionalDecomposition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_optionalDecomposition
 
 /-- info: 'MathFinLib.exists_pos_price_le_superReplication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

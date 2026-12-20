@@ -1138,6 +1138,9 @@ public import MathFinLib.Risk.PositionsConvention
 -- separation giving the representing probability measures (risk-side Hahn–Banach)
 public import MathFinLib.Risk.AcceptanceSet
 public import MathFinLib.Risk.Superhedging
+public import MathFinLib.Risk.SuperhedgingForGains
+public import MathFinLib.Risk.DynamicSuperhedging
+public import MathFinLib.Risk.OptionalDecomposition
 public import MathFinLib.Risk.SuperhedgingOnGrid
 -- Phase 1 (convex-duality unification): worst-case loss — the most conservative coherent risk
 -- measure, concrete instance of the ADEH representation (sup over the entire probability simplex)

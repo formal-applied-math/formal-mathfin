@@ -280,7 +280,9 @@ import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
 import MathFinLib.Risk.AcceptanceSet
 import MathFinLib.Risk.EntropicRisk
 import MathFinLib.Risk.DistortionRisk
+import MathFinLib.Risk.DynamicSuperhedging
 import MathFinLib.Risk.LawInvariance
+import MathFinLib.Risk.OptionalDecomposition
 import MathFinLib.Risk.ComponentVaR
 import MathFinLib.Risk.ContractRisk
 import MathFinLib.Risk.Credit.OneFactorCopula
@@ -3765,6 +3767,41 @@ attribute [blueprint "thm:market-grid-superhedging"
   sampled market's pricing measures.
   Both the holdings' payoffs and the claim are expressed in numéraire units. -/)]
   MathFinLib.Market.superPrice_onGrid_eq_superhedgingPrice
+
+attribute [blueprint "thm:dynamic-superhedging"
+  (title := "Dynamic superhedging on a finite state space")
+  (uses := ["def:emm", "thm:superhedging-duality"])
+  (statement := /-- In a finite-state market over a finite horizon with an equivalent
+  martingale measure and a full-support reference law, the infimum of the cash needed to hedge a
+  claim by bounded predictable trading equals the supremum of its equivalent martingale
+  prices. -/)]
+  MathFinLib.dynamicSuperhedgingPrice_isLUB_emmPriceRange
+
+attribute [blueprint "thm:dynamic-superhedge-attainment"
+  (title := "Attainment of the dynamic hedging cost")
+  (uses := ["thm:dynamic-superhedging"])
+  (statement := /-- With an equivalent martingale measure for a finite full-support
+  state space, there is a bounded predictable strategy whose terminal wealth at the
+  infimum superhedging capital dominates the claim at every state. -/)]
+  MathFinLib.exists_dynamicSuperhedge_at_price
+
+attribute [blueprint "thm:dynamic-market-grid-superhedging"
+  (title := "Dynamic superhedging in the sampled market")
+  (uses := ["thm:dynamic-superhedging", "def:market-upper-price", "thm:dmw-ftap"])
+  (statement := /-- On a finite arbitrage-free grid with a full-support reference law, the
+  upper price of a terminal asset payoff in the sampled market equals the dynamic hedging
+  cost. Both the asset prices and the payoff are quoted in units of the numéraire. -/)]
+  MathFinLib.Market.superPrice_onGrid_eq_dynamicSuperhedgingPrice
+
+attribute [blueprint "thm:finite-optional-decomposition"
+  (title := "Optional decomposition on a finite state space")
+  (uses := ["thm:dynamic-superhedging"])
+  (statement := /-- On a finite state space with a full-support reference law and an
+  equivalent martingale measure, a process that is a supermartingale under every
+  equivalent martingale measure equals its initial value plus its predictable trading
+  gains less adapted increasing consumption. The identities hold in every state at
+  every date through the horizon. -/)]
+  MathFinLib.exists_optionalDecomposition
 
 attribute [blueprint "thm:finite-complete-superhedging"
   (title := "Superhedging at the unique price in a finite complete market")

@@ -51,6 +51,20 @@ supply some of the ingredients. They do not change the scope of the checked entr
 | `mf-implied-vol-safeguarded-newton` | Establish when the safeguard accepts Newton steps and prove the local rate for the actual iteration. The global bracket bound is geometric. |
 | `mf-piecewise-linear-arbitrage-free-interpolation` | Give Kahalé's smooth Black–Scholes interpolation. The linear interpolant preserves the shape constraints and has a separate market realization under endpoint conditions. |
 
+## Dynamic hedges on a finite state space
+
+With an equivalent martingale measure and a reference law charging every state, bounded
+predictable trading attains the minimum cost of superhedging a discounted claim. The price
+is the supremum of its expectations under equivalent martingale measures. A maximizing
+law can give a state zero probability and then lies outside that family. In the
+[two-period example](../MathFinLibExamples/Applications/DynamicHedge.lean), an investor
+who can trade after observing the first move spends 1/4. A buy-and-hold hedge costs 1/2.
+
+The market theorem connects the dynamic hedge to `Market.superPrice` on a finite grid
+for a terminal asset payoff. The optional decomposition gives predictable holdings and
+adapted increasing consumption for a process that is a supermartingale under every
+equivalent martingale measure. The equality holds in every state through the horizon.
+
 ## Valuing a stream of payments
 
 `Market.exDividendPriceAt` keeps the payments strictly after the valuation date.

@@ -3847,6 +3847,36 @@ end MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.superPrice_onGrid_eq_superhedgingPrice
 
+/-- info: 'MathFinLib.superhedgingPriceForGains_isLUB' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.superhedgingPriceForGains_isLUB
+
+/-- info: 'MathFinLib.dynamicSuperhedgingPrice_isLUB_martingale' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.dynamicSuperhedgingPrice_isLUB_martingale
+
+/-- info: 'MathFinLib.dynamicSuperhedgingPrice_isLUB_emmPriceRange' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.dynamicSuperhedgingPrice_isLUB_emmPriceRange
+
+/-- info: 'MathFinLib.exists_dynamicSuperhedge_at_price' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_dynamicSuperhedge_at_price
+
+/-- info: 'MathFinLib.Market.superPrice_onGrid_eq_dynamicSuperhedgingPrice' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.superPrice_onGrid_eq_dynamicSuperhedgingPrice
+
+/-- info: 'MathFinLib.exists_optionalDecomposition' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_optionalDecomposition
+
 /-- info: 'MathFinLib.Market.superPrice_eq_superReplicationPrice' depends on axioms:
     [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

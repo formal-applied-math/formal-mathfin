@@ -29,6 +29,7 @@ of their price increments), so the transform is real-valued. The scalar theorem 
 ## Main results
 
 * `martingaleTransform_real`: for `F = ℝ` the transform is `∑_{k<n} A_{k+1} * (M_{k+1} − M_k)`.
+* `martingaleTransform_succ`: a new period contributes its holding paired with the price increment.
 * `integral_inner_sub_eq_zero`: a bounded `𝓖 s`-measurable weight `φ` against a martingale
   increment has zero mean, `∫ ⟪φ, N t − N s⟫ dμ = 0` for `s ≤ t`.
 * `martingaleTransform_isMartingale`: the transform of a martingale `M` by a bounded process `A`
@@ -69,8 +70,8 @@ theorem martingaleTransform_real (A M : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) 
     martingaleTransform A M 0 = 0 := by
   funext ω; simp [martingaleTransform]
 
-/-- Successor expansion for the martingale transform. -/
-private lemma martingaleTransform_succ (A M : ℕ → Ω → F) (n : ℕ) :
+/-- The next-period gain adds to the cumulative martingale transform. -/
+lemma martingaleTransform_succ (A M : ℕ → Ω → F) (n : ℕ) :
     martingaleTransform A M (n + 1) =
       martingaleTransform A M n + fun ω ↦ ⟪A (n + 1) ω, M (n + 1) ω - M n ω⟫_ℝ := by
   funext ω

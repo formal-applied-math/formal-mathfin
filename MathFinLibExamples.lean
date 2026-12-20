@@ -13,6 +13,7 @@ public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.DividendStream
+public import MathFinLibExamples.Applications.DynamicHedge
 public import MathFinLibExamples.Applications.GaussianRiskReport
 public import MathFinLibExamples.Applications.MinimumVariance
 public import MathFinLibExamples.Applications.Provenance
@@ -44,6 +45,8 @@ Each application states what the library supplies and what it does not.
   Gaussian threshold pool.
 * `Applications.DividendStream`: a two-year coupon bond valued on the coupon date and after
   maturity.
+* `Applications.DynamicHedge`: the least cost of hedging a call contingent on the first move in a
+  two-period market with six terminal states.
 * `Applications.GaussianRiskReport`: VaR, expected shortfall and the diversification benefit of a
   two-position Gaussian book.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.

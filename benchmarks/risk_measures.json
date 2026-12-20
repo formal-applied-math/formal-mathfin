@@ -1491,6 +1491,69 @@
       }
     },
     {
+      "id": "mf-dynamic-superhedging-duality",
+      "name": "Finite-State Dynamic Superhedging Duality and Attainment",
+      "domain": "mathematical_finance",
+      "description": "On a finite full-support state space with a finite trading horizon and an equivalent martingale measure, the dynamic superhedging cost is the supremum of equivalent martingale prices. A bounded predictable strategy attains the cost.",
+      "code": {
+        "lean": "import MathFinLib.Risk.DynamicSuperhedging\n\nopen MathFinLib MeasureTheory ProbabilityTheory MathFinLib.Contracts\nopen scoped NNReal\n\n/-- Equivalent martingale prices have the dynamic hedge cost as their supremum, and a\nbounded predictable strategy attains that cost on a finite full-support space. -/\ntheorem finite_dynamic_superhedging_duality {Ω F : Type*} [Finite Ω]\n    {mΩ : MeasurableSpace Ω} [MeasurableSingletonClass Ω] [NormedAddCommGroup F]\n    [InnerProductSpace ℝ F] [CompleteSpace F] {𝓕 : Filtration ℕ mΩ}\n    {P Q : Measure Ω} {S : ℕ → Ω → F} {T : ℕ} (hP : ∀ ω, 0 < P {ω})\n    (hQ : IsEMM 𝓕 P S T Q) (Y : Ω → ℝ) :\n    IsLUB (emmPriceRange 𝓕 P S T Y) (dynamicSuperhedgingPrice 𝓕 S T Y) ∧\n      ∃ φ : ℕ → Ω → F, (∀ n < T, StronglyMeasurable[𝓕 n] (φ (n + 1))) ∧\n        (∃ K : ℝ, ∀ n ≤ T, ∀ ω, ‖φ n ω‖ ≤ K) ∧\n        ∀ ω, Y ω ≤ dynamicSuperhedgingPrice 𝓕 S T Y + martingaleTransform φ S T ω :=\n  ⟨dynamicSuperhedgingPrice_isLUB_emmPriceRange hP hQ Y, exists_dynamicSuperhedge_at_price hP hQ Y⟩\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., de Gruyter (2016), §7.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The finite-state result for discounted prices in a real Hilbert space. The trading strategy is bounded and predictable through the horizon, with gains given by the martingale transform. The claim is dominated in every state by cash plus gains. Attainment concerns the primal superhedge and the dual expression is a supremum."
+      }
+    },
+    {
+      "id": "mf-market-grid-dynamic-superhedging",
+      "name": "Dynamic Superhedging on a Finite Market Trading Grid",
+      "domain": "mathematical_finance",
+      "description": "In a finite-state market with finitely many assets, full support and no joint arbitrage on a finite grid, the upper price of a terminal asset payoff in the sampled market equals its dynamic hedging cost. Values are expressed in numéraire units.",
+      "code": {
+        "lean": "import MathFinLib.Risk.DynamicSuperhedging\n\nopen MathFinLib MeasureTheory ProbabilityTheory MathFinLib.Contracts\nopen scoped NNReal\n\n/-- A terminal payoff in the sampled market has upper price given by the dynamic hedging\ncost of that payoff on the grid. -/\ntheorem market_grid_dynamic_superhedging {ι Ω : Type*} [Fintype ι] [Finite Ω]\n    [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n    (M : Market ι Ω) [IsProbabilityMeasure M.P] {t : ℕ → ℝ≥0} (ht : Monotone t) {N : ℕ}\n    (hP : ∀ ω, 0 < M.P {ω}) (hNA : M.NoArbitrage ht N)\n    (c : TerminalClaim ι) (hc : c.maturity = N) :\n    (M.onGrid ht N).superPrice N c =\n      dynamicSuperhedgingPrice (ContinuousMarket.sampledFiltration M.𝓕 ht)\n        (fun n ↦ M.deflatedVector (t n)) N\n        (fun ω ↦ c.payoff fun i ↦ (M.onGrid ht N).asset i N ω) :=\n  M.superPrice_onGrid_eq_dynamicSuperhedgingPrice ht hP hNA c hc\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., de Gruyter (2016), §7.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The grid theorem for a single measurable terminal payment at the last integer date of the sampled market. Pricing measures are equivalent to the reference measure on the terminal information and give the same payoff values as their equivalent extensions. Initial information and the price process along the grid may be nontrivial."
+      }
+    },
+    {
+      "id": "mf-finite-state-optional-decomposition",
+      "name": "Optional Decomposition on a Finite State Space",
+      "domain": "mathematical_finance",
+      "description": "On a finite full-support state space with at least one equivalent martingale measure, a process that is a supermartingale under every equivalent martingale measure equals its initial value plus bounded predictable trading gains less adapted increasing consumption throughout the horizon.",
+      "code": {
+        "lean": "import MathFinLib.Risk.OptionalDecomposition\n\nopen MathFinLib MeasureTheory ProbabilityTheory MathFinLib.Contracts\nopen scoped NNReal\n\n/-- The finite-state optional decomposition under the full family of equivalent\nmartingale measures. -/\ntheorem finite_state_optional_decomposition {Ω F : Type*} [Finite Ω]\n    {mΩ : MeasurableSpace Ω} [MeasurableSingletonClass Ω] [NormedAddCommGroup F]\n    [InnerProductSpace ℝ F] [CompleteSpace F] {𝓕 : Filtration ℕ mΩ}\n    {P Q : Measure Ω} {S : ℕ → Ω → F} {T : ℕ} {V : ℕ → Ω → ℝ}\n    (hP : ∀ ω, 0 < P {ω}) (hQ : IsEMM 𝓕 P S T Q)\n    (hV : ∀ Q', IsEMM 𝓕 P S T Q' → Supermartingale (fun n ↦ V (min n T)) 𝓕 Q') :\n    ∃ (φ : ℕ → Ω → F) (C : ℕ → Ω → ℝ),\n      (∀ n < T, StronglyMeasurable[𝓕 n] (φ (n + 1))) ∧\n      (∃ K : ℝ, ∀ n ≤ T, ∀ ω, ‖φ n ω‖ ≤ K) ∧\n      (∀ n ≤ T, StronglyMeasurable[𝓕 n] (C n)) ∧ C 0 = 0 ∧\n      (∀ n < T, C n ≤ C (n + 1)) ∧\n      ∀ n ≤ T, V n = fun ω ↦ V 0 ω + martingaleTransform φ S n ω - C n ω :=\n  exists_optionalDecomposition hP hQ hV\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., de Gruyter (2016), §7.2",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The finite-state and finite-horizon optional decomposition with real Hilbert-space discounted prices and a reference measure charging every state. Consumption starts at zero and increases pointwise. The equality is statewise at every date up to the horizon."
+      }
+    },
+    {
       "id": "mf-market-upper-price-on-grid",
       "name": "The market upper price on a one-period grid",
       "description": "In a finite-state market with finitely many assets, trivial information at the first of two trading dates, deterministic initial deflated prices, a full-support reference probability and no arbitrage on the grid, the upper market price of a measurable terminal asset claim equals its finite-state superhedging cost. Both values are in numéraire units.",
