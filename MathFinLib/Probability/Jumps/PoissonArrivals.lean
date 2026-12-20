@@ -111,10 +111,10 @@ lemma countArrivalTime_le_iff {N : ℝ≥0 → Ω → ℕ} {ω : Ω} (hmono : Mo
   have hu' : (u : ℝ≥0∞) ≤ countArrivalTime N k ω := by
     refine le_iInf₂ fun s hs ↦ ENNReal.coe_le_coe.2 ?_
     by_contra hus
-    push_neg at hus
+    push Not at hus
     have hts : t ≤ s := by
       by_contra hst
-      push_neg at hst
+      push Not at hst
       exact hk (hs.trans (hmono hst.le))
     exact hk (by rw [← hsub ⟨hts, hus⟩]; exact hs)
   exact lt_irrefl _ ((ENNReal.coe_lt_coe.2 hu).trans_le (hu'.trans h))
@@ -123,8 +123,12 @@ section
 
 variable {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} {μ : Measure Ω}
 
-lemma measurable_arrivalTime (hP : IsPoissonProcess N rate μ) (k : ℕ) :
-    Measurable (countArrivalTime N k) := by
+/-- Arrival times are measurable for any information containing the count path.
+Only monotonicity and right continuity enter the comparison with the counts. -/
+lemma IsPoissonProcess.measurable_arrivalTime_of_measurable
+    (hP : IsPoissonProcess N rate μ) {m : MeasurableSpace Ω}
+    (hm : ∀ t, Measurable[m] (N t)) (k : ℕ) :
+    Measurable[m] (countArrivalTime N k) := by
   refine measurable_of_Iic fun x ↦ ?_
   induction x using ENNReal.recTopCoe with
   | top => simp
@@ -133,11 +137,15 @@ lemma measurable_arrivalTime (hP : IsPoissonProcess N rate μ) (k : ℕ) :
       ext ω
       exact countArrivalTime_le_iff (hP.mono ω) (hP.rightCont ω)
     rw [this]
-    exact (hP.measurable t) MeasurableSet.of_discrete
+    exact (hm t) MeasurableSet.of_discrete
+
+lemma measurable_arrivalTime (hP : IsPoissonProcess N rate μ) (k : ℕ) :
+    Measurable (countArrivalTime N k) :=
+  hP.measurable_arrivalTime_of_measurable hP.measurable k
 
 lemma measurable_arrivalVector (hP : IsPoissonProcess N rate μ) (n : ℕ) :
     Measurable (arrivalVector N n) :=
-  measurable_pi_iff.2 fun i ↦ ENNReal.measurable_toReal.comp (measurable_arrivalTime hP _)
+  measurable_pi_iff.2 fun _ ↦ ENNReal.measurable_toReal.comp (measurable_arrivalTime hP _)
 
 /-! ### The natural filtration and the one-step formula -/
 
@@ -181,14 +189,14 @@ lemma IsPoissonProcess.measure_inter_count_eq [IsProbabilityMeasure μ]
     (hA : MeasurableSet[hP.filtration s] A) {v : ℕ} (hAv : ∀ ω ∈ A, N s ω = v) (j : ℕ) :
     μ (A ∩ {ω | N t ω = v + j}) = μ A * poissonMeasure (rate * (t - s)) {j} := by
   have hind := indep_increment_natural (X := fun t ω ↦ (N t ω : ℝ)) (P := μ) hP.measurable_cast
-    (by funext ω; simp [bot_eq_zero, hP.zero ω]) hP.hasIndepIncrements_cast hst
+    (by funext ω; simp [hP.zero ω]) hP.hasIndepIncrements_cast hst
   have hΔ : (fun ω ↦ N t ω - N s ω) ⁻¹' {j} = (fun ω ↦ (N t ω : ℝ) - N s ω) ⁻¹' {(j : ℝ)} := by
     ext ω
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
     rw [← Nat.cast_sub (hP.mono ω hst), Nat.cast_inj]
   have hset : A ∩ {ω | N t ω = v + j} = (fun ω ↦ N t ω - N s ω) ⁻¹' {j} ∩ A := by
     ext ω
-    simp only [Set.mem_inter_iff, Set.mem_setOf_eq, Set.mem_preimage, Set.mem_singleton_iff]
+    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff]
     have hm : N s ω ≤ N t ω := hP.mono ω hst
     constructor
     · rintro ⟨h1, h2⟩
@@ -287,7 +295,7 @@ theorem IsPoissonProcess.measure_countWindows [IsProbabilityMeasure μ]
           ∩ {ω | N (a (Fin.last m)) ω = m}) ∩ {ω | N (b (Fin.last m)) ω = m + 1})
           ∩ {ω | N T ω = m + 1} := by
       ext ω
-      simp only [countWindows, Set.mem_inter_iff, Set.mem_setOf_eq, Fin.forall_fin_succ',
+      simp only [countWindows, Set.mem_inter_iff, Set.mem_ofPred_eq, Fin.forall_fin_succ',
         Fin.val_castSucc, Fin.val_last]
       tauto
     have hP0 : 0 ≤ ∏ i : Fin m, ((b i.castSucc : ℝ) - a i.castSucc) :=
@@ -436,7 +444,7 @@ theorem IsPoissonProcess.measure_arrivalVector_windowBox (hP : IsPoissonProcess 
     (fun i : Fin m ↦ (b i.castSucc).toNNReal) (fun i ↦ hab' _)
     (fun i j hij ↦ hsep' _ _ (Fin.castSucc_lt_castSucc_iff.2 hij)) _ hsub
   simp only [ha', hb'] at hstay hμ
-  have hsplit := measure_inter_add_diff (μ := μ) A₁ hBm
+  have hsplit := measure_inter_add_sdiff (μ := μ) A₁ hBm
   rw [hdiff, hstay, hA₁def, hμ] at hsplit
   rw [hpre]
   have hP0 : 0 ≤ ∏ i : Fin m, (b i.castSucc - a i.castSucc) :=

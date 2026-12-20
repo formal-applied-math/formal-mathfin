@@ -30,14 +30,10 @@ is ruined with probability at most `e^{−R u}` at a root `R > 0` of the Cramér
 
 ## Scope
 
-Only the first waiting time `T₀` is assumed to have the law `Exp(λ)`; the `Tₖ` enter through the
-i.i.d. hypothesis on the gaps `c Tₖ − Xₖ`. The Poisson process whose arrival times the `Tₖ` are
-is not constructed: only the first interarrival time is known to be exponential
-(`Probability/Jumps/PoissonInterarrival.lean`), the i.i.d. sequence needs the strong Markov
-property. The statement is about the embedded walk, that is, ruin at claim
-instants. The identification of the walk's ruin probability with that of the continuous-time
-surplus process `u + c t − ∑_{i ≤ N(t)} Xᵢ`, which is a pathwise comparison of the two processes
-at claim times, is not formalised.
+This proof uses the law of the first waiting time, independence of the first waiting time and
+claim, and i.i.d. gaps `c Tₖ − Xₖ`. The path comparison in `CramerLundbergProcess` identifies
+ruin of the walk with ruin in continuous time. The application in `PoissonRuin` derives the
+waiting-time and gap hypotheses from the Poisson model with independent i.i.d. claims.
 
 ## Main definitions
 

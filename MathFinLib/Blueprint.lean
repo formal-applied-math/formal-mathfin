@@ -32,7 +32,7 @@ import MathFinLib.Models.ModelFree.ModelFreeVariance
 import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentConverse
 import MathFinLib.Models.BlackScholes.Call
 import MathFinLib.Models.Jumps.JumpDiffusionLevy
-import MathFinLib.Insurance.CramerLundbergProcess
+import MathFinLib.Insurance.PoissonRuin
 import MathFinLib.Insurance.CompensatedClaims
 import MathFinLib.Models.BlackScholes.PDE
 import MathFinLib.Models.BlackScholes.ImpliedVolExistence
@@ -80,6 +80,7 @@ import MathFinLib.Models.BlackScholes.ArbitrageFreePrice
 import MathFinLib.Models.BlackScholes.PriceGreeks
 import MathFinLib.Models.BlackScholes.RunningMinimumDrift
 import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice
+import MathFinLib.Models.BlackScholes.HeynenKatValuation
 import MathFinLib.Probability.Brownian.Ito.ItoProductRule
 import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFinLib.Probability.Gaussian.StandardNormal
@@ -1124,13 +1125,44 @@ attribute [blueprint "def:contract-value"
   claim, and exercise at a stopping time selects the date and payoff of its single cashflow. -/)]
   MathFinLib.Contracts.HasCashflows.valueOf
 
+attribute [blueprint "thm:continuous-down-out-value"
+  (title := "Reflection and the continuously monitored cashflow")
+  (uses := ["def:contract-value"])
+  (statement := /-- For a geometric Brownian asset of drift $b$ under the valuation measure,
+  with $0 < H < S$, $H \le K$ and $\sigma,T>0$, discounting at $b$ gives the full-life
+  down-and-out expression with carry and rate both $b$. The payment is the call payoff
+  at $T$ on the event that the asset stays strictly above $H$ throughout $[0,T]$. -/)]
+  MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall
+
 attribute [blueprint "thm:continuous-down-out-call"
   (title := "The continuously monitored down-and-out Black–Scholes call")
+  (uses := ["thm:continuous-down-out-value"])
   (statement := /-- With no dividends or rebate, $0 < H < S$, $H \le K$, $\sigma > 0$ and $T > 0$,
   the continuously monitored knock-out call is worth the vanilla call at spot $S$ less
   $(H/S)^{2r/\sigma^2-1}$ times the call at spot $H^2/S$. Reflection of the drifted Brownian
   driver prices the barrier-hit leg and in–out parity gives the cashflow value. -/)]
   MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall_eq_image
+
+attribute [blueprint "thm:dividend-down-out-call"
+  (title := "Barrier reflection with a continuous dividend yield")
+  (uses := ["thm:continuous-down-out-value"])
+  (statement := /-- For $0 < H < S$, $H \le K$, $\sigma,T>0$ and constant dividend yield $q$,
+  the continuously monitored down-and-out call with zero rebate has value
+  $C_q(S)-(S/H)^{1-2(r-q)/\sigma^2}C_q(H^2/S)$. Here $C_q$ values the vanilla call with
+  the same strike, maturity and dividend yield. The stock carries at $r-q$ and the
+  maturity payment is discounted at $r$. -/)]
+  MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall_dividends_eq_image
+
+attribute [blueprint "thm:heynen-kat-independent"
+  (title := "Heynen–Kat two-asset options with independent drivers")
+  (uses := ["thm:running-minimum-drift"])
+  (statement := /-- Suppose the terminal normal driver of the first asset is independent
+  of the entire Brownian driver of the second. With positive spots, volatilities,
+  strike and maturity, a call or put on the first asset knocked out when the second
+  reaches an upper or lower barrier has discounted value equal to the Heynen–Kat
+  expression at $\rho=0$. The positive barrier starts strictly on the indicated side
+  of the second spot. Both carries are constant. -/)]
+  MathFinLib.Contracts.BlackScholes.knockOutValue_eq_heynenKatA
 
 attribute [blueprint "def:market"
   (title := "Market")
@@ -3945,13 +3977,34 @@ attribute [blueprint "def:lundberg-adjustment-coefficient"
   $M(0) = 1$; the Lundberg bound uses a positive one. -/)]
   MathFinLib.IsLundbergAdjustmentCoefficient
 
+attribute [blueprint "thm:embedded-ruin-bound"
+  (title := "Lundberg's inequality for the embedded walk")
+  (uses := ["def:lundberg-adjustment-coefficient"])
+  (statement := /-- Let $c,\lambda>0$ and let the gaps $cT_k-X_k$ be i.i.d., with
+  $T_0\sim\mathrm{Exp}(\lambda)$ independent of $X_0$. If $R>0$ satisfies
+  $\lambda(\mathbb E[e^{R X_0}]-1)=cR$, the probability that
+  $u+\sum_{k<n}(cT_k-X_k)<0$ for some $n\ge 0$ is at most $e^{-Ru}$. -/)]
+  MathFinLib.cramerLundberg_embedded_ruin_le
+
 attribute [blueprint "thm:lundberg-ruin-bound"
   (title := "Lundberg ruin bound")
-  (statement := /-- For a surplus $u + ct - \sum_{i \le N_t} X_i$ with claim arrivals counted by
-  $N$, an adjustment coefficient $R > 0$ ($\lambda(M(R)-1) = cR$) and the Poisson-arrival
-  hypotheses of the embedded walk, the probability that the surplus is negative at some time is at
-  most $e^{-Ru}$. -/)]
+  (uses := ["thm:embedded-ruin-bound"])
+  (statement := /-- Under the embedded bound's hypotheses on the i.i.d. gaps, first
+  exponential waiting time, first claim and positive adjustment root, suppose also
+  $X_i,T_i\ge 0$ and $n\le N_t$ exactly when $\sum_{k<n}T_k\le t$. The probability that
+  $u+ct-\sum_{i<N_t}X_i$ is negative at some $t\ge 0$ is at most $e^{-Ru}$. -/)]
   MathFinLib.cramerLundberg_ruin_le
+
+attribute [blueprint "thm:poisson-ruin"
+  (title := "Lundberg's inequality from Poisson arrivals")
+  (uses := ["thm:poisson-interarrival-iid", "thm:embedded-ruin-bound"])
+  (statement := /-- Suppose $N$ is a Poisson process of rate $\lambda > 0$ and the nonnegative
+  i.i.d. claims $X_i$ are independent of the count path. If $c > 0$ and $R > 0$ solves
+  $\lambda(\mathbb E[e^{R X_0}]-1)=cR$, the probability that
+  $u+ct-\sum_{i<N_t}X_i$ is negative at some $t\ge 0$ is at most $e^{-Ru}$.
+  The interarrival times and claims give i.i.d. surplus increments at the claim times,
+  and the two ruin events agree almost surely. -/)]
+  MathFinLib.IsPoissonProcess.cramerLundberg_ruin_le
 
 attribute [blueprint "def:brownian-family"
   (title := "Independent Brownian family on a filtration")

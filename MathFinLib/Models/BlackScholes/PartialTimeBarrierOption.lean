@@ -101,7 +101,8 @@ start-window out-barrier **call** value (`η = 1` down, `η = −1` up) is
   term is the minimum, reducing `CA(1)` directly to `ptDownOutCall`, the closed form
   `ptCA_down_add_up` reaches.
   Both identities concern the formulas. The valuation theorem applies at full monitoring
-  and zero dividend yield.
+  with arbitrary constant dividend yield in the down-and-out branch `0 < H < S`, `H ≤ X`
+  and positive volatility and maturity.
 
 * `ptDownOutCall_eq_image`: `ptDownOutCall S K H r r σ T` is the image form
   `bsCallFormula K r σ S T − (H/S)^{2r/σ²−1} · bsCallFormula K r σ (H²/S) T`, for positive `S, K, H,
@@ -182,7 +183,7 @@ noncomputable def ptCA (eta S X H b r σ t1 T : ℝ) : ℝ :=
               bivariateNormalCDF (ptF2 S X H b σ T) (eta * ptE4 S H b σ t1) (eta * ptRho t1 T))
 
 /-- The full-life down-and-out call closed form from Rubinstein–Reiner and Haug, Ch. 4, in
-the `X ≥ H` branch. `value_continuousDownOutCall` identifies the zero-dividend specialization
+the `X ≥ H` branch. `value_continuousDownOutCall_of_carry` identifies this formula
 with the discounted payoff of the continuously monitored contract. -/
 noncomputable def ptDownOutCall (S X H b r σ T : ℝ) : ℝ :=
   S * Real.exp ((b - r) * T) *

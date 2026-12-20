@@ -63,10 +63,10 @@ family = "jumps"
 label = "thm:two-asset-option-formulas"
 title = "Stulz and Heynen–Kat two-asset formulas"
 statement = "For two correlated lognormal assets, the Stulz price of the call on the maximum and the Heynen–Kat price of the two-asset barrier option equal the discounted expected payoff, for every strike and every correlation."
-uses = ["thm:margrabe", "thm:bs-call"]
+uses = ["thm:margrabe", "thm:bs-call", "thm:heynen-kat-independent"]
 area = "valuation/diffusions"
 family = "diffusions"
-core = ["mf-stulz-call-max-expected-payoff", "mf-stulz-call-min-expected-payoff"]
+core = ["mf-stulz-call-max-expected-payoff", "mf-stulz-call-min-expected-payoff", "mf-heynen-kat-independent-bs-factor"]
 
 [[node]]
 label = "thm:variance-gamma-call"

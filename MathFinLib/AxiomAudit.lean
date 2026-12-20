@@ -2858,11 +2858,29 @@ bounded-coefficient process class. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.HasCashflows.valueOf
 
+/-- info: 'MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.knockOutValue_eq_heynenKatA' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.knockOutValue_eq_heynenKatA
+
 /-- info: 'MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall_eq_image' depends on axioms: [propext,
  Classical.choice,
  Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall_eq_image
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall_dividends_eq_image' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall_dividends_eq_image
 
 /-- info: 'MathFinLib.Market.IsPricingMeasure.monteCarlo_european' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4656,10 +4674,20 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.martingale_compensated_claims
 
+/-- info: 'MathFinLib.cramerLundberg_embedded_ruin_le' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.cramerLundberg_embedded_ruin_le
+
 /-- info: 'MathFinLib.cramerLundberg_ruin_le' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.cramerLundberg_ruin_le
+
+/-- info: 'MathFinLib.IsPoissonProcess.cramerLundberg_ruin_le' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonProcess.cramerLundberg_ruin_le
 
 /-- info: 'MathFinLib.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/

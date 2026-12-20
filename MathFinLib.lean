@@ -71,6 +71,8 @@ public import MathFinLib.Probability.Laws.GammaPoissonMixturePgf
 -- The freezing lemma: E[g(X, Y)] = ∫ x, E[g(x, Y)] d(law X) for independent X, Y
 public import MathFinLib.Probability.Analysis.IdentDistribSum
 public import MathFinLib.Probability.Dependence.IndepPast
+public import MathFinLib.Probability.Dependence.IndependentPairs
+public import MathFinLib.Probability.Dependence.IndependentHitting
 public import MathFinLib.Probability.Analysis.IndepFreezing
 -- The mean and variance of a convolution of laws on ℝ: moments add
 public import MathFinLib.Probability.Analysis.ConvolutionMoments
@@ -818,6 +820,7 @@ public import MathFinLib.Models.BlackScholes.ExchangeOption
 public import MathFinLib.Models.BlackScholes.StulzTwoAssetRainbow
 public import MathFinLib.Models.BlackScholes.StulzDerivation
 public import MathFinLib.Models.BlackScholes.HeynenKatTwoAssetBarrier
+public import MathFinLib.Models.BlackScholes.HeynenKatValuation
 -- Margrabe BSCallHyp grounding from a joint two-GBM gaussian model (leap-3 closure)
 public import MathFinLib.Models.BlackScholes.MargrabeGrounding
 -- Kirk's (1995) approximation for spread options (K ≠ 0), a Garman-normal-form instance
@@ -1279,6 +1282,7 @@ public import MathFinLib.Insurance.AggregateClaims
 -- Ruin of the continuous-time surplus process, the compensated claims process and the Lundberg
 -- exponential martingale
 public import MathFinLib.Insurance.CramerLundbergProcess
+public import MathFinLib.Insurance.PoissonRuin
 public import MathFinLib.Insurance.CompensatedClaims
 
 -- Markets
