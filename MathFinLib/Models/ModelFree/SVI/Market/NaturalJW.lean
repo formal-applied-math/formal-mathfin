@@ -75,6 +75,7 @@ branches. This file proves the inverse at the butterfly-fixed parameters used in
 
 * [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014],
   §3.2, §3.3, §5.1
+* [Roper, *Arbitrage free implied volatility surfaces*][Roper2010], Theorem 2.1 and its converse
 
 ## Tags
 
