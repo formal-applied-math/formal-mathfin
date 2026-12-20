@@ -518,10 +518,14 @@ theorem linking it to a valuation, and all listed duplicates had a bridge.
 The checker inspects the statement of each bridge and follows recorded specialisations.
 It also flags public definitions with pricing names missing from the inventory.
 The audit reported no exceptions in any of these five checks. The inventory and naming rules still require judgment.
-There were no violations of the import order. In the
-larger statement-dependency graph every model family has a proved connection to
-the pricing spine. Among finance theorems outside that spine, 75.0\% are within
-three statement dependencies of it. A pricing result can pass the pricing audit
+The imports respected the layer order. All nine model families have a theorem
+connecting a market to a pricing measure. Of the 6,004 finance theorems outside
+the pricing spine, 4,400 (73.3\%) are within three steps of it. The first step goes
+from a statement to a concept it mentions. Further steps follow definitions or
+join concepts in a common theorem statement. The
+\href{https://github.com/formal-applied-math/mathfinlib/blob/713b87eaeddef941e1ef9b6dc111ee254d03257f/tools/verify/chain_reach.py}{graph calculation}
+uses Lean's recorded statement references (\texttt{type\_uses}) from this snapshot.
+A pricing result can pass the pricing audit
 while the broader program map still lacks a recorded connection for a corpus entry.
 
 \paragraph{Reproducibility}

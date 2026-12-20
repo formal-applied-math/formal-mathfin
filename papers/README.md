@@ -26,7 +26,10 @@ one arXiv tarball per paper to `papers/dist/` (ignored by git). Each archive con
 ## How the papers were checked
 
 The quantitative claims use the corpus, source tree and compiled declaration index at the
-pinned snapshot. The displayed current theorem names, paths and corpus entries refer to
+pinned snapshot. To reproduce the graph count, run the [statement graph checker at
+`713b87ea`](https://github.com/formal-applied-math/mathfinlib/blob/713b87eaeddef941e1ef9b6dc111ee254d03257f/tools/verify/chain_reach.py)
+on the index from `809b8315`. It uses the statement constants recorded by Lean.
+The displayed current theorem names, paths and corpus entries refer to
 that snapshot. Each paper records the scope of the newest results and the
 mathematical work that remains open.
 
