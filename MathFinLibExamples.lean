@@ -22,6 +22,7 @@ public import MathFinLibExamples.Applications.GaussianRiskReport
 public import MathFinLibExamples.Applications.LocalItoEnergy
 public import MathFinLibExamples.Applications.MinimumVariance
 public import MathFinLibExamples.Applications.PayerSwap
+public import MathFinLibExamples.Applications.PerpetuityTransversality
 public import MathFinLibExamples.Applications.PolicyReserve
 public import MathFinLibExamples.Applications.Provenance
 public import MathFinLibExamples.Applications.PutCallParity
@@ -69,6 +70,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.
 * `Applications.PayerSwap`: a par payer swap valued just before and after settling its first
   coupon.
+* `Applications.PerpetuityTransversality`: derives a geometric perpetuity value under two Poisson
+  laws with an unbounded likelihood ratio and isolates the constant residual excluded by
+  transversality.
 * `Applications.PolicyReserve`: the prospective reserve before and after a premium on a two-year
   term insurance policy.
 * `Applications.Provenance`: the shared record of where an example's inputs come from and what it

@@ -598,6 +598,8 @@ public import MathFinLib.Pricing.DCF.GordonGrowth
 public import MathFinLib.Pricing.DCF.CashFlowChangeOfMeasure
 public import MathFinLib.Pricing.DCF.ValuationEquivalence
 public import MathFinLib.Pricing.DCF.Transversality
+public import MathFinLib.Pricing.DCF.TransversalityUI
+public import MathFinLib.Pricing.DCF.FundamentalValue
 public import MathFinLib.Pricing.DCF.ConstantCostCounterexample
 public import MathFinLib.Pricing.Market
 public import MathFinLib.Pricing.UpperPrice
