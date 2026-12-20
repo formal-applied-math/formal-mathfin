@@ -5323,6 +5323,7 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.corr_lognormal_gaussianCoupling' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.corr_lognormal_gaussianCoupling
+
 /-! ### Discrete dividends: the forward, the strike map, the escrowed forward (2026-12-11) -/
 
 /-- info: 'MathFinLib.forward_price_discreteDividends' depends on axioms: [propext,
