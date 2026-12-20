@@ -1035,9 +1035,9 @@
     "mf-barrier-down-out-image-form": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-20",
-      "elapsed_s": 2.2,
-      "input_hash": "adb34baf57e6d1ed9e18ce4b96c6b5df22d9490bf6e3924fe978529a8f505335",
-      "verified_at_commit": "6cf57e5"
+      "elapsed_s": 1.9,
+      "input_hash": "aa91a0f38319a85d3a2d94d3f34c68109bfbe5899e9d45c4c8f8ff691ddc591e",
+      "verified_at_commit": "8b4a590e"
     },
     "mf-barrier-inout-parity": {
       "benchmark_file": "exotic_options.json",
@@ -2540,9 +2540,9 @@
     "mf-continuous-down-out-call": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-20",
-      "elapsed_s": 2.7,
-      "input_hash": "c4eb0cd3064daf83ffdbb86bb70b567f44b087e328a2fed2cba276342ce69122",
-      "verified_at_commit": "6cf57e5"
+      "elapsed_s": 1.8,
+      "input_hash": "88e687c1d89d31f83e3be0c70448b8e636dec7ed33dd6cec3470dbf95cf5b270",
+      "verified_at_commit": "8b4a590e"
     },
     "mf-continuous-emm-sampled": {
       "benchmark_file": "no_arbitrage.json",
@@ -3127,17 +3127,17 @@
     },
     "mf-cramer-lundberg-continuous-time-ruin-bound": {
       "benchmark_file": "actuarial.json",
-      "date": "2026-12-19",
-      "elapsed_s": 2.4,
-      "input_hash": "0ce5245251bad37b7eff6f93e4784d89785dc8451707b19fa30c59e71ec73d4e",
-      "verified_at_commit": "4d47722"
+      "date": "2026-12-20",
+      "elapsed_s": 2.5,
+      "input_hash": "5fab19f71c3527b74ece2e5d1537165e8e2d46ebb36a0b62b7f765c455f79071",
+      "verified_at_commit": "8b4a590e"
     },
     "mf-cramer-lundberg-embedded-ruin-bound": {
       "benchmark_file": "actuarial.json",
-      "date": "2026-12-19",
-      "elapsed_s": 2.2,
-      "input_hash": "1a488ed655361aa7bd8f64fa97f930b45d43394ed3d116fdbbdd35863d2423c7",
-      "verified_at_commit": "4d47722"
+      "date": "2026-12-20",
+      "elapsed_s": 1.6,
+      "input_hash": "75f89f6cba86a66b371583a97ecce1c72a5ffb4637dd18a314ebe3ee3369988f",
+      "verified_at_commit": "8b4a590e"
     },
     "mf-credit-spread-eq-hazard": {
       "benchmark_file": "credit.json",
@@ -4177,10 +4177,10 @@
     },
     "mf-heynen-kat-independent-bs-factor": {
       "benchmark_file": "exotic_options.json",
-      "date": "2026-12-19",
-      "elapsed_s": 1.8,
-      "input_hash": "2305cfa0e23f5125ab1ed7c00f87c8edf5e92ca842db192bb75872dfcc9381bb",
-      "verified_at_commit": "4d47722"
+      "date": "2026-12-20",
+      "elapsed_s": 1.9,
+      "input_hash": "51218683caca46de541525229b1f73ffd387f1c2059fe61bf4019f6dac57d202",
+      "verified_at_commit": "8b4a590e"
     },
     "mf-higher-greeks-color": {
       "benchmark_file": "black_scholes.json",
@@ -5164,10 +5164,10 @@
     },
     "mf-lundberg-adjustment-coefficient-exists": {
       "benchmark_file": "actuarial.json",
-      "date": "2026-12-19",
-      "elapsed_s": 2.4,
-      "input_hash": "b44f248a90f5441920c621f4be59308d015067ddf52de5dbc1a6266e73ce45d1",
-      "verified_at_commit": "4d47722"
+      "date": "2026-12-20",
+      "elapsed_s": 1.7,
+      "input_hash": "bd8bc397c4b30c694b82e1834348fd04b981d6406c8d569c8cd39c5285ec6ede",
+      "verified_at_commit": "8b4a590e"
     },
     "mf-lundberg-inequality-random-walk": {
       "benchmark_file": "actuarial.json",
@@ -7103,10 +7103,10 @@
     },
     "pp-prop-3.3.6": {
       "benchmark_file": "poisson_processes.json",
-      "date": "2026-12-19",
-      "elapsed_s": 1.8,
-      "input_hash": "78529c68b2185d670d942150c09e6f048fc4386c1fea1f4760a23e780657670a",
-      "verified_at_commit": "4d47722"
+      "date": "2026-12-20",
+      "elapsed_s": 1.7,
+      "input_hash": "e2177f4f529908e6a0013482587dc773e59546f3116f6678a068beb2a5424430",
+      "verified_at_commit": "8b4a590e"
     },
     "pp-thm-3.3.10": {
       "benchmark_file": "poisson_processes.json",
