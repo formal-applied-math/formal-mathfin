@@ -2741,7 +2741,10 @@ attribute [blueprint "thm:binomial-exercise-least-hedging-capital"
   (uses := ["thm:binomial-american-hedge"])
   (statement := /-- Among bounded predictable trading strategies with increasing
   predictable consumption and wealth covering every eligible exercise payoff, the
-  smallest initial capital is the Bermudan price of the binomial tree. -/)]
+  smallest initial capital is the Bermudan price of the arbitrage-free binomial
+  tree with nonzero initial spot. The schedule lists steps remaining to maturity.
+  A holder who continues until maturity receives the terminal payoff, even if
+  negative. -/)]
   MathFinLib.bermudanPrice_isLeast_exerciseSuperhedge
 
 attribute [blueprint "thm:american-put-premium"

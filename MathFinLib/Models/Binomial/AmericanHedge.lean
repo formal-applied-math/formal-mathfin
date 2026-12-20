@@ -21,6 +21,10 @@ the first eligible exercise contact. At that contact the gains portfolio pays th
 exercise reward exactly. The minimality of the Snell envelope bounds the capital of
 any competing hedge below by the initial value.
 
+The schedule specifies steps remaining to maturity. The terminal payoff is mandatory,
+including for a signed reward. For an exercise right with a zero alternative at maturity,
+use the positive part there. The American put payoff is already nonnegative.
+
 ## Main definitions
 
 * `binomialExerciseReward`: the discounted exercise payoff along a binomial path.
@@ -36,7 +40,7 @@ any competing hedge below by the initial value.
 ## References
 
 * [S. E. Shreve, *Stochastic Calculus for Finance I: The Binomial Asset Pricing Model*][ShreveSCFI],
-  Theorems 4.4.2–4.4.4 and (4.4.14)–(4.4.15) for exercise at every date.
+  Theorems 4.4.2–4.4.5 and (4.4.14)–(4.4.15) for the American case.
 * [H. Föllmer and A. Schied, *Stochastic Finance: An Introduction in Discrete Time*][FollmerSchied],
   §7.3.
 

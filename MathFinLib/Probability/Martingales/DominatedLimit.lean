@@ -15,6 +15,11 @@ Pass the martingale identity or submartingale inequality to the limit on each
 event observable at the earlier date. The integrable envelope may depend on
 the date. Adaptedness is required of the chosen version of the limit.
 
+The proof of `Martingale.of_dominated_limits` generalizes Robert Martin's
+`martingale_of_bounded_limits` for the American put (commit `e986c383`). His argument
+passes the set-integral identity through a uniform bound. Here the bound can be an
+integrable random variable and the limit can take values in a Banach space.
+
 ## Main results
 
 * `integrable_and_tendsto_setIntegral_of_dominated_convergence` gives integrability
