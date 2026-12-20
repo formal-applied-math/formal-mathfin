@@ -6,8 +6,8 @@
 \author{Raphael Coelho\thanks{Independent researcher. ORCID
   \href{https://orcid.org/0009-0001-6601-1023}{0009-0001-6601-1023}.
   Correspondence: \href{mailto:raphaelrrcoelho@gmail.com}{\texttt{raphaelrrcoelho@gmail.com}}.
-  Artifact: \url{https://github.com/formal-applied-math/formal-mathfin}, release \texttt{v1.11.0}.}}
-\date{November 2026}
+  Artifact: \href{https://github.com/formal-applied-math/mathfinlib/tree/cb223138eca0450819f0ebe5437c10e4e02094a4}{MathFinLib at \texttt{cb223138}}.}}
+\date{December 2026}
 
 \hypersetup{pdftitle={The Fundamental Theorem of Asset Pricing, Formalized in Lean 4},
   pdfauthor={Raphael Coelho}}
@@ -17,23 +17,20 @@
 
 \begin{abstract}
 \noindent
-The Fundamental Theorem of Asset Pricing states that a market is free of arbitrage exactly when it
-admits an equivalent martingale measure. We formalize it in Lean~4 over Mathlib in three settings: a
-finite-state market with one risky asset over a finite horizon (Harrison--Pliska), and one-period markets
-with one asset or finitely many assets on an arbitrary probability space. The finite case is the geometry
-of a separating hyperplane. In the one-period case the proof builds the equivalent martingale
-measure from a minimiser of the potential $\theta\mapsto\E[\log(1+e^{\langle\theta,Y\rangle})]$: absence of
-arbitrage makes the potential coercive off the redundant directions, its first-order condition is the
-martingale property, and the logistic weight of the minimiser, normalised, is the density; a bounded
-tempering removes integrability, so the return need only be measurable. The construction uses no
-Hahn--Banach theorem, no $L^0$-closedness argument, no measurable selection and no non-redundancy
-hypothesis. One predicate serves every time index, with one forward theorem. The same separation also yields the Artzner--Delbaen--Eber--Heath representation of coherent risk
-measures on a finite state space. We add the second theorem on finite spaces (complete if and only if
-the martingale measure is unique) and, on any probability space, the reduction of the
-Dalang--Morton--Willinger theorem to its conditional one-period form. That conditional step, which
-needs a measurable selection, is assumed, not proved, so the multi-period theorem remains open; in continuous time
-only the forward direction, for simple strategies, is proved. Every theorem discussed is \texttt{sorry}-free and
-uses only Lean's three standard axioms, enforced by the build.
+We formalize the discrete-time fundamental theorem of asset pricing in Lean~4 over Mathlib.
+For an adapted discounted price with finitely many assets, a finite horizon and an arbitrary
+filtered probability space, absence of arbitrage by bounded predictable strategies is equivalent
+to the existence of an equivalent martingale measure. The backward proof delivers a bounded
+density without an integrability assumption on the original price. An initial reweighting makes
+the price integrable. In each conditional one-period market, a measurable selection of a
+stationary point of the softplus potential gives a strictly positive bounded weight that
+balances the price increment. Applying the weights backward and normalising once gives the
+martingale measure. We also formalize the one-period variational construction, the
+finite-state second theorem for one asset, and the bridge from the general discrete-time
+theorem to the shared market pricing functional. The equivalent-measure implication in
+continuous time applies to simple strategies, and a calibrated measure rules out semistatic
+arbitrage in the two-date setting. The corpus cites Lean proofs whose axioms are pinned by
+the build.
 \end{abstract}
 
 %======================================================================
@@ -70,29 +67,31 @@ proof beyond that case: none on an arbitrary probability space, none with severa
 arbitrary space, and none over several periods.
 
 \paragraph{What this paper does}
-We formalize the theorem in three settings of increasing generality and, in the most general of them,
-give the equivalent martingale measure by a formula.
+We formalize the theorem on a general filtered probability space and retain the finite and one-period
+arguments, whose geometry explains how the equivalent martingale measure is obtained.
 \begin{enumerate}[label=(\arabic*)]
 \item \emph{Finite states, finitely many periods} (\cref{sec:finite}). For one risky asset, the backward
   direction is the geometry of a hyperplane separating the attainable gains from the standard simplex
-  (\lean{MathFin.ftap_discrete}); in one period the same separation handles finitely many assets.
+  (\lean{MathFinLib.ftap_discrete}); in one period the same separation handles finitely many assets.
 \item \emph{One period, arbitrary probability space} (\cref{sec:scalar,sec:vector}). For integrable
   returns the proof takes as density of the equivalent martingale measure the normalised logistic weight of
   a minimiser of the softplus potential $\E[\log(1+e^{\langle\theta,Y\rangle})]$; a bounded tempering removes
   integrability. Redundant assets are absorbed rather than excluded, and the return need only be measurable
-  (\lean{MathFin.OnePeriodVector.ftap_one_period_vector}). The case of one asset is the instance
-  with prices in $\R$ (\lean{MathFin.OnePeriod.ftap_one_period}).
+  (\lean{MathFinLib.OnePeriodVector.ftap_one_period_vector}). The case of one asset is the instance
+  with prices in $\R$ (\lean{MathFinLib.OnePeriod.ftap_one_period}).
 \item \emph{One separation for pricing and risk} (\cref{sec:separation}). The separation lemma of the
   finite case and the one behind the representation of coherent risk measures on a finite state space
-  (\lean{MathFin.coherentRisk_isLUB}) are two faces of one finite-dimensional separation, proved side by side
+  (\lean{MathFinLib.coherentRisk_isLUB}) are two faces of one finite-dimensional separation, proved side by side
   from shared helper lemmas.
 \item \emph{The second theorem} (\cref{sec:second}). On a finite full-support space with full information at the
   horizon, and under no arbitrage, the market is complete if and only if its equivalent martingale
-  measure is unique (\lean{MathFin.ftap_two}). One replication argument serves this theorem and its
-  Brownian counterpart (\lean{MathFin.measure_eq_of_replicates}).
-\item \emph{A precise boundary} (\cref{sec:boundary}). The multi-period theorem on an arbitrary probability space is
-  reduced to a conditional one-period statement, which is assumed and not proved, and the continuous-time theorem is
-  formalized only in its forward direction; we say exactly what is proved.
+  measure is unique (\lean{MathFinLib.ftap_two}). One replication argument serves this theorem and its
+  Brownian counterpart (\lean{MathFinLib.measure_eq_of_replicates}).
+\item \emph{Several assets over several periods} (\cref{sec:boundary}). The conditional one-period
+  construction and backward pasting prove the theorem of Dalang, Morton and Willinger in finite
+  dimension. The sampled \lean{MathFinLib.Market} then has a pricing measure exactly when it is
+  free of joint arbitrage on its grid. In continuous time the forward implication covers simple strategies.
+
 \end{enumerate}
 
 This paper is part of a Lean~4~\cite{deMouraUllrich2021} library of formalized mathematical finance
@@ -104,21 +103,13 @@ Mathlib's measure theory and convex analysis, on its
 do not depend on the library's Brownian-motion layer. Only the Brownian instances of the second theorem
 (\cref{sec:second}) and the construction of the Black--Scholes measure by Girsanov's theorem use it.
 
-\paragraph{Changes from the first version}
-This version corrects three statements of the first. The two-state case was formalized
-earlier~\cite{Nagy2026}, so the claim of priority is narrowed. The $d$-asset density is the softplus
-analogue of the Esscher measure, not the Esscher measure itself (\cref{sec:why-softplus}). And only one
-direction of the correspondence between no arbitrage and coercivity is proved, so the text no longer
-calls them equivalent. The version adds the separation shared with coherent risk measures
-(\cref{sec:separation}), the finite-state $d$-asset theorem and the forward directions that border the
-development (\cref{sec:finite,sec:boundary}). It follows the library from release \texttt{v1.5.0} to
-\texttt{v1.11.0}: a single equivalent-martingale-measure predicate for every time index, discrete or
-continuous, with prices in an inner-product space and one forward theorem (\cref{sec:market}); the scalar
-one-period theorem as the instance of the $d$-asset theorem with prices in $\R$, replacing a separate direct
-construction for one asset (\cref{sec:scalar}); the second theorem on finite spaces with its replication argument
-and its Brownian and binomial instances (\cref{sec:second}); the reduction of the theorem of Dalang, Morton and Willinger
-to its conditional one-period form, with the assumed step stated exactly (\cref{sec:boundary}); and the artifact
-at release \texttt{v1.11.0}, whose kernel replay now completes (\cref{sec:artifact}).
+\paragraph{Changes from the previous version}
+The second version isolated a conditional one-period hypothesis. The present version proves the
+conditional theorem with unnormalised bounded weights, then derives the full discrete-time
+equivalence. The price may be unbounded under the original measure, and the sample space may be
+infinite. The conditional proof uses the regular conditional law of the increment and a measurable
+selection of stationary points. The common market interface carries the resulting pricing measure to
+contract values and to a finite grid of several jointly traded assets.
 
 %======================================================================
 \section{The market and the two easy facts}\label{sec:market}
@@ -132,7 +123,7 @@ only in what a position is and how its gain is formed.
   $F=\R$), and a horizon $T$ is fixed. A strategy $\varphi$ is predictable, with $\varphi_{t+1}$ an
   $F$-valued function measurable for $\F_t$ ($t<T$), and bounded up to $T$. Its discounted gain is the martingale
   transform $(\varphi\cdot S)_T=\sum_{t<T}\langle\varphi_{t+1},S_{t+1}-S_t\rangle$
-  (\lean{MathFin.martingaleTransform}).
+  (\lean{MathFinLib.martingaleTransform}).
 \item In the \emph{scalar one-period} model a discounted excess return $Y\colon\Omega\to\R$ is held in
   position $\theta\in\R$, with gain $\theta Y$.
 \item In the \emph{$d$-asset one-period} model the return $Y\colon\Omega\to F$ takes values in a
@@ -149,18 +140,18 @@ which is the textbook ``no $G\ge0$ with $P(G>0)>0$'' in contrapositive form. The
 under $P$ alone and names no second measure. An \emph{equivalent martingale measure} is a probability
 measure $Q$ with $Q\ll P$ and $P\ll Q$ under which discounted prices are fair. In the one-period
 settings $Y$ is $Q$-integrable with $\E_Q[Y]=0$ (vector-valued in the $d$-asset case). In the
-multi-period setting the predicate \lean{MathFin.IsEMM}\,$\F\,P\,S\,T\,Q$ asks that the price frozen at the horizon,
+multi-period setting the predicate \lean{MathFinLib.IsEMM}\,$\F\,P\,S\,T\,Q$ asks that the price frozen at the horizon,
 $t\mapsto S_{\min(t,T)}$, be a $Q$-martingale for $\F$, which for $t<T$ is
 $S_t=\E_Q[S_{t+1}\mid\F_t]$. The predicate is stated for any linearly ordered time index, so the same
 definition serves the continuous market of \cref{sec:boundary}; a $Q$-martingale on the whole index is an
-equivalent martingale measure at every horizon (\lean{MathFin.IsEMM.of_martingale}). Recording equivalence as the
+equivalent martingale measure at every horizon (\lean{MathFinLib.IsEMM.of_martingale}). Recording equivalence as the
 pair of absolute continuities is what lets a $Q$-almost-sure statement transfer back to $P$.
 \Cref{lst:defs} shows the $d$-asset one-period definitions; the other settings differ only in the gain. On a
 finite space with trivial initial information, the multi-period predicate at horizon $1$ is the
-one-period predicate for the return $S_1-S_0$ (\lean{MathFin.isEMM_one_iff_onePeriod},
-\lean{MathFin.noArbitrage_one_iff_onePeriod}).
+one-period predicate for the return $S_1-S_0$ (\lean{MathFinLib.isEMM_one_iff_onePeriod},
+\lean{MathFinLib.noArbitrage_one_iff_onePeriod}).
 
-\begin{leancode}[caption={No arbitrage and the equivalent martingale measure, $d$-asset one-period market (\texttt{Foundations/FTAPOnePeriodVector}).},label=lst:defs]
+\begin{leancode}[caption={No arbitrage and the equivalent martingale measure, $d$-asset one-period market (\texttt{FTAPOnePeriodVector}).},label=lst:defs]
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
   (P : Measure Ω) [IsProbabilityMeasure P]
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
@@ -174,17 +165,17 @@ structure IsEMM (Q : Measure Ω) : Prop extends IsEquivProbMeasure P Q where
   int  : Integrable Y Q
   fair : ∫ ω, Y ω ∂Q = 0
 \end{leancode}
-Here \lean{MathFin.IsEquivProbMeasure}\,$P\,Q$ bundles the three facts that $Q$ is a probability measure and that
+Here \lean{MathFinLib.IsEquivProbMeasure}\,$P\,Q$ bundles the three facts that $Q$ is a probability measure and that
 $Q\ll P$ and $P\ll Q$.
 
 One direction of the theorem is uniform and elementary, and the library proves it once. If an equivalent
 martingale measure $Q$ exists, the gains of a predictable strategy bounded up to $T$ form a $Q$-martingale
-started at zero (\lean{MathFin.IsEMM.exists_martingale_gains}): each term
+started at zero (\lean{MathFinLib.IsEMM.exists_martingale_gains}): each term
 $\langle\varphi_{t+1},S_{t+1}-S_t\rangle$ has zero $\F_t$-conditional mean. A terminal gain $G\ge0$ with
 $\E_Q[G]=0$ is zero $Q$-almost surely, hence $P$-almost surely by equivalence, so the strategy is not an
-arbitrage. This is \lean{MathFin.IsEMM.noArbitrage}, on an arbitrary probability space and for a price valued in
+arbitrage. This is \lean{MathFinLib.IsEMM.noArbitrage}, on an arbitrary probability space and for a price valued in
 any complete real inner-product space. The other forward directions are instances of it: the
-one-period vector theorem (\lean{MathFin.OnePeriodVector.noArbitrage_of_isEMM}, for measurable $Y$) takes the
+one-period vector theorem (\lean{MathFinLib.OnePeriodVector.noArbitrage_of_isEMM}, for measurable $Y$) takes the
 horizon-$1$ market with trivial $\F_0$, price $S_0=0$, $S_1=Y$ and constant holding $\theta$; the forward direction for the
 finite-state market with several assets goes through the one-period vector theorem; and the continuous-time forward theorem of
 \cref{sec:boundary} samples the price at the trading dates of a simple strategy. The content of the theorem is the converse,
@@ -197,7 +188,7 @@ In a finite-state market the equivalent martingale measure is, almost literally,
 hyperplane. Fix a finite probability space $(\Omega,P)$ with full support (a measure with $P\{\omega\}>0$
 for every $\omega$), a filtration $\F$, an adapted scalar discounted price $S$ and a horizon $T$. The
 discounted gains attainable by predictable strategies form a linear subspace of $\R^\Omega$, the span of the
-one-period gains $\ind_A(S_{t+1}-S_t)$ with $t<T$ and $A\in\F_t$ (\lean{MathFin.gainsSubspace}); call it the
+one-period gains $\ind_A(S_{t+1}-S_t)$ with $t<T$ and $A\in\F_t$ (\lean{MathFinLib.gainsSubspace}); call it the
 \emph{gains subspace}. No arbitrage says exactly that this subspace meets the non-negative cone only at the origin,
 equivalently that it is disjoint from the standard simplex of probability vectors on $\Omega$.
 
@@ -207,10 +198,10 @@ form that serves more than pricing. Its root (\cref{lst:cone}) is stated for a c
 \emph{cone} $C\subseteq\R^\iota$ disjoint from the simplex, and produces a strictly positive functional
 $q$ that is non-positive on $C$. A subspace is a cone closed under negation, so applied to the gains
 subspace the one-sided bound becomes two-sided: $q$ annihilates every attainable gain
-(\lean{MathFin.exists_pos_dual_of_disjoint_stdSimplex}, derived from the root). Read as a measure, $q$ makes every
+(\lean{MathFinLib.exists_pos_dual_of_disjoint_stdSimplex}, derived from the root). Read as a measure, $q$ makes every
 martingale transform have zero expectation.
 
-\begin{leancode}[caption={The cone-separation root (\texttt{Foundations/ConvexDuality}).},label=lst:cone]
+\begin{leancode}[caption={The cone-separation root (\texttt{ConvexDuality}).},label=lst:cone]
 theorem exists_pos_separating_of_cone_disjoint_simplex
     {ι : Type*} [Fintype ι]
     (C : Set (ι → ℝ)) (hCconv : Convex ℝ C) (hCclosed : IsClosed C)
@@ -221,14 +212,14 @@ theorem exists_pos_separating_of_cone_disjoint_simplex
 
 The market uses the subspace case; a genuine cone appears in \cref{sec:separation}. The market reaches the theorem in two steps.
 Under no arbitrage the gains subspace misses the simplex
-(\lean{MathFin.gains_disjoint_stdSimplex}): a non-negative gain is null, and on a full-support space a null
+(\lean{MathFinLib.gains_disjoint_stdSimplex}): a non-negative gain is null, and on a full-support space a null
 vector has no positive coordinate, while every point of the simplex has one. The strictly positive
-annihilator, normalised to a probability vector, is a measure $Q\sim P$ (\lean{MathFin.exists_isEMM_of_pos_dual}); it
+annihilator, normalised to a probability vector, is a measure $Q\sim P$ (\lean{MathFinLib.exists_isEMM_of_pos_dual}); it
 annihilates each generator $\ind_A(S_{t+1}-S_t)$, which is the defining property of the conditional expectation, so $S$ is a
 $Q$-martingale up to $T$. With the forward direction of \cref{sec:market} this is the biconditional
 (\cref{lst:discrete}).
 
-\begin{leancode}[caption={The finite-state theorem (\texttt{Foundations/FTAPDiscrete}). $\Omega$ is \texttt{Finite} and \texttt{Nonempty} with \texttt{MeasurableSingletonClass}, $\mathcal{F}$ a filtration indexed by $\mathbb{N}$, $P$ a measure, $S:\mathbb{N}\to\Omega\to\mathbb{R}$.},label=lst:discrete]
+\begin{leancode}[caption={The finite-state theorem (\texttt{FTAPDiscrete}). $\Omega$ is \texttt{Finite} and \texttt{Nonempty} with \texttt{MeasurableSingletonClass}, $\mathcal{F}$ a filtration indexed by $\mathbb{N}$, $P$ a measure, $S:\mathbb{N}\to\Omega\to\mathbb{R}$.},label=lst:discrete]
 theorem ftap_discrete [Finite Ω] [Nonempty Ω]
     (hS : StronglyAdapted 𝓕 S) (hP : ∀ ω, 0 < P {ω}) :
     NoArbitrage 𝓕 P S T ↔ ∃ Q, IsEMM 𝓕 P S T Q
@@ -237,10 +228,10 @@ theorem ftap_discrete [Finite Ω] [Nonempty Ω]
 This is the theorem of Harrison and Pliska, the finite case of Dalang, Morton and Willinger. The
 statement is slightly stronger than the textbook one: $P$ need only be a measure of full support on the
 finite space, not a probability measure. Strategies are bounded up to $T$ in the definition of
-\lean{MathFin.NoArbitrage}, which is no restriction on a finite space. The same
+\lean{MathFinLib.NoArbitrage}, which is no restriction on a finite space. The same
 kernel gives the one-period theorem for finitely many assets on a finite state space: the gains
 subspace is then the span of the assets' excess-return vectors, and the statement is the biconditional
-\lean{MathFin.hasEMM_multi_iff_not_hasArbitrage} (\file{Foundations/FTAPMultiState}), between the existence of
+\lean{MathFinLib.hasEMM_multi_iff_not_hasArbitrage} (\file{Pricing/FTAP/FTAPMultiState}), between the existence of
 a strictly positive probability vector under which every asset's excess return has mean zero and the absence of a
 portfolio with non-negative excess return in every state and positive in some state. The multi-period theorem
 is stated for one risky asset; with several assets only the generators of the gains subspace would
@@ -255,11 +246,11 @@ Leaving finitely many states changes the problem. On an arbitrary probability sp
 need not form a closed set, and the separation argument of \cref{sec:finite} has nothing compact to
 grip. For a single scalar return $Y\colon\Omega\to\R$ the theorem is the instance $F=\R$ of the $d$-asset
 theorem of \cref{sec:vector}. The library states it for the scalar notions
-(\lean{MathFin.OnePeriod.NoArbitrage}, with positions $\theta\in\R$; \lean{MathFin.OnePeriod.IsEMM} is the vector predicate
+(\lean{MathFinLib.OnePeriod.NoArbitrage}, with positions $\theta\in\R$; \lean{MathFinLib.OnePeriod.IsEMM} is the vector predicate
 at $F=\R$) and proves it by transport: on $\R$ the inner product $\langle\theta,y\rangle$ is the product $\theta y$, which
-identifies the two no-arbitrage conditions (\lean{MathFin.OnePeriod.noArbitrage_iff_vector}).
+identifies the two no-arbitrage conditions (\lean{MathFinLib.OnePeriod.noArbitrage_iff_vector}).
 
-\begin{leancode}[caption={The scalar one-period theorem (\texttt{Foundations/FTAPOnePeriod}); $Y:\Omega\to\mathbb{R}$ on an arbitrary probability space.},label=lst:scalar]
+\begin{leancode}[caption={The scalar one-period theorem (\texttt{FTAPOnePeriod}); $Y:\Omega\to\mathbb{R}$ on an arbitrary probability space.},label=lst:scalar]
 theorem ftap_one_period (hY : Measurable Y) :
     NoArbitrage P Y ↔ ∃ Q, IsEMM P Y Q
 \end{leancode}
@@ -300,12 +291,12 @@ $u$ is
 \[
   \frac{\dd}{\dd t}\Big|_{t=0} f(\theta+tu)=\E\bigl[\sigma(\langle\theta,Y\rangle)\,\langle u,Y\rangle\bigr],
 \]
-(\lean{MathFin.OnePeriodVector.hasDerivAt_potential_dir}), the directional form of the gradient $\E[\sigma(\langle\theta,Y\rangle)\,Y]$, the $Y$-average weighted by the
+(\lean{MathFinLib.OnePeriodVector.hasDerivAt_potential_dir}), the directional form of the gradient $\E[\sigma(\langle\theta,Y\rangle)\,Y]$, the $Y$-average weighted by the
 logistic of the current gain (\cref{lst:potential}). The potential is also convex, but the proof never
 uses that: existence of a minimiser needs only continuity and coercivity, and the first-order condition
 holds at any minimiser.
 
-\begin{leancode}[caption={The softplus potential (\texttt{Foundations/FTAPOnePeriodVector}).},label=lst:potential]
+\begin{leancode}[caption={The softplus potential (\texttt{FTAPOnePeriodVector}).},label=lst:potential]
 noncomputable def softplus (u : ℝ) : ℝ := Real.log (1 + Real.exp u)
 noncomputable def logistic (u : ℝ) : ℝ := Real.exp u / (1 + Real.exp u)
 noncomputable def potential (θ : F) : ℝ :=
@@ -317,7 +308,7 @@ No arbitrage is what makes $f$ attain a minimum. Redundant directions are set as
 \[
   N=\{\theta\in F:\ \langle\theta,Y\rangle=0\ \ P\text{-a.s.}\}
 \]
-(\lean{MathFin.OnePeriodVector.gainsKernel}) collects the positions with almost surely zero gain. It is a linear subspace,
+(\lean{MathFinLib.OnePeriodVector.gainsKernel}) collects the positions with almost surely zero gain. It is a linear subspace,
 and $f$ is constant along it, since adding an element of $N$ changes no gain. On the orthogonal complement $N^\perp$ the picture is
 rigid. The positive-gain average $g(\theta)=\E[\langle\theta,Y\rangle^+]$ is continuous and positively
 homogeneous, and under no arbitrage it is strictly positive on $N^\perp\setminus\{0\}$: if $g(\theta)=0$
@@ -332,7 +323,7 @@ though the theorem does not need it and it is not formalized: if $\theta$ is an 
 point $\eta$ the derivative of $f$ in the direction $-\theta$ is
 $-\E[\sigma(\langle\eta,Y\rangle)\langle\theta,Y\rangle]<0$, so $f$ has no minimiser.
 
-\begin{leancode}[caption={Coercivity from no arbitrage (\texttt{Foundations/FTAPOnePeriodVector}).},label=lst:coercive]
+\begin{leancode}[caption={Coercivity from no arbitrage (\texttt{FTAPOnePeriodVector}).},label=lst:coercive]
 lemma exists_pos_lower_bound (hYint : Integrable Y P) (hNA : NoArbitrage P Y)
     (hNbot : (gainsKernel P Y)ᗮ ≠ ⊥) :
     ∃ c > 0, ∀ θ ∈ (gainsKernel P Y)ᗮ, c * ‖θ‖ ≤ potential P Y θ
@@ -340,7 +331,7 @@ lemma exists_pos_lower_bound (hYint : Integrable Y P) (hNA : NoArbitrage P Y)
 
 \subsection{The minimiser and its measure}
 Coercivity and continuity give a minimiser $\theta_0$ of $f$ on the closed subspace $N^\perp$, by
-compactness of a closed ball (\lean{MathFin.OnePeriodVector.exists_global_min_potential}); because
+compactness of a closed ball (\lean{MathFinLib.OnePeriodVector.exists_global_min_potential}); because
 $f$ is flat along $N$ and $F=N\oplus N^\perp$, the same $\theta_0$ minimises $f$ over all of $F$. At a
 global minimiser every directional derivative vanishes, so
 \[
@@ -350,9 +341,9 @@ global minimiser every directional derivative vanishes, so
 bounded, strictly positive, and makes $Y$ fair. The measure $Q$ with $P$-density $z/\E[z]$ is therefore a
 probability measure equivalent to $P$, under which $Y$ is integrable with $\E_Q[Y]=0$. If $N^\perp$ is
 trivial, every direction is redundant, $Y=0$ almost surely, and $Q=P$ will do. This is the theorem for integrable
-returns (\lean{MathFin.OnePeriodVector.exists_isEMM_of_noArbitrage_integrable}).
+returns (\lean{MathFinLib.OnePeriodVector.exists_isEMM_of_noArbitrage_integrable}).
 
-\begin{leancode}[caption={The first-order condition (\texttt{Foundations/FTAPOnePeriodVector}).},label=lst:foc]
+\begin{leancode}[caption={The first-order condition (\texttt{FTAPOnePeriodVector}).},label=lst:foc]
 lemma integral_logistic_smul_eq_zero (hY : Measurable Y) (hYint : Integrable Y P)
     {θ₀ : F} (hmin : ∀ θ, potential P Y θ₀ ≤ potential P Y θ) :
     ∫ ω, logistic (inner ℝ θ₀ (Y ω)) • Y ω ∂P = 0
@@ -365,14 +356,14 @@ $Y$ is integrable because $\norm{Y}w/\kappa\le\kappa^{-1}$. No arbitrage is an a
 survives the passage to the equivalent $\tilde P$; the minimisation of the previous subsection takes place under $\tilde P$, and
 the measure it produces is equivalent to $\tilde P$, hence to $P$. In general the density of $Q$ with respect to $P$ is therefore proportional to
 $\sigma(\langle\theta_0,Y\rangle)\,(1+\norm{Y})^{-1}$, with $\theta_0$ a minimiser of the potential under $\tilde P$.
-The backward direction for measurable $Y$ is \lean{MathFin.OnePeriodVector.exists_isEMM_of_noArbitrage}; with the forward direction it is the
+The backward direction for measurable $Y$ is \lean{MathFinLib.OnePeriodVector.exists_isEMM_of_noArbitrage}; with the forward direction it is the
 biconditional (\cref{lst:vector}).
 
 Two features set this apart from the textbook proof. No non-redundancy hypothesis is needed: redundant
 assets live in $N$, the minimisation takes place on $N^\perp$, and the kernel is absorbed rather than
 assumed away. And integrability of $Y$ is not assumed: the return need only be measurable.
 
-\begin{leancode}[caption={The $d$-asset one-period theorem (\texttt{Foundations/FTAPOnePeriodVector}); the context is that of \cref{lst:defs}.},label=lst:vector]
+\begin{leancode}[caption={The $d$-asset one-period theorem (\texttt{FTAPOnePeriodVector}); the context is that of \cref{lst:defs}.},label=lst:vector]
 theorem ftap_one_period_vector (hY : Measurable Y) :
     NoArbitrage P Y ↔ ∃ Q, IsEMM P Y Q
 \end{leancode}
@@ -436,7 +427,7 @@ $a\,\sigma(s_0a)=b\,\sigma(-s_0b)$ is $\E_Q[Y_1]=0$. In two states that pins the
   Q(+)=\frac{b}{a+b},\qquad Q(-)=\frac{a}{a+b},
 \]
 the classical risk-neutral probability, which is also the explicit weight of the two-state module
-(\lean{MathFin.emmWeightUp}, after~\cite{Nagy2026}). The redundant asset adds no constraint: once $Y_1$ is fair,
+(\lean{MathFinLib.emmWeightUp}, after~\cite{Nagy2026}). The redundant asset adds no constraint: once $Y_1$ is fair,
 $Y_2=c\,Y_1$ is fair automatically, as the minimisation over $N^\perp$ predicts. In higher dimension the
 first-order condition is no longer a scalar equation, but the structure is the same: the kernel absorbs
 the redundant directions, and for integrable returns the logistic of the minimising gain is the density.
@@ -446,16 +437,16 @@ the redundant directions, and for integrable returns the logistic of the minimis
 
 The root of \cref{lst:cone} has a sibling. A single point $x_0$ outside a closed convex cone $C$ that
 contains the origin is separated from it by a functional $p$ with $\sum_ip_iv_i\le0$ on $C$ and
-$\sum_ip_ix_{0,i}>0$ (\lean{MathFin.exists_separating_of_not_mem_cone}). Both are derived in the same file from
+$\sum_ip_ix_{0,i}>0$ (\lean{MathFinLib.exists_separating_of_not_mem_cone}). Both are derived in the same file from
 Mathlib's geometric Hahn--Banach theorems through two shared lemmas, a basis expansion of a functional
-(\lean{MathFin.functional_eq_sum_single}) and the fact that a functional bounded below on a cone is non-negative on it
-(\lean{MathFin.functional_nonneg_on_cone}). The first is the pricing reading of separation; the second is the risk reading.
+(\lean{MathFinLib.functional_eq_sum_single}) and the fact that a functional bounded below on a cone is non-negative on it
+(\lean{MathFinLib.functional_nonneg_on_cone}). The first is the pricing reading of separation; the second is the risk reading.
 
 \paragraph{Risk}
 A risk measure $\rho$ of losses on a finite state space (a finite measure $P$ on the states) is \emph{coherent} if it is monotone, translation-invariant,
-positively homogeneous and subadditive~\cite{ADEH1999} (\lean{MathFin.IsCoherentRiskMeasure}); a larger loss is worse, and
+positively homogeneous and subadditive~\cite{ADEH1999} (\lean{MathFinLib.IsCoherentRiskMeasure}); a larger loss is worse, and
 $\rho$ increases with it. Its acceptance set $\{L:\rho(L)\le0\}$ is then a
-closed convex cone (\lean{MathFin.IsCoherentRiskMeasure.acceptance_closed}), and a loss $L$ with $\rho(L)>b$ yields a point outside it,
+closed convex cone (\lean{MathFinLib.IsCoherentRiskMeasure.acceptance_closed}), and a loss $L$ with $\rho(L)>b$ yields a point outside it,
 $L-b$. Separating $L-b$ from the acceptance cone and normalising the separating functional
 yields a probability vector that prices every acceptable loss non-positively; letting
 $b\uparrow\rho(L)$ gives the representation of Artzner, Delbaen, Eber and Heath
@@ -478,14 +469,14 @@ So the equivalent martingale measure of a finite market and the representing sce
 measure are the same kind of object, produced the same way: a strictly positive (respectively
 non-negative) normalised functional that separates a cone. In the library this is more than an analogy.
 Both theorems import the one module, and the two separations they rest on, cone from simplex and point
-from cone, are proved from the same two helper lemmas; they are siblings, not one lemma applied twice. The statement of \lean{MathFin.coherentRisk_isLUB} is also
+from cone, are proved from the same two helper lemmas; they are siblings, not one lemma applied twice. The statement of \lean{MathFinLib.coherentRisk_isLUB} is also
 restated with Mathlib alone, in the convention of positions rather than losses, and checked against the library by an external tool
 (\cref{sec:artifact}).
 
 \paragraph{Superhedging}
 Superhedging shows where the separation has not yet been carried. Weak duality needs none: in the finite-state one-period
 market, every martingale probability vector, equivalent or not, prices a claim below the cost of any portfolio that dominates it
-(\lean{MathFin.emm_le_superReplication}), by a direct calculation. Strong duality, that the superhedging price
+(\lean{MathFinLib.emm_le_superReplication}), by a direct calculation. Strong duality, that the superhedging price
 equals the supremum of martingale prices, is the separation-based converse. It needs the cone of
 super-replicable payoffs to be closed, which for a finitely generated cone is classical but is not
 available in Mathlib at the library's pin; Mathlib's cone-separation theorem itself is. Strong duality is
@@ -495,30 +486,31 @@ not formalized.
 \section{Completeness and uniqueness: the second theorem}\label{sec:second}
 
 The first theorem asserts that an equivalent martingale measure exists; the second concerns when it is unique. A multi-period market is
-\emph{complete} (\lean{MathFin.IsCompleteMarket}) if every bounded $\F_T$-measurable claim $H$ is replicated
+\emph{complete} (\lean{MathFinLib.IsCompleteMarket}) if every bounded $\F_T$-measurable claim $H$ is replicated
 $P$-almost surely, $H=x+(\varphi\cdot S)_T$, by some initial wealth $x$ and some predictable strategy $\varphi$ bounded up to $T$, the
 strategy class of no arbitrage.
 
 \paragraph{One replication argument}
 The argument that completeness fixes the pricing measure is stated once, with no market in it
-(\lean{MathFin.measure_eq_of_replicates}). Let $\mathrm{Gains}$ be a set of real functions on $\Omega$, let $Q_1,Q_2$ be probability
+(\lean{MathFinLib.measure_eq_of_replicates}). Let $\mathrm{Gains}$ be a set of real functions on $\Omega$, let $Q_1,Q_2$ be probability
 measures dominated by $P$ under which every $G\in\mathrm{Gains}$ is integrable with mean zero, and let $\mathcal{G}$ be a sub-$\sigma$-algebra. If the
 indicator of every $\mathcal{G}$-measurable event $A$ equals $x+G$ $P$-almost surely for some $x$ and some $G\in\mathrm{Gains}$, then
 $Q_1(A)=Q_2(A)$ for every such $A$: both measures give $A$ the initial wealth $x$. The statement asserts neither the existence of a hedge
 nor of a measure; replication and neutrality are hypotheses, discharged in each market. In the finite market the gains are
 the terminal gains of bounded predictable strategies, neutral under every equivalent martingale measure
-(\lean{MathFin.IsEMM.integrable_and_integral_gains}); in the Brownian market they are the terminal It\^o integrals.
+(\lean{MathFinLib.IsEMM.integrable_and_integral_gains}); in the Brownian market they are the terminal It\^o integrals.
 
 \paragraph{The finite market}
 Complete implies unique holds on any probability space for a price valued in an inner-product space:
 two equivalent martingale measures of a complete market agree on $\F_T$
-(\lean{MathFin.IsEMM.measure_eq_of_isCompleteMarket}). The converse needs a finite space. If the constants together with the
+(\lean{MathFinLib.IsEMM.measure_eq_of_isCompleteMarket}). The converse needs a finite space. If the constants together with the
 gains subspace were a proper subspace of $\R^\Omega$, a non-zero functional vanishing on it would perturb the strictly positive weights of the
-unique equivalent martingale measure into a second one (\lean{MathFin.isCompleteMarket_of_unique}, through
-\lean{MathFin.exists_isEMM_of_pos_dual}). Together they give the second theorem (\cref{lst:two}).
+unique equivalent martingale measure into a second one (\lean{MathFinLib.isCompleteMarket_of_unique}, through
+\lean{MathFinLib.exists_isEMM_of_pos_dual}). Together they give the second theorem (\cref{lst:two}).
 
-\begin{leancode}[caption={The second theorem on a finite space (\texttt{Foundations/FTAPComplete}); the context is that of \cref{lst:discrete}.},label=lst:two]
-theorem ftap_two (hS : StronglyAdapted 𝓕 S) (hP : ∀ ω, 0 < P {ω})
+\begin{leancode}[caption={The second theorem on a finite space (\texttt{FTAPComplete}); the context is that of \cref{lst:discrete}.},label=lst:two]
+theorem ftap_two [Finite Ω] [Nonempty Ω]
+    (hS : StronglyAdapted 𝓕 S) (hP : ∀ ω, 0 < P {ω})
     (hT : 𝓕 T = mΩ) (hNA : NoArbitrage 𝓕 P S T) :
     IsCompleteMarket 𝓕 P S T ↔ ∃! Q, IsEMM 𝓕 P S T Q
 \end{leancode}
@@ -530,104 +522,100 @@ equivalent martingale measure. The statement is for a finite full-support space 
 \paragraph{The binomial tree}
 In the $T$-period Cox--Ross--Rubinstein tree on the flips $\Omega=\{\mathrm{false},\mathrm{true}\}^T$ with $S_0>0$, $0<d<u$, $T\ge1$ and a real-world law of
 independent Bernoulli$(p)$ flips, $0<p<1$, no arbitrage holds exactly when $d<e^r<u$
-(\lean{MathFin.noArbitrage_horizonSpot_iff}); the direction from the inequality is the equivalent martingale measure
+(\lean{MathFinLib.noArbitrage_horizonSpot_iff}); the direction from the inequality is the equivalent martingale measure
 together with the forward theorem, and the converse is an explicit first-period strategy. Under $d<e^r<u$ the equivalent martingale measure exists
-and is unique (\lean{MathFin.existsUnique_isEMM_horizonSpot}), and the tree is complete if and only if it is unique
-(\lean{MathFin.isCompleteMarket_horizonSpot_iff}), the instance of \cref{lst:two} for the tree. The multi-period no-arbitrage statement for the tree
+and is unique (\lean{MathFinLib.existsUnique_isEMM_horizonSpot}), and the tree is complete if and only if it is unique
+(\lean{MathFinLib.isCompleteMarket_horizonSpot_iff}), the instance of \cref{lst:two} for the tree. The multi-period no-arbitrage statement for the tree
 thus goes through the discrete FTAP of \cref{sec:finite}.
 
 \paragraph{The Brownian market}
 In the market whose price is driven by a Brownian motion $B$ on $(\Omega,\mu)$ with continuous paths, a probability measure $Q\ll\mu$ under which
 every terminal It\^o integral $\int_0^T\varphi\,\dd B$ is integrable with mean zero agrees with $\mu$ on $\F^B_T$
-(\lean{MathFin.measure_eq_of_pricesGainsAtZero}). This is the replication argument for the class of terminal It\^o integrals, applied to $Q$ and to
+(\lean{MathFinLib.measure_eq_of_pricesGainsAtZero}). This is the replication argument for the class of terminal It\^o integrals, applied to $Q$ and to
 $\mu$ itself, completeness being the representation of the indicator of every $\F^B_T$-event as its mean plus an It\^o
 integral~\cite{CoelhoIto}. For a driftless price $S=S_0+\int\sigma\,\dd B$ with $\sigma\neq0$ almost everywhere, the neutrality of the
 gains is itself derived: a probability measure $Q=D\cdot\mu$ with square-integrable density $D\ge0$ under which $S$ is a martingale agrees with $\mu$ on
-$\F^B_T$ (\lean{MathFin.PricingMeasureL2Density.measure_eq_of_density}, \file{Foundations/PricingMeasureL2Density}).
+$\F^B_T$ (\lean{MathFinLib.PricingMeasureL2Density.measure_eq_of_density}, \file{Pricing/PricingMeasureL2Density}).
 The square-integrability of the density is used and is not removed by the argument. These are the direction from completeness to uniqueness; the
 converse, which needs the extreme-point characterisation of Jacod and Yor, is not formalized.
 
 %======================================================================
-\section{What is proved, and what is not}\label{sec:boundary}
+\section{Several assets over several periods}\label{sec:boundary}
 
-The theorems above are complete and machine-checked: the finite-state one-period theorem with several
-assets, the finite-state multi-period theorem with one asset, and the one-period theorem on an arbitrary
-probability space with one asset and with several. Each is a biconditional between no arbitrage and the
-existence of an equivalent martingale measure (\cref{fig:ladder}).
+Let $S$ be an adapted discounted price in a finite-dimensional real inner-product space
+with its Borel measurable structure, on a filtered probability space
+$(\Omega,\F,P)$ over dates $0,\dots,T$. Here adaptedness is expressed as strong measurability
+at each date. Then
+\[
+  \operatorname{NoArbitrage}(\F,P,S,T)
+  \quad\Longleftrightarrow\quad
+  \exists Q,\ \operatorname{IsEMM}(\F,P,S,T,Q).
+\]
+The left side uses bounded predictable trading strategies, and the right side uses an equivalent
+probability measure under which the stopped price is a martingale. This is
+\lean{MathFinLib.noArbitrage_iff_exists_isEMM}, the multi-period theorem of
+Dalang, Morton and Willinger~\cite{DMW1990}. The finite and one-period results above give
+specialised constructions. The measure-to-no-arbitrage implication is the common
+\lean{MathFinLib.IsEMM.noArbitrage}. For the other implication the proof develops the
+conditional argument of discrete-time pricing~\cite{FollmerSchied,KabanovStricker2001}
+in four steps.
 
-\begin{figure}[tbp]
-\centering
-\begin{tikzpicture}[
-  node distance=7mm and 6mm,
-  box/.style={draw=mfaccent!70, fill=mfbg, rounded corners=2pt, align=center,
-    text width=64mm, inner sep=4pt, font=\small},
-  open/.style={box, dashed, fill=white},
-  arr/.style={-{Stealth[length=2.2mm]}, draw=mfaccent},
-  lab/.style={font=\footnotesize\itshape, text=mfmuted}]
-\node[box] (a) {Finite states, one period, $d$ assets\\[1pt]
-  \texttt{\footnotesize hasEMM\_multi\_iff\_not\_hasArbitrage}};
-\node[box, below=of a] (b) {Finite states, $T$ periods, one asset\\[1pt]
-  Harrison--Pliska $\cdot$ \texttt{\footnotesize ftap\_discrete}};
-\node[box, below=of b] (c) {Arbitrary $\Omega$, one period, $d$ assets\\[1pt]
-  variational EMM $\cdot$ \texttt{\footnotesize ftap\_one\_period\_vector}};
-\node[open, below=of c] (d) {Arbitrary $\Omega$, $T$ periods\\[1pt]
-  Dalang--Morton--Willinger $\cdot$ reduction proved,\\ conditional one-period step assumed};
-\node[open, below=of d] (e) {Continuous time\\[1pt]
-  Delbaen--Schachermayer $\cdot$ forward direction only};
-\draw[arr] (a) -- node[right, lab] {add periods} (b);
-\draw[arr] (b) -- node[right, lab] {drop finiteness} (c);
-\draw[arr, dashed] (c) -- node[right, lab] {add dynamics} (d);
-\draw[arr, dashed] (d) -- node[right, lab] {continuous trading} (e);
-\end{tikzpicture}
-\caption{The settings formalized here (solid) and those that remain open or partial (dashed). Each solid
-box is a machine-checked biconditional between no arbitrage and an equivalent martingale measure; the scalar
-one-period theorem is the instance of the third box with prices in $\R$.}
-\label{fig:ladder}
-\end{figure}
+\begin{enumerate}
+\item \emph{Integrability.} Give $\Omega$ the finite measure with density
+  $\exp(-\sum_{n=0}^T \norm{S_n})$ with respect to $P$. It is equivalent to $P$ and makes every
+  $S_n$ with $n\le T$ integrable (\lean{MathFinLib.exists_integrable_equivalent}).
+\item \emph{Local no arbitrage.} Multi-period no arbitrage is equivalent to the absence of
+  conditional one-period arbitrage at every $t<T$
+  (\lean{MathFinLib.noArbitrage_iff_noArbitrageLocal}). In the forward direction an
+  $\F_t$-measurable holding is truncated to bounded holdings. The reverse direction is an
+  induction on the horizon. The local condition transfers to equivalent measures.
+\item \emph{A measurable conditional weight.} For $X=S_{t+1}-S_t$ and the current finite measure
+  $\nu$, put $Y=X/(1+\norm{X})$. The regular conditional law of $Y$ given $\F_t$ defines a
+  fibrewise softplus potential. A measurable stationary point $\theta_0$ is obtained from the
+  regularised minimisers. Conditional no arbitrage rules out escape to infinity in their
+  nonredundant directions. With the logistic function $\sigma_{\rm log}$, the weight
+  \[
+    Z_t=\frac{\sigma_{\rm log}(\langle\theta_0,Y\rangle)}{1+\norm{X}}
+  \]
+  is $\F_{t+1}$-measurable and lies in $(0,1]$. It balances $X$ under $Z_t\cdot\nu$
+  against every bounded $\F_t$-measurable holding
+  (\lean{MathFinLib.exists_isOnePeriodDensity}).
+\item \emph{Backward pasting.} Choose each weight under the measure already weighted by the
+  later dates. Earlier weights are measurable at those dates and preserve the later
+  fairness identities. Normalise the final measure once. The result is equivalent to $P$
+  and dominated by a finite multiple of $P$
+  (\lean{MathFinLib.exists_isEMM_le_smul_of_noArbitrage}).
+\end{enumerate}
 
-\paragraph{The multi-period theorem on an arbitrary space}
-The forward direction holds on an arbitrary probability space over several periods
-(\lean{MathFin.IsEMM.noArbitrage}, \cref{sec:market}). The theorem of Dalang, Morton and Willinger places a
-multi-period market on an arbitrary probability space: trading is dynamic, strategies are predictable
-processes, and the attainable gains live in $L^0$ rather than in a finite-dimensional space. Its classical
-proofs assemble the one-period conditional measures into a single density across time, and need a measurable selection, or the
-closedness of the cone of attainable claims in $L^0$, to produce each conditional measure~\cite{DMW1990,KabanovStricker2001}.
-The library proves everything around that step, on any probability space with a price valued in an inner-product space, and assumes the step itself.
-\begin{itemize}
-\item \emph{No arbitrage is local.} For a price adapted up to $T$, the multi-period market is arbitrage free if and only if,
-  for every $t<T$, the one-period market conditional on $\F_t$ is: every $\F_t$-measurable position $\theta$, bounded or not,
-  whose one-period gain $\langle\theta,S_{t+1}-S_t\rangle$ is almost surely non-negative has an almost surely zero gain
-  (\lean{MathFin.noArbitrage_iff_noArbitrageLocal}). The direction towards the one-period markets truncates $\theta$ to the bounded
-  position $\theta\ind_{\{\norm{\theta}\le n\}}$; the converse is an induction on the horizon.
-\item \emph{One-period densities paste.} For an adapted integrable price valued in a complete inner-product space, suppose that each period $t<T$ carries a bounded, strictly
-  positive, $\F_{t+1}$-measurable weight $Z_t$ with $P[Z_t\mid\F_t]=1$ and $P[Z_tS_{t+1}\mid\F_t]=S_t$, a one-period
-  equivalent martingale measure conditional on $\F_t$. Then $P$ with density $\prod_{t<T}Z_t$ is an equivalent martingale measure for the
-  multi-period market (\lean{MathFin.LocalEMMDensities.isEMM_pastedMeasure}); the proof is the tower property, peeling one factor at a time.
-\item \emph{The assumed step.} \lean{MathFin.ConditionalOnePeriodFTAP}$\,\F\,P\,S\,T$ is the hypothesis that conditional one-period no arbitrage
-  at each period $t<T$ yields such a weight. Under it, for an integrable price valued in a complete inner-product space, no arbitrage gives
-  an equivalent martingale measure
-  (\lean{MathFin.exists_isEMM_of_noArbitrage_of_conditionalFTAP}), and with the forward direction no arbitrage is equivalent to its
-  existence (\lean{MathFin.noArbitrage_iff_exists_isEMM}). The corpus entry for this composition is a \status{reduced\_core} entry: it is not the
-  theorem of Dalang, Morton and Willinger, whose substance is the hypothesis.
-\end{itemize}
-The hypothesis is the conditional counterpart of the one-period theorem of \cref{sec:vector}. That theorem, with trivial $\F_t$, produces a fair
-measure for one period without conditioning, but the library does not derive the hypothesis from it: conditioning on $\F_t$ requires choosing
-the minimiser $\theta_0$ of the softplus potential measurably in the state, and this is where a measurable selection re-enters; it is not attempted
-here. The hypothesis is the one-period theorem of the literature only for a finite-dimensional price space; for an infinite-dimensional space the
-statement under it may be vacuous. So the multi-period theorem of Dalang, Morton and Willinger is open in the library apart from this reduction. So is
-the finite-state multi-period theorem with several assets. At the level of contracts the hypothesis yields a consequence, again a reduced core: for
-an adapted integrable price with $S_0$ constant, no arbitrage and the hypothesis give one equivalent martingale measure under which, for every
-strike and maturity, the forward is worth $S_0-K$ and call minus put equals $S_0-K$
-(\lean{MathFin.Contracts.DiscreteMarket.exists_isEMM_parity}, valuation by \lean{MathFin.Contracts.Contract.value}~\cite{CoelhoLibrary}).
+The use of an unnormalised weight at each step is substantive. For example, let $u$ be
+uniform on $(0,1)$ and observable at time $t$, with $P(X=1\mid u)=u$ and
+$P(X=-1\mid u)=1-u$. If $Z$ balances $X$ and is conditionally normalised to have
+$P[Z\mid u]=1$, then $P[Z\boldsymbol 1_{\{X=1\}}\mid u]=1/2$. A uniform bound
+$Z\le C$ would force $Cu\ge1/2$ almost surely, which fails for small $u$.
+
+\paragraph{From the theorem to prices}
+On a fixed grid, a market with finitely many traded assets has a pricing measure exactly
+when its jointly traded deflated assets admit no arbitrage on that grid
+(\lean{MathFinLib.Market.noArbitrage_iff_exists_isPricingMeasure}). This theorem applies
+the preceding proof to the vector of deflated prices. In a one-asset market with unit
+num\'eraire and constant $S_0$, one pricing measure gives the forward value $S_0-K$ and
+call value minus put value $S_0-K$ for every strike and maturity in the market with the
+price held constant after the horizon
+(\lean{MathFinLib.Contracts.DiscreteMarket.exists_isPricingMeasure_parity}).
+Both are prices in the shared market interface~\cite{CoelhoLibrary}.
+The two-date semistatic result gives a further forward implication. A stock martingale
+measure that calibrates the law of the terminal stock price rules out arbitrage by an
+admissible dynamic stock holding and an integrable static payoff
+(\lean{MathFinLib.noSemistaticArbitrage_of_calibrated}).
 
 \paragraph{Continuous time}
 In continuous time the library proves the forward direction for simple strategies: if $Q\sim P$ and the
 discounted price, valued in a finite-dimensional inner-product space, is a $Q$-martingale up to $T$, then no strategy with finitely many trading dates and bounded
-predictable holdings is an arbitrage (\lean{MathFin.ContinuousMarket.isEMM_noArbitrageSimple}, \file{Foundations/ContinuousMarket}). The proof has no argument of
+predictable holdings is an arbitrage (\lean{MathFinLib.ContinuousMarket.isEMM_noArbitrageSimple}, \file{Pricing/ContinuousMarket}). The proof has no argument of
 its own: a simple strategy is a discrete one for the price sampled at its trading dates, and the discrete forward theorem applies.
 For the Black--Scholes model the equivalent martingale measure is not assumed but constructed, by a
 Girsanov change of measure: under the physical measure, with market price of risk $\theta=(\mu-r)/\sigma$, the measure with density $\exp(-\theta B_T-\tfrac12\theta^2T)$ is an
-equivalent martingale measure up to $T$ for the discounted price (\lean{MathFin.bs_discounted_isEMM}~\cite{CoelhoLibrary,CoelhoIto}).
+equivalent martingale measure up to $T$ for the discounted price (\lean{MathFinLib.bs_discounted_isEMM}~\cite{CoelhoLibrary,CoelhoIto}).
 The converse, that no free lunch with
 vanishing risk yields an equivalent ($\sigma$-)martingale measure~\cite{DelbaenSchachermayer1994}, is not
 formalized. Of the second theorem only the direction from completeness to uniqueness is formalized in the Brownian market (\cref{sec:second}).
@@ -636,19 +624,16 @@ formalized. Of the second theorem only the direction from completeness to unique
 \section{The artifact}\label{sec:artifact}
 
 The development is part of a Lean~4 library that builds against pinned versions of its dependencies:
-the Lean toolchain \texttt{v4.35.0}, Mathlib at revision \texttt{e91b128}, and the
-\texttt{BrownianMotion} package~\cite{BrownianMotionRepo} at \texttt{497e5e2}, which the no-arbitrage results of this
-paper do not use. The state described here is release \texttt{v1.11.0} of November 2026,
-archived on Zenodo~\cite{Zenodo}. A plain \texttt{lake build} from a clean checkout is the canonical
+the Lean toolchain \texttt{v4.36.0}, Mathlib at revision \texttt{fc4f59e}, and the
+\texttt{BrownianMotion} package~\cite{BrownianMotionRepo} at \texttt{5c2a915}, which the no-arbitrage results of this
+paper do not use. The statements and counts are from MathFinLib commit \texttt{cb223138}. The version~\texttt{v3.0.0} release has a separate Zenodo archive~\cite{Zenodo}. A plain \texttt{lake build} from a clean checkout is the canonical
 check.
 
 Honesty about what the kernel accepts is enforced rather than asserted. Two files run
 \texttt{\#print axioms} under \texttt{\#guard\_msgs}: a curated audit of headline results, and a generated one
 that pins every library constant a benchmark proof cites, resolved by declaration rather than by name.
 Each theorem of \cref{tab:results} depends only on \texttt{propext}, \texttt{Classical.choice} and
-\texttt{Quot.sound}; a \texttt{sorry} or an additional axiom anywhere beneath one of them fails the build. The
-reduced-core entry of the table carries its assumed hypothesis in the statement, so that the axiom audit does not hide it.
-A verification ledger records, for every benchmark entry, a hash of the exact sources and toolchain pins it
+\texttt{Quot.sound}; a \texttt{sorry} or an additional axiom anywhere beneath one of them fails the build. A verification ledger records, for every benchmark entry, a hash of the exact sources and toolchain pins it
 was last checked against, so that an entry whose inputs change cannot keep a stale verdict. A kernel replay
 (\texttt{leanchecker}) of every content module, below the elaborator, runs monthly in six parallel shards and completes.
 For the coherent-risk theorem of \cref{sec:separation} the repository also carries a Mathlib-only restatement,
@@ -657,48 +642,48 @@ paired with a witness that its hypothesis is satisfiable, and a proof of both fr
 three standard axioms are used, and that every external kernel bundled with Lean accepts the proof. The results discussed are collected in
 \cref{tab:results}.
 
-\begin{table}[tbp]
+\begin{table}[!t]
 \centering\footnotesize
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.43\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
 \toprule
 Lean declaration & Module & Benchmark entry \\
 \midrule
-\lean{MathFin.ftap_discrete} & \file{Foundations/FTAPDiscrete} & \bench{mf-ftap-discrete-complete} \\
-\lean{MathFin.hasEMM_multi_iff_not_hasArbitrage} & \file{Foundations/FTAPMultiState} & \bench{mf-ftap-single-period-complete} \\
-\lean{MathFin.OnePeriod.ftap_one_period} & \file{Foundations/FTAPOnePeriod} & \bench{mf-ftap-one-period-general} \\
-\lean{MathFin.OnePeriodVector.ftap_one_period_vector} & \file{Foundations/FTAPOnePeriodVector} & \bench{mf-ftap-one-period-vector} \\
-\lean{MathFin.exists_pos_separating_of_cone_disjoint_simplex} & \file{Foundations/ConvexDuality} & \bench{mf-convex-duality-root} \\
-\lean{MathFin.coherentRisk_isLUB} & \file{RiskMeasures/AcceptanceSet} & \bench{mf-coherent-risk-representation} \\
-\lean{MathFin.emm_le_superReplication} & \file{Foundations/SuperhedgingDuality} & \bench{mf-superhedging-emm-bound} \\
-\lean{MathFin.IsEMM.noArbitrage} & \file{Foundations/FTAP} & \bench{mart-thm-2.6.7} \\
-\lean{MathFin.ftap_two} & \file{Foundations/FTAPComplete} & \bench{mf-ftap-two-discrete} \\
-\lean{MathFin.measure_eq_of_replicates} & \file{Foundations/ReplicationPricing} & \bench{mf-replication-determines-pricing-measure} \\
-\lean{MathFin.noArbitrage_horizonSpot_iff} & \file{Binomial/MultiPeriodFTAP} & \bench{mf-binomial-multi-period-no-arbitrage-iff} \\
-\lean{MathFin.noArbitrage_iff_noArbitrageLocal} & \file{Foundations/NoArbitrageLocal} & \bench{mf-no-arbitrage-local} \\
-\lean{MathFin.LocalEMMDensities.isEMM_pastedMeasure} & \file{Foundations/DensityPasting} & \bench{mf-density-pasting-emm} \\
-\lean{MathFin.noArbitrage_iff_exists_isEMM} (assumes \lean{MathFin.ConditionalOnePeriodFTAP}) & \file{Foundations/DalangMortonWillinger} & \bench{mf-dmw-conditional} (\status{reduced\_core}) \\
-\lean{MathFin.ContinuousMarket.isEMM_noArbitrageSimple} & \file{Foundations/ContinuousMarket} & \bench{gir-continuous-emm-forward} \\
-\lean{MathFin.PricingMeasureL2Density.measure_eq_of_density} & \file{Foundations/PricingMeasureL2Density} & \bench{gir-pricing-measure-density} \\
+\lean{MathFinLib.ftap_discrete} & \file{Pricing/FTAP/FTAPDiscrete} & \bench{mf-ftap-discrete-complete} \\
+\lean{MathFinLib.hasEMM_multi_iff_not_hasArbitrage} & \file{Pricing/FTAP/FTAPMultiState} & \bench{mf-ftap-single-period-complete} \\
+\lean{MathFinLib.OnePeriod.ftap_one_period} & \file{Pricing/FTAP/FTAPOnePeriod} & \bench{mf-ftap-one-period-general} \\
+\lean{MathFinLib.OnePeriodVector.ftap_one_period_vector} & \file{Pricing/FTAP/FTAPOnePeriodVector} & \bench{mf-ftap-one-period-vector} \\
+\lean{MathFinLib.exists_pos_separating_of_cone_disjoint_simplex} & \file{Pricing/Duality/ConvexDuality} & \bench{mf-convex-duality-root} \\
+\lean{MathFinLib.coherentRisk_isLUB} & \file{Risk/AcceptanceSet} & \bench{mf-coherent-risk-representation} \\
+\lean{MathFinLib.emm_le_superReplication} & \file{Pricing/SuperhedgingDuality} & \bench{mf-superhedging-emm-bound} \\
+\lean{MathFinLib.IsEMM.noArbitrage} & \file{Pricing/FTAP/FTAP} & \bench{mart-thm-2.6.7} \\
+\lean{MathFinLib.ftap_two} & \file{Pricing/FTAP/FTAPComplete} & \bench{mf-ftap-two-discrete} \\
+\lean{MathFinLib.measure_eq_of_replicates} & \file{Pricing/ReplicationPricing} & \bench{mf-replication-determines-pricing-measure} \\
+\lean{MathFinLib.noArbitrage_horizonSpot_iff} & \file{Models/Binomial/MultiPeriodFTAP} & \bench{mf-binomial-multi-period-no-arbitrage-iff} \\
+\lean{MathFinLib.noArbitrage_iff_noArbitrageLocal} & \file{Pricing/FTAP/NoArbitrageLocal} & \bench{mf-no-arbitrage-local} \\
+\lean{MathFinLib.exists_isOnePeriodDensity} & \file{Pricing/FTAP/ConditionalOnePeriod} & used in \bench{mf-dmw-several-assets} \\
+\lean{MathFinLib.exists_isEMM_le_smul_of_noArbitrage} & \file{Pricing/FTAP/DalangMortonWillinger} & used in \bench{mf-dmw-several-assets} \\
+\lean{MathFinLib.noArbitrage_iff_exists_isEMM} & \file{Pricing/FTAP/DalangMortonWillinger} & \bench{mf-dmw-several-assets} \\
+\lean{MathFinLib.ContinuousMarket.isEMM_noArbitrageSimple} & \file{Pricing/ContinuousMarket} & \bench{gir-continuous-emm-forward} \\
+\lean{MathFinLib.PricingMeasureL2Density.measure_eq_of_density} & \file{Pricing/PricingMeasureL2Density} & \bench{gir-pricing-measure-density} \\
 \bottomrule
 \end{tabularx}
-\caption{The results discussed in this paper, their modules under \texttt{MathFin/}, and their benchmark
-entries; every entry is \status{full} but the one marked. Every declaration is pinned by the axiom audits to \texttt{propext}, \texttt{Classical.choice} and
+\caption{The results discussed in this paper, their modules under \texttt{MathFinLib/}, and their benchmark
+entries. The cited entries are \status{full}. Every declaration is pinned by the axiom audits to \texttt{propext}, \texttt{Classical.choice} and
 \texttt{Quot.sound}.}
 \label{tab:results}
 \end{table}
 
-Within the wider library these sit among 804 catalogued results: 766 complete formalizations, 18 thin
-wrappers over Mathlib or \texttt{BrownianMotion} theorems, and 20 reduced cores that prove less than the
-result they are named after, with the 784 complete-or-wrapper entries counting as delivered. The catalogue
+The library corpus contains 1,173 entries. It records 1,124 full formalizations, 19 wrappers for
+upstream theorems and 30 reduced cores with explicit scope disclosures. The catalogue
 is published as a dataset in which every entry carries its statement, its status and a description of
 what its formalization leaves out~\cite{HFDataset}. The library is released under the Apache~2.0
 licence.
 
 \paragraph{Provenance}
-The Lean development was written by the author with an AI coding assistant (Claude Code), as recorded in
-the repository's provenance file; every proof is checked by the Lean kernel, and the gates above apply
-to it unchanged. This manuscript was revised with the same assistant, and its statements were checked
-against the Lean sources of release \texttt{v1.11.0}.
+Raphael Coelho authored the formalizations discussed here. The manuscript and repository use AI
+assistance, disclosed in the library's formalization metadata. The mathematical sources are cited
+where their proofs are used. The declarations and hypotheses in this draft were checked against
+the pinned MathFinLib tree.
 
 %======================================================================
 
@@ -730,13 +715,15 @@ against the Lean sources of release \texttt{v1.11.0}.
   2020.
 \bibitem{FollmerSchied2016} H.~F\"ollmer, A.~Schied. \emph{Stochastic Finance: An Introduction in
   Discrete Time}, 4th ed. De Gruyter, 2016.
+\bibitem{FollmerSchied} H.~F\"ollmer, A.~Schied. \emph{Stochastic Finance: An Introduction in
+  Discrete Time}. De Gruyter, \S5.2.
 \bibitem{HarrisonKreps1979} J.~M.~Harrison, D.~M.~Kreps. Martingales and arbitrage in multiperiod
   securities markets. \emph{Journal of Economic Theory}, 20(3):381--408, 1979.
 \bibitem{HarrisonPliska1981} J.~M.~Harrison, S.~R.~Pliska. Martingales and stochastic integrals in the
   theory of continuous trading. \emph{Stochastic Processes and their Applications}, 11(3):215--260,
   1981.
-\bibitem{HFDataset} R.~Coelho. \emph{formal-mathfin-theorems} (dataset).
-  \url{https://huggingface.co/datasets/formal-applied-math/formal-mathfin-theorems}, 2026.
+\bibitem{HFDataset} R.~Coelho. \emph{mathfinlib-theorems} (dataset).
+  \url{https://huggingface.co/datasets/formal-applied-math/mathfinlib-theorems}, 2026.
 \bibitem{KabanovStricker2001} Y.~Kabanov, C.~Stricker. A teachers' note on no-arbitrage criteria. In
   \emph{S\'eminaire de Probabilit\'es XXXV}, LNM 1755, pp.~149--152. Springer, 2001.
 \bibitem{Keskin2023} A.~Keskin. A formalization of martingales in Isabelle/HOL. arXiv:2311.06188, 2023.
@@ -746,8 +733,8 @@ against the Lean sources of release \texttt{v1.11.0}.
   Working Paper 6336503, 2026.
 \bibitem{Rogers1994} L.~C.~G.~Rogers. Equivalent martingale measures and no-arbitrage.
   \emph{Stochastics and Stochastic Reports}, 51(1--2):41--49, 1994.
-\bibitem{Zenodo} R.~Coelho. \emph{formal-mathfin: a formally verified library of mathematical finance in
-  Lean~4}, release \texttt{v1.11.0} (software). Zenodo, \url{https://doi.org/10.5281/zenodo.24043549}, 2026.
+\bibitem{Zenodo} R.~Coelho. \emph{MathFinLib: a formally verified library of mathematical finance in
+  Lean~4}, release \texttt{v3.0.0} (software). Zenodo, \url{https://doi.org/10.5281/zenodo.25434956}, 2026.
 \end{thebibliography}
 
 \end{document}

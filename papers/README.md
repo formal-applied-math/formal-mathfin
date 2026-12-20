@@ -1,13 +1,17 @@
-# arXiv papers
+# MathFinLib papers
 
-Sources for the three papers that describe this library. They live on this branch rather than
-on `main`, which holds only the library.
+Sources and built drafts for the library overview and its companion papers on FTAP and Itô
+calculus. The drafts cite [MathFinLib at `cb223138`][snapshot]. The
+[v3.0.0 software archive][release] covers the preceding release.
 
-| Paper | arXiv | This revision | Describes | Source | PDF |
-|---|---|---|---|---|---|
-| A Formally Verified Library of Mathematical Finance in Lean 4 | 2606.01356 | v4 | release `v1.11.0` (`main` at `bf7d35d`) | [`library/library.tex`](library/library.tex) | [`library/library.pdf`](library/library.pdf) |
-| The Fundamental Theorem of Asset Pricing, Formalized in Lean 4 | 2606.28990 | v2 | release `v1.11.0` (`main` at `bf7d35d`) | [`ftap/ftap.tex`](ftap/ftap.tex) | [`ftap/ftap.pdf`](ftap/ftap.pdf) |
-| A Machine-Checked Itô Calculus for Brownian Motion | 2606.15089 | v3 | release `v1.11.0` (`main` at `bf7d35d`) | [`ito/ito.tex`](ito/ito.tex) | [`ito/ito.pdf`](ito/ito.pdf) |
+| Paper | Published arXiv version | Draft revision | Source | PDF |
+|---|---|---|---|---|
+| A Formally Verified Library of Mathematical Finance in Lean 4 | [2606.01356v4](https://arxiv.org/abs/2606.01356v4) | v5 | [TeX](library/library.tex) | [PDF](library/library.pdf) |
+| The Fundamental Theorem of Asset Pricing, Formalized in Lean 4 | [2606.28990v2](https://arxiv.org/abs/2606.28990v2) | v3 | [TeX](ftap/ftap.tex) | [PDF](ftap/ftap.pdf) |
+| A Machine-Checked Itô Calculus for Brownian Motion | [2606.15089v2](https://arxiv.org/abs/2606.15089v2) | v3 | [TeX](ito/ito.tex) | [PDF](ito/ito.pdf) |
+
+[snapshot]: https://github.com/formal-applied-math/mathfinlib/tree/cb223138eca0450819f0ebe5437c10e4e02094a4
+[release]: https://doi.org/10.5281/zenodo.25434956
 
 ## Building
 
@@ -23,15 +27,10 @@ checked against the 1,920-character limit, and a Comments field.
 
 ## How the papers were checked
 
-- Every claim was read against the Lean statement it cites, not against the docstring or the
-  textbook theorem.
-- Every `\lean{…}` name was checked to resolve to a declaration.
-- The library paper's area tables were audited claim by claim.
-- The papers describe only what is in `main` at the release: no pull requests, branches or
-  unmerged work.
-
-What this exercise showed about the repository is recorded on the fix branch as
-`docs/paper-revision-review-2026-10-09.md`.
+The quantitative claims use the corpus, source tree and compiled declaration index at the
+pinned snapshot. The displayed current theorem names, paths and corpus entries refer to
+that snapshot. Each paper records the scope of the newest results and the
+mathematical work that remains open.
 
 ## Style
 

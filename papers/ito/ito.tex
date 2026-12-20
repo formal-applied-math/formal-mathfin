@@ -6,8 +6,8 @@
 \author{Raphael Coelho\thanks{Independent researcher. ORCID
   \href{https://orcid.org/0009-0001-6601-1023}{0009-0001-6601-1023}.
   Correspondence: \href{mailto:raphaelrrcoelho@gmail.com}{\texttt{raphaelrrcoelho@gmail.com}}.
-  Artifact: \url{https://github.com/formal-applied-math/formal-mathfin}, release \texttt{v1.11.0}.}}
-\date{November 2026}
+  Artifact: \href{https://github.com/formal-applied-math/mathfinlib/tree/cb223138eca0450819f0ebe5437c10e4e02094a4}{MathFinLib at \texttt{cb223138}}.}}
+\date{December 2026}
 
 \hypersetup{pdftitle={A Machine-Checked Ito Calculus for Brownian Motion},
   pdfauthor={Raphael Coelho}}
@@ -20,23 +20,20 @@
 
 \begin{abstract}
 \noindent
-We develop the It\^o calculus of Brownian motion, machine-checked in Lean~4 over Mathlib and the
-\texttt{BrownianMotion} package. The It\^o integral is built on the half-line as a Hilbert-space isometry, from a
-predictable-rectangle $\pi$-system through the density of simple adapted processes; the integral on $[0,T]$ is
-that map composed with extension by zero. One identity, that the integral at time $t$ is the
-conditional-expectation projection of its terminal value onto $\F_t$, makes it an $L^2$ martingale with its
-time-indexed isometry; a maximal inequality gives it a continuous modification, a local martingale. Its range
-together with the constants is all of $L^2(\F^B_T)$, which is martingale representation, proved by totality of
-Dol\'eans exponentials without Malliavin calculus. It\^o's formula for $f(t,B_t)$ is proved in $L^2$ for
-derivatives of at most exponential growth, with the integrand named; with no growth condition, the compensated
-process agrees at each time with a continuous local martingale. For It\^o processes with continuous adapted coefficients and no bound it holds as an identity of
-processes, almost surely for all $t\le T$ at once; the product rule follows. Also proved: L\'evy's characterisation,
-with $M^2-t$ a local martingale as hypothesis; Girsanov's theorem for bounded predictable drift, concluding a Brownian motion for the filtration when
-its paths are almost surely continuous; Lipschitz SDEs on every horizon, as an $L^2$ class; stochastic Fubini. To our knowledge these are the first
-machine-checked constructions of the It\^o integral and proofs of It\^o's formula in any proof assistant. The
-boundary is explicit: the integrator is Brownian motion or an It\^o integral against it, and quadratic variation is
-established in mean, not pathwise. About 34,000 lines of Lean, \texttt{sorry}-free, with the axioms
-of each headline result pinned to Lean's three standard axioms.
+We develop the It\^o calculus of Brownian motion in Lean~4 over Mathlib and BrownianMotion.
+The It\^o integral is built on the half-line as a Hilbert-space isometry. Its restriction to
+$[0,T]$ composes the same integral with extension by zero. Conditional projection of the
+terminal integral gives a time-indexed martingale and isometry. A maximal inequality
+gives a continuous modification, and the range of the isometry together with the
+constants is $L^2(\F^B_T)$, by totality of Dol\'eans exponentials. We prove It\^o's formula
+for Brownian motion under growth hypotheses in $L^2$, and without growth bounds in a
+continuous-local-martingale formulation. For It\^o processes with continuous adapted
+coefficients it holds as an identity of processes on a fixed horizon. We also prove
+L\'evy's characterisation, the terminal change of measure for predictable drifts
+satisfying Novikov's condition in the natural filtration, and existence and uniqueness
+of a predictable $L^2$ solution of a Lipschitz stochastic differential equation on each
+finite horizon. The shared construction also supports the finite-family versions of
+the formula and the Black--Scholes delta hedge.
 \end{abstract}
 
 %======================================================================
@@ -110,47 +107,38 @@ part of Mathlib), with measurable coordinates and, where stated, continuous path
   unique $\varphi\in\HT$. Integration against $M=\varphi\bulletB B$ with its bracket. And agreement with
   the \texttt{BrownianMotion} package's axiomatic stochastic integral.
 \item \emph{What the calculus carries} (\cref{sec:consumers}). L\'evy's characterisation of Brownian motion;
-  Girsanov's theorem for bounded predictable drifts, concluding that $B^\theta$ is a Brownian motion for the
-  natural filtration of $B$; existence and uniqueness for Lipschitz stochastic differential equations on every
+  Girsanov's theorem, including terminal change of measure under Novikov's condition;
+  existence and uniqueness for Lipschitz stochastic differential equations on every
   horizon; stochastic Fubini for any continuous linear integral, with the Wiener integral recovered as the
   It\^o integral of deterministic integrands; and the Black--Scholes delta hedge as an application.
 \end{enumerate}
 \Cref{sec:scope} sets the boundary precisely: which parts of the classical theory are present, which are
 absent, and why the title says ``a'' calculus rather than ``the'' calculus.
 
-\paragraph{Changes from the second version}
-The artifact, pins and sizes are those of release \texttt{v1.11.0}. Sections~\ref{sec:unrestricted}--\ref{sec:consumers}
-are new, as are the growth-condition and process forms of It\^o's formula in \cref{sec:ito}. Since the draft of
-the second version the development has also changed shape. The horizon-$T$ integral is now \emph{defined} from the
-integral on the half-line, so there is one extension argument rather than one per horizon, and the integral process
-is defined as the conditional projection of its terminal value, which makes the key identity of \cref{sec:process}
-definitional. The unrestricted formula, which the second version placed beyond the development in its $C^2$ form,
-is proved in local-martingale form for $f$ with continuous $f_t,f_x,f_{xx}$, and for It\^o processes the formula is
-an identity of processes with unbounded continuous adapted coefficients. L\'evy's characterisation, the product rule,
-Girsanov's theorem for the filtration, stochastic differential equations on every horizon and stochastic Fubini are
-new. Corrections to the second version stand. The bounded-derivative formula names its integrand (the second
-version displayed an existentially quantified $g_{f'}$ whose prose described more than the statement said); for the
-same reason the keystone $\int_0^TB\,\dd B$ is stated as what the Lean proves, with the named form derived from the
-growth-condition formula (\cref{sec:keystone}). The pre-Brownian interface is \lean{IsPreBrownianReal}, now in
-Mathlib, and the predictable rectangles are consumed from the upstream package. Smaller descriptions are corrected
-against the source: the $\sigma$-algebra the rectangles generate is identified here, not by an upstream lemma; the
-maximal inequality is Doob's weak-type inequality applied to simple processes; and the closed form of
-$\int B\,\dd B$ preceded the general Riemann bridge rather than consuming it. The scope section is rewritten.
+\paragraph{Changes from the previous arXiv version}
+The horizon integral is now obtained from the half-line integral, and its process is the
+conditional projection of the terminal value. The unrestricted Brownian formula gives a
+continuous local martingale and the formula for It\^o processes with continuous adapted
+coefficients gives an identity of processes. The product rule, martingale representation,
+L\'evy's characterisation, Girsanov's theorem, Lipschitz stochastic differential equations
+and stochastic Fubini all use the same integral. This draft adds the predictable Novikov
+result and describes the finite-family formulae. Its paths and theorem names follow
+MathFinLib commit \texttt{cb223138}.
 
 %======================================================================
 \section{Setting and verification discipline}\label{sec:setting}
 
 \subsection{Foundations consumed}
-The development is built in Lean~4 \cite{deMouraUllrich2021} (toolchain \texttt{v4.35.0}) over Mathlib
-\cite{Mathlib2020} (commit \texttt{e91b128}) and the \texttt{BrownianMotion} package
+The development is built in Lean~4 \cite{deMouraUllrich2021} (toolchain \texttt{v4.36.0}) over Mathlib
+\cite{Mathlib2020} (commit \texttt{fc4f59e}) and the \texttt{BrownianMotion} package
 \cite{BrownianMotionRepo,DegenneEtAl2025}, whose construction of Brownian motion this work consumes rather than
-reproves; the artifact pins the package at commit \texttt{497e5e2}. The pre-Brownian interface itself lives in
+reproves; the artifact pins the package at commit \texttt{5c2a915}. The pre-Brownian interface itself lives in
 Mathlib. From the package the development takes the continuous modification of Brownian motion, the simple
 processes (\lean{SimpleProcess}) and elementary predictable sets, the predictable rectangles of a filtration and the
 proof that they form a semiring of sets, the local-martingale predicate \lean{IsLocalMartingale}, Doob's maximal
 inequality, and the axiomatic stochastic integral of \cref{sec:characterisation}. Time is indexed by $\R_{\ge0}$
-(Lean's \lean{NNReal}); Lebesgue measure on time enters through \lean{timeMeasure}, restricted to $(0,T]$ by
-\lean{timeMeasureHorizon}.
+(Lean's \lean{NNReal}); Lebesgue measure on time enters through \lean{timeMeasure}. The product measure restricted
+to $(0,T]$ is trimmed to the predictable $\sigma$-algebra in \lean{trimMeasureT}.
 
 \subsection{Auditability and reproducibility}
 Verification follows the library's standing contract~\cite{CoelhoLibrary}. No \texttt{sorry} or
@@ -163,18 +151,17 @@ package has \texttt{sorry}s of its own at the pin (for example in its law of the
 stochastic-integration programme); the audit is what certifies that none lies beneath a result reported here. The kernel replay, which
 re-checks every content module below the elaborator, completes and runs monthly. A hash ledger records the exact
 source inputs and toolchain pins each benchmark entry was last verified under, so a result cannot go
-stale silently when a dependency changes. The corpus of the parent library stands at 804 entries, 766 of them
-\texttt{full} and 18 \texttt{library\_wrapper}; the 20 \texttt{reduced\_core} entries are not claimed here. The
+stale silently when a dependency changes. The parent corpus has 1,173 entries. It includes 1,124 full statements, 19 wrappers of upstream
+theorems and 30 reduced cores, each with a scope record. The
 statements displayed below are transcriptions of the Lean statements; where a hypothesis package is abbreviated in
 prose, the Lean declaration is the authority, and \cref{app:names} maps every displayed result to its declaration,
 module and benchmark entry.
 
 \subsection{Scale}
-Counted as the import closure, within the library, of the \texttt{Foundations/} modules named in \cref{app:names}
-(excluding the attribute module \file{MathFin/Init.lean}), the It\^o tower is 104 modules and about 34,300 lines of
-Lean, with some 1,030 public theorems; it lies
-downstream of Mathlib and \texttt{BrownianMotion} and upstream of the library's pricing layers. The 26 modules of the
-second version account for about 8,100 of those lines. \Cref{tab:modules} groups the principal modules by role.
+At the pinned snapshot, the \file{Probability/Brownian/Ito/} directory has 116 modules
+and 37,366 lines. This count covers the It\^o modules alone. The separate Brownian,
+Wiener, Girsanov and SDE modules supply foundations and applications.
+\Cref{tab:modules} groups the principal modules by their role.
 
 \begin{table}[!t]
 \centering\small
@@ -185,18 +172,18 @@ Role & Principal modules \\
 Discrete engine & \file{DiscreteIto}, \file{DiscreteItoPolynomial}, \file{ItoSquaringIdentity} \\
 Quadratic variation & \file{QuadraticVariationL2}, \file{WeightedQuadraticVariation},
   \file{BrownianQuadraticVariation}, \file{ItoProcessQV}, \file{AdaptedQuadraticVariation} \\
-Integral (isometry) & \file{ItoIntegralL2}, \file{ItoIntegralHorizonDense}, \file{ItoIntegralL2Dense},
+Integral (isometry) & \file{CommonL2}, \file{CommonPredictable}, \file{ItoIntegralL2Dense},
   \file{ItoIntegralCLM}, \file{ItoIsometryAdapted}, \file{ItoIntegralBrownian}, \file{ItoIntegralCovariation},
   \file{ItoIntegralLocality} \\
 Riemann bridges & \file{ItoRiemannSum}, \file{ItoIntegralRiemannBridgeAdapted},
   \file{ItoIntegralRiemannBridgeTD}, \file{AdaptedProcessToLp}, \file{ItoIntegralPredictableRiemann} \\
-Integral as process & \file{ItoIntegralProcess}, \file{ItoIntegralProcessL2Inf}, \file{ItoIntegralProcessGeneral},
-  \file{ItoIntegralProcessMartingale}, \file{ItoIntegralProcessIsometry} \\
+Integral as process & \file{ItoIntegralProcessL2Inf}, \file{ItoIntegralProcessGeneral},
+  \file{CommonProcessMartingale}, \file{ItoIntegralProcessIsometry} \\
 It\^o's formula in $L^2$ & \file{ItoFormulaRemainder}, \file{ItoFormulaSquaredL2},
   \file{ItoFormulaCLM}, \file{ItoFormulaTD}, \file{ItoFormulaTDRemainder},
   \file{ItoFormulaProcess}, \file{ItoFormulaLocalized}, \file{ItoFormulaGBM} \\
 Pathwise regularity & \file{ItoIntegralProcessContinuousModification},
-  \file{ItoIntegralProcessLocalMartingale}, \file{ItoIntegralProcessLocalMartingaleGeneral},
+  \file{ItoIntegralProcessLocalMartingaleGeneral},
   \file{ItoIntegralProcessL2Infinite}, \file{ItoIntegralProcessLocalMartingaleInfinite} \\
 Localization & \file{ExitTime}, \file{ItoFormulaCutoff}, \file{ItoFormulaUnrestrictedLocMart} \\
 It\^o processes & \file{AdaptedStochasticIntegralFreezing}, \file{AdaptedRiemannStieltjes},
@@ -216,8 +203,7 @@ Fubini, Wiener & \file{StochasticFubini}, \file{StochasticFubiniIto}, \file{Wien
   \file{WienerIntegralIto} \\
 \bottomrule
 \end{tabularx}
-\caption{The It\^o tower by role: principal modules, all under \texttt{MathFin/Foundations/}. The full
-tower, the import closure of these modules, is just over 100 modules and about 34,300 lines.}
+\caption{Principal module names in the Brownian-motion development, grouped by role.}
 \label{tab:modules}
 \end{table}
 
@@ -276,7 +262,7 @@ isometric extension.
 \paragraph{Time as \texttt{NNReal}}
 The time axis is $\R_{\ge0}$, not $\R$ with a positivity side condition. Increments $B_t-B_s$ then carry
 $s\le t$ in their type-level data rather than as a hypothesis to discharge, and a bounded horizon
-enters through a single finite measure (\lean{timeMeasureHorizon}, of total mass $T$) rather than through
+enters through its restriction to $(0,T]$, of total mass $T$, rather than through
 interval hypotheses threaded across lemmas.
 
 \paragraph{A trimmed measure}
@@ -293,7 +279,7 @@ The integral, the integral as a process and the integral against an It\^o integr
 idiom: a norm-preserving linear map on a dense subspace, then its unique continuous linear extension
 (Mathlib's \lean{LinearMap.extendOfNorm}). Every identity proved on simple processes then transfers to
 all of $\HT$ by continuity and density, through the equalizer property of dense ranges
-(\lean{DenseRange.equalizer}). The extension is carried out once, on the half-line; the integral on a horizon $T$ is
+(equality on a dense subspace). The extension is carried out once, on the half-line; the integral on a horizon $T$ is
 defined as that integral composed with extension by zero (\lean{bandExtend}), and the process on $[0,T]$ likewise.
 That mechanism is what turns \cref{sec:process} into a sequence of short arguments.
 
@@ -312,22 +298,22 @@ predictable $\sigma$-algebra $\mathcal P$ (\lean{generateFrom_predictableRect}, 
 \[
   \HT=L^2\bigl((0,T]\times\Omega,\ \mathcal P,\ (\lambda_T\otimes\mu)\restriction_{\mathcal P}\bigr),
 \]
-realized as the $L^2$ space of the product measure trimmed to $\mathcal P$ (\lean{trimMeasure}). The analogous space
+realized as the $L^2$ space of the product measure trimmed to $\mathcal P$ (\lean{trimMeasureT}). The analogous space
 on the half-line, $H_\infty$, uses Lebesgue measure on all of $\R_{\ge0}$ in place of $\lambda_T$ (it is
-\texttt{BrownianMotion}'s \lean{L2Predictable}). The integral on the half-line is a continuous linear map out of
+\texttt{BrownianMotion}'s \texttt{L2Predictable}). The integral on the half-line is a continuous linear map out of
 $H_\infty$, and $\ito_T$ is its composite with extension by zero from $\HT$ (\cref{lst:clm}).
 
-\begin{leancode}[caption={The predictable rectangles, consumed from \texttt{BrownianMotion} (\texttt{Foundations/ItoIntegralHorizonDense}).},label=lst:rect]
-def predictableRect (hBmeas : ∀ t, Measurable (B t)) :
+\begin{leancode}[caption={The predictable rectangles, consumed from \texttt{BrownianMotion} (\texttt{CommonPredictable}).},label=lst:rect]
+def predictableRect (ℱ : Filtration ℝ≥0 mΩ) :
     Set (Set (ℝ≥0 × Ω)) :=
-  (ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas).predictableRectangles
+  ℱ.predictableRectangles
 
-lemma isPiSystem_predictableRect (hBmeas : ∀ t, Measurable (B t)) :
-    IsPiSystem (predictableRect (mΩ := mΩ) hBmeas) :=
+lemma isPiSystem_predictableRect (ℱ : Filtration ℝ≥0 mΩ) :
+    IsPiSystem (predictableRect (mΩ := mΩ) ℱ) :=
   (MeasureTheory.Filtration.isSetSemiring_predictableRectangles _).isPiSystem
 \end{leancode}
 
-\begin{leancode}[caption={The It\^o integral on the half-line and on a horizon, and its isometry (\texttt{Foundations/ItoIntegralL2Dense}, \texttt{ItoIntegralCLM}).},label=lst:clm]
+\begin{leancode}[caption={The It\^o integral on the half-line and on a horizon, and its isometry (\texttt{ItoIntegralL2Dense}, \texttt{ItoIntegralCLM}).},label=lst:clm]
 noncomputable def itoIntegralL2 (hBmeas : ∀ t, Measurable (B t)) :
     Lp ℝ 2 ((timeMeasure.prod μ).trim
       (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod) →L[ℝ] Lp ℝ 2 μ :=
@@ -335,24 +321,24 @@ noncomputable def itoIntegralL2 (hBmeas : ∀ t, Measurable (B t)) :
 
 noncomputable def itoIntegralCLM (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) →L[ℝ] Lp ℝ 2 μ :=
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) →L[ℝ] Lp ℝ 2 μ :=
   (itoIntegralL2 hB hBmeas).comp (bandExtend T hBmeas).toContinuousLinearMap
 
 theorem itoIntegralCLM_norm (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t))
-    (f : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ‖itoIntegralCLM hB T hBmeas f‖ = ‖f‖
 \end{leancode}
 
 \subsection{Simple processes, density, isometry}
 A simple adapted process is a finite combination of indicator rectangles $\xi_s\cdot\ind_{(s,t]}$ with
-$\xi_s$ bounded and $\F_s$-measurable; \lean{TBoundedSP} is the submodule of those supported in $[0,T]$ and
-\lean{simpleProcessL2Horizon} sends it into $\HT$. The elementary integral maps such a process to
-$\sum\xi_s(B_t-B_s)$ (\lean{itoAssemblyHorizon}); independence and the Gaussian increment moments give the
-elementary It\^o isometry (\lean{ItoIntegralL2.assembly_isometry}).
+$\xi_s$ bounded and $\F_s$-measurable. The submodule \lean{TBoundedSP} represents those supported
+on the horizon, and \lean{simpleAssemblyT} sends them into $\HT$. The elementary integral maps
+such a process to $\sum\xi_s(B_t-B_s)$. Independence and the Gaussian increment moments give the
+elementary It\^o isometry (\lean{MathFinLib.FilteredIto.CommonL2.assembly_isometry}).
 
-Density of the $T$-bounded simple processes in $\HT$ (\lean{simpleAssemblyHorizon_denseRange}) is the technical core
-of the construction and the part of it not inherited from the upstream package. It is proved by the
+The density theorem for horizon-supported simple processes (\lean{simpleAssemblyT_denseRange}) is
+proved in the common predictable module for a filtration. It uses the
 orthogonal-complement method. Take $\psi\in\HT$ orthogonal to every elementary integrand. Testing against
 the indicator of a rectangle $(a,b]\times F$ shows that the integral of $\psi$ over that rectangle
 vanishes; the measurable sets on which $\int\psi=0$ form a $\lambda$-system containing the rectangle
@@ -419,11 +405,11 @@ $\E[(V\bulletB B)_t^2]=\int_0^t\E[V_s^2]\,\dd s$ (\lean{itoSimpleProcess_isometr
 $L^2$-continuity in $t$ (\lean{itoSimpleProcessLp_l2_continuous}); the next subsection lifts all three to
 general integrands at once.
 
-\begin{leancode}[caption={Adapted weights kill future increments (\texttt{Foundations/ItoIntegralProcessMartingale}).},label=lst:condexp]
+\begin{leancode}[caption={Adapted weights kill future increments (\texttt{CommonProcessMartingale}).},label=lst:condexp]
 theorem condExp_adapted_mul_increment (hBmeas : ∀ t, Measurable (B t))
     {t₀ t₁ : ℝ≥0} (ht : t₀ ≤ t₁) {φ : Ω → ℝ}
-    (hφ : Measurable[ItoIntegralL2.natFiltration hBmeas t₀] φ) {C : ℝ} (hC : ∀ ω, |φ ω| ≤ C) :
-    μ[fun ω ↦ φ ω * (B t₁ ω - B t₀ ω) | ItoIntegralL2.natFiltration hBmeas t₀]
+    (hφ : CommonPairing.AdaptedAt ℱ t₀ φ) {C : ℝ} (hC : ∀ ω, |φ ω| ≤ C) :
+    μ[fun ω ↦ φ ω * (B t₁ ω - B t₀ ω) | ℱ t₀]
       =ᵐ[μ] 0
 \end{leancode}
 
@@ -439,21 +425,21 @@ For every $t\ge0$ and $\varphi\in\HT$, as elements of $L^2(\Omega,\mu)$,
 the right side realized by Mathlib's $L^2$ conditional-expectation projection \lean{condExpL2}.
 \end{theorem}
 
-\begin{leancode}[caption={The integral process is the conditional projection of its terminal value (\texttt{Foundations/ItoIntegralProcessGeneral}).},label=lst:key]
+\begin{leancode}[caption={The integral process is the conditional projection of its terminal value (\texttt{ItoIntegralProcessGeneral}).},label=lst:key]
 theorem itoProcessCLM_eq_condExpL2 (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     itoProcessCLM hB T t hBmeas φ
       = (condExpL2 ℝ ℝ ((natFiltration hBmeas).le t)
           (itoIntegralCLM hB T hBmeas φ) : Lp ℝ 2 μ)
 \end{leancode}
 
-In the present development this is a definition: \lean{itoProcessCLM} is the infinite-horizon process
-\lean{itoProcessL2Inf}, the $\F_t$-projection of \lean{itoIntegralL2}, composed with \lean{bandExtend}, and the Lean
-proof of the theorem is \texttt{rfl}. The mathematical content is therefore carried by the bridge to the elementary
-integral: on a $T$-bounded simple process $V$, the projection of the terminal integral is the partially summed
-elementary integral, $\E[\ito_T(V)\mid\F_t]=(V\bulletB B)_t$ (\lean{itoProcessCLM_simpleAssemblyHorizon}), which is
-the martingale property of the simple layer. Everything else about the process is a corollary of the definition and
-standard properties of conditional expectation, proved once for the process on the half-line:
+The common filtered construction extends elementary evaluation at time $t$ continuously from
+the horizon-supported simple processes. On a simple process $V$, the conditional projection
+of the terminal integral equals the partially summed integral, by the martingale property of
+the simple layer. The continuous evaluation map and the projection therefore agree on a dense
+subspace and hence on all of $\HT$. The natural-filtration result specializes this proof and
+identifies the process with the half-line process applied to the integrand extended by zero.
+The projection identity supplies the following consequences.
 \begin{itemize}
 \item \emph{adaptedness}, since a \lean{condExpL2} projection lands in the $\F_t$-measurable subspace;
 \item the \emph{martingale property} (\lean{itoIntegralProcessGen_isMartingale}), by the tower property;
@@ -467,8 +453,8 @@ Defining the process as a projection of its terminal value is what turns the mar
 It\^o integral into a sequence of corollaries rather than a sequence of constructions. Two further
 structural facts follow the same pattern. The isometry polarizes:
 $\E[\ito_T(\varphi)\,\ito_T(\psi)]=\int\varphi\psi\,\dd(\lambda_T\otimes\mu)$, the covariation of two It\^o
-integrals (\file{ItoIntegralCovariation}). And the integral is local in time: if $\varphi$ vanishes on
-$[0,a]$ and $Z$ is $\F_a$-measurable, then $\ito_T(Z\varphi)=Z\,\ito_T(\varphi)$ (\file{ItoIntegralLocality}),
+integrals (\file{Probability/Brownian/Ito/ItoIntegralCovariation}). And the integral is local in time: if $\varphi$ vanishes on
+$[0,a]$ and $Z$ is $\F_a$-measurable, then $\ito_T(Z\varphi)=Z\,\ito_T(\varphi)$ (\file{Probability/Brownian/Ito/ItoIntegralLocality}),
 the ``freeze the past, integrate the future'' step behind the Dol\'eans exponentials of
 \cref{sec:representation}.
 
@@ -484,12 +470,12 @@ For every $t\le T$ and $\varphi\in\HT$,
 \]
 \end{theorem}
 
-\begin{leancode}[caption={The time-indexed It\^o isometry (\texttt{Foundations/ItoIntegralProcessIsometry}).},label=lst:timeiso]
+\begin{leancode}[caption={The time-indexed It\^o isometry (\texttt{ItoIntegralProcessIsometry}).},label=lst:timeiso]
 theorem itoProcessCLM_norm_sq {t T : ℝ≥0} (htT : t ≤ T) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ‖itoProcessCLM hB T t hBmeas φ‖ ^ 2
       = ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)), (φ z) ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas)
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
 \end{leancode}
 
 The proof is again the equalizer pattern, against a different pair of continuous functionals:
@@ -506,14 +492,14 @@ as a process a complete object rather than a martingale with a missing variance 
 The route to It\^o's formula is discrete-to-continuous (\cref{fig:arch}).
 \begin{enumerate}
 \item \emph{Discrete identity.} For any partition, second-order Taylor expansion of $f$ along the
-  increments gives an exact discrete It\^o identity (\file{DiscreteIto}) with an explicit Lagrange
+  increments gives an exact discrete It\^o identity (\file{Probability/Discrete/DiscreteIto}) with an explicit Lagrange
   remainder.
 \item \emph{Weighted quadratic variation.} The term $\sum_kf''(B_{t_k})(\Delta_kB)^2$ converges in $L^2$
   to $\int_0^Tf''(B_s)\,\dd s$; this is proved for adapted weight processes
-  (\file{WeightedQuadraticVariation}), reusing the Gaussian moment estimates of the unweighted limit.
+  (\file{Probability/Brownian/WeightedQuadraticVariation}), reusing the Gaussian moment estimates of the unweighted limit.
 \item \emph{Remainder.} The third-order remainder is $O(1/n)$ in $L^2$ under a bound on $f'''$
-  (\file{ItoFormulaRemainder}); the time-dependent variant needs a two-dimensional remainder with mixed
-  partials, also $O(1/n)$ (\file{ItoFormulaTDRemainder}).
+  (\file{Probability/Brownian/Ito/ItoFormulaRemainder}); the time-dependent variant needs a two-dimensional remainder with mixed
+  partials, also $O(1/n)$ (\file{Probability/Brownian/Ito/ItoFormulaTDRemainder}).
 \item \emph{Riemann bridge.} The discretized stochastic term is $\ito_T$ applied to a step-process
   realization of $f'(B)$; every such left-endpoint sum is the one sum \texttt{riemann}$\sigma$ at a particular integrand.
 \item \emph{Limit.} The step integrands converge in $\HT$ to the class of $s\mapsto f'(B_s)$. Predictability
@@ -561,11 +547,12 @@ The second-order term of It\^o's formula is deterministic in the limit for one r
 increments of Brownian motion have vanishing fluctuation in $L^2$. Along the uniform partition of $[0,t]$
 into $n$ pieces of width $\Delta=t/n$,
 \[
-  \Bigl\lVert\sum_k(B_{s_{k+1}}-B_{s_k})^2-t\Bigr\rVert_{L^2(\mu)}^2=\frac{2t^2}{n}\longrightarrow0
-  \qquad(\text{\lean{sum_increment_sq_sub_sq_integral}, \lean{tendsto_qv}}).
+  \Bigl\lVert\sum_k(B_{s_{k+1}}-B_{s_k})^2-t\Bigr\rVert_{L^2(\mu)}^2
+    =\frac{2t^2}{n}\longrightarrow0.
 \]
-The value is exact, not asymptotic: for any partition $0=s_0\le\dots\le s_n$ the mean-square error is
-$\sum_k2(s_{k+1}-s_k)^2$ (\lean{sum_increment_sq_sub_sq_integral}), which is $2t^2/n$ for the uniform one. Writing $Y_k=(B_{s_{k+1}}-B_{s_k})^2-\Delta$ for the centred squared
+For any partition $0=s_0\le\dots\le s_n$ the mean-square error is
+$\sum_k2(s_{k+1}-s_k)^2$ (\lean{sum_increment_sq_sub_sq_integral}), which is $2t^2/n$ for a
+uniform partition (\lean{tendsto_qv}). Writing $Y_k=(B_{s_{k+1}}-B_{s_k})^2-\Delta$ for the centred squared
 increment, the $Y_k$ over disjoint intervals are independent, so the cross terms vanish and
 $\E[(\sum_kY_k)^2]=\sum_k\E[Y_k^2]$. Each term is the Gaussian kurtosis,
 $\E[Y_k^2]=\E[(B_{s_{k+1}}-B_{s_k})^4]-\Delta^2=3\Delta^2-\Delta^2=2\Delta^2$, using $\E[X^4]=3(\operatorname{Var}X)^2$ for
@@ -613,7 +600,7 @@ such that $\mu$-almost surely
 \]
 \end{theorem}
 
-\begin{leancode}[caption={It\^o's formula, bounded-derivative class (\texttt{Foundations/ItoFormulaCLM}).},label=lst:itobdd]
+\begin{leancode}[caption={It\^o's formula, bounded-derivative class (\texttt{ItoFormulaCLM}).},label=lst:itobdd]
 theorem ito_formula_L2_bddDeriv
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous (fun s : ℝ≥0 ↦ B s ω))
     (T : ℝ≥0) {f f' f'' f''' : ℝ → ℝ}
@@ -621,7 +608,7 @@ theorem ito_formula_L2_bddDeriv
     (hf'' : ∀ x, HasDerivAt f'' (f''' x) x)
     {C1 : ℝ} (hf1 : ∀ x, |f' x| ≤ C1) {C2 : ℝ} (hf2 : ∀ x, |f'' x| ≤ C2)
     {C3 : ℝ} (hf3 : ∀ x, |f''' x| ≤ C3) :
-    ∃ gf' : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+    ∃ gf' : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       (⇑gf' =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦ f' (B z.1 z.2)) ∧
       (fun ω ↦ f (B T ω) - f (B 0 ω)) =ᵐ[μ]
         (fun ω ↦ (itoIntegralCLM hB T hBmeas gf') ω
@@ -798,7 +785,7 @@ surely,
 \]
 \end{theorem}
 
-\begin{leancode}[caption={It\^o's formula without growth conditions (\texttt{Foundations/ItoFormulaUnrestrictedLocMart}).},label=lst:unrestricted]
+\begin{leancode}[caption={It\^o's formula without growth conditions (\texttt{ItoFormulaUnrestrictedLocMart}).},label=lst:unrestricted]
 theorem ito_formula_unrestricted (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
     {f f_t f_x f_xx : ℝ → ℝ → ℝ}
@@ -839,7 +826,7 @@ jointly continuous and the drift primitive is continuous in its upper limit, and
 for it by construction. It is adapted to the null-augmented filtration: the drift primitive is $\F_t$-measurable
 because, after clamping the integrand's time to $[0,t]$, the integrand is a Carath\'eodory function (continuous in
 $s$, $\F_t$-measurable in $\omega$), hence jointly measurable, and its integral is measurable
-(\lean{StronglyMeasurable.integral_prod_right}). The local-martingale property is not proved by a second truncation
+(measurability of the parameter integral). The local-martingale property is not proved by a second truncation
 of $f$. It comes from the process form of It\^o's formula for an It\^o process with unbounded continuous adapted
 coefficients (\cref{sec:itoprocess}), applied to $B$ itself as the process with $\sigma=1$ and $b=0$: that formula
 supplies a continuous local martingale indistinguishable from $M$ on every $[0,T]$. Stopped at $\sigma_N$, the path of
@@ -867,12 +854,12 @@ first for bounded coefficients and then for continuous adapted coefficients with
 \paragraph{Quadratic variation of an It\^o process}
 For $X=X_0+A+\sigma\bulletB B$ with a drift path $A$ Lipschitz in time uniformly in $\omega$, the squared-increment
 sums along the uniform partition converge to $\int_0^T\sigma_s^2\,\dd s$: in $L^2$ for constant $\sigma$
-(\file{ItoProcessQV}), and in $L^1$ for $\sigma$ bounded, adapted and continuous in time, with the weighted
+(\file{Probability/Brownian/Ito/ItoProcessQV}), and in $L^1$ for $\sigma$ bounded, adapted and continuous in time, with the weighted
 form $\sum_kw(t_k)(\Delta X_k)^2\to\int_0^Tw\sigma^2\,\dd s$ for bounded adapted weights with almost surely
 continuous paths. The drift contributes nothing. The proof splits $(\Delta X_k)^2$ around the frozen increment
 $\sigma(t_k)\Delta B_k$: the freezing defects $D_k=\Delta M_k-\sigma(t_k)\Delta B_k$ of $M=\sigma\bulletB B$ are
 orthogonal It\^o integrals whose sum is the error of the frozen Riemann sum, so $\sum_k\norm{D_k}^2\to0$
-(\file{AdaptedStochasticIntegralFreezing}), and what remains is the weighted quadratic variation of $B$. The
+(\file{Probability/Brownian/Ito/AdaptedStochasticIntegralFreezing}), and what remains is the weighted quadratic variation of $B$. The
 $L^1$ mode is a limitation of the method: an $L^2$ bound on the freezing part would need fourth moments of
 $\sigma\bulletB B$.
 
@@ -880,7 +867,7 @@ $\sigma\bulletB B$.
 For $M=\varphi\bulletB B$ and a bounded predictable weight $w$ whose paths are almost surely continuous on $[0,T]$,
 the sums $\sum_kw(t_k)(M_{t_{k+1}}-M_{t_k})$ converge in mean square to the integral of $w$ against $M$
 (\cref{sec:against}), which is the It\^o integral against $B$ of the class of $\varphi w$
-(\file{AdaptedRiemannStieltjes}). The route goes through $L^2(\langle M\rangle)$: each sum is the integral
+(\file{Probability/Brownian/AdaptedRiemannStieltjes}). The route goes through $L^2(\langle M\rangle)$: each sum is the integral
 against $M$ of a left-endpoint step process, the step processes converge to $w$ by dominated convergence, and
 the isometry against $M$ carries the convergence over. No path regularity of $\varphi$ is needed.
 
@@ -994,13 +981,13 @@ Equivalently, the range of $\ito_T$ together with the constants is the whole of 
 centred part of $L^2(\F^B_T)$ (\lean{itoIsometryEquiv}).
 \end{theorem}
 
-\begin{leancode}[caption={Martingale representation, terminal form (\texttt{Foundations/MartingaleRepresentation}).},label=lst:mrt]
+\begin{leancode}[caption={Martingale representation, terminal form (\texttt{MartingaleRepresentation}).},label=lst:mrt]
 theorem exists_itoIntegral_representation (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
     (F : Lp ℝ 2 μ)
     (hFmeas : AEStronglyMeasurable[ItoIntegralL2.natFiltration hBmeas T] (⇑F) μ) :
-    ∃! φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+    ∃! φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       (⇑F) =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + itoIntegralCLM hB T hBmeas φ ω
 \end{leancode}
 
@@ -1036,7 +1023,7 @@ $L^2(\langle M\rangle)$ to $\HT$:
   \int\psi\,\dd M=\ito_T(\psi\varphi),\qquad\Bigl\lVert\int\psi\,\dd M\Bigr\rVert_{L^2(\mu)}=\norm{\psi}_{L^2(\langle M\rangle)}
 \]
 (\lean{itoIntegralAgainstCLM}, \lean{norm_itoIntegralAgainstCLM}). The chain rule is thus how the object is built; Mathlib has the multiplication isometry only for $p=1$, so the
-$p=2$ case is proved here (\file{LpMulIsometry}). What identifies the result as \emph{the} integral against $M$ is the
+$p=2$ case is proved here (\file{Probability/Analysis/LpMulIsometry}). What identifies the result as \emph{the} integral against $M$ is the
 Riemann--Stieltjes value on elementary integrands, $\int Z\ind_{(a,b]}\,\dd M=Z(M_b-M_a)$ for bounded
 $\F_a$-measurable $Z$ (\lean{itoIntegralAgainst_elementary}), together with uniqueness among continuous linear maps
 with those values (\lean{itoIntegralAgainst_unique}).
@@ -1063,7 +1050,7 @@ filtration, and as domain the processes indistinguishable from a predictable pro
 $\langle M\rangle$, is a stochastic integral in the sense of \texttt{BrownianMotion}.
 \end{theorem}
 
-\begin{leancode}[caption={The characterisation (\texttt{Foundations/StochasticIntegralCharacterisation}).},label=lst:char]
+\begin{leancode}[caption={The characterisation (\texttt{StochasticIntegralCharacterisation}).},label=lst:char]
 theorem isStochasticIntegral (hB : IsPreBrownianReal B μ) :
     IsStochasticIntegral μ (integrator T hBmeas φ hB) (natFiltration hBmeas)
       (sIntegral T hBmeas φ hB) (domain T hBmeas φ)
@@ -1100,20 +1087,23 @@ $\exp(aM_t-a^2t/2)$, hence Brownian motion by characteristic functions. Processe
 almost surely, or started at zero only almost surely, and the multi-dimensional statement are not covered.
 
 \paragraph{Girsanov's theorem}
-For a bounded predictable drift $\theta$, $\abs{\theta}\le C$, and a horizon $T$, let
-$\frac{\dd Q}{\dd\mu}=\exp\bigl(-\ito_T(\theta)-\frac12\int_0^T\theta_s^2\,\dd s\bigr)$ and
-$B^\theta_u=B_u+D_u$ with $D$ the continuous modification of the drift integral $\int_0^u\theta_s\,\dd s$ (frozen at
-its value at $T$ after $T$). Under $Q$, $B^\theta$ starts at $0$, has increments $B^\theta_t-B^\theta_s\sim N(0,t-s)$,
-and every increment is independent of $\F^B_s$, for all $s\le t$ in $\R_{\ge0}$, so $B^\theta$ is a pre-Brownian
-motion for the natural filtration of $B$ (\lean{Btheta_isFilteredPreBrownian_predictable_of_bdd}). If moreover $B$ has
-almost surely continuous paths, then so has $B^\theta$ under $Q$, and $B^\theta$ is a Brownian motion
-(\lean{Btheta_isBrownianReal_predictable_of_bdd}). An earlier version of this statement fixed only the
-finite-dimensional laws of $B^\theta$ on $[0,T]$ (\lean{Btheta_isQBrownianMotion_predictable_of_bdd}); that result is
-the last rung of a ladder (constant, simple adapted, continuous adapted, bounded predictable $\theta$) whose rungs
-share one lemma: any process supplying its own exponential martingale under $Q$ has the Brownian
-finite-dimensional laws on $[0,T]$ (\lean{isQBrownianMotion_of_expMartingale}), by characteristic functions, with no
-adapted-integrand It\^o formula. The measure $Q$ depends on $T$. The general case under Novikov's condition is not
-formalized.
+Let $\theta$ be strongly predictable for the natural filtration of $B$, and let $\theta^2$
+be time-integrable on $(0,T]$ outside a $\mu$-null set. Under
+$\E_\mu[\exp(\frac12\int_0^T\theta_s^2\,\dd s)]<\infty$, the theorem constructs the
+class $\varphi\in\HT$ of $\theta$ and a probability measure $Q$ with
+\[
+  \frac{\dd Q}{\dd\mu}
+    =\exp\left(-\ito_T(\varphi)-\tfrac12\int_0^T\theta_s^2\,\dd s\right).
+\]
+With the adapted modification of the integrated drift, $B^\theta=B+\int\theta\,\dd s$
+starts at zero and has Gaussian independent increments on $[0,T]$ under $Q$. For
+$s\le t\le T$ its increment is independent of the original $\F^B_s$
+(\lean{girsanov_of_novikov}). The proof uses the bounded predictable change of measure
+through truncation, an exponential moment bound and passage to the limit. The bounded-drift
+theorem also gives a Brownian process with almost surely continuous paths when the original
+driver has that regularity (\lean{Btheta_isBrownianReal_predictable_of_bdd}).
+The Novikov statement is at the fixed horizon. The assertion
+$\E_\mu[Z_t\mid\F_s]=Z_s$ for the density process itself is a separate step.
 
 \paragraph{Stochastic differential equations}
 For Lipschitz $b$ and $\sigma$, with constants $L_b$ and $L_\sigma$, and $B$ with every path continuous, the Picard map
@@ -1180,8 +1170,12 @@ processes with adapted coefficients it is proved as an identity of processes for
 (\cref{thm:process}), with continuous adapted $\sigma$ and $b$ and no bound on them, at a horizon $T$ fixed in
 advance; the stochastic term is the glued integral, not an $L^2$ integral. It is not proved for a random
 initial value, on $T=\infty$, for a semimartingale not built from $B$, or for a function of two such processes other
-than the product $xy$ (\cref{thm:product}). The multi-dimensional formula is recorded in the library only as a reduced
-core, whose hypotheses include its conclusion.
+than the product $xy$ (\cref{thm:product}) within this construction. The finite-family
+modules give a separate theorem for a finite Brownian family on a common filtration with
+continuous, independent driver paths, joint future increments independent of the filtration
+at each date, and tests with bounded derivatives (\lean{ito_formula_stochasticIntegral}).
+The stopped $C^2$ version stops at exit from a ball and asserts existence of the martingale term
+(\lean{ito_formula_stopped}).
 
 \paragraph{Completeness, not the usual conditions}
 The pathwise local martingales live on the null-augmented filtration: completeness, which the continuous modification
@@ -1194,8 +1188,8 @@ quadratic variation is formalized; L\'evy's characterisation avoids it by taking
 hypothesis.
 
 \paragraph{Representation, Girsanov, equations}
-The explicit form of the representing integrand (Clark--Ocone) is open. Girsanov's theorem is proved for bounded
-predictable drift; the Novikov-condition version and the general Girsanov theorem are recorded only as reduced cores.
+The explicit form of the representing integrand (Clark--Ocone) is open. The Novikov change of
+measure here is for one Brownian driver and its natural filtration, up to the chosen horizon.
 Stochastic differential equations have existence and uniqueness on every horizon in the predictable $L^2$ space, but
 a sample-path solution is constructed only on short horizons, where the Picard map is a contraction; and the
 converse direction of the continuous-time fundamental theorem of asset pricing is open in the parent
@@ -1232,19 +1226,17 @@ integral on $[0,T]$ as its restriction; the integral as a continuous $L^2$ marti
 structure, its range (martingale representation) and its uniqueness (agreement with the upstream axiomatic integral);
 It\^o's formula in $L^2$ under bounded or exponentially growing derivatives, as a process, and for It\^o processes with
 continuous adapted coefficients, bounded or not, as an identity of processes; and the pathwise object, a
-continuous local martingale on the half-line, to which It\^o's formula extends without any growth condition. To our
-knowledge it is the first machine-checked It\^o calculus in any proof assistant. It is also the layer the parent
-library~\cite{CoelhoLibrary} stands on, where the integral and the formula are consumed to construct, rather than assume,
-objects of continuous-time pricing: the dynamic change of measure, the replicating hedge, and the discounted price
-as an It\^o integral. The boundaries of \cref{sec:scope} (general semimartingale integrators, the
-localized integrand class, pathwise quadratic variation, and the multi-dimensional formula) mark where the formalized
-theory currently ends.
+continuous local martingale on the half-line. The parent library~\cite{CoelhoLibrary} uses the
+integral and formula in the change of measure, the replicating hedge and the discounted
+price process. The compound-Poisson jump-diffusion construction belongs to the wider
+library. The It\^o--L\'evy change-of-variables theorem for that process remains a separate
+frontier result. \Cref{sec:scope} gives the assumptions of the Brownian results presented here.
 
 \paragraph{Provenance}
-The Lean development was written by the author with an AI coding assistant (Claude Code), as recorded in the
-repository's provenance file; every proof is checked by the Lean kernel and passes the gates of \cref{sec:setting}
-unchanged. This manuscript was revised with the same assistant, and its statements were checked against the Lean
-sources of release \texttt{v1.11.0}.
+Raphael Coelho authored the formalizations discussed here. The BrownianMotion package led by
+R\'emy Degenne supplies the Brownian and stochastic-integration interfaces used throughout.
+The library's formalization metadata describes AI assistance. The present manuscript was
+checked against the Lean sources at \texttt{cb223138}.
 
 %======================================================================
 \appendix
@@ -1256,32 +1248,32 @@ sources of release \texttt{v1.11.0}.
 \toprule
 Result & Lean name & Module / benchmark entry \\
 \midrule
-Rectangle $\pi$-system & \lean{isPiSystem_predictableRect} & \file{ItoIntegralHorizonDense} \\
-Generation & \lean{generateFrom_predictableRect} & \file{ItoIntegralHorizonDense} \\
-Density & \lean{simpleAssemblyHorizon_denseRange} & \file{ItoIntegralHorizonDense} \\
-Unbounded horizon & \lean{itoIntegralL2}, \lean{itoIntegralL2_norm} & \file{ItoIntegralL2Dense} / \bench{sc-ito-infinite-horizon-isometry} \\
-The It\^o integral, isometry & \lean{itoIntegralCLM}, \lean{itoIntegralCLM_norm} & \file{ItoIntegralCLM} \\
-Keystone $\ito_T(g_B)$ & \lean{itoIntegralCLM_brownian} & \file{ItoIntegralBrownian} \\
-Wiener integral is the It\^o integral & \lean{wienerIntegralLp_eq_itoIntegralCLM} & \file{WienerIntegralIto} / \bench{mf-wiener-integral-is-ito-integral} \\
-Conditional increments & \lean{condExp_adapted_mul_increment} & \file{ItoIntegralProcessMartingale} \\
-Key identity (\cref{thm:key}) & \lean{itoProcessCLM_eq_condExpL2} & \file{ItoIntegralProcessGeneral} \\
-Martingale property & \lean{itoIntegralProcessGen_isMartingale} & \file{ItoIntegralProcessGeneral} \\
-Time-indexed isometry & \lean{itoProcessCLM_norm_sq} & \file{ItoIntegralProcessIsometry} / \bench{sc-ito-general-time-isometry} \\
-QV in $L^2$, in mean & \lean{tendsto_qv}, \lean{qv_equals_t} & \file{QuadraticVariationL2}, \file{BrownianQuadraticVariation} / \bench{sc-thm-6.1.1} \\
-Weighted QV & \lean{tendsto_weighted_qv_process} & \file{WeightedQuadraticVariation} \\
-It\^o, bounded (\cref{thm:ito-bdd}) & \lean{ito_formula_L2_bddDeriv} & \file{ItoFormulaCLM} / \bench{sc-thm-7.1.1} \\
-It\^o, time-dependent (\cref{thm:ito-td}) & \lean{ito_formula_td_L2_bddDeriv} & \file{ItoFormulaTD} / \bench{sc-thm-7.1.2} \\
-It\^o as a process & \lean{ito_formula_td_process} & \file{ItoFormulaProcess} / \bench{sc-ito-formula-td-process} \\
-It\^o, exponential growth (\cref{thm:ito-growth}) & \lean{ito_formula_td_localized} & \file{ItoFormulaLocalized} / \bench{sc-ito-formula-localized} \\
-GBM; discounted GBM & \lean{ito_formula_gbm}, \lean{discountedGBM_eq_itoIntegral} & \file{ItoFormulaGBM} / \bench{sc-ito-formula-gbm}, \bench{sc-discounted-gbm-ito} \\
-Expectation It\^o & \lean{expectation_ito} & \file{FeynmanKacHeatEquation} \\
-Continuous modification & \lean{exists_continuous_modification_itoProcess} & \file{ItoIntegralProcessContinuousModification} \\
-Local martingale on $[0,T]$ & \lean{exists_continuous_localMartingale_modification} & \file{ItoIntegralProcessLocalMartingaleGeneral} \\
-Local martingale on $\R_{\ge0}$ & \lean{exists_continuous_localMartingale_modification_infinite} & \file{ItoIntegralProcessLocalMartingaleInfinite} / \bench{sc-ito-infinite-local-martingale} \\
-It\^o, no growth (\cref{thm:unrestricted}) & \lean{ito_formula_unrestricted} & \file{ItoFormulaUnrestrictedLocMart} / \bench{sc-ito-formula-unrestricted-islocalmartingale} \\
-Exit times & \lean{exitTime} & \file{ExitTime} \\
-It\^o, constant coefficients & \lean{ito_formula_itoProcess} & \file{ItoFormulaItoProcess} / \bench{sc-ito-formula-ito-process} \\
-It\^o, bounded adapted coefficients (\cref{thm:adapted}) & \lean{ito_formula_adapted} & \file{ItoFormulaAdaptedTD} / \bench{sc-ito-formula-adapted} \\
+Rectangle $\pi$-system & \lean{isPiSystem_predictableRect} & \file{Probability/Brownian/Ito/Filtered/CommonPredictable} \\
+Generation & \lean{generateFrom_predictableRect} & \file{Probability/Brownian/Ito/Filtered/CommonPredictable} \\
+Density & \lean{simpleAssemblyT_denseRange} & \file{Probability/Brownian/Ito/Filtered/CommonPredictable} \\
+Unbounded horizon & \lean{itoIntegralL2}, \lean{itoIntegralL2_norm} & \file{Probability/Brownian/Ito/ItoIntegralL2Dense} / \bench{sc-ito-infinite-horizon-isometry} \\
+The It\^o integral, isometry & \lean{itoIntegralCLM}, \lean{itoIntegralCLM_norm} & \file{Probability/Brownian/Ito/ItoIntegralCLM} \\
+Keystone $\ito_T(g_B)$ & \lean{itoIntegralCLM_brownian} & \file{Probability/Brownian/Ito/ItoIntegralBrownian} \\
+Wiener integral is the It\^o integral & \lean{wienerIntegralLp_eq_itoIntegralCLM} & \file{Probability/Brownian/Wiener/WienerIntegralIto} / \bench{mf-wiener-integral-is-ito-integral} \\
+Conditional increments & \lean{condExp_adapted_mul_increment} & \file{Probability/Brownian/Ito/Filtered/CommonProcessMartingale} \\
+Key identity (\cref{thm:key}) & \lean{itoProcessCLM_eq_condExpL2} & \file{Probability/Brownian/Ito/ItoIntegralProcessGeneral} \\
+Martingale property & \lean{itoIntegralProcessGen_isMartingale} & \file{Probability/Brownian/Ito/ItoIntegralProcessGeneral} \\
+Time-indexed isometry & \lean{itoProcessCLM_norm_sq} & \file{Probability/Brownian/Ito/ItoIntegralProcessIsometry} / \bench{sc-ito-general-time-isometry} \\
+QV in $L^2$, in mean & \lean{tendsto_qv}, \lean{qv_equals_t} & \file{Probability/Brownian/QuadraticVariationL2}, \file{Probability/Brownian/BrownianQuadraticVariation} / \bench{sc-thm-6.1.1} \\
+Weighted QV & \lean{tendsto_weighted_qv_process} & \file{Probability/Brownian/WeightedQuadraticVariation} \\
+It\^o, bounded (\cref{thm:ito-bdd}) & \lean{ito_formula_L2_bddDeriv} & \file{Probability/Brownian/Ito/ItoFormulaCLM} / \bench{sc-thm-7.1.1} \\
+It\^o, time-dependent (\cref{thm:ito-td}) & \lean{ito_formula_td_L2_bddDeriv} & \file{Probability/Brownian/Ito/ItoFormulaTD} / \bench{sc-thm-7.1.2} \\
+It\^o as a process & \lean{ito_formula_td_process} & \file{Probability/Brownian/Ito/ItoFormulaProcess} / \bench{sc-ito-formula-td-process} \\
+It\^o, exponential growth (\cref{thm:ito-growth}) & \lean{ito_formula_td_localized} & \file{Probability/Brownian/Ito/ItoFormulaLocalized} / \bench{sc-ito-formula-localized} \\
+GBM; discounted GBM & \lean{ito_formula_gbm}, \lean{discountedGBM_eq_itoIntegral} & \file{Probability/Brownian/Ito/ItoFormulaGBM} / \bench{sc-ito-formula-gbm}, \bench{sc-discounted-gbm-ito} \\
+Expectation It\^o & \lean{expectation_ito} & \file{Probability/Gaussian/FeynmanKacHeatEquation} \\
+Continuous modification & \lean{exists_continuous_modification_itoProcess} & \file{Probability/Brownian/Ito/ItoIntegralProcessContinuousModification} \\
+Local martingale on $[0,T]$ & \lean{exists_continuous_localMartingale_modification} & \file{Probability/Brownian/Ito/ItoIntegralProcessLocalMartingaleGeneral} \\
+Local martingale on $\R_{\ge0}$ & \lean{exists_continuous_localMartingale_modification_infinite} & \file{Probability/Brownian/Ito/ItoIntegralProcessLocalMartingaleInfinite} / \bench{sc-ito-infinite-local-martingale} \\
+It\^o, no growth (\cref{thm:unrestricted}) & \lean{ito_formula_unrestricted} & \file{Probability/Brownian/Ito/ItoFormulaUnrestrictedLocMart} / \bench{sc-ito-formula-unrestricted-islocalmartingale} \\
+Exit times & \lean{exitTime} & \file{Probability/Brownian/ExitTime} \\
+It\^o, constant coefficients & \lean{ito_formula_itoProcess} & \file{Probability/Brownian/Ito/ItoFormulaItoProcess} / \bench{sc-ito-formula-ito-process} \\
+It\^o, bounded adapted coefficients (\cref{thm:adapted}) & \lean{ito_formula_adapted} & \file{Probability/Brownian/Ito/ItoFormulaAdaptedTD} / \bench{sc-ito-formula-adapted} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -1292,28 +1284,28 @@ It\^o, bounded adapted coefficients (\cref{thm:adapted}) & \lean{ito_formula_ada
 \toprule
 Result & Lean name & Module / benchmark entry \\
 \midrule
-Integral, unbounded continuous adapted & \lean{exists_continuous_localMartingale_localItoIntegral} & \file{ItoIntegralLocalisedLocalMartingale} / \bench{sc-ito-integral-unbounded-local-martingale} \\
-Integral, predictable a.s.\ continuous & \lean{exists_continuous_localMartingale_predItoIntegral} & \file{ItoIntegralLocalisedPredictable} / \bench{sc-ito-integral-predictable-ae-continuous} \\
-It\^o process, unbounded (\cref{thm:process}) & \lean{ito_formula_adapted_unbounded_process}, \lean{ito_formula_adapted_unbounded_C2_process}, \lean{exists_localMartingale_ito_formula} & \file{ItoFormulaAdaptedProcess} / \bench{sc-ito-formula-adapted-process} \\
-Product rule (\cref{thm:product}) & \lean{ito_product_rule_process} & \file{ItoProductRule} / \bench{sc-ito-product-rule} \\
-Representation (\cref{thm:mrt}) & \lean{exists_itoIntegral_representation}, \lean{itoIntegralCLM_surjective_onto_centered}, \lean{itoIsometryEquiv} & \file{MartingaleRepresentation} \\
-Representation, process form & \lean{martingale_representation} & \file{MartingaleRepresentation} / \bench{gir-thm-9.3.4} \\
-Integral against $\varphi\bulletB B$ & \lean{itoIntegralAgainstCLM}, \lean{itoIntegralAgainst_elementary} & \file{ItoIntegralAgainstMartingale} / \bench{sc-ito-integral-band} \\
-Bracket, conditional & \lean{condExp_band_second_moment} & \file{PointwiseBracket} / \bench{sc-bracket-conditional} \\
-Characterisation (\cref{thm:char}) & \lean{isStochasticIntegral} & \file{StochasticIntegralCharacterisation} / \bench{sc-ito-is-stochastic-integral} \\
-L\'evy's characterisation & \lean{isBrownianReal_of_localMartingale}, \lean{isFilteredPreBrownian_of_localMartingale} & \file{LevyCharacterization} / \bench{sc-thm-9.1.1} \\
-Girsanov, finite-dimensional laws & \lean{Btheta_isQBrownianMotion_predictable_of_bdd} & \file{GirsanovPredictableTheta} / \bench{gir-thm-9.1.8-predictable} \\
-Girsanov, for the filtration & \lean{Btheta_isFilteredPreBrownian_predictable_of_bdd}, \lean{Btheta_isBrownianReal_predictable_of_bdd} & \file{GirsanovFiltered} / \bench{gir-filtered-brownian-predictable}, \bench{gir-brownian-continuous-predictable} \\
-SDE, short horizon & \lean{picardMap_exists_unique_fixedPoint}, \lean{sde_pathwise_decomposition} & \file{SDEExistence}, \file{SDEPathwise} / \bench{sde-picard-existence-uniqueness}, \bench{mf-sde-picard-pathwise} \\
-SDE, every horizon & \lean{picardMap_exists_unique_fixedPoint_any_horizon} & \file{SDEExistence} / \bench{sc-sde-existence-any-horizon} \\
-SDE, uniqueness at each time (abstract) & \lean{sde_pathwise_uniqueness} & \file{SDEUniqueness} \\
-Black--Scholes path solves its SDE & \lean{pathAssets_solves_sde} & \file{Contracts/Models/BlackScholesSDE} / \bench{mf-bs-path-solves-sde} \\
-Stochastic Fubini & \lean{stochFubini_ofCLM}, \lean{stochFubini_ito} & \file{StochasticFubini}, \file{StochasticFubiniIto} / \bench{sc-stochastic-fubini-clm}, \bench{sc-stochastic-fubini-ito} \\
-Delta hedge & \lean{bs_delta_hedge_replication} & \file{BlackScholes/DeltaHedge} / \bench{mf-bs-delta-hedge-replication} \\
+Integral, unbounded continuous adapted & \lean{exists_continuous_localMartingale_localItoIntegral} & \file{Probability/Brownian/Ito/ItoIntegralLocalisedLocalMartingale} / \bench{sc-ito-integral-unbounded-local-martingale} \\
+Integral, predictable a.s.\ continuous & \lean{exists_continuous_localMartingale_predItoIntegral} & \file{Probability/Brownian/Ito/ItoIntegralLocalisedPredictable} / \bench{sc-ito-integral-predictable-ae-continuous} \\
+It\^o process, unbounded (\cref{thm:process}) & \lean{ito_formula_adapted_unbounded_process}, \lean{ito_formula_adapted_unbounded_C2_process}, \lean{exists_localMartingale_ito_formula} & \file{Probability/Brownian/Ito/ItoFormulaAdaptedProcess} / \bench{sc-ito-formula-adapted-process} \\
+Product rule (\cref{thm:product}) & \lean{ito_product_rule_process} & \file{Probability/Brownian/Ito/ItoProductRule} / \bench{sc-ito-product-rule} \\
+Representation (\cref{thm:mrt}) & \lean{exists_itoIntegral_representation}, \lean{itoIntegralCLM_surjective_onto_centered}, \lean{itoIsometryEquiv} & \file{Probability/Brownian/MartingaleRepresentation} \\
+Representation, process form & \lean{martingale_representation} & \file{Probability/Brownian/MartingaleRepresentation} / \bench{gir-thm-9.3.4} \\
+Integral against $\varphi\bulletB B$ & \lean{itoIntegralAgainstCLM}, \lean{itoIntegralAgainst_elementary} & \file{Probability/Brownian/Ito/ItoIntegralAgainstMartingale} / \bench{sc-ito-integral-band} \\
+Bracket, conditional & \lean{condExp_band_second_moment} & \file{Probability/Martingales/PointwiseBracket} / \bench{sc-bracket-conditional} \\
+Characterisation (\cref{thm:char}) & \lean{isStochasticIntegral} & \file{Probability/Brownian/Ito/StochasticIntegralCharacterisation} / \bench{sc-ito-is-stochastic-integral} \\
+L\'evy's characterisation & \lean{isBrownianReal_of_localMartingale}, \lean{isFilteredPreBrownian_of_localMartingale} & \file{Probability/Brownian/LevyCharacterization} / \bench{sc-thm-9.1.1} \\
+Girsanov under Novikov & \lean{girsanov_of_novikov} & \file{Probability/Brownian/Girsanov/NovikovGirsanov} / \bench{gir-emm-predictable-novikov} \\
+Girsanov, for the filtration & \lean{Btheta_isFilteredPreBrownian_predictable_of_bdd}, \lean{Btheta_isBrownianReal_predictable_of_bdd} & \file{Probability/Brownian/Girsanov/GirsanovFiltered} / \bench{gir-filtered-brownian-predictable}, \bench{gir-brownian-continuous-predictable} \\
+SDE, short horizon & \lean{picardMap_exists_unique_fixedPoint}, \lean{sde_pathwise_decomposition} & \file{Probability/Brownian/SDE/SDEExistence}, \file{Probability/Brownian/SDE/SDEPathwise} / \bench{sde-picard-existence-uniqueness}, \bench{mf-sde-picard-pathwise} \\
+SDE, every horizon & \lean{picardMap_exists_unique_fixedPoint_any_horizon} & \file{Probability/Brownian/SDE/SDEExistence} / \bench{sc-sde-existence-any-horizon} \\
+SDE, uniqueness at each time (abstract) & \lean{sde_pathwise_uniqueness} & \file{Probability/Brownian/SDE/SDEUniqueness} \\
+Black--Scholes path solves its SDE & \lean{pathAssets_solves_sde} & \file{Models/BlackScholes/BlackScholesSDE} / \bench{mf-bs-path-solves-sde} \\
+Stochastic Fubini & \lean{stochFubini_ofCLM}, \lean{stochFubini_ito} & \file{Probability/Brownian/Ito/StochasticFubini}, \file{Probability/Brownian/Ito/StochasticFubiniIto} / \bench{sc-stochastic-fubini-clm}, \bench{sc-stochastic-fubini-ito} \\
+Delta hedge & \lean{bs_delta_hedge_replication} & \file{Models/BlackScholes/DeltaHedge} / \bench{mf-bs-delta-hedge-replication} \\
 \bottomrule
 \end{tabularx}
 \end{center}
-All modules are under \file{MathFin/Foundations/} except those given with a directory. The library contains no \texttt{sorry}.
+Module paths are relative to \file{MathFinLib/}.
 Every theorem in the table is pinned directly by one of the two axiom audits to the three standard axioms, except the
 supporting lemma \lean{isPiSystem_predictableRect}, which is used in the proofs of pinned theorems; definitions are not
 pinned separately.
@@ -1324,7 +1316,7 @@ pinned separately.
 \bibitem{AvigadHolzlSerafin2017} J.~Avigad, J.~H\"olzl, L.~Serafin. A formally verified proof of the central limit theorem.
   \emph{Journal of Automated Reasoning}, 59(4):389--423, 2017.
 \bibitem{BrownianMotionRepo} R.~Degenne et al. \emph{brownian-motion}: a Lean~4 development of Brownian motion and stochastic
-  integrals. \url{https://github.com/RemyDegenne/brownian-motion}, 2024--2026. Consumed at commit \texttt{497e5e2}.
+  integrals. \url{https://github.com/RemyDegenne/brownian-motion}, 2024--2026. Consumed at commit \texttt{5c2a915}.
 \bibitem{CoelhoFTAP} R.~Coelho. The fundamental theorem of asset pricing, formalized in Lean~4. arXiv:2606.28990, 2026.
 \bibitem{CoelhoLibrary} R.~Coelho. A formally verified library of mathematical finance in Lean~4. arXiv:2606.01356, 2026.
 \bibitem{DegenneEtAl2025} R.~Degenne, D.~Ledvinka, E.~Marion, P.~Pfaffelhuber. Formalization of Brownian motion in Lean.

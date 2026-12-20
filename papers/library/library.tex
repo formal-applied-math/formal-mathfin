@@ -6,8 +6,8 @@
 \author{Raphael Coelho\thanks{Independent researcher. ORCID
   \href{https://orcid.org/0009-0001-6601-1023}{0009-0001-6601-1023}.
   Correspondence: \href{mailto:raphaelrrcoelho@gmail.com}{\texttt{raphaelrrcoelho@gmail.com}}.
-  Artifact: \url{https://github.com/formal-applied-math/formal-mathfin}, release \texttt{v1.11.0}.}}
-\date{November 2026}
+  Artifact: \href{https://github.com/formal-applied-math/mathfinlib/tree/cb223138eca0450819f0ebe5437c10e4e02094a4}{MathFinLib at \texttt{cb223138}}.}}
+\date{December 2026}
 
 \hypersetup{pdftitle={A Formally Verified Library of Mathematical Finance in Lean 4},
   pdfauthor={Raphael Coelho}}
@@ -17,25 +17,21 @@
 
 \begin{abstract}
 \noindent
-We describe a library of mathematical finance in the Lean~4 proof assistant, built on Mathlib and the
-\texttt{BrownianMotion} package. Its benchmark records 804 results from the literature, each with a Lean
-statement, a status, and a published account of what the formalization leaves out: 766 are proved in full,
-18 restate an upstream theorem, and 20 are reduced cores that prove less than the result they are named
-after. The library is about 158,000 lines of Lean, contains no \texttt{sorry}, and a build-time audit pins
-every library constant that a benchmark proof cites to Lean's three standard axioms. The It\^o integral is
-constructed rather than assumed. On it the library proves It\^o's formula for $C^2$ functions of It\^o
-processes as an identity of processes, L\'evy's characterisation, martingale representation, Girsanov's theorem for bounded predictable drifts, which yields a Brownian motion for the filtration when the driver's paths are almost surely continuous, and unique
-$L^2$ solutions of Lipschitz stochastic differential equations on every horizon. These results reach the
-contracts a user prices. In a contract language that separates payoffs from models, the Black--Scholes call
-is replicated by its delta hedge up to every date before maturity, and every fixed-dated contract on the
-physical Black--Scholes asset has, under the Girsanov measure of a horizon containing its dates, its risk-neutral value. An audit of faithfulness makes the
-logical status of every claim checkable, and its review has caught what mechanical gates cannot see,
-including a convergence theorem whose hypothesis could never be satisfied. Nearly all of the mathematics is
-classical, and what a formal base over it produces is certified unification of known results; two
-contributed developments, by Robert Martin, address problems the library's own survey had listed as open.
-The contribution is methodological and infrastructural.
+We describe MathFinLib, a Lean~4 library of mathematical finance built on Mathlib and
+BrownianMotion. Its corpus records 1,173 statements with their Lean proofs and scopes:
+1,124 full formalizations, 19 wrappers of upstream theorems and 30 reduced cores. The
+library constructs the Brownian It\^o integral and proves It\^o's formula, martingale
+representation and Girsanov's theorem under Novikov's condition in the natural-filtration
+setting. In discrete time it proves the Dalang--Morton--Willinger theorem for finitely many
+assets on a general filtered probability space. A shared market and contract interface
+carries these results to valuation. In the Black--Scholes family the price is a contract
+value in a specified model, with its closed form proved on the appropriate domain.
+The same pricing framework accommodates the discrete discounted-gains recursion and
+term-structure examples. The build pins the axioms of every library constant cited by the
+corpus, and a compiled dependency audit tracks how prices connect to the shared pricing
+functional. We give examples of refactoring that make mathematical relationships explicit
+and of statement reviews that exposed gaps invisible to kernel checking.
 \end{abstract}
-
 %======================================================================
 \section{Introduction}
 
@@ -59,35 +55,27 @@ claims.
 
 This paper describes a library that is broad, deep in its continuous-time foundations, and audited for
 faithfulness. It covers thirteen areas, from the It\^o integral to quantitative risk management, and the state
-reported here is release \texttt{v1.11.0} of November 2026. Its It\^o calculus and its fundamental theorems of asset
+reported here is MathFinLib commit \texttt{cb223138}. Its It\^o calculus and its fundamental theorems of asset
 pricing are treated in detail in two companion papers~\cite{CoelhoIto,CoelhoFTAP}; this one describes the
 library as a whole, the principles that keep it coherent, the path from its foundations to the contracts it
 prices, and the audit that keeps it honest.
 
-\paragraph{Changes from the third version}
-The corpus has grown from 330 to 804 entries and the library from about 52,000 to about 158,000 lines. New since
-the third version are, in continuous time, martingale representation and market completeness, It\^o's formula for
-It\^o processes with continuous adapted coefficients as an identity of processes, the product rule, L\'evy's
-characterisation, Girsanov's theorem for the filtration, stochastic differential equations on every horizon,
-stochastic Fubini and the agreement of the integral with the \texttt{BrownianMotion} package's stochastic integral;
-in discrete time, the reduction of the Dalang--Morton--Willinger theorem to its one-period conditional form and the
-second fundamental theorem on finite spaces; and, for users, a contract layer on which the delta hedge and the change
-of measure are theorems about contract values (\cref{sec:contracts}). Jump-diffusions, a quantitative-risk-management
-benchmark, fixed income and credit have grown, and two contributed developments have been added
-(\cref{sec:provenance}). Some results the library already contained, among them It\^o's formula under exponential
-growth, are reported here for the first time. The audit now pins every cited constant rather than a curated list,
-and the kernel replay, which could not run at the third version, completes. Several statements of the third version
-are corrected here: the gloss of the reduced-core tier (\cref{sec:audit}), the list of instances of the Garman normal
-form and the account of the survival identity (\cref{sec:architecture}), the status of the binomial limit, whose
-stated hypothesis was unsatisfiable at the time (\cref{sec:vacuity}), and the description of the integral
-$\int B\,\dd B$ (\cref{sec:depth}).
-
+\paragraph{Changes from the previous version}
+The corpus grew from 804 to 1,173 entries. The library now proves the conditional step and
+the several-asset discrete-time theorem of Dalang, Morton and Willinger. Its predictable
+Novikov theorem establishes terminal normalisation and the Brownian law of the
+drift-corrected process on the horizon. The source tree follows the dependency order
+probability, contracts, market pricing, then the applied model families. The main model
+prices pass through a common valuation functional. The discounted cash-flow results,
+rate models and volatility examples now use that same language where their hypotheses meet
+the pricing interface. The mechanical and editorial checks are described
+in \cref{sec:audit,sec:evaluation}.
 %======================================================================
 \section{Contributions}\label{sec:contributions}
 
 \begin{enumerate}[label=(\arabic*)]
-\item \emph{Breadth on one foundation} (\cref{sec:breadth}). To our knowledge the broadest formalization of
-  mathematical finance in any proof assistant: thirteen areas and 804 catalogued results on one set of
+\item \emph{Breadth on one foundation} (\cref{sec:breadth}). The corpus reports 1,173 results across
+  thirteen areas of mathematical finance and probability on one set of
   definitions, with cross-module reuse rather than per-instrument re-derivation.
 \item \emph{Depth in continuous time} (\cref{sec:depth}). The It\^o integral is constructed as an isometry, and
   It\^o's formula, L\'evy's characterisation, martingale representation, Girsanov's theorem and stochastic
@@ -111,8 +99,8 @@ $\int B\,\dd B$ (\cref{sec:depth}).
 
 Formalized finance has appeared mostly at formal-methods venues. \Cref{tab:related} compares the nearest
 precedents along the two axes the prior art leaves open. Nagy's derivation~\cite{Nagy2026} is the closest, and
-the library builds on it directly: three modules (\file{Foundations/DiscreteIto.lean}, \file{FTAPTwoState.lean},
-\file{ItoLemma.lean}) adapt its discrete It\^o, two-state fundamental theorem and structural-drift framework, with
+the library builds on it directly: three modules (\file{Probability/Discrete/DiscreteIto}, \file{Pricing/FTAP/FTAPTwoState},
+\file{Probability/Brownian/Ito/ItoLemma}) adapt its discrete It\^o, two-state fundamental theorem and structural-drift framework, with
 attribution in their headers. Where Nagy machine-checks one It\^o-to-Black--Scholes path and stops at the
 continuous It\^o integral, this library constructs that integral and sets the same derivation inside a
 comprehensive, audited development. The work of Echenim, Guiol and Peltier~\cite{EchenimPeltier2017,EchenimGuiolPeltier2020}
@@ -129,7 +117,7 @@ integral rather than a stochastic integral.
  & this work & Nagy (2026) & Echenim et al.\ (2017--20) \\
 \midrule
 prover & Lean~4 & Lean~4 & Isabelle/HOL \\
-scope & 13 areas, 804 results & one derivation (It\^o to Black--Scholes) & binomial and CRR models, completeness \\
+scope & 13 areas, 1,173 entries & one derivation (It\^o to Black--Scholes) & binomial and CRR models, completeness \\
 continuous It\^o integral & constructed & structurally verified & not applicable (discrete time) \\
 risk-neutral measure & derived by a change of measure & derived in a two-state market & discrete-time model \\
 faithfulness audit & four tiers, per-entry disclosure, axiom gates & not part of the work & not part of the work \\
@@ -168,24 +156,20 @@ Stochastic calculus & The It\^o integral as an isometry (\lean{itoIntegralCLM}) 
   formula without growth conditions, up to a continuous local martingale (\lean{ito_formula_unrestricted}), and for It\^o processes with
   continuous adapted coefficients as an identity of processes (\lean{ito_formula_adapted_unbounded_C2_process}); the product
   rule (\lean{ito_product_rule_process}); L\'evy's characterisation (\lean{isBrownianReal_of_localMartingale}); martingale
-  representation; Girsanov's theorem for bounded predictable drifts (\lean{Btheta_isFilteredPreBrownian_predictable_of_bdd});
+  representation; Girsanov's theorem for predictable drifts under Novikov's condition (\lean{girsanov_of_novikov});
   Lipschitz SDEs on every horizon (\lean{picardMap_exists_unique_fixedPoint_any_horizon}); stochastic Fubini for any
   continuous linear integral (\lean{stochFubini_ofCLM}); the heat-equation link of Feynman--Kac~\cite{CoelhoIto}. \\
-No-arbitrage & The fundamental theorem over several periods on a finite probability space of full support with one risky asset
-  (\lean{ftap_discrete}) and, with full information at the horizon, the second theorem there (\lean{ftap_two}); in one period with finitely many assets, on a finite
-  state space and on any probability space (\lean{ftap_one_period_vector})~\cite{CoelhoFTAP}; on any probability space,
-  multi-period no arbitrage is equivalent to no arbitrage in each conditional one-period market
-  (\lean{noArbitrage_iff_noArbitrageLocal}); an equivalent martingale measure excludes arbitrage by simple strategies in
-  continuous time; change of num\'eraire; completeness of the Brownian market with a unique hedge
-  (\lean{exists_replicating_strategy}). \\
-Option pricing & The Black--Scholes call under a lognormal hypothesis that is itself derived from the physical model; its
-  replication by the delta hedge (\lean{bs_delta_hedge_replication}); the Black--Scholes equation from Feynman--Kac
-  (\lean{bsV_satisfies_bs_pde_via_feynmanKac}); Breeden--Litzenberger in second-order form for Black--Scholes and for
-  jump-diffusions with a Gaussian part, and in first-order form for any law with a finite forward; jump-diffusions, assumed
-  as a hypothesis structure: the discounted price is a martingale exactly at the compensated drift
-  (\lean{JumpDiffusionProcess.martingale_iff}); with Gaussian log-jumps at that drift, Merton's 1976 series at every date
-  before maturity (\lean{condExp_call_eq_mertonCallPrice}); Esscher pricing, and incompleteness at one date
-  (\lean{exists_call_esscher_ne_merton}). \\
+No-arbitrage & The first theorem for finitely many assets on a general filtered probability space over
+  a finite discrete horizon (\lean{noArbitrage_iff_exists_isEMM}), and the second theorem for one asset
+  on finite full-support spaces with full terminal information (\lean{ftap_two})~\cite{CoelhoFTAP}.
+  An equivalent martingale measure excludes arbitrage by simple strategies in continuous time.
+  Brownian representation yields existence and uniqueness of the hedge in the natural filtration. \\
+Option pricing & Black--Scholes prices as discounted expectations in the canonical market, with
+  closed forms and the delta hedge (\lean{bs_delta_hedge_replication}); the Black--Scholes PDE and
+  the strike convexity of call prices; Breeden--Litzenberger for Black--Scholes and for jump
+  mixtures with a Gaussian part. The jump-diffusion development constructs a process from
+  Brownian motion and compound-Poisson jumps and proves Merton and Esscher pricing identities
+  in the corresponding models. \\
 Exotic options & The $n$-date geometric Asian call in Black--Scholes form; Margrabe's formula as a Black--Scholes call on the
   price ratio when the ratio is lognormal; the chooser; quanto forwards; variance swaps, with realized variance converging to
   $\sigma^2T$ in $L^2$ for any drift; Stulz's rainbow and the Heynen--Kat barrier only at zero strike or zero correlation. \\
@@ -209,7 +193,7 @@ Area & Representative results \\
 \midrule
 Fixed income, credit & The Vasicek bond price in affine form, with the integrated rate defined through its Wiener
   representation; the zero-coupon bond put for any integrated short rate in Wiener representation
-  (\lean{valueDisc_bondPut_wiener}), with the Vasicek, Hull--White and piecewise-volatility GSR puts as instances; caps as
+  (\lean{value_bondPut_wiener}), with the Vasicek, Hull--White and piecewise-volatility GSR puts as instances; caps as
   sums of caplets; the forward
   measure as a change of num\'eraire; duration and convexity as price derivatives; hazard rates as logarithmic derivatives of
   survival; CDS protection as a contract paying at default; under independence, the first-to-default hazard as the sum of
@@ -242,9 +226,8 @@ Other & A contract language that separates payoffs from pricing models, after Bi
 \label{tab:areas2}
 \end{table}
 
-No individual theorem in the table is new; the mathematics is classical throughout, with the exception of the two
-contributed developments discussed in \cref{sec:provenance}. The contribution is the development as a whole: one
-foundation under all of it, depth where earlier efforts assume, and an audited statement of what each result proves.
+The table combines formalizations of classical results and contributed results identified in \cref{sec:provenance}. The formal definitions and audited statements make it possible to reuse
+these developments and check the scope of each application.
 
 %======================================================================
 \section{Depth: the continuous-time spine}\label{sec:depth}
@@ -288,27 +271,24 @@ motion (\lean{isBrownianReal_of_localMartingale}) whose increments are independe
 hypothesis on $M^2-t$; no quadratic-variation process is constructed.
 
 \paragraph{The risk-neutral measure, derived}
-In most treatments, and in earlier formalized pricing, an equivalent martingale measure is posited and prices are its
-expectations. Here it is constructed. A static Girsanov change of measure by an Esscher density turns the physical
-Gaussian driver into one under which the terminal asset has exactly the lognormal law the Black--Scholes layer takes as
-its hypothesis, so that hypothesis is a theorem (\lean{BSCallHyp.exists_of_physical}) and the call formula holds under a
-measure constructed from the physical Gaussian driver alone (\lean{bs_call_formula_of_physical}). The dynamic Girsanov
-theorem is proved along a ladder of drifts (constant, simple adapted, continuous adapted, bounded predictable). At the top
-of the ladder, under $\frac{\dd Q}{\dd\mu}=\exp(-\ito_T(\theta)-\frac12\int_0^T\theta^2\,\dd s)$, the process
-$B+\int\theta\,\dd s$ is a pre-Brownian motion for the natural filtration of $B$ on the whole half-line: it starts at zero,
-and each increment is $N(0,t-s)$ and independent of $\F^B_s$ (\lean{Btheta_isFilteredPreBrownian_predictable_of_bdd}).
-When the paths of $B$ are almost surely continuous, so are those of $B+\int\theta\,\dd s$ under $Q$, which is then a
-Brownian motion (\lean{Btheta_isBrownianReal_predictable_of_bdd}). The third version proved only the finite-dimensional
-laws. The discounted geometric Brownian motion is an It\^o integral with its integrand named
-(\lean{discountedGBM_eq_itoIntegral}), so the pricing layer meets the continuous world through the integral itself.
-
+An Esscher change of measure on the physical Gaussian driver gives the lognormal law of
+the Black--Scholes terminal asset (\lean{bs_call_formula_of_physical}). For the process
+version, a bounded predictable drift gives a Brownian motion for the original natural
+filtration when the original Brownian paths are almost surely continuous. The terminal
+Novikov theorem extends the change of measure to a strongly predictable drift with almost
+surely square-integrable time slices and
+$\E\exp(\frac12\int_0^T\theta_s^2\,\dd s)<\infty$.
+The new probability measure has the terminal Dol\'eans density. The corrected process has
+Brownian laws on $[0,T]$, and each increment is independent of the earlier original
+natural filtration (\lean{girsanov_of_novikov}). The discounted geometric Brownian asset is
+an It\^o integral with the integrand identified (\lean{discountedGBM_eq_itoIntegral}).
 \paragraph{Completeness and its limits}
 For a Brownian motion with every path continuous, every square-integrable $\F^B_T$-measurable claim is
 $\E[H]+\int_0^T\varphi\,\dd B$ for a unique hedge (\lean{exists_replicating_strategy}); integrating against the price $S=S_0+\int\sigma\,\dd B$ instead, with $\sigma\ne0$
 almost everywhere, the hedge is a holding in the price. A probability measure with square-integrable density under
 which $S$ is a martingale agrees with $\mu$ on $\F^B_T$: the direction of the second fundamental theorem from
-completeness to uniqueness. The converse, the general Girsanov theorem under Novikov's condition, and the identification
-of the hedge (Clark--Ocone) are open.
+completeness to uniqueness. The converse in larger filtrations and the explicit form of the hedge
+(Clark--Ocone) remain open.
 
 \paragraph{Equations and jumps}
 For Lipschitz coefficients the Picard map of $\dd X=b(X)\,\dd t+\sigma(X)\,\dd B$ has exactly one fixed point in the
@@ -316,7 +296,7 @@ predictable $L^2$ space on every horizon (\lean{picardMap_exists_unique_fixedPoi
 contraction, with factorial decay, so no smallness condition on $T$ is needed. On short horizons, where
 $TL_b+\sqrt TL_\sigma<1$, the fixed point is realized as a sample-path process (\lean{sde_pathwise_decomposition}).
 Stochastic Fubini is stated once, for any continuous linear map out of $L^2$, with the Wiener and It\^o integrals as
-instances (\lean{stochFubini_ofCLM}). Jump-diffusions enter through a hypothesis structure (\lean{JumpDiffusionProcess}): an
+instances (\lean{stochFubini_ofCLM}). The \lean{JumpDiffusionProcess} interface records an
 adapted process with independent increments whose laws are those of drift plus Gaussian plus compound Poisson. On it the
 discounted price is a martingale exactly at the compensated drift, with Gaussian log-jumps at that drift the conditional call price at every date before maturity is Merton's
 series~\cite{Merton1976}, and, for a non-degenerate jump law with exponential moments, the Esscher measure and the
@@ -333,7 +313,7 @@ prices and for the law of the terminal log-return; Donsker's invariance principl
 
 A practitioner prices contracts, not theorems about Brownian motion. The library's contract layer
 (\file{Contracts/}) makes payoffs data: a \lean{Contract} is built from observations of named underlyings at fixed or
-random dates, by combinators, and \lean{Contract.value} prices it as the expectation, under a chosen measure, of its
+random dates, by combinators, and \lean{MathFinLib.Contracts.Contract.value} prices it as the expectation, under a chosen measure, of its
 discounted pathwise present value against a model that turns each observation into a random variable. The design follows
 Bilokon's \emph{The Contract Is Not the Model}~\cite{Bilokon2026}; no code is taken from it. One contract term is priced in
 the Black--Scholes model, the binomial tree, Gaussian short-rate models with a stochastic discount factor, and a discrete
@@ -358,23 +338,27 @@ The foundations of \cref{sec:depth} reach this layer through theorems about cont
 \item \emph{Hedging in the tree.} In the complete binomial tree, a European contract paying a function of the spot at a
   grid date is replicated by a bounded predictable strategy whose initial capital is the contract's value
   (\lean{exists_hedge_eq_value}). The strategy is shown to exist; no delta formula is given.
-\item \emph{No arbitrage on any probability space.} For a one-asset discrete market, no arbitrage yields one equivalent
-  martingale measure under which every forward and every call--put pair priced as contracts satisfy parity, assuming the
-  conditional one-period fundamental theorem (\lean{exists_isEMM_parity}). The reduction behind it is proved without
-  assumptions: multi-period no arbitrage is equivalent to no arbitrage in each conditional one-period market
-  (\lean{noArbitrage_iff_noArbitrageLocal}), and bounded positive one-period densities paste into an equivalent martingale
-  measure (\lean{isEMM_pastedMeasure}). The remaining step, which produces those densities by measurable selection, is
-  carried as the hypothesis \lean{ConditionalOnePeriodFTAP}, and the entries that use it are reduced cores.
-\item \emph{Fixed income.} Bond puts, caplets and coupon bonds are contract values under a stochastic discount factor in
-  the Vasicek, Hull--White and piecewise-volatility GSR models. In an HJM model, fixed cash flows are worth $\sum_iP(0,t_i)c_i$
-  given a deterministic initial curve and the hypothesis that the discount factor prices each bond
-  (\lean{valueDisc_fixedFlows_hjm}); the drift condition that would deliver that hypothesis is not proved, and the entry is
-  a reduced core.
+\item \emph{Discrete markets and discounted cash flows.} The several-asset discrete-time FTAP
+  identifies no arbitrage on a grid with existence of a pricing measure of the sampled market.
+  For a one-asset market with unit num\'eraire and constant initial spot it gives a single
+  measure under which the forward value and call-minus-put value are $S_0-K$
+  (\lean{exists_isPricingMeasure_parity}). For finite-horizon cash flows $CF_t$, ex-dividend
+  value $V_t$ and positive deterministic gross rates $1+r_t$, the martingale
+  condition for the discounted cumulative gain
+  $V_t/B_t+\sum_{s\le t}CF_s/B_s$ is equivalent, under the stated integrability and
+  adaptedness hypotheses and with $Q\sim P$, to
+  $(1+r_t)V_t=\E_Q[CF_{t+1}+V_{t+1}\mid\F_t]$ almost surely under $Q$, for $t<T$
+  (\lean{isEMM_discountedGains_iff}).
+\item \emph{Fixed income.} Bond puts, caplets and coupon bonds are contract values under a
+  stochastic discount factor in Gaussian short-rate models. An exponential HJM volatility
+  gives the affine bond-price representation identified with the corresponding
+  Hull--White and Vasicek forms. The inflation development proves caplet pricing
+  identities for its nominal and real drivers and index parametrisation.
 \end{itemize}
-Not every foundation reaches the contracts yet. The product rule, stochastic Fubini and the fixed point on every horizon
-are proved, but no contract theorem uses them: the self-financing equation is derived from the delta-hedge identity, not
-from the product rule, and the HJM bond theorem does not use Fubini.
-
+The values above use the same market vocabulary in each model. A contract identifies the
+underlying observations and their payoffs. The model supplies the process, deflator and
+pricing measure. This distinction also keeps terminal payoff identities separate from
+conditional values and closed-form evaluations.
 %======================================================================
 \section{Architecture: principles and bridges}\label{sec:architecture}
 
@@ -406,30 +390,28 @@ jump-diffusions, and its moment-generating-function uniqueness lemma identifies 
 And one exponential of an integrated intensity, \lean{survivalFromIntensity}, is the shared definition of the
 intensity-based actuarial and credit survival functions.
 
-\paragraph{The Garman normal form}
-Many Black--Scholes-family prices have the form $A\,\Phi(d_1)-K\cdot\mathrm{DF}\cdot\Phi(d_2)$. The library proves this
-equality for the standard call, Black-76 futures options, payer swaptions, the call with a continuous dividend yield, and
-Margrabe's exchange option~\cite{Margrabe1978}. The third version listed the put,
-digital and power options among the proved instances; they are not. Garman--Kohlhagen is an instance only through the
-dividend-yield case, without a theorem of its own.
-
+\paragraph{Black--Scholes prices and formulae}
+The canonical call and put prices are discounted expected payoffs. Their expiry and
+zero-volatility values follow the payoff and discount conventions of the market. On the
+positive-spot, positive-strike, positive-volatility and positive-maturity domain,
+\lean{bsCallPrice_eq_formula} identifies the price with the analytic Black--Scholes formula.
+Many specified model prices then share the expression
+$A\,\Phi(d_1)-K\cdot\mathrm{DF}\cdot\Phi(d_2)$, including the Black-76 call, the call with
+continuous dividends and Margrabe's exchange option~\cite{Margrabe1978}.
+The normalized call is shared by the SVI and local-volatility constructions. Where the raw SVI slice and the tilted surface have matching nonzero total variance and
+matching first and second log-strike derivatives, the Dupire denominator deformation
+equals Durrleman's factor (\lean{durrleman_eq_one_add_smileDelta}).
 \paragraph{Grounding in Brownian motion}
 Pricing hypotheses are stated marginally (\lean{BSCallHyp} asks only that the terminal asset be lognormal under the pricing
 measure), and bridge modules show that they follow from a pre-Brownian motion, through which the flagship prices connect
 to the continuous-time object.
 
-\paragraph{Certified unification}
-What a formal base over classical mathematics produces is not new theory but machine-checked identities between objects
-developed for different purposes. For a Gaussian vector of losses, over portfolio weights with a common expected loss, minimising value-at-risk or
-expected shortfall at a level above one half is equivalent to minimising variance
-(\lean{isMinOn_valueAtRisk_iff_isMinOn_portfolioVarN}, \lean{isMinOn_expectedShortfall_iff_isMinOn_portfolioVarN}). The
-$N$-asset portfolio variance with uncorrelated assets of common variance is that variance times the Herfindahl concentration
-index (\lean{portfolioVarN_diag_eq_herfindahl}), and with equal correlation it is an explicit mixture of the index and the
-squared total weight. Mortality and reduced-form credit share one intensity-based survival function. The third version presented this last identity
-as one between independently developed definitions; in fact both are defined through a shared
-\lean{survivalFromIntensity}, so it holds by definition, and it is the shared definition, not the identity, that records the
-unification.
-
+\paragraph{Shared definitions and proved bridges}
+State prices on finite markets agree with valuation under a pricing measure. A change of
+num\'eraire transports the measure and relates prices expressed in the two num\'eraires. Superhedging bounds prices from above, and the stronger equality is available with
+the hypotheses of the proved duality theorem. Mortality and reduced-form credit use the
+same intensity-based survival function \lean{survivalFromIntensity}. The shared definition
+makes its mathematical meaning common to the applications.
 \paragraph{One graph}
 Coherence is also enforced. Foundations import only foundations, and joins live in bridge modules; every module is
 imported by another or cited by a benchmark entry, so nothing sits disconnected. A declaration index, built from the Lean
@@ -446,30 +428,22 @@ Formalization papers often leave implicit the gap between ``we proved $X$'' and 
 hypotheses''. The library makes the gap explicit and partly machine-checkable.
 
 \subsection{Tiers and disclosures}
-Every benchmark entry declares one of four statuses. \status{full}: the Lean statement is the mathematical claim, derived
-from foundational primitives. \status{library\_wrapper}: a thin restatement of an upstream Mathlib or \texttt{BrownianMotion}
-theorem. \status{reduced\_core}: an honest but narrower statement. Of the twenty current cases, eleven are structure
-specifications, in which the textbook conclusion is a field of a structure and the theorem reads it off by projection, so
-nothing is derived; three prove the theorem from a named hypothesis that is the open step (the conditional one-period
-fundamental theorem, twice, and the HJM bond-pricing hypothesis); four concern transcribed closed forms of exotic options,
-proved in a special case or through their in--out parities; and two prove a special case. \status{placeholder}: none
-remain. Delivery claims count only \status{full} and \status{library\_wrapper}. (The third version glossed the reduced
-core as ``holds under an added hypothesis or with an axiomatized sub-step'', which understated how little the structure
-specifications prove.) Each entry's \texttt{description} states what the entry proves, not the textbook theorem it is named
-after, and its \texttt{formalization\_scope} gives the long-form disclosure of what it leaves out. Both are published,
-together with the Lean statement, in a public dataset~\cite{HFDataset}.
-
+A \status{full} entry proves the mathematical claim as stated. A \status{library\_wrapper}
+restates a Mathlib or BrownianMotion theorem. A \status{reduced\_core} proves a narrower
+result, for example a special case or a conclusion under an additional hypothesis.
+The corpus has no placeholders. Its \texttt{description} states what the entry proves
+and its \texttt{formalization\_scope} records the difference from the cited result.
+Both fields and the Lean statement are published in the dataset~\cite{HFDataset}.
 \subsection{Machine-checked gates}
 The tiers are metadata, checked by test gates that continuous integration runs before the Lean build, and the Lean build
 itself checks axioms.
 \begin{itemize}
-\item \emph{Axiom audits.} A curated file pins the \texttt{\#print axioms} output of 411 headline constants under
-  \texttt{\#guard\_msgs}. A generated file pins 958: every library constant cited in proof position by any benchmark
-  snippet (929), resolved by declaration through \texttt{open}s, dot notation and foreign namespaces, and the 29 upstream
-  constants that wrapper entries re-export. Together they pin 1{,}111 distinct constants. The upstream pins matter because
-  \texttt{BrownianMotion} contains \texttt{sorry}s at the pin; none lies beneath a pinned constant. Any axiom beyond
-  \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, any \texttt{sorryAx}, or a renamed constant fails the
-  build.
+\item \emph{Axiom audits.} The curated audit pins headline results. A generated audit also
+  pins each library constant cited in a corpus proof and the upstream constants that wrapper
+  entries re-export. The build fails if a pinned declaration uses an axiom beyond
+  \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The generated audit
+  resolves declarations through imports and namespaces. The pins account for upstream
+  \texttt{sorry}s in the BrownianMotion package.
 \item \emph{Text gates.} After comment stripping, library sources contain no \texttt{sorry}, \texttt{admit},
   \texttt{native\_decide}, \texttt{polyrith}, search-tactic suggestions or premise-selection calls.
 \item \emph{Shape gates.} A full entry may not bundle an assumed \texttt{Prop}-valued structure (the reduced-core pattern),
@@ -513,40 +487,36 @@ finish at the third version, when every module imported all of Mathlib; since th
 \centering\small
 \begin{tabular}{@{}lr@{}}
 \toprule
-Benchmark entries & 804 \\
-\quad \status{full} & 766 \\
-\quad \status{library\_wrapper} & 18 \\
-\quad \status{reduced\_core} & 20 \\
-\quad \status{placeholder} & 0 \\
-Delivery-ready (\status{full} $+$ \status{library\_wrapper}) & 784 \\
+Corpus entries & 1,173 \\
+\quad \status{full} & 1,124 \\
+\quad \status{library\_wrapper} & 19 \\
+\quad \status{reduced\_core} & 30 \\
+Entries with a fresh verification-ledger row & 1,173 \\
 \midrule
-Lean files / lines under \file{MathFin/} (excluding audit and blueprint files) & 722 / 158{,}240 \\
-\quad of which contributed ports (\cref{sec:provenance}) & 213 / 27{,}518 \\
-Theorems in the declaration index (public / private) & 5{,}468 / 325 \\
-Constants pinned by the axiom audits (curated / generated / distinct) & 411 / 958 / 1{,}111 \\
-Entries with a fresh verification-ledger row & 804 \\
+Library modules and lines, excluding audit and blueprint files & 1,376 / 313,264 \\
+Public and private theorems in the declaration index & 10,877 / 1,038 \\
+Corpus entries without a program-map connection & 178 \\
 \bottomrule
 \end{tabular}
-\caption{The library at release \texttt{v1.11.0}.}
+\caption{The library at MathFinLib commit \texttt{cb223138}.}
 \label{tab:numbers}
 \end{table}
 
-\Cref{tab:numbers} gives the numbers, from the repository's coverage report and source tree. The structure-specification
-cores sit at the genuinely hard frontier of continuous-time and discrete-process theory: the reflection principle, nowhere
-differentiability and the law of the iterated logarithm for Brownian motion; Novikov's condition, the general Girsanov
-theorem and the two-dimensional It\^o formula; and five theorems on Markov chains (the strong Markov property, recurrence
-criteria, uniqueness of the stationary distribution, the ergodic theorem and convergence to equilibrium). L\'evy's
-characterisation, a reduced core at the third version, is now proved. The other reduced cores are the three conditional
-results of \cref{sec:contracts}, four exotic closed forms, the exponential law of the first interarrival time of a Poisson
-process, and the decay of the Ornstein--Uhlenbeck Hermite modes up to degree two. The entries in mathematical finance, the
-largest domain, are 657 full of 666. The library is most faithful where the mathematics is classical and elementary, and
-its partial cores sit where the infrastructure is missing.
+\Cref{tab:numbers} is measured from the source tree, compiled declaration index and
+verification ledger. The pricing audit found zero off-trunk price definitions, zero
+off-trunk pricing corpus entries, zero unbridged pricing devices and zero unbridged
+duplicates in its declared inventory. Layer violations were also zero. In the
+larger statement-dependency graph every model family has a proved connection to
+the pricing spine. Among finance theorems outside that spine, 74.9\% are within
+three statement dependencies of it. A pricing result can pass the pricing audit
+while the broader program map still lacks a recorded connection for a corpus entry.
 
 \paragraph{Reproducibility}
-The toolchain is pinned: Lean \texttt{v4.35.0}~\cite{deMouraUllrich2021}, Mathlib at \texttt{e91b128} and
-\texttt{BrownianMotion} at \texttt{497e5e2}, in \file{lean-toolchain} and \file{lake-manifest.json}. A plain \texttt{lake build}
-from the repository root checks every proof; release \texttt{v1.11.0} is archived on Zenodo~\cite{Zenodo}, and a pinned container
-image (\texttt{ghcr.io/formal-applied-math/mathfin-verify}) reproduces the build.
+Check out commit \texttt{cb223138} from the linked MathFinLib tree. Its pins are
+Lean \texttt{v4.36.0}~\cite{deMouraUllrich2021}, Mathlib at \texttt{fc4f59e} and
+BrownianMotion at \texttt{5c2a915}. A plain \texttt{lake build} from the repository root
+checks the Lean library and audits. The release \texttt{v3.0.0} has its own Zenodo
+archive~\cite{Zenodo}. The measurements in this paper use the later repository commit.
 
 %======================================================================
 \section{Provenance}\label{sec:provenance}
@@ -555,7 +525,7 @@ A library that audits its claims should also account for its code. The repositor
 machine-readable self-report.
 
 \paragraph{Contributed developments}
-About a sixth of the source lines are ports of two developments by Robert Martin, each kept under its original authorship. The first
+The library includes two developments by Robert Martin under their original authorship. The first
 proves, in the constant-parameter Black--Scholes model with $r>0$ and dividend yield $0\le q\le r$, that the American put's
 early-exercise boundary $B(\tau)$ is strictly convex in the time to expiry and that $\log(B(\tau)/K)$ is
 convex~\cite{MartinAmericanPut}. The value is the supremum over all stopping times of the completed Brownian filtration, and the
@@ -577,67 +547,53 @@ are adapted in four modules with attribution headers. The contract layer takes d
 Bilokon~\cite{Bilokon2026}. Yosuke Ito's Isabelle entry on actuarial mathematics was consulted, with permission, for the survival
 layer. Yang Ye contributed results across fixed income, credit, risk and exotic options, among them CVA, the
 large-homogeneous-portfolio tranche loss, inflation swaps, the bivariate normal distribution with Stulz's and Heynen--Kat's
-two-asset options, SA-CCR and decentralised-finance mechanisms. Alfredo Garcia contributed the Glosten--Milgrom model, the drifted
+two-asset options, SA-CCR and decentralised-finance mechanisms. Yang Ye also developed the natural SVI and Jump-Wings parameter results. Huishu Xue contributed
+the exponential-HJM affine construction, key-rate grid interpolation and the Jarrow--Yildirim
+inflation developments. Andreas L\"offler authored the discounted cash-flow results and the
+conditional change-of-measure identities they share with other models. The project records the
+formalization authors in module headers, with maintenance and review credited separately.
+Alfredo Garcia contributed the Glosten--Milgrom model, the drifted
 price path and the closed-form CIR loadings, Aleksey Salkutsan downside performance metrics and forward-rate agreements, and Mert
 Unsal the Black--Scholes charm. Each module's header names its authors. Much of the benchmark follows Saporito's lecture notes on
 stochastic processes~\cite{Saporito}, the corpus spine.
 
 \paragraph{AI assistance}
-The library was written with AI assistance, and the repository says so. The author used an AI coding assistant (Claude Code) as an
-authoring assistant throughout. Four benchmark entries came from an automated pipeline in which language models drafted and proved the
-statements; each was reviewed and refined by hand, and the pipeline is treated as a scout, not an author. The gates of
-\cref{sec:audit} apply to all code unchanged, whoever or whatever wrote it, and every proof is checked by the Lean kernel when the
-library builds.
-This manuscript was revised with the same assistant, and its statements were checked against the Lean sources of release
-\texttt{v1.11.0}.
-
+The author and maintainers use AI assistance in development and manuscript revision. The
+repository's formalization metadata describes the use of automated proof drafts and the
+checks applied to accepted proofs. Module headers and the contributor notes record the human
+authors of the formalizations. Every result is subject to the same build and axioms policy.
 %======================================================================
 \section{Limitations}\label{sec:limitations}
 
-The limitations of the headline results are those their statements carry.
-\begin{itemize}
-\item Girsanov's theorem is proved for bounded predictable drifts; Novikov's condition is not.
-\item In continuous time only the direction of the second fundamental theorem from completeness to uniqueness is proved,
-  and martingale representation proves that a hedge exists and is unique without identifying it.
-\item It\^o's formula for an It\^o process needs every path of the driver and of the coefficients to be continuous. The
-  general two-dimensional formula is a reduced core; the product rule is proved.
-\item The solution of a stochastic differential equation on a long horizon is an $L^2$ class, with no continuous version or
-  pathwise uniqueness connected to it.
-\item The delta-hedge identity is proved on $[0,T']$ for every $T'<T$, with the limit at $T$ taken path by path, and the
-  hedge is not packaged as a trading strategy.
-\item The jump-diffusion results assume the process (\lean{JumpDiffusionProcess}).
-\item The general multi-period fundamental theorem of Dalang, Morton and Willinger is proved from the conditional one-period
-  theorem, which is assumed; the HJM drift condition is not proved. The multi-period theorems proved outright, for one risky
-  asset, and the representation of coherent risk measures hold on finite probability spaces.
-\item Several results are narrower than their names: the Margrabe grounding asserts the existence of its pricing measure and
-  driver, the Vasicek integrated rate is defined through its Wiener representation, and the market-making result solves only
-  the approximate Hamilton--Jacobi equation.
-\end{itemize}
+The Novikov theorem in this development gives a terminal change of measure and Brownian
+laws on the horizon. The density martingale as a process remains to be proved under its
+predictability hypotheses. The Brownian representation theorem gives a unique integrand
+in the natural filtration. The explicit hedge formula and the converse from uniqueness
+of the measure to completeness in larger filtrations remain open. The It\^o results specify
+the dimension, driver, coefficient regularity and localization in their statements.
+The library has finite-family It\^o formulae with bounded derivatives and stopped \(C^2\)
+versions. General semimartingale It\^o calculus and a general pricing PIDE remain outside
+the proved tower. In term structure the affine HJM case has explicit bond-price bridges.
+The inflation caplet construction leaves the full common-filtration level and
+forward-index dynamics to be proved.
 
-The apparatus has limits of its own. Library theorems that no benchmark entry cites and the curated audit omits are not
-axiom-pinned; the text gate and the Lean kernel still apply to them. Continuous integration checks that the ledger is fresh,
-not that it was re-verified; re-verification runs on demand. The public dataset publishes descriptions and scope disclosures
-but not the provenance notes. And the gate against prose outrunning statements covers only its mechanical slice.
+Verification of a fresh ledger certifies the current inputs of the recorded checks. Readers can check the Lean statements against the mathematical scope recorded with each entry. The program-map and dependency metrics describe the connections that the inventory
+and compiled statements record.
 
 %======================================================================
 \section{Conclusion}\label{sec:conclusion}
 
-The library is, to our knowledge, the most comprehensive machine-checked development of mathematical finance to date, but its real
-contributions are not its size. They are its depth, a constructed It\^o integral on which the objects of continuous-time pricing are
-derived and from which theorems reach the values of contracts, and an audit that makes every claim's logical status checkable and
-keeps prose from outrunning statements.
-
-What the library is \emph{not} is equally part of the point. Machine-checking classical financial mathematics yields certified
-unification of known results, not new financial theory, and the tiers, disclosures and gates make that honesty checkable. A formal
-base can nonetheless host new results once they exist: two contributed developments address questions its own survey had listed as
-open, and the library's apparatus is what lets a reader see exactly what they prove and on what they rest. The open frontier is the
-natural next layer for a community library: the measurable-selection step of the Dalang--Morton--Willinger theorem and its
-continuous-time counterpart, Girsanov's theorem under Novikov's condition, the HJM drift condition, the general two-dimensional It\^o
-formula, pathwise quadratic variation, the Clark--Ocone formula, and the twenty results still classified as reduced cores.
+The library connects formally constructed stochastic integrals, discrete-time no-arbitrage
+and market valuation. Its main pricing interfaces now give a common meaning to model
+prices and expose the hypotheses of their analytic formulae. Contributor authorship,
+primary sources and scope disclosures make that structure usable by a reader who wants
+to check or extend it. The remaining work is visible both in the unanswered mathematical
+questions and in the measured gaps in the broader dependency graph.
 
 %======================================================================
 \begin{thebibliography}{99}
 \small
+\setlength{\itemsep}{1pt}
 \bibitem{ADEH1999} P.~Artzner, F.~Delbaen, J.-M.~Eber, D.~Heath. Coherent measures of risk. \emph{Mathematical Finance},
   9(3):203--228, 1999.
 \bibitem{Bilokon2026} P.~Bilokon. The contract is not the model: proof-carrying exotic derivatives and the economics of model risk.
@@ -662,8 +618,8 @@ formula, pathwise quadratic variation, the Clark--Ocone formula, and the twenty 
   14(1):59--71, 2014.
 \bibitem{HarrisonKreps1979} J.~M.~Harrison, D.~M.~Kreps. Martingales and arbitrage in multiperiod securities markets.
   \emph{Journal of Economic Theory}, 20(3):381--408, 1979.
-\bibitem{HFDataset} R.~Coelho. \emph{formal-mathfin-theorems} (dataset).
-  \url{https://huggingface.co/datasets/formal-applied-math/formal-mathfin-theorems}, 2026.
+\bibitem{HFDataset} R.~Coelho. \emph{mathfinlib-theorems} (dataset).
+  \url{https://huggingface.co/datasets/formal-applied-math/mathfinlib-theorems}, 2026.
 \bibitem{Margrabe1978} W.~Margrabe. The value of an option to exchange one asset for another. \emph{Journal of Finance},
   33(1):177--186, 1978.
 \bibitem{MartinAmericanPut} R.~Martin. \emph{AmericanPutConvexity}: a Lean development, with the manuscript ``Log-convexity of the
@@ -682,8 +638,8 @@ formula, pathwise quadratic variation, the Clark--Ocone formula, and the twenty 
   processes in Lean. arXiv:2609.09264, 2026.
 \bibitem{UshakovBerdinsky2026} A.~S.~Ushakov, Y.~N.~Berdinsky. Henstock--Kurzweil path integral in financial mathematics: a
   machine-verified pricing of European and barrier options. arXiv:2608.19223, 2026.
-\bibitem{Zenodo} R.~Coelho. \emph{formal-mathfin: a formally verified library of mathematical finance in Lean~4}, release
-  \texttt{v1.11.0} (software). Zenodo, \url{https://doi.org/10.5281/zenodo.24043549}, 2026.
+\bibitem{Zenodo} R.~Coelho. \emph{MathFinLib: a formally verified library of mathematical finance in Lean~4}, release
+  \texttt{v3.0.0} (software). Zenodo, \url{https://doi.org/10.5281/zenodo.25434956}, 2026.
 \end{thebibliography}
 
 \end{document}

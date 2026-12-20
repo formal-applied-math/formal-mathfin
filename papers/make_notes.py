@@ -7,37 +7,29 @@ BASE = Path(__file__).resolve().parent
 ABSTRACT_LIMIT = 1920
 
 PAPERS = [
-    ("ftap", "2606.28990", "v2", "The Fundamental Theorem of Asset Pricing, Formalized in Lean 4"),
+    ("ftap", "2606.28990", "v3", "The Fundamental Theorem of Asset Pricing, Formalized in Lean 4"),
     ("ito", "2606.15089", "v3", "A Machine-Checked Itô Calculus for Brownian Motion"),
-    ("library", "2606.01356", "v4", "A Formally Verified Library of Mathematical Finance in Lean 4"),
+    ("library", "2606.01356", "v5", "A Formally Verified Library of Mathematical Finance in Lean 4"),
 ]
+
+ARTIFACT = (
+    " Lean artifact: https://github.com/formal-applied-math/mathfinlib/tree/"
+    "cb223138eca0450819f0ebe5437c10e4e02094a4. Release v3.0.0: doi:10.5281/zenodo.25434956."
+)
 
 COMMENTS = {
     "ftap": (
-        "{pages} pages. v2 describes release v1.11.0 of the Lean artifact. It adds the second fundamental "
-        "theorem on finite spaces, the reduction of the Dalang-Morton-Willinger theorem to its conditional "
-        "one-period form (the conditional step is assumed, not proved), one martingale-measure predicate "
-        "for discrete and continuous time, and external checks (kernel replay, Lean's comparator); it "
-        "corrects three statements of v1. Lean artifact: "
-        "https://github.com/formal-applied-math/formal-mathfin, release archived at "
-        "doi:10.5281/zenodo.24043549"
+        "{pages} pages. Adds the full discrete-time Dalang-Morton-Willinger theorem for finitely many "
+        "assets and a general probability space, its conditional density construction, and an "
+        "application to the shared market valuation interface."
     ),
     "ito": (
-        "{pages} pages. v3 describes release v1.11.0. It adds Itô's formula for Itô processes with "
-        "unbounded continuous adapted coefficients as an identity of processes, the product rule, Lévy's "
-        "characterisation, Girsanov's theorem for the filtration, SDEs on every horizon and stochastic "
-        "Fubini; the horizon-T integral is now defined from the half-line integral; and it corrects "
-        "statements of v2. Lean artifact: https://github.com/formal-applied-math/formal-mathfin, release "
-        "archived at doi:10.5281/zenodo.24043549"
+        "{pages} pages. Adds Itô formulae for processes, martingale representation, Lévy's "
+        "characterisation, the terminal Novikov change of measure and Lipschitz SDEs in predictable L2."
     ),
     "library": (
-        "{pages} pages, 4 tables. v4 describes release v1.11.0 (804 benchmark entries, about 158,000 "
-        "lines of Lean). It adds Itô's formula for Itô processes as an identity of processes, Lévy's "
-        "characterisation, Girsanov's theorem for the filtration, SDEs on every horizon, the reduction of "
-        "Dalang-Morton-Willinger to its conditional one-period form, and a contract layer on which the "
-        "delta hedge and the change of measure are theorems about contract values. It also corrects "
-        "several statements of v3. Lean artifact: https://github.com/formal-applied-math/formal-mathfin, "
-        "release archived at doi:10.5281/zenodo.24043549"
+        "{pages} pages. Updates the MathFinLib overview to 1,173 corpus entries, the unified pricing "
+        "architecture, and the checked discrete-time and stochastic-calculus results."
     ),
 }
 
@@ -87,7 +79,7 @@ for key, arxiv_id, ver, title in PAPERS:
         "**Comments:**",
         "",
         "```",
-        COMMENTS[key].format(pages=page_count(BASE / key / f"{key}.pdf")),
+        COMMENTS[key].format(pages=page_count(BASE / key / f"{key}.pdf")) + ARTIFACT,
         "```",
         "",
     ]
