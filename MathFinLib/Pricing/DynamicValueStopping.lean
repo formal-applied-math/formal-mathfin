@@ -24,7 +24,10 @@ after the first stopping time and through the second.
 
 ## References
 
-* [S. E. Shreve, *Stochastic Calculus for Finance I*][ShreveSCFI], §4.3.
+* [S. E. Shreve, *Stochastic Calculus for Finance I*][ShreveSCFI], §4.3 for discrete sampling.
+* [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
+  Theorem 1.3.22 and Problem 1.3.23(i) for comparison with right-continuous optional sampling.
+  Here a finite grid for the earlier date and a countable range for the later date suffice.
 
 ## Tags
 

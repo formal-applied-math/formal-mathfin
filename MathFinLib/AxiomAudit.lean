@@ -5811,6 +5811,11 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.LocalIto.memLp_energyTrunc
 
+/-- info: 'MathFinLib.FilteredIto.LocalIto.localItoMod' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.LocalIto.localItoMod
+
 /-- info: 'MathFinLib.FilteredIto.LocalIto.localItoMod_eq_energyMod' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

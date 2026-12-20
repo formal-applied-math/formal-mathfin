@@ -273,11 +273,11 @@
         "lean": "import MathFinLib.Pricing.DCF.DynamicValue\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.DCF MeasureTheory\nopen scoped NNReal BigOperators\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n  {r : ℕ → ℝ} {CF V : ℕ → Ω → ℝ} {a : ℕ → Payoff ι} {t u : ℕ}\n\ntheorem dcf_cutoff_schedule_value {P Q : Measure Ω} {F : Filtration ℕ m}\n    {T : ℕ} (htu : t < u) (hu : u ≤ T)\n    (hQ : IsEMM F P (discountedGains r CF V) T Q)\n    (hr : ∀ i < T, 0 < 1 + r i)\n    (hCF : ∀ i ≤ t, Integrable (CF i) Q) (hknown : ∀ i ≤ t, Measurable[F i] (CF i))\n    (hF : M.𝓕 t = F t)\n    (hD : ∀ i ≤ u, ∀ ω, M.deflator i ω = (discountDenom r 0 i)⁻¹)\n    (hCFpay : ∀ i ≤ u, ∀ ω, CF i ω = (a i).eval (scenarioAt M.asset ω))\n    (b : Payoff ι) (hV : ∀ ω, V u ω = b.eval (scenarioAt M.asset ω)) :\n    M.exDividendPriceAt Q t ((payFlows (fun i ↦ i) a (u + 1)).both (.pay u b)) =ᵐ[Q] V t :=\n  DCF.exDividendPriceAt_payFlows_withContinuation htu hu hQ hr hCF hknown hF hD hCFpay b hV\n"
       },
       "metadata": {
-        "reference": "L. Kruschwitz and A. Löffler, Stochastic Discounted Cash Flow, Chapter 1",
+        "reference": "L. Kruschwitz and A. Löffler, Stochastic Discounted Cash Flow, §1.4.4, Theorem 1.2 for the valuation recursion. The library realizes the cutoff continuation as a dated payment.",
         "citations": [
           {
             "key": "KruschwitzLoeffler2027",
-            "locator": "Chapter 1"
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10)"
           }
         ],
         "difficulty": "advanced",

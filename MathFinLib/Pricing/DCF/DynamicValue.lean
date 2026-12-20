@@ -29,7 +29,8 @@ through the cutoff.
 ## References
 
 * [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
-  Chapter 1.
+  §1.4.4, Theorem 1.2 and equations (1.9)–(1.10) for the valuation recursion.
+  Realizing the cutoff continuation as a dated payment is the library's application.
 
 ## Tags
 

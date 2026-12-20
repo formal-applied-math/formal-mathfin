@@ -16,7 +16,9 @@ the final payment remains. The conditional price of the entire original schedule
 that date, including the coupon just paid. At year two the ex-dividend price is zero and the
 cum-dividend price is 105, the final payment. The original whole stream is worth 110.25
 in maturity-date units because the first coupon earns a year of interest. We also value
-the payments up to maturity at a stopping time and price in the maturity-bond numéraire.
+the intervening payments using the constant stopping times one and two. In this one-state
+market the maturity-bond numéraire induces a density of one. The example checks the conversion
+of values between units of account with no change in probabilities.
 
 We use the library's fixed-payment schedule and dynamic valuation API to check the prices
 and the martingale of deflated gains. The cashflows and the rate are illustrative.
