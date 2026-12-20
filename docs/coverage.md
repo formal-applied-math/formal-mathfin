@@ -55,8 +55,8 @@ supply some of the ingredients. They do not change the scope of the checked entr
 
 On a supplied filtration, [the local integral](../MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoIntegral.lean)
 takes a predictable integrand whose squared magnitude has finite time integral
-almost surely on the given horizon. Stopping when this integral reaches a prescribed
-level, or at the horizon if earlier, gives a martingale.
+on every path through the horizon. Stopping when this integral reaches a positive
+integer level, or at the horizon if earlier, gives a martingale.
 
 For a finite Brownian family on this filtration, the
 [change-of-variables formula](../MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoFormula.lean)

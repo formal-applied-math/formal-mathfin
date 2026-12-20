@@ -76,7 +76,7 @@ private theorem tendstoInMeasure_of_condExp_zero {m₀ : MeasurableSpace Ω} (hm
     (condExp_nonneg (m := m₀) (hnn n)).mono fun _ hx ↦ le_min hx zero_le_one
   have hGi (n : ℕ) : Integrable (G n) Q := integrable_condExp.inf (integrable_const 1)
   have hGiLim : Tendsto (fun n ↦ ∫ ω, G n ω ∂Q) atTop (𝓝 0) := by
-    simpa only [integral_zero] using tendsto_integral_of_dominated_convergence
+    simpa only [Pi.zero_apply, integral_zero] using tendsto_integral_of_dominated_convergence
       (μ := Q) (F := G) (f := (0 : Ω → ℝ)) (fun _ ↦ 1)
       (fun n ↦ (hGi n).aestronglyMeasurable) (integrable_const 1)
       (fun n ↦ (hGnn n).mono fun ω hω ↦ by rw [Real.norm_of_nonneg hω]; exact min_le_right _ _)

@@ -2093,7 +2093,7 @@
       "id": "sc-ito-martingale-energy-stop",
       "name": "Energy-stopped local Brownian integral",
       "domain": "stochastic_calculus",
-      "description": "The predictable local Brownian integral stopped at any capped energy level is a true martingale on the supplied filtration.",
+      "description": "If a predictable integrand has finite energy on every path through the horizon, its Brownian integral stopped at a positive integer energy level or the horizon, whichever comes first, is a martingale on the supplied filtration.",
       "code": {
         "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral\n\nopen MeasureTheory ProbabilityTheory Filter\nopen MathFinLib.FilteredIto.CommonStopping\nopen MathFinLib.FilteredIto.LocalIto\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {B₁ σ : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n\ntheorem benchmark_martingale_energy_stop (hB : IsFilteredPreBrownian B₁ ℱ μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω)\n    (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ) :\n    Martingale (stoppedProcess (localItoMod hB hσ)\n      (fun ω ↦ (energyStop T σ n ω : WithTop ℝ≥0))) ℱ μ :=\n  martingale_stoppedLocalItoMod hB hBc hσ n\n"
       },
@@ -2112,7 +2112,7 @@
             "locator": "Proposition IV.2.13"
           }
         ],
-        "formalization_scope": "The driver is continuous Brownian motion on the supplied filtration. The real predictable integrand has finite pathwise square integral up to T. Each stop is the first time its accumulated energy reaches n+1, capped at T. The stopped process is a Mathlib martingale for all times."
+        "formalization_scope": "The driver is continuous Brownian motion on the supplied filtration. The real predictable integrand has finite square integral up to T on every path. Each stop is the first time its accumulated energy reaches n+1, capped at T. The stopped process is a Mathlib martingale for all times."
       }
     },
     {

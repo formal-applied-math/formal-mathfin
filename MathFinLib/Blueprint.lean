@@ -4776,8 +4776,9 @@ attribute [blueprint "thm:ito-formula-family-random-start"
 attribute [blueprint "def:local-ito-pathwise-square-integrable"
   (title := "Predictable Brownian integral by energy localization")
   (uses := ["def:common-filtration-ito-integral"])
-  (statement := /-- Stop a predictable integrand at successive levels of its pathwise
-  squared time integral. Each stopped integrand is square-integrable in the predictable
+  (statement := /-- Suppose a predictable integrand has finite squared time integral on
+  every path through the horizon. Stop it at successive levels of this integral.
+  Each stopped integrand is square-integrable in the predictable
   product-measure space, and the stopped Brownian integrals agree on the common initial
   intervals. This defines a predictable local integral with almost surely continuous
   paths on the finite horizon. -/)]
@@ -4797,7 +4798,7 @@ attribute [blueprint "thm:stopped-local-ito-energy"
   (title := "Energy stops give true Brownian integral martingales")
   (uses := ["def:local-ito-pathwise-square-integrable"])
   (statement := /-- A continuous Brownian driver on the given filtration and a predictable
-  integrand with finite pathwise energy almost surely up to the horizon give a local
+  integrand with finite energy on every path up to the horizon give a local
   integral. Stopping when the energy reaches a fixed positive integer or at the horizon,
   whichever comes first, gives a martingale. -/)]
   MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod
