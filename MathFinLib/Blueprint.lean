@@ -461,17 +461,25 @@ attribute [blueprint "thm:snell-doob-decomposition"
   at a step $i < N$ where $Z_i < U_i$, $A_{i+1} = A_i$ almost surely. -/)]
   MathFinLib.snellEnvelope_doob_decomposition
 
+attribute [blueprint "thm:scheduled-snell-predictable-antitone"
+  (title := "The scheduled Snell predictable part is nonincreasing")
+  (uses := ["def:snell-envelope"])
+  (statement := /-- For an adapted integrable reward, the predictable part of the
+  scheduled Snell envelope is almost surely nonincreasing. -/)]
+  MathFinLib.predictablePart_scheduledSnell_antitone
+
 attribute [blueprint "thm:scheduled-snell-compensator"
   (title := "The scheduled Snell compensator through first contact")
   (uses := ["thm:snell-doob-decomposition", "def:snell-envelope"])
   (statement := /-- For an adapted integrable discounted reward on prescribed exercise dates
-  with maturity always eligible, the Doob predictable part of its Snell envelope is almost
-  surely nonincreasing and stays zero up to and including first eligible contact. -/)]
+  with maturity always eligible, the predictable part of its Snell envelope almost surely
+  stays zero up to and including first eligible contact. -/)]
   MathFinLib.predictablePart_eq_zero_through_snellContactOn
 
 attribute [blueprint "thm:complete-market-scheduled-exercise-hedge"
   (title := "A scheduled exercise hedge in a complete market")
-  (uses := ["thm:scheduled-snell-compensator", "thm:second-ftap-converse"])
+  (uses := ["thm:scheduled-snell-predictable-antitone", "thm:scheduled-snell-compensator",
+    "thm:second-ftap-converse"])
   (statement := /-- In a finite-horizon complete market with finitely many discounted assets,
   an equivalent martingale measure and deterministic initial Snell value, suppose every
   nonempty terminal-information event has positive mass. The initial Snell value funds a
@@ -1927,19 +1935,48 @@ attribute [blueprint "def:dcf-fundamental-deflated-value"
   (title := "Fundamental deflated cashflow value")
   (uses := ["thm:dcf-finite-continuation"])
   (statement := /-- Take the supremum of the finite sums of conditionally valued deflated
-  future payments. For admitted nonnegative deflated cashflows and a nonnegative adapted
-  integrable pricing-recursion solution, the sums increase to this finite value. -/)]
+  future payments, with the cutoff ranging over the natural numbers. -/)]
   MathFinLib.DCF.fundamentalDeflatedValue
+
+attribute [blueprint "thm:dcf-fundamental-limit"
+  (title := "The conditional cashflow sums converge to fundamental value")
+  (uses := ["def:dcf-fundamental-deflated-value", "thm:dcf-finite-continuation"])
+  (statement := /-- For nonnegative integrable deflated payouts that admit a nonnegative
+  adapted integrable solution of the deflated pricing recursion, the partial sums converge
+  almost surely at each valuation date to the fundamental value. -/)]
+  MathFinLib.DCF.NonnegativeDeflatedValuation.tendsto_partialDeflatedValue
+
+attribute [blueprint "thm:dcf-fundamental-recursion"
+  (title := "Fundamental value satisfies the deflated pricing recursion")
+  (uses := ["thm:dcf-fundamental-limit"])
+  (statement := /-- Suppose nonnegative integrable deflated payouts admit a nonnegative
+  adapted integrable solution of the deflated pricing recursion. The fundamental value
+  is itself such a solution. -/)]
+  MathFinLib.DCF.NonnegativeDeflatedValuation.fundamental
 
 attribute [blueprint "thm:dcf-fundamental-residual"
   (title := "The residual of a deflated firm value is a nonnegative martingale")
-  (uses := ["def:dcf-fundamental-deflated-value", "thm:dcf-deflated-transversality"])
+  (uses := ["thm:dcf-fundamental-recursion"])
   (statement := /-- For nonnegative integrable deflated payouts and a nonnegative adapted
-  integrable solution of the deflated pricing recursion, the fundamental value satisfies
-  the same recursion and the residual is a nonnegative martingale. The residual is the
-  fixed-date limit of expected continuation, so conditional transversality selects the
-  fundamental value uniquely for the given law and payouts. -/)]
+  integrable solution of the deflated pricing recursion, the difference between this
+  solution and the fundamental value is a nonnegative martingale. -/)]
   MathFinLib.DCF.NonnegativeDeflatedValuation.residual_martingale
+
+attribute [blueprint "thm:dcf-fundamental-continuation"
+  (title := "The residual is the limit of expected continuation")
+  (uses := ["def:dcf-fundamental-deflated-value", "thm:dcf-finite-continuation"])
+  (statement := /-- For nonnegative integrable payouts and an admitted nonnegative
+  deflated value, the conditional expectations of the future deflated values at each
+  fixed date converge almost surely to the residual at that date. -/)]
+  MathFinLib.DCF.NonnegativeDeflatedValuation.tendsto_continuation
+
+attribute [blueprint "thm:dcf-fundamental-transversality"
+  (title := "Transversality selects the fundamental value")
+  (uses := ["thm:dcf-fundamental-continuation", "thm:dcf-deflated-transversality"])
+  (statement := /-- With nonnegative integrable payouts, an admitted nonnegative deflated
+  value satisfies conditional transversality if and only if it agrees almost surely with
+  the fundamental value at each date. -/)]
+  MathFinLib.DCF.NonnegativeDeflatedValuation.transversal_iff
 
 attribute [blueprint "thm:dcf-risk-free-debt-interest"
   (title := "Interest on default-free refinanced debt")
@@ -3227,11 +3264,12 @@ attribute [blueprint "def:net-ex-dividend-value"
 attribute [blueprint "thm:contract-exposure-scenario-version"
   (title := "Scenario exposure is invariant across conditional pricing versions")
   (uses := ["def:net-ex-dividend-value"])
-  (statement := /-- The conditional valuation of an integrable remaining cashflow book under
-  a finite valuation law determines the mark on any scenario law absolutely continuous on
-  the valuation-date information. Equality of the deflated mark's integrals on known events
-  gives equality of the two marks under that scenario law. With scenario integrability,
-  expected exposure and potential future exposure agree even after a fixed collateral offset. -/)]
+  (statement := /-- Let a scenario probability be absolutely continuous on the valuation-date
+  information with respect to a finite valuation law. Assume the deflated trade remainders
+  and deflated candidate mark are integrable under the latter law, with matching book
+  integrals on known events. The candidate is known at valuation and scenario-integrable.
+  It gives the same expected exposure and interior-level potential future exposure as the
+  clean mark, allowing for a fixed collateral balance. -/)]
   MathFinLib.Market.exposureMeasures_netExDividendValue_eq_of_setIntegral_eq
 
 attribute [blueprint "thm:joint-cva-grid"

@@ -132,7 +132,8 @@ theorem counterpartyCloseout_eq_grid
 
 /-- If the bank survives through maturity, its own-default leg vanishes and the signed
 adjustment is the negative of the unilateral counterparty default-loss value.
-This identity applies to the same clean mark and signed collateral on both sides. -/
+Both sides use the same clean mark and signed collateral. A CVA interpretation requires
+a pricing law, integrable deflated trade remainders and an integrable discounted loss. -/
 theorem counterpartyCloseout_eq_neg_unilateral_of_no_bank_default
     (book : Finset κ) (trade : κ → C) (margin : ℝ≥0 → Ω → ℝ)
     {τBank τCP : Ω → ℝ≥0} {T : ℝ≥0} (LGDBank LGDCP : ℝ)

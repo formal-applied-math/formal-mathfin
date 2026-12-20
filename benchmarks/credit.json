@@ -1452,7 +1452,7 @@
     {
       "id": "mf-net-book-exposure-version-invariance",
       "name": "Exposure of a Cashflow Book under Valuation-Date Absolute Continuity",
-      "description": "A date-measurable mark whose deflated set integrals match those of the remaining cashflows produces the same EE and PFE as the clean book when the scenario law is absolutely continuous with respect to the finite valuation law on date-t information.",
+      "description": "Let the scenario law be absolutely continuous with respect to the finite valuation law on the information at the valuation date. A measurable candidate mark with the same deflated integrals on known events as the remaining book cashflows gives the same expected exposure and, at interior confidence levels, the same potential future exposure as the clean mark.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Risk.ContractExposure\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.CVA MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nvariable {ι Ω C κ : Type*} {mΩ : MeasurableSpace Ω} [HasCashflows ι C]\n  {M : Market ι Ω} {Q ν : Measure Ω}\n\ntheorem net_book_exposure_version_invariance [IsFiniteMeasure Q]\n    [IsProbabilityMeasure ν] (book : Finset κ) (trade : κ → C) (t : ℝ≥0) {W : Ω → ℝ}\n    (hAC : ν.trim (M.𝓕.le t) ≪ Q.trim (M.𝓕.le t))\n    (hRemaining : ∀ i ∈ book, Integrable (M.remainingPV t (trade i)) Q)\n    (hW : Measurable[M.𝓕 t] W) (hScenario : Integrable W ν)\n    (hDeflated : Integrable (fun ω ↦ M.deflator t ω * W ω) Q)\n    (hSets : ∀ A : Set Ω, MeasurableSet[M.𝓕 t] A →\n      (∫ ω in A, M.deflator t ω * W ω ∂Q) =\n        ∫ ω in A, ∑ i ∈ book, M.remainingPV t (trade i) ω ∂Q)\n    (margin α : ℝ) :\n    Integrable (fun ω ↦ M.netExDividendValue Q book trade t ω - margin) ν ∧\n      CVA.expectedExposure\n        (fun s ω ↦ M.netExDividendValue Q book trade s.toNNReal ω - margin) ν t =\n        CVA.expectedExposure (fun _ ω ↦ W ω - margin) ν t ∧\n      CVA.potentialFutureExposure\n        (fun s ω ↦ M.netExDividendValue Q book trade s.toNNReal ω - margin) ν t α =\n        CVA.potentialFutureExposure (fun _ ω ↦ W ω - margin) ν t α :=\n  Market.exposureMeasures_netExDividendValue_eq_of_setIntegral_eq book trade t hAC hRemaining hW hScenario hDeflated hSets margin α\n"
@@ -1471,13 +1471,13 @@
         "reference": "Shreve I, Theorem 2.4.8 and Hull, §§9.1 and 24.7",
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The finite book has integrable deflated remainders. The candidate date-t mark is integrable under the scenario probability law and its deflated version is integrable under the valuation law. A fixed signed collateral offset is included. The theorem compares versions under the same scenario law."
+        "formalization_scope": "Under the valuation law, each deflated trade remainder and the deflated candidate are integrable. The candidate is measurable at valuation and integrable under the scenario probability. The two exposure measures allow a fixed signed collateral balance. The formal equality of the quantile expressions holds for every real parameter. Its PFE interpretation uses a level strictly between zero and one."
       }
     },
     {
       "id": "mf-net-book-unilateral-when-bank-survives",
       "name": "Unilateral Close-Out when the Bank Survives the Horizon",
-      "description": "If the bank survives through maturity, the signed first-to-default adjustment for a netted book equals the negative of the unilateral counterparty loss on the same ex-dividend mark and collateral.",
+      "description": "If bank default occurs strictly after maturity almost surely, the two-leg close-out functional equals the negative of the unilateral counterparty loss functional for the same collateralized clean mark.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Risk.CounterpartyRisk\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.CVA MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nvariable {ι Ω C κ : Type*} {mΩ : MeasurableSpace Ω} [HasCashflows ι C]\n  {M : Market ι Ω} {Q ν : Measure Ω}\n\ntheorem net_book_unilateral_when_bank_survives\n    (book : Finset κ) (trade : κ → C) (margin : ℝ≥0 → Ω → ℝ)\n    {τBank τCP : Ω → ℝ≥0} {T : ℝ≥0} (LGDBank LGDCP : ℝ)\n    (hBank : ∀ᵐ ω ∂Q, T < τBank ω) :\n    M.counterpartyCloseout Q book trade margin τBank τCP T LGDBank LGDCP =\n      -CVA.valueOfDefaultLoss Q M.deflator (M.netExDividendValue Q book trade - margin) τCP T\n        LGDCP :=\n  Market.counterpartyCloseout_eq_neg_unilateral_of_no_bank_default book trade margin LGDBank LGDCP hBank\n"
@@ -1492,7 +1492,7 @@
         "reference": "Pallavicini, Perini and Brigo, §3.3, equations (4)–(5)",
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Same-space default processes and an inclusive horizon. The formula uses offset of signed cash collateral against the clean mark. Pricing interpretation requires an applicable pricing law and integrable deflated losses as usual."
+        "formalization_scope": "An identity of the default-loss integrals with defaults at maturity included. To interpret the result as minus unilateral CVA, use a law pricing the market, integrable deflated trade remainders and an integrable discounted loss. The identity itself requires only bank survival through maturity almost surely."
       }
     }
   ]

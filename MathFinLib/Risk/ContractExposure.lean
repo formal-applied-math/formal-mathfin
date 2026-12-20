@@ -103,9 +103,10 @@ theorem integrable_deflator_mul_netExDividendValue (book : Finset κ) (trade : �
     Integrable (fun ω ↦ M.deflator t ω * M.netExDividendValue Q book trade t ω) Q :=
   integrable_condExp.congr (deflator_mul_netExDividendValue_ae_eq_condExp book trade t hint).symm
 
-/-- A valuation-date measurable mark whose deflated set integrals match those of the
-remaining cashflows agrees with the clean mark under any scenario law absolutely continuous
-with respect to the valuation law on the valuation-date information. -/
+/-- Suppose the deflated mark and each deflated trade remainder are integrable under a
+finite valuation law. If the mark is known at valuation and its deflated set integrals
+match those of the remaining cashflows, it agrees with the clean mark under any scenario
+law absolutely continuous on the valuation-date information. -/
 theorem netExDividendValue_ae_eq_of_setIntegral_eq [IsFiniteMeasure Q]
     (book : Finset κ) (trade : κ → C) (t : ℝ≥0) {W : Ω → ℝ}
     (hAC : ν.trim (M.𝓕.le t) ≪ Q.trim (M.𝓕.le t))
@@ -127,9 +128,11 @@ theorem netExDividendValue_ae_eq_of_setIntegral_eq [IsFiniteMeasure Q]
   exact ae_eq_of_ae_eq_trim (hAC.ae_eq (ae_eq_trim_of_measurable (M.𝓕.le t)
     (stronglyMeasurable_netExDividendValue book trade t).measurable hW hEq))
 
-/-- Under valuation-date absolute continuity, a scenario-integrable mark with the defining
-set integrals of the conditional valuation determines the same EE and PFE as the clean book
-mark. The identities allow a fixed signed collateral balance in date-`t` units. -/
+/-- Under valuation-date absolute continuity, take a scenario-integrable candidate mark
+known at valuation. Its deflated value and all deflated trade remainders must be integrable
+under the finite valuation law, with matching integrals over known events. The candidate
+then gives the same EE and quantile expression as the clean mark, even after a fixed signed
+collateral offset. The PFE interpretation uses a level strictly between zero and one. -/
 theorem exposureMeasures_netExDividendValue_eq_of_setIntegral_eq [IsFiniteMeasure Q]
     [IsProbabilityMeasure ν] (book : Finset κ) (trade : κ → C) (t : ℝ≥0) {W : Ω → ℝ}
     (hAC : ν.trim (M.𝓕.le t) ≪ Q.trim (M.𝓕.le t))

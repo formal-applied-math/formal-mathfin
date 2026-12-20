@@ -164,15 +164,18 @@ part. The bilateral adjustment uses DVA less CVA, includes the maturity date and
 zero loss to simultaneous defaults. On a finite default grid the dependence correction
 at each date is the covariance of the default indicator and the discounted exposure.
 A stochastic deflator stays inside that covariance. When the bank survives past
-maturity, the signed adjustment reduces to the negative of unilateral CVA.
+maturity, the bilateral loss functional reduces to the negative of the unilateral
+counterparty loss functional. With a law pricing the market, integrable deflated trade
+remainders and an integrable discounted loss, the adjustment is minus unilateral CVA.
 
 Conditional values are defined up to pricing-law null sets. For integrable deflated
 remaining cashflows and a finite pricing law, the
 [exposure theorem](../MathFinLib/Risk/ContractExposure.lean) allows a different
 scenario law. Absolute continuity on the information available at valuation makes
-the conditional marks agree under that law. Expected exposure also needs scenario
-integrability. The comparison of potential future exposures allows a fixed collateral
-offset.
+the conditional marks agree under that law. A candidate mark must be known at
+valuation with integrable deflated value under the valuation law. The exposure
+comparison assumes scenario integrability and allows a fixed collateral offset.
+Potential future exposure uses a confidence level strictly between zero and one.
 
 In the [two-state book](../MathFinLibExamples/Applications/CounterpartyRisk.lean), the
 same default law and fair single-period CDS spread are compatible with CVA of 0, 1/2 or
