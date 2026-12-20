@@ -14,6 +14,7 @@ public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
 public import MathFinLib.Models.Rates.JarrowYildirim
 public import MathFinLib.Models.Rates.JarrowYildirimDrift
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration
+public import MathFinLib.Probability.Martingales.DensityConditionalExpectation
 
 /-!
 # Gaussian inflation ratios and year-on-year caplets
@@ -297,67 +298,45 @@ open Contracts
 variable {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
   {𝓕 : Filtration ℝ≥0 m} {T : ℝ≥0}
 
-private lemma weighted_integrable {D Y : Ω → ℝ} (hp : ∀ ω, 0 < D ω)
-    (hm : Measurable D) (hi : Integrable D P) :
-    Integrable Y (forwardMeasure P fun ω ↦ 1 / D ω) ↔ Integrable (D * Y) P := by
-  have h0 := (integral_discount_mul_eq_forward hp hm hi Y).1
-  simp only [forwardMeasure, numeraireMeasure, one_div, inv_inv]
-  unfold numeraireDensity
-  rw [integrable_withDensity_iff_integrable_smul'
-    (show Measurable (fun ω ↦ ENNReal.ofReal (1 * 1 /
-      ((∫ ω, D ω ∂P) * (D ω)⁻¹))) from by fun_prop)
-    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
-  have he (ω : Ω) : (ENNReal.ofReal (1 * 1 / ((∫ ω, D ω ∂P) * (D ω)⁻¹))).toReal • Y ω =
-      (D * Y) ω / (∫ ω, D ω ∂P) := by
-    have hd := hp ω
-    rw [ENNReal.toReal_ofReal (by positivity), smul_eq_mul, Pi.mul_apply]
-    field_simp
-  simp_rw [he]
-  refine ⟨fun h ↦ ?_, fun h ↦ h.div_const _⟩
-  exact (h.mul_const (∫ ω, D ω ∂P)).congr (ae_of_all _ fun ω ↦ div_mul_cancel₀ _ h0.ne')
-
 private lemma weighted_condExp {D Y : Ω → ℝ} (hp : ∀ ω, 0 < D ω)
     (hm : Measurable D) (hi : Integrable D P) (hy : Integrable (D * Y) P)
     (𝓕 : Filtration ℝ≥0 m) (t : ℝ≥0) :
     let Q := forwardMeasure P fun ω ↦ 1 / D ω
     P[D * Y | 𝓕 t] =ᵐ[P] P[D | 𝓕 t] * Q[Y | 𝓕 t] := by
   intro Q
-  have hG := 𝓕.le t
   have : IsProbabilityMeasure Q := forwardMeasure_isProbabilityMeasure
     (fun ω ↦ one_div_pos.mpr (hp ω)) (by simpa using hi)
-  have hq : Integrable Y Q := (weighted_integrable hp hm hi).mpr hy
-  have hc : Integrable (D * Q[Y | 𝓕 t]) P :=
-    (weighted_integrable hp hm hi).mp integrable_condExp
-  have e (X : Ω → ℝ) (A : Set Ω) (ha : MeasurableSet[𝓕 t] A) :
-      (∫ ω, D ω ∂P) * (∫ ω in A, X ω ∂Q) = ∫ ω in A, (D * X) ω ∂P := by
-    have h := (integral_discount_mul_eq_forward hp hm hi (A.indicator X)).2
-    have he : (fun ω ↦ D ω * A.indicator X ω) = A.indicator (D * X) := by
-      funext ω
-      by_cases hw : ω ∈ A <;> simp [Set.indicator, hw]
-    rwa [he, integral_indicator (hG _ ha), integral_indicator (hG _ ha)] at h
-  have h : P[D * Y | 𝓕 t] =ᵐ[P] P[D * Q[Y | 𝓕 t] | 𝓕 t] := by
-    refine ae_eq_condExp_of_forall_setIntegral_eq hG hc
-      (fun _ _ _ ↦ integrable_condExp.integrableOn) (fun A ha _ ↦ ?_)
-      stronglyMeasurable_condExp.aestronglyMeasurable
-    rw [setIntegral_condExp hG hy ha, ← e Y A ha, ← e _ A ha, setIntegral_condExp hG hq ha]
-  exact h.trans (condExp_mul_of_stronglyMeasurable_right stronglyMeasurable_condExp hc hi)
+  let c := ∫ ω, D ω ∂P
+  have hc : 0 < c := (integral_discount_mul_eq_forward hp hm hi Y).1
+  let z : Ω → ℝ := c⁻¹ • D
+  have hz : Measurable z := hm.const_smul _
+  have hz₀ (ω : Ω) : 0 ≤ z ω := mul_nonneg (inv_nonneg.mpr hc.le) (hp ω).le
+  have hdensity : Q = P.withDensity (fun ω ↦ ENNReal.ofReal (z ω)) := by
+    change forwardMeasure P (fun ω ↦ 1 / D ω) = _
+    rw [forwardMeasure_eq_withDensity]
+    congr 1
+    funext ω
+    simp [z, c, one_div, div_eq_mul_inv, mul_comm]
+  have hmul : (fun ω ↦ z ω * Y ω) = c⁻¹ • (D * Y) := by
+    funext ω
+    simp [z, mul_assoc]
+  have hint : Integrable Y Q := by
+    rw [hdensity, integrable_withDensity_iff_integrable_smul'
+      hz.ennreal_ofReal (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+    exact (hy.smul c⁻¹).congr (ae_of_all _ fun ω ↦ by
+      change (c⁻¹ • (D * Y)) ω = (ENNReal.ofReal (z ω)).toReal • Y ω
+      rw [← hmul, ENNReal.toReal_ofReal (hz₀ ω), smul_eq_mul])
+  have hb := condExp_mul_density_ae_eq (𝓕.le t) hz hz₀ (hi.smul c⁻¹) hdensity hint
+  rw [hmul] at hb
+  filter_upwards [hb, condExp_smul (μ := P) c⁻¹ (D * Y) (𝓕 t),
+    condExp_smul (μ := P) c⁻¹ D (𝓕 t)] with ω hb hy hz
+  rw [hy, show P[z | 𝓕 t] ω = (c⁻¹ • P[D | 𝓕 t]) ω from hz] at hb
+  exact mul_left_cancel₀ (inv_ne_zero hc.ne') (by simpa [mul_assoc] using hb)
 
-/-- The conditional payment discount is strictly positive almost surely.
-Its zero set is observable, so the terminal discount would have integral zero there. -/
+/-- The conditional payment discount is strictly positive almost surely. -/
 theorem paymentDiscount_pos {D : Ω → ℝ} (hp : ∀ ω, 0 < D ω) (hi : Integrable D P)
-    (𝓕 : Filtration ℝ≥0 m) (t : ℝ≥0) : ∀ᵐ ω ∂P, 0 < (P[D | 𝓕 t]) ω := by
-  let A := {ω | (P[D | 𝓕 t]) ω = 0}
-  have ha : MeasurableSet[𝓕 t] A :=
-    stronglyMeasurable_condExp.measurable (measurableSet_singleton _)
-  have hz : (∫ ω in A, D ω ∂P) = 0 := by
-    rw [← setIntegral_condExp (𝓕.le t) hi ha]
-    exact setIntegral_eq_zero_of_forall_eq_zero fun _ hw ↦ hw
-  have he : D =ᵐ[P.restrict A] 0 :=
-    (integral_eq_zero_iff_of_nonneg_ae (ae_of_all _ fun ω ↦ (hp ω).le) hi.integrableOn).mp hz
-  have hn : 0 ≤ᵐ[P] D := ae_of_all _ fun ω ↦ (hp ω).le
-  filter_upwards [(ae_restrict_iff' (𝓕.le t _ ha)).mp he,
-    condExp_nonneg (m := 𝓕 t) hn] with ω hw hω
-  exact lt_of_le_of_ne hω fun h ↦ (hp ω).ne' (hw h.symm)
+    (𝓕 : Filtration ℝ≥0 m) (t : ℝ≥0) : ∀ᵐ ω ∂P, 0 < (P[D | 𝓕 t]) ω :=
+  condExp_pos_of_ae_pos (𝓕.le t) hi (ae_of_all _ hp)
 
 /-- Under the nominal payment measure the conditional terminal index is the spot
 index times the real-to-nominal bond ratio. Here `Z` is the terminal exchange density
@@ -687,7 +666,7 @@ theorem jyAccount_integral (hc : ∀ ω, Continuous fun s ↦ B s ω)
   unfold gaussRatePath HullWhite.integratedRate HullWhite.integratedMean
   erw [integral_add (ht.mono_set Set.Ioc_subset_Icc_self)
     (hy.integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self), hi,
-    HJM.setIntegral_timeMeasure_Ioc_eq_intervalIntegral (show (0 : ℝ≥0) ≤ u from bot_le)
+    ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral (show (0 : ℝ≥0) ≤ u from bot_le)
       (HullWhite.deterministic θ κ r₀), NNReal.coe_zero]
 
 include hBm in
@@ -813,8 +792,9 @@ theorem zcCaplet (K : ℝ) (hI : 0 < I) (hK : 0 < K)
     let n := N₀ T le_rfl
     let r := R₀ T le_rfl
     let g := G₀ T le_rfl
-    (∫ ω, max (Y T ω - K) 0 /
-      Real.exp (∫ s in Set.Ioc 0 T, nPath s ω ∂timeMeasure) ∂P) =
+    (Contracts.europeanCall K T).value P
+      (fun _ ω ↦ (Real.exp (∫ s in Set.Ioc 0 T, nPath s ω ∂timeMeasure))⁻¹)
+      (fun _ t ω ↦ Y t ω) =
       Real.exp (-Mn T + ‖n‖ ^ 2 / 2) *
         blackCaplet (I * Real.exp (-Mr T + ‖r‖ ^ 2 / 2 - ⟪g, r⟫_ℝ) /
           Real.exp (-Mn T + ‖n‖ ^ 2 / 2)) K
@@ -822,11 +802,13 @@ theorem zcCaplet (K : ℝ) (hI : 0 < I) (hK : 0 < K)
   intro n r g
   refine Eq.trans ?_ (HasJYLoadings.zcCaplet hB (d.loadings hr hn σI σr σn)
     I (Mn T) (Mr T) K hI hK hv)
+  simp only [Contracts.europeanCall, Contracts.europeanCallPayoff, Contracts.Contract.value_pay,
+    Contracts.Payoff.eval, Contracts.scenarioAt]
   apply integral_congr_ae
   filter_upwards [d.index_eq hr hn σI σr σn θn θr hθn hθr n₀ r₀ I le_rfl,
     JYChannel.account hB _ (d.meas 2) (d.cont 2) le_rfl (d.channel T le_rfl 2)
       θn hθn hn σn n₀] with ω hx ha
-  rw [hx, ha]
+  rw [hx, ha, div_eq_mul_inv, mul_comm]
 
 include hθn hθr in
 /-- Exact discounted call on the gross year-on-year ratio of pathwise
@@ -837,8 +819,9 @@ theorem yoyCaplet {S : ℝ≥0} (hs : S ≤ T) (K : ℝ) (hI : 0 < I) (hK : 0 < 
     let f := G₀ T le_rfl + n - R₀ T le_rfl - (G₀ S hs + N₀ S hs - R₀ S hs)
     let a := Mn T - Mr T - ⟪G₀ T le_rfl, G₀ T le_rfl⟫_ℝ / 2 -
       (Mn S - Mr S - ⟪G₀ S hs, G₀ S hs⟫_ℝ / 2)
-    (∫ ω, max (Y T ω / Y S ω - K) 0 /
-      Real.exp (∫ s in Set.Ioc 0 T, nPath s ω ∂timeMeasure) ∂P) =
+    (Contracts.europeanCall K T).value P
+      (fun _ ω ↦ (Real.exp (∫ s in Set.Ioc 0 T, nPath s ω ∂timeMeasure))⁻¹)
+      (fun _ t ω ↦ Y t ω / Y S ω) =
       Real.exp (-Mn T + ‖n‖ ^ 2 / 2) *
         blackCaplet (Real.exp (a - ⟪f, n⟫_ℝ + ‖f‖ ^ 2 / 2)) K ‖f‖ 1 1 := by
   intro n f a
@@ -846,12 +829,14 @@ theorem yoyCaplet {S : ℝ≥0} (hs : S ≤ T) (K : ℝ) (hI : 0 < I) (hK : 0 < 
     (G₀ T le_rfl) (N₀ T le_rfl) (R₀ T le_rfl) I (Mn S) (Mr S) (Mn T) (Mr T) K hI hK hf
   dsimp only at hp
   refine Eq.trans ?_ hp
+  simp only [Contracts.europeanCall, Contracts.europeanCallPayoff, Contracts.Contract.value_pay,
+    Contracts.Payoff.eval, Contracts.scenarioAt]
   apply integral_congr_ae
   filter_upwards [d.index_eq hr hn σI σr σn θn θr hθn hθr n₀ r₀ I le_rfl,
     d.index_eq hr hn σI σr σn θn θr hθn hθr n₀ r₀ I hs,
     JYChannel.account hB _ (d.meas 2) (d.cont 2) le_rfl (d.channel T le_rfl 2)
       θn hθn hn σn n₀] with ω ht hs ha
-  rw [ht, hs, ha]
+  rw [ht, hs, ha, div_eq_mul_inv, mul_comm]
 
 end JYDrivers
 
