@@ -16,9 +16,10 @@ same last component. Older indexes without statement constants retain the text a
 * **Edges** (undirected) join two concepts that one public theorem's statement mentions (at most
   15 concepts in the statement), and a non-Prop definition to each concept its body uses. A
   Prop-valued definition (a hypothesis bundle) joins nothing: assuming two things together is not
-  a theorem about them. With ``guard`` (the default) a theorem joins its concepts only when its
-  proof uses at least two library declarations besides them, so a definitional restatement does
-  not count as a bridge.
+  a theorem about them. With ``guard`` (the default), the declaration must reference at least
+  two other library constants besides those concepts. This screens out simple restatements.
+  It is a heuristic. The index's ``uses`` includes the statement and the proof, so auxiliary
+  references in the statement can also count toward the threshold.
 * The **distance** of a concept is its breadth-first distance from the spine. A finance
   theorem's **hop** is one more than the least distance among the concepts its statement
   mentions, infinite if it mentions none.

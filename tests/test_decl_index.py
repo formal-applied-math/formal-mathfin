@@ -28,6 +28,18 @@ def _index(tmp_path: Path, recs, name="i.json", toolchain="v4.35.0") -> DeclInde
     return DeclIndex.load(p)
 
 
+def test_frontier_index_includes_every_stated_problem(tmp_path: Path, monkeypatch) -> None:
+    from tools.verify import blueprint_issues as bi
+    from tools.verify.decl_index import check_frontier
+
+    name = "MathFinLibFrontier.example"
+    node = bi.Node("thm:example", "Example", "frontier", lean=name)
+    monkeypatch.setattr(bi, "load_frontier", lambda: [node])
+    assert any(name in problem for problem in check_frontier(_index(tmp_path, [])))
+    assert check_frontier(_index(tmp_path, [_rec(name, private=True)]))
+    assert not check_frontier(_index(tmp_path, [_rec(name)]))
+
+
 def test_used_by_reverses_uses(tmp_path: Path) -> None:
     idx = _index(tmp_path, [_rec("MathFinLib.a", uses=["MathFinLib.b"]), _rec("MathFinLib.b", h="2")])
     assert idx.used_by["MathFinLib.b"] == {"MathFinLib.a"}

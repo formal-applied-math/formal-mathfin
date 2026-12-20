@@ -119,6 +119,8 @@ def current(index: str | None) -> dict[str, int]:
     vals = source_metrics()
     if index:
         vals |= index_metrics(index)
+        if "chain_beyond_r3_indexed_permille" not in vals:
+            raise ValueError("ratchet requires a compiled declaration index with type_uses")
     return vals
 
 

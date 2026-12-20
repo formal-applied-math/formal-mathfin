@@ -114,3 +114,13 @@ def test_ratchet_guards_both_graphs_without_rebaselining_the_old_one(tmp_path) -
     p.write_text(json.dumps({"decls": lib}), encoding="utf-8")
     with pytest.raises(ValueError, match="incomplete statement dependencies"):
         ratchet.reach_metrics(p)
+
+
+def test_missing_compiled_graph_cannot_skip_the_ratchet(monkeypatch) -> None:
+    import pytest
+    from tools.verify import ratchet
+
+    monkeypatch.setattr(ratchet, "source_metrics", lambda: {})
+    monkeypatch.setattr(ratchet, "index_metrics", lambda _: {"chain_beyond_r3_permille": 250})
+    with pytest.raises(ValueError, match="type_uses"):
+        ratchet.current("legacy.json")
