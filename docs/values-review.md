@@ -139,6 +139,67 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-20 — corpus 1243, modules 1480 — trading gains, valuation and conditional laws
+
+Three independent readers reviewed the mathematics, architecture and sources
+from `e0788da2` through `e383cf7b`. This was a source review. The panel
+found problems in the public examples and their verification as well as in
+the wording of the results.
+
+- **Mathematical quality.** The finite-date second FTAP reconstructs the
+  next set of signals from cash and trades in basis directions. The support
+  bound explains how an unbounded claim can have a bounded replicating
+  strategy in this setting. Completeness concerns the information on which
+  the measures agree. A client should expose what happens to information
+  outside that filtration.
+- **Upstream reuse.** Extension by zero identifies the finite-horizon
+  integral with the full filtered operator. The natural filtration and
+  enlarged filtrations then use the same isometry. The remaining duplication
+  lies in the stopping-time interfaces at the localization step.
+- **Proof economy.** The Brownian pricing error reduces to pairing the
+  unhedged residual with the density change. The finite-state pricing
+  perturbation can share the affine density construction. The deterministic
+  stopped formula still took an initial-radius bound after the random-start
+  proof made that premise redundant.
+- **Architecture.** The market theorems use the existing deflator and
+  filtration. The finite optional decomposition produces adapted withdrawals.
+  The exercise hedge requires predictable withdrawals. Its general argument
+  should represent the Doob martingale and use its predictable compensator.
+- **First principles.** The continuous-price FTAP separates a cone of
+  localized trading gains. Its proof controls intermediate losses before
+  taking limits. The trading class, path continuity and terminal information
+  matter. A separate issue arises when exposure uses a scenario law that
+  charges a pricing-null event. The comparison of fixed marks still holds,
+  but changing their conditional versions may change the measured risk.
+- **Library idiom.** `IsPricingMeasure.replicates_terminalClaim_onGrid`
+  takes its filtration and assets from the market. The comparison between
+  funded wealth and deflated gains for a schedule of payments belongs at
+  that same market interface.
+- **Clarity and attribution.** A law pricing the DCF gains need not price
+  the market's other traded assets. The three-state call hedge borrows
+  half a unit of cash. A rational-grid exit can miss an isolated touch.
+  The descriptions now specify these points and the mandatory Bermudan
+  terminal payment. The general martingale limit credits Robert Martin's
+  bounded argument. The separation and switching steps cite Yan, Stricker
+  and Kabanov alongside the later FTAP treatments.
+- **Elegance and public use.** Different couplings of one default law and
+  one exposure distribution isolate the covariance correction. That is the
+  standard for a worked proof. The panel found missing uses of both new FTAP
+  headlines and a stale limitation in the Black–Scholes example. It also
+  identified the need to check client axioms independently of theorem use
+  and to stage historical releases with the correct package name.
+
+### Next work in order
+
+1. **Brownian representation.** Lift the finite-driver energy identity to
+   representation on the joint natural filtration. [#180]
+2. **Trading.** Relate hedges to self-financing holdings in the stock and
+   numéraire. [#597]
+3. **Integration.** Relate the completion of trading gains to integration
+   against continuous semimartingales. [#503]
+4. **Jumps.** Establish the scope of the general locally bounded extension
+   separately from continuous-path NFLVR. [#505]
+
 ## 2026-12-20 — corpus 1173, modules 1387 — portfolio choice and risk
 
 Three independent readers examined the mathematical hypotheses, the organization of
