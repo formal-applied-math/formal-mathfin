@@ -301,8 +301,8 @@ Delivery/status docs:
 `MathFinLibExamples/` (worked demonstrations) and `MathFinLibTest/` (API checks:
 the README's Lean, the manual's exercises) are separate default-target
 `lean_lib`s that import only the umbrella `MathFinLib`; nothing in `MathFinLib/`
-imports them. They are bind-mounted in both compose services like
-`Challenge.lean`/`Solution.lean`, and `.github/workflows/downstream.yml`
+imports them. They are bind-mounted in both compose services alongside
+`Palomar/` and `Catedra/`, and `.github/workflows/downstream.yml`
 builds `MathFinLibTest/Readme.lean` weekly in a fresh project that `require`s
 the repo.
 

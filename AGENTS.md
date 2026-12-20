@@ -6,7 +6,7 @@ cite or depend on the library. Part two is for an agent that changes the reposit
 ## Using the library
 
 MathFinLib is a Lean 4 library of formally verified mathematical finance, built on Mathlib and the
-BrownianMotion package. `MathFinLib/` contains no `sorry` (the comparator file `Challenge.lean` and the
+BrownianMotion package. `MathFinLib/` contains no `sorry` (the comparator statements under `Palomar/` and the
 open-problem statements in `MathFinLibFrontier/` are deliberate exceptions, and `MathFinLib/` imports
 neither), and every theorem the corpus cites is pinned by the build to `propext`,
 `Classical.choice` and `Quot.sound`. The site

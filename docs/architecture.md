@@ -18,6 +18,35 @@ Probability is load-bearing only when the modules above it consume it, so a join
 constructor `X.of_isPreBrownian` or an equality between two encodings, is built in the module that
 uses it. There is no separate bridges directory.
 
+## The pricing trunk
+
+The [one-trunk design](specs/2026-11-07-one-trunk-design.md) is implemented for its
+audited pricing inventory. `Market` and `IsEMM` supply pricing measures, and
+`Market.price` and `Contract.value` express valuation under those measures.
+The state-price, change-of-numéraire and superhedging interfaces connect through
+proved bridges with their own hypotheses. The model price is a valuation of a
+contract in a specified market. Its closed-form equality states the domain on
+which that formula gives the value.
+
+The compiled audit at [`cb223138`][pricing-snapshot] found zero off-trunk price
+definitions and corpus entries, zero unbridged pricing devices, zero unmapped
+concept duplicates and zero layer violations. All twelve [hinges in the program][one-trunk]
+are proved in their stated scope, and every model family in the taxonomy has a
+proved connection to the pricing spine. `ratchet.json` holds the pricing and
+layer counts at zero.
+
+The broader coherence work has two measurable gaps. The program map leaves 178
+corpus entries without a recorded connection, and 74.9% of the finance theorems
+outside the spine are within three statement dependencies of it. The
+[roadmap](roadmap.md) tracks stronger connections and deeper results. The converse from
+uniqueness to completeness in larger continuous-time filtrations and the common-filtration
+inflation dynamics remain open. [Continuous FTAP][continuous-ftap], [inflation model][inflation-model].
+
+[pricing-snapshot]: https://github.com/formal-applied-math/mathfinlib/commit/cb223138eca0450819f0ebe5437c10e4e02094a4
+[one-trunk]: https://github.com/formal-applied-math/mathfinlib/issues/450
+[continuous-ftap]: https://github.com/formal-applied-math/mathfinlib/issues/181
+[inflation-model]: https://github.com/formal-applied-math/mathfinlib/issues/605
+
 ## Principles
 
 1. **Name the structural fact, do not repeat the algebra.** When one mathematical principle

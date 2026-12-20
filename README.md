@@ -97,9 +97,9 @@ the Lean statements of selected results below and describes the scope of each.
 - **Below the elaborator.** Axiom pins on every constant the corpus cites, a comparator check of
   the [Palomar](docs/palomar.md) statements, and a monthly `leanchecker` replay of every module.
   BrownianMotion has `sorry`s of its own; the pins show that no cited theorem depends on one.
-  Outside the library, `sorry` appears on purpose in [`Challenge.lean`](Challenge.lean), the
-  comparator's statement, and in [`MathFinLibFrontier/`](MathFinLibFrontier), which states open problems
-  in Lean.
+  Outside the library, `sorry` appears on purpose in the Comparator challenges under
+  [`Palomar/`](Palomar) and [`Catedra/`](Catedra), and in the open statements under
+  [`MathFinLibFrontier/`](MathFinLibFrontier).
 
 ## How the library is organized
 
@@ -182,6 +182,8 @@ Raphael Coelho maintains the library. What each contributor did is in the
 Cite the library paper, [arXiv:2606.01356](https://arxiv.org/abs/2606.01356), or the software
 through the Zenodo DOI [10.5281/zenodo.20477781](https://doi.org/10.5281/zenodo.20477781), which
 resolves to the latest release; both are in [`CITATION.cff`](CITATION.cff).
+The library, FTAP and Itô calculus manuscripts are maintained on the
+[papers branch](https://github.com/formal-applied-math/mathfinlib/tree/papers/library-v4/papers).
 
 The library depends on Mathlib and on BrownianMotion, the formalization of Brownian motion and
 stochastic integration led by Rémy Degenne. The stochastic-processes part of the corpus follows
