@@ -4975,10 +4975,10 @@
     },
     "mf-lhp-correlation-monotonicity": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-15",
-      "elapsed_s": 2.0,
-      "input_hash": "8439b9a80e76b7cf3d7f4e80ee3e8b314fc2b0d2ee6fef3a558c12b61fbcb092",
-      "verified_at_commit": "631d8eb"
+      "date": "2026-12-20",
+      "elapsed_s": 4.7,
+      "input_hash": "9ad1ab501cc0dfcd2f223519999daa7a1473fbb0f32568ef5de9dcfc6749599c",
+      "verified_at_commit": "a71a718"
     },
     "mf-lhp-loss-distribution": {
       "benchmark_file": "credit.json",
