@@ -291,6 +291,7 @@ the invariance of Kendall's tau under strictly increasing transformations of the
 inversion of eq. 18.4 to a target correlation (the logarithm's argument can leave the
 attainable range, Bagaria section 18.2). All narrowings are in the entry's `description` and
 `formalization_scope`. Axiom-clean.
+
 ### The discrete-dividend process layer (2026-12-20)
 
 One `full` entry in `benchmarks/black_scholes.json`, `mf-dividend-process-layer`, module

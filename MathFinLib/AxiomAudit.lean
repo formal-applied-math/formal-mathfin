@@ -5276,6 +5276,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.det_condition_of_covariance_eq_correlationTriple
 
+/-- info: 'MathFinLib.abs_le_of_covariance_eq_correlationTriple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.abs_le_of_covariance_eq_correlationTriple
+
 /-- info: 'MathFinLib.exists_det_condition_not_posSemidef' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_det_condition_not_posSemidef
