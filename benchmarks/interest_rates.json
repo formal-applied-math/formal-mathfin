@@ -1985,6 +1985,38 @@
       }
     },
     {
+      "id": "mf-hjm-vasicek-affine-bond",
+      "name": "Exponential HJM Volatility and the Vasicek Affine Bond at Observation Time",
+      "domain": "mathematical_finance",
+      "description": "For an HJM model with exponential volatility, continuous maturity drift satisfying the integrated HJM condition and the initial curve for constant forcing kappa times a, the bond at t equals almost surely the Vasicek contract value of a unit payment after T minus t starting at the observed short rate. The forward curve at t is jointly measurable, kappa is positive, t is within the model horizon and t <= T.",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.HJMExponential\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.HJM\nopen scoped NNReal\n\n/-- The HJM bond equals the Vasicek zero-coupon contract value restarted at the diagonal rate. -/\ntheorem hjm_vasicek_affine_bond {ι Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}\n    {hBm : ∀ s, Measurable (B s)} {H t T : ℝ≥0} (M : HJMModel μ hB hBm H)\n    {κ σ r₀ a : ℝ} (hκ : 0 < κ) (hv : M.HasExponentialVol (fun _ ↦ κ * a) κ σ r₀)\n    (ht : t ≤ T) (htH : t ≤ H) (hm : Measurable fun p : ℝ≥0 × Ω ↦ M.fwd t p.1 p.2)\n    (X : ι → ℝ≥0 → Ω → ℝ) :\n    M.bond t T =ᵐ[μ] fun ω ↦ (Contracts.zeroCouponBond (T - t) : Contracts.Contract ι).value μ\n      (Contracts.shortRateDiscount (vasicekIntegratedRate hB (M.shortRate t ω) a σ hκ)) X :=\n  MathFinLib.HJM.HJMModel.HasExponentialVol.bond_eq_vasicek_value hκ hv ht htH hm X\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Heath, Jarrow and Morton (1992), sec. 3. Brigo and Mercurio (2006), sec. 3.3.",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. In MathFinLib/Models/Rates/HJMExponential.lean, bond_eq_vasicek_value reduces the unit payment to bond_eq_vasicek_discount, which uses bond_eq_vasicek and vasicekBondPrice_affine. The integration variable prices a fresh Vasicek model with its initial rate frozen at the observed value. The HJM model and compatible initial curve are hypotheses. The theorem does not construct a model or calibrate arbitrary curves.",
+        "provenance": {
+          "source": "model-assisted",
+          "upstream": "MathFinLib.Models.Rates.HJMDriftCondition, MathFinLib.Models.Rates.HullWhiteBond and MathFinLib.Models.Rates.VasicekBondPrice",
+          "note": "Developed for Huishu Xue. The proof identifies the diagonal rate and integrates the exponential forward loading.",
+          "model": "OpenAI Codex"
+        }
+      }
+    },
+    {
       "id": "mf-deterministic-bond-market-pricing-measure",
       "name": "Every Probability Measure Prices the Deterministic-Rates Bond Market, and the Bond Price Is the Price of a Unit Payment",
       "description": "The deterministic-rates bond market (deterministicMarket P N hN tau: a deterministic positive numeraire N, the bank account, and for each i the zero-coupon bond of maturity tau i worth N t / N (tau i) at t, with the trivial filtration) is a Market, every probability measure P is a pricing measure of it at every horizon T (Market.IsPricingMeasure: the deflated bond 1 / N (tau i) is constant, hence a martingale), and the market price (Market.price) of a unit payment at tau i, under the reference measure P (the library lemma holds under any probability measure), is the bond's price N 0 / N (tau i) = asset i 0. Deterministic rates only: stochastic short-rate models (Vasicek, Hull-White) are not shown to be markets here.",

@@ -2908,6 +2908,14 @@ bounded-coefficient process class. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BondModel.condExp_libor_forward
 
+/-- info: 'MathFinLib.HJM.HJMModel.HasExponentialVol.shortRate_sde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.HasExponentialVol.shortRate_sde
+
+/-- info: 'MathFinLib.HJM.HJMModel.HasExponentialVol.bond_eq_hullWhite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.HasExponentialVol.bond_eq_hullWhite
+
 /-- info: 'MathFinLib.gaussianFactorCopula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.gaussianFactorCopula

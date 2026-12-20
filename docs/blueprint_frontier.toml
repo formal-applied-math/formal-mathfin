@@ -102,15 +102,6 @@ area = "valuation/forwards"
 family = "term"
 
 [[node]]
-label = "thm:hjm-affine-models"
-title = "HJM recovers Ho–Lee and Vasicek"
-statement = "In the Heath–Jarrow–Morton framework, a constant forward-rate volatility gives the Ho–Lee bond prices and an exponentially decaying volatility gives the Vasicek and Hull–White bond prices."
-uses = ["thm:hjm-drift-condition", "thm:affine-term-structure"]
-core = ["mf-hjm-ho-lee-drift", "mf-hjm-vasicek-volatility-drift", "mf-hjm-holee-expected-discount", "mf-hjm-holee-affine-bond"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
 label = "thm:hjm-bond-dynamics"
 title = "HJM bond-price dynamics"
 statement = "Under the HJM forward-rate dynamics with volatility σ and drift α, the bond price satisfies dP/P = (r − α* + ½σ*²)dt − σ*dW, and the discounted bond has the analogous dynamics, where α* and σ* are the integrals of α and σ over the maturity."

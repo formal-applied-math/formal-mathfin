@@ -6439,6 +6439,23 @@ identity uses `forwardMeasure_price`, the bridge at `thm:forward-measure`. The c
 model on `thm:schwartz-commodity-futures` gives the precedent. Hull’s Chapter 35 companion
 slides give the log-price dynamics and the calibration target for a deterministic bank account.
 
+### Exponential HJM volatility and affine bonds (issue 157)
+
+The `full` entry `mf-hjm-vasicek-affine-bond` in `benchmarks/interest_rates.json` connects
+[HJMExponential](../MathFinLib/Models/Rates/HJMExponential.lean) to the established
+Hull–White and Vasicek bond prices. The input is an HJM model with volatility
+`σ exp(−κ(u − s))`, positive mean reversion, the integrated HJM drift condition, and an
+initial curve compatible with the short-rate forcing. For continuous forcing and Brownian
+paths the diagonal forward admits the Hull–White rate as a modification satisfying the
+integral short-rate equation.
+
+At a fixed observation, joint measurability of the forward curve gives the Hull–White
+conditional bond price. With constant forcing `θ(s) = κa` the price agrees with the
+value of a zero-coupon contract in Vasicek restarted at the observed short rate.
+The constant-volatility Ho–Lee case is in
+[HJMHoLee](../MathFinLib/Models/Rates/HJMHoLee.lean).
+Construction for an arbitrary initial curve is a separate problem.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records

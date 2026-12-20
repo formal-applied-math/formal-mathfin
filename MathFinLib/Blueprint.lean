@@ -2544,6 +2544,14 @@ attribute [blueprint "def:hjm-model"
   \alpha(s,T)\,ds + \int_0^t \sigma(s,T)\,dB_s$ almost surely, for $t \le T$ and $t \le H$. -/)]
   MathFinLib.HJM.HJMModel
 
+attribute [blueprint "thm:hjm-affine-models"
+  (title := "HJM with exponential volatility gives the Hull–White bond")
+  (statement := /-- In an HJM model with exponential volatility, the integrated drift condition
+  and a compatible initial curve, the bond agrees almost surely at each observation with the
+  Hull–White conditional bond price. The forcing is continuous and the forward curve at that
+  observation is jointly measurable. Constant forcing gives the Vasicek specialization. -/)]
+  MathFinLib.HJM.HJMModel.HasExponentialVol.bond_eq_hullWhite
+
 attribute [blueprint "thm:zero-coupon-bond-price"
   (title := "The zero-coupon bond price is a price")
   (statement := /-- In any market whose numéraire is the money market $e^{rt}$, under any
