@@ -60,6 +60,22 @@ a cutoff estimate after 21 payments under a price bound. On the countable exit t
 it also computes the date-zero sums of all payments from the explicit atom moments.
 They are 1 under the subjective law and 2 under the pricing law.
 
+## Coherent risk on a general probability space
+
+[Delbaen's representation](../MathFinLib/Risk/Delbaen.lean) gives a common family of
+absolutely continuous probability measures for every essentially bounded loss. For a
+coherent risk measure the Fatou property is equivalent to this representation. It is
+also equivalent to weak-star closedness of the acceptance cone. The proof separates
+an unacceptable loss by an integrable density. The four coherence axioms are imposed
+on bounded losses throughout. This uses the loss convention of the library for
+Delbaen (2002), Theorem 3.2.
+
+On finite spaces the canonical densities correspond to the existing scenario weights,
+including when the reference law assigns some states zero mass. At level `0 < α < 1`
+the expected-shortfall densities are bounded by `1 / (1 - α)`, and the supremum is
+attained. The [worked stress example](../MathFinLibExamples/Applications/DelbaenStress.lean)
+computes the capital for a unit default loss and tests the same laws on other losses.
+
 ## Remaining reduced cores
 
 Each row names the conclusion that is still missing. Related proofs in the library can

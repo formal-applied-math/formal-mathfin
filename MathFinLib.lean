@@ -1224,6 +1224,9 @@ public import MathFinLib.Risk.UtilityDerivation
 -- The one coherence structure: the four ADEH axioms for losses, ρ(0) = 0, convexity, and (finite
 -- state) pointwise monotonicity and continuity
 public import MathFinLib.Risk.Coherent
+public import MathFinLib.Risk.Delbaen
+public import MathFinLib.Risk.DelbaenExpectedShortfall
+public import MathFinLib.Risk.DelbaenFinite
 public import MathFinLib.Risk.CompleteMixability
 public import MathFinLib.Risk.CompleteMixability.Average
 public import MathFinLib.Risk.CompleteMixability.LargeN

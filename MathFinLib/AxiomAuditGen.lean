@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1882 MathFinLib constants, 30 upstream). Citations
+corpus (1894 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -3901,6 +3901,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.convexOrder_sum_of_completelyMixable
 
+/-- info: 'MathFinLib.convex_riskRepresentingDensities' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.convex_riskRepresentingDensities
+
 /-- info: 'MathFinLib.copulaOf_comp_strictMono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.copulaOf_comp_strictMono
@@ -4044,6 +4048,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.defaultCorrelation_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.defaultCorrelation_eq
+
+/-- info: 'MathFinLib.delbaen_density_representation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.delbaen_density_representation
 
 /-- info: 'MathFinLib.det_condition_of_covariance_eq_correlationTriple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4429,6 +4437,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.expectedShortfall_eq_setIntegral_tail
 
+/-- info: 'MathFinLib.expectedShortfall_hasFatouProperty' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.expectedShortfall_hasFatouProperty
+
 /-- info: 'MathFinLib.expectedShortfall_isCoherentRiskMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.expectedShortfall_isCoherentRiskMeasure
@@ -4516,6 +4528,22 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.expectile_mono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.expectile_mono
+
+/-- info: 'MathFinLib.fatou_iff_exists_probability_representation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.fatou_iff_exists_probability_representation
+
+/-- info: 'MathFinLib.fatou_iff_weakStarClosure_riskAcceptance_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.fatou_iff_weakStarClosure_riskAcceptance_eq
+
+/-- info: 'MathFinLib.finite_coherentRisk_hasFatouProperty' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.finite_coherentRisk_hasFatouProperty
+
+/-- info: 'MathFinLib.finite_riskDensity_expectations_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.finite_riskDensity_expectations_eq
 
 /-- info: 'MathFinLib.firstToDefault_spread_eq_sum_hazards' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5193,6 +5221,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hkMu
 
+/-- info: 'MathFinLib.image_riskRepresentingDensities_eq_representingSet' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.image_riskRepresentingDensities_eq_representingSet
+
 /-- info: 'MathFinLib.impliedCorrelation_unique' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.impliedCorrelation_unique
@@ -5425,6 +5457,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_sub_cond_gpdMeasure
 
+/-- info: 'MathFinLib.isClosed_riskRepresentingDensities' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isClosed_riskRepresentingDensities
+
+/-- info: 'MathFinLib.isClosed_riskRepresentingDensities_weak' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isClosed_riskRepresentingDensities_weak
+
 /-- info: 'MathFinLib.isCoherentRiskMeasure_distortionRisk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isCoherentRiskMeasure_distortionRisk
@@ -5480,6 +5520,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.isGreatest_entropicRisk_dual' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isGreatest_entropicRisk_dual
+
+/-- info: 'MathFinLib.isGreatest_expectedShortfall_riskRepresentingDensities' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isGreatest_expectedShortfall_riskRepresentingDensities
 
 /-- info: 'MathFinLib.isGreatest_integral_mul_expectedShortfall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6616,6 +6660,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.riskParityWeightTwo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.riskParityWeightTwo
+
+/-- info: 'MathFinLib.riskRepresentingDensities_expectedShortfall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.riskRepresentingDensities_expectedShortfall
 
 /-- info: 'MathFinLib.risk_parity_equal_contribution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

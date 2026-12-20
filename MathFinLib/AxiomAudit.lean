@@ -1765,6 +1765,41 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.coherentRisk_isLUB
 
+/-- info: 'MathFinLib.delbaen_representation' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.delbaen_representation
+
+/-- info: 'MathFinLib.fatou_iff_exists_probability_representation' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.fatou_iff_exists_probability_representation
+
+/-- info: 'MathFinLib.fatou_iff_weakStarClosure_riskAcceptance_eq' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.fatou_iff_weakStarClosure_riskAcceptance_eq
+
+/-- info: 'MathFinLib.delbaen_density_representation' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.delbaen_density_representation
+
+/-- info: 'MathFinLib.isClosed_riskRepresentingDensities_weak' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isClosed_riskRepresentingDensities_weak
+
+/-- info: 'MathFinLib.riskRepresentingDensities_expectedShortfall' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.riskRepresentingDensities_expectedShortfall
+
+/-- info: 'MathFinLib.finite_riskDensity_expectations_eq' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.finite_riskDensity_expectations_eq
+
 /-- info: 'MathFinLib.worstCase_isLUB' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.worstCase_isLUB

@@ -314,6 +314,7 @@ import MathFinLib.Risk.Credit.OneFactorCopula
 import MathFinLib.Risk.Credit.OneFactorMerton
 import MathFinLib.Risk.Credit.TrancheLeg
 import MathFinLib.Risk.Credit.VasicekIRB
+import MathFinLib.Risk.Delbaen
 import MathFinLib.Risk.Elicitability
 import MathFinLib.Risk.Expectile
 import MathFinLib.Risk.Spectral
@@ -4340,9 +4341,18 @@ attribute [blueprint "thm:coherent-risk-representation"
   (title := "Robust representation of coherent risk measures on a finite space")
   (statement := /-- On a finite state space a coherent risk measure $\rho$ of losses is the
   least upper bound of the expected losses $\sum_i q_i L_i$ over its representing set of
-  probability vectors. Finite state space only: the representation on $L^\infty(\Omega,P)$ is
-  the frontier node `thm:delbaen-representation`. -/)]
+  probability vectors. The general representation on $L^\infty(\Omega,P)$ uses the Fatou
+  property. On a finite space the property follows from coherence. -/)]
   MathFinLib.coherentRisk_isLUB
+
+attribute [blueprint "thm:delbaen-representation"
+  (title := "Delbaen's representation of coherent risk measures")
+  (statement := /-- For a coherent risk measure of losses on $L^\infty(\Omega,P)$, the
+  Fatou property is equivalent to representation as the least upper bound of $E_Q[X]$
+  over a common family of absolutely continuous probability laws $Q \ll P$. In the loss
+  convention the four axioms are almost-sure monotonicity, cash additivity, positive
+  homogeneity and subadditivity. -/)]
+  MathFinLib.fatou_iff_exists_probability_representation
 
 attribute [blueprint "thm:quantile-elicitability"
   (title := "Elicitability of the quantile")

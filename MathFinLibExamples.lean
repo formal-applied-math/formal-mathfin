@@ -18,6 +18,7 @@ public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.ContinuousTrading
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CreditCorrelation
+public import MathFinLibExamples.Applications.DelbaenStress
 public import MathFinLibExamples.Applications.DependenceCalibration
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DynamicHedge
@@ -70,6 +71,8 @@ Each application states what the library supplies and what it does not.
   spread, and the effect of collateral on a netting set.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
   Gaussian threshold pool.
+* `Applications.DelbaenStress`: calculate the capital for a default loss and characterize the
+  stress laws that support the risk bound, with continuous and binary scenarios.
 * `Applications.DependenceCalibration`: invert a Gaussian calibration, recover the missing
   correlation band, and reject three lognormal quotes that are separately feasible.
 * `Applications.DividendStream`: a two-year coupon bond valued on the coupon date and after

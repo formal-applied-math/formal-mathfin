@@ -146,6 +146,22 @@ scope = """Finite probability spaces only. It rests on the same cone-separation 
 finite FTAP (ConvexDuality)."""
 
 [[landmark]]
+decl = "MathFinLib.delbaen_representation"
+title = "Delbaen’s representation of coherent risk"
+summary = """On any probability space a coherent risk measure on essentially bounded losses \
+with the Fatou property is the supremum of expected loss over a common family of absolutely \
+continuous probability laws."""
+scope = """The converse uses the same almost-sure convergence of uniformly bounded sequences. \
+The canonical densities form a convex, weakly closed subset of L¹. Expected shortfall has a \
+maximizing density. The general statement gives a supremum."""
+also = [
+  "MathFinLib.fatou_iff_exists_probability_representation",
+  "MathFinLib.delbaen_density_representation",
+  "MathFinLib.image_riskRepresentingDensities_eq_representingSet",
+  "MathFinLib.riskRepresentingDensities_expectedShortfall",
+]
+
+[[landmark]]
 decl = "MathFinLib.bsCallFormula_satisfies_bs_pde_via_feynmanKac"
 title = "The Black–Scholes PDE from Feynman–Kac"
 summary = """The call price is a heat-kernel (Gaussian) integral of the payoff, and the \

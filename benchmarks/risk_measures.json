@@ -1572,6 +1572,101 @@
         "formalization_status": "full",
         "formalization_scope": "Re-export of Market.superPrice_onGrid_eq_superhedgingPrice. The market's upper price is a supremum over equivalent pricing measures of the sampled market. The existing one-period duality identifies it with the superhedging cost by approximating nonnegative martingale weights with strictly positive weights."
       }
+    },
+    {
+      "id": "mf-delbaen-representation",
+      "name": "Delbaen Representation of Coherent Risk Measures",
+      "description": "For a coherent risk measure of essentially bounded losses on a probability space, the Fatou property, weak-star closedness of the acceptance cone, and representation by the supremum of expected losses under a common family of absolutely continuous probability laws are equivalent.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.Delbaen\n\nopen MathFinLib MeasureTheory Filter Set\nopen scoped ENNReal\n\ntheorem delbaen_coherent_risk_equivalences {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {ρ : Lp ℝ ∞ P → ℝ}\n    (hmonotone : Monotone ρ)\n    (cash : ∀ (L : Lp ℝ ∞ P) (c : ℝ), ρ (L + Lp.const ∞ P c) = ρ L + c)\n    (homogeneous : ∀ (L : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • L) = c * ρ L)\n    (subadditive : ∀ L Y : Lp ℝ ∞ P, ρ (L + Y) ≤ ρ L + ρ Y) :\n    (HasFatouProperty ρ ↔\n      ∃ S : Set (Measure Ω), (∀ Q ∈ S, IsProbabilityMeasure Q ∧ Q ≪ P) ∧\n        ∀ L : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ∫ ω, L ω ∂Q) '' S) (ρ L)) ∧\n    (HasFatouProperty ρ ↔ Lp.weakStarClosure {L | ρ L ≤ 0} = {L | ρ L ≤ 0}) :=\n  ⟨fatou_iff_exists_probability_representation hmonotone cash homogeneous subadditive,\n    fatou_iff_weakStarClosure_riskAcceptance_eq hmonotone cash homogeneous subadditive⟩\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "F. Delbaen, Coherent Risk Measures on General Probability Spaces, 2002, Theorem 3.2.",
+        "citations": [
+          {
+            "key": "Delbaen2002",
+            "locator": "Theorem 3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Coherence is imposed on Mathlib L-infinity itself in the loss convention, with almost-sure order, cash additivity, positive homogeneity and subadditivity. Fatou convergence uses an almost-sure limit and a uniformly bounded L-infinity norm. The representing family is allowed to contain laws with vanishing densities. The upper bound is the least upper bound over all such expectations."
+      }
+    },
+    {
+      "id": "mf-delbaen-canonical-densities",
+      "name": "Canonical Densities for Coherent Fatou Risk",
+      "description": "The canonical family of all nonnegative unit-mass integrable densities dominated by coherent Fatou risk is nonempty, convex, and closed for the weak and norm topologies on L¹. Its upper expectation represents the risk measure.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.Delbaen\n\nopen MathFinLib MeasureTheory Filter Set\nopen scoped ENNReal\n\ntheorem delbaen_canonical_densities {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {ρ : Lp ℝ ∞ P → ℝ}\n    (hmonotone : Monotone ρ)\n    (cash : ∀ (L : Lp ℝ ∞ P) (c : ℝ), ρ (L + Lp.const ∞ P c) = ρ L + c)\n    (homogeneous : ∀ (L : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • L) = c * ρ L)\n    (subadditive : ∀ L Y : Lp ℝ ∞ P, ρ (L + Y) ≤ ρ L + ρ Y)\n    (fatou : HasFatouProperty ρ) :\n    (riskRepresentingDensities ρ).Nonempty ∧\n    Convex ℝ (riskRepresentingDensities ρ) ∧\n    @IsClosed (WeakBilin (Lp.integralPairing P).flip) _ (riskRepresentingDensities ρ) ∧\n    IsClosed (riskRepresentingDensities ρ) ∧\n    ∀ L, IsLUB ((fun z ↦ Lp.integralPairing P L z) '' riskRepresentingDensities ρ) (ρ L) := by\n  have h := delbaen_density_representation hmonotone cash homogeneous subadditive fatou\n  obtain ⟨_, z, hz, _⟩ := (h 0).nonempty\n  exact ⟨⟨z, hz⟩, convex_riskRepresentingDensities ρ, isClosed_riskRepresentingDensities_weak ρ,\n    isClosed_riskRepresentingDensities ρ, h⟩\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "F. Delbaen, Coherent Risk Measures on General Probability Spaces, 2002, Theorem 3.2.",
+        "citations": [
+          {
+            "key": "Delbaen2002",
+            "locator": "Theorem 3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The weak topology is σ(L¹,L∞) induced by the integral pairing. The closed convex family is maximal because its defining inequality includes every dominated probability density. The theorem gives least upper bounds for bounded losses."
+      }
+    },
+    {
+      "id": "mf-expected-shortfall-delbaen-densities",
+      "name": "Expected Shortfall Delbaen Densities",
+      "description": "For levels strictly between zero and one, the canonical stress densities of expected shortfall are precisely the nonnegative unit-mass densities bounded above by the reciprocal of the tail probability. Each bounded loss attains its greatest stress expectation, and expected shortfall has the Fatou property.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.DelbaenExpectedShortfall\n\nopen MathFinLib MeasureTheory Filter Set\nopen scoped ENNReal\n\ntheorem expected_shortfall_delbaen_densities {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {α : ℝ} (hα : α ∈ Ioo 0 1) :\n    (riskRepresentingDensities (fun L : Lp ℝ ∞ P ↦ expectedShortfall L P α) =\n      {z | 0 ≤ z ∧ (∫ ω, z ω ∂P) = 1 ∧ ∀ᵐ ω ∂P, z ω ≤ (1 - α)⁻¹}) ∧\n    (∀ L : Lp ℝ ∞ P, IsGreatest ((fun z ↦ Lp.integralPairing P L z) ''\n      riskRepresentingDensities (fun Y : Lp ℝ ∞ P ↦ expectedShortfall Y P α))\n      (expectedShortfall L P α)) ∧\n    HasFatouProperty (fun L : Lp ℝ ∞ P ↦ expectedShortfall L P α) :=\n  ⟨riskRepresentingDensities_expectedShortfall hα,\n    fun L ↦ isGreatest_expectedShortfall_riskRepresentingDensities L hα,\n    expectedShortfall_hasFatouProperty hα⟩\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "F. Delbaen, Coherent Risk Measures on General Probability Spaces, 2002, Theorem 3.2. QRM Exercise 8.2(c).",
+        "citations": [
+          {
+            "key": "Delbaen2002",
+            "locator": "Theorem 3.2"
+          },
+          {
+            "key": "QRMExerciseBook",
+            "locator": "Exercise 8.2(c)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "All laws on a probability space are allowed, including laws with atoms. The equality identifies the maximal Delbaen family on bounded losses. The optimizer and the sufficiency of the density cap use the library’s expected-shortfall dual for integrable losses."
+      }
+    },
+    {
+      "id": "mf-delbaen-finite-adeh-identification",
+      "name": "Finite-State Identification of Delbaen Densities",
+      "description": "A finite-state coherent risk measure satisfies the Fatou property. Its canonical density family maps onto the ADEH representing set under the atomic-mass map, so the two dual representations use exactly the same expected loss values.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.DelbaenFinite\n\nopen MathFinLib MeasureTheory Filter Set\nopen scoped ENNReal\n\ntheorem delbaen_finite_adeh_identification {ι : Type*} [Fintype ι] [MeasurableSpace ι]\n    [MeasurableSingletonClass ι] {P : Measure ι} [IsProbabilityMeasure P]\n    {ρ : (ι → ℝ) → ℝ} (hρ : IsCoherentRiskMeasure P ρ) :\n    HasFatouProperty (fun L : Lp ℝ ∞ P ↦ ρ L) ∧\n    ((fun z : Lp ℝ 1 P ↦ fun i ↦ P.real {i} * z i) ''\n      riskRepresentingDensities (fun L : Lp ℝ ∞ P ↦ ρ L) = representingSet ρ) ∧\n    (∀ L : Lp ℝ ∞ P,\n      (fun z ↦ Lp.integralPairing P L z) '' riskRepresentingDensities (fun Y : Lp ℝ ∞ P ↦ ρ Y) =\n        (fun q ↦ ∑ i, q i * L i) '' representingSet ρ) :=\n  ⟨finite_coherentRisk_hasFatouProperty hρ, image_riskRepresentingDensities_eq_representingSet hρ,\n    finite_riskDensity_expectations_eq hρ⟩\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "Artzner–Delbaen–Eber–Heath 1999; F. Delbaen, Coherent Risk Measures on General Probability Spaces, 2002, Theorem 3.2.",
+        "citations": [
+          {
+            "key": "ArtznerDelbaenEberHeath1999"
+          },
+          {
+            "key": "Delbaen2002",
+            "locator": "Theorem 3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The reference probability may have null states. A representing probability vector has zero weight there, because the indicator of a null atom has zero risk. Statewise masses are densities times the reference atom probabilities."
+      }
     }
   ]
 }

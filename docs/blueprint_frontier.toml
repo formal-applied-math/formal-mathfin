@@ -299,17 +299,6 @@ core = ["bm-reflected-ou-half-normal", "sc-reflected-sde-strong-solution"]
 # ---- the one-trunk hinges (docs/specs/2026-11-07-one-trunk-design.md §5)
 
 [[node]]
-label = "thm:delbaen-representation"
-title = "Delbaen's representation of coherent risk measures"
-statement = """A coherent risk measure on L^∞(Ω, P) with the Fatou property is the supremum of \
-E_Q[X] over a set of probability measures Q ≪ P (Delbaen 2002). The library proves the analogous finite-state \
-dual representation (thm:coherent-risk-representation) and the dual form of expected shortfall \
-on any probability space."""
-uses = ["thm:coherent-risk-representation", "thm:expected-shortfall-dual"]
-lean = "MathFinLibFrontier.delbaen_representation"
-area = "risk/measures"
-
-[[node]]
 label = "thm:american-put-superhedging-price"
 title = "The American put value is the superhedging price"
 statement = "In the complete Black–Scholes market the American put value (the supremum of discounted expected payoffs over stopping rules) equals the superreplication price of the American put, that is, the least initial capital of a self-financing strategy dominating the put payoff at every date. Needs the superreplication price of a path-dependent claim in Market, which is not defined yet."
