@@ -168,12 +168,15 @@ def repair_log(path: Path) -> str:
     if started:
         _, passed, after = tail.partition("independent downstream use passed\n")
         if not passed:
-            if ("verified downstream proof " in tail and "error: Type mismatch" in tail
+            if ("verified downstream proof " in tail
+                    and re.search(r"error(?:\([^)]*\))?: (?:application )?type mismatch\b", tail, re.I)
                     and "but is expected to have type" in tail):
                 return ("The independent downstream use failed its full signature check even "
                         "though the economic proof elaborated. Compare the type of the theorem "
                         "itself with the assignment, especially implicit arguments, their order "
-                        "relative to the hypotheses they belong to, and typeclass parameters. "
+                        "relative to the hypotheses they belong to, and class arguments after "
+                        "explicit parameters. If the task requires the same inputs as an existing "
+                        "theorem, preserve its fully elaborated binder order. Report a conflict. "
                         "Do not weaken the conclusion or discard existing uses.")
             return ("The independent downstream use failed. Recheck the full assigned statement "
                     "and its assumptions from an umbrella-only import.")
@@ -333,8 +336,12 @@ def step(root: Path, job: dict, state: dict, budget: int) -> int:
             [job["labels"], job["entries"], job["axioms"]])
         task += "\nDo not edit docs/values-review.md. Keep prior maintainer entries unchanged."
         if "contributor" in job:
-            task += ("\nKeep all existing credit lines. For new Lean files use the following "
+            task += ("\nPreserve all previous names and copyright notices. For new Lean files use the "
                      "contributor on both copyright and Authors lines: " + job["contributor"])
+            if job["contributor"] == integrate.MAINTAINER:
+                task += ("\nThis is a maintainer edit. For each existing Lean file you change, "
+                         "append the maintainer to Authors if absent. Keep all previous authors "
+                         "in their original order. Never change an existing copyright line.")
         if "research" in job:
             if number == 1:
                 task += premises.suggestions(Path(job["context"]) / "decl-index.json",

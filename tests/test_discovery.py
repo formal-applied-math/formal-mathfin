@@ -178,8 +178,9 @@ def test_freeze_design_before_authoring_and_recheck_after_restart(book, draft, m
         (selected / name).write_text("input")
     (selected / "draft.json").write_bytes(session.encoded(draft))
     (selected / "submitted.json").write_bytes(session.encoded(draft))
-    (selected / "controls.json").write_text('{"result": true}')
-    (selected / "sweep.json").write_text('{"result": 0}')
+    for name, result in (("controls", True), ("sweep", 0)):
+        record = dict(result=result, log=queue.digest(selected / (name + ".log")))
+        (selected / (name + ".json")).write_bytes(session.encoded(record))
 
     def freeze(work, limit):
         assert limit == 15
@@ -241,3 +242,39 @@ def test_design_waits_for_an_author_between_compiler_requests(book, monkeypatch)
             cycle.design(book, 35)
     assert attempts == [1] and waits == [15, 15, 5]
     assert interactive.slot_ready()
+
+
+TIMEOUT = "test.lean:4:2: error: (deterministic) timeout at whnf, maximum number of heartbeats reached"
+
+
+@pytest.mark.parametrize("retry", ["closed", "timeout", "ok", "syntax"])
+def test_retry_preserves_diagnostics_and_never_passes_on_timeout(book, draft, monkeypatch, retry):
+    path = book.root / "design-1"
+    path.mkdir()
+    (path / "draft.json").write_text(json.dumps(draft))
+    calls = []
+    monkeypatch.setattr(queue, "inputs", lambda *a: {"key": "base"})
+    monkeypatch.setattr(research, "discriminate", lambda *a: (True, "controls"))
+
+    def compiler(job, folder, source, *, audit):
+        calls.append(source)
+        if retry == "syntax":
+            return 1, TIMEOUT + "\ntest.lean:5:3: error: syntax error"
+        if len(calls) == 1 or retry == "timeout":
+            return 1, TIMEOUT
+        return 0, "reject-draft-refuted" if retry == "closed" else "no closure"
+
+    monkeypatch.setattr(research, "compile_probe", compiler)
+    if retry == "ok":
+        formalize.controls(path, {})
+        formalize.controls(path, {})
+        assert len(formalize.sweep_evidence(path)) == 6
+    elif retry == "closed":
+        with pytest.raises(ValueError, match="refuted"):
+            formalize.controls(path, {})
+    else:
+        with pytest.raises(RuntimeError, match="Inconclusive"):
+            formalize.controls(path, {})
+    assert len(calls) == (1 if retry == "syntax" else 2)
+    if len(calls) == 2:
+        assert calls[1].replace("set_option maxHeartbeats 1000000 in\n", "") == calls[0]

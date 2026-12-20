@@ -66,13 +66,16 @@ def test_warn_only_on_added_lines():
             integrate.check_warnings(diff, warn.format(n))
 
 
-def test_diagnose_signature_without_leaking_the_private_use(tmp_path):
+@pytest.mark.parametrize("message", ["error: Type mismatch", "error: Application type mismatch",
+                                     "error(lean.applicationTypeMismatch): Application type mismatch"])
+def test_diagnose_signature_without_leaking_the_private_use(tmp_path, message):
     log = tmp_path / "checks.log"
-    log.write_text("checking independent downstream use\n/Consumer.lean:16:3: error: Type mismatch\n"
+    log.write_text(f"checking independent downstream use\n/Consumer.lean:16:3: {message}\n"
                    "secret has type\nbut is expected to have type\nmore secret\n"
                    "verified downstream proof SecretUse using MathFinLib.target\n")
     report = queue.repair_log(log)
     assert "implicit arguments" in report and "secret" not in report.lower()
+    assert "class arguments" in report and "fully elaborated binder order" in report
 
 
 def test_scope_is_bound_to_the_verified_scratch_file():

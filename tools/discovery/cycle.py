@@ -10,7 +10,7 @@ import tempfile
 import time
 
 from tools.replay import interactive, queue
-from .formalize import assess, shared_levels
+from .formalize import assess, shared_levels, sweep_evidence
 from .session import Notebook, encoded, locked, read
 
 
@@ -39,8 +39,8 @@ def design(book: Notebook, wait: int) -> Path | None:
 def evidence(book: Notebook, chosen: Path) -> dict:
     files = [*book.root.glob("turn-*/receipt.json"), *book.root.glob("turn-*/reservation.json"),
              *book.root.glob("turn-*/prompt.txt"), book.root / "selected.json",
-             *(chosen / f for f in ("controls.log", "controls.json", "sweep.log", "sweep.json",
-                                    "sweep.lean", "draft.json", "submitted.json"))]
+             *sweep_evidence(chosen),
+             *(chosen / f for f in ("controls.log", "controls.json", "draft.json", "submitted.json"))]
     if len(list(book.root.glob("turn-*/receipt.json"))) != book.spent():
         raise ValueError("Incomplete design evidence")
     for folder in book.root.glob("turn-*"):
@@ -52,7 +52,7 @@ def evidence(book: Notebook, chosen: Path) -> dict:
             or shared_levels(submitted) != read(chosen / "draft.json")
             or not book.completed(book.root / f"turn-reconstruct-{version}")
             or read(chosen / "controls.json")["result"] is not True
-            or read(chosen / "sweep.json")["result"] != 0):
+            or read(chosen / "controls.json")["log"] != queue.digest(chosen / "controls.log")):
         raise ValueError("Design has no accepted fidelity review and controls")
     fingerprints = {str(f.relative_to(book.root)): queue.digest(f) for f in files}
     return dict(plan=book.digest, selected=chosen.name, evidence=fingerprints,

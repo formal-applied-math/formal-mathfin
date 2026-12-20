@@ -33,10 +33,12 @@ Before editing, identify the economic claim, the exact assumptions a downstream 
 a plausible weaker result that would compile yet fail that use. Trace the shortest proof using
 our existing objects. Look for derivable hypotheses, vacuity, false endpoints, a second caller
 and duplicated mechanisms. Pick an abstraction only when it makes the consumer simpler. Expose
-only results with real use. Preserve credit. Test the statement as a downstream user importing
+only results with real use. Preserve credit under CLAUDE.md. Test as a downstream user importing
 MathFinLib. Migrate all consumers, the benchmark snippet, scope, blueprint prose and public tests.
 Exercise a genuinely nondegenerate use. A boundary case alone can conceal an empty bound or
 reduce a proposed generalization to the old result. Explain what would break a weaker argument.
+Read each qualifier in the prose against its precise mathematical argument. When a domain
+and a payoff both have a sign, say which is restricted. Test what fails if an endpoint drops.
 Let the blueprint infer dependencies through the proof. A shared topic alone cannot justify
 an explicit uses edge. Never change the proof to create a cosmetic dependency.
 Read the existing benchmark and keep its examples. A new use must flow through the proof of a

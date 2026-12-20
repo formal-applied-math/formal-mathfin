@@ -171,6 +171,36 @@ def closed_probes(log: str) -> list[str]:
             if f"reject-draft-{name}" in log.splitlines()]
 
 
+def heartbeat_only(log: str) -> bool:
+    errors = draft_gates.parse_lean_output(log)["errors"]
+    return bool(errors) and all(e.startswith("(deterministic) timeout") and "heartbeats" in e
+                                for e in errors)
+
+
+def retry_probes(source: str) -> str:
+    """Give only the supervisor's standalone diagnostics a second finite budget."""
+    return source.replace("example : True := by", "set_option maxHeartbeats 1000000 in\n"
+                          "example : True := by")
+
+
+def sweep_evidence(path: Path) -> list[Path]:
+    files = []
+    for name in ("sweep", "retry"):
+        src, log, stamp = (path / (name + ext) for ext in (".lean", ".log", ".json"))
+        files.extend([src, log, stamp])
+        record = read(stamp)
+        text = log.read_text()
+        if record["log"] != queue.digest(log) or closed_probes(text):
+            raise ValueError("The verified draft sweep changed or found a closure")
+        if name == "retry" and src.read_text() != retry_probes((path / "sweep.lean").read_text()):
+            raise ValueError("Retry changed the draft checks")
+        if record["result"] == 0:
+            return files
+        if not heartbeat_only(text):
+            break
+    raise RuntimeError("Inconclusive diagnostic. Inspect " + str(path))
+
+
 def controls(path: Path, job: dict) -> None:
     """Keep completed Lean work when the shared slot is occupied between checks."""
     fingerprint = queue.inputs(path, job) | {"draft": queue.digest(path / "draft.json")}
@@ -194,12 +224,15 @@ def controls(path: Path, job: dict) -> None:
     source = probes(read(path / "draft.json"))
     queue.write(path / "sweep.lean", source.encode())
     rc, log = checked("sweep.log", lambda: research.compile_probe(job, path, source, audit=False))
-    if rc:
-        raise RuntimeError("Inconclusive diagnostic. Inspect " + str(path / "sweep.log"))
+    if rc and heartbeat_only(log) and not closed_probes(log):
+        retry = retry_probes(source)
+        queue.write(path / "retry.lean", retry.encode())
+        _, log = checked("retry.log", lambda: research.compile_probe(job, path, retry, audit=False))
     closed = closed_probes(log)
     if closed:
         raise ValueError("Lean closed these probes: " + ", ".join(closed) +
                          ". Correct the formalization without narrowing the question.")
+    sweep_evidence(path)
 
 
 def assess(book: Notebook, selected: dict, turns: int = 3) -> Path | None:

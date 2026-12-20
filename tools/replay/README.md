@@ -88,6 +88,20 @@ can spend a call. On the candidate it checks that the actual result supplies the
 type, even when the use specializes an argument. It also checks the proof term of the
 original use. Neither hidden file is part of an author's workspace.
 
+When a conclusion must change under **exactly the same inputs**, set
+`research.same_inputs` to `true`. Lean compares the full sequence of binders
+of the proposed type with the baseline before any model call, then with the
+submitted theorem. It checks implicit and instance positions and definitional
+equality of the argument types. It treats all outer dependent products and
+implications as inputs. Leave this option off for a different sequence of
+hypotheses or a new universally quantified conclusion.
+
+Check the fully elaborated order in the index. For instance, a class argument
+following an explicit parameter belongs inside the proposed type at that
+position. Moving it to the ambient context can let an application elaborate
+while excluding a theorem with the requested signature. Record such a conflict
+as a protocol defect. Keep a corrected comparison separate from the original score.
+
 Before generation, the supervisor estimates the effect of new public statements on
 the repository's chain-reach limits. It assumes they have the same distance as their
 baselines. A warning in `architecture.txt` suggests existing theorems in scope that
@@ -357,7 +371,9 @@ and the independent application remains private. Report these as separate experi
 
 Set `contributor` to the verified contributor name for any new Lean file. This makes
 the supervisor check both attribution lines before the submission has Git history.
-Existing credits and unrelated records are protected. Warnings on added Lean lines
+For a maintainer edit, append the maintainer to the existing Authors line when
+absent. Existing names, their order, copyright notices and unrelated records are
+protected. Unclear attribution goes to the maintainer. Warnings on added Lean lines
 return to the author. The feedback distinguishes a failed full signature with a
 working application from a failed economic use without disclosing the private proof.
 

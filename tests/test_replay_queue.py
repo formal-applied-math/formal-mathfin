@@ -742,6 +742,48 @@ def test_paired_controls_are_private_and_check_both_the_use_and_the_whole_type(p
     audit = research.audited_consumer(root / "Consumer.lean", "MathFinLib.test")
     assert "hidden interface" in audit and "⟨MathFinLib.test⟩" in audit
     assert "getUsedConstants.contains target" in audit
+
+
+def test_same_inputs_checks_both_declarations_without_disclosing_the_design(paired):
+    root, steps = paired
+    job = queue.read_job(root)
+    job["research"]["same_inputs"] = True
+    (root / "job.json").write_text(json.dumps(job))
+    assert queue.drain(root.parent, 5) == 0
+    proposed = steps[0][1]
+    assert "input binder mismatch" in proposed and "`MathFinLib.old" in proposed
+    assert max(map(len, proposed.splitlines())) <= 100
+    assert "mathFinExpectedInputs" not in steps[1][1]
+    for name, task, *_ in steps:
+        if name in ("search", "author"):
+            assert "hidden interface" not in task and "mathFinExpectedInputs" not in task
+    code = research.audited_consumer(root / "Consumer.lean", "MathFinLib.test", same_inputs=True)
+    assert "input binder mismatch" in code and "mkConstWithFreshMVarLevels reference" in code
+    assert "getUsedConstants.contains target" in code
+
+
+def test_same_inputs_needs_a_boolean_and_paired_control(study):
+    root, _ = study
+    job = queue.read_job(root)
+    for value, message in [("false", "boolean"), (True, "paired interface")]:
+        job["research"]["same_inputs"] = value
+        with pytest.raises(ValueError, match=message):
+            research.validate(job, root)
+
+
+def test_unsatisfied_input_audit_stops_before_search(paired, monkeypatch):
+    root, steps = paired
+    job = queue.read_job(root)
+    job["research"]["same_inputs"] = True
+    (root / "job.json").write_text(json.dumps(job))
+
+    def mismatch(job, out, source, *, audit):
+        assert "mathFinExpectedInputs" in source
+        return 1, "file.lean:10:0: error: input binder mismatch against MathFinLib.old"
+
+    monkeypatch.setattr(research, "compile_probe", mismatch)
+    assert queue.drain(root.parent, 5) == 3
+    assert queue.load(root)["phase"] == "blocked" and not steps
     (root / "interface.txt").write_text("False")
     assert queue.status(root.parent) == 3
 
@@ -1286,3 +1328,20 @@ def test_stop_while_waiting_does_not_take_the_slot(tmp_path):
         assert idle.seconds < 15
         with pytest.raises(BlockingIOError):
             interactive.acquire(next_fd)
+
+
+def test_maintainer_edit_appends_authorship_without_changing_existing_notices():
+    old = "/-\nCopyright (c) 2025 A. Silva. All rights reserved.\nAuthors: A. Silva, B. Lima\n-/\n"
+    name = integrate.MAINTAINER
+    updated = old.replace("B. Lima", "B. Lima, " + name)
+    integrate.check_credit("Source.lean", old, updated, name)
+    integrate.check_credit("Source.lean", updated, updated, name)
+    for wrong in (old, updated.replace("2025", "2026"), updated.replace("A. Silva, ", ""),
+                  updated.replace("A. Silva, B. Lima", "B. Lima, A. Silva"),
+                  updated.replace(name, name + ", " + name), updated.replace("Lima", "Other")):
+        with pytest.raises(integrate.Rejected):
+            integrate.check_credit("Source.lean", old, wrong, name)
+    with pytest.raises(integrate.Rejected, match="original credit"):
+        integrate.check_credit("Source.lean", old, updated, None)
+    with pytest.raises(integrate.Rejected, match="Ambiguous"):
+        integrate.check_credit("Source.lean", "module\n", "module\n", name)

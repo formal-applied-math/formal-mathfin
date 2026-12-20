@@ -64,6 +64,9 @@ whether the interruption is recoverable.
    with the chosen existing theorem substituted. Failure for a different calling
    convention alone is weak evidence. The independent reader must look for this.
    A separate Lean sweep tries elementary closures, contradictions and refutations.
+   A deterministic heartbeat timeout alone permits one retry of the same scratch
+   diagnostics at one million heartbeats per example. Both runs are recorded.
+   An inconclusive retry stops the investigation. Proof budgets stay unchanged.
    Failure to find one gives no proof of consistency or novelty.
 4. A reader sees just the Lean type and the base. A different reading compares its
    reconstruction to the original remit, source, proposal and use. Any revision needs

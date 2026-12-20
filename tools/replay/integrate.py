@@ -22,6 +22,8 @@ from tools.verify.mathfinlib_index import cited_theorems, declaration_index, str
 from tools.verify.proof_obligation import check_edges
 
 PY = [sys.executable, "-B", "-m"]
+# CLAUDE.md, Contributor attribution. Keep aligned with tests/test_attribution.py.
+MAINTAINER = "Raphael Coelho"
 DERIVED = {"verification_ledger.json", "MathFinLib/AxiomAuditGen.lean",
            "docs/blueprint.md", "docs/blueprint_nodes.json", "formalization.yaml",
            "docs/taxonomy.toml"}
@@ -69,7 +71,17 @@ def check_credit(path: str, before: str | None, after: str, contributor: str | N
 
     actual = credit(after)
     if before is not None:
-        if credit(before) != actual:
+        expected = credit(before)
+        if contributor == MAINTAINER:
+            if (len(expected) != 2 or not expected[0].startswith("Copyright (c) ")
+                    or not expected[1].startswith("Authors: ") or not expected[1].removeprefix("Authors: ").strip()):
+                raise Rejected(f"Ambiguous existing credit in {path}. Refer it to the maintainer.")
+            if MAINTAINER not in [name.strip() for name in expected[1].removeprefix("Authors: ").split(",")]:
+                expected[1] += ", " + MAINTAINER
+                if expected != actual:
+                    raise Rejected(f"Keep the original copyright in {path} and append only the "
+                                   f"maintainer to Authors. Expected {expected[1]}")
+        if expected != actual:
             raise Rejected(f"Restore the original credit in {path}. Refer changes to the maintainer.")
     elif contributor:
         if (len(actual) != 2 or actual[1] != "Authors: " + contributor or not re.fullmatch(
@@ -291,8 +303,10 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
             original = source / "Consumer.lean"
             used = check_use(tree, [p for p in files if p in item["files"]], original, item)
             required.append((set(item["labels"]), used))
-            target = item.get("research", {}).get("target")
-            code = research.audited_consumer(original, target) if target else original.read_text()
+            mode = item.get("research", {})
+            target = mode.get("target")
+            code = (research.audited_consumer(original, target, same_inputs=mode.get("same_inputs", False))
+                    if target else original.read_text())
             (clients / f"Use{i}.lean").write_text(code)
             if members and item.get("research", {}).get("challenge"):
                 challenge = (source / "challenge/proof.lean").read_text()

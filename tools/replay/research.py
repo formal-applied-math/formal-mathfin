@@ -38,13 +38,17 @@ def routes(job: dict, artifacts: dict) -> tuple[str, ...]:
 def validate(job: dict, root: Path) -> None:
     mode = job["research"]
     if not isinstance(mode, dict) or set(mode) - {
-            "searches", "challenge", "classify"} != {"target", "baseline"}:
+            "searches", "challenge", "classify", "same_inputs"} != {"target", "baseline"}:
         raise ValueError("Research needs a target and a baseline")
     searches(job)
     if type(mode.get("challenge", False)) is not bool:
         raise ValueError("Research challenge must be a boolean")
     if type(mode.get("classify", False)) is not bool:
         raise ValueError("Research classification must be a boolean")
+    if type(mode.get("same_inputs", False)) is not bool:
+        raise ValueError("same_inputs must be a boolean")
+    if mode.get("same_inputs") and not (root / "interface.txt").is_file():
+        raise ValueError("same_inputs requires a paired interface")
     if mode.get("classify"):
         classifier(root, "candidate")
     if any((root / name).exists() for name in ("source.patch", "feedback.txt")):
@@ -68,11 +72,11 @@ def witness(path: Path) -> str:
     return names[0]
 
 
-def audited_consumer(path: Path, target: str) -> str:
+def audited_consumer(path: Path, target: str, *, same_inputs: bool = False) -> str:
     """Check the elaborated proof of the named use. An unrelated example should not count."""
     code = path.read_text()
     if (path.parent / "interface.txt").exists():
-        code = with_interface(path.parent, code, target)
+        code = with_interface(path.parent, code, target, compare=target if same_inputs else None)
     return code + proof_audit(witness(path), target)
 
 
@@ -104,7 +108,34 @@ def control(root: Path, job: dict, replacement: str | None = None) -> str:
     return re.sub(pattern, replacement or mode["baseline"], code)
 
 
-def with_interface(root: Path, code: str, name: str, *, assume: bool = False) -> str:
+def input_audit(statement: str, reference: str) -> str:
+    """Compare the whole telescope, including ambient variables. Ignore just the conclusion."""
+    return f"""def mathFinExpectedInputs : Prop :=
+  {statement}
+
+open Lean Meta Elab Command in
+run_cmd liftTermElabM do
+  let .defnInfo expected ← getConstInfo `mathFinExpectedInputs
+    | throwError "missing input specification"
+  let reference :=
+    `{reference}
+  let actual ← inferType (← mkConstWithFreshMVarLevels reference)
+  let rec inputs : Expr → Expr × List BinderInfo
+    | .lam n d b i | .forallE n d b i =>
+      let (tail, kinds) := inputs b
+      (.forallE n d tail i, i :: kinds)
+    | .mdata _ b => inputs b
+    | _ => (mkConst ``True, [])
+  let (want, kinds) := inputs expected.value
+  let (haveType, actualKinds) := inputs actual
+  unless kinds == actualKinds && (← isDefEq want haveType) do
+    throwError "input binder mismatch against {{reference}}"
+
+"""
+
+
+def with_interface(root: Path, code: str, name: str, *, assume: bool = False,
+                   compare: str | None = None) -> str:
     """Test the entire interface, including arguments the economic example specializes."""
     statement = (root / "interface.txt").read_text().strip()
     if not statement or re.search(r"\b(?:sorry|admit|axiom|run_cmd|native_decide)\b|(?m:^\s*#)",
@@ -117,13 +148,16 @@ def with_interface(root: Path, code: str, name: str, *, assume: bool = False) ->
     # Require the named term itself at the full type. Keeping the binders inside
     # Nonempty avoids duplicating the consumer section's typeclass instances.
     check_type = f"example : Nonempty (\n  {statement}) :=\n  ⟨{name}⟩\n\n"
-    return code[:decl.start()] + hypothesis + check_type + code[decl.start():]
+    audit = input_audit(statement, compare) if compare else ""
+    return code[:decl.start()] + audit + hypothesis + check_type + code[decl.start():]
 
 
 def hypothetical(root: Path, job: dict) -> str:
     """Run the identical downstream proof with the intended interface as a local hypothesis."""
     code = control(root, job, "proposedResult")
-    return with_interface(root, code, "proposedResult", assume=True)
+    mode = job["research"]
+    return with_interface(root, code, "proposedResult", assume=True,
+                          compare=mode["baseline"] if mode.get("same_inputs") else None)
 
 
 def classifier(root: Path, stamp: str) -> str:
