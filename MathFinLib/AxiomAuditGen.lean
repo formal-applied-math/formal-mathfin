@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1694 MathFinLib constants, 30 upstream). Citations
+corpus (1702 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -773,6 +773,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.scenarioAt
 
+/-- info: 'MathFinLib.Contracts.shortRateDiscount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.shortRateDiscount
+
 /-- info: 'MathFinLib.Contracts.tendsto_binomial_value_digitalCall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.tendsto_binomial_value_digitalCall
@@ -1001,6 +1005,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.value_zeroCouponBond_vasicek
 
+/-- info: 'MathFinLib.Contracts.zeroCouponBond' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.zeroCouponBond
+
 /-- info: 'MathFinLib.Cox.cox_mixedSurvival_ge_meanIntensitySurvival' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Cox.cox_mixedSurvival_ge_meanIntensitySurvival
@@ -1061,6 +1069,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DCF.TwoPeriodExample.value_zero
 
+/-- info: 'MathFinLib.DCF.discountDenom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.discountDenom
+
+/-- info: 'MathFinLib.DCF.gordon_growth_diverges' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.gordon_growth_diverges
+
 /-- info: 'MathFinLib.DCF.gordon_growth_iff_transversality' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DCF.gordon_growth_iff_transversality
@@ -1092,6 +1108,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.DCF.valuation_equivalence_perpetual' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DCF.valuation_equivalence_perpetual
+
+/-- info: 'MathFinLib.DCF.valuation_equivalence_perpetual_of_transversality' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.valuation_equivalence_perpetual_of_transversality
 
 /-- info: 'MathFinLib.DCF.valuation_under_subjective_measure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1521,6 +1541,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Inflation.Convexity.integral_exp_hwD_forwardMeasure
 
+/-- info: 'MathFinLib.Inflation.JarrowYildirim.JYDrivers.zcCaplet_eq_curves' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Inflation.JarrowYildirim.JYDrivers.zcCaplet_eq_curves
+
 /-- info: 'MathFinLib.Inflation.JarrowYildirim.indexLinkedBond_realCurve_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Inflation.JarrowYildirim.indexLinkedBond_realCurve_price
@@ -1533,6 +1557,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Inflation.JarrowYildirim.jyIndexTerminal
 
+/-- info: 'MathFinLib.Inflation.JarrowYildirim.jyRealMeasureAccount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Inflation.JarrowYildirim.jyRealMeasureAccount
+
+/-- info: 'MathFinLib.Inflation.JarrowYildirim.jyVariance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Inflation.JarrowYildirim.jyVariance
+
 /-- info: 'MathFinLib.Inflation.JarrowYildirim.jyYoyCaplet_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Inflation.JarrowYildirim.jyYoyCaplet_price
@@ -1540,10 +1572,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Inflation.JarrowYildirim.jyYoyPayment_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Inflation.JarrowYildirim.jyYoyPayment_price
-
-/-- info: 'MathFinLib.Inflation.JarrowYildirim.jyZcCaplet_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Inflation.JarrowYildirim.jyZcCaplet_price
 
 /-- info: 'MathFinLib.Inflation.JarrowYildirim.realRate_hasLaw_realMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3928,6 +3956,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.forceOfMortality_eq_hazard' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.forceOfMortality_eq_hazard
+
+/-- info: 'MathFinLib.forwardMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.forwardMeasure
 
 /-- info: 'MathFinLib.forwardMeasure_bs_expected_terminal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

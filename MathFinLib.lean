@@ -92,6 +92,7 @@ public import MathFinLib.Probability.Jumps.PoissonCompensatedProcess
 -- QV of an Itô process: drift contributes nothing (Saporito 7.4.5)
 public import MathFinLib.Probability.Brownian.Ito.ItoProcessQV
 public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Gaussian.PolynomialStein
 public import MathFinLib.Probability.Gaussian.GaussianSmallBall
 public import MathFinLib.Probability.Gaussian.BivariateGaussian
 public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
@@ -384,6 +385,7 @@ public import MathFinLib.Probability.Martingales.EquivMeasure
 public import MathFinLib.Probability.Martingales.TimeChange
 -- OU generator on polynomials: the Hermite spectral layer of the OU/Vasicek family
 public import MathFinLib.Probability.Brownian.SDE.OUSpectral
+public import MathFinLib.Probability.Brownian.SDE.OUHermite
 -- OU semigroup: the heat flow in moving coordinates
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroup
 -- its derivatives, the backward equation and the generator on the payoff
@@ -911,6 +913,7 @@ public import MathFinLib.Models.Rates.JarrowYildirim
 public import MathFinLib.Models.Rates.JarrowYildirimDynamics
 public import MathFinLib.Models.Rates.JarrowYildirimDrift
 public import MathFinLib.Models.Rates.JarrowYildirimVariance
+public import MathFinLib.Models.Rates.JarrowYildirimCurves
 -- ABCD instantaneous volatility: closed-form integrated variance over a window
 public import MathFinLib.Models.Rates.ABCDVolatility
 -- GSR (Gaussian short rate): two-piece piecewise-constant-volatility bond price

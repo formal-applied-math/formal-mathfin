@@ -85,6 +85,7 @@ forward and an approximation in general.
   (Hull, eqs. (11.8) and (11.9)).
 * `MathFinLib.price_proportionalDivCall_eq_bsDiv`: proportional discrete dividends equal a
   continuous yield for Europeans.
+* `MathFinLib.escrowedCallValue_eq_formula`: call value at the reduced spot on the positive domain.
 * `MathFinLib.escrowedCallValue_exDate_eq`: value continuity across an ex-date.
 * `MathFinLib.impliedVol_exDate_gt`: the implied volatility marked on the same value at the
   post-ex-date spot strictly exceeds the pre-ex-date volatility when the value stays in the
@@ -537,7 +538,14 @@ model for the price, not the discrete-dividend model's value — the piecewise-l
 has no closed form (Healy 2021). The value is meaningful as a price when `S > I`; at `S ≤ I`
 the reduced spot leaves the Black–Scholes formula's domain of interpretation. -/
 noncomputable def escrowedCallValue (I K r σ : ℝ) (S T : ℝ) : ℝ :=
-  bsCallFormula K r σ (S - I) T
+  bsCallPrice K r σ (S - I) T
+
+/-- The escrowed model evaluates the canonical call at the reduced spot. This
+identity does not price a piecewise-lognormal stock with cash jumps. -/
+theorem escrowedCallValue_eq_formula {I K r σ S T : ℝ} (hS : I < S) (hK : 0 < K)
+    (hσ : 0 < σ) (hT : 0 < T) :
+    escrowedCallValue I K r σ S T = bsCallFormula K r σ (S - I) T :=
+  bsCallPrice_eq_formula (sub_pos.mpr hS) hK hσ hT
 
 /-- **Value continuity across an ex-date.** The escrowed value does not see which side of an
 ex-date the dividend `d` stands on: with `d` still to come its present value joins the
