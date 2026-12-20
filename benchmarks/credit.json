@@ -1273,6 +1273,12 @@
           }
         ],
         "difficulty": "advanced",
+        "provenance": {
+          "source": "mathfinlib",
+          "upstream": "MathFinLib/Risk/Credit/CorrelationMonotonicity.lean",
+          "note": "The formalization was substantially AI-assisted (2026-12). The proofs were authored for this library rather than transcribed: Plackett's identity (Plackett 1954) is proved in the module through the one-dimensional conditional representation of N₂, dominated differentiation under that integral, and one integration by parts on the half-line, and the credit-side monotonicity chain-rules through the landed LHP closed forms; the sources name the financial content (Hull ch. 25's implied-correlation procedure, Vasicek 2002's one-factor model).",
+          "model": "ZCode/GLM-5.3-flash"
+        },
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. The monotonicity statements hold on the open interval ρ ∈ (0, 1); the degenerate endpoints are not included (at ρ = 0 the conditional default probability is the constant π; the ρ → 1 limit is not taken). The compound-regime theorems are sufficient conditions, not a characterization: for a threshold straddling the peak (a < π < d with the peak between them) the tranche expected loss need not be monotone in ρ. The substrate (MathFinLib/Probability/Gaussian/BivariateNormalCDF.lean) proves Plackett's identity hasDerivAt_bivariateNormalCDF_corr through the one-dimensional conditional representation of N₂ (bivariateNormalCDF_eq_condIntegral), dominated differentiation under that integral, and one integration by parts on the half-line; strict monotonicity on (−1, 1) follows. The credit module (MathFinLib/Risk/Credit/CorrelationMonotonicity.lean) chain-rules through ρ ↦ √(1 − ρ) on the landed LHP closed forms integral_posPart_oneFactorPD_sub and integral_tranchePayoff_oneFactorPD; the regime bounds come from the conditional density y ↦ ϕ(y)·ϕ((Φ⁻¹(π) − √(1 − ρ)·y)/√ρ) peaking at y = √(1 − ρ)·Φ⁻¹(π), so thresholds entirely on one ray of it move the expected loss monotonically. No Slepian-type comparison theorem is used. Axioms-clean."
       }

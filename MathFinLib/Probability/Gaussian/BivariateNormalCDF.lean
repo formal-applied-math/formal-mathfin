@@ -684,7 +684,7 @@ lemma hasDerivAt_condCDFArg_corr (a y r : ℝ) (hr : r ^ 2 < 1) :
   simp
 
 /-- **The half-line integration-by-parts identity.** The conditional derivative kernel of
-`N₂(a, b; ·)`, integrated against the first margin's density over `y ≤ b`, reduces to the single
+`N₂(a, b; ·)`, integrated against the second margin's density over `y ≤ b`, reduces to the single
 boundary value: the derivative kernel is `(1/√(1 − r²))·(ϕ·(ϕ ∘ g))'` for the conditional map
 `g y = (a − r·y)/√(1 − r²)`, and `(ϕ·(ϕ ∘ g))` vanishes at `−∞`. This is Plackett's identity's
 evaluation step. -/
