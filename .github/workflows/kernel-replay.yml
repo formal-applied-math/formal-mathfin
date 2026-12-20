@@ -1,6 +1,6 @@
 name: kernel-replay
 
-# Defense in depth below the elaborator: replay every MathFin content module's declarations
+# Defense in depth below the elaborator: replay every MathFinLib content module's declarations
 # through the Lean kernel with the toolchain's `leanchecker`, so an elaborator bug or an
 # environment hack cannot slip past. The enforced floor stays build.yml (a green `lake build`
 # and AxiomAudit's `#guard_msgs`-pinned axioms); this is the layer under it.
@@ -71,4 +71,4 @@ jobs:
           ( while true; do free -m | awk '/^Mem/{print strftime("%T"), "avail:", $7, "MB"}'; sleep 15; done ) &
           TICKER=$!
           trap 'kill "$TICKER" 2>/dev/null || true' EXIT
-          git ls-files -z -- 'MathFin/*.lean' | lake env bash scripts/kernel-replay.sh
+          git ls-files -z -- 'MathFinLib/*.lean' | lake env bash scripts/kernel-replay.sh

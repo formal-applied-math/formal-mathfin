@@ -1,27 +1,27 @@
-"""The declaration index: the Lean environment's own account of MathFin.
+"""The declaration index: the Lean environment's own account of MathFinLib.
 
-``lake exe mathfin_index > decl-index.json`` (``MathFinTools/Index.lean``) walks the
-environment of the umbrella ``MathFin`` and writes one record per declaration made in
-a ``MathFin.*`` module. This module reads that file and answers the questions the
+``lake exe mathfinlib_index > decl-index.json`` (``MathFinLibTools/Index.lean``) walks the
+environment of the umbrella ``MathFinLib`` and writes one record per declaration made in
+a ``MathFinLib.*`` module. This module reads that file and answers the questions the
 library keeps asking of itself, from one source:
 
 * what exists (``find``), and what uses what (``used_by``, from the recorded ``uses``);
 * which theorems state the same thing (``duplicate_statements``, keyed by the hash of the
   statement's ``Expr``, which ignores binder names);
 * which private lemmas are general (``mathlib_shaped_private``: the statement mentions no
-  MathFin constant, so it is a ``Probability/`` or upstream lemma kept out of sight).
+  MathFinLib constant, so it is a ``Probability/`` or upstream lemma kept out of sight).
 
-``tools/verify/mathfin_index.py`` stays: it is the textual approximation the host-side
+``tools/verify/mathfinlib_index.py`` stays: it is the textual approximation the host-side
 gates use where no Lean environment exists. ``textual_drift`` compares the two.
 
 Pure stdlib; safe on the host.
 
 Record shape (one per declaration)::
 
-    {"name": "MathFin.foo", "kind": "theorem", "module": "MathFin.Foundations.Foo",
+    {"name": "MathFinLib.foo", "kind": "theorem", "module": "MathFinLib.Foundations.Foo",
      "line": 42, "private": false, "doc": "…" | null, "type": "∀ …",
      "type_hash": "1234…", "type_uses_mathfin": true,
-     "uses": ["MathFin.bar", …], "attrs": ["simp", …]}
+     "type_uses": ["MathFinLib.bar", …], "uses": ["MathFinLib.bar", …], "attrs": ["simp", …]}
 """
 
 from __future__ import annotations
@@ -48,6 +48,8 @@ class IndexedDecl:
     type_uses_mathfin: bool
     uses: tuple[str, ...]
     attrs: tuple[str, ...]
+    # Older indexes did not distinguish a statement from its proof.
+    type_uses: tuple[str, ...] | None = None
 
     @property
     def path(self) -> str:
@@ -85,6 +87,7 @@ class DeclIndex:
                 name=r["name"], kind=r["kind"], module=r["module"], line=r.get("line", 0),
                 private=r.get("private", False), doc=r.get("doc"), type=r.get("type", ""),
                 type_hash=str(r["type_hash"]), type_uses_mathfin=r.get("type_uses_mathfin", True),
+                type_uses=tuple(r["type_uses"]) if "type_uses" in r else None,
                 uses=tuple(r.get("uses", ())), attrs=tuple(r.get("attrs", ())),
             )
             idx.decls[d.name] = d
@@ -117,7 +120,7 @@ class DeclIndex:
         )
 
     def mathlib_shaped_private(self) -> list[IndexedDecl]:
-        """Private theorems whose statement mentions no MathFin constant.
+        """Private theorems whose statement mentions no MathFinLib constant.
 
         Each is resolved by calling the upstream lemma that states it, by inlining it where it
         is a one- or two-step application of upstream, or, for a genuine fact, by making it
@@ -179,7 +182,7 @@ def report(idx: DeclIndex, limit: int = 20) -> str:
     Mathlib-shaped private lemmas, and drift against the textual index."""
     from collections import Counter
 
-    from .mathfin_index import declaration_index
+    from .mathfinlib_index import declaration_index
 
     out = ["## Declaration index", "",
            f"{len(idx.decls)} declarations ({idx.toolchain}): " + ", ".join(
@@ -192,7 +195,7 @@ def report(idx: DeclIndex, limit: int = 20) -> str:
     out += ["", f"### Private theorems with a Mathlib-only statement: {len(priv)}", ""]
     out += [f"- `{d.short_name}` ({d.path}:{d.line})" for d in priv[:limit]]
     env_only, text_only = idx.textual_drift(set(declaration_index()))
-    out += ["", "### Textual index drift (`mathfin_index.py` vs the environment)", "",
+    out += ["", "### Textual index drift (`mathfinlib_index.py` vs the environment)", "",
             f"{len(env_only)} public declaration(s) the textual index misses; "
             f"{len(text_only)} name(s) it has that the environment lacks."]
     out += [f"- missing: `{n}`" for n in sorted(env_only)[:limit]]
@@ -202,24 +205,36 @@ def report(idx: DeclIndex, limit: int = 20) -> str:
 
 def check(idx: DeclIndex) -> list[str]:
     """Problems that fail the build: the textual index has drifted from the environment."""
-    from .mathfin_index import declaration_index
+    from .mathfinlib_index import declaration_index
 
     env_only, text_only = idx.textual_drift(set(declaration_index()))
     return ([f"textual index misses `{n}`" for n in sorted(env_only)]
             + [f"textual index has `{n}`, which the environment lacks" for n in sorted(text_only)])
 
 
+def check_frontier(idx: DeclIndex) -> list[str]:
+    """Check the compiled frontier against the statements named by blueprint nodes.
+
+    Lake can build a module without the umbrella importing it. A source scan
+    alone cannot tell whether its statement made it into the published index.
+    """
+    from .blueprint_issues import connector_problems, load_frontier
+
+    names = {d.name for d in idx.theorems() if not d.private}
+    return connector_problems({n.label: n for n in load_frontier()}, names)
+
+
 if __name__ == "__main__":
     import sys
 
-    if len(sys.argv) != 3 or sys.argv[1] not in ("report", "check"):
-        print("usage: python3 -m tools.verify.decl_index {report,check} decl-index.json")
+    if len(sys.argv) != 3 or sys.argv[1] not in ("report", "check", "check-frontier"):
+        print("usage: python3 -m tools.verify.decl_index {report,check,check-frontier} INDEX.json")
         raise SystemExit(2)
     idx = DeclIndex.load(sys.argv[2])
     if sys.argv[1] == "report":
         print(report(idx), end="")
         raise SystemExit(0)
-    problems = check(idx)
+    problems = check_frontier(idx) if sys.argv[1] == "check-frontier" else check(idx)
     for m in problems:
         print(m)
     raise SystemExit(1 if problems else 0)

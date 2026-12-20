@@ -12,7 +12,7 @@
 #    (lake-manifest.json). A hit may be renamed/absent in our snapshot —
 #    always confirm via the daemon (`scripts/lean-check.sh` on a probe file)
 #    before building on it. Misses in the other direction are rarer.
-#  * It searches Mathlib only — never MathFin's own lemmas (grep for those).
+#  * It searches Mathlib only — never MathFinLib's own lemmas (grep for those).
 #  * Self-host option (same toolchain as the project, exact-pin index):
 #    https://github.com/nomeata/loogle ships a CLI binary and `server.py`.
 #

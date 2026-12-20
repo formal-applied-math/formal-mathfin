@@ -30,10 +30,10 @@ Example: **K-convexity** of the call lives at four scales, three of them in
 * `callPrice_finiteState_convexOn_K` (in `ConvexPricingFunctional.lean`) —
   pricing under non-negative state prices preserves convexity: the finitely
   supported case, proved by summing convex functions.
-* `convexOn_bsV_K` — continuous BS price convex on `(0, ∞)`: the second
-  scale for the standard normal law (`integral_bsCall_payoff_eq_bsV`).
+* `convexOn_bsCallFormula_K` — continuous BS price convex on `(0, ∞)`: the second
+  scale for the standard normal law (`integral_bsCall_payoff_eq_bsCallFormula`).
 
-(Until 2026-10-08 `convexOn_bsV_K` was proved by the second-derivative test
+(Until 2026-10-08 `convexOn_bsCallFormula_K` was proved by the second-derivative test
 on the closed form, `convexOn_of_deriv2_nonneg'`, which used the sign of the
 density it was later used to derive. The positivity of the standard normal law
 still enters the current proof, through `bs_call_formula`.)
@@ -146,7 +146,7 @@ Mathlib has two variants:
 * `convexOn_of_deriv2_nonneg'` — wants differentiability on the set
   itself. For *open* sets like `Set.Ioi 0`.
 
-`strictConvexOn_bsV_S` uses the strict `'` variant,
+`strictConvexOn_bsCallFormula_S` uses the strict `'` variant,
 `strictConvexOn_of_deriv2_pos'`, on the open `Set.Ioi 0`, since the price is only
 defined for `S > 0`. Choose the variant by domain openness.
 
@@ -172,9 +172,9 @@ as `(sign).trans_eq h.deriv.symm`. `deriv_deriv_nonneg_of_convexOn` is the
 converse: convexity gives the sign.
 
 Naming: `hasDerivAt_<outer>_deriv_<f>_<inner>`, with `<outer>` dropped when it
-equals `<inner>`. Examples are `hasDerivAt_deriv_bsV_S` (gamma),
-`hasDerivAt_deriv_deriv_bsV_S` (speed), `hasDerivAt_S_deriv_bsV_sigma` (vanna,
-the S-derivative of `∂V/∂σ`) and `hasDerivAt_tau_deriv_bsV_S` (charm). The formula
+equals `<inner>`. Examples are `hasDerivAt_deriv_bsCallFormula_S` (gamma),
+`hasDerivAt_deriv_deriv_bsCallFormula_S` (speed), `hasDerivAt_S_deriv_bsCallFormula_sigma` (vanna,
+the S-derivative of `∂V/∂σ`) and `hasDerivAt_tau_deriv_bsCallFormula_S` (charm). The formula
 lemma underneath is named for its formula (`hasDerivAt_Phi_bsd1_S`) or kept
 private, never for the Greek it is not.
 
@@ -365,7 +365,7 @@ volatility* `aσ`. Then `e^{−rT} · E[max((S_T)^a − K, 0)] =
 bs_call_formula(Š_0, K, r, aσ, T)` whole — no new gaussian integral.
 
 Phase 25 — **ChooserComposition**: `chooserPrice =
-bsV(K, T) + bsP(K · e^{−r(T−t_1)}, t_1)` falls out of pointwise PCP at
+bsCallFormula(K, T) + bsPutFormula(K · e^{−r(T−t_1)}, t_1)` falls out of pointwise PCP at
 the chooser date + linearity of expectation. The chooser is *literally*
 a portfolio of call + adjusted-strike put.
 
@@ -489,7 +489,7 @@ threaded through. Doob-decompose `f = M + A`, transport the equality on `M`
 property), and recombine with `condExp_mono`.
 
 Concrete: BrownianMotion's `Submartingale.stoppedValue_min_ae_le_condExp_nat` = Mathlib's
-optional sampling equality for the martingale part + `predictablePart` monotonicity (MathFin had
+optional sampling equality for the martingale part + `predictablePart` monotonicity (MathFinLib had
 its own copy, `submartingale_optional_sampling`, until 2026-12-04, when it moved to the upstream
 theorem). The decomposition is the *conceptual* picture, and the proof is exactly it.
 
@@ -513,7 +513,7 @@ single formulas.
 ## In-Lean automation: `grind` (2026-06-06 batch)
 
 Empirical trial of the core `grind` tactic (in toolchain since 4.22; we are
-on 4.30) against 17 goals extracted verbatim from MathFin proof sites. The
+on 4.30) against 17 goals extracted verbatim from MathFinLib proof sites. The
 boundary is sharp and worth internalizing.
 
 ### Where grind wins — make it the first call
@@ -583,7 +583,7 @@ Distilled from a BrownianMotion maintainer's review of our upstream PR #484
 lift — no math errors — so it reads as the repo's binding house style. Every
 item was verified compiling at the v4.31.0 pin. These map directly onto our own
 zero-slop / idiomatic-register / coherence / concept-clarity lenses; adopt them
-in MathFin proofs too, not just upstream contributions.
+in MathFinLib proofs too, not just upstream contributions.
 
 ### The golf checklist (most transferable first)
 
@@ -682,7 +682,7 @@ When a proof is developed with an external formalization or textbook as a *sourc
 carries an attribution block in its copyright header and the benchmark entry a machine-checkable
 provenance marker, so the "our design, source consulted" claim is honest and cannot drift.
 
-- **File header** (after `Authors:`), e.g. `MathFin/Insurance/SurvivalModel.lean`:
+- **File header** (after `Authors:`), e.g. `MathFinLib/Insurance/SurvivalModel.lean`:
   > The definitions and proofs here are our own, following this library's conventions … `<Source>`
   > … was consulted as a source for the classical result set, and is cited here with thanks and
   > with the author's kind permission.
@@ -719,11 +719,11 @@ increment integrates to `0`" — is Mathlib's **`condExp_bilin_of_stronglyMeasur
   `Martingale.integrable` DO exist and are fine to use by dot notation.
 
 ### Sub-namespace variant frames — and the build gate, not the daemon, catches the collision
-`MathFin.IsEMM` already exists (`FTAPDiscrete`). A second `IsEMM` under bare `namespace MathFin`
-collides. Variant frames sub-namespace: `MathFin.OnePeriod`, `MathFin.OnePeriodVector`, and now
-`MathFin.ContinuousMarket`. The isolated warm-daemon `lean-check` PASSES (it never loads the sibling
-module), so only `lake build MathFin` (the umbrella) surfaces
-`environment already contains 'MathFin.IsEMM'`. One more entry in the daemon-masks / build-verifies
+`MathFinLib.IsEMM` already exists (`FTAPDiscrete`). A second `IsEMM` under bare `namespace MathFinLib`
+collides. Variant frames sub-namespace: `MathFinLib.OnePeriod`, `MathFinLib.OnePeriodVector`, and now
+`MathFinLib.ContinuousMarket`. The isolated warm-daemon `lean-check` PASSES (it never loads the sibling
+module), so only `lake build MathFinLib` (the umbrella) surfaces
+`environment already contains 'MathFinLib.IsEMM'`. One more entry in the daemon-masks / build-verifies
 column: name collisions join `autoImplicit` and instance-path `simpa`-folds there.
 
 ### Lift the shared *vanishing* primitive, let each setting supply its own zero-integral
@@ -735,12 +735,12 @@ martingale-shaped shared lemma onto the continuous setting, which has no marting
 was the plan's first cut, and it produced an over-general core whose docstring overclaimed its
 consumers. Match the abstraction to what is actually shared.
 
-### CI runs `lake lint`, `lake build MathFin` does NOT (docBlame on struct data fields)
-A green local `lake build MathFin` can still push RED: CI (`build.yml` via `lean-action`) also runs
-`lake lint` (Batteries `runLinter` over `MathFin`), the same env-linters Mathlib uses. The common
+### CI runs `lake lint`, `lake build MathFinLib` does NOT (docBlame on struct data fields)
+A green local `lake build MathFinLib` can still push RED: CI (`build.yml` via `lean-action`) also runs
+`lake lint` (Batteries `runLinter` over `MathFinLib`), the same env-linters Mathlib uses. The common
 new-`structure` catch is **`docBlame`: every non-`Prop` DATA field needs a `/-- … -/` docstring**
 (`SimpleStrategy`'s `N`/`time`/`hold` failed; the `Prop` fields `mono`/`meas`/`bdd` and the `Prop`
-structure `IsEMM` are exempt). Run `lake build MathFin && lake lint` (daemon DOWN) before pushing —
+structure `IsEMM` are exempt). Run `lake build MathFinLib && lake lint` (daemon DOWN) before pushing —
 and REBUILD first: `runLinter` reads the olean's doc metadata, so linting after only a docstring
 edit lints the stale olean and re-reports the old failures at the old line numbers.
 
@@ -778,13 +778,13 @@ edit lints the stale olean and re-reports the old failures at the old line numbe
   build IS the check (used for the market-making `B`/`C` ODE right-hand sides).
 
 ### `axiom_audit_gen` resolves citations by declaration, not by spelling
-- Every constant declared in `MathFin/` that a snippet's proof body cites is pinned, however it is written:
-  `MathFin.foo`, `foo` under `open MathFin`, `h.foo` for a binder `h : MathFin.T …`, or a theorem a MathFin
-  file declares in `namespace ProbabilityTheory` / `MeasureTheory`. `tools/verify/mathfin_index.py` builds
+- Every constant declared in `MathFinLib/` that a snippet's proof body cites is pinned, however it is written:
+  `MathFinLib.foo`, `foo` under `open MathFinLib`, `h.foo` for a binder `h : MathFinLib.T …`, or a theorem a MathFinLib
+  file declares in `namespace ProbabilityTheory` / `MeasureTheory`. `tools/verify/mathfinlib_index.py` builds
   the declaration index and does the resolution (2026-09-25; before that the generator matched the spelling
-  `MathFin.…` and five `full` citations escaped both audit files).
+  `MathFinLib.…` and five `full` citations escaped both audit files).
 - It is textual. Dot notation on a term that is not a named binder (`(f x).foo`) is not resolved; if such
-  an identifier shares a name with a MathFin theorem, `test_benchmark_citations_resolve` fails until you
+  an identifier shares a name with a MathFinLib theorem, `test_benchmark_citations_resolve` fails until you
   cite by full name, give the binder a written type, or allowlist it with the reason.
 - Upstream (Mathlib / BrownianMotion) theorems are pinned only for `library_wrapper` entries, from the
   hand-kept `UPSTREAM_CITATIONS` in the generator. A new wrapper entry needs a row there (fully qualified
@@ -1159,7 +1159,7 @@ several modules, order the checks by import closure rather than by the order the
 
 ## Naming an `L²` limit, and the wrapper that hid one (2026-08-07 batch)
 
-From [#183](https://github.com/formal-applied-math/formal-mathfin/issues/183): carrying the identification
+From [#183](https://github.com/formal-applied-math/mathfinlib/issues/183): carrying the identification
 `gfx =ᵐ [the integrand]` through the localized Itô chain.
 
 ### Identify an `L²` limit by *pointwise* limits of a.e. representatives
@@ -1245,7 +1245,7 @@ adding any general-looking `have` or lemma, grep for its *conclusion* — not it
 exist yet:
 
 ```bash
-grep -rn "z.1 ∈ Set.Ioc 0 T" MathFin --include='*.lean'
+grep -rn "z.1 ∈ Set.Ioc 0 T" MathFinLib --include='*.lean'
 ```
 
 The previous values review's headline was the same failure in a different shape (three general lemmas
@@ -1413,11 +1413,11 @@ three `rw [rectTerm]` sites that needed `elemIntegrand` added to the unfolding.
 Waiting for the shared Lean slot, I armed
 
 ```bash
-until ! docker ps --format '{{.Names}}' | grep -q '^docker-lean-repl-1$'; do sleep 20; done
+until ! docker ps --format '{{.Names}}' | grep -q '^mathfinlib-lean-repl-1$'; do sleep 20; done
 ```
 
 It fired, correctly: the daemon container was gone. The slot was **not** free. The other session
-had taken the daemon down in order to run its authoritative `lake build MathFin` in a one-shot
+had taken the daemon down in order to run its authoritative `lake build MathFinLib` in a one-shot
 `verify` container — a differently-named container running a differently-named process, holding
 the same 4-5 GB. Acting on that signal would have put two Mathlib-loaded Lean processes on a
 10 GB box, which is every OOM this repo has ever had.
@@ -1427,7 +1427,7 @@ coincide right up until the moment they matter — the handoff. The condition to
 property, not the artifact that usually carries it:
 
 ```bash
-until [ -z "$(docker ps --format '{{.Image}}' | grep -i mathfin-verify)" ] \
+until [ -z "$(docker ps --format '{{.Image}}' | grep -i mathfinlib-verify)" ] \
    && [ -z "$(ps -eo comm | grep -x lake)" ]; do sleep 20; done
 ```
 
@@ -1511,14 +1511,14 @@ regression: a `daemon error:` prefix means the REPL died, not that the theorem b
 
 ## The contracts tower — Lean authoring and environment traps (2026-08-17 batch)
 
-Five patterns from building `MathFin/Contracts/` (the reified `Payoff`/`Contract` tower and its
+Five patterns from building `MathFinLib/Contracts/` (the reified `Payoff`/`Contract` tower and its
 reduction to Black–Scholes closed forms). The first two are ordinary Lean-authoring habit; the
 last three are environment traps this box produced, and are worth more precisely because they
 cost real wall-clock time and none of them announced themselves as errors.
 
 ### Statement-first probing is the Lean substitute for a failing test
 
-`sorry` is banned in `MathFin/`, so there is no failing-test analogue of red-green-refactor —
+`sorry` is banned in `MathFinLib/`, so there is no failing-test analogue of red-green-refactor —
 except there is: write the theorem *statement* with a `sorry` body in a scratch file, `lean-check`
 it, and read **zero errors at the expected `sorry_count`** as the passing RED signal (an elaborating
 statement with an admittedly-missing proof), exactly the way a failing assertion is the passing
@@ -1574,7 +1574,7 @@ existing statement exactly, or the reduction lemma is wrong.
 
 `docker_lake_build_cache` is mounted at `/app/.lake` for **both** `verify` and `lean-repl`
 (`Dockerfile.verify:33-38` is what bakes the oleans into the image in the first place: `COPY
-MathFin/` then `lake exe cache get && lake build`). Docker only populates a named volume from the
+MathFinLib/` then `lake exe cache get && lake build`). Docker only populates a named volume from the
 image on the volume's *first* creation — an existing volume from a previous image hides whatever
 the newly-pulled image baked. A pull that "did nothing" is not evidence the image is unchanged; it
 is evidence the volume predates it.
@@ -1591,9 +1591,9 @@ Two preconditions, both easy to get wrong silently:
 
 * the image must be built from the **exact commit** being rebased onto — check the
   `publish-verify-image` workflow run's `headSha`, not the image's OCI labels, which carry only the
-  Ubuntu base version and say nothing about the Lean/Mathlib/MathFin content baked in;
+  Ubuntu base version and say nothing about the Lean/Mathlib/MathFinLib content baked in;
 * the branch must not modify any file the image's Dockerfile layer baked (`lakefile.lean`,
-  `lean-toolchain`, `lake-manifest.json`, `MathFin.lean`, anything under `MathFin/` at that commit).
+  `lean-toolchain`, `lake-manifest.json`, `MathFinLib.lean`, anything under `MathFinLib/` at that commit).
 
 If either fails, the volume-drop buys nothing and Lake falls back to the ordinary rebuild it would
 have paid anyway — the downside of trying is bounded at zero, which is why it is always worth
@@ -1703,11 +1703,11 @@ around 4.3 GB before it elaborates anything. Checking a 600-line measure-theory 
 walks it into the cap: the symptom is not an error but a check that takes 10+ minutes at 40 % CPU
 and then "Lean REPL died … respawning" in the logs, after which the backend silently retries on a
 fresh REPL — paying the ~5 min olean load again, invisibly, so the *client* just sees one very slow
-check. `docker stats --no-stream docker-lean-repl-1` separates "still elaborating" from "thrashing
+check. `docker stats --no-stream mathfinlib-lean-repl-1` separates "still elaborating" from "thrashing
 at the cap" in one second; above ~5.5 GiB the next check is better spent after a restart.
 
 **And measure the alternative before assuming the daemon wins.** Same file, same session:
-10+ minutes in the memory-bound daemon, **15 seconds** under `lake build MathFin` in a fresh
+10+ minutes in the memory-bound daemon, **15 seconds** under `lake build MathFinLib` in a fresh
 `verify` container with the daemon down — the Lake replay of ~9000 unchanged modules costs a few
 minutes and the changed leaf then elaborates unencumbered. The daemon's advantage is real but it is
 *per-iteration latency on a warm, un-thrashed REPL*; once the REPL is near its cap, the canonical
@@ -1897,22 +1897,22 @@ lemma needs neither.
 When a function agrees near the point with one whose derivative is known, transport that
 derivative with `HasDerivAt.congr_of_eventuallyEq` and compare it with the function's own
 derivative by `HasDerivAt.unique`; no integral is computed. `jumpDiffusionDigitalPrice_zero` gets
-the Black–Scholes digital this way: without jumps the call price is `bsV` on `k > 0`, so
-`hasDerivAt_bsV_K` gives another derivative of the same function at `K`. For second derivatives,
+the Black–Scholes digital this way: without jumps the call price is `bsCallFormula` on `k > 0`, so
+`hasDerivAt_bsCallFormula_K` gives another derivative of the same function at `K`. For second derivatives,
 compare the `deriv`s: functions equal near `k` have equal `deriv` at `k`
-(`Filter.EventuallyEq.deriv_eq`), so `deriv C = deriv bsV` near `K`, and
+(`Filter.EventuallyEq.deriv_eq`), so `deriv C = deriv bsCallFormula` near `K`, and
 `jumpDiffusionDensity_div_eq_lognormalTerminalPDF` reads `lognormalTerminalPDF` off
 `breedenLitzenberger`.
 
 ### `rw` matches up to instances, not definitions
 
 `rw [Real.norm_of_nonneg (mul_nonneg hw (mul_nonneg (Real.exp_pos _).le (Phi_nonneg _)))]` does not
-rewrite `‖w * bsCashDigital x r σ S T‖`: the lemma's left side mentions the unfolded
+rewrite `‖w * bsCashDigitalFormula x r σ S T‖`: the lemma's left side mentions the unfolded
 `rexp (-(r * T)) * Phi (…)`, and `rw` unifies at instance transparency, so it never unfolds
-`bsCashDigital`. Term elaboration (`exact`, a `have` with a type) unfolds definitions, `rw` does
+`bsCashDigitalFormula`. Term elaboration (`exact`, a `have` with a type) unfolds definitions, `rw` does
 not. Give the side condition the folded type first:
-`have h0 : 0 ≤ w * bsCashDigital x r σ S T := mul_nonneg hw (mul_nonneg (Real.exp_pos _).le
-(Phi_nonneg _))`, then `rw [Real.norm_of_nonneg h0]` (`hasDerivAt_mertonCallPrice_strike`).
+`have h0 : 0 ≤ w * bsCashDigitalFormula x r σ S T := mul_nonneg hw (mul_nonneg (Real.exp_pos _).le
+(Phi_nonneg _))`, then `rw [Real.norm_of_nonneg h0]` (`hasDerivAt_mertonCallFormula_strike`).
 
 ### A kink from the one-sided slopes
 
@@ -1929,10 +1929,10 @@ forces `μ{X = K} = 0`.
 ### Build a series on the named summand
 
 When a series mixes a quantity the library already names, sum the name, not its formula.
-`mertonDigitalPrice` is `∑ₙ wₙ · bsCashDigital K r σₙ Sₙ T`, as `mertonCallTerm_eq_bsV` makes the call
-series a mixture of `bsV`. Term by term, the strike derivative of the call series is then
-`hasDerivAt_bsV_K` up to defeq, and that of the digital series is the named Greek
-`hasDerivAt_bsCashDigital_K`. The first draft inlined `e^{−rT}Φ(d₂)` and had to reach the digital's
+`mertonDigitalFormula` is `∑ₙ wₙ · bsCashDigitalFormula K r σₙ Sₙ T`, as `mertonCallTerm_eq_bsCallFormula` makes the call
+series a mixture of `bsCallFormula`. Term by term, the strike derivative of the call series is then
+`hasDerivAt_bsCallFormula_K` up to defeq, and that of the digital series is the named Greek
+`hasDerivAt_bsCashDigitalFormula_K`. The first draft inlined `e^{−rT}Φ(d₂)` and had to reach the digital's
 derivative by transporting `breedenLitzenberger` back through `deriv`.
 
 ### Three elaboration details at the pin

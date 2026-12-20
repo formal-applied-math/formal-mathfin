@@ -1,7 +1,7 @@
 """The research-problem catalogue names real blueprint nodes and real Lean statements.
 
 A problem the library cannot state yet is kept, with the frontier nodes it needs; a problem
-stated in Lean names its theorem in ``MathFinFrontier/`` through its blueprint node.
+stated in Lean names its theorem in ``MathFinLibFrontier/`` through its blueprint node.
 """
 
 from __future__ import annotations
@@ -24,16 +24,16 @@ def _record(**ls):
 
 def test_checker_flags_broken_links():
     nodes = {"def:a": _node("def:a"), "def:done": _node("def:done", status="proved"),
-             "thm:q": _node("thm:q", lean="MathFinFrontier.q")}
-    stated = {"MathFinFrontier.q"}
+             "thm:q": _node("thm:q", lean="MathFinLibFrontier.q")}
+    stated = {"MathFinLibFrontier.q"}
     ok = [_record(status="blocked", blueprint="thm:q", needs=["def:a"], lean=None),
-          _record(status="stated", blueprint="thm:q", needs=[], lean="MathFinFrontier.q")]
+          _record(status="stated", blueprint="thm:q", needs=[], lean="MathFinLibFrontier.q")]
     assert rp.problems(ok, nodes, stated) == []
     bad = {
         "not a node": _record(status="blocked", needs=["def:missing"]),
         "already proved": _record(status="blocked", needs=["def:done"]),
         "names nothing": _record(status="blocked", needs=[]),
-        "not a theorem": _record(status="stated", blueprint="thm:q", lean="MathFinFrontier.r"),
+        "not a theorem": _record(status="stated", blueprint="thm:q", lean="MathFinLibFrontier.r"),
         "is not one of": _record(status="open"),
     }
     for fragment, rec in bad.items():

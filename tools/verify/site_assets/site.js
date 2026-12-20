@@ -1,4 +1,4 @@
-// MathFin documentation site: theme, search, math, graphs, chart tooltips.
+// MathFinLib documentation site: theme, search, math, graphs, chart tooltips.
 (() => {
   const base = document.body.dataset.base || "";
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();

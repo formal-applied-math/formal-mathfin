@@ -285,9 +285,10 @@ This move reaches the largest and one of the least connected cells.
 
 Each weak cell lacks the same thing: its position is not a `Contract`.
 
-* **Exposure (48%) and CVA.** `EE(t) = 𝔼_Q[(priceAt t c)⁺]` and `PFE_α(t) = quantile` of
-  `priceAt t c`, with `Market.priceAt` existing. CVA is then a price (`thm:cva-is-price`, frontier)
-  rather than the Gaussian formula `cva`.
+* **Exposure (48%) and CVA.** The default-loss claim prices observed exposure
+  (`thm:cva-is-price`). The remaining connection is to make this exposure the conditional
+  market price of an underlying contract, with `EE(t) = 𝔼_Q[(priceAt t c)⁺]` and
+  `PFE_α(t)` the quantile of `priceAt t c`.
 * **Collective risk (44%).** Reinsurance treaties are options on the aggregate loss: stop-loss is
   a call on `S_N`, excess-of-loss a sum of call spreads on claims. With the aggregate claims of the
   December wave (`Insurance/AggregateClaims.lean`), premiums become prices under a premium
@@ -491,7 +492,7 @@ These depend on the law of finitely many observations, and the language writes t
 | 78 | Credit-linked note | coupon bond paid while τ > t, recovery at τ | E, † | — | CLN = bond − CDS protection (parity) | *new:* `thm:static-parity` |
 | 79 | First- and nth-to-default baskets | protection on the n-th default | U (default count) | `firstToDefault_spread_eq_sum_hazards` | first-to-default spread = Σ hazards under independence; copula dependence | *f:* `thm:one-factor-copula-default` |
 | 80 | CDO tranche | (L_T − a)⁺ − (L_T − d)⁺ | W `trancheLeg` | `value_trancheLeg`, `tendsto_integral_tranchePayoff_oneFactorLossFraction` | the tranche as a call spread on the loss (parity); the large-pool price | `thm:tranche-leg-price`, `thm:large-portfolio-limit`, *f:* `thm:large-pool-loss` |
-| 81 | CVA and DVA of a contract | (1 − R)·D(τ)·(V_τ)⁺·1{τ ≤ T}, V = `priceAt` | V, A | `cva`, `dva`, `expectedExposure_gaussian` | CVA is the price of the default loss on `priceAt`; EE and PFE as laws of `priceAt` | `thm:unilateral-cva`, `thm:potential-future-exposure`, *f:* `thm:cva-is-price` |
+| 81 | CVA and DVA of a contract | (1 − R)·D(τ)·(V_τ)⁺·1{τ ≤ T}, V = `priceAt` | V, A | `DefaultLossClaim`, `price_defaultLoss_eq_cva`, `cva`, `dva` | Identify exposure with `Market.priceAt` and derive EE and PFE | `thm:cva-is-price`, `thm:unilateral-cva`, `thm:potential-future-exposure` |
 | 82 | Collateralized derivative | cash flows plus the collateral account | E (a numéraire change) | — | the price under the collateral-rate numéraire; FVA as the difference of two numéraires | `thm:change-of-numeraire` |
 | 83 | Warrant | (n/(n + m))·(V_T/n − K)⁺ | E | — | Black–Scholes with dilution (Galai–Schneller) | `thm:bs-call` |
 
