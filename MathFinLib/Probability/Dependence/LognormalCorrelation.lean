@@ -633,13 +633,13 @@ theorem dualCoupling_le_cov_exp_pair {P : Measure (ℝ × ℝ)} [IsProbabilityMe
 margins: $e^{(\sigma_1^2+\sigma_2^2)/2}\sqrt{(e^{\sigma_1^2}-1)(e^{\sigma_2^2}-1)}$. -/
 lemma sqrt_variance_exp_pair {P : Measure (ℝ × ℝ)} [IsProbabilityMeasure P]
     (h₁ : P.map Prod.fst = gaussianReal 0 1) (h₂ : P.map Prod.snd = gaussianReal 0 1)
-    {σ₁ σ₂ : ℝ} (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂) :
+    {σ₁ σ₂ : ℝ} (hσ₁ : σ₁ ≠ 0) (hσ₂ : σ₂ ≠ 0) :
     Real.sqrt (Var[fun q : ℝ × ℝ ↦ Real.exp (σ₁ * q.1); P]
         * Var[fun q : ℝ × ℝ ↦ Real.exp (σ₂ * q.2); P])
       = Real.exp ((σ₁ ^ 2 + σ₂ ^ 2) / 2)
         * Real.sqrt ((Real.exp (σ₁ ^ 2) - 1) * (Real.exp (σ₂ ^ 2) - 1)) := by
-  have hpos₁ : 0 < σ₁ ^ 2 := sq_pos_of_ne_zero hσ₁.ne'
-  have hpos₂ : 0 < σ₂ ^ 2 := sq_pos_of_ne_zero hσ₂.ne'
+  have hpos₁ : 0 < σ₁ ^ 2 := sq_pos_of_ne_zero hσ₁
+  have hpos₂ : 0 < σ₂ ^ 2 := sq_pos_of_ne_zero hσ₂
   have hgt1₁ : 0 < Real.exp (σ₁ ^ 2) - 1 := by
     rw [sub_pos, ← Real.exp_zero]
     exact Real.exp_lt_exp.2 hpos₁
@@ -682,7 +682,7 @@ theorem corr_exp_stdNormalPair_bounds {P : Measure (ℝ × ℝ)} [IsProbabilityM
   have hgt1₂ : 0 < Real.exp (σ₂ ^ 2) - 1 := by
     rw [sub_pos, ← Real.exp_zero]
     exact Real.exp_lt_exp.2 hpos₂
-  have hD := sqrt_variance_exp_pair h₁ h₂ hσ₁ hσ₂
+  have hD := sqrt_variance_exp_pair h₁ h₂ hσ₁.ne' hσ₂.ne'
   have hDpos : 0 < Real.sqrt (Var[fun q : ℝ × ℝ ↦ Real.exp (σ₁ * q.1); P]
       * Var[fun q : ℝ × ℝ ↦ Real.exp (σ₂ * q.2); P]) := by
     refine Real.sqrt_pos.2 ?_

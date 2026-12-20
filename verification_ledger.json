@@ -6012,9 +6012,9 @@
     "mf-rank-correlation-attainable": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-21",
-      "elapsed_s": 3.4,
-      "input_hash": "8bbfbd5bb4c05a0b197095a48a8929790face6cbf61f1b02922a65db47c55a89",
-      "verified_at_commit": "bc2c56702"
+      "elapsed_s": 3.6,
+      "input_hash": "07d77915daf5bb36525c48af7ee1e067a92b7e28d99b82fe52322ec894c9a3e5",
+      "verified_at_commit": "cf572948a"
     },
     "mf-recovery-conventions": {
       "benchmark_file": "credit.json",
