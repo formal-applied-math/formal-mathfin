@@ -65,6 +65,14 @@ def test_a_pull_request_is_a_delivery_record() -> None:
     assert bi.check(issues, NODES) == []
 
 
+def test_a_preview_never_supplies_a_frontier_issue_or_changes_the_real_check():
+    issues = [_issue(1, "Blueprint: thm:f")]
+    assert bi.check(issues, NODES, proposed_body="Blueprint: thm:a") == []
+    assert bi.check(issues, NODES)
+    assert bi.check([], NODES, proposed_body="Blueprint: thm:a, thm:f")
+    assert bi.check(issues, NODES, proposed_body="Blueprint: thm:a, thm:typo")
+
+
 def test_taxonomy_labels_are_derived_from_the_nodes() -> None:
     nodes = {
         "thm:a": bi.Node("thm:a", "A", "proved", area="valuation/term", family="term"),

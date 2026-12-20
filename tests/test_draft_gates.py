@@ -161,3 +161,12 @@ def test_lean_output_is_read_in_the_daemons_shape():
 def test_the_build_options_go_after_the_imports():
     text = g.without_auto_implicit("import A\nimport B\n\ntheorem t : True := trivial\n")
     assert text.splitlines()[2] == "set_option autoImplicit false"
+
+
+def test_named_diagnostics_do_not_hide_errors_or_merge_with_previous_messages():
+    out = ("a.lean:1:7: warning(lean.deprecated): old spelling\n"
+           "a.lean:2:5: error: Type mismatch\nexpected a proof\n"
+           "a.lean:3:4: error(lean.invalidField): Invalid field `mp`\n")
+    reply = g.parse_lean_output(out)
+    assert reply["warnings"] == ["old spelling"]
+    assert reply["errors"] == ["Type mismatch\nexpected a proof", "Invalid field `mp`"]

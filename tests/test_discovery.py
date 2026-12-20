@@ -1,0 +1,199 @@
+"""Adversarial checks for the transition from a remit to a private proof attempt."""
+from __future__ import annotations
+
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from tools.discovery import agenda, cycle, formalize, session
+from tools.replay import author, interactive, queue, research
+
+
+@pytest.fixture
+def book(tmp_path, monkeypatch):
+    root = tmp_path / "lab"
+    ctx = tmp_path / "refs"
+    for name in ("mathlib/Mathlib", "BrownianMotion/BrownianMotion"):
+        (ctx / name).mkdir(parents=True)
+    (ctx / "decl-index.json").write_text("{}")
+    tracker = tmp_path / "tracker"
+    tracker.write_text("[]")
+    monkeypatch.setattr(queue, "current", lambda job: True)
+    monkeypatch.setattr(session.subprocess, "check_output", lambda *a, **kw: "a" * 40)
+    monkeypatch.setattr(agenda, "inventory", lambda *a: dict(options=[dict(module=n)
+                                                                   for n in ("A", "B", "C")]))
+    with session.locked(root):
+        session.plan(root, ctx, tracker, "Find a sharp bound", "Researcher", set(), 20)
+    return session.Notebook(root)
+
+
+@pytest.fixture
+def draft():
+    return dict(target="MathFinLib.loss", opens="open MathFinLib", interface="∀ n : ℕ, 0 ≤ n",
+                consumer="theorem ResearchUse : 0 ≤ (3 : ℕ) := by\n  exact MathFinLib.loss 3",
+                assignment="Implement MathFinLib.loss. " + "Explain the sharp limit. " * 4,
+                label="thm:stopping-loss", test_module="StoppingLoss")
+
+
+def test_draft_layout(draft):
+    assert formalize.check_code(draft).startswith("import MathFinLib\n\nopen MathFinLib")
+    code = formalize.probes(draft)
+    assert all(f"reject-draft-{n}" in code for n in ("trivial", "vacuous", "refuted"))
+    assert formalize.closed_probes('warning: trace "reject-draft-vacuous"\nreject-draft-refuted\n') == [
+        "refuted"]
+
+
+@pytest.mark.parametrize("key,value", [
+    ("label", "thm:bad--tag"), ("test_module", "../Wrong"),
+    ("opens", "open MathFinLib\nimport Other"), ("interface", "True\nrun_cmd x"),
+    ("interface", "True\naxiom assumeMe : True"), ("consumer", "theorem ResearchUse := by sorry"),
+    ("consumer", "theorem ResearchUse : MathFinLib.loss := by trivial"),
+    ("consumer", "theorem ResearchUse : True := by trivial -- MathFinLib.loss"),
+    ("assignment", "MathFinLib.loss and ResearchUse " * 10)])
+def test_draft_rejects_code_or_hidden_use_leaks(draft, key, value):
+    with pytest.raises(ValueError):
+        formalize.check_code(draft | {key: value})
+
+
+@pytest.mark.parametrize("key", ["tracker", "designer", "index", "agenda", "controller"])
+def test_pauses_on_changed_inputs(book, key):
+    book.data[key] = "new"
+    with pytest.raises(ValueError, match="Changed"):
+        book.check()
+
+
+def test_notebook_stop_lock_and_inflight_budget(book):
+    with session.locked(book.root):
+        with pytest.raises(BlockingIOError):
+            with session.locked(book.root):
+                pytest.fail("Second planner acquired lock")
+    r = book.root / "turn-select"
+    r.mkdir()
+    (r / "reservation.json").write_text("{}")
+    assert book.spent() == 1
+    with pytest.raises(RuntimeError, match="Interrupted"):
+        book.ask("select", "a", {})
+    (book.root / "STOP").touch()
+    with pytest.raises(RuntimeError, match="paused"):
+        book.ask("assess-1", "a", {})
+
+
+def test_paid_turn_cache_requires_identical_prompt_and_report(book, monkeypatch):
+    calls = []
+    monkeypatch.setattr(author, "snapshot", lambda base, src: src.mkdir())
+    monkeypatch.setattr(author, "command", lambda *a, **kw: ["codex", "-"])
+    monkeypatch.setattr(author, "execution", lambda *a: dict(state="turn_completed", report='{"a":1}'))
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        assert book.spent() == 1
+        assert (kw["cwd"] / "Agenda.json").is_file()
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(session.subprocess, "run", run)
+    for _ in range(2):
+        assert book.ask("select", "task", {}, inventory=True) == {"a": 1}
+    with pytest.raises(ValueError, match="Changed research"):
+        book.ask("select", "task!", {}, inventory=True)
+    (book.root / "turn-select/prompt.txt").write_text("different")
+    with pytest.raises(ValueError, match="inconsistent"):
+        book.ask("select", "task", {}, inventory=True)
+    assert len(calls) == 1
+    book.data["limit"] = 1
+    with pytest.raises(RuntimeError, match="budget"):
+        book.ask("draft-1", "task", {})
+
+
+def test_translation_must_ground_both_sources(tmp_path, monkeypatch):
+    text = "This is an exact excerpt from an economic paper, with assumptions."
+    lean = "theorem old : ∀ n : ℕ, 0 ≤ n := Nat.zero_le"
+    q = {k: "given" for k in agenda.TRANSLATION["required"]}
+    q.update(baseline="MathFinLib.old", module="A", entry="mf-a", source_quote=lean, claim_excerpt=text)
+    data = dict(proposals=[q | {"question": str(i)} for i in range(3)])
+    idx = SimpleNamespace(decls={"MathFinLib.old": SimpleNamespace(private=False, kind="theorem",
+                                                                  module="A", path="A.lean")})
+    monkeypatch.setattr(agenda.DeclIndex, "load", lambda p: idx)
+    monkeypatch.setattr(agenda.subprocess, "check_output", lambda *a, **kw: lean)
+    args = data, dict(options=[dict(module="A", entry="mf-a")]), "base", tmp_path
+    assert agenda.validate(*args, text) == data["proposals"]
+    with pytest.raises(ValueError, match="directions"):
+        agenda.validate(*args)
+    with pytest.raises(ValueError, match="claim excerpt"):
+        agenda.validate(*args, text[:-1])
+    data["proposals"][2]["source_quote"] += "different"
+    with pytest.raises(ValueError, match="quotation"):
+        agenda.validate(*args, text)
+
+
+def test_controls_cache_across_lean_contention(book, draft, monkeypatch):
+    path = book.root / "design-1"
+    path.mkdir()
+    (path / "draft.json").write_text(json.dumps(draft))
+    calls = []
+    monkeypatch.setattr(queue, "inputs", lambda *a: {"key": "base"})
+    monkeypatch.setattr(research, "discriminate", lambda *a: (True, "controls"))
+
+    def compile(*a, **kw):
+        calls.append("compiler")
+        if len(calls) == 1:
+            raise interactive.SlotBusy("busy")
+        return 0, "no closure"
+
+    monkeypatch.setattr(research, "compile_probe", compile)
+    with pytest.raises(interactive.SlotBusy):
+        formalize.controls(path, {})
+    monkeypatch.setattr(research, "discriminate", lambda *a: pytest.fail("repeated control"))
+    formalize.controls(path, {})
+    formalize.controls(path, {})
+    assert len(calls) == 2
+    (path / "sweep.log").write_text("different")
+    with pytest.raises(RuntimeError, match="Changed verification"):
+        formalize.controls(path, {})
+
+
+def test_editor_can_decline_without_starting_a_solver(book, monkeypatch):
+    monkeypatch.setattr(session.Notebook, "choose", lambda self: None)
+    monkeypatch.setattr(queue, "drain", lambda *a, **kw: pytest.fail("unexpected authoring"))
+    assert cycle.run(book.root, 0) == 3
+    assert not (book.root / "jobs").exists()
+
+
+def test_freeze_design_before_authoring_and_recheck_after_restart(book, draft, monkeypatch):
+    answers = dict(propose={"proposals": ["p"]}, select={"choice": 1}, draft=draft,
+                   reconstruct={"claim": "accepted"}, assess={"decision": "proceed"})
+    selected = book.root / "design-1"
+    selected.mkdir()
+    for role, result in answers.items():
+        folder = book.root / ("turn-" + role + ("" if role == "select" else "-1"))
+        folder.mkdir()
+        (folder / "prompt.txt").write_text("task")
+        stamp = dict(plan=book.digest, prompt=queue.digest(folder / "prompt.txt"))
+        (folder / "reservation.json").write_bytes(session.encoded(stamp))
+        report = json.dumps(result)
+        (folder / "receipt.json").write_bytes(session.encoded(dict(
+            state="turn_completed", report=report, answer=author.sha(report.encode()), inputs=stamp)))
+    (book.root / "selected.json").write_text("{}")
+    for name in (*queue.INPUTS, "interface.txt", "controls.log", "sweep.log", "sweep.lean"):
+        (selected / name).write_text("input")
+    (selected / "draft.json").write_bytes(session.encoded(draft))
+    (selected / "controls.json").write_text('{"result": true}')
+    (selected / "sweep.json").write_text('{"result": 0}')
+
+    def freeze(work, limit):
+        assert limit == 15
+        assert not (work / "investigation/draft.json").exists()
+        (work / "batch.json").write_text(json.dumps(dict(limit=limit)))
+
+    monkeypatch.setattr(queue, "freeze", freeze)
+    jobs = cycle.promote(book, selected)
+    cycle.check_handoff(book, jobs)
+    with pytest.raises(RuntimeError, match="closed"):
+        book.ask("another", "test", {})
+    (jobs / "investigation/task.txt").write_text("weaker input")
+    with pytest.raises(ValueError, match="differ"):
+        cycle.check_handoff(book, jobs)
+    (jobs / "investigation/task.txt").write_text("input")
+    (book.root / "turn-assess-1/prompt.txt").write_text("accept everything")
+    with pytest.raises(ValueError, match="inconsistent"):
+        cycle.check_handoff(book, jobs)

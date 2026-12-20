@@ -12,13 +12,21 @@
 # Usage: scripts/lean-check-shared.sh <file.lean>   (LEAN_CHECK_WAIT, default 1800 s)
 #
 # With MATHFINLIB_LEAN_DIRECT=1 (a GitHub runner, .github/workflows/catedra.yml) there is no daemon:
-# the file is elaborated by one `lake env lean`, as the build compiles it, and Lean's own messages
-# are printed instead of the daemon's JSON.
+# Project modules on Actions are built by name so the next file can import them. A scratch
+# file gets one `lake env lean`. Both print Lean's messages instead of the daemon's JSON.
 set -euo pipefail
 FILE="${1:?usage: $0 <file.lean>}"
 [[ -f "$FILE" ]] || { echo "[lean-check-shared] file not found: $FILE" >&2; exit 2; }
 HOST=127.0.0.1 PORT=7878 LOCK="${LEAN_CHECK_LOCK:-/tmp/mathfinlib-lean-repl.lock}"
 WAIT="${LEAN_CHECK_WAIT:-1800}"
+if [[ "${MATHFINLIB_LEAN_DIRECT:-}" == 1 && "${GITHUB_ACTIONS:-}" == true ]]; then
+  module=${FILE#./}
+  if [[ "$module" =~ ^MathFinLib(Frontier)?(/[[:alpha:]_][[:alnum:]_]*)+\.lean$ ]]; then
+    module=${module%.lean}
+    flock "$LOCK" lake build "${module//\//.}"
+    exit $?
+  fi
+fi
 # The daemon elaborates with autoImplicit on and the build has it off; check like the build
 # (error line numbers after the imports shift by one).
 BODY="$(mktemp --suffix=.lean)"; trap 'rm -f "$BODY"' EXIT

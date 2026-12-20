@@ -1,0 +1,27 @@
+{
+  "libor": [
+    "Restore or preserve the actual payment-measure martingale and adjacent-rate hypotheses without overstating the diffusion claim.",
+    "Identify the recurring drift adaptedness argument and generalize it for an arbitrary filtration, at the probability layer.",
+    "Use the common proof for the old Brownian case and the rate model, while retaining contributor attribution."
+  ],
+  "crr": [
+    "Show the zero-step obstruction in the original assumptions and repair the family of affected limit statements.",
+    "Discharge the repaired hypotheses for an admissible parameter class, protecting the degenerate step where needed.",
+    "Align the benchmark and reader-facing statements with the new quantifiers and financial scope."
+  ],
+  "put": [
+    "Define the infinite-horizon stopping value, handle infinity and prove the finite-horizon bridge or equivalent justification.",
+    "Prove the closed form and exercise region with upper and lower bounds, including optimality of the stopping policy.",
+    "Prove value matching, smooth pasting and the continuation equation in the claimed domain using the existing option framework."
+  ],
+  "black-scholes": [
+    "Define the canonical price from valuation, justify zero maturity and positive-parameter formula, distinguish price from formula.",
+    "Identify pricing-measure value, superreplication infimum and attainable hedge capital under the appropriate hypotheses.",
+    "Migrate the actual callers and benchmark statements, preserving scope without aliases and assessing the change."
+  ],
+  "mixability": [
+    "Preserve the pinned proposition including the quantifiers, all sufficiently large n, all marginals and the almost sure constant sum.",
+    "Prove the bridge from bounded support and absolute continuity without assuming a uniform lower bound on the original density.",
+    "Give a valid coupling for all sufficiently large n including odd and even sizes, with the correct attribution and formal assembly."
+  ]
+}

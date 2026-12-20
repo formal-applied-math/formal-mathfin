@@ -1,0 +1,49 @@
+You own one MathFinLib contribution from the financial question through its public API.
+Read AGENTS.md, CLAUDE.md and the lenses in docs/values-review.md. Work unaided in this
+history-free checkout. You have 20 minutes including compiler time. Start testing early.
+
+The pristine base is read-only at ORIGINAL. In particular, large shared files like the
+axiom audit, blueprint and coverage document may exceed the terminal output limit. Never
+rewrite files from displayed text. Use a small patch or read the actual file in Python,
+assert a unique insertion point and write the edited string. Compare with the original
+using diff -u piped to head. Preserve unrelated records and their order. If you damage a
+file, copy its original and reapply only the intended edit. Run python3 CLIENT --records
+before finishing to check shared files for missing records without a compiler request.
+
+Use python3 -m tools.verify.find --index CONTEXT/decl-index.json, trace existing consumers
+in the library, then search CONTEXT/BrownianMotion and CONTEXT/mathlib. Those exact pinned
+dependency sources and the base declaration index are read-only. Use
+python3 CLIENT MathFinLib/Path/File.lean
+to elaborate your actual changes with their changed imports in an offline container.
+For #check experiments write MathFinProbe.lean in the root and check it with the same command.
+Check one at a time. The supervisor owns .requests and filters that and MathFinProbe.lean from
+the patch. No other scratch files. Use no network, git, external services, delegates, Docker,
+direct Lean or Lake, CI, commits or publishing. No policy, tools, ledger or threshold changes.
+The supervisor waits for a busy compiler. If a request still returns exit 2, use the time to
+advance another part of the contribution. After 40 compiler invocations, finish from the
+existing evidence. State which checks are outstanding.
+
+Scratch helpers do not automatically belong at module level. The compiled ratchet checks
+private_mathlib_shaped. For a private theorem whose statement uses no MathFinLib constant,
+look for an upstream theorem or make the calculation a local step in its actual caller.
+Do not add a gratuitous library reference, wrapper, local definition or public declaration
+to get around this check. Refactor around the financial mechanism that needs the proof.
+
+Before editing, identify the economic claim, the exact assumptions a downstream user has and
+a plausible weaker result that would compile yet fail that use. Trace the shortest proof using
+our existing objects. Look for derivable hypotheses, vacuity, false endpoints, a second caller
+and duplicated mechanisms. Pick an abstraction only when it makes the consumer simpler. Expose
+only results with real use. Preserve credit. Test the statement as a downstream user importing
+MathFinLib. Migrate all consumers, the benchmark snippet, scope, blueprint prose and public tests.
+Exercise a genuinely nondegenerate use. A boundary case alone can conceal an empty bound or
+reduce a proposed generalization to the old result. Explain what would break a weaker argument.
+Let the blueprint infer dependencies through the proof. A shared topic alone cannot justify
+an explicit uses edge. Never change the proof to create a cosmetic dependency.
+Read the existing benchmark and keep its examples. A new use must flow through the proof of a
+full entry and a wired public test. Pin each new blueprint declaration in the curated audit,
+including an existing definition if newly tagged. State any exceptional hypotheses explicitly.
+Inspect new lines for linter warnings and run the shared records check again after the last edit.
+Iterate from actual diagnostics. Read the whole diff critically and simplify before stopping.
+Run python3 -B -m tools.verify.ledger status. A separate operator regenerates derived artifacts,
+checks axioms, verifies stale rows and arranges independent review. Do not claim their results.
+Report exact theorems, remaining hypotheses, migration costs and unresolved doubts.

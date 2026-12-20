@@ -251,3 +251,46 @@ def test_ending_reads_the_files(tmp_path, capsys):
     res.write_text("")                                                   # a crash leaves nothing
     assert c.main(["ending", str(res), "--report", str(tmp_path / "none.json")]) == 1
     assert "not delivered" in capsys.readouterr().err
+
+
+def test_claims_cover_existing_branches_and_both_names_of_a_record():
+    prs = [
+        {"title": "formalizer on #478: partial", "body": "also see #68"},
+        {"title": "convergence", "body": "Closes #25"},
+        {"title": "other", "closingIssuesReferences": [{"number": 26}]},
+        {"title": "prover on MF-OP-017: proof"},
+    ]
+    claims = c.claimed_targets([{"id": "MF-OP-016", "issue_number": 26}], prs)
+    assert claims == {"#478", "#25", "#26", "MF-OP-016", "MF-OP-017"}
+    rows = [("#25", "CRR", "prover", ""), ("#68", "other", "prover", "")]
+    assert c.pick([], rows, [], claimed=claims)["target"] == "#68"
+    assert c.pick([], rows, [], target="#25", claimed=claims) is None
+
+
+def test_unmerged_log_changes_the_choice_without_double_counting(monkeypatch):
+    log = [{"target": "#26", "chair": "formalizer"}]
+    pending = {"target": "#25", "chair": "prover"}
+    prs = [{"headRefName": "catedra/log", "isCrossRepository": False}]
+    monkeypatch.setattr(c.subprocess, "check_output",
+                        lambda *a, **kw: "\n".join(json.dumps(r) for r in [*log, pending]))
+    combined = c.pending_attempts(log, prs)
+    assert combined == [*log, pending] and len(log) == 1
+    rows = [("#25", "CRR", "prover", ""), ("#68", "other", "prover", "")]
+    assert c.pick([], rows, log)["target"] == "#25"
+    assert c.pick([], rows, combined)["target"] == "#68"
+
+
+def test_timeout_overrides_even_a_complete_report():
+    result = {"subtype": "error_max_turns", "is_error": True, "num_turns": 5}
+    outcome = c.ending(result, {"outcome": "proof", "note": "claimed complete"})
+    assert not outcome["keep"] and outcome["outcome"] == "nothing"
+
+
+def test_repeated_unfinished_work_needs_a_new_step_or_a_named_retry():
+    rows = [("#25", "a", "prover", "")]
+    failed = [c.log_row("prover", "m", "#25", 25, outcome, "missing")
+              for outcome in ["partial", "nothing"]]
+    assert c.pick([], rows, failed) is None
+    assert c.pick([], rows, failed, target="#25")["target"] == "#25"
+    assert c.pick([], rows, failed, target="#25", claimed={"#25"}) is None
+    assert c.pick([], [("#25", "a", "formalizer", "")], failed)["chair"] == "formalizer"

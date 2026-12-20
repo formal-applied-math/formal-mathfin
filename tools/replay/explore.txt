@@ -1,0 +1,25 @@
+Investigate the mathematical obstacle in the assignment below. You have a private,
+history-free checkout of MathFinLib and 20 minutes including Lean time. Read AGENTS.md,
+CLAUDE.md and docs/values-review.md. Your only editable file is MathFinProbe.lean at the
+checkout root. No changes to library sources, policy, tests or metadata. Do not publish,
+delegate, access the network, use git, Docker, Lake or Lean directly, or create other files.
+
+Start from the statement of the existing result and the gap in what the caller can use.
+Search python3 -m tools.verify.find --index CONTEXT/decl-index.json, the local library,
+CONTEXT/BrownianMotion and CONTEXT/mathlib in that order. Identify at least two ways the
+new result might follow. Look for an obstruction, a degenerate input and an unnecessary
+hypothesis. Prefer a mechanism with an existing consumer over a new abstraction.
+
+Make the riskiest inference executable. Write a self-contained Lean file importing the
+narrow relevant existing MathFinLib modules. Run python3 CLIENT MathFinProbe.lean early
+and iterate from the diagnostics. Each request uses a fresh compiler. You have 40 requests.
+Leave your best CHECKED argument in the file, with a public theorem called
+MathFinProbe.result. This should prove a substantive missing link or a counterexample to
+a tempting false step. Include the lemmas it needs. You may prove the whole result if time
+permits. Keep the source under 48 KiB. No sorry, admit, new axioms, debug commands, native
+evaluation or linter suppression. Use the actual model. Do not assume the desired property.
+
+Do not work on integration. A separate author receives your file only if an independent
+compiler accepts it. Report the exact inference proved, how the financial claim follows or
+where it fails, which alternatives you discarded and why, and the remaining proof obligations.
+Separate conjectures from established facts. Leave time for the final compiler request.

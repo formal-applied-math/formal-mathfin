@@ -1,0 +1,87 @@
+"""A verified cohort must work together and retain every assigned result."""
+import pytest
+
+from tools.replay import integrate, joint, queue, research
+
+B = "public import MathFinLibTest.B"
+C = "public import MathFinLibTest.C"
+D = "public import MathFinLibTest.D"
+ORIGINAL = "module\n\n" + B + "\n" + D + "\n\n/-! public tests -/\n"
+
+
+def test_public_tests_merge_deterministically():
+    edited = ORIGINAL.replace(D, C + "\n" + D)
+    assert joint.added_imports(ORIGINAL, edited, {C}) == {C}
+    assert joint.merge_imports(ORIGINAL, {C}) == edited
+    assert joint.merge_imports(ORIGINAL, set()) == ORIGINAL
+    for other in (ORIGINAL, edited.replace(B, ""), edited.replace(C, C + "\n" + C),
+                  edited.replace("public tests", "secret"), edited.replace(C, "public import Other")):
+        with pytest.raises(ValueError):
+            joint.added_imports(ORIGINAL, other, {C})
+    with pytest.raises(ValueError):
+        joint.added_imports(ORIGINAL, edited, set())
+    with pytest.raises(ValueError):
+        joint.merge_imports(ORIGINAL.replace(B, B + "\n-- skip"), {C})
+
+
+def test_cohort_may_not_ignore_a_failed_job(tmp_path, monkeypatch):
+    plan = dict(assignments={"a": {}, "b": {}}, base="abc")
+    monkeypatch.setattr(queue, "batch_budget", lambda jobs: (plan, 5))
+    monkeypatch.setattr(queue, "read_job", lambda root: dict(live=True, contributor="Contributor",
+                                                           research={"challenge": True}))
+    monkeypatch.setattr(queue, "load", lambda root: dict(phase="exhausted"))
+    with pytest.raises(ValueError, match="lacks a complete"):
+        joint.reviewed(tmp_path)
+    (tmp_path / "batch.json").write_text("{}")
+    monkeypatch.setattr(joint, "confirm", lambda root, job: dict(round=1 if root.name == "a" else 3))
+    assert joint.reviewed(tmp_path)["first_round"] == 1
+    (tmp_path / "STOP").touch()
+    with pytest.raises(ValueError, match="active frozen"):
+        joint.reviewed(tmp_path)
+
+
+def test_state_change_during_restart_stops_assembly(tmp_path, monkeypatch):
+    records = iter([dict(revision=1), dict(revision=2)])
+    monkeypatch.setattr(joint, "reviewed", lambda jobs: next(records))
+    monkeypatch.setattr(queue, "drain", lambda jobs, budget, wait: budget)
+    jobs = tmp_path / "jobs"
+    jobs.mkdir()
+    with pytest.raises(ValueError, match="changed the review"):
+        joint.qualify(jobs, tmp_path / "combined")
+    assert not (tmp_path / "combined").exists()
+
+
+def test_warn_only_on_added_lines():
+    diff = """+++ b/MathFinLib/Proof.lean
+@@ -3,0 +4,3 @@
+@@ -17 +20 @@
+@@ -42 +44,0 @@
+"""
+    warn = "/app/MathFinLib/Proof.lean:{}:2: warning: too long"
+    for n in (3, 7, 21, 44):
+        integrate.check_warnings(diff, warn.format(n))
+    integrate.check_warnings(diff, warn.format(5).replace("Proof", "Unrelated"))
+    for n in (4, 5, 6, 20):
+        with pytest.raises(integrate.Rejected, match="too long"):
+            integrate.check_warnings(diff, warn.format(n))
+
+
+def test_diagnose_signature_without_leaking_the_private_use(tmp_path):
+    log = tmp_path / "checks.log"
+    log.write_text("checking independent downstream use\n/Consumer.lean:16:3: error: Type mismatch\n"
+                   "secret has type\nbut is expected to have type\nmore secret\n"
+                   "verified downstream proof SecretUse using MathFinLib.target\n")
+    report = queue.repair_log(log)
+    assert "implicit arguments" in report and "secret" not in report.lower()
+
+
+def test_scope_is_bound_to_the_verified_scratch_file():
+    proof = "theorem MathFinProbe.result : True := trivial"
+    digest = research.author.sha(proof.encode())
+    log = f'{digest}-fragment\nwarning: trace "{digest}-full"\n'
+    assert research.classification(proof, log) == "fragment"
+    for other in ("", log + digest + "-full", log + digest + "-fragment"):
+        with pytest.raises(ValueError):
+            research.classification(proof, other)
+    with pytest.raises(ValueError):
+        research.classification(proof + " ", log)

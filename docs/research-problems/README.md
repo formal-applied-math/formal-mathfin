@@ -171,12 +171,17 @@ first batch.
 - The scheduled runner, [catedra.yml](../../.github/workflows/catedra.yml), runs one chair a day
   headless on a GitHub runner: `catedra pick` chooses the least-attempted Lean work item (a
   question worked on paper waits for a session), `catedra brief` gives the chair its task, and
-  `catedra log` writes its row. A run that changed the repository opens a pull request; one that
-  did not adds its row to the `catedra/log` branch, whose single pull request collects them.
-  `catedra ending` decides first: a crash, a missing result or a malformed report delivers
-  nothing and fails the run, and so does an empty queue; a chair out of turns is logged as
+  `catedra log` writes its row. A verified source change opens a draft for review.
+  Partial results leave only a note and a row on the `catedra/log` branch. Two consecutive
+  partial or empty attempts by a chair retire that pairing from automatic selection until
+  a new step or an explicit retry. Work already claimed by an open PR stays reserved.
+  A crash, a missing result or a malformed report delivers
+  nothing and fails the run, as does an empty queue. A chair out of turns is logged as
   `nothing`. A failed run comments on the open issue "cátedra runner is failing", and the next
   green run closes it (§5 of the design, "The runner reports only what happened").
+- The [private Codex queue](../../tools/replay/README.md) runs scoped library improvements
+  against fixed downstream uses. Its author and reviewers work in separate snapshots.
+  It can leave a reviewed patch for the maintainer and has no publishing step.
 - `issue_number` and `issue_url` connect records to GitHub. This table is a summary of the JSON.
 
 The organization draws on [Ulam AI's UnsolvedMath](https://huggingface.co/datasets/ulamai/UnsolvedMath):

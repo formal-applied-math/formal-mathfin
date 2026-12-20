@@ -302,7 +302,7 @@ def closed_verdict(reply: dict, what: str) -> dict:
 
 # ---------------------------------------------------------------- elaborating without the daemon
 
-_MESSAGE = re.compile(r"^.*?:\d+:\d+: (error|warning|info): ?(.*)$")
+_MESSAGE = re.compile(r"^.*?:\d+:\d+: (error|warning|info)(?:\([^)]+\))?: ?(.*)$")
 
 
 def parse_lean_output(output: str) -> dict:

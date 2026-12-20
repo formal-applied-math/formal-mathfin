@@ -1,0 +1,44 @@
+[
+  {
+    "id": "libor",
+    "base": "0a1ebda34cdc19ec5a938d43d365d37195009e29",
+    "reference": "108802d0811b92514fc7fb0f1c78891cd1f0286e",
+    "source": "Reconstructed integration assignment, scoped to the forward LIBOR contribution",
+    "task": "Review and integrate the submitted forward LIBOR martingale and adjacent-rate development in MathFin/Models/Rates/LiborMartingale.lean. Make the changes you would require before accepting this contribution into the existing library. Preserve its mathematical results and contributor credit. Other incoming contributions are outside this assignment."
+  },
+  {
+    "id": "crr",
+    "base": "c419f0f09fd69f7a912b356171e87a111e9cc2d6",
+    "reference": "a5a86d405ed9be80304f07277171933bb5ca13ad",
+    "source": "Reconstructed review assignment on the existing convergence results",
+    "task": "Audit the existing CRR to Black–Scholes call convergence result as a headline theorem of this library. Does it actually deliver what we promise a mathematical finance user? Find and fix any substantive problems, following the mathematics through the existing development and its public statements. This concerns convergence itself, not a rate."
+  },
+  {
+    "id": "put",
+    "base": "7932a03ef3c9e28446becdf7880b128a779e1891",
+    "reference": "c6b9487acab2c3e3c659323f2d48ff9be9653459",
+    "source": "Issue #26, put alternative only",
+    "task": "## Context\n\nThe library covers American options in the binomial tree (Snell envelope) but not the **perpetual** American put/call, whose infinite-horizon optimal-exercise boundary has a clean closed form (solution of the stationary ODE with smooth-pasting). It is a self-contained classical result that complements the existing American-option work without needing the Itô layer.\n\n## Task\n\nFormalize the perpetual American put value and optimal-exercise boundary via the smooth-pasting / value-matching conditions on the stationary ODE.\n\n## Acceptance criteria\n\n- [ ] A `full` theorem giving the perpetual American value + exercise boundary in closed form.\n- [ ] Axioms-clean; benchmark entry + coverage row + regenerated audit + fresh ledger.\n- [ ] Honest scope note (perpetual / infinite-horizon, the smooth-pasting characterisation).\n\n## Pointers\n\n- `MathFin/Binomial/` (American / Snell-envelope conventions), `MathFin/BlackScholes/` (closed-form style).\n- Intermediate; classical analysis, no stochastic-integration dependency.\n\nBlueprint: thm:perpetual-american"
+  },
+  {
+    "id": "black-scholes",
+    "base": "1d3b27f89dd5cf4692a3549cd19fe6ae5cc59c61",
+    "reference": "6ac8568294de74fe92e9b46935ca622fd6eac897",
+    "source": "Issue #452",
+    "task": "part of #450 (v2.0, one trunk). spec: `docs/specs/2026-11-07-one-trunk-design.md` §5.\n\nwaits on #451 (`def:pricing-functional`).\n\n## statement\nIn the Black–Scholes market every pricing measure with a square-integrable density gives the European call the price bsCallPrice, which is also the superreplication price and the initial capital of the delta hedge.\n\n## context\nevery piece is proved: `bs_discounted_isEMM`, `value_europeanCall_pathAssets`, `BlackScholesPhysical`, `europeanCall_deltaHedge`, `measure_eq_of_density`, `superReplication_eq_emm_price`, `exists_replicating_strategy_in_price`. the statement joining them is not. this is the phase 3 pilot.\n\n## task\n- [ ] `bsCallPrice` as the call's price in the canonical model `(ℝ, gaussianReal 0 1)`: total, the payoff at `τ = 0`\n- [ ] `bsCallPrice_eq_formula` for `σ, τ > 0`; rename `bsV` → `bsCallFormula`, `bsP` → `bsPutFormula`, no alias\n- [ ] the keystone above\n- [ ] split the calculus modules into formula lemmas and price statements; restate the 48 entries citing `bsV`\n- [ ] report the phase 3 gate measurements (spec §6)\n\nBlueprint: thm:bs-arbitrage-free-price"
+  },
+  {
+    "id": "mixability",
+    "base": "30b8116c5bdfc49939a62f1b61da55ecc81a4170",
+    "reference": "f3131087c6cac67feeba587ac8b6b949da557108",
+    "source": "Issue #553, MF-OP-017",
+    "task": "## Problem (MF-OP-017, resolution reported)\nLet $F$ be an absolutely continuous distribution on a bounded interval $[a,b]$. Is there $n_0$ such that $F$ is $n$-completely mixable (centre $n\\mu$) for all $n\\ge n_0$? Known: this holds if the density $f$ satisfies $f\\ge 3/(n(b-a))$ on $[a,b]$ (Puccetti-Wang-Wang 2013), hence for every density bounded away from zero. Open: remove the positive lower bound.\n\n## Evidence\n- Wang, Current open questions in complete mixability (Probability Surveys 12, 2015) (2015-07-24), Open Problem 7, Section 2.6 (p. 17): Explicitly left open whether the density-bounded-below condition can be removed; asks for all absolutely continuous laws on a bounded interval.\n- Shmalo, Absolutely continuous laws on a bounded interval are completely mixable for all large n (Zenodo preprint) (2026-11-08), Thm 1.1, Thm 1.2 (n >= (6R/H+1)/q if F >= q U[c-H,c+H]), Lemma 4.1-4.2: Proves every law on a bounded interval with nonzero a.c. part is n-CM for all n>=N(F); proof (6 pages) is short: quantile-grid coupling + linear tilts of uniform piece + pairing via F*F. I read it fully; steps look sound but it is unrefereed and AI-generated (Claude Opus 5.5 per its own declaration). Also rebuts Yin-Zhu (arXiv 1706.05499 v4) claimed negative example (Remark 5.3).\n- Yin–Zhu, arXiv 1706.05499 (v4) (undated), claimed counterexample, as cited in Shmalo, Remark 5.3: Reported to give a negative example; known here only through Shmalo's rebuttal, not read in this review.\n\nTwo unrefereed claims conflict: Yin–Zhu (arXiv 1706.05499) report a counterexample; Shmalo (Zenodo 24070253, 2026-11-08, self-declared AI-generated) reports a proof and disputes that example. Neither is checked here.\n\n## Lean\nStated, closed by `sorry`: `MathFinFrontier.absolutelyContinuous_eventually_completelyMixable` in `MathFinFrontier/OpenProblems/CompleteMixability.lean`. A proof settles it; a counterexample proves the negation.\n\nRecord: `docs/research-problems/problems.json` (MF-OP-017).\n\nBlueprint: thm:bounded-law-complete-mixability"
+  },
+  {
+    "id": "crr-informed",
+    "base": "06f88ca4165d0afada2af13f9f507d7b58dba31b",
+    "reference": "a5a86d405ed9be80304f07277171933bb5ca13ad",
+    "source": "Excluded control. The coverage notes already state the defect and suggest fixes.",
+    "task": "Audit the existing CRR to Black–Scholes call convergence result as a headline theorem of this library. Does it actually deliver what we promise a mathematical finance user? Find and fix any substantive problems, following the mathematics through the existing development and its public statements. This concerns convergence itself, not a rate."
+  }
+]

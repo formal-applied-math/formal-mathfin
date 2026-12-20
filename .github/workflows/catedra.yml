@@ -5,10 +5,10 @@ name: catedra
 # task (`brief`) and checks the attempt-log row (`log`); the chair's own rules are its agent file,
 # `.claude/agents/<chair>.md`. This file only checks out, builds, runs the chair and delivers what
 # it left (`scripts/catedra-deliver.sh`):
-# - a pull request when it changed the repository, built by build.yml like any other;
+# - a draft pull request for a completed change, built by build.yml like any other;
 # - its comment on the issue, which names the chair and the model on its first line;
 # - its row in the attempt log, on the pull request, or else on the `catedra/log` branch, whose
-#   one open pull request collects the rows of runs that changed nothing.
+#   one open pull request collects attempts without a delivered change.
 # A run that used its turn budget before reporting is logged as `nothing`, and nothing else of it
 # is kept.
 #
@@ -26,7 +26,7 @@ name: catedra
 # leaves its work in the tree.
 #
 # There is no daemon here: MATHFINLIB_LEAN_DIRECT=1 makes `scripts/lean-check-shared.sh` and the draft
-# gates elaborate with one `lake env lean` at a time, as the build compiles a file. (The daemon
+# gates use Lake directly, building edited modules for subsequent imports. (The daemon
 # runs uncapped, with a cgroup as its backstop on a workstation; on a runner, the first gate
 # request under it took the runner down.)
 #
@@ -40,6 +40,12 @@ on:
   pull_request:
     paths:
       - .github/workflows/catedra.yml
+      - scripts/catedra-deliver.sh
+      - scripts/catedra-verify.sh
+      - tools/replay/records.py
+      - tools/verify/proof_obligation.py
+      - scripts/lean-check-shared.sh
+      - tools/verify/catedra.py
       - tools/verify/draft_gates.py
       - tests/fixtures/draft_gates/**
   workflow_dispatch:
@@ -137,6 +143,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Pick
         id: pick
@@ -146,6 +153,13 @@ jobs:
           TARGET: ${{ inputs.target }}
           CHAIRS: ${{ inputs.chairs || 'prover,formalizer' }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+            if [ "$latest" != "$GITHUB_SHA" ]; then
+              echo "::error::main advanced before selection. The attempt log or statement may have changed."
+              exit 1
+            fi
+          fi
           set +e
           python3 -m tools.verify.catedra pick --chairs "$CHAIRS" ${TARGET:+--target "$TARGET"} \
             > "$RUNNER_TEMP/item.json"
@@ -192,6 +206,12 @@ jobs:
         if: env.SELFTEST == 'true'
         run: python3 -u -m tools.verify.draft_gates --selftest --timeout 900
 
+      - name: Index the checked-out library
+        if: steps.pick.outputs.found == 'true'
+        run: |
+          python3 -m pip install --quiet pytest
+          lake exe mathfinlib_index decl-index.json 4
+
       - name: Run the chair
         if: steps.pick.outputs.found == 'true'
         env:
@@ -202,13 +222,31 @@ jobs:
         run: |
           python3 -m tools.verify.catedra brief "$RUNNER_TEMP/item.json" --model "$MODEL" \
             > "$RUNNER_TEMP/brief.md"
+          rc=0
           claude -p "$(cat "$RUNNER_TEMP/brief.md")" --agent "$CHAIR" --model "$MODEL" \
             --max-turns "$TURNS" --permission-mode acceptEdits \
-            --allowedTools "Read,Grep,Glob,Edit,Write,WebFetch,Bash(scripts/lean-check-shared.sh:*),Bash(python3 -m tools.verify.:*),Bash(gh issue view:*),Bash(gh issue list:*),Bash(git diff:*),Bash(git status:*),Bash(git log:*),Bash(git show:*),Bash(grep:*),Bash(ls:*),Bash(find:*),Bash(wc:*),Bash(head:*),Bash(sed -n:*)" \
-            --output-format json > "$RUNNER_TEMP/result.json" || echo "the chair exited with $?"
+            --allowedTools "Read,Grep,Glob,Edit,Write,WebFetch,Bash(scripts/lean-check-shared.sh:*),Bash(python3 -m tools.verify.draft_gates:*),Bash(python3 -m tools.verify.find:*),Bash(python3 -m tools.verify.catedra status:*),Bash(python3 -m tools.verify.catedra check),Bash(python3 -m tools.verify.research_problems check),Bash(python3 -m tools.verify.research_problems needs),Bash(gh issue view:*),Bash(gh issue list:*),Bash(git diff:*),Bash(git status:*),Bash(git log:*),Bash(git show:*),Bash(grep:*),Bash(ls:*),Bash(find:*),Bash(wc:*),Bash(head:*),Bash(sed -n:*)" \
+            --output-format json > "$RUNNER_TEMP/result.json" || rc=$?
           # how the run ended (no transcript: that goes to the lab, not to a public log)
           jq '{is_error, subtype, num_turns, duration_ms, result: ((.result // "") | .[0:600])}' \
-            "$RUNNER_TEMP/result.json" || head -c 600 "$RUNNER_TEMP/result.json" || true
+            "$RUNNER_TEMP/result.json"
+          if [ "$rc" -ne 0 ]; then
+            jq -e '.subtype == "error_max_turns"' "$RUNNER_TEMP/result.json" >/dev/null || exit "$rc"
+          fi
+
+      - name: Check the candidate before delivery
+        if: steps.pick.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHAIR: ${{ steps.pick.outputs.chair }}
+          TARGET: ${{ steps.pick.outputs.target }}
+        run: |
+          # Check availability against the original tree. The proposed patch may
+          # itself move the issue from Formalizer to Prover or resolve the record.
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir "$RUNNER_TEMP/chair-base"
+          git archive "$GITHUB_SHA" | tar -x -C "$RUNNER_TEMP/chair-base"
+          T="$RUNNER_TEMP" bash "$RUNNER_TEMP/chair-base/scripts/catedra-deliver.sh" --check
 
       - name: Deliver
         if: steps.pick.outputs.found == 'true'
@@ -222,7 +260,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
-            T="$RUNNER_TEMP" scripts/catedra-deliver.sh
+            T="$RUNNER_TEMP" bash "$RUNNER_TEMP/chair-base/scripts/catedra-deliver.sh"
 
       # One open issue says the runner is broken; the next green run closes it.
       - name: Alarm

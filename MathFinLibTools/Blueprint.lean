@@ -29,6 +29,9 @@ array that `tools/blueprint_render.py` turns into the mermaid spine of
 Run inside the verify container (after `lake build MathFinLib.Blueprint`):
 
   `lake exe blueprint_export MathFinLib.Blueprint`
+
+Additional arguments select labels for a focused local check. CI omits them to
+infer dependencies for the entire blueprint.
 -/
 
 public meta section
@@ -42,6 +45,7 @@ def main (args : List String) : IO Unit := do
     let mut out : Array Json := #[]
     for c in contents do
       if let .node node := c then
+        unless args.tail.isEmpty || args.tail.contains node.latexLabel do continue
         -- `InferredUses.uses` is already an array of blueprint *labels*
         -- (collectUsed's transitive walk, resolved + explicit `uses :=`
         -- merged, excludes applied).

@@ -64,8 +64,8 @@ RETIRED_TOML = Path("docs/blueprint_retired.toml")
 MATH_LABELS = frozenset({"type:proof", "type:research", "open-problem", "frontier"})
 EXEMPT_LABELS = frozenset({"tracking"})
 
-# `Blueprint: a, b` at the start of a line; tolerate markdown bold and list bullets.
 _CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)", re.I)
+# `Blueprint: a, b` at the start of a line; tolerate markdown bold and list bullets.
 _LINE = re.compile(r"^[\s>*-]*\**blueprint\**\s*:\**\s*(.+?)\s*$", re.I | re.M)
 _NODE_LABEL = re.compile(r"^(?:thm|def|lem|cor|prop):[a-z0-9][a-z0-9-]*$")
 
@@ -110,6 +110,11 @@ class Issue:
     def must_name_node(self) -> bool:
         return (not self.is_pr and self.state == "open" and bool(self.labels & MATH_LABELS)
                 and not self.labels & EXEMPT_LABELS)
+
+
+def closing_issues(body: str) -> set[int]:
+    """Local issues claimed by closing keywords in a pull request."""
+    return {int(k) for k in _CLOSES.findall(body)}
 
 
 def named_nodes(body: str | None) -> list[str]:
@@ -356,7 +361,7 @@ class Problem:
 def check(issues: list[Issue], nodes: dict[str, Node],
           corpus_status: dict[str, str] | None = None,
           retired: dict[str, Retired] | None = None,
-          connectors: set[str] | None = None) -> list[Problem]:
+          connectors: set[str] | None = None, *, proposed_body: str = "") -> list[Problem]:
     """``connectors``: the theorems of the connector library (``connector_names()``); none when
     omitted, like ``retired``, so a fixture is not read against the repository's files."""
     retired = retired or {}
@@ -367,8 +372,7 @@ def check(issues: list[Issue], nodes: dict[str, Node],
     any_named: dict[str, list[int]] = {}
     # an issue an open pull request closes takes its labels from that branch's tree once it
     # merges (blueprint-sync relabels it from main), so its drift here is the branch's, not a fault
-    closing = {int(k) for i in issues if i.is_pr and i.state == "open"
-               for k in _CLOSES.findall(i.body)}
+    closing = {k for i in issues if i.is_pr and i.state == "open" for k in closing_issues(i.body)}
     for i in issues:
         for label in i.nodes:
             if label in retired and label not in nodes:
@@ -400,6 +404,9 @@ def check(issues: list[Issue], nodes: dict[str, Node],
                 f"add {', '.join(sorted(add)) or 'nothing'}, remove "
                 f"{', '.join(sorted(drop)) or 'nothing'} (`blueprint_issues labels --apply`)",
                 drift=True))
+    proposed = set(named_nodes(proposed_body))
+    for label in sorted(proposed - nodes.keys()):
+        problems.append(Problem(f"proposed PR names unknown node `{label}`"))
     for n in nodes.values():
         if n.status in ("frontier", "partial") and n.label not in open_named:
             closed = any_named.get(n.label, [])
@@ -407,7 +414,7 @@ def check(issues: list[Issue], nodes: dict[str, Node],
                    "delivered declaration in MathFinLib/Blueprint.lean and remove the frontier "
                    "entry, or reopen") if closed else "no open issue names it"
             problems.append(Problem(f"{n.status} node `{n.label}`: {why}"))
-        if n.status == "proved" and n.label not in any_named:
+        if n.status == "proved" and n.label not in any_named and n.label not in proposed:
             problems.append(Problem(
                 f"proved node `{n.label}` is named by no issue or pull request "
                 "(add `Blueprint: {0}` to the issue that delivered it)".format(n.label)))
@@ -491,12 +498,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("cmd", choices=["check", "comment", "labels"])
     ap.add_argument("number", nargs="?", type=int, help="issue number (comment; labels)")
     ap.add_argument("--issues", help="issues JSON instead of fetching with gh")
+    ap.add_argument("--proposed-pr", type=Path, help="preview a branch with this local PR body")
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", REPO))
     ap.add_argument("--apply", action="store_true", help="labels: write them (else dry run)")
     ap.add_argument("--branch", action="store_true",
                     help="check: a branch's tree, so label drift is reported, not a failure "
                          "(labels follow main's tree; blueprint-sync relabels at merge)")
     args = ap.parse_args(argv)
+    body = ""
+    if args.proposed_pr:
+        if args.cmd != "check" or not args.branch:
+            ap.error("--proposed-pr requires check --branch")
+        body = args.proposed_pr.read_text()
+        print("Preview with proposed PR links. No delivery has been recorded.")
 
     nodes = load_nodes()
     issues = load_issues(args.issues) if args.issues else fetch_issues(args.repo)
@@ -507,7 +521,8 @@ def main(argv: list[str] | None = None) -> int:
         apply_labels(args.repo, issues, nodes, dry_run=not args.apply)
         return 0
 
-    problems = check(issues, nodes, retired=load_retired(), connectors=connector_names())
+    problems = check(issues, nodes, retired=load_retired(), connectors=connector_names(),
+                     proposed_body=body)
 
     if args.cmd == "comment":
         if args.number is None:

@@ -242,21 +242,87 @@ def paper_work(records: list[dict], issues: list[dict], nodes: dict[str, bi.Node
 
 def pick(records: list[dict], rows: list[tuple[str, str, str | None, str]], log: list[dict],
          chairs: tuple[str, ...] = RUNNER_CHAIRS, target: str | None = None,
-         skip: frozenset[str] | set[str] = frozenset()) -> dict | None:
+         skip: frozenset[str] | set[str] = frozenset(),
+         claimed: frozenset[str] | set[str] = frozenset()) -> dict | None:
     """One work item for the runner: the row of `target`, or else, among `rows` (`work_items`)
     whose chair is in `chairs` and that are not in `skip` (`paper_work`), the one with the fewest
     logged runs, earlier chairs in `chairs` first."""
     counts = attempt_counts(log)
     issue_of = {r["id"]: r.get("issue_number") for r in records}
+    stalled = Counter()
+    for row in log:
+        key = row["target"], row["chair"]
+        if row.get("outcome") in {"partial", "nothing"}:
+            stalled[key] += 1
+        else:
+            stalled[key] = 0
     cands = [(sum(counts.get(ident, Counter()).values()), chairs.index(chair), ident, title, chair,
               why)
              for ident, title, chair, why in rows
-             if chair in chairs and (ident == target if target else ident not in skip)]
+             if chair in chairs and ident not in claimed
+             and (ident == target if target else ident not in skip and stalled[ident, chair] < 2)]
     if not cands:
         return None
     _, _, ident, title, chair, why = min(cands)
     issue = int(ident[1:]) if ident.startswith("#") else issue_of.get(ident)
     return {"target": ident, "issue": issue, "chair": chair, "title": title, "why": why}
+
+
+def claimed_targets(records: list[dict], pulls: list[dict]) -> set[str]:
+    """Include contributor PRs, unmerged chair branches and their catalogue aliases."""
+    targets = set()
+    for pr in pulls:
+        targets.update(f"#{n}" for n in bi.closing_issues(pr.get("body") or ""))
+        targets.update(f"#{i['number']}" for i in pr.get("closingIssuesReferences", [])
+                       if (i.get("repository") or {}).get("nameWithOwner", bi.REPO) == bi.REPO)
+        m = re.match(r"^(?:formalizer|prover|builder|referee) on (#\d+|MF-OP-\d+):",
+                     pr["title"], re.I)
+        if m:
+            targets.add(m[1].upper())
+    for r in records:
+        if f"#{r.get('issue_number')}" in targets:
+            targets.add(r["id"])
+    return targets
+
+
+def open_pulls() -> list[dict]:
+    """Ask GitHub about manually linked issues too, including on older gh clients."""
+    query = """query($owner:String!, $name:String!, $endCursor:String) {
+      repository(owner:$owner, name:$name) {
+        pullRequests(first:50, after:$endCursor, states:OPEN) {
+          pageInfo { hasNextPage endCursor }
+          nodes { title body headRefName isCrossRepository
+            closingIssuesReferences(first:100) {
+              pageInfo { hasNextPage }
+              nodes { number repository { nameWithOwner } }
+            }
+          }
+        }
+      }
+    }"""
+    owner, name = bi.REPO.split("/")
+    out = subprocess.check_output(
+        ["gh", "api", "graphql", "--paginate", "-f", f"owner={owner}", "-f", f"name={name}",
+         "-f", f"query={query}", "--jq", ".data.repository.pullRequests.nodes[] | @json"],
+        text=True)
+    pulls = [json.loads(line) for line in out.splitlines() if line.strip()]
+    for pr in pulls:
+        refs = pr["closingIssuesReferences"]
+        if refs["pageInfo"]["hasNextPage"]:
+            raise ValueError("too many linked issues on an open pull request")
+        pr["closingIssuesReferences"] = refs["nodes"]
+    return pulls
+
+
+def pending_attempts(log: list[dict], pulls: list[dict]) -> list[dict]:
+    """The log PR carries rows that have not reached the runner's checkout yet."""
+    if not any(pr["headRefName"] == "catedra/log" and not pr["isCrossRepository"]
+               for pr in pulls):
+        return log
+    text = subprocess.check_output(
+        ["gh", "api", "-H", "Accept: application/vnd.github.raw+json",
+         f"repos/{bi.REPO}/contents/{ATTEMPTS}?ref=catedra/log"], text=True)
+    return log + [row for row in map(json.loads, text.splitlines()) if row not in log]
 
 
 def brief(item: dict, model: str) -> str:
@@ -267,14 +333,28 @@ def brief(item: dict, model: str) -> str:
               "\"On a library issue\"." if item["target"].startswith("#") else
               f" It is the catalogue record {item['target']}: read it with "
               f"`python3 -m tools.verify.catedra status {item['target']}`.")
+    proof = ""
+    if item["chair"] == "prover":
+        proof = f"""
+The original Frontier statements are fixed by the assignment {json.dumps(item.get('obligations', {}))}.
+Use the same proposition under a public library name for each target. Before writing a proof,
+identify a plausible weaker claim that would fail the financial use. Trace the existing objects
+and consumers. Test the public theorem through import MathFinLib with a downstream example in
+MathFinLibTest. Use a full corpus entry citing it, and move its original label to the theorem in
+MathFinLib/Blueprint.lean. The verifier compares elaborated propositions and checks axioms.
+The runner refreshes the generated audit, node export, rendered blueprint, metadata and ledger.
+If the assigned theorem is still open, report partial. A helper, reduction or conditional theorem
+does not settle a stronger assignment. Disclose any change to the meaning of a definition.
+"""
     return f"""Work issue {issue}, "{item['title']}", as the cátedra's {item['chair']}.{record}
 Why you: {item['why']}.
-
+{proof}
 You run headless on a GitHub runner, alone, with the library built. Read the issue and its
 comments (`gh issue view {item['issue']} --comments`) and start from the last attempt. Check Lean
-with `scripts/lean-check-shared.sh <file>`: here it runs one `lake env lean` (no daemon) and prints
-Lean's own messages, a minute or two per check. Do not run `lake build` of the whole library, and
-do not dispatch workflows.
+with `scripts/lean-check-shared.sh <file>`. Give it the repository-relative path of a library or
+Frontier module to build it for downstream imports. Scratch files are elaborated once. Do not run
+`lake build` of the whole library or dispatch workflows. Partial attempts leave a note on the issue
+and in the attempt log. Their edits will not become a pull request. Say which claim remains open.
 
 Leave your work in the working tree. Do not commit, push, open a pull request or post a comment:
 the workflow does that from what you leave. Before you stop, write two files at the repository
@@ -302,7 +382,7 @@ def ending(result: dict | None, report: dict | None) -> dict:
     `outcome` and `note` to log, the `tokens` it used, and `keep`, whether its work and comment
     are delivered.
 
-    A run that reported is delivered as it reported. A run that used its turn budget first is a
+    Only a successful run may report. Partial edits stay out of the library. A timeout is a
     real attempt: it is logged as `nothing`, and its unreported edits and comment are dropped.
     Anything else (no result, a crash, a malformed report, a run that ended without reporting)
     raises `ValueError`, and the runner delivers nothing and fails: a run the machinery broke is
@@ -312,18 +392,20 @@ def ending(result: dict | None, report: dict | None) -> dict:
     tokens = sum(usage.get(k) or 0 for k in ("input_tokens", "output_tokens",
                                              "cache_creation_input_tokens",
                                              "cache_read_input_tokens")) or None
+    if result.get("subtype") == "error_max_turns":
+        return {"outcome": "nothing", "tokens": tokens, "keep": False,
+                "note": f"The chair used its turn budget ({result.get('num_turns')} turns). "
+                        "Its edits were not kept."}
+    if not result:
+        raise ValueError("the chair left no result: `claude -p` did not run or did not finish")
+    if result.get("subtype") != "success" or result.get("is_error") is not False:
+        raise ValueError(f"unsuccessful chair run ({result.get('subtype')})")
     if report is not None:
         if not (isinstance(report, dict) and report.get("outcome") in OUTCOMES
                 and isinstance(report.get("note"), str) and report["note"].strip()):
             raise ValueError(f"the chair's report is malformed: {json.dumps(report)[:300]}")
         return {"outcome": report["outcome"], "note": report["note"].strip(), "tokens": tokens,
-                "keep": True}
-    if result.get("subtype") == "error_max_turns":
-        return {"outcome": "nothing", "tokens": tokens, "keep": False,
-                "note": f"The chair used its turn budget ({result.get('num_turns')} turns) "
-                        "before reporting; its edits were not kept."}
-    if not result:
-        raise ValueError("the chair left no result: `claude -p` did not run or did not finish")
+                "keep": report["outcome"] not in {"partial", "nothing", "plan", "gap", "numerics"}}
     raise ValueError(f"the chair ended without a report (subtype {result.get('subtype')}, "
                      f"error {result.get('is_error')}): "
                      f"{str(result.get('result') or '')[:300]}")
@@ -392,6 +474,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--issues", metavar="FILE",
                     help="`next`, `pick`: ready issues as `gh issue list --json "
                          "number,title,labels,body` (default: ask GitHub)")
+    ap.add_argument("--pulls", metavar="FILE", help="open PRs for a local pick with --issues")
     ap.add_argument("--chairs", default=",".join(RUNNER_CHAIRS),
                     help="`pick`: the chairs to pick for, in order of preference")
     ap.add_argument("--target", help="`pick`: this record id or `#<issue>` only; "
@@ -456,10 +539,26 @@ def main(argv: list[str] | None = None) -> int:
             ap.error(f"--chairs: chairs are {', '.join(CHAIRS)}")
         issues = (json.loads(Path(args.issues).read_text(encoding="utf-8")) if args.issues
                   else ready_issues())
+        if args.issues:
+            pulls = json.loads(Path(args.pulls).read_text()) if args.pulls else []
+        else:
+            pulls = open_pulls()
+            log = pending_attempts(log, pulls)
         nodes, stated = bi.load_nodes(), bi.connector_names()
         rows = work_items(records, issues, log, nodes, stated)
-        item = pick(records, rows, log, chairs, args.target,
-                    paper_work(records, issues, nodes, stated))
+        from .proof_obligation import assignment
+        skip = paper_work(records, issues, nodes, stated)
+        unavailable = claimed_targets(records, pulls)
+        while item := pick(records, rows, log, chairs, args.target, skip, unavailable):
+            if item["chair"] != "prover":
+                break
+            obligations = assignment(item, records, issues, nodes)
+            if obligations and set(obligations.values()) <= stated:
+                item["obligations"] = obligations
+                break
+            print(f"{item['target']} has no complete Frontier assignment for the runner",
+                  file=sys.stderr)
+            unavailable.add(item["target"])
         if item is None:
             print(f"nothing for {', '.join(chairs)}"
                   + (f" at {args.target}" if args.target else ""), file=sys.stderr)
