@@ -5526,3 +5526,49 @@ Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.averageStrike_price_one_fixing
+
+/-! ## The Black-Scholes calculus remainders -/
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutFormula_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutFormula_S
+
+/-- info: 'MathFinLib.hasDerivAt_deriv_bsDivPutFormula_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_deriv_bsDivPutFormula_S
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutFormula_sigma' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutFormula_sigma
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutFormula_r' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutFormula_r
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutFormula_tau' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutFormula_tau
+
+/-- info: 'MathFinLib.forward_pde_holds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.forward_pde_holds
+
+/-- info: 'MathFinLib.tendsto_bsCallFormula_S_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsCallFormula_S_atTop
+
+/-- info: 'MathFinLib.tendsto_bsCallFormula_S_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsCallFormula_S_zero
+
+/-- info: 'MathFinLib.tendsto_bsCallFormula_tau_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsCallFormula_tau_atTop
+
+/-- info: 'MathFinLib.black76CallFormula_eq_bsDivCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.black76CallFormula_eq_bsDivCallFormula
+
+/-- info: 'MathFinLib.hasDerivAt_black76CallFormula_spot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_black76CallFormula_spot
