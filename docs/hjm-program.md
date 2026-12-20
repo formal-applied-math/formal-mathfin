@@ -113,6 +113,12 @@ once for any continuous linear map, and each integral is an instance.
   would deliver, so the first of these is a `reduced_core` entry (`mf-hjm-fixed-flows`; the flat
   case is `mf-hjm-flat-curve-fixed-flows`).
 
+* [HJMHoLee](../MathFinLib/Models/Rates/HJMHoLee.lean) gives the Ho–Lee affine bond
+  for constant volatility at each observation. With exponential volatility and compatible
+  initial data, [HJMExponential](../MathFinLib/Models/Rates/HJMExponential.lean) identifies
+  the HJM bond with the Hull–White conditional price. Constant forcing recovers the
+  Vasicek price at the observed short rate.
+
 ## What is open
 
 * The Lévy instance of stochastic Fubini, through `itoLevyIntegralL2`. No declaration exists yet.
@@ -140,11 +146,6 @@ once for any continuous linear map, and each integral is an instance.
   representing `σ*(·,T)` is `itoProcessCLM`, while `localItoIntegral` is the clipped continuous
   version).
   Step 5 is proved as a deterministic identity.
-* [HJMHoLee](../MathFinLib/Models/Rates/HJMHoLee.lean) gives the Ho–Lee affine bond
-  for constant volatility at each observation. With exponential volatility and compatible
-  initial data, [HJMExponential](../MathFinLib/Models/Rates/HJMExponential.lean) identifies
-  the HJM bond with the Hull–White conditional price. Constant forcing recovers the
-  Vasicek price at the observed short rate.
 * The general dynamics of the diagonal forward and the Musiela parametrization remain open.
 * Removing the pricing hypothesis of `value_fixedFlows_hjm` once the drift condition is a theorem
   about martingales.

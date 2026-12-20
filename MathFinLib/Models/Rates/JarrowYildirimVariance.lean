@@ -9,7 +9,6 @@ public import Mathlib.Analysis.Matrix.Order
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedNoise
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndep
 public import MathFinLib.Models.Rates.GaussianShortRateSDE
-public import MathFinLib.Models.Rates.HJMDriftCondition
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
 public import MathFinLib.Models.Rates.JarrowYildirim
 public import MathFinLib.Models.Rates.JarrowYildirimDrift
@@ -50,8 +49,9 @@ Tilting by the nominal discount changes the mean by a covariance term.
 
 ## References
 
-* [R. Jarrow and Y. Yildirim, Pricing inflation products][JarrowYildirim2003]
-* [D. Brigo and F. Mercurio, *Interest Rate Models*][BrigoMercurio2006], §15.3
+* [R. Jarrow and Y. Yildirim, *Pricing Treasury Inflation Protected Securities and Related
+  Derivatives using an HJM Model*][JarrowYildirim2003], Proposition 2 and §VII.
+* [D. Brigo and F. Mercurio, *Interest Rate Models*][BrigoMercurio2006], §§15.3 and 17.1
 
 ## Tags
 
@@ -316,7 +316,7 @@ private lemma weighted_condExp {D Y : Ω → ℝ} (hp : ∀ ω, 0 < D ω)
     rw [forwardMeasure_eq_withDensity]
     congr 1
     funext ω
-    simp [z, c, one_div, div_eq_mul_inv, mul_comm]
+    simp [z, c, div_eq_mul_inv, mul_comm]
   have hmul : (fun ω ↦ z ω * Y ω) = c⁻¹ • (D * Y) := by
     funext ω
     simp [z, mul_assoc]
@@ -332,11 +332,6 @@ private lemma weighted_condExp {D Y : Ω → ℝ} (hp : ∀ ω, 0 < D ω)
     condExp_smul (μ := P) c⁻¹ D (𝓕 t)] with ω hb hy hz
   rw [hy, show P[z | 𝓕 t] ω = (c⁻¹ • P[D | 𝓕 t]) ω from hz] at hb
   exact mul_left_cancel₀ (inv_ne_zero hc.ne') (by simpa [mul_assoc] using hb)
-
-/-- The conditional payment discount is strictly positive almost surely. -/
-theorem paymentDiscount_pos {D : Ω → ℝ} (hp : ∀ ω, 0 < D ω) (hi : Integrable D P)
-    (𝓕 : Filtration ℝ≥0 m) (t : ℝ≥0) : ∀ᵐ ω ∂P, 0 < (P[D | 𝓕 t]) ω :=
-  condExp_pos_of_ae_pos (𝓕.le t) hi (ae_of_all _ hp)
 
 /-- Under the nominal payment measure the conditional terminal index is the spot
 index times the real-to-nominal bond ratio. Here `Z` is the terminal exchange density
@@ -364,7 +359,8 @@ theorem jyForward_condExp (𝓕 : Filtration ℝ≥0 m) (I : ℝ) {Z : Ω → �
   have hac : Q ≪ P := withDensity_absolutelyContinuous _ _
   apply hac.ae_le
   filter_upwards [hn, weighted_condExp hz hzm hzi hr 𝓕 t,
-    condExp_smul (μ := P) I (Z * R T) (𝓕 t), paymentDiscount_pos hd hi 𝓕 t] with ω hn hr hc hnz
+    condExp_smul (μ := P) I (Z * R T) (𝓕 t),
+    condExp_pos_of_ae_pos (𝓕.le t) hi (ae_of_all _ hd)] with ω hn hr hc hnz
   change (P[I • (Z * R T) | 𝓕 t]) ω = (P[D T | 𝓕 t]) ω * (Q[Y | 𝓕 t]) ω at hn
   change (P[Z * R T | 𝓕 t]) ω = (P[Z | 𝓕 t]) ω * (M[R T | 𝓕 t]) ω at hr
   rw [hc, Pi.smul_apply, smul_eq_mul, hr] at hn
@@ -793,7 +789,7 @@ theorem zcCaplet (K : ℝ) (hI : 0 < I) (hK : 0 < K)
     let r := R₀ T le_rfl
     let g := G₀ T le_rfl
     (Contracts.europeanCall K T).value P
-      (fun _ ω ↦ (Real.exp (∫ s in Set.Ioc 0 T, nPath s ω ∂timeMeasure))⁻¹)
+      (Contracts.shortRateDiscount (fun u ω ↦ ∫ s in Set.Ioc 0 u, nPath s ω ∂timeMeasure))
       (fun _ t ω ↦ Y t ω) =
       Real.exp (-Mn T + ‖n‖ ^ 2 / 2) *
         blackCaplet (I * Real.exp (-Mr T + ‖r‖ ^ 2 / 2 - ⟪g, r⟫_ℝ) /
@@ -803,7 +799,7 @@ theorem zcCaplet (K : ℝ) (hI : 0 < I) (hK : 0 < K)
   refine Eq.trans ?_ (HasJYLoadings.zcCaplet hB (d.loadings hr hn σI σr σn)
     I (Mn T) (Mr T) K hI hK hv)
   simp only [Contracts.europeanCall, Contracts.europeanCallPayoff, Contracts.Contract.value_pay,
-    Contracts.Payoff.eval, Contracts.scenarioAt]
+    Contracts.Payoff.eval, Contracts.scenarioAt, Contracts.shortRateDiscount, Real.exp_neg]
   apply integral_congr_ae
   filter_upwards [d.index_eq hr hn σI σr σn θn θr hθn hθr n₀ r₀ I le_rfl,
     JYChannel.account hB _ (d.meas 2) (d.cont 2) le_rfl (d.channel T le_rfl 2)
@@ -820,8 +816,8 @@ theorem yoyCaplet {S : ℝ≥0} (hs : S ≤ T) (K : ℝ) (hI : 0 < I) (hK : 0 < 
     let a := Mn T - Mr T - ⟪G₀ T le_rfl, G₀ T le_rfl⟫_ℝ / 2 -
       (Mn S - Mr S - ⟪G₀ S hs, G₀ S hs⟫_ℝ / 2)
     (Contracts.europeanCall K T).value P
-      (fun _ ω ↦ (Real.exp (∫ s in Set.Ioc 0 T, nPath s ω ∂timeMeasure))⁻¹)
-      (fun _ t ω ↦ Y t ω / Y S ω) =
+      (Contracts.shortRateDiscount (fun u ω ↦ ∫ s in Set.Ioc 0 u, nPath s ω ∂timeMeasure))
+      (fun _ t ω ↦ Y t ω / Y (min S t) ω) =
       Real.exp (-Mn T + ‖n‖ ^ 2 / 2) *
         blackCaplet (Real.exp (a - ⟪f, n⟫_ℝ + ‖f‖ ^ 2 / 2)) K ‖f‖ 1 1 := by
   intro n f a
@@ -830,13 +826,14 @@ theorem yoyCaplet {S : ℝ≥0} (hs : S ≤ T) (K : ℝ) (hI : 0 < I) (hK : 0 < 
   dsimp only at hp
   refine Eq.trans ?_ hp
   simp only [Contracts.europeanCall, Contracts.europeanCallPayoff, Contracts.Contract.value_pay,
-    Contracts.Payoff.eval, Contracts.scenarioAt]
+    Contracts.Payoff.eval, Contracts.scenarioAt, Contracts.shortRateDiscount, Real.exp_neg]
   apply integral_congr_ae
   filter_upwards [d.index_eq hr hn σI σr σn θn θr hθn hθr n₀ r₀ I le_rfl,
     d.index_eq hr hn σI σr σn θn θr hθn hθr n₀ r₀ I hs,
     JYChannel.account hB _ (d.meas 2) (d.cont 2) le_rfl (d.channel T le_rfl 2)
-      θn hθn hn σn n₀] with ω ht hs ha
-  rw [ht, hs, ha, div_eq_mul_inv, mul_comm]
+      θn hθn hn σn n₀] with ω hTidx hSidx ha
+  rw [min_eq_left hs, hTidx, hSidx, ha, div_eq_mul_inv (max _ _) _]
+  exact mul_comm _ _
 
 end JYDrivers
 

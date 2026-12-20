@@ -1449,6 +1449,28 @@
       }
     },
     {
+      "id": "mf-key-rate-grid-interpolation",
+      "name": "Piecewise-linear key rates with flat extrapolation",
+      "description": "On a strictly increasing tenor grid the curve linearly interpolates consecutive key rates and uses the nearest endpoint rate outside the grid. The endpoint formulas include a grid with one tenor.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.KeyRateDuration\n\nopen MathFinLib.TenorGrid\n\ntheorem key_rate_grid_between {τ : ℕ → ℝ} (hτ : StrictMono τ) {n : ℕ}\n    (k : Fin (n + 1) → ℝ) (m : Fin n) {u : ℝ} (hu : u ∈ Set.Icc (τ m) (τ (m + 1))) :\n    (piecewiseLinear τ n).rate k u = AffineMap.lineMap (k m.castSucc) (k m.succ)\n      ((u - τ m) / (τ (m + 1) - τ m)) :=\n  piecewiseLinear_rate_between hτ k m hu\n\ntheorem key_rate_grid_left {τ : ℕ → ℝ} (hτ : StrictMono τ) {n : ℕ}\n    (k : Fin (n + 1) → ℝ) {u : ℝ} (hu : u ≤ τ 0) :\n    (piecewiseLinear τ n).rate k u = k 0 :=\n  piecewiseLinear_rate_left hτ k hu\n\ntheorem key_rate_grid_right {τ : ℕ → ℝ} (hτ : StrictMono τ) {n : ℕ}\n    (k : Fin (n + 1) → ℝ) {u : ℝ} (hu : τ n ≤ u) :\n    (piecewiseLinear τ n).rate k u = k (Fin.last n) :=\n  piecewiseLinear_rate_right hτ k hu\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Ho (1992), Exhibit 1",
+        "citations": [
+          {
+            "key": "Ho1992",
+            "locator": "Exhibit 1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Three results about the existing TenorGrid.piecewiseLinear, with no assumption on the node rates. Key-rate price derivatives use the same grid."
+      }
+    },
+    {
       "id": "mf-bond-price-duration-market",
       "name": "The Market Price of a Coupon Bond Has Derivative -ModNum in the Yield",
       "domain": "mathematical_finance",
@@ -2260,15 +2282,15 @@
         "lean": "import MathFinLib.Models.Rates.JarrowYildirimVariance\n\nopen MathFinLib MathFinLib.Inflation.JarrowYildirim MeasureTheory ProbabilityTheory\nopen scoped NNReal InnerProductSpace\n\n/-- A gross-ratio call on two Gaussian index fixings with payment at T. -/\ntheorem jy_gaussian_yoy_caplet {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B Q)\n    (T : ℝ≥0) (S : Set.Icc (0 : ℝ≥0) T)\n    (g n r G N R : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))\n    (I u v m b K : ℝ) (hI : 0 < I) (hK : 0 < K) :\n    let g₁ := stoppedKernel S T g\n    let n₁ := stoppedKernel S T n\n    let r₁ := stoppedKernel S T r\n    let A := jyAccount hB T m N\n    let X := jyIndexTerminal hB T g₁ I (jyAccount hB T u n₁) (jyAccount hB T v r₁)\n    let Y := jyIndexTerminal hB T G I A (jyAccount hB T b R)\n    let f := G + N - R - (g₁ + n₁ - r₁)\n    let a := m - b - ⟪G, G⟫_ℝ / 2 - (u - v - ⟪g₁, g₁⟫_ℝ / 2)\n    0 < ‖f‖ → (∫ ω, max (Y ω / X ω - K) 0 / A ω ∂Q) =\n      Real.exp (-m + ‖N‖ ^ 2 / 2) *\n        blackCaplet (Real.exp (a - ⟪f, N⟫_ℝ + ‖f‖ ^ 2 / 2)) K ‖f‖ 1 1 := by\n  intro g₁ n₁ r₁ A X Y f a hf\n  exact jyYoyCaplet_price hB T g₁ n₁ r₁ G N R I u v m b K hI hK hf\n"
       },
       "metadata": {
-        "reference": "Jarrow and Yildirim (2003), pp. 337-358, and Brigo and Mercurio (2006), section 15.3.",
+        "reference": "Brigo and Mercurio (2006), §17.1. Jarrow and Yildirim (2003), Proposition 2 and §VII for the underlying model and level option.",
         "citations": [
           {
             "key": "JarrowYildirim2003",
-            "locator": "pp. 337-358"
+            "locator": "Proposition 2 and §VII (model and level option)"
           },
           {
             "key": "BrigoMercurio2006",
-            "locator": "§15.3"
+            "locator": "§17.1 (year-on-year option)"
           }
         ],
         "difficulty": "advanced",
@@ -2279,7 +2301,8 @@
           "upstream": "MathFinLib.Models.Rates.JarrowYildirimDynamics and MathFinLib.Pricing.WienerIntegralNumeraireDrift",
           "note": "Developed for Huishu Xue. Uses the payment measure to derive the log-ratio law.",
           "model": "OpenAI Codex"
-        }
+        },
+        "chapter": 12
       }
     },
     {

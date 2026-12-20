@@ -6456,6 +6456,14 @@ The constant-volatility Ho–Lee case is in
 [HJMHoLee](../MathFinLib/Models/Rates/HJMHoLee.lean).
 Construction for an arbitrary initial curve is a separate problem.
 
+### Key-rate interpolation
+
+Huishu Xue's interpolation and flat extrapolation theorems describe the existing
+`TenorGrid.piecewiseLinear` used for the bond-price sensitivities. With strictly
+ordered tenors it interpolates neighboring rates and uses the endpoint rate on
+each tail, including a one-tenor grid. The corpus checks all three formulas as
+`mf-key-rate-grid-interpolation`.
+
 ### Gaussian inflation ratios and caplets
 
 Huishu Xue's [Jarrow–Yildirim development](../MathFinLib/Models/Rates/JarrowYildirimVariance.lean)
