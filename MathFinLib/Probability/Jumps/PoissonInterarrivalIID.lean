@@ -64,6 +64,20 @@ lemma measurable_interarrival (hP : IsPoissonProcess N rate μ) (k : ℕ) :
   (ENNReal.measurable_toReal.comp (measurable_arrivalTime hP _)).sub
     (ENNReal.measurable_toReal.comp (measurable_arrivalTime hP _))
 
+/-- A random element independent of the count path is independent of the whole
+sequence of interarrival times. -/
+theorem IsPoissonProcess.indepFun_interarrival (hN : IsPoissonProcess N rate μ)
+    {E : Type*} [MeasurableSpace E] {X : Ω → E}
+    (hind : IndepFun (fun ω t ↦ N t ω) X μ) :
+    IndepFun (fun ω k ↦ interarrival N k ω) X μ := by
+  refine indep_of_indep_of_le_left hind ?_
+  let F := MeasurableSpace.comap (fun ω t ↦ N t ω) inferInstance
+  have hm : Measurable[F] (fun ω t ↦ N t ω) := measurable_iff_comap_le.mpr le_rfl
+  have ht : ∀ t, Measurable[F] (N t) := fun t ↦ (measurable_pi_apply t).comp hm
+  have ha := hN.measurable_arrivalTime_of_measurable ht
+  exact measurable_iff_comap_le.mp (Measurable.of_eval fun k ↦
+    (ENNReal.measurable_toReal.comp (ha (k + 1))).sub (ENNReal.measurable_toReal.comp (ha k)))
+
 /-- The partial sums of the interarrival times are the arrival times. -/
 lemma cumsum_interarrival (m : ℕ) (ω : Ω) :
     cumsum (fun j : Fin (m + 1) ↦ interarrival N j ω) = arrivalVector N (m + 1) ω := by
@@ -80,7 +94,7 @@ theorem IsPoissonProcess.map_arrivalVector (hP : IsPoissonProcess N rate μ) (hr
     μ.map (arrivalVector N (m + 1)) =
       (Measure.pi fun _ : Fin (m + 1) ↦ expMeasure (rate : ℝ)).map cumsum := by
   have hr' : (0 : ℝ) < rate := hr
-  haveI := isProbabilityMeasure_expMeasure hr'
+  have := isProbabilityMeasure_expMeasure hr'
   refine ext_of_windowBox ?_ fun a b hab ↦ ?_
   · rw [Measure.map_apply measurable_cumsum measurableSet_arrivalCone]
     exact pi_expMeasure_cumsum_mem_arrivalCone hr' _
@@ -107,7 +121,7 @@ theorem IsPoissonProcess.map_interarrivalVector (hP : IsPoissonProcess N rate μ
 theorem IsPoissonProcess.map_interarrival (hP : IsPoissonProcess N rate μ) (hr : 0 < rate)
     (k : ℕ) : μ.map (interarrival N k) = expMeasure (rate : ℝ) := by
   have hr' : (0 : ℝ) < rate := hr
-  haveI := isProbabilityMeasure_expMeasure hr'
+  have := isProbabilityMeasure_expMeasure hr'
   have h := (measurePreserving_eval (fun _ : Fin (k + 1) ↦ expMeasure (rate : ℝ))
     (Fin.last k)).map_eq
   rw [← hP.map_interarrivalVector hr k, Measure.map_map (measurable_pi_apply _)
@@ -120,7 +134,7 @@ theorem IsPoissonProcess.map_interarrival (hP : IsPoissonProcess N rate μ) (hr 
 theorem IsPoissonProcess.iIndepFun_interarrival (hP : IsPoissonProcess N rate μ) (hr : 0 < rate) :
     iIndepFun (fun k ω ↦ interarrival N k ω) μ := by
   have hr' : (0 : ℝ) < rate := hr
-  haveI := isProbabilityMeasure_expMeasure hr'
+  have := isProbabilityMeasure_expMeasure hr'
   have hfin (n : ℕ) : iIndepFun (fun (j : Fin (n + 1)) ω ↦ interarrival N j ω) μ := by
     rw [iIndepFun_iff_map_fun_eq_pi_map fun j ↦ (measurable_interarrival hP _).aemeasurable,
       hP.map_interarrivalVector hr n]

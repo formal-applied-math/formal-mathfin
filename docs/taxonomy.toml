@@ -469,7 +469,8 @@ title = "Collective risk theory"
 blurb = "premium principles as risk-loaded functionals, the compound claims process, ruin"
 modules = ["MathFinLib.Insurance.StandardDeviationPrinciple", "MathFinLib.Insurance.ActuarialInsurance",
   "MathFinLib.Insurance.Lundberg", "MathFinLib.Insurance.CramerLundberg", "MathFinLib.Insurance.AggregateClaims",
-  "MathFinLib.Insurance.CramerLundbergProcess", "MathFinLib.Insurance.CompensatedClaims"]
+  "MathFinLib.Insurance.CramerLundbergProcess", "MathFinLib.Insurance.PoissonRuin",
+  "MathFinLib.Insurance.CompensatedClaims"]
 subjects = ["MSC 91G05", "JEL G22"]
 
 # ───────────────────────────── families ─────────────────────────────

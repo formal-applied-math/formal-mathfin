@@ -14,7 +14,7 @@ public import Mathlib.Probability.Moments.MGFAnalytic
 The surplus of an insurer who collects premium at rate `c` and pays claims `Xₖ` that arrive after
 waiting times `Tₖ` is `U_t = u + c t − ∑_{i<N_t} Xᵢ`, with `N_t` the number of claims by time `t`.
 It rises linearly between claims and falls at claim instants, so it is below zero at some time
-exactly when it is below zero just after some claim: the continuous-time ruin event is the ruin
+iff it is negative initially or after a claim. The continuous ruin event is the ruin
 event of the embedded random walk `Uₙ = u + ∑_{k<n}(c Tₖ − Xₖ)` (`exists_surplus_neg_iff`). So
 Lundberg's inequality for the walk (`cramerLundberg_embedded_ruin_le`) is Lundberg's inequality
 for the process itself, `ψ(u) ≤ e^{−R u}` (`cramerLundberg_ruin_le`).
@@ -39,7 +39,8 @@ negative slope there, and is nonnegative where the claims' moment generating fun
 * `exists_surplus_neg_iff`: ruin at some time is ruin of the embedded walk.
 * `cramerLundberg_ruin_le`: `ℙ(∃ t, U_t < 0) ≤ e^{−R u}` at a positive root `R` of the
   Cramér–Lundberg equation.
-* `exists_isLundbergAdjustmentCoefficient`: the net-profit condition gives a positive root.
+* `exists_isLundbergAdjustmentCoefficient`: net profit gives a positive root if the MGF
+  is finite near some `R₁ > 0` where `λ(M(R₁) − 1) ≥ cR₁`.
 
 ## References
 
@@ -85,33 +86,42 @@ lemma surplus_gap_eq (u c : ℝ) (T X : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) 
 
 /-- **Ruin of the surplus process is ruin of the embedded walk.** For nonnegative waiting times,
 nonnegative claims and a nonnegative premium rate, the surplus `u + c t − ∑_{i<N_t} Xᵢ` is negative
-at some time exactly when the surplus after some claim, `u + ∑_{k<n}(c Tₖ − Xₖ)`, is negative. A
+at some time iff `u + ∑_{k<n}(c Tₖ − Xₖ)` is negative for some `n`, including `n = 0`. A
 negative surplus at `t` stays negative at the last arrival before `t`, where less premium has been
 collected and the same claims paid; conversely at the `n`-th arrival at least `n` claims have been
 paid. -/
-theorem exists_surplus_neg_iff {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ} {u c : ℝ} (hc : 0 ≤ c)
-    (hN : IsClaimCount T N) (hT0 : ∀ k ω, 0 ≤ T k ω) (hX0 : ∀ k ω, 0 ≤ X k ω) (ω : Ω) :
+theorem exists_surplus_neg_iff_of_path {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ} {u c : ℝ} (hc : 0 ≤ c)
+    (ω : Ω) (hN : ∀ t n, n ≤ N t ω ↔ arrivalTime T n ω ≤ t)
+    (hT0 : ∀ k, 0 ≤ T k ω) (hX0 : ∀ k, 0 ≤ X k ω) :
     (∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0)
       ↔ ∃ n, surplus u (fun k ω ↦ c * T k ω - X k ω) n ω < 0 := by
   constructor
   · rintro ⟨t, ht⟩
     refine ⟨N t ω, ?_⟩
     rw [surplus_gap_eq]
-    have harr : arrivalTime T (N t ω) ω ≤ t := (hN ω t _).1 le_rfl
+    have harr : arrivalTime T (N t ω) ω ≤ t := (hN t _).1 le_rfl
     unfold cramerLundbergSurplus compoundSum at ht
     nlinarith
   · rintro ⟨n, hn⟩
     rw [surplus_gap_eq] at hn
-    have harr : 0 ≤ arrivalTime T n ω := Finset.sum_nonneg fun k _ ↦ hT0 k ω
+    have harr : 0 ≤ arrivalTime T n ω := Finset.sum_nonneg fun k _ ↦ hT0 k
     let t₀ : ℝ≥0 := ⟨arrivalTime T n ω, harr⟩
     have ht₀ : (t₀ : ℝ) = arrivalTime T n ω := rfl
     refine ⟨t₀, ?_⟩
-    have hle : n ≤ N t₀ ω := (hN ω t₀ n).2 ht₀.symm.le
+    have hle : n ≤ N t₀ ω := (hN t₀ n).2 ht₀.symm.le
     have hsum : ∑ i ∈ Finset.range n, X i ω ≤ ∑ i ∈ Finset.range (N t₀ ω), X i ω :=
-      Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hle) fun i _ _ ↦ hX0 i ω
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hle) fun i _ _ ↦ hX0 i
     unfold cramerLundbergSurplus compoundSum
     rw [ht₀]
     linarith
+
+/-- The ruin events agree on every path of a claim count with nonnegative
+waiting times and losses. -/
+theorem exists_surplus_neg_iff {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ} {u c : ℝ} (hc : 0 ≤ c)
+    (hN : IsClaimCount T N) (hT0 : ∀ k ω, 0 ≤ T k ω) (hX0 : ∀ k ω, 0 ≤ X k ω) (ω : Ω) :
+    (∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0)
+      ↔ ∃ n, surplus u (fun k ω ↦ c * T k ω - X k ω) n ω < 0 := by
+  exact exists_surplus_neg_iff_of_path hc ω (hN ω) (fun k ↦ hT0 k ω) (fun k ↦ hX0 k ω)
 
 variable [IsProbabilityMeasure P]
 

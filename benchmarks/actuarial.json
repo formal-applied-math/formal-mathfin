@@ -928,22 +928,25 @@
     {
       "id": "mf-cramer-lundberg-embedded-ruin-bound",
       "name": "Lundberg Bound for the Cramér–Lundberg Embedded Walk",
-      "description": "For a positive premium rate c, a positive arrival rate λ, and measurable waiting times T_k and claims X_k whose gaps c·T_k − X_k are i.i.d., with T_0 independent of X_0, T_0 having the law Exp(λ) and R > 0 solving λ(E[exp(R·X_0)] − 1) − c·R = 0, the probability that the surplus u + Σ_{k<n}(c·T_k − X_k) after some claim is negative is at most exp(−R·u). It concerns the embedded random walk at claim instants; a Poisson arrival process is not derived here. The separate continuous-time entry proves the ruin-event identity given a count satisfying IsClaimCount.",
+      "description": "For a Poisson process N of rate λ > 0, let Tₖ be its successive waiting times. Suppose the nonnegative claims Xₖ are i.i.d. and the claim sequence is independent of the count path. If c > 0 and R > 0 solves λ(E[exp(R X₀)] − 1) = cR, the probability that u + Σ_{k<n}(c Tₖ − Xₖ) is negative for some n is at most exp(−Ru). This event agrees almost surely with ruin at some time t ≥ 0.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Insurance.CramerLundberg\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\ntheorem cramer_lundberg_embedded_ruin {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {T X : ℕ → Ω → ℝ} {lam c R : ℝ} (u : ℝ) (hlam : 0 < lam)\n    (hc : 0 < c) (hR : 0 < R) (hTm : ∀ k, Measurable (T k)) (hXm : ∀ k, Measurable (X k))\n    (hindep : iIndepFun (fun k ω ↦ c * T k ω - X k ω) P)\n    (hident : ∀ k, IdentDistrib (fun ω ↦ c * T k ω - X k ω) (fun ω ↦ c * T 0 ω - X 0 ω) P P)\n    (hpair : IndepFun (T 0) (X 0) P) (hT : HasLaw (T 0) (expMeasure lam) P)\n    (hadj : IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf (X 0) P r) :\n    P {ω | ∃ n, u + ∑ k ∈ Finset.range n, (c * T k ω - X k ω) < 0}\n      ≤ ENNReal.ofReal (Real.exp (-R * u)) :=\n  cramerLundberg_embedded_ruin_le u hlam hc hR hTm hXm hindep hident hpair hT hadj\n"
+        "lean": "import MathFinLib.Insurance.PoissonRuin\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem cramer_lundberg_embedded_ruin {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P)\n    (hr : 0 < rate) {X : ℕ → Ω → ℝ} {c R : ℝ} (u : ℝ) (hc : 0 < c) (hR : 0 < R)\n    (hX : ∀ k, 0 ≤ᵐ[P] X k) (hm : ∀ k, Measurable (X k))\n    (hi : iIndepFun X P) (hd : ∀ k, IdentDistrib (X k) (X 0) P P)\n    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P)\n    (hadj : IsLundbergAdjustmentCoefficient rate c R fun r ↦ mgf (X 0) P r) :\n    P {ω | ∃ n, u + ∑ k ∈ Finset.range n, (c * interarrival N k ω - X k ω) < 0}\n      ≤ ENNReal.ofReal (Real.exp (-R * u)) ∧\n    {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} =ᵐ[P]\n      {ω | ∃ n, u + ∑ k ∈ Finset.range n, (c * interarrival N k ω - X k ω) < 0} :=\n  ⟨MathFinLib.IsPoissonProcess.embedded_ruin_le hN hr u hc hR hm hi hd hind hadj,\n    MathFinLib.IsPoissonProcess.ruin_eq_embedded hN hr hX u hc.le⟩\n"
       },
       "metadata": {
         "chapter": 11,
-        "reference": "Cramér–Lundberg model (Asmussen and Albrecher, Ruin Probabilities)",
+        "reference": "Asmussen and Albrecher, Ruin Probabilities, 2nd ed., IV.5, Theorem 5.2 and §5a. For the interarrival law see Saporito, Stochastic Processes, Proposition 3.3.6.",
         "citations": [
           {
             "key": "AsmussenAlbrecher2010"
+          },
+          {
+            "key": "Saporito"
           }
         ],
         "difficulty": "advanced",
-        "formalization_status": "reduced_core",
-        "formalization_scope": "Reduced core: the embedded-walk bound in MathFinLib/Insurance/CramerLundberg.lean, composed from lundberg_inequality and the equivalence of the walk's adjustment equation with the Cramér–Lundberg equation. The Exp(λ) Laplace transform E[exp(−a·T_0)] = λ/(λ + a) is proved (MathFinLib/Probability/Laws/ExponentialMGF.lean) from the law of T_0, which is assumed only for the first waiting time. The Poisson process producing the independent exponential waiting times is not constructed here. See mf-cramer-lundberg-continuous-time-ruin-bound for the link to continuous-time ruin under IsClaimCount."
+        "formalization_status": "full",
+        "formalization_scope": "MathFinLib/Insurance/PoissonRuin.lean derives the i.i.d. exponential waiting times from the given Poisson count, proves independence from the claim sequence and pairs the two families to obtain i.i.d. surplus increments. It applies the embedded-walk inequality and identifies the two events on a single set of full measure for all times. The model assumes a Poisson process and a positive adjustment root. This is a bound for any such process, with no existence claim for the process or root."
       }
     },
     {
@@ -1033,7 +1036,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFinLib/Insurance/CramerLundbergProcess.lean: the surplus is piecewise linear with downward jumps at arrivals, so it is negative at some time exactly when the embedded walk is negative after some claim (exists_surplus_neg_iff), and the embedded-walk bound of mf-cramer-lundberg-embedded-ruin-bound applies. The claim-counting process is tied to the waiting times by the arrival-time equivalence IsClaimCount; the i.i.d. gaps and the Exp(λ) first waiting time are hypotheses, and the adjustment coefficient is assumed here (existence under net profit is the next entry)."
+        "formalization_scope": "Full formal proof in MathFinLib/Insurance/CramerLundbergProcess.lean: the surplus is piecewise linear with downward jumps at arrivals, so it is negative at some time exactly when the embedded walk is negative after some claim (exists_surplus_neg_iff), and cramerLundberg_embedded_ruin_le applies. The claim-counting process is tied to the waiting times by the arrival-time equivalence IsClaimCount; the i.i.d. gaps and the Exp(λ) first waiting time are hypotheses, and a positive root is assumed. The separate mf-cramer-lundberg-embedded-ruin-bound entry derives the waiting-time law and gap hypotheses for Poisson arrivals."
       }
     },
     {
