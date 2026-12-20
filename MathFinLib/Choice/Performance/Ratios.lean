@@ -17,14 +17,17 @@ public import Mathlib.Topology.Algebra.Module.ModuleTopology
 Two classical performance and money-management identities:
 
 * **Sharpe ratio** `S(μ, r_f, σ) = (μ - r_f) / σ` measures excess return per unit
-  of risk. Under iid time aggregation, `L_T ~ N(T·μ, T·σ²)`, so the Sharpe ratio
-  scales as `√T`.
+  of risk. If the mean and risk-free benchmark scale by `T` and the standard
+  deviation by `√T`, the ratio scales by `√T`. The moment scaling occurs, for
+  example, when summing iid returns with a finite variance and adding the
+  one-period risk-free benchmark across periods.
 * **Kelly fraction** `f*(p, b) = (p·b - q) / b` (with `q = 1 - p`) is the
   *critical point* (`g'(f*) = 0`, the first-order condition — what is proved
   here as `kellyGrowth_deriv_at_kelly`) of the expected log-growth
   `g(f) = p · log(1 + f·b) + q · log(1 - f)` under a binary bet with
-  win-probability `p` and payoff ratio `b`. It is the maximizer because `g` is
-  concave — concavity is not formalized here.
+  win-probability `p` and payoff ratio `b`. The winning and losing wealths
+  at this fraction reduce to `p(b + 1)` and `(1 − p)(b + 1)/b`. The global
+  growth bound `kelly_log_le` is proved in `Choice/Performance/KellyNumeraire.lean`.
 
 ## Main definitions
 
@@ -40,12 +43,14 @@ Two classical performance and money-management identities:
 * `sharpeRatio_affine_invariant`: full affine invariance, scale + shift.
 * `sharpeRatio_affine_signed`: with `|c|`-volatility convention, the Sharpe
   ratio picks up `sign(c)` under `X ↦ c·X + d`.
-* `sharpeRatio_scaleT`: `S_T = √T · S_1` for iid time aggregation.
+* `sharpeRatio_scaleT`: `S_T = √T · S_1` for mean scaling by T and volatility scaling by √T.
+* `kellyGOPWealth_win`, `kellyGOPWealth_lose`: wealth in the two outcomes at the Kelly fraction.
+* `kellyFraction_lt_one`: the Kelly fraction leaves positive wealth in the losing state.
 * `kellyGrowth_deriv_at_kelly`: first-order optimality `g'(f*) = 0`.
 
 ## References
 
-* [K. Bodie and Marcus, *Investments*][BodieKaneMarcus], Ch 10; Ch 5.5
+* [Z. Bodie, A. Kane and A. J. Marcus, *Investments*][BodieKaneMarcus], Ch 10; Ch 5.5
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], Ch 14
 * [J. L. Kelly, *A new interpretation of information rate*][Kelly1956]
 * [Sharpe (1966)][Sharpe1966]
@@ -137,9 +142,8 @@ lemma sharpeRatio_affine_signed {c : ℝ} (hc : c ≠ 0) (μ r_f σ d : ℝ) :
   unfold sharpeRatio
   exact diff_div_affine_signed hc μ r_f d σ
 
-/-- **Sharpe `√T`-scaling**: under iid time aggregation, `L_T ~ N(T·μ, T·σ²)`,
-so the Sharpe ratio at horizon `T` equals `√T` times the unit-horizon Sharpe
-ratio. -/
+/-- **Sharpe `√T`-scaling**: multiplying the mean and risk-free benchmark by `T > 0`
+and the volatility by `√T` multiplies the Sharpe ratio by `√T`. -/
 lemma sharpeRatio_scaleT {μ r_f σ T : ℝ} (hT : 0 < T) (hσ : σ ≠ 0) :
     sharpeRatio (T * μ) (T * r_f) (σ * Real.sqrt T) =
       Real.sqrt T * sharpeRatio μ r_f σ := by
@@ -161,42 +165,58 @@ noncomputable def kellyFraction (p b : ℝ) : ℝ := (p * b - (1 - p)) / b
 noncomputable def kellyGrowth (p b f : ℝ) : ℝ :=
   p * Real.log (1 + f * b) + (1 - p) * Real.log (1 - f)
 
+/-- The winning wealth at the Kelly fraction is `p(b + 1)`. -/
+lemma kellyGOPWealth_win {p b : ℝ} (hb : b ≠ 0) :
+    1 + kellyFraction p b * b = p * (b + 1) := by
+  rw [kellyFraction, div_mul_cancel₀ _ hb]
+  ring
+
+/-- The losing wealth at the Kelly fraction is `(1 − p)(b + 1)/b`. -/
+lemma kellyGOPWealth_lose {p b : ℝ} (hb : b ≠ 0) :
+    1 - kellyFraction p b = (1 - p) * (b + 1) / b := by
+  apply (eq_div_iff hb).2
+  calc
+    (1 - kellyFraction p b) * b = (b + 1) - (1 + kellyFraction p b * b) := by ring
+    _ = (1 - p) * (b + 1) := by rw [kellyGOPWealth_win hb]; ring
+
+/-- For `p < 1` and positive odds, the Kelly fraction is strictly less than one. -/
+lemma kellyFraction_lt_one {p b : ℝ} (hp : p < 1) (hb : 0 < b) :
+    kellyFraction p b < 1 := by
+  apply sub_pos.mp
+  rw [kellyGOPWealth_lose hb.ne']
+  exact div_pos (mul_pos (sub_pos.mpr hp) (by positivity)) hb
+
+/-- The Kelly winning wealth is positive when `p` and `b` are positive. -/
+lemma kellyWealth_win_pos {p b : ℝ} (hp : 0 < p) (hb : 0 < b) :
+    0 < 1 + kellyFraction p b * b := by
+  rw [kellyGOPWealth_win hb.ne']
+  positivity
+
+/-- The Kelly losing wealth is positive when `p < 1` and the odds are positive. -/
+lemma kellyWealth_lose_pos {p b : ℝ} (hp1 : p < 1) (hb : 0 < b) :
+    0 < 1 - kellyFraction p b :=
+  sub_pos.mpr (kellyFraction_lt_one hp1 hb)
+
+/-- The derivative of the real logarithm formula at nonzero multipliers. The growth
+interpretation requires both multipliers to be positive. -/
+lemma hasDerivAt_kellyGrowth {p b f : ℝ} (hwin : 1 + f * b ≠ 0) (hlose : 1 - f ≠ 0) :
+    HasDerivAt (kellyGrowth p b)
+      (p * (b / (1 + f * b)) + (1 - p) * (-1 / (1 - f))) f := by
+  have h₁ := (((hasDerivAt_id' f).mul_const b).const_add 1).log hwin
+  have h₂ := ((hasDerivAt_id' f).const_sub 1).log hlose
+  simp only [one_mul] at h₁
+  exact (h₁.const_mul p).add (h₂.const_mul (1 - p))
+
 /-- **Kelly first-order condition**: at the Kelly fraction `f* = (p·b − q)/b`,
 the derivative of the expected log-growth vanishes. -/
 lemma kellyGrowth_deriv_at_kelly {p b : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) :
     HasDerivAt (fun f ↦ kellyGrowth p b f) 0 (kellyFraction p b) := by
-  unfold kellyGrowth kellyFraction
-  set f₀ : ℝ := (p * b - (1 - p)) / b with hf₀_def
-  have hb_ne : b ≠ 0 := hb.ne'
-  -- 1 + f₀·b = p·(b + 1)
-  have h_1_add : 1 + f₀ * b = p * (b + 1) := by
-    rw [hf₀_def]; field_simp; ring
-  -- 1 - f₀ = (1 - p)·(b + 1)/b
-  have h_1_sub : 1 - f₀ = (1 - p) * (b + 1) / b := by
-    rw [hf₀_def]; field_simp; ring
-  have h_b1_pos : 0 < b + 1 := by linarith
-  have h_q : 0 < 1 - p := by linarith
-  have h_1_add_pos : 0 < 1 + f₀ * b := by rw [h_1_add]; positivity
-  have h_1_add_ne : 1 + f₀ * b ≠ 0 := h_1_add_pos.ne'
-  have h_1_sub_pos : 0 < 1 - f₀ := by rw [h_1_sub]; positivity
-  have h_1_sub_ne : 1 - f₀ ≠ 0 := h_1_sub_pos.ne'
-  -- Derivative of f ↦ log(1 + f·b) at f₀: b / (1 + f₀·b)
-  have h1 : HasDerivAt (fun f ↦ Real.log (1 + f * b))
-      (b / (1 + f₀ * b)) f₀ := by
-    have hbase : HasDerivAt (fun f : ℝ ↦ 1 + f * b) b f₀ := by
-      have := (hasDerivAt_id f₀).mul_const b
-      simpa using this.const_add 1
-    simpa [div_eq_mul_inv] using hbase.log h_1_add_ne
-  -- Derivative of f ↦ log(1 - f) at f₀: -1 / (1 - f₀)
-  have h2 : HasDerivAt (fun f ↦ Real.log (1 - f))
-      (-1 / (1 - f₀)) f₀ := by
-    have hbase : HasDerivAt (fun f : ℝ ↦ 1 - f) (-1) f₀ := by
-      simpa using (hasDerivAt_id f₀).const_sub 1
-    simpa [div_eq_mul_inv] using hbase.log h_1_sub_ne
-  -- Combine
-  have h := (h1.const_mul p).add (h2.const_mul (1 - p))
-  have h_bp_ne : b + 1 ≠ 0 := h_b1_pos.ne'
-  convert h using 1; rw [h_1_add, h_1_sub]; field_simp; ring
+  have hwin := kellyWealth_win_pos hp hb
+  have hlose := kellyWealth_lose_pos hp1 hb
+  refine (hasDerivAt_kellyGrowth (p := p) hwin.ne' hlose.ne').congr_deriv ?_
+  rw [kellyGOPWealth_win hb.ne', kellyGOPWealth_lose hb.ne']
+  field_simp [hp.ne', (sub_pos.mpr hp1).ne', hb.ne', show b + 1 ≠ 0 by positivity]
+  ring
 
 end MathFinLib

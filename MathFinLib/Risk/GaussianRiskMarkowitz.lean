@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Risk.GaussianValueAtRisk
+public import MathFinLib.Risk.GaussianExpectedShortfall
 public import MathFinLib.Risk.VaRSuperadditivity
 public import MathFinLib.Choice.Portfolio.CovariancePSD
 public import MathFinLib.Choice.Portfolio.Equicorrelation
@@ -33,26 +33,23 @@ kernel (`hasLaw_portfolio_gaussianReal`). The variance identification is the sel
 
   `VaR_α(⟨w, X⟩) = ∑ wᵢ E Xᵢ + √(wᵀ Σ w) · Φ⁻¹(α)`   (`valueAtRisk_portfolio_gaussian`).
 
-**The bridge** (McNeil–Frey–Embrechts (2015), Chapter 8; QRM Exercise 8.6). Among portfolios
-with the same expected loss, VaR at any level `α > 1/2` and ES at any such level order portfolios
-exactly as the portfolio variance does (`valueAtRisk_portfolio_le_iff`,
-`expectedShortfall_portfolio_le_iff`). Consequently a portfolio minimizes VaR, or ES, over any
-admissible set of weights with a common expected loss exactly when it is a Markowitz
-minimum-variance portfolio there (`isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec`,
-`isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec`). This is a certified unification of two
-known textbook facts, not new finance.
+Among portfolios with the same expected loss, VaR at levels `1/2 < α < 1` and ES at every level
+`0 < α < 1` order portfolios as the portfolio variance does (`valueAtRisk_portfolio_le_iff`,
+`expectedShortfall_portfolio_le_iff`). The ES coefficient is the positive standard normal
+density at the quantile divided by `1 − α`. Thus the risk and variance minimizers agree on every
+set of weights with a common expected loss. The VaR result specializes QRM Exercise 8.6.
+The ES extension uses the normal ES formula in the hint to Exercise 8.17.
 
-On the linear space of portfolio losses VaR is also **subadditive** at every level `α ≥ 1/2`
+On the linear space of portfolio losses VaR is also **subadditive** for `1/2 ≤ α < 1`
 (`valueAtRisk_portfolio_add_le`, QRM Exercise 8.4). Two portfolio losses of a Gaussian vector
 are a jointly Gaussian pair (`hasGaussianLaw_portfolio_pair`), so this is the pair theorem
 `valueAtRisk_add_le_of_hasGaussianLaw`, which rests on the subadditivity of the standard deviation
 (`sqrt_variance_add_le`). Outside the Gaussian world subadditivity fails (`Risk/`
 superadditivity examples).
 
-The general elliptical case of Exercise 8.6 is covered by the location–scale theorems once the
-family hypothesis (every portfolio loss is `m + s Z` in law for one standardized `Z`) is
-supplied. Elliptical distributions themselves are not formalized here; the Gaussian family is
-the instance proved.
+Applying the VaR argument to elliptical factors in Exercise 8.6 requires a common
+standardized law `Z` for the portfolio losses `m + s Z` and a strictly positive quantile
+of `Z` at the level in question. This file verifies both inputs for the Gaussian family.
 
 ## Main results
 
@@ -63,12 +60,12 @@ the instance proved.
 * `hasGaussianLaw_portfolio_pair`: two portfolio losses of a Gaussian vector are jointly Gaussian.
 * `hasLaw_portfolio_gaussianReal`: `⟨w, X⟩ ~ N(∑ wᵢ E Xᵢ, wᵀ Σ w)` for a Gaussian vector `X`.
 * `valueAtRisk_portfolio_gaussian`, `expectedShortfall_portfolio_gaussian`: the closed forms.
-* `valueAtRisk_portfolio_le_iff`, `expectedShortfall_portfolio_le_iff`: VaR, ES and variance order
-  equal-mean portfolios identically (`α > 1/2`).
+* `valueAtRisk_portfolio_le_iff`, `expectedShortfall_portfolio_le_iff`: among equal-mean portfolios,
+  variance determines the order of VaR above the median and ES throughout `(0, 1)`.
 * `isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec`,
   `isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec`: VaR- and ES-optimal portfolios are the
-  Markowitz portfolios (QRM Ex. 8.6).
-* `valueAtRisk_portfolio_add_le`: VaR is subadditive on Gaussian portfolio losses for `α ≥ 1/2`
+  Markowitz portfolios.
+* `valueAtRisk_portfolio_add_le`: VaR is subadditive on Gaussian portfolio losses for `1/2 ≤ α < 1`
   (QRM Ex. 8.4).
 * `valueAtRisk_portfolio_equicorrelated`: the VaR of a Gaussian portfolio whose covariance is
   `σ²` times the equicorrelation matrix `C_ρ`, `∑ wᵢ 𝔼[Xᵢ] + σ √(wᵀ C_ρ w) Φ⁻¹(α)`.
@@ -79,7 +76,7 @@ the instance proved.
 
 * [A. J. McNeil, R. Frey and P. Embrechts, *Quantitative Risk Management: Concepts, Techniques and
   Tools*][McNeilFreyEmbrechts], Section 8.2
-* [*QRM Exercise Book*][QRMExerciseBook], Ex. 8.4; Ex. 8.6
+* [*QRM Exercise Book*][QRMExerciseBook], Ex. 8.4, 8.6 (VaR) and 8.17 (normal ES formula)
 
 ## Tags
 
@@ -253,22 +250,20 @@ theorem valueAtRisk_portfolio_le_iff (hX : HasGaussianLaw (fun ω ↦ (X · ω))
     ⟨by linarith [hα.1], hα.2⟩ (zero_lt_valueAtRisk_id_gaussianReal hα),
     Real.sqrt_le_sqrt_iff (dotProduct_mulVec_gaussian_nonneg hX w')]
 
-/-- **The bridge for ES** (QRM Exercise 8.6): among Gaussian portfolios with the same expected
-loss, ES at a level `α > 1/2` orders portfolios exactly as the Markowitz variance does. -/
+/-- **ES analogue of QRM Exercise 8.6**: among Gaussian portfolios with the same expected
+loss, ES at any level in `(0, 1)` orders portfolios exactly as the Markowitz variance does. -/
 theorem expectedShortfall_portfolio_le_iff (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P)
-    (hα : α ∈ Ioo (1 / 2) 1) {w w' : ι → ℝ}
+    (hα : α ∈ Ioo 0 1) {w w' : ι → ℝ}
     (hmean : ∑ i, w i * P[X i] = ∑ i, w' i * P[X i]) :
     expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α ≤
         expectedShortfall (fun ω ↦ ∑ i, w' i * X i ω) P α ↔
       w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w) ≤
         w' ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w') := by
-  have hα' : α ∈ Ioo 0 1 := ⟨by linarith [hα.1], hα.2⟩
   have h' := map_portfolio_eq_affine hX w'
   rw [← hmean] at h'
   rw [expectedShortfall_le_iff_of_map_eq_affine IsGaussian.integrable_id (Real.sqrt_nonneg _)
-    (Real.sqrt_nonneg _) (map_portfolio_eq_affine hX w) h' hα'
-    ((zero_lt_valueAtRisk_id_gaussianReal hα).trans_le
-      (valueAtRisk_le_expectedShortfall IsGaussian.integrable_id hα')),
+    (Real.sqrt_nonneg _) (map_portfolio_eq_affine hX w) h' hα
+    (zero_lt_expectedShortfall_id_gaussianReal hα),
     Real.sqrt_le_sqrt_iff (dotProduct_mulVec_gaussian_nonneg hX w')]
 
 /-- **VaR-optimal portfolios are Markowitz portfolios** (QRM Exercise 8.6): on any set of
@@ -283,11 +278,11 @@ theorem isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec (hX : HasGaussianLaw (
   exact forall₂_congr fun w hw ↦
     valueAtRisk_portfolio_le_iff hX hα ((hS w₀ hw₀).trans (hS w hw).symm)
 
-/-- **ES-optimal portfolios are Markowitz portfolios** (QRM Exercise 8.6): on any set of
+/-- **ES-optimal portfolios are Markowitz portfolios**: on any set of
 admissible weights sharing a common expected loss, a portfolio minimizes ES at a level
-`α > 1/2` exactly when it minimizes the Markowitz variance. -/
+`0 < α < 1` exactly when it minimizes the Markowitz variance. -/
 theorem isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec
-    (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo (1 / 2) 1) {S : Set (ι → ℝ)} {c : ℝ}
+    (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo 0 1) {S : Set (ι → ℝ)} {c : ℝ}
     (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c) {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :
     IsMinOn (fun w ↦ expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔
       IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ := by

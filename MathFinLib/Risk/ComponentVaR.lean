@@ -46,6 +46,10 @@ each line.
   along any direction `d` is `∑ᵢ dᵢ · marginalVaRᵢ`.
 * `hasFDerivAt_portfolioVaRN`: for symmetric `σ` and `0 < x'Σx` on a finite index type,
   `portfolioVaRN` is Fréchet differentiable with derivative `d ↦ ∑ᵢ dᵢ · marginalVaRᵢ`.
+* `hasFDerivAt_valueAtRisk_portfolio_gaussian`: the gradient for the Gaussian portfolio VaR
+  includes each factor's mean as well as its marginal centered VaR.
+* `isRiskParity_iff_componentVaR_eq`: equal variance contributions are equivalent to equal
+  centered component VaRs when the portfolio variance is positive and the multiplier is nonzero.
 * `valueAtRisk_portfolio_gaussian_eq_portfolioVaRN`: the VaR of a Gaussian portfolio loss is its
   mean plus `portfolioVaRN` at `Φ⁻¹(α)`.
 * `sum_componentVaR_eq_valueAtRisk_sub`: the component VaRs at `Φ⁻¹(α)` allocate the VaR of a
@@ -88,6 +92,20 @@ noncomputable def marginalVaR (i : ι) : ℝ :=
 `riskContribution σ x i = xᵢ(Σx)ᵢ`. -/
 noncomputable def componentVaR (i : ι) : ℝ := x i * marginalVaR x σ α i
 
+/-- Each centered component VaR is the corresponding variance contribution scaled by
+the same quantile-to-standard-deviation ratio. -/
+lemma componentVaR_eq_mul_riskContribution (i : ι) :
+    componentVaR x σ α i = (α / √(x ⬝ᵥ (σ *ᵥ x))) * riskContribution σ x i := by
+  unfold componentVaR marginalVaR riskContribution
+  ring
+
+/-- When the common scale factor is nonzero, variance risk parity is equivalent to
+equality of the centered component VaRs. -/
+theorem isRiskParity_iff_componentVaR_eq (hα : α ≠ 0) (hvar : 0 < x ⬝ᵥ (σ *ᵥ x)) :
+    IsRiskParity σ x ↔ ∀ i j, componentVaR x σ α i = componentVaR x σ α j := by
+  simp only [IsRiskParity, componentVaR_eq_mul_riskContribution,
+    mul_right_inj' (div_ne_zero hα (Real.sqrt_pos.2 hvar).ne')]
+
 /-- **Euler allocation of VaR**: the component VaRs sum to the portfolio VaR, `∑ᵢ CVaRᵢ = VaR`,
 whenever the portfolio variance is (strictly) positive. This is the identity Euler's theorem
 predicts for the degree-1-homogeneous map `x ↦ α√(x'Σx)`; since `marginalVaR` is defined by its
@@ -95,18 +113,9 @@ closed form, the proof is the algebra `∑ᵢ xᵢ(Σx)ᵢ = x'Σx` (`sum_riskCo
 theorem sum_componentVaR_eq_portfolioVaRN (hvar : 0 < x ⬝ᵥ (σ *ᵥ x)) :
     ∑ i, componentVaR x σ α i = portfolioVaRN x σ α := by
   have hsqrt : Real.sqrt (x ⬝ᵥ (σ *ᵥ x)) ≠ 0 := (Real.sqrt_pos.mpr hvar).ne'
-  unfold componentVaR marginalVaR portfolioVaRN
-  have hsum :
-      ∑ i, x i * (α * (σ *ᵥ x) i / Real.sqrt (x ⬝ᵥ (σ *ᵥ x))) =
-        α * (∑ i, riskContribution σ x i) / Real.sqrt (x ⬝ᵥ (σ *ᵥ x)) := by
-    rw [Finset.mul_sum, Finset.sum_div]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    unfold riskContribution
-    ring
-  have hsq : Real.sqrt (x ⬝ᵥ (σ *ᵥ x)) * Real.sqrt (x ⬝ᵥ (σ *ᵥ x)) =
-      x ⬝ᵥ (σ *ᵥ x) := Real.mul_self_sqrt hvar.le
-  rw [hsum, sum_riskContribution_eq_variance,
-    div_eq_iff hsqrt, mul_assoc, hsq]
+  simp_rw [componentVaR_eq_mul_riskContribution]
+  rw [← Finset.mul_sum, sum_riskContribution_eq_variance, portfolioVaRN,
+    div_mul_eq_mul_div, div_eq_iff hsqrt, mul_assoc, Real.mul_self_sqrt hvar.le]
 
 /-- For a symmetric kernel the linear part of the polarised quadratic form
 `∑ᵢⱼ (dᵢxⱼ + xᵢdⱼ)σᵢⱼ` is twice `∑ᵢ dᵢ (Σx)ᵢ`. -/
@@ -151,8 +160,7 @@ theorem hasFDerivAt_portfolioVaRN (hσ : ∀ i j, σ i j = σ j i) (hvar : 0 < x
       funext fun y ↦ dotProduct_mulVec_eq_sum σ y]
     refine h.congr_fderiv ?_
     ext d
-    simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
-      ContinuousLinearMap.add_apply, ContinuousLinearMap.proj_apply, smul_eq_mul]
+    simp only [sum_apply, smul_apply, add_apply, ContinuousLinearMap.proj_apply, smul_eq_mul]
     calc _ = ∑ i, ∑ j, (d i * x j + x i * d j) * σ i j :=
           Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
       _ = 2 * ∑ i, d i * (σ *ᵥ x) i := sum_sum_add_mul_eq_two_mul x σ hσ d
@@ -161,8 +169,7 @@ theorem hasFDerivAt_portfolioVaRN (hσ : ∀ i j, σ i j = σ j i) (hvar : 0 < x
           exact Finset.sum_congr rfl fun i _ ↦ by ring
   refine ((hV.sqrt hvar.ne').const_mul α).congr_fderiv ?_
   ext d
-  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.sum_apply,
-    ContinuousLinearMap.proj_apply, smul_eq_mul, marginalVaR]
+  simp only [smul_apply, sum_apply, ContinuousLinearMap.proj_apply, smul_eq_mul, marginalVaR]
   rw [Finset.mul_sum, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by field_simp
 
@@ -201,6 +208,23 @@ theorem valueAtRisk_portfolio_gaussian_eq_portfolioVaRN
       ∑ i, w i * P[X i] +
         portfolioVaRN w (Matrix.of fun i j ↦ cov[X i, X j; P]) (PhiInv α) := by
   rw [valueAtRisk_portfolio_gaussian hX w hα, portfolioVaRN, mul_comm (PhiInv α)]
+
+/-- Each component of the gradient of Gaussian portfolio VaR is the factor's mean plus
+its marginal centered VaR. The portfolio has strictly positive variance. -/
+theorem hasFDerivAt_valueAtRisk_portfolio_gaussian
+    (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (w : ι → ℝ) (hα : α ∈ Ioo 0 1)
+    (hvar : 0 < w ⬝ᵥ ((Matrix.of fun i j ↦ cov[X i, X j; P]) *ᵥ w)) :
+    HasFDerivAt (fun y : ι → ℝ ↦ valueAtRisk (fun ω ↦ ∑ i, y i * X i ω) P α)
+      (∑ i, (P[X i] + marginalVaR w (Matrix.of fun j k ↦ cov[X j, X k; P]) (PhiInv α) i) •
+        (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ)) w := by
+  let σ : Matrix ι ι ℝ := Matrix.of fun i j ↦ cov[X i, X j; P]
+  have hsymm (i j : ι) : σ i j = σ j i := covariance_comm _ _
+  have hmean : HasFDerivAt (fun y : ι → ℝ ↦ ∑ i, y i * P[X i])
+      (∑ i, P[X i] • (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ)) w :=
+    HasFDerivAt.fun_sum (u := Finset.univ) fun i _ ↦ (hasFDerivAt_apply i w).mul_const (P[X i])
+  simp_rw [valueAtRisk_portfolio_gaussian_eq_portfolioVaRN hX _ hα, add_smul,
+    Finset.sum_add_distrib]
+  exact hmean.add (hasFDerivAt_portfolioVaRN w σ (PhiInv α) hsymm hvar)
 
 /-- **Euler allocation of a Gaussian VaR**: for a Gaussian vector `X`, weights `w` with positive
 portfolio variance and `α ∈ (0, 1)`, the component VaRs at the multiplier `Φ⁻¹(α)` sum to the VaR

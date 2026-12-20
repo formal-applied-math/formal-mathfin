@@ -61,7 +61,7 @@ immediate, and avoids any explicit calculus.
 
 ## References
 
-* [K. Bodie and Marcus, *Investments*][BodieKaneMarcus], Ch 7
+* [Z. Bodie, A. Kane and A. J. Marcus, *Investments*][BodieKaneMarcus], Ch 7
 
 ## Tags
 
@@ -159,7 +159,7 @@ lemma minVarWeightTwo_lt_one_iff {σ₁ σ₂ ρ : ℝ} (hσ₁ : 0 < σ₁) (h�
   constructor
   · intro h
     by_contra hc
-    push_neg at hc
+    push Not at hc
     nlinarith [mul_le_mul_of_nonneg_left hc hσ₁.le]
   · intro h
     nlinarith [mul_lt_mul_of_pos_left h hσ₁]
@@ -175,6 +175,13 @@ theorem minPortfolioVarTwo_lt_sq {σ₁ σ₂ ρ : ℝ} (hσ₁ : 0 < σ₁) (h�
   have e₁ : portfolioVarTwo σ₁ σ₂ ρ 1 = σ₁ ^ 2 := by unfold portfolioVarTwo; ring
   have e₀ : portfolioVarTwo σ₁ σ₂ ρ 0 = σ₂ ^ 2 := by unfold portfolioVarTwo; ring
   exact ⟨e₁ ▸ portfolioVarTwo_gt_min hD h1.ne', e₀ ▸ portfolioVarTwo_gt_min hD h0.ne⟩
+
+/-- Under perfect anticorrelation the variance of the spread is the square of the
+sum of the volatilities, positive when both volatilities are positive. -/
+lemma minVarDenom_pos_of_perfect_anticorr {σ₁ σ₂ : ℝ} (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂) :
+    0 < minVarDenom σ₁ σ₂ (-1) := by
+  rw [show minVarDenom σ₁ σ₂ (-1) = (σ₁ + σ₂) ^ 2 by unfold minVarDenom; ring]
+  exact pow_pos (add_pos hσ₁ hσ₂) 2
 
 /-- **Perfect-hedge corollary**: at `ρ = -1` the closed form `V_min` is zero, for any
 `σ₁, σ₂`. It is the minimum portfolio variance when `D = (σ₁ + σ₂)² > 0`

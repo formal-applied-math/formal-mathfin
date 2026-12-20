@@ -32,7 +32,7 @@ This file used to duplicate the MGF computation. Following the principle
 
 ## References
 
-* [K. Bodie and Marcus, *Investments*][BodieKaneMarcus], Ch 21
+* [Z. Bodie, A. Kane and A. J. Marcus, *Investments*][BodieKaneMarcus], Ch 21
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], Ch 14.7
 
 ## Tags

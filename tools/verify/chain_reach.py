@@ -2,10 +2,11 @@
 
 The measure of whether the library is one structure (docs/specs/2026-11-08-chain-design.md §4).
 It is computed from the declaration index alone (``lake exe mathfinlib_index decl-index.json``),
-from what declarations *state* and what definitions are *built from*. Nothing else creates an
-edge: not a module's directory, an import, a docstring, a blueprint tag or a taxonomy entry. So
-moving, renaming or relabelling leaves every number where it was; only a theorem whose
-statement joins two objects, or a definition built from another, moves it.
+from what declarations *state* and what definitions are *built from*. Imports, docstrings
+and blueprint tags create no edges. For statement edges we read the constants Lean recorded
+in ``type_uses``. Printed names can hide a dependency or suggest a spurious one. For example,
+Mathlib's ``ProbabilityTheory.variance`` and the SVI smile's ``MathFinLib.SVI.variance`` have the
+same last component. Older indexes without statement constants retain the text approximation.
 
 * **Concepts** are the public ``def``/``structure``/``inductive`` declarations of the finance
   cells, i.e. outside the tool cells (``probability/*``, ``statistics``) of
@@ -15,9 +16,10 @@ statement joins two objects, or a definition built from another, moves it.
 * **Edges** (undirected) join two concepts that one public theorem's statement mentions (at most
   15 concepts in the statement), and a non-Prop definition to each concept its body uses. A
   Prop-valued definition (a hypothesis bundle) joins nothing: assuming two things together is not
-  a theorem about them. With ``guard`` (the default) a theorem joins its concepts only when its
-  proof uses at least two library declarations besides them, so a definitional restatement does
-  not count as a bridge.
+  a theorem about them. With ``guard`` (the default), the declaration must reference at least
+  two other library constants besides those concepts. This screens out simple restatements.
+  It is a heuristic. The index's ``uses`` includes the statement and the proof, so auxiliary
+  references in the statement can also count toward the threshold.
 * The **distance** of a concept is its breadth-first distance from the spine. A finance
   theorem's **hop** is one more than the least distance among the concepts its statement
   mentions, infinite if it mentions none.
@@ -102,8 +104,8 @@ def compute(decls: list[dict], *, guard: bool = True,
                 and not d["private"] and not _is_tool(cell[n])}
     spine = {n for n in concepts if _is_spine(cell[n])}
 
-    # `(M).IsPricingMeasure T Q`, `M.price Q c`: dot notation prints a method by its last
-    # components only. Such a token names the concept ending in it, when exactly one concept
+    # In older indexes, `M.price Q c` prints a method by its last components only.
+    # Such a token names the concept ending in it, when exactly one concept
     # does, or else the one whose namespace is a concept the statement names in full.
     by_suffix: dict[str, list[str]] = defaultdict(list)
     for n in concepts:
@@ -112,6 +114,10 @@ def compute(decls: list[dict], *, guard: bool = True,
             by_suffix[".".join(parts[-k:])].append(n)
 
     def mentioned(d: dict) -> set[str]:
+        # An empty list means there are no library references in the statement.
+        # In particular, a mention in the proof alone cannot make a joint.
+        if d.get("type_uses") is not None:
+            return concepts.intersection(d["type_uses"]) - {d["name"]}
         tokens = _TOKEN.findall(d["type"])
         full = {t for t in tokens if t in concepts}
         out = set(full)
@@ -214,7 +220,7 @@ def connector_gains(decls: list[dict], connectors: list[dict], *,
 def records(idx) -> list[dict]:
     """A loaded ``DeclIndex`` in the shape this module reads."""
     return [dict(name=d.name, kind=d.kind, module=d.module, private=d.private, type=d.type,
-                 uses=list(d.uses)) for d in idx.decls.values()]
+                 type_uses=d.type_uses, uses=list(d.uses)) for d in idx.decls.values()]
 
 
 def load(path: str | Path) -> list[dict]:

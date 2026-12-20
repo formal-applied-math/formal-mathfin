@@ -17,6 +17,14 @@ of the information partition, by limits of finite sums of real masses.
 No assumed moment equations or transversality hypotheses. This does not
 invoke Mathlib's general conditional expectation operator.
 
+## Main definitions
+
+* `Path` records when the firm leaves the initial regime and which cash flow it pays
+  thereafter. `mass` gives the probability of each path under P or Q.
+* `C` is the cash flow, `V` the ex-dividend firm value and `H` their difference, V minus C.
+* `E` computes conditional expectations on the observed atoms. `discounted` discounts
+  the conditional expectation of the future firm value to the valuation date.
+
 ## Main results
 
 * `martingale` and `pricing_both`: the conditional identities on the atoms.

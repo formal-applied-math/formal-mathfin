@@ -470,6 +470,60 @@ namespace MathFinLib.AxiomAudit
 
 /-! ## Portfolio / risk / performance -/
 
+/-- info: 'MathFinLib.isCoherentRiskMeasure_spectralRiskMeasure_sum_esSpectrum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.isCoherentRiskMeasure_spectralRiskMeasure_sum_esSpectrum
+
+/-- info: 'MathFinLib.integral_le_expectile_le_expectedShortfall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.integral_le_expectile_le_expectedShortfall
+
+/-- info: 'MathFinLib.isMinOn_expectedShortfall_iff_of_perfect_anticorr' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.isMinOn_expectedShortfall_iff_of_perfect_anticorr
+
+/-- info: 'MathFinLib.expectedShortfall_eq_integral_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.expectedShortfall_eq_integral_iff
+
+/-- info: 'MathFinLib.sub_certaintyEquivalent_caraUtility_eq_riskAversion_mul_variance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.sub_certaintyEquivalent_caraUtility_eq_riskAversion_mul_variance
+
+/-- info: 'MathFinLib.kellyEvenMoney_pricesBet_iff_betSize' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.kellyEvenMoney_pricesBet_iff_betSize
+
+/-- info: 'MathFinLib.kellyMarket_position_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.kellyMarket_position_of_isPricingMeasure
+
+/-- info: 'MathFinLib.kellyGrowth_prod_n_periods_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.kellyGrowth_prod_n_periods_le
+
+/-- info: 'MathFinLib.variance_singleIndex_portfolio_eq_beta' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.variance_singleIndex_portfolio_eq_beta
+
+/-- info: 'MathFinLib.capm_covariance_of_sharpeSqTwo_critical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.capm_covariance_of_sharpeSqTwo_critical
+
+/-- info: 'MathFinLib.isMinOn_blLoss_condExp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.isMinOn_blLoss_condExp
+
+/-- info: 'MathFinLib.existsUnique_cml_mix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.existsUnique_cml_mix
+
 /-- info: 'MathFinLib.portfolioVarTwo_ge_min' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.portfolioVarTwo_ge_min
@@ -3556,6 +3610,56 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StochasticIntegralCharacterisation.General.isStochasticIntegral_of_predictable_versions
+
+/-! ## Portfolio choice and Gaussian risk -/
+
+/-- info: 'MathFinLib.variance_equal_weights_of_uncorrelated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.variance_equal_weights_of_uncorrelated
+
+/-- info: 'MathFinLib.equicorrelationMatrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.equicorrelationMatrix
+
+/-- info: 'MathFinLib.posSemidef_equicorrelationMatrix_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.posSemidef_equicorrelationMatrix_iff
+
+/-- info: 'MathFinLib.indexVar_equicorrelation_flat_weights' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.indexVar_equicorrelation_flat_weights
+
+/-- info: 'MathFinLib.isRiskParity_riskParityWeightTwo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isRiskParity_riskParityWeightTwo
+
+/-- info: 'MathFinLib.isMinOn_expectedShortfall_iff_lagrangian_FOC' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isMinOn_expectedShortfall_iff_lagrangian_FOC
+
+/-- info: 'MathFinLib.expectedShortfall_portfolio_le_of_kkt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.expectedShortfall_portfolio_le_of_kkt
+
+/-- info: 'MathFinLib.mul_le_dotProduct_mulVec_equicorrelated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.mul_le_dotProduct_mulVec_equicorrelated
+
+/-- info: 'MathFinLib.isMinOn_expectedShortfall_equal_weight_equicorrelated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isMinOn_expectedShortfall_equal_weight_equicorrelated
+
+/-- info: 'MathFinLib.isMinOn_expectedShortfall_hedged_beta' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isMinOn_expectedShortfall_hedged_beta
+
+/-- info: 'MathFinLib.hasFDerivAt_valueAtRisk_portfolio_gaussian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasFDerivAt_valueAtRisk_portfolio_gaussian
+
+/-- info: 'MathFinLib.isRiskParity_iff_componentVaR_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isRiskParity_iff_componentVaR_eq
 
 end MathFinLib.AxiomAudit
 

@@ -212,17 +212,29 @@ def check(idx: DeclIndex) -> list[str]:
             + [f"textual index has `{n}`, which the environment lacks" for n in sorted(text_only)])
 
 
+def check_frontier(idx: DeclIndex) -> list[str]:
+    """Check the compiled frontier against the statements named by blueprint nodes.
+
+    Lake can build a module without the umbrella importing it. A source scan
+    alone cannot tell whether its statement made it into the published index.
+    """
+    from .blueprint_issues import connector_problems, load_frontier
+
+    names = {d.name for d in idx.theorems() if not d.private}
+    return connector_problems({n.label: n for n in load_frontier()}, names)
+
+
 if __name__ == "__main__":
     import sys
 
-    if len(sys.argv) != 3 or sys.argv[1] not in ("report", "check"):
-        print("usage: python3 -m tools.verify.decl_index {report,check} decl-index.json")
+    if len(sys.argv) != 3 or sys.argv[1] not in ("report", "check", "check-frontier"):
+        print("usage: python3 -m tools.verify.decl_index {report,check,check-frontier} INDEX.json")
         raise SystemExit(2)
     idx = DeclIndex.load(sys.argv[2])
     if sys.argv[1] == "report":
         print(report(idx), end="")
         raise SystemExit(0)
-    problems = check(idx)
+    problems = check_frontier(idx) if sys.argv[1] == "check-frontier" else check(idx)
     for m in problems:
         print(m)
     raise SystemExit(1 if problems else 0)

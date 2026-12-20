@@ -43,7 +43,7 @@ finite second moment (`strictlyElicits_expectileLoss`). The quantile is elicited
 loss (`strictlyElicits_pinballLoss`); expected shortfall is not elicitable
 (`not_isElicitable_expectedShortfall`).
 
-The expectile at level `α ≥ 1/2` is a **coherent risk measure**
+The expectile at level `1/2 ≤ α < 1` is a **coherent risk measure**
 (`isCoherentRiskMeasure_expectile`), and by `strictlyElicits_expectileLoss` it is elicitable. The
 expectile is at most a threshold exactly when the gap
 there is nonpositive (`expectile_le_iff`); monotonicity, translation and positive homogeneity read
@@ -60,6 +60,9 @@ off the gap. Subadditivity is the gap's form `(2α − 1) E[(Y − e)⁺] + (1 �
 
 ## Main results
 
+* `expectile_sub_integral_le_expectedShortfall`: upper comparison with centered ES.
+* `integral_le_expectile_le_expectedShortfall`: for levels in `[1/2, 1)`, the expectile
+  lies between the mean and expected shortfall.
 * `expectileGap_sub_le`: the gap falls at rate at least `min(α, 1 − α)`.
 * `strictAnti_expectileGap`: the gap is strictly decreasing.
 * `existsUnique_expectileGap_eq_zero`: for integrable `Y` and `α ∈ (0, 1)`, the gap has a unique
@@ -77,11 +80,13 @@ off the gap. Subadditivity is the gap's form `(2α − 1) E[(Y − e)⁺] + (1 �
 
 ## References
 
+* [M. Tadese and S. Drapeau, *Relative bound and asymptotic comparison of expectile with
+  respect to expected shortfall*][TadeseDrapeau2020], Proposition 3.1 (upper bound).
 * [T. Gneiting, *Making and evaluating point forecasts*][Gneiting2011]
 * [A. J. McNeil, R. Frey and P. Embrechts, *Quantitative Risk Management: Concepts, Techniques and
   Tools*][McNeilFreyEmbrechts], Section 8.2.6
 * [W. K. Newey and J. L. Powell, *Asymmetric least squares estimation and testing*][NeweyPowell1987]
-* [*QRM Exercise Book*][QRMExerciseBook], Ex. 8.13; Ex. 8.13, 8.14
+* [*QRM Exercise Book*][QRMExerciseBook], Exercises 8.13 and 8.14
 
 ## Tags
 
@@ -308,6 +313,60 @@ lemma expectile_le_iff (hY : Integrable Y P) (hα : α ∈ Ioo 0 1) {e : ℝ} :
     expectile α Y P ≤ e ↔ expectileGap α Y P e ≤ 0 := by
   simpa [expectileGap_expectile hY hα] using
     (StrictAnti.le_iff_ge (strictAnti_expectileGap hY hα) (a := e) (b := expectile α Y P)).symm
+
+/-- **Upper comparison of Tadese and Drapeau, Proposition 3.1**, after centering
+and clearing the positive denominator. An upper expectile's excess over the mean
+is at most `(2α - 1) / α` times that of expected shortfall at the same level. -/
+theorem expectile_sub_integral_le_expectedShortfall (hY : Integrable Y P)
+    (hα : α ∈ Ico (1 / 2) 1) :
+    α * (expectile α Y P - P[Y]) ≤ (2 * α - 1) * (expectedShortfall Y P α - P[Y]) := by
+  have ha : α ∈ Ioo 0 1 := ⟨lt_of_lt_of_le (by norm_num) hα.1, hα.2⟩
+  have h₂ : 0 ≤ 2 * α - 1 := by linarith [hα.1]
+  let q := valueAtRisk Y P α
+  let e := expectile α Y P
+  let t := expectedShortfall Y P α
+  let call (x : ℝ) := ∫ ω, max (Y ω - x) 0 ∂P
+  have htail : (1 - α) * (t - q) = call q := by
+    have ht : t = q + (1 - α)⁻¹ * call q := (rockafellarUryasev_valueAtRisk hY ha).symm
+    rw [ht, add_sub_cancel_left, mul_inv_cancel_left₀ (sub_pos.2 ha.2).ne']
+  have hgap : (1 - α) * (e - P[Y]) = (2 * α - 1) * call e := by
+    have h : expectileGap α Y P e = 0 := expectileGap_expectile hY ha
+    rw [expectileGap_eq hY] at h
+    unfold call
+    linarith
+  change α * (e - P[Y]) ≤ (2 * α - 1) * (t - P[Y])
+  rcases le_total e q with he | he
+  · -- Lowering the strike from the quantile increases the call by at most the difference.
+    have hqt : q ≤ t := valueAtRisk_le_expectedShortfall hY ha
+    have hdiff : call e - call q ≤ q - e := (upperPartialMoment_sub_nonneg_and_le hY he).2
+    have hbound : call e ≤ t - e := by
+      linarith [mul_nonneg ha.1.le (sub_nonneg.2 hqt)]
+    linarith [mul_le_mul_of_nonneg_left hbound h₂]
+  · -- Above the quantile, the call is bounded by the call at the quantile.
+    have hq : P[Y] - q ≤ call q := by
+      have h := integral_mono (hY.sub (integrable_const q)) (integrable_call hY q)
+        (show (Y - fun _ ↦ q) ≤ (fun ω ↦ max (Y ω - q) 0) from fun _ ↦ le_max_left _ _)
+      simpa only [Pi.sub_apply, integral_sub hY (integrable_const q), integral_const,
+        probReal_univ, one_smul] using h
+    have hcall : call e ≤ call q := antitone_integral_call hY he
+    have hbound : α * call e ≤ (1 - α) * (t - P[Y]) := by
+      linarith [mul_le_mul_of_nonneg_left hcall ha.1.le,
+        mul_le_mul_of_nonneg_left hq (sub_nonneg.2 ha.2.le)]
+    apply le_of_mul_le_mul_left _ (sub_pos.2 ha.2)
+    rw [mul_left_comm, hgap, mul_left_comm α, mul_left_comm (1 - α)]
+    exact mul_le_mul_of_nonneg_left hbound h₂
+
+/-- For an integrable loss and `1/2 ≤ α < 1`, the expectile lies between the mean and
+expected shortfall at the same level. -/
+theorem integral_le_expectile_le_expectedShortfall (hY : Integrable Y P)
+    (hα : α ∈ Ico (1 / 2) 1) :
+    P[Y] ≤ expectile α Y P ∧ expectile α Y P ≤ expectedShortfall Y P α := by
+  have ha : α ∈ Ioo 0 1 := ⟨lt_of_lt_of_le (by norm_num) hα.1, hα.2⟩
+  refine ⟨(expectile_half hY).symm.le.trans (expectile_mono hY (by norm_num) ha hα.1), ?_⟩
+  have h := expectile_sub_integral_le_expectedShortfall hY hα
+  have hm := sub_nonneg.2 (integral_le_expectedShortfall hY ha)
+  exact sub_le_sub_iff_right _ |>.mp <| le_of_mul_le_mul_left
+    (h.trans (mul_le_mul_of_nonneg_right (by linarith [ha.2]) hm)) ha.1
 
 omit [IsProbabilityMeasure P] in
 /-- Translating the loss by `c` translates the gap's threshold. -/

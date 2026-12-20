@@ -45,6 +45,8 @@ The limit is stated for the idiosyncratic term alone; that `Var(Rp)` minus the s
 * `covariance_singleIndex`: the covariance of the return model is `singleIndexKernel`.
 * `variance_singleIndex_portfolio`: `Var[∑ wᵢRᵢ] = (∑ wᵢβᵢ)² Var[R_M] + ∑ wᵢ² Var[εᵢ]`.
 * `beta_singleIndex`: the CAPM beta of asset `i` is `βᵢ`.
+* `variance_singleIndex_portfolio_eq_beta`: the systematic variance is the squared portfolio
+  beta against the market times market variance.
 
 ## References
 
@@ -187,10 +189,30 @@ provided the market variance is nonzero. -/
 theorem beta_singleIndex (hRM : MemLp RM 2 P) (hε : ∀ i, MemLp (ε i) 2 P)
     (hRMε : ∀ i, cov[RM, ε i; P] = 0) (hvar : Var[RM; P] ≠ 0) (i : ι) :
     MathFinLib.beta cov[β i • RM + ε i, RM; P] Var[RM; P] = β i := by
-  unfold MathFinLib.beta
-  rw [covariance_add_left (hRM.const_smul _) (hε i) hRM, covariance_smul_left,
-    covariance_self hRM.aestronglyMeasurable.aemeasurable, covariance_comm (ε i) RM, hRMε,
-    add_zero, mul_div_assoc, div_self hvar, mul_one]
+  simpa only [one_smul, covariance_self hRM.aemeasurable, covariance_comm (ε i) RM, hRMε,
+    beta_market hvar, beta_of_riskFree, mul_one, mul_zero, add_zero] using
+    beta_covariance_two hRM (hε i) hRM hvar (β i) 1
+
+/-- **Single-index variance in terms of the portfolio's beta.** If the market return
+has nonzero variance and the square-integrable shocks are uncorrelated with the
+market and each other, the systematic part of the variance of `Rₚ = ∑ wᵢ (βᵢ R_M + εᵢ)`
+is `β(Rₚ, R_M)² Var[R_M]`, where `β(Rₚ, R_M) = Cov(Rₚ, R_M) / Var[R_M]`. The remainder
+is `∑ wᵢ² Var[εᵢ]`. The beta of the portfolio is the weighted sum of the loadings. -/
+theorem variance_singleIndex_portfolio_eq_beta [Fintype ι] (hRM : MemLp RM 2 P)
+    (hε : ∀ i, MemLp (ε i) 2 P) (hRMε : ∀ i, cov[RM, ε i; P] = 0)
+    (hεε : ∀ i j, i ≠ j → cov[ε i, ε j; P] = 0) (hvar : Var[RM; P] ≠ 0) :
+    Var[∑ i, w i • (β i • RM + ε i); P] =
+      (MathFinLib.beta cov[∑ i, w i • (β i • RM + ε i), RM; P] Var[RM; P]) ^ 2 *
+        Var[RM; P] + ∑ i, w i ^ 2 * Var[ε i; P] := by
+  have hβ : MathFinLib.beta cov[∑ i, w i • (β i • RM + ε i), RM; P] Var[RM; P] =
+      ∑ i, w i * β i := by
+    simpa only [beta_singleIndex β hRM hε hRMε hvar] using
+      beta_covariance_finset Finset.univ w (fun i ↦ β i • RM + ε i)
+        (fun i _ ↦ (hRM.const_smul (β i)).add (hε i)) hRM
+  have hσ := Real.sq_sqrt (variance_nonneg RM P)
+  rw [hβ]
+  simpa only [hσ] using
+    variance_singleIndex_portfolio w β (√(Var[RM; P])) hRM hε hRMε hεε hσ.symm
 
 end ReturnModel
 

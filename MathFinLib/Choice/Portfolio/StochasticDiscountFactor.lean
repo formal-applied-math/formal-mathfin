@@ -28,9 +28,8 @@ the returns.
   has `E[R] - r_f = r_f b Cov(R, R_m)`; applied to `R_m` itself this fixes `r_f b`, and the
   security market line `E[R] = r_f + β (E[R_m] - r_f)` with `β = Cov(R, R_m) / Var R_m` follows.
   With a market portfolio `R_m = ∑ w_k R_k` of finitely many priced assets, the relation
-  `E[R_k] - r_f = r_f b (Σ w)_k` is the tangent-portfolio cross-product condition, so
-  `CAPM_from_market_equilibrium` applies: its equilibrium hypothesis is a consequence of
-  discount-factor pricing.
+  `E[R_k] - r_f = r_f b Cov(R_k, R_m)` implies the tangent-portfolio cross-product condition
+  in `capm_from_market_equilibrium_covariance`.
 
 The moments are those of Mathlib (`ProbabilityTheory.covariance`, `variance`) on a probability
 space. Cauchy–Schwarz for the covariance is `covariance_sq_le_variance_mul`, in
@@ -46,8 +45,8 @@ space. Cauchy–Schwarz for the covariance is `covariance_sq_le_variance_mul`, i
   `m = a - b R_m` prices `R`.
 * `capm_of_affine_discountFactor`: the security market line from an SDF affine in the market
   return.
-* `capm_from_market_equilibrium_of_discountFactor`: `CAPM_from_market_equilibrium` for a market
-  portfolio of priced assets, its cross-product hypothesis derived from the discount factor.
+* `capm_from_market_equilibrium_of_discountFactor`: the covariance CAPM relation for a market
+  portfolio of priced assets, its tangency hypothesis derived from the discount factor.
 * `integral_discountFactor_mul`, `integral_marginalUtility_mul_eq`: on a finite sample space the
   SDF `q / p` of a state-price vector `q`, and the marginal utility `u'(W) / μ` at an
   expected-utility optimum, price the assets (`Choice/Utility/StatePriceDensity`).
@@ -172,13 +171,15 @@ variable {ι : Type*} [Fintype ι]
 
 open Matrix
 
-/-- **`CAPM_from_market_equilibrium` from a discount factor.** Let `m = a - b R_m` be a discount
+/-- **The covariance CAPM relation from a discount factor.** Let `m = a - b R_m` be a discount
 factor affine in the return `R_m = ∑ w_k R_k` of a market portfolio of assets `R_k`
 that prices every asset (`E[m R_k] = 1`) and the riskless return (`r_f E[m] = 1`). Then the
 excess expected returns satisfy the tangent-portfolio cross-product condition (they are
-`r_f b` times the marginal variances), so `CAPM_from_market_equilibrium` gives
+`r_f b` times the covariances with the market), so `capm_from_market_equilibrium_covariance` gives
 `E[R_i] - r_f = β_i · (w · (E[R] - r_f))` with `β_i = (Σ w)_i / w ⬝ Σ w`, for the covariance
-matrix `Σ` of the returns, whenever `w ⬝ Σ w ≠ 0`. -/
+matrix `Σ` of the returns, whenever `w ⬝ Σ w ≠ 0`. The weighted sum of premia
+`w · (E[R] - r_f)` equals `E[R_m] - r_f` for fully invested weights. The theorem allows
+arbitrary weights. -/
 theorem capm_from_market_equilibrium_of_discountFactor [IsProbabilityMeasure μ]
     (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 μ) (w : ι → ℝ) {m : Ω → ℝ} {a b rf : ℝ}
     (hm : ∀ ω, m ω = a - b * (∑ k, w k • R k) ω)
@@ -191,11 +192,11 @@ theorem capm_from_market_equilibrium_of_discountFactor [IsProbabilityMeasure μ]
   have hRm : MemLp (∑ k, w k • R k) 2 μ :=
     memLp_finsetSum' _ fun k _ ↦ (hR k).const_smul (w k)
   have hex (k : ι) : (∫ ω, R k ω ∂μ) - rf
-      = rf * b * ((Matrix.of fun j k ↦ cov[R j, R k; μ]) *ᵥ w) k := by
-    rw [mulVec_covariance_eq_covariance R hR w k]
-    exact integral_sub_eq_of_affine_discountFactor hm hRm (hR k) hrf (hprice k)
-  exact CAPM_from_market_equilibrium w (fun k ↦ (∫ ω, R k ω ∂μ) - rf)
-    (Matrix.of fun j k ↦ cov[R j, R k; μ]) i hvar fun j k ↦ by
+      = rf * b * cov[R k, ∑ l, w l • R l; μ] :=
+    integral_sub_eq_of_affine_discountFactor hm hRm (hR k) hrf (hprice k)
+  rw [mulVec_covariance_eq_covariance R hR w i, dotProduct_mulVec_covariance_eq_variance w R hR]
+  exact capm_from_market_equilibrium_covariance R hR w (fun k ↦ (∫ ω, R k ω ∂μ) - rf) i
+    (by rwa [dotProduct_mulVec_covariance_eq_variance w R hR] at hvar) fun j k ↦ by
       rw [hex j, hex k]; ring
 
 end MarketPortfolio

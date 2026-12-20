@@ -5,50 +5,32 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Choice.Performance.Ratios
+public import MathFinLib.Choice.Performance.Kelly
+public import MathFinLib.Choice.Performance.BetSizeSigmoid
 public import MathFinLib.Choice.Utility.MarketMarginalUtility
 public import MathFinLib.Choice.Utility.StatePriceDensity
 public import MathFinLib.Pricing.OneDateMarket
 
 /-!
-# The Kelly (growth-optimal) portfolio as numéraire ⟹ the risk-neutral measure
+# The Kelly numéraire portfolio in a two-state betting market
 
-The growth-optimal (log-optimal) portfolio is the **numéraire portfolio**: deflating
-the physical measure by the growth-optimal wealth turns it into the equivalent
-martingale measure (Long 1990 / Platen's benchmark approach). This file realizes that
-identity in the two-outcome Kelly market, the discrete, fully elementary shadow of the
-continuous statement, which is not proved here. Its state-price form is `kelly_statePrices`
-below, an instance of the first-order condition of `Choice/Utility/StatePriceDensity`.
+The market contains a unit bond and a bet that pays `b > 0` with physical probability
+`0 < p < 1` and loses one unit otherwise. At unit initial wealth, the Kelly fraction
+`f* = kellyFraction p b` maximizes expected log wealth among fractions that keep wealth
+positive in both states. Its terminal wealth is `W*₊ = 1 + f*·b` on a win and
+`W*₋ = 1 − f*` on a loss.
 
-Setup (`Choice/Performance/Ratios`): a binary bet at fraction `f` pays odds `b` (wealth
-multiplier `1 + f·b`) with physical probability `p`, or loses the stake (multiplier
-`1 - f`) with probability `1 - p`. The **Kelly fraction** `f* = kellyFraction p b`
-maximizes the expected log-growth `kellyGrowth p b` — its first-order optimality is
-`kellyGrowth_deriv_at_kelly`. The growth-optimal terminal wealths are
+Dividing the physical state probabilities by the Kelly wealth gives the fair-odds
+pricing probabilities `q₊ = p/W*₊ = 1/(b+1)` and `q₋ = (1−p)/W*₋ = b/(b+1)`.
+They sum to one and give the bet zero expected gain. `kelly_statePrices` derives
+both prices from the first-order condition for expected log wealth.
 
-  `W*₊ = 1 + f*·b`   (winning state),   `W*₋ = 1 - f*`   (losing state).
-
-**Deflating the physical measure by `W*`** (dividing each state's physical probability
-by the growth-optimal wealth there) gives `q₊ = p/W*₊`, `q₋ = (1-p)/W*₋`. The punchline:
-
-  `q₊ = 1/(b+1)`,   `q₋ = b/(b+1)`   — **independent of the physical `p`** —
-
-the *fair-odds* (risk-neutral) probabilities for a bet paying `b`-to-`1`. They sum
-to `1` (a probability measure) and price the bet as a martingale
-(`q₊·b + q₋·(−1) = 0`, zero expected excess return): the GOP-deflated measure **is** the
-EMM. The `p`-independence is exactly the content of the Kelly first-order condition —
-`1 + f*·b = p·(b+1)`, so the physical `p` cancels in the deflation. Change the numéraire
-to the growth-optimal portfolio and the physical measure becomes risk-neutral.
-
-The same identities hold in the library's own market structure. `kellyMarket` is the `Market` of
-a bond and the bet (the one-date market `Market.oneDate` of the payoff `(b, -1)`, plus a unit
-bond), `kellyFairLaw` is a pricing measure of it, and the Kelly portfolio is stationary for the
-expected log-wealth (`kelly_foc`, from `kellyGrowth_deriv_at_kelly`). So the market theorems
-`sdf_eq_div_of_logOptimal` and `integral_div_logOptimal_mul` apply: the Kelly wealth `W` has
-`sdf = 1 / W`, and `E_P[S_k(1) / W] = S_k(0)` (`kellyMarket_numeraire_portfolio`). The Kelly
-portfolio is optimal, not only stationary: it is a local maximum of the expected log-wealth on the
-budget set (`kelly_isLocalMaxOn`, from Kelly's inequality `kelly_log_le`), and the market theorems
-take their stationarity from it (`Market.foc_of_isLocalMaxOn_log`).
+In the library's `Market` structure the same conclusion follows from Kelly's global
+growth inequality `kelly_log_le`. It gives a local maximum on the budget set, and
+`Market.foc_of_isLocalMaxOn_log` supplies stationarity. The complete-market pricing
+theorems then give the stochastic discount factor `1/W` and the prices
+`E_P[S_k(1)/W] = S_k(0)` for the bond and the bet. The pricing probability of a win
+also determines the direction of the position when compared with the physical probability.
 
 ## Main definitions
 
@@ -60,24 +42,30 @@ take their stationarity from it (`Market.foc_of_isLocalMaxOn_log`).
 ## Main results
 
 * `kellyGOPWealth_win`, `kellyGOPWealth_lose` — the growth-optimal terminal wealths
-  `W*₊ = p(b+1)` and `W*₋ = (1-p)(b+1)/b` (the Kelly first-order condition made explicit).
+  `W*₊ = p(b+1)` and `W*₋ = (1-p)(b+1)/b` from `Choice/Performance/Ratios.lean`.
 * `kellyDeflatedProb_win`, `kellyDeflatedProb_lose` — the GOP-deflated probabilities
   `q₊ = 1/(b+1)`, `q₋ = b/(b+1)`.
 * `kellyDeflatedProb_sum_one` — `q₊ + q₋ = 1` (a probability measure).
 * `kellyNumeraire_isRiskNeutral` — `q₊·b + q₋·(−1) = 0`: under the GOP-deflated probabilities
-  the one-period bet has zero mean, the numéraire-portfolio ⟹ EMM identity in one period.
+  the bet has price zero. The pricing law itself is `kellyFairLaw_isPricingMeasure`.
 * `kelly_statePrices` — the GOP-deflated probabilities `q₊, q₋` are a state-price vector of the
   Kelly market, pricing the bond (`q₊ + q₋ = 1`) and the bet (`q₊·b − q₋ = 0`): the logarithmic
   instance of `logUtility_statePrices_of_stationary` (`Choice/Utility/StatePriceDensity`), whose
-  stationarity hypothesis is the Kelly first-order condition, which is
-  `kellyNumeraire_isRiskNeutral`.
+  stationarity hypothesis is `kelly_foc`.
+* `kellyEvenMoney_pricesBet_iff_betSize` — for even money, the positive-wealth stake whose
+  deflated weights price the bet is the sigmoid stake at the standardized win probability.
 
 * `kelly_log_le` — Kelly's inequality: the Kelly fraction has the largest expected log-growth among
   the fractions with positive wealth in both states.
+* `kellyGrowth_prod_n_periods_le` — the same fixed fraction maximizes expected log compounded
+  wealth over any finite number of iid bets.
 * `kelly_isLocalMaxOn` — the Kelly portfolio is a local maximum of the expected log-wealth on the
   budget set of the Kelly market.
 * `kelly_foc` — the Kelly portfolio is stationary for the expected log-wealth on the budget set.
 * `kellyFairLaw_isPricingMeasure` — the fair-odds law is a pricing measure of `kellyMarket`.
+* `kellyMarket_position_of_isPricingMeasure` — an investor takes a long position exactly when
+  the physical probability of a win exceeds the pricing probability, and no position when
+  they coincide.
 * `kellyMarket_numeraire_portfolio` — in `kellyMarket`, `sdf = 1 / W` under `kellyFairLaw` and
   `E_P[S_k(1) / W] = S_k(0)` for the Kelly wealth `W`.
 
@@ -85,6 +73,7 @@ take their stationarity from it (`Market.foc_of_isLocalMaxOn_log`).
 
 * [Long (1990)][Long1990]
 * [J. L. Kelly, *A new interpretation of information rate*][Kelly1956]
+* [López de Prado, *Advances in Financial Machine Learning*][LopezDePrado2018], ch. 10
 
 ## Tags
 
@@ -99,18 +88,6 @@ namespace MathFinLib
 open Real
 
 variable {p b : ℝ}
-
-/-- **Growth-optimal winning wealth** `W*₊ = 1 + f*·b = p·(b+1)`. This is the Kelly
-first-order condition (`kellyGrowth_deriv_at_kelly`) made explicit: the physical `p`
-appears as the whole factor, which is what lets it cancel in the deflation below. -/
-lemma kellyGOPWealth_win (hb : b ≠ 0) :
-    1 + kellyFraction p b * b = p * (b + 1) := by
-  unfold kellyFraction; field_simp; ring
-
-/-- **Growth-optimal losing wealth** `W*₋ = 1 - f* = (1-p)·(b+1)/b`. -/
-lemma kellyGOPWealth_lose (hb : b ≠ 0) :
-    1 - kellyFraction p b = (1 - p) * (b + 1) / b := by
-  unfold kellyFraction; field_simp; ring
 
 /-- **GOP-deflated winning probability** `q₊ = p / W*₊ = 1/(b+1)`: the physical `p`,
 deflated by the growth-optimal wealth, is the fair-odds risk-neutral probability —
@@ -135,23 +112,6 @@ theorem kellyDeflatedProb_sum_one (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) :
   rw [kellyDeflatedProb_win hp hb, kellyDeflatedProb_lose hp1 hb]
   have : (b : ℝ) + 1 ≠ 0 := by positivity
   field_simp
-  ring
-
-/-- **The Kelly numéraire portfolio induces the risk-neutral measure.** Under the
-GOP-deflated measure `q₊ = p/W*₊`, `q₋ = (1-p)/W*₋`, the bet's excess return has zero
-mean:
-
-  `q₊·b + q₋·(−1) = 0`,
-
-i.e. the discounted asset is a `q`-martingale — `q` is the equivalent martingale
-measure. This is the (discrete, two-outcome) **numéraire-portfolio ⟹ EMM** identity: the
-growth-optimal portfolio is the numéraire whose deflator turns the physical measure into
-the EMM, the risk-neutrality being exactly the vanishing of the Kelly first-order
-condition (`kellyGrowth_deriv_at_kelly`). -/
-theorem kellyNumeraire_isRiskNeutral (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) :
-    p / (1 + kellyFraction p b * b) * b
-      + (1 - p) / (1 - kellyFraction p b) * (-1) = 0 := by
-  rw [kellyDeflatedProb_win hp hb, kellyDeflatedProb_lose hp1 hb]
   ring
 
 /-- The **Kelly market** on the states `0` (win) and `1` (lose), as a payoff matrix: asset `0` is
@@ -180,38 +140,19 @@ lemma kellyWeights_pos (hp : 0 < p) (hp1 : p < 1) (ω : Fin 2) : 0 < ![p, 1 - p]
   · simpa using hp
   · simpa using sub_pos.mpr hp1
 
-/-- The Kelly winning wealth `1 + f*·b` is positive. -/
-lemma kellyWealth_win_pos (hp : 0 < p) (hb : 0 < b) : 0 < 1 + kellyFraction p b * b := by
-  rw [kellyGOPWealth_win hb.ne']
-  positivity
-
-/-- The Kelly losing wealth `1 - f*` is positive. -/
-lemma kellyWealth_lose_pos (hp1 : p < 1) (hb : 0 < b) : 0 < 1 - kellyFraction p b := by
-  rw [kellyGOPWealth_lose hb.ne']
-  exact div_pos (mul_pos (sub_pos.mpr hp1) (by linarith)) hb
-
 /-- **The Kelly portfolio is stationary for the expected log-wealth.** The portfolio of the
 Kelly market with one unit in the bond and the fraction `f*` on the bet has the first-order
 condition of `u = log` on the budget set: `∑ ω, P ω * W⁻¹ * (payoff of d) = 0` for every
 budget-neutral `d` (`d 0 = 0`, the bet costs nothing). This is the Kelly first-order condition
-`kellyGrowth_deriv_at_kelly`, `g'(f*) = 0`, read along the direction `d = (0, 1)`: the derivative
-of `g` at `f*` is computed independently and equated to the zero of that lemma. -/
+`kellyGrowth_deriv_at_kelly`, `g'(f*) = 0`, multiplied by the change in the stake `d 1`.
+Both statements use the derivative formula `hasDerivAt_kellyGrowth`. -/
 theorem kelly_foc (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) (d : Fin 2 → ℝ) (hd : d 0 = 0) :
     ∑ ω, ![p, 1 - p] ω * (portfolioPayoff (kellyPayoff b) ![1, kellyFraction p b] ω)⁻¹ *
       portfolioPayoff (kellyPayoff b) d ω = 0 := by
   have h1 := kellyWealth_win_pos hp hb
   have h2 := kellyWealth_lose_pos hp1 hb
-  have ha : HasDerivAt (fun f : ℝ ↦ Real.log (1 + f * b)) (1 * b / (1 + kellyFraction p b * b))
-      (kellyFraction p b) := (((hasDerivAt_id' _).mul_const b).const_add 1).log h1.ne'
-  have hc : HasDerivAt (fun f : ℝ ↦ Real.log (1 - f)) ((-1) / (1 - kellyFraction p b))
-      (kellyFraction p b) := ((hasDerivAt_id' _).const_sub 1).log h2.ne'
-  have hg : HasDerivAt (kellyGrowth p b)
-      (p * (1 * b / (1 + kellyFraction p b * b)) +
-        (1 - p) * ((-1) / (1 - kellyFraction p b))) (kellyFraction p b) := by
-    convert (ha.const_mul p).add (hc.const_mul (1 - p)) using 1
-    ext x
-    simp [kellyGrowth]
-  have h0 := (kellyGrowth_deriv_at_kelly hp hp1 hb).unique hg
+  have h0 := (kellyGrowth_deriv_at_kelly hp hp1 hb).unique
+    (hasDerivAt_kellyGrowth (p := p) h1.ne' h2.ne')
   rw [Fin.sum_univ_two]
   simp only [kellyPayoff_win, kellyPayoff_lose, hd, Matrix.cons_val_zero, Matrix.cons_val_one]
   linear_combination (-d 1) * h0
@@ -245,11 +186,24 @@ lemma kelly_log_le (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) {y : ℝ} (hA : 0 < 1
     linear_combination h
   nlinarith [mul_le_mul_of_nonneg_left h1 hp.le, mul_le_mul_of_nonneg_left h2 (sub_pos.2 hp1).le]
 
+open MeasureTheory in
+/-- The single-period Kelly fraction maximizes expected log compounded wealth over any fixed
+number of iid repetitions, among fixed fractions with positive wealth in both states. -/
+theorem kellyGrowth_prod_n_periods_le (n : ℕ) (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b)
+    {f : ℝ} (hwin : 0 < 1 + f * b) (hlose : 0 < 1 - f) :
+    (∫ R : Fin n → ℝ, Real.log (∏ i, R i)
+        ∂(Measure.pi fun _ : Fin n ↦ kellyReturnMeasure p b f)) ≤
+      ∫ R : Fin n → ℝ, Real.log (∏ i, R i)
+        ∂(Measure.pi fun _ : Fin n ↦ kellyReturnMeasure p b (kellyFraction p b)) := by
+  rw [kellyGrowth_prod_n_periods n hp.le hp1.le hwin hlose,
+    kellyGrowth_prod_n_periods n hp.le hp1.le (kellyWealth_win_pos hp hb)
+      (kellyWealth_lose_pos hp1 hb)]
+  exact mul_le_mul_of_nonneg_left (kelly_log_le hp hp1 hb hwin hlose) (Nat.cast_nonneg n)
+
 /-- **The GOP-deflated probabilities are the state prices of the Kelly market.** The Kelly
 portfolio (one unit in the bond, the fraction `f*` on the bet) has the marginal-utility density
 `p / W*` of the logarithmic utility, and this density, which is `q₊, q₋`, prices both assets of the
-Kelly market: the bond at `1` (`q₊ + q₋ = 1`) and the bet at `0`
-(`q₊·b − q₋ = 0`, `kellyNumeraire_isRiskNeutral`). -/
+Kelly market: the bond at `1` and the bet at `0`. -/
 theorem kelly_statePrices (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) (k : Fin 2) :
     statePricePricing Finset.univ
       ![p / (1 + kellyFraction p b * b), (1 - p) / (1 - kellyFraction p b)]
@@ -279,6 +233,23 @@ theorem kelly_statePrices (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) (k : Fin 2) :
     (by rw [kellyCost]; simp) one_pos hpos (by simp [Fin.sum_univ_two]) hWpos hfoc
   exact (congrArg (fun q ↦ statePricePricing Finset.univ q (kellyPayoff b k)) hq).symm.trans
     (hprice k)
+
+/-- In an even-money bet with positive wealth in both states, the wealth-deflated weights price
+the bet at zero exactly at the sigmoid stake computed from the standardized win probability. -/
+theorem kellyEvenMoney_pricesBet_iff_betSize {w f : ℝ} (hw : 0 < w) (hp : 0 < p) (hp1 : p < 1)
+    (hwin : 0 < 1 + f) (hlose : 0 < 1 - f) :
+    statePricePricing Finset.univ ![p / (1 + f), (1 - p) / (1 - f)] (kellyPayoff 1 1) =
+      kellyPrice 1 ↔ f = betSize w (√w * ((p - 1 / 2) / √(p * (1 - p)))) := by
+  rw [betSize_sqrt_mul_zScore hw hp hp1]
+  constructor
+  · intro h
+    norm_num [statePricePricing, Fin.sum_univ_two, kellyPayoff, kellyPrice] at h
+    field_simp [hwin.ne', hlose.ne'] at h
+    have hwealth := kellyGOPWealth_win (p := p) (b := 1) one_ne_zero
+    norm_num at hwealth
+    linarith only [h, hwealth]
+  · rintro rfl
+    simpa using kelly_statePrices (b := 1) hp hp1 one_pos 1
 
 /-! ### The Kelly market as a `Market`
 
@@ -365,7 +336,7 @@ theorem kelly_isLocalMaxOn (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) :
   have hobj (θ : Fin 2 → ℝ) :
       ∫ ω, Real.log (portfolioPayoff (kellyPayoff b) θ ω) ∂(kellyLaw p) =
         p * Real.log (θ 0 + θ 1 * b) + (1 - p) * Real.log (θ 0 - θ 1) := by
-    haveI := isProbabilityMeasure_kellyLaw hp.le hp1.le
+    have := isProbabilityMeasure_kellyLaw hp.le hp1.le
     rw [integral_fintype Integrable.of_finite, Fin.sum_univ_two,
       kellyLaw_real_singleton _ hp.le hp1.le, kellyLaw_real_singleton _ hp.le hp1.le,
       kellyPayoff_win, kellyPayoff_lose]
@@ -376,7 +347,6 @@ theorem kelly_isLocalMaxOn (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) :
   obtain ⟨hA, hB⟩ := hpos
   rw [kellyPayoff_win, hθ0] at hA
   rw [kellyPayoff_lose, hθ0] at hB
-  beta_reduce
   rw [hobj, hobj, hθ0]
   simpa using kelly_log_le hp hp1 hb hA hB
 
@@ -413,12 +383,52 @@ theorem kellyFairLaw_isPricingMeasure (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) :
     exact martingale_const _ _ _
   · exact hQ.martingale ()
 
+/-- In the Kelly market the bond and bet payoffs span both states. -/
+theorem kellyMarket_isFiniteComplete (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) :
+    (kellyMarket p b).IsFiniteComplete 1 1 kellyPrice := by
+  have hPr (ω : Fin 2) : 0 < (kellyMarket p b).P.real {ω} := by
+    rw [show (kellyMarket p b).P = kellyLaw p from rfl, kellyLaw_real_singleton ω hp.le hp1.le]
+    exact kellyWeights_pos hp hp1 ω
+  have hN₀ (ω : Fin 2) : (kellyMarket p b).numeraire 0 ω = 1 := by
+    simp [kellyMarket, kellyBetMarket, Market.oneDate]
+  refine ⟨hPr, hN₀, kellyMarket_asset_zero, ?_⟩
+  intro x hx
+  have h0 := hx 0
+  have h1 := hx 1
+  simp only [kellyMarket_asset_one, Fin.sum_univ_two, kellyPayoff] at h0 h1
+  simp at h0 h1
+  have : (b + 1) * x 0 = 0 := by linarith
+  have hx0 : x 0 = 0 := (mul_eq_zero.mp this).resolve_left (by positivity)
+  funext ω
+  fin_cases ω
+  · simpa using hx0
+  · simpa [hx0] using h0
+
+/-- The sign of the Kelly position compares the physical and pricing probabilities of a win.
+A long position occurs exactly when the physical probability is higher, and the investor
+takes no position exactly when the two probabilities agree. -/
+theorem kellyMarket_position_of_isPricingMeasure (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b)
+    {Q : Measure (Fin 2)} (hQ : (kellyMarket p b).IsPricingMeasure 1 Q) :
+    (kellyFraction p b = 0 ↔ (kellyMarket p b).P.real {0} = Q.real {0}) ∧
+      (0 < kellyFraction p b ↔ Q.real {0} < (kellyMarket p b).P.real {0}) := by
+  have hQeq := (kellyMarket_isFiniteComplete hp hp1 hb).pricingMeasure_eq hQ
+    (kellyFairLaw_isPricingMeasure hp hp1 hb)
+  have hfair : (kellyFairLaw b).real {0} = 1 / (b + 1) := by
+    have hweight : 0 ≤ b + 1 := by positivity
+    simp [kellyFairLaw, Measure.real, Measure.ofWeights, Fin.sum_univ_two,
+      Measure.dirac_apply', hweight]
+  rw [hQeq, hfair, show (kellyMarket p b).P = kellyLaw p from rfl,
+    kellyLaw_real_singleton _ hp.le hp1.le, Matrix.cons_val_zero,
+    kellyFraction_eq_zero_iff p hb.ne', kellyFraction_pos_iff p hb]
+  have hb1 : 0 < b + 1 := by positivity
+  exact ⟨(eq_div_iff hb1.ne').symm, (div_lt_iff₀ hb1).symm⟩
+
 /-- **The Kelly wealth is the numéraire portfolio of the betting market.** In the Kelly market
 (`kellyMarket`, a bond and a bet paying odds `b` with win probability `p ∈ (0, 1)`, `b > 0`), let
 `W` be the terminal wealth of the portfolio with one unit in the bond and the Kelly fraction
 `f* = kellyFraction p b` on the bet. Under the fair-odds pricing measure `kellyFairLaw b`, the
-stochastic discount factor is `1 / W` in every state, and the prices deflated by `W` are
-`P`-martingales over the period: `E_P[S_k(1) / W] = S_k(0)` for the bond (`k = 0`, `E_P[1 / W] = 1`)
+stochastic discount factor is `1 / W` in every state. The physical expectations satisfy
+`E_P[S_k(1) / W] = S_k(0)` for the bond (`k = 0`, `E_P[1 / W] = 1`)
 and the bet (`k = 1`, `E_P[payoff / W] = 0`, its price). The Kelly portfolio is a local maximum of
 the expected log-wealth (`kelly_isLocalMaxOn`), hence stationary
 (`Market.foc_of_isLocalMaxOn_log`); the identities are
@@ -432,9 +442,6 @@ theorem kellyMarket_numeraire_portfolio (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) 
   have hP : IsProbabilityMeasure (kellyMarket p b).P := isProbabilityMeasure_kellyLaw hp.le hp1.le
   have hA : (fun j ↦ (kellyMarket p b).asset j 1) = kellyPayoff b :=
     funext fun j ↦ funext (kellyMarket_asset_one j)
-  have hPr : ∀ ω, 0 < (kellyMarket p b).P.real {ω} := fun ω ↦ by
-    rw [show (kellyMarket p b).P = kellyLaw p from rfl, kellyLaw_real_singleton ω hp.le hp1.le]
-    exact kellyWeights_pos hp hp1 ω
   have hQ := kellyFairLaw_isPricingMeasure hp hp1 hb
   have hθ : portfolioCost kellyPrice ![1, kellyFraction p b] = 1 := by
     rw [kellyCost]; simp
@@ -453,22 +460,7 @@ theorem kellyMarket_numeraire_portfolio (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) 
       exact kelly_isLocalMaxOn hp hp1 hb
     have h := Market.foc_of_isLocalMaxOn_log hmax hθ (by rw [hA]; exact hW)
     rwa [hA] at h
-  have hcomplete : ∀ x : Fin 2 → ℝ, (∀ k, ∑ ω, x ω * (kellyMarket p b).asset k 1 ω = 0) →
-      x = 0 := fun x hx ↦ by
-    have h0 := hx 0
-    have h1 := hx 1
-    simp only [kellyMarket_asset_one, Fin.sum_univ_two, kellyPayoff] at h0 h1
-    simp at h0 h1
-    have : (b + 1) * x 0 = 0 := by linarith
-    have hx0 : x 0 = 0 := (mul_eq_zero.mp this).resolve_left (by positivity)
-    funext ω
-    fin_cases ω
-    · simpa using hx0
-    · simpa [hx0] using h0
-  have hN₀ : ∀ ω, (kellyMarket p b).numeraire 0 ω = 1 := fun ω ↦ by
-    simp [kellyMarket, kellyBetMarket, Market.oneDate]
-  have hS : (kellyMarket p b).IsFiniteComplete 1 1 kellyPrice :=
-    ⟨hPr, hN₀, kellyMarket_asset_zero, hcomplete⟩
+  have hS := kellyMarket_isFiniteComplete hp hp1 hb
   have h1 := hQ.sdf_eq_div_of_logOptimal hS (w₀ := 1) (θ := ![1, kellyFraction p b])
     hθ one_pos (by rw [hA]; exact hW) (by rw [hA]; exact hfoc)
   have h2 := hQ.integral_div_logOptimal_mul hS (w₀ := 1) (θ := ![1, kellyFraction p b])
@@ -478,5 +470,18 @@ theorem kellyMarket_numeraire_portfolio (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) 
   have h3 := h2 k
   simp only [kellyMarket_asset_one, div_one] at h3
   exact h3
+
+/-- Deflating by the Kelly wealth gives the bet zero expected gain. This is the
+bet-price identity of `kellyMarket_numeraire_portfolio` expanded over the two states. -/
+theorem kellyNumeraire_isRiskNeutral (hp : 0 < p) (hp1 : p < 1) (hb : 0 < b) :
+    p / (1 + kellyFraction p b * b) * b
+      + (1 - p) / (1 - kellyFraction p b) * (-1) = 0 := by
+  have := isProbabilityMeasure_kellyLaw hp.le hp1.le
+  have h := (kellyMarket_numeraire_portfolio hp hp1 hb).2 (1 : Fin 2)
+  rw [integral_fintype Integrable.of_finite, Fin.sum_univ_two,
+    kellyLaw_real_singleton _ hp.le hp1.le, kellyLaw_real_singleton _ hp.le hp1.le,
+    kellyPayoff_win, kellyPayoff_lose] at h
+  simp only [kellyPayoff, kellyPrice, Matrix.cons_val_zero, Matrix.cons_val_one, smul_eq_mul] at h
+  linear_combination h
 
 end MathFinLib

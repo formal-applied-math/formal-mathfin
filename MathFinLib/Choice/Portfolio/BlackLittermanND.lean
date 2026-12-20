@@ -12,8 +12,8 @@ public import Mathlib.Logic.Equiv.PartialEquiv
 /-!
 # N-dimensional Black-Litterman posterior (matrix form)
 
-The pre-existing `Choice/Portfolio/BlackLitterman.lean` derives the 1-D Bayesian
-update for a single asset with a single direct view. This file extends to
+`Choice/Portfolio/BlackLitterman.lean` gives the algebraic formulas for the scalar
+mean and variance of a single asset with a single direct view. This file extends to
 the **N-asset / m-view matrix** formulation, the standard form used in
 production.
 
@@ -34,8 +34,9 @@ In the Gaussian prior/view model, the Bayesian-conjugate update gives
   `posterior_precision = Sg_inv + Pᵀ · Om_inv · P`,             (additive precision)
   `posterior_precision · μ_post = Sg_inv · π + Pᵀ · Om_inv · Q`. (normal equation)
 
-The Gaussian conditioning behind these identities is not formalized: this file takes
-the normal equation as the definition of the posterior mean (`IsBLPosteriorMean`).
+The matrix result takes the normal equation as the definition of the posterior mean
+(`IsBLPosteriorMean`). For one direct view, `isMinOn_blLoss_condExp` derives the
+conditional mean from the Gaussian model and proves its optimality.
 When posterior precision is invertible, the posterior mean has the explicit
 form
 
@@ -51,22 +52,14 @@ normal equation minimises the **mixed-estimation loss** of Theil and Goldberger,
 the generalized-least-squares fit of `μ` to the prior and the views together — by
 the KKT sufficiency theorem of `Choice/Portfolio/ConvexQPKKT.lean` with no constraints.
 
-## Characterisations
+## Connection to the scalar formulas
 
-The 1-D `BlackLitterman.lean` stated the posterior as a closed form and
-verified three equivalent forms (symmetric, precision-weighted, harmonic-
-variance). This file characterises the N-dim posterior as the **unique solution
-of a linear system** — the natural way to characterise it without ad-hoc
-inverses, and the way it is used in practice (LU/Cholesky solve rather
-than explicit inversion) — and as a **minimiser of the mixed-estimation loss**.
-
-## Connection to the 1-D module
-
-At `n = 1`, `m = 1`, `P = (1)`, `Sg_inv = (1/s0sq)`, `Om_inv = (1/s1sq)` the
-normal equation below reduces to the scalar Bayesian update behind
-`posteriorMean1d` (`Choice/Portfolio/BlackLitterman.lean`); `isBLPosteriorMean_one_dim`
-makes this precise (the scalar `posteriorMean1d` is the BL posterior mean at
-`n = 1`), and the matrix form here is its N-asset generalisation.
+With one asset and one direct view, take `P = (1)`, `Sg_inv = (1/s0sq)` and
+`Om_inv = (1/s1sq)` for positive prior and view-noise variances. The scalar
+posterior variance is the reciprocal of the sum of the two precisions.
+The precision-weighted mean solves the normal equation
+(`isBLPosteriorMean_one_dim`), so the matrix result gives the scalar
+mixed-estimation minimum (`blackLitterman_one_dim_loss_le`).
 
 ## Main definitions
 
@@ -89,6 +82,11 @@ makes this precise (the scalar `posteriorMean1d` is the BL posterior mean at
   constant.
 * `IsBLPosteriorMean.blLoss_le`: a solution of the normal equation minimises `blLoss`
   when `Sg_inv` and `Om_inv` are positive semidefinite.
+* `blackLitterman_one_dim_loss_le`: the precision-weighted scalar mean minimises the scalar
+  mixed-estimation loss for positive prior and view variances.
+* `isMinOn_blLoss_condExp`: the conditional mean minimizes that loss almost surely for
+  one centered Gaussian observation error uncorrelated with the Gaussian prior, under
+  joint Gaussianity.
 
 ## References
 
@@ -196,15 +194,17 @@ N-asset form specialises to `Choice/Portfolio/BlackLitterman`. -/
 theorem isBLPosteriorMean_one_dim (π₀ Q₀ s0sq s1sq : ℝ) (h₀ : 0 < s0sq) (h₁ : 0 < s1sq) :
     IsBLPosteriorMean ![posteriorMean1d π₀ Q₀ s0sq s1sq] ![π₀] ![Q₀]
         (!![1 / s0sq]) (1 : Matrix (Fin 1) (Fin 1) ℝ) (!![1 / s1sq]) := by
-  have h₀' : s0sq ≠ 0 := h₀.ne'
-  have h₁' : s1sq ≠ 0 := h₁.ne'
-  unfold IsBLPosteriorMean blPosteriorPrecision blPrecisionWeightedMean posteriorMean1d
+  unfold IsBLPosteriorMean blPosteriorPrecision blPrecisionWeightedMean
   funext i
   fin_cases i
   simp [Matrix.mulVec, dotProduct, Matrix.add_apply, Matrix.transpose_one,
     Matrix.cons_val_fin_one, Matrix.of_apply]
-  field_simp
-  ring
+  have hprecision : s0sq⁻¹ + s1sq⁻¹ ≠ 0 :=
+    (add_pos (inv_pos.mpr h₀) (inv_pos.mpr h₁)).ne'
+  rw [blackLitterman_mean_eq_precision_weighted π₀ Q₀ s0sq s1sq h₀ h₁]
+  simp only [one_div]
+  rw [mul_div_cancel₀ _ hprecision]
+  simp only [div_eq_mul_inv]
 
 /-- **Black–Litterman mixed-estimation loss** (Theil–Goldberger): half the
 prior-precision-weighted squared distance of `μ` from the prior mean `π`, plus half the
@@ -260,5 +260,41 @@ theorem IsBLPosteriorMean.blLoss_le {n m : ℕ} {μ_post π : Fin n → ℝ} {Q 
     (fun k ↦ k.elim0) ?_ μ fun k ↦ k.elim0
   simp only [Finset.univ_eq_empty, Finset.sum_empty, neg_add_eq_zero]
   exact Eq.symm h
+
+/-- **Scalar Black–Litterman as mixed estimation.** With positive prior and view variances, the
+precision-weighted posterior mean minimises the sum of the squared deviations from the prior
+and view, each weighted by its precision. This is the one-dimensional instance of
+`IsBLPosteriorMean.blLoss_le` for a direct view. -/
+theorem blackLitterman_one_dim_loss_le (π Q s0sq s1sq : ℝ) (h₀ : 0 < s0sq) (h₁ : 0 < s1sq)
+    (x : ℝ) :
+    let loss (y : ℝ) := (1 / 2) * ((y - π) ^ 2 / s0sq + (y - Q) ^ 2 / s1sq)
+    loss (posteriorMean1d π Q s0sq s1sq) ≤ loss x := by
+  have hPSD (a : ℝ) (ha : 0 ≤ a) : (!![a] : Matrix (Fin 1) (Fin 1) ℝ).PosSemidef := by
+    rw [← diagonal_vec1]
+    refine Matrix.PosSemidef.diagonal fun i ↦ ?_
+    fin_cases i
+    exact ha
+  have h := (isBLPosteriorMean_one_dim π Q s0sq s1sq h₀ h₁).blLoss_le
+    (hPSD _ (one_div_pos.mpr h₀).le) (hPSD _ (one_div_pos.mpr h₁).le) ![x]
+  dsimp only
+  convert h using 1 <;>
+    simp [blLoss, Matrix.mulVec, dotProduct, Matrix.cons_val_fin_one, Matrix.of_apply,
+      div_eq_mul_inv] <;> ring
+
+open MeasureTheory ProbabilityTheory
+
+/-- **A Gaussian view as mixed estimation.** Almost surely, the conditional mean of `X`
+given the view `X + ε` minimizes the one-view mixed-estimation loss. The regression formula
+identifies the conditional mean and the matrix optimality theorem certifies the minimum. -/
+theorem isMinOn_blLoss_condExp {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] {X ε : Ω → ℝ}
+    (h : HasGaussianLaw (fun ω ↦ (X ω, ε ω)) P) (hX : Measurable X) (hε : Measurable ε)
+    (hm : P[ε] = 0) (hc : cov[X, ε; P] = 0) (hx : 0 < Var[X; P]) (he : 0 < Var[ε; P]) :
+    ∀ᵐ ω ∂P, IsMinOn (fun y : ℝ ↦ (1 / 2) *
+      ((y - P[X]) ^ 2 / Var[X; P] + (y - (X ω + ε ω)) ^ 2 / Var[ε; P]))
+      Set.univ (P[X | MeasurableSpace.comap (X + ε) inferInstance] ω) := by
+  filter_upwards [condExp_eq_posteriorMean1d h hX hε hm hc hx he] with ω hω
+  rw [hω]
+  exact isMinOn_iff.2 fun y _ ↦ blackLitterman_one_dim_loss_le _ _ _ _ hx he y
 
 end MathFinLib

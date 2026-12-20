@@ -72,7 +72,7 @@ comparable to `1` at all.
 
 ## References
 
-* [K. Bodie and Marcus, *Investments*][BodieKaneMarcus], Ch 10
+* [Z. Bodie, A. Kane and A. J. Marcus, *Investments*][BodieKaneMarcus], Ch 10
 * [Grinold and Kahn, *Active Portfolio Management*][GrinoldKahn1999]
 * [Sortino and van der Meer (1991)][SortinoVanDerMeer1991]
 * [Treynor (1965)][Treynor1965]

@@ -20,10 +20,10 @@ the Markowitz mean–variance problem.
   Cauchy–Schwarz for bilinear forms nonnegative on the diagonal, applied to `Matrix.toBilin'`.
 * `pricedReturn_le_of_kkt`: if `x1` satisfies the KKT stationarity, dual-feasibility and
   complementary-slackness conditions of the risk-penalized QP
-  `min -μ ⬝ᵥ x + (t₁/2) · x ⬝ᵥ (Sig *ᵥ x)` (with `Sig` PSD and `t₁ ≥ 0`; the KKT machinery is
-  that of `MathFinLib.Choice.Portfolio.ConvexQPKKT`), then `x1` maximizes the
-  mean–standard-deviation
-  objective `μ ⬝ᵥ y - t₁·√(x1 ⬝ᵥ (Sig *ᵥ x1)) · √(y ⬝ᵥ (Sig *ᵥ y))` over every feasible `y`.
+  `min -μ ⬝ᵥ x + (t₁/2) · x ⬝ᵥ (Sig *ᵥ x)` with `Sig` PSD and `t₁ ≥ 0`, then `x1` attains
+  a mean–standard-deviation objective
+  `μ ⬝ᵥ y - t₁·√(x1 ⬝ᵥ (Sig *ᵥ x1)) · √(y ⬝ᵥ (Sig *ᵥ y))` at least as large as every feasible
+  `y`. If `x1` is feasible, it is a global maximizer.
   Stationarity, rearranged to `μ = t₁ • Sig *ᵥ x1 + ∑ u k • a k`, turns the return gap into
   `t₁ · (Q - X)` plus the complementary-slackness terms (nonpositive at any feasible `y`, by
   `kkt_complementary_term_nonneg`), and Cauchy–Schwarz bounds the bilinear term `Q`.
@@ -43,8 +43,8 @@ candidates, as `MathFinLib.Choice.Portfolio.ConvexQPKKT` does.
   `|x ⬝ᵥ (Sig *ᵥ y)| ≤ √(x ⬝ᵥ (Sig *ᵥ x)) · √(y ⬝ᵥ (Sig *ᵥ y))`.
 * `pricedReturn_le_of_kkt`: a point `x1` satisfying the KKT stationarity, dual-feasibility and
   complementary-slackness conditions of the risk-penalized quadratic program (with `Sig`
-  positive semidefinite and `t₁ ≥ 0`) maximizes `pricedReturn` over every feasible `y`. It
-  certifies a candidate; KKT necessity is not proved.
+  positive semidefinite and `t₁ ≥ 0`) has `pricedReturn` at least as large as every feasible
+  competitor. A feasible candidate therefore maximizes `pricedReturn`.
 
 ## References
 
@@ -96,8 +96,8 @@ noncomputable def pricedReturn (μ : ι → ℝ) (t₁ : ℝ) (Sig : Matrix ι �
     (x1 y : ι → ℝ) : ℝ :=
   μ ⬝ᵥ y - t₁ * Real.sqrt (x1 ⬝ᵥ (Sig *ᵥ x1)) * Real.sqrt (y ⬝ᵥ (Sig *ᵥ y))
 
-/-- **A mean–variance KKT point maximizes the mean–standard-deviation objective** at the price of
-risk `t₁·√(x1'Σx1)`: if `x1` satisfies the KKT stationarity, dual feasibility and
+/-- A feasible mean–variance KKT point maximizes the mean–standard-deviation objective at the
+price of risk `t₁·√(x1'Σx1)`. If `x1` satisfies stationarity, dual feasibility and
 complementary-slackness conditions of the risk-penalized QP
 `min −μ ⬝ᵥ x + (t₁/2) · x ⬝ᵥ (Sig *ᵥ x)`, with `Sig` positive semidefinite and `t₁ ≥ 0`, then
 for every feasible competitor `y`

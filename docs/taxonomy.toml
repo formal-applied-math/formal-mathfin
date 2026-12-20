@@ -354,6 +354,7 @@ landmarks = [
   "MathFinLib.variance_le_of_lagrangian_FOC",
   "MathFinLib.isTangentPortfolioN_covariance_and_variance_le",
   "MathFinLib.isRiskParity_of_uniform_log_barrier_FOC", "MathFinLib.kkt_sufficient",
+  "MathFinLib.isMinOn_blLoss_condExp", "MathFinLib.existsUnique_cml_mix",
 ]
 
 [[cell]]
@@ -366,7 +367,10 @@ modules = [
   "MathFinLib.Choice.Portfolio.ArbitragePricingTheory",
 ]
 subjects = ["JEL G12", "JEL D53"]
-landmarks = ["MathFinLib.capm_from_market_equilibrium_covariance"]
+landmarks = [
+  "MathFinLib.capm_from_market_equilibrium_covariance",
+  "MathFinLib.variance_singleIndex_portfolio_eq_beta",
+]
 
 [[cell]]
 key = "choice/dynamic"
@@ -430,12 +434,15 @@ blurb = "dependence and diversification, its failure, risk contributions, concen
 modules = [
   "MathFinLib.Risk.VaRSuperadditivity", "MathFinLib.Risk.ComponentVaR", "MathFinLib.Risk.Concentration",
   "MathFinLib.Risk.ConcentrationVariance", "MathFinLib.Risk.EquicorrelationConcentration",
-  "MathFinLib.Risk.GaussianRiskMarkowitz", "MathFinLib.Risk.Additivity",
+  "MathFinLib.Risk.GaussianRiskMarkowitz", "MathFinLib.Risk.PortfolioOptimization",
+  "MathFinLib.Risk.Additivity",
 ]
 subjects = ["MSC 91G70", "JEL G32"]
 landmarks = [
   "MathFinLib.valueAtRisk_sum_bernoulli_superadditive_iff",
   "MathFinLib.sum_componentVaR_eq_valueAtRisk_sub",
+  "MathFinLib.isMinOn_expectedShortfall_iff_lagrangian_FOC",
+  "MathFinLib.hasFDerivAt_valueAtRisk_portfolio_gaussian",
 ]
 
 [[cell]]
@@ -574,6 +581,11 @@ title = "The superhedging price is a coherent risk measure"
 limbs = ["valuation", "risk"]
 node = "thm:premium-is-price"
 title = "The life annuity-due is a contract value"
+
+[[joint]]
+limbs = ["choice", "risk"]
+node = "thm:variance-var-risk-parity"
+title = "Variance risk parity and equal centered component value at risk"
 
 [[joint]]
 limbs = ["choice", "risk"]

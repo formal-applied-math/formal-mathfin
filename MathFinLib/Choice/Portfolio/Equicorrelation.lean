@@ -50,6 +50,8 @@ the equicorrelation matrix. So their common correlation satisfies `−1/(d − 1
 * `posSemidef_equicorrelationMatrix_iff`: for `d ≥ 2`, PSD `⟺ −1/(d − 1) ≤ ρ ≤ 1` (QRM Ex. 6.26).
 * `dotProduct_mulVec_equicorrelation_equal_weights`: the equal-weight variance `ρ + (1 − ρ)/d`, the
   diversification floor of QRM Ex. 6.16.
+* `eq_smul_equicorrelationMatrix`: a matrix of equal diagonal and equicorrelated off-diagonal
+  entries is a scalar multiple of the equicorrelation matrix.
 * `dotProduct_mulVec_covariance_eq_mul_equicorrelation`: an equicorrelated covariance kernel is `σ²`
   times the equicorrelation matrix.
 * `neg_inv_le_and_le_one_of_covariance`: the bound for a common correlation of random variables.
@@ -76,6 +78,18 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {ρ : ℝ}
 i.e. `(1 − ρ)·I + ρ·J`. -/
 def equicorrelationMatrix (n : Type*) [DecidableEq n] (ρ : ℝ) : Matrix n n ℝ :=
   Matrix.of fun i j ↦ if i = j then 1 else ρ
+
+omit [Fintype n] in
+/-- A matrix with common diagonal entry `v` and common off-diagonal entry `ρ v` is
+`v` times the equicorrelation matrix. -/
+lemma eq_smul_equicorrelationMatrix (A : Matrix n n ℝ) (v : ℝ)
+    (hdiag : ∀ i, A i i = v) (hoff : ∀ i j, i ≠ j → A i j = ρ * v) :
+    A = v • equicorrelationMatrix n ρ := by
+  ext i j
+  by_cases hij : i = j
+  · subst j
+    simp [equicorrelationMatrix, hdiag]
+  · simp [equicorrelationMatrix, hij, hoff i j hij, mul_comm]
 
 omit [Fintype n] in
 /-- The equicorrelation matrix is symmetric, hence Hermitian over `ℝ`. -/
@@ -156,13 +170,10 @@ lemma dotProduct_mulVec_covariance_eq_mul_equicorrelation {Ω : Type*} {mΩ : Me
     (w : n → ℝ) :
     w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; μ]) *ᵥ w) =
       σ2 * (w ⬝ᵥ (equicorrelationMatrix n ρ *ᵥ w)) := by
-  have hkernel (i j : n) : cov[X i, X j; μ] = σ2 * equicorrelationMatrix n ρ i j := by
-    by_cases hij : i = j
-    · subst hij
-      simp [equicorrelationMatrix, covariance_self, hX, hvar]
-    · simp [equicorrelationMatrix, hij, hcov i j hij, mul_comm]
-  simp only [hkernel, dotProduct_mulVec_eq_sum, of_apply, mul_sum]
-  exact sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ by ring
+  have hkernel : Matrix.of (fun i j ↦ cov[X i, X j; μ]) = σ2 • equicorrelationMatrix n ρ :=
+    eq_smul_equicorrelationMatrix _ σ2
+      (fun i ↦ (covariance_self (hX i)).trans (hvar i)) hcov
+  rw [hkernel, smul_mulVec, dotProduct_smul, smul_eq_mul]
 
 omit [DecidableEq n] in
 /-- **A common correlation of random variables obeys the equicorrelation bound**: if

@@ -15,6 +15,13 @@ Extension of Laitenberger and Löffler (2006), Propositions 1 and 2.
 Only the implication from individual payment values to P-transversality
 uses Q-transversality. All conditions concern every valuation date.
 
+## Main definitions
+
+* `TV`: the discounted conditional expectation of future firm values tends to zero
+  at every valuation date under the specified measure and discount rates.
+* `SamePayment`: the two valuation rules assign the same present value to an individual
+  future cash flow.
+
 ## Main results
 
 * `perpetual_equivalences`: five equivalent conditions given Q-transversality.
@@ -24,7 +31,9 @@ uses Q-transversality. All conditions concern every valuation date.
 
 * [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
   Theorems 2.2 and 2.3 (background).
-* [J. Laitenberger and A. Löffler, *The structure of the distributions of cash flows and discount rates in multiperiod valuation problems*][LaitenbergerLoeffler2006], Propositions 1 and 2.
+* [J. Laitenberger and A. Löffler, *The structure of the distributions of cash flows and
+  discount rates in multiperiod valuation problems*][LaitenbergerLoeffler2006],
+  Propositions 1 and 2.
 
 ## Tags
 

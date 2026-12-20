@@ -30,6 +30,8 @@ relative volatilities matter for equal-risk allocation.
 
 * `risk_parity_equal_contribution`: at the RP weights, the two assets'
   contributions to portfolio variance are equal.
+* `isRiskParity_riskParityWeightTwo`: the same equal-contribution property stated with
+  `IsRiskParity` and `covTwo`.
 * `isRiskParity_two_iff`: with the covariance matrix `covTwo` (`Choice/Portfolio/Markowitz.lean`)
   and the risk-parity predicate `IsRiskParity` (`Choice/Portfolio/RiskParityFOC.lean`), a long-only
   budget portfolio has equal risk contributions iff `w₁ = σ₂ / (σ₁ + σ₂)`, for every `ρ`:
@@ -38,7 +40,7 @@ relative volatilities matter for equal-risk allocation.
 
 ## References
 
-* [Maillard, Roncalli and Te"iletche, *The properties of equally weighted risk contribution
+* [Maillard, Roncalli and Teïletche, *The properties of equally weighted risk contribution
   portfolios*][MaillardRoncalliTeiletche2010], §2
 
 ## Tags
@@ -70,6 +72,21 @@ theorem risk_parity_equal_contribution (σ₁ σ₂ ρ : ℝ)
   rw [show σ₂ + σ₁ = σ₁ + σ₂ from by ring]
   field_simp
   ring
+
+/-- The inverse-volatility weights have equal variance contributions under the shared
+two-asset covariance matrix. -/
+theorem isRiskParity_riskParityWeightTwo (σ₁ σ₂ ρ : ℝ) (hσ : σ₁ + σ₂ ≠ 0) :
+    IsRiskParity (covTwo σ₁ σ₂ ρ)
+      ![riskParityWeightTwo σ₁ σ₂, riskParityWeightTwo σ₂ σ₁] := by
+  have h01 : riskContribution (covTwo σ₁ σ₂ ρ)
+        ![riskParityWeightTwo σ₁ σ₂, riskParityWeightTwo σ₂ σ₁] 0 =
+      riskContribution (covTwo σ₁ σ₂ ρ)
+        ![riskParityWeightTwo σ₁ σ₂, riskParityWeightTwo σ₂ σ₁] 1 := by
+    simpa [riskContribution, Matrix.mulVec, dotProduct, covTwo, Fin.sum_univ_two, mul_assoc,
+      mul_left_comm, mul_comm] using risk_parity_equal_contribution σ₁ σ₂ ρ hσ
+  intro i j
+  fin_cases i <;> fin_cases j
+  exacts [rfl, h01, h01.symm, rfl]
 
 /-- **Risk-parity weights sum to one**: `w₁ + w₂ = 1`. -/
 lemma riskParity_weights_sum_one (σ₁ σ₂ : ℝ) (hσ : σ₁ + σ₂ ≠ 0) :

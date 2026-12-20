@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Risk.Concentration
-public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
+public import MathFinLib.Choice.Portfolio.Equicorrelation
 
 /-!
 # Equicorrelated variance is concentration plus a systematic floor
@@ -42,6 +42,7 @@ remains. A certified unification of two known textbook facts, not new finance.
   invested.
 * `dotProduct_mulVec_equicorrelated_ge`, `dotProduct_mulVec_equicorrelated_equal_weights`: equal
   weights minimize the variance of a fully invested equicorrelated portfolio (`ρ ≤ 1`, `v ≥ 0`).
+* `isMinOn_dotProduct_mulVec_equicorrelated`: the same optimum on the budget set.
 * `mul_le_dotProduct_mulVec_equicorrelated`: the systematic floor `ρ v ≤ Var(w)`.
 
 ## References
@@ -69,26 +70,8 @@ theorem dotProduct_mulVec_equicorrelated_eq_herfindahl (w : ι → ℝ) (σ : Ma
     (h_var : ∀ i, σ i i = v) (h_cov : ∀ i j, i ≠ j → σ i j = ρ * v) :
     w ⬝ᵥ (σ *ᵥ w) = v * ((1 - ρ) * herfindahl Finset.univ w + ρ * (∑ i, w i) ^ 2) := by
   classical
-  have hterm (i j : ι) : w i * w j * σ i j =
-      ρ * v * (w i * w j) + (1 - ρ) * v * (if i = j then w i * w j else 0) := by
-    by_cases hij : i = j
-    · subst hij
-      rw [h_var i, ite_eq_left rfl]
-      ring
-    · rw [h_cov i j hij, ite_eq_right hij]
-      ring
-  have hdiag (i : ι) : ∑ j, (if i = j then w i * w j else 0) = w i ^ 2 := by
-    rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ i), sq]
-  calc w ⬝ᵥ (σ *ᵥ w)
-      = ∑ i, ∑ j, (ρ * v * (w i * w j) + (1 - ρ) * v * (if i = j then w i * w j else 0)) := by
-        rw [dotProduct_mulVec_eq_sum]
-        exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ hterm i j
-    _ = ρ * v * ∑ i, ∑ j, w i * w j + (1 - ρ) * v * ∑ i, w i ^ 2 := by
-        simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
-        rw [Finset.sum_congr rfl fun i _ ↦ hdiag i]
-    _ = v * ((1 - ρ) * herfindahl Finset.univ w + ρ * (∑ i, w i) ^ 2) := by
-        rw [herfindahl, sq (∑ i, w i), Finset.sum_mul_sum]
-        ring
+  rw [eq_smul_equicorrelationMatrix σ v h_var h_cov, smul_mulVec, dotProduct_smul, smul_eq_mul,
+    dotProduct_mulVec_equicorrelation, herfindahl]
 
 /-- For fully invested weights the equicorrelated variance is `v · ((1 − ρ) · HHI(w) + ρ)`. -/
 theorem dotProduct_mulVec_equicorrelated_of_sum_eq_one (h_var : ∀ i, σ i i = v)
@@ -115,10 +98,19 @@ theorem dotProduct_mulVec_equicorrelated_equal_weights [Nonempty ι] (h_var : �
     (h_cov : ∀ i j, i ≠ j → σ i j = ρ * v) :
     (fun _ ↦ (Fintype.card ι : ℝ)⁻¹) ⬝ᵥ (σ *ᵥ fun _ ↦ (Fintype.card ι : ℝ)⁻¹) =
       v * ((1 - ρ) / Fintype.card ι + ρ) := by
-  have hc : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
-  rw [dotProduct_mulVec_equicorrelated_eq_herfindahl _ σ v ρ h_var h_cov, herfindahl]
-  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  field_simp
+  classical
+  rw [eq_smul_equicorrelationMatrix σ v h_var h_cov, smul_mulVec, dotProduct_smul, smul_eq_mul,
+    dotProduct_mulVec_equicorrelation_equal_weights, add_comm ρ]
+
+/-- Equal weights minimize the equicorrelation quadratic form among all fully invested
+portfolios, including those with short positions. -/
+theorem isMinOn_dotProduct_mulVec_equicorrelated [Nonempty ι] (hv : 0 ≤ v) (hρ : ρ ≤ 1)
+    (h_var : ∀ i, σ i i = v) (h_cov : ∀ i j, i ≠ j → σ i j = ρ * v) :
+    IsMinOn (fun w ↦ w ⬝ᵥ (σ *ᵥ w)) {w | ∑ i, w i = 1}
+      (fun _ ↦ (Fintype.card ι : ℝ)⁻¹) := by
+  refine isMinOn_iff.2 fun w hw ↦ ?_
+  rw [dotProduct_mulVec_equicorrelated_equal_weights h_var h_cov]
+  exact dotProduct_mulVec_equicorrelated_ge h_var h_cov hw hv hρ
 
 /-- **The systematic floor**: for `v ≥ 0` and `ρ ≤ 1`, no fully invested equicorrelated portfolio,
 however diversified, has variance below `ρ v`. -/
