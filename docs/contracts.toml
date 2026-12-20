@@ -169,8 +169,8 @@ class = "linear"
 pays = "S_T − F at T"
 status = ["W"]
 lean = ["MathFinLib.Contracts.forward"]
-library = ["MathFinLib.Contracts.value_forward_of_martingale", "MathFinLib.storageForward_from_no_arbitrage", "MathFinLib.schwartzFuturesPrice_eq_integral"]
-have = "`value_forward_of_martingale`, `storageForward_from_no_arbitrage`, `schwartzFuturesPrice_eq_integral`"
+library = ["MathFinLib.Contracts.value_forward_of_martingale", "MathFinLib.storageForward_from_no_arbitrage", "MathFinLib.schwartzFuturesPrice_eq_integral", "MathFinLib.price_bondForward_eq_zero_iff", "MathFinLib.bondForwardDeliveryPrice_eq_formula"]
+have = "Forward value under the martingale law, storage carry, Schwartz futures and bond-forward cash-and-carry"
 targets = "F = S₀e^{(r−q)T} as a market theorem with the carry leg; the Schwartz forward curve"
 nodes = ["thm:put-call-parity", "thm:schwartz-commodity-futures"]
 
@@ -371,7 +371,7 @@ name = "Option on a futures (Black-76)"
 class = "european"
 pays = "(F_T − K)⁺"
 status = ["U"]
-library = ["MathFinLib.black76CallPrice", "MathFinLib.black_futures_eq_black76CallPrice"]
+library = ["MathFinLib.Contracts.europeanCall", "MathFinLib.black76CallPrice", "MathFinLib.black_futures_eq_black76CallPrice"]
 have = "`black_futures_eq_black76CallPrice` identifies the discounted lognormal futures-call payoff with the canonical contract value"
 targets = "A dynamic futures market whose pricing measure gives the required terminal law"
 nodes = ["thm:black76-caplet"]
@@ -433,9 +433,9 @@ name = "FX option (Garman–Kohlhagen)"
 class = "multi-asset"
 pays = "(X_T − K)⁺"
 status = ["U"]
-library = ["MathFinLib.bsGarmanCallFormula"]
-have = "`bsGarmanCallFormula` (formula)"
-targets = "Garman–Kohlhagen as a two-currency price; a call in one currency is a put in the other"
+library = ["MathFinLib.Contracts.europeanCall", "MathFinLib.bsGarmanCallPrice", "MathFinLib.bsGarmanCallPrice_eq_formula"]
+have = "The Garman normal form values the canonical call at the prepaid-forward spot and discounted strike"
+targets = "The Garman–Kohlhagen value in a two-currency traded market and the change-of-currency parity"
 nodes = ["def:fx-forward", "frontier:thm:siegel-paradox"]
 
 [[contract]]

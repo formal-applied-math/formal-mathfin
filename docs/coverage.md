@@ -6485,7 +6485,9 @@ forward-index SDE with the combined variance identity remains in #605.
 
 The canonical Black–Scholes call and put value the same contracts used for parity, bounds,
 hedging and implied-volatility inversion. The normalized Black call is shared between the
-SVI surface and the tilted Dupire smile. The jump-diffusion mixtures integrate that same
+SVI surface and the tilted Dupire smile.
+`MathFinLib.Models.LocalVol.SVIComparison` gives the equality of their density factors
+where the variance, slope and curvature match. The jump-diffusion mixtures integrate that same
 vanilla value at the adjusted spot, and the Merton market gives its Poisson-series formula
 on the positive-parameter domain. The full-monitoring down-and-out price identifies
 the image formula for zero dividend yield and a barrier at or below strike. Partial-time
