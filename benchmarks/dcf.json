@@ -306,7 +306,7 @@
     },
     {
       "id": "mf-dcf-miles-ezzell-constant-value-exists",
-      "name": "Existence of perpetual Miles–Ezzell market values",
+      "name": "Existence of a transversal solution of the perpetual Miles–Ezzell recursion",
       "description": "Under constant conditional growth below the tax-adjusted rate, nonnegative gross growth and a positive adjusted gross rate, the stated multiple of adapted integrable unlevered cash flows is integrable, adapted, satisfies the adjusted pricing recursion and has vanishing adjusted continuation.",
       "code": {
         "lean": "import MathFinLib.Pricing.DCF.MilesEzzellExistence\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {M : Measure Ω} [IsProbabilityMeasure M]\n  {F : Filtration ℕ m} {CF : ℕ → Ω → ℝ} {g k A : ℕ → ℝ}\n\ntheorem dcf_milesEzzell_constant_value_exists\n    {τ : ℝ → ℝ} {Bu Xu : ℕ → Ω → ℝ} {gQ r τ₀ l : ℝ}\n    (hCF : ∀ i, Integrable (firmCashFlowAfterTax τ Bu Xu i) M)\n    (hknown : ∀ i, Measurable[F i] (firmCashFlowAfterTax τ Bu Xu i))\n    (hg : ∀ i, M[firmCashFlowAfterTax τ Bu Xu (i+1) | F i] =ᵐ[M]\n      (1+gQ) • firmCashFlowAfterTax τ Bu Xu i)\n    (hg0 : 0 ≤ 1+gQ) (hb : 0 < 1+(r-τ₀*r*l)) (hgb : gQ < r-τ₀*r*l) :\n    (∀ i, Integrable ((((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu i)) M) ∧\n    (∀ i, Measurable[F i] ((((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu i))) ∧\n    (∀ i, (1+(r-τ₀*r*l)) • (((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu i) =ᵐ[M]\n      M[firmCashFlowAfterTax τ Bu Xu (i+1) + (((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu (i+1)) | F i]) ∧\n    (∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>\n      (M[(((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu (t+n)) | F t]) ω /\n        discountDenom (fun _ => r-τ₀*r*l) t (t+n)) atTop (𝓝 0)) := by\n  exact MathFinLib.DCF.milesEzzell_constant_value_exists hCF hknown hg hg0 hb hgb\n"
@@ -327,7 +327,7 @@
     {
       "id": "mf-dcf-miles-ezzell-residual-identity",
       "name": "Miles–Ezzell residual identity",
-      "description": "Given the one-period pricing and change-of-measure identities and a nonzero levered value, the WACC equals the Miles–Ezzell rate plus the stated correction for an integrable continuation residual.",
+      "description": "Given the one-period pricing and change-of-measure identities and a nonzero levered value, the WACC equals the Miles–Ezzell rate plus the stated correction for an integrable next-date residual in the assumed decomposition.",
       "code": {
         "lean": "import MathFinLib.Pricing.DCF.MilesEzzellResidual\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]\n  {F : Filtration ℕ m} {CF W : ℕ → Ω → ℝ} {H : Ω → ℝ}\n  {t : ℕ} {a b k B : ℝ}\n\ntheorem dcf_milesEzzell_residual_identity\n    {τ : ℝ → ℝ} {Bu Xu : ℕ → Ω → ℝ} {r τ₀ l : ℝ}\n    (hequiv : MathFinLib.IsEquivProbMeasure P Q)\n    (hk : 1+k ≠ 0) (hr : 1+r ≠ 0)\n    (hWne : ∀ᵐ ω ∂P, W t ω ≠ 0)\n    (hCP : Integrable (firmCashFlowAfterTax τ Bu Xu (t+1)) P)\n    (hCQ : Integrable (firmCashFlowAfterTax τ Bu Xu (t+1)) Q)\n    (hHP : Integrable H P) (hHQ : Integrable H Q)\n    (hdec : W (t+1) =ᵐ[Q] B • firmCashFlowAfterTax τ Bu Xu (t+1) + H)\n    (hc : Q[firmCashFlowAfterTax τ Bu Xu (t+1) | F t] =ᵐ[Q]\n      ((1+r)/(1+k)) • P[firmCashFlowAfterTax τ Bu Xu (t+1) | F t])\n    (hw : (1+(r-τ₀*r*l)) • W t =ᵐ[Q]\n      Q[firmCashFlowAfterTax τ Bu Xu (t+1) + W (t+1) | F t]) :\n    waccCostOfCapital P F τ Bu Xu W t =ᵐ[P] fun ω =>\n      (1+k)*(1+(r-τ₀*r*l))/(1+r)-1 +\n        ((P[H | F t]) ω - ((1+k)/(1+r)) * (Q[H | F t]) ω) / W t ω := by\n  exact MathFinLib.DCF.milesEzzell_residual_identity hequiv hk hr hWne hCP hCQ hHP hHQ hdec hc hw\n"
       },
@@ -340,7 +340,7 @@
           }
         ],
         "formalization_status": "full",
-        "formalization_scope": "Infinite-horizon extension or illustration of the cited background, not a claim that the book states this version. Given the one-period pricing and change-of-measure identities and a nonzero levered value, the WACC equals the Miles–Ezzell rate plus the stated correction for an integrable continuation residual."
+        "formalization_scope": "Infinite-horizon extension or illustration of the cited background, not a claim that the book states this version. Given the one-period pricing and change-of-measure identities and a nonzero levered value, the WACC equals the Miles–Ezzell rate plus the stated correction for an integrable next-date residual in the assumed decomposition."
       },
       "domain": "mathematical_finance"
     },

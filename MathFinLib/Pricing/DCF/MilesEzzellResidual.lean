@@ -8,17 +8,17 @@ module
 public import MathFinLib.Pricing.DCF.AdjustmentFormulas
 
 /-!
-# Miles–Ezzell with a continuation residual
+# Miles–Ezzell with a one-period residual
 
-The local one-period identity does
-not require a vanishing adjusted continuation. The price-dividend ratio
-component can be obtained from the convergent adjusted cash-flow series;
-the remaining value component is left explicit.
+At the next date, write firm value as a deterministic multiple of cash flow
+plus an integrable remainder `H`. This decomposition is an input to the local
+identity. Identifying `H` with the limit of a discounted continuation requires
+a separate argument. The identity allows nonzero adjusted continuation.
 
 ## Main results
 
 * `costOfCapital_residual_adjustment`: the exact return correction for a
-  continuation residual.
+  next-date residual.
 * `milesEzzell_residual_identity`: its firm-income-tax specialization.
 
 ## References

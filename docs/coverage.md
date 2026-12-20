@@ -24,6 +24,34 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Infinite-horizon valuation and market-value financing
+
+Andreas Löffler’s nine entries in `benchmarks/dcf.json` extend the finite-horizon pricing
+arguments. The limits refer to a specified measure and discount account. Under the
+pricing recursion, two integrable price processes for the same cash flows can be compared
+with a fixed reference whose discounted conditional continuation vanishes. Agreement
+with that reference is equivalent to the same limit for the candidate. This argument
+allows signed payments and nonzero deterministic gross factors.
+
+For equivalent laws, the perpetual equivalences require both recursions, the stated cash-flow
+growth and nonvanishing hypotheses, positive gross factors and pricing-law transversality.
+The exit-tree example computes conditional averages directly on the observed atoms.
+It supplies positive normalized masses and distinguishes the two continuation limits.
+The example itself uses explicit sums. The general equivalences use Mathlib conditional
+expectation.
+
+The market-value financing results distinguish the adjusted pricing recursion from a
+complete tax model. At constant rates the existence theorem constructs a transversal
+solution of that recursion. Positivity needs further hypotheses. The one-period
+Miles–Ezzell correction keeps an integrable remainder at the next date. Identification
+of that remainder with a limiting continuation is a separate step. The deterministic
+family `1 + c (23/20)^t` illustrates why discounting at the ordinary rate can leave the
+choice of value unresolved.
+
+The finite results and the source-specific gaps below retain their own scopes. The
+extensions use Kruschwitz and Löffler, chapters 1 and 2, and Laitenberger and Löffler
+(2006), Propositions 1 and 2, as background.
+
 ## Remaining reduced cores
 
 Each row names the conclusion that is still missing. Related proofs in the library can
@@ -263,11 +291,12 @@ range [-1, 1] for every copula (`neg_one_le_kendallTau`, `IsCopula.kendallTau_le
 values 1, -1 and 0 at the comonotone, countermonotone and independence copulas
 (`kendallTau_comonotoneCopula`, `kendallTau_countermonotoneCopula`,
 `kendallTau_independenceCopula`), and linearity on the Farlie-Gumbel-Morgenstern family with
-value 2*theta/9 (`kendallTau_fgmCopula`), so the family reaches only |tau| <= 2/9. Spearman's
+value 2*theta/9 for |theta| <= 1 (`kendallTau_fgmCopula`), so the family reaches only |tau| <= 2/9. Spearman's
 rho for the same family was already in `CopulaFamilies.lean`; this is the tau companion.
 
 Attainable lognormal correlations (`LognormalCorrelation.lean`): for X = exp(s1 Z1) and
-Y = exp(s2 Z2) with Z1, Z2 standard normal, whatever the coupling of (Z1, Z2) the covariance of
+Y = exp(s2 Z2) with Z1, Z2 standard normal and s1, s2 positive,
+under any coupling of (Z1, Z2) the covariance of
 the exponential pair lies between the anti-diagonal (countermonotone) value
 exp((s1 - s2)^2/2) - exp((s1^2 + s2^2)/2) and the diagonal (comonotone) value
 exp((s1 + s2)^2/2) - exp((s1^2 + s2^2)/2) (`dualCoupling_le_cov_exp_pair`,
@@ -278,12 +307,11 @@ the standard normal and `Phi_neg` - and applies the covariance monotonicity in t
 distribution function (`covariance_le_covariance_of_cdf_le`) to the log-transformed quadrants.
 Dividing by the positive standard deviations gives the correlation bounds of eq. 18.3
 (`corr_exp_stdNormalPair_bounds`, positive volatilities). Under the Gaussian coupling with
-parameter r the covariance is exp((s1^2 + s2^2 + 2 r s1 s2)/2) - exp((s1^2 + s2^2)/2)
+r^2 <= 1 and nonzero s1 and s2, the covariance is exp((s1^2 + s2^2 + 2 r s1 s2)/2) - exp((s1^2 + s2^2)/2)
 (`cov_exp_pair_bivariateNormalLaw`, through `map_linear_bivariateNormalLaw`) and the Pearson
 correlation is (exp(r s1 s2) - 1)/sqrt((exp(s1^2) - 1)(exp(s2^2) - 1))
-(`corr_lognormal_gaussianCoupling`, eq. 18.4), which is in general not r (they agree at
-r = 0) - the coupling parameter and the
-Pearson correlation of the lognormals it produces are different numbers.
+(`corr_lognormal_gaussianCoupling`, eq. 18.4), which can differ from r.
+At r = 0 the formula gives zero.
 
 Not proved: the identification of the two extreme couplings' copulas with the comonotone and
 countermonotone copulas (their joint distribution functions are computed directly instead);

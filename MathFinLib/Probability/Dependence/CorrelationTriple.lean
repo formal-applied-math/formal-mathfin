@@ -35,8 +35,9 @@ or any triple failing either clause. That application to square-integrable retur
 it composes with.
 
 The equicorrelated case, where the off-diagonal entries share one value, is
-`posSemidef_equicorrelationMatrix_iff` in `Equicorrelation.lean`; there the determinant
-condition reads $-1/2 \le r_{12} \le 1$.
+`posSemidef_equicorrelationMatrix_iff` in `Equicorrelation.lean`; positive semidefiniteness
+then reads $-1/2 \le r_{12} \le 1$. The determinant alone, $(1-r_{12})^2(1+2r_{12})$,
+also allows $r_{12}>1$.
 
 ## Main definitions
 

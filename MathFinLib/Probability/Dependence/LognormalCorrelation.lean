@@ -12,27 +12,27 @@ public import MathFinLib.Probability.Gaussian.StandardNormal
 /-!
 # Attainable correlations of two lognormals
 
-Let $X = e^{\sigma_1 Z_1}$ and $Y = e^{\sigma_2 Z_2}$ with $Z_1, Z_2$ standard normal. Whatever
-the coupling of $(Z_1, Z_2)$, the Pearson correlation of $(X, Y)$ is bounded between the
+Let $X = e^{\sigma_1 Z_1}$ and $Y = e^{\sigma_2 Z_2}$ with $Z_1, Z_2$ standard normal.
+For positive $\sigma_1, \sigma_2$ and any coupling of $(Z_1, Z_2)$, the Pearson
+correlation of $(X, Y)$ is bounded between the
 countermonotone and comonotone values (Bagaria, Theorem 18.2, eq. (18.3)):
 
 $$\frac{e^{-\sigma_1\sigma_2} - 1}{\sqrt{(e^{\sigma_1^2} - 1)(e^{\sigma_2^2} - 1)}} \le
 \mathrm{Corr}(X, Y) \le
 \frac{e^{\sigma_1\sigma_2} - 1}{\sqrt{(e^{\sigma_1^2} - 1)(e^{\sigma_2^2} - 1)}},$$
 
-and the Gaussian coupling of parameter $r$ realizes
+and for $r^2 \le 1$ and nonzero $\sigma_1, \sigma_2$, the Gaussian coupling of parameter $r$ realizes
 (`corr_lognormal_gaussianCoupling`, eq. (18.4))
 
 $$\mathrm{Corr}(X, Y) =
-\frac{e^{r\,\sigma_1\sigma_2} - 1}{\sqrt{(e^{\sigma_1^2} - 1)(e^{\sigma_2^2} - 1)}},$$
+\frac{e^{r\,\sigma_1\sigma_2} - 1}{\sqrt{(e^{\sigma_1^2} - 1)(e^{\sigma_2^2} - 1)}}.$$
 
-which is in general not $r$: the parameter of the Gaussian coupling and the Pearson
-correlation of the two lognormals it produces are different numbers (they agree at $r = 0$),
-and the gap grows with the volatilities.
+The Pearson correlation depends on the volatilities as well as the Gaussian coupling
+parameter $r$. It can differ from $r$, though the formula gives zero at $r = 0$.
 
-The proof follows the printed argument. The marginals fix every moment of $(X, Y)$ except
-$E[XY]$, so the correlation is monotone in it, and the extremes of $E[XY]$ over couplings with
-given margins are attained by the diagonal coupling $(Z, Z)$ and the anti-diagonal coupling
+The marginals fix the means and variances. Only $E[XY]$ varies among the moments used
+to compute the correlation. The correlation increases with this cross moment. Its extremes over
+couplings with given margins are attained by the diagonal coupling $(Z, Z)$ and the anti-diagonal coupling
 $(Z, -Z)$: the joint distribution function of any coupling is squeezed between the $\min$ and
 $\max(\cdot + \cdot - 1, 0)$ forms of the two, and covariance is monotone in the joint
 distribution function (`covariance_le_covariance_of_cdf_le`, the covariance shape of the

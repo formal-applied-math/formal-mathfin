@@ -17,7 +17,9 @@ risk-free rate is 1/5, the tax rate and debt ratio are 1/2, and the
 unlevered cash flow is 3/20. The adjusted gross factor is 23/20.
 The family of values has ordinary risk-free transversality, but only
 the member with zero continuation residual has adjusted transversality.
-Here the Miles–Ezzell adjustment itself remains valid.
+The adjusted recursion holds for every real coefficient. For c ≥ 0 the
+value stays positive, so one may also divide by the value to recover a rate.
+For a negative coefficient the value may vanish at a valuation date.
 
 ## Main definitions
 
