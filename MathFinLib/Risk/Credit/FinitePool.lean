@@ -61,8 +61,10 @@ is exactly that law.
   whose closed form is the large-pool limit), and the second moment of the finite portfolio with
   its decomposition (his eq. (9)).
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 25: the number of defaults
-  among `n` names given the factor follows a binomial law (his eq. 25.5; the slide text carries
-  the equation numbers, and the printed form was verified against the van der Burgt preprint).
+  among `n` names given the factor follows a binomial law.
+* [J. C. Hull, *Options, Futures, and Other Derivatives, 11th edition, lecture
+  slides*][HullOFOD11eSlides], ch. 25: the slide text carries the equation number (his eq. 25.5;
+  the printed form was verified against the van der Burgt preprint).
 
 ## Tags
 
