@@ -528,7 +528,7 @@ end MathFinLib
 
 namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory Set Filter Topology
+open MeasureTheory ProbabilityTheory Real Set Filter Topology
 
 /-- **Sending the first threshold to `+∞` recovers the second margin**: `N₂(a, b; r) → Φ(b)` as
 `a → ∞`, for every `r`. The quadrants `(-∞, a] × (-∞, b]` increase to `ℝ × (-∞, b]`
