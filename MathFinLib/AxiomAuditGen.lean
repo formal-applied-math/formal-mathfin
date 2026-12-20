@@ -4333,10 +4333,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasDerivAt_bachelierV_sigma
 
-/-- info: 'MathFinLib.hasDerivAt_black76CallFormula_spot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.hasDerivAt_black76CallFormula_spot
-
 /-- info: 'MathFinLib.hasDerivAt_black76CallPrice_F' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasDerivAt_black76CallPrice_F
@@ -4352,6 +4348,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.hasDerivAt_black76CallPrice_sigma' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasDerivAt_black76CallPrice_sigma
+
+/-- info: 'MathFinLib.hasDerivAt_black76CallPrice_spot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_black76CallPrice_spot
 
 /-- info: 'MathFinLib.hasDerivAt_bondPortfolioDur_r' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4441,9 +4441,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasDerivAt_bsDivCallPrice_tau
 
-/-- info: 'MathFinLib.hasDerivAt_bsDivPutFormula_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutPrice_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.hasDerivAt_bsDivPutFormula_S
+#print axioms MathFinLib.hasDerivAt_bsDivPutPrice_S
 
 /-- info: 'MathFinLib.hasDerivAt_bsPutPrice_K' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6433,13 +6433,13 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tendsto_bisectMid_valueAtRisk
 
-/-- info: 'MathFinLib.tendsto_bsCallFormula_S_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.tendsto_bsCallFormula_S_atTop
-
 /-- info: 'MathFinLib.tendsto_bsCallFormula_gbm_payoff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tendsto_bsCallFormula_gbm_payoff
+
+/-- info: 'MathFinLib.tendsto_bsCallPrice_S_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsCallPrice_S_atTop
 
 /-- info: 'MathFinLib.tendsto_bsCallPrice_sigma_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

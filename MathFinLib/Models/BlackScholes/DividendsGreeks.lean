@@ -35,7 +35,7 @@ and derive the Greeks via existing call Greeks at effective drift `r − q`.
   `hasDerivAt_bsDivCallFormula_q` is `≤ 0` for `S, τ ≥ 0`; `antitone_bsDivCallFormula_q` — so,
   for `K, σ, τ, S > 0`, the call price is non-increasing in the dividend yield.
 * `bsDivPutFormula`, `bsDivPutFormula_eq_bsDivCallFormula` — the dividend-adjusted put and
-  put-call parity with yield `q` (Hull §17.4): `P_q = V_q − S e^{-qτ} + K e^{-rτ}`.
+  put-call parity with yield `q` (Hull §17.3): `P_q = V_q − S e^{-qτ} + K e^{-rτ}`.
 * `hasDerivAt_bsDivPutFormula_q`, `bsDivPutFormula_psi_nonneg` — put psi
   `∂_q P_q = S τ e^{-qτ} Φ(−d₁')`, and that formula is `≥ 0` for `S, τ ≥ 0`;
   `monotone_bsDivPutFormula_q` — so, for `K, σ, τ, S > 0`, the put price is non-decreasing
@@ -48,10 +48,13 @@ and derive the Greeks via existing call Greeks at effective drift `r − q`.
   `S`), put vega `∂_σ P_q = e^{-qτ} S ϕ(d₁') √τ`, put rho `∂_r P_q = −τ K e^{-rτ} Φ(−d₂')`, and
   put theta `∂_τ P_q = e^{-qτ} σ S ϕ(d₁')/(2√τ) + q S e^{-qτ} Φ(−d₁') − r K e^{-rτ} Φ(−d₂')`
   (`∂_τ` form; the calendar theta of the printed Greek table is its negative).
+* `hasDerivAt_bsDivPutPrice_S`, `hasDerivAt_deriv_bsDivPutPrice_S`,
+  `hasDerivAt_bsDivPutPrice_sigma`, `hasDerivAt_bsDivPutPrice_r`, and
+  `hasDerivAt_bsDivPutPrice_tau` give these derivatives for the canonical contract value.
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 17.1 (the Merton prices);
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §17.3, eqs. (17.4)–(17.5),
   ch. 19, Table 19.6 (the Greek letters of an asset providing a yield at rate `q`)
 
 ## Tags
@@ -458,5 +461,54 @@ lemma hasDerivAt_bsDivPutFormula_tau {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ
     rw [← hexp]
     ring
   exact hfun ▸ hv ▸ h
+
+/-! ### Derivatives of the dividend-adjusted put value -/
+
+/-- The spot derivative of the dividend-adjusted put value. -/
+theorem hasDerivAt_bsDivPutPrice_S {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    HasDerivAt (fun s ↦ bsDivPutPrice K r q σ s τ)
+      (-(Real.exp (-(q * τ)) * Phi (-bsd1 S K (r - q) σ τ))) S :=
+  (hasDerivAt_bsDivPutFormula_S hK hσ hS hτ).congr_of_eventuallyEq <|
+    (eventually_gt_nhds hS).mono fun _ hs ↦ bsDivPutPrice_eq_formula hs hK hσ hτ
+
+/-- The second spot derivative of the dividend-adjusted put value. -/
+theorem hasDerivAt_deriv_bsDivPutPrice_S {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    HasDerivAt (deriv fun s ↦ bsDivPutPrice K r q σ s τ)
+      (Real.exp (-(q * τ)) * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ)
+        / (S * σ * Real.sqrt τ)) S := by
+  refine (hasDerivAt_deriv_bsDivPutFormula_S hK hσ hS hτ).congr_of_eventuallyEq ?_
+  have hEq : (fun s ↦ bsDivPutPrice K r q σ s τ) =ᶠ[𝓝 S]
+      (fun s ↦ bsDivPutFormula K r q σ s τ) :=
+    (eventually_gt_nhds hS).mono fun _ hs ↦ bsDivPutPrice_eq_formula hs hK hσ hτ
+  exact hEq.deriv
+
+/-- The volatility derivative of the dividend-adjusted put value. -/
+theorem hasDerivAt_bsDivPutPrice_sigma {K r q : ℝ} (hK : 0 < K)
+    {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (fun s ↦ bsDivPutPrice K r q s S τ)
+      (Real.exp (-(q * τ)) * S * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ) * Real.sqrt τ) σ :=
+  (hasDerivAt_bsDivPutFormula_sigma hK hS hσ hτ).congr_of_eventuallyEq <|
+    (eventually_gt_nhds hσ).mono fun _ hs ↦ bsDivPutPrice_eq_formula hS hK hs hτ
+
+/-- The rate derivative of the dividend-adjusted put value. -/
+theorem hasDerivAt_bsDivPutPrice_r {K q σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
+    {S : ℝ} (hS : 0 < S) (r : ℝ) :
+    HasDerivAt (fun r' ↦ bsDivPutPrice K r' q σ S τ)
+      (-(τ * K * Real.exp (-(r * τ)) * Phi (-bsd2 S K (r - q) σ τ))) r :=
+  (hasDerivAt_bsDivPutFormula_r hK hσ hτ hS r).congr_of_eventuallyEq <|
+    .of_forall fun _ ↦ bsDivPutPrice_eq_formula hS hK hσ hτ
+
+/-- The time to maturity derivative of the dividend-adjusted put value. -/
+theorem hasDerivAt_bsDivPutPrice_tau {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    HasDerivAt (fun t ↦ bsDivPutPrice K r q σ S t)
+      (Real.exp (-(q * τ)) * (σ * S * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ)
+          / (2 * Real.sqrt τ))
+        + q * S * Real.exp (-(q * τ)) * Phi (-bsd1 S K (r - q) σ τ)
+        - r * K * Real.exp (-(r * τ)) * Phi (-bsd2 S K (r - q) σ τ)) τ :=
+  (hasDerivAt_bsDivPutFormula_tau hK hσ hS hτ).congr_of_eventuallyEq <|
+    (eventually_gt_nhds hτ).mono fun _ ht ↦ bsDivPutPrice_eq_formula hS hK hσ ht
 
 end MathFinLib

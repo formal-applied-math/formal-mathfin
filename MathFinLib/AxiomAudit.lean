@@ -5572,3 +5572,53 @@ Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.hasDerivAt_black76CallFormula_spot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasDerivAt_black76CallFormula_spot
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutPrice_S' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutPrice_S
+
+/-- info: 'MathFinLib.hasDerivAt_deriv_bsDivPutPrice_S' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_deriv_bsDivPutPrice_S
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutPrice_sigma' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutPrice_sigma
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutPrice_r' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutPrice_r
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutPrice_tau' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutPrice_tau
+
+/-- info: 'MathFinLib.tendsto_bsCallPrice_S_atTop' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsCallPrice_S_atTop
+
+/-- info: 'MathFinLib.tendsto_bsCallPrice_S_zero' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsCallPrice_S_zero
+
+/-- info: 'MathFinLib.tendsto_bsCallPrice_tau_atTop' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsCallPrice_tau_atTop
+
+/-- info: 'MathFinLib.black76CallPrice_eq_bsDivCallPrice' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.black76CallPrice_eq_bsDivCallPrice
+
+/-- info: 'MathFinLib.hasDerivAt_black76CallPrice_spot' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_black76CallPrice_spot

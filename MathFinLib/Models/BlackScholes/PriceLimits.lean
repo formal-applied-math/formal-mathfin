@@ -1,11 +1,12 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
 public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Models.BlackScholes.Price
 public import MathFinLib.Probability.Gaussian.NormalTail
 
 /-!
@@ -14,8 +15,8 @@ public import MathFinLib.Probability.Gaussian.NormalTail
 The spot and maturity limits of the call closed form `bsCallFormula`, completing the
 volatility limits `tendsto_bsCallFormula_sigma_atTop` of
 `MathFinLib/Models/BlackScholes/ImpliedVolatility.lean` and `tendsto_bsCallFormula_sigma_zero`
-of `MathFinLib/Models/BlackScholes/ImpliedVolExistence.lean`: as the spot `S → ∞` the call tends
-to its forward-adjusted intrinsic value `S − K e^{−rτ}`; as
+of `MathFinLib/Models/BlackScholes/ImpliedVolExistence.lean`: as the spot `S → ∞` the difference
+between the call and its forward-adjusted intrinsic value `S − K e^{−rτ}` tends to zero; as
 `S → 0⁺` it tends to `0`; and as the maturity `τ → ∞` with `r > 0` it tends to the spot `S`. Each
 limit composes the tails of the standard normal distribution function with the `d₁`, `d₂` arguments.
 The deep-in-the-money rate comes from the Mills bound `-x Φ(x) ≤ φ(x)` transported by the
@@ -28,14 +29,17 @@ bound by `eᵏ φ(d₋) = φ(d₊)`.
 * `tendsto_bsCallFormula_S_atTop` — `bsCallFormula K r σ S τ − (S − K e^{−rτ}) → 0` as `S → ∞`.
 * `tendsto_bsCallFormula_S_zero` — `bsCallFormula K r σ S τ → 0` as `S → 0⁺`.
 * `tendsto_bsCallFormula_tau_atTop` — `bsCallFormula K r σ S τ → S` as `τ → ∞`, for `r > 0`.
+* `tendsto_bsCallPrice_S_atTop`, `tendsto_bsCallPrice_S_zero`, and
+  `tendsto_bsCallPrice_tau_atTop` give the limits of the canonical contract value.
 
 ## References
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 15, eqs. (15.20)–(15.21)
   (the price formulas; the properties-of-the-formula discussion gives the spot limits and poses
   the maturity limit)
-* [Roper, *Arbitrage free implied volatility surfaces*][Roper2010], Theorem 2.1 (the Mills
-  transport the deep-in-the-money rate uses)
+* [Roper, *Arbitrage free implied volatility surfaces*][Roper2010], Theorem 2.1
+  (related strike-limit condition). The spot-limit argument here uses
+  `neg_mul_Phi_le_gaussianPDFReal` from `Probability/Gaussian/NormalTail.lean`.
 
 ## Tags
 
@@ -141,9 +145,9 @@ private lemma tendsto_bsd_S_atBot {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
 
 /-! ### The spot and maturity limits -/
 
-/-- **Deep in the money**: the call tends to its forward-adjusted intrinsic value
-`S − K e^{−rτ}` as the spot tends to `+∞`. The rate on the out-of-the-money leg is the Mills
-bound transported by the Black–Scholes identity `S φ(d₁) = K e^{−rτ} φ(d₂)`. -/
+/-- **Deep in the money**: the difference between the call and its forward-adjusted intrinsic
+value `S − K e^{−rτ}` tends to zero as spot tends to `+∞`. The bound on the out-of-the-money leg
+is the Mills bound transported by the Black–Scholes identity `S φ(d₁) = K e^{−rτ} φ(d₂)`. -/
 theorem tendsto_bsCallFormula_S_atTop {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {τ : ℝ} (hτ : 0 < τ) :
     Tendsto (fun S : ℝ ↦ bsCallFormula K r σ S τ - (S - K * Real.exp (-(r * τ)))) atTop (𝓝 0) := by
@@ -262,5 +266,28 @@ theorem tendsto_bsCallFormula_tau_atTop {K σ : ℝ} (hK : 0 < K) {r : ℝ} (hr 
     funext fun τ ↦ rfl
   rw [hfun]
   simpa using hPhi.sub hterm
+
+/-! ### Limits of the canonical call value -/
+
+/-- The canonical call value minus the forward's value tends to zero as spot tends to infinity. -/
+theorem tendsto_bsCallPrice_S_atTop {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {τ : ℝ} (hτ : 0 < τ) :
+    Tendsto (fun S ↦ bsCallPrice K r σ S τ - (S - K * Real.exp (-(r * τ)))) atTop (𝓝 0) := by
+  refine (tendsto_bsCallFormula_S_atTop (r := r) hK hσ hτ).congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with s hs using by
+    rw [bsCallPrice_eq_formula hs hK hσ hτ]
+
+/-- The canonical call value tends to zero as spot tends to zero from above. -/
+theorem tendsto_bsCallPrice_S_zero {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {τ : ℝ} (hτ : 0 < τ) : Tendsto (fun S ↦ bsCallPrice K r σ S τ) (𝓝[>] 0) (𝓝 0) := by
+  have hPos : ∀ᶠ s in 𝓝[>] (0 : ℝ), 0 < s := eventually_mem_nhdsWithin
+  exact (tendsto_bsCallFormula_S_zero (r := r) hK hσ hτ).congr' <|
+    hPos.mono fun _ hs ↦ (bsCallPrice_eq_formula hs hK hσ hτ).symm
+
+/-- At positive rates, the canonical call value tends to the positive spot as maturity grows. -/
+theorem tendsto_bsCallPrice_tau_atTop {K r σ S : ℝ} (hK : 0 < K) (hr : 0 < r)
+    (hσ : 0 < σ) (hS : 0 < S) : Tendsto (fun τ ↦ bsCallPrice K r σ S τ) atTop (𝓝 S) :=
+  (tendsto_bsCallFormula_tau_atTop hK hr hσ S).congr' <|
+    (eventually_gt_atTop (0 : ℝ)).mono fun _ ht ↦ (bsCallPrice_eq_formula hS hK hσ ht).symm
 
 end MathFinLib

@@ -44,14 +44,17 @@ Greeks evaluated at `r = 0` and post-multiplied by the discount factor `e^{-rT}`
 * `hasDerivAt_black76CallFormula_spot`: the futures call's spot sensitivity is `e^{(r−q)T}`
   times its futures delta, the carry factor in Hull's remark that a futures contract on an
   asset paying a yield `q` has `e^{(r−q)T}` times the delta of a spot contract.
+* `black76CallPrice_eq_bsDivCallPrice` compares the canonical values through the same prepaid
+  forward at `T ≥ 0`. `hasDerivAt_black76CallPrice_spot` gives the carry-adjusted delta of that
+  futures call value.
 
 These hold for `K, σ, F, T > 0` (rho for all reals); `black76CallFormula_eq_bsDivCallFormula`
 for `K, S > 0` and `hasDerivAt_black76CallFormula_spot` for `K, σ, S, T > 0`.
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 17.6; ch. 18 (the
-  futures/spot equivalence at a common maturity); ch. 19 (the carry factor in delta hedging)
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §§18.3 and 18.8
+  (futures and spot options at a common maturity) and §19.12 (the carry factor).
 
 ## Tags
 
@@ -219,6 +222,13 @@ theorem hasDerivAt_black76CallPrice_r (K σ F T r : ℝ) :
 
 /-! ### The futures call against the spot call -/
 
+/-- Discounting the carry factor gives the dividend discount factor. -/
+private lemma exp_carry_mul_discount (r q T : ℝ) :
+    Real.exp ((r - q) * T) * Real.exp (-(r * T)) = Real.exp (-(q * T)) := by
+  rw [← Real.exp_add]
+  congr 1
+  ring
+
 /-- The `d₁` argument is invariant under reading the spot through the cost-of-carry forward:
 `d₁(S e^{(r−q)T}, K, 0, σ, T) = d₁(S, K, r−q, σ, T)`, by the log-algebra bridge
 `log_SexpNegQ_div_KexpNegR`. -/
@@ -226,11 +236,10 @@ private lemma bsd1_mul_exp {S K r q σ : ℝ} (hK : 0 < K) {T : ℝ} (hS : 0 < S
     bsd1 (S * Real.exp ((r - q) * T)) K 0 σ T = bsd1 S K (r - q) σ T := by
   have hlog : Real.log (S * Real.exp ((r - q) * T) / K)
       = Real.log (S / K) + (r - q) * T := by
-    have hexp : Real.exp ((r - q) * T) * Real.exp (-(r * T)) = Real.exp (-(q * T)) := by
-      rw [← Real.exp_add]; congr 1; ring
     have harg : S * Real.exp ((r - q) * T) / K
         = S * Real.exp (-(q * T)) / (K * Real.exp (-(r * T))) := by
-      rw [div_eq_div_iff hK.ne' (mul_ne_zero hK.ne' (Real.exp_ne_zero _)), ← hexp]
+      rw [div_eq_div_iff hK.ne' (mul_ne_zero hK.ne' (Real.exp_ne_zero _)),
+        ← exp_carry_mul_discount r q T]
       ring
     rw [harg]
     exact log_SexpNegQ_div_KexpNegR S K r q T hS hK
@@ -250,7 +259,7 @@ theorem black76CallFormula_eq_bsDivCallFormula {K r q σ : ℝ} (hK : 0 < K)
     black76CallFormula K σ r (S * Real.exp ((r - q) * T)) T
       = bsDivCallFormula K r q σ S T := by
   have he1 : Real.exp (-(r * T)) * Real.exp ((r - q) * T) = Real.exp (-(q * T)) := by
-    rw [← Real.exp_add]; congr 1; ring
+    rw [mul_comm, exp_carry_mul_discount]
   have he2 : Real.exp (-(q * T)) * Real.exp (-((r - q) * T)) = Real.exp (-(r * T)) := by
     rw [← Real.exp_add]; congr 1; ring
   have he0 : Real.exp (-(0 * T)) = 1 := by
@@ -277,5 +286,22 @@ theorem hasDerivAt_black76CallFormula_spot {K r q σ : ℝ} (hK : 0 < K) (hσ : 
   · funext s
     simp only [Function.comp_apply, mul_comm]
   · ring
+
+/-- At a common nonnegative maturity the cost-of-carry futures call and the dividend-adjusted
+spot call are the same Garman value, with prepaid forward `S e^{−qT}`. -/
+theorem black76CallPrice_eq_bsDivCallPrice {K r q σ S T : ℝ} (hT : 0 ≤ T) :
+    black76CallPrice K σ r (S * Real.exp ((r - q) * T)) T = bsDivCallPrice K r q σ S T := by
+  simp only [black76CallPrice, bsDivCallPrice, Real.coe_toNNReal _ hT, mul_assoc,
+    exp_carry_mul_discount]
+
+/-- The spot derivative of the canonical Black-76 call value along the cost-of-carry forward. -/
+theorem hasDerivAt_black76CallPrice_spot {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {S T : ℝ} (hS : 0 < S) (hT : 0 < T) :
+    HasDerivAt (fun s ↦ black76CallPrice K σ r (s * Real.exp ((r - q) * T)) T)
+      (Real.exp ((r - q) * T) *
+        (Real.exp (-(r * T)) * Phi (bsd1 (S * Real.exp ((r - q) * T)) K 0 σ T))) S :=
+  (hasDerivAt_black76CallFormula_spot hK hσ hS hT).congr_of_eventuallyEq <|
+    (eventually_gt_nhds hS).mono fun _ hs ↦
+      black76CallPrice_eq_formula (mul_pos hs (Real.exp_pos _)) hK hσ hT
 
 end MathFinLib

@@ -131,6 +131,59 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-20 — corpus 1184, modules 1406 — perpetual payments, dependence and option values
+
+Three independent readers compared the statements and proofs on the combined tree with
+the submissions and their sources. Andreas Löffler contributed the perpetual DCF and
+financing results in #857. Yang Ye contributed the dependence results in #858 and the
+option calculus in #859. The three histories and original copyright notices are intact.
+The integration work includes the contract-price results and the worked applications.
+
+- **Mathematical quality.** The same payment can be valued under two laws by
+  cancelling its contribution at a finite cutoff. Löffler's termwise theorem does that
+  before taking limits. The additional step worth testing is the failure of a change of
+  law to preserve vanishing continuation in his exit model.
+- **Library reuse.** Ye's attainability proof uses covariance monotonicity and the
+  extremal joint distribution functions. Future applications should preserve the
+  distinction between the two marginal laws and a specified Gaussian coupling.
+  The added option proofs share the library's price formulas and Garman valuation.
+- **Proof economy.** The put gamma proof transports equality on a neighbourhood,
+  which also works for the derivative of the contract price. The benchmark previously
+  repeated the spot-limit transport. It now calls the named price theorem.
+  The perpetual adjustment now uses the one-period result with zero remainder
+  once the two continuation limits have supplied proportionality.
+- **Architecture.** The determinant criterion is a matrix result. Its consequence for
+  square-integrable returns consumes the covariance theorem in the portfolio library.
+  The reverse direction, constructing a joint law from a positive semidefinite matrix,
+  would require a separate argument.
+- **First principles.** The financing family separates ordinary and adjusted
+  discounting. Its recursion works for signed values, but obtaining a return by
+  division requires a nonzero value. The one-period residual is part of a decomposition.
+  Interpreting it as an infinite-horizon continuation needs proof.
+- **Lean interface.** The put Greeks now use the same contract as the pricing
+  theorem. This includes a derivative of the actual derivative for gamma. The carry
+  identity needs only nonnegative maturity at the price level. Differentiating the
+  formulas needs a positive interior point.
+- **Concept clarity.** The five dependence statements distinguish the parameter
+  domain of the FGM copula, positive lognormal scales in the ordered bounds and
+  nonzero scales in the Gaussian formula. The rank calculation does not imply
+  invariance under general changes of margins. The DCF references point to the
+  checked author draft. Its Problems 1.8 and 1.10 motivate, respectively, the
+  zero-flow calculation and the nonuniqueness question.
+- **Elegance.** The Black–Scholes identity moves the normal tail estimate across
+  the two cash legs. The resulting limit is for the absolute price difference.
+  The proof uses the library's Mills bound. Roper's strike condition is a related
+  result with a different limiting variable.
+
+### Work in order
+
+1. Put the three option benchmark conclusions on the contract values.
+   [done: mf-bs-calculus-remainders]
+2. Separate the coupling restrictions and give the assumptions of each formula.
+   [done: mf-rank-correlation-attainable and LognormalCorrelation]
+3. Distinguish the local financing correction, the choice of continuation and
+   the explicit atom expectations. [done: MilesEzzellResidual and docs/coverage.md]
+
 ## 2026-12-20 — corpus 1173, modules 1387 — portfolio choice and risk
 
 Three independent readers examined the mathematical hypotheses, the organization of
