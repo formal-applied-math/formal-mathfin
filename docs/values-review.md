@@ -3920,3 +3920,40 @@ hypothesis-difference sentence repeated in six places.
 2. #429's flow identification through one complex ODE (lens 8 above). [#613]
 3. One reflection factor `(H/S)^{2μ}` for the binary, partial-time and Heynen–Kat barriers. [done: `barrierReflection` (`BarrierReflection.lean`)]
 4. #423's two squeeze scaffolds as one lemma ("`|f κ − L| ≤ C|κ|` near 0⁺ gives the limit"). [done: `tendsto_nhdsGT_zero_of_abs_sub_le`]
+
+## 2026-12-19 — Rates, SVI and pricing coherence — corpus 1173, modules 1379
+
+Three read-only reviewers compared the contribution histories, Lean statements,
+module boundaries and literature with the combined tree. The maintainer
+integration adopted the findings below.
+
+- Scope and concept clarity. The Jarrow–Yildirim integration derives prices from
+  the pathwise index at the two fixings, and identifies the common-filtration
+  level and forward dynamics as the remaining part of #605. The SVI corpus
+  states the admissibility assumptions for the fixed slice and its single
+  normalized maturity. The Delbaen connector states the representation
+  direction and checks the risk axioms on a one-state probability space (#478).
+- Coherence and architecture. The Brownian-coordinate hedge, implied-volatility
+  inversion, Asian lower bound and jump mixtures use the canonical vanilla
+  values. The normalized Black formula sits below both the tilted Dupire smile
+  and SVI. Their variance-density comparison lives where both are available.
+- Reuse and first principles. The rates changes use the existing Hull–White bond
+  formula, conditional Bayes theorem and short-rate deflator. The Gaussian
+  inflation options read the underlying through the European call contract.
+  The tenor-grid formulas use the same grid as the existing duration results.
+- Register and economy. The generic strict-monotone bisection argument serves
+  the analytic and contract price. Put bounds and box parity follow from
+  the canonical put–call parity. The SVI natural variance gate reuses the
+  same equivalence in both orientations.
+- Authorship and sources. Yang Ye's SVI reparametrizations, fixed-slice results
+  and market realizations retain their original commits and file credit. The
+  three rates contributions retain Huishu Xue's history and use Andreas
+  Löffler's existing Bayes work. The four Delbaen attempts retain their
+  automation records. The integration adds the one-state witness and
+  reconciles the statements, citations, and module placement.
+
+The contract atlas records the continuous CDS, structural credit spread,
+Black-76, Stulz and LP valuation links. Closed forms remain available with
+explicit links to the regimes where they are contract values. The pricing
+audit tracks those links and the present values. Premium loadings and terminal
+payoffs have their own mathematical roles.
