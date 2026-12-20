@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+import MathFinLib.Probability.Martingales.StoppedProcessPaths
 
 /-!
 # Stopped stochastic integrals on the common filtration
@@ -63,6 +64,26 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 /-- The stopping-time property of an `ℝ≥0`-valued random time for the filtration `ℱ`. -/
 def IsStop (ℱ : Filtration ℝ≥0 mΩ) (τ : Ω → ℝ≥0) : Prop :=
   ∀ r : ℝ≥0, MeasurableSet[ℱ r] {ω | τ ω ≤ r}
+
+/-- A finite-valued stopping time satisfies Mathlib's stopping-time predicate after coercion. -/
+theorem isStop_iff_isStoppingTime {τ : Ω → ℝ≥0} :
+    IsStop ℱ τ ↔ IsStoppingTime ℱ (fun ω ↦ (τ ω : WithTop ℝ≥0)) := by
+  constructor <;> intro h t <;> simpa only [WithTop.coe_le_coe] using h t
+
+theorem IsStop.isStoppingTime {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) :
+    IsStoppingTime ℱ (fun ω ↦ (τ ω : WithTop ℝ≥0)) :=
+  isStop_iff_isStoppingTime.mp hτ
+
+theorem IsStop.min_of_isStop {τ υ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) (hυ : IsStop ℱ υ) :
+    IsStop ℱ (fun ω ↦ min (τ ω) (υ ω)) :=
+  isStop_iff_isStoppingTime.mpr (by
+    simpa only [WithTop.coe_min] using hτ.isStoppingTime.min hυ.isStoppingTime)
+
+/-- Capping a possibly infinite stop at a fixed time gives a finite stop. -/
+theorem isStop_cap {τ : Ω → WithTop ℝ≥0} (hτ : IsStoppingTime ℱ τ) (T : ℝ≥0) :
+    IsStop ℱ (fun ω ↦ (min (T : WithTop ℝ≥0) (τ ω)).untopA) :=
+  isStop_iff_isStoppingTime.mpr (by
+    simpa only [MathFinLib.coe_untopA_min] using (isStoppingTime_const ℱ T).min hτ)
 
 lemma measurableSet_lt_of_isStop {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) (r : ℝ≥0) :
     MeasurableSet[ℱ r] {ω | r < τ ω} := by

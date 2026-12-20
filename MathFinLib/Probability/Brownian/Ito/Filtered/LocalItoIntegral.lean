@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonStopping
 public import MathFinLib.Probability.Brownian.ExitTime
+public import MathFinLib.Probability.Martingales.MartingaleFrozen
 public import MathFinLib.Probability.Martingales.StoppedProcessPaths
 public import Mathlib.MeasureTheory.Function.Floor
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
@@ -32,6 +33,7 @@ process with almost surely continuous paths.
 * `isStop_energyStop`
 * `localItoMod_eq_continuousMod`, `localItoMod_eq_until`
 * `localItoMod_continuousOn`, `localItoMod_isStronglyPredictable`
+* `martingale_stoppedLocalItoMod`
 
 ## References
 
@@ -172,12 +174,7 @@ theorem isStop_energyStop (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ) :
   have hHit := isStoppingTime_hittingAfter_of_isClosed
     (fun t ↦ (energy_stronglyAdapted hσ t).measurable) (energy_continuous hσ)
     (isClosed_Ici (a := (n : ℝ) + 1))
-  intro t
-  convert ((isStoppingTime_const ℱ T).min hHit) t using 1
-  ext ω
-  change energyStop T σ n ω ≤ t ↔
-    min (T : WithTop ℝ≥0) (hittingAfter (energy T σ) (Set.Ici ((n : ℝ) + 1)) 0 ω) ≤ t
-  rw [← coe_energyStop, WithTop.coe_le_coe]
+  exact isStop_cap hHit T
 
 theorem le_energyStop_of_lt (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ)
     {t : ℝ≥0} (ht : t ≤ T) {ω : Ω} (h : energy T σ t ω < (n : ℝ) + 1) :
@@ -266,18 +263,13 @@ theorem continuousMod_eq_until (hB : IsFilteredPreBrownian B ℱ μ)
   rw [hK] at hφ
   simpa only [min_eq_left hle] using (hφ t ht).symm.trans (hψ t ht)
 
-private theorem isStop_min {τ υ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) (hυ : IsStop ℱ υ) :
-    IsStop ℱ (fun ω ↦ min (τ ω) (υ ω)) := by
-  intro t
-  simpa only [min_le_iff, Set.ofPred_or] using (hτ t).union (hυ t)
-
 /-- The integrals computed at any two energy levels agree before both stops. -/
 theorem energyMod_agree (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ) (n k : ℕ) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ energyStop T σ n ω → t ≤ energyStop T σ k ω →
       itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ n) t ω =
         itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ k) t ω := by
-  have hStop := isStop_min (isStop_energyStop hσ n) (isStop_energyStop hσ k)
+  have hStop := (isStop_energyStop hσ n).min_of_isStop (isStop_energyStop hσ k)
   have hEq : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ),
       p.1 ≤ min (energyStop T σ n p.2) (energyStop T σ k p.2) →
       energyKernel (μ := μ) hσ n p = energyKernel (μ := μ) hσ k p := by
@@ -325,6 +317,49 @@ theorem localItoMod_isStronglyPredictable (hB : IsFilteredPreBrownian B ℱ μ)
     (fun n ↦ (itoContinuousMod_isStronglyPredictable hB T hB.measurable_eval hBc _).measurable)
     (Nat.measurable_ceil.comp hEnergy.measurable)).stronglyMeasurable
 
+theorem localItoMod_zero_ae (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ) :
+    localItoMod hB hσ 0 =ᵐ[μ] 0 := by
+  have hMod := itoContinuousMod_modification hB T hB.measurable_eval hBc
+    (energyKernel (μ := μ) hσ 0) (t := 0) zero_le
+  rw [CommonProcessGeneral.itoProcessCLM_zero_time] at hMod
+  filter_upwards [hMod, Lp.coeFn_zero ℝ 2 μ, localItoMod_eq_energyMod hB hBc hσ]
+    with ω hRep hZero hLoc
+  exact (hLoc 0 0 zero_le zero_le).trans (hRep.trans hZero)
+
+/-- Stopping a local integral within a fixed energy budget gives a true martingale in the
+supplied filtration. -/
+theorem martingale_stoppedLocalItoMod_of_le_energyStop (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ)
+    {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) (hτn : ∀ ω, τ ω ≤ energyStop T σ n ω) :
+    Martingale (stoppedProcess (localItoMod hB hσ) (fun ω ↦ (τ ω : WithTop ℝ≥0))) ℱ μ := by
+  let φ := energyKernel (μ := μ) hσ n
+  let ψ := stopKernel T hτ φ
+  have hMart := martingale_min_of_martingale
+    (CommonProcessGeneral.itoProcess_martingale hB T hB.measurable_eval ψ) T
+  refine hMart.congr_ae
+    ((localItoMod_isStronglyPredictable hB hBc hσ).isStronglyProgressive
+      .stronglyAdapted_stoppedProcess hτ.isStoppingTime) fun t ↦ ?_
+  let r := min t T
+  have hr : r ≤ T := min_le_right _ _
+  filter_upwards [CommonProcessGeneral.itoProcess_ae_eq hB T hB.measurable_eval ψ r,
+    itoContinuousMod_modification hB T hB.measurable_eval hBc ψ hr,
+    itoContinuousMod_stopKernel hB T hB.measurable_eval hBc hτ φ,
+    localItoMod_eq_energyMod hB hBc hσ] with ω hRep hVer hStop hLoc
+  have hClock : min r (τ ω) = min t (τ ω) := by
+    rw [show r = min t T from rfl, min_assoc, min_eq_right ((hτn ω).trans (energyStop_le n ω))]
+  rw [stoppedProcess, ← WithTop.coe_min, coe_untopA, ← hClock]
+  exact hRep.trans (hVer.symm.trans ((hStop r hr).trans
+    (hLoc n _ ((min_le_left _ _).trans hr) ((min_le_right _ _).trans (hτn ω))).symm))
+
+/-- The local integral stopped at an energy level, capped at the horizon, is a martingale. -/
+theorem martingale_stoppedLocalItoMod (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ) :
+    Martingale (stoppedProcess (localItoMod hB hσ)
+      (fun ω ↦ (energyStop T σ n ω : WithTop ℝ≥0))) ℱ μ :=
+  martingale_stoppedLocalItoMod_of_le_energyStop hB hBc hσ n (isStop_energyStop hσ n)
+    (fun _ ↦ le_rfl)
+
 /-- The local construction recovers the original continuous Itô integral whenever the
 untruncated process already represents a predictable `L²` kernel. -/
 theorem localItoMod_eq_continuousMod (hB : IsFilteredPreBrownian B ℱ μ)
@@ -358,7 +393,7 @@ theorem localItoMod_eq_until (hB : IsFilteredPreBrownian B ℱ μ)
       itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ n) t ω =
         itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hψ n) t ω := by
     let ρ := fun ω ↦ min (τ ω) (min (energyStop T σ n ω) (energyStop T ψ n ω))
-    have hρ := isStop_min hτ (isStop_min (isStop_energyStop hσ n) (isStop_energyStop hψ n))
+    have hρ := hτ.min_of_isStop ((isStop_energyStop hσ n).min_of_isStop (isStop_energyStop hψ n))
     have hTrunc : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ ρ p.2 →
         energyTrunc T σ n p = energyTrunc T ψ n p := by
       have pSm : StronglyMeasurable[ℱ.predictable] (energyTrunc T σ n) :=

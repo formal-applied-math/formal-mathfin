@@ -69,25 +69,25 @@ theorem portfolioTrackingError {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω
       ∑ j, itoIntegralCLMT (hB.filtered j) T (v j)
     ‖gains f - gains g‖ ^ 2 = ∑ j, ‖f j - g j‖ ^ 2 := by
   dsimp only
-  rw [← Finset.sum_sub_distrib, ← IsBrownianFamily.norm_sum_itoIntegralCLMT_sq hB T (f - g)]
-  simp only [Pi.sub_apply, map_sub]
+  rw [← Finset.sum_sub_distrib]
+  simpa only [Pi.sub_apply, map_sub] using hB.norm_sum_itoIntegralCLMT_sq T (f - g)
 
 /-- Independent time-zero information does not alter a gain-barrier event for a strategy from
 the original filtration. The strategy and the traded Brownian driver are the same in both. -/
 theorem gainBarrier_initialInformation {J : Type*} {B : J → ℝ≥0 → Ω → ℝ}
-    (hB : IsBrownianFamily B ℱ μ) {m₀ : MeasurableSpace Ω} (hm₀ : m₀ ≤ mΩ)
-    (hIndep : Indep m₀ (⨆ t, ℱ t) μ) (j : J)
+    (hB : IsBrownianFamily B ℱ μ) (m₀ : Set.Iic mΩ)
+    (hIndep : Indep (m₀ : MeasurableSpace Ω) (⨆ t, ℱ t) μ) (j : J)
     (hBc : ∀ ω, Continuous fun t ↦ B j t ω) (T : ℝ≥0) (barrier : ℝ)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    let hB' := hB.sup_const hm₀ hIndep
-    let hle : ∀ t, ℱ t ≤ (ℱ ⊔ Filtration.const ℝ≥0 m₀ hm₀) t := fun _ ↦ le_sup_left
+    let hB' := hB.sup_const m₀.property hIndep
+    let hle : ∀ t, ℱ t ≤ (ℱ ⊔ Filtration.const ℝ≥0 m₀ m₀.property) t := fun _ ↦ le_sup_left
     ∀ᵐ ω ∂μ,
       (∃ t ≤ T, barrier ≤ itoContinuousMod T (hB'.filtered j).measurable_eval
         (lpLift hle T f) t ω) ↔
       ∃ t ≤ T, barrier ≤ itoContinuousMod T (hB.filtered j).measurable_eval f t ω := by
   dsimp only
   filter_upwards [continuousMod_commutes (fun _ ↦ le_sup_left) (hB.filtered j)
-    ((hB.sup_const hm₀ hIndep).filtered j) hBc T f] with ω hω
+    ((hB.sup_const m₀.property hIndep).filtered j) hBc T f] with ω hω
   exact ⟨fun ⟨t, ht, h⟩ ↦ ⟨t, ht, hω t ht ▸ h⟩,
     fun ⟨t, ht, h⟩ ↦ ⟨t, ht, (hω t ht).symm ▸ h⟩⟩
 
@@ -130,11 +130,14 @@ theorem expectedCapital_atExit {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω
     Integrable stopped μ ∧ (∫ ω, stopped ω ∂μ) = ∫ ω, y ω ∂μ := by
   let p : (Unit → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj ()
   have hY := ItoProcFrom.ofCoefficients (hB := hB) (T := T) hBc (y := fun _ : Unit ↦ y)
-    (fun _ ↦ hy) (a := fun _ _ _ ↦ 0) (fun _ _ ↦ stronglyMeasurable_const) (fun _ _ ↦ continuous_const)
+    (fun _ ↦ hy) (a := fun _ _ _ ↦ 0)
+    (fun _ _ ↦ stronglyMeasurable_const) (fun _ _ ↦ continuous_const)
     (fun _ j ↦ hb j) (fun _ j ↦ hφ j)
   have hp : ∀ i k x, pd2 (⇑p) i k x = 0 := by
     intro i k x
-    simp [pd2, p.fderiv]
+    have hp' : fderiv ℝ (⇑p) = fun _ ↦ p := funext fun _ ↦ p.fderiv
+    rw [pd2, hp', fderiv_const]
+    rfl
   have h := expectedPayoff_atExit hB hBc hY (p.contDiff : ContDiff ℝ 2 p) n hyInt
     (fun t _ ω ↦ by simp [hp])
   simpa only [p, ContinuousLinearMap.proj_apply, AdaptedDrift.driftPath, integral_zero,
@@ -154,7 +157,8 @@ theorem martingale_boundedHeatPayoff (hW : IsPreBrownianReal W μ)
     (hfxx : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2)
     (hHeat : ∀ t x, f_t t x + (1 / 2) * f_xx t x = 0)
     {C : ℝ} (hC : ∀ t x, ‖f t x‖ ≤ C) :
-    Martingale (fun t ω ↦ f (t : ℝ) (W t ω) - f 0 (W 0 ω)) (natFiltration hWmeas) μ := by
+    Martingale (fun (t : ℝ≥0) ω ↦ f (t : ℝ) (W t ω) - f 0 (W 0 ω))
+      (natFiltration hWmeas) μ := by
   obtain ⟨M, hMc, hMloc, hEq⟩ :=
     ito_formula_unrestricted hW hWmeas hWcont hf_t hf_x hf_xx hf hft hfx hfxx
   let H : ℝ≥0 → Ω → ℝ := fun t ω ↦ f (t : ℝ) (W t ω) - f 0 (W 0 ω)

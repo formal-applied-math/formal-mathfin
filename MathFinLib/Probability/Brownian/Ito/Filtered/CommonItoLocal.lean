@@ -20,9 +20,13 @@ continuous paths starting inside the ball the derivatives agree up to `τₙ`. O
 starting at or outside the boundary, `τₙ = 0`. The stochastic term is integrable with mean zero
 (`itoContinuousMod_optional`).
 
+## Main definitions
+
+* `itoCutoff`
+
 ## Main results
 
-* `itoTest_of_hasCompactSupport`
+* `itoTest_of_hasCompactSupport`, `itoTest_itoCutoff`
 * `ito_formula_localised_from`
 * `ito_formula_localised`
 
@@ -94,9 +98,11 @@ lemma opNorm_bilinear_le_sum (A : (ι → ℝ) →L[ℝ] (ι → ℝ) →L[ℝ] 
         refine Finset.sum_congr rfl fun k _ => ?_
         ring
 
+omit [DecidableEq ι] in
 /-- A compactly supported `C²` function is an Itô test function. -/
 theorem itoTest_of_hasCompactSupport {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f)
     (hc : HasCompactSupport f) : ∃ C₁ C₂, ItoTest f C₁ C₂ := by
+  classical
   have h1 : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right one_add_one_eq_two.le
   have hc1 : Continuous (fderiv ℝ f) := hf.continuous_fderiv (by norm_num)
   have hc2 : Continuous (fderiv ℝ (fderiv ℝ f)) := h1.continuous_fderiv one_ne_zero
@@ -151,6 +157,38 @@ theorem itoTest_of_hasCompactSupport {f : (ι → ℝ) → ℝ} (hf : ContDiff �
           rw [div_lt_iff₀ (by linarith)]
           nlinarith
 
+omit [DecidableEq ι] in
+/-- A smooth cutoff that equals the test function in a neighborhood of the closed ball
+of radius `n` for the sup norm. -/
+def itoCutoff (f : (ι → ℝ) → ℝ) (n : ℕ) (x : ι → ℝ) : ℝ :=
+  let bump : ContDiffBump (0 : ι → ℝ) := ⟨n + 1, n + 2, by positivity, by linarith⟩
+  bump x * f x
+
+omit [DecidableEq ι] in
+theorem itoCutoff_eventuallyEq (f : (ι → ℝ) → ℝ) (n : ℕ) {x : ι → ℝ} (hx : ‖x‖ ≤ n) :
+    itoCutoff f n =ᶠ[𝓝 x] f := by
+  have hball : x ∈ Metric.ball (0 : ι → ℝ) ((n : ℝ) + 1) := by
+    rw [mem_ball_zero_iff]
+    exact hx.trans_lt (lt_add_one _)
+  refine Filter.eventuallyEq_of_mem (Metric.isOpen_ball.mem_nhds hball) fun z hz ↦ ?_
+  let bump : ContDiffBump (0 : ι → ℝ) := ⟨n + 1, n + 2, by positivity, by linarith⟩
+  change bump z * f z = f z
+  rw [bump.one_of_mem_closedBall (Metric.ball_subset_closedBall hz), one_mul]
+
+omit [DecidableEq ι] in
+/-- Smooth cutoffs of a `C²` function satisfy the bounds in `ItoTest`. -/
+theorem itoTest_itoCutoff {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (n : ℕ) :
+    ∃ C₁ C₂, ItoTest (itoCutoff f n) C₁ C₂ := by
+  let bump : ContDiffBump (0 : ι → ℝ) := ⟨n + 1, n + 2, by positivity, by linarith⟩
+  change ∃ C₁ C₂, ItoTest (fun z ↦ bump z * f z) C₁ C₂
+  exact itoTest_of_hasCompactSupport (bump.contDiff.mul hf) bump.hasCompactSupport.mul_right
+
+omit [DecidableEq ι] in
+private theorem norm_le_sum_abs (x : ι → ℝ) : ‖x‖ ≤ ∑ i, |x i| :=
+  (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg fun i _ ↦ abs_nonneg (x i))).mpr fun i ↦ by
+    rw [Real.norm_eq_abs]
+    exact Finset.single_le_sum (fun j _ ↦ abs_nonneg (x j)) (Finset.mem_univ i)
+
 end Generic
 
 section Localised
@@ -181,12 +219,7 @@ theorem ito_formula_localised_from {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hgad : ∀ t, Measurable[ℱ t] (g t) := fun t ↦
     Finset.measurable_sum _ fun i _ ↦ continuous_abs.measurable.comp ((hY.proc i).adapted t)
   have hσopt : IsOptional ℱ σ := isOptional_exitTime hgad T n
-  -- the cutoff
-  let bump : ContDiffBump (0 : ι → ℝ) := ⟨n + 1, n + 2, by positivity, by linarith⟩
-  set fR : (ι → ℝ) → ℝ := fun x ↦ bump x * f x with hfR
-  have hfRd : ContDiff ℝ 2 fR := bump.contDiff.mul hf
-  have hfRc : HasCompactSupport fR := bump.hasCompactSupport.mul_right
-  obtain ⟨C₁, C₂, hT⟩ := itoTest_of_hasCompactSupport hfRd hfRc
+  obtain ⟨C₁, C₂, hT⟩ := itoTest_itoCutoff hf n
   have hIto := ito_formula_random_time_from hB hBc hY hT hσT
   have hY0 := ae_all_iff.mpr (hY.initial_ae hBc)
   have hM0 := ae_all_iff.mpr fun i : ι ↦ ae_all_iff.mpr fun m : J ↦
@@ -198,22 +231,6 @@ theorem ito_formula_localised_from {ι : Type*} [Fintype ι] [DecidableEq ι]
     refine le_of_le_exitTime (g := g) (ω := ω) ?_ ?_ hs
     · exact continuousOn_finsetSum _ fun i _ ↦ continuous_abs.comp_continuousOn (hc i)
     · simpa only [hg, h0] using hn
-  -- the cutoff and `f` have the same derivatives in the ball
-  have hder : ∀ x : ι → ℝ, ∑ i, |x i| ≤ n →
-      (∀ i, pd fR i x = pd f i x) ∧ ∀ i k, pd2 fR i k x = pd2 f i k x := by
-    intro x hx
-    have hxb : x ∈ Metric.ball (0 : ι → ℝ) (n + 1) := by
-      rw [mem_ball_zero_iff, pi_norm_lt_iff (by positivity)]
-      intro l
-      rw [Real.norm_eq_abs]
-      have := Finset.single_le_sum (f := fun l ↦ |x l|) (fun l _ ↦ abs_nonneg _)
-        (Finset.mem_univ l)
-      linarith
-    have hev : fR =ᶠ[𝓝 x] f := Filter.eventuallyEq_of_mem (Metric.isOpen_ball.mem_nhds hxb)
-      fun z hz ↦ by
-        simp only [hfR, bump.one_of_mem_closedBall (Metric.ball_subset_closedBall hz), one_mul]
-    exact ⟨fun i ↦ by simp only [pd, hev.fderiv_eq],
-      fun i k ↦ by simp only [pd2, hev.fderiv.fderiv_eq (𝕜 := ℝ), hev.fderiv_eq]⟩
   have hopt (i : ι) (m : J) := itoContinuousMod_optional (hB.filtered m) (hBc m)
     (mulKernel T (goodProcess_pd hY.proc hT i).pred (goodProcess_pd hY.proc hT i).bdd (φ i m))
     hσopt hσT
@@ -228,30 +245,15 @@ theorem ito_formula_localised_from {ι : Type*} [Fintype ι] [DecidableEq ι]
   · filter_upwards [hIto, hbd, hY0, hM0] with ω h1 hBounds h0 hm0
     by_cases hn : (∑ i, |y i ω|) < n
     · have hbω := hBounds hn
-      have hfy : fR (fun i ↦ y i ω) = f (fun i ↦ y i ω) := by
-        have hmem : (fun i ↦ y i ω) ∈ Metric.closedBall (0 : ι → ℝ) (n + 1) := by
-          rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (by positivity)]
-          intro l
-          rw [Real.norm_eq_abs]
-          have := Finset.single_le_sum (f := fun i ↦ |y i ω|) (fun i _ ↦ abs_nonneg _)
-            (Finset.mem_univ l)
-          linarith
-        simp only [hfR, bump.one_of_mem_closedBall hmem, one_mul]
-      have hfY : fR (fun i ↦ Y i (σ ω) ω) = f (fun i ↦ Y i (σ ω) ω) := by
-        have hmem : (fun i ↦ Y i (σ ω) ω) ∈ Metric.closedBall (0 : ι → ℝ) (n + 1) := by
-          rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (by positivity)]
-          intro l
-          rw [Real.norm_eq_abs]
-          have := Finset.single_le_sum (f := fun l ↦ |Y l (σ ω) ω|) (fun l _ ↦ abs_nonneg _)
-            (Finset.mem_univ l)
-          have := hbω (σ ω) le_rfl
-          linarith
-        simp only [hfR, bump.one_of_mem_closedBall hmem, one_mul]
+      have hNear {x : ι → ℝ} (hx : (∑ i, |x i|) ≤ n) : itoCutoff f n =ᶠ[𝓝 x] f :=
+        itoCutoff_eventuallyEq f n ((norm_le_sum_abs x).trans hx)
+      have hfy := (hNear hn.le).eq_of_nhds
+      have hfY := (hNear (hbω (σ ω) le_rfl)).eq_of_nhds
       rw [← hfY, h1, hfy]
       refine congrArg₂ (· + ·) (congrArg (f (fun i ↦ y i ω) + ·) ?_) rfl
       refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
-      obtain ⟨hd1, hd2⟩ := hder (fun l ↦ Y l s ω) (hbω s hs.2)
-      simp only [hd1, hd2]
+      have hev := hNear (hbω s hs.2)
+      simp only [pd, pd2, hev.fderiv.fderiv_eq (𝕜 := ℝ), hev.fderiv_eq]
     · have hrat : (0 : ℝ≥0) ∈ ratTimes := ⟨0, by simp⟩
       have hs0 : σ ω = 0 := le_antisymm
         (exitTime_le_of_mem (g := g) (ω := ω) hrat zero_le
@@ -259,25 +261,24 @@ theorem ito_formula_localised_from {ι : Type*} [Fintype ι] [DecidableEq ι]
       rw [hs0, Set.Ioc_self, Measure.restrict_empty, integral_zero_measure]
       simp only [h0, hm0, Finset.sum_const_zero, add_zero]
 
+omit [DecidableEq J] in
 /-- Localised Itô formula for a `C²` function of a finite-dimensional state driven by a
-Brownian family, with initial point in the `ℓ¹`-ball of radius `n`. There is no bound on the
-derivatives of `f`. Let `τ` be the rational-grid exit time for that ball. Almost surely
+Brownian family. Let `τ` be the rational-grid exit time for the `ℓ¹`-ball of radius `n`.
+The initial point is arbitrary and the derivatives of `f` may be unbounded. Almost surely
 `f(Y_τ)` is `f(y)` plus the time integral of the Itô drift (with the `½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`
 correction) over `(0, τ]`, plus a random variable that is integrable with mean zero. -/
 theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) {n : ℕ}
-    (hn : ∑ i, |y i| < n) :
+    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (n : ℕ) :
     ∃ M : Ω → ℝ, Integrable M μ ∧ ∫ ω, M ω ∂μ = 0 ∧
       ∀ᵐ ω ∂μ, f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω) ω) = f y
         + ∫ s in Set.Ioc 0 (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω),
             (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
               + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
-                * ∑ m, b i m s ω * b k m s ω) ∂leb + M ω := by
-  clear hn
-  exact ito_formula_localised_from hB hBc hY.toFrom hf n
+                * ∑ m, b i m s ω * b k m s ω) ∂leb + M ω :=
+  ito_formula_localised_from hB hBc hY.toFrom hf n
 
 end Localised
 

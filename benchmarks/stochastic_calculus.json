@@ -1808,21 +1808,22 @@
       "id": "sc-ito-family-localised",
       "name": "Dynkin's formula for a Brownian family at a rational-grid exit time",
       "domain": "stochastic_calculus",
-      "description": "For a finite-dimensional Itô process with predictable L² diffusion kernels driven by a finite family of independent continuous Brownian motions on one filtration, started inside the ℓ¹-ball of radius n, and any C² function f with no bound on its derivatives, the value of f at the exit time of the state from that ball equals f at the starting point, plus the time integral over (0, τ] of the drift term with the half-sum of second derivatives times the summed products of diffusion coefficients, plus a random variable that is integrable with mean zero. The identity is almost sure; the exit time is the rational-grid exit time, an optional time.",
+      "description": "For a finite-dimensional Itô process with predictable L² diffusion kernels driven by a finite family of independent continuous Brownian motions on one filtration, the change in a C² test function up to the rational-grid exit time from an ℓ¹-ball is the integrated Itô drift plus an integrable mean-zero term. The initial state may lie anywhere.",
       "code": {
-        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoLocal\n\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.FilteredIto.CommonOptional (exitTime)\n\nnamespace MathFinLib.FilteredIto.CommonIto\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonRiemann MathFinLib.FilteredIto.CommonCovariation\nopen scoped NNReal ENNReal\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] [DecidableEq J] {B : J → ℝ≥0 → Ω → ℝ}\nlocal notation \"leb\" => MathFinLib.ItoIntegralL2.timeMeasure\n\n\ntheorem benchmark_family_ito_localised {ι : Type*} [Fintype ι] [DecidableEq ι]\n    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)\n    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}\n    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}\n    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) {n : ℕ}\n    (hn : ∑ i, |y i| < n) :\n    ∃ M : Ω → ℝ, Integrable M μ ∧ ∫ ω, M ω ∂μ = 0 ∧\n      ∀ᵐ ω ∂μ, f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω) ω) = f y\n        + ∫ s in Set.Ioc 0 (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω),\n            (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω\n              + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)\n                * ∑ m, b i m s ω * b k m s ω) ∂leb + M ω :=\n  MathFinLib.FilteredIto.CommonIto.ito_formula_localised hB hBc hY hf hn\n\nend MathFinLib.FilteredIto.CommonIto\n"
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoLocal\n\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.FilteredIto.CommonOptional (exitTime)\n\nnamespace MathFinLib.FilteredIto.CommonIto\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.FilteredIto.CommonPredictable\nopen MathFinLib.FilteredIto.CommonRiemann\nopen MathFinLib.FilteredIto.CommonCovariation\nopen scoped NNReal ENNReal\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] [DecidableEq J] {B : J → ℝ≥0 → Ω → ℝ}\nlocal notation \"leb\" => MathFinLib.ItoIntegralL2.timeMeasure\n\n\ntheorem benchmark_family_ito_localised {ι : Type*} [Fintype ι] [DecidableEq ι]\n    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)\n    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}\n    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}\n    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (n : ℕ) :\n    ∃ M : Ω → ℝ, Integrable M μ ∧ ∫ ω, M ω ∂μ = 0 ∧\n      ∀ᵐ ω ∂μ, f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω) ω) = f y\n        + ∫ s in Set.Ioc 0 (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω),\n            (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω\n              + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)\n                * ∑ m, b i m s ω * b k m s ω) ∂leb + M ω :=\n  MathFinLib.FilteredIto.CommonIto.ito_formula_localised hB hBc hY hf n\n\nend MathFinLib.FilteredIto.CommonIto\n"
       },
       "metadata": {
         "chapter": 7,
-        "reference": "KaratzasShreve1991",
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, Theorem 3.3.6, for the multidimensional formula.",
         "citations": [
           {
-            "key": "KaratzasShreve1991"
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.6 (multidimensional formula)"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The state has deterministic initial coordinates, almost surely continuous paths, a pathwise-integrable drift and continuous diffusion coefficients represented by predictable L² kernels; the driving family is a finite family of continuous-path Brownian motions on the filtration, jointly independent as paths, whose future increments are jointly independent of the past. The test function is C² with no bound on any derivative. The exit time is of the l1 norm of the state from the ball of radius n containing the starting point, taken on [0, T]. The martingale part is not identified in the statement: it is shown integrable with mean zero, and in the proof it is the stochastic integral at the exit time of the kernels of a compactly supported cutoff of f, which agrees with f on the ball. This is the localised (local-martingale) form for one ball, not the identity on the whole horizon for an unbounded test function, and not a statement for every n at once. Rests on the bounded-derivative family formula ito_formula and the optional stopping of the continuous Itô integral."
+        "formalization_scope": "The state has deterministic initial coordinates, almost surely continuous paths, a pathwise-integrable drift and continuous diffusion coefficients represented by predictable L² kernels. The finite family of continuous Brownian drivers is jointly independent as paths, and its future increments are jointly independent of the past. The spatial test function is C² with arbitrary growth. The rational-grid exit time from the open ℓ¹-ball of radius n is capped at T and is zero if the state starts at or outside the ball. The conclusion states the Itô drift formula at this stop and gives an integrable mean-zero remainder. The proof constructs the remainder from the stopped stochastic integral of a smooth cutoff."
       }
     },
     {
@@ -2086,6 +2087,54 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "The state and the stochastic term use the predictable Brownian integral constructed by pathwise energy localization. Initial coordinates are time-zero measurable. The Brownian paths and rate paths are continuous, and the test has bounded derivatives as required by ItoTest."
+      }
+    },
+    {
+      "id": "sc-ito-martingale-energy-stop",
+      "name": "Energy-stopped local Brownian integral",
+      "domain": "stochastic_calculus",
+      "description": "The predictable local Brownian integral stopped at any capped energy level is a true martingale on the supplied filtration.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral\n\nopen MeasureTheory ProbabilityTheory Filter\nopen MathFinLib.FilteredIto.CommonStopping\nopen MathFinLib.FilteredIto.LocalIto\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {B₁ σ : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n\ntheorem benchmark_martingale_energy_stop (hB : IsFilteredPreBrownian B₁ ℱ μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω)\n    (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ) :\n    Martingale (stoppedProcess (localItoMod hB hσ)\n      (fun ω ↦ (energyStop T σ n ω : WithTop ℝ≥0))) ℱ μ :=\n  martingale_stoppedLocalItoMod hB hBc hσ n\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §3.2.D. D. Revuz and M. Yor, Continuous Martingales and Brownian Motion, Proposition IV.2.13.",
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.2.D"
+          },
+          {
+            "key": "RevuzYor",
+            "locator": "Proposition IV.2.13"
+          }
+        ],
+        "formalization_scope": "The driver is continuous Brownian motion on the supplied filtration. The real predictable integrand has finite pathwise square integral up to T. Each stop is the first time its accumulated energy reaches n+1, capped at T. The stopped process is a Mathlib martingale for all times."
+      }
+    },
+    {
+      "id": "sc-ito-local-contdiff",
+      "name": "Spatial C² Itô formula with local diffusion integrals",
+      "domain": "stochastic_calculus",
+      "description": "The finite-horizon Itô identity holds simultaneously at all times for a spatial C² function of a random-start state driven by a Brownian family with unbounded continuous adapted coefficients.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula\n\nopen MeasureTheory ProbabilityTheory Filter\nopen MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.FilteredIto.CommonIto\nopen MathFinLib.FilteredIto.CommonStopping\nopen MathFinLib.FilteredIto.CommonCovariation\nopen MathFinLib.FilteredIto.LocalIto\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {B₁ σ : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n\nvariable {ι J : Type*} [Fintype ι] [DecidableEq ι] [Fintype J]\n  {B : J → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}\n  {b : ι → J → ℝ≥0 → Ω → ℝ}\n\ntheorem benchmark_local_ito_contDiff (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))\n    (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)\n    (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)\n    {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) :\n    let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=\n      fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)\n    let Y := localState hB y a hL\n    ∃ hW : ∀ (n : ℕ) i j, PathwiseSquareIntegrable ℱ T\n        (fun s ω ↦ pd (itoCutoff f n) i (fun k ↦ Y k s ω) * b i j s ω),\n      let G := fun n t ω ↦ ∑ i, ∑ j, localItoMod (hB.filtered j) (hW n i j) t ω\n      let M := fun t ω ↦ limUnder atTop (fun n ↦ G n t ω)\n      IsStronglyPredictable ℱ M ∧ ∀ᵐ ω ∂μ,\n        ContinuousOn (fun t ↦ M t ω) (Set.Icc 0 T) ∧\n        (∃ N, ∀ n ≥ N, ∀ t ≤ T, G n t ω = M t ω) ∧\n        ∀ t ≤ T, f (fun i ↦ Y i t ω) = f (fun i ↦ y i ω)\n          + ∫ s in Set.Ioc 0 t, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω\n            + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)\n              * ∑ m, b i m s ω * b k m s ω) ∂timeMeasure\n          + M t ω :=\n  ito_formula_localState_contDiff (T := T) hB hBc hy ha haCont hb hbCont hf\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, Theorem 3.3.6, for the multidimensional formula.",
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.6 (multidimensional formula)"
+          }
+        ],
+        "formalization_scope": "The initial state is time-zero measurable on a supplied filtration, the mutually independent Brownian drivers have continuous paths, and all drift and diffusion processes are continuous and adapted. The payoff may have arbitrary spatial C² growth. The stochastic term is predictable and almost surely continuous and agrees, simultaneously on the finite horizon, with all sufficiently large cutoff-gradient stochastic integrals."
       }
     }
   ]

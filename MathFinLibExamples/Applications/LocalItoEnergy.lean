@@ -18,7 +18,9 @@ integrable and has the same expected value as its integrable initial value.
 
 The inputs are the model's Brownian family, adapted rates, initial state, payoff and stopping
 rule. The energy scales refer to the actual payoff-weighted diffusion rates. The result applies
-on the finite horizon and allows unbounded coefficients.
+on the finite horizon and allows unbounded coefficients. The same construction gives
+a hedge for any spatial `C²` payoff with vanishing Itô drift. On almost every path,
+all sufficiently large spatial cutoffs give the hedge throughout the horizon.
 -/
 
 @[expose] public section
@@ -26,8 +28,9 @@ on the finite horizon and allows unbounded coefficients.
 namespace MathFinLibExamples.LocalItoEnergy
 
 open MeasureTheory ProbabilityTheory Filter
+open MathFinLib (coe_untopA untopA_min_zero)
 open MathFinLib.FilteredIto
-open CommonNoise CommonIntegral CommonProcessGeneral CommonIto LocalIto CommonStopping
+open CommonNoise CommonIto LocalIto CommonStopping
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open scoped NNReal ENNReal
 
@@ -57,24 +60,29 @@ theorem expectedPayoff_beforeEnergyStop (hB : IsBrownianFamily B ℱ μ)
   classical
   intro hL Y hStop hZero payoff
   obtain ⟨hW, hIto⟩ := ito_formula_localState (T := T) hB hBc hy ha haCont hb hbCont hf
-  let I := fun i j ↦ itoIntegralCLMT (hB.filtered j) T (stopKernel T hτ (energyKernel (hW i j) n))
-  have hAt (i : ι) (j : J) : (fun ω ↦ localItoMod (hB.filtered j) (hW i j) (τ ω) ω) =ᵐ[μ]
-      ⇑(I i j) := by
-    filter_upwards [localItoMod_eq_energyMod (hB.filtered j) (hBc j) (hW i j),
-      itoIntegralCLMT_stopKernel (hB.filtered j) T (hB.filtered j).measurable_eval
-        (hBc j) hτ (energyKernel (hW i j) n)] with ω h₁ h₂
-    rw [h₁ n (τ ω) (hτT ω) (hStop i j ω)]
-    simpa only [I, min_eq_right (hτT ω)] using h₂.symm
-  have hInt (i : ι) (j : J) : Integrable (⇑(I i j)) μ :=
-    (Lp.memLp (I i j)).integrable one_le_two
-  have hMean (i : ι) (j : J) : ∫ ω, I i j ω ∂μ = 0 :=
-    integral_itoIntegralCLMT (hB.filtered j) T (hB.filtered j).measurable_eval _
+  let I := fun i j ω ↦ localItoMod (hB.filtered j) (hW i j) (τ ω) ω
+  let M := fun i j ↦ stoppedProcess (localItoMod (hB.filtered j) (hW i j))
+    (fun ω ↦ (τ ω : WithTop ℝ≥0))
+  have hMart (i : ι) (j : J) : Martingale (M i j) ℱ μ :=
+    martingale_stoppedLocalItoMod_of_le_energyStop (hB.filtered j) (hBc j) (hW i j) n hτ
+      (hStop i j)
+  have hAt (i : ι) (j : J) : M i j T = I i j := by
+    funext ω
+    simp only [M, I, stoppedProcess, ← WithTop.coe_min, coe_untopA, min_eq_right (hτT ω)]
+  have hInt (i : ι) (j : J) : Integrable (I i j) μ := by
+    rw [← hAt i j]
+    exact (hMart i j).integrable T
+  have hMean (i : ι) (j : J) : ∫ ω, I i j ω ∂μ = 0 := by
+    have hZero : M i j 0 =ᵐ[μ] 0 := by
+      simpa only [M, stoppedProcess, untopA_min_zero] using
+        localItoMod_zero_ae (hB.filtered j) (hBc j) (hW i j)
+    rw [← hAt i j, ← integral_condExp (ℱ.le 0),
+      integral_congr_ae (((hMart i j).condExp_ae_eq (zero_le (a := T))).trans hZero), integral_zero]
   have hPay : payoff =ᵐ[μ] fun ω ↦ f (fun l ↦ y l ω) + ∑ i, ∑ j, I i j ω := by
-    filter_upwards [hIto, ae_all_iff.mpr fun i ↦ ae_all_iff.mpr (hAt i)] with ω h₁ h₂
+    filter_upwards [hIto] with ω hω
     change f (fun l ↦ Y l (τ ω) ω) = _
-    rw [h₁ (τ ω) (hτT ω), setIntegral_congr_fun measurableSet_Ioc (g := fun _ ↦ 0)
-      (fun s hs ↦ hZero s (hs.2.trans (hτT ω)) ω), integral_zero, add_zero,
-      Finset.sum_congr rfl (fun i _ ↦ Finset.sum_congr rfl (fun j _ ↦ h₂ i j))]
+    rw [hω (τ ω) (hτT ω), setIntegral_congr_fun measurableSet_Ioc (g := fun _ ↦ 0)
+      (fun s hs ↦ hZero s (hs.2.trans (hτT ω)) ω), integral_zero, add_zero]
   have hSum : Integrable (fun ω ↦ ∑ i, ∑ j, I i j ω) μ :=
     integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hInt i j
   refine ⟨(hInit.add hSum).congr hPay.symm, ?_⟩
@@ -83,5 +91,36 @@ theorem expectedPayoff_beforeEnergyStop (hB : IsBrownianFamily B ℱ μ)
   refine Finset.sum_eq_zero fun i _ ↦ ?_
   rw [integral_finsetSum _ (fun j _ ↦ hInt i j)]
   exact Finset.sum_eq_zero fun j _ ↦ hMean i j
+
+/-- When a spatial `C²` payoff has vanishing Itô drift, its change since inception is
+replicated by the cutoff delta exposures. Almost every state path admits a cutoff radius
+above which these hedges agree simultaneously at every time up to the horizon. -/
+theorem payoffChange_eq_cutoffGains (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))
+    (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)
+    (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
+    {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) :
+    let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=
+      fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)
+    let Y := localState hB y a hL
+    (∀ᵐ ω ∂μ, ∀ t ≤ T, (∑ i, pd f i (fun l ↦ Y l t ω) * a i t ω)
+      + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l t ω)
+        * ∑ j, b i j t ω * b k j t ω = 0) →
+    ∃ hW : ∀ (n : ℕ) i j, PathwiseSquareIntegrable ℱ T
+        (fun s ω ↦ pd (itoCutoff f n) i (fun k ↦ Y k s ω) * b i j s ω),
+      ∀ᵐ ω ∂μ, ∃ N, ∀ n ≥ N, ∀ t ≤ T,
+        f (fun i ↦ Y i t ω) - f (fun i ↦ y i ω) =
+          ∑ i, ∑ j, localItoMod (hB.filtered j) (hW n i j) t ω := by
+  intro hL Y hZero
+  obtain ⟨hW, _, hIto⟩ :=
+    ito_formula_localState_contDiff (T := T) hB hBc hy ha haCont hb hbCont hf
+  refine ⟨hW, ?_⟩
+  filter_upwards [hZero, hIto] with ω hz hω
+  obtain ⟨N, hN⟩ := hω.2.1
+  refine ⟨N, fun n hn t ht ↦ sub_eq_iff_eq_add.mpr ?_⟩
+  have h := hω.2.2 t ht
+  rw [setIntegral_congr_fun measurableSet_Ioc (g := fun _ ↦ 0)
+    (fun s hs ↦ hz s (hs.2.trans ht)), integral_zero, add_zero, ← hN n hn t ht, add_comm] at h
+  exact h
 
 end MathFinLibExamples.LocalItoEnergy

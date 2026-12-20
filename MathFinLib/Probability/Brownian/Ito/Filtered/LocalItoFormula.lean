@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonClock
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoLocal
 
 /-!
 # Itô's formula with locally square-integrable continuous diffusion coefficients
@@ -17,7 +18,9 @@ against a finite Brownian family. The coefficients may have arbitrarily large pa
 The Itô formula for a bounded-derivative test holds simultaneously throughout the finite
 horizon. The proof uses the square-integrable family formula for deterministically clipped
 coefficients. Before each clipping level is reached, the states, time integrals and local
-stochastic integrals coincide by stopping-time locality.
+stochastic integrals coincide by stopping-time locality. For an arbitrary spatial `C²`
+test, the stochastic term is the eventually constant limit of the integrals of smooth
+cutoffs, on each almost surely bounded state path on the horizon.
 
 ## Main definitions
 
@@ -26,7 +29,7 @@ stochastic integrals coincide by stopping-time locality.
 ## Main results
 
 * `localState_contProcess`
-* `ito_formula_localState`
+* `ito_formula_localState`, `ito_formula_localState_contDiff`
 
 ## References
 
@@ -91,7 +94,7 @@ theorem localState_contProcess (hB : IsBrownianFamily B ℱ μ)
     (continuousOn_finsetSum _ fun j _ ↦ hω j)
 
 section Formula
-variable [Fintype ι] [DecidableEq ι]
+variable [Fintype ι]
 
 private def coeffAmplitude (b : ι → J → ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∑ i, ∑ j, |b i j t ω|
@@ -99,11 +102,13 @@ private def coeffAmplitude (b : ι → J → ℝ≥0 → Ω → ℝ) (t : ℝ≥
 private def coeffStop (T : ℝ≥0) (b : ι → J → ℝ≥0 → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ≥0 :=
   (min (T : WithTop ℝ≥0) (hittingAfter (coeffAmplitude b) (Set.Ici (n : ℝ)) 0 ω)).untopA
 
+omit mΩ in
 private theorem coe_coeffStop (n : ℕ) (ω : Ω) :
     (coeffStop T b n ω : WithTop ℝ≥0) =
       min (T : WithTop ℝ≥0) (hittingAfter (coeffAmplitude b) (Set.Ici (n : ℝ)) 0 ω) :=
   MathFinLib.coe_untopA_min _ _
 
+omit mΩ in
 private theorem coeffAmplitude_cont (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω) (ω : Ω) :
     Continuous fun t ↦ coeffAmplitude b t ω :=
   continuous_finsetSum _ fun i _ ↦ continuous_finsetSum _ fun j _ ↦
@@ -116,12 +121,7 @@ private theorem isStop_coeffStop (hb : ∀ i j, StronglyAdapted ℱ (b i j))
       continuous_abs.measurable.comp (hb i j t).measurable
   have hh := MathFinLib.isStoppingTime_hittingAfter_of_isClosed hAdapt (coeffAmplitude_cont hbCont)
     (isClosed_Ici (a := (n : ℝ)))
-  intro t
-  convert ((isStoppingTime_const ℱ T).min hh) t using 1
-  ext ω
-  change coeffStop T b n ω ≤ t ↔
-    min (T : WithTop ℝ≥0) (hittingAfter (coeffAmplitude b) (Set.Ici (n : ℝ)) 0 ω) ≤ t
-  rw [← coe_coeffStop, WithTop.coe_le_coe]
+  exact isStop_cap hh T
 
 private theorem coeff_le_of_le_coeffStop (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
     (n : ℕ) {ω : Ω} {t : ℝ≥0} (ht₀ : 0 < t) (ht : t ≤ coeffStop T b n ω) (i : ι) (j : J) :
@@ -157,7 +157,7 @@ private theorem exists_coeffStop_eq (hbCont : ∀ i j ω, Continuous fun t ↦ b
     (coeffAmplitude_cont hbCont ω).continuousOn
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hCont
   obtain ⟨n, hn⟩ := exists_nat_gt C
-  refine WithTop.coe_injective ?_
+  refine ⟨n, WithTop.coe_injective ?_⟩
   rw [coe_coeffStop, min_eq_left]
   by_contra! hHit
   obtain ⟨s, hs, hsB⟩ := (MathFinLib.hittingAfter_le_iff_of_isClosed isClosed_Ici
@@ -165,6 +165,8 @@ private theorem exists_coeffStop_eq (hbCont : ∀ i j ω, Continuous fun t ↦ b
   have hc : coeffAmplitude b s ω ≤ C :=
     (le_abs_self _).trans ((Real.norm_eq_abs _).symm.trans_le (hC _ hs))
   exact (not_le.mpr hn) (hsB.trans hc)
+
+variable [DecidableEq ι]
 
 /-- Itô's formula for a finite-dimensional state with a random start and continuous adapted
 coefficients. Predictable energy localization integrates the diffusion. A single almost-sure
@@ -203,8 +205,10 @@ theorem ito_formula_localState (hB : IsBrownianFamily B ℱ μ)
     ItoProcFrom.ofCoefficients hBc hy ha haCont (fun i j ↦ ((hGood i j).trunc n).toCont)
       (fun i j ↦ coeFn_truncKernel T (hGood i j) n)
   have hC (i : ι) : ContProcess ℱ μ T (Y i) := localState_contProcess hB hBc hy ha haCont hL i
-  have hW (i : ι) (j : J) := (hL i j).bdd_mul (goodProcess_pd hC hf i).pred.stronglyMeasurable
-    (goodProcess_pd hC hf i).bdd
+  have hW (i : ι) (j : J) : PathwiseSquareIntegrable ℱ T
+      (fun s ω ↦ pd f i (fun k ↦ Y k s ω) * b i j s ω) :=
+    (hL i j).bdd_mul (w := fun s ω ↦ pd f i (fun k ↦ Y k s ω))
+      (goodProcess_pd hC hf i).pred.stronglyMeasurable (goodProcess_pd hC hf i).bdd
   refine ⟨hW, ?_⟩
   have hStop (n : ℕ) : IsStop ℱ (τ n) := isStop_coeffStop hb hbCont n
   have hClip (n : ℕ) (i : ι) (j : J) {t : ℝ≥0} {ω : Ω} (ht0 : 0 < t) (ht : t ≤ τ n ω) :
@@ -222,13 +226,13 @@ theorem ito_formula_localState (hB : IsBrownianFamily B ℱ μ)
   let wN := fun n i s ω ↦ pd f i (fun k ↦ YN n k s ω)
   have hwN (n : ℕ) (i : ι) := goodProcess_pd (hYN n).proc hf i
   let φN := fun n i j ↦ mulKernel T (hwN n i).pred (hwN n i).bdd (φ n i j)
-  have hWN (n : ℕ) (i : ι) (j : J) := (hN n i j).bdd_mul
+  have hWN (n : ℕ) (i : ι) (j : J) := (hN n i j).bdd_mul (w := wN n i)
     (hwN n i).pred.stronglyMeasurable (hwN n i).bdd
   have hK (n : ℕ) (i : ι) (j : J) : ⇑(φN n i j) =ᵐ[trimMeasureT (μ := μ) T ℱ]
       Function.uncurry (fun s ω ↦ wN n i s ω * bN n i j s ω) := by
     filter_upwards [coeFn_mulKernel T (hwN n i).pred (hwN n i).bdd (φ n i j),
       coeFn_truncKernel (μ := μ) T (hGood i j) n] with p h₁ h₂
-    rw [h₁, h₂]
+    rw [h₁, h₂] <;> rfl
   have hInt (n : ℕ) (i : ι) (j : J) : ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ τ n ω →
       localItoMod (hB.filtered j) (hW i j) t ω =
         itoContinuousMod T (hB.filtered j).measurable_eval (φN n i j) t ω := by
@@ -254,8 +258,82 @@ theorem ito_formula_localState (hB : IsBrownianFamily B ℱ μ)
   · refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
     rw [show (fun l ↦ YN n l s ω) = fun l ↦ Y l s ω from
       (funext (h₁ n s (hs.2.trans ht) (hs.2.trans hτ))).symm]
-    simp only [fun i j ↦ (hClip n i j hs.1 (hs.2.trans hτ)).symm]
+    simp only [fun i j ↦ (hClip n i j hs.1 (hs.2.trans hτ)).symm] <;> rfl
   · exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ (h₂ n i j t ht hτ).symm
+
+/-- Itô's formula for an arbitrary spatial `C²` function of the locally integrated state.
+The stochastic term is a predictable limit of cutoff-gradient integrals. Almost surely
+it is continuous and the cutoff integrals eventually agree with it throughout `[0,T]`. -/
+theorem ito_formula_localState_contDiff (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))
+    (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)
+    (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
+    {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) :
+    let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=
+      fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)
+    let Y := localState hB y a hL
+    ∃ hW : ∀ (n : ℕ) i j, PathwiseSquareIntegrable ℱ T
+        (fun s ω ↦ pd (itoCutoff f n) i (fun k ↦ Y k s ω) * b i j s ω),
+      let G := fun n t ω ↦ ∑ i, ∑ j, localItoMod (hB.filtered j) (hW n i j) t ω
+      let M := fun t ω ↦ limUnder atTop (fun n ↦ G n t ω)
+      IsStronglyPredictable ℱ M ∧ ∀ᵐ ω ∂μ,
+        ContinuousOn (fun t ↦ M t ω) (Set.Icc 0 T) ∧
+        (∃ N, ∀ n ≥ N, ∀ t ≤ T, G n t ω = M t ω) ∧
+        ∀ t ≤ T, f (fun i ↦ Y i t ω) = f (fun i ↦ y i ω)
+          + ∫ s in Set.Ioc 0 t, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
+            + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
+              * ∑ m, b i m s ω * b k m s ω) ∂timeMeasure
+          + M t ω := by
+  classical
+  let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=
+    fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)
+  let Y := localState hB y a hL
+  choose C₁ C₂ hTest using fun n ↦ itoTest_itoCutoff hf n
+  choose hW hIto using fun n ↦
+    ito_formula_localState (T := T) hB hBc hy ha haCont hb hbCont (hTest n)
+  let G := fun n t ω ↦ ∑ i, ∑ j, localItoMod (hB.filtered j) (hW n i j) t ω
+  let M := fun t ω ↦ limUnder atTop (fun n ↦ G n t ω)
+  refine ⟨hW, ?_, ?_⟩
+  · change IsStronglyPredictable ℱ M
+    rw [IsStronglyPredictable]
+    exact StronglyMeasurable.limUnder fun n ↦
+      Finset.stronglyMeasurable_fun_sum _ fun i _ ↦
+        Finset.stronglyMeasurable_fun_sum _ fun j _ ↦
+          localItoMod_isStronglyPredictable (hB.filtered j) (hBc j) (hW n i j)
+  have hG (n : ℕ) : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ G n t ω) (Set.Icc 0 T) := by
+    filter_upwards [ae_all_iff.mpr fun i ↦ ae_all_iff.mpr fun j ↦
+      localItoMod_continuousOn (hB.filtered j) (hBc j) (hW n i j)] with ω hω
+    exact continuousOn_finsetSum _ fun i _ ↦ continuousOn_finsetSum _ fun j _ ↦ hω i j
+  filter_upwards [ae_all_iff.mpr hIto, ae_all_iff.mpr hG, ae_all_iff.mpr fun i ↦
+    (localState_contProcess hB hBc hy ha haCont hL i).cont] with ω hω hCont hYCont
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (continuousOn_pi.mpr hYCont : ContinuousOn (fun t i ↦ Y i t ω) (Set.Icc 0 T))
+  obtain ⟨N, hN⟩ := exists_nat_ge (max C ‖fun i ↦ y i ω‖)
+  have hEq (n : ℕ) (hn : N ≤ n) (t : ℝ≥0) (ht : t ≤ T) :
+      f (fun i ↦ Y i t ω) = f (fun i ↦ y i ω)
+        + ∫ s in Set.Ioc 0 t, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
+          + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
+            * ∑ m, b i m s ω * b k m s ω) ∂timeMeasure
+        + G n t ω := by
+    have hnR : (N : ℝ) ≤ n := Nat.cast_le.mpr hn
+    have hyEq := itoCutoff_eventuallyEq f n ((le_max_right C _).trans (hN.trans hnR))
+    have hNear (s : ℝ≥0) (hs : s ≤ T) : itoCutoff f n =ᶠ[𝓝 (fun i ↦ Y i s ω)] f :=
+      itoCutoff_eventuallyEq f n ((hC s ⟨zero_le, hs⟩).trans
+        ((le_max_left C _).trans (hN.trans hnR)))
+    have h := hω n t ht
+    rw [(hNear t ht).eq_of_nhds, hyEq.eq_of_nhds] at h
+    refine h.trans (congrArg (· + G n t ω) (congrArg (f (fun i ↦ y i ω) + ·) ?_))
+    refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
+    have hev := hNear s (hs.2.trans ht)
+    simp only [pd, pd2, hev.fderiv.fderiv_eq (𝕜 := ℝ), hev.fderiv_eq]
+  have hStable (n : ℕ) (hn : N ≤ n) (t : ℝ≥0) (ht : t ≤ T) : G n t ω = G N t ω :=
+    add_left_cancel ((hEq n hn t ht).symm.trans (hEq N le_rfl t ht))
+  have hLim (t : ℝ≥0) (ht : t ≤ T) : M t ω = G N t ω := by
+    refine Tendsto.limUnder_eq (tendsto_const_nhds.congr' ?_)
+    exact eventually_atTop.mpr ⟨N, fun n hn ↦ (hStable n hn t ht).symm⟩
+  refine ⟨(hCont N).congr (fun t ht ↦ hLim t ht.2),
+    ⟨N, fun n hn t ht ↦ (hStable n hn t ht).trans (hLim t ht).symm⟩, fun t ht ↦ ?_⟩
+  exact (hEq N le_rfl t ht).trans (congrArg (_ + ·) (hLim t ht).symm)
 
 end Formula
 end MathFinLib.FilteredIto.CommonIto
