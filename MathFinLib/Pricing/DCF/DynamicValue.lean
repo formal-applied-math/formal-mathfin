@@ -29,7 +29,7 @@ cutoff. The analytic identity only matches the filtrations at the valuation date
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
   §1.4.4, Theorem 1.2 and equations (1.9)–(1.10) for the valuation recursion.
   Realizing the cutoff continuation as a dated payment is the library's application.
 

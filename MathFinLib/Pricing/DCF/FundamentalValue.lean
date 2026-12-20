@@ -37,7 +37,7 @@ uniqueness for the given law, filtration and cashflows.
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
   §1.4.4.
 * [O. J. Blanchard and M. W. Watson, *Bubbles, Rational Expectations and Financial
   Markets*][BlanchardWatson1982], §I, equations (2)–(3) for the constant-rate decomposition.

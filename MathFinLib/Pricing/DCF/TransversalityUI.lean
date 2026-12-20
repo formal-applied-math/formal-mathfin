@@ -41,7 +41,7 @@ periodwise `discountDenom`.
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
   §1.4.4 for conditioning and continuation in DCF.
 * [P. Billingsley, *Probability and Measure*][Billingsley1995], §16, for uniform
   integrability and convergence of integrals.

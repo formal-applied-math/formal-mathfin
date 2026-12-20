@@ -106,8 +106,10 @@ The martingale theorem requires integrable total deflated payments and an adapte
 integrable cumulative deflated payment process. The recursion between stopping times
 requires a finite grid for the first date and a countably valued, bounded second date.
 Numéraire invariance uses a martingale density and an adapted schedule with the deflated
-payments integrable under each law. The DCF theorem evaluates a schedule of cashflows and
-a continuation payoff under a martingale law for the DCF discounted gains. The filtration
+payments integrable under each law. The DCF theorem values a cashflow stream with
+continuation at a later cutoff under an equivalent martingale measure for the DCF
+discounted gains. Gross rates are positive and payments through valuation are adapted
+and integrable under that law. The filtration
 at valuation and the deflators through the cutoff must match. To read the result as a
 market price, the same law must price the traded assets through the cutoff, and the
 deflated payments must be integrable and known by their due dates. The continuation
@@ -772,7 +774,7 @@ Not proved: the realized quadratic variation for a general `H` of the closure (a
 `L²(P ⊗ ν̂)` has no `N(ω)`-integral without a predictable representative), `[M] − ⟨M⟩` as a
 martingale (only its mean), and any pathwise statement.
 
-### The Brownian family and Itô's formula for a finite state driven by it (2026-12-10)
+### The Brownian family and Itô's formula for a finite-dimensional state (2026-12-10)
 
 One new `full` entry, `sc-ito-family-localised` (benchmarks/stochastic_calculus.json), module
 `MathFinLib/Probability/Brownian/Ito/Filtered/CommonItoLocal.lean` (`ito_formula_localised`); one
@@ -782,7 +784,7 @@ rescoped `full` entry, `sc-ito-two-state-two-drivers` (`ito_formula_stochasticIn
 
 Proved: `IsBrownianFamily` (`.../Filtered/BrownianFamily.lean`), independent Brownian motions on
 one filtration with the joint future increments independent of the past; it replaces
-`IndependentPair`, the independent pair being the family on `Fin 2`. Itô's formula for a finite
+`IndependentPair`, the independent pair being the family on `Fin 2`. Itô's formula for a finite-dimensional
 state `Y` driven by the family, `ito_formula` (`CommonItoFormula.lean`): for a test function with
 bounded first and second derivatives and uniformly continuous Hessian, `f(Y_T)` is `f(y)` plus the
 integral of `∑ᵢ ∂ᵢf aⁱ + ½ ∑ᵢₖ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`, plus `∑ᵢⱼ ∫ ∂ᵢf bⁱʲ dBⱼ`; the same at a random

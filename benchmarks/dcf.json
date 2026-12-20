@@ -273,11 +273,11 @@
         "lean": "import MathFinLib.Pricing.DCF.DynamicValue\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.DCF MeasureTheory\nopen scoped NNReal BigOperators\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n  {r : ℕ → ℝ} {CF V : ℕ → Ω → ℝ} {a : ℕ → Payoff ι} {t u : ℕ}\n\ntheorem dcf_cutoff_schedule_value {P Q : Measure Ω} {F : Filtration ℕ m}\n    {T : ℕ} (htu : t < u) (hu : u ≤ T)\n    (hQ : IsEMM F P (discountedGains r CF V) T Q)\n    (hr : ∀ i < T, 0 < 1 + r i)\n    (hCF : ∀ i ≤ t, Integrable (CF i) Q) (hknown : ∀ i ≤ t, Measurable[F i] (CF i))\n    (hF : M.𝓕 t = F t)\n    (hD : ∀ i ≤ u, ∀ ω, M.deflator i ω = (discountDenom r 0 i)⁻¹)\n    (hCFpay : ∀ i ≤ u, ∀ ω, CF i ω = (a i).eval (scenarioAt M.asset ω))\n    (b : Payoff ι) (hV : ∀ ω, V u ω = b.eval (scenarioAt M.asset ω)) :\n    M.exDividendPriceAt Q t ((payFlows (fun i ↦ i) a (u + 1)).both (.pay u b)) =ᵐ[Q] V t :=\n  DCF.exDividendPriceAt_payFlows_withContinuation htu hu hQ hr hCF hknown hF hD hCFpay b hV\n"
       },
       "metadata": {
-        "reference": "L. Kruschwitz and A. Löffler, Stochastic Discounted Cash Flow, §1.4.4, Theorem 1.2 for the valuation recursion. The library realizes the cutoff continuation as a dated payment.",
+        "reference": "L. Kruschwitz and A. Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4, Theorem 1.2 for the valuation recursion. The library realizes the cutoff continuation as a dated payment.",
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
-            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10)"
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
           }
         ],
         "difficulty": "advanced",
@@ -296,8 +296,8 @@
       "metadata": {
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
-            "locator": "§1.4.4, Theorem 1.2 and equations (1.9)–(1.10)"
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
           },
           {
             "key": "Billingsley1995",
@@ -306,7 +306,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, §1.4.4; Billingsley, Probability and Measure, §16",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4. Billingsley, Probability and Measure, §16",
         "formalization_scope": "Discrete dates and a common filtration. Almost-sure conditional transversality follows from the cutoff monotonicity supplied by the supermartingale. The likelihood ratio need not be bounded. Ordered positive stochastic discount accounts are a specialization."
       }
     },
@@ -321,8 +321,8 @@
       "metadata": {
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
-            "locator": "§1.4.4, Theorem 1.2 and equations (1.9)–(1.10)"
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
           },
           {
             "key": "Billingsley1995",
@@ -331,7 +331,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, §1.4.4; Billingsley, Probability and Measure, §16",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4. Billingsley, Probability and Measure, §16",
         "formalization_scope": "The accounts compound the actual periodwise stochastic rates. The subjective law is absolutely continuous with respect to the pricing law, and the pricing-law deflated values are integrable at each date."
       }
     },
@@ -346,8 +346,8 @@
       "metadata": {
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
-            "locator": "§1.4.4, Theorem 1.2 and equations (1.9)–(1.10)"
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
           },
           {
             "key": "Billingsley1995",
@@ -356,7 +356,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, §1.4.4; Billingsley, Probability and Measure, §16",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4. Billingsley, Probability and Measure, §16",
         "formalization_scope": "Nonnegative firm values, integrability of the deflated quantities under the indicated laws and subjective adaptedness are explicit. The nonnegative deflated payouts provide the supermartingale through the one-step recursion."
       }
     },
@@ -371,8 +371,8 @@
       "metadata": {
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
-            "locator": "§1.4.4, Theorem 1.2 and equations (1.9)–(1.10)"
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
           },
           {
             "key": "BlanchardWatson1982",
@@ -381,7 +381,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, §1.4.4; Blanchard and Watson, Bubbles, Rational Expectations and Financial Markets, §I, (2)–(3)",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4. Blanchard and Watson, Bubbles, Rational Expectations and Financial Markets, §I, (2)–(3)",
         "formalization_scope": "One valuation probability law in discrete time. An admitted solution bounds the chronological partial sums. The conditional limit preserves the pricing recursion."
       }
     },
@@ -396,8 +396,8 @@
       "metadata": {
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
-            "locator": "§1.4.4, Theorem 1.2 and equations (1.9)–(1.10)"
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
           },
           {
             "key": "BlanchardWatson1982",
@@ -406,7 +406,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, §1.4.4; Blanchard and Watson, Bubbles, Rational Expectations and Financial Markets, §I, (2)–(3)",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4. Blanchard and Watson, Bubbles, Rational Expectations and Financial Markets, §I, (2)–(3)",
         "formalization_scope": "The fundamental value is the supremum of the conditional values of deflated payments through finite cutoffs. Admissibility requires integrability, adaptedness of the value and the one-step conditional pricing recursion."
       }
     },
@@ -421,8 +421,8 @@
       "metadata": {
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
-            "locator": "§1.4.4, Theorem 1.2 and equations (1.9)–(1.10)"
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
           },
           {
             "key": "BlanchardWatson1982",
@@ -431,7 +431,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, §1.4.4; Blanchard and Watson, Bubbles, Rational Expectations and Financial Markets, §I, (2)–(3)",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4. Blanchard and Watson, Bubbles, Rational Expectations and Financial Markets, §I, (2)–(3)",
         "formalization_scope": "The deflated payouts and value are nonnegative, with datewise integrability and an adapted value satisfying the one-step conditional pricing equation."
       }
     },
@@ -446,8 +446,8 @@
       "metadata": {
         "citations": [
           {
-            "key": "KruschwitzLoeffler2027",
-            "locator": "§1.4.4, Theorem 1.2 and equations (1.9)–(1.10)"
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
           },
           {
             "key": "BlanchardWatson1982",
@@ -456,7 +456,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, §1.4.4; Blanchard and Watson, Bubbles, Rational Expectations and Financial Markets, §I, (2)–(3)",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4. Blanchard and Watson, Bubbles, Rational Expectations and Financial Markets, §I, (2)–(3)",
         "formalization_scope": "The two admitted values use the same nonnegative deflated payouts, information and probability law. Both are identified with the fundamental value."
       }
     }

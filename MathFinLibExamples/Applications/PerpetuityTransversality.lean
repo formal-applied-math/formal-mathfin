@@ -26,7 +26,7 @@ illustrative specifications.
 
 ## References
 
-* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoeffler2027],
+* [L. Kruschwitz and A. Löffler, *Stochastic Discounted Cash Flow*][KruschwitzLoefflerDCFDraft2026],
   §1.4.4, on pricing by conditioning future cashflows.
 * [O. Blanchard and M. Watson, *Bubbles, Rational Expectations and Financial
   Markets*][BlanchardWatson1982], §I, equations (2)–(3), for the fundamental-value decomposition.
