@@ -51,6 +51,23 @@ supply some of the ingredients. They do not change the scope of the checked entr
 | `mf-implied-vol-safeguarded-newton` | Establish when the safeguard accepts Newton steps and prove the local rate for the actual iteration. The global bracket bound is geometric. |
 | `mf-piecewise-linear-arbitrage-free-interpolation` | Give Kahalé's smooth Black–Scholes interpolation. The linear interpolant preserves the shape constraints and has a separate market realization under endpoint conditions. |
 
+## Local Brownian integrals
+
+On a supplied filtration, [the local integral](../MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoIntegral.lean)
+takes a predictable integrand whose squared magnitude has finite time integral
+almost surely on the given horizon. Stopping when this integral reaches a prescribed
+level, or at the horizon if earlier, gives a martingale.
+
+For a finite Brownian family on this filtration, the
+[change-of-variables formula](../MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoFormula.lean)
+uses a time-zero measurable initial state and continuous adapted drift and diffusion
+coefficients. For each spatial C² test the identity holds simultaneously at every time
+up to the horizon on an event of probability one. On that event the cutoff stochastic
+integrals eventually agree throughout the horizon. Their limit is predictable and
+has almost surely continuous paths there. This construction requires neither bounded
+derivatives nor a global second moment of the diffusion. The separate stopped formula
+with square-integrable kernels gives an integrable remainder with mean zero.
+
 ## Dynamic hedges on a finite state space
 
 With an equivalent martingale measure and a reference law charging every state, bounded
@@ -64,6 +81,17 @@ The market theorem connects the dynamic hedge to `Market.superPrice` on a finite
 for a terminal asset payoff. The optional decomposition gives predictable holdings and
 adapted increasing consumption for a process that is a supermartingale under every
 equivalent martingale measure. The equality holds in every state through the horizon.
+
+## Hedging at scheduled exercise dates
+
+In a complete discrete-time market with a deterministic initial Snell value, the
+[scheduled hedge](../MathFinLib/Pricing/ExerciseSuperhedge.lean) replicates the
+martingale in the Doob decomposition. Cumulative consumption is the negative of
+the predictable part. It stays zero through the first eligible contact, so the
+investor can pay the exercise amount then. Maturity is always eligible. Positive
+mass on each nonempty event in the terminal information gives a statewise result.
+The [two-step put](../MathFinLibExamples/Applications/AmericanPutHedge.lean)
+costs 39/50 with early exercise and 27/50 with exercise only at maturity.
 
 ## Valuing a stream of payments
 
@@ -82,6 +110,25 @@ payments integrable under each law. The DCF theorem evaluates a schedule of cash
 a continuation payoff under a martingale law for the DCF discounted gains. The filtration
 at valuation and the deflators through the cutoff must match. To read the result as a
 market price, the same law must price the traded assets through the cutoff.
+
+## Infinite cashflow streams
+
+For a given probability law and nonnegative deflated payouts, take a nonnegative,
+adapted, integrable solution of the one-step pricing equation. The conditional value
+of payouts through each future cutoff increases to the
+[fundamental value](../MathFinLib/Pricing/DCF/FundamentalValue.lean). The difference
+between the given value and this limit is a nonnegative martingale. Its value at each
+date equals the limit of the conditional expected continuation, so transversality
+selects a unique solution.
+
+Transferring transversality between two laws takes additional hypotheses. Suppose the
+subjective law is absolutely continuous with respect to the pricing law, the nonnegative
+subjective deflated value is a supermartingale, and it is bounded above by the
+integrable pricing-law deflated value. Under pricing-law conditional transversality,
+[subjective conditional transversality](../MathFinLib/Pricing/DCF/TransversalityUI.lean)
+then holds exactly when the subjective deflated values are uniformly integrable.
+The [perpetuity example](../MathFinLibExamples/Applications/PerpetuityTransversality.lean)
+uses deterministic payments and two Poisson laws with an unbounded likelihood ratio.
 
 ## Portfolio choice and equilibrium
 
@@ -116,7 +163,16 @@ The signed collateral balance offsets the aggregate mark before taking the posit
 part. The bilateral adjustment uses DVA less CVA, includes the maturity date and assigns
 zero loss to simultaneous defaults. On a finite default grid the dependence correction
 at each date is the covariance of the default indicator and the discounted exposure.
-A stochastic deflator stays inside that covariance.
+A stochastic deflator stays inside that covariance. When the bank survives past
+maturity, the signed adjustment reduces to the negative of unilateral CVA.
+
+Conditional values are defined up to pricing-law null sets. For integrable deflated
+remaining cashflows and a finite pricing law, the
+[exposure theorem](../MathFinLib/Risk/ContractExposure.lean) allows a different
+scenario law. Absolute continuity on the information available at valuation makes
+the conditional marks agree under that law. Expected exposure also needs scenario
+integrability. The comparison of potential future exposures allows a fixed collateral
+offset.
 
 In the [two-state book](../MathFinLibExamples/Applications/CounterpartyRisk.lean), the
 same default law and fair single-period CDS spread are compatible with CVA of 0, 1/2 or
@@ -728,9 +784,9 @@ time and for the stopped process (`CommonItoTime.lean`). `ito_formula_localised`
 bound: for any `C²` function, started inside the `ℓ¹`-ball of radius `n`, at the exit time of the
 ball, the formula holds with a martingale part that is integrable with mean zero.
 
-Not proved: the formula on the whole horizon for a test function with unbounded derivatives (a
-local-martingale statement for every `n` at once), and the formula for a process with a general
-time-dependent unbounded coefficient structure driven by independent Brownian motions. The scope
+The subsequent [local Brownian integrals](#local-brownian-integrals) construction gives
+the full-horizon identity for spatial C² functions and continuous adapted coefficients,
+using a predictable limit of cutoff integrals. The scope
 of `sc-thm-7.5.2` is the one-Brownian-motion statement named in its title; the textbook's own
 scope was not rechecked against the book in this session, so a reader who finds the book's
 theorem wider than the entry's statement should reopen #48. The Heston modules moved to the

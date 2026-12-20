@@ -14,6 +14,7 @@ import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
 import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
+import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
 import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
 import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
 import MathFinLib.Probability.Martingales.BracketCompensator
@@ -94,8 +95,10 @@ import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
 import MathFinLib.Probability.Laws.QuantileConvergence
 import MathFinLib.Probability.Martingales.EquivMeasure
 import MathFinLib.Pricing.EquivMartingaleMeasure
+import MathFinLib.Pricing.ExerciseSuperhedge
 import MathFinLib.Insurance.AggregateClaims
 import MathFinLib.Probability.Discrete.MartingaleTransform
+import MathFinLib.Probability.Discrete.ScheduledSnellContact
 import MathFinLib.Probability.Dependence.GaussianCopula
 import MathFinLib.Risk.ValueAtRisk
 import MathFinLib.Risk.Coherent
@@ -260,6 +263,7 @@ import MathFinLib.Pricing.FTAP.Continuous.Calibration
 import MathFinLib.Pricing.FTAP.Semistatic
 import MathFinLib.Pricing.DCF.CostOfCapital
 import MathFinLib.Pricing.DCF.MarketValue
+import MathFinLib.Pricing.DCF.TransversalityUI
 import MathFinLib.Pricing.DCF.GordonGrowth
 import MathFinLib.Probability.Discrete.FiniteProductPaths
 import MathFinLib.Pricing.DCF.ConstantCostCounterexample
@@ -267,6 +271,7 @@ import MathFinLib.Models.Binomial.DCFTrinomialExample
 import MathFinLib.Pricing.DCF.ValuationEquivalence
 import MathFinLib.Pricing.DCF.DiscountedGains
 import MathFinLib.Pricing.DCF.DynamicValue
+import MathFinLib.Pricing.DCF.FundamentalValue
 import MathFinLib.Pricing.DCF.MarketPricing
 import MathFinLib.Pricing.DCF.ContinuationValue
 import MathFinLib.Pricing.DCF.DeflatedTransversality
@@ -455,6 +460,26 @@ attribute [blueprint "thm:snell-doob-decomposition"
   compensator $A$ is almost surely nonincreasing and does not move on the continuation region:
   at a step $i < N$ where $Z_i < U_i$, $A_{i+1} = A_i$ almost surely. -/)]
   MathFinLib.snellEnvelope_doob_decomposition
+
+attribute [blueprint "thm:scheduled-snell-compensator"
+  (title := "The scheduled Snell compensator through first contact")
+  (uses := ["thm:snell-doob-decomposition", "def:snell-envelope"])
+  (statement := /-- For an adapted integrable discounted reward on prescribed exercise dates
+  with maturity always eligible, the Doob predictable part of its Snell envelope is almost
+  surely nonincreasing and stays zero up to and including first eligible contact. -/)]
+  MathFinLib.predictablePart_eq_zero_through_snellContactOn
+
+attribute [blueprint "thm:complete-market-scheduled-exercise-hedge"
+  (title := "A scheduled exercise hedge in a complete market")
+  (uses := ["thm:scheduled-snell-compensator", "thm:second-ftap-converse"])
+  (statement := /-- In a finite-horizon complete market with finitely many discounted assets,
+  an equivalent martingale measure and deterministic initial Snell value, suppose every
+  nonempty terminal-information event has positive mass. The initial Snell value funds a
+  bounded predictable strategy with cumulative consumption equal to the negative Doob
+  predictable part. The hedge's wealth equals the envelope at every state and date through
+  maturity. At first eligible contact the portfolio pays the reward with zero cumulative
+  consumption. -/)]
+  MathFinLib.IsEMM.exists_exerciseSuperhedge_of_isCompleteMarket
 
 attribute [blueprint "thm:snell-optional-sampling"
   (title := "Optional sampling under the Snell envelope")
@@ -1887,6 +1912,35 @@ attribute [blueprint "thm:dcf-deflated-transversality"
   deflated continuation agree almost surely at every valuation date. -/)]
   MathFinLib.riskNeutral_value_unique
 
+attribute [blueprint "thm:dcf-transversality-uniform-integrability"
+  (title := "Uniform integrability and subjective conditional transversality")
+  (uses := ["def:risk-neutral-transversality", "thm:dcf-finite-continuation"])
+  (statement := /-- Assume absolute continuity of the subjective law relative to the
+  pricing law. A nonnegative subjective deflated value is dominated by an integrable
+  pricing-law sequence that satisfies conditional transversality. In the subjective
+  supermartingale class, subjective conditional transversality is equivalent to uniform
+  integrability of the subjective deflated values. Ordered positive discount accounts
+  for one nonnegative firm value give the required comparison. -/)]
+  MathFinLib.DCF.subjective_transversality_iff_unifIntegrable
+
+attribute [blueprint "def:dcf-fundamental-deflated-value"
+  (title := "Fundamental deflated cashflow value")
+  (uses := ["thm:dcf-finite-continuation"])
+  (statement := /-- Take the supremum of the finite sums of conditionally valued deflated
+  future payments. For admitted nonnegative deflated cashflows and a nonnegative adapted
+  integrable pricing-recursion solution, the sums increase to this finite value. -/)]
+  MathFinLib.DCF.fundamentalDeflatedValue
+
+attribute [blueprint "thm:dcf-fundamental-residual"
+  (title := "The residual of a deflated firm value is a nonnegative martingale")
+  (uses := ["def:dcf-fundamental-deflated-value", "thm:dcf-deflated-transversality"])
+  (statement := /-- For nonnegative integrable deflated payouts and a nonnegative adapted
+  integrable solution of the deflated pricing recursion, the fundamental value satisfies
+  the same recursion and the residual is a nonnegative martingale. The residual is the
+  fixed-date limit of expected continuation, so conditional transversality selects the
+  fundamental value uniquely for the given law and payouts. -/)]
+  MathFinLib.DCF.NonnegativeDeflatedValuation.residual_martingale
+
 attribute [blueprint "thm:dcf-risk-free-debt-interest"
   (title := "Interest on default-free refinanced debt")
   (uses := ["thm:dcf-gains-emm"])
@@ -2727,7 +2781,7 @@ attribute [blueprint "thm:binomial-american-market"
 
 attribute [blueprint "thm:binomial-american-hedge"
   (title := "The binomial exercise hedge with predictable consumption")
-  (uses := ["thm:binomial-american-market", "thm:snell-doob-decomposition",
+  (uses := ["thm:binomial-american-market", "thm:complete-market-scheduled-exercise-hedge",
     "thm:binomial-representation"])
   (statement := /-- In a binomial market with no arbitrage and a nonzero initial spot,
   the American or Bermudan tree value finances a bounded predictable holding, with
@@ -3169,6 +3223,16 @@ attribute [blueprint "def:net-ex-dividend-value"
   The deflated aggregate mark is the conditional value of the aggregate deflated remaining
   payments when the individual deflated remainders are integrable. -/)]
   MathFinLib.Market.netExDividendValue
+
+attribute [blueprint "thm:contract-exposure-scenario-version"
+  (title := "Scenario exposure is invariant across conditional pricing versions")
+  (uses := ["def:net-ex-dividend-value"])
+  (statement := /-- The conditional valuation of an integrable remaining cashflow book under
+  a finite valuation law determines the mark on any scenario law absolutely continuous on
+  the valuation-date information. Equality of the deflated mark's integrals on known events
+  gives equality of the two marks under that scenario law. With scenario integrability,
+  expected exposure and potential future exposure agree even after a fixed collateral offset. -/)]
+  MathFinLib.Market.exposureMeasures_netExDividendValue_eq_of_setIntegral_eq
 
 attribute [blueprint "thm:joint-cva-grid"
   (title := "Default-loss valuation on exact default dates")
@@ -4728,6 +4792,25 @@ attribute [blueprint "thm:ito-formula-family-local-energy"
   Hessian, the change-of-variables formula holds almost surely at all times on the finite
   horizon, with the diffusion products summed over the drivers. -/)]
   MathFinLib.FilteredIto.CommonIto.ito_formula_localState
+
+attribute [blueprint "thm:stopped-local-ito-energy"
+  (title := "Energy stops give true Brownian integral martingales")
+  (uses := ["def:local-ito-pathwise-square-integrable"])
+  (statement := /-- A continuous Brownian driver on the given filtration and a predictable
+  integrand with finite pathwise energy almost surely up to the horizon give a local
+  integral. Stopping when the energy reaches a fixed positive integer or at the horizon,
+  whichever comes first, gives a martingale. -/)]
+  MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod
+
+attribute [blueprint "thm:ito-formula-local-contdiff"
+  (title := "Itô's formula for spatially twice continuously differentiable functions")
+  (uses := ["thm:ito-formula-family-local-energy", "thm:stopped-local-ito-energy"])
+  (statement := /-- Let a time-zero measurable state evolve with continuous adapted
+  coefficients driven by a finite family of continuous Brownian motions on a common
+  filtration. For a spatial $C^2$ test the formula holds almost surely for all times on a
+  finite horizon. The stochastic term is a predictable limit of cutoff integrals that
+  eventually agree throughout that horizon along almost every path. -/)]
+  MathFinLib.FilteredIto.CommonIto.ito_formula_localState_contDiff
 
 attribute [blueprint "thm:propagator-no-arbitrage"
   (title := "Transient-impact propagator: no price manipulation iff positive semidefinite")

@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1243 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1205 are proved in
+The [corpus](docs/glossary.md#corpus) records 1256 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1218 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 19 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -90,7 +90,7 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** The 19 reduced cores prove less than the results they are named after.
+- **Reduced cores.** Nineteen of the results prove less than the theorem they are named after.
   The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
   and assumptions for every one, including the Brownian iterated-logarithm projection.
 - **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon.
@@ -101,10 +101,10 @@ the Lean statements of selected results below and describes the scope of each.
   with admissible semimartingale integrals and handling jumps remain open
   ([#503](https://github.com/formal-applied-math/mathfinlib/issues/503),
   [#505](https://github.com/formal-applied-math/mathfinlib/issues/505)).
-  Itô's formula for a finite-dimensional state driven by a Brownian family on one filtration
-  allows random initial values. The all-times formula uses bounded first and second derivatives
-  and a uniformly continuous Hessian. For general C² tests the formula at a rational-grid exit
-  time gives an integrable mean-zero remainder.
+  The [finite-family Itô formula](docs/coverage.md#local-brownian-integrals) allows a
+  random start and continuous adapted coefficients without global bounds. Its general
+  test functions are spatial C². A separate time derivative with only C¹ regularity in
+  time is outside this statement.
 - **Below the elaborator.** Axiom pins on every constant the corpus cites, a comparator check of
   the [Palomar](docs/palomar.md) statements, and a monthly `leanchecker` replay of every module.
   BrownianMotion has `sorry`s of its own; the pins show that no cited theorem depends on one.

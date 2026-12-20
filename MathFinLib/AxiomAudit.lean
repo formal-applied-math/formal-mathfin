@@ -2796,6 +2796,26 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.netExDividendValue
 
+/-- info: 'MathFinLib.Market.netExDividendValue_ae_eq_of_setIntegral_eq' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.netExDividendValue_ae_eq_of_setIntegral_eq
+
+/-- info: 'MathFinLib.Market.exposureMeasures_netExDividendValue_eq_of_setIntegral_eq' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.exposureMeasures_netExDividendValue_eq_of_setIntegral_eq
+
+/-- info: 'MathFinLib.Market.counterpartyCloseout' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.counterpartyCloseout
+
+/-- info: 'MathFinLib.Market.counterpartyCloseout_eq_neg_unilateral_of_no_bank_default' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.counterpartyCloseout_eq_neg_unilateral_of_no_bank_default
+
 /-- info: 'MathFinLib.Market.deflator_mul_netExDividendValue_ae_eq_condExp' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4706,6 +4726,26 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.snellEnvelope_doob_decomposition
 
+/-- info: 'MathFinLib.predictablePart_scheduledSnell_antitone' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.predictablePart_scheduledSnell_antitone
+
+/-- info: 'MathFinLib.predictablePart_eq_zero_through_snellContactOn' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.predictablePart_eq_zero_through_snellContactOn
+
+/-- info: 'MathFinLib.IsEMM.exists_snellHedge_of_isCompleteMarket' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsEMM.exists_snellHedge_of_isCompleteMarket
+
+/-- info: 'MathFinLib.IsEMM.exists_exerciseSuperhedge_of_isCompleteMarket' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsEMM.exists_exerciseSuperhedge_of_isCompleteMarket
+
 /-- info: 'MathFinLib.condExp_stoppedValue_le_snellEnvelope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.condExp_stoppedValue_le_snellEnvelope
@@ -5851,6 +5891,41 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState
 
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState_contDiff' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState_contDiff
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.itoCutoff' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.itoCutoff
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.itoCutoff_eventuallyEq' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.itoCutoff_eventuallyEq
+
+/-- info: 'MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod
+
+/-- info: 'MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod_of_le_energyStop' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod_of_le_energyStop
+
+/-- info: 'MathFinLib.FilteredIto.LocalIto.localItoMod_zero_ae' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.LocalIto.localItoMod_zero_ae
+
+/-- info: 'MathFinLib.FilteredIto.CommonStopping.isStop_iff_isStoppingTime' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonStopping.isStop_iff_isStoppingTime
+
 /-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6044,6 +6119,61 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.riskNeutral_value_unique
+
+/-- info: 'MathFinLib.DCF.subjective_transversality_iff_unifIntegrable' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.subjective_transversality_iff_unifIntegrable
+
+/-- info: 'MathFinLib.DCF.subjective_transversality_iff_unifIntegrable_of_ordered_accounts' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.subjective_transversality_iff_unifIntegrable_of_ordered_accounts
+
+/-- info: 'MathFinLib.DCF.subjective_transversality_iff_unifIntegrable_of_ordered_rates' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.subjective_transversality_iff_unifIntegrable_of_ordered_rates
+
+/-- info: 'MathFinLib.DCF.infinite_deflated_valuation_of_unifIntegrable' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.infinite_deflated_valuation_of_unifIntegrable
+
+/-- info: 'MathFinLib.DCF.fundamentalDeflatedValue' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.fundamentalDeflatedValue
+
+/-- info: 'MathFinLib.DCF.NonnegativeDeflatedValuation.tendsto_partialDeflatedValue' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.NonnegativeDeflatedValuation.tendsto_partialDeflatedValue
+
+/-- info: 'MathFinLib.DCF.NonnegativeDeflatedValuation.fundamental' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.NonnegativeDeflatedValuation.fundamental
+
+/-- info: 'MathFinLib.DCF.NonnegativeDeflatedValuation.residual_martingale' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.NonnegativeDeflatedValuation.residual_martingale
+
+/-- info: 'MathFinLib.DCF.NonnegativeDeflatedValuation.tendsto_continuation' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.NonnegativeDeflatedValuation.tendsto_continuation
+
+/-- info: 'MathFinLib.DCF.NonnegativeDeflatedValuation.transversal_iff' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.NonnegativeDeflatedValuation.transversal_iff
+
+/-- info: 'MathFinLib.DCF.NonnegativeDeflatedValuation.transversal_unique' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.NonnegativeDeflatedValuation.transversal_unique
 
 /-- info: 'MathFinLib.DCF.valuationWithContinuation' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
