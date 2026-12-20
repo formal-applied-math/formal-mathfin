@@ -95,9 +95,20 @@ def reach_metrics(index_path: str | Path) -> dict[str, int]:
     with no socket."""
     from . import chain_reach, taxonomy
 
-    r = chain_reach.compute(chain_reach.load(index_path))
-    return {"chain_beyond_r3_permille": round(1000 * (1 - r.share(3))),
-            "families_without_socket": len(set(taxonomy.families()) - r.sockets)}
+    decls = chain_reach.load(index_path)
+    reach = chain_reach.compute(decls)
+    metrics = {"families_without_socket": len(set(taxonomy.families()) - reach.sockets)}
+    # Keep the historical text-based guard during the transition. Its baseline
+    # was measured before Lean supplied statement constants. Compare like with
+    # like and apply a separate, equally strict guard to the compiled graph.
+    indexed = sum(d.get("type_uses") is not None for d in decls)
+    if indexed and indexed != len(decls):
+        raise ValueError("declaration index has incomplete statement dependencies")
+    if indexed:
+        metrics["chain_beyond_r3_indexed_permille"] = round(1000 * (1 - reach.share(3)))
+        reach = chain_reach.compute([dict(d, type_uses=None) for d in decls])
+    metrics["chain_beyond_r3_permille"] = round(1000 * (1 - reach.share(3)))
+    return metrics
 
 
 def load_baseline() -> dict[str, int]:

@@ -22,6 +22,7 @@
     "layer_violations": 0,
     "chain_beyond_r3_permille": 250,
     "families_without_socket": 0,
-    "underscore_binders": 17
+    "underscore_binders": 17,
+    "chain_beyond_r3_indexed_permille": 267
   }
 }
