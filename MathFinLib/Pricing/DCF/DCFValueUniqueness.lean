@@ -49,15 +49,15 @@ rates. Suppose W satisfies the one-period pricing equation and transversality.
 Prices V satisfying the same equation agree with W almost surely at every
 date if and only if V satisfies transversality. Existence of W is assumed. -/
 theorem valuation_eq_iff_conditional_transversality
-    (hCF : ∀ i, Integrable (CF (i+1)) M)
+    (hCF : ∀ i, Integrable (CF (i + 1)) M)
     (hV : ∀ i, Integrable (V i) M) (hW : ∀ i, Integrable (W i) M)
     (hknownV : ∀ i, Measurable[F i] (V i))
     (hknownW : ∀ i, Measurable[F i] (W i))
-    (hgross : ∀ i, 1+k i ≠ 0)
-    (hstepV : ∀ i, (1+k i) • V i =ᵐ[M] M[CF (i+1) + V (i+1) | F i])
-    (hstepW : ∀ i, (1+k i) • W i =ᵐ[M] M[CF (i+1) + W (i+1) | F i])
+    (hgross : ∀ i, 1 + k i ≠ 0)
+    (hstepV : ∀ i, (1 + k i) • V i =ᵐ[M] M[CF (i + 1) + V (i + 1) | F i])
+    (hstepW : ∀ i, (1 + k i) • W i =ᵐ[M] M[CF (i + 1) + W (i + 1) | F i])
     (htvW : ∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>
-      (M[W (t+n) | F t]) ω / discountDenom k t (t+n)) atTop (𝓝 0)) :
+      (M[W (t + n) | F t]) ω / discountDenom k t (t + n)) atTop (𝓝 0)) :
     (∀ t, V t =ᵐ[M] W t) ↔
       (∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>
         (M[V (t+n) | F t]) ω / discountDenom k t (t+n)) atTop (𝓝 0)) := by
@@ -81,17 +81,17 @@ theorem valuation_eq_iff_conditional_transversality
 /-- Two transversal price processes for the same cash flows and pricing recursion
 agree almost surely at every date. No sign restriction is required. -/
 theorem valuation_unique_of_conditional_transversality
-    (hCF : ∀ i, Integrable (CF (i+1)) M)
+    (hCF : ∀ i, Integrable (CF (i + 1)) M)
     (hV : ∀ i, Integrable (V i) M) (hW : ∀ i, Integrable (W i) M)
     (hknownV : ∀ i, Measurable[F i] (V i))
     (hknownW : ∀ i, Measurable[F i] (W i))
-    (hgross : ∀ i, 1+k i ≠ 0)
-    (hstepV : ∀ i, (1+k i) • V i =ᵐ[M] M[CF (i+1) + V (i+1) | F i])
-    (hstepW : ∀ i, (1+k i) • W i =ᵐ[M] M[CF (i+1) + W (i+1) | F i])
+    (hgross : ∀ i, 1 + k i ≠ 0)
+    (hstepV : ∀ i, (1 + k i) • V i =ᵐ[M] M[CF (i + 1) + V (i + 1) | F i])
+    (hstepW : ∀ i, (1 + k i) • W i =ᵐ[M] M[CF (i + 1) + W (i + 1) | F i])
     (htvV : ∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>
-      (M[V (t+n) | F t]) ω / discountDenom k t (t+n)) atTop (𝓝 0))
+      (M[V (t + n) | F t]) ω / discountDenom k t (t + n)) atTop (𝓝 0))
     (htvW : ∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>
-      (M[W (t+n) | F t]) ω / discountDenom k t (t+n)) atTop (𝓝 0)) :
+      (M[W (t + n) | F t]) ω / discountDenom k t (t + n)) atTop (𝓝 0)) :
     ∀ t, V t =ᵐ[M] W t :=
   (valuation_eq_iff_conditional_transversality hCF hV hW hknownV hknownW
     hgross hstepV hstepW htvW).mpr htvV

@@ -48,22 +48,22 @@ satisfy the same limit. This result does not assume WACC-transversality
 under P or construct W. -/
 theorem milesEzzell_values_eq_iff_adjusted_transversality
     {τ : ℝ → ℝ} {τ₀ : ℝ} {Bu Xu : ℕ → Ω → ℝ} {r l : ℕ → ℝ}
-    (hCF : ∀ i, Integrable (firmCashFlowAfterTax τ Bu Xu (i+1)) M)
+    (hCF : ∀ i, Integrable (firmCashFlowAfterTax τ Bu Xu (i + 1)) M)
     (hV : ∀ i, Integrable (V i) M) (hW : ∀ i, Integrable (W i) M)
     (hknownV : ∀ i, Measurable[F i] (V i))
     (hknownW : ∀ i, Measurable[F i] (W i))
-    (hgross : ∀ i, 1+(r i-τ₀*r i*l i) ≠ 0)
-    (hstepV : ∀ i, (1+(r i-τ₀*r i*l i)) • V i =ᵐ[M]
-      M[firmCashFlowAfterTax τ Bu Xu (i+1) + V (i+1) | F i])
-    (hstepW : ∀ i, (1+(r i-τ₀*r i*l i)) • W i =ᵐ[M]
-      M[firmCashFlowAfterTax τ Bu Xu (i+1) + W (i+1) | F i])
+    (hgross : ∀ i, 1 + (r i - τ₀ * r i * l i) ≠ 0)
+    (hstepV : ∀ i, (1 + (r i - τ₀ * r i * l i)) • V i =ᵐ[M]
+      M[firmCashFlowAfterTax τ Bu Xu (i + 1) + V (i + 1) | F i])
+    (hstepW : ∀ i, (1 + (r i - τ₀ * r i * l i)) • W i =ᵐ[M]
+      M[firmCashFlowAfterTax τ Bu Xu (i + 1) + W (i + 1) | F i])
     (htvW : ∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>
-      (M[W (t+n) | F t]) ω /
-        discountDenom (fun j => r j-τ₀*r j*l j) t (t+n)) atTop (𝓝 0)) :
+      (M[W (t + n) | F t]) ω /
+        discountDenom (fun j => r j - τ₀ * r j * l j) t (t + n)) atTop (𝓝 0)) :
     (∀ t, V t =ᵐ[M] W t) ↔
       (∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>
-        (M[V (t+n) | F t]) ω /
-          discountDenom (fun j => r j-τ₀*r j*l j) t (t+n)) atTop (𝓝 0)) :=
+        (M[V (t + n) | F t]) ω /
+          discountDenom (fun j => r j - τ₀ * r j * l j) t (t + n)) atTop (𝓝 0)) :=
   valuation_eq_iff_conditional_transversality
     hCF hV hW hknownV hknownW hgross hstepV hstepW htvW
 

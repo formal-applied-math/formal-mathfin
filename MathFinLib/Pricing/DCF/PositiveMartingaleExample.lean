@@ -95,11 +95,11 @@ theorem limits (c h : ℝ) :
 /-- (m,b) means exit at date m+1, with true denoting High. -/
 abbrev Path := ℕ × Bool
 /-- One-period survival probability under P (`false`) or Q (`true`). -/
-def r (q : Bool) : ℝ := if q then 1/4 else 1/2
+def r (q : Bool) : ℝ := if q then 1 / 4 else 1 / 2
 /-- Probability of a high exit at `t + 1`, conditional on survival through `t`. -/
-def hi (q : Bool) (t : ℕ) : ℝ := if q then 1/4 else p (4^t)
+def hi (q : Bool) (t : ℕ) : ℝ := if q then 1 / 4 else p (4^t)
 /-- Probability of a low exit at `t + 1`, conditional on survival through `t`. -/
-def lo (q : Bool) (t : ℕ) : ℝ := if q then 1/2 else 1/2 - p (4^t)
+def lo (q : Bool) (t : ℕ) : ℝ := if q then 1 / 2 else 1 / 2 - p (4^t)
 /-- Probability of an exit path, including survival up to the exit period. -/
 def mass (q : Bool) (w : Path) : ℝ :=
   r q ^ w.1 * (if w.2 then hi q w.1 else lo q w.1)
@@ -138,13 +138,13 @@ theorem tail (q : Bool) (t : ℕ) (f : Path → ℝ) (a : ℝ)
     | zero => simp [sums]
     | succ N ih =>
       unfold sums at ih ⊢
-      rw [Finset.sum_range_succ, ih, hf (t+N,true) (by simp),
-        hf (t+N,false) (by simp), ← Nat.add_assoc, pow_succ]
+      rw [Finset.sum_range_succ, ih, hf (t + N,true) (by simp),
+        hf (t + N,false) (by simp), ← Nat.add_assoc, pow_succ]
       cases q <;> simp [mass, hi, lo, r] <;> ring
   have hz : Tendsto (fun n : ℕ => r q ^ n) atTop (𝓝 0) :=
     tendsto_pow_atTop_nhds_zero_of_lt_one (by cases q <;> norm_num [r])
       (by cases q <;> norm_num [r])
-  rw [show sums q t f = (fun n => r q ^ t * a - r q ^ (t+n) * a) from funext he]
+  rw [show sums q t f = (fun n => r q ^ t * a - r q ^ (t + n) * a) from funext he]
   simp only [pow_add]
   have hc : Tendsto (fun _ : ℕ => r q ^ t * a) atTop (𝓝 (r q ^ t * a)) :=
     tendsto_const_nhds
@@ -155,11 +155,11 @@ theorem normalized (q : Bool) :
   simpa using tail q 0 (fun _ => 1) 1 (by intros; rfl)
 
 theorem step (q : Bool) (t : ℕ) (f : Path → ℝ) (a : ℝ)
-    (h : Tendsto (sums q (t+1) f) atTop (𝓝 a)) :
+    (h : Tendsto (sums q (t + 1) f) atTop (𝓝 a)) :
     Tendsto (sums q t f) atTop
       (𝓝 (mass q (t,true) * f (t,true) + mass q (t,false) * f (t,false) + a)) := by
   apply (tendsto_add_atTop_iff_nat 1).mp
-  have he (n : ℕ) : sums q t f (n+1) =
+  have he (n : ℕ) : sums q t f (n + 1) =
       (mass q (t,true) * f (t,true) + mass q (t,false) * f (t,false)) +
         sums q (t+1) f n := by
     unfold sums
@@ -172,7 +172,7 @@ theorem step (q : Bool) (t : ℕ) (f : Path → ℝ) (a : ℝ)
 
 /-- Strictly positive cash flow at date `t`, constant after exit. -/
 def C (t : ℕ) (w : Path) : ℝ :=
-  if t ≤ w.1 then 1 else if w.2 then 2 + 2 * 4 ^ w.1 else 1/2
+  if t ≤ w.1 then 1 else if w.2 then 2 + 2 * 4 ^ w.1 else 1 / 2
 /-- Excess of firm value over the current cash flow. It vanishes at exit. -/
 def H (t : ℕ) (w : Path) : ℝ := if t ≤ w.1 then 4 ^ t else 0
 /-- Ex-dividend firm value at date `t`. -/
@@ -188,10 +188,18 @@ def observed (t : ℕ) (w : Path) : Option Path := if t ≤ w.1 then none else s
 
 theorem adapted (t : ℕ) (w v : Path) (h : observed t w = observed t v) :
     C t w = C t v ∧ V t w = V t v := by
-  by_cases hw : t ≤ w.1 <;> by_cases hv : t ≤ v.1 <;>
-    simp [observed, hw, hv] at h
-  · simp [C, V, H, hw, hv]
-  · subst v; exact ⟨rfl,rfl⟩
+  by_cases hw : t ≤ w.1
+  · have hv : t ≤ v.1 := by
+      by_contra hn
+      simp [observed, hw, hn] at h
+    simp [C, V, H, hw, hv]
+  · have hv : ¬ t ≤ v.1 := by
+      intro hv
+      simp [observed, hw, hv] at h
+    have he : w = v := Option.some.inj (by
+      simpa only [observed, ite_eq_right hw, ite_eq_right hv] using h)
+    rw [he]
+    exact ⟨rfl, rfl⟩
 
 /-- Linear combination of the cash flow and the excess value at date `t`. -/
 def payoff (a b : ℝ) (t : ℕ) (w : Path) : ℝ := a * C t w + b * H t w
@@ -201,7 +209,7 @@ def coeff (q : Bool) (a b : ℝ) (n : ℕ) : ℝ :=
 
 /-- Conditional numerators calculated directly from the exit masses. -/
 theorem active (q : Bool) (a b : ℝ) (t n : ℕ) :
-    Tendsto (sums q t (payoff a b (t+n))) atTop
+    Tendsto (sums q t (payoff a b (t + n))) atTop
       (𝓝 (r q ^ t * (a + coeff q a b n * 4 ^ t))) := by
   induction n generalizing t with
   | zero =>
@@ -209,16 +217,16 @@ theorem active (q : Bool) (a b : ℝ) (t n : ℕ) :
     intro w hw
     simp [payoff, C, H, hw, coeff]
   | succ n ih =>
-    have h := step q t (payoff a b (t+(n+1)))
+    have h := step q t (payoff a b (t + (n + 1)))
       (r q ^ (t+1) * (a + coeff q a b n * 4 ^ (t+1)))
-      (by rw [show t+(n+1) = t+1+n by omega]; exact ih (t+1))
-    have hx (x : Bool) : payoff a b (t+(n+1)) (t,x) =
+      (by rw [show t + (n + 1) = t + 1 + n by omega]; exact ih (t + 1))
+    have hx (x : Bool) : payoff a b (t + (n + 1)) (t,x) =
         a * (if x then 2 + 2 * 4 ^ t else 1/2) := by
-      simp [payoff, C, H, show ¬ t+(n+1) ≤ t by omega]
+      simp [payoff, C, H, show ¬ t + (n + 1) ≤ t by omega]
     rw [hx true, hx false] at h
-    suffices he : r q ^ t * (a + coeff q a b (n+1) * 4 ^ t) =
-        mass q (t,true) * (a * (if true = true then 2 + 2 * 4 ^ t else 1/2)) +
-        mass q (t,false) * (a * (if false = true then 2 + 2 * 4 ^ t else 1/2)) +
+    suffices he : r q ^ t * (a + coeff q a b (n + 1) * 4 ^ t) =
+        mass q (t,true) * (a * (if true = true then 2 + 2 * 4 ^ t else 1 / 2)) +
+        mass q (t,false) * (a * (if false = true then 2 + 2 * 4 ^ t else 1 / 2)) +
         r q ^ (t+1) * (a + coeff q a b n * 4 ^ (t+1)) by
       rw [he]
       exact h
@@ -226,7 +234,7 @@ theorem active (q : Bool) (a b : ℝ) (t n : ℕ) :
     · have hp := (moments (4^t) (by positivity)).1
       simp only [mass, r, hi, lo, coeff, Bool.false_eq_true, ite_false, ite_true,
         pow_succ]
-      linear_combination - (1/2 : ℝ)^t * a * hp
+      linear_combination - (1 / 2 : ℝ)^t * a * hp
     · simp [mass, r, hi, lo, coeff, pow_succ]
       ring
 
@@ -268,7 +276,7 @@ theorem first_payment (w : Path) :
 
 /-- Conditional expected firm value `n` periods ahead discounted to `t` at rate one. -/
 def discounted (q : Bool) (t : ℕ) (w : Path) (n : ℕ) : ℝ :=
-  E q t (V (t+n)) w / discountDenom (fun _ => 1) t (t+n)
+  E q t (V (t + n)) w / discountDenom (fun _ => 1) t (t + n)
 
 /-- At the constant net rate one, the denominator is two to the power n. -/
 theorem discounted_eq_pow (q : Bool) (t : ℕ) (w : Path) (n : ℕ) :

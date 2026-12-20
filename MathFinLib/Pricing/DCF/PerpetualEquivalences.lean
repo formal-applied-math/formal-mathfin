@@ -53,7 +53,7 @@ variable {Ω : Type*} [m : MeasurableSpace Ω] {P Q : Measure Ω}
 /-- Transversality of values under measure `M` at rates `d`, at every valuation date. -/
 def TV (M : Measure Ω) (F : Filtration ℕ m) (V : ℕ → Ω → ℝ) (d : ℕ → ℝ) : Prop :=
   ∀ t, ∀ᵐ w ∂M, Tendsto (fun n =>
-    (M[V (t+n) | F t]) w / discountDenom d t (t+n)) atTop (𝓝 0)
+    (M[V (t + n) | F t]) w / discountDenom d t (t + n)) atTop (𝓝 0)
 
 /-- The two valuation rules give the same price at `t` for the payment at `s`. -/
 def SamePayment (P Q : Measure Ω) (F : Filtration ℕ m) (CF : ℕ → Ω → ℝ)
@@ -66,9 +66,9 @@ deterministic conditional growth. This step uses no market values. -/
 theorem all_of_next (he : IsEquivProbMeasure P Q)
     (cp : ∀ i, Integrable (CF i) P) (cq : ∀ i, Integrable (CF i) Q)
     (mc : ∀ i, Measurable[F i] (CF i))
-    (hg : ∀ i, P[CF (i+1) | F i] =ᵐ[P] (1+g i) • CF i)
-    (hk : ∀ i, 1+k i ≠ 0) (hr : ∀ i, 1+r i ≠ 0)
-    (hn : ∀ i, SamePayment P Q F CF k r i (i+1)) :
+    (hg : ∀ i, P[CF (i + 1) | F i] =ᵐ[P] (1 + g i) • CF i)
+    (hk : ∀ i, 1 + k i ≠ 0) (hr : ∀ i, 1 + r i ≠ 0)
+    (hn : ∀ i, SamePayment P Q F CF k r i (i + 1)) :
     ∀ t s, t < s → SamePayment P Q F CF k r t s := by
   intro t s h
   have hq : DeterministicCashFlowGrowth Q F CF
@@ -77,13 +77,13 @@ theorem all_of_next (he : IsEquivProbMeasure P Q)
     have hi := hn i
     unfold SamePayment at hi
     filter_upwards [hi, he.ac.ae_le (hg i)] with w hw hp
-    change (P[CF (i+1) | F i]) w / discountDenom k i (i+1) =
-      (Q[CF (i+1) | F i]) w / discountDenom r i (i+1) at hw
+    change (P[CF (i + 1) | F i]) w / discountDenom k i (i + 1) =
+      (Q[CF (i + 1) | F i]) w / discountDenom r i (i + 1) at hw
     rw [discountDenom_succ k le_rfl, discountDenom_succ r le_rfl,
       discountDenom_self, discountDenom_self, one_mul, one_mul] at hw
-    change (P[CF (i+1) | F i]) w = (1+g i) * CF i w at hp
+    change (P[CF (i + 1) | F i]) w = (1 + g i) * CF i w at hp
     rw [hp] at hw
-    change (Q[CF (i+1) | F i]) w = (1+((1+r i)*(1+g i)/(1+k i)-1)) * CF i w
+    change (Q[CF (i + 1) | F i]) w = (1 + ((1 + r i) * (1 + g i) / (1 + k i) - 1)) * CF i w
     rw [(div_eq_iff (hr i)).mp hw.symm]
     ring
   have a := condExp_cashFlow_of_growth (T := s) (g := g)
@@ -95,15 +95,15 @@ theorem all_of_next (he : IsEquivProbMeasure P Q)
   filter_upwards [he.ac.ae_le a, b] with w hw hw'
   change (P[CF s | F t]) w = discountDenom g t s * CF t w at hw
   change (Q[CF s | F t]) w =
-    discountDenom (fun i => (1+r i)*(1+g i)/(1+k i)-1) t s * CF t w at hw'
+    discountDenom (fun i => (1 + r i) * (1 + g i) / (1 + k i) - 1) t s * CF t w at hw'
   rw [hw, hw']
   calc
     _ = (discountDenom g t s / discountDenom k t s) * CF t w := by ring
     _ = _ := by rw [← d]; ring
 
 private theorem positive_limit {t : ℕ} {L : ℝ}
-    (gp : ∀ i, 0 < 1+g i) (kp : ∀ i, 0 < 1+k i)
-    (hl : Tendsto (fun n => cashFlowValueMultiplier g k t (t+n)) atTop (𝓝 L)) :
+    (gp : ∀ i, 0 < 1 + g i) (kp : ∀ i, 0 < 1 + k i)
+    (hl : Tendsto (fun n => cashFlowValueMultiplier g k t (t + n)) atTop (𝓝 L)) :
     0 < L := by
   have pos : ∀ s, 0 < discountDenom g t s / discountDenom k t s :=
     by
@@ -125,16 +125,16 @@ theorem perpetual_equivalences
     (vp : ∀ i, Integrable (V i) P) (vq : ∀ i, Integrable (V i) Q)
     (mc : ∀ i, Measurable[F i] (CF i)) (mv : ∀ i, Measurable[F i] (V i))
     (nz : ∀ i, ∀ᵐ w ∂P, CF i w ≠ 0)
-    (hg : ∀ i, P[CF (i+1) | F i] =ᵐ[P] (1+g i) • CF i)
-    (gp : ∀ i, 0 < 1+g i) (kp : ∀ i, 0 < 1+k i) (rp : ∀ i, 0 < 1+r i)
-    (hp : ∀ i, (1+k i) • V i =ᵐ[P] P[CF (i+1) + V (i+1) | F i])
-    (hq : ∀ i, (1+r i) • V i =ᵐ[Q] Q[CF (i+1) + V (i+1) | F i])
+    (hg : ∀ i, P[CF (i + 1) | F i] =ᵐ[P] (1 + g i) • CF i)
+    (gp : ∀ i, 0 < 1 + g i) (kp : ∀ i, 0 < 1 + k i) (rp : ∀ i, 0 < 1 + r i)
+    (hp : ∀ i, (1 + k i) • V i =ᵐ[P] P[CF (i + 1) + V (i + 1) | F i])
+    (hq : ∀ i, (1 + r i) • V i =ᵐ[Q] Q[CF (i + 1) + V (i + 1) | F i])
     (qt : TV Q F V r) :
     (TV P F V k ↔ ∃ A : ℕ → ℝ, ∀ t, 0 < A t ∧ V t =ᵐ[P] A t • CF t) ∧
-    (TV P F V k ↔ ∀ t, SamePayment P Q F CF k r t (t+1)) ∧
+    (TV P F V k ↔ ∀ t, SamePayment P Q F CF k r t (t + 1)) ∧
     (TV P F V k ↔ ∀ t s, t < s → SamePayment P Q F CF k r t s) ∧
     (TV P F V k ↔ ∀ t, ∀ᵐ w ∂P, Tendsto (fun n =>
-      ∑ s ∈ Finset.Ioc t (t+n), (P[CF s | F t]) w / discountDenom k t s)
+      ∑ s ∈ Finset.Ioc t (t + n), (P[CF s | F t]) w / discountDenom k t s)
         atTop (𝓝 (V t w))) := by
   have hk := fun i => (kp i).ne'
   have hr := fun i => (rp i).ne'
@@ -147,15 +147,15 @@ theorem perpetual_equivalences
   have step : (∃ A : ℕ → ℝ, ∀ t, 0 < A t ∧ V t =ᵐ[P] A t • CF t) →
       ∀ t, SamePayment P Q F CF k r t (t+1) := by
     rintro ⟨A, ha⟩ t
-    exact termwise_of_ratio (A := A) (s := t+1) (g := g) he
+    exact valuation_equivalence_of_proportional_value (A := A) (T := t+1) (g := g) he
       (fun i _ => cp i) (fun i _ => cq i) (mc t) (fun i _ => hg i)
-      (fun i _ => (ha (i+1)).2) (fun i _ => (add_pos zero_lt_one (ha (i+1)).1).ne')
+      (fun i _ => (ha (i + 1)).2) (fun i _ => (add_pos zero_lt_one (ha (i + 1)).1).ne')
       (fun i _ => hk i) (fun i _ => hr i) (fun i _ => hp i) (fun i _ => hq i)
-      (Nat.le_succ t)
+      (Nat.le_succ t) le_rfl
   have extendPayments := all_of_next he cp cq mc hg hk hr
   have back : (∀ t s, t < s → SamePayment P Q F CF k r t s) → TV P F V k := by
     intro hall t
-    exact (transversality_iff_of_termwise he (fun i => cp (i+1)) (fun i => cq (i+1))
+    exact (transversality_iff_of_termwise he (fun i => cp (i + 1)) (fun i => cq (i + 1))
       vp vq (mv t) hk hr hp hq (hall t)).mpr (qt t)
   refine ⟨⟨ratio, fun h => back (extendPayments (step h))⟩,
     ⟨fun h => step (ratio h), fun h => back (extendPayments h)⟩,
@@ -164,15 +164,15 @@ theorem perpetual_equivalences
   apply forall_congr'
   intro t
   exact (infinite_valuation_iff_conditional_transversality
-      (fun i => cp (i+1)) vp (mv t) hk hp).symm
+      (fun i => cp (i + 1)) vp (mv t) hk hp).symm
 
 /-- The sixth assertion for constant rates. No Q hypothesis is needed here. -/
 theorem gordon_at_all_dates {a b : ℝ}
     (cp : ∀ i, Integrable (CF i) P) (vp : ∀ i, Integrable (V i) P)
     (mc : ∀ i, Measurable[F i] (CF i)) (mv : ∀ i, Measurable[F i] (V i))
-    (hg : ∀ i, P[CF (i+1) | F i] =ᵐ[P] (1+a) • CF i)
-    (ha : 0 < 1+a) (hab : a < b)
-    (hp : ∀ i, (1+b) • V i =ᵐ[P] P[CF (i+1) + V (i+1) | F i]) :
+    (hg : ∀ i, P[CF (i + 1) | F i] =ᵐ[P] (1 + a) • CF i)
+    (ha : 0 < 1 + a) (hab : a < b)
+    (hp : ∀ i, (1 + b) • V i =ᵐ[P] P[CF (i + 1) + V (i + 1) | F i]) :
     TV P F V (fun _ => b) ↔ ∀ t, V t =ᵐ[P] ((1+a)/(b-a)) • CF t := by
   unfold TV
   apply forall_congr'
