@@ -10,7 +10,7 @@ public import MathFinLib.Pricing.DCF.AdjustmentFormulas
 /-!
 # Miles–Ezzell with a continuation residual
 
-Research draft, not yet checked by Lean. The local one-period identity does
+The local one-period identity does
 not require a vanishing adjusted continuation. The price-dividend ratio
 component can be obtained from the convergent adjusted cash-flow series;
 the remaining value component is left explicit.
