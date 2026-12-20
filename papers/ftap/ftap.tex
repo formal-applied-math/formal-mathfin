@@ -474,13 +474,14 @@ restated with Mathlib alone, in the convention of positions rather than losses, 
 (\cref{sec:artifact}).
 
 \paragraph{Superhedging}
-Superhedging shows where the separation has not yet been carried. Weak duality needs none: in the finite-state one-period
-market, every martingale probability vector, equivalent or not, prices a claim below the cost of any portfolio that dominates it
-(\lean{MathFinLib.emm_le_superReplication}), by a direct calculation. Strong duality, that the superhedging price
-equals the supremum of martingale prices, is the separation-based converse. It needs the cone of
-super-replicable payoffs to be closed, which for a finitely generated cone is classical but is not
-available in Mathlib at the library's pin; Mathlib's cone-separation theorem itself is. Strong duality is
-not formalized.
+In the one-period finite-state market, every martingale probability vector prices a claim below
+the cost of any dominating portfolio (\lean{MathFinLib.emm_le_superReplication}). If at least
+one such vector exists, the infimum of superhedging costs equals the supremum of these prices
+(\lean{MathFinLib.superhedgingPrice_isLUB}, \file{Risk/Superhedging}). The proof separates
+$(0,b)$ from the compact convex hull of the excess-return and payoff pairs for each $b$ strictly
+above the supremum. The separator gives a hedge at cost $b$. A martingale vector may give
+zero weight to a state, so its existence here is weaker than the equivalent-measure conclusion
+of the first theorem.
 
 %======================================================================
 \section{Completeness and uniqueness: the second theorem}\label{sec:second}
@@ -537,7 +538,7 @@ integral~\cite{CoelhoIto}. For a driftless price $S=S_0+\int\sigma\,\dd B$ with 
 gains is itself derived: a probability measure $Q=D\cdot\mu$ with square-integrable density $D\ge0$ under which $S$ is a martingale agrees with $\mu$ on
 $\F^B_T$ (\lean{MathFinLib.PricingMeasureL2Density.measure_eq_of_density}, \file{Pricing/PricingMeasureL2Density}).
 The square-integrability of the density is used and is not removed by the argument. These are the direction from completeness to uniqueness; the
-converse, which needs the extreme-point characterisation of Jacod and Yor, is not formalized.
+converse for larger filtrations remains open in this development.
 
 %======================================================================
 \section{Several assets over several periods}\label{sec:boundary}
@@ -682,7 +683,7 @@ licence.
 \paragraph{Provenance}
 Raphael Coelho authored the formalizations discussed here. The manuscript and repository use AI
 assistance, disclosed in the library's formalization metadata. The mathematical sources are cited
-where their proofs are used. The declarations and hypotheses in this draft were checked against
+where their proofs are used. The declarations and hypotheses in this revision were checked against
 the pinned MathFinLib tree.
 
 %======================================================================

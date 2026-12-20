@@ -21,8 +21,8 @@ We describe MathFinLib, a Lean~4 library of mathematical finance built on Mathli
 BrownianMotion. Its corpus records 1,173 statements with their Lean proofs and scopes:
 1,124 full formalizations, 19 wrappers of upstream theorems and 30 reduced cores. The
 library constructs the Brownian It\^o integral and proves It\^o's formula, martingale
-representation and Girsanov's theorem under Novikov's condition in the natural-filtration
-setting. In discrete time it proves the Dalang--Morton--Willinger theorem for finitely many
+representation and a terminal change of measure under Novikov's condition in the natural
+filtration. In discrete time it proves the Dalang--Morton--Willinger theorem for finitely many
 assets on a general filtered probability space. A shared market and contract interface
 carries these results to valuation. In the Black--Scholes family the price is a contract
 value in a specified model, with its closed form proved on the appropriate domain.
@@ -262,7 +262,9 @@ $f(X_t)=f(x_0)+\int_0^t(f'(X_s)b_s+\frac12f''(X_s)\sigma_s^2)\,\dd s+\int_0^tf'(
 (\lean{ito_formula_adapted_unbounded_C2_process}), and for time-dependent $f(t,x)$ the compensated process is a continuous
 local martingale. Applied to $(X+Y)^2$, $X^2$ and $Y^2$ for two It\^o processes driven by the same Brownian motion, this
 gives the product rule $\dd(XY)=X\,\dd Y+Y\,\dd X+\sigma\tau\,\dd t$ as an identity of processes
-(\lean{ito_product_rule_process}). The general two-dimensional formula remains a reduced core.
+(\lean{ito_product_rule_process}). For two processes driven by the same Brownian motion,
+\lean{ito_formula_adapted_two_factor_process} gives the time-dependent formula with mixed drift
+$f_{xy}\sigma\tau$ under joint continuity of the indicated first and second partials.
 
 \paragraph{L\'evy's characterisation}
 An adapted process with continuous paths, started at zero, such that $M$ and $M^2-t$ are local martingales is a Brownian
@@ -505,7 +507,8 @@ Corpus entries without a program-map connection & 178 \\
 \Cref{tab:numbers} is measured from the source tree, compiled declaration index and
 verification ledger. The pricing audit found zero off-trunk price definitions, zero
 off-trunk pricing corpus entries, zero unbridged pricing devices and zero unbridged
-duplicates in its declared inventory. Layer violations were also zero. In the
+duplicates in its declared inventory. The inventory was selected by hand. These counts
+measure dependency paths and cannot establish that every valuation was included. Layer violations were zero. In the
 larger statement-dependency graph every model family has a proved connection to
 the pricing spine. Among finance theorems outside that spine, 74.9\% are within
 three statement dependencies of it. A pricing result can pass the pricing audit
@@ -593,7 +596,8 @@ questions and in the measured gaps in the broader dependency graph.
 %======================================================================
 \begin{thebibliography}{99}
 \small
-\setlength{\itemsep}{1pt}
+\setlength{\itemsep}{0pt}
+\setlength{\parsep}{0pt}
 \bibitem{ADEH1999} P.~Artzner, F.~Delbaen, J.-M.~Eber, D.~Heath. Coherent measures of risk. \emph{Mathematical Finance},
   9(3):203--228, 1999.
 \bibitem{Bilokon2026} P.~Bilokon. The contract is not the model: proof-carrying exotic derivatives and the economics of model risk.

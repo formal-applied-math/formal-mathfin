@@ -121,7 +121,7 @@ conditional projection of the terminal value. The unrestricted Brownian formula 
 continuous local martingale and the formula for It\^o processes with continuous adapted
 coefficients gives an identity of processes. The product rule, martingale representation,
 L\'evy's characterisation, Girsanov's theorem, Lipschitz stochastic differential equations
-and stochastic Fubini all use the same integral. This draft adds the predictable Novikov
+and stochastic Fubini all use the same integral. This revision adds the predictable Novikov
 result and describes the finite-family formulae. Its paths and theorem names follow
 MathFinLib commit \texttt{cb223138}.
 
@@ -959,8 +959,11 @@ In differential form $\dd(XY)=X\,\dd Y+Y\,\dd X+\sigma\tau\,\dd t$, and $\int_0^
 covariation of $X$ and $Y$, derived rather than assumed. The proof is polarisation: the formula for $f(x)=x^2/2$
 along $X$, $Y$ and $Z=X+Y$ gives $XY=\frac12(Z^2-X^2-Y^2)$, where $Z$ is again an It\^o process, with coefficients
 $\sigma+\tau$ and $b+c$, because both integrals are additive up to indistinguishability, being limits in
-probability of Riemann sums that add. The product rule is stated only for $f(x,y)=xy$ and one scalar driver; a general
-$f(t,X,Y)$ with cross term $f_{xy}\sigma\tau$ needs the Taylor argument in two coordinates and is not formalized.
+probability of Riemann sums that add. For a general $f(t,X,Y)$ driven by the same $B$,
+\lean{ito_formula_adapted_two_factor_process} (\bench{sc-thm-7.5.2}) gives the mixed drift
+$f_{xy}\sigma\tau$ and diffusion $f_x\sigma+f_y\tau$. The coefficients are continuous and adapted,
+and $f_t,f_x,f_y,f_{xx},f_{xy},f_{yy}$ are jointly continuous. The identity holds almost surely
+for all $t\le T$ simultaneously.
 
 %======================================================================
 \section{The integral as an operator: its range and its uniqueness}\label{sec:operator}
@@ -1169,12 +1172,12 @@ statement is existential: the compensated process agrees at each $t$ with a cont
 processes with adapted coefficients it is proved as an identity of processes for $f(t,x)$ with continuous $f_t,f_x,f_{xx}$
 (\cref{thm:process}), with continuous adapted $\sigma$ and $b$ and no bound on them, at a horizon $T$ fixed in
 advance; the stochastic term is the glued integral, not an $L^2$ integral. It is not proved for a random
-initial value, on $T=\infty$, for a semimartingale not built from $B$, or for a function of two such processes other
-than the product $xy$ (\cref{thm:product}) within this construction. The finite-family
+initial value, on $T=\infty$, or for a general semimartingale. Two processes sharing $B$ are covered by the
+two-factor formula following \cref{thm:product}. The finite-family
 modules give a separate theorem for a finite Brownian family on a common filtration with
 continuous, independent driver paths, joint future increments independent of the filtration
 at each date, and tests with bounded derivatives (\lean{ito_formula_stochasticIntegral}).
-The stopped $C^2$ version stops at exit from a ball and asserts existence of the martingale term
+The stopped $C^2$ version stops at exit from a ball and gives an integrable mean-zero remainder
 (\lean{ito_formula_stopped}).
 
 \paragraph{Completeness, not the usual conditions}

@@ -1,26 +1,30 @@
 #!/bin/sh
-# Build the three papers and their arXiv tarballs.
-#
-#   papers/build.sh
-#
-# Needs pdflatex (TeX Live 2023 or later). Writes each PDF next to its source,
-# one arXiv tarball per paper (the .tex plus mathfin-paper.sty) to papers/dist/
-# (ignored by git), and regenerates arxiv-submission-notes.md.
+# Build each PDF exclusively from its upload archive, with no local style search path.
 set -eu
 cd "$(dirname "$0")"
 mkdir -p dist
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+unset TEXINPUTS
+export SOURCE_DATE_EPOCH=1797724800 FORCE_SOURCE_DATE=1
 for p in ftap ito library; do
+    mkdir "$work/$p"
+    tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
+        -czf "$work/$p-arxiv.tar.gz" -C "$p" "$p.tex" -C ../common mathfin-paper.sty
     (
-        cd "$p"
+        cd "$work/$p"
+        tar -xzf "../$p-arxiv.tar.gz"
         for _ in 1 2 3; do
-            TEXINPUTS=../common: pdflatex -interaction=nonstopmode -halt-on-error "$p.tex" >/dev/null \
-                || { tail -20 "$p.log"; exit 1; }
+            pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error "$p.tex" >/dev/null \
+                || { tail -30 "$p.log"; exit 1; }
         done
+        if grep -E 'Overfull|Missing character|undefined (references|citations)|LaTeX Warning:|multiply defined|Rerun to get' "$p.log"; then
+            exit 1
+        fi
+        pdfinfo "$p.pdf" | grep '^Pages:'
     )
-    rm -rf "dist/$p-src"
-    mkdir -p "dist/$p-src"
-    cp "$p/$p.tex" common/mathfin-paper.sty "dist/$p-src/"
-    tar -czf "dist/$p-arxiv.tar.gz" -C "dist/$p-src" .
-    echo "$p: dist/$p-arxiv.tar.gz"
+    cp "$work/$p/$p.pdf" "$p/$p.pdf"
+    cp "$work/$p-arxiv.tar.gz" dist/
 done
 python3 make_notes.py
+(cd dist && sha256sum *-arxiv.tar.gz > SHA256SUMS)

@@ -19,11 +19,9 @@ calculus. The drafts cite [MathFinLib at `cb223138`][snapshot]. The
 papers/build.sh
 ```
 
-The script needs pdflatex (TeX Live 2023 or later). It writes each PDF next to its source and
-one arXiv tarball per paper to `papers/dist/` (ignored by git). Each tarball holds the `.tex`
-and the shared style `common/mathfin-paper.sty`. The script also regenerates
-[`arxiv-submission-notes.md`](arxiv-submission-notes.md): each abstract as arXiv-ready text,
-checked against the 1,920-character limit, and a Comments field.
+The script uses pdfLaTeX (TeX Live 2025), pdfinfo, GNU tar and sha256sum. It writes each PDF next to its source and
+one arXiv tarball per paper to `papers/dist/` (ignored by git). Each archive contains one TeX file and the shared style at its root. Each PDF is built from a fresh extraction with shell escape disabled. The checksums are in `papers/dist/SHA256SUMS`. The script also regenerates
+[`arxiv-submission-notes.md`](arxiv-submission-notes.md): ASCII title, abstract, replacement comments and existing categories for each paper. The abstract limit is 1,920 characters. See [arXiv metadata requirements](https://info.arxiv.org/help/prep.html).
 
 ## How the papers were checked
 
