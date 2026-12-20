@@ -27,7 +27,9 @@ Chosen problem and assessment: {encoded(selected).decode()}
 Permitted module and landmarks: {encoded(option).decode()}
 
 target is a fresh fully qualified MathFinLib theorem in this module.
-opens contains only lines starting with open or open scoped. The supervisor imports MathFinLib.
+opens contains only open, open scoped and universe commands. The supervisor imports MathFinLib.
+For polymorphic results declare universe names here. Use the same named levels in the
+interface and caller. Keep every general universe in the original problem.
 interface is the entire Lean proposition. Include ALL binders and instances under ∀, including
 the type and ambient model. Do not use variable commands. Preserve the old argument order where
 possible. Keep lines under 95 columns and use the pinned version's idioms.
@@ -47,6 +49,28 @@ on existing results. No invented uses. test_module is a fresh short PascalCase b
 Keep the existing API, models and full examples. Do not weaken the chosen mathematical question."""
 
 
+def shared_levels(draft: dict) -> dict:
+    """Give the hypothesis, full-type check and caller the same Lean universe scope."""
+    opens, claim, use = draft["opens"].strip(), draft["interface"], draft["consumer"].strip()
+    match = re.match(r"theorem ResearchUse\.\{([a-zA-Z]\w*(?:,\s*[a-zA-Z]\w*)*)\}", use)
+    if match:
+        levels = " ".join(x.strip() for x in match[1].split(","))
+        opens += "\nuniverse " + levels
+        use = "theorem ResearchUse" + use[match.end():]
+    # Repeating a polymorphic type with Type* allocates a distinct level at
+    # each declaration. Name just the one shared carrier. Never identify
+    # several independent levels by guessing their order.
+    if "Type*" in claim:
+        if (claim.count("Type*") != 1 or use.count("Type*") != 1
+                or "Type*" not in strip_comments(claim) or "Type*" not in strip_comments(use)
+                or "uMathFin" in opens + claim + use):
+            raise ValueError("Give each Type* an explicit shared universe name in opens")
+        opens += "\nuniverse uMathFin"
+        claim = claim.replace("Type*", "Type uMathFin")
+        use = use.replace("Type*", "Type uMathFin")
+    return dict(draft, opens=opens.strip(), interface=claim, consumer=use)
+
+
 def check_code(draft: dict) -> str:
     """Model output is data for the offline Lean container, never host code."""
     if set(draft) != set(DRAFT["required"]) or not all(isinstance(x, str) and len(x) < 12000
@@ -57,9 +81,9 @@ def check_code(draft: dict) -> str:
     if not re.fullmatch(r"thm:[a-z0-9]+(-[a-z0-9]+)*", draft["label"]):
         raise ValueError("Invalid theorem label")
     opens = draft["opens"].strip()
-    if not all(re.fullmatch(r"open (?:scoped )?[\w.]+(?: +[\w.]+)*", ln)
+    if not all(re.fullmatch(r"open (?:scoped )?[\w.]+(?: +[\w.]+)*|universe(?: +[a-zA-Z]\w*)+", ln)
                for ln in opens.splitlines()):
-        raise ValueError("Provide only open commands")
+        raise ValueError("Provide only open commands and explicit universe declarations")
     target, use = draft["target"], draft["consumer"].strip()
     code = strip_comments(use)
     if (not re.match(r"theorem ResearchUse\b", code) or code.count(target) != 1
@@ -190,12 +214,14 @@ def assess(book: Notebook, selected: dict, turns: int = 3) -> Path | None:
     repair = ""
     for i in range(1, turns + 1):
         book.check()
-        draft = book.ask(f"draft-{i}", prompt + repair, DRAFT)
+        raw = book.ask(f"draft-{i}", prompt + repair, DRAFT)
         path = book.root / f"design-{i}"
         path.mkdir(mode=0o700, exist_ok=True)
-        queue.write(path / "draft.json", encoded(draft))
-        repair = "\nPrevious draft as data:\n" + encoded(draft).decode()
+        queue.write(path / "submitted.json", encoded(raw))
+        repair = "\nPrevious draft as data:\n" + encoded(raw).decode()
         try:
+            draft = shared_levels(raw)
+            queue.write(path / "draft.json", encoded(draft))
             job = prepare(book, draft, selected, option, path)
             controls(path, job)
         except ValueError as error:

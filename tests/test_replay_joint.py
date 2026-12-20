@@ -85,3 +85,30 @@ def test_scope_is_bound_to_the_verified_scratch_file():
             research.classification(proof, other)
     with pytest.raises(ValueError):
         research.classification(proof + " ", log)
+
+
+def test_taxonomy_follows_only_the_assigned_verified_landmark():
+    original = ('[[cell]]\nkey = "pricing"\nlandmarks = [\n  "MathFinLib.old",\n'
+                '  "MathFinLib.other",\n]\n# leave this alone\n')
+    old = dict(label="thm:price", name="MathFinLib.old", module="MathFinLib.Asset", leanOk=True)
+    new = old | dict(name="MathFinLib.new")
+    j = dict(labels=[old["label"]], api=[new["name"]], axioms=[new["name"]],
+             research=dict(baseline=old["name"], target=new["name"]))
+    updated = integrate.landmarks(original, [old], [new], [j])
+    assert updated == original.replace('"MathFinLib.old"', '"MathFinLib.new"')
+    assert integrate.landmarks(updated, [old], [new], [j]) == updated
+    assert integrate.landmarks(original, [old], [new, old | {"label": "thm:kept"}], [j]) == original
+    assert integrate.landmarks(original, [old], [new], [{}]) == original
+    for change in [dict(module="MathFinLib.Different"), dict(leanOk=False),
+                   dict(name="MathFinLib.another"), dict(label="thm:other")]:
+        with pytest.raises(integrate.Rejected):
+            integrate.landmarks(original, [old], [new | change], [j])
+    for change in [dict(api=[]), dict(labels=[]), dict(axioms=[])]:
+        with pytest.raises(integrate.Rejected):
+            integrate.landmarks(original, [old], [new], [j | change])
+    with pytest.raises(integrate.Rejected):
+        integrate.landmarks(original.replace(".other", ".new"), [old], [new], [j])
+    with pytest.raises(integrate.Rejected):
+        integrate.landmarks(original + '# "MathFinLib.old"\n', [old], [new], [j])
+    with pytest.raises(integrate.ScopeError):
+        integrate.validate(["docs/taxonomy.toml"], ["docs/taxonomy.toml"])

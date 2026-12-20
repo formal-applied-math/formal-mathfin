@@ -582,6 +582,7 @@ def test_research_identifies_one_downstream_proof(study):
 
 def test_compiler_becoming_available_resumes_without_repeating_the_search(study, monkeypatch):
     root, steps = study
+    monkeypatch.setenv("LEAN_CHECK_LOCK", str(root.parent / "slot.lock"))
     original = research.verify
     attempts, waits = [], []
 
@@ -601,6 +602,7 @@ def test_compiler_becoming_available_resumes_without_repeating_the_search(study,
 
 def test_lean_wait_has_a_shared_bound_and_respects_stop(study, monkeypatch):
     root, steps = study
+    monkeypatch.setenv("LEAN_CHECK_LOCK", str(root.parent / "slot.lock"))
     waits = []
 
     def busy(*args, **kwargs):
@@ -1226,3 +1228,61 @@ def test_only_combine_verified_fragments_when_needed(paired, monkeypatch, roles,
     assert queue.load(root)["phase"] == ("blocked" if "refutation" in roles else "author")
     assert queue.drain(root.parent, 0) == 3
     assert queue.load(root)["calls"] == expected
+
+
+def test_busy_between_controls_preserves_only_matching_hypothesis(paired, monkeypatch):
+    root, steps = paired
+    original = research.compile_probe
+    count = 0
+
+    def compile(job, out, source, *, audit):
+        nonlocal count
+        if "variable (proposedResult" not in source:
+            count += 1
+            if count == 1:
+                raise interactive.SlotBusy("busy")
+        return original(job, out, source, audit=audit)
+
+    monkeypatch.setattr(research, "compile_probe", compile)
+    spec = queue.read_job(root)
+    with pytest.raises(interactive.SlotBusy):
+        research.discriminate(root, spec)
+    assert research.discriminate(root, spec)[0]
+    assert [step[0] for step in steps] == ["proposed", "baseline"]
+    (root / "interface.txt").write_text("False")
+    research.discriminate(root, spec)
+    assert [step[0] for step in steps] == ["proposed", "baseline", "proposed", "baseline"]
+
+
+def test_waiter_joins_the_same_os_lock_and_keeps_it_until_release(tmp_path):
+    import threading
+
+    slot = tmp_path / "shared.lock"
+    idle = interactive.WaitBudget(8, lambda: False)
+    with slot.open("a") as current, slot.open("a") as next_fd, slot.open("a") as other:
+        fcntl.flock(current, fcntl.LOCK_EX)
+        timer = threading.Timer(0.25, fcntl.flock, args=(current, fcntl.LOCK_UN))
+        timer.start()
+        try:
+            with idle.active():
+                interactive.acquire(next_fd)
+            assert idle.seconds < 8
+            with pytest.raises(BlockingIOError):
+                fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            next_fd.close()
+            interactive.acquire(other)
+        finally:
+            timer.join()
+
+
+def test_stop_while_waiting_does_not_take_the_slot(tmp_path):
+    slot = tmp_path / "shared.lock"
+    calls = []
+    idle = interactive.WaitBudget(15, lambda: calls.append(True) or len(calls) >= 2)
+    with slot.open("a") as current, slot.open("a") as next_fd:
+        fcntl.flock(current, fcntl.LOCK_EX)
+        with idle.active(), pytest.raises(BlockingIOError, match="Paused"):
+            interactive.acquire(next_fd)
+        assert idle.seconds < 15
+        with pytest.raises(BlockingIOError):
+            interactive.acquire(next_fd)

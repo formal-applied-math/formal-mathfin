@@ -513,6 +513,7 @@ def drain(queue: Path, budget: int, wait_lean: int = 0, *, stop: Path | None = N
     def paused():
         return (queue / "STOP").exists() or (stop is not None and stop.exists())
 
+    idle = interactive.WaitBudget(wait_lean, paused)
     spent = 0
     sleeping = set()
     waiting = set()
@@ -564,7 +565,8 @@ def drain(queue: Path, budget: int, wait_lean: int = 0, *, stop: Path | None = N
                 previous = state["phase"]
                 try:
                     job = read_job(root)
-                    charged = step(root, job, state, budget - spent)
+                    with idle.active():
+                        charged = step(root, job, state, budget - spent)
                     spent += charged
                     changed |= bool(charged) or state["phase"] != previous
                 except (integrate.Busy, interactive.SlotBusy):
@@ -585,11 +587,11 @@ def drain(queue: Path, budget: int, wait_lean: int = 0, *, stop: Path | None = N
                     return 2
                 if state["phase"] != previous:
                     print(root.name, state["phase"], state["note"][:160], flush=True)
-            if not changed and waiting and wait_lean and not paused():
-                pause = min(10, wait_lean)
+            if not changed and waiting and idle.seconds and not paused():
+                pause = min(10, idle.seconds)
                 time.sleep(pause)
-                wait_lean -= pause
-                if interactive.slot_available():
+                idle.seconds -= pause
+                if interactive.slot_ready():
                     waiting.clear()
                 continue
             if not changed:

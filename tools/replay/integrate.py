@@ -9,9 +9,10 @@ import re
 import subprocess
 import sys
 import tempfile
+import tomllib
 import uuid
 
-from . import author, reach, research, reuse
+from . import author, interactive, reach, research, reuse
 from .records import SHARED, preserved
 from tools.verify import blueprint_issues as bi
 from tools.verify.decl_diff import diff
@@ -22,7 +23,8 @@ from tools.verify.proof_obligation import check_edges
 
 PY = [sys.executable, "-B", "-m"]
 DERIVED = {"verification_ledger.json", "MathFinLib/AxiomAuditGen.lean",
-           "docs/blueprint.md", "docs/blueprint_nodes.json", "formalization.yaml"}
+           "docs/blueprint.md", "docs/blueprint_nodes.json", "formalization.yaml",
+           "docs/taxonomy.toml"}
 
 
 class Rejected(ValueError):
@@ -198,6 +200,45 @@ def merge_nodes(base: str, export: str, required: set[str]) -> str:
     return "[" + ",\n ".join(rows.values()) + "]\n"
 
 
+def landmarks(text: str, before: list[dict], after: list[dict], jobs: list[dict]) -> str:
+    """Follow a verified replacement of the same landmark in the same module.
+
+    Only the assigned baseline-to-target transition can move a name. Require
+    one literal occurrence and compare the entire parsed taxonomy afterwards.
+    """
+    old = {n["label"]: n for n in before}
+    new = {n["label"]: n for n in after}
+    names = {n["name"] for n in after}
+    expected = tomllib.loads(text)
+    cells = [cell["landmarks"] for cell in expected.get("cell", []) if "landmarks" in cell]
+    for job in jobs:
+        mode = job.get("research")
+        if not mode:
+            continue
+        source, target = mode["baseline"], mode["target"]
+        if source in names:
+            continue
+        locations = [c for c in cells if source in c]
+        if not locations:
+            continue
+        labels = [k for k, n in old.items() if n["name"] == source]
+        if (len(labels) != 1 or len(locations) != 1 or text.count(json.dumps(source)) != 1
+                or any(target in c for c in cells)):
+            raise Rejected("Ambiguous taxonomy landmark. Refer to the maintainer")
+        label = labels[0]
+        node = new.get(label, {})
+        if (label not in job["labels"] or node.get("name") != target or not node.get("leanOk")
+                or node["module"] != old[label]["module"] or target not in job["axioms"]
+                or target not in job["api"]):
+            raise Rejected("Taxonomy movement exceeds the verified assignment")
+        cell = locations[0]
+        cell[cell.index(source)] = target
+        text = text.replace(json.dumps(source), json.dumps(target, ensure_ascii=False))
+    if tomllib.loads(text) != expected:
+        raise Rejected("Unexpected structural change to the taxonomy")
+    return text
+
+
 def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
              members: list[tuple[Path, dict]] | None = None) -> bytes:
     """No model credentials, GitHub writes, or candidate-supplied build scripts."""
@@ -267,7 +308,7 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         if set(old) - tags or tags - set(old) - labels or labels - tags:
             raise Rejected("Unexpected blueprint addition or removal")
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            interactive.acquire(fd)
         except BlockingIOError as e:
             raise Busy("Lean slot locked") from e
         if subprocess.run(["pgrep", "-x", "lean|lean-repl|leanchecker|lake"],
@@ -318,6 +359,13 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
             except ValueError as e:
                 raise Rejected(str(e)) from e
             (tree / bi.NODES_JSON).write_text(merged)
+            taxonomy = tree / "docs/taxonomy.toml"
+            if taxonomy.exists():
+                original = taxonomy.read_text()
+                updated = landmarks(original, json.loads(raw), json.loads(merged),
+                                    [item for _, item in tasks])
+                if updated != original:
+                    taxonomy.write_text(updated)
             run([sys.executable, "-B", "tools/blueprint_render.py"])
             gate("verify.decl_index", "check", fresh)
             try:

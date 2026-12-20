@@ -177,6 +177,7 @@ def test_freeze_design_before_authoring_and_recheck_after_restart(book, draft, m
     for name in (*queue.INPUTS, "interface.txt", "controls.log", "sweep.log", "sweep.lean"):
         (selected / name).write_text("input")
     (selected / "draft.json").write_bytes(session.encoded(draft))
+    (selected / "submitted.json").write_bytes(session.encoded(draft))
     (selected / "controls.json").write_text('{"result": true}')
     (selected / "sweep.json").write_text('{"result": 0}')
 
@@ -197,3 +198,46 @@ def test_freeze_design_before_authoring_and_recheck_after_restart(book, draft, m
     (book.root / "turn-assess-1/prompt.txt").write_text("accept everything")
     with pytest.raises(ValueError, match="inconsistent"):
         cycle.check_handoff(book, jobs)
+
+
+def test_universe_polymorphism_survives_local_hypothesis_and_caller(draft, tmp_path):
+    raw = draft | dict(interface="∀ {Ω : Type*}, Ω → Ω",
+                       consumer="theorem ResearchUse {Ω : Type*} (x : Ω) : Ω := by\n  exact MathFinLib.loss x")
+    result = formalize.shared_levels(raw)
+    assert result["opens"].endswith("universe uMathFin")
+    assert result["consumer"].count("Type uMathFin") == 1 and "Type*" in raw["consumer"]
+    (tmp_path / "interface.txt").write_text(result["interface"])
+    (tmp_path / "Consumer.lean").write_text(formalize.check_code(result))
+    src = research.hypothetical(tmp_path, dict(research={"target": "MathFinLib.loss"}))
+    assert src.count("Type uMathFin") == 3 and src.count("universe uMathFin") == 1
+    assert "universe uMathFin" in research.classifier(tmp_path, "stamp")
+    assert research.witness(tmp_path / "Consumer.lean") == "ResearchUse"
+    with pytest.raises(ValueError, match="explicit shared"):
+        formalize.shared_levels(raw | {"interface": "∀ (A : Type*) (B : Type*), True"})
+
+
+def test_lift_declaration_universes_without_changing_the_body(draft):
+    use = "theorem ResearchUse.{u, v} {Ω : Type u} {S : Type v} : True := by trivial"
+    result = formalize.shared_levels(draft | dict(consumer=use))
+    assert result["opens"].endswith("universe u v")
+    assert result["consumer"] == use.replace(".{u, v}", "")
+
+
+def test_design_waits_for_an_author_between_compiler_requests(book, monkeypatch):
+    monkeypatch.setenv("LEAN_CHECK_LOCK", str(book.root / "slot.lock"))
+    monkeypatch.setattr(interactive, "slot_available", lambda: True)
+    monkeypatch.setattr(book, "choose", lambda: {"go": True})
+    attempts, waits = [], []
+
+    def assess(*args):
+        attempts.append(1)
+        raise interactive.SlotBusy("busy")
+
+    monkeypatch.setattr(cycle, "assess", assess)
+    monkeypatch.setattr(cycle.time, "sleep", waits.append)
+    with interactive.lean_slot():
+        assert not interactive.slot_ready()
+        with pytest.raises(interactive.SlotBusy):
+            cycle.design(book, 35)
+    assert attempts == [1] and waits == [15, 15, 5]
+    assert interactive.slot_ready()

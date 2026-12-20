@@ -7,8 +7,11 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass
 import fcntl
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -16,6 +19,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from typing import Callable
 
 from . import author
 
@@ -27,6 +31,59 @@ CHECK_LIMIT = 40
 
 class SlotBusy(BlockingIOError):
     """No output directory was made and no model process was started."""
+
+
+@dataclass
+class WaitBudget:
+    seconds: int
+    stopped: Callable[[], bool]
+
+    @contextmanager
+    def active(self):
+        token = _wait.set(self)
+        try:
+            yield
+        finally:
+            _wait.reset(token)
+
+
+_wait: ContextVar[WaitBudget | None] = ContextVar("lean_wait", default=None)
+
+
+def acquire(fd) -> None:
+    """Join the same kernel lock queue as other Lean clients, within the idle budget."""
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return
+    except BlockingIOError:
+        budget = _wait.get()
+        if not budget or not budget.seconds or budget.stopped():
+            raise
+    # flock on this inherited file description remains held by the parent.
+    # A loop of nonblocking attempts can starve behind even a small queue.
+    started = time.monotonic()
+    try:
+        with subprocess.Popen(["flock", "-w", str(budget.seconds), "-E", "75", str(fd.fileno())],
+                              pass_fds=(fd.fileno(),)) as waiter:
+            try:
+                while True:
+                    if budget.stopped():
+                        raise BlockingIOError("Paused while waiting for Lean")
+                    try:
+                        code = waiter.wait(timeout=1)
+                        break
+                    except subprocess.TimeoutExpired:
+                        continue
+            finally:
+                if waiter.poll() is None:
+                    waiter.terminate()
+        if code == 75 or budget.stopped():
+            raise BlockingIOError("Lean wait expired or paused")
+        if code:
+            raise RuntimeError(f"Could not acquire the compiler lock ({code})")
+    finally:
+        elapsed = math.ceil(time.monotonic() - started)
+        budget.seconds = max(0, budget.seconds - elapsed)
 
 
 def request(name: str) -> tuple[str, str]:
@@ -99,12 +156,21 @@ def lean_slot():
     lock = Path(os.environ.get("LEAN_CHECK_LOCK", "/tmp/mathfinlib-lean-repl.lock"))
     with lock.open("a") as fd:
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            acquire(fd)
         except BlockingIOError as e:
             raise SlotBusy("Local Lean slot locked") from e
         if not slot_available():
             raise SlotBusy("Local Lean slot occupied")
         yield
+
+
+def slot_ready() -> bool:
+    """A running author can own the lock between requests to the compiler."""
+    try:
+        with lean_slot():
+            return True
+    except SlotBusy:
+        return False
 
 
 def run(base: str, image: str, context: Path, task: str, out: Path, *, prior: bytes = b"",

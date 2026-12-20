@@ -10,7 +10,7 @@ import tempfile
 import time
 
 from tools.replay import interactive, queue
-from .formalize import assess
+from .formalize import assess, shared_levels
 from .session import Notebook, encoded, locked, read
 
 
@@ -18,31 +18,38 @@ def design(book: Notebook, wait: int) -> Path | None:
     selected = book.choose()
     if not selected:
         return None
+    idle = interactive.WaitBudget(wait, lambda: (book.root / "STOP").exists())
     # The planner never holds the compiler while reading or deciding. A busy slot
     # may interrupt the controls, but completed calls are recovered by digest.
     while True:
         try:
-            return assess(book, selected)
+            with idle.active():
+                return assess(book, selected)
         except interactive.SlotBusy:
-            if wait <= 0:
+            while idle.seconds > 0 and not idle.stopped():
+                delay = min(idle.seconds, 15)
+                time.sleep(delay)
+                idle.seconds -= delay
+                if interactive.slot_ready():
+                    break
+            else:
                 raise
-            delay = min(wait, 15)
-            time.sleep(delay)
-            wait -= delay
 
 
 def evidence(book: Notebook, chosen: Path) -> dict:
     files = [*book.root.glob("turn-*/receipt.json"), *book.root.glob("turn-*/reservation.json"),
              *book.root.glob("turn-*/prompt.txt"), book.root / "selected.json",
              *(chosen / f for f in ("controls.log", "controls.json", "sweep.log", "sweep.json",
-                                    "sweep.lean", "draft.json"))]
+                                    "sweep.lean", "draft.json", "submitted.json"))]
     if len(list(book.root.glob("turn-*/receipt.json"))) != book.spent():
         raise ValueError("Incomplete design evidence")
     for folder in book.root.glob("turn-*"):
         book.completed(folder)
     version = chosen.name[-1]
+    submitted = read(chosen / "submitted.json")
     if (book.completed(book.root / f"turn-assess-{version}")["decision"] != "proceed"
-            or book.completed(book.root / f"turn-draft-{version}") != read(chosen / "draft.json")
+            or book.completed(book.root / f"turn-draft-{version}") != submitted
+            or shared_levels(submitted) != read(chosen / "draft.json")
             or not book.completed(book.root / f"turn-reconstruct-{version}")
             or read(chosen / "controls.json")["result"] is not True
             or read(chosen / "sweep.json")["result"] != 0):

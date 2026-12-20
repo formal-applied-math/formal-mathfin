@@ -378,3 +378,11 @@ conflicts stop the check. Each hidden use and challenge runs in its own Lean fil
 The supervisor regenerates shared outputs, verifies the affected ledger rows together
 and requires a clean ledger. The combined patch needs its own values review and CI.
 A successful individual check cannot establish that the union will pass.
+
+If a strengthened theorem takes the original blueprint label, the supervisor can
+migrate its taxonomy landmark in the same module. It checks the exact baseline,
+label and audited public target against the verified export. It preserves the old
+landmark if that name still has a tag. A duplicate destination, an ambiguous
+occurrence, a move to a different module or any unrelated taxonomy change blocks
+the submission. The author has no permission to edit the taxonomy. Reviewers see
+the precise change alongside the proof.

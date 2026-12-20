@@ -1,6 +1,8 @@
 """Test the old API, then independently re-elaborate a scratch result on pristine sources."""
 from __future__ import annotations
 
+from functools import lru_cache
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -128,8 +130,8 @@ def classifier(root: Path, stamp: str) -> str:
     """Ask Lean about the actual checked term in a fresh file with no local variables."""
     code = (root / "Consumer.lean").read_text().partition("theorem ResearchUse")[0]
     statement = (root / "interface.txt").read_text().strip()
-    if not statement or not all(re.fullmatch(r"(?:import MathFinLib|open (?:scoped )?[\w. ]+)?", l)
-                                for l in code.splitlines()):
+    preamble = r"(?:import MathFinLib|open (?:scoped )?[\w. ]+|universe(?: +[a-zA-Z]\w*)+)?"
+    if not statement or not all(re.fullmatch(preamble, l) for l in code.splitlines()):
         raise ValueError("Classification requires a closed interface and import/open preamble")
     return f"""import MathFinProbe
 {code}
@@ -178,6 +180,16 @@ def compile_probe(job: dict, out: Path, source: str, *, audit: bool,
     return r.returncode, output
 
 
+@lru_cache(maxsize=4)
+def hypothesis_check(root: Path, pinned: str, source: str) -> tuple[int, str]:
+    """Avoid starving the second probe if another process takes the slot in between.
+
+    Cache only in the current process, keyed on the complete job and compiler input.
+    An independent restart recompiles the hypothesis.
+    """
+    return compile_probe(json.loads(pinned), root, source, audit=False)
+
+
 def discriminate(root: Path, job: dict) -> tuple[bool, str]:
     baseline = job["research"]["baseline"]
     index = DeclIndex.load(Path(job["context"]) / "decl-index.json")
@@ -186,7 +198,7 @@ def discriminate(root: Path, job: dict) -> tuple[bool, str]:
         raise ValueError("The baseline must be an existing public theorem in the base index")
     prefix = ""
     if (root / "interface.txt").is_file():
-        rc, log = compile_probe(job, root, hypothetical(root, job), audit=False)
+        rc, log = hypothesis_check(root, json.dumps(job, sort_keys=True), hypothetical(root, job))
         prefix = "Proposed interface as a hypothesis\n" + log + "\n"
         if rc or parse_lean_output(log)["warnings"]:
             return False, prefix
