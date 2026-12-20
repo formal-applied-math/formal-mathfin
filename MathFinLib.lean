@@ -520,6 +520,17 @@ public import MathFinLib.Pricing.DCF.CashFlowChangeOfMeasure
 public import MathFinLib.Pricing.DCF.ValuationEquivalence
 public import MathFinLib.Pricing.DCF.Transversality
 public import MathFinLib.Pricing.DCF.ConstantCostCounterexample
+public import MathFinLib.Pricing.DCF.DCFValueUniqueness
+public import MathFinLib.Pricing.DCF.MilesEzzellUniqueness
+public import MathFinLib.Pricing.DCF.MilesEzzellExistence
+public import MathFinLib.Pricing.DCF.MilesEzzellDeterministicExample
+public import MathFinLib.Pricing.DCF.PerpetualAdjustmentProof
+public import MathFinLib.Pricing.DCF.MilesEzzellResidual
+public import MathFinLib.Pricing.DCF.BoundedPriceDividend
+public import MathFinLib.Pricing.DCF.LaitenbergerLoeffler
+public import MathFinLib.Pricing.DCF.TermwiseTransversality
+public import MathFinLib.Pricing.DCF.PerpetualEquivalences
+public import MathFinLib.Pricing.DCF.PositiveMartingaleExample
 public import MathFinLib.Pricing.Market
 public import MathFinLib.Pricing.UpperPrice
 public import MathFinLib.Pricing.MonteCarlo

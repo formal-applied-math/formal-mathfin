@@ -1406,6 +1406,13 @@ attribute [blueprint "thm:semistatic-no-arbitrage"
   is nonnegative almost surely under the reference probability is zero almost surely. -/)]
   MathFinLib.noSemistaticArbitrage_of_calibrated
 
+attribute [blueprint "def:dcf-discount-denominator"
+  (title := "Discounting at deterministic rates")
+  (statement := /-- To discount a payment at date $s$ back to date $t$, divide by the
+  product of the one-period gross factors from $t$ through $s-1$. The product is one
+  when the dates coincide. Discounting requires nonzero gross factors. -/)]
+  MathFinLib.DCF.discountDenom
+
 attribute [blueprint "def:cost-of-capital"
   (title := "Conditional cost of capital")
   (statement := /-- At date $t$, conditional cost of capital is expected next-period payment and ex-payment
@@ -1496,6 +1503,7 @@ attribute [blueprint "thm:dcf-ftap"
 
 attribute [blueprint "thm:dcf-finite-continuation"
   (title := "Conditional DCF through a finite cutoff")
+  (uses := ["def:dcf-discount-denominator"])
   (statement := /-- The date-$t$ value from the one-period DCF recursion equals the discounted conditional cash
   flows through the cutoff plus the discounted conditional ex-payment value at the cutoff.
   The gross rates are deterministic and nonzero, and the inputs satisfy the stated adaptedness
