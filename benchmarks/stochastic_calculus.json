@@ -2021,6 +2021,72 @@
         "formalization_status": "full",
         "formalization_scope": "The driving family, state, initial values, drift and diffusion representatives remain the same. The corresponding predictable L² kernels are mapped by the filtration inclusion."
       }
+    },
+    {
+      "id": "sc-ito-local-pathwise-energy",
+      "name": "The predictable local Brownian Itô integral",
+      "description": "A predictable real integrand with finite pathwise square integral on a finite horizon determines a predictable Brownian Itô integral with almost surely continuous paths. It agrees up to each energy stop with the continuous square-integrable integral of the corresponding stopped kernel.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto\nopen LocalIto CommonIto CommonNoise CommonPredictable\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0}\n\ntheorem benchmark_predictable_local_ito {B σ : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hσ : PathwiseSquareIntegrable ℱ T σ) :\n    IsStronglyPredictable ℱ (localItoMod hB hσ) ∧\n      (∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ localItoMod hB hσ t ω) (Set.Icc 0 T)) ∧\n      ∀ᵐ ω ∂μ, ∀ n, ∀ t ≤ T, t ≤ energyStop T σ n ω → localItoMod hB hσ t ω =\n        CommonContinuous.itoContinuousMod T hB.measurable_eval (energyKernel hσ n) t ω :=\n  ⟨localItoMod_isStronglyPredictable hB hc hσ, localItoMod_continuousOn hB hc hσ,\n    localItoMod_eq_energyMod hB hc hσ⟩\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "KaratzasShreve1991",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.2.D and Theorem 3.3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One continuous filtered Brownian driver on the supplied filtration and a predictable kernel with finite square integral on every path on the specified horizon. Energy stops are capped at the horizon. The theorem provides path continuity almost surely and predictable measurability on the original filtration."
+      }
+    },
+    {
+      "id": "sc-ito-local-pathwise-stopping-locality",
+      "name": "Local Brownian integral agreement up to a stop",
+      "description": "When two predictable integrands with finite pathwise square integrals agree almost surely throughout the positive time band up to a stopping time, their predictable local Brownian integral processes agree at all times up to the stop on the finite horizon almost surely.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto\nopen LocalIto CommonIto CommonNoise CommonPredictable\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0}\n\ntheorem benchmark_local_ito_stopping_agreement {B σ ψ : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hσ : PathwiseSquareIntegrable ℱ T σ) (hψ : PathwiseSquareIntegrable ℱ T ψ)\n    {τ : Ω → ℝ≥0} (hτ : CommonStopping.IsStop ℱ τ)\n    (hEq : ∀ᵐ ω ∂μ, ∀ t ∈ Set.Ioc 0 T, t ≤ τ ω → σ t ω = ψ t ω) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ τ ω → localItoMod hB hσ t ω = localItoMod hB hψ t ω :=\n  localItoMod_eq_until hB hc hσ hψ hτ hEq\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "KaratzasShreve1991",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.2.D and Theorem 3.3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Equality of the integrands may be verified on a single full-probability event for the positive times up to the stop. The time origin has zero time measure."
+      }
+    },
+    {
+      "id": "sc-ito-local-state-random-start",
+      "name": "Finite-family Itô formula for continuous unbounded coefficients and a random start",
+      "description": "The finite-dimensional Itô formula with the covariance correction holds almost surely simultaneously on a finite horizon for a random-start state driven by a finite Brownian family, with continuous adapted drift and diffusion rates without uniform bounds and a spatial C² test with bounded first and second derivatives and uniformly continuous Hessian.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto\nopen LocalIto CommonIto CommonNoise CommonPredictable\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0}\nvariable {ι J : Type*} [Fintype ι] [DecidableEq ι] [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}\n  {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}\n\ntheorem benchmark_ito_formula_for_local_state (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))\n    (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)\n    (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)\n    {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂) :\n    let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=\n      fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)\n    let Y := localState hB y a hL\n    ∃ hW : ∀ i j, PathwiseSquareIntegrable ℱ T\n        (fun s ω ↦ pd f i (fun k ↦ Y k s ω) * b i j s ω),\n      ∀ᵐ ω ∂μ, ∀ t ≤ T, f (fun i ↦ Y i t ω) = f (fun i ↦ y i ω)\n        + ∫ s in Set.Ioc 0 t, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω\n          + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)\n            * ∑ m, b i m s ω * b k m s ω) ∂timeMeasure\n        + ∑ i, ∑ j, localItoMod (hB.filtered j) (hW i j) t ω :=\n  ito_formula_localState hB hBc hy ha haCont hb hbCont hf\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "KaratzasShreve1991",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.2.D and Theorem 3.3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The state and the stochastic term use the predictable Brownian integral constructed by pathwise energy localization. Initial coordinates are time-zero measurable. The Brownian paths and rate paths are continuous, and the test has bounded derivatives as required by ItoTest."
+      }
     }
   ]
 }

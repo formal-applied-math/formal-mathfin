@@ -223,6 +223,8 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 public import MathFinLib.Probability.Brownian.Ito.StochasticIntegralCharacterisation
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
 public import MathFinLib.Probability.Brownian.Ito.Filtered.JointItoFormula
+public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
 public import MathFinLib.Probability.Brownian.Ito.Filtered.StochasticIntegralIdentification
 -- The pointwise bracket: conditional Brownian kernels + single-band generators whose
 -- integrals evaluate to explicit increments (the rung toward the conditional second moment)

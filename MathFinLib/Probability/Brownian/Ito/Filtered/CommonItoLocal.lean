@@ -9,7 +9,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonOptional
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-!
-# Itô's formula for a finite state, without a bound on the test function
+# Itô's formula for a finite-dimensional state, without a bound on the test function
 
 `ito_formula_from` holds for a test function with bounded first and second derivatives.  A general
 `C²` function `f` is brought into that class by localisation: a bump function `χ` equal to `1`
@@ -156,8 +156,9 @@ section Localised
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] [DecidableEq J] {B : J → ℝ≥0 → Ω → ℝ}
 
-/-- **Itô's formula for a `C²` function, localised.** For a finite state driven by a Brownian
-family and a `C²` function `f`, let `τ` be the exit time from the `ℓ¹`-ball of radius `n`.
+omit [DecidableEq J] in
+/-- Localised Itô formula for a `C²` function of a finite-dimensional state driven by a
+Brownian family and a `C²` function `f`, let `τ` be the exit time from the `ℓ¹`-ball of radius `n`.
 The exit time is zero on paths that start at or outside the boundary. Almost surely
 `f(Y_τ)` is `f(y(ω))` plus the time integral of the Itô drift (with the `½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`
 correction) over `(0, τ]`, plus a random variable that is integrable with mean zero. -/
@@ -172,6 +173,7 @@ theorem ito_formula_localised_from {ι : Type*} [Fintype ι] [DecidableEq ι]
             (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
               + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
                 * ∑ m, b i m s ω * b k m s ω) ∂leb + M ω := by
+  classical
   set g : ℝ≥0 → Ω → ℝ := fun t ω ↦ ∑ i, |Y i t ω| with hg
   set σ : Ω → ℝ≥0 := exitTime T g n
   have hσT : ∀ ω, σ ω ≤ T := exitTime_le T g n
@@ -256,8 +258,8 @@ theorem ito_formula_localised_from {ι : Type*} [Fintype ι] [DecidableEq ι]
       rw [hs0, Set.Ioc_self, Measure.restrict_empty, integral_zero_measure]
       simp only [h0, hm0, Finset.sum_const_zero, add_zero]
 
-/-- **Itô's formula for a `C²` function, localised.** For a finite state driven by a Brownian
-family, with initial point in the `ℓ¹`-ball of radius `n`, and a `C²` function `f` with no
+/-- Localised Itô formula for a `C²` function of a finite-dimensional state driven by a
+Brownian family, with initial point in the `ℓ¹`-ball of radius `n`, and a `C²` function `f` with no
 bound on its derivatives, let `τ` be the exit time of the state from that ball. Almost surely
 `f(Y_τ)` is `f(y)` plus the time integral of the Itô drift (with the `½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`
 correction) over `(0, τ]`, plus a random variable that is integrable with mean zero. -/

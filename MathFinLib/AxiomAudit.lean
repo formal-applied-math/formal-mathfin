@@ -5801,6 +5801,51 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_all_from
 
+/-- info: 'MathFinLib.FilteredIto.LocalIto.isStop_energyStop' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.LocalIto.isStop_energyStop
+
+/-- info: 'MathFinLib.FilteredIto.LocalIto.memLp_energyTrunc' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.LocalIto.memLp_energyTrunc
+
+/-- info: 'MathFinLib.FilteredIto.LocalIto.localItoMod_eq_energyMod' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.LocalIto.localItoMod_eq_energyMod
+
+/-- info: 'MathFinLib.FilteredIto.LocalIto.localItoMod_isStronglyPredictable' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.LocalIto.localItoMod_isStronglyPredictable
+
+/-- info: 'MathFinLib.FilteredIto.LocalIto.localItoMod_continuousOn' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.LocalIto.localItoMod_continuousOn
+
+/-- info: 'MathFinLib.FilteredIto.LocalIto.localItoMod_eq_continuousMod' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.LocalIto.localItoMod_eq_continuousMod
+
+/-- info: 'MathFinLib.FilteredIto.LocalIto.localItoMod_eq_until' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.LocalIto.localItoMod_eq_until
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.localState_contProcess' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.localState_contProcess
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState
+
 /-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

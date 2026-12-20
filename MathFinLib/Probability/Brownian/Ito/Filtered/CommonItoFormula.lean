@@ -35,7 +35,7 @@ cross-variation (`tendsto_covariation_same_L2`, `tendsto_covariation_cross_L2`).
 * `pd2`
 * `ItoTest`
 * `itoFamilyMod`
-* `ItoProcFrom`: a finite state with a possibly random starting point.
+* `ItoProcFrom`: a finite-dimensional state with a possibly random starting point.
 * `ItoProc`: the deterministic-start interface.
 
 ## Main results
@@ -1097,7 +1097,7 @@ section Main
 variable [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ}
   {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
 
-/-- **Itô's formula for a finite state driven by a Brownian family** (terminal time `T`,
+/-- **Itô's formula for a finite-dimensional state driven by a Brownian family** (terminal time `T`,
 with a possibly random start). For an
 `ι`-indexed continuous Itô process `Y` driven by the Brownian family `B` and a test function `f`,
 almost surely
@@ -1202,8 +1202,8 @@ theorem ito_formula_from {ι : Type*} [Fintype ι] [DecidableEq ι]
   simp only [timeMeasureT] at key
   linear_combination key
 
-/-- **Itô's formula for a finite state driven by a Brownian family** (terminal time `T`). For an
-`ι`-indexed continuous Itô process `Y` driven by the Brownian family `B` and a test function `f`,
+/-- Itô's formula at terminal time `T` for a finite-dimensional state driven by a Brownian
+family. For an `ι`-indexed continuous Itô process `Y` driven by `B` and a test function `f`,
 almost surely
 
   `f(Y_T) = f(y) + ∫₀ᵀ (∑ᵢ ∂ᵢf(Y) aⁱ + ½ ∑ᵢₖ ∂ᵢₖf(Y) ∑ⱼ bⁱʲ bᵏʲ) ds

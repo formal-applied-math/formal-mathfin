@@ -19,6 +19,7 @@ public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DynamicHedge
 public import MathFinLibExamples.Applications.FilteredItoGains
 public import MathFinLibExamples.Applications.GaussianRiskReport
+public import MathFinLibExamples.Applications.LocalItoEnergy
 public import MathFinLibExamples.Applications.MinimumVariance
 public import MathFinLibExamples.Applications.PayerSwap
 public import MathFinLibExamples.Applications.PolicyReserve
@@ -63,6 +64,8 @@ Each application states what the library supplies and what it does not.
   a stopped payoff with a random initial state.
 * `Applications.GaussianRiskReport`: VaR, expected shortfall and the diversification benefit of a
   two-position Gaussian book.
+* `Applications.LocalItoEnergy`: expected payoff for a random initial state when trading stops
+  within a budget for the integrated squared exposures.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.
 * `Applications.PayerSwap`: a par payer swap valued just before and after settling its first
   coupon.

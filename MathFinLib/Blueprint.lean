@@ -13,6 +13,7 @@ import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
 import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
 import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
+import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
 import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
 import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
 import MathFinLib.Probability.Martingales.BracketCompensator
@@ -4702,6 +4703,26 @@ attribute [blueprint "thm:ito-formula-family-random-start"
   Brownian drivers share a filtration, and the covariance correction sums the diffusion
   coefficient products over the driver index. -/)]
   MathFinLib.FilteredIto.CommonIto.ito_formula_all_from
+
+attribute [blueprint "def:local-ito-pathwise-square-integrable"
+  (title := "Predictable Brownian integral by energy localization")
+  (uses := ["def:common-filtration-ito-integral"])
+  (statement := /-- Stop a predictable integrand at successive levels of its pathwise
+  squared time integral. Each stopped integrand is square-integrable in the predictable
+  product-measure space, and the stopped Brownian integrals agree on the common initial
+  intervals. This defines a predictable local integral with almost surely continuous
+  paths on the finite horizon. -/)]
+  MathFinLib.FilteredIto.LocalIto.localItoMod
+
+attribute [blueprint "thm:ito-formula-family-local-energy"
+  (title := "Itô's formula for continuous unbounded coefficients on a Brownian family")
+  (uses := ["thm:ito-formula-family-random-start", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- Continuous adapted coefficients and a time-zero measurable initial
+  state determine a finite-dimensional localized Itô process driven by a Brownian family. For
+  a spatial $C^2$ test with bounded first and second derivatives and uniformly continuous
+  Hessian, the change-of-variables formula holds almost surely at all times on the finite
+  horizon, with the diffusion products summed over the drivers. -/)]
+  MathFinLib.FilteredIto.CommonIto.ito_formula_localState
 
 attribute [blueprint "thm:propagator-no-arbitrage"
   (title := "Transient-impact propagator: no price manipulation iff positive semidefinite")
