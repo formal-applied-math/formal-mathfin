@@ -87,9 +87,10 @@ equivalent martingale measure. The equality holds in every state through the hor
 In a complete discrete-time market with a deterministic initial Snell value, the
 [scheduled hedge](../MathFinLib/Pricing/ExerciseSuperhedge.lean) replicates the
 martingale in the Doob decomposition. Cumulative consumption is the negative of
-the predictable part. It stays zero through the first eligible contact, so the
-investor can pay the exercise amount then. Maturity is always eligible. Positive
-mass on each nonempty event in the terminal information gives a statewise result.
+the predictable part. Almost surely, consumption stays zero through the first
+eligible contact, when gross wealth equals the exercise amount. Maturity is always
+eligible. Positive mass on each nonempty event in the terminal information turns
+the almost-sure hedge identities into a statewise result.
 The [two-step put](../MathFinLibExamples/Applications/AmericanPutHedge.lean)
 costs 39/50 with early exercise and 27/50 with exercise only at maturity.
 

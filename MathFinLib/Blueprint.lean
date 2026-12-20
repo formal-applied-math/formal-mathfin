@@ -476,13 +476,24 @@ attribute [blueprint "thm:scheduled-snell-compensator"
   stays zero up to and including first eligible contact. -/)]
   MathFinLib.predictablePart_eq_zero_through_snellContactOn
 
-attribute [blueprint "thm:complete-market-scheduled-exercise-hedge"
-  (title := "A scheduled exercise hedge in a complete market")
+attribute [blueprint "thm:complete-market-scheduled-exercise-hedge-ae"
+  (title := "Almost-sure scheduled exercise hedging")
   (uses := ["thm:scheduled-snell-predictable-antitone", "thm:scheduled-snell-compensator",
     "thm:second-ftap-converse"])
-  (statement := /-- In a finite-horizon complete market with finitely many discounted assets,
-  an equivalent martingale measure and deterministic initial Snell value, suppose every
-  nonempty terminal-information event has positive mass. The initial Snell value funds a
+  (statement := /-- Suppose a finite-dimensional complete market has an equivalent
+  martingale measure. Take an adapted integrable discounted reward with deterministic
+  initial Snell value. Bounded predictable holdings and predictable cumulative
+  consumption reproduce the Snell envelope almost surely through maturity.
+  Almost surely consumption is nondecreasing and remains zero through first eligible
+  contact, when gross wealth pays the reward. -/)]
+  MathFinLib.IsEMM.exists_snellHedge_of_isCompleteMarket
+
+attribute [blueprint "thm:complete-market-scheduled-exercise-hedge"
+  (title := "A statewise scheduled exercise hedge in a complete market")
+  (uses := ["thm:complete-market-scheduled-exercise-hedge-ae"])
+  (statement := /-- In a finite-dimensional complete market with an equivalent martingale
+  measure, take an adapted integrable discounted reward with deterministic initial Snell
+  value. Suppose every nonempty terminal-information event has positive mass. The value funds a
   bounded predictable strategy with cumulative consumption equal to the negative Doob
   predictable part. The hedge's wealth equals the envelope at every state and date through
   maturity. At first eligible contact the portfolio pays the reward with zero cumulative

@@ -127,28 +127,11 @@ theorem snellContactOn_before (N i : ℕ) (ω : Ω)
     exact (hrec.trans (max_eq_right ((lt_max_iff.mp hlt).resolve_left (lt_irrefl _)).le)).symm
   · exact congrFun (snellEnvelope_succ_of_notMem (P := P) (𝓕 := 𝓕) (Z := Z) hiN hE).symm ω
 
-/-- The predictable increment subtracts the known current value from expected next value. -/
-theorem predictablePart_succ_ae_eq [IsProbabilityMeasure P] {U : ℕ → Ω → ℝ}
-    (hU : StronglyAdapted 𝓕 U) (hi : ∀ n, Integrable (U n) P) (n : ℕ) :
-    predictablePart U 𝓕 P (n + 1) =ᵐ[P]
-      fun ω ↦ predictablePart U 𝓕 P n ω + P[U (n + 1) | 𝓕 n] ω - U n ω := by
-  have hself := condExp_of_stronglyMeasurable (𝓕.le n) (hU n) (hi n)
-  filter_upwards [condExp_sub (hi (n + 1)) (hi n) (𝓕 n)] with ω hω
-  rw [predictablePart_add_one, Pi.add_apply, hω, Pi.sub_apply, hself, add_sub_assoc]
-
 /-- The Doob predictable part of the scheduled Snell envelope is nonincreasing almost surely. -/
 theorem predictablePart_scheduledSnell_antitone [IsProbabilityMeasure P]
     (hZ : Adapted 𝓕 Z) (hi : ∀ n, Integrable (Z n) P) (N : ℕ) :
-    ∀ᵐ ω ∂P, Antitone fun n ↦ predictablePart (snellEnvelope P 𝓕 E Z N) 𝓕 P n ω := by
-  let U := snellEnvelope P 𝓕 E Z N
-  have hU : Supermartingale U 𝓕 P := snellEnvelope_supermartingale hZ hi N
-  have hstep (n : ℕ) : predictablePart U 𝓕 P (n + 1) ≤ᵐ[P] predictablePart U 𝓕 P n := by
-    filter_upwards [predictablePart_succ_ae_eq hU.stronglyAdapted hU.integrable n,
-      hU.condExp_ae_le n.le_succ] with ω he hd
-    rw [he, add_sub_assoc]
-    exact add_le_of_nonpos_right (sub_nonpos.mpr hd)
-  filter_upwards [ae_all_iff.2 hstep] with ω hω
-  exact antitone_nat_of_succ_le hω
+    ∀ᵐ ω ∂P, Antitone fun n ↦ predictablePart (snellEnvelope P 𝓕 E Z N) 𝓕 P n ω :=
+  (snellEnvelope_supermartingale hZ hi N).ae_antitone_predictablePart
 
 /-- The Doob predictable part stays zero until and including first eligible contact. -/
 theorem predictablePart_eq_zero_through_snellContactOn [IsProbabilityMeasure P]
