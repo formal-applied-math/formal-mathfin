@@ -139,6 +139,66 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-20 — corpus 1256, modules 1482 — exercise, residual values and local integrals
+
+Three independent reviewers read the changes through `effe60e0` and the
+13 additional benchmark statements. They checked the public uses against the
+statements before assessing the eight lenses. This was a source review.
+The combined build, ledger, blueprint export and compiled client checks were
+still pending at review time.
+
+- **Mathematical quality.** Replication of the terminal Doob martingale
+  supplies a hedge at every earlier date. The first eligible contact
+  requires zero consumption through that date. Statewise conclusions use
+  positive mass on every nonempty event in the terminal information.
+  The corresponding almost-sure identities should be available before
+  imposing support.
+- **Mathlib and BrownianMotion.** The energy-stopped integral uses the
+  existing predictable kernels and a conversion to Mathlib stopping times.
+  The budget applies on every path. The finite stop and the horizon cap
+  still require conversions at the boundary of the two APIs.
+- **Proof economy.** The residual martingale is the difference of values
+  with identical conditional payment terms. The finite conditional sum
+  identity should require only integrable payments and the tower property.
+- **Architecture.** Scheduled exercise now consumes market completeness
+  and the Snell decomposition. Its predictable-part sign argument also
+  applies to the unrestricted Snell problem and belongs with the general
+  discrete Doob decomposition.
+- **First principles.** Truncated conditional values transfer convergence
+  in probability between the laws. The subjective supermartingale premise
+  supplies monotonicity. The revised corpus states this premise explicitly.
+  The perpetuity has unbounded relative likelihoods but deterministic
+  payments. It illustrates the theorem without testing necessity of its
+  hypotheses.
+- **Idiomatic use.** Conditional uniqueness and absolute continuity of the
+  restricted measures give agreement of marks under the scenario law.
+  The exposure statement separates valuation and scenario integrability.
+  The PFE interpretation uses interior confidence levels. Interpreting a
+  default-loss integral as CVA requires a pricing law and integrability.
+- **Concept clarity.** The payment schedule identity uses agreement of
+  information at valuation. The economic reading additionally requires
+  observability at each payment date. The numbered valuation recursion
+  cites the June 2026 author draft. Separate blueprint nodes now name the
+  individual compensator properties, fundamental value recursion,
+  continuation limit and transversality criterion.
+- **Elegance and use.** On a continuous state path all sufficiently large
+  cutoffs give the same stochastic term throughout a compact interval.
+  The example now states this integral identity. A self-financing
+  interpretation requires specifying which exposures can be traded.
+  The two new FTAP headlines still lacked worked public proofs at this
+  snapshot. The canonical Black–Scholes example now acknowledges the
+  general pricing theorem.
+
+### Next work in order
+
+1. Prove the remaining exercise and consumption consequences from a
+   common predictable-part sign argument. [#612]
+2. Identify the predictable cutoff limit with the integral of the
+   uncut gradient and include a clock coordinate. [#595]
+3. Give the discounted trading interpretation of the integral in a
+   market with predictable holdings. [#597]
+4. Extend the Brownian representation to the joint natural filtration. [#180]
+
 ## 2026-12-20 — corpus 1243, modules 1480 — trading gains, valuation and conditional laws
 
 Three independent readers reviewed the mathematics, architecture and sources
