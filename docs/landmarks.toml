@@ -19,8 +19,9 @@ continuous adapted coefficients and no bounds on them or on f, the full change-o
 formula holds almost surely at every t ≤ T at once."""
 scope = """The one-driver formula above uses a deterministic start. The finite-family formula \
 allows a random initial state on a common filtration. It requires square-integrable diffusion \
-kernels and bounded derivatives for the all-times version. Stopping at an exit time removes \
-the derivative bounds. These formulae concern Brownian-driven processes."""
+kernels, bounded first and second derivatives and a uniformly continuous Hessian for the \
+all-times version. For general C² tests, stopping at a rational-grid exit time gives an \
+integrable mean-zero remainder."""
 also = [
   "MathFinLib.FilteredIto.CommonIto.ito_formula_all_from",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from",

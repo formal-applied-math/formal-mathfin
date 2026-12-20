@@ -14,9 +14,10 @@ public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 `ito_formula_from` holds for a test function with bounded first and second derivatives.  A general
 `C²` function `f` is brought into that class by localisation: a bump function `χ` equal to `1`
 on a ball makes `χ f` compactly supported, hence a test function (`itoTest_of_hasCompactSupport`).
-The state is stopped at the rational-grid exit time `τₙ` from the ball for its `ℓ¹` norm. On paths
-starting inside the ball the derivatives agree up to `τₙ`. On paths starting at or outside
-the boundary the stopping time is zero. The stochastic term is integrable with mean zero
+Take `τₙ` to be the infimum of rational dates in `[0,T]` at which the state's `ℓ¹` norm is
+at least `n`, with default `T`. An isolated touch at an irrational date may be missed. On
+continuous paths starting inside the ball the derivatives agree up to `τₙ`. On paths
+starting at or outside the boundary, `τₙ = 0`. The stochastic term is integrable with mean zero
 (`itoContinuousMod_optional`).
 
 ## Main results
@@ -158,8 +159,8 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 omit [DecidableEq J] in
 /-- Localised Itô formula for a `C²` function of a finite-dimensional state driven by a
-Brownian family and a `C²` function `f`, let `τ` be the exit time from the `ℓ¹`-ball of radius `n`.
-The exit time is zero on paths that start at or outside the boundary. Almost surely
+Brownian family. Let `τ` be the rational-grid exit time for the `ℓ¹`-ball of radius `n`.
+It is zero on paths that start at or outside the boundary. Almost surely
 `f(Y_τ)` is `f(y(ω))` plus the time integral of the Itô drift (with the `½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`
 correction) over `(0, τ]`, plus a random variable that is integrable with mean zero. -/
 theorem ito_formula_localised_from {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -259,8 +260,8 @@ theorem ito_formula_localised_from {ι : Type*} [Fintype ι] [DecidableEq ι]
       simp only [h0, hm0, Finset.sum_const_zero, add_zero]
 
 /-- Localised Itô formula for a `C²` function of a finite-dimensional state driven by a
-Brownian family, with initial point in the `ℓ¹`-ball of radius `n`, and a `C²` function `f` with no
-bound on its derivatives, let `τ` be the exit time of the state from that ball. Almost surely
+Brownian family, with initial point in the `ℓ¹`-ball of radius `n`. There is no bound on the
+derivatives of `f`. Let `τ` be the rational-grid exit time for that ball. Almost surely
 `f(Y_τ)` is `f(y)` plus the time integral of the Itô drift (with the `½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`
 correction) over `(0, τ]`, plus a random variable that is integrable with mean zero. -/
 theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]

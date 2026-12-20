@@ -21,8 +21,8 @@ family and the independence assumption are supplied by the model. The conclusion
 same exposures under two filtrations.
 
 Two further applications use the Itô formula. A function with vanishing Itô drift has the same
-expected value at the state's exit time as at a possibly random start, provided its initial value
-is integrable and the coefficients have the predictable `L²` kernels of `ItoProcFrom`. A bounded
+expected value at the rational-grid exit time as at a possibly random start, provided its initial
+value is integrable and the coefficients have the predictable `L²` kernels of `ItoProcFrom`. A bounded
 solution of the backward heat equation evaluated along an ordinary Brownian motion yields a true
 martingale after subtracting its time-zero value, in the Brownian natural filtration.
 -/
@@ -91,8 +91,8 @@ theorem gainBarrier_initialInformation {J : Type*} {B : J → ℝ≥0 → Ω →
   exact ⟨fun ⟨t, ht, h⟩ ↦ ⟨t, ht, hω t ht ▸ h⟩,
     fun ⟨t, ht, h⟩ ↦ ⟨t, ht, (hω t ht).symm ▸ h⟩⟩
 
-/-- A payoff with zero Itô drift has the same expectation at the state exit time as at the
-random initial state. The initial payoff needs to be integrable. -/
+/-- A payoff with zero Itô drift has the same expectation at the rational-grid exit time
+as at the random initial state. The initial payoff needs to be integrable. -/
 theorem expectedPayoff_atExit {ι J : Type*} [Fintype ι] [DecidableEq ι] [Fintype J]
     {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {T : ℝ≥0}
@@ -118,7 +118,7 @@ theorem expectedPayoff_atExit {ι J : Type*} [Fintype ι] [DecidableEq ι] [Fint
   rw [integral_congr_ae hEq, integral_add hInit hM, hMean, add_zero]
 
 /-- A gain portfolio started with integrable time-zero capital retains that expected capital
-when stopped at an exit level. The state is constructed from its supplied diffusion coefficients. -/
+at the rational-grid exit time. The state uses the supplied diffusion coefficients. -/
 theorem expectedCapital_atExit {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (T : ℝ≥0)
     {y : Ω → ℝ} (hy : Measurable[ℱ 0] y) (hyInt : Integrable y μ)

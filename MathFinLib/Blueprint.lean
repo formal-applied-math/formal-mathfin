@@ -4699,8 +4699,9 @@ attribute [blueprint "thm:ito-formula-family-random-start"
   (title := "Itô's formula from a random start on a Brownian family")
   (uses := ["def:common-filtration-ito-integral", "def:brownian-family"])
   (statement := /-- A continuous finite-dimensional Itô process with a random initial
-  state and predictable square-integrable diffusion kernels satisfies the bounded-derivative
-  $C^2$ change-of-variables formula almost surely for all times on a finite horizon. The
+  state and predictable square-integrable diffusion kernels satisfies the $C^2$
+  change-of-variables formula almost surely for all times on a finite horizon. The first
+  and second derivatives must be bounded and the Hessian uniformly continuous. The
   Brownian drivers share a filtration, and the covariance correction sums the diffusion
   coefficient products over the driver index. -/)]
   MathFinLib.FilteredIto.CommonIto.ito_formula_all_from

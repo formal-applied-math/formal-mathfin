@@ -1806,7 +1806,7 @@
     },
     {
       "id": "sc-ito-family-localised",
-      "name": "Dynkin's formula for a C² function of a finite state driven by a Brownian family, stopped at an exit time",
+      "name": "Dynkin's formula for a Brownian family at a rational-grid exit time",
       "domain": "stochastic_calculus",
       "description": "For a finite-dimensional Itô process with predictable L² diffusion kernels driven by a finite family of independent continuous Brownian motions on one filtration, started inside the ℓ¹-ball of radius n, and any C² function f with no bound on its derivatives, the value of f at the exit time of the state from that ball equals f at the starting point, plus the time integral over (0, τ] of the drift term with the half-sum of second derivatives times the summed products of diffusion coefficients, plus a random variable that is integrable with mean zero. The identity is almost sure; the exit time is the rational-grid exit time, an optional time.",
       "code": {
@@ -1982,7 +1982,7 @@
       "id": "sc-ito-formula-random-start-family-exit",
       "name": "Stopped C² Itô formula from a random start",
       "domain": "stochastic_calculus",
-      "description": "For a continuous finite state driven by a finite Brownian family with a possibly random initial state, the value of a C² test at the rational-grid exit time equals its initial value plus the time-integrated Itô drift and an integrable mean-zero random variable. The test need not have bounded derivatives and the initial state can start outside the ball.",
+      "description": "For a continuous finite-dimensional state driven by a finite Brownian family with a possibly random initial state, the value of a C² test at the rational-grid exit time equals its initial value plus the time-integrated Itô drift and an integrable mean-zero random variable. The test need not have bounded derivatives and the initial state can start outside the ball.",
       "code": {
         "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoLocal\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto\nopen CommonNoise CommonPredictable CommonIto CommonOptional\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nlocal notation \"leb\" => timeMeasure\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ ℱ' : Filtration ℝ≥0 mΩ}\nvariable {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}\n\ntheorem benchmark_brownian_family_random_start_exit {ι : Type*} [Fintype ι] [DecidableEq ι]\n    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)\n    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}\n    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}\n    (hY : ItoProcFrom hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (n : ℕ) :\n    ∃ M : Ω → ℝ, Integrable M μ ∧ ∫ ω, M ω ∂μ = 0 ∧\n      ∀ᵐ ω ∂μ, f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω) ω) = f (fun i ↦ y i ω)\n        + ∫ s in Set.Ioc 0 (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω),\n            (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω\n              + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)\n                * ∑ m, b i m s ω * b k m s ω) ∂leb + M ω :=\n  ito_formula_localised_from hB hBc hY hf n\n"
       },
@@ -1997,7 +1997,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The horizon is finite and the diffusion kernels lie in the predictable L² space. The localizing time is the exit time for the ℓ¹ norm, and it is zero for paths starting at or outside the boundary. The mean-zero term is constructed via optional stopping of the integrals for a compactly supported cutoff of the test."
+        "formalization_scope": "The horizon is finite and the diffusion kernels lie in the predictable L² space. The localizing time is the infimum of rational dates when the ℓ¹ norm reaches or exceeds the level, with the horizon as default. It is zero for paths starting at or outside the boundary. The mean-zero term is constructed via optional stopping of the integrals for a compactly supported cutoff of the test."
       }
     },
     {

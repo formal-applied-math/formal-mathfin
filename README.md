@@ -101,9 +101,10 @@ the Lean statements of selected results below and describes the scope of each.
   with admissible semimartingale integrals and handling jumps remain open
   ([#503](https://github.com/formal-applied-math/mathfinlib/issues/503),
   [#505](https://github.com/formal-applied-math/mathfinlib/issues/505)).
-  Itô's formula covers a finite state driven by a finite Brownian family on one filtration, for
-  tests with bounded derivatives; a C² test with no bound is handled stopped at exit times from
-  balls, with the martingale part not identified.
+  Itô's formula for a finite-dimensional state driven by a Brownian family on one filtration
+  allows random initial values. The all-times formula uses bounded first and second derivatives
+  and a uniformly continuous Hessian. For general C² tests the formula at a rational-grid exit
+  time gives an integrable mean-zero remainder.
 - **Below the elaborator.** Axiom pins on every constant the corpus cites, a comparator check of
   the [Palomar](docs/palomar.md) statements, and a monthly `leanchecker` replay of every module.
   BrownianMotion has `sorry`s of its own; the pins show that no cited theorem depends on one.
