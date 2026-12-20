@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFinLib.Models.BlackScholes.AsianInequality
 public import MathFinLib.Models.BlackScholes.ForwardStart
 public import MathFinLib.Models.BlackScholes.Market
 public import MathFinLib.Models.BlackScholes.PDE
@@ -84,12 +85,9 @@ from `integral_basket_eq_basketM1` and `integral_basket_sq_eq_basketM2` in
 
 `condBoundCall_le_integral_max` takes the conditional-mean property as a hypothesis;
 `condBoundCall_le_avgStrike_call` discharges it for the Black–Scholes model with `N` fixings.
-The bound is below `D · E[(S_T − A)⁺]` by Jensen; how far below, for `N > 1`, is a numerical
-question this file does not address. The closed form is identified with a market price only for
-`N = 1` and `0 < t₁`, where it is the forward-start call's
-(`condBoundCall_one_fixing_eq_marketPrice`, from `value_forwardStartCall`); for `N > 1` the bound
-is stated against the expectation of the payoff under the pricing-measure Brownian motion, with
-the discount a stated constant.
+For the corresponding market prices see `AsianMarket.lean`. The single-fixing bound is
+exact at a positive reset date before maturity. For multiple fixings, the discounted mean
+absolute regression error bounds the gap.
 
 ## References
 
@@ -233,6 +231,18 @@ theorem integral_max_comp_le_of_condMean {Ω : Type*} {m0 : MeasurableSpace Ω} 
     _ ≤ ∫ ω, max (X ω) 0 ∂P := by
         simpa [posPart_def] using integral_posPart_sub_condExp_le hm hX 0
 
+/-- A finite signed exponential sum of a standard normal is integrable. -/
+lemma integrable_expSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {Z : Ω → ℝ}
+    (hZ : HasLaw Z (gaussianReal 0 1) P) {n : ℕ} (a d c : Fin n → ℝ) :
+    Integrable (fun ω ↦ expSum a d c (Z ω)) P := by
+  have h : Integrable (expSum a d c) (gaussianReal 0 1) := by
+    unfold expSum
+    refine integrable_finsetSum _ fun k _ ↦ ?_
+    simp_rw [Real.exp_add, ← mul_assoc]
+    exact (integrable_exp_mul_gaussianReal (c k)).const_mul _
+  rw [← hZ.map_eq] at h
+  exact h.comp_aemeasurable hZ.aemeasurable
+
 /-- **Lower bound for the call.** For `Z ~ N(0,1)` and `X` integrable, if `expSum a d c (Z)` is
 the conditional mean of `X` given `Z` and is positive exactly to the right of `zs`, then for a
 discount factor `D ≥ 0`, `condBoundCall D a d c zs ≤ D · E[X⁺]`. -/
@@ -244,14 +254,7 @@ theorem condBoundCall_le_integral_max {Ω : Type*} {m0 : MeasurableSpace Ω} {P 
     (hcond : ∀ s, MeasurableSet[MeasurableSpace.comap Z inferInstance] s →
       ∫ ω in s, expSum a d c (Z ω) ∂P = ∫ ω in s, X ω ∂P) :
     condBoundCall D a d c zs ≤ D * ∫ ω, max (X ω) 0 ∂P := by
-  have hGint : Integrable (fun ω ↦ expSum a d c (Z ω)) P := by
-    have h : Integrable (expSum a d c) (gaussianReal 0 1) := by
-      unfold expSum
-      refine integrable_finsetSum _ fun k _ ↦ ?_
-      simp_rw [Real.exp_add, ← mul_assoc]
-      exact (integrable_exp_mul_gaussianReal (c k)).const_mul _
-    rw [← hZ.map_eq] at h
-    exact h.comp_aemeasurable hZ.aemeasurable
+  have hGint := integrable_expSum hZ a d c
   unfold condBoundCall
   rw [← integral_max_expSum_hasLaw hZ a d c zs hpos]
   exact mul_le_mul_of_nonneg_left
@@ -563,6 +566,41 @@ theorem brownian_regression {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal
       rw [← covariance_self (hm (ts k)).aemeasurable, hW.covariance_eval, min_self]
     rw [variance_const_mul, hk]
 
+/-- The Brownian regression on every event observable from the standardized contrast.
+The whole space gives equality of means, used to bound the pricing error. -/
+theorem setIntegral_expSum_eq_of_preBrownian {Ω : Type*} {m0 : MeasurableSpace Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S) (ts : Fin m → ℝ≥0)
+    (u : Fin m → ℝ) (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
+    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
+    let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
+    let c := condRate σ (fun j ↦ (ts j : ℝ)) u
+    let d := condShift (fun k ↦ S * Real.exp (r * ts k)) c
+    ∀ s, MeasurableSet[MeasurableSpace.comap Z inferInstance] s →
+      ∫ ω in s, expSum u d c (Z ω) ∂P =
+        ∫ ω in s, ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω)) ∂P := by
+  intro sd Z c d s hs
+  obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW hWmeas ts u σ hvar
+  let V : Fin m → Ω → ℝ := fun k ω ↦ σ * W (ts k) ω
+  let κ : Fin m → ℝ := fun k ↦ Real.log S + (r - σ ^ 2 / 2) * ts k
+  have hc : (fun k ↦ cov[V k, Z; P]) = condRate σ (fun j ↦ (ts j : ℝ)) u :=
+    funext fun k ↦ (hk k).2.1
+  have hd : (fun k ↦ κ k + P[V k] + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2)
+      = condShift (fun k ↦ S * Real.exp (r * ts k)) (condRate σ (fun j ↦ (ts j : ℝ)) u) := by
+    funext k
+    have h1 := (hk k).2.2.1
+    have h2 := (hk k).2.2.2
+    have h3 := (hk k).2.1
+    simp only [V, κ, condShift] at h1 h2 h3 ⊢
+    rw [h1, h2, h3, Real.log_mul hS.ne' (Real.exp_pos _).ne', Real.log_exp]
+    ring
+  have key := setIntegral_expSum_eq_of_gaussianPairs hlaw hZm V κ u (fun k ↦ (hk k).1) hs
+  rw [hd, hc] at key
+  refine key.trans (integral_congr_ae (.of_forall fun ω ↦ ?_))
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  simp only [V, κ]
+  rw [add_assoc, Real.exp_add, Real.exp_log hS]
+
 /-- **The conditioning bound for discrete fixings under Black–Scholes, with the conditional mean
 derived.** Let `W` be a pre-Brownian motion with measurable coordinates (the Brownian motion of
 the pricing measure), `Sₜ = S exp((r − σ²/2) t + σ Wₜ)`, and fixing dates `tₖ` with weights `uₖ`
@@ -585,35 +623,10 @@ theorem condBoundCall_le_integral_max_of_preBrownian {Ω : Type*} {m0 : Measurab
         (condRate σ (fun j ↦ (ts j : ℝ)) u) zs
       ≤ D * ∫ ω, max
           (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω))) 0 ∂P := by
-  obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW hWmeas ts u σ hvar
-  set sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
-  set Z : Ω → ℝ := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
-  let V : Fin m → Ω → ℝ := fun k ω ↦ σ * W (ts k) ω
-  let κ : Fin m → ℝ := fun k ↦ Real.log S + (r - σ ^ 2 / 2) * ts k
-  have hc : (fun k ↦ cov[V k, Z; P]) = condRate σ (fun j ↦ (ts j : ℝ)) u :=
-    funext fun k ↦ (hk k).2.1
-  have hd : (fun k ↦ κ k + P[V k] + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2)
-      = condShift (fun k ↦ S * Real.exp (r * ts k)) (condRate σ (fun j ↦ (ts j : ℝ)) u) := by
-    funext k
-    have h1 := (hk k).2.2.1
-    have h2 := (hk k).2.2.2
-    have h3 := (hk k).2.1
-    simp only [V, κ, condShift] at h1 h2 h3 ⊢
-    rw [h1, h2, h3, Real.log_mul hS.ne' (Real.exp_pos _).ne', Real.log_exp]
-    ring
-  have key := condBoundCall_le_integral_max_of_gaussianPairs hlaw hZm V κ u
-    (fun k ↦ (hk k).1) zs D hD (by rw [hd, hc]; exact hpos)
-  rw [hd, hc] at key
-  refine key.trans (le_of_eq ?_)
-  congr 1
-  refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
-  beta_reduce
-  have : ∑ k, u k * Real.exp (κ k + V k ω)
-      = ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω)) := by
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    simp only [V, κ]
-    rw [add_assoc, Real.exp_add, Real.exp_log hS]
-  rw [this]
+  obtain ⟨hlaw, hZm, _⟩ := brownian_regression hW hWmeas ts u σ hvar
+  exact condBoundCall_le_integral_max hZm hlaw
+    (integrable_finsetSum _ fun k _ ↦ (integrable_gbm_fixing hW (ts k) S r σ).const_mul (u k))
+    u _ _ zs D hD hpos (setIntegral_expSum_eq_of_preBrownian hW hWmeas S r σ hS ts u hvar)
 
 end Brownian
 

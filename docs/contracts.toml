@@ -10,7 +10,7 @@
 [helpers]
 # Building blocks: payoffs and flows that write the rows' contracts, not contracts of the
 # atlas themselves.
-names = ["MathFinLib.Contracts.payFlows", "MathFinLib.Contracts.Payoff.obsSum", "MathFinLib.Contracts.Payoff.obsProd", "MathFinLib.Contracts.Payoff.obsMax", "MathFinLib.Contracts.Payoff.call", "MathFinLib.Contracts.Payoff.put", "MathFinLib.Contracts.survivalPayoff", "MathFinLib.Contracts.redemptionPayoff", "MathFinLib.Contracts.maturityPayoff", "MathFinLib.DeFi.sqrtObs", "MathFinLib.DeFi.hodlPayoff", "MathFinLib.BlackScholes.AmericanPut.Stopping.dividendPutExercisePayoff"]
+names = ["MathFinLib.Contracts.Payoff.fixingSum", "MathFinLib.Contracts.Payoff.arithmeticMean", "MathFinLib.Contracts.payFlows", "MathFinLib.Contracts.Payoff.obsSum", "MathFinLib.Contracts.Payoff.obsProd", "MathFinLib.Contracts.Payoff.obsMax", "MathFinLib.Contracts.Payoff.call", "MathFinLib.Contracts.Payoff.put", "MathFinLib.Contracts.survivalPayoff", "MathFinLib.Contracts.redemptionPayoff", "MathFinLib.Contracts.maturityPayoff", "MathFinLib.DeFi.sqrtObs", "MathFinLib.DeFi.hodlPayoff", "MathFinLib.BlackScholes.AmericanPut.Stopping.dividendPutExercisePayoff"]
 
 [[class]]
 key = "linear"
@@ -501,11 +501,12 @@ n = 35
 id = "discrete-arithmetic-asian"
 name = "Discrete arithmetic Asian (average price and average strike)"
 class = "discrete-path"
-pays = "(Σ S_{t_k}/n − K)⁺"
-status = ["E"]
-library = ["MathFinLib.geomAsianN_bsCallFormula_le_arith", "MathFinLib.AsianAverageStrike.integral_max_expSum_hasLaw"]
-have = "`geomAsianN_bsCallFormula_le_arith`, `integral_max_expSum_hasLaw`"
-targets = "geometric ≤ arithmetic in every market; the Rogers–Shi and Thompson bounds"
+pays = "(A − K)⁺ or (S_T − A)⁺ for A = Σ S_{t_k}/n"
+status = ["W"]
+lean = ["MathFinLib.Contracts.arithAsianCall", "MathFinLib.Contracts.averageStrikeCall"]
+library = ["MathFinLib.Contracts.BlackScholes.geomAsian_le_arithAsian_price", "MathFinLib.Contracts.BlackScholes.averageStrike_price_bounds", "MathFinLib.Contracts.BlackScholes.averageStrike_price_one_fixing"]
+have = "Black–Scholes market bounds by AM–GM and Gaussian conditioning, a discounted mean absolute error bound and single-fixing equality"
+targets = "conditional variance estimate for the floating-strike gap"
 
 [[contract]]
 n = 36
@@ -602,8 +603,8 @@ name = "Lookback (floating and fixed strike)"
 class = "continuous-path"
 pays = "S_T − m_T; (M_T − K)⁺"
 status = ["P"]
-library = ["MathFinLib.lookbackFloatingPrice", "MathFinLib.lookbackFloatingCall_ge_bsCallFormula"]
-have = "`lookbackFloatingPrice`, `lookbackFloatingCall_ge_bsCallFormula`"
+library = ["MathFinLib.lookbackFloatingFormula", "MathFinLib.lookbackFloatingCall_ge_bsCallFormula"]
+have = "`lookbackFloatingFormula`, `lookbackFloatingCall_ge_bsCallFormula`"
 targets = "Goldman–Sosin–Gatto as prices"
 nodes = ["frontier:thm:barrier-lookback-closed-forms"]
 

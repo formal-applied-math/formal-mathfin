@@ -18,12 +18,14 @@ with (`Contract.value`), and `HJMModel.discount_eq_inv_bankAccount` identifies i
 `(bankAccount)⁻¹`.
 
 A schedule of fixed cash flows sees the model only through the zero curve `𝔼[D tᵢ]`
-(`value_fixedFlows_of_zeroCurve_eq`). Two results:
+(`value_fixedFlows_of_zeroCurve_eq`). Three results:
 
 * `value_fixedFlows_hjm`: **conditional on the pricing hypothesis** `𝔼[D tᵢ] = P(0, tᵢ)`,
   where `P(0,·)` is the initial bond curve, assumed deterministic (`hdet`), the schedule is worth
-  `∑ P(0, tᵢ) cᵢ`. That hypothesis is what the HJM drift condition delivers (the discounted bonds
-  are martingales); it is *not* proved here and is an explicit hypothesis of the statement.
+  `∑ P(0, tᵢ) cᵢ`.
+* `value_fixedFlows_hjm_of_martingale` derives the pricing hypothesis from true martingales
+  of discounted bonds stopped at maturity. A drift restriction alone gives no such guarantee.
+  For a direct result under deterministic volatility see `HJMDeterministicVol.lean`.
 * `value_fixedFlows_hjm_flat`: unconditionally, for a deterministic flat forward curve
   `f(s,u) = r` (`s ≤ u`), the schedule is worth `∑ zcbPrice r 0 tᵢ · cᵢ`.
 
@@ -34,6 +36,7 @@ A schedule of fixed cash flows sees the model only through the zero curve `𝔼[
 ## Main results
 
 * `HJMModel.discount_eq_inv_bankAccount`: `discount t ω = (bankAccount t ω)⁻¹`.
+* `value_fixedFlows_hjm_of_martingale`: true discounted-bond martingales imply curve pricing.
 * `value_fixedFlows_hjm`: fixed flows are worth `∑ P(0,tᵢ) cᵢ` given `𝔼[D tᵢ] = P(0,tᵢ)`.
 * `value_fixedFlows_hjm_flat`: on a flat deterministic curve, they are worth
   `∑ zcbPrice r 0 tᵢ cᵢ`.
@@ -77,9 +80,8 @@ theorem _root_.MathFinLib.HJM.HJMModel.discount_eq_inv_bankAccount (M : HJMModel
 
 /-- **Fixed cash flows in the HJM model, given the pricing hypothesis.** Let `P` be the initial
 bond curve: `P(0, tᵢ) = bond 0 tᵢ` for every outcome (the time-`0` curve is deterministic). If the
-discount factor prices each bond at its curve value, `𝔼[D tᵢ] = P(0, tᵢ)` (`hprice`: the
-discounted-bond martingale property that the HJM drift condition delivers, which is **not**
-proved here), then a schedule paying `cᵢ` at `tᵢ` is worth `∑ P(0, tᵢ) cᵢ`. -/
+discount factor prices each bond at its curve value, `𝔼[D tᵢ] = P(0, tᵢ)` (`hprice`), then
+a schedule paying `cᵢ` at `tᵢ` is worth `∑ P(0, tᵢ) cᵢ`. -/
 theorem value_fixedFlows_hjm (M : HJMModel μ hB hBmeas H) (X : ι → ℝ≥0 → Ω → ℝ)
     (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) {P : ℝ≥0 → ℝ}
     (hdet : ∀ i < n, ∀ ω, M.bond 0 (t i) ω = P (t i))
@@ -91,6 +93,22 @@ theorem value_fixedFlows_hjm (M : HJMModel μ hB hBmeas H) (X : ι → ℝ≥0 �
   have h := M.bond_pos 0 (t i) ω₀
   rw [hdet i hi ω₀] at h
   exact h.ne'
+
+/-- A true martingale for each discounted bond stopped at its maturity suffices to
+price fixed cash flows. Its initial value is the deterministic curve and its final
+value is the discount factor, since the maturing bond pays one. -/
+theorem value_fixedFlows_hjm_of_martingale (M : HJMModel μ hB hBmeas H)
+    (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) {P : ℝ≥0 → ℝ}
+    {𝓕 : Filtration ℝ≥0 mΩ}
+    (hdet : ∀ i < n, ∀ ω, M.bond 0 (t i) ω = P (t i))
+    (hm : ∀ i < n, t i ≤ H ∧ Martingale (fun s ↦ M.discountedBond (min s (t i)) (t i)) 𝓕 μ) :
+    (fixedFlows t c n : Contract ι).value μ M.discount X
+      = ∑ i ∈ Finset.range n, P (t i) * c i := by
+  apply value_fixedFlows_hjm M X t c n hdet
+  intro i hi
+  have he := (hm i hi).2.setIntegral_eq (zero_le : (0 : ℝ≥0) ≤ t i) MeasurableSet.univ
+  simp_rw [M.discount_eq_inv_bankAccount]
+  simpa [HJMModel.discountedBond, hdet i hi, one_div] using he.symm
 
 /-- **Fixed cash flows on a flat deterministic HJM curve.** If `f(s,u) = r` for all `s ≤ u` and
 outcomes, the discount factor is the deterministic `zcbPrice r 0 t = exp(-r t)` and a schedule
@@ -106,7 +124,7 @@ theorem value_fixedFlows_hjm_flat (M : HJMModel μ hB hBmeas H) {r : ℝ}
       rw [HJMModel.integratedRate,
         setIntegral_congr_fun measurableSet_Ioc (f := fun u ↦ M.shortRate u ω) (g := fun _ ↦ r)
           (fun u _ ↦ hflat u u ω le_rfl), setIntegral_const, Measure.real_def, timeMeasure_Ioc,
-        ENNReal.toReal_ofReal (by simp), smul_eq_mul, mul_comm] <;> simp
+        ENNReal.toReal_ofReal (by simp), smul_eq_mul, mul_comm]; simp
     rw [HJM.HJMModel.discount, shortRateDiscount, hint, zcbPrice_eq_formula, constantRateFactor]
     simp
   exact value_fixedFlows_of_zeroCurve_eq (P := fun s ↦ zcbPrice r 0 s) X t c n

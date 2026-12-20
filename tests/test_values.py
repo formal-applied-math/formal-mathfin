@@ -568,6 +568,10 @@ ESCAPED_2026_09_25 = (
 # (entry id, identifier) pairs the resolver cannot resolve, each checked by hand
 # not to be a MathFinLib citation.
 UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
+    ("mf-asian-avgstrike-conditioning-lower-bound", "Fin.castSucc"):
+        "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
+    ("mf-asian-avgstrike-bs-conditioning-bound", "Fin.castSucc"):
+        "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
     ("pp-thm-3.3.10", ".sub"): "Mathlib's `Measurable.sub`, by dot notation on a term",
     ("mart-thm-2.6.7", "MeasureTheory.Martingale.integrable"): "Mathlib's `Martingale.integrable`, cited by full name",
     ("dist-exp-memoryless", "congr"): "the `congr 1` tactic, not `IsFilteredPreBrownian.congr`",

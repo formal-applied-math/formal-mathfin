@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -49,27 +49,31 @@ bridge ("cited, not derived", as for `vasicekIntegratedRate` and
 
 ## Main definitions
 
+* `Contracts.twoFactorBondPrice` values the unit payment under the two-factor discount.
+
 * `twoFactorKernelCross`: the cross inner product of the two Vasicek integrated
   kernels, `[T − B(κ₁,T) − B(κ₂,T) + B(κ₁+κ₂,T)]/(κ₁κ₂)`.
 * `twoFactorIntegratedRate`: the integrated two-factor short rate in its Wiener
   representation.
-* `twoFactorBondPrice`: the zero-curve closed form
+* `twoFactorBondFormula`: the zero-curve closed form
   `exp(−M₁ − M₂ + (σx²V₁ + σy²V₂ + 2ρσxσy·C)/2)`.
 * `twoFactorBondA`: the affine coefficient, so that the price factors as
   `A·exp(−B(κ₁,T)x₀ − B(κ₂,T)y₀)`.
 
 ## Main results
 
+* `Contracts.twoFactorBondPrice_eq_formula` evaluates the contract price.
+
 * `integral_vasicekIntegratedKernel_mul`: `∫₀ᵀ G(κ₁)·G(κ₂) = twoFactorKernelCross`
   — the closed form, diagonal `vasicekBondV`.
-* `twoFactorBondPrice_eq`: `𝔼[e^{−R T}] = twoFactorBondPrice` — the bond price as
-  the Gaussian Laplace transform of the integrated rate.
+* `integral_exp_neg_twoFactorIntegratedRate`: `𝔼[e^{−R T}] = twoFactorBondFormula`
+  gives the bond price as the Gaussian Laplace transform of the integrated rate.
 * `Contracts.twoFactorZeroCurve_eq`, `Contracts.value_fixedFlows_twoFactor`: the
   two-factor zero curve is the closed form, and a coupon bond is worth
   `∑ P(0,tᵢ)·cᵢ`.
-* `twoFactorBondPrice_affine`: the affine factorization
+* `twoFactorBondFormula_affine`: the affine factorization
   `A·exp(−B(κ₁,T)x₀ − B(κ₂,T)y₀)`.
-* `twoFactorBondPrice_independent`: at `ρ = 0` the price is the product of the two
+* `twoFactorBondFormula_independent`: at `ρ = 0` the price is the product of the two
   one-factor Vasicek prices.
 
 ## References
@@ -206,7 +210,7 @@ noncomputable def twoFactorIntegratedRate {Ω : Type*} {mΩ : MeasurableSpace Ω
 /-- The **two-factor zero-curve closed form**: the Vasicek integrated means plus
 the variance with the correlation cross term `σx²V₁ + σy²V₂ + 2ρσxσy·C`,
 `C = twoFactorKernelCross κ₁ κ₂ T`. -/
-noncomputable def twoFactorBondPrice (x₀ θx σx y₀ θy σy ρ κ₁ κ₂ T : ℝ) : ℝ :=
+noncomputable def twoFactorBondFormula (x₀ θx σx y₀ θy σy ρ κ₁ κ₂ T : ℝ) : ℝ :=
   Real.exp (-(vasicekIntegratedMean x₀ θx κ₁ T + vasicekIntegratedMean y₀ θy κ₂ T)
     + (σx ^ 2 * vasicekBondV κ₁ T + σy ^ 2 * vasicekBondV κ₂ T
         + 2 * ρ * σx * σy * twoFactorKernelCross κ₁ κ₂ T) / 2)
@@ -258,14 +262,14 @@ private lemma integral_smul_add_smul_kernelLp_sq {κ₁ κ₂ : ℝ} (hκ₁ : 0
     integral_kernelLp_mul_kernelLp hκ₁ hκ₂ T]
 
 /-- **The two-factor bond price**: the Gaussian Laplace transform of the
-integrated rate — `𝔼[e^{−R T}] = twoFactorBondPrice`. The correlation's only
+integrated rate — `𝔼[e^{−R T}] = twoFactorBondFormula`. The correlation's only
 entry is the cross term `2ρσxσy·C` of the variance: the first driver's two kernel
 shares merge into one Wiener integral, whose exponential moment is the bond-price
 lemma (`integral_exp_neg_add_mul_wienerIntegralLp`), and the second driver's share
 is independent of it (`indepFun_wienerIntegral_of_indepFun`); the merged kernel's
 squared norm carries the cross term
 (`integral_smul_add_smul_kernelLp_sq`). -/
-theorem twoFactorBondPrice_eq {Ω : Type*} {mΩ : MeasurableSpace Ω}
+theorem integral_exp_neg_twoFactorIntegratedRate {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {B₁ B₂ : ℝ≥0 → Ω → ℝ}
     (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreBrownianReal B₂ μ)
     (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
@@ -273,7 +277,7 @@ theorem twoFactorBondPrice_eq {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (x₀ θx σx y₀ θy σy ρ : ℝ) {κ₁ κ₂ : ℝ} (hκ₁ : 0 < κ₁) (hκ₂ : 0 < κ₂)
     (T : ℝ≥0) (hρ : ρ ^ 2 ≤ 1) :
     ∫ ω, Real.exp (-(twoFactorIntegratedRate hB₁ hB₂ x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂ T ω)) ∂μ
-      = twoFactorBondPrice x₀ θx σx y₀ θy σy ρ κ₁ κ₂ (T : ℝ) := by
+      = twoFactorBondFormula x₀ θx σx y₀ θy σy ρ κ₁ κ₂ (T : ℝ) := by
   have hpt : (fun ω : Ω ↦ Real.exp
         (-(twoFactorIntegratedRate hB₁ hB₂ x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂ T ω)))
       = fun ω : Ω ↦ Real.exp (-(vasicekIntegratedMean x₀ θx κ₁ (T : ℝ)
@@ -339,7 +343,7 @@ theorem twoFactorBondPrice_eq {Ω : Type*} {mΩ : MeasurableSpace Ω}
       ((Real.sqrt (1 - ρ ^ 2) * σy) • vasicekIntegratedKernelLp hκ₂ T),
     integral_smul_add_smul_kernelLp_sq hκ₁ hκ₂ σx (ρ * σy) T,
     integral_smul_kernelLp_sq hκ₂ (Real.sqrt (1 - ρ ^ 2) * σy) T,
-    twoFactorBondPrice, ← Real.exp_add]
+    twoFactorBondFormula, ← Real.exp_add]
   have hsq : (Real.sqrt (1 - ρ ^ 2) * σy) ^ 2 = (1 - ρ ^ 2) * σy ^ 2 := by
     rw [mul_pow, Real.sq_sqrt (by linarith : (0 : ℝ) ≤ 1 - ρ ^ 2)]
   rw [hsq]
@@ -351,11 +355,11 @@ theorem twoFactorBondPrice_eq {Ω : Type*} {mΩ : MeasurableSpace Ω}
 /-- **The affine factorization**: the two-factor bond price is
 `twoFactorBondA·exp(−B(κ₁,T)x₀ − B(κ₂,T)y₀)` — the exponential-affine dependence
 on the two factor initials, the two-factor term structure's defining shape. -/
-theorem twoFactorBondPrice_affine (x₀ θx σx y₀ θy σy ρ κ₁ κ₂ T : ℝ) :
-    twoFactorBondPrice x₀ θx σx y₀ θy σy ρ κ₁ κ₂ T
+theorem twoFactorBondFormula_affine (x₀ θx σx y₀ θy σy ρ κ₁ κ₂ T : ℝ) :
+    twoFactorBondFormula x₀ θx σx y₀ θy σy ρ κ₁ κ₂ T
       = twoFactorBondA θx θy σx σy ρ κ₁ κ₂ T
         * Real.exp (-(vasicekBondB κ₁ T * x₀ + vasicekBondB κ₂ T * y₀)) := by
-  rw [twoFactorBondPrice, twoFactorBondA, ← Real.exp_add]
+  rw [twoFactorBondFormula, twoFactorBondA, ← Real.exp_add]
   simp only [vasicekIntegratedMean]
   congr 1
   ring
@@ -363,10 +367,10 @@ theorem twoFactorBondPrice_affine (x₀ θx σx y₀ θy σy ρ κ₁ κ₂ T : 
 /-- **Independence halves the model**: at `ρ = 0` the two-factor bond price is
 the product of the two one-factor Vasicek prices — the correlation's cross term
 is the only coupling between the factors. -/
-theorem twoFactorBondPrice_independent (x₀ θx σx y₀ θy σy κ₁ κ₂ T : ℝ) :
-    twoFactorBondPrice x₀ θx σx y₀ θy σy 0 κ₁ κ₂ T
+theorem twoFactorBondFormula_independent (x₀ θx σx y₀ θy σy κ₁ κ₂ T : ℝ) :
+    twoFactorBondFormula x₀ θx σx y₀ θy σy 0 κ₁ κ₂ T
       = vasicekBondFormula θx σx κ₁ T x₀ * vasicekBondFormula θy σy κ₂ T y₀ := by
-  rw [twoFactorBondPrice, vasicekBondFormula, vasicekBondFormula, vasicekBondA, vasicekBondA]
+  rw [twoFactorBondFormula, vasicekBondFormula, vasicekBondFormula, vasicekBondA, vasicekBondA]
   simp only [← Real.exp_add, vasicekIntegratedMean]
   congr 1
   ring
@@ -386,12 +390,35 @@ theorem twoFactorZeroCurve_eq {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (t : ℝ≥0) (hρ : ρ ^ 2 ≤ 1) :
     zeroCurve μ (shortRateDiscount
         (twoFactorIntegratedRate hB₁ hB₂ x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂)) t
-      = twoFactorBondPrice x₀ θx σx y₀ θy σy ρ κ₁ κ₂ (t : ℝ) :=
-  twoFactorBondPrice_eq hB₁ hB₂ h₁m h₂m hind x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂ t hρ
+      = twoFactorBondFormula x₀ θx σx y₀ θy σy ρ κ₁ κ₂ (t : ℝ) :=
+  integral_exp_neg_twoFactorIntegratedRate hB₁ hB₂ h₁m h₂m hind x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂ t hρ
+
+/-- Value the unit payment under the two-factor stochastic discount. The discount
+depends on the state. The pricing interpretation takes `μ` as the risk-neutral measure. -/
+noncomputable def twoFactorBondPrice {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {B₁ B₂ : ℝ≥0 → Ω → ℝ} (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreBrownianReal B₂ μ)
+    (x₀ θx σx y₀ θy σy ρ : ℝ) {κ₁ κ₂ : ℝ} (hκ₁ : 0 < κ₁) (hκ₂ : 0 < κ₂) (T : ℝ≥0) : ℝ :=
+  (zeroCouponBond T : Contract Unit).value μ (shortRateDiscount
+    (twoFactorIntegratedRate hB₁ hB₂ x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂)) (fun _ _ _ ↦ 0)
+
+/-- Under independent Brownian drivers and a valid correlation, the two-factor
+contract price agrees with its exponential-affine formula. -/
+theorem twoFactorBondPrice_eq_formula {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {B₁ B₂ : ℝ≥0 → Ω → ℝ}
+    (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreBrownianReal B₂ μ)
+    (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
+    (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
+    (x₀ θx σx y₀ θy σy ρ : ℝ) {κ₁ κ₂ : ℝ} (hκ₁ : 0 < κ₁) (hκ₂ : 0 < κ₂)
+    (T : ℝ≥0) (hρ : ρ ^ 2 ≤ 1) :
+    twoFactorBondPrice hB₁ hB₂ x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂ T =
+      twoFactorBondFormula x₀ θx σx y₀ θy σy ρ κ₁ κ₂ T := by
+  rw [twoFactorBondPrice, zeroCouponBond, Contract.value_pay]
+  simp only [Payoff.eval, mul_one]
+  exact twoFactorZeroCurve_eq hB₁ hB₂ h₁m h₂m hind x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂ T hρ
 
 /-- **A coupon bond in the two-factor Gaussian model**: discounted by
 `exp(−∫₀ᵗ r)` along the two-factor integrated rate, the schedule paying `cᵢ` at
-`tᵢ` is worth `∑ twoFactorBondPrice(tᵢ)·cᵢ`, the two-factor zero curve — the
+`tᵢ` is worth `∑ twoFactorBondFormula(tᵢ)·cᵢ`, the two-factor zero curve — the
 contract value, with `μ` read as the pricing measure. -/
 theorem value_fixedFlows_twoFactor {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {ι : Type*} {B₁ B₂ : ℝ≥0 → Ω → ℝ}
@@ -405,9 +432,9 @@ theorem value_fixedFlows_twoFactor {Ω : Type*} {mΩ : MeasurableSpace Ω}
         (shortRateDiscount
           (twoFactorIntegratedRate hB₁ hB₂ x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂)) X
       = ∑ i ∈ Finset.range n,
-        twoFactorBondPrice x₀ θx σx y₀ θy σy ρ κ₁ κ₂ (t i) * c i :=
+        twoFactorBondFormula x₀ θx σx y₀ θy σy ρ κ₁ κ₂ (t i) * c i :=
   value_fixedFlows_of_zeroCurve_eq (P := fun s ↦
-      twoFactorBondPrice x₀ θx σx y₀ θy σy ρ κ₁ κ₂ s) X t c n
+      twoFactorBondFormula x₀ θx σx y₀ θy σy ρ κ₁ κ₂ s) X t c n
     (fun i _ ↦ twoFactorZeroCurve_eq hB₁ hB₂ h₁m h₂m hind x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂
       (t i) hρ)
     fun _ _ ↦ (Real.exp_pos _).ne'

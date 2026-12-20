@@ -144,7 +144,8 @@ theorem knockInValue_gbm_eq_image (hB : IsBrownianReal W Q) (hW : ∀ t, Measura
   have hCall := integral_bsCall_payoff_eq_bsCallFormula
     (BSCallHyp.of_isPreBrownian Q W hB.toIsPreBrownianReal (r := r)
       (div_pos (sq_pos_of_pos hH) hS) hK hσ hT')
-  rw [knockInValue, discountedValue, integral_indicator₀ hA, hreflect, hPayoffLaw, hWeight,
+  rw [knockInValue, discountedValue_eq_integral, integral_indicator₀ hA, hreflect,
+    hPayoffLaw, hWeight,
     mul_left_comm, ← integral_const_mul]
   simpa only [hTerminal, Real.toNNReal_coe] using
     congrArg ((H / S) ^ (2 * r / σ ^ 2 - 1) * ·) hCall
@@ -177,7 +178,7 @@ theorem value_continuousDownOutCall (hB : IsBrownianReal W Q) (hW : ∀ t, Measu
     linarith [hParity, hIn]
   rw [← hOut]
   simp only [HasCashflows.value, HasCashflows.valueOf, ContinuousDownOutCall.pathPV_eq,
-    knockOutValue, discountedValue, ← integral_const_mul]
+    knockOutValue, discountedValue_eq_integral, ← integral_const_mul]
   refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
   by_cases hω : ∃ t ≤ T, gbmValue S r σ t (W t ω) ≤ H <;>
     simp [scenarioAt, pathAssets_eq_gbmValue, payoff, A, hω]

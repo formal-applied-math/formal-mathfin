@@ -30,11 +30,11 @@ The level loading `A(T) = (2κθ/σ²) · log(2γ e^{(κ+γ)T/2} / D(T))` solves
 `A(0) = 0`, for `σ ≠ 0`. Its equation reduces to
 `(κ + γ) D / 2 − (γ + κ) γ e^{γT} = −σ² (e^{γT} − 1)`, again because `γ² = κ² + 2σ²`.
 
-Only these equations are proved. The bond price `𝔼[exp(−∫₀ᵀ r_s ds)]` needs the affine
-(Feynman–Kac) framework, which is not formalized. Read as the bond price
-`cirBondPrice κ θ σ r₀ T = exp(A(T) − B(T) r₀)`, the two equations give the forward curve
+The equations alone do not identify the formula with `𝔼[exp(−∫₀ᵀ r_s ds)]` for a CIR
+short rate. That application of Feynman–Kac remains open. For the candidate curve
+`cirBondFormula κ θ σ r₀ T = exp(A(T) − B(T) r₀)`, the two equations give the forward curve
 `f(0, T) = −∂_T log P(0, T) = κθ B(T) + (1 − κB(T) − ½σ²B(T)²) r₀`
-(`hasDerivAt_neg_log_cirBondPrice`), by the negative log-derivative of a discount factor
+(`hasDerivAt_neg_log_cirBondFormula`), by the negative log-derivative of a discount factor
 (`rate_eq_neg_log_deriv`).
 
 ## Main definitions
@@ -44,7 +44,7 @@ Only these equations are proved. The bond price `𝔼[exp(−∫₀ᵀ r_s ds)]`
 * `cirBondB`: the CIR rate loading `B(T) = 2(e^{γT} − 1) / D(T)`.
 * `cirBondA`: the CIR level loading in log form,
   `A(T) = (2κθ/σ²) · log(2γ e^{(κ+γ)T/2} / D(T))`.
-* `cirBondPrice`: the affine form `exp(A(T) − B(T) r₀)` of the CIR bond price.
+* `cirBondFormula`: the affine form `exp(A(T) − B(T) r₀)` of the CIR bond price.
 
 ## Main results
 
@@ -53,7 +53,7 @@ Only these equations are proved. The bond price `𝔼[exp(−∫₀ᵀ r_s ds)]`
 * `cirBondA_zero`: `A(0) = 0`.
 * `hasDerivAt_cirBondA`: `A' = −κθB` at every `T`, for `σ ≠ 0`.
 * `hasDerivAt_cirBond_riccati`: the two together, the Riccati system.
-* `hasDerivAt_neg_log_cirBondPrice`: the CIR forward curve, for `σ ≠ 0`.
+* `hasDerivAt_neg_log_cirBondFormula`: the CIR forward curve, for `σ ≠ 0`.
 
 ## References
 
@@ -171,23 +171,23 @@ theorem hasDerivAt_cirBond_riccati (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (T 
 /-- The affine form of the CIR bond price at the short rate `r₀`: `P(0, T) = exp(A(T) − B(T) r₀)`
 with the loadings `cirBondA`, `cirBondB`. That it is the expectation `𝔼[exp(−∫₀ᵀ r_s ds)]` of the
 CIR process is not proved. -/
-noncomputable def cirBondPrice (κ θ σ r₀ T : ℝ) : ℝ :=
+noncomputable def cirBondFormula (κ θ σ r₀ T : ℝ) : ℝ :=
   Real.exp (cirBondA κ θ σ T - cirBondB κ σ T * r₀)
 
 /-- **The CIR forward curve.** For `σ ≠ 0`, the instantaneous forward rate
-`f(0, T) = −∂_T log P(0, T)` of the affine bond price `cirBondPrice` is
+`f(0, T) = −∂_T log P(0, T)` of the affine bond price `cirBondFormula` is
 `κθ B(T) + (1 − κB(T) − ½σ²B(T)²) r₀`: the two Riccati equations, `A' = −κθB` and
 `B' = 1 − κB − ½σ²B²`, assembled by `rate_eq_neg_log_deriv`. -/
-theorem hasDerivAt_neg_log_cirBondPrice (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (r₀ T : ℝ) :
-    HasDerivAt (fun s ↦ -Real.log (cirBondPrice κ θ σ r₀ s))
+theorem hasDerivAt_neg_log_cirBondFormula (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (r₀ T : ℝ) :
+    HasDerivAt (fun s ↦ -Real.log (cirBondFormula κ θ σ r₀ s))
       (κ * θ * cirBondB κ σ T
         + (1 - κ * cirBondB κ σ T - σ ^ 2 / 2 * cirBondB κ σ T ^ 2) * r₀) T := by
   obtain ⟨hB, hA⟩ := hasDerivAt_cirBond_riccati κ θ hσ T
   have hH := (hB.mul_const r₀).sub hA
-  have hfun : (fun s ↦ -Real.log (cirBondPrice κ θ σ r₀ s))
+  have hfun : (fun s ↦ -Real.log (cirBondFormula κ θ σ r₀ s))
       = fun s ↦ -Real.log (Real.exp (-(cirBondB κ σ s * r₀ - cirBondA κ θ σ s))) := by
     funext s
-    rw [cirBondPrice, neg_sub]
+    rw [cirBondFormula, neg_sub]
   rw [hfun]
   exact (rate_eq_neg_log_deriv hH).congr_deriv (by ring)
 

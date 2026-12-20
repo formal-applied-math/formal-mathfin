@@ -650,7 +650,7 @@ theorem hasDerivAt_hestonACalendar (r κ θ ξ ρ u T : ℝ) (hξ : ξ ≠ 0) (h
   rw [hval] at hcomp
   exact hcomp
 
-/-! ### The PDE headline (mirrors `affineBondPrice_solves_pde` / `cirBondPrice_solves_pde`) -/
+/-! ### The PDE headline (mirrors `affineBondPrice_solves_pde` / `cirBondFormula_solves_pde`) -/
 
 /-- The **candidate transform profile** `Φ(t, x, v) = e^{A(t) + u·x + B(t)·v}` with
 terminal data `Φ(T, x, v) = e^{u·x}` (the real-moment transform
@@ -715,7 +715,7 @@ noncomputable def hestonTransform (r κ θ ξ ρ u T t x v : ℝ) : ℝ :=
   hestonProfile u (fun w ↦ hestonA r κ θ ξ ρ u (T - w))
     (fun w ↦ hestonBv κ ξ ρ u (T - w)) t x v
 
-/-- **The PDE verification (explicit version, the `cirBondPrice_solves_pde` mirror).**
+/-- **The PDE verification (explicit version, the `cirBondFormula_solves_pde` mirror).**
 The explicit transform `hestonTransform`, built from the Möbius flows
 `A(t) = â(T − t)`, `B(t) = b̂(T − t)`, satisfies `∂_t Φ + L Φ = 0` for every
 `(t, x, v)`. Guards: the strip `0 < u < 1`, `ξ ≠ 0`. -/

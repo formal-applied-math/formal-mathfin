@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -25,6 +25,7 @@ formalise that identification.
 
 ## Main results
 
+* `two_mul_integral_max_sub_le` bounds the difference at equal means by half the L¹ error.
 * `integral_posPart_sub_condExp_le`: `E[(E[X | m] − L)⁺] ≤ E[(X − L)⁺]`.
 
 ## References
@@ -65,5 +66,22 @@ theorem integral_posPart_sub_condExp_le {Ω : Type*} {mΩ : MeasurableSpace Ω} 
         integral_mono_ae (((integrable_condExp (m := m)).sub (integrable_const L)).pos_part)
           integrable_condExp hJ
     _ = ∫ ω, (X ω - L)⁺ ∂μ := integral_condExp hm
+
+/-- At equal means only the absolute-value term of `2x⁺ = |x| + x` contributes to
+the difference of expected positive parts. -/
+theorem two_mul_integral_max_sub_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {X Y : Ω → ℝ} (hX : Integrable X μ) (hY : Integrable Y μ)
+    (hm : (∫ ω, X ω ∂μ) = ∫ ω, Y ω ∂μ) :
+    2 * ((∫ ω, max (X ω) 0 ∂μ) - (∫ ω, max (Y ω) 0 ∂μ)) ≤ ∫ ω, |X ω - Y ω| ∂μ := by
+  have h (Z : Ω → ℝ) (hZ : Integrable Z μ) :
+      2 * (∫ ω, max (Z ω) 0 ∂μ) = (∫ ω, |Z ω| ∂μ) + ∫ ω, Z ω ∂μ := by
+    rw [← integral_const_mul, ← integral_add hZ.abs hZ]
+    refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+    beta_reduce
+    rcases le_total 0 (Z ω) with h0 | h0
+    · rw [max_eq_left h0, abs_of_nonneg h0, two_mul]
+    · rw [max_eq_right h0, abs_of_nonpos h0, neg_add_cancel, mul_zero]
+  rw [mul_sub, h X hX, h Y hY, hm, add_sub_add_right_eq_sub, ← integral_sub hX.abs hY.abs]
+  exact integral_mono (hX.abs.sub hY.abs) (hX.sub hY).abs fun ω ↦ abs_sub_abs_le_abs_sub _ _
 
 end MathFinLib

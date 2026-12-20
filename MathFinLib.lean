@@ -426,6 +426,7 @@ public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniIto
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniProcess
 
 -- Contracts
+public import MathFinLib.Contracts.Instruments.Asian
 public import MathFinLib.Contracts.Instruments.CallPayoff
 -- Contracts tower: a reified payoff language, model-agnostic until priced
 -- (Bilokon, "The Contract Is Not the Model", 9 August 2026)
@@ -594,6 +595,7 @@ public import MathFinLib.Models.LocalVol.SVIComparison
 public import MathFinLib.Models.LocalVol.MarketCallSurface
 public import MathFinLib.Models.BlackScholes.PutStrikeConvexity
 public import MathFinLib.Models.BlackScholes.AsianInequality
+public import MathFinLib.Models.BlackScholes.AsianMarket
 public import MathFinLib.Models.BlackScholes.AsianArithmeticAverageStrike
 -- Geometric-average Asian: two-date log-driver is Gaussian with the covariance-sum variance
 public import MathFinLib.Models.BlackScholes.AsianGeometric

@@ -24,24 +24,20 @@ linearity-of-expectation identity, in the register of
 `Models/BlackScholes/ChooserComposition.lean`'s `chooser_integral_decomp`: a pathwise
 payoff decomposition (`barrier_payoff_partition`) lifted through the integral.
 
-We first name the present-value functional the library had only ever written
-inline — `discountedValue D Q g = D · E_Q[g]` — so the barrier values are thin,
-honest specialisations of it and the parity reads as an identity about *values*.
+All three legs use the same one-payment contract. The observed random variable
+changes with the event. The measure and discount are inputs to valuation.
 
 ## Main definitions
 
-* `discountedValue`: the discounted risk-neutral value `D · E_Q[g]` of a payoff `g` under the
-  measure `Q` and discount factor `D`.
+* `discountedValue`: the discounted integral `D · ∫ g dQ`. The pricing interpretation
+  requires an integrable payoff and a pricing measure.
 * `knockInValue`: the value of an option that pays `f` only on the barrier-hit event `A`.
 * `knockOutValue`: the value of an option that pays `f` only off the barrier-hit event, that is on
   the complement `Aᶜ`.
-* `vanillaValue`: the discounted expected payoff `f`, paid on every path.
 
 ## Main results
 
-* `discountedValue_eq_contract_value`: `discountedValue` is `Contract.value` of the contract that
-  pays the observed variable `g` at time `0`, so the barrier values are values in the contracts
-  tower.
+* `discountedValue_eq_integral` evaluates the contract as a discounted expectation.
 * `barrier_payoff_partition`: the pathwise split `𝟙_A·f + 𝟙_{Aᶜ}·f = f`.
 * `knockIn_add_knockOut_eq_vanilla`: in–out parity `V_in + V_out = V_vanilla`.
 * `knockIn_add_knockOut_eq_bsCallFormula`: for a call under the Black–Scholes lognormal hypothesis,
@@ -69,21 +65,15 @@ open MeasureTheory
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
-/-- **Discounted risk-neutral value** of a payoff `g` under pricing measure `Q`
-and discount factor `D`: `D · E_Q[g]`. The present-value functional the pricing
-files had been spelling out inline; named here so in–out parity is an identity
-about values rather than raw integrals. -/
+/-- A one-payment contract on the observed payoff, with a constant discount.
+The time index is immaterial because both the observable and the discount are constant in time. -/
 noncomputable def discountedValue (D : ℝ) (Q : Measure Ω) (g : Ω → ℝ) : ℝ :=
-  D * ∫ ω, g ω ∂Q
+  (Contracts.Contract.pay 0 (Contracts.Payoff.obs () 0)).value Q (fun _ _ ↦ D)
+    (fun _ _ ↦ g)
 
-/-- **`discountedValue` is `Contract.value`.** `D · E_Q[g]` is the value, under the pricing measure
-`Q` and the constant discount factor `D`, of the contract that pays the observable `g` at time `0`
-(`Contract.pay`, `Payoff.obs`), in the model whose single observable is `g`. The barrier values
-below are this with `g` the knock-in, knock-out or vanilla payoff. -/
-theorem discountedValue_eq_contract_value (D : ℝ) (Q : Measure Ω) (g : Ω → ℝ) :
-    discountedValue D Q g
-      = (Contracts.Contract.pay 0 (Contracts.Payoff.obs () 0)).value Q (fun _ _ ↦ D)
-          (fun _ _ ↦ g) := by
+/-- Evaluation of the one-payment contract. -/
+theorem discountedValue_eq_integral (D : ℝ) (Q : Measure Ω) (g : Ω → ℝ) :
+    discountedValue D Q g = D * ∫ ω, g ω ∂Q := by
   simp only [discountedValue, Contracts.Contract.value_pay, Contracts.Payoff.eval,
     Contracts.scenarioAt, integral_const_mul]
 
@@ -97,10 +87,6 @@ on the complement `Aᶜ`, so its value is the discounted expectation of
 `𝟙_{Aᶜ} · f = (1 − 𝟙_A) · f`. -/
 noncomputable def knockOutValue (D : ℝ) (Q : Measure Ω) (A : Set Ω) (f : Ω → ℝ) : ℝ :=
   discountedValue D Q (Aᶜ.indicator f)
-
-/-- **Vanilla value**: the discounted expected payoff `f`, paid on every path. -/
-noncomputable def vanillaValue (D : ℝ) (Q : Measure Ω) (f : Ω → ℝ) : ℝ :=
-  discountedValue D Q f
 
 /-- **Barrier payoff partition** (pathwise): the knock-in payoff `𝟙_A · f` and the
 knock-out payoff `𝟙_{Aᶜ} · f` sum to the vanilla payoff `f` on every path — each
@@ -117,8 +103,8 @@ integral — no barrier density required. -/
 theorem knockIn_add_knockOut_eq_vanilla_of_nullMeasurableSet
     (D : ℝ) (Q : Measure Ω) (A : Set Ω) (f : Ω → ℝ)
     (hA : NullMeasurableSet A Q) (hf : Integrable f Q) :
-    knockInValue D Q A f + knockOutValue D Q A f = vanillaValue D Q f := by
-  unfold knockInValue knockOutValue vanillaValue discountedValue
+    knockInValue D Q A f + knockOutValue D Q A f = discountedValue D Q f := by
+  simp only [knockInValue, knockOutValue, discountedValue_eq_integral]
   rw [← mul_add, integral_indicator₀ hA, integral_indicator₀ hA.compl,
     integral_add_compl₀ hA hf]
 
@@ -126,7 +112,7 @@ theorem knockIn_add_knockOut_eq_vanilla_of_nullMeasurableSet
 theorem knockIn_add_knockOut_eq_vanilla
     (D : ℝ) (Q : Measure Ω) (A : Set Ω) (f : Ω → ℝ)
     (hA : MeasurableSet A) (hf : Integrable f Q) :
-    knockInValue D Q A f + knockOutValue D Q A f = vanillaValue D Q f :=
+    knockInValue D Q A f + knockOutValue D Q A f = discountedValue D Q f :=
   knockIn_add_knockOut_eq_vanilla_of_nullMeasurableSet D Q A f hA.nullMeasurableSet hf
 
 /-- **In–out parity for a Black–Scholes call.** Under `BSCallHyp`, for any measurable
@@ -143,7 +129,8 @@ theorem knockIn_add_knockOut_eq_bsCallFormula_of_nullMeasurableSet
       = bsCallFormula K r σ S_0 T := by
   rw [knockIn_add_knockOut_eq_vanilla_of_nullMeasurableSet _ _ _ _ hA
       ((integrable_bsTerminal h.Z_law S_0 r σ T).sub' (integrable_const K)).pos_part,
-    vanillaValue, discountedValue, ← integral_const_mul, integral_bsCall_payoff_eq_bsCallFormula h]
+    discountedValue_eq_integral, ← integral_const_mul,
+    integral_bsCall_payoff_eq_bsCallFormula h]
 
 /-- In–out parity for a Black–Scholes call and a measurable barrier event. -/
 theorem knockIn_add_knockOut_eq_bsCallFormula {Q : Measure Ω} [IsProbabilityMeasure Q]

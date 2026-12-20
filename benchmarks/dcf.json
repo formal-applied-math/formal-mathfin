@@ -223,11 +223,11 @@
     },
     {
       "id": "mf-dcf-miles-ezzell-adjustment",
-      "name": "Miles–Ezzell adjustment under firm income tax, forward direction",
-      "description": "In the default-free finite-horizon model with deterministic market-value debt ratios, common risk-neutral valuation, zero terminal firm values, and deterministic conditional growth of unlevered after-tax cash flows, deterministic unlevered capital costs imply deterministic WACC with the Miles–Ezzell adjustment. The reverse implication and the general debt-payoff case are not proved by this entry.",
+      "name": "Miles–Ezzell adjustment under firm income tax with default-free debt",
+      "description": "Both directions of the Miles–Ezzell adjustment in the finite-horizon default-free debt model. Deterministic unlevered capital costs give deterministic WACC at the adjusted rates. Starting with deterministic WACC gives the inverse adjustment. The general debt-payoff case is not proved.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Pricing.DCF.AdjustmentFormulas\n\nopen MeasureTheory MathFinLib MathFinLib.DCF\nnamespace DCFBenchmark\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]\n  {F : Filtration ℕ m} {τ : ℝ → ℝ} {τ₀ : ℝ}\n  {Bu Bl Xu Xl D Vu Vl : ℕ → Ω → ℝ} {r l g k : ℕ → ℝ} {T : ℕ}\n\ntheorem benchmark_milesEzzell\n    (h : MarketValueFinancingInputs P Q F τ τ₀ Bu Bl Xu Xl D Vu Vl r l g T)\n    (hu : ValuationInputs P F (firmCashFlowAfterTax τ Bu Xu) Vu k T) :\n    DeterministicCostOfCapital P F (firmCashFlowAfterTax τ Bu Xu) Vl\n      (fun i => (1+k i)*(1-τ₀*r i*l i/(1+r i))-1) T :=\n  MathFinLib.DCF.milesEzzell_from_unlevered h hu\n\nend DCFBenchmark\n"
+        "lean": "import MathFinLib.Pricing.DCF.AdjustmentFormulas\n\nopen MeasureTheory MathFinLib MathFinLib.DCF\nnamespace DCFBenchmark\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]\n  {F : Filtration ℕ m} {τ : ℝ → ℝ} {τ₀ : ℝ}\n  {Bu Bl Xu Xl D Vu Vl : ℕ → Ω → ℝ} {r l g k : ℕ → ℝ} {T : ℕ}\n\ntheorem benchmark_milesEzzell\n    (h : MarketValueFinancingInputs P Q F τ τ₀ Bu Bl Xu Xl D Vu Vl r l g T)\n    (hu : ValuationInputs P F (firmCashFlowAfterTax τ Bu Xu) Vu k T) :\n    DeterministicCostOfCapital P F (firmCashFlowAfterTax τ Bu Xu) Vl\n      (fun i => (1+k i)*(1-τ₀*r i*l i/(1+r i))-1) T :=\n  MathFinLib.DCF.milesEzzell_from_unlevered h hu\n\ntheorem benchmark_milesEzzell_converse\n    (h : MarketValueFinancingInputs P Q F τ τ₀ Bu Bl Xu Xl D Vu Vl r l g T)\n    (hw : ValuationInputs P F (firmCashFlowAfterTax τ Bu Xu) Vl k T) :\n    DeterministicCostOfCapital P F (firmCashFlowAfterTax τ Bu Xu) Vu\n      (fun i => (1 + k i) * (1 + r i) / (1 + (r i - τ₀ * r i * l i)) - 1) T :=\n  MathFinLib.DCF.milesEzzell_from_wacc h hw\n\nend DCFBenchmark\n"
       },
       "metadata": {
         "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, Theorem 2.13",
@@ -235,10 +235,13 @@
           {
             "key": "KruschwitzLoefflerDCFDraft2026",
             "locator": "Theorem 2.13, p. 114"
+          },
+          {
+            "key": "MilesEzzell1980"
           }
         ],
         "formalization_status": "reduced_core",
-        "formalization_scope": "Finite-horizon forward direction for default-free debt, with nonzero gross factors and firm values where required, deterministic debt ratios and conditional growth of the unlevered after-tax cash flows, and zero terminal firm values. The library separately proves the converse in this same model."
+        "formalization_scope": "Theorem 2.13 with default-free debt, common risk-neutral valuation, zero terminal values, deterministic debt ratios and conditional growth of unlevered after-tax cash flows. ValuationInputs and the nonvanishing conditions are required in each direction. General debt payoffs remain open."
       }
     },
     {

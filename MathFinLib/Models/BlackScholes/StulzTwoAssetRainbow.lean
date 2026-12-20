@@ -84,12 +84,9 @@ the call-on-the-max and call-on-the-min prices are
 **Scope.** `stulzCallMax_add_stulzCallMin` is a partial consistency check on the closed forms.
 Its proof uses only `ρ₁² ≤ 1` and `ρ₂² ≤ 1`, so it holds for any values of `d`, `v`, `ρ₁`, `ρ₂`
 with those bounds: it checks the strike term, `y₁`, `y₂` and that `C_min`'s arguments are the
-sign flips of `C_max`'s, but not `stulzD`, `stulzEffVol`, `stulzRho1` or `stulzRho2`. It is
-not a from-first-principles derivation from a joint two-GBM model — the same scope
-as `GarmanNormalForm.lean`'s own specializations, which take the one-asset BS closed form as
-given rather than re-deriving it from Girsanov. Deriving `C_max` itself from a bivariate
-lognormal expectation is a separate, harder project (the two-asset analogue of
-`MargrabeGrounding.lean`).
+sign flips of `C_max`'s, but not `stulzD`, `stulzEffVol`, `stulzRho1` or `stulzRho2`. The
+joint-lognormal expectation for equal carries is derived in `StulzDerivation.lean`, which also
+identifies the zero-strike contract value with the limit from positive strikes.
 
 ## References
 
