@@ -54,6 +54,15 @@ open Filter Topology ProbabilityTheory MeasureTheory Real
 The log term `log (S / K)` dominates the fixed constant, so `(log (S/K) + c)/(σ√τ)` follows
 the log to `+∞` as `S → ∞` and to `−∞` as `S → 0⁺`, for every fixed constant `c`. -/
 
+/-- `d₂` expands to `(log (S / K) + (r − σ²/2) τ) / (σ √τ)`. -/
+private lemma bsd2_eq_log_term {K r σ : ℝ} (hσ : 0 < σ)
+    {τ : ℝ} (hτ : 0 < τ) (S : ℝ) :
+    bsd2 S K r σ τ = (Real.log (S / K) + (r - σ ^ 2 / 2) * τ) / (σ * Real.sqrt τ) := by
+  simp only [bsd2, bsd1]
+  field_simp
+  rw [Real.sq_sqrt hτ.le]
+  ring
+
 /-- Both `d₁` and `d₂` tend to `+∞` as the spot tends to `+∞`: the log term `log (S / K)`
 dominates the fixed drift terms. -/
 private lemma tendsto_bsd_S_atTop {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
@@ -83,11 +92,8 @@ private lemma tendsto_bsd_S_atTop {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
       (hlb ((r + σ ^ 2 / 2) * τ) (fun S ↦ bsd1 S K r σ τ) fun S ↦ rfl)
       ((Filter.Tendsto.atTop_div_const hστ (hmap ((r + σ ^ 2 / 2) * τ))))
   · exact Filter.tendsto_atTop_mono' atTop
-      (hlb ((r - σ ^ 2 / 2) * τ) (fun S ↦ bsd2 S K r σ τ) fun S ↦ by
-        simp only [bsd2, bsd1]
-        field_simp
-        rw [Real.sq_sqrt hτ.le]
-        ring)
+      (hlb ((r - σ ^ 2 / 2) * τ) (fun S ↦ bsd2 S K r σ τ) fun S ↦
+        bsd2_eq_log_term hσ hτ S)
       (Filter.Tendsto.atTop_div_const hστ (hmap ((r - σ ^ 2 / 2) * τ)))
 
 /-- Both `d₁` and `d₂` tend to `−∞` as the spot tends to `0⁺`. -/
@@ -129,11 +135,8 @@ private lemma tendsto_bsd_S_atBot {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
       (hub ((r + σ ^ 2 / 2) * τ) (fun S ↦ bsd1 S K r σ τ) fun S ↦ rfl)
       (hmap ((r + σ ^ 2 / 2) * τ))
   · exact tendsto_atBot_mono' (𝓝[>] (0 : ℝ))
-      (hub ((r - σ ^ 2 / 2) * τ) (fun S ↦ bsd2 S K r σ τ) fun S ↦ by
-        simp only [bsd2, bsd1]
-        field_simp
-        rw [Real.sq_sqrt hτ.le]
-        ring)
+      (hub ((r - σ ^ 2 / 2) * τ) (fun S ↦ bsd2 S K r σ τ) fun S ↦
+        bsd2_eq_log_term hσ hτ S)
       (hmap ((r - σ ^ 2 / 2) * τ))
 
 /-! ### The spot and maturity limits -/

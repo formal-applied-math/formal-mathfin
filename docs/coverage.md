@@ -6009,6 +6009,10 @@ the deep-option tail bounds. The sigma -> infinity limit that the same printed d
 on the tree as `tendsto_bsCallFormula_sigma_atTop`
 (`MathFinLib/Models/BlackScholes/ImpliedVolatility.lean`); the sigma -> 0 companion is
 `tendsto_bsCallFormula_sigma_zero` (`MathFinLib/Models/BlackScholes/ImpliedVolExistence.lean`).
+
+The line below is the pre-re-audit historical record (kept for provenance):
+**235 / 251 delivery-ready** (211 full + 24 library wrappers), 16 reduced cores, 0 placeholders.
+
 ### A continuous local martingale of finite variation vanishes; an Itô process is a local martingale iff its drift vanishes (2026-12-06)
 
 Two `full` entries in `stochastic_calculus.json`. `sc-finite-variation-local-martingale`:
