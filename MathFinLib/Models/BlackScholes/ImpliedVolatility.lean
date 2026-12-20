@@ -6,7 +6,7 @@ Authors: Raphael Coelho, Yang Ye, Pavel Gusev
 module
 
 public import MathFinLib.Models.BlackScholes.PDE
-public import MathFinLib.Models.BlackScholes.Price
+public import MathFinLib.Models.BlackScholes.NormalizedCall
 public import MathFinLib.Models.BlackScholes.PutGreeks
 public import MathFinLib.Probability.Gaussian.NormalTail
 public import Mathlib.RingTheory.Flat.TorsionFree
@@ -145,16 +145,6 @@ lemma bsd1_eq_inv_add (S K r : ℝ) {σ T : ℝ} (hσ : σ ≠ 0) (hT : 0 < T) :
     bsd1 S K r σ T = (Real.log (S / K) + r * T) / Real.sqrt T * σ⁻¹ + Real.sqrt T / 2 * σ := by
   have h := bsd1_sq_eq S K r hσ (Real.sqrt_pos.2 hT)
   rwa [Real.sq_sqrt hT.le] at h
-
-/-- **`d₁` in log-moneyness coordinates**: `d₁ = −(k / v − v / 2)` with `k = log (K / S) − rT`
-and `v = σ√T`. -/
-lemma bsd1_eq_neg_sub (S K r : ℝ) {σ T : ℝ} (hσ : σ ≠ 0) (hT : 0 < T) :
-    bsd1 S K r σ T = -((Real.log (K / S) - r * T) / (σ * √T) - σ * √T / 2) := by
-  have hlog : Real.log (S / K) = -Real.log (K / S) := by rw [← Real.log_inv, inv_div]
-  have hs : √T ≠ 0 := (Real.sqrt_pos.2 hT).ne'
-  rw [bsd1_eq_inv_add S K r hσ hT, hlog]
-  field_simp
-  ring
 
 /-- `d₁ → ∞` as `σ → ∞`. -/
 lemma tendsto_bsd1_sigma_atTop (S K r : ℝ) {T : ℝ} (hT : 0 < T) :

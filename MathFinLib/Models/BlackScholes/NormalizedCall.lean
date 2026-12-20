@@ -38,6 +38,20 @@ Black formula, forward moneyness, total variance, MSC 91G20, JEL G13
 
 @[expose] public section
 
+namespace MathFinLib
+
+/-- **`d₁` in log-moneyness coordinates**: `d₁ = −(k / v − v / 2)` with `k = log (K / S) − rT`
+and `v = σ√T`. -/
+lemma bsd1_eq_neg_sub (S K r : ℝ) {σ T : ℝ} (hσ : σ ≠ 0) (hT : 0 < T) :
+    bsd1 S K r σ T = -((Real.log (K / S) - r * T) / (σ * √T) - σ * √T / 2) := by
+  have hlog : Real.log (S / K) = -Real.log (K / S) := by rw [← Real.log_inv, inv_div]
+  have hs : √T ≠ 0 := (Real.sqrt_pos.2 hT).ne'
+  rw [bsd1, hlog]
+  field_simp
+  ring
+
+end MathFinLib
+
 namespace MathFinLib.ForwardSmile
 
 open ProbabilityTheory Real

@@ -76,7 +76,7 @@ bsPutFormula(K₂)) = (K₂ − K₁)·e^{−rτ}`.
 
 ## References
 
-* [Cohen (1985)][Cohen1985]
+* [Billingsley and Chance (1985)][BillingsleyChance1985]
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 11.3; Ch 11.2; Ch 12.8
 * [R. C. Merton, *Theory of rational option pricing*][Merton1973]
 * [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], 4.5

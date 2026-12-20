@@ -30,7 +30,7 @@
     },
     {
       "id": "mf-bs-call-tends-to-spot-high-vol",
-      "name": "High-Volatility Limit of the Black–Scholes Call Formula",
+      "name": "High-Volatility Limit of the Black–Scholes Call Price",
       "description": "For positive Black–Scholes spot, strike and maturity the canonical call price tends to the spot as volatility tends to infinity, at any fixed real interest rate.",
       "domain": "mathematical_finance",
       "code": {
@@ -100,7 +100,7 @@
     {
       "id": "mf-impliedvol-bisection",
       "name": "Bisection Converges to the Implied Volatility",
-      "description": "For K, S, T > 0, any rate r, and a volatility bracket 0 < σ_lo < σ_hi whose Black-Scholes call prices straddle the market price, bsCallFormula(σ_lo) < C_obs < bsCallFormula(σ_hi): there is an implied volatility σ ∈ (σ_lo, σ_hi), it is the only positive σ with bsCallFormula(σ) = C_obs, and the bisection estimates converge to it. After n halvings (n = 0, 1, …; n = 0 is the midpoint of [σ_lo, σ_hi]) the estimate is within (σ_hi − σ_lo)/2^(n+1) of σ. The bisection iteration is a noncomputable definition over ℝ in the library, not an assumed sequence; floating-point error and stopping rules are not modelled.",
+      "description": "For K, S, T > 0, any rate r, and a volatility bracket 0 < σ_lo < σ_hi whose Black-Scholes call prices straddle the market price, bsCallPrice(σ_lo) < C_obs < bsCallPrice(σ_hi): there is an implied volatility σ ∈ (σ_lo, σ_hi), it is the only positive σ with bsCallPrice(σ) = C_obs, and the bisection estimates converge to it. After n halvings (n = 0, 1, …; n = 0 is the midpoint of [σ_lo, σ_hi]) the estimate is within (σ_hi − σ_lo)/2^(n+1) of σ. The bisection iteration is a noncomputable definition over ℝ in the library, not an assumed sequence; floating-point error and stopping rules are not modelled.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.BlackScholes.BisectionIV\n\nopen Filter Topology\nopen MathFinLib\n\ntheorem impliedVol_bisection_converges_thm {K r T S σ_lo σ_hi C_obs : ℝ}\n    (hK : 0 < K) (hT : 0 < T) (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)\n    (h_brkt : bsCallPrice K r σ_lo S T < C_obs ∧ C_obs < bsCallPrice K r σ_hi S T) :\n    ∃ σ ∈ Set.Ioo σ_lo σ_hi, bsCallPrice K r σ S T = C_obs ∧\n      (∀ σ' > 0, bsCallPrice K r σ' S T = C_obs → σ' = σ) ∧\n      (∀ n, |bisectMid (fun v ↦ bsCallPrice K r v S T) C_obs σ_lo σ_hi n - σ| ≤\n        (σ_hi - σ_lo) / 2 ^ (n + 1)) ∧\n      Tendsto (bisectMid (fun v ↦ bsCallPrice K r v S T) C_obs σ_lo σ_hi) atTop (𝓝 σ) :=\n  MathFinLib.impliedVol_bisection_price_converges hK hT hS h_lo h_lo_hi h_brkt\n"
@@ -123,7 +123,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The bisection iteration is defined, not assumed (Probability/Analysis/Bisection.lean): bisectStep (evaluate at the midpoint, keep the half that straddles the target), bisect (its n-fold iterate) and bisectMid (the midpoint of the n-th bracket, counted from n = 0). The generic convergence theorem assumes only that σ ∈ [lo, hi] is the threshold of f against C on the bracket (f x < C ↔ x < σ for x ∈ [lo, hi]); the limit point enters only through that hypothesis, which needs neither continuity nor strictness, and in general the threshold need not solve f σ = C. Under it a step maps the trap [lo, σ] × [σ, hi] into itself, so by Set.MapsTo.iterate every bracket contains σ; each step halves the width; hence |bisectMid n − σ| ≤ (hi − lo)/2^(n+1) → 0. For the BS call price, bsCallPrice_continuousOn_sigma and the intermediate value theorem put σ strictly inside the bracket; strictMonoOn_bsCallPrice_sigma makes σ the threshold, and implied_volatility_unique makes it the only positive implied volatility. Axioms-clean. LIMITS: exact real arithmetic, so no floating-point error analysis and no stopping rule. The textbook bisection theorem for a merely continuous f with a sign change (convergence to some root, no monotonicity) is `mf-bisection-straddle` (`bisect_tendsto_root`)."
+        "formalization_scope": "Continuity and strict monotonicity of the canonical call on positive volatility follow from the closed form and bsCallPrice_eq_formula. The root and the bisection error bound follow from the shared numerical-analysis theorem."
       }
     },
     {
@@ -804,6 +804,28 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the right-wing statement for a finite moment index. Re-export of MathFinLib.Market.IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope (MathFinLib/Models/ModelFree/LargeStrike/LeeMomentConverse.lean), assembled from eventually_impliedVol_sq_le_of_lt_sSup (LeeMomentMarket.lean: Markov bound C(K) <= A K^{-p} and the sharp Black-Scholes lower bound S eta v phi(x/(nu v) - nu v/2) along sigma^2 T = beta x, LeeMomentFormula.lean) and leeSlope_sSup_le_of_eventually_impliedVol_sq_le (bsCallFormula_curve_le: the call at total variance beta x is at most S exp(-x(2-beta)^2/(8 beta)); integrable_rpow_of_tail: a call price O(K^{-q}) makes E[S^{1+p}] finite for p < q, by the layer cake formula). SCOPE: right wing only; the moment set {p > 0 : E[S_T^{1+p}] < infinity} must be nonempty and bounded above, so p~ = infinity (where psi tends to 0) and the case of no finite moment beyond the first are not stated; the ratio is I^2 T / (log(K/S0) - rT), the log-forward-moneyness for the money-market numeraire with S0 the asset price, equal to log(K/F) for the forward F = S0 e^{rT}; the market has a money-market numeraire and a nonnegative asset, with IsLargeStrikeImpliedVol as the hypothesis on I."
+      }
+    },
+    {
+      "id": "mf-svi-dupire-density-factor",
+      "name": "SVI and Dupire density factors at matching variance data",
+      "description": "At a log-strike where the SVI slice and tilted Dupire smile agree in total variance, slope and curvature, their strike-density factors agree for nonzero total variance.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.LocalVol.SVIComparison\n\nopen MathFinLib\n\ntheorem svi_dupire_density_factor_thm (p : SVI.Params) {σ ψ₁ T₀ ε k T : ℝ}\n    (hw : SVI.variance p k = ForwardSmile.totalVar σ ψ₁ T₀ ε k T)\n    (hw0 : ForwardSmile.totalVar σ ψ₁ T₀ ε k T ≠ 0)\n    (hs : SVI.slope p k = ForwardSmile.wSlope σ ψ₁ T₀ ε T k)\n    (hc : SVI.curvature p k = 2 * ((ε * ψ₁ / Real.sqrt (T + T₀)) ^ 2 * T)) :\n    SVI.durrleman p k = 1 + ForwardSmile.smileDelta σ ψ₁ T₀ ε k T :=\n  SVI.durrleman_eq_one_add_smileDelta p hw hw0 hs hc\n"
+      },
+      "metadata": {
+        "chapter": 18,
+        "reference": "Gatheral and Jacquier (2014), Lemma 2.2, compared with the tilted Dupire denominator",
+        "citations": [
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "Lemma 2.2"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The matching of the two density factors is an algebraic comparison at one log-strike. The Lean hypotheses specify equality of the three variance inputs."
       }
     }
   ]

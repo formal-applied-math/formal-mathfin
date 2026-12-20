@@ -589,6 +589,7 @@ public import MathFinLib.Models.BlackScholes.StrikeGreeks
 public import MathFinLib.Models.BlackScholes.SpotStrikeProxy
 -- Local-vol skew of a tilted smile surface via Dupire's ratio; the rule of two
 public import MathFinLib.Models.LocalVol.ForwardSmile
+public import MathFinLib.Models.LocalVol.SVIComparison
 public import MathFinLib.Models.LocalVol.MarketCallSurface
 public import MathFinLib.Models.BlackScholes.PutStrikeConvexity
 public import MathFinLib.Models.BlackScholes.AsianInequality

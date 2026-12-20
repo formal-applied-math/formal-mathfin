@@ -88,6 +88,7 @@ theorem impliedVol_bisection_price_converges {K r T S σ_lo σ_hi C_obs : ℝ}
     ((bsCallFormula_continuousOn_sigma hK hT hS).congr
       (fun _ hσ ↦ bsCallPrice_eq_formula hS hK hσ hT)) ?_ h_brkt
   intro a ha b hb hab
+  change bsCallPrice K r a S T < bsCallPrice K r b S T
   rw [bsCallPrice_eq_formula hS hK ha hT, bsCallPrice_eq_formula hS hK hb hT]
   exact strictMonoOn_bsCallFormula_sigma hK hT hS ha hb hab
 

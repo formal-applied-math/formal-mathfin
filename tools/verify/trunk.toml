@@ -30,25 +30,23 @@ anchors = [
 ]
 
 [prices]
-# Definitions that claim to be the price, value or premium of a claim. Each is re-founded
-# through the functional (defined as a price, its closed form a theorem) or reaches it.
+# Valuations of claims. Analytic formulas with real inputs are checked under
+# [[duplicate]] against their contract or market values. Premium loadings and
+# terminal payoff functions do not assign a present value to a traded claim.
 names = [
   "MathFinLib.Market.superPrice", "MathFinLib.Market.lowerPrice",
   # Black–Scholes and its relatives
   "MathFinLib.bsCallPrice", "MathFinLib.bsPutPrice",
-  # Keep the closed forms visible while the corpus still depends on them.
-  "MathFinLib.bsCallFormula", "MathFinLib.bsPutFormula", "MathFinLib.bsDivCallFormula", "MathFinLib.bsGarmanCallFormula",
-  "MathFinLib.bsCashDigitalPrice", "MathFinLib.bsAssetDigitalPrice", "MathFinLib.margrabeFormula",
+  "MathFinLib.bsCashDigitalPrice", "MathFinLib.bsAssetDigitalPrice",
   "MathFinLib.kirkSpreadPrice", "MathFinLib.chooserPrice", "MathFinLib.basketMomentMatchPrice",
-  "MathFinLib.stulzCallMax", "MathFinLib.stulzCallMin", "MathFinLib.ptDownOutCall",
   "MathFinLib.bsDivCallPrice", "MathFinLib.bsDivPutPrice", "MathFinLib.bsGarmanCallPrice",
   "MathFinLib.black76CallPrice", "MathFinLib.margrabePrice", "MathFinLib.stulzCallMaxPrice",
   "MathFinLib.stulzCallMinPrice",
-  "MathFinLib.totalVarianceCall", "MathFinLib.SVI.blackCall",
+  "MathFinLib.totalVarianceCall", "MathFinLib.SVI.bsSmile",
+  "MathFinLib.ForwardSmile.bsCallSmile", "MathFinLib.discountedCallBrownian",
   # jumps
   "MathFinLib.jumpDiffusionCallPrice", "MathFinLib.jumpDiffusionPutPrice",
-  "MathFinLib.jumpDiffusionDigitalPrice", "MathFinLib.mertonCallFormula", "MathFinLib.mertonPutFormula",
-  "MathFinLib.mertonDigitalFormula", "MathFinLib.mertonCallPrice", "MathFinLib.mertonPutPrice",
+  "MathFinLib.jumpDiffusionDigitalPrice", "MathFinLib.mertonCallPrice", "MathFinLib.mertonPutPrice",
   "MathFinLib.mertonDigitalPrice",
   # lattices and early exercise
   "MathFinLib.binomialPrice", "MathFinLib.binomialOptionPriceOnePeriod", "MathFinLib.americanPrice",
@@ -56,17 +54,14 @@ names = [
   "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalStockPrice",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice",
   # rates, credit, forwards
-  "MathFinLib.zcbPrice", "MathFinLib.bondPriceDisc", "MathFinLib.bondPriceKeyRate", "MathFinLib.vasicekBondFormula",
+  "MathFinLib.zcbPrice", "MathFinLib.bondPriceDisc", "MathFinLib.bondPriceKeyRate",
   "MathFinLib.Rates.vasicekBondPrice",
   "MathFinLib.cleanPrice",
-  "MathFinLib.dirtyPrice", "MathFinLib.bondForwardPrice", "MathFinLib.bondForwardDeliveryPrice",
+  "MathFinLib.dirtyPrice", "MathFinLib.bondForwardDeliveryPrice",
   "MathFinLib.schwartzFuturesPrice", "MathFinLib.schwartzSmithFuturesPrice",
-  "MathFinLib.CVA.cva", "MathFinLib.Cox.premiumLeg",
+  "MathFinLib.CVA.cva",
   # insurance
-  "MathFinLib.lifeAnnuityDue", "MathFinLib.expectedValuePremium", "MathFinLib.stdDevPremium",
-  "MathFinLib.variancePremium",
-  # markets
-  "MathFinLib.DeFi.v3PositionValue",
+  "MathFinLib.lifeAnnuityDue",
 ]
 
 # Parallel pricing devices. Each becomes an instance of the one functional; `instance` names
@@ -178,3 +173,23 @@ members = ["MathFinLib.stulzCallMax"]
 concept = "Stulz call on the minimum price and formula"
 canonical = "MathFinLib.stulzCallMinPrice"
 members = ["MathFinLib.stulzCallMin"]
+
+[[duplicate]]
+concept = "Bond-forward delivery price and cash-and-carry formula"
+canonical = "MathFinLib.bondForwardDeliveryPrice"
+members = ["MathFinLib.bondForwardPrice"]
+
+[[duplicate]]
+concept = "Continuous down-and-out call value and full-monitoring formula"
+canonical = "MathFinLib.Contracts.HasCashflows.value"
+members = ["MathFinLib.ptDownOutCall"]
+
+[[duplicate]]
+concept = "Continuous CDS premium account and hazard integral"
+canonical = "MathFinLib.Contracts.Contract.value"
+members = ["MathFinLib.Cox.premiumLeg"]
+
+[[duplicate]]
+concept = "SVI call price and normalized Black formula"
+canonical = "MathFinLib.SVI.bsSmile"
+members = ["MathFinLib.SVI.blackCall"]

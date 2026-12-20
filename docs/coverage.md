@@ -6439,6 +6439,23 @@ identity uses `forwardMeasure_price`, the bridge at `thm:forward-measure`. The c
 model on `thm:schwartz-commodity-futures` gives the precedent. Hull’s Chapter 35 companion
 slides give the log-price dynamics and the calibration target for a deterministic bank account.
 
+### Contract prices and analytic formulas
+
+The canonical Black–Scholes call and put value the same contracts used for parity, bounds,
+hedging and implied-volatility inversion. The normalized Black call is shared between the
+SVI surface and the tilted Dupire smile. The jump-diffusion mixtures integrate that same
+vanilla value at the adjusted spot, and the Merton market gives its Poisson-series formula
+on the positive-parameter domain. The full-monitoring down-and-out price identifies
+the image formula for zero dividend yield and a barrier at or below strike. Partial-time
+and two-asset barrier formula identities keep their own hypotheses and scope.
+
+The expected-value actuarial loading has a contract link
+(`expectedValuePremium_eq_value_scale`). Variance and standard-deviation loadings are
+premium rules on a loss distribution. The standard-deviation rule need not be monotone
+(`stdDevPrinciple_not_monotone`). A Uniswap v3 position value evaluated at a spot is
+the terminal payoff of the LP contract. Its present value uses the pricing measure and
+deflator, and the covered-call bound lifts to those values.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records

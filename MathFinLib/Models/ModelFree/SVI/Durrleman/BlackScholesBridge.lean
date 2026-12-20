@@ -70,10 +70,9 @@ theorem bsSmile_eq_intrinsic_of_variance_eq_zero (p : Params) {K : ℝ}
 
 /-- Where total variance is positive, the analytic Black form is the canonical smiled call. -/
 theorem blackCall_eq_bsSmile (p : Params) (K : ℝ) (hK : 0 < K)
-    (hw : 0 < variance p (Real.log K)) : blackCall p K = bsSmile p K :=
-  have h := ForwardSmile.totalVarianceCall_eq_blackForm (k := Real.log K) one_pos hw
-  rw [one_mul, Real.exp_log hK, one_mul] at h
-  exact h.symm
+    (hw : 0 < variance p (Real.log K)) : blackCall p K = bsSmile p K := by
+  simpa only [bsSmile, blackCall, one_mul, Real.exp_log hK] using
+    (ForwardSmile.totalVarianceCall_eq_blackForm (k := Real.log K) one_pos hw).symm
 
 /-- **The forward-normalised Black call is the Black–Scholes call at the SVI volatility**: for
 `K > 0` and positive variance at `log K`, `blackCall p K` is `bsCallFormula` at strike `K`, rate

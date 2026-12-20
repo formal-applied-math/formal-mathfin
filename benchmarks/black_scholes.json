@@ -1415,14 +1415,14 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Box spread pricing (Hull 11th ed., §12.3; Cohen 1985)",
+        "reference": "Box spread pricing (Hull 11th ed., §12.3; Billingsley and Chance 1985)",
         "citations": [
           {
             "key": "Hull",
             "locator": "§12.3"
           },
           {
-            "key": "Cohen1985"
+            "key": "BillingsleyChance1985"
           }
         ],
         "difficulty": "intermediate",
@@ -2361,7 +2361,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.discountedCallBrownian_heat_equation and MathFinLib.hasDerivAt_discountedCallBrownian_x (MathFinLib/Models/BlackScholes/PDEFromIto.lean). The discounted price equals e^{−rT}·feynmanU(ξ ↦ (e^ξ − K)⁺)(σ²(T − t), log S₀ + (r − σ²/2)T + σx) (bsCallPrice_eq_discount_feynmanU); ∂_t moves only the time slot and ∂_x only the space slot, so the heat equation on deriv values (deriv_feynmanU_t_eq_half_deriv_deriv) gives the result. The delta identity is hasDerivAt_bsCallPrice_S composed with ∂_x gbmValue. SCOPE: the pointwise PDE for t < T; the Itô-integral representation of f(t, B_t), which needs growth bounds up to third order and a localization away from T, is not proved."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.discountedCallBrownian_heat_equation and MathFinLib.hasDerivAt_discountedCallBrownian_x (MathFinLib/Models/BlackScholes/PDEFromIto.lean). The discounted price equals e^{−rT}·feynmanU(ξ ↦ (e^ξ − K)⁺)(σ²(T − t), log S₀ + (r − σ²/2)T + σx) (discountedCallBrownian_eq_heatFlow); ∂_t moves only the time slot and ∂_x only the space slot, so the heat equation on deriv values (deriv_feynmanU_t_eq_half_deriv_deriv) gives the result. The delta identity is hasDerivAt_bsCallPrice_S composed with ∂_x gbmValue. SCOPE: the pointwise PDE for t < T; the Itô-integral representation of f(t, B_t), which needs growth bounds up to third order and a localization away from T, is not proved."
       }
     },
     {

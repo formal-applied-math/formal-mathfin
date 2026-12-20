@@ -21,7 +21,6 @@ The Black terms are the abstract-variance ones of `Models/LocalVol/ForwardSmile.
 total
 variance `w(k)`: `dpl k (w k)`, `dmi k (w k)` and `blackForm k (w k)` are used directly, and the
 Gaussian density cancellation is `exp_mul_pdf_dmi` at `w(k)`.
-`durrleman_eq_one_add_smileDelta` relates Durrleman's function to the denominator deformation
 `1 + smileDelta` of Dupire's ratio.
 
 ## Main definitions
@@ -42,7 +41,6 @@ Gaussian density cancellation is `exp_mul_pdf_dmi` at `w(k)`.
   `eᵏ · blackDelta p k`.
 * `blackDelta_hasDerivAt`: given the derivatives of the variance and of its slope and `w > 0`, the
   derivative of `blackDelta` is the Gaussian factor `ϕ(d₋)/√w` times `durrleman p k`.
-* `durrleman_eq_one_add_smileDelta`: where the SVI slice and the tilted surface of `ForwardSmile`
   share total variance, slope and curvature, `durrleman p k = 1 + smileDelta σ ψ₁ T₀ ε k T`.
 
 ## References
@@ -159,21 +157,6 @@ theorem blackDelta_hasDerivAt (p : Params) (k : ℝ)
   convert h using 1 <;> try rfl
   simp only [durrleman, dmiSlope, dmi_eq_rootVariance, Function.comp_apply, Pi.mul_apply]
   rw [← rootVariance_sq p k hw.le]
-  field_simp
-  ring
-
-/-- **`1 + smileDelta` is Durrleman's function.** The denominator deformation `1 + δ` of Dupire's
-ratio on the tilted surface (`smileDelta`) has the algebraic form of Durrleman's `g`: at a
-log-strike where the SVI slice and the tilted surface have the same total variance, slope and
-curvature (`w'' = 2(εψ₁/√(T+T₀))²T`, the surface's constant `∂_kk w`), with the variance nonzero,
-`durrleman p k = 1 + smileDelta σ ψ₁ T₀ ε k T`. -/
-theorem durrleman_eq_one_add_smileDelta (p : Params) {σ ψ₁ T₀ ε k T : ℝ}
-    (hw : variance p k = ForwardSmile.totalVar σ ψ₁ T₀ ε k T)
-    (hw0 : ForwardSmile.totalVar σ ψ₁ T₀ ε k T ≠ 0)
-    (hs : slope p k = ForwardSmile.wSlope σ ψ₁ T₀ ε T k)
-    (hc : curvature p k = 2 * ((ε * ψ₁ / Real.sqrt (T + T₀)) ^ 2 * T)) :
-    durrleman p k = 1 + ForwardSmile.smileDelta σ ψ₁ T₀ ε k T := by
-  rw [durrleman, hw, hs, hc, ForwardSmile.smileDelta]
   field_simp
   ring
 

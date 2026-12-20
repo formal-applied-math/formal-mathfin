@@ -18,7 +18,7 @@ S₀·exp((r − σ²/2)t + σx)`, where `x` stands for the value `B_t` of the d
 and consider the discounted Black–Scholes call value
 
   `f(t, x) = e^{−rt} · bsCallPrice K r σ (gbmValue S₀ r σ t x) (T − t)`
-  (`discountedCallBrownian`).
+  (`discountedCallBrownian`). At maturity the call value is the exercise payoff.
 
 For a function of `(t, B_t)` the time-dependent Itô formula
 (`Probability/Brownian/Ito/ItoFormulaTD`, `Probability/Brownian/Ito/ItoFormulaLocalized`) reads
@@ -81,8 +81,8 @@ theorem discountedCallBrownian_eq_formula {K r σ S₀ T t : ℝ} (hK : 0 < K) (
     (hS₀ : 0 < S₀) (ht : t < T) (x : ℝ) :
     discountedCallBrownian K r σ S₀ T t x =
       Real.exp (-(r * t)) * bsCallFormula K r σ (gbmValue S₀ r σ t x) (T - t) := by
-  rw [discountedCallBrownian,
-    bsCallPrice_eq_formula (mul_pos hS₀ (Real.exp_pos _)) hK hσ (sub_pos.mpr ht)]
+  have hspot : 0 < gbmValue S₀ r σ t x := mul_pos hS₀ (Real.exp_pos _)
+  rw [discountedCallBrownian, bsCallPrice_eq_formula hspot hK hσ (sub_pos.mpr ht)]
 
 /-- **The discounted call is a heat flow in the Brownian coordinate.** For `K, σ, S₀ > 0` and
 `t < T`, `f(t, x) = e^{−rT} · u(σ²(T − t), log S₀ + (r − σ²/2)T + σx)` with

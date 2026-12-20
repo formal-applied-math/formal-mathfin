@@ -1769,21 +1769,17 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.JumpDiffusion.price_europeanCall_esscher
 
-/-- info: 'MathFinLib.JumpDiffusionHyp.call_eq_integral_bsCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.JumpDiffusionHyp.call_eq_integral_infinitePi_bsCallPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.JumpDiffusionHyp.call_eq_integral_bsCallFormula
-
-/-- info: 'MathFinLib.JumpDiffusionHyp.call_eq_integral_infinitePi' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.JumpDiffusionHyp.call_eq_integral_infinitePi
+#print axioms MathFinLib.JumpDiffusionHyp.call_eq_integral_infinitePi_bsCallPrice
 
 /-- info: 'MathFinLib.JumpDiffusionHyp.call_eq_mertonCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.JumpDiffusionHyp.call_eq_mertonCallFormula
 
-/-- info: 'MathFinLib.JumpDiffusionHyp.call_poisson_mixture' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.JumpDiffusionHyp.call_price_mixtures' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.JumpDiffusionHyp.call_poisson_mixture
+#print axioms MathFinLib.JumpDiffusionHyp.call_price_mixtures
 
 /-- info: 'MathFinLib.JumpDiffusionHyp.discounted_terminal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2372,6 +2368,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.SVI.convexOn_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SVI.convexOn_variance
+
+/-- info: 'MathFinLib.SVI.durrleman_eq_one_add_smileDelta' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.durrleman_eq_one_add_smileDelta
 
 /-- info: 'MathFinLib.SVI.durrleman_nonneg_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4061,9 +4061,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.gbmValue
 
-/-- info: 'MathFinLib.geomAsianN_bsCallFormula_le_arith' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.geomAsianN_bsCallPrice_le_arith' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.geomAsianN_bsCallFormula_le_arith
+#print axioms MathFinLib.geomAsianN_bsCallPrice_le_arith
 
 /-- info: 'MathFinLib.geomAsianN_call_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5033,9 +5033,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.jumpDiffusionPutPrice_zero
 
-/-- info: 'MathFinLib.jumpDiffusion_call_eq_integral_bsCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.jumpDiffusion_call_eq_integral_bsCallPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.jumpDiffusion_call_eq_integral_bsCallFormula
+#print axioms MathFinLib.jumpDiffusion_call_eq_integral_bsCallPrice
 
 /-- info: 'MathFinLib.jumpDiffusion_call_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

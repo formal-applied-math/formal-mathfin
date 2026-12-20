@@ -151,7 +151,8 @@ theorem smileSurface_atm (σ ψ₁ T₀ ε T : ℝ) : smileSurface σ ψ₁ T₀
 noncomputable def totalVar (σ ψ₁ T₀ ε k T : ℝ) : ℝ := smileSurface σ ψ₁ T₀ ε k T ^ 2 * T
 
 /-- **The call price on the tilted surface**: the zero-rates
-`bsCallPrice` at strike `K = F·e^k`, spot `S = F`, vol `σ_BS(ε,k,T)`, maturity `T`. -/
+`bsCallPrice` at strike `K = F·e^k`, spot `S = F`, vol `σ_BS(ε,k,T)`, maturity `T`.
+At zero maturity or volatility it uses the canonical exercise payoff. -/
 noncomputable def bsCallSmile (F σ ψ₁ T₀ ε k T : ℝ) : ℝ :=
   bsCallPrice (F * Real.exp k) 0 (smileSurface σ ψ₁ T₀ ε k T) F T
 
@@ -166,7 +167,7 @@ noncomputable def dupireRatio (F σ ψ₁ T₀ ε k T : ℝ) : ℝ :=
 
 /-! ## The `(k, w)` unfolding and the variance chains -/
 
-/-- The tilted surface call in forward-normalized coordinates at positive volatility and maturity. -/
+/-- The tilted surface call in forward-normalized coordinates for positive volatility and time. -/
 theorem bsCallSmile_eq {F σ ψ₁ T₀ ε k T : ℝ} (hF : 0 < F) (hT : 0 < T)
     (hst : 0 < smileSurface σ ψ₁ T₀ ε k T) :
     bsCallSmile F σ ψ₁ T₀ ε k T = F * blackForm k (totalVar σ ψ₁ T₀ ε k T) :=

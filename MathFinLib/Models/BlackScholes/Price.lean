@@ -42,6 +42,8 @@ For the call and put the zero-maturity and zero-volatility formulas follow direc
 * [S. E. Shreve, *Stochastic Calculus for Finance II*][ShreveSCFII], §4.5.
 * [R. C. Merton, *Theory of Rational Option Pricing*][Merton1973]
   and [*Option Pricing When Underlying Stock Returns Are Discontinuous*][Merton1976].
+* [R. S. Billingsley and D. M. Chance, *Options Market Efficiency and
+  the Box Spread Strategy*][BillingsleyChance1985].
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull].
 * [P. Glasserman, *Monte Carlo Methods in Financial Engineering*][Glasserman2003].
 * [R. Cont and P. Tankov, *Financial Modelling with Jump Processes*][ContTankov2004]
