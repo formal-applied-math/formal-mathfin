@@ -46,7 +46,8 @@ was checked against the open secondary sources above; the `|τ| ≤ 2/9` bound w
 
 ## References
 
-* [R. B. Nelsen, *An Introduction to Copulas*][Nelsen2006], §5.1
+* [R. B. Nelsen, *An Introduction to Copulas*][Nelsen2006], Theorem 5.1.3,
+  equation (5.1.7) and Examples 5.1–5.2.
 * [Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], §18.2
 * [Y. Lu, *Kendall's tau and Spearman's rho for normal location-scale and skew-normal scale
   mixture copulas*][Lu2024Kendall], introduction
