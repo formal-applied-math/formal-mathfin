@@ -19,8 +19,8 @@ that coupon, giving a mark of 4 or −2. The date-1 expected exposure is 2 and i
 A counterparty defaults on date 1 in one state and survives beyond date 1 in the other, with
 recovery one half. The same marginal default distribution gives the same one-period CDS par
 spread in both couplings. The time-zero CVA through date 1 is 1 when default coincides with
-the positive mark and 0 when default coincides with the negative mark. With an independent default draw
-the same book has a CVA of 1/2. With two default clocks, collateral
+the positive mark and 0 when default coincides with the negative mark. With an independent
+default draw the same book has a CVA of 1/2. With two default clocks, collateral
 of 2 held in the high state and 1 posted in the low state, the first-to-default adjustment is
 −1/4, consisting of a CVA charge of 1/2 and an own-default benefit of 1/4.
 
@@ -248,11 +248,19 @@ theorem exposureAtIssue_all_scenario_laws (ν : Measure Bool) [IsProbabilityMeas
     (M := sampleMarket) (ν := ν) Finset.univ sampleTrades 0 hAC
     (fun _ _ ↦ Integrable.of_finite) (W := fun _ ↦ 11) measurable_const (integrable_const 11)
     Integrable.of_finite hMoments 1 α
+  have hEE : CVA.expectedExposure (fun t b ↦ sampleMark t.toNNReal b - 1) ν 0 =
+      CVA.expectedExposure (fun _ _ ↦ 11 - 1) ν 0 := by
+    simpa only [sampleMark, NNReal.coe_zero] using h.2.1
+  have hPFE : CVA.potentialFutureExposure (fun t b ↦ sampleMark t.toNNReal b - 1) ν 0 α =
+      CVA.potentialFutureExposure (fun _ _ ↦ 11 - 1) ν 0 α := by
+    simpa only [sampleMark, NNReal.coe_zero] using h.2.2
   constructor
-  · rw [h.2.1, CVA.expectedExposure]
+  · rw [hEE, CVA.expectedExposure, integral_const, probReal_univ]
     norm_num
-  · rw [h.2.2, CVA.potentialFutureExposure]
-    have he : (fun _ : Bool ↦ max ((11 : ℝ) - 1) 0) = fun _ ↦ 10 := by norm_num
+  · rw [hPFE, CVA.potentialFutureExposure]
+    have he : (fun _ : Bool ↦ max ((11 : ℝ) - 1) 0) = fun _ ↦ 10 := by
+      funext b
+      norm_num
     rw [he]
     exact valueAtRisk_const 10 hα
 
@@ -260,7 +268,7 @@ theorem exposureAtIssue_all_scenario_laws (ν : Measure Bool) [IsProbabilityMeas
 def defaultAt (state b : Bool) : ℝ≥0 := if b = state then 1 else 3
 
 /-- Both couplings have the same marginal credit survival curve. -/
-def sampleSurvival (t : ℝ) : ℝ := if t < 1 then 1 else if t < 3 then 1 / 2 else 0
+noncomputable def sampleSurvival (t : ℝ) : ℝ := if t < 1 then 1 else if t < 3 then 1 / 2 else 0
 
 /-- The default-time law is fixed while the state associated with date-1 default changes. -/
 theorem sampleDefaultMarginal (state : Bool) (t : ℝ) :
@@ -315,7 +323,7 @@ private theorem sampleDefaultValue (state : Bool) :
     (τ := defaultAt state) Measurable.of_discrete (ae_of_all _ (default_eq_one state))
     (fun t ↦ sampleDefaultMarginal state t) (by rw [sampleAnnuity]; norm_num) hL
   have hLGD : (1 - 1 / 2 : ℝ) = 1 / 2 := by norm_num
-  rw [hLGD, sampleSpread, sampleAnnuity, expectedExposure_afterCoupon.1] at h
+  rw [hLGD, sampleSpread, sampleAnnuity, NNReal.coe_one, expectedExposure_afterCoupon.1] at h
   rw [show sampleMarket.deflator = fun _ _ ↦ 1 from funext fun t ↦ funext (sampleDeflator t), h]
   have hpos : (fun b ↦ (1 : ℝ) * max (sampleMark 1 b) 0) =
       fun b ↦ 4 * ({true} : Set Bool).indicator 1 b := by
@@ -366,7 +374,7 @@ theorem independent_cva_afterCoupon :
   norm_num
 
 /-- The signed collateral available from date 1 on is 2 received or 1 posted. -/
-def sampleMargin (t : ℝ≥0) (b : Bool) : ℝ := if 1 ≤ t then (if b then 2 else -1) else 0
+noncomputable def sampleMargin (t : ℝ≥0) (b : Bool) : ℝ := if 1 ≤ t then (if b then 2 else -1) else 0
 
 /-- With counterparty default in the high state and bank default in the low state,
 the first-to-default adjustment after offset of collateral is −1/4. -/

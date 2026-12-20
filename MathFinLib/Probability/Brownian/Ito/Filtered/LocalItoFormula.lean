@@ -123,6 +123,7 @@ private theorem isStop_coeffStop (hb : ∀ i j, StronglyAdapted ℱ (b i j))
     (isClosed_Ici (a := (n : ℝ)))
   exact isStop_cap hh T
 
+omit mΩ in
 private theorem coeff_le_of_le_coeffStop (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
     (n : ℕ) {ω : Ω} {t : ℝ≥0} (ht₀ : 0 < t) (ht : t ≤ coeffStop T b n ω) (i : ι) (j : J) :
     |b i j t ω| ≤ n := by
@@ -151,6 +152,7 @@ private theorem coeff_le_of_le_coeffStop (hbCont : ∀ i j ω, Continuous fun t 
   exact (Finset.single_le_sum (f := fun l ↦ ∑ k, |b l k t ω|)
     (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Finset.mem_univ i)).trans hn
 
+omit mΩ in
 private theorem exists_coeffStop_eq (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω) (ω : Ω) :
     ∃ n, coeffStop T b n ω = T := by
   have hCont : ContinuousOn (fun t ↦ coeffAmplitude b t ω) (Set.Icc 0 T) :=
@@ -232,7 +234,8 @@ theorem ito_formula_localState (hB : IsBrownianFamily B ℱ μ)
       Function.uncurry (fun s ω ↦ wN n i s ω * bN n i j s ω) := by
     filter_upwards [coeFn_mulKernel T (hwN n i).pred (hwN n i).bdd (φ n i j),
       coeFn_truncKernel (μ := μ) T (hGood i j) n] with p h₁ h₂
-    rw [h₁, h₂] <;> rfl
+    rw [h₁, h₂]
+    rfl
   have hInt (n : ℕ) (i : ι) (j : J) : ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ τ n ω →
       localItoMod (hB.filtered j) (hW i j) t ω =
         itoContinuousMod T (hB.filtered j).measurable_eval (φN n i j) t ω := by
@@ -258,7 +261,8 @@ theorem ito_formula_localState (hB : IsBrownianFamily B ℱ μ)
   · refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
     rw [show (fun l ↦ YN n l s ω) = fun l ↦ Y l s ω from
       (funext (h₁ n s (hs.2.trans ht) (hs.2.trans hτ))).symm]
-    simp only [fun i j ↦ (hClip n i j hs.1 (hs.2.trans hτ)).symm] <;> rfl
+    simp only [fun i j ↦ (hClip n i j hs.1 (hs.2.trans hτ)).symm]
+    rfl
   · exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ (h₂ n i j t ht hτ).symm
 
 /-- Itô's formula for an arbitrary spatial `C²` function of the locally integrated state.
@@ -296,6 +300,7 @@ theorem ito_formula_localState_contDiff (hB : IsBrownianFamily B ℱ μ)
   refine ⟨hW, ?_, ?_⟩
   · change IsStronglyPredictable ℱ M
     rw [IsStronglyPredictable]
+    letI : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
     exact StronglyMeasurable.limUnder fun n ↦
       Finset.stronglyMeasurable_fun_sum _ fun i _ ↦
         Finset.stronglyMeasurable_fun_sum _ fun j _ ↦
@@ -325,6 +330,7 @@ theorem ito_formula_localState_contDiff (hB : IsBrownianFamily B ℱ μ)
     refine h.trans (congrArg (· + G n t ω) (congrArg (f (fun i ↦ y i ω) + ·) ?_))
     refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
     have hev := hNear s (hs.2.trans ht)
+    dsimp only [Y] at hev ⊢
     simp only [pd, pd2, hev.fderiv.fderiv_eq (𝕜 := ℝ), hev.fderiv_eq]
   have hStable (n : ℕ) (hn : N ≤ n) (t : ℝ≥0) (ht : t ≤ T) : G n t ω = G N t ω :=
     add_left_cancel ((hEq n hn t ht).symm.trans (hEq N le_rfl t ht))

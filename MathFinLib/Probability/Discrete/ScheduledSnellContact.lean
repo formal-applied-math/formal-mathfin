@@ -83,8 +83,9 @@ theorem measurableSet_le_snellContactOn (hZ : Adapted 𝓕 Z) (N n : ℕ) :
     MeasurableSet[𝓕 n] {ω | n ≤ snellContactOn P 𝓕 E Z N ω} := by
   let τ := snellContactOn P 𝓕 E Z N
   have he : {ω | n ≤ τ ω} = {ω | (n : WithTop ℕ) ≤ (τ ω : WithTop ℕ)} := by
-    ext ω
-    exact WithTop.coe_le_coe.symm
+    refine Set.ext fun ω ↦ ?_
+    change n ≤ τ ω ↔ (n : WithTop ℕ) ≤ (τ ω : WithTop ℕ)
+    exact (WithTop.coe_le_coe : (n : WithTop ℕ) ≤ (τ ω : WithTop ℕ) ↔ n ≤ τ ω).symm
   change MeasurableSet[𝓕 n] {ω | n ≤ τ ω}
   rw [he]
   exact (snellContactOn_stopping (P := P) (E := E) hZ N).measurableSet_ge_of_countable n

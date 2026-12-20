@@ -103,7 +103,8 @@ private lemma energy_eq (t : ℝ≥0) (ω : Ω) :
     tauto
   rw [energy, timeMeasureT, Measure.restrict_restrict measurableSet_Iic, hband]
 
-@[simp] theorem energy_zero (ω : Ω) : energy T σ 0 ω = 0 := by
+@[simp] omit mΩ in
+theorem energy_zero (ω : Ω) : energy T σ 0 ω = 0 := by
   rw [energy_eq, min_eq_left zero_le, Set.Ioc_self, setIntegral_empty]
 
 theorem energy_monotone (hσ : PathwiseSquareIntegrable ℱ T σ) (ω : Ω) :
@@ -166,6 +167,7 @@ private theorem coe_energyStop (n : ℕ) (ω : Ω) :
       min (T : WithTop ℝ≥0) (hittingAfter (energy T σ) (Set.Ici ((n : ℝ) + 1)) 0 ω) :=
   coe_untopA_min _ _
 
+omit mΩ in
 theorem energyStop_le (n : ℕ) (ω : Ω) : energyStop T σ n ω ≤ T :=
   WithTop.coe_le_coe.mp ((coe_energyStop (T := T) (σ := σ) n ω).le.trans (min_le_left _ _))
 
@@ -337,9 +339,9 @@ theorem martingale_stoppedLocalItoMod_of_le_energyStop (hB : IsFilteredPreBrowni
   let ψ := stopKernel T hτ φ
   have hMart := martingale_min_of_martingale
     (CommonProcessGeneral.itoProcess_martingale hB T hB.measurable_eval ψ) T
-  refine hMart.congr_ae
-    ((localItoMod_isStronglyPredictable hB hBc hσ).isStronglyProgressive
-      .stronglyAdapted_stoppedProcess hτ.isStoppingTime) fun t ↦ ?_
+  refine hMart.congr_ae (IsStronglyProgressive.stronglyAdapted_stoppedProcess
+    (localItoMod_isStronglyPredictable hB hBc hσ).isStronglyProgressive hτ.isStoppingTime)
+    fun t ↦ ?_
   let r := min t T
   have hr : r ≤ T := min_le_right _ _
   filter_upwards [CommonProcessGeneral.itoProcess_ae_eq hB T hB.measurable_eval ψ r,

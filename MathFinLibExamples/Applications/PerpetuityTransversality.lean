@@ -74,7 +74,8 @@ private theorem ac : P ≪ Q := poisson_ac 2 one_pos
 private theorem atom_ratio (n : ℕ) : P.real {n} = (Real.exp (-1) * 2 ^ n) * Q.real {n} := by
   have hExp : Real.exp (-2) = Real.exp (-1) * Real.exp (-1) := by
     rw [← Real.exp_add]
-    congr 1 <;> norm_num
+    congr 1
+    norm_num
   simp only [P, Q, poissonMeasure_real_singleton, NNReal.coe_ofNat, NNReal.coe_one, one_pow,
     mul_one, hExp]
   ring
@@ -104,7 +105,8 @@ private theorem geometric_inputs (μ : Measure ℕ) [IsProbabilityMeasure μ] {b
     rw [show payout (n + 1) + firm b (n + 1) =
       (fun _ ↦ (1 / 2 : ℝ) ^ n + b) from by
         funext ω
-        simp [payout, firm, Pi.add_apply, pow_succ] <;> ring,
+        simp [payout, firm, Pi.add_apply, pow_succ]
+        ring,
       condExp_const (information.le n)]
     rfl
 
@@ -117,7 +119,7 @@ theorem discountedGains_priced (b : ℝ) (hb : 0 ≤ b) (T : ℕ) :
   refine (isEMM_discountedGains_iff (r := fun _ ↦ 0) hEquiv (fun _ _ ↦ by norm_num)
     (fun _ _ ↦ integrable_const _) (fun _ _ ↦ integrable_const _)
     (fun _ _ ↦ measurable_const) (fun _ _ ↦ measurable_const)).2 fun n _ ↦ ?_
-  simpa using (geometric_inputs Q hb).step n
+  simpa only [add_zero, one_smul] using (geometric_inputs Q hb).step n
 
 private theorem geometric_tv :
     RiskNeutralTransversality Q information 1 (firm 0) := by
@@ -134,7 +136,8 @@ private theorem geometric_ui : UnifIntegrable (firm 0) 1 P := by
     unifIntegrable_const le_rfl ENNReal.one_ne_top (memLp_const 1)
   refine hu.ae_mono (fun _ ↦ (integrable_const _).aestronglyMeasurable)
     (fun n ↦ ae_of_all _ fun _ ↦ ?_)
-  rw [firm, add_zero, Real.norm_of_nonneg (by positivity), Real.norm_one]
+  change ‖(1 / 2 : ℝ) ^ n + 0‖ ≤ ‖(1 : ℝ)‖
+  rw [add_zero, Real.norm_of_nonneg (by positivity), Real.norm_one]
   exact pow_le_one₀ (by norm_num) (by norm_num)
 
 /-- The value of all future payments under the subjective law is the geometric
@@ -150,7 +153,11 @@ theorem subjective_perpetuity (t : ℕ) :
       ⟨by simp, by simp, by simpa using (show 0 ≤ firm 0 n ω by unfold firm; positivity)⟩)
     (fun n ↦ by simpa using hq.value_integrable n) (fun n ↦ by simpa using hp.value_integrable n)
     (by simpa using hp.value_adapted) (fun n ↦ by simpa using hp.cashflow_integrable n)
-    (fun n ↦ by simpa using hp.cashflow_nonneg n) (fun n ↦ by simpa using hp.step n)
+    (fun n ↦ by
+      filter_upwards [hp.cashflow_nonneg n] with ω hω
+      change 0 ≤ payout (n + 1) ω at hω
+      simpa only [Pi.one_apply, div_one] using hω)
+    (fun n ↦ by simpa using hp.step n)
     geometric_tv (by simpa using geometric_ui) t
   simpa only [Pi.one_apply, div_one] using hh
 
@@ -181,6 +188,7 @@ theorem transversalInitialValue {V : ℕ → ℕ → ℝ}
     (hTV : RiskNeutralTransversality Q information 1 V) :
     V 0 =ᵐ[Q] fun _ ↦ 1 := by
   have h := hV.transversal_unique (geometric_inputs Q (b := 0) le_rfl) hTV geometric_tv 0
-  simpa only [firm, pow_zero, add_zero] using h
+  filter_upwards [h] with ω hω
+  simpa only [firm, pow_zero, add_zero] using hω
 
 end MathFinLib.Examples.PerpetuityTransversality

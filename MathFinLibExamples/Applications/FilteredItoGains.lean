@@ -22,8 +22,8 @@ same exposures under two filtrations.
 
 Two further applications use the Itô formula. A function with vanishing Itô drift has the same
 expected value at the rational-grid exit time as at a possibly random start, provided its initial
-value is integrable and the coefficients have the predictable `L²` kernels of `ItoProcFrom`. A bounded
-solution of the backward heat equation evaluated along an ordinary Brownian motion yields a true
+value is integrable and the coefficients have the predictable `L²` kernels of `ItoProcFrom`.
+A bounded solution of the backward heat equation evaluated along an ordinary Brownian motion yields a true
 martingale after subtracting its time-zero value, in the Brownian natural filtration.
 -/
 
@@ -135,9 +135,8 @@ theorem expectedCapital_atExit {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω
     (fun _ j ↦ hb j) (fun _ j ↦ hφ j)
   have hp : ∀ i k x, pd2 (⇑p) i k x = 0 := by
     intro i k x
-    have hp' : fderiv ℝ (⇑p) = fun _ ↦ p := funext fun _ ↦ p.fderiv
-    rw [pd2, hp', fderiv_const]
-    rfl
+    have hp' : fderiv ℝ (⇑p) = Function.const (Unit → ℝ) p := funext fun _ ↦ p.fderiv
+    simp only [pd2, hp', fderiv_const, ContinuousLinearMap.zero_apply]
   have h := expectedPayoff_atExit hB hBc hY (p.contDiff : ContDiff ℝ 2 p) n hyInt
     (fun t _ ω ↦ by simp [hp])
   simpa only [p, ContinuousLinearMap.proj_apply, AdaptedDrift.driftPath, integral_zero,
