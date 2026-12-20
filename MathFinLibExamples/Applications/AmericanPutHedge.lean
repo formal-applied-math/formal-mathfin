@@ -17,26 +17,28 @@ is worth nine fifths. At the up node, waiting is worth three tenths and exercise
 
 `marketPrice_and_leastHedgingCapital` checks the price against the `Market` API and identifies
 `39 / 50` as the least initial capital of a consuming hedge. `maturityOnly_price` gives
-`27 / 50` when exercise is confined to maturity. `bermudan_put_hedge` checks
-the schedule allowing exercise at date one or two. It gives a hedge at the same price and
-shows that the gains portfolio pays the exercise reward at the first permitted contact.
+`27 / 50` when exercise is confined to maturity, and `maturityOnly_hedge` obtains a replicating
+portfolio at that price with zero withdrawals. `bermudan_put_hedge` checks the schedule allowing
+exercise at date one or two. It gives a hedge at `39 / 50` and shows that the gains portfolio pays
+the exercise reward at the first permitted contact.
 
 ## What the library supplies
 
 * `americanPrice_isLeast_exerciseSuperhedge` and `americanPrice_market_europeanPutPayoff`.
 * `bermudanPrice_hedgeWithConsumption`, `snellContactOn_spec` and the one-period Bellman equations.
+* `IsEMM.exists_exerciseSuperhedge_of_isCompleteMarket` for the maturity-only hedge.
 
 ## Source
 
 The two-step market and strike are illustrative. The American hedge follows Shreve,
-*Stochastic Calculus for Finance I*, Theorems 4.4.2–4.4.4 and (4.4.14)–(4.4.15).
+*Stochastic Calculus for Finance I*, Theorems 4.4.2–4.4.5 and (4.4.14)–(4.4.15).
 -/
 
 @[expose] public section
 
 namespace MathFinLibExamples.AmericanPutHedge
 
-open MathFinLib MathFinLib.Contracts MeasureTheory
+open MathFinLib MathFinLib.Contracts MeasureTheory ProbabilityTheory
 open scoped NNReal
 
 /-- The per-step log growth rate of the cash account. -/
@@ -94,6 +96,39 @@ theorem maturityOnly_price : binomialPrice (3 / 2) (1 / 2) rate payoff 2 6 = 27 
     binomialPrice_succ_eq_onePeriod _ _ _ _ 0, binomialPrice_succ_eq_onePeriod _ _ _ _ 0]
   norm_num [binomialOptionPriceOnePeriod_eq_formula, discount_rate, sample_upProbability_real,
     payoff, max_def]
+
+/-- With exercise confined to maturity, capital `27 / 50` funds exact delivery with no
+withdrawals at any date through maturity. -/
+theorem maturityOnly_hedge :
+    let Z := binomialExerciseReward 6 (3 / 2) (1 / 2) rate payoff
+    ∃ φ C, IsExerciseSuperhedge flipFiltration (discountedSpot 6 (3 / 2) (1 / 2) rate)
+      ∅ Z 2 (27 / 50) φ C ∧ (∀ n ≤ 2, C n = 0) ∧
+      ∀ ω, 27 / 50 + martingaleTransform φ (discountedSpot 6 (3 / 2) (1 / 2) rate) 2 ω = Z 2 ω := by
+  intro Z
+  letI : IsProbabilityMeasure law := by unfold law; infer_instance
+  have hq₀ : 0 < (3 / 4 : ℝ≥0) := by norm_num
+  have hq₁ : (3 / 4 : ℝ≥0) < 1 := by norm_num
+  have hQ : IsEMM flipFiltration law (discountedSpot 6 (3 / 2) (1 / 2) rate) 2 law :=
+    .of_martingale (martingale_discountedSpot sample_noArbitrage 6 hq₁.le sample_upProbability)
+      .rfl .rfl 2
+  have hcomplete := isCompleteMarket_discountedSpot_flipFiltration sample_noArbitrage
+    (by norm_num : (6 : ℝ) ≠ 0) hq₁.le sample_upProbability law 2
+  have hZ (n : ℕ) : PathAdaptedAt n (Z n) :=
+    binomialExerciseReward_pathAdaptedAt 6 (3 / 2) (1 / 2) rate payoff n
+  have ha : Adapted flipFiltration Z := fun n ↦
+    (stronglyMeasurable_flipFiltration_iff.2 (hZ n)).measurable
+  have hzero : snellEnvelope law flipFiltration ∅ Z 2 0 = fun _ ↦ (27 / 50 : ℝ) := by
+    rw [← maturityOnly_price]
+    exact snellEnvelope_binomialExerciseReward_zero hq₀ hq₁ sample_upProbability 6 payoff ∅ 2
+  let C := -predictablePart (snellEnvelope law flipFiltration ∅ Z 2) flipFiltration law
+  obtain ⟨φ, hH, -, hcontact⟩ := hQ.exists_exerciseSuperhedge_of_isCompleteMarket hcomplete ha
+    (fun n ↦ (hZ n).integrable law) (coinFlipMeasure_eq_empty_of_flipFiltration_null hq₀ hq₁ 2) hzero
+  have hdelivery (ω : ℕ → Bool) : (∀ n ≤ 2, C n ω = 0) ∧
+      27 / 50 + martingaleTransform φ (discountedSpot 6 (3 / 2) (1 / 2) rate) 2 ω = Z 2 ω := by
+    have heligible := (snellContactOn_spec (P := law) (𝓕 := flipFiltration) (E := ∅) (Z := Z) 2 ω).1
+    have ht := heligible.resolve_left (Set.notMem_empty _)
+    simpa only [ht] using hcontact ω
+  exact ⟨φ, C, hH, fun n hn ↦ funext fun ω ↦ (hdelivery ω).1 n hn, fun ω ↦ (hdelivery ω).2⟩
 
 private theorem two_steps : ⌊((2 : ℝ≥0) : ℝ) / 1⌋₊ = 2 := by
   norm_num

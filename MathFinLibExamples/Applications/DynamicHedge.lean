@@ -16,16 +16,19 @@ The second asset stays at two through the first date and then takes the values o
 three. Cash is the unit of account. The claim pays the strike-two call on the second asset
 if the first asset moved up.
 
-`contingentCall_hedge` checks the hedge state by state. Start with one quarter in capital,
-hold one quarter of the first asset for the first period and, if it moves up, hold one half
-of the second asset for the second period. The payoff at the middle outcome following an
-up move is zero while the hedge has positive wealth there.
+`contingentCall_hedge` checks the hedge state by state. Start with one quarter in capital
+and borrow one quarter to buy one quarter of the first asset. If it moves up, sell the holding
+for three quarters and repay the loan. Use the remaining half and a new loan of one half to
+buy one half of the second asset. If the first asset moves down, its sale covers the loan
+and the hedge carries zero into the second period. The hedge has positive terminal wealth
+at the middle outcome following an up move, where the payoff is zero.
 
 `contingentCall_superhedgingPrice` checks optimality. A martingale law with no middle outcome
 gives expectation one quarter. The terminal hedge bounds the price under every martingale
 law through the martingale-transform identity. `contingentCall_buyAndHoldPrice` checks the
-cost of hedging with fixed holdings. An equal mixture of the all-up and all-down states
-certifies the buy-and-hold cost of one half.
+cost of hedging with fixed holdings. Buy one quarter of each asset for a total cost of one
+using one half in capital and borrowing one half. The equal mixture of the all-up and
+all-down states certifies that the initial capital is minimal.
 
 The same market admits a reserve that pays a debit when the first asset moves up.
 `reserveValue_has_consumption_hedge` applies optional decomposition to its discounted value,
@@ -201,7 +204,7 @@ theorem contingentCall_superhedgingPrice :
 noncomputable def buyAndHoldReturns (i : Fin 2) (ω : State) : ℝ :=
   samplePrices 2 ω i - samplePrices 0 ω i
 
-/-- Holding a quarter of each asset with one half in cash attains the fixed-portfolio
+/-- Holding a quarter of each asset and borrowing one half attains the fixed-portfolio
 superhedging price. The equal mixture of the all-up and all-down states certifies that price. -/
 theorem contingentCall_buyAndHoldPrice :
     superhedgingPrice buyAndHoldReturns contingentCall = 1 / 2 := by

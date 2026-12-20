@@ -837,6 +837,48 @@
         "formalization_status": "full",
         "formalization_scope": "The scheduled extension keeps every trading date. The exercise set is indexed by remaining steps. Payment at maturity is mandatory if the right was not exercised earlier, even for a signed payoff. For the American comparison with Shreve, the terminal payoff is nonnegative. The portfolio and consumption identities hold pointwise on flip paths."
       }
+    },
+    {
+      "id": "mf-scheduled-snell-compensator",
+      "name": "The Scheduled Snell Compensator Through First Contact",
+      "domain": "mathematical_finance",
+      "description": "For an adapted integrable reward and a prescribed schedule with mandatory maturity, the predictable part of the Snell envelope is almost surely nonincreasing and zero through first eligible contact.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Discrete.ScheduledSnellContact\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\n\n/-- The scheduled Snell compensator is nonincreasing and is zero through first contact. -/\ntheorem scheduled_exercise_compensator {Ω : Type*} [MeasurableSpace Ω]\n    {Q : Measure Ω} [IsProbabilityMeasure Q] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›}\n    {E : Set ℕ} {Z : ℕ → Ω → ℝ} (hZ : Adapted 𝓕 Z) (hi : ∀ n, Integrable (Z n) Q) (N : ℕ) :\n    let A := predictablePart (snellEnvelope Q 𝓕 E Z N) 𝓕 Q\n    (∀ᵐ ω ∂Q, Antitone fun n ↦ A n ω) ∧\n    ∀ᵐ ω ∂Q, ∀ n ≤ snellContactOn Q 𝓕 E Z N ω, A n ω = 0 :=\n  ⟨predictablePart_scheduledSnell_antitone hZ hi N,\n    predictablePart_eq_zero_through_snellContactOn hZ hi N⟩\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., §7.2–§7.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.2–§7.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite horizon in discrete time. Both compensator properties are almost sure under the envelope’s probability measure."
+      }
+    },
+    {
+      "id": "mf-complete-market-scheduled-exercise-hedge",
+      "name": "A Scheduled Exercise Hedge in a Complete Market",
+      "domain": "mathematical_finance",
+      "description": "In a complete discrete-time market with deterministic initial Snell value and positive mass on each nonempty terminal-information event, a bounded predictable trading strategy and the negative Doob predictable part reproduce the scheduled Snell envelope. The gross wealth pays the reward at first eligible contact, with zero cumulative consumption through that date.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.ExerciseSuperhedge\n\nopen MathFinLib MeasureTheory ProbabilityTheory\n\n/-- In a complete market with full support on terminal information, the scheduled Snell\nvalue funds an exact consuming hedge and exact payment at first eligible contact. -/\ntheorem scheduled_exercise_complete_market_hedge {Ω F : Type*} [MeasurableSpace Ω]\n    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F] [FiniteDimensional ℝ F]\n    {P Q : Measure Ω} [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›}\n    {S : ℕ → Ω → F} {E : Set ℕ} {Z : ℕ → Ω → ℝ} {N : ℕ} {v : ℝ}\n    (hQ : IsEMM 𝓕 P S N Q) (hc : IsCompleteMarket 𝓕 P S N)\n    (hZ : Adapted 𝓕 Z) (hi : ∀ n, Integrable (Z n) Q)\n    (hfull : ∀ A, MeasurableSet[𝓕 N] A → Q A = 0 → A = ∅)\n    (hzero : snellEnvelope Q 𝓕 E Z N 0 = fun _ ↦ v) :\n    let U := snellEnvelope Q 𝓕 E Z N\n    let C := -predictablePart U 𝓕 Q\n    ∃ φ : ℕ → Ω → F, IsExerciseSuperhedge 𝓕 S E Z N v φ C ∧\n      (∀ n ≤ N, ∀ ω, v + martingaleTransform φ S n ω - C n ω = U n ω) ∧\n      ∀ ω, let τ := snellContactOn Q 𝓕 E Z N ω\n        (∀ n ≤ τ, C n ω = 0) ∧ v + martingaleTransform φ S τ ω = Z τ ω :=\n  IsEMM.exists_exerciseSuperhedge_of_isCompleteMarket hQ hc hZ hi hfull hzero\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., §7.2–§7.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.2–§7.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite time horizon and finite-dimensional discounted asset space with an equivalent martingale measure. The discounted reward is adapted and integrable. Maturity remains eligible for signed rewards. The portfolio and consumption identities are statewise under the terminal-information support assumption."
+      }
     }
   ]
 }
