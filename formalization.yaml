@@ -4,23 +4,23 @@
 # Per-statement informal→Lean map: docs/coverage.md + benchmarks/.
 version: v0.4
 project:
-  name: The Artzner–Delbaen–Eber–Heath representation of coherent risk measures on a finite state space
-  description: "A Lean 4 library of formally verified mathematical finance, built on Mathlib and Rémy Degenne's BrownianMotion package. The declarations registered from this repository are the Artzner–Delbaen–Eber–Heath representation theorem for coherent risk measures on a finite state space — a coherent risk measure is the least upper bound of expected loss over its representing set of probability vectors, obtained by separating a rejected loss from the acceptance cone — together with the coherence of worst-case loss, which witnesses on a nonempty state space that the representation theorem's hypothesis is satisfiable. They sit in a wider corpus covering continuous-time stochastic processes and mathematical finance: the Itô integral and Itô formula, Girsanov's theorem and the equivalent martingale measure, martingale representation and market completeness, SDE existence and uniqueness, the fundamental theorem of asset pricing, and Black–Scholes pricing and its exotics."
+  name: MathFinLib
+  description: A Lean 4 library of formally verified mathematical finance, built on Mathlib and Rémy Degenne's BrownianMotion package. It connects probability and stochastic calculus to markets, contracts and pricing measures. Its results include the terminal representation of square-integrable variables in the natural Brownian filtration, the first fundamental theorem of asset pricing for finitely many risky assets on a filtered probability space over a finite discrete horizon, and the coherent-risk representation on a finite state space. The corpus records the scope and literature source of each entry. The contributor notes and Lean module headers document the authorship of individual developments.
   authors:
     - Raphael Coelho
+    - MathFinLib contributors
   license: Apache-2.0
   responsible_maintainers:
     - Raphael Coelho
 classification:
   arxiv:
-    - q-fin.RM
     - q-fin.MF
+    - math.PR
   msc2020:
-    - 91G70
-    - 46A22
     - 91G20
+    - 91G70
     - 60H05
-    - 46N10
+    - 60G44
 sources:
   - title: Coherent Measures of Risk
     authors:
@@ -34,7 +34,29 @@ sources:
     license: unknown
     author_endorsement: not-contacted
     location: Mathematical Finance 9 (1999) 203-228; doi:10.1111/1467-9965.00068
-    note: "The registered declarations formalize the finite-state case treated in this paper: the four coherence axioms, the representing set of probability vectors, and the representation of the risk measure as a least upper bound of expected loss. The paper's general (infinite-dimensional) statement is not claimed."
+    note: The library formalizes the four coherence axioms, the representing set of probability vectors and the representation of a coherent risk measure as a least upper bound of expected loss on a finite state space.
+  - title: Equivalent martingale measures and no-arbitrage in stochastic securities market models
+    authors:
+      - Robert C. Dalang
+      - Andrew Morton
+      - Walter Willinger
+    id: dalang-morton-willinger-1990
+    type: article
+    relationship: formalizes
+    license: unknown
+    author_endorsement: not-contacted
+    location: Stochastics and Stochastic Reports 29 (1990) 185-201; doi:10.1080/17442509008833613
+    note: The library proves the finite-horizon theorem for a finite-dimensional real discounted price on an arbitrary filtered probability space.
+  - title: Multiple Wiener integral
+    authors:
+      - Kiyosi Itô
+    id: ito-1951-multiple-wiener-integral
+    type: article
+    relationship: formalizes
+    license: unknown
+    author_endorsement: not-contacted
+    location: Journal of the Mathematical Society of Japan 3 (1951) 157-169; doi:10.2969/jmsj/00310157
+    note: The library proves the terminal representation theorem for a one-dimensional Brownian motion and its natural filtration on a finite horizon.
   - title: Stochastic Processes (lecture notes / textbook)
     authors:
       - Yuri F. Saporito
@@ -43,7 +65,7 @@ sources:
     relationship: formalizes
     license: unknown
     author_endorsement: not-contacted
-    note: The spine the wider corpus follows chapter by chapter; not a source for the registered declarations.
+    note: The source the stochastic-processes corpus follows chapter by chapter.
   - title: Standard mathematical-finance literature (Black-Scholes, CRR, Vasicek, Margrabe, FTAP, ...)
     authors: []
     id: standard-mathematical-finance-literature
@@ -71,16 +93,26 @@ status:
       literature_dependencies:
         - statement: Coherent-risk representation on a finite state space (Artzner-Delbaen-Eber-Heath 1999)
           source: artzner-delbaen-eber-heath-1999
-    - declaration: MathFinLib.worstCase_isCoherent
-      file: MathFinLib/Risk/WorstCaseRisk.lean
+    - declaration: MathFinLib.exists_itoIntegral_representation
+      file: MathFinLib/Probability/Brownian/MartingaleRepresentation.lean
       sorry_count: 0
       axioms:
         - propext
         - Classical.choice
         - Quot.sound
       literature_dependencies:
-        - statement: Worst-case loss is a coherent risk measure (witness that the axioms are satisfiable)
-          source: artzner-delbaen-eber-heath-1999
+        - statement: Terminal representation in the natural filtration of one-dimensional Brownian motion
+          source: ito-1951-multiple-wiener-integral
+    - declaration: MathFinLib.noArbitrage_iff_exists_isEMM
+      file: MathFinLib/Pricing/FTAP/DalangMortonWillinger.lean
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      literature_dependencies:
+        - statement: Dalang–Morton–Willinger theorem for finitely many assets on a general probability space
+          source: dalang-morton-willinger-1990
 automation:
   methods:
     - method: copilot
@@ -120,8 +152,7 @@ fidelity:
   divergences: 30 reduced-core (a faithful but reduced formal core of the informal statement) and 19 library-wrappers (a thin restatement consuming a Mathlib/BrownianMotion lemma); 0 placeholders. The reduced-core entries are the honest divergences — each is itemised in docs/coverage.md.
 review:
   status: continuous — an 8-lens values-review panel runs at each proof-content change (docs/values-review.md); cadence machine-enforced by test_values_review_is_current
-  reviewers:
-    - Raphael Coelho
+  reviewers: []
   notes: the review is an upgrade engine (ranked backlog), not a pass/fail gate
 alignment:
   namespace: MathFinLib

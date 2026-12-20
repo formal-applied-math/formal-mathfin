@@ -29,7 +29,7 @@ drift. Breadth is still welcome, but only on the terms below.
 Every module connects to the library (`tests/test_architecture.py`):
 
 * It stands on the library's objects. There is one normal law (`Phi`, `PhiInv`, `quantile`), one
-  `valueAtRisk`, one Black–Scholes price `bsCallFormula`, one numéraire, one bond lemma. Where a new area has
+  `valueAtRisk`, one Black–Scholes call price `bsCallPrice`, one numéraire, one bond lemma. Where a new area has
   its own encoding of an existing object, the two are proved equal.
 * A formula the library can derive is derived, not posited. A cost-of-carry forward comes from
   `forward_price_from_no_arbitrage`; a bond price comes from a pricing measure the library
@@ -55,9 +55,12 @@ The next rungs, each carried by an open issue; the blueprint's
 * **Interest rates.** The CMS convexity adjustment under the payment-date forward measure
   ([#303](https://github.com/formal-applied-math/mathfinlib/issues/303)), then the Heath–Jarrow–Morton drift condition through the stochastic Fubini theorems
   ([#138](https://github.com/formal-applied-math/mathfinlib/issues/138), [#142](https://github.com/formal-applied-math/mathfinlib/issues/142)–[#145](https://github.com/formal-applied-math/mathfinlib/issues/145); [`hjm-program.md`](hjm-program.md)).
-* **Jumps.** A jump-diffusion with jumps, built from the compound Poisson law ([#305](https://github.com/formal-applied-math/mathfinlib/issues/305)), then the
-  Itô–Lévy formula ([#132](https://github.com/formal-applied-math/mathfinlib/issues/132)) and the pricing PIDE ([#133](https://github.com/formal-applied-math/mathfinlib/issues/133)).
-* **Every price through the pricing functional** ([#450](https://github.com/formal-applied-math/mathfinlib/issues/450)): the model families priced as markets.
+* **Jumps.** The compound-Poisson jump-diffusion ([#305](https://github.com/formal-applied-math/mathfinlib/issues/305))
+  supplies the process for the Itô–Lévy formula ([#132](https://github.com/formal-applied-math/mathfinlib/issues/132))
+  and the pricing PIDE ([#133](https://github.com/formal-applied-math/mathfinlib/issues/133)).
+* **Coherence.** The [pricing trunk](architecture.md#the-pricing-trunk) now connects each
+  price in the audited inventory to the shared pricing functional. Connect corpus results to
+  proved nodes and add the intermediate theorems that shorten their dependency paths.
 
 ## What the literature says (2026-11-26)
 

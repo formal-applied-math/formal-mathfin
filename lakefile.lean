@@ -50,36 +50,15 @@ lean_lib MathFinLibTest where
 
 -- Connectors: bridges the library does not prove yet, stated as Lean and closed by `sorry`
 -- (docs/specs/2026-11-08-chain-design.md §3.5). Nothing in `MathFinLib/` imports them. A default
--- target, like `Challenge`, so `lake build` checks that every connector still elaborates.
+-- target so `lake build` checks that every connector still elaborates.
 @[default_target]
 lean_lib MathFinLibFrontier where
   globs := #[.andSubmodules `MathFinLibFrontier]
 
--- Palomar registry submission (https://palomar-registry.org). `Challenge.lean`
--- is the small, Mathlib-only statement of record that a mathematical reader is
--- expected to audit; `Solution.lean` repeats those declarations verbatim and
--- discharges them against `MathFinLib/Risk/`. Comparator
--- (leanprover/comparator, driven by `comparator.json`) checks mechanically that
--- the two agree on the statement and that the proof uses only the three
--- permitted axioms.
---
--- `Challenge.lean` deliberately leaves its two theorems as `sorry`: that is the
--- Comparator contract — the Challenge states, the Solution proves — so `lake
--- build` prints a `declaration uses 'sorry'` warning for those two, and ONLY
--- those two. The library itself remains sorry-free (`MathFinLib/AxiomAudit.lean`
--- and `tests/test_values.py` are the enforced floor). Both are default targets
--- so a change that breaks the submission goes red here rather than at intake.
-@[default_target]
-lean_lib Challenge where
-  roots := #[`Challenge]
-
-@[default_target]
-lean_lib Solution where
-  roots := #[`Solution]
-
--- The further Palomar entries, one folder each (docs/palomar.md): `Palomar/<Entry>/` holds the
--- Mathlib-only `Challenge`, its `Solution` against the library, the entry's `comparator.json` and
--- its `formalization.yaml`. The ADEH entry above predates the layout and stays at the root.
+-- Each Palomar entry has a Mathlib-only Challenge, a Solution proved against the
+-- library, a Comparator configuration and entry metadata (docs/palomar.md).
+-- The Challenge deliberately leaves its theorems as sorry. The Comparator
+-- checks that the Solution proves those statements with the permitted axioms.
 @[default_target]
 lean_lib Palomar where
   globs := #[.submodules `Palomar]

@@ -5,7 +5,7 @@
 version: v0.4
 project:
   name: The martingale representation theorem for Brownian motion
-  description: "The martingale representation theorem for one-dimensional Brownian motion, in terminal form, formalized in Lean 4 on Mathlib. The Itô integral is not taken as a primitive: it is characterized as a continuous linear map from the predictable square-integrable integrands on the horizon (0, T] to the square-integrable random variables, sending the indicator of each predictable rectangle (s, t] x F, with F observable at time s, to the increment B_t - B_s on F. The first registered theorem shows that exactly one such map exists, so the later statements are about the Itô integral itself; the second is the Itô isometry. The third is the representation theorem: for a process with the finite-dimensional laws of Brownian motion, measurable coordinates and continuous paths, every square-integrable random variable that is measurable for the natural filtration at the horizon, up to a null set, is almost surely its mean plus the Itô integral of an integrand, and that integrand is unique up to a null predictable set. The process form of the theorem and the local-martingale form are not claimed in the registered statements. The proof identifies the range of the Itô isometry by the totality of step-integrand Doléans exponentials in the square-integrable variables of the Brownian filtration. The development sits in mathfinlib, a library of formally verified mathematical finance built on Mathlib and Rémy Degenne's BrownianMotion package."
+  description: "The martingale representation theorem for one-dimensional Brownian motion, in terminal form, formalized in Lean 4 on Mathlib. The Itô integral is not taken as a primitive: it is characterized as a continuous linear map from the predictable square-integrable integrands on the horizon (0, T] to the square-integrable random variables, sending the indicator of each predictable rectangle (s, t] x F, with F observable at time s, to the increment B_t - B_s on F. The first compared theorem shows that exactly one such map exists, so the later statements are about the Itô integral itself; the second is the Itô isometry. The third is the representation theorem: for a process with the finite-dimensional laws of Brownian motion, measurable coordinates and continuous paths, every square-integrable random variable that is measurable for the natural filtration at the horizon, up to a null set, is almost surely its mean plus the Itô integral of an integrand, and that integrand is unique up to a null predictable set. The process form of the theorem and the local-martingale form are not claimed in the compared statements. The proof identifies the range of the Itô isometry by the totality of step-integrand Doléans exponentials in the square-integrable variables of the Brownian filtration. The development sits in mathfinlib, a library of formally verified mathematical finance built on Mathlib and Rémy Degenne's BrownianMotion package."
   authors:
     - Raphael Coelho
   license: Apache-2.0
@@ -29,7 +29,7 @@ sources:
     license: unknown
     author_endorsement: not-contacted
     location: Journal of the Mathematical Society of Japan 3 (1951) 157-169; doi:10.2969/jmsj/00310157
-    note: The representation of square-integrable functionals of Brownian motion as their mean plus an Itô integral goes back to this paper's chaos expansion. The registered theorem is the terminal form for one-dimensional Brownian motion on a finite horizon and its natural filtration.
+    note: The representation of square-integrable functionals of Brownian motion as their mean plus an Itô integral goes back to this paper's chaos expansion. The compared theorem is the terminal form for one-dimensional Brownian motion on a finite horizon and its natural filtration.
   - title: Brownian Motion and Stochastic Calculus
     authors:
       - Ioannis Karatzas
@@ -109,8 +109,7 @@ fidelity:
   divergences: 30 reduced-core (a faithful but reduced formal core of the informal statement) and 19 library-wrappers (a thin restatement consuming a Mathlib/BrownianMotion lemma); 0 placeholders. The reduced-core entries are the honest divergences — each is itemised in docs/coverage.md.
 review:
   status: continuous — an 8-lens values-review panel runs at each proof-content change (docs/values-review.md); cadence machine-enforced by test_values_review_is_current
-  reviewers:
-    - Raphael Coelho
+  reviewers: []
   notes: the review is an upgrade engine (ranked backlog), not a pass/fail gate
 alignment:
   namespace: MathFinLib

@@ -466,10 +466,9 @@ def _main_result_rows(results: list) -> list:
 
 
 def build_entry_doc(root: str, entry: dict) -> dict:
-    """The document of one further Palomar entry: the repository's, with the entry's own title,
-    abstract, classification, sources and main results."""
+    """The library document with the entry's authors, title, abstract, classification and results."""
     doc = build_doc(root)
-    doc["project"] = {**doc["project"], "name": entry["name"],
+    doc["project"] = {**doc["project"], "name": entry["name"], "authors": entry["authors"],
                       "description": " ".join(entry["description"].split())}
     cls = entry.get("classification", {})
     doc["classification"] = {"arxiv": cls.get("arxiv", []), "msc2020": cls.get("msc2020", [])}

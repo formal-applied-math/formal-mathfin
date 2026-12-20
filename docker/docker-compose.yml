@@ -98,13 +98,7 @@ services:
       # into the container with no rebuild.
       - ../MathFinLib:/app/MathFinLib
       - ../MathFinLib.lean:/app/MathFinLib.lean
-      # Palomar registry targets. `lakefile.lean` declares `lean_lib Challenge`
-      # and `lean_lib Solution` (added on main 2026-08-20), so without these two
-      # mounts every containerised `lake build` fails with "some modules have bad
-      # imports" — the lakefile is mounted but the files it names are not. CI is
-      # unaffected because it checks out the whole repo.
-      - ../Challenge.lean:/app/Challenge.lean
-      - ../Solution.lean:/app/Solution.lean
+      # The two Lake targets for comparator modules.
       - ../Palomar:/app/Palomar
       - ../Catedra:/app/Catedra
       # The `MathFinLibExamples` and `MathFinLibTest` default targets, for the same reason.
@@ -164,13 +158,7 @@ services:
       - ../tools:/app/tools:ro
       - ../MathFinLib:/app/MathFinLib
       - ../MathFinLib.lean:/app/MathFinLib.lean
-      # Palomar registry targets. `lakefile.lean` declares `lean_lib Challenge`
-      # and `lean_lib Solution` (added on main 2026-08-20), so without these two
-      # mounts every containerised `lake build` fails with "some modules have bad
-      # imports" — the lakefile is mounted but the files it names are not. CI is
-      # unaffected because it checks out the whole repo.
-      - ../Challenge.lean:/app/Challenge.lean
-      - ../Solution.lean:/app/Solution.lean
+      # The two Lake targets for comparator modules.
       - ../Palomar:/app/Palomar
       - ../Catedra:/app/Catedra
       # The `MathFinLibExamples` and `MathFinLibTest` default targets, for the same reason.
