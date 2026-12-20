@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1707 MathFinLib constants, 30 upstream). Citations
+corpus (1710 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -465,6 +465,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.isPricingMeasure_riskNeutral
 
+/-- info: 'MathFinLib.Contracts.BlackScholes.knockOutValue_eq_heynenKatA' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.knockOutValue_eq_heynenKatA
+
 /-- info: 'MathFinLib.Contracts.BlackScholes.market' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.market
@@ -552,6 +556,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Contracts.BlackScholes.value_chooser_physical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.value_chooser_physical
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall_dividends_eq_image' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall_dividends_eq_image
 
 /-- info: 'MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall_eq_image' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1649,9 +1657,17 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsNormalizedCallPrice.stripTail_le
 
+/-- info: 'MathFinLib.IsPoissonProcess.embedded_ruin_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonProcess.embedded_ruin_le
+
 /-- info: 'MathFinLib.IsPoissonProcess.interarrival_iid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsPoissonProcess.interarrival_iid
+
+/-- info: 'MathFinLib.IsPoissonProcess.ruin_eq_embedded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonProcess.ruin_eq_embedded
 
 /-- info: 'MathFinLib.ItoFormulaAdapted.adaptedItoProcess_ae_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3496,10 +3512,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.covered_interest_parity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.covered_interest_parity
-
-/-- info: 'MathFinLib.cramerLundberg_embedded_ruin_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.cramerLundberg_embedded_ruin_le
 
 /-- info: 'MathFinLib.cramerLundberg_ruin_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

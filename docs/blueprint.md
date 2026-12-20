@@ -179,6 +179,7 @@ graph TD
   dcfRecombiningCashFlow["Martingale cash flows on a recombining trinomial tree"]:::proved
   dcfValuation["Finite-horizon discounted cash-flow valuation"]:::proved
   dmwMultiAsset["Dalang–Morton–Willinger for several assets"]:::proved
+  embeddedRuinBound["Lundberg's inequality for the embedded walk"]:::proved
   entropicRiskCertaintyEquivalent["Entropic risk is the certainty equivalent of exponential utility"]:::proved
   expectedUtilityAxioms["Expected utility satisfies independence and continuity"]:::proved
   expectedUtilityIntegral["Expected utility is the integral against the lottery"]:::proved
@@ -199,7 +200,6 @@ graph TD
   levyCharacterization["Lévy's characterization of Brownian motion"]:::proved
   lifeInsuranceEpv["Whole-life insurance and the life annuity-due: A = 1 − d ä"]:::proved
   longstaffSchwartzPopulation["Population Longstaff-Schwartz convergence"]:::proved
-  lundbergRuinBound["Lundberg ruin bound"]:::proved
   mackChainLadder["Mack's model: the chain-ladder predictions are a martingale"]:::proved
   markovPathLaw["Ionescu–Tulcea theorem: the law of a Markov chain"]:::proved
   markowitzKktNecessity["Markowitz first-order conditions are necessary"]:::proved
@@ -300,6 +300,7 @@ graph TD
   localMartingaleIffZeroDrift["A drift plus a local martingale is a local martingale iff the drift vanishes"]:::proved
   logUtilityAcceptance["Acceptance sets from expected utility"]:::proved
   lpPositionPrice["An AMM liquidity position is a contract"]:::proved
+  lundbergRuinBound["Lundberg ruin bound"]:::proved
   marginalUtilityIsSdf["Marginal utility is the stochastic discount factor of a complete market"]:::proved
   margrabe["Margrabe's exchange option formula"]:::proved
   marketCallPriceNormalized["A pricing measure gives a normalised call price function"]:::proved
@@ -313,6 +314,7 @@ graph TD
   monteCarloPricing["Monte Carlo pricing of a measurable European payoff"]:::proved
   novikovGirsanov["Girsanov's theorem under Novikov's condition"]:::proved
   physicalMeasurePricing["Black–Scholes pricing under the physical measure"]:::proved
+  poissonRuin["Lundberg's inequality from Poisson arrivals"]:::proved
   potentialFutureExposure["Potential future exposure"]:::proved
   putCallParity["Put-call parity"]:::proved
   reflectedOuHalfNormal["Reflected Ornstein–Uhlenbeck law at a fixed time"]:::proved
@@ -340,7 +342,7 @@ graph TD
   americanPutPremium["American put early-exercise premium"]:::proved
   blackScholesMarket["Black–Scholes is a market"]:::proved
   bsCall["The Black–Scholes price of a call in the Black–Scholes market"]:::proved
-  continuousDownOutCall["The continuously monitored down-and-out Black–Scholes call"]:::proved
+  continuousDownOutValue["Reflection and the continuously monitored cashflow"]:::proved
   crrMarketCallLimit["The CRR market call price converges to the Black–Scholes price"]:::proved
   dcfMarketPriceAt["DCF and the conditional market pricing functional"]:::proved
   empiricalCdfStrongLaw["Strong law for the empirical distribution function"]:::proved
@@ -386,10 +388,13 @@ graph TD
   bsAmericanMarket["The Black–Scholes market's American put is the canonical American put"]:::proved
   bsDeltaHedge["Black–Scholes delta hedging"]:::proved
   bsPricingMeasureL2["Uniqueness of the Black–Scholes pricing measure among square-integrable densities"]:::proved
+  continuousDownOutCall["The continuously monitored down-and-out Black–Scholes call"]:::proved
+  dividendDownOutCall["Barrier reflection with a continuous dividend yield"]:::proved
   fisslerZiegel["A strictly consistent score for value at risk and expected shortfall"]:::proved
   gaussianExpectedShortfall["Expected shortfall of a Gaussian loss"]:::proved
   glostenMilgromQuote["Glosten–Milgrom bid and ask quotes"]:::proved
   hestonBsMarketLimit["As vol-of-vol vanishes the Heston transform is a Black–Scholes price"]:::proved
+  heynenKatIndependent["Heynen–Kat two-asset options with independent drivers"]:::proved
   insuredMarket["The insured market and its Esscher pricing measure"]:::proved
   itoFormula2d["Two-process Itô formula"]:::proved
   itoProductRule["Itô's product rule"]:::proved
@@ -604,6 +609,8 @@ graph TD
   dcfFiniteContinuation --> dcfValuation
   emm --> dmwMultiAsset
   martingaleTransform --> dmwMultiAsset
+  lundbergAdjustmentCoefficient --> embeddedRuinBound
+  exponentialMartingaleIndependentIncrements --> embeddedRuinBound
   expectedUtility --> entropicRiskCertaintyEquivalent
   expectedUtility --> expectedUtilityAxioms
   expectedUtility --> expectedUtilityIntegral
@@ -634,8 +641,6 @@ graph TD
   contractValue --> lifeInsuranceEpv
   survivalFunction --> lifeInsuranceEpv
   snellEnvelope --> longstaffSchwartzPopulation
-  lundbergAdjustmentCoefficient --> lundbergRuinBound
-  exponentialMartingaleIndependentIncrements --> lundbergRuinBound
   chainLadderPrediction --> mackChainLadder
   emm --> mackChainLadder
   markovPathMeasure --> markovPathLaw
@@ -967,6 +972,8 @@ graph TD
   market --> lpPositionPrice
   pricingFunctional --> lpPositionPrice
   v3PositionValue --> lpPositionPrice
+  lundbergAdjustmentCoefficient --> lundbergRuinBound
+  embeddedRuinBound --> lundbergRuinBound
   contract --> marginalUtilityIsSdf
   contractValue --> marginalUtilityIsSdf
   market --> marginalUtilityIsSdf
@@ -1038,6 +1045,10 @@ graph TD
   contract --> physicalMeasurePricing
   contractValue --> physicalMeasurePricing
   gbm --> physicalMeasurePricing
+  lundbergAdjustmentCoefficient --> poissonRuin
+  poissonProcess --> poissonRuin
+  embeddedRuinBound --> poissonRuin
+  poissonInterarrivalIid --> poissonRuin
   gaussianValueAtRisk --> potentialFutureExposure
   quantile --> potentialFutureExposure
   valueAtRisk --> potentialFutureExposure
@@ -1162,17 +1173,16 @@ graph TD
   standardNormalCdf --> bsCall
   girsanovBrownianCharacterisation --> bsCall
   physicalMeasurePricing --> bsCall
-  blackScholesLaw --> continuousDownOutCall
-  brownianMotion --> continuousDownOutCall
-  brownianNaturalFiltration --> continuousDownOutCall
-  bsCallPrice --> continuousDownOutCall
-  commonFiltrationItoIntegral --> continuousDownOutCall
-  continuousDoleansExponential --> continuousDownOutCall
-  contract --> continuousDownOutCall
-  contractValue --> continuousDownOutCall
-  gbm --> continuousDownOutCall
-  standardNormalCdf --> continuousDownOutCall
-  girsanovBrownianCharacterisation --> continuousDownOutCall
+  blackScholesLaw --> continuousDownOutValue
+  brownianMotion --> continuousDownOutValue
+  brownianNaturalFiltration --> continuousDownOutValue
+  commonFiltrationItoIntegral --> continuousDownOutValue
+  continuousDoleansExponential --> continuousDownOutValue
+  contract --> continuousDownOutValue
+  contractValue --> continuousDownOutValue
+  gbm --> continuousDownOutValue
+  standardNormalCdf --> continuousDownOutValue
+  girsanovBrownianCharacterisation --> continuousDownOutValue
   blackScholesLaw --> crrMarketCallLimit
   bsCallPrice --> crrMarketCallLimit
   coinFlipMeasure --> crrMarketCallLimit
@@ -1500,6 +1510,22 @@ graph TD
   exponentialMartingaleIndependentIncrements --> bsPricingMeasureL2
   girsanovBrownianCharacterisation --> bsPricingMeasureL2
   isometryExtension --> bsPricingMeasureL2
+  blackScholesLaw --> continuousDownOutCall
+  brownianMotion --> continuousDownOutCall
+  bsCallPrice --> continuousDownOutCall
+  contract --> continuousDownOutCall
+  contractValue --> continuousDownOutCall
+  gbm --> continuousDownOutCall
+  standardNormalCdf --> continuousDownOutCall
+  continuousDownOutValue --> continuousDownOutCall
+  blackScholesLaw --> dividendDownOutCall
+  brownianMotion --> dividendDownOutCall
+  bsCallPrice --> dividendDownOutCall
+  contract --> dividendDownOutCall
+  contractValue --> dividendDownOutCall
+  gbm --> dividendDownOutCall
+  standardNormalCdf --> dividendDownOutCall
+  continuousDownOutValue --> dividendDownOutCall
   expectedShortfall --> fisslerZiegel
   quantile --> fisslerZiegel
   valueAtRisk --> fisslerZiegel
@@ -1529,6 +1555,12 @@ graph TD
   pricingMeasure --> hestonBsMarketLimit
   blackScholesMarket --> hestonBsMarketLimit
   girsanovBrownianCharacterisation --> hestonBsMarketLimit
+  blackScholesLaw --> heynenKatIndependent
+  brownianMotion --> heynenKatIndependent
+  contract --> heynenKatIndependent
+  contractValue --> heynenKatIndependent
+  standardNormalCdf --> heynenKatIndependent
+  runningMinimumDrift --> heynenKatIndependent
   market --> insuredMarket
   pricingMeasure --> insuredMarket
   oneDateMarket --> insuredMarket
@@ -2055,6 +2087,7 @@ graph TD
   relaxedControlledDiffusion --> timeInconsistentEquilibrium
   margrabe --> twoAssetOptionFormulas
   bsCall --> twoAssetOptionFormulas
+  heynenKatIndependent --> twoAssetOptionFormulas
   completeMixability --> uniformConvexCompleteMixability
   frechetHoeffding --> uniformConvexCompleteMixability
   bsCall --> varianceGammaCall
@@ -2188,6 +2221,7 @@ graph TD
 | `thm:dcf-recombining-cash-flow` Martingale cash flows on a recombining trinomial tree | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-recombining-cash-flow%22%20in%3Abody) |
 | `thm:dcf-valuation` Finite-horizon discounted cash-flow valuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-valuation%22%20in%3Abody) |
 | `thm:dmw-multi-asset` Dalang–Morton–Willinger for several assets | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Admw-multi-asset%22%20in%3Abody) |
+| `thm:embedded-ruin-bound` Lundberg's inequality for the embedded walk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aembedded-ruin-bound%22%20in%3Abody) |
 | `thm:entropic-risk-certainty-equivalent` Entropic risk is the certainty equivalent of exponential utility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aentropic-risk-certainty-equivalent%22%20in%3Abody) |
 | `thm:expected-utility-axioms` Expected utility satisfies independence and continuity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-utility-axioms%22%20in%3Abody) |
 | `thm:expected-utility-integral` Expected utility is the integral against the lottery | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-utility-integral%22%20in%3Abody) |
@@ -2208,7 +2242,6 @@ graph TD
 | `thm:levy-characterization` Lévy's characterization of Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alevy-characterization%22%20in%3Abody) |
 | `thm:life-insurance-epv` Whole-life insurance and the life annuity-due: A = 1 − d ä | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alife-insurance-epv%22%20in%3Abody) |
 | `thm:longstaff-schwartz-population` Population Longstaff-Schwartz convergence | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alongstaff-schwartz-population%22%20in%3Abody) |
-| `thm:lundberg-ruin-bound` Lundberg ruin bound | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alundberg-ruin-bound%22%20in%3Abody) |
 | `thm:mack-chain-ladder` Mack's model: the chain-ladder predictions are a martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amack-chain-ladder%22%20in%3Abody) |
 | `thm:markov-path-law` Ionescu–Tulcea theorem: the law of a Markov chain | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkov-path-law%22%20in%3Abody) |
 | `thm:markowitz-kkt-necessity` Markowitz first-order conditions are necessary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkowitz-kkt-necessity%22%20in%3Abody) |
@@ -2309,6 +2342,7 @@ graph TD
 | `thm:local-martingale-iff-zero-drift` A drift plus a local martingale is a local martingale iff the drift vanishes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alocal-martingale-iff-zero-drift%22%20in%3Abody) |
 | `thm:log-utility-acceptance` Acceptance sets from expected utility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alog-utility-acceptance%22%20in%3Abody) |
 | `thm:lp-position-price` An AMM liquidity position is a contract | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alp-position-price%22%20in%3Abody) |
+| `thm:lundberg-ruin-bound` Lundberg ruin bound | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alundberg-ruin-bound%22%20in%3Abody) |
 | `thm:marginal-utility-is-sdf` Marginal utility is the stochastic discount factor of a complete market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarginal-utility-is-sdf%22%20in%3Abody) |
 | `thm:margrabe` Margrabe's exchange option formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amargrabe%22%20in%3Abody) |
 | `thm:market-call-price-normalized` A pricing measure gives a normalised call price function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-call-price-normalized%22%20in%3Abody) |
@@ -2322,6 +2356,7 @@ graph TD
 | `thm:monte-carlo-pricing` Monte Carlo pricing of a measurable European payoff | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amonte-carlo-pricing%22%20in%3Abody) |
 | `thm:novikov-girsanov` Girsanov's theorem under Novikov's condition | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anovikov-girsanov%22%20in%3Abody) |
 | `thm:physical-measure-pricing` Black–Scholes pricing under the physical measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aphysical-measure-pricing%22%20in%3Abody) |
+| `thm:poisson-ruin` Lundberg's inequality from Poisson arrivals | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-ruin%22%20in%3Abody) |
 | `thm:potential-future-exposure` Potential future exposure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apotential-future-exposure%22%20in%3Abody) |
 | `thm:put-call-parity` Put-call parity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aput-call-parity%22%20in%3Abody) |
 | `thm:reflected-ou-half-normal` Reflected Ornstein–Uhlenbeck law at a fixed time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Areflected-ou-half-normal%22%20in%3Abody) |
@@ -2349,7 +2384,7 @@ graph TD
 | `thm:american-put-premium` American put early-exercise premium | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-premium%22%20in%3Abody) |
 | `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:bs-call` The Black–Scholes price of a call in the Black–Scholes market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-call%22%20in%3Abody) |
-| `thm:continuous-down-out-call` The continuously monitored down-and-out Black–Scholes call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-down-out-call%22%20in%3Abody) |
+| `thm:continuous-down-out-value` Reflection and the continuously monitored cashflow | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-down-out-value%22%20in%3Abody) |
 | `thm:crr-market-call-limit` The CRR market call price converges to the Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-market-call-limit%22%20in%3Abody) |
 | `thm:dcf-market-price-at` DCF and the conditional market pricing functional | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-market-price-at%22%20in%3Abody) |
 | `thm:empirical-cdf-strong-law` Strong law for the empirical distribution function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aempirical-cdf-strong-law%22%20in%3Abody) |
@@ -2395,10 +2430,13 @@ graph TD
 | `thm:bs-american-market` The Black–Scholes market's American put is the canonical American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-american-market%22%20in%3Abody) |
 | `thm:bs-delta-hedge` Black–Scholes delta hedging | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-delta-hedge%22%20in%3Abody) |
 | `thm:bs-pricing-measure-l2` Uniqueness of the Black–Scholes pricing measure among square-integrable densities | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-pricing-measure-l2%22%20in%3Abody) |
+| `thm:continuous-down-out-call` The continuously monitored down-and-out Black–Scholes call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-down-out-call%22%20in%3Abody) |
+| `thm:dividend-down-out-call` Barrier reflection with a continuous dividend yield | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-down-out-call%22%20in%3Abody) |
 | `thm:fissler-ziegel` A strictly consistent score for value at risk and expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afissler-ziegel%22%20in%3Abody) |
 | `thm:gaussian-expected-shortfall` Expected shortfall of a Gaussian loss | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agaussian-expected-shortfall%22%20in%3Abody) |
 | `thm:glosten-milgrom-quote` Glosten–Milgrom bid and ask quotes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aglosten-milgrom-quote%22%20in%3Abody) |
 | `thm:heston-bs-market-limit` As vol-of-vol vanishes the Heston transform is a Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aheston-bs-market-limit%22%20in%3Abody) |
+| `thm:heynen-kat-independent` Heynen–Kat two-asset options with independent drivers | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aheynen-kat-independent%22%20in%3Abody) |
 | `thm:insured-market` The insured market and its Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ainsured-market%22%20in%3Abody) |
 | `thm:ito-formula-2d` Two-process Itô formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-2d%22%20in%3Abody) |
 | `thm:ito-product-rule` Itô's product rule | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-product-rule%22%20in%3Abody) |

@@ -40,18 +40,27 @@ supply some of the ingredients. They do not change the scope of the checked entr
 | `mf-dcf-theorem-2-3-perpetual` | Establish the termwise identity under the draft's hypotheses or identify an additional necessary assumption. The current proof uses the P limit. |
 | `mf-dcf-miles-ezzell-adjustment` | Extend both directions of the finite default-free calculation to the intended debt payoffs. |
 | `mf-american-put-premium-strict` | Prove strictness beyond the deep-in-the-money strip and derive the early-exercise premium integral. |
-| `mf-heynen-kat-independent-bs-factor` | Derive the barrier factor as a survival probability and factor the two-asset contract expectation under independence. |
 | `mf-partial-time-barrier-down-add-up` | Price the shorter monitoring window from its path event. The endpoint reduction and the algebraic sum are available. |
 | `mf-binary-barrier-inout-parity` | Derive the reflected digital legs from their path events. The vanilla leg already has a contract value. |
 | `mf-continuous-lookback-floating-strike` | Integrate the available running-minimum tail and identify the discounted floating-strike payoff with the formula, including the zero-carry limit. |
-| `mf-barrier-down-out-image-form` | Extend the continuous valuation from the zero-dividend case with 0 < H < S and H ≤ K to the dividend-paying model. |
 | `mf-bgk-discrete-barrier-shift` | Compare the shift with actual discrete monitoring, deriving the correction constant and the error rate. |
 | `mf-jarrow-yildirim-yoy-forward-convexity` | Derive the two-date payment's convexity inputs and the bond ratio under the same filtration and pricing measure (#605). |
 | `mf-on-backward-caplet-black` | Derive the damped compounded-rate law and its forward-measure martingale property, then value the payment. |
 | `mf-gamma-swap-replication` | Remove the compact band and justify the unbounded strike integral and nonzero-rate discounting. |
-| `mf-cramer-lundberg-embedded-ruin-bound` | Construct the Poisson process for the waiting times. The continuous-time entry already identifies the ruin event given a compatible claim count. |
 | `mf-implied-vol-safeguarded-newton` | Establish when the safeguard accepts Newton steps and prove the local rate for the actual iteration. The global bracket bound is geometric. |
 | `mf-piecewise-linear-arbitrage-free-interpolation` | Give Kahalé's smooth Black–Scholes interpolation. The linear interpolant preserves the shape constraints and has a separate market realization under endpoint conditions. |
+
+## Ruin at claim times and in continuous time
+
+The [Poisson application](../MathFinLib/Insurance/PoissonRuin.lean) takes a Poisson
+count and an independent sequence of i.i.d. claims. The waiting times are derived
+from that count. Independence of the **two sequences** allows their coordinates to
+be paired. Independence of each claim from its own waiting time alone would leave
+open dependence across dates. The bound for the embedded walk therefore applies
+without a separate assumption on its increments. A single event of probability one
+identifies the claim count at every time, so the pathwise argument in
+[`CramerLundbergProcess`](../MathFinLib/Insurance/CramerLundbergProcess.lean)
+also gives the continuous-time bound. This uses a positive adjustment root.
 
 ## How the pricing inventory is checked
 
@@ -2858,8 +2867,8 @@ split by area. What each bridge proves, by area:
   moments in the joint lognormal model (`mf-basket-moment-match-single-asset`,
   `mf-basket-lognormal-moments`); the chooser as an expected payoff (`mf-chooser-price-bs`, and with its Markov step derived on a
   Brownian filtration, `mf-chooser-brownian-markov`);
-  Heynen–Kat at zero correlation as Black–Scholes times a barrier factor
-  (`mf-heynen-kat-independent-bs-factor`, `reduced_core`); the normalised spread is standard normal
+  Heynen–Kat under independent drivers as a vanilla value times the probability of no hit
+  (`mf-heynen-kat-independent-bs-factor`, `full`); the normalised spread is standard normal
   (`mf-margrabe-normalized-spread-normal`); the GBM log return law (`mf-gbm-log-return-law`);
   the in–out identities of Haug's partial-time-start and Rubinstein–Reiner's binary barrier
   closed forms, the first reduced to the full-life down-and-out form at `t₁ = T`, the second's
@@ -2881,7 +2890,9 @@ split by area. What each bridge proves, by area:
   form `bsCallFormula` obeys the same two rescalings (`bsCallFormula_scale`, `bsCallFormula_timeScale`).
   `mf-continuous-down-out-call` derives the continuous contract value by reflecting the drifted
   Brownian driver for `0 < H < S`, `H ≤ K`, positive volatility and maturity, and zero dividends
-  and rebate. The BGK entry supplies a limit of the shifted formula. The value of `β`, the rate
+  and rebate. For constant yield `q`, `mf-barrier-down-out-image-form` applies the same
+  reflection at carry `r − q` and discounts at `r`. Both vanilla terms are values of calls.
+  The BGK entry supplies a limit of the shifted formula. The value of `β`, the rate
   of convergence and accuracy against a discretely monitored price remain open in that entry.
   For the discrete arithmetic average-strike Asian call, the signed exponential sum
   has a Gaussian positive-part formula under a separating slope and a root. The
@@ -6286,7 +6297,7 @@ lemma `integral_indicator_add_indicator_compl_condExp` (`Probability/Martingales
 standard bivariate normal law (`integral_esscher_bivariateNormalLaw`) and quadrants of unit-variance linear forms
 (`real_quadrant_bivariateNormalLaw`). Blueprint: `thm:margrabe-numeraire` tagged and removed from the frontier;
 `mf-stulz-call-min-expected-payoff` (`stulz_call_min_price`) gives the call on the minimum by `(min − K)⁺ = (a − K)⁺ + (b − K)⁺ − (max − K)⁺`.
-`thm:two-asset-option-formulas` stays in the frontier, since Heynen–Kat is not derived (it needs the joint law of a correlated Brownian pair's terminal value and running minimum).
+`thm:two-asset-option-formulas` stays in the frontier, since the correlated Heynen–Kat case still needs a joint law for a terminal value and a running extremum.
 Not here: equal costs of carry `b = r` only, spread volatility `> 0` (at `ρ = 1`, `σ₁ = σ₂` the closed form divides by zero), the bank account deterministic.
 
 ### Transient-impact propagator (2026-12-10)
@@ -6556,8 +6567,12 @@ SVI surface and the tilted Dupire smile.
 where the variance, slope and curvature match. The jump-diffusion mixtures integrate that same
 vanilla value at the adjusted spot, and the Merton market gives its Poisson-series formula
 on the positive-parameter domain. The full-monitoring down-and-out price identifies
-the image formula for zero dividend yield and a barrier at or below strike. Partial-time
-and two-asset barrier formula identities keep their own hypotheses and scope.
+the image formula for constant dividend yield and a barrier at or below strike. For two
+independent assets, the call and put with either upper or lower monitoring use
+`knockOutValue_eq_heynenKatA`. Yang Ye's transcription of the Heynen–Kat formula factors at zero correlation.
+The path proof factors the expectation using independence from the entire second
+driver and identifies the survival probability via the drifted running minimum.
+Shorter windows and nonzero correlation remain open.
 
 The expected-value actuarial loading has a contract link
 (`expectedValuePremium_eq_value_scale`). Variance and standard-deviation loadings are

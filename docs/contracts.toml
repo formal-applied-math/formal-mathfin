@@ -566,15 +566,15 @@ targets = "value bounds; the parity with the capped-coupon note"
 [[contract]]
 n = 41
 id = "continuous-single-barrier"
-name = "Continuous single barrier (eight types, rebate)"
+name = "Continuous single barrier (one or two assets, rebate)"
 class = "continuous-path"
 pays = "f(S_T)·1{M_T < B}, …"
 status = ["P"]
-library = ["MathFinLib.bboB1", "MathFinLib.ptDownOutCall", "MathFinLib.Contracts.ContinuousDownOutCall", "MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall_eq_image"]
-modules = ["MathFinLib.Models.BlackScholes.BarrierReflection", "MathFinLib.Models.BlackScholes.ContinuousBarrierPrice"]
-have = "The no-dividend, zero-rebate down-and-out call with `0 < H < S` and `H ≤ K`, written as the cashflow structure `ContinuousDownOutCall` (not in the payoff language) and priced by reflection"
-targets = "Other strike regimes, rebates and the remaining call, put and digital barrier contracts"
-nodes = ["thm:reflection-principle", "thm:continuous-down-out-call", "frontier:thm:barrier-lookback-closed-forms"]
+library = ["MathFinLib.bboB1", "MathFinLib.ptDownOutCall", "MathFinLib.Contracts.ContinuousDownOutCall", "MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall_eq_image", "MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall_dividends_eq_image", "MathFinLib.Contracts.BlackScholes.knockOutValue_eq_heynenKatA"]
+modules = ["MathFinLib.Models.BlackScholes.BarrierReflection", "MathFinLib.Models.BlackScholes.ContinuousBarrierPrice", "MathFinLib.Models.BlackScholes.HeynenKatValuation"]
+have = "The zero-rebate down-and-out call at constant dividend yield with `0 < H < S` and `H ≤ K`, written as the cashflow structure `ContinuousDownOutCall` (not in the payoff language) and priced by reflection. With independent drivers the second asset can knock out a call or put on the first at an upper or lower barrier with zero rebate."
+targets = "Other strike regimes, correlated two-asset barriers, rebates and the remaining call, put and digital barrier contracts"
+nodes = ["thm:reflection-principle", "thm:continuous-down-out-call", "thm:dividend-down-out-call", "thm:heynen-kat-independent", "frontier:thm:barrier-lookback-closed-forms"]
 
 [[contract]]
 n = 42

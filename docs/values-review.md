@@ -131,6 +131,46 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-20 — corpus 1173, modules 1386 — events on a whole path
+
+Three independent readers reviewed first principles, mathematical organization, sources
+and attribution. They checked the independence hypotheses, barrier signs, positive
+domains and what happens on exceptional paths. Three more entries now have a derivation
+from the model. The corpus has 1136 full proofs, 19 wrappers and 18 reduced cores.
+
+- **First principles and clarity.** For Poisson arrivals, positivity of every waiting
+  time almost surely rules out the spurious zero from converting an infinite arrival
+  time to a real number. One event of probability one suffices for all dates. It also
+  makes ruin measurable in the completion. The positive adjustment root is a hypothesis.
+  The separate existence theorem needs net profit, a finite MGF near a positive test
+  point and a crossing of the adjustment equation there.
+- **Reuse and proof structure.** The proof pairs the two independent sequences using
+  Mathlib's finite product laws. Independence at each individual index would be too weak.
+  Arrival times only use the count path's information, a fact that applies to any random
+  element independent of that path. Insurance uses it for the whole claim sequence.
+  Both continuous-time arguments now point to the embedded walk in the blueprint.
+- **Mathematical quality and elegance.** The barrier calculation fixes the stock path
+  at its carry. Changing the discount of a single payment then gives the dividend case
+  by the same reflection proof. Both vanilla terms in the image formula are contract
+  values. The strike restriction and the distinction between discrete and continuous
+  monitoring remain explicit.
+- **Idiom and scope.** Yang Ye transcribed the Heynen–Kat formula. Raphael Coelho's
+  factorization at zero correlation now has a path valuation under independence.
+  The earlier rational-time description of hitting a closed set handles touches of the
+  barrier between observation dates. One sign change gives both barrier directions.
+  The hypothesis is independence of the terminal normal driver from the second path.
+  Zero covariance in isolation would not suffice.
+
+### Next work in order
+
+1. **Barrier valuation.** The independent case of #767 is proved. The remaining
+   two-asset frontier needs the joint law of a terminal value and a running extremum
+   for correlated drivers. The valuation work belongs with the existing path model. [#767]
+2. **Asian pricing.** Use the Gaussian regression to control the multiple-fixing
+   error by conditional variance. Keep the estimate with its pricing application. [#606]
+3. **Inflation.** Derive the two-date payment law and its convexity correction under
+   the forward measure in the Jarrow–Yildirim model. [#605]
+
 ## 2026-12-20 — corpus 1173, modules 1382 — contract values and the limits of the formulas
 
 Three independent readers checked the mathematics, the organization of the proofs and
