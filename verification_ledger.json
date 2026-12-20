@@ -3331,9 +3331,9 @@
     "mf-dcf-adjusted-continuation": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-20",
-      "elapsed_s": 2.5,
-      "input_hash": "2de0d539b1f8782319cf8a00a8b1f2da7db778b7634a34e369814754d1de7ee1",
-      "verified_at_commit": "924d79d"
+      "elapsed_s": 1.8,
+      "input_hash": "2b2ca28c09bb459bc5eeb144eb68bcf2c83cabbacaa9d3cc6769c62536b80354",
+      "verified_at_commit": "add6867"
     },
     "mf-dcf-binomial-proportional-value": {
       "benchmark_file": "dcf.json",
@@ -3345,9 +3345,9 @@
     "mf-dcf-bounded-price-dividend": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-20",
-      "elapsed_s": 5.0,
-      "input_hash": "92b7257deb0547f43bb1dbaf04604ac8fefc14bb080236fbe22ad5605df7a5ff",
-      "verified_at_commit": "924d79d"
+      "elapsed_s": 3.1,
+      "input_hash": "e04a83a74ec8eafd25e3b5daa034657d1a77799081cf93fa68ac26a725d31ce0",
+      "verified_at_commit": "add6867"
     },
     "mf-dcf-conditional-market-price": {
       "benchmark_file": "dcf.json",
@@ -3429,16 +3429,16 @@
     "mf-dcf-perpetual-equivalences": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-20",
-      "elapsed_s": 2.6,
-      "input_hash": "81460cb95fc8a626502d89ad2942174078f6f372c88b93febdcd3fdd594a1103",
-      "verified_at_commit": "924d79d"
+      "elapsed_s": 1.9,
+      "input_hash": "acd5e0c441c5f3a9165d91f9f401da55d0cbb04aaf07555d6a2145ad69988077",
+      "verified_at_commit": "add6867"
     },
     "mf-dcf-positive-martingale-limits": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-20",
-      "elapsed_s": 2.5,
-      "input_hash": "9503a6686c7482c259b67a3ca0c98d27da59352584a6bd9db618f7e062c23dd8",
-      "verified_at_commit": "924d79d"
+      "elapsed_s": 1.8,
+      "input_hash": "05b00a24b29753e16b002991cd58920e0a619cef05e9ac53d4e360d05fe2f374",
+      "verified_at_commit": "add6867"
     },
     "mf-dcf-theorem-1-1": {
       "benchmark_file": "dcf.json",
