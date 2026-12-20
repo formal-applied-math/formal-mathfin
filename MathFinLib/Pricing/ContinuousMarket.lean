@@ -43,34 +43,23 @@ instantiates it at `F = ℝ`; a multi-asset model would instantiate at `F = Fin 
 * `isEMM_noArbitrageSimple` — the forward theorem: `IsEMM.sampled` along the strategy's schedule,
   then the discrete forward theorem `MathFinLib.IsEMM.noArbitrage` (vector-valued, `FTAP.lean`).
 
-## Scope: meaning-1 (operational) vs. meaning-2 (Delbaen–Schachermayer) FTAP
+## Trading classes and the first FTAP
 
-This file builds **meaning 1**: an EMM for a *given* process, restricted to the honest,
-economically transparent class of *simple* (piecewise-constant) strategies. It deliberately
-does **not** build meaning 2, the Delbaen–Schachermayer theorem (`NFLVR ⟺ ∃ EMM` for a
-general locally-bounded semimartingale, admissible strategies over a continuum of trading
-times, and the general stochastic integral `∫ φ dS`). Absent by design:
+The result here is the implication from `IsEMM` to `NoArbitrageSimple`. Sampling at the
+strategy's trading dates reduces it to a finite sum of predictable increments.
 
-* general **admissible** strategies (not just piecewise-constant) and the general stochastic
-  integral `∫ φ dS` against a semimartingale;
-* **NFLVR** (no free lunch with vanishing risk) and its distinction from plain no-arbitrage;
-* the **converse** direction `NoArbitrageSimple 𝓕 P S T → ∃ Q, IsEMM 𝓕 P S T Q`, and closedness
-  of the set of claims super-replicable from zero wealth (the Kreps–Yan / Hahn–Banach core DS
-  needs).
+`Pricing/FTAP/Continuous/Market` uses the same filtration and deflated market prices on
+`[0,T]`. Its elementary gains also allow stopping at random times. A cover uses limits
+with a common lower bound on wealth, Cauchy uniformly in probability and under bounded
+predictable grid transforms. NFLVR tests the norm closure of the covered cone in `L∞`.
+For continuous deflated prices this test is equivalent to existence of an equivalent
+local martingale law (`Market.localPricingLaws_nonempty_iff`). An almost sure uniform
+bound for each asset gives the version with `Market.IsPricingMeasure`.
 
-`IsEMM` here is stated *on a process* `S`, exactly the object Delbaen–Schachermayer's theorem
-would produce — so this frame is a strict sub-object of the DS one, and extending it to
-meaning 2 is additive (new strategy class + new theorem), not a rewrite.
-
-One such extension already exists. `Pricing/MarketCompleteness` states replication,
-superreplication duality and uniqueness of the pricing measure over the **Itô-integrable
-predictable** integrands rather than `SimpleStrategy`. That widening is forced by the
-mathematics, not chosen: the hedge martingale representation returns is a general predictable
-process, and a general `L²` claim is not the terminal value of any piecewise-constant holding,
-so a completeness statement over `SimpleStrategy` would have no witnesses. `SimpleStrategy`
-remains the right class *here*, where the whole point is that the forward no-arbitrage
-conclusion needs no stochastic integration at all — a finite sum of predictable increments. The
-two classes coexist; neither file changes the other, and `IsEMM` is shared.
+This leaves open the general locally bounded semimartingale theorem, including jumps
+and identification of the admissible limits with stochastic integrals `∫ φ dS`.
+No converse for `NoArbitrageSimple` alone is asserted. The Brownian representation
+in `Pricing/MarketCompleteness` uses square-integrable predictable integrands.
 
 ## Main definitions
 

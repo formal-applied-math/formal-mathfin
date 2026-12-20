@@ -49,9 +49,17 @@ The next rungs, each carried by an open issue; the blueprint's
 [frontier](glossary.md#frontier) states them as results.
 
 * **The spine's open seams.** The multi-dimensional martingale representation ([#180](https://github.com/formal-applied-math/mathfinlib/issues/180)), the
-  converse of the second fundamental theorem in continuous time ([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)), Clark–Ocone ([#182](https://github.com/formal-applied-math/mathfinlib/issues/182)),
+  stochastic integral against a semimartingale ([#503](https://github.com/formal-applied-math/mathfinlib/issues/503)), Clark–Ocone ([#182](https://github.com/formal-applied-math/mathfinlib/issues/182)),
   and the bridges between the Wiener and Itô integrals ([#366](https://github.com/formal-applied-math/mathfinlib/issues/366), partly blocked on Doob–Meyer
   upstream).
+* **Continuous trading.** [Both fundamental theorems](ftap.md) hold for continuous paths
+  and limits of localized gains, including the converse for bounded replication
+  ([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)). The same argument
+  shows that all Black–Scholes pricing measures agree on terminal events
+  ([#607](https://github.com/formal-applied-math/mathfinlib/issues/607)). The next step is to
+  identify the limits with admissible stochastic integrals and extend the first theorem to
+  locally bounded semimartingales with jumps
+  ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)).
 * **Interest rates.** The CMS convexity adjustment under the payment-date forward measure
   ([#303](https://github.com/formal-applied-math/mathfinlib/issues/303)), then the Heath–Jarrow–Morton drift condition through the stochastic Fubini theorems
   ([#138](https://github.com/formal-applied-math/mathfinlib/issues/138), [#142](https://github.com/formal-applied-math/mathfinlib/issues/142)–[#145](https://github.com/formal-applied-math/mathfinlib/issues/145); [`hjm-program.md`](hjm-program.md)).

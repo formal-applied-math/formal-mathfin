@@ -397,6 +397,58 @@ protection-leg proof by Raphael Coelho now sits with the other default-density e
 2. Share the Monte Carlo moment and discounted-forward arguments. [done: MonteCarloPricer.lean, #320]
 3. Connect upper prices over pricing measures to the existing superhedging results. [#599]
 
+## 2026-12-16 — valuation, replication and residual risk on the FTAP branch
+
+This review covers the pre-rename tree at `805ca325` with 1193 corpus entries and 1435 modules.
+
+Three independent read-only reviewers compared the statements, proofs and library
+boundaries. The standing prose pass distinguished law equality on terminal information
+from equality on the ambient space, the two-sided bound in bounded replication from
+the lower bound in admissible hedging, and a unique terminal gain from unique holdings.
+The Black–Scholes comparison is almost sure at each fixed date for `priceAt`. The
+admissible call hedge tracks the discounted formula simultaneously up to expiry and
+delivers the payoff at expiry.
+
+- **Inspired mathematics.** In `BrownianClaim` the part of the claim that cannot be
+  hedged separates two equivalent martingale laws. Retaining the norm of stopped
+  exposures sharpened that construction to the exact least price-sensitivity bound.
+- **Upstream coherence.** The optional integral argument uses the existing Brownian
+  construction. The countable support selection now uses Mathlib's
+  `Measure.exists_ae_subset_biUnion_countable` and works for an s-finite measure.
+- **Zero slop.** The squared-error identity accounts for residual, capital and gain
+  separately. The three proofs that test a portfolio against a constant, an orthogonal
+  integral or a density now share `inner_portfolio_eq_zero`.
+- **Architecture.** The finite-date converse uses the existing predictable strategy
+  and martingale transform. The market results use `onGrid`, `price`, `priceAt` and
+  the canonical Black–Scholes prices. Brownian portfolios reuse `IsVarianceOptimal`
+  and the bracket-weighted stock integral.
+- **First principles.** The common bound on expectations of a lower-bounded claim
+  follows by a countable mixture. For Brownian portfolios, integrating the squared
+  claim kernel on the uncovered region gives the exact minimum error. The countable
+  selection is independent of the claim.
+- **Idiomatic Lean.** `IsEquivProbMeasure.comp` packages change of reference law.
+  The constant-pairing identity has moved to the real `L²` lemmas with only a finite
+  measure assumption.
+- **Concept clarity.** The price interval for bounded claims is separated from the
+  possible upper-endpoint attainment for claims bounded below. Trading limits and
+  unconditional sums of terminal Itô gains have separate hypotheses in [the guide](ftap.md).
+- **Elegance.** For a stopped residual integral its inner product with the original
+  integral equals its squared norm. Fatou's lemma gives bounded tests with norms
+  arbitrarily close to the original. A pair of opposite affine density changes then
+  suffices for both price disagreement and the sharp lower bound.
+
+### Ranked backlog
+
+1. Identify the continuous-path trading limits with admissible stochastic integrals
+   against the semimartingale, retaining the loss bound. [#503]
+2. Extend the first fundamental theorem to locally bounded prices with jumps. [#505]
+3. Give the sharp price bound for a specified Brownian claim in terms of the minimum
+   root-mean-square hedging error. [done: BrownianClaim.lean]
+4. Express the error on the uncovered region and share the portfolio pairing argument.
+   [done: BrownianHedge.lean and BrownianPortfolio.lean]
+5. Use the upstream essential union and share the real constant-pairing identity.
+   [done: CountableSpanning.lean and LpMulIsometry.lean]
+
 ## 2026-12-16 — corpus 1156 — Black–Scholes prices on the contract and hedging towers
 
 Three independent read-only reviewers checked the mathematics, the library boundaries and the
