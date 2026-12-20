@@ -20,7 +20,7 @@ public meta import Batteries.Tactic.Lint.Basic
 Loads the environment of the umbrella `MathFinLib` and writes one JSON record per declaration made
 in a `MathFinLib.*` module (auto-generated and internal declarations excluded): its kind, module and
 line, privacy, docstring, statement (pretty-printed, and the hash of its `Expr`, which does not
-depend on binder names), the library declarations it uses, whether its statement mentions any
+depend on binder names), the library declarations it uses, the subset in its statement, whether it mentions any
 MathFinLib constant, and its core attributes (`simp`, `instance`).
 
 `tools/verify/decl_index.py` reads the file; `find`, `decl_diff` and the ratchet's index metrics
@@ -114,7 +114,8 @@ def record (env : Environment) (simps : SimpTheorems) (isIndexed : Name → Bool
   let doc ← findDocString? env n
   let line := (← findDeclarationRanges? n).map (·.range.pos.line) |>.getD 0
   let uses := usesOf env isIndexed n ci
-  let typeUsesLib := ci.type.getUsedConstants.any (inLibrary env)
+  let typeNames := ci.type.getUsedConstants
+  let typeUsesLib := typeNames.any (inLibrary env)
   let mut attrs : Array Json := #[]
   if simps.isLemma (.decl n) then attrs := attrs.push "simp"
   if isInstanceCore env n then attrs := attrs.push "instance"
@@ -128,6 +129,7 @@ def record (env : Environment) (simps : SimpTheorems) (isIndexed : Name → Bool
     ("type", ← ppType ci.type),
     ("type_hash", toString ci.type.hash),
     ("type_uses_mathfin", typeUsesLib),
+    ("type_uses", toJson ((typeNames.filter isIndexed).qsort Name.lt)),
     ("uses", toJson (uses.toArray.qsort Name.lt)),
     ("attrs", Json.arr attrs)]
 

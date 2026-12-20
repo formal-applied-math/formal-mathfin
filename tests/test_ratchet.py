@@ -38,6 +38,9 @@ def test_trunk_table_names_real_declarations() -> None:
     table, decls = trunk_reach.load_table(), declaration_index()
     names = [*table["anchors"], *table["prices"], *(d["name"] for d in table["devices"]),
              *(d["instance"] for d in table["devices"] if d.get("instance")),
+             *(d["target"] for d in table["devices"]),
+             # Role names can be structure projections (Knots.value).
+             # The compiled gate checks these against the environment.
              *(g["canonical"] for g in table["duplicates"]),
              *(m for g in table["duplicates"] for m in g["members"])]
     missing = sorted({n for n in names if n not in decls})
