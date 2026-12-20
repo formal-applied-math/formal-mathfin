@@ -632,7 +632,7 @@ pileSel.on("mouseenter", (ev, p) => { if (!selected) light(new Set(), "pile:" + 
   .on("mousemove", (ev, p) => showTip(ev, `<b>${p.list.length} ${esc(pileName(p.a))} entries off the map</b>proved, but resting on no node and feeding none`))
   .on("mouseleave", () => { hideTip(); if (!selected) light(null); })
   .on("click", (ev, p) => { ev.stopPropagation(); selectPile(p.a); });
-seedbed.on("mouseenter", ev => { if (!selected) light(new Set(), "seedbed"); showTip(ev, `<b>${upOnly} upstream-only entries</b>their proofs cite Mathlib and no MathFin constant`); })
+seedbed.on("mouseenter", ev => { if (!selected) light(new Set(), "seedbed"); showTip(ev, `<b>${upOnly} upstream-only entries</b>their proofs cite Mathlib and no MathFinLib constant`); })
   .on("mouseleave", () => { hideTip(); if (!selected) light(null); });
 svg.on("click", () => { if (selected) select(null); });
 
@@ -652,7 +652,7 @@ function nodePanel(n){
     <div style="display:flex; gap:6px; flex-wrap:wrap">${kind}${st}<span class="pill">${esc(cellName(cellKey(n)))}</span>${n.f && FAM.get(n.f) ? `<span class="pill"><i style="background:${famVar(n)}"></i>${esc(FAM.get(n.f).title)}</span>` : ""}${isJoint(n) ? `<span class="pill">bridge between ${esc(n.j.map(partTitle).join(" and "))}</span>` : ""}</div>
     <h2>${esc(n.t)}</h2>
     ${n.x ? `<p class="stmt">${prose(n.x)}</p>` : ""}
-    ${n.ph ? `<div><h3>Stated bridge</h3><p>A theorem stated in MathFinFrontier and closed by <code>sorry</code>. Proved, it would bring <b>${n.ph.gain}</b> more finance ${n.ph.gain === 1 ? "theorem" : "theorems"} within three steps of the trunk${n.hp ? `, and it would itself sit ${n.hp} ${n.hp === 1 ? "step" : "steps"} from the trunk` : ""}.${n.open.length ? " Issue " + n.open.map(x => `<a href="${GH}${x[0]}" target="_blank" rel="noopener">#${x[0]}</a>`).join(", ") + "." : ""}</p></div>` : ""}
+    ${n.ph ? `<div><h3>Stated bridge</h3><p>A theorem stated in MathFinLibFrontier and closed by <code>sorry</code>. Proved, it would bring <b>${n.ph.gain}</b> more finance ${n.ph.gain === 1 ? "theorem" : "theorems"} within three steps of the trunk${n.hp ? `, and it would itself sit ${n.hp} ${n.hp === 1 ? "step" : "steps"} from the trunk` : ""}.${n.open.length ? " Issue " + n.open.map(x => `<a href="${GH}${x[0]}" target="_blank" rel="noopener">#${x[0]}</a>`).join(", ") + "." : ""}</p></div>` : ""}
     ${!n.ph && n.hp != null && kindOf(n) === "limb" ? `<div><h3>Distance from the trunk</h3><p>${n.hp} ${n.hp === 1 ? "step" : "steps"}: ${n.hp === 1 ? "its statement mentions the trunk itself" : `its statement mentions an object ${n.hp - 1} ${n.hp === 2 ? "statement" : "statements"} from the trunk`}.</p></div>` : ""}
     ${n.isl ? `<div><h3>Not yet connected</h3><p>No chain of statements joins this to the trunk. ${(D.islands.find(c => c.key === n.isl) || {}).declared ? "Declared standalone: " + esc(D.islands.find(c => c.key === n.isl).reason) : "No stated bridge reaches it, and no reason for standing alone is declared."}</p></div>` : ""}
     ${n.d ? `<div><h3>Lean</h3><div class="mono">${n.h ? `<a href="${esc(n.h)}">${esc(n.d)}</a>` : esc(n.d)}</div>${n.m ? `<div class="muted" style="font-size:12.5px">${esc(n.m)}</div>` : ""}</div>` : ""}

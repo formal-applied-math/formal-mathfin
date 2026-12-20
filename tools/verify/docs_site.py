@@ -41,9 +41,9 @@ from .program_tree import tree_data
 from .corpus import iter_entries
 from .decl_index import DeclIndex, IndexedDecl
 
-REPO_URL = "https://github.com/formal-applied-math/formal-mathfin"
-SITE_URL = "https://formal-applied-math.github.io/formal-mathfin/"
-DATASET_URL = "https://huggingface.co/datasets/formal-applied-math/formal-mathfin-theorems"
+REPO_URL = "https://github.com/formal-applied-math/mathfinlib"
+SITE_URL = "https://formal-applied-math.github.io/mathfinlib/"
+DATASET_URL = "https://huggingface.co/datasets/formal-applied-math/mathfinlib-theorems"
 GLOSSARY = f"{REPO_URL}/blob/main/docs/glossary.md"
 
 
@@ -205,7 +205,7 @@ class Linker:
     public: dict[str, IndexedDecl] = field(default_factory=dict)
 
     def short(self, name: str) -> str:
-        if name.startswith("MathFin."):
+        if name.startswith("MathFinLib."):
             head, _, last = name.rpartition(".")
             return f"{head.rpartition('.')[2]}.{last}" if head in self.public else last
         for ns in _STRIP_NS:
@@ -226,7 +226,7 @@ class Linker:
             if d is not None:
                 out.append(f'<a class="mf" href="{self.base}{decl_url(d)}" title="{esc(name)}">'
                            f"{esc(self.short(name))}</a>")
-            elif name.startswith("MathFin."):
+            elif name.startswith("MathFinLib."):
                 out.append(f'<span title="{esc(name)}">{esc(self.short(name))}</span>')
             else:
                 out.append(f'<a href="{MATHLIB_FIND.format(esc(name))}" title="{esc(name)}">'
@@ -278,7 +278,7 @@ class Site:
         paths = {library.module_name(p): p for p in library.modules()}
         docs = {library.module_name(Path(d.path)): d for d in doc_standard.all_docs()}
         imports = {m: [i for i in library.library_imports(p.read_text(encoding="utf-8"))
-                       if i in paths and i != "MathFin.Init"] for m, p in paths.items()}
+                       if i in paths and i != "MathFinLib.Init"] for m, p in paths.items()}
         importers: dict[str, list[str]] = defaultdict(list)
         for m, imps in imports.items():
             for i in imps:
@@ -293,7 +293,7 @@ class Site:
                    doc_standard.subject_names())
 
     def modules(self) -> list[str]:
-        return sorted(m for m in self.imports if m != "MathFin.Init")
+        return sorted(m for m in self.imports if m != "MathFinLib.Init")
 
     def title(self, m: str) -> str:
         d = self.docs.get(m)
@@ -333,7 +333,7 @@ def page(title: str, body: str, base: str, current: str = "", desc: str = "") ->
 <div class="results" id="results"></div></div>
 <button class="theme" id="theme" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
 </div></div><main>{body}</main>
-<footer><div>MathFin · Lean 4 · built on Mathlib and BrownianMotion ·
+<footer><div>MathFinLib · Lean 4 · built on Mathlib and BrownianMotion ·
 <a href="{REPO_URL}">source</a> · generated from the library's declaration index</div></footer>
 </body></html>"""
 
@@ -454,7 +454,7 @@ def build_home(site: Site, out: Path, blueprint: list[dict]) -> None:
         landmarks.append(f'<a class="card" href="{href}"><h3>{esc(n["title"])}</h3>'
                          f'<div class="stmt" data-math>{esc(text)}</div>'
                          f'<div class="nums">{reach(n["label"])} results build on it · '
-                         f'<span class="mono">{esc(n.get("module", "").removeprefix("MathFin."))}'
+                         f'<span class="mono">{esc(n.get("module", "").removeprefix("MathFinLib."))}'
                          f'</span></div></a>')
 
     cards = []
@@ -479,7 +479,7 @@ by the build, to Lean's three standard axioms (<code>propext</code>, <code>Class
 <div class="card"><h3>Learn</h3><div class="sub">Start from the <a href="landmarks.html">landmark
 results</a>, then read a <a href="s/valuation-diffusions.html">section</a> and its module pages, where each
 statement is shown as Lean elaborates it. The <a href="{REPO_URL}/blob/main/docs/beginners-manual.md">beginners' manual</a>
-teaches Lean through the library, and <a href="{REPO_URL}/tree/main/MathFinExamples">worked examples</a>
+teaches Lean through the library, and <a href="{REPO_URL}/tree/main/MathFinLibExamples">worked examples</a>
 use it.</div></div>
 <div class="card"><h3>Build</h3><div class="sub">Depend on it from a Lean project with a <code>[[require]]</code>
 entry for <code>{REPO_URL}</code> pinned to a release tag; the
@@ -518,7 +518,7 @@ other results build on.</p>
 <h2>Cells</h2>
 <div class="cards">{"".join(cards)}</div>
 """
-    (out / "index.html").write_text(page("MathFin — mathematical finance in Lean", body, "",
+    (out / "index.html").write_text(page("MathFinLib — mathematical finance in Lean", body, "",
                                          "index.html",
                                          "A Lean 4 library of formally verified mathematical finance."),
                                     encoding="utf-8")
@@ -529,7 +529,7 @@ def build_section(site: Site, out: Path, sec: str, mods: list[str]) -> None:
     inside = set(mods)
     edges = {(i, m) for m in mods for i in site.imports[m] if i in inside}
     red = transitive_reduction(inside, edges)
-    rel = lambda m: m.removeprefix("MathFin.")  # noqa: E731
+    rel = lambda m: m.removeprefix("MathFinLib.")  # noqa: E731
     nodes = [{"id": m, "label": rel(m), "full": site.title(m), "url": module_url(m),
               "info": f"{len(site.decls.get(m, ()))} declarations · "
                       f"{len(site.entries.get(m, ()))} corpus entries",
@@ -560,7 +560,7 @@ def build_section(site: Site, out: Path, sec: str, mods: list[str]) -> None:
 <h2>Module graph</h2><p class="ink2">An arrow runs from a module to one that imports it (implied
 imports omitted). Hover for a module's title, click to open it.</p>{g}
 <h2>Modules</h2>{"".join(blocks)}"""
-    (out / section_url(sec)).write_text(page(f"{name} — MathFin", body, "../", "", blurb),
+    (out / section_url(sec)).write_text(page(f"{name} — MathFinLib", body, "../", "", blurb),
                                         encoding="utf-8")
 
 
@@ -624,7 +624,7 @@ def build_module(site: Site, out: Path, m: str, link: Linker) -> None:
 <h2>Declarations <span class="muted" style="font-size:1rem">{len(decls)}</span></h2>
 <ul class="toc">{toc}</ul>
 {"".join(decl_html(site, d, link) for d in decls)}"""
-    (out / module_url(m)).write_text(page(f"{title} — MathFin", body, "../", "",
+    (out / module_url(m)).write_text(page(f"{title} — MathFinLib", body, "../", "",
                                           site.lede(m)), encoding="utf-8")
 
 
@@ -695,8 +695,8 @@ the Lean declaration that proves it, and the issues that advance it.</p></aside>
 each card says what it draws on and links to its open issues. Every other frontier result reaches
 the proved blueprint through its uses (<code>blueprint_issues check</code> enforces it).</p>
 {loose_html}"""
-    (out / "blueprint.html").write_text(page("Blueprint — MathFin", body, "", "blueprint.html",
-                                             "The MathFin blueprint: dependency graph of the "
+    (out / "blueprint.html").write_text(page("Blueprint — MathFinLib", body, "", "blueprint.html",
+                                             "The MathFinLib blueprint: dependency graph of the "
                                              "program's results."), encoding="utf-8")
 
 
@@ -777,7 +777,7 @@ proof uses. Click one.</p>
 <button type="button" id="t-grow">Grow it again</button>
 <span class="t-zoom"><button type="button" id="t-zin" aria-label="Zoom in">+</button><button type="button" id="t-zout" aria-label="Zoom out">−</button></span>
 <button type="button" id="t-reset">Reset view</button></div>
-<div class="t-stage"><svg id="tree" role="img" aria-label="The MathFin blueprint as a tree"></svg>
+<div class="t-stage"><svg id="tree" role="img" aria-label="The MathFinLib blueprint as a tree"></svg>
 <aside class="t-panel" id="tree-panel" aria-live="polite"></aside></div>
 <div id="tree-tip" hidden></div></div>
 {fam_legend}
@@ -785,8 +785,8 @@ proof uses. Click one.</p>
 corpus entries. <a href="tree-numbers.html">The tree in numbers</a>.</p>
 <script type="application/json" id="tree-data">{payload}</script>
 {"".join(f'<script src="{s}" defer></script>' for s in TREE_SCRIPTS)}"""
-    (out / "tree.html").write_text(page("Program tree — MathFin", body, "", "tree.html",
-                                        "The MathFin blueprint as a tree, with the corpus as "
+    (out / "tree.html").write_text(page("Program tree — MathFinLib", body, "", "tree.html",
+                                        "The MathFinLib blueprint as a tree, with the corpus as "
                                         "its leaves."), encoding="utf-8")
     numbers = f"""<h1>The tree in numbers</h1>
 <p class="lede ink2">The counts the library holds itself to, for the <a href="tree.html">program
@@ -810,7 +810,7 @@ proved, and imported by the library, but the tree does not show them.</p>
 <p class="ink2">Stated results that corpus entries already prove in part. They stay stated until
 the whole statement is proved.</p>
 <table class="t-table"><tbody>{partial_rows}</tbody></table>"""
-    (out / "tree-numbers.html").write_text(page("The tree in numbers — MathFin", numbers, "",
+    (out / "tree-numbers.html").write_text(page("The tree in numbers — MathFinLib", numbers, "",
                                                 "tree-numbers.html",
                                                 "The program tree's counts: corpus placement, "
                                                 "reach and the literature beside it."),
@@ -885,7 +885,7 @@ def build_joints(site: Site, out: Path, nodes_json: list[dict], frontier: list[d
         if d is None or d.private:
             return f"<code>{esc(name)}</code>"
         gist = first_sentence(d.doc, 160)
-        return (f'<li><a class="mono" href="{decl_url(d)}">{esc(name.removeprefix("MathFin."))}'
+        return (f'<li><a class="mono" href="{decl_url(d)}">{esc(name.removeprefix("MathFinLib."))}'
                 f'</a>{" — " + esc(gist) if gist else ""}</li>')
 
     socket_rows = []
@@ -900,7 +900,7 @@ def build_joints(site: Site, out: Path, nodes_json: list[dict], frontier: list[d
             inner = ""
         if waiting:
             inner += ('<p class="muted">stated, not yet proved: ' + ", ".join(
-                f'<code>{esc(f["lean"].removeprefix("MathFinFrontier."))}</code> '
+                f'<code>{esc(f["lean"].removeprefix("MathFinLibFrontier."))}</code> '
                 f'({esc(f.get("title", f["label"]))})' for f in waiting) + "</p>")
         socket_rows.append(f'<details{" open" if not names else ""}><summary><b>{esc(fam["title"])}'
                            f'</b> {state}</summary>{inner}</details>')
@@ -914,7 +914,7 @@ def build_joints(site: Site, out: Path, nodes_json: list[dict], frontier: list[d
                     + (f'<code>{esc(n["lean"])}</code>' if n.get("lean") else ""))
         elif n:
             d = site.idx.decls.get(n.get("name", ""))
-            what = (f'<a class="mono" href="{decl_url(d)}">{esc(d.name.removeprefix("MathFin."))}'
+            what = (f'<a class="mono" href="{decl_url(d)}">{esc(d.name.removeprefix("MathFinLib."))}'
                     f'</a>' if d and not d.private else f'<code>{esc(n.get("name", ""))}</code>')
         else:
             what = '<span class="badge muted">not on the blueprint</span>'
@@ -946,7 +946,7 @@ A frontier bridge is stated but not yet proved.</p>
 <p class="ink2">Every public theorem whose statement mentions objects of two limbs (the
 "across limbs" count on the <a href="tree.html">tree</a>), by pair.</p>
 {"".join(measured)}"""
-    (out / "joints.html").write_text(page("Markets and bridges — MathFin", body, "", "joints.html",
+    (out / "joints.html").write_text(page("Markets and bridges — MathFinLib", body, "", "joints.html",
                                           "Which model families are markets, and which theorems "
                                           "join two limbs."), encoding="utf-8")
 
@@ -1055,7 +1055,7 @@ statement exactly as Lean elaborates it, read from the declaration index, with w
 does not cover stated next to it. The prose above a statement is a reading aid; the statement is the claim.</p>
 <ul class="toc">{toc}</ul>{cards}"""
     (out / "landmarks.html").write_text(
-        page("Landmarks — MathFin", body, "", "landmarks.html",
+        page("Landmarks — MathFinLib", body, "", "landmarks.html",
              "The library's headline theorems with their exact Lean statements and scope."),
         encoding="utf-8")
 
@@ -1135,7 +1135,7 @@ document.querySelectorAll('input[data-filter]').forEach(box => box.addEventListe
 }}));
 </script>"""
     (out / "contracts.html").write_text(
-        page("Contracts — MathFin", body, "", "contracts.html",
+        page("Contracts — MathFinLib", body, "", "contracts.html",
              "The contract atlas: a hundred contracts, what the language writes and where the "
              "library prices each."),
         encoding="utf-8")
@@ -1205,7 +1205,7 @@ def build_talks(site: Site, out: Path, landmarks: list[dict], nodes_json: list[d
 mathematical status and its Lean status are separate: a problem can be solved on paper and not yet
 stated in Lean, or stated in Lean and still open.</p>{probs}"""
         (out / f'{t["slug"]}.html').write_text(
-            page(f'{t["title"]} — MathFin', body, "", "", t["event"]), encoding="utf-8")
+            page(f'{t["title"]} — MathFinLib', body, "", "", t["event"]), encoding="utf-8")
 
 
 def build_corpus(site: Site, out: Path) -> None:
@@ -1256,8 +1256,8 @@ document.querySelectorAll('input[data-filter]').forEach(box => box.addEventListe
   root.querySelectorAll('section').forEach(s => s.hidden = ![...s.querySelectorAll('.entry')].some(e => !e.hidden));
 }}));
 </script>"""
-    (out / "corpus.html").write_text(page("Corpus — MathFin", body, "", "corpus.html",
-                                          "The MathFin corpus of formally verified theorem "
+    (out / "corpus.html").write_text(page("Corpus — MathFinLib", body, "", "corpus.html",
+                                          "The MathFinLib corpus of formally verified theorem "
                                           "statements, by area and status."), encoding="utf-8")
 
 
@@ -1296,8 +1296,8 @@ its modules carry in their <code>Tags</code>, by the number of modules that carr
 <div class="grid2"><div><h2>Economics (JEL)</h2>{chart("JEL")}</div>
 <div><h2>Mathematics (MSC2020)</h2>{chart("MSC")}</div></div>
 <h2>By code</h2>{"".join(lists)}"""
-    (out / "subjects.html").write_text(page("Subjects — MathFin", body, "", "subjects.html",
-                                            "MathFin by JEL and MSC subject."), encoding="utf-8")
+    (out / "subjects.html").write_text(page("Subjects — MathFinLib", body, "", "subjects.html",
+                                            "MathFinLib by JEL and MSC subject."), encoding="utf-8")
 
 
 def build_references(site: Site, out: Path) -> None:
@@ -1320,7 +1320,7 @@ def build_references(site: Site, out: Path) -> None:
                      f'<span class="muted" style="font-size:.84rem">{users}</span></p></div>')
     body = (f'<h1>References</h1><p class="lede ink2">One bibliography for the library and the '
             f'corpus, with the modules that cite each work.</p>{"".join(items)}')
-    (out / "references.html").write_text(page("References — MathFin", body, "",
+    (out / "references.html").write_text(page("References — MathFinLib", body, "",
                                               "references.html"), encoding="utf-8")
 
 
@@ -1332,11 +1332,11 @@ def build_llms(site: Site, out: Path, blueprint: list[dict], n_search: int) -> N
     st = status_counts(site.all_entries)
     proved = sum(1 for n in blueprint if n.get("leanOk"))
     gh = f"{REPO_URL}/blob/main"
-    text = f"""# MathFin
+    text = f"""# MathFinLib
 
 > A Lean 4 library of formally verified mathematical finance, built on Mathlib and the BrownianMotion
 > package. {len(mods)} modules, {n_thm:,} public theorems and lemmas, a corpus of {len(site.all_entries)}
-> theorem statements. `MathFin` contains no `sorry`; every theorem the corpus cites is pinned by
+> theorem statements. `MathFinLib` contains no `sorry`; every theorem the corpus cites is pinned by
 > the build to `propext`, `Classical.choice` and `Quot.sound`.
 
 The library covers stochastic calculus, arbitrage and pricing, term structure and credit, portfolios
@@ -1349,8 +1349,8 @@ choice. This site is generated from the Lean environment's declaration index.
 - [lean-toolchain]({gh}/lean-toolchain): the Lean version.
 - [lake-manifest.json]({gh}/lake-manifest.json): the Mathlib and BrownianMotion revisions.
 - [README, Using the library in a project]({REPO_URL}#using-the-library-in-a-project): add a
-  `[[require]]` entry named `MathFin` with `git = "{REPO_URL}"` and `rev` set to a release tag,
-  then `lake update`, `lake exe cache get`, `lake build`, and `import MathFin`.
+  `[[require]]` entry named `MathFinLib` with `git = "{REPO_URL}"` and `rev` set to a release tag,
+  then `lake update`, `lake exe cache get`, `lake build`, and `import MathFinLib`.
 
 ## Reading a corpus entry
 
@@ -1371,7 +1371,7 @@ and `metadata.formalization_scope` for what it proves and what it leaves out. Th
   `h` (lowercased search text).
 - [Hugging Face dataset]({DATASET_URL}): the corpus, one row per entry with `lean_code`, status,
   description, `formalization_scope`, `cell`, `family` and `subjects`.
-- Declaration index: `decl-index.json`, produced by `lake exe mathfin_index`; query it with
+- Declaration index: `decl-index.json`, produced by `lake exe mathfinlib_index`; query it with
   `python3 -m tools.verify.find`. It is the `decl-index` artifact of the latest `build` workflow run
   on `main`.
 

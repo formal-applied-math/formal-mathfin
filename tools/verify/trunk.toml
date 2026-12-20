@@ -12,97 +12,419 @@
 [trunk]
 # The pricing functional. A proof that reaches one of these reaches the trunk.
 anchors = [
-  "MathFin.Market.price",
-  "MathFin.Market.IsPricingMeasure",
-  "MathFin.IsEMM",
-  "MathFin.OnePeriod.IsEMM",
-  "MathFin.OnePeriodVector.IsCentringMeasure",
-  "MathFin.HasEMMMultiState",
-  "MathFin.HasEMMTwoState",
-  "MathFin.NoArbitrage",
-  "MathFin.IsCompleteMarket",
-  "MathFin.Contracts.HasCashflows.value",
-  "MathFin.numeraireMeasure",
-  "MathFin.statePricePricing",
-  "MathFin.superReplicationPrice",
-  "MathFin.PricesGainsAtZero",
+  "MathFinLib.Market.price",
+  "MathFinLib.Market.IsPricingMeasure",
+  "MathFinLib.IsEMM",
+  "MathFinLib.OnePeriod.IsEMM",
+  "MathFinLib.OnePeriodVector.IsCentringMeasure",
+  "MathFinLib.HasEMMMultiState",
+  "MathFinLib.HasEMMTwoState",
+  "MathFinLib.NoArbitrage",
+  "MathFinLib.IsCompleteMarket",
+  "MathFinLib.Contracts.HasCashflows.value",
+  "MathFinLib.Contracts.HasCashflows.valueOf",
+  "MathFinLib.numeraireMeasure",
+  "MathFinLib.statePricePricing",
+  "MathFinLib.superReplicationPrice",
+  "MathFinLib.PricesGainsAtZero",
 ]
 
 [prices]
-# Definitions that claim to be the price, value or premium of a claim. Each is re-founded
-# through the functional (defined as a price, its closed form a theorem) or reaches it.
+# Valuations of claims. Analytic formulas with real inputs are checked under
+# [[duplicate]] against their contract or market values. Premium loadings and
+# terminal payoff functions do not assign a present value to a traded claim.
 names = [
+  "MathFinLib.Market.superPrice", "MathFinLib.Market.lowerPrice",
   # Black–Scholes and its relatives
-  "MathFin.bsV", "MathFin.bsP", "MathFin.bsVDiv", "MathFin.bsVGarman",
-  "MathFin.bsCashDigital", "MathFin.bsAssetDigital", "MathFin.margrabePrice",
-  "MathFin.kirkSpreadPrice", "MathFin.chooserPrice", "MathFin.basketMomentMatchPrice",
-  "MathFin.stulzCallMax", "MathFin.stulzCallMin", "MathFin.ptDownOutCall",
-  "MathFin.totalVarianceCall", "MathFin.SVI.blackCall",
+  "MathFinLib.bsCallPrice", "MathFinLib.bsPutPrice",
+  "MathFinLib.bsCashDigitalPrice", "MathFinLib.bsAssetDigitalPrice",
+  "MathFinLib.kirkSpreadPrice", "MathFinLib.chooserPrice", "MathFinLib.basketMomentMatchPrice",
+  "MathFinLib.bsDivCallPrice", "MathFinLib.bsDivPutPrice", "MathFinLib.bsGarmanCallPrice",
+  "MathFinLib.black76CallPrice", "MathFinLib.margrabePrice", "MathFinLib.stulzCallMaxPrice",
+  "MathFinLib.stulzCallMinPrice",
+  "MathFinLib.totalVarianceCall", "MathFinLib.SVI.bsSmile",
+  "MathFinLib.ForwardSmile.bsCallSmile", "MathFinLib.discountedCallBrownian",
   # jumps
-  "MathFin.jumpDiffusionCallPrice", "MathFin.jumpDiffusionPutPrice",
-  "MathFin.jumpDiffusionDigitalPrice", "MathFin.mertonCallPrice", "MathFin.mertonPutPrice",
-  "MathFin.mertonDigitalPrice",
+  "MathFinLib.jumpDiffusionCallPrice", "MathFinLib.jumpDiffusionPutPrice",
+  "MathFinLib.jumpDiffusionDigitalPrice", "MathFinLib.mertonCallPrice", "MathFinLib.mertonPutPrice",
+  "MathFinLib.mertonDigitalPrice",
   # lattices and early exercise
-  "MathFin.binomialPrice", "MathFin.binomialOptionPriceOnePeriod", "MathFin.americanPrice",
-  "MathFin.bermudanPrice", "MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice",
-  # rates, credit, forwards (`zcbFormula` is a formula on real dates, so it stays off the trunk until the
-  # rates limb is re-founded; its tie is `Rates.priceAt_pay_eq_zcbFormula`)
-  "MathFin.zcbFormula", "MathFin.bondPriceDisc", "MathFin.bondPriceKeyRate", "MathFin.vasicekBondFormula",
-  "MathFin.cleanPrice",
-  "MathFin.dirtyPrice", "MathFin.bondForwardPrice",
-  "MathFin.schwartzFuturesPrice", "MathFin.CVA.cva", "MathFin.Cox.premiumLeg",
+  "MathFinLib.binomialPrice", "MathFinLib.binomialOptionPriceOnePeriod", "MathFinLib.americanPrice",
+  "MathFinLib.bermudanPrice", "MathFinLib.Market.americanPrice",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalStockPrice",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice",
+  # rates, credit, forwards
+  "MathFinLib.zcbPrice", "MathFinLib.zcbPriceDisc", "MathFinLib.bondPriceDisc", "MathFinLib.bondPriceKeyRate",
+  "MathFinLib.Rates.vasicekBondPrice",
+  "MathFinLib.cleanPrice",
+  "MathFinLib.dirtyPrice", "MathFinLib.bondForwardDeliveryPrice",
+  "MathFinLib.schwartzFuturesPrice", "MathFinLib.schwartzSmithFuturesPrice",
+  "MathFinLib.CVA.cva",
   # insurance
-  "MathFin.lifeAnnuityDue", "MathFin.expectedValuePremium", "MathFin.stdDevPremium",
-  "MathFin.variancePremium",
-  # markets
-  "MathFin.DeFi.v3PositionValue",
+  "MathFinLib.lifeAnnuityDue",
+  "MathFinLib.Contracts.Contract.value", "MathFinLib.Market.priceRange",
+  "MathFinLib.discountedValue", "MathFinLib.knockInValue", "MathFinLib.knockOutValue",
+  "MathFinLib.escrowedCallValue", "MathFinLib.discountedTreeValue",
+  "MathFinLib.Contracts.twoFactorBondPrice", "MathFinLib.TenorGrid.price",
+  "MathFinLib.currencySwapValue", "MathFinLib.Contracts.bermudanValue",
+  "MathFinLib.Contracts.callableValue",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalDiscountedPrice",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPerpetualPrice",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalGridPrice",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.gridAmericanPutValue",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue",
 ]
 
-# Parallel pricing devices. Each becomes an instance of the one functional; `instance` names
-# the theorem that proves it (empty until it exists).
+# Other public names selected by the pricing vocabulary. Each group says what
+# the object measures. No namespace, prefix or future declaration is exempt.
+[roles]
+# Spot and log-price processes supplied to valuation.
+asset_dynamics = [
+  "MathFinLib.bsLogPrice",
+  "MathFinLib.gbmValue",
+  "MathFinLib.storageSpotPrice",
+  "MathFinLib.rollPriceChange",
+  "MathFinLib.DeFi.gbmLogPrice",
+  "MathFinLib.MarketCompletenessInPrice.pricePath",
+  "MathFinLib.MarketCompletenessInPrice.pricePathCondExp",
+  "MathFinLib.PricePathDrift.pricePathDrift",
+]
+# Observed or strategic quotes, pool exchange rates and input vectors.
+quotes = [
+  "MathFinLib.Knots.value",
+  "MathFinLib.expIntensityQuote",
+  "MathFinLib.Execution.gmQuote",
+  "MathFinLib.mmQuoteAsk", "MathFinLib.mmQuoteBid",
+  "MathFinLib.kellyPrice",
+  "MathFinLib.kylePrice",
+  "MathFinLib.DeFi.internalPrice",
+  "MathFinLib.DeFi.spotPrice",
+  "MathFinLib.DeFi.tickPrice",
+  "MathFinLib.quoteConstA",
+  "MathFinLib.quoteConstB",
+]
+# Marked holdings or accumulated trading gains at a supplied asset price.
+holdings = [
+  "MathFinLib.Contracts.BlackScholes.hedgeValue",
+  "MathFinLib.DeFi.cpPoolValue",
+  "MathFinLib.DeFi.cpRebalancingValue",
+  "MathFinLib.DeFi.rebalancingValue",
+  "MathFinLib.DeFi.v3PositionValue",
+]
+# Discounted reward at exercise before optimizing or taking expectations.
+payoff = [
+  "MathFinLib.Market.exerciseValue",
+]
+# Insurance loading rules on supplied moments. Expected-value scaling is also checked below.
+loading = [
+  "MathFinLib.expectedValuePremium",
+  "MathFinLib.stdDevPremium",
+  "MathFinLib.variancePremium",
+]
+# A quantile and a large-strike asymptotic coefficient.
+statistics = [
+  "MathFinLib.valueAtRisk",
+  "MathFinLib.piterbargValue",
+]
+# Comparison functions, transforms and numerical recursions, without a claim of exact valuation.
+exercise_analysis = [
+  "MathFinLib.juValue", "MathFinLib.juValueRaw",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianPriceKernel",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.linearPriceKernel",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.linearPriceEvolution",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPremiumDilation",
+  "MathFinLib.LongstaffSchwartz.valueAux",
+  "MathFinLib.BlackScholes.AmericanPut.Boundary.delayedPrice",
+  "MathFinLib.BlackScholes.AmericanPut.Hyper.odeValue",
+  "MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison.price",
+  "MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison.straightPrice",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianTerminalValue",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.priceFromHeat",
+]
+# Early exercise premium above the unclipped payoff.
+difference = [
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalIntrinsicPremium",
+]
+
+# Premium cash flows and their accrued balance before valuation.
+premium_flows = [
+  "MathFinLib.Contracts.cdsPremiumAccount", "MathFinLib.Contracts.cdsPremiumLeg",
+  "MathFinLib.Contracts.cdsPremiumLegAccrual",
+]
+# Coefficients in the DCF sum and the market maker's quadratic objective.
+coefficients = [
+  "MathFinLib.DCF.cashFlowValueMultiplier", "MathFinLib.mmMatrixValueCoeff",
+]
+# Conditions on a strategy or a process.
+predicates = [
+  "MathFinLib.Propagator.NoPriceManipulation", "MathFinLib.DCF.PathwiseDeflatedValueVanishes",
+]
+
+# Alternative representations. Each theorem statement must directly mention
+# both endpoints. The target must itself reach an independently grounded price.
 [[device]]
-name = "MathFin.statePricePricing"
-instance = "MathFin.Market.price_pay_eq_statePricePricing"
+name = "MathFinLib.statePricePricing"
+instance = "MathFinLib.Market.price_pay_eq_statePricePricing"
+target = "MathFinLib.Market.price"
 
 [[device]]
-name = "MathFin.numeraireMeasure"
-instance = "MathFin.Market.price_pay_withNumeraire"
+name = "MathFinLib.numeraireMeasure"
+instance = "MathFinLib.Market.price_pay_withNumeraire"
+target = "MathFinLib.Market.price"
 
 [[device]]
-name = "MathFin.superReplicationPrice"
-instance = "MathFin.Market.superReplicationPrice_eq_price"
+name = "MathFinLib.superReplicationPrice"
+instance = "MathFinLib.Market.superReplicationPrice_eq_price"
+target = "MathFinLib.Market.price"
 
 [[device]]
-name = "MathFin.PricesGainsAtZero"
-instance = "MathFin.Market.IsPricingMeasure.of_pricesGainsAtZero"
+name = "MathFinLib.PricesGainsAtZero"
+instance = "MathFinLib.Market.IsPricingMeasure.of_pricesGainsAtZero"
+target = "MathFinLib.Market.IsPricingMeasure"
 
-# the conditional price at an intermediate date (a conditional expectation of the deflated
-# payoff); the trunk's price at time t makes it an instance
 [[device]]
-name = "MathFin.Contracts.bondPrice"
-instance = "MathFin.Contracts.bondPrice_deflator_eq_priceAt"
+name = "MathFinLib.Market.statePrice"
+instance = "MathFinLib.Market.price_pay_eq_statePricePricing"
+target = "MathFinLib.Market.price"
 
-# One concept, several encodings. A member is resolved when it is gone, or when a theorem
-# uses both it and the canonical object (the equality that ties them).
+[[device]]
+name = "MathFinLib.Market.priceₗ"
+instance = "MathFinLib.Market.priceₗ_mk"
+target = "MathFinLib.Market.price"
+
+[[device]]
+name = "MathFinLib.Contracts.Contract.Static.valueₗ"
+instance = "MathFinLib.Contracts.Contract.Static.valueₗ_mk"
+target = "MathFinLib.Contracts.Contract.value"
+
+[[device]]
+name = "MathFinLib.Market.priceAt"
+instance = "MathFinLib.Market.integral_deflator_mul_priceAt"
+target = "MathFinLib.Market.price"
+
+[[device]]
+name = "MathFinLib.Contracts.bondPrice"
+instance = "MathFinLib.Contracts.bondPrice_deflator_eq_priceAt"
+target = "MathFinLib.Market.priceAt"
+
+[[device]]
+name = "MathFinLib.Contracts.zeroCurve"
+instance = "MathFinLib.Contracts.value_fixedFlows_eq_zeroCurve"
+target = "MathFinLib.Contracts.Contract.value"
+
+[[device]]
+name = "MathFinLib.superhedgingPrice"
+instance = "MathFinLib.Market.superPrice_onGrid_eq_superhedgingPrice"
+target = "MathFinLib.Market.superPrice"
+
+[[device]]
+name = "MathFinLib.stoppingValue"
+instance = "MathFinLib.Market.americanPrice_eq_stoppingValue"
+target = "MathFinLib.Market.americanPrice"
+
+[[device]]
+name = "MathFinLib.BlackScholes.AmericanPut.Stopping.aeStoppingValue"
+instance = "MathFinLib.BlackScholes.AmericanPut.Stopping.aeStoppingValue_eq"
+target = "MathFinLib.stoppingValue"
+
+[[device]]
+name = "MathFinLib.BlackScholes.AmericanPut.Stopping.aeAmericanPutValue"
+instance = "MathFinLib.BlackScholes.AmericanPut.Stopping.aeAmericanPutValue_eq"
+target = "MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue"
+
+[[device]]
+name = "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianGridPrice"
+instance = "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianGridPrice_eq_gridAmericanPutValue"
+target = "MathFinLib.BlackScholes.AmericanPut.Stopping.gridAmericanPutValue"
+
+[[device]]
+name = "MathFinLib.BlackScholes.AmericanPut.Stopping.perpetualPutValue"
+instance = "MathFinLib.BlackScholes.AmericanPut.Stopping.perpetualPutValue_eq_iSup"
+target = "MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue"
+
+[[device]]
+name = "MathFinLib.bondPortfolioValue"
+instance = "MathFinLib.Rates.bondPortfolioValue_eq_price_exp"
+target = "MathFinLib.Market.price"
+
+[[device]]
+name = "MathFinLib.annuityValue"
+instance = "MathFinLib.Contracts.pathPV_fixedFlows_zcbPrice"
+target = "MathFinLib.zcbPrice"
+
+[[device]]
+name = "MathFinLib.payerSwapValue"
+instance = "MathFinLib.Contracts.value_payerSwap"
+target = "MathFinLib.Contracts.Contract.value"
+
+[[device]]
+name = "MathFinLib.fraValue"
+instance = "MathFinLib.Contracts.value_payerSwap_one_eq_fraValue"
+target = "MathFinLib.Contracts.Contract.value"
+
+[[device]]
+name = "MathFinLib.swapFixedLegValue"
+instance = "MathFinLib.value_fixedLeg_with_principal"
+target = "MathFinLib.Contracts.Contract.value"
+
+[[device]]
+name = "MathFinLib.mertonDebtValue"
+instance = "MathFinLib.Contracts.Merton.price_defaultableZCB_eq_mertonDebtValue"
+target = "MathFinLib.Market.price"
+
+[[device]]
+name = "MathFinLib.esscherPremium"
+instance = "MathFinLib.esscherPremium_eq_price"
+target = "MathFinLib.Market.price"
+
+[[device]]
+name = "MathFinLib.SurvivalModel.netBenefitValue"
+instance = "MathFinLib.SurvivalModel.netBenefitValue_eq_value"
+target = "MathFinLib.Contracts.Contract.value"
+
+[[device]]
+name = "MathFinLib.SurvivalModel.netPremiumAnnuity"
+instance = "MathFinLib.SurvivalModel.netPremiumAnnuity_eq_value"
+target = "MathFinLib.Contracts.Contract.value"
+
+[[device]]
+name = "MathFinLib.IsNormalizedCallPrice"
+instance = "MathFinLib.exists_market_of_isNormalizedCallPrice"
+target = "MathFinLib.Market.price"
+
+[[device]]
+name = "MathFinLib.Rates.vasicekMarket"
+instance = "MathFinLib.Rates.isPricingMeasure_vasicekMarket"
+target = "MathFinLib.Market.IsPricingMeasure"
+
+# Each representation is tied to its canonical object in a theorem statement.
+[[duplicate]]
+concept = "normalized call curve through quoted strikes"
+canonical = "MathFinLib.IsNormalizedCallPrice"
+members = ["MathFinLib.callPriceExtension"]
+
+[[duplicate]]
+concept = "Vasicek traded asset and its adapted representative"
+canonical = "MathFinLib.Rates.vasicekMarket"
+members = ["MathFinLib.Rates.vasicekBondPriceRep"]
+
 [[duplicate]]
 concept = "bond price"
-canonical = "MathFin.Contracts.bondPrice"
-members = ["MathFin.zcbFormula", "MathFin.bondPriceDisc", "MathFin.bondPriceKeyRate",
-           "MathFin.vasicekBondFormula"]
+canonical = "MathFinLib.Contracts.bondPrice"
+members = ["MathFinLib.zcbPrice", "MathFinLib.bondPriceDisc", "MathFinLib.bondPriceKeyRate",
+           "MathFinLib.vasicekBondFormula"]
 
 [[duplicate]]
 concept = "survival function"
-canonical = "MathFin.SurvivalModel.survivalFunction"
-members = ["MathFin.survivalProbability", "MathFin.hazardSurvival",
-           "MathFin.survivalFromIntensity", "MathFin.survivalFromForce"]
+# Mortality.survivalFromForce specializes the shared intensity definition.
+via = { "MathFinLib.survivalFromIntensity" = "MathFinLib.survivalFromForce" }
+canonical = "MathFinLib.SurvivalModel.survivalFunction"
+members = ["MathFinLib.survivalProbability", "MathFinLib.hazardSurvival",
+           "MathFinLib.survivalFromIntensity", "MathFinLib.survivalFromForce"]
 
 [[duplicate]]
-concept = "Black–Scholes call"
-canonical = "MathFin.bsV"
-members = ["MathFin.bsP", "MathFin.bsVDiv", "MathFin.bsVGarman", "MathFin.margrabePrice",
-           "MathFin.totalVarianceCall", "MathFin.SVI.blackCall"]
+concept = "Black–Scholes call price and formula"
+canonical = "MathFinLib.bsCallPrice"
+members = ["MathFinLib.bsCallFormula"]
+
+[[duplicate]]
+concept = "Black–Scholes put price and formula"
+canonical = "MathFinLib.bsPutPrice"
+members = ["MathFinLib.bsPutFormula"]
+
+[[duplicate]]
+concept = "Related Black–Scholes closed forms"
+canonical = "MathFinLib.bsCallFormula"
+members = ["MathFinLib.bsPutFormula", "MathFinLib.bsDivCallFormula", "MathFinLib.bsGarmanCallFormula", "MathFinLib.margrabeFormula",
+           "MathFinLib.totalVarianceCall", "MathFinLib.SVI.blackCall"]
 
 [[duplicate]]
 concept = "Merton jump-diffusion call"
-canonical = "MathFin.jumpDiffusionCallPrice"
-members = ["MathFin.mertonCallPrice"]
+canonical = "MathFinLib.jumpDiffusionCallPrice"
+members = ["MathFinLib.mertonCallFormula"]
+
+# Each market value below has its closed form as a theorem on the stated domain.
+[[duplicate]]
+concept = "Merton call price and formula"
+canonical = "MathFinLib.mertonCallPrice"
+members = ["MathFinLib.mertonCallFormula"]
+
+[[duplicate]]
+concept = "Merton put price and formula"
+canonical = "MathFinLib.mertonPutPrice"
+members = ["MathFinLib.mertonPutFormula"]
+
+[[duplicate]]
+concept = "Merton digital price and formula"
+canonical = "MathFinLib.mertonDigitalPrice"
+members = ["MathFinLib.mertonDigitalFormula"]
+
+[[duplicate]]
+concept = "Dividend-adjusted Black–Scholes call price and formula"
+canonical = "MathFinLib.bsDivCallPrice"
+members = ["MathFinLib.bsDivCallFormula"]
+
+[[duplicate]]
+concept = "Dividend-adjusted Black–Scholes put price and formula"
+canonical = "MathFinLib.bsDivPutPrice"
+members = ["MathFinLib.bsDivPutFormula"]
+
+[[duplicate]]
+concept = "Garman–Kohlhagen call price and formula"
+canonical = "MathFinLib.bsGarmanCallPrice"
+members = ["MathFinLib.bsGarmanCallFormula"]
+
+[[duplicate]]
+concept = "Black-76 call price and formula"
+canonical = "MathFinLib.black76CallPrice"
+members = ["MathFinLib.black76CallFormula"]
+
+[[duplicate]]
+concept = "Margrabe exchange price and formula"
+canonical = "MathFinLib.margrabePrice"
+members = ["MathFinLib.margrabeFormula"]
+
+[[duplicate]]
+concept = "Stulz call on the maximum price and formula"
+canonical = "MathFinLib.stulzCallMaxPrice"
+members = ["MathFinLib.stulzCallMax"]
+
+[[duplicate]]
+concept = "Stulz call on the minimum price and formula"
+canonical = "MathFinLib.stulzCallMinPrice"
+members = ["MathFinLib.stulzCallMin"]
+
+[[duplicate]]
+concept = "Bond-forward delivery price and cash-and-carry formula"
+canonical = "MathFinLib.bondForwardDeliveryPrice"
+members = ["MathFinLib.bondForwardPrice"]
+
+[[duplicate]]
+concept = "Continuous down-and-out call value and full-monitoring formula"
+canonical = "MathFinLib.Contracts.HasCashflows.value"
+members = ["MathFinLib.ptDownOutCall"]
+
+[[duplicate]]
+concept = "Continuous CDS premium account and hazard integral"
+canonical = "MathFinLib.Contracts.Contract.value"
+members = ["MathFinLib.Cox.premiumLeg"]
+
+[[duplicate]]
+concept = "SVI call price and normalized Black formula"
+canonical = "MathFinLib.SVI.bsSmile"
+members = ["MathFinLib.SVI.blackCall"]
+
+[[duplicate]]
+concept = "Expected-value loading as a scaled contract value"
+canonical = "MathFinLib.Contracts.Contract.value"
+members = ["MathFinLib.expectedValuePremium"]
+
+[[duplicate]]
+concept = "Two-factor short-rate bond and its Gaussian formula"
+canonical = "MathFinLib.Contracts.twoFactorBondPrice"
+members = ["MathFinLib.twoFactorBondFormula"]
+
+[[duplicate]]
+concept = "Escrowed dividend model and reduced-spot formula"
+canonical = "MathFinLib.escrowedCallValue"
+members = ["MathFinLib.bsCallFormula"]

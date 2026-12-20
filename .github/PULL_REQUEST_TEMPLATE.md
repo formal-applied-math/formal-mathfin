@@ -3,7 +3,7 @@
 <!-- One paragraph: what theorem / doc / tooling change does this add, and why. -->
 
 <!-- The blueprint node(s) this delivers or advances, on its own line (a bot reads it).
-If it delivers a frontier node, tag the declaration in MathFin/Blueprint.lean with the same
+If it delivers a frontier node, tag the declaration in MathFinLib/Blueprint.lean with the same
 label and remove the entry from docs/blueprint_frontier.toml in this PR. -->
 
 Blueprint: thm:<node-label>
@@ -17,13 +17,13 @@ Blueprint: thm:<node-label>
 
 ### For Lean proof contributions
 
-- [ ] Proof lives in `MathFin/<Layer>/…/<Module>.lean`, not inlined in JSON (unless it's a single-line library wrapper).
+- [ ] Proof lives in `MathFinLib/<Layer>/…/<Module>.lean`, not inlined in JSON (unless it's a single-line library wrapper).
 - [ ] `@[expose] public section` present in the module after the docstring.
 - [ ] `#print axioms <myTheorem>` shows only `[propext, Classical.choice, Quot.sound]` — no `sorryAx`.
 - [ ] **`lake build && lake lint`** both exit cleanly. CI runs the linter and `lake build` does
       not — a green build alone will still go red on a missing `def` docstring or an unused
       argument. Every `def`, `structure` and `inductive` needs a doc comment.
-- [ ] `./scripts/lean-check.sh MathFin/<Layer>/…/<Module>.lean` returns `"success": true`.
+- [ ] `./scripts/lean-check.sh MathFinLib/<Layer>/…/<Module>.lean` returns `"success": true`.
 - [ ] Benchmark re-export shim added (or updated) in `benchmarks/*.json`.
 - [ ] Each new module connects to the library: it imports the library objects it reuses (or
       proves its own equal to them), and it is imported by another module or cited by a corpus
@@ -37,7 +37,7 @@ Blueprint: thm:<node-label>
 - [ ] If the result bears on an entry in `docs/open-problems.md`, that entry is reconciled in the
       same PR — the repo must not list a problem as open and prove it in the same tree.
 - [ ] `docs/coverage.md` row added / updated.
-- [ ] `python3 -m tools.verify.axiom_audit_gen --write` re-run (regenerates `MathFin/AxiomAuditGen.lean`).
+- [ ] `python3 -m tools.verify.axiom_audit_gen --write` re-run (regenerates `MathFinLib/AxiomAuditGen.lean`).
 - [ ] `python3 -m tools.verify.ledger status` exits 0 (all entries fresh).
 - [ ] `docker compose -f docker/docker-compose.yml run --rm --entrypoint python3 verify -m pytest tests/ -q` passes.
 
