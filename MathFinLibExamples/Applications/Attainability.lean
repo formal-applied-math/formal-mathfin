@@ -14,8 +14,9 @@ A discounted stock trades at 1 today and ends at 0, 1, or 2. For any full-suppor
 the possible martingale prices of the strike-1 call form the interval (0, 1/2). The lower and
 upper endpoints differ, so stock and cash cannot replicate the call. The range is exact because
 the equivalent martingale measures have masses (p, 1 - 2p, p), and the call pays 1 only in the
-last state. Adding the strike-1 straddle at a price of 1/2 makes the call attainable by holding
-half a share and half a straddle. The EMM price range then consists of 1/4.
+last state. With the strike-1 straddle trading at 1/2, buy half a share and half a straddle
+and borrow 1/2 in cash. The two purchases cost 3/4, so this hedge requires 1/4 of initial
+capital. Every equivalent martingale measure then prices the call at 1/4.
 
 The prices are illustrative. The market has one trading period and frictionless trading in cash
 and the quoted instruments. The example imports the public library umbrella.
@@ -157,9 +158,9 @@ private theorem exists_straddle_emm {P : Measure (Fin 3)} (hP : ∀ ω, 0 < P {�
     (Filtration.twoStep_zero (Fin 3))).2 ?_⟩
   rwa [stockAndStraddle_increment]
 
-/-- When the added straddle trades at 1/2, a half-share and half-straddle hedge of the call costs
-1/4. The market admits an equivalent martingale measure, and every such measure prices the call
-at the hedge cost. -/
+/-- Buy half a share and half a straddle priced at 1/2, financing 1/2 of the purchase
+by borrowing. This replicates the call from initial wealth 1/4. An equivalent martingale
+measure exists, and every such measure prices the call at the hedge cost. -/
 theorem threeState_straddle_fixes_call_price {P : Measure (Fin 3)} (hP : ∀ ω, 0 < P {ω}) :
     IsAttainableClaim (Filtration.twoStep (Fin 3)) stockAndStraddle 1 callPayoff ∧
       emmPriceRange (Filtration.twoStep (Fin 3)) P stockAndStraddle 1 callPayoff = {1 / 4} := by
