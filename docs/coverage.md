@@ -230,6 +230,68 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Attainable correlations: the correlation triple, Kendall's tau, and the lognormal bounds (2026-12-09)
+
+One `full` entry, `mf-rank-correlation-attainable` (`benchmarks/quantitative_risk_management.json`), four modules:
+`MathFinLib/Probability/Dependence/CorrelationTriple.lean` (the matrix statement, with the
+returns application beside the portfolio machinery in
+`MathFinLib/Choice/Portfolio/CorrelationTriple.lean`),
+`MathFinLib/Probability/Dependence/KendallTau.lean` and
+`MathFinLib/Probability/Dependence/LognormalCorrelation.lean` (Bagaria ch. 18, Thm 18.2, eqs.
+18.3 and 18.4, Calculation 18.7; Embrechts-McNeil-Straumann (2002), sections 4.1, 5
+(Example 5) and 6.1; Nelsen,
+An Introduction to Copulas, section 5.1). The corpus counts go 1173 to 1174.
+
+The correlation triple (`correlationTriple`): the 3x3 matrix with unit diagonal and
+off-diagonal entries r12, r13, r23 has a nonnegative quadratic form on every weight vector -
+the Markowitz variance reading (`dotProduct_mulVec_correlationTriple_iff`) - exactly when the
+determinant condition 1 - r12^2 - r13^2 - r23^2 + 2 r12 r13 r23 >= 0 holds, once |r13| <= 1
+and |r23| <= 1 (`posSemidef_correlationTriple_iff`; the determinant itself is that expression,
+`det_correlationTriple`). Positive semidefiniteness forces all three pairwise ranges itself
+(`abs_le_of_posSemidef_correlationTriple`), and the determinant condition alone does not make
+the quadratic form nonnegative - the triple (2, 2, 2) satisfies it with weight (1, -1, 0)
+giving -2 (`exists_det_condition_not_posSemidef`). And the constraint binds real returns:
+three square-integrable returns whose covariance matrix is the correlation triple (the
+variances are then one) always satisfy the determinant condition
+(`det_condition_of_covariance_eq_correlationTriple`, through the library's
+`posSemidef_covariance`). The equicorrelated case was already
+`posSemidef_equicorrelationMatrix_iff`; this is the general three-asset criterion,
+Bagaria's Calculation 18.7.
+
+Kendall's tau (`kendallTau`): 4 integral C dC - 1 as a functional of the copula measure. The
+range [-1, 1] for every copula (`neg_one_le_kendallTau`, `IsCopula.kendallTau_le_one`), the
+values 1, -1 and 0 at the comonotone, countermonotone and independence copulas
+(`kendallTau_comonotoneCopula`, `kendallTau_countermonotoneCopula`,
+`kendallTau_independenceCopula`), and linearity on the Farlie-Gumbel-Morgenstern family with
+value 2*theta/9 (`kendallTau_fgmCopula`), so the family reaches only |tau| <= 2/9. Spearman's
+rho for the same family was already in `CopulaFamilies.lean`; this is the tau companion.
+
+Attainable lognormal correlations (`LognormalCorrelation.lean`): for X = exp(s1 Z1) and
+Y = exp(s2 Z2) with Z1, Z2 standard normal, whatever the coupling of (Z1, Z2) the covariance of
+the exponential pair lies between the anti-diagonal (countermonotone) value
+exp((s1 - s2)^2/2) - exp((s1^2 + s2^2)/2) and the diagonal (comonotone) value
+exp((s1 + s2)^2/2) - exp((s1^2 + s2^2)/2) (`dualCoupling_le_cov_exp_pair`,
+`cov_exp_pair_le_diagCoupling`). The proof computes the two extreme couplings' joint
+distribution functions exactly as the Frechet-Hoeffding bounds - min(Phi(c), Phi(d)) for the
+diagonal and max(Phi(c) + Phi(d) - 1, 0) for the anti-diagonal, through the atomlessness of
+the standard normal and `Phi_neg` - and applies the covariance monotonicity in the joint
+distribution function (`covariance_le_covariance_of_cdf_le`) to the log-transformed quadrants.
+Dividing by the positive standard deviations gives the correlation bounds of eq. 18.3
+(`corr_exp_stdNormalPair_bounds`, positive volatilities). Under the Gaussian coupling with
+parameter r the covariance is exp((s1^2 + s2^2 + 2 r s1 s2)/2) - exp((s1^2 + s2^2)/2)
+(`cov_exp_pair_bivariateNormalLaw`, through `map_linear_bivariateNormalLaw`) and the Pearson
+correlation is (exp(r s1 s2) - 1)/sqrt((exp(s1^2) - 1)(exp(s2^2) - 1))
+(`corr_lognormal_gaussianCoupling`, eq. 18.4), which is in general not r (they agree at
+r = 0) - the coupling parameter and the
+Pearson correlation of the lognormals it produces are different numbers.
+
+Not proved: the identification of the two extreme couplings' copulas with the comonotone and
+countermonotone copulas (their joint distribution functions are computed directly instead);
+the invariance of Kendall's tau under strictly increasing transformations of the margins; the
+inversion of eq. 18.4 to a target correlation (the logarithm's argument can leave the
+attainable range, Bagaria section 18.2). All narrowings are in the entry's `description` and
+`formalization_scope`. Axiom-clean.
+
 ### The discrete-dividend process layer (2026-12-20)
 
 One `full` entry in `benchmarks/black_scholes.json`, `mf-dividend-process-layer`, module
