@@ -103,7 +103,8 @@ private lemma energy_eq (t : ℝ≥0) (ω : Ω) :
     tauto
   rw [energy, timeMeasureT, Measure.restrict_restrict measurableSet_Iic, hband]
 
-@[simp] omit mΩ in
+omit mΩ in
+@[simp]
 theorem energy_zero (ω : Ω) : energy T σ 0 ω = 0 := by
   rw [energy_eq, min_eq_left zero_le, Set.Ioc_self, setIntegral_empty]
 

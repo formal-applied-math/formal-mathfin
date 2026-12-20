@@ -32,13 +32,12 @@ checked by `norm_num`.
   under it.
 * `ProbabilityTheory.isBrownianReal_brownian`, `measurable_brownian`: the Brownian motion.
 
-## What it does not
+## Scope
 
-The price is the price under this pricing measure. That every pricing measure of the market gives
-the same price is not proved for the Black–Scholes market (see
-`Pricing/MarketCompleteness.lean` and `Pricing/PricingMeasureL2Density.lean` for the uniqueness
-argument, stated for a price driven additively by the Brownian motion). The model has one asset,
-constant drift, rate and volatility, and no dividends or transaction costs.
+The calculation below constructs a pricing law by Girsanov's theorem. The library also
+proves call price agreement under any pricing measure for this model in
+`Contracts.BlackScholes.price_europeanCall_of_isPricingMeasure`. The model has one
+stock, constant drift, rate and volatility, and no dividends or transaction costs.
 
 ## Source
 

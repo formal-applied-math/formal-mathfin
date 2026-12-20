@@ -300,7 +300,7 @@ theorem ito_formula_localState_contDiff (hB : IsBrownianFamily B ℱ μ)
   refine ⟨hW, ?_, ?_⟩
   · change IsStronglyPredictable ℱ M
     rw [IsStronglyPredictable]
-    letI : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
+    let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
     exact StronglyMeasurable.limUnder fun n ↦
       Finset.stronglyMeasurable_fun_sum _ fun i _ ↦
         Finset.stronglyMeasurable_fun_sum _ fun j _ ↦

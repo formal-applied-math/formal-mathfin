@@ -4843,7 +4843,7 @@ attribute [blueprint "thm:stopped-local-ito-energy"
 
 attribute [blueprint "thm:ito-formula-local-contdiff"
   (title := "Itô's formula for spatially twice continuously differentiable functions")
-  (uses := ["thm:ito-formula-family-local-energy", "thm:stopped-local-ito-energy"])
+  (uses := ["thm:ito-formula-family-local-energy"])
   (statement := /-- Let a time-zero measurable state evolve with continuous adapted
   coefficients driven by a finite family of continuous Brownian motions on a common
   filtration. For a spatial $C^2$ test the formula holds almost surely for all times on a
