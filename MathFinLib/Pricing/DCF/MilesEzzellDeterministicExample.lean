@@ -5,7 +5,7 @@ Authors: Andreas Löffler
 -/
 module
 
-public import MathFinLib.Pricing.DCF.Transversality
+public import MathFinLib.Pricing.DCF.GordonGrowth
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Tactic
 
@@ -76,10 +76,11 @@ theorem ordinary_transversality (c : ℝ) (t : ℕ) :
   simp only [value, pow_add, add_div, div_pow, one_pow, mul_assoc]
   ring
 
-/-- Adjusted transversality requires the continuation coefficient to vanish. -/
-theorem adjusted_continuation (c : ℝ) (t : ℕ) :
-    Tendsto (fun n : ℕ => value c (t+n)/(23/20:ℝ)^n) atTop
+/-- Discount at the rate in the financing-specific pricing recursion. -/
+theorem adjusted_continuation_dcf (c : ℝ) (t : ℕ) :
+    Tendsto (fun n : ℕ => value c (t+n) / discountDenom (fun _ => 3/20) t (t+n)) atTop
       (𝓝 (c*(23/20:ℝ)^t)) := by
+  simp only [discountDenom_const_add, show (1 : ℝ) + 3/20 = 23/20 by norm_num]
   have h1 : Tendsto (fun n : ℕ => (1/(23/20:ℝ))^n) atTop (𝓝 0) :=
     tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
   have h : Tendsto (fun n : ℕ => (1/(23/20:ℝ))^n+c*(23/20:ℝ)^t)
@@ -90,6 +91,13 @@ theorem adjusted_continuation (c : ℝ) (t : ℕ) :
   have hp : (23/20:ℝ)^n ≠ 0 := pow_ne_zero n (by norm_num)
   simp only [value, pow_add, add_div, div_pow, one_pow]
   field_simp [hp]
+
+/-- At the adjusted gross factor 23/20, the limit vanishes exactly for c = 0. -/
+theorem adjusted_continuation (c : ℝ) (t : ℕ) :
+    Tendsto (fun n : ℕ => value c (t+n)/(23/20:ℝ)^n) atTop
+      (𝓝 (c*(23/20:ℝ)^t)) := by
+  simpa only [discountDenom_const_add, show (1 : ℝ) + 3/20 = 23/20 by norm_num]
+    using adjusted_continuation_dcf c t
 
 /-- Debt also satisfies ordinary transversality at every valuation date. -/
 theorem debt_ordinary_transversality (c : ℝ) (t : ℕ) :

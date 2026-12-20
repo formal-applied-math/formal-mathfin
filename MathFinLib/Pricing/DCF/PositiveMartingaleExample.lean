@@ -268,12 +268,12 @@ theorem first_payment (w : Path) :
 
 /-- Conditional expected firm value `n` periods ahead discounted to `t` at rate one. -/
 def discounted (q : Bool) (t : ℕ) (w : Path) (n : ℕ) : ℝ :=
-  E q t (V (t+n)) w / 2^n
+  E q t (V (t+n)) w / discountDenom (fun _ => 1) t (t+n)
 
-/-- The factor 2 per period is the DCF denominator at a net rate of one. -/
-theorem discounted_eq (q : Bool) (t : ℕ) (w : Path) (n : ℕ) :
+/-- At the constant net rate one, the denominator is two to the power n. -/
+theorem discounted_eq_pow (q : Bool) (t : ℕ) (w : Path) (n : ℕ) :
     discounted q t w n =
-      E q t (V (t+n)) w / discountDenom (fun _ => 1) t (t+n) := by
+      E q t (V (t+n)) w / 2^n := by
   rw [discounted, discountDenom_const_add]
   norm_num
 
@@ -285,10 +285,10 @@ theorem both_limits (t : ℕ) (w : Path) :
   obtain ⟨hp,hq⟩ := limits (C t w) (H t w)
   constructor
   · refine hp.congr (fun n => ?_)
-    rw [discounted, he, expectation]
+    rw [discounted_eq_pow, he, expectation]
     simp [coeff, mul_comm]
   · refine hq.congr (fun n => ?_)
-    rw [discounted, he, expectation]
+    rw [discounted_eq_pow, he, expectation]
     simp [coeff]
     ring
 

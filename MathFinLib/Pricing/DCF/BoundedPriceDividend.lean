@@ -45,7 +45,9 @@ open MeasureTheory Filter
 open scoped Topology
 namespace MathFinLib.DCF.BoundedRatio
 
-private theorem contract {A c v x y : ℝ} (ha : 0 < A) (hx : 0 < x)
+/-- A bound on the value relative to the payment bounds the discounted value
+by a fixed fraction of the discounted total payoff. -/
+theorem discounted_value_le_fraction_of_payoff {A c v x y : ℝ} (ha : 0 < A) (hx : 0 < x)
     (hy : 0 < y) (h : v ≤ A * c) :
     v / (x*y) ≤ A/(1+A) * ((c+v)/y/x) := by
   calc
@@ -105,7 +107,8 @@ theorem geometric_bound (n : ℕ) :
     change (M[V (u+1) | F t]) w / discountDenom k t (u+1) ≤
       (A/(1+A))^(n+1) * V t w
     rw [discountDenom_succ k hu]
-    refine (contract ha (hd u) (hk u) (hle.trans_eq he)).trans ?_
+    refine (discounted_value_le_fraction_of_payoff ha (hd u) (hk u)
+      (hle.trans_eq he)).trans ?_
     rw [← hs, pow_succ', mul_assoc]
     exact mul_le_mul_of_nonneg_left hw.2 (by positivity)
 

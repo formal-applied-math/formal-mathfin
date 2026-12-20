@@ -47,7 +47,9 @@ namespace MathFinLib.DCF.LaitenbergerLoeffler
 variable {Ω : Type*} [m : MeasurableSpace Ω] {P Q : Measure Ω}
   {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {t : ℕ}
 
-private theorem payoff_step {B : ℝ}
+/-- A deterministic next-period price-dividend ratio factors out of the
+conditional expectation of the combined payment and ex-dividend value. -/
+theorem condExp_payoff_of_deterministic_ratio {B : ℝ}
     (h : V (t+1) =ᵐ[P] B • CF (t+1)) :
     P[CF (t+1) + V (t+1) | F t] =ᵐ[P] (1+B) • P[CF (t+1) | F t] := by
   have he : CF (t+1) + V (t+1) =ᵐ[P] (1+B) • CF (t+1) := by
@@ -66,7 +68,7 @@ theorem cost_of_growth_ratio {a b d : ℝ}
     costOfCapital P F CF V t =ᵐ[P] fun _ => (1+b)*(1+d)/a-1 := by
   unfold costOfCapital
   apply (return_iff_grossValue (payoff := P[CF (t+1) + V (t+1) | F t]) hv).mpr
-  filter_upwards [h0, hm, payoff_step (F := F) h1] with w he hg hp
+  filter_upwards [h0, hm, condExp_payoff_of_deterministic_ratio (F := F) h1] with w he hg hp
   change V t w = a * CF t w at he
   change (P[CF (t+1) | F t]) w = (1+d) * CF t w at hg
   change (P[CF (t+1) + V (t+1) | F t]) w = (1+b) * (P[CF (t+1) | F t]) w at hp
@@ -81,7 +83,8 @@ theorem growth_of_cost_ratio {a b c : ℝ}
     (h0 : V t =ᵐ[P] a • CF t) (h1 : V (t+1) =ᵐ[P] b • CF (t+1))
     (hc : (1+c) • V t =ᵐ[P] P[CF (t+1) + V (t+1) | F t]) :
     P[CF (t+1) | F t] =ᵐ[P] ((1+c)*a/(1+b)) • CF t := by
-  filter_upwards [h0, hc.trans (payoff_step (F := F) h1)] with w he hp
+  have hpay := condExp_payoff_of_deterministic_ratio (F := F) h1
+  filter_upwards [h0, hc.trans hpay] with w he hp
   change V t w = a * CF t w at he
   change (1+c) * V t w = (1+b) * (P[CF (t+1) | F t]) w at hp
   change (P[CF (t+1) | F t]) w = (1+c)*a/(1+b) * CF t w
