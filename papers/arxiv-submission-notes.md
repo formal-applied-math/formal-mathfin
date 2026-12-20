@@ -23,7 +23,7 @@ We formalize the discrete-time fundamental theorem of asset pricing in Lean 4 ov
 **Comments:**
 
 ```
-15 pages. Adds the full discrete-time Dalang-Morton-Willinger theorem for finitely many assets and a general probability space, its conditional density construction, and an application to the shared market valuation interface. Lean code at https://github.com/formal-applied-math/mathfinlib/tree/cb223138eca0450819f0ebe5437c10e4e02094a4. Earlier software release v3.0.0, doi:10.5281/zenodo.25434956.
+15 pages. Adds the full discrete-time Dalang-Morton-Willinger theorem for finitely many assets and a general probability space, its conditional density construction, and an application to the shared market valuation interface. Lean code at https://github.com/formal-applied-math/mathfinlib/tree/809b8315048416e2fa4ecfe20c8eea21188ad055. Earlier software release v3.0.0, doi:10.5281/zenodo.25434956.
 ```
 
 ## arXiv:2606.15089 → v3
@@ -47,7 +47,7 @@ We develop the It\^o calculus of Brownian motion in Lean 4 over Mathlib and Brow
 **Comments:**
 
 ```
-27 pages. Adds It\^o formulae for processes, martingale representation, L\'evy's characterisation, the terminal Novikov change of measure and Lipschitz SDEs in predictable L2. Lean code at https://github.com/formal-applied-math/mathfinlib/tree/cb223138eca0450819f0ebe5437c10e4e02094a4. Earlier software release v3.0.0, doi:10.5281/zenodo.25434956.
+27 pages. Adds It\^o formulae for processes, martingale representation, L\'evy's characterisation, the terminal Novikov change of measure and Lipschitz SDEs in predictable L2. Lean code at https://github.com/formal-applied-math/mathfinlib/tree/809b8315048416e2fa4ecfe20c8eea21188ad055. Earlier software release v3.0.0, doi:10.5281/zenodo.25434956.
 ```
 
 ## arXiv:2606.01356 → v5
@@ -65,11 +65,11 @@ Author: Raphael Coelho. Primary category: q-fin.MF. Cross-list: q-fin.CP.
 **Abstract** (1209 characters; arXiv limit 1920):
 
 ```
-We describe MathFinLib, a Lean 4 library of mathematical finance built on Mathlib and BrownianMotion. Its corpus records 1,173 statements with their Lean proofs and scopes: 1,124 full formalizations, 19 wrappers of upstream theorems and 30 reduced cores. The library constructs the Brownian It\^o integral and proves It\^o's formula, martingale representation and a terminal change of measure under Novikov's condition in the natural filtration. In discrete time it proves the Dalang-Morton-Willinger theorem for finitely many assets on a general filtered probability space. A shared market and contract interface carries these results to valuation. In the Black-Scholes family the price is a contract value in a specified model, with its closed form proved on the appropriate domain. The same pricing framework accommodates the discrete discounted-gains recursion and term-structure examples. The build pins the axioms of every library constant cited by the corpus, and a compiled dependency audit tracks how prices connect to the shared pricing functional. We give examples of refactoring that make mathematical relationships explicit and of statement reviews that exposed gaps invisible to kernel checking.
+We describe MathFinLib, a Lean 4 library of mathematical finance built on Mathlib and BrownianMotion. Its corpus records 1,173 statements with their Lean proofs and scopes: 1,136 full formalizations, 19 wrappers of upstream theorems and 18 reduced cores. The library constructs the Brownian It\^o integral and proves It\^o's formula, martingale representation and a terminal change of measure under Novikov's condition in the natural filtration. In discrete time it proves the Dalang-Morton-Willinger theorem for finitely many assets on a general filtered probability space. A shared market and contract interface carries these results to valuation. In the Black-Scholes family the price is a contract value in a specified model, with its closed form proved on the appropriate domain. The same pricing framework accommodates the discrete discounted-gains recursion and term-structure examples. The build pins the axioms of every library constant cited by the corpus, and a compiled dependency audit tracks how prices connect to the shared pricing functional. We give examples of refactoring that make mathematical relationships explicit and of statement reviews that exposed gaps invisible to kernel checking.
 ```
 
 **Comments:**
 
 ```
-13 pages. Updates the MathFinLib overview to 1,173 corpus entries, the shared pricing architecture, and the checked discrete-time and stochastic-calculus results. Lean code at https://github.com/formal-applied-math/mathfinlib/tree/cb223138eca0450819f0ebe5437c10e4e02094a4. Earlier software release v3.0.0, doi:10.5281/zenodo.25434956.
+13 pages. Updates the MathFinLib overview to 1,173 corpus entries, the shared pricing architecture, and the checked discrete-time and stochastic-calculus results. Lean code at https://github.com/formal-applied-math/mathfinlib/tree/809b8315048416e2fa4ecfe20c8eea21188ad055. Earlier software release v3.0.0, doi:10.5281/zenodo.25434956.
 ```

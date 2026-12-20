@@ -6,7 +6,7 @@
 \author{Raphael Coelho\thanks{Independent researcher. ORCID
   \href{https://orcid.org/0009-0001-6601-1023}{0009-0001-6601-1023}.
   Correspondence: \href{mailto:raphaelrrcoelho@gmail.com}{\texttt{raphaelrrcoelho@gmail.com}}.
-  Artifact: \href{https://github.com/formal-applied-math/mathfinlib/tree/cb223138eca0450819f0ebe5437c10e4e02094a4}{MathFinLib at \texttt{cb223138}}.}}
+  Artifact: \href{https://github.com/formal-applied-math/mathfinlib/tree/809b8315048416e2fa4ecfe20c8eea21188ad055}{MathFinLib at \texttt{809b8315}}.}}
 \date{December 2026}
 
 \hypersetup{pdftitle={The Fundamental Theorem of Asset Pricing, Formalized in Lean 4},
@@ -453,7 +453,7 @@ $b\uparrow\rho(L)$ gives the representation of Artzner, Delbaen, Eber and Heath
 (\cref{lst:risk}): $\rho(L)$ is the least upper bound of the expected losses $\E_q[L]$ over the
 representing set.
 
-\begin{leancode}[caption={The coherent-risk representation on a finite state space (\texttt{RiskMeasures/AcceptanceSet}).},label=lst:risk]
+\begin{leancode}[caption={The coherent-risk representation on a finite state space (\texttt{Risk/AcceptanceSet}).},label=lst:risk]
 def representingSet {ι : Type*} [Fintype ι] (ρ : (ι → ℝ) → ℝ) :
     Set (ι → ℝ) :=
   {q | (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧
@@ -627,7 +627,7 @@ formalized. Of the second theorem only the direction from completeness to unique
 The development is part of a Lean~4 library that builds against pinned versions of its dependencies:
 the Lean toolchain \texttt{v4.36.0}, Mathlib at revision \texttt{fc4f59e}, and the
 \texttt{BrownianMotion} package~\cite{BrownianMotionRepo} at \texttt{5c2a915}, which the no-arbitrage results of this
-paper do not use. The statements and counts are from MathFinLib commit \texttt{cb223138}. The version~\texttt{v3.0.0} release has a separate Zenodo archive~\cite{Zenodo}. A plain \texttt{lake build} from a clean checkout is the canonical
+paper do not use. The statements and counts are from MathFinLib commit \texttt{809b8315}. The version~\texttt{v3.0.0} release has a separate Zenodo archive~\cite{Zenodo}. A plain \texttt{lake build} from a clean checkout is the canonical
 check.
 
 Honesty about what the kernel accepts is enforced rather than asserted. Two files run
@@ -637,10 +637,12 @@ Each theorem of \cref{tab:results} depends only on \texttt{propext}, \texttt{Cla
 \texttt{Quot.sound}; a \texttt{sorry} or an additional axiom anywhere beneath one of them fails the build. A verification ledger records, for every benchmark entry, a hash of the exact sources and toolchain pins it
 was last checked against, so that an entry whose inputs change cannot keep a stale verdict. A kernel replay
 (\texttt{leanchecker}) of every content module, below the elaborator, runs monthly in six parallel shards and completes.
-For the coherent-risk theorem of \cref{sec:separation} the repository also carries a Mathlib-only restatement,
-paired with a witness that its hypothesis is satisfiable, and a proof of both from the library. Lean's comparator,
-\texttt{lake comparator}~\cite{Comparator}, run with \texttt{--paranoid}, checks that the proved statements are exactly the restated ones, that only the
-three standard axioms are used, and that every external kernel bundled with Lean accepts the proof. The results discussed are collected in
+The repository carries Mathlib-only statements of the single-asset first theorem and
+the finite-space second theorem in \texttt{Palomar/FTAP}. The coherent-risk result of
+\cref{sec:separation} has its own statement and a witness that the hypotheses can hold.
+Lean's comparator~\cite{Comparator} checks the solutions against these statements and
+the axiom policy. Its \texttt{--paranoid} mode also runs the bundled external proof checkers.
+The several-asset result is covered by the library's own build and audit. See
 \cref{tab:results}.
 
 \begin{table}[!t]
@@ -674,8 +676,8 @@ entries. The cited entries are \status{full}. Every declaration is pinned by the
 \label{tab:results}
 \end{table}
 
-The library corpus contains 1,173 entries. It records 1,124 full formalizations, 19 wrappers for
-upstream theorems and 30 reduced cores with explicit scope disclosures. The catalogue
+The library corpus contains 1,173 entries. It records 1,136 full formalizations, 19 wrappers for
+upstream theorems and 18 reduced cores with explicit scope disclosures. The catalogue
 is published as a dataset in which every entry carries its statement, its status and a description of
 what its formalization leaves out~\cite{HFDataset}. The library is released under the Apache~2.0
 licence.

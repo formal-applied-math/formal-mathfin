@@ -1,7 +1,7 @@
 # MathFinLib papers
 
 Sources and built drafts for the library overview and its companion papers on FTAP and Itô
-calculus. The drafts cite [MathFinLib at `cb223138`][snapshot]. The
+calculus. The drafts cite [MathFinLib at `809b8315`][snapshot]. The
 [v3.0.0 software archive][release] covers the preceding release.
 
 | Paper | Published arXiv version | Draft revision | Source | PDF |
@@ -10,7 +10,7 @@ calculus. The drafts cite [MathFinLib at `cb223138`][snapshot]. The
 | The Fundamental Theorem of Asset Pricing, Formalized in Lean 4 | [2606.28990v2](https://arxiv.org/abs/2606.28990v2) | v3 | [TeX](ftap/ftap.tex) | [PDF](ftap/ftap.pdf) |
 | A Machine-Checked Itô Calculus for Brownian Motion | [2606.15089v2](https://arxiv.org/abs/2606.15089v2) | v3 | [TeX](ito/ito.tex) | [PDF](ito/ito.pdf) |
 
-[snapshot]: https://github.com/formal-applied-math/mathfinlib/tree/cb223138eca0450819f0ebe5437c10e4e02094a4
+[snapshot]: https://github.com/formal-applied-math/mathfinlib/tree/809b8315048416e2fa4ecfe20c8eea21188ad055
 [release]: https://doi.org/10.5281/zenodo.25434956
 
 ## Building

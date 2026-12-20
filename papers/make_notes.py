@@ -14,7 +14,7 @@ PAPERS = [
 
 ARTIFACT = (
     " Lean code at https://github.com/formal-applied-math/mathfinlib/tree/"
-    "cb223138eca0450819f0ebe5437c10e4e02094a4. Earlier software release v3.0.0, doi:10.5281/zenodo.25434956."
+    "809b8315048416e2fa4ecfe20c8eea21188ad055. Earlier software release v3.0.0, doi:10.5281/zenodo.25434956."
 )
 
 COMMENTS = {

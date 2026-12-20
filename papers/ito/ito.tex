@@ -6,7 +6,7 @@
 \author{Raphael Coelho\thanks{Independent researcher. ORCID
   \href{https://orcid.org/0009-0001-6601-1023}{0009-0001-6601-1023}.
   Correspondence: \href{mailto:raphaelrrcoelho@gmail.com}{\texttt{raphaelrrcoelho@gmail.com}}.
-  Artifact: \href{https://github.com/formal-applied-math/mathfinlib/tree/cb223138eca0450819f0ebe5437c10e4e02094a4}{MathFinLib at \texttt{cb223138}}.}}
+  Artifact: \href{https://github.com/formal-applied-math/mathfinlib/tree/809b8315048416e2fa4ecfe20c8eea21188ad055}{MathFinLib at \texttt{809b8315}}.}}
 \date{December 2026}
 
 \hypersetup{pdftitle={A Machine-Checked Ito Calculus for Brownian Motion},
@@ -123,7 +123,7 @@ coefficients gives an identity of processes. The product rule, martingale repres
 L\'evy's characterisation, Girsanov's theorem, Lipschitz stochastic differential equations
 and stochastic Fubini all use the same integral. This revision adds the predictable Novikov
 result and describes the finite-family formulae. Its paths and theorem names follow
-MathFinLib commit \texttt{cb223138}.
+MathFinLib commit \texttt{809b8315}.
 
 %======================================================================
 \section{Setting and verification discipline}\label{sec:setting}
@@ -141,18 +141,22 @@ inequality, and the axiomatic stochastic integral of \cref{sec:characterisation}
 to $(0,T]$ is trimmed to the predictable $\sigma$-algebra in \lean{trimMeasureT}.
 
 \subsection{Auditability and reproducibility}
-Verification follows the library's standing contract~\cite{CoelhoLibrary}. No \texttt{sorry} or
-\texttt{admit} occurs anywhere in the development. Two build-enforced audits run \texttt{\#print axioms}
+Verification follows the library's standing contract~\cite{CoelhoLibrary}. The proofs in
+\texttt{MathFinLib/} contain no \texttt{sorry} or \texttt{admit}. Two build-enforced audits run \texttt{\#print axioms}
 under \texttt{\#guard\_msgs}: a curated one over headline results, and a generated one that pins every
 library constant a benchmark proof cites. Every numbered theorem of this paper, and every result it names
 as a headline, is pinned by one of them to \texttt{propext}, \texttt{Classical.choice} and
 \texttt{Quot.sound}, and a \texttt{sorry} or extra axiom beneath any of them fails the build. The \texttt{BrownianMotion}
 package has \texttt{sorry}s of its own at the pin (for example in its law of the iterated logarithm and in parts of its
 stochastic-integration programme); the audit is what certifies that none lies beneath a result reported here. The kernel replay, which
-re-checks every content module below the elaborator, completes and runs monthly. A hash ledger records the exact
+re-checks every content module below the elaborator, runs monthly. For Brownian martingale representation
+the repository also supplies four Mathlib-only statements in
+\texttt{Palomar/MartingaleRepresentation}. Lean's comparator checks the solutions
+from the library against those statements and the same axiom policy.
+A hash ledger records the exact
 source inputs and toolchain pins each benchmark entry was last verified under, so a result cannot go
-stale silently when a dependency changes. The parent corpus has 1,173 entries. It includes 1,124 full statements, 19 wrappers of upstream
-theorems and 30 reduced cores, each with a scope record. The
+stale silently when a dependency changes. The parent corpus has 1,173 entries. It includes 1,136 full statements, 19 wrappers of upstream
+theorems and 18 reduced cores, each with a scope record. The
 statements displayed below are transcriptions of the Lean statements; where a hypothesis package is abbreviated in
 prose, the Lean declaration is the authority, and \cref{app:names} maps every displayed result to its declaration,
 module and benchmark entry.
@@ -1239,7 +1243,7 @@ frontier result. \Cref{sec:scope} gives the assumptions of the Brownian results 
 Raphael Coelho authored the formalizations discussed here. The BrownianMotion package led by
 R\'emy Degenne supplies the Brownian and stochastic-integration interfaces used throughout.
 The library's formalization metadata describes AI assistance. The present manuscript was
-checked against the Lean sources at \texttt{cb223138}.
+checked against the Lean sources at \texttt{809b8315}.
 
 %======================================================================
 \appendix

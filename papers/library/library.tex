@@ -6,7 +6,7 @@
 \author{Raphael Coelho\thanks{Independent researcher. ORCID
   \href{https://orcid.org/0009-0001-6601-1023}{0009-0001-6601-1023}.
   Correspondence: \href{mailto:raphaelrrcoelho@gmail.com}{\texttt{raphaelrrcoelho@gmail.com}}.
-  Artifact: \href{https://github.com/formal-applied-math/mathfinlib/tree/cb223138eca0450819f0ebe5437c10e4e02094a4}{MathFinLib at \texttt{cb223138}}.}}
+  Artifact: \href{https://github.com/formal-applied-math/mathfinlib/tree/809b8315048416e2fa4ecfe20c8eea21188ad055}{MathFinLib at \texttt{809b8315}}.}}
 \date{December 2026}
 
 \hypersetup{pdftitle={A Formally Verified Library of Mathematical Finance in Lean 4},
@@ -19,7 +19,7 @@
 \noindent
 We describe MathFinLib, a Lean~4 library of mathematical finance built on Mathlib and
 BrownianMotion. Its corpus records 1,173 statements with their Lean proofs and scopes:
-1,124 full formalizations, 19 wrappers of upstream theorems and 30 reduced cores. The
+1,136 full formalizations, 19 wrappers of upstream theorems and 18 reduced cores. The
 library constructs the Brownian It\^o integral and proves It\^o's formula, martingale
 representation and a terminal change of measure under Novikov's condition in the natural
 filtration. In discrete time it proves the Dalang--Morton--Willinger theorem for finitely many
@@ -55,7 +55,7 @@ claims.
 
 This paper describes a library that is broad, deep in its continuous-time foundations, and audited for
 faithfulness. It covers thirteen areas, from the It\^o integral to quantitative risk management, and the state
-reported here is MathFinLib commit \texttt{cb223138}. Its It\^o calculus and its fundamental theorems of asset
+reported here is MathFinLib commit \texttt{809b8315}. Its It\^o calculus and its fundamental theorems of asset
 pricing are treated in detail in two companion papers~\cite{CoelhoIto,CoelhoFTAP}; this one describes the
 library as a whole, the principles that keep it coherent, the path from its foundations to the contracts it
 prices, and the audit that keeps it honest.
@@ -156,7 +156,7 @@ Stochastic calculus & The It\^o integral as an isometry (\lean{itoIntegralCLM}) 
   formula without growth conditions, up to a continuous local martingale (\lean{ito_formula_unrestricted}), and for It\^o processes with
   continuous adapted coefficients as an identity of processes (\lean{ito_formula_adapted_unbounded_C2_process}); the product
   rule (\lean{ito_product_rule_process}); L\'evy's characterisation (\lean{isBrownianReal_of_localMartingale}); martingale
-  representation; Girsanov's theorem for predictable drifts under Novikov's condition (\lean{girsanov_of_novikov});
+  representation; terminal change of measure for predictable drifts under Novikov's condition (\lean{girsanov_of_novikov});
   Lipschitz SDEs on every horizon (\lean{picardMap_exists_unique_fixedPoint_any_horizon}); stochastic Fubini for any
   continuous linear integral (\lean{stochFubini_ofCLM}); the heat-equation link of Feynman--Kac~\cite{CoelhoIto}. \\
 No-arbitrage & The first theorem for finitely many assets on a general filtered probability space over
@@ -170,9 +170,11 @@ Option pricing & Black--Scholes prices as discounted expectations in the canonic
   mixtures with a Gaussian part. The jump-diffusion development constructs a process from
   Brownian motion and compound-Poisson jumps and proves Merton and Esscher pricing identities
   in the corresponding models. \\
-Exotic options & The $n$-date geometric Asian call in Black--Scholes form; Margrabe's formula as a Black--Scholes call on the
-  price ratio when the ratio is lognormal; the chooser; quanto forwards; variance swaps, with realized variance converging to
-  $\sigma^2T$ in $L^2$ for any drift; Stulz's rainbow and the Heynen--Kat barrier only at zero strike or zero correlation. \\
+Exotic options & The geometric Asian call and bounds for an arithmetic average-strike call.
+  Stulz calls on the maximum and minimum for positive strikes and positive spread volatility,
+  with a separate zero-strike result for the maximum. Continuous down-and-out calls with
+  constant dividend yield and barrier at or below strike. Heynen--Kat calls and puts
+  for independent drivers, for either barrier direction. \\
 Lattice models & The Cox--Ross--Rubinstein call price converges to the Black--Scholes price
   (\lean{binomialPrice_call_tendsto_bs_closed}), with a lemma that its no-arbitrage hypothesis holds when
   $\abs r\sqrt T<\sigma$ (\lean{binomialNoArb_crr}); the tree's Snell envelope as a Mathlib supermartingale and American
@@ -217,7 +219,7 @@ Microstructure & A positive Glosten--Milgrom spread from trader-mix primitives; 
   coefficients solve the associated ordinary differential equations, and for several assets the matrix Riccati equation of
   the leading coefficient is verified; the true value function is out of scope. \\
 Other & A contract language that separates payoffs from pricing models, after Bilokon~\cite{Bilokon2026}
-  (\cref{sec:contracts}); survival models, annuity-certain closed forms and compound Poisson losses; constant-product AMMs;
+  (\cref{sec:contracts}); survival models and Lundberg's ruin bound for Poisson arrivals with independent claims; constant-product AMMs;
   strict convexity of the American put's exercise boundary and a polynomial-sign characterisation of Durrleman's condition
   for raw SVI, both by Robert Martin, the latter extended by the library to butterfly-free smiles (\cref{sec:provenance}). \\
 \bottomrule
@@ -350,12 +352,14 @@ The foundations of \cref{sec:depth} reach this layer through theorems about cont
   $V_t/B_t+\sum_{s\le t}CF_s/B_s$ is equivalent, under the stated integrability and
   adaptedness hypotheses and with $Q\sim P$, to
   $(1+r_t)V_t=\E_Q[CF_{t+1}+V_{t+1}\mid\F_t]$ almost surely under $Q$, for $t<T$
-  (\lean{isEMM_discountedGains_iff}).
+  (\lean{isEMM_discountedGains_iff}). Passing to a perpetuity takes an additional
+  limit argument. The available continuation limit under $P$ is a separate hypothesis.
 \item \emph{Fixed income.} Bond puts, caplets and coupon bonds are contract values under a
   stochastic discount factor in Gaussian short-rate models. An exponential HJM volatility
   gives the affine bond-price representation identified with the corresponding
-  Hull--White and Vasicek forms. The inflation development proves caplet pricing
-  identities for its nominal and real drivers and index parametrisation.
+  Hull--White and Vasicek forms. The zero-coupon inflation caplet is valued from the
+  joint terminal drivers. The nominal and real discount curves enter through bond
+  valuations under their respective measures.
 \end{itemize}
 The values above use the same market vocabulary in each model. A contract identifies the
 underlying observations and their payoffs. The model supplies the process, deflator and
@@ -475,12 +479,14 @@ and paragraph against its statement, and whose cadence (one review per twelve ne
 This paper was revised with the same first pass; the corrections listed in the introduction are what it found.
 
 \subsection{External checks}\label{sec:external}
-For the coherent-risk representation theorem the repository carries a Mathlib-only restatement, with a witness that coherent
-risk measures exist, and a proof of both from the library. Lean's comparator~\cite{Comparator} checks, on every change to
-them and monthly, that the proved statements are exactly the restated ones, that only the three standard axioms are used, and,
-in its paranoid mode, that every external kernel bundled with Lean accepts the proof, not only Lean's own. A kernel replay of
-every content module through \texttt{leanchecker}, below the elaborator, runs monthly in six parallel shards. It could not
-finish at the third version, when every module imported all of Mathlib; since the imports were narrowed it completes.
+The repository pairs Mathlib-only statements with solutions importing the library.
+The three sets in \texttt{Palomar/} cover coherent risk and a witness, the two
+single-asset discrete fundamental theorems and Brownian martingale representation.
+Lean's comparator~\cite{Comparator} checks the statements against the solutions and
+enforces the three-axiom policy. With \texttt{--paranoid}, the bundled external kernels
+also check the proofs. These comparisons run on relevant changes and monthly.
+A separate monthly replay checks the content modules below the elaborator in six
+shards. Narrowing the imports made this replay feasible.
 
 %======================================================================
 \section{Evaluation}\label{sec:evaluation}
@@ -490,32 +496,36 @@ finish at the third version, when every module imported all of Mathlib; since th
 \begin{tabular}{@{}lr@{}}
 \toprule
 Corpus entries & 1,173 \\
-\quad \status{full} & 1,124 \\
+\quad \status{full} & 1,136 \\
 \quad \status{library\_wrapper} & 19 \\
-\quad \status{reduced\_core} & 30 \\
+\quad \status{reduced\_core} & 18 \\
 Entries with a fresh verification-ledger row & 1,173 \\
 \midrule
-Library modules and lines, excluding audit and blueprint files & 1,376 / 313,264 \\
-Public and private theorems in the declaration index & 10,877 / 1,038 \\
-Corpus entries without a program-map connection & 178 \\
+Library modules and lines, excluding audit and blueprint files & 1,386 / 314,791 \\
+Public and private theorems in the declaration index & 10,931 / 1,037 \\
+Corpus entries without a program-map connection & 177 \\
 \bottomrule
 \end{tabular}
-\caption{The library at MathFinLib commit \texttt{cb223138}.}
+\caption{The library at MathFinLib commit \texttt{809b8315}.}
 \label{tab:numbers}
 \end{table}
 
 \Cref{tab:numbers} is measured from the source tree, compiled declaration index and
-verification ledger. The pricing audit found zero off-trunk price definitions, zero
-off-trunk pricing corpus entries, zero unbridged pricing devices and zero unbridged
-duplicates in its declared inventory. The inventory was selected by hand. These counts
-measure dependency paths and cannot establish that every valuation was included. Layer violations were zero. In the
+verification ledger. The pricing inventory covers 62 claim values, 27 alternate
+representations and 25 groups of related definitions. Each listed value and pricing
+entry reached the common valuation functional. Each alternate representation had a
+theorem linking it to a valuation, and all listed duplicates had a bridge.
+The checker inspects the statement of each bridge and follows recorded specialisations.
+It also flags public definitions with pricing names missing from the inventory.
+The audit reported no exceptions in any of these five checks. The inventory and naming rules still require judgment.
+There were no violations of the import order. In the
 larger statement-dependency graph every model family has a proved connection to
-the pricing spine. Among finance theorems outside that spine, 74.9\% are within
+the pricing spine. Among finance theorems outside that spine, 75.0\% are within
 three statement dependencies of it. A pricing result can pass the pricing audit
 while the broader program map still lacks a recorded connection for a corpus entry.
 
 \paragraph{Reproducibility}
-Check out commit \texttt{cb223138} from the linked MathFinLib tree. Its pins are
+Check out commit \texttt{809b8315} from the linked MathFinLib tree. Its pins are
 Lean \texttt{v4.36.0}~\cite{deMouraUllrich2021}, Mathlib at \texttt{fc4f59e} and
 BrownianMotion at \texttt{5c2a915}. A plain \texttt{lake build} from the repository root
 checks the Lean library and audits. The release \texttt{v3.0.0} has its own Zenodo
@@ -548,50 +558,46 @@ machine-checked, axiom-pinned results.
 Nagy's derivation~\cite{Nagy2026} and the automated-market-maker formalization of Pusceddu and Bartoletti~\cite{PuscedduBartoletti2024}
 are adapted in four modules with attribution headers. The contract layer takes design ideas, but no code, from
 Bilokon~\cite{Bilokon2026}. Yosuke Ito's Isabelle entry on actuarial mathematics was consulted, with permission, for the survival
-layer. Yang Ye contributed results across fixed income, credit, risk and exotic options, among them CVA, the
-large-homogeneous-portfolio tranche loss, inflation swaps, the bivariate normal distribution with Stulz's and Heynen--Kat's
-two-asset options, SA-CCR and decentralised-finance mechanisms. Yang Ye also developed the natural SVI and Jump-Wings parameter results. Huishu Xue contributed
+layer. Yang Ye contributed CVA, large homogeneous portfolio losses, inflation swaps,
+the bivariate normal distribution, two-asset formulas, SA-CCR, natural SVI, Jump-Wings
+and decentralised-finance mechanisms. A later proof builds on Yang Ye's transcription of the Heynen--Kat formula.
+It factors the expected payoff under independence and derives the survival probability
+by Brownian reflection. Huishu Xue contributed
 the exponential-HJM affine construction, key-rate grid interpolation and the Jarrow--Yildirim
-inflation developments. Andreas L\"offler authored the discounted cash-flow results and the
-conditional change-of-measure identities they share with other models. The project records the
-formalization authors in module headers, with maintenance and review credited separately.
+inflation developments. Andreas L\"offler contributed the discounted cash-flow framework and the
+conditional change-of-measure identities shared with other models.
 Alfredo Garcia contributed the Glosten--Milgrom model, the drifted
 price path and the closed-form CIR loadings, Aleksey Salkutsan downside performance metrics and forward-rate agreements, and Mert
-Unsal the Black--Scholes charm. Each module's header names its authors. Much of the benchmark follows Saporito's lecture notes on
-stochastic processes~\cite{Saporito}, the corpus spine.
+Unsal the Black--Scholes charm. Saporito's lecture notes on stochastic processes~\cite{Saporito}
+are the source for much of the benchmark.
 
 \paragraph{AI assistance}
-The author and maintainers use AI assistance in development and manuscript revision. The
-repository's formalization metadata describes the use of automated proof drafts and the
-checks applied to accepted proofs. Module headers and the contributor notes record the human
-authors of the formalizations. Every result is subject to the same build and axioms policy.
+The author and maintainers used AI assistance in development and manuscript revision.
+The formalization metadata records automated drafting and proof checks. Headers name
+the human authors. Contributor notes distinguish authorship, review and maintenance.
 %======================================================================
 \section{Limitations}\label{sec:limitations}
 
-The Novikov theorem in this development gives a terminal change of measure and Brownian
-laws on the horizon. The density martingale as a process remains to be proved under its
-predictability hypotheses. The Brownian representation theorem gives a unique integrand
-in the natural filtration. The explicit hedge formula and the converse from uniqueness
-of the measure to completeness in larger filtrations remain open. The It\^o results specify
-the dimension, driver, coefficient regularity and localization in their statements.
-The library has finite-family It\^o formulae with bounded derivatives and stopped \(C^2\)
-versions. General semimartingale It\^o calculus and a general pricing PIDE remain outside
-the proved tower. In term structure the affine HJM case has explicit bond-price bridges.
-The inflation caplet construction leaves the full common-filtration level and
-forward-index dynamics to be proved.
+Under Novikov's condition we obtain a terminal density and Brownian laws on the
+horizon. Proving the density martingale property at intermediate dates remains open.
+The representation theorem gives a unique integrand in the natural filtration.
+An explicit hedge in that generality and a converse from measure uniqueness to
+completeness in larger filtrations remain open. The finite-family It\^o formulae
+cover bounded derivatives and stopped $C^2$ functions. General semimartingales
+and a general pricing PIDE lie outside their scope. The inflation caplet proof
+leaves the joint level and forward-index dynamics on a common filtration open.
 
-Verification of a fresh ledger certifies the current inputs of the recorded checks. Readers can check the Lean statements against the mathematical scope recorded with each entry. The program-map and dependency metrics describe the connections that the inventory
-and compiled statements record.
+Ledger freshness concerns the inputs of the last verification. Assessing whether a
+formal statement captures its source still requires reading both.
 
 %======================================================================
 \section{Conclusion}\label{sec:conclusion}
 
-The library connects formally constructed stochastic integrals, discrete-time no-arbitrage
-and market valuation. Its main pricing interfaces now give a common meaning to model
-prices and expose the hypotheses of their analytic formulae. Contributor authorship,
-primary sources and scope disclosures make that structure usable by a reader who wants
-to check or extend it. The remaining work is visible both in the unanswered mathematical
-questions and in the measured gaps in the broader dependency graph.
+A reader can follow a contract from its cashflows to a model value and then
+inspect the assumptions that justify a closed form. This route connects the
+stochastic calculus and no-arbitrage results to pricing. The 18 reduced cores and
+the 177 entries outside the program map identify two distinct tasks for further
+work, proving stronger results and recording mathematical connections.
 
 %======================================================================
 \begin{thebibliography}{99}
