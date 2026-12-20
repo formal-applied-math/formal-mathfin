@@ -1,6 +1,6 @@
 # LeanHammer pilot goals
 
-15 goals lifted verbatim from real MathFin proof sites, each annotated with the
+15 goals lifted verbatim from real MathFinLib proof sites, each annotated with the
 tactic we actually wrote there. They are the fixed benchmark the hammer question
 is decided against — see `docs/hammer-pilot-2026-06-06.md` for the 2026-06-06
 baseline, why its verdict is expired rather than settled, and which of these
@@ -17,7 +17,7 @@ goals actually decide adoption.
 - **PilotC** — stretch goals. Skipped in 2026-06-06 as decision-irrelevant after
   A and B; kept so a re-run can go further if A and B clear.
 
-These files are **not** part of the library build. Nothing under `MathFin/`
+These files are **not** part of the library build. Nothing under `MathFinLib/`
 imports them, `test_router.test_tooling_packages_not_imported_by_library`
 enforces that, and the Hammer cluster is in `ledger.PIN_EXCLUDED_PACKAGES` so
 the dependency never restales the corpus.

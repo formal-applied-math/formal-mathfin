@@ -1277,16 +1277,17 @@ Poisson law but not its variance), `PoissonCompensatedIsometryAdapted` (the ener
 `ito_isometry_discrete` 1:1 but is hand-rolled: Mathlib/Degenne have no marked simple-process object,
 so the `time×mark` double sum is built from scratch.
 
-**The honesty differentiator.** We *prove* what `cgarryZA/LevyStochCalc` (Apache-2.0, cited) states as
-its axiom #6. The PRM independence is one faithful structure field `indep_of_disjoint_region`
+**The compensated-Poisson isometry.** The July snapshot of `LevyStochCalc` recorded the isometry
+as axiom #6. Christian Garry now proves it in
+[LevyStochCalc v0.1.1](https://github.com/cgarryZA/LevyStochCalc/blob/v0.1.1/LevyStochCalc/Poisson/Compensated.lean#L207-L238). The PRM independence is one faithful structure field `indep_of_disjoint_region`
 (independent scattering: `N` on any region disjoint from `D` is independent of `N(·,D)`), which
 subsumes disjoint-box and past/future independence and closes *every* cross-term uniformly —
 including the same-time / different-mark pairs a marked integrand produces, which neither a pure
 disjoint-count nor a pure past/future field would.
 
-**Honest scope:** the isometry is proved for SIMPLE integrands (LevyStochCalc's axiom is over general
+**Honest scope:** the isometry is proved for SIMPLE integrands (the older statement was over general
 `L²` integrands). Deferred, declared: (1) B2 — the dense `L²` extension to a continuous-integral CLM
-(mirroring `ItoIntegralL2Dense`, with the extra mark-dimension π-system), i.e. axiom #6 in full; (2)
+(mirroring `ItoIntegralL2Dense`, with the extra mark-dimension π-system); (2)
 PRM *existence* (their axiom #2) — Mathlib has no PRM substrate, a separate Summit.
 
 **Update (2026-07-17, B2 norm-form isometry):** `sc-levy-isometry-normform`
@@ -1305,10 +1306,10 @@ reusable for the PRM's own filtration.
 Itô–Lévy *formula* and a jump-FTAP once the operator exists; (3) upstream the Poisson variance to
 Mathlib.
 
-## phase: the Itô–Lévy integral CLM — axiom #6 in full generality (2026-07-18, corpus 336→339)
+## phase: the Itô–Lévy integral CLM and isometry (2026-07-18, corpus 336→339)
 
 The compensated-Poisson stochastic integral is now a **continuous linear operator on its full `L²`
-closure**, an isometry — `cgarryZA/LevyStochCalc`'s cited **axiom #6 in full generality**, closing the
+closure** and is an isometry, closing the
 dense-extension Summit the simple-integrand rungs declared. Three new `full` entries land the two
 rungs the prior *Next* called for.
 

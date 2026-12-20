@@ -13,7 +13,7 @@ the two differ.
 The library formalizes known mathematics. This document is the scouting report for the other
 activity: problems that are unsolved, and which of them the existing formalization gives leverage
 on. The umbrella issue is
-[#177](https://github.com/formal-applied-math/formal-mathfin/issues/177).
+[#177](https://github.com/formal-applied-math/mathfinlib/issues/177).
 
 ## Method, and why entries carry an evidence class
 
@@ -52,23 +52,23 @@ them.
 For `K, r, σ > 0` and `0 ≤ q ≤ r`, `log(B(τ)/K)` is convex and `B(τ)` is strictly convex in time
 to expiry `τ > 0`, where `B` is the exercise boundary of the American put on a geometric Brownian
 motion with drift `r − q`. The theorems are
-`MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn` and
+`MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn` and
 `brownianUsualStockBoundary_strictConvexOn` in
-`MathFin/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean`, from Robert
-Martin's proof ([#212](https://github.com/formal-applied-math/formal-mathfin/pull/212)). Convexity
+`MathFinLib/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean`, from Robert
+Martin's proof ([#212](https://github.com/formal-applied-math/mathfinlib/pull/212)). Convexity
 is in the chord sense; `C²` regularity is not claimed, and for `q > r` the boundary is known not
 to be convex.
 
 ### 2. Explicit semialgebraic no-butterfly domain for 5-parameter SVI: solved ([MF-OP-007](research-problems/README.md))
 
-`MathFin.SVI.fullCertificateFormula_iff` gives a fixed Boolean combination of signs of polynomials
+`MathFinLib.SVI.fullCertificateFormula_iff` gives a fixed Boolean combination of signs of polynomials
 in `(a,b,ρ,m,σ)` that holds exactly when `σ > 0`, `b ≥ 0`, `ρ² ≤ 1`, the variance is positive and
 `g(k) ≥ 0` for every `k`. `extendedCertificateFormula_iff_bsSmile_convex` extends it to `σ = 0`
 and to convexity of the smiled call, and `butterflyFreeFormula_iff_isNormalizedCallPrice` adds the
-tail condition, all in `MathFin/Models/ModelFree/SVI/` (by role: `Parametrisation/`, `Durrleman/`,
+tail condition, all in `MathFinLib/Models/ModelFree/SVI/` (by role: `Parametrisation/`, `Durrleman/`,
 `Certificate/`, `Market/`). The formula is built by Hermite's trace-form signatures, whose general
 algebra (sign variations, companion and Hermite matrices, trace-form signatures) is in
-`MathFin/Probability/Analysis/RealRoots/`, and is not expanded into a list of inequalities. Constructing the
+`MathFinLib/Probability/Analysis/RealRoots/`, and is not expanded into a list of inequalities. Constructing the
 risk-neutral law from such a call price function is not formalised.
 
 ### 3. Multidimensional shadow prices under transaction costs
@@ -151,8 +151,8 @@ jumps accumulate at time zero.
 ### 9. Uniqueness of the one-period Gaussian Kyle equilibrium: solved ([MF-OP-008](research-problems/README.md))
 
 Among Borel strategies and Borel pricing rules, with optimality at every value, Kyle's affine
-equilibrium is the only one. The theorem is `MathFin.kyleEquilibrium_unique` in
-`MathFin/Markets/Microstructure/KyleUniqueness.lean`, after Monteiro and Tourky (ANU Working Paper
+equilibrium is the only one. The theorem is `MathFinLib.kyleEquilibrium_unique` in
+`MathFinLib/Markets/Microstructure/KyleUniqueness.lean`, after Monteiro and Tourky (ANU Working Paper
 708, 2026). The continuous-time Kyle–Back question needs its own exact hypotheses and is not
 catalogued.
 
@@ -481,7 +481,7 @@ impact-kernel positive-definiteness question of entry 5.
 | Entry | Built code it lands on | What is missing |
 |---|---|---|
 | 5, impact kernels | `Choice/Portfolio/CovariancePSD.posSemidef_covariance` (a positive semi-definite quadratic form over a kernel), `Markets/Execution/AlmgrenChriss`, `Pricing/NoArbitrageCore` | a propagator with a decay kernel; Almgren–Chriss here is the deterministic permanent and temporary model. A counterexample is an explicit kernel with a finite schedule of negative expected cost |
-| 7, Musiela's SPDE | the Itô integral and stochastic Fubini (`MathFin/Probability/Brownian/Ito/StochasticFubini.lean`), planned in `docs/hjm-program.md` | the HJM modules and the SPDE solution notion |
+| 7, Musiela's SPDE | the Itô integral and stochastic Fubini (`MathFinLib/Probability/Brownian/Ito/StochasticFubini.lean`), planned in `docs/hjm-program.md` | the HJM modules and the SPDE solution notion |
 | 14, Lévy HJM realizations | the Itô–Lévy integral and the Poisson random measure modules in `Probability/` | Lie-algebraic and infinite-dimensional geometry that neither this library nor Mathlib carries |
 
 Entries 3, 4, 10, 12 and 13 have little or no built substrate. Formalizing the statement of an
