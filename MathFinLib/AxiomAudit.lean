@@ -5248,7 +5248,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 
 /-! ## Rank correlation and attainable correlations (2026-12-09) -/
 
-
 /-- info: 'MathFinLib.correlationTriple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.correlationTriple
