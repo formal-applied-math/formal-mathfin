@@ -267,7 +267,7 @@
     {
       "id": "mf-dcf-cutoff-schedule-value",
       "name": "Discounted Cash Flow of a Cutoff Schedule",
-      "description": "For a contract paying the DCF cashflows on the integer grid and a continuation payoff at the cutoff, its ex-dividend price at an earlier date equals the DCF ex-payment value under the equivalent martingale measure of deflated gains, for matching market deflators and information.",
+      "description": "For a contract paying the DCF cashflows on the integer grid and a continuation payoff at the cutoff, its conditional ex-dividend value under an equivalent martingale measure of the DCF discounted gains equals the DCF ex-payment value at an earlier date, for matching deflators and information.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Pricing.DCF.DynamicValue\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.DCF MeasureTheory\nopen scoped NNReal BigOperators\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n  {r : ℕ → ℝ} {CF V : ℕ → Ω → ℝ} {a : ℕ → Payoff ι} {t u : ℕ}\n\ntheorem dcf_cutoff_schedule_value {P Q : Measure Ω} {F : Filtration ℕ m}\n    {T : ℕ} (htu : t < u) (hu : u ≤ T)\n    (hQ : IsEMM F P (discountedGains r CF V) T Q)\n    (hr : ∀ i < T, 0 < 1 + r i)\n    (hCF : ∀ i ≤ t, Integrable (CF i) Q) (hknown : ∀ i ≤ t, Measurable[F i] (CF i))\n    (hF : M.𝓕 t = F t)\n    (hD : ∀ i ≤ u, ∀ ω, M.deflator i ω = (discountDenom r 0 i)⁻¹)\n    (hCFpay : ∀ i ≤ u, ∀ ω, CF i ω = (a i).eval (scenarioAt M.asset ω))\n    (b : Payoff ι) (hV : ∀ ω, V u ω = b.eval (scenarioAt M.asset ω)) :\n    M.exDividendPriceAt Q t ((payFlows (fun i ↦ i) a (u + 1)).both (.pay u b)) =ᵐ[Q] V t :=\n  DCF.exDividendPriceAt_payFlows_withContinuation htu hu hQ hr hCF hknown hF hD hCFpay b hV\n"
@@ -282,7 +282,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The contract uses actual payment and continuation payoff expressions, with matching deterministic DCF deflators through the cutoff and matching information on the valuation date. The original cashflow present-value identity is derived."
+        "formalization_scope": "The contract uses actual payment and continuation payoff expressions, with matching deterministic DCF deflators through the cutoff and matching information on the valuation date. The conditional valuation has a market pricing interpretation when the same law also prices the traded assets through the cutoff."
       }
     }
   ]

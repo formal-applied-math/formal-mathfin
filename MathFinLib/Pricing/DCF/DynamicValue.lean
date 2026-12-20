@@ -15,7 +15,9 @@ A finite DCF problem represents the cashflows to a cutoff and its continuation a
 claim in the market. With dates on the integer grid, the paid part of the schedule
 is exactly the cumulative discounted DCF payments. If the cutoff continuation is
 paid at the cutoff, the ex-dividend value at an earlier date is the DCF ex-payment
-value under an equivalent martingale measure of the discounted gains.
+value under an equivalent martingale measure of the DCF discounted gains. Interpreting
+that value as a price in the market requires the same law to price the traded assets
+through the cutoff.
 
 ## Main results
 
@@ -62,7 +64,9 @@ theorem paidPV_payFlows_nat (htu : t ≤ u)
 
 /-- An actual cutoff schedule delivers the ex-payment value at every date strictly before
 the cutoff. It pays `a i` at each integer date through `u` and the continuation at `u`.
-The DCF cashflow and continuation processes are realized by the stated payoffs. -/
+The DCF cashflow and continuation processes are realized by the stated payoffs.
+This identifies the conditional valuation under `Q`. The market pricing interpretation
+requires `M.IsPricingMeasure u Q` as well. -/
 theorem exDividendPriceAt_payFlows_withContinuation {P Q : Measure Ω} {F : Filtration ℕ m}
     {T : ℕ} (htu : t < u) (hu : u ≤ T)
     (hQ : IsEMM F P (discountedGains r CF V) T Q)

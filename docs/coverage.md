@@ -78,9 +78,10 @@ The martingale theorem requires integrable total deflated payments and an adapte
 integrable cumulative deflated payment process. The recursion between stopping times
 requires a finite grid for the first date and a countably valued, bounded second date.
 Numéraire invariance uses a martingale density and an adapted schedule with the deflated
-payments integrable under each law. The DCF theorem prices a schedule that realizes
-the cashflows and cutoff continuation, assuming the filtration at valuation and the
-deflators through cutoff match.
+payments integrable under each law. The DCF theorem evaluates a schedule of cashflows and
+a continuation payoff under a martingale law for the DCF discounted gains. The filtration
+at valuation and the deflators through the cutoff must match. To read the result as a
+market price, the same law must price the traded assets through the cutoff.
 
 ## Portfolio choice and equilibrium
 

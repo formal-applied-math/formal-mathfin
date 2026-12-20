@@ -1873,9 +1873,10 @@ attribute [blueprint "thm:dcf-schedule-ex-dividend"
   (statement := /-- Under an equivalent martingale measure of the DCF discounted gains,
   consider a market with matching deflators on the integer grid through the cutoff and
   matching information at the valuation date. A schedule realizing the DCF payments,
-  with a payoff realizing the continuation at the cutoff, has ex-dividend price equal
-  to the DCF ex-payment value at any earlier valuation date, with integrable adapted
-  cumulative payments as specified in the DCF theorem. -/)]
+  with continuation paid at the cutoff, has conditional ex-dividend value equal to
+  the DCF ex-payment value if payments through the valuation date are integrable
+  and adapted. For the market price interpretation the same law must also price the
+  traded assets through the cutoff. -/)]
   MathFinLib.DCF.exDividendPriceAt_payFlows_withContinuation
 
 attribute [blueprint "thm:dcf-deflated-transversality"
