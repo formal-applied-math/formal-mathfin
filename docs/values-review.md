@@ -175,6 +175,13 @@ The integration work includes the contract-price results and the worked applicat
   The proof uses the library's Mills bound. Roper's strike condition is a related
   result with a different limiting variable.
 
+The application proofs make the economic questions explicit. `PerpetuityValuation`
+sums the exit-model payments to 1 and 2 at date zero. `MarketValueFinancing`
+compares two quotes with the same weighted cost of capital.
+`DependenceCalibration` rejects three quotes even though each pair calibrates.
+`BlackScholesCalculus` obtains a synthetic forward’s spot delta and gamma and
+checks the terminal boundary in the dated forward example.
+
 ### Work in order
 
 1. Put the three option benchmark conclusions on the contract values.

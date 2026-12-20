@@ -52,6 +52,14 @@ The finite results and the source-specific gaps below retain their own scopes. T
 extensions use Kruschwitz and Löffler, chapters 1 and 2, and Laitenberger and Löffler
 (2006), Propositions 1 and 2, as background.
 
+The [market-value financing example](../MathFinLibExamples/Applications/MarketValueFinancing.lean)
+gives two initial quotes, 1 and 2. Both imply a weighted average cost of capital of 15% and
+both pass ordinary continuation checks. Adjusted transversality selects 1. The separate
+[perpetuity example](../MathFinLibExamples/Applications/PerpetuityValuation.lean) derives
+a cutoff estimate after 21 payments under a price bound. On the countable exit tree,
+it also computes the date-zero sums of all payments from the explicit atom moments.
+They are 1 under the subjective law and 2 under the pricing law.
+
 ## Remaining reduced cores
 
 Each row names the conclusion that is still missing. Related proofs in the library can
@@ -318,6 +326,12 @@ countermonotone copulas (their joint distribution functions are computed directl
 the invariance of Kendall's tau under strictly increasing transformations of the margins; the
 inversion of eq. 18.4 in the benchmark. For that last step a positive logarithm argument
 is insufficient. The recovered parameter must also lie in [-1, 1] (Bagaria, §18.2).
+
+The worked [dependence calibration example](../MathFinLibExamples/Applications/DependenceCalibration.lean)
+proves the Gaussian inverse for positive volatilities, including its logarithm domain, parameter
+range, and uniqueness. At volatility `√(log 2)`, Gaussian pairs realize the Pearson quotes `0`
+and `3/4` separately. Three square-integrable returns with positive variances cannot have the
+joint quote triple `(0, 3/4, 3/4)` under a common probability law.
 
 ### The discrete-dividend process layer (2026-12-20)
 
@@ -6089,6 +6103,11 @@ and spot call prices at the cost-of-carry forward for nonnegative maturity.
 `S - K exp(-r (T-t))`. It makes no uniqueness claim. For the forward see Hull,
 11th ed., Example 15.5 and equation (15.16). The spot-limit estimate uses the Mills
 bound in `NormalTail` and the normal-density identity in `bs_identity`.
+
+The [worked comparison](../MathFinLibExamples/Applications/BlackScholesCalculus.lean)
+recovers a common implied volatility from matching quotes, compares deltas at positive carry
+and derives a synthetic forward’s delta and gamma. It also supplies the terminal value
+for the forward contract and the put limits at both ends of the spot domain.
 
 The line below is the pre-re-audit historical record (kept for provenance):
 **235 / 251 delivery-ready** (211 full + 24 library wrappers), 16 reduced cores, 0 placeholders.
