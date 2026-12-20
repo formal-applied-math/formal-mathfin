@@ -109,6 +109,8 @@ jobs:
       # PR's declaration diff read (docs/specs/2026-11-05-library-practices-design.md §2).
       # The report and the artifact come before the gates, so a red ratchet names its offenders.
       - name: Declaration index
+        env:
+          MATHFINLIB_INDEX_REVISION: ${{ github.sha }}
         run: |
           lake exe mathfinlib_index decl-index.json 4
           lake exe mathfinlib_index frontier-index.json 1 MathFinLibFrontier
@@ -131,7 +133,13 @@ jobs:
         run: |
           set -eo pipefail
           python3 -m tools.verify.downstream check decl-index.json examples-index.json \
+            --require-landmarks --revision "$GITHUB_SHA" \
             | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Check proof and axiom evidence from compiled test clients
+        run: |
+          export MATHFINLIB_TEST_INDEX_COMMAND="$PWD/.lake/build/bin/mathfinlib_index"
+          lake env python3 -m pytest tests/test_downstream_compiled.py -q
 
       - name: Ratchet and index checks
         run: |

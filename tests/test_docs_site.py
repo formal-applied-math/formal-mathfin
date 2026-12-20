@@ -2,6 +2,9 @@
 statement and prose renderers keep names linked and math whole."""
 
 import json
+from dataclasses import replace
+
+import pytest
 
 from tools.verify import docs_site
 from tools.verify.decl_index import DeclIndex
@@ -170,10 +173,49 @@ def test_worked_proof_link_on_both_theorem_and_landmark(tmp_path):
     client = docs_site.IndexedDecl(
         name="covered", kind="theorem", module="MathFinLibExamples.Applications.Call", line=17,
         private=False, doc=None, type="A", type_hash="3", type_uses_mathfin=True, uses=(name,),
-        type_uses=(), attrs=())
-    site.examples = docs_site.proofs_by_theorem(site.idx, DeclIndex("test", {"covered": client}))
+        type_uses=(name,), attrs=(), value_uses=(name,), axioms=())
+    site.idx.revision = "fixture-revision"
+    site.examples = docs_site.proofs_by_theorem(
+        site.idx, DeclIndex("test", {"covered": client}, revision=site.idx.revision))
     link = docs_site.Linker(site.idx, "", site.idx.decls)
     entry = {"decl": name, "title": "Value", "summary": "Positive", "scope": "Finite"}
     for html in (docs_site.decl_html(site, d, link), docs_site.landmark_card(site, link, entry, {})):
         assert "Worked examples" in html
-        assert "MathFinLibExamples/Applications/Call.lean#L17" in html
+        assert "/blob/fixture-revision/MathFinLibExamples/Applications/Call.lean#L17" in html
+    site.examples = docs_site.proofs_by_theorem(
+        site.idx, DeclIndex("test", {"covered": replace(client, value_uses=())},
+                            revision=site.idx.revision))
+    assert not docs_site.worked_examples(site, name)
+
+
+def test_site_requires_matching_compiled_revision_and_landmarks(tmp_path):
+    out = tmp_path / "site"
+    path = _index(tmp_path / "idx.json")
+    with pytest.raises(ValueError, match="no recorded revision"):
+        docs_site.build(path, out, revision="this-run")
+    with pytest.raises(ValueError, match="headline results missing worked proofs"):
+        docs_site.build(path, out, require_landmarks=True)
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("examples_revision", [None, "older-run"])
+def test_site_rejects_partly_stamped_or_mixed_revision_artifacts(tmp_path, examples_revision):
+    path = _index(tmp_path / "lib.json")
+    library = json.loads(path.read_text())
+    library["revision"] = "this-run"
+    path.write_text(json.dumps(library))
+    examples = tmp_path / "examples.json"
+    examples.write_text(json.dumps({"toolchain": "test", "revision": examples_revision, "decls": []}))
+    with pytest.raises(ValueError, match="same revision"):
+        docs_site.build(path, tmp_path / "site", examples_index=examples, revision="this-run")
+
+
+def test_site_requires_proof_fields_from_legacy_client_index(tmp_path):
+    path = _index(tmp_path / "lib.json")
+    examples = tmp_path / "examples.json"
+    examples.write_text(json.dumps({"toolchain": "test", "decls": [
+        {"name": "old", "kind": "theorem", "module": "MathFinLibExamples.Applications.Call",
+         "type_hash": "3", "type_uses": [], "uses": ["MathFinLib.bsCall_pos"]},
+    ]}))
+    with pytest.raises(ValueError, match="missing compiled value_uses or axioms"):
+        docs_site.build(path, tmp_path / "site", examples_index=examples)

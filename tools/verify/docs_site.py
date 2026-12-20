@@ -572,7 +572,8 @@ def worked_examples(site: Site, name: str) -> str:
     if not proofs:
         return ""
     links = ", ".join(
-        f'<a href="{REPO_URL}/blob/main/{esc(d.path)}#L{d.line}">{esc(d.module.split(".")[-1])}</a>'
+        f'<a href="{REPO_URL}/blob/{esc(site.idx.revision or "main")}/{esc(d.path)}#L{d.line}">'
+        f'{esc(d.module.split(".")[-1])}</a>'
         for d in proofs)
     return f'<div class="meta"><strong>Worked examples</strong> {links}</div>'
 
@@ -1385,10 +1386,20 @@ and `metadata.formalization_scope` for what it proves and what it leaves out. Th
 
 
 def build(index_path: str | Path, out: str | Path, issues_path: str | Path | None = None,
-          frontier_index: str | Path | None = None, examples_index: str | Path | None = None) -> int:
+          frontier_index: str | Path | None = None, examples_index: str | Path | None = None, *,
+          revision: str | None = None, require_landmarks: bool = False) -> int:
     site = Site.load(index_path)
+    if revision:
+        site.idx.require_revision(revision)
     if examples_index:
         site.examples = proofs_by_theorem(site.idx, DeclIndex.load(examples_index))
+    if revision and frontier_index:
+        DeclIndex.load(frontier_index).require_revision(revision)
+    landmarks = load_landmarks(required=require_landmarks)
+    if require_landmarks:
+        missing = [e["decl"] for e in landmarks if e["decl"] not in site.examples]
+        if missing:
+            raise ValueError(f"headline results missing worked proofs: {', '.join(missing)}")
     out = Path(out)
     if out.exists():
         shutil.rmtree(out)
@@ -1402,7 +1413,6 @@ def build(index_path: str | Path, out: str | Path, issues_path: str | Path | Non
         if FRONTIER.exists() else []
     blueprint = nodes_json + [dict(f, leanOk=False) for f in frontier]
 
-    landmarks = load_landmarks()
     public = {d.name: d for ds in site.decls.values() for d in ds}
     link = Linker(site.idx, "../", public)
     search = []
@@ -1448,8 +1458,14 @@ def main() -> int:
     ap.add_argument("--frontier", help="the connector library's index (frontier-index.json); "
                     "its theorems are drawn as phantoms on the tree")
     ap.add_argument("--examples", help="index of worked applications from the same build")
+    ap.add_argument("--revision", help="require the indexes to record this source revision")
+    ap.add_argument("--require-landmarks", action="store_true")
     args = ap.parse_args()
-    n = build(args.index, args.out, args.issues, args.frontier, args.examples)
+    try:
+        n = build(args.index, args.out, args.issues, args.frontier, args.examples,
+                  revision=args.revision, require_landmarks=args.require_landmarks)
+    except (OSError, ValueError) as e:
+        ap.exit(1, f"{e}\n")
     print(f"docs site: {n} module pages in {args.out}/")
     return 0
 

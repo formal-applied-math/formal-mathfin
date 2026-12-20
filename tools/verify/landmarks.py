@@ -7,11 +7,12 @@ LANDMARKS = Path("docs/landmarks.toml")
 LANDMARK_KEYS = ("decl", "title", "summary", "scope")
 
 
-def load_landmarks(path: Path = LANDMARKS) -> list[dict]:
+def load_landmarks(path: Path = LANDMARKS, *, required: bool = False) -> list[dict]:
     """The curated landmark list; a malformed entry is an error, never a silently dropped card."""
-    if not path.exists():
-        return []
-    entries = tomllib.loads(path.read_text(encoding="utf-8")).get("landmark", [])
+    entries = (tomllib.loads(path.read_text(encoding="utf-8")).get("landmark", [])
+               if path.exists() else [])
+    if required and not entries:
+        raise ValueError(f"{path}: expected at least one headline result")
     seen: set[str] = set()
     for i, e in enumerate(entries):
         where = f"{path} landmark #{i + 1} ({e.get('decl', '?')})"

@@ -317,13 +317,21 @@ even when another example already covers its area. To check locally after a buil
 ```bash
 lake exe mathfinlib_index decl-index.json
 lake exe mathfinlib_index examples-index.json 1 MathFinLibExamples
-python3 -m tools.verify.downstream check decl-index.json examples-index.json
+python3 -m tools.verify.downstream check decl-index.json examples-index.json --require-landmarks
 ```
 
-The compiled check requires a public theorem call from every worked application
-and coverage of every area with modules in `docs/taxonomy.toml`. Each headline
-theorem in `docs/landmarks.toml` needs its own use in a worked proof. Reviewers
-judge whether the application actually needs the new result.
+Generate both indexes from the same build. CI stamps them with the source commit and
+checks the stamp before publishing links. The compiled check reads dependencies in
+proof terms, including the values of helpers in the same file. Lean's axiom collector
+checks application declarations and their transitive dependencies against `propext`,
+`Classical.choice` and `Quot.sound`. Every application needs a public theorem call and
+every area with modules in `docs/taxonomy.toml` needs a worked proof. Each headline theorem
+in `docs/landmarks.toml` needs its own proof use. Reviewers judge whether the application
+actually needs the new result.
+
+The downstream workflow stages clients and reads the pinned Lean version from the
+selected commit. It checks current aggregate imports and discovers client files in
+historical snapshots that predate the aggregate check.
 
 Docker notes:
 - `docker/Dockerfile.verify` installs Lean (via elan), prebuilds the

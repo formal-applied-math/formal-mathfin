@@ -136,9 +136,10 @@ uses the gap between the endpoints to rule out replication. It then gives the ac
 when a quoted straddle is available. State where the inputs came from and what remains
 outside the model. Put signature checks in `MathFinLibTest/`.
 
-The build traces the public theorems each application calls, including calls made by its
-local helpers. It checks that every area with modules in [the taxonomy](taxonomy.toml) has
-a worked proof and that each [headline theorem](landmarks.toml) has its own use. The site
-links to the proofs. The fresh-project workflow also compiles the clients against the
-package as a dependency. Reviewers check that the result does real work, that the hypotheses
-hold in the example and that a reader need not recreate a library object.
+The build traces public theorem calls in compiled proof terms, including calls by helpers
+in the same application. Lean checks the axiom dependencies of those proofs. Every area with
+modules in [the taxonomy](taxonomy.toml) needs a worked proof, and each
+[headline theorem](landmarks.toml) needs its own use. The site links to the proofs at the
+verified commit. The fresh-project workflow also compiles the clients against the package as
+a dependency. Reviewers check that the result does real work, that the hypotheses hold in
+the example and that a reader can reuse the library's objects.

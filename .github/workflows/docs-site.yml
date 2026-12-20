@@ -45,9 +45,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
+          set -euo pipefail
           if [ -z "$RUN_ID" ]; then
-            RUN_ID=$(gh run list --workflow build --branch main --status success --limit 1 \
-              --json databaseId --jq '.[0].databaseId')
+            REVISION=$(git rev-parse HEAD)
+            RUN_ID=$(gh run list --workflow build.yml --commit "$REVISION" --status success --limit 1 \
+              --json databaseId --jq '.[0].databaseId // empty')
+            if [ -z "$RUN_ID" ]; then
+              echo "::error::No successful build found for $REVISION."
+              exit 1
+            fi
           fi
           gh run download "$RUN_ID" --name decl-index --dir .
 
@@ -62,7 +68,8 @@ jobs:
       - name: Generate
         run: |
           python3 -m tools.verify.docs_site decl-index.json --out site --issues issues.jsonl \
-            --frontier frontier-index.json --examples examples-index.json
+            --frontier frontier-index.json --examples examples-index.json \
+            --require-landmarks --revision "$(git rev-parse HEAD)"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

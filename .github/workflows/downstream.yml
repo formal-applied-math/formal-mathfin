@@ -17,16 +17,26 @@ concurrency:
   group: downstream
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   downstream:
     name: fresh project requiring mathfinlib
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
+      - name: Check out the workflow tools
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+
       - name: Check out the selected client revision
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.rev || github.sha }}
+          path: _selected
           persist-credentials: false
 
       - name: Install elan
@@ -37,16 +47,22 @@ jobs:
 
       - name: Create the downstream project
         run: |
-          REV="$(git rev-parse HEAD)"
-          python3 -m tools.verify.downstream stage "$RUNNER_TEMP/downstream"
+          set -euo pipefail
+          REV="$(git -C _selected rev-parse HEAD)"
+          STAGE_ARGS=(--source _selected)
+          # Before the staging gate, Lake built clients omitted from the aggregates.
+          if [[ "$REV" != "$(git rev-parse HEAD)" && ! -f _selected/tools/verify/downstream.py ]]; then
+            STAGE_ARGS+=(--historical)
+          fi
+          PACKAGE="$(python3 -m tools.verify.downstream stage "$RUNNER_TEMP/downstream" "${STAGE_ARGS[@]}")"
           cd "$RUNNER_TEMP/downstream"
-          cp "$GITHUB_WORKSPACE/lean-toolchain" .
+          cp "$GITHUB_WORKSPACE/_selected/lean-toolchain" .
           cat > lakefile.toml <<EOF
           name = "downstream"
           defaultTargets = ["Downstream"]
 
           [[require]]
-          name = "MathFinLib"
+          name = "$PACKAGE"
           git = "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           rev = "$REV"
 
