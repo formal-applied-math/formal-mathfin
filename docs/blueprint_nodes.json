@@ -174,7 +174,10 @@
   "label": "thm:american-put-classical-verification",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/American/Stopping/UsualFiltration/ClassicalSupermartingale.lean"},
- {"uses": ["thm:dcf-finite-continuation", "def:cost-of-capital"],
+ {"uses":
+  ["def:dcf-discount-denominator",
+   "thm:dcf-finite-continuation",
+   "def:cost-of-capital"],
   "title": "Finite-horizon discounted cash-flow valuation",
   "text":
   "Under the subjective probability measure, deterministic nonzero gross costs of capital,\n  the integrability and adaptedness assumptions, and a zero terminal ex-payment value,\n  the date-$t$ value is the sum of discounted conditional expected payments. The risk-neutral\n  formula uses the same iteration with the risk-free rates and its own pricing recursion.",
@@ -289,7 +292,8 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/DeflatedTransversality.lean"},
  {"uses":
-  ["thm:dcf-gains-emm",
+  ["def:dcf-discount-denominator",
+   "thm:dcf-gains-emm",
    "thm:dmw-multi-asset",
    "def:emm",
    "thm:martingale-transform"],
@@ -622,7 +626,7 @@
   "label": "def:real-erf",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Gaussian/ErrorFunction.lean"},
- {"uses": [],
+ {"uses": ["def:dcf-discount-denominator"],
   "title": "Conditional DCF through a finite cutoff",
   "text":
   "The date-$t$ value from the one-period DCF recursion equals the discounted conditional cash\n  flows through the cutoff plus the discounted conditional ex-payment value at the cutoff.\n  The gross rates are deterministic and nonzero, and the inputs satisfy the stated adaptedness\n  and integrability conditions.",
@@ -1070,6 +1074,7 @@
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Discrete/DiscreteStoppingValue.lean"},
  {"uses":
   ["def:emm",
+   "def:dcf-discount-denominator",
    "def:market",
    "def:contract",
    "def:pricing-functional",
@@ -1220,7 +1225,7 @@
   "label": "thm:liquidation-first-passage",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/DeFi/LiquidationFirstPassage.lean"},
- {"uses": ["def:emm", "thm:dcf-gains-emm"],
+ {"uses": ["def:emm", "def:dcf-discount-denominator", "thm:dcf-gains-emm"],
   "title": "Interest on default-free refinanced debt",
   "text":
   "Suppose the debt cash flow plus the new debt value equals the previous\n  debt balance plus interest known at the borrowing date. If the discounted debt gains\n  are a martingale under the given equivalent probability, interest equals the risk-free\n  rate times the previous debt balance almost surely. Payments and debt values are adapted\n  and integrable, and the deterministic gross risk-free rates are positive.",
@@ -1576,7 +1581,7 @@
   "label": "thm:market-call-price-normalized",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/MarketCallPrice.lean"},
- {"uses": ["def:emm"],
+ {"uses": ["def:emm", "def:dcf-discount-denominator"],
   "title": "Discounted gains and the one-period pricing equation",
   "text":
   "Given an equivalent probability measure, deterministic positive gross rates, and adapted\n  integrable payments and values, discounted cum-dividend gains form a martingale through\n  the horizon exactly when the one-period risk-neutral pricing recursion holds at all\n  earlier dates. The gains include every discounted payment through date $t$.",
@@ -1691,7 +1696,10 @@
   "label": "thm:american-price-snell-envelope",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Binomial/American.lean"},
- {"uses": ["thm:dcf-finite-continuation", "def:risk-neutral-transversality"],
+ {"uses":
+  ["thm:dcf-finite-continuation",
+   "def:risk-neutral-transversality",
+   "def:dcf-discount-denominator"],
   "title": "Fixed-measure DCF uniqueness under transversality",
   "text":
   "For a given probability measure, cash-flow process and nonzero deflator, two adapted integrable\n  deflated values that satisfy the pricing recursion and have vanishing conditional expected\n  deflated continuation agree almost surely at every valuation date.",
@@ -2960,7 +2968,7 @@
   "latexEnv": "theorem",
   "label": "thm:sdf-capm-hansen-jagannathan",
   "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/StochasticDiscountFactor.lean"},
- {"uses": ["thm:gordon-growth-transversality"],
+ {"uses": ["def:dcf-discount-denominator", "thm:gordon-growth-transversality"],
   "title": "Termwise equivalence of subjective and risk-neutral valuation",
   "text":
   "For equivalent measures and the two one-period pricing equations, subjective\n  constant-growth assumptions and conditional transversality imply equality of the\n  discounted conditional expected payment under the two measures at each future date.\n  The stated integrability and rate assumptions apply to the comparison.",
@@ -3125,7 +3133,11 @@
   "label": "thm:black-scholes-market",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
- {"uses": ["def:emm", "thm:dcf-gains-emm", "thm:dcf-finite-continuation"],
+ {"uses":
+  ["def:emm",
+   "def:dcf-discount-denominator",
+   "thm:dcf-gains-emm",
+   "thm:dcf-finite-continuation"],
   "title": "Discounted cash-flow valuation under a gains martingale measure",
   "text":
   "For a given equivalent martingale measure of discounted cum-dividend gains, the value at a\n  date up to the horizon equals the discounted conditional cash flows through a cutoff plus the\n  discounted conditional ex-payment value at the cutoff. Payments and values are adapted and\n  integrable under that measure, and deterministic gross rates are positive.",
@@ -3412,7 +3424,11 @@
   "label": "thm:bermudan-callable-snell",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/BermudanClaims.lean"},
- {"uses": ["thm:dcf-gains-emm", "thm:dmw-multi-asset", "def:emm"],
+ {"uses":
+  ["def:dcf-discount-denominator",
+   "thm:dcf-gains-emm",
+   "thm:dmw-multi-asset",
+   "def:emm"],
   "title": "Finite-horizon FTAP for discounted cash flow",
   "text":
   "For an asset with bounded adapted payments and ex-payment values and deterministic positive\n  gross rates, no arbitrage for the discounted cum-dividend gains through the given horizon is\n  equivalent to the existence of an equivalent probability measure satisfying the one-period\n  risk-neutral pricing recursion. This applies Dalang–Morton–Willinger to the discounted gains.",
@@ -3519,7 +3535,7 @@
   "label": "thm:vasicek-market",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/VasicekMarket.lean"},
- {"uses": ["thm:dcf-finite-continuation"],
+ {"uses": ["thm:dcf-finite-continuation", "def:dcf-discount-denominator"],
   "title": "Gordon–Shapiro valuation and transversality",
   "text":
   "Under the subjective pricing recursion with constant cost of capital $b$ and constant\n  conditional expected cash-flow growth $a$, where $a < b$, $1+a$ is nonnegative and\n  $1+b$ is positive, the value equals $CF_t(1+a)/(b-a)$ exactly when the conditional\n  expected continuation discounted by $(1+b)^n$ tends to zero almost surely.",
@@ -4099,7 +4115,10 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Reflected/ReflectedOUHalfNormal.lean"},
  {"uses":
-  ["thm:dcf-finite-continuation", "def:cost-of-capital", "thm:dcf-valuation"],
+  ["thm:dcf-finite-continuation",
+   "def:cost-of-capital",
+   "def:dcf-discount-denominator",
+   "thm:dcf-valuation"],
   "title": "The Miles–Ezzell WACC adjustment",
   "text":
   "In the finite default-free model with equal pretax operating cash flows,\n  a constant income-tax rate and deductible interest, suppose both firm values satisfy\n  their pricing recursions under one equivalent probability and have zero terminal values.\n  Under deterministic market-value debt ratios, deterministic conditional growth of\n  unlevered after-tax cash flows and the stated nonvanishing conditions, the unlevered\n  cost of capital determines WACC by the Miles–Ezzell adjustment. The Lean declaration\n  gives the forward implication.",
@@ -7102,4 +7121,16 @@
   "latexEnv": "theorem",
   "label": "thm:stopped-local-ito-energy",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoIntegral.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoIntegral.lean"},
+ {"uses": [],
+  "title": "Discounting at deterministic rates",
+  "text":
+  "To discount a payment at date $s$ back to date $t$, divide by the\n  product of the one-period gross factors from $t$ through $s-1$. The product is one\n  when the dates coincide. Discounting requires nonzero gross factors.",
+  "name": "MathFinLib.DCF.discountDenom",
+  "module": "MathFinLib.Pricing.DCF.DiscountFactors",
+  "line": 42,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:dcf-discount-denominator",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/DiscountFactors.lean"}]

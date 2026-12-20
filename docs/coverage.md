@@ -24,6 +24,42 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Infinite-horizon valuation and market-value financing
+
+Andreas Löffler’s nine entries in `benchmarks/dcf.json` extend the finite-horizon pricing
+arguments. The limits refer to a specified measure and discount account. Under the
+pricing recursion, two integrable price processes for the same cash flows can be compared
+with a fixed reference whose discounted conditional continuation vanishes. Agreement
+with that reference is equivalent to the same limit for the candidate. This argument
+allows signed payments and nonzero deterministic gross factors.
+
+For equivalent laws, the perpetual equivalences require both recursions, the stated cash-flow
+growth and nonvanishing hypotheses, positive gross factors and pricing-law transversality.
+The exit-tree example computes conditional averages directly on the observed atoms.
+It supplies positive normalized masses and distinguishes the two continuation limits.
+The example itself uses explicit sums. The general equivalences use Mathlib conditional
+expectation.
+
+The market-value financing results distinguish the adjusted pricing recursion from a
+complete tax model. At constant rates the existence theorem constructs a transversal
+solution of that recursion. Positivity needs further hypotheses. The one-period
+Miles–Ezzell correction keeps an integrable remainder at the next date. Identification
+of that remainder with a limiting continuation is a separate step. The deterministic
+family `1 + c (23/20)^t` illustrates why discounting at the ordinary rate can leave the
+choice of value unresolved.
+
+The finite results and the source-specific gaps below retain their own scopes. The
+extensions use Kruschwitz and Löffler, chapters 1 and 2, and Laitenberger and Löffler
+(2006), Propositions 1 and 2, as background.
+
+The [market-value financing example](../MathFinLibExamples/Applications/MarketValueFinancing.lean)
+gives two initial quotes, 1 and 2. Both imply a weighted average cost of capital of 15% and
+both pass ordinary continuation checks. Adjusted transversality selects 1. The separate
+[perpetuity example](../MathFinLibExamples/Applications/PerpetuityValuation.lean) derives
+a cutoff estimate after 21 payments under a price bound. On the countable exit tree,
+it also computes the date-zero sums of all payments from the explicit atom moments.
+They are 1 under the subjective law and 2 under the pricing law.
+
 ## Remaining reduced cores
 
 Each row names the conclusion that is still missing. Related proofs in the library can
@@ -342,6 +378,73 @@ identifies both coefficients. At zero frequency both sides equal one. The one-dr
 time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
+
+### Attainable correlations: the correlation triple, Kendall's tau, and the lognormal bounds (2026-12-09)
+
+One `full` entry, `mf-rank-correlation-attainable` (`benchmarks/quantitative_risk_management.json`), four modules:
+`MathFinLib/Probability/Dependence/CorrelationTriple.lean` (the matrix statement, with the
+returns application beside the portfolio machinery in
+`MathFinLib/Choice/Portfolio/CorrelationTriple.lean`),
+`MathFinLib/Probability/Dependence/KendallTau.lean` and
+`MathFinLib/Probability/Dependence/LognormalCorrelation.lean` (Bagaria ch. 18, Thm 18.2, eqs.
+18.3 and 18.4, Calculation 18.7; Embrechts-McNeil-Straumann (2002), sections 4.1, 5
+(Example 5) and 6.1; Nelsen,
+An Introduction to Copulas, section 5.1). The corpus counts go 1173 to 1174.
+
+The correlation triple (`correlationTriple`): the 3x3 matrix with unit diagonal and
+off-diagonal entries r12, r13, r23 has a nonnegative quadratic form on every weight vector -
+the Markowitz variance reading (`dotProduct_mulVec_correlationTriple_iff`) - exactly when the
+determinant condition 1 - r12^2 - r13^2 - r23^2 + 2 r12 r13 r23 >= 0 holds, once |r13| <= 1
+and |r23| <= 1 (`posSemidef_correlationTriple_iff`; the determinant itself is that expression,
+`det_correlationTriple`). Positive semidefiniteness forces all three pairwise ranges itself
+(`abs_le_of_posSemidef_correlationTriple`), and the determinant condition alone does not make
+the quadratic form nonnegative - the triple (2, 2, 2) satisfies it with weight (1, -1, 0)
+giving -2 (`exists_det_condition_not_posSemidef`). And the constraint binds real returns:
+three square-integrable returns whose covariance matrix is the correlation triple (the
+variances are then one) always satisfy the determinant condition
+(`det_condition_of_covariance_eq_correlationTriple`, through the library's
+`posSemidef_covariance`). The equicorrelated case was already
+`posSemidef_equicorrelationMatrix_iff`; this is the general three-asset criterion,
+Bagaria's Calculation 18.7.
+
+Kendall's tau (`kendallTau`): 4 integral C dC - 1 as a functional of the copula measure. The
+range [-1, 1] for every copula (`neg_one_le_kendallTau`, `IsCopula.kendallTau_le_one`), the
+values 1, -1 and 0 at the comonotone, countermonotone and independence copulas
+(`kendallTau_comonotoneCopula`, `kendallTau_countermonotoneCopula`,
+`kendallTau_independenceCopula`), and linearity on the Farlie-Gumbel-Morgenstern family with
+value 2*theta/9 for |theta| <= 1 (`kendallTau_fgmCopula`), so the family reaches only |tau| <= 2/9. Spearman's
+rho for the same family was already in `CopulaFamilies.lean`; this is the tau companion.
+
+Attainable lognormal correlations (`LognormalCorrelation.lean`): for X = exp(s1 Z1) and
+Y = exp(s2 Z2) with Z1, Z2 standard normal and s1, s2 positive,
+under any coupling of (Z1, Z2) the covariance of
+the exponential pair lies between the anti-diagonal (countermonotone) value
+exp((s1 - s2)^2/2) - exp((s1^2 + s2^2)/2) and the diagonal (comonotone) value
+exp((s1 + s2)^2/2) - exp((s1^2 + s2^2)/2) (`dualCoupling_le_cov_exp_pair`,
+`cov_exp_pair_le_diagCoupling`). The proof computes the two extreme couplings' joint
+distribution functions exactly as the Frechet-Hoeffding bounds - min(Phi(c), Phi(d)) for the
+diagonal and max(Phi(c) + Phi(d) - 1, 0) for the anti-diagonal, through the atomlessness of
+the standard normal and `Phi_neg` - and applies the covariance monotonicity in the joint
+distribution function (`covariance_le_covariance_of_cdf_le`) to the log-transformed quadrants.
+Dividing by the positive standard deviations gives the correlation bounds of eq. 18.3
+(`corr_exp_stdNormalPair_bounds`, positive volatilities). Under the Gaussian coupling with
+r^2 <= 1 and nonzero s1 and s2, the covariance is exp((s1^2 + s2^2 + 2 r s1 s2)/2) - exp((s1^2 + s2^2)/2)
+(`cov_exp_pair_bivariateNormalLaw`, through `map_linear_bivariateNormalLaw`) and the Pearson
+correlation is (exp(r s1 s2) - 1)/sqrt((exp(s1^2) - 1)(exp(s2^2) - 1))
+(`corr_lognormal_gaussianCoupling`, eq. 18.4), which can differ from r.
+At r = 0 the formula gives zero.
+
+Not proved: the identification of the two extreme couplings' copulas with the comonotone and
+countermonotone copulas (their joint distribution functions are computed directly instead);
+the invariance of Kendall's tau under strictly increasing transformations of the margins; the
+inversion of eq. 18.4 in the benchmark. For that last step a positive logarithm argument
+is insufficient. The recovered parameter must also lie in [-1, 1] (Bagaria, §18.2).
+
+The worked [dependence calibration example](../MathFinLibExamples/Applications/DependenceCalibration.lean)
+proves the Gaussian inverse for positive volatilities, including its logarithm domain, parameter
+range, and uniqueness. At volatility `√(log 2)`, Gaussian pairs realize the Pearson quotes `0`
+and `3/4` separately. Three square-integrable returns with positive variances cannot have the
+joint quote triple `(0, 3/4, 3/4)` under a common probability law.
 
 ### The discrete-dividend process layer (2026-12-20)
 
@@ -6233,6 +6336,31 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > `gaussianReal_const_mul`/`gaussianReal_const_add`. First Itô-tower consumer in
 > FixedIncome. Both axioms-clean. Net: corpus 292 → **294**, **259 full** + 18 =
 > 277/294 delivery-ready, 17 reduced, 0 placeholders.
+
+### Dividend puts, call limits, the forward PDE and futures carry (2026-12-20)
+
+Yang Ye proved the analytic results in `DividendsGreeks`, `PriceLimits`, `PDE` and
+`Black76Greeks`. The corresponding results for contract values reuse those proofs
+through the existing price formulas. In `mf-bs-calculus-remainders` the three conclusions
+are about `bsDivPutPrice`, `bsCallPrice` and `black76CallPrice` respectively. The put delta is
+`-exp(-q τ) Φ(-d₁)`. The call minus `S - K exp(-r τ)` tends to zero at large spot.
+Differentiating the Black-76 call along the cost-of-carry forward multiplies its futures
+delta by `exp((r-q) τ)`. Strike, volatility, spot and time to maturity are positive
+at the differentiation point. Rates and dividend yield may be real.
+
+The library also gives the dividend put's gamma, vega, rho and derivative in remaining
+time. The call value tends to zero at vanishing positive spot and tends to spot at long
+maturity when the rate is positive. The common Garman valuation identifies the futures
+and spot call prices at the cost-of-carry forward for nonnegative maturity.
+`forward_pde_holds` verifies the derivatives and PDE for the affine profile
+`S - K exp(-r (T-t))`. It makes no uniqueness claim. For the forward see Hull,
+11th ed., Example 15.5 and equation (15.16). The spot-limit estimate uses the Mills
+bound in `NormalTail` and the normal-density identity in `bs_identity`.
+
+The [worked comparison](../MathFinLibExamples/Applications/BlackScholesCalculus.lean)
+recovers a common implied volatility from matching quotes, compares deltas at positive carry
+and derives a synthetic forward’s delta and gamma. It also supplies the terminal value
+for the forward contract and the put limits at both ends of the spot domain.
 
 The line below is the pre-re-audit historical record (kept for provenance):
 **235 / 251 delivery-ready** (211 full + 24 library wrappers), 16 reduced cores, 0 placeholders.

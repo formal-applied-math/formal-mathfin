@@ -6255,6 +6255,88 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DCF.valuationWithContinuation_of_isEMM
 
+/-! ## Rank correlation and attainable correlations (2026-12-09) -/
+
+/-- info: 'MathFinLib.correlationTriple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.correlationTriple
+
+/-- info: 'MathFinLib.isHermitian_correlationTriple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isHermitian_correlationTriple
+
+/-- info: 'MathFinLib.det_correlationTriple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.det_correlationTriple
+
+/-- info: 'MathFinLib.posSemidef_correlationTriple_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.posSemidef_correlationTriple_iff
+
+/-- info: 'MathFinLib.abs_le_of_posSemidef_correlationTriple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.abs_le_of_posSemidef_correlationTriple
+
+/-- info: 'MathFinLib.dotProduct_mulVec_correlationTriple_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.dotProduct_mulVec_correlationTriple_iff
+
+/-- info: 'MathFinLib.det_condition_of_covariance_eq_correlationTriple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.det_condition_of_covariance_eq_correlationTriple
+
+/-- info: 'MathFinLib.abs_le_of_covariance_eq_correlationTriple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.abs_le_of_covariance_eq_correlationTriple
+
+/-- info: 'MathFinLib.exists_det_condition_not_posSemidef' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_det_condition_not_posSemidef
+
+/-- info: 'MathFinLib.kendallTau' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.kendallTau
+
+/-- info: 'MathFinLib.IsCopula.kendallTau_le_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsCopula.kendallTau_le_one
+
+/-- info: 'MathFinLib.neg_one_le_kendallTau' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.neg_one_le_kendallTau
+
+/-- info: 'MathFinLib.kendallTau_comonotoneCopula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.kendallTau_comonotoneCopula
+
+/-- info: 'MathFinLib.kendallTau_countermonotoneCopula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.kendallTau_countermonotoneCopula
+
+/-- info: 'MathFinLib.kendallTau_independenceCopula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.kendallTau_independenceCopula
+
+/-- info: 'MathFinLib.kendallTau_fgmCopula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.kendallTau_fgmCopula
+
+/-- info: 'MathFinLib.cov_exp_pair_le_diagCoupling' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.cov_exp_pair_le_diagCoupling
+
+/-- info: 'MathFinLib.dualCoupling_le_cov_exp_pair' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.dualCoupling_le_cov_exp_pair
+
+/-- info: 'MathFinLib.corr_exp_stdNormalPair_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.corr_exp_stdNormalPair_bounds
+
+/-- info: 'MathFinLib.corr_lognormal_gaussianCoupling' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.corr_lognormal_gaussianCoupling
+
 /-! ### Discrete dividends: the forward, the strike map, the escrowed forward (2026-12-11) -/
 
 /-- info: 'MathFinLib.forward_price_discreteDividends' depends on axioms: [propext,
@@ -6288,6 +6370,11 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.GarchEwma.garchForecast_valueAtRisk_tendsto
+
+/-- info: 'MathFinLib.DCF.discountDenom' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.discountDenom
 
 /-- info: 'MathFinLib.DCF.costOfCapital' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -6488,3 +6575,99 @@ Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.averageStrike_price_one_fixing
+
+/-! ## The Black-Scholes calculus remainders -/
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutFormula_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutFormula_S
+
+/-- info: 'MathFinLib.hasDerivAt_deriv_bsDivPutFormula_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_deriv_bsDivPutFormula_S
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutFormula_sigma' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutFormula_sigma
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutFormula_r' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutFormula_r
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutFormula_tau' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutFormula_tau
+
+/-- info: 'MathFinLib.forward_pde_holds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.forward_pde_holds
+
+/-- info: 'MathFinLib.tendsto_bsCallFormula_S_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsCallFormula_S_atTop
+
+/-- info: 'MathFinLib.tendsto_bsCallFormula_S_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsCallFormula_S_zero
+
+/-- info: 'MathFinLib.tendsto_bsCallFormula_tau_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsCallFormula_tau_atTop
+
+/-- info: 'MathFinLib.black76CallFormula_eq_bsDivCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.black76CallFormula_eq_bsDivCallFormula
+
+/-- info: 'MathFinLib.hasDerivAt_black76CallFormula_spot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_black76CallFormula_spot
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutPrice_S' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutPrice_S
+
+/-- info: 'MathFinLib.hasDerivAt_deriv_bsDivPutPrice_S' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_deriv_bsDivPutPrice_S
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutPrice_sigma' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutPrice_sigma
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutPrice_r' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutPrice_r
+
+/-- info: 'MathFinLib.hasDerivAt_bsDivPutPrice_tau' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_bsDivPutPrice_tau
+
+/-- info: 'MathFinLib.tendsto_bsCallPrice_S_atTop' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsCallPrice_S_atTop
+
+/-- info: 'MathFinLib.tendsto_bsCallPrice_S_zero' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsCallPrice_S_zero
+
+/-- info: 'MathFinLib.tendsto_bsCallPrice_tau_atTop' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsCallPrice_tau_atTop
+
+/-- info: 'MathFinLib.black76CallPrice_eq_bsDivCallPrice' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.black76CallPrice_eq_bsDivCallPrice
+
+/-- info: 'MathFinLib.hasDerivAt_black76CallPrice_spot' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_black76CallPrice_spot

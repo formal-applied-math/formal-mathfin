@@ -196,6 +196,9 @@ public import MathFinLib.Probability.Dependence.GaussianCopula
 public import MathFinLib.Probability.Dependence.HoeffdingCovariance
 public import MathFinLib.Probability.Dependence.MarshallOlkin
 public import MathFinLib.Probability.Dependence.CorrelationFallacies
+public import MathFinLib.Probability.Dependence.CorrelationTriple
+public import MathFinLib.Probability.Dependence.LognormalCorrelation
+public import MathFinLib.Probability.Dependence.KendallTau
 public import MathFinLib.Probability.Laws.ExtremeValue
 public import MathFinLib.Probability.Laws.ConvexOrder
 public import MathFinLib.Probability.Laws.GeneralizedPareto
@@ -603,6 +606,17 @@ public import MathFinLib.Pricing.DCF.Transversality
 public import MathFinLib.Pricing.DCF.TransversalityUI
 public import MathFinLib.Pricing.DCF.FundamentalValue
 public import MathFinLib.Pricing.DCF.ConstantCostCounterexample
+public import MathFinLib.Pricing.DCF.DCFValueUniqueness
+public import MathFinLib.Pricing.DCF.MilesEzzellUniqueness
+public import MathFinLib.Pricing.DCF.MilesEzzellExistence
+public import MathFinLib.Pricing.DCF.MilesEzzellDeterministicExample
+public import MathFinLib.Pricing.DCF.PerpetualAdjustmentProof
+public import MathFinLib.Pricing.DCF.MilesEzzellResidual
+public import MathFinLib.Pricing.DCF.BoundedPriceDividend
+public import MathFinLib.Pricing.DCF.LaitenbergerLoeffler
+public import MathFinLib.Pricing.DCF.TermwiseTransversality
+public import MathFinLib.Pricing.DCF.PerpetualEquivalences
+public import MathFinLib.Pricing.DCF.PositiveMartingaleExample
 public import MathFinLib.Pricing.Market
 public import MathFinLib.Pricing.UpperPrice
 public import MathFinLib.Pricing.MonteCarlo
@@ -697,6 +711,9 @@ public import MathFinLib.Models.BlackScholes.ImpliedVolExistence
 -- Bracketed iteration with a Newton proposal for the implied volatility: the proposal kept
 -- inside a straddling bracket, with the enclosure, the halving and the convergence of bisection
 public import MathFinLib.Models.BlackScholes.ImpliedVolNewton
+-- The spot and maturity limits of the call closed form: deep in the money, deep out of the
+-- money, and the perpetual limit, completing the volatility limits above
+public import MathFinLib.Models.BlackScholes.PriceLimits
 -- SABR (Hagan-Kumar-Lesniewski-Woodward 2002) lognormal implied-vol asymptotic
 -- approximation: eq. 2.17 -> eq. 2.18 as K -> f, backbone law, ATM Black-76 price
 public import MathFinLib.Models.StochVol.SABRImpliedVol
@@ -1346,6 +1363,7 @@ public import MathFinLib.Choice.Utility.MarketMarginalUtility
 -- QRM bridges: equicorrelation, Gaussian VaR/ES-optimal = Markowitz portfolios, the HHI
 -- systematic floor, and the square-root-of-time rule for GBM losses
 public import MathFinLib.Choice.Portfolio.Equicorrelation
+public import MathFinLib.Choice.Portfolio.CorrelationTriple
 public import MathFinLib.Choice.Portfolio.Dispersion
 public import MathFinLib.Choice.Portfolio.SingleIndexModel
 public import MathFinLib.Choice.Portfolio.RegressionBeta

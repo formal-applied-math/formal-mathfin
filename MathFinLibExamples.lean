@@ -8,6 +8,7 @@ module
 public import MathFinLibExamples.Applications.AmericanPutHedge
 public import MathFinLibExamples.Applications.Attainability
 public import MathFinLibExamples.Applications.BinomialTree
+public import MathFinLibExamples.Applications.BlackScholesCalculus
 public import MathFinLibExamples.Applications.BlackScholesMarket
 public import MathFinLibExamples.Applications.Bootstrapping
 public import MathFinLibExamples.Applications.BrownianBarrier
@@ -17,15 +18,18 @@ public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.ContinuousTrading
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CreditCorrelation
+public import MathFinLibExamples.Applications.DependenceCalibration
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DynamicHedge
 public import MathFinLibExamples.Applications.FilteredItoGains
 public import MathFinLibExamples.Applications.GaussianRiskReport
 public import MathFinLibExamples.Applications.HJMBondFinancing
 public import MathFinLibExamples.Applications.LocalItoEnergy
+public import MathFinLibExamples.Applications.MarketValueFinancing
 public import MathFinLibExamples.Applications.MinimumVariance
 public import MathFinLibExamples.Applications.PayerSwap
 public import MathFinLibExamples.Applications.PerpetuityTransversality
+public import MathFinLibExamples.Applications.PerpetuityValuation
 public import MathFinLibExamples.Applications.PolicyReserve
 public import MathFinLibExamples.Applications.Provenance
 public import MathFinLibExamples.Applications.PutCallParity
@@ -47,6 +51,8 @@ Each application states what the library supplies and what it does not.
   every terminal claim after a straddle is listed.
 * `Applications.BinomialTree`: a binomial tree checked for no-arbitrage, hedge, put–call parity
   and the Cox–Ross–Rubinstein limit.
+* `Applications.BlackScholesCalculus`: compare spot and futures option quotes, compute a synthetic
+  forward’s sensitivities and verify its terminal condition.
 * `Applications.BlackScholesMarket`: proves call price agreement across pricing laws, absence of
   free lunches with vanishing risk, and bounded digital replication in a Brownian market.
 * `Applications.Bootstrapping`: a discount curve solved from par bonds, repricing every input.
@@ -64,6 +70,8 @@ Each application states what the library supplies and what it does not.
   spread, and the effect of collateral on a netting set.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
   Gaussian threshold pool.
+* `Applications.DependenceCalibration`: invert a Gaussian calibration, recover the missing
+  correlation band, and reject three lognormal quotes that are separately feasible.
 * `Applications.DividendStream`: a two-year coupon bond valued on the coupon date and after
   maturity.
 * `Applications.DynamicHedge`: the least cost of hedging a call contingent on the first move in a
@@ -76,12 +84,16 @@ Each application states what the library supplies and what it does not.
   Ho–Lee model for an arbitrary continuous initial forward curve.
 * `Applications.LocalItoEnergy`: expected payoff under a budget for integrated squared exposures
   and a stochastic integral representation when the Itô drift vanishes.
+* `Applications.MarketValueFinancing`: compare two positive quotes with the same financing cost
+  and identify which has vanishing adjusted continuation.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.
 * `Applications.PayerSwap`: a par payer swap valued just before and after settling its first
   coupon.
 * `Applications.PerpetuityTransversality`: derives a geometric perpetuity value under two Poisson
   laws with an unbounded likelihood ratio and isolates the constant residual excluded by
   transversality.
+* `Applications.PerpetuityValuation`: bound the fraction of value paid within 21 periods and sum
+  the payments on both laws of a countable exit model.
 * `Applications.PolicyReserve`: the prospective reserve before and after a premium on a two-year
   term insurance policy.
 * `Applications.Provenance`: the shared record of where an example's inputs come from and what it
