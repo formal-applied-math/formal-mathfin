@@ -3603,10 +3603,10 @@
     },
     "mf-finite-pool-law": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-20",
-      "elapsed_s": 1.6,
-      "input_hash": "128f3f97b7545dda8b87409d127eb7c15c457d14c0cf3e82abbf00095e407b32",
-      "verified_at_commit": "8904be5"
+      "date": "2026-12-21",
+      "elapsed_s": 3.4,
+      "input_hash": "417e90da183d4b6fd141318344b16abb7564b80f48684c90023197345c203c6c",
+      "verified_at_commit": "a37d4d9d1"
     },
     "mf-first-to-default-spread": {
       "benchmark_file": "credit.json",

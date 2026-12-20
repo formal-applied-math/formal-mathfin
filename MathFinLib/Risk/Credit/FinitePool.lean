@@ -77,7 +77,6 @@ granularity, one-factor model, credit portfolio, MSC 91G40, JEL G32
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
-open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
 
@@ -133,7 +132,6 @@ theorem oneFactor_measureReal_lossFraction_eq_choose_integral_pow {π ρ : ℝ} 
             fun hc ↦ hc.elim⟩]
         simp
     have hUv : AEMeasurable (fun ω i ↦ U i ω) P := .of_eval fun i ↦ (hU i).aemeasurable
-
     have hlawU : P.map (fun ω i ↦ U i ω) = Measure.pi fun _ ↦ volume.restrict (Ioo (0 : ℝ) 1) := by
       rw [(iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (hU i).aemeasurable).1 hUind]
       exact congrArg Measure.pi (funext fun i ↦ (hU i).map_eq)
@@ -277,7 +275,6 @@ theorem oneFactor_measureReal_lossFraction_eq_choose_integral_pow {π ρ : ℝ} 
         have hs' : s ∈ Finset.univ.filter (fun u : Finset ι ↦ u.card = k) := by rwa [ht] at hs
         obtain ⟨-, hsc⟩ := Finset.mem_filter.1 hs'
         rw [hsc], Finset.sum_const, nsmul_eq_mul _ _, hcardt]
-
   obtain ⟨hQ, hQ01, hU, hUind, hQU⟩ := oneFactor_bernoulliMixture (ι := Fin m) (π := π) (ρ := ρ)
     hF (fun i ↦ hε (i : ℕ))
       (hεind.precomp (g := fun i : Fin m ↦ (i : ℕ)) Fin.val_injective)
@@ -549,7 +546,6 @@ theorem variance_oneFactorLossFraction_eq_add {π ρ : ℝ} {F : Ω → ℝ} {ε
     rw [hA, hB]
     field_simp [hnR]
     ring
-
   have : Nonempty (Fin m) := ⟨Fin.mk 0 hm⟩
   obtain ⟨hQ, hQ01, hU, hUind, hQU⟩ := oneFactor_bernoulliMixture (ι := Fin m) (π := π) (ρ := ρ)
     hF (fun i ↦ hε (i : ℕ))
