@@ -482,6 +482,8 @@ public import MathFinLib.Risk.Credit.TrancheLeg
 public import MathFinLib.Pricing.FTAP.ContinuousFTAP
 -- Model-agnostic continuous-market vocabulary: IsEMM on a process, simple strategies, no-arbitrage
 public import MathFinLib.Pricing.ContinuousMarket
+public import MathFinLib.Pricing.ContinuousSelfFinancing
+public import MathFinLib.Pricing.ContinuousSimpleSelfFinancing
 public import MathFinLib.Pricing.Girsanov
 public import MathFinLib.Pricing.Numeraire
 -- The T-forward measure: the zero-coupon bond as numéraire (change-of-numéraire instance)
@@ -1028,6 +1030,7 @@ public import MathFinLib.Models.BlackScholes.PathAssets
 public import MathFinLib.Models.BlackScholes.BlackScholesAsian
 public import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice
 public import MathFinLib.Models.BlackScholes.BlackScholesSDE
+public import MathFinLib.Models.BlackScholes.BlackScholesItoMarket
 public import MathFinLib.Models.BlackScholes.BlackScholesChooser
 public import MathFinLib.Models.BlackScholes.BlackScholesHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesContractHedge
@@ -1180,6 +1183,7 @@ public import MathFinLib.Models.Rates.HJM
 public import MathFinLib.Models.Rates.HJMBond
 -- The deterministic core of the HJM drift condition: integrated vs pointwise, Ho–Lee, Vasicek
 public import MathFinLib.Models.Rates.HJMDriftCondition
+public import MathFinLib.Models.Rates.HJMTrading
 public import MathFinLib.Models.Rates.HJMExponential
 -- The log-bond identity of the HJM model, pathwise: the short rate from the moving boundary
 public import MathFinLib.Models.Rates.HJMLogBond

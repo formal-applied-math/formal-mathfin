@@ -666,6 +666,48 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written. Btheta_isBrownianReal_predictable_of_bdd in MathFinLib/Probability/Brownian/Girsanov/GirsanovFiltered.lean, on top of gir-thm-9.1.8-predictable (Btheta_isBrownianOn_predictable_of_bdd, the finite-dimensional laws on [0, T]). B^theta is constant-drift after T (driftContinuousMod_of_ge); Z_T is a.e. F_T-measurable (aestronglyMeasurable_ZTpred, the a.e. limit of the F_T-measurable simple Doleans densities); hence for T <= s <= t the exponential exp(a B^theta_t - a^2 t/2) is a Q-martingale step (setIntegral_expBthetaPred_tail: under mu its ratio to the s-value is exp(a(B_t - B_s) - a^2(t - s)/2), independent of F_s of mean one), which with the existing identity on [0, T] gives IsExpQMartingale Q F B^theta T' for every T' (isExpQMartingale_BthetaPredictable_all). Path continuity: the elementary drifts converge uniformly on [0, T] almost surely (drift_ae_eventually_sup_lt), so the limit drift has continuous paths (ae_continuous_driftContinuousMod; past T it is frozen), and with B continuous mu-a.s. and Q << mu, B^theta has Q-a.s. continuous paths; isBrownianReal_of_expMartingale concludes. SCOPE: bounded predictable theta; hcont is almost sure continuity of B under mu; the measure is the horizon-T measure; past T the process is B plus the frozen drift. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-continuous-simple-self-financing",
+      "name": "Simple Trades Are Self-Financing with a Bank Account",
+      "description": "A simple strategy with bounded predictable shares and trading dates within the horizon is self-financing when purchases are paid from the bank and sales credit the bank, starting with any fixed quantity of bank units.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.ContinuousSimpleSelfFinancing\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.ItoIntegralL2\nopen scoped NNReal\nopen MathFinLib.ContinuousMarket\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {M : Market Unit Ω}\nvariable (A : SimpleStrategy M.𝓕 ℝ)\n\ntheorem isSelfFinancing_benchmark {B : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} [IsProbabilityMeasure M.P]\n    (D : ItoMarket M B T) (hT : A.time (Fin.last A.N) ≤ T) (p : ℝ) :\n    IsSelfFinancing D A.shares (A.bankUnits p) :=\n  A.isSelfFinancing D hT p\n"
+      },
+      "metadata": {
+        "reference": "ShreveSCFII, §4.5",
+        "citations": [
+          {
+            "key": "ShreveSCFII",
+            "locator": "§4.5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "A one-stock filtered Brownian market with an absolutely continuous bank account, square-integrable stock diffusion and pathwise integrable rates. The gains integrate the market coefficients with the actual share and bank quantities."
+      }
+    },
+    {
+      "id": "mf-continuous-simple-martingale-transform",
+      "name": "Final Bank-Unit Wealth of a Simple Trading Strategy",
+      "description": "Pathwise, the final wealth in bank units is the initial endowment plus the martingale transform of the discounted stock sampled along the strategy’s trading dates.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.ContinuousSimpleSelfFinancing\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.ItoIntegralL2\nopen scoped NNReal\nopen MathFinLib.ContinuousMarket\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {M : Market Unit Ω}\nvariable (A : SimpleStrategy M.𝓕 ℝ)\n\ntheorem terminalValue_eq_martingaleTransform_benchmark {T : ℝ≥0}\n    (hT : A.time (Fin.last A.N) ≤ T) (p : ℝ) (ω : Ω) :\n    portfolioValue M A.shares (A.bankUnits p) T ω / M.numeraire T ω =\n      p + martingaleTransform A.toDiscrete (fun n ↦ M.deflated () (A.schedule n)) A.N ω :=\n  A.terminalValue_eq_martingaleTransform hT p ω\n"
+      },
+      "metadata": {
+        "reference": "ShreveSCFII, §4.5",
+        "citations": [
+          {
+            "key": "ShreveSCFII",
+            "locator": "§4.5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "A single-stock market with a positive bank account. The identity uses the actual stock and bank quantities on its finite deterministic trading schedule and requires no price dynamics for this accounting step."
+      }
     }
   ]
 }

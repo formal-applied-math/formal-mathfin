@@ -78,6 +78,7 @@ import MathFinLib.Pricing.FTAP.NoArbitrageLocal
 import MathFinLib.Pricing.FTAP.DensityPasting
 import MathFinLib.Pricing.FTAP.DalangMortonWillinger
 import MathFinLib.Models.BlackScholes.BlackScholesPhysical
+import MathFinLib.Models.BlackScholes.BlackScholesSDE
 import MathFinLib.Models.BlackScholes.PricingMeasureUnique
 import MathFinLib.Models.BlackScholes.ArbitrageFreePrice
 import MathFinLib.Models.BlackScholes.PriceGreeks
@@ -242,6 +243,7 @@ import MathFinLib.Models.StochVol.Heston
 import MathFinLib.Models.StochVol.Heston.LogSpotCharacteristic
 import MathFinLib.Models.StochVol.Bates
 import MathFinLib.Pricing.ContinuousMarket
+import MathFinLib.Pricing.ContinuousSelfFinancing
 import MathFinLib.Pricing.Duality.ConvexDuality
 import MathFinLib.Pricing.DynamicValue
 import MathFinLib.Pricing.DynamicValueNumeraire
@@ -1343,6 +1345,22 @@ attribute [blueprint "thm:continuous-ftap"
   under the risk-neutral measure (`discountedGBM_isMartingale`, straight from the Wald
   exponential) and so admits no simple arbitrage (`discountedGBM_noArbitrageSimple`). -/)]
   MathFinLib.ContinuousMarket.isEMM_noArbitrageSimple
+
+attribute [blueprint "def:continuous-self-financing"
+  (title := "Self-financing trading in a one-stock Itô market")
+  (statement := /-- A market's stock follows a square-integrable Brownian diffusion with
+    integrable drift. Its bank account is positive and absolutely continuous. A predictable
+    stock and bank holding is self-financing if its marked wealth grows by the Lebesgue and
+    Brownian integrals against those price dynamics. The admissibility condition is a uniform
+    lower bound in bank units. Elementary trades implicitly debit and credit the bank. -/)]
+  MathFinLib.ContinuousMarket.IsSelfFinancing
+
+attribute [blueprint "thm:bs-discounted-stock"
+  (title := "Discounted Black–Scholes stock")
+  (statement := /-- The finite-variation product rule for the Black–Scholes stock and the
+    exponential discount removes the stock’s drift at the risk-neutral rate. Its discounted
+    value is its initial spot plus the Itô integral of the discounted diffusion. -/)]
+  MathFinLib.Contracts.BlackScholes.discounted_pathAssets_solves_sde
 
 attribute [blueprint "def:nflvr"
   (title := "No free lunch with vanishing risk")

@@ -14,12 +14,14 @@ public import MathFinLibExamples.Applications.BrownianBarrier
 public import MathFinLibExamples.Applications.BrownianDigital
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.ChainLadderReserve
+public import MathFinLibExamples.Applications.ContinuousTrading
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DynamicHedge
 public import MathFinLibExamples.Applications.FilteredItoGains
 public import MathFinLibExamples.Applications.GaussianRiskReport
+public import MathFinLibExamples.Applications.HJMBondFinancing
 public import MathFinLibExamples.Applications.LocalItoEnergy
 public import MathFinLibExamples.Applications.MinimumVariance
 public import MathFinLibExamples.Applications.PayerSwap
@@ -56,6 +58,8 @@ Each application states what the library supplies and what it does not.
   Black–Scholes market, with static bounds.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
   certified against the real chain ladder.
+* `Applications.ContinuousTrading`: finance the call hedge with predictable stock and bank
+  holdings and compare it with a position in the stock.
 * `Applications.CounterpartyRisk`: the effect of coupling default and exposure at the same CDS
   spread, and the effect of collateral on a netting set.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
@@ -68,6 +72,8 @@ Each application states what the library supplies and what it does not.
   a stopped payoff with a random initial state.
 * `Applications.GaussianRiskReport`: VaR, expected shortfall and the diversification benefit of a
   two-position Gaussian book.
+* `Applications.HJMBondFinancing`: buy a zero-coupon bond with a bank loan in the zero-volatility
+  Ho–Lee model for an arbitrary continuous initial forward curve.
 * `Applications.LocalItoEnergy`: expected payoff under a budget for integrated squared exposures
   and a stochastic integral representation when the Itô drift vanishes.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.
