@@ -238,15 +238,8 @@ theorem subjective_transversality_iff_unifIntegrable_of_ordered_rates
   refine subjective_transversality_iff_unifIntegrable_of_ordered_accounts hPQ ?_ hQ hP hTV
   intro n
   filter_upwards [hr, hk, hV n] with ω hρω hkω hvω
-  have h (i : ℕ) : 0 < discountDenom (fun j ↦ r j ω) 0 i ∧
-      discountDenom (fun j ↦ r j ω) 0 i ≤ discountDenom (fun j ↦ k j ω) 0 i := by
-    induction i with
-    | zero => simp
-    | succ i ih =>
-      rw [discountDenom_succ _ (Nat.zero_le i), discountDenom_succ _ (Nat.zero_le i)]
-      exact ⟨mul_pos ih.1 (hρω i), mul_le_mul ih.2 (by linarith [hkω i])
-        (hρω i).le (ih.1.le.trans ih.2)⟩
-  exact ⟨(h n).1, (h n).2, hvω⟩
+  exact ⟨discountDenom_pos (fun j _ ↦ hρω j),
+    discountDenom_le_discountDenom (fun j _ ↦ (hρω j).le) (fun j _ ↦ hkω j), hvω⟩
 
 /-- With nonnegative deflated payouts, the subjective pricing recursion gives the
 supermartingale required for transfer. With uniform integrability, the chronological

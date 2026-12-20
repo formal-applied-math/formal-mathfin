@@ -66,7 +66,8 @@ noncomputable def partialDeflatedValue (Q : Measure Ω) (F : Filtration ℕ mΩ)
     (C : ℕ → Ω → ℝ) (t n : ℕ) : Ω → ℝ :=
   ∑ s ∈ Finset.Ioc t (t + n), Q[C s | F t]
 
-/-- The fundamental value, in deflated units, is the supremum of the future-payment sums. -/
+/-- The fundamental value, in deflated units, is the supremum of the future-payment sums.
+`NonnegativeDeflatedValuation` gives an almost sure upper bound on these sums. -/
 noncomputable def fundamentalDeflatedValue (Q : Measure Ω) (F : Filtration ℕ mΩ)
     (C : ℕ → Ω → ℝ) (t : ℕ) : Ω → ℝ :=
   fun ω ↦ ⨆ n : ℕ, partialDeflatedValue Q F C t n ω
@@ -160,28 +161,27 @@ private theorem fundamental_integrable (t : ℕ) :
     ((fundamental_adapted Q F C t).mono (F.le t)).aestronglyMeasurable
     ((h.fundamental_bounds t).mono fun _ ⟨hn, hle⟩ ↦ (Real.norm_of_nonneg hn).trans_le hle)
 
+omit h in
 private theorem partial_condExp_succ (t n : ℕ) :
     Q[partialDeflatedValue Q F C (t + 1) n | F t] =ᵐ[Q]
       partialDeflatedValue Q F C t (n + 1) - Q[C (t + 1) | F t] := by
-  let R := Q[V ((t + 1) + n) | F (t + 1)]
-  have hnext : partialDeflatedValue Q F C (t + 1) n =ᵐ[Q] V (t + 1) - R := by
-    filter_upwards [h.value_eq_partial_add (t + 1) n] with ω hω
-    change V (t + 1) ω = partialDeflatedValue Q F C (t + 1) n ω + R ω at hω
-    change partialDeflatedValue Q F C (t + 1) n ω = V (t + 1) ω - R ω
-    linarith
-  have htower : Q[R | F t] =ᵐ[Q] Q[V (t + (n + 1)) | F t] := by
-    have hadd : t + 1 + n = t + (n + 1) := by omega
-    simpa only [R, hadd] using
-      (condExp_condExp_of_le (F.mono (Nat.le_succ t)) (F.le (t + 1)) (f := V ((t + 1) + n)))
-  filter_upwards [condExp_congr_ae (m := F t) hnext,
-    condExp_sub (h.value_integrable (t + 1)) (integrable_condExp (f := V ((t + 1) + n))
-      (m := F (t + 1))) (F t), h.step t, htower, h.value_eq_partial_add t (n + 1),
-    condExp_add (h.cashflow_integrable t) (h.value_integrable (t + 1)) (F t)] with
-    ω heq hsub hs ht hc ha
-  simp only [Pi.sub_apply, Pi.add_apply] at hsub hc ha ⊢
-  rw [ha] at hs
-  rw [heq, hsub, ht]
-  linarith
+  have hsplit : partialDeflatedValue Q F C t (n + 1) =
+      Q[C (t + 1) | F t] + ∑ s ∈ Finset.Ioc (t + 1) (t + 1 + n), Q[C s | F t] := by
+    unfold partialDeflatedValue
+    rw [show t + (n + 1) = t + 1 + n by omega,
+      ← Finset.sum_Ioc_consecutive (fun s ↦ Q[C s | F t]) (Nat.le_succ t)
+        (Nat.le_add_right (t + 1) n), Nat.Ioc_succ_singleton, Finset.sum_singleton]
+  have htower : ∀ᵐ ω ∂Q, ∀ s : ℕ, Q[Q[C s | F (t + 1)] | F t] ω = Q[C s | F t] ω :=
+    ae_all_iff.2 fun s ↦
+      condExp_condExp_of_le (F.mono (Nat.le_succ t)) (F.le (t + 1)) (f := C s)
+  rw [hsplit]
+  unfold partialDeflatedValue
+  filter_upwards [condExp_finsetSum (s := Finset.Ioc (t + 1) (t + 1 + n))
+    (f := fun s ↦ Q[C s | F (t + 1)]) (fun _ _ ↦ integrable_condExp) (F t), htower]
+    with ω hsum hω
+  rw [hsum]
+  simp only [Pi.sub_apply, Pi.add_apply, Finset.sum_apply, add_sub_cancel_left]
+  exact Finset.sum_congr rfl fun s _ ↦ hω s
 
 private theorem partial_abs_le (t n : ℕ) :
     ∀ᵐ ω ∂Q, ‖partialDeflatedValue Q F C t n ω‖ ≤ V t ω := by
@@ -212,7 +212,7 @@ private theorem fundamental_condExp_succ (t : ℕ) :
       ((tendsto_add_atTop_iff_nat 1).2 hω).sub tendsto_const_nhds)
     (V (t + 1)) (h.value_integrable (t + 1)) (fun ω ↦ V t ω + ‖E ω‖)
     ((h.value_integrable t).add hEi.norm) (h.partial_abs_le (t + 1)) hVn
-    (fun n ↦ (h.partial_condExp_succ t n).trans (ae_of_all _ fun ω ↦
+    (fun n ↦ (partial_condExp_succ t n).trans (ae_of_all _ fun ω ↦
       (congrFun (condExp_of_stronglyMeasurable (F.le t)
         ((partial_measurable Q F C t (n + 1)).sub hEm)
         ((partial_integrable Q F C t (n + 1)).sub hEi)) ω).symm))
@@ -247,8 +247,7 @@ theorem residual_martingale :
         (h.value_integrable (n + 1)) (F n), condExp_add (h.cashflow_integrable n)
         (h.fundamental_integrable (n + 1)) (F n)] with ω hd hv hw ha hb
     simp only [Pi.sub_apply, Pi.add_apply] at hd hv hw ha hb ⊢
-    rw [hd, hv, hw, ha, hb]
-    ring
+    rw [hd, hv, hw, ha, hb, add_sub_add_left_eq_sub]
   · intro t
     exact (h.fundamental_bounds t).mono fun ω hω ↦ sub_nonneg.mpr hω.2
 
