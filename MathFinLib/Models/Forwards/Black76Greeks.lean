@@ -222,27 +222,14 @@ theorem hasDerivAt_black76CallPrice_r (K σ F T r : ℝ) :
 
 /-! ### The futures call against the spot call -/
 
-/-- Discounting the carry factor gives the dividend discount factor. -/
-private lemma exp_carry_mul_discount (r q T : ℝ) :
-    Real.exp ((r - q) * T) * Real.exp (-(r * T)) = Real.exp (-(q * T)) := by
-  rw [← Real.exp_add]
-  congr 1
-  ring
-
-/-- The `d₁` argument is invariant under reading the spot through the cost-of-carry forward:
-`d₁(S e^{(r−q)T}, K, 0, σ, T) = d₁(S, K, r−q, σ, T)`, by the log-algebra bridge
-`log_SexpNegQ_div_KexpNegR`. -/
+/-- The `d₁` argument is invariant under reading the spot through the cost-of-carry
+forward. Taking logarithms adds the carry to log moneyness. -/
 private lemma bsd1_mul_exp {S K r q σ : ℝ} (hK : 0 < K) {T : ℝ} (hS : 0 < S) :
     bsd1 (S * Real.exp ((r - q) * T)) K 0 σ T = bsd1 S K (r - q) σ T := by
   have hlog : Real.log (S * Real.exp ((r - q) * T) / K)
       = Real.log (S / K) + (r - q) * T := by
-    have harg : S * Real.exp ((r - q) * T) / K
-        = S * Real.exp (-(q * T)) / (K * Real.exp (-(r * T))) := by
-      rw [div_eq_div_iff hK.ne' (mul_ne_zero hK.ne' (Real.exp_ne_zero _)),
-        ← exp_carry_mul_discount r q T]
-      ring
-    rw [harg]
-    exact log_SexpNegQ_div_KexpNegR S K r q T hS hK
+    rw [mul_div_right_comm, Real.log_mul (div_pos hS hK).ne' (Real.exp_ne_zero _),
+      Real.log_exp]
   rw [bsd1, bsd1, hlog]
   ring
 
@@ -259,7 +246,7 @@ theorem black76CallFormula_eq_bsDivCallFormula {K r q σ : ℝ} (hK : 0 < K)
     black76CallFormula K σ r (S * Real.exp ((r - q) * T)) T
       = bsDivCallFormula K r q σ S T := by
   have he1 : Real.exp (-(r * T)) * Real.exp ((r - q) * T) = Real.exp (-(q * T)) := by
-    rw [mul_comm, exp_carry_mul_discount]
+    rw [← Real.exp_add]; congr 1; ring
   have he2 : Real.exp (-(q * T)) * Real.exp (-((r - q) * T)) = Real.exp (-(r * T)) := by
     rw [← Real.exp_add]; congr 1; ring
   have he0 : Real.exp (-(0 * T)) = 1 := by
@@ -292,7 +279,7 @@ spot call are the same Garman value, with prepaid forward `S e^{−qT}`. -/
 theorem black76CallPrice_eq_bsDivCallPrice {K r q σ S T : ℝ} (hT : 0 ≤ T) :
     black76CallPrice K σ r (S * Real.exp ((r - q) * T)) T = bsDivCallPrice K r q σ S T := by
   simp only [black76CallPrice, bsDivCallPrice, Real.coe_toNNReal _ hT, mul_assoc,
-    exp_carry_mul_discount]
+    ← Real.exp_add, show (r - q) * T + -(r * T) = -(q * T) by ring]
 
 /-- The spot derivative of the canonical Black-76 call value along the cost-of-carry forward. -/
 theorem hasDerivAt_black76CallPrice_spot {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)

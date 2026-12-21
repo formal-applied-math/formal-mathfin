@@ -1371,44 +1371,44 @@
     "mf-black76-delta": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-20",
-      "elapsed_s": 1.8,
-      "input_hash": "7da7499fffaa500af4102749791554c83b8349596af0725411a8bd4f56894765",
-      "verified_at_commit": "1cddbf1"
+      "elapsed_s": 2.0,
+      "input_hash": "fe88e91a89c808e0d4975342b7a0a1831f416e7ad92879fc6808615e116bd37f",
+      "verified_at_commit": "31bba199"
     },
     "mf-black76-gamma": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-20",
-      "elapsed_s": 2.1,
-      "input_hash": "e050b629e68ccfc19b17797e8196f25b9681743140150937d321ea512a779f04",
-      "verified_at_commit": "1cddbf1"
+      "elapsed_s": 2.0,
+      "input_hash": "c8e04adb9af133353f2853a45bfcd79d8cee236a59afda2d7c1e3a4c3d535a8f",
+      "verified_at_commit": "31bba199"
     },
     "mf-black76-price-rho": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-20",
       "elapsed_s": 1.9,
-      "input_hash": "b513572d990782c39a4ba0b7ad76ddb73707f0b24b5bbfca335276e42b2f3c38",
-      "verified_at_commit": "1cddbf1"
+      "input_hash": "bc26574519f264660428f1923a0ce31c7f1dd8bc31ee35a5c31c53c5dbea6d8a",
+      "verified_at_commit": "31bba199"
     },
     "mf-black76-speed": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-20",
-      "elapsed_s": 1.9,
-      "input_hash": "d90b37a6ebf2f5f3bd8e6d98bbef6c0871b43fe8464bb52be6b0574182506170",
-      "verified_at_commit": "1cddbf1"
+      "elapsed_s": 1.8,
+      "input_hash": "7eddcf8e0cc6a9326b3a7b8d14a08a0ec2ad1a243e9d15041edc7490aac9ea91",
+      "verified_at_commit": "31bba199"
     },
     "mf-black76-theta": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-20",
-      "elapsed_s": 2.1,
-      "input_hash": "d8d30e338a158e3da419ee80d894aaee16fa291dd32dfc5e69995070cced81a8",
-      "verified_at_commit": "1cddbf1"
+      "elapsed_s": 1.8,
+      "input_hash": "6282be95cf8aa25f827b1fb8c097135c0b49e0dd89cef962a378700f38e665c7",
+      "verified_at_commit": "31bba199"
     },
     "mf-black76-vega": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-20",
-      "elapsed_s": 1.9,
-      "input_hash": "1ae39d05fb8c7e2dd0c6236bc46143d71944316e2e410d8c49e44a4dc4da8bdf",
-      "verified_at_commit": "1cddbf1"
+      "elapsed_s": 2.0,
+      "input_hash": "fc07e5f5b3f6cecfaff2747c19b76fa80cf2590c009174be43d259501c722d78",
+      "verified_at_commit": "31bba199"
     },
     "mf-bond-2nd-deriv": {
       "benchmark_file": "interest_rates.json",
@@ -1581,9 +1581,9 @@
     "mf-bs-calculus-remainders": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-20",
-      "elapsed_s": 2.1,
-      "input_hash": "6abf97e03a1c8fa24c54e62fc3d9e2a684117304c334d147c24448c9c1ca8be9",
-      "verified_at_commit": "1cddbf1"
+      "elapsed_s": 6.7,
+      "input_hash": "6decc192cde095c1c097570b051b0b7afab99d5a6a18c3402579b48448103357",
+      "verified_at_commit": "31bba199"
     },
     "mf-bs-call-arbitrage-free-price": {
       "benchmark_file": "black_scholes.json",

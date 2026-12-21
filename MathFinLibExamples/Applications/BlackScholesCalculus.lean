@@ -54,9 +54,10 @@ open scoped NNReal
 volatilities fitting the two quotes agree. -/
 theorem matched_quotes_same_implied_volatility {K r q S T σF σS : ℝ}
     (hK : 0 < K) (hS : 0 < S) (hT : 0 < T) (hFVol : 0 < σF) (hSVol : 0 < σS)
-    (hMatch : black76CallFormula K σF r (S * Real.exp ((r - q) * T)) T =
-      bsDivCallFormula K r q σS S T) : σF = σS := by
-  rw [black76CallFormula_eq_bsDivCallFormula hK hS, bsDivCallFormula, bsDivCallFormula] at hMatch
+    (hMatch : black76CallPrice K σF r (S * Real.exp ((r - q) * T)) T =
+      bsDivCallPrice K r q σS S T) : σF = σS := by
+  rw [black76CallPrice_eq_bsDivCallPrice hT.le, bsDivCallPrice_eq_formula hS hK hFVol hT,
+    bsDivCallPrice_eq_formula hS hK hSVol hT, bsDivCallFormula, bsDivCallFormula] at hMatch
   exact (strictMonoOn_bsCallFormula_sigma (r := r - q) hK hT hS).injOn hFVol hSVol
     (mul_left_cancel₀ (Real.exp_ne_zero _) hMatch)
 
