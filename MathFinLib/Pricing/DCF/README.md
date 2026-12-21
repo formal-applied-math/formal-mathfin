@@ -2,32 +2,40 @@
 
 *Mathematical foundations and formalization in Lean · Andreas Löffler*
 
-Suppose we know the future cash flows of a firm as random variables. We know neither their realizations nor the price at which investors will trade the firm tomorrow. Can we calculate today's market value by discounting expected cash flows at the firm's cost of capital?
+In corporate finance practice, firms are typically valued by discounting expected future cash flows at appropriate costs of capital. Mathematical finance, by contrast, typically relies on risk-neutral valuation. The purpose of this branch is to establish a rigorous connection between these two approaches.
 
-There are two reasons to ask this question. First, the cost of capital is itself defined in terms of market values. Second, if the firm has an infinite life, knowing how investors value the next payment and the remaining firm need not tell us how they value the payments alone. We take up these questions before introducing taxes. Taxes raise a further question: what if the amount of interest the firm can deduct depends on the very market value we wish to calculate?
+We investigate under which assumptions risk-neutral valuation can equivalently be expressed in terms of expected cash flows under the physical probability measure and suitable costs of capital. This provides a formal mathematical foundation for discounted cash flow (DCF) methods widely used in corporate finance, including the weighted average cost of capital (WACC) approach.
 
-[Market prices](#1-market-values-and-risk-neutral-pricing) · [Cost of capital](#2-the-cost-of-capital) · [Growth](#3-martingale-like-cash-flows) · [Infinite life](#4-firms-with-an-infinite-life) · [Tax and debt](#5-corporate-income-tax-and-debt) · [Fernández](#6-the-tax-shield-and-the-fernández-identity) · [APV](#7-adjusted-present-value) · [FTE, TCF and WACC](#8-fte-tcf-and-wacc) · [Adjustments](#9-the-milesezzell-adjustment) · [Perpetual financing](#10-market-value-financing-over-an-infinite-horizon) · [References](#11-references) · [Lean guide](#12-guide-to-the-lean-source-files)
+Particular attention is given to the dependence of costs of capital on market values, the valuation of firms with an infinite lifetime, and the additional interdependencies that arise when corporate taxation is introduced.
+
+[Market prices](#1-market-values-and-risk-neutral-pricing) · [Cost of capital](#2-the-cost-of-capital) · [Growth](#3-martingale-like-cash-flows) · [Infinite life](#4-firms-with-an-infinite-life) · [Tax and debt](#5-corporate-income-tax-and-debt) · [Fernández](#6-the-tax-shield-and-the-fernández-identity) · [APV](#7-adjusted-present-value) · [FTE, TCF and WACC](#8-fte-tcf-and-wacc) · [Adjustments](#9-the-milesezzell-adjustment) · [Perpetual financing](#10-market-value-financing-over-an-infinite-horizon) · [Continuous time](#11-the-milesezzell-adjustment-in-continuous-time) · [References](#12-references) · [Lean guide](#13-guide-to-the-lean-source-files)
 
 ## 1. Market values and risk-neutral pricing
 
-An investor buys the firm immediately after the payment at date $t$. At $t+1$ the investor receives $C_{t+1}$ and can sell the firm for its ex-payment market value $V_{t+1}$. The price paid today is $V_t$. This convention fixes which payment belongs to the buyer.
+At each date, cash flows are paid immediately before the firm is traded. An investor who buys the firm at date $t$ for its market value $V_t$ therefore receives no payment at that date. At date $t+1$, the investor first receives the cash flow $C_{t+1}$ and can then sell the firm for its ex-payment market value $V_{t+1}$.
 
 We write $E_t^P$ and $E_t^Q$ for expectations conditional on the information available at $t$, under the subjective probability measure $P$ and a specified equivalent risk-neutral measure $Q$. Equalities of random variables hold almost surely. We assume that payments and prices are adapted and integrable under the measures used, and that deterministic risk-free rates have positive gross factors. A deterministic rate may differ from one date to the next.
 
-**Where do prices enter?** In the finite-horizon market considered here, the fundamental theorem of asset pricing applies to discounted gains. An investor who keeps the firm has received every intervening payment. Discounting the ex-payment price alone would omit these receipts. With payments beginning at date one, discounted gains at $t$ are
-
-$$
-\frac{V_t}{\prod_{j=0}^{t-1}(1+r_{f,j})}
-+\sum_{s=1}^{t}\frac{C_s}{\prod_{j=0}^{s-1}(1+r_{f,j})}.
-$$
-
-The empty product is one. Under the hypotheses of the finite-horizon FTAP, absence of arbitrage gives an equivalent martingale measure for these gains. Taking the conditional expectation of next period's discounted gains cancels all past payments and gives
+**Where do prices enter?** Under the hypotheses of the finite-horizon Fundamental Theorem of Asset Pricing, absence of arbitrage implies the existence of an equivalent martingale measure $Q$. Under this measure, the discounted gains process is a martingale. Consequently, the market value of the firm satisfies the one-period pricing equation
 
 $$
 V_t = \frac{E_t^Q[C_{t+1}+V_{t+1}]}{1+r_{f,t}}.
 $$
 
-This argument does not establish that the measure is unique. For an infinite life we assume a common measure and the pricing equation at every date. We do not obtain such a measure simply by choosing a separate one for each finite horizon.
+Iterating this pricing equation over a finite horizon $T$ yields
+
+$$
+V_0 = E_0^Q\left[
+\sum_{s=1}^{T}
+\frac{C_s}{\prod_{j=0}^{s-1}(1+r_{f,j})}
++
+\frac{V_T}{\prod_{j=0}^{T-1}(1+r_{f,j})}
+\right].
+$$
+
+Thus, the firm's market value equals the risk-neutral expected present value of the cash flows received up to date $T$ and its remaining market value at that date.
+
+The Fundamental Theorem of Asset Pricing does not, in general, guarantee the uniqueness of $Q$. For firms with an infinite lifetime, we assume the existence of a single equivalent martingale measure under which the one-period pricing equation holds at every date. The existence of such a measure does not follow merely from its existence on each finite horizon.
 
 *Lean:* [`noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable`](MarketPricing.lean#L50) · [`isEMM_discountedGains_iff`](DiscountedGains.lean#L91) · [`priceAt_eq_of_discountedGains`](MarketPricing.lean#L79)
 
@@ -39,18 +47,31 @@ $$
 k_t = \frac{E_t^P[C_{t+1}+V_{t+1}]}{V_t}-1.
 $$
 
-The investor knows $k_t$ at $t$. This does not imply that someone at date zero already knows it. **Deterministic costs of capital** mean that at each date the same rate applies in almost every state. Only then can we take future rates outside earlier conditional expectations in the following calculation.
+By definition, the cost of capital $k_t$ is known at date $t$. This does not imply, however, that future costs of capital are already known at date zero.
 
-Assume nonzero gross factors and nonzero prices before the end of life. Rearrange the definition, substitute the corresponding equation for the next price and use iterated expectations. At any finite date $T\gt t$ this gives
+**Assumption (Deterministic costs of capital).** For the following DCF representation, we assume that the costs of capital are deterministic. That is, for each date $t$, the rate $k_t$ is the same in almost every state of the world. Costs of capital may therefore vary across dates, but not across states.
+
+This additional assumption is essential to the following derivation: it allows future discount factors to be taken outside earlier conditional expectations. Without it, the DCF representation below does not generally hold.
+
+Assuming nonzero gross factors and nonzero market values before the end of the firm's life, we rearrange the definition of the cost of capital, recursively substitute the corresponding pricing equations, and apply the law of iterated expectations. For any finite horizon $T>t$, we obtain
 
 $$
-V_t = \sum_{s=t+1}^{T}\frac{E_t^P[C_s]}{\prod_{j=t}^{s-1}(1+k_j)}
-+\frac{E_t^P[V_T]}{\prod_{j=t}^{T-1}(1+k_j)}.
+V_t =
+\sum_{s=t+1}^{T}
+\frac{E_t^P[C_s]}{\prod_{j=t}^{s-1}(1+k_j)}
++
+\frac{E_t^P[V_T]}{\prod_{j=t}^{T-1}(1+k_j)}.
 $$
 
-If the firm's life ends at $T$, the last payment is $C_T$ and $V_T=0$. There is no further asset to sell. If we merely stop the calculation at $T$, the buyer still owns the firm. Dropping the last term would then require a reason.
+If the firm's life ends at date $T$, its final cash flow is $C_T$. Since the firm ceases to exist immediately after this payment, its ex-payment market value satisfies $V_T=0$. Hence, the valuation equation reduces to
 
-The same iteration under $Q$ uses the risk-free rates. At the end of life both sums give the same price. Equality of the sums does not imply equality of the present values of individual payments.
+$$
+V_t =
+\sum_{s=t+1}^{T}
+\frac{E_t^P[C_s]}{\prod_{j=t}^{s-1}(1+k_j)}.
+$$
+
+The same iteration under $Q$ uses the risk-free rates. At the end of life both sums give the same price. Equality of the sums does not imply equality of the summands as we will see.
 
 *Lean:* [`costOfCapital`](CostOfCapital.lean#L48) · [`DeterministicCostOfCapital`](CostOfCapital.lean#L54) · [`ValuationInputs`](CostOfCapital.lean#L60) · [`valuationWithContinuation`](ContinuationValue.lean#L61) · [`valuation_under_subjective_measure`](MarketValue.lean#L46) · [`subjective_valuation_eq_risk_neutral_valuation`](RiskNeutralValuation.lean#L82)
 
@@ -64,32 +85,53 @@ $$
 E_t^P[C_{t+1}] = (1+g_t)C_t.
 $$
 
-For positive gross growth factors, dividing by accumulated growth gives a martingale. This restriction concerns conditional means. It does not impose nonnegativity: even a constant negative payment satisfies it with zero growth. Wherever a sign restriction is used below we state it separately.
+For positive gross growth factors, dividing by accumulated growth gives a martingale. The growth assumption does not impose any restriction on the sign of the cash flows. Although permanently negative cash flows are of little economic relevance, they need not be excluded on mathematical grounds. Any sign restrictions required for the results below are stated explicitly.
 
-Suppose $V_t=A_t C_t$ with deterministic $A_t$. When $C_t\ne 0$, $A_t$ is the price-dividend ratio. Substituting at two consecutive dates gives
-
-$$
-(1+k_t)A_t = (1+A_{t+1})(1+g_t).
-$$
-
-Thus growth and the ratios determine the cost of capital, and the cost of capital and the ratios determine growth, provided the respective divisors are nonzero and the cash flow can be cancelled. Conversely, for a firm whose life ends at $T$, deterministic costs and conditional growth give
+For a firm whose life ends at date $T$, deterministic costs of capital $k_t$ and deterministic conditional growth rates $g_t$ imply
 
 $$
-V_t = C_t\sum_{s=t+1}^{T}\prod_{j=t}^{s-1}\frac{1+g_j}{1+k_j}.
+E_t^P[C_s] = C_t\prod_{j=t}^{s-1}(1+g_j).
 $$
+
+Substituting this expression into the finite-horizon DCF valuation equation yields
+
+$$
+V_t = C_t\sum_{s=t+1}^{T}
+\prod_{j=t}^{s-1}\frac{1+g_j}{1+k_j}.
+$$
+
+Hence, the market value of the firm is proportional to its current cash flow:
+
+$$
+V_t = A_t C_t,
+\qquad
+A_t = \sum_{s=t+1}^{T}
+\prod_{j=t}^{s-1}\frac{1+g_j}{1+k_j}.
+$$
+
+The proportionality factor $A_t$ is deterministic. Whenever $C_t\neq 0$, it can be interpreted as the price-dividend ratio. Its determinism is not an additional assumption but a consequence of deterministic costs of capital and deterministic conditional growth rates.
 
 Indeed, conditional growth determines the expected payment at every future date. Substitution in Section 2 gives the formula without dividing by the current cash flow. The end-of-life condition supplies the boundary value $A_T=0$. This boundary condition is what allows us to infer the ratios from growth and costs alone in the finite-life case. Compare Laitenberger and Löffler (2006, Propositions 1–2).
 
 ### Equivalence of valuation concepts for individual payments
 
-We ask whether, for every $s\gt t$,
+For firms with a martingale-like structure of cash flows valuation under $P$ using costs of capital and risk-neutral valuation under $Q$ agree not only on the total market value of the firm but also on the present value of each individual future cash flow.
+
+More precisely, under deterministic costs of capital, deterministic risk-free rates, nonnegative gross growth factors, and positive gross discount factors, we obtain for every $s>t$ up to the end of the firm's life
 
 $$
-\frac{E_t^P[C_s]}{\prod_{j=t}^{s-1}(1+k_j)} =
-\frac{E_t^Q[C_s]}{\prod_{j=t}^{s-1}(1+r_{f,j})}.
+\frac{E_t^P[C_s]}{\prod_{j=t}^{s-1}(1+k_j)} = \frac{E_t^Q[C_s]}{\prod_{j=t}^{s-1}(1+r_{f,j})}.
 $$
 
-For finite life, assume both one-period equations for the same prices and payments, equivalent measures, martingale-like cash flows under $P$, nonnegative gross growth and positive gross discount factors. The next total payoff is $(1+A_{t+1})C_{t+1}$. Its deterministic factor is positive. Cancelling it in the two pricing equations gives equality for the next payment. Iterated conditioning and deterministic growth extend this equality to each later payment. We will use the same argument for the **unlevered** cash flow in Section 9.
+To see this, recall that the next period's total payoff is
+
+$$
+C_{t+1}+V_{t+1}=(1+A_{t+1})C_{t+1}.
+$$
+
+Since $1+A_{t+1}$ is deterministic and strictly positive, it can be cancelled when equating the one-period pricing equations under $P$ and $Q$. This establishes the equality for the next cash flow. Repeated application of the law of iterated expectations extends the result to every subsequent cash flow.
+
+We will apply the same argument to the **unlevered** cash flows in Section 9.
 
 *Lean:* [`growthAdjustedCashFlow_martingale`](MartingaleCashFlows.lean#L89) · [`cost_of_growth_ratio`](LaitenbergerLoeffler.lean#L64) · [`growth_of_cost_ratio`](LaitenbergerLoeffler.lean#L81) · [`finite_ratio`](LaitenbergerLoeffler.lean#L99) · [`condExp_cashFlow_riskNeutral_eq_subjective`](CashFlowChangeOfMeasure.lean#L55) · [`valuation_equivalence_finite`](ValuationEquivalence.lean#L126)
 
@@ -117,9 +159,20 @@ For given cash flows and a fixed $Q$, Q-transversality thus selects the market v
 
 ### When do the two conditions coincide?
 
-If the two rules value each payment alike, the finite sums agree at every cutoff. Subtract each sum from the same current price. The two discounted expected future prices are then equal at every cutoff, so P- and Q-transversality are equivalent. This implication does not require martingale-like cash flows.
+The equality of the present values of individual cash flows has a direct implication for the transversality conditions under $P$ and $Q$.
 
-There is a converse under additional hypotheses. Assume both pricing equations, equivalent measures, positive deterministic gross factors for growth and discounting, martingale-like cash flows under $P$ that are almost surely nonzero at every date, and **Q-transversality**. Then the following statements are equivalent:
+If both valuation methods assign the same present value to each individual cash flow, the present values of all payments up to any finite date $T$ are also equal. Since both methods yield the same current market value, the corresponding discounted continuation values must coincide.
+
+Consequently, the discounted continuation value converges to zero under $P$ if and only if it converges to zero under $Q$. The two transversality conditions are therefore equivalent. This result holds independently of any martingale-like structure of the cash flows.
+
+Under additional assumptions, a converse can be established. Suppose that:
+
+- both one-period pricing equations hold under equivalent measures $P$ and $Q$;
+- the gross growth and discount factors are deterministic and strictly positive;
+- cash flows have a martingale-like structure under $P$ and are almost surely nonzero at every date;
+- **the transversality condition under $Q$ holds.**
+
+Then the following statements are equivalent:
 
 1. Prices satisfy P-transversality.
 2. There are deterministic positive price-dividend ratios at all dates.
@@ -265,7 +318,7 @@ A fixed debt amount and a fixed debt ratio are different policies. When the valu
 
 ## 8. FTE, TCF and WACC
 
-Let $E_t$ denote equity market value, so $V_t^l=E_t+D_t$. We reserve $E_t^P[\,\cdot\,]$ for conditional expectation. After paying creditors, shareholders receive
+Let $E_t$ denote equity market value, so $V_t^l=E_t+D_t$. After paying creditors, shareholders receive
 
 $$
 C_t^E=C_t^l-I_t-D_{t-1}+D_t,\qquad t\geq 1.
@@ -445,7 +498,47 @@ Miles and Ezzell (1985, pp. 1488–1489, eqs. 19–22) pass from a finite sum to
 
 *Lean:* [`milesEzzell_perpetual_from_unlevered`](PerpetualAdjustmentProof.lean#L269) · [`milesEzzell_perpetual_from_wacc_of_adjusted_pricing`](PerpetualAdjustmentProof.lean#L330) · [`milesEzzell_residual_identity`](MilesEzzellResidual.lean#L108)
 
-## 11. References
+## 11. The Miles–Ezzell adjustment in continuous time
+
+*Research note. The following calculation is not yet formalized in Lean.*
+
+Suppose debt is continuously rebalanced to maintain the deterministic ratio $l_t$. How much does the firm distribute to all investors per unit of time? Write $c_t^l=\delta_t V_t^l$ for this payment rate. If the two firms differ only by the interest tax saving, the unlevered firm pays $c_t^u=c_t^l-\tau r_{f,t}l_t V_t^l$. To obtain its payout yield we must divide by **its own** market value.
+
+Löffler (2004, Section C, Theorem 2) values the interest tax savings through $T$. Assume deterministic continuous risk-free rates, payout yields of the levered firm and debt ratios. Under the risk-neutral dynamics of the paper, assume the levered value discounted at the net rate $r_f-\delta$ is a true martingale. Its conditional mean, discounted at the risk-free rate, is then the current levered value times the payout discount factor. Integrating the tax savings, assuming conditional Fubini applies, gives
+
+$$
+TS_t=V_t^l L_t,\qquad
+L_t=\int_t^T \tau r_{f,s}l_s \exp\left(-\int_t^s\delta_u\,du\right)ds.
+$$
+
+Here $T$ ends the tax savings under consideration. It need not be the end of the firm's life. If these savings account for the entire difference in values, APV gives $V_t^u=(1-L_t)V_t^l$. For positive values the unlevered payout yield is therefore
+
+$$
+\delta_t^u=\frac{c_t^u}{V_t^u} =\frac{\delta_t-\tau r_{f,t}l_t}{1-L_t}.
+$$
+
+Why does this distinction matter for equation (12) of the paper? Let $\mu_t^i$ denote the instantaneous expected rate of capital gain under $P$, excluding payments. The product rule applied to the APV identity gives equal relative volatilities and
+
+$$
+\mu_t^l-\mu_t^u=\frac{L'_t}{1-L_t}.
+$$
+
+Adding the same $\delta_t$ to both capital gains preserves this difference, as in equation (12). To compute each firm's expected **total return**, however, we add its own payout yield. Differentiating the integral gives $L'_t=\delta_t L_t-\tau r_{f,t}l_t$. Hence the difference in payout yields exactly offsets the difference in capital gains:
+
+$$
+\delta_t^u-\delta_t=\frac{L'_t}{1-L_t},
+\qquad k_t^u=\mu_t^u+\delta_t^u=\mu_t^l+\delta_t=k_t^{TCF}.
+$$
+
+WACC combines the unlevered payment with the levered value, just as in Section 8. Thus
+
+$$
+k_t^{WACC}=\mu_t^l+\frac{c_t^u}{V_t^l}=k_t^u-\tau r_{f,t}l_t.
+$$
+
+For constant parameters and a positive levered payout yield, taking the upper integration limit to infinity gives $L=\tau r_f l/\delta$, provided the infinite-horizon tax shield is priced by that integral. In this case the two payout yields coincide.
+
+## 12. References
 
 Section and theorem numbers refer to the book unless a paper is named. The Lean statements specify the hypotheses used here, including those for the infinite-horizon extensions.
 
@@ -453,11 +546,12 @@ Section and theorem numbers refer to the book unless a paper is named. The Lean 
 - Laitenberger, J. and A. Löffler (2006). [The structure of the distributions of cash flows and discount rates in multiperiod valuation problems](https://doi.org/10.1007/s00291-005-0001-8). *OR Spectrum* 28, 289–299, Propositions 1–2.
 - Fernández, P. (2004). [The Value of Tax Shields and the Risk of the Net Increase of Debt](https://www.iese.edu/media/research/pdfs/DI-0544-E.pdf). IESE Working Paper 544, eq. (12).
 - Fernández, P. (2005). Reply to “Comment on the Value of Tax Shields Is Not Equal to the Present Value of Tax Shields”. *Quarterly Review of Economics and Finance* 45, 188–192, eq. (16a).
+- Löffler, A. (2004). [Zwei Anmerkungen zu WACC](https://www.wiwiss.fu-berlin.de/fachbereich/bwl/pruefungs-steuerlehre/loeffler/forschung/Loeffler_2004_-_ZfB_-_WACC.pdf). *Zeitschrift für Betriebswirtschaft* 74, 933–942, Section C, Theorem 2.
 - Myers, S. C. (1974). [Interactions of Corporate Financing and Investment Decisions: Implications for Capital Budgeting](https://doi.org/10.1111/j.1540-6261.1974.tb00021.x). *Journal of Finance* 29, 1–25.
 - Miles, J. A. and J. R. Ezzell (1980). [The weighted average cost of capital, perfect capital markets, and project life: A clarification](https://doi.org/10.2307/2330405). *Journal of Financial and Quantitative Analysis* 15, 719–730.
 - Miles, J. A. and J. R. Ezzell (1985). Reformulating tax shield valuation: A note. *Journal of Finance* 40, 1485–1492.
 
-## 12. Guide to the Lean source files
+## 13. Guide to the Lean source files
 
 The links above point to individual declarations. To read the proofs in context, start with the following modules.
 
