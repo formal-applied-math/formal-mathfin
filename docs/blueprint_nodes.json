@@ -174,7 +174,10 @@
   "label": "thm:american-put-classical-verification",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/American/Stopping/UsualFiltration/ClassicalSupermartingale.lean"},
- {"uses": ["thm:dcf-finite-continuation", "def:cost-of-capital"],
+ {"uses":
+  ["def:dcf-discount-denominator",
+   "thm:dcf-finite-continuation",
+   "def:cost-of-capital"],
   "title": "Finite-horizon discounted cash-flow valuation",
   "text":
   "Under the subjective probability measure, deterministic nonzero gross costs of capital,\n  the integrability and adaptedness assumptions, and a zero terminal ex-payment value,\n  the date-$t$ value is the sum of discounted conditional expected payments. The risk-neutral\n  formula uses the same iteration with the risk-free rates and its own pricing recursion.",
@@ -253,6 +256,18 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/American/Stopping/Optimality/ContactRuleOptimality.lean"},
  {"uses": [],
+  "title": "Discounting at deterministic rates",
+  "text":
+  "To discount a payment at date $s$ back to date $t$, divide by the\n  product of the one-period gross factors from $t$ through $s-1$. The product is one\n  when the dates coincide. Discounting requires nonzero gross factors.",
+  "name": "MathFinLib.DCF.discountDenom",
+  "module": "MathFinLib.Pricing.DCF.DiscountFactors",
+  "line": 42,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:dcf-discount-denominator",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/DiscountFactors.lean"},
+ {"uses": [],
   "title": "Conditional cost of capital",
   "text":
   "At date $t$, conditional cost of capital is expected next-period payment and ex-payment\n  value under the subjective probability measure, divided by the current ex-payment value,\n  minus one. The interpretation assumes integrable payoffs and a nonzero current value.",
@@ -289,7 +304,8 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/DeflatedTransversality.lean"},
  {"uses":
-  ["thm:dcf-gains-emm",
+  ["def:dcf-discount-denominator",
+   "thm:dcf-gains-emm",
    "thm:dmw-multi-asset",
    "def:emm",
    "thm:martingale-transform"],
@@ -572,7 +588,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "def:portfolio-variance",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/CovariancePSD.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/CovariancePSD.lean"},
  {"uses": [],
   "title": "Gaussian value at risk",
   "text":
@@ -622,7 +639,7 @@
   "label": "def:real-erf",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Gaussian/ErrorFunction.lean"},
- {"uses": [],
+ {"uses": ["def:dcf-discount-denominator"],
   "title": "Conditional DCF through a finite cutoff",
   "text":
   "The date-$t$ value from the one-period DCF recursion equals the discounted conditional cash\n  flows through the cutoff plus the discounted conditional ex-payment value at the cutoff.\n  The gross rates are deterministic and nonzero, and the inputs satisfy the stated adaptedness\n  and integrability conditions.",
@@ -933,7 +950,8 @@
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:lundberg-adjustment-coefficient",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/CramerLundberg.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/CramerLundberg.lean"},
  {"uses": [],
   "title": "Two-date semistatic trading",
   "text":
@@ -1070,6 +1088,7 @@
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Discrete/DiscreteStoppingValue.lean"},
  {"uses":
   ["def:emm",
+   "def:dcf-discount-denominator",
    "def:market",
    "def:contract",
    "def:pricing-functional",
@@ -1220,7 +1239,7 @@
   "label": "thm:liquidation-first-passage",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/DeFi/LiquidationFirstPassage.lean"},
- {"uses": ["def:emm", "thm:dcf-gains-emm"],
+ {"uses": ["def:emm", "def:dcf-discount-denominator", "thm:dcf-gains-emm"],
   "title": "Interest on default-free refinanced debt",
   "text":
   "Suppose the debt cash flow plus the new debt value equals the previous\n  debt balance plus interest known at the borrowing date. If the discounted debt gains\n  are a martingale under the given equivalent probability, interest equals the risk-free\n  rate times the previous debt balance almost surely. Payments and debt values are adapted\n  and integrable, and the deterministic gross risk-free rates are positive.",
@@ -1266,7 +1285,8 @@
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:sharpe-ratio",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/Ratios.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/Ratios.lean"},
  {"uses": ["def:american-put-free-boundary-problem"],
   "title":
   "Classical solution of the American put problem with a smooth boundary",
@@ -1387,7 +1407,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:gaussian-expected-shortfall",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/GaussianExpectedShortfall.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/GaussianExpectedShortfall.lean"},
  {"uses":
   ["def:market",
    "def:brownian-natural-filtration",
@@ -1576,7 +1597,7 @@
   "label": "thm:market-call-price-normalized",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/MarketCallPrice.lean"},
- {"uses": ["def:emm"],
+ {"uses": ["def:emm", "def:dcf-discount-denominator"],
   "title": "Discounted gains and the one-period pricing equation",
   "text":
   "Given an equivalent probability measure, deterministic positive gross rates, and adapted\n  integrable payments and values, discounted cum-dividend gains form a martingale through\n  the horizon exactly when the one-period risk-neutral pricing recursion holds at all\n  earlier dates. The gains include every discounted payment through date $t$.",
@@ -1635,7 +1656,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:expected-utility-risk-aversion",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/CertaintyEquivalent.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/CertaintyEquivalent.lean"},
  {"uses": [],
   "title": "Risk-neutral probability of the binomial tree",
   "text":
@@ -1691,7 +1713,10 @@
   "label": "thm:american-price-snell-envelope",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Binomial/American.lean"},
- {"uses": ["thm:dcf-finite-continuation", "def:risk-neutral-transversality"],
+ {"uses":
+  ["thm:dcf-finite-continuation",
+   "def:risk-neutral-transversality",
+   "def:dcf-discount-denominator"],
   "title": "Fixed-measure DCF uniqueness under transversality",
   "text":
   "For a given probability measure, cash-flow process and nonzero deflator, two adapted integrable\n  deflated values that satisfy the pricing recursion and have vanishing conditional expected\n  deflated continuation agree almost surely at every valuation date.",
@@ -1814,7 +1839,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:hansen-jagannathan-bound",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/StochasticDiscountFactor.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/StochasticDiscountFactor.lean"},
  {"uses":
   ["def:market",
    "def:jump-diffusion-log-return",
@@ -2433,7 +2459,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:lundberg-ruin-bound",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/CramerLundbergProcess.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/CramerLundbergProcess.lean"},
  {"uses":
   ["def:state-price-pricing",
    "def:standard-normal-cdf",
@@ -2780,7 +2807,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:poisson-interarrival-iid",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/PoissonInterarrivalIID.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/PoissonInterarrivalIID.lean"},
  {"uses": ["def:emm", "thm:martingale-transform"],
   "title": "Dalang–Morton–Willinger for several assets",
   "text":
@@ -2958,8 +2986,9 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:sdf-capm-hansen-jagannathan",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/StochasticDiscountFactor.lean"},
- {"uses": ["thm:gordon-growth-transversality"],
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/StochasticDiscountFactor.lean"},
+ {"uses": ["def:dcf-discount-denominator", "thm:gordon-growth-transversality"],
   "title": "Termwise equivalence of subjective and risk-neutral valuation",
   "text":
   "For equivalent measures and the two one-period pricing equations, subjective\n  constant-growth assumptions and conditional transversality imply equality of the\n  discounted conditional expected payment under the two measures at each future date.\n  The stated integrability and rate assumptions apply to the comparison.",
@@ -3123,7 +3152,11 @@
   "label": "thm:black-scholes-market",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
- {"uses": ["def:emm", "thm:dcf-gains-emm", "thm:dcf-finite-continuation"],
+ {"uses":
+  ["def:emm",
+   "def:dcf-discount-denominator",
+   "thm:dcf-gains-emm",
+   "thm:dcf-finite-continuation"],
   "title": "Discounted cash-flow valuation under a gains martingale measure",
   "text":
   "For a given equivalent martingale measure of discounted cum-dividend gains, the value at a\n  date up to the horizon equals the discounted conditional cash flows through a cutoff plus the\n  discounted conditional ex-payment value at the cutoff. Payments and values are adapted and\n  integrable under that measure, and deterministic gross rates are positive.",
@@ -3245,7 +3278,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:rockafellar-uryasev",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExpectedShortfall.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExpectedShortfall.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
@@ -3319,7 +3353,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:kelly-criterion",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/Ratios.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/Ratios.lean"},
  {"uses": [],
   "title": "Karush–Kuhn–Tucker sufficiency for convex quadratic programs",
   "text":
@@ -3410,7 +3445,11 @@
   "label": "thm:bermudan-callable-snell",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/BermudanClaims.lean"},
- {"uses": ["thm:dcf-gains-emm", "thm:dmw-multi-asset", "def:emm"],
+ {"uses":
+  ["def:dcf-discount-denominator",
+   "thm:dcf-gains-emm",
+   "thm:dmw-multi-asset",
+   "def:emm"],
   "title": "Finite-horizon FTAP for discounted cash flow",
   "text":
   "For an asset with bounded adapted payments and ex-payment values and deterministic positive\n  gross rates, no arbitrage for the discounted cum-dividend gains through the given horizon is\n  equivalent to the existence of an equivalent probability measure satisfying the one-period\n  risk-neutral pricing recursion. This applies Dalang–Morton–Willinger to the discounted gains.",
@@ -3517,7 +3556,7 @@
   "label": "thm:vasicek-market",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/VasicekMarket.lean"},
- {"uses": ["thm:dcf-finite-continuation"],
+ {"uses": ["thm:dcf-finite-continuation", "def:dcf-discount-denominator"],
   "title": "Gordon–Shapiro valuation and transversality",
   "text":
   "Under the subjective pricing recursion with constant cost of capital $b$ and constant\n  conditional expected cash-flow growth $a$, where $a < b$, $1+a$ is nonnegative and\n  $1+b$ is positive, the value equals $CF_t(1+a)/(b-a)$ exactly when the conditional\n  expected continuation discounted by $(1+b)^n$ tends to zero almost surely.",
@@ -3699,7 +3738,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:continuous-down-out-call",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ContinuousBarrierPrice.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ContinuousBarrierPrice.lean"},
  {"uses":
   ["def:market",
    "def:contract",
@@ -3992,7 +4032,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:euler-allocation",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ComponentVaR.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ComponentVaR.lean"},
  {"uses": ["def:hazard-survival"],
   "title": "Thiele's differential equation",
   "text":
@@ -4031,7 +4072,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:gaussian-portfolio-var",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/GaussianRiskMarkowitz.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/GaussianRiskMarkowitz.lean"},
  {"uses":
   ["def:market",
    "def:jump-diffusion-log-return",
@@ -4097,7 +4139,10 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Reflected/ReflectedOUHalfNormal.lean"},
  {"uses":
-  ["thm:dcf-finite-continuation", "def:cost-of-capital", "thm:dcf-valuation"],
+  ["thm:dcf-finite-continuation",
+   "def:cost-of-capital",
+   "def:dcf-discount-denominator",
+   "thm:dcf-valuation"],
   "title": "The Miles–Ezzell WACC adjustment",
   "text":
   "In the finite default-free model with equal pretax operating cash flows,\n  a constant income-tax rate and deductible interest, suppose both firm values satisfy\n  their pricing recursions under one equivalent probability and have zero terminal values.\n  Under deterministic market-value debt ratios, deterministic conditional growth of\n  unlevered after-tax cash flows and the stated nonvanishing conditions, the unlevered\n  cost of capital determines WACC by the Miles–Ezzell adjustment. The Lean declaration\n  gives the forward implication.",
@@ -4300,7 +4345,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:markowitz-lagrangian",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MarkowitzLagrangian.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MarkowitzLagrangian.lean"},
  {"uses":
   ["def:standard-normal-cdf",
    "def:contract",
@@ -4472,7 +4518,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:markowitz-kkt-necessity",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MarkowitzLagrangian.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MarkowitzLagrangian.lean"},
  {"uses":
   ["def:bs-call-price",
    "def:raw-svi",
@@ -4623,7 +4670,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:tangent-portfolio-efficient",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MarkowitzLagrangian.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MarkowitzLagrangian.lean"},
  {"uses":
   ["def:brownian-natural-filtration",
    "def:brownian-motion",
@@ -5022,7 +5070,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:expected-shortfall-dual",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExpectedShortfall.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExpectedShortfall.lean"},
  {"uses":
   ["def:jump-diffusion-log-return",
    "thm:compound-poisson-mgf",
@@ -5182,7 +5231,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:kelly-is-log-optimal",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/KellyNumeraire.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/KellyNumeraire.lean"},
  {"uses": ["def:brownian-motion"],
   "title": "Wiener integral",
   "text":
@@ -5401,7 +5451,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:poisson-process-wald",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/PoissonArrivals.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/PoissonArrivals.lean"},
  {"uses":
   ["def:standard-normal-cdf",
    "def:black-scholes-law",
@@ -5622,7 +5673,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:heynen-kat-independent",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/HeynenKatValuation.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/HeynenKatValuation.lean"},
  {"uses":
   ["def:lundberg-adjustment-coefficient",
    "thm:exponential-martingale-independent-increments"],
@@ -5635,7 +5687,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:embedded-ruin-bound",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/CramerLundberg.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/CramerLundberg.lean"},
  {"uses":
   ["thm:embedded-ruin-bound",
    "def:poisson-process",
@@ -5650,7 +5703,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:poisson-ruin",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PoissonRuin.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PoissonRuin.lean"},
  {"uses":
   ["def:gbm",
    "def:brownian-motion",
@@ -5671,7 +5725,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:continuous-down-out-value",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ContinuousBarrierPrice.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ContinuousBarrierPrice.lean"},
  {"uses":
   ["def:bs-call-price",
    "def:gbm",
@@ -5691,7 +5746,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:dividend-down-out-call",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ContinuousBarrierPrice.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ContinuousBarrierPrice.lean"},
  {"uses":
   ["def:expected-shortfall",
    "thm:quantile-transform",
@@ -5708,7 +5764,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:expected-shortfall-perfect-hedge",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/PortfolioOptimization.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/PortfolioOptimization.lean"},
  {"uses": ["def:risk-contribution"],
   "title": "Risk parity for two assets",
   "text":
@@ -5719,7 +5776,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:two-asset-risk-parity",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/RiskParity.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/RiskParity.lean"},
  {"uses": [],
   "title": "Equicorrelation matrix",
   "text":
@@ -5730,7 +5788,8 @@
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:equicorrelation-matrix",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/Equicorrelation.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/Equicorrelation.lean"},
  {"uses": ["def:portfolio-variance"],
   "title": "Diversification of uncorrelated returns",
   "text":
@@ -5741,7 +5800,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:uncorrelated-portfolio-diversification",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/CovariancePSD.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/CovariancePSD.lean"},
  {"uses": ["def:risk-contribution"],
   "title": "Variance risk parity and centered component value at risk",
   "text":
@@ -5752,7 +5812,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:variance-var-risk-parity",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ComponentVaR.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ComponentVaR.lean"},
  {"uses": ["def:equicorrelation-matrix"],
   "title": "Admissible equicorrelation",
   "text":
@@ -5763,7 +5824,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:equicorrelation-psd",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/Equicorrelation.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/Equicorrelation.lean"},
  {"uses": ["def:equicorrelation-matrix"],
   "title": "Systematic variance floor under equicorrelation",
   "text":
@@ -5774,7 +5836,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:equicorrelated-systematic-floor",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/EquicorrelationConcentration.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/EquicorrelationConcentration.lean"},
  {"uses":
   ["def:expected-shortfall",
    "thm:markowitz-kkt-necessity",
@@ -5794,7 +5857,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:gaussian-markowitz-es",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/PortfolioOptimization.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/PortfolioOptimization.lean"},
  {"uses": ["def:sharpe-ratio"],
   "title":
   "A unique risky and risk-free blend at each Capital Market Line volatility",
@@ -5806,7 +5870,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:cml-risk-free-mix",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/TwoFundSeparation.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/TwoFundSeparation.lean"},
  {"uses": ["thm:kelly-criterion"],
   "title": "The Kelly fraction maximizes log growth across iid repetitions",
   "text":
@@ -5817,7 +5882,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:kelly-fixed-fraction-horizon",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/KellyNumeraire.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/KellyNumeraire.lean"},
  {"uses":
   ["def:expected-shortfall",
    "thm:quantile-transform",
@@ -5833,7 +5899,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:gaussian-risk-kkt-sufficiency",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/PortfolioOptimization.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/PortfolioOptimization.lean"},
  {"uses": ["def:portfolio-variance"],
   "title": "Single-index variance decomposition by portfolio beta",
   "text":
@@ -5844,7 +5911,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:single-index-variance-by-beta",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/SingleIndexModel.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/SingleIndexModel.lean"},
  {"uses":
   ["def:expected-shortfall",
    "thm:quantile-transform",
@@ -5863,7 +5931,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:equicorrelated-gaussian-es-minimum",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/PortfolioOptimization.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/PortfolioOptimization.lean"},
  {"uses": ["def:value-at-risk", "def:quantile", "thm:gaussian-portfolio-var"],
   "title": "The gradient of Gaussian portfolio value at risk",
   "text":
@@ -5874,7 +5943,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:gaussian-portfolio-var-gradient",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ComponentVaR.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ComponentVaR.lean"},
  {"uses":
   ["def:value-at-risk",
    "def:coherent-risk-measure",
@@ -5891,7 +5961,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:spectral-step-coherence",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Spectral.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Spectral.lean"},
  {"uses":
   ["def:expected-shortfall",
    "def:quantile",
@@ -5907,7 +5978,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:gaussian-expected-shortfall-hedge",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/PortfolioOptimization.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/PortfolioOptimization.lean"},
  {"uses": ["thm:capm-equilibrium", "def:portfolio-variance"],
   "title": "CAPM from stationary squared Sharpe in a two-asset market",
   "text":
@@ -5918,7 +5990,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:capm-from-sharpe-stationarity",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/SharpeFOCDerivation.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/SharpeFOCDerivation.lean"},
  {"uses":
   ["def:state-price-pricing",
    "thm:utility-state-price-density",
@@ -5932,7 +6005,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:kelly-even-money-sigmoid-pricing",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/KellyNumeraire.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/KellyNumeraire.lean"},
  {"uses": ["def:equicorrelation-matrix"],
   "title": "Variance of an equally weighted equicorrelated index",
   "text":
@@ -5943,7 +6017,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:equicorrelated-flat-index-variance",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/Dispersion.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/Dispersion.lean"},
  {"uses": ["thm:kkt-sufficiency"],
   "title": "Gaussian conditioning and mixed estimation for a single view",
   "text":
@@ -5954,7 +6029,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:black-litterman-scalar-mixed-estimation",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/BlackLittermanND.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/BlackLittermanND.lean"},
  {"uses":
   ["def:expected-shortfall",
    "thm:quantile-transform",
@@ -5969,7 +6045,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:expected-shortfall-mean-equality",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExpectedShortfall.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExpectedShortfall.lean"},
  {"uses":
   ["def:expected-shortfall",
    "thm:quantile-transform",
@@ -5984,7 +6061,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:expectile-mean-shortfall",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Expectile.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Expectile.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -6002,4 +6080,5 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:kelly-position-pricing-probability",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/KellyNumeraire.lean"}]
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/KellyNumeraire.lean"}]

@@ -78,6 +78,10 @@ names = [
 # Other public names selected by the pricing vocabulary. Each group says what
 # the object measures. No namespace, prefix or future declaration is exempt.
 [roles]
+# Candidate values in a deterministic example, not a pricing functional.
+candidate_processes = [
+  "MathFinLib.DCF.MilesEzzellDeterministicExample.value",
+]
 # Spot and log-price processes supplied to valuation.
 asset_dynamics = [
   "MathFinLib.bsLogPrice",

@@ -3071,6 +3071,32 @@
       }
     },
     {
+      "id": "mf-bs-calculus-remainders",
+      "name": "Dividend put delta, call asymptote and futures carry sensitivity",
+      "description": "For positive spot, strike, volatility and time to maturity, the dividend-adjusted put price has delta -exp(-q tau) Phi(-d1'). At fixed positive strike, volatility and time to maturity, the Black-Scholes call price minus (S - K exp(-r tau)) tends to zero as spot tends to infinity. Along the cost-of-carry forward S exp((r-q) tau), the Black-76 call price has spot derivative exp((r-q) tau) times its futures delta.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.DividendsGreeks\nimport MathFinLib.Models.BlackScholes.PriceLimits\nimport MathFinLib.Models.Forwards.Black76Greeks\n\nopen MeasureTheory ProbabilityTheory Real Filter Topology\nopen MathFinLib\n\ntheorem bs_calculus_remainders {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    {S₀ τ : ℝ} (hS₀ : 0 < S₀) (hτ : 0 < τ) :\n    HasDerivAt (fun s ↦ MathFinLib.bsDivPutPrice K r q σ s τ)\n      (-(Real.exp (-(q * τ)) * MathFinLib.Phi (-MathFinLib.bsd1 S₀ K (r - q) σ τ))) S₀ ∧\n    Tendsto (fun S : ℝ ↦ MathFinLib.bsCallPrice K r σ S τ\n        - (S - K * Real.exp (-(r * τ)))) atTop (𝓝 0) ∧\n    HasDerivAt (fun s ↦ MathFinLib.black76CallPrice K σ r\n        (s * Real.exp ((r - q) * τ)) τ)\n      (Real.exp ((r - q) * τ) * (Real.exp (-(r * τ)) *\n        MathFinLib.Phi (MathFinLib.bsd1 (S₀ * Real.exp ((r - q) * τ)) K 0 σ τ))) S₀ :=\n  ⟨MathFinLib.hasDerivAt_bsDivPutPrice_S hK hσ hS₀ hτ,\n    MathFinLib.tendsto_bsCallPrice_S_atTop (r := r) hK hσ hτ,\n    MathFinLib.hasDerivAt_black76CallPrice_spot hK hσ hS₀ hτ⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hull, Options, Futures, and Other Derivatives, 11th ed. The call formula and limits use ch. 15. For the dividend put see sec. 17.3 and Table 19.6. For common-expiry futures options and the carry factor see secs. 18.3, 18.8 and 19.12.",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 15, eqs. (15.20)-(15.21), sec. 17.3, eqs. (17.4)-(17.5), secs. 18.3, 18.8, 19.12 and Table 19.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The three conclusions concern bsDivPutPrice, bsCallPrice and black76CallPrice. Each follows from the corresponding analytic result via the contract valuation formulas on the positive domain. The conclusion at large spot is convergence of the absolute price difference to zero. The third conclusion gives the first derivative with respect to spot along the cost-of-carry forward. Rates and dividend yield may be real. The library also proves dividend-put gamma, vega, rho, the time-to-maturity derivative, two further price limits, the Black-76 to dividend-call price equality and an explicit affine solution of the forward PDE. These additional results are outside the three-conjunct snippet.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash",
+          "note": "Drafted with ZCode (GLM-5.3-Flash) under the contributor's direction, by composing the library's existing Black-Scholes, dividend and Black-76 Greek theorems and put-call parity."
+        }
+      }
+    },
+    {
       "id": "mf-bs-spot-derivative-ladder",
       "name": "The spot-derivative ladder of the Black-Scholes call",
       "description": "For every k >= 2, the k-th spot derivative of the Black-Scholes call price equals phi(d1) * P_{k-2}(d1) / (s * sigma * sqrt(tau))^(k-1), where P_j = bsSpotPoly j w is a polynomial in R[X] for the width w = sigma*sqrt(tau), with P_0 = 1 and P_{j+1} = P_j' - (X + (j+1) w) P_j, and the same closed form holds for the market price of the call in the Black-Scholes market as a function of the spot; at w = 0 the polynomial P_j equals (-1)^j times Mathlib's probabilists' Hermite polynomial Polynomial.hermite j (mapped from Z[X] to R[X]); each P_j has degree exactly j, with leading coefficient (-1)^j (natDegree_bsSpotPoly_eq, coeff_bsSpotPoly_self); and the differentiated Black-Scholes PDE holds at every order, stated with the spot derivatives as iterated derivatives of the price: partial_tau partial_S^{k+1} V = sigma^2/2 s^2 partial_S^{k+3} V + (r + (k+1) sigma^2) s partial_S^{k+2} V + k((k+1) sigma^2/2 + r) partial_S^{k+1} V for every k >= 0 (k = 0 the delta level, k = 1 the gamma level).",

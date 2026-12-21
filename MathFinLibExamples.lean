@@ -6,12 +6,17 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLibExamples.Applications.BinomialTree
+public import MathFinLibExamples.Applications.BlackScholesCalculus
+public import MathFinLibExamples.Applications.BlackScholesMarket
 public import MathFinLibExamples.Applications.Bootstrapping
-public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.CappedCall
+public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.CreditCorrelation
+public import MathFinLibExamples.Applications.DependenceCalibration
 public import MathFinLibExamples.Applications.GaussianRiskReport
+public import MathFinLibExamples.Applications.MarketValueFinancing
 public import MathFinLibExamples.Applications.MinimumVariance
+public import MathFinLibExamples.Applications.PerpetuityValuation
 public import MathFinLibExamples.Applications.Provenance
 public import MathFinLibExamples.Applications.PutCallParity
 public import MathFinLibExamples.Tour
@@ -28,6 +33,8 @@ Each application states what the library supplies and what it does not.
   Kelly, variance swap) restated in a few lines each.
 * `Applications.BinomialTree`: a binomial tree checked for no-arbitrage, hedge, put–call parity
   and the Cox–Ross–Rubinstein limit.
+* `Applications.BlackScholesCalculus`: compare spot and futures option quotes, compute a synthetic
+  forward’s sensitivities and verify its terminal condition.
 * `Applications.BlackScholesMarket`: a concrete Black–Scholes market on Brownian motion, its
   pricing measure and the price of a call.
 * `Applications.Bootstrapping`: a discount curve solved from par bonds, repricing every input.
@@ -37,9 +44,15 @@ Each application states what the library supplies and what it does not.
   certified against the real chain ladder.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
   Gaussian threshold pool.
+* `Applications.DependenceCalibration`: invert a Gaussian calibration, recover the missing
+  correlation band, and reject three lognormal quotes that are separately feasible.
 * `Applications.GaussianRiskReport`: VaR, expected shortfall and the diversification benefit of a
   two-position Gaussian book.
+* `Applications.MarketValueFinancing`: compare two positive quotes with the same financing cost
+  and identify which has vanishing adjusted continuation.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.
+* `Applications.PerpetuityValuation`: bound the fraction of value paid within 21 periods and sum
+  the payments on both laws of a countable exit model.
 * `Applications.Provenance`: the shared record of where an example's inputs come from and what it
   does not model.
 * `Applications.PutCallParity`: put–call parity as a check on a pair of quoted prices.
