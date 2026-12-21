@@ -122,7 +122,7 @@ theorem threeState_call_checked {P : Measure (Fin 3)} (hP : ∀ ω, 0 < P {ω}) 
   rw [hgap.1, hgap.2] at hc
   norm_num at hc
 
-/-- The discounted one-period excess returns of the stock and straddle in the three states. -/
+/-- The one-period increments of the discounted stock and straddle prices in the three states. -/
 noncomputable def stockAndStraddleReturns : Fin 2 → Fin 3 → ℝ :=
   ![fun ω ↦ stock 1 ω - 1, fun ω ↦ |stock 1 ω - 1| - 1 / 2]
 

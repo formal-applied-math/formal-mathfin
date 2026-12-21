@@ -25,7 +25,8 @@ checked by `norm_num`.
 4. The continuous market admits an equivalent local martingale law at every compact horizon.
    At one year `sampleQ` supplies such a law and certifies no free lunch with vanishing risk.
 5. A digital paying one money market unit when the stock finishes above `100` admits bounded
-   replication at its event probability under `sampleQ`. At the sample inputs the call's
+   replication at its event probability under `sampleQ`. Its physical probability is at least
+   one half and zero initial capital cannot cover it. At the sample inputs the call's
    time-to-maturity sensitivity exceeds the carry term of the pricing PDE.
 
 ## What the library supplies
@@ -103,10 +104,50 @@ private theorem sampleMarket_continuous (T : ℝ≥0) (i : Unit) (ω : ℝ≥0 �
 /-- The sample parameters admit a local pricing law on every compact trading horizon. -/
 theorem sampleMarket_localPricingLaws_nonempty (T : ℝ≥0) :
     (sampleMarket.localPricingLaws T).Nonempty :=
-  (exists_equivalent_local_martingale_iff_noFreeLunchVanishingRisk (P := gaussianLimit)
-    (sampleMarket.stronglyAdapted_interval T) (sampleMarket_continuous T)).2
-    (BlackScholes.noFreeLunchVanishingRisk isBrownianReal_brownian.toIsPreBrownianReal
-      measurable_brownian continuous_brownian (by norm_num))
+  ⟨constGirsanovMeasure isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian
+    ((0.08 - 0.05) / 0.2) T, by
+    have hQ : sampleMarket.IsPricingMeasure T
+        (constGirsanovMeasure isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian
+          ((0.08 - 0.05) / 0.2) T) :=
+      isPricingMeasure_constGirsanovMeasure isBrownianReal_brownian.toIsPreBrownianReal
+        measurable_brownian (by norm_num) le_rfl
+    exact hQ.mem_localPricingLaws (sampleMarket_continuousOn T)
+      (isEquivProbMeasure_constGirsanovMeasure isBrownianReal_brownian.toIsPreBrownianReal
+        measurable_brownian ((0.08 - 0.05) / 0.2) T)⟩
+
+/-- The one-year digital above strike 100 cannot be covered for free even by admissible
+limits of trading gains. It pays on at least half the paths under the physical law. -/
+theorem sampleMarket_digital_requires_capital :
+    let A := {ω | 100 < sampleMarket.asset () 1 ω}
+    1 / 2 ≤ gaussianLimit.real A ∧
+      ¬ Covered (sampleMarket.intervalFiltration 1) gaussianLimit
+        (sampleMarket.continuousGains 1) (A.indicator fun _ ↦ (1 : ℝ)) := by
+  intro A
+  have hprob : 1 / 2 ≤ gaussianLimit.real A := by
+    have hsub : {ω | 0 ≤ brownian 1 ω} ⊆ A := by
+      intro ω hω
+      change 0 ≤ brownian 1 ω at hω
+      change (100 : ℝ) < 100 * Real.exp ((0.08 - 0.2 ^ 2 / 2) * ((1 : ℝ≥0) : ℝ)
+        + 0.2 * brownian 1 ω)
+      apply lt_mul_of_one_lt_right (by norm_num)
+      refine Real.exp_zero.symm.trans_lt (Real.exp_lt_exp.mpr ?_)
+      rw [NNReal.coe_one]
+      linarith
+    refine le_trans ?_ (measureReal_mono hsub)
+    rw [measureReal_def, show gaussianLimit {ω | 0 ≤ brownian 1 ω} =
+        gaussianReal 0 1 (Ici 0) from
+      (isBrownianReal_brownian.hasLaw_eval 1).measure_eq (p := fun x ↦ 0 ≤ x) measurableSet_Ici,
+      gaussianReal_Ici_eq_ofReal_Phi one_ne_zero, sub_self, zero_div, Phi_zero,
+      ENNReal.toReal_ofReal (by norm_num)]
+  refine ⟨hprob, fun h ↦ ?_⟩
+  have ha : MeasurableSet A := sampleMarket.𝓕.le 1 _
+    ((sampleMarket.asset_adapted () 1).measurable measurableSet_Ioi)
+  have hn : NoFreeLunchVanishingRisk (sampleMarket.intervalFiltration 1) gaussianLimit
+      (sampleMarket.continuousGains 1) :=
+    BlackScholes.noFreeLunchVanishingRisk isBrownianReal_brownian.toIsPreBrownianReal
+      measurable_brownian continuous_brownian (by norm_num)
+  rw [measureReal_def, hn.noCoveredEvent A ha h, ENNReal.toReal_zero] at hprob
+  norm_num at hprob
 
 /-- At one year the constructed Girsanov law itself certifies no free lunch with vanishing risk. -/
 theorem sampleMarket_noFreeLunch_checked :

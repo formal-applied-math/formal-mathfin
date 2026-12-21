@@ -139,6 +139,67 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-20 — corpus 1279, modules 1505 — pricing laws, funded trading and stress measures
+
+Three independent reviews covered the 23 new and 17 changed entries from
+`effe60e0` through `69d55ed0`, the supporting proofs and public applications.
+The interval includes Andreas Löffler's perpetual valuation work and Yang Ye's
+dependence and option calculus results. Maintainer changes include the
+Gordon specialization, the adaptedness proof, transport of derivatives to
+contract prices and the worked examples. The original authors and their
+copyright notices remain on the contributed modules.
+
+- **Mathematical quality.** The two-quote financing example uses the same
+  15% WACC at two candidate prices. The adjusted condition selects one of
+  them. The exit example computes the averages on the atoms directly.
+  Identifying those averages with conditional expectations requires the
+  observation filtration and the two probability laws.
+- **Mathlib and BrownianMotion.** The digital uses the Gaussian law of a
+  Brownian coordinate and the natural filtration. The null-state exercise
+  example now uses the existing two-step filtration. The two proofs of
+  integrability on a compact trading interval can use a common lemma.
+- **Proof economy.** The perpetual adjustment follows from Löffler's
+  single-period argument once the continuation residual vanishes. The
+  interval-product split and deterministic transversality argument are
+  still repeated in the debt and perpetual valuation files.
+- **Architecture.** The common stochastic integral supports both the
+  stock-and-bank hedge and the scheduled share purchase. The transfer of
+  linearity to continuous modifications can also serve Heston and reflected
+  equations. The credit examples should exercise the difference between
+  absolute continuity at valuation and on the full path space.
+- **First principles.** Delbaen's representation follows by separation,
+  checking the sign on events and normalizing the separating density.
+  Bounded convergence under each law gives the converse. The stress examples
+  now show that weak limits and mixtures belong to the full family of
+  representing densities. The benchmark specifies the almost-sure
+  sequential formulation and the three equivalences it covers.
+- **Lean idiom.** The Black-76 proof now uses the logarithm of a product
+  directly. The positive-density calculations for Delbaen and Kreps–Yan
+  still have a common part that belongs with the separation argument.
+- **Concept clarity.** The share position is marked to market at the
+  endpoint of the interval. The call hedge formulas are for dates before
+  expiry. Terminal settlement uses the positive-part payoff. The
+  expected-shortfall citation now identifies Exercise 8.2(a) for the
+  dual formula and credits the maximal-family argument to the library.
+- **Elegance and public use.** The three-asset quadratic form detects
+  incompatible quotes even when all pairs fit separately. A joint Gaussian
+  construction would make sufficiency explicit at a singular boundary.
+  The digital examples derive an agreed price, a hedge, and a positive
+  capital requirement. A proof-term reference alone cannot establish why
+  the called result was needed.
+
+### Next work in order
+
+1. Share the indicator test and density normalization between the risk
+   and separation proofs. Extend the comparison to continuity along
+   increasing bounded losses. [#478]
+2. Use one continuous-modification argument for the integrated strategies
+   and stochastic equations. [#700]
+3. Put the pre-expiry hedge and terminal settlement on the same discrete
+   rebalancing grid and quantify the shortfall. [#610]
+4. Establish the bond-financing result with a stochastic forward curve
+   and nonzero loading. [#597]
+
 ## 2026-12-20 — corpus 1256, modules 1482 — exercise, residual values and local integrals
 
 Three independent reviewers read the changes through `effe60e0` and the

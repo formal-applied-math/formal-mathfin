@@ -191,20 +191,10 @@ namespace NullState
 /-- Only the `false` state has positive probability. -/
 noncomputable def law : Measure Bool := Measure.dirac false
 
-/-- The state is revealed at date one. -/
-def information : Filtration ℕ (inferInstance : MeasurableSpace Bool) where
-  seq n := if n = 0 then ⊥ else inferInstance
-  mono' i j hij := by
-    by_cases hi : i = 0
-    · simp [hi]
-    · have hj : j ≠ 0 := by omega
-      simp [hi, hj]
-  le' n := by split_ifs <;> simp
-
 /-- The payoff pays one in the `true` state, starting at date one. -/
 def reward (n : ℕ) (ω : Bool) : ℝ := if n ≠ 0 ∧ ω = true then 1 else 0
 
-private theorem reward_adapted : Adapted information reward := by
+private theorem reward_adapted : Adapted (Filtration.twoStep Bool) reward := by
   intro n
   by_cases hn : n = 0
   · have he : reward n = fun _ ↦ 0 := by
@@ -212,47 +202,50 @@ private theorem reward_adapted : Adapted information reward := by
       simp [reward, hn]
     rw [he]
     exact measurable_const
-  · change Measurable[if n = 0 then ⊥ else inferInstance] (reward n)
-    rw [ite_eq_right hn]
+  · rw [Filtration.twoStep_of_ne_zero hn]
     exact measurable_of_finite _
 
-private theorem complete : IsCompleteMarket information law (fun _ _ ↦ (0 : ℝ)) 1 := by
+private theorem complete :
+    IsCompleteMarket (Filtration.twoStep Bool) law (fun _ _ ↦ (0 : ℝ)) 1 := by
   intro Y _ _
   refine ⟨Y false, 0, fun _ _ ↦ stronglyMeasurable_zero, ⟨0, by simp⟩, ?_⟩
   simp [law, Filter.EventuallyEq, ae_dirac_eq, martingaleTransform]
 
-private theorem initialValue : snellEnvelope law information ∅ reward 1 0 = fun _ ↦ 0 := by
+private theorem initialValue :
+    snellEnvelope law (Filtration.twoStep Bool) ∅ reward 1 0 = fun _ ↦ 0 := by
   have : IsProbabilityMeasure law := by
     unfold law
     infer_instance
   rw [snellEnvelope_succ_of_notMem (by decide : (0 : ℕ) < 1) (Set.notMem_empty _)]
-  have h₀ : information 0 = ⊥ := rfl
-  rw [h₀, condExp_bot, snellEnvelope_after_horizon le_rfl]
+  rw [Filtration.twoStep_zero, condExp_bot, snellEnvelope_after_horizon le_rfl]
   simp [law, reward]
 
 /-- At zero capital the terminal payoff can be delivered almost surely with predictable
 holdings and zero cumulative consumption on the support of the pricing law. -/
 theorem zeroCapital_pays_ae :
-    let C := -predictablePart (snellEnvelope law information ∅ reward 1) information law
-    ∃ φ : ℕ → Bool → ℝ, StronglyMeasurable[information 0] (φ 1) ∧
+    let C := -predictablePart (snellEnvelope law (Filtration.twoStep Bool) ∅ reward 1)
+      (Filtration.twoStep Bool) law
+    ∃ φ : ℕ → Bool → ℝ, StronglyMeasurable[(Filtration.twoStep Bool) 0] (φ 1) ∧
       ∀ᵐ ω ∂law, C 1 ω = 0 ∧ martingaleTransform φ (fun _ _ ↦ (0 : ℝ)) 1 ω = reward 1 ω := by
   intro C
   have : IsProbabilityMeasure law := by
     unfold law
     infer_instance
-  have hQ : IsEMM information law (fun _ _ ↦ (0 : ℝ)) 1 law :=
-    .of_martingale (martingale_const information law 0) .rfl .rfl 1
+  have hQ : IsEMM (Filtration.twoStep Bool) law (fun _ _ ↦ (0 : ℝ)) 1 law :=
+    .of_martingale (martingale_const (Filtration.twoStep Bool) law 0) .rfl .rfl 1
   obtain ⟨φ, hφ, -, -, -, he⟩ := hQ.exists_snellHedge_of_isCompleteMarket
     complete reward_adapted (fun _ ↦ Integrable.of_finite) initialValue
   refine ⟨φ, hφ 0 Nat.zero_lt_one, ?_⟩
   filter_upwards [he] with ω hω
-  have hdate := (snellContactOn_spec (P := law) (𝓕 := information) (E := ∅) (Z := reward) 1 ω).1
+  have hdate := (snellContactOn_spec (P := law) (𝓕 := Filtration.twoStep Bool)
+    (E := ∅) (Z := reward) 1 ω).1
   have ht := hdate.resolve_left (Set.notMem_empty _)
   exact ⟨hω.2.2.1 1 ht.ge, by simpa only [ht, zero_add] using hω.2.2.2⟩
 
 /-- Every hedge that covers both states needs capital of at least one unit. -/
 theorem statewise_initialCapital_ge_one {x : ℝ} {φ C : ℕ → Bool → ℝ}
-    (h : IsExerciseSuperhedge information (fun _ _ ↦ (0 : ℝ)) ∅ reward 1 x φ C) : 1 ≤ x := by
+    (h : IsExerciseSuperhedge (Filtration.twoStep Bool) (fun _ _ ↦ (0 : ℝ)) ∅ reward 1 x φ C) :
+    1 ≤ x := by
   have hcap : 1 ≤ x - C 1 true := by
     simpa [reward, martingaleTransform] using h.dominates 1 le_rfl (Or.inr rfl) true
   exact hcap.trans (sub_le_self _ (h.consumption_nonneg 1 le_rfl true))
