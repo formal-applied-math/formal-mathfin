@@ -445,7 +445,47 @@ Miles and Ezzell (1985, pp. 1488–1489, eqs. 19–22) pass from a finite sum to
 
 *Lean:* [`milesEzzell_perpetual_from_unlevered`](PerpetualAdjustmentProof.lean#L269) · [`milesEzzell_perpetual_from_wacc_of_adjusted_pricing`](PerpetualAdjustmentProof.lean#L330) · [`milesEzzell_residual_identity`](MilesEzzellResidual.lean#L108)
 
-## 11. References
+## 11. The Miles–Ezzell adjustment in continuous time
+
+*Research note. The following calculation is not yet formalized in Lean.*
+
+Suppose debt is continuously rebalanced to maintain the deterministic ratio $l_t$. How much does the firm distribute to all investors per unit of time? Write $c_t^l=\delta_t V_t^l$ for this payment rate. If the two firms differ only by the interest tax saving, the unlevered firm pays $c_t^u=c_t^l-\tau r_{f,t}l_t V_t^l$. To obtain its payout yield we must divide by **its own** market value.
+
+Löffler (2004, Section C, Theorem 2) values the interest tax savings through $T$. Assume deterministic continuous risk-free rates, payout yields of the levered firm and debt ratios. Under the risk-neutral dynamics of the paper, assume the levered value discounted at the net rate $r_f-\delta$ is a true martingale. Its conditional mean, discounted at the risk-free rate, is then the current levered value times the payout discount factor. Integrating the tax savings, assuming conditional Fubini applies, gives
+
+$$
+TS_t=V_t^l L_t,\qquad
+L_t=\int_t^T \tau r_{f,s}l_s \exp\left(-\int_t^s\delta_u\,du\right)ds.
+$$
+
+Here $T$ ends the tax savings under consideration. It need not be the end of the firm's life. If these savings account for the entire difference in values, APV gives $V_t^u=(1-L_t)V_t^l$. For positive values the unlevered payout yield is therefore
+
+$$
+\delta_t^u=\frac{c_t^u}{V_t^u} =\frac{\delta_t-\tau r_{f,t}l_t}{1-L_t}.
+$$
+
+Why does this distinction matter for equation (12) of the paper? Let $\mu_t^i$ denote the instantaneous expected rate of capital gain under $P$, excluding payments. The product rule applied to the APV identity gives equal relative volatilities and
+
+$$
+\mu_t^l-\mu_t^u=\frac{L'_t}{1-L_t}.
+$$
+
+Adding the same $\delta_t$ to both capital gains preserves this difference, as in equation (12). To compute each firm's expected **total return**, however, we add its own payout yield. Differentiating the integral gives $L'_t=\delta_t L_t-\tau r_{f,t}l_t$. Hence the difference in payout yields exactly offsets the difference in capital gains:
+
+$$
+\delta_t^u-\delta_t=\frac{L'_t}{1-L_t},
+\qquad k_t^u=\mu_t^u+\delta_t^u=\mu_t^l+\delta_t=k_t^{TCF}.
+$$
+
+WACC combines the unlevered payment with the levered value, just as in Section 8. Thus
+
+$$
+k_t^{WACC}=\mu_t^l+\frac{c_t^u}{V_t^l}=k_t^u-\tau r_{f,t}l_t.
+$$
+
+For constant parameters and a positive levered payout yield, taking the upper integration limit to infinity gives $L=\tau r_f l/\delta$, provided the infinite-horizon tax shield is priced by that integral. In this case the two payout yields coincide.
+
+## 12. References
 
 Section and theorem numbers refer to the book unless a paper is named. The Lean statements specify the hypotheses used here, including those for the infinite-horizon extensions.
 
@@ -453,11 +493,12 @@ Section and theorem numbers refer to the book unless a paper is named. The Lean 
 - Laitenberger, J. and A. Löffler (2006). [The structure of the distributions of cash flows and discount rates in multiperiod valuation problems](https://doi.org/10.1007/s00291-005-0001-8). *OR Spectrum* 28, 289–299, Propositions 1–2.
 - Fernández, P. (2004). [The Value of Tax Shields and the Risk of the Net Increase of Debt](https://www.iese.edu/media/research/pdfs/DI-0544-E.pdf). IESE Working Paper 544, eq. (12).
 - Fernández, P. (2005). Reply to “Comment on the Value of Tax Shields Is Not Equal to the Present Value of Tax Shields”. *Quarterly Review of Economics and Finance* 45, 188–192, eq. (16a).
+- Löffler, A. (2004). [Zwei Anmerkungen zu WACC](https://www.wiwiss.fu-berlin.de/fachbereich/bwl/pruefungs-steuerlehre/loeffler/forschung/Loeffler_2004_-_ZfB_-_WACC.pdf). *Zeitschrift für Betriebswirtschaft* 74, 933–942, Section C, Theorem 2.
 - Myers, S. C. (1974). [Interactions of Corporate Financing and Investment Decisions: Implications for Capital Budgeting](https://doi.org/10.1111/j.1540-6261.1974.tb00021.x). *Journal of Finance* 29, 1–25.
 - Miles, J. A. and J. R. Ezzell (1980). [The weighted average cost of capital, perfect capital markets, and project life: A clarification](https://doi.org/10.2307/2330405). *Journal of Financial and Quantitative Analysis* 15, 719–730.
 - Miles, J. A. and J. R. Ezzell (1985). Reformulating tax shield valuation: A note. *Journal of Finance* 40, 1485–1492.
 
-## 12. Guide to the Lean source files
+## 13. Guide to the Lean source files
 
 The links above point to individual declarations. To read the proofs in context, start with the following modules.
 
