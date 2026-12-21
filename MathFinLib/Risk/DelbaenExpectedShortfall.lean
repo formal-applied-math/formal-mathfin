@@ -30,7 +30,8 @@ each bounded loss. The converse of the Delbaen representation then yields the Fa
 ## References
 
 * [F. Delbaen, *Coherent Risk Measures on General Probability Spaces*][Delbaen2002], Theorem 3.2.
-* [*QRM Exercise Book*][QRMExerciseBook], Exercise 8.2(c).
+* [*QRM Exercise Book*][QRMExerciseBook], Exercise 8.2(a), for the dual formula.
+  The maximality of the capped density family is derived here.
 
 ## Tags
 

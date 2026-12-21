@@ -162,27 +162,29 @@ theorem twoLawCapital_boundedLimit (X : ℕ → Lp ℝ ∞ physicalLaw) (Y : Lp 
     exact isLUB_pair
   exact hasFatouProperty_of_isLUB_probabilities hS hr X Y hb ht
 
-/-- A weak limit of valid stress densities still prices default at most at one half. -/
+/-- A weak limit is still a valid stress density and prices default at most at one half. -/
 theorem defaultStress_weakLimit_bound (u : ℕ → Lp ℝ 1 physicalLaw) (z : Lp ℝ 1 physicalLaw)
     (hu : ∀ n, u n ∈ riskRepresentingDensities capital)
     (h : Tendsto (fun n ↦
       (show WeakBilin (Lp.integralPairing physicalLaw).flip from u n)) atTop
       (@nhds (WeakBilin (Lp.integralPairing physicalLaw).flip) _ z)) :
-    (∫ x in defaultEvent, z x ∂physicalLaw) ≤ 1 / 2 := by
+    z ∈ riskRepresentingDensities capital ∧
+      (∫ x in defaultEvent, z x ∂physicalLaw) ≤ 1 / 2 := by
   have hz := (isClosed_riskRepresentingDensities_weak capital).mem_of_tendsto h (.of_forall hu)
-  exact (KrepsYan.pair_indicator defaultEvent defaultEvent_measurable z).symm.trans_le
-    ((hz.2.2 defaultLoss).trans_eq defaultLoss_capital)
+  exact ⟨hz, (KrepsYan.pair_indicator defaultEvent defaultEvent_measurable z).symm.trans_le
+    ((hz.2.2 defaultLoss).trans_eq defaultLoss_capital)⟩
 
-/-- Mixing two valid stress densities keeps their price of the default loss within the limit. -/
+/-- A mixture is a valid stress density and respects the same default price limit. -/
 theorem defaultStress_mixture_bound {z w : Lp ℝ 1 physicalLaw}
     (hz : z ∈ riskRepresentingDensities capital) (hw : w ∈ riskRepresentingDensities capital)
     {a : ℝ} (ha : a ∈ Icc 0 1) :
-    (∫ x in defaultEvent, (a • z + (1 - a) • w : Lp ℝ 1 physicalLaw) x ∂physicalLaw) ≤
-      1 / 2 := by
+    a • z + (1 - a) • w ∈ riskRepresentingDensities capital ∧
+      (∫ x in defaultEvent, (a • z + (1 - a) • w : Lp ℝ 1 physicalLaw) x ∂physicalLaw) ≤
+        1 / 2 := by
   have h := convex_riskRepresentingDensities capital hz hw ha.1 (sub_nonneg.mpr ha.2)
     (by ring)
-  exact (KrepsYan.pair_indicator defaultEvent defaultEvent_measurable _).symm.trans_le
-    ((h.2.2 defaultLoss).trans_eq defaultLoss_capital)
+  exact ⟨h, (KrepsYan.pair_indicator defaultEvent defaultEvent_measurable _).symm.trans_le
+    ((h.2.2 defaultLoss).trans_eq defaultLoss_capital)⟩
 
 /-- Under worst-case capital in the two-state model, a valid stress density can assign
 more than nine tenths of all probability to default. This uses ADEH's finite representation

@@ -57,15 +57,16 @@ namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
-/-- The delta `Φ(d₁(S_s, T − s))` of the call along the Black–Scholes path. -/
+/-- The call delta `Φ(d₁(S_s, T − s))` along the Black–Scholes path for `s < T`. -/
 noncomputable def hedgeDelta (K r σ S_0 T : ℝ) (B : ℝ≥0 → Ω → ℝ) (s : ℝ≥0) (ω : Ω) : ℝ :=
   Phi (bsd1 (pathAssets S_0 r σ B () s ω) K r σ (T - s))
 
-/-- The call value `C(s, S_s) = bsCallFormula K r σ S_s (T − s)` along the Black–Scholes path. -/
+/-- For `s < T`, the call value `C(s, S_s) = bsCallFormula K r σ S_s (T − s)`.
+At expiry use the positive-part payoff. The raw formula here divides by zero there. -/
 noncomputable def hedgeValue (K r σ S_0 T : ℝ) (B : ℝ≥0 → Ω → ℝ) (s : ℝ≥0) (ω : Ω) : ℝ :=
   bsCallFormula K r σ (pathAssets S_0 r σ B () s ω) (T - s)
 
-/-- The bank position `ψ_s = C(s, S_s) − Δ_s S_s` of the delta hedge. -/
+/-- The bank position `ψ_s = C(s, S_s) − Δ_s S_s` of the delta hedge for `s < T`. -/
 noncomputable def hedgeBank (K r σ S_0 T : ℝ) (B : ℝ≥0 → Ω → ℝ) (s : ℝ≥0) (ω : Ω) : ℝ :=
   hedgeValue K r σ S_0 T B s ω - hedgeDelta K r σ S_0 T B s ω * pathAssets S_0 r σ B () s ω
 
@@ -79,7 +80,7 @@ theorem delta_mul_diffusion (K r σ S_0 T : ℝ) (s x : ℝ) :
   linear_combination
     (-(σ * gbmValue S_0 r σ s x * Phi (bsd1 (gbmValue S_0 r σ s x) K r σ (T - s)))) * h
 
-/-- The cash invested in the bank divided by its unit price. -/
+/-- Before expiry, the cash invested in the bank divided by its unit price. -/
 noncomputable def hedgeBankUnits (K r σ S_0 T : ℝ) (B : ℝ≥0 → Ω → ℝ)
     (s : ℝ≥0) (ω : Ω) : ℝ :=
   hedgeBank K r σ S_0 T B s ω / Real.exp (r * s)

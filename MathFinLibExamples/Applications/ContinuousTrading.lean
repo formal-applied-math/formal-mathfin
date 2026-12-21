@@ -22,8 +22,9 @@ premium equals twice the delta almost everywhere for the stock bracket measure. 
 portfolio theorem uses the pre-maturity formula. The terminal theorem uses replication in the
 discounted stock.
 
-The physical stock example finances one share at time zero, sells it at one year and reads the
-resulting wealth in bank units. The strategies assume frictionless trading.
+The physical stock example finances one share at time zero and marks it to market in bank
+units at one year. The holding includes the endpoint of the trading interval.
+Trading is frictionless.
 
 ## Main results
 
@@ -295,7 +296,8 @@ noncomputable def scheduledShare : SimpleStrategy physicalMarket.𝓕 ℝ where
   bdd := ⟨1, fun _ _ ↦ by simp⟩
 
 /-- A one-year stock purchase financed at the physical market's bank account is
-self-financing and pays the discounted sale proceeds less the original spot. -/
+self-financing. At one year its marked-to-market value in bank units equals the discounted
+stock price less the original spot. -/
 theorem financedStockTrade :
     IsSelfFinancing physicalDynamics scheduledShare.shares (scheduledShare.bankUnits 0) ∧
       ∀ᵐ ω ∂gaussianLimit,

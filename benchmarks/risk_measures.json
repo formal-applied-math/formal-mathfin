@@ -1587,7 +1587,7 @@
         "citations": [
           {
             "key": "Delbaen2002",
-            "locator": "Theorem 3.2"
+            "locator": "Theorem 3.2 (1)–(3), bounded almost-sure Fatou formulation"
           }
         ],
         "difficulty": "advanced",
@@ -1627,7 +1627,7 @@
       },
       "metadata": {
         "chapter": 8,
-        "reference": "F. Delbaen, Coherent Risk Measures on General Probability Spaces, 2002, Theorem 3.2. QRM Exercise 8.2(c).",
+        "reference": "F. Delbaen, Coherent Risk Measures on General Probability Spaces, 2002, Theorem 3.2. QRM Exercise 8.2(a).",
         "citations": [
           {
             "key": "Delbaen2002",
@@ -1635,12 +1635,12 @@
           },
           {
             "key": "QRMExerciseBook",
-            "locator": "Exercise 8.2(c)"
+            "locator": "Exercise 8.2(a)"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "All laws on a probability space are allowed, including laws with atoms. The equality identifies the maximal Delbaen family on bounded losses. The optimizer and the sufficiency of the density cap use the library’s expected-shortfall dual for integrable losses."
+        "formalization_scope": "All laws on a probability space are allowed, including laws with atoms. The exercise gives the expected-shortfall dual. The library also identifies the maximal Delbaen family on bounded losses. The optimizer and the sufficiency of the density cap use the library’s expected-shortfall dual for integrable losses."
       }
     },
     {

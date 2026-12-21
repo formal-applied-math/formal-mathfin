@@ -80,9 +80,23 @@ private theorem digitalPayoff_price : (∫ ω, digitalPayoff ω ∂gaussianLimit
     gaussianReal_Ici_eq_ofReal_Phi one_ne_zero, sub_self, zero_div, Phi_zero,
     ENNReal.toReal_ofReal (by norm_num)]
 
-/-- The digital can be delivered from capital 1/2 by an `L²` holding against the stock.
-The stock's Itô kernel is 1, and all pricing laws dominated by twice the original law
-give the same digital price. -/
+/-- Equivalent pricing laws bounded by twice the reference measure all price the digital at
+one half. The terminal event depends only on the stock information through expiry. -/
+theorem digital_price_of_bounded_change (R : Measure (ℝ≥0 → ℝ))
+    (hR : IsEquivProbMeasure gaussianLimit R) (hdom : R ≤ (2 : ℝ≥0∞) • gaussianLimit)
+    (hm : ∀ j, Martingale (fun t ↦ digitalMarket.deflated j (min t 1))
+      (natFiltration measurable_brownian) R) :
+    (∫ ω, digitalPayoff ω ∂R) = 1 / 2 := by
+  have hpricing : digitalMarket.IsPricingMeasure 1 R :=
+    Market.IsPricingMeasure.of_isEquivProbMeasure hR hm
+  have := hR.isProb
+  obtain ⟨D, hD, hRD⟩ := exists_memLp_withDensity_of_le_smul 2 (by norm_num) (by norm_num) hdom
+  have htrim := Bachelier.trim_eq_of_isPricingMeasure_withDensity hW measurable_brownian
+    continuous_brownian one_ne_zero hpricing D hD hRD
+  rw [digitalPayoff_measurable.stronglyMeasurable.integral_eq_of_trim_eq htrim, digitalPayoff_price]
+
+/-- The stock has unit Itô kernel. An `L²` holding against it delivers the digital from
+initial capital 1/2. -/
 theorem digital_stock_hedge :
     ∃ σ : Lp ℝ 2 (trimMeasureT (μ := gaussianLimit) 1 (natFiltration measurable_brownian)),
       (⇑σ =ᵐ[trimMeasureT (μ := gaussianLimit) 1 (natFiltration measurable_brownian)] fun _ ↦ 1) ∧
@@ -112,14 +126,8 @@ theorem digital_stock_hedge :
   have htest := exists_brownian_replication_iff_bounded_changes hW measurable_brownian hstock
     (fun _ ↦ σ) hkernel continuous_brownian digitalLp_terminal (1 / 2)
   obtain ⟨θ, hθ⟩ := htest.2 fun R hR hdom hm ↦ by
-    have hpricing : digitalMarket.IsPricingMeasure 1 R :=
-      Market.IsPricingMeasure.of_isEquivProbMeasure hR hm
-    have := hR.isProb
-    obtain ⟨D, hD, hRD⟩ := exists_memLp_withDensity_of_le_smul 2 (by norm_num) (by norm_num) hdom
-    have htrim := Bachelier.trim_eq_of_isPricingMeasure_withDensity hW measurable_brownian
-      continuous_brownian one_ne_zero hpricing D hD hRD
-    rw [integral_congr_ae (hR.ac.ae_eq digitalLp_ae),
-      digitalPayoff_measurable.stronglyMeasurable.integral_eq_of_trim_eq htrim, digitalPayoff_price]
+    rw [integral_congr_ae (hR.ac.ae_eq digitalLp_ae)]
+    exact digital_price_of_bounded_change R hR hdom hm
   have hg : itoIntegralAgainstCLM hW 1 measurable_brownian σ (θ ()) =
       digitalLp - Lp.const 2 gaussianLimit (1 / 2 : ℝ) := by
     simpa only [tsum_fintype, Fintype.sum_unique] using hθ.tsum_eq
