@@ -1667,6 +1667,300 @@
         "formalization_status": "full",
         "formalization_scope": "The reference probability may have null states. A representing probability vector has zero weight there, because the indicator of a null atom has zero risk. Statewise masses are densities times the reference atom probabilities."
       }
+    },
+    {
+      "id": "mf-entropic-gibbs-gap",
+      "name": "Relative Entropy Gap in the Gibbs Bound",
+      "description": "The gap between entropic risk and an entropy-penalized expectation equals relative entropy against the Esscher tilt divided by risk aversion.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.EntropicRisk\n\nopen MathFinLib MeasureTheory InformationTheory ProbabilityTheory Real Filter\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]\n  {X : Ω → ℝ} {γ : ℝ}\n\ntheorem entropic_gibbs_gap\n    (hγ : 0 < γ)\n    (hX : Integrable (fun ω ↦ exp (γ * X ω)) P) {Q : Measure Ω} [IsProbabilityMeasure Q]\n    (hQ : klDiv Q P ≠ ∞) (hXQ : Integrable X Q) :\n    let R := P.tilted fun ω ↦ γ * X ω\n    klDiv Q R ≠ ∞ ∧\n      entropicRisk X P γ - ((∫ ω, X ω ∂Q) - γ⁻¹ * (klDiv Q P).toReal) =\n        γ⁻¹ * (klDiv Q R).toReal :=\n  MathFinLib.entropicRisk_sub_dual_eq_klDiv_tilted hγ hX hQ hXQ\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §4.9",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§4.9"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "A probability reference and test law, positive risk aversion, an integrable exponential under the reference law, an integrable loss under the test law, and finite relative entropy of the test law against the reference."
+      }
+    },
+    {
+      "id": "mf-exponential-hedge-tilt-certificate",
+      "name": "Dual Certificate for an Exponential Hedge",
+      "description": "If a residual-loss tilt integrates every available gain and prices it at zero, the candidate hedge and its tilt attain the primal and entropy-penalized dual.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialHedging\n\nopen MathFinLib MeasureTheory InformationTheory ProbabilityTheory Real Filter\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} [MeasurableSpace Ω] {P Q : Measure Ω}\n  {G : Submodule ℝ (Ω → ℝ)} {H g : Ω → ℝ} {γ : ℝ}\n\ntheorem exponential_hedge_tilt_certificate\n    [IsProbabilityMeasure P] (hγ : 0 < γ)\n    (hg : g ∈ entropicHedgeDomain P G H γ)\n    (hH : Integrable H (P.tilted fun ω ↦ γ * (H - g) ω))\n    (hFair : ∀ k ∈ G, Integrable k (P.tilted fun ω ↦ γ * (H - g) ω) ∧\n      (∫ ω, k ω ∂(P.tilted fun ν ↦ γ * (H - g) ν)) = 0) :\n    let R := P.tilted fun ω ↦ γ * (H - g) ω\n    R ∈ finiteEntropyPricingMeasuresForGains P G ∧\n      (∫ ω, H ω ∂R) - γ⁻¹ * (klDiv R P).toReal = hedgedEntropicRisk P G H γ ∧\n      IsLeast ((fun k ↦ entropicRisk (H - k) P γ) '' entropicHedgeDomain P G H γ)\n        (entropicRisk (H - g) P γ) ∧\n      IsGreatest ((fun Q ↦ (∫ ω, H ω ∂Q) - γ⁻¹ * (klDiv Q P).toReal) ''\n        {Q ∈ finiteEntropyPricingMeasuresForGains P G | Integrable H Q})\n        (hedgedEntropicRisk P G H γ) :=\n  MathFinLib.exponentialHedge_duality_of_tilt hγ hg hH hFair\n"
+      },
+      "metadata": {
+        "reference": "M. Nutz, J. Wiesel and L. Zhao, Martingale Schrödinger Bridges and Optimal Semistatic Portfolios, Propositions 1.1–1.2",
+        "citations": [
+          {
+            "key": "NutzWieselZhao2023",
+            "locator": "Propositions 1.1–1.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "A real gain submodule, integrable exponential residual under the reference law, and claim and gain integrability under the tilt. The dual ranges over probabilities of finite relative entropy that integrate the liability and price gains at zero."
+      }
+    },
+    {
+      "id": "mf-finite-exponential-marginal-utility",
+      "name": "Marginal-Utility Pricing for a Finite Exponential Hedge",
+      "description": "The Esscher tilt of an optimal hedge residual gives a pricing probability by its singleton masses.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.FiniteExponentialHedging\n\nopen MathFinLib MeasureTheory InformationTheory ProbabilityTheory Real Filter\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n  {P Q : Measure Ω} {G : Submodule ℝ (Ω → ℝ)} {H g : Ω → ℝ} {γ : ℝ}\n\ntheorem finite_exponential_marginal_utility\n    [Nonempty Ω] [IsProbabilityMeasure P] (hP : ∀ ω, 0 < P {ω}) (hγ : 0 < γ)\n    (hg : g ∈ G) (hmin : IsMinOn (fun k ↦ entropicRisk (H - k) P γ) G g) :\n    (fun ω ↦ (P.tilted fun ν ↦ γ * (H - g) ν).real {ω}) ∈ pricingProbVectorsForGains G :=\n  MathFinLib.real_singleton_tilted_mem_pricingProbVectorsForGains hP hγ hg hmin\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §3.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "A finite measurable state space with positive physical mass at each state and an attained minimum over a real gain submodule. The tilt is the normalized marginal utility of the liability-adjusted wealth."
+      }
+    },
+    {
+      "id": "mf-finite-exponential-optimal-wealth",
+      "name": "Unique Optimal Terminal Wealth for Exponential Utility",
+      "description": "At fixed initial capital and liability, expected exponential utility has a unique maximizing terminal wealth.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.FiniteExponentialHedging\n\nopen MathFinLib MeasureTheory InformationTheory ProbabilityTheory Real Filter\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n  {P Q : Measure Ω} {G : Submodule ℝ (Ω → ℝ)} {H g : Ω → ℝ} {γ : ℝ}\n\ntheorem finite_exponential_optimal_wealth\n    [IsProbabilityMeasure P] (hP : ∀ ω, 0 < P {ω})\n    {q : Ω → ℝ} (hq : q ∈ pricingProbVectorsForGains G) (hpos : ∀ ω, 0 < q ω)\n    (hγ : 0 < γ) (x : ℝ) (H : Ω → ℝ) :\n    ∃! W, W + H ∈ wealthsFromGains G x ∧\n      IsMaxOn (fun W ↦ ∫ ω, caraUtility γ (W ω) ∂P)\n        {W | W + H ∈ wealthsFromGains G x} W :=\n  MathFinLib.existsUnique_max_caraUtility_wealth_of_finite hP hq hpos hγ x H\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §3.1 and §3.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1 and §3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite measurable states, full physical support, a strictly positive probability pricing all traded gains at zero, and positive risk aversion. The objective is over terminal wealth after settling the liability."
+      }
+    },
+    {
+      "id": "mf-finite-exponential-hedge-duality",
+      "name": "Entropy Duality for Finite Gains Markets",
+      "description": "The optimal finite-state hedge and its tilted law attain a common primal and entropy-penalized dual value.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.FiniteExponentialHedging\n\nopen MathFinLib MeasureTheory InformationTheory ProbabilityTheory Real Filter\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n  {P Q : Measure Ω} {G : Submodule ℝ (Ω → ℝ)} {H g : Ω → ℝ} {γ : ℝ}\n\ntheorem finite_exponential_hedge_duality\n    [Nonempty Ω] [IsProbabilityMeasure P] (hP : ∀ ω, 0 < P {ω})\n    {q : Ω → ℝ} (hq : q ∈ pricingProbVectorsForGains G) (hpos : ∀ ω, 0 < q ω)\n    (hγ : 0 < γ) (H : Ω → ℝ) :\n    ∃ g ∈ G, let R := P.tilted fun ω ↦ γ * (H - g) ω\n      R ∈ finiteEntropyPricingMeasuresForGains P G ∧\n      (∫ ω, H ω ∂R) - γ⁻¹ * (klDiv R P).toReal = hedgedEntropicRisk P G H γ ∧\n      IsLeast ((fun k ↦ entropicRisk (H - k) P γ) '' (G : Set (Ω → ℝ)))\n        (hedgedEntropicRisk P G H γ) ∧\n      IsGreatest ((fun Q ↦ (∫ ω, H ω ∂Q) - γ⁻¹ * (klDiv Q P).toReal) ''\n        finiteEntropyPricingMeasuresForGains P G) (hedgedEntropicRisk P G H γ) :=\n  MathFinLib.exponentialHedge_duality_of_finite hP hq hpos hγ H\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §7.4",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite measurable states, full physical support, a positive pricing probability and positive risk aversion. The dual uses Mathlib’s Kullback–Leibler divergence and includes absolutely continuous pricing probabilities."
+      }
+    },
+    {
+      "id": "mf-finite-discrete-exponential-hedge-duality",
+      "name": "Entropy Duality in a Finite Discrete Market",
+      "description": "In an arbitrage-free finite market, the optimal residual tilt is an equivalent martingale measure attaining the entropy-penalized claim value.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.DiscreteExponentialHedging\n\nopen MathFinLib MeasureTheory InformationTheory ProbabilityTheory Real Filter\nopen scoped ENNReal Topology\n\nvariable {Ω F : Type*} {mΩ : MeasurableSpace Ω}\n  [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]\n  {P : Measure Ω} [IsProbabilityMeasure P]\n  {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F} {T : ℕ} {H g : Ω → ℝ} {γ : ℝ}\n\ntheorem finite_discrete_exponential_hedge_duality\n    [Finite Ω] [MeasurableSingletonClass Ω]\n    (hγ : 0 < γ) (hP : ∀ ω, 0 < P {ω}) (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t))\n    (hNA : NoArbitrage 𝓕 P S T) (H : Ω → ℝ) :\n    ∃ g ∈ tradedGainsSubmodule 𝓕 S T, let R := P.tilted fun ω ↦ γ * (H - g) ω\n      IsEMM 𝓕 P S T R ∧ klDiv R P ≠ ∞ ∧\n      (∫ ω, H ω ∂R) - γ⁻¹ * (klDiv R P).toReal =\n        hedgedEntropicRisk P (tradedGainsSubmodule 𝓕 S T) H γ ∧\n      IsGreatest ((fun Q ↦ (∫ ω, H ω ∂Q) - γ⁻¹ * (klDiv Q P).toReal) ''\n        {Q | IsEMM 𝓕 P S T Q})\n        (hedgedEntropicRisk P (tradedGainsSubmodule 𝓕 S T) H γ) :=\n  MathFinLib.exponentialHedge_duality_tradedGains_of_finite hγ hP hS hNA H\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §7.4",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite measurable states with full physical support, a finite horizon and adapted real Hilbert-space discounted prices. Gains come from bounded predictable holdings; positive risk aversion is fixed."
+      }
+    },
+    {
+      "id": "mf-general-discrete-exponential-hedge-duality",
+      "name": "Entropy Duality at an Attained Discrete Hedge",
+      "description": "Given an attained exponential hedge, the residual tilt is an equivalent martingale law and attains the entropy-penalized claim value.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.DiscreteExponentialHedging\n\nopen MathFinLib MeasureTheory InformationTheory ProbabilityTheory Real Filter\nopen scoped ENNReal Topology\n\nvariable {Ω F : Type*} {mΩ : MeasurableSpace Ω}\n  [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]\n  {P : Measure Ω} [IsProbabilityMeasure P]\n  {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F} {T : ℕ} {H g : Ω → ℝ} {γ : ℝ}\n\ntheorem general_discrete_exponential_hedge_duality\n    (hγ : 0 < γ)\n    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t))\n    (hg : g ∈ entropicHedgeDomain P (tradedGainsSubmodule 𝓕 S T) H γ)\n    (hmin : IsMinOn (fun k ↦ entropicRisk (H - k) P γ)\n      (entropicHedgeDomain P (tradedGainsSubmodule 𝓕 S T) H γ) g)\n    (hI : ∀ t ≤ T, Integrable (S t) (P.tilted fun ω ↦ γ * (H - g) ω))\n    (hH : Integrable H (P.tilted fun ω ↦ γ * (H - g) ω))\n    (hmom : ∀ k ∈ tradedGainsSubmodule 𝓕 S T,\n      0 ∈ interior (integrableExpSet k (P.tilted fun ω ↦ γ * (H - g) ω))) :\n    let R := P.tilted fun ω ↦ γ * (H - g) ω\n    IsEMM 𝓕 P S T R ∧ klDiv R P ≠ ∞ ∧\n      (∫ ω, H ω ∂R) - γ⁻¹ * (klDiv R P).toReal =\n        hedgedEntropicRisk P (tradedGainsSubmodule 𝓕 S T) H γ ∧\n      IsGreatest ((fun Q ↦ (∫ ω, H ω ∂Q) - γ⁻¹ * (klDiv Q P).toReal) ''\n        {Q | IsEMM 𝓕 P S T Q ∧ klDiv Q P ≠ ∞ ∧ Integrable H Q})\n        (hedgedEntropicRisk P (tradedGainsSubmodule 𝓕 S T) H γ) :=\n  MathFinLib.exponentialHedge_duality_tradedGains_of_isMinOn hγ hS hg hmin hI hH hmom\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §7.4",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "An arbitrary measurable state space and a finite trading horizon. In addition to attainment and discount-price adaptation, the residual tilt integrates the prices and claim, and each trading direction has an exponential moment on a neighborhood of zero under that tilt."
+      }
+    },
+    {
+      "id": "mf-finite-minimum-entropy-pricing-law",
+      "name": "Unique Minimum-Entropy Pricing Law",
+      "description": "The set of finite-entropy pricing probabilities has a unique minimum-Kullback–Leibler-divergence law.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialIndifference\n\nopen MathFinLib MeasureTheory InformationTheory ProbabilityTheory Real Filter\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] {G : Submodule ℝ (Ω → ℝ)}\n  {q H : Ω → ℝ} {γ : ℝ}\n\ntheorem finite_minimum_entropy_pricing_law\n    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G)\n    (hpos : ∀ ω, 0 < q ω) :\n    ∃! R, R ∈ finiteEntropyPricingMeasuresForGains P G ∧\n      IsMinOn (fun Q ↦ (klDiv Q P).toReal) (finiteEntropyPricingMeasuresForGains P G) R :=\n  MathFinLib.existsUnique_minimumEntropyPricingMeasure_of_finite hP hq hpos\n"
+      },
+      "metadata": {
+        "reference": "M. Nutz, J. Wiesel and L. Zhao, Martingale Schrödinger Bridges and Optimal Semistatic Portfolios, Propositions 1.1–1.2",
+        "citations": [
+          {
+            "key": "NutzWieselZhao2023",
+            "locator": "Propositions 1.1–1.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "A gain subspace of a finite measurable market with full physical support and a strictly positive pricing probability. The minimum is over probability laws integrating and annihilating gains."
+      }
+    },
+    {
+      "id": "mf-exponential-indifference-utility-equation",
+      "name": "The Exponential Seller’s Indifference Equation",
+      "description": "The incoming cash that equalizes the optimized exponential utilities with and without the liability is the difference of optimized entropic risks.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialHedging\n\nopen MathFinLib MeasureTheory InformationTheory ProbabilityTheory Real Filter\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} [MeasurableSpace Ω] {P Q : Measure Ω}\n  {G : Submodule ℝ (Ω → ℝ)} {H g : Ω → ℝ} {γ : ℝ}\n\ntheorem exponential_indifference_utility_equation\n    [IsProbabilityMeasure P] (hγ : 0 < γ) {x m : ℝ}\n    (hH : IsLeast ((fun g ↦ entropicRisk (H - g) P γ) '' entropicHedgeDomain P G H γ)\n      (hedgedEntropicRisk P G H γ))\n    (h0 : IsLeast ((fun g ↦ entropicRisk (-g) P γ) '' entropicHedgeDomain P G 0 γ)\n      (hedgedEntropicRisk P G 0 γ)) :\n    m = exponentialSellerPrice P G H γ ↔ ∃ u,\n      IsGreatest ((fun g ↦ ∫ ω, caraUtility γ (x + m + g ω - H ω) ∂P) ''\n        entropicHedgeDomain P G H γ) u ∧\n      IsGreatest ((fun g ↦ ∫ ω, caraUtility γ (x + g ω) ∂P) ''\n        entropicHedgeDomain P G 0 γ) u :=\n  MathFinLib.eq_exponentialSellerPrice_iff hγ hH h0\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §7.4",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "An arbitrary measurable state space with attained primal optima on the two exponential-moment domains, and positive risk aversion. Initial capital is arbitrary."
+      }
+    },
+    {
+      "id": "mf-finite-exponential-hedge-bounds",
+      "name": "Hedging and Martingale Bounds for Indifference Prices",
+      "description": "The subhedging capital bounds the bid from below, the superhedging capital bounds the ask from above, and a finite-entropy pricing law values the claim between the two.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialIndifference\n\nopen MathFinLib MeasureTheory InformationTheory ProbabilityTheory Real Filter\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] {G : Submodule ℝ (Ω → ℝ)}\n  {q H : Ω → ℝ} {γ : ℝ}\n\ntheorem finite_exponential_hedge_bounds\n    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G)\n    (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) :\n    ∃ R ∈ finiteEntropyPricingMeasuresForGains P G,\n      -superhedgingPriceForGains G (-H) ≤ exponentialBuyerPrice P G H γ ∧\n      exponentialBuyerPrice P G H γ ≤ (∫ ω, H ω ∂R) ∧\n      (∫ ω, H ω ∂R) ≤ exponentialSellerPrice P G H γ ∧\n      exponentialSellerPrice P G H γ ≤ superhedgingPriceForGains G H := by\n  obtain ⟨R, hR, hI⟩ :=\n    MathFinLib.exponentialBuyerPrice_le_price_le_exponentialSellerPrice hP hq hpos hγ\n  exact ⟨R, hR,\n    MathFinLib.neg_superhedgingPriceForGains_neg_le_exponentialBuyerPrice hP hq hpos hγ,\n    (hI H).1, (hI H).2,\n    MathFinLib.exponentialSellerPrice_le_superhedgingPriceForGains hP hq hpos hγ⟩\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §7.4",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite measurable states, positive physical and pricing vectors and positive risk aversion. All payoffs and prices are discounted."
+      }
+    },
+    {
+      "id": "mf-finite-exponential-replication-price",
+      "name": "Exponential Indifference Prices of Replicated Payoffs",
+      "description": "For a payoff attainable at a given capital, the buyer’s and seller’s indifference prices equal that capital.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialIndifference\n\nopen MathFinLib MeasureTheory InformationTheory ProbabilityTheory Real Filter\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] {G : Submodule ℝ (Ω → ℝ)}\n  {q H : Ω → ℝ} {γ : ℝ}\n\ntheorem finite_exponential_replication_price\n    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G)\n    (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ)\n    {x : ℝ} (hH : H ∈ wealthsFromGains G x) :\n    exponentialBuyerPrice P G H γ = x ∧ exponentialSellerPrice P G H γ = x :=\n  MathFinLib.exponentialIndifferencePrices_of_mem_wealthsFromGains hP hq hpos hγ hH\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §7.4",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite measurable states, full physical support and a strictly positive pricing probability. Replication means membership in the attainable terminal wealth set."
+      }
+    },
+    {
+      "id": "mf-finite-exponential-position-scaling",
+      "name": "Position Scaling of Exponential Indifference Prices",
+      "description": "The seller’s price of a positive multiple of a claim equals the same multiple of the unit price with risk aversion multiplied by the position size.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialIndifference\n\nopen MathFinLib MeasureTheory InformationTheory ProbabilityTheory Real Filter\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] {G : Submodule ℝ (Ω → ℝ)}\n  {q H : Ω → ℝ} {γ : ℝ}\n\ntheorem finite_exponential_position_scaling\n    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G)\n    (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) {a : ℝ} (ha : 0 < a) :\n    exponentialSellerPrice P G (a • H) γ = a * exponentialSellerPrice P G H (a * γ) :=\n  MathFinLib.exponentialSellerPrice_smul hP hq hpos hγ ha\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §7.4",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite states, positive physical and pricing weights, positive risk aversion and positive position size. The gain subspace permits the corresponding rescaling of trades."
+      }
+    },
+    {
+      "id": "mf-finite-exponential-indifference-zero-risk-aversion",
+      "name": "Exponential Indifference Prices at Vanishing Risk Aversion",
+      "description": "At vanishing positive risk aversion, bid and ask converge to the expectation under the minimum-entropy pricing law.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialIndifference\n\nopen MathFinLib MeasureTheory InformationTheory ProbabilityTheory Real Filter\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] {G : Submodule ℝ (Ω → ℝ)}\n  {q H : Ω → ℝ} {γ : ℝ}\n\ntheorem finite_exponential_indifference_zero_risk_aversion\n    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G) (hpos : ∀ ω, 0 < q ω) :\n    ∃ R ∈ finiteEntropyPricingMeasuresForGains P G,\n      IsMinOn (fun Q ↦ (klDiv Q P).toReal) (finiteEntropyPricingMeasuresForGains P G) R ∧\n      ∀ H : Ω → ℝ,\n        Tendsto (fun γ ↦ exponentialBuyerPrice P G H γ) (𝓝[>] 0) (𝓝 (∫ ω, H ω ∂R)) ∧\n          Tendsto (fun γ ↦ exponentialSellerPrice P G H γ) (𝓝[>] 0) (𝓝 (∫ ω, H ω ∂R)) :=\n  MathFinLib.exists_tendsto_exponentialIndifferencePrices_zero hP hq hpos\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §7.4",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite states with full physical support and a strictly positive pricing probability. The same minimum-entropy law serves every discounted payoff."
+      }
+    },
+    {
+      "id": "mf-finite-exponential-indifference-infinite-risk-aversion",
+      "name": "Exponential Indifference Prices at Infinite Risk Aversion",
+      "description": "At increasing risk aversion the buyer and seller prices tend to the subhedging and superhedging capitals.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialIndifference\n\nopen MathFinLib MeasureTheory InformationTheory ProbabilityTheory Real Filter\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] {G : Submodule ℝ (Ω → ℝ)}\n  {q H : Ω → ℝ} {γ : ℝ}\n\ntheorem finite_exponential_indifference_infinite_risk_aversion\n    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G)\n    (hpos : ∀ ω, 0 < q ω) :\n    Tendsto (fun γ ↦ exponentialBuyerPrice P G H γ) atTop\n        (𝓝 (-superhedgingPriceForGains G (-H))) ∧\n      Tendsto (fun γ ↦ exponentialSellerPrice P G H γ) atTop\n        (𝓝 (superhedgingPriceForGains G H)) :=\n  ⟨MathFinLib.tendsto_exponentialBuyerPrice_atTop hP hq hpos,\n    MathFinLib.tendsto_exponentialSellerPrice_atTop hP hq hpos⟩\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §7.4",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite states with full physical support and a strictly positive pricing probability. The subhedging capital is the negative of the superhedging capital of the negative claim."
+      }
     }
   ]
 }

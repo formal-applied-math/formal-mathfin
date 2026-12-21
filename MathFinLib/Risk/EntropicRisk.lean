@@ -68,6 +68,8 @@ against `acceptableUnderUtility`, which works on finite weights `p i = P {i}`.
   position `X` is `−ρ_a(−X)`.
 * `integral_sub_inv_mul_klDiv_le_entropicRisk`, `isGreatest_entropicRisk_dual`: the dual
   representation `ρ_γ(X) = max_Q (E_Q[X] − γ⁻¹ H(Q | P))`.
+* `entropicRisk_sub_dual_eq_klDiv_tilted`: the Gibbs gap equals relative entropy against the tilt,
+  divided by risk aversion.
 
 ## References
 
@@ -276,28 +278,65 @@ open scoped ENNReal
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}
   {γ : ℝ}
 
+/-- For the Esscher tilt of the loss, the relative entropy is finite and the Gibbs bound
+is attained. The loss must be integrable under the tilt as well as exponentially integrable
+under the reference law. -/
+theorem klDiv_tilted_ne_top_and_eq_entropicRisk (hγ : 0 < γ)
+    (hX : Integrable (fun ω ↦ exp (γ * X ω)) P)
+    (hXt : Integrable X (P.tilted fun ω ↦ γ * X ω)) :
+    let Q := P.tilted fun ω ↦ γ * X ω
+    klDiv Q P ≠ ∞ ∧
+      (∫ ω, X ω ∂Q) - γ⁻¹ * (klDiv Q P).toReal = entropicRisk X P γ := by
+  dsimp only
+  have : IsProbabilityMeasure (P.tilted fun ω ↦ γ * X ω) := isProbabilityMeasure_tilted hX
+  have hfm : AEMeasurable (fun ω ↦ γ * X ω) P :=
+    (Real.measurable_log.comp_aemeasurable hX.aemeasurable).congr
+      (ae_of_all _ fun ω ↦ by simp [Real.log_exp])
+  have hac := tilted_absolutelyContinuous P fun ω ↦ γ * X ω
+  have hll : llr (P.tilted fun ω ↦ γ * X ω) P =ᵐ[P.tilted fun ω ↦ γ * X ω]
+      fun ω ↦ γ * X ω - log (∫ z, exp (γ * X z) ∂P) := by
+    filter_upwards [hac.ae_le (llr_tilted_left (Measure.AbsolutelyContinuous.refl P) hX hfm),
+      hac.ae_le (llr_self P)] with ω h1 h2
+    simp [h1, h2]
+  have hfQ : Integrable (fun ω ↦ γ * X ω) (P.tilted fun ω ↦ γ * X ω) :=
+    hXt.const_mul γ
+  refine ⟨klDiv_ne_top hac ((integrable_congr hll).2 (hfQ.sub (integrable_const _))), ?_⟩
+  rw [toReal_klDiv_of_measure_eq hac (by rw [measure_univ, measure_univ]),
+    integral_congr_ae hll, integral_sub hfQ (integrable_const _), integral_const, probReal_univ,
+    one_smul, integral_const_mul, entropicRisk, mul_sub, ← mul_assoc, inv_mul_cancel₀ hγ.ne',
+    one_mul, sub_sub_cancel]
+
+/-- The gap in Gibbs' variational inequality is the relative entropy against the Esscher
+tilt, divided by risk aversion. In particular, the gap can vanish only for the tilt. -/
+theorem entropicRisk_sub_dual_eq_klDiv_tilted (hγ : 0 < γ)
+    (hX : Integrable (fun ω ↦ exp (γ * X ω)) P) {Q : Measure Ω} [IsProbabilityMeasure Q]
+    (hQ : klDiv Q P ≠ ∞) (hXQ : Integrable X Q) :
+    let R := P.tilted fun ω ↦ γ * X ω
+    klDiv Q R ≠ ∞ ∧
+      entropicRisk X P γ - ((∫ ω, X ω ∂Q) - γ⁻¹ * (klDiv Q P).toReal) =
+        γ⁻¹ * (klDiv Q R).toReal := by
+  dsimp only
+  obtain ⟨hQP, hllr⟩ := klDiv_ne_top_iff.1 hQ
+  have hfQ : Integrable (fun ω ↦ γ * X ω) Q := hXQ.const_mul γ
+  have : IsProbabilityMeasure (P.tilted fun ω ↦ γ * X ω) := isProbabilityMeasure_tilted hX
+  have hQt : Q ≪ P.tilted fun ω ↦ γ * X ω := hQP.trans (absolutelyContinuous_tilted hX)
+  refine ⟨klDiv_ne_top hQt (integrable_llr_tilted_right hQP hfQ hllr hX), ?_⟩
+  rw [toReal_klDiv_of_measure_eq hQt (by rw [measure_univ, measure_univ]),
+    integral_llr_tilted_right hQP hfQ hX hllr, integral_const_mul,
+    toReal_klDiv_of_measure_eq hQP (by rw [measure_univ, measure_univ]), entropicRisk]
+  field_simp
+  ring
+
 /-- **Gibbs' variational inequality** for the entropic risk: for every probability measure `Q`
 with finite relative entropy against `P` and `X` integrable under `Q`,
-`E_Q[X] − γ⁻¹ H(Q | P) ≤ ρ_γ(X)`. It is Gibbs' inequality `H(Q | P̃) ≥ 0` for the Esscher tilt
-`P̃ ∝ exp (γ X) P`, since `H(Q | P̃) = H(Q | P) − γ E_Q[X] + log E_P[exp (γ X)]`. -/
+`E_Q[X] − γ⁻¹ H(Q | P) ≤ ρ_γ(X)`. -/
 theorem integral_sub_inv_mul_klDiv_le_entropicRisk (hγ : 0 < γ)
     (hX : Integrable (fun ω ↦ exp (γ * X ω)) P) {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : klDiv Q P ≠ ∞) (hXQ : Integrable X Q) :
-    ∫ ω, X ω ∂Q - γ⁻¹ * (klDiv Q P).toReal ≤ entropicRisk X P γ := by
-  obtain ⟨hQP, hllr⟩ := klDiv_ne_top_iff.1 hQ
-  have hfQ : Integrable (fun ω ↦ γ * X ω) Q := hXQ.const_mul γ
-  haveI : IsProbabilityMeasure (P.tilted fun ω ↦ γ * X ω) := isProbabilityMeasure_tilted hX
-  have hQt : Q ≪ P.tilted fun ω ↦ γ * X ω := hQP.trans (absolutelyContinuous_tilted hX)
-  have h0 := integral_llr_add_sub_measure_univ_nonneg hQt
-    (integrable_llr_tilted_right (f := fun ω ↦ γ * X ω) hQP hfQ hllr hX)
-  rw [integral_llr_tilted_right (f := fun ω ↦ γ * X ω) hQP hfQ hX hllr, integral_const_mul] at h0
-  simp only [probReal_univ] at h0
-  rw [toReal_klDiv_of_measure_eq hQP (by rw [measure_univ, measure_univ]), entropicRisk]
-  calc ∫ ω, X ω ∂Q - γ⁻¹ * ∫ ω, llr Q P ω ∂Q
-      = γ⁻¹ * (γ * ∫ ω, X ω ∂Q - ∫ ω, llr Q P ω ∂Q) := by
-        rw [mul_sub, ← mul_assoc, inv_mul_cancel₀ hγ.ne', one_mul]
-    _ ≤ γ⁻¹ * log (∫ ω, exp (γ * X ω) ∂P) :=
-        mul_le_mul_of_nonneg_left (by linarith) (inv_nonneg.2 hγ.le)
+    (∫ ω, X ω ∂Q) - γ⁻¹ * (klDiv Q P).toReal ≤ entropicRisk X P γ := by
+  apply sub_nonneg.1
+  rw [(entropicRisk_sub_dual_eq_klDiv_tilted hγ hX hQ hXQ).2]
+  exact mul_nonneg (inv_nonneg.2 hγ.le) ENNReal.toReal_nonneg
 
 /-- **The dual representation of the entropic risk**: `ρ_γ(X)` is the largest value of
 `E_Q[X] − γ⁻¹ H(Q | P)` over the probability measures `Q` with finite relative entropy against
@@ -310,26 +349,11 @@ theorem isGreatest_entropicRisk_dual (hγ : 0 < γ) (hX : Integrable (fun ω ↦
     IsGreatest {r | ∃ Q : Measure Ω, IsProbabilityMeasure Q ∧ klDiv Q P ≠ ∞ ∧ Integrable X Q ∧
         r = ∫ ω, X ω ∂Q - γ⁻¹ * (klDiv Q P).toReal} (entropicRisk X P γ) := by
   refine ⟨?_, ?_⟩
-  · haveI : IsProbabilityMeasure (P.tilted fun ω ↦ γ * X ω) := isProbabilityMeasure_tilted hX
-    have hfm : AEMeasurable (fun ω ↦ γ * X ω) P :=
-      (Real.measurable_log.comp_aemeasurable hX.aemeasurable).congr
-        (ae_of_all _ fun ω ↦ by simp [Real.log_exp])
-    have hac := tilted_absolutelyContinuous P fun ω ↦ γ * X ω
-    have hll : llr (P.tilted fun ω ↦ γ * X ω) P =ᵐ[P.tilted fun ω ↦ γ * X ω]
-        fun ω ↦ γ * X ω - log (∫ z, exp (γ * X z) ∂P) := by
-      filter_upwards [hac.ae_le (llr_tilted_left (Measure.AbsolutelyContinuous.refl P) hX hfm),
-        hac.ae_le (llr_self P)] with ω h1 h2
-      simp [h1, h2]
-    have hfQ : Integrable (fun ω ↦ γ * X ω) (P.tilted fun ω ↦ γ * X ω) := hXt.const_mul γ
-    have hK : klDiv (P.tilted fun ω ↦ γ * X ω) P ≠ ∞ :=
-      klDiv_ne_top hac ((integrable_congr hll).2 (hfQ.sub (integrable_const _)))
-    refine ⟨P.tilted fun ω ↦ γ * X ω, inferInstance, hK, hXt, ?_⟩
-    rw [toReal_klDiv_of_measure_eq hac (by rw [measure_univ, measure_univ]),
-      integral_congr_ae hll, integral_sub hfQ (integrable_const _), integral_const, probReal_univ,
-      one_smul, integral_const_mul, entropicRisk, mul_sub, ← mul_assoc, inv_mul_cancel₀ hγ.ne',
-      one_mul, sub_sub_cancel]
+  · have : IsProbabilityMeasure (P.tilted fun ω ↦ γ * X ω) := isProbabilityMeasure_tilted hX
+    obtain ⟨hK, heq⟩ := klDiv_tilted_ne_top_and_eq_entropicRisk hγ hX hXt
+    exact ⟨P.tilted fun ω ↦ γ * X ω, inferInstance, hK, hXt, heq.symm⟩
   · rintro r ⟨Q, hQ, hK, hXQ, rfl⟩
-    haveI := hQ
+    have := hQ
     exact integral_sub_inv_mul_klDiv_le_entropicRisk hγ hX hK hXQ
 
 /-- On a finite probability space the dual representation of the entropic risk holds with no

@@ -1,0 +1,99 @@
+/-
+Copyright (c) 2026 Raphael Coelho. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Raphael Coelho
+-/
+module
+
+public import MathFinLib.Pricing.SuperhedgingDuality
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+
+/-!
+# Pricing vectors and terminal wealth of a gains subspace
+
+A finite-state trading model can be specified by its subspace of attainable zero-cost gains.
+Pricing probabilities annihilate this subspace. At a fixed initial capital, attainable terminal
+wealth is the translation of the gains subspace by the initial cash position.
+
+## Main definitions
+
+* `pricingProbVectorsForGains`: the probability vectors under which every gain has mean zero.
+* `wealthsFromGains`: the attainable terminal wealths from a given initial capital.
+
+## Main results
+
+* `pricingProbVectorsForGains_span_range`: for a matrix of spanning gains, the pricing
+  probabilities are its martingale probability vectors.
+* `sum_mul_eq_capital_of_mem_wealthsFromGains`: every pricing probability values an attainable
+  wealth at its initial capital.
+
+## References
+
+* [H. Föllmer and A. Schied, *Stochastic Finance: An Introduction in Discrete Time*][FollmerSchied],
+  §1.1, §1.3.
+
+## Tags
+
+attainable gains, budget set, martingale probability vector, MSC 91G10, JEL G12
+-/
+
+@[expose] public section
+
+namespace MathFinLib
+
+open scoped Matrix
+
+variable {Ω ι : Type*}
+
+/-- Nonnegative weights summing to one and pricing every gain in `G` at zero. -/
+def pricingProbVectorsForGains [Fintype Ω] (G : Submodule ℝ (Ω → ℝ)) : Set (Ω → ℝ) :=
+  {q | (∀ ω, 0 ≤ q ω) ∧ (∑ ω, q ω = 1) ∧ ∀ g ∈ G, ∑ ω, q ω * g ω = 0}
+
+/-- The terminal wealths attainable by adding a zero-cost gain to the initial capital. -/
+def wealthsFromGains (G : Submodule ℝ (Ω → ℝ)) (w : ℝ) : Set (Ω → ℝ) :=
+  {X | X - (fun _ ↦ w) ∈ G}
+
+theorem mem_wealthsFromGains_iff {G : Submodule ℝ (Ω → ℝ)} {w : ℝ} {X : Ω → ℝ} :
+    X ∈ wealthsFromGains G w ↔ ∃ g ∈ G, X = fun ω ↦ w + g ω := by
+  change X - (fun _ ↦ w) ∈ G ↔ _
+  constructor
+  · intro h
+    refine ⟨_, h, funext fun ω ↦ ?_⟩
+    change X ω = w + (X ω - w)
+    ring
+  · rintro ⟨g, hg, rfl⟩
+    convert hg using 1
+    ext ω
+    exact add_sub_cancel_left w (g ω)
+
+/-- Holding only cash is feasible at any initial capital. -/
+theorem const_mem_wealthsFromGains (G : Submodule ℝ (Ω → ℝ)) (w : ℝ) :
+    (fun _ ↦ w) ∈ wealthsFromGains G w := by
+  change (fun _ ↦ w) - (fun _ ↦ w) ∈ G
+  rw [sub_self]
+  exact G.zero_mem
+
+variable [Fintype Ω]
+
+/-- Zero price for each row is equivalent to zero price for every gain in the row span. -/
+theorem pricingProbVectorsForGains_span_range (z : Matrix ι Ω ℝ) :
+    pricingProbVectorsForGains (Submodule.span ℝ (Set.range z.row)) = martingaleProbVectors z := by
+  ext q
+  have hspan : Submodule.span ℝ (Set.range z.row) ≤ LinearMap.ker (dotProductBilin ℝ ℝ q) ↔
+      ∀ i, q ⬝ᵥ z i = 0 := by
+    rw [Submodule.span_le, Set.range_subset_iff]
+    rfl
+  change (_ ∧ _ ∧ Submodule.span ℝ (Set.range z.row) ≤ LinearMap.ker (dotProductBilin ℝ ℝ q)) ↔
+    (_ ∧ _ ∧ ∀ i, q ⬝ᵥ z i = 0)
+  rw [hspan]
+
+/-- Every pricing probability values a wealth attainable at capital `w` at exactly `w`. -/
+theorem sum_mul_eq_capital_of_mem_wealthsFromGains {G : Submodule ℝ (Ω → ℝ)}
+    {q X : Ω → ℝ} {w : ℝ} (hq : q ∈ pricingProbVectorsForGains G)
+    (hX : X ∈ wealthsFromGains G w) :
+    ∑ ω, q ω * X ω = w := by
+  have h := hq.2.2 _ hX
+  simpa only [Pi.sub_apply, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul,
+    hq.2.1, one_mul, sub_eq_zero] using h
+
+end MathFinLib

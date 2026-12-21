@@ -7,13 +7,14 @@ module
 
 public import MathFinLib.Pricing.FTAP.FTAPDiscrete
 public import MathFinLib.Pricing.FTAP.FTAPMultiState
+public import MathFinLib.Pricing.FTAP.PricingProbVectorsForGains
 
 /-!
 # The subspace of traded gains in discrete time
 
-Bounded predictable trading gains form a real subspace. On a finite state space, an adapted
-discounted price process is a martingale up to the horizon whenever every traded gain has mean
-zero. Trading a fixed vector of holdings on one event for one period tests the set-integral
+Bounded predictable trading gains form a real subspace. An adapted integrable discounted
+price process is a martingale up to the horizon whenever every traded gain has mean zero.
+Trading a fixed vector of holdings on one event for one period tests the set-integral
 identity for that step. This characterisation gives the finite-state first FTAP for vector prices.
 
 ## Main definitions
@@ -23,6 +24,7 @@ identity for that step. This characterisation gives the finite-state first FTAP 
 
 ## Main results
 
+* `martingale_min_of_integral_tradedGainsSubmodule_eq_zero_of_integrable`
 * `martingale_min_of_integral_tradedGainsSubmodule_eq_zero`
 * `isEMM_iff_integral_tradedGainsSubmodule_eq_zero`
 * `ftap_finite_tradedGains`
@@ -101,19 +103,21 @@ theorem emmPriceRange_bounded [CompleteSpace F] [Finite Ω] [MeasurableSingleton
 
 section Martingale
 
-variable [CompleteSpace F] [Finite Ω] [MeasurableSingletonClass Ω]
-  {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F} {T : ℕ} {P Q : Measure Ω}
+variable [CompleteSpace F] {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F} {T : ℕ}
+  {P Q : Measure Ω}
 
-/-- A finite measure annihilating all traded gains makes an adapted price a martingale up to the
+/-- Zero value for all traded gains makes an adapted, integrable price a martingale up to the
 horizon. Single-period indicator holdings recover the martingale set-integral identities. -/
-theorem martingale_min_of_integral_tradedGainsSubmodule_eq_zero [IsFiniteMeasure Q]
-    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t))
+theorem martingale_min_of_integral_tradedGainsSubmodule_eq_zero_of_integrable [IsFiniteMeasure Q]
+    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) (hI : ∀ t ≤ T, Integrable (S t) Q)
     (hFair : ∀ g ∈ tradedGainsSubmodule 𝓕 S T, ∫ ω, g ω ∂Q = 0) :
     Martingale (fun t ↦ S (min t T)) 𝓕 Q := by
   classical
-  refine martingale_min_of_condExp_succ hS (fun _ _ ↦ Integrable.of_finite) fun t ht ↦ ?_
-  refine ae_eq_condExp_of_forall_setIntegral_eq (𝓕.le t) Integrable.of_finite
-    (fun _ _ _ ↦ Integrable.of_finite) (fun A hA _ ↦ ?_) (hS t ht.le).aestronglyMeasurable
+  refine martingale_min_of_condExp_succ hS hI fun t ht ↦ ?_
+  have hi₀ := hI t ht.le
+  have hi₁ := hI (t + 1) ht
+  refine ae_eq_condExp_of_forall_setIntegral_eq (𝓕.le t) hi₁
+    (fun _ _ _ ↦ hi₀.integrableOn) (fun A hA _ ↦ ?_) (hS t ht.le).aestronglyMeasurable
   let Δ : Ω → F := fun ω ↦ S (t + 1) ω - S t ω
   have hzero : ∫ ω in A, Δ ω ∂Q = 0 := by
     apply (inner_self_eq_zero (𝕜 := ℝ)).1
@@ -138,11 +142,21 @@ theorem martingale_min_of_integral_tradedGainsSubmodule_eq_zero [IsFiniteMeasure
     have h := hFair _ (martingaleTransform_mem_tradedGains hpred hbdd)
     rw [hgain, integral_indicator (𝓕.le t A hA)] at h
     exact ((innerSL ℝ v).integral_comp_comm
-      (μ := Q.restrict A) (φ := Δ) Integrable.of_finite).symm.trans h
+      (μ := Q.restrict A) (φ := Δ) ((hi₁.sub hi₀).integrableOn)).symm.trans h
   rw [show (∫ ω in A, Δ ω ∂Q) =
     (∫ ω in A, S (t + 1) ω ∂Q) - ∫ ω in A, S t ω ∂Q from
-    integral_sub Integrable.of_finite Integrable.of_finite] at hzero
+    integral_sub hi₁.integrableOn hi₀.integrableOn] at hzero
   exact (sub_eq_zero.mp hzero).symm
+
+variable [Finite Ω] [MeasurableSingletonClass Ω]
+
+/-- On a finite state space, integrability of the price is automatic. -/
+theorem martingale_min_of_integral_tradedGainsSubmodule_eq_zero [IsFiniteMeasure Q]
+    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t))
+    (hFair : ∀ g ∈ tradedGainsSubmodule 𝓕 S T, ∫ ω, g ω ∂Q = 0) :
+    Martingale (fun t ↦ S (min t T)) 𝓕 Q :=
+  martingale_min_of_integral_tradedGainsSubmodule_eq_zero_of_integrable hS
+    (fun _ _ ↦ Integrable.of_finite) hFair
 
 /-- Given equivalence with the reference law, zero pricing of all traded gains characterises an
 equivalent martingale measure on a finite state space. -/
@@ -176,6 +190,22 @@ theorem exists_isEMM_real_singleton_tradedGainsSubmodule
   intro g hg
   rw [integral_fintype Integrable.of_finite]
   simpa only [hmass, smul_eq_mul] using hFair g hg
+
+/-- Singleton masses of an equivalent martingale measure price every traded gain at zero. -/
+theorem IsEMM.mem_pricingProbVectorsForGains {Q : Measure Ω} (hQ : IsEMM 𝓕 P S T Q) :
+    (fun ω ↦ Q.real {ω}) ∈ pricingProbVectorsForGains (tradedGainsSubmodule 𝓕 S T) := by
+  have := hQ.isProb
+  refine ⟨fun _ ↦ measureReal_nonneg, by simp, fun g hg ↦ ?_⟩
+  simpa only [integral_fintype (hQ.integrable_and_integral_gains hg).1, smul_eq_mul] using
+    (hQ.integrable_and_integral_gains hg).2
+
+omit [Fintype Ω] [MeasurableSingletonClass Ω] [CompleteSpace F] in
+/-- An equivalent martingale measure assigns positive mass to every state charged by
+the physical law. -/
+theorem IsEMM.positive_state_weights {Q : Measure Ω} (hQ : IsEMM 𝓕 P S T Q)
+    (hP : ∀ ω, 0 < P {ω}) (ω : Ω) : 0 < Q.real {ω} :=
+  have := hQ.isProb
+  ENNReal.toReal_pos (fun h ↦ (hP ω).ne' (hQ.ac' h)) (measure_ne_top _ _)
 
 omit [Fintype Ω] in
 /-- The finite-state first FTAP for an adapted discounted price in a real Hilbert space. -/

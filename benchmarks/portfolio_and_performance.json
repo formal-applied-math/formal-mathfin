@@ -1861,6 +1861,406 @@
         "formalization_status": "full",
         "formalization_scope": "The snippet proves the finite-sample Sharpe bridge and the CAGR log identity. BacktestStatistics.lean also proves annualized-volatility rescaling and identities for the boundary values of the totalized formulas. The results are deterministic and do not give a sampling distribution or standard error."
       }
+    },
+    {
+      "id": "mf-finite-gains-budget",
+      "name": "Pricing Budget for an Attainable Wealth",
+      "description": "Any probability vector that gives zero value to all gains prices a terminal wealth attainable at fixed capital at that capital.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.PricingProbVectorsForGains\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\n\ntheorem finite_gains_budget {G : Submodule ℝ (Ω → ℝ)}\n    {q X : Ω → ℝ} {w : ℝ} (hq : q ∈ pricingProbVectorsForGains G)\n    (hX : X ∈ wealthsFromGains G w) :\n    ∑ ω, q ω * X ω = w :=\n  MathFinLib.sum_mul_eq_capital_of_mem_wealthsFromGains hq hX\n"
+      },
+      "metadata": {
+        "chapter": 1,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., De Gruyter (2016), §1.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§1.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite state space with a cash position and a linear subspace of zero-cost gains."
+      }
+    },
+    {
+      "id": "mf-finite-utility-marginal-pricing",
+      "name": "Utility Optimality and Marginal-Utility Pricing",
+      "description": "A feasible wealth for concave utility on an open statewise domain is optimal exactly when the physical weights times its marginal utility, normalized to sum to one, give zero value to every gain.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteGainUtility\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\n\ntheorem finite_utility_marginal_pricing [Nonempty Ω]\n    (hD : IsOpen D) (hc : ConcaveOn ℝ D u) (hp : ∀ ω, 0 < p ω)\n    (hu : ∀ ω, 0 < deriv u (X ω))\n    (hX : X ∈ wealthsFromGains G w ∩ {Y | ∀ ω, Y ω ∈ D}) :\n    IsMaxOn (fun Y ↦ expectedUtility Finset.univ (u ∘ Y) p)\n      (wealthsFromGains G w ∩ {Y | ∀ ω, Y ω ∈ D}) X ↔\n      marginalUtilityPricingVector p u X ∈ pricingProbVectorsForGains G :=\n  MathFinLib.isMaxOn_expectedUtility_iff_mem_pricingProbVectorsForGains hD hc hp hu hX\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., De Gruyter (2016), §3.1",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite nonempty state space, positive physical weights, an open utility domain, and positive derivatives at the candidate wealth. Attainability uses a fixed cash capital and a linear gain subspace."
+      }
+    },
+    {
+      "id": "mf-finite-strict-utility-unique-wealth",
+      "name": "Uniqueness of Optimal Terminal Wealth",
+      "description": "Any two utility-maximizing attainable wealths at the same capital coincide when utility is strictly concave and every physical state weight is positive.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteGainUtility\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\n\ntheorem finite_strict_utility_unique_wealth (hc : StrictConcaveOn ℝ D u)\n    (hp : ∀ ω, 0 < p ω)\n    (hX : X ∈ wealthsFromGains G w ∩ {Y | ∀ ω, Y ω ∈ D})\n    (hY : Y ∈ wealthsFromGains G w ∩ {Y | ∀ ω, Y ω ∈ D})\n    (hXmax : IsMaxOn (fun Z ↦ expectedUtility Finset.univ (u ∘ Z) p)\n      (wealthsFromGains G w ∩ {Y | ∀ ω, Y ω ∈ D}) X)\n    (hYmax : IsMaxOn (fun Z ↦ expectedUtility Finset.univ (u ∘ Z) p)\n      (wealthsFromGains G w ∩ {Y | ∀ ω, Y ω ∈ D}) Y) :\n    X = Y :=\n  MathFinLib.eq_of_isMaxOn_expectedUtility hc hp hX hY hXmax hYmax\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., De Gruyter (2016), §3.1",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite state space. The common statewise utility domain is convex by strict concavity. The conclusion concerns wealths, so redundant portfolios may still have different holdings."
+      }
+    },
+    {
+      "id": "mf-finite-utility-attained-dual",
+      "name": "Attained Utility Duality on a Gains Subspace",
+      "description": "An attainable utility optimum is the minimum cost of statewise affine utility majorants whose slopes are a positive scalar times pricing probabilities divided by the physical weights.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteGainUtility\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\n\ntheorem finite_utility_attained_dual [Nonempty Ω]\n    (hD : IsOpen D) (hc : ConcaveOn ℝ D u) (hp : ∀ ω, 0 < p ω)\n    (hu : ∀ ω, 0 < deriv u (X ω))\n    (hX : X ∈ wealthsFromGains G w ∩ {Y | ∀ ω, Y ω ∈ D})\n    (hmax : IsMaxOn (fun Y ↦ expectedUtility Finset.univ (u ∘ Y) p)\n      (wealthsFromGains G w ∩ {Y | ∀ ω, Y ω ∈ D}) X) :\n    IsLeast {v | ∃ (q : Ω → ℝ) (l : ℝ) (a : Ω → ℝ),\n      q ∈ pricingProbVectorsForGains G ∧ 0 < l ∧\n        (∀ ω x, x ∈ D → u x ≤ a ω + (l * q ω / p ω) * x) ∧\n        v = l * w + ∑ ω, p ω * a ω}\n      (expectedUtility Finset.univ (u ∘ X) p) :=\n  MathFinLib.isLeast_expectedUtility_affine_bounds hD hc hp hu hX hmax\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., De Gruyter (2016), §3.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite nonempty state space and open concave utility domain. The optimizer is assumed and has positive marginal utility in every state. The dual uses explicit affine majorants and the smallest bound is attained by the tangent at the optimum."
+      }
+    },
+    {
+      "id": "mf-finite-utility-minus-infinity-existence",
+      "name": "Positive Optimum with Utility Unbounded Below at Zero",
+      "description": "Positive wealth maximizing expected utility exists with a strictly positive pricing vector, positive initial wealth and a continuous utility that goes to minus infinity at zero.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteGainUtilityExistence\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\nopen Filter\nopen scoped Topology\n\ntheorem finite_utility_minus_infinity_existence\n    (hp : ∀ ω, 0 < p ω) (hu : ContinuousOn u (Ioi 0))\n    (hbot : Tendsto u (𝓝[>] (0 : ℝ)) atBot)\n    (hq : q ∈ pricingProbVectorsForGains G) (hqpos : ∀ ω, 0 < q ω) (hw : 0 < w) :\n    ∃ X ∈ wealthsFromGains G w ∩ {Y | ∀ ω, 0 < Y ω},\n      IsMaxOn (fun Y ↦ expectedUtility Finset.univ (u ∘ Y) p)\n        (wealthsFromGains G w ∩ {Y | ∀ ω, 0 < Y ω}) X :=\n  MathFinLib.exists_isMaxOn_expectedUtility_of_tendsto_atBot hp hu hbot hq hqpos hw\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., De Gruyter (2016), §3.1, §3.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1, §3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite state space and strictly positive physical weights. The maximization compares strictly positive attainable wealths. There is no differentiability or concavity assumption for this existence statement."
+      }
+    },
+    {
+      "id": "mf-finite-utility-infinite-boundary-slope",
+      "name": "Positive Optimum with Infinite Right Secant Slope",
+      "description": "A continuous concave utility on nonnegative wealth with infinite right slope at zero attains its maximum over the nonnegative budget set at positive wealth in every state.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteGainUtilityExistence\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\nopen Filter\nopen scoped Topology\n\ntheorem finite_utility_infinite_boundary_slope\n    (hp : ∀ ω, 0 < p ω) (hcu : ConcaveOn ℝ (Ici 0) u) (hu : ContinuousOn u (Ici 0))\n    (hboundary : Tendsto (fun x ↦ (u x - u 0) / x) (𝓝[>] (0 : ℝ)) atTop)\n    (hq : q ∈ pricingProbVectorsForGains G) (hqpos : ∀ ω, 0 < q ω) (hw : 0 < w) :\n    ∃ X ∈ wealthsFromGains G w ∩ {Y | ∀ ω, 0 < Y ω},\n      IsMaxOn (fun Y ↦ expectedUtility Finset.univ (u ∘ Y) p)\n        (wealthsFromGains G w ∩ {Y | ∀ ω, 0 ≤ Y ω}) X :=\n  MathFinLib.exists_isMaxOn_expectedUtility_of_infinite_slope hp hcu hu hboundary hq hqpos hw\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., De Gruyter (2016), §3.1, §3.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1, §3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite state space, positive physical weights, positive initial capital and a positive pricing vector. The slope hypothesis is a right limit of the secant from zero, with a finite utility at zero."
+      }
+    },
+    {
+      "id": "mf-finite-utility-inada-existence",
+      "name": "Positive Optimal Wealth under the Inada Limit at Zero",
+      "description": "A continuous concave utility on nonnegative wealth, differentiable on positive wealth and with derivative tending to infinity at zero, attains an interior maximum over the nonnegative budget set.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteGainUtilityExistence\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\nopen Filter\nopen scoped Topology\n\ntheorem finite_utility_inada_existence\n    (hp : ∀ ω, 0 < p ω) (hcu : ConcaveOn ℝ (Ici 0) u) (hu : ContinuousOn u (Ici 0))\n    (hd : ∀ x > 0, DifferentiableAt ℝ u x) (hinada : Tendsto (deriv u) (𝓝[>] (0 : ℝ)) atTop)\n    (hq : q ∈ pricingProbVectorsForGains G) (hqpos : ∀ ω, 0 < q ω) (hw : 0 < w) :\n    ∃ X ∈ wealthsFromGains G w ∩ {Y | ∀ ω, 0 < Y ω},\n      IsMaxOn (fun Y ↦ expectedUtility Finset.univ (u ∘ Y) p)\n        (wealthsFromGains G w ∩ {Y | ∀ ω, 0 ≤ Y ω}) X :=\n  MathFinLib.exists_isMaxOn_expectedUtility_of_inada hp hcu hu hd hinada hq hqpos hw\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., De Gruyter (2016), §3.1, §3.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1, §3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite state space, positive physical weights, positive initial capital and a positive pricing vector. The boundary utility has a finite continuous value and only the Inada limit at zero is needed."
+      }
+    },
+    {
+      "id": "mf-finite-sqrt-utility-positive-optimum",
+      "name": "Positive Optimal Wealth under Square-Root Utility",
+      "description": "A square-root investor with positive capital in a finite gains market with a positive pricing vector attains maximum utility at a positive wealth.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteGainUtilityExistence\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\n\ntheorem finite_sqrt_utility_positive_optimum (hp : ∀ ω, 0 < p ω)\n    (hq : q ∈ pricingProbVectorsForGains G) (hqpos : ∀ ω, 0 < q ω) (hw : 0 < w) :\n    ∃ X ∈ wealthsFromGains G w ∩ {Y | ∀ ω, 0 < Y ω},\n      IsMaxOn (fun Y ↦ expectedUtility Finset.univ (Real.sqrt ∘ Y) p)\n        (wealthsFromGains G w ∩ {Y | ∀ ω, 0 ≤ Y ω}) X :=\n  MathFinLib.exists_isMaxOn_sqrtUtility hp hq hqpos hw\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., De Gruyter (2016), §3.1, §3.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1, §3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite state space with positive physical weights. The optimization compares all attainable statewise nonnegative terminal wealths."
+      }
+    },
+    {
+      "id": "mf-finite-log-optimal-wealth",
+      "name": "Existence and Uniqueness of Finite-Market Log-Optimal Wealth",
+      "description": "Positive initial capital, full-support physical weights and a strictly positive pricing probability give a unique positive wealth maximizing log utility among attainable positive wealths.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteLogUtility\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\n\ntheorem finite_log_optimal_wealth (hp : ∀ ω, 0 < p ω)\n    (hq : q ∈ pricingProbVectorsForGains G) (hqpos : ∀ ω, 0 < q ω) (hw : 0 < w) :\n    ∃! X : Ω → ℝ, X ∈ wealthsFromGains G w ∩ {Y | ∀ ω, 0 < Y ω} ∧\n      IsMaxOn (fun Y ↦ expectedUtility Finset.univ (Real.log ∘ Y) p)\n        (wealthsFromGains G w ∩ {Y | ∀ ω, 0 < Y ω}) X :=\n  MathFinLib.existsUnique_isMaxOn_logUtility hp hq hqpos hw\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., De Gruyter (2016), §3.1",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite state space and a linear subspace of zero-cost gains. The result covers incomplete markets and redundant securities."
+      }
+    },
+    {
+      "id": "mf-finite-log-optimal-reciprocal-pricing",
+      "name": "Log Optimality and Reciprocal Wealth Pricing",
+      "description": "A feasible positive wealth is log-optimal exactly when initial wealth times physical state weights divided by terminal wealth is a pricing probability vector.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteLogUtility\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\n\ntheorem finite_log_optimal_reciprocal_pricing [Nonempty Ω]\n    (hp : ∀ ω, 0 < p ω) (hsum : ∑ ω, p ω = 1)\n    (hX : X ∈ wealthsFromGains G w ∩ {Y | ∀ ω, 0 < Y ω}) :\n    IsMaxOn (fun Y ↦ expectedUtility Finset.univ (Real.log ∘ Y) p)\n      (wealthsFromGains G w ∩ {Y | ∀ ω, 0 < Y ω}) X ↔\n      (fun ω ↦ p ω * w / X ω) ∈ pricingProbVectorsForGains G :=\n  MathFinLib.isMaxOn_logUtility_iff_mem_pricingProbVectorsForGains hp hsum hX\n"
+      },
+      "metadata": {
+        "chapter": 5,
+        "reference": "J. B. Long Jr., The numeraire portfolio, Journal of Financial Economics 26 (1990), 29–69, pp. 29–69",
+        "citations": [
+          {
+            "key": "Long1990",
+            "locator": "pp. 29–69"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite nonempty state space with positive normalized physical weights. The vector determined by the optimum prices available gains. Other pricing vectors may exist."
+      }
+    },
+    {
+      "id": "mf-finite-log-terminal-numeraire",
+      "name": "Physical Numéraire Pricing at a Finite-Market Log Optimum",
+      "description": "The physical expectation of any attainable payoff divided by the optimal terminal wealth equals its initial price divided by the capital of the log investor.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteLogUtility\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\n\ntheorem finite_log_terminal_numeraire [Nonempty Ω]\n    (hp : ∀ ω, 0 < p ω) (hsum : ∑ ω, p ω = 1) (hw : 0 < w)\n    (hX : X ∈ wealthsFromGains G w ∩ {Z | ∀ ω, 0 < Z ω})\n    (hmax : IsMaxOn (fun Z ↦ expectedUtility Finset.univ (Real.log ∘ Z) p)\n      (wealthsFromGains G w ∩ {Z | ∀ ω, 0 < Z ω}) X)\n    (hY : Y ∈ wealthsFromGains G v) :\n    ∑ ω, p ω * (Y ω / X ω) = v / w :=\n  MathFinLib.sum_div_logOptimal_eq_capital_div hp hsum hw hX hmax hY\n"
+      },
+      "metadata": {
+        "chapter": 5,
+        "reference": "J. B. Long Jr., The numeraire portfolio, Journal of Financial Economics 26 (1990), 29–69, pp. 29–69",
+        "citations": [
+          {
+            "key": "Long1990",
+            "locator": "pp. 29–69"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite nonempty state space. The optimal wealth and its initial capital are positive and the physical weights are normalized. The attainable comparison payoff may be signed."
+      }
+    },
+    {
+      "id": "mf-finite-complete-log-optimal-formula",
+      "name": "Complete-Market Log-Optimal Wealth Formula",
+      "description": "When cash and zero-cost gains span every state, the attainable log-optimal wealth at positive capital is capital times the ratio of physical to pricing probability in each state.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteLogUtility\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\n\ntheorem finite_complete_log_optimal_formula [Nonempty Ω]\n    (hp : ∀ ω, 0 < p ω) (hsum : ∑ ω, p ω = 1) (hw : 0 < w)\n    (hspan : G ⊔ ℝ ∙ (1 : Ω → ℝ) = ⊤) (hq : q ∈ pricingProbVectorsForGains G)\n    (hqpos : ∀ ω, 0 < q ω) :\n    let X := fun ω ↦ w * p ω / q ω\n    X ∈ wealthsFromGains G w ∩ {Y | ∀ ω, 0 < Y ω} ∧\n      IsMaxOn (fun Y ↦ expectedUtility Finset.univ (Real.log ∘ Y) p)\n        (wealthsFromGains G w ∩ {Y | ∀ ω, 0 < Y ω}) X :=\n  MathFinLib.isMaxOn_logUtility_of_complete hp hsum hw hspan hq hqpos\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., De Gruyter (2016), §3.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite nonempty state space, full support and a pricing probability. The proof checks attainability from the price budget and then the normalized marginal-utility condition."
+      }
+    },
+    {
+      "id": "mf-finite-portfolio-wealth-budget",
+      "name": "Fixed-Budget Portfolios and the Gains Subspace",
+      "description": "With a traded unit bond, the vectors attainable at a fixed capital are exactly the terminal payoffs of portfolios costing that capital.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FinitePortfolioUtility\n\nopen MathFinLib MeasureTheory Set\nopen scoped NNReal\n\nvariable {N K : ℕ} {A : Fin K → Fin N → ℝ} {pr : Fin K → ℝ} {w : ℝ}\n\ntheorem finite_portfolio_wealth_budget {b : Fin K}\n    (hb : pr b = 1) (hAb : ∀ ω, A b ω = 1) {X : Fin N → ℝ} :\n    X ∈ wealthsFromGains\n      (Submodule.span ℝ (Set.range (fun i ω ↦ A i ω - pr i))) w ↔\n    ∃ θ, portfolioCost pr θ = w ∧ portfolioPayoff A θ = X :=\n  MathFinLib.mem_wealthsFromGains_excessPayoffs_iff hb hAb\n"
+      },
+      "metadata": {
+        "chapter": 1,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., De Gruyter (2016), §1.1",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§1.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite payoff matrix and price vector. The gains subspace is the span of the rows of terminal payoffs minus their initial prices."
+      }
+    },
+    {
+      "id": "mf-finite-log-optimal-portfolio-payoff",
+      "name": "Terminal Payoff of a Log-Optimal Portfolio",
+      "description": "In a finite arbitrage-free market with a unit bond, a positive budget-feasible log-optimal portfolio payoff exists and is unique.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FinitePortfolioUtility\n\nopen MathFinLib MeasureTheory Set\nopen scoped NNReal\n\nvariable {N K : ℕ} {A : Fin K → Fin N → ℝ} {pr : Fin K → ℝ} {w : ℝ}\n\ntheorem finite_log_optimal_portfolio_payoff [NeZero N] {p : Fin N → ℝ} {b : Fin K}\n    (hb : pr b = 1) (hAb : ∀ ω, A b ω = 1)\n    (hp : ∀ ω, 0 < p ω) (hw : 0 < w)\n    (hNA : ¬ HasArbitrageMultiState (fun i ω ↦ A i ω - pr i)) :\n    ∃! X : Fin N → ℝ, ∃ θ, portfolioCost pr θ = w ∧ portfolioPayoff A θ = X ∧\n      (∀ ω, 0 < X ω) ∧ IsMaxOn (portfolioUtility p Real.log A)\n        {θ' | portfolioCost pr θ' = w ∧ ∀ ω, 0 < portfolioPayoff A θ' ω} θ :=\n  MathFinLib.existsUnique_logOptimal_portfolioPayoff hb hAb hp hw hNA\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., De Gruyter (2016), §3.1",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One-period payoff matrix with one asset paying and costing one, positive initial capital and full-support physical weights. The holdings realizing the unique payoff can be nonunique."
+      }
+    },
+    {
+      "id": "mf-finite-complete-optimal-market-sdf",
+      "name": "Complete-Market Stochastic Discount Factor at a Global Log Optimum",
+      "description": "At a positive log-optimal portfolio in a complete finite market, the stochastic discount factor of any pricing measure is initial wealth divided by the terminal portfolio payoff.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FinitePortfolioUtility\n\nopen MathFinLib MeasureTheory Set\nopen scoped NNReal\n\nvariable {N K : ℕ} {A : Fin K → Fin N → ℝ} {pr : Fin K → ℝ} {w : ℝ}\nopen MathFinLib.Contracts\n\ntheorem finite_complete_optimal_market_sdf [NeZero N]\n    {M : Market (Fin K) (Fin N)} [IsProbabilityMeasure M.P] {T : ℝ≥0} {Q : Measure (Fin N)}\n    (hQ : M.IsPricingMeasure T Q) {n₀ : ℝ} (hS : M.IsFiniteComplete T n₀ pr)\n    (hw : 0 < w) {θ : Fin K → ℝ} (hθ : portfolioCost pr θ = w)\n    (hpos : ∀ ω, 0 < portfolioPayoff (fun j ↦ M.asset j T) θ ω)\n    (hmax : IsMaxOn\n      (fun η ↦ ∫ ω, Real.log (portfolioPayoff (fun j ↦ M.asset j T) η ω) ∂M.P)\n      {η | portfolioCost pr η = w ∧ ∀ ω, 0 < portfolioPayoff (fun j ↦ M.asset j T) η ω} θ)\n    (ω : Fin N) :\n    M.sdf Q T ω = w / portfolioPayoff (fun j ↦ M.asset j T) θ ω :=\n  MathFinLib.Market.IsPricingMeasure.sdf_eq_div_of_isMaxOn_logUtility hQ hS hw hθ hpos hmax ω\n"
+      },
+      "metadata": {
+        "chapter": 5,
+        "reference": "J. B. Long Jr., The numeraire portfolio, Journal of Financial Economics 26 (1990), 29–69, pp. 29–69",
+        "citations": [
+          {
+            "key": "Long1990",
+            "locator": "pp. 29–69"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The existing finite complete Market API supplies full support, deterministic initial prices and numéraire, and spanning. The global maximization only compares fixed-cost portfolios that pay strictly positive terminal wealth."
+      }
+    },
+    {
+      "id": "mf-finite-dynamic-log-marginal-emm",
+      "name": "The Equivalent Martingale Measure Selected by Dynamic Log Utility",
+      "description": "A positive log-optimal terminal wealth from positive capital selects an equivalent martingale measure whose singleton masses are physical masses times initial wealth divided by optimal terminal wealth.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteDynamicUtility\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\n\nvariable {Ω F : Type*} [mΩ : MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n  [Finite Ω] [Nonempty Ω] [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]\n  {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F} {T : ℕ} {P : Measure Ω} [IsProbabilityMeasure P]\n  {w : ℝ} {X : Ω → ℝ}\n\ntheorem finite_dynamic_log_marginal_emm\n    (hS : ∀ n ≤ T, StronglyMeasurable[𝓕 n] (S n)) (hP : ∀ ω, 0 < P {ω}) (hw : 0 < w)\n    (hX : X ∈ wealthsFromGains (tradedGainsSubmodule 𝓕 S T) w ∩ {Y | ∀ ω, 0 < Y ω})\n    (hmax : IsMaxOn (fun Y ↦ ∫ ω, Real.log (Y ω) ∂P)\n      (wealthsFromGains (tradedGainsSubmodule 𝓕 S T) w ∩ {Y | ∀ ω, 0 < Y ω}) X) :\n    ∃ Q, IsEMM 𝓕 P S T Q ∧ ∀ ω, Q.real {ω} = P.real {ω} * w / X ω :=\n  MathFinLib.exists_isEMM_of_dynamicLogOptimal hS hP hw hX hmax\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., De Gruyter (2016), §3.1, §5.2",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1, §5.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite full-support state space, finite horizon, real Hilbert-space discounted price, and the actual gains of bounded predictable strategies. Every terminal payoff is integrable under the finite measures used."
+      }
+    },
+    {
+      "id": "mf-finite-dynamic-log-optimal-ftap",
+      "name": "Dynamic No-Arbitrage and a Unique Log-Optimal Wealth",
+      "description": "No arbitrage in a finite market with full-support physical law is equivalent to the existence of a unique positive terminal wealth maximizing log utility at a given positive initial capital.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteDynamicUtility\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\n\nvariable {Ω F : Type*} [mΩ : MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n  [Finite Ω] [Nonempty Ω] [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]\n  {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F} {T : ℕ} {P : Measure Ω} [IsProbabilityMeasure P]\n  {w : ℝ} {X : Ω → ℝ}\n\ntheorem finite_dynamic_log_optimal_ftap\n    (hS : ∀ n ≤ T, StronglyMeasurable[𝓕 n] (S n)) (hP : ∀ ω, 0 < P {ω}) (hw : 0 < w) :\n    NoArbitrage 𝓕 P S T ↔ ∃! X,\n      X ∈ wealthsFromGains (tradedGainsSubmodule 𝓕 S T) w ∩ {Y | ∀ ω, 0 < Y ω} ∧\n      IsMaxOn (fun Y ↦ ∫ ω, Real.log (Y ω) ∂P)\n        (wealthsFromGains (tradedGainsSubmodule 𝓕 S T) w ∩ {Y | ∀ ω, 0 < Y ω}) X :=\n  MathFinLib.noArbitrage_iff_existsUnique_dynamicLogOptimal hS hP hw\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., De Gruyter (2016), §3.1, §5.2",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1, §5.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite full-support state space and horizon. Prices are adapted and discounted in a real Hilbert space. The feasible wealths come from bounded predictable strategies with constant initial capital."
+      }
+    },
+    {
+      "id": "mf-finite-dynamic-log-numeraire",
+      "name": "Physical Wealth-Ratio Martingales from the Dynamic Log Optimum",
+      "description": "A predictable strategy attaining the positive log optimum has positive wealth through the horizon, and every bounded predictable trading wealth divided by it is a physical martingale once frozen at the horizon.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteDynamicUtility\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\n\nvariable {Ω F : Type*} [mΩ : MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n  [Finite Ω] [Nonempty Ω] [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]\n  {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F} {T : ℕ} {P : Measure Ω} [IsProbabilityMeasure P]\n  {w : ℝ} {X : Ω → ℝ}\n\ntheorem finite_dynamic_log_numeraire\n    (hS : ∀ n ≤ T, StronglyMeasurable[𝓕 n] (S n)) (hP : ∀ ω, 0 < P {ω}) (hw : 0 < w)\n    {φ : ℕ → Ω → F} (hφ : ∀ n < T, StronglyMeasurable[𝓕 n] (φ (n + 1)))\n    (hbφ : ∃ K : ℝ, ∀ n ≤ T, ∀ ω, ‖φ n ω‖ ≤ K)\n    (hpos : ∀ ω, 0 < w + martingaleTransform φ S T ω)\n    (hmax : IsMaxOn (fun Y ↦ ∫ ω, Real.log (Y ω) ∂P)\n      (wealthsFromGains (tradedGainsSubmodule 𝓕 S T) w ∩ {Y | ∀ ω, 0 < Y ω})\n        (fun ω ↦ w + martingaleTransform φ S T ω)) :\n    (∀ n ≤ T, ∀ ω, 0 < w + martingaleTransform φ S n ω) ∧\n    ∀ (v : ℝ) (ψ : ℕ → Ω → F),\n      (∀ n < T, StronglyMeasurable[𝓕 n] (ψ (n + 1))) →\n      (∃ K : ℝ, ∀ n ≤ T, ∀ ω, ‖ψ n ω‖ ≤ K) →\n      Martingale (fun n ω ↦ (v + martingaleTransform ψ S (min n T) ω) /\n        (w + martingaleTransform φ S (min n T) ω)) 𝓕 P :=\n  MathFinLib.martingale_div_dynamicLogOptimal hS hP hw hφ hbφ hpos hmax\n"
+      },
+      "metadata": {
+        "chapter": 5,
+        "reference": "J. B. Long Jr., The numeraire portfolio, Journal of Financial Economics 26 (1990), 29–69, pp. 29–69",
+        "citations": [
+          {
+            "key": "Long1990",
+            "locator": "pp. 29–69"
+          },
+          {
+            "key": "FollmerSchied",
+            "locator": "§5.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite full-support state space and horizon, positive initial capital, real Hilbert-space discounted prices and bounded predictable strategies. The log optimum is restricted to strictly positive terminal wealths."
+      }
     }
   ]
 }

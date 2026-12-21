@@ -15,6 +15,7 @@ public import MathFinLibExamples.Applications.BrownianBarrier
 public import MathFinLibExamples.Applications.BrownianDigital
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.ChainLadderReserve
+public import MathFinLibExamples.Applications.CompleteLogMarket
 public import MathFinLibExamples.Applications.ContinuousTrading
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CreditCorrelation
@@ -22,7 +23,11 @@ public import MathFinLibExamples.Applications.DelbaenStress
 public import MathFinLibExamples.Applications.DependenceCalibration
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DynamicHedge
+public import MathFinLibExamples.Applications.ExponentialIndifference
 public import MathFinLibExamples.Applications.FilteredItoGains
+public import MathFinLibExamples.Applications.FiniteDynamicLog
+public import MathFinLibExamples.Applications.FiniteUtilityMarket
+public import MathFinLibExamples.Applications.GaussianExponentialHedge
 public import MathFinLibExamples.Applications.GaussianRiskReport
 public import MathFinLibExamples.Applications.HJMBondFinancing
 public import MathFinLibExamples.Applications.LocalItoEnergy
@@ -65,6 +70,8 @@ Each application states what the library supplies and what it does not.
   Black–Scholes market, with static bounds.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
   certified against the real chain ladder.
+* `Applications.CompleteLogMarket`: computes the optimal wealth and state-price density of a
+  complete two-state market.
 * `Applications.ContinuousTrading`: finance the call hedge with predictable stock and bank
   holdings and compare it with a position in the stock.
 * `Applications.CounterpartyRisk`: the effect of coupling default and exposure at the same CDS
@@ -79,8 +86,16 @@ Each application states what the library supplies and what it does not.
   maturity.
 * `Applications.DynamicHedge`: the least cost of hedging a call contingent on the first move in a
   two-period market with six terminal states.
+* `Applications.ExponentialIndifference`: calculates a seller’s price for a digital, compares it
+  with stock delivery and checks both limits in risk aversion.
 * `Applications.FilteredItoGains`: a tracking error and a gain barrier under more information, and
   a stopped payoff with a random initial state.
+* `Applications.FiniteDynamicLog`: rebalances a portfolio and prices cash in units of the optimal
+  portfolio at two nodes.
+* `Applications.FiniteUtilityMarket`: solves a three-state investment problem with redundant
+  stocks, prices a digital under two laws and clears the market for two investors.
+* `Applications.GaussianExponentialHedge`: identifies the minimum-entropy martingale law of a
+  Gaussian futures market and computes the entropy.
 * `Applications.GaussianRiskReport`: VaR, expected shortfall and the diversification benefit of a
   two-position Gaussian book.
 * `Applications.HJMBondFinancing`: buy a zero-coupon bond with a bank loan in the zero-volatility

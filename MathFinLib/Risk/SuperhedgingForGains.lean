@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Risk.Superhedging
-public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import MathFinLib.Pricing.FTAP.PricingProbVectorsForGains
 
 /-!
 # Finite-state superhedging from a subspace of gains
@@ -15,11 +15,12 @@ A finite-state trading model specifies a subspace of attainable zero-cost gains.
 basis of this subspace can be read as the rows of an excess-return matrix. Both the
 superhedging capitals and the pricing probability vectors depend only on the span of
 those rows. This applies one-period superhedging duality to gains from any trading horizon.
+The definition `pricingProbVectorsForGains` from `Pricing/FTAP/PricingProbVectorsForGains`
+gives the probabilities under which every gain has mean zero.
 
 ## Main definitions
 
 * `superhedgingPriceForGains`: the infimum of capitals that dominate the claim after trading.
-* `pricingProbVectorsForGains`: probability vectors under which every gain has mean zero.
 
 ## Main results
 
@@ -55,10 +56,6 @@ omit [Fintype Ω] in
 noncomputable def superhedgingPriceForGains (G : Submodule ℝ (Ω → ℝ)) (Y : Ω → ℝ) : ℝ :=
   sInf {x | ∃ g ∈ G, ∀ ω, Y ω ≤ x + g ω}
 
-/-- Nonnegative weights summing to one and pricing every gain in `G` at zero. -/
-def pricingProbVectorsForGains (G : Submodule ℝ (Ω → ℝ)) : Set (Ω → ℝ) :=
-  {q | (∀ ω, 0 ≤ q ω) ∧ (∑ ω, q ω = 1) ∧ ∀ g ∈ G, ∑ ω, q ω * g ω = 0}
-
 section Matrix
 
 omit [Fintype Ω] in
@@ -75,18 +72,6 @@ theorem superhedgingPriceForGains_eq_superhedgingPrice [Fintype ι]
     exact ⟨θ, h⟩
   · rintro ⟨θ, hθ⟩
     exact ⟨θ ᵥ* z, ⟨θ, rfl⟩, hθ⟩
-
-/-- Zero price for each row is equivalent to zero price for every gain in the row span. -/
-theorem pricingProbVectorsForGains_span_range (z : Matrix ι Ω ℝ) :
-    pricingProbVectorsForGains (Submodule.span ℝ (Set.range z.row)) = martingaleProbVectors z := by
-  ext q
-  have hspan : Submodule.span ℝ (Set.range z.row) ≤ LinearMap.ker (dotProductBilin ℝ ℝ q) ↔
-      ∀ i, q ⬝ᵥ z i = 0 := by
-    rw [Submodule.span_le, Set.range_subset_iff]
-    rfl
-  change (_ ∧ _ ∧ Submodule.span ℝ (Set.range z.row) ≤ LinearMap.ker (dotProductBilin ℝ ℝ q)) ↔
-    (_ ∧ _ ∧ ∀ i, q ⬝ᵥ z i = 0)
-  rw [hspan]
 
 end Matrix
 

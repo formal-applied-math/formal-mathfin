@@ -522,6 +522,7 @@ public import MathFinLib.Pricing.PricingKernel
 public import MathFinLib.Pricing.FTAP.FTAPMultiState
 public import MathFinLib.Pricing.FTAP.FTAPDiscrete
 public import MathFinLib.Pricing.FTAP.TradedGainsSubmodule
+public import MathFinLib.Pricing.FTAP.PricingProbVectorsForGains
 public import MathFinLib.Pricing.VarianceOptimalHedge
 public import MathFinLib.Pricing.AttainableClaims
 public import MathFinLib.Pricing.FTAP.FTAPComplete
@@ -1286,6 +1287,10 @@ public import MathFinLib.Probability.Analysis.ConcaveAddLe
 public import MathFinLib.Risk.Choquet
 public import MathFinLib.Risk.DistortionRisk
 public import MathFinLib.Risk.EntropicRisk
+public import MathFinLib.Risk.ExponentialHedging
+public import MathFinLib.Risk.FiniteExponentialHedging
+public import MathFinLib.Risk.DiscreteExponentialHedging
+public import MathFinLib.Risk.ExponentialIndifference
 public import MathFinLib.Risk.LawInvariance
 public import MathFinLib.Risk.Credit.BernoulliMixture
 public import MathFinLib.Risk.Credit.CreditMetrics
@@ -1362,6 +1367,11 @@ public import MathFinLib.Choice.Utility.RiskAversion
 public import MathFinLib.Choice.Utility.CertaintyEquivalent
 public import MathFinLib.Choice.Utility.StochasticDominance
 public import MathFinLib.Choice.Utility.StatePriceDensity
+public import MathFinLib.Choice.Utility.FiniteGainUtility
+public import MathFinLib.Choice.Utility.FiniteGainUtilityExistence
+public import MathFinLib.Choice.Utility.FiniteLogUtility
+public import MathFinLib.Choice.Utility.FinitePortfolioUtility
+public import MathFinLib.Choice.Utility.FiniteDynamicUtility
 public import MathFinLib.Choice.Utility.MarketMarginalUtility
 -- QRM bridges: equicorrelation, Gaussian VaR/ES-optimal = Markowitz portfolios, the HHI
 -- systematic floor, and the square-root-of-time rule for GBM losses

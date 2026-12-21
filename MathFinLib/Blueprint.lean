@@ -75,6 +75,7 @@ import MathFinLib.Pricing.Girsanov
 import MathFinLib.Probability.Brownian.SDE.SDEExistence
 import MathFinLib.Probability.Brownian.Ito.StochasticFubini
 import MathFinLib.Pricing.FTAP.NoArbitrageLocal
+import MathFinLib.Pricing.FTAP.PricingProbVectorsForGains
 import MathFinLib.Pricing.FTAP.DensityPasting
 import MathFinLib.Pricing.FTAP.DalangMortonWillinger
 import MathFinLib.Models.BlackScholes.BlackScholesPhysical
@@ -128,6 +129,8 @@ import MathFinLib.Insurance.BuhlmannCredibility
 import MathFinLib.Insurance.ChainLadder
 import MathFinLib.Choice.Utility.StatePriceDensity
 import MathFinLib.Choice.Utility.CertaintyEquivalent
+import MathFinLib.Choice.Utility.FiniteDynamicUtility
+import MathFinLib.Choice.Utility.FinitePortfolioUtility
 import MathFinLib.Choice.Utility.StochasticDominance
 import MathFinLib.Choice.Portfolio.StochasticDiscountFactor
 import MathFinLib.Choice.Portfolio.MarketSDF
@@ -315,8 +318,10 @@ import MathFinLib.Risk.Credit.OneFactorMerton
 import MathFinLib.Risk.Credit.TrancheLeg
 import MathFinLib.Risk.Credit.VasicekIRB
 import MathFinLib.Risk.Delbaen
+import MathFinLib.Risk.DiscreteExponentialHedging
 import MathFinLib.Risk.Elicitability
 import MathFinLib.Risk.Expectile
+import MathFinLib.Risk.ExponentialIndifference
 import MathFinLib.Risk.Spectral
 import MathFinLib.Risk.ExposureMeasures
 import MathFinLib.Risk.GaussianExpectedShortfall
@@ -1597,6 +1602,15 @@ attribute [blueprint "def:emm"
   (statement := /-- $Q$ is a probability measure equivalent to $P$ under which the price $S$,
   frozen at the horizon $T$ ($t \mapsto S_{\min(t,T)}$), is a martingale for the filtration. -/)]
   MathFinLib.IsEMM
+
+attribute [blueprint "def:finite-gain-pricing"
+  (title := "Pricing probabilities for a finite gains subspace")
+  (uses := ["def:emm"])
+  (statement := /-- The pricing probability vectors on a finite state space have nonnegative
+  weights summing to one and give zero expectation to every available zero-cost gain.
+  The pricing probabilities of a spanning excess-return matrix give the same set
+  (`pricingProbVectorsForGains_span_range`). -/)]
+  MathFinLib.pricingProbVectorsForGains
 
 attribute [blueprint "thm:forward-measure"
   (title := "Forward measure")
@@ -4068,6 +4082,49 @@ attribute [blueprint "thm:expected-utility-integral"
   $\sum_{i \in s} p_i u_i$ is $\int u \, d\mu$ for $\mu = \sum_{i \in s} p_i \delta_i$
   (`Measure.ofWeights s p`). -/)]
   MathFinLib.expectedUtility_eq_integral
+
+attribute [blueprint "thm:finite-utility-marginal-pricing"
+  (title := "Optimal utility in a finite gains market is equivalent to marginal-utility pricing")
+  (uses := ["def:finite-gain-pricing", "def:expected-utility"])
+  (statement := /-- In a finite nonempty state space with positive physical weights, an
+  attainable wealth on an open statewise domain of a concave utility is optimal exactly when
+  its normalized weighted positive marginal utilities give a pricing probability vector.
+  Strict concavity yields uniqueness of wealth. -/)]
+  MathFinLib.isMaxOn_expectedUtility_iff_mem_pricingProbVectorsForGains
+
+attribute [blueprint "thm:finite-utility-affine-duality"
+  (title := "Statewise affine dual bounds attain the finite utility optimum")
+  (uses := ["thm:finite-utility-marginal-pricing"])
+  (statement := /-- Suppose an interior attainable wealth maximizes expected concave utility
+  with positive marginal utility in each state. The optimal value minimizes affine utility
+  majorant costs over the pricing probability vectors and positive multipliers. The tangent
+  at the optimum supplies the intercepts and gives equality. -/)]
+  MathFinLib.isLeast_expectedUtility_affine_bounds
+
+attribute [blueprint "thm:finite-log-optimal-wealth"
+  (title := "A finite gains market admits a unique positive log-optimal wealth")
+  (uses := ["def:finite-gain-pricing", "def:expected-utility"])
+  (statement := /-- With positive physical weights, positive capital and a strictly positive
+  pricing vector, a finite gains market admits a unique wealth maximizing expected log utility
+  among the attainable positive wealths. Redundant holdings can produce the same wealth. -/)]
+  MathFinLib.existsUnique_isMaxOn_logUtility
+
+attribute [blueprint "thm:finite-dynamic-log-optimal-ftap"
+  (title := "Absence of arbitrage is equivalent to unique finite dynamic log-optimal wealth")
+  (uses := ["thm:dmw-ftap", "thm:finite-log-optimal-wealth"])
+  (statement := /-- For an adapted discounted price process on a finite full-support state space
+  and finite horizon, no arbitrage is equivalent to the existence of a unique positive log-optimal
+  terminal wealth from positive cash using bounded predictable trading. -/)]
+  MathFinLib.noArbitrage_iff_existsUnique_dynamicLogOptimal
+
+attribute [blueprint "thm:finite-dynamic-log-numeraire"
+  (title := "The dynamic log optimum is a numéraire under the physical law")
+  (uses := ["thm:change-of-numeraire", "thm:finite-dynamic-log-optimal-ftap"])
+  (statement := /-- An attained positive log-optimal terminal wealth, formed by bounded
+  predictable trading on a finite state space with full support, has a positive wealth
+  process at each date up to the horizon. Every such trading wealth, divided by that process
+  and frozen at the horizon, is a physical martingale. -/)]
+  MathFinLib.martingale_div_dynamicLogOptimal
 -- ===== choice/equilibrium: Equilibrium =====
 
 attribute [blueprint "thm:capm-equilibrium"
@@ -4397,6 +4454,69 @@ attribute [blueprint "thm:entropic-risk-certainty-equivalent"
   (`isConvexRiskMeasure_entropicRisk`) and is not coherent
   (`not_isCoherentRiskMeasure_entropicRisk`: positive homogeneity fails on a fair coin). -/)]
   MathFinLib.acceptableUnderUtility_exp_iff
+
+attribute [blueprint "def:hedged-entropic-risk"
+  (title := "Entropic risk after trading")
+  (uses := ["thm:entropic-risk-certainty-equivalent"])
+  (statement := /-- For a liability $H$, risk aversion $\gamma>0$, and a real subspace $G$ of
+  gains, take the infimum of $\rho_\gamma(H-g)$ over those $g\in G$ for which
+  $e^{\gamma(H-g)}$ is integrable. -/)]
+  MathFinLib.hedgedEntropicRisk
+
+attribute [blueprint "thm:entropic-gibbs-gap"
+  (title := "Relative entropy gap in the Gibbs bound")
+  (uses := ["thm:entropic-risk-certainty-equivalent"])
+  (statement := /-- For $\gamma>0$, suppose $X$ has a finite $\gamma$-exponential moment under
+  $P$ and is integrable under a probability $Q$ of finite relative entropy against $P$.
+  The gap from $E_Q[X]-H(Q\mid P)/\gamma$ to entropic risk is
+  $H(Q\mid P^{\gamma X})/\gamma$, where $P^{\gamma X}$ is the Esscher tilt. -/)]
+  MathFinLib.entropicRisk_sub_dual_eq_klDiv_tilted
+
+attribute [blueprint "thm:finite-exponential-wealth"
+  (title := "Unique optimal terminal wealth for exponential utility")
+  (uses := ["def:expected-utility", "def:finite-gain-pricing"])
+  (statement := /-- In a finite market, assume that the physical law charges every state
+  and a strictly positive probability prices every available gain at zero. At any
+  initial capital and liability, expected exponential utility at positive risk aversion
+  has a unique maximizing terminal wealth after settlement. -/)]
+  MathFinLib.existsUnique_max_caraUtility_wealth_of_finite
+
+attribute [blueprint "thm:discrete-exponential-hedge-duality"
+  (title := "Exponential hedge duality at an attained discrete optimum")
+  (uses := ["def:emm", "def:hedged-entropic-risk", "thm:entropic-gibbs-gap"])
+  (statement := /-- Let an exponential hedge attain the least entropic residual risk
+  over the bounded predictable gains of a finite-horizon discrete market. Assume the
+  adapted discounted prices and the claim are integrable under the residual tilt and
+  that each trading direction has an exponential moment on a neighborhood of zero under
+  that tilt. The tilt is an equivalent martingale law attaining the maximum of
+  $E_Q[H]-H(Q\mid P)/\gamma$ over the finite-entropy equivalent martingale laws
+  integrating the claim. -/)]
+  MathFinLib.exponentialHedge_duality_tradedGains_of_isMinOn
+
+attribute [blueprint "thm:exponential-indifference-equation"
+  (title := "Cash equalizing exponential utility with and without a liability")
+  (uses := ["def:hedged-entropic-risk", "def:expected-utility"])
+  (statement := /-- Given attained optimal entropic risks with and without a liability,
+  the seller's incoming cash makes the two maximized expected exponential utilities
+  equal exactly when it equals the difference of the two optimal risks. -/)]
+  MathFinLib.eq_exponentialSellerPrice_iff
+
+attribute [blueprint "thm:exponential-indifference-low-aversion"
+  (title := "The common indifference price at vanishing risk aversion")
+  (uses := ["thm:exponential-indifference-equation"])
+  (statement := /-- In a finite market with full physical support and a strictly
+  positive pricing probability, the exponential bid and ask converge as
+  $\gamma\downarrow0$ to the value of every claim under the minimum-entropy
+  pricing law. -/)]
+  MathFinLib.exists_tendsto_exponentialIndifferencePrices_zero
+
+attribute [blueprint "thm:exponential-indifference-superhedging-limit"
+  (title := "The seller's high-risk-aversion limit is superhedging")
+  (uses := ["thm:exponential-indifference-equation", "thm:superhedging-duality"])
+  (statement := /-- In a finite market with full physical support and a strictly
+  positive pricing probability, the exponential seller's indifference price tends,
+  as risk aversion increases to infinity, to the least superhedging capital. -/)]
+  MathFinLib.tendsto_exponentialSellerPrice_atTop
 
 attribute [blueprint "thm:risk-measure-families"
   (title := "Entropic, distortion and expectile risk measures")

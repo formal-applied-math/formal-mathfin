@@ -85,13 +85,6 @@ private theorem integral_eq_weighted_sum [Fintype Ω] (Q : Measure Ω) [IsFinite
     (Y : Ω → ℝ) : (∫ ω, Y ω ∂Q) = ∑ ω, Q.real {ω} * Y ω := by
   simpa only [smul_eq_mul] using integral_fintype (f := Y) Integrable.of_finite
 
-private theorem IsEMM.mem_pricingProbVectorsForGains [Fintype Ω] (hQ : IsEMM 𝓕 P S T Q) :
-    (fun ω ↦ Q.real {ω}) ∈ pricingProbVectorsForGains (tradedGainsSubmodule 𝓕 S T) := by
-  have := hQ.isProb
-  refine ⟨fun _ ↦ measureReal_nonneg, by simp, fun g hg ↦ ?_⟩
-  rw [← integral_eq_weighted_sum]
-  exact (hQ.integrable_and_integral_gains hg).2
-
 variable [Finite Ω]
 
 /-- With a martingale probability, the least dynamic superhedging capital is the supremum
@@ -125,12 +118,6 @@ theorem dynamicSuperhedgingPrice_isLUB_martingale
     have hmart := martingale_min_of_integral_tradedGainsSubmodule_eq_zero (Q := Q) hS
       fun g hg ↦ (hvalue g).trans (hq.2.2 g hg)
     exact hb ⟨Q, ⟨hQ, hmart⟩, hvalue Y⟩
-
-omit [CompleteSpace F] [MeasurableSingletonClass Ω] [Finite Ω] in
-private theorem IsEMM.positive_state_weights (hQ : IsEMM 𝓕 P S T Q)
-    (hP : ∀ ω, 0 < P {ω}) (ω : Ω) : 0 < Q.real {ω} :=
-  have := hQ.isProb
-  ENNReal.toReal_pos (fun h ↦ (hP ω).ne' (hQ.ac' h)) (measure_ne_top _ _)
 
 /-- With an equivalent martingale measure and a full-support reference law, the infimum of
 dynamic superhedging capitals equals the supremum over the equivalent martingale measures. -/
