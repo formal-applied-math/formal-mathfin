@@ -276,12 +276,7 @@ $$
 
 The differences compare consecutive market values of debt. They are not separate borrowing transactions. The identity requires no particular financing policy.
 
-**Finite life.** At the end of life $D_T=0$. For $t\lt T$, the last change in the sum is still $-D_{T-1}$. Omitting that change would overstate the tax shield. Substitution gives the firm-value version of Fernández (2004, eq. 12; 2005, eq. 16a):
-
-$$
-V_t^l=V_t^u+\tau D_t
-+\tau\sum_{s=t+1}^{T}\frac{E_t^Q[D_s-D_{s-1}]}{\prod_{j=t}^{s-1}(1+r_{f,j})}.
-$$
+**Finite life.** If the firm is liquidated at $T$, setting $D_T=0$ eliminates the last term outside the sum. The final change in debt, $D_T-D_{T-1}=-D_{T-1}$, remains in the sum. Adding $V_t^u$ to the resulting tax shield gives the firm value in Fernández (2004, eq. 12; 2005, eq. 16a).
 
 As a check, suppose only one period remains. Current debt is 100, the risk-free rate is 5% and the tax rate is 30%. The buyer receives a tax saving of 1.50 next period. The two calculations give
 
