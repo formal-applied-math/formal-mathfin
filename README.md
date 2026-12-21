@@ -70,6 +70,9 @@ the Lean statements of selected results below and describes the scope of each.
   question settled here by Robert Martin's proof.
 - **Jumps and rates.** Merton's jump-diffusion price derived from the model; Vasicek and
   Hull–White bonds, Jamshidian's bond options, swaptions under the annuity measure.
+- **[Discounted cash flow (DCF) valuation.](MathFinLib/Pricing/DCF/README.md)** Conditions under which
+  discounting expected cash flows at the appropriate costs of capital yields the same firm value
+  as risk-neutral valuation, including the APV, FTE, TCF and WACC approaches.
 - **Risk, insurance and choice.** On a finite state space, a coherent risk measure is the supremum
   of expected losses over a set of probability vectors. Lundberg's bound on the probability of
   ruin of a random-walk surplus. The von Neumann–Morgenstern theorem on finitely many outcomes.
