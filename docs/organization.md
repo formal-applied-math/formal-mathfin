@@ -2,7 +2,7 @@
 
 Financial mathematics has one economic object, a **price system**: positions (random payoffs) in
 a market, and the set of **pricing measures** that price them. Its deep theorems say that this one
-set of measures is dual to three different sets of positions. MathFin is organized around that
+set of measures is dual to three different sets of positions. MathFinLib is organized around that
 structure, and it measures, from its own statements, how much of the library actually hangs
 from it. The design and its reasons are in
 [`specs/2026-11-08-chain-design.md`](specs/2026-11-08-chain-design.md); the structure is stated
@@ -23,15 +23,21 @@ in every market with that law.
 The **fundamental theorems** sit on the trunk as well, because they are what makes the pricing
 measures its object rather than an assumption: no arbitrage is the existence of an equivalent
 martingale measure (`ftap_discrete` on a finite space, by Stiemke's lemma;
-`Market.noArbitrage_iff_exists_isPricingMeasure` for one asset on a general space), and on a
+`Market.noArbitrage_iff_exists_isPricingMeasure` for finitely many assets on a fixed grid), and on a
 finite space completeness is its uniqueness (`ftap_two`, whose existence half is the first
 theorem).
+
+The discounted gains of a dividend-paying asset connect the FTAP to the DCF recursion.
+`DCF.priceAt_eq_of_discountedGains` then identifies the ex-payment DCF value with the
+conditional price of a contract representing the remaining payments and continuation value.
+In the semistatic branch, `calibratedMartingaleMeasures` adds a prescribed terminal law to
+the martingale measure, allowing the same measure to price the stock gain and the static payoff.
 
 ## Three dualities of one set of measures
 
 | primal set | what the duality says | in the library |
 |---|---|---|
-| the gains of self-financing strategies | **valuation**: no arbitrage iff a pricing measure exists (FTAP); the superhedging price is the supremum of prices over pricing measures | the FTAP in its discrete forms, for bare price processes; joined to `Market` by one adapter (`DiscreteMarket`) |
+| the gains of self-financing strategies | **valuation**: no arbitrage iff a pricing measure exists (FTAP); the superhedging price is the supremum of prices over pricing measures | grid FTAP for finitely many assets and the supremum of market prices on a one-period grid (`Market.superhedgingPrice_isLUB_price_onGrid`) |
 | the positions a risk measure accepts | **risk**: a coherent risk measure is the worst expected loss over a set of measures | on a finite state space (`coherentRisk_isLUB`); expected shortfall's dual on any space |
 | the positions an investor prefers | **choice**: at an optimum, marginal utility is a state-price density, so the investor's optimum defines a pricing measure | at a first-order stationary portfolio of a complete market on a finite sample space, marginal utility is the stochastic discount factor up to a positive constant (`exists_deriv_eq_mul_sdf_of_stationary`) |
 
@@ -48,9 +54,9 @@ The library measures connection from statements only (`tools/verify/chain_reach.
 every build). A finance theorem is one step from the trunk when its statement mentions a market
 object, two steps when it mentions an object one step away, and so on. Renaming, moving or
 relabelling changes nothing; only a theorem does. The site's
-[program tree](https://formal-applied-math.github.io/formal-mathfin/tree.html) draws every result
+[program tree](https://formal-applied-math.github.io/mathfinlib/tree.html) draws every result
 at its measured height, and its
-[markets page](https://formal-applied-math.github.io/formal-mathfin/joints.html) lists, for each
+[markets page](https://formal-applied-math.github.io/mathfinlib/joints.html) lists, for each
 model family, the theorem that prices it as a market. The counts are ratchets: a build fails if
 one gets worse.
 
@@ -65,7 +71,7 @@ limbs. The program tree draws each as a dashed dot between the parts it would jo
 | Marginal utility at the optimum is a state-price density. | choice, valuation | at a first-order stationary portfolio of a complete market on a finite sample space, `u'(W)` is the stochastic discount factor up to a positive constant (`Market.IsPricingMeasure.exists_deriv_eq_mul_sdf_of_stationary`) |
 | CAPM and the Hansen–Jagannathan bound follow from the stochastic discount factor. | choice, valuation | Hansen–Jagannathan for an asset of a market with a pricing measure whose initial price is deterministic and nonzero, with square-integrable return and discount factor and a riskless return (`Market.IsPricingMeasure.abs_sharpeRatio_le`); the security market line when the discount factor is affine in a market return (`Market.IsPricingMeasure.capm_of_affine_sdf`) |
 | The log-optimal portfolio is the numéraire portfolio. | choice, valuation | for log utility on a finite complete market, the prices deflated by a stationary log wealth are martingales in one period (optimality itself is not proved) (`Market.IsPricingMeasure.integral_div_logOptimal_mul`); the Kelly bet as its two-outcome case (`kelly_statePrices`) |
-| The superhedging price is a coherent risk measure, represented by the pricing measures. | valuation, risk | coherence and the representation (`superhedgingPrice_isLUB`) on a finite space |
+| The superhedging price is a coherent risk measure, represented by the pricing measures. | valuation, risk | matrix duality on a finite space and its market form on a one-period grid |
 | A premium principle is a risk-loaded price; the Esscher premium is a price under the Esscher measure. | valuation, risk | the Esscher tilt is a pricing measure of the insured market, under which the loss is worth its Esscher premium (`price_insuredMarket_tilted`) |
 
 Convex duality is the method behind all of them, and
@@ -125,9 +131,9 @@ the heat kernel is its constant-coefficient case.
 - A [blueprint](glossary.md#blueprint) node is a landmark (a definition or theorem with a textbook name, at the generality
   proved), a bridge between limbs, a market statement for a model family, or a definition several
   limbs share. A frontier node is stated and not proved; a frontier node with a `lean` field is
-  stated in Lean in `MathFinFrontier/`, closed by `sorry`. The field's open problems are catalogued
+  stated in Lean in `MathFinLibFrontier/`, closed by `sorry`. The field's open problems are catalogued
   in [`research-problems/`](research-problems/README.md).
 - An issue carries the cell and the family of the blueprint node it advances (`area:`,
   `family:`), written by the blueprint-sync bot.
-- The [documentation site](https://formal-applied-math.github.io/formal-mathfin/) has a page per
+- The [documentation site](https://formal-applied-math.github.io/mathfinlib/) has a page per
   cell, and the program tree draws the structure at its measured height.

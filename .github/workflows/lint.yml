@@ -5,10 +5,10 @@ name: lint
 # dead hypotheses, `unusedHavesSuffices` flags dead `have`s, `synTaut` flags
 # bookkeeping tautologies) and lens-6 (idiomatic register — `simpNF`,
 # `defLemma`, `dupNamespace`). `lake lint` invokes Batteries' canonical
-# `runLinter` over the MathFin package, configured in lakefile.lean
-# (`lintDriver := "batteries/runLinter"` + `lintDriverArgs := #["MathFin"]`) —
+# `runLinter` over the MathFinLib package, configured in lakefile.lean
+# (`lintDriver := "batteries/runLinter"` + `lintDriverArgs := #["MathFinLib"]`) —
 # the exact mechanism Mathlib uses, so we consume the upstream tool instead of
-# re-implementing it. `getDeclsInPackage MathFin` scopes the lint to our
+# re-implementing it. `getDeclsInPackage MathFinLib` scopes the lint to our
 # library; Mathlib / BrownianMotion declarations are not linted.
 #
 # ON-DEMAND ONLY (workflow_dispatch) for the FULL suite with its own reporting.
@@ -22,7 +22,7 @@ name: lint
 # Mathlib) and surfaced 21 unused arguments across the library.
 #
 # Two consequences worth knowing: a linter change upstream can turn build.yml
-# red without a single line of MathFin changing, and any workflow that wants a
+# red without a single line of MathFinLib changing, and any workflow that wants a
 # BUILD signal specifically must pass `lint: "false"` (as pin-bump.yml and the
 # ledger sweep do) or a style finding will masquerade as a build failure.
 # The env-linter suite reports findings that must be TRIAGED, not auto-blocked:
@@ -54,7 +54,7 @@ concurrency:
 
 jobs:
   lint:
-    name: env-linter (lake lint MathFin)
+    name: env-linter (lake lint MathFinLib)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -67,11 +67,11 @@ jobs:
       - name: Build / restore (elan + Mathlib cache + lake build)
         uses: leanprover/lean-action@v1
 
-      - name: Run the environment linters over the MathFin package
+      - name: Run the environment linters over the MathFinLib package
         # `lake lint` runs the configured lintDriver (batteries/runLinter) with
-        # lintDriverArgs (#["MathFin"]); the driver self-builds any missing
+        # lintDriverArgs (#["MathFinLib"]); the driver self-builds any missing
         # oleans, then runs every default `@[env_linter]` over
-        # `getDeclsInPackage MathFin`. It exits 1 on any finding — for this
+        # `getDeclsInPackage MathFinLib`. It exits 1 on any finding — for this
         # advisory dispatch job that is the intended signal (an inventory to
         # triage); it gates no other workflow.
         run: lake lint

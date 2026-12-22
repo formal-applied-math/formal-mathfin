@@ -84,7 +84,7 @@ Not proved: Girsanov's theorem is proved for bounded predictable `θ`; Novikov's
 general progressive `θ` are not. Itô's formula for a general continuous semimartingale and a
 quadratic-variation process are not proved; the Itô process is built from one Brownian motion
 with continuous coefficients. In the Brownian market the hedge is not identified with an explicit
-integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/formal-mathfin/issues/182)),
+integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)),
 and the converse of completeness (uniqueness of the pricing measure implies completeness) is not
 proved. Stochastic differential equations are solved as a fixed point in `L²` of predictable
 processes, not as a process with continuous adapted paths.
@@ -98,7 +98,7 @@ proved through the heat kernel.
 
 * Root: `heatKernel` and its derivative lemmas
   (`Probability/Gaussian/FeynmanKacHeatEquation.lean`).
-* Where it works: `bsV_satisfies_bs_pde_via_feynmanKac`
+* Where it works: `bsCallFormula_satisfies_bs_pde_via_feynmanKac`
   (`Models/BlackScholes/PDEFromFeynmanKac.lean`), the Black–Scholes price satisfies the
   Black–Scholes PDE by reading it off the Feynman–Kac form; `discountedCallBrownian_heat_equation`
   (`Models/BlackScholes/PDEFromIto.lean`), the PDE in the Brownian coordinate.
@@ -146,7 +146,7 @@ Proved connections:
   portfolio is the numéraire portfolio in the discrete Kelly market
   (`kellyMarket_numeraire_portfolio`, `Choice/Performance/KellyNumeraire.lean`).
 * II and III. The Black–Scholes PDE is derived from the Feynman–Kac form
-  (`bsV_satisfies_bs_pde_via_feynmanKac`).
+  (`bsCallFormula_satisfies_bs_pde_via_feynmanKac`).
 * Discrete and continuous. The binomial price of a call converges to the Black–Scholes price
   (`binomialPrice_call_tendsto_bs`, `Models/Binomial/CRRCharFun.lean`), by characteristic
   functions and Lévy's continuity theorem. Donsker's invariance principle is not formalized.
