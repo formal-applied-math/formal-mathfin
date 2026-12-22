@@ -26,7 +26,7 @@ This is Calculation 17.1's equation (17.3) of the notes: the forward is fixed by
 prices and holds whatever the rates do.
 
 **The drift in a market.** If the market prices the spot-delivery claim at that same
-`X₀ · e^{−r_f T}` (the domestic value of the foreign savings account) and the pricing
+`X₀ · e^{−r_f t}` (the domestic value of the foreign savings account) and the pricing
 measure values the claim as the domestic discount factor times a lognormal model's
 expected terminal spot — the risk-neutral pricing condition for the spot claim — then
 the lognormal drift under that measure is forced to the rate differential
@@ -50,7 +50,7 @@ input.
   that prices the spot-delivery claim both at the converted foreign bond and at the
   discounted model expectation has drift `r_d − r_f`.
 * `market_fx_expected_terminal_eq_fxForward`: under the same hypotheses the expected
-  terminal spot is `fxForward X₀ r_d r_f T`, so covered and uncovered parity agree
+  terminal spot is `fxForward X₀ r_d r_f t`, so covered and uncovered parity agree
   with the drift derived rather than assumed.
 
 ## References
@@ -102,9 +102,9 @@ theorem market_covered_interest_parity_bond_ratio
   simp [statePricePricing, Contracts.Payoff.eval, Contracts.scenarioAt]
 
 /-- **The FX drift in a market is the rate differential.** If the market prices the claim
-delivering the spot at the foreign bond converted at spot, `X₀ · e^{−r_f T}` — the domestic
+delivering the spot at the foreign bond converted at spot, `X₀ · e^{−r_f t}` — the domestic
 value of holding the foreign savings account — and the pricing measure values the same claim
-as the domestic discount factor `e^{−r_d T}` times a lognormal model's expected terminal
+as the domestic discount factor `e^{−r_d t}` times a lognormal model's expected terminal
 spot (the risk-neutral pricing condition for the spot claim), then the lognormal drift `μ`
 under that measure is the rate differential `r_d − r_f`. The market and the lognormal model
 are separate hypotheses sharing the spot-claim price, as in

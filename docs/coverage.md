@@ -291,8 +291,11 @@ terminal spot equal to `fxForward` at the market's rates. Not proved: no stochas
 differential equation is stated (the drift is the parameter `μ` of the lognormal move, where
 Bagaria's equations (17.1)–(17.2) and the vanna-volga paper's eqs. (35)–(36) state the SDE),
 no tradable or self-financing machinery is used, lognormality and the pricing link remain
-hypotheses, and the market and the lognormal model are separate spaces — a finite sample
-space cannot itself carry a Gaussian law.
+hypotheses, and the market and the lognormal model are separate hypotheses sharing the
+spot-claim price — the drift statement drops the finiteness assumptions of the parity
+statement because it never reduces to state prices, and statement 1's finite-state market
+cannot itself carry the Gaussian law, so the two statements cannot be merged on one finite
+space.
 
 ### Attainable correlations: the correlation triple, Kendall's tau, and the lognormal bounds (2026-12-09)
 
