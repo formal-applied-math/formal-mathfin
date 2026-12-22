@@ -63,6 +63,11 @@ curve as its mean of the calibrated short rate
 * `futuresForwardBasis_of_integral_mul_exp_neg` — the numéraire step of the futures–forward
   basis, for any law satisfying the covariance identity.
 
+## References
+
+* [H. Geman, N. El Karoui and J.-C. Rochet, *Changes of numéraire, changes of probability measure
+  and option pricing*][GemanElKarouiRochet1995]
+
 ## Tags
 
 T-forward measure, change of numéraire, zero-coupon bond numéraire,

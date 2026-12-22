@@ -466,11 +466,6 @@ folded_into = "thm:law-invariant-gaussian-portfolio"
 reason = "a case of the mean plus deviation form of a law-invariant risk measure on Gaussian losses"
 
 [[retired]]
-label = "thm:equicorrelated-gaussian-es-minimum"
-folded_into = "thm:law-invariant-gaussian-portfolio"
-reason = "a case of the mean plus deviation form of a law-invariant risk measure on Gaussian losses"
-
-[[retired]]
 label = "thm:gaussian-expected-shortfall-hedge"
 folded_into = "thm:law-invariant-gaussian-portfolio"
 reason = "a case of the mean plus deviation form of a law-invariant risk measure on Gaussian losses"

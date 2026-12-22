@@ -66,6 +66,13 @@ models: the forward LIBOR `L = (1/P − 1)/δ` of a lognormal bond is a shifted 
 not a theorem here), so the hypothesis of `value_caplet_black76` is not claimed and not used;
 the caplet is `(1 + δK)` bond puts, which are Black puts on the lognormal bond.
 
+## Main definitions
+
+* `swaptionCoupon`: the coupons `cᵢ` of the decomposition, `Kδ` before the last date and `1 + Kδ`
+  at it.
+* `hullWhiteBondOfRate`: the Hull–White bond price `P(T₀, T)` as a function of the short rate at
+  `T₀`.
+
 ## Main results
 
 * `HasBondPrice.integral_bond_forward`: under the `T₀`-forward measure, the expectation of the

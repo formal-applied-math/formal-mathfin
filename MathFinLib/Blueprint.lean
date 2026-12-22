@@ -3740,6 +3740,14 @@ attribute [blueprint "thm:equicorrelation-psd"
   semidefinite exactly when $-1/(d-1) \le \rho \le 1$. -/)]
   MathFinLib.posSemidef_equicorrelationMatrix_iff
 
+attribute [blueprint "thm:equicorrelated-gaussian-es-minimum"
+  (title := "Equal weights minimize expected shortfall under equicorrelation")
+  (statement := /-- For a nonempty set of jointly Gaussian losses of common mean, common
+  variance $v$ and common pairwise covariance $\rho v$ with $\rho\le1$, the equal-weight
+  portfolio minimizes expected shortfall among fully invested portfolios at every
+  $\alpha\in(0,1)$. -/)]
+  MathFinLib.isMinOn_expectedShortfall_equal_weight_equicorrelated
+
 attribute [blueprint "thm:buhlmann-credibility"
   (title := "Bühlmann credibility")
   (statement := /-- In the finite latent mixture, with observations $X_1,\dots,X_n$ iid given a latent
