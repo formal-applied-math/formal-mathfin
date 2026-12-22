@@ -80,7 +80,7 @@ theorem isEquivProbMeasure_affineTilt [IsProbabilityMeasure Q] (hm : Measurable 
 
 /-- The expectation changes by the cross-moment of the test and the perturbation. -/
 theorem integrable_and_integral_affineTilt {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] (hm : Measurable z)
+    [NormedSpace ℝ E] (hm : Measurable z)
     (hb : ∀ᵐ ω ∂Q, ‖z ω‖ ≤ C) (hc : |c| * C < 1) (f : Ω → E) (hf : Integrable f Q) :
     Integrable f (affineTilt Q z c) ∧
       (∫ ω, f ω ∂affineTilt Q z c) = (∫ ω, f ω ∂Q) + c • ∫ ω, z ω • f ω ∂Q := by

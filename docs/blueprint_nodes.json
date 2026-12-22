@@ -5868,7 +5868,7 @@
   "name":
   "MathFinLib.noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM",
   "module": "MathFinLib.Pricing.FTAP.MartingaleRepresentation",
-  "line": 382,
+  "line": 385,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:second-ftap-converse",

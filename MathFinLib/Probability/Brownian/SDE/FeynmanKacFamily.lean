@@ -190,7 +190,7 @@ end Generator
 section Dynkin
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] [DecidableEq J] {B : J → ℝ≥0 → Ω → ℝ}
+  {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
   {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **Dynkin's formula with vanishing generator.** Let `Y` be an `ι`-indexed Itô process driven
@@ -251,7 +251,7 @@ end Dynkin
 section FeynmanKac
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] [DecidableEq J] {B : J → ℝ≥0 → Ω → ℝ}
+  {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
   {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **Feynman–Kac for a finite-dimensional state driven by a Brownian family (verification form).**

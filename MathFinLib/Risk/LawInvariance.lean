@@ -78,7 +78,7 @@ covered. -/
 theorem IsLawInvariant.eq_of_map_eq_affine (hρ : IsLawInvariant P ρ)
     (hcash : ∀ L, Integrable L P → ∀ c : ℝ, ρ (fun ω ↦ L ω + c) = ρ L + c)
     (hhom : ∀ L, Integrable L P → ∀ c : ℝ, 0 ≤ c → ρ (fun ω ↦ c * L ω) = c * ρ L)
-    [IsFiniteMeasure P] {L Z : Ω → ℝ} {m s : ℝ} (hL : AEMeasurable L P) (hZ : Integrable Z P)
+    {L Z : Ω → ℝ} {m s : ℝ} (hL : AEMeasurable L P) (hZ : Integrable Z P)
     (hs : 0 ≤ s) (h : P.map L = P.map fun ω ↦ s * Z ω + m) : ρ L = m + s * ρ Z := by
   rw [hρ hL ((hZ.aemeasurable.const_mul s).add_const m) h, hcash _ (hZ.const_mul s),
     hhom _ hZ s hs, add_comm]

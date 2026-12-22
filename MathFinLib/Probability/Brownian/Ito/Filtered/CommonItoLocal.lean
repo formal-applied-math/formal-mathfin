@@ -187,9 +187,8 @@ end Generic
 
 section Localised
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] [DecidableEq J] {B : J → ℝ≥0 → Ω → ℝ}
+  {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
 
-omit [DecidableEq J] in
 /-- Localised Itô formula for a `C²` function of a finite-dimensional state driven by a
 Brownian family. Let `τ` be the rational-grid exit time for the `ℓ¹`-ball of radius `n`.
 It is zero on paths that start at or outside the boundary. Almost surely
@@ -256,7 +255,6 @@ theorem ito_formula_localised_from {ι : Type*} [Fintype ι] [DecidableEq ι]
       rw [hs0, Set.Ioc_self, Measure.restrict_empty, integral_zero_measure]
       simp only [h0, hm0, Finset.sum_const_zero, add_zero]
 
-omit [DecidableEq J] in
 /-- Localised Itô formula for a `C²` function of a finite-dimensional state driven by a
 Brownian family. Let `τ` be the rational-grid exit time for the `ℓ¹`-ball of radius `n`.
 The initial point is arbitrary and the derivatives of `f` may be unbounded. Almost surely

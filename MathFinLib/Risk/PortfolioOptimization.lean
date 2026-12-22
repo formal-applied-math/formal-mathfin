@@ -252,7 +252,7 @@ end Tradeoff
 when square-integrable factors have common mean, common variance `v`, and common cross-covariance
 `ρ v` with `ρ ≤ 1`. -/
 theorem isMinOn_equal_weight_equicorrelated_of_meanStdDev [Nonempty ι]
-    [IsFiniteMeasure P] (hX : ∀ i, MemLp (X i) 2 P) {F : (ι → ℝ) → ℝ} {κ : ℝ}
+    (hX : ∀ i, MemLp (X i) 2 P) {F : (ι → ℝ) → ℝ} {κ : ℝ}
     (hF : ∀ w, F w =
       ∑ i, w i * P[X i] + √(w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) * κ)
     (hκ : 0 ≤ κ) {v ρ : ℝ} (hρ : ρ ≤ 1) (hmean : ∀ i, P[X i] = m) (hvar : ∀ i, Var[X i; P] = v)

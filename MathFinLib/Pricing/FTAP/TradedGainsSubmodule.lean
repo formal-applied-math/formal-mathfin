@@ -78,13 +78,13 @@ noncomputable def tradedGainsSubmodule (𝓕 : Filtration ℕ mΩ) (S : ℕ → 
 
 /-- The expectations of a claim under the equivalent martingale measures of the market. On a
 finite state space the claim is integrable under every such measure. -/
-noncomputable def emmPriceRange [CompleteSpace F] (𝓕 : Filtration ℕ mΩ) (P : Measure Ω)
+noncomputable def emmPriceRange (𝓕 : Filtration ℕ mΩ) (P : Measure Ω)
     (S : ℕ → Ω → F) (T : ℕ) (X : Ω → ℝ) : Set ℝ :=
   (fun Q ↦ ∫ ω, X ω ∂Q) '' {Q | IsEMM 𝓕 P S T Q}
 
 /-- Finite state-space claim values under equivalent martingale measures are bounded from above
 and below by bounds on the state payoffs. -/
-theorem emmPriceRange_bounded [CompleteSpace F] [Finite Ω] [MeasurableSingletonClass Ω]
+theorem emmPriceRange_bounded [Finite Ω] [MeasurableSingletonClass Ω]
     (𝓕 : Filtration ℕ mΩ) (P : Measure Ω) (S : ℕ → Ω → F) (T : ℕ) (X : Ω → ℝ) :
     BddBelow (emmPriceRange 𝓕 P S T X) ∧ BddAbove (emmPriceRange 𝓕 P S T X) := by
   obtain ⟨l, hl⟩ := (Set.finite_range X).bddBelow

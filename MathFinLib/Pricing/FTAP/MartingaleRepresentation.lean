@@ -99,8 +99,11 @@ namespace Representation
 
 /-- A possibly redundant finite family spanning the bounded observables modulo null sets. -/
 structure Signals (P : @Measure Ω m0) (m : MeasurableSpace Ω) where
+  /-- The index of the family. -/
   ι : Type
+  /-- The family is finite. -/
   [fin : Fintype ι]
+  /-- The observables of the family. -/
   f : ι → Ω → ℝ
   good : ∀ i, StronglyMeasurable[m] (f i) ∧ ∃ C : ℝ, ∀ ω, ‖f i ω‖ ≤ C
   span : ∀ y : Ω → ℝ, StronglyMeasurable[m] y → (∃ C : ℝ, ∀ ω, ‖y ω‖ ≤ C) →

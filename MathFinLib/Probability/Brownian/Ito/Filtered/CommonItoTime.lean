@@ -241,7 +241,7 @@ theorem ito_formula_at_from {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **Itô's formula at a fixed time `t ≤ T`**, with the stochastic integrals written as the
 horizon-`T` continuous Itô processes at time `t`. -/
-theorem ito_formula_at {ι : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq J]
+theorem ito_formula_at {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
@@ -297,7 +297,7 @@ theorem ito_formula_all_from {ι : Type*} [Fintype ι] [DecidableEq ι]
       (continuousOn_finsetSum _ fun i _ ↦ continuousOn_finsetSum _ fun m _ ↦ hM' i m)
 
 /-- **Itô's formula, simultaneously for all `t ≤ T`.** -/
-theorem ito_formula_all {ι : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq J]
+theorem ito_formula_all {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
@@ -328,7 +328,7 @@ theorem ito_formula_random_time_from {ι : Type*} [Fintype ι] [DecidableEq ι]
   exact hω (τ ω) (hτ ω)
 
 /-- **Itô's formula at a random time** `τ ≤ T` (no stopping property is needed). -/
-theorem ito_formula_random_time {ι : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq J]
+theorem ito_formula_random_time {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
@@ -367,7 +367,7 @@ theorem ito_formula_stopped_from {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- **Itô's formula for the stopped process** `Y_{t ∧ τ}`, `τ` a stopping time: the
 stochastic part is the continuous Itô process of the stopped kernels `𝟙_{s ≤ τ}·∂ᵢf(Y)·bⁱʲ`,
 simultaneously for all `t ≤ T`. -/
-theorem ito_formula_stopped {ι : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq J]
+theorem ito_formula_stopped {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
