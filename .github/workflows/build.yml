@@ -50,12 +50,14 @@ jobs:
       # has a delivery record (tools/verify/blueprint_issues.py; blueprint-sync.yml checks
       # the same on issue events). On a pull request the labels an issue's nodes derive are
       # reported, not enforced: labels follow main's tree, and blueprint-sync relabels at merge.
+      # `--pr`: the names this pull request's own body uses are checked here, before the merge.
       - name: Blueprint ↔ issues
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
           python3 -m tools.verify.blueprint_issues check
-          ${{ github.event_name == 'pull_request' && '--branch' || '' }}
+          ${{ github.event_name == 'pull_request'
+          && format('--branch --pr {0}', github.event.pull_request.number) || '' }}
 
       # The Mathlib cache download flakes ("download failed", "Broken pipe") often enough
       # that one bad mirror read used to fail the job. `lake exe cache get` only fetches
