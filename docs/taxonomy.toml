@@ -82,7 +82,7 @@ landmarks = [
   "MathFinLib.QuadraticVariationL2.tendsto_qv", "MathFinLib.ItoIntegralCovariation.itoIsometry",
   "MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process",
   "MathFinLib.ItoFormulaAdapted.ito_product_rule_process",
-  "MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd",
+  "MathFinLib.isFilteredPreBrownian_of_novikov",
   "MathFinLib.exists_itoIntegral_representation",
   "MathFinLib.FeynmanKacHeatEquation.feynmanU_heat_equation",
   "MathFinLib.StochasticFubini.stochFubini_ito",
@@ -292,8 +292,8 @@ blurb = "Merton and general jump diffusions, the Esscher measure, variance swaps
 modules = ["MathFinLib.Models.Jumps"]
 subjects = ["MSC 91G20", "MSC 60G51"]
 landmarks = [
-  "MathFinLib.JumpDiffusionHyp.call_eq_integral_bsCallFormula", "MathFinLib.JumpDiffusionProcess.martingale_iff",
-  "MathFinLib.exists_call_esscher_ne_merton", "MathFinLib.jumpDiffusion_logContract",
+  "MathFinLib.JumpDiffusionHyp.integral_call_eq_price_market", "MathFinLib.JumpDiffusionProcess.martingale_iff",
+  "MathFinLib.exists_call_esscher_ne_merton", "MathFinLib.JumpDiffusion.varianceSwap_strip_sub_variance",
 ]
 
 [[cell]]
@@ -390,7 +390,7 @@ modules = [
 ]
 subjects = ["JEL G12", "JEL D53"]
 landmarks = [
-  "MathFinLib.capm_from_market_equilibrium_covariance",
+  "MathFinLib.capm_of_market_clearing",
   "MathFinLib.variance_singleIndex_portfolio_eq_beta",
 ]
 
@@ -470,7 +470,7 @@ subjects = ["MSC 91G70", "JEL G32"]
 landmarks = [
   "MathFinLib.valueAtRisk_sum_bernoulli_superadditive_iff",
   "MathFinLib.sum_componentVaR_eq_valueAtRisk_sub",
-  "MathFinLib.isMinOn_expectedShortfall_iff_lagrangian_FOC",
+  "MathFinLib.IsLawInvariant.portfolio_gaussian",
   "MathFinLib.hasFDerivAt_valueAtRisk_portfolio_gaussian",
 ]
 

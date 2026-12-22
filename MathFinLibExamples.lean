@@ -99,8 +99,8 @@ Each application states what the library supplies and what it does not.
   certified against the real chain ladder.
 * `Applications.CollaredIndexNote`: a floored and capped index note compiles to bonds and a call
   spread, with model-free price limits under a pricing measure.
-* `Applications.CompleteLogMarket`: computes the optimal wealth and state-price density of a
-  complete two-state market.
+* `Applications.CompleteLogMarket`: computes the optimal wealth of a complete two-state market and
+  evaluates its Kelly state-price density.
 * `Applications.ContinuousMarginal`: the digital quotes of a uniform terminal stock fix the price
   of a call, and the covers of that call in the Fatou closure start at the same amount.
 * `Applications.ContinuousTrading`: finance the call hedge with predictable stock and bank
@@ -128,8 +128,9 @@ Each application states what the library supplies and what it does not.
   two-period market with six terminal states.
 * `Applications.ExerciseBoundaryInterpolation`: the American put exercise boundary lies strictly
   below its chord from expiry, which bounds its level at other expiries from the one-year level.
-* `Applications.ExponentialIndifference`: calculates a seller’s price for a digital, compares it
-  with stock delivery and checks both limits in risk aversion.
+* `Applications.ExponentialIndifference`: calculates a seller’s price for a digital, identifies the
+  optimal wealth and the pricing law attaining the dual, compares it with stock delivery and checks
+  both limits in risk aversion.
 * `Applications.FadingWingSurface`: for a wing premium c ≥ 0 that fades with maturity, the
   total-variance surface is free of calendar arbitrage exactly when c ≤ 1/25.
 * `Applications.FilteredItoGains`: a tracking error and a gain barrier under more information, and
