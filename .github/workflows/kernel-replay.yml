@@ -55,10 +55,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Same cache key family as build.yml (manifest-keyed): on a hit the inner `lake build`
-      # is an incremental no-op and leanchecker only pays import loads.
-      - name: Build / restore (elan + Mathlib cache + lake build)
+      - name: Lean, Mathlib and the compiled library
+        uses: ./.github/actions/lean-setup
+
+      # On a hit `lake build` has nothing to do and leanchecker only pays import loads.
+      - name: Build
         uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
 
       - name: Replay this shard's modules through the kernel
         run: |

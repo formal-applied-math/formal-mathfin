@@ -6,9 +6,15 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A newer push to a pull request replaces its running build. Pushes to main never cancel each other.
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 # Build and verify the whole library on the pinned toolchain (lean-toolchain).
-# lean-action installs elan, fetches the Mathlib olean cache, and runs
-# `lake build`; BrownianMotion + MathFinLib build from source.
+# `.github/actions/lean-setup` installs elan, fetches the Mathlib olean cache and restores the
+# modules compiled on main; `lake build` rebuilds those whose inputs changed. `downstream.yml`
+# builds the library from nothing every week.
 #
 # A green build is *also* the axiom-cleanliness proof: MathFinLib/AxiomAudit.lean
 # #guard_msgs-pins every headline theorem to [propext, Classical.choice,
@@ -59,28 +65,19 @@ jobs:
           ${{ github.event_name == 'pull_request'
           && format('--branch --pr {0}', github.event.pull_request.number) || '' }}
 
-      # The Mathlib cache download flakes ("download failed", "Broken pipe") often enough
-      # that one bad mirror read used to fail the job. `lake exe cache get` only fetches
-      # what is missing, so retrying it is cheap; lean-action then skips its own fetch.
-      - name: Install elan
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-            | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Lean, Mathlib and the compiled library
+        uses: ./.github/actions/lean-setup
 
-      - name: Mathlib cache (retried)
-        run: |
-          for i in 1 2 3 4; do
-            lake exe cache get && exit 0
-            echo "cache get failed (attempt $i), retrying in $((i * 20)) s"
-            sleep $((i * 20))
-          done
-          exit 1
-
-      - name: Build (elan + Mathlib cache + lake build)
+      - name: Build and lint
+        id: lake
         uses: leanprover/lean-action@v1
         with:
           use-mathlib-cache: "false"
+          use-github-cache: "false"
+
+      - name: Save the compiled library
+        if: ${{ !cancelled() && steps.lake.outcome != 'skipped' }}
+        uses: ./.github/actions/library-cache-save
 
       - name: Detect the MathFinLib package migration
         if: github.event_name == 'pull_request'
