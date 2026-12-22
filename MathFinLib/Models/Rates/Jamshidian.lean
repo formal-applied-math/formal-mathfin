@@ -9,9 +9,10 @@ public import MathFinLib.Models.Rates.GSRBond
 public import MathFinLib.Models.Rates.HullWhiteBond
 public import MathFinLib.Models.BlackScholes.Put
 public import MathFinLib.Models.Rates.TimingAdjustment
+public import MathFinLib.Models.Rates.CMSContract
 
 /-!
-# Jamshidian: the zero-coupon bond put and the caplet in the Gaussian short-rate models
+# Jamshidian: bond puts, caplets and swaptions in the Gaussian short-rate models
 
 A put on `P(T₀, T₁)` struck at `k` expiring at `T₀` is worth `P(0, T₀)` times the put's
 expectation under the `T₀`-forward measure (`forwardMeasure`, the change of numéraire
@@ -45,6 +46,18 @@ property (`HasBondPrice.integral_discount_mul`), `𝔼^{T₀}[P(T₀, T₁)] = P
 * `value_caplet_hullWhite`, `value_caplet_vasicek`, `value_caplet_gsr` — the caplet of
   `value_caplet_eq_bondPut`, `(1 + δK)` such puts at strike `1/(1 + δK)`.
 
+## The swaption: Jamshidian's decomposition
+
+The library's `payerSwaption` pays `(1 − Σᵢ cᵢ P(T₀, Tᵢ))⁺` at `T₀`, with `cᵢ = Kδ` before the
+last date and `cₙ = 1 + Kδ` (`swaptionCoupon`). In a one-factor model every bond `P(T₀, Tᵢ)` is a
+decreasing function `Pᵢ(r)` of one state variable, so with `r*` the root of
+`Σᵢ cᵢ Pᵢ(r*) = 1` and `Xᵢ = Pᵢ(r*)` the positive part of the sum is the sum of the positive
+parts `cᵢ (Xᵢ − Pᵢ(r))⁺`: the swaption is a portfolio of bond puts
+(`value_payerSwaption_eq_sum_bondPut`). In the Hull–White model the root exists and is unique for
+`Kδ ≥ 0` (`existsUnique_swaption_root_hullWhite`) and each put is priced
+(`value_payerSwaption_hullWhite`, `value_payerSwaption_hullWhite_closedForm`). Negative
+`Kδ`, where the coupons change sign, and the receiver swaption are not covered.
+
 ## What this is, and is not
 
 The measure `μ` is read as the pricing measure and the Wiener representation of the short rate is
@@ -73,6 +86,14 @@ the caplet is `(1 + δK)` bond puts, which are Black puts on the lognormal bond.
   `BondModel` for each of these models, the caplet is worth `1 + δK` bond puts struck at
   `1/(1 + δK)`, each priced as above. The caplet is not priced as a Black-76 caplet.
 
+* `max_sub_sum_eq_sum_max_sub`, `existsUnique_sum_mul_exp_neg_eq`: Jamshidian's identity
+  for decreasing functions of one variable, and the unique root for exponential bonds.
+* `value_payerSwaption_eq_sum_bondPut`: in any model with one-factor bonds, the payer swaption
+  is worth the portfolio of bond puts struck at the bond prices at the critical state.
+* `existsUnique_swaption_root_hullWhite`, `value_payerSwaption_hullWhite`,
+  `value_payerSwaption_hullWhite_closedForm`: the critical rate and the price in Hull–White.
+* `value_caplet_eq_payerSwaption_one`: a caplet is the one-period payer swaption.
+
 ## References
 
 * [P. Bilokon, *The Contract Is Not the Model*][Bilokon2026]
@@ -83,7 +104,8 @@ the caplet is `(1 + δK)` bond puts, which are Black puts on the lognormal bond.
 
 ## Tags
 
-Jamshidian decomposition, bond put, caplet pricing, Hull–White model, Vasicek model,
+Jamshidian decomposition, bond put, caplet pricing, swaption pricing, Hull–White model,
+Vasicek model,
 forward measure, Gaussian short rate, MSC 91G30, MSC 91G20, JEL G13
 -/
 
@@ -175,6 +197,128 @@ theorem HasBondPrice.value_bondPut_gaussian (h : HasBondPrice Q 𝓕 D X b T₀ 
   ring
 
 end Abstract
+
+/-! ### The payer swaption: Jamshidian's decomposition -/
+
+section Decomposition
+
+variable {κι : Type*} {s : Finset κι}
+
+/-- **Jamshidian's identity.** Let the `P i` be decreasing functions of one variable, `c i ≥ 0`,
+and `r⋆` a point with `∑ c i · P i r⋆ = K`. Then at every `r` the put on the portfolio is the
+portfolio of puts, `(K − ∑ c i · P i r)⁺ = ∑ c i · (P i r⋆ − P i r)⁺`: all the `P i r⋆ − P i r`
+have the sign of `r − r⋆`. -/
+theorem max_sub_sum_eq_sum_max_sub {c : κι → ℝ} {P : κι → ℝ → ℝ} (hc : ∀ i ∈ s, 0 ≤ c i)
+    (hP : ∀ i ∈ s, Antitone (P i)) {K rstar : ℝ} (hroot : ∑ i ∈ s, c i * P i rstar = K) (r : ℝ) :
+    max (K - ∑ i ∈ s, c i * P i r) 0 = ∑ i ∈ s, c i * max (P i rstar - P i r) 0 := by
+  rcases le_total r rstar with h | h
+  · rw [max_eq_right, Finset.sum_eq_zero]
+    · intro i hi
+      rw [max_eq_right (sub_nonpos.2 (hP i hi h)), mul_zero]
+    · exact sub_nonpos.2 (hroot ▸ Finset.sum_le_sum fun i hi ↦
+        mul_le_mul_of_nonneg_left (hP i hi h) (hc i hi))
+  · have hle : ∑ i ∈ s, c i * P i r ≤ K := hroot ▸ Finset.sum_le_sum fun i hi ↦
+      mul_le_mul_of_nonneg_left (hP i hi h) (hc i hi)
+    rw [max_eq_left (sub_nonneg.2 hle), ← hroot, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun i hi ↦ by
+      rw [max_eq_left (sub_nonneg.2 (hP i hi h)), mul_sub]
+
+/-- **The critical state exists and is unique.** A combination `∑ c i · a i · exp(−β i · r)` with
+`c i ≥ 0`, one of them positive, `a i > 0` and `β i > 0` is strictly decreasing from `∞` to `0`,
+so it takes each value `K > 0` exactly once. -/
+theorem existsUnique_sum_mul_exp_neg_eq {c a β : κι → ℝ} (hc : ∀ i ∈ s, 0 ≤ c i)
+    (ha : ∀ i ∈ s, 0 < a i) (hβ : ∀ i ∈ s, 0 < β i) (hpos : ∃ i ∈ s, 0 < c i) {K : ℝ}
+    (hK : 0 < K) : ∃! r : ℝ, ∑ i ∈ s, c i * (a i * Real.exp (-(β i * r))) = K := by
+  set f : ℝ → ℝ := fun r ↦ ∑ i ∈ s, c i * (a i * Real.exp (-(β i * r))) with hf
+  obtain ⟨j, hj, hcj⟩ := hpos
+  have hanti : StrictAnti f := fun x y hxy ↦ by
+    have hexp : ∀ i ∈ s, Real.exp (-(β i * y)) < Real.exp (-(β i * x)) := fun i hi ↦
+      Real.exp_lt_exp.2 (neg_lt_neg (mul_lt_mul_of_pos_left hxy (hβ i hi)))
+    exact Finset.sum_lt_sum (fun i hi ↦ mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left (hexp i hi).le (ha i hi).le) (hc i hi))
+      ⟨j, hj, mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_left (hexp j hj) (ha j hj)) hcj⟩
+  have htop : Filter.Tendsto f Filter.atTop (nhds 0) := by
+    have h : ∀ i ∈ s, Filter.Tendsto (fun r ↦ c i * (a i * Real.exp (-(β i * r))))
+        Filter.atTop (nhds (c i * (a i * 0))) := fun i hi ↦
+      ((Real.tendsto_exp_neg_atTop_nhds_zero.comp
+        (Filter.tendsto_id.const_mul_atTop (hβ i hi))).const_mul (a i)).const_mul (c i)
+    simpa using tendsto_finsetSum s h
+  have hbot : Filter.Tendsto f Filter.atBot Filter.atTop := by
+    have hj' : Filter.Tendsto (fun r ↦ c j * (a j * Real.exp (-(β j * r))))
+        Filter.atBot Filter.atTop :=
+      ((Real.tendsto_exp_atTop.comp (Filter.tendsto_neg_atBot_atTop.comp
+        (Filter.tendsto_id.const_mul_atBot (hβ j hj)))).const_mul_atTop (ha j hj)).const_mul_atTop
+        hcj
+    refine Filter.tendsto_atTop_mono (fun r ↦ ?_) hj'
+    exact Finset.single_le_sum (f := fun i ↦ c i * (a i * Real.exp (-(β i * r))))
+      (fun i hi ↦ mul_nonneg (hc i hi) (mul_nonneg (ha i hi).le (Real.exp_pos _).le)) hj
+  have hcont : Continuous f := by rw [hf]; fun_prop
+  obtain ⟨r, hr⟩ := mem_range_of_exists_le_of_exists_ge hcont
+    (htop.eventually (eventually_le_nhds hK)).exists (hbot.eventually_ge_atTop K).exists
+  exact ⟨r, hr, fun y hy ↦ hanti.injective (hy.trans hr.symm)⟩
+
+end Decomposition
+
+/-- The coupon of the payer swaption at the `i`-th date: `Kδ`, plus the unit notional at the last
+date `n`. The swaption pays `(1 − ∑ᵢ₌₁ⁿ cᵢ P(T₀, Tᵢ))⁺`. -/
+noncomputable def swaptionCoupon (n : ℕ) (δ K : ℝ) (i : ℕ) : ℝ := K * δ + if i = n then 1 else 0
+
+theorem sum_swaptionCoupon_mul {n : ℕ} (hn : 1 ≤ n) (δ K : ℝ) (f : ℕ → ℝ) :
+    ∑ i ∈ Finset.Icc 1 n, swaptionCoupon n δ K i * f i
+      = K * δ * ∑ i ∈ Finset.Icc 1 n, f i + f n := by
+  simp [swaptionCoupon, add_mul, Finset.sum_add_distrib, Finset.mul_sum, ite_mul,
+    Finset.sum_ite_eq', hn]
+
+theorem swaptionCoupon_nonneg {δ K : ℝ} (h : 0 ≤ K * δ) (n i : ℕ) :
+    0 ≤ swaptionCoupon n δ K i :=
+  add_nonneg h (by split <;> norm_num)
+
+/-- **A payer swaption is a portfolio of bond puts** (Jamshidian), in any model in which the bond
+prices at expiry are decreasing functions `P i` of one state variable `r`. With `r⋆` a root of
+`∑ cᵢ P i r⋆ = 1` and `cᵢ = swaptionCoupon n δ K i ≥ 0`, the swaption is worth
+`∑ cᵢ` puts on the `i`-th bond struck at `P i r⋆`. -/
+theorem value_payerSwaption_eq_sum_bondPut {Q : Measure Ω} {D : ℝ≥0 → Ω → ℝ}
+    {X : ι → ℝ≥0 → Ω → ℝ} {b : ℕ → ι} {T₀ : ℝ≥0} {n : ℕ} (hn : 1 ≤ n) {δ K : ℝ}
+    (hKδ : 0 ≤ K * δ) {r : Ω → ℝ} {P : ℕ → ℝ → ℝ} (hPa : ∀ i ∈ Finset.Icc 1 n, Antitone (P i))
+    {rstar : ℝ} (hroot : ∑ i ∈ Finset.Icc 1 n, swaptionCoupon n δ K i * P i rstar = 1)
+    (hP : ∀ i ∈ Finset.Icc 1 n, X (b i) T₀ =ᵐ[Q] fun ω ↦ P i (r ω))
+    (hint : ∀ i ∈ Finset.Icc 1 n,
+      Integrable (fun ω ↦ D T₀ ω * max (P i rstar - X (b i) T₀ ω) 0) Q) :
+    (payerSwaption b T₀ n δ K).value Q D X
+      = ∑ i ∈ Finset.Icc 1 n,
+          swaptionCoupon n δ K i * (bondPut (b i) T₀ (P i rstar)).value Q D X := by
+  simp only [payerSwaption, bondPut, Contract.value_pay, Payoff.eval, Payoff.eval_obsSum,
+    scenarioAt, ← integral_const_mul]
+  rw [← integral_finsetSum _ fun i hi ↦ (hint i hi).const_mul _]
+  refine integral_congr_ae ?_
+  filter_upwards [(Filter.eventually_all_finset _).2 hP] with ω hω
+  have hsum : 1 - X (b n) T₀ ω - K * δ * ∑ i ∈ Finset.Icc 1 n, X (b i) T₀ ω
+      = 1 - ∑ i ∈ Finset.Icc 1 n, swaptionCoupon n δ K i * P i (r ω) := by
+    rw [sum_swaptionCoupon_mul hn, ← Finset.sum_congr rfl hω,
+      ← hω n (Finset.mem_Icc.2 ⟨hn, le_rfl⟩)]
+    ring
+  rw [hsum, max_sub_sum_eq_sum_max_sub (fun i _ ↦ swaptionCoupon_nonneg hKδ n i) hPa hroot,
+    Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i hi ↦ by rw [hω i hi]; ring
+
+/-- **A caplet is the one-period payer swaption.** In a model with bond prices, the caplet on
+`L(T₀, T₁)` struck at `K` is worth the payer swaption on the single date `T₁`, both being
+`(1 + δK)` puts on `P(T₀, T₁)` struck at `1/(1 + δK)`. -/
+theorem value_caplet_eq_payerSwaption_one {Q : Measure Ω} [IsProbabilityMeasure Q]
+    {𝓕 : Filtration ℝ≥0 mΩ} {D : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ} {b ℓ : ι} {T₀ T₁ : ℝ≥0}
+    {δ K : ℝ} (h : BondModel Q 𝓕 D X b ℓ T₀ T₁ δ) (hK : 0 < 1 + δ * K)
+    (hint : Integrable (fun ω ↦ D T₁ ω * (δ * max (X ℓ T₀ ω - K) 0)) Q) :
+    (caplet ℓ T₀ T₁ δ K).value Q D X
+      = (payerSwaption (fun _ ↦ b) T₀ 1 δ K).value Q D X := by
+  rw [value_caplet_eq_bondPut h hK hint]
+  simp only [payerSwaption, bondPut, Contract.value_pay, Payoff.eval, Payoff.eval_obsSum,
+    scenarioAt, Finset.Icc_self, Finset.sum_singleton, ← integral_const_mul]
+  refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+  have e : 1 - X b T₀ ω - K * δ * X b T₀ ω = (1 + δ * K) * (1 / (1 + δ * K) - X b T₀ ω) := by
+    rw [mul_sub, mul_one_div_cancel hK.ne']
+    ring
+  beta_reduce
+  rw [e, mul_left_comm, mul_max_of_nonneg _ _ hK.le, mul_zero]
 
 /-! ### The Gaussian short-rate models -/
 
@@ -460,6 +604,114 @@ theorem value_bondPut_gsr_self (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measu
               * Real.sqrt (vasicekSDEVariance σ κ T₀)) 1) := by
   rw [value_bondPut_gsr hB hBm r₀ θ σ σ hκ h0 hT hTstar hσ hσ hb hk]
   simp only [zeroCurve_gsr_self hB r₀ θ σ hκ Tstar, gsrShortRateV_self, NNReal.coe_sub hT.le]
+
+/-! ### The Hull–White swaption -/
+
+/-- The Hull–White discount factor `exp(−∫₀ᵀ r)` is integrable at every date. -/
+theorem integrable_shortRateDiscount_hullWhite (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
+    (κ σ r₀ : ℝ) (hκ : 0 < κ) (T : ℝ≥0) :
+    Integrable (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ) T) μ :=
+  (integrable_one_div_exp_add_mul_wienerIntegralLp hB T
+    (HullWhite.integratedMean θ κ r₀ T) σ (vasicekIntegratedKernelLp hκ T)).congr <|
+    ae_of_all _ fun ω ↦ by
+      simp only [shortRateDiscount, one_div, ← Real.exp_neg]
+      rfl
+
+/-- The Hull–White bond price `P(T₀, T)` as a function of the short rate `r` at `T₀`
+(`bondPrice_hullWhite`): `A(T₀, T) · exp(−B(T − T₀) · r)`. -/
+noncomputable def hullWhiteBondOfRate (θ : ℝ → ℝ) (κ σ : ℝ) (T₀ T : ℝ≥0) (r : ℝ) : ℝ :=
+  HullWhite.bondA (fun s ↦ θ ((T₀ : ℝ) + s)) σ κ ((T - T₀ : ℝ≥0) : ℝ)
+    * Real.exp (-(vasicekBondB κ ((T - T₀ : ℝ≥0) : ℝ) * r))
+
+theorem hullWhiteBondOfRate_pos (θ : ℝ → ℝ) (κ σ : ℝ) (T₀ T : ℝ≥0) (r : ℝ) :
+    0 < hullWhiteBondOfRate θ κ σ T₀ T r :=
+  mul_pos (Real.exp_pos _) (Real.exp_pos _)
+
+theorem hullWhiteBondOfRate_antitone (θ : ℝ → ℝ) {κ : ℝ} (hκ : 0 < κ) (σ : ℝ) {T₀ T : ℝ≥0}
+    (hT : T₀ < T) : Antitone (hullWhiteBondOfRate θ κ σ T₀ T) := fun _ _ hxy ↦
+  mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left hxy
+    (vasicekBondB_pos hκ (NNReal.coe_pos.2 (tsub_pos_of_lt hT))).le))) (Real.exp_pos _).le
+
+/-- **Jamshidian's critical rate in Hull–White**: for payment dates after the expiry, `Kδ ≥ 0` and
+at least one period, there is exactly one short rate `r⋆` at which the coupon bond
+`∑ cᵢ P(T₀, Tᵢ; r⋆)` is at par. -/
+theorem existsUnique_swaption_root_hullWhite (θ : ℝ → ℝ) {κ : ℝ} (hκ : 0 < κ) (σ : ℝ)
+    {T₀ : ℝ≥0} {T : ℕ → ℝ≥0} {n : ℕ} (hn : 1 ≤ n) (hT : ∀ i ∈ Finset.Icc 1 n, T₀ < T i)
+    {δ K : ℝ} (hKδ : 0 ≤ K * δ) :
+    ∃! rstar : ℝ, ∑ i ∈ Finset.Icc 1 n,
+      swaptionCoupon n δ K i * hullWhiteBondOfRate θ κ σ T₀ (T i) rstar = 1 :=
+  existsUnique_sum_mul_exp_neg_eq (fun i _ ↦ swaptionCoupon_nonneg hKδ n i)
+    (fun _ _ ↦ Real.exp_pos _)
+    (fun i hi ↦ vasicekBondB_pos hκ (NNReal.coe_pos.2 (tsub_pos_of_lt (hT i hi))))
+    ⟨n, Finset.mem_Icc.2 ⟨hn, le_rfl⟩, by
+      simp only [swaptionCoupon, ite_true]; linarith⟩ one_pos
+
+/-- **The Hull–White payer swaption is a portfolio of bond puts** (Jamshidian). For continuous
+forcing `θ`, mean reversion `κ > 0`, expiry `T₀`, payment dates `T i > T₀`, underlyings `b i`
+that are a.e. the conditional expectations `bondPrice` of the discount factor, and `Kδ ≥ 0`: with
+`r⋆` the critical rate (`existsUnique_swaption_root_hullWhite`), the swaption is worth
+`∑ cᵢ` puts on `P(T₀, Tᵢ)` struck at `Xᵢ = P(T₀, Tᵢ; r⋆)`. The measure is read as the pricing
+measure. -/
+theorem value_payerSwaption_hullWhite (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
+    {θ : ℝ → ℝ} (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ) {b : ℕ → ι} {T : ℕ → ℝ≥0} {n : ℕ}
+    (hn : 1 ≤ n) (hT : ∀ i ∈ Finset.Icc 1 n, T₀ < T i)
+    (hb : ∀ i ∈ Finset.Icc 1 n, X (b i) T₀
+      =ᵐ[μ] bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)
+        (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₀ (T i))
+    {δ K : ℝ} (hKδ : 0 ≤ K * δ) {rstar : ℝ}
+    (hroot : ∑ i ∈ Finset.Icc 1 n,
+      swaptionCoupon n δ K i * hullWhiteBondOfRate θ κ σ T₀ (T i) rstar = 1) :
+    (payerSwaption b T₀ n δ K).value μ
+        (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) X
+      = ∑ i ∈ Finset.Icc 1 n, swaptionCoupon n δ K i
+          * (bondPut (b i) T₀ (hullWhiteBondOfRate θ κ σ T₀ (T i) rstar)).value μ
+            (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) X := by
+  set D := shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ) with hD
+  have hDi : Integrable (D T₀) μ := integrable_shortRateDiscount_hullWhite hB θ κ σ r₀ hκ T₀
+  have hP : ∀ i ∈ Finset.Icc 1 n, X (b i) T₀ =ᵐ[μ] fun ω ↦
+      hullWhiteBondOfRate θ κ σ T₀ (T i) (HullWhite.shortRate hB θ κ σ r₀ hκ T₀ ω) := fun i hi ↦
+    (hb i hi).trans (bondPrice_hullWhite hB hBm hθ κ σ r₀ hκ (hT i hi).le)
+  refine value_payerSwaption_eq_sum_bondPut hn hKδ
+    (fun i hi ↦ hullWhiteBondOfRate_antitone θ hκ σ (hT i hi)) hroot hP fun i hi ↦ ?_
+  set k := hullWhiteBondOfRate θ κ σ T₀ (T i) rstar with hk
+  have hXm : AEStronglyMeasurable (X (b i) T₀) μ :=
+    (((stronglyMeasurable_condExp.mono (Filtration.le _ _)).measurable.div
+      (by
+        rw [show D T₀ = fun ω ↦ Real.exp (-HullWhite.integratedRate hB θ κ σ r₀ hκ T₀ ω) from rfl]
+        exact ((Lp.stronglyMeasurable _).measurable.const_mul _ |>.const_add _).neg.exp)
+      ).aestronglyMeasurable).congr (hb i hi).symm
+  refine hDi.mul_bdd (c := k)
+    ((aestronglyMeasurable_const.sub hXm).sup aestronglyMeasurable_const) ?_
+  filter_upwards [hP i hi] with ω hω
+  rw [Real.norm_of_nonneg (le_max_right _ _)]
+  refine max_le (sub_le_self _ ?_) (hullWhiteBondOfRate_pos _ _ _ _ _ _).le
+  rw [hω]
+  exact (hullWhiteBondOfRate_pos _ _ _ _ _ _).le
+
+/-- **The Hull–White payer swaption in closed form**: the portfolio of Black puts of
+`value_bondPut_hullWhite`, struck at `Xᵢ = P(T₀, Tᵢ; r⋆)`, for `0 < T₀` and `σ ≠ 0`. -/
+theorem value_payerSwaption_hullWhite_closedForm (hB : IsPreBrownianReal B μ)
+    (hBm : ∀ s, Measurable (B s)) {θ : ℝ → ℝ} (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ)
+    (h0 : 0 < T₀) (hσ : σ ≠ 0) {b : ℕ → ι} {T : ℕ → ℝ≥0} {n : ℕ} (hn : 1 ≤ n)
+    (hT : ∀ i ∈ Finset.Icc 1 n, T₀ < T i)
+    (hb : ∀ i ∈ Finset.Icc 1 n, X (b i) T₀
+      =ᵐ[μ] bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)
+        (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₀ (T i))
+    {δ K : ℝ} (hKδ : 0 ≤ K * δ) {rstar : ℝ}
+    (hroot : ∑ i ∈ Finset.Icc 1 n,
+      swaptionCoupon n δ K i * hullWhiteBondOfRate θ κ σ T₀ (T i) rstar = 1) :
+    (payerSwaption b T₀ n δ K).value μ
+        (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) X
+      = ∑ i ∈ Finset.Icc 1 n, swaptionCoupon n δ K i *
+        (let P := zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ))
+         let k := hullWhiteBondOfRate θ κ σ T₀ (T i) rstar
+         let s := vasicekBondB κ ((T i - T₀ : ℝ≥0) : ℝ) * Real.sqrt (vasicekSDEVariance σ κ T₀)
+         P T₀ * k * Phi (-bsd2 (P (T i) / P T₀) k 0 s 1)
+           - P (T i) * Phi (-bsd1 (P (T i) / P T₀) k 0 s 1)) := by
+  rw [value_payerSwaption_hullWhite hB hBm hθ κ σ r₀ hκ hn hT hb hKδ hroot]
+  exact Finset.sum_congr rfl fun i hi ↦ congrArg _ <|
+    value_bondPut_hullWhite hB hBm hθ κ σ r₀ hκ h0 (hT i hi) hσ (hb i hi)
+      (hullWhiteBondOfRate_pos _ _ _ _ _ _)
 
 end GaussianShortRate
 
