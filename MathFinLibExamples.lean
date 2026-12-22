@@ -23,6 +23,7 @@ public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.DelbaenStress
 public import MathFinLibExamples.Applications.DependenceCalibration
+public import MathFinLibExamples.Applications.DiscreteDeltaHedge
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DynamicHedge
 public import MathFinLibExamples.Applications.ExponentialIndifference
@@ -89,6 +90,9 @@ Each application states what the library supplies and what it does not.
   stress laws that support the risk bound, with continuous and binary scenarios.
 * `Applications.DependenceCalibration`: invert a Gaussian calibration, recover the missing
   correlation band, and reject three lognormal quotes that are separately feasible.
+* `Applications.DiscreteDeltaHedge`: bounds the expected shortfall of a sold call whose delta
+  hedge is rebalanced on a finite grid, and finds a number of dates that keeps it below a stated
+  amount.
 * `Applications.DividendStream`: a two-year coupon bond valued on the coupon date and after
   maturity.
 * `Applications.DynamicHedge`: the least cost of hedging a call contingent on the first move in a

@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1953 MathFinLib constants, 30 upstream). Citations
+corpus (1960 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -465,6 +465,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.boundedReplication_of_measurable
 
+/-- info: 'MathFinLib.Contracts.BlackScholes.callGridLoss_secondMoment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.callGridLoss_secondMoment
+
 /-- info: 'MathFinLib.Contracts.BlackScholes.constGirsanovMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.constGirsanovMeasure
@@ -505,9 +509,17 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.europeanCall_selfFinancing
 
+/-- info: 'MathFinLib.Contracts.BlackScholes.eventually_abs_callCellRemainder_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.eventually_abs_callCellRemainder_le
+
 /-- info: 'MathFinLib.Contracts.BlackScholes.exists_admissibleGain_europeanCall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.exists_admissibleGain_europeanCall
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.expectedShortfall_callGridLoss_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.expectedShortfall_callGridLoss_le
 
 /-- info: 'MathFinLib.Contracts.BlackScholes.geomAsian_le_arithAsian_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -637,6 +649,18 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.price_forwardStartCall_constGirsanovMeasure
 
+/-- info: 'MathFinLib.Contracts.BlackScholes.settledCallBankUnits' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.settledCallBankUnits
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.settledCallShares' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.settledCallShares
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.settledCall_isSelfFinancing_discounted' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.settledCall_isSelfFinancing_discounted
+
 /-- info: 'MathFinLib.Contracts.BlackScholes.stockVol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.stockVol
@@ -644,6 +668,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Contracts.BlackScholes.tendsto_americanPrice_market_brownianPerpetualPut' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.tendsto_americanPrice_market_brownianPerpetualPut
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.tendsto_expectedShortfall_callGridLoss' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.tendsto_expectedShortfall_callGridLoss
 
 /-- info: 'MathFinLib.Contracts.BlackScholes.trim_eq_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -3661,6 +3661,81 @@
         "formalization_status": "full",
         "formalization_scope": "This is the deterministic lower-wealth-bound condition for the delta and bank position. The self-financing identity has its own statement and assumptions."
       }
+    },
+    {
+      "id": "mf-bs-discrete-hedge-second-moment",
+      "name": "Second Moment of the Discrete Delta-Hedging Error",
+      "description": "Under the risk-neutral Black–Scholes law, the discounted loss of the call hedge rebalanced at n equally spaced dates is square integrable, has mean zero and has second moment at most σ² S₀² exp(σ² T) · T/n.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.DiscreteHedgeIsometry\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen MathFinLib MathFinLib.ContinuousMarket MathFinLib.Contracts MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]\n  {B : ℝ≥0 → Ω → ℝ} {S₀ K r σ : ℝ} {T : ℝ≥0}\nvariable {n : ℕ}\n\ntheorem verify_callGridLoss_secondMoment (hB : IsPreBrownianReal B Q)\n    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hT : 0 < (T : ℝ)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hn : 0 < n) :\n    MemLp (callGridLoss Q hBm K r σ S₀ T n) 2 Q ∧\n      (∫ ω, callGridLoss Q hBm K r σ S₀ T n ω ∂Q) = 0 ∧\n      ∫ ω, callGridLoss Q hBm K r σ S₀ T n ω ^ 2 ∂Q\n        ≤ (σ ^ 2 * S₀ ^ 2 * Real.exp (σ ^ 2 * T)) * ((T : ℝ) / n) :=\n  callGridLoss_secondMoment hB hBm hBc hT hS hK hσ hn\n"
+      },
+      "metadata": {
+        "reference": "S. E. Shreve, Stochastic Calculus for Finance II, §4.5; F. Black and M. Scholes, The pricing of options and corporate liabilities, §1",
+        "citations": [
+          {
+            "key": "ShreveSCFII",
+            "locator": "§4.5"
+          },
+          {
+            "key": "BlackScholes1973",
+            "locator": "§1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The law is risk-neutral: Q makes B a Brownian motion and the stock drifts at the rate r. Losses are in bank units. No bound under another drift, no transaction costs."
+      }
+    },
+    {
+      "id": "mf-bs-settled-call-self-financing",
+      "name": "Self-Financing Call Hedge through Expiry",
+      "description": "In the market measured in bank-account units, the call delta held before expiry and liquidated into the bank account at expiry is a self-financing portfolio on the whole trading horizon.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.CallSettlementFinancing\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen MathFinLib MathFinLib.ContinuousMarket MathFinLib.Contracts MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]\n  {B : ℝ≥0 → Ω → ℝ} {S₀ K r σ : ℝ} {T : ℝ≥0}\n\ntheorem verify_settledCall_isSelfFinancing_discounted (hB : IsPreBrownianReal B Q)\n    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hT : 0 < (T : ℝ)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) :\n    let M := market Q hBm S₀ 0 0 σ\n    letI : IsProbabilityMeasure M.P := ‹IsProbabilityMeasure Q›\n    IsSelfFinancing (itoMarket hB hBm hBc T S₀ 0 0 σ)\n      (settledCallShares K r σ S₀ T B) (settledCallBankUnits K r σ S₀ T B) :=\n  settledCall_isSelfFinancing_discounted hB hBm hBc hT hS hK hσ\n"
+      },
+      "metadata": {
+        "reference": "S. E. Shreve, Stochastic Calculus for Finance II, §4.5; F. Black and M. Scholes, The pricing of options and corporate liabilities, §1",
+        "citations": [
+          {
+            "key": "ShreveSCFII",
+            "locator": "§4.5"
+          },
+          {
+            "key": "BlackScholes1973",
+            "locator": "§1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The market has zero drift and unit bank account, which is the discounted risk-neutral Black–Scholes market. The statement is self-financing, not an admissibility bound."
+      }
+    },
+    {
+      "id": "mf-bs-discrete-hedge-gamma-expansion",
+      "name": "Gamma Expansion of One Rebalancing Cell",
+      "description": "On a path continuous at a date s before expiry, the discounted loss of the hedging cell [s,u] differs from half the discounted cash gamma at s times (ΔB² − Δt) by at most ε (Δt + ΔB²) for all u close enough to s.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.DiscreteHedgeGamma\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen MathFinLib MathFinLib.ContinuousMarket MathFinLib.Contracts MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\nvariable {Ω : Type*} {B : ℝ≥0 → Ω → ℝ} {S₀ K r σ : ℝ} {s T : ℝ≥0}\n\ntheorem verify_eventually_abs_callCellRemainder_le (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ)\n    (hs : s < T) (ω : Ω) (hBc : ContinuousAt (fun u ↦ B u ω) s) {ε : ℝ} (hε : 0 < ε) :\n    ∀ᶠ u in 𝓝[≥] s, |callCellRemainder K r σ S₀ T B s u ω| ≤\n      ε * ((u : ℝ) - s) + ε * (B u ω - B s ω) ^ 2 :=\n  eventually_abs_callCellRemainder_le hS hK hσ hs ω hBc hε\n"
+      },
+      "metadata": {
+        "reference": "T. Hayashi and P. A. Mykland, Evaluating hedging errors, pp. 309–343; F. Black and M. Scholes, The pricing of options and corporate liabilities, §1",
+        "citations": [
+          {
+            "key": "HayashiMykland2005",
+            "locator": "pp. 309–343"
+          },
+          {
+            "key": "BlackScholes1973",
+            "locator": "§1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Pathwise and for one cell starting before expiry. The neighbourhood depends on the path and on s. No bound uniform over a grid, no moment bound and nothing for the cell ending at expiry."
+      }
     }
   ]
 }

@@ -494,14 +494,6 @@ area = "valuation/american"
 family = "diffusions"
 
 [[node]]
-label = "thm:discrete-hedge-expected-shortfall"
-title = "Expected shortfall of a discretely rebalanced delta hedge"
-statement = "In the Black–Scholes market a seller who receives the call's value and rebalances the delta hedge at n equally spaced dates has a terminal hedging error whose expected shortfall at every level α in (0,1) is bounded by an explicit constant over √n, in contrast with the binomial hedge, whose expected shortfall is zero."
-uses = ["thm:hedged-position-risk", "thm:bs-delta-hedge", "def:expected-shortfall", "thm:bs-delta"]
-area = "valuation/diffusions"
-family = "diffusions"
-
-[[node]]
 label = "thm:ito-integral-horizon-free"
 title = "The Itô integral of a continuous integrand on every horizon at once"
 statement = "For a predictable integrand with almost surely continuous paths there is one continuous local martingale t ↦ ∫₀ᵗ σ dB on ℝ≥0 whose restriction to [0, T] is the Itô integral on horizon T for every T, and Itô's formula holds along the Itô process built on it."

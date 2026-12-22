@@ -2486,6 +2486,46 @@ module's `## Source` section for the full credit line. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.Binomial.valueAtRisk_hedged_eq_zero
 
+/-- info: 'MathFinLib.Contracts.BlackScholes.callGridLoss_eq_neg_contractLoss_sub_gains' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.callGridLoss_eq_neg_contractLoss_sub_gains
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.callGridLoss_secondMoment' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.callGridLoss_secondMoment
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.eventually_abs_callCellRemainder_le' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.eventually_abs_callCellRemainder_le
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.expectedShortfall_callGridLoss_le' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.expectedShortfall_callGridLoss_le
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.settledCall_isSelfFinancing_discounted' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.settledCall_isSelfFinancing_discounted
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.tendsto_expectedShortfall_callGridLoss' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.tendsto_expectedShortfall_callGridLoss
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.uniformCallStrategy_isSelfFinancing' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.uniformCallStrategy_isSelfFinancing
+
+/-- info: 'MathFinLib.expectedShortfall_le_sqrt_secondMoment' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.expectedShortfall_le_sqrt_secondMoment
+
 /-! ### The bracket is conditional (2026-08-27)
 
 `MathFinLib/Probability/Martingales/PointwiseBracket.lean` closes the rung above `norm_sq_increment_eq_bracket`:

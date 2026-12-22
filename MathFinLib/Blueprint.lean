@@ -321,6 +321,7 @@ import MathFinLib.Risk.Credit.OneFactorMerton
 import MathFinLib.Risk.Credit.TrancheLeg
 import MathFinLib.Risk.Credit.VasicekIRB
 import MathFinLib.Risk.Delbaen
+import MathFinLib.Risk.DiscreteDeltaHedge
 import MathFinLib.Risk.DiscreteExponentialHedging
 import MathFinLib.Risk.Elicitability
 import MathFinLib.Risk.Expectile
@@ -4723,6 +4724,14 @@ attribute [blueprint "thm:hedged-position-risk"
   not, the hedged position has zero value-at-risk and zero expected shortfall at every level
   $\alpha \in (0,1)$. -/)]
   MathFinLib.Contracts.Binomial.valueAtRisk_hedged_eq_zero
+
+attribute [blueprint "thm:discrete-hedge-expected-shortfall"
+  (title := "Expected shortfall of a discretely rebalanced delta hedge")
+  (statement := /-- Take $S_0,K,\sigma,T>0$. Under the risk-neutral Black--Scholes law, a seller
+  who receives the call's value and rebalances the delta hedge at $n$ equally spaced dates has a
+  discounted terminal loss whose expected shortfall at every level $\alpha\in(0,1)$ is at most
+  $\sqrt{\sigma^2S_0^2e^{\sigma^2T}T}\,\sqrt{(1-\alpha)^{-1}}/\sqrt n$. -/)]
+  MathFinLib.Contracts.BlackScholes.expectedShortfall_callGridLoss_le
 
 attribute [blueprint "def:gaussian-value-at-risk"
   (title := "Gaussian value at risk")

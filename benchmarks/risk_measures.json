@@ -2124,6 +2124,56 @@
         "formalization_status": "full",
         "formalization_scope": "The physical probability has full support and there is a calibrated equivalent martingale measure. The admissible static payoff is measurable and integrable under the quoted terminal law."
       }
+    },
+    {
+      "id": "mf-bs-discrete-hedge-es-bound",
+      "name": "Expected Shortfall of a Discretely Rebalanced Call Hedge",
+      "description": "Under the risk-neutral Black–Scholes law, a seller of a call who receives the premium and holds the delta between n equally spaced dates has a discounted terminal loss whose expected shortfall at level α is between zero and √(σ² S₀² exp(σ² T) T) · √((1−α)⁻¹) / √n.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.DiscreteDeltaHedge\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen MathFinLib MathFinLib.ContinuousMarket MathFinLib.Contracts MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]\n  {B : ℝ≥0 → Ω → ℝ} {S₀ K r σ : ℝ} {T : ℝ≥0}\nvariable {α : ℝ} {n : ℕ}\n\ntheorem verify_expectedShortfall_callGridLoss_le (hB : IsPreBrownianReal B Q)\n    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hT : 0 < (T : ℝ)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ)\n    (hα : α ∈ Ioo 0 1) (hn : 0 < n) :\n    0 ≤ expectedShortfall (callGridLoss Q hBm K r σ S₀ T n) Q α ∧\n    expectedShortfall (callGridLoss Q hBm K r σ S₀ T n) Q α\n      ≤ discreteCallESConstant α σ S₀ T / Real.sqrt n :=\n  expectedShortfall_callGridLoss_le hB hBm hBc hT hS hK hσ hα hn\n"
+      },
+      "metadata": {
+        "reference": "A. J. McNeil, R. Frey and P. Embrechts, Quantitative Risk Management, §2.3; F. Black and M. Scholes, The pricing of options and corporate liabilities, §1",
+        "citations": [
+          {
+            "key": "McNeilFreyEmbrechts",
+            "locator": "§2.3"
+          },
+          {
+            "key": "BlackScholes1973",
+            "locator": "§1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The law is risk-neutral: Q makes B a Brownian motion and the stock drifts at the rate r. Losses are in bank units. No bound under another drift, no transaction costs. The constant is an upper bound and is not claimed to be sharp."
+      }
+    },
+    {
+      "id": "mf-bs-discrete-hedge-es-limit",
+      "name": "Vanishing Expected Shortfall under Grid Refinement",
+      "description": "Under the risk-neutral Black–Scholes law, the expected shortfall of the discretely hedged short call tends to zero as the number of equally spaced rebalancing dates grows.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.DiscreteDeltaHedge\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen MathFinLib MathFinLib.ContinuousMarket MathFinLib.Contracts MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]\n  {B : ℝ≥0 → Ω → ℝ} {S₀ K r σ : ℝ} {T : ℝ≥0}\nvariable {α : ℝ}\n\ntheorem verify_tendsto_expectedShortfall_callGridLoss (hB : IsPreBrownianReal B Q)\n    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hT : 0 < (T : ℝ)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hα : α ∈ Ioo 0 1) :\n    Tendsto (fun n : ℕ ↦ expectedShortfall (callGridLoss Q hBm K r σ S₀ T n) Q α)\n      atTop (𝓝 0) :=\n  tendsto_expectedShortfall_callGridLoss hB hBm hBc hT hS hK hσ hα\n"
+      },
+      "metadata": {
+        "reference": "A. J. McNeil, R. Frey and P. Embrechts, Quantitative Risk Management, §2.3; F. Black and M. Scholes, The pricing of options and corporate liabilities, §1",
+        "citations": [
+          {
+            "key": "McNeilFreyEmbrechts",
+            "locator": "§2.3"
+          },
+          {
+            "key": "BlackScholes1973",
+            "locator": "§1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The law is risk-neutral: Q makes B a Brownian motion and the stock drifts at the rate r. Losses are in bank units. No bound under another drift, no transaction costs."
+      }
     }
   ]
 }

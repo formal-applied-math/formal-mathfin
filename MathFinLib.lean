@@ -79,6 +79,8 @@ public import MathFinLib.Probability.Analysis.IndepFreezing
 public import MathFinLib.Probability.Analysis.ConvolutionMoments
 -- Jensen's inequality through a supporting line (no closed domain needed)
 public import MathFinLib.Probability.Analysis.AffineMinorant
+public import MathFinLib.Probability.Analysis.AeTrim
+public import MathFinLib.Probability.Analysis.Sublinear
 -- The exponential martingale of a process with independent increments
 public import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
 public import MathFinLib.Probability.Jumps.PoissonRandomMeasure
@@ -112,6 +114,8 @@ public import MathFinLib.Probability.Brownian.BrownianDoobMaximal
 public import MathFinLib.Probability.Martingales.CondExpCallJensen
 public import MathFinLib.Probability.Martingales.Coordinates
 public import MathFinLib.Probability.Martingales.ChangeOfMeasure
+public import MathFinLib.Probability.Martingales.CondExpConvergence
+public import MathFinLib.Probability.Martingales.StoppedValueMeasurable
 public import MathFinLib.Probability.Martingales.DensityConditionalExpectation
 public import MathFinLib.Probability.Brownian.ExpMartingaleQBrownian
 public import MathFinLib.Probability.Martingales.LevyQuadraticSums
@@ -1064,6 +1068,13 @@ public import MathFinLib.Models.BlackScholes.PriceProcess
 public import MathFinLib.Models.BlackScholes.RunningMinimumDrift
 -- The Black–Scholes delta hedge is self-financing: the product rule with the factor e^{rt}
 public import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
+-- The call hedge settled at expiry, and rebalanced on a finite grid: its error and second moment
+public import MathFinLib.Models.BlackScholes.CallSettlement
+public import MathFinLib.Models.BlackScholes.CallSettlementFinancing
+public import MathFinLib.Models.BlackScholes.DiscreteHedge
+public import MathFinLib.Models.BlackScholes.DiscreteHedgeMoments
+public import MathFinLib.Models.BlackScholes.DiscreteHedgeIsometry
+public import MathFinLib.Models.BlackScholes.DiscreteHedgeGamma
 -- The replicating holding in the stock is the delta
 public import MathFinLib.Models.BlackScholes.BlackScholesStockDelta
 public import MathFinLib.Models.BlackScholes.ArbitrageFreePrice
@@ -1293,6 +1304,7 @@ public import MathFinLib.Risk.EntropicRisk
 public import MathFinLib.Risk.ExponentialHedging
 public import MathFinLib.Risk.FiniteExponentialHedging
 public import MathFinLib.Risk.DiscreteExponentialHedging
+public import MathFinLib.Risk.DiscreteDeltaHedge
 public import MathFinLib.Risk.ExponentialIndifference
 public import MathFinLib.Risk.SemistaticSuperhedging
 public import MathFinLib.Risk.SemistaticExponentialHedging

@@ -209,7 +209,7 @@ blurb = "the Gaussian diffusion models: the market and its pricing measure, form
 modules = [
   "MathFinLib.Models.BlackScholes", "MathFinLib.Models.Bachelier", "MathFinLib.Pricing.MarketCompleteness",
   "MathFinLib.Pricing.MarketCompletenessInPrice", "MathFinLib.Pricing.PricingMeasureL2Density",
-  "MathFinLib.Pricing.Girsanov",
+  "MathFinLib.Pricing.Girsanov", "MathFinLib.Risk.DiscreteDeltaHedge",
 ]
 subjects = ["MSC 91G20", "JEL G13"]
 landmarks = [
