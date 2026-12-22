@@ -108,7 +108,9 @@ lemma wienerNumeraireB0_pos {T : ℝ≥0} {m_A m_B c_A c_B : ℝ}
 
 /-- **The numéraire normalization at the defined initial value.** The integral of the
 terminal ratio `B_T/A_T` equals `wienerNumeraireB0 … / A₀`: the value the normalization
-forces, stated as the equation the drift rule is read on. -/
+forces, stated as the equation the drift rule is read on. The proof is the library's
+Esscher factorization `integral_exp_mul_exp_neg_wienerIntegralLp` of the two numeraires'
+exponentials, with the two Wiener MGFs at `c_B` and `−c_A`. -/
 theorem integral_wienerNumeraireB0
     (hW : IsPreBrownianReal W μ) (T : ℝ≥0)
     (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
@@ -116,27 +118,37 @@ theorem integral_wienerNumeraireB0
     ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
           / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ
       = wienerNumeraireB0 T m_A m_B c_A c_B g_A g_B A₀ / A₀ := by
-  have hlin := wienerIntegralLp_logRatio hW T c_A c_B g_A g_B
   have hcongr : ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
         / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ
-      = Real.exp (m_B - m_A)
-          * ∫ ω, Real.exp (wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω) ∂μ := by
-    have hpt : ∀ᵐ ω ∂μ, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
-          / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)
-        = Real.exp (m_B - m_A)
-            * Real.exp (wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω) := by
-      filter_upwards [hlin] with ω hω
-      rw [hω, ← Real.exp_sub, ← Real.exp_add]
-      congr 1
-      ring
-    rw [integral_congr_ae hpt, integral_const_mul]
-  have hE : ∫ ω, Real.exp (wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω) ∂μ
-      = Real.exp (‖c_B • g_B - c_A • g_A‖ ^ 2 / 2) := by
-    simpa using integral_exp_mul_wienerIntegralLp hW T (c_B • g_B - c_A • g_A) (1 : ℝ)
-  rw [hcongr, hE]
+      = ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
+          * Real.exp (-(m_A + c_A * wienerIntegralLp W hW T g_A ω)) ∂μ := by
+    refine integral_congr_ae ?_
+    filter_upwards with ω
+    rw [Real.exp_neg, div_eq_mul_inv]
+  have hreshape : ∫ ω, Real.exp (-(m_A + c_A * wienerIntegralLp W hW T g_A ω)) ∂μ
+      = ∫ ω, Real.exp (-m_A + -c_A * wienerIntegralLp W hW T g_A ω) ∂μ := by
+    refine integral_congr_ae ?_
+    filter_upwards with ω
+    rw [neg_add, neg_mul]
+  have hsmul : ∀ (c : ℝ) (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))),
+      ‖c • f‖ ^ 2 = c ^ 2 * ‖f‖ ^ 2 := by
+    intro c f
+    rw [norm_smul, Real.norm_eq_abs, pow_two, pow_two, pow_two, mul_mul_mul_comm,
+      abs_mul_abs_self c]
+  have hnorm : ‖c_B • g_B - c_A • g_A‖ ^ 2
+      = c_B ^ 2 * ‖g_B‖ ^ 2 + c_A ^ 2 * ‖g_A‖ ^ 2
+        - 2 * (c_B * c_A * ⟪g_B, g_A⟫_ℝ) := by
+    rw [norm_sub_sq_real, real_inner_smul_left, real_inner_smul_right, hsmul, hsmul]
+    ring
+  rw [hcongr, integral_exp_mul_exp_neg_wienerIntegralLp hW T m_B m_A c_B c_A g_B g_A]
+  simp only [Real.exp_add, integral_const_mul,
+    integral_exp_mul_wienerIntegralLp hW T g_B c_B]
+  rw [hreshape]
+  simp only [Real.exp_add, integral_const_mul,
+    integral_exp_mul_wienerIntegralLp hW T g_A (-c_A), neg_sq]
   simp only [wienerNumeraireB0]
   field_simp [hA₀]
-  rw [← Real.exp_add]
+  rw [hnorm, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
   congr 1
   ring
 
