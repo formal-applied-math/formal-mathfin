@@ -1,9 +1,9 @@
-# formal-mathfin
+# MathFinLib
 
-[![build](https://github.com/formal-applied-math/formal-mathfin/actions/workflows/build.yml/badge.svg)](https://github.com/formal-applied-math/formal-mathfin/actions/workflows/build.yml)
+[![build](https://github.com/formal-applied-math/mathfinlib/actions/workflows/build.yml/badge.svg)](https://github.com/formal-applied-math/mathfinlib/actions/workflows/build.yml)
 [![arXiv](https://img.shields.io/badge/arXiv-2606.01356-b31b1b.svg)](https://arxiv.org/abs/2606.01356)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20477781.svg)](https://doi.org/10.5281/zenodo.20477781)
-[![dataset](https://img.shields.io/badge/Hugging%20Face-dataset-ffcc4d.svg)](https://huggingface.co/datasets/formal-applied-math/formal-mathfin-theorems)
+[![dataset](https://img.shields.io/badge/Hugging%20Face-dataset-ffcc4d.svg)](https://huggingface.co/datasets/formal-applied-math/mathfinlib-theorems)
 
 A library of mathematical finance in [Lean 4](https://lean-lang.org), built on
 [Mathlib](https://github.com/leanprover-community/mathlib4) and Rémy Degenne's
@@ -12,16 +12,16 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1165 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1116 are proved in
-full, 19 restate a lemma from Mathlib or BrownianMotion, and 30 are
+The [corpus](docs/glossary.md#corpus) records 1184 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1147 are proved in
+full, 19 restate a lemma from Mathlib or BrownianMotion, and 18 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and
 `Quot.sound`.
 
 Here is the convergence of the Cox–Ross–Rubinstein call price to the Black–Scholes price
-([`CRRClosedForm.lean`](MathFin/Models/Binomial/CRRClosedForm.lean)):
+([`CRRClosedForm.lean`](MathFinLib/Models/Binomial/CRRClosedForm.lean)):
 
 ```lean
 theorem binomialPrice_call_tendsto_bs_closed {r σ T S₀ K : ℝ}
@@ -34,12 +34,12 @@ theorem binomialPrice_call_tendsto_bs_closed {r σ T S₀ K : ℝ}
 ```
 
 The textbook proof leaves `hna` implicit: the tree must be free of arbitrage at every step. Lean
-will not proceed without it, and [`binomialNoArb_crr`](MathFin/Models/Binomial/CRRConvergence.lean)
+will not proceed without it, and [`binomialNoArb_crr`](MathFinLib/Models/Binomial/CRRConvergence.lean)
 shows it holds whenever $`|r|\sqrt{T} < \sigma`$.
 
 ## Main results
 
-The [landmarks page](https://formal-applied-math.github.io/formal-mathfin/landmarks.html) prints
+The [landmarks page](https://formal-applied-math.github.io/mathfinlib/landmarks.html) prints
 the Lean statements of selected results below and describes the scope of each.
 
 - **Brownian motion.** The reflection principle, and almost surely no derivative at any time.
@@ -82,24 +82,22 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Thirty of the results prove less than the theorem they are named after.
-  One assumes a structure whose fields include the textbook conclusion, six rest on a named
-  hypothesis that is not proved, and eighteen prove a special case or part of the theorem. The
-  kinds overlap and are not exhaustive (several entries are narrow re-exports of one identity
-  or bound). Each is listed in [`docs/coverage.md`](docs/coverage.md) with what is missing.
+- **Reduced cores.** Eighteen of the results prove less than the theorem they are named after.
+  The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
+  and assumptions for every one, including the Brownian iterated-logarithm projection.
 - **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon;
   that t ↦ Z_t is a martingale is not stated. In the Brownian market only completeness ⇒ uniqueness of the pricing
   measure is proved, and the hedge of a general claim is not identified with a formula
-  (Clark–Ocone, [#182](https://github.com/formal-applied-math/formal-mathfin/issues/182)).
+  (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
   Itô's formula covers a finite state driven by a finite Brownian family on one filtration, for
   tests with bounded derivatives; a C² test with no bound is handled stopped at exit times from
   balls, with the martingale part not identified.
 - **Below the elaborator.** Axiom pins on every constant the corpus cites, a comparator check of
   the [Palomar](docs/palomar.md) statements, and a monthly `leanchecker` replay of every module.
   BrownianMotion has `sorry`s of its own; the pins show that no cited theorem depends on one.
-  Outside the library, `sorry` appears on purpose in [`Challenge.lean`](Challenge.lean), the
-  comparator's statement, and in [`MathFinFrontier/`](MathFinFrontier), which states open problems
-  in Lean.
+  Outside the library, `sorry` appears on purpose in the Comparator challenges under
+  [`Palomar/`](Palomar) and [`Catedra/`](Catedra), and in the open statements under
+  [`MathFinLibFrontier/`](MathFinLibFrontier).
 
 ## How the library is organized
 
@@ -110,30 +108,30 @@ an investor prefers (choice). The library is one tree: probability at the roots,
 as the trunk, valuation, choice and risk as the limbs, with the model families as a second axis.
 Contracts are terms of their own language, priced by any model.
 
-The [program tree](https://formal-applied-math.github.io/formal-mathfin/tree.html) draws it, with
+The [program tree](https://formal-applied-math.github.io/mathfinlib/tree.html) draws it, with
 what is proved and what is stated next. [`docs/organization.md`](docs/organization.md) gives the
 account; one file, [`docs/taxonomy.toml`](docs/taxonomy.toml), drives the directories, the
 [blueprint](docs/blueprint.md), the issue labels and the site.
 
 ## Where to start
 
-- **To read.** The [documentation site](https://formal-applied-math.github.io/formal-mathfin/), with
+- **To read.** The [documentation site](https://formal-applied-math.github.io/mathfinlib/), with
   a page for every module and a search over every declaration; nothing to install.
 - **To learn Lean through the library.** The [beginners' manual](docs/beginners-manual.md), with
-  checked exercises, and worked [applications](MathFinExamples/Applications), from a capped call to a
+  checked exercises, and worked [applications](MathFinLibExamples/Applications), from a capped call to a
   chain-ladder reserve.
 - **To do research.** The [open problems](docs/research-problems/README.md) of the field, each with a
   precise statement and dated sources, and the blueprint's frontier.
 - **To contribute.** [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/onboarding.md`](docs/onboarding.md).
 - **For agents.** [`AGENTS.md`](AGENTS.md), the site's
-  [`llms.txt`](https://formal-applied-math.github.io/formal-mathfin/llms.txt), and the corpus as a
-  [Hugging Face dataset](https://huggingface.co/datasets/formal-applied-math/formal-mathfin-theorems).
+  [`llms.txt`](https://formal-applied-math.github.io/mathfinlib/llms.txt), and the corpus as a
+  [Hugging Face dataset](https://huggingface.co/datasets/formal-applied-math/mathfinlib-theorems).
 
 ## Building and using
 
 ```bash
-git clone https://github.com/formal-applied-math/formal-mathfin.git
-cd formal-mathfin
+git clone https://github.com/formal-applied-math/mathfinlib.git
+cd mathfinlib
 lake exe cache get   # prebuilt Mathlib
 lake build           # checks every proof
 ```
@@ -142,13 +140,15 @@ To depend on it, add to your `lakefile.toml`, with a `lean-toolchain` matching t
 
 ```toml
 [[require]]
-name = "MathFin"
-git = "https://github.com/formal-applied-math/formal-mathfin"
-rev = "v2.2.0"
+name = "MathFinLib"
+git = "https://github.com/formal-applied-math/mathfinlib"
+rev = "v3.0.0"
 ```
 
-and `import MathFin`. [`scripts/reproduce.sh`](scripts/reproduce.sh) reproduces a release's claims
+and `import MathFinLib`. [`scripts/reproduce.sh`](scripts/reproduce.sh) reproduces a release's claims
 from its tag; [`docs/README.md`](docs/README.md) indexes the rest of the documentation.
+
+For upgrades from v2, see the [MathFinLib migration guide](docs/migration-v3.md).
 
 ## Contributors
 
@@ -180,6 +180,8 @@ Raphael Coelho maintains the library. What each contributor did is in the
 Cite the library paper, [arXiv:2606.01356](https://arxiv.org/abs/2606.01356), or the software
 through the Zenodo DOI [10.5281/zenodo.20477781](https://doi.org/10.5281/zenodo.20477781), which
 resolves to the latest release; both are in [`CITATION.cff`](CITATION.cff).
+The library, FTAP and Itô calculus manuscripts are maintained on the
+[papers branch](https://github.com/formal-applied-math/mathfinlib/tree/papers/library-v4/papers).
 
 The library depends on Mathlib and on BrownianMotion, the formalization of Brownian motion and
 stochastic integration led by Rémy Degenne. The stochastic-processes part of the corpus follows

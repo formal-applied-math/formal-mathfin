@@ -12,15 +12,17 @@
     "modules_without_main_definitions": 0,
     "modules_with_uncited_sources": 0,
     "long_lines": 0,
-    "corpus_off_blueprint": 178,
+    "corpus_off_blueprint": 138,
     "blueprint_islands": 0,
-    "prices_off_trunk": 19,
-    "price_entries_off_trunk": 23,
+    "pricing_names_unclassified": 0,
+    "prices_off_trunk": 0,
+    "price_entries_off_trunk": 0,
     "pricing_devices_unbridged": 0,
     "concept_duplicates": 0,
     "layer_violations": 0,
-    "chain_beyond_r3_permille": 254,
+    "chain_beyond_r3_permille": 245,
     "families_without_socket": 0,
-    "underscore_binders": 17
+    "underscore_binders": 17,
+    "chain_beyond_r3_indexed_permille": 264
   }
 }

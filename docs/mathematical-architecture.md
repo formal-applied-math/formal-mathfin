@@ -84,7 +84,7 @@ Not proved: Girsanov's theorem is proved for bounded predictable `θ`; Novikov's
 general progressive `θ` are not. Itô's formula for a general continuous semimartingale and a
 quadratic-variation process are not proved; the Itô process is built from one Brownian motion
 with continuous coefficients. In the Brownian market the hedge is not identified with an explicit
-integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/formal-mathfin/issues/182)),
+integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)),
 and the converse of completeness (uniqueness of the pricing measure implies completeness) is not
 proved. Stochastic differential equations are solved as a fixed point in `L²` of predictable
 processes, not as a process with continuous adapted paths.

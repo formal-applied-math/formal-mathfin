@@ -1,5 +1,5 @@
-import MathFin.Models.BlackScholes.Formula
+import MathFinLib.Models.BlackScholes.Formula
 
 theorem selftest_offtrunk (S K σ T : ℝ) (hS : 0 < S) (hK : 0 < K) :
-    MathFin.bsCallFormula K 0 σ S T ≤ S := by
+    MathFinLib.bsCallFormula K 0 σ S T ≤ S := by
   sorry

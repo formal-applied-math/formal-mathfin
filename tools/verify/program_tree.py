@@ -1,15 +1,15 @@
 """Where the corpus sits on the blueprint: the data behind the program tree.
 
 The blueprint (``docs/blueprint.md``) is the program's map: proved nodes tagged in
-``MathFin/Blueprint.lean`` and frontier nodes in ``docs/blueprint_frontier.toml``. The corpus is
+``MathFinLib/Blueprint.lean`` and frontier nodes in ``docs/blueprint_frontier.toml``. The corpus is
 what the library delivers. This module places every corpus entry relative to the map, using the
-declaration index (``lake exe mathfin_index``):
+declaration index (``lake exe mathfinlib_index``):
 
-* an entry **rests on** a node when a MathFin constant its proof cites depends on the node's
+* an entry **rests on** a node when a MathFinLib constant its proof cites depends on the node's
   declaration, through the index's ``uses`` (the same proof-term walk that draws the
   blueprint's edges, ``Architect.collectUsed``, stopping at tagged constants);
 * it **feeds** a node when the node's declaration depends on a constant the entry cites;
-* it is **upstream only** when its proof cites no MathFin constant (a ``library_wrapper``);
+* it is **upstream only** when its proof cites no MathFinLib constant (a ``library_wrapper``);
 * otherwise it is **off the map**: proved, and connected to the library by imports, but in no
   relation the program map records.
 
@@ -47,7 +47,7 @@ from pathlib import Path
 from .corpus import iter_entries
 from . import atlas, catedra, chain_reach, research_problems, taxonomy
 from .decl_index import DeclIndex
-from .mathfin_index import cited_constants, declaration_index
+from .mathfinlib_index import cited_constants, declaration_index
 
 NODES_JSON = Path("docs/blueprint_nodes.json")
 TREE_MAP = Path(__file__).with_name("tree_map.toml")
@@ -55,7 +55,7 @@ FRONTIER_TOML = Path("docs/blueprint_frontier.toml")
 
 KINDS = ("rests-on-node", "feeds-node", "upstream-only", "off-map")
 
-UPSTREAM = "upstream"  # the cell of an entry that cites no MathFin module
+UPSTREAM = "upstream"  # the cell of an entry that cites no MathFinLib module
 
 
 def load_map(path: Path = TREE_MAP) -> dict[str, str]:
@@ -64,7 +64,7 @@ def load_map(path: Path = TREE_MAP) -> dict[str, str]:
 
 
 def cell_of_module(module: str) -> str:
-    """The taxonomy cell of a MathFin module (the trunk for the library's own machinery)."""
+    """The taxonomy cell of a MathFinLib module (the trunk for the library's own machinery)."""
     return taxonomy.cell_of(module) or "market"
 
 
@@ -240,7 +240,7 @@ def islands(nodes: list[dict]) -> list[list[str]]:
 
 
 def off_map_count(index_path: str | Path) -> int:
-    """The ratchet count: corpus entries that cite MathFin but sit off the program map."""
+    """The ratchet count: corpus entries that cite MathFinLib but sit off the program map."""
     places = place_corpus(DeclIndex.load(index_path), load_nodes())
     return sum(p.kind == "off-map" for p in places)
 
@@ -289,7 +289,7 @@ def tree_data(idx: DeclIndex, nodes: list[dict], frontier: list[dict],
               issues: list[dict] | None = None, connectors: list[dict] = (),
               catalogue: list[dict] | None = None, log: list[dict] | None = None) -> dict:
     """Everything the tree page draws, as one JSON-ready dict. ``connectors`` are the records
-    of the connector library's index (``MathFinFrontier.*``); ``catalogue`` and ``log`` are the
+    of the connector library's index (``MathFinLibFrontier.*``); ``catalogue`` and ``log`` are the
     research-problem catalogue and the attempt log (read from the repository when omitted)."""
     problems = problem_data(research_problems.load() if catalogue is None else catalogue,
                             catedra.load_attempts() if log is None else log)
@@ -307,7 +307,7 @@ def tree_data(idx: DeclIndex, nodes: list[dict], frontier: list[dict],
                                  i["title"][:120], status[:1]])
     out_nodes = []
     for n in nodes:
-        status = ("upstream" if not n.get("module", "").startswith("MathFin")
+        status = ("upstream" if not n.get("module", "").startswith("MathFinLib")
                   else "proved" if n.get("leanOk", True) else "partial")
         out_nodes.append(dict(
             l=n["label"], t=n.get("title") or n["label"], s=status, u=n.get("uses", []),
@@ -494,7 +494,7 @@ def crown_order(parts: list[dict]) -> list[dict]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python3 -m tools.verify.program_tree")
-    ap.add_argument("index", help="decl-index.json (lake exe mathfin_index)")
+    ap.add_argument("index", help="decl-index.json (lake exe mathfinlib_index)")
     ap.add_argument("--off", metavar="CELL", help="list the off-map entries of a taxonomy cell")
     args = ap.parse_args(argv)
     places = place_corpus(DeclIndex.load(args.index), load_nodes())

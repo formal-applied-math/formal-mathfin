@@ -13,7 +13,7 @@
     "resolution_reported": "A proposed resolution was located but has not been independently checked in this catalogue.",
     "formalization": "Independent of mathematical status and scoped to this repository.",
     "difficulty": "Unassessed unless supported by a named assessment; GitHub difficulty:hard denotes required expertise, not a prediction of solvability.",
-    "lean_statement": "Whether the question can be stated in Lean against the current library: stated (a sorry-closed theorem in MathFinFrontier/, named by `lean`), statable (every object exists; not yet written), blocked (needs the frontier nodes listed in `needs`), not_a_proposition (the question asks for a theory, hypotheses or a criterion; `needs` lists the objects candidate answers use), or proved. It never decides whether a problem is catalogued: a blocked problem stays, and its `needs` are what the library builds next."
+    "lean_statement": "Whether the question can be stated in Lean against the current library: stated (a sorry-closed theorem in MathFinLibFrontier/, named by `lean`), statable (every object exists; not yet written), blocked (needs the frontier nodes listed in `needs`), not_a_proposition (the question asks for a theory, hypotheses or a criterion; `needs` lists the objects candidate answers use), or proved. It never decides whether a problem is catalogued: a blocked problem stays, and its `needs` are what the library builds next."
   },
   "problems": [
     {
@@ -86,7 +86,7 @@
       },
       "related_problems": [],
       "issue_number": 326,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/326",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/326",
       "history": [
         {
           "date": "2026-10-21",
@@ -174,7 +174,7 @@
       },
       "related_problems": [],
       "issue_number": 327,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/327",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/327",
       "history": [
         {
           "date": "2026-10-21",
@@ -252,7 +252,7 @@
       },
       "related_problems": [],
       "issue_number": 328,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/328",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/328",
       "history": [
         {
           "date": "2026-10-21",
@@ -351,7 +351,7 @@
         "MF-OP-005"
       ],
       "issue_number": 329,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/329",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/329",
       "history": [
         {
           "date": "2026-10-21",
@@ -432,7 +432,7 @@
         "MF-OP-004"
       ],
       "issue_number": 330,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/330",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/330",
       "history": [
         {
           "date": "2026-10-21",
@@ -466,7 +466,7 @@
           "blueprint": "thm:american-put-boundary-convex",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFin/; see declarations."
+          "note": "Proved in MathFinLib/; see declarations."
         }
       },
       "known_results": [
@@ -476,7 +476,7 @@
         {
           "id": "repository-resolution",
           "title": "Repository survey and resolution record",
-          "url": "https://github.com/formal-applied-math/formal-mathfin/blob/main/docs/open-problems.md",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/docs/open-problems.md",
           "date": null,
           "locator": "Survey entry and closed issue #175",
           "role": "resolution",
@@ -493,7 +493,7 @@
       },
       "related_problems": [],
       "issue_number": 175,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/175",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/175",
       "history": [
         {
           "date": "2026-10-21",
@@ -528,7 +528,7 @@
           "blueprint": "thm:svi-market-realisation",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFin/; see declarations."
+          "note": "Proved in MathFinLib/; see declarations."
         }
       },
       "known_results": [
@@ -538,7 +538,7 @@
         {
           "id": "repository-resolution",
           "title": "Repository survey and resolution record",
-          "url": "https://github.com/formal-applied-math/formal-mathfin/blob/main/docs/open-problems.md",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/docs/open-problems.md",
           "date": null,
           "locator": "Survey entry and closed issue #174",
           "role": "resolution",
@@ -555,7 +555,7 @@
       },
       "related_problems": [],
       "issue_number": 174,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/174",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/174",
       "history": [
         {
           "date": "2026-10-21",
@@ -591,7 +591,7 @@
           "blueprint": "thm:kyle-equilibrium-unique",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFin/; see declarations. The pinned statement (#555, merge commit 09f0f85ebf5afcbbe8badf166f136603bbc92834, statement sha256 c3ba738d5c32dc0da7f44caa6283cf46443e9193abe5ad8ff0fe5670f7364898) is Catedra/MF_OP_008/Challenge.lean, and lake comparator checks the solution against it."
+          "note": "Proved in MathFinLib/; see declarations. The pinned statement (#555, merge commit 09f0f85ebf5afcbbe8badf166f136603bbc92834, statement sha256 c3ba738d5c32dc0da7f44caa6283cf46443e9193abe5ad8ff0fe5670f7364898) is Catedra/MF_OP_008/Challenge.lean, and lake comparator checks the solution against it."
         }
       },
       "known_results": [
@@ -609,10 +609,10 @@
         },
         {
           "id": "repository-proof",
-          "title": "MathFin.kyleEquilibrium_unique",
-          "url": "https://github.com/formal-applied-math/formal-mathfin/blob/main/MathFin/Markets/Microstructure/KyleUniqueness.lean",
+          "title": "MathFinLib.kyleEquilibrium_unique",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Markets/Microstructure/KyleUniqueness.lean",
           "date": "2026-12-07",
-          "locator": "MathFin/Markets/Microstructure/KyleUniqueness.lean",
+          "locator": "MathFinLib/Markets/Microstructure/KyleUniqueness.lean",
           "role": "resolution",
           "finding": "Kernel-checked proof of the pinned statement, by Alfredo Garcia (#740)."
         }
@@ -631,12 +631,12 @@
         "referee": {
           "verdict": "faithful",
           "date": "2026-11-26",
-          "comment": "https://github.com/formal-applied-math/formal-mathfin/issues/537#issuecomment-7208420387"
+          "comment": "https://github.com/formal-applied-math/mathfinlib/issues/537#issuecomment-7208420387"
         }
       },
       "related_problems": [],
       "issue_number": 537,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/537",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/537",
       "history": [
         {
           "date": "2026-10-21",
@@ -646,12 +646,12 @@
         {
           "date": "2026-11-19",
           "status": "resolution_reported",
-          "reason": "Stated in Lean from Theorem 1.1 of the reported resolution (MathFinFrontier/OpenProblems/KyleUniqueness.lean)."
+          "reason": "Stated in Lean from Theorem 1.1 of the reported resolution (MathFinLibFrontier/OpenProblems/KyleUniqueness.lean)."
         },
         {
           "date": "2026-12-07",
           "status": "solved",
-          "reason": "The pinned statement is proved by MathFin.kyleEquilibrium_unique, by Alfredo Garcia (#740, closes #537)."
+          "reason": "The pinned statement is proved by MathFinLib.kyleEquilibrium_unique, by Alfredo Garcia (#740, closes #537)."
         }
       ]
     },
@@ -718,7 +718,7 @@
         }
       ],
       "issue_number": 545,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/545",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/545",
       "formalization": {
         "status": "not_started",
         "scope": "this repository",
@@ -810,7 +810,7 @@
         }
       ],
       "issue_number": 546,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/546",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/546",
       "formalization": {
         "status": "not_started",
         "scope": "this repository",
@@ -880,7 +880,7 @@
         }
       ],
       "issue_number": 547,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/547",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/547",
       "formalization": {
         "status": "not_started",
         "scope": "this repository",
@@ -892,7 +892,7 @@
             "def:markov-martingale"
           ],
           "lean": null,
-          "note": "Needs Markov martingales for a given filtration; convex order (peacocks) is in the library (MathFin.ConvexOrder)."
+          "note": "Needs Markov martingales for a given filtration; convex order (peacocks) is in the library (MathFinLib.ConvexOrder)."
         }
       }
     },
@@ -950,7 +950,7 @@
         }
       ],
       "issue_number": 548,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/548",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/548",
       "formalization": {
         "status": "not_started",
         "scope": "this repository",
@@ -1042,7 +1042,7 @@
         }
       ],
       "issue_number": 549,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/549",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/549",
       "formalization": {
         "status": "not_started",
         "scope": "this repository",
@@ -1060,7 +1060,7 @@
       "parked": {
         "date": "2026-12-09",
         "reason": "two checked rounds on paper reduce it to the conjectured slide and lump under three hypotheses not derived from the model (axis avoidance, a C1 boundary crossed by the drift, strict loss); no route to them yet",
-        "comment": "https://github.com/formal-applied-math/formal-mathfin/issues/549#issuecomment-7572215560"
+        "comment": "https://github.com/formal-applied-math/mathfinlib/issues/549#issuecomment-7572215560"
       }
     },
     {
@@ -1141,7 +1141,7 @@
         }
       ],
       "issue_number": 550,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/550",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/550",
       "formalization": {
         "status": "not_started",
         "scope": "this repository",
@@ -1159,7 +1159,7 @@
       "parked": {
         "date": "2026-12-09",
         "reason": "the argument on the issue is unformalised and unpublished; its next step needs correspondence with the model's authors",
-        "comment": "https://github.com/formal-applied-math/formal-mathfin/issues/550#issuecomment-7569693505"
+        "comment": "https://github.com/formal-applied-math/mathfinlib/issues/550#issuecomment-7569693505"
       }
     },
     {
@@ -1211,7 +1211,7 @@
         }
       ],
       "issue_number": 551,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/551",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/551",
       "formalization": {
         "status": "not_started",
         "scope": "this repository",
@@ -1245,9 +1245,9 @@
       "known_results": [
         "d=1: uniform on an interval is n-CM for n>=2 (Gaffke-Ruschendorf 1981).",
         "Projection of an n-CM law to any subspace is n-CM; concave-density laws on R are n-CM for n>=3 (Puccetti-Wang-Wang 2012).",
-        "Proved here (2026-11-25, MathFin/Risk/CompleteMixability.lean): the uniform law on a simplex of R^d is k(d+1)-CM for every k >= 1 (cyclic vertex shifts; the case n = d+1 for simplices), and the uniform law on a centrally symmetric set is 2k-CM.",
-        "Proved here (2026-12-12, MathFin/Risk/CompleteMixability/Parallelotope.lean): products and affine images of n-CM laws are n-CM, so the uniform law on a parallelotope of R^d (the affine image of the unit cube) is n-CM for every n >= 2, odd n included.",
-        "Proved here (2026-12-13, MathFin/Risk/CompleteMixability/Triangle.lean): the uniform law on a triangle is n-CM for every n >= 3. It is self-similar under the four midpoint homotheties (ratio 1/2, the middle copy reflected); for n = 4 and n = 5, exact integer-weight tables on the sixteen two-level cells, checked by the kernel, place the points so that the signed cell centres cancel, and the couplings of the iterated placements have a subsequence converging weakly to a complete mix. n = 3 is the simplex case and n >= 6 follows by concatenation."
+        "Proved here (2026-11-25, MathFinLib/Risk/CompleteMixability.lean): the uniform law on a simplex of R^d is k(d+1)-CM for every k >= 1 (cyclic vertex shifts; the case n = d+1 for simplices), and the uniform law on a centrally symmetric set is 2k-CM.",
+        "Proved here (2026-12-12, MathFinLib/Risk/CompleteMixability/Parallelotope.lean): products and affine images of n-CM laws are n-CM, so the uniform law on a parallelotope of R^d (the affine image of the unit cube) is n-CM for every n >= 2, odd n included.",
+        "Proved here (2026-12-13, MathFinLib/Risk/CompleteMixability/Triangle.lean): the uniform law on a triangle is n-CM for every n >= 3. It is self-similar under the four midpoint homotheties (ratio 1/2, the middle copy reflected); for n = 4 and n = 5, exact integer-weight tables on the sixteen two-level cells, checked by the kernel, place the points so that the signed cell centres cancel, and the couplings of the iterated placements have a subsequence converging weakly to a complete mix. n = 3 is the simplex case and n >= 6 follows by concatenation."
       ],
       "sources": [
         {
@@ -1309,7 +1309,7 @@
         "referee": {
           "verdict": "faithful",
           "date": "2026-11-26",
-          "comment": "https://github.com/formal-applied-math/formal-mathfin/issues/552#issuecomment-7208419609"
+          "comment": "https://github.com/formal-applied-math/mathfinlib/issues/552#issuecomment-7208419609"
         }
       },
       "related_problems": [
@@ -1339,26 +1339,26 @@
         }
       ],
       "issue_number": 552,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/552",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/552",
       "formalization": {
         "status": "stated",
         "scope": "this repository",
         "declarations": [
-          "MathFin.completelyMixable_simplex",
-          "MathFin.completelyMixable_of_symmetric",
-          "MathFin.completelyMixable_parallelotope",
-          "MathFin.completelyMixable_triangle"
+          "MathFinLib.completelyMixable_simplex",
+          "MathFinLib.completelyMixable_of_symmetric",
+          "MathFinLib.completelyMixable_parallelotope",
+          "MathFinLib.completelyMixable_triangle"
         ],
         "lean_statement": {
           "status": "stated",
           "blueprint": "thm:uniform-convex-complete-mixability",
           "needs": [],
-          "lean": "MathFinFrontier.uniform_convex_completelyMixable",
+          "lean": "MathFinLibFrontier.uniform_convex_completelyMixable",
           "note": "Stated with couplings on Fin n → ℝᵈ; uses only Mathlib.",
           "pinned": {
             "commit": "09f0f85ebf5afcbbe8badf166f136603bbc92834",
             "pr": 555,
-            "statement_sha256": "649bd3eda4bd660c0f8d6267cfe518ccbcc782e52c041abea20c0dc669b61757"
+            "statement_sha256": "be0e9518acf8f34573cf9789d3f70fc8a01a680fb133d297635ce0931b0d6038"
           }
         }
       }
@@ -1414,10 +1414,10 @@
         },
         {
           "id": "repository-proof",
-          "title": "MathFin.eventually_completelyMixable_of_absolutelyContinuous",
-          "url": "https://github.com/formal-applied-math/formal-mathfin/blob/main/MathFin/Risk/CompleteMixability/LargeN.lean",
+          "title": "MathFinLib.eventually_completelyMixable_of_absolutelyContinuous",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/CompleteMixability/LargeN.lean",
           "date": "2026-12-09",
-          "locator": "MathFin/Risk/CompleteMixability/LargeN.lean",
+          "locator": "MathFinLib/Risk/CompleteMixability/LargeN.lean",
           "role": "resolution",
           "finding": "Kernel-checked proof of the pinned statement: the absolutely continuous case of Shmalo's Theorem 1.1, so no absolutely continuous law on a bounded interval is a counterexample. The Yin-Zhu example was not read here, and the case of a nonzero absolutely continuous part is not formalised."
         }
@@ -1441,7 +1441,7 @@
         "referee": {
           "verdict": "faithful",
           "date": "2026-11-26",
-          "comment": "https://github.com/formal-applied-math/formal-mathfin/issues/553#issuecomment-7208419951"
+          "comment": "https://github.com/formal-applied-math/mathfinlib/issues/553#issuecomment-7208419951"
         }
       },
       "related_problems": [
@@ -1457,11 +1457,11 @@
         {
           "date": "2026-12-09",
           "status": "solved",
-          "reason": "The pinned statement is proved by MathFin.eventually_completelyMixable_of_absolutelyContinuous (closes #553)."
+          "reason": "The pinned statement is proved by MathFinLib.eventually_completelyMixable_of_absolutelyContinuous (closes #553)."
         }
       ],
       "issue_number": 553,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/553",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/553",
       "formalization": {
         "status": "proved",
         "scope": "this repository",
@@ -1476,7 +1476,7 @@
           "blueprint": "thm:bounded-law-complete-mixability",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFin/; see declarations. The pinned statement (#555, merge commit 09f0f85ebf5afcbbe8badf166f136603bbc92834, statement sha256 d3d62c34577fa72f5e143e7ea4fd488476e78e8309920d8695690692c64cf22d) is Catedra/MF_OP_017/Challenge.lean, and lake comparator checks the solution against it."
+          "note": "Proved in MathFinLib/; see declarations. The pinned statement (#555, merge commit 09f0f85ebf5afcbbe8badf166f136603bbc92834, statement sha256 d3d62c34577fa72f5e143e7ea4fd488476e78e8309920d8695690692c64cf22d) is Catedra/MF_OP_017/Challenge.lean, and lake comparator checks the solution against it."
         }
       }
     },
@@ -1497,8 +1497,8 @@
       "mathematical_status": "open",
       "known_results": [
         "Counterexample class exists; smallest element exists for decreasing densities; Bernoulli marginals always have one (cited from search summary, not opened).",
-        "A smaller counterexample than Bernard-Jiang-Wang's: marginals uniform on {0,0,4}, {0,2,5}, {0,4,6} (machine-checked, MathFin.exists_not_convexOrder_sum, 2026-11-25).",
-        "Proved here (2026-11-25): when the marginal is n-completely mixable, the complete mix is the convex-order minimum of the sum (MathFin.convexOrder_sum_of_completelyMixable)."
+        "A smaller counterexample than Bernard-Jiang-Wang's: marginals uniform on {0,0,4}, {0,2,5}, {0,4,6} (machine-checked, MathFinLib.exists_not_convexOrder_sum, 2026-11-25).",
+        "Proved here (2026-11-25): when the marginal is n-completely mixable, the complete mix is the convex-order minimum of the sum (MathFinLib.convexOrder_sum_of_completelyMixable)."
       ],
       "sources": [
         {
@@ -1554,7 +1554,7 @@
         }
       ],
       "issue_number": 554,
-      "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/554",
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/554",
       "formalization": {
         "status": "not_started",
         "scope": "this repository",
@@ -1564,7 +1564,7 @@
           "blueprint": "thm:convex-order-minimal-sum",
           "needs": [],
           "lean": null,
-          "note": "The question asks for necessary and sufficient conditions, so it is not one proposition. Convex order is in the library (MathFin.ConvexOrder); candidate conditions are statable. One instance without a minimum is proved: MathFin.exists_not_convexOrder_sum (marginals uniform on {0,0,4}, {0,2,5}, {0,4,6}; corpus entry mf-convex-order-no-minimal-sum)."
+          "note": "The question asks for necessary and sufficient conditions, so it is not one proposition. Convex order is in the library (MathFinLib.ConvexOrder); candidate conditions are statable. One instance without a minimum is proved: MathFinLib.exists_not_convexOrder_sum (marginals uniform on {0,0,4}, {0,2,5}, {0,4,6}; corpus entry mf-convex-order-no-minimal-sum)."
         }
       }
     }

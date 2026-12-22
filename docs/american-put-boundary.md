@@ -1,6 +1,6 @@
 # Convexity of the American put exercise boundary
 
-Reference page for the American put results in `MathFin/Models/BlackScholes/American/`. In the
+Reference page for the American put results in `MathFinLib/Models/BlackScholes/American/`. In the
 constant-parameter Black–Scholes model, with strike `K > 0`, risk-free rate `r > 0`, volatility
 `σ > 0` and dividend yield `0 ≤ q ≤ r`, the early-exercise boundary of the American put is convex in
 the time to expiry `τ > 0`, in two forms: its logarithm is convex, and the boundary itself is
@@ -20,8 +20,8 @@ axis fails near expiry. The statements below include both endpoints `q = 0` and 
 
 ## Statements
 
-Import `MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity`. The declarations
-are in the namespace `MathFin.BlackScholes.AmericanPut.Stopping`, and each has exactly the
+Import `MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity`. The declarations
+are in the namespace `MathFinLib.BlackScholes.AmericanPut.Stopping`, and each has exactly the
 hypotheses `0 < K`, `0 < r`, `0 ≤ q`, `q ≤ r`, `0 < σ`.
 
 ```lean
@@ -50,7 +50,7 @@ threshold, by clipping on the exceptional null set.
 
 ## Definitions: which boundary is convex
 
-The files below are under `MathFin/Models/BlackScholes/American/Stopping/`, in the subfolder
+The files below are under `MathFinLib/Models/BlackScholes/American/Stopping/`, in the subfolder
 for their role. The folders form a chain: a module imports from its own folder or an earlier one
 (`layers.FOLDER_ORDERS`, checked by `tests/test_architecture.py`).
 
@@ -83,10 +83,10 @@ exercise boundary), `Obstacle/` (obstacle comparison and the near-expiry barrier
 runs `Parametrisation/`, `Certificate/`, `Durrleman/`, `SigmaZero/`, `Market/`.
 The general parabolic toolkit the proofs
 use (the maximum principle, the terminal Hopf lemma, the three-point bound, positivity
-propagation, convexity from line intervals) lives in `MathFin/Probability/Analysis/Parabolic/`.
+propagation, convexity from line intervals) lives in `MathFinLib/Probability/Analysis/Parabolic/`.
 
 * `Value/Reward.lean` and `Value/AmericanValue.lean`, with the stopping rules of
-  `MathFin/Probability/Martingales/StoppingRule.lean`, define the value `americanPutValue` as a
+  `MathFinLib/Probability/Martingales/StoppingRule.lean`, define the value `americanPutValue` as a
   supremum of expected discounted put payoffs over all stopping times of the filtration bounded by
   the horizon. The stock is geometric Brownian motion with drift `r − q` and volatility `σ`, and
   discounting uses `r`. No exercise grid replaces the supremum.
@@ -125,8 +125,8 @@ exponential gives strict convexity of `B`.
 
 ## Analyticity and hypertranscendence
 
-Import `MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement` (namespace
-`MathFin.BlackScholes.AmericanPut.Hyper`). With only the hypotheses `0 < K`, `0 < r`, `0 ≤ q` and
+Import `MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement` (namespace
+`MathFinLib.BlackScholes.AmericanPut.Hyper`). With only the hypotheses `0 < K`, `0 < r`, `0 ≤ q` and
 `0 < σ`, so with no upper bound on the dividend yield,
 `brownianUsualExerciseBoundary_hypertranscendental` proves three things about the same boundary
 `B(τ) = brownianUsualExerciseBoundary K r q σ τ.toNNReal` as above:
@@ -165,7 +165,7 @@ In the market interpretation, the traded stock reinvests dividends. The put payo
 the ex-dividend spot by multiplying the traded stock by `exp (-q * t)`. The completed Brownian
 measure is a pricing measure for that market, and the market's American price equals the
 stopping value. The market boundary therefore satisfies the same theorem.
-[`Boundary/MarketStatement.lean`](../MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean)
+[`Boundary/MarketStatement.lean`](../MathFinLib/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean)
 
 The first spectral singularity and its large-time expansion have antecedents in
 [Hedenmalm's analysis](https://doi.org/10.1016/j.jmaa.2005.03.082). The full proof and formal
@@ -207,7 +207,7 @@ The classical boundary-geometry results use `Boundary.DividendPutSolution`. For
 `0 ≤ h ≤ k` and `0 < k`, `canonicalPrice_dividendPutSolution` combines the continuous
 contract of the stopping value with positive-time analyticity of its log boundary,
 as proposed by Robert Martin in the
-[port review](https://github.com/formal-applied-math/formal-mathfin/issues/796).
+[port review](https://github.com/formal-applied-math/mathfinlib/issues/796).
 `normalizedExistence` gives the canonical zero-dividend witness. The expiry-continuity
 condition in the classical contract retains the dividend restriction. The stationary cap
 comparison and the hypertranscendence theorem use `0 ≤ h`.
@@ -226,8 +226,8 @@ verification principle `value_eq_of_attained`, with a supermartingale hypothesis
 
 ## Verification
 
-`lake build` is the canonical check. The generated axiom audit (`MathFin/AxiomAuditGen.lean`) and
-`MathFin/AxiomAudit.lean` pin the axioms of `brownianUsualLogBoundary_convexOn`,
+`lake build` is the canonical check. The generated axiom audit (`MathFinLib/AxiomAuditGen.lean`) and
+`MathFinLib/AxiomAudit.lean` pin the axioms of `brownianUsualLogBoundary_convexOn`,
 `brownianUsualStockBoundary_strictConvexOn`, `aeAmericanPutValue_eq` and
 `aeExerciseThreshold_eq` to `[propext, Classical.choice, Quot.sound]`. Some BrownianMotion modules
 carry `sorry` warnings; none is a dependency of these four theorems. This is an axiom audit, not a

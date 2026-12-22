@@ -5,7 +5,7 @@
 version: v0.4
 project:
   name: The martingale representation theorem for Brownian motion
-  description: "The martingale representation theorem for one-dimensional Brownian motion, in terminal form, formalized in Lean 4 on Mathlib. The Itô integral is not taken as a primitive: it is characterized as a continuous linear map from the predictable square-integrable integrands on the horizon (0, T] to the square-integrable random variables, sending the indicator of each predictable rectangle (s, t] x F, with F observable at time s, to the increment B_t - B_s on F. The first registered theorem shows that exactly one such map exists, so the later statements are about the Itô integral itself; the second is the Itô isometry. The third is the representation theorem: for a process with the finite-dimensional laws of Brownian motion, measurable coordinates and continuous paths, every square-integrable random variable that is measurable for the natural filtration at the horizon, up to a null set, is almost surely its mean plus the Itô integral of an integrand, and that integrand is unique up to a null predictable set. The process form of the theorem and the local-martingale form are not claimed in the registered statements. The proof identifies the range of the Itô isometry by the totality of step-integrand Doléans exponentials in the square-integrable variables of the Brownian filtration. The development sits in formal-mathfin, a library of formally verified mathematical finance built on Mathlib and Rémy Degenne's BrownianMotion package."
+  description: "The martingale representation theorem for one-dimensional Brownian motion, in terminal form, formalized in Lean 4 on Mathlib. The Itô integral is not taken as a primitive: it is characterized as a continuous linear map from the predictable square-integrable integrands on the horizon (0, T] to the square-integrable random variables, sending the indicator of each predictable rectangle (s, t] x F, with F observable at time s, to the increment B_t - B_s on F. The first compared theorem shows that exactly one such map exists, so the later statements are about the Itô integral itself; the second is the Itô isometry. The third is the representation theorem: for a process with the finite-dimensional laws of Brownian motion, measurable coordinates and continuous paths, every square-integrable random variable that is measurable for the natural filtration at the horizon, up to a null set, is almost surely its mean plus the Itô integral of an integrand, and that integrand is unique up to a null predictable set. The process form of the theorem and the local-martingale form are not claimed in the compared statements. The proof identifies the range of the Itô isometry by the totality of step-integrand Doléans exponentials in the square-integrable variables of the Brownian filtration. The development sits in mathfinlib, a library of formally verified mathematical finance built on Mathlib and Rémy Degenne's BrownianMotion package."
   authors:
     - Raphael Coelho
   license: Apache-2.0
@@ -29,7 +29,7 @@ sources:
     license: unknown
     author_endorsement: not-contacted
     location: Journal of the Mathematical Society of Japan 3 (1951) 157-169; doi:10.2969/jmsj/00310157
-    note: The representation of square-integrable functionals of Brownian motion as their mean plus an Itô integral goes back to this paper's chaos expansion. The registered theorem is the terminal form for one-dimensional Brownian motion on a finite horizon and its natural filtration.
+    note: The representation of square-integrable functionals of Brownian motion as their mean plus an Itô integral goes back to this paper's chaos expansion. The compared theorem is the terminal form for one-dimensional Brownian motion on a finite horizon and its natural filtration.
   - title: Brownian Motion and Stochastic Calculus
     authors:
       - Ioannis Karatzas
@@ -42,7 +42,7 @@ sources:
     location: Springer, second edition (1991), Section 3.4
     note: Textbook treatment of the representation of Brownian martingales; the registered statement is its terminal form for one-dimensional Brownian motion.
 status:
-  scope: 1165 theorems across continuous-time stochastic processes and mathematical finance, built on Mathlib + BrownianMotion; 1135 delivery-ready (full + library-wrapper).
+  scope: 1184 theorems across continuous-time stochastic processes and mathematical finance, built on Mathlib + BrownianMotion; 1166 delivery-ready (full + library-wrapper).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -50,8 +50,8 @@ status:
     - Classical.choice
     - Quot.sound
   main_results:
-    - declaration: MathFin.exists_itoIntegral_representation
-      file: MathFin/Probability/Brownian/MartingaleRepresentation.lean
+    - declaration: MathFinLib.exists_itoIntegral_representation
+      file: MathFinLib/Probability/Brownian/MartingaleRepresentation.lean
       sorry_count: 0
       axioms:
         - propext
@@ -60,8 +60,8 @@ status:
       literature_dependencies:
         - statement: Martingale representation theorem for Brownian motion, terminal form (Itô 1951)
           source: ito-1951-multiple-wiener-integral
-    - declaration: MathFin.ItoIntegralCLM.itoIntegralCLM_norm
-      file: MathFin/Probability/Brownian/Ito/ItoIntegralCLM.lean
+    - declaration: MathFinLib.ItoIntegralCLM.itoIntegralCLM_norm
+      file: MathFinLib/Probability/Brownian/Ito/ItoIntegralCLM.lean
       sorry_count: 0
       axioms:
         - propext
@@ -81,14 +81,14 @@ automation:
         wall_time: continuous over 2026-05 to 2026-08
         spend_usd: subscription-based
         hardware: local machine
-      prompting_notes: author edits MathFin/<Section>/*.lean directly
+      prompting_notes: author edits MathFinLib/<Section>/*.lean directly
     - method: agent
       models:
         - claude-sonnet-5-5
         - labs-leanstral-1-5
         - magistral-medium
       framework: "formal-foundry: probe / vibe <-> lean-lsp-mcp"
-      tool_setup: token-paced GitHub Actions pipeline; Magistral and an unnamed drafter specify the statement, Claude (claude-sonnet-5-5) and Leanstral formalize + prove it. A cheap autop tactic-probe may scout-close a goal Claude (claude-sonnet-5-5) and Leanstral missed; those open as DRAFT PRs (labeled scout-proof, attributed to the tactic, refactored before merge, never silently merged). On a prover pass it opens a ready-for-review PR on formal-mathfin that a human reviews (8-lens values panel) and merges
+      tool_setup: token-paced GitHub Actions pipeline; Magistral and an unnamed drafter specify the statement, Claude (claude-sonnet-5-5) and Leanstral formalize + prove it. A cheap autop tactic-probe may scout-close a goal Claude (claude-sonnet-5-5) and Leanstral missed; those open as DRAFT PRs (labeled scout-proof, attributed to the tactic, refactored before merge, never silently merged). On a prover pass it opens a ready-for-review PR on mathfinlib that a human reviews (8-lens values panel) and merges
       cost:
         wall_time: token-paced CI runs
         spend_usd: subscription-based
@@ -106,21 +106,20 @@ automation:
   spend_usd: 0 (Mistral Labs beta)
   notes: "scout, not author: the pipeline opens the PR; a human reviews and merges, so no machine proof enters the library unreviewed"
 fidelity:
-  divergences: 30 reduced-core (a faithful but reduced formal core of the informal statement) and 19 library-wrappers (a thin restatement consuming a Mathlib/BrownianMotion lemma); 0 placeholders. The reduced-core entries are the honest divergences — each is itemised in docs/coverage.md.
+  divergences: 18 reduced-core (a faithful but reduced formal core of the informal statement) and 19 library-wrappers (a thin restatement consuming a Mathlib/BrownianMotion lemma); 0 placeholders. The reduced-core entries are the honest divergences — each is itemised in docs/coverage.md.
 review:
   status: continuous — an 8-lens values-review panel runs at each proof-content change (docs/values-review.md); cadence machine-enforced by test_values_review_is_current
-  reviewers:
-    - Raphael Coelho
+  reviewers: []
   notes: the review is an upgrade engine (ranked backlog), not a pass/fail gate
 alignment:
-  namespace: MathFin
+  namespace: MathFinLib
   statements:
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 45 statements
       module: benchmarks/actuarial.json
-      status: full 44 · wrapper 0 · reduced 1 · placeholder 0
+      status: full 45 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
-    - source: "MathFin; Robert Martin, AmericanPutConvexity, https://github.com/robertmartin8/AmericanPutConvexity/tree/5dabcb0a3c4988d05079d1fe40fc4634218ac69e; Robert Martin, AmericanPutConvexity, https://github.com/robertmartin8/AmericanPutConvexity/tree/9b2b208520341a63b64eef43c1ecb3c5708a8e63; Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
+    - source: "MathFinLib; Robert Martin, AmericanPutConvexity, https://github.com/robertmartin8/AmericanPutConvexity/tree/5dabcb0a3c4988d05079d1fe40fc4634218ac69e; Robert Martin, AmericanPutConvexity, https://github.com/robertmartin8/AmericanPutConvexity/tree/9b2b208520341a63b64eef43c1ecb3c5708a8e63; Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 31 statements
       module: benchmarks/american_options.json
       status: full 30 · wrapper 0 · reduced 1 · placeholder 0
@@ -131,9 +130,9 @@ alignment:
       status: full 36 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 140 statements
+      lean: 143 statements
       module: benchmarks/black_scholes.json
-      status: full 138 · wrapper 1 · reduced 1 · placeholder 0
+      status: full 141 · wrapper 1 · reduced 1 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: brownian_motion (Saporito, Stochastic Processes)
       lean: 16 statements
@@ -141,9 +140,9 @@ alignment:
       status: full 12 · wrapper 3 · reduced 1 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 7 statements
+      lean: 8 statements
       module: benchmarks/commodities.json
-      status: full 7 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 8 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: measure_theory (Saporito, Stochastic Processes)
       lean: 7 statements
@@ -171,14 +170,14 @@ alignment:
       status: full 1 · wrapper 2 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: Kruschwitz and Löffler, Stochastic Discounted Cash Flow (2027)
-      lean: 13 statements
+      lean: 22 statements
       module: benchmarks/dcf.json
-      status: full 10 · wrapper 0 · reduced 3 · placeholder 0
+      status: full 19 · wrapper 0 · reduced 3 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 16 statements
+      lean: 15 statements
       module: benchmarks/defi.json
-      status: full 16 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 15 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: measure_theory (Saporito, Stochastic Processes)
       lean: 6 statements
@@ -188,7 +187,7 @@ alignment:
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 40 statements
       module: benchmarks/exotic_options.json
-      status: full 29 · wrapper 0 · reduced 11 · placeholder 0
+      status: full 36 · wrapper 0 · reduced 4 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: stochastic_calculus (Saporito, Stochastic Processes)
       lean: 28 statements
@@ -196,9 +195,9 @@ alignment:
       status: full 27 · wrapper 0 · reduced 1 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 97 statements
+      lean: 101 statements
       module: benchmarks/interest_rates.json
-      status: full 91 · wrapper 0 · reduced 6 · placeholder 0
+      status: full 99 · wrapper 0 · reduced 2 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 92 statements
@@ -236,9 +235,9 @@ alignment:
       status: full 78 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: McNeil, Frey and Embrechts, Quantitative Risk Management (2015), with each entry's `reference`
-      lean: 84 statements
+      lean: 85 statements
       module: benchmarks/quantitative_risk_management.json
-      status: full 84 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 85 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 66 statements
@@ -255,9 +254,9 @@ alignment:
       module: benchmarks/stochastic_foundations.json
       status: full 17 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
-    - source: "Gatheral and Jacquier (2014), Lemma 2.2; Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Section 4; Robert Martin, ButterflyFreeSVI, https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a; Roper (2010), Theorem 2.1; Breeden and Litzenberger (1978); Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Lemma 2.2; MathFin issue #174; Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Lemma 2.2; docs/specs/2026-11-08-chain-design.md K2"
-      lean: 33 statements
+    - source: "Gatheral and Jacquier (2014), Lemma 2.2; Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Section 4; Robert Martin, ButterflyFreeSVI, https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a; Roper (2010), Theorem 2.1; Breeden and Litzenberger (1978); Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Lemma 2.2; MathFinLib issue #174; Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Lemma 2.2; docs/specs/2026-11-08-chain-design.md K2"
+      lean: 35 statements
       module: benchmarks/volatility_smile.json
-      status: full 32 · wrapper 0 · reduced 1 · placeholder 0
+      status: full 34 · wrapper 0 · reduced 1 · placeholder 0
       note: per-statement map in docs/coverage.md
 acknowledgements: ""

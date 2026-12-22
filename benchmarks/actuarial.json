@@ -8,7 +8,7 @@
       "description": "Σ_{k=0}^{n-1} v^k = (1 - v^n)/(1 - v) for v ≠ 1. The annuity-due present value formula, mirror of the immediate-annuity case.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Insurance.Insurance\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\ntheorem annuityDue_closed_form_thm (v : ℝ) (n : ℕ) (hv : v ≠ 1) :\n    ∑ k ∈ Finset.range n, v ^ k = (1 - v ^ n) / (1 - v) :=\n  MathFin.annuityDue_closed_form v n hv\n"
+        "lean": "import MathFinLib.Insurance.Insurance\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem annuityDue_closed_form_thm (v : ℝ) (n : ℕ) (hv : v ≠ 1) :\n    ∑ k ∈ Finset.range n, v ^ k = (1 - v ^ n) / (1 - v) :=\n  MathFinLib.annuityDue_closed_form v n hv\n"
       },
       "metadata": {
         "chapter": 11,
@@ -20,7 +20,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFin. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
       }
     },
     {
@@ -29,7 +29,7 @@
       "description": "∫₀^t B·e^{c·u} du = (B/c)·(e^{c·t} - 1) for c ≠ 0. The closed-form cumulative force of mortality under the Gompertz law μ(t) = B·e^{c·t}.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Insurance.Mortality\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\ntheorem gompertz_cumulative_force_thm (B c t : ℝ) (hc : c ≠ 0) :\n    ∫ u in (0:ℝ)..t, B * Real.exp (c * u) =\n      (B / c) * (Real.exp (c * t) - 1) :=\n  MathFin.gompertz_cumulative_force B c t hc\n"
+        "lean": "import MathFinLib.Insurance.Mortality\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem gompertz_cumulative_force_thm (B c t : ℝ) (hc : c ≠ 0) :\n    ∫ u in (0:ℝ)..t, B * Real.exp (c * u) =\n      (B / c) * (Real.exp (c * t) - 1) :=\n  MathFinLib.gompertz_cumulative_force B c t hc\n"
       },
       "metadata": {
         "chapter": 11,
@@ -41,7 +41,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFin. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
       }
     },
     {
@@ -50,7 +50,7 @@
       "description": "For iid claim sizes Xᵢ, the MGF of the n-claim sum ∑_{i<n} Xᵢ, integrated against the Poisson(λ) law of n, equals exp(λ(M_X(t) − 1)). This is the compound-Poisson aggregate-loss MGF in mixture form: the claim count enters as the Poisson weights, not as a random variable N independent of the claims.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Probability.Jumps.CompoundPoissonMGF\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin\n\n/-- **Compound-Poisson aggregate-loss MGF.** For a Poisson claim count `N ∼ Poisson(λ)` and\ni.i.d. claim sizes `Xᵢ`, integrating the `n`-claim aggregate MGF against the Poisson law gives\n`exp(λ·(M_X(t) − 1))` — the Poisson PGF evaluated at the common claim MGF. Re-exports\n`MathFin.compoundPoisson_mgf`. -/\ntheorem compound_poisson_mgf\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    (lam : ℝ≥0) (t : ℝ) (X : ℕ → Ω → ℝ)\n    (hindep : iIndepFun X μ)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) μ μ) :\n    ∫ n, mgf (fun ω => ∑ i ∈ Finset.range n, X i ω) μ t ∂(poissonMeasure lam)\n      = Real.exp ((lam : ℝ) * (mgf (X 0) μ t - 1)) :=\n  MathFin.compoundPoisson_mgf lam t X hindep hident\n"
+        "lean": "import MathFinLib.Probability.Jumps.CompoundPoissonMGF\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib\n\n/-- **Compound-Poisson aggregate-loss MGF.** For a Poisson claim count `N ∼ Poisson(λ)` and\ni.i.d. claim sizes `Xᵢ`, integrating the `n`-claim aggregate MGF against the Poisson law gives\n`exp(λ·(M_X(t) − 1))` — the Poisson PGF evaluated at the common claim MGF. Re-exports\n`MathFinLib.compoundPoisson_mgf`. -/\ntheorem compound_poisson_mgf\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    (lam : ℝ≥0) (t : ℝ) (X : ℕ → Ω → ℝ)\n    (hindep : iIndepFun X μ)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) μ μ) :\n    ∫ n, mgf (fun ω => ∑ i ∈ Finset.range n, X i ω) μ t ∂(poissonMeasure lam)\n      = Real.exp ((lam : ℝ) * (mgf (X 0) μ t - 1)) :=\n  MathFinLib.compoundPoisson_mgf lam t X hindep hident\n"
       },
       "metadata": {
         "chapter": 11,
@@ -58,7 +58,7 @@
         "citations": [],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: n-claim iid-sum MGF (iIndepFun.mgf_sum) composed with the Poisson pgf (integral_pow_poissonMeasure). Re-export from MathFin. Axioms-clean."
+        "formalization_scope": "Full formal proof: n-claim iid-sum MGF (iIndepFun.mgf_sum) composed with the Poisson pgf (integral_pow_poissonMeasure). Re-export from MathFinLib. Axioms-clean."
       }
     },
     {
@@ -67,7 +67,7 @@
       "description": "For a claim count N ~ Poisson(λ) independent of i.i.d. claim sizes Xᵢ with E[exp(tX₀)] finite, the aggregate loss S = ∑_{i<N} Xᵢ has E[exp(tS)] = exp(λ(M_X(t) − 1)). The count is a random variable on the same probability space as the claims; the expectation over it is computed by freezing the count, which reduces it to the mixture form mf-compound-poisson-mgf.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Probability.Jumps.CompoundPoissonMGF\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- **Compound-Poisson aggregate-loss MGF.** For `N ∼ Poisson(λ)` independent of i.i.d. claim\nsizes `Xᵢ` whose MGF is finite at `t`, `𝔼[exp(t·∑_{i<N} Xᵢ)] = exp(λ·(M_X(t) − 1))`. -/\ntheorem compound_poisson_mgf_random_count_thm {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    (lam : ℝ≥0) (t : ℝ) {N : Ω → ℕ} (X : ℕ → Ω → ℝ)\n    (hN : HasLaw N (poissonMeasure lam) μ) (hindep : iIndepFun X μ)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) μ μ)\n    (hNX : IndepFun N (fun ω i ↦ X i ω) μ)\n    (hint : Integrable (fun ω ↦ Real.exp (t * X 0 ω)) μ) :\n    mgf (fun ω ↦ ∑ i ∈ Finset.range (N ω), X i ω) μ t\n      = Real.exp ((lam : ℝ) * (mgf (X 0) μ t - 1)) :=\n  MathFin.compoundPoisson_mgf_of_indepFun lam t X hN hindep hident hNX hint\n"
+        "lean": "import MathFinLib.Probability.Jumps.CompoundPoissonMGF\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- **Compound-Poisson aggregate-loss MGF.** For `N ∼ Poisson(λ)` independent of i.i.d. claim\nsizes `Xᵢ` whose MGF is finite at `t`, `𝔼[exp(t·∑_{i<N} Xᵢ)] = exp(λ·(M_X(t) − 1))`. -/\ntheorem compound_poisson_mgf_random_count_thm {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    (lam : ℝ≥0) (t : ℝ) {N : Ω → ℕ} (X : ℕ → Ω → ℝ)\n    (hN : HasLaw N (poissonMeasure lam) μ) (hindep : iIndepFun X μ)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) μ μ)\n    (hNX : IndepFun N (fun ω i ↦ X i ω) μ)\n    (hint : Integrable (fun ω ↦ Real.exp (t * X 0 ω)) μ) :\n    mgf (fun ω ↦ ∑ i ∈ Finset.range (N ω), X i ω) μ t\n      = Real.exp ((lam : ℝ) * (mgf (X 0) μ t - 1)) :=\n  MathFinLib.compoundPoisson_mgf_of_indepFun lam t X hN hindep hident hNX hint\n"
       },
       "metadata": {
         "chapter": 11,
@@ -80,7 +80,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: integrating out the independent Poisson count (integral_comp_of_hasLaw_of_countable, the freezing lemma for a countable variable), with E[exp(t·∑_{i<n} Xᵢ)] = M_X(t)ⁿ for each n (mgf_range_sum_of_iid, integrable by integrable_exp_mul_sum_range_of_iid) and n ↦ M_X(t)ⁿ integrable against Poisson(λ) (PoissonPgf.integrable_pow_poissonMeasure), then the mixture form compoundPoisson_mgf. The claim MGF must be finite at t (hint): otherwise E[exp(tS)] = +∞ when λ > 0, which the Bochner mgf records as 0, and the identity fails. Lives in MathFin/Probability/Jumps/CompoundPoissonMGF.lean, on MathFin/Probability/Analysis/IndepFreezing.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof: integrating out the independent Poisson count (integral_comp_of_hasLaw_of_countable, the freezing lemma for a countable variable), with E[exp(t·∑_{i<n} Xᵢ)] = M_X(t)ⁿ for each n (mgf_range_sum_of_iid, integrable by integrable_exp_mul_sum_range_of_iid) and n ↦ M_X(t)ⁿ integrable against Poisson(λ) (PoissonPgf.integrable_pow_poissonMeasure), then the mixture form compoundPoisson_mgf. The claim MGF must be finite at t (hint): otherwise E[exp(tS)] = +∞ when λ > 0, which the Bochner mgf records as 0, and the identity fails. Lives in MathFinLib/Probability/Jumps/CompoundPoissonMGF.lean, on MathFinLib/Probability/Analysis/IndepFreezing.lean. Axioms-clean."
       }
     },
     {
@@ -89,7 +89,7 @@
       "domain": "mathematical_finance",
       "description": "Let p be a claim-count mass function on ℕ in the (a,b,0) class, p(n+1) = (a + b/(n+1)) p(n) (IsAB0), and f a claim-size mass function on ℕ with f(0) = 0. The compound mass function compoundMass p f s = ∑ₙ pₙ f^{*n}(s), where f^{*n}(s) is the coefficient of X^s in (∑ⱼ f(j) Xʲ)ⁿ, satisfies, for s ≥ 1, g(s) = ∑_{j=1}^{s} (a + b j / s) f(j) g(s − j) (and g(0) = p(0), compoundMass_zero, in the same module). SCOPE: the statement is on mass functions, with the convolution powers in the mixture; that compoundMass is the law of the aggregate loss, and Panjer's recursion for that law, are the separate entry mf-panjer-aggregate-loss-law. Claim sizes with f(0) > 0 are not covered. p is not required to sum to 1.",
       "code": {
-        "lean": "import MathFin.Insurance.PanjerRecursion\n\nopen Finset\nopen MathFin\n\n/-- Panjer's recursion for a claim count in the `(a, b, 0)` class. -/\ntheorem panjer_recursion {a b : ℝ} {p f : ℕ → ℝ} (hp : IsAB0 a b p) (hf0 : f 0 = 0) {s : ℕ}\n    (hs : 0 < s) :\n    compoundMass p f s\n      = ∑ j ∈ Finset.Icc 1 s, (a + b * j / s) * f j * compoundMass p f (s - j) :=\n  compoundMass_panjer hp hf0 hs\n"
+        "lean": "import MathFinLib.Insurance.PanjerRecursion\n\nopen Finset\nopen MathFinLib\n\n/-- Panjer's recursion for a claim count in the `(a, b, 0)` class. -/\ntheorem panjer_recursion {a b : ℝ} {p f : ℕ → ℝ} (hp : IsAB0 a b p) (hf0 : f 0 = 0) {s : ℕ}\n    (hs : 0 < s) :\n    compoundMass p f s\n      = ∑ j ∈ Finset.Icc 1 s, (a + b * j / s) * f j * compoundMass p f (s - j) :=\n  compoundMass_panjer hp hf0 hs\n"
       },
       "metadata": {
         "reference": "S. A. Klugman, H. H. Panjer and G. E. Willmot, Loss Models: From Data to Decisions, §7.2 (Panjer recursion for the (a, b, 0) class)",
@@ -101,16 +101,16 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written, which is on mass functions. compoundMass_panjer in MathFin/Insurance/PanjerRecursion.lean, by generating functions in Mathlib's PowerSeries: for the truncation G_M = ∑_{n≤M} pₙ Fⁿ of the compound series, with F = ∑ f(j) Xʲ, the (a,b,0) relation gives the differential identity (1 − aF) G_M' = (a + b) F' G_M − c F^M F' (derivation_key, by induction on M with Derivation.leibniz_pow), the last term has no coefficient below degree M when f(0) = 0, and the coefficient of X^s of X times the identity is s·g(s) = ∑_{i+j=s} (a s + b i) f(i) g(j) (compoundMass_recursion), from which the textbook form follows. SCOPE: mass functions, not random variables: the identification of compoundMass with the law of the aggregate loss is the separate entry mf-panjer-aggregate-loss-law; claim sizes are positive (f(0) = 0), the f(0) > 0 case is not covered; the class is the relation on p, without normalisation. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written, which is on mass functions. compoundMass_panjer in MathFinLib/Insurance/PanjerRecursion.lean, by generating functions in Mathlib's PowerSeries: for the truncation G_M = ∑_{n≤M} pₙ Fⁿ of the compound series, with F = ∑ f(j) Xʲ, the (a,b,0) relation gives the differential identity (1 − aF) G_M' = (a + b) F' G_M − c F^M F' (derivation_key, by induction on M with Derivation.leibniz_pow), the last term has no coefficient below degree M when f(0) = 0, and the coefficient of X^s of X times the identity is s·g(s) = ∑_{i+j=s} (a s + b i) f(i) g(j) (compoundMass_recursion), from which the textbook form follows. SCOPE: mass functions, not random variables: the identification of compoundMass with the law of the aggregate loss is the separate entry mf-panjer-aggregate-loss-law; claim sizes are positive (f(0) = 0), the f(0) > 0 case is not covered; the class is the relation on p, without normalisation. Axioms-clean."
       }
     },
     {
       "id": "mf-compound-poisson-recursion",
       "name": "Compound Poisson Recursion g(s) = ∑ (λ j / s) f(j) g(s − j)",
       "domain": "mathematical_finance",
-      "description": "For a Poisson(λ) claim count, whose mass function is in the (a,b,0) class with a = 0 and b = λ (isAB0_poissonMeasure), and positive claim sizes with mass function f (f(0) = 0), the compound mass function g = compoundMass (Poisson masses) f satisfies, for s ≥ 1, g(s) = ∑_{j=1}^{s} (λ j / s) f(j) g(s − j). The value g(0) = e^{−λ} is compoundMass_poisson_zero in the same module. SCOPE: on mass functions, as in mf-panjer-recursion; the law of the compound Poisson sum of MathFin.compoundSum is the separate entry mf-compound-poisson-aggregate-law.",
+      "description": "For a Poisson(λ) claim count, whose mass function is in the (a,b,0) class with a = 0 and b = λ (isAB0_poissonMeasure), and positive claim sizes with mass function f (f(0) = 0), the compound mass function g = compoundMass (Poisson masses) f satisfies, for s ≥ 1, g(s) = ∑_{j=1}^{s} (λ j / s) f(j) g(s − j). The value g(0) = e^{−λ} is compoundMass_poisson_zero in the same module. SCOPE: on mass functions, as in mf-panjer-recursion; the law of the compound Poisson sum of MathFinLib.compoundSum is the separate entry mf-compound-poisson-aggregate-law.",
       "code": {
-        "lean": "import MathFin.Insurance.PanjerRecursion\n\nopen Finset ProbabilityTheory\nopen MathFin\n\n/-- The compound Poisson recursion. -/\ntheorem compound_poisson_recursion {f : ℕ → ℝ} (hf0 : f 0 = 0) (r : NNReal) {s : ℕ}\n    (hs : 0 < s) :\n    compoundMass (fun n ↦ (poissonMeasure r).real {n}) f s\n      = ∑ j ∈ Finset.Icc 1 s,\n          (r * j / s) * f j * compoundMass (fun n ↦ (poissonMeasure r).real {n}) f (s - j) :=\n  compoundMass_poisson hf0 r hs\n"
+        "lean": "import MathFinLib.Insurance.PanjerRecursion\n\nopen Finset ProbabilityTheory\nopen MathFinLib\n\n/-- The compound Poisson recursion. -/\ntheorem compound_poisson_recursion {f : ℕ → ℝ} (hf0 : f 0 = 0) (r : NNReal) {s : ℕ}\n    (hs : 0 < s) :\n    compoundMass (fun n ↦ (poissonMeasure r).real {n}) f s\n      = ∑ j ∈ Finset.Icc 1 s,\n          (r * j / s) * f j * compoundMass (fun n ↦ (poissonMeasure r).real {n}) f (s - j) :=\n  compoundMass_poisson hf0 r hs\n"
       },
       "metadata": {
         "reference": "S. A. Klugman, H. H. Panjer and G. E. Willmot, Loss Models: From Data to Decisions, §7.2 (Panjer recursion for the (a, b, 0) class)",
@@ -122,7 +122,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. compoundMass_poisson in MathFin/Insurance/PanjerRecursion.lean: Panjer's recursion (compoundMass_panjer) at a = 0, b = λ, the Poisson mass function being (0, λ, 0) by Mathlib's poissonMeasure_real_singleton (isAB0_poissonMeasure). SCOPE: mass functions, positive claim sizes, as in mf-panjer-recursion. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. compoundMass_poisson in MathFinLib/Insurance/PanjerRecursion.lean: Panjer's recursion (compoundMass_panjer) at a = 0, b = λ, the Poisson mass function being (0, λ, 0) by Mathlib's poissonMeasure_real_singleton (isAB0_poissonMeasure). SCOPE: mass functions, positive claim sizes, as in mf-panjer-recursion. Axioms-clean."
       }
     },
     {
@@ -131,7 +131,7 @@
       "domain": "mathematical_finance",
       "description": "Let the claim count N : Ω → ℕ be measurable with (a,b,0) mass function n ↦ P(N = n) (IsAB0), independent of i.i.d. measurable claims X_i (iIndepFun, identically distributed, N independent of the whole sequence) that take values in ℕ almost surely and are never 0 (P(X_0 = 0) = 0). Then, for s ≥ 1, the law of the library's aggregate loss compoundSum N X = ∑_{i<N} X_i satisfies P(∑_{i<N} X_i = s) = ∑_{j=1}^{s} (a + b j / s) P(X_0 = j) P(∑_{i<N} X_i = s − j). It is Panjer's recursion for the law itself: the law of the aggregate loss is the compound mass function ∑ₙ P(N = n) f^{*n}(s) (measureReal_compoundSum_eq, for every s and with no assumption on f(0), same module; conditioning on N and the law of n independent claims as the coefficient of X^s in (∑ⱼ f(j) Xʲ)ⁿ, measureReal_sum_range_eq_coeff), to which the generating-function recursion of mf-panjer-recursion applies. SCOPE: claims in ℕ and nonzero (f(0) = 0); the f(0) > 0 case is a separate argument and is not covered; the claim count and the claims are measurable random variables.",
       "code": {
-        "lean": "import MathFin.Insurance.PanjerRecursion\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- Panjer's recursion for the law of the aggregate loss. -/\ntheorem panjer_recursion_aggregate_loss_law\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {N : Ω → ℕ}\n    {X : ℕ → Ω → ℝ} {a b : ℝ}\n    (hN : Measurable N) (hXm : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)\n    (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) (hNX : IndepFun N (fun ω i ↦ X i ω) μ)\n    (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k)\n    (hp : IsAB0 a b fun n ↦ μ.real {ω | N ω = n}) (hX0 : μ {ω | X 0 ω = 0} = 0) {s : ℕ}\n    (hs : 0 < s) :\n    μ.real {ω | compoundSum N X ω = s}\n      = ∑ j ∈ Finset.Icc 1 s, (a + b * j / s) * μ.real {ω | X 0 ω = j}\n          * μ.real {ω | compoundSum N X ω = ((s - j : ℕ) : ℝ)} :=\n  measureReal_compoundSum_panjer hN hXm hind hid hNX hnat hp hX0 hs\n"
+        "lean": "import MathFinLib.Insurance.PanjerRecursion\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\n/-- Panjer's recursion for the law of the aggregate loss. -/\ntheorem panjer_recursion_aggregate_loss_law\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {N : Ω → ℕ}\n    {X : ℕ → Ω → ℝ} {a b : ℝ}\n    (hN : Measurable N) (hXm : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)\n    (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) (hNX : IndepFun N (fun ω i ↦ X i ω) μ)\n    (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k)\n    (hp : IsAB0 a b fun n ↦ μ.real {ω | N ω = n}) (hX0 : μ {ω | X 0 ω = 0} = 0) {s : ℕ}\n    (hs : 0 < s) :\n    μ.real {ω | compoundSum N X ω = s}\n      = ∑ j ∈ Finset.Icc 1 s, (a + b * j / s) * μ.real {ω | X 0 ω = j}\n          * μ.real {ω | compoundSum N X ω = ((s - j : ℕ) : ℝ)} :=\n  measureReal_compoundSum_panjer hN hXm hind hid hNX hnat hp hX0 hs\n"
       },
       "metadata": {
         "reference": "S. A. Klugman, H. H. Panjer and G. E. Willmot, Loss Models: From Data to Decisions, §7.2 (Panjer recursion for the (a, b, 0) class)",
@@ -143,7 +143,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. measureReal_compoundSum_panjer in MathFin/Insurance/PanjerRecursion.lean, a corollary of two results of the module: measureReal_compoundSum_eq (the law of compoundSum N X at s is compoundMass of the count and claim mass functions: the event {∑_{i<N} X_i = s} is the disjoint union over n of {N = n} ∩ {∑_{i<n} X_i = s}, whose probabilities factor by the independence of N and the claims, and P(∑_{i<n} X_i = s) is the coefficient of X^s in (∑ⱼ f(j) Xʲ)ⁿ by induction on n with the independence of the next claim and the Cauchy product, measureReal_sum_range_eq_coeff; the real-valued claims are replaced by their floors, equal almost surely) and compoundMass_panjer (the generating-function recursion, by a differential identity for the truncated compound series in PowerSeries). SCOPE: claims in ℕ almost surely and positive (P(X_0 = 0) = 0), the f(0) > 0 case is not covered; measurable count and claims; the (a,b,0) relation is hypothesised on the count's mass function (the Poisson instance is mf-compound-poisson-aggregate-law; binomial and negative binomial instances are not formalized). Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. measureReal_compoundSum_panjer in MathFinLib/Insurance/PanjerRecursion.lean, a corollary of two results of the module: measureReal_compoundSum_eq (the law of compoundSum N X at s is compoundMass of the count and claim mass functions: the event {∑_{i<N} X_i = s} is the disjoint union over n of {N = n} ∩ {∑_{i<n} X_i = s}, whose probabilities factor by the independence of N and the claims, and P(∑_{i<n} X_i = s) is the coefficient of X^s in (∑ⱼ f(j) Xʲ)ⁿ by induction on n with the independence of the next claim and the Cauchy product, measureReal_sum_range_eq_coeff; the real-valued claims are replaced by their floors, equal almost surely) and compoundMass_panjer (the generating-function recursion, by a differential identity for the truncated compound series in PowerSeries). SCOPE: claims in ℕ almost surely and positive (P(X_0 = 0) = 0), the f(0) > 0 case is not covered; measurable count and claims; the (a,b,0) relation is hypothesised on the count's mass function (the Poisson instance is mf-compound-poisson-aggregate-law; binomial and negative binomial instances are not formalized). Axioms-clean."
       }
     },
     {
@@ -152,7 +152,7 @@
       "domain": "mathematical_finance",
       "description": "In the compound Poisson model (IsCompoundPoisson: a Poisson(λ) count independent of i.i.d. claims) with measurable count and claims taking values in ℕ almost surely and never 0, the library's aggregate loss compoundSum N X = ∑_{i<N} X_i has, for s ≥ 1, P(∑_{i<N} X_i = s) = ∑_{j=1}^{s} (λ j / s) P(X_0 = j) P(∑_{i<N} X_i = s − j): Panjer's recursion at a = 0, b = λ for the law of the aggregate loss. SCOPE: as in mf-panjer-aggregate-loss-law (claims in ℕ and nonzero; measurable count and claims); the law itself, P(∑_{i<N} X_i = s) = ∑ₙ e^{-λ} λⁿ/n! f^{*n}(s) for every s with no condition on f(0), is measureReal_compoundSum_of_isCompoundPoisson, and P(∑ = 0) = e^{-λ} is measureReal_compoundSum_poisson_zero, in the same module.",
       "code": {
-        "lean": "import MathFin.Insurance.PanjerRecursion\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- The compound Poisson recursion for the law of the aggregate loss. -/\ntheorem compound_poisson_aggregate_loss_law\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {N : Ω → ℕ}\n    {X : ℕ → Ω → ℝ} {Λ : NNReal}\n    (h : IsCompoundPoisson μ Λ N X) (hN : Measurable N) (hXm : ∀ i, Measurable (X i))\n    (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k) (hX0 : μ {ω | X 0 ω = 0} = 0) {s : ℕ}\n    (hs : 0 < s) :\n    μ.real {ω | compoundSum N X ω = s}\n      = ∑ j ∈ Finset.Icc 1 s, (Λ * j / s) * μ.real {ω | X 0 ω = j}\n          * μ.real {ω | compoundSum N X ω = ((s - j : ℕ) : ℝ)} :=\n  measureReal_compoundSum_poisson h hN hXm hnat hX0 hs\n"
+        "lean": "import MathFinLib.Insurance.PanjerRecursion\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\n/-- The compound Poisson recursion for the law of the aggregate loss. -/\ntheorem compound_poisson_aggregate_loss_law\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {N : Ω → ℕ}\n    {X : ℕ → Ω → ℝ} {Λ : NNReal}\n    (h : IsCompoundPoisson μ Λ N X) (hN : Measurable N) (hXm : ∀ i, Measurable (X i))\n    (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k) (hX0 : μ {ω | X 0 ω = 0} = 0) {s : ℕ}\n    (hs : 0 < s) :\n    μ.real {ω | compoundSum N X ω = s}\n      = ∑ j ∈ Finset.Icc 1 s, (Λ * j / s) * μ.real {ω | X 0 ω = j}\n          * μ.real {ω | compoundSum N X ω = ((s - j : ℕ) : ℝ)} :=\n  measureReal_compoundSum_poisson h hN hXm hnat hX0 hs\n"
       },
       "metadata": {
         "reference": "S. A. Klugman, H. H. Panjer and G. E. Willmot, Loss Models: From Data to Decisions, §7.2 (Panjer recursion for the (a, b, 0) class)",
@@ -164,7 +164,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. measureReal_compoundSum_poisson in MathFin/Insurance/PanjerRecursion.lean: the count's mass function is the Poisson mass function (the law of N is poissonMeasure Λ), which is (0, λ, 0) (isAB0_poissonMeasure, from Mathlib's poissonMeasure_real_singleton), and measureReal_compoundSum_panjer applies with the independence and identical distribution of the compound Poisson structure. SCOPE: as in mf-panjer-aggregate-loss-law. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. measureReal_compoundSum_poisson in MathFinLib/Insurance/PanjerRecursion.lean: the count's mass function is the Poisson mass function (the law of N is poissonMeasure Λ), which is (0, λ, 0) (isAB0_poissonMeasure, from Mathlib's poissonMeasure_real_singleton), and measureReal_compoundSum_panjer applies with the independence and identical distribution of the compound Poisson structure. SCOPE: as in mf-panjer-aggregate-loss-law. Axioms-clean."
       }
     },
     {
@@ -173,7 +173,7 @@
       "domain": "mathematical_finance",
       "description": "For a compound Poisson model (IsCompoundPoisson with Poisson(λ) count N independent of i.i.d. claims Xᵢ), claims in ℕ almost surely with P(X₀ = 0) = 0 and X₀ integrable, the aggregate loss S = compoundSum N X has E[S] equal to the sum of the series ∑ₛ s·P(S = s) (HasSum). SCOPE: the proof sums the compound Poisson recursion s g(s) = λ ∑_{j=1}^{s} j f(j) g(s − j) over s as a Cauchy product, giving λ·E[X₀], and identifies it with E[S] by Wald's identity; it is a consistency statement tying the Panjer mass function to the expectation, for positive integer claims only.",
       "code": {
-        "lean": "import MathFin.Insurance.PanjerRecursion\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- The mean of the compound Poisson aggregate loss is the first moment of its mass function. -/\ntheorem compound_poisson_mean_of_mass_function\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {N : Ω → ℕ}\n    {X : ℕ → Ω → ℝ} {Λ : NNReal}\n    (h : IsCompoundPoisson μ Λ N X) (hN : Measurable N) (hXm : ∀ i, Measurable (X i))\n    (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k) (hX0 : μ {ω | X 0 ω = 0} = 0)\n    (hX : Integrable (X 0) μ) :\n    HasSum (fun s : ℕ ↦ (s : ℝ) * μ.real {ω | compoundSum N X ω = s})\n      (∫ ω, compoundSum N X ω ∂μ) :=\n  hasSum_mul_measureReal_compoundSum_poisson h hN hXm hnat hX0 hX\n"
+        "lean": "import MathFinLib.Insurance.PanjerRecursion\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\n/-- The mean of the compound Poisson aggregate loss is the first moment of its mass function. -/\ntheorem compound_poisson_mean_of_mass_function\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {N : Ω → ℕ}\n    {X : ℕ → Ω → ℝ} {Λ : NNReal}\n    (h : IsCompoundPoisson μ Λ N X) (hN : Measurable N) (hXm : ∀ i, Measurable (X i))\n    (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k) (hX0 : μ {ω | X 0 ω = 0} = 0)\n    (hX : Integrable (X 0) μ) :\n    HasSum (fun s : ℕ ↦ (s : ℝ) * μ.real {ω | compoundSum N X ω = s})\n      (∫ ω, compoundSum N X ω ∂μ) :=\n  hasSum_mul_measureReal_compoundSum_poisson h hN hXm hnat hX0 hX\n"
       },
       "metadata": {
         "reference": "S. A. Klugman, H. H. Panjer and G. E. Willmot, Loss Models: From Data to Decisions, §7.2 (Panjer recursion for the (a, b, 0) class)",
@@ -185,7 +185,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. hasSum_mul_measureReal_compoundSum_poisson in MathFin/Insurance/PanjerRecursion.lean: the recursion measureReal_compoundSum_poisson gives s·g(s) = Λ ∑_{j=1}^{s} (j f(j)) g(s − j) with f(j) = P(X₀ = j); with j f(j) summable to E[X₀] (the mean of an integrable ℕ-valued variable is the first moment of its mass function, hasSum_natCast_mul_measureReal) and g summing to 1, hasSum_mul_of_recursion reads the left side as the antidiagonal term of the Cauchy product of j f(j) and g, so ∑ₛ s g(s) = Λ E[X₀], which is E[∑_{i<N} Xᵢ] by IsCompoundPoisson.integral_compoundSum (Wald). SCOPE: claims in ℕ almost surely with no mass at 0, as in mf-panjer-aggregate-loss-law; a statement on the mean, not the variance. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. hasSum_mul_measureReal_compoundSum_poisson in MathFinLib/Insurance/PanjerRecursion.lean: the recursion measureReal_compoundSum_poisson gives s·g(s) = Λ ∑_{j=1}^{s} (j f(j)) g(s − j) with f(j) = P(X₀ = j); with j f(j) summable to E[X₀] (the mean of an integrable ℕ-valued variable is the first moment of its mass function, hasSum_natCast_mul_measureReal) and g summing to 1, hasSum_mul_of_recursion reads the left side as the antidiagonal term of the Cauchy product of j f(j) and g, so ∑ₛ s g(s) = Λ E[X₀], which is E[∑_{i<N} Xᵢ] by IsCompoundPoisson.integral_compoundSum (Wald). SCOPE: claims in ℕ almost surely with no mass at 0, as in mf-panjer-aggregate-loss-law; a statement on the mean, not the variance. Axioms-clean."
       }
     },
     {
@@ -194,7 +194,7 @@
       "description": "Keystone of the survival model (Ito's ccdfTx_ccdfX): the conditional survival probability tpₓ = P(X>x+t | X>x) equals the ratio S_X(x+t)/S_X(x) of unconditional survival probabilities, for t ≥ 0.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Insurance.SurvivalModel\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- **Survival ratio** `tpₓ = S_X(x+t) / S_X(x)` for `t ≥ 0` — the keystone of the\nsurvival model (Ito's `ccdfTx_ccdfX`): conditioning on survival to age `x`, a further\n`t` years of survival has probability the ratio of the two unconditional survival\nprobabilities. Re-exports `MathFin.SurvivalModel.survive_eq_survivalFunction_div`. -/\ntheorem survival_ratio\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (x : ℝ) {t : ℝ} (ht : 0 ≤ t) :\n    survive P X t x = survivalFunction P X (x + t) / survivalFunction P X x :=\n  MathFin.SurvivalModel.survive_eq_survivalFunction_div hX x ht\n"
+        "lean": "import MathFinLib.Insurance.SurvivalModel\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.SurvivalModel\n\n/-- **Survival ratio** `tpₓ = S_X(x+t) / S_X(x)` for `t ≥ 0` — the keystone of the\nsurvival model (Ito's `ccdfTx_ccdfX`): conditioning on survival to age `x`, a further\n`t` years of survival has probability the ratio of the two unconditional survival\nprobabilities. Re-exports `MathFinLib.SurvivalModel.survive_eq_survivalFunction_div`. -/\ntheorem survival_ratio\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (x : ℝ) {t : ℝ} (ht : 0 ≤ t) :\n    survive P X t x = survivalFunction P X (x + t) / survivalFunction P X x :=\n  MathFinLib.SurvivalModel.survive_eq_survivalFunction_div hX x ht\n"
       },
       "metadata": {
         "chapter": 11,
@@ -220,7 +220,7 @@
       "description": "Ito's ccdfX_0_1: the survival function of the age at death is 1 at age 0, since X > 0 almost surely.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Insurance.SurvivalModel\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- **`S_X(0) = 1`**: everyone is alive at age `0`, since the age at death `X > 0`\nalmost surely — Ito's `ccdfX_0_1`. Re-exports `MathFin.SurvivalModel.survivalFunction_zero`. -/\ntheorem survival_at_zero\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hpos : ∀ᵐ ω ∂P, 0 < X ω) :\n    survivalFunction P X 0 = 1 :=\n  MathFin.SurvivalModel.survivalFunction_zero hpos\n"
+        "lean": "import MathFinLib.Insurance.SurvivalModel\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.SurvivalModel\n\n/-- **`S_X(0) = 1`**: everyone is alive at age `0`, since the age at death `X > 0`\nalmost surely — Ito's `ccdfX_0_1`. Re-exports `MathFinLib.SurvivalModel.survivalFunction_zero`. -/\ntheorem survival_at_zero\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hpos : ∀ᵐ ω ∂P, 0 < X ω) :\n    survivalFunction P X 0 = 1 :=\n  MathFinLib.SurvivalModel.survivalFunction_zero hpos\n"
       },
       "metadata": {
         "chapter": 11,
@@ -242,19 +242,24 @@
     },
     {
       "id": "mf-insurance-premium-principles",
-      "name": "Formalize the classical loaded premium principles (expected-value, variance, standard-deviation) and their nonnegative-loading bounds",
-      "description": "Classical loaded premium principles and their nonnegative-loading bounds: each prices at or above the pure premium.",
+      "name": "Classical loaded premium rules and their mean bounds",
+      "description": "For nonnegative loss moments and loadings, each of the expected-value, variance and standard-deviation premium rules gives an amount at least as large as the mean.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Insurance.ActuarialInsurance\n\nopen MathFin\n\n/-- The three classical loaded premium principles with nonnegative loadings price at or above the pure premium (the mean loss). -/\ntheorem mf_insurance_premium_principles (μ σ2 σ θ α β : ℝ) (hμ : 0 ≤ μ) (hσ2 : 0 ≤ σ2)\n    (hσ : 0 ≤ σ) (hθ : 0 ≤ θ) (hα : 0 ≤ α) (hβ : 0 ≤ β) :\n    expectedValuePremium θ μ ≥ μ ∧ variancePremium α μ σ2 ≥ μ ∧ stdDevPremium β μ σ ≥ μ :=\n  MathFin.premium_ge_mean μ σ2 σ θ α β hμ hσ2 hσ hθ hα hβ\n"
+        "lean": "import MathFinLib.Insurance.ActuarialInsurance\n\nopen MathFinLib\n\n/-- The three classical loaded premium principles with nonnegative loadings price at or above the pure premium (the mean loss). -/\ntheorem mf_insurance_premium_principles (μ σ2 σ θ α β : ℝ) (hμ : 0 ≤ μ) (hσ2 : 0 ≤ σ2)\n    (hσ : 0 ≤ σ) (hθ : 0 ≤ θ) (hα : 0 ≤ α) (hβ : 0 ≤ β) :\n    expectedValuePremium θ μ ≥ μ ∧ variancePremium α μ σ2 ≥ μ ∧ stdDevPremium β μ σ ≥ μ :=\n  MathFinLib.premium_ge_mean μ σ2 σ θ α β hμ hσ2 hσ hθ hα hβ\n"
       },
       "metadata": {
         "chapter": 0,
-        "reference": "Formalize the classical loaded premium principles (expected-value, variance, standard-deviation) and their nonnegative-loading bounds",
-        "citations": [],
+        "reference": "Kaas, Goovaerts, Dhaene and Denuit (2008), §5.3",
+        "citations": [
+          {
+            "key": "KaasEtAl2008",
+            "locator": "§5.3"
+          }
+        ],
         "difficulty": "small",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Insurance/ActuarialInsurance.lean (magistral-drafted statement, leanstral proof, human-refined at review). Each principle carries its own named bound (expectedValuePremium_ge_mean, variancePremium_ge_mean, stdDevPremium_ge_mean — one-term mul_nonneg certificates); premium_ge_mean bundles them. Re-export from MathFin. Axioms-clean. Introduces definitions: expectedValuePremium, variancePremium, stdDevPremium (new-defs review class).",
+        "formalization_scope": "Full formal proof in MathFinLib/Insurance/ActuarialInsurance.lean (magistral-drafted statement, leanstral proof, human-refined at review). Each principle carries its own named bound (expectedValuePremium_ge_mean, variancePremium_ge_mean, stdDevPremium_ge_mean — one-term mul_nonneg certificates); premium_ge_mean bundles them. Re-export from MathFinLib. Axioms-clean. Introduces definitions: expectedValuePremium, variancePremium, stdDevPremium (new-defs review class). The expected-value loading has a separate contract bridge, expectedValuePremium_eq_value_scale. The variance and standard-deviation rules depend on the corresponding loss moments.",
         "provenance": {
           "statement_source": "magistral-autoform",
           "statement_model": "magistral-medium",
@@ -276,7 +281,7 @@
       "domain": "mathematical_finance",
       "description": "With flat-rate discount factors B(0, k) = e^{−rk} (zero-coupon bond prices) and survival probabilities S(k) = exp(−∫₀ᵏ μ) for a constant force of mortality μ ≡ m, the n-payment life annuity-due Σ_{k<n} B(0, k)·S(k) equals (1 − vⁿ)/(1 − v) with v = e^{−(r+m)}, provided v ≠ 1: a constant force of mortality acts as an addition to the interest rate. The life annuity-due is defined as this sum; its identification with the value of the payments made while a random lifetime has not ended is the entry mf-life-annuity-due-is-contract-value.",
       "code": {
-        "lean": "import MathFin.Insurance.Insurance\n\nopen MathFin\n\n/-- Under a constant force of mortality `m`, the life annuity-due is the annuity-certain at the\ndiscount factor `e^{−(r + m)}`. -/\ntheorem life_annuity_due_constant_force_thm {r m : ℝ} (n : ℕ)\n    (hv : Real.exp (-(r + m)) ≠ 1) :\n    lifeAnnuityDue r (fun _ ↦ m) n =\n      (1 - Real.exp (-(r + m)) ^ n) / (1 - Real.exp (-(r + m))) :=\n  lifeAnnuityDue_const n hv\n"
+        "lean": "import MathFinLib.Insurance.Insurance\n\nopen MathFinLib\n\n/-- Under a constant force of mortality `m`, the life annuity-due is the annuity-certain at the\ndiscount factor `e^{−(r + m)}`. -/\ntheorem life_annuity_due_constant_force_thm {r m : ℝ} (n : ℕ)\n    (hv : Real.exp (-(r + m)) ≠ 1) :\n    lifeAnnuityDue r (fun _ ↦ m) n =\n      (1 - Real.exp (-(r + m)) ^ n) / (1 - Real.exp (-(r + m))) :=\n  lifeAnnuityDue_const n hv\n"
       },
       "metadata": {
         "chapter": 11,
@@ -289,7 +294,7 @@
         ],
         "difficulty": "introductory",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.lifeAnnuityDue_const (MathFin/Insurance/Insurance.lean). lifeAnnuityDue r μ n := Σ_{k<n} zcbPrice r 0 k · survivalFromForce μ k, with zcbPrice from MathFin/Models/Rates/ZCB.lean and survivalFromForce from MathFin/Insurance/Mortality.lean; the closed form is the annuity-due geometric sum annuityDue_closed_form at v = e^{−(r+m)}. SCOPE: constant force of mortality and flat rate; the probabilistic reading of the sum as the value of payments to a random lifetime is lifeAnnuityDue_eq_value (MathFin/Insurance/AnnuityValue.lean), a separate entry."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.lifeAnnuityDue_const (MathFinLib/Insurance/Insurance.lean). lifeAnnuityDue r μ n := Σ_{k<n} zcbPrice r 0 k · survivalFromForce μ k, with zcbPrice from MathFinLib/Models/Rates/ZCB.lean and survivalFromForce from MathFinLib/Insurance/Mortality.lean; the closed form is the annuity-due geometric sum annuityDue_closed_form at v = e^{−(r+m)}. SCOPE: constant force of mortality and flat rate; the probabilistic reading of the sum as the value of payments to a random lifetime is lifeAnnuityDue_eq_value (MathFinLib/Insurance/AnnuityValue.lean), a separate entry."
       }
     },
     {
@@ -298,7 +303,7 @@
       "domain": "mathematical_finance",
       "description": "Let tau be a measurable lifetime under a probability measure Q whose survival probabilities S_tau(k) = Q(tau > k) at the dates k < n are those of a force of mortality mu, survivalFromForce mu k. Then the life annuity-due of n payments, the sum over k < n of the flat-rate zero-coupon bond price zcbPrice r 0 k times survivalFromForce mu k (lifeAnnuityDue), is the value (Contract.value) under Q, on the deterministic flat-rate discount t -> zcbPrice r 0 t, of the contract that pays one at each date k < n while the default indicator 1{tau <= k} of the lifetime is still zero (the schedule of payments payFlows of 1 - 1{tau <= k}). The value is under the law of the lifetime: no market is involved, and the survival probabilities at the other dates are not used.",
       "code": {
-        "lean": "import MathFin.Insurance.AnnuityValue\n\nopen MeasureTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\n/-- The life annuity-due is the value, on the flat-rate discount, of the payments of one made\nwhile the default indicator of the lifetime is zero. -/\ntheorem life_annuity_due_is_contract_value {Ω : Type*} {mΩ : MeasurableSpace Ω} (Q : Measure Ω) [IsProbabilityMeasure Q]\n    {τ : Ω → ℝ} (hτ : Measurable τ) (r : ℝ) (μ : ℝ → ℝ) (n : ℕ)\n    (hS : ∀ k < n, SurvivalModel.survivalFunction Q τ k = survivalFromForce μ k) :\n    lifeAnnuityDue r μ n =\n      (payFlows (fun k ↦ (k : ℝ≥0)) (fun k ↦ (.sub (.const 1) (.obs () k) : Payoff Unit)) n).value\n        Q (fun t _ ↦ zcbPrice r 0 t) (defaultIndicator τ) :=\n  lifeAnnuityDue_eq_value Q hτ r μ n hS\n"
+        "lean": "import MathFinLib.Insurance.AnnuityValue\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- The life annuity-due is the value, on the flat-rate discount, of the payments of one made\nwhile the default indicator of the lifetime is zero. -/\ntheorem life_annuity_due_is_contract_value {Ω : Type*} {mΩ : MeasurableSpace Ω} (Q : Measure Ω) [IsProbabilityMeasure Q]\n    {τ : Ω → ℝ} (hτ : Measurable τ) (r : ℝ) (μ : ℝ → ℝ) (n : ℕ)\n    (hS : ∀ k < n, SurvivalModel.survivalFunction Q τ k = survivalFromForce μ k) :\n    lifeAnnuityDue r μ n =\n      (payFlows (fun k ↦ (k : ℝ≥0)) (fun k ↦ (.sub (.const 1) (.obs () k) : Payoff Unit)) n).value\n        Q (fun t _ ↦ zcbPrice r 0 t) (defaultIndicator τ) :=\n  lifeAnnuityDue_eq_value Q hτ r μ n hS\n"
       },
       "metadata": {
         "reference": "D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed., Cambridge University Press (2013), Chapter 5 (annuities)",
@@ -310,7 +315,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. lifeAnnuityDue_eq_value in MathFin/Insurance/AnnuityValue.lean: along every scenario the schedule is worth the sum of the discounted payoffs (pathPV_payFlows), the integral of the sum is the sum of the integrals, and the integral of 1 - 1{tau <= k} is 1 - Q(tau <= k), which is the survival function at k (probReal_compl_eq_one_sub); the contract is the one of the credit module (defaultIndicator, Models/Credit/DefaultTime.lean). SCOPE: a deterministic discount and a lifetime under Q; the identification is for the dates k < n at which the survival function is that of the force of mortality. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. lifeAnnuityDue_eq_value in MathFinLib/Insurance/AnnuityValue.lean: along every scenario the schedule is worth the sum of the discounted payoffs (pathPV_payFlows), the integral of the sum is the sum of the integrals, and the integral of 1 - 1{tau <= k} is 1 - Q(tau <= k), which is the survival function at k (probReal_compl_eq_one_sub); the contract is the one of the credit module (defaultIndicator, Models/Credit/DefaultTime.lean). SCOPE: a deterministic discount and a lifetime under Q; the identification is for the dates k < n at which the survival function is that of the force of mortality. Axioms-clean."
       }
     },
     {
@@ -319,7 +324,7 @@
       "domain": "mathematical_finance",
       "description": "Let X be a measurable loss under a probability measure P with e^(hX) and X e^(hX) integrable. In the insured market (insuredMarket: the one-date market with the unit numeraire in which the loss is quoted at its Esscher premium E[X e^(hX)] / E[e^(hX)] until the date T and equals X at T), the Esscher tilt of P with density e^(hX)/E[e^(hX)] is a pricing measure (Market.IsPricingMeasure at T), and under it the market's price (Market.price) of the claim paying the loss at T is the Esscher premium E[X e^(hX)] / E[e^(hX)]. The market is built to quote the loss at that premium and has no dynamics before T. For an arbitrary market with the unit numeraire the same price identity holds for the claim paying the asset at T under the Esscher tilt of its reference measure (esscherPremium_eq_price, a library lemma not restated in this entry).",
       "code": {
-        "lean": "import MathFin.Insurance.EsscherPremium\n\nopen MeasureTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\n/-- The Esscher tilt is a pricing measure of the insured market, and under it the loss is worth\nthe Esscher premium. -/\ntheorem esscher_premium_is_price {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) {h : ℝ} (hexp : Integrable (fun ω ↦ Real.exp (h * X ω)) P)\n    (hXexp : Integrable (fun ω ↦ X ω * Real.exp (h * X ω)) P) (T : ℝ≥0) :\n    (insuredMarket P hX h T).IsPricingMeasure T (P.tilted fun ω ↦ h * X ω) ∧\n      (insuredMarket P hX h T).price (P.tilted fun ω ↦ h * X ω) (.pay T (.obs () T))\n        = (∫ ω, X ω * Real.exp (h * X ω) ∂P) / ∫ ω, Real.exp (h * X ω) ∂P :=\n  ⟨isPricingMeasure_insuredMarket_tilted hX hexp hXexp T, price_insuredMarket_tilted hX T⟩\n"
+        "lean": "import MathFinLib.Insurance.EsscherPremium\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- The Esscher tilt is a pricing measure of the insured market, and under it the loss is worth\nthe Esscher premium. -/\ntheorem esscher_premium_is_price {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) {h : ℝ} (hexp : Integrable (fun ω ↦ Real.exp (h * X ω)) P)\n    (hXexp : Integrable (fun ω ↦ X ω * Real.exp (h * X ω)) P) (T : ℝ≥0) :\n    (insuredMarket P hX h T).IsPricingMeasure T (P.tilted fun ω ↦ h * X ω) ∧\n      (insuredMarket P hX h T).price (P.tilted fun ω ↦ h * X ω) (.pay T (.obs () T))\n        = (∫ ω, X ω * Real.exp (h * X ω) ∂P) / ∫ ω, Real.exp (h * X ω) ∂P :=\n  ⟨isPricingMeasure_insuredMarket_tilted hX hexp hXexp T, price_insuredMarket_tilted hX T⟩\n"
       },
       "metadata": {
         "reference": "Gerber and Shiu, Option pricing by Esscher transforms (1994); Esscher, On the probability function in the collective theory of risk (1932)",
@@ -333,7 +338,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. isPricingMeasure_insuredMarket_tilted and price_insuredMarket_tilted in MathFin/Insurance/EsscherPremium.lean, on the one-date market Market.oneDate (MathFin/Pricing/OneDateMarket.lean) with its initial price the Esscher premium: the tilt is a probability measure equivalent to P (isProbabilityMeasure_tilted, tilted_absolutelyContinuous, absolutelyContinuous_tilted), X is integrable under it (integrable_tilted_iff) with mean the premium (integral_tilted_eq_esscherPremium), and a measure with those properties prices the one-date market (Market.isPricingMeasure_oneDate). The general price identity for an arbitrary market with unit numeraire is esscherPremium_eq_price in the same module. SCOPE: the insured market quotes the loss at the Esscher premium by construction, and there is no dynamics before T; the statement does not derive the premium from a hedging or equilibrium argument. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. isPricingMeasure_insuredMarket_tilted and price_insuredMarket_tilted in MathFinLib/Insurance/EsscherPremium.lean, on the one-date market Market.oneDate (MathFinLib/Pricing/OneDateMarket.lean) with its initial price the Esscher premium: the tilt is a probability measure equivalent to P (isProbabilityMeasure_tilted, tilted_absolutelyContinuous, absolutelyContinuous_tilted), X is integrable under it (integrable_tilted_iff) with mean the premium (integral_tilted_eq_esscherPremium), and a measure with those properties prices the one-date market (Market.isPricingMeasure_oneDate). The general price identity for an arbitrary market with unit numeraire is esscherPremium_eq_price in the same module. SCOPE: the insured market quotes the loss at the Esscher premium by construction, and there is no dynamics before T; the statement does not derive the premium from a hedging or equilibrium argument. Axioms-clean."
       }
     },
     {
@@ -342,7 +347,7 @@
       "domain": "mathematical_finance",
       "description": "Let X be a measurable loss under a probability measure P, T > 0 a date, and h, h' two Esscher parameters with e^(h'X) and X e^(h'X) integrable. In the insured market of parameter h (insuredMarket: the one-date market with the unit numeraire in which the loss is quoted at its Esscher premium for h until T and equals X at T), the Esscher tilt of P with parameter h' is a pricing measure (Market.IsPricingMeasure at T) if and only if the Esscher premium for h' equals the Esscher premium for h. So the pricing measure fixes the premium, not the parameter. No integrability is assumed for h: when E[e^(hX)] or E[X e^(hX)] is not finite, the quote is the Bochner integral's junk value, and the statement is about that number. Strict monotonicity of the premium in the parameter, which would give h' = h for a non-degenerate loss, is not proved.",
       "code": {
-        "lean": "import MathFin.Insurance.EsscherPremium\n\nopen MeasureTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\n/-- The `h'`-Esscher tilt prices the insured market of parameter `h` exactly when the premiums\nagree. -/\ntheorem esscher_tilt_prices_insured_market_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : Measurable X) {h h' : ℝ} {T : ℝ≥0} (hT : 0 < T)\n    (hexp : Integrable (fun ω ↦ Real.exp (h' * X ω)) P)\n    (hXexp : Integrable (fun ω ↦ X ω * Real.exp (h' * X ω)) P) :\n    (insuredMarket P hX h T).IsPricingMeasure T (P.tilted fun ω ↦ h' * X ω)\n      ↔ esscherPremium P X h' = esscherPremium P X h :=\n  isPricingMeasure_insuredMarket_tilted_iff hX hT hexp hXexp\n"
+        "lean": "import MathFinLib.Insurance.EsscherPremium\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- The `h'`-Esscher tilt prices the insured market of parameter `h` exactly when the premiums\nagree. -/\ntheorem esscher_tilt_prices_insured_market_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : Measurable X) {h h' : ℝ} {T : ℝ≥0} (hT : 0 < T)\n    (hexp : Integrable (fun ω ↦ Real.exp (h' * X ω)) P)\n    (hXexp : Integrable (fun ω ↦ X ω * Real.exp (h' * X ω)) P) :\n    (insuredMarket P hX h T).IsPricingMeasure T (P.tilted fun ω ↦ h' * X ω)\n      ↔ esscherPremium P X h' = esscherPremium P X h :=\n  isPricingMeasure_insuredMarket_tilted_iff hX hT hexp hXexp\n"
       },
       "metadata": {
         "reference": "Gerber and Shiu, Option pricing by Esscher transforms (1994); Esscher, On the probability function in the collective theory of risk (1932)",
@@ -356,7 +361,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. isPricingMeasure_insuredMarket_tilted_iff in MathFin/Insurance/EsscherPremium.lean: the forward direction is Market.integral_eq_of_isPricingMeasure_oneDate (MathFin/Pricing/OneDateMarket.lean), where the martingale property of the deflated asset between 0 and T keeps its mean (Martingale.setIntegral_eq), combined with the mean of X under the tilt being the premium (integral_tilted_eq_esscherPremium); the converse is Market.isPricingMeasure_oneDate. SCOPE: the hypothesis T > 0 is needed (at T = 0 the quote is never read); uniqueness of the parameter (strict monotonicity of the premium in h) is not proved; the insured market quotes the loss at the Esscher premium by construction and has no dynamics before T. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. isPricingMeasure_insuredMarket_tilted_iff in MathFinLib/Insurance/EsscherPremium.lean: the forward direction is Market.integral_eq_of_isPricingMeasure_oneDate (MathFinLib/Pricing/OneDateMarket.lean), where the martingale property of the deflated asset between 0 and T keeps its mean (Martingale.setIntegral_eq), combined with the mean of X under the tilt being the premium (integral_tilted_eq_esscherPremium); the converse is Market.isPricingMeasure_oneDate. SCOPE: the hypothesis T > 0 is needed (at T = 0 the quote is never read); uniqueness of the parameter (strict monotonicity of the premium in h) is not proved; the insured market quotes the loss at the Esscher premium by construction and has no dynamics before T. Axioms-clean."
       }
     },
     {
@@ -365,7 +370,7 @@
       "domain": "mathematical_finance",
       "description": "Let l be a finite life table on ages 0..n with l_0 > 0, nonincreasing (l_{k+1} <= l_k for k < n) and nonnegative. Its probability law lifeTableMeasure n l on Fin (n+1) puts mass (l_i - l_{i+1})/l_0 on the death cell i < n and l_n/l_0 on the residual outcome n, and lifeTableLifetime n reads the lifetime i+1 off the outcome i (the residual survivor at n+1). Then for ages x and k with x + k <= n, the probability that a life aged x survives k further years (survive, the conditional probability P(T > x + k | T > x)) is l_{x+k}/l_x. No positivity of l_x is assumed: when l_x = 0 both sides are 0 (division by zero), the conditional probability being that of a null event.",
       "code": {
-        "lean": "import MathFin.Insurance.SurvivalModel\n\nopen MathFin.SurvivalModel\n\n/-- The conditional survival probability of the life-table law is the table ratio. -/\ntheorem life_table_survival_ratio (n : ℕ) (l : ℕ → ℝ) (hl0 : 0 < l 0)\n    (hmono : ∀ k < n, l (k + 1) ≤ l k) (hnonneg : ∀ k ≤ n, 0 ≤ l k) (x k : ℕ)\n    (hxk : x + k ≤ n) :\n    survive (lifeTableMeasure n l) (lifeTableLifetime n) k x = l (x + k) / l x :=\n  survive_lifeTable n l hl0 hmono hnonneg x k hxk\n"
+        "lean": "import MathFinLib.Insurance.SurvivalModel\n\nopen MathFinLib.SurvivalModel\n\n/-- The conditional survival probability of the life-table law is the table ratio. -/\ntheorem life_table_survival_ratio (n : ℕ) (l : ℕ → ℝ) (hl0 : 0 < l 0)\n    (hmono : ∀ k < n, l (k + 1) ≤ l k) (hnonneg : ∀ k ≤ n, 0 ≤ l k) (x k : ℕ)\n    (hxk : x + k ≤ n) :\n    survive (lifeTableMeasure n l) (lifeTableLifetime n) k x = l (x + k) / l x :=\n  survive_lifeTable n l hl0 hmono hnonneg x k hxk\n"
       },
       "metadata": {
         "reference": "D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed., Cambridge University Press (2013), Chapter 3 (life tables)",
@@ -377,7 +382,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. survive_lifeTable in MathFin/Insurance/SurvivalModel.lean: the survival function of the life-table law at an integer date m <= n is l_m/l_0 (survivalFunction_lifeTable: the integral of the indicator against the finite weights Measure.ofWeights of MathFin/Probability/Laws/FiniteWeights.lean, the weights telescoping over the cells m..n-1 plus the residual), and the conditional survival is the ratio of survival functions (survive_eq_survivalFunction_div). SCOPE: a finite table with the survivors of the last age kept as one residual outcome at n + 1; integer ages and durations; the table is an input, there is no mortality law behind it. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. survive_lifeTable in MathFinLib/Insurance/SurvivalModel.lean: the survival function of the life-table law at an integer date m <= n is l_m/l_0 (survivalFunction_lifeTable: the integral of the indicator against the finite weights Measure.ofWeights of MathFinLib/Probability/Laws/FiniteWeights.lean, the weights telescoping over the cells m..n-1 plus the residual), and the conditional survival is the ratio of survival functions (survive_eq_survivalFunction_div). SCOPE: a finite table with the survivors of the last age kept as one residual outcome at n + 1; integer ages and durations; the table is an input, there is no mortality law behind it. Axioms-clean."
       }
     },
     {
@@ -386,7 +391,7 @@
       "domain": "mathematical_finance",
       "description": "For a lifetime random variable X on a probability space (measurable, no further hypothesis) and ages and durations s, t ≥ 0, the conditional survival probability (survive, P(X > x + t | X > x) under Mathlib's conditional measure) composes: (s+t)pₓ = ₛpₓ · tp_{x+s}. Both sides are the survival-function ratio, and when S_X(x+s) = 0 both are 0 (division by zero), so no positivity hypothesis is needed.",
       "code": {
-        "lean": "import MathFin.Insurance.SurvivalRelations\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- The multiplicative law of survival probabilities. -/\ntheorem survival_multiplicative_law\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (x : ℝ) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :\n    survive P X (s + t) x = survive P X s x * survive P X t (x + s) :=\n  survive_add_eq_mul hX x hs ht\n"
+        "lean": "import MathFinLib.Insurance.SurvivalRelations\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.SurvivalModel\n\n/-- The multiplicative law of survival probabilities. -/\ntheorem survival_multiplicative_law\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (x : ℝ) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :\n    survive P X (s + t) x = survive P X s x * survive P X t (x + s) :=\n  survive_add_eq_mul hX x hs ht\n"
       },
       "metadata": {
         "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), Chapter 2",
@@ -401,7 +406,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. survive_add_eq_mul in MathFin/Insurance/SurvivalRelations.lean: both sides are rewritten as survival-function ratios by survive_eq_survivalFunction_div, and the two cases S_X(x+s) = 0 (both sides vanish, S_X being antitone) and S_X(x+s) ≠ 0 (cancellation) are split. SCOPE: real ages and durations; the conditional probability is the one defined through Mathlib's cond, so a life that cannot reach age x has all survival probabilities 0 by the division-by-zero convention. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. survive_add_eq_mul in MathFinLib/Insurance/SurvivalRelations.lean: both sides are rewritten as survival-function ratios by survive_eq_survivalFunction_div, and the two cases S_X(x+s) = 0 (both sides vanish, S_X being antitone) and S_X(x+s) ≠ 0 (cancellation) are split. SCOPE: real ages and durations; the conditional probability is the one defined through Mathlib's cond, so a life that cannot reach age x has all survival probabilities 0 by the division-by-zero convention. Axioms-clean.",
         "provenance": {
           "source": "afp-actuarial-mathematics",
           "issue": 113,
@@ -415,7 +420,7 @@
       "domain": "mathematical_finance",
       "description": "For a lifetime random variable X (measurable) and f, t ≥ 0, the deferred mortality probability dieDeferred P X f t x, the conditional probability P(x + f < X ≤ x + f + t | X > x) that a life aged x survives f years and then dies within t more, equals the product of the survival probability f pₓ and the death probability t q_{x+f} (die, one minus the survival probability).",
       "code": {
-        "lean": "import MathFin.Insurance.SurvivalRelations\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- Deferred mortality factors as survival then death. -/\ntheorem deferred_mortality_probability\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (x : ℝ) {f t : ℝ} (hf : 0 ≤ f) (ht : 0 ≤ t) :\n    dieDeferred P X f t x = survive P X f x * die P X t (x + f) :=\n  dieDeferred_eq_mul hX x hf ht\n"
+        "lean": "import MathFinLib.Insurance.SurvivalRelations\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.SurvivalModel\n\n/-- Deferred mortality factors as survival then death. -/\ntheorem deferred_mortality_probability\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (x : ℝ) {f t : ℝ} (hf : 0 ≤ f) (ht : 0 ≤ t) :\n    dieDeferred P X f t x = survive P X f x * die P X t (x + f) :=\n  dieDeferred_eq_mul hX x hf ht\n"
       },
       "metadata": {
         "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), Chapter 2",
@@ -430,7 +435,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. dieDeferred_eq_mul in MathFin/Insurance/SurvivalRelations.lean: dieDeferred is the conditional probability of the interval event {x + f < X ≤ x + f + t}, equal to (S_X(x+f) − S_X(x+f+t)) / S_X(x) (dieDeferred_eq_div, by cond_apply and the sub-event structure), and the product with the survival ratio is checked by cases on S_X(x+f) = 0. SCOPE: real f, t ≥ 0; the conditional measure convention for a life that cannot reach age x (all probabilities 0). Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. dieDeferred_eq_mul in MathFinLib/Insurance/SurvivalRelations.lean: dieDeferred is the conditional probability of the interval event {x + f < X ≤ x + f + t}, equal to (S_X(x+f) − S_X(x+f+t)) / S_X(x) (dieDeferred_eq_div, by cond_apply and the sub-event structure), and the product with the survival ratio is checked by cases on S_X(x+f) = 0. SCOPE: real f, t ≥ 0; the conditional measure convention for a life that cannot reach age x (all probabilities 0). Axioms-clean.",
         "provenance": {
           "source": "afp-actuarial-mathematics",
           "issue": 113,
@@ -444,7 +449,7 @@
       "domain": "mathematical_finance",
       "description": "For a lifetime random variable X (measurable) with no atoms (P(X = a) = 0 for all a), the curtate future lifetime K(x) = ⌊X − x⌋ of a life aged x (curtateLifetime, a natural number) has, under the conditional law given X > x, the tail P(K(x) ≥ k) = kpₓ for every k ∈ ℕ. The no-atom hypothesis is what removes the event {X = x + k}.",
       "code": {
-        "lean": "import MathFin.Insurance.SurvivalRelations\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- The tail of the curtate future lifetime is the survival probability. -/\ntheorem curtate_lifetime_tail {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ}\n    (hX : Measurable X) (hna : ∀ a, P {ω | X ω = a} = 0) (x : ℝ) (k : ℕ) :\n    (P[|alive X x]).real {ω | k ≤ curtateLifetime X x ω} = survive P X k x :=\n  cond_curtate_ge hX hna x k\n"
+        "lean": "import MathFinLib.Insurance.SurvivalRelations\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.SurvivalModel\n\n/-- The tail of the curtate future lifetime is the survival probability. -/\ntheorem curtate_lifetime_tail {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ}\n    (hX : Measurable X) (hna : ∀ a, P {ω | X ω = a} = 0) (x : ℝ) (k : ℕ) :\n    (P[|alive X x]).real {ω | k ≤ curtateLifetime X x ω} = survive P X k x :=\n  cond_curtate_ge hX hna x k\n"
       },
       "metadata": {
         "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §2.5",
@@ -459,7 +464,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. cond_curtate_ge in MathFin/Insurance/SurvivalRelations.lean: {k ≤ ⌊X − x⌋₊} is {X ≥ x + k} up to the null event {X = x + k} (ae_curtate_ge_iff), which is the event alive (x + k) almost everywhere under the conditional law (cond_absolutelyContinuous). SCOPE: a lifetime without atoms (the continuous-lifetime assumption of the textbook); the curtate lifetime is the floor of the future lifetime, defined for every outcome, and its law is taken under the conditional measure given X > x. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. cond_curtate_ge in MathFinLib/Insurance/SurvivalRelations.lean: {k ≤ ⌊X − x⌋₊} is {X ≥ x + k} up to the null event {X = x + k} (ae_curtate_ge_iff), which is the event alive (x + k) almost everywhere under the conditional law (cond_absolutelyContinuous). SCOPE: a lifetime without atoms (the continuous-lifetime assumption of the textbook); the curtate lifetime is the floor of the future lifetime, defined for every outcome, and its law is taken under the conditional measure given X > x. Axioms-clean.",
         "provenance": {
           "source": "afp-actuarial-mathematics",
           "issue": 114,
@@ -473,7 +478,7 @@
       "domain": "mathematical_finance",
       "description": "For a lifetime random variable X (measurable) with no atoms and a life that can reach age x (P(X > x) ≠ 0), the curtate future lifetime K(x) = ⌊X − x⌋ has, under the conditional law given X > x, the mass function P(K(x) = k) = kpₓ · q_{x+k} (one-year death probability die P X 1 (x + k)) for every k ∈ ℕ. The companion theorem hasSum_cond_curtate in the same module, not part of this entry, says these masses sum to one.",
       "code": {
-        "lean": "import MathFin.Insurance.SurvivalRelations\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- The mass function of the curtate future lifetime. -/\ntheorem curtate_lifetime_mass\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (hna : ∀ a, P {ω | X ω = a} = 0) {x : ℝ} (hx : P (alive X x) ≠ 0) (k : ℕ) :\n    (P[|alive X x]).real {ω | curtateLifetime X x ω = k}\n      = survive P X k x * die P X 1 (x + k) :=\n  cond_curtate_eq_mul hX hna hx k\n"
+        "lean": "import MathFinLib.Insurance.SurvivalRelations\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.SurvivalModel\n\n/-- The mass function of the curtate future lifetime. -/\ntheorem curtate_lifetime_mass\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (hna : ∀ a, P {ω | X ω = a} = 0) {x : ℝ} (hx : P (alive X x) ≠ 0) (k : ℕ) :\n    (P[|alive X x]).real {ω | curtateLifetime X x ω = k}\n      = survive P X k x * die P X 1 (x + k) :=\n  cond_curtate_eq_mul hX hna hx k\n"
       },
       "metadata": {
         "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §2.5",
@@ -488,7 +493,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. cond_curtate_eq_mul in MathFin/Insurance/SurvivalRelations.lean: {K = k} is {K ≥ k} minus {K ≥ k + 1}, whose conditional probabilities are kpₓ and (k+1)pₓ (cond_curtate_ge), the difference being the deferred mortality probability k|1 qₓ (cond_curtate_eq), which factors as kpₓ · q_{x+k} (dieDeferred_eq_mul). SCOPE: a lifetime without atoms, and a life that can reach age x so that the conditional measure is a probability measure. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. cond_curtate_eq_mul in MathFinLib/Insurance/SurvivalRelations.lean: {K = k} is {K ≥ k} minus {K ≥ k + 1}, whose conditional probabilities are kpₓ and (k+1)pₓ (cond_curtate_ge), the difference being the deferred mortality probability k|1 qₓ (cond_curtate_eq), which factors as kpₓ · q_{x+k} (dieDeferred_eq_mul). SCOPE: a lifetime without atoms, and a life that can reach age x so that the conditional measure is a probability measure. Axioms-clean.",
         "provenance": {
           "source": "afp-actuarial-mathematics",
           "issue": 114,
@@ -502,7 +507,7 @@
       "domain": "mathematical_finance",
       "description": "For a lifetime random variable X (measurable) and a life aged x whose future lifetime X − x is integrable under the conditional law given X > x, the complete expectation of life completeExpectation P X x = E[X − x | X > x] equals the integral ∫₀^∞ tpₓ dt of the survival probabilities over the Lebesgue measure on (0, ∞). Integrability of the future lifetime is a hypothesis, as in the textbook finiteness assumption.",
       "code": {
-        "lean": "import MathFin.Insurance.LifeExpectancy\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- The complete expectation of life is the integral of the survival probabilities. -/\ntheorem complete_expectation_integral\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ} (hX : Measurable X) {x : ℝ}\n    (hint : Integrable (futureLifetime X x) (P[|alive X x])) :\n    completeExpectation P X x = ∫ t in Set.Ioi 0, survive P X t x :=\n  completeExpectation_eq_integral_survive hX hint\n"
+        "lean": "import MathFinLib.Insurance.LifeExpectancy\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.SurvivalModel\n\n/-- The complete expectation of life is the integral of the survival probabilities. -/\ntheorem complete_expectation_integral\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ} (hX : Measurable X) {x : ℝ}\n    (hint : Integrable (futureLifetime X x) (P[|alive X x])) :\n    completeExpectation P X x = ∫ t in Set.Ioi 0, survive P X t x :=\n  completeExpectation_eq_integral_survive hX hint\n"
       },
       "metadata": {
         "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §2.4",
@@ -517,7 +522,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. completeExpectation_eq_integral_survive in MathFin/Insurance/LifeExpectancy.lean: Mathlib's layer-cake formula (Integrable.integral_eq_integral_meas_lt) for the nonnegative future lifetime under the conditional law, with {T(x) > t} = alive (x + t) (setOf_lt_futureLifetime). SCOPE: integrability of the future lifetime under the conditional law is assumed; for a life that cannot reach age x the conditional law is the zero measure and both sides are 0. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. completeExpectation_eq_integral_survive in MathFinLib/Insurance/LifeExpectancy.lean: Mathlib's layer-cake formula (Integrable.integral_eq_integral_meas_lt) for the nonnegative future lifetime under the conditional law, with {T(x) > t} = alive (x + t) (setOf_lt_futureLifetime). SCOPE: integrability of the future lifetime under the conditional law is assumed; for a life that cannot reach age x the conditional law is the zero measure and both sides are 0. Axioms-clean.",
         "provenance": {
           "source": "afp-actuarial-mathematics",
           "issue": 115,
@@ -531,7 +536,7 @@
       "domain": "mathematical_finance",
       "description": "For a lifetime random variable X (measurable), a life that can reach age x (P(X > x) ≠ 0) and a horizon n ≥ 0, the temporary complete expectation of life temporaryCompleteExpectation P X x n = E[min(X − x, n) | X > x] equals ∫₀ⁿ tpₓ dt. No integrability hypothesis is needed: the truncated variable is bounded.",
       "code": {
-        "lean": "import MathFin.Insurance.LifeExpectancy\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- The temporary complete expectation of life is the integral over `[0, n]`. -/\ntheorem temporary_complete_expectation\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) {x : ℝ} (hx : P (alive X x) ≠ 0) {n : ℝ} (hn : 0 ≤ n) :\n    temporaryCompleteExpectation P X x n = ∫ t in (0 : ℝ)..n, survive P X t x :=\n  temporaryCompleteExpectation_eq hX hx hn\n"
+        "lean": "import MathFinLib.Insurance.LifeExpectancy\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.SurvivalModel\n\n/-- The temporary complete expectation of life is the integral over `[0, n]`. -/\ntheorem temporary_complete_expectation\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) {x : ℝ} (hx : P (alive X x) ≠ 0) {n : ℝ} (hn : 0 ≤ n) :\n    temporaryCompleteExpectation P X x n = ∫ t in (0 : ℝ)..n, survive P X t x :=\n  temporaryCompleteExpectation_eq hX hx hn\n"
       },
       "metadata": {
         "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §2.4",
@@ -546,7 +551,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. temporaryCompleteExpectation_eq in MathFin/Insurance/LifeExpectancy.lean: the layer-cake formula for the bounded variable min(X − x, n) under the conditional law, whose level sets {min(T, n) > t} are alive (x + t) for t ∈ (0, n) and empty beyond n, converted from the open interval to the interval integral over [0, n]. SCOPE: a life that can reach age x, a real horizon n ≥ 0. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. temporaryCompleteExpectation_eq in MathFinLib/Insurance/LifeExpectancy.lean: the layer-cake formula for the bounded variable min(X − x, n) under the conditional law, whose level sets {min(T, n) > t} are alive (x + t) for t ∈ (0, n) and empty beyond n, converted from the open interval to the interval integral over [0, n]. SCOPE: a life that can reach age x, a real horizon n ≥ 0. Axioms-clean.",
         "provenance": {
           "source": "afp-actuarial-mathematics",
           "issue": 115,
@@ -560,7 +565,7 @@
       "domain": "mathematical_finance",
       "description": "For a lifetime random variable X (measurable) with no atoms, a life that can reach age x (P(X > x) ≠ 0) and a curtate future lifetime K(x) = ⌊X − x⌋ that is integrable under the conditional law, the series ∑_{k≥0} (k+1)pₓ of survival probabilities converges (HasSum) to the curtate expectation of life curtateExpectation P X x = E[K(x) | X > x]. The partial sums are the temporary curtate expectations e_{x:n} = ∑_{k<n} (k+1)pₓ (temporaryCurtateExpectation_eq in the same module), which increase to E[K(x)] by dominated convergence.",
       "code": {
-        "lean": "import MathFin.Insurance.LifeExpectancy\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- The curtate expectation of life is the sum of the survival probabilities. -/\ntheorem curtate_expectation_series\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (hna : ∀ a, P {ω | X ω = a} = 0) {x : ℝ} (hx : P (alive X x) ≠ 0)\n    (hint : Integrable (fun ω ↦ (curtateLifetime X x ω : ℝ)) (P[|alive X x])) :\n    HasSum (fun k : ℕ ↦ survive P X (k + 1 : ℕ) x) (curtateExpectation P X x) :=\n  hasSum_survive_curtateExpectation hX hna hx hint\n"
+        "lean": "import MathFinLib.Insurance.LifeExpectancy\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.SurvivalModel\n\n/-- The curtate expectation of life is the sum of the survival probabilities. -/\ntheorem curtate_expectation_series\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (hna : ∀ a, P {ω | X ω = a} = 0) {x : ℝ} (hx : P (alive X x) ≠ 0)\n    (hint : Integrable (fun ω ↦ (curtateLifetime X x ω : ℝ)) (P[|alive X x])) :\n    HasSum (fun k : ℕ ↦ survive P X (k + 1 : ℕ) x) (curtateExpectation P X x) :=\n  hasSum_survive_curtateExpectation hX hna hx hint\n"
       },
       "metadata": {
         "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §2.5",
@@ -575,7 +580,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. hasSum_survive_curtateExpectation in MathFin/Insurance/LifeExpectancy.lean: the temporary curtate expectation e_{x:n} is the sum ∑_{k<n} (k+1)pₓ (min(K, n) is ∑_{k<n} 1{K ≥ k+1}, and cond_curtate_ge), and e_{x:n} → E[K(x)] by dominated convergence with the bound K(x) (hasSum_iff_tendsto_nat_of_nonneg for the nonnegative terms). SCOPE: a lifetime without atoms; integrability of the curtate lifetime under the conditional law is assumed (it is the finiteness of eₓ). Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. hasSum_survive_curtateExpectation in MathFinLib/Insurance/LifeExpectancy.lean: the temporary curtate expectation e_{x:n} is the sum ∑_{k<n} (k+1)pₓ (min(K, n) is ∑_{k<n} 1{K ≥ k+1}, and cond_curtate_ge), and e_{x:n} → E[K(x)] by dominated convergence with the bound K(x) (hasSum_iff_tendsto_nat_of_nonneg for the nonnegative terms). SCOPE: a lifetime without atoms; integrability of the curtate lifetime under the conditional law is assumed (it is the finiteness of eₓ). Axioms-clean.",
         "provenance": {
           "source": "afp-actuarial-mathematics",
           "issue": 115,
@@ -589,7 +594,7 @@
       "domain": "mathematical_finance",
       "description": "For a lifetime random variable X (measurable, positive almost surely) with survival function S continuous on [0, x+t], differentiable on (0, x+t), positive at x+t, and with integrable force of mortality μ = −(log S)' (forceOfMortality, defined from the survival function of X itself), the conditional survival probability is tpₓ = exp(−∫ₓ^{x+t} μ), for x, t ≥ 0. The hypotheses are regularity assumptions on S, not on a given hazard; for a lifetime with a prescribed hazard h the force is h (mf-force-of-mortality-hazard-rate).",
       "code": {
-        "lean": "import MathFin.Insurance.SurvivalForce\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin MathFin.SurvivalModel\n\n/-- The survival probability rebuilt from the force of mortality of the lifetime. -/\ntheorem survive_exp_neg_integral_force\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (hpos : ∀ᵐ ω ∂P, 0 < X ω) {x t : ℝ} (hx : 0 ≤ x) (ht : 0 ≤ t)\n    (hSxt : 0 < survivalFunction P X (x + t))\n    (hcont : ContinuousOn (survivalFunction P X) (Set.Icc 0 (x + t)))\n    (hdiff : ∀ s ∈ Set.Ioo 0 (x + t), DifferentiableAt ℝ (survivalFunction P X) s)\n    (hint : IntervalIntegrable (forceOfMortality P X) volume 0 (x + t)) :\n    survive P X t x = Real.exp (-∫ s in x..x + t, forceOfMortality P X s) :=\n  MathFin.survive_eq_exp_neg_integral_force hX hpos hx ht hSxt hcont hdiff hint\n"
+        "lean": "import MathFinLib.Insurance.SurvivalForce\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.SurvivalModel\n\n/-- The survival probability rebuilt from the force of mortality of the lifetime. -/\ntheorem survive_exp_neg_integral_force\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (hpos : ∀ᵐ ω ∂P, 0 < X ω) {x t : ℝ} (hx : 0 ≤ x) (ht : 0 ≤ t)\n    (hSxt : 0 < survivalFunction P X (x + t))\n    (hcont : ContinuousOn (survivalFunction P X) (Set.Icc 0 (x + t)))\n    (hdiff : ∀ s ∈ Set.Ioo 0 (x + t), DifferentiableAt ℝ (survivalFunction P X) s)\n    (hint : IntervalIntegrable (forceOfMortality P X) volume 0 (x + t)) :\n    survive P X t x = Real.exp (-∫ s in x..x + t, forceOfMortality P X s) :=\n  MathFinLib.survive_eq_exp_neg_integral_force hX hpos hx ht hSxt hcont hdiff hint\n"
       },
       "metadata": {
         "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §§2.3–2.4",
@@ -604,7 +609,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. survive_eq_exp_neg_integral_force in MathFin/Insurance/SurvivalForce.lean: the force of mortality of the random lifetime is the derivative −(log S_X)' (forceOfMortality); the fundamental theorem of calculus for log S_X on [0, t] gives S_X(t) = survivalFromForce (forceOfMortality P X) t (survivalFunction_eq_survivalFromForce), the deterministic calculus of MathFin/Insurance/Mortality.lean, and the conditional survival is the ratio S_X(x+t)/S_X(x). SCOPE: the regularity of S_X on [0, x+t] (continuity, differentiability inside, integrable force) is assumed, not derived from the law of X; x, t ≥ 0. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. survive_eq_exp_neg_integral_force in MathFinLib/Insurance/SurvivalForce.lean: the force of mortality of the random lifetime is the derivative −(log S_X)' (forceOfMortality); the fundamental theorem of calculus for log S_X on [0, t] gives S_X(t) = survivalFromForce (forceOfMortality P X) t (survivalFunction_eq_survivalFromForce), the deterministic calculus of MathFinLib/Insurance/Mortality.lean, and the conditional survival is the ratio S_X(x+t)/S_X(x). SCOPE: the regularity of S_X on [0, x+t] (continuity, differentiability inside, integrable force) is assumed, not derived from the law of X; x, t ≥ 0. Axioms-clean.",
         "provenance": {
           "source": "afp-actuarial-mathematics",
           "issue": 116,
@@ -618,7 +623,7 @@
       "domain": "mathematical_finance",
       "description": "Let τ be a measurable random time with P(τ ≤ a) = 1 − exp(−∫₀ᵃ h) for a ≥ 0, h continuous and nonnegative. Then the force of mortality of the lifetime, forceOfMortality P τ t = −(log S_τ)'(t) with S_τ(t) = P(τ > t), equals h(t) at every t > 0. It ties the probabilistic force of mortality to the reduced-form credit hazard rate.",
       "code": {
-        "lean": "import MathFin.Insurance.SurvivalUnification\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- The force of mortality of a lifetime with hazard rate `h` is `h`. -/\ntheorem force_of_mortality_hazard_rate\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]\n    {h : ℝ → ℝ} {τ : Ω → ℝ}\n    (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s) (hτ : Measurable τ)\n    (hcdf : ∀ a, 0 ≤ a → P {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a)) {t : ℝ}\n    (ht : 0 < t) : forceOfMortality P τ t = h t :=\n  forceOfMortality_eq_hazard hh hnn hτ hcdf ht\n"
+        "lean": "import MathFinLib.Insurance.SurvivalUnification\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\n/-- The force of mortality of a lifetime with hazard rate `h` is `h`. -/\ntheorem force_of_mortality_hazard_rate\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]\n    {h : ℝ → ℝ} {τ : Ω → ℝ}\n    (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s) (hτ : Measurable τ)\n    (hcdf : ∀ a, 0 ≤ a → P {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a)) {t : ℝ}\n    (ht : 0 < t) : forceOfMortality P τ t = h t :=\n  forceOfMortality_eq_hazard hh hnn hτ hcdf ht\n"
       },
       "metadata": {
         "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §2.4",
@@ -633,7 +638,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. forceOfMortality_eq_hazard in MathFin/Insurance/SurvivalUnification.lean: the survival function of the lifetime is the credit survival curve hazardSurvival h on t ≥ 0 (survivalFunction_eq_hazardSurvival), which is the deterministic survivalFromForce h, and forceOfMortality_eq_of_survivalFunction_eq of MathFin/Insurance/SurvivalForce.lean differentiates its logarithm. SCOPE: the distribution function is given on a ≥ 0 by the hazard form; h is continuous and nonnegative; ages t > 0. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. forceOfMortality_eq_hazard in MathFinLib/Insurance/SurvivalUnification.lean: the survival function of the lifetime is the credit survival curve hazardSurvival h on t ≥ 0 (survivalFunction_eq_hazardSurvival), which is the deterministic survivalFromForce h, and forceOfMortality_eq_of_survivalFunction_eq of MathFinLib/Insurance/SurvivalForce.lean differentiates its logarithm. SCOPE: the distribution function is given on a ≥ 0 by the hazard form; h is continuous and nonnegative; ages t > 0. Axioms-clean.",
         "provenance": {
           "source": "afp-actuarial-mathematics",
           "issue": 116,
@@ -647,7 +652,7 @@
       "domain": "mathematical_finance",
       "description": "Let tau be a measurable lifetime, positive almost surely, under a probability measure Q, and r a flat rate. On the deterministic discount t -> zcbPrice r 0 t, with the default indicator 1{tau <= u} as the observed process, the value (Contract.value) of the n-year term insurance, the protection leg cdsProtectionLeg of the unit grid at recovery 0 (one paid at the end of the year of death if death occurs within n years), plus the value of the n-year pure endowment (one paid at time n if tau > n), equals 1 - (1 - e^{-r}) times the value of the n-year life annuity-due (payFlows of one at each date k < n while 1{tau <= k} is zero): A^1_{x:n} + nEx = 1 - d a_{x:n}, with d = 1 - e^{-r}. No condition on r.",
       "code": {
-        "lean": "import MathFin.Insurance.AnnuityValue\n\nopen MeasureTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\n/-- Term insurance plus pure endowment is `1 − d` times the life annuity-due, in the values of the\ncontracts. -/\ntheorem term_insurance_plus_pure_endowment {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (Q : Measure Ω) [IsProbabilityMeasure Q] {τ : Ω → ℝ} (hτ : Measurable τ)\n    (hpos : ∀ᵐ ω ∂Q, 0 < τ ω) (r : ℝ) (n : ℕ) :\n    (cdsProtectionLeg (fun k : ℕ ↦ (k : ℝ≥0)) 0 n).value Q (fun t _ ↦ zcbPrice r 0 t)\n        (defaultIndicator τ)\n      + (Contract.pay (n : ℝ≥0) (.sub (.const 1) (.obs () (n : ℝ≥0)) : Payoff Unit)).value Q\n          (fun t _ ↦ zcbPrice r 0 t) (defaultIndicator τ)\n      = 1 - (1 - Real.exp (-r)) *\n          (payFlows (fun k ↦ (k : ℝ≥0)) (fun k ↦ (.sub (.const 1) (.obs () k) : Payoff Unit)) n).value\n            Q (fun t _ ↦ zcbPrice r 0 t) (defaultIndicator τ) :=\n  termInsurance_add_pureEndowment_eq Q hτ hpos r n\n"
+        "lean": "import MathFinLib.Insurance.AnnuityValue\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- Term insurance plus pure endowment is `1 − d` times the life annuity-due, in the values of the\ncontracts. -/\ntheorem term_insurance_plus_pure_endowment {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (Q : Measure Ω) [IsProbabilityMeasure Q] {τ : Ω → ℝ} (hτ : Measurable τ)\n    (hpos : ∀ᵐ ω ∂Q, 0 < τ ω) (r : ℝ) (n : ℕ) :\n    (cdsProtectionLeg (fun k : ℕ ↦ (k : ℝ≥0)) 0 n).value Q (fun t _ ↦ zcbPrice r 0 t)\n        (defaultIndicator τ)\n      + (Contract.pay (n : ℝ≥0) (.sub (.const 1) (.obs () (n : ℝ≥0)) : Payoff Unit)).value Q\n          (fun t _ ↦ zcbPrice r 0 t) (defaultIndicator τ)\n      = 1 - (1 - Real.exp (-r)) *\n          (payFlows (fun k ↦ (k : ℝ≥0)) (fun k ↦ (.sub (.const 1) (.obs () k) : Payoff Unit)) n).value\n            Q (fun t _ ↦ zcbPrice r 0 t) (defaultIndicator τ) :=\n  termInsurance_add_pureEndowment_eq Q hτ hpos r n\n"
       },
       "metadata": {
         "reference": "D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed., Cambridge University Press (2013), Chapters 4 and 5 (insurance benefits, annuities)",
@@ -659,7 +664,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. termInsurance_add_pureEndowment_eq in MathFin/Insurance/AnnuityValue.lean: the three contracts have values given by the survival function at integer dates (value_termInsurance through value_cdsProtectionLeg of MathFin/Models/Credit/DefaultTime.lean, value_pureEndowment and value_lifeAnnuityFlows through the expectation of 1 - 1{tau <= u}, integral_one_sub_defaultIndicator), the flat-rate bond price at integer dates is the geometric factor zcbPrice_zero_natCast, and the resulting identity of sums is the summation by parts term_add_endowment_eq_annuityDue (MathFin/Insurance/Insurance.lean) with S 0 = 1 from survivalFunction_zero. SCOPE: a deterministic flat-rate discount and annual payments (insurance paid at the end of the year of death); the whole-life limit is the separate entry mf-whole-life-insurance-annuity-due. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. termInsurance_add_pureEndowment_eq in MathFinLib/Insurance/AnnuityValue.lean: the three contracts have values given by the survival function at integer dates (value_termInsurance through value_cdsProtectionLeg of MathFinLib/Models/Credit/DefaultTime.lean, value_pureEndowment and value_lifeAnnuityFlows through the expectation of 1 - 1{tau <= u}, integral_one_sub_defaultIndicator), the flat-rate bond price at integer dates is the geometric factor zcbPrice_zero_natCast, and the resulting identity of sums is the summation by parts term_add_endowment_eq_annuityDue (MathFinLib/Insurance/Insurance.lean) with S 0 = 1 from survivalFunction_zero. SCOPE: a deterministic flat-rate discount and annual payments (insurance paid at the end of the year of death); the whole-life limit is the separate entry mf-whole-life-insurance-annuity-due. Axioms-clean."
       }
     },
     {
@@ -668,7 +673,7 @@
       "domain": "mathematical_finance",
       "description": "Let tau be a measurable lifetime, positive almost surely, under a probability measure Q, with survival function S(k) = Q(tau > k), and r > 0 a flat rate (bond price zcbPrice r 0 k = e^{-rk} at integer dates). As n → ∞ the value of the n-year life annuity-due contract tends to ä = Σ_{k ≥ 0} e^{-rk} S(k), and the value of the n-year term insurance contract (one paid at the end of the year of death) tends to 1 − (1 − e^{-r}) ä: whole-life insurance is A = 1 − d ä with d = 1 − e^{-r}. No summability is assumed; both series converge by comparison with the geometric series of e^{-r} < 1.",
       "code": {
-        "lean": "import MathFin.Insurance.AnnuityValue\n\nopen MeasureTheory Filter Topology MathFin MathFin.Contracts\n\n/-- Whole-life insurance and the whole-life annuity-due as limits of term contract values, with\n`A = 1 − d ä`. -/\ntheorem whole_life_insurance_annuity_due {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (Q : Measure Ω) [IsProbabilityMeasure Q] {τ : Ω → ℝ} (hτ : Measurable τ)\n    (hpos : ∀ᵐ ω ∂Q, 0 < τ ω) {r : ℝ} (hr : 0 < r) :\n    Tendsto (fun n ↦ (lifeAnnuityFlows n).value Q (fun s _ ↦ zcbPrice r 0 s) (defaultIndicator τ))\n        atTop (𝓝 (∑' k : ℕ, zcbPrice r 0 k * SurvivalModel.survivalFunction Q τ k)) ∧\n      Tendsto (fun n ↦ (termInsurance n).value Q (fun s _ ↦ zcbPrice r 0 s) (defaultIndicator τ))\n        atTop (𝓝 (1 - (1 - Real.exp (-r)) *\n          ∑' k : ℕ, zcbPrice r 0 k * SurvivalModel.survivalFunction Q τ k)) :=\n  ⟨tendsto_value_lifeAnnuityFlows Q hτ hr, tendsto_value_termInsurance Q hτ hpos hr⟩\n"
+        "lean": "import MathFinLib.Insurance.AnnuityValue\n\nopen MeasureTheory Filter Topology MathFinLib MathFinLib.Contracts\n\n/-- Whole-life insurance and the whole-life annuity-due as limits of term contract values, with\n`A = 1 − d ä`. -/\ntheorem whole_life_insurance_annuity_due {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (Q : Measure Ω) [IsProbabilityMeasure Q] {τ : Ω → ℝ} (hτ : Measurable τ)\n    (hpos : ∀ᵐ ω ∂Q, 0 < τ ω) {r : ℝ} (hr : 0 < r) :\n    Tendsto (fun n ↦ (lifeAnnuityFlows n).value Q (fun s _ ↦ zcbPrice r 0 s) (defaultIndicator τ))\n        atTop (𝓝 (∑' k : ℕ, zcbPrice r 0 k * SurvivalModel.survivalFunction Q τ k)) ∧\n      Tendsto (fun n ↦ (termInsurance n).value Q (fun s _ ↦ zcbPrice r 0 s) (defaultIndicator τ))\n        atTop (𝓝 (1 - (1 - Real.exp (-r)) *\n          ∑' k : ℕ, zcbPrice r 0 k * SurvivalModel.survivalFunction Q τ k)) :=\n  ⟨tendsto_value_lifeAnnuityFlows Q hτ hr, tendsto_value_termInsurance Q hτ hpos hr⟩\n"
       },
       "metadata": {
         "reference": "D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed., Cambridge University Press (2013), Chapters 4 and 5 (insurance benefits, annuities)",
@@ -680,7 +685,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written: tendsto_value_lifeAnnuityFlows and tendsto_value_termInsurance in MathFin/Insurance/AnnuityValue.lean, the limits of Contract.value of the finite schedules; the identity of the limits is wholeLife_epv_eq (thm:life-insurance-epv), from wholeLife_add_endowment_eq_annuityDue in MathFin/Insurance/Insurance.lean (#510, #520). Contracts are finite schedules, so the whole-life contract appears as the limit of the term contracts."
+        "formalization_scope": "Full formal proof of the statement as written: tendsto_value_lifeAnnuityFlows and tendsto_value_termInsurance in MathFinLib/Insurance/AnnuityValue.lean, the limits of Contract.value of the finite schedules; the identity of the limits is wholeLife_epv_eq (thm:life-insurance-epv), from wholeLife_add_endowment_eq_annuityDue in MathFinLib/Insurance/Insurance.lean (#510, #520). Contracts are finite schedules, so the whole-life contract appears as the limit of the term contracts."
       }
     },
     {
@@ -689,7 +694,7 @@
       "domain": "mathematical_finance",
       "description": "Let T1 and T2 be two measurable lifetimes under a probability measure Q, D a deterministic discount, t_k payment dates and b_k payment amounts for k < n. The model observes the default indicator 1{T_i <= u} of each life (index true for T1, false for T2). The schedule payFlows paying b_k at t_k while either life survives, the payoff b_k * max(1 - 1{T1 <= t_k}, 1 - 1{T2 <= t_k}), is worth, as a Contract.value under Q on the discount D, the value of the schedule paying b_k while life 1 survives plus the value of the schedule paying b_k while life 2 survives minus the value of the schedule paying b_k while both survive (the min of the two survival payoffs). No independence between the lives is assumed.",
       "code": {
-        "lean": "import MathFin.Insurance.AnnuityValue\n\nopen MeasureTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\n/-- The last-survivor annuity is the sum of the single-life annuities minus the joint-life annuity. -/\ntheorem last_survivor_annuity_value {Ω : Type*} [MeasurableSpace Ω]\n    (Q : Measure Ω) [IsProbabilityMeasure Q] (T1 T2 : Ω → ℝ)\n    (hT1 : Measurable T1) (hT2 : Measurable T2) (D : ℝ≥0 → ℝ) (t : ℕ → ℝ≥0)\n    (b : ℕ → ℝ) (n : ℕ) :\n    (payFlows t (fun k ↦ .mul (.const (b k))\n      (.max (.sub (.const 1) (.obs true (t k))) (.sub (.const 1) (.obs false (t k))))) n).value\n        Q (fun s _ ↦ D s) (fun i ↦ defaultIndicator (bif i then T1 else T2) ())\n      = (payFlows t (fun k ↦ .mul (.const (b k))\n          (.sub (.const 1) (.obs true (t k)))) n).value\n          Q (fun s _ ↦ D s) (fun i ↦ defaultIndicator (bif i then T1 else T2) ())\n        + (payFlows t (fun k ↦ .mul (.const (b k))\n            (.sub (.const 1) (.obs false (t k)))) n).value\n            Q (fun s _ ↦ D s) (fun i ↦ defaultIndicator (bif i then T1 else T2) ())\n        - (payFlows t (fun k ↦ .mul (.const (b k))\n            (.min (.sub (.const 1) (.obs true (t k)))\n              (.sub (.const 1) (.obs false (t k))))) n).value\n            Q (fun s _ ↦ D s) (fun i ↦ defaultIndicator (bif i then T1 else T2) ()) := lastSurvivor_annuity_eq_value Q T1 T2 hT1 hT2 D t b n\n"
+        "lean": "import MathFinLib.Insurance.AnnuityValue\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- The last-survivor annuity is the sum of the single-life annuities minus the joint-life annuity. -/\ntheorem last_survivor_annuity_value {Ω : Type*} [MeasurableSpace Ω]\n    (Q : Measure Ω) [IsProbabilityMeasure Q] (T1 T2 : Ω → ℝ)\n    (hT1 : Measurable T1) (hT2 : Measurable T2) (D : ℝ≥0 → ℝ) (t : ℕ → ℝ≥0)\n    (b : ℕ → ℝ) (n : ℕ) :\n    (payFlows t (fun k ↦ .mul (.const (b k))\n      (.max (.sub (.const 1) (.obs true (t k))) (.sub (.const 1) (.obs false (t k))))) n).value\n        Q (fun s _ ↦ D s) (fun i ↦ defaultIndicator (bif i then T1 else T2) ())\n      = (payFlows t (fun k ↦ .mul (.const (b k))\n          (.sub (.const 1) (.obs true (t k)))) n).value\n          Q (fun s _ ↦ D s) (fun i ↦ defaultIndicator (bif i then T1 else T2) ())\n        + (payFlows t (fun k ↦ .mul (.const (b k))\n            (.sub (.const 1) (.obs false (t k)))) n).value\n            Q (fun s _ ↦ D s) (fun i ↦ defaultIndicator (bif i then T1 else T2) ())\n        - (payFlows t (fun k ↦ .mul (.const (b k))\n            (.min (.sub (.const 1) (.obs true (t k)))\n              (.sub (.const 1) (.obs false (t k))))) n).value\n            Q (fun s _ ↦ D s) (fun i ↦ defaultIndicator (bif i then T1 else T2) ()) := lastSurvivor_annuity_eq_value Q T1 T2 hT1 hT2 D t b n\n"
       },
       "metadata": {
         "reference": "D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed., Cambridge University Press (2013), Chapter 8 (joint life and last survivor functions)",
@@ -701,7 +706,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. lastSurvivor_annuity_eq_value in MathFin/Insurance/AnnuityValue.lean: the value of a schedule is the sum of the integrals of its deflated payoffs (Contract.value_payFlows), and the payoff identity max a b + min a b = a + b (max_add_min) holds pointwise, so Contract.value_payFlows_add_sub (MathFin/Pricing/Value.lean) turns it into the identity of values. SCOPE: a deterministic discount, a schedule of payments b_k at the dates t_k, and two lifetimes under Q with no independence assumed; the value is of the survival payoffs through the default indicators, so it is a statement about the joint law of the two lifetimes only through the integrals. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. lastSurvivor_annuity_eq_value in MathFinLib/Insurance/AnnuityValue.lean: the value of a schedule is the sum of the integrals of its deflated payoffs (Contract.value_payFlows), and the payoff identity max a b + min a b = a + b (max_add_min) holds pointwise, so Contract.value_payFlows_add_sub (MathFinLib/Pricing/Value.lean) turns it into the identity of values. SCOPE: a deterministic discount, a schedule of payments b_k at the dates t_k, and two lifetimes under Q with no independence assumed; the value is of the survival payoffs through the default indicators, so it is a statement about the joint law of the two lifetimes only through the integrals. Axioms-clean."
       }
     },
     {
@@ -710,7 +715,7 @@
       "domain": "mathematical_finance",
       "description": "Let T1 and T2 be two measurable lifetimes under a probability measure Q, D a deterministic discount, t_k payment dates and b_k payment amounts for k < n. The model observes the default indicator 1{T_i <= u} of each life (index true for T1, false for T2). The schedule paying b_k at t_k to life 2 only after life 1 has died, the payoff b_k * 1{T1 <= t_k} * (1 - 1{T2 <= t_k}), is worth, as a Contract.value under Q on the discount D, the value of the schedule paying b_k while life 2 survives minus the value of the schedule paying b_k while both survive (the min of the two survival payoffs). No independence between the lives is assumed.",
       "code": {
-        "lean": "import MathFin.Insurance.AnnuityValue\n\nopen MeasureTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\n/-- The reversionary annuity is the second life's annuity minus the joint-life annuity. -/\ntheorem reversionary_annuity_value {Ω : Type*} [MeasurableSpace Ω]\n    (Q : Measure Ω) [IsProbabilityMeasure Q] (T1 T2 : Ω → ℝ)\n    (hT1 : Measurable T1) (hT2 : Measurable T2) (D : ℝ≥0 → ℝ) (t : ℕ → ℝ≥0)\n    (b : ℕ → ℝ) (n : ℕ) :\n    (payFlows t (fun k ↦ .mul (.const (b k))\n      (.mul (.obs true (t k)) (.sub (.const 1) (.obs false (t k))))) n).value\n        Q (fun s _ ↦ D s) (fun i ↦ defaultIndicator (bif i then T1 else T2) ())\n      = (payFlows t (fun k ↦ .mul (.const (b k))\n          (.sub (.const 1) (.obs false (t k)))) n).value\n          Q (fun s _ ↦ D s) (fun i ↦ defaultIndicator (bif i then T1 else T2) ())\n        - (payFlows t (fun k ↦ .mul (.const (b k))\n            (.min (.sub (.const 1) (.obs true (t k)))\n              (.sub (.const 1) (.obs false (t k))))) n).value\n            Q (fun s _ ↦ D s) (fun i ↦ defaultIndicator (bif i then T1 else T2) ()) := reversionary_annuity_eq_value Q T1 T2 hT1 hT2 D t b n\n"
+        "lean": "import MathFinLib.Insurance.AnnuityValue\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- The reversionary annuity is the second life's annuity minus the joint-life annuity. -/\ntheorem reversionary_annuity_value {Ω : Type*} [MeasurableSpace Ω]\n    (Q : Measure Ω) [IsProbabilityMeasure Q] (T1 T2 : Ω → ℝ)\n    (hT1 : Measurable T1) (hT2 : Measurable T2) (D : ℝ≥0 → ℝ) (t : ℕ → ℝ≥0)\n    (b : ℕ → ℝ) (n : ℕ) :\n    (payFlows t (fun k ↦ .mul (.const (b k))\n      (.mul (.obs true (t k)) (.sub (.const 1) (.obs false (t k))))) n).value\n        Q (fun s _ ↦ D s) (fun i ↦ defaultIndicator (bif i then T1 else T2) ())\n      = (payFlows t (fun k ↦ .mul (.const (b k))\n          (.sub (.const 1) (.obs false (t k)))) n).value\n          Q (fun s _ ↦ D s) (fun i ↦ defaultIndicator (bif i then T1 else T2) ())\n        - (payFlows t (fun k ↦ .mul (.const (b k))\n            (.min (.sub (.const 1) (.obs true (t k)))\n              (.sub (.const 1) (.obs false (t k))))) n).value\n            Q (fun s _ ↦ D s) (fun i ↦ defaultIndicator (bif i then T1 else T2) ()) := reversionary_annuity_eq_value Q T1 T2 hT1 hT2 D t b n\n"
       },
       "metadata": {
         "reference": "D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed., Cambridge University Press (2013), Chapter 8 (joint life and last survivor functions)",
@@ -722,7 +727,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. reversionary_annuity_eq_value in MathFin/Insurance/AnnuityValue.lean: the value of a schedule is the sum of the integrals of its deflated payoffs (Contract.value_payFlows), and the payoff identity N1 (1 - N2) = (1 - N2) - min(1 - N1, 1 - N2) for the 0/1-valued default indicators (defaultIndicator_eq_zero_or_one) holds pointwise, so Contract.value_payFlows_sub (MathFin/Pricing/Value.lean) turns it into the identity of values. SCOPE: a deterministic discount, a schedule of payments b_k at the dates t_k, and two lifetimes under Q with no independence assumed; the value is of the survival payoffs through the default indicators, so it is a statement about the joint law of the two lifetimes only through the integrals. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. reversionary_annuity_eq_value in MathFinLib/Insurance/AnnuityValue.lean: the value of a schedule is the sum of the integrals of its deflated payoffs (Contract.value_payFlows), and the payoff identity N1 (1 - N2) = (1 - N2) - min(1 - N1, 1 - N2) for the 0/1-valued default indicators (defaultIndicator_eq_zero_or_one) holds pointwise, so Contract.value_payFlows_sub (MathFinLib/Pricing/Value.lean) turns it into the identity of values. SCOPE: a deterministic discount, a schedule of payments b_k at the dates t_k, and two lifetimes under Q with no independence assumed; the value is of the survival payoffs through the default indicators, so it is a statement about the joint law of the two lifetimes only through the integrals. Axioms-clean."
       }
     },
     {
@@ -731,7 +736,7 @@
       "domain": "mathematical_finance",
       "description": "Let delta (force of interest), mu (force of mortality), prem (premium rate) and b (death benefit) be continuous on [0, T] with T > 0, and g a terminal payment. The prospective reserve V(t) = integral_t^T F(t, s) (mu(s) b(s) - prem(s)) ds + F(t, T) g, with F(t, s) = exp(-integral_t^s delta) * hazardSurvival mu s / hazardSurvival mu t the discount at delta times the survival factor from t to s under the force mu (a probability when mu ≥ 0) (thieleReserve, thieleFactor), is differentiable at every t in (0, T) with V'(t) = (delta(t) + mu(t)) V(t) + prem(t) - mu(t) b(t). Only the differential equation is proved; the discrete one-step recursion for the reserve is not.",
       "code": {
-        "lean": "import MathFin.Insurance.Mortality\n\nopen MathFin\n\n/-- Thiele's differential equation for the prospective reserve. -/\ntheorem thiele_reserve_ode (δ μ prem b : ℝ → ℝ) (g T : ℝ) (hT : 0 < T)\n    (hδ : ContinuousOn δ (Set.Icc 0 T)) (hμ : ContinuousOn μ (Set.Icc 0 T))\n    (hprem : ContinuousOn prem (Set.Icc 0 T)) (hb : ContinuousOn b (Set.Icc 0 T))\n    (t : ℝ) (ht0 : 0 < t) (htT : t < T) :\n    HasDerivAt (thieleReserve δ μ prem b g T)\n      ((δ t + μ t) * thieleReserve δ μ prem b g T t + prem t - μ t * b t) t :=\n  hasDerivAt_thieleReserve δ μ prem b g T hT hδ hμ hprem hb t ht0 htT\n"
+        "lean": "import MathFinLib.Insurance.Mortality\n\nopen MathFinLib\n\n/-- Thiele's differential equation for the prospective reserve. -/\ntheorem thiele_reserve_ode (δ μ prem b : ℝ → ℝ) (g T : ℝ) (hT : 0 < T)\n    (hδ : ContinuousOn δ (Set.Icc 0 T)) (hμ : ContinuousOn μ (Set.Icc 0 T))\n    (hprem : ContinuousOn prem (Set.Icc 0 T)) (hb : ContinuousOn b (Set.Icc 0 T))\n    (t : ℝ) (ht0 : 0 < t) (htT : t < T) :\n    HasDerivAt (thieleReserve δ μ prem b g T)\n      ((δ t + μ t) * thieleReserve δ μ prem b g T t + prem t - μ t * b t) t :=\n  hasDerivAt_thieleReserve δ μ prem b g T hT hδ hμ hprem hb t ht0 htT\n"
       },
       "metadata": {
         "reference": "D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed., Cambridge University Press (2013), Chapter 7 (policy values)",
@@ -743,7 +748,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. hasDerivAt_thieleReserve in MathFin/Insurance/Mortality.lean: on [0, T] the factor thieleFactor equals S(s)/S(t) for S(u) = exp(-integral_0^u (delta + mu)) (thieleFactor_eq_exp_neg_integral, from the identification of hazardSurvival mu as the credit survival curve of MathFin/Models/Credit/HazardCurve.lean), so the reserve is the quotient of an integral depending on t through its lower limit by S(t); the fundamental theorem of calculus and the quotient rule give the derivative. SCOPE: continuity of the four rates on [0, T] and interior times 0 < t < T; the rates are deterministic; the discrete recursion V_t = v q b + v p V_{t+1} - pi is not proved here. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. hasDerivAt_thieleReserve in MathFinLib/Insurance/Mortality.lean: on [0, T] the factor thieleFactor equals S(s)/S(t) for S(u) = exp(-integral_0^u (delta + mu)) (thieleFactor_eq_exp_neg_integral, from the identification of hazardSurvival mu as the credit survival curve of MathFinLib/Models/Credit/HazardCurve.lean), so the reserve is the quotient of an integral depending on t through its lower limit by S(t); the fundamental theorem of calculus and the quotient rule give the derivative. SCOPE: continuity of the four rates on [0, T] and interior times 0 < t < T; the rates are deterministic; the discrete recursion V_t = v q b + v p V_{t+1} - pi is not proved here. Axioms-clean."
       }
     },
     {
@@ -752,7 +757,7 @@
       "domain": "mathematical_finance",
       "description": "For an n-year insurance on a life aged x with death benefits b_k paid at the end of the year of death, a survival benefit E at time n, premiums π_k paid at the start of year k and annual discount factor v with v(1+i) = 1, let ₖV = netReserve P X x v b π E n k be the prospective net reserve, the expected present value at time k of the benefits less the premiums, given survival to x + k. For k < n and a life that can reach age x + k, (ₖV + π_k)(1 + i) = q_{x+k} · b_k + p_{x+k} · ₖ₊₁V, with q_{x+k} and p_{x+k} the one-year death and survival probabilities. Thiele's recursion in discrete time.",
       "code": {
-        "lean": "import MathFin.Insurance.PolicyReserve\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- The discrete net premium reserve recursion. -/\ntheorem net_reserve_recursion\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) {x v i : ℝ} (hv : v * (1 + i) = 1) {b π : ℕ → ℝ} {E : ℝ} {n k : ℕ}\n    (hk : k < n) (hxk : P (alive X (x + k)) ≠ 0) :\n    (netReserve P X x v b π E n k + π k) * (1 + i)\n      = die P X 1 (x + k) * b k + survive P X 1 (x + k) * netReserve P X x v b π E n (k + 1) :=\n  netReserve_recursion hX hv hk hxk\n"
+        "lean": "import MathFinLib.Insurance.PolicyReserve\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.SurvivalModel\n\n/-- The discrete net premium reserve recursion. -/\ntheorem net_reserve_recursion\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) {x v i : ℝ} (hv : v * (1 + i) = 1) {b π : ℕ → ℝ} {E : ℝ} {n k : ℕ}\n    (hk : k < n) (hxk : P (alive X (x + k)) ≠ 0) :\n    (netReserve P X x v b π E n k + π k) * (1 + i)\n      = die P X 1 (x + k) * b k + survive P X 1 (x + k) * netReserve P X x v b π E n (k + 1) :=\n  netReserve_recursion hX hv hk hxk\n"
       },
       "metadata": {
         "reference": "D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §7.4",
@@ -764,7 +769,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. netReserve_recursion in MathFin/Insurance/PolicyReserve.lean: netReserve is the prospective expected present value defined from the survival model (the sum of reserveTerm over the remaining years plus the discounted survival benefit); netReserve_eq expands one year by the multiplicative law survive_add_eq_mul, and the one-year survival probability p = 1 − q together with v(1+i) = 1 give the recursion. The module also proves the terminal value ₙV = E (netReserve_self), the initial value ₀V = A − prem ä (netReserve_zero) and that the net premium makes ₀V vanish (netReserve_zero_of_netPremium, via net_premium_principle). SCOPE: integer policy years, benefits paid at the end of the year of death, premiums at the start of each year; the continuous-time equation is a separate entry (mf-thiele-reserve-ode). Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. netReserve_recursion in MathFinLib/Insurance/PolicyReserve.lean: netReserve is the prospective expected present value defined from the survival model (the sum of reserveTerm over the remaining years plus the discounted survival benefit); netReserve_eq expands one year by the multiplicative law survive_add_eq_mul, and the one-year survival probability p = 1 − q together with v(1+i) = 1 give the recursion. The module also proves the terminal value ₙV = E (netReserve_self), the initial value ₀V = A − prem ä (netReserve_zero) and that the net premium makes ₀V vanish (netReserve_zero_of_netPremium, via net_premium_principle). SCOPE: integer policy years, benefits paid at the end of the year of death, premiums at the start of each year; the continuous-time equation is a separate entry (mf-thiele-reserve-ode). Axioms-clean."
       }
     },
     {
@@ -773,7 +778,7 @@
       "domain": "mathematical_finance",
       "description": "In the finite latent mixture (prior weights p on a finite parameter set, n observations iid given the parameter with weights w, observation function v), write each observation as X_i = m(Θ) + ε_i with m(Θ) the hypothetical mean and ε_i = X_i - m(Θ). For every i, cov(m(Θ), ε_i) = 0, for i ≠ j, cov(ε_i, ε_j) = 0, and Var ε_i = E[σ²(Θ)], the expected process variance: the single-index structure of Sharpe's model with the hypothetical mean as the factor with loading 1.",
       "code": {
-        "lean": "import MathFin.Insurance.BuhlmannCredibility\n\nopen MeasureTheory ProbabilityTheory MathFin\n\n/-- The shocks `Xᵢ - m(Θ)` are uncorrelated with `m(Θ)` and with each other, with variance\n`E[σ²(Θ)]`. -/\ntheorem buhlmann_shocks {Θ Ξ : Type*} [Fintype Θ] [Fintype Ξ] [MeasurableSpace Θ] [MeasurableSpace Ξ]\n    [MeasurableSingletonClass Θ] [MeasurableSingletonClass Ξ] {n : ℕ} {p : Θ → ℝ} {w : Θ → Ξ → ℝ}\n    {v : Ξ → ℝ} (hm : IsLatentModel p w) :\n    (∀ i : Fin n, cov[latentMean n w v, shock n w v i; mixtureLaw n p w] = 0)\n      ∧ (∀ i j : Fin n, i ≠ j → cov[shock n w v i, shock n w v j; mixtureLaw n p w] = 0)\n      ∧ ∀ i : Fin n, Var[shock n w v i; mixtureLaw n p w] = expectedProcessVariance p w v :=\n  ⟨covariance_latentMean_shock hm, fun _ _ hij ↦ covariance_shock_shock hm hij,\n    variance_shock hm⟩\n"
+        "lean": "import MathFinLib.Insurance.BuhlmannCredibility\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- The shocks `Xᵢ - m(Θ)` are uncorrelated with `m(Θ)` and with each other, with variance\n`E[σ²(Θ)]`. -/\ntheorem buhlmann_shocks {Θ Ξ : Type*} [Fintype Θ] [Fintype Ξ] [MeasurableSpace Θ] [MeasurableSpace Ξ]\n    [MeasurableSingletonClass Θ] [MeasurableSingletonClass Ξ] {n : ℕ} {p : Θ → ℝ} {w : Θ → Ξ → ℝ}\n    {v : Ξ → ℝ} (hm : IsLatentModel p w) :\n    (∀ i : Fin n, cov[latentMean n w v, shock n w v i; mixtureLaw n p w] = 0)\n      ∧ (∀ i j : Fin n, i ≠ j → cov[shock n w v i, shock n w v j; mixtureLaw n p w] = 0)\n      ∧ ∀ i : Fin n, Var[shock n w v i; mixtureLaw n p w] = expectedProcessVariance p w v :=\n  ⟨covariance_latentMean_shock hm, fun _ _ hij ↦ covariance_shock_shock hm hij,\n    variance_shock hm⟩\n"
       },
       "metadata": {
         "reference": "Bühlmann and Gisler, A Course in Credibility Theory and its Applications (2005), §3.1; Sharpe, A simplified model for portfolio analysis (1963)",
@@ -787,7 +792,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written: covariance_latentMean_shock, covariance_shock_shock and variance_shock in MathFin/Insurance/BuhlmannCredibility.lean, each a finite-sum computation under the mixture law (integrals via Measure.ofWeights; iid coordinates summed through Fintype.prod_sum), with covariance_eq_sub and variance_def'. SCOPE: the model is the finite latent mixture (a finite parameter set Θ with prior weights p, a finite observation alphabet Ξ with conditional weights w, n observations iid given Θ); the observation is a function v of the alphabet, and the premium is for the hypothetical mean m(Θ), not for a future observation. No general measurable-space Bühlmann theorem, no Bühlmann–Straub weights, no empirical (estimated) structural parameters. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written: covariance_latentMean_shock, covariance_shock_shock and variance_shock in MathFinLib/Insurance/BuhlmannCredibility.lean, each a finite-sum computation under the mixture law (integrals via Measure.ofWeights; iid coordinates summed through Fintype.prod_sum), with covariance_eq_sub and variance_def'. SCOPE: the model is the finite latent mixture (a finite parameter set Θ with prior weights p, a finite observation alphabet Ξ with conditional weights w, n observations iid given Θ); the observation is a function v of the alphabet, and the premium is for the hypothetical mean m(Θ), not for a future observation. No general measurable-space Bühlmann theorem, no Bühlmann–Straub weights, no empirical (estimated) structural parameters. Axioms-clean."
       }
     },
     {
@@ -796,7 +801,7 @@
       "domain": "mathematical_finance",
       "description": "In the finite latent mixture with n ≥ 1 observations, the sample mean X̄ has variance Var X̄ = a + s²/n, where a is the variance of the hypothetical mean m(Θ) and s² the expected process variance E[σ²(Θ)], and cov(m(Θ), X̄) = a. The variance is the equal-weight portfolio variance of the single-index model with m(Θ) as the factor.",
       "code": {
-        "lean": "import MathFin.Insurance.BuhlmannCredibility\n\nopen MeasureTheory ProbabilityTheory MathFin\n\n/-- `Var X̄ = a + s²/n` and `Cov(m(Θ), X̄) = a`. -/\ntheorem buhlmann_sample_mean_moments {Θ Ξ : Type*} [Fintype Θ] [Fintype Ξ] [MeasurableSpace Θ] [MeasurableSpace Ξ]\n    [MeasurableSingletonClass Θ] [MeasurableSingletonClass Ξ] {n : ℕ} {p : Θ → ℝ} {w : Θ → Ξ → ℝ}\n    {v : Ξ → ℝ} (hm : IsLatentModel p w) (hn : 0 < n) :\n    Var[sampleMean n v; mixtureLaw n p w]\n        = varianceHypotheticalMean p w v + expectedProcessVariance p w v / n\n      ∧ cov[latentMean n w v, sampleMean n v; mixtureLaw n p w]\n        = varianceHypotheticalMean p w v :=\n  ⟨variance_sampleMean hm hn, covariance_latentMean_sampleMean hm hn⟩\n"
+        "lean": "import MathFinLib.Insurance.BuhlmannCredibility\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- `Var X̄ = a + s²/n` and `Cov(m(Θ), X̄) = a`. -/\ntheorem buhlmann_sample_mean_moments {Θ Ξ : Type*} [Fintype Θ] [Fintype Ξ] [MeasurableSpace Θ] [MeasurableSpace Ξ]\n    [MeasurableSingletonClass Θ] [MeasurableSingletonClass Ξ] {n : ℕ} {p : Θ → ℝ} {w : Θ → Ξ → ℝ}\n    {v : Ξ → ℝ} (hm : IsLatentModel p w) (hn : 0 < n) :\n    Var[sampleMean n v; mixtureLaw n p w]\n        = varianceHypotheticalMean p w v + expectedProcessVariance p w v / n\n      ∧ cov[latentMean n w v, sampleMean n v; mixtureLaw n p w]\n        = varianceHypotheticalMean p w v :=\n  ⟨variance_sampleMean hm hn, covariance_latentMean_sampleMean hm hn⟩\n"
       },
       "metadata": {
         "reference": "Bühlmann and Gisler, A Course in Credibility Theory and its Applications (2005), §3.1; Sharpe, A simplified model for portfolio analysis (1963)",
@@ -810,7 +815,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written: variance_sampleMean and covariance_latentMean_sampleMean in MathFin/Insurance/BuhlmannCredibility.lean. The sample mean is the equal-weight portfolio sum of 1 · m(Θ) + ε_i, so the variance is variance_singleIndex_portfolio (MathFin/Choice/Portfolio/SingleIndexModel.lean, through the quadratic form w ⬝ᵥ (Sg *ᵥ w)) with the shock facts of mf-buhlmann-single-index-shocks; the covariance is bilinearity of covariance. SCOPE: the model is the finite latent mixture (a finite parameter set Θ with prior weights p, a finite observation alphabet Ξ with conditional weights w, n observations iid given Θ); the observation is a function v of the alphabet, and the premium is for the hypothetical mean m(Θ), not for a future observation. No general measurable-space Bühlmann theorem, no Bühlmann–Straub weights, no empirical (estimated) structural parameters. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written: variance_sampleMean and covariance_latentMean_sampleMean in MathFinLib/Insurance/BuhlmannCredibility.lean. The sample mean is the equal-weight portfolio sum of 1 · m(Θ) + ε_i, so the variance is variance_singleIndex_portfolio (MathFinLib/Choice/Portfolio/SingleIndexModel.lean, through the quadratic form w ⬝ᵥ (Sg *ᵥ w)) with the shock facts of mf-buhlmann-single-index-shocks; the covariance is bilinearity of covariance. SCOPE: the model is the finite latent mixture (a finite parameter set Θ with prior weights p, a finite observation alphabet Ξ with conditional weights w, n observations iid given Θ); the observation is a function v of the alphabet, and the premium is for the hypothetical mean m(Θ), not for a future observation. No general measurable-space Bühlmann theorem, no Bühlmann–Straub weights, no empirical (estimated) structural parameters. Axioms-clean."
       }
     },
     {
@@ -819,7 +824,7 @@
       "domain": "mathematical_finance",
       "description": "In the finite latent mixture with n ≥ 1 observations and nonzero variance a of the hypothetical mean, let μ be the collective mean and κ = s²/a. The credibility factor, the CAPM beta of m(Θ) against the sample mean X̄ (Cov(m, X̄)/Var X̄), equals n/(n + κ), and the credibility premium μ + n/(n + κ)(X̄ - μ) has mean squared error, as a predictor of m(Θ), at most that of every affine function c + b X̄ of the sample mean.",
       "code": {
-        "lean": "import MathFin.Insurance.BuhlmannCredibility\n\nopen MeasureTheory ProbabilityTheory MathFin\n\n/-- The credibility factor is `n/(n + κ)` and the credibility premium is the best affine predictor of\n`m(Θ)`. -/\ntheorem buhlmann_best_affine_predictor {Θ Ξ : Type*} [Fintype Θ] [Fintype Ξ] [MeasurableSpace Θ] [MeasurableSpace Ξ]\n    [MeasurableSingletonClass Θ] [MeasurableSingletonClass Ξ] {n : ℕ} {p : Θ → ℝ} {w : Θ → Ξ → ℝ}\n    {v : Ξ → ℝ} (hm : IsLatentModel p w) (hn : 0 < n)\n    (ha : varianceHypotheticalMean p w v ≠ 0) :\n    beta cov[latentMean n w v, sampleMean n v; mixtureLaw n p w] Var[sampleMean n v; mixtureLaw n p w]\n        = n / (n + credibilityConstant p w v)\n      ∧ ∀ c b : ℝ, ∫ ω, (latentMean n w v ω - (collectiveMean p w v\n          + n / (n + credibilityConstant p w v) * (sampleMean n v ω - collectiveMean p w v))) ^ 2\n            ∂mixtureLaw n p w\n        ≤ ∫ ω, (latentMean n w v ω - (c + b * sampleMean n v ω)) ^ 2 ∂mixtureLaw n p w :=\n  ⟨beta_latentMean_sampleMean hm hn ha, buhlmann_mse_le hm hn ha⟩\n"
+        "lean": "import MathFinLib.Insurance.BuhlmannCredibility\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- The credibility factor is `n/(n + κ)` and the credibility premium is the best affine predictor of\n`m(Θ)`. -/\ntheorem buhlmann_best_affine_predictor {Θ Ξ : Type*} [Fintype Θ] [Fintype Ξ] [MeasurableSpace Θ] [MeasurableSpace Ξ]\n    [MeasurableSingletonClass Θ] [MeasurableSingletonClass Ξ] {n : ℕ} {p : Θ → ℝ} {w : Θ → Ξ → ℝ}\n    {v : Ξ → ℝ} (hm : IsLatentModel p w) (hn : 0 < n)\n    (ha : varianceHypotheticalMean p w v ≠ 0) :\n    beta cov[latentMean n w v, sampleMean n v; mixtureLaw n p w] Var[sampleMean n v; mixtureLaw n p w]\n        = n / (n + credibilityConstant p w v)\n      ∧ ∀ c b : ℝ, ∫ ω, (latentMean n w v ω - (collectiveMean p w v\n          + n / (n + credibilityConstant p w v) * (sampleMean n v ω - collectiveMean p w v))) ^ 2\n            ∂mixtureLaw n p w\n        ≤ ∫ ω, (latentMean n w v ω - (c + b * sampleMean n v ω)) ^ 2 ∂mixtureLaw n p w :=\n  ⟨beta_latentMean_sampleMean hm hn ha, buhlmann_mse_le hm hn ha⟩\n"
       },
       "metadata": {
         "reference": "Bühlmann and Gisler, A Course in Credibility Theory and its Applications (2005), §3.1; Sharpe, A simplified model for portfolio analysis (1963)",
@@ -833,7 +838,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written: beta_latentMean_sampleMean and buhlmann_mse_le in MathFin/Insurance/BuhlmannCredibility.lean. The optimality is the least-squares property of the CAPM beta, integral_sq_affine_le in MathFin/Choice/Portfolio/RegressionBeta.lean (bias-variance decomposition, completing the square), applied to the moments of mf-buhlmann-sample-mean-variance-covariance. SCOPE: the model is the finite latent mixture (a finite parameter set Θ with prior weights p, a finite observation alphabet Ξ with conditional weights w, n observations iid given Θ); the observation is a function v of the alphabet, and the premium is for the hypothetical mean m(Θ), not for a future observation. No general measurable-space Bühlmann theorem, no Bühlmann–Straub weights, no empirical (estimated) structural parameters. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written: beta_latentMean_sampleMean and buhlmann_mse_le in MathFinLib/Insurance/BuhlmannCredibility.lean. The optimality is the least-squares property of the CAPM beta, integral_sq_affine_le in MathFinLib/Choice/Portfolio/RegressionBeta.lean (bias-variance decomposition, completing the square), applied to the moments of mf-buhlmann-sample-mean-variance-covariance. SCOPE: the model is the finite latent mixture (a finite parameter set Θ with prior weights p, a finite observation alphabet Ξ with conditional weights w, n observations iid given Θ); the observation is a function v of the alphabet, and the premium is for the hypothetical mean m(Θ), not for a future observation. No general measurable-space Bühlmann theorem, no Bühlmann–Straub weights, no empirical (estimated) structural parameters. Axioms-clean."
       }
     },
     {
@@ -842,7 +847,7 @@
       "domain": "mathematical_finance",
       "description": "For a cumulative run-off triangle C with n development periods, let f̂_j be the chain-ladder factor (the ratio of the column-(j+1) sum to the column-j sum over the rows observed in both) and let the completion keep observed cells (i + j ≤ n) and multiply forward by f̂ on the others. On every unobserved cell the completion equals C(i, n − i) · ∏_{n−i ≤ k < j} f̂_k, the prediction of the row's value at j from its last observed value. If the triangle is nonnegative, its rows are nondecreasing on observed cells and every factor denominator is positive, the completed ultimate is at least the last observed value, so the predicted outstanding claims are nonnegative.",
       "code": {
-        "lean": "import MathFin.Insurance.ChainLadder\n\nopen MathFin\n\n/-- The chain-ladder completion of a triangle is the prediction by the selected factors on every\nunobserved cell, and with monotone nonnegative rows and positive denominators the completed\nultimate is at least the last observed value. -/\ntheorem chain_ladder_completion (n : ℕ) (C : ℕ → ℕ → ℝ) :\n    (∀ i j, n < i + j →\n      chainComplete n C i j = chainPrediction (chainFactor n C) (C i) j (n - i)) ∧\n    ((∀ i j, 0 ≤ C i j) → (∀ i j, i + (j + 1) ≤ n → C i j ≤ C i (j + 1)) →\n      (∀ j < n, 0 < ∑ i ∈ Finset.range (n - j), C i j) →\n      ∀ i, C i (n - i) ≤ chainComplete n C i n) :=\n  ⟨chainComplete_eq_chainPrediction n C, fun hC hmono hdenom ↦ le_chainComplete n C hC hmono hdenom⟩\n"
+        "lean": "import MathFinLib.Insurance.ChainLadder\n\nopen MathFinLib\n\n/-- The chain-ladder completion of a triangle is the prediction by the selected factors on every\nunobserved cell, and with monotone nonnegative rows and positive denominators the completed\nultimate is at least the last observed value. -/\ntheorem chain_ladder_completion (n : ℕ) (C : ℕ → ℕ → ℝ) :\n    (∀ i j, n < i + j →\n      chainComplete n C i j = chainPrediction (chainFactor n C) (C i) j (n - i)) ∧\n    ((∀ i j, 0 ≤ C i j) → (∀ i j, i + (j + 1) ≤ n → C i j ≤ C i (j + 1)) →\n      (∀ j < n, 0 < ∑ i ∈ Finset.range (n - j), C i j) →\n      ∀ i, C i (n - i) ≤ chainComplete n C i n) :=\n  ⟨chainComplete_eq_chainPrediction n C, fun hC hmono hdenom ↦ le_chainComplete n C hC hmono hdenom⟩\n"
       },
       "metadata": {
         "reference": "Mack (1993)",
@@ -853,7 +858,7 @@
         ],
         "difficulty": "elementary",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written: chainComplete_eq_chainPrediction and le_chainComplete in MathFin/Insurance/ChainLadder.lean (contributed in #516 and #517). Deterministic algebra of the triangle; the probabilistic reading is mf-mack-chain-ladder-martingale."
+        "formalization_scope": "Full formal proof of the statement as written: chainComplete_eq_chainPrediction and le_chainComplete in MathFinLib/Insurance/ChainLadder.lean (contributed in #516 and #517). Deterministic algebra of the triangle; the probabilistic reading is mf-mack-chain-ladder-martingale."
       }
     },
     {
@@ -862,7 +867,7 @@
       "domain": "mathematical_finance",
       "description": "Let the cumulative claims C_j of one accident year after j development years be adapted to a filtration and integrable under a probability measure P, with E[C_{j+1} | F_j] = f_j C_j (Mack's model). For m < N: P is an equivalent martingale measure, up to the ultimate date N, of the prediction k ↦ (∏_{k ≤ l < N} f_l) C_k of the ultimate; that prediction at m is E[C_N | F_m]; and the claims development result from m to m + 1, the revision of the prediction, has conditional mean zero given F_m. The factors f are the model's, not the chain-ladder estimates; their unbiasedness and the standard error of the reserve are not proved.",
       "code": {
-        "lean": "import MathFin.Insurance.ChainLadder\n\nopen MeasureTheory MathFin\n\n/-- Mack's model: the predictions of the ultimate are a martingale under the reference measure,\neach is the conditional expectation of the ultimate, and the claims development result has\nconditional mean zero. -/\ntheorem mack_chain_ladder {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ mΩ} {C : ℕ → Ω → ℝ} {f : ℕ → ℝ}\n    (h : IsMackRow P 𝓕 C f) {m N : ℕ} (hm : m < N) :\n    IsEMM 𝓕 P (fun k ω ↦ chainPrediction f (C · ω) N k) N P ∧\n      P[C N | 𝓕 m] =ᵐ[P] (fun ω ↦ chainPrediction f (C · ω) N m) ∧\n      P[fun ω ↦ chainPrediction f (C · ω) N (m + 1) - chainPrediction f (C · ω) N m | 𝓕 m]\n        =ᵐ[P] 0 :=\n  ⟨h.isEMM_chainPrediction N, h.condExp_eq hm.le, h.condExp_chainPrediction_succ_sub hm⟩\n"
+        "lean": "import MathFinLib.Insurance.ChainLadder\n\nopen MeasureTheory MathFinLib\n\n/-- Mack's model: the predictions of the ultimate are a martingale under the reference measure,\neach is the conditional expectation of the ultimate, and the claims development result has\nconditional mean zero. -/\ntheorem mack_chain_ladder {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ mΩ} {C : ℕ → Ω → ℝ} {f : ℕ → ℝ}\n    (h : IsMackRow P 𝓕 C f) {m N : ℕ} (hm : m < N) :\n    IsEMM 𝓕 P (fun k ω ↦ chainPrediction f (C · ω) N k) N P ∧\n      P[C N | 𝓕 m] =ᵐ[P] (fun ω ↦ chainPrediction f (C · ω) N m) ∧\n      P[fun ω ↦ chainPrediction f (C · ω) N (m + 1) - chainPrediction f (C · ω) N m | 𝓕 m]\n        =ᵐ[P] 0 :=\n  ⟨h.isEMM_chainPrediction N, h.condExp_eq hm.le, h.condExp_chainPrediction_succ_sub hm⟩\n"
       },
       "metadata": {
         "reference": "Mack (1993); Merz and Wüthrich (2008)",
@@ -876,7 +881,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written: IsMackRow.isEMM_chainPrediction, IsMackRow.condExp_eq and IsMackRow.condExp_chainPrediction_succ_sub in MathFin/Insurance/ChainLadder.lean. One accident year; Mack's independence of accident years and his variance assumption are not used and not stated. The chain-ladder completion is this prediction with the selected factors (mf-chain-ladder-completion-prediction)."
+        "formalization_scope": "Full formal proof of the statement as written: IsMackRow.isEMM_chainPrediction, IsMackRow.condExp_eq and IsMackRow.condExp_chainPrediction_succ_sub in MathFinLib/Insurance/ChainLadder.lean. One accident year; Mack's independence of accident years and his variance assumption are not used and not stated. The chain-ladder completion is this prediction with the selected factors (mf-chain-ladder-completion-prediction)."
       }
     },
     {
@@ -885,7 +890,7 @@
       "domain": "mathematical_finance",
       "description": "For a run-off triangle with rational entries and n development periods, the chain ladder computed exactly over ℚ (returning none where a factor's denominator column sum vanishes) is sound: any value q it returns at a cell (i, j) is the real chain-ladder completion of the cast triangle at that cell, with no hypothesis on the triangle, and on an unobserved cell (n < i + j) q is the prediction (∏_{n−i ≤ k < j} f̂_k) · C(i, n − i) of the row's value by the selected factors. When every factor denominator within the horizon is nonzero, the evaluator returns a value at every cell with j ≤ n.",
       "code": {
-        "lean": "import MathFin.Insurance.ChainLadder\n\nopen MathFin\n\n/-- The exact chain ladder is sound, lands on the prediction by the selected factors, and\nsucceeds when the denominators are nonzero. -/\ntheorem chain_ladder_exact_rational (n : ℕ) (C : ℕ → ℕ → ℚ) (i j : ℕ) :\n    (∀ q : ℚ, chainCompleteRat? n C i j = some q →\n      chainComplete n (fun a b ↦ (C a b : ℝ)) i j = q ∧\n        (n < i + j → chainPrediction (chainFactor n fun a b ↦ (C a b : ℝ))\n          (fun b ↦ (C i b : ℝ)) j (n - i) = q)) ∧\n    ((∀ k < n, ∑ a ∈ Finset.range (n - k), C a k ≠ 0) → j ≤ n →\n      ∃ q : ℚ, chainCompleteRat? n C i j = some q) :=\n  ⟨fun _ h ↦ ⟨chainComplete_eq_of_chainCompleteRat?_eq_some h,\n      fun hij ↦ chainPrediction_eq_of_chainCompleteRat?_eq_some hij h⟩,\n    fun hdenom hj ↦ (cast_chainCompleteRat?_some n C hdenom i j hj).imp fun _ h ↦ h.1⟩\n"
+        "lean": "import MathFinLib.Insurance.ChainLadder\n\nopen MathFinLib\n\n/-- The exact chain ladder is sound, lands on the prediction by the selected factors, and\nsucceeds when the denominators are nonzero. -/\ntheorem chain_ladder_exact_rational (n : ℕ) (C : ℕ → ℕ → ℚ) (i j : ℕ) :\n    (∀ q : ℚ, chainCompleteRat? n C i j = some q →\n      chainComplete n (fun a b ↦ (C a b : ℝ)) i j = q ∧\n        (n < i + j → chainPrediction (chainFactor n fun a b ↦ (C a b : ℝ))\n          (fun b ↦ (C i b : ℝ)) j (n - i) = q)) ∧\n    ((∀ k < n, ∑ a ∈ Finset.range (n - k), C a k ≠ 0) → j ≤ n →\n      ∃ q : ℚ, chainCompleteRat? n C i j = some q) :=\n  ⟨fun _ h ↦ ⟨chainComplete_eq_of_chainCompleteRat?_eq_some h,\n      fun hij ↦ chainPrediction_eq_of_chainCompleteRat?_eq_some hij h⟩,\n    fun hdenom hj ↦ (cast_chainCompleteRat?_some n C hdenom i j hj).imp fun _ h ↦ h.1⟩\n"
       },
       "metadata": {
         "reference": "Mack (1993)",
@@ -896,7 +901,7 @@
         ],
         "difficulty": "elementary",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written: chainComplete_eq_of_chainCompleteRat?_eq_some, chainPrediction_eq_of_chainCompleteRat?_eq_some and cast_chainCompleteRat?_some in MathFin/Insurance/ChainLadder.lean (the evaluator contributed in #524). A worked reserve computed by evaluation and certified in ℝ is MathFinExamples/Applications/ChainLadderReserve.lean."
+        "formalization_scope": "Full formal proof of the statement as written: chainComplete_eq_of_chainCompleteRat?_eq_some, chainPrediction_eq_of_chainCompleteRat?_eq_some and cast_chainCompleteRat?_some in MathFinLib/Insurance/ChainLadder.lean (the evaluator contributed in #524). A worked reserve computed by evaluation and certified in ℝ is MathFinLibExamples/Applications/ChainLadderReserve.lean."
       }
     },
     {
@@ -905,7 +910,7 @@
       "description": "For a surplus U_n = u + Σ_{k<n} Y_k with i.i.d. measurable increments Y_k and a real R > 0 with E[exp(−R·Y_0)] = 1, the probability that U_n < 0 for some n is at most exp(−R·u). It holds for every real u and uses no assumption on E[Y_0]; the adjustment coefficient R is a hypothesis, not constructed. This is the discrete-time (random-walk) statement, not the continuous-time Cramér–Lundberg ruin probability.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Insurance.Lundberg\n\nopen MeasureTheory ProbabilityTheory MathFin\n\ntheorem lundberg_inequality_random_walk {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {Y : ℕ → Ω → ℝ} {R : ℝ} (u : ℝ) (hY : ∀ k, Measurable (Y k))\n    (hindep : iIndepFun Y P) (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hR : 0 < R)\n    (hadj : mgf (Y 0) P (-R) = 1) :\n    P {ω | ∃ n, u + ∑ k ∈ Finset.range n, Y k ω < 0} ≤ ENNReal.ofReal (Real.exp (-R * u)) :=\n  lundberg_inequality u hY hindep hident hR hadj\n"
+        "lean": "import MathFinLib.Insurance.Lundberg\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\ntheorem lundberg_inequality_random_walk {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {Y : ℕ → Ω → ℝ} {R : ℝ} (u : ℝ) (hY : ∀ k, Measurable (Y k))\n    (hindep : iIndepFun Y P) (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hR : 0 < R)\n    (hadj : mgf (Y 0) P (-R) = 1) :\n    P {ω | ∃ n, u + ∑ k ∈ Finset.range n, Y k ω < 0} ≤ ENNReal.ofReal (Real.exp (-R * u)) :=\n  lundberg_inequality u hY hindep hident hR hadj\n"
       },
       "metadata": {
         "chapter": 11,
@@ -917,28 +922,31 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written, in MathFin/Insurance/Lundberg.lean: the exponential e^{−R U_n} is a martingale for the increment filtration (martingale_exp_sub_of_indep_increments), Doob's maximal inequality bounds the probability of reaching 1, and ruin is the increasing union of the bounded events. Discrete time only; the adjustment coefficient is assumed, not constructed, and E[Y_0] > 0 is not used."
+        "formalization_scope": "Full formal proof of the statement as written, in MathFinLib/Insurance/Lundberg.lean: the exponential e^{−R U_n} is a martingale for the increment filtration (martingale_exp_sub_of_indep_increments), Doob's maximal inequality bounds the probability of reaching 1, and ruin is the increasing union of the bounded events. Discrete time only; the adjustment coefficient is assumed, not constructed, and E[Y_0] > 0 is not used."
       }
     },
     {
       "id": "mf-cramer-lundberg-embedded-ruin-bound",
       "name": "Lundberg Bound for the Cramér–Lundberg Embedded Walk",
-      "description": "For a positive premium rate c, a positive arrival rate λ, and measurable waiting times T_k and claims X_k whose gaps c·T_k − X_k are i.i.d., with T_0 independent of X_0, T_0 having the law Exp(λ) and R > 0 solving λ(E[exp(R·X_0)] − 1) − c·R = 0, the probability that the surplus u + Σ_{k<n}(c·T_k − X_k) after some claim is negative is at most exp(−R·u). It concerns the embedded random walk at claim instants; no Poisson process is constructed and the link to continuous-time ruin is not formalised.",
+      "description": "For a Poisson process N of rate λ > 0, let Tₖ be its successive waiting times. Suppose the nonnegative claims Xₖ are i.i.d. and the claim sequence is independent of the count path. If c > 0 and R > 0 solves λ(E[exp(R X₀)] − 1) = cR, the probability that u + Σ_{k<n}(c Tₖ − Xₖ) is negative for some n is at most exp(−Ru). This event agrees almost surely with ruin at some time t ≥ 0.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Insurance.CramerLundberg\n\nopen MeasureTheory ProbabilityTheory MathFin\n\ntheorem cramer_lundberg_embedded_ruin {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {T X : ℕ → Ω → ℝ} {lam c R : ℝ} (u : ℝ) (hlam : 0 < lam)\n    (hc : 0 < c) (hR : 0 < R) (hTm : ∀ k, Measurable (T k)) (hXm : ∀ k, Measurable (X k))\n    (hindep : iIndepFun (fun k ω ↦ c * T k ω - X k ω) P)\n    (hident : ∀ k, IdentDistrib (fun ω ↦ c * T k ω - X k ω) (fun ω ↦ c * T 0 ω - X 0 ω) P P)\n    (hpair : IndepFun (T 0) (X 0) P) (hT : HasLaw (T 0) (expMeasure lam) P)\n    (hadj : IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf (X 0) P r) :\n    P {ω | ∃ n, u + ∑ k ∈ Finset.range n, (c * T k ω - X k ω) < 0}\n      ≤ ENNReal.ofReal (Real.exp (-R * u)) :=\n  cramerLundberg_embedded_ruin_le u hlam hc hR hTm hXm hindep hident hpair hT hadj\n"
+        "lean": "import MathFinLib.Insurance.PoissonRuin\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem cramer_lundberg_embedded_ruin {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P)\n    (hr : 0 < rate) {X : ℕ → Ω → ℝ} {c R : ℝ} (u : ℝ) (hc : 0 < c) (hR : 0 < R)\n    (hX : ∀ k, 0 ≤ᵐ[P] X k) (hm : ∀ k, Measurable (X k))\n    (hi : iIndepFun X P) (hd : ∀ k, IdentDistrib (X k) (X 0) P P)\n    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P)\n    (hadj : IsLundbergAdjustmentCoefficient rate c R fun r ↦ mgf (X 0) P r) :\n    P {ω | ∃ n, u + ∑ k ∈ Finset.range n, (c * interarrival N k ω - X k ω) < 0}\n      ≤ ENNReal.ofReal (Real.exp (-R * u)) ∧\n    {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} =ᵐ[P]\n      {ω | ∃ n, u + ∑ k ∈ Finset.range n, (c * interarrival N k ω - X k ω) < 0} :=\n  ⟨MathFinLib.IsPoissonProcess.embedded_ruin_le hN hr u hc hR hm hi hd hind hadj,\n    MathFinLib.IsPoissonProcess.ruin_eq_embedded hN hr hX u hc.le⟩\n"
       },
       "metadata": {
         "chapter": 11,
-        "reference": "Cramér–Lundberg model (Asmussen and Albrecher, Ruin Probabilities)",
+        "reference": "Asmussen and Albrecher, Ruin Probabilities, 2nd ed., IV.5, Theorem 5.2 and §5a. For the interarrival law see Saporito, Stochastic Processes, Proposition 3.3.6.",
         "citations": [
           {
             "key": "AsmussenAlbrecher2010"
+          },
+          {
+            "key": "Saporito"
           }
         ],
         "difficulty": "advanced",
-        "formalization_status": "reduced_core",
-        "formalization_scope": "Reduced core: the embedded-walk bound in MathFin/Insurance/CramerLundberg.lean, composed from lundberg_inequality and the equivalence of the walk's adjustment equation with the Cramér–Lundberg equation. The Exp(λ) Laplace transform E[exp(−a·T_0)] = λ/(λ + a) is proved (MathFin/Probability/Laws/ExponentialMGF.lean) from the law of T_0, which is assumed only for the first waiting time. Not proved: the Poisson process producing the i.i.d. waiting times, and the equality of the embedded walk's ruin probability with that of the continuous-time surplus process."
+        "formalization_status": "full",
+        "formalization_scope": "MathFinLib/Insurance/PoissonRuin.lean derives the i.i.d. exponential waiting times from the given Poisson count, proves independence from the claim sequence and pairs the two families to obtain i.i.d. surplus increments. It applies the embedded-walk inequality and identifies the two events on a single set of full measure for all times. The model assumes a Poisson process and a positive adjustment root. This is a bound for any such process, with no existence claim for the process or root."
       }
     },
     {
@@ -947,7 +955,7 @@
       "description": "For a Poisson(λ·t) claim count N independent of i.i.d. claim sizes whose moment generating function is finite near 0, the aggregate claims Σ_{i<N} Xᵢ have mean λt·E[X₀] and variance λt·E[X₀²] — the first two moments of the aggregate claims S_t at the fixed date t; the claims process in t and its compensated martingale are the entry mf-compensated-claims-martingale. A finite moment generating function near 0 gives the first two moments, which Wald's identity and the compound-Poisson variance then evaluate.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Insurance.AggregateClaims\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\n/-- The aggregate claims of a Poisson process of rate `lam` up to time `t`: the compound sum\nof i.i.d. claim sizes of a Poisson(`lam * t`) count. -/\ntheorem aggregate_claims_mean {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : Ω → ℕ} (X : ℕ → Ω → ℝ) (lam t : ℝ≥0)\n    (hN : HasLaw N (poissonMeasure (lam * t)) P) (hindep : iIndepFun X P)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (hNX : IndepFun N (fun ω i ↦ X i ω) P)\n    (hX : 0 ∈ interior (integrableExpSet (X 0) P)) :\n    ∫ ω, compoundSum N X ω ∂P = ((lam * t : ℝ≥0) : ℝ) * ∫ ω, X 0 ω ∂P :=\n  integral_compoundSum_of_poissonCount X (lam * t) hN hindep hident hNX hX\n\ntheorem aggregate_claims_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : Ω → ℕ} (X : ℕ → Ω → ℝ) (lam t : ℝ≥0)\n    (hN : HasLaw N (poissonMeasure (lam * t)) P) (hindep : iIndepFun X P)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (hNX : IndepFun N (fun ω i ↦ X i ω) P)\n    (hX : 0 ∈ interior (integrableExpSet (X 0) P)) :\n    variance (compoundSum N X) P = ((lam * t : ℝ≥0) : ℝ) * ∫ ω, X 0 ω ^ 2 ∂P :=\n  variance_compoundSum_of_poissonCount X (lam * t) hN hindep hident hNX hX\n"
+        "lean": "import MathFinLib.Insurance.AggregateClaims\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\n/-- The aggregate claims of a Poisson process of rate `lam` up to time `t`: the compound sum\nof i.i.d. claim sizes of a Poisson(`lam * t`) count. -/\ntheorem aggregate_claims_mean {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : Ω → ℕ} (X : ℕ → Ω → ℝ) (lam t : ℝ≥0)\n    (hN : HasLaw N (poissonMeasure (lam * t)) P) (hindep : iIndepFun X P)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (hNX : IndepFun N (fun ω i ↦ X i ω) P)\n    (hX : 0 ∈ interior (integrableExpSet (X 0) P)) :\n    ∫ ω, compoundSum N X ω ∂P = ((lam * t : ℝ≥0) : ℝ) * ∫ ω, X 0 ω ∂P :=\n  integral_compoundSum_of_poissonCount X (lam * t) hN hindep hident hNX hX\n\ntheorem aggregate_claims_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : Ω → ℕ} (X : ℕ → Ω → ℝ) (lam t : ℝ≥0)\n    (hN : HasLaw N (poissonMeasure (lam * t)) P) (hindep : iIndepFun X P)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (hNX : IndepFun N (fun ω i ↦ X i ω) P)\n    (hX : 0 ∈ interior (integrableExpSet (X 0) P)) :\n    variance (compoundSum N X) P = ((lam * t : ℝ≥0) : ℝ) * ∫ ω, X 0 ω ^ 2 ∂P :=\n  variance_compoundSum_of_poissonCount X (lam * t) hN hindep hident hNX hX\n"
       },
       "metadata": {
         "chapter": 11,
@@ -962,7 +970,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Insurance/AggregateClaims.lean, stated at one fixed date: a moment generating function finite near 0 gives the claims a first and second moment, and the statements are then Wald's identity and the variance of a compound-Poisson sum (IsCompoundPoisson.integral_compoundSum and .variance_compoundSum, MathFin/Probability/Jumps/CompoundPoissonMoments.lean). The exponential-moment hypothesis is stronger than the moments need; the statements under only E|X_0| < ∞ and E[X_0²] < ∞ are the entry mf-compound-poisson-wald-moments, and the compensated claims martingale is mf-compensated-claims-martingale."
+        "formalization_scope": "Full formal proof in MathFinLib/Insurance/AggregateClaims.lean, stated at one fixed date: a moment generating function finite near 0 gives the claims a first and second moment, and the statements are then Wald's identity and the variance of a compound-Poisson sum (IsCompoundPoisson.integral_compoundSum and .variance_compoundSum, MathFinLib/Probability/Jumps/CompoundPoissonMoments.lean). The exponential-moment hypothesis is stronger than the moments need; the statements under only E|X_0| < ∞ and E[X_0²] < ∞ are the entry mf-compound-poisson-wald-moments, and the compensated claims martingale is mf-compensated-claims-martingale."
       }
     },
     {
@@ -971,7 +979,7 @@
       "description": "For a Poisson(Λ) claim count independent of i.i.d. claim sizes, the compound sum Σ_{i<N} X_i has mean Λ·E[X₀] when E|X₀| < ∞, and, when E[X₀²] < ∞, it is square-integrable with variance Λ·E[X₀²]. Only a first, respectively second, moment of the claim size is assumed; no exponential-moment hypothesis.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Probability.Jumps.CompoundPoissonMoments\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem compound_poisson_mean {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {N : Ω → ℕ}\n    {X : ℕ → Ω → ℝ} {Λ : ℝ≥0} (h : IsCompoundPoisson μ Λ N X) (hX : Integrable (X 0) μ) :\n    ∫ ω, compoundSum N X ω ∂μ = Λ * ∫ ω, X 0 ω ∂μ :=\n  h.integral_compoundSum hX\n\ntheorem compound_poisson_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    {N : Ω → ℕ} {X : ℕ → Ω → ℝ} {Λ : ℝ≥0} (h : IsCompoundPoisson μ Λ N X)\n    (hX : MemLp (X 0) 2 μ) :\n    variance (compoundSum N X) μ = Λ * ∫ ω, X 0 ω ^ 2 ∂μ :=\n  h.variance_compoundSum hX\n"
+        "lean": "import MathFinLib.Probability.Jumps.CompoundPoissonMoments\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem compound_poisson_mean {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {N : Ω → ℕ}\n    {X : ℕ → Ω → ℝ} {Λ : ℝ≥0} (h : IsCompoundPoisson μ Λ N X) (hX : Integrable (X 0) μ) :\n    ∫ ω, compoundSum N X ω ∂μ = Λ * ∫ ω, X 0 ω ∂μ :=\n  h.integral_compoundSum hX\n\ntheorem compound_poisson_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    {N : Ω → ℕ} {X : ℕ → Ω → ℝ} {Λ : ℝ≥0} (h : IsCompoundPoisson μ Λ N X)\n    (hX : MemLp (X 0) 2 μ) :\n    variance (compoundSum N X) μ = Λ * ∫ ω, X 0 ω ^ 2 ∂μ :=\n  h.variance_compoundSum hX\n"
       },
       "metadata": {
         "chapter": 11,
@@ -986,7 +994,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Probability/Jumps/CompoundPoissonMoments.lean (IsCompoundPoisson: a Poisson count independent of i.i.d. summands): the count is frozen with the independence lemma, the n-claim sum has mean n·E[X₀] and second moment n·Var[X₀] + (n·E[X₀])², and the Poisson moments integrate the count out. The same statements hold for the canonical law (integral_id_compoundPoissonMeasure, variance_id_compoundPoissonMeasure). The MGF-based statements of mf-aggregate-claims are corollaries."
+        "formalization_scope": "Full formal proof in MathFinLib/Probability/Jumps/CompoundPoissonMoments.lean (IsCompoundPoisson: a Poisson count independent of i.i.d. summands): the count is frozen with the independence lemma, the n-claim sum has mean n·E[X₀] and second moment n·Var[X₀] + (n·E[X₀])², and the Poisson moments integrate the count out. The same statements hold for the canonical law (integral_id_compoundPoissonMeasure, variance_id_compoundPoissonMeasure). The MGF-based statements of mf-aggregate-claims are corollaries."
       }
     },
     {
@@ -995,7 +1003,7 @@
       "description": "If the aggregate claims S form a compound-Poisson process of rate λ and claim law F (a JumpDiffusionProcess with zero drift and volatility: adapted to a filtration 𝓕, S₀ = 0, each increment independent of 𝓕_s with the compound-Poisson law of rate λ(t − s)), and F has a first moment, then S_t − λ·E[X]·t is an 𝓕-martingale. The surplus mean u + (c − λE[X])t (integral_surplus) is in the module, not the entry. The process is a hypothesis: no construction of the claims process from Poisson arrivals is given.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Insurance.CompensatedClaims\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem compensated_claims_martingale {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {S : ℝ≥0 → Ω → ℝ} {lam : ℝ≥0} {F : Measure ℝ}\n    [IsProbabilityMeasure F] (h : JumpDiffusionProcess P 𝓕 S 0 0 lam F) (hF : Integrable id F) :\n    Martingale (fun (t : ℝ≥0) ω ↦ S t ω - lam * (∫ x, x ∂F) * t) 𝓕 P :=\n  martingale_compensated_claims h hF\n"
+        "lean": "import MathFinLib.Insurance.CompensatedClaims\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem compensated_claims_martingale {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {S : ℝ≥0 → Ω → ℝ} {lam : ℝ≥0} {F : Measure ℝ}\n    [IsProbabilityMeasure F] (h : JumpDiffusionProcess P 𝓕 S 0 0 lam F) (hF : Integrable id F) :\n    Martingale (fun (t : ℝ≥0) ω ↦ S t ω - lam * (∫ x, x ∂F) * t) 𝓕 P :=\n  martingale_compensated_claims h hF\n"
       },
       "metadata": {
         "chapter": 11,
@@ -1007,7 +1015,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Insurance/CompensatedClaims.lean from the additive companion of the exponential martingale (martingale_sub_of_indep_increments): each increment is independent of the past and has mean λE[X](t − s) (Wald, from the jump-diffusion increment law). The hypothesis is the law of the increments given the past (JumpDiffusionProcess); constructing such a process from Poisson arrivals and independent claims is not formalized."
+        "formalization_scope": "Full formal proof in MathFinLib/Insurance/CompensatedClaims.lean from the additive companion of the exponential martingale (martingale_sub_of_indep_increments): each increment is independent of the past and has mean λE[X](t − s) (Wald, from the jump-diffusion increment law). The hypothesis is the law of the increments given the past (JumpDiffusionProcess); constructing such a process from Poisson arrivals and independent claims is not formalized."
       }
     },
     {
@@ -1016,7 +1024,7 @@
       "description": "For nonnegative claims X_k and waiting times T_k whose gaps c·T_k − X_k are i.i.d., T₀ ~ Exp(λ) independent of X₀, N the counting process of the arrival times Σ_{k<n} T_k (n ≤ N_t iff the n-th arrival is at most t), and R > 0 with λ(E[e^{R X₀}] − 1) − cR = 0, the probability that the surplus u + c t − Σ_{i<N_t} X_i is negative at some time t ≥ 0 is at most e^{−Ru}. The proof reduces ruin of the continuous-time surplus, path by path, to ruin of the embedded walk (exists_surplus_neg_iff, in the module). The i.i.d. gap hypothesis and the Exp(λ) law of the first waiting time are assumed; the Poisson process is not constructed from them.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Insurance.CramerLundbergProcess\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem cramer_lundberg_continuous_time_ruin {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ} {lam c R : ℝ} (u : ℝ)\n    (hlam : 0 < lam) (hc : 0 < c) (hR : 0 < R) (hN : IsClaimCount T N)\n    (hT0 : ∀ k ω, 0 ≤ T k ω) (hX0 : ∀ k ω, 0 ≤ X k ω) (hTm : ∀ k, Measurable (T k))\n    (hXm : ∀ k, Measurable (X k)) (hindep : iIndepFun (fun k ω ↦ c * T k ω - X k ω) P)\n    (hident : ∀ k, IdentDistrib (fun ω ↦ c * T k ω - X k ω) (fun ω ↦ c * T 0 ω - X 0 ω) P P)\n    (hpair : IndepFun (T 0) (X 0) P) (hT : HasLaw (T 0) (expMeasure lam) P)\n    (hadj : IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf (X 0) P r) :\n    P {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}\n      ≤ ENNReal.ofReal (Real.exp (-R * u)) :=\n  cramerLundberg_ruin_le u hlam hc hR hN hT0 hX0 hTm hXm hindep hident hpair hT hadj\n"
+        "lean": "import MathFinLib.Insurance.CramerLundbergProcess\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem cramer_lundberg_continuous_time_ruin {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ} {lam c R : ℝ} (u : ℝ)\n    (hlam : 0 < lam) (hc : 0 < c) (hR : 0 < R) (hN : IsClaimCount T N)\n    (hT0 : ∀ k ω, 0 ≤ T k ω) (hX0 : ∀ k ω, 0 ≤ X k ω) (hTm : ∀ k, Measurable (T k))\n    (hXm : ∀ k, Measurable (X k)) (hindep : iIndepFun (fun k ω ↦ c * T k ω - X k ω) P)\n    (hident : ∀ k, IdentDistrib (fun ω ↦ c * T k ω - X k ω) (fun ω ↦ c * T 0 ω - X 0 ω) P P)\n    (hpair : IndepFun (T 0) (X 0) P) (hT : HasLaw (T 0) (expMeasure lam) P)\n    (hadj : IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf (X 0) P r) :\n    P {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}\n      ≤ ENNReal.ofReal (Real.exp (-R * u)) :=\n  cramerLundberg_ruin_le u hlam hc hR hN hT0 hX0 hTm hXm hindep hident hpair hT hadj\n"
       },
       "metadata": {
         "chapter": 11,
@@ -1028,7 +1036,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Insurance/CramerLundbergProcess.lean: the surplus is piecewise linear with downward jumps at arrivals, so it is negative at some time exactly when the embedded walk is negative after some claim (exists_surplus_neg_iff), and the embedded-walk bound of mf-cramer-lundberg-embedded-ruin-bound applies. The claim-counting process is tied to the waiting times by the arrival-time equivalence IsClaimCount; the i.i.d. gaps and the Exp(λ) first waiting time are hypotheses, and the adjustment coefficient is assumed here (existence under net profit is the next entry)."
+        "formalization_scope": "Full formal proof in MathFinLib/Insurance/CramerLundbergProcess.lean: the surplus is piecewise linear with downward jumps at arrivals, so it is negative at some time exactly when the embedded walk is negative after some claim (exists_surplus_neg_iff), and cramerLundberg_embedded_ruin_le applies. The claim-counting process is tied to the waiting times by the arrival-time equivalence IsClaimCount; the i.i.d. gaps and the Exp(λ) first waiting time are hypotheses, and a positive root is assumed. The separate mf-cramer-lundberg-embedded-ruin-bound entry derives the waiting-time law and gap hypotheses for Poisson arrivals."
       }
     },
     {
@@ -1037,7 +1045,7 @@
       "description": "For a nonnegative claim X whose moment generating function is finite on a neighbourhood of R₁ > 0, a rate λ and a premium rate c with c > λE[X] (net profit) and λ(M(R₁) − 1) ≥ c·R₁, there is R in (0, R₁] solving the Cramér–Lundberg equation λ(M(R) − 1) − cR = 0. The condition at R₁ (the claim MGF is large enough somewhere) is a hypothesis, not derived from the claim law.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Insurance.CramerLundbergProcess\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem lundberg_adjustment_coefficient_exists {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ} {lam c R₁ : ℝ}\n    (hXm : AEMeasurable X P) (hX0 : 0 ≤ᵐ[P] X) (hR₁ : R₁ ∈ interior (integrableExpSet X P))\n    (hR₁0 : 0 < R₁) (hprofit : lam * ∫ ω, X ω ∂P < c)\n    (hlarge : c * R₁ ≤ lam * (mgf X P R₁ - 1)) :\n    ∃ R, 0 < R ∧ R ≤ R₁ ∧ IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf X P r :=\n  exists_isLundbergAdjustmentCoefficient hXm hX0 hR₁ hR₁0 hprofit hlarge\n"
+        "lean": "import MathFinLib.Insurance.CramerLundbergProcess\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem lundberg_adjustment_coefficient_exists {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ} {lam c R₁ : ℝ}\n    (hXm : AEMeasurable X P) (hX0 : 0 ≤ᵐ[P] X) (hR₁ : R₁ ∈ interior (integrableExpSet X P))\n    (hR₁0 : 0 < R₁) (hprofit : lam * ∫ ω, X ω ∂P < c)\n    (hlarge : c * R₁ ≤ lam * (mgf X P R₁ - 1)) :\n    ∃ R, 0 < R ∧ R ≤ R₁ ∧ IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf X P r :=\n  exists_isLundbergAdjustmentCoefficient hXm hX0 hR₁ hR₁0 hprofit hlarge\n"
       },
       "metadata": {
         "chapter": 11,
@@ -1049,7 +1057,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Insurance/CramerLundbergProcess.lean: g(R) = λ(M(R) − 1) − cR is continuous on the interval, vanishes at 0 with slope λE[X] − c < 0 (derivative of the moment generating function, hasDerivAt_mgf), is negative just right of 0 and nonnegative at R₁, and the intermediate value theorem gives the root. Existence only: positivity of the root, not uniqueness; the largeness condition at R₁ is a hypothesis."
+        "formalization_scope": "Full formal proof in MathFinLib/Insurance/CramerLundbergProcess.lean: g(R) = λ(M(R) − 1) − cR is continuous on the interval, vanishes at 0 with slope λE[X] − c < 0 (derivative of the moment generating function, hasDerivAt_mgf), is negative just right of 0 and nonnegative at R₁, and the intermediate value theorem gives the root. Existence only: positivity of the root, not uniqueness; the largeness condition at R₁ is a hypothesis."
       }
     }
   ]

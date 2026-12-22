@@ -1,11 +1,11 @@
 # The blueprint's frontier: results on the program, stated, not yet formalized
 # (docs/blueprint.md, "The frontier").
 #
-# A node here has no Lean declaration in `MathFin/` yet, so it cannot be an `@[blueprint]` tag (the
+# A node here has no Lean declaration in `MathFinLib/` yet, so it cannot be an `@[blueprint]` tag (the
 # library is sorry-free). It is linked to its issues by the issues themselves: each one carries a
 # body line `Blueprint: <label>`. `python3 -m tools.verify.blueprint_issues check` keeps both sides
 # connected (every frontier node has an open issue; every open math issue names a node). When the
-# result is delivered, tag the declaration in `MathFin/Blueprint.lean` with the same label and
+# result is delivered, tag the declaration in `MathFinLib/Blueprint.lean` with the same label and
 # delete the entry here.
 #
 # Fields:
@@ -24,7 +24,7 @@
 #   core       optional: corpus entries that already prove part of the node. The node stays on the
 #              frontier, and the map draws it as partly grown. Each entry must exist; the check
 #              flags a `core` entry that is not `full` or `reduced_core`.
-#   lean       optional: the declaration in `MathFinFrontier/` that states the node in Lean, closed
+#   lean       optional: the declaration in `MathFinLibFrontier/` that states the node in Lean, closed
 #              by `sorry`.
 #
 # Every frontier node grows from the proved blueprint: following `uses` (through other frontier
@@ -63,10 +63,10 @@ family = "jumps"
 label = "thm:two-asset-option-formulas"
 title = "Stulz and Heynen–Kat two-asset formulas"
 statement = "For two correlated lognormal assets, the Stulz price of the call on the maximum and the Heynen–Kat price of the two-asset barrier option equal the discounted expected payoff, for every strike and every correlation."
-uses = ["thm:margrabe", "thm:bs-call"]
+uses = ["thm:margrabe", "thm:bs-call", "thm:heynen-kat-independent"]
 area = "valuation/diffusions"
 family = "diffusions"
-core = ["mf-stulz-call-max-expected-payoff", "mf-stulz-call-min-expected-payoff"]
+core = ["mf-stulz-call-max-expected-payoff", "mf-stulz-call-min-expected-payoff", "mf-heynen-kat-independent-bs-factor"]
 
 [[node]]
 label = "thm:variance-gamma-call"
@@ -99,15 +99,6 @@ title = "Futures–forward convexity adjustment"
 statement = "In a Gaussian short-rate model the futures price of an asset differs from its forward price by an explicit convexity adjustment determined by the model's volatility."
 uses = ["thm:affine-term-structure"]
 area = "valuation/forwards"
-family = "term"
-
-[[node]]
-label = "thm:hjm-affine-models"
-title = "HJM recovers Ho–Lee and Vasicek"
-statement = "In the Heath–Jarrow–Morton framework, a constant forward-rate volatility gives the Ho–Lee bond prices and an exponentially decaying volatility gives the Vasicek and Hull–White bond prices."
-uses = ["thm:hjm-drift-condition", "thm:affine-term-structure"]
-core = ["mf-hjm-ho-lee-drift", "mf-hjm-vasicek-volatility-drift", "mf-hjm-holee-expected-discount", "mf-hjm-holee-affine-bond"]
-area = "valuation/term"
 family = "term"
 
 [[node]]
@@ -149,14 +140,6 @@ label = "thm:hjm-short-rate"
 title = "HJM induces a short-rate model"
 statement = "The HJM model induces a short-rate model: the short rate is r(t) = f(t,t), and the SDE it satisfies follows from the HJM forward-rate dynamics."
 uses = ["thm:hjm-drift-condition"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
-label = "thm:lmm-forward-martingale"
-title = "LIBOR market model forward martingale"
-statement = "In the LIBOR market model, the forward LIBOR rate for an accrual period is a martingale under the forward measure of its own payment date."
-uses = ["thm:change-of-numeraire"]
 area = "valuation/term"
 family = "term"
 
@@ -326,10 +309,11 @@ core = ["bm-reflected-ou-half-normal", "sc-reflected-sde-strong-solution"]
 label = "thm:delbaen-representation"
 title = "Delbaen's representation of coherent risk measures"
 statement = """A coherent risk measure on L^∞(Ω, P) with the Fatou property is the supremum of \
-E_Q[X] over a set of probability measures Q ≪ P (Delbaen 2002). The library proves the finite \
-state space case (thm:coherent-risk-representation) and the dual form of expected shortfall \
+E_Q[X] over a set of probability measures Q ≪ P (Delbaen 2002). The library proves the analogous finite-state \
+dual representation (thm:coherent-risk-representation) and the dual form of expected shortfall \
 on any probability space."""
 uses = ["thm:coherent-risk-representation", "thm:expected-shortfall-dual"]
+lean = "MathFinLibFrontier.delbaen_representation"
 area = "risk/measures"
 
 [[node]]
@@ -482,7 +466,7 @@ statement = "Open (MF-OP-016, Wang 2015): whether the uniform law on a bounded c
 uses = ["def:complete-mixability", "thm:frechet-hoeffding"]
 ground = "Mathlib: Measure.map, cond"
 core = ["mf-simplex-complete-mixability", "mf-symmetric-complete-mixability", "mf-parallelotope-complete-mixability", "mf-triangle-complete-mixability"]
-lean = "MathFinFrontier.uniform_convex_completelyMixable"
+lean = "MathFinLibFrontier.uniform_convex_completelyMixable"
 area = "risk/aggregation"
 
 [[node]]
@@ -495,18 +479,18 @@ area = "risk/aggregation"
 
 [[node]]
 label = "thm:jarrow-yildirim-index-sde"
-title = "Jarrow–Yildirim: the index SDE, the real-rate drift shift and the year-on-year caplet"
-statement = "In the Jarrow–Yildirim model, with Hull–White nominal and real short rates and a lognormal price index driven by correlated Brownian motions, the real rate's SDE carries the drift −ρ_{rI}σ_rσ_I under the nominal measure at every time (its one-horizon law is proved), the forward index I·Pʳ/Pⁿ is a martingale under the nominal forward measure with log-variance V(0,T) = ∫₀ᵀ of the correlated quadratic form, and the zero-coupon and year-on-year caplets have their exact prices."
+title = "Jarrow–Yildirim level-index and forward-index dynamics on a common filtration"
+statement = "Derive the level-index Itô equation and the forward-index dynamics of I·Pʳ/Pⁿ on the model's common filtration. The library already derives the real-rate drift shift on the finite horizon under the exchange tilt, the integrated variance from Gaussian kernels, and the zero-coupon and year-on-year caplet values under the specified drivers."
 uses = ["thm:girsanov-brownian-characterisation", "thm:black76-caplet", "thm:zero-coupon-bond-price"]
-core = ["mf-jy-inflation-identification"]
+core = ["mf-jy-inflation-identification", "mf-jy-gaussian-yoy-caplet"]
 area = "valuation/term"
 family = "term"
 
 [[node]]
 label = "thm:asian-conditioning-bound"
-title = "Asian average-strike call: the conditioning bound and its gap"
-statement = "For the discrete arithmetic average-strike call (S_T − A)⁺ in the Black–Scholes market and a Gaussian linear functional Z of the Brownian path at the fixing dates, the conditional mean E[S_T − A | Z] is a signed sum of exponentials in Z, so that E[(S_T − A)⁺] ≥ E[(E[S_T − A | Z])⁺] with a closed-form right side, and the gap is at most the L¹ distance of S_T − A from its conditional mean."
-uses = ["thm:forward-start-call", "def:gbm"]
+title = "Conditional variance of the average-strike payoff difference"
+statement = "For the Black–Scholes discrete average-strike call write X = S_T − A and condition on the standardized Brownian contrast Z. Bound the price gap by the discounted square root of E[Var(X | Z)] and express that variance using conditional lognormal second moments."
+uses = ["thm:asian-price-bounds"]
 core = ["mf-asian-avgstrike-expsum-gaussian-positive-part", "mf-asian-avgstrike-conditioning-lower-bound", "mf-asian-avgstrike-one-fixing-market-price", "mf-asian-avgstrike-bs-conditioning-bound"]
 area = "valuation/diffusions"
 family = "diffusions"
