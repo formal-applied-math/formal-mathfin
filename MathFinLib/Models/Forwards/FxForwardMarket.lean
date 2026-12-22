@@ -77,7 +77,9 @@ open scoped NNReal
 
 /-- **Covered interest parity in a market, bond-ratio form.** In a finite-state market `M`
 priced under a finite measure `Q` (`Market.price`), suppose the claim paying `1` at `T` is
-worth `P_d` (the domestic zero-coupon bond, `P_d ≠ 0`) and the claim paying the spot `X_T`
+worth `P_d` (the domestic zero-coupon bond; `P_d ≠ 0` keeps the ratio a price, since at
+`P_d = 0` the zero-value condition no longer involves `F` and the equivalence fails) and
+the claim paying the spot `X_T`
 is worth `X₀ · P_f` (the foreign zero-coupon bond converted at spot, `P_f` its
 foreign-currency price). Then the forward paying `X_T − F` at `T` is worth zero if and
 only if `F = X₀ · P_f / P_d`. No determinism is assumed: the two prices may come from any
