@@ -8,7 +8,7 @@ module
 public import MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol
 public import MathFinLib.Pricing.RevealedMarket
 public import MathFinLib.Probability.Laws.ExpMoment.SharpRises
-public import MathFinLib.Probability.Laws.ExpMoment.TriplingScale
+public import MathFinLib.Models.ModelFree.LargeStrike.TriplingScale
 
 /-!
 # Piterbarg's conjecture on implied volatility when all moments are finite
