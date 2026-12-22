@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Analysis.BoundedConvergenceCone
+public import MathFinLib.Probability.Analysis.Sublinear
 public import MathFinLib.Risk.Coherent
 
 import Mathlib.MeasureTheory.Function.AEEqOfIntegral
@@ -106,25 +107,6 @@ theorem IsCoherentRiskMeasure.on_bounded_losses [IsFiniteMeasure P]
 
 variable {ρ : Lp ℝ ∞ P → ℝ}
 
-private theorem risk_zero
-    (smul_nonneg : ∀ (X : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • X) = c * ρ X) :
-    ρ 0 = 0 := by
-  simpa using smul_nonneg 0 0 le_rfl
-
-private theorem risk_acceptance_smul
-    (smul_nonneg : ∀ (X : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • X) = c * ρ X)
-    (c : ℝ) (hc : 0 ≤ c) (X : Lp ℝ ∞ P) (hX : ρ X ≤ 0) : ρ (c • X) ≤ 0 :=
-  (smul_nonneg X c hc).trans_le (mul_nonpos_of_nonneg_of_nonpos hc hX)
-
-private theorem convex_riskAcceptance
-    (smul_nonneg : ∀ (X : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • X) = c * ρ X)
-    (add_le : ∀ X Y : Lp ℝ ∞ P, ρ (X + Y) ≤ ρ X + ρ Y) :
-    Convex ℝ {X | ρ X ≤ 0} :=
-  fun X hX Y hY a b ha hb _ ↦
-    (add_le (a • X) (b • Y)).trans (add_nonpos
-      (risk_acceptance_smul smul_nonneg a ha X hX)
-      (risk_acceptance_smul smul_nonneg b hb Y hY))
-
 private theorem lp_nonneg_iff_indicators [IsFiniteMeasure P] (z : Lp ℝ 1 P) :
     0 ≤ z ↔ ∀ A : {s : Set Ω // MeasurableSet s},
       0 ≤ Lp.integralPairing P (indicatorConstLp ∞ A.2 (measure_ne_top P A.1) 1) z := by
@@ -147,8 +129,8 @@ theorem weakStarClosure_riskAcceptance_eq (mono : Monotone ρ)
     (add_le : ∀ X Y : Lp ℝ ∞ P, ρ (X + Y) ≤ ρ X + ρ Y)
     (fatou : HasFatouProperty ρ) :
     Lp.weakStarClosure {X | ρ X ≤ 0} = {X | ρ X ≤ 0} := by
-  refine (Lp.weakStarClosure_eq_iff_closedUnderBoundedConvergence (risk_zero smul_nonneg).le
-    (convex_riskAcceptance smul_nonneg add_le) (risk_acceptance_smul smul_nonneg)).2 ?_
+  obtain ⟨zero, cone, convex⟩ := sublevel_zero_of_smul_of_add_le smul_nonneg add_le
+  refine (Lp.weakStarClosure_eq_iff_closedUnderBoundedConvergence zero.le convex cone).2 ?_
   rintro X Y hX ⟨C, hC⟩ hlim
   have hbounded (n : ℕ) : ‖X n‖ ≤ max C 0 := by
     simpa using Lp.norm_le_of_ae_bound (le_max_right C 0)
@@ -160,7 +142,7 @@ theorem weakStarClosure_riskAcceptance_eq (mono : Monotone ρ)
       rw [hconst]
       exact (abs_le.mp hnorm).1
     have h := mono (show 0 + Lp.const ∞ P (-C) ≤ X n by simpa using hle)
-    rwa [add_const, risk_zero smul_nonneg, zero_add] at h
+    rwa [add_const, zero, zero_add] at h
   have hbelow : atTop.IsBoundedUnder (· ≥ ·) (fun n ↦ ρ (X n)) :=
     ⟨-C, (eventually_map.mpr (.of_forall hlower))⟩
   exact (fatou X Y ⟨max C 0, hbounded⟩ hlim).trans
@@ -180,19 +162,18 @@ private theorem exists_density_of_lt_risk (mono : Monotone ρ)
     (closed : Lp.weakStarClosure {Y | ρ Y ≤ 0} = {Y | ρ Y ≤ 0})
     (X : Lp ℝ ∞ P) {b : ℝ} (hb : b < ρ X) :
     ∃ z ∈ riskRepresentingDensities ρ, b < Lp.integralPairing P X z := by
+  obtain ⟨zero, cone, convex⟩ := sublevel_zero_of_smul_of_add_le smul_nonneg add_le
   let A := {Y | ρ Y ≤ 0}
   have hX : X + Lp.const ∞ P (-b) ∉ Lp.weakStarClosure A := by
     rw [show Lp.weakStarClosure A = A from closed]
     change ¬ ρ (X + Lp.const ∞ P (-b)) ≤ 0
     rw [add_const, ← sub_eq_add_neg]
     exact (sub_pos.mpr hb).not_ge
-  obtain ⟨z, hz, hpos⟩ := KrepsYan.separate (Lp.integralPairing P) A
-    (risk_zero smul_nonneg).le (convex_riskAcceptance smul_nonneg add_le)
-    (risk_acceptance_smul smul_nonneg) _ hX
+  obtain ⟨z, hz, hpos⟩ := KrepsYan.separate (Lp.integralPairing P) A zero.le convex cone _ hX
   have hz_nonneg : 0 ≤ z := (lp_nonneg_iff_indicators z).2 fun B ↦ by
     let u := indicatorConstLp ∞ B.2 (measure_ne_top P B.1) (1 : ℝ)
     have hu : -u ∈ A :=
-      (mono (neg_nonpos.mpr (KrepsYan.indicator_nonneg B.1 B.2))).trans_eq (risk_zero smul_nonneg)
+      (mono (neg_nonpos.mpr (KrepsYan.indicator_nonneg B.1 B.2))).trans_eq zero
     have h := hz (-u) hu
     rwa [map_neg, LinearMap.neg_apply, neg_nonpos] at h
   have hz0 : ∀ᵐ ω ∂P, 0 ≤ z ω := (Lp.coeFn_nonneg z).mpr hz_nonneg

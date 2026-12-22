@@ -183,12 +183,6 @@ theorem itoTest_itoCutoff {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (n 
   change ∃ C₁ C₂, ItoTest (fun z ↦ bump z * f z) C₁ C₂
   exact itoTest_of_hasCompactSupport (bump.contDiff.mul hf) bump.hasCompactSupport.mul_right
 
-omit [DecidableEq ι] in
-private theorem norm_le_sum_abs (x : ι → ℝ) : ‖x‖ ≤ ∑ i, |x i| :=
-  (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg fun i _ ↦ abs_nonneg (x i))).mpr fun i ↦ by
-    rw [Real.norm_eq_abs]
-    exact Finset.single_le_sum (fun j _ ↦ abs_nonneg (x j)) (Finset.mem_univ i)
-
 end Generic
 
 section Localised
@@ -246,7 +240,8 @@ theorem ito_formula_localised_from {ι : Type*} [Fintype ι] [DecidableEq ι]
     by_cases hn : (∑ i, |y i ω|) < n
     · have hbω := hBounds hn
       have hNear {x : ι → ℝ} (hx : (∑ i, |x i|) ≤ n) : itoCutoff f n =ᶠ[𝓝 x] f :=
-        itoCutoff_eventuallyEq f n ((norm_le_sum_abs x).trans hx)
+        itoCutoff_eventuallyEq f n <| (pi_norm_le_iff_of_nonneg (Nat.cast_nonneg n)).2 fun i ↦
+          (Finset.single_le_sum (fun j _ ↦ abs_nonneg (x j)) (Finset.mem_univ i)).trans hx
       have hfy := (hNear hn.le).eq_of_nhds
       have hfY := (hNear (hbω (σ ω) le_rfl)).eq_of_nhds
       rw [← hfY, h1, hfy]

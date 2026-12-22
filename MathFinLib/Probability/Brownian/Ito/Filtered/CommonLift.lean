@@ -8,6 +8,7 @@ module
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFinLib.Probability.Analysis.AeTrim
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Trim
 
 /-!
@@ -71,33 +72,16 @@ theorem predictable_mono (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {X : ℝ≥0 → �
   (show StronglyMeasurable[ℱ₁.predictable] (Function.uncurry X) from hX).mono
     (predictable_le hle)
 
-private theorem memLp_liftOfMeasure (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0)
-    (f : Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod)) :
-    MemLp (f : ℝ≥0 × Ω → ℝ) 2 ((ν.prod μ).trim ℱ₂.predictable_le_prod) := by
-  have hf := (Lp.stronglyMeasurable f).mono (predictable_le hle)
-  refine memLp_iff.mpr ?_
-  rw [eLpNorm_trim ℱ₂.predictable_le_prod hf,
-    ← eLpNorm_trim ℱ₁.predictable_le_prod (Lp.stronglyMeasurable f)]
-  exact memLp_iff.mp (Lp.memLp f)
-
 /-- Inclusion of a predictable L² kernel under enlargement of the filtration. -/
 def liftOfMeasure (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0)
     (f : Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod)) :
-    Lp ℝ 2 ((ν.prod μ).trim ℱ₂.predictable_le_prod) := (show MemLp (f : ℝ≥0 × Ω → ℝ) 2 _ from by
-      exact memLp_liftOfMeasure hle ν f).toLp f
+    Lp ℝ 2 ((ν.prod μ).trim ℱ₂.predictable_le_prod) :=
+  (memLp_of_memLp_trim (predictable_le hle) (by rw [trim_trim]; exact Lp.memLp f)).toLp f
 
 private theorem coeFn_liftOfMeasure (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0)
     (f : Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod)) :
     (liftOfMeasure hle ν f : ℝ≥0 × Ω → ℝ) =ᵐ[(ν.prod μ).trim ℱ₂.predictable_le_prod] f :=
-  (memLp_liftOfMeasure hle ν f).coeFn_toLp
-
-private theorem ae_liftOfMeasure (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0) {f g : ℝ≥0 × Ω → ℝ}
-    (hf : StronglyMeasurable[ℱ₁.predictable] f) (hg : StronglyMeasurable[ℱ₁.predictable] g)
-    (he : f =ᵐ[(ν.prod μ).trim ℱ₁.predictable_le_prod] g) :
-    f =ᵐ[(ν.prod μ).trim ℱ₂.predictable_le_prod] g := by
-  have he' : f =ᵐ[ν.prod μ] g := ae_eq_of_ae_eq_trim he
-  exact (hf.mono (predictable_le hle)).ae_eq_trim_of_stronglyMeasurable
-    ℱ₂.predictable_le_prod (hg.mono (predictable_le hle)) he'
+  MemLp.coeFn_toLp _
 
 private theorem liftOfMeasure_add (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0)
     (f g : Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod)) :
@@ -105,8 +89,8 @@ private theorem liftOfMeasure_add (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Mea
   apply Lp.ext
   filter_upwards [coeFn_liftOfMeasure hle ν (f + g), coeFn_liftOfMeasure hle ν f,
     coeFn_liftOfMeasure hle ν g, Lp.coeFn_add (liftOfMeasure hle ν f) (liftOfMeasure hle ν g),
-    ae_liftOfMeasure hle ν (Lp.stronglyMeasurable (f + g))
-      ((Lp.stronglyMeasurable f).add (Lp.stronglyMeasurable g)) (Lp.coeFn_add f g)]
+    ae_trim_of_ae_trim (predictable_le hle) ℱ₂.predictable_le_prod
+      (Lp.coeFn_add f g)]
     with z hfg hf hg ha he
   rw [hfg, ha, Pi.add_apply, hf, hg]
   exact he
@@ -117,8 +101,8 @@ private theorem liftOfMeasure_smul (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Me
   apply Lp.ext
   filter_upwards [coeFn_liftOfMeasure hle ν (a • f), coeFn_liftOfMeasure hle ν f,
     Lp.coeFn_smul a (liftOfMeasure hle ν f),
-    ae_liftOfMeasure hle ν (Lp.stronglyMeasurable (a • f))
-      ((Lp.stronglyMeasurable f).const_smul a) (Lp.coeFn_smul a f)] with z hsa hf hs he
+    ae_trim_of_ae_trim (predictable_le hle) ℱ₂.predictable_le_prod
+      (Lp.coeFn_smul a f)] with z hsa hf hs he
   rw [hsa, hs, Pi.smul_apply, hf]
   exact he
 
@@ -142,7 +126,7 @@ def lpLiftOfMeasureLI (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0
 theorem memLp_lift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
     MemLp (f : ℝ≥0 × Ω → ℝ) 2 (trimMeasureT (μ := μ) T ℱ₂) :=
-  memLp_liftOfMeasure hle (timeMeasureT T) f
+  (Lp.memLp (liftOfMeasure hle (timeMeasureT T) f)).ae_eq (coeFn_liftOfMeasure hle _ f)
 
 /-- Linear isometry implementing enlargement on the finite horizon. -/
 def lpLiftLI (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0) :
@@ -163,7 +147,8 @@ theorem ae_lift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0) {f g : ℝ≥
     (hf : StronglyMeasurable[ℱ₁.predictable] f) (hg : StronglyMeasurable[ℱ₁.predictable] g)
     (he : f =ᵐ[trimMeasureT (μ := μ) T ℱ₁] g) :
     f =ᵐ[trimMeasureT (μ := μ) T ℱ₂] g :=
-  ae_liftOfMeasure hle (timeMeasureT T) hf hg he
+  ((hf.mono (predictable_le hle)).ae_eq_trim_iff ℱ₂.predictable_le_prod
+    (hg.mono (predictable_le hle))).2 (ae_eq_of_ae_eq_trim he)
 
 theorem lpLift_add (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
     (f g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
@@ -215,9 +200,10 @@ private theorem lpLiftOfMeasureLI_simpleAssembly (hle : ∀ t, ℱ₁ t ≤ ℱ�
     {B : ℝ≥0 → Ω → ℝ} (hBmeas : ∀ t, Measurable (B t)) (V : SimpleProcess ℝ ℱ₁) :
     lpLiftOfMeasureLI hle timeMeasure (CommonL2.simpleAssembly (μ := μ) hBmeas V) =
       CommonL2.simpleAssembly hBmeas (simpleLift hle V) := by
-  have he := ae_liftOfMeasure hle timeMeasure
-    (Lp.stronglyMeasurable (CommonL2.simpleAssembly (μ := μ) hBmeas V))
-    V.isStronglyPredictable (CommonL2.memLp_uncurry_trim (μ := μ) hBmeas V).coeFn_toLp
+  have he : CommonL2.simpleAssembly (μ := μ) hBmeas V
+      =ᵐ[(timeMeasure.prod μ).trim ℱ₂.predictable_le_prod] Function.uncurry V :=
+    ae_trim_of_ae_trim (predictable_le hle) ℱ₂.predictable_le_prod
+      (CommonL2.memLp_uncurry_trim (μ := μ) hBmeas V).coeFn_toLp
   apply Lp.ext
   exact (coeFn_liftOfMeasure hle timeMeasure (CommonL2.simpleAssembly (μ := μ) hBmeas V)).trans
     (he.trans (CommonL2.memLp_uncurry_trim hBmeas (simpleLift hle V)).coeFn_toLp.symm)

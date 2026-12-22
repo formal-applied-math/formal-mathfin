@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Pricing.DynamicValue
+public import MathFinLib.Probability.Martingales.StoppedValueMeasurable
 public import Mathlib.Probability.Martingale.OptionalSampling
 
 /-!
@@ -44,30 +45,6 @@ namespace MathFinLib.Market
 variable {ι Ω C : Type*} {m : MeasurableSpace Ω} [Contracts.HasCashflows ι C]
   {M : Market ι Ω} {Q : Measure Ω} [IsFiniteMeasure Q] {c : C}
 
-private theorem measurable_stoppedValue_on_grid {F : Filtration ℝ≥0 m}
-    {f : ℝ≥0 → Ω → ℝ} (hf : StronglyAdapted F f) {σ : Ω → WithTop ℝ≥0}
-    (hσ : IsStoppingTime F σ) {grid : Finset ℝ≥0}
-    (hgrid : ∀ ω, σ ω ∈ WithTop.some '' (grid : Set ℝ≥0)) :
-    Measurable[hσ.measurableSpace] (stoppedValue f σ) := by
-  intro A hA
-  have hpre : stoppedValue f σ ⁻¹' A =
-      ⋃ i ∈ grid, f i ⁻¹' A ∩ {ω | σ ω = i} := by
-    ext ω
-    simp only [Set.mem_preimage, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_ofPred_eq,
-      exists_prop, stoppedValue]
-    constructor
-    · intro h
-      obtain ⟨i, hi, hω⟩ := hgrid ω
-      have hcoe : σ ω = (i : WithTop ℝ≥0) := hω.symm
-      rw [hcoe, WithTop.untopA_eq_untop WithTop.coe_ne_top, WithTop.untop_coe] at h
-      exact ⟨i, hi, h, hcoe⟩
-    · rintro ⟨i, -, hi, hω⟩
-      simpa only [hω, WithTop.untopA_eq_untop WithTop.coe_ne_top, WithTop.untop_coe] using hi
-  rw [hpre]
-  exact grid.measurableSet_biUnion fun i _ ↦
-    (hσ.measurableSet_inter_eq_iff (f i ⁻¹' A) i).2
-      (((hf i).measurable hA).inter (hσ.measurableSet_eq i))
-
 /-- At a finite-grid stopping time `σ`, the deflated ex-dividend value is the conditional
 expectation of the deflated payments in `(σ, τ]` plus the deflated continuation at `τ`.
 The later stopping time `τ` is countably valued and bounded. -/
@@ -93,7 +70,7 @@ theorem exDividendPriceAt_stopping_recursion (h : M.CashflowValueInputs Q c)
   have hAσ : Integrable (stoppedValue A σ) Q :=
     integrable_stoppedValue_of_mem_finset hσ h.paid_integrable hgrid
   have hAmeas : StronglyMeasurable[hσ.measurableSpace] (stoppedValue A σ) :=
-    (measurable_stoppedValue_on_grid h.paid_adapted hσ hgrid).stronglyMeasurable
+    (measurable_stoppedValue_on_grid h.paid_adapted.adapted hσ hgrid).stronglyMeasurable
   have hpay :
       (fun ω ↦ M.intervalPV (σ ω).untopA (τ ω).untopA c ω + stoppedValue X τ ω) =
         stoppedValue (M.deflatedGains Q c) τ - stoppedValue A σ := by

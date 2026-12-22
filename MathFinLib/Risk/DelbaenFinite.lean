@@ -69,12 +69,6 @@ theorem finite_coherentRisk_hasFatouProperty [Finite ι] (hρ : IsCoherentRiskMe
     simpa [Function.comp_def, hr] using ht
   exact h.liminf_eq.ge
 
-omit [Fintype ι] in
-private theorem finite_memLp_top [Finite ι] (X : ι → ℝ) : MemLp X ∞ P := by
-  let := Fintype.ofFinite ι
-  exact MemLp.of_bound Integrable.of_finite.aestronglyMeasurable (∑ i, ‖X i‖)
-    (.of_forall fun i ↦ Finset.single_le_sum (fun j _ ↦ norm_nonneg (X j)) (Finset.mem_univ i))
-
 private theorem finite_pairing (X : Lp ℝ ∞ P) (z : Lp ℝ 1 P) :
     Lp.integralPairing P X z = ∑ i, (P.real {i} * z i) * X i := by
   rw [Lp.integralPairing_apply, integral_fintype Integrable.of_finite]
@@ -95,8 +89,9 @@ theorem image_riskRepresentingDensities_eq_representingSet (hρ : IsCoherentRisk
       · exact mul_nonneg measureReal_nonneg
           ((ae_iff_of_countable.mp ((Lp.coeFn_nonneg z).mpr hz.1)) i hi)
     · simpa only [integral_fintype (L1.integrable_coeFn z), smul_eq_mul] using hz.2.1
-    · let X := (finite_memLp_top (P := P) Y).toLp Y
-      have hXY : X =ᵐ[P] Y := (finite_memLp_top Y).coeFn_toLp
+    · have hYm : MemLp Y ∞ P := .of_discrete
+      let X := hYm.toLp Y
+      have hXY : X =ᵐ[P] Y := hYm.coeFn_toLp
       have hvalue : Lp.integralPairing P X z = ∑ i, (P.real {i} * z i) * Y i := by
         rw [finite_pairing]
         refine Finset.sum_congr rfl fun i _ ↦ ?_

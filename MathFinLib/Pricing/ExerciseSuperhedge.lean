@@ -164,15 +164,6 @@ theorem exists_snellHedge_of_isCompleteMarket (hQ : IsEMM 𝓕 P S N Q)
   rw [hstay (τ ω) le_rfl, sub_zero] at hpay
   exact hpay.trans (snellContactOn_spec N ω).2
 
-private theorem forall_of_ae_of_empty_measurable_nulls
-    (hfull : ∀ A, MeasurableSet[𝓕 N] A → Q A = 0 → A = ∅) {p : Ω → Prop}
-    (hmeas : MeasurableSet[𝓕 N] {ω | ¬p ω}) (hp : ∀ᵐ ω ∂Q, p ω) : ∀ ω, p ω := by
-  intro ω
-  by_contra h
-  have hmem : ω ∈ {ω | ¬p ω} := h
-  rw [hfull _ hmeas (ae_iff.1 hp)] at hmem
-  exact hmem
-
 /-- A complete market with positive mass on every nonempty terminal-information event
 admits an exact exercise hedge with predictable consumption. At first eligible contact
 the strategy has withdrawn nothing and its gains portfolio pays the reward. -/
@@ -189,6 +180,8 @@ theorem exists_exerciseSuperhedge_of_isCompleteMarket (hQ : IsEMM 𝓕 P S N Q)
   intro U C
   have := hQ.isProb
   let τ := snellContactOn Q 𝓕 E Z N
+  have hall (p : Ω → Prop) (hm : MeasurableSet[𝓕 N] {ω | ¬p ω}) (hp : ∀ᵐ ω ∂Q, p ω) (ω : Ω) :
+      p ω := not_not.1 <| Set.eq_empty_iff_forall_notMem.1 (hfull _ hm (ae_iff.1 hp)) ω
   obtain ⟨φ, hφ, hb, hCpred, hC₀, he⟩ := hQ.exists_snellHedge_of_isCompleteMarket hc hZ hi hzero
   have hC : StronglyAdapted 𝓕 C := fun n ↦ (stronglyAdapted_predictablePart' n).neg
   have hU : StronglyAdapted 𝓕 U := snellEnvelope_stronglyAdapted hZ N
@@ -198,13 +191,11 @@ theorem exists_exerciseSuperhedge_of_isCompleteMarket (hQ : IsEMM 𝓕 P S N Q)
     have hW : Measurable[𝓕 N] (fun ω ↦ v + martingaleTransform φ S n ω - C n ω) :=
       ((stronglyMeasurable_const.add (hgain n hn)).sub (hC n)).measurable.mono (𝓕.mono hn) le_rfl
     have hm := measurableSet_eq_fun hW ((hU n).mono (𝓕.mono hn)).measurable
-    exact forall_of_ae_of_empty_measurable_nulls hfull hm.compl
-      (he.mono fun _ hω ↦ hω.2.1 n hn) ω
+    exact hall _ hm.compl (he.mono fun _ hω ↦ hω.2.1 n hn) ω
   have hinc (n : ℕ) (hn : n < N) : C n ≤ C (n + 1) := by
     have hm := measurableSet_le ((hC n).mono (𝓕.mono hn.le)).measurable
       ((hC (n + 1)).mono (𝓕.mono (Nat.succ_le_of_lt hn))).measurable
-    exact forall_of_ae_of_empty_measurable_nulls hfull hm.compl
-      (he.mono fun _ hω ↦ hω.1 n.le_succ)
+    exact hall _ hm.compl (he.mono fun _ hω ↦ hω.1 n.le_succ)
   have hflat (n : ℕ) (hn : n ≤ N) (ω : Ω) (hτ : n ≤ τ ω) : C n ω = 0 := by
     have hdate := measurableSet_le_snellContactOn (P := Q) (E := E) hZ N n
     have hnot : MeasurableSet[𝓕 n] {ω | C n ω ≠ 0} :=
@@ -213,8 +204,7 @@ theorem exists_exerciseSuperhedge_of_isCompleteMarket (hQ : IsEMM 𝓕 P S N Q)
       rw [show {ω | ¬(n ≤ τ ω → C n ω = 0)} = {ω | n ≤ τ ω} ∩ {ω | C n ω ≠ 0} from
         Set.ext fun _ ↦ not_imp]
       exact 𝓕.mono hn _ (hdate.inter hnot)
-    exact forall_of_ae_of_empty_measurable_nulls hfull hm
-      (he.mono fun _ hω ↦ hω.2.2.1 n) ω hτ
+    exact hall _ hm (he.mono fun _ hω ↦ hω.2.2.1 n) ω hτ
   refine ⟨φ, ⟨hφ, hb, fun n _ ↦ hCpred n, hC₀, hinc, ?_⟩, hvalue, ?_⟩
   · intro n hn hdate ω
     rw [hvalue n hn ω]
