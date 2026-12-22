@@ -6852,9 +6852,9 @@
     "mf-v3-fee-growth": {
       "benchmark_file": "defi.json",
       "date": "2026-12-22",
-      "elapsed_s": 2.9,
-      "input_hash": "4952355582ba4b807230ff8647f2b22356af59023b6d9d8a310bea00e494f1cb",
-      "verified_at_commit": "a989fce"
+      "elapsed_s": 1.7,
+      "input_hash": "63fa8cd99f0b433495f8d4c81f02bfd9fe797be9736fa1e3ac473f2b75c5aab6",
+      "verified_at_commit": "d3dc17ec195cf7a4879ed03acf96fc312a1e31d3"
     },
     "mf-var-sum-capped-call-dual-bound": {
       "benchmark_file": "risk_measures.json",
