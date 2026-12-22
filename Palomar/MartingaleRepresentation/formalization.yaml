@@ -175,9 +175,9 @@ alignment:
       status: full 19 · wrapper 0 · reduced 3 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 15 statements
+      lean: 16 statements
       module: benchmarks/defi.json
-      status: full 15 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 16 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: measure_theory (Saporito, Stochastic Processes)
       lean: 6 statements

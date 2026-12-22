@@ -1257,6 +1257,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.price_lpPayoff
 
+/-- info: 'MathFinLib.DeFi.price_lpPayoff_add_feeClaim' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DeFi.price_lpPayoff_add_feeClaim
+
 /-- info: 'MathFinLib.DeFi.spotPrice_two_eq_internalPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.spotPrice_two_eq_internalPrice

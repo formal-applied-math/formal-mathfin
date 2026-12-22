@@ -5622,3 +5622,27 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasDerivAt_black76CallPrice_spot
+
+/-! ### Uniswap v3 fee growth (2026-12-19) -/
+
+/-- info: 'MathFinLib.DeFi.feeGrowthInside_eq_outside_sub' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DeFi.feeGrowthInside_eq_outside_sub
+
+/-- info: 'MathFinLib.DeFi.uncollectedFees_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DeFi.uncollectedFees_eq
+
+/-- info: 'MathFinLib.DeFi.v3PositionValue_merge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DeFi.v3PositionValue_merge
+
+/-- info: 'MathFinLib.DeFi.v3PositionValue_ladder' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DeFi.v3PositionValue_ladder
+
+/-- info: 'MathFinLib.DeFi.price_lpPayoff_add_feeClaim' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DeFi.price_lpPayoff_add_feeClaim

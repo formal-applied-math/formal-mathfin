@@ -354,6 +354,27 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the pathwise (almost surely, every t ≤ T at once) integral identity; re-export of MathFinLib.DeFi.lvr_constantProduct_eq_sigma_sq_over_eight, stated through the module's two abbreviations gbmLogPrice (the log price localItoProcess with log-drift m - sigma^2/2 and log-volatility sigma) and cpRebalancingValue (rebalancingValue at the pool value and hedge) (MathFinLib/Markets/DeFi/LossVersusRebalancing.lean), which instantiates MathFinLib.DeFi.poolValue_eq_rebalancingValue_add_correction — the C² Itô formula (MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_C2_process) applied to V ∘ exp — at the constant-product pool. The rate is a drift of a process difference, not a number: the theorem is the time-integral identity, not a pointwise rate. SCOPE: the identity is signed (no sign hypothesis on σ, m, L); it reads as a loss only for 0 ≤ L, the pool case, which losses_nonneg states; constant log-volatility σ and constant price drift m; no fees; no concentrated liquidity; V is never differentiated at P = 0 (hypotheses only on (0, ∞)); the paper's stochastic-volatility process σ_t is carried by the module's general theorem but not by this constant-product specialization; the paper's Theorem 1 P&L decomposition with fees is not transcribed; Lemma 2's arbitrageur-profit identification (the discrete-rebalancing limit ARB_T = LVR_T of the paper's Appendix A.2) is not formalized — the loss is stated against the rebalancing strategy only."
       }
+    },
+    {
+      "id": "mf-v3-fee-growth",
+      "name": "Uniswap v3 Fee Growth Is Priced Additively",
+      "domain": "mathematical_finance",
+      "description": "Paying a Uniswap v3 concentrated-liquidity position and its uncollected fee together at T is priced additively: the contract price of the pair equals the position's price (the discounted v3PositionValue integral, by price_lpPayoff) plus f times the discounted unit claim (the integral of the deflator), under any measure Q with the asset price positive at T, as price_lpPayoff requires, and both legs' deflated present values integrable. The fee claim is the deterministic payoff Payoff.const f, so its price is f times the deflator integral under any Q; the price is a pricing-measure price only when Q is one.",
+      "code": {
+        "lean": "import MathFinLib.Markets.DeFi.V3FeeGrowth\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.DeFi MeasureTheory\nopen scoped NNReal\n\n/-- Paying a concentrated-liquidity position and its uncollected fee together at `T` is\npriced additively: the pair's price is the position's price (the discounted\n`v3PositionValue` integral, by `price_lpPayoff`) plus `f` times the discounted unit claim. -/\ntheorem v3_fee_claim_price {Ω : Type*} [MeasurableSpace Ω] (M : Market Unit Ω) (Q : Measure Ω)\n    (T : ℝ≥0) (hS : ∀ ω, 0 < M.asset () T ω) (L a b f : ℝ) (ha : 0 < a) (hab : a ≤ b)\n    (hv : Integrable (fun ω ↦ M.deflator T ω *\n      v3PositionValue L a b (Real.sqrt (M.asset () T ω))) Q)\n    (hD : Integrable (M.deflator T) Q) :\n    M.price Q (Contract.both (.pay T (lpPayoff L a b T)) (.pay T (Payoff.const f)))\n      = M.price Q (.pay T (lpPayoff L a b T)) + f * ∫ ω, M.deflator T ω ∂Q := by\n  rw [price_lpPayoff_add_feeClaim M Q T L a b f ha hab hv hD,\n    (price_lpPayoff M Q T hS).1 L a b ha hab]\n"
+      },
+      "metadata": {
+        "reference": "H. Adams, N. Zinsmeister, M. Salem, R. Keefer, D. Robinson, Uniswap v3 Core (2021), §6.3 (eqs. 6.17-6.21), §6.4.1 (eq. 6.28)",
+        "citations": [
+          {
+            "key": "AdamsEtAl2021",
+            "locator": "§6.3 (eqs. 6.17-6.21), §6.4.1 (eq. 6.28)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.DeFi.price_lpPayoff_add_feeClaim (MathFinLib/Markets/DeFi/V3FeeGrowth.lean) composed with MathFinLib.DeFi.price_lpPayoff (MathFinLib/Markets/DeFi/LPContract.lean). SCOPE: the fee is a single deterministic accumulation f given at T; the module itself proves the discrete accrual bookkeeping (per-tick stored values read by eqs. 6.17/6.18, the range formula 6.19, the crossing flip 6.20, and the run invariant making 6.19 equal the fees accrued inside the range, with the per-unit-of-liquidity collection identity 6.28 as uncollectedFees_eq) but only the priced additivity is restated here; Q arbitrary with the asset price positive at T, which the composition through price_lpPayoff requires; no swap-execution dynamics, no oracle content, no withdrawal mechanics."
+      }
     }
   ]
 }

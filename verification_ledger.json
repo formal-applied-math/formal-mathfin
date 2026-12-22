@@ -4483,13 +4483,6 @@
       "input_hash": "b28d5f2f0f8754e8dd454da0495bcddc28487f907e79a9cc401f792850b53b1e",
       "verified_at_commit": "d74651b"
     },
-    "mf-jarrow-yildirim-zc-inflation-caplet": {
-      "benchmark_file": "interest_rates.json",
-      "date": "2026-12-22",
-      "elapsed_s": 3.3,
-      "input_hash": "1026937f3cba7f08d5d85276ccc9ab672768cb3d091947823343c7c372093509",
-      "verified_at_commit": "d74651b"
-    },
     "mf-joint-stdev-triangle": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-22",
@@ -4866,20 +4859,6 @@
       "date": "2026-12-22",
       "elapsed_s": 2.4,
       "input_hash": "aef628d1cc75a5d57dcce34de09e32c886b7832c390a14f72da35e1da97c3984",
-      "verified_at_commit": "d74651b"
-    },
-    "mf-jy-gaussian-yoy-caplet": {
-      "benchmark_file": "interest_rates.json",
-      "date": "2026-12-22",
-      "elapsed_s": 1.8,
-      "input_hash": "aa0f38f2053f4907c97285ce2d401324b85eabb0a0677a798e74f78b5b195c37",
-      "verified_at_commit": "d74651b"
-    },
-    "mf-jy-inflation-identification": {
-      "benchmark_file": "interest_rates.json",
-      "date": "2026-12-22",
-      "elapsed_s": 2.3,
-      "input_hash": "47864d4d50a3c16e87bd26ab5b41dbb31a072432cec12d9eca1b0795bfcc7188",
       "verified_at_commit": "d74651b"
     },
     "mf-kelly-foc": {
@@ -5797,13 +5776,6 @@
       "date": "2026-12-22",
       "elapsed_s": 2.4,
       "input_hash": "293ed3e3a7cd1ed8531fed68369db2b0447f2cab894404cd72ddf9b75723b845",
-      "verified_at_commit": "d74651b"
-    },
-    "mf-numeraire-drift-wiener": {
-      "benchmark_file": "interest_rates.json",
-      "date": "2026-12-22",
-      "elapsed_s": 2.8,
-      "input_hash": "ae3eca4f27a6e094c1ac1ff4d8ac528a2d9afe69f6143b58a43240f3648e5747",
       "verified_at_commit": "d74651b"
     },
     "mf-on-backward-caplet-black": {
@@ -6848,6 +6820,13 @@
       "elapsed_s": 2.1,
       "input_hash": "3946b0a2656ba4bc244606288567905274587ebbcee2946577e6c66e4921112b",
       "verified_at_commit": "d74651b"
+    },
+    "mf-v3-fee-growth": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-22",
+      "elapsed_s": 2.9,
+      "input_hash": "4952355582ba4b807230ff8647f2b22356af59023b6d9d8a310bea00e494f1cb",
+      "verified_at_commit": "a989fce"
     },
     "mf-var-sum-capped-call-dual-bound": {
       "benchmark_file": "risk_measures.json",
