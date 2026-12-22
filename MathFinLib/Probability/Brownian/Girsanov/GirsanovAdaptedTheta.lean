@@ -104,20 +104,8 @@ in the quadratic-variation integrand, `θ̂` against `θ`, and these agree on al
 `ω`-slice. -/
 theorem ZTpred_ae_eq_contDoleansExp :
     ZTpred hB T hBmeas (isStronglyPredictable_of_bdd_adapted_cont hBmeas hadap hcont) hbdd
-      =ᵐ[μ] contDoleansExp (itoIntCont hB hBmeas hadap hcont hbdd T) θ T := by
-  filter_upwards [processToLpPredictable_ae_slice (μ := μ) T hBmeas
-    (isStronglyPredictable_of_bdd_adapted_cont hBmeas hadap hcont) hbdd] with ω hω
-  have hint : ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑(processToLpPredictable (μ := μ) T hBmeas
-        (isStronglyPredictable_of_bdd_adapted_cont hBmeas hadap hcont) hbdd) (s, ω)) ^ 2
-          ∂timeMeasure
-      = ∫ s in Set.Ioc (0 : ℝ≥0) T, (θ s ω) ^ 2 ∂timeMeasure :=
-    integral_congr_ae (hω.mono fun s hs ↦ by simp only [hs])
-  change contDoleansExp (itoIntCont hB hBmeas hadap hcont hbdd T) (fun s ω ↦
-    ⇑(processToLpPredictable (μ := μ) T hBmeas
-      (isStronglyPredictable_of_bdd_adapted_cont hBmeas hadap hcont) hbdd) (s, ω)) T ω
-    = contDoleansExp (itoIntCont hB hBmeas hadap hcont hbdd T) θ T ω
-  simp only [contDoleansExp]
-  rw [hint]
+      =ᵐ[μ] contDoleansExp (itoIntCont hB hBmeas hadap hcont hbdd T) θ T :=
+  ZTpred_ae_eq_contDoleansExp_itoIntPred hB T hBmeas _ hbdd
 
 /-- **The predictable drift-corrected process is a modification of the continuous one** on `[0,T]`:
 `driftContinuousMod θ̂ u = ∫₀ᵘ θ ds` a.e. (`driftContinuousMod_eq_setIntegral`, with `θ̂ = θ` on

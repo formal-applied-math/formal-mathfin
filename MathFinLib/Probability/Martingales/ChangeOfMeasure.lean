@@ -39,6 +39,8 @@ instance — supply `Z`, `D`, and the two martingale facts.
   frozen at `T` is a `Q`-martingale.
 * `MathFinLib.setIntegral_withDensity_ofReal`: `∫_A h dQ = ∫_A h·Z dμ` for `Q = μ.withDensity Z`,
   nonnegative `Z` that is a.e. strongly measurable.
+* `MathFinLib.trim_withDensity_ofReal_of_martingale`: a nonnegative density martingale tilts the
+  information at `s` the same way at every later date.
 
 ## References
 
@@ -164,5 +166,20 @@ lemma setIntegral_withDensity_ofReal {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ
     (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top) h hA]
   refine setIntegral_congr_ae hA (ae_of_all _ fun ω _ ↦ ?_)
   rw [ENNReal.toReal_ofReal (hZpos ω), smul_eq_mul, mul_comm]
+
+/-- **The tilted measure on the information at `s` does not depend on which later value of the
+density martingale tilts it**: `P` weighted by `Z t` and by `Z s` agree on `𝓕 s`, for `s ≤ t`. -/
+theorem trim_withDensity_ofReal_of_martingale {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {ι : Type*} [Preorder ι] {𝓕 : Filtration ι mΩ} [SigmaFiniteFiltration P 𝓕] {Z : ι → Ω → ℝ}
+    (hZ : Martingale Z 𝓕 P) {s t : ι} (hst : s ≤ t) (hs : ∀ ω, 0 ≤ Z s ω) (ht : ∀ ω, 0 ≤ Z t ω) :
+    (P.withDensity fun ω ↦ ENNReal.ofReal (Z t ω)).trim (𝓕.le s)
+      = (P.withDensity fun ω ↦ ENNReal.ofReal (Z s ω)).trim (𝓕.le s) := by
+  refine @Measure.ext _ (𝓕 s) _ _ fun A hA ↦ ?_
+  have hA' := 𝓕.le s A hA
+  rw [trim_measurableSet_eq _ hA, trim_measurableSet_eq _ hA, withDensity_apply _ hA',
+    withDensity_apply _ hA',
+    ← ofReal_integral_eq_lintegral_ofReal (hZ.integrable t).integrableOn (ae_of_all _ ht),
+    ← ofReal_integral_eq_lintegral_ofReal (hZ.integrable s).integrableOn (ae_of_all _ hs),
+    hZ.setIntegral_eq hst hA]
 
 end MathFinLib

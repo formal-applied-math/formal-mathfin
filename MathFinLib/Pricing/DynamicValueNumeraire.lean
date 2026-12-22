@@ -20,6 +20,8 @@ valuation date.
 
 ## Main results
 
+* `Market.price_payFlows_withNumeraire`: numéraire invariance of the time-zero price of a
+  schedule of payments dated at or before `T`, each known at its date.
 * `Market.exDividendPriceAt_payFlows_withNumeraire`: numéraire invariance of the
   ex-dividend price of a schedule of adapted, integrable deflated payments.
 
@@ -44,6 +46,31 @@ open Contracts
 
 variable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {Q : Measure Ω}
   [IsProbabilityMeasure Q]
+
+omit [IsProbabilityMeasure Q] in
+/-- **A schedule of payments has one price in the two numéraires.** Each payment is dated at or
+before `T`, known at its date and has integrable deflated value in `M`. The payments of a
+fixed-dated contract form such a schedule. -/
+theorem price_payFlows_withNumeraire [IsFiniteMeasure Q] {N : ℝ≥0 → Ω → ℝ}
+    (hN : ∀ t ω, 0 < N t ω) (hNa : StronglyAdapted M.𝓕 N) {b₀ n₀ : ℝ}
+    (hB₀ : ∀ ω, M.numeraire 0 ω = b₀) (hN₀ : ∀ ω, N 0 ω = n₀) {T : ℝ≥0}
+    (hmart : Martingale (fun t ω ↦ N (min t T) ω / M.numeraire (min t T) ω) M.𝓕 Q)
+    (dates : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : ℕ) (hdates : ∀ i < n, dates i ≤ T)
+    (hobs : ∀ i < n, ∀ p ∈ (a i).obsList, p.2 ≤ dates i)
+    (hint : ∀ i < n, Integrable
+      (fun ω ↦ M.deflator (dates i) ω * (a i).eval (scenarioAt M.asset ω)) Q) :
+    (M.withNumeraire N hN hNa).price (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀)
+      (payFlows dates a n) = M.price Q (payFlows dates a n) := by
+  have hint' (i : ℕ) (hi : i < n) : Integrable (fun ω ↦
+      (M.withNumeraire N hN hNa).deflator (dates i) ω * (a i).eval (scenarioAt M.asset ω))
+      (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀) :=
+    (integrable_deflator_mul_withNumeraire_iff hN hNa hB₀ hN₀ hmart (hdates i hi)
+      ((a i).measurable_eval_of_obsList_le M.asset (fun j u ↦ (M.asset_adapted j u).measurable)
+        (hobs i hi)).stronglyMeasurable).2 (hint i hi)
+  rw [price_contract, price_contract, Contract.value_payFlows _ _ _ _ _ _ hint]
+  refine (Contract.value_payFlows _ _ _ _ _ _ hint').trans (Finset.sum_congr rfl fun i hi ↦ ?_)
+  have hi := Finset.mem_range.1 hi
+  exact price_pay_withNumeraire_of_le hN hNa hB₀ hN₀ hmart (hdates i hi) (a i) (hobs i hi)
 
 /-- With deterministic initial numéraire values and a martingale density up to `T`,
 the same adapted schedule has the same ex-dividend price in the two numeraires.

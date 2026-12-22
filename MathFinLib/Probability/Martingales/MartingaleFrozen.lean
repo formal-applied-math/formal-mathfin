@@ -35,6 +35,8 @@ be equivalent to the reference measure on `𝓕 T` (`Market.IsPricingMeasure`).
 * `martingale_min_of_condExp_succ`: on `ℕ`, adaptedness and integrability up to `T` and the
   one-step identity `S t = E[S (t+1) | 𝓕 t]` for `t < T` make `n ↦ S (min n T)` a martingale.
 * `martingale_min_of_martingale`: a martingale frozen at any time is one.
+* `martingale_mul_sub_min`: a square-integrable martingale's increment after `T`, weighted by a
+  square-integrable variable known at `T`, is a martingale.
 * `martingale_min_of_setIntegral_eq`: adaptedness, integrability and the set-integral martingale
   identity up to `T` make `t ↦ S (min t T)` a martingale (finite measure).
 * `martingale_min_of_trim_eq`: a frozen martingale stays one under any measure with the same
@@ -152,5 +154,47 @@ theorem martingale_min_of_condExp_succ [IsFiniteMeasure μ] {𝓕 : Filtration �
     rw [Pi.zero_apply, h_sub, Pi.sub_apply,
       condExp_of_stronglyMeasurable (𝓕.le n) (hadapt n hn.le) (hint n hn.le), ← h_mart, sub_self]
   · simp [min_eq_right hn, min_eq_right (hn.trans n.le_succ)]
+
+/-- **An increment of a square-integrable martingale after `T`, weighted by a square-integrable
+variable known at `T`, is a martingale**: `t ↦ A · (Y_t − Y_{t ∧ T})`. -/
+theorem martingale_mul_sub_min [IsFiniteMeasure μ] {ι : Type*} [LinearOrder ι]
+    {𝓖 : Filtration ι m0} {Y : ι → Ω → ℝ}
+    (hY : Martingale Y 𝓖 μ) (hY2 : ∀ t, MemLp (Y t) 2 μ) {T : ι} {A : Ω → ℝ}
+    (hA : StronglyMeasurable[𝓖 T] A) (hA2 : MemLp A 2 μ) :
+    Martingale (fun t ω ↦ A ω * (Y t ω - Y (min t T) ω)) 𝓖 μ := by
+  have hD : Martingale (fun t ω ↦ Y t ω - Y (min t T) ω) 𝓖 μ :=
+    hY.sub (martingale_min_of_martingale hY T)
+  have hint (t : ι) : Integrable (fun ω ↦ A ω * (Y t ω - Y (min t T) ω)) μ :=
+    hA2.integrable_mul ((hY2 t).sub (hY2 (min t T)))
+  have hzero {t : ι} (ht : t ≤ T) : (fun ω ↦ A ω * (Y t ω - Y (min t T) ω)) = 0 := by
+    funext ω
+    simp [min_eq_left ht]
+  have hadapt : StronglyAdapted 𝓖 fun t ω ↦ A ω * (Y t ω - Y (min t T) ω) := by
+    intro t
+    rcases le_total t T with h | h
+    · dsimp only
+      rw [hzero h]
+      exact stronglyMeasurable_zero
+    · exact (hA.mono (𝓖.mono h)).mul (hD.stronglyAdapted t)
+  have hlate {s t : ι} (hTs : T ≤ s) (hst : s ≤ t) :
+      μ[fun ω ↦ A ω * (Y t ω - Y (min t T) ω) | 𝓖 s]
+        =ᵐ[μ] fun ω ↦ A ω * (Y s ω - Y (min s T) ω) := by
+    have h := condExp_mul_of_stronglyMeasurable_left (m := 𝓖 s) (μ := μ) (f := A)
+      (g := fun ω ↦ Y t ω - Y (min t T) ω) (hA.mono (𝓖.mono hTs)) (hint t)
+      (hD.integrable t)
+    refine h.trans ?_
+    filter_upwards [hD.condExp_ae_eq hst] with ω hω
+    rw [Pi.mul_apply, hω]
+  refine ⟨hadapt, fun s t hst ↦ ?_⟩
+  dsimp only
+  rcases le_total T s with hTs | hsT
+  · exact hlate hTs hst
+  rcases le_total t T with htT | hTt
+  · rw [hzero htT, hzero (hst.trans htT), condExp_zero]
+  refine (condExp_condExp_of_le (𝓖.mono hsT) (𝓖.le T)).symm.trans ?_
+  have hT := hlate (s := T) le_rfl hTt
+  rw [hzero le_rfl] at hT
+  rw [hzero hsT]
+  exact (condExp_congr_ae hT).trans (by rw [condExp_zero])
 
 end MathFinLib
