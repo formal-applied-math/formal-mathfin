@@ -35,10 +35,10 @@
 
 [[node]]
 label = "thm:barrier-lookback-closed-forms"
-title = "Barrier and lookback closed forms"
-statement = "In the Black–Scholes model the down-and-out call and the floating-strike lookback call have closed-form prices, obtained from the reflection principle for Brownian motion with drift."
-uses = ["thm:reflection-principle", "thm:bs-call", "thm:continuous-down-out-call"]
-core = ["mf-continuous-down-out-call"]
+title = "The floating-strike lookback call in closed form"
+statement = "In the Black–Scholes model the floating-strike lookback call, which pays the terminal price less the running minimum, is worth lookbackFloatingFormula. The price follows from the law of the running minimum of Brownian motion with drift. The down-and-out call is proved (thm:continuous-down-out-call)."
+uses = ["thm:running-minimum-drift", "thm:bs-call"]
+core = ["mf-continuous-lookback-floating-strike"]
 area = "valuation/diffusions"
 family = "diffusions"
 
