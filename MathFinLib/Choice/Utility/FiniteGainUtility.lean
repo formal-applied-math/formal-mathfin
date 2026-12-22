@@ -28,8 +28,11 @@ securities.
 
 * `sum_marginalUtility_mul_gain_eq_zero_of_isLocalMaxOn`: every available gain is stationary at
   a local optimum.
-* `isMaxOn_expectedUtility_iff_mem_pricingProbVectorsForGains`: for a concave increasing
-  utility, optimality is equivalent to pricing the gains by normalized marginal utility.
+* `isMaxOn_expectedUtility_iff_mem_pricingProbVectorsForGains`: for a concave
+  utility with positive marginal utility at a feasible wealth, optimality is equivalent to
+  pricing the gains by normalized marginal utility.
+* `strictConcaveOn_expectedUtility`: with positive weights, strictly concave utility gives
+  strictly concave expected utility.
 * `eq_of_isMaxOn_expectedUtility`: strict concavity gives uniqueness of optimal wealth.
 * `isLeast_expectedUtility_affine_bounds`: the optimal value is the minimum of the
   affine-majorant dual over positive multipliers and pricing probabilities.
@@ -54,18 +57,6 @@ open scoped Topology
 
 variable {Ω : Type*} {G : Submodule ℝ (Ω → ℝ)} {w : ℝ} {D : Set ℝ} {X Y : Ω → ℝ}
   {p : Ω → ℝ} {u : ℝ → ℝ}
-
-private theorem sub_mem_of_mem_wealthsFromGains
-    (hX : X ∈ wealthsFromGains G w) (hY : Y ∈ wealthsFromGains G w) : Y - X ∈ G := by
-  convert G.sub_mem (show Y - (fun _ ↦ w) ∈ G from hY)
-    (show X - (fun _ ↦ w) ∈ G from hX) using 1
-  abel
-
-private theorem add_smul_mem_wealthsFromGains (hX : X ∈ wealthsFromGains G w)
-    {g : Ω → ℝ} (hg : g ∈ G) (t : ℝ) : X + t • g ∈ wealthsFromGains G w := by
-  change (X + t • g) - (fun _ ↦ w) ∈ G
-  convert G.add_mem (show X - (fun _ ↦ w) ∈ G from hX) (G.smul_mem t hg) using 1
-  abel
 
 variable [Fintype Ω]
 
@@ -143,6 +134,21 @@ theorem isMaxOn_expectedUtility_iff_mem_pricingProbVectorsForGains [Nonempty Ω]
     _ = ∑ ω, p ω * u (X ω) := by
       simp only [mul_add, ← mul_assoc, Finset.sum_add_distrib, ← Pi.sub_apply, hzero, add_zero]
 
+/-- With positive physical weights, expected utility is strictly concave in terminal wealth
+when the utility is strictly concave. -/
+theorem strictConcaveOn_expectedUtility (hc : StrictConcaveOn ℝ D u) (hp : ∀ ω, 0 < p ω) :
+    StrictConcaveOn ℝ {X : Ω → ℝ | ∀ ω, X ω ∈ D}
+      (fun X ↦ expectedUtility Finset.univ (u ∘ X) p) := by
+  refine ⟨fun X hX Y hY a b ha hb hab ω ↦ hc.1 (hX ω) (hY ω) ha hb hab,
+    fun X hX Y hY hne a b ha hb hab ↦ ?_⟩
+  obtain ⟨ω₀, hω₀⟩ := Function.ne_iff.1 hne
+  simp only [expectedUtility, Function.comp_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+    Finset.mul_sum, ← Finset.sum_add_distrib, mul_left_comm a, mul_left_comm b, ← mul_add]
+  exact Finset.sum_lt_sum
+    (fun ω _ ↦ mul_le_mul_of_nonneg_left
+      (hc.concaveOn.2 (hX ω) (hY ω) ha.le hb.le hab) (hp ω).le)
+    ⟨ω₀, Finset.mem_univ _, mul_lt_mul_of_pos_left (hc.2 (hX ω₀) (hY ω₀) hω₀ ha hb hab) (hp ω₀)⟩
+
 /-- Two optima under strictly concave utility and positive physical weights have identical
 terminal wealth, even if they arise from different portfolios. -/
 theorem eq_of_isMaxOn_expectedUtility (hc : StrictConcaveOn ℝ D u)
@@ -153,37 +159,10 @@ theorem eq_of_isMaxOn_expectedUtility (hc : StrictConcaveOn ℝ D u)
       (wealthsFromGains G w ∩ {Y | ∀ ω, Y ω ∈ D}) X)
     (hYmax : IsMaxOn (fun Z ↦ expectedUtility Finset.univ (u ∘ Z) p)
       (wealthsFromGains G w ∩ {Y | ∀ ω, Y ω ∈ D}) Y) :
-    X = Y := by
-  classical
-  by_contra hne
-  obtain ⟨ω₀, hω₀⟩ := Function.ne_iff.mp hne
-  let Z := X + (1 / 2 : ℝ) • (Y - X)
-  have hz (ω : Ω) : Z ω = (1 / 2 : ℝ) • X ω + (1 / 2 : ℝ) • Y ω := by
-    simp only [Z, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.sub_apply]
-    ring
-  have hhalf : (0 : ℝ) < 1 / 2 := by norm_num
-  have hadd : (1 / 2 : ℝ) + 1 / 2 = 1 := by norm_num
-  have hZ : Z ∈ wealthsFromGains G w ∩ {Y | ∀ ω, Y ω ∈ D} :=
-    ⟨add_smul_mem_wealthsFromGains hX.1 (sub_mem_of_mem_wealthsFromGains hX.1 hY.1) _,
-      fun ω ↦ hz ω ▸ hc.1 (hX.2 ω) (hY.2 ω) hhalf.le hhalf.le hadd⟩
-  have hle (ω : Ω) :
-      p ω * ((1 / 2 : ℝ) • u (X ω) + (1 / 2 : ℝ) • u (Y ω)) ≤ p ω * u (Z ω) := by
-    rw [hz]
-    exact mul_le_mul_of_nonneg_left (hc.concaveOn.2 (hX.2 ω) (hY.2 ω)
-      hhalf.le hhalf.le hadd) (hp ω).le
-  have hlt :
-      p ω₀ * ((1 / 2 : ℝ) • u (X ω₀) + (1 / 2 : ℝ) • u (Y ω₀)) < p ω₀ * u (Z ω₀) := by
-    rw [hz]
-    exact mul_lt_mul_of_pos_left (hc.2 (hX.2 ω₀) (hY.2 ω₀) hω₀ hhalf hhalf hadd) (hp ω₀)
-  have hsum := Finset.sum_lt_sum (fun ω _ ↦ hle ω) ⟨ω₀, Finset.mem_univ _, hlt⟩
-  have hxy : ∑ ω, p ω * u (X ω) = ∑ ω, p ω * u (Y ω) :=
-    le_antisymm (hYmax hX) (hXmax hY)
-  have hmix : (∑ ω, p ω * ((1 / 2 : ℝ) • u (X ω) + (1 / 2 : ℝ) • u (Y ω))) =
-      ∑ ω, p ω * u (X ω) := by
-    simp only [smul_eq_mul, mul_add, Finset.sum_add_distrib, mul_left_comm (p _) (1 / 2),
-      ← Finset.mul_sum, ← hxy, ← add_mul, hadd, one_mul]
-  rw [hmix] at hsum
-  exact (not_lt_of_ge (hXmax hZ)) hsum
+    X = Y :=
+  have h := strictConcaveOn_expectedUtility hc hp
+  (h.subset Set.inter_subset_right ((convex_wealthsFromGains G w).inter h.1)).eq_of_isMaxOn
+    hXmax hYmax hX hY
 
 /-- At an interior optimum, the affine-majorant dual attains the utility value. The
 intercept `a ω` and slope `λ * q ω / p ω` majorize the utility on its domain. The

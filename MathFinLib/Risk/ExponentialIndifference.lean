@@ -12,22 +12,23 @@ public import MathFinLib.Risk.SuperhedgingForGains
 /-!
 # Exponential utility indifference prices on finite states
 
-The baseline tilted law minimizes relative entropy over pricing probabilities. Its
+A tilt of the physical law by a gain minimizes relative entropy over pricing probabilities. Its
 expectation lies between the buyer's and seller's prices. The corresponding subhedging
 and superhedging capitals give outer bounds. Cash and traded gains pass through the
-indifference price at their replication cost, and position size rescales risk aversion.
+indifference price at their replication cost.
 
 ## Main results
 
-* `existsUnique_minimumEntropyPricingMeasure_of_finite`: uniqueness of the
+* `exists_pricingMeasure_klDiv_pythagorean`: the Pythagorean identity for relative entropy at
+  the minimal-entropy pricing law.
+* `existsUnique_minimumEntropyPricingMeasure_of_finite`: existence and uniqueness of the
   minimum-entropy pricing probability.
-* `exponentialBuyerPrice_le_price_le_exponentialSellerPrice`: the baseline law's
-  expectation lies inside the bid and ask.
+* `exponentialBuyerPrice_le_price_le_exponentialSellerPrice`: one minimum-entropy law's
+  expectation lies inside every claim's bid and ask at every risk aversion.
 * `exponentialSellerPrice_le_superhedgingPriceForGains` and
   `neg_superhedgingPriceForGains_neg_le_exponentialBuyerPrice`: hedge-capital bounds.
 * `exponentialIndifferencePrices_of_mem_wealthsFromGains`: both sides equal the
   replication capital for an attainable payoff.
-* `exponentialSellerPrice_smul`: scaling the claim scales the risk aversion.
 * `exists_tendsto_exponentialIndifferencePrices_zero`: both sides tend to the minimal-entropy
   law's expectation as risk aversion tends to zero.
 * `tendsto_exponentialSellerPrice_atTop`, `tendsto_exponentialBuyerPrice_atTop`: high risk
@@ -36,7 +37,7 @@ indifference price at their replication cost, and position size rescales risk av
 ## References
 
 * [H. Föllmer and A. Schied, *Stochastic Finance: An Introduction in Discrete Time*][FollmerSchied],
-  §4.9 and §7.4.
+  §3.2 and §4.9.
 * [M. Nutz, J. Wiesel and L. Zhao, *Martingale Schrödinger Bridges and Optimal Semistatic
   Portfolios*][NutzWieselZhao2023], Propositions 1.1 and 1.2, for the connection between
   exponential utility and entropy minimization in the semistatic setting.
@@ -67,80 +68,55 @@ private theorem isLeast_hedgedEntropicRisk_of_finite
   obtain ⟨_, _, _, _, hmin, _⟩ := exponentialHedge_duality_of_finite hP hq hpos hγ H
   exact hmin
 
-/-- At zero liability, a tilt of the optimal gain is the unique minimizer of the
-Kullback–Leibler divergence over the pricing laws. -/
+/-- **Pythagorean identity for the minimal-entropy pricing law.** Some tilt `R` of the physical
+law by a gain is a pricing law, and the relative entropy of every pricing law `Q` against the
+physical law is its entropy against `R` plus the entropy of `R` against the physical law. -/
+theorem exists_pricingMeasure_klDiv_pythagorean
+    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G) (hpos : ∀ ω, 0 < q ω) :
+    ∃ g ∈ G, P.tilted (-g) ∈ finiteEntropyPricingMeasuresForGains P G ∧
+      ∀ Q ∈ finiteEntropyPricingMeasuresForGains P G,
+        (klDiv Q P).toReal =
+          (klDiv Q (P.tilted (-g))).toReal + (klDiv (P.tilted (-g)) P).toReal := by
+  have := nonempty_of_isProbabilityMeasure P
+  obtain ⟨g, hg, hR, _⟩ := exponentialHedge_duality_of_finite hP hq hpos one_pos (0 : Ω → ℝ)
+  have he : (fun ω ↦ 1 * ((0 : Ω → ℝ) - g) ω) = -g := by
+    funext ω
+    rw [one_mul, zero_sub]
+  rw [he] at hR
+  refine ⟨g, hg, hR, fun Q hQ ↦ ?_⟩
+  have hgap (Q : Measure Ω) (hQ : Q ∈ finiteEntropyPricingMeasuresForGains P G) :
+      entropicRisk (-g) P 1 + (klDiv Q P).toReal = (klDiv Q (P.tilted (-g))).toReal := by
+    have := hQ.1
+    have h := (entropicRisk_sub_dual_eq_klDiv_tilted one_pos (P := P) (X := -g)
+      Integrable.of_finite hQ.2.1 Integrable.of_finite).2
+    simpa only [integral_neg', (hQ.2.2 g hg).2, neg_zero, inv_one, one_mul,
+      zero_sub, sub_neg_eq_add] using h
+  have := hR.1
+  have h0 := hgap _ hR
+  rw [klDiv_self, ENNReal.toReal_zero] at h0
+  linarith [hgap Q hQ]
+
+/-- The Kullback–Leibler divergence from the physical law has a unique minimizer over the
+finite-entropy pricing laws. -/
 theorem existsUnique_minimumEntropyPricingMeasure_of_finite
     (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G)
     (hpos : ∀ ω, 0 < q ω) :
     ∃! R, R ∈ finiteEntropyPricingMeasuresForGains P G ∧
       IsMinOn (fun Q ↦ (klDiv Q P).toReal) (finiteEntropyPricingMeasuresForGains P G) R := by
-  have := nonempty_of_isProbabilityMeasure P
-  obtain ⟨g, hg, hR, hval, _, hdual⟩ :=
-    exponentialHedge_duality_of_finite hP hq hpos one_pos (0 : Ω → ℝ)
-  let R := P.tilted fun ω ↦ (1 : ℝ) * (0 - g) ω
-  have hRprob : IsProbabilityMeasure R := hR.1
-  have hRval : -(klDiv R P).toReal = hedgedEntropicRisk P G 0 1 := by
-    change (∫ ω, (0 : ℝ) ∂R) - 1⁻¹ * (klDiv R P).toReal = _ at hval
-    simpa only [integral_const, smul_zero, inv_one, one_mul, zero_sub] using hval
-  have hRrisk : entropicRisk (-g) P 1 = -(klDiv R P).toReal := by
-    have he := (klDiv_tilted_ne_top_and_eq_entropicRisk one_pos (P := P)
-      (X := (0 : Ω → ℝ) - g) Integrable.of_finite Integrable.of_finite).2
-    change (∫ ω, ((0 : Ω → ℝ) - g) ω ∂R) - 1⁻¹ * (klDiv R P).toReal =
-      entropicRisk (0 - g) P 1 at he
-    rw [zero_sub, integral_neg', (hR.2.2 g hg).2] at he
-    simpa using he.symm
-  have hmin : IsMinOn (fun Q ↦ (klDiv Q P).toReal)
-      (finiteEntropyPricingMeasuresForGains P G) R := by
-    intro Q hQ
-    have he := hdual.2 ⟨Q, hQ, rfl⟩
-    rw [← hRval] at he
-    have hQprob := hQ.1
-    exact neg_le_neg_iff.1 (by simpa using he)
-  refine ⟨R, ⟨hR, hmin⟩, fun Q ⟨hQ, hQmin⟩ ↦ ?_⟩
-  have hQprob := hQ.1
-  have hsame := le_antisymm (hQmin hR) (hmin hQ)
-  obtain ⟨hK, hgap⟩ := entropicRisk_sub_dual_eq_klDiv_tilted one_pos (P := P)
-    (X := (0 : Ω → ℝ) - g) Integrable.of_finite hQ.2.1 Integrable.of_finite
-  change klDiv Q R ≠ ⊤ at hK
-  change entropicRisk ((0 : Ω → ℝ) - g) P 1 -
-    ((∫ ω, ((0 : Ω → ℝ) - g) ω ∂Q) - 1⁻¹ * (klDiv Q P).toReal) =
-      1⁻¹ * (klDiv Q R).toReal at hgap
-  have hzero := (hQ.2.2 g hg).2
-  simp only [zero_sub, integral_neg', hzero, neg_zero, inv_one, one_mul, hRrisk] at hgap
-  have hz : (klDiv Q R).toReal = 0 := by
-    change (klDiv Q P).toReal = (klDiv R P).toReal at hsame
-    rw [← hgap, hsame, sub_self]
-  exact klDiv_eq_zero_iff.1 (((ENNReal.toReal_eq_zero_iff _).1 hz).resolve_right hK)
-
-omit [Fintype Ω] in
-private theorem expectation_le_exponentialSellerPrice_of_zero_tilt [Finite Ω]
-    (hγ : 0 < γ) (hR : Q ∈ finiteEntropyPricingMeasuresForGains P G)
-    (h0 : -(γ⁻¹ * (klDiv Q P).toReal) = hedgedEntropicRisk P G 0 γ) :
-    (∫ ω, H ω ∂Q) ≤ exponentialSellerPrice P G H γ := by
+  obtain ⟨g, _, hR, hpyth⟩ := exists_pricingMeasure_klDiv_pythagorean hP hq hpos
+  have hmin : IsMinOn (fun Q ↦ (klDiv Q P).toReal) (finiteEntropyPricingMeasuresForGains P G)
+      (P.tilted (-g)) := fun Q hQ ↦
+    (le_add_of_nonneg_left ENNReal.toReal_nonneg).trans_eq (hpyth Q hQ).symm
+  refine ⟨_, ⟨hR, hmin⟩, fun Q ⟨hQ, hQmin⟩ ↦ ?_⟩
+  have := hQ.1
   have := hR.1
-  have hlo := exponentialDual_le_hedgedEntropicRisk hγ (H := H)
-    ⟨0, G.zero_mem, Integrable.of_finite⟩ hR Integrable.of_finite
-  rw [exponentialSellerPrice, ← h0]
-  linarith
-
-/-- The marginal-utility law without the claim gives a price inside the indifference
-interval for every liability. -/
-theorem exponentialBuyerPrice_le_price_le_exponentialSellerPrice
-    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G)
-    (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) :
-    ∃ R ∈ finiteEntropyPricingMeasuresForGains P G, ∀ H : Ω → ℝ,
-      exponentialBuyerPrice P G H γ ≤ (∫ ω, H ω ∂R) ∧
-        (∫ ω, H ω ∂R) ≤ exponentialSellerPrice P G H γ := by
-  have := nonempty_of_isProbabilityMeasure P
-  obtain ⟨g, _, hR, hval, _, _⟩ := exponentialHedge_duality_of_finite hP hq hpos hγ (0 : Ω → ℝ)
-  let R := P.tilted fun ω ↦ γ * ((0 : Ω → ℝ) - g) ω
-  have h0 : -(γ⁻¹ * (klDiv R P).toReal) = hedgedEntropicRisk P G 0 γ := by
-    change (∫ ω, (0 : ℝ) ∂R) - γ⁻¹ * (klDiv R P).toReal = _ at hval
-    simpa only [integral_const, smul_zero, zero_sub] using hval
-  refine ⟨R, hR, fun H ↦ ⟨?_, expectation_le_exponentialSellerPrice_of_zero_tilt hγ hR h0⟩⟩
-  have he := expectation_le_exponentialSellerPrice_of_zero_tilt (H := -H) hγ hR h0
-  rw [integral_neg'] at he
-  simpa only [exponentialBuyerPrice, neg_neg] using neg_le_neg he
+  have hfin : klDiv Q (P.tilted (-g)) ≠ ⊤ :=
+    klDiv_ne_top ((klDiv_ne_top_iff.1 hQ.2.1).1.trans
+      (absolutelyContinuous_tilted Integrable.of_finite)) Integrable.of_finite
+  have hz : (klDiv Q (P.tilted (-g))).toReal = 0 := by
+    have h : (klDiv Q P).toReal ≤ (klDiv (P.tilted (-g)) P).toReal := hQmin hR
+    exact le_antisymm (by linarith [hpyth Q hQ]) ENNReal.toReal_nonneg
+  exact klDiv_eq_zero_iff.1 (((ENNReal.toReal_eq_zero_iff _).1 hz).resolve_right hfin)
 
 private theorem hedgedEntropicRisk_le_entropicRisk
     (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G)
@@ -236,61 +212,6 @@ theorem exponentialIndifferencePrices_of_mem_wealthsFromGains
     simp only [Pi.neg_apply, neg_add_rev, add_comm]
   exact ⟨by rw [exponentialBuyerPrice, hs (-H) (-x) hn, neg_neg], hs H x hH⟩
 
-omit [Fintype Ω] [MeasurableSingletonClass Ω] [IsProbabilityMeasure P] in
-private theorem entropicRisk_smul (hγ : 0 < γ) {a : ℝ} (ha : 0 < a) (X : Ω → ℝ) :
-    entropicRisk (a • X) P γ = a * entropicRisk X P (a * γ) := by
-  have he (ω : Ω) : γ * (a • X) ω = a * γ * X ω := by
-    simp only [Pi.smul_apply, smul_eq_mul]
-    ring
-  simp only [entropicRisk, he]
-  field_simp
-
-/-- When the liability is scaled by a positive number, rescale trading positions by the
-same number and multiply risk aversion by that number. -/
-theorem hedgedEntropicRisk_smul
-    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G)
-    (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) {a : ℝ} (ha : 0 < a) :
-    hedgedEntropicRisk P G (a • H) γ = a * hedgedEntropicRisk P G H (a * γ) := by
-  have hL := isLeast_hedgedEntropicRisk_of_finite hP hq hpos (mul_pos ha hγ) H
-  obtain ⟨g, hg, heq⟩ := hL.1
-  have hscaled (k : Ω → ℝ) : entropicRisk (a • H - a • k) P γ =
-      a * entropicRisk (H - k) P (a * γ) := by
-    rw [← smul_sub, entropicRisk_smul hγ ha]
-  have hl : IsLeast ((fun k ↦ entropicRisk (a • H - k) P γ) '' (G : Set (Ω → ℝ)))
-      (a * hedgedEntropicRisk P G H (a * γ)) := by
-    refine ⟨⟨a • g, G.smul_mem a hg, (hscaled g).trans (congrArg (a * ·) heq)⟩, ?_⟩
-    rintro _ ⟨k, hk, rfl⟩
-    change a * hedgedEntropicRisk P G H (a * γ) ≤ entropicRisk (a • H - k) P γ
-    have hmul : a • (a⁻¹ • k) = k := by rw [smul_smul, mul_inv_cancel₀ ha.ne', one_smul]
-    calc
-      _ ≤ a * entropicRisk (H - (a⁻¹ • k)) P (a * γ) :=
-        mul_le_mul_of_nonneg_left (hL.2 ⟨a⁻¹ • k, G.smul_mem _ hk, rfl⟩) ha.le
-      _ = _ := by rw [← hscaled, hmul]
-  exact (isLeast_hedgedEntropicRisk_of_finite hP hq hpos hγ (a • H)).unique hl
-
-/-- The seller's price for selling `a` units is `a` times the unit price with risk aversion
-`a * γ`. -/
-theorem exponentialSellerPrice_smul
-    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G)
-    (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) {a : ℝ} (ha : 0 < a) :
-    exponentialSellerPrice P G (a • H) γ = a * exponentialSellerPrice P G H (a * γ) := by
-  have h0 := hedgedEntropicRisk_smul (H := 0) hP hq hpos hγ ha
-  rw [smul_zero] at h0
-  rw [exponentialSellerPrice, hedgedEntropicRisk_smul hP hq hpos hγ ha, h0,
-    exponentialSellerPrice, mul_sub]
-
-omit [Fintype Ω] in
-private theorem tendsto_entropicRisk_zero_of_finite [Finite Ω] [IsProbabilityMeasure Q] :
-    Tendsto (fun γ ↦ entropicRisk H Q γ) (𝓝[>] 0) (𝓝 (∫ ω, H ω ∂Q)) := by
-  have hd : integrableExpSet H Q = Set.univ := Set.eq_univ_of_forall fun _ ↦ Integrable.of_finite
-  have hi : 0 ∈ interior (integrableExpSet H Q) := by simp [hd]
-  have h := (analyticAt_cgf hi).differentiableAt.hasDerivAt
-  rw [deriv_cgf_zero hi, probReal_univ, div_one] at h
-  have hzero : cgf H Q 0 = 0 := by simp
-  have ht := h.tendsto_slope_zero_right
-  simp only [zero_add, smul_eq_mul, hzero, sub_zero] at ht
-  simpa only [cgf, mgf, entropicRisk] using ht
-
 /-- All positive risk aversions share the no-claim tilt: changing risk aversion scales the
 baseline hedge inversely. Relative to that law's expectation the ask is nonnegative, and
 its excess is bounded by the unhedged entropic risk premium under the same law. -/
@@ -302,50 +223,54 @@ theorem exists_exponentialSellerPrice_between_expectation_entropicRisk
         (∫ ω, H ω ∂R) ≤ exponentialSellerPrice P G H γ ∧
           exponentialSellerPrice P G H γ ≤ entropicRisk H R γ := by
   have := nonempty_of_isProbabilityMeasure P
-  obtain ⟨g, hg, hR, hval, _, hdual⟩ :=
-    exponentialHedge_duality_of_finite hP hq hpos one_pos (0 : Ω → ℝ)
-  let R := P.tilted fun ω ↦ (1 : ℝ) * ((0 : Ω → ℝ) - g) ω
-  have hprob : IsProbabilityMeasure R := hR.1
-  have hval₀ : -(klDiv R P).toReal = hedgedEntropicRisk P G 0 1 := by
-    change (∫ ω, (0 : ℝ) ∂R) - 1⁻¹ * (klDiv R P).toReal = _ at hval
-    simpa only [integral_const, smul_zero, inv_one, one_mul, zero_sub] using hval
-  refine ⟨R, hR, ?_, fun H γ hγ ↦ ?_⟩
-  · intro Q hQ
-    have hQprob := hQ.1
-    have he := hdual.2 ⟨Q, hQ, rfl⟩
-    rw [← hval₀] at he
-    exact neg_le_neg_iff.1 (by simpa using he)
-  · let b : Ω → ℝ := γ⁻¹ • g
-    have hb : b ∈ G := G.smul_mem _ hg
-    have he : (fun ω ↦ γ * ((0 : Ω → ℝ) - b) ω) =
-        fun ω ↦ (1 : ℝ) * ((0 : Ω → ℝ) - g) ω := by
-      funext ω
-      simp only [zero_sub, Pi.neg_apply, one_mul, b, Pi.smul_apply, smul_eq_mul, mul_neg,
-        ← mul_assoc, mul_inv_cancel₀ hγ.ne', one_mul]
-    have hFair : ∀ k ∈ G, Integrable k (P.tilted fun ω ↦ γ * ((0 : Ω → ℝ) - b) ω) ∧
-        (∫ ω, k ω ∂(P.tilted fun ν ↦ γ * ((0 : Ω → ℝ) - b) ν)) = 0 := by
-      rw [he]
-      exact hR.2.2
-    obtain ⟨_, hbase, hbaseMin, _⟩ := exponentialHedge_duality_of_tilt hγ (P := P)
-      (G := G) (H := 0) (g := b) ⟨hb, Integrable.of_finite⟩ (integrable_const 0) hFair
-    have h0 : -(γ⁻¹ * (klDiv R P).toReal) = hedgedEntropicRisk P G 0 γ := by
-      change (∫ ω, (0 : ℝ) ∂(P.tilted fun ν ↦ γ * ((0 : Ω → ℝ) - b) ν)) -
-        γ⁻¹ * (klDiv (P.tilted fun ν ↦ γ * ((0 : Ω → ℝ) - b) ν) P).toReal = _ at hbase
-      rw [he] at hbase
-      change (∫ ω, (0 : ℝ) ∂R) - γ⁻¹ * (klDiv R P).toReal = _ at hbase
-      simpa only [integral_const, smul_zero, zero_sub] using hbase
-    refine ⟨expectation_le_exponentialSellerPrice_of_zero_tilt hγ hR h0, ?_⟩
-    have hr0 : entropicRisk (-b) P γ = hedgedEntropicRisk P G 0 γ := by
+  obtain ⟨g, hg, hR, hpyth⟩ := exists_pricingMeasure_klDiv_pythagorean hP hq hpos
+  refine ⟨_, hR, fun Q hQ ↦
+    (le_add_of_nonneg_left ENNReal.toReal_nonneg).trans_eq (hpyth Q hQ).symm, fun H γ hγ ↦ ?_⟩
+  have := hR.1
+  let b : Ω → ℝ := γ⁻¹ • g
+  have hb : b ∈ G := G.smul_mem _ hg
+  have he : (fun ω ↦ γ * ((0 : Ω → ℝ) - b) ω) = -g := by
+    funext ω
+    simp only [b, zero_sub, Pi.neg_apply, Pi.smul_apply, smul_eq_mul, mul_neg,
+      mul_inv_cancel_left₀ hγ.ne']
+  obtain ⟨_, hbase, hbaseMin, _⟩ := exponentialHedge_duality_of_tilt hγ (P := P)
+    (G := G) (H := 0) (g := b) ⟨hb, Integrable.of_finite⟩ (integrable_const 0)
+    (by rw [he]; exact hR.2.2)
+  rw [he] at hbase
+  have h0 : -(γ⁻¹ * (klDiv (P.tilted (-g)) P).toReal) = hedgedEntropicRisk P G 0 γ := by
+    simpa only [Pi.zero_apply, integral_zero, zero_sub] using hbase
+  constructor
+  · have hlo := exponentialDual_le_hedgedEntropicRisk hγ (H := H)
+      ⟨0, G.zero_mem, Integrable.of_finite⟩ hR Integrable.of_finite
+    rw [exponentialSellerPrice, ← h0]
+    linarith
+  · have hr0 : entropicRisk (-b) P γ = hedgedEntropicRisk P G 0 γ := by
       simpa only [zero_sub, hedgedEntropicRisk] using hbaseMin.csInf_eq.symm
-    have htilt : (P.tilted fun ω ↦ γ * (-b) ω) = R := by
-      rw [← zero_sub b, he]
-    have hs : entropicRisk (H - b) P γ = entropicRisk (-b) P γ + entropicRisk H R γ := by
+    have htilt : (P.tilted fun ω ↦ γ * (-b) ω) = P.tilted (-g) := by rw [← zero_sub b, he]
+    have hs : entropicRisk (H - b) P γ =
+        entropicRisk (-b) P γ + entropicRisk H (P.tilted (-g)) γ := by
       rw [show H - b = (-b) + H by abel,
         entropicRisk_add_eq_tilted (P := P) (X := -b) (Y := H)
           Integrable.of_finite Integrable.of_finite, htilt]
     have hup := hedgedEntropicRisk_le_entropicRisk (H := H) hP hq hpos hγ hb
     rw [hs, hr0] at hup
     exact sub_le_iff_le_add'.2 hup
+
+/-- One minimum-entropy pricing law values every claim between its bid and ask at every
+positive risk aversion. -/
+theorem exponentialBuyerPrice_le_price_le_exponentialSellerPrice
+    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G) (hpos : ∀ ω, 0 < q ω) :
+    ∃ R ∈ finiteEntropyPricingMeasuresForGains P G,
+      IsMinOn (fun Q ↦ (klDiv Q P).toReal) (finiteEntropyPricingMeasuresForGains P G) R ∧
+      ∀ (H : Ω → ℝ) (γ : ℝ), 0 < γ →
+        exponentialBuyerPrice P G H γ ≤ (∫ ω, H ω ∂R) ∧
+          (∫ ω, H ω ∂R) ≤ exponentialSellerPrice P G H γ := by
+  obtain ⟨R, hR, hmin, hb⟩ :=
+    exists_exponentialSellerPrice_between_expectation_entropicRisk hP hq hpos
+  refine ⟨R, hR, hmin, fun H γ hγ ↦ ⟨?_, (hb H γ hγ).1⟩⟩
+  have he := (hb (-H) γ hγ).1
+  rw [integral_neg'] at he
+  simpa only [exponentialBuyerPrice, neg_neg] using neg_le_neg he
 
 /-- As risk aversion decreases to zero, both indifference prices approach the
 expectation under the unique minimum-entropy pricing law. -/
@@ -361,7 +286,7 @@ theorem exists_tendsto_exponentialIndifferencePrices_zero
   have hprob := hR.1
   have hs (H : Ω → ℝ) :
       Tendsto (fun γ ↦ exponentialSellerPrice P G H γ) (𝓝[>] 0) (𝓝 (∫ ω, H ω ∂R)) := by
-    refine tendsto_const_nhds.squeeze' (tendsto_entropicRisk_zero_of_finite (H := H) (Q := R)) ?_ ?_
+    refine tendsto_const_nhds.squeeze' (tendsto_entropicRisk_zero_of_finite (Q := R) H) ?_ ?_
     · filter_upwards [self_mem_nhdsWithin] with γ hγ using (hb H γ hγ).1
     · filter_upwards [self_mem_nhdsWithin] with γ hγ using (hb H γ hγ).2
   exact ⟨R, hR, hmin, fun H ↦ ⟨by simpa only [exponentialBuyerPrice, integral_neg', neg_neg]

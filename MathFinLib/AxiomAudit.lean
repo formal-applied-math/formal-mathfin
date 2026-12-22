@@ -1790,6 +1790,11 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isClosed_riskRepresentingDensities_weak
 
+/-- info: 'MathFinLib.riskRepresentingDensities' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.riskRepresentingDensities
+
 /-- info: 'MathFinLib.riskRepresentingDensities_expectedShortfall' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3176,6 +3181,19 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.existsUnique_minimumEntropyPricingMeasure_of_finite
+
+/-- info: 'MathFinLib.exists_pricingMeasure_klDiv_pythagorean' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_pricingMeasure_klDiv_pythagorean
+/-- info: 'MathFinLib.isCompact_wealthsFromGains_inter_Ici' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isCompact_wealthsFromGains_inter_Ici
+/-- info: 'MathFinLib.strictConcaveOn_expectedUtility' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.strictConcaveOn_expectedUtility
 
 /-- info: 'MathFinLib.exists_tendsto_exponentialIndifferencePrices_zero' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/

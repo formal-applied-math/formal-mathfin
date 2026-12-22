@@ -144,7 +144,7 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 Three independent reviews covered the 19 entries, the new modules and the 17 worked
 applications added from `8b5233a5` through `6d8b5d07`: trading with quoted claims, attainability
 on a general probability space, the call hedge rebalanced on a grid, and the general lemmas made
-public. The 32 entries before them (corpus 1279 to 1311) have their own review. The findings
+public. The 32 entries before them (corpus 1279 to 1311) are the next record. The findings
 below were fixed on this branch unless they appear under next work.
 
 - **Mathematical quality.** The best argument is the tilted delta: under the law weighted by the
@@ -185,6 +185,46 @@ below were fixed on this branch unless they appear under next work.
    gains. [#867]
 4. Move the claim-count construction, the mean-variance condition and two inequalities from the
    worked applications into the library. [#868]
+
+## 2026-12-22 — corpus 1311, modules 1515 — utility and exponential hedging over traded gains
+
+Three independent reviews covered the 32 entries, the ten modules and the five applications added
+from `69d55ed0` through `8b5233a5`: expected utility maximised over a space of gains, the log
+optimum, and exponential hedging with its indifference prices. The findings below were fixed on
+this branch unless they appear under next work.
+
+- **Mathematical quality.** Csiszár's Pythagorean identity was hidden in a uniqueness proof. It is
+  now the theorem (`exists_pricingMeasure_klDiv_pythagorean`): one pricing law `R` splits
+  `KL(Q‖P)` into `KL(Q‖R) + KL(R‖P)` for every other. Existence and uniqueness of the
+  minimum-entropy law, and the bid and ask around its expectation, follow from it.
+- **Mathlib and BrownianMotion.** Uniqueness of the optimal wealth repeated by hand the midpoint
+  argument of `StrictConcaveOn.eq_of_isMaxOn`. Strict concavity of expected utility is now stated
+  (`strictConcaveOn_expectedUtility`) and Mathlib's lemma does the rest.
+- **Proof economy.** Three proofs bounded the attainable wealths above a payoff under a positive
+  pricing vector. The compactness is one lemma about the gains
+  (`isCompact_wealthsFromGains_inter_Ici`), used by utility, exponential hedging and
+  superhedging.
+- **Architecture.** General facts about attainable wealth, CARA utility and entropic risk were
+  private where they were first needed. They are public in the module of their object.
+- **First principles.** Selling `a` units at risk aversion `γ` costs `a` times the unit price at
+  `aγ`. The finite states and the pricing vector that statement assumed had no part in it. It
+  holds for any measure and any space of gains.
+- **Lean idiom.** An equivalent martingale measure charges every state the physical law charges:
+  one lemma where there were two.
+- **Concept clarity.** Nine entries cited the wrong section of Föllmer and Schied, and four
+  descriptions left out the full support or the positive pricing vector without which they are
+  false. The bid and ask entry chose its pricing law after the claim, and now has one law for all
+  claims and all risk aversions.
+- **Elegance and public use.** Four examples described an optimum their public theorem did not
+  state. Each now proves that the payoff it names is optimal, and the dual law of the unhedged
+  digital is given with its probability, `4/5`.
+
+### Next work in order
+
+1. One finite fundamental theorem for scalar and vector prices, and one log-optimality theorem
+   behind the Kelly portfolio. [#865]
+2. Monotonicity and convexity of the seller's price in the claim, and a primary source for
+   exponential indifference prices. [#867]
 
 ## 2026-12-20 — corpus 1279, modules 1505 — pricing laws, funded trading and stress measures
 

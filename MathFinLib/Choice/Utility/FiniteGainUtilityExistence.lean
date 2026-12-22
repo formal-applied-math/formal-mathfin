@@ -24,7 +24,6 @@ at any zero coordinate then exceeds the combined possible loss at the other coor
 
 ## Main results
 
-* `isCompact_nonneg_wealthsFromGains`: the nonnegative attainable wealths are compact.
 * `exists_isMaxOn_expectedUtility_of_tendsto_atBot`: existence with utility tending to
   minus infinity at zero.
 * `exists_isMaxOn_expectedUtility_of_infinite_slope`: existence with a finite continuous
@@ -53,23 +52,6 @@ open scoped Topology
 
 variable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)} {w : ℝ}
   {p q : Ω → ℝ} {u : ℝ → ℝ}
-
-/-- Every nonnegative attainable wealth lies in a compact budget set when a strictly
-positive pricing vector exists. The bound at state `ω` is `w / q ω`. -/
-theorem isCompact_nonneg_wealthsFromGains (hq : q ∈ pricingProbVectorsForGains G)
-    (hqpos : ∀ ω, 0 < q ω) :
-    IsCompact (wealthsFromGains G w ∩ {X | ∀ ω, 0 ≤ X ω}) := by
-  refine (isCompact_Icc (a := (0 : Ω → ℝ)) (b := fun ω ↦ w / q ω)).of_isClosed_subset ?_ ?_
-  · refine (G.isClosed_of_finiteDimensional.preimage
-        (continuous_id.sub continuous_const)).inter ?_
-    rw [show {X : Ω → ℝ | ∀ ω, 0 ≤ X ω} = ⋂ ω, (fun X : Ω → ℝ ↦ X ω) ⁻¹' Ici 0 by
-      ext X
-      simp]
-    exact isClosed_iInter fun ω ↦ isClosed_Ici.preimage (continuous_apply ω)
-  · intro X hX
-    refine ⟨hX.2, fun ω ↦ (le_div_iff₀ (hqpos ω)).2 ?_⟩
-    rw [mul_comm, ← sum_mul_eq_capital_of_mem_wealthsFromGains hq hX.1]
-    exact Finset.single_le_sum (fun i _ ↦ mul_nonneg (hq.1 i) (hX.2 i)) (Finset.mem_univ ω)
 
 private theorem continuousOn_expectedUtility (hu : ContinuousOn u (Ici 0)) :
     ContinuousOn (fun X : Ω → ℝ ↦ expectedUtility Finset.univ (u ∘ X) p)
@@ -112,7 +94,7 @@ theorem exists_isMaxOn_expectedUtility_of_tendsto_atBot
     refine continuousOn_finsetProd _ fun ω _ ↦ ?_
     exact (Real.continuous_rpow_const (hp ω).le).comp_continuousOn
       (hvcont.comp (continuous_apply ω).continuousOn fun Y hY ↦ hY.2 ω)
-  obtain ⟨X, hX, hmax⟩ := (isCompact_nonneg_wealthsFromGains (w := w) hq hqpos).exists_isMaxOn
+  obtain ⟨X, hX, hmax⟩ := (isCompact_wealthsFromGains_inter_Ici hq hqpos w 0).exists_isMaxOn
     ⟨_, hcash⟩ hcont
   have hveq {x : ℝ} (hx : 0 < x) : v x = Real.exp (u x) := ite_eq_left hx
   have hprodpos (Y : Ω → ℝ) (hY : ∀ ω, 0 < Y ω) : 0 < objective Y :=
@@ -152,7 +134,7 @@ theorem exists_isMaxOn_expectedUtility_of_infinite_slope
   classical
   let K := wealthsFromGains G w ∩ {Y | ∀ ω, 0 ≤ Y ω}
   have hcash : (fun _ ↦ w) ∈ K := ⟨const_mem_wealthsFromGains G w, fun _ ↦ hw.le⟩
-  obtain ⟨X, hX, hmax⟩ := (isCompact_nonneg_wealthsFromGains (w := w) hq hqpos).exists_isMaxOn
+  obtain ⟨X, hX, hmax⟩ := (isCompact_wealthsFromGains_inter_Ici hq hqpos w 0).exists_isMaxOn
     ⟨_, hcash⟩ ((continuousOn_expectedUtility (p := p) hu).mono inter_subset_right)
   refine ⟨X, ⟨hX.1, fun ω₀ ↦ ?_⟩, hmax⟩
   by_contra! hnonpos

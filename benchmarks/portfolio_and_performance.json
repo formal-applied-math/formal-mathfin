@@ -1887,7 +1887,7 @@
     {
       "id": "mf-finite-utility-marginal-pricing",
       "name": "Utility Optimality and Marginal-Utility Pricing",
-      "description": "A feasible wealth for concave utility on an open statewise domain is optimal exactly when the physical weights times its marginal utility, normalized to sum to one, give zero value to every gain.",
+      "description": "With positive physical weights and positive marginal utility at a feasible wealth, that wealth maximizes expected concave utility on an open statewise domain exactly when the physical weights times its marginal utility, normalized to sum to one, give zero value to every gain.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Utility.FiniteGainUtility\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\n\ntheorem finite_utility_marginal_pricing [Nonempty Ω]\n    (hD : IsOpen D) (hc : ConcaveOn ℝ D u) (hp : ∀ ω, 0 < p ω)\n    (hu : ∀ ω, 0 < deriv u (X ω))\n    (hX : X ∈ wealthsFromGains G w ∩ {Y | ∀ ω, Y ω ∈ D}) :\n    IsMaxOn (fun Y ↦ expectedUtility Finset.univ (u ∘ Y) p)\n      (wealthsFromGains G w ∩ {Y | ∀ ω, Y ω ∈ D}) X ↔\n      marginalUtilityPricingVector p u X ∈ pricingProbVectorsForGains G :=\n  MathFinLib.isMaxOn_expectedUtility_iff_mem_pricingProbVectorsForGains hD hc hp hu hX\n"
@@ -1975,7 +1975,7 @@
     {
       "id": "mf-finite-utility-infinite-boundary-slope",
       "name": "Positive Optimum with Infinite Right Secant Slope",
-      "description": "A continuous concave utility on nonnegative wealth with infinite right slope at zero attains its maximum over the nonnegative budget set at positive wealth in every state.",
+      "description": "In a finite market with positive physical weights, positive capital and a strictly positive pricing vector, a continuous concave utility on nonnegative wealth with infinite right slope at zero attains its maximum over the nonnegative budget set at positive wealth in every state.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Utility.FiniteGainUtilityExistence\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\nopen Filter\nopen scoped Topology\n\ntheorem finite_utility_infinite_boundary_slope\n    (hp : ∀ ω, 0 < p ω) (hcu : ConcaveOn ℝ (Ici 0) u) (hu : ContinuousOn u (Ici 0))\n    (hboundary : Tendsto (fun x ↦ (u x - u 0) / x) (𝓝[>] (0 : ℝ)) atTop)\n    (hq : q ∈ pricingProbVectorsForGains G) (hqpos : ∀ ω, 0 < q ω) (hw : 0 < w) :\n    ∃ X ∈ wealthsFromGains G w ∩ {Y | ∀ ω, 0 < Y ω},\n      IsMaxOn (fun Y ↦ expectedUtility Finset.univ (u ∘ Y) p)\n        (wealthsFromGains G w ∩ {Y | ∀ ω, 0 ≤ Y ω}) X :=\n  MathFinLib.exists_isMaxOn_expectedUtility_of_infinite_slope hp hcu hu hboundary hq hqpos hw\n"
@@ -1997,7 +1997,7 @@
     {
       "id": "mf-finite-utility-inada-existence",
       "name": "Positive Optimal Wealth under the Inada Limit at Zero",
-      "description": "A continuous concave utility on nonnegative wealth, differentiable on positive wealth and with derivative tending to infinity at zero, attains an interior maximum over the nonnegative budget set.",
+      "description": "In a finite market with positive physical weights, positive capital and a strictly positive pricing vector, a continuous concave utility on nonnegative wealth, differentiable on positive wealth with derivative tending to infinity at zero, attains its maximum over the nonnegative budget set at positive wealth.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Utility.FiniteGainUtilityExistence\n\nopen MathFinLib Set\n\nvariable {Ω : Type*} [Fintype Ω] {G : Submodule ℝ (Ω → ℝ)}\n  {w v : ℝ} {D : Set ℝ} {X Y p q : Ω → ℝ} {u : ℝ → ℝ}\nopen Filter\nopen scoped Topology\n\ntheorem finite_utility_inada_existence\n    (hp : ∀ ω, 0 < p ω) (hcu : ConcaveOn ℝ (Ici 0) u) (hu : ContinuousOn u (Ici 0))\n    (hd : ∀ x > 0, DifferentiableAt ℝ u x) (hinada : Tendsto (deriv u) (𝓝[>] (0 : ℝ)) atTop)\n    (hq : q ∈ pricingProbVectorsForGains G) (hqpos : ∀ ω, 0 < q ω) (hw : 0 < w) :\n    ∃ X ∈ wealthsFromGains G w ∩ {Y | ∀ ω, 0 < Y ω},\n      IsMaxOn (fun Y ↦ expectedUtility Finset.univ (u ∘ Y) p)\n        (wealthsFromGains G w ∩ {Y | ∀ ω, 0 ≤ Y ω}) X :=\n  MathFinLib.exists_isMaxOn_expectedUtility_of_inada hp hcu hu hd hinada hq hqpos hw\n"
@@ -2123,7 +2123,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Finite nonempty state space, full support and a pricing probability. The proof checks attainability from the price budget and then the normalized marginal-utility condition."
+        "formalization_scope": "Finite nonempty state space, full support and a strictly positive pricing probability. The proof checks attainability from the price budget and then the normalized marginal-utility condition."
       }
     },
     {

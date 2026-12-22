@@ -324,6 +324,7 @@ import MathFinLib.Risk.Credit.OneFactorMerton
 import MathFinLib.Risk.Credit.TrancheLeg
 import MathFinLib.Risk.Credit.VasicekIRB
 import MathFinLib.Risk.Delbaen
+import MathFinLib.Risk.DelbaenExpectedShortfall
 import MathFinLib.Risk.DiscreteDeltaHedge
 import MathFinLib.Risk.DiscreteExponentialHedging
 import MathFinLib.Risk.Elicitability
@@ -4174,8 +4175,7 @@ attribute [blueprint "thm:finite-utility-marginal-pricing"
   (uses := ["def:finite-gain-pricing", "def:expected-utility"])
   (statement := /-- In a finite nonempty state space with positive physical weights, an
   attainable wealth on an open statewise domain of a concave utility is optimal exactly when
-  its normalized weighted positive marginal utilities give a pricing probability vector.
-  Strict concavity yields uniqueness of wealth. -/)]
+  its normalized weighted positive marginal utilities give a pricing probability vector. -/)]
   MathFinLib.isMaxOn_expectedUtility_iff_mem_pricingProbVectorsForGains
 
 attribute [blueprint "thm:finite-utility-affine-duality"
@@ -4496,6 +4496,19 @@ attribute [blueprint "thm:delbaen-representation"
   convention the four axioms are almost-sure monotonicity, cash additivity, positive
   homogeneity and subadditivity. -/)]
   MathFinLib.fatou_iff_exists_probability_representation
+
+attribute [blueprint "def:risk-representing-densities"
+  (title := "The stress densities a risk measure admits")
+  (statement := /-- For a function $\rho$ of bounded losses, the densities $z \in L^1(P)$ with
+  $z \ge 0$, $E[z] = 1$ and $E[zX] \le \rho(X)$ for every bounded loss $X$. -/)]
+  MathFinLib.riskRepresentingDensities
+
+attribute [blueprint "thm:expected-shortfall-densities"
+  (title := "The stress densities of expected shortfall are those bounded by $1/(1-\\alpha)$")
+  (statement := /-- For $\alpha \in (0,1)$ the stress densities admitted by expected shortfall
+  at level $\alpha$ are exactly the probability densities with $z \le (1-\alpha)^{-1}$ almost
+  surely. -/)]
+  MathFinLib.riskRepresentingDensities_expectedShortfall
 
 attribute [blueprint "thm:quantile-elicitability"
   (title := "Elicitability of the quantile")

@@ -21,6 +21,18 @@ indifference price is strictly inside the calibrated interval for every positive
 The stock prices, physical probabilities, and quotes are illustrative, in numéraire units.
 The terminal index is the only uncertainty after the initial label is observed. The endpoints
 are suprema or infima of prices under laws equivalent to the given physical measure.
+
+## References
+
+* [H. Föllmer and A. Schied, *Stochastic Finance: An Introduction in Discrete Time*][FollmerSchied],
+  §7.4.
+* [M. Nutz, J. Wiesel and L. Zhao, *Martingale Schrödinger Bridges and Optimal Semistatic
+  Portfolios*][NutzWieselZhao2023], equations (1.2) and (1.4)–(1.5)
+
+## Tags
+
+semistatic hedging, marginal calibration, superhedging, exponential indifference price,
+MSC 91G20, JEL G13
 -/
 
 @[expose] public section

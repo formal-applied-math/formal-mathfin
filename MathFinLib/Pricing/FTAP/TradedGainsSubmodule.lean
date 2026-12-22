@@ -204,7 +204,7 @@ the physical law. -/
 theorem IsEMM.positive_state_weights {Q : Measure Ω} (hQ : IsEMM 𝓕 P S T Q)
     (hP : ∀ ω, 0 < P {ω}) (ω : Ω) : 0 < Q.real {ω} :=
   have := hQ.isProb
-  ENNReal.toReal_pos (fun h ↦ (hP ω).ne' (hQ.ac' h)) (measure_ne_top _ _)
+  ENNReal.toReal_pos (hQ.pos_singleton hP ω).ne' (measure_ne_top _ _)
 
 omit [Fintype Ω] in
 /-- The finite-state first FTAP for an adapted discounted price in a real Hilbert space. -/

@@ -13,14 +13,15 @@ public import MathFinLib
 Use the library's two-state Kelly market with even odds and physical win probability
 three quarters. Cash and the bet span both states. The fair probability is one half
 in each state, so the complete-market utility theorem gives optimal wealth
-`(3/2, 1/2)) from one unit of capital. Substituting the optimum into the complete
-market theorem for the stochastic discount factor gives `(2/3, 2)`.
+`(3/2, 1/2)` from one unit of capital. This is the payoff of one unit of cash and a stake
+of one half on the bet, the Kelly portfolio. The stochastic discount factor `(2/3, 2)`
+is the library's Kelly numéraire theorem, `kellyMarket_numeraire_portfolio`, evaluated at
+these numbers.
 
 ## Scope
 
-The portfolio contains one unit of cash and a stake of one half on the bet. These inputs
-are illustrative and all portfolios compared in the optimization have positive wealth in
-both states.
+The inputs are illustrative, and all terminal wealths compared in the optimization are
+positive in both states.
 -/
 
 @[expose] public section
@@ -30,11 +31,11 @@ namespace MathFinLib.Examples.CompleteLogMarket
 open MathFinLib MathFinLib.Market MeasureTheory Set
 open scoped Matrix NNReal
 
-private def bet : Fin 2 → ℝ := ![1, -1]
+/-- The gain per unit staked at even odds. -/
+def bet : Fin 2 → ℝ := ![1, -1]
 
-private noncomputable def market := kellyMarket (3 / 4) 1
-
-private noncomputable def belief : Fin 2 → ℝ := ![3 / 4, 1 / 4]
+/-- The investor's physical probabilities of a win and a loss. -/
+noncomputable def belief : Fin 2 → ℝ := ![3 / 4, 1 / 4]
 
 private noncomputable def fair : Fin 2 → ℝ := ![1 / 2, 1 / 2]
 
@@ -54,58 +55,26 @@ private theorem cash_and_bet_span :
   ext ω
   fin_cases ω <;> norm_num [bet, Pi.add_apply, Pi.smul_apply] <;> ring
 
-private theorem paid_from_cash_and_bet {θ : Fin 2 → ℝ} (hc : portfolioCost kellyPrice θ = 1) :
-    portfolioPayoff (kellyPayoff 1) θ ∈ wealthsFromGains (ℝ ∙ bet) 1 := by
-  have hz : θ 0 = 1 := (kellyCost θ).symm.trans hc
-  refine mem_wealthsFromGains_iff.2 ⟨θ 1 • bet, Submodule.mem_span_singleton.2 ⟨_, rfl⟩,
-    funext fun ω ↦ ?_⟩
-  fin_cases ω <;> simp [kellyPayoff_win, kellyPayoff_lose, hz, bet, Pi.smul_apply, smul_eq_mul,
-    sub_eq_add_neg]
+/-- From one unit of capital the log investor's optimal terminal wealth is `3/2` on a win and
+`1/2` on a loss, among all positive wealths reachable by cash and the bet. -/
+theorem even_money_log_optimum :
+    IsMaxOn (fun Y ↦ expectedUtility Finset.univ (Real.log ∘ Y) belief)
+      (wealthsFromGains (ℝ ∙ bet) 1 ∩ {Y | ∀ ω, 0 < Y ω}) ![3 / 2, 1 / 2] := by
+  have hp (ω : Fin 2) : 0 < belief ω := by fin_cases ω <;> norm_num [belief]
+  have h := isMaxOn_logUtility_of_complete hp (by norm_num [belief, Fin.sum_univ_two])
+    (by norm_num : (0 : ℝ) < 1) cash_and_bet_span fair_prices fair_pos
+  have he : (fun ω ↦ 1 * belief ω / fair ω) = ![3 / 2, 1 / 2] := by
+    ext i
+    fin_cases i <;> norm_num [belief, fair]
+  dsimp only at h
+  rw [he] at h
+  exact h.2
 
 /-- The even-money Kelly market with win probability three quarters has stochastic
 discount factor two thirds on a win and two on a loss. -/
 theorem even_money_sdf (ω : Fin 2) :
     (kellyMarket (3 / 4) 1).sdf (kellyFairLaw 1) 1 ω = ![2 / 3, 2] ω := by
-  have hp (ω : Fin 2) : 0 < belief ω := by fin_cases ω <;> norm_num [belief]
-  have hopt := isMaxOn_logUtility_of_complete hp (by norm_num [belief, Fin.sum_univ_two])
-    (by norm_num : (0 : ℝ) < 1) cash_and_bet_span fair_prices fair_pos
-  have he : (fun ω ↦ 1 * belief ω / fair ω) = portfolioPayoff (kellyPayoff 1) ![1, 1 / 2] := by
-    ext i
-    fin_cases i <;> norm_num [belief, fair, kellyPayoff_win, kellyPayoff_lose]
-  dsimp only at hopt
-  rw [he] at hopt
-  have hP : IsProbabilityMeasure market.P :=
-    isProbabilityMeasure_kellyLaw (by norm_num) (by norm_num)
-  have hbelief : (fun i ↦ market.P.real {i}) = belief := by
-    ext i
-    change (kellyLaw (3 / 4)).real {i} = belief i
-    rw [kellyLaw_real_singleton _ (by norm_num) (by norm_num)]
-    fin_cases i <;> norm_num [belief]
-  have hpay : (fun j ↦ market.asset j 1) = kellyPayoff 1 :=
-    funext fun j ↦ funext (kellyMarket_asset_one j)
-  have hmax : IsMaxOn
-      (fun η ↦ ∫ i, Real.log (portfolioPayoff (fun j ↦ market.asset j 1) η i) ∂market.P)
-      {η | portfolioCost kellyPrice η = 1 ∧
-        ∀ i, 0 < portfolioPayoff (fun j ↦ market.asset j 1) η i} ![1, 1 / 2] := by
-    rw [hpay]
-    intro η hη
-    have h := hopt.2 ⟨paid_from_cash_and_bet hη.1, hη.2⟩
-    change expectedUtility Finset.univ (Real.log ∘ portfolioPayoff (kellyPayoff 1) η) belief ≤
-      expectedUtility Finset.univ
-        (Real.log ∘ portfolioPayoff (kellyPayoff 1) ![1, 1 / 2]) belief at h
-    simp only [← hbelief, expectedUtility_univ_real_eq_integral] at h
-    exact h
-  have hQ : market.IsPricingMeasure 1 (kellyFairLaw 1) :=
-    kellyFairLaw_isPricingMeasure (by norm_num) (by norm_num) (by norm_num)
-  have hS : market.IsFiniteComplete 1 1 kellyPrice :=
-    kellyMarket_isFiniteComplete (by norm_num) (by norm_num) (by norm_num)
-  have hpos (i : Fin 2) : 0 < portfolioPayoff (fun j ↦ market.asset j 1) ![1, 1 / 2] i :=
-    hpay.symm ▸ hopt.1.2 i
-  have h := hQ.sdf_eq_div_of_isMaxOn_logUtility hS (by norm_num)
-    (by rw [kellyCost]; norm_num) hpos hmax ω
-  rw [hpay] at h
-  change market.sdf (kellyFairLaw 1) 1 ω = _
-  rw [h]
-  fin_cases ω <;> norm_num [kellyPayoff_win, kellyPayoff_lose]
+  rw [(kellyMarket_numeraire_portfolio (by norm_num) (by norm_num) (by norm_num)).1 ω]
+  fin_cases ω <;> norm_num [kellyFraction, kellyPayoff_win, kellyPayoff_lose]
 
 end MathFinLib.Examples.CompleteLogMarket

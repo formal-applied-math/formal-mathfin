@@ -13,9 +13,10 @@ public import MathFinLib.Risk.FiniteExponentialHedging
 
 In a finite-horizon market, bounded predictable strategies generate the existing
 `tradedGainsSubmodule`. Pricing these gains at zero implies the martingale property by
-testing single-period indicator holdings. Thus the exponential tilt of the optimal residual
-loss is an equivalent martingale measure and maximizes the entropy-penalized claim value
-over equivalent martingale measures with finite entropy.
+testing single-period indicator holdings. Under the integrability and moment hypotheses below,
+the exponential tilt of the optimal residual loss is an equivalent martingale measure and
+maximizes the entropy-penalized claim value over equivalent martingale measures with finite
+entropy.
 
 ## Main results
 
@@ -27,7 +28,7 @@ over equivalent martingale measures with finite entropy.
 ## References
 
 * [H. Föllmer and A. Schied, *Stochastic Finance: An Introduction in Discrete Time*][FollmerSchied],
-  §5.2 and §7.4.
+  §3.2 and §5.2.
 
 ## Tags
 

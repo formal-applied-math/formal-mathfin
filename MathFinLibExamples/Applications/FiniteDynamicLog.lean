@@ -185,17 +185,21 @@ private theorem wealth_optimal :
   simpa only [expectedUtility_univ_real_eq_integral, Function.comp_apply] using
     (isMaxOn_logUtility_iff_mem_pricingProbVectorsForGains hp (by simp) wealth_feasible).2 hqmem
 
-/-- The rebalanced portfolio produces the unique log-optimal terminal payoff and gives
-the pricing probability of two up moves as one quarter. -/
+/-- The rebalanced portfolio produces a log-optimal terminal payoff, every log-optimal terminal
+payoff equals it, and some equivalent martingale law gives two up moves probability one
+quarter. -/
 theorem rebalanced_wealth_unique_and_prices_allUp :
     (∀ ω, wealth 2 ω = if ω.1 ∧ ω.2 then 7 / 4 else 3 / 4) ∧
+    IsMaxOn (fun Y ↦ ∫ ω, Real.log (Y ω) ∂physical)
+      (wealthsFromGains (tradedGainsSubmodule information stock 2) 1 ∩ {Y | ∀ ω, 0 < Y ω})
+      (wealth 2) ∧
     (∀ Y ∈ wealthsFromGains (tradedGainsSubmodule information stock 2) 1 ∩
         {Y | ∀ ω, 0 < Y ω},
       IsMaxOn (fun Y ↦ ∫ ω, Real.log (Y ω) ∂physical)
         (wealthsFromGains (tradedGainsSubmodule information stock 2) 1 ∩
           {Y | ∀ ω, 0 < Y ω}) Y → Y = wealth 2) ∧
     (∃ Q, IsEMM information physical stock 2 Q ∧ Q.real {(true, true)} = 1 / 4) := by
-  refine ⟨wealth_two, ?_, ?_⟩
+  refine ⟨wealth_two, wealth_optimal, ?_, ?_⟩
   · obtain ⟨_, _, hUnique⟩ := (noArbitrage_iff_existsUnique_dynamicLogOptimal
       (w := 1) (fun n _ ↦ stock_adapted n) physical_fullSupport (by norm_num)).1
         fair_isEMM.noArbitrage

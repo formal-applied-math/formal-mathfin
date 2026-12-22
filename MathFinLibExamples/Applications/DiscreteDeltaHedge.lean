@@ -30,6 +30,18 @@ The parameters are illustrative.
   order `1/√n` and its limit.
 * `uniformCallStrategy_isSelfFinancing`: the rebalanced hedge is funded from the premium through
   the bank account.
+
+## References
+
+* [F. Black and M. Scholes, *The pricing of options and corporate liabilities*][BlackScholes1973]
+* [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], §4.5
+* [A. J. McNeil, R. Frey and P. Embrechts, *Quantitative Risk Management*][McNeilFreyEmbrechts],
+  §2.3
+
+## Tags
+
+European call, delta hedging, time discretisation, expected shortfall, self-financing strategy,
+MSC 91G20, MSC 91G70, JEL G13, JEL G32
 -/
 
 @[expose] public section

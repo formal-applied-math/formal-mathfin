@@ -31,7 +31,7 @@ optimum's normalized marginal utility is the Esscher tilt of the residual liabil
 ## References
 
 * [H. Föllmer and A. Schied, *Stochastic Finance: An Introduction in Discrete Time*][FollmerSchied],
-  §3.1, §3.3 and §7.4.
+  §3.1, §3.2 and §3.3.
 
 ## Tags
 
@@ -62,24 +62,6 @@ theorem klDiv_ne_top_of_finite_fullSupport [Finite Ω] [IsProbabilityMeasure Q]
   exact klDiv_ne_top (fun s hs ↦ by rw [eq_empty_of_pos_singleton hP hs, measure_empty])
     Integrable.of_finite
 
-private theorem strictConcaveOn_caraUtility (hγ : 0 < γ) :
-    StrictConcaveOn ℝ Set.univ (caraUtility γ) := by
-  refine ⟨convex_univ, ?_⟩
-  intro x _ y _ hxy a b ha hb hab
-  have hne : -γ * x ≠ -γ * y :=
-    (mul_right_injective₀ (neg_ne_zero.mpr hγ.ne')).ne hxy
-  have ht := strictConvexOn_exp.2 (Set.mem_univ (-γ * x)) (Set.mem_univ (-γ * y)) hne ha hb hab
-  have he : -γ * (a • x + b • y) = a • (-γ * x) + b • (-γ * y) := by
-    simp only [smul_eq_mul]
-    ring
-  simpa only [caraUtility, he, smul_neg, ← neg_add] using neg_lt_neg ht
-
-omit [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω] in
-private theorem mem_wealthsFromGains_zero_iff {k : Ω → ℝ} :
-    k ∈ wealthsFromGains G 0 ↔ k ∈ G := by
-  change k - (0 : Ω → ℝ) ∈ G ↔ _
-  rw [sub_zero]
-
 private theorem expectedUtility_cara_tilt_weights [IsFiniteMeasure P] (k : Ω → ℝ) :
     expectedUtility Finset.univ (caraUtility γ ∘ k)
       (fun ω ↦ P.real {ω} * exp (γ * H ω)) =
@@ -97,15 +79,13 @@ private theorem isMaxOn_cara_from_min_entropicRisk [IsProbabilityMeasure P] (hγ
         (fun ω ↦ P.real {ω} * exp (γ * H ω)))
       (wealthsFromGains G 0 ∩ {k | ∀ ω, k ω ∈ Set.univ}) g := by
   intro k hk
-  have hkG : k ∈ G := mem_wealthsFromGains_zero_iff.1 hk.1
+  have hkG : k ∈ G := mem_wealthsFromGains_zero.1 hk.1
   have h := hmin hkG
   change entropicRisk (H - g) P γ ≤ entropicRisk (H - k) P γ at h
-  simp only [entropicRisk] at h
+  rw [entropicRisk_le_entropicRisk_iff hγ .of_finite .of_finite] at h
   change expectedUtility Finset.univ (caraUtility γ ∘ k) _ ≤
     expectedUtility Finset.univ (caraUtility γ ∘ g) _
-  rw [expectedUtility_cara_tilt_weights, expectedUtility_cara_tilt_weights, neg_le_neg_iff]
-  exact (log_le_log_iff (integral_exp_mul_pos γ (H - g)) (integral_exp_mul_pos γ (H - k))).1
-    (le_of_mul_le_mul_left h (inv_pos.2 hγ))
+  rwa [expectedUtility_cara_tilt_weights, expectedUtility_cara_tilt_weights, neg_le_neg_iff]
 
 /-- A positive pricing probability bounds each coordinate of the gain on an
 exponential-moment sublevel. The sublevel through zero is compact and nonempty. -/
@@ -116,7 +96,6 @@ private theorem exists_isMinOn_caraMoment [IsProbabilityMeasure P]
   classical
   let F (k : Ω → ℝ) := ∫ ω, exp (γ * (H - k) ω) ∂P
   let L (ω : Ω) := H ω - (log (F 0 / P.real {ω})) / γ
-  let B := ∑ ω, q ω * L ω
   let K : Set (Ω → ℝ) := (G : Set (Ω → ℝ)) ∩ F ⁻¹' Set.Iic (F 0)
   have hF (k : Ω → ℝ) : F k = ∑ ω, P.real {ω} * exp (γ * (H ω - k ω)) := by
     change (∫ ω, exp (γ * (H - k) ω) ∂P) = _
@@ -128,31 +107,20 @@ private theorem exists_isMinOn_caraMoment [IsProbabilityMeasure P]
   have hne : K.Nonempty := ⟨0, G.zero_mem, le_rfl⟩
   have hclosed : IsClosed K :=
     G.isClosed_of_finiteDimensional.inter (isClosed_Iic.preimage hcont)
-  have hbounded : K ⊆ Set.Icc L (fun ω ↦ L ω - B / q ω) := by
-    intro k hk
-    have hkL (ω : Ω) : L ω ≤ k ω := by
-      have hp : 0 < P.real {ω} := ENNReal.toReal_pos (hP ω).ne' (measure_ne_top P _)
-      have hterm : P.real {ω} * exp (γ * (H ω - k ω)) ≤ F 0 := by
-        have hb : F k ≤ F 0 := hk.2
-        rw [hF k] at hb
-        exact (Finset.single_le_sum (f := fun i ↦ P.real {i} * exp (γ * (H i - k i)))
-          (fun _ _ ↦ mul_nonneg ENNReal.toReal_nonneg (exp_pos _).le)
-          (Finset.mem_univ ω)).trans hb
-      have hlow := (le_log_iff_exp_le (div_pos (integral_exp_mul_pos γ (H - 0)) hp)).2
-        ((le_div_iff₀ hp).2 (by simpa only [mul_comm] using hterm))
-      exact sub_le_comm.1 ((le_div_iff₀ hγ).2 (by rwa [mul_comm]))
-    refine ⟨hkL, fun ω ↦ ?_⟩
-    have hsum : ∑ i, q i * (k i - L i) = -B := by
-      simp only [mul_sub, Finset.sum_sub_distrib, hq.2.2 k hk.1, zero_sub, B]
-    have hupper : q ω * (k ω - L ω) ≤ -B :=
-      (Finset.single_le_sum (fun i (_ : i ∈ Finset.univ) ↦
-        mul_nonneg (hq.1 i) (sub_nonneg.2 (hkL i))) (Finset.mem_univ ω)).trans_eq hsum
-    have hquot : k ω - L ω ≤ -B / q ω :=
-      (le_div_iff₀ (hpos ω)).2 (by rwa [mul_comm])
-    rw [neg_div] at hquot
-    linarith
-  obtain ⟨g, hg, hmin⟩ := (isCompact_Icc.of_isClosed_subset hclosed hbounded).exists_isMinOn
-    hne hcont.continuousOn
+  have hbounded : K ⊆ wealthsFromGains G 0 ∩ Set.Ici L := by
+    refine fun k hk ↦ ⟨mem_wealthsFromGains_zero.2 hk.1, fun ω ↦ ?_⟩
+    have hp : 0 < P.real {ω} := ENNReal.toReal_pos (hP ω).ne' (measure_ne_top P _)
+    have hterm : P.real {ω} * exp (γ * (H ω - k ω)) ≤ F 0 := by
+      have hb : F k ≤ F 0 := hk.2
+      rw [hF k] at hb
+      exact (Finset.single_le_sum (f := fun i ↦ P.real {i} * exp (γ * (H i - k i)))
+        (fun _ _ ↦ mul_nonneg ENNReal.toReal_nonneg (exp_pos _).le)
+        (Finset.mem_univ ω)).trans hb
+    have hlow := (le_log_iff_exp_le (div_pos (integral_exp_mul_pos γ (H - 0)) hp)).2
+      ((le_div_iff₀ hp).2 (by simpa only [mul_comm] using hterm))
+    exact sub_le_comm.1 ((le_div_iff₀ hγ).2 (by rwa [mul_comm]))
+  obtain ⟨g, hg, hmin⟩ := ((isCompact_wealthsFromGains_inter_Ici hq hpos 0 L)
+    |>.of_isClosed_subset hclosed hbounded).exists_isMinOn hne hcont.continuousOn
   refine ⟨g, hg.1, fun k hk ↦ ?_⟩
   by_cases hk0 : F k ≤ F 0
   · exact hmin (show k ∈ K from ⟨hk, hk0⟩)
@@ -167,13 +135,12 @@ theorem existsUnique_entropicHedge_of_finite [IsProbabilityMeasure P]
   obtain ⟨g, hg, hm⟩ := exists_isMinOn_caraMoment (H := H) hP hq hpos hγ
   have hmin : IsMinOn (fun k ↦ entropicRisk (H - k) P γ) G g := by
     intro k hk
-    exact mul_le_mul_of_nonneg_left
-      (log_le_log (integral_exp_mul_pos γ (H - g)) (hm hk)) (inv_nonneg.2 hγ.le)
+    exact (entropicRisk_le_entropicRisk_iff hγ .of_finite .of_finite).2 (hm hk)
   refine ⟨g, ⟨hg, hmin⟩, fun k ⟨hk, hkmin⟩ ↦ ?_⟩
   exact eq_of_isMaxOn_expectedUtility (D := Set.univ) (strictConcaveOn_caraUtility hγ)
     (fun ω ↦ mul_pos (ENNReal.toReal_pos (hP ω).ne' (measure_ne_top P _)) (exp_pos _))
-    ⟨mem_wealthsFromGains_zero_iff.2 hk, fun _ ↦ Set.mem_univ _⟩
-    ⟨mem_wealthsFromGains_zero_iff.2 hg, fun _ ↦ Set.mem_univ _⟩
+    ⟨mem_wealthsFromGains_zero.2 hk, fun _ ↦ Set.mem_univ _⟩
+    ⟨mem_wealthsFromGains_zero.2 hg, fun _ ↦ Set.mem_univ _⟩
     (isMaxOn_cara_from_min_entropicRisk hγ hkmin) (isMaxOn_cara_from_min_entropicRisk hγ hmin)
 
 omit [Fintype Ω] in
@@ -200,7 +167,7 @@ theorem real_singleton_tilted_mem_pricingProbVectorsForGains
     rw [(hasDerivAt_caraUtility γ (g ω)).deriv]
     exact mul_pos hγ (exp_pos _)
   have hg' : g ∈ wealthsFromGains G 0 ∩ {k | ∀ ω, k ω ∈ Set.univ} :=
-    ⟨mem_wealthsFromGains_zero_iff.2 hg, fun _ ↦ Set.mem_univ _⟩
+    ⟨mem_wealthsFromGains_zero.2 hg, fun _ ↦ Set.mem_univ _⟩
   have hq := (isMaxOn_expectedUtility_iff_mem_pricingProbVectorsForGains
     (p := w) isOpen_univ (strictConcaveOn_caraUtility hγ).concaveOn hw hd hg').1
     (isMaxOn_cara_from_min_entropicRisk hγ hmin)
@@ -268,11 +235,8 @@ theorem existsUnique_max_caraUtility_wealth_of_finite
     exact ⟨k, hk, eq_sub_of_add_eq he⟩
   have heval (k : Ω → ℝ) :
       (∫ ω, caraUtility γ (X k ω) ∂P) =
-        - (exp (-γ * x) * ∫ ω, exp (γ * (H - k) ω) ∂P) := by
-    have he (ω : Ω) : -γ * X k ω = -γ * x + γ * (H - k) ω := by
-      simp only [X, Pi.add_apply, Pi.sub_apply]
-      ring
-    simp only [caraUtility, he, exp_add, integral_neg, integral_const_mul]
+        - (exp (-γ * x) * ∫ ω, exp (γ * (H - k) ω) ∂P) :=
+    integral_caraUtility_add_sub γ x k H
   have hiff (k : Ω → ℝ) : IsMaxOn (fun W ↦ ∫ ω, caraUtility γ (W ω) ∂P)
       {W | W + H ∈ wealthsFromGains G x} (X k) ↔
         IsMinOn (fun g ↦ entropicRisk (H - g) P γ) G k := by
@@ -280,9 +244,7 @@ theorem existsUnique_max_caraUtility_wealth_of_finite
         (∫ ω, caraUtility γ (X g ω) ∂P) ≤ (∫ ω, caraUtility γ (X k ω) ∂P) ↔
           entropicRisk (H - k) P γ ≤ entropicRisk (H - g) P γ := by
       rw [heval, heval, neg_le_neg_iff, mul_le_mul_iff_right₀ (exp_pos _)]
-      simp only [entropicRisk, mul_le_mul_iff_right₀ (inv_pos.2 hγ)]
-      exact (log_le_log_iff (integral_exp_mul_pos γ (H - k))
-        (integral_exp_mul_pos γ (H - g))).symm
+      exact (entropicRisk_le_entropicRisk_iff hγ .of_finite .of_finite).symm
     constructor
     · exact fun h g hg ↦ (hcmp g).1 (h (hX g hg))
     · intro h W hW
