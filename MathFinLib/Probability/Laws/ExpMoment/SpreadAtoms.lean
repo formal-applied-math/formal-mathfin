@@ -297,6 +297,7 @@ is at least that of the atoms. -/
 theorem tailExpMomentIndex_expSpreadLaw_le (hδ : ∀ n, 0 < δ n) :
     tailExpMomentIndex (expSpreadLaw w x δ) w ≤ tailExpMomentIndex (expAtomLaw w x) w := by
   refine iSup₂_le fun p hp ↦ le_iSup₂_of_le p (lt_of_le_of_lt ?_ hp) le_rfl
+  simp only [tailExpIntegral]
   rw [lintegral_expAtomLaw, lintegral_expSpreadLaw]
   exact mul_le_mul' le_rfl (tsum_mul_le_lintegral_expSpread hδ fun n y hy ↦
     lintegral_mono_set (Ioo_subset_Ioo_right hy.1.le))
@@ -328,8 +329,9 @@ theorem lintegral_tail_expSpreadLaw_lt_top (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ 
     (hx0 : ∀ n, 0 < x n) (hmono : MonotoneOn w (Ioi 0))
     (hratio : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, w (x n + δ n) ≤ (1 + ε) * w (x n)) {c : ℝ}
     (hδc : ∀ᶠ n in atTop, δ n ≤ rexp (-c * w (x n))) {q : ℝ} (hq0 : 0 ≤ q) (hqc : q < 1 + c)
-    (hfin : ∫⁻ y, (∫⁻ u in Ioo 0 y, ENNReal.ofReal (rexp (q * w u))) ∂expAtomLaw w x < ∞) :
-    ∫⁻ y, (∫⁻ u in Ioo 0 y, ENNReal.ofReal (rexp (q * w u))) ∂expSpreadLaw w x δ < ∞ := by
+    (hfin : tailExpIntegral (expAtomLaw w x) w q < ∞) :
+    tailExpIntegral (expSpreadLaw w x δ) w q < ∞ := by
+  simp only [tailExpIntegral] at hfin ⊢
   rw [lintegral_expAtomLaw_lt_top_iff hx] at hfin
   refine lintegral_expSpreadLaw_lt_top ((lintegral_expSpread_le_tsum_mul (c := fun n ↦
     (∫⁻ u in Ioo 0 (x n), ENNReal.ofReal (rexp (q * w u)))
@@ -445,7 +447,7 @@ theorem lintegral_tail_expSpreadLaw_eq_top (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ 
     (hx0 : ∀ n, 0 < x n) (hmono : MonotoneOn w (Ioi 0)) {c : ℝ}
     (hwide : ∃ᶠ n in atTop, rexp (-c * w (x n)) ≤ δ n) {q : ℝ} (hq0 : 0 ≤ q)
     (hcq : 1 + c < q) :
-    ∫⁻ y, (∫⁻ u in Ioo 0 y, ENNReal.ofReal (rexp (q * w u))) ∂expSpreadLaw w x δ = ∞ := by
+    tailExpIntegral (expSpreadLaw w x δ) w q = ∞ := by
   refine lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call (K := x) hmono
     (tendsto_atTop_of_natCast_add_one_le hx) (a := (expAtoms w x univ)⁻¹.toReal / 4)
     (div_pos (toReal_inv_expAtoms_univ_pos hx) (by norm_num)) hq0 hcq

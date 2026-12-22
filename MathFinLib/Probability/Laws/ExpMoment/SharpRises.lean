@@ -370,6 +370,7 @@ theorem exists_atoms_tailExpMomentIndex_ge (hmono : MonotoneOn w (Ioi 0))
   set p := max (q : ℝ) 1
   have hp1 : 1 ≤ p := le_max_right _ _
   have hpε : p < 1 + ε := max_lt hq' (by linarith)
+  simp only [tailExpIntegral]
   rw [lintegral_expAtomLaw_lt_top_iff hxw]
   refine (ENNReal.tsum_le_tsum fun n ↦ ?_).trans_lt
     ((ENNReal.ofReal_tsum_of_nonneg (fun n ↦ (exp_pos _).le)

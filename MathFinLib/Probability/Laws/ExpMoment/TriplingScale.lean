@@ -288,7 +288,8 @@ theorem expMomentIndex_law : expMomentIndex law scale = 1 :=
 scale is at most `(n + 1) · 3 ^ n`, a third of its value at the atom, except on the ramp, whose
 width `exp (−2 · scale (n + 1))` outweighs the height of the integrand there. -/
 theorem lintegral_tail_law_lt_top {p : ℝ} (hp0 : 0 ≤ p) (hp : p < 3) :
-    ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * scale y))) ∂law < ∞ := by
+    tailExpIntegral law scale p < ∞ := by
+  simp only [tailExpIntegral]
   rw [law, lintegral_expAtomLaw_lt_top_iff succ_le_scale_succ]
   have hδ : 0 < 3 - p := sub_pos.2 hp
   refine (ENNReal.tsum_le_tsum (g := fun n : ℕ ↦
