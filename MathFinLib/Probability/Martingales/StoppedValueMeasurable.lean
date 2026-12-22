@@ -12,8 +12,8 @@ public import Mathlib.Probability.Process.Stopping
 # Measurability of a process stopped on countably many dates
 
 An adapted process evaluated at a finite stopping time that takes countably many values is
-measurable for the σ-algebra of that stopping time. No regularity of the paths is needed, in contrast with
-`MeasureTheory.measurable_stoppedValue`, which assumes progressive measurability.
+measurable for the σ-algebra of that stopping time. No regularity of the paths is needed, in
+contrast with `MeasureTheory.measurable_stoppedValue`, which assumes progressive measurability.
 
 ## Main results
 
