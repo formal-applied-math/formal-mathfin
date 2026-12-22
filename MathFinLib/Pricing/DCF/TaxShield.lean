@@ -424,16 +424,16 @@ theorem taxShield_eq_debtChanges_withContinuation {Q : Measure Ω} [IsProbabilit
   dsimp [x]
   ring
 
-/-- Fernández's theorem (Fernández 2004, eq. (12); Fernández 2005, eq. (16a)).
-Under the valuation identity from `modiglianiMiller_withTaxes` and the
-interest-related tax difference from `firmIncomeTax_difference_of_isEMM`, the
-tax shield can be written using current debt market value and the discounted
-risk-neutral conditional expectations of future changes in
-that market value. The debt process is integrable, the current balance is
-known, and the terminal balance vanishes. Deterministic risk-free rates may
-vary by date. The differences are changes in balances, not additional issues
-of debt. No particular financing policy or separate formula for the tax base
-is imposed. -/
+/-- Fernández's theorem (Fernández 2004, eq. (12), and 2005, eq. (16a)).
+Assume the valuation identity in `modiglianiMiller_withTaxes` and the
+interest tax saving in `firmIncomeTax_difference_of_isEMM`. Debt is
+integrable, its current market value is known and its terminal value is zero.
+Deterministic risk-free rates may vary by date. No specific financing policy
+or tax base formula is required.
+The tax shield equals the tax rate times the sum of current debt and the
+discounted risk-neutral conditional expectations of changes in debt.
+See [Section 6 of the DCF guide](README.md#6-the-tax-shield-and-the-fernández-identity)
+for the derivation and a one-period example. -/
 theorem fernandezTheorem {Q : Measure Ω} [IsProbabilityMeasure Q] {F : Filtration ℕ m}
     {τ : ℝ → ℝ} {Bu Bl D Vu Vl : ℕ → Ω → ℝ} {r : ℕ → ℝ} {τ₀ : ℝ} {t T : ℕ}
     (ht : t ≤ T) (hr : ∀ i < T, 0 < 1 + r i)
@@ -578,10 +578,10 @@ theorem debtPolicyTransversality_iff_valuation {Q : Measure Ω} [IsProbabilityMe
   · intro h t
     exact (infinite_valuation_iff_conditional_transversality hC hD (hknown t) hr hstep).mp (h t)
 
-/-- Infinite-horizon Fernández identity for the tax shield. Transversality of
-debt removes the terminal debt residual, but does not assert convergence of
-either sum. If the tax shield converges to a finite limit, the discounted
-debt changes converge to that limit less the current tax-weighted debt. -/
+/-- Infinite-horizon Fernández identity. Debt transversality removes the terminal term.
+If the tax shield has a finite limit, current tax-weighted debt plus the discounted
+tax-weighted changes in debt converge to that limit.
+See [Section 6 of the DCF guide](README.md#6-the-tax-shield-and-the-fernández-identity). -/
 theorem fernandezTheorem_perpetual {Q : Measure Ω} [IsProbabilityMeasure Q]
     {F : Filtration ℕ m} {τ : ℝ → ℝ} {Bu Bl D : ℕ → Ω → ℝ}
     {r : ℕ → ℝ} {τ₀ : ℝ} {t : ℕ} {L : Ω → ℝ}
