@@ -49,11 +49,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Same cache key family as build.yml (manifest-keyed) — on a cache hit
-      # the inner `lake build` is an incremental no-op and the lint driver
-      # only pays the import load + the env-linter pass.
-      - name: Build / restore (elan + Mathlib cache + lake build)
+      - name: Lean, Mathlib and the compiled library
+        uses: ./.github/actions/lean-setup
+
+      - name: Build
         uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
 
       - name: Run the environment linters over the MathFinLib package
         # `lake lint` runs the configured lintDriver (batteries/runLinter) with
