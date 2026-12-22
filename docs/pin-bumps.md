@@ -57,16 +57,9 @@ The order is the one described in the header of
 
 ## Re-test the automation at each bump
 
-[`CLAUDE.md`](../CLAUDE.md) records two tool verdicts that depend on the Lean version. Re-test them
-when the pins move, and update the note if the answer changed:
-
-- **`grind`**: it does not close nonlinear real inequalities on the corpus sample, and the note says
-  to re-test this at each toolchain bump. The trials and the boundary are in
-  [`patterns.md`](patterns.md).
-- **`hammer`** (LeanHammer): the 2026-06-06 pilot verdict has expired, because the pilot ran one
-  Lean version off its target. The `hammer-retest` workflow takes the LeanHammer revision as an
-  input and must target the Lean version of the new pins. The procedure is in
-  [`hammer-pilot-2026-06-06.md`](hammer-pilot-2026-06-06.md).
+[`CLAUDE.md`](../CLAUDE.md) records a verdict that depends on the Lean version: **`grind`** does not
+close nonlinear real inequalities on the corpus sample. Re-test it when the pins move, and update
+the note if the answer changed. The trials and the boundary are in [`patterns.md`](patterns.md).
 
 ## The values review
 

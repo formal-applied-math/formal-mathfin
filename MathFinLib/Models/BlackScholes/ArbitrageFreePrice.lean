@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Models.BlackScholes.BlackScholesStockDelta
 public import MathFinLib.Models.BlackScholes.Price
-public import MathFinLib.Models.BlackScholes.PricingMeasureUnique
+public import MathFinLib.Models.BlackScholes.Completeness
 
 /-!
 # The Black–Scholes call price, superreplication, and the delta hedge
@@ -16,9 +16,8 @@ Under the Girsanov measure the Itô price agrees with the market's discounted
 stock almost surely at each fixed date through maturity. Its volatility gives the
 bracket measure for stock holdings. Under the same measure the superreplication
 cost over these holdings is the price, and the terminal delta hedge realizes it.
-Pricing measure uniqueness identifies the same call price
-under any pricing measure whose density relative to the Girsanov measure is in
-`L²`.
+All pricing measures agree on events known at maturity, so each gives the
+same canonical call value.
 
 ## Main results
 
@@ -47,9 +46,9 @@ open scoped NNReal ENNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {W : ℝ≥0 → Ω → ℝ}
 
-/-- The Black–Scholes call has one price under the pricing measures with an `L²` density
-relative to the Girsanov measure. Under the Girsanov measure the Itô price agrees almost surely
-with the discounted market stock at each fixed date through maturity. The canonical price is
+/-- The Black–Scholes call has one price under all pricing measures. Under the Girsanov
+measure the Itô price agrees almost surely with the discounted market stock at each fixed
+date through maturity. The canonical price is
 the terminal superreplication cost and the capital of the unique terminal replicating holding
 under that measure. Holdings are in bracket `L²`, and the replicating holding equals the delta
 almost everywhere for the bracket measure. -/
@@ -58,11 +57,7 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
     (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω)
     {S_0 K m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
     (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ))
-    {Q : Measure Ω} (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q)
-    (D : Lp ℝ 2 (constGirsanovMeasure hW hWmeas ((m - r) / σ) H))
-    (hD : ∀ᵐ ω ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H), 0 ≤ D ω)
-    (hQD : Q = (constGirsanovMeasure hW hWmeas ((m - r) / σ) H).withDensity
-      fun ω ↦ ENNReal.ofReal (D ω)) :
+    {Q : Measure Ω} (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q) :
     let θ := (m - r) / σ
     let Q₀ := constGirsanovMeasure hW hWmeas θ H
     letI : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ H
@@ -113,8 +108,7 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
       (by simp [hobs]) (by simp [call, europeanCall, Contract.dates])
       ).stronglyMeasurable.aestronglyMeasurable
   have hprice : M.price Q call = C :=
-    price_europeanCall_eq_bsCallPrice_of_isPricingMeasure_withDensity hW hWmeas hWcont hTH hS₀ hσ hT
-      hQ D hD hQD
+    price_europeanCall_eq_bsCallPrice_of_isPricingMeasure hW hWmeas hWcont hS₀ hσ hT hQ
   have hprice₀ : M.price Q₀ call = C :=
     price_europeanCall_eq_bsCallPrice hW hWmeas hTH hσ.ne' hT
   have hfil : M.𝓕 T = natFiltration hBm T :=

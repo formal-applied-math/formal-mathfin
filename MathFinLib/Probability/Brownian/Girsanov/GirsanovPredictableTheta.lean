@@ -56,6 +56,7 @@ integral `∫₀ᵘθds`), so no fresh predictable-progressive-measurability lem
   given such an approximating sequence.
 * `integral_ZTpred_eq_one`, `isProbabilityMeasure_predGirsanov`: `∫ Z_T = 1`, and `Q` is a
   probability measure, given such an approximating sequence.
+* `ZTpred_ae_eq_contDoleansExp_itoIntPred`: `ZTpred` is the Doléans density of `θ` itself, a.e.
 * `memLp_ZTpred_two`: `Z_T` is in `L²(μ)`, given such an approximating sequence.
 
 ## References
@@ -637,6 +638,21 @@ noncomputable def ZTpred (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : 
     Ω → ℝ :=
   contDoleansExp (itoIntPred hB T hBmeas hpred hbdd)
     (fun s ω ↦ ⇑(processToLpPredictable (μ := μ) T hBmeas hpred hbdd) (s, ω)) T
+
+include hB in
+/-- **The bounded density is the Doléans density of `θ` itself**, `μ`-a.e.: the representative `θ̂`
+in the quadratic variation of `ZTpred` is `θ` on almost every `ω`-slice. -/
+theorem ZTpred_ae_eq_contDoleansExp_itoIntPred (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) :
+    ZTpred hB T hBmeas hpred hbdd
+      =ᵐ[μ] contDoleansExp (itoIntPred hB T hBmeas hpred hbdd) θ T := by
+  filter_upwards [processToLpPredictable_ae_slice (μ := μ) T hBmeas hpred hbdd] with ω hω
+  have h : ∫ s in Set.Ioc (0 : ℝ≥0) T,
+        (processToLpPredictable (μ := μ) T hBmeas hpred hbdd (s, ω)) ^ 2 ∂timeMeasure
+      = ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure :=
+    integral_congr_ae (hω.mono fun s hs ↦ by simp only [hs])
+  simp only [ZTpred, contDoleansExp, h]
 
 /-- The predictable drift-corrected process `B^θ_u = B_u + driftContinuousMod θ̂ u` —
 `driftContinuousMod` is the genuinely-`𝓕`-adapted modification of the honest drift `∫₀ᵘθ ds`. -/

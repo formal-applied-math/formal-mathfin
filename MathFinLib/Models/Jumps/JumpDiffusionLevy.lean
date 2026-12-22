@@ -227,17 +227,18 @@ it and a filtration for which the process is a `JumpDiffusionProcess`. The space
 `ℝ≥0 → ℝ` with the Kolmogorov extension of the finite-dimensional laws built from the convolution
 semigroup `jumpDiffusionIncrementLaw` (`exists_hasIndepIncrements`), the process is the coordinate
 process minus its value at `0`, and the filtration is its natural one
-(`JumpDiffusionProcess.of_hasIndepIncrements`). No path regularity is claimed. -/
+(`JumpDiffusionProcess.of_hasIndepIncrements`). It starts at `0` on every path. No path regularity
+is claimed. -/
 theorem exists_jumpDiffusionProcess :
     ∃ (P : Measure (ℝ≥0 → ℝ)) (X : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ) (𝓕 : Filtration ℝ≥0 inferInstance),
-      IsProbabilityMeasure P ∧ JumpDiffusionProcess P 𝓕 X b σ Λ ν := by
+      IsProbabilityMeasure P ∧ JumpDiffusionProcess P 𝓕 X b σ Λ ν ∧ ∀ ω, X 0 ω = 0 := by
   obtain ⟨P, hP, hind, hlaw⟩ :=
     exists_hasIndepIncrements (isConvolutionSemigroup_jumpDiffusionIncrementLaw b σ Λ ν)
-  haveI := hP
+  have := hP
   have hX : ∀ t, Measurable fun ω : ℝ≥0 → ℝ ↦ ω t - ω 0 :=
     fun t ↦ by fun_prop
   refine ⟨P, _, _, hP, JumpDiffusionProcess.of_hasIndepIncrements hX
-    (funext fun ω ↦ sub_self (ω 0)) hind fun s t hst ↦ ?_⟩
+    (funext fun ω ↦ sub_self (ω 0)) hind fun s t hst ↦ ?_, fun ω ↦ sub_self (ω 0)⟩
   convert hlaw s t hst using 2
   ring
 

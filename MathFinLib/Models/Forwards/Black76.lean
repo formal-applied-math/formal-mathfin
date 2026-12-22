@@ -166,7 +166,7 @@ theorem black_futures_formula_atm {Ω : Type*} {mΩ : MeasurableSpace Ω}
   rw [black_futures_formula h r, hd2, hd1]
   linear_combination (-(Real.exp (-r * T) * F)) * Phi_add_Phi_neg (σ * Real.sqrt T / 2)
 
-/-! ## Black model for swaptions (folded from `Swaption.lean`)
+/-! ## Black model for swaptions
 
 A swaption with strike `K`, forward swap rate `F`, annuity `A`, vol `σ`,
 expiry `T` prices via the Black-76 formula scaled by the annuity numéraire.

@@ -602,7 +602,7 @@ the project now contains the most thoroughly formalized treatment of static vani
 ## the leaps (2026-05-23) — beyond the static world
 
 three "big leaps" pushed past the static ceiling. full narrative in
-[`leaps.md`](../leaps.md); per-theorem audit in [`coverage.md`](../coverage.md).
+`leaps.md` (in git history); per-theorem audit in [`coverage.md`](../coverage.md).
 
 - **leap 1 — static Girsanov.** the risk-neutral measure is now *derived* from
   the physical measure via an Esscher density (`GaussianGirsanov.lean`,

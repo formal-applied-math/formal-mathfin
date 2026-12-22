@@ -58,10 +58,12 @@ jobs:
       - name: Lean, Mathlib and the compiled library
         uses: ./.github/actions/lean-setup
 
-      # On a hit `lake build` has nothing to do and leanchecker only pays import loads.
+      # On a hit `lake build` has nothing to do and leanchecker only pays import loads. The linter
+      # runs in build.yml: a lint finding must not stop the replay.
       - name: Build
         uses: leanprover/lean-action@v1
         with:
+          lint: "false"
           use-mathlib-cache: "false"
           use-github-cache: "false"
 

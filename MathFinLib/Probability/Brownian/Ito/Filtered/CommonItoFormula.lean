@@ -14,12 +14,12 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonCovariationL2
 For an `ι`-indexed continuous Itô process driven by a finite Brownian family `B : J → …` on a
 common filtration `ℱ` (`IsBrownianFamily`),
 
-  `Yⁱ_t = yⁱ + ∫₀ᵗ aⁱ ds + ∑ⱼ ∫₀ᵗ bⁱʲ dBⱼ`,
+  `Yⁱ_t = yⁱ(ω) + ∫₀ᵗ aⁱ ds + ∑ⱼ ∫₀ᵗ bⁱʲ dBⱼ`,
 
 and a `C²` function `f` with bounded first and second derivatives and uniformly continuous
 second derivative,
 
-  `f(Y_T) = f(y) + ∫₀ᵀ (∑ᵢ ∂ᵢf(Y) aⁱ + ½ ∑ᵢₖ ∂ᵢₖf(Y) ∑ⱼ bⁱʲbᵏʲ) ds
+  `f(Y_T) = f(y(ω)) + ∫₀ᵀ (∑ᵢ ∂ᵢf(Y) aⁱ + ½ ∑ᵢₖ ∂ᵢₖf(Y) ∑ⱼ bⁱʲbᵏʲ) ds
       + ∑ᵢ ∑ⱼ ∫₀ᵀ ∂ᵢf(Y) bⁱʲ dBⱼ`   a.s.
 
 The proof is by uniform partitions: telescoping, second-order Taylor expansion with a
@@ -35,12 +35,14 @@ cross-variation (`tendsto_covariation_same_L2`, `tendsto_covariation_cross_L2`).
 * `pd2`
 * `ItoTest`
 * `itoFamilyMod`
-* `ItoProc`
+* `ItoProcFrom`: a finite-dimensional state with a possibly random starting point.
+* `ItoProc`: the deterministic-start interface.
 
 ## Main results
 
 * `tendsto_rs_family`
 * `tendsto_cov_family`
+* `ito_formula_from`
 * `ito_formula`
 
 ## Source
@@ -761,7 +763,7 @@ lemma itoContinuousMod_zero_ae (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, itoContinuousMod T hW.measurable_eval φ 0 ω = 0 := by
   have h1 := itoContinuousMod_modification hW T hW.measurable_eval hWc φ (zero_le : (0 : ℝ≥0) ≤ T)
-  rw [CommonProcessGeneral.itoProcessCLM_zero_time hW T hW.measurable_eval φ] at h1
+  rw [CommonProcessGeneral.itoProcessCLM_zero_time hW T φ] at h1
   filter_upwards [h1, Lp.coeFn_zero (E := ℝ) (p := 2) (μ := μ)] with ω e1 e2
   rw [e1, e2, Pi.zero_apply]
 
@@ -843,6 +845,30 @@ lemma itoFamilyMod_zero_ae (hB : IsBrownianFamily B ℱ μ)
     (φ m)] with ω h
   exact Finset.sum_eq_zero fun m _ ↦ h m
 
+/-- A continuous Itô process started from `y i ω` on the supplied filtration. The process
+starts at `y` almost surely when the drivers have continuous paths, so `y` has a time-zero
+measurable version (`ItoProcFrom.initial_ae`). Each diffusion coefficient represents its
+corresponding predictable `L²` kernel. -/
+structure ItoProcFrom {ι : Type*} (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
+    (Y : ι → ℝ≥0 → Ω → ℝ) (y : ι → Ω → ℝ) (a : ι → ℝ≥0 → Ω → ℝ)
+    (b : ι → J → ℝ≥0 → Ω → ℝ) (φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Prop where
+  proc : ∀ i, ContProcess ℱ μ T (Y i)
+  drift : ∀ᵐ ω ∂μ, ∀ i, ContinuousOn (fun t ↦ a i t ω) (Set.Icc 0 T)
+  diff : ∀ i j, ContProcess ℱ μ T (b i j)
+  ker : ∀ i j, ⇑(φ i j) =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ b i j p.1 p.2
+  eq : ∀ᵐ ω ∂μ, ∀ i, ∀ t ≤ T, Y i t ω = y i ω + ∫ s in Set.Ioc 0 t, a i s ω ∂leb
+    + itoFamilyMod hB T (φ i) t ω
+
+/-- The starting point has the adapted time-zero value of the state as a version. -/
+theorem ItoProcFrom.initial_ae {ι : Type*} {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0}
+    {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
+    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
+    (hY : ItoProcFrom hB T Y y a b φ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
+    (i : ι) : Y i 0 =ᵐ[μ] y i := by
+  filter_upwards [hY.eq, itoFamilyMod_zero_ae hB hBc T (φ i)] with ω hEq hZero
+  rw [hEq i 0 zero_le, Set.Ioc_self, Measure.restrict_empty, integral_zero_measure, hZero, add_zero,
+    add_zero]
+
 /-- An `ι`-indexed continuous Itô process driven by the Brownian family `B`:
 `Yⁱ_t = yⁱ + ∫₀ᵗ aⁱ ds + ∑ⱼ ∫₀ᵗ bⁱʲ dBⱼ` for all `t ≤ T`, almost surely, the integrals being
 those of the `L²` kernels `φⁱʲ` represented by the continuous adapted processes `bⁱʲ`. -/
@@ -855,6 +881,14 @@ structure ItoProc {ι : Type*} (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
   ker : ∀ i j, ⇑(φ i j) =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ b i j p.1 p.2
   eq : ∀ᵐ ω ∂μ, ∀ i, ∀ t ≤ T, Y i t ω = y i + ∫ s in Set.Ioc 0 t, a i s ω ∂leb
     + itoFamilyMod hB T (φ i) t ω
+
+/-- Regard a deterministic-start Itô process as a process with the corresponding constant
+initial random variable. -/
+theorem ItoProc.toFrom {ι : Type*} {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0}
+    {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
+    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
+    (hY : ItoProc hB T Y y a b φ) : ItoProcFrom hB T Y (fun i _ ↦ y i) a b φ :=
+  ⟨hY.proc, hY.drift, hY.diff, hY.ker, hY.eq⟩
 
 /-- Time integrals of `w h₁ h₂` are integrable. -/
 lemma integrable_timeIntegral_mul (T : ℝ≥0) {w h₁ h₂ : ℝ≥0 → Ω → ℝ} {C₀ : ℝ}
@@ -1063,23 +1097,25 @@ section Main
 variable [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ}
   {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
 
-/-- **Itô's formula for a finite state driven by a Brownian family** (terminal time `T`). For an
+/-- **Itô's formula for a finite-dimensional state driven by a Brownian family** (terminal time `T`,
+with a possibly random start). For an
 `ι`-indexed continuous Itô process `Y` driven by the Brownian family `B` and a test function `f`,
 almost surely
 
-  `f(Y_T) = f(y) + ∫₀ᵀ (∑ᵢ ∂ᵢf(Y) aⁱ + ½ ∑ᵢₖ ∂ᵢₖf(Y) ∑ⱼ bⁱʲ bᵏʲ) ds
+  `f(Y_T) = f(y(ω)) + ∫₀ᵀ (∑ᵢ ∂ᵢf(Y) aⁱ + ½ ∑ᵢₖ ∂ᵢₖf(Y) ∑ⱼ bⁱʲ bᵏʲ) ds
       + ∑ᵢ ∑ⱼ ∫₀ᵀ ∂ᵢf(Y) bⁱʲ dBⱼ`. -/
-theorem ito_formula {ι : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq J]
+theorem ito_formula_from {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
-    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
+    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂) :
-    ∀ᵐ ω ∂μ, f (fun i ↦ Y i T ω) = f y
+    (hY : ItoProcFrom hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂) :
+    ∀ᵐ ω ∂μ, f (fun i ↦ Y i T ω) = f (fun i ↦ y i ω)
       + ∫ s in Set.Ioc 0 T, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
           + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
               * ∑ m, b i m s ω * b k m s ω) ∂leb
       + ∑ i, ∑ m, itoIntegralCLMT (hB.filtered m) T (mulKernel T (goodProcess_pd hY.proc hf i).pred
           (goodProcess_pd hY.proc hf i).bdd (φ i m)) ω := by
+  classical
   obtain ⟨ns, hns, hae⟩ := exists_subseq_ae_of_integral_abs_fintype (μ := μ)
     (κ := ι ⊕ (ι × ι) ⊕ ι)
     (F := Sum.elim (fun i n ω ↦ ∑ j ∈ Finset.range n, pd f i (fun l ↦ Y l (unifPart T n j) ω)
@@ -1140,7 +1176,7 @@ theorem ito_formula {ι : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq J]
     intro i
     refine (tendsto_sub_nhds_zero_iff.mp (hωF (Sum.inr (Sum.inr i)))).congr fun m ↦ ?_
     exact Finset.sum_congr rfl fun j _ ↦ by rw [one_mul]
-  have key := ito_assembly (T := T) hf (y := y) (Y := fun t l ↦ Y l t ω)
+  have key := ito_assembly (T := T) hf (y := fun i ↦ y i ω) (Y := fun t l ↦ Y l t ω)
     (M := fun i t ↦ itoFamilyMod hB T (φ i) t ω) (a := fun i s ↦ a i s ω)
     hωeq hωa hωM hωY hω0M hns hRS hQ hQ1
   have hYv : ContinuousOn (fun t l ↦ Y l t ω) (Set.Icc 0 T) := continuousOn_pi.mpr hωY
@@ -1165,6 +1201,25 @@ theorem ito_formula {ι : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq J]
   rw [hint]
   simp only [timeMeasureT] at key
   linear_combination key
+
+/-- Itô's formula at terminal time `T` for a finite-dimensional state driven by a Brownian
+family. For an `ι`-indexed continuous Itô process `Y` driven by `B` and a test function `f`,
+almost surely
+
+  `f(Y_T) = f(y) + ∫₀ᵀ (∑ᵢ ∂ᵢf(Y) aⁱ + ½ ∑ᵢₖ ∂ᵢₖf(Y) ∑ⱼ bⁱʲ bᵏʲ) ds
+      + ∑ᵢ ∑ⱼ ∫₀ᵀ ∂ᵢf(Y) bⁱʲ dBⱼ`. -/
+theorem ito_formula {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
+    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
+    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
+    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂) :
+    ∀ᵐ ω ∂μ, f (fun i ↦ Y i T ω) = f y
+      + ∫ s in Set.Ioc 0 T, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
+          + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
+              * ∑ m, b i m s ω * b k m s ω) ∂leb
+      + ∑ i, ∑ m, itoIntegralCLMT (hB.filtered m) T (mulKernel T (goodProcess_pd hY.proc hf i).pred
+          (goodProcess_pd hY.proc hf i).bdd (φ i m)) ω :=
+  ito_formula_from hB hBc hY.toFrom hf
 
 end Main
 

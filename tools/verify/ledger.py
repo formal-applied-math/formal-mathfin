@@ -56,8 +56,8 @@ PIN_FILES = ("lean-toolchain", "lake-manifest.json")
 # the corpus. Substantive pins (mathlib, BrownianMotion, batteries, …) still
 # restale everything, as they must.
 # `Hammer`/`Duper`/`auto`/`premise-selection` are the LeanHammer cluster:
-# authoring-time scouts (CLAUDE.md values gate), imported only by pilot files
-# under tests/, never by MathFinLib modules or benchmark snippets.
+# authoring-time scouts (CLAUDE.md values gate), not in the manifest and never
+# imported by MathFinLib modules or benchmark snippets.
 PIN_EXCLUDED_PACKAGES = frozenset({
     "LeanArchitect", "Hammer", "Duper", "auto", "«premise-selection»",
 })

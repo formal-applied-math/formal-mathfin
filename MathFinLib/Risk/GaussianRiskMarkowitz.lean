@@ -6,16 +6,26 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Risk.GaussianExpectedShortfall
+public import MathFinLib.Risk.LawInvariance
 public import MathFinLib.Risk.VaRSuperadditivity
 public import MathFinLib.Choice.Portfolio.CovariancePSD
 public import MathFinLib.Choice.Portfolio.Equicorrelation
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 /-!
-# For Gaussian risk factors, VaR and ES rank portfolios as Markowitz does
+# For Gaussian losses, law-invariant homogeneous risk measures rank portfolios as Markowitz does
 
-Value-at-risk and expected shortfall are translation invariant, positively homogeneous and law
-invariant (`Risk/ValueAtRisk.lean`). Those three properties alone already give the
+Let `ρ` be law invariant, cash additive and positively homogeneous, and let `κ` be its value on a
+standard normal loss. For a Gaussian vector `X` of risk-factor changes, singular covariance
+included,
+
+  `ρ(⟨w, X⟩) = ∑ wᵢ E Xᵢ + √(wᵀ Σ w) · κ`   (`IsLawInvariant.portfolio_gaussian`).
+
+So when `κ > 0`, minimizing `ρ` over portfolios of equal mean loss is minimizing variance.
+Value-at-risk (`κ = Φ⁻¹(α)`) and expected shortfall are the two instances used below; neither
+monotonicity nor subadditivity is needed.
+
+Across probability spaces, VaR and ES satisfy the
 **location–scale principle**: a loss whose law is that of `m + s Z` (`s ≥ 0`) has
 
   `VaR_α = m + s · VaR_α(Z)`   and   `ES_α = m + s · ES_α(Z)`
@@ -26,10 +36,10 @@ risk is positive (`valueAtRisk_le_iff_of_map_eq_affine`,
 `expectedShortfall_le_iff_of_map_eq_affine`).
 
 A Gaussian vector of risk-factor changes `X = (X₁, …, X_d)` makes every linear portfolio loss
-`⟨w, X⟩ = ∑ wᵢ Xᵢ` a member of one such family. The loss is Gaussian (`HasGaussianLaw.map_fun`),
-its mean is `∑ wᵢ E Xᵢ`, and its variance is the Markowitz double sum `wᵀ Σ w` of the covariance
-kernel (`hasLaw_portfolio_gaussianReal`). The variance identification is the self-dot identity of
-`Choice/Portfolio/CovariancePSD.lean`. Hence
+`⟨w, X⟩ = ∑ wᵢ Xᵢ` a member of the normal location–scale family. The loss is Gaussian
+(`HasGaussianLaw.map_fun`), its mean is `∑ wᵢ E Xᵢ`, and its variance is the Markowitz double sum
+`wᵀ Σ w` of the covariance kernel (`hasLaw_portfolio_gaussianReal`). The variance identification
+is the self-dot identity of `Choice/Portfolio/CovariancePSD.lean`. Hence
 
   `VaR_α(⟨w, X⟩) = ∑ wᵢ E Xᵢ + √(wᵀ Σ w) · Φ⁻¹(α)`   (`valueAtRisk_portfolio_gaussian`).
 
@@ -59,9 +69,14 @@ of `Z` at the level in question. This file verifies both inputs for the Gaussian
   location–scale family and at equal means, the risk measures order losses by scale.
 * `hasGaussianLaw_portfolio_pair`: two portfolio losses of a Gaussian vector are jointly Gaussian.
 * `hasLaw_portfolio_gaussianReal`: `⟨w, X⟩ ~ N(∑ wᵢ E Xᵢ, wᵀ Σ w)` for a Gaussian vector `X`.
+* `IsLawInvariant.eq_of_hasGaussianLaw`, `IsLawInvariant.portfolio_gaussian`: a law-invariant,
+  cash-additive, positively homogeneous functional of a Gaussian loss is its mean plus its
+  standard deviation times the functional's value on a standard normal loss.
+* `portfolio_le_iff_of_meanStdDev`, `isMinOn_iff_isMinOn_dotProduct_mulVec_of_meanStdDev`: such an
+  objective with a positive coefficient ranks equal-mean portfolios by variance.
 * `valueAtRisk_portfolio_gaussian`, `expectedShortfall_portfolio_gaussian`: the closed forms.
-* `valueAtRisk_portfolio_le_iff`, `expectedShortfall_portfolio_le_iff`: among equal-mean portfolios,
-  variance determines the order of VaR above the median and ES throughout `(0, 1)`.
+* `valueAtRisk_portfolio_le_iff`, `expectedShortfall_portfolio_le_iff`: among equal-mean
+  portfolios, variance determines the order of VaR above the median and ES throughout `(0, 1)`.
 * `isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec`,
   `isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec`: VaR- and ES-optimal portfolios are the
   Markowitz portfolios.
@@ -75,7 +90,7 @@ of `Z` at the level in question. This file verifies both inputs for the Gaussian
 ## References
 
 * [A. J. McNeil, R. Frey and P. Embrechts, *Quantitative Risk Management: Concepts, Techniques and
-  Tools*][McNeilFreyEmbrechts], Section 8.2
+  Tools*][McNeilFreyEmbrechts], Section 8.3
 * [*QRM Exercise Book*][QRMExerciseBook], Ex. 8.4, 8.6 (VaR) and 8.17 (normal ES formula)
 
 ## Tags
@@ -205,13 +220,57 @@ lemma map_portfolio_eq_affine (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (w 
   ext z
   ring
 
-/-- **VaR of a Gaussian portfolio**: `VaR_α(∑ wᵢ Xᵢ) = ∑ wᵢ E Xᵢ + √(wᵀ Σ w) · Φ⁻¹(α)`. -/
-theorem valueAtRisk_portfolio_gaussian (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (w : ι → ℝ)
-    (hα : α ∈ Ioo 0 1) :
-    valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α =
-      ∑ i, w i * P[X i] + √(w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) * PhiInv α := by
+/-! ### Every law-invariant, cash-additive, positively homogeneous risk functional -/
+
+/-- **A Gaussian loss under a law-invariant risk functional**: let `ρ` be law invariant, cash
+additive and positively homogeneous on the integrable losses, and let `κ` be its value on every
+standard normal loss on `(Ω, P)`. Then a Gaussian loss `L` has `ρ(L) = E L + sd(L) κ`. A
+degenerate `L` is allowed, and no standard normal loss has to exist on `(Ω, P)`. -/
+theorem IsLawInvariant.eq_of_hasGaussianLaw {ρ : (Ω → ℝ) → ℝ} {κ : ℝ} {L : Ω → ℝ}
+    (hρ : IsLawInvariant P ρ)
+    (hcash : ∀ L, Integrable L P → ∀ c : ℝ, ρ (fun ω ↦ L ω + c) = ρ L + c)
+    (hhom : ∀ L, Integrable L P → ∀ c : ℝ, 0 ≤ c → ρ (fun ω ↦ c * L ω) = c * ρ L)
+    (hκ : ∀ Z, HasLaw Z (gaussianReal 0 1) P → ρ Z = κ) (hL : HasGaussianLaw L P) :
+    ρ L = P[L] + √Var[L; P] * κ := by
+  have := hL.isProbabilityMeasure
+  rcases (variance_nonneg L P).eq_or_lt with hv | hv
+  · rw [← hv, Real.sqrt_zero, zero_mul, add_zero, hρ.eq_of_map_eq_affine hcash hhom
+      hL.aemeasurable (integrable_zero Ω ℝ P) le_rfl (m := P[L]) (Measure.map_congr ?_),
+      zero_mul, add_zero]
+    filter_upwards [ae_eq_integral_of_variance_eq_zero hL.memLp_two hv.symm] with ω hω
+    simpa using hω
+  set s := √Var[L; P] with hs
+  have hs0 : s ≠ 0 := (Real.sqrt_pos.2 hv).ne'
+  set Z : Ω → ℝ := fun ω ↦ s⁻¹ * (L ω + -P[L]) with hZdef
+  have hlaw : HasLaw Z (gaussianReal 0 1) P := by
+    have h := gaussianReal_const_mul (gaussianReal_add_const
+      (⟨hL.aemeasurable, hL.map_eq_gaussianReal⟩ : HasLaw L _ P) (-P[L])) s⁻¹
+    have hvar : NNReal.mk (s⁻¹ ^ 2) (sq_nonneg _) * Var[L; P].toNNReal = 1 := by
+      ext
+      rw [NNReal.coe_mul, NNReal.coe_mk, Real.coe_toNNReal _ hv.le, inv_pow, hs,
+        Real.sq_sqrt hv.le, NNReal.coe_one, inv_mul_cancel₀ hv.ne']
+    rwa [add_neg_cancel, mul_zero, hvar] at h
+  rw [← hκ Z hlaw]
+  refine hρ.eq_of_map_eq_affine hcash hhom hL.aemeasurable
+    (((hL.integrable.add (integrable_const _)).const_mul _)) (Real.sqrt_nonneg _)
+    (congrArg (P.map ·) (funext fun ω ↦ ?_))
+  rw [hZdef, mul_inv_cancel_left₀ hs0, neg_add_cancel_right]
+
+/-- **A Gaussian portfolio under a law-invariant risk functional**: for a Gaussian vector `X`,
+`ρ(∑ wᵢ Xᵢ) = ∑ wᵢ E Xᵢ + √(wᵀ Σ w) κ`, where `κ` is the value of `ρ` on standard normal
+losses. The covariance `Σ` may be singular. Value-at-risk (`valueAtRisk_portfolio_gaussian`) and
+expected shortfall (`expectedShortfall_portfolio_gaussian`) are instances. -/
+theorem IsLawInvariant.portfolio_gaussian {ρ : (Ω → ℝ) → ℝ} {κ : ℝ} (hρ : IsLawInvariant P ρ)
+    (hcash : ∀ L, Integrable L P → ∀ c : ℝ, ρ (fun ω ↦ L ω + c) = ρ L + c)
+    (hhom : ∀ L, Integrable L P → ∀ c : ℝ, 0 ≤ c → ρ (fun ω ↦ c * L ω) = c * ρ L)
+    (hκ : ∀ Z, HasLaw Z (gaussianReal 0 1) P → ρ Z = κ)
+    (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (w : ι → ℝ) :
+    ρ (fun ω ↦ ∑ i, w i * X i ω) =
+      ∑ i, w i * P[X i] + √(w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) * κ := by
   have := hX.isProbabilityMeasure
-  rw [valueAtRisk_eq_quantile (hasLaw_portfolio_gaussianReal hX w), quantile_gaussianReal _ _ hα,
+  have hL := hasLaw_portfolio_gaussianReal hX w
+  rw [hρ.eq_of_hasGaussianLaw hcash hhom hκ (hasGaussianLaw_portfolio_pair hX w w).fst,
+    hL.integral_eq, hL.variance_eq, integral_id_gaussianReal, variance_id_gaussianReal,
     Real.coe_toNNReal _ (dotProduct_mulVec_gaussian_nonneg hX w)]
 
 /-- The VaR of the standard normal law is `Φ⁻¹(α)`. -/
@@ -219,14 +278,58 @@ lemma valueAtRisk_id_gaussianReal (α : ℝ) :
     valueAtRisk id (gaussianReal 0 1) α = PhiInv α := by
   rw [valueAtRisk, Measure.map_id, PhiInv]
 
+/-- **VaR of a Gaussian portfolio**: `VaR_α(∑ wᵢ Xᵢ) = ∑ wᵢ E Xᵢ + √(wᵀ Σ w) · Φ⁻¹(α)`. -/
+theorem valueAtRisk_portfolio_gaussian (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (w : ι → ℝ)
+    (hα : α ∈ Ioo 0 1) :
+    valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α =
+      ∑ i, w i * P[X i] + √(w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) * PhiInv α :=
+  have := hX.isProbabilityMeasure
+  (isLawInvariant_valueAtRisk α).portfolio_gaussian
+    (fun _ hL m ↦ valueAtRisk_add_const hL.aemeasurable hα m)
+    (fun _ hL _ hc ↦ valueAtRisk_const_mul hL.aemeasurable hα hc)
+    (fun _ hZ ↦ valueAtRisk_eq_quantile hZ) hX w
+
 /-- **ES of a Gaussian portfolio**: `ES_α(∑ wᵢ Xᵢ) = ∑ wᵢ E Xᵢ + √(wᵀ Σ w) · ES_α(N(0, 1))`. -/
 theorem expectedShortfall_portfolio_gaussian (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P)
     (w : ι → ℝ) (hα : α ∈ Ioo 0 1) :
     expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α =
       ∑ i, w i * P[X i] + √(w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) *
         expectedShortfall id (gaussianReal 0 1) α :=
-  expectedShortfall_of_map_eq_affine IsGaussian.integrable_id (Real.sqrt_nonneg _)
-    (map_portfolio_eq_affine hX w) hα
+  have := hX.isProbabilityMeasure
+  (isLawInvariant_expectedShortfall α).portfolio_gaussian
+    (fun _ hL m ↦ expectedShortfall_add_const hL hα m)
+    (fun _ hL _ hc ↦ expectedShortfall_const_mul hL hα hc)
+    (fun _ hZ ↦ expectedShortfall_congr_map (hZ.map_eq.trans Measure.map_id.symm) α) hX w
+
+/-! ### Mean–standard-deviation objectives rank equal-mean portfolios by variance -/
+
+/-- Let `F w = ∑ wᵢ E Xᵢ + √(wᵀ Σ w) κ` with `κ > 0`, as for every law-invariant risk functional
+positive on standard normal losses (`IsLawInvariant.portfolio_gaussian`). Among portfolios with
+the same expected loss, `F` orders portfolios as the variance does. -/
+theorem portfolio_le_iff_of_meanStdDev [IsFiniteMeasure P] (hX : ∀ i, MemLp (X i) 2 P)
+    {F : (ι → ℝ) → ℝ} {κ : ℝ}
+    (hF : ∀ w, F w =
+      ∑ i, w i * P[X i] + √(w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) * κ)
+    (hκ : 0 < κ) {w w' : ι → ℝ} (hmean : ∑ i, w i * P[X i] = ∑ i, w' i * P[X i]) :
+    F w ≤ F w' ↔
+      w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w) ≤
+        w' ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w') := by
+  rw [hF, hF, hmean, add_le_add_iff_left, mul_le_mul_iff_left₀ hκ,
+    Real.sqrt_le_sqrt_iff (dotProduct_mulVec_covariance_nonneg w' X hX)]
+
+/-- On a set of portfolios with a common expected loss, a mean–standard-deviation objective with
+`κ > 0` and the Markowitz variance have the same minimizers. -/
+theorem isMinOn_iff_isMinOn_dotProduct_mulVec_of_meanStdDev
+    [IsFiniteMeasure P] (hX : ∀ i, MemLp (X i) 2 P) {F : (ι → ℝ) → ℝ} {κ : ℝ}
+    (hF : ∀ w, F w =
+      ∑ i, w i * P[X i] + √(w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) * κ)
+    (hκ : 0 < κ) {S : Set (ι → ℝ)} {c : ℝ} (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c)
+    {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :
+    IsMinOn F S w₀ ↔
+      IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ := by
+  simp only [isMinOn_iff]
+  exact forall₂_congr fun w hw ↦
+    portfolio_le_iff_of_meanStdDev hX hF hκ ((hS w₀ hw₀).trans (hS w hw).symm)
 
 /-- Above the median the standard normal VaR is positive. -/
 lemma zero_lt_valueAtRisk_id_gaussianReal (hα : α ∈ Ioo (1 / 2) 1) :
@@ -242,13 +345,11 @@ theorem valueAtRisk_portfolio_le_iff (hX : HasGaussianLaw (fun ω ↦ (X · ω))
     (hmean : ∑ i, w i * P[X i] = ∑ i, w' i * P[X i]) :
     valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α ≤ valueAtRisk (fun ω ↦ ∑ i, w' i * X i ω) P α ↔
       w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w) ≤
-        w' ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w') := by
-  have h' := map_portfolio_eq_affine hX w'
-  rw [← hmean] at h'
-  rw [valueAtRisk_le_iff_of_map_eq_affine IsGaussian.integrable_id.aemeasurable
-    (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (map_portfolio_eq_affine hX w) h'
-    ⟨by linarith [hα.1], hα.2⟩ (zero_lt_valueAtRisk_id_gaussianReal hα),
-    Real.sqrt_le_sqrt_iff (dotProduct_mulVec_gaussian_nonneg hX w')]
+        w' ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w') :=
+  have := hX.isProbabilityMeasure
+  portfolio_le_iff_of_meanStdDev (fun i ↦ (hX.eval i).memLp_two)
+    (fun w ↦ valueAtRisk_portfolio_gaussian hX w ⟨by linarith [hα.1], hα.2⟩)
+    (valueAtRisk_id_gaussianReal α ▸ zero_lt_valueAtRisk_id_gaussianReal hα) hmean
 
 /-- **ES analogue of QRM Exercise 8.6**: among Gaussian portfolios with the same expected
 loss, ES at any level in `(0, 1)` orders portfolios exactly as the Markowitz variance does. -/
@@ -258,13 +359,11 @@ theorem expectedShortfall_portfolio_le_iff (hX : HasGaussianLaw (fun ω ↦ (X �
     expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α ≤
         expectedShortfall (fun ω ↦ ∑ i, w' i * X i ω) P α ↔
       w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w) ≤
-        w' ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w') := by
-  have h' := map_portfolio_eq_affine hX w'
-  rw [← hmean] at h'
-  rw [expectedShortfall_le_iff_of_map_eq_affine IsGaussian.integrable_id (Real.sqrt_nonneg _)
-    (Real.sqrt_nonneg _) (map_portfolio_eq_affine hX w) h' hα
-    (zero_lt_expectedShortfall_id_gaussianReal hα),
-    Real.sqrt_le_sqrt_iff (dotProduct_mulVec_gaussian_nonneg hX w')]
+        w' ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w') :=
+  have := hX.isProbabilityMeasure
+  portfolio_le_iff_of_meanStdDev (fun i ↦ (hX.eval i).memLp_two)
+    (fun w ↦ expectedShortfall_portfolio_gaussian hX w hα)
+    (zero_lt_expectedShortfall_id_gaussianReal hα) hmean
 
 /-- **VaR-optimal portfolios are Markowitz portfolios** (QRM Exercise 8.6): on any set of
 admissible weights sharing a common expected loss, a portfolio minimizes VaR at a level
@@ -273,10 +372,11 @@ theorem isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec (hX : HasGaussianLaw (
     (hα : α ∈ Ioo (1 / 2) 1) {S : Set (ι → ℝ)} {c : ℝ} (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c)
     {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :
     IsMinOn (fun w ↦ valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔
-      IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ := by
-  simp only [isMinOn_iff]
-  exact forall₂_congr fun w hw ↦
-    valueAtRisk_portfolio_le_iff hX hα ((hS w₀ hw₀).trans (hS w hw).symm)
+      IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ :=
+  have := hX.isProbabilityMeasure
+  isMinOn_iff_isMinOn_dotProduct_mulVec_of_meanStdDev (fun i ↦ (hX.eval i).memLp_two)
+    (fun w ↦ valueAtRisk_portfolio_gaussian hX w ⟨by linarith [hα.1], hα.2⟩)
+    (valueAtRisk_id_gaussianReal α ▸ zero_lt_valueAtRisk_id_gaussianReal hα) hS hw₀
 
 /-- **ES-optimal portfolios are Markowitz portfolios**: on any set of
 admissible weights sharing a common expected loss, a portfolio minimizes ES at a level
@@ -285,10 +385,11 @@ theorem isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec
     (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo 0 1) {S : Set (ι → ℝ)} {c : ℝ}
     (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c) {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :
     IsMinOn (fun w ↦ expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔
-      IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ := by
-  simp only [isMinOn_iff]
-  exact forall₂_congr fun w hw ↦
-    expectedShortfall_portfolio_le_iff hX hα ((hS w₀ hw₀).trans (hS w hw).symm)
+      IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ :=
+  have := hX.isProbabilityMeasure
+  isMinOn_iff_isMinOn_dotProduct_mulVec_of_meanStdDev (fun i ↦ (hX.eval i).memLp_two)
+    (fun w ↦ expectedShortfall_portfolio_gaussian hX w hα)
+    (zero_lt_expectedShortfall_id_gaussianReal hα) hS hw₀
 
 /-- **VaR is subadditive on Gaussian portfolio losses** (QRM Exercise 8.4): on the linear space
 `{∑ wᵢ Xᵢ}` of a Gaussian vector, `VaR_α(L + L') ≤ VaR_α(L) + VaR_α(L')` at every level

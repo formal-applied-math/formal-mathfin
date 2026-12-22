@@ -37,7 +37,7 @@ open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
       MathFinLib.FilteredIto.CommonRiemann MathFinLib.FilteredIto.CommonCovariation
 open scoped NNReal ENNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] [DecidableEq J] {B : J → ℝ≥0 → Ω → ℝ}
+    {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
 local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 
 /-- Itô's formula for a finite state driven by a Brownian family, written using the stochastic

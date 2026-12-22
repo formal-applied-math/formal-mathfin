@@ -182,7 +182,7 @@ Then the following statements are equivalent:
 
 For the first implication, divide the converging finite payment sums by the current nonzero cash flow. The ratios are limits of deterministic sums. The one-step cancellation in Section 3 gives statement 3, and iterated conditioning gives statement 4. The cutoff argument brings us back to P-transversality. Without Q-transversality the last step would lack its premise.
 
-*Lean:* [`valuation_eq_iff_conditional_transversality`](DCFValueUniqueness.lean#L51) · [`riskNeutral_value_unique`](DeflatedTransversality.lean#L94) · [`infinite_valuation_iff_conditional_transversality`](Transversality.lean#L247) · [`transversality_iff_of_termwise`](TermwiseTransversality.lean#L85) · [`perpetual_equivalences`](PerpetualEquivalences.lean#L122)
+*Lean:* [`valuation_eq_iff_conditional_transversality`](DCFValueUniqueness.lean#L51) · [`riskNeutral_value_unique`](DeflatedTransversality.lean#L94) · [`infinite_valuation_iff_conditional_transversality`](Transversality.lean#L241) · [`transversality_iff_of_termwise`](TermwiseTransversality.lean#L85) · [`perpetual_equivalences`](PerpetualEquivalences.lean#L122)
 
 ### Gordon–Shapiro and a counterexample
 

@@ -79,7 +79,7 @@ theorem tangentTwo_satisfies_FOC (r₁ r₂ σ₁ σ₂ ρ : ℝ) :
       r₁ * (w_num * ρ * σ₁ * σ₂ + one_sub_w_num * σ₂^2) := by
   ring
 
-/-! ## N-asset extension (folded from `TangentPortfolioN.lean`)
+/-! ## N-asset extension
 
 For `N` risky assets, the tangent portfolio satisfies the cross-product FOC
 `μ_excess(j) · (Σw)_i = μ_excess(i) · (Σw)_j` for all `i, j`. The two-asset

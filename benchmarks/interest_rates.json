@@ -2488,6 +2488,71 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export of MathFinLib.market_currencySwapForwards_price_zero and MathFinLib.market_equitySwap_zero_at_reset (MathFinLib/Models/Forwards/CurrencyEquitySwaps.lean): the forwards schedule by Contract.value_payFlows linearity and market_covered_interest_parity at each payment date, the equity reset by integrability from its two nonzero prices. Other results in the same module: currencySwapValue_eq_zero_iff and currencySwapValue_zcb_eq_zero_iff (the swap worth S * B_f - S * B_d on unit foreign principal and domestic principal at spot is worth zero iff the two domestic values agree; at par coupons on both curves it is worth zero for every spot, currencySwapValue_par_eq_zero), currencySwapForwardRoute_eq_bondRoute (converting each foreign payment at the covered-interest-parity forward for its date and discounting domestically equals discounting on the foreign curve and converting at spot). SCOPE: the value-identity and route-agreement results are algebra on deterministic discount curves (any spot, no state-space assumption), with a coupon schedule carrying the principal at T n, one daycount and one schedule shared by both legs; the forwards-schedule theorem additionally assumes a finite state space whose market prices each bond at its curve value; the equity result is single-period (one reset) and carries no finiteness or determinism restriction; the cross-currency basis is not modeled. The parity-forward strip and the fixed-for-fixed swap have different cashflow schedules. The fixed-leg results value coupons at T 1 through T n and principal at T n. The equity theorem assumes the index claim price equals I0."
       }
+    },
+    {
+      "id": "mf-hjm-bank-account-rate-integral",
+      "name": "The HJM Bank Account Integrates the Short Rate Times Its Price",
+      "description": "For every continuous HJM short-rate path, the bank account starts at one and equals one plus the integral of the short rate times the account’s price.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.ItoIntegralL2\nopen scoped NNReal\nopen MathFinLib.ContinuousMarket\nopen MathFinLib.HJM\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ}\nvariable {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n\ntheorem HJMModel.bankAccount_eq_integral_benchmark (J : HJMModel μ hB hBm H) {ω : Ω}\n    (h : Continuous fun s ↦ J.shortRate s ω) (t : ℝ≥0) :\n    J.bankAccount t ω = 1 + ∫ s in Ioc 0 t, J.shortRate s ω * J.bankAccount s ω ∂timeMeasure :=\n  J.bankAccount_eq_integral h t\n"
+      },
+      "metadata": {
+        "reference": "HeathJarrowMorton1992, money market account",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "money market account"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "A pathwise identity for the HJM money market under continuity of the short rate. Positivity and the initial value follow from the integrated short-rate exponential."
+      }
+    },
+    {
+      "id": "mf-jamshidian-swaption-one-factor",
+      "name": "Jamshidian Decomposition of a Payer Swaption",
+      "description": "Suppose the bond prices observed at the expiry T0 are almost surely decreasing functions P_i(r) of one state variable r, K delta >= 0, at least one payment date, r* solves sum c_i P_i(r*) = 1 with coupons c_i = K delta plus one at the last date, and the discounted put payoffs are integrable. Then the payer swaption is worth the sum of c_i times the puts on the i-th bond struck at P_i(r*). The existence of r* and the one-factor form are hypotheses here.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.Jamshidian\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem verify_jamshidian_one_factor {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    {D : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ} {b : ℕ → ι} {T₀ : ℝ≥0} {n : ℕ} (hn : 1 ≤ n)\n    {δ K : ℝ} (hKδ : 0 ≤ K * δ) {r : Ω → ℝ} {P : ℕ → ℝ → ℝ}\n    (hPa : ∀ i ∈ Finset.Icc 1 n, Antitone (P i)) {rstar : ℝ}\n    (hroot : ∑ i ∈ Finset.Icc 1 n, swaptionCoupon n δ K i * P i rstar = 1)\n    (hP : ∀ i ∈ Finset.Icc 1 n, X (b i) T₀ =ᵐ[Q] fun ω ↦ P i (r ω))\n    (hint : ∀ i ∈ Finset.Icc 1 n,\n      Integrable (fun ω ↦ D T₀ ω * max (P i rstar - X (b i) T₀ ω) 0) Q) :\n    (payerSwaption b T₀ n δ K).value Q D X\n      = ∑ i ∈ Finset.Icc 1 n,\n          swaptionCoupon n δ K i * (bondPut (b i) T₀ (P i rstar)).value Q D X :=\n  value_payerSwaption_eq_sum_bondPut hn hKδ hPa hroot hP hint\n"
+      },
+      "metadata": {
+        "reference": "F. Jamshidian, An exact bond option formula (1989)",
+        "citations": [
+          {
+            "key": "Jamshidian1989"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the stated identity (MathFinLib.Contracts.value_payerSwaption_eq_sum_bondPut). The one-factor representation, the root and integrability are hypotheses; Q and D are not required to be a pricing measure and a discount factor."
+      }
+    },
+    {
+      "id": "mf-jamshidian-swaption-hull-white",
+      "name": "Hull-White Swaption as a Portfolio of Bond Puts",
+      "description": "In the Hull-White model with continuous forcing, mean reversion kappa > 0, payment dates after the expiry, underlyings that are the model's conditional bond prices and K delta >= 0, there is exactly one short rate r* at which the coupon bond with coupons K delta and a final notional is at par, and the payer swaption is worth the coupon-weighted sum of the zero-coupon bond puts struck at the Hull-White bond prices at r*. Negative K delta and receiver swaptions are not covered; the measure is read as the pricing measure.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.Jamshidian\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem verify_jamshidian_hullWhite {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ} {T₀ : ℝ≥0}\n    (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s)) {θ : ℝ → ℝ} (hθ : Continuous θ)\n    (κ σ r₀ : ℝ) (hκ : 0 < κ) {b : ℕ → ι} {T : ℕ → ℝ≥0} {n : ℕ} (hn : 1 ≤ n)\n    (hT : ∀ i ∈ Finset.Icc 1 n, T₀ < T i)\n    (hb : ∀ i ∈ Finset.Icc 1 n, X (b i) T₀\n      =ᵐ[μ] bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)\n        (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₀ (T i))\n    {δ K : ℝ} (hKδ : 0 ≤ K * δ) :\n    (∃! rstar : ℝ, ∑ i ∈ Finset.Icc 1 n,\n        swaptionCoupon n δ K i * hullWhiteBondOfRate θ κ σ T₀ (T i) rstar = 1) ∧\n      ∀ rstar : ℝ, ∑ i ∈ Finset.Icc 1 n,\n          swaptionCoupon n δ K i * hullWhiteBondOfRate θ κ σ T₀ (T i) rstar = 1 →\n        (payerSwaption b T₀ n δ K).value μ\n            (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) X\n          = ∑ i ∈ Finset.Icc 1 n, swaptionCoupon n δ K i\n              * (bondPut (b i) T₀ (hullWhiteBondOfRate θ κ σ T₀ (T i) rstar)).value μ\n                (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) X :=\n  ⟨existsUnique_swaption_root_hullWhite θ hκ σ hn hT hKδ, fun _ hroot ↦\n    value_payerSwaption_hullWhite hB hBm hθ κ σ r₀ hκ hn hT hb hKδ hroot⟩\n"
+      },
+      "metadata": {
+        "reference": "F. Jamshidian (1989); Brigo and Mercurio, sections 3.3 and 3.11.1",
+        "citations": [
+          {
+            "key": "Jamshidian1989"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sections 3.3 and 3.11.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. existsUnique_swaption_root_hullWhite and value_payerSwaption_hullWhite; each put has the closed form of value_bondPut_hullWhite when sigma != 0 and 0 < T0."
+      }
     }
   ]
 }

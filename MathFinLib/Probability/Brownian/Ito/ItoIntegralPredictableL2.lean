@@ -216,5 +216,24 @@ theorem ae_predItoIntegral_eq_itoProcessCLM (hB : IsPreBrownianReal B μ)
         (abs_le_denseLevel (hc.mono (Icc_subset_Icc_right ht)) s hs).trans (Nat.cast_le.2 hN)
   exact tendstoInMeasure_ae_unique h4 h3
 
+/-- The localized integral and the continuous version of the square-integrable integral agree
+almost surely at all times on the horizon at once. -/
+theorem ae_predItoIntegral_eq_itoContinuousMod (hB : IsPreBrownianReal B μ)
+    (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
+    (hθc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ θ t ω) (Icc 0 T))
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, predItoIntegral (μ := μ) T hBmeas hpred t ω
+      = FilteredIto.CommonContinuous.itoContinuousMod T hBmeas φ t ω := by
+  refine FilteredIto.ae_forall_eq_of_continuousOn T
+    (ae_continuousOn_predItoIntegral hB T hBmeas hBcont hpred hθc)
+    (FilteredIto.CommonContinuous.itoContinuousMod_continuousOn
+      (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ) fun t ht ↦ ?_
+  exact (ae_predItoIntegral_eq_itoProcessCLM hB T hBmeas hBcont hpred hθc φ hφ ht).trans
+    (FilteredIto.CommonContinuous.itoContinuousMod_modification
+      (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ ht).symm
+
 end ItoIntegralLocalised
 end MathFinLib

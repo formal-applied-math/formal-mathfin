@@ -6,7 +6,6 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLibFrontier.OpenProblems.CompleteMixability
-public import MathFinLibFrontier.RiskDelbaen
 
 /-!
 # MathFinLibFrontier: Lean statements of frontier results and open problems

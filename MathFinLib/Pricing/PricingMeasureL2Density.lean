@@ -56,10 +56,11 @@ the same reason.
 
 ## Scope
 
-Only `complete ⟹ unique` is reached, as before; the converse still needs Jacod–Yor. The density
-is a hypothesis of the form `Q = μ.withDensity (ENNReal.ofReal ∘ D)` for `D ∈ L²(μ)`, rather
-than a statement about `Measure.rnDeriv` — the same condition for `Q ≪ μ`, phrased so the
-change-of-measure step is the `withDensity` transfer already in `LpMulIsometry`'s neighbourhood.
+Here the probability is given as `Q = μ.withDensity (ENNReal.ofReal ∘ D)` with `D ∈ L²(μ)`.
+The proof tests the continuous gains functional on a dense set of bounded simple processes.
+`MathFinLib.Pricing.FTAP.Continuous.BrownianPricing` obtains the terminal law for a nondegenerate
+Itô price and any `Q ≪ μ` making the stopped price a martingale. `BrownianCompleteness`
+characterizes uniqueness and replication by the volatilities of a family of prices.
 
 ## Main definitions
 

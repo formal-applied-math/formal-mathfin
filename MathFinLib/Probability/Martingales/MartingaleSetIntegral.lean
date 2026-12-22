@@ -36,6 +36,8 @@ conditional expectation, martingale property, MSC 60G44, MSC 60G48
 
 @[expose] public section
 
+open scoped ENNReal
+
 namespace MeasureTheory
 
 variable {Ω ι E : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} [Preorder ι]
@@ -55,6 +57,25 @@ theorem martingale_iff_setIntegral_eq [SigmaFiniteFiltration μ 𝒢] :
       (ae_eq_condExp_of_forall_setIntegral_eq (𝒢.le _) (hint _)
         (fun _ _ _ ↦ (hint _).integrableOn) (fun s hs _ ↦ hf hij s hs)
         (hadp _).aestronglyMeasurable).symm⟩⟩
+
+/-- **Mixing measures preserves a martingale.** A process that is a martingale under two finite
+measures is one under every finite nonnegative combination of them, since each set integral is
+linear in the measure. -/
+theorem Martingale.smul_add_measure {ν : Measure Ω} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    {a b : ℝ≥0∞} (ha : a ≠ ∞) (hb : b ≠ ∞) (hμ : Martingale f 𝒢 μ) (hν : Martingale f 𝒢 ν) :
+    Martingale f 𝒢 (a • μ + b • ν) := by
+  have := μ.smul_finite ha
+  have := ν.smul_finite hb
+  refine martingale_iff_setIntegral_eq.mpr ⟨hμ.stronglyAdapted, fun i ↦
+    ((hμ.integrable i).smul_measure ha).add_measure ((hν.integrable i).smul_measure hb),
+    fun i j hij s hs ↦ ?_⟩
+  have hsplit (k : ι) : (∫ ω in s, f k ω ∂(a • μ + b • ν)) =
+      a.toReal • (∫ ω in s, f k ω ∂μ) + b.toReal • (∫ ω in s, f k ω ∂ν) := by
+    rw [Measure.restrict_add, Measure.restrict_smul, Measure.restrict_smul,
+      integral_add_measure ((hμ.integrable k).integrableOn.smul_measure ha)
+        ((hν.integrable k).integrableOn.smul_measure hb),
+      integral_smul_measure, integral_smul_measure]
+  rw [hsplit, hsplit, hμ.setIntegral_eq hij hs, hν.setIntegral_eq hij hs]
 
 /-- **The tower property for a choice made with the information `m`.** If one is paid `f` on an
 `m`-measurable set `A` and `g` off it, the mean payoff is that of being paid the conditional

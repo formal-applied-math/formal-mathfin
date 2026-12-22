@@ -5,14 +5,14 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Init
-public import Mathlib.Probability.Martingale.Basic
+public import MathFinLib.Probability.Martingales.MartingaleFrozen
 
 /-!
 # The Bayes change-of-measure martingale engine
 
 The abstract heart of Girsanov's theorem, isolated from any stochastic-calculus
-machinery. Fix a finite measure `P`, a filtration `𝓕`, and a **density process**
+machinery. Fix a measure `P`, a `σ`-finite filtration `𝓕` over a preordered time index (discrete
+or continuous), and a **density process**
 `Z` that is a `P`-martingale with `Z_T ≥ 0`. Let `Q := P.withDensity Z_T` be the
 tilted measure. Then a process `D` is a **`Q`-martingale on `[0, T]`** when
 the product `Z · D` is a `P`-martingale (one direction; the set-integral form is proved):
@@ -32,9 +32,15 @@ instance — supply `Z`, `D`, and the two martingale facts.
 
 ## Main results
 
-* `MathFinLib.changeOfMeasure_setIntegral_eq`
+* `MathFinLib.changeOfMeasure_setIntegral_eq_of_ae_martingale`: the `Q`-integrals of `D` over
+  `𝓕 s`-sets agree at `s ≤ t ≤ T` when `Z · D` agrees a.e. with a `P`-martingale up to `T`.
+* `MathFinLib.changeOfMeasure_setIntegral_eq`: the same when `Z · D` is a `P`-martingale.
+* `MathFinLib.martingale_min_withDensity_of_ae_martingale`: over a linearly ordered index, `D`
+  frozen at `T` is a `Q`-martingale.
 * `MathFinLib.setIntegral_withDensity_ofReal`: `∫_A h dQ = ∫_A h·Z dμ` for `Q = μ.withDensity Z`,
   nonnegative `Z` that is a.e. strongly measurable.
+* `MathFinLib.trim_withDensity_ofReal_of_martingale`: a nonnegative density martingale tilts the
+  information at `s` the same way at every later date.
 
 ## References
 
@@ -70,14 +76,14 @@ unchanged: `∫_A D_u dQ = ∫_A Z_u D_u dP` (withDensity conversion + Bayes pul
 the loop. No stochastic calculus, only conditional expectations. -/
 theorem changeOfMeasure_setIntegral_eq_of_ae_martingale
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    {𝓕 : Filtration ℝ≥0 mΩ} [SigmaFiniteFiltration P 𝓕]
-    {Z D M : ℝ≥0 → Ω → ℝ} (T : ℝ≥0)
+    {ι : Type*} [Preorder ι] {𝓕 : Filtration ι mΩ} [SigmaFiniteFiltration P 𝓕]
+    {Z D M : ι → Ω → ℝ} (T : ι)
     (hZmeasT : Measurable (Z T)) (hZpos : ∀ ω, 0 ≤ Z T ω)
     (hDsm : ∀ u, StronglyMeasurable[𝓕 u] (D u))
     (hZ : Martingale Z 𝓕 P) (hM : Martingale M 𝓕 P)
     (hZDM : ∀ u, u ≤ T → (fun ω ↦ Z u ω * D u ω) =ᵐ[P] M u)
     (hmix : ∀ u, u ≤ T → Integrable (fun ω ↦ D u ω * Z T ω) P)
-    {s t : ℝ≥0} (hst : s ≤ t) (htT : t ≤ T)
+    {s t : ι} (hst : s ≤ t) (htT : t ≤ T)
     {A : Set Ω} (hA : MeasurableSet[𝓕 s] A) :
     ∫ ω in A, D t ω ∂(P.withDensity (fun ω ↦ ENNReal.ofReal (Z T ω)))
       = ∫ ω in A, D s ω ∂(P.withDensity (fun ω ↦ ENNReal.ofReal (Z T ω))) := by
@@ -113,19 +119,40 @@ under `Q := P.withDensity (Z_T)` on `[0,T]`. This is the constant-θ Girsanov si
 `Z · D = Wald(a−θ)` is a genuine martingale everywhere. -/
 theorem changeOfMeasure_setIntegral_eq
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    {𝓕 : Filtration ℝ≥0 mΩ} [SigmaFiniteFiltration P 𝓕]
-    {Z D : ℝ≥0 → Ω → ℝ} (T : ℝ≥0)
+    {ι : Type*} [Preorder ι] {𝓕 : Filtration ι mΩ} [SigmaFiniteFiltration P 𝓕]
+    {Z D : ι → Ω → ℝ} (T : ι)
     (hZmeasT : Measurable (Z T)) (hZpos : ∀ ω, 0 ≤ Z T ω)
     (hDsm : ∀ u, StronglyMeasurable[𝓕 u] (D u))
     (hZ : Martingale Z 𝓕 P)
     (hZD : Martingale (fun t ω ↦ Z t ω * D t ω) 𝓕 P)
     (hmix : ∀ u, u ≤ T → Integrable (fun ω ↦ D u ω * Z T ω) P)
-    {s t : ℝ≥0} (hst : s ≤ t) (htT : t ≤ T)
+    {s t : ι} (hst : s ≤ t) (htT : t ≤ T)
     {A : Set Ω} (hA : MeasurableSet[𝓕 s] A) :
     ∫ ω in A, D t ω ∂(P.withDensity (fun ω ↦ ENNReal.ofReal (Z T ω)))
       = ∫ ω in A, D s ω ∂(P.withDensity (fun ω ↦ ENNReal.ofReal (Z T ω))) :=
   changeOfMeasure_setIntegral_eq_of_ae_martingale T hZmeasT hZpos hDsm hZ hZD
     (fun _ _ ↦ Filter.EventuallyEq.rfl) hmix hst htT hA
+
+/-- **Bayes change-of-measure engine (martingale form).** Under the hypotheses of
+`changeOfMeasure_setIntegral_eq_of_ae_martingale`, over a linearly ordered index, `D` frozen at
+`T` is a martingale under `Q := P.withDensity (Z_T)`. -/
+theorem martingale_min_withDensity_of_ae_martingale
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {ι : Type*} [LinearOrder ι] {𝓕 : Filtration ι mΩ} [SigmaFiniteFiltration P 𝓕]
+    {Z D M : ι → Ω → ℝ} (T : ι)
+    (hZmeasT : Measurable (Z T)) (hZpos : ∀ ω, 0 ≤ Z T ω)
+    (hDsm : ∀ u, StronglyMeasurable[𝓕 u] (D u))
+    (hZ : Martingale Z 𝓕 P) (hM : Martingale M 𝓕 P)
+    (hZDM : ∀ u, u ≤ T → (fun ω ↦ Z u ω * D u ω) =ᵐ[P] M u)
+    (hmix : ∀ u, u ≤ T → Integrable (fun ω ↦ D u ω * Z T ω) P) :
+    Martingale (fun t ↦ D (min t T)) 𝓕 (P.withDensity fun ω ↦ ENNReal.ofReal (Z T ω)) := by
+  have := isFiniteMeasure_withDensity_ofReal (hZ.integrable T).hasFiniteIntegral
+  refine martingale_min_of_setIntegral_eq (fun t _ ↦ hDsm t) (fun t ht ↦ ?_)
+    (fun _ _ hst ht _ hA ↦ changeOfMeasure_setIntegral_eq_of_ae_martingale T hZmeasT hZpos
+      hDsm hZ hM hZDM hmix hst ht hA)
+  rw [integrable_withDensity_iff hZmeasT.ennreal_ofReal
+    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+  simpa only [ENNReal.toReal_ofReal (hZpos _)] using hmix t ht
 
 /-- **The withDensity transport `∫_A h dQ = ∫_A h·Z dμ`** for a nonnegative `AEStronglyMeasurable`
 density `Z` (an `Lp`-representative density is only a.e. strongly measurable, so the `AEMeasurable`
@@ -139,5 +166,20 @@ lemma setIntegral_withDensity_ofReal {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ
     (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top) h hA]
   refine setIntegral_congr_ae hA (ae_of_all _ fun ω _ ↦ ?_)
   rw [ENNReal.toReal_ofReal (hZpos ω), smul_eq_mul, mul_comm]
+
+/-- **The tilted measure on the information at `s` does not depend on which later value of the
+density martingale tilts it**: `P` weighted by `Z t` and by `Z s` agree on `𝓕 s`, for `s ≤ t`. -/
+theorem trim_withDensity_ofReal_of_martingale {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {ι : Type*} [Preorder ι] {𝓕 : Filtration ι mΩ} [SigmaFiniteFiltration P 𝓕] {Z : ι → Ω → ℝ}
+    (hZ : Martingale Z 𝓕 P) {s t : ι} (hst : s ≤ t) (hs : ∀ ω, 0 ≤ Z s ω) (ht : ∀ ω, 0 ≤ Z t ω) :
+    (P.withDensity fun ω ↦ ENNReal.ofReal (Z t ω)).trim (𝓕.le s)
+      = (P.withDensity fun ω ↦ ENNReal.ofReal (Z s ω)).trim (𝓕.le s) := by
+  refine @Measure.ext _ (𝓕 s) _ _ fun A hA ↦ ?_
+  have hA' := 𝓕.le s A hA
+  rw [trim_measurableSet_eq _ hA, trim_measurableSet_eq _ hA, withDensity_apply _ hA',
+    withDensity_apply _ hA',
+    ← ofReal_integral_eq_lintegral_ofReal (hZ.integrable t).integrableOn (ae_of_all _ ht),
+    ← ofReal_integral_eq_lintegral_ofReal (hZ.integrable s).integrableOn (ae_of_all _ hs),
+    hZ.setIntegral_eq hst hA]
 
 end MathFinLib
