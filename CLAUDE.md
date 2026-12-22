@@ -54,7 +54,7 @@ Install (only needed if running outside Docker):
 
 ```bash
 pip install -e ".[all]"                        # adds lean-interact
-pip install -e ".[dev]"                        # pytest + pytest-asyncio
+pip install -e ".[dev]"                        # pytest
 ```
 
 (Core needs only the Python standard library; the extras add lean-interact /
@@ -149,8 +149,8 @@ layer (`tools/verify/layers.py`), `Probability/` → `Contracts/` → `Pricing/`
 `Models/`, `Risk/`, `Choice/`, `Insurance/`, `Markets/`, and imports point that way; a limb
 reaches another limb only through a declared edge (`layers.EDGES`, each with its reason), and
 the imports against the direction are the ratchet count `layer_violations`, held at 0. A join
-lives in the module that consumes it; there is no `Bridges/` (2026-11-08, the v2 move,
-`tools/verify/move_v2.py`). Every module imports a library module or is imported by one, and
+lives in the module that consumes it; there is no `Bridges/` (2026-11-08, the v2 move). Every
+module imports a library module or is imported by one, and
 every module is imported by another or cited by a corpus entry. A module that connects to
 nothing gets a bridge (a proved theorem tying it to the library's objects), never a
 quarantine list (2026-10-21).
@@ -286,7 +286,8 @@ ever re-run. Benchmark snippets that import a MathFinLib module do NOT
 only pure-Mathlib wrapper snippets carry the blanket import.
 
 Delivery/status docs:
-- `docs/coverage.md`: per-theorem audit, safe claim wording, verification evidence, and remaining placeholders.
+- `docs/coverage.md`: the dated log of status changes and corrections to corpus entries, with the
+  status vocabulary and the remaining reduced cores.
 - `docs/status.md`: scope, pillars, the rules that keep the library one graph, and the backlog (the issue tracker).
 - `docs/roadmap.md`: strategy (depth before breadth; how breadth is admitted); the phase log is `docs/archive/roadmap-history.md`.
 - `docs/bridges.md`: the 2026-05-22 audit of the old `Foundations/` layer against Mathlib and
@@ -362,8 +363,8 @@ Docker notes:
   < MathFinLib.lean`) or restart the service. And never `| tail` a build
   log you are diagnosing — the first error is the diagnostic one.
 - Both Lean services default to `cpuset 0-3` (4 Lake workers) and
-  `mem_limit 6g`: this host gives WSL ~10 GB (the Memory-doctrine cap) and uncapped Lean runs froze
-  the machine. A runaway elaboration OOM-kills the container (exit 137,
+  `mem_limit 6g`, so that an uncapped Lean run cannot freeze the host (see Memory doctrine).
+  A runaway elaboration OOM-kills the container (exit 137,
   the backend respawns) instead of the host. Widen on bigger machines
   via `VERIFY_CPUSET=0-7`.
 - `lean-interact`'s own cache is in the `lean_interact_cache` Docker volume.
@@ -402,13 +403,11 @@ merged eight modules whose headers named the maintainer. The review saw it and l
   short, lowercase, thanks first, positive in tone (their #244 comment is the model). The
   disclosure of what is and is not proved stays exact; only the register changes (2026-10-21).
 
-## Memory doctrine — this box is a 10 GB client, not a build server
+## Memory doctrine — this box is a client, not a build server
 
-Measured 2026-06-06: 15.7 GB host RAM, WSL capped at 10 GB (`.wslconfig`
-`memory=10GB`, `swap=4GB`, `autoMemoryReclaim=gradual` — already tuned; no
-local headroom lever remains). A Mathlib-loaded Lean environment is ~4–5 GB,
-so **two simultaneous Lean processes overcommit the host** — every OOM /
-container kill / historical PC freeze has been exactly that event.
+The maintainer's machine is native Linux with about 15 GB of memory. A Mathlib-loaded Lean
+environment is ~4–5 GB, and **two simultaneous Lean processes can overcommit the host**: the OOMs,
+container kills and freezes on record were that event.
 
 1. **One Lean-loaded process locally, ever.** The lean-repl daemon is the
    default slot occupant. `verify` runs, `leanchecker`, and lake builds take
@@ -421,9 +420,9 @@ container kill / historical PC freeze has been exactly that event.
    `publish-image.yml` rebuilds on push to main (paths include `pyproject.toml`
    — pip layer inputs are baked, unlike bind-mounted `tools/`); locally only
    ever `docker compose pull verify`.
-3. **Full-environment batch work runs on GitHub runners** (4-core/16 GB —
-   more memory than this box): the `kernel-replay` (leanchecker) CI job,
-   image publishing, and corpus-scale `ledger verify --exec` sweeps.
+3. **Full-environment batch work runs on GitHub runners** (4-core/16 GB):
+   the `kernel-replay` (leanchecker) CI job, image publishing, and
+   corpus-scale `ledger verify --exec` sweeps.
 4. **Remote daemon is one flag away** when parallel heavy work is wanted:
    the whole authoring loop speaks TCP to `127.0.0.1:7878`, so
    `ssh -L 7878:localhost:7878 <bigger-box>` makes a remote daemon
@@ -443,21 +442,13 @@ In-loop automation (all CPU-local, pin-respecting):
 - **loogle** (`scripts/loogle.sh 'Real.sqrt (_ * _)'`): scriptable Mathlib
   search (public instance tracks a NEWER Mathlib than the pin — confirm hits
   via the daemon before building on them).
-- **`hammer`** (LeanHammer, when present): premise selection + external ATP
-  with NATIVE Aesop/Duper/Grind reconstruction — kernel-checked, axiom-clean.
-  PRIVACY: never use the default cloud selector; every file sets
-  `set_library_suggestions` to a local selector (sineQuaNon / MePo) or a
-  self-hosted `premiseSelection.apiBaseUrl`. Piloted 2026-06-06 (0/10
-  kernel-accepted, ~31 min/goal) — but that ran hammer one Lean version off its
-  target and the report blames the skew, so it is an **expired verdict, not a
-  settled one**. LeanHammer main has targeted our `v4.32.0` since 2026-07-14, so
-  the re-test is unblocked; `docs/hammer-pilot-2026-06-06.md` has the procedure
-  and names the three goals that decide it. Low priority: it is an
-  authoring-loop question, and hammer is not on the foundry's critical path.
+- LeanHammer was piloted on 2026-06-06 (0 of 10 goals accepted by the kernel) and re-tested in CI
+  on 2026-12-01 (all three pilots failed to elaborate, unknown constant
+  `Lean.LibrarySuggestions.Selector`). It is not used; the harness is in git history.
 
 The gate (the repo contract applies unchanged to machine-found proofs):
 - Automation output is a **scout, not an author**. A goal closed by
-  `hammer`/`grind` is refactored to the *conceptually right* proof — the
+  `grind` or a search tool is refactored to the *conceptually right* proof — the
   certificate that shows why — before it merges. An opaque 20-premise
   discharge is slop even when the kernel accepts it.
 - Search and premise tools exist to **find the idiomatic Mathlib/Degenne
@@ -609,7 +600,7 @@ the expensive Mathlib bootstrap to the first `verify()` call. It holds a
 
 **Config** (`tools/verify/config.py`): TOML loader using stdlib `tomllib`
 (Python 3.11+). Searches `mathfinlib.toml` then `pyproject.toml`
-(`[tool.mathfinlib-verify]`). Defaults are baked into the dataclasses, so a
+(`[tool.mathfinlib]`). Defaults are baked into the dataclasses, so a
 missing file is fine.
 
 **Models** (`tools/verify/models.py`): `TheoremStatement` is a frozen

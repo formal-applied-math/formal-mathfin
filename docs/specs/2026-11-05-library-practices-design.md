@@ -4,8 +4,8 @@
 **Corpus at design time:** 779 entries, 709 modules
 **Companions:** [`design.md`](../design.md) (principle 5, "an abstraction comes with its
 interface"), [`values-review.md`](../values-review.md),
-[`plans/2026-08-09-program-execution/01-architecture-metrics.md`](../plans/2026-08-09-program-execution/01-architecture-metrics.md)
-(subsumed by §2), [`upstreaming.md`](../upstreaming.md)
+`plans/2026-08-09-program-execution/01-architecture-metrics.md`
+(subsumed by §2; in git history), [`upstreaming.md`](../upstreaming.md)
 
 **Sources compared:** Mathlib, CSLib (`CONTRIBUTING.md`, `CODESTYLE.md`, `NOTATION.md`,
 `ORGANISATION.md`), Physlib (README, `scripts/`), Formal Conjectures, Metamath `set.mm`,
