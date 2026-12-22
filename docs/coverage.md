@@ -427,6 +427,52 @@ Seventeen entries, all `full`, from the pass that joined separate parts of the l
 - **Brownian motion.** `gir-novikov-filtered-brownian` has the drift frozen after the horizon and
   claims no path continuity. `sc-levy-unit-integrand-brownian` assumes every path of `B` continuous.
 
+### The Wiener API's hypothesis diet: defined numéraire initial value, CLM stopped kernel, measurable-path bundle (2026-12-15)
+
+One updated `full` entry in `benchmarks/interest_rates.json` (statements moved to the new
+API, content unchanged) and one new `full` entry in `benchmarks/brownian_motion.json`;
+one more result, `full`. A hypothesis-diet refactor of
+`MathFinLib/Pricing/WienerIntegralNumeraireDrift.lean` plus one new module, from the
+maintainer's asks in issue #731:
+
+- **`wienerNumeraireB0`** (`MathFinLib/Pricing/WienerIntegralNumeraireDrift.lean`): the
+  second numéraire's initial value defined by the data,
+  `B₀ = A₀·exp(m_B − m_A)·exp(‖h‖²/2)` with `h` the log-ratio kernel — the value the
+  normalization `E[B_T/A_T] = B₀/A₀` forces (`integral_wienerNumeraireB0` states the
+  equation; `wienerNumeraireB0_pos` its positivity). The drift-rule theorems
+  (`numeraireMeasure_wienerExp_eq_withDensity`, `numeraireMeasure_wiener_isBrownianOn`,
+  `hasLaw_numeraireMeasure_wienerIntegralLp`, `integral_numeraireMeasure_wienerIntegralLp`)
+  drop both the free `B₀` and the `hnorm` hypothesis and read the numéraire measure at the
+  defined value. The satisfiability lemma `exists_numeraireMeasure_wienerIntegralLp_hnorm`
+  is removed: it existed only to excuse the dropped hypothesis, and the unconditional
+  equation replaces it. The consumer `realRate_hasLaw_realMeasure`
+  (`Models/Rates/JarrowYildirimDynamics`) compiles unchanged (the forward-measure
+  theorem's signature is untouched).
+- **`stoppedKernel` as a continuous linear map**: `stoppedKernel u T` is now the
+  library's `WienerCut.kernelCut` at the stopping time — a continuous linear contraction
+  (operator norm at most one) on `L²((0, T])` multiplying by the indicator
+  of `(0, u]` (`stoppedKernel_coeFn`). Its
+  relation to the library's restriction CLM:
+  `inner_stoppedKernel_eq_inner_kernelRestrict` — stopping the kernel at `u` and pairing
+  on `(0, T]` is restricting both kernels to `(0, u]` and pairing there
+  (`⟪stoppedKernel u T f, g⟫ = ⟪kernelRestrict htu f, kernelRestrict htu g⟫`).
+  `stoppedKernel_self` keeps its application form, so the Jarrow–Yildirim real-rate law
+  needs no edit.
+- **`IsMeasurablePathPreBrownian`** (new module
+  `MathFinLib/Probability/Brownian/Wiener/WienerMeasurablePath.lean`): the repeated pair
+  `IsPreBrownianReal B μ` + `∀ t, Measurable (B t)` of the Wiener API as one Prop-class
+  extending Mathlib's `IsPreBrownianReal`. `IsFilteredPreBrownian.toIsMeasurablePathPreBrownian`
+  converts from the filtered bundle (strong adaptedness is strong measurability);
+  `IsMeasurablePathPreBrownian.isFilteredPreBrownian_natural` gives the filtered bundle
+  on the natural filtration of the measurable paths. The Girsanov-step theorem
+  `numeraireMeasure_wiener_isBrownianOn` takes the bundle; the rest of the stack keeps
+  the pair (restating every Girsanov/Ito entry point on the bundle is future work, out
+  of this run's scope). Path continuity is not stated: `IsBrownianReal`'s a.e. path
+  continuity does not give path measurability.
+
+Not proved here: path continuity of the drift-corrected process, the general Itô-process
+form, and the migration of the remaining Girsanov-stack entry points onto the bundle.
+
 ### Attainable correlations: the correlation triple, Kendall's tau, and the lognormal bounds (2026-12-09)
 
 One `full` entry, `mf-rank-correlation-attainable` (`benchmarks/quantitative_risk_management.json`), four modules:
@@ -1299,7 +1345,9 @@ One `full` entry in `benchmarks/interest_rates.json`.
   with mean shifted by the accumulated covariance rate `d·⟪f stopped at u, h⟫` and variance
   unchanged (`hasLaw_numeraireMeasure_wienerIntegralLp`), and its mean form is the integrated
   eq. 6.13 (`integral_numeraireMeasure_wienerIntegralLp`). (iv) The normalization hypothesis
-  is satisfiable as a theorem (`exists_numeraireMeasure_wienerIntegralLp_hnorm`), and at the
+  is satisfiable as a theorem (the lemma `exists_numeraireMeasure_wienerIntegralLp_hnorm`,
+  removed 2026-12-15 when the drift-rule API started reading the numéraire measure at the
+  defined `wienerNumeraireB0` — see the 2026-12-15 section above), and at the
   bank account against the unit-paying bond it is discharged: under the library's `T`-forward
   measure of a Wiener-represented bank account the stopped rate is Gaussian with mean
   `x₀ − d·c_A·⟪f stopped at u, g_A⟫` and variance unchanged
@@ -6984,6 +7032,35 @@ regression on in-the-money paths only, the joint limit in the basis size, stoppi
 payoff convergence and a concrete Markov-state instance are not proved and stay open under
 the `thm:longstaff-schwartz` frontier node. The entry adds one result and one `full` result
 to the corpus.
+
+### Uniswap v3 fee growth: tick bookkeeping and the priced fee claim (2026-12-19)
+
+One `full` entry, `mf-v3-fee-growth`, in `MathFinLib/Markets/DeFi/V3FeeGrowth.lean`. The entry
+adds one result and one `full` result to the corpus. Fee
+growth is a per-unit-of-liquidity quantity; each tick stores the growth on one side of it,
+and the whitepaper's equations read the position's uncollected fees off two stored values
+and the current tick. The module proves the printed reading (eqs. 6.17-6.19:
+`feeAbove`, `feeBelow`, `feeGrowthInside`, and the in-range identity
+`feeGrowthInside_eq_outside_sub` — no tick outside the two boundary ticks enters), the
+crossing flip (eq. 6.20: `flipOutside`), and that the bookkeeping is correct: over a run of
+events each accruing at the current tick's cell or crossing one adjacent tick, the stored
+values always equal the fees accrued on the side of
+the tick away from the current price (`FarSide` invariant, `V3FeeState.fresh` starts in it,
+every run preserves it), so the eq. 6.19 formula equals the fees accrued at ticks inside
+the range wherever the current tick is, and the per-unit-of-liquidity collection of
+eq. 6.28 holds over any run (`uncollectedFees_eq`; `farSide_fresh` and `farSide_run`
+supply its hypothesis). The value side composes with
+the priced substrate: adjacent equal-liquidity ranges merge (`v3PositionValue_merge`) and a
+ladder of boundaries telescopes (`v3PositionValue_ladder`), and paying the position
+`lpPayoff L a b T` together with its uncollected fee `f` at `T` is priced additively —
+position price plus `f` times the discounted unit claim, under any measure with both legs
+integrable (`price_lpPayoff_add_feeClaim`, composing with `price_lpPayoff`). The fee is already
+accrued and held in the token that prices are quoted in. Fees in the other token are not priced.
+Scope: the crossing flip and invariant are proved for the discrete event model above; the
+protocol's tick-initialization value is modeled as the fresh pool, not derived from the
+contract's storage layout; fees accrue at the current tick's cell only (a multi-tick swap
+is a sequence of such events); no swap-execution dynamics, no oracle content, no withdrawal
+mechanics.
 
 ### Repricing a futures curve with a time-dependent log spot level
 

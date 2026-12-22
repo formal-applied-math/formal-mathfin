@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1347 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1308 are proved in
+The [corpus](docs/glossary.md#corpus) records 1349 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1310 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 20 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -78,6 +78,9 @@ the Lean statements of selected results below and describes the scope of each.
   question settled here by Robert Martin's proof.
 - **Jumps and rates.** Merton's jump-diffusion price derived from the model; Vasicek and
   Hull–White bonds, Jamshidian's bond options, swaptions under the annuity measure.
+- **[Discounted cash flow (DCF) valuation.](MathFinLib/Pricing/DCF/README.md)** Conditions under which
+  discounting expected cash flows at the appropriate costs of capital yields the same firm value
+  as risk-neutral valuation, including the APV, FTE, TCF and WACC approaches.
 - **Risk, insurance and choice.** On a finite state space, a coherent risk measure is the supremum
   of expected losses over a set of probability vectors. Lundberg's bound on the probability of
   ruin of a random-walk surplus. The von Neumann–Morgenstern theorem on finitely many outcomes.
