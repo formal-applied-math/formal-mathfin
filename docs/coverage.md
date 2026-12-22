@@ -275,7 +275,7 @@ Derivatives*, ch. 5, eq. 5.9; Bossens–Rayée–Skantzos–Deelstra, *Vanna-Vol
 FX derivatives*, arXiv:0904.1074, §5.1, eqs. (35)–(36)). The corpus counts go 1184 to 1185.
 
 `market_covered_interest_parity_bond_ratio`: in a finite-state market priced under a finite
-measure (`Market.price`), the forward paying the spot minus `F` at `t` is worth zero exactly at
+measure (`Market.price`), the forward paying the spot minus `F` at `T` is worth zero exactly at
 the bond ratio `F = X₀·P_f/P_d`, where `P_d ≠ 0` prices the domestic zero-coupon bond and
 `X₀·P_f` prices the spot-delivery claim (the foreign bond converted at spot). The bond prices
 are whatever the market says; no determinism is assumed, and `market_covered_interest_parity`
