@@ -270,11 +270,11 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 One updated `full` entry in `benchmarks/interest_rates.json` (statements moved to the new
 API, content unchanged) and one new `full` entry in `benchmarks/brownian_motion.json`;
-corpus counts 1148 → 1149. A hypothesis-diet refactor of
-`MathFin/Pricing/WienerIntegralNumeraireDrift.lean` plus one new module, from the
+corpus counts 1147 → 1148. A hypothesis-diet refactor of
+`MathFinLib/Pricing/WienerIntegralNumeraireDrift.lean` plus one new module, from the
 maintainer's asks in issue #731:
 
-- **`wienerNumeraireB0`** (`MathFin/Pricing/WienerIntegralNumeraireDrift.lean`): the
+- **`wienerNumeraireB0`** (`MathFinLib/Pricing/WienerIntegralNumeraireDrift.lean`): the
   second numéraire's initial value defined by the data,
   `B₀ = A₀·exp(m_B − m_A)·exp(‖h‖²/2)` with `h` the log-ratio kernel — the value the
   normalization `E[B_T/A_T] = B₀/A₀` forces (`integral_wienerNumeraireB0` states the
@@ -298,7 +298,7 @@ maintainer's asks in issue #731:
   `stoppedKernel_self` keeps its application form, so the Jarrow–Yildirim real-rate law
   needs no edit.
 - **`IsMeasurablePathPreBrownian`** (new module
-  `MathFin/Probability/Brownian/Wiener/WienerMeasurablePath.lean`): the repeated pair
+  `MathFinLib/Probability/Brownian/Wiener/WienerMeasurablePath.lean`): the repeated pair
   `IsPreBrownianReal B μ` + `∀ t, Measurable (B t)` of the Wiener API as one Prop-class
   extending Mathlib's `IsPreBrownianReal`. `IsFilteredPreBrownian.toIsMeasurablePathPreBrownian`
   converts from the filtered bundle (strong adaptedness is strong measurability);
