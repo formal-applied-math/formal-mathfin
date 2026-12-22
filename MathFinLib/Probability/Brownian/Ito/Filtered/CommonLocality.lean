@@ -539,7 +539,7 @@ open CommonProcessGeneral
 theorem itoProcessCLM_eq_zero_of_vanishes_before (T u : ℝ≥0) (huT : u ≤ T)
     (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ u → φ p = 0) :
-    itoProcessCLM hB T u hBmeas φ = 0 := by
+    itoProcessCLM hB T u φ = 0 := by
   have hzero : ∫ z in (Set.Ioc 0 u ×ˢ (Set.univ : Set Ω)), (φ z) ^ 2
       ∂(trimMeasureT (μ := μ) T ℱ) = 0 := by
     have hae : ∀ᵐ z ∂((trimMeasureT (μ := μ) T ℱ).restrict
@@ -555,7 +555,7 @@ theorem itoProcessCLM_eq_zero_of_vanishes_before (T u : ℝ≥0) (huT : u ≤ T)
 theorem itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT : u ≤ T)
     (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), u < p.1 → φ p = 0) :
-    itoIntegralCLMT hB T φ = itoProcessCLM hB T u hBmeas φ := by
+    itoIntegralCLMT hB T φ = itoProcessCLM hB T u φ := by
   have : Fact ((ℱ u : MeasurableSpace Ω) ≤ mΩ) :=
     ⟨(ℱ).le u⟩
   set X := itoIntegralCLMT hB T φ with hX
@@ -568,13 +568,13 @@ theorem itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT 
     rw [hz (by by_contra hc; exact hznot ⟨⟨hzT.1, not_lt.mp hc⟩, Set.mem_univ _⟩)]
     ring
   have hnorm : ‖(condExpL2 ℝ ℝ ((ℱ).le u) X : Lp ℝ 2 μ)‖ = ‖X‖ := by
-    have hsq : ‖itoProcessCLM hB T u hBmeas φ‖ ^ 2 = ‖X‖ ^ 2 := by
+    have hsq : ‖itoProcessCLM hB T u φ‖ ^ 2 = ‖X‖ ^ 2 := by
       rw [itoProcessCLM_norm_sq hB huT hBmeas φ, hband, hX, itoIntegralCLMT_norm hB T φ,
         MathFinLib.lp_two_norm_sq φ]
-    rw [← itoProcessCLM_eq_condExpL2 hB T u hBmeas φ]
+    rw [← itoProcessCLM_eq_condExpL2 hB T u φ]
     have hs := congrArg Real.sqrt hsq
     rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (norm_nonneg _)] at hs
-  rw [itoProcessCLM_eq_condExpL2 hB T u hBmeas φ]
+  rw [itoProcessCLM_eq_condExpL2 hB T u φ]
   have hcoe : ((condExpL2 ℝ ℝ ((ℱ).le u) X : Lp ℝ 2 μ))
       = (lpMeas ℝ ℝ (ℱ u) 2 μ).starProjection X := rfl
   rw [hcoe] at hnorm ⊢
@@ -584,7 +584,7 @@ theorem itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT 
 theorem itoIntegralCLMT_restrictAfterCLM (T u : ℝ≥0) (huT : u ≤ T)
     (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoIntegralCLMT hB T (restrictAfterCLM T u hBmeas φ)
-      = itoIntegralCLMT hB T φ - itoProcessCLM hB T u hBmeas φ := by
+      = itoIntegralCLMT hB T φ - itoProcessCLM hB T u φ := by
   set R := restrictAfterCLM T u hBmeas φ
   have hafter : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ u → R p = 0 := by
     filter_upwards [coeFn_restrictAfterCLM T u hBmeas φ] with p hp hpu
@@ -592,7 +592,7 @@ theorem itoIntegralCLMT_restrictAfterCLM (T u : ℝ≥0) (huT : u ≤ T)
   have hbefore : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), u < p.1 → (φ - R) p = 0 := by
     filter_upwards [coeFn_restrictAfterCLM T u hBmeas φ, Lp.coeFn_sub φ R] with p hp hsub hpu
     rw [hsub, Pi.sub_apply, hp, ite_eq_left hpu, sub_self]
-  have hkey : itoIntegralCLMT hB T (φ - R) = itoProcessCLM hB T u hBmeas φ := by
+  have hkey : itoIntegralCLMT hB T (φ - R) = itoProcessCLM hB T u φ := by
     rw [itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after hB T u huT hBmeas (φ - R) hbefore,
       map_sub, itoProcessCLM_eq_zero_of_vanishes_before hB T u huT hBmeas R hafter, sub_zero]
   rw [← hkey, map_sub]

@@ -17,11 +17,17 @@ f(t,B_t) − f(0,B_0) − ∫₀ᵗ (f_t + ½ f_xx)(s,B_s) ds is a continuous lo
 augmented Brownian filtration. For an Itô process built from one Brownian motion, with \
 continuous adapted coefficients and no bounds on them or on f, the full change-of-variables \
 formula holds almost surely at every t ≤ T at once."""
-scope = """The formula for an Itô process is proved on a finite horizon [0,T], for a process built \
-from a single Brownian motion with a deterministic starting point. Itô's formula for a \
-continuous semimartingale not built from B is not proved, and neither is a quadratic-variation \
-process for a general continuous local martingale."""
+scope = """The one-driver formula above uses a deterministic start. The finite-family formula \
+allows a time-zero measurable initial state on a common filtration. For continuous adapted \
+coefficients and spatial C² tests, the formula holds almost surely at all times up to the \
+horizon. The stochastic term is the predictable limit of cutoff integrals which eventually \
+agree throughout that horizon along almost every path. This version imposes no global \
+square-integrability bound on the diffusion."""
 also = [
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_contDiff",
+  "MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod",
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_all_from",
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from",
   "MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process",
   "MathFinLib.ItoFormulaAdapted.exists_localMartingale_ito_formula",
 ]
@@ -78,29 +84,57 @@ also = [
 
 [[landmark]]
 decl = "MathFinLib.ftap_discrete"
-title = "Fundamental theorem of asset pricing"
-summary = """A discrete-time, finite-horizon market with one discounted risky asset has no \
-arbitrage if and only if it has an equivalent martingale measure, on a finite probability space \
-of full support (Harrison–Pliska) and on any probability space (Dalang–Morton–Willinger, \
-MathFinLib.noArbitrage_iff_exists_isEMM, with several assets); the one-period theorem holds on any \
-probability space with finitely many assets."""
-scope = """The multi-period theorem is proved for any finite number of assets, on any probability \
-space, with no integrability assumption (MathFinLib.noArbitrage_iff_exists_isEMM): multi-period no \
-arbitrage is equivalent to conditional one-period no arbitrage (noArbitrage_iff_noArbitrageLocal), \
-conditional one-period no arbitrage yields an unnormalised one-period density by a measurable \
-selection (exists_isOnePeriodDensity), and the densities paste backward to an equivalent \
-martingale measure (exists_isEMM_of_onePeriodDensities); the density of the measure is not \
-claimed to be bounded. In continuous time \
-only the easy direction is proved: an equivalent martingale measure precludes arbitrage by simple \
-strategies. The second theorem (completeness iff a unique measure) is proved in both directions \
-only for one risky asset on a finite space of full support; in the Brownian market only \
-completeness implies uniqueness."""
+title = "First fundamental theorem of asset pricing"
+summary = """A market with one discounted risky asset and finitely many trading dates \
+on a finite probability space of full support admits no arbitrage exactly when an \
+equivalent martingale measure exists."""
+scope = """The Dalang–Morton–Willinger theorem below extends this to finitely many assets \
+on an arbitrary probability space without assuming integrability of the original prices. \
+For continuous paths, no free lunch with vanishing risk is equivalent to existence of an \
+equivalent local martingale law for the stated trading limits. The case with jumps remains open."""
 also = [
   "MathFinLib.OnePeriodVector.ftap_one_period_vector",
   "MathFinLib.ftap_two",
   "MathFinLib.noArbitrage_iff_noArbitrageLocal",
   "MathFinLib.exists_isEMM_of_onePeriodDensities",
   "MathFinLib.noArbitrage_iff_exists_isEMM",
+  "ProbabilityTheory.exists_equivalent_local_martingale_iff_noFreeLunchVanishingRisk",
+]
+
+[[landmark]]
+decl = "MathFinLib.noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM"
+title = "Second fundamental theorem of asset pricing"
+summary = """For finitely many trading dates and assets on an arbitrary probability space, \
+no arbitrage and completeness together are equivalent to the existence of exactly one \
+terminal law induced by an equivalent martingale measure."""
+scope = """Replication uses bounded predictable holdings. Laws are compared on events known \
+at maturity. For continuous paths under no free lunch with vanishing risk, uniqueness on \
+terminal information is equivalent to bounded replication of every bounded terminal claim. \
+This uses limits of localized gains. Identifying those limits with general semimartingale \
+integrals remains open."""
+also = [
+  "MathFinLib.encard_support_map_le_of_existsUnique_isEMM",
+  "MathFinLib.exists_replicatingStrategy_of_existsUnique_isEMM",
+  "ProbabilityTheory.existsUnique_trim_localMartingaleLaw_iff_boundedReplication",
+]
+
+[[landmark]]
+decl = "MathFinLib.exists_brownian_replication_iff_bounded_changes"
+title = "Hedging one claim in a Brownian market"
+summary = """A square-integrable terminal claim can be replicated at a given price exactly \
+when every equivalent common martingale law with density at most two assigns it that price."""
+scope = """Each price is a martingale in the natural filtration of one continuous Brownian \
+motion, with a specified Itô representation of its terminal increment. Comparison laws are \
+equivalent on the ambient space and make each price stopped at maturity a martingale. Each holding is \
+square-integrable under the corresponding bracket measure. Terminal gains sum in L² over \
+finite subsets of the assets. The variance-optimal terminal gain is unique in L² even when \
+several portfolios generate it."""
+also = [
+  "MathFinLib.existsUnique_trim_martingaleLaw_iff_replicating_portfolios",
+  "MathFinLib.existsUnique_trim_martingaleLaw_iff_countable_cover",
+  "MathFinLib.exists_brownian_variance_optimal",
+  "MathFinLib.exists_martingale_laws_of_not_replicated",
+  "MathFinLib.exists_varianceOptimal_isLeast_brownian_price_bound",
 ]
 
 [[landmark]]
@@ -110,6 +144,22 @@ summary = """On a finite state space a coherent risk measure of losses is the su
 E_q[L] over the probability vectors q that price every acceptable loss nonpositively."""
 scope = """Finite probability spaces only. It rests on the same cone-separation lemmas as the \
 finite FTAP (ConvexDuality)."""
+
+[[landmark]]
+decl = "MathFinLib.delbaen_representation"
+title = "Delbaen’s representation of coherent risk"
+summary = """On any probability space a coherent risk measure on essentially bounded losses \
+with the Fatou property is the supremum of expected loss over a common family of absolutely \
+continuous probability laws."""
+scope = """The converse uses the same almost-sure convergence of uniformly bounded sequences. \
+The canonical densities form a convex, weakly closed subset of L¹. Expected shortfall has a \
+maximizing density. The general statement gives a supremum."""
+also = [
+  "MathFinLib.fatou_iff_exists_probability_representation",
+  "MathFinLib.delbaen_density_representation",
+  "MathFinLib.image_riskRepresentingDensities_eq_representingSet",
+  "MathFinLib.riskRepresentingDensities_expectedShortfall",
+]
 
 [[landmark]]
 decl = "MathFinLib.bsCallFormula_satisfies_bs_pde_via_feynmanKac"
@@ -125,14 +175,19 @@ decl = "MathFinLib.bs_delta_hedge_replication"
 title = "Black–Scholes delta hedge"
 summary = """e^{−rt}·C(t,S_t) = C(0,S₀) + ∫₀ᵗ Δ σ e^{−rs} S_s dB_s almost surely, for all \
 t ≤ T' < T."""
-scope = """The identity is on [0,T'] for T' < T; convergence to the payoff at T is a separate \
-theorem. The hedge is not packaged as an admissible self-financing strategy. The integral is \
-against B, not against the discounted stock as a semimartingale. The self-financing identity \
-(europeanCall_selfFinancing) is an integral identity, with the gain written as a drift integral \
-plus a Brownian integral, not an integral against S."""
+scope = """The displayed identity holds up to any earlier date. The stock integral theorem \
+identifies the terminal replicating holding with delta almost everywhere for the discounted \
+stock's bracket measure. A separate admissible trading limit in the physical market tracks \
+the discounted call formula at all dates before maturity and delivers the discounted payoff. \
+The proof does not identify that limiting sequence with sampled delta hedges. Under the \
+risk-neutral law the delta hedge sampled on a uniform grid is treated separately, with mean \
+square error of order 1/n (`callGridLoss_secondMoment`)."""
 also = [
   "MathFinLib.Contracts.BlackScholes.europeanCall_deltaHedge",
   "MathFinLib.Contracts.BlackScholes.europeanCall_selfFinancing",
+  "MathFinLib.Contracts.BlackScholes.europeanCall_hedge_in_stock_eq_delta",
+  "MathFinLib.Contracts.BlackScholes.exists_admissibleGain_europeanCall",
+  "MathFinLib.Contracts.BlackScholes.priceAt_europeanCall_of_isPricingMeasure",
   "MathFinLib.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge",
   "MathFinLib.tendsto_bsCallFormula_gbm_payoff",
 ]
@@ -146,8 +201,8 @@ is a martingale exactly when b = r − σ²/2 − Λ(∫eˣdν − 1). With Gaus
 and reading P as the pricing measure, the conditional discounted call payoff is Merton's 1976 \
 series."""
 scope = """The results assume the properties bundled in JumpDiffusionProcess; a process with \
-them is constructed only without jumps, as Brownian motion with drift. A change of measure that \
-alters the jump rate or the jump law is not covered."""
+them is constructed for every jump rate and jump law, with no claim about the regularity of its \
+paths. A change of measure that alters the jump rate or the jump law is not covered."""
 also = ["MathFinLib.JumpDiffusionProcess.condExp_call_eq_mertonCallFormula"]
 
 [[landmark]]

@@ -166,14 +166,14 @@ private lemma itoSimpleProcessLp_band_isometry {t T : ℝ≥0} (htT : t ≤ T)
 
 theorem itoProcessCLM_norm_sq {t T : ℝ≥0} (htT : t ≤ T) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ‖itoProcessCLM hB T t hBmeas φ‖ ^ 2
+    ‖itoProcessCLM hB T t φ‖ ^ 2
       = ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)), (φ z) ^ 2
           ∂(trimMeasureT (μ := μ) T ℱ) := by
   letI : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   have hband := (measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 t (MeasurableSet.univ (α := Ω)))
   rw [← indicatorLpTwoCLM_norm_sq hband φ]
   refine congrFun (DenseRange.equalizer (simpleAssemblyT_denseRange (μ := μ) T ℱ)
-    ((continuous_pow 2).comp (itoProcessCLM hB T t hBmeas).continuous.norm)
+    ((continuous_pow 2).comp (itoProcessCLM hB T t).continuous.norm)
     ((continuous_pow 2).comp
       (indicatorLpTwoCLM (μ := trimMeasureT (μ := μ) T ℱ) hband).continuous.norm)
     (funext fun V ↦ ?_)) φ

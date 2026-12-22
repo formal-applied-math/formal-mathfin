@@ -19,6 +19,7 @@ paths alone is not substituted for independence of random adapted integrals.
 * `IsBrownianFamily.integral_itoSimple_mul`
 * `IsBrownianFamily.inner_itoSimpleLp`
 * `IsBrownianFamily.inner_itoIntegral`
+* `IsBrownianFamily.norm_sum_itoIntegralCLMT_sq`
 
 ## References
 
@@ -198,5 +199,19 @@ theorem IsBrownianFamily.inner_itoIntegral (h : IsBrownianFamily ![B, Z] ℱ μ)
     funext V
     exact congrFun (hv V) g
   exact congrFun he f
+
+/-- The squared `L²` norm of the sum of Itô gains against finitely many Brownian drivers
+is the sum of the individual predictable kernel energies. -/
+theorem IsBrownianFamily.norm_sum_itoIntegralCLMT_sq {J : Type*} [Fintype J]
+    {W : J → ℝ≥0 → Ω → ℝ} (h : IsBrownianFamily W ℱ μ) (T : ℝ≥0)
+    (f : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    ‖∑ j, itoIntegralCLMT (h.filtered j) T (f j)‖ ^ 2 = ∑ j, ‖f j‖ ^ 2 := by
+  classical
+  rw [← real_inner_self_eq_norm_sq, sum_inner]
+  refine Finset.sum_congr rfl fun j hj ↦ ?_
+  rw [inner_sum, Finset.sum_eq_single_of_mem j hj]
+  · rw [real_inner_self_eq_norm_sq, itoIntegralCLMT_norm]
+  · intro k _ hkj
+    exact (h.pair hkj.symm).inner_itoIntegral T (f j) (f k)
 
 end MathFinLib.FilteredIto.CommonNoise

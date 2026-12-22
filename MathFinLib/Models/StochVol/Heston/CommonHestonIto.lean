@@ -84,7 +84,7 @@ theorem itoContinuousMod_smul_ae (hW : IsFilteredPreBrownian W ℱ μ)
     exact continuousOn_const.mul h
   · filter_upwards [itoContinuousMod_modification hW T hW.measurable_eval hWc (c • φ) ht,
       itoContinuousMod_modification hW T hW.measurable_eval hWc φ ht,
-      Lp.coeFn_smul c (itoProcessCLM hW T t hW.measurable_eval φ)] with ω e1 e2 e3
+      Lp.coeFn_smul c (itoProcessCLM hW T t φ)] with ω e1 e2 e3
     rw [e1, map_smul, e3, Pi.smul_apply, smul_eq_mul, ← e2]
 
 /-- **Rotation of the continuous integrals.** Almost surely, for every `t ≤ T`, the continuous
@@ -113,10 +113,10 @@ theorem itoContinuousMod_correlated (hP : IsBrownianFamily ![B, Z] ℱ μ)
         (hP.correlated_brownian hρ).measurable_eval hWc φ ht,
       itoContinuousMod_modification hP.left T hP.left.measurable_eval hBc φ ht,
       itoContinuousMod_modification hP.right T hP.right.measurable_eval hZc φ ht,
-      Lp.coeFn_add (ρ • itoProcessCLM hP.left T t hP.left.measurable_eval φ)
-        (orthogonalWeight ρ • itoProcessCLM hP.right T t hP.right.measurable_eval φ),
-      Lp.coeFn_smul ρ (itoProcessCLM hP.left T t hP.left.measurable_eval φ),
-      Lp.coeFn_smul (orthogonalWeight ρ) (itoProcessCLM hP.right T t hP.right.measurable_eval φ)]
+      Lp.coeFn_add (ρ • itoProcessCLM hP.left T t φ)
+        (orthogonalWeight ρ • itoProcessCLM hP.right T t φ),
+      Lp.coeFn_smul ρ (itoProcessCLM hP.left T t φ),
+      Lp.coeFn_smul (orthogonalWeight ρ) (itoProcessCLM hP.right T t φ)]
       with ω e1 e2 e3 e4 e5 e6
     rw [e1, hrot, e4, Pi.add_apply, e5, e6, Pi.smul_apply, Pi.smul_apply, smul_eq_mul,
       smul_eq_mul, ← e2, ← e3]

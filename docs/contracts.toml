@@ -637,7 +637,7 @@ library = ["MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue", "Mat
 modules = ["MathFinLib.Probability.Discrete.SnellDuality"]
 have = "`americanPutValue` and its boundary tower, the total-return market price, `americanPrice_eq_snellEnvelope`, `price_europeanPut_lt_americanPrice_of_deep_in_the_money`, `SnellDuality`"
 targets = "price = Snell envelope = superhedging price; one object for the four American prices"
-nodes = ["thm:american-price-snell-envelope", "frontier:thm:american-put-superhedging-price"]
+nodes = ["thm:binomial-american-market", "frontier:thm:american-put-superhedging-price"]
 
 [[contract]]
 n = 48
@@ -1038,7 +1038,7 @@ status = ["V", "A"]
 library = ["MathFinLib.Contracts.DefaultLossClaim", "MathFinLib.CVA.price_defaultLoss_eq_cva", "MathFinLib.CVA.cva", "MathFinLib.CVA.dva", "MathFinLib.CVA.expectedExposure_gaussian"]
 have = "Price of a default-loss claim on observed exposure, with a Gaussian evaluation and its DVA counterpart"
 targets = "Identify the exposure with `Market.priceAt` of an underlying contract, and derive EE and PFE from it"
-nodes = ["thm:cva-is-price", "thm:unilateral-cva", "thm:potential-future-exposure"]
+nodes = ["thm:cva-is-price", "thm:unilateral-cva", "def:value-at-risk"]
 
 [[contract]]
 n = 82

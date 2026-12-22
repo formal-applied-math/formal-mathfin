@@ -6,66 +6,49 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Choice.Portfolio.CAPM
+public import MathFinLib.Choice.Portfolio.ConvexQPKKT
 public import MathFinLib.Choice.Portfolio.CovariancePSD
 public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Matrix.Mul
 
 /-!
-# CAPM from the tangency of the market portfolio
+# CAPM from market clearing
 
-The pre-existing `Choice.Portfolio.CAPM` defines `β_i = Cov(R_i, R_M) / Var(R_M)`
-and the Security Market Line `SML(β) = R_f + β (E[R_M] − R_f)`, and proves
-that the CAPM pricing identity `E[R_i] = SML(β_i)` is equivalent to `α_i = 0`.
-It treats CAPM as a definitional algebraic statement.
+Finitely many investors `k` with risk tolerances `tₖ > 0` share the excess expected returns `m`
+and the covariance matrix `S` of the assets. Investor `k` holds a position `wₖ` maximizing
+`w ⬝ᵥ m − w ⬝ᵥ (S *ᵥ w) / (2 tₖ)`, with no constraint (the riskless asset absorbs the rest).
 
-This file derives the CAPM identity from one hypothesis: the market portfolio satisfies the
-tangent-portfolio cross-product condition. The economic step that justifies the hypothesis (in
-equilibrium every investor holds the tangent portfolio, so market clearing makes the market
-portfolio the tangent portfolio) is not formalised here; it is assumed.
+* The optimum is the first-order condition `S wₖ = tₖ m` (`isMaxOn_meanVariance_iff`).
+* Summing over investors, market clearing `∑ wₖ = w_M` forces `S w_M = (∑ tₖ) m`, and conversely
+  an equilibrium with supply `w_M` exists exactly when `m = S w_M / ∑ tₖ`
+  (`exists_meanVariance_clearing_iff`). So the equilibrium excess returns exist and are unique.
+* For positive definite `S` the positions are unique too: `wₖ = (tₖ / ∑ tⱼ) w_M`, so every investor
+  holds the market portfolio (`meanVariance_equilibrium_iff`).
+* The market portfolio is therefore tangent, which gives the beta relation
+  `mᵢ = βᵢ (w_M ⬝ᵥ m)` for random returns (`capm_of_market_clearing`) and the market premium
+  `w_M ⬝ᵥ m = Var(R_M) / ∑ tₖ` (`marketPremium_of_market_clearing`).
 
-## Setup
+The preferences are mean–variance and one-period. They are not derived from expected utility.
 
-* `ι` — a finite set of assets.
-* `w_M : ι → ℝ` — market portfolio weights.
-* `μ_excess : ι → ℝ` — excess expected returns (over the risk-free rate).
-* `Sg : Matrix ι ι ℝ` — covariance matrix.
-* `Sg *ᵥ w_M` — the marginal variances `(Σw_M)_i = Cov(R_i, R_M)`.
-* `w_M ⬝ᵥ (Sg *ᵥ w_M)` — the market variance `Var(R_M)`.
-* `w_M ⬝ᵥ μ_excess` — the market excess return `μ_M`.
-
-## The tangency hypothesis
-
-`h_FOC`: `∀ j k, μ_excess(k) · (Σw_M)_j = μ_excess(j) · (Σw_M)_k`.
-
-This is the tangent-portfolio cross-product condition `IsTangentPortfolioN`
-from `Choice.Portfolio.TangentPortfolio`, evaluated at `w = w_M`.
-
-## The CAPM identity
-
-`theorem CAPM_from_market_equilibrium`:
-
-  `μ_excess(i) = β_i · μ_excess(M)`,
-
-where `β_i = (Σw_M)_i / Var(R_M)`. This is the *operational* form of CAPM:
-an asset's expected excess return is its beta times the market's expected
-excess return. Given tangency of the market portfolio it is a consequence, not a definition;
-deriving tangency from market clearing is the open step (a backlog item).
-
-## Main definitions
+The second half is the algebra behind it, stated for a portfolio that satisfies the tangency
+cross-product condition `μ_excess k · (Σ w_M)_j = μ_excess j · (Σ w_M)_k` (`IsTangentPortfolioN`
+of `Choice.Portfolio.TangentPortfolio` at `w = w_M`):
+`μ_excess i = ((Σ w_M)_i / Var(R_M)) · μ_M`.
 
 ## Main results
 
+* `isMaxOn_meanVariance_iff`: the optimal positions of a mean–variance investor.
+* `exists_meanVariance_clearing_iff`, `meanVariance_equilibrium_iff`: existence and uniqueness of
+  the equilibrium excess returns and positions.
+* `capm_of_market_clearing`, `marketPremium_of_market_clearing`: the beta relation and the market
+  premium in every equilibrium.
 * `CAPM_from_market_equilibrium`: if `w_M` satisfies the tangent-portfolio cross-product
-  condition `μ_excess k · (Σw_M)_j = μ_excess j · (Σw_M)_k` and its variance is nonzero,
-  then `μ_excess i = ((Σw_M)_i / Var(R_M)) · μ_M`.
+  condition and its variance is nonzero, then `μ_excess i = ((Σw_M)_i / Var(R_M)) · μ_M`.
 * `capm_from_market_equilibrium_covariance`: the same for square-integrable returns, with the
-  genuine beta `β_i = Cov(R_i, R_M) / Var(R_M)` of the market return `R_M = ∑ w_k R_k`: the
-  marginal variance `(Σw_M)_i` is `Cov(R_i, R_M)` (`mulVec_covariance_eq_covariance`) and the
-  quadratic form `w_M ⬝ᵥ (Σw_M)` is `Var(R_M)` (`dotProduct_mulVec_covariance_eq_variance`).
+  genuine beta `β_i = Cov(R_i, R_M) / Var(R_M)` of the market return `R_M = ∑ w_k R_k`.
 * `expectedReturn_eq_SML_from_equilibrium`: with weights summing to one, the same condition for
-  `μ − r_f` gives `μ i = securityMarketLine r_f β_i (∑ w_M k · μ k)` with
-  `β_i = (Σw_M)_i / Var(R_M)`.
+  `μ − r_f` gives the security market line.
 
 ## References
 
@@ -73,8 +56,8 @@ deriving tangency from market clearing is the open step (a backlog item).
 
 ## Tags
 
-capital asset pricing model, market equilibrium, tangent portfolio, security market line,
-market portfolio, beta pricing, MSC 91G10, JEL G12, JEL D53
+capital asset pricing model, market equilibrium, market clearing, risk tolerance, tangent
+portfolio, security market line, beta pricing, MSC 91G10, JEL G12, JEL D53
 -/
 
 @[expose] public section
@@ -149,7 +132,8 @@ and `R_M = ∑ w_k R_k` the return of the market portfolio `w`. If the excess ex
 asset's excess return is its beta times the market's:
 `μ_excess i = (Cov(R_i, R_M) / Var(R_M)) · (w ⬝ᵥ μ_excess)`. This is
 `CAPM_from_market_equilibrium` for the covariance matrix of the returns. The tangency condition is
-a hypothesis; that it follows from market clearing is not proved. -/
+a hypothesis here; `capm_of_market_clearing` derives it from market clearing among mean–variance
+investors. -/
 theorem capm_from_market_equilibrium_covariance {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsFiniteMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)
     (w μ_excess : ι → ℝ) (i : ι) (h_var : Var[∑ k, w k • R k; P] ≠ 0)
@@ -164,5 +148,107 @@ theorem capm_from_market_equilibrium_covariance {Ω : Type*} {mΩ : MeasurableSp
     mulVec_covariance_eq_covariance R hR w i] at h
 
 end Random
+
+/-! ### Market clearing among mean–variance investors -/
+
+section Clearing
+
+open MeasureTheory ProbabilityTheory
+
+variable {κ : Type*} [Fintype κ] {S : Matrix ι ι ℝ} {m w_M : ι → ℝ} {t : κ → ℝ}
+
+/-- **The optimal mean–variance position**: for a positive semidefinite covariance matrix `S` and
+a risk tolerance `t > 0`, `w` maximizes `w ⬝ᵥ m − w ⬝ᵥ (S *ᵥ w) / (2 t)` over all positions
+exactly when `S w = t m`. -/
+theorem isMaxOn_meanVariance_iff (hS : S.PosSemidef) {t : ℝ} (ht : 0 < t) (m w : ι → ℝ) :
+    IsMaxOn (fun x ↦ x ⬝ᵥ m - x ⬝ᵥ (S *ᵥ x) / (2 * t)) Set.univ w ↔ S *ᵥ w = t • m := by
+  have hC : (t⁻¹ • S).PosSemidef := hS.smul (inv_nonneg.2 ht.le)
+  have hobj (x : ι → ℝ) : ConvexQP.obj (-m) (t⁻¹ • S) x =
+      -(x ⬝ᵥ m - x ⬝ᵥ (S *ᵥ x) / (2 * t)) := by
+    rw [ConvexQP.obj, neg_dotProduct, smul_mulVec, dotProduct_smul, smul_eq_mul,
+      dotProduct_comm m]
+    ring
+  have hmax : IsMaxOn (fun x ↦ x ⬝ᵥ m - x ⬝ᵥ (S *ᵥ x) / (2 * t)) Set.univ w ↔
+      ∀ y, ConvexQP.obj (-m) (t⁻¹ • S) w ≤ ConvexQP.obj (-m) (t⁻¹ • S) y := by
+    simp only [isMaxOn_iff, Set.mem_univ, true_implies, hobj, neg_le_neg_iff]
+  have hfoc : -m + (t⁻¹ • S) *ᵥ w = 0 ↔ S *ᵥ w = t • m := by
+    rw [neg_add_eq_zero, smul_mulVec, eq_inv_smul_iff₀ ht.ne', eq_comm]
+  rw [hmax, ← hfoc]
+  refine ⟨fun h ↦ ?_, fun h y ↦ ?_⟩
+  · obtain ⟨ν, hν⟩ := kkt_necessary_of_eq (κ := Empty) (a := isEmptyElim) (b := isEmptyElim)
+      (isHermitian_iff_isSymm.1 hC.isHermitian) isEmptyElim fun y _ ↦ h y
+    simpa using hν
+  · exact kkt_sufficient_of_eq (κ := Empty) (a := isEmptyElim) (b := isEmptyElim) hC
+      isEmptyElim (ν := isEmptyElim) (by simpa using h) y isEmptyElim
+
+/-- **Equilibrium excess returns exist and are unique**: with mean–variance investors of risk
+tolerances `tₖ > 0` and a supply `w_M` of the risky assets, there are optimal positions absorbing
+the supply exactly when `m = S w_M / ∑ tₖ`. -/
+theorem exists_meanVariance_clearing_iff [Nonempty κ] (hS : S.PosSemidef) (ht : ∀ k, 0 < t k) :
+    (∃ w : κ → ι → ℝ, (∀ k, IsMaxOn (fun x ↦ x ⬝ᵥ m - x ⬝ᵥ (S *ᵥ x) / (2 * t k)) Set.univ (w k))
+      ∧ ∑ k, w k = w_M) ↔ m = (∑ k, t k)⁻¹ • (S *ᵥ w_M) := by
+  have hT : (∑ k, t k) ≠ 0 := (sum_pos (fun k _ ↦ ht k) univ_nonempty).ne'
+  simp only [isMaxOn_meanVariance_iff hS (ht _)]
+  constructor
+  · rintro ⟨w, hw, hsum⟩
+    rw [← hsum, mulVec_sum, sum_congr rfl fun k _ ↦ hw k, ← sum_smul, inv_smul_smul₀ hT]
+  · intro hm
+    refine ⟨fun k ↦ (t k / ∑ j, t j) • w_M, fun k ↦ ?_, ?_⟩
+    · rw [mulVec_smul, hm, smul_smul, div_eq_mul_inv]
+    · rw [← sum_smul, ← sum_div, div_self hT, one_smul]
+
+/-- **The equilibrium, positions included**: for positive definite `S`, positions `w` are optimal
+and absorb the supply `w_M` exactly when the excess returns are `S w_M / ∑ tₖ` and every investor
+holds the share `tₖ / ∑ tⱼ` of the market portfolio. -/
+theorem meanVariance_equilibrium_iff [Nonempty κ] (hS : S.PosDef)
+    (ht : ∀ k, 0 < t k) (w : κ → ι → ℝ) :
+    (∀ k, IsMaxOn (fun x ↦ x ⬝ᵥ m - x ⬝ᵥ (S *ᵥ x) / (2 * t k)) Set.univ (w k)) ∧
+        ∑ k, w k = w_M ↔
+      m = (∑ k, t k)⁻¹ • (S *ᵥ w_M) ∧ ∀ k, w k = (t k / ∑ j, t j) • w_M := by
+  classical
+  have hT : (∑ k, t k) ≠ 0 := (sum_pos (fun k _ ↦ ht k) univ_nonempty).ne'
+  have hmax := fun k ↦ isMaxOn_meanVariance_iff hS.posSemidef (ht k) m (w k)
+  refine ⟨fun ⟨hw, hsum⟩ ↦ ?_, fun ⟨hm, hw⟩ ↦ ⟨fun k ↦ (hmax k).2 ?_, ?_⟩⟩
+  · have hm := (exists_meanVariance_clearing_iff hS.posSemidef ht).1 ⟨w, hw, hsum⟩
+    refine ⟨hm, fun k ↦ mulVec_injective_of_isUnit hS.isUnit ?_⟩
+    rw [(hmax k).1 (hw k), hm, mulVec_smul, smul_smul, div_eq_mul_inv]
+  · rw [hw, hm, mulVec_smul, smul_smul, div_eq_mul_inv]
+  · simp only [hw]
+    rw [← sum_smul, ← sum_div, div_self hT, one_smul]
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P]
+  {R : ι → Ω → ℝ} {w : κ → ι → ℝ}
+
+/-- **The market premium in equilibrium**: it is the variance of the market return divided by the
+aggregate risk tolerance, `w_M ⬝ᵥ m = Var(R_M) / ∑ tₖ`. -/
+theorem marketPremium_of_market_clearing [Nonempty κ] (hR : ∀ i, MemLp (R i) 2 P)
+    (ht : ∀ k, 0 < t k)
+    (hopt : ∀ k, IsMaxOn (fun x ↦ x ⬝ᵥ m -
+      x ⬝ᵥ (Matrix.of (fun i j ↦ cov[R i, R j; P]) *ᵥ x) / (2 * t k)) Set.univ (w k))
+    (hclear : ∑ k, w k = w_M) :
+    w_M ⬝ᵥ m = Var[∑ i, w_M i • R i; P] / ∑ k, t k := by
+  have hm := (exists_meanVariance_clearing_iff (posSemidef_covariance R hR) ht).1 ⟨w, hopt, hclear⟩
+  rw [hm, dotProduct_smul, smul_eq_mul, dotProduct_mulVec_covariance_eq_variance w_M R hR,
+    div_eq_inv_mul]
+
+/-- **The CAPM from market clearing**: if finitely many mean–variance investors hold optimal
+positions in assets with square-integrable returns `R` and these positions add up to the market
+portfolio `w_M`, whose return has nonzero variance, then every asset's excess return is its beta
+to the market return times the market premium. -/
+theorem capm_of_market_clearing [Nonempty κ] (hR : ∀ i, MemLp (R i) 2 P) (ht : ∀ k, 0 < t k)
+    (hopt : ∀ k, IsMaxOn (fun x ↦ x ⬝ᵥ m -
+      x ⬝ᵥ (Matrix.of (fun i j ↦ cov[R i, R j; P]) *ᵥ x) / (2 * t k)) Set.univ (w k))
+    (hclear : ∑ k, w k = w_M) (h_var : Var[∑ i, w_M i • R i; P] ≠ 0) (i : ι) :
+    m i = beta cov[R i, ∑ k, w_M k • R k; P] Var[∑ k, w_M k • R k; P] * (w_M ⬝ᵥ m) := by
+  have hT : (∑ k, t k) ≠ 0 := (sum_pos (fun k _ ↦ ht k) univ_nonempty).ne'
+  have hm := (exists_meanVariance_clearing_iff (posSemidef_covariance R hR) ht).1 ⟨w, hopt, hclear⟩
+  have hcov (j : ι) : cov[R j, ∑ l, w_M l • R l; P] = (∑ k, t k) * m j := by
+    rw [← mulVec_covariance_eq_covariance R hR w_M j, hm, Pi.smul_apply, smul_eq_mul,
+      mul_inv_cancel_left₀ hT]
+  refine capm_from_market_equilibrium_covariance R hR w_M m i h_var fun j k ↦ ?_
+  rw [hcov, hcov]
+  ring
+
+end Clearing
 
 end MathFinLib

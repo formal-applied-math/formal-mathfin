@@ -59,10 +59,11 @@ names = [
   "MathFinLib.cleanPrice",
   "MathFinLib.dirtyPrice", "MathFinLib.bondForwardDeliveryPrice",
   "MathFinLib.schwartzFuturesPrice", "MathFinLib.schwartzSmithFuturesPrice",
-  "MathFinLib.CVA.cva",
+  "MathFinLib.CVA.cva", "MathFinLib.CVA.valueOfDefaultLoss",
   # insurance
   "MathFinLib.lifeAnnuityDue",
-  "MathFinLib.Contracts.Contract.value", "MathFinLib.Market.priceRange",
+  "MathFinLib.Contracts.Contract.value", "MathFinLib.Market.priceRange", "MathFinLib.emmPriceRange",
+  "MathFinLib.Market.netExDividendValue", "MathFinLib.exponentialBuyerPrice",
   "MathFinLib.discountedValue", "MathFinLib.knockInValue", "MathFinLib.knockOutValue",
   "MathFinLib.escrowedCallValue", "MathFinLib.discountedTreeValue",
   "MathFinLib.Contracts.twoFactorBondPrice", "MathFinLib.TenorGrid.price",
@@ -78,6 +79,10 @@ names = [
 # Other public names selected by the pricing vocabulary. Each group says what
 # the object measures. No namespace, prefix or future declaration is exempt.
 [roles]
+# Candidate values in a deterministic example, not a pricing functional.
+candidate_processes = [
+  "MathFinLib.DCF.MilesEzzellDeterministicExample.value",
+]
 # Spot and log-price processes supplied to valuation.
 asset_dynamics = [
   "MathFinLib.bsLogPrice",
@@ -105,6 +110,8 @@ quotes = [
 ]
 # Marked holdings or accumulated trading gains at a supplied asset price.
 holdings = [
+  "MathFinLib.ContinuousMarket.portfolioValue",
+  "MathFinLib.Contracts.BlackScholes.settledCallValue",
   "MathFinLib.Contracts.BlackScholes.hedgeValue",
   "MathFinLib.DeFi.cpPoolValue",
   "MathFinLib.DeFi.cpRebalancingValue",
@@ -154,6 +161,15 @@ premium_flows = [
 # Coefficients in the DCF sum and the market maker's quadratic objective.
 coefficients = [
   "MathFinLib.DCF.cashFlowValueMultiplier", "MathFinLib.mmMatrixValueCoeff",
+]
+# Conditional sums of supplied deflated payments, and their supremum over the cutoff. The
+# structure `NonnegativeDeflatedValuation` is what ties them to a price process.
+deflated_sums = [
+  "MathFinLib.DCF.partialDeflatedValue", "MathFinLib.DCF.fundamentalDeflatedValue",
+]
+# The set of pricing laws that reproduce given quotes.
+pricing_laws = [
+  "MathFinLib.quoteCalibratedMartingaleMeasures",
 ]
 # Conditions on a strategy or a process.
 predicates = [
@@ -216,6 +232,32 @@ target = "MathFinLib.Contracts.Contract.value"
 name = "MathFinLib.superhedgingPrice"
 instance = "MathFinLib.Market.superPrice_onGrid_eq_superhedgingPrice"
 target = "MathFinLib.Market.superPrice"
+
+[[device]]
+name = "MathFinLib.superhedgingPriceForGains"
+instance = "MathFinLib.superhedgingPriceForGains_eq_superhedgingPrice"
+target = "MathFinLib.superhedgingPrice"
+
+[[device]]
+name = "MathFinLib.dynamicSuperhedgingPrice"
+instance = "MathFinLib.Market.superPrice_onGrid_eq_dynamicSuperhedgingPrice"
+target = "MathFinLib.Market.superPrice"
+
+# The seller's indifference price tends to the superhedging price as risk aversion grows.
+[[device]]
+name = "MathFinLib.exponentialSellerPrice"
+instance = "MathFinLib.tendsto_exponentialSellerPrice_atTop"
+target = "MathFinLib.superhedgingPriceForGains"
+
+[[device]]
+name = "MathFinLib.Market.exDividendPriceAt"
+instance = "MathFinLib.Market.priceAt_eq_exDividendPriceAt_add_paid"
+target = "MathFinLib.Market.priceAt"
+
+[[device]]
+name = "MathFinLib.Market.cumDividendPriceAt"
+instance = "MathFinLib.Market.cumDividendPriceAt_eq_exDividendPriceAt_add_payment"
+target = "MathFinLib.Market.exDividendPriceAt"
 
 [[device]]
 name = "MathFinLib.stoppingValue"

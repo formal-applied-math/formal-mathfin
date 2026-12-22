@@ -36,6 +36,10 @@ process `n ↦ A (n + 1)` is `ℱ`-strongly-adapted, i.e. `A (n + 1)` is
 * `doob_decomposition_unique` — the uniqueness half: any decomposition of `f`
   agrees a.e. with `(martingalePart f ℱ μ, predictablePart f ℱ μ)`.
 * `doob_decomposition` — the full existence-and-uniqueness statement.
+* `predictablePart_succ_ae_eq` — the predictable increment is the conditional
+  continuation value less the current value.
+* `Supermartingale.ae_antitone_predictablePart` — the predictable part of a
+  real supermartingale is nonincreasing almost surely.
 
 `Probability/Discrete/SnellDoobDecomposition.lean` applies the uniqueness half to the finite-horizon
 Snell
@@ -95,5 +99,38 @@ theorem doob_decomposition [SigmaFiniteFiltration μ ℱ]
      predictablePart_zero, martingalePart_add_predictablePart ℱ μ f⟩,
    fun _ _ hM' hA' hA'0 hA'_int hM'A' n ↦
      doob_decomposition_unique hM' hA' hA'0 hA'_int hM'A' n⟩
+
+/-- The predictable increment is the conditional continuation value less the current value. -/
+theorem predictablePart_succ_ae_eq [SigmaFiniteFiltration μ ℱ] {f : ℕ → Ω → E}
+    (hf : StronglyAdapted ℱ f) (hi : ∀ n, Integrable (f n) μ) (n : ℕ) :
+    predictablePart f ℱ μ (n + 1) =ᵐ[μ]
+      fun ω ↦ predictablePart f ℱ μ n ω + μ[f (n + 1) | ℱ n] ω - f n ω := by
+  have hself := condExp_of_stronglyMeasurable (ℱ.le n) (hf n) (hi n)
+  filter_upwards [condExp_sub (hi (n + 1)) (hi n) (ℱ n)] with ω hω
+  rw [predictablePart_add_one, Pi.add_apply, hω, Pi.sub_apply, hself, add_sub_assoc]
+
+/-- The conditional expected increment of a real supermartingale is nonpositive. -/
+theorem _root_.MeasureTheory.Supermartingale.condExp_sub_nonpos {ι : Type*} [Preorder ι]
+    {𝓕 : Filtration ι m0} {U : ι → Ω → ℝ} (hU : Supermartingale U 𝓕 μ)
+    {i j : ι} (hij : i ≤ j) : μ[U j - U i | 𝓕 i] ≤ᵐ[μ] 0 := by
+  have h := hU.neg.condExp_sub_nonneg hij
+  have hsub : (-U) j - (-U) i = -(U j - U i) := by
+    funext ω
+    simp only [Pi.sub_apply, Pi.neg_apply]
+    ring
+  rw [hsub] at h
+  filter_upwards [h, condExp_neg (U j - U i) (𝓕 i)] with ω hω he
+  simp only [Pi.zero_apply, Pi.neg_apply] at hω he ⊢
+  rw [he] at hω
+  exact neg_nonneg.mp hω
+
+/-- The predictable part of a discrete real supermartingale is almost surely nonincreasing. -/
+theorem _root_.MeasureTheory.Supermartingale.ae_antitone_predictablePart
+    {U : ℕ → Ω → ℝ} (hU : Supermartingale U ℱ μ) :
+    ∀ᵐ ω ∂μ, Antitone (predictablePart U ℱ μ · ω) := by
+  filter_upwards [ae_all_iff.2 fun n : ℕ ↦ hU.condExp_sub_nonpos n.le_succ] with ω hω
+  refine antitone_nat_of_succ_le fun n ↦ ?_
+  rw [predictablePart_add_one, Pi.add_apply]
+  exact add_le_of_nonpos_right (hω n)
 
 end MathFinLib

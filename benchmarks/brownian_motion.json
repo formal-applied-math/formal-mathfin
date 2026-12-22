@@ -399,6 +399,27 @@
           "upstream": "Anoop R. Menon, MindFormal v1.0.0 (MindFormal/Tools/ReflectedOU/, commit f21542b), Apache-2.0: the integrating factor, the deterministic clock, the clocked Brownian motion and the reflected endpoint; ported onto this library's Skorokhod map and Wiener integral"
         }
       }
+    },
+    {
+      "id": "mf-wiener-measurable-path",
+      "name": "The Measurable-Path Bundle on a Pre-Brownian Driver",
+      "description": "For a Brownian motion or any filtered pre-Brownian driver X, the Wiener API's repeated pair of hypotheses IsPreBrownianReal X P (the finite-dimensional Gaussian laws) and the measurability of every path X t is one class IsMeasurablePathPreBrownian X P, extending IsPreBrownianReal with the field measurable : forall t, Measurable (X t). The entry's statement: a filtered pre-Brownian driver (adapted, with independent increments) is a measurable-path pre-Brownian one, because strong adaptedness makes each X t strongly measurable. The reverse reading on the natural filtration of the measurable paths is IsMeasurablePathPreBrownian.isFilteredPreBrownian_natural. The class carries no continuity of paths; path continuity is not stated (IsBrownianReal's a.s. continuity does not give path measurability). A second statement shows the bundle at work in the library: the Girsanov step numeraireMeasure_wiener_isBrownianOn takes its driver hypothesis as one IsMeasurablePathPreBrownian.",
+      "domain": "brownian_motion",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Wiener.WienerMeasurablePath\nimport MathFinLib.Pricing.WienerIntegralNumeraireDrift\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.WienerIntegralL2\nopen scoped NNReal\n\n/-- The measurable-path bundle on a pre-Brownian driver: the Wiener API's repeated\npair `IsPreBrownianReal` + `∀ t, Measurable (X t)` as one hypothesis. A filtered\npre-Brownian driver is a measurable-path one, so every statement on the filtered\nbundle reads as a statement on the bundle. -/\ntheorem wiener_measurable_path_bundle\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {X : ℝ≥0 → Ω → ℝ}\n    {𝓕 : Filtration ℝ≥0 mΩ} (h : IsFilteredPreBrownian X 𝓕 μ) :\n    IsMeasurablePathPreBrownian X μ :=\n  ProbabilityTheory.IsFilteredPreBrownian.toIsMeasurablePathPreBrownian h\n\n/-- The bundle at work in the library: the Girsanov step\n`numeraireMeasure_wiener_isBrownianOn` takes its driver as one\n`IsMeasurablePathPreBrownian` — the finite-dimensional laws and the path\nmeasurability in a single hypothesis. -/\ntheorem wiener_measurable_path_girsanov\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W μ) (T : ℝ≥0)\n    (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))\n    (A₀ : ℝ) (hA₀ : A₀ ≠ 0)\n    (h : ℝ → ℝ) (hcont : Continuous h) {C : ℝ} (hbdd : ∀ x : ℝ, |h x| ≤ C)\n    (hmem : MemLp h 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))\n    (hkernel : c_B • g_B - c_A • g_A = MemLp.toLp h hmem) :\n    IsBrownianOn\n      (numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W\n          hW.toIsPreBrownianReal T g_A ω))\n        (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW.toIsPreBrownianReal T g_B ω)) A₀\n        (wienerNumeraireB0 T m_A m_B c_A c_B g_A g_B A₀)) T\n      (BthetaCont W (fun (s : ℝ≥0) (_ : Ω) ↦ -h (s : ℝ))) :=\n  numeraireMeasure_wiener_isBrownianOn hW T m_A m_B c_A c_B g_A g_B A₀ hA₀\n    h hcont hbdd hmem hkernel\n"
+      },
+      "metadata": {
+        "chapter": 5,
+        "reference": "van Winden, BrownianMotion (the IsFilteredPreBrownian bundle this class mirrors for measurability)",
+        "citations": [
+          {
+            "key": "BrownianMotionLean"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Defined in MathFinLib.Probability.Brownian.Wiener.WienerMeasurablePath: the Prop-class IsMeasurablePathPreBrownian X P extends Mathlib's IsPreBrownianReal X P with one field measurable : ∀ t : ℝ≥0, Measurable (X t), and the lemma IsFilteredPreBrownian.toIsMeasurablePathPreBrownian produces it from any filtered pre-Brownian driver through the strong-adaptedness field ((h.stronglyAdapted t).mono (𝓕.le t)).measurable — adaptedness is strong measurability, hence measurability. The reverse lemma IsMeasurablePathPreBrownian.isFilteredPreBrownian_natural gives the filtered bundle on the natural filtration of the measurable paths, composing the BrownianMotion package's IsPreBrownianReal.isFilteredPreBrownian (the class IsPreBrownianReal is Mathlib's; the composed lemma is the package's). SCOPE: the class packages the pair of hypotheses the Wiener API states; it does not restate any theorem of the Wiener stack on the bundle beyond the change-of-numeraire module that consumes it, and it does not state path continuity (IsBrownianReal's a.s. continuity does not imply path measurability)."
+      }
     }
   ]
 }

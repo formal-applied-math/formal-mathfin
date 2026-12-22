@@ -14,15 +14,8 @@ services:
     # mathfinlib-verify:2026-05-09) for reproducible CI/old-machine runs.
     #
     # Refresh: `docker compose -f docker/docker-compose.yml pull verify`
-    # Force rebuild: `docker compose -f docker/docker-compose.yml build verify`
-    # Re-publish (after a successful local rebuild + smoke tests):
-    #   TOKEN=$(grep -E '^[[:space:]]+oauth_token:' ~/.config/gh/hosts.yml | head -1 | awk '{print $2}')
-    #   echo "$TOKEN" | docker login ghcr.io -u raphaelrrcoelho --password-stdin
-    #   DATE=$(date -u +%Y-%m-%d)
-    #   docker tag mathfinlib-verify:latest ghcr.io/formal-applied-math/mathfinlib-verify:$DATE
-    #   docker tag mathfinlib-verify:latest ghcr.io/formal-applied-math/mathfinlib-verify:latest
-    #   docker push ghcr.io/formal-applied-math/mathfinlib-verify:$DATE
-    #   docker push ghcr.io/formal-applied-math/mathfinlib-verify:latest
+    # Never build or push locally (CLAUDE.md, "Memory doctrine"): the
+    # `publish-image.yml` workflow publishes the image.
     image: ghcr.io/formal-applied-math/mathfinlib-verify:latest
     build:
       context: ..
@@ -36,15 +29,14 @@ services:
     # `cpuset` restricts the container to a fixed set of CPUs; this is what
     # Lake actually reads via `nproc`, so it's the only way to bound the worker
     # count (`cpus:` only caps CPU quota, not the worker count). Default is
-    # CPUs 0-3 (4 workers, ~4-8 GB peak Lean memory) — this host gives WSL
-    # 11 GB and 8 workers (~8-16 GB) repeatedly froze/killed the machine
+    # CPUs 0-3 (4 workers, ~4-8 GB peak Lean memory): 8 workers (~8-16 GB)
+    # repeatedly froze/killed the maintainer's earlier 11 GB setup
     # (2026-06-04). Widen explicitly on big hosts:
     # `VERIFY_CPUSET=0-7 docker compose ... run --rm verify ...`
     #
     # `mem_limit` is the hard backstop: a runaway Lean process OOM-kills the
     # container (exit 137 — the backend respawns) instead of exhausting the
-    # WSL VM and freezing the Windows host. Sized for `.wslconfig memory=8GB`
-    # (6g cap leaves the VM ~2 GB of headroom); keep the two in sync.
+    # host.
     #
     # `LEAN_NUM_THREADS=1` is the cold-build sweet spot on this host:
     # Lake's own worker parallelism (~nproc concurrent module builds) already

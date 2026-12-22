@@ -89,14 +89,14 @@ variable {A Ω : Type*} {mA : MeasurableSpace A} {mΩ : MeasurableSpace Ω} {μ 
 filtration: the parameter integral of the time-`t` Itô integrals `∫ u, (∫₀ᵗ φ u dB) ∂ν` is the
 time-`t` Itô integral of any `g ∈ L²(trim_T)` representing `s ↦ ∫ u, ψ u s ∂ν`. -/
 theorem stochFubini_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ) (T t : ℝ≥0)
-    (hBmeas : ∀ u, Measurable (B u)) (φ : A → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (φ : A → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : Integrable φ ν) (ψ : A → ℝ≥0 × Ω → ℝ)
     (hψ : JointIntegrable ψ ν (trimMeasureT (μ := μ) T ℱ))
     (hφψ : ∀ u, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T ℱ] ψ u)
     (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) T ℱ] fun s ↦ ∫ u, ψ u s ∂ν) :
-    ∫ u, itoProcessCLM hB T t hBmeas (φ u) ∂ν = itoProcessCLM hB T t hBmeas g :=
-  stochFubini_ofCLM (itoProcessCLM hB T t hBmeas) φ hφ ψ hψ hφψ g hg
+    ∫ u, itoProcessCLM hB T t (φ u) ∂ν = itoProcessCLM hB T t g :=
+  stochFubini_ofCLM (itoProcessCLM hB T t) φ hφ ψ hψ hφψ g hg
 
 omit [IsProbabilityMeasure μ] in
 /-- **Two a.s. continuous processes that agree a.s. at each time of a countable dense set agree
@@ -128,15 +128,15 @@ once, `∫ u, X u t ω ∂ν = Y t ω`. The versions are required only for `ν`-
 
 The existence of such versions is `stochFubini_exists_versions`. -/
 theorem stochFubini_process (hB : IsFilteredPreBrownian B ℱ μ) {T : ℝ≥0} (hT0 : 0 < T)
-    (hBmeas : ∀ u, Measurable (B u)) (φ : A → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (φ : A → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : Integrable φ ν) (ψ : A → ℝ≥0 × Ω → ℝ)
     (hψ : JointIntegrable ψ ν (trimMeasureT (μ := μ) T ℱ))
     (hφψ : ∀ u, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T ℱ] ψ u)
     (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) T ℱ] fun s ↦ ∫ u, ψ u s ∂ν)
     (X : A → ℝ≥0 → Ω → ℝ) (Y : ℝ≥0 → Ω → ℝ)
-    (hX : ∀ᵐ u ∂ν, ∀ t ≤ T, X u t =ᵐ[μ] itoProcessCLM hB T t hBmeas (φ u))
-    (hY : ∀ t ≤ T, Y t =ᵐ[μ] itoProcessCLM hB T t hBmeas g)
+    (hX : ∀ᵐ u ∂ν, ∀ t ≤ T, X u t =ᵐ[μ] itoProcessCLM hB T t (φ u))
+    (hY : ∀ t ≤ T, Y t =ᵐ[μ] itoProcessCLM hB T t g)
     (hYc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ Y t ω) (Icc 0 T))
     (hXm : ∀ t, Measurable fun p : A × Ω ↦ X p.1 t p.2)
     (hXint : ∀ t ≤ T, JointIntegrable (fun u ω ↦ X u t ω) ν μ)
@@ -145,10 +145,10 @@ theorem stochFubini_process (hB : IsFilteredPreBrownian B ℱ μ) {T : ℝ≥0} 
     (hbound : ∀ᵐ ω ∂μ, ∀ᵐ u ∂ν, ∀ t ≤ T, ‖X u t ω‖ ≤ bound u ω) :
     ∀ᵐ ω ∂μ, ∀ t, t ≤ T → ∫ u, X u t ω ∂ν = Y t ω := by
   have hfix (t : ℝ≥0) (ht : t ≤ T) : ∀ᵐ ω ∂μ, ∫ u, X u t ω ∂ν = Y t ω := by
-    have h1 := coeFn_integral_ae_eq (m := μ) (fun u ↦ itoProcessCLM hB T t hBmeas (φ u))
-      ((itoProcessCLM hB T t hBmeas).integrable_comp hφ) (fun u ω ↦ X u t ω) (hXint t ht)
+    have h1 := coeFn_integral_ae_eq (m := μ) (fun u ↦ itoProcessCLM hB T t (φ u))
+      ((itoProcessCLM hB T t).integrable_comp hφ) (fun u ω ↦ X u t ω) (hXint t ht)
       (hX.mono fun u hu ↦ (hu t ht).symm)
-    rw [stochFubini_itoProcessCLM hB T t hBmeas φ hφ ψ hψ hφψ g hg] at h1
+    rw [stochFubini_itoProcessCLM hB T t φ hφ ψ hψ hφψ g hg] at h1
     filter_upwards [h1, hY t ht] with ω h1 h2 using (h1.symm.trans h2.symm)
   have hFc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ ∫ u, X u t ω ∂ν) (Icc 0 T) := by
     filter_upwards [hXc, hbound_int, hbound] with ω h1 h2 h3
@@ -178,7 +178,7 @@ theorem stochFubini_exists_versions (hB : IsFilteredPreBrownian B ℱ μ) {T : �
     (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) T ℱ] fun s ↦ ∫ u, ψ u s ∂ν) :
     ∃ X : A → ℝ≥0 → Ω → ℝ, (∀ t, Measurable fun p : A × Ω ↦ X p.1 t p.2) ∧
       (∀ u ω, ContinuousOn (fun t ↦ X u t ω) (Icc 0 T)) ∧
-      (∀ᵐ u ∂ν, ∀ t ≤ T, X u t =ᵐ[μ] itoProcessCLM hB T t hBmeas (φ u)) ∧
+      (∀ᵐ u ∂ν, ∀ t ≤ T, X u t =ᵐ[μ] itoProcessCLM hB T t (φ u)) ∧
       ∀ᵐ ω ∂μ, ∀ t, t ≤ T →
         ∫ u, X u t ω ∂ν = CommonContinuous.itoContinuousMod T hBmeas g t ω := by
   obtain ⟨f, hfm, hfF⟩ := Lp.exists_jointVersion_ae (μ := μ) (ν := ν)
@@ -193,7 +193,7 @@ theorem stochFubini_exists_versions (hB : IsFilteredPreBrownian B ℱ μ) {T : �
   have hXcont (u : A) (ω : Ω) : ContinuousOn (fun t ↦ X u t ω) (Icc 0 T) := by
     simp only [hXdef]
     exact ((f (u, ω)).continuous.comp continuous_projIcc).continuousOn
-  have hX : ∀ᵐ u ∂ν, ∀ t ≤ T, X u t =ᵐ[μ] itoProcessCLM hB T t hBmeas (φ u) := by
+  have hX : ∀ᵐ u ∂ν, ∀ t ≤ T, X u t =ᵐ[μ] itoProcessCLM hB T t (φ u) := by
     filter_upwards [hfF] with u hu t ht
     filter_upwards [hu, CommonPathCLM.itoPathCLM_apply_ae hB T hBmeas hBcont (φ u),
       CommonContinuous.itoContinuousMod_modification hB T hBmeas hBcont (φ u) ht]
@@ -226,7 +226,7 @@ theorem stochFubini_exists_versions (hB : IsFilteredPreBrownian B ℱ μ) {T : �
       rw [hXdef]
       exact ContinuousMap.norm_coe_le_norm (f p) _
   refine ⟨X, hXm, hXcont, hX, ?_⟩
-  exact stochFubini_process hB hT0 hBmeas φ hφ ψ hψ hφψ g hg X
+  exact stochFubini_process hB hT0 φ hφ ψ hψ hφψ g hg X
     (CommonContinuous.itoContinuousMod T hBmeas g) hX
     (fun t ht ↦ CommonContinuous.itoContinuousMod_modification hB T hBmeas hBcont g ht)
     (CommonContinuous.itoContinuousMod_continuousOn hB T hBmeas hBcont g) hXm (fun t _ ↦ hXint t)

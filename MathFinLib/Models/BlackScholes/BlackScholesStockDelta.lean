@@ -129,23 +129,6 @@ theorem deltaHedgeLp_ae_eq (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measur
       Function.uncurry fun (s : ℝ≥0) ω ↦ deltaHedgeIntegrand K r σ S_0 T s (B s ω) :=
   MemLp.coeFn_toLp _
 
-omit mΩ in
-/-- **The delta hedge integrand has continuous paths up to every `T' < T`**: after the smooth cap
-of time `timeCap T' T` it is jointly continuous (`continuous_deltaHedgeIntegrand_comp`), and the
-cap is the identity on `[0, T']`. -/
-theorem continuousOn_deltaHedgeIntegrand (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
-    {K S_0 r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hS₀ : 0 < S_0) {T T' : ℝ≥0} (hT' : T' < T)
-    (ω : Ω) :
-    ContinuousOn (fun s : ℝ≥0 ↦ deltaHedgeIntegrand K r σ S_0 T s (B s ω)) (Icc 0 T') := by
-  have hT'' : (T' : ℝ) < T := NNReal.coe_lt_coe.2 hT'
-  have hcomp := continuous_deltaHedgeIntegrand_comp (K := K) (r := r) (σ := σ) (S₀ := S_0)
-    (T := (T : ℝ)) (ψ := timeCap (T' : ℝ) T) hK hσ hS₀ (contDiff_timeCap 1).continuous
-    (timeCap_lt hT'')
-  refine ((hcomp.comp (NNReal.continuous_coe.prodMk (hBcont ω))).continuousOn).congr fun s hs ↦ ?_
-  show deltaHedgeIntegrand K r σ S_0 T s (B s ω)
-    = deltaHedgeIntegrand K r σ S_0 T (timeCap (T' : ℝ) T s) (B s ω)
-  rw [timeCap_of_le hT'' (NNReal.coe_le_coe.2 hs.2)]
-
 /-! ### The delta hedge identity in the `L²` Itô process -/
 
 /-- **The delta hedge in the `L²` Itô process.** For `T' < T`, almost surely the discounted call

@@ -131,8 +131,7 @@ private theorem exists_isPricingMeasure_onGrid_of_noArbitrage {P₀ : Measure Ω
     hP₀.ac.ae_le (hNA φ hφ hb (hP₀.ac'.ae_le hg))
   obtain ⟨Q, hQ⟩ := (_root_.MathFinLib.noArbitrage_iff_exists_isEMM
     (fun n _ ↦ stronglyMeasurable_toLp_pi fun i ↦ M.stronglyAdapted_deflated i (t n))).1 hNA₀
-  have hQP : IsEquivProbMeasure M.P Q :=
-    ⟨hQ.isProb, hQ.ac.trans hP₀.ac, hP₀.ac'.trans hQ.ac'⟩
+  have hQP := hQ.toIsEquivProbMeasure.comp hP₀
   exact ⟨Q, (isPricingMeasure_onGrid_iff_of_isEquivProbMeasure ht hQP).2
     ⟨hQP, hQ.martingale⟩⟩
 

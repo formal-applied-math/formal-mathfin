@@ -126,6 +126,13 @@ lemma eq_empty_of_pos_singleton {μ : Measure Ω} (hμ : ∀ ω, 0 < μ {ω})
   exact absurd (hs ▸ measure_mono (Set.singleton_subset_iff.mpr hω) : μ {ω} ≤ 0)
     (not_le.mpr (hμ ω))
 
+omit [Fintype Ω] [MeasurableSingletonClass Ω] in
+/-- An equivalent martingale measure charges every state that the physical law charges. -/
+theorem IsEMM.pos_singleton {F ι : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [LinearOrder ι] {𝓕 : Filtration ι mΩ} {P Q : Measure Ω} {S : ι → Ω → F}
+    {T : ι} (hQ : IsEMM 𝓕 P S T Q) (hP : ∀ ω, 0 < P {ω}) (ω : Ω) : 0 < Q {ω} :=
+  pos_iff_ne_zero.2 fun h0 ↦ (hP ω).ne' (hQ.ac' h0)
+
 /-- `𝟙_A · (S_{t+1} − S_t)` — the discounted gain of holding one unit on the
 event `A` over period `t+1`. -/
 noncomputable def incrementIndicator (t : ℕ) (A : Set Ω) : Ω → ℝ :=

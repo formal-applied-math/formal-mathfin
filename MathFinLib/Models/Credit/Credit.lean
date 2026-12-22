@@ -88,7 +88,7 @@ lemma survival_strictAnti_of_pos_hazard {h t : ℝ} (hh : 0 < h) :
     linarith
   exact Real.exp_lt_exp.mpr h_arg
 
-/-! ## CDS fair spread with recovery (folded from `CDS.lean`)
+/-! ## CDS fair spread with recovery
 
 A CDS exchanges a periodic premium `c` for `(1 − R)` at default. Under
 constant hazard `h` and risk-free rate `r`, both legs share the annuity

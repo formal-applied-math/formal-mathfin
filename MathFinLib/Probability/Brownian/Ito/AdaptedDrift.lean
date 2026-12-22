@@ -43,7 +43,8 @@ filtration for the measurability results.
 * `abs_driftPath_sub_le`: the drift path is Lipschitz in time, with the bound of the rate as
   constant.
 * `continuous_driftPath`: the drift path is continuous.
-* `stronglyAdapted_driftPath`: the pathwise integral is adapted to the rate's filtration.
+* `stronglyAdapted_driftPath`: the pathwise integral of a bounded rate is adapted.
+* `stronglyAdapted_driftPath_of_continuous`: adaptedness for any continuous adapted rate.
 * `stronglyMeasurable_driftPath`, `driftPath_isStronglyPredictable`: `A_t` is measurable for the
   Brownian filtration at time `t`, and the drift path is predictable.
 * `tendsto_sum_mul_driftPath_sub`: at each path with a continuous bounded rate and for each `g`
@@ -78,6 +79,28 @@ theorem stronglyAdapted_driftPath {Ω : Type*} {mΩ : MeasurableSpace Ω}
   let : MeasurableSpace Ω := 𝓕 t
   exact stronglyMeasurable_of_tendsto atTop hmeas (tendsto_pi_nhds.2 fun ω ↦
     tendsto_riemannSum_setIntegral (hb_cont ω) (fun s ↦ hb_bdd s ω) t)
+
+/-- The pathwise integral of a continuous adapted rate is adapted. At time `t`, the rate
+clamped in time at `t` is jointly measurable for `ℱ t` and has the same integral up to `t`. -/
+theorem stronglyAdapted_driftPath_of_continuous {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {b : ℝ≥0 → Ω → ℝ} (hb : StronglyAdapted ℱ b)
+    (hbc : ∀ ω, Continuous fun s ↦ b s ω) : StronglyAdapted ℱ (driftPath b) := by
+  intro t
+  let g : ℝ≥0 → Ω → ℝ := fun s ω ↦ b (min s t) ω
+  have hm (s : ℝ≥0) : StronglyMeasurable[ℱ t] (g s) :=
+    (hb (min s t)).mono (ℱ.mono (min_le_right s t))
+  have hc (ω : Ω) : Continuous fun s ↦ g s ω :=
+    (hbc ω).comp (continuous_id.min continuous_const)
+  let : MeasurableSpace Ω := ℱ t
+  have hG : StronglyMeasurable (Function.uncurry g) :=
+    stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable hc hm
+  have hJoint : StronglyMeasurable (fun p : Ω × ℝ≥0 ↦ g p.2 p.1) :=
+    hG.comp_measurable measurable_swap
+  have hEq : driftPath b t = driftPath g t := by
+    funext ω
+    exact driftPath_congr fun s hs ↦ by simp only [g, min_eq_left hs.2]
+  rw [hEq]
+  exact hJoint.integral_prod_right
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ} (hBmeas : ∀ t, Measurable (B t))
   {b : ℝ≥0 → Ω → ℝ}

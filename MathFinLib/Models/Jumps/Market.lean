@@ -51,6 +51,10 @@ not proved here.
 * `jumpDiffusionCallPrice` and `jumpDiffusionPutPrice` use this market with its reference law.
 * `JumpDiffusion.price_europeanCall_esscher`: under the Esscher pricing measure the call is worth
   the Poisson mixture of Black–Scholes prices.
+* `JumpDiffusion.price_europeanCall_merton`: the Merton measure prices the call at Merton's
+  formula for the jump law.
+* `JumpDiffusionHyp.integral_call_eq_price_market`: the expected discounted payoff of the mixing
+  formula, in any realisation of the one-date model, is that market price.
 * `JumpDiffusion.exists_isPricingMeasure_price_call_ne`: two pricing measures price some call
   differently.
 * `JumpDiffusion.not_subsingleton_isPricingMeasure`: the market has more than one pricing
@@ -209,6 +213,45 @@ theorem price_europeanCall_esscher {K : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 
           ∂(poissonMeasure (Λ * jumpMoment ν θ * τ)) := by
   rw [price_europeanCall_market]
   exact integral_call_tilted_eq_merton hS hK hσ hθν h1θ hθ hτ
+
+/-- **Merton's formula is a price in the market.** In the one-date jump-diffusion market with any
+physical drift `b`, the Merton measure (the log-return law with the compensated drift
+`c = r − σ²/2 − Λ(𝔼[e^J] − 1)`, a pricing measure by `isPricingMeasure_merton`)
+gives the European call Merton's mixture for the jump law `ν`. The Esscher measure of the same
+market gives the mixture for the tilted characteristics
+(`price_europeanCall_esscher`). -/
+theorem price_europeanCall_merton {S K r b c σ : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hσ : 0 < σ) {Λ : ℝ≥0} {ν : Measure ℝ} [IsProbabilityMeasure ν] (hν : Integrable rexp ν)
+    (hc : c = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) {τ : ℝ≥0} (hτ : 0 < τ) :
+    (market b σ Λ ν S r τ).price (jumpDiffusionIncrementLaw c σ Λ ν τ)
+        (europeanCall K τ)
+      = ∫ n, ∫ j, bsCallFormula K r σ (S * rexp (-(Λ * τ * (∫ x, rexp x ∂ν - 1))
+          + ∑ i ∈ Finset.range n, j i)) τ
+          ∂(Measure.infinitePi fun _ : ℕ ↦ ν) ∂(poissonMeasure (Λ * τ)) := by
+  rw [price_europeanCall_market,
+    ← jumpDiffusionCallPrice_eq_integral S K r c σ Λ ν τ]
+  exact jumpDiffusionCallPrice_eq_merton hS hK hσ hν hc hτ
+
+/-- **The mixing formula is the market price.** Take any realisation of the jump-diffusion at one
+date (`JumpDiffusionHyp`, with expected jump count `Λτ`, jump law `ν` and the compensator
+`Λτ(𝔼[e^J] − 1)`). The expected discounted call payoff in it is the price of the call in the
+jump-diffusion market under the Merton measure, for any physical drift `b`. -/
+theorem _root_.MathFinLib.JumpDiffusionHyp.integral_call_eq_price_market {Ω : Type*}
+    {mΩ : MeasurableSpace Ω}
+    {Q : Measure Ω} {Λ τ : ℝ≥0} {Z : Ω → ℝ} {N : Ω → ℕ} {J : ℕ → Ω → ℝ}
+    (h : JumpDiffusionHyp Q (Λ * τ) Z N J) {ν : Measure ℝ} [IsProbabilityMeasure ν]
+    (hJ : HasLaw (J 0) ν Q) (hν : Integrable rexp ν) {S K r c σ : ℝ} (b : ℝ) (hS : 0 < S)
+    (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
+    (hc : c = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) :
+    ∫ ω, rexp (-r * τ) * max (jumpDiffusionTerminal S r σ τ (Λ * τ * (∫ x, rexp x ∂ν - 1))
+        (Z ω) (N ω) (fun i ↦ J i ω) - K) 0 ∂Q
+      = (market b σ Λ ν S r τ).price (jumpDiffusionIncrementLaw c σ Λ ν τ)
+          (europeanCall K τ) := by
+  have hJexp : Integrable (fun ω ↦ rexp (J 0 ω)) Q := hJ.integrable_fun_comp hν
+  have key := h.call_eq_integral_infinitePi (r := r) hJexp hS hK hσ (NNReal.coe_pos.2 hτ)
+    (Λ * τ * (∫ x, rexp x ∂ν - 1))
+  rw [hJ.map_eq] at key
+  rw [key, price_europeanCall_merton hS hK hσ hν hc hτ]
 
 /-- **Incompleteness of the jump-diffusion market at one date.** For `σ ≠ 0`, nontrivial jumps
 (`Λ > 0` and `ν` not the point mass at `0`), an Esscher parameter `θ` with the exponential

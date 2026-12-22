@@ -40,6 +40,7 @@ on:
       - lean-toolchain
       - lake-manifest.json
       - .github/workflows/comparator.yml
+      - .github/actions/lean-setup/**
 
 concurrency:
   group: comparator-${{ github.ref }}
@@ -58,12 +59,8 @@ jobs:
           # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor; bwrap needs them.
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
 
-      - name: Lean + Mathlib cache
-        uses: leanprover/lean-action@v1
-        with:
-          build: "false"
-          lint: "false"
-          use-mathlib-cache: "true"
+      - name: Lean, Mathlib and the compiled library
+        uses: ./.github/actions/lean-setup
 
       - name: Judge each Solution against its Challenge (all bundled kernels)
         run: |

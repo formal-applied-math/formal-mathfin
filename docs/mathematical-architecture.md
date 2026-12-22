@@ -44,11 +44,22 @@ measures.
 The finite-horizon Dalang–Morton–Willinger theorem
 `noArbitrage_iff_exists_isEMM` covers finite-dimensional prices on a general probability
 space. The conditional one-period selection supplies densities, which the proof pastes backward.
-The DCF theorem `DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies that result to
+The [DCF theorem](../MathFinLib/Pricing/DCF/README.md#1-market-values-and-risk-neutral-pricing) `DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies that result to
 one asset's discounted cum-dividend gains. The measure then feeds the conditional valuation
 with continuation at the cutoff.
 
-Superhedging duality here concerns the one-period finite-state setting. The dual of choice
+[Completeness and duality](ftap.md) use the same information at maturity. In discrete
+time, bounded perturbations give a spanning result one trading date at a time. In
+continuous time, separation pairs bounded terminal payoffs with integrable densities.
+The Fatou closure of the payoffs dominated by terminal gains agrees, under NFLVR, with
+coverage by admissible trading limits. Under NFLVR a measurable claim bounded below has a finite
+superhedge exactly when it is integrable under all equivalent local martingale laws.
+When a law attains the supremum of the valuations, the hedge delivers the claim exactly.
+For bounded claims attaining the maximum forces price agreement and permits bounded
+replication. The application to `Market` uses `price` for discounted payments and `priceAt`
+for their conditional value.
+
+The dual of choice
 (marginal utility as a state-price density) is stated for a two-outcome bet and open for a
 finite state space.
 
@@ -138,7 +149,13 @@ Proved connections:
 * I and II. The pricing measure of the Black–Scholes market is an explicit Girsanov density
   (`bs_discounted_isQMartingale`), and martingale representation gives attainability by a unique
   hedge when σ is almost everywhere nonzero (`martingale_representation`,
-  `exists_replicating_strategy_in_price`).
+  `exists_replicating_strategy_in_price`). In [Brownian portfolios](ftap.md#brownian-price-portfolios)
+  the Itô isometry also identifies the variance-optimal residual. Stopping its integral
+  yields a bounded change of probability that separates an unspanned claim. In
+  Black–Scholes the square-integrable density comparison in `PricingMeasureUnique` and
+  the general bounded-change theorem give one law on terminal information. This yields
+  conditional call and put prices in `PriceProcess` and replication by admissible trades
+  in the physical market.
 * I and IV. The numéraire measure (`numeraireMeasure`, `Pricing/Numeraire.lean`) gives the
   Black–Scholes stock numéraire (`Models/BlackScholes/StockNumeraire.lean`), and the change of
   numéraire (`changeOfNumeraire`) prices Margrabe's exchange option

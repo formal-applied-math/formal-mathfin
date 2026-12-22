@@ -32,7 +32,9 @@ EDGES: dict[tuple[str, str], str] = {
     ("Insurance", "Choice"):
         "the Bühlmann credibility model is Sharpe's single-index model and its factor a CAPM beta",
     ("Risk", "Models"): "the risk of a position is the law of its value in a model",
-    ("Risk", "Choice"): "risk allocation is portfolio variance",
+    ("Risk", "Choice"):
+        "risk allocation is portfolio variance; entropic risk and exponential hedging are "
+        "exponential-utility problems",
     ("Markets", "Risk"):
         "a position's historical-simulation VaR is a risk measure of its scenario losses",
 }
