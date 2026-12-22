@@ -1961,6 +1961,169 @@
         "formalization_status": "full",
         "formalization_scope": "Finite states with full physical support and a strictly positive pricing probability. The subhedging capital is the negative of the superhedging capital of the negative claim."
       }
+    },
+    {
+      "id": "mf-quoted-gains-finite-superhedging-duality",
+      "name": "Finite Superhedging Duality with Static Quotes",
+      "description": "In a full-support finite-state market with a calibrated equivalent martingale measure, the superhedging price with static quotes equals the supremum of calibrated equivalent-martingale expectations.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.SemistaticSuperhedging\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal\n\nvariable {Ω F κ : Type*} {mΩ : MeasurableSpace Ω} [NormedAddCommGroup F] [InnerProductSpace ℝ F]\n  {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F} {T : ℕ} {P Q : Measure Ω}\n  {H : κ → Ω → ℝ} {p : κ → ℝ}\nvariable [CompleteSpace F] [Finite Ω] [MeasurableSingletonClass Ω]\n\ntheorem verify_superhedgingPriceForGains_isLUB_quoteCalibrated (hP : ∀ ω, 0 < P {ω})\n    (hQ : Q ∈ quoteCalibratedMartingaleMeasures 𝓕 P S T H p) (Y : Ω → ℝ) :\n    IsLUB ((fun R ↦ ∫ ω, Y ω ∂R) '' quoteCalibratedMartingaleMeasures 𝓕 P S T H p)\n      (superhedgingPriceForGains (quotedGainsSubmodule 𝓕 S T H p) Y) :=\n  superhedgingPriceForGains_isLUB_quoteCalibrated hP hQ Y\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, 4th ed., §7.3–§7.4",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.3–§7.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The reference model is fixed. The price uses bounded predictable trading through a finite horizon and finite positions at the given static quotes. The property is a supremum over equivalent laws."
+      }
+    },
+    {
+      "id": "mf-quoted-gains-finite-superhedging-attainment",
+      "name": "Finite Superhedge Attainment with Static Quotes",
+      "description": "In a full-support finite-state market with a calibrated equivalent martingale measure, a bounded predictable trading strategy and a finite static portfolio attain the superhedge price.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.SemistaticSuperhedging\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal\n\nvariable {Ω F κ : Type*} {mΩ : MeasurableSpace Ω} [NormedAddCommGroup F] [InnerProductSpace ℝ F]\n  {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F} {T : ℕ} {P Q : Measure Ω}\n  {H : κ → Ω → ℝ} {p : κ → ℝ}\nvariable [CompleteSpace F] [Finite Ω] [MeasurableSingletonClass Ω]\n\ntheorem verify_exists_quotedSuperhedge_at_price (hP : ∀ ω, 0 < P {ω})\n    (hQ : Q ∈ quoteCalibratedMartingaleMeasures 𝓕 P S T H p) (Y : Ω → ℝ) :\n    ∃ (φ : ℕ → Ω → F) (θ : κ →₀ ℝ), (∀ n < T, StronglyMeasurable[𝓕 n] (φ (n + 1))) ∧\n      (∃ K : ℝ, ∀ n ≤ T, ∀ ω, ‖φ n ω‖ ≤ K) ∧\n      ∀ ω, Y ω ≤ superhedgingPriceForGains (quotedGainsSubmodule 𝓕 S T H p) Y +\n        (martingaleTransform φ S T ω + ∑ k ∈ θ.support, θ k * (H k ω - p k)) :=\n  exists_quotedSuperhedge_at_price hP hQ Y\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, 4th ed., §7.3–§7.4",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.3–§7.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Attainment is primal and pointwise on the finite state space. The quote menu may be infinite and a portfolio uses only finitely many positions."
+      }
+    },
+    {
+      "id": "mf-semistatic-finite-marginal-superhedging",
+      "name": "Least Semistatic Hedge Capital for a Quoted Marginal",
+      "description": "For finite full-support two-date markets with a calibrated EMM, the supremum of expectations over equivalent laws with the prescribed terminal marginal is the least capital of an actual admissible semistatic superhedge.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.SemistaticSuperhedging\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} [Finite Ω] [MeasurableSingletonClass Ω]\n  {𝓕 : Filtration ℕ mΩ} {P Q : Measure Ω}\n\ntheorem verify_semistaticSuperhedging_isLeast {S : ℕ → Ω → ℝ} {ν : Measure ℝ} [IsFiniteMeasure ν]\n    (hP : ∀ ω, 0 < P {ω}) (hQ : Q ∈ calibratedMartingaleMeasures 𝓕 P S ν) (Y : Ω → ℝ) :\n    IsLeast {x | ∃ ψ : SemistaticStrategy Ω, ψ.Admissible 𝓕 ν ∧ ∀ ω, Y ω ≤ x + ψ.gain S ν ω}\n      (sSup ((fun R ↦ ∫ ω, Y ω ∂R) '' calibratedMartingaleMeasures 𝓕 P S ν)) :=\n  semistaticSuperhedging_isLeast hP hQ Y\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, 4th ed., §7.4; M. Nutz, J. Wiesel and L. Zhao, Martingale Schrödinger Bridges and Optimal Semistatic Portfolios, equation (1.2) and §1",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.4"
+          },
+          {
+            "key": "NutzWieselZhao2023",
+            "locator": "equation (1.2) and §1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The strategy uses one bounded predictable stock holding and a measurable static payoff integrable under the quoted law. The claim is real-valued on the finite state space."
+      }
+    },
+    {
+      "id": "mf-semistatic-bounded-marginal-fatou-superhedging",
+      "name": "Bounded Calibrated Pricing and Fatou Superhedging",
+      "description": "With an essentially bounded two-date stock and a calibrated equivalent witness, a cash amount covers a bounded claim in the Fatou-completed lower cone exactly when it bounds all equivalent valuations calibrated to the prescribed terminal law.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.SemistaticBounded\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {𝓕 : Filtration ℕ mΩ}\n  {P : Measure Ω} [IsProbabilityMeasure P] {S : ℕ → Ω → ℝ} {ν : Measure ℝ}\n\ntheorem verify_fatouClosure_sub_const_iff_le_calibrated [IsFiniteMeasure ν]\n    (hS : ∀ n ≤ 1, StronglyMeasurable[𝓕 n] (S n))\n    (hB : ∀ n ≤ 1, ∃ C : ℝ, ∀ᵐ ω ∂P, ‖S n ω‖ ≤ C)\n    (h1 : Measurable (S 1)) (hex : (calibratedMartingaleMeasures 𝓕 P S ν).Nonempty)\n    (Y : Lp ℝ ∞ P) (x : ℝ) :\n    Lp.FatouClosure {f | ∃ g ∈ Submodule.span ℝ\n      (Set.range (fun A ↦ terminalIndicatorLp P h1 A - Lp.const ∞ P (ν.real A.1)) ∪\n        𝓕.elementaryIncrements (fun (_ : Unit) n ↦ S (min n 1)) P), f ≤ g}\n      (Y - Lp.const ∞ P x) ↔\n      ∀ R ∈ calibratedMartingaleMeasures 𝓕 P S ν, (∫ ω, Y ω ∂R) ≤ x :=\n  fatouClosure_sub_const_iff_le_calibrated hS hB h1 hex Y x\n"
+      },
+      "metadata": {
+        "reference": "F. Delbaen and W. Schachermayer, A general version of the fundamental theorem of asset pricing, closure-based FTAP; M. Nutz, J. Wiesel and L. Zhao, Martingale Schrödinger Bridges and Optimal Semistatic Portfolios, equation (1.2)",
+        "citations": [
+          {
+            "key": "DelbaenSchachermayer1994",
+            "locator": "closure-based FTAP"
+          },
+          {
+            "key": "NutzWieselZhao2023",
+            "locator": "equation (1.2)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The lower cone uses elementary stock gains and Borel terminal digitals. Coverage is in its Fatou closure, with no claim of exact hedge attainment on the general state space."
+      }
+    },
+    {
+      "id": "mf-semistatic-finite-calibrated-exponential-dual",
+      "name": "Finite Calibrated Exponential Hedge Duality",
+      "description": "A full-support finite-state model with a calibrated EMM admits an admissible semistatic hedge of least entropic risk for any liability and positive risk aversion. The residual tilt attains its entropy-penalized maximum over calibrated EMMs.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.SemistaticExponentialHedging\n\nopen MathFinLib MeasureTheory InformationTheory\nopen scoped ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} [Finite Ω] [MeasurableSingletonClass Ω]\n  {𝓕 : Filtration ℕ mΩ} {P Q : Measure Ω} {S : ℕ → Ω → ℝ} {ν : Measure ℝ} [IsFiniteMeasure ν]\n\ntheorem verify_semistaticExponentialHedge_duality_of_finite [IsProbabilityMeasure P]\n    (hP : ∀ ω, 0 < P {ω}) (hQ : Q ∈ calibratedMartingaleMeasures 𝓕 P S ν)\n    {γ : ℝ} (hγ : 0 < γ) (Y : Ω → ℝ) :\n    ∃ ψ : SemistaticStrategy Ω, ψ.Admissible 𝓕 ν ∧\n      let R := P.tilted fun ω ↦ γ * (Y - ψ.gain S ν) ω\n      R ∈ finiteEntropyCalibratedMartingaleMeasures 𝓕 P S ν ∧\n      (∫ ω, Y ω ∂R) - γ⁻¹ * (klDiv R P).toReal =\n        hedgedEntropicRisk P (terminalMarginalGains 𝓕 S ν) Y γ ∧\n      IsLeast ((fun φ : SemistaticStrategy Ω ↦ entropicRisk (Y - φ.gain S ν) P γ) ''\n        {φ | φ.Admissible 𝓕 ν}) (hedgedEntropicRisk P (terminalMarginalGains 𝓕 S ν) Y γ) ∧\n      IsGreatest ((fun R' ↦ (∫ ω, Y ω ∂R') - γ⁻¹ * (klDiv R' P).toReal) ''\n        finiteEntropyCalibratedMartingaleMeasures 𝓕 P S ν)\n        (hedgedEntropicRisk P (terminalMarginalGains 𝓕 S ν) Y γ) :=\n  semistaticExponentialHedge_duality_of_finite hP hQ hγ Y\n"
+      },
+      "metadata": {
+        "reference": "M. Nutz, J. Wiesel and L. Zhao, Martingale Schrödinger Bridges and Optimal Semistatic Portfolios, Proposition 1.2 and Theorem 1.3 for zero liability",
+        "citations": [
+          {
+            "key": "NutzWieselZhao2023",
+            "locator": "Proposition 1.2 and Theorem 1.3 for zero liability"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The proof uses exponential hedging on the finite gain submodule and the exact admissible semistatic carrier. The related general-state entropy and attainment results use different hypotheses."
+      }
+    },
+    {
+      "id": "mf-semistatic-finite-calibrated-seller-price",
+      "name": "Finite Calibrated Exponential Indifference Price",
+      "description": "For a full-support finite-state calibrated market, the exponential seller's indifference price is the greatest calibrated expectation net of an entropy charge centered at the minimum relative entropy over the calibrated EMMs.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.SemistaticExponentialHedging\n\nopen MathFinLib MeasureTheory InformationTheory\nopen scoped ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} [Finite Ω] [MeasurableSingletonClass Ω]\n  {𝓕 : Filtration ℕ mΩ} {P Q : Measure Ω} {S : ℕ → Ω → ℝ} {ν : Measure ℝ} [IsFiniteMeasure ν]\n\ntheorem verify_exponentialSellerPrice_isGreatest_calibrated [IsProbabilityMeasure P]\n    (hP : ∀ ω, 0 < P {ω}) (hQ : Q ∈ calibratedMartingaleMeasures 𝓕 P S ν)\n    {γ : ℝ} (hγ : 0 < γ) (Y : Ω → ℝ) :\n    ∃ R₀ ∈ finiteEntropyCalibratedMartingaleMeasures 𝓕 P S ν,\n      IsMinOn (fun R ↦ (klDiv R P).toReal) (finiteEntropyCalibratedMartingaleMeasures 𝓕 P S ν) R₀ ∧\n      IsGreatest ((fun R ↦ (∫ ω, Y ω ∂R) - γ⁻¹ * ((klDiv R P).toReal - (klDiv R₀ P).toReal)) ''\n        finiteEntropyCalibratedMartingaleMeasures 𝓕 P S ν)\n        (exponentialSellerPrice P (terminalMarginalGains 𝓕 S ν) Y γ) :=\n  exponentialSellerPrice_isGreatest_calibrated hP hQ hγ Y\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, 4th ed., §4.9; M. Nutz, J. Wiesel and L. Zhao, Martingale Schrödinger Bridges and Optimal Semistatic Portfolios, Propositions 1.1–1.2 for zero liability",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§4.9"
+          },
+          {
+            "key": "NutzWieselZhao2023",
+            "locator": "Propositions 1.1–1.2 for zero liability"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The relative entropy is measured against the physical probability. The calibrated laws preserve the entire terminal stock marginal and the optimizing seller can take actual admissible semistatic positions."
+      }
+    },
+    {
+      "id": "mf-semistatic-finite-utility-indifference",
+      "name": "Actual Utility Indifference with Terminal Calibration",
+      "description": "On finite states, a payment equals the exponential seller's price exactly when the maximum expected utility with the liability and payment equals the maximum expected utility without them. Both optima are over admissible semistatic strategies.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.SemistaticExponentialHedging\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} [Finite Ω] [MeasurableSingletonClass Ω]\n  {𝓕 : Filtration ℕ mΩ} {P Q : Measure Ω} {S : ℕ → Ω → ℝ} {ν : Measure ℝ} [IsFiniteMeasure ν]\n\ntheorem verify_eq_exponentialSellerPrice_iff_semistatic [IsProbabilityMeasure P]\n    (hP : ∀ ω, 0 < P {ω}) (hQ : Q ∈ calibratedMartingaleMeasures 𝓕 P S ν)\n    {γ : ℝ} (hγ : 0 < γ) (Y : Ω → ℝ) {x m : ℝ} :\n    m = exponentialSellerPrice P (terminalMarginalGains 𝓕 S ν) Y γ ↔ ∃ u,\n      IsGreatest ((fun ψ : SemistaticStrategy Ω ↦\n        ∫ ω, caraUtility γ (x + m + ψ.gain S ν ω - Y ω) ∂P) '' {ψ | ψ.Admissible 𝓕 ν}) u ∧\n      IsGreatest ((fun ψ : SemistaticStrategy Ω ↦\n        ∫ ω, caraUtility γ (x + ψ.gain S ν ω) ∂P) '' {ψ | ψ.Admissible 𝓕 ν}) u :=\n  eq_exponentialSellerPrice_iff_semistatic hP hQ hγ Y\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, 4th ed., §4.9; M. Nutz, J. Wiesel and L. Zhao, Martingale Schrödinger Bridges and Optimal Semistatic Portfolios, Proposition 1.2 for zero liability",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§4.9"
+          },
+          {
+            "key": "NutzWieselZhao2023",
+            "locator": "Proposition 1.2 for zero liability"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The physical probability has full support and there is a calibrated equivalent martingale measure. The admissible static payoff is measurable and integrable under the quoted terminal law."
+      }
     }
   ]
 }

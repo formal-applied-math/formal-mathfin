@@ -195,9 +195,8 @@ theorem exists_isEMM_real_singleton_tradedGainsSubmodule
 theorem IsEMM.mem_pricingProbVectorsForGains {Q : Measure Ω} (hQ : IsEMM 𝓕 P S T Q) :
     (fun ω ↦ Q.real {ω}) ∈ pricingProbVectorsForGains (tradedGainsSubmodule 𝓕 S T) := by
   have := hQ.isProb
-  refine ⟨fun _ ↦ measureReal_nonneg, by simp, fun g hg ↦ ?_⟩
-  simpa only [integral_fintype (hQ.integrable_and_integral_gains hg).1, smul_eq_mul] using
-    (hQ.integrable_and_integral_gains hg).2
+  exact real_singleton_mem_pricingProbVectorsForGains_iff.mpr
+    (fun g hg ↦ (hQ.integrable_and_integral_gains hg).2)
 
 omit [Fintype Ω] [MeasurableSingletonClass Ω] [CompleteSpace F] in
 /-- An equivalent martingale measure assigns positive mass to every state charged by
@@ -214,21 +213,13 @@ theorem ftap_finite_tradedGains [Finite Ω] [Nonempty Ω]
     NoArbitrage 𝓕 P S T ↔ ∃ Q, IsEMM 𝓕 P S T Q := by
   refine ⟨fun hNA ↦ ?_, fun ⟨_, hQ⟩ ↦ hQ.noArbitrage⟩
   cases nonempty_fintype Ω
-  have hdisj (g : Ω → ℝ) (hge : ∀ ω, 0 ≤ g ω) (hsum : ∑ ω, g ω = 1) :
-      g ∉ tradedGainsSubmodule 𝓕 S T := by
-    intro hg
+  have horder (g : Ω → ℝ) (hg : g ∈ tradedGainsSubmodule 𝓕 S T) (hge : 0 ≤ g) : g = 0 := by
     obtain ⟨φ, hφ, hK, rfl⟩ := mem_tradedGainsSubmodule.mp hg
-    have hz := hNA φ hφ hK (Filter.Eventually.of_forall hge)
-    have hz' := (ae_iff_forall_of_singleton_ne_zero (fun ω ↦ (hP ω).ne')).1 hz
-    simp [hz'] at hsum
-  obtain ⟨q, hq, hFair⟩ := exists_pos_dual_of_disjoint_stdSimplex
-    (tradedGainsSubmodule 𝓕 S T) hdisj
-  have hpos : 0 < ∑ ω, q ω := Finset.sum_pos (fun ω _ ↦ hq ω) Finset.univ_nonempty
-  have hnorm : ∑ ω, q ω / (∑ ν, q ν) = 1 := by
-    rw [← Finset.sum_div, div_self hpos.ne']
-  refine (exists_isEMM_real_singleton_tradedGainsSubmodule hS hP
-    (fun ω ↦ div_pos (hq ω) hpos) hnorm fun g hg ↦ ?_).imp fun _ h ↦ h.1
-  simp only [div_mul_eq_mul_div, ← Finset.sum_div, hFair g hg, zero_div]
+    exact funext ((ae_iff_forall_of_singleton_ne_zero (fun ω ↦ (hP ω).ne')).mp
+      (hNA φ hφ hK (Filter.Eventually.of_forall hge)))
+  obtain ⟨q, hq, hpos⟩ := exists_pos_mem_pricingProbVectorsForGains horder
+  exact (exists_isEMM_real_singleton_tradedGainsSubmodule hS hP hpos hq.2.1 hq.2.2).imp
+    (fun _ h ↦ h.1)
 
 end FiniteFTAP
 

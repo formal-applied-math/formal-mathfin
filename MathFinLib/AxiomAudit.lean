@@ -6398,6 +6398,106 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.noSemistaticArbitrage_of_calibrated
 
+/-- info: 'MathFinLib.calibrated_nonempty_iff_noFreeLunchWithTerminalIndicators' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.calibrated_nonempty_iff_noFreeLunchWithTerminalIndicators
+
+/-- info: 'MathFinLib.eq_exponentialSellerPrice_iff_semistatic' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.eq_exponentialSellerPrice_iff_semistatic
+
+/-- info: 'MathFinLib.exists_pos_mem_pricingProbVectorsForGains' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_pos_mem_pricingProbVectorsForGains
+
+/-- info: 'MathFinLib.exists_quotedSuperhedge_at_price' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_quotedSuperhedge_at_price
+
+/-- info: 'MathFinLib.exponentialSellerPrice_isGreatest_calibrated' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exponentialSellerPrice_isGreatest_calibrated
+
+/-- info: 'MathFinLib.fatouClosure_sub_const_iff_le_calibrated' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.fatouClosure_sub_const_iff_le_calibrated
+
+/-- info: 'MathFinLib.fatouClosure_sub_const_iff_le_quoteCalibrated' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.fatouClosure_sub_const_iff_le_quoteCalibrated
+
+/-- info: 'MathFinLib.finiteEntropyCalibratedMartingaleMeasures_eq_of_finite' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.finiteEntropyCalibratedMartingaleMeasures_eq_of_finite
+
+/-- info: 'MathFinLib.ftap_finite_quotedGains' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ftap_finite_quotedGains
+
+/-- info: 'MathFinLib.map_eq_iff_integral_terminalIndicator' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.map_eq_iff_integral_terminalIndicator
+
+/-- info: 'MathFinLib.mem_quotedGainsSubmodule_iff' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.mem_quotedGainsSubmodule_iff
+
+/-- info: 'MathFinLib.mem_terminalMarginalGains_iff' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.mem_terminalMarginalGains_iff
+
+/-- info: 'MathFinLib.noSemistaticArbitrage_iff_calibrated_of_finite' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.noSemistaticArbitrage_iff_calibrated_of_finite
+
+/-- info: 'MathFinLib.noSemistaticArbitrage_iff_finiteEntropyCalibrated_of_finite' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.noSemistaticArbitrage_iff_finiteEntropyCalibrated_of_finite
+
+/-- info: 'MathFinLib.quoteCalibratedMartingaleMeasures_terminalIndicator' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.quoteCalibratedMartingaleMeasures_terminalIndicator
+
+/-- info: 'MathFinLib.quoteCalibrated_nonempty_iff_noFreeLunchWithQuotes' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.quoteCalibrated_nonempty_iff_noFreeLunchWithQuotes
+
+/-- info: 'MathFinLib.real_singleton_mem_pricingProbVectorsForGains_iff' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.real_singleton_mem_pricingProbVectorsForGains_iff
+
+/-- info: 'MathFinLib.semistaticExponentialHedge_duality_of_finite' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.semistaticExponentialHedge_duality_of_finite
+
+/-- info: 'MathFinLib.semistaticSuperhedging_isLeast' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.semistaticSuperhedging_isLeast
+
+/-- info: 'MathFinLib.superhedgingPriceForGains_isLUB_quoteCalibrated' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.superhedgingPriceForGains_isLUB_quoteCalibrated
+
 /-! ### Finite-horizon DCF FTAP and deflated transversality -/
 
 /-- info: 'MathFinLib.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral' depends on axioms:

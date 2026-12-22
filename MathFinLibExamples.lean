@@ -13,9 +13,11 @@ public import MathFinLibExamples.Applications.BlackScholesMarket
 public import MathFinLibExamples.Applications.Bootstrapping
 public import MathFinLibExamples.Applications.BrownianBarrier
 public import MathFinLibExamples.Applications.BrownianDigital
+public import MathFinLibExamples.Applications.CalibratedDigital
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.CompleteLogMarket
+public import MathFinLibExamples.Applications.ContinuousMarginal
 public import MathFinLibExamples.Applications.ContinuousTrading
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CreditCorrelation
@@ -66,12 +68,17 @@ Each application states what the library supplies and what it does not.
   probability of a digital event under a change of measure.
 * `Applications.BrownianDigital`: prices a one-year digital at one half in a Bachelier market and
   obtains a replicating holding from agreement of valuation laws.
+* `Applications.CalibratedDigital`: shows how terminal digital quotes lower the superhedging
+  capital of a claim that also depends on the initial state, and bounds its exponential
+  indifference price.
 * `Applications.CappedCall`: a term sheet written in the payoff language and priced in a
   Black–Scholes market, with static bounds.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
   certified against the real chain ladder.
 * `Applications.CompleteLogMarket`: computes the optimal wealth and state-price density of a
   complete two-state market.
+* `Applications.ContinuousMarginal`: prices a digital on a uniform terminal stock and
+  characterizes its covers in the Fatou closure.
 * `Applications.ContinuousTrading`: finance the call hedge with predictable stock and bank
   holdings and compare it with a position in the stock.
 * `Applications.CounterpartyRisk`: the effect of coupling default and exposure at the same CDS

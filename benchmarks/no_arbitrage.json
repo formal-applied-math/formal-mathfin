@@ -1699,6 +1699,119 @@
         "formalization_status": "full",
         "formalization_scope": "Each terminal price increment is a Brownian integral with specified volatility. The comparison laws on the ambient space keep every price stopped at maturity a martingale. This characterizes the least possible bound and leaves open whether a nonzero price change attains equality."
       }
+    },
+    {
+      "id": "mf-ftap-finite-static-quotes",
+      "name": "Finite-State FTAP with Static Quotes",
+      "description": "In a full-support finite-state market, bounded predictable trading with finite positions in quoted claims is arbitrage-free exactly when one equivalent martingale measure prices the entire quote menu.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.QuotedGains\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal\n\nvariable {Ω F κ : Type*} {mΩ : MeasurableSpace Ω} [NormedAddCommGroup F] [InnerProductSpace ℝ F]\n  {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F} {T : ℕ} {P Q : Measure Ω}\n  {H : κ → Ω → ℝ} {p : κ → ℝ}\nvariable [CompleteSpace F]\n\ntheorem verify_ftap_finite_quotedGains [Finite Ω] [MeasurableSingletonClass Ω] [IsProbabilityMeasure P]\n    (hS : ∀ n ≤ T, StronglyMeasurable[𝓕 n] (S n)) (hP : ∀ ω, 0 < P {ω}) :\n    (∀ g ∈ quotedGainsSubmodule 𝓕 S T H p, 0 ≤ᵐ[P] g → g =ᵐ[P] 0) ↔\n      (quoteCalibratedMartingaleMeasures 𝓕 P S T H p).Nonempty :=\n  ftap_finite_quotedGains (H := H) (p := p) hS hP\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, 4th ed., §1.2 and §7.4",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§1.2 and §7.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The horizon and state space are finite, while the quote index set can be infinite. The traded price process takes values in a real Hilbert space."
+      }
+    },
+    {
+      "id": "mf-semistatic-finite-terminal-marginal-gains",
+      "name": "Finite Digital Representation of Semistatic Gains",
+      "description": "On a finite state space, admissible semistatic gains with a prescribed terminal law are precisely the gains from predictable stock positions and a finite portfolio of terminal Borel digitals.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.SemistaticFinite\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {𝓕 : Filtration ℕ mΩ}\n  {S : ℕ → Ω → ℝ} {P Q : Measure Ω} {ν : Measure ℝ}\n\ntheorem verify_mem_terminalMarginalGains_iff [Finite Ω] [IsFiniteMeasure ν] {g : Ω → ℝ} :\n    g ∈ terminalMarginalGains 𝓕 S ν ↔\n      ∃ ψ : SemistaticStrategy Ω, ψ.Admissible 𝓕 ν ∧ g = ψ.gain S ν :=\n  mem_terminalMarginalGains_iff\n"
+      },
+      "metadata": {
+        "reference": "M. Nutz, J. Wiesel and L. Zhao, Martingale Schrödinger Bridges and Optimal Semistatic Portfolios, equation (1.2) and §1",
+        "citations": [
+          {
+            "key": "NutzWieselZhao2023",
+            "locator": "equation (1.2) and §1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Singleton prices on the terminal image reproduce the payoff there. The digital of the image complement accounts for any part of the quote on that complement. The equality requires a finite quoted measure and applies before calibration."
+      }
+    },
+    {
+      "id": "mf-semistatic-finite-terminal-marginal-ftap",
+      "name": "Finite-State FTAP for a Prescribed Terminal Law",
+      "description": "For a full-support finite two-date market, absence of arbitrage among bounded predictable stock holdings and admissible terminal payoffs is equivalent to existence of an equivalent martingale measure with the given terminal law.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.SemistaticFinite\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {𝓕 : Filtration ℕ mΩ}\n  {S : ℕ → Ω → ℝ} {P Q : Measure Ω} {ν : Measure ℝ}\n\ntheorem verify_calibrated_of_finite [Finite Ω] [MeasurableSingletonClass Ω]\n    [IsProbabilityMeasure P] [IsFiniteMeasure ν]\n    (hS : ∀ n ≤ 1, StronglyMeasurable[𝓕 n] (S n)) (hP : ∀ ω, 0 < P {ω}) :\n    NoSemistaticArbitrage 𝓕 P S ν ↔ (calibratedMartingaleMeasures 𝓕 P S ν).Nonempty :=\n  noSemistaticArbitrage_iff_calibrated_of_finite (ν := ν) hS hP\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, 4th ed., §1.2; M. Nutz, J. Wiesel and L. Zhao, Martingale Schrödinger Bridges and Optimal Semistatic Portfolios, equations (1.2)–(1.3)",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§1.2"
+          },
+          {
+            "key": "NutzWieselZhao2023",
+            "locator": "equations (1.2)–(1.3)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "This is a finite-state criterion in a fixed model. It prices the full marginal and uses all measurable static payoffs integrable under the finite quoted law."
+      }
+    },
+    {
+      "id": "mf-semistatic-finite-entropy-ftap",
+      "name": "Finite-State FTAP with Finite Entropy and a Quoted Marginal",
+      "description": "For a full-support finite two-date market, no semistatic arbitrage is equivalent to existence of an equivalent martingale measure that has the prescribed terminal law and finite relative entropy. On finitely many fully supported states every calibrated measure has finite entropy. The criterion for general integrable two-date prices is not proved.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.SemistaticExponentialHedging\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} [Finite Ω] [MeasurableSingletonClass Ω]\n  {𝓕 : Filtration ℕ mΩ} {P Q : Measure Ω} {S : ℕ → Ω → ℝ} {ν : Measure ℝ} [IsFiniteMeasure ν]\n\ntheorem verify_finiteEntropyCalibrated_of_finite [IsProbabilityMeasure P]\n    (hS : ∀ n ≤ 1, StronglyMeasurable[𝓕 n] (S n)) (hP : ∀ ω, 0 < P {ω}) :\n    NoSemistaticArbitrage 𝓕 P S ν ↔\n      (finiteEntropyCalibratedMartingaleMeasures 𝓕 P S ν).Nonempty :=\n  noSemistaticArbitrage_iff_finiteEntropyCalibrated_of_finite (ν := ν) hS hP\n"
+      },
+      "metadata": {
+        "reference": "M. Nutz, J. Wiesel and L. Zhao, Martingale Schrödinger Bridges and Optimal Semistatic Portfolios, equation (1.3)",
+        "citations": [
+          {
+            "key": "NutzWieselZhao2023",
+            "locator": "equation (1.3)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "reduced_core",
+        "formalization_scope": "This finite-state case of the feasibility question uses automatic finite relative entropy. The general integrable canonical two-date problem requires a separate entropy-sensitive trading criterion."
+      }
+    },
+    {
+      "id": "mf-semistatic-bounded-marginal-ftap",
+      "name": "Bounded Fatou FTAP for a Prescribed Terminal Law",
+      "description": "On a general reference probability space with an essentially bounded two-date stock, no free lunch in the Fatou-completed lower cone with terminal digital quotes is equivalent to existence of a calibrated equivalent martingale measure.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.SemistaticBounded\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {𝓕 : Filtration ℕ mΩ}\n  {P : Measure Ω} [IsProbabilityMeasure P] {S : ℕ → Ω → ℝ} {ν : Measure ℝ}\n\ntheorem verify_calibrated_nonempty_iff_noFreeLunchWithTerminalIndicators [IsFiniteMeasure ν]\n    (hS : ∀ n ≤ 1, StronglyMeasurable[𝓕 n] (S n))\n    (hB : ∀ n ≤ 1, ∃ C : ℝ, ∀ᵐ ω ∂P, ‖S n ω‖ ≤ C)\n    (h1 : Measurable (S 1)) :\n    (calibratedMartingaleMeasures 𝓕 P S ν).Nonempty ↔\n      NoFreeLunchWithQuotes (𝓕.elementaryIncrements (fun (_ : Unit) n ↦ S (min n 1)) P)\n        (terminalIndicatorLp P h1) (fun A ↦ ν.real A.1) :=\n  calibrated_nonempty_iff_noFreeLunchWithTerminalIndicators (ν := ν) hS hB h1\n"
+      },
+      "metadata": {
+        "reference": "F. Delbaen and W. Schachermayer, A general version of the fundamental theorem of asset pricing, closure-based FTAP; M. Nutz, J. Wiesel and L. Zhao, Martingale Schrödinger Bridges and Optimal Semistatic Portfolios, equation (1.2)",
+        "citations": [
+          {
+            "key": "DelbaenSchachermayer1994",
+            "locator": "closure-based FTAP"
+          },
+          {
+            "key": "NutzWieselZhao2023",
+            "locator": "equation (1.2)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The bounded lower-cone criterion permits all Borel digital quotes and fixes the terminal law. It requires adapted prices and makes no entropy requirement on the equivalent measure."
+      }
     }
   ]
 }

@@ -76,6 +76,7 @@ import MathFinLib.Probability.Brownian.SDE.SDEExistence
 import MathFinLib.Probability.Brownian.Ito.StochasticFubini
 import MathFinLib.Pricing.FTAP.NoArbitrageLocal
 import MathFinLib.Pricing.FTAP.PricingProbVectorsForGains
+import MathFinLib.Pricing.FTAP.QuotedGains
 import MathFinLib.Pricing.FTAP.DensityPasting
 import MathFinLib.Pricing.FTAP.DalangMortonWillinger
 import MathFinLib.Models.BlackScholes.BlackScholesPhysical
@@ -266,6 +267,8 @@ import MathFinLib.Pricing.FTAP.Continuous.BrownianClaim
 import MathFinLib.Pricing.FTAP.Continuous.AdmissibleHedge
 import MathFinLib.Pricing.FTAP.Continuous.Calibration
 import MathFinLib.Pricing.FTAP.Semistatic
+import MathFinLib.Pricing.FTAP.SemistaticBounded
+import MathFinLib.Pricing.FTAP.SemistaticFinite
 import MathFinLib.Pricing.DCF.CostOfCapital
 import MathFinLib.Pricing.DCF.MarketValue
 import MathFinLib.Pricing.DCF.TransversalityUI
@@ -326,6 +329,8 @@ import MathFinLib.Risk.Spectral
 import MathFinLib.Risk.ExposureMeasures
 import MathFinLib.Risk.GaussianExpectedShortfall
 import MathFinLib.Risk.PortfolioOptimization
+import MathFinLib.Risk.SemistaticExponentialHedging
+import MathFinLib.Risk.SemistaticSuperhedging
 import MathFinLib.Pricing.StatePrices
 import MathFinLib.Risk.GaussianRiskMarkowitz
 import MathFinLib.Risk.Superhedging
@@ -1765,6 +1770,66 @@ attribute [blueprint "thm:semistatic-no-arbitrage"
   to the gain of an admissible semistatic portfolio. Consequently a semistatic gain that
   is nonnegative almost surely under the reference probability is zero almost surely. -/)]
   MathFinLib.noSemistaticArbitrage_of_calibrated
+
+attribute [blueprint "thm:finite-quoted-ftap"
+  (title := "Finite-state FTAP with static quotes")
+  (uses := ["thm:first-ftap", "def:emm"])
+  (statement := /-- Start with bounded predictable stock trading on a full-support finite
+  probability space and allow finite positions in an arbitrary menu of static quotes.
+  No arbitrage for the joint gains holds exactly when there exists an equivalent
+  martingale measure pricing every quoted payoff. -/)]
+  MathFinLib.ftap_finite_quotedGains
+
+attribute [blueprint "thm:finite-semistatic-entropy-ftap"
+  (title := "Finite-state semistatic FTAP with a quoted terminal law")
+  (uses := ["thm:finite-quoted-ftap", "def:calibrated-martingale-measures", "def:semistatic-strategy"])
+  (statement := /-- In a full-support finite two-date model, no arbitrage among admissible
+  semistatic strategies is equivalent to existence of an equivalent martingale measure
+  with the prescribed terminal marginal and finite relative entropy. The bounded stock
+  holding is predictable, and admissible static payoffs are measurable and integrable
+  under the fixed quoted law. -/)]
+  MathFinLib.noSemistaticArbitrage_iff_finiteEntropyCalibrated_of_finite
+
+attribute [blueprint "thm:finite-semistatic-superhedging"
+  (title := "Least finite semistatic hedge capital")
+  (uses := ["thm:superhedging-duality", "thm:finite-semistatic-entropy-ftap"])
+  (statement := /-- Given a calibrated equivalent martingale measure in the finite
+  two-date model with full support, the supremum of calibrated valuations is exactly the least capital of
+  an admissible semistatic hedge. The minimum hedge capital is attained. -/)]
+  MathFinLib.semistaticSuperhedging_isLeast
+
+attribute [blueprint "thm:bounded-semistatic-ftap"
+  (title := "Bounded Fatou FTAP with a quoted terminal law")
+  (uses := ["def:calibrated-martingale-measures", "thm:first-ftap"])
+  (statement := /-- On a general probability space with a two-date adapted essentially
+  bounded stock, the Fatou closure of the lower cone of elementary gains and finite
+  portfolios of quoted Borel digitals contains no nonzero nonnegative claim iff a
+  calibrated equivalent martingale measure exists. -/)]
+  MathFinLib.calibrated_nonempty_iff_noFreeLunchWithTerminalIndicators
+
+attribute [blueprint "thm:bounded-semistatic-superhedging"
+  (title := "Calibrated valuation and Fatou coverage")
+  (uses := ["thm:bounded-semistatic-ftap"])
+  (statement := /-- For a bounded stock admitting a calibrated equivalent martingale measure,
+  a cash amount bounds all calibrated valuations of a bounded claim iff the net
+  liability belongs to the Fatou-completed lower cone of elementary and digital gains. -/)]
+  MathFinLib.fatouClosure_sub_const_iff_le_calibrated
+
+attribute [blueprint "thm:finite-semistatic-exponential-duality"
+  (title := "Finite semistatic exponential hedge duality")
+  (uses := ["thm:finite-semistatic-entropy-ftap", "thm:discrete-exponential-hedge-duality"])
+  (statement := /-- With finite full-support states and a calibrated equivalent witness,
+  an admissible semistatic strategy minimizes entropic risk for each liability. The
+  residual tilt is itself calibrated, and it attains the entropy-penalized dual value. -/)]
+  MathFinLib.semistaticExponentialHedge_duality_of_finite
+
+attribute [blueprint "thm:finite-semistatic-indifference-price"
+  (title := "Finite calibrated exponential indifference price")
+  (uses := ["thm:finite-semistatic-exponential-duality", "thm:exponential-indifference-equation"])
+  (statement := /-- In the finite calibrated model the seller's exponential indifference
+  price maximizes, over the calibrated equivalent martingale measures, expected liability
+  less its relative entropy penalty centered at the calibrated minimum. -/)]
+  MathFinLib.exponentialSellerPrice_isGreatest_calibrated
 
 attribute [blueprint "def:dcf-discount-denominator"
   (title := "Discounting at deterministic rates")

@@ -81,10 +81,6 @@ section FiniteStates
 variable [CompleteSpace F] [MeasurableSingletonClass Ω]
   {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F} {T : ℕ} {P Q : Measure Ω}
 
-private theorem integral_eq_weighted_sum [Fintype Ω] (Q : Measure Ω) [IsFiniteMeasure Q]
-    (Y : Ω → ℝ) : (∫ ω, Y ω ∂Q) = ∑ ω, Q.real {ω} * Y ω := by
-  simpa only [smul_eq_mul] using integral_fintype (f := Y) Integrable.of_finite
-
 variable [Finite Ω]
 
 /-- With a martingale probability, the least dynamic superhedging capital is the supremum
@@ -107,8 +103,8 @@ theorem dynamicSuperhedgingPrice_isLUB_martingale
   refine ⟨?_, fun b hb ↦ hLUB.2 ?_⟩
   · rintro _ ⟨Q, ⟨hQ, hmart⟩, rfl⟩
     change (∫ ω, Y ω ∂Q) ≤ _
-    rw [integral_eq_weighted_sum]
-    exact hLUB.1 ⟨_, hvec hQ hmart, rfl⟩
+    simpa only [dynamicSuperhedgingPrice, integral_fintype (μ := Q) (f := Y)
+      Integrable.of_finite, smul_eq_mul] using hLUB.1 ⟨_, hvec hQ hmart, rfl⟩
   · rintro _ ⟨q, hq, rfl⟩
     let Q := Measure.ofWeights Finset.univ q
     have hQ : IsProbabilityMeasure Q :=
@@ -133,16 +129,17 @@ theorem dynamicSuperhedgingPrice_isLUB_emmPriceRange (hP : ∀ ω, 0 < P {ω})
     have hQ' : IsEMM 𝓕 P S T Q' := hQ'
     have := hQ'.isProb
     change (∫ ω, Y ω ∂Q') ≤ _
-    rw [integral_eq_weighted_sum]
-    exact hLUB.1 ⟨_, ⟨hQ'.mem_pricingProbVectorsForGains, hQ'.positive_state_weights hP⟩, rfl⟩
+    simpa only [dynamicSuperhedgingPrice, integral_fintype (μ := Q') (f := Y)
+      Integrable.of_finite, smul_eq_mul] using
+      hLUB.1 ⟨_, ⟨hQ'.mem_pricingProbVectorsForGains, hQ'.positive_state_weights hP⟩, rfl⟩
   · rintro _ ⟨q, ⟨hq, hpos⟩, rfl⟩
     obtain ⟨Q', hQ', hmass⟩ := exists_isEMM_real_singleton_tradedGainsSubmodule
       (fun n hn ↦ hQ.adapted hn) hP hpos hq.2.1 hq.2.2
     have := hQ'.isProb
     refine hb ⟨Q', hQ', ?_⟩
     change (∫ ω, Y ω ∂Q') = ∑ ω, q ω * Y ω
-    rw [integral_eq_weighted_sum]
-    simp only [hmass]
+    rw [integral_fintype Integrable.of_finite]
+    simp only [hmass, smul_eq_mul]
 
 /-- In the presence of an equivalent martingale measure, a bounded predictable strategy
 superhedges the claim from the infimum capital on the finite full-support state space. -/
@@ -167,8 +164,8 @@ theorem exists_dynamicSuperhedge_iff_forall_emm_price_le (hP : ∀ ω, 0 < P {ω
   · rintro ⟨g, hg, hgY⟩ Q' hQ'
     let _ := Fintype.ofFinite Ω
     have := hQ'.isProb
-    rw [integral_eq_weighted_sum]
-    exact gainPricing_le_capital hQ'.mem_pricingProbVectorsForGains hg hgY
+    simpa only [integral_fintype (μ := Q') (f := Y) Integrable.of_finite, smul_eq_mul]
+      using gainPricing_le_capital hQ'.mem_pricingProbVectorsForGains hg hgY
   · intro hb
     have hx := (dynamicSuperhedgingPrice_isLUB_emmPriceRange hP hQ Y).2
       (show x ∈ upperBounds (emmPriceRange 𝓕 P S T Y) from by

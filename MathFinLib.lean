@@ -583,6 +583,9 @@ public import MathFinLib.Pricing.FTAP.Continuous.AtomicModel
 public import MathFinLib.Pricing.FTAP.Continuous.GridCompleteness
 public import MathFinLib.Pricing.FTAP.FiniteMarket
 public import MathFinLib.Pricing.FTAP.Semistatic
+public import MathFinLib.Pricing.FTAP.QuotedGains
+public import MathFinLib.Pricing.FTAP.SemistaticFinite
+public import MathFinLib.Pricing.FTAP.SemistaticBounded
 -- Phase 20: first-principles core derivations
 public import MathFinLib.Pricing.NoArbitrageDerivations
 -- Phase 1 (convex-duality unification): fundamental superhedging bound — every EMM prices a claim
@@ -1291,6 +1294,8 @@ public import MathFinLib.Risk.ExponentialHedging
 public import MathFinLib.Risk.FiniteExponentialHedging
 public import MathFinLib.Risk.DiscreteExponentialHedging
 public import MathFinLib.Risk.ExponentialIndifference
+public import MathFinLib.Risk.SemistaticSuperhedging
+public import MathFinLib.Risk.SemistaticExponentialHedging
 public import MathFinLib.Risk.LawInvariance
 public import MathFinLib.Risk.Credit.BernoulliMixture
 public import MathFinLib.Risk.Credit.CreditMetrics

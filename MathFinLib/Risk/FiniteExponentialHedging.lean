@@ -55,30 +55,12 @@ theorem entropicHedgeDomain_eq_of_finite [Finite Ω] [IsFiniteMeasure P] :
     entropicHedgeDomain P G H γ = (G : Set (Ω → ℝ)) :=
   Set.Subset.antisymm (fun _ h ↦ h.1) (fun _ h ↦ ⟨h, Integrable.of_finite⟩)
 
-/-- On a finite space, singleton masses price the gains exactly when their integrals vanish. -/
-theorem real_singleton_mem_pricingProbVectorsForGains_iff [IsProbabilityMeasure Q] :
-    (fun ω ↦ Q.real {ω}) ∈ pricingProbVectorsForGains G ↔
-      ∀ k ∈ G, (∫ ω, k ω ∂Q) = 0 := by
-  constructor
-  · intro h k hk
-    simpa only [integral_fintype (μ := Q) (f := k) Integrable.of_finite, smul_eq_mul]
-      using h.2.2 k hk
-  · intro h
-    refine ⟨fun _ ↦ ENNReal.toReal_nonneg, (sum_measureReal_singleton Finset.univ).trans (by simp),
-      fun k hk ↦ ?_⟩
-    simpa only [integral_fintype (μ := Q) (f := k) Integrable.of_finite, smul_eq_mul] using h k hk
-
 omit [Fintype Ω] in
 /-- Every probability has finite entropy against a law charging every point of a finite space. -/
 theorem klDiv_ne_top_of_finite_fullSupport [Finite Ω] [IsProbabilityMeasure Q]
     (hP : ∀ ω, 0 < P {ω}) : klDiv Q P ≠ ∞ := by
   exact klDiv_ne_top (fun s hs ↦ by rw [eq_empty_of_pos_singleton hP hs, measure_empty])
     Integrable.of_finite
-
-omit [Fintype Ω] [MeasurableSingletonClass Ω] in
-private theorem real_singleton_pos [IsFiniteMeasure P] (hP : ∀ ω, 0 < P {ω}) (ω : Ω) :
-    0 < P.real {ω} :=
-  ENNReal.toReal_pos (hP ω).ne' (measure_ne_top _ _)
 
 private theorem strictConcaveOn_caraUtility (hγ : 0 < γ) :
     StrictConcaveOn ℝ Set.univ (caraUtility γ) := by
@@ -149,7 +131,7 @@ private theorem exists_isMinOn_caraMoment [IsProbabilityMeasure P]
   have hbounded : K ⊆ Set.Icc L (fun ω ↦ L ω - B / q ω) := by
     intro k hk
     have hkL (ω : Ω) : L ω ≤ k ω := by
-      have hp := real_singleton_pos hP ω
+      have hp : 0 < P.real {ω} := ENNReal.toReal_pos (hP ω).ne' (measure_ne_top P _)
       have hterm : P.real {ω} * exp (γ * (H ω - k ω)) ≤ F 0 := by
         have hb : F k ≤ F 0 := hk.2
         rw [hF k] at hb
@@ -189,7 +171,7 @@ theorem existsUnique_entropicHedge_of_finite [IsProbabilityMeasure P]
       (log_le_log (integral_exp_mul_pos γ (H - g)) (hm hk)) (inv_nonneg.2 hγ.le)
   refine ⟨g, ⟨hg, hmin⟩, fun k ⟨hk, hkmin⟩ ↦ ?_⟩
   exact eq_of_isMaxOn_expectedUtility (D := Set.univ) (strictConcaveOn_caraUtility hγ)
-    (fun ω ↦ mul_pos (real_singleton_pos hP ω) (exp_pos _))
+    (fun ω ↦ mul_pos (ENNReal.toReal_pos (hP ω).ne' (measure_ne_top P _)) (exp_pos _))
     ⟨mem_wealthsFromGains_zero_iff.2 hk, fun _ ↦ Set.mem_univ _⟩
     ⟨mem_wealthsFromGains_zero_iff.2 hg, fun _ ↦ Set.mem_univ _⟩
     (isMaxOn_cara_from_min_entropicRisk hγ hkmin) (isMaxOn_cara_from_min_entropicRisk hγ hmin)
@@ -212,7 +194,8 @@ theorem real_singleton_tilted_mem_pricingProbVectorsForGains
     (hg : g ∈ G) (hmin : IsMinOn (fun k ↦ entropicRisk (H - k) P γ) G g) :
     (fun ω ↦ (P.tilted fun ν ↦ γ * (H - g) ν).real {ω}) ∈ pricingProbVectorsForGains G := by
   let w (ω : Ω) := P.real {ω} * exp (γ * H ω)
-  have hw (ω : Ω) : 0 < w ω := mul_pos (real_singleton_pos hP ω) (exp_pos _)
+  have hw (ω : Ω) : 0 < w ω :=
+    mul_pos (ENNReal.toReal_pos (hP ω).ne' (measure_ne_top P _)) (exp_pos _)
   have hd (ω : Ω) : 0 < deriv (caraUtility γ) (g ω) := by
     rw [(hasDerivAt_caraUtility γ (g ω)).deriv]
     exact mul_pos hγ (exp_pos _)

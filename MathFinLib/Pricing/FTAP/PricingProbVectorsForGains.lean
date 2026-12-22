@@ -5,8 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Pricing.Duality.ConvexSeparation
 public import MathFinLib.Pricing.SuperhedgingDuality
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
 /-!
 # Pricing vectors and terminal wealth of a gains subspace
@@ -24,13 +26,16 @@ wealth is the translation of the gains subspace by the initial cash position.
 
 * `pricingProbVectorsForGains_span_range`: for a matrix of spanning gains, the pricing
   probabilities are its martingale probability vectors.
+* `exists_pos_mem_pricingProbVectorsForGains`: a gains subspace with no nonzero
+  nonnegative payoff has a strictly positive pricing probability.
+* `real_singleton_mem_pricingProbVectorsForGains_iff`: singleton masses and zero gain integrals.
 * `sum_mul_eq_capital_of_mem_wealthsFromGains`: every pricing probability values an attainable
   wealth at its initial capital.
 
 ## References
 
 * [H. Föllmer and A. Schied, *Stochastic Finance: An Introduction in Discrete Time*][FollmerSchied],
-  §1.1, §1.3.
+  §1.1–§1.3.
 
 ## Tags
 
@@ -41,6 +46,7 @@ attainable gains, budget set, martingale probability vector, MSC 91G10, JEL G12
 
 namespace MathFinLib
 
+open MeasureTheory
 open scoped Matrix
 
 variable {Ω ι : Type*}
@@ -74,6 +80,37 @@ theorem const_mem_wealthsFromGains (G : Submodule ℝ (Ω → ℝ)) (w : ℝ) :
   exact G.zero_mem
 
 variable [Fintype Ω]
+
+/-- A gains subspace with no nonzero nonnegative payoff admits a strictly positive pricing
+probability. The standard simplex separates from the subspace and the positive separator
+is normalized to have total mass one. -/
+theorem exists_pos_mem_pricingProbVectorsForGains [Nonempty Ω] {G : Submodule ℝ (Ω → ℝ)}
+    (hNA : ∀ g ∈ G, 0 ≤ g → g = 0) :
+    ∃ q ∈ pricingProbVectorsForGains G, ∀ ω, 0 < q ω := by
+  have hdisj (g : Ω → ℝ) (hge : ∀ ω, 0 ≤ g ω) (hsum : ∑ ω, g ω = 1) : g ∉ G := by
+    intro hg
+    simp [hNA g hg hge] at hsum
+  obtain ⟨a, ha, hzero⟩ := exists_pos_dual_of_disjoint_stdSimplex G hdisj
+  have hnorm := Finset.sum_pos (s := Finset.univ) (fun ω _ ↦ ha ω) Finset.univ_nonempty
+  have hpos (ω : Ω) : 0 < a ω / (∑ ν, a ν) := div_pos (ha ω) hnorm
+  refine ⟨_, ⟨fun ω ↦ (hpos ω).le, by rw [← Finset.sum_div, div_self hnorm.ne'], ?_⟩, hpos⟩
+  intro g hg
+  simp only [div_mul_eq_mul_div, ← Finset.sum_div, hzero g hg, zero_div]
+
+/-- On a finite space, singleton masses price the gains exactly when their integrals vanish. -/
+theorem real_singleton_mem_pricingProbVectorsForGains_iff {mΩ : MeasurableSpace Ω}
+    [MeasurableSingletonClass Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]
+    {G : Submodule ℝ (Ω → ℝ)} :
+    (fun ω ↦ Q.real {ω}) ∈ pricingProbVectorsForGains G ↔
+      ∀ k ∈ G, (∫ ω, k ω ∂Q) = 0 := by
+  constructor
+  · intro h k hk
+    simpa only [integral_fintype (μ := Q) (f := k) Integrable.of_finite, smul_eq_mul]
+      using h.2.2 k hk
+  · intro h
+    refine ⟨fun _ ↦ ENNReal.toReal_nonneg, (sum_measureReal_singleton Finset.univ).trans (by simp),
+      fun k hk ↦ ?_⟩
+    simpa only [integral_fintype (μ := Q) (f := k) Integrable.of_finite, smul_eq_mul] using h k hk
 
 /-- Zero price for each row is equivalent to zero price for every gain in the row span. -/
 theorem pricingProbVectorsForGains_span_range (z : Matrix ι Ω ℝ) :

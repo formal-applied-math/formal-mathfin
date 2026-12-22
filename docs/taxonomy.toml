@@ -181,6 +181,7 @@ modules = [
   "MathFinLib.Risk.OptionalDecomposition",
   "MathFinLib.Risk.ExponentialHedging", "MathFinLib.Risk.FiniteExponentialHedging",
   "MathFinLib.Risk.DiscreteExponentialHedging", "MathFinLib.Risk.ExponentialIndifference",
+  "MathFinLib.Risk.SemistaticSuperhedging", "MathFinLib.Risk.SemistaticExponentialHedging",
 ]
 subjects = ["MSC 91G20", "JEL G12", "JEL G13"]
 landmarks = [
