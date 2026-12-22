@@ -2,6 +2,13 @@ import Lake
 open Lake DSL
 
 package MathFinLib where
+  -- What Reservoir (reservoir.lean-lang.org) shows for the package. `version` is the
+  -- release in `CITATION.cff` (`tests/test_values.py` compares them).
+  version := v!"3.0.0"
+  description := "The Lean Financial Mathematics Library"
+  keywords := #["math", "finance", "probability", "stochastic-calculus"]
+  homepage := "https://formal-applied-math.github.io/mathfinlib/"
+  license := "Apache-2.0"
   -- Mathlib's own syntax-linter set (line length, whitespace, `show` misuse,
   -- headers, unused `Fintype` and `Decidable` instances, …), run at elaboration
   -- so its findings are build warnings. `weak.` because the options are declared
