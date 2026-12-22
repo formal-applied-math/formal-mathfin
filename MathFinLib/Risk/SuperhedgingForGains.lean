@@ -62,16 +62,8 @@ omit [Fintype Ω] in
 /-- Representing the gains by a matrix with the same row span preserves the superhedging price. -/
 theorem superhedgingPriceForGains_eq_superhedgingPrice [Fintype ι]
     (z : Matrix ι Ω ℝ) (Y : Ω → ℝ) :
-    superhedgingPriceForGains (Submodule.span ℝ (Set.range z.row)) Y = superhedgingPrice z Y := by
-  unfold superhedgingPriceForGains superhedgingPrice
-  rw [← range_vecMulLinear z]
-  congr 1
-  ext x
-  constructor
-  · rintro ⟨g, ⟨θ, rfl⟩, h⟩
-    exact ⟨θ, h⟩
-  · rintro ⟨θ, hθ⟩
-    exact ⟨θ ᵥ* z, ⟨θ, rfl⟩, hθ⟩
+    superhedgingPriceForGains (Submodule.span ℝ (Set.range z.row)) Y = superhedgingPrice z Y :=
+  congrArg sInf (setOf_superReplicates_eq z Y).symm
 
 end Matrix
 
@@ -81,15 +73,13 @@ theorem superhedgingPriceForGains_isLUB {G : Submodule ℝ (Ω → ℝ)}
     (hG : (pricingProbVectorsForGains G).Nonempty) (Y : Ω → ℝ) :
     IsLUB ((fun q ↦ ∑ ω, q ω * Y ω) '' pricingProbVectorsForGains G)
       (superhedgingPriceForGains G Y) := by
-  let b := Module.finBasis ℝ G
-  let z : Matrix (Fin (Module.finrank ℝ G)) Ω ℝ := fun i ↦ b i
-  have hz : Submodule.span ℝ (Set.range z.row) = G := by
-    change Submodule.span ℝ (Set.range (G.subtype ∘ b)) = G
-    rw [Set.range_comp, ← Submodule.map_span, b.span_eq, Submodule.map_top,
-      Submodule.range_subtype]
-  rw [← hz, pricingProbVectorsForGains_span_range] at hG
-  rw [← hz, pricingProbVectorsForGains_span_range, superhedgingPriceForGains_eq_superhedgingPrice]
-  exact superhedgingPrice_isLUB hG Y
+  have : Nonempty Ω := by
+    obtain ⟨q, hq⟩ := hG
+    by_contra h
+    rw [not_nonempty_iff] at h
+    simpa using hq.2.1
+  rw [superhedgingPriceForGains, sInf_capital_eq_hedgedRisk_worstCase hG]
+  exact hedgedRisk_worstCase_isLUB hG Y
 
 /-- Mixing a pricing vector with a strictly positive one gives strictly positive pricing
 vectors whose claim values tend to that of the first vector. -/

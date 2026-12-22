@@ -8,6 +8,7 @@ module
 public import MathFinLib.Init
 public import MathFinLib.Probability.Jumps.CompoundPoissonMGF
 public import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
+public import MathFinLib.Risk.EntropicRisk
 public import Mathlib.Probability.Martingale.OptionalStopping
 
 /-!
@@ -26,9 +27,18 @@ by time `n` is contained in `{max_{k ≤ n} e^{−R U_k} ≥ 1}`, whose probabil
 `𝔼[e^{−R Uₙ}] = e^{−R u}` by `maximal_ineq`; ruin at some time is the increasing union of these
 events.
 
+**The adjustment coefficient is where entropic risk vanishes.** One period's loss is `−Y₀`, and
+its entropic risk at aversion `R` is `R⁻¹ log 𝔼[e^{−R Y₀}]`. So `𝔼[e^{−R Y₀}] = 1` says that
+the entropic risk of the loss is zero (`mgf_neg_eq_one_iff_entropicRisk_neg_eq_zero`), and the
+ruin bound needs only that it is nonpositive, the premium covering the entropic premium
+(`lundberg_inequality_of_entropicRisk_nonpos`). The proof charges the difference back: with
+the premium lowered by the unused margin, `R` is an exact adjustment coefficient, and the walk
+with the lower premium is ruined whenever the original one is.
+
 This is the discrete-time statement. It does not use `𝔼 Y₀ > 0`, which is what makes an
 adjustment coefficient exist, and it does not construct one: the root of
-`𝔼[e^{−R Y₀}] = 1` is a hypothesis. The Cramér–Lundberg model of continuous-time ruin is reduced
+`𝔼[e^{−R Y₀}] = 1`, or a level of nonpositive entropic risk, is a hypothesis, and the law is the
+physical one. The Cramér–Lundberg model of continuous-time ruin is reduced
 to this walk in `Insurance/CramerLundberg.lean`.
 
 ## Main definitions
@@ -41,8 +51,12 @@ to this walk in `Insurance/CramerLundberg.lean`.
 
 * `MathFinLib.lundbergExp_martingale`: `lundbergExp R u Y` is an `incrementFiltration`-martingale
   when `𝔼[e^{−R Y₀}] = 1`.
-* `MathFinLib.lundberg_inequality`: `ℙ(∃ n, Uₙ < 0) ≤ e^{−R u}` for `R > 0` with
-  `𝔼[e^{−R Y₀}] = 1`.
+* `MathFinLib.mgf_neg_eq_one_iff_entropicRisk_neg_eq_zero`,
+  `MathFinLib.mgf_neg_le_one_iff_entropicRisk_neg_nonpos`: the adjustment equation and
+  inequality in terms of the entropic risk of one period's loss.
+* `MathFinLib.lundberg_inequality_of_entropicRisk_nonpos`: `ℙ(∃ n, Uₙ < 0) ≤ e^{−R u}` when
+  `R > 0` and the entropic risk of one period's loss at aversion `R` is nonpositive.
+* `MathFinLib.lundberg_inequality`: the case `𝔼[e^{−R Y₀}] = 1`.
 
 ## References
 
@@ -150,11 +164,9 @@ theorem lundbergExp_martingale (u : ℝ) (hY : ∀ k, Measurable (Y k)) (hindep 
   rw [hfun]
   exact hM
 
-/-- **Lundberg's inequality for the random-walk surplus.** Let the period results `Yₖ` be i.i.d.
-and let `R > 0` satisfy `𝔼[e^{−R Y₀}] = 1`. Then the probability that the surplus
-`Uₙ = u + ∑_{k<n} Yₖ` is ever negative is at most `e^{−R u}`. For `u < 0` the bound exceeds `1`
-and is vacuous; the inequality is proved for every real `u`, with no assumption on `𝔼 Y₀`. -/
-theorem lundberg_inequality (u : ℝ) (hY : ∀ k, Measurable (Y k)) (hindep : iIndepFun Y P)
+/-- Ruin at an exact adjustment coefficient: the maximal inequality for the martingale. -/
+private theorem measure_ruin_le_of_mgf_eq_one (u : ℝ) (hY : ∀ k, Measurable (Y k))
+    (hindep : iIndepFun Y P)
     (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hR : 0 < R) (hadj : mgf (Y 0) P (-R) = 1) :
     P {ω | ∃ n, surplus u Y n ω < 0} ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
   have hM := lundbergExp_martingale u hY hindep hident hadj
@@ -170,7 +182,7 @@ theorem lundberg_inequality (u : ℝ) (hY : ∀ k, Measurable (Y k)) (hindep : i
     simp only [NNReal.coe_one, ENNReal.coe_one, one_mul] at hmax
     refine (measure_mono ?_).trans (hmax.trans ?_)
     · rintro ω ⟨k, hk, hneg⟩
-      show (1 : ℝ) ≤ _
+      change (1 : ℝ) ≤ _
       have hpos : 0 ≤ -R * surplus u Y k ω :=
         mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.2 hR.le) hneg.le
       refine (Real.one_le_exp hpos).trans ?_
@@ -185,9 +197,72 @@ theorem lundberg_inequality (u : ℝ) (hY : ∀ k, Measurable (Y k)) (hindep : i
     exact ⟨k, hk.trans hmn, hneg⟩
   have hunion : {ω | ∃ n, surplus u Y n ω < 0} = ⋃ n, {ω | ∃ k ≤ n, surplus u Y k ω < 0} := by
     ext ω
-    simp only [Set.mem_setOf_eq, Set.mem_iUnion]
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     exact ⟨fun ⟨n, h⟩ ↦ ⟨n, n, le_rfl, h⟩, fun ⟨_, k, _, h⟩ ↦ ⟨k, h⟩⟩
   rw [hunion, hmono.measure_iUnion]
   exact iSup_le hA
+
+omit [IsProbabilityMeasure P] in
+/-- The entropic risk of the loss `−Y` at aversion `R` is `R⁻¹ log 𝔼[e^{−R Y}]`. -/
+lemma entropicRisk_neg_eq_log_mgf (Y : Ω → ℝ) (R : ℝ) :
+    entropicRisk (-Y) P R = R⁻¹ * Real.log (mgf Y P (-R)) := by
+  simp only [entropicRisk, mgf, Pi.neg_apply, mul_neg, neg_mul]
+
+/-- **The adjustment equation says that entropic risk vanishes**: for `R > 0` and integrable
+`e^{−R Y}`, `𝔼[e^{−R Y}] ≤ 1` iff the entropic risk of the loss `−Y` at aversion `R` is
+nonpositive. Without integrability both Bochner integrals are the junk value `0`. -/
+theorem mgf_neg_le_one_iff_entropicRisk_neg_nonpos {Y : Ω → ℝ} {R : ℝ} (hR : 0 < R)
+    (hint : Integrable (fun ω ↦ Real.exp (-R * Y ω)) P) :
+    mgf Y P (-R) ≤ 1 ↔ entropicRisk (-Y) P R ≤ 0 := by
+  have hpos : 0 < mgf Y P (-R) := mgf_pos hint
+  rw [entropicRisk_neg_eq_log_mgf, ← Real.log_nonpos_iff hpos.le]
+  exact ⟨fun h ↦ mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.2 hR.le) h,
+    fun h ↦ nonpos_of_mul_nonpos_right h (inv_pos.2 hR)⟩
+
+/-- **The adjustment coefficient is where the entropic risk of one period's loss vanishes**: for
+`R > 0` and integrable `e^{−R Y}`, `𝔼[e^{−R Y}] = 1` iff `ρ_R(−Y) = 0`. -/
+theorem mgf_neg_eq_one_iff_entropicRisk_neg_eq_zero {Y : Ω → ℝ} {R : ℝ} (hR : 0 < R)
+    (hint : Integrable (fun ω ↦ Real.exp (-R * Y ω)) P) :
+    mgf Y P (-R) = 1 ↔ entropicRisk (-Y) P R = 0 := by
+  have hpos : 0 < mgf Y P (-R) := mgf_pos hint
+  rw [entropicRisk_neg_eq_log_mgf, mul_eq_zero_iff_left (inv_ne_zero hR.ne')]
+  exact ⟨fun h ↦ by rw [h, Real.log_one], fun h ↦ Real.eq_one_of_pos_of_log_eq_zero hpos h⟩
+
+/-- **Lundberg's inequality at nonpositive entropic risk.** Let the period results `Yₖ` be i.i.d.,
+`R > 0`, and let the loss `−Y₀` of one period have entropic risk at aversion `R` at most `0`: the
+premium covers the entropic premium. Then the surplus `Uₙ = u + ∑_{k<n} Yₖ` is ever negative with
+probability at most `e^{−R u}`. -/
+theorem lundberg_inequality_of_entropicRisk_nonpos (u : ℝ) (hY : ∀ k, Measurable (Y k))
+    (hindep : iIndepFun Y P) (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hR : 0 < R)
+    (hint : Integrable (fun ω ↦ Real.exp (-R * Y 0 ω)) P)
+    (hρ : entropicRisk (-(Y 0)) P R ≤ 0) :
+    P {ω | ∃ n, surplus u Y n ω < 0} ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
+  have hpos : 0 < mgf (Y 0) P (-R) := mgf_pos hint
+  -- the margin that the premium does not need
+  set a := entropicRisk (-(Y 0)) P R with ha
+  have hadj : mgf (fun ω ↦ Y 0 ω + a) P (-R) = 1 := by
+    rw [mgf_add_const, ha, entropicRisk_neg_eq_log_mgf, neg_mul,
+      mul_inv_cancel_left₀ hR.ne', Real.exp_neg, Real.exp_log hpos, mul_inv_cancel₀ hpos.ne']
+  have hm : Measurable fun x : ℝ ↦ x + a := measurable_add_const a
+  refine (measure_mono ?_).trans <| measure_ruin_le_of_mgf_eq_one (Y := fun k ω ↦ Y k ω + a) u
+    (fun k ↦ (hY k).add_const a) (hindep.comp (fun _ x ↦ x + a) fun _ ↦ hm)
+    (fun k ↦ (hident k).comp hm) hR hadj
+  rintro ω ⟨n, hn⟩
+  refine ⟨n, lt_of_le_of_lt ?_ hn⟩
+  unfold surplus
+  gcongr with k
+  exact add_le_of_nonpos_right hρ
+
+/-- **Lundberg's inequality for the random-walk surplus.** Let the period results `Yₖ` be i.i.d.
+and let `R > 0` satisfy `𝔼[e^{−R Y₀}] = 1`. Then the probability that the surplus
+`Uₙ = u + ∑_{k<n} Yₖ` is ever negative is at most `e^{−R u}`. For `u < 0` the bound exceeds `1`
+and is vacuous; the inequality is proved for every real `u`, with no assumption on `𝔼 Y₀`. -/
+theorem lundberg_inequality (u : ℝ) (hY : ∀ k, Measurable (Y k)) (hindep : iIndepFun Y P)
+    (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hR : 0 < R) (hadj : mgf (Y 0) P (-R) = 1) :
+    P {ω | ∃ n, surplus u Y n ω < 0} ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
+  have hint : Integrable (fun ω ↦ Real.exp (-R * Y 0 ω)) P :=
+    Integrable.of_integral_ne_zero (by change mgf (Y 0) P (-R) ≠ 0; simp [hadj])
+  exact lundberg_inequality_of_entropicRisk_nonpos u hY hindep hident hR hint
+    ((mgf_neg_eq_one_iff_entropicRisk_neg_eq_zero hR hint).1 hadj).le
 
 end MathFinLib
