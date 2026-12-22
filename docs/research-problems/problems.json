@@ -385,7 +385,7 @@
           "blueprint": "thm:semistatic-ftap",
           "needs": [],
           "lean": null,
-          "note": "The Lean library provides the admissible strategies, calibrated measures with finite entropy, and the forward implication. The question asks for an entropy-sensitive trading criterion."
+          "note": "The Lean library provides the admissible strategies, calibrated measures with finite entropy, the forward implication, the finite-state converse, and for a bounded stock the Fatou no-free-lunch criterion for calibrated measures without the entropy bound. The question asks for an entropy-sensitive trading criterion."
         }
       },
       "known_results": [

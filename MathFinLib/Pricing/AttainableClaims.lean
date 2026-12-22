@@ -134,29 +134,16 @@ private theorem exists_isEMM_shift_integral (hQ : IsEMM 𝓕 P S T Q) (R : Ω �
     ∃ ε > 0, ∃ Q', IsEMM 𝓕 P S T Q' ∧
       ∫ ω, X ω ∂Q' = (∫ ω, X ω ∂Q) + ε * ∫ ω, R ω * X ω ∂Q := by
   have := hQ.isProb
-  obtain ⟨ε, hε, hpos⟩ := exists_pos_add_mul_pos (fun _ : Ω ↦ zero_lt_one) R
-  let D : Ω → ℝ := fun ω ↦ 1 + ε * R ω
-  let Q' := Q.withDensity (fun ω ↦ ENNReal.ofReal (D ω))
-  have hi (f : Ω → ℝ) : Integrable f Q := Integrable.of_finite
-  have hsum : ∫ ω, D ω ∂Q = 1 := by
-    change ∫ ω, ((1 : ℝ) + ε * R ω) ∂Q = 1
-    rw [integral_add (hi _) (hi _), integral_const_mul, hmean]
-    simp
-  have hQQ' : IsEquivProbMeasure Q Q' := isEquivProbMeasure_withDensity Q hpos (hi D) hsum
-  have hPQ' : IsEquivProbMeasure P Q' :=
-    ⟨hQQ'.isProb, hQQ'.ac.trans hQ.ac, hQ.ac'.trans hQQ'.ac'⟩
+  have hR := measurable_of_finite R
+  obtain ⟨C, hC⟩ := (Set.finite_range fun ω ↦ ‖R ω‖).bddAbove
+  have hb : ∀ᵐ ω ∂Q, ‖R ω‖ ≤ C := ae_of_all _ fun ω ↦ hC ⟨ω, rfl⟩
+  obtain ⟨ε, hε, hsmall⟩ := exists_pos_abs_mul_lt_one C
   have hprice (Y : Ω → ℝ) :
-      ∫ ω, Y ω ∂Q' = (∫ ω, Y ω ∂Q) + ε * ∫ ω, R ω * Y ω ∂Q := by
-    change ∫ ω, Y ω ∂Q.withDensity (fun ω ↦ ENNReal.ofReal (D ω)) = _
-    rw [integral_withDensity_eq_integral_toReal_smul (measurable_of_finite _)
-      (.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
-    have hreal (ω : Ω) : (ENNReal.ofReal (D ω)).toReal = D ω := ENNReal.toReal_ofReal (hpos ω).le
-    simp_rw [hreal, smul_eq_mul]
-    have hsplit (ω : Ω) : D ω * Y ω = Y ω + ε * (R ω * Y ω) := by dsimp [D]; ring
-    simp_rw [hsplit]
-    rw [integral_add (hi _) (hi _), integral_const_mul]
-  refine ⟨ε, hε, Q', (isEMM_iff_integral_tradedGainsSubmodule_eq_zero
-    (fun _ ht ↦ hQ.adapted ht) hPQ').2 ?_, hprice X⟩
+      ∫ ω, Y ω ∂affineTilt Q R ε = (∫ ω, Y ω ∂Q) + ε * ∫ ω, R ω * Y ω ∂Q :=
+    (integrable_and_integral_affineTilt hR hb hsmall Y .of_finite).2
+  refine ⟨ε, hε, affineTilt Q R ε, (isEMM_iff_integral_tradedGainsSubmodule_eq_zero
+    (fun _ ht ↦ hQ.adapted ht) ((isEquivProbMeasure_affineTilt hR hb hsmall hmean).comp
+      hQ.toIsEquivProbMeasure)).2 ?_, hprice X⟩
   intro g hg
   rw [hprice, (hQ.integrable_and_integral_gains hg).2, hort g hg, mul_zero, add_zero]
 

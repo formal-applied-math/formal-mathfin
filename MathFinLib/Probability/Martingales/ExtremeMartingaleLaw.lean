@@ -70,7 +70,7 @@ theorem convex_equivalentMartingaleLaws (P : Measure Ω) (𝓕 : Filtration ι m
     simp [hab]
   refine ⟨⟨h, (hRP.ac.smul_left a).add_left (hSP.ac.smul_left b),
     (hRP.ac'.smul_right ha).add_right _⟩, ?_⟩
-  exact martingale_smul_add_measure h₁ h₂ hR hS
+  exact fun j ↦ (hR j).smul_add_measure h₁ h₂ (hS j)
 
 /-- **Extremality criterion for a common martingale law.** The span contains cash and
 the gains from trading one asset on one interval on an event observed at its start. -/

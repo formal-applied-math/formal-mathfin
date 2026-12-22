@@ -18,7 +18,7 @@ def test_replay_keeps_checking_after_a_failure(tmp_path):
     calls = tmp_path / "calls"
     env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "CALLS": str(calls),
            "SHARDS": "2", "SHARD": "1"}
-    paths = ["MathFinLib/Stalled.lean", "MathFinLib/Examples.lean", "MathFinLib/Second.lean",
+    paths = ["MathFinLib/Stalled.lean", "MathFinLib/Blueprint.lean", "MathFinLib/Second.lean",
              "MathFinLib/AxiomAuditGen.lean", "MathFinLib/Last.lean"]
     result = subprocess.run(["bash", str(SCRIPT)], env=env, input="\0".join(paths) + "\0",
                             text=True, capture_output=True)

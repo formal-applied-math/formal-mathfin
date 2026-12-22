@@ -29,7 +29,7 @@ is approached only at the boundary of the probability simplex.
 * [H. Föllmer and A. Schied, *Stochastic Finance: An Introduction in Discrete Time*][FollmerSchied],
   §7.3 and §7.4.
 * [M. Nutz, J. Wiesel and L. Zhao, *Martingale Schrödinger Bridges and Optimal
-  Semistatic Portfolios*][NutzWieselZhao2023], equation (1.2) and §1 for terminal calibration.
+  Semistatic Portfolios*][NutzWieselZhao2023], equations (1.2) and (1.4)–(1.5).
 
 ## Tags
 

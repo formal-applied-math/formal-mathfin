@@ -14,6 +14,7 @@ public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Mathlib.MeasureTheory.Measure.Tilted
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.Moments.MGFAnalytic
 
 /-!
 # Entropic risk: the certainty equivalent of exponential utility
@@ -61,6 +62,11 @@ against `acceptableUnderUtility`, which works on finite weights `p i = P {i}`.
   fair coin.
 * `acceptableUnderUtility_exp_iff`: the position `−L` is acceptable under exponential utility at
   wealth `0` iff `ρ_γ(L) ≤ 0`.
+* `entropicRisk_le_entropicRisk_iff`, `entropicRisk_smul`, `entropicRisk_add_eq_tilted`:
+  comparison through exponential moments, scaling against risk aversion, and additivity under
+  the tilt.
+* `tendsto_entropicRisk_zero_of_finite`: on a finite space, the zero-risk-aversion limit is the
+  expectation.
 * `isLawInvariant_entropicRisk`: `ρ_γ` depends on the loss only through its law.
 * `entropicRisk_gaussianReal`, `entropicRisk_neg_gaussianReal`: `ρ_γ(X) = m + γ v / 2` for a loss
   `X ~ N(m, v)`, and `−m + γ v / 2` for a position.
@@ -89,12 +95,65 @@ JEL G32, JEL D81
 
 namespace MathFinLib
 
-open MeasureTheory Real
+open MeasureTheory ProbabilityTheory Real
+open scoped Topology
 
 /-- The **entropic risk** of a loss `X` at risk aversion `γ`: `γ⁻¹ log E[exp (γ X)]`. -/
 noncomputable def entropicRisk {Ω : Type*} [MeasurableSpace Ω] (X : Ω → ℝ) (P : Measure Ω)
     (γ : ℝ) : ℝ :=
   γ⁻¹ * log (∫ ω, exp (γ * X ω) ∂P)
+
+/-- Two entropic risks at the same positive risk aversion compare as their exponential
+moments. -/
+theorem entropicRisk_le_entropicRisk_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [NeZero P] {X Y : Ω → ℝ} {γ : ℝ} (hγ : 0 < γ)
+    (hX : Integrable (fun ω ↦ exp (γ * X ω)) P) (hY : Integrable (fun ω ↦ exp (γ * Y ω)) P) :
+    entropicRisk X P γ ≤ entropicRisk Y P γ ↔
+      ∫ ω, exp (γ * X ω) ∂P ≤ ∫ ω, exp (γ * Y ω) ∂P :=
+  (mul_le_mul_iff_right₀ (inv_pos.2 hγ)).trans
+    (log_le_log_iff (integral_exp_pos hX) (integral_exp_pos hY))
+
+/-- Scaling the loss by `a ≠ 0` scales the risk by `a` and multiplies the risk aversion by
+`a`. -/
+theorem entropicRisk_smul {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {a γ : ℝ}
+    (ha : a ≠ 0) (X : Ω → ℝ) :
+    entropicRisk (a • X) P γ = a * entropicRisk X P (a * γ) := by
+  have he (ω : Ω) : γ * (a • X) ω = a * γ * X ω := by
+    simp only [Pi.smul_apply, smul_eq_mul]
+    ring
+  simp only [entropicRisk, he]
+  field_simp
+
+/-- Changing from the physical law to the tilt of a loss splits the entropic risk of
+a sum into the original loss's risk and the additional loss's risk under the tilt. -/
+theorem entropicRisk_add_eq_tilted {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {X Y : Ω → ℝ} {γ : ℝ}
+    (hX : Integrable (fun ω ↦ exp (γ * X ω)) P)
+    (hXY : Integrable (fun ω ↦ exp (γ * (X + Y) ω)) P) :
+    entropicRisk (X + Y) P γ = entropicRisk X P γ +
+      entropicRisk Y (P.tilted fun ω ↦ γ * X ω) γ := by
+  have hZ := integral_exp_pos hX
+  have hZY := integral_exp_pos hXY
+  simp only [entropicRisk]
+  rw [integral_exp_tilted]
+  have he (ω : Ω) : ((fun ν ↦ γ * X ν) + fun ν ↦ γ * Y ν) ω = γ * (X + Y) ω := by
+    simp only [Pi.add_apply, mul_add]
+  simp only [he, log_div hZY.ne' hZ.ne']
+  ring
+
+/-- On a finite probability space the entropic risk tends to the expectation as risk aversion
+decreases to zero. -/
+theorem tendsto_entropicRisk_zero_of_finite {Ω : Type*} [Finite Ω] [MeasurableSpace Ω]
+    [MeasurableSingletonClass Ω] {Q : Measure Ω} [IsProbabilityMeasure Q] (H : Ω → ℝ) :
+    Filter.Tendsto (fun γ ↦ entropicRisk H Q γ) (𝓝[>] 0) (𝓝 (∫ ω, H ω ∂Q)) := by
+  have hd : integrableExpSet H Q = Set.univ := Set.eq_univ_of_forall fun _ ↦ Integrable.of_finite
+  have hi : 0 ∈ interior (integrableExpSet H Q) := by simp [hd]
+  have h := (analyticAt_cgf hi).differentiableAt.hasDerivAt
+  rw [deriv_cgf_zero hi, probReal_univ, div_one] at h
+  have hzero : cgf H Q 0 = 0 := by simp
+  have ht := h.tendsto_slope_zero_right
+  simp only [zero_add, smul_eq_mul, hzero, sub_zero] at ht
+  simpa only [cgf, mgf, entropicRisk] using ht
 
 /-- **Entropic risk is law invariant**: `E[exp (γ X)]` is an integral against the law of `X`. -/
 theorem isLawInvariant_entropicRisk {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} (γ : ℝ) :

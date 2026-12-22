@@ -200,6 +200,7 @@ label = "thm:semistatic-ftap"
 title = "Semistatic FTAP with entropy"
 statement = "Open (MF-OP-005): whether a semistatic no-arbitrage criterion is equivalent to the existence of an equivalent martingale measure of finite relative entropy that is calibrated to the observed option prices."
 uses = ["thm:semistatic-no-arbitrage", "thm:dmw-ftap"]
+core = ["mf-semistatic-finite-entropy-ftap", "mf-semistatic-bounded-marginal-ftap"]
 area = "valuation/general"
 
 [[node]]

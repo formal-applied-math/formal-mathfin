@@ -69,7 +69,7 @@ private theorem gaussian_moments (a : ℝ) :
 private theorem id_integrable : Integrable (id : ℝ → ℝ) Q :=
   integrable_of_mem_interior_integrableExpSet (by simp [integrableExpSet_id_gaussianReal])
 
-/-- For the nonfinite Gaussian state space, the baseline price law is the centered Gaussian.
+/-- For the infinite Gaussian state space, the baseline price law is the centered Gaussian.
 It has the least entropy among finite-entropy equivalent martingale laws for the futures. -/
 theorem gaussian_futures_minimum_entropy :
     IsEMM (Filtration.twoStep ℝ) P futures 1 Q ∧

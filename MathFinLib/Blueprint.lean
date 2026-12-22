@@ -325,6 +325,7 @@ import MathFinLib.Risk.Credit.OneFactorMerton
 import MathFinLib.Risk.Credit.TrancheLeg
 import MathFinLib.Risk.Credit.VasicekIRB
 import MathFinLib.Risk.Delbaen
+import MathFinLib.Risk.DelbaenExpectedShortfall
 import MathFinLib.Risk.DiscreteDeltaHedge
 import MathFinLib.Risk.DiscreteExponentialHedging
 import MathFinLib.Risk.Elicitability
@@ -1674,7 +1675,8 @@ attribute [blueprint "thm:unattainable-price-interval"
   (uses := ["thm:general-attainable-claim"])
   (statement := /-- Suppose every equivalent martingale measure integrates a measurable
   claim, the set of its prices is nonempty and bounded, and no constant capital replicates it.
-  Then the set of prices is the open interval between its infimum and supremum. -/)]
+  Then the set of prices is the open interval between its infimum and supremum. Without the bound
+  the set is still open and convex. -/)]
   MathFinLib.emmPriceRange_eq_Ioo_of_not_predictablyReplicates
 
 attribute [blueprint "thm:bermudan-callable-snell"
@@ -3965,8 +3967,7 @@ attribute [blueprint "thm:finite-utility-marginal-pricing"
   (uses := ["def:finite-gain-pricing", "def:expected-utility"])
   (statement := /-- In a finite nonempty state space with positive physical weights, an
   attainable wealth on an open statewise domain of a concave utility is optimal exactly when
-  its normalized weighted positive marginal utilities give a pricing probability vector.
-  Strict concavity yields uniqueness of wealth. -/)]
+  its normalized weighted positive marginal utilities give a pricing probability vector. -/)]
   MathFinLib.isMaxOn_expectedUtility_iff_mem_pricingProbVectorsForGains
 
 attribute [blueprint "thm:finite-utility-affine-duality"
@@ -4280,6 +4281,19 @@ attribute [blueprint "thm:delbaen-representation"
   homogeneity and subadditivity. -/)]
   MathFinLib.fatou_iff_exists_probability_representation
 
+attribute [blueprint "def:risk-representing-densities"
+  (title := "The stress densities a risk measure admits")
+  (statement := /-- For a function $\rho$ of bounded losses, the densities $z \in L^1(P)$ with
+  $z \ge 0$, $E[z] = 1$ and $E[zX] \le \rho(X)$ for every bounded loss $X$. -/)]
+  MathFinLib.riskRepresentingDensities
+
+attribute [blueprint "thm:expected-shortfall-densities"
+  (title := "The stress densities of expected shortfall are those bounded by $1/(1-\\alpha)$")
+  (statement := /-- For $\alpha \in (0,1)$ the stress densities admitted by expected shortfall
+  at level $\alpha$ are exactly the probability densities with $z \le (1-\alpha)^{-1}$ almost
+  surely. -/)]
+  MathFinLib.riskRepresentingDensities_expectedShortfall
+
 attribute [blueprint "thm:quantile-elicitability"
   (title := "Elicitability of the quantile")
   (statement := /-- For $\alpha \in (0,1)$ the pinball loss strictly elicits the
@@ -4551,7 +4565,7 @@ attribute [blueprint "thm:discrete-hedge-expected-shortfall"
   (statement := /-- Take $S_0,K,\sigma,T>0$. Under the risk-neutral Black--Scholes law, a seller
   who receives the call's value and rebalances the delta hedge at $n$ equally spaced dates has a
   discounted terminal loss whose expected shortfall at every level $\alpha\in(0,1)$ is at most
-  $\sqrt{\sigma^2S_0^2e^{\sigma^2T}T}\,\sqrt{(1-\alpha)^{-1}}/\sqrt n$. -/)]
+  $\sqrt{\sigma^2S_0^2e^{\sigma^2T}T}\,\sqrt{\alpha/(1-\alpha)}/\sqrt n$. -/)]
   MathFinLib.Contracts.BlackScholes.expectedShortfall_callGridLoss_le
 
 attribute [blueprint "def:gaussian-value-at-risk"

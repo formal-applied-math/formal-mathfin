@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Probability.Analysis.Pythagoras
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
@@ -48,8 +49,6 @@ which tends to `0` by `itoIntegralCLM_of_bdd_adapted_cont`.
 * `coeFn_freezingDefect` — the defect, pointwise.
 * `inner_freezingDefect_eq_zero`, `sum_freezingDefect` — orthogonality and telescoping.
 * `sum_norm_sq_freezingDefect` — `∑ₖ ‖Dₖ‖² = ‖∫σ dB − ∑ σ(tₖ)·ΔBₖ‖²`.
-* `norm_sum_sq_of_pairwise_inner_eq_zero` — Pythagoras for a finite orthogonal family, from
-  `OrthogonalFamily.norm_sum`.
 
 ## Tags
 
@@ -71,25 +70,6 @@ open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoIntegralRiemannBr
   ItoIntegralAgainstMartingale ItoIntegralBrownian ItoIntegralCovariation QuadraticVariationL2
 open MathFinLib.FilteredIto.CommonL2 (itoSimpleLp memLp_itoSimple)
 open scoped NNReal InnerProductSpace
-
-/-! ### Pythagoras for a finite orthogonal family -/
-
-section Pythagoras
-
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {ι : Type*}
-
-/-- **Pythagoras for a finite family**: the squared norm of a sum of pairwise orthogonal vectors is
-the sum of their squared norms. `OrthogonalFamily.norm_sum`, for the lines the vectors span. -/
-theorem norm_sum_sq_of_pairwise_inner_eq_zero (s : Finset ι) (f : ι → E)
-    (h : Pairwise fun i j ↦ ⟪f i, f j⟫_ℝ = 0) :
-    ‖∑ i ∈ s, f i‖ ^ 2 = ∑ i ∈ s, ‖f i‖ ^ 2 := by
-  have hV : OrthogonalFamily ℝ (fun i ↦ ↥(ℝ ∙ f i)) fun i ↦ (ℝ ∙ f i).subtypeₗᵢ :=
-    orthogonalFamily_iff_pairwise.2 fun i j hij ↦ Submodule.isOrtho_span.2 fun u hu v hv ↦ by
-      rw [Set.mem_singleton_iff.1 hu, Set.mem_singleton_iff.1 hv]
-      exact h hij
-  simpa using hV.norm_sum (fun i ↦ ⟨f i, Submodule.mem_span_singleton_self (f i)⟩) s
-
-end Pythagoras
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))

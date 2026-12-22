@@ -16,7 +16,8 @@ sampling more often help?
 
 The estimator adds the `n` first differences of the price sampled at mesh `T / n` and divides by
 `T`. The library's `hasLaw_fracDiff_one_driftEstimator` gives its exact law, `N(μ, σ² / T)`,
-which does not involve `n`: daily data are worth exactly as much as two observations at the ends.
+which does not involve `n`: for this
+estimator daily data give the same law as the two end observations.
 A Chernoff bound for that Gaussian law gives failure probability at most `2 exp (-T / 200)`, so
 `T = 800` years suffice, for every `μ` and every `n`.
 

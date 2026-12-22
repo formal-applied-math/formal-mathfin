@@ -115,6 +115,12 @@ private theorem hopt (γ : ℝ) (hγ : 0 < γ) (H : Fin 3 → ℝ) (hH : H 0 = H
     (fun k hk ↦ ⟨Integrable.of_finite, mean_gain_of_symmetric hs k hk⟩)
   simpa only [sub_zero] using hmin
 
+private theorem isLeast_optimizedRisk {γ : ℝ} (hγ : 0 < γ) (H : Fin 3 → ℝ) (hH : H 0 = H 2) :
+    IsLeast ((fun g ↦ entropicRisk (H - g) physical γ) '' entropicHedgeDomain physical 𝒢 H γ)
+      (hedgedEntropicRisk physical 𝒢 H γ) := by
+  rw [hedgedEntropicRisk, (hopt γ hγ H hH).csInf_eq]
+  exact hopt γ hγ H hH
+
 private theorem digital_exp_moment (γ : ℝ) :
     ∫ ω, exp (γ * digital ω) ∂physical = (1 + exp γ) / 2 := by
   rw [physical, Measure.integral_ofWeights (hp := fun i _ ↦ (weights_pos i).le),
@@ -135,32 +141,35 @@ theorem middle_digital_ask {γ : ℝ} (hγ : 0 < γ) :
     simp [entropicRisk]
   rw [exponentialSellerPrice, hzero, sub_zero, digital_optimized_risk hγ]
 
-/-- At risk aversion `log 4`, the dual optimizer assigns the digital strictly more
-than its physical probability. The optimum is an equivalent martingale law. -/
+/-- At risk aversion `log 4`, the exponential tilt of the physical law by the unhedged digital
+is an equivalent martingale law. It gives the unchanged stock probability `4/5`, against the
+physical `1/2`, and the digital's expectation under it, less the entropy penalty, equals the
+digital's optimized entropic risk. -/
 theorem middle_digital_dual_raises_probability :
-    ∃ (R : Measure (Fin 3)), IsEMM (Filtration.twoStep (Fin 3)) physical stock 1 R ∧
-      1 / 2 < R.real {1} := by
+    let R := physical.tilted fun ω ↦ log 4 * digital ω
+    IsEMM (Filtration.twoStep (Fin 3)) physical stock 1 R ∧ R.real {1} = 4 / 5 ∧
+      (∫ ω, digital ω ∂R) - (log 4)⁻¹ * (klDiv R physical).toReal =
+        hedgedEntropicRisk physical 𝒢 digital (log 4) := by
+  intro R
   have hγ : 0 < log 4 := log_pos (by norm_num)
-  obtain ⟨g, _, hR, _, hval, _⟩ := exponentialHedge_duality_tradedGains_of_finite hγ
-    physical_fullSupport (fun t _ ↦ stock_adapted t) physical_isEMM.noArbitrage digital
-  let R := physical.tilted fun ω ↦ log 4 * (digital - g) ω
-  have hprob : IsProbabilityMeasure R := hR.isProb
-  have hm : (∫ ω, digital ω ∂R) = R.real {1} := by
-    rw [integral_fintype Integrable.of_finite, Fin.sum_univ_three]
-    norm_num [digital]
-  change (∫ ω, digital ω ∂R) -
-    (log 4)⁻¹ * (klDiv R physical).toReal = hedgedEntropicRisk physical 𝒢 digital (log 4) at hval
-  have hprice : 1 / 2 < hedgedEntropicRisk physical 𝒢 digital (log 4) := by
-    rw [digital_optimized_risk hγ, exp_log (by norm_num : (0 : ℝ) < 4)]
-    have hlog : log 4 < 2 * log ((1 + 4) / 2) := by
-      have h := log_lt_log (by norm_num : (0 : ℝ) < 4)
-        (by norm_num : (4 : ℝ) < ((1 + 4) / 2) ^ (2 : ℕ))
-      simpa only [Real.log_pow, Nat.cast_ofNat] using h
-    rw [inv_mul_eq_div, lt_div_iff₀ hγ]
-    linarith
-  refine ⟨R, hR, ?_⟩
-  rw [hm] at hval
-  linarith [mul_nonneg (inv_nonneg.2 hγ.le) (ENNReal.toReal_nonneg (a := klDiv R physical))]
+  have hR : IsProbabilityMeasure R := isProbabilityMeasure_tilted Integrable.of_finite
+  have htilt : (physical.tilted fun ω ↦ log 4 * (digital - (0 : Fin 3 → ℝ)) ω) = R := by
+    simp only [sub_zero, R]
+  have hs : R.real {0} = R.real {2} := by
+    simp only [R, real_singleton_tilted, physical_real_singleton]
+    norm_num [weights, digital]
+  have hFair : ∀ k ∈ 𝒢, Integrable k R ∧ (∫ ω, k ω ∂R) = 0 :=
+    fun k hk ↦ ⟨Integrable.of_finite, mean_gain_of_symmetric hs k hk⟩
+  rw [← htilt] at hFair
+  have h := (exponentialHedge_duality_of_tilt (P := physical) (G := 𝒢) (H := digital) (g := 0)
+    hγ ⟨Submodule.zero_mem 𝒢, Integrable.of_finite⟩ Integrable.of_finite hFair).2.1
+  rw [htilt] at h hFair
+  refine ⟨?_, ?_, h⟩
+  · exact (isEMM_iff_integral_tradedGainsSubmodule_eq_zero (fun t _ ↦ stock_adapted t)
+      ⟨hR, tilted_absolutelyContinuous _ _,
+        absolutelyContinuous_tilted Integrable.of_finite⟩).2 fun k hk ↦ (hFair k hk).2
+  · simp only [R, real_singleton_tilted, digital_exp_moment, physical_real_singleton]
+    norm_num [weights, digital, exp_log]
 
 /-- Delivering the stock itself fixes both indifference prices at its time-zero quote. -/
 theorem stock_delivery_bid_and_ask {γ : ℝ} (hγ : 0 < γ) :
@@ -177,19 +186,17 @@ theorem stock_delivery_bid_and_ask {γ : ℝ} (hγ : 0 < γ) :
     physical_fullSupport physical_prices_gains physical_weights_pos hγ hrep
 
 /-- The seller charging the logarithmic ask preserves the optimal utility of keeping
-the initial cash and declining the digital. -/
+the initial cash and declining the digital, which is `-exp (-γ * x)`. -/
 theorem middle_digital_equalized_utility {γ : ℝ} (hγ : 0 < γ) (x : ℝ) :
     IsGreatest ((fun g ↦ ∫ ω, caraUtility γ
         (x + (γ⁻¹ * log ((1 + exp γ) / 2)) + g ω - digital ω) ∂physical) ''
-      entropicHedgeDomain physical 𝒢 digital γ) (-exp (-γ * x)) := by
-  have hH : IsLeast ((fun g ↦ entropicRisk (digital - g) physical γ) ''
-      entropicHedgeDomain physical 𝒢 digital γ) (hedgedEntropicRisk physical 𝒢 digital γ) := by
-    rw [hedgedEntropicRisk, (hopt γ hγ digital (by simp [digital])).csInf_eq]
-    exact hopt γ hγ digital (by simp [digital])
+      entropicHedgeDomain physical 𝒢 digital γ) (-exp (-γ * x)) ∧
+    IsGreatest ((fun g ↦ ∫ ω, caraUtility γ (x + g ω) ∂physical) ''
+      entropicHedgeDomain physical 𝒢 0 γ) (-exp (-γ * x)) := by
+  have hH := isLeast_optimizedRisk hγ digital (by simp [digital])
   have h0 : IsLeast ((fun g ↦ entropicRisk (-g) physical γ) ''
       entropicHedgeDomain physical 𝒢 0 γ) (hedgedEntropicRisk physical 𝒢 0 γ) := by
-    rw [hedgedEntropicRisk, (hopt γ hγ 0 rfl).csInf_eq]
-    simpa only [zero_sub] using hopt γ hγ 0 rfl
+    simpa only [zero_sub] using isLeast_optimizedRisk hγ 0 rfl
   have hz : hedgedEntropicRisk physical 𝒢 0 γ = 0 := by
     rw [hedgedEntropicRisk, (hopt γ hγ 0 rfl).csInf_eq]
     simp [entropicRisk]
@@ -200,31 +207,55 @@ theorem middle_digital_equalized_utility {γ : ℝ} (hγ : 0 < γ) (x : ℝ) :
   simp only [Pi.zero_apply, sub_zero] at h
   obtain ⟨u, hwith, hwithout⟩ := (eq_exponentialSellerPrice_iff (x := x) hγ hH h0).1
     (middle_digital_ask hγ).symm
-  rwa [(hwithout.unique h)] at hwith
+  exact ⟨by rwa [(hwithout.unique h)] at hwith, h⟩
 
-/-- With cash `x` and the unpriced digital liability, the unique optimal terminal wealth
-in the middle state is `x - 1`, because the traded stock makes no gain there. -/
-theorem middle_digital_wealth_at_unchanged_stock {γ : ℝ} (hγ : 0 < γ) (x : ℝ) :
-    ∃! W, W + digital ∈ wealthsFromGains 𝒢 x ∧
-      IsMaxOn (fun W ↦ ∫ ω, caraUtility γ (W ω) ∂physical)
-        {W | W + digital ∈ wealthsFromGains 𝒢 x} W ∧ W 1 = x - 1 := by
-  obtain ⟨W, ⟨hW, hWmax⟩, huniq⟩ := existsUnique_max_caraUtility_wealth_of_finite
-    physical_fullSupport physical_prices_gains physical_weights_pos hγ x digital
-  refine ⟨W, ⟨hW, hWmax, ?_⟩, fun V ⟨hV, hVmax, _⟩ ↦ huniq V ⟨hV, hVmax⟩⟩
-  obtain ⟨g, hg, he⟩ := mem_wealthsFromGains_iff.1 hW
-  obtain ⟨_, _, hmid, _⟩ := gain_coordinates g hg
-  have h := congrFun he 1
-  simp only [Pi.add_apply, hmid, add_zero] at h
-  norm_num [digital] at h
-  linarith
+/-- With cash `x` and the unpriced digital liability, terminal wealth `x - digital`, obtained by
+holding no stock, is feasible and optimal, and it is the only optimal terminal wealth. -/
+theorem middle_digital_optimal_wealth {γ : ℝ} (hγ : 0 < γ) (x : ℝ) :
+    let feasible := {W : Fin 3 → ℝ | W + digital ∈ wealthsFromGains 𝒢 x}
+    (fun ω ↦ x - digital ω) ∈ feasible ∧
+      IsMaxOn (fun W ↦ ∫ ω, caraUtility γ (W ω) ∂physical) feasible (fun ω ↦ x - digital ω) ∧
+      ∀ W ∈ feasible, IsMaxOn (fun W ↦ ∫ ω, caraUtility γ (W ω) ∂physical) feasible W →
+        W = fun ω ↦ x - digital ω := by
+  intro feasible
+  have hmem : (fun ω ↦ x - digital ω) ∈ feasible := by
+    change (fun ω ↦ x - digital ω) + digital ∈ wealthsFromGains 𝒢 x
+    refine mem_wealthsFromGains_iff.2 ⟨0, Submodule.zero_mem _, funext fun ω ↦ ?_⟩
+    simp
+  have hval : (∫ ω, caraUtility γ (x - digital ω) ∂physical) =
+      -exp (γ * (hedgedEntropicRisk physical 𝒢 digital γ - x)) := by
+    have hu (ω : Fin 3) :
+        caraUtility γ (x - digital ω) = -(exp (-γ * x) * exp (γ * digital ω)) := by
+      rw [caraUtility, ← exp_add]
+      ring_nf
+    simp_rw [hu]
+    rw [integral_neg, integral_const_mul, digital_exp_moment, digital_optimized_risk hγ, mul_sub,
+      ← mul_assoc, mul_inv_cancel₀ hγ.ne', one_mul, exp_sub, exp_log (by positivity),
+      neg_mul, exp_neg, inv_mul_eq_div]
+  have hmax : IsMaxOn (fun W ↦ ∫ ω, caraUtility γ (W ω) ∂physical) feasible
+      (fun ω ↦ x - digital ω) := by
+    intro W hW
+    change W + digital ∈ wealthsFromGains 𝒢 x at hW
+    obtain ⟨g, hg, he⟩ := mem_wealthsFromGains_iff.1 hW
+    have hWg : W = fun ω ↦ x + g ω - digital ω := funext fun ω ↦ by
+      have h := congrFun he ω
+      simp only [Pi.add_apply] at h
+      linarith
+    change (∫ ω, caraUtility γ (W ω) ∂physical) ≤ ∫ ω, caraUtility γ (x - digital ω) ∂physical
+    rw [hval, hWg]
+    exact (isGreatest_caraUtility_of_isLeast_hedgedEntropicRisk hγ x
+      (isLeast_optimizedRisk hγ digital (by simp [digital]))).2
+      ⟨g, ⟨hg, Integrable.of_finite⟩, rfl⟩
+  refine ⟨hmem, hmax, fun W hW hWmax ↦ ?_⟩
+  exact (existsUnique_max_caraUtility_wealth_of_finite physical_fullSupport physical_prices_gains
+    physical_weights_pos hγ x digital).unique ⟨hW, hWmax⟩ ⟨hmem, hmax⟩
 
 /-- The ask for `a` units of the digital has the same form with the exponent multiplied
 by `a`. -/
 theorem middle_digital_bulk_ask {γ a : ℝ} (hγ : 0 < γ) (ha : 0 < a) :
     exponentialSellerPrice physical 𝒢 (a • digital) γ =
       γ⁻¹ * log ((1 + exp (a * γ)) / 2) := by
-  rw [exponentialSellerPrice_smul physical_fullSupport physical_prices_gains physical_weights_pos
-    hγ ha, middle_digital_ask (mul_pos ha hγ)]
+  rw [exponentialSellerPrice_smul ha, middle_digital_ask (mul_pos ha hγ)]
   field_simp
 
 private theorem digital_superhedge : superhedgingPriceForGains 𝒢 digital = 1 := by

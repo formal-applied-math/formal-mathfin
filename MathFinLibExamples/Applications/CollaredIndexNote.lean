@@ -19,6 +19,8 @@ call at `90` and short one call at `130` (`compiled_hedge`), and this position p
 pays in every scenario with a nonnegative index (`hedge_pathPV`). Under a pricing measure the
 price is that of the three positions, and with unit numéraire it lies between
 `max 90 (F − C(130))` and `min 130 (90 + C(90))`, where `F` is the forward (`price_bounds`).
+Each limit uses only one of the two call quotes; with both quotes the price is exact
+(`price_eq_bond_calls`).
 
 **Illustrative.** The floor, the cap, one unit of index and the maturity `T`.
 
@@ -103,7 +105,8 @@ theorem price_eq_bond_calls {f : ℝ≥0 → ℝ} (hQ : M.IsPricingMeasure T Q)
 
 /-- **Model-free limits.** With unit numéraire and a positive index, under any pricing measure the
 note's price is at least the floor and at least the forward less the cap call, and at most the cap
-and at most the floor plus the floor call. -/
+and at most the floor plus the floor call. The lower limit needs only the cap call's quote and the
+upper limit only the floor call's; with both, `price_eq_bond_calls` gives the price itself. -/
 theorem price_bounds (hQ : M.IsPricingMeasure T Q) (hN : ∀ t ω, M.numeraire t ω = 1)
     (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ} (hF : F = M.price Q (.pay T (.obs () T))) :
     max 90 (F - M.price Q (europeanCall 130 T)) ≤ M.price Q (.pay T (note T)) ∧

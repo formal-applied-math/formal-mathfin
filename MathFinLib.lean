@@ -26,6 +26,7 @@ module
 public import MathFinLib.Init
 
 -- Probability
+public import MathFinLib.Probability.Analysis.Pythagoras
 public import MathFinLib.Probability.Gaussian.StandardNormal
 public import MathFinLib.Probability.Discrete.DoobDecomposition
 public import MathFinLib.Probability.Discrete.SnellAttainment
@@ -112,6 +113,7 @@ public import MathFinLib.Probability.Brownian.BrownianMartingale
 public import MathFinLib.Probability.Brownian.BrownianDoobMaximal
 -- Bayes change-of-measure engine + Black–Scholes EMM via an explicit Girsanov density
 public import MathFinLib.Probability.Martingales.CondExpCallJensen
+public import MathFinLib.Probability.Martingales.CondExpSquare
 public import MathFinLib.Probability.Martingales.Coordinates
 public import MathFinLib.Probability.Martingales.ChangeOfMeasure
 public import MathFinLib.Probability.Martingales.CondExpConvergence

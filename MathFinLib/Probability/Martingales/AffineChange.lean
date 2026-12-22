@@ -48,6 +48,14 @@ variable {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
 noncomputable def affineTilt (Q : Measure Ω) (z : Ω → ℝ) (c : ℝ) : Measure Ω :=
   Q.withDensity fun ω ↦ ENNReal.ofReal (1 + c * z ω)
 
+/-- Every bound `C` on the direction admits a step small enough for the affine density to be
+positive. -/
+theorem exists_pos_abs_mul_lt_one (C : ℝ) : ∃ c : ℝ, 0 < c ∧ |c| * C < 1 := by
+  have h : 0 < |C| + 1 := by positivity
+  refine ⟨(|C| + 1)⁻¹, inv_pos.2 h, ?_⟩
+  rw [abs_of_pos (inv_pos.2 h), inv_mul_lt_iff₀ h, mul_one]
+  exact (le_abs_self C).trans_lt (lt_add_one _)
+
 /-- A small affine change has positive density almost everywhere. -/
 theorem ae_pos_affineDensity (hb : ∀ᵐ ω ∂Q, ‖z ω‖ ≤ C) (hc : |c| * C < 1) :
     ∀ᵐ ω ∂Q, 0 < 1 + c * z ω := by

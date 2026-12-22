@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Models.BlackScholes.DiscreteHedge
+public import MathFinLib.Probability.Analysis.Pythagoras
 
 /-!
 # The second moment of the discrete Black–Scholes hedge error
@@ -36,7 +37,7 @@ hedging error, MSC 60H05, MSC 91G20, JEL G13
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
-open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure timeMeasure_Ioc timeMeasure_singleton)
+open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure_Ioc)
 open MathFinLib.ItoIntegralCLM MathFinLib.ItoIntegralProcessGeneral
 open MathFinLib.FilteredIto.CommonPredictable
 open scoped NNReal
@@ -53,10 +54,10 @@ theorem callGridLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
     (hT : 0 < (T : ℝ)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hn : 0 < n) :
     callGridLoss Q hBm K r σ S₀ T n =ᵐ[Q] ⇑(itoIntegralCLM hB T hBm
       (∑ i : Fin n, callCellLossLp hB hBm hBc K r σ S₀ T
-        (s := unifPart T n i) (u := unifPart T n (i + 1 : ℕ)))) := by
+        (unifPart T n i) (unifPart T n (i + 1 : ℕ)))) := by
   let a (i : Fin n) := unifPart T n i
   let b (i : Fin n) := unifPart T n (i + 1 : ℕ)
-  let F (i : Fin n) := callCellLossLp hB hBm hBc K r σ S₀ T (s := a i) (u := b i)
+  let F (i : Fin n) := callCellLossLp hB hBm hBc K r σ S₀ T (a i) (b i)
   change callGridLoss Q hBm K r σ S₀ T n =ᵐ[Q] ⇑(itoIntegralCLM hB T hBm (∑ i, F i))
   have hcell (i : Fin n) : callCellLoss K r σ S₀ T B (a i) (b i) =ᵐ[Q]
       ⇑(itoIntegralCLM hB T hBm (F i)) :=
@@ -73,11 +74,11 @@ in the tilted second moment, scaled by the uniform bound on stock-diffusion vari
 theorem callCellLossLp_norm_sq_le (hB : IsPreBrownianReal B Q)
     (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hsu : s ≤ u) (hu : u ≤ T) :
-    ‖callCellLossLp hB hBm hBc K r σ S₀ T (s := s) (u := u)‖ ^ 2
+    ‖callCellLossLp hB hBm hBc K r σ S₀ T s u‖ ^ 2
       ≤ (σ ^ 2 * S₀ ^ 2 * Real.exp (σ ^ 2 * T)) *
         (deltaSecondMoment hB hBm K r σ S₀ T u - deltaSecondMoment hB hBm K r σ S₀ T s) *
           ((u : ℝ) - s) := by
-  let F := callCellLossLp hB hBm hBc K r σ S₀ T (s := s) (u := u)
+  let F := callCellLossLp hB hBm hBc K r σ S₀ T s u
   let C := (σ ^ 2 * S₀ ^ 2 * Real.exp (σ ^ 2 * T)) *
     (deltaSecondMoment hB hBm K r σ S₀ T u - deltaSecondMoment hB hBm K r σ S₀ T s)
   change ‖F‖ ^ 2 ≤ C * ((u : ℝ) - s)
@@ -88,16 +89,6 @@ theorem callCellLossLp_norm_sq_le (hB : IsPreBrownianReal B Q)
       (Ioc s u).indicator (fun v ↦ (hedgeDelta K r σ S₀ T B v ω -
         hedgeDelta K r σ S₀ T B s ω) * (σ * pathAssets S₀ 0 σ B () v ω)) t :=
     Measure.ae_ae_of_ae_prod (ae_eq_of_ae_eq_trim (callCellLossLp_ae_eq hB hBm hBc hsu))
-  have htlt : ∀ᵐ t ∂timeMeasureT T, t < T := by
-    have hnull : timeMeasureT T {T} = 0 := le_antisymm
-      ((Measure.restrict_le_self (s := Ioc 0 T) ({T} : Set ℝ≥0)).trans_eq
-        (timeMeasure_singleton T)) bot_le
-    have hne : ∀ᵐ t ∂timeMeasureT T, t ≠ T := by
-      rw [ae_iff]
-      simpa using hnull
-    filter_upwards [ae_restrict_mem (μ := timeMeasure) (measurableSet_Ioc (a := 0) (b := T)), hne]
-      with t ht hne
-    exact ht.2.lt_of_ne hne
   rw [lp_two_norm_sq]
   have hF2 : StronglyMeasurable[𝓕.predictable] (fun z ↦ F z ^ 2) :=
     (Lp.stronglyMeasurable F).pow 2
@@ -107,7 +98,7 @@ theorem callCellLossLp_norm_sq_le (hB : IsPreBrownianReal B Q)
       ≤ ∫ t, (Ioc s u).indicator (fun _ ↦ C) t ∂timeMeasureT T := by
         refine integral_mono_ae hF.integrable_sq.integral_prod_left
           ((integrable_const _).indicator measurableSet_Ioc) ?_
-        filter_upwards [htlt, hfprod] with t ht hft
+        filter_upwards [ae_lt_timeMeasureT T, hfprod] with t ht hft
         have hrew : (∫ ω, F (t, ω) ^ 2 ∂Q) = ∫ ω, ((Ioc s u).indicator
             (fun v ↦ (hedgeDelta K r σ S₀ T B v ω - hedgeDelta K r σ S₀ T B s ω) *
               (σ * pathAssets S₀ 0 σ B () v ω)) t) ^ 2 ∂Q :=
@@ -128,7 +119,7 @@ private theorem callCellLossLp_sum_norm_sq (hB : IsPreBrownianReal B Q)
     (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (K r σ S₀ : ℝ) (T : ℝ≥0) (n : ℕ) :
     let F (i : Fin n) := callCellLossLp hB hBm hBc K r σ S₀ T
-      (s := unifPart T n i) (u := unifPart T n (i + 1 : ℕ))
+      (unifPart T n i) (unifPart T n (i + 1 : ℕ))
     ‖∑ i, F i‖ ^ 2 = ∑ i, ‖F i‖ ^ 2 := by
   intro F
   let ν := trimMeasureT (μ := Q) T (natFiltration hBm)
@@ -137,22 +128,15 @@ private theorem callCellLossLp_sum_norm_sq (hB : IsPreBrownianReal B Q)
     (callCellLossLp_ae_eq (K := K) (S₀ := S₀) (r := r) (σ := σ) (T := T)
       hB hBm hBc (unifPart_mono T n (Nat.le_succ (i : ℕ)))).mono fun z hz hi ↦
         hz.trans (indicator_of_notMem hi _)
-  simp_rw [lp_two_norm_sq]
-  rw [← integral_finsetSum Finset.univ
-    (fun i _ ↦ (Lp.memLp (F i)).integrable_sq)]
-  apply integral_congr_ae
-  filter_upwards [Lp.coeFn_fun_finsetSum Finset.univ F, ae_all_iff.2 hz] with z hsum hzero
-  change ((⇑(∑ i, F i)) z) ^ 2 = ∑ i, (F i z) ^ 2
-  rw [hsum]
-  by_cases he : ∃ i : Fin n, z.1 ∈ I i
-  · obtain ⟨i, hi⟩ := he
-    have hj (j : Fin n) (hji : j ≠ i) : F j z = 0 :=
-      hzero j fun hj ↦ Set.disjoint_left.1
-        ((unifPart_mono T n).pairwise_disjoint_on_Ioc_succ (Fin.val_injective.ne hji)) hj hi
-    rw [Finset.sum_eq_single i (fun j _ hji ↦ hj j hji) (by simp),
-      Finset.sum_eq_single i (fun j _ hji ↦ by simp [hj j hji]) (by simp)]
-  · have hz (i : Fin n) : F i z = 0 := hzero i fun hi ↦ he ⟨i, hi⟩
-    simp [hz]
+  refine norm_sum_sq_of_pairwise_inner_eq_zero Finset.univ F fun i j hij ↦ ?_
+  change inner ℝ (F i) (F j) = 0
+  rw [L2.inner_def]
+  refine integral_eq_zero_of_ae ?_
+  filter_upwards [hz i, hz j] with z hi hj
+  by_cases h : z.1 ∈ I i
+  · simp [hj fun h' ↦ Set.disjoint_left.1
+      ((unifPart_mono T n).pairwise_disjoint_on_Ioc_succ (Fin.val_injective.ne hij)) h h']
+  · simp [hi h]
 
 /-- The centered risk-neutral hedging error in bank units has second moment at most
 `σ² S₀² exp(σ² T) T/n`. In particular its standard deviation is `O(n⁻¹ᐟ²)`. -/

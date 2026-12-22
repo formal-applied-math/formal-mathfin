@@ -61,6 +61,20 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 noncomputable def hedgeDelta (K r σ S_0 T : ℝ) (B : ℝ≥0 → Ω → ℝ) (s : ℝ≥0) (ω : Ω) : ℝ :=
   Phi (bsd1 (pathAssets S_0 r σ B () s ω) K r σ (T - s))
 
+/-- The call delta lies in `[0, 1]`. -/
+theorem norm_hedgeDelta_le_one {K r σ S_0 T : ℝ} {B : ℝ≥0 → Ω → ℝ} (s : ℝ≥0) (ω : Ω) :
+    ‖hedgeDelta K r σ S_0 T B s ω‖ ≤ 1 :=
+  (Real.norm_of_nonneg (Phi_nonneg _)).trans_le (Phi_le_one _)
+
+/-- The call delta at any fixed date is measurable for the Brownian past at that date. -/
+theorem hedgeDelta_stronglyMeasurable {K r σ S_0 T : ℝ} {B : ℝ≥0 → Ω → ℝ}
+    (hBmeas : ∀ t, Measurable (B t)) (t : ℝ≥0) :
+    StronglyMeasurable[natFiltration hBmeas t] (hedgeDelta K r σ S_0 T B t) := by
+  have h := measurable_pathAssets_natFiltration hBmeas S_0 r σ () t
+  unfold hedgeDelta bsd1
+  exact (continuous_Phi.measurable.comp
+    (((Real.measurable_log.comp (h.div_const K)).add_const _).div_const _)).stronglyMeasurable
+
 /-- For `s < T`, the call value `C(s, S_s) = bsCallFormula K r σ S_s (T − s)`.
 At expiry use the positive-part payoff. The raw formula here divides by zero there. -/
 noncomputable def hedgeValue (K r σ S_0 T : ℝ) (B : ℝ≥0 → Ω → ℝ) (s : ℝ≥0) (ω : Ω) : ℝ :=

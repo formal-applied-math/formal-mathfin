@@ -37,7 +37,7 @@ law. A calibrated equivalent martingale measure prices both gains at zero.
 ## References
 
 * [M. Nutz, J. Wiesel and L. Zhao, *Martingale Schrödinger Bridges and Optimal
-  Semistatic Portfolios*][NutzWieselZhao2023], equations (1.2)–(1.3).
+  Semistatic Portfolios*][NutzWieselZhao2023], equations (1.2)–(1.5).
 
 ## Tags
 

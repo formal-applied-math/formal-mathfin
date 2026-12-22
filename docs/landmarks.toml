@@ -179,7 +179,9 @@ scope = """The displayed identity holds up to any earlier date. The stock integr
 identifies the terminal replicating holding with delta almost everywhere for the discounted \
 stock's bracket measure. A separate admissible trading limit in the physical market tracks \
 the discounted call formula at all dates before maturity and delivers the discounted payoff. \
-The proof does not identify that limiting sequence with sampled delta hedges."""
+The proof does not identify that limiting sequence with sampled delta hedges. Under the \
+risk-neutral law the delta hedge sampled on a uniform grid is treated separately, with mean \
+square error of order 1/n (`callGridLoss_secondMoment`)."""
 also = [
   "MathFinLib.Contracts.BlackScholes.europeanCall_deltaHedge",
   "MathFinLib.Contracts.BlackScholes.europeanCall_selfFinancing",

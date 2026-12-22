@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Martingales.AffineChange
+public import MathFinLib.Probability.Martingales.MartingaleFrozen
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.Analysis.InnerProductSpace.Basic
 
@@ -25,6 +26,8 @@ variable already forces it to vanish almost surely.
 
 * `Martingale.setIntegral_smul_sub_eq_zero` tests one martingale increment against a bounded
   position on a past event.
+* `Martingale.affineTilt`: a small affine change of measure whose direction is orthogonal to
+  every increment on every past event preserves a martingale.
 * `Martingale.ae_eq_zero_of_unique_of_setIntegral_smul_sub_eq_zero` rules out any nonzero
   bounded perturbation orthogonal to cash and those trades under a unique martingale law.
 
@@ -69,6 +72,33 @@ theorem Martingale.setIntegral_smul_sub_eq_zero (hM : Martingale S 𝓕 P)
   rw [← setIntegral_condExp (𝓕.le t) hz' hA]
   exact integral_eq_zero_of_ae (ae_restrict_of_ae he')
 
+omit [IsProbabilityMeasure P] in
+/-- **A small affine change of measure preserves a martingale whose increments its direction does
+not see.** If `∫_A z (X_{t+1} − X_t) dP = 0` for every date `t` and every `A ∈ 𝓕_t`, then `X` stays
+a martingale under the density `1 + ε z`. The direction need not have mean zero: total mass plays
+no part in the martingale property. -/
+theorem Martingale.affineTilt [IsFiniteMeasure P] {X : ℕ → Ω → E} (hX : Martingale X 𝓕 P)
+    {z : Ω → ℝ} {C ε : ℝ} (hzm : Measurable z) (hz : ∀ᵐ ω ∂P, ‖z ω‖ ≤ C) (hε : |ε| * C < 1)
+    (horth : ∀ t, ∀ A : Set Ω, MeasurableSet[𝓕 t] A →
+      (∫ ω in A, z ω • (X (t + 1) ω - X t ω) ∂P) = 0) :
+    Martingale X 𝓕 (MathFinLib.affineTilt P z ε) := by
+  have : IsFiniteMeasure (MathFinLib.affineTilt P z ε) :=
+    isFiniteMeasure_withDensity_ofReal ((integrable_const (1 : ℝ)).add
+      ((Integrable.of_bound hzm.aestronglyMeasurable C hz).const_mul ε)).2
+  have hint (t : ℕ) : Integrable (X t) (MathFinLib.affineTilt P z ε) :=
+    (integrable_and_integral_affineTilt hzm hz hε _ (hX.integrable t)).1
+  refine martingale_of_setIntegral_eq_succ hX.stronglyAdapted hint fun t A hA ↦ ?_
+  suffices h : (∫ ω in A, X (t + 1) ω - X t ω ∂MathFinLib.affineTilt P z ε) = 0 by
+    rw [integral_sub (hint (t + 1)).integrableOn (hint t).integrableOn] at h
+    exact (sub_eq_zero.mp h).symm
+  have hΔ : Integrable (fun ω ↦ X (t + 1) ω - X t ω) (P.restrict A) :=
+    ((hX.integrable (t + 1)).sub (hX.integrable t)).integrableOn
+  rw [show (MathFinLib.affineTilt P z ε).restrict A = MathFinLib.affineTilt (P.restrict A) z ε from
+      restrict_withDensity (𝓕.le t A hA) _,
+    (integrable_and_integral_affineTilt hzm (ae_restrict_of_ae hz) hε _ hΔ).2, horth t A hA,
+    smul_zero, add_zero, integral_sub (hX.integrable (t + 1)).integrableOn
+      (hX.integrable t).integrableOn, hX.setIntegral_eq t.le_succ hA, sub_self]
+
 /-- **The perturbation argument for uniqueness.** Suppose all equivalent martingale laws
 agree on `I`. A bounded `I`-measurable mean-zero variable orthogonal to the event-restricted
 increments then vanishes almost surely. -/
@@ -84,41 +114,21 @@ theorem Martingale.ae_eq_zero_of_unique_of_setIntegral_smul_sub_eq_zero
     z =ᵐ[P] 0 := by
   obtain ⟨C, hC⟩ := hb
   have hm := hzI.mono hI
-  let c := (|C| + 1)⁻¹
-  have hc : 0 < c := by unfold c; positivity
-  have hsmall : |c| * C < 1 := by
-    rw [abs_of_pos hc, inv_mul_lt_iff₀ (by positivity : 0 < |C| + 1), mul_one]
-    exact (le_abs_self C).trans_lt (lt_add_one _)
+  obtain ⟨c, hc, hsmall⟩ := exists_pos_abs_mul_lt_one C
   have hb' := ae_of_all P hC
-  let Q := affineTilt P z c
+  let Q := MathFinLib.affineTilt P z c
   have hQP := isEquivProbMeasure_affineTilt hm.measurable hb' hsmall hz
-  have := hQP.isProb
-  have hint (t : ℕ) : Integrable (S t) Q :=
-    (integrable_and_integral_affineTilt hm.measurable hb' hsmall _ (hM.integrable t)).1
-  have hQ : Martingale (fun t ↦ S (min t T)) 𝓕 Q := by
-    refine martingale_of_setIntegral_eq_succ
-      (fun t ↦ (hM.1 _).mono (𝓕.mono (min_le_left t T))) (fun t ↦ hint _) ?_
-    intro t A hA
-    rcases lt_or_ge t T with ht | ht
-    · rw [min_eq_left ht.le, min_eq_left (Nat.succ_le_of_lt ht)]
-      suffices h : (∫ ω in A, S (t + 1) ω - S t ω ∂Q) = 0 by
-        rw [integral_sub (hint (t + 1)).integrableOn (hint t).integrableOn] at h
-        exact (sub_eq_zero.mp h).symm
-      have hΔ : Integrable (fun ω ↦ S (t + 1) ω - S t ω) (P.restrict A) :=
-        ((hM.integrable (t + 1)).sub (hM.integrable t)).integrableOn
-      have he := (integrable_and_integral_affineTilt hm.measurable
-        (ae_restrict_of_ae hb') hsmall _ hΔ).2
-      have hres : Q.restrict A = affineTilt (P.restrict A) z c :=
-        restrict_withDensity (𝓕.le t A hA) _
-      rw [hres, he, horth t ht A hA, smul_zero, add_zero,
-        integral_sub (hM.integrable (t + 1)).integrableOn (hM.integrable t).integrableOn,
-        hM.setIntegral_eq t.le_succ hA, sub_self]
-    · rw [min_eq_right ht, min_eq_right (ht.trans t.le_succ)]
+  have hQ : Martingale (fun t ↦ S (min t T)) 𝓕 Q :=
+    (martingale_min_of_martingale hM T).affineTilt hm.measurable hb' hsmall fun t A hA ↦ by
+      rcases lt_or_ge t T with ht | ht
+      · rw [min_eq_left ht.le, min_eq_left (Nat.succ_le_of_lt ht)]
+        exact horth t ht A hA
+      · simp [min_eq_right ht, min_eq_right (ht.trans t.le_succ)]
   have he := hu Q hQP.isProb hQP.ac hQP.ac' hQ
   let w (ω : Ω) := 1 + c * z ω
   have hwI : Measurable[I] w := measurable_const.add (measurable_const.mul hzI.measurable)
   have hd : (fun ω ↦ ENNReal.ofReal (w ω)) =ᵐ[P] 1 := by
-    unfold Q affineTilt at he
+    unfold Q MathFinLib.affineTilt at he
     rw [trim_withDensity hI hwI.ennreal_ofReal] at he
     exact ae_eq_of_ae_eq_trim ((withDensity_eq_iff_of_sigmaFinite hwI.ennreal_ofReal.aemeasurable
       aemeasurable_const).mp (he.trans withDensity_one.symm))

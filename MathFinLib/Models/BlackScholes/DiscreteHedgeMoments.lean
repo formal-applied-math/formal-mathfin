@@ -8,6 +8,7 @@ module
 public import MathFinLib.Models.BlackScholes.BlackScholesStockDelta
 public import MathFinLib.Models.BlackScholes.PricingMeasureUnique
 public import MathFinLib.Probability.Analysis.IndepFreezing
+public import MathFinLib.Probability.Martingales.CondExpSquare
 
 /-!
 # Second moments of Black–Scholes delta increments
@@ -50,23 +51,10 @@ namespace MathFinLib.Contracts.BlackScholes
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]
   {B : ℝ≥0 → Ω → ℝ} {S₀ K r σ : ℝ} {s u T : ℝ≥0}
 
-/-- The call delta at any fixed date is measurable for the Brownian past at that date. -/
-theorem hedgeDelta_stronglyMeasurable (hBm : ∀ t, Measurable (B t)) (t : ℝ≥0) :
-    StronglyMeasurable[natFiltration hBm t] (hedgeDelta K r σ S₀ T B t) := by
-  have h := measurable_pathAssets_natFiltration hBm S₀ r σ () t
-  unfold hedgeDelta bsd1
-  exact (continuous_Phi.measurable.comp
-    (((Real.measurable_log.comp (h.div_const K)).add_const _).div_const _)).stronglyMeasurable
-
-private theorem integrable_delta_sq (hBm : ∀ t, Measurable (B t)) (R : Measure Ω)
-    [IsFiniteMeasure R] (t : ℝ≥0) :
-    Integrable (fun ω ↦ hedgeDelta K r σ S₀ T B t ω ^ 2) R := by
-  have hm := (hedgeDelta_stronglyMeasurable (K := K) (r := r) (σ := σ) (S₀ := S₀)
-    (T := T) hBm t).mono ((natFiltration hBm).le t)
-  refine (integrable_const (1 : ℝ)).mono' (hm.pow 2).aestronglyMeasurable
-    (ae_of_all _ fun ω ↦ ?_)
-  rw [Real.norm_of_nonneg (sq_nonneg _)]
-  exact pow_le_one₀ (Phi_nonneg _) (Phi_le_one _)
+private theorem memLp_delta (hBm : ∀ t, Measurable (B t)) (R : Measure Ω) [IsFiniteMeasure R]
+    (t : ℝ≥0) : MemLp (hedgeDelta K r σ S₀ T B t) 2 R :=
+  .of_bound ((hedgeDelta_stronglyMeasurable hBm t).mono
+    ((natFiltration hBm).le t)).aestronglyMeasurable 1 (ae_of_all _ (norm_hedgeDelta_le_one t))
 
 private theorem condExp_brownian_upperTail {R : Measure Ω} [IsProbabilityMeasure R]
     {C : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ} (hC : IsFilteredPreBrownian C 𝓕 R)
@@ -164,7 +152,6 @@ private theorem integral_sq_delta_le_one (R : Measure Ω)
           (integrable_const _) (ae_of_all _ fun ω ↦ pow_le_one₀ (h0 ω) (h1 ω))
     _ = 1 := by simp
 
-
 /-- The expected squared delta under the law tilted by the squared discounted stock.
 The value one at expiry is an upper bound used for the final interval. -/
 noncomputable def deltaSecondMoment (hB : IsPreBrownianReal B Q)
@@ -178,41 +165,13 @@ private theorem integral_sq_delta_sub_le (hB : IsPreBrownianReal B Q)
     let R := constGirsanovMeasure hB hBm (-2 * σ) T
     ∫ ω, (hedgeDelta K r σ S₀ T B u ω - hedgeDelta K r σ S₀ T B s ω) ^ 2 ∂R
       ≤ deltaSecondMoment hB hBm K r σ S₀ T u - deltaSecondMoment hB hBm K r σ S₀ T s := by
-  let R := constGirsanovMeasure hB hBm (-2 * σ) T
+  intro R
   let : IsProbabilityMeasure R := constGirsanovMeasure_isProbabilityMeasure hB hBm _ _
-  let Δ := hedgeDelta K r σ S₀ T B
-  have hΔ (t : ℝ≥0) : StronglyMeasurable[natFiltration hBm t] (Δ t) :=
-    hedgeDelta_stronglyMeasurable hBm t
-  have hbd (t : ℝ≥0) (ω : Ω) : ‖Δ t ω‖ ≤ 1 := by
-    rw [Real.norm_of_nonneg (show 0 ≤ Δ t ω from Phi_nonneg _)]
-    exact Phi_le_one _
-  have hI (t : ℝ≥0) : Integrable (Δ t) R :=
-    (integrable_const (1 : ℝ)).mono' ((hΔ t).mono ((natFiltration hBm).le t)).aestronglyMeasurable
-      (ae_of_all _ (hbd t))
-  have hsq (t : ℝ≥0) : Integrable (fun ω ↦ Δ t ω ^ 2) R :=
-    integrable_delta_sq hBm R t
-  have hp : Integrable (Δ s * Δ u) R :=
-    (hI u).bdd_mul (hI s).aestronglyMeasurable (ae_of_all _ (hbd s))
-  have hce : Integrable (Δ s * R[Δ u | natFiltration hBm s]) R :=
-    integrable_condExp.bdd_mul (hI s).aestronglyMeasurable (ae_of_all _ (hbd s))
-  have hle : (∫ ω, Δ s ω ^ 2 ∂R) ≤ ∫ ω, (Δ s * Δ u) ω ∂R := by
-    rw [← integral_condExp ((natFiltration hBm).le s) (f := Δ s * Δ u),
-      integral_congr_ae (condExp_mul_of_stronglyMeasurable_left (hΔ s) hp (hI u))]
-    exact integral_mono_ae (hsq s) hce <|
-      (condExp_tilted_delta_ge (r := r) hB hBm hS hK hσ hsu hu).mono fun ω hw ↦ by
-        change Δ s ω ^ 2 ≤ Δ s ω * R[Δ u | natFiltration hBm s] ω
-        rw [pow_two]
-        exact mul_le_mul_of_nonneg_left hw (show 0 ≤ Δ s ω from Phi_nonneg _)
-  change ∫ ω, (Δ u ω - Δ s ω) ^ 2 ∂R ≤ _
   simp only [deltaSecondMoment, hu, hsu.trans_lt hu, ite_true]
-  change ∫ ω, (Δ u ω - Δ s ω) ^ 2 ∂R ≤ (∫ ω, Δ u ω ^ 2 ∂R) - ∫ ω, Δ s ω ^ 2 ∂R
-  have hrew (ω : Ω) : (Δ u ω - Δ s ω) ^ 2 =
-      Δ u ω ^ 2 - 2 * (Δ s * Δ u) ω + Δ s ω ^ 2 := by rw [Pi.mul_apply]; ring
-  simp_rw [hrew]
-  have hp₂ : Integrable (fun ω ↦ 2 * (Δ s * Δ u) ω) R := hp.const_mul 2
-  have hi : Integrable (fun ω ↦ Δ u ω ^ 2 - 2 * (Δ s * Δ u) ω) R := (hsq u).sub hp₂
-  rw [integral_add hi (hsq s), integral_sub (hsq u) hp₂, integral_const_mul]
-  linarith only [hle]
+  exact integral_sq_sub_le_of_le_condExp ((natFiltration hBm).le s)
+    (hedgeDelta_stronglyMeasurable hBm s) (ae_of_all _ fun _ ↦ Phi_nonneg _)
+    (memLp_delta hBm R s) (memLp_delta hBm R u)
+    (condExp_tilted_delta_ge (r := r) hB hBm hS hK hσ hsu hu)
 
 /-- The tilted delta second moment is nondecreasing up to expiry. -/
 theorem deltaSecondMoment_mono (hB : IsPreBrownianReal B Q)
@@ -228,7 +187,7 @@ theorem deltaSecondMoment_mono (hB : IsPreBrownianReal B Q)
       exact integral_sq_delta_le_one _ s
     · rfl
 
-/-- The tilted second moment at time zero is nonnegative. -/
+/-- The tilted delta second moment is nonnegative. -/
 theorem deltaSecondMoment_nonneg (hB : IsPreBrownianReal B Q)
     (hBm : ∀ t, Measurable (B t)) (K r σ S₀ : ℝ) (T t : ℝ≥0) :
     0 ≤ deltaSecondMoment hB hBm K r σ S₀ T t := by

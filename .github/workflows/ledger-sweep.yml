@@ -1,7 +1,7 @@
 name: ledger sweep
 
 # CORPUS-SCALE RE-VERIFICATION, on a runner — the sweep the memory doctrine
-# says belongs here rather than on the 10 GB box (CLAUDE.md, "Full-environment
+# says belongs here rather than on the maintainer's machine (CLAUDE.md, "Full-environment
 # batch work runs on GitHub runners").
 #
 # Why it has to exist: a substantive pin bump moves the pin segment of every
@@ -126,7 +126,7 @@ jobs:
 
       # Build the library once per shard so `lake env lean` has oleans to
       # elaborate against. `lint: false` for the same reason as pin-bump.yml:
-      # the env-linter suite is advisory here and must not fail a sweep.
+      # a lint finding must not fail a sweep.
       - name: Build (elan + Mathlib cache + lake build)
         uses: leanprover/lean-action@v1
         with:

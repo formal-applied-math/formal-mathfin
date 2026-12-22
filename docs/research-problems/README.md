@@ -98,6 +98,8 @@ Fourteen are open questions and four are formal resolutions proved here. One is 
 closed by `sorry`, in `MathFinLibFrontier/OpenProblems/`: MF-OP-016. An `open` status records a
 sourced assessment as of its review date. The [first audit](audit-2026-10-21.md) explains the
 first batch.
+A [note on MF-OP-005](semistatic-entropy-obstruction.md) gives a two-date example whose only
+calibrated equivalent martingale measure has infinite entropy.
 
 | Stable ID | Problem | Mathematics | Lean in this repository | Needs | Issue |
 |---|---|---|---|---|---|

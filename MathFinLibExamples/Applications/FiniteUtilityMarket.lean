@@ -20,9 +20,9 @@ and one in the other states. The physical weights are `(3/4, 1/6, 1/12)`.
   replication at any capital.
 * With two investors and only cash initially outstanding, opposite views on the first state
   support clearing in both stocks and the bond at the quoted prices.
-* For square-root utility the payoff `(9, 1, 1)` maximizes expected utility from five
-  units. The attained dual certificate proves that five is the least capital that
-  can reach expected utility `5/2`.
+* For square-root utility the payoff `(9, 1, 1)` maximizes expected utility over positive
+  terminal wealths from five units. The attained dual certificate proves that five is the
+  least capital with a positive terminal wealth that can reach expected utility `5/2`.
 
 ## What the library supplies
 
@@ -209,12 +209,15 @@ private theorem squareRootWealth_value :
     expectedUtility Finset.univ (Real.sqrt ∘ squareRootWealth) beliefs = 5 / 2 := by
   norm_num [expectedUtility, beliefs, squareRootWealth, Fin.sum_univ_succ, sqrt_nine]
 
-/-- The minimum capital at which this investor can achieve expected square-root utility
-at least `5/2` is five. The supporting prices and a strictly positive multiplier from the
-attained dual at five bound the utility at all lower budgets. -/
+/-- The payoff `(9, 1, 1)` maximizes expected square-root utility over positive terminal
+wealths from five units, and five is the minimum capital at which a positive terminal wealth
+can achieve expected utility at least `5/2`. The supporting prices and a strictly positive
+multiplier from the attained dual at five bound the utility at all lower budgets. -/
 theorem squareRoot_minimum_capital :
-    IsLeast {w : ℝ | ∃ Y ∈ wealthsFromGains gains w ∩ {Y | ∀ ω, 0 < Y ω},
-      5 / 2 ≤ expectedUtility Finset.univ (Real.sqrt ∘ Y) beliefs} 5 := by
+    IsMaxOn (fun Y ↦ expectedUtility Finset.univ (Real.sqrt ∘ Y) beliefs)
+        (wealthsFromGains gains 5 ∩ {Y | ∀ ω, Y ω ∈ Ioi (0 : ℝ)}) squareRootWealth ∧
+      IsLeast {w : ℝ | ∃ Y ∈ wealthsFromGains gains w ∩ {Y | ∀ ω, 0 < Y ω},
+        5 / 2 ≤ expectedUtility Finset.univ (Real.sqrt ∘ Y) beliefs} 5 := by
   have hc : ConcaveOn ℝ (Ioi 0) Real.sqrt :=
     Real.strictConcaveOn_sqrt.concaveOn.subset (fun _ h ↦ (le_of_lt h)) (convex_Ioi _)
   have hder (ω : Fin 3) : 0 < deriv Real.sqrt (squareRootWealth ω) := by
@@ -230,7 +233,7 @@ theorem squareRoot_minimum_capital :
   have hdual := isLeast_expectedUtility_affine_bounds isOpen_Ioi hc beliefs_pos hder
     squareRootWealth_at_cost hmax
   obtain ⟨q, l, a, hq, hl, hmajor, hvalue⟩ := hdual.1
-  refine ⟨⟨squareRootWealth, squareRootWealth_at_cost, squareRootWealth_value.ge⟩, ?_⟩
+  refine ⟨hmax, ⟨squareRootWealth, squareRootWealth_at_cost, squareRootWealth_value.ge⟩, ?_⟩
   rintro w ⟨Y, hY, htarget⟩
   have hupper : expectedUtility Finset.univ (Real.sqrt ∘ Y) beliefs ≤
       l * w + ∑ ω, beliefs ω * a ω := calc

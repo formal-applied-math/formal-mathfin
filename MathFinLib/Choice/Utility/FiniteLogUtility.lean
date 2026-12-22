@@ -137,13 +137,8 @@ theorem mem_wealthsFromGains_iff_sum_mul_eq_of_complete
     (hspan : G ⊔ ℝ ∙ (1 : Ω → ℝ) = ⊤) (hq : q ∈ pricingProbVectorsForGains G) :
     X ∈ wealthsFromGains G w ↔ ∑ ω, q ω * X ω = w := by
   refine ⟨sum_mul_eq_capital_of_mem_wealthsFromGains hq, fun hprice ↦ ?_⟩
-  obtain ⟨g, hg, a, ha, heq⟩ := Submodule.mem_sup.mp
-    (show X ∈ G ⊔ ℝ ∙ (1 : Ω → ℝ) by rw [hspan]; exact Submodule.mem_top)
-  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp ha
-  have hX : X ∈ wealthsFromGains G c := by
-    refine mem_wealthsFromGains_iff.2 ⟨g, hg, funext fun ω ↦ ?_⟩
-    simpa only [Pi.add_apply, Pi.smul_apply, Pi.one_apply, smul_eq_mul, mul_one, add_comm] using
-      (congrFun heq ω).symm
+  obtain ⟨c, g, hg, heq⟩ := (mem_sup_span_one_iff G X).1 (hspan ▸ Submodule.mem_top)
+  have hX : X ∈ wealthsFromGains G c := mem_wealthsFromGains_iff.2 ⟨g, hg, heq⟩
   rwa [← hprice, sum_mul_eq_capital_of_mem_wealthsFromGains hq hX]
 
 /-- In a complete gains market, the log-optimal terminal wealth spends capital `w`

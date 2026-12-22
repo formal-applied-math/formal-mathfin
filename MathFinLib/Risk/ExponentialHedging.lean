@@ -6,7 +6,6 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Risk.EntropicRisk
-public import Mathlib.Probability.Moments.MGFAnalytic
 
 /-!
 # Exponential utility hedging and the entropy dual
@@ -30,7 +29,10 @@ and sets their expectations to zero. The Gibbs identity then supplies a dual cer
   entropy-penalized dual and certifies primal attainment.
 * `integrable_and_integral_eq_zero_of_isMinOn_entropicHedge`: at an attained hedge,
   a two-sided exponential moment condition justifies differentiation in trading directions.
-* `entropicRisk_add_eq_tilted`: tilting at a base loss gives the incremental entropic risk.
+* `hedgedEntropicRisk_smul`, `exponentialSellerPrice_smul`: scaling the liability by a positive
+  number multiplies the risk aversion by that number.
+* `integral_caraUtility_add_sub`: expected CARA utility of hedged wealth is an exponential moment
+  of the residual loss.
 * `isGreatest_caraUtility_of_isLeast_hedgedEntropicRisk`: an attained entropic hedge
   gives the maximum expected exponential utility at any initial capital.
 * `eq_exponentialSellerPrice_iff`: the seller's price is the cash payment that makes
@@ -39,7 +41,7 @@ and sets their expectations to zero. The Gibbs identity then supplies a dual cer
 ## References
 
 * [H. Föllmer and A. Schied, *Stochastic Finance: An Introduction in Discrete Time*][FollmerSchied],
-  §4.9 and §7.4.
+  §3.2 and §4.9.
 * [M. Nutz, J. Wiesel and L. Zhao, *Martingale Schrödinger Bridges and Optimal
   Semistatic Portfolios*][NutzWieselZhao2023], Propositions 1.1–1.2.
 
@@ -54,7 +56,7 @@ MSC 91B16, JEL G13, JEL D81
 namespace MathFinLib
 
 open MeasureTheory InformationTheory ProbabilityTheory Filter
-open scoped ENNReal Topology
+open scoped ENNReal Pointwise Topology
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P Q : Measure Ω}
   {G : Submodule ℝ (Ω → ℝ)} {H g : Ω → ℝ} {γ : ℝ}
@@ -85,6 +87,45 @@ noncomputable def exponentialSellerPrice (P : Measure Ω) (G : Submodule ℝ (Ω
 noncomputable def exponentialBuyerPrice (P : Measure Ω) (G : Submodule ℝ (Ω → ℝ))
     (H : Ω → ℝ) (γ : ℝ) : ℝ :=
   -exponentialSellerPrice P G (-H) γ
+
+/-- When the liability is scaled by a positive number, rescale trading positions by the
+same number and multiply risk aversion by that number. -/
+theorem hedgedEntropicRisk_smul {a : ℝ} (ha : 0 < a) :
+    hedgedEntropicRisk P G (a • H) γ = a * hedgedEntropicRisk P G H (a * γ) := by
+  have hr (k : Ω → ℝ) : entropicRisk (a • H - a • k) P γ =
+      a * entropicRisk (H - k) P (a * γ) := by
+    rw [← smul_sub, entropicRisk_smul ha.ne']
+  have hm (k : Ω → ℝ) : a • k ∈ entropicHedgeDomain P G (a • H) γ ↔
+      k ∈ entropicHedgeDomain P G H (a * γ) := by
+    refine and_congr (G.smul_mem_iff ha.ne') (iff_of_eq ?_)
+    congr 1
+    funext ω
+    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    ring_nf
+  have hD : entropicHedgeDomain P G (a • H) γ = (a • ·) '' entropicHedgeDomain P G H (a * γ) := by
+    ext g
+    rw [Set.image_smul, Set.mem_smul_set_iff_inv_smul_mem₀ ha.ne', ← hm, smul_inv_smul₀ ha.ne']
+  rw [hedgedEntropicRisk, hedgedEntropicRisk, hD, Set.image_image,
+    ← smul_eq_mul a (sInf _), ← Real.sInf_smul_of_nonneg ha.le, ← Set.image_smul, Set.image_image]
+  simp only [hr, smul_eq_mul]
+
+/-- The seller's price for selling `a` units is `a` times the unit price with risk aversion
+`a * γ`. -/
+theorem exponentialSellerPrice_smul {a : ℝ} (ha : 0 < a) :
+    exponentialSellerPrice P G (a • H) γ = a * exponentialSellerPrice P G H (a * γ) := by
+  have h0 := hedgedEntropicRisk_smul (P := P) (G := G) (H := 0) (γ := γ) ha
+  rw [smul_zero] at h0
+  rw [exponentialSellerPrice, exponentialSellerPrice, hedgedEntropicRisk_smul ha, h0, mul_sub]
+
+/-- Expected CARA utility of the wealth `x + g - H` is, up to the cash factor, minus the
+exponential moment of the residual loss `H - g`. -/
+theorem integral_caraUtility_add_sub (γ x : ℝ) (g H : Ω → ℝ) :
+    (∫ ω, caraUtility γ (x + g ω - H ω) ∂P) =
+      -(Real.exp (-γ * x) * ∫ ω, Real.exp (γ * (H - g) ω) ∂P) := by
+  rw [← integral_const_mul, ← integral_neg]
+  refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+  simp only [caraUtility, Pi.sub_apply, ← Real.exp_add]
+  ring_nf
 
 /-- Every entropy-penalized expectation under a pricing probability bounds the residual risk
 of every admissible hedge. -/
@@ -177,9 +218,8 @@ theorem integrable_and_integral_eq_zero_of_isMinOn_entropicHedge [IsProbabilityM
     have hb : b ∈ entropicHedgeDomain P G H γ := ⟨G.sub_mem hg.1 (G.smul_mem _ hk), hbExp⟩
     have hm := hmin hb
     change entropicRisk (H - g) P γ ≤ entropicRisk (H - b) P γ at hm
-    have hle : (∫ ω, Real.exp (f ω) ∂P) ≤ ∫ ω, Real.exp (γ * (H - b) ω) ∂P := by
-      exact (Real.log_le_log_iff hZ (integral_exp_pos hbExp)).1
-        (le_of_mul_le_mul_left hm (inv_pos.2 hγ))
+    have hle : (∫ ω, Real.exp (f ω) ∂P) ≤ ∫ ω, Real.exp (γ * (H - b) ω) ∂P :=
+      (entropicRisk_le_entropicRisk_iff hγ hg.2 hbExp).1 hm
     rw [mgf_zero]
     change (1 : ℝ) ≤ ∫ ω, Real.exp (t * k ω) ∂P.tilted f
     rw [integral_exp_tilted]
@@ -187,23 +227,6 @@ theorem integrable_and_integral_eq_zero_of_isMinOn_entropicHedge [IsProbabilityM
     exact (le_div_iff₀ hZ).2 (by simpa only [one_mul] using hle)
   rw [← deriv_mgf_zero hi]
   exact hloc.deriv_eq_zero
-
-/-- Changing from the physical law to the tilt of a loss splits the entropic risk of
-a sum into the original loss's risk and the additional loss's risk under the tilt. -/
-theorem entropicRisk_add_eq_tilted [IsProbabilityMeasure P]
-    {X Y : Ω → ℝ}
-    (hX : Integrable (fun ω ↦ Real.exp (γ * X ω)) P)
-    (hXY : Integrable (fun ω ↦ Real.exp (γ * (X + Y) ω)) P) :
-    entropicRisk (X + Y) P γ = entropicRisk X P γ +
-      entropicRisk Y (P.tilted fun ω ↦ γ * X ω) γ := by
-  have hZ := integral_exp_pos hX
-  have hZY := integral_exp_pos hXY
-  simp only [entropicRisk]
-  rw [integral_exp_tilted]
-  have he (ω : Ω) : ((fun ν ↦ γ * X ν) + fun ν ↦ γ * Y ν) ω = γ * (X + Y) ω := by
-    simp only [Pi.add_apply, mul_add]
-  simp only [he, Real.log_div hZY.ne' hZ.ne']
-  ring
 
 /-- The optimized exponential utility is a strictly decreasing function of the minimum
 residual risk. Initial wealth enters only through the deterministic cash term. -/
@@ -217,21 +240,8 @@ theorem isGreatest_caraUtility_of_isLeast_hedgedEntropicRisk [IsProbabilityMeasu
   have heval (g : Ω → ℝ) (hg : g ∈ entropicHedgeDomain P G H γ) :
       (∫ ω, caraUtility γ (x + g ω - H ω) ∂P) =
         -Real.exp (γ * (entropicRisk (H - g) P γ - x)) := by
-    let f : Ω → ℝ := fun ω ↦ γ * (H - g) ω
-    have hZ : 0 < ∫ ω, Real.exp (f ω) ∂P := integral_exp_pos hg.2
-    have hcash (ω : Ω) :
-        caraUtility γ (x + g ω - H ω) = -(Real.exp (-γ * x) * Real.exp (f ω)) := by
-      rw [caraUtility, ← Real.exp_add]
-      congr 2
-      simp [f]
-      ring
-    simp_rw [hcash]
-    rw [integral_neg, integral_const_mul]
-    suffices he : γ * (entropicRisk (H - g) P γ - x) =
-        -γ * x + Real.log (∫ ω, Real.exp (f ω) ∂P) by
-      rw [he, Real.exp_add, Real.exp_log hZ]
-    simp only [entropicRisk, mul_sub, ← mul_assoc, mul_inv_cancel₀ hγ.ne', one_mul, f]
-    ring
+    rw [integral_caraUtility_add_sub, entropicRisk, mul_sub, mul_inv_cancel_left₀ hγ.ne',
+      Real.exp_sub, Real.exp_log (integral_exp_pos hg.2), neg_mul, Real.exp_neg, inv_mul_eq_div]
   obtain ⟨g, hg, heq⟩ := hmin.1
   change entropicRisk (H - g) P γ = hedgedEntropicRisk P G H γ at heq
   refine ⟨⟨g, hg, (heval g hg).trans (by rw [heq])⟩, ?_⟩

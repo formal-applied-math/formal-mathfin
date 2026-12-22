@@ -101,8 +101,8 @@ Each application states what the library supplies and what it does not.
   spread, with model-free price limits under a pricing measure.
 * `Applications.CompleteLogMarket`: computes the optimal wealth and state-price density of a
   complete two-state market.
-* `Applications.ContinuousMarginal`: prices a digital on a uniform terminal stock and
-  characterizes its covers in the Fatou closure.
+* `Applications.ContinuousMarginal`: the digital quotes of a uniform terminal stock fix the price
+  of a call, and the covers of that call in the Fatou closure start at the same amount.
 * `Applications.ContinuousTrading`: finance the call hedge with predictable stock and bank
   holdings and compare it with a position in the stock.
 * `Applications.CounterpartyRisk`: the effect of coupling default and exposure at the same CDS

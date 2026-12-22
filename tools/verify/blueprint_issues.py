@@ -8,16 +8,17 @@ between a node and its issues is stored once, in the issue: a body line
 
     Blueprint: thm:dalang-morton-willinger, thm:continuous-ftap
 
-names the node(s) the issue (or pull request) advances. Every other view — the node's
-issue list in ``docs/blueprint.md``, the bot comment — is derived from that line, so there
-is no second copy to drift.
+names the node(s) the issue (or pull request) advances; words around the labels are explanation.
+Every other view — the node's issue list in ``docs/blueprint.md``, the bot comment — is derived
+from that line, so there is no second copy to drift.
 
 The invariants, checked by ``check``:
 
 1. every open issue labelled ``type:proof``, ``type:research``, ``open-problem`` or
    ``frontier`` names at least one node (``tracking`` umbrellas are exempt);
 2. every name in a ``Blueprint:`` line is a node. An open pull request may name a node it
-   adds: that node exists only on its branch, so the pull request's own build checks the name;
+   adds: that node exists only on its branch, so the pull request's own build checks the name
+   (``--pr``);
 3. every frontier node is named by at least one open issue — a frontier result nobody is
    working towards is not on the program, and one whose issues all closed has either been
    delivered (tag it in ``MathFinLib/Blueprint.lean`` and delete the frontier entry) or dropped;
@@ -68,6 +69,8 @@ EXEMPT_LABELS = frozenset({"tracking"})
 _CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)", re.I)
 _LINE = re.compile(r"^[\s>*-]*\**blueprint\**\s*:\**\s*(.+?)\s*$", re.I | re.M)
 _NODE_LABEL = re.compile(r"^(?:thm|def|lem|cor|prop):[a-z0-9][a-z0-9-]*$")
+# what a line names: any `kind:name`, well-formed or not, so that a misspelt label is reported
+_NAMED = re.compile(r"(?<![\w:])(?:thm|def|lem|cor|prop):[^\s,;`*()\[\]]+")
 
 MARKER = "<!-- blueprint-sync -->"
 
@@ -115,11 +118,11 @@ class Issue:
 def named_nodes(body: str | None) -> list[str]:
     out: list[str] = []
     for m in _LINE.finditer(body or ""):
-        for part in re.split(r"[,\s]+", m.group(1).strip("`")):
-            part = part.strip("`*[]()")
+        for name in _NAMED.findall(m.group(1)):
+            name = name.rstrip(".:")
             # the templates' unfilled placeholder (`thm:<node-label>`) names nothing
-            if part and "<" not in part and part not in out:
-                out.append(part)
+            if "<" not in name and name not in out:
+                out.append(name)
     return out
 
 
@@ -356,9 +359,10 @@ class Problem:
 def check(issues: list[Issue], nodes: dict[str, Node],
           corpus_status: dict[str, str] | None = None,
           retired: dict[str, Retired] | None = None,
-          connectors: set[str] | None = None) -> list[Problem]:
+          connectors: set[str] | None = None, own_pr: int | None = None) -> list[Problem]:
     """``connectors``: the theorems of the connector library (``connector_names()``); none when
-    omitted, like ``retired``, so a fixture is not read against the repository's files."""
+    omitted, like ``retired``, so a fixture is not read against the repository's files.
+    ``own_pr``: the open pull request whose tree this is, so the names it uses are checked here."""
     retired = retired or {}
     problems = [Problem(m) for m in frontier_problems(nodes, corpus_status)]
     problems += [Problem(m) for m in connector_problems(nodes, connectors or set())]
@@ -379,7 +383,7 @@ def check(issues: list[Issue], nodes: dict[str, Node],
                         f"`{retired[label].folded_into}`: name that node instead", i.number))
                 continue
             if label not in nodes:
-                if i.is_pr and i.state == "open":
+                if i.is_pr and i.state == "open" and i.number != own_pr:
                     continue  # a node the PR itself adds: its own build checks it on its branch
                 problems.append(Problem(
                     f"#{i.number} names `{label}`, which is not a blueprint node", i.number))
@@ -496,6 +500,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--branch", action="store_true",
                     help="check: a branch's tree, so label drift is reported, not a failure "
                          "(labels follow main's tree; blueprint-sync relabels at merge)")
+    ap.add_argument("--pr", type=int,
+                    help="check: the open pull request this tree belongs to; its names must be nodes")
     args = ap.parse_args(argv)
 
     nodes = load_nodes()
@@ -507,7 +513,8 @@ def main(argv: list[str] | None = None) -> int:
         apply_labels(args.repo, issues, nodes, dry_run=not args.apply)
         return 0
 
-    problems = check(issues, nodes, retired=load_retired(), connectors=connector_names())
+    problems = check(issues, nodes, retired=load_retired(), connectors=connector_names(),
+                     own_pr=args.pr)
 
     if args.cmd == "comment":
         if args.number is None:

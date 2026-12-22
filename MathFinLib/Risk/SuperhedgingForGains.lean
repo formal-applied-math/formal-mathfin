@@ -147,27 +147,11 @@ theorem exists_gain_at_superhedgingPriceForGains {G : Submodule ℝ (Ω → ℝ)
       ((isClosed_Iic.preimage continuous_fst).inter
         (isClosed_iInter fun ω ↦ isClosed_le continuous_const
           (continuous_fst.add ((continuous_apply ω).comp continuous_snd))))
-  have hbounded : K ⊆ Set.Icc (y, fun ω ↦ Y ω - c)
-      (c, fun ω ↦ Y ω + (c - y) / q ω - y) := by
-    intro w hw
-    obtain ⟨hg, hwc, hwY⟩ := hw
-    have hlow : y ≤ w.1 := gainPricing_le_capital hq hg hwY
-    refine ⟨⟨hlow, fun ω ↦ ?_⟩, ⟨hwc, fun ω ↦ ?_⟩⟩
-    · linarith [hwY ω]
-    · have hsum : ∑ ν, q ν * (w.1 + w.2 ν - Y ν) = w.1 - y := by
-        simp only [y, mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib,
-          ← Finset.sum_mul, hq.2.1, hq.2.2 w.2 hg, one_mul, add_zero]
-      have hsurplus : q ω * (w.1 + w.2 ω - Y ω) ≤ c - y := calc
-        _ ≤ ∑ ν, q ν * (w.1 + w.2 ν - Y ν) :=
-          Finset.single_le_sum (fun ν _ ↦ mul_nonneg (hq.1 ν) (sub_nonneg.2 (hwY ν)))
-            (Finset.mem_univ ω)
-        _ = w.1 - y := hsum
-        _ ≤ c - y := sub_le_sub_right hwc y
-      have hd : w.1 + w.2 ω - Y ω ≤ (c - y) / q ω :=
-        (le_div_iff₀ (hpos ω)).2 (by rw [mul_comm]; exact hsurplus)
-      linarith
-  obtain ⟨w, hw, hwmin⟩ := (isCompact_Icc.of_isClosed_subset hclosed hbounded).exists_isMinOn
-    hne continuous_fst.continuousOn
+  have hbounded : K ⊆ Set.Icc y c ×ˢ (wealthsFromGains G 0 ∩ Set.Ici fun ω ↦ Y ω - c) :=
+    fun w ⟨hg, hwc, hwY⟩ ↦ ⟨⟨gainPricing_le_capital hq hg hwY, hwc⟩,
+      mem_wealthsFromGains_zero.2 hg, fun ω ↦ by linarith [hwY ω]⟩
+  obtain ⟨w, hw, hwmin⟩ := ((isCompact_Icc.prod (isCompact_wealthsFromGains_inter_Ici hq hpos 0 _))
+    |>.of_isClosed_subset hclosed hbounded).exists_isMinOn hne continuous_fst.continuousOn
   have hprice : superhedgingPriceForGains G Y = w.1 := by
     apply le_antisymm
     · exact csInf_le ⟨y, fun _ ⟨g, hg, h⟩ ↦ gainPricing_le_capital hq hg h⟩ ⟨w.2, hw.1, hw.2.2⟩
