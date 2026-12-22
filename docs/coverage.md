@@ -270,7 +270,7 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 One updated `full` entry in `benchmarks/interest_rates.json` (statements moved to the new
 API, content unchanged) and one new `full` entry in `benchmarks/brownian_motion.json`;
-corpus counts 1147 → 1148. A hypothesis-diet refactor of
+corpus counts 1184 → 1185 results; `full` 1147 → 1148. A hypothesis-diet refactor of
 `MathFinLib/Pricing/WienerIntegralNumeraireDrift.lean` plus one new module, from the
 maintainer's asks in issue #731:
 
@@ -311,6 +311,7 @@ maintainer's asks in issue #731:
 
 Not proved here: path continuity of the drift-corrected process, the general Itô-process
 form, and the migration of the remaining Girsanov-stack entry points onto the bundle.
+
 ### Attainable correlations: the correlation triple, Kendall's tau, and the lognormal bounds (2026-12-09)
 
 One `full` entry, `mf-rank-correlation-attainable` (`benchmarks/quantitative_risk_management.json`), four modules:
