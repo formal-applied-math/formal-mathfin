@@ -1277,8 +1277,9 @@ limiting law itself in its CDF form (the substrate's `measureReal_oneFactorPD_le
 almost-sure limit `tendsto_oneFactorLossFraction_ae`), the third and higher moments of `L_m`,
 and percentiles of the finite-pool law (van der Burgt's §3.2). The printed equations of Vasicek
 (2002) were not consulted; the mixture form was verified against the van der Burgt preprint
-(2026) — his eq. (4) prints it as the pre-limit expression under the `lim`, the closed form
-being the large-pool limit — and his eq. (9).
+(2026) — his eq. (4) prints the cumulative form as the pre-limit expression under the `lim`,
+the closed form being the large-pool limit, and the theorem is that expression's atom — and his
+eq. (9).
 
 ### Merton calibration: unique recovery and derived equity volatility (2026-12-10)
 

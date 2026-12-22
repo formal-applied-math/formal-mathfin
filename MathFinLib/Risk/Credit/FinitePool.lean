@@ -57,9 +57,10 @@ is exactly that law.
   distribution of a finite homogeneous credit portfolio; extending the Vasicek
   distribution*][VanDerBurgt2026], §2–3: the model in the parametrization used here (his
   eq. (1) and (3), which is `oneFactorPD`), the binomial-with-conditional-probability law
-  integrated over the factor (printed as the middle expression under the `lim` of his eq. (4),
-  whose closed form is the large-pool limit), and the second moment of the finite portfolio with
-  its decomposition (his eq. (9)).
+  integrated over the factor (his eq. (4) prints the cumulative binomial in the number of
+  defaults under the `lim`, with the large-pool Vasicek limit as its closed form; the theorem
+  here is that expression's atom, the point mass at exactly `k`), and the second moment of the
+  finite portfolio with its decomposition (his eq. (9)).
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 25: the number of defaults
   among `n` names given the factor follows a binomial law.
 * [J. C. Hull, *Options, Futures, and Other Derivatives, 11th edition, lecture
@@ -83,8 +84,9 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbability
 /-! ### The finite-pool law -/
 
 /-- **The finite-pool law** (Vasicek's finite-portfolio correction of his loss-distribution law;
-the binomial-with-conditional-probability mixture over the factor, printed as the Vasicek limit
-of the finite-portfolio binomial in van der Burgt 2026, eq. (4)): given the factor, defaults are
+the binomial-with-conditional-probability mixture over the factor — van der Burgt 2026, eq. (4),
+whose printed expression is the cumulative binomial, of which this theorem is the atom): given
+the factor, defaults are
 binomial with conditional probability `p(F)`, so the loss fraction of `m` obligors takes the
 value `k / m` with probability
 `m.choose k * ∫ p(x) ^ k * (1 - p(x)) ^ (m - k) dN(0,1)(x)`. -/
@@ -104,11 +106,6 @@ theorem oneFactor_measureReal_lossFraction_eq_choose_integral_pow {π ρ : ℝ} 
         (Fintype.card ι).choose k * ∫ ω, Q ω ^ k * (1 - Q ω) ^ (Fintype.card ι - k) ∂P := by
     intro ι _ Q U hQ hQ01 hU hUind hQU k
     classical
-    have iicIndicator_eq : ∀ {a f : Ω → ℝ},
-        (fun ω ↦ (Iic (a ω)).indicator 1 (f ω)) = {y | f y ≤ a y}.indicator (1 : Ω → ℝ) := by
-      intro a f
-      funext ω
-      by_cases h : f ω ≤ a ω <;> simp [h]
     have uniformIoo_compl_Iic : ∀ {c : ℝ}, 0 ≤ c → c ≤ 1 →
         volume.restrict (Ioo (0 : ℝ) 1) ((Iic c)ᶜ) = ENNReal.ofReal (1 - c) := by
       intro c h0 h1

@@ -3604,9 +3604,9 @@
     "mf-finite-pool-law": {
       "benchmark_file": "credit.json",
       "date": "2026-12-21",
-      "elapsed_s": 3.4,
-      "input_hash": "417e90da183d4b6fd141318344b16abb7564b80f48684c90023197345c203c6c",
-      "verified_at_commit": "a37d4d9d1"
+      "elapsed_s": 2.0,
+      "input_hash": "17b50afdbdd94bfde253b3f9fbd924f038af338246f0806c52102c5b91d5b5bf",
+      "verified_at_commit": "ff555f84d"
     },
     "mf-first-to-default-spread": {
       "benchmark_file": "credit.json",
