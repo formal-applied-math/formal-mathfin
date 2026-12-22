@@ -449,3 +449,33 @@ reason = "the almost-sure form of the scheduled exercise hedge"
 label = "thm:snell-optional-sampling"
 folded_into = "thm:snell-envelope"
 reason = "a property of the Snell envelope, stated with Snell's theorem"
+
+[[retired]]
+label = "thm:superhedging-coherent"
+folded_into = "thm:superhedging-duality"
+reason = "the superhedging price is the hedged worst-case risk, a coherent risk measure by the duality it now follows from"
+
+[[retired]]
+label = "thm:gaussian-markowitz-es"
+folded_into = "thm:law-invariant-gaussian-portfolio"
+reason = "a case of the mean plus deviation form of a law-invariant risk measure on Gaussian losses"
+
+[[retired]]
+label = "thm:gaussian-risk-kkt-sufficiency"
+folded_into = "thm:law-invariant-gaussian-portfolio"
+reason = "a case of the mean plus deviation form of a law-invariant risk measure on Gaussian losses"
+
+[[retired]]
+label = "thm:equicorrelated-gaussian-es-minimum"
+folded_into = "thm:law-invariant-gaussian-portfolio"
+reason = "a case of the mean plus deviation form of a law-invariant risk measure on Gaussian losses"
+
+[[retired]]
+label = "thm:gaussian-expected-shortfall-hedge"
+folded_into = "thm:law-invariant-gaussian-portfolio"
+reason = "a case of the mean plus deviation form of a law-invariant risk measure on Gaussian losses"
+
+[[retired]]
+label = "thm:novikov-girsanov"
+folded_into = "thm:girsanov-brownian-characterisation"
+reason = "Girsanov's theorem is now stated under Novikov's condition"

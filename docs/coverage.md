@@ -199,9 +199,12 @@ factor pricing each asset and the riskless return gives the same cross-products
 `capm_from_market_equilibrium_covariance` and require nonzero market variance.
 The discount-factor proof allows arbitrary weights. Its weighted sum of premia equals
 the excess return of the market portfolio in expectation for fully invested weights.
-Neither proof derives market clearing. In a single-index model the variance splits into
-a systematic term using the portfolio's covariance beta and a residual term using
-the individual shock variances. Pairwise zero covariances suffice for this split.
+When finitely many mean-variance investors each hold their optimal position and the positions sum
+to the market portfolio, `capm_of_market_clearing` derives the relation with no tangency hypothesis,
+and `exists_meanVariance_clearing_iff` says when such an equilibrium exists. In a single-index
+model the variance splits into a systematic term using the portfolio's covariance beta and a
+residual term using the individual shock variances. Pairwise zero covariances suffice for this
+split.
 
 The capital market line construction takes one given fund of positive variance and cash.
 For every target volatility there is exactly one nonnegative fund weight giving the
@@ -1774,8 +1777,8 @@ One `full` entry in `benchmarks/portfolio_and_performance.json`.
   `CAPM_from_market_equilibrium`): the factor premium is the market excess return and the
   intercept is zero. What is not proved: the noisy and asymptotic APT with idiosyncratic
   residuals, uniqueness of the premia in general (the one-factor CAPM identification above is
-  the exception — there the premia are unique), and the derivation of the tangency condition
-  from market clearing (assumed, as in CAPMEquilibrium).
+  the exception — there the premia are unique). The factor-model identification takes the tangency
+  condition as a hypothesis; `capm_of_market_clearing` derives it from market clearing.
 
 ### Implied correlation and dispersion (2026-11-26)
 

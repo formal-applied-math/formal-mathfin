@@ -1854,6 +1854,69 @@
         "formalization_status": "full",
         "formalization_scope": "Integrability under every equivalent martingale measure and boundedness of the price set are hypotheses. Unbounded price sets are not treated. A nonempty set of prices supplies an equivalent martingale measure, so no separate no-arbitrage hypothesis is needed."
       }
+    },
+    {
+      "id": "mf-numeraire-invariance-market",
+      "name": "Numéraire Invariance of the Pricing Measure",
+      "description": "If Q prices a market up to T, N is a positive adapted process with deterministic initial value, the old numéraire starts at a constant, and N over the old numéraire, frozen at T, is a Q-martingale, then the numéraire measure prices the market quoted in units of N up to T.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.Market\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory\nopen scoped NNReal\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}\nopen Market\n\ntheorem verify_mf_numeraire_invariance_market {M : Market ι Ω} {T : ℝ≥0} {Q : Measure Ω}\n    (hQ : M.IsPricingMeasure T Q) {N : ℝ≥0 → Ω → ℝ} (hN : ∀ t ω, 0 < N t ω)\n    (hNa : StronglyAdapted M.𝓕 N) {b₀ n₀ : ℝ} (hB₀ : ∀ ω, M.numeraire 0 ω = b₀)\n    (hN₀ : ∀ ω, N 0 ω = n₀)\n    (hmart : Martingale (fun t ω ↦ N (min t T) ω / M.numeraire (min t T) ω) M.𝓕 Q) :\n    (M.withNumeraire N hN hNa).IsPricingMeasure T\n      (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀) :=\n  Market.IsPricingMeasure.withNumeraire hQ hN hNa hB₀ hN₀ hmart\n"
+      },
+      "metadata": {
+        "reference": "H. Geman, N. El Karoui and J.-C. Rochet, Changes of numéraire, changes of probability measure and option pricing, J. Appl. Probab. 32 (1995), Theorem 1",
+        "citations": [
+          {
+            "key": "GemanElKarouiRochet1995",
+            "locator": "Theorem 1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The measure depends on the horizon T. Both numéraires have deterministic initial values. Price agreement for payments is stated separately."
+      }
+    },
+    {
+      "id": "mf-numeraire-invariance-schedule-price",
+      "name": "Numéraire Invariance of a Payment Schedule Price",
+      "description": "A finite schedule of payments, each dated by T, observable at its date and with integrable deflated value, has the same time-zero price in two numéraires whose ratio frozen at T is a martingale.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DynamicValueNumeraire\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory\nopen scoped NNReal\nopen MathFinLib.Market\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {Q : Measure Ω}\n\ntheorem verify_mf_numeraire_invariance_schedule_price [IsFiniteMeasure Q] {N : ℝ≥0 → Ω → ℝ}\n    (hN : ∀ t ω, 0 < N t ω) (hNa : StronglyAdapted M.𝓕 N) {b₀ n₀ : ℝ}\n    (hB₀ : ∀ ω, M.numeraire 0 ω = b₀) (hN₀ : ∀ ω, N 0 ω = n₀) {T : ℝ≥0}\n    (hmart : Martingale (fun t ω ↦ N (min t T) ω / M.numeraire (min t T) ω) M.𝓕 Q)\n    (dates : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : ℕ) (hdates : ∀ i < n, dates i ≤ T)\n    (hobs : ∀ i < n, ∀ p ∈ (a i).obsList, p.2 ≤ dates i)\n    (hint : ∀ i < n, Integrable\n      (fun ω ↦ M.deflator (dates i) ω * (a i).eval (scenarioAt M.asset ω)) Q) :\n    (M.withNumeraire N hN hNa).price (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀)\n      (payFlows dates a n) = M.price Q (payFlows dates a n) :=\n  price_payFlows_withNumeraire hN hNa hB₀ hN₀ hmart dates a n hdates hobs hint\n"
+      },
+      "metadata": {
+        "reference": "H. Geman, N. El Karoui and J.-C. Rochet, Changes of numéraire, changes of probability measure and option pricing, J. Appl. Probab. 32 (1995), Theorem 1",
+        "citations": [
+          {
+            "key": "GemanElKarouiRochet1995",
+            "locator": "Theorem 1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Fixed payment dates up to the horizon; each payoff reads observations no later than its own date. Payments at hitting times and general contract trees are not covered. Initial numéraire values are deterministic."
+      }
+    },
+    {
+      "id": "mf-forward-measure-prices-market",
+      "name": "The Forward Measure Prices the Market in Bond Units",
+      "description": "In a market whose numéraire starts at one, a positive adapted zero-coupon bond paying one at T whose deflated price is a martingale has today's price E_Q[1/B_T], and the T-forward measure prices the market quoted in units of the bond up to T.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.ForwardMeasure\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal NNReal\n\nvariable {Ω : Type*} [MeasurableSpace Ω]\n\ntheorem verify_mf_forward_measure_prices_market {ι : Type*} {M : Market ι Ω} {T : ℝ≥0}\n    {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) {P : ℝ≥0 → Ω → ℝ} (hP : ∀ t ω, 0 < P t ω)\n    (hPa : StronglyAdapted M.𝓕 P) {p₀ : ℝ} (hB₀ : ∀ ω, M.numeraire 0 ω = 1)\n    (hP₀ : ∀ ω, P 0 ω = p₀) (hPT : ∀ ω, P T ω = 1)\n    (hmart : Martingale (fun t ω ↦ P (min t T) ω / M.numeraire (min t T) ω) M.𝓕 Q) :\n    p₀ = ∫ ω, 1 / M.numeraire T ω ∂Q ∧\n      (M.withNumeraire P hP hPa).IsPricingMeasure T\n        (MathFinLib.forwardMeasure Q (M.numeraire T)) :=\n  Market.IsPricingMeasure.forwardMeasure hQ hP hPa hB₀ hP₀ hPT hmart\n"
+      },
+      "metadata": {
+        "reference": "H. Geman, N. El Karoui and J.-C. Rochet, Changes of numéraire, changes of probability measure and option pricing, J. Appl. Probab. 32 (1995), Theorem 1",
+        "citations": [
+          {
+            "key": "GemanElKarouiRochet1995",
+            "locator": "Theorem 1 and §3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The bond's deflated martingale property is a hypothesis; no term-structure model is constructed."
+      }
     }
   ]
 }

@@ -2174,6 +2174,111 @@
         "formalization_status": "full",
         "formalization_scope": "The law is risk-neutral: Q makes B a Brownian motion and the stock drifts at the rate r. Losses are in bank units. No bound under another drift, no transaction costs."
       }
+    },
+    {
+      "id": "mf-risk-hedged-coherent-duality",
+      "name": "Duality for Coherent Risk After Hedging",
+      "description": "On a finite state space, for a coherent risk measure rho of losses and a linear subspace G of zero-cost gains, if some probability vector both lies in the representing set of rho and gives every gain mean zero, then the infimum of rho(H - g) over g in G is the largest value of the expectation of H over those vectors. The maximum is attained; attainment of the infimum is not claimed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.HedgedRisk\n\nopen MathFinLib MeasureTheory\n\ntheorem verify_isGreatest_hedgedRisk {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω]\n    [MeasurableSingletonClass Ω] {P : Measure Ω} [IsFiniteMeasure P] {ρ : (Ω → ℝ) → ℝ}\n    {G : Submodule ℝ (Ω → ℝ)} (hρ : IsCoherentRiskMeasure P ρ)\n    (hN : (representingSet ρ ∩ pricingProbVectorsForGains G).Nonempty) (H : Ω → ℝ) :\n    IsGreatest ((fun q ↦ ∑ ω, q ω * H ω) '' (representingSet ρ ∩ pricingProbVectorsForGains G))\n      (hedgedRisk ρ G H) :=\n  isGreatest_hedgedRisk hρ hN H\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, §4.8 and Chapter 8",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§4.8 and Chapter 8"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite state space, linear space of gains, no portfolio constraints. The case with no common vector is a separate theorem (exists_gain_lt_of_not_nonempty)."
+      }
+    },
+    {
+      "id": "mf-risk-hedged-expected-shortfall-good-deal",
+      "name": "Hedged Expected Shortfall as a Good-Deal Price",
+      "description": "On a finite probability space, at a level alpha in (0,1), if some pricing vector q of the gains satisfies q(w) <= P(w)/(1 - alpha) in every state, then the least expected shortfall of H - g over the gains g is the largest expectation of H over the pricing vectors with that cap.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.HedgedExpectedShortfall\n\nopen MathFinLib MeasureTheory Set\n\ntheorem verify_isGreatest_hedgedRisk_expectedShortfall {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω]\n    [MeasurableSingletonClass Ω] (P : Measure Ω) [IsProbabilityMeasure P] {α : ℝ}\n    (hα : α ∈ Ioo 0 1) {G : Submodule ℝ (Ω → ℝ)}\n    (hN : ∃ q ∈ pricingProbVectorsForGains G, ∀ ω, q ω ≤ (1 - α)⁻¹ * P.real {ω}) (H : Ω → ℝ) :\n    IsGreatest ((fun q ↦ ∑ ω, q ω * H ω) ''\n        {q | q ∈ pricingProbVectorsForGains G ∧ ∀ ω, q ω ≤ (1 - α)⁻¹ * P.real {ω}})\n      (hedgedRisk (fun L ↦ expectedShortfall L P α) G H) :=\n  isGreatest_hedgedRisk_expectedShortfall P hα hN H\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, §4.4 and §4.8",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§4.4, §4.8"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite state space. The cap is the density bound of expected shortfall against the physical law P."
+      }
+    },
+    {
+      "id": "mf-risk-upper-price-coherent",
+      "name": "The Upper Market Price Is a Coherent Risk Measure",
+      "description": "For a market on a finite state space, a reference measure charging every state and a nonempty family of pricing measures up to T, there is a coherent risk measure whose value on the deflated payoff of any contract equals the upper price of the contract over that family. Infinitely many states are not covered.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.Superhedging\n\nopen MathFinLib MeasureTheory MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem verify_exists_coherentRisk_eq_superPrice {ι Ω : Type*} [MeasurableSpace Ω]\n    [MeasurableSingletonClass Ω] [Finite Ω] {mk : Market ι Ω} {T : ℝ≥0}\n    {A : Set (Measure Ω)} {P : Measure Ω} (hP : ∀ ω, P {ω} ≠ 0)\n    (hne : (mk.pricingMeasures T ∩ A).Nonempty) :\n    ∃ ρ : (Ω → ℝ) → ℝ, IsCoherentRiskMeasure P ρ ∧ ∀ c : Contract ι,\n      mk.superPrice T c A = ρ fun ω ↦\n        c.pathPV (fun t ↦ mk.deflator t ω) (scenarioAt mk.asset ω) :=\n  Market.exists_coherentRisk_eq_superPrice hP hne\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, §1.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§1.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite state space. The loss is the deflated payoff, in units of time 0."
+      }
+    },
+    {
+      "id": "mf-law-invariant-gaussian-portfolio",
+      "name": "Law-invariant risk of a Gaussian portfolio",
+      "description": "Let ρ be law invariant, cash additive and positively homogeneous on integrable losses, with value κ on every standard normal loss on the probability space. For a jointly Gaussian vector X (singular covariance allowed), ρ(∑ wᵢXᵢ) = ∑ wᵢ E[Xᵢ] + √(wᵀΣw) κ.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.GaussianRiskMarkowitz\n\nopen MeasureTheory ProbabilityTheory Matrix MathFinLib\n\ntheorem verify_law_invariant_gaussian_portfolio {ι Ω : Type*} [Fintype ι]\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ι → Ω → ℝ} {ρ : (Ω → ℝ) → ℝ} {κ : ℝ}\n    (hρ : IsLawInvariant P ρ)\n    (hcash : ∀ L, Integrable L P → ∀ c : ℝ, ρ (fun ω ↦ L ω + c) = ρ L + c)\n    (hhom : ∀ L, Integrable L P → ∀ c : ℝ, 0 ≤ c → ρ (fun ω ↦ c * L ω) = c * ρ L)\n    (hκ : ∀ Z, HasLaw Z (gaussianReal 0 1) P → ρ Z = κ)\n    (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (w : ι → ℝ) :\n    ρ (fun ω ↦ ∑ i, w i * X i ω) =\n      ∑ i, w i * P[X i] + √(w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) * κ :=\n  hρ.portfolio_gaussian hcash hhom hκ hX w\n"
+      },
+      "metadata": {
+        "reference": "McNeil, Frey and Embrechts, Quantitative Risk Management, Theorem 8.28 (Gaussian case)",
+        "citations": [
+          {
+            "key": "McNeilFreyEmbrechts",
+            "locator": "§8.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Gaussian case only; the elliptical theorem of the source is not stated. The reference law is fixed."
+      }
+    },
+    {
+      "id": "mf-comonotone-worst-case-expected-shortfall",
+      "name": "Worst-case expected shortfall over couplings",
+      "description": "For probability laws μ, ν on ℝ with finite first moment and α in (0,1), ES_α(μ) + ES_α(ν) is the greatest expected shortfall of x + y over all joint laws with margins μ and ν; the comonotone coupling attains it.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.DependenceUncertainty\n\nopen MeasureTheory MathFinLib Set\n\ntheorem verify_isGreatest_expectedShortfall_add (μ ν : Measure ℝ) [IsProbabilityMeasure μ]\n    [IsProbabilityMeasure ν] {α : ℝ} (hμ : Integrable id μ) (hν : Integrable id ν)\n    (hα : α ∈ Ioo 0 1) :\n    IsGreatest {r | ∃ π : Measure (ℝ × ℝ), π.map Prod.fst = μ ∧ π.map Prod.snd = ν ∧\n        expectedShortfall (fun p ↦ p.1 + p.2) π α = r}\n      (expectedShortfall id μ α + expectedShortfall id ν α) :=\n  isGreatest_expectedShortfall_add μ ν hμ hν hα\n"
+      },
+      "metadata": {
+        "reference": "McNeil, Frey and Embrechts, Quantitative Risk Management, Chapter 8",
+        "citations": [
+          {
+            "key": "McNeilFreyEmbrechts",
+            "locator": "§8.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Two margins. Expected shortfall only; no statement about the worst-case value-at-risk."
+      }
     }
   ]
 }

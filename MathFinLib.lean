@@ -217,6 +217,7 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
 -- Continuous L²-adapted Itô integral (construction, anchored on Degenne SimpleProcess)
 public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
+public import MathFinLib.Probability.Brownian.Ito.UnitIntegrandBrownian
 -- 𝓕ᴮ_T is the countable supremum of dyadic cylinder σ-algebras (path continuity)
 public import MathFinLib.Probability.Brownian.BrownianCylinderGeneration
 -- The Itô integral as a continuous linear isometry `Lp 2 trim_T → Lp 2 μ` on `[0,T]`
@@ -366,6 +367,7 @@ public import MathFinLib.Probability.Brownian.SimpleProcessPartition
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovSimpleDoleansMoments
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
+public import MathFinLib.Probability.Brownian.Girsanov.GirsanovHorizon
 -- Novikov's criterion, analytic core: unit mean of the limit exponential (Hölder + truncation)
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovCore
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovIto
@@ -1273,6 +1275,8 @@ public import MathFinLib.Risk.WorstCaseRisk
 -- Gaussian closed forms identified as the VaR of the law at z = Φ⁻¹(α)
 public import MathFinLib.Risk.ValueAtRisk
 public import MathFinLib.Risk.GaussianValueAtRisk
+public import MathFinLib.Risk.HedgedExpectedShortfall
+public import MathFinLib.Risk.HedgedRisk
 -- Variance-forecasting recursions (EWMA, GARCH(1,1)): the deterministic recurrences, their
 -- weight-decay and long-run closed forms, and the Gaussian value-at-risk at the recursion output
 public import MathFinLib.Risk.VolatilityForecasting.GarchEwma

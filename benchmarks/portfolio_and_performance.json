@@ -1042,7 +1042,7 @@
       "id": "mf-capm-equilibrium-random-returns",
       "name": "CAPM Beta Relation for Random Returns, Given Tangency of the Market Portfolio",
       "domain": "mathematical_finance",
-      "description": "For square-integrable random returns R₁, …, Rₙ and the market return R_M = ∑ wₖ Rₖ, if the excess expected returns μ_excess meet the tangency cross-product condition against the covariances with the market, μ_excess k · cov(R_j, R_M) = μ_excess j · cov(R_k, R_M) for all j, k, and Var[R_M] ≠ 0, then μ_excess i = (cov(R_i, R_M) / Var[R_M]) · ∑ wₖ μ_excess k for every asset i: each asset's excess return is its beta, cov(R_i, R_M)/Var[R_M], times the market's excess return. The tangency condition is the hypothesis; that it follows from market clearing of optimising investors is not proved.",
+      "description": "For square-integrable random returns R₁, …, Rₙ and the market return R_M = ∑ wₖ Rₖ, if the excess expected returns μ_excess meet the tangency cross-product condition against the covariances with the market, μ_excess k · cov(R_j, R_M) = μ_excess j · cov(R_k, R_M) for all j, k, and Var[R_M] ≠ 0, then μ_excess i = (cov(R_i, R_M) / Var[R_M]) · ∑ wₖ μ_excess k for every asset i: each asset's excess return is its beta, cov(R_i, R_M)/Var[R_M], times the market's excess return. The tangency condition is the hypothesis; mf-capm-from-market-clearing derives it from the market clearing of mean-variance investors.",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.CAPMEquilibrium\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- **CAPM beta relation for random returns.** Given the tangency cross-product condition\nagainst the covariances with the market return and a nonzero market variance, every asset's\nexcess return is its beta times the market's. -/\ntheorem capm_equilibrium_random_returns_thm {ι : Type*} [Fintype ι] {Ω : Type*}\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P] (R : ι → Ω → ℝ)\n    (hR : ∀ i, MemLp (R i) 2 P) (w μ_excess : ι → ℝ) (i : ι)\n    (h_var : Var[∑ k, w k • R k; P] ≠ 0)\n    (h_FOC : ∀ j k, μ_excess k * cov[R j, ∑ l, w l • R l; P] =\n      μ_excess j * cov[R k, ∑ l, w l • R l; P]) :\n    μ_excess i =\n      beta cov[R i, ∑ k, w k • R k; P] Var[∑ k, w k • R k; P] * (w ⬝ᵥ μ_excess) :=\n  MathFinLib.capm_from_market_equilibrium_covariance R hR w μ_excess i h_var h_FOC\n"
       },
@@ -1056,7 +1056,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.capm_from_market_equilibrium_covariance (MathFinLib/Choice/Portfolio/CAPMEquilibrium.lean): CAPM_from_market_equilibrium for the covariance matrix of the returns, with the marginal variance (Σw)ᵢ identified as cov(Rᵢ, R_M) (mulVec_covariance_eq_covariance) and the quadratic form wᵀΣw as Var[R_M] (dotProduct_mulVec_covariance_eq_variance), both in MathFinLib/Choice/Portfolio/CovariancePSD.lean. SCOPE: the tangency cross-product condition is a hypothesis, not derived from market clearing; the nonvanishing of the market variance is a hypothesis; square-integrability on a finite measure is assumed."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.capm_from_market_equilibrium_covariance (MathFinLib/Choice/Portfolio/CAPMEquilibrium.lean): CAPM_from_market_equilibrium for the covariance matrix of the returns, with the marginal variance (Σw)ᵢ identified as cov(Rᵢ, R_M) (mulVec_covariance_eq_covariance) and the quadratic form wᵀΣw as Var[R_M] (dotProduct_mulVec_covariance_eq_variance), both in MathFinLib/Choice/Portfolio/CovariancePSD.lean. SCOPE: the tangency cross-product condition is a hypothesis (mf-capm-from-market-clearing derives it from market clearing); the nonvanishing of the market variance is a hypothesis; square-integrability on a finite measure is assumed."
       }
     },
     {
@@ -2260,6 +2260,46 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Finite full-support state space and horizon, positive initial capital, real Hilbert-space discounted prices and bounded predictable strategies. The log optimum is restricted to strictly positive terminal wealths."
+      }
+    },
+    {
+      "id": "mf-capm-from-market-clearing",
+      "name": "CAPM from market clearing",
+      "description": "Finitely many investors with risk tolerances tₖ > 0 each maximise w·m − wᵀΣw/(2tₖ), Σ the covariance matrix of square-integrable returns R. If their positions sum to the supply w_M and the variance of R_M = ∑ w_Mᵢ Rᵢ is nonzero, then mᵢ = cov(Rᵢ, R_M)/Var(R_M) · (w_M·m) for every asset.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.CAPMEquilibrium\n\nopen MeasureTheory ProbabilityTheory Matrix MathFinLib\n\ntheorem verify_capm_of_market_clearing {ι κ Ω : Type*} [Fintype ι] [Fintype κ] [Nonempty κ]\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P] {R : ι → Ω → ℝ}\n    {m w_M : ι → ℝ} {t : κ → ℝ} {w : κ → ι → ℝ} (hR : ∀ i, MemLp (R i) 2 P) (ht : ∀ k, 0 < t k)\n    (hopt : ∀ k, IsMaxOn (fun x ↦ x ⬝ᵥ m -\n      x ⬝ᵥ (Matrix.of (fun i j ↦ cov[R i, R j; P]) *ᵥ x) / (2 * t k)) Set.univ (w k))\n    (hclear : ∑ k, w k = w_M) (h_var : Var[∑ i, w_M i • R i; P] ≠ 0) (i : ι) :\n    m i = beta cov[R i, ∑ k, w_M k • R k; P] Var[∑ k, w_M k • R k; P] * (w_M ⬝ᵥ m) :=\n  capm_of_market_clearing hR ht hopt hclear h_var i\n"
+      },
+      "metadata": {
+        "reference": "Sharpe (1964); Lintner (1965); Mossin (1966)",
+        "citations": [
+          {
+            "key": "Sharpe1964"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One period, mean-variance preferences with common beliefs, no constraints on holdings. The preferences are not derived from expected utility."
+      }
+    },
+    {
+      "id": "mf-mean-variance-equilibrium-exists-unique",
+      "name": "Mean-variance equilibrium excess returns",
+      "description": "For a positive semidefinite covariance matrix S and finitely many mean-variance investors with risk tolerances tₖ > 0, optimal positions summing to the supply w_M exist exactly when the excess returns are m = S w_M / ∑ tₖ.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.CAPMEquilibrium\n\nopen Matrix MathFinLib\n\ntheorem verify_exists_meanVariance_clearing_iff {ι κ : Type*} [Fintype ι] [Fintype κ] [Nonempty κ]\n    {S : Matrix ι ι ℝ} {m w_M : ι → ℝ} {t : κ → ℝ} (hS : S.PosSemidef) (ht : ∀ k, 0 < t k) :\n    (∃ w : κ → ι → ℝ, (∀ k, IsMaxOn (fun x ↦ x ⬝ᵥ m - x ⬝ᵥ (S *ᵥ x) / (2 * t k)) Set.univ (w k))\n      ∧ ∑ k, w k = w_M) ↔ m = (∑ k, t k)⁻¹ • (S *ᵥ w_M) :=\n  exists_meanVariance_clearing_iff hS ht\n"
+      },
+      "metadata": {
+        "reference": "Sharpe (1964)",
+        "citations": [
+          {
+            "key": "Sharpe1964"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Existence and uniqueness are of the excess returns. Positions are unique when S is positive definite (meanVariance_equilibrium_iff)."
       }
     }
   ]

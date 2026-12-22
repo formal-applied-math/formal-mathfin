@@ -598,7 +598,7 @@ title = "The log-optimal portfolio is the numéraire portfolio, in finite discre
 
 [[joint]]
 limbs = ["valuation", "risk"]
-node = "thm:superhedging-coherent"
+node = "thm:superhedging-duality"
 title = "The superhedging price is a coherent risk measure"
 
 [[joint]]

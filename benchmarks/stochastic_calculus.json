@@ -2136,6 +2136,27 @@
         ],
         "formalization_scope": "The initial state is time-zero measurable on a supplied filtration, the mutually independent Brownian drivers have continuous paths, and all drift and diffusion processes are continuous and adapted. The payoff may have arbitrary spatial C² growth. The stochastic term is predictable and almost surely continuous and agrees, simultaneously on the finite horizon, with all sufficiently large cutoff-gradient stochastic integrals."
       }
+    },
+    {
+      "id": "sc-levy-unit-integrand-brownian",
+      "name": "The Itô Integral of a Unit Integrand is Brownian",
+      "description": "If a predictable L2 integrand on [0, T] has square one almost everywhere, its Itô integral against a Brownian motion with continuous paths has a continuous version on [0, T] that extends to a filtered pre-Brownian motion for the null-augmented filtration.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.UnitIntegrandBrownian\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen MathFinLib.ItoIntegralL2 (natFiltration)\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.ItoIntegralCLM MathFinLib.ItoIntegralProcessGeneral\n  MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ}\n\ntheorem verify_sc_levy_unit_integrand_brownian (hB : IsPreBrownianReal B μ)\n    (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))\n    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))\n    (hφ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), φ z ^ 2 = 1) :\n    ∃ W : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous fun t ↦ W t ω) ∧\n      IsFilteredPreBrownian W (augFiltration (μ := μ) hBmeas) μ ∧\n      ∀ t ≤ T, W t =ᵐ[μ] itoProcessCLM hB T t hBmeas φ :=\n  exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one hB T hBmeas hBcont φ hφ\n"
+      },
+      "metadata": {
+        "reference": "D. Revuz and M. Yor, Continuous Martingales and Brownian Motion, Theorem IV.3.6",
+        "citations": [
+          {
+            "key": "RevuzYor",
+            "locator": "Theorem IV.3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The process agrees with the integral almost surely at each t up to T and moves with the increments of B after T. Every path of B is assumed continuous."
+      }
     }
   ]
 }

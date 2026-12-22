@@ -41,21 +41,28 @@ public import MathFinLibExamples.Applications.GarchDiffusion
 public import MathFinLibExamples.Applications.GaussianExponentialHedge
 public import MathFinLibExamples.Applications.GaussianRiskReport
 public import MathFinLibExamples.Applications.HJMBondFinancing
+public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.LocalItoEnergy
 public import MathFinLibExamples.Applications.LocalVolBand
 public import MathFinLibExamples.Applications.MarketValueFinancing
 public import MathFinLibExamples.Applications.MinimumVariance
+public import MathFinLibExamples.Applications.OneIntoFourSwaption
 public import MathFinLibExamples.Applications.PayerSwap
 public import MathFinLibExamples.Applications.PerpetuityTransversality
 public import MathFinLibExamples.Applications.PerpetuityValuation
 public import MathFinLibExamples.Applications.PolicyReserve
 public import MathFinLibExamples.Applications.Provenance
 public import MathFinLibExamples.Applications.PutCallParity
+public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RuinCapital
+public import MathFinLibExamples.Applications.SwitchingPosition
+public import MathFinLibExamples.Applications.ThreeNumerairesCall
+public import MathFinLibExamples.Applications.TwoDeskWorstCase
 public import MathFinLibExamples.Applications.TwoInvestorCAPM
 public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.VShapedSmile
+public import MathFinLibExamples.Applications.VarianceSwapCrash
 public import MathFinLibExamples.Tour
 
 /-!
@@ -144,6 +151,9 @@ Each application states what the library supplies and what it does not.
   two-position Gaussian book.
 * `Applications.HJMBondFinancing`: buy a zero-coupon bond with a bank loan in the zero-volatility
   Ho–Lee model for an arbitrary continuous initial forward curve.
+* `Applications.HedgedShortfallCapital`: expected-shortfall capital for a claim cash and one asset
+  cannot replicate, 2/3 without trading and 1/3 with the best hedge, and a level at which it is
+  not bounded below.
 * `Applications.InsiderLiquidity`: the insider's trade, the price impact and the expected profit
   in every equilibrium of a Kyle market, as functions of the noise volume.
 * `Applications.LocalItoEnergy`: expected payoff under a budget for integrated squared exposures
@@ -153,6 +163,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.MarketValueFinancing`: compare two positive quotes with the same financing cost
   and identify which has vanishing adjusted continuation.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.
+* `Applications.OneIntoFourSwaption`: a one-into-four payer swaption in Hull–White as four bond
+  puts struck at one critical short rate, with bounds on its value.
 * `Applications.PayerSwap`: a par payer swap valued just before and after settling its first
   coupon.
 * `Applications.PerpetuityTransversality`: derives a geometric perpetuity value under two Poisson
@@ -165,8 +177,17 @@ Each application states what the library supplies and what it does not.
 * `Applications.Provenance`: the shared record of where an example's inputs come from and what it
   does not model.
 * `Applications.PutCallParity`: put–call parity as a check on a pair of quoted prices.
+* `Applications.RiskMeasureFreeHedge`: one hedge ratio that is optimal for every law-invariant
+  risk measure when the loss and the instrument are jointly Gaussian, and the fifth it takes off
+  the charge.
 * `Applications.RuinCapital`: a capital of 47 that bounds by 1% the ruin probability of an insurer
   with 50 exponential claims a year and a 25% premium loading.
+* `Applications.SwitchingPosition`: a trader who turns short when the price has fallen still has
+  gains with the law `N(0, T)`.
+* `Applications.ThreeNumerairesCall`: one call worth 16 in units of the money account, the stock
+  and the bond, with the probability each unit gives the good state.
+* `Applications.TwoDeskWorstCase`: the largest expected shortfall of two Gaussian desks over every
+  dependence between them, and the diversification credit an independence assumption would claim.
 * `Applications.TwoInvestorCAPM`: the unique equilibrium excess returns of two mean–variance
   investors in two stocks, with their betas and market premium.
 * `Applications.UnboundedAttainability`: a hedge that must grow without bound with a Gaussian
@@ -174,4 +195,6 @@ Each application states what the library supplies and what it does not.
   replicates.
 * `Applications.VShapedSmile`: the exact wing slopes, b² ≤ a(4 − a), at which the call price of
   the smile w(k) = a + b|k| is convex in the strike, for 0 < a ≤ 2.
+* `Applications.VarianceSwapCrash`: the strip quote of a variance swap when the asset can crash,
+  about a quarter of a volatility point below the volatility of the log-return.
 -/

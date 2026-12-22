@@ -157,6 +157,7 @@ import MathFinLib.Insurance.SurvivalModel
 import MathFinLib.Insurance.SurvivalForce
 import MathFinLib.Insurance.SurvivalRelations
 import MathFinLib.Insurance.LifeExpectancy
+import MathFinLib.Insurance.Lundberg
 import MathFinLib.Insurance.PolicyReserve
 import MathFinLib.Insurance.PanjerRecursion
 import MathFinLib.Markets.DeFi.LPContract
@@ -337,6 +338,8 @@ import MathFinLib.Risk.SemistaticExponentialHedging
 import MathFinLib.Risk.SemistaticSuperhedging
 import MathFinLib.Pricing.StatePrices
 import MathFinLib.Risk.GaussianRiskMarkowitz
+import MathFinLib.Risk.HedgedExpectedShortfall
+import MathFinLib.Risk.HedgedRisk
 import MathFinLib.Risk.Superhedging
 import MathFinLib.Risk.SuperhedgingOnGrid
 import MathFinLib.Risk.UtilityDerivation
@@ -362,6 +365,7 @@ import MathFinLib.Models.Credit.HazardCurve
 import MathFinLib.Models.Credit.JointCVA
 import MathFinLib.Probability.Brownian.Ito.StochasticFubiniIto
 import MathFinLib.Probability.Brownian.Ito.StochasticFubiniProcess
+import MathFinLib.Probability.Brownian.Ito.UnitIntegrandBrownian
 import MathFinLib.Models.StochVol.HestonSmallVolOfVol
 import MathFinLib.Probability.Brownian.ReflectionPrinciple
 import MathFinLib.Probability.Brownian.FirstPassage
@@ -725,27 +729,13 @@ attribute [blueprint "def:continuous-doleans-exponential"
 
 attribute [blueprint "thm:girsanov-brownian-characterisation"
   (title := "Girsanov's theorem")
-  (statement := /-- For bounded predictable $\theta$ and a horizon $T$, under $Q = Z_T\,\mu$
-  with $Z_T = \exp(-\int_0^T\theta\,dB - \tfrac12\int_0^T\theta^2\,dt)$, the process
-  $B^\theta$, a modification of $B + \int_0^{\cdot\wedge T}\theta\,ds$, is a pre-Brownian
-  motion for the natural filtration of $B$ on all of $[0,\infty)$: $\mathcal{N}(0,t-s)$
-  increments independent of $\mathcal{F}_s$. With continuous paths for $B$ it is a Brownian
-  motion under $Q$ (`Btheta_isBrownianReal_predictable_of_bdd`). The measure is the
-  horizon-$T$ one; unbounded $\theta$ under Novikov's condition is `thm:novikov-girsanov`. -/)]
-  MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd
-
-attribute [blueprint "thm:novikov-girsanov"
-  (title := "Girsanov's theorem under Novikov's condition")
-  (statement := /-- Let $\theta$ be predictable for the natural filtration of a Brownian motion $B$,
-  with $\int_0^T\theta^2\,ds < \infty$ almost surely and
-  $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds) < \infty$. Then
-  $Z_T = \exp(-\int_0^T\theta\,dB - \tfrac12\int_0^T\theta^2\,ds)$ has $\mathbb{E}Z_T = 1$
-  (`integral_contDoleansExp_eq_one_of_novikov`), and under $Q = Z_T\,\mu$ the process $B^\theta$,
-  a modification of $B + \int_0^{\cdot}\theta\,ds$, is Brownian on $[0,T]$: zero start,
-  $\mathcal{N}(0,t-s)$ increments, each independent of $\mathcal{F}_s$. The bounded theorem is
-  the input, passed to the limit over the truncations of $\theta$. That $t \mapsto Z_t$ is a
-  martingale and the path continuity of $B^\theta$ are not stated. -/)]
-  MathFinLib.girsanov_of_novikov
+  (statement := /-- Let $\theta$ be predictable for the natural filtration of a Brownian motion
+  $B$ with $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds)<\infty$, $\theta$ in $L^2$ on $[0,T]$.
+  Under $Q=Z_T\,\mu$, $Z_T$ the Doléans density of $-\theta$, the drift-corrected process
+  $B+\int_0^{\cdot\wedge T}\theta\,ds$ is a pre-Brownian motion for the natural filtration of $B$
+  on all of $[0,\infty)$. The measure depends on $T$. Bounded $\theta$ is the special case
+  `Btheta_isFilteredPreBrownian_predictable_of_bdd`. -/)]
+  MathFinLib.isFilteredPreBrownian_of_novikov
 
 attribute [blueprint "thm:girsanov-continuous-emm"
   (title := "Girsanov EMM from the Itô tower")
@@ -755,7 +745,7 @@ attribute [blueprint "thm:girsanov-continuous-emm"
   $Q \approx \mu$ and the discounted price $S_0\exp(\sigma B^\theta_t - \tfrac12\sigma^2 t)$,
   $B^\theta = B + \int_0^{\cdot}\theta\,ds$, is a $Q$-martingale on $[0,T]$: the continuous-time
   equivalent martingale measure is derived from the Itô integral, not the Wald exponential alone.
-  The martingale property is the exponential-martingale field of `thm:novikov-girsanov` at
+  The martingale property is the exponential-martingale field of `thm:girsanov-brownian-characterisation` at
   $a = \sigma$. That $t \mapsto Z_t$ is a martingale is not stated. -/)]
   MathFinLib.discounted_isEMM_of_novikov
 
@@ -824,6 +814,15 @@ attribute [blueprint "thm:levy-characterization"
   martingale, not that a quadratic variation process $\langle M\rangle$ equals $t$: no
   quadratic variation is constructed for a general continuous local martingale. -/)]
   MathFinLib.LevyCharacterization.isBrownianReal_of_localMartingale
+
+attribute [blueprint "thm:unit-integrand-brownian"
+  (title := "A unit integrand gives a Brownian motion")
+  (uses := ["thm:levy-characterization", "thm:bracket-compensator", "def:ito-integral-clm"])
+  (statement := /-- If $\varphi$ is predictable with $\varphi^2=1$ almost everywhere on $[0,T]$,
+  the Itô integral $\int\varphi\,dB$ against a Brownian motion with continuous paths has a
+  continuous version on $[0,T]$ that extends to a filtered pre-Brownian motion for the
+  null-augmented filtration of $B$. -/)]
+  MathFinLib.exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one
 
 attribute [blueprint "thm:local-martingale-iff-zero-drift"
   (title := "A drift plus a local martingale is a local martingale iff the drift vanishes")
@@ -1261,6 +1260,15 @@ attribute [blueprint "thm:change-of-numeraire"
   to $Q$ (`numeraireMeasure_isEquivProbMeasure`). A pricing identity at one date; no dynamics. -/)]
   MathFinLib.changeOfNumeraire
 
+attribute [blueprint "thm:numeraire-invariance"
+  (title := "Numéraire invariance of the pricing measure")
+  (uses := ["def:pricing-measure", "thm:change-of-numeraire"])
+  (statement := /-- If $Q$ prices the market up to $T$, $N$ is positive and adapted, both
+  numéraires have deterministic initial values and $N_{t\wedge T}/B_{t\wedge T}$ is a
+  $Q$-martingale, then the numéraire measure prices the market quoted in units of $N$ up to $T$.
+  A payment dated and observed by $T$ has one price in the two numéraires. -/)]
+  MathFinLib.Market.IsPricingMeasure.withNumeraire
+
 attribute [blueprint "thm:one-date-market"
   (title := "The one-date market and its pricing measures")
   (statement := /-- The market with one asset, quoted at $s_0e^{rt}$ before a date $\tau$ and at a
@@ -1589,6 +1597,14 @@ attribute [blueprint "thm:forward-measure"
   S_0e^{rT}$ (`forwardMeasure_expected_spot`): the forward price is the expected spot under
   the forward measure. -/)]
   MathFinLib.forwardMeasure_price
+
+attribute [blueprint "thm:forward-measure-market"
+  (title := "The forward measure prices the market in bond units")
+  (uses := ["def:pricing-measure", "thm:numeraire-invariance", "thm:forward-measure"])
+  (statement := /-- With a money account starting at $1$ and a positive bond paying $1$ at $T$
+  whose deflated price is a $Q$-martingale up to $T$, the bond costs $E^Q[1/B_T]$ and the
+  $T$-forward measure prices the market quoted in bond units up to $T$. -/)]
+  MathFinLib.Market.IsPricingMeasure.forwardMeasure
 
 attribute [blueprint "thm:static-parity"
   (title := "Static parity")
@@ -2834,23 +2850,24 @@ attribute [blueprint "thm:merton-risk-neutral-drift"
   MathFinLib.JumpDiffusionProcess.martingale_iff
 
 attribute [blueprint "thm:variance-swap-jump-bias"
-  (title := "Variance swap and the log contract")
-  (statement := /-- At the compensated drift, the Demeterfi–Derman–Kamal–Zou log contract on
-  the forward, scaled as a variance rate, has expected payoff $\sigma^2 +
-  2\Lambda\,\mathbb{E}[e^J - 1 - J]$ under the jump-diffusion increment law (jump law with
-  $\mathbb{E}[e^J] < \infty$ and exponential moments near $0$). Without jumps it is
-  $\sigma^2$, the Black–Scholes fair strike. -/)]
-  MathFinLib.jumpDiffusion_logContract
+  (title := "The variance swap strip and the jump bias")
+  (uses := ["thm:model-free-variance", "thm:jump-diffusion-market"])
+  (statement := /-- In the jump-diffusion market under the Merton pricing measure ($\sigma \ne 0$,
+  exponential moments near $0$ and at $1$) the strip quotes
+  $\sigma^2 + 2\Lambda E[e^J - 1 - J]$ per unit time, and exceeds the variance of the log-return
+  per unit time, $\sigma^2 + \Lambda E[J^2]$, by $2\Lambda E[e^J - 1 - J - J^2/2]$, which vanishes
+  without jumps. -/)]
+  MathFinLib.JumpDiffusion.varianceSwap_strip_sub_variance
 
 attribute [blueprint "thm:jump-diffusion-mixing"
-  (title := "Merton's jump-diffusion formula")
-  (statement := /-- For a jump-diffusion whose Poisson jump count is independent of the
-  Gaussian driver and of the i.i.d. jump sizes, the discounted expected call payoff is the
-  Black–Scholes price averaged over the jump part $-\kappa + \sum_{i<N} J_i$. Consequently the
-  Merton call price dominates the Black–Scholes price at the diffusion volatility, for every
-  intensity, mean jump size $k > -1$ and jump volatility (`bsCallFormula_le_mertonCallFormula`).
-  -/)]
-  MathFinLib.JumpDiffusionHyp.call_eq_integral_bsCallFormula
+  (title := "Merton's formula")
+  (uses := ["thm:jump-diffusion-market"])
+  (statement := /-- In the one-date jump-diffusion market with any physical drift, the Merton
+  pricing measure (compensated drift) prices the European call at the Poisson mixture of
+  Black--Scholes prices for the jump law, and the discounted expected payoff of every realisation
+  of the model (the mixing formula) is that price. The Esscher measures of
+  \ref{thm:jump-diffusion-price} give the same mixture for tilted characteristics. -/)]
+  MathFinLib.JumpDiffusionHyp.integral_call_eq_price_market
 
 attribute [blueprint "thm:jump-diffusion-incompleteness"
   (title := "Incompleteness of jump-diffusion markets")
@@ -3074,6 +3091,15 @@ attribute [blueprint "thm:hull-white-bond-option"
   discounted payoff (`value_caplet_hullWhite`). The lognormality that `thm:black76-caplet` assumes
   is derived here. -/)]
   MathFinLib.Contracts.value_bondPut_hullWhite
+
+attribute [blueprint "thm:jamshidian-swaption"
+  (title := "Jamshidian: a Hull--White swaption is a portfolio of bond puts")
+  (uses := ["thm:hull-white-bond-option"])
+  (statement := /-- In the Hull--White model, for payment dates after the expiry and $K\delta \ge 0$,
+  exactly one short rate $r^*$ puts the coupon bond at par, and the payer swaption is worth
+  $\sum_i c_i$ puts on $P(T_0,T_i)$ struck at $P(T_0,T_i;r^*)$, with $c_i = K\delta$ before the last
+  date and $1 + K\delta$ at it. -/)]
+  MathFinLib.Contracts.value_payerSwaption_hullWhite
 
 attribute [blueprint "thm:black-swaption"
   (title := "Black's swaption formula")
@@ -3470,14 +3496,11 @@ attribute [blueprint "thm:static-replication"
 
 attribute [blueprint "thm:model-free-variance"
   (title := "Model-free implied variance as a $1/K^2$ strip of options")
-  (statement := /-- In a market with unit numéraire, let $Q$ be a pricing measure up to $T$ under
-  which the asset is positive, with forward $F = E_Q[S_T]$, and suppose the strip
-  $K \mapsto P(K)/K^2$ on $(0, F]$ and $K \mapsto C(K)/K^2$ on $(F, \infty)$ of the market's put and
-  call prices is integrable. Then $\log S_T$ is $Q$-integrable and
-  $E_Q[\log(F/S_T)] = \int_0^F P(K)K^{-2}\,dK + \int_F^\infty C(K)K^{-2}\,dK$, so the fair
-  variance $(2/T)E_Q[\log(F/S_T)]$ is the strip, for every model of the asset. Zero rates (unit
-  numéraire); the strip is integrable exactly when the log contract has a finite price. -/)]
-  MathFinLib.Market.IsPricingMeasure.integral_log_eq_strip
+  (statement := /-- With the numéraire $e^{rt}$, let $Q$ be a pricing measure up to $T$ under which
+  the asset is positive, with forward $F = E_Q[S_T]$, and suppose the strips of put and call prices
+  weighted by $1/K^2$ are integrable. Then
+  $E_Q[\log(F/S_T)] = e^{rT}(\int_0^F P(K)K^{-2}\,dK + \int_F^\infty C(K)K^{-2}\,dK)$. -/)]
+  MathFinLib.Market.IsPricingMeasure.integral_log_eq_strip_of_numeraire_exp
 
 attribute [blueprint "thm:carr-lee-moment"
   (title := "Lee's moment formula for implied variance at large strikes")
@@ -3974,16 +3997,13 @@ attribute [blueprint "thm:finite-dynamic-log-numeraire"
 -- ===== choice/equilibrium: Equilibrium =====
 
 attribute [blueprint "thm:capm-equilibrium"
-  (title := "CAPM beta relation, given tangency of the market portfolio")
-  (statement := /-- For square-integrable returns $R_i$ and the market return $R_M = \sum_k w_kR_k$,
-  if the excess expected returns $\mu_i - r_f$ meet the tangency cross-product condition against
-  the covariances $\mathrm{Cov}(R_i, R_M)$ and $\mathrm{Var}(R_M) \ne 0$, every asset's excess
-  return is its beta times the market's: $\mu_i - r_f = \beta_i (\mu_M - r_f)$ with $\beta_i =
-  \mathrm{Cov}(R_i, R_M) / \mathrm{Var}(R_M)$ (for a general matrix $\Sigma$, $\beta_i =
-  (\Sigma w_M)_i / w_M^\top \Sigma w_M$: `CAPM_from_market_equilibrium`).
-  The tangency condition is the hypothesis: that it follows from market clearing of optimising
-  investors is not proved. -/)]
-  MathFinLib.capm_from_market_equilibrium_covariance
+  (title := "CAPM from market clearing")
+  (statement := /-- Mean--variance investors with risk tolerances $t_k>0$ and a common
+  covariance matrix hold optimal positions adding up to the market portfolio $w_M$ with
+  $\mathrm{Var}(R_M)\ne0$. Then every excess return is $m_i = \beta_i\,(w_M\cdot m)$ with
+  $\beta_i=\mathrm{Cov}(R_i,R_M)/\mathrm{Var}(R_M)$; the excess returns are
+  $\Sigma w_M/\sum_k t_k$. -/)]
+  MathFinLib.capm_of_market_clearing
 
 attribute [blueprint "thm:single-index-variance-by-beta"
   (title := "Single-index variance decomposition by portfolio beta")
@@ -4127,13 +4147,13 @@ attribute [blueprint "def:market-upper-price" (title := "The upper market price"
   nonempty and bounded above for the supremum to give an upper price. -/)]
   MathFinLib.Market.superPrice
 
-attribute [blueprint "thm:superhedging-coherent"
-  (title := "The superhedging price is a coherent risk measure")
-  (statement := /-- In the one-period finite-state market with a martingale probability vector, and
-  for a reference measure charging every state, the superhedging price of a claim, read as a
-  loss, is monotone, cash-invariant, positively homogeneous and subadditive. The equality with
-  the supremum of the martingale prices is `thm:superhedging-duality`. -/)]
-  MathFinLib.isCoherentRiskMeasure_superhedgingPrice
+attribute [blueprint "thm:market-upper-price-coherent"
+  (title := "The upper market price is a coherent risk measure")
+  (uses := ["def:market-upper-price", "def:coherent-risk-measure"])
+  (statement := /-- On a finite state space, with a reference measure charging every state and a
+  nonempty family of pricing measures, the upper price of a contract is a coherent risk measure
+  of its deflated payoff. -/)]
+  MathFinLib.Market.exists_coherentRisk_eq_superPrice
 
 attribute [blueprint "thm:superhedging-duality"
   (title := "Superhedging duality, one period and finitely many states")
@@ -4142,6 +4162,23 @@ attribute [blueprint "thm:superhedging-duality"
   martingale probability vectors $q$. The supremum is over all martingale probability vectors,
   which may vanish on states, and whether it is attained is not claimed. -/)]
   MathFinLib.superhedgingPrice_isLUB
+
+attribute [blueprint "thm:hedged-coherent-risk-duality"
+  (title := "Coherent risk after hedging is a supremum over pricing scenarios")
+  (uses := ["thm:coherent-risk-representation", "def:finite-gain-pricing"])
+  (statement := /-- On a finite state space, for a coherent risk measure $\rho$ and a linear
+  space $G$ of zero-cost gains, if some representing vector of $\rho$ gives every gain mean zero
+  then $\inf_{g\in G}\rho(H-g)$ is the largest $E_q[H]$ over those vectors; otherwise it is
+  not bounded below. Attainment of the infimum is not claimed. -/)]
+  MathFinLib.isGreatest_hedgedRisk
+
+attribute [blueprint "thm:hedged-expected-shortfall"
+  (title := "Hedged expected shortfall is a good-deal price")
+  (uses := ["thm:hedged-coherent-risk-duality", "thm:expected-shortfall-coherent"])
+  (statement := /-- On a finite probability space, if some pricing vector has density at most
+  $(1-\alpha)^{-1}$, the least $\mathrm{ES}_\alpha(H-g)$ is the largest $E_q[H]$ over the
+  pricing vectors with that cap. -/)]
+  MathFinLib.isGreatest_hedgedRisk_expectedShortfall
 
 attribute [blueprint "thm:market-grid-superhedging"
   (title := "Superhedging duality on a one-period market grid")
@@ -4376,6 +4413,24 @@ attribute [blueprint "def:law-invariant"
   measures, expectiles and the entropic risk measure are law invariant. -/)]
   MathFinLib.IsLawInvariant
 
+attribute [blueprint "thm:law-invariant-gaussian-portfolio"
+  (title := "Gaussian losses: every law-invariant homogeneous risk measure is mean plus deviation")
+  (uses := ["def:law-invariant"])
+  (statement := /-- Let $\rho$ be law invariant, cash additive and positively homogeneous, with
+  value $\kappa$ on standard normal losses. For a jointly Gaussian vector $X$, singular covariance
+  included, $\rho(w\cdot X) = w\cdot E X + \kappa\sqrt{w^\top\Sigma w}$. Value-at-risk and expected
+  shortfall are instances; for $\kappa>0$ minimising $\rho$ at a fixed mean is minimising
+  variance. -/)]
+  MathFinLib.IsLawInvariant.portfolio_gaussian
+
+attribute [blueprint "thm:comonotone-worst-case"
+  (title := "The comonotone coupling is the worst case for expected shortfall")
+  (uses := ["def:copula", "def:expected-shortfall", "thm:expected-shortfall-coherent"])
+  (statement := /-- For integrable margins $\mu,\nu$ and $\alpha\in(0,1)$, the largest
+  $\mathrm{ES}_\alpha(X+Y)$ over all couplings is $\mathrm{ES}_\alpha(\mu)+\mathrm{ES}_\alpha(\nu)$,
+  attained by the comonotonicity copula pushed through the two quantile functions. -/)]
+  MathFinLib.isGreatest_expectedShortfall_add
+
 attribute [blueprint "def:value-at-risk"
   (title := "Value-at-risk")
   (statement := /-- $\mathrm{VaR}_\alpha(X) = \inf\{x \mid \alpha \le P(X \le x)\}$, the
@@ -4538,43 +4593,6 @@ attribute [blueprint "thm:expected-shortfall-perfect-hedge"
   minimum-variance weight $\sigma_2/(\sigma_1+\sigma_2)$. The portfolio loss is then
   constant almost surely. No Gaussian assumption is needed. -/)]
   MathFinLib.isMinOn_expectedShortfall_iff_of_perfect_anticorr
-
-attribute [blueprint "thm:gaussian-markowitz-es"
-  (title := "Markowitz conditions for Gaussian portfolio expected shortfall")
-  (statement := /-- For jointly Gaussian losses $X_i$, at every $\alpha \in (0,1)$,
-  a fully invested portfolio $L_w=\sum_i w_iX_i$ of fixed mean minimizes expected
-  shortfall on the set with that budget and mean if and only if
-  $\operatorname{Cov}(X_i,L_w)=\lambda_1+\lambda_2 E[X_i]$ for every asset and some
-  $\lambda_1,\lambda_2$. The separate VaR result
-  `isMinOn_valueAtRisk_iff_lagrangian_FOC` holds for $\alpha \in (1/2,1)$. -/)]
-  MathFinLib.isMinOn_expectedShortfall_iff_lagrangian_FOC
-
-attribute [blueprint "thm:gaussian-risk-kkt-sufficiency"
-  (title := "Mean–variance KKT conditions for Gaussian risk")
-  (statement := /-- For jointly Gaussian losses $X_i$, let $w$ satisfy stationarity,
-  dual feasibility and complementary slackness for the quadratic objective
-  $\sum_i w_i E[X_i]+(t/2) w^\top\Sigma w$, $t\ge0$, on a set of linear inequalities.
-  If $t\sqrt{w^\top\Sigma w}$ equals the standard normal expected shortfall at
-  $\alpha\in(0,1)$, the expected shortfall of $w$ is at most that of every feasible
-  portfolio. Feasibility of $w$ makes it a global minimizer. The separate theorem
-  `valueAtRisk_portfolio_le_of_kkt` uses the normal quantile at $\alpha \in (1/2,1)$. -/)]
-  MathFinLib.expectedShortfall_portfolio_le_of_kkt
-
-attribute [blueprint "thm:equicorrelated-gaussian-es-minimum"
-  (title := "Equal weights minimize expected shortfall under equicorrelation")
-  (statement := /-- For a nonempty set of jointly Gaussian losses of common mean, common
-  variance $v$ and common pairwise covariance $\rho v$ with $\rho\le1$, the equal-weight
-  portfolio minimizes expected shortfall among fully invested portfolios at every
-  $\alpha\in(0,1)$. -/)]
-  MathFinLib.isMinOn_expectedShortfall_equal_weight_equicorrelated
-
-attribute [blueprint "thm:gaussian-expected-shortfall-hedge"
-  (title := "The Gaussian expected-shortfall hedge ratio")
-  (statement := /-- If the exposure $Y$ and the hedge instrument $Z$ are jointly Gaussian
-  with $E[Z]=0$ and $\operatorname{Var}(Z)\ne0$, then the regression hedge ratio
-  $\operatorname{Cov}(Y,Z)/\operatorname{Var}(Z)$ minimizes expected shortfall of $Y-hZ$
-  over all $h\in\mathbb R$ at each $\alpha\in(0,1)$. -/)]
-  MathFinLib.isMinOn_expectedShortfall_hedged_beta
 
 attribute [blueprint "thm:var-not-subadditive"
   (title := "Value-at-risk is not subadditive")
@@ -4778,6 +4796,14 @@ attribute [blueprint "thm:embedded-ruin-bound"
   $\lambda(\mathbb E[e^{R X_0}]-1)=cR$, the probability that
   $u+\sum_{k<n}(cT_k-X_k)<0$ for some $n\ge 0$ is at most $e^{-Ru}$. -/)]
   MathFinLib.cramerLundberg_embedded_ruin_le
+
+attribute [blueprint "thm:ruin-bound-entropic"
+  (title := "Ruin bound at nonpositive entropic risk")
+  (uses := ["thm:entropic-risk-certainty-equivalent"])
+  (statement := /-- For an i.i.d. surplus walk and $R>0$ with $e^{-RY_0}$ integrable, if the
+  entropic risk of the loss $-Y_0$ at aversion $R$ is at most $0$ then
+  $P(\text{ruin})\le e^{-Ru}$. -/)]
+  MathFinLib.lundberg_inequality_of_entropicRisk_nonpos
 
 attribute [blueprint "thm:lundberg-ruin-bound"
   (title := "Lundberg ruin bound")
