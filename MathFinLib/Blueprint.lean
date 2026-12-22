@@ -4008,8 +4008,8 @@ attribute [blueprint "thm:finite-dynamic-log-numeraire"
 attribute [blueprint "thm:capm-equilibrium"
   (title := "CAPM from market clearing")
   (statement := /-- Mean--variance investors with risk tolerances $t_k>0$ and a common
-  covariance matrix hold optimal positions adding up to the market portfolio $w_M$ with
-  $\mathrm{Var}(R_M)\ne0$. Then every excess return is $m_i = \beta_i\,(w_M\cdot m)$ with
+  covariance matrix of square-integrable returns hold optimal positions adding up to the market
+  portfolio $w_M$ with $\mathrm{Var}(R_M)\ne0$. Then every excess return is $m_i = \beta_i\,(w_M\cdot m)$ with
   $\beta_i=\mathrm{Cov}(R_i,R_M)/\mathrm{Var}(R_M)$; the excess returns are
   $\Sigma w_M/\sum_k t_k$. -/)]
   MathFinLib.capm_of_market_clearing

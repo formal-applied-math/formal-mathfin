@@ -165,7 +165,7 @@
       "id": "mf-superhedging-emm-bound",
       "name": "Fundamental Superhedging Bound",
       "domain": "mathematical_finance",
-      "description": "In a finite-state one-period market with excess-return matrix z, every martingale probability vector q (q ≥ 0, Σq = 1, every asset's excess return q-fair), in particular every equivalent martingale measure, prices a claim at most any of its super-replication costs: Σ_n q n Y n ≤ x whenever x plus some portfolio dominates Y in every state. The superhedging duality equality (superhedging price = supremum of EMM prices) is not proved.",
+      "description": "In a finite-state one-period market with excess-return matrix z, every martingale probability vector q (q ≥ 0, Σq = 1, every asset's excess return q-fair), in particular every equivalent martingale measure, prices a claim at most any of its super-replication costs: Σ_n q n Y n ≤ x whenever x plus some portfolio dominates Y in every state. This entry is one inequality; the duality (superhedging price = supremum over the martingale probability vectors) is mf-superhedging-duality.",
       "code": {
         "lean": "import MathFinLib.Pricing.SuperhedgingDuality\n\nopen scoped BigOperators\n\n/-- **Fundamental superhedging bound.** For an excess-return matrix `z`, any martingale\n    probability vector `q` (`q ≥ 0`, `∑ q = 1`, every asset `q`-fair; in particular any\n    equivalent martingale measure) and any cost-`x` portfolio `θ` super-replicating the claim\n    `Y`, the `q`-price of `Y` is at most `x`. Re-exports `MathFinLib.emm_le_superReplication`. -/\ntheorem superhedging_emm_bound {M N : ℕ} (z : Fin M → Fin N → ℝ) (Y : Fin N → ℝ)\n    {q : Fin N → ℝ} (hq : q ∈ MathFinLib.martingaleProbVectors z) {x : ℝ} {θ : Fin M → ℝ}\n    (hsr : MathFinLib.SuperReplicates z Y x θ) :\n    ∑ n, q n * Y n ≤ x :=\n  MathFinLib.emm_le_superReplication z Y hq hsr\n"
       },
@@ -530,7 +530,7 @@
       "id": "mf-superhedging-bounded-below",
       "name": "Super-Replication Costs Are Bounded Below by an EMM Price",
       "domain": "mathematical_finance",
-      "description": "In a finite-state one-period market with at least one state and no arbitrage, there is a strictly positive martingale probability vector q (an equivalent martingale measure) such that, for every claim Y, every super-replication cost x (x plus some portfolio dominating Y in every state) is at least the q-price Σ_n q n Y n. So no claim's superhedging price is −∞. The superhedging duality equality (superhedging price = supremum of EMM prices) is not proved.",
+      "description": "In a finite-state one-period market with at least one state and no arbitrage, there is a strictly positive martingale probability vector q (an equivalent martingale measure) such that, for every claim Y, every super-replication cost x (x plus some portfolio dominating Y in every state) is at least the q-price Σ_n q n Y n. So no claim's superhedging price is −∞. This entry is one inequality; the duality (superhedging price = supremum over the martingale probability vectors) is mf-superhedging-duality.",
       "code": {
         "lean": "import MathFinLib.Pricing.SuperhedgingDuality\n\nopen scoped BigOperators\n\n/-- **Under no arbitrage, one EMM price bounds every super-replication cost from below.**\n    Re-exports `MathFinLib.exists_pos_price_le_superReplication`. -/\ntheorem superhedging_bounded_below_of_no_arbitrage {M N : ℕ} [NeZero N]\n    (z : Fin M → Fin N → ℝ) (hNA : ¬ MathFinLib.HasArbitrageMultiState z) :\n    ∃ q ∈ MathFinLib.martingaleProbVectors z, (∀ n, 0 < q n) ∧\n      ∀ (Y : Fin N → ℝ) (x : ℝ) (θ : Fin M → ℝ),\n        MathFinLib.SuperReplicates z Y x θ → ∑ n, q n * Y n ≤ x :=\n  MathFinLib.exists_pos_price_le_superReplication z hNA\n"
       },
@@ -545,7 +545,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.exists_pos_price_le_superReplication (MathFinLib/Pricing/SuperhedgingDuality.lean). SCOPE: composes the multi-state FTAP's backward direction (hasEMM_multi_of_not_hasArbitrage) with emm_le_superReplication. Not proved: the reverse inequality / superhedging duality equality, which needs closedness of the finitely generated super-replication cone (absent from Mathlib at this pin); nonemptiness of the set of super-replication costs is not stated."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.exists_pos_price_le_superReplication (MathFinLib/Pricing/SuperhedgingDuality.lean). SCOPE: composes the multi-state FTAP's backward direction (hasEMM_multi_of_not_hasArbitrage) with emm_le_superReplication. The duality equality is the separate entry mf-superhedging-duality; nonemptiness of the set of super-replication costs is not stated."
       }
     },
     {

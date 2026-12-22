@@ -4700,7 +4700,7 @@ path continuity. Each derives from primitives zero start, `N(0, t − s)` increm
 is the level at which these entries assume Brownian motion for `B` itself (`IsPreBrownianReal` or
 `IsFilteredPreBrownian`), and `bm-prop-5.1.2` counts `IsPreBrownianReal` as a Brownian motion
 modulo continuity. Each description says that path continuity is not stated. `sc-thm-9.1.8`, the
-general case under Novikov's condition, stays `reduced_core`.
+general case under Novikov's condition, stayed `reduced_core` then and is `full` since 2026-12-10.
 
 Seven structure entries encoded "independent increments" the same pairwise way, and each now uses
 `HasIndepIncrements`: the definitions `bm-def-5.1.1` (Brownian motion) and `cv-poisson-def`

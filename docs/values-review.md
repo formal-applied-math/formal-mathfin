@@ -139,6 +139,44 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-22 — corpus 1347, modules 1541 — one theorem per idea across the tree
+
+Three independent reviews, for the mathematics, the architecture and the sources, covered the 17
+entries, the four modules and the seven worked applications added after the previous record,
+together with the nodes that were joined, moved and folded. The findings below were fixed on this
+branch unless they appear under next work.
+
+- **Mathematical quality.** Risk after hedging has one duality: the least coherent risk over a
+  space of zero-cost gains is the largest expected loss over the laws that both price the gains and
+  represent the risk measure (`hedgedRisk`). Superhedging is its worst case, and the private
+  separation argument that superhedging had is gone.
+- **Mathlib and BrownianMotion.** The bounded Girsanov theorems were proved beside the Novikov
+  ones. They are now instances. Two lemmas that only restated others were deleted.
+- **Proof economy.** Integrability of a discounted bond put was argued in the swaption theorem and
+  again in its example. It is one lemma (`HasBondPrice.integrable_discount_mul_bondPut`).
+- **Architecture.** The value-at-risk and expected-shortfall optimality theorems follow from one
+  statement about any functional equal to the mean plus a multiple of the deviation. The hedge
+  ratio in the example is a library theorem for every such risk measure.
+- **First principles.** Those optimality theorems assumed Gaussian losses and used only finite
+  variance. The dividend price under a new numéraire assumed four conditions beyond the one it
+  needs: the ratio of the numéraires is a martingale. The CAPM derives the tangency it used to
+  assume.
+- **Lean idiom.** Jamshidian's decomposition is a fact about antitone functions
+  (`max_sub_sum_eq_sum_max_sub`), stated with no model. The Hull–White swaption applies it.
+- **Concept clarity.** Two Girsanov entries said path continuity is proved for every pre-Brownian
+  motion. It is proved when the paths of `B` are almost surely continuous. The Picard bound was
+  stated for the norm and holds for its square. Two superhedging entries still called the duality
+  unproved. Section numbers in McNeil, Frey and Embrechts and in Brigo and Mercurio were corrected.
+- **Elegance and public use.** The swaption example was struck where its lower bound was zero. It
+  is now struck at 3 %. The hedge example says for which risk measures its ratio is optimal.
+
+### Next work in order
+
+1. Hedged risk over a cone of gains, the upper price as a named risk measure, and coherence of the
+   superhedging price from the duality alone. [#869]
+2. The elliptical case, order lemmas with no user, and one statement of the shifted Brownian
+   motion. [#870]
+
 ## 2026-12-22 — corpus 1330, modules 1537 — quoted claims, attainability and discrete hedging
 
 Three independent reviews covered the 19 entries, the new modules and the 17 worked
