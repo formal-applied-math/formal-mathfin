@@ -65,6 +65,18 @@ instance (T : ℝ≥0) : IsFiniteMeasure (timeMeasureT T) := by
     ItoIntegralL2.timeMeasure_Ioc]
   exact ENNReal.ofReal_lt_top
 
+/-- Almost every date of the time measure on `(0, T]` is strictly before `T`. -/
+theorem ae_lt_timeMeasureT (T : ℝ≥0) : ∀ᵐ t ∂timeMeasureT T, t < T := by
+  have hnull : timeMeasureT T {T} = 0 := le_antisymm
+    ((Measure.restrict_le_self (s := Set.Ioc 0 T) ({T} : Set ℝ≥0)).trans_eq
+      (ItoIntegralL2.timeMeasure_singleton T)) bot_le
+  have hne : ∀ᵐ t ∂timeMeasureT T, t ≠ T := by
+    rw [ae_iff]
+    simpa using hnull
+  filter_upwards [ae_restrict_mem (μ := ItoIntegralL2.timeMeasure)
+    (measurableSet_Ioc (a := 0) (b := T)), hne] with t ht hne
+  exact ht.2.lt_of_ne hne
+
 /-- Time–probability product measure restricted to the predictable sigma algebra. -/
 def trimMeasureT (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :=
   ((timeMeasureT T).prod μ).trim ℱ.predictable_le_prod

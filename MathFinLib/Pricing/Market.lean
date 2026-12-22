@@ -58,8 +58,8 @@ rates models is the price at `t` of one unit paid at `T`
 Changing the numéraire changes the measure and not the price: the market with numéraire `N`
 in place of `B` prices a payment at `T` under the numéraire measure `Q^N` exactly as the original
 market does under `Q` (`price_pay_withNumeraire`, the change-of-numéraire theorem
-`changeOfNumeraire` read through the price). That `Q^N` is a pricing measure of the new market is
-not proved here.
+`changeOfNumeraire` read through the price). When `N / B` is a `Q`-martingale, `Q^N` is a pricing
+measure of the new market (`Market.IsPricingMeasure.withNumeraire`).
 
 On a finite sample space the price of a single payment is `statePricePricing` with the state
 prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), non-negative for every
@@ -115,8 +115,13 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
 * `Market.priceₗ`: the price as a linear map on the classes of contracts up to static equivalence
   with integrable deflated present value.
 * `Market.price_eq_of_map_observation_eq`: law invariance of the price.
+* `Market.deflator_mul_priceAt` recovers the conditional value of the deflated cash flows.
 * `Market.integral_deflator_mul_priceAt`: the deflated price at `t` averages to the price.
-* `Market.price_pay_withNumeraire`: the price is invariant under the change of numéraire.
+* `Market.IsPricingMeasure.withNumeraire`: if `N / B` is a martingale, the numéraire measure
+  prices the market with numéraire `N`.
+* `Market.price_pay_withNumeraire_of_le`: a payment known at its date `t ≤ T` has the same price in
+  the two markets; `Market.price_pay_withNumeraire` is the payment at `T` of any observations, which
+  needs no martingale property.
 * `Market.price_pay_eq_statePricePricing`: on a finite sample space the price of a payment is
   state-price pricing, with non-negative state prices (`Market.statePrice_nonneg`).
 
@@ -525,16 +530,26 @@ noncomputable def priceAt (M : Market ι Ω) (Q : Measure Ω) (t : ℝ≥0) (c :
   fun ω ↦ Q[fun ω' ↦ c.pathPV (fun s ↦ M.deflator s ω') (scenarioAt M.asset ω') | M.𝓕 t] ω
     / M.deflator t ω
 
+/-- A conditional contract price is observable at the pricing date. -/
+lemma measurable_priceAt (M : Market ι Ω) (Q : Measure Ω) (t : ℝ≥0) (c : Contract ι) :
+    Measurable[M.𝓕 t] (M.priceAt Q t c) :=
+  stronglyMeasurable_condExp.measurable.div (M.stronglyMeasurable_deflator t).measurable
+
+/-- Deflating a date-`t` contract value recovers the conditional expectation
+of its deflated cash flows, pointwise for the chosen version. -/
+theorem deflator_mul_priceAt (M : Market ι Ω) (Q : Measure Ω) (t : ℝ≥0)
+    (c : Contract ι) (ω : Ω) :
+    M.deflator t ω * M.priceAt Q t c ω =
+      Q[fun ω' ↦ c.pathPV (fun s ↦ M.deflator s ω') (scenarioAt M.asset ω') | M.𝓕 t] ω := by
+  rw [priceAt]
+  field_simp [(M.deflator_pos t ω).ne']
+
 /-- **The deflated price at `t` averages to the price**:
 `𝔼_Q[(N 0 / N t) · price_t c] = price c`, by the tower property (`integral_condExp`). -/
 theorem integral_deflator_mul_priceAt (M : Market ι Ω) (Q : Measure Ω) [IsFiniteMeasure Q]
     (t : ℝ≥0) (c : Contract ι) :
     ∫ ω, M.deflator t ω * M.priceAt Q t c ω ∂Q = M.price Q c := by
-  have h (ω : Ω) : M.deflator t ω * M.priceAt Q t c ω
-      = Q[fun ω' ↦ c.pathPV (fun s ↦ M.deflator s ω') (scenarioAt M.asset ω') | M.𝓕 t] ω := by
-    rw [priceAt]
-    field_simp [(M.deflator_pos t ω).ne']
-  simp_rw [h]
+  simp_rw [M.deflator_mul_priceAt]
   exact integral_condExp (M.𝓕.le t)
 
 /-! ### Change of numéraire -/
@@ -572,6 +587,186 @@ theorem price_pay_withNumeraire [Nonempty Ω] (M : Market ι Ω) (Q : Measure Ω
         refine integral_congr_ae (.of_forall fun ω ↦ ?_)
         simp only [deflator, hB₀]
         ring
+
+/-! ### Change of numéraire by a martingale: the new market's pricing measure
+
+A positive adapted `N` whose ratio `N / B` to the numéraire `B` of `M` is a `Q`-martingale up to
+`T`, such as a traded asset under a pricing measure, is a numéraire of the same market: the
+measure `Q^N` of density `(N T · b₀) / (n₀ · B T)` prices the market with numéraire `N`, and a
+payment at a date `t ≤ T` that is known at `t` has the same price in the two. -/
+
+section Numeraire
+
+variable {M : Market ι Ω} {T t : ℝ≥0} {Q : Measure Ω} {N : ℝ≥0 → Ω → ℝ} {b₀ n₀ : ℝ}
+
+/-- **The density process of the numéraire measure** `(N t · b₀) / (n₀ · B t)`, frozen at `T`, is
+a `Q`-martingale when `N / B` is one. -/
+theorem martingale_numeraireDensity
+    (hmart : Martingale (fun t ω ↦ N (min t T) ω / M.numeraire (min t T) ω) M.𝓕 Q) (b₀ n₀ : ℝ) :
+    Martingale (fun t ω ↦ N (min t T) ω * b₀ / (n₀ * M.numeraire (min t T) ω)) M.𝓕 Q := by
+  convert hmart.smul (b₀ / n₀) using 1
+  funext t ω
+  simp only [Pi.smul_apply, smul_eq_mul]
+  ring
+
+variable [IsFiniteMeasure Q] (hN : ∀ t ω, 0 < N t ω) (hNa : StronglyAdapted M.𝓕 N)
+  (hB₀ : ∀ ω, M.numeraire 0 ω = b₀) (hN₀ : ∀ ω, N 0 ω = n₀)
+  (hmart : Martingale (fun t ω ↦ N (min t T) ω / M.numeraire (min t T) ω) M.𝓕 Q)
+include hN hB₀ hN₀ hmart
+
+/-- On the information at `t ≤ T` the numéraire measures of the dates `t` and `T` agree. -/
+theorem trim_numeraireMeasure (ht : t ≤ T) :
+    (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀).trim (M.𝓕.le t) =
+      (numeraireMeasure Q (M.numeraire t) (N t) b₀ n₀).trim (M.𝓕.le t) := by
+  have hpos (s : ℝ≥0) (ω : Ω) : 0 ≤ N s ω * b₀ / (n₀ * M.numeraire s ω) :=
+    div_nonneg (mul_nonneg (hN s ω).le (hB₀ ω ▸ M.numeraire_pos 0 ω).le)
+      (mul_nonneg (hN₀ ω ▸ hN 0 ω).le (M.numeraire_pos s ω).le)
+  have h := trim_withDensity_ofReal_of_martingale (martingale_numeraireDensity hmart b₀ n₀) ht
+    (fun ω ↦ hpos _ ω) (fun ω ↦ hpos _ ω)
+  simp only [min_self, min_eq_left ht] at h
+  exact h
+
+include hNa
+
+/-- **A deflated quantity known at `t` is integrable in the two markets at once.** -/
+theorem integrable_deflator_mul_withNumeraire_iff (ht : t ≤ T) {Y : Ω → ℝ}
+    (hY : StronglyMeasurable[M.𝓕 t] Y) :
+    Integrable (fun ω ↦ (M.withNumeraire N hN hNa).deflator t ω * Y ω)
+        (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀)
+      ↔ Integrable (fun ω ↦ M.deflator t ω * Y ω) Q := by
+  have htrim := trim_numeraireMeasure hN hB₀ hN₀ hmart ht
+  have hf : StronglyMeasurable[M.𝓕 t]
+      fun ω ↦ (M.withNumeraire N hN hNa).deflator t ω * Y ω :=
+    ((M.withNumeraire N hN hNa).stronglyMeasurable_deflator t).mul hY
+  have hZ : Measurable (numeraireDensity (M.numeraire t) (N t) b₀ n₀) :=
+    ((((hNa t).mono (M.𝓕.le t)).measurable.mul_const _).div
+      ((M.measurable_numeraire t).const_mul _)).ennreal_ofReal
+  refine Iff.trans (b := Integrable (fun ω ↦ (M.withNumeraire N hN hNa).deflator t ω * Y ω)
+    (numeraireMeasure Q (M.numeraire t) (N t) b₀ n₀))
+    ⟨fun h ↦ integrable_of_integrable_trim (M.𝓕.le t) (htrim ▸ h.trim (M.𝓕.le t) hf),
+      fun h ↦ integrable_of_integrable_trim (M.𝓕.le t) (htrim.symm ▸ h.trim (M.𝓕.le t) hf)⟩ ?_
+  rw [numeraireMeasure, integrable_withDensity_iff hZ (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+  refine integrable_congr (.of_forall fun ω ↦ ?_)
+  have hb : 0 < b₀ := hB₀ ω ▸ M.numeraire_pos 0 ω
+  have hn : 0 < n₀ := hN₀ ω ▸ hN 0 ω
+  have hBt := M.numeraire_pos t ω
+  have hNt := hN t ω
+  simp only [deflator, withNumeraire, numeraireDensity, hB₀, hN₀]
+  rw [ENNReal.toReal_ofReal (by positivity)]
+  field_simp
+
+/-- **A deflated quantity known at `t` has the same mean in the two markets**, integrable or not. -/
+theorem integral_deflator_mul_withNumeraire (ht : t ≤ T) {Y : Ω → ℝ}
+    (hY : StronglyMeasurable[M.𝓕 t] Y) :
+    ∫ ω, (M.withNumeraire N hN hNa).deflator t ω * Y ω
+        ∂(numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀)
+      = ∫ ω, M.deflator t ω * Y ω ∂Q := by
+  have hf : StronglyMeasurable[M.𝓕 t]
+      fun ω ↦ (M.withNumeraire N hN hNa).deflator t ω * Y ω :=
+    ((M.withNumeraire N hN hNa).stronglyMeasurable_deflator t).mul hY
+  have hZ : Measurable (numeraireDensity (M.numeraire t) (N t) b₀ n₀) :=
+    ((((hNa t).mono (M.𝓕.le t)).measurable.mul_const _).div
+      ((M.measurable_numeraire t).const_mul _)).ennreal_ofReal
+  rw [hf.integral_eq_of_trim_eq (trim_numeraireMeasure hN hB₀ hN₀ hmart ht), numeraireMeasure,
+    integral_withDensity_eq_integral_toReal_smul hZ (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+  have hb : 0 < b₀ := hB₀ ω ▸ M.numeraire_pos 0 ω
+  have hn : 0 < n₀ := hN₀ ω ▸ hN 0 ω
+  have hBt := M.numeraire_pos t ω
+  have hNt := hN t ω
+  simp only [deflator, withNumeraire, numeraireDensity, hB₀, hN₀, smul_eq_mul]
+  rw [ENNReal.toReal_ofReal (by positivity)]
+  field_simp
+
+/-- **A payment known at its date `t ≤ T` has one price in the two markets**: no integrability is
+needed, and a payment that reads an observation later than `t` is not covered (at `t = T` it is, by
+`price_pay_withNumeraire`). -/
+theorem price_pay_withNumeraire_of_le (ht : t ≤ T) (a : Payoff ι)
+    (ha : ∀ p ∈ a.obsList, p.2 ≤ t) :
+    (M.withNumeraire N hN hNa).price (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀) (.pay t a)
+      = M.price Q (.pay t a) := by
+  rw [price_contract, price_contract, Contract.value_pay, Contract.value_pay]
+  exact integral_deflator_mul_withNumeraire hN hNa hB₀ hN₀ hmart ht
+    (a.measurable_eval_of_obsList_le M.asset (fun i s ↦ (M.asset_adapted i s).measurable)
+      ha).stronglyMeasurable
+
+end Numeraire
+
+/-- **Numéraire invariance of the pricing measure.** If `Q` prices `M` up to `T`, `N` is positive
+and adapted with deterministic initial value, and `N / B` is a `Q`-martingale up to `T`, then the
+numéraire measure of density `(N T · b₀) / (n₀ · B T)` prices the market with numéraire `N`
+up to `T`. -/
+theorem IsPricingMeasure.withNumeraire {M : Market ι Ω} {T : ℝ≥0} {Q : Measure Ω}
+    (hQ : M.IsPricingMeasure T Q) {N : ℝ≥0 → Ω → ℝ} (hN : ∀ t ω, 0 < N t ω)
+    (hNa : StronglyAdapted M.𝓕 N) {b₀ n₀ : ℝ} (hB₀ : ∀ ω, M.numeraire 0 ω = b₀)
+    (hN₀ : ∀ ω, N 0 ω = n₀)
+    (hmart : Martingale (fun t ω ↦ N (min t T) ω / M.numeraire (min t T) ω) M.𝓕 Q) :
+    (M.withNumeraire N hN hNa).IsPricingMeasure T
+      (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀) := by
+  have := hQ.isProb
+  obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure Q
+  have hb : 0 < b₀ := hB₀ ω₀ ▸ M.numeraire_pos 0 ω₀
+  have hn : 0 < n₀ := hN₀ ω₀ ▸ hN 0 ω₀
+  have hint : Integrable (fun ω ↦ N T ω / M.numeraire T ω) Q := by
+    simpa only [min_self] using hmart.integrable T
+  have hmean : ∫ ω, N T ω / M.numeraire T ω ∂Q = n₀ / b₀ := by
+    have h := hmart.setIntegral_eq (zero_le (a := T)) MeasurableSet.univ
+    simpa only [min_self, min_eq_left (zero_le (a := T)), hN₀, hB₀, setIntegral_univ,
+      Measure.restrict_univ, integral_const, probReal_univ, one_smul] using h.symm
+  have hequiv := numeraireMeasure_isEquivProbMeasure (Q := Q) (BT := M.numeraire T) (NT := N T)
+    (hN T) (M.numeraire_pos T) hb hn hint hmean
+  have := hequiv.isProb
+  refine ⟨hequiv.isProb, (hequiv.ac.trim _).trans hQ.ac, hQ.ac'.trans (hequiv.ac'.trim _),
+    fun i ↦ ?_⟩
+  have hZT : Measurable fun ω ↦ N (min T T) ω * b₀ / (n₀ * M.numeraire (min T T) ω) := by
+    simp only [min_self]
+    exact (((hNa T).mono (M.𝓕.le T)).measurable.mul_const _).div
+      ((M.measurable_numeraire T).const_mul _)
+  have hZ0 : ∀ ω, 0 ≤ N (min T T) ω * b₀ / (n₀ * M.numeraire (min T T) ω) := fun ω ↦
+    div_nonneg (mul_nonneg (hN _ ω).le hb.le) (mul_nonneg hn.le (M.numeraire_pos _ ω).le)
+  have hZD : ∀ u ≤ T, (fun ω ↦ N (min u T) ω * b₀ / (n₀ * M.numeraire (min u T) ω)
+      * (M.asset i u ω / N u ω)) =ᵐ[Q] fun ω ↦ b₀ / n₀ * M.deflated i (min u T) ω := by
+    intro u hu
+    refine .of_forall fun ω ↦ ?_
+    have := (hN u ω).ne'
+    have := (M.numeraire_pos u ω).ne'
+    simp only [min_eq_left hu, deflated]
+    field_simp
+  have hmix : ∀ u ≤ T, Integrable (fun ω ↦ M.asset i u ω / N u ω
+      * (N (min T T) ω * b₀ / (n₀ * M.numeraire (min T T) ω))) Q := by
+    intro u hu
+    have hY : StronglyMeasurable[M.𝓕 u] fun ω ↦ M.asset i u ω / n₀ :=
+      ((M.asset_adapted i u).measurable.div_const _).stronglyMeasurable
+    have hM : Integrable (fun ω ↦ M.deflator u ω * (M.asset i u ω / n₀)) Q := by
+      have h := ((hQ.martingale i).integrable u).const_mul (b₀ / n₀)
+      simp only [min_eq_left hu] at h
+      refine h.congr (.of_forall fun ω ↦ ?_)
+      simp only [deflator, deflated, hB₀]
+      ring
+    have hD : Integrable (fun ω ↦ M.asset i u ω / N u ω)
+        (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀) := by
+      refine ((integrable_deflator_mul_withNumeraire_iff hN hNa hB₀ hN₀ hmart hu hY).2
+        hM).congr (.of_forall fun ω ↦ ?_)
+      have := (hN u ω).ne'
+      simp only [deflator, Market.withNumeraire, hN₀]
+      field_simp
+    have hd : Measurable fun ω ↦ ENNReal.ofReal (N T ω * b₀ / (n₀ * M.numeraire T ω)) :=
+      ((((hNa T).mono (M.𝓕.le T)).measurable.mul_const _).div
+        ((M.measurable_numeraire T).const_mul _)).ennreal_ofReal
+    refine ((integrable_withDensity_iff hd (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)).1
+      hD).congr (.of_forall fun ω ↦ ?_)
+    have := (hN T ω).le
+    have := (M.numeraire_pos T ω).le
+    simp only [min_self]
+    rw [ENNReal.toReal_ofReal (by positivity)]
+  have h := martingale_min_withDensity_of_ae_martingale (P := Q)
+    (Z := fun t ω ↦ N (min t T) ω * b₀ / (n₀ * M.numeraire (min t T) ω))
+    (D := fun u ω ↦ M.asset i u ω / N u ω)
+    (M := fun t ω ↦ b₀ / n₀ * M.deflated i (min t T) ω) T hZT hZ0
+    (fun u ↦ ((M.asset_adapted i u).measurable.div (hNa u).measurable).stronglyMeasurable)
+    (martingale_numeraireDensity hmart b₀ n₀) ((hQ.martingale i).smul (b₀ / n₀)) hZD hmix
+  simp only [min_self] at h
+  exact h
 
 /-! ### Finite sample spaces: state prices -/
 

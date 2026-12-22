@@ -10,9 +10,8 @@ public import MathFinLib
 /-!
 # Using the library: a Black–Scholes market with every hypothesis discharged
 
-A worked use of the library from outside it: a concrete Black–Scholes market, built on a concrete
-Brownian motion, with a pricing measure and the price it gives a one-year at-the-money call.
-Nothing is assumed: the Brownian motion is BrownianMotion's canonical one on path space
+The sample Black–Scholes market comes with a pricing measure and the price of a one-year
+at-the-money call. The driver is BrownianMotion's canonical Brownian motion on path space
 (`ProbabilityTheory.brownian` under `gaussianLimit`), and every numerical side condition is
 checked by `norm_num`.
 
@@ -21,24 +20,28 @@ checked by `norm_num`.
    (`MathFinLib.Contracts.BlackScholes.market`).
 2. The pricing measure (`sampleQ`): the Girsanov measure of the market price of risk
    `(8% − 5%)/20%` at a one-year horizon.
-3. `sampleMarket_checked`: `sampleQ` is a pricing measure of the market up to one year, and under
-   it the one-year call struck at `100` is worth the Black–Scholes formula, with the rate `5%`, not
-   the drift `8%`, in `d₁` and `d₂`.
+3. `sampleMarket_checked` computes the call price under `sampleQ` using the rate `5%` in `d₁`
+   and `d₂`. Every pricing measure gives this same value.
+4. The continuous market admits an equivalent local martingale law at every compact horizon.
+   At one year `sampleQ` supplies such a law and certifies no free lunch with vanishing risk.
+5. A digital paying one money market unit when the stock finishes above `100` admits bounded
+   replication at its event probability under `sampleQ`. Its physical probability is at least
+   one half and zero initial capital cannot cover it. At the sample inputs the call's
+   time-to-maturity sensitivity exceeds the carry term of the pricing PDE.
 
 ## What the library supplies
 
 * `MathFinLib.Contracts.BlackScholes.market`, `isPricingMeasure_constGirsanovMeasure`,
-  `price_europeanCall_constGirsanovMeasure`: the market, its pricing measure, and the call's price
-  under it.
-* `ProbabilityTheory.isBrownianReal_brownian`, `measurable_brownian`: the Brownian motion.
+  `price_europeanCall_of_isPricingMeasure`: the market, its Girsanov pricing measure and the call
+  formula under every pricing measure.
+* `ProbabilityTheory.isBrownianReal_brownian`, `measurable_brownian` and `continuous_brownian`
+  supply the path-space Brownian motion.
 
-## What it does not
+## Scope
 
-The price is the price under this pricing measure. That every pricing measure of the market gives
-the same price is not proved for the Black–Scholes market (see
-`Pricing/MarketCompleteness.lean` and `Pricing/PricingMeasureL2Density.lean` for the uniqueness
-argument, stated for a price driven additively by the Brownian motion). The model has one asset,
-constant drift, rate and volatility, and no dividends or transaction costs.
+The model has one stock with constant drift, rate and volatility, without dividends or
+transaction costs. The continuous FTAP conclusions use the localized gains on the closed
+trading interval, and bounded replication uses limits with a common wealth bound.
 
 ## Source
 
@@ -49,9 +52,10 @@ The numbers are illustrative.
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open MeasureTheory ProbabilityTheory Set
+open scoped NNReal ENNReal
 open MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes
+open MathFinLib.Market
 
 namespace MathFinLibExamples.BlackScholesMarket
 
@@ -76,5 +80,129 @@ theorem sampleMarket_checked :
       measurable_brownian (by norm_num) le_rfl,
     price_europeanCall_constGirsanovMeasure isBrownianReal_brownian.toIsPreBrownianReal
       measurable_brownian le_rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
+
+/-- Every pricing measure gives the sample one-year call the same value as the Girsanov law. -/
+theorem sampleMarket_call_price_agreement {Q : Measure (ℝ≥0 → ℝ)}
+    (hQ : sampleMarket.IsPricingMeasure 1 Q) :
+    sampleMarket.price Q (europeanCall 100 1) =
+      sampleMarket.price sampleQ (europeanCall 100 1) := by
+  have h : sampleMarket.price Q (europeanCall 100 1) = bsCallFormula 100 0.05 0.2 100 1 :=
+    price_europeanCall_of_isPricingMeasure isBrownianReal_brownian.toIsPreBrownianReal
+      measurable_brownian continuous_brownian (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) hQ
+  exact h.trans (by
+    simpa only [bsCallFormula, NNReal.coe_one, neg_mul] using sampleMarket_checked.2.symm)
+
+private theorem sampleMarket_continuousOn (T : ℝ≥0) (i : Unit) (ω : ℝ≥0 → ℝ) :
+    ContinuousOn (fun t ↦ sampleMarket.deflated i t ω) (Icc 0 T) :=
+  continuousOn_deflated_market measurable_brownian continuous_brownian i ω
+
+private theorem sampleMarket_continuous (T : ℝ≥0) (i : Unit) (ω : ℝ≥0 → ℝ) :
+    Continuous (fun t : Icc 0 T ↦ sampleMarket.deflated i t ω) :=
+  continuousOn_iff_continuous_domRestrict.mp (sampleMarket_continuousOn T i ω)
+
+/-- The sample parameters admit a local pricing law on every compact trading horizon. -/
+theorem sampleMarket_localPricingLaws_nonempty (T : ℝ≥0) :
+    (sampleMarket.localPricingLaws T).Nonempty :=
+  ⟨constGirsanovMeasure isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian
+    ((0.08 - 0.05) / 0.2) T, by
+    have hQ : sampleMarket.IsPricingMeasure T
+        (constGirsanovMeasure isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian
+          ((0.08 - 0.05) / 0.2) T) :=
+      isPricingMeasure_constGirsanovMeasure isBrownianReal_brownian.toIsPreBrownianReal
+        measurable_brownian (by norm_num) le_rfl
+    exact hQ.mem_localPricingLaws (sampleMarket_continuousOn T)
+      (isEquivProbMeasure_constGirsanovMeasure isBrownianReal_brownian.toIsPreBrownianReal
+        measurable_brownian ((0.08 - 0.05) / 0.2) T)⟩
+
+/-- The one-year digital above strike 100 cannot be covered for free even by admissible
+limits of trading gains. It pays on at least half the paths under the physical law. -/
+theorem sampleMarket_digital_requires_capital :
+    let A := {ω | 100 < sampleMarket.asset () 1 ω}
+    1 / 2 ≤ gaussianLimit.real A ∧
+      ¬ Covered (sampleMarket.intervalFiltration 1) gaussianLimit
+        (sampleMarket.continuousGains 1) (A.indicator fun _ ↦ (1 : ℝ)) := by
+  intro A
+  have hprob : 1 / 2 ≤ gaussianLimit.real A := by
+    have hsub : {ω | 0 ≤ brownian 1 ω} ⊆ A := by
+      intro ω hω
+      change 0 ≤ brownian 1 ω at hω
+      change (100 : ℝ) < 100 * Real.exp ((0.08 - 0.2 ^ 2 / 2) * ((1 : ℝ≥0) : ℝ)
+        + 0.2 * brownian 1 ω)
+      apply lt_mul_of_one_lt_right (by norm_num)
+      refine Real.exp_zero.symm.trans_lt (Real.exp_lt_exp.mpr ?_)
+      rw [NNReal.coe_one]
+      linarith
+    refine le_trans ?_ (measureReal_mono hsub)
+    rw [measureReal_def, show gaussianLimit {ω | 0 ≤ brownian 1 ω} =
+        gaussianReal 0 1 (Ici 0) from
+      (isBrownianReal_brownian.hasLaw_eval 1).measure_eq (p := fun x ↦ 0 ≤ x) measurableSet_Ici,
+      gaussianReal_Ici_eq_ofReal_Phi one_ne_zero, sub_self, zero_div, Phi_zero,
+      ENNReal.toReal_ofReal (by norm_num)]
+  refine ⟨hprob, fun h ↦ ?_⟩
+  have ha : MeasurableSet A := sampleMarket.𝓕.le 1 _
+    ((sampleMarket.asset_adapted () 1).measurable measurableSet_Ioi)
+  have hn : NoFreeLunchVanishingRisk (sampleMarket.intervalFiltration 1) gaussianLimit
+      (sampleMarket.continuousGains 1) :=
+    BlackScholes.noFreeLunchVanishingRisk isBrownianReal_brownian.toIsPreBrownianReal
+      measurable_brownian continuous_brownian (by norm_num)
+  rw [measureReal_def, hn.noCoveredEvent A ha h, ENNReal.toReal_zero] at hprob
+  norm_num at hprob
+
+/-- At one year the constructed Girsanov law itself certifies no free lunch with vanishing risk. -/
+theorem sampleMarket_noFreeLunch_checked :
+    sampleQ ∈ sampleMarket.localPricingLaws 1 ∧
+      NoFreeLunchVanishingRisk (sampleMarket.intervalFiltration 1) gaussianLimit
+        (sampleMarket.continuousGains 1) := by
+  have hQ : sampleQ ∈ sampleMarket.localPricingLaws 1 :=
+    sampleMarket_checked.1.mem_localPricingLaws (sampleMarket_continuousOn 1)
+      (isEquivProbMeasure_constGirsanovMeasure isBrownianReal_brownian.toIsPreBrownianReal
+        measurable_brownian ((0.08 - 0.05) / 0.2) 1)
+  exact ⟨hQ, (exists_equivalent_local_martingale_iff_noFreeLunchVanishingRisk
+    (P := gaussianLimit) (sampleMarket.stronglyAdapted_interval 1)
+    (sampleMarket_continuous 1)).1 ⟨sampleQ, hQ⟩⟩
+
+/-- A digital paying one money market unit when the year-one stock price exceeds 100
+admits bounded replication at its exercise probability under the sample pricing law. -/
+theorem sampleMarket_digital_replication :
+    let A := {ω | 100 < sampleMarket.asset () 1 ω}
+    BoundedReplication (sampleMarket.intervalFiltration 1) gaussianLimit
+      (sampleMarket.continuousGains 1) (fun ω ↦ A.indicator (1 : (ℝ≥0 → ℝ) → ℝ) ω
+        - sampleQ.real A) := by
+  intro A
+  let f := A.indicator (1 : (ℝ≥0 → ℝ) → ℝ)
+  have hA : MeasurableSet[sampleMarket.𝓕 1] A :=
+    (sampleMarket.asset_adapted () 1).measurable measurableSet_Ioi
+  have hAm := sampleMarket.𝓕.le 1 _ hA
+  have hf : MemLp f ∞ gaussianLimit := (memLp_top_const (1 : ℝ)).indicator hAm.nullMeasurableSet
+  have huniq : ∃! ν, ∃ R ∈ sampleMarket.localPricingLaws 1,
+      R.trim (sampleMarket.𝓕.le 1) = ν :=
+    existsUnique_localPricingLaw isBrownianReal_brownian.toIsPreBrownianReal
+      measurable_brownian continuous_brownian (by norm_num) (by norm_num)
+  have ha := sampleMarket.stronglyAdapted_interval 1
+  have hc := sampleMarket_continuous 1
+  obtain ⟨hn, hrep⟩ := (existsUnique_trim_localMartingaleLaw_iff_boundedReplication
+    (P := gaussianLimit) ha hc (sampleMarket.𝓕.le 1)).1 huniq
+  obtain ⟨a, hgain⟩ := hrep f (measurable_const.indicator hA) hf
+  have hprice := (boundedReplication_iff_forall_local_martingales ha hc hn hf a).1
+    hgain sampleQ sampleMarket_noFreeLunch_checked.1
+  rw [show (∫ ω, f ω ∂sampleQ) = sampleQ.real A from integral_indicator_one hAm] at hprice
+  rw [hprice]
+  exact hgain
+
+/-- For the sample call, time-to-maturity sensitivity exceeds the carry term
+`r(S Δ - C)` because the diffusion term in the pricing PDE is strictly positive. -/
+theorem sampleCall_timeSensitivity_gt_carry :
+    0.05 * (100 * deriv (fun S ↦ bsCallFormula 100 0.05 0.2 S 1) 100
+      - bsCallFormula 100 0.05 0.2 100 1) <
+      deriv (bsCallFormula 100 0.05 0.2 100) 1 := by
+  obtain ⟨Vτ, VS, VSS, hτ, hS, _, hpde, _, _, hgamma⟩ :=
+    bsCallFormula_satisfies_bs_pde_via_feynmanKac (K := 100) (r := 0.05) (σ := 0.2)
+      (S := 100) (τ := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have hpos : 0 < VSS := by
+    rw [hgamma]
+    exact div_pos (gaussianPDFReal_pos 0 1 _ one_ne_zero) (by positivity)
+  rw [hτ.deriv, hS.deriv]
+  linarith only [hpde, hpos]
 
 end MathFinLibExamples.BlackScholesMarket

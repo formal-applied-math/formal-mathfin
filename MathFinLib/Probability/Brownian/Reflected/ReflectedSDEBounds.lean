@@ -229,10 +229,10 @@ theorem itoContinuousMod_sub_ae (φ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (na
   filter_upwards [CommonContinuous.itoContinuousMod_modification hf T hBmeas hBcont (φ - ψ) ht,
     CommonContinuous.itoContinuousMod_modification hf T hBmeas hBcont φ ht,
     CommonContinuous.itoContinuousMod_modification hf T hBmeas hBcont ψ ht,
-    Lp.coeFn_sub (CommonProcessGeneral.itoProcessCLM hf T t hBmeas φ)
-      (CommonProcessGeneral.itoProcessCLM hf T t hBmeas ψ)] with ω h1 h2 h3 h4
+    Lp.coeFn_sub (CommonProcessGeneral.itoProcessCLM hf T t φ)
+      (CommonProcessGeneral.itoProcessCLM hf T t ψ)] with ω h1 h2 h3 h4
   have h5 := congrArg (fun f : Lp ℝ 2 μ ↦ f ω)
-    (map_sub (CommonProcessGeneral.itoProcessCLM hf T t hBmeas) φ ψ)
+    (map_sub (CommonProcessGeneral.itoProcessCLM hf T t) φ ψ)
   exact h1.trans (h5.trans ((h4.trans (congrArg₂ (· - ·) h2 h3).symm)))
 
 end Ito

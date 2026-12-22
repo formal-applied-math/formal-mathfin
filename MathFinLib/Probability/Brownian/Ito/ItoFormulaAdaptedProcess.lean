@@ -208,22 +208,12 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 omit [IsProbabilityMeasure μ] in
 include hb_adap hb_cont in
-/-- **The drift path of a continuous adapted rate is predictable**, bounded or not: at each time
-it is the limit of the drift paths of the clipped rates, which are adapted
-(`stronglyMeasurable_driftPath`), and its paths are continuous. -/
+/-- The drift path of a continuous adapted rate is predictable in the natural filtration. -/
 theorem driftPath_isStronglyPredictable_of_continuous :
-    IsStronglyPredictable (natFiltration hBmeas) (driftPath b) := by
-  refine StronglyAdapted.isStronglyPredictable_of_leftContinuous (fun t ↦ ?_)
+    IsStronglyPredictable (natFiltration hBmeas) (driftPath b) :=
+  StronglyAdapted.isStronglyPredictable_of_leftContinuous
+    (stronglyAdapted_driftPath_of_continuous hb_adap hb_cont)
     fun ω _ ↦ (continuous_driftPath_of_continuous (hb_cont ω)).continuousWithinAt
-  have hm (N : ℕ) : StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)]
-      (driftPath (clip N b) t) := stronglyMeasurable_driftPath hBmeas
-    (clip_adapted hb_adap N) (clip_continuous hb_cont N) (abs_clip_le N b) t
-  let : MeasurableSpace Ω := natFiltration hBmeas t
-  refine stronglyMeasurable_of_tendsto atTop hm
-    (tendsto_pi_nhds.2 fun ω ↦ tendsto_const_nhds.congr' ?_)
-  filter_upwards [eventually_ge_atTop (pathLevel t fun s ↦ b s ω)] with N hN
-  exact driftPath_congr fun s hs ↦ (clip_eq_self
-    ((abs_le_pathLevel (hb_cont ω).continuousOn s ⟨zero_le, hs.2⟩).trans (Nat.cast_le.2 hN))).symm
 
 include hB hBcont hb_adap hb_cont in
 /-- The Itô process with unbounded coefficients is predictable. -/

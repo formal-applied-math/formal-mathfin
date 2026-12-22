@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFinLib.Probability.Laws.CallTransform
 public import MathFinLib.Risk.ValueAtRisk
 public import MathFinLib.Risk.AcceptanceSet
@@ -62,6 +63,8 @@ Acerbi and Tasche (`expectedShortfall_eq_acerbiTasche`).
 * `integral_le_expectedShortfall`, `expectedShortfall_eq_integral_iff`: ES dominates the mean
   with equality exactly for almost surely constant losses.
 * `isGreatest_integral_mul_expectedShortfall`: the dual representation of ES.
+* `expectedShortfall_le_integral_add_sqrt_variance`: ES exceeds the mean of a square-integrable
+  loss by at most `√(α / (1 − α))` standard deviations.
 * `representingSet_expectedShortfall`: on a finite probability space the ADEH representing set of
   ES is exactly the probability vectors `q` with `qᵢ ≤ (1 − α)⁻¹ P{i}`, the densities bounded by
   `(1 − α)⁻¹`.
@@ -426,6 +429,59 @@ theorem exists_density_integral_mul_eq_expectedShortfall (hX : Integrable X P)
           integral_const_mul]
     _ = rockafellarUryasev X P α q := by rw [hgint, mul_one, rockafellarUryasev]
     _ = expectedShortfall X P α := rockafellarUryasev_valueAtRisk hX hα
+
+/-- **Expected shortfall is at most `√(α / (1 − α))` standard deviations above the mean**, for every
+square-integrable loss. The stress density `D` has mean one and `E[D²] ≤ (1 − α)⁻¹`, so
+`E[(D − 1)²] ≤ α / (1 − α)`, and the bound is Cauchy–Schwarz for
+`ES_α(L) − E[L] = E[(D − 1)(L − E[L])]`. -/
+theorem expectedShortfall_le_integral_add_sqrt_variance {L : Ω → ℝ} (hL : MemLp L 2 P)
+    (hα : α ∈ Ioo 0 1) :
+    expectedShortfall L P α ≤ ∫ ω, L ω ∂P + √(α / (1 - α)) * √(Var[L; P]) := by
+  have h1α : 0 < 1 - α := sub_pos.2 hα.2
+  have hLi := hL.integrable one_le_two
+  obtain ⟨g, hg, hg0, hg1, hmean, hES⟩ := exists_density_integral_mul_eq_expectedShortfall hLi hα
+  let D := g ∘ L
+  let m := ∫ ω, L ω ∂P
+  have hD : MemLp D 2 P := .of_bound (hg.comp_aemeasurable hL.aemeasurable).aestronglyMeasurable
+    (1 - α)⁻¹ (ae_of_all _ fun ω ↦ (Real.norm_of_nonneg (hg0 _)).trans_le (hg1 _))
+  have hDi := hD.integrable one_le_two
+  have hDL : Integrable (fun ω ↦ D ω * L ω) P := hD.integrable_mul hL
+  have hD1 : MemLp (fun ω ↦ D ω - 1) 2 P := hD.sub (memLp_const 1)
+  have hL1 : MemLp (fun ω ↦ L ω - m) 2 P := hL.sub (memLp_const m)
+  have hsq : ∫ ω, (D ω - 1) ^ 2 ∂P ≤ α / (1 - α) := by
+    have hle : ∫ ω, D ω ^ 2 ∂P ≤ (1 - α)⁻¹ := by
+      calc ∫ ω, D ω ^ 2 ∂P ≤ ∫ ω, (1 - α)⁻¹ * D ω ∂P :=
+            integral_mono hD.integrable_sq (hDi.const_mul _) fun ω ↦ by
+              change D ω ^ 2 ≤ (1 - α)⁻¹ * D ω
+              rw [pow_two]
+              exact mul_le_mul_of_nonneg_right (hg1 (L ω)) (hg0 (L ω))
+        _ = (1 - α)⁻¹ := by rw [integral_const_mul, show ∫ ω, D ω ∂P = 1 from hmean, mul_one]
+    have hrew (ω : Ω) : (D ω - 1) ^ 2 = D ω ^ 2 - 2 * D ω + 1 := by ring
+    have h2 : Integrable (fun ω ↦ 2 * D ω) P := hDi.const_mul 2
+    have hsub : Integrable (fun ω ↦ D ω ^ 2 - 2 * D ω) P := hD.integrable_sq.sub h2
+    simp_rw [hrew]
+    rw [integral_add hsub (integrable_const 1), integral_sub hD.integrable_sq h2,
+      integral_const_mul,
+      show ∫ ω, D ω ∂P = 1 from hmean, integral_const, probReal_univ, one_smul,
+      show α / (1 - α) = (1 - α)⁻¹ - 1 by field_simp; ring]
+    linarith
+  have hcross : ∫ ω, (D ω - 1) * (L ω - m) ∂P = expectedShortfall L P α - m := by
+    have hrew (ω : Ω) : (D ω - 1) * (L ω - m) = D ω * L ω - m * D ω - (L ω - m) := by ring
+    have hmD : Integrable (fun ω ↦ m * D ω) P := hDi.const_mul m
+    have hsub : Integrable (fun ω ↦ D ω * L ω - m * D ω) P := hDL.sub hmD
+    have hLm : Integrable (fun ω ↦ L ω - m) P := hLi.sub (integrable_const m)
+    simp_rw [hrew]
+    rw [integral_sub hsub hLm, integral_sub hDL hmD, integral_const_mul,
+      integral_sub hLi (integrable_const m),
+      show ∫ ω, D ω ∂P = 1 from hmean, show ∫ ω, D ω * L ω ∂P = _ from hES, integral_const,
+      probReal_univ, one_smul]
+    ring
+  rw [← sub_le_iff_le_add', ← hcross, variance_eq_integral hL.aemeasurable]
+  calc ∫ ω, (D ω - 1) * (L ω - m) ∂P ≤ ∫ ω, |(D ω - 1) * (L ω - m)| ∂P :=
+        (le_abs_self _).trans abs_integral_le_integral_abs
+    _ ≤ √(∫ ω, (D ω - 1) ^ 2 ∂P) * √(∫ ω, (L ω - m) ^ 2 ∂P) :=
+        integral_abs_mul_le_sqrt_mul_sqrt hD1 hL1
+    _ ≤ √(α / (1 - α)) * √(∫ ω, (L ω - m) ^ 2 ∂P) := by gcongr
 
 /-- **The dual representation of expected shortfall** (QRM Exercise 8.2): `ES_α(X)` is the
 greatest value of `E[D·X]` over the stress densities `0 ≤ D ≤ (1 − α)⁻¹` with `E[D] = 1`. -/

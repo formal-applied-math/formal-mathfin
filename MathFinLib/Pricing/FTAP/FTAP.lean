@@ -58,6 +58,8 @@ markets (`FTAPMultiState.lean`, whose two-state case is `FTAPTwoState.lean`).
 
 * `of_condExp_succ`: an equivalent probability measure `Q` under which `S` is adapted and
   integrable up to `T` and satisfies `S t = E_Q[S (t+1) | 𝓕 t]` for `t < T` is an `IsEMM`.
+* `exists_martingale_gains_eq_through_horizon`: the gains at every date through `T` agree with
+  a single `Q`-martingale.
 * `exists_martingale_gains`: under an `IsEMM`, the gains of a bounded predictable strategy are the
   terminal value of a `Q`-martingale started at `0`.
 * `integral_martingaleTransform`, `integrable_and_integral_gains`: under an `IsEMM` such gains are
@@ -130,21 +132,21 @@ theorem of_condExp_succ (hQ : IsEquivProbMeasure P Q)
   have := hQ.isProb
   ⟨hQ, martingale_min_of_condExp_succ hadapt hint hmart⟩
 
-/-- **The gains of a bounded predictable strategy are a `Q`-martingale started at `0`.** The
-transform of the frozen price by the strategy cut off at the horizon (where the frozen price stops
-moving) is a bounded predictable transform of a martingale, hence a martingale
-(`martingaleTransform_isMartingale`), and at time `T` it is `martingaleTransform φ S T`. -/
-theorem exists_martingale_gains (h : IsEMM 𝓕 P S T Q) {φ : ℕ → Ω → F}
+/-- The gains of a bounded predictable strategy agree with a `Q`-martingale at each date
+through the horizon. Cut off the strategy and freeze the price after the horizon, then apply
+`martingaleTransform_isMartingale`. -/
+theorem exists_martingale_gains_eq_through_horizon (h : IsEMM 𝓕 P S T Q) {φ : ℕ → Ω → F}
     (hφ_pred : ∀ t < T, StronglyMeasurable[𝓕 t] (φ (t + 1)))
     (hφ_bdd : ∃ K : ℝ, ∀ n ≤ T, ∀ ω, ‖φ n ω‖ ≤ K) :
-    ∃ V : ℕ → Ω → ℝ, Martingale V 𝓕 Q ∧ V 0 = 0 ∧ V T = martingaleTransform φ S T := by
+    ∃ V : ℕ → Ω → ℝ, Martingale V 𝓕 Q ∧ ∀ n ≤ T, V n = martingaleTransform φ S n := by
   have := h.isProb
   obtain ⟨K, hK⟩ := hφ_bdd
   let φ' : ℕ → Ω → F := fun n ω ↦ if n ≤ T then φ n ω else 0
-  have hsum : martingaleTransform φ' (fun n ↦ S (min n T)) T = martingaleTransform φ S T := by
+  have hsum (n : ℕ) (hn : n ≤ T) :
+      martingaleTransform φ' (fun k ↦ S (min k T)) n = martingaleTransform φ S n := by
     funext ω
     refine Finset.sum_congr rfl fun t ht ↦ ?_
-    have htT : t + 1 ≤ T := Finset.mem_range.mp ht
+    have htT : t + 1 ≤ T := (Finset.mem_range.mp ht).trans_le hn
     simp only [φ', ite_eq_left htT, min_eq_left htT, min_eq_left (t.le_succ.trans htT)]
   exact ⟨_, martingaleTransform_isMartingale h.martingale
       (fun n ↦ by
@@ -157,7 +159,16 @@ theorem exists_martingale_gains (h : IsEMM 𝓕 P S T Q) {φ : ℕ → Ω → F}
         split_ifs with hn
         · exact (hK n hn ω).trans (le_max_left _ _)
         · simp⟩,
-    martingaleTransform_zero _ _, hsum⟩
+    hsum⟩
+
+/-- The terminal gain of a bounded predictable strategy under an equivalent martingale
+measure is the terminal value of a martingale started at zero. -/
+theorem exists_martingale_gains (h : IsEMM 𝓕 P S T Q) {φ : ℕ → Ω → F}
+    (hφ_pred : ∀ t < T, StronglyMeasurable[𝓕 t] (φ (t + 1)))
+    (hφ_bdd : ∃ K : ℝ, ∀ n ≤ T, ∀ ω, ‖φ n ω‖ ≤ K) :
+    ∃ V : ℕ → Ω → ℝ, Martingale V 𝓕 Q ∧ V 0 = 0 ∧ V T = martingaleTransform φ S T := by
+  obtain ⟨V, hV, hprefix⟩ := h.exists_martingale_gains_eq_through_horizon hφ_pred hφ_bdd
+  exact ⟨V, hV, (hprefix 0 (Nat.zero_le T)).trans (martingaleTransform_zero _ _), hprefix T le_rfl⟩
 
 /-- **Fair game**: the gains of a bounded predictable strategy have `Q`-mean zero. -/
 theorem integral_martingaleTransform (h : IsEMM 𝓕 P S T Q) {φ : ℕ → Ω → F}

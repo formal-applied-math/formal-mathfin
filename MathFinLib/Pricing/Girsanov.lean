@@ -133,7 +133,7 @@ theorem bs_discounted_isEMM
   refine ⟨isEquivProbMeasure_withDensity_of_isProbabilityMeasure P
       (Real.measurable_exp.comp (((hmeasX T).const_mul (-θ)).sub_const _)).aemeasurable
       (ae_of_all _ fun _ ↦ Real.exp_pos _) inferInstance,
-    ContinuousMarket.martingale_stopped_of_setIntegral_eq
+    martingale_min_of_setIntegral_eq
       (fun t _ ↦ (hcont t).comp_stronglyMeasurable (hX.stronglyAdapted t)) (fun t htT ↦ ?_)
       (fun s t hst htT A hA ↦ ?_)⟩
   · -- `D_t = S_0 · exp(σ B^θ_t − ½σ² t)` with `B^θ_t ~ N(0, t)` under `Q`
@@ -197,7 +197,7 @@ theorem discounted_isEMM_of_novikov {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ 
   refine ⟨isEquivProbMeasure_withDensity_of_isProbabilityMeasure μ
       (measurable_contDoleansExp hB hBmeas T hpred φ).aemeasurable
       (ae_of_all _ fun ω ↦ contDoleansExp_pos _ _ _ ω) hQ,
-    ContinuousMarket.martingale_stopped_of_setIntegral_eq
+    martingale_min_of_setIntegral_eq
       (fun t _ ↦ (hcont t).comp_stronglyMeasurable (hY.adapted t))
       (fun t htT ↦ (integrable_expY_sub hY σ htT).const_mul S_0)
       (fun s t hst htT A hA ↦ ?_)⟩

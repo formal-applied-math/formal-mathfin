@@ -1059,6 +1059,27 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof in MathFinLib/Insurance/CramerLundbergProcess.lean: g(R) = λ(M(R) − 1) − cR is continuous on the interval, vanishes at 0 with slope λE[X] − c < 0 (derivative of the moment generating function, hasDerivAt_mgf), is negative just right of 0 and nonnegative at R₁, and the intermediate value theorem gives the root. Existence only: positivity of the root, not uniqueness; the largeness condition at R₁ is a hypothesis."
       }
+    },
+    {
+      "id": "mf-lundberg-bound-at-nonpositive-entropic-risk",
+      "name": "Lundberg's Inequality at Nonpositive Entropic Risk",
+      "description": "For i.i.d. measurable period results Y_k of a surplus u + sum of Y_k and R > 0 with exp(-R Y_0) integrable, if the entropic risk of the one-period loss -Y_0 at aversion R is at most 0, then the surplus is ever negative with probability at most exp(-R u). The law is the physical one and R is a hypothesis.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.Lundberg\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\ntheorem verify_lundberg_inequality_of_entropicRisk_nonpos {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {Y : ℕ → Ω → ℝ} {R : ℝ} (u : ℝ)\n    (hY : ∀ k, Measurable (Y k)) (hindep : iIndepFun Y P)\n    (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hR : 0 < R)\n    (hint : Integrable (fun ω ↦ Real.exp (-R * Y 0 ω)) P)\n    (hρ : entropicRisk (-(Y 0)) P R ≤ 0) :\n    P {ω | ∃ n, u + ∑ k ∈ Finset.range n, Y k ω < 0} ≤ ENNReal.ofReal (Real.exp (-R * u)) :=\n  lundberg_inequality_of_entropicRisk_nonpos u hY hindep hident hR hint hρ\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Lundberg's inequality (Asmussen and Albrecher, Ruin Probabilities)",
+        "citations": [
+          {
+            "key": "AsmussenAlbrecher2010"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Discrete-time random walk. Neither existence of R nor E[Y_0] > 0 is used."
+      }
     }
   ]
 }

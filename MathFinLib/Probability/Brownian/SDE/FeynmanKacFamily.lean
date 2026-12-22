@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoLocal
 
-/-! # Feynman–Kac for a finite state driven by a Brownian family
+/-! # Feynman–Kac for a finite-dimensional state driven by a Brownian family
 
 Let `Y` be an `ι`-indexed continuous Itô process driven by a finite Brownian family `B` on one
 filtration (`ItoProc`), `Yⁱ_t = yⁱ + ∫ aⁱ ds + ∑ⱼ ∫ bⁱʲ dBⱼ`. If `u` is `C²` on `ℝ^ι` and the
@@ -17,7 +17,7 @@ generator
 
 vanishes along the state, `u` bounded along the state, then `𝔼[u(Y_T)] = u(y)`
 (`integral_eq_of_generator_eq_zero`). There is no bound on the derivatives of `u`: the localised
-Itô formula `ito_formula_localised` stops the state at its exit time from a ball, where the
+Itô formula `ito_formula_localised` stops the state at its rational-grid exit from a ball, where the
 stochastic integral has mean zero, and the exit times are eventually `T` on a path continuous on
 `[0, T]`, so dominated convergence passes to the limit.
 
@@ -190,13 +190,13 @@ end Generator
 section Dynkin
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] [DecidableEq J] {B : J → ℝ≥0 → Ω → ℝ}
+  {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
   {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **Dynkin's formula with vanishing generator.** Let `Y` be an `ι`-indexed Itô process driven
 by a Brownian family, `f` a `C²` function bounded along the state, with generator
 `∑ᵢ aⁱ ∂ᵢf + ½ ∑ᵢₖ (∑ⱼ bⁱʲ bᵏʲ) ∂ᵢₖf` vanishing along the state on `[0, T]`. Then
-`𝔼[f(Y_T)] = f(y)`. The state is stopped at its exit time from the `ℓ¹`-ball of radius `n`
+`𝔼[f(Y_T)] = f(y)`. The state is stopped at its rational-grid exit from the `ℓ¹`-ball of radius `n`
 (`ito_formula_localised`), which is `T` for large `n` on a path continuous on `[0, T]`. -/
 theorem integral_eq_of_generator_eq_zero
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
@@ -207,24 +207,18 @@ theorem integral_eq_of_generator_eq_zero
     (hgen : ∀ᵐ ω ∂μ, ∀ s ≤ T, generator (fun i ↦ a i s ω)
       (fun i k ↦ ∑ m, b i m s ω * b k m s ω) f (fun l ↦ Y l s ω) = 0) :
     ∫ ω, f (fun i ↦ Y i T ω) ∂μ = f y := by
-  set N₀ : ℕ := ⌈∑ i, |y i|⌉₊ + 1 with hN₀
-  have hN : ∀ k : ℕ, ∑ i, |y i| < ((k + N₀ : ℕ) : ℝ) := fun k ↦ by
-    push_cast
-    have := Nat.le_ceil (∑ i, |y i|)
-    have : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-    simp only [hN₀]; push_cast; linarith
   set G : ℕ → Ω → ℝ := fun k ω ↦ f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|)
-    ((k + N₀ : ℕ) : ℝ) ω) ω) with hG
+    k ω) ω) with hG
   -- the stopped identity: `G k` is `f y` plus a centred integrable variable
   have hstop : ∀ k, Integrable (G k) μ ∧ ∫ ω, G k ω ∂μ = f y := by
     intro k
-    obtain ⟨M, hM, hM0, hid⟩ := ito_formula_localised hB hBc hY hf (hN k)
+    obtain ⟨M, hM, hM0, hid⟩ := ito_formula_localised hB hBc hY hf k
     have hae : G k =ᵐ[μ] fun ω ↦ f y + M ω := by
       filter_upwards [hid, hgen] with ω h1 h2
       rw [hG]
       simp only
       rw [h1]
-      have hz : ∫ s in Set.Ioc 0 (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) ((k + N₀ : ℕ) : ℝ) ω),
+      have hz : ∫ s in Set.Ioc 0 (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) k ω),
           (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
             + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
               * ∑ m, b i m s ω * b k m s ω) ∂leb = 0 := by
@@ -244,8 +238,7 @@ theorem integral_eq_of_generator_eq_zero
     · filter_upwards [ae_all_iff.mpr fun i ↦ (hY.proc i).cont] with ω hc
       have hgc : ContinuousOn (fun t ↦ ∑ i, |Y i t ω|) (Set.Icc 0 T) :=
         continuousOn_finsetSum _ fun i _ ↦ continuous_abs.comp_continuousOn (hc i)
-      have h := (tendsto_add_atTop_nat N₀).eventually
-        (eventually_exitTime_eq (g := fun t ω ↦ ∑ i, |Y i t ω|) (ω := ω) hgc)
+      have h := eventually_exitTime_eq (g := fun t ω ↦ ∑ i, |Y i t ω|) (ω := ω) hgc
       refine tendsto_const_nhds.congr' ?_
       filter_upwards [h] with k hk
       simp only [hG]
@@ -258,11 +251,11 @@ end Dynkin
 section FeynmanKac
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] [DecidableEq J] {B : J → ℝ≥0 → Ω → ℝ}
+  {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
   {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- **Feynman–Kac for a finite state driven by a Brownian family (verification form).** Let
-`Y` be an `ι`-indexed Itô process driven by the Brownian family `B` whose coefficients are the
+/-- **Feynman–Kac for a finite-dimensional state driven by a Brownian family (verification form).**
+Let `Y` be an `ι`-indexed Itô process driven by the Brownian family `B` whose coefficients are the
 feedback of the state, `aⁱ = bⁱ(Y)` and `bⁱʲ = σⁱʲ(Y)`, with a clock coordinate `c` (`Y_c(t) = t`,
 drift `1`, no diffusion) and a set `S` which the state does not leave on `[0, T]`. If `u` is `C²`,
 bounded on `S`, and for `z ∈ S`

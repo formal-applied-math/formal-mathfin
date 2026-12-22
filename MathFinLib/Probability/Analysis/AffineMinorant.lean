@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
@@ -24,6 +25,8 @@ is strict: the gap `f(X) − line(X)` is nonnegative and positive with positive 
 
 ## Main results
 
+* `ConcaveOn.le_add_deriv_mul_sub`: a concave function lies below its tangent line at a point of
+  differentiability, so the tangent supplies the line in the concave case.
 * `le_integral_of_affine_le`: `f(m) ≤ 𝔼[f(X)]` from an affine minorant through `(m, f m)`.
 * `lt_integral_of_affine_lt`: `f(m) < 𝔼[f(X)]` from a strict one, unless `X = m` almost surely.
 * `integral_lt_integral_of_ae_le_of_not_ae_eq`: the integral is strictly monotone; the strict
@@ -41,6 +44,21 @@ MSC 28A25
 namespace MathFinLib
 
 open MeasureTheory
+
+/-- **A concave function lies below its tangent line.** If `u` is concave on `D` and
+differentiable at `x ∈ D`, then on `D` its graph is below the line through `(x, u x)` of slope
+`deriv u x`. The point `x` need not be interior to `D`. -/
+theorem _root_.ConcaveOn.le_add_deriv_mul_sub {D : Set ℝ} {u : ℝ → ℝ}
+    (hu : ConcaveOn ℝ D u) {x y : ℝ} (hx : x ∈ D)
+    (hy : y ∈ D) (hd : DifferentiableAt ℝ u x) : u y ≤ u x + deriv u x * (y - x) := by
+  rcases lt_trichotomy x y with hxy | rfl | hyx
+  · have h := hu.slope_le_of_hasDerivAt hx hy hxy hd.hasDerivAt
+    rw [slope_def_field, div_le_iff₀ (sub_pos.mpr hxy)] at h
+    linarith
+  · simp
+  · have h := hu.le_slope_of_hasDerivAt hy hx hyx hd.hasDerivAt
+    rw [slope_def_field, le_div_iff₀ (sub_pos.mpr hyx)] at h
+    linarith
 
 variable {α : Type*} {mα : MeasurableSpace α} {μ : Measure α}
 

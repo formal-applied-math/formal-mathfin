@@ -8,6 +8,7 @@ module
 public import MathFinLib.Models.BlackScholes.BlackScholesAsian
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaGBM
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
+public import MathFinLib.Probability.Brownian.Ito.ItoProductRule
 
 /-!
 # The Black–Scholes contract model solves `dS = rS dt + σS dB`
@@ -27,7 +28,9 @@ The proof is Itô's formula as an identity of processes
 (`B` is the Itô integral of `1`, `ae_localItoIntegral_one_eq`): the drift of the formula,
 `f_t + ½ f_xx = (r − σ²/2) f + ½ σ² f = r f`, is exactly `r S`, and the `x`-derivative `σ f` is the
 integrand. The same decomposition is `ito_formula_gbm` for a single time; this statement is the
-process-level, contract-facing form.
+process-level, contract-facing form. Multiplying the stock by the deterministic discount applies
+the Itô product rule. This gives a discounted drift of `(m − r) e^{−rt} S_t` when the stock drift is
+`m`, and zero drift in the risk-neutral case `m = r`.
 
 Not proved here: that `pathAssets` is *the* solution (pathwise or `L²` uniqueness through the
 Picard fixed point of `SDEExistence`); only that it solves the equation.
@@ -38,6 +41,9 @@ Picard fixed point of `SDEExistence`); only that it solves the equation.
   predictable process.
 * `BlackScholes.pathAssets_solves_sde`: almost surely, for all `t ∈ [0, T]`,
   `S_t = S₀ + ∫₀ᵗ r S_s ds + (∫ σ S dB)_t`.
+* `BlackScholes.discount_pathAssets_solves_sde`: the product rule gives the discounted SDE.
+* `BlackScholes.discounted_pathAssets_solves_sde`: at the risk-neutral drift the discounted
+  stock is its initial spot plus its Brownian integral.
 
 ## References
 
@@ -63,17 +69,35 @@ namespace MathFinLib.Contracts.BlackScholes
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
 
+omit mΩ in
+/-- The Black–Scholes stock has continuous paths when its Brownian driver does. -/
+theorem continuous_pathAssets (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
+    (S_0 m σ : ℝ) (ω : Ω) :
+    Continuous fun t ↦ pathAssets S_0 m σ B () t ω := by
+  rw [show (fun t ↦ pathAssets S_0 m σ B () t ω)
+      = fun t : ℝ≥0 ↦ gbmValue S_0 m σ t (B t ω) from rfl]
+  have hg : Continuous fun p : ℝ × ℝ ↦ gbmValue S_0 m σ p.1 p.2 := by
+    unfold gbmValue
+    fun_prop
+  exact hg.comp (NNReal.continuous_coe.prodMk (hBcont ω))
+
+/-- The Black–Scholes stock is strongly predictable for the natural filtration of its driver. -/
+theorem isStronglyPredictable_pathAssets (hBmeas : ∀ t, Measurable (B t))
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (S_0 m σ : ℝ) :
+    IsStronglyPredictable (natFiltration hBmeas) (pathAssets S_0 m σ B ()) := by
+  refine isStronglyPredictable_comp_path hBmeas hBcont
+    (h := fun s x ↦ gbmValue S_0 m σ s x) ?_
+  unfold gbmValue
+  fun_prop
+
 /-- **The diffusion coefficient `σ S` of the Black–Scholes path is predictable.** It is a jointly
 continuous function of time and of the Brownian path, which is predictable (adapted and
 left-continuous). -/
 theorem isStronglyPredictable_diffusion_pathAssets (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (S_0 r σ : ℝ) :
     IsStronglyPredictable (natFiltration hBmeas)
-      fun (s : ℝ≥0) ω ↦ σ * pathAssets S_0 r σ B () s ω := by
-  have hg : Continuous fun p : ℝ × ℝ ↦ σ * gbmValue S_0 r σ p.1 p.2 := by
-    unfold gbmValue; fun_prop
-  exact isStronglyPredictable_comp_path hBmeas hBcont
-    (h := fun s x ↦ σ * gbmValue S_0 r σ s x) hg.measurable
+      fun (s : ℝ≥0) ω ↦ σ * pathAssets S_0 r σ B () s ω :=
+  stronglyMeasurable_const.mul (isStronglyPredictable_pathAssets hBmeas hBcont S_0 r σ)
 
 /-- **The Black–Scholes contract model solves `dS = rS dt + σS dB`.** For a pre-Brownian motion
 `B` with continuous paths, almost surely, for every `t ∈ [0, T]` at once,
@@ -157,5 +181,49 @@ theorem pathAssets_solves_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Mea
   have key := h1 t ht
   have hc' := hc t ht
   linarith [key, hint, hc', e2, e3]
+
+/-- The discounted diffusion `e^{−rt} σ S_t` is predictable under either stock drift. -/
+theorem isStronglyPredictable_discountedDiffusion (hBmeas : ∀ t, Measurable (B t))
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (S_0 m r σ : ℝ) :
+    IsStronglyPredictable (natFiltration hBmeas) fun t ω ↦
+      Real.exp (-r * t) * (σ * pathAssets S_0 m σ B () t ω) :=
+  (isStronglyPredictable_deterministic hBmeas (by fun_prop)).mul
+    (isStronglyPredictable_diffusion_pathAssets hBmeas hBcont S_0 m σ)
+
+/-- Discount the stock with a bank account earning `r`. Its drift under the Brownian law is
+the excess drift `(m − r)` times its discounted price. The product rule uses the SDE of the
+original stock, and the bank factor has zero Brownian diffusion. -/
+theorem discount_pathAssets_solves_sde (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
+    (T : ℝ≥0) (S_0 m r σ : ℝ) :
+    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T,
+      Real.exp (-r * t) * pathAssets S_0 m σ B () t ω = S_0
+        + (∫ s in Ioc 0 t, (m - r) * (Real.exp (-r * s) * pathAssets S_0 m σ B () s ω)
+            ∂timeMeasure)
+        + predItoIntegral (μ := μ) T hBmeas
+            (isStronglyPredictable_discountedDiffusion hBmeas hBcont S_0 m r σ) t ω := by
+  have hS (ω : Ω) := (continuous_pathAssets hBcont S_0 m σ ω).continuousOn (s := Icc 0 T)
+  have hs := isStronglyPredictable_pathAssets hBmeas hBcont S_0 m σ
+  have h := ae_exp_mul_of_ito_representation hB T hBmeas hBcont
+    (b := fun s ω ↦ m * pathAssets S_0 m σ B () s ω) (stronglyMeasurable_const.mul hs)
+    (isStronglyPredictable_diffusion_pathAssets hBmeas hBcont S_0 m σ)
+    (fun ω ↦ continuousOn_const.mul (hS ω)) (fun ω ↦ continuousOn_const.mul (hS ω))
+    (pathAssets_solves_sde hB hBmeas hBcont T S_0 m σ) (-r)
+  filter_upwards [h] with ω hω t ht
+  rw [hω t ht]
+  congr 2
+  exact setIntegral_congr_fun measurableSet_Ioc fun s _ ↦ by ring
+
+/-- The discounted stock in the risk-neutral model is its initial spot plus the Brownian integral
+of its discounted diffusion, almost surely as a process on the horizon. -/
+theorem discounted_pathAssets_solves_sde (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
+    (T : ℝ≥0) (S_0 r σ : ℝ) :
+    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T,
+      Real.exp (-r * t) * pathAssets S_0 r σ B () t ω = S_0
+        + predItoIntegral (μ := μ) T hBmeas
+            (isStronglyPredictable_discountedDiffusion hBmeas hBcont S_0 r r σ) t ω := by
+  simpa only [sub_self, zero_mul, integral_zero, add_zero] using
+    discount_pathAssets_solves_sde hB hBmeas hBcont T S_0 r r σ
 
 end MathFinLib.Contracts.BlackScholes

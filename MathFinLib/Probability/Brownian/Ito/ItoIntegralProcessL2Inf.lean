@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralL2Dense
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess
@@ -72,8 +73,7 @@ onto `𝓕_t`. The horizon-independent analogue of `itoProcessCLM`. -/
 noncomputable def itoProcessL2Inf (t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)) :
     Lp ℝ 2 ((timeMeasure.prod μ).trim
       (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod) →L[ℝ] Lp ℝ 2 μ :=
-  ((lpMeas ℝ ℝ (natFiltration hBmeas t) 2 μ).subtypeL.comp
-    (condExpL2 ℝ ℝ ((natFiltration hBmeas).le t))).comp (itoIntegralL2 hB hBmeas)
+  FilteredIto.CommonProcessGeneral.itoProcessL2Inf (hB.isFilteredPreBrownian hBmeas) t
 
 /-- Unfold of the process to the `condExpL2` projection of the terminal integral
 (coerced from the `𝓕_t`-measurable subspace into `Lp 2 μ`). -/

@@ -126,7 +126,7 @@ lemma oneKernel_eq (hWmeas : ∀ t, Measurable (W t)) (T : ℝ≥0) :
 
 /-- `∫₀ᵗ 1 dW = W_t − W_0`. -/
 theorem itoProcessCLM_oneKernel (hW : IsFilteredPreBrownian W ℱ μ) (T t : ℝ≥0) (htT : t ≤ T) :
-    (itoProcessCLM hW T t hW.measurable_eval (oneKernel (μ := μ) (ℱ := ℱ) T) : Ω → ℝ) =ᵐ[μ]
+    (itoProcessCLM hW T t (oneKernel (μ := μ) (ℱ := ℱ) T) : Ω → ℝ) =ᵐ[μ]
       fun ω ↦ W t ω - W 0 ω := by
   rw [oneKernel_eq hW.measurable_eval T, itoProcessCLM_simpleAssemblyT]
   filter_upwards [(memLp_itoSimpleProcess hW hW.measurable_eval (stepSP hW.measurable_eval
@@ -204,8 +204,8 @@ theorem itoIntegralCLMT_defectKernel (hW : IsFilteredPreBrownian W ℱ μ)
         (hha _) C (fun ω ↦ hhb _ ω)
         (band T (unifPart T n j) (unifPart T n (j + 1)) hW.measurable_eval (oneKernel (μ := μ) (ℱ :=
               ℱ) T)))),
-    hsm, Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1)) hW.measurable_eval φ)
-      (itoProcessCLM hW T (unifPart T n j) hW.measurable_eval φ),
+    hsm, Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1)) φ)
+      (itoProcessCLM hW T (unifPart T n j) φ),
     itoContinuousMod_modification hW T hW.measurable_eval hWc φ hbT,
     itoContinuousMod_modification hW T hW.measurable_eval hWc φ haT,
     itoProcessCLM_oneKernel hW T _ hbT, itoProcessCLM_oneKernel hW T _ haT]
@@ -494,9 +494,9 @@ lemma incrW_ae_eq (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥0) {n j : ℕ
   have hbT := unifPart_le_T (T := T) (Nat.succ_le_of_lt hj)
   have haT := (upart_mono T n (Nat.le_succ j)).trans hbT
   rw [itoIntegralCLMT_band hW T _ _ haT hbT hW.measurable_eval]
-  filter_upwards [Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1)) hW.measurable_eval
+  filter_upwards [Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1))
       (oneKernel (μ := μ) (ℱ := ℱ) T))
-      (itoProcessCLM hW T (unifPart T n j) hW.measurable_eval (oneKernel (μ := μ) (ℱ := ℱ) T)),
+      (itoProcessCLM hW T (unifPart T n j) (oneKernel (μ := μ) (ℱ := ℱ) T)),
     itoProcessCLM_oneKernel hW T _ hbT, itoProcessCLM_oneKernel hW T _ haT] with ω h1 h2 h3
   rw [h1, Pi.sub_apply, h2, h3]
   ring
@@ -525,8 +525,8 @@ lemma incrM_ae_eq (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuou
   have hbT := unifPart_le_T (T := T) (Nat.succ_le_of_lt hj)
   have haT := (upart_mono T n (Nat.le_succ j)).trans hbT
   rw [itoIntegralCLMT_band hW T _ _ haT hbT hW.measurable_eval]
-  filter_upwards [Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1)) hW.measurable_eval φ)
-      (itoProcessCLM hW T (unifPart T n j) hW.measurable_eval φ),
+  filter_upwards [Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1)) φ)
+      (itoProcessCLM hW T (unifPart T n j) φ),
     itoContinuousMod_modification hW T hW.measurable_eval hWc φ hbT,
     itoContinuousMod_modification hW T hW.measurable_eval hWc φ haT] with ω h1 h2 h3
   rw [h1, Pi.sub_apply, ← h2, ← h3]

@@ -2,6 +2,13 @@ import Lake
 open Lake DSL
 
 package MathFinLib where
+  -- What Reservoir (reservoir.lean-lang.org) shows for the package. `version` is the
+  -- release in `CITATION.cff` (`tests/test_values.py` compares them).
+  version := v!"3.1.0"
+  description := "The Lean Financial Mathematics Library"
+  keywords := #["math", "finance", "probability", "stochastic-calculus"]
+  homepage := "https://formal-applied-math.github.io/mathfinlib/"
+  license := "Apache-2.0"
   -- Mathlib's own syntax-linter set (line length, whitespace, `show` misuse,
   -- headers, unused `Fintype` and `Decidable` instances, …), run at elaboration
   -- so its findings are build warnings. `weak.` because the options are declared
@@ -11,7 +18,7 @@ package MathFinLib where
     ⟨`relaxedAutoImplicit, false⟩,
     ⟨`weak.linter.mathlibStandardSet, true⟩
   ]
-  -- Advisory environment-linter gate. `lake lint` runs Batteries' canonical
+  -- Environment-linter gate. `lake lint` runs Batteries' canonical
   -- `runLinter` over the MathFinLib package's declarations — the SAME mechanism
   -- Mathlib uses (`lintDriver := "batteries/runLinter"`), so we consume the
   -- upstream tool rather than re-implement it. The default `@[env_linter]`
@@ -20,9 +27,8 @@ package MathFinLib where
   -- lens-6 (idiomatic register: `simpNF`, `defLemma`, `dupNamespace`).
   -- `lintDriverArgs` scopes the lint to the `MathFinLib` package root
   -- (`getDeclsInPackage MathFinLib`), so Mathlib/BrownianMotion declarations are
-  -- not linted. Run on-demand + advisory via `.github/workflows/lint.yml`
-  -- (workflow_dispatch): it reports an inventory to triage, it does NOT gate
-  -- the per-push build (build.yml stays the enforced soundness floor).
+  -- not linted. It gates every push (build.yml's `lean-action` step runs the
+  -- `lintDriver`); `.github/workflows/lint.yml` runs it on demand.
   lintDriver := "batteries/runLinter"
   lintDriverArgs := #["MathFinLib"]
 

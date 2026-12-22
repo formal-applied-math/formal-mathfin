@@ -218,8 +218,7 @@ Fix: restart the daemon. On a long session, restart it before it wedges.
 
 Symptom: a command inside the container fails writing a file under `docs/`.
 
-Cause: compose mounts `tools/`, `benchmarks/`, `tests/`, `mathfinlib.toml` and the Lake files, but not
-`docs/`.
+Cause: compose mounts `docs/` read-only.
 
 Fix: write the output on the host, for example
 `docker compose -f docker/docker-compose.yml run --rm -T --entrypoint sh verify -c 'lake exe blueprint_export MathFinLib.Blueprint' > docs/blueprint_nodes.json`.

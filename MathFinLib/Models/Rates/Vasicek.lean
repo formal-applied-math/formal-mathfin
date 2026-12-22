@@ -39,7 +39,7 @@ continuous Itô integral). This file covers only the deterministic
 The Vasicek/OU mean-reversion has a characteristic *half-life*
 `t_{1/2} = log 2 / κ`: the time at which the gap from the mean has closed
 to half its initial value. Independent of `r₀` and `θ`; only the rate `κ`
-matters. (Folded from the former `MeanReversionHalfLife.lean`.)
+matters.
 
 ## Main definitions
 
@@ -112,7 +112,7 @@ theorem vasicekDeterministic_tendsto_mean (r₀ θ κ : ℝ) (hκ : 0 < κ) :
   unfold vasicekDeterministic
   simpa using (h2.const_mul (r₀ - θ)).const_add θ
 
-/-! ## Half-life (folded from `MeanReversionHalfLife.lean`) -/
+/-! ## Half-life -/
 
 /-- **Half-life** of mean-reverting decay at rate `κ`: the time at which the
 gap from the long-run mean is half its initial value. Depends only on `κ`. -/

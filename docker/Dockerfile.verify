@@ -55,8 +55,8 @@ RUN elan toolchain install "$(cat lean-toolchain)" \
 RUN elan default "$(cat lean-toolchain)"
 
 # Python deps last so editing pyproject.toml / tools/ does NOT invalidate the
-# Lean prebuild layer above. The `[dev]` extra brings pytest + pytest-asyncio
-# so the static lints (`pytest tests/test_router.py`,
+# Lean prebuild layer above. The `[dev]` extra brings pytest so
+# the static lints (`pytest tests/test_router.py`,
 # `python -m tools.verify.coverage_report`) run inside this container too.
 COPY pyproject.toml ./
 COPY tools/ tools/

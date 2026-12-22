@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Init
 public import MathFinLib.Pricing.FTAP.FTAPMultiState
+public import MathFinLib.Probability.Analysis.Sublinear
 public import Mathlib.Analysis.Convex.Continuous
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.RCLike.Lemmas
@@ -87,12 +88,9 @@ lemma convexOn_of_const_mul_of_add_le {P : Measure Ω} {ρ : (Ω → ℝ) → �
       ρ (fun ω ↦ c * X ω) = c * ρ X)
     (add_le : ∀ ⦃X Y : Ω → ℝ⦄, Integrable X P → Integrable Y P →
       ρ (fun ω ↦ X ω + Y ω) ≤ ρ X + ρ Y) :
-    ConvexOn ℝ {X | Integrable X P} ρ := by
-  refine ⟨fun x hx y hy a b _ _ _ ↦ ?_, fun x hx y hy a b ha hb _ ↦ ?_⟩
-  · exact (hx.smul a).add (hy.smul b)
-  · have h := add_le (hx.const_mul a) (hy.const_mul b)
-    rw [const_mul hx ha, const_mul hy hb] at h
-    exact h
+    ConvexOn ℝ {X | Integrable X P} ρ :=
+  convexOn_of_smul_of_add_le (fun _ hX c _ ↦ hX.smul c) (fun _ hX _ hY ↦ hX.add hY)
+    (fun _ hX _ hc ↦ const_mul hX hc) fun _ hX _ hY ↦ add_le hX hY
 
 /-- The four axioms of a **coherent risk measure** (Artzner, Delbaen, Eber and Heath 1999;
 McNeil–Frey–Embrechts, Definition 2.18) for a functional `ρ` on the integrable losses of
