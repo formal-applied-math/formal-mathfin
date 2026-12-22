@@ -85,11 +85,11 @@ jobs:
           if [ -n "$GHCR_TOKEN" ]; then
             echo "$GHCR_TOKEN" | docker login ghcr.io -u raphaelrrcoelho --password-stdin
           else
-            echo "no GHCR_TOKEN set — anonymous pull (mathfin-verify is public)"
+            echo "no GHCR_TOKEN set — anonymous pull (mathfinlib-verify is public)"
           fi
 
       - name: Pull the pinned verify image
-        run: docker pull ghcr.io/formal-applied-math/mathfin-verify:latest
+        run: docker pull ghcr.io/formal-applied-math/mathfinlib-verify:latest
 
       - name: Re-test
         env:
@@ -102,7 +102,7 @@ jobs:
             -v "$PWD":/work:ro -v "$PWD/out":/out \
             -e HAMMER_REV -e PILOTS -e TMO \
             --entrypoint bash \
-            ghcr.io/formal-applied-math/mathfin-verify:latest /work/scripts/hammer-retest.sh
+            ghcr.io/formal-applied-math/mathfinlib-verify:latest /work/scripts/hammer-retest.sh
 
       - name: Summarise
         if: always()

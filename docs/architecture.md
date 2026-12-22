@@ -18,6 +18,35 @@ Probability is load-bearing only when the modules above it consume it, so a join
 constructor `X.of_isPreBrownian` or an equality between two encodings, is built in the module that
 uses it. There is no separate bridges directory.
 
+## The pricing trunk
+
+The [one-trunk design](specs/2026-11-07-one-trunk-design.md) is implemented for its
+audited pricing inventory. `Market` and `IsEMM` supply pricing measures, and
+`Market.price` and `Contract.value` express valuation under those measures.
+The state-price, change-of-numéraire and superhedging interfaces connect through
+proved bridges with their own hypotheses. The model price is a valuation of a
+contract in a specified market. Its closed-form equality states the domain on
+which that formula gives the value.
+
+The compiled audit at [`cb223138`][pricing-snapshot] found zero off-trunk price
+definitions and corpus entries, zero unbridged pricing devices, zero unmapped
+concept duplicates and zero layer violations. All twelve [hinges in the program][one-trunk]
+are proved in their stated scope, and every model family in the taxonomy has a
+proved connection to the pricing spine. `ratchet.json` holds the pricing and
+layer counts at zero.
+
+The broader coherence work has two measurable gaps. The program map leaves 178
+corpus entries without a recorded connection, and 74.9% of the finance theorems
+outside the spine are within three statement dependencies of it. The
+[roadmap](roadmap.md) tracks stronger connections and deeper results. The converse from
+uniqueness to completeness in larger continuous-time filtrations and the common-filtration
+inflation dynamics remain open. [Continuous FTAP][continuous-ftap], [inflation model][inflation-model].
+
+[pricing-snapshot]: https://github.com/formal-applied-math/mathfinlib/commit/cb223138eca0450819f0ebe5437c10e4e02094a4
+[one-trunk]: https://github.com/formal-applied-math/mathfinlib/issues/450
+[continuous-ftap]: https://github.com/formal-applied-math/mathfinlib/issues/181
+[inflation-model]: https://github.com/formal-applied-math/mathfinlib/issues/605
+
 ## Principles
 
 1. **Name the structural fact, do not repeat the algebra.** When one mathematical principle
@@ -52,11 +81,11 @@ Each corpus entry declares `full`, `library_wrapper` or `reduced_core` (see the
 ## The structural-principle modules
 
 
-Every path in this table exists under `MathFin/`.
+Every path in this table exists under `MathFinLib/`.
 
 | Principle module | The fact | Where it's load-bearing |
 |---|---|---|
-| `Models/BlackScholes/GarmanNormalForm.lean` | Every BS-family closed form is `V = A · Φ(d_1) − K · DF · Φ(d_2)`, parameterised by `(A, K, DF, σ, T)`. | `bsCallFormula` (standard BS), Black-76 RHS, BS-Merton dividends RHS, KMV-Merton distance-to-default, and **Margrabe's exchange option** (`ExchangeOption.margrabePrice_eq_bsVGarman`, at `A = S¹₀, K = S²₀, DF = 1`, effective vol `√(σ₁²+σ₂²−2ρσ₁σ₂)`) are **provably the same formula** at different `(A, DF, σ)`. Even a *multivariate* option is one instance — six-plus apparent pricing variants are one. |
+| `Models/BlackScholes/GarmanNormalForm.lean` | Every BS-family closed form is `V = A · Φ(d_1) − K · DF · Φ(d_2)`, parameterised by `(A, K, DF, σ, T)`. | `bsCallFormula` (standard BS), Black-76 RHS, BS-Merton dividends RHS, KMV-Merton distance-to-default, and **Margrabe's exchange option** (`ExchangeOption.margrabeFormula_eq_bsGarmanCallFormula`, at `A = S¹₀, K = S²₀, DF = 1`, effective vol `√(σ₁²+σ₂²−2ρσ₁σ₂)`) are **provably the same formula** at different `(A, DF, σ)`. Even a *multivariate* option is one instance — six-plus apparent pricing variants are one. |
 | `Models/BlackScholes/StrikeConvexity.lean` | K-convexity at **four scales**: payoff (`K ↦ max(S − K, 0)` convex), price under any law with a finite mean (`K ↦ ∫ (X − K)⁺ dμ` convex, `convexOn_integral_call`, and strictly convex where the law charges every interval of strikes), finite-state price (`K ↦ Σ q_i · max(S_i − K, 0)` convex via `ConvexPricingFunctional`), continuous BS price (`K ↦ bsCallFormula K r σ S τ` convex on `(0, ∞)`, the standard normal case of `convexOn_integral_call`). | `Spreads.lean` (bull-spread = antitone face; butterfly = convex face at payoff *and* price); `BreedenLitzenberger.lean` (PDF positivity = infinitesimal convex face). |
 | `Models/ModelFree/PriceBounds.lean` | `0 ≤ bsCallFormula`, `0 ≤ bsPutFormula`, `Φ ≤ 1`, and put-call parity (the "no-arbitrage rectangle"). | `bsCallFormula ≤ S`, `bsPutFormula ≤ K · e^{−rT}`, forward lower bound, intrinsic-style put bound, box-spread identity, Merton 1973 strict dominance — all one-line corollaries. Subsumes the former `StaticBounds.lean` and `AmericanCallNoDividend.lean`. |
 | `Models/BlackScholes/PayoffFlow.lean` | A monotone, antitone or convex payoff composed with the terminal flow `bsTerminal` and integrated against the standard normal law has a price of the same shape in the spot (`monotone_integral_bsTerminal`, `convexOn_integral_bsTerminal`); the call and put prices as `e^{−rτ}` times that integral. | `GreekSigns.lean`: call and put monotone in spot and strike, convex in spot (`monotoneOn_bsCallFormula_S`, `convexOn_bsCallFormula_S`, `antitoneOn_bsPutFormula_S`, …), from the payoff with no formula for the price. |
@@ -80,7 +109,7 @@ Every path in this table exists under `MathFin/`.
 | `Choice/Portfolio/BlackLittermanND.lean` | **N-dim Black-Litterman posterior as normal-equation solution**: defines `blPosteriorPrecision := Σ_inv + Pᵀ · Ω_inv · P` (additive precision update), the precision-weighted RHS `Σ_inv · π + Pᵀ · Ω_inv · Q`, and proves the explicit form `posterior_precision⁻¹ · RHS` satisfies the BL normal equation. | Extends the 1-D closed form to the N-asset / m-view matrix formulation, characterising the posterior as the unique linear-system solution rather than a memorised inverse formula. |
 | `Models/BlackScholes/StockNumeraire.lean` | **Delta as stock-numeraire exercise probability**: `Φ(d_1) = Q^(S)(S_T > K)`, where `Q^(S) = Q.withDensity (e^{−rT} · S_T / S_0)` is the stock-numeraire measure. | Closes the structural narrative: both `Φ` factors in the BS formula are exercise probabilities — `Φ(d_2)` under the money-market numeraire, `Φ(d_1)` under the stock numeraire. Their difference `Φ(d_1) − Φ(d_2)` is the "value of optionality." |
 | `Models/BlackScholes/PowerCall.lean` | **Powered call closed form via structural reduction to BS-call**: `(S_T)^a` is itself a BS terminal with *effective spot* `S_0^a · exp((a − 1) r T + a(a − 1) / 2 · σ² T)` and *effective volatility* `aσ`. | Power options reuse `bs_call_formula` whole — no new gaussian integral. The only new content is the algebraic identification of `(S_T)^a` as a standard BS terminal. |
-| `Models/BlackScholes/ChooserComposition.lean` | **Chooser option as call + put portfolio via PCP at chooser date**: closed-form `chooserPrice := bsCallFormula(K, T) + bsPutFormula(K · e^{−r(T − t_1)}, t_1)`, and linearity-of-expectation `chooser_integral_decomp`. | The "chooser = call + put with adjusted strike" identity is *not* just an algebraic decomposition — it's the BS pricing identification produced by combining `chooser_via_pcp` (algebra) with `integral_add` (linearity of expectation). |
+| `Models/BlackScholes/ChooserComposition.lean` | **Chooser option as a call and put portfolio.** `chooserPrice` uses the canonical Black–Scholes call and adjusted-strike put values. | Put–call parity and the one-date discounted call identity value the chooser-date payoff. `ChooserMarkov.lean` identifies the holder's choice on a filtered Brownian motion. |
 | `Models/Credit/KMVMertonStructural.lean` | **KMV-Merton `kmvPD` as actual risk-neutral default probability**: combines `riskNeutralProb_S_T_gt_K` with the algebraic survival identity `1 − kmvPD = Φ(bsd2)` to show `kmvPD = 1 − Q({V_T > F}).toReal`. Merton equity is `bs_call_formula` read at `(V_0, F, σ_V)`. | Connects the algebraic kmvPD definition to the actual `Q(V_T ≤ F)` probability via the same BS structure. |
 | `Models/Credit/CDSTimeVarying.lean` | **CDS fair-spread cash-flow balance for time-varying hazard**: `c · annuity(T) = (1 − R) · losses(T)` via integral identities. Plus the discrete multi-period survival factorisation `∏ exp(−h_i Δt_i) = exp(−∑ h_i Δt_i)`. | Generalises constant-hazard `c = h(1 − R)` to the cash-flow-balance form that holds for any deterministic hazard curve. |
 | `Risk/UtilityDerivation.lean` | **Acceptance under expected utility, and why it is not coherent**: acceptance under a utility is unchanged by affine changes of the utility and closed under mixing lotteries; under log utility it is the Kelly-growth condition (`acceptableUnderUtility_log_iff_kellyGrowth`) and it is **not** a cone (`not_exists_isCoherentRiskMeasure_log_acceptance`), so no coherent risk measure has it as acceptance set. | Separates convex from coherent risk at the utility primitive. |
@@ -101,7 +130,7 @@ historical audit that first listed them is [`bridges.md`](bridges.md).
 
 ## Naming and organisation
 
-- Files are organised by layer and topic under `MathFin/<Layer>/…/`. One
+- Files are organised by layer and topic under `MathFinLib/<Layer>/…/`. One
   theorem per file when the theorem is non-trivial; helper lemmas in the
   same file as `private`.
 - Below the layer, directory names are user-facing: `Models/BlackScholes/`,

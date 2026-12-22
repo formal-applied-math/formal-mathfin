@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mathfin"
+name = "mathfinlib"
 version = "0.1.0"
-description = "Lean 4 verification runner for the MathFin formal-finance library"
+description = "Lean 4 verification runner for the MathFinLib formal-finance library"
 requires-python = ">=3.11"
 dependencies = []
 
@@ -20,18 +20,18 @@ dev = [
 ]
 
 [project.scripts]
-mathfin-verify = "tools.verify.cli:main"
+mathfinlib-verify = "tools.verify.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["tools*"]
 namespaces = true
 
-[tool.mathfin]
+[tool.mathfinlib]
 # Lean/Mathlib/BrownianMotion versions are authoritative in `lean-toolchain` +
 # `lakefile.lean` + `lake-manifest.json`; the verifier points at the repo root
-# via mathfin.toml `local_project = "."`. (A stale version-mirror block lived
+# via mathfinlib.toml `local_project = "."`. (A stale version-mirror block lived
 # here until 2026-06-06 — config.py never read it.)
 
-[tool.mathfin.orchestrator]
+[tool.mathfinlib.orchestrator]
 default_timeout = 60.0

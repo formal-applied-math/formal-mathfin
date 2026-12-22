@@ -10,7 +10,7 @@ This module holds the atlas to the sources and reads the contract × family matr
 declaration index:
 
 * ``check`` — every row is well formed; every ``Contract``- or ``Payoff``-valued definition in
-  ``MathFin/`` sits in a row (``lean``) or in the list of payoff helpers; every name a row cites
+  ``MathFinLib/`` sits in a row (``lean``) or in the list of payoff helpers; every name a row cites
   exists; every node label is a proved node, a frontier node, or marked ``new:``.
 * ``matrix`` — for each row, the theorems whose statement names one of its definitions together
   with the pricing functional (``Market.price``, ``Contract.value``, ``Market.priceAt``,
@@ -32,12 +32,12 @@ from pathlib import Path
 
 from . import library, taxonomy
 from .decl_index import DeclIndex
-from .mathfin_index import (_DECL_RE, _END_RE, _MUTUAL_RE, _NAMESPACE_RE, _SECTION_RE,
+from .mathfinlib_index import (_DECL_RE, _END_RE, _MUTUAL_RE, _NAMESPACE_RE, _SECTION_RE,
                             declaration_index, strip_comments)
 
 ROOT = Path(__file__).resolve().parents[2]
 ATLAS = ROOT / "docs" / "contracts.toml"
-BLUEPRINT = ROOT / "MathFin" / "Blueprint.lean"
+BLUEPRINT = ROOT / "MathFinLib" / "Blueprint.lean"
 FRONTIER = ROOT / "docs" / "blueprint_frontier.toml"
 
 STATUSES = {
@@ -51,8 +51,8 @@ STATUSES = {
     "H": "written with payAtHit, whose integrability is not yet a theorem",
 }
 
-PRICING = ("MathFin.Market.price", "MathFin.Contracts.Contract.value", "MathFin.Market.priceAt",
-           "MathFin.Market.americanPrice")
+PRICING = ("MathFinLib.Market.price", "MathFinLib.Contracts.Contract.value", "MathFinLib.Market.priceAt",
+           "MathFinLib.Market.americanPrice")
 GENERAL = "every market"
 
 _NODE_RE = re.compile(r'blueprint\s+"([a-z]+:[a-z0-9-]+)"')
@@ -159,7 +159,7 @@ def _file_contract_defs(path: Path) -> dict[str, str]:
 
 @cache
 def contract_defs() -> dict[str, str]:
-    """Every public `Contract`- or `Payoff`-valued definition in `MathFin/`, with its file."""
+    """Every public `Contract`- or `Payoff`-valued definition in `MathFinLib/`, with its file."""
     out: dict[str, str] = {}
     for path in library.modules(aggregators=False):
         out.update(_file_contract_defs(path))
@@ -167,7 +167,7 @@ def contract_defs() -> dict[str, str]:
 
 
 def blueprint_labels() -> tuple[set[str], set[str]]:
-    """The proved node labels (tags in `MathFin/Blueprint.lean`) and the frontier labels."""
+    """The proved node labels (tags in `MathFinLib/Blueprint.lean`) and the frontier labels."""
     proved = set(_NODE_RE.findall(BLUEPRINT.read_text(encoding="utf-8")))
     frontier = {n["label"] for n in
                 tomllib.loads(FRONTIER.read_text(encoding="utf-8")).get("node", [])}
@@ -212,16 +212,16 @@ def check(atlas: dict | None = None, defs: dict[str, str] | None = None,
         for name in lean:
             if name not in defs:
                 problems.append(f"row {n} names {name}, which is not a Contract or Payoff "
-                                "definition in MathFin/")
+                                "definition in MathFinLib/")
             if name in written:
                 problems.append(f"{name} is in rows {written[name]} and {n}")
             written[name] = n
         for name in r.get("library", []):
             if name not in decls:
-                problems.append(f"row {n} cites {name}, which MathFin/ does not declare")
+                problems.append(f"row {n} cites {name}, which MathFinLib/ does not declare")
         for mod in r.get("modules", []):
             if mod not in modules:
-                problems.append(f"row {n} cites the module {mod}, which MathFin/ does not have")
+                problems.append(f"row {n} cites the module {mod}, which MathFinLib/ does not have")
         for label in r.get("nodes", []):
             if label.startswith("new:"):
                 continue
@@ -233,7 +233,7 @@ def check(atlas: dict | None = None, defs: dict[str, str] | None = None,
     helpers = atlas["helpers"]
     for name in helpers:
         if name not in defs:
-            problems.append(f"the helper {name} is not a Contract or Payoff definition in MathFin/")
+            problems.append(f"the helper {name} is not a Contract or Payoff definition in MathFinLib/")
         if name in written:
             problems.append(f"{name} is both a helper and in row {written[name]}")
     for name, path in sorted(defs.items()):

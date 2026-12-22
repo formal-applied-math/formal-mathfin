@@ -5,4 +5,4 @@
 # unions disjoint verifications and DROPS any entry the two sides verified
 # under different inputs, so it re-verifies rather than asserting a verdict
 # this tree never had. See tools/verify/ledger_merge.py for the install line.
-verification_ledger.json merge=mathfin-ledger
+verification_ledger.json merge=mathfinlib-ledger

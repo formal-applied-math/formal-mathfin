@@ -2,7 +2,7 @@
 
 Financial mathematics has one economic object, a **price system**: positions (random payoffs) in
 a market, and the set of **pricing measures** that price them. Its deep theorems say that this one
-set of measures is dual to three different sets of positions. MathFin is organized around that
+set of measures is dual to three different sets of positions. MathFinLib is organized around that
 structure, and it measures, from its own statements, how much of the library actually hangs
 from it. The design and its reasons are in
 [`specs/2026-11-08-chain-design.md`](specs/2026-11-08-chain-design.md); the structure is stated
@@ -54,9 +54,9 @@ The library measures connection from statements only (`tools/verify/chain_reach.
 every build). A finance theorem is one step from the trunk when its statement mentions a market
 object, two steps when it mentions an object one step away, and so on. Renaming, moving or
 relabelling changes nothing; only a theorem does. The site's
-[program tree](https://formal-applied-math.github.io/formal-mathfin/tree.html) draws every result
+[program tree](https://formal-applied-math.github.io/mathfinlib/tree.html) draws every result
 at its measured height, and its
-[markets page](https://formal-applied-math.github.io/formal-mathfin/joints.html) lists, for each
+[markets page](https://formal-applied-math.github.io/mathfinlib/joints.html) lists, for each
 model family, the theorem that prices it as a market. The counts are ratchets: a build fails if
 one gets worse.
 
@@ -131,9 +131,9 @@ the heat kernel is its constant-coefficient case.
 - A [blueprint](glossary.md#blueprint) node is a landmark (a definition or theorem with a textbook name, at the generality
   proved), a bridge between limbs, a market statement for a model family, or a definition several
   limbs share. A frontier node is stated and not proved; a frontier node with a `lean` field is
-  stated in Lean in `MathFinFrontier/`, closed by `sorry`. The field's open problems are catalogued
+  stated in Lean in `MathFinLibFrontier/`, closed by `sorry`. The field's open problems are catalogued
   in [`research-problems/`](research-problems/README.md).
 - An issue carries the cell and the family of the blueprint node it advances (`area:`,
   `family:`), written by the blueprint-sync bot.
-- The [documentation site](https://formal-applied-math.github.io/formal-mathfin/) has a page per
+- The [documentation site](https://formal-applied-math.github.io/mathfinlib/) has a page per
   cell, and the program tree draws the structure at its measured height.

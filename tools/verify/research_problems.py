@@ -56,7 +56,7 @@ def problems(records: list[dict], nodes: dict[str, bi.Node],
             out.append(f"{rid}: {status}, but still lists needs {needs}")
         if status == "stated":
             if lean not in stated:
-                out.append(f"{rid}: stated, but `{lean}` is not a theorem of MathFinFrontier/")
+                out.append(f"{rid}: stated, but `{lean}` is not a theorem of MathFinLibFrontier/")
             elif node is None or nodes.get(node, bi.Node("", "", "")).lean != lean:
                 out.append(f"{rid}: `{lean}` must be the `lean` of its blueprint node `{node}`")
         elif lean:
