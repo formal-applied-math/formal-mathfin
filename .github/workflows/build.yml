@@ -54,8 +54,8 @@ jobs:
       # The blueprint and the issue tracker are connected in both directions: every open
       # math issue names its node, every frontier node has an open issue, every proved node
       # has a delivery record (tools/verify/blueprint_issues.py; blueprint-sync.yml checks
-      # the same on issue events). On a pull request the labels an issue's nodes derive are
-      # reported, not enforced: labels follow main's tree, and blueprint-sync relabels at merge.
+      # the same on issue events). The labels an issue's nodes derive are reported here, not
+      # enforced: they follow main's tree, and blueprint-sync writes them after a merge.
       # `--pr`: the names this pull request's own body uses are checked here, before the merge.
       - name: Blueprint ↔ issues
         env:
@@ -63,7 +63,7 @@ jobs:
         run: >-
           python3 -m tools.verify.blueprint_issues check
           ${{ github.event_name == 'pull_request'
-          && format('--branch --pr {0}', github.event.pull_request.number) || '' }}
+          && format('--branch --pr {0}', github.event.pull_request.number) || '--branch' }}
 
       - name: Lean, Mathlib and the compiled library
         uses: ./.github/actions/lean-setup
