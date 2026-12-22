@@ -1839,7 +1839,7 @@ horizon, and an example of a value that is not integrable (entry
 `mf-revealed-value-market-integrability`). The two remarks on atoms are theorems: the masses of
 the atoms spread uniformly over short intervals give a law with a density and the same indices
 `1` and `3`, and spread uniformly over half cells they give both indices `1` (entry
-`mf-tripling-scale-spread-laws`, on the new module `Probability/Laws/ExpMoment/SpreadAtoms.lean`, which has
+`mf-tripling-scale-spread-laws`, on the new module `Models/ModelFree/LargeStrike/SpreadAtoms.lean`, which has
 the general bounds for short intervals and for intervals of a width bounded below); the statement
 of record is now for the law with a density, and says that the scale violates (57). The law at
 the maturity and the positive calls of a value revealed at an independent time are lemmas of
