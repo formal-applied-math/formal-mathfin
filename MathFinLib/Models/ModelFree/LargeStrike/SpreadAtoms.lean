@@ -505,6 +505,156 @@ lemma frequently_exp_le_of_frequently_mul_exp_le (hx : ∀ n : ℕ, (n : ℝ) + 
     _ ≤ a * rexp (-c * w (x n)) :=
         mul_le_mul_of_nonneg_right (inv_le_of_inv_le₀ ha hn.2) (exp_pos _).le
 
+/-- A rate bound: if `-log δ n / w (x n)` exceeds `a ≥ 0`, the width is at most
+`exp (−a · w (x n))`. -/
+lemma le_exp_of_lt_log_div {n : ℕ} {a : ℝ} (ha : 0 ≤ a) (hδn : 0 < δ n)
+    (hw : 0 < w (x n))
+    (h : ENNReal.ofReal a < ENNReal.ofReal (Real.log (δ n)⁻¹) / ENNReal.ofReal (w (x n))) :
+    δ n ≤ rexp (-a * w (x n)) := by
+  have h' : ENNReal.ofReal a * ENNReal.ofReal (w (x n))
+      < ENNReal.ofReal (Real.log (δ n)⁻¹) :=
+    (ENNReal.lt_div_iff_mul_lt (Or.inr ENNReal.ofReal_ne_top)
+      (Or.inl ENNReal.ofReal_ne_top)).1 h
+  rw [← ENNReal.ofReal_mul ha] at h'
+  have h'' : a * w (x n) < Real.log (δ n)⁻¹ :=
+    (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (mul_nonneg ha hw.le)).1 h'
+  have h3 : rexp (a * w (x n)) < (δ n)⁻¹ := by
+    rw [← Real.exp_log (inv_pos.2 hδn)]
+    exact Real.exp_lt_exp.2 h''
+  rw [neg_mul, Real.exp_neg]
+  have h4 := (inv_lt_inv₀ (inv_pos.2 hδn) (exp_pos _)).2 h3
+  rw [inv_inv] at h4
+  exact le_of_lt h4
+
+/-- The converse rate bound: if `-log δ n / w (x n)` is below `a > 0`, the width is at least
+`exp (−a · w (x n))`. -/
+lemma exp_le_of_gt_log_div {n : ℕ} {a : ℝ} (ha : 0 < a) (hδn : 0 < δ n)
+    (hw : 0 < w (x n))
+    (h : ENNReal.ofReal (Real.log (δ n)⁻¹) / ENNReal.ofReal (w (x n)) < ENNReal.ofReal a) :
+    rexp (-a * w (x n)) ≤ δ n := by
+  have h' : ENNReal.ofReal (Real.log (δ n)⁻¹)
+      ≤ ENNReal.ofReal a * ENNReal.ofReal (w (x n)) :=
+    (ENNReal.div_le_iff_le_mul (Or.inr ENNReal.ofReal_ne_top)
+      (Or.inl ENNReal.ofReal_ne_top)).1 (le_of_lt h)
+  rw [← ENNReal.ofReal_mul ha.le] at h'
+  have h'' : Real.log (δ n)⁻¹ ≤ a * w (x n) :=
+    (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h'
+  have h3 : (δ n)⁻¹ ≤ rexp (a * w (x n)) := by
+    rw [← Real.exp_log (inv_pos.2 hδn)]
+    exact Real.exp_le_exp.2 h''
+  have h4 := inv_anti₀ (inv_pos.2 hδn) h3
+  rw [inv_inv] at h4
+  rw [neg_mul, Real.exp_neg]
+  exact h4
+
+/-- **The tail index of the spread law, at the exponential rate of the widths.** For positive
+atoms with `w (x n) ≥ n + 1` and positive widths eventually at most `1`, on a scale that is
+nondecreasing and nonnegative on `(0, ∞)` and gains a vanishing fraction of its height over each
+interval, the tail index of the spread law is the smaller of the tail index `p̂` of the atoms and
+`1 + λ`, where `λ` is the `liminf` in `[0, ∞]` of `−log (δ n) / w (x n)`, the exponential rate at
+which the widths decay along the atoms. The statements
+`tailExpMomentIndex_expSpreadLaw_eq_min` and
+`tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp` are the cases of an exact rate
+`λ = c` and of `λ = ∞`. -/
+theorem tailExpMomentIndex_expSpreadLaw_eq_liminf (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n))
+    (hx0 : ∀ n, 0 < x n) (hδ : ∀ n, 0 < δ n) (hmono : MonotoneOn w (Ioi 0))
+    (hpos : ∀ u, 0 < u → 0 ≤ w u)
+    (hratio : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, w (x n + δ n) ≤ (1 + ε) * w (x n))
+    (hδ1 : ∀ᶠ n in atTop, δ n ≤ 1) :
+    tailExpMomentIndex (expSpreadLaw w x δ) w
+      = min (tailExpMomentIndex (expAtomLaw w x) w)
+          (1 + Filter.liminf (fun n : ℕ ↦
+            ENNReal.ofReal (Real.log (δ n)⁻¹) / ENNReal.ofReal (w (x n))) atTop) := by
+  set rate : ℝ≥0∞ := Filter.liminf (fun n : ℕ ↦
+    ENNReal.ofReal (Real.log (δ n)⁻¹) / ENNReal.ofReal (w (x n))) atTop with hratelim
+  have hw0 : ∀ n : ℕ, 0 < w (x n) := fun n ↦
+    lt_of_lt_of_le (show (0 : ℝ) < (n : ℝ) + 1 by positivity) (hx n)
+  refine le_antisymm (le_min (tailExpMomentIndex_expSpreadLaw_le hδ) ?_) ?_
+  · -- above `1 + rate`: apply `tailExpMomentIndex_expSpreadLaw_le_ofReal` at `c = rate.toReal`
+    rcases eq_or_ne rate ⊤ with hratetop | hratene
+    · rw [hratetop, add_top]
+      exact le_top
+    · have hratefin : ENNReal.ofReal (1 + rate.toReal) = (1 : ℝ≥0∞) + rate := by
+        rw [ENNReal.ofReal_add (by norm_num) ENNReal.toReal_nonneg, ENNReal.ofReal_one,
+          ENNReal.ofReal_toReal hratene]
+      refine le_trans (tailExpMomentIndex_expSpreadLaw_le_ofReal hx hx0 hmono (c := rate.toReal)
+        fun ε hε ↦ ?_) (le_of_eq hratefin)
+      -- the liminf is below `rate + ε`, so `-log δ n / w (x n)` is frequently below it and the
+      -- widths are frequently above `exp (−(rate + ε) · w (x n))`
+      have hf : ∃ᶠ n in atTop,
+          ENNReal.ofReal (Real.log (δ n)⁻¹) / ENNReal.ofReal (w (x n))
+            < ENNReal.ofReal (rate.toReal + ε) := by
+        by_contra hcon
+        push Not at hcon
+        have hge : ENNReal.ofReal (rate.toReal + ε) ≤ rate :=
+          (le_liminf_of_le (by isBoundedDefault) hcon).trans
+            (le_of_eq hratelim.symm)
+        have hlt : rate < ENNReal.ofReal (rate.toReal + ε) := by
+          calc rate = ENNReal.ofReal rate.toReal := (ENNReal.ofReal_toReal hratene).symm
+            _ < ENNReal.ofReal (rate.toReal + ε) :=
+              (ENNReal.ofReal_lt_ofReal_iff (by
+                linarith [hε, ENNReal.toReal_nonneg (a := rate)])).2
+                (by linarith [hε, ENNReal.toReal_nonneg (a := rate)])
+        exact absurd (lt_of_lt_of_le hlt hge) (lt_irrefl rate)
+      refine hf.mono fun n hn ↦
+        exp_le_of_gt_log_div (by linarith [hε, ENNReal.toReal_nonneg (a := rate)]) (hδ n) (hw0 n) hn
+  · -- below the minimum: `q − 1 < rate` gives a rate `c` with `q < 1 + c` and narrow widths
+    refine le_tailExpMomentIndex fun q hq ↦ ?_
+    obtain ⟨hqp, hqrate⟩ := lt_min_iff.1 hq
+    rcases lt_or_ge (q : ℝ) 1 with hq1 | hq1
+    · -- `q < 1`: the widths being eventually at most `1` is a narrow rate `c = 0`
+      refine lintegral_tail_expSpreadLaw_lt_top hx hx0 hmono hratio (c := 0)
+        (hq0 := q.coe_nonneg) (hqc := by linarith) (hδc := ?_)
+        (hfin := lintegral_tail_lt_top_of_lt_tailExpMomentIndex hpos hqp)
+      refine hδ1.mono fun n hn1 ↦ ?_
+      simpa using hn1
+    · -- `q ≥ 1`: `ofReal (q − 1) < rate` gives a rate strictly between `q − 1` and `rate`
+      have hqrate' : ENNReal.ofReal ((q : ℝ) - 1) < rate := by
+        by_contra h
+        push Not at h
+        have h1 : (1 : ℝ≥0∞) + ENNReal.ofReal ((q : ℝ) - 1) = (q : ℝ≥0∞) := by
+          rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_add (by norm_num)
+            (sub_nonneg.2 hq1),
+            show ((1 : ℝ) + ((q : ℝ) - 1)) = (q : ℝ) by ring, ENNReal.ofReal_coe_nnreal]
+        have hle : (1 : ℝ≥0∞) + rate ≤ (q : ℝ≥0∞) := by
+          rw [← h1]
+          exact add_le_add (le_refl 1) h
+        exact not_le.2 hqrate hle
+      -- below `1 + rate`: pick the rate first, then the widths follow
+      rcases eq_or_ne rate ⊤ with hratetop | hratene
+      · -- `rate = ⊥`: the rate `q` itself has `q < 1 + q`, and the widths are eventually
+        -- below `exp (−q · w (x n))`
+        refine lintegral_tail_expSpreadLaw_lt_top hx hx0 hmono hratio (c := (q : ℝ))
+          (hq0 := q.coe_nonneg) (hqc := by linarith)
+          (hfin := lintegral_tail_lt_top_of_lt_tailExpMomentIndex hpos hqp)
+          (hδc := (eventually_lt_of_lt_liminf (by
+            rw [← hratelim, hratetop]
+            exact ENNReal.ofReal_lt_top)).mono fun n hn ↦
+            le_exp_of_lt_log_div q.coe_nonneg (hδ n) (hw0 n) hn)
+      · -- `rate < ⊤`: the rate `((q − 1) + rate.toReal) / 2` sits strictly between
+        -- `q − 1` and `rate`, so `q < 1 + c` and the widths are narrow at it
+        have hqrater : (q : ℝ) - 1 < rate.toReal := by
+          have h2 : ENNReal.ofReal ((q : ℝ) - 1) < ENNReal.ofReal rate.toReal :=
+            hqrate'.trans_eq (ENNReal.ofReal_toReal hratene).symm
+          exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (sub_nonneg.2 hq1)).1 h2
+        have hc1 : (q : ℝ) - 1 < ((q : ℝ) - 1 + rate.toReal) / 2 := by linarith
+        have hc2 : ((q : ℝ) - 1 + rate.toReal) / 2 < rate.toReal := by linarith
+        have hmid : ENNReal.ofReal (((q : ℝ) - 1 + rate.toReal) / 2) < rate := by
+          have h5 : ENNReal.ofReal (((q : ℝ) - 1 + rate.toReal) / 2)
+              < ENNReal.ofReal rate.toReal :=
+            (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by linarith)).2 hc2
+          rwa [ENNReal.ofReal_toReal hratene] at h5
+        refine lintegral_tail_expSpreadLaw_lt_top hx hx0 hmono hratio
+          (c := ((q : ℝ) - 1 + rate.toReal) / 2) (hq0 := q.coe_nonneg)
+          (hqc := by linarith)
+          (hfin := lintegral_tail_lt_top_of_lt_tailExpMomentIndex hpos hqp)
+          (hδc := (eventually_lt_of_lt_liminf (by
+            rw [← hratelim]
+            exact hmid)).mono
+          fun n hn ↦ le_exp_of_lt_log_div
+            (le_trans (show (0 : ℝ) ≤ (q : ℝ) - 1 by linarith) hc1.le)
+            (hδ n) (hw0 n) hn)
+
 /-- **The tail index of the spread law is `min (p̂, 1 + c)`** when the widths decay at the
 exponential rate `c` along the atoms. For positive atoms with `w (x n) ≥ n + 1` and positive
 widths, let the scale be nondecreasing and nonnegative on `(0, ∞)` and gain only a vanishing
