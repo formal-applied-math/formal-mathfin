@@ -70,7 +70,8 @@ theorem exDividendPriceAt_stopping_recursion (h : M.CashflowValueInputs Q c)
   have hAσ : Integrable (stoppedValue A σ) Q :=
     integrable_stoppedValue_of_mem_finset hσ h.paid_integrable hgrid
   have hAmeas : StronglyMeasurable[hσ.measurableSpace] (stoppedValue A σ) :=
-    (measurable_stoppedValue_on_grid h.paid_adapted.adapted hσ hgrid).stronglyMeasurable
+    (measurable_stoppedValue_of_countable_range h.paid_adapted.adapted hσ hσ_countable
+      fun ω ↦ ne_top_of_le_ne_top WithTop.coe_ne_top ((hστ ω).trans (hτT ω))).stronglyMeasurable
   have hpay :
       (fun ω ↦ M.intervalPV (σ ω).untopA (τ ω).untopA c ω + stoppedValue X τ ω) =
         stoppedValue (M.deflatedGains Q c) τ - stoppedValue A σ := by

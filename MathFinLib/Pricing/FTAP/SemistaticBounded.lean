@@ -35,7 +35,7 @@ terminal law in a two-date market. The completion allows limits of hedges.
 * [F. Delbaen and W. Schachermayer, *A general version of the fundamental theorem of asset
   pricing*][DelbaenSchachermayer1994].
 * [M. Nutz, J. Wiesel and L. Zhao, *Martingale Schrödinger Bridges and Optimal
-  Semistatic Portfolios*][NutzWieselZhao2023], equations (1.2)–(1.3) for terminal calibration.
+  Semistatic Portfolios*][NutzWieselZhao2023], equations (1.2) and (1.4)–(1.5).
 
 ## Tags
 

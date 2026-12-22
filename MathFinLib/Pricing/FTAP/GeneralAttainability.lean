@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Pricing.FTAP.DalangMortonWillinger
 public import MathFinLib.Pricing.FTAP.PredictableHedge
-public import MathFinLib.Probability.Martingales.AffineChange
+public import MathFinLib.Probability.Discrete.MartingalePerturbation
 public import MathFinLib.Probability.Martingales.ConditionalSpan
 
 /-!
@@ -117,36 +117,16 @@ theorem IsEMM.affineTilt (hQ : IsEMM 𝓕 P S T Q) {z : Ω → ℝ} {C ε : ℝ}
     (hcross : ∀ t < T, Q[z • (S (t + 1) - S t) | 𝓕 t] =ᵐ[Q] 0) :
     IsEMM 𝓕 P S T (MathFinLib.affineTilt Q z ε) := by
   have := hQ.isProb
-  let R := MathFinLib.affineTilt Q z ε
-  have hR : IsEquivProbMeasure Q R := isEquivProbMeasure_affineTilt hzm hz hε hz0
-  have := hR.isProb
-  have hi (t : ℕ) (ht : t ≤ T) : Integrable (S t) R :=
-    (integrable_and_integral_affineTilt hzm hz hε (S t) (hQ.integrable ht)).1
-  refine IsEMM.of_condExp_succ (hR.comp hQ.toIsEquivProbMeasure)
-    (fun _ ↦ hQ.adapted) hi fun t ht ↦ ?_
-  refine ae_eq_condExp_of_forall_setIntegral_eq (𝓕.le t) (hi (t + 1) ht)
-    (fun _ _ _ ↦ (hi t ht.le).integrableOn) (fun A hA _ ↦ ?_)
-    (hQ.adapted ht.le).aestronglyMeasurable
-  have hAm := 𝓕.le t _ hA
-  let d := S (t + 1) - S t
-  have hd : Integrable d Q := (hQ.integrable ht).sub (hQ.integrable ht.le)
-  have hzd : Integrable (z • d) Q := hd.bdd_smul C hzm.aestronglyMeasurable hz
-  have hzdi : z • A.indicator d = A.indicator (z • d) := by
-    funext ω
-    by_cases hw : ω ∈ A <;> simp [hw]
-  have h0 : (∫ ω, A.indicator d ω ∂Q) = 0 := by
-    rw [integral_indicator hAm, ← setIntegral_condExp (𝓕.le t) hd hA]
-    exact (integral_congr_ae (ae_restrict_of_ae (hQ.condExp_increment_eq_zero ht))).trans (by simp)
-  have h1 : (∫ ω, (z • A.indicator d) ω ∂Q) = 0 := by
-    rw [hzdi, integral_indicator hAm, ← setIntegral_condExp (𝓕.le t) hzd hA]
-    exact (integral_congr_ae (ae_restrict_of_ae (hcross t ht))).trans (by simp)
-  have h2 := (integrable_and_integral_affineTilt hzm hz hε (A.indicator d) (hd.indicator hAm)).2
-  change (∫ ω, A.indicator d ω ∂R) = _ at h2
-  rw [h0, show (fun ω ↦ z ω • A.indicator d ω) = z • A.indicator d from rfl, h1,
-    smul_zero, add_zero, integral_indicator hAm] at h2
-  exact (sub_eq_zero.mp (by
-    rwa [show (fun ω ↦ d ω) = (fun ω ↦ S (t + 1) ω - S t ω) from rfl,
-      integral_sub (hi (t + 1) ht).integrableOn (hi t ht.le).integrableOn] at h2)).symm
+  refine ⟨(isEquivProbMeasure_affineTilt hzm hz hε hz0).comp hQ.toIsEquivProbMeasure,
+    hQ.martingale.affineTilt hzm hz hε fun t A hA ↦ ?_⟩
+  rcases lt_or_ge t T with ht | ht
+  · rw [min_eq_left ht.le, min_eq_left (Nat.succ_le_of_lt ht)]
+    have hzd : Integrable (z • (S (t + 1) - S t)) Q :=
+      ((hQ.integrable ht).sub (hQ.integrable ht.le)).bdd_smul C hzm.aestronglyMeasurable hz
+    change (∫ ω in A, (z • (S (t + 1) - S t)) ω ∂Q) = 0
+    rw [← setIntegral_condExp (𝓕.le t) hzd hA]
+    exact integral_eq_zero_of_ae (ae_restrict_of_ae (hcross t ht))
+  · simp [min_eq_right ht, min_eq_right (ht.trans t.le_succ)]
 
 /-- An essentially bounded measurable direction with zero expectation and zero conditional
 pairing with every price increment. Small affine changes in either sign preserve cash and
@@ -169,12 +149,7 @@ private theorem integral_mul_eq_zero_of_affine_prices (hX : Integrable X Q)
     (hcross : ∀ t < T, Q[z • (S (t + 1) - S t) | 𝓕 t] =ᵐ[Q] 0) :
     ∫ ω, z ω * X ω ∂Q = 0 := by
   let C := lpNorm z ∞ Q
-  let ε : ℝ := (1 + |C|)⁻¹
-  have hpos : 0 < 1 + |C| := by positivity
-  have hε : 0 < ε := inv_pos.mpr hpos
-  have hsmall : |ε| * C < 1 := by
-    rw [abs_of_pos hε, inv_mul_lt_iff₀ hpos, mul_one]
-    linarith [le_abs_self C]
+  obtain ⟨ε, hε, hsmall⟩ := exists_pos_abs_mul_lt_one C
   have hb : ∀ᵐ ω ∂Q, ‖z ω‖ ≤ C := ae_le_lpNorm_exponent_top hz
   have hv := (integrable_and_integral_affineTilt hzm hb hsmall X hX).2
   rw [hprice z ε ⟨hzm, hz, hz0, hcross⟩ hsmall] at hv

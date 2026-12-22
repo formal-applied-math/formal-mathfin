@@ -16,8 +16,8 @@ The driver is BrownianMotion's canonical Brownian motion, and its law `gaussianL
 as the **risk-neutral** law: the stock drifts at the rate `5%`. Losses are in units of time-zero
 currency.
 
-The seller's `97.5%` expected shortfall is at most `5` for every grid of at least `667` dates, and
-at most `5/2` once such a grid is refined fourfold. The numbers `667` and `5` come from the
+The seller's `97.5%` expected shortfall is at most `5` for every grid of at least `650` dates, and
+at most `5/2` once such a grid is refined fourfold. The numbers `650` and `5` come from the
 library's upper bound. They are sufficient for the guarantee and are not claimed to be the smallest
 number of dates or the exact shortfall. Nothing here bounds the shortfall under a physical law with
 another drift, and there are no transaction costs.
@@ -46,8 +46,8 @@ local notation "hBrownian" => isBrownianReal_brownian.toIsPreBrownianReal
 noncomputable def sellerLoss (n : ℕ) : (ℝ≥0 → ℝ) → ℝ :=
   callGridLoss gaussianLimit measurable_brownian 100 0.05 0.2 100 1 n
 
-/-- The squared constant of the `97.5%` bound for the sample call is at most `16666`. -/
-theorem sample_constant_sq_le : discreteCallESConstant 0.975 0.2 100 1 ^ 2 ≤ 16666 := by
+/-- The squared constant of the `97.5%` bound for the sample call is at most `16250`. -/
+theorem sample_constant_sq_le : discreteCallESConstant 0.975 0.2 100 1 ^ 2 ≤ 16250 := by
   have h := (abs_le.1 (Real.abs_exp_sub_one_sub_id_le (x := 0.04) (by norm_num))).2
   have he : ((0.2 : ℝ)) ^ 2 * ((1 : ℝ≥0) : ℝ) = 0.04 := by norm_num
   unfold discreteCallESConstant
@@ -56,7 +56,7 @@ theorem sample_constant_sq_le : discreteCallESConstant 0.975 0.2 100 1 ^ 2 ≤ 1
   linarith
 
 private theorem expectedShortfall_sellerLoss_le_of_sq {b : ℝ} {n : ℕ} (hb : 0 ≤ b) (hn : 0 < n)
-    (h : 16666 ≤ b ^ 2 * n) :
+    (h : 16250 ≤ b ^ 2 * n) :
     expectedShortfall (sellerLoss n) gaussianLimit 0.975 ≤ b := by
   refine (expectedShortfall_callGridLoss_le (r := 0.05) hBrownian measurable_brownian
     continuous_brownian (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -67,13 +67,13 @@ private theorem expectedShortfall_sellerLoss_le_of_sq {b : ℝ} {n : ℕ} (hb : 
   · rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
     exact sample_constant_sq_le.trans h
 
-/-- With at least `667` rebalancing dates the seller's `97.5%` expected shortfall is between
+/-- With at least `650` rebalancing dates the seller's `97.5%` expected shortfall is between
 `0` and `5`. -/
-theorem expectedShortfall_le_five {n : ℕ} (hn : 667 ≤ n) :
+theorem expectedShortfall_le_five {n : ℕ} (hn : 650 ≤ n) :
     0 ≤ expectedShortfall (sellerLoss n) gaussianLimit 0.975 ∧
       expectedShortfall (sellerLoss n) gaussianLimit 0.975 ≤ 5 := by
   have hn0 : 0 < n := by omega
-  have hc : (667 : ℝ) ≤ n := by exact_mod_cast hn
+  have hc : (650 : ℝ) ≤ n := by exact_mod_cast hn
   refine ⟨(expectedShortfall_callGridLoss_le (r := 0.05) hBrownian measurable_brownian
     continuous_brownian (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) hn0).1, expectedShortfall_sellerLoss_le_of_sq (by norm_num) hn0 ?_⟩
@@ -81,9 +81,9 @@ theorem expectedShortfall_le_five {n : ℕ} (hn : 667 ≤ n) :
 
 /-- Refining such a grid fourfold halves the guaranteed amount. This compares the two
 guarantees, not the two shortfalls. -/
-theorem expectedShortfall_fourfold_le {n : ℕ} (hn : 667 ≤ n) :
+theorem expectedShortfall_fourfold_le {n : ℕ} (hn : 650 ≤ n) :
     expectedShortfall (sellerLoss (4 * n)) gaussianLimit 0.975 ≤ 5 / 2 := by
-  have hc : (667 : ℝ) ≤ n := by exact_mod_cast hn
+  have hc : (650 : ℝ) ≤ n := by exact_mod_cast hn
   refine expectedShortfall_sellerLoss_le_of_sq (by norm_num) (by omega) ?_
   push_cast
   linarith
@@ -94,17 +94,17 @@ theorem expectedShortfall_tendsto_zero :
   tendsto_expectedShortfall_callGridLoss (r := 0.05) hBrownian measurable_brownian
     continuous_brownian (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- The hedge with `667` dates is self-financing: the premium funds the initial position and
+/-- The hedge with `650` dates is self-financing: the premium funds the initial position and
 every rebalance goes through the bank account. -/
 theorem hedge_isSelfFinancing :
     let M := market gaussianLimit measurable_brownian 100 0.05 0.05 0.2
     let A : SimpleStrategy M.𝓕 ℝ :=
-      uniformCallStrategy measurable_brownian 100 0.05 0.2 100 1 667
+      uniformCallStrategy measurable_brownian 100 0.05 0.2 100 1 650
     letI : IsProbabilityMeasure M.P := inferInstanceAs (IsProbabilityMeasure gaussianLimit)
     IsSelfFinancing
       (itoMarket hBrownian measurable_brownian continuous_brownian 1 100 0.05 0.05 0.2)
       A.shares (A.bankUnits (M.price gaussianLimit (europeanCall 100 1))) :=
   uniformCallStrategy_isSelfFinancing hBrownian measurable_brownian continuous_brownian
-    100 0.05 0.2 100 1 667
+    100 0.05 0.2 100 1 650
 
 end MathFinLib.Examples.DiscreteDeltaHedge

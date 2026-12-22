@@ -8,14 +8,23 @@ module
 public import MathFinLib
 
 /-!
-# A digital under a continuous quoted terminal law
+# Covering a call when digitals are quoted under a continuous law
 
 In this illustrative discounted two-date market, the terminal stock is uniform on the unit
 interval and costs its mean at the initial date, when no terminal information is available.
 Full terminal calibration sets every digital quote from that uniform law. The Fatou
-no-free-lunch condition holds. For a digital paying when the terminal stock is in the upper
-half of the interval, the least cash amount covering the claim in the Fatou-closed lower
-cone of bounded elementary and static gains is one half.
+no-free-lunch condition holds. A call struck at one half is not among the quoted claims, but the
+quotes fix its price: the least cash amount covering it in the Fatou-closed lower cone of bounded
+elementary and static gains is `∫ (x − 1/2)⁺ dx = 1/8`.
+
+## References
+
+* [M. Nutz, J. Wiesel and L. Zhao, *Martingale Schrödinger Bridges and Optimal Semistatic
+  Portfolios*][NutzWieselZhao2023], equations (1.2) and (1.4)–(1.5)
+
+## Tags
+
+semistatic hedging, marginal calibration, superhedging, Fatou closure, MSC 91G20, JEL G13
 -/
 
 @[expose] public section
@@ -95,12 +104,18 @@ theorem uniform_noFreeLunch :
   (calibrated_nonempty_iff_noFreeLunchWithTerminalIndicators (fun n _ ↦ stock_adapted n)
     (fun n _ ↦ stock_bounded n) terminal_measurable).mp ⟨uniformLaw, uniform_calibrated⟩
 
-/-- The high digital pays in the upper half of the unit price interval. -/
-noncomputable def upper : {s : Set ℝ // MeasurableSet s} := ⟨Icc (1 / 2) 1, measurableSet_Icc⟩
+/-- The payoff of the call struck at one half is bounded on the unit interval. -/
+theorem callPayoff_memLp : MemLp (fun x : ℝ ↦ max (stock 1 x - 1 / 2) 0) ∞ uniformLaw := by
+  refine memLp_top_of_bound (terminal_measurable.sub_const _ |>.max
+    measurable_const).aestronglyMeasurable 1 ?_
+  filter_upwards [ae_restrict_mem (μ := (volume : Measure ℝ)) (s := Icc 0 1)
+    measurableSet_Icc] with x hx
+  change ‖max (x - 1 / 2) 0‖ ≤ 1
+  rw [Real.norm_of_nonneg (le_max_right _ _)]
+  exact max_le (by linarith [hx.2]) zero_le_one
 
-/-- The bounded class of the upper-half digital. -/
-noncomputable def upperPayoff : Lp ℝ ∞ uniformLaw :=
-  terminalIndicatorLp uniformLaw terminal_measurable upper
+/-- The bounded class of the call struck at one half. -/
+noncomputable def callPayoff : Lp ℝ ∞ uniformLaw := callPayoff_memLp.toLp
 
 /-- Simultaneous holdings in bounded digitals and elementary stock trades. -/
 noncomputable def gains : Submodule ℝ (Lp ℝ ∞ uniformLaw) :=
@@ -109,29 +124,42 @@ noncomputable def gains : Submodule ℝ (Lp ℝ ∞ uniformLaw) :=
       Lp.const ∞ uniformLaw (uniformLaw.real A.1)) ∪
       information.elementaryIncrements (fun (_ : Unit) n ↦ stock (min n 1)) uniformLaw)
 
-private theorem upper_quote : uniformLaw.real upper.1 = 1 / 2 := by
-  rw [measureReal_def, uniformLaw, Measure.restrict_apply upper.2]
-  change (volume (Icc (1 / 2 : ℝ) 1 ∩ Icc 0 1)).toReal = _
-  rw [inter_eq_left.mpr (Icc_subset_Icc_left (by norm_num)), Real.volume_Icc]
-  norm_num
+private theorem integral_call_uniformLaw : ∫ x, max (x - 1 / 2) 0 ∂uniformLaw = 1 / 8 := by
+  have hc : Continuous fun x : ℝ ↦ max (x - 1 / 2) 0 := by fun_prop
+  have h₁ : ∫ x in (0 : ℝ)..1 / 2, max (x - 1 / 2) 0 = 0 := by
+    rw [intervalIntegral.integral_congr (g := fun _ ↦ (0 : ℝ)) fun x hx ↦ ?_]
+    · simp
+    · rw [uIcc_of_le (by norm_num)] at hx
+      exact max_eq_right (by linarith [hx.2])
+  have h₂ : ∫ x in (1 / 2 : ℝ)..1, max (x - 1 / 2) 0 = 1 / 8 := by
+    rw [intervalIntegral.integral_congr (g := fun x ↦ x - 1 / 2) fun x hx ↦ ?_]
+    · rw [intervalIntegral.integral_sub (continuous_id'.intervalIntegrable _ _)
+        intervalIntegrable_const, integral_id,
+        intervalIntegral.integral_const]
+      norm_num
+    · rw [uIcc_of_le (by norm_num)] at hx
+      exact max_eq_left (by linarith [hx.1])
+  rw [uniformLaw, integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le zero_le_one,
+    ← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable 0 (1 / 2))
+      (hc.intervalIntegrable (1 / 2) 1), h₁, h₂, zero_add]
 
-private theorem upper_value {R : Measure ℝ}
+/-- The digital quotes fix the call: every calibrated martingale measure prices it at `1/8`. -/
+theorem call_value {R : Measure ℝ}
     (hR : R ∈ calibratedMartingaleMeasures information uniformLaw stock uniformLaw) :
-    (∫ ω, upperPayoff ω ∂R) = 1 / 2 := by
-  have := hR.1.isProb
-  rw [upperPayoff, integral_congr_ae (hR.1.ac.ae_eq
-    (ae_eq_terminalIndicatorLp terminal_measurable upper))]
-  exact ((map_eq_iff_integral_terminalIndicator terminal_measurable).mp hR.2 upper).trans
-    upper_quote
+    (∫ x, callPayoff x ∂R) = 1 / 8 := by
+  have hmeas : Measurable fun y : ℝ ↦ max (y - 1 / 2) 0 := by fun_prop
+  rw [callPayoff, integral_congr_ae (hR.1.ac.ae_eq callPayoff_memLp.coeFn_toLp),
+    ← integral_map terminal_measurable.aemeasurable (f := fun y ↦ max (y - 1 / 2) 0)
+      hmeas.aestronglyMeasurable, hR.2, integral_call_uniformLaw]
 
-/-- The cash threshold for the high digital in the completed lower cone is one half. -/
-theorem upper_digital_Fatou_hedge (x : ℝ) :
-    Lp.FatouClosure {f | ∃ g ∈ gains, f ≤ g} (upperPayoff - Lp.const ∞ uniformLaw x) ↔
-      1 / 2 ≤ x := by
+/-- The least cash amount covering the call in the completed lower cone is `1/8`. -/
+theorem call_Fatou_hedge (x : ℝ) :
+    Lp.FatouClosure {f | ∃ g ∈ gains, f ≤ g} (callPayoff - Lp.const ∞ uniformLaw x) ↔
+      1 / 8 ≤ x := by
   unfold gains
   rw [fatouClosure_sub_const_iff_le_calibrated (fun n _ ↦ stock_adapted n)
     (fun n _ ↦ stock_bounded n) terminal_measurable ⟨uniformLaw, uniform_calibrated⟩]
-  exact ⟨fun h ↦ (upper_value uniform_calibrated).symm.le.trans (h uniformLaw uniform_calibrated),
-    fun h R hR ↦ (upper_value hR).le.trans h⟩
+  exact ⟨fun h ↦ (call_value uniform_calibrated).symm.le.trans (h uniformLaw uniform_calibrated),
+    fun h R hR ↦ (call_value hR).le.trans h⟩
 
 end MathFinLib.Examples.ContinuousMarginal

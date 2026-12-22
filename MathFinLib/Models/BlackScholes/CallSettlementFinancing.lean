@@ -113,16 +113,8 @@ theorem settledCall_isSelfFinancing_discounted (hB : IsPreBrownianReal B Q)
     isStronglyPredictable_deterministic hBm (by fun_prop)
   have hθ : IsStronglyPredictable 𝓕 θ := (hmark.sub (hΔ.mul hstock)).div he
   have hnonterminal : ∀ᵐ z ∂trimMeasureT (μ := Q) T 𝓕, z.1 < T := by
-    have hpoint : timeMeasureT T {T} = 0 := le_antisymm
-      ((Measure.restrict_le_self (s := Ioc 0 T) ({T} : Set ℝ≥0)).trans_eq
-        (timeMeasure_singleton T)) bot_le
-    have hlt : ∀ᵐ t ∂timeMeasureT T, t < T := by
-      have hne : ∀ᵐ t ∂timeMeasureT T, t ≠ T := by rw [ae_iff]; simpa using hpoint
-      filter_upwards [ae_restrict_mem (μ := timeMeasure)
-        (measurableSet_Ioc (a := 0) (b := T)), hne] with t ht hne
-      exact ht.2.lt_of_ne hne
     have hprod : ∀ᵐ z ∂(timeMeasureT T).prod Q, z ∈ {z : ℝ≥0 × Ω | z.1 < T} :=
-      (Measure.quasiMeasurePreserving_fst (μ := timeMeasureT T) (ν := Q)).ae hlt
+      (Measure.quasiMeasurePreserving_fst (μ := timeMeasureT T) (ν := Q)).ae (ae_lt_timeMeasureT T)
     exact ae_trimMeasureT_of_ae_prod T 𝓕 htset hprod
   let F := deltaHedgeLp hB hBm hBc T K r σ S₀ T
   have hF : ⇑F =ᵐ[trimMeasureT (μ := Q) T 𝓕]

@@ -1883,6 +1883,11 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsEMM.exists_price_split_of_not_predictablyReplicates
 
+/-- info: 'MathFinLib.isOpen_emmPriceRange_of_not_predictablyReplicates' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isOpen_emmPriceRange_of_not_predictablyReplicates
+
 /-- info: 'MathFinLib.emmPriceRange_eq_Ioo_of_not_predictablyReplicates' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2566,10 +2571,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.uniformCallStrategy_isSelfFinancing
 
-/-- info: 'MathFinLib.expectedShortfall_le_sqrt_secondMoment' depends on
+/-- info: 'MathFinLib.expectedShortfall_le_integral_add_sqrt_variance' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.expectedShortfall_le_sqrt_secondMoment
+#print axioms MathFinLib.expectedShortfall_le_integral_add_sqrt_variance
 
 /-! ### The bracket is conditional (2026-08-27)
 

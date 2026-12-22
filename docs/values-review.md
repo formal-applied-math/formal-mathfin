@@ -139,6 +139,53 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-22 — corpus 1330, modules 1537 — quoted claims, attainability and discrete hedging
+
+Three independent reviews covered the 19 entries, the new modules and the 17 worked
+applications added from `8b5233a5` through `6d8b5d07`: trading with quoted claims, attainability
+on a general probability space, the call hedge rebalanced on a grid, and the general lemmas made
+public. The 32 entries before them (corpus 1279 to 1311) have their own review. The findings
+below were fixed on this branch unless they appear under next work.
+
+- **Mathematical quality.** The best argument is the tilted delta: under the law weighted by the
+  squared stock the call delta is a submartingale, so the hedge error is bounded with no gamma
+  estimate near expiry. The inequality it needs, `E[(Y − X)²] ≤ E[Y²] − E[X²]` for
+  `0 ≤ X ≤ E[Y | m]`, is now a lemma of its own (`integral_sq_sub_le_of_le_condExp`).
+- **Mathlib and BrownianMotion.** Two martingale facts were written twice, once for real
+  processes and once for vectors, or once on finite states and once in general. A mixture of
+  martingale laws (`Martingale.smul_add_measure`) and a small affine change of measure
+  (`Martingale.affineTilt`) are each stated once, for Banach-valued processes.
+- **Proof economy.** The grid decomposition of the hedge loss into gamma and remainder said only
+  that `a = b + (a − b)`, and is gone. The orthogonality of the grid cells now cites the
+  library's Pythagoras lemma. The bound on the delta and the null set at expiry are named once.
+- **Architecture.** Positive homogeneity and subadditivity give convexity on any set closed under
+  the two operations, so the risk measures on integrable losses use the same statement as the
+  functionals on a whole space.
+- **First principles.** The expected-shortfall bound came from Cauchy–Schwarz on the raw second
+  moment. Centring the stress density gives `ES ≤ E[L] + √(α/(1−α)) · sd(L)` for every
+  square-integrable loss (`expectedShortfall_le_integral_add_sqrt_variance`), so the example
+  needs 650 rebalancing dates where it had 667. The prices of an unattainable claim form an open
+  set whether or not they are bounded (`isOpen_emmPriceRange_of_not_predictablyReplicates`).
+- **Lean idiom.** A process stopped at a finite stopping time is measurable when the time has
+  countable range. The earlier statement asked for a finite set of dates.
+- **Concept clarity.** One sentence claimed too much: that daily data are worth two observations
+  at the ends. The theorem gives the law of one estimator. Two documents still called the
+  jump-diffusion process a hypothesis after its construction. Locators in Nutz, Wiesel and Zhao,
+  in Delbaen and Schachermayer and in Black and Scholes were corrected, and the hedge entries now
+  say that their sources do not state the bound.
+- **Elegance and public use.** One example priced the digital it had been given as a quote. It
+  now prices a call that is not quoted, and the quotes fix its value at 1/8.
+
+### Next work in order
+
+1. Attainability with capital known at the start, prices over the measures that integrate the
+   claim, and one proof of the price split. [#865]
+2. The delta through expiry, and the hedge bound for convex payoffs. [#866]
+3. Semistatic trading over any number of dates, and the indifference equation for any space of
+   gains. [#867]
+4. Move the claim-count construction, the mean-variance condition and two inequalities from the
+   worked applications into the library. [#868]
+
 ## 2026-12-20 — corpus 1279, modules 1505 — pricing laws, funded trading and stress measures
 
 Three independent reviews covered the 23 new and 17 changed entries from

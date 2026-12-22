@@ -27,6 +27,8 @@ of the discrete price range.
 
 ## Main results
 
+* `isOpen_emmPriceRange_of_not_predictablyReplicates`: the prices of an unattainable claim form
+  an open set, with no bound assumed on them.
 * `emmPriceRange_eq_Ioo_of_not_predictablyReplicates`: the entire open range for an unattainable
   claim with a bounded set of prices.
 * `PredictablyReplicates.isGreatest_subhedge_and_isLeast_superhedge`: the actual trading bounds
@@ -68,21 +70,8 @@ theorem IsEMM.smul_add (hQ : IsEMM 𝓕 P S T Q) (hR : IsEMM 𝓕 P S T R)
   have haT := ne_top_of_le_ne_top ENNReal.one_ne_top (hab ▸ le_self_add : a ≤ 1)
   have hbT := ne_top_of_le_ne_top ENNReal.one_ne_top (hab ▸ le_add_self : b ≤ 1)
   have hprob : IsProbabilityMeasure (a • Q + b • R) := ⟨by simp [hab]⟩
-  refine ⟨⟨hprob, (hQ.ac.smul_left a).add_left (hR.ac.smul_left b),
-    (hQ.ac'.smul_right ha).add_right _⟩, ?_⟩
-  apply martingale_of_setIntegral_eq_succ hQ.martingale.stronglyAdapted
-    (fun t ↦ ((hQ.martingale.integrable t).smul_measure haT).add_measure
-      ((hR.martingale.integrable t).smul_measure hbT))
-  intro t A hA
-  have hsplit (n : ℕ) : (∫ ω in A, S (min n T) ω ∂(a • Q + b • R)) =
-      a.toReal • (∫ ω in A, S (min n T) ω ∂Q) +
-      b.toReal • (∫ ω in A, S (min n T) ω ∂R) := by
-    rw [Measure.restrict_add, Measure.restrict_smul, Measure.restrict_smul,
-      integral_add_measure ((hQ.martingale.integrable n).integrableOn.smul_measure haT)
-        ((hR.martingale.integrable n).integrableOn.smul_measure hbT),
-      integral_smul_measure, integral_smul_measure]
-  rw [hsplit, hsplit, hQ.martingale.setIntegral_eq t.le_succ hA,
-    hR.martingale.setIntegral_eq t.le_succ hA]
+  exact ⟨⟨hprob, (hQ.ac.smul_left a).add_left (hR.ac.smul_left b),
+    (hQ.ac'.smul_right ha).add_right _⟩, hQ.martingale.smul_add_measure haT hbT hR.martingale⟩
 
 /-- When every equivalent martingale measure integrates the claim, convex combinations
 of claim prices are themselves prices. -/
@@ -127,6 +116,28 @@ theorem PredictablyReplicates.isGreatest_subhedge_and_isLeast_superhedge
 
 variable [FiniteDimensional ℝ F]
 
+/-- Every martingale price of an unreplicable claim lies strictly between two others. -/
+private theorem exists_mem_emmPriceRange_lt_and_gt (hXm : Measurable X)
+    (hi : ∀ Q, IsEMM 𝓕 P S T Q → Integrable X Q)
+    (hnot : ¬ ∃ c, PredictablyReplicates 𝓕 P S T X c) {p : ℝ} (hp : p ∈ emmPriceRange 𝓕 P S T X) :
+    ∃ a ∈ emmPriceRange 𝓕 P S T X, ∃ b ∈ emmPriceRange 𝓕 P S T X, a < p ∧ p < b := by
+  obtain ⟨Q, hQ, rfl⟩ := hp
+  change IsEMM 𝓕 P S T Q at hQ
+  obtain ⟨z, ε, hQlow, hQhigh, -, -, hlo, hhi⟩ := hQ.exists_price_split_of_not_predictablyReplicates
+    hXm (hi _ hQ) fun hrep ↦ hnot ⟨_, hrep⟩
+  exact ⟨_, ⟨_, hQlow, rfl⟩, _, ⟨_, hQhigh, rfl⟩, hlo, hhi⟩
+
+/-- **The martingale prices of an unreplicable claim form an open set**, bounded or not. With
+`convex_emmPriceRange_of_integrable` they form an open interval, possibly empty, a half-line or
+the whole line. -/
+theorem isOpen_emmPriceRange_of_not_predictablyReplicates (hXm : Measurable X)
+    (hi : ∀ Q, IsEMM 𝓕 P S T Q → Integrable X Q)
+    (hnot : ¬ ∃ c, PredictablyReplicates 𝓕 P S T X c) : IsOpen (emmPriceRange 𝓕 P S T X) := by
+  refine isOpen_iff_mem_nhds.2 fun p hp ↦ ?_
+  obtain ⟨a, ha, b, hb, hap, hpb⟩ := exists_mem_emmPriceRange_lt_and_gt hXm hi hnot hp
+  exact Filter.mem_of_superset (Ioo_mem_nhds hap hpb)
+    (Set.Ioo_subset_Icc_self.trans ((convex_emmPriceRange_of_integrable hi).ordConnected.out ha hb))
+
 /-- A nonempty, bounded range of martingale prices of an unreplicable claim is the open
 interval between its infimum and supremum. The endpoints cannot be realised by equivalent
 martingale measures. -/
@@ -137,13 +148,10 @@ theorem emmPriceRange_eq_Ioo_of_not_predictablyReplicates
     (hnot : ¬ ∃ c, PredictablyReplicates 𝓕 P S T X c) :
     emmPriceRange 𝓕 P S T X =
       Set.Ioo (sInf (emmPriceRange 𝓕 P S T X)) (sSup (emmPriceRange 𝓕 P S T X)) := by
-  refine Set.Subset.antisymm ?_
+  refine Set.Subset.antisymm (fun p hp ↦ ?_)
     (((convex_emmPriceRange_of_integrable hi).isConnected hne).Ioo_csInf_csSup_subset hl hu)
-  rintro _ ⟨Q, hQ, rfl⟩
-  change IsEMM 𝓕 P S T Q at hQ
-  obtain ⟨z, ε, hQlow, hQhigh, -, -, hlo, hhi⟩ := hQ.exists_price_split_of_not_predictablyReplicates
-    hXm (hi _ hQ) fun hrep ↦ hnot ⟨_, hrep⟩
-  exact ⟨(csInf_le hl ⟨_, hQlow, rfl⟩).trans_lt hlo, hhi.trans_le (le_csSup hu ⟨_, hQhigh, rfl⟩)⟩
+  obtain ⟨a, ha, b, hb, hap, hpb⟩ := exists_mem_emmPriceRange_lt_and_gt hXm hi hnot hp
+  exact ⟨(csInf_le hl ha).trans_lt hap, hpb.trans_le (le_csSup hu hb)⟩
 
 section Market
 

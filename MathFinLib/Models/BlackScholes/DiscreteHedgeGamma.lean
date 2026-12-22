@@ -29,7 +29,6 @@ cell, is proved here; the expected-shortfall estimate of
 
 ## Main results
 
-* `callGridLoss_ae_eq_sum_gamma_add_remainder` gives the exact grid decomposition.
 * `abs_callCellRemainder_le_of_oscillation` bounds the remainder of a cell ending before
   expiry by the oscillation of the second Brownian derivative.
 * `eventually_abs_callCellRemainder_le` makes that remainder `o(Δt + ΔB²)` as a cell
@@ -72,17 +71,6 @@ noncomputable def callCellRemainder (K r σ S₀ : ℝ) (T : ℝ≥0) (B : ℝ�
 at time `t < T` and Brownian coordinate `x`. -/
 noncomputable def frozenCallBrownianSecond (K r σ S₀ T d t x : ℝ) : ℝ :=
   deltaHedgeIntegrandDeriv K r σ S₀ T t x - d * (σ ^ 2 * gbmValue S₀ 0 σ t x)
-
-/-- The exact gamma-plus-remainder decomposition, summed over the grid with settlement at expiry. -/
-theorem callGridLoss_ae_eq_sum_gamma_add_remainder {mΩ : MeasurableSpace Ω} {Q : Measure Ω}
-    [IsProbabilityMeasure Q] (hB : IsPreBrownianReal B Q) (hBm : ∀ t, Measurable (B t))
-    (hT : 0 < (T : ℝ)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) {n : ℕ} (hn : 0 < n) :
-    callGridLoss Q hBm K r σ S₀ T n =ᵐ[Q] fun ω ↦
-      ∑ i : Fin n, (callCellGammaTerm K r σ S₀ T B
-          (unifPart T n i) (unifPart T n (i + 1 : ℕ)) ω +
-        callCellRemainder K r σ S₀ T B (unifPart T n i) (unifPart T n (i + 1 : ℕ)) ω) := by
-  simpa only [callCellRemainder, add_sub_cancel] using
-    callGridLoss_ae_eq_sum_cells (r := r) hB hBm hT hS hK hσ hn
 
 /-- Before expiry, the oscillation of the frozen call's second Brownian derivative
 over the cell bounds the exact gamma remainder. -/

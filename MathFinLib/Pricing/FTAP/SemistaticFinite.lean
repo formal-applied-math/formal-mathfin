@@ -36,7 +36,7 @@ terminal prices, so the gain identity holds even before there is a calibrated me
 * [H. Föllmer and A. Schied, *Stochastic Finance: An Introduction in Discrete Time*][FollmerSchied],
   §1.2 and §7.4.
 * [M. Nutz, J. Wiesel and L. Zhao, *Martingale Schrödinger Bridges and Optimal
-  Semistatic Portfolios*][NutzWieselZhao2023], equations (1.2)–(1.3).
+  Semistatic Portfolios*][NutzWieselZhao2023], equations (1.2) and (1.4)–(1.5).
 
 ## Tags
 

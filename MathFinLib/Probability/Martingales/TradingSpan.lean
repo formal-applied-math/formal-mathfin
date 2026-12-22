@@ -88,23 +88,6 @@ theorem martingale_of_integral_eventIncrements_eq_zero [IsFiniteMeasure Q]
     integral_sub (hi j t).integrableOn (hi j s).integrableOn] at h
   exact (sub_eq_zero.mp h).symm
 
-/-- A common martingale family remains one under any finite nonnegative
-linear combination of the two laws. -/
-theorem martingale_smul_add_measure [IsFiniteMeasure R] [IsFiniteMeasure S]
-    {a b : ℝ≥0∞} (h₁ : a ≠ ∞) (h₂ : b ≠ ∞)
-    (hR : ∀ j, Martingale (X j) 𝓕 R) (hS : ∀ j, Martingale (X j) 𝓕 S) :
-    ∀ j, Martingale (X j) 𝓕 (a • R + b • S) := by
-  have := R.smul_finite h₁
-  have := S.smul_finite h₂
-  refine martingale_of_integral_eventIncrements_eq_zero (fun j ↦ (hR j).1)
-    (fun j t ↦ (((hR j).integrable t).smul_measure h₁).add_measure
-      (((hS j).integrable t).smul_measure h₂)) ?_
-  intro g hg
-  obtain ⟨hi, he⟩ := integrable_integral_eq_zero_of_mem_eventIncrements hR hg
-  obtain ⟨hi', he'⟩ := integrable_integral_eq_zero_of_mem_eventIncrements hS hg
-  rw [integral_add_measure (hi.smul_measure h₁) (hi'.smul_measure h₂),
-    integral_smul_measure, integral_smul_measure, he, he', smul_zero, smul_zero, add_zero]
-
 /-- Two common martingale laws admit a common martingale midpoint. Both original
 laws have density bounded by two relative to that midpoint. -/
 theorem exists_martingale_midpoint [IsProbabilityMeasure R] [IsProbabilityMeasure S]
@@ -122,7 +105,7 @@ theorem exists_martingale_midpoint [IsProbabilityMeasure R] [IsProbabilityMeasur
     (hr'.add_right S).smul_right (by norm_num), ?_, ?_⟩
   · unfold Q
     rw [smul_add]
-    exact martingale_smul_add_measure (by norm_num) (by norm_num) hR hS
+    exact fun j ↦ (hR j).smul_add_measure (by norm_num) (by norm_num) (hS j)
   · unfold Q
     rw [smul_smul, ENNReal.mul_inv_cancel (by norm_num) (by norm_num), one_smul]
 

@@ -3583,8 +3583,8 @@ structure) along equipartitions tends to `σ² + ΛE[J²]` whatever the drift; t
 that limit by the jump bias `2ΛE[e^J − 1 − J − J²/2]`, is at most it for jumps `≤ 0`, and is
 strictly below it when moreover `Λ > 0` and the jumps are negative with positive probability".
 Not covered:
-- the existence of a `JumpDiffusionProcess` with jumps: the structure is a hypothesis, satisfied
-  without jumps by Brownian motion with drift;
+- the existence of a `JumpDiffusionProcess` with jumps: a hypothesis when this was written, proved
+  since for every jump rate by `exists_jumpDiffusionProcess`;
 - the log contract stated on the process (`S_T = Se^{X_T}` under `P`, with the discounted price a
   martingale): done at corpus 535 (the section above);
 - pricing measures that change `Λ` or `ν`, such as the Esscher transform: the comparison keeps the

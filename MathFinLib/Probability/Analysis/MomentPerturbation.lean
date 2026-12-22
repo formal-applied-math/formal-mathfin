@@ -83,13 +83,7 @@ theorem exists_tilt_of_orthogonal (hi : ∀ j, Integrable (Y j) Q)
       (∫ ω, g ω ∂S) < (∫ ω, g ω ∂Q) ∧ (∫ ω, g ω ∂Q) < (∫ ω, g ω ∂R) ∧
       ∀ j, (Integrable (Y j) R ∧ (∫ ω, Y j ω ∂R) = ∫ ω, Y j ω ∂Q) ∧
         (Integrable (Y j) S ∧ (∫ ω, Y j ω ∂S) = ∫ ω, Y j ω ∂Q) := by
-  obtain ⟨ω, hω⟩ := hb.exists
-  have hC := (norm_nonneg _).trans hω
-  let c := (C + 1)⁻¹
-  have hc : 0 < c := by unfold c; positivity
-  have hsmall : |c| * C < 1 := by
-    rw [abs_of_pos hc, inv_mul_lt_iff₀ (by positivity : 0 < C + 1), mul_one]
-    exact lt_add_one _
+  obtain ⟨c, hc, hsmall⟩ := exists_pos_abs_mul_lt_one C
   have hneg : |-c| * C < 1 := by rwa [abs_neg]
   have hr := isEquivProbMeasure_affineTilt hm hb hsmall hz
   have hs := isEquivProbMeasure_affineTilt hm hb hneg hz

@@ -63,14 +63,11 @@ noncomputable def uniformCallStrategy (hBm : ∀ u, Measurable (B u)) (K r σ S�
   time i := unifPart T n i
   mono := fun _ _ hij ↦ unifPart_mono T n hij
   hold i := hedgeDelta K r σ S₀ T B (unifPart T n i)
-  meas i := hedgeDelta_stronglyMeasurable hBm _
-  bdd := ⟨1, fun i ω ↦ by
-    rw [Real.norm_of_nonneg (show 0 ≤ hedgeDelta K r σ S₀ T B (unifPart T n i) ω from
-      Phi_nonneg _)]
-    exact Phi_le_one _⟩
+  meas i := hedgeDelta_stronglyMeasurable hBm (unifPart T n i)
+  bdd := ⟨1, fun i ω ↦ norm_hedgeDelta_le_one (unifPart T n i) ω⟩
 
-/-- A buyer of the hedge who starts with the call premium can finance every rebalance
-with the bank account on the closed horizon. -/
+/-- The seller, who starts with the call premium, can finance every rebalance with the bank
+account on the closed horizon. -/
 theorem uniformCallStrategy_isSelfFinancing [IsProbabilityMeasure Q]
     (hB : IsPreBrownianReal B Q) (hBm : ∀ u, Measurable (B u))
     (hBc : ∀ ω, Continuous fun u ↦ B u ω) (K r σ S₀ : ℝ) (T : ℝ≥0) (n : ℕ) :
@@ -157,18 +154,18 @@ theorem callGridLoss_ae_eq_sum_cells (hB : IsPreBrownianReal B Q)
 the time band of the cell. -/
 noncomputable def callCellLossLp (hB : IsPreBrownianReal B Q)
     (hBm : ∀ u, Measurable (B u)) (hBc : ∀ ω, Continuous fun u ↦ B u ω)
-    (K r σ S₀ : ℝ) (T : ℝ≥0) {s u : ℝ≥0} :
+    (K r σ S₀ : ℝ) (T s u : ℝ≥0) :
     Lp ℝ 2 (trimMeasureT (μ := Q) T (natFiltration hBm)) :=
   let Δ := hedgeDelta K r σ S₀ T B s
   bandRestrict T s u hBm (deltaHedgeLp hB hBm hBc T K r σ S₀ T) -
     smulAdapted T s hBm Δ (hedgeDelta_stronglyMeasurable hBm s).measurable 1
-      (fun _ ↦ (abs_of_nonneg (Phi_nonneg _)).trans_le (Phi_le_one _))
+      (norm_hedgeDelta_le_one s)
       (bandRestrict T s u hBm (stockVol hB hBm hBc T S₀ σ))
 
 /-- On the cell the integrand is `(Δ_t − Δ_s) σ S̃_t`, and outside the cell it is zero. -/
 theorem callCellLossLp_ae_eq (hB : IsPreBrownianReal B Q)
     (hBm : ∀ u, Measurable (B u)) (hBc : ∀ ω, Continuous fun u ↦ B u ω) (hsu : s ≤ u) :
-    ⇑(callCellLossLp hB hBm hBc K r σ S₀ T (s := s) (u := u))
+    ⇑(callCellLossLp hB hBm hBc K r σ S₀ T s u)
       =ᵐ[trimMeasureT (μ := Q) T (natFiltration hBm)]
       fun z ↦ (Ioc s u).indicator (fun t ↦ (hedgeDelta K r σ S₀ T B t z.2 -
         hedgeDelta K r σ S₀ T B s z.2) * (σ * pathAssets S₀ 0 σ B () t z.2)) z.1 := by
@@ -176,7 +173,7 @@ theorem callCellLossLp_ae_eq (hB : IsPreBrownianReal B Q)
   let φ := stockVol hB hBm hBc T S₀ σ
   let ψ := deltaHedgeLp hB hBm hBc T K r σ S₀ T
   have hΔ : Measurable[natFiltration hBm s] Δ := (hedgeDelta_stronglyMeasurable hBm s).measurable
-  have hbd (ω : Ω) : |Δ ω| ≤ 1 := (abs_of_nonneg (Phi_nonneg _)).trans_le (Phi_le_one _)
+  have hbd (ω : Ω) : |Δ ω| ≤ 1 := norm_hedgeDelta_le_one s ω
   let F := bandRestrict T s u hBm φ
   have hφ := stockVol_ae_eq hB hBm hBc T S₀ σ
   have hψ := deltaHedgeLp_ae_eq hB hBm hBc T K r σ S₀ T
@@ -201,13 +198,13 @@ theorem callCellLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
     (hBm : ∀ u, Measurable (B u)) (hBc : ∀ ω, Continuous fun u ↦ B u ω)
     (hT : 0 < (T : ℝ)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hsu : s ≤ u) (hu : u ≤ T) :
     callCellLoss K r σ S₀ T B s u =ᵐ[Q]
-      ⇑(itoIntegralCLM hB T hBm (callCellLossLp hB hBm hBc K r σ S₀ T (s := s) (u := u))) := by
+      ⇑(itoIntegralCLM hB T hBm (callCellLossLp hB hBm hBc K r σ S₀ T s u)) := by
   let Δ := hedgeDelta K r σ S₀ T B s
   let φ := stockVol hB hBm hBc T S₀ σ
   let ψ := deltaHedgeLp hB hBm hBc T K r σ S₀ T
   let F := bandRestrict T s u hBm φ
   have hΔ : Measurable[natFiltration hBm s] Δ := (hedgeDelta_stronglyMeasurable hBm s).measurable
-  have hbd (ω : Ω) : |Δ ω| ≤ 1 := (abs_of_nonneg (Phi_nonneg _)).trans_le (Phi_le_one _)
+  have hbd (ω : Ω) : |Δ ω| ≤ 1 := norm_hedgeDelta_le_one s ω
   have hgain (v : ℝ≥0) (hv : v ≤ T) : (fun ω ↦ pathAssets S₀ 0 σ B () v ω) =ᵐ[Q]
       fun ω ↦ S₀ + itoProcessCLM hB T v hBm φ ω := by
     filter_upwards [pricePath_stockVol_ae_eq_discounted hB hBm hBc T S₀ r σ hv] with ω hw

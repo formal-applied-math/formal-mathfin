@@ -1699,7 +1699,8 @@ attribute [blueprint "thm:unattainable-price-interval"
   (uses := ["thm:general-attainable-claim"])
   (statement := /-- Suppose every equivalent martingale measure integrates a measurable
   claim, the set of its prices is nonempty and bounded, and no constant capital replicates it.
-  Then the set of prices is the open interval between its infimum and supremum. -/)]
+  Then the set of prices is the open interval between its infimum and supremum. Without the bound
+  the set is still open and convex. -/)]
   MathFinLib.emmPriceRange_eq_Ioo_of_not_predictablyReplicates
 
 attribute [blueprint "thm:bermudan-callable-snell"
@@ -4749,7 +4750,7 @@ attribute [blueprint "thm:discrete-hedge-expected-shortfall"
   (statement := /-- Take $S_0,K,\sigma,T>0$. Under the risk-neutral Black--Scholes law, a seller
   who receives the call's value and rebalances the delta hedge at $n$ equally spaced dates has a
   discounted terminal loss whose expected shortfall at every level $\alpha\in(0,1)$ is at most
-  $\sqrt{\sigma^2S_0^2e^{\sigma^2T}T}\,\sqrt{(1-\alpha)^{-1}}/\sqrt n$. -/)]
+  $\sqrt{\sigma^2S_0^2e^{\sigma^2T}T}\,\sqrt{\alpha/(1-\alpha)}/\sqrt n$. -/)]
   MathFinLib.Contracts.BlackScholes.expectedShortfall_callGridLoss_le
 
 attribute [blueprint "def:gaussian-value-at-risk"
