@@ -1192,14 +1192,16 @@ attribute [blueprint "def:pricing-measure"
 attribute [blueprint "def:stock-price-model"
   (title := "Stock-price model")
   (statement := /-- A market with one asset and the money-market numéraire $e^{rt}$, with a
-  measure $Q$ that prices it up to every horizon, whose asset starts at a constant $x_0 > 0$,
+  measure $Q$ that prices it up to every horizon, whose asset starts at a constant $x_0$,
   $Q$-almost surely, and is nonnegative at every date and in every scenario, and whose calls have
   a positive $Q$-price at every positive maturity and every strike. These are Gulisashvili's
   standing assumptions on a stock price together with his class $PF_\infty$; he asks the calls at
   large strikes and a rate $r \ge 0$, and the bundle leaves the sign of the rate free. Asking
   every strike asks no more: with the other conditions, calls of every positive maturity that
   are worth something at arbitrarily large strikes are worth something at every strike
-  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). In such a market the asset
+  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`), and the positivity of $x_0$
+  is a theorem of the bundle, not one of its fields
+  (`Market.IsStockPriceModel.initial_pos`). In such a market the asset
   delivered at any date is worth $x_0$, and at every positive date it exceeds every level with
   positive probability (`Market.IsStockPriceModel.price_pay_obs`,
   `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). -/)]

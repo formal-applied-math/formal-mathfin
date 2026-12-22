@@ -782,7 +782,7 @@ theorem exists_isStockPriceModel_map_asset_eq (ρ : Measure ℝ) [IsProbabilityM
   ⟨_, _, _,
     ⟨⟨fun _ _ ↦ rfl⟩,
       isPricingMeasure_revealed_prod ρ volume[|Set.Ioc 0 (T : ℝ)] hXm hXint hgm r,
-      hx₀, .of_forall fun ω ↦ asset_revealed_zero_of_pos (hg ω.2).1,
+      .of_forall fun ω ↦ asset_revealed_zero_of_pos (hg ω.2).1,
       fun _ ω ↦ asset_revealed_nonneg
         (mul_nonneg (Real.exp_pos _).le (le_max_right ω.1 0)) hx₀.le,
       -- the value is revealed by `t` with positive probability, and then exceeds any strike

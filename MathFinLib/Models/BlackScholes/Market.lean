@@ -9,6 +9,7 @@ public import MathFinLib.Models.BlackScholes.BlackScholesPhysical
 public import MathFinLib.Models.BlackScholes.PDE
 public import MathFinLib.Pricing.FTAP.MarketFTAP
 public import MathFinLib.Pricing.Market
+public import MathFinLib.Pricing.StockPriceModel
 public import MathFinLib.Probability.Brownian.BrownianMartingale
 
 /-!
@@ -285,5 +286,101 @@ theorem noArbitrage_market (hσ : σ ≠ 0) {t : ℕ → ℝ≥0} (ht : Monotone
     (hH : t N ≤ H) : (market μ hWmeas S_0 m r σ).NoArbitrage ht N :=
   haveI : IsFiniteMeasure (market μ hWmeas S_0 m r σ).P := inferInstanceAs (IsFiniteMeasure μ)
   (isPricingMeasure_constGirsanovMeasure hW hWmeas hσ (le_refl H)).noArbitrage ht hH
+
+include hW in
+/-- **The Black–Scholes market is a stock-price model at its own physical measure** when the
+drift equals the rate. With the physical drift `m = r`, the discounted asset
+`S₀ exp(−σ²t/2 + σW_t)` is `S₀` times Wald's exponential martingale of `W`
+(`IsFilteredPreBrownian.waldExponential_isMartingale`), so `μ` prices the market up to every
+horizon; the asset starts at `S₀` almost surely (`ae_asset_zero_eq`) and is nonnegative; and a
+call of positive maturity is worth something at every strike, since the terminal price exceeds
+the strike on the Gaussian draws above the forward-log-moneyness threshold
+(`gaussianReal_Ioi_eq_ofReal_Phi`), a set of positive measure. This is the model's
+risk-neutral reading: the market prices by its own law of motion. -/
+theorem isStockPriceModel_market (hS₀ : 0 < S_0) (hσ : 0 < σ) :
+    (market μ hWmeas S_0 r r σ).IsStockPriceModel μ r S_0 := by
+  have hwald : ∀ t : ℝ≥0, (market μ hWmeas S_0 r r σ).deflated () t
+      = fun ω ↦ S_0 * Real.exp (σ * W t ω - σ ^ 2 * (t : ℝ) / 2) := by
+    intro t
+    funext ω
+    have hexp : (r - r - σ ^ 2 / 2) * (t : ℝ) + σ * W t ω
+        = σ * W t ω - σ ^ 2 * (t : ℝ) / 2 := by ring
+    rw [deflated_market μ hWmeas S_0 r r σ t ω, hexp]
+  have hfilt := hW.isFilteredPreBrownian_natFiltration hWmeas
+  have hpm : ∀ T : ℝ≥0, (market μ hWmeas S_0 r r σ).IsPricingMeasure T μ := by
+    intro T
+    refine .of_isEquivProbMeasure ⟨inferInstance, .rfl, .rfl⟩ fun i ↦
+      Martingale.congr_ae
+        (martingale_min_of_martingale ((hfilt.waldExponential_isMartingale σ).smul S_0) T)
+        (fun t ↦ ((market μ hWmeas S_0 r r σ).stronglyAdapted_deflated i (min t T)).mono
+          ((market μ hWmeas S_0 r r σ).𝓕.mono (min_le_left t T)))
+        fun t ↦ .of_eq (hwald (min t T)).symm
+  have hnn : ∀ (t : ℝ≥0) (ω : Ω), 0 ≤ (market μ hWmeas S_0 r r σ).asset () t ω := fun t ω ↦ by
+    simp only [market, pathAssets]
+    exact mul_nonneg hS₀.le (Real.exp_nonneg _)
+  have hcall : ∀ (t : ℝ≥0) (K : ℝ), 0 < t →
+      0 < (market μ hWmeas S_0 r r σ).price μ (europeanCall K t) := by
+    intro t K ht
+    rw [price_market, europeanCall, Contract.value_pay]
+    simp only [europeanCallPayoff, Payoff.call, Payoff.eval, scenarioAt]
+    set g : Ω → ℝ := fun ω ↦ Real.exp (-r * (t : ℝ)) *
+      max (pathAssets S_0 r σ W () t ω - K) 0 with hg
+    by_contra hpos
+    have hg0 : ∀ ω, 0 ≤ g ω := fun ω ↦ mul_nonneg (Real.exp_pos _).le (le_max_right _ _)
+    have hwint : Integrable (fun ω ↦ Real.exp (σ * W t ω)) μ :=
+      (hW.hasLaw_eval t).integrable_fun_comp (integrable_exp_mul_gaussianReal σ)
+    have hpa : Integrable (fun ω ↦ pathAssets S_0 r σ W () t ω) μ := by
+      have h2 : (fun ω ↦ pathAssets S_0 r σ W () t ω)
+          = fun ω ↦ S_0 * Real.exp (r * (t : ℝ) - σ ^ 2 * (t : ℝ) / 2)
+              * Real.exp (σ * W t ω) := by
+        funext ω
+        simp only [pathAssets, Real.exp_add, mul_assoc]
+        rw [← Real.exp_add, ← Real.exp_add]
+        congr 2
+        ring
+      rw [h2]
+      exact hwint.const_mul (S_0 * Real.exp (r * (t : ℝ) - σ ^ 2 * (t : ℝ) / 2))
+    have hgi : Integrable g μ := by
+      rw [hg]
+      exact (hpa.sub (integrable_const K)).pos_part.const_mul (Real.exp (-r * (t : ℝ)))
+    have hzero : ∫ ω, g ω ∂μ = 0 := le_antisymm (le_of_not_gt hpos) (integral_nonneg hg0)
+    have hae := (integral_eq_zero_iff_of_nonneg hg0 hgi).1 hzero
+    have hnull : μ {ω : Ω | ¬(g ω = 0)} = 0 := ae_iff.1 hae
+    set w : ℝ :=
+      max ((Real.log (max K 0 / S_0) - (r - σ ^ 2 / 2) * (t : ℝ)) / σ) 0 with hwd
+    have hsub : (W t) ⁻¹' (Set.Ioi w) ⊆ {ω : Ω | ¬(g ω = 0)} := by
+      intro ω hω
+      have h1 : w < W t ω := Set.mem_Ioi.1 (Set.mem_preimage.1 hω)
+      have hKlt : K < pathAssets S_0 r σ W () t ω := by
+        by_cases hK : K ≤ 0
+        · simp only [pathAssets]
+          exact lt_of_le_of_lt hK (mul_pos hS₀ (Real.exp_pos _))
+        · have hK0 : 0 < K := not_le.1 hK
+          rw [hwd, max_eq_left (le_of_lt hK0)] at h1
+          have h1' : (Real.log (K / S_0) - (r - σ ^ 2 / 2) * (t : ℝ)) / σ < W t ω :=
+            lt_of_le_of_lt (le_max_left _ _) h1
+          rw [div_lt_iff₀ hσ] at h1'
+          have hlog : Real.log (K / S_0) < (r - σ ^ 2 / 2) * (t : ℝ) + σ * W t ω := by
+            linarith
+          have h2 : K / S_0 < Real.exp ((r - σ ^ 2 / 2) * (t : ℝ) + σ * W t ω) := by
+            rw [← Real.exp_log (div_pos hK0 hS₀)]
+            exact Real.exp_lt_exp.2 hlog
+          simp only [pathAssets]
+          rw [← div_lt_iff₀' hS₀]
+          exact h2
+      have hpay : 0 < pathAssets S_0 r σ W () t ω - K := sub_pos.2 hKlt
+      simp only [hg, Ne]
+      intro hcon
+      rw [max_eq_left (le_of_lt hpay)] at hcon
+      exact mul_ne_zero (Real.exp_ne_zero _) (ne_of_gt hpay) hcon
+    have hIoi0 : μ.map (W t) (Set.Ioi w) = 0 := by
+      rw [Measure.map_apply (hWmeas t) measurableSet_Ioi]
+      exact le_antisymm (le_trans (measure_mono hsub) hnull.le) zero_le
+    rw [(hW.hasLaw_eval t).map_eq, gaussianReal_Ioi_eq_ofReal_Phi (by simpa using ht.ne') 0 w,
+      ENNReal.ofReal_eq_zero] at hIoi0
+    exact absurd hIoi0 (not_le.2 (Phi_pos ((0 - w) / Real.sqrt t)))
+  have hmm : (market μ hWmeas S_0 r r σ).IsMoneyMarket r := ⟨fun _ _ ↦ rfl⟩
+  refine ⟨hmm, hpm, ae_asset_zero_eq hW hWmeas (S_0 := S_0) (m := r) (r := r) (σ := σ) .rfl,
+    hnn, hcall⟩
 
 end MathFinLib.Contracts.BlackScholes

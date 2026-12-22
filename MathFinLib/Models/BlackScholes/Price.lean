@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Models.BlackScholes.BlackScholes
 public import MathFinLib.Models.BlackScholes.Formula
+public import MathFinLib.Probability.Gaussian.NormalQuantile
 
 /-!
 # Canonical Black–Scholes prices
@@ -237,6 +238,73 @@ theorem bsCallPut_boxSpread (K₁ K₂ r σ S τ : ℝ) :
         (K₂ - K₁) * Real.exp (-r * τ.toNNReal) := by
   rw [bsCallPrice_sub_bsPutPrice, bsCallPrice_sub_bsPutPrice]
   ring
+
+/-- **The Black–Scholes call price is positive.** For a positive spot, a positive volatility
+and a positive maturity, the price of the call is positive at every strike: the discounted payoff
+is nonnegative, and it is strictly positive wherever the terminal price exceeds the strike — the
+Gaussian draws above the forward-log-moneyness threshold, a set of measure `Φ` of a real, positive
+by `Phi_pos`. -/
+theorem bsCallPrice_pos {K r σ S τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+    0 < bsCallPrice K r σ S τ := by
+  have hTcoe : ((τ.toNNReal : ℝ≥0) : ℝ) = τ := Real.coe_toNNReal τ hτ.le
+  have hg0 : ∀ z : ℝ, 0 ≤ Real.exp (-r * τ.toNNReal) *
+      Payoff.eval (scenarioAt (assets S r σ τ.toNNReal id) z)
+        (europeanCallPayoff K τ.toNNReal) := fun z ↦
+    mul_nonneg (Real.exp_pos _).le (le_max_right _ _)
+  have hgi : Integrable (fun z : ℝ ↦ Real.exp (-r * τ.toNNReal) *
+      Payoff.eval (scenarioAt (assets S r σ τ.toNNReal id) z)
+        (europeanCallPayoff K τ.toNNReal)) (gaussianReal 0 1) := by
+    simpa [Contract.pathPV, Contract.cashflows, europeanCall] using
+      integrable_bsCallPrice_pathPV K r σ S τ
+  rw [bsCallPrice, europeanCall, Contract.value_pay]
+  by_contra hpos
+  have hzero : ∫ z, Real.exp (-r * τ.toNNReal) *
+      Payoff.eval (scenarioAt (assets S r σ τ.toNNReal id) z)
+        (europeanCallPayoff K τ.toNNReal) ∂(gaussianReal 0 1) = 0 :=
+    le_antisymm (le_of_not_gt hpos) (integral_nonneg hg0)
+  have hae := (integral_eq_zero_iff_of_nonneg hg0 hgi).1 hzero
+  have hnull : (gaussianReal 0 1) {z : ℝ |
+      ¬(Real.exp (-r * τ.toNNReal) * Payoff.eval
+        (scenarioAt (assets S r σ τ.toNNReal id) z)
+        (europeanCallPayoff K τ.toNNReal) = 0)} = 0 := ae_iff.1 hae
+  -- wherever the terminal price exceeds the strike, the payoff is positive
+  set w : ℝ :=
+    max ((Real.log (max K 0 / S) - (r - σ ^ 2 / 2) * τ) / (σ * Real.sqrt τ)) 0 with hw
+  have hsub : Set.Ioi w ⊆ {z : ℝ |
+      ¬(Real.exp (-r * τ.toNNReal) * Payoff.eval
+        (scenarioAt (assets S r σ τ.toNNReal id) z)
+        (europeanCallPayoff K τ.toNNReal) = 0)} := by
+    intro z hz
+    have hKlt : K < bsTerminal S r σ τ z := by
+      by_cases hK : K ≤ 0
+      · simp only [bsTerminal]
+        exact lt_of_le_of_lt hK (mul_pos hS (Real.exp_pos _))
+      · have hK0 : 0 < K := not_le.1 hK
+        have h1 : w < z := Set.mem_Ioi.1 hz
+        rw [hw, max_eq_left (le_of_lt hK0)] at h1
+        have h2 : (Real.log (K / S) - (r - σ ^ 2 / 2) * τ) / (σ * Real.sqrt τ) < z :=
+          lt_of_le_of_lt (le_max_left _ _) h1
+        rw [div_lt_iff₀ (by positivity : (0 : ℝ) < σ * Real.sqrt τ)] at h2
+        have hlog : Real.log (K / S) < (r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z := by
+          linarith [h2]
+        have h2 : K / S < Real.exp ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z) := by
+          rw [← Real.exp_log (div_pos hK0 hS)]
+          exact Real.exp_lt_exp.2 hlog
+        simp only [bsTerminal]
+        rw [← div_lt_iff₀' hS]
+        exact h2
+    have hpay : 0 < bsTerminal S r σ τ z - K := sub_pos.2 hKlt
+    simp only [europeanCallPayoff, Payoff.call, Payoff.eval, scenarioAt, assets, id_eq, hTcoe]
+    intro hcon
+    rw [max_eq_left (le_of_lt hpay)] at hcon
+    exact mul_ne_zero (Real.exp_ne_zero _) (ne_of_gt hpay) hcon
+  have hIoi0 : (gaussianReal 0 1) (Set.Ioi w) = 0 :=
+    le_antisymm (le_trans (measure_mono hsub) hnull.le) (by simp)
+  have hPhi : Phi (-w) = 0 := by
+    have h1 := congrArg ENNReal.toReal hIoi0
+    rw [gaussianReal_Ioi_toReal, ENNReal.toReal_zero] at h1
+    exact h1
+  exact (Phi_pos (-w)).ne' hPhi
 
 /-- The canonical call price is at least the spot minus the discounted strike. -/
 theorem bsCallPrice_ge_forward_lower_bound (K r σ S τ : ℝ) :
