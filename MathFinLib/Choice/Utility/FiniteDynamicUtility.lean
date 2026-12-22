@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Choice.Utility.FiniteLogUtility
 public import MathFinLib.Pricing.FTAP.TradedGainsSubmodule
+public import MathFinLib.Probability.Martingales.ChangeOfMeasure
 public import MathFinLib.Probability.Martingales.DensityConditionalExpectation
 
 /-!
@@ -53,11 +54,6 @@ variable {Ω F : Type*} [mΩ : MeasurableSpace Ω] [MeasurableSingletonClass Ω]
   {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F} {T : ℕ} {P : Measure Ω} [IsProbabilityMeasure P]
   {w : ℝ} {X : Ω → ℝ}
 
-omit [MeasurableSingletonClass Ω] [Finite Ω] [Nonempty Ω] in
-private theorem physical_weight_pos (hP : ∀ ω, 0 < P {ω}) (ω : Ω) :
-    0 < P.real {ω} :=
-  ENNReal.toReal_pos (hP ω).ne' (measure_ne_top P _)
-
 omit [Finite Ω] [Nonempty Ω] in
 private theorem expectedLog_eq_integral [Fintype Ω] (Y : Ω → ℝ) :
     expectedUtility Finset.univ (Real.log ∘ Y) (fun ω ↦ P.real {ω}) =
@@ -77,10 +73,10 @@ theorem exists_isEMM_of_dynamicLogOptimal
   have he : (fun Y ↦ expectedUtility Finset.univ (Real.log ∘ Y) (fun ω ↦ P.real {ω})) =
       (fun Y ↦ ∫ ω, Real.log (Y ω) ∂P) := funext (expectedLog_eq_integral (P := P))
   rw [← he] at hmax
-  have hq := (isMaxOn_logUtility_iff_mem_pricingProbVectorsForGains
-    (physical_weight_pos hP) (by simp) hX).1 hmax
+  have hp (ω : Ω) : 0 < P.real {ω} := ENNReal.toReal_pos (hP ω).ne' (measure_ne_top P _)
+  have hq := (isMaxOn_logUtility_iff_mem_pricingProbVectorsForGains hp (by simp) hX).1 hmax
   exact exists_isEMM_real_singleton_tradedGainsSubmodule hS hP
-    (fun ω ↦ div_pos (mul_pos (physical_weight_pos hP ω) hw) (hX.2 ω)) hq.2.1 hq.2.2
+    (fun ω ↦ div_pos (mul_pos (hp ω) hw) (hX.2 ω)) hq.2.1 hq.2.2
 
 /-- In a finite full-support dynamic market, absence of arbitrage is equivalent to the
 existence of a unique positive terminal wealth maximizing log utility from capital `w > 0`. -/
@@ -93,60 +89,13 @@ theorem noArbitrage_iff_existsUnique_dynamicLogOptimal
   refine ⟨fun hNA ↦ ?_, fun he ↦ ?_⟩
   · let _ := Fintype.ofFinite Ω
     obtain ⟨Q, hQ⟩ := (ftap_finite_tradedGains hS hP).1 hNA
+    have hp (ω : Ω) : 0 < P.real {ω} := ENNReal.toReal_pos (hP ω).ne' (measure_ne_top P _)
     simpa only [expectedLog_eq_integral] using
-      existsUnique_isMaxOn_logUtility (w := w) (physical_weight_pos hP)
+      existsUnique_isMaxOn_logUtility (w := w) hp
         hQ.mem_pricingProbVectorsForGains (hQ.positive_state_weights hP) hw
   · obtain ⟨X, hX, hmax⟩ := he.exists
     obtain ⟨Q, hQ, _⟩ := exists_isEMM_of_dynamicLogOptimal hS hP hw hX hmax
     exact hQ.noArbitrage
-
-omit [Nonempty Ω] in
-private theorem martingale_ratio_of_density {Q : Measure Ω} [IsProbabilityMeasure Q]
-    {W V : ℕ → Ω → ℝ} (hQP : P ≪ Q) (hw : 0 < w)
-    (hW : Martingale W 𝓕 Q) (hV : Martingale V 𝓕 Q)
-    (hWpos : ∀ n ≤ T, ∀ ω, 0 < W n ω)
-    (hP : P = Q.withDensity (fun ω ↦ ENNReal.ofReal (W T ω / w))) :
-    Martingale (fun n ω ↦ V (min n T) ω / W (min n T) ω) 𝓕 P := by
-  let D (n : ℕ) (ω : Ω) := V n ω / W n ω
-  let Z (n : ℕ) (ω : Ω) := W n ω / w
-  have hD (n : ℕ) : StronglyMeasurable[𝓕 n] (D n) :=
-    ((hV.stronglyMeasurable n).measurable.div
-      (hW.stronglyMeasurable n).measurable).stronglyMeasurable
-  have hZ : Martingale Z 𝓕 Q := by
-    simpa only [Z, Pi.smul_def, smul_eq_mul, inv_mul_eq_div] using hW.smul w⁻¹
-  have hscaled : Martingale (fun n ω ↦ V n ω / w) 𝓕 Q := by
-    simpa only [Pi.smul_def, smul_eq_mul, inv_mul_eq_div] using hV.smul w⁻¹
-  refine martingale_min_of_condExp_succ (fun n _ ↦ hD n) (fun _ _ ↦ Integrable.of_finite)
-    fun n hn ↦ ?_
-  have hnt := Nat.succ_le_of_lt hn
-  have he :
-      Q[(fun ω ↦ Z T ω * D (n + 1) ω) | 𝓕 (n + 1)] =ᵐ[Q]
-        fun ω ↦ V (n + 1) ω / w := by
-    have h := condExp_mul_of_stronglyMeasurable_left (μ := Q) (hD (n + 1))
-      (g := Z T) Integrable.of_finite (hZ.integrable T)
-    have heq : (fun ω ↦ Z T ω * D (n + 1) ω) = D (n + 1) * Z T := by
-      ext ω
-      exact mul_comm _ _
-    rw [heq]
-    filter_upwards [h, hZ.condExp_ae_eq hnt] with ω hprod hden
-    rw [hprod, Pi.mul_apply, hden]
-    dsimp only [D, Z]
-    field_simp [(hWpos (n + 1) hnt ω).ne']
-  have hprice : Q[(fun ω ↦ Z T ω * D (n + 1) ω) | 𝓕 n] =ᵐ[Q] (fun ω ↦ V n ω / w) :=
-    (condExp_condExp_of_le (𝓕.mono (Nat.le_succ n)) (𝓕.le (n + 1))).symm.trans
-      ((condExp_congr_ae he).trans (hscaled.condExp_ae_eq (Nat.le_succ n)))
-  have hBayes := condExp_mul_density_ae_eq (𝓕.le n)
-    ((hZ.stronglyMeasurable T).measurable.mono (𝓕.le T) le_rfl)
-    (fun ω ↦ div_nonneg (hWpos T le_rfl ω).le hw.le) (hZ.integrable T) hP
-    (Y := D (n + 1)) Integrable.of_finite
-  apply hQP.ae_le
-  filter_upwards [hprice, hBayes, hZ.condExp_ae_eq hn.le] with ω hv hbayes hden
-  rw [hbayes, hden] at hv
-  have hne : Z n ω ≠ 0 := (div_pos (hWpos n hn.le ω) hw).ne'
-  apply mul_left_cancel₀ hne
-  rw [hv]
-  dsimp only [D, Z]
-  field_simp [(hWpos n hn.le ω).ne']
 
 /-- A predictable strategy attaining the positive log optimum has positive wealth at
 every date. Under the physical law, the ratio of any self-financing wealth to this
@@ -197,7 +146,18 @@ theorem martingale_div_dynamicLogOptimal
       show W T ω / w * (P.real {ω} * w / W T ω) = P.real {ω} by
         field_simp [hw.ne', (hWT ω).ne']]
     exact (ENNReal.ofReal_toReal (measure_ne_top P {ω})).symm
-  have hr := martingale_ratio_of_density hQ.ac' hw hW hV hWpos htilt
+  have hZ : Martingale (fun n ω ↦ W n ω / w) 𝓕 Q := by
+    simpa only [Pi.smul_def, smul_eq_mul, inv_mul_eq_div] using hW.smul w⁻¹
+  have hM : Martingale (fun n ω ↦ V n ω / w) 𝓕 Q := by
+    simpa only [Pi.smul_def, smul_eq_mul, inv_mul_eq_div] using hV.smul w⁻¹
+  have hr := martingale_min_withDensity_of_ae_martingale (D := fun n ω ↦ V n ω / W n ω) T
+    (((hW.stronglyMeasurable T).measurable.mono (𝓕.le T) le_rfl).div_const w)
+    (fun ω ↦ div_nonneg (hWT ω).le hw.le)
+    (fun n ↦ ((hV.stronglyMeasurable n).measurable.div
+      (hW.stronglyMeasurable n).measurable).stronglyMeasurable)
+    hZ hM (fun n hn ↦ .of_forall fun ω ↦ by field_simp [(hWpos n hn ω).ne'])
+    (fun _ _ ↦ Integrable.of_finite)
+  rw [← htilt] at hr
   convert hr using 1
   ext n ω
   rw [hWeq _ (min_le_right _ _)]

@@ -35,6 +35,8 @@ be equivalent to the reference measure on `𝓕 T` (`Market.IsPricingMeasure`).
 * `martingale_min_of_condExp_succ`: on `ℕ`, adaptedness and integrability up to `T` and the
   one-step identity `S t = E[S (t+1) | 𝓕 t]` for `t < T` make `n ↦ S (min n T)` a martingale.
 * `martingale_min_of_martingale`: a martingale frozen at any time is one.
+* `martingale_min_of_setIntegral_eq`: adaptedness, integrability and the set-integral martingale
+  identity up to `T` make `t ↦ S (min t T)` a martingale (finite measure).
 * `martingale_min_of_trim_eq`: a frozen martingale stays one under any measure with the same
   restriction to `𝓕 T`.
 * `MeasureTheory.Martingale.congr_ae`: an adapted process equal almost surely at each time to a
@@ -96,6 +98,19 @@ theorem martingale_min_of_martingale [IsFiniteMeasure μ] (hS : Martingale S �
   martingale_min_iff.mpr
     ⟨fun t _ ↦ hS.1 t, fun t _ ↦ hS.integrable t, fun _ _ hst _ ↦ (hS.condExp_ae_eq hst).symm⟩
 
+/-- **A martingale up to `T` from set integrals.** A process that is adapted and integrable on
+`{t ≤ T}` and whose set integrals over `𝓕 s`-measurable sets agree at times `s ≤ t ≤ T` is a
+martingale once frozen at `T`. -/
+theorem martingale_min_of_setIntegral_eq [IsFiniteMeasure μ]
+    (hadapt : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) (hint : ∀ t ≤ T, Integrable (S t) μ)
+    (hset : ∀ ⦃s t⦄, s ≤ t → t ≤ T → ∀ ⦃A : Set Ω⦄, MeasurableSet[𝓕 s] A →
+      ∫ ω in A, S t ω ∂μ = ∫ ω in A, S s ω ∂μ) :
+    Martingale (fun t ↦ S (min t T)) 𝓕 μ :=
+  martingale_min_iff.mpr ⟨hadapt, hint, fun s t hst ht ↦
+    ae_eq_condExp_of_forall_setIntegral_eq (𝓕.le s) (hint t ht)
+      (fun _ _ _ ↦ (hint s (hst.trans ht)).integrableOn) (fun _ hA _ ↦ (hset hst ht hA).symm)
+      (hadapt s (hst.trans ht)).aestronglyMeasurable⟩
+
 /-- **A frozen martingale depends on the measure only up to the horizon.** If `t ↦ S (min t T)` is
 a `μ`-martingale and `ν` agrees with `μ` on `𝓕 T`, it is a `ν`-martingale: before the horizon
 every `S t` is `𝓕 T`-measurable, so its integrability and its integrals over the sets of
@@ -112,13 +127,10 @@ theorem martingale_min_of_trim_eq {ν : Measure Ω} [IsFiniteMeasure μ] [IsFini
   have hset {t : ι} (ht : t ≤ T) {A : Set Ω} (hA : MeasurableSet[𝓕 T] A) :
       ∫ ω in A, S t ω ∂ν = ∫ ω in A, S t ω ∂μ := by
     rw [setIntegral_trim (𝓕.le T) (hT ht) hA, setIntegral_trim (𝓕.le T) (hT ht) hA, hμν]
-  refine martingale_min_iff.mpr ⟨hadapt, fun t ht ↦ hintν ht, fun s t hst ht ↦ ?_⟩
-  refine ae_eq_condExp_of_forall_setIntegral_eq (𝓕.le s) (hintν ht)
-    (fun _ _ _ ↦ (hintν (hst.trans ht)).integrableOn) (fun A hA _ ↦ ?_)
-    (hadapt s (hst.trans ht)).aestronglyMeasurable
+  refine martingale_min_of_setIntegral_eq hadapt (fun t ht ↦ hintν ht) fun s t hst ht A hA ↦ ?_
   have hAT : MeasurableSet[𝓕 T] A := 𝓕.mono (hst.trans ht) A hA
   rw [hset (hst.trans ht) hAT, hset ht hAT, ← setIntegral_condExp (𝓕.le s) (hint t ht) hA]
-  exact setIntegral_congr_ae (𝓕.le s A hA) ((hmart hst ht).mono fun _ h _ ↦ h)
+  exact (setIntegral_congr_ae (𝓕.le s A hA) ((hmart hst ht).mono fun _ h _ ↦ h)).symm
 
 end LinearOrder
 

@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Choice.Utility.StatePriceDensity
 public import MathFinLib.Pricing.FTAP.PricingProbVectorsForGains
-public import Mathlib.Analysis.Convex.Deriv
+public import MathFinLib.Probability.Analysis.AffineMinorant
 
 /-!
 # Utility optimality in a finite gains market
@@ -74,22 +74,19 @@ one follow when all physical probabilities and marginal utilities are positive. 
 noncomputable def marginalUtilityPricingVector (p : Ω → ℝ) (u : ℝ → ℝ) (X : Ω → ℝ) (ω : Ω) : ℝ :=
   (p ω * deriv u (X ω)) / ∑ ν, p ν * deriv u (X ν)
 
-private theorem sum_marginalUtility_pos [Nonempty Ω]
-    (hp : ∀ ω, 0 < p ω) (hu : ∀ ω, 0 < deriv u (X ω)) :
-    0 < ∑ ω, p ω * deriv u (X ω) :=
-  Finset.sum_pos (fun ω _ ↦ mul_pos (hp ω) (hu ω)) Finset.univ_nonempty
-
 /-- Positive physical weights and positive marginal utility give positive pricing weights. -/
 theorem marginalUtilityPricingVector_pos [Nonempty Ω]
     (hp : ∀ ω, 0 < p ω) (hu : ∀ ω, 0 < deriv u (X ω)) (ω : Ω) :
     0 < marginalUtilityPricingVector p u X ω :=
-  div_pos (mul_pos (hp ω) (hu ω)) (sum_marginalUtility_pos hp hu)
+  div_pos (mul_pos (hp ω) (hu ω))
+    (Finset.sum_pos (fun ν _ ↦ mul_pos (hp ν) (hu ν)) Finset.univ_nonempty)
 
 private theorem marginalUtilityPricingVector_mem_iff [Nonempty Ω]
     (hp : ∀ ω, 0 < p ω) (hu : ∀ ω, 0 < deriv u (X ω)) :
     marginalUtilityPricingVector p u X ∈ pricingProbVectorsForGains G ↔
       ∀ g ∈ G, ∑ ω, p ω * deriv u (X ω) * g ω = 0 := by
-  have hsum := sum_marginalUtility_pos hp hu
+  have hsum : 0 < ∑ ω, p ω * deriv u (X ω) :=
+    Finset.sum_pos (fun ω _ ↦ mul_pos (hp ω) (hu ω)) Finset.univ_nonempty
   have hqsum : ∑ ω, marginalUtilityPricingVector p u X ω = 1 := by
     simp only [marginalUtilityPricingVector, ← Finset.sum_div, div_self hsum.ne']
   change ((∀ ω, 0 ≤ marginalUtilityPricingVector p u X ω) ∧
@@ -124,17 +121,6 @@ theorem sum_marginalUtility_mul_gain_eq_zero_of_isLocalMaxOn
       zero_mul, add_zero] using hbound ⟨add_smul_mem_wealthsFromGains hX.1 hg t, ht⟩
   exact hmaxLine.hasDerivAt_eq_zero (hasDerivAt_expectedUtility_line p u X g hu)
 
-private theorem utility_le_tangent (hu : ConcaveOn ℝ D u) {x y : ℝ} (hx : x ∈ D) (hy : y ∈ D)
-    (hd : DifferentiableAt ℝ u x) : u y ≤ u x + deriv u x * (y - x) := by
-  rcases lt_trichotomy x y with hxy | rfl | hyx
-  · have h := hu.slope_le_of_hasDerivAt hx hy hxy hd.hasDerivAt
-    rw [slope_def_field, div_le_iff₀ (sub_pos.mpr hxy)] at h
-    linarith
-  · simp
-  · have h := hu.le_slope_of_hasDerivAt hy hx hyx hd.hasDerivAt
-    rw [slope_def_field, le_div_iff₀ (sub_pos.mpr hyx)] at h
-    linarith
-
 /-- On an open wealth domain, concave utility with positive marginal utilities at a
 feasible wealth is maximized there exactly when normalized marginal utility prices every gain. -/
 theorem isMaxOn_expectedUtility_iff_mem_pricingProbVectorsForGains [Nonempty Ω]
@@ -153,7 +139,7 @@ theorem isMaxOn_expectedUtility_iff_mem_pricingProbVectorsForGains [Nonempty Ω]
   calc
     ∑ ω, p ω * u (Y ω) ≤ ∑ ω, p ω * (u (X ω) + deriv u (X ω) * (Y ω - X ω)) :=
       Finset.sum_le_sum fun ω _ ↦ mul_le_mul_of_nonneg_left
-        (utility_le_tangent hc (hX.2 ω) (hY.2 ω) (hd ω)) (hp ω).le
+        (hc.le_add_deriv_mul_sub (hX.2 ω) (hY.2 ω) (hd ω)) (hp ω).le
     _ = ∑ ω, p ω * u (X ω) := by
       simp only [mul_add, ← mul_assoc, Finset.sum_add_distrib, ← Pi.sub_apply, hzero, add_zero]
 
@@ -219,7 +205,7 @@ theorem isLeast_expectedUtility_affine_bounds [Nonempty Ω]
   let l := ∑ ω, p ω * deriv u (X ω)
   let a (ω : Ω) := u (X ω) - deriv u (X ω) * X ω
   have hq := (isMaxOn_expectedUtility_iff_mem_pricingProbVectorsForGains hD hc hp hu hX).1 hmax
-  have hl : 0 < l := sum_marginalUtility_pos hp hu
+  have hl : 0 < l := Finset.sum_pos (fun ω _ ↦ mul_pos (hp ω) (hu ω)) Finset.univ_nonempty
   have hslope (ω : Ω) : l * q ω / p ω = deriv u (X ω) := by
     dsimp only [q, marginalUtilityPricingVector]
     change l * ((p ω * deriv u (X ω)) / l) / p ω = _
@@ -234,7 +220,7 @@ theorem isLeast_expectedUtility_affine_bounds [Nonempty Ω]
   refine ⟨⟨q, l, a, hq, hl, ?_, ?_⟩, ?_⟩
   · intro ω x hx
     rw [hslope]
-    have h := utility_le_tangent hc (hX.2 ω) hx (differentiableAt_of_deriv_ne_zero (hu ω).ne')
+    have h := hc.le_add_deriv_mul_sub (hX.2 ω) hx (differentiableAt_of_deriv_ne_zero (hu ω).ne')
     dsimp [a]
     linarith
   · rw [← hcost q l a hq]

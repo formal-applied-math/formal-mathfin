@@ -32,8 +32,6 @@ instantiates it at `F = ℝ`; a multi-asset model would instantiate at `F = Fin 
 * `SimpleStrategy.gains` — the discounted terminal gains of a simple strategy against `S`.
 * `NoArbitrageSimple 𝓕 P S T` — no simple strategy trading up to `T` has gains that are `P`-a.s.
   nonnegative and strictly positive on a `P`-non-null set.
-* `martingale_stopped_of_setIntegral_eq` — the way an `IsEMM` is built: adaptedness, integrability
-  and the set-integral martingale identity on `[0, T]` give the stopped martingale.
 * `SimpleStrategy.schedule`, `SimpleStrategy.toDiscrete` — the strategy's trading dates as a
   monotone schedule `ℕ → ℝ≥0`, and its holdings as a discrete predictable strategy for the price
   sampled along it; `SimpleStrategy.gains_eq_martingaleTransform` says the gains are the
@@ -76,8 +74,6 @@ in `Pricing/MarketCompleteness` uses square-integrable predictable integrands.
 
 ## Main results
 
-* `martingale_stopped_of_setIntegral_eq`: a process adapted and `Q`-integrable on `{t ≤ T}` that
-  satisfies the set-integral martingale identity there is a martingale once stopped at `T`.
 * `martingale_comp_monotone`: a `Q`-martingale sampled along a monotone schedule is a discrete
   `Q`-martingale for the sampled filtration.
 * `SimpleStrategy.gains_eq_martingaleTransform`: the gains of a simple strategy are the discrete
@@ -110,23 +106,6 @@ open scoped NNReal InnerProductSpace
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
   {𝓕 : Filtration ℝ≥0 mΩ}
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-
-/-- **The way an EMM's martingale is built.** A process that is `𝓕`-adapted and `Q`-integrable on
-`{t ≤ T}` and satisfies the set-integral martingale identity there is a martingale once stopped at
-`T`: past the horizon the stopped process is frozen, and `S T` is `𝓕 T ⊆ 𝓕 s`-measurable. -/
-theorem martingale_stopped_of_setIntegral_eq {Q : Measure Ω} [IsFiniteMeasure Q]
-    {S : ℝ≥0 → Ω → F} {T : ℝ≥0} (hadapt : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t))
-    (hint : ∀ t ≤ T, Integrable (S t) Q)
-    (hset : ∀ ⦃s t : ℝ≥0⦄, s ≤ t → t ≤ T → ∀ ⦃A : Set Ω⦄, MeasurableSet[𝓕 s] A →
-      ∫ ω in A, S t ω ∂Q = ∫ ω in A, S s ω ∂Q) :
-    Martingale (fun t ↦ S (min t T)) 𝓕 Q := by
-  refine martingale_iff_setIntegral_eq.2
-    ⟨fun s ↦ (hadapt _ (min_le_right _ _)).mono (𝓕.mono (min_le_left _ _)),
-      fun s ↦ hint _ (min_le_right _ _), fun s t hst A hA ↦ ?_⟩
-  by_cases hsT : s ≤ T
-  · rw [min_eq_left hsT]
-    exact (hset (le_min hst hsT) (min_le_right _ _) hA).symm
-  · rw [min_eq_right (not_le.mp hsT).le, min_eq_right ((not_le.mp hsT).le.trans hst)]
 
 /-- A **simple strategy**: finitely many trading dates `time 0 ≤ time 1 ≤ ⋯ ≤ time N`, with
 piecewise-constant, `𝓕`-predictable, bounded holdings `hold i` held over `(time i, time i+1]`.

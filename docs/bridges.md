@@ -424,7 +424,7 @@ function of `B_t`, and the Itô-integral QV exists only in expectation).
   physical-measure Girsanov measure `Q = P.withDensity Z_T` is an `IsEMM` of the discounted
   Black–Scholes price at the horizon `T` — equivalence from the positive unit-mean density,
   martingale from `bs_discounted_isQMartingale` plus `Q`-integrability (`Btheta_map_eq_gaussianReal`),
-  assembled by `martingale_stopped_of_setIntegral_eq`. The horizon is why `IsEMM` carries one.
+  assembled by `martingale_min_of_setIntegral_eq`. The horizon is why `IsEMM` carries one.
 - **One forward theorem, discrete and continuous.** `FTAP.IsEMM.noArbitrage` (discrete,
   via the `F`-valued martingale transform of Theorem 2.2.9; the one-period vector and the finite-Ω
   forward directions are its instances) is also the proof of `ContinuousMarket.isEMM_noArbitrageSimple`:
