@@ -105,7 +105,7 @@ the caplet is `(1 + δK)` bond puts, which are Black puts on the lognormal bond.
 
 * [P. Bilokon, *The Contract Is Not the Model*][Bilokon2026]
 * [D. Brigo and F. Mercurio, *Interest Rate Models --- Theory and Practice*][BrigoMercurio2006],
-  section 3.2; section 3.3
+  section 3.2; section 3.3; section 3.11.1
 * [Jamshidian, *An exact bond option formula*][Jamshidian1989]
 * [The QuantLib contributors, *QuantLib*][QuantLib], Gsr model
 
@@ -680,20 +680,12 @@ theorem value_payerSwaption_hullWhite (hB : IsPreBrownianReal B μ) (hBm : ∀ s
     (hb i hi).trans (bondPrice_hullWhite hB hBm hθ κ σ r₀ hκ (hT i hi).le)
   refine value_payerSwaption_eq_sum_bondPut hn hKδ
     (fun i hi ↦ hullWhiteBondOfRate_antitone θ hκ σ (hT i hi)) hroot hP fun i hi ↦ ?_
-  set k := hullWhiteBondOfRate θ κ σ T₀ (T i) rstar with hk
-  have hXm : AEStronglyMeasurable (X (b i) T₀) μ :=
-    (((stronglyMeasurable_condExp.mono (Filtration.le _ _)).measurable.div
-      (by
-        rw [show D T₀ = fun ω ↦ Real.exp (-HullWhite.integratedRate hB θ κ σ r₀ hκ T₀ ω) from rfl]
-        exact ((Lp.stronglyMeasurable _).measurable.const_mul _ |>.const_add _).neg.exp)
-      ).aestronglyMeasurable).congr (hb i hi).symm
-  refine hDi.mul_bdd (c := k)
-    ((aestronglyMeasurable_const.sub hXm).sup aestronglyMeasurable_const) ?_
-  filter_upwards [hP i hi] with ω hω
-  rw [Real.norm_of_nonneg (le_max_right _ _)]
-  refine max_le (sub_le_self _ ?_) (hullWhiteBondOfRate_pos _ _ _ _ _ _).le
-  rw [hω]
-  exact (hullWhiteBondOfRate_pos _ _ _ _ _ _).le
+  have h : HasBondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable) D X (b i) T₀
+      (T i) :=
+    ⟨fun _ ↦ Real.exp_pos _, integrable_shortRateDiscount_hullWhite hB θ κ σ r₀ hκ _, hb i hi⟩
+  exact h.integrable_discount_mul_bondPut hDi
+    ((hP i hi).mono fun ω hω ↦ hω ▸ (hullWhiteBondOfRate_pos _ _ _ _ _ _).le)
+    (hullWhiteBondOfRate_pos _ _ _ _ _ _).le
 
 /-- **The Hull–White payer swaption in closed form**: the portfolio of Black puts of
 `value_bondPut_hullWhite`, struck at `Xᵢ = P(T₀, Tᵢ; r⋆)`, for `0 < T₀` and `σ ≠ 0`. -/

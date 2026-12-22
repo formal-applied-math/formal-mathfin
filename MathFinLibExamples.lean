@@ -178,15 +178,15 @@ Each application states what the library supplies and what it does not.
 * `Applications.Provenance`: the shared record of where an example's inputs come from and what it
   does not model.
 * `Applications.PutCallParity`: put–call parity as a check on a pair of quoted prices.
-* `Applications.RiskMeasureFreeHedge`: one hedge ratio that is optimal for every law-invariant
-  risk measure when the loss and the instrument are jointly Gaussian, and the fifth it takes off
-  the charge.
+* `Applications.RiskMeasureFreeHedge`: one hedge ratio that is optimal, when the loss and the
+  instrument are jointly Gaussian, for every law-invariant, cash-additive, positively homogeneous
+  risk functional nonnegative on a standard normal loss, and the fifth it takes off the charge.
 * `Applications.RuinCapital`: a capital of 47 that bounds by 1% the ruin probability of an insurer
   with 50 exponential claims a year and a 25% premium loading.
 * `Applications.SwitchingPosition`: a trader who turns short when the price has fallen still has
   gains with the law `N(0, T)`.
-* `Applications.ThreeNumerairesCall`: one call worth 16 in units of the money account, the stock
-  and the bond, with the probability each unit gives the good state.
+* `Applications.ThreeNumerairesCall`: one call with the same price, 16, under the money-account,
+  stock and bond numéraires, with the probability each gives the good state.
 * `Applications.TwoDeskWorstCase`: the largest expected shortfall of two Gaussian desks over every
   dependence between them, and the diversification credit an independence assumption would claim.
 * `Applications.TwoInvestorCAPM`: the unique equilibrium excess returns of two mean–variance

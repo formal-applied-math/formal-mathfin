@@ -13,7 +13,7 @@ public import MathFinLib.Choice.Portfolio.Equicorrelation
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 /-!
-# For Gaussian risk factors, law-invariant risk measures rank portfolios as Markowitz does
+# For Gaussian losses, law-invariant homogeneous risk measures rank portfolios as Markowitz does
 
 Let `ρ` be law invariant, cash additive and positively homogeneous, and let `κ` be its value on a
 standard normal loss. For a Gaussian vector `X` of risk-factor changes, singular covariance
@@ -90,7 +90,7 @@ of `Z` at the level in question. This file verifies both inputs for the Gaussian
 ## References
 
 * [A. J. McNeil, R. Frey and P. Embrechts, *Quantitative Risk Management: Concepts, Techniques and
-  Tools*][McNeilFreyEmbrechts], Section 8.2
+  Tools*][McNeilFreyEmbrechts], Section 8.3
 * [*QRM Exercise Book*][QRMExerciseBook], Ex. 8.4, 8.6 (VaR) and 8.17 (normal ES formula)
 
 ## Tags
@@ -306,7 +306,7 @@ theorem expectedShortfall_portfolio_gaussian (hX : HasGaussianLaw (fun ω ↦ (X
 /-- Let `F w = ∑ wᵢ E Xᵢ + √(wᵀ Σ w) κ` with `κ > 0`, as for every law-invariant risk functional
 positive on standard normal losses (`IsLawInvariant.portfolio_gaussian`). Among portfolios with
 the same expected loss, `F` orders portfolios as the variance does. -/
-theorem portfolio_le_iff_of_meanStdDev (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P)
+theorem portfolio_le_iff_of_meanStdDev [IsFiniteMeasure P] (hX : ∀ i, MemLp (X i) 2 P)
     {F : (ι → ℝ) → ℝ} {κ : ℝ}
     (hF : ∀ w, F w =
       ∑ i, w i * P[X i] + √(w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) * κ)
@@ -315,12 +315,12 @@ theorem portfolio_le_iff_of_meanStdDev (hX : HasGaussianLaw (fun ω ↦ (X · ω
       w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w) ≤
         w' ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w') := by
   rw [hF, hF, hmean, add_le_add_iff_left, mul_le_mul_iff_left₀ hκ,
-    Real.sqrt_le_sqrt_iff (dotProduct_mulVec_gaussian_nonneg hX w')]
+    Real.sqrt_le_sqrt_iff (dotProduct_mulVec_covariance_nonneg w' X hX)]
 
 /-- On a set of portfolios with a common expected loss, a mean–standard-deviation objective with
 `κ > 0` and the Markowitz variance have the same minimizers. -/
 theorem isMinOn_iff_isMinOn_dotProduct_mulVec_of_meanStdDev
-    (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) {F : (ι → ℝ) → ℝ} {κ : ℝ}
+    [IsFiniteMeasure P] (hX : ∀ i, MemLp (X i) 2 P) {F : (ι → ℝ) → ℝ} {κ : ℝ}
     (hF : ∀ w, F w =
       ∑ i, w i * P[X i] + √(w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) * κ)
     (hκ : 0 < κ) {S : Set (ι → ℝ)} {c : ℝ} (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c)
@@ -346,7 +346,8 @@ theorem valueAtRisk_portfolio_le_iff (hX : HasGaussianLaw (fun ω ↦ (X · ω))
     valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α ≤ valueAtRisk (fun ω ↦ ∑ i, w' i * X i ω) P α ↔
       w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w) ≤
         w' ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w') :=
-  portfolio_le_iff_of_meanStdDev hX
+  have := hX.isProbabilityMeasure
+  portfolio_le_iff_of_meanStdDev (fun i ↦ (hX.eval i).memLp_two)
     (fun w ↦ valueAtRisk_portfolio_gaussian hX w ⟨by linarith [hα.1], hα.2⟩)
     (valueAtRisk_id_gaussianReal α ▸ zero_lt_valueAtRisk_id_gaussianReal hα) hmean
 
@@ -359,7 +360,9 @@ theorem expectedShortfall_portfolio_le_iff (hX : HasGaussianLaw (fun ω ↦ (X �
         expectedShortfall (fun ω ↦ ∑ i, w' i * X i ω) P α ↔
       w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w) ≤
         w' ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w') :=
-  portfolio_le_iff_of_meanStdDev hX (fun w ↦ expectedShortfall_portfolio_gaussian hX w hα)
+  have := hX.isProbabilityMeasure
+  portfolio_le_iff_of_meanStdDev (fun i ↦ (hX.eval i).memLp_two)
+    (fun w ↦ expectedShortfall_portfolio_gaussian hX w hα)
     (zero_lt_expectedShortfall_id_gaussianReal hα) hmean
 
 /-- **VaR-optimal portfolios are Markowitz portfolios** (QRM Exercise 8.6): on any set of
@@ -370,7 +373,8 @@ theorem isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec (hX : HasGaussianLaw (
     {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :
     IsMinOn (fun w ↦ valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔
       IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ :=
-  isMinOn_iff_isMinOn_dotProduct_mulVec_of_meanStdDev hX
+  have := hX.isProbabilityMeasure
+  isMinOn_iff_isMinOn_dotProduct_mulVec_of_meanStdDev (fun i ↦ (hX.eval i).memLp_two)
     (fun w ↦ valueAtRisk_portfolio_gaussian hX w ⟨by linarith [hα.1], hα.2⟩)
     (valueAtRisk_id_gaussianReal α ▸ zero_lt_valueAtRisk_id_gaussianReal hα) hS hw₀
 
@@ -382,7 +386,8 @@ theorem isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec
     (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c) {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :
     IsMinOn (fun w ↦ expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔
       IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ :=
-  isMinOn_iff_isMinOn_dotProduct_mulVec_of_meanStdDev hX
+  have := hX.isProbabilityMeasure
+  isMinOn_iff_isMinOn_dotProduct_mulVec_of_meanStdDev (fun i ↦ (hX.eval i).memLp_two)
     (fun w ↦ expectedShortfall_portfolio_gaussian hX w hα)
     (zero_lt_expectedShortfall_id_gaussianReal hα) hS hw₀
 

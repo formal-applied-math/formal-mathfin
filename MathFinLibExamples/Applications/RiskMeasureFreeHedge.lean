@@ -50,23 +50,20 @@ theorem hedge_any_measure {ρ : (Ω → ℝ) → ℝ} {κ : ℝ} (hρ : IsLawInv
     IsMinOn (fun h : ℝ ↦ ρ (fun ω ↦ Y ω - h * Z ω)) univ (6 / 5) ∧
       ρ (fun ω ↦ Y ω - 6 / 5 * Z ω) = P[Y] + 4 / 25 * κ ∧ ρ Y = P[Y] + 1 / 5 * κ := by
   have := hYZ.isProbabilityMeasure
-  have hL (h : ℝ) : HasGaussianLaw (fun ω ↦ Y ω - h * Z ω) P := by
+  have hL : HasGaussianLaw (fun ω ↦ Y ω - 6 / 5 * Z ω) P := by
     simpa using hYZ.map_fun
-      ((ContinuousLinearMap.fst ℝ ℝ ℝ) - h • (ContinuousLinearMap.snd ℝ ℝ ℝ))
-  have hF (h : ℝ) : ρ (fun ω ↦ Y ω - h * Z ω) =
-      P[Y] + √Var[fun ω ↦ Y ω - h * Z ω; P] * κ := by
-    rw [hρ.eq_of_hasGaussianLaw hcash hhom hκ (hL h),
-      integral_sub hYZ.fst.integrable (hYZ.snd.integrable.const_mul h), integral_const_mul,
-      hZmean, mul_zero, sub_zero]
+      ((ContinuousLinearMap.fst ℝ ℝ ℝ) - (6 / 5 : ℝ) • (ContinuousLinearMap.snd ℝ ℝ ℝ))
   have hβ : beta cov[Y, Z; P] Var[Z; P] = 6 / 5 := by
     rw [hcov, hZ, beta]
     norm_num
-  refine ⟨hβ ▸ isMinOn_hedged_beta_of_meanStdDev hYZ hF hκ0 (by rw [hZ]; norm_num), ?_, ?_⟩
+  refine ⟨hβ ▸ hρ.isMinOn_hedged_beta hcash hhom hκ hκ0 hYZ hZmean (by rw [hZ]; norm_num), ?_, ?_⟩
   · have hv : Var[fun ω ↦ Y ω - 6 / 5 * Z ω; P] = (4 / 25) ^ 2 := by
       rw [variance_fun_sub hYZ.fst.memLp_two (hYZ.snd.memLp_two.const_mul _), variance_const_mul,
         covariance_const_mul_right, hY, hZ, hcov]
       norm_num
-    rw [hF, hv, Real.sqrt_sq (by norm_num)]
+    rw [hρ.eq_of_hasGaussianLaw hcash hhom hκ hL, hv, Real.sqrt_sq (by norm_num),
+      integral_sub hYZ.fst.integrable (hYZ.snd.integrable.const_mul _), integral_const_mul,
+      hZmean, mul_zero, sub_zero]
   · rw [hρ.eq_of_hasGaussianLaw hcash hhom hκ (L := Y) hYZ.fst, hY,
       show (1 / 25 : ℝ) = (1 / 5) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
 

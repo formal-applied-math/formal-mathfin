@@ -2285,7 +2285,7 @@
     {
       "id": "mf-mean-variance-equilibrium-exists-unique",
       "name": "Mean-variance equilibrium excess returns",
-      "description": "For a positive semidefinite covariance matrix S and finitely many mean-variance investors with risk tolerances tₖ > 0, optimal positions summing to the supply w_M exist exactly when the excess returns are m = S w_M / ∑ tₖ.",
+      "description": "For a positive semidefinite covariance matrix S and at least one and finitely many mean-variance investors with risk tolerances tₖ > 0, optimal positions summing to the supply w_M exist exactly when the excess returns are m = S w_M / ∑ tₖ.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.CAPMEquilibrium\n\nopen Matrix MathFinLib\n\ntheorem verify_exists_meanVariance_clearing_iff {ι κ : Type*} [Fintype ι] [Fintype κ] [Nonempty κ]\n    {S : Matrix ι ι ℝ} {m w_M : ι → ℝ} {t : κ → ℝ} (hS : S.PosSemidef) (ht : ∀ k, 0 < t k) :\n    (∃ w : κ → ι → ℝ, (∀ k, IsMaxOn (fun x ↦ x ⬝ᵥ m - x ⬝ᵥ (S *ᵥ x) / (2 * t k)) Set.univ (w k))\n      ∧ ∑ k, w k = w_M) ↔ m = (∑ k, t k)⁻¹ • (S *ᵥ w_M) :=\n  exists_meanVariance_clearing_iff hS ht\n"

@@ -185,45 +185,24 @@ noncomputable def maturityBondMarket : Market Unit Unit :=
 noncomputable def maturityBondMeasure : Measure Unit :=
   numeraireMeasure Q (market.numeraire 2) (market.asset () 2) 1 (market.asset () 0 ())
 
-private theorem maturityBond_density (t : ℝ≥0) (ω : Unit) :
-    market.asset () t ω * 1 / (market.asset () 0 () * market.numeraire t ω) = 1 := by
-  change (bankAccount t / bankAccount 2) * 1 /
-    ((bankAccount 0 / bankAccount 2) * bankAccount t) = 1
-  rw [show bankAccount 0 = 1 by norm_num [bankAccount]]
-  field_simp [(bankAccount_pos t).ne', (bankAccount_pos 2).ne']
-
-private theorem maturityBondMeasure_eq : maturityBondMeasure = Q := by
-  unfold maturityBondMeasure numeraireMeasure numeraireDensity
-  have h : (fun ω ↦ ENNReal.ofReal
-      (market.asset () 2 ω * 1 / (market.asset () 0 () * market.numeraire 2 ω))) = 1 :=
-    funext fun ω ↦ by
-      change ENNReal.ofReal
-        (market.asset () 2 ω * 1 / (market.asset () 0 () * market.numeraire 2 ω)) = 1
-      rw [maturityBond_density, ENNReal.ofReal_one]
-  rw [h, withDensity_one]
-
 /-- The already-issued coupon stream is worth 100 at year one under the maturity-bond
 numéraire and its pricing law. -/
 theorem yearOne_price_using_maturity_bond :
     maturityBondMarket.exDividendPriceAt maturityBondMeasure 1 stream =ᵐ[Q] fun _ ↦ 100 := by
-  have hZ : Martingale (fun t ω ↦ market.asset () (min t 2) ω * 1 /
-      (market.asset () 0 () * market.numeraire (min t 2) ω)) market.𝓕 Q := by
-    simp only [maturityBond_density]
+  have hmart : Martingale (fun t ω ↦ market.asset () (min t 2) ω /
+      market.numeraire (min t 2) ω) market.𝓕 Q := by
+    have h (t : ℝ≥0) (ω : Unit) :
+        market.asset () t ω / market.numeraire t ω = (bankAccount 2)⁻¹ := by
+      change bankAccount t / bankAccount 2 / bankAccount t = _
+      field_simp [(bankAccount_pos t).ne', (bankAccount_pos 2).ne']
+    simp only [h]
     exact martingale_const _ _ _
-  have hint (i : ℕ) : Integrable (fun ω ↦ maturityBondMarket.deflator (dates i) ω *
-      (Payoff.const (amounts i) : Payoff Unit).eval (scenarioAt market.asset ω))
-      maturityBondMeasure := by
-    rw [maturityBondMeasure_eq]
-    change Integrable (fun _ : Unit ↦ (bankAccount 0 / bankAccount 2) /
-      (bankAccount (dates i) / bankAccount 2) * amounts i) Q
-    exact integrable_const _
   refine (Market.exDividendPriceAt_payFlows_withNumeraire (M := market) (Q := Q)
     (fun t _ ↦ div_pos (bankAccount_pos t) (bankAccount_pos 2)) (market.asset_adapted ())
-    (b₀ := 1) (n₀ := market.asset () 0 ()) one_pos
-    (div_pos (bankAccount_pos 0) (bankAccount_pos 2))
-    (fun _ ↦ by change bankAccount 0 = 1; norm_num [bankAccount]) (fun _ ↦ rfl) hZ dates
+    (b₀ := 1) (n₀ := market.asset () 0 ())
+    (fun _ ↦ by change bankAccount 0 = 1; norm_num [bankAccount]) (fun _ ↦ rfl) hmart dates
     (fun i ↦ .const (amounts i)) 2 (fun i _ ↦ by unfold dates; split_ifs <;> norm_num)
-    (by simp [Payoff.obsList]) (fun i _ ↦ coupon_integrable i) (fun i _ ↦ hint i) 1).trans ?_
+    (by simp [Payoff.obsList]) (fun i _ ↦ coupon_integrable i) 1).trans ?_
   exact .of_eq yearOne_exDividendPrice
 
 /-- Backward valuation through the last payment gives the issue price of 100. -/

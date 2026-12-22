@@ -399,6 +399,34 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### One theorem per idea: hedged risk, law invariance, numéraires, swaptions (2026-12-22)
+
+Seventeen entries, all `full`, from the pass that joined separate parts of the library.
+
+- **Risk after hedging, finite state space.** `mf-risk-hedged-coherent-duality`,
+  `mf-risk-hedged-expected-shortfall-good-deal` and `mf-risk-upper-price-coherent`: the least
+  coherent risk over a linear space of zero-cost gains is the largest expected loss over the common
+  pricing and representing vectors, and superhedging is the worst-case instance. The maximum is
+  attained; attainment of the best hedge is not claimed. No portfolio constraints.
+- **Law-invariant risk.** `mf-law-invariant-gaussian-portfolio` is the Gaussian case only, not the
+  elliptical theorem. `mf-comonotone-worst-case-expected-shortfall` covers two margins and expected
+  shortfall, not value-at-risk.
+- **Equilibrium.** `mf-capm-from-market-clearing` and `mf-mean-variance-equilibrium-exists-unique`:
+  one period, common beliefs, mean–variance preferences taken as given.
+- **Ruin.** `mf-lundberg-bound-at-nonpositive-entropic-risk`: a discrete random walk; the existence
+  of the adjustment coefficient is not claimed.
+- **Numéraires.** `mf-numeraire-invariance-market`, `mf-numeraire-invariance-schedule-price` and
+  `mf-forward-measure-prices-market`: fixed payment dates up to the horizon, deterministic initial
+  values. The bond's martingale property is a hypothesis.
+- **Swaptions.** `mf-jamshidian-swaption-one-factor` assumes the one-factor form, the critical rate
+  and integrability. `mf-jamshidian-swaption-hull-white` proves all three for `Kδ ≥ 0`. Receiver
+  swaptions are not covered.
+- **Jumps.** `mf-merton-price-jump-diffusion-market` is one pricing measure of an incomplete one-date
+  market. `mf-variance-swap-strip-jump-diffusion` compares the strip with the variance of the
+  terminal log-return, not with realized variance along a path.
+- **Brownian motion.** `gir-novikov-filtered-brownian` has the drift frozen after the horizon and
+  claims no path continuity. `sc-levy-unit-integrand-brownian` assumes every path of `B` continuous.
+
 ### Attainable correlations: the correlation triple, Kendall's tau, and the lognormal bounds (2026-12-09)
 
 One `full` entry, `mf-rank-correlation-attainable` (`benchmarks/quantitative_risk_management.json`), four modules:
@@ -834,7 +862,8 @@ of a Brownian motion with Novikov's condition at `T`, `Q = Z_T·μ` (the Doléan
 integral of `θ`) is equivalent to `μ` and the discounted price `S_0·exp(σB^θ_t − ½σ²t)` is a
 `Q`-martingale on `[0, T]`: an `IsEMM` of the continuous-market frame. The martingale property is
 the exponential-martingale field of `isExpQMartingale_of_novikov` at `a = σ`; integrability is the
-`N(0, t)` law of `B^θ_t`. Not proved: that `t ↦ Z_t` is a martingale, path continuity of `B^θ`; the
+`N(0, t)` law of `B^θ_t`. Not proved: that `t ↦ Z_t` is a martingale, path continuity of `B^θ`
+(since proved: `isBrownianReal_of_novikov`); the
 price is the exponential of the drift-corrected process, not the solution of an SDE with drift
 `r + σθ_t`. The constant case `bs_discounted_isEMM` is unchanged, proved on the Wald exponential.
 
@@ -843,7 +872,7 @@ price is the exponential of the drift-corrected process, not the solution of an 
 `sc-thm-9.1.8` (benchmarks/stochastic_calculus.json) moves from `reduced_core` to `full`: the
 structure specification whose conclusion was a field is replaced by `girsanov_of_novikov`
 (`MathFinLib/Probability/Brownian/Girsanov/NovikovGirsanov.lean`). It advances #311 and delivers the
-blueprint node `thm:novikov-girsanov`.
+blueprint node `thm:girsanov-brownian-characterisation`.
 
 Proved: for a pre-Brownian `B` with measurable coordinates and a predictable `θ` for its natural
 filtration with `∫₀ᵀθ² ds < ∞` almost surely and `𝔼 exp(½∫₀ᵀθ² ds) < ∞`, the density
@@ -859,9 +888,10 @@ surely, and bounded continuous functions of the increments pass to the limit
 `IsExpQMartingale` by `isExpQMartingale_of_setIntegral_comp_increment`, the converse of
 `isBrownianOn_of_expMartingale`. The `p`-th moment route of the issue is not used.
 
-Not proved: that `t ↦ Z_t` is a martingale; path continuity of `B^θ`; progressive `θ` that is not
-predictable. Novikov's condition is at the single horizon `T`. The bounded theorems are the input,
-not instances of this one.
+Not proved: that `t ↦ Z_t` is a martingale; progressive `θ` that is not predictable. Path continuity
+of `B^θ`, for `B` with almost surely continuous paths, is `isBrownianReal_of_novikov`. Novikov's
+condition is at the single horizon `T`. The truncation limit uses the bounded exponential-martingale
+identity; the public bounded theorems of `GirsanovFiltered` are now instances of the Novikov ones.
 
 ### The compensated-Poisson integral: mean zero and realized jump variation (2026-12-10)
 
@@ -6643,9 +6673,9 @@ Two `full` entries; issues #103 and #105.
   `carrMadan_log_spanning`) is integrated against the law of `S_T`: the market theorem is the
   instance at `κ = F` of the law-level `integral_log_eq_strip` (`Models/ModelFree/CarrMadanLaw.lean`),
   with unit numéraire tying the prices to the payoffs' expectations. The strip is integrable exactly
-  when `log S_T` is (`integrable_log_iff_integrableOn_strip`). Blueprint `thm:model-free-variance` tagged. Not here: zero rates only (the discounted
-  form with `e^{rT}` is not stated), and the Black–Scholes value `σ²T/2` of the strip is not
-  derived from it.
+  when `log S_T` is (`integrable_log_iff_integrableOn_strip`). Blueprint `thm:model-free-variance` tagged. The form with
+  numéraire `e^{rt}` is `integral_log_eq_strip_of_numeraire_exp`, of which this is the case `r = 0`.
+  Not here: the Black–Scholes value `σ²T/2` of the strip is not derived from it.
 - **Raw SVI slice** (`volatility_smile.json`, `mf-svi-slice-shape`; #105).
   `SVI.variance_nonneg_iff`, `SVI.convexOn_variance`, `SVI.tendsto_variance_div_abs_atTop`,
   `SVI.tendsto_variance_div_abs_atBot` (`MathFinLib/Models/ModelFree/SVI/Market/SliceShape.lean`): for
@@ -6728,9 +6758,10 @@ Three entries added, all `full`: `mf-jump-diffusion-realized-variance-fluctuatio
   law (`jumpDiffusionPutPrice`, `jumpDiffusionCallPrice`: they are
   the price functions), times `e^{rτ}`, so it rests on the pricing functional. Safe wording: "the
   log contract of a jump-diffusion is cash, a forward and a strip of options over all strikes".
-  Not covered: the unit-numéraire market theorem is the only one tied to a general `Market`'s
-  prices (a money-market numéraire at `r ≠ 0` is not stated for a general `Market`), and the
-  variance swap's fair strike from the strip (that is `mf-jump-diffusion-log-contract`).
+  For a general `Market` with numéraire `e^{rt}` the strip is
+  `integral_log_eq_strip_of_numeraire_exp`, and in the jump-diffusion market it quotes
+  `σ² + 2ΛE[e^J − 1 − J]` (`JumpDiffusion.varianceSwap_strip`). Not covered: that the quote is the
+  fair strike of realized variance along a price path.
 - `lintegral_mertonTerminalPDF_eq_one` is stated for any rate `r` and any expected jump count `ℓ`
   (`mf-merton-price-law` restates it at `r = b + σ²/2 + Λk`, `ℓ = Λτ`).
 - Not done on #304: one time type across the lognormal and Merton density lemmas. The density

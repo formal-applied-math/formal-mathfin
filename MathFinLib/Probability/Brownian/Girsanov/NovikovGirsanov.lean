@@ -145,15 +145,6 @@ lemma girsanov_bounded_density (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Me
     integral_ZTpred_eq_one hB hBmeas T hpred hbdd V hV,
     isProbabilityMeasure_predGirsanov hB hBmeas T hpred hbdd V hV⟩
 
-/-- **The bounded density of a clip is the Doléans exponential of the clip**
-(`ZTpred_ae_eq_contDoleansExp_itoIntPred`). -/
-lemma ZTpred_ae_eq_clip (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) (N : ℕ) :
-    ZTpred hB T hBmeas (clip_isStronglyPredictable hBmeas hpred N) (abs_clip_le N θ)
-      =ᵐ[μ] contDoleansExp (⇑(itoIntegralCLM hB T hBmeas (processToLpPredictable (μ := μ) T hBmeas
-        (clip_isStronglyPredictable hBmeas hpred N) (abs_clip_le N θ)))) (clip N θ) T :=
-  ZTpred_ae_eq_contDoleansExp_itoIntPred hB T hBmeas _ _
-
 /-! ### The change of measure -/
 
 /-- The Doléans density of the Itô integral of a class `φ` and a predictable `θ` is measurable. -/
@@ -205,7 +196,8 @@ lemma exists_subseq_ae_tendsto_ZTpred_clip (hB : IsPreBrownianReal B μ)
   obtain ⟨ns, hns, hW, hAlim⟩ := exists_subseq_ae_tendsto_clip hB hBmeas T hpred φ hφ
   refine ⟨ns, hns, ?_⟩
   filter_upwards [hW, hAlim,
-    ae_all_iff.2 fun k ↦ ZTpred_ae_eq_clip hB hBmeas T hpred (ns k)] with ω h1 h2 h3
+    ae_all_iff.2 fun k ↦ ZTpred_ae_eq_contDoleansExp_itoIntPred hB T hBmeas
+      (clip_isStronglyPredictable hBmeas hpred (ns k)) (abs_clip_le (ns k) θ)] with ω h1 h2 h3
   exact ((Real.continuous_exp.tendsto _).comp (h1.neg.sub (h2.const_mul 2⁻¹))).congr
     fun k ↦ (h3 k).symm
 

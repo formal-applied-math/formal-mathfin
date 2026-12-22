@@ -256,9 +256,7 @@ theorem superhedgingPrice_isLUB (hz : (martingaleProbVectors z).Nonempty) (Y : �
     IsLUB ((fun q ↦ ∑ n, q n * Y n) '' martingaleProbVectors z) (superhedgingPrice z Y) := by
   have : Nonempty Ω := by
     obtain ⟨q, hq⟩ := hz
-    by_contra h
-    rw [not_nonempty_iff] at h
-    simpa using hq.2.1
+    exact (Finset.nonempty_of_sum_ne_zero (hq.2.1.trans_ne one_ne_zero)).to_type
   have hR : pricingProbVectorsForGains (Submodule.span ℝ (Set.range (Matrix.of z).row)) =
       martingaleProbVectors z :=
     pricingProbVectorsForGains_span_range (Matrix.of z)
@@ -271,9 +269,7 @@ theorem representingSet_superhedgingPrice (hz : (martingaleProbVectors z).Nonemp
     representingSet (superhedgingPrice z) = martingaleProbVectors z := by
   have : Nonempty Ω := by
     obtain ⟨q, hq⟩ := hz
-    by_contra h
-    rw [not_nonempty_iff] at h
-    simpa using hq.2.1
+    exact (Finset.nonempty_of_sum_ne_zero (hq.2.1.trans_ne one_ne_zero)).to_type
   let : MeasurableSpace Ω := ⊤
   have : MeasurableSingletonClass Ω := ⟨fun _ ↦ trivial⟩
   have hρ := worstCase_isCoherent (ι := Ω) (P := Measure.count) fun ω ↦ by simp

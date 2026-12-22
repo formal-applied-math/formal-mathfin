@@ -2539,14 +2539,14 @@
         "lean": "import MathFinLib.Models.Rates.Jamshidian\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem verify_jamshidian_hullWhite {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ} {T₀ : ℝ≥0}\n    (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s)) {θ : ℝ → ℝ} (hθ : Continuous θ)\n    (κ σ r₀ : ℝ) (hκ : 0 < κ) {b : ℕ → ι} {T : ℕ → ℝ≥0} {n : ℕ} (hn : 1 ≤ n)\n    (hT : ∀ i ∈ Finset.Icc 1 n, T₀ < T i)\n    (hb : ∀ i ∈ Finset.Icc 1 n, X (b i) T₀\n      =ᵐ[μ] bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)\n        (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₀ (T i))\n    {δ K : ℝ} (hKδ : 0 ≤ K * δ) :\n    (∃! rstar : ℝ, ∑ i ∈ Finset.Icc 1 n,\n        swaptionCoupon n δ K i * hullWhiteBondOfRate θ κ σ T₀ (T i) rstar = 1) ∧\n      ∀ rstar : ℝ, ∑ i ∈ Finset.Icc 1 n,\n          swaptionCoupon n δ K i * hullWhiteBondOfRate θ κ σ T₀ (T i) rstar = 1 →\n        (payerSwaption b T₀ n δ K).value μ\n            (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) X\n          = ∑ i ∈ Finset.Icc 1 n, swaptionCoupon n δ K i\n              * (bondPut (b i) T₀ (hullWhiteBondOfRate θ κ σ T₀ (T i) rstar)).value μ\n                (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) X :=\n  ⟨existsUnique_swaption_root_hullWhite θ hκ σ hn hT hKδ, fun _ hroot ↦\n    value_payerSwaption_hullWhite hB hBm hθ κ σ r₀ hκ hn hT hb hKδ hroot⟩\n"
       },
       "metadata": {
-        "reference": "F. Jamshidian (1989); Brigo and Mercurio, section 3.3",
+        "reference": "F. Jamshidian (1989); Brigo and Mercurio, sections 3.3 and 3.11.1",
         "citations": [
           {
             "key": "Jamshidian1989"
           },
           {
             "key": "BrigoMercurio2006",
-            "locator": "section 3.3"
+            "locator": "sections 3.3 and 3.11.1"
           }
         ],
         "difficulty": "advanced",

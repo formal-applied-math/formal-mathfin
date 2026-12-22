@@ -10,22 +10,23 @@ public import MathFinLib
 /-!
 # A one-into-four payer swaption in Hull–White
 
-A one-year option on a four-year annual payer swap at 5 %, in the Hull–White model with
+A one-year option on a four-year annual payer swap at 3 %, in the Hull–White model with
 mean reversion `κ = 0.1`, volatility `σ = 1 %`, initial short rate `3 %` and constant forcing
 `θ ≡ 0.004` (long-run level `4 %`), driven by a Brownian motion on a given probability space read as
 the pricing measure. The four bonds are the model's own conditional expectations, so nothing is
 assumed about them.
 
-Jamshidian's decomposition turns the swaption into four bond puts with coupons `5, 5, 5, 105 %`,
+Jamshidian's decomposition turns the swaption into four bond puts with coupons `3, 3, 3, 103 %`,
 struck at the bond prices at one critical short rate. It follows that the fourth put is struck
-below `20/21`, and, bounding each put, that the swaption is worth at most the one-year zero-coupon
-bond and at least the value of the forward swap.
+below `100/103`. The swaption is worth at least the forward swap and at most the one-year
+zero-coupon bond. Both bounds come from the payoff alone and hold in any model with positive
+discount factors and bond prices; here they are read off the four puts, one put at a time.
 
 ## Main results
 
 * `critical_rate`: exactly one short rate puts the coupon bond at par.
 * `swaption_eq_four_puts`: the swaption is the four coupon-weighted bond puts.
-* `last_strike_lt`: the strike of the last put is below `20/21`.
+* `last_strike_lt`: the strike of the last put is below `100/103`.
 * `forward_swap_le_swaption`, `swaption_le_one_year_bond`: the two bounds.
 
 ## References
@@ -49,8 +50,8 @@ namespace MathFinLib.Examples.OneIntoFourSwaption
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
 
-/-- The four-year annual coupons at 5 %: `5, 5, 5, 105 %`. -/
-noncomputable abbrev coupon (i : ℕ) : ℝ := swaptionCoupon 4 1 (1 / 20) i
+/-- The four-year annual coupons at 3 %: `3, 3, 3, 103 %`. -/
+noncomputable abbrev coupon (i : ℕ) : ℝ := swaptionCoupon 4 1 (3 / 100) i
 
 /-- The strike of the `i`-th put: the price of the bond maturing at `i + 1` at the short rate
 `r`. -/
@@ -69,20 +70,20 @@ noncomputable abbrev bonds (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurabl
   bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable) (discount hB) t
     ((i : ℝ≥0) + 1)
 
-/-- The one-into-four payer swaption at 5 %. -/
-noncomputable abbrev swaption : Contract ℕ := payerSwaption id 1 4 1 (1 / 20)
+/-- The one-into-four payer swaption at 3 %. -/
+noncomputable abbrev swaption : Contract ℕ := payerSwaption id 1 4 1 (3 / 100)
 
 /-- The `i`-th bond put of the decomposition. -/
 noncomputable abbrev put (i : ℕ) (r : ℝ) : Contract ℕ := bondPut i 1 (strike i r)
 
-/-- **There is exactly one critical short rate**, at which the 5 % coupon bond is at par at the
+/-- **There is exactly one critical short rate**, at which the 3 % coupon bond is at par at the
 expiry. -/
 theorem critical_rate : ∃! r : ℝ, ∑ i ∈ Finset.Icc 1 4, coupon i * strike i r = 1 :=
   existsUnique_swaption_root_hullWhite _ (by norm_num) _ (by norm_num)
     (fun _ hi ↦ lt_add_of_pos_left 1 (Nat.cast_pos.2 (Finset.mem_Icc.1 hi).1))
     (by norm_num)
 
-/-- **The swaption is four bond puts**, `5 %` of each of the first three and `105 %` of the last. -/
+/-- **The swaption is four bond puts**, `3 %` of each of the first three and `103 %` of the last. -/
 theorem swaption_eq_four_puts (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s)) {r : ℝ}
     (hr : ∑ i ∈ Finset.Icc 1 4, coupon i * strike i r = 1) :
     swaption.value μ (discount hB) (bonds hB hBm)
@@ -91,9 +92,9 @@ theorem swaption_eq_four_puts (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measur
     (fun _ hi ↦ lt_add_of_pos_left 1 (Nat.cast_pos.2 (Finset.mem_Icc.1 hi).1))
     (fun _ _ ↦ ae_of_all _ fun _ ↦ rfl) (by norm_num) hr
 
-/-- **The last strike is below `20/21`**: the last coupon payment alone cannot exceed par. -/
+/-- **The last strike is below `100/103`**: the last coupon payment alone cannot exceed par. -/
 theorem last_strike_lt {r : ℝ} (hr : ∑ i ∈ Finset.Icc 1 4, coupon i * strike i r = 1) :
-    strike 4 r < 20 / 21 := by
+    strike 4 r < 100 / 103 := by
   have hpos (i : ℕ) : 0 < strike i r := hullWhiteBondOfRate_pos _ _ _ _ _ _
   simp only [coupon, sum_swaptionCoupon_mul (show 1 ≤ 4 by norm_num),
     Finset.sum_Icc_succ_top (show 1 ≤ 3 + 1 by norm_num),
@@ -128,15 +129,7 @@ private lemma put_bounds (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable 
   have hput : (put i r).value μ (discount hB) (bonds hB hBm)
       = ∫ ω, discount hB 1 ω * max (strike i r - bonds hB hBm i 1 ω) 0 ∂μ := by
     simp [bondPut, Contract.value_pay, Payoff.eval, scenarioAt]
-  have hint : Integrable (fun ω ↦ discount hB 1 ω * max (strike i r - bonds hB hBm i 1 ω) 0) μ := by
-    have hm : AEStronglyMeasurable (bonds hB hBm i 1) μ :=
-      ((stronglyMeasurable_condExp.mono (Filtration.le _ _)).aestronglyMeasurable.aemeasurable.div
-        hD.aemeasurable).aestronglyMeasurable
-    refine hD.mul_bdd (c := strike i r)
-      ((aestronglyMeasurable_const.sub hm).sup aestronglyMeasurable_const)
-      (hX.mono fun ω hω ↦ ?_)
-    rw [Real.norm_of_nonneg (le_max_right _ _)]
-    exact max_le (sub_le_self _ hω) hk
+  have hint := h.integrable_discount_mul_bondPut hD hX hk
   have hZ : zeroCurve μ (discount hB) 1 = ∫ ω, discount hB 1 ω ∂μ := rfl
   rw [hput, hZ, ← h.integral_discount, ← integral_const_mul]
   constructor
@@ -152,7 +145,7 @@ private lemma put_bounds (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable 
       _ = strike i r * discount hB 1 ω := mul_comm _ _
 
 /-- **The swaption is worth at least the forward swap**: the value at `0` of receiving the floating
-leg and paying 5 % from year one, `P(0,1) − ∑ cᵢ P(0, i+1)`. -/
+leg and paying 3 % from year one, `P(0,1) − ∑ cᵢ P(0, i+1)`. -/
 theorem forward_swap_le_swaption (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s)) :
     zeroCurve μ (discount hB) 1
         - ∑ i ∈ Finset.Icc 1 4, coupon i * zeroCurve μ (discount hB) ((i : ℝ≥0) + 1)

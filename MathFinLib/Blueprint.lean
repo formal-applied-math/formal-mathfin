@@ -756,9 +756,9 @@ attribute [blueprint "thm:sde-strong-solution"
   equation $dX = b(X)\,dt + \sigma(X)\,dB$ has a strong solution with almost surely continuous paths
   on $[0,T]$, square integrable for $dt \otimes dP$, and every predictable $L^2$ solution is
   indistinguishable from it on $[0,T]$, with no continuity assumed on the competitor. The solution
-  is the fixed point of the Picard map, whose $n$-th iterate contracts with constant
-  $(2(TL_b^2+L_\sigma^2)T)^n/n!$. The Brownian motion has continuous paths and the filtration is its
-  natural one. -/)]
+  is the fixed point of the Picard map, whose $n$-th iterate shrinks the squared $L^2$ distance by
+  the factor $(2(TL_b^2+L_\sigma^2)T)^n/n!$. The Brownian motion has continuous paths and the
+  filtration is its natural one. -/)]
   MathFinLib.FilteredIto.exists_continuous_lipschitz_sde
 
 attribute [blueprint "thm:ito-integral-martingale"
@@ -4169,7 +4169,10 @@ attribute [blueprint "thm:superhedging-duality"
   (statement := /-- In the one-period finite-state market with a martingale probability vector,
   the superhedging price of a claim $Y$ is the least upper bound of $\sum_n q_n Y_n$ over the
   martingale probability vectors $q$. The supremum is over all martingale probability vectors,
-  which may vanish on states, and whether it is attained is not claimed. -/)]
+  which may vanish on states, and whether it is attained is not claimed.
+  For a reference measure charging every state it is a coherent risk measure of the claim,
+  represented by the martingale probability vectors (`isCoherentRiskMeasure_superhedgingPrice`,
+  `representingSet_superhedgingPrice`). -/)]
   MathFinLib.superhedgingPrice_isLUB
 
 attribute [blueprint "thm:hedged-coherent-risk-duality"
@@ -4436,7 +4439,7 @@ attribute [blueprint "def:law-invariant"
   MathFinLib.IsLawInvariant
 
 attribute [blueprint "thm:law-invariant-gaussian-portfolio"
-  (title := "Gaussian losses: every law-invariant homogeneous risk measure is mean plus deviation")
+  (title := "Gaussian losses: a law-invariant, cash-additive, homogeneous risk measure is mean plus deviation")
   (uses := ["def:law-invariant"])
   (statement := /-- Let $\rho$ be law invariant, cash additive and positively homogeneous, with
   value $\kappa$ on standard normal losses. For a jointly Gaussian vector $X$, singular covariance

@@ -2618,10 +2618,10 @@
     {
       "id": "mf-numeraire-invariance-of-dated-schedule",
       "name": "Numéraire Invariance of an Ex-Dividend Schedule",
-      "description": "A finite schedule with adapted payments has the same ex-dividend price under a change of positive numéraire with deterministic initial values, a martingale density through the payment horizon, and integrable deflated payments under the two measures.",
+      "description": "A finite schedule with adapted payments has the same ex-dividend price under a change of positive numéraire with deterministic initial values, when the ratio of the new numéraire to the old one is a martingale through the payment horizon and each deflated payment is integrable in the original market.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Pricing.DynamicValueNumeraire\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory\nopen scoped NNReal BigOperators\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n  {Q : Measure Ω} [IsProbabilityMeasure Q]\n\ntheorem numeraire_invariance_of_dated_schedule\n    {N : ℝ≥0 → Ω → ℝ} (hN : ∀ t ω, 0 < N t ω) (hNa : StronglyAdapted M.𝓕 N)\n    {b₀ n₀ : ℝ} (hb₀ : 0 < b₀) (hn₀ : 0 < n₀)\n    (hB₀ : ∀ ω, M.numeraire 0 ω = b₀) (hN₀ : ∀ ω, N 0 ω = n₀)\n    {T : ℝ≥0}\n    (hZ : Martingale (fun t ω ↦ N (min t T) ω * b₀ / (n₀ * M.numeraire (min t T) ω)) M.𝓕 Q)\n    (dates : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : ℕ)\n    (hdates : ∀ i < n, dates i ≤ T)\n    (hobs : ∀ i < n, ∀ p ∈ (a i).obsList, p.2 ≤ dates i)\n    (hBint : ∀ i < n, Integrable\n      (fun ω ↦ M.deflator (dates i) ω * (a i).eval (scenarioAt M.asset ω)) Q)\n    (hNint : ∀ i < n, Integrable\n      (fun ω ↦ (M.withNumeraire N hN hNa).deflator (dates i) ω * (a i).eval (scenarioAt M.asset ω))\n      (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀))\n    (s : ℝ≥0) :\n    (M.withNumeraire N hN hNa).exDividendPriceAt\n      (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀) s (payFlows dates a n)\n      =ᵐ[Q] M.exDividendPriceAt Q s (payFlows dates a n) :=\n  Market.exDividendPriceAt_payFlows_withNumeraire hN hNa hb₀ hn₀ hB₀ hN₀ hZ dates a n\n    hdates hobs hBint hNint s\n"
+        "lean": "import MathFinLib.Pricing.DynamicValueNumeraire\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory\nopen scoped NNReal BigOperators\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n  {Q : Measure Ω} [IsProbabilityMeasure Q]\n\ntheorem numeraire_invariance_of_dated_schedule\n    {N : ℝ≥0 → Ω → ℝ} (hN : ∀ t ω, 0 < N t ω) (hNa : StronglyAdapted M.𝓕 N)\n    {b₀ n₀ : ℝ}\n    (hB₀ : ∀ ω, M.numeraire 0 ω = b₀) (hN₀ : ∀ ω, N 0 ω = n₀)\n    {T : ℝ≥0}\n    (hmart : Martingale (fun t ω ↦ N (min t T) ω / M.numeraire (min t T) ω) M.𝓕 Q)\n    (dates : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : ℕ)\n    (hdates : ∀ i < n, dates i ≤ T)\n    (hobs : ∀ i < n, ∀ p ∈ (a i).obsList, p.2 ≤ dates i)\n    (hBint : ∀ i < n, Integrable\n      (fun ω ↦ M.deflator (dates i) ω * (a i).eval (scenarioAt M.asset ω)) Q)\n    (s : ℝ≥0) :\n    (M.withNumeraire N hN hNa).exDividendPriceAt\n      (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀) s (payFlows dates a n)\n      =ᵐ[Q] M.exDividendPriceAt Q s (payFlows dates a n) :=\n  Market.exDividendPriceAt_payFlows_withNumeraire hN hNa hB₀ hN₀ hmart dates a n hdates hobs\n    hBint s\n"
       },
       "metadata": {
         "reference": "H. Geman, N. El Karoui, and J.-C. Rochet, Changes of numéraire, changes of probability measure and option pricing, Journal of Applied Probability 32 (1995), Theorem 1 and Corollary 2",
@@ -2633,7 +2633,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The statement is price invariance for fixed-date schedules under the library's terminal numéraire measure, with explicit integrability of each deflated payment. The density is a martingale when frozen at the common horizon."
+        "formalization_scope": "The statement is price invariance for fixed-date schedules under the library's terminal numéraire measure. The ratio of the numéraires is a martingale when frozen at the common horizon. Integrability of each deflated payment is assumed in the original market and follows in the new one."
       }
     }
   ]

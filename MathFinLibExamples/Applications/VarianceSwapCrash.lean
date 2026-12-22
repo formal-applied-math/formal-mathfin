@@ -26,7 +26,7 @@ process-level limit see `JumpDiffusionProcess.tendsto_strip_sub_realizedVariance
 
 * `strip_quote`: the market's strip is `σ² + 2Λ(e^J − 1 − J)`.
 * `strip_vol_bounds`: the quoted volatility lies in `(24.23 %, 24.24 %)`.
-* `realized_variance`: the variance of the log-return under the pricing measure is `0.06`.
+* `variance_logReturn`: the variance of the log-return under the pricing measure is `0.06`.
 * `bias_vol_points`: the volatility of the log-return exceeds the quoted one by `0.25` to `0.27`
   points.
 
@@ -101,7 +101,7 @@ theorem strip_vol_bounds (b : ℝ) : √(quote b) ∈ Ioo (2423 / 10000 : ℝ) (
     norm_num at * <;> linarith
 
 /-- **The variance of the log-return** under the pricing measure is `σ² + ΛJ² = 0.06`. -/
-theorem realized_variance :
+theorem variance_logReturn :
     Var[id; jumpDiffusionIncrementLaw drift (1 / 5) (1 / 2) crash 1] = 6 / 100 := by
   rw [variance_id_jumpDiffusionIncrementLaw _ _ _ mem_interior_crash, integral_dirac]
   norm_num
@@ -114,7 +114,7 @@ theorem bias_vol_points (b : ℝ) :
   obtain ⟨h1, h2⟩ := strip_vol_bounds b
   have h3 : √(6 / 100 : ℝ) ∈ Ioo (24494 / 100000 : ℝ) (24495 / 100000) :=
     ⟨(lt_sqrt (by norm_num)).2 (by norm_num), (sqrt_lt' (by norm_num)).2 (by norm_num)⟩
-  rw [realized_variance]
+  rw [variance_logReturn]
   exact ⟨by linarith [h3.1], by linarith [h3.2]⟩
 
 end MathFinLib.Examples.VarianceSwapCrash

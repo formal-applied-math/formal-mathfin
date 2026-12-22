@@ -614,10 +614,10 @@ variable [IsFiniteMeasure Q] (hN : ∀ t ω, 0 < N t ω) (hNa : StronglyAdapted 
   (hmart : Martingale (fun t ω ↦ N (min t T) ω / M.numeraire (min t T) ω) M.𝓕 Q)
 include hN hB₀ hN₀ hmart
 
-/-- On the information at `t ≤ T` the numéraire measure has the density of date `t`. -/
+/-- On the information at `t ≤ T` the numéraire measures of the dates `t` and `T` agree. -/
 theorem trim_numeraireMeasure (ht : t ≤ T) :
-    (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀).trim (M.𝓕.le t) = (Q.withDensity fun ω ↦
-      ENNReal.ofReal (N t ω * b₀ / (n₀ * M.numeraire t ω))).trim (M.𝓕.le t) := by
+    (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀).trim (M.𝓕.le t) =
+      (numeraireMeasure Q (M.numeraire t) (N t) b₀ n₀).trim (M.𝓕.le t) := by
   have hpos (s : ℝ≥0) (ω : Ω) : 0 ≤ N s ω * b₀ / (n₀ * M.numeraire s ω) :=
     div_nonneg (mul_nonneg (hN s ω).le (hB₀ ω ▸ M.numeraire_pos 0 ω).le)
       (mul_nonneg (hN₀ ω ▸ hN 0 ω).le (M.numeraire_pos s ω).le)
@@ -638,20 +638,20 @@ theorem integrable_deflator_mul_withNumeraire_iff (ht : t ≤ T) {Y : Ω → ℝ
   have hf : StronglyMeasurable[M.𝓕 t]
       fun ω ↦ (M.withNumeraire N hN hNa).deflator t ω * Y ω :=
     ((M.withNumeraire N hN hNa).stronglyMeasurable_deflator t).mul hY
-  have hZ : Measurable fun ω ↦ ENNReal.ofReal (N t ω * b₀ / (n₀ * M.numeraire t ω)) :=
+  have hZ : Measurable (numeraireDensity (M.numeraire t) (N t) b₀ n₀) :=
     ((((hNa t).mono (M.𝓕.le t)).measurable.mul_const _).div
       ((M.measurable_numeraire t).const_mul _)).ennreal_ofReal
   refine Iff.trans (b := Integrable (fun ω ↦ (M.withNumeraire N hN hNa).deflator t ω * Y ω)
-    (Q.withDensity fun ω ↦ ENNReal.ofReal (N t ω * b₀ / (n₀ * M.numeraire t ω))))
+    (numeraireMeasure Q (M.numeraire t) (N t) b₀ n₀))
     ⟨fun h ↦ integrable_of_integrable_trim (M.𝓕.le t) (htrim ▸ h.trim (M.𝓕.le t) hf),
       fun h ↦ integrable_of_integrable_trim (M.𝓕.le t) (htrim.symm ▸ h.trim (M.𝓕.le t) hf)⟩ ?_
-  rw [integrable_withDensity_iff hZ (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+  rw [numeraireMeasure, integrable_withDensity_iff hZ (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   refine integrable_congr (.of_forall fun ω ↦ ?_)
   have hb : 0 < b₀ := hB₀ ω ▸ M.numeraire_pos 0 ω
   have hn : 0 < n₀ := hN₀ ω ▸ hN 0 ω
   have hBt := M.numeraire_pos t ω
   have hNt := hN t ω
-  simp only [deflator, withNumeraire, hB₀, hN₀]
+  simp only [deflator, withNumeraire, numeraireDensity, hB₀, hN₀]
   rw [ENNReal.toReal_ofReal (by positivity)]
   field_simp
 
@@ -664,17 +664,17 @@ theorem integral_deflator_mul_withNumeraire (ht : t ≤ T) {Y : Ω → ℝ}
   have hf : StronglyMeasurable[M.𝓕 t]
       fun ω ↦ (M.withNumeraire N hN hNa).deflator t ω * Y ω :=
     ((M.withNumeraire N hN hNa).stronglyMeasurable_deflator t).mul hY
-  have hZ : Measurable fun ω ↦ ENNReal.ofReal (N t ω * b₀ / (n₀ * M.numeraire t ω)) :=
+  have hZ : Measurable (numeraireDensity (M.numeraire t) (N t) b₀ n₀) :=
     ((((hNa t).mono (M.𝓕.le t)).measurable.mul_const _).div
       ((M.measurable_numeraire t).const_mul _)).ennreal_ofReal
-  rw [hf.integral_eq_of_trim_eq (trim_numeraireMeasure hN hB₀ hN₀ hmart ht),
+  rw [hf.integral_eq_of_trim_eq (trim_numeraireMeasure hN hB₀ hN₀ hmart ht), numeraireMeasure,
     integral_withDensity_eq_integral_toReal_smul hZ (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   refine integral_congr_ae (.of_forall fun ω ↦ ?_)
   have hb : 0 < b₀ := hB₀ ω ▸ M.numeraire_pos 0 ω
   have hn : 0 < n₀ := hN₀ ω ▸ hN 0 ω
   have hBt := M.numeraire_pos t ω
   have hNt := hN t ω
-  simp only [deflator, withNumeraire, hB₀, hN₀, smul_eq_mul]
+  simp only [deflator, withNumeraire, numeraireDensity, hB₀, hN₀, smul_eq_mul]
   rw [ENNReal.toReal_ofReal (by positivity)]
   field_simp
 

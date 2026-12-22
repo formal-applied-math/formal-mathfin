@@ -85,22 +85,6 @@ lemma withDensity_ZTpred_eq (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 →
     fun _ h ↦ congrArg ENNReal.ofReal h)
 
 include hB in
-/-- **The exponential martingale step past the horizon** for the bounded density
-(`setIntegral_expDrift_tail`). -/
-theorem setIntegral_expBthetaPred_tail (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (a : ℝ) {s t : ℝ≥0} (hTs : T ≤ s) (hst : s ≤ t)
-    {A : Set Ω} (hA : MeasurableSet[natFiltration hBmeas s] A) :
-    ∫ ω in A, Real.exp (a * BthetaPred (μ := μ) T hBmeas hpred hbdd t ω - a ^ 2 * (t : ℝ) / 2)
-        ∂(μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω))
-      = ∫ ω in A, Real.exp (a * BthetaPred (μ := μ) T hBmeas hpred hbdd s ω
-          - a ^ 2 * (s : ℝ) / 2)
-        ∂(μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) :=
-  setIntegral_expDrift_tail hB hBmeas T _
-    (aestronglyMeasurable_ZTpred hB hBmeas hpred hbdd T)
-    (fun _ ↦ (contDoleansExp_pos _ _ _ _).le) a hTs hst hA
-
-include hB in
 /-- **The exponential-martingale data for `B^θ` under `Q = Z_T·μ` at every horizon**
 (`isExpQMartingale_of_novikov_all`). -/
 theorem isExpQMartingale_BthetaPredictable_all (hBmeas : ∀ t, Measurable (B t))

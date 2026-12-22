@@ -75,9 +75,7 @@ theorem superhedgingPriceForGains_isLUB {G : Submodule ℝ (Ω → ℝ)}
       (superhedgingPriceForGains G Y) := by
   have : Nonempty Ω := by
     obtain ⟨q, hq⟩ := hG
-    by_contra h
-    rw [not_nonempty_iff] at h
-    simpa using hq.2.1
+    exact (Finset.nonempty_of_sum_ne_zero (hq.2.1.trans_ne one_ne_zero)).to_type
   rw [superhedgingPriceForGains, sInf_capital_eq_hedgedRisk_worstCase hG]
   exact hedgedRisk_worstCase_isLUB hG Y
 

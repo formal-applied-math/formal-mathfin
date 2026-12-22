@@ -72,28 +72,35 @@ theorem price_payFlows_withNumeraire [IsFiniteMeasure Q] {N : ℝ≥0 → Ω →
   have hi := Finset.mem_range.1 hi
   exact price_pay_withNumeraire_of_le hN hNa hB₀ hN₀ hmart (hdates i hi) (a i) (hobs i hi)
 
-/-- With deterministic initial numéraire values and a martingale density up to `T`,
-the same adapted schedule has the same ex-dividend price in the two numeraires.
-Integrability is imposed on each deflated payment under its corresponding measure.
+/-- With deterministic initial numéraire values and `N / B` a martingale up to `T`, the same
+adapted schedule has the same ex-dividend price in the two numéraires. Each deflated payment is
+integrable in `M`, and the new market inherits it (`integrable_deflator_mul_withNumeraire_iff`).
 Only the payments strictly after the valuation date enter the conditional price. -/
 theorem exDividendPriceAt_payFlows_withNumeraire
     {N : ℝ≥0 → Ω → ℝ} (hN : ∀ t ω, 0 < N t ω) (hNa : StronglyAdapted M.𝓕 N)
-    {b₀ n₀ : ℝ} (hb₀ : 0 < b₀) (hn₀ : 0 < n₀)
+    {b₀ n₀ : ℝ}
     (hB₀ : ∀ ω, M.numeraire 0 ω = b₀) (hN₀ : ∀ ω, N 0 ω = n₀)
     {T : ℝ≥0}
-    (hZ : Martingale (fun t ω ↦ N (min t T) ω * b₀ / (n₀ * M.numeraire (min t T) ω)) M.𝓕 Q)
+    (hmart : Martingale (fun t ω ↦ N (min t T) ω / M.numeraire (min t T) ω) M.𝓕 Q)
     (dates : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : ℕ)
     (hdates : ∀ i < n, dates i ≤ T)
     (hobs : ∀ i < n, ∀ p ∈ (a i).obsList, p.2 ≤ dates i)
     (hBint : ∀ i < n, Integrable
       (fun ω ↦ M.deflator (dates i) ω * (a i).eval (scenarioAt M.asset ω)) Q)
-    (hNint : ∀ i < n, Integrable
-      (fun ω ↦ (M.withNumeraire N hN hNa).deflator (dates i) ω * (a i).eval (scenarioAt M.asset ω))
-      (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀))
     (s : ℝ≥0) :
     (M.withNumeraire N hN hNa).exDividendPriceAt
       (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀) s (payFlows dates a n)
       =ᵐ[Q] M.exDividendPriceAt Q s (payFlows dates a n) := by
+  obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure Q
+  have hb₀ : 0 < b₀ := hB₀ ω₀ ▸ M.numeraire_pos 0 ω₀
+  have hn₀ : 0 < n₀ := hN₀ ω₀ ▸ hN 0 ω₀
+  have hZ := martingale_numeraireDensity hmart b₀ n₀
+  have hNint (i : ℕ) (hi : i < n) : Integrable (fun ω ↦
+      (M.withNumeraire N hN hNa).deflator (dates i) ω * (a i).eval (scenarioAt M.asset ω))
+      (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀) :=
+    (integrable_deflator_mul_withNumeraire_iff hN hNa hB₀ hN₀ hmart (hdates i hi)
+      ((a i).measurable_eval_of_obsList_le M.asset (fun j u ↦ (M.asset_adapted j u).measurable)
+        (hobs i hi)).stronglyMeasurable).2 (hBint i hi)
   let A := M.withNumeraire N hN hNa
   let Q' := numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀
   let Z := fun t ω ↦ N t ω * b₀ / (n₀ * M.numeraire t ω)

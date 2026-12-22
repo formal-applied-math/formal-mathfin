@@ -12,16 +12,16 @@ public import MathFinLib
 
 A one-period market: a stock at `100` that ends at `150` or `80`, and a money account that grows
 from `1` to `5/4` in the good state and stays at `1` in the bad one, its rate being known only at
-the end of the period. Each state has pricing probability `1/2`. The call struck at `110` is worth
-`16` in units of the money account, of the stock and of the zero-coupon bond. The measure changes
-with the unit: the good state has probability `3/5` under the stock numéraire and `4/9` under the
-bond numéraire (the forward measure). The bond costs `9/10` today.
+the end of the period. Each state has pricing probability `1/2`. The call struck at `110` costs
+`16`, whether the money account, the stock or the zero-coupon bond is the unit of account. The
+measure changes with the unit: the good state has probability `3/5` under the stock numéraire and
+`4/9` under the bond numéraire (the forward measure). The bond costs `9/10` today.
 
 ## Main results
 
 * `pricing_money`, `pricing_stock`, `pricing_bond`: the three measures price the market in the
   three units.
-* `call_money`, `call_stock`, `call_bond`: the call is worth `16` in each.
+* `call_money`, `call_stock`, `call_bond`: the call costs `16` under each.
 * `prob_up_stock`, `prob_up_forward`: the probabilities of the good state.
 
 ## References
