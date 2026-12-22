@@ -1106,9 +1106,14 @@
       solution: node("cases") },
   ];
 
+  // A step that closes a puzzle alone, when the puzzle is meant to be solved another way.
+  const uses = (n, s) => !!n && (n.s === s || (n.kids || []).some((k) => uses(k, s)));
+  const shortcuts = (p) => Object.keys(STEPS).filter((s) =>
+    !uses(p.solution, s) && check(p.goal, { s, kids: [] }).open === 0);
+
   const api = { Q, rat, add, sub, mul, div, cmp, show, lit, num, isNum, isDate, SPEC, LIMITS, fresh, fieldOk, validate, holes, size,
     open, raw, legs, oneDate, linearity, evalF, evalQ, cashflows, compile, normalize, hedge, hEval, pl, plAt, difference,
-    term, flat, claims, body, leanFile, key, same, STEPS, OPENABLE, check, proofBody, proofFile, EXAMPLES, PUZZLES, HEADER, obsDates };
+    term, flat, claims, body, leanFile, key, same, STEPS, OPENABLE, check, proofBody, proofFile, EXAMPLES, PUZZLES, shortcuts, HEADER, obsDates };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.MFBuilder = api;
 })(typeof self !== "undefined" ? self : this);

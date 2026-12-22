@@ -721,7 +721,9 @@
       } catch (e) { proof = el("p", {}, "These blocks are more than the page can compute with."); }
       if (t && !t.open) proof = [el("p", { class: "complete", role: "status" }, "Every slot is filled. The page wrote the proof below; Lean has the last word on it."), proof];
     }
-    return [chooser, puzzle ? el("p", { class: "say" }, puzzle.say) : null, own,
+    return [chooser, puzzle ? el("p", { class: "say" }, puzzle.say,
+      B.shortcuts(puzzle).length ? el("span", { class: "ink2" }, " Steps that settle it alone are put away here: " +
+        B.shortcuts(puzzle).map((s) => `“${B.STEPS[s].title}”`).join(" and ") + ".") : null) : null, own,
       el("section", { class: "panel proof" }, el("h2", {}, "Proof"), proof), file];
   }
 
@@ -733,7 +735,9 @@
       return pickable(b, make);
     };
     const groups = [];
-    if (state.tab === "proof") groups.push(["Proof steps", Object.entries(B.STEPS).map(([s, st]) =>
+    const puzzle = B.PUZZLES.find((p) => p.id === state.proof.puzzle);
+    const away = puzzle ? B.shortcuts(puzzle) : [];
+    if (state.tab === "proof") groups.push(["Proof steps", Object.entries(B.STEPS).filter(([s]) => !away.includes(s)).map(([s, st]) =>
       chip(st.title, "step", "step/" + s, () => ({ kind: "step", s, label: st.title, key: "step/" + s }), st.gives))]);
     const names = [...new Set(Object.values(B.SPEC).map((s) => s.group))];
     for (const g of names) groups.push([g, Object.entries(B.SPEC).filter(([, s]) => s.group === g).map(([op, s]) =>

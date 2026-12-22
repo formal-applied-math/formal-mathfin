@@ -75,6 +75,13 @@ for (const p of B.PUZZLES) {
   // a puzzle is not closed by the lazy answers
   for (const s of ["refl", "algebra"]) assert(B.check(p.goal, { s, kids: [] }).open > 0, p.id + " " + s);
 }
+// The steps left in a puzzle's palette do not close it alone, and its own solution stays available.
+for (const p of B.PUZZLES) {
+  const away = B.shortcuts(p);
+  for (const s of Object.keys(B.STEPS))
+    if (!away.includes(s) && p.solution.s !== s) assert(B.check(p.goal, { s, kids: [] }).open > 0, p.id + " " + s);
+  assert.deepStrictEqual(away, { parity: ["cases", "parity"], note: [] }[p.id] || ["cases"], p.id);
+}
 // A step does not snap onto a goal it does not match.
 assert(!B.STEPS.box.apply({ l: B.fresh("boxSpread"), r: B.fresh("zeroCouponBond") }).ok);
 assert(!B.STEPS.cases.apply({ l: B.fresh("europeanCall"), r: B.fresh("europeanPut") }).ok);
