@@ -158,7 +158,7 @@ To depend on it, add to your `lakefile.toml`, with a `lean-toolchain` matching t
 [[require]]
 name = "MathFinLib"
 git = "https://github.com/formal-applied-math/mathfinlib"
-rev = "v3.0.0"
+rev = "v3.1.0"
 ```
 
 and `import MathFinLib`. [`scripts/reproduce.sh`](scripts/reproduce.sh) reproduces a release's claims
